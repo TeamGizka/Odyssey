@@ -90,28 +90,6 @@ CPanelMessage::CPanelMessage(CManagerWarriors* pManager)
     m_pVOSoundBank = NULL;
 }
 
-// PC 0x0056B8F0
-void CPanelMessage::OnSelectButton(CGuiControl* pControl, long nParam)
-{
-    if (IsAnalogPressed(nParam) || nParam > 0)
-    {
-        CExoArrayList<CConversationHistoryEntry*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
-        int nIndex = m_lbChoices.GetSelectedControl()->GetUserData();
-        CExoString sVoiceOver;
-        if (lHistory[nIndex]->m_cSoundBank.IsValid())
-        {
-            m_cSoundCue.Stop(TRUE);
-            g_pExoSound->UnacquireVOSoundBank(&m_pVOSoundBank);
-            sVoiceOver = lHistory[nIndex]->m_lsText.GetSound(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender());
-            if (!sVoiceOver.IsEmpty())
-            {
-                g_pExoSound->AcquireVOSoundBank(lHistory[nIndex]->m_cSoundBank.GetResRefStr(), &m_pVOSoundBank);
-                g_pExoSound->PlayVOCue(m_pVOSoundBank, &m_cSoundCue, sVoiceOver);
-            }
-        }
-    }
-}
-
 // PC 0x0056B3D0
 void CPanelMessage::OnEnter(CGuiControl* pControl, long nParam)
 {
@@ -132,6 +110,20 @@ void CPanelMessage::OnEnter(CGuiControl* pControl, long nParam)
 void CPanelMessage::OnExit(CGuiControl* pControl, long nParam)
 {
     m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_MESSAGE);
+}
+
+// PC 0x0056B430
+void CPanelMessage::OnPageUp(CGuiControl* pControl, long nParam)
+{
+    m_bPassInputToControl = FALSE;
+    m_lbChoices.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
+}
+
+// PC 0x0056B450
+void CPanelMessage::OnPageDown(CGuiControl* pControl, long nParam)
+{
+    m_bPassInputToControl = FALSE;
+    m_lbChoices.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
 }
 
 // PC 0x0056B470
@@ -161,18 +153,11 @@ void CPanelMessage::OnListDown(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x0056B430
-void CPanelMessage::OnPageUp(CGuiControl* pControl, long nParam)
+// PC 0x0056B4B0
+CPanelMessage::~CPanelMessage()
 {
-    m_bPassInputToControl = FALSE;
-    m_lbChoices.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
-}
-
-// PC 0x0056B450
-void CPanelMessage::OnPageDown(CGuiControl* pControl, long nParam)
-{
-    m_bPassInputToControl = FALSE;
-    m_lbChoices.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
+    m_cSoundCue.Stop(TRUE);
+    g_pExoSound->UnacquireVOSoundBank(&m_pVOSoundBank);
 }
 
 // PC 0x0056B5B0
@@ -208,6 +193,28 @@ CGuiButton* CPanelMessage::GetButtonFromIndex(int nIndex)
     cExtent.m_nHeight = pButton->m_cText.GetIdealHeight(-1);
     pButton->SetExtent(cExtent);
     return pButton;
+}
+
+// PC 0x0056B8F0
+void CPanelMessage::OnSelectButton(CGuiControl* pControl, long nParam)
+{
+    if (IsAnalogPressed(nParam) || nParam > 0)
+    {
+        CExoArrayList<CConversationHistoryEntry*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
+        int nIndex = m_lbChoices.GetSelectedControl()->GetUserData();
+        CExoString sVoiceOver;
+        if (lHistory[nIndex]->m_cSoundBank.IsValid())
+        {
+            m_cSoundCue.Stop(TRUE);
+            g_pExoSound->UnacquireVOSoundBank(&m_pVOSoundBank);
+            sVoiceOver = lHistory[nIndex]->m_lsText.GetSound(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender());
+            if (!sVoiceOver.IsEmpty())
+            {
+                g_pExoSound->AcquireVOSoundBank(lHistory[nIndex]->m_cSoundBank.GetResRefStr(), &m_pVOSoundBank);
+                g_pExoSound->PlayVOCue(m_pVOSoundBank, &m_cSoundCue, sVoiceOver);
+            }
+        }
+    }
 }
 
 // PC 0x0056BAC0
@@ -256,11 +263,4 @@ void CPanelMessage::OnButtonExit(CGuiControl* pControl, long nParam)
             }
         }
     }
-}
-
-// PC 0x0056B4B0
-CPanelMessage::~CPanelMessage()
-{
-    m_cSoundCue.Stop(TRUE);
-    g_pExoSound->UnacquireVOSoundBank(&m_pVOSoundBank);
 }

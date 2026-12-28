@@ -37,6 +37,17 @@ CPanelSplashScreens::CPanelSplashScreens(CManagerWarriors* pManager, const CResR
     DisplayCurrent();
 }
 
+// PC 0x00582AC0
+CPanelSplashScreens::~CPanelSplashScreens()
+{
+    if (m_p2DA)
+    {
+        delete m_p2DA;
+    }
+    g_pExoSound->Pause(FALSE);
+    g_pExoSound->SetMusicState(g_pExoSound->m_nMusicState, FALSE, FALSE);
+}
+
 // PC 0x00582E10
 void CPanelSplashScreens::OnSkip(CGuiControl* pControl, long nParam)
 {
@@ -68,17 +79,6 @@ void CPanelSplashScreens::DisplayCurrent()
     m_nEndUpdate = g_nCurrentUpdate + nSeconds * (int)(1.0f / g_pAppBase->GetFrameTime());
     cImage = sImage;
     SetBackground(cImage);
-}
-
-// PC 0x00582AC0
-CPanelSplashScreens::~CPanelSplashScreens()
-{
-    if (m_p2DA)
-    {
-        delete m_p2DA;
-    }
-    g_pExoSound->Pause(FALSE);
-    g_pExoSound->SetMusicState(g_pExoSound->m_nMusicState, FALSE, FALSE);
 }
 
 // PC 0x00582D10

@@ -9,6 +9,21 @@
 #include "cpanelimprovweapon.h"
 #include "cpanelcombatstyleselector.h"
 
+// PC 0x00554740
+CPanelImprovWeapon::CPanelImprovWeapon(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    StartLoadFromLayout("improv_weap");
+    InitControl(m_lblIcon, "LabelIcon", TRUE);
+    InitControl(m_pbRemain, "PBRemain", TRUE);
+    m_pbRemain.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
+    StopLoadFromLayout();
+    if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector() != NULL)
+    {
+        m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->SetToImprovWeaponMode(TRUE);
+    }
+}
+
 // PC 0x00554650
 CPanelImprovWeapon::~CPanelImprovWeapon()
 {
@@ -30,19 +45,4 @@ void CPanelImprovWeapon::InitWeapon(CResRef cIcon, unsigned int nWeapon, int nDu
 void CPanelImprovWeapon::ModValue(int nValue)
 {
     m_pbRemain.SetCurValue(m_pbRemain.m_nCurValue + nValue, 0.0f);
-}
-
-// PC 0x00554740
-CPanelImprovWeapon::CPanelImprovWeapon(CManagerWarriors* pManager)
-    : CGuiPanel(pManager)
-{
-    StartLoadFromLayout("improv_weap");
-    InitControl(m_lblIcon, "LabelIcon", TRUE);
-    InitControl(m_pbRemain, "PBRemain", TRUE);
-    m_pbRemain.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
-    StopLoadFromLayout();
-    if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector() != NULL)
-    {
-        m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->SetToImprovWeaponMode(TRUE);
-    }
 }

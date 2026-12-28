@@ -14,71 +14,6 @@
 #include "cwartlktable.h"
 #include "../script/script.h"
 
-// PC 0x0057FB80
-void CPanelReward::OnDone(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_REWARD);
-        if (m_sScript.GetLength() > 0)
-        {
-            CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            pVirtualMachine->RunScript(&m_sScript, pPlayer->GetId().GetId(), TRUE);
-        }
-    }
-}
-
-// PC 0x0057FBE0
-int CPanelReward::GetItemStrRefFromIndex(int nIndex)
-{
-    if (nIndex < 0)
-    {
-        return 0;
-    }
-    C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
-    if (nIndex >= pItems->GetNumRows())
-    {
-        return 0;
-    }
-    int nStrRef;
-    pItems->GetINTEntry(nIndex, "STRREF_NAME", &nStrRef);
-    return nStrRef;
-}
-
-// PC 0x0057FCC0
-CExoString CPanelReward::GetItemIconFromIndex(int nIndex)
-{
-    if (nIndex < 0)
-    {
-        return "";
-    }
-    C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
-    if (nIndex >= pItems->GetNumRows())
-    {
-        return "";
-    }
-    CExoString sIcon;
-    pItems->GetCExoStringEntry(nIndex, "ICON", &sIcon);
-    return sIcon;
-}
-
-// PC 0x0057FDF0
-int CPanelReward::GetIdealHeightForListbox(CGuiListBox& lbList)
-{
-    int nNumItems = lbList.GetNumItems();
-    int nHeight = 0;
-    for (int nItem = 0; nItem < nNumItems; nItem++)
-    {
-        CGuiControl* pControl = lbList.GetControl(nItem);
-        if (pControl)
-        {
-            nHeight += pControl->m_cExtent.m_nHeight;
-        }
-    }
-    return nHeight;
-}
-
 // PC 0x0057FE30
 CPanelReward::CPanelReward(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -126,6 +61,70 @@ CPanelReward::~CPanelReward()
         m_lRemoved[j] = NULL;
     }
     m_lRemoved.SetSize(0);
+}
+
+// PC 0x0057FB80
+void CPanelReward::OnDone(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_REWARD);
+        if (m_sScript.GetLength() > 0)
+        {
+            CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            pVirtualMachine->RunScript(&m_sScript, pPlayer->GetId().GetId(), TRUE);
+        }
+    }
+}
+
+// PC 0x00580610
+void CPanelReward::AddButtonToArray(CExoString sText, CExoString sIcon, CExoArrayList<CGuiControl*>* plControls)
+{
+    if (plControls)
+    {
+        CGuiButton* pProto = (CGuiButton*)m_lbText.GetProtoItem();
+        if (!pProto)
+        {
+            return;
+        }
+        CGuiExtent cProtoExtent = pProto->m_cExtent;
+        CGuiIconTextButton* pButton = new CGuiIconTextButton;
+        pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cProtoExtent.m_nWidth, REWARD_ROW_HEIGHT, 0);
+        pButton->InitializeIcon(sIcon, sIcon, "", FALSE, TRUE);
+        pButton->m_bFixedIconSize = TRUE;
+        pButton->m_cText.m_cParams.SetText(sText);
+        CGuiExtent cExtent = pButton->m_cExtent;
+        int nIdealHeight = pButton->m_cText.GetIdealHeight(-1);
+        cExtent.m_nHeight = REWARD_ROW_HEIGHT;
+        if (nIdealHeight >= REWARD_ROW_HEIGHT)
+        {
+            cExtent.m_nHeight = nIdealHeight;
+        }
+        pButton->SetExtent(cExtent);
+        plControls->Add(pButton);
+    }
+}
+
+// PC 0x005807C0
+void CPanelReward::Draw(float fElapsed)
+{
+    BOOL bResize = FALSE;
+    if (m_lRewards.num != m_lbText.GetNumItems())
+    {
+        m_lbText.AddControls(m_lRewards, FALSE, FALSE, TRUE, TRUE);
+        bResize = TRUE;
+    }
+    if (m_lRemoved.num != m_lbRemoved.GetNumItems())
+    {
+        m_lbRemoved.AddControls(m_lRemoved, FALSE, FALSE, TRUE, TRUE);
+        bResize = TRUE;
+    }
+    if (bResize)
+    {
+        ResizeForCurrentControls();
+    }
+    CGuiPanel::Draw(fElapsed);
 }
 
 // PC 0x00580420
@@ -182,53 +181,20 @@ void CPanelReward::ResizeForCurrentControls()
     SetExtent(cPanelExtent);
 }
 
-// PC 0x00580610
-void CPanelReward::AddButtonToArray(CExoString sText, CExoString sIcon, CExoArrayList<CGuiControl*>* plControls)
+// PC 0x0057FDF0
+int CPanelReward::GetIdealHeightForListbox(CGuiListBox& lbList)
 {
-    if (plControls)
+    int nNumItems = lbList.GetNumItems();
+    int nHeight = 0;
+    for (int nItem = 0; nItem < nNumItems; nItem++)
     {
-        CGuiButton* pProto = (CGuiButton*)m_lbText.GetProtoItem();
-        if (!pProto)
+        CGuiControl* pControl = lbList.GetControl(nItem);
+        if (pControl)
         {
-            return;
+            nHeight += pControl->m_cExtent.m_nHeight;
         }
-        CGuiExtent cProtoExtent = pProto->m_cExtent;
-        CGuiIconTextButton* pButton = new CGuiIconTextButton;
-        pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cProtoExtent.m_nWidth, REWARD_ROW_HEIGHT, 0);
-        pButton->InitializeIcon(sIcon, sIcon, "", FALSE, TRUE);
-        pButton->m_bFixedIconSize = TRUE;
-        pButton->m_cText.m_cParams.SetText(sText);
-        CGuiExtent cExtent = pButton->m_cExtent;
-        int nIdealHeight = pButton->m_cText.GetIdealHeight(-1);
-        cExtent.m_nHeight = REWARD_ROW_HEIGHT;
-        if (nIdealHeight >= REWARD_ROW_HEIGHT)
-        {
-            cExtent.m_nHeight = nIdealHeight;
-        }
-        pButton->SetExtent(cExtent);
-        plControls->Add(pButton);
     }
-}
-
-// PC 0x005807C0
-void CPanelReward::Draw(float fElapsed)
-{
-    BOOL bResize = FALSE;
-    if (m_lRewards.num != m_lbText.GetNumItems())
-    {
-        m_lbText.AddControls(m_lRewards, FALSE, FALSE, TRUE, TRUE);
-        bResize = TRUE;
-    }
-    if (m_lRemoved.num != m_lbRemoved.GetNumItems())
-    {
-        m_lbRemoved.AddControls(m_lRemoved, FALSE, FALSE, TRUE, TRUE);
-        bResize = TRUE;
-    }
-    if (bResize)
-    {
-        ResizeForCurrentControls();
-    }
-    CGuiPanel::Draw(fElapsed);
+    return nHeight;
 }
 
 // PC 0x00580840
@@ -297,4 +263,38 @@ void CPanelReward::AddText(int nStrRef, CExoString sIcon)
 {
     CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStrRef, TRUE, 0);
     AddButtonToArray(sText, sIcon, &m_lRewards);
+}
+
+// PC 0x0057FBE0
+int CPanelReward::GetItemStrRefFromIndex(int nIndex)
+{
+    if (nIndex < 0)
+    {
+        return 0;
+    }
+    C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
+    if (nIndex >= pItems->GetNumRows())
+    {
+        return 0;
+    }
+    int nStrRef;
+    pItems->GetINTEntry(nIndex, "STRREF_NAME", &nStrRef);
+    return nStrRef;
+}
+
+// PC 0x0057FCC0
+CExoString CPanelReward::GetItemIconFromIndex(int nIndex)
+{
+    if (nIndex < 0)
+    {
+        return "";
+    }
+    C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
+    if (nIndex >= pItems->GetNumRows())
+    {
+        return "";
+    }
+    CExoString sIcon;
+    pItems->GetCExoStringEntry(nIndex, "ICON", &sIcon);
+    return sIcon;
 }

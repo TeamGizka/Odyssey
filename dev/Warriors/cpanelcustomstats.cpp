@@ -43,6 +43,437 @@
 // The room for the model above the panel.
 #define MODELVIEW_TOP               -16
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x0054A020
 void CPanelCustomStats::OnA(CGuiControl* pControl, long nParam)
 {
@@ -110,6 +541,112 @@ void CPanelCustomStats::OnPageDown(CGuiControl* pControl, long nParam)
     m_lbStatDesc.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
 }
 
+// PC 0x0054AEE0
+CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
+    : CGuiPanel(pManager), m_nReserved212(0), m_nAvailablePoints(ABILITY_TOTAL - 3 * ABILITY_MIN)
+{
+
+    m_pCustomData = NULL;
+    CTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
+    m_sAvailablePoints = pTlkTable->GetSimpleString(STRREF_AVAILABLE_POINTS, TRUE, FALSE);
+
+    StartLoadFromLayout("lti_customstats");
+    InitControl(m_btnAccept, "ButtonAccept", TRUE);
+    InitControl(m_btnBack, "ButtonBack", TRUE);
+    InitControl(m_btnHelp, "ButtonHelp", TRUE);
+    InitControl(m_btnArrowLeft, "ArrowLeft", TRUE);
+    InitControl(m_btnArrowRight, "ArrowRight", TRUE);
+    m_btnAccept.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStats::OnA);
+    m_btnAccept.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStats::OnA);
+    m_btnAccept.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStats::OnEnter);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStats::OnB);
+    m_btnBack.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStats::OnB);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStats::OnEnter);
+    m_btnHelp.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStats::OnHelp);
+    m_btnHelp.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStats::OnHelp);
+    m_btnHelp.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStats::OnEnter);
+    InitControl(m_lblTitle, "lTitle", TRUE);
+    InitControl(m_lblInstructions, "lInstructions", TRUE);
+    InitControl(m_lbStatDesc, "lbStatDesc", TRUE);
+    InitControl(m_lblBody, "lBody", TRUE);
+    InitControl(m_lblBodyScore, "lBodyScore", TRUE);
+    InitControl(m_lblHealth, "lHealth", TRUE);
+    InitControl(m_lblHealthScore, "lHealthScore", TRUE);
+    InitControl(m_lblMind, "lMind", TRUE);
+    InitControl(m_lblMindScore, "lMindScore", TRUE);
+    InitControl(m_lblFocus, "lFocus", TRUE);
+    InitControl(m_lblFocusScore, "lFocusScore", TRUE);
+    InitControl(m_lblSpirit, "lSpirit", TRUE);
+    InitControl(m_lblSpiritScore, "lSpiritScore", TRUE);
+    InitControl(m_lblChi, "lChi", TRUE);
+    InitControl(m_lblChiScore, "lChiScore", TRUE);
+    InitControl(m_btnBody, "bBody", TRUE);
+    InitControl(m_btnMind, "bMind", TRUE);
+    InitControl(m_btnSpirit, "bSpirit", TRUE);
+    InitControl(m_pbBody, "pbBody", TRUE);
+    InitControl(m_pbMind, "pbMind", TRUE);
+    InitControl(m_pbSpirit, "pbSpirit", TRUE);
+    m_pbBody.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
+    m_pbMind.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
+    m_pbSpirit.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
+    InitControl(m_lblAvailable, "lAvailable", TRUE);
+    InitControl(m_lblAvailPoints, "lAvailPoints", TRUE);
+    m_pbBody.SetIgnoreMouse(TRUE);
+    m_pbMind.SetIgnoreMouse(TRUE);
+    m_pbSpirit.SetIgnoreMouse(TRUE);
+    AddEvent(GUIEVENT_MOUSE_WHEEL, this, (PFNGUIEVENT)&CPanelCustomStats::OnMouseWheel);
+    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelCustomStats::OnB);
+    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelCustomStats::OnB);
+    AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelCustomStats::OnPageUp);
+    AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelCustomStats::OnPageDown);
+    CGuiButton& cBody = m_btnBody;
+    cBody.SetMouseClicks(TRUE);
+    cBody.SetSelectable(TRUE);
+    CGuiButton& cMind = m_btnMind;
+    cMind.SetMouseClicks(TRUE);
+    cMind.SetSelectable(TRUE);
+    CGuiButton& cSpirit = m_btnSpirit;
+    cSpirit.SetMouseClicks(TRUE);
+    cSpirit.SetSelectable(TRUE);
+    CGuiButton& cArrowLeft = m_btnArrowLeft;
+    cArrowLeft.SetHilightOnOver(FALSE);
+    cArrowLeft.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStats::OnArrowClick);
+    CGuiButton& cArrowRight = m_btnArrowRight;
+    cArrowRight.SetHilightOnOver(FALSE);
+    cArrowRight.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStats::OnArrowClick);
+    AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelCustomStats::OnLeft);
+    AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelCustomStats::OnRight);
+    m_btnBody.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStats::OnEnter);
+    m_btnMind.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStats::OnEnter);
+    m_btnSpirit.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStats::OnEnter);
+    AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelCustomStats::OnRStickUp);
+    AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CPanelCustomStats::OnRStickDown);
+    StopLoadFromLayout();
+
+    SetupProgressBars();
+    PlaceSelectButtons();
+    SetActiveControl(&m_btnBody, FALSE);
+    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+    if (pModelView == NULL)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+    }
+    pModelView->AddParentPanel(this);
+    CGuiExtent cExtent = m_cExtent;
+    CGuiPanel::SetExtent(cExtent);
+    PlaceModelView();
+}
+
+// PC 0x0054A720
+CPanelCustomStats::~CPanelCustomStats()
+{
+    if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
+    {
+        m_pManager->AsWarriorsManager()->GetModelView()->RemoveParentPanel(this);
+    }
+}
+
 // PC 0x0054A250
 void CPanelCustomStats::RefreshStatText()
 {
@@ -148,6 +685,23 @@ void CPanelCustomStats::AddAvailablePoints(int nPoints)
     }
 }
 
+// The body is the one of the character summary.
+void CPanelCustomStats::PlaceModelView()
+{
+    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+    if (pModelView->GetCurrentParent() == this)
+    {
+        pModelView->SetExtent(CGuiExtent(0, MODELVIEW_TOP, m_cExtent.m_nLeft, m_cExtent.m_nHeight));
+    }
+}
+
+// The body is the one of the character summary.
+void CPanelCustomStats::SetExtent(const CGuiExtent& cExtent)
+{
+    CGuiPanel::SetExtent(cExtent);
+    PlaceModelView();
+}
+
 // PC 0x0054A4D0
 void CPanelCustomStats::SetCustomData(CCustomizeData* pCustomData)
 {
@@ -174,560 +728,6 @@ void CPanelCustomStats::SetCustomData(CCustomizeData* pCustomData)
     AddAvailablePoints(0);
     RefreshStatText();
 }
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0054A570
 void CPanelCustomStats::SetDescription(unsigned int nStrRef)
@@ -775,32 +775,6 @@ void CPanelCustomStats::OnRStickDown(CGuiControl* pControl, long nParam)
     {
         m_lbStatDesc.HandleInputEvent(GUIEVENT_DOWN, 1);
     }
-}
-
-// PC 0x0054A720
-CPanelCustomStats::~CPanelCustomStats()
-{
-    if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
-    {
-        m_pManager->AsWarriorsManager()->GetModelView()->RemoveParentPanel(this);
-    }
-}
-
-// The body is the one of the character summary.
-void CPanelCustomStats::PlaceModelView()
-{
-    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-    if (pModelView->GetCurrentParent() == this)
-    {
-        pModelView->SetExtent(CGuiExtent(0, MODELVIEW_TOP, m_cExtent.m_nLeft, m_cExtent.m_nHeight));
-    }
-}
-
-// The body is the one of the character summary.
-void CPanelCustomStats::SetExtent(const CGuiExtent& cExtent)
-{
-    CGuiPanel::SetExtent(cExtent);
-    PlaceModelView();
 }
 
 // PC 0x0054A990
@@ -958,33 +932,6 @@ void CPanelCustomStats::OnLeft(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x0054AD40
-void CPanelCustomStats::OnRight(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1)
-    {
-        if (MoveStat(1))
-        {
-            CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-            if (pModelView != NULL)
-            {
-                if (m_pActiveControl == &m_btnBody)
-                {
-                    pModelView->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_BODY);
-                }
-                else if (m_pActiveControl == &m_btnMind)
-                {
-                    pModelView->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_MIND);
-                }
-                else if (m_pActiveControl == &m_btnSpirit)
-                {
-                    pModelView->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_SPIRIT);
-                }
-            }
-        }
-    }
-}
-
 // PC 0x0054AE60
 void CPanelCustomStats::OnMouseWheel(CGuiControl* pControl, long nParam)
 {
@@ -1014,99 +961,29 @@ void CPanelCustomStats::OnArrowClick(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x0054AEE0
-CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
-    : CGuiPanel(pManager), m_nReserved212(0), m_nAvailablePoints(ABILITY_TOTAL - 3 * ABILITY_MIN)
+// PC 0x0054AD40
+void CPanelCustomStats::OnRight(CGuiControl* pControl, long nParam)
 {
-
-    m_pCustomData = NULL;
-    CTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
-    m_sAvailablePoints = pTlkTable->GetSimpleString(STRREF_AVAILABLE_POINTS, TRUE, FALSE);
-
-    StartLoadFromLayout("lti_customstats");
-    InitControl(m_btnAccept, "ButtonAccept", TRUE);
-    InitControl(m_btnBack, "ButtonBack", TRUE);
-    InitControl(m_btnHelp, "ButtonHelp", TRUE);
-    InitControl(m_btnArrowLeft, "ArrowLeft", TRUE);
-    InitControl(m_btnArrowRight, "ArrowRight", TRUE);
-    m_btnAccept.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStats::OnA);
-    m_btnAccept.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStats::OnA);
-    m_btnAccept.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStats::OnEnter);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStats::OnB);
-    m_btnBack.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStats::OnB);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStats::OnEnter);
-    m_btnHelp.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStats::OnHelp);
-    m_btnHelp.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStats::OnHelp);
-    m_btnHelp.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStats::OnEnter);
-    InitControl(m_lblTitle, "lTitle", TRUE);
-    InitControl(m_lblInstructions, "lInstructions", TRUE);
-    InitControl(m_lbStatDesc, "lbStatDesc", TRUE);
-    InitControl(m_lblBody, "lBody", TRUE);
-    InitControl(m_lblBodyScore, "lBodyScore", TRUE);
-    InitControl(m_lblHealth, "lHealth", TRUE);
-    InitControl(m_lblHealthScore, "lHealthScore", TRUE);
-    InitControl(m_lblMind, "lMind", TRUE);
-    InitControl(m_lblMindScore, "lMindScore", TRUE);
-    InitControl(m_lblFocus, "lFocus", TRUE);
-    InitControl(m_lblFocusScore, "lFocusScore", TRUE);
-    InitControl(m_lblSpirit, "lSpirit", TRUE);
-    InitControl(m_lblSpiritScore, "lSpiritScore", TRUE);
-    InitControl(m_lblChi, "lChi", TRUE);
-    InitControl(m_lblChiScore, "lChiScore", TRUE);
-    InitControl(m_btnBody, "bBody", TRUE);
-    InitControl(m_btnMind, "bMind", TRUE);
-    InitControl(m_btnSpirit, "bSpirit", TRUE);
-    InitControl(m_pbBody, "pbBody", TRUE);
-    InitControl(m_pbMind, "pbMind", TRUE);
-    InitControl(m_pbSpirit, "pbSpirit", TRUE);
-    m_pbBody.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
-    m_pbMind.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
-    m_pbSpirit.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
-    InitControl(m_lblAvailable, "lAvailable", TRUE);
-    InitControl(m_lblAvailPoints, "lAvailPoints", TRUE);
-    m_pbBody.SetIgnoreMouse(TRUE);
-    m_pbMind.SetIgnoreMouse(TRUE);
-    m_pbSpirit.SetIgnoreMouse(TRUE);
-    AddEvent(GUIEVENT_MOUSE_WHEEL, this, (PFNGUIEVENT)&CPanelCustomStats::OnMouseWheel);
-    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelCustomStats::OnB);
-    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelCustomStats::OnB);
-    AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelCustomStats::OnPageUp);
-    AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelCustomStats::OnPageDown);
-    CGuiButton& cBody = m_btnBody;
-    cBody.SetMouseClicks(TRUE);
-    cBody.SetSelectable(TRUE);
-    CGuiButton& cMind = m_btnMind;
-    cMind.SetMouseClicks(TRUE);
-    cMind.SetSelectable(TRUE);
-    CGuiButton& cSpirit = m_btnSpirit;
-    cSpirit.SetMouseClicks(TRUE);
-    cSpirit.SetSelectable(TRUE);
-    CGuiButton& cArrowLeft = m_btnArrowLeft;
-    cArrowLeft.SetHilightOnOver(FALSE);
-    cArrowLeft.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStats::OnArrowClick);
-    CGuiButton& cArrowRight = m_btnArrowRight;
-    cArrowRight.SetHilightOnOver(FALSE);
-    cArrowRight.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStats::OnArrowClick);
-    AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelCustomStats::OnLeft);
-    AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelCustomStats::OnRight);
-    m_btnBody.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStats::OnEnter);
-    m_btnMind.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStats::OnEnter);
-    m_btnSpirit.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStats::OnEnter);
-    AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelCustomStats::OnRStickUp);
-    AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CPanelCustomStats::OnRStickDown);
-    StopLoadFromLayout();
-
-    SetupProgressBars();
-    PlaceSelectButtons();
-    SetActiveControl(&m_btnBody, FALSE);
-    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-    if (pModelView == NULL)
+    if (nParam == 1)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
-        pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+        if (MoveStat(1))
+        {
+            CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+            if (pModelView != NULL)
+            {
+                if (m_pActiveControl == &m_btnBody)
+                {
+                    pModelView->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_BODY);
+                }
+                else if (m_pActiveControl == &m_btnMind)
+                {
+                    pModelView->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_MIND);
+                }
+                else if (m_pActiveControl == &m_btnSpirit)
+                {
+                    pModelView->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_SPIRIT);
+                }
+            }
+        }
     }
-    pModelView->AddParentPanel(this);
-    CGuiExtent cExtent = m_cExtent;
-    CGuiPanel::SetExtent(cExtent);
-    PlaceModelView();
 }

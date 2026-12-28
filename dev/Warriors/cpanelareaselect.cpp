@@ -9,6 +9,25 @@
 #include "cpanelareaselect.h"
 #include "cworldmap.h"
 
+// PC 0x00537D00
+CPanelAreaSelect::CPanelAreaSelect(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    m_nPreviousArea = -1;
+
+    StartLoadFromLayout("selectarea");
+    InitControl(m_lblTitle, "LabelTitle", TRUE);
+    InitControl(m_lbAreas, "ListboxAreas", TRUE);
+    InitControl(m_lblBtnA, "LabelBtnA", TRUE);
+    InitControl(m_lblBtnAText, "LabelBtnAText", TRUE);
+    InitControl(m_lblBtnB, "LabelBtnB", TRUE);
+    InitControl(m_lblBtnBText, "LabelBtnBText", TRUE);
+    StopLoadFromLayout();
+    AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelAreaSelect::OnA);
+    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelAreaSelect::OnB);
+    SetActiveControl(&m_lbAreas, FALSE);
+}
+
 // PC 0x00537A90
 CPanelAreaSelect::~CPanelAreaSelect()
 {
@@ -33,23 +52,4 @@ void CPanelAreaSelect::OnB(CGuiControl* pControl, long nParam)
     CPanelWorldMap* pWorldMap = (CPanelWorldMap*)pManager->GetPanel(PANEL_WORLD_MAP);
     pWorldMap->SetToArea(m_nPreviousArea);
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_AREA_SELECT);
-}
-
-// PC 0x00537D00
-CPanelAreaSelect::CPanelAreaSelect(CManagerWarriors* pManager)
-    : CGuiPanel(pManager)
-{
-    m_nPreviousArea = -1;
-
-    StartLoadFromLayout("selectarea");
-    InitControl(m_lblTitle, "LabelTitle", TRUE);
-    InitControl(m_lbAreas, "ListboxAreas", TRUE);
-    InitControl(m_lblBtnA, "LabelBtnA", TRUE);
-    InitControl(m_lblBtnAText, "LabelBtnAText", TRUE);
-    InitControl(m_lblBtnB, "LabelBtnB", TRUE);
-    InitControl(m_lblBtnBText, "LabelBtnBText", TRUE);
-    StopLoadFromLayout();
-    AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelAreaSelect::OnA);
-    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelAreaSelect::OnB);
-    SetActiveControl(&m_lbAreas, FALSE);
 }

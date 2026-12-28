@@ -88,20 +88,6 @@ CPanelMaster::CPanelMaster(CManagerWarriors* pManager)
     CGuiPanel::SetActiveControl(&m_btnAccept, FALSE);
 }
 
-// PC 0x005680C0
-void CPanelMaster::OnCancel(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        m_pManager->PlayGuiSound(1);
-        m_pManager->AsWarriorsManager()->DeletePanel(PANEL_MASTER);
-        if (m_pCharacterSelect && m_nCurrentPlayer >= 0)
-        {
-            m_pCharacterSelect->SetToPlayer(m_nCurrentPlayer);
-        }
-    }
-}
-
 // PC 0x00568B70
 void CPanelMaster::OnAccept(CGuiControl* pControl, long nParam)
 {
@@ -115,6 +101,18 @@ void CPanelMaster::OnAccept(CGuiControl* pControl, long nParam)
         pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelMaster::OnAcceptConfirm);
         pPanel->HideCancelButton(FALSE);
     }
+}
+
+// PC 0x00568010
+void CPanelMaster::OnControlUp(CGuiControl* pControl, long nParam)
+{
+    m_lbGames.HandleInputEvent(GUIEVENT_UP, nParam);
+}
+
+// PC 0x00568030
+void CPanelMaster::OnControlDown(CGuiControl* pControl, long nParam)
+{
+    m_lbGames.HandleInputEvent(GUIEVENT_DOWN, nParam);
 }
 
 // PC 0x00568050
@@ -134,71 +132,18 @@ void CPanelMaster::OnEnter(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00568C00
-void CPanelMaster::FillGamesList()
+// PC 0x005680C0
+void CPanelMaster::OnCancel(CGuiControl* pControl, long nParam)
 {
-    CExoArrayList<CGuiControl*> lSaves;
-    CGuiExtent cExtent = m_lbGames.m_cItemExtent;
-    CGuiButton* pProto = (CGuiButton*)m_lbGames.m_pProtoItem;
-    WIN32_FIND_DATA cFindData;
-    char szFileName[MAX_PATH * 2 + 2];
-    wchar_t szWideName[MAX_PATH * 2 + 2];
-    CExoString sSearch("SAVE:\\*");
-    sSearch = g_pExoBase->GetExoAliasList()->ResolveFileName(sSearch, RESTYPE_INVALID, FALSE);
-    HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
-    if (hFind != INVALID_HANDLE_VALUE)
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        BOOL bFound = TRUE;
-        while (bFound == TRUE)
+        m_pManager->PlayGuiSound(1);
+        m_pManager->AsWarriorsManager()->DeletePanel(PANEL_MASTER);
+        if (m_pCharacterSelect && m_nCurrentPlayer >= 0)
         {
-            if (cFindData.cFileName[0] == '.')
-            {
-                bFound = FindNextFile(hFind, &cFindData);
-            }
-            else
-            {
-                strcpy(szFileName, cFindData.cFileName);
-                int nLength = strlen(szFileName);
-                if (g_pAppBase->IsJadeMasterSave(szFileName))
-                {
-                    CSaveGameButton* pEntry = new CSaveGameButton;
-                    pEntry->Initialize(cExtent, pProto);
-                    CGuiText* pText = &pEntry->m_cText;
-                    if (pText != NULL)
-                    {
-                        CGuiTextParams* pParams = &pEntry->m_cText.m_cParams;
-                        if (pParams != NULL)
-                        {
-                            pParams->SetText(CExoString(szFileName, nLength));
-                        }
-                    }
-                    MultiByteToWideChar(CP_UTF8, 0, szFileName, strlen(szFileName), szWideName, MAX_PATH * 2 + 2);
-                    szWideName[strlen(szFileName)] = 0;
-                    wcscpy(pEntry->m_sFileName, szWideName);
-                    char* pSlash = strrchr(szFileName, '\\');
-                    if (pSlash != NULL)
-                    {
-                        *pSlash = 0;
-                    }
-                    pEntry->m_sSaveName = szFileName;
-                    if (pSlash != NULL)
-                    {
-                        *pSlash = '\\';
-                    }
-                    cExtent.m_nHeight = 2 * pEntry->m_cBorder.m_cParams.GetBorderDim() + pEntry->m_cText.GetIdealHeight(-1);
-                    pEntry->SetExtent(cExtent);
-                    pEntry->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMaster::OnGameChange);
-                    pEntry->AddEvent(GUIEVENT_SELECT_UP, this, (PFNGUIEVENT)&CPanelMaster::OnAccept);
-                    lSaves.Add(pEntry);
-                }
-                bFound = FindNextFile(hFind, &cFindData);
-            }
+            m_pCharacterSelect->SetToPlayer(m_nCurrentPlayer);
         }
-        FindClose(hFind);
     }
-    SortSaves(lSaves, FALSE, FALSE);
-    m_lbGames.AddControls(lSaves, TRUE, FALSE, FALSE, TRUE);
-    m_lbGames.SetSelectedControl(0, FALSE);
 }
 
 // PC 0x005682A0
@@ -312,14 +257,6 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
     delete pGFF;
 }
 
-// PC 0x00568210
-void CPanelMaster::ShowError(unsigned int nStrRef)
-{
-    STR_RES cError;
-    g_pExoBase->GetTlkTable()->Fetch(nStrRef, cError, 0, FALSE, TRUE);
-    ShowError(cError.m_sString);
-}
-
 // PC 0x00568960
 void CPanelMaster::OnAcceptConfirm(CGuiControl* pControl, long nParam)
 {
@@ -368,6 +305,73 @@ void CPanelMaster::OnErrorClose(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x00568C00
+void CPanelMaster::FillGamesList()
+{
+    CExoArrayList<CGuiControl*> lSaves;
+    CGuiExtent cExtent = m_lbGames.m_cItemExtent;
+    CGuiButton* pProto = (CGuiButton*)m_lbGames.m_pProtoItem;
+    WIN32_FIND_DATA cFindData;
+    char szFileName[MAX_PATH * 2 + 2];
+    wchar_t szWideName[MAX_PATH * 2 + 2];
+    CExoString sSearch("SAVE:\\*");
+    sSearch = g_pExoBase->GetExoAliasList()->ResolveFileName(sSearch, RESTYPE_INVALID, FALSE);
+    HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
+    if (hFind != INVALID_HANDLE_VALUE)
+    {
+        BOOL bFound = TRUE;
+        while (bFound == TRUE)
+        {
+            if (cFindData.cFileName[0] == '.')
+            {
+                bFound = FindNextFile(hFind, &cFindData);
+            }
+            else
+            {
+                strcpy(szFileName, cFindData.cFileName);
+                int nLength = strlen(szFileName);
+                if (g_pAppBase->IsJadeMasterSave(szFileName))
+                {
+                    CSaveGameButton* pEntry = new CSaveGameButton;
+                    pEntry->Initialize(cExtent, pProto);
+                    CGuiText* pText = &pEntry->m_cText;
+                    if (pText != NULL)
+                    {
+                        CGuiTextParams* pParams = &pEntry->m_cText.m_cParams;
+                        if (pParams != NULL)
+                        {
+                            pParams->SetText(CExoString(szFileName, nLength));
+                        }
+                    }
+                    MultiByteToWideChar(CP_UTF8, 0, szFileName, strlen(szFileName), szWideName, MAX_PATH * 2 + 2);
+                    szWideName[strlen(szFileName)] = 0;
+                    wcscpy(pEntry->m_sFileName, szWideName);
+                    char* pSlash = strrchr(szFileName, '\\');
+                    if (pSlash != NULL)
+                    {
+                        *pSlash = 0;
+                    }
+                    pEntry->m_sSaveName = szFileName;
+                    if (pSlash != NULL)
+                    {
+                        *pSlash = '\\';
+                    }
+                    cExtent.m_nHeight = 2 * pEntry->m_cBorder.m_cParams.GetBorderDim() + pEntry->m_cText.GetIdealHeight(-1);
+                    pEntry->SetExtent(cExtent);
+                    pEntry->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMaster::OnGameChange);
+                    pEntry->AddEvent(GUIEVENT_SELECT_UP, this, (PFNGUIEVENT)&CPanelMaster::OnAccept);
+                    lSaves.Add(pEntry);
+                }
+                bFound = FindNextFile(hFind, &cFindData);
+            }
+        }
+        FindClose(hFind);
+    }
+    SortSaves(lSaves, FALSE, FALSE);
+    m_lbGames.AddControls(lSaves, TRUE, FALSE, FALSE, TRUE);
+    m_lbGames.SetSelectedControl(0, FALSE);
+}
+
 // PC 0x00568140
 void CPanelMaster::ShowError(CExoString sError)
 {
@@ -380,16 +384,12 @@ void CPanelMaster::ShowError(CExoString sError)
     pPanel->HideCancelButton(TRUE);
 }
 
-// PC 0x00568010
-void CPanelMaster::OnControlUp(CGuiControl* pControl, long nParam)
+// PC 0x00568210
+void CPanelMaster::ShowError(unsigned int nStrRef)
 {
-    m_lbGames.HandleInputEvent(GUIEVENT_UP, nParam);
-}
-
-// PC 0x00568030
-void CPanelMaster::OnControlDown(CGuiControl* pControl, long nParam)
-{
-    m_lbGames.HandleInputEvent(GUIEVENT_DOWN, nParam);
+    STR_RES cError;
+    g_pExoBase->GetTlkTable()->Fetch(nStrRef, cError, 0, FALSE, TRUE);
+    ShowError(cError.m_sString);
 }
 
 // Shares its body with the other empty handlers.

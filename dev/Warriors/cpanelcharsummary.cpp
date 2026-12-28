@@ -38,6 +38,107 @@
 extern int doframebuffer;
 int g_bStartNewGame = TRUE;
 
+// PC 0x00540190
+CPanelCharSummary::CPanelCharSummary(CGuiManager* pManager)
+    : CGuiPanel(pManager)
+{
+    m_nAppearance = -1;
+    m_nGender = -1;
+    m_bCustomCharacter = FALSE;
+    m_bStarting = FALSE;
+
+    StartLoadFromLayout("lti_char_sum");
+    InitControl(m_lblTitle, "LabelTitle", TRUE);
+    InitControl(m_lblName, "LabelName", TRUE);
+    InitControl(m_lblBody, "LabelBody", TRUE);
+    InitControl(m_lblMind, "LabelMind", TRUE);
+    InitControl(m_lblSpirit, "LabelSpirit", TRUE);
+    InitControl(m_lblBodyStat, "LabelBodyStat", TRUE);
+    InitControl(m_lblMindStat, "LabelMindStat", TRUE);
+    InitControl(m_lblSpiritStat, "LabelSpiritStat", TRUE);
+    InitControl(m_lblHealth, "LabelHealth", TRUE);
+    InitControl(m_lblFocus, "LabelFocus", TRUE);
+    InitControl(m_lblChi, "LabelChi", TRUE);
+    InitControl(m_lblHealthStat, "LabelHealthStat", TRUE);
+    InitControl(m_lblFocusStat, "LabelFocusStat", TRUE);
+    InitControl(m_lblChiStat, "LabelChiStat", TRUE);
+    InitControl(m_lblModelBorder, "LabelModelBorder", TRUE);
+    InitControl(m_lblStartStyle, "lStartStyle", TRUE);
+    InitControl(m_lblProgBack, "LabelProgBack", TRUE);
+    InitControl(m_pbBody, "ProgBarBody", TRUE);
+    InitControl(m_pbMind, "ProgBarMind", TRUE);
+    InitControl(m_pbSpirit, "ProgBarSpirit", TRUE);
+    InitControl(m_btnAccept, "ButtonAccept", TRUE);
+    InitControl(m_btnBack, "ButtonBack", TRUE);
+    InitControl(m_lblStyleHeader1, "lStyleHeader1", TRUE);
+    InitControl(m_lblStyleHeader2, "lStyleHeader2", TRUE);
+    InitControl(m_lbDesc, "LBDesc", TRUE);
+    InitControl(m_lblType, "LabelType", TRUE);
+    InitControl(m_lblTypeTitle, "LabelTypeTitle", TRUE);
+    m_btnAccept.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharSummary::OnOKButton);
+    m_btnAccept.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharSummary::OnOKButton);
+    m_btnAccept.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharSummary::OnEnter);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharSummary::OnBackButton);
+    m_btnBack.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharSummary::OnBackButton);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharSummary::OnEnter);
+    SetActiveControl(&m_btnAccept, FALSE);
+    AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CPanelCharSummary::OnRStick);
+    AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelCharSummary::OnRStick);
+    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelCharSummary::OnBackButton);
+    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelCharSummary::OnBackButton);
+    AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelCharSummary::OnPageUp);
+    AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelCharSummary::OnPageDown);
+    StopLoadFromLayout();
+    CGuiBorderParams& cBodyFill = m_pbBody.m_cFill.m_cParams;
+    CGuiBorderParams& cMindFill = m_pbMind.m_cFill.m_cParams;
+    CGuiBorderParams& cSpiritFill = m_pbSpirit.m_cFill.m_cParams;
+    cBodyFill.m_bRoundTilesX = FALSE;
+    cMindFill.m_bRoundTilesX = FALSE;
+    cSpiritFill.m_bRoundTilesX = FALSE;
+
+    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+    if (pModelView == NULL)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+    }
+    pModelView->AddParentPanel(this);
+    if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
+    {
+        m_pManager->AsWarriorsManager()->GetModelView()->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_GREET);
+    }
+}
+
+// PC 0x0053FC60
+CPanelCharSummary::~CPanelCharSummary()
+{
+    if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
+    {
+        m_pManager->AsWarriorsManager()->GetModelView()->RemoveParentPanel(this);
+    }
+}
+
+// PC 0x0053FEE0
+void CPanelCharSummary::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (m_bCustomCharacter)
+        {
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
+            pPanel->SetTextLabel(STRREF_LOSE_CHANGES);
+            pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharSummary::OnBackAccept);
+            pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelCharSummary::OnBackAccept);
+            pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharSummary::OnBackAccept);
+        }
+        else
+        {
+            OnBackAccept(pControl, nParam);
+        }
+    }
+}
+
 // PC 0x0053F0F0
 void CPanelCharSummary::OnBackAccept(CGuiControl* pControl, long nParam)
 {
@@ -104,6 +205,29 @@ void CPanelCharSummary::SetName(CExoString& sName)
     m_lblName.m_cText.m_cParams.SetText(sName);
 }
 
+// PC 0x00540B10
+void CPanelCharSummary::Run()
+{
+    if (Kiosk)
+    {
+        SetupReboot();
+        return;
+    }
+    int nBody = m_lblBodyStat.m_nUserData;
+    int nMind = m_lblMindStat.m_nUserData;
+    int nSpirit = m_lblSpiritStat.m_nUserData;
+    int nMax = nBody + nMind + nSpirit - 6;
+    m_pbBody.SetMaxValue(nMax + 2);
+    m_pbMind.SetMaxValue(nMax + 2);
+    m_pbSpirit.SetMaxValue(nMax + 2);
+    m_pbBody.SetCurValue(0, 0.0f);
+    m_pbMind.SetCurValue(0, 0.0f);
+    m_pbSpirit.SetCurValue(0, 0.0f);
+    m_pbBody.SetCurValue(nBody, 1.0f);
+    m_pbMind.SetCurValue(nMind, 1.0f);
+    m_pbSpirit.SetCurValue(nSpirit, 1.0f);
+}
+
 // PC 0x0053F4A0
 void CPanelCharSummary::Draw(float fElapsed)
 {
@@ -122,6 +246,27 @@ void CPanelCharSummary::Draw(float fElapsed)
         CGuiPanel::Draw(fElapsed);
         doframebuffer = nFrameBuffer;
     }
+}
+
+// PC 0x00540BE0
+void CPanelCharSummary::Update(float fElapsed)
+{
+    CGuiPanel::Update(fElapsed);
+    if (m_bStarting)
+    {
+        if (m_pManager->AsWarriorsManager()->IsFadeDone())
+        {
+            SetupReboot();
+            m_bStarting = FALSE;
+        }
+    }
+}
+
+// PC 0x0054A970
+void CPanelCharSummary::SetExtent(const CGuiExtent& cExtent)
+{
+    CGuiPanel::SetExtent(cExtent);
+    PlaceModelView();
 }
 
 // PC 0x0053F4F0
@@ -202,6 +347,38 @@ void CPanelCharSummary::PlaceModelView()
     }
 }
 
+// PC 0x0053FF80
+void CPanelCharSummary::SetupReboot()
+{
+    CRebootInfoNewGame* pRebootInfo = new CRebootInfoNewGame;
+    pRebootInfo->m_nAppearance = m_nAppearance;
+    pRebootInfo->m_nGender = m_nGender;
+    pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_nLastGamepad;
+    pRebootInfo->m_nBody = m_lblBodyStat.m_nUserData;
+    pRebootInfo->m_nMind = m_lblMindStat.m_nUserData;
+    pRebootInfo->m_nSpirit = m_lblSpiritStat.m_nUserData;
+    pRebootInfo->m_nHealth = m_lblHealthStat.m_nUserData;
+    pRebootInfo->m_nFocus = m_lblFocusStat.m_nUserData;
+    pRebootInfo->m_nChi = m_lblChiStat.m_nUserData;
+    pRebootInfo->m_sName = m_lblName.m_cText.m_cParams.m_sText;
+    pRebootInfo->m_nStyle1 = m_lblStyleHeader1.m_nUserData;
+    pRebootInfo->m_nStyle2 = m_lblStyleHeader2.m_nUserData;
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
+    int nScreenSet = GetLoadingScreenSet();
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(nScreenSet);
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(0xFFFFFFFF, TRUE);
+    pRebootInfo->m_nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
+    pRebootInfo->m_nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetMovieIndex(-1, FALSE);
+    pRebootInfo->m_nLoadMovie = -1;
+    g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CHAR_SUMMARY);
+    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_KEYBOARD);
+    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CHARACTER_SELECT);
+}
+
 // PC 0x0053FAF0
 int CPanelCharSummary::GetLoadingScreenSet()
 {
@@ -247,181 +424,4 @@ void CPanelCharSummary::OnPageDown(CGuiControl* pControl, long nParam)
 {
     m_bPassInputToControl = FALSE;
     m_lbDesc.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
-}
-
-// PC 0x0053FC60
-CPanelCharSummary::~CPanelCharSummary()
-{
-    if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
-    {
-        m_pManager->AsWarriorsManager()->GetModelView()->RemoveParentPanel(this);
-    }
-}
-
-// PC 0x0053FEE0
-void CPanelCharSummary::OnBackButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (m_bCustomCharacter)
-        {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-            CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
-            pPanel->SetTextLabel(STRREF_LOSE_CHANGES);
-            pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharSummary::OnBackAccept);
-            pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelCharSummary::OnBackAccept);
-            pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharSummary::OnBackAccept);
-        }
-        else
-        {
-            OnBackAccept(pControl, nParam);
-        }
-    }
-}
-
-// PC 0x0053FF80
-void CPanelCharSummary::SetupReboot()
-{
-    CRebootInfoNewGame* pRebootInfo = new CRebootInfoNewGame;
-    pRebootInfo->m_nAppearance = m_nAppearance;
-    pRebootInfo->m_nGender = m_nGender;
-    pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_nLastGamepad;
-    pRebootInfo->m_nBody = m_lblBodyStat.m_nUserData;
-    pRebootInfo->m_nMind = m_lblMindStat.m_nUserData;
-    pRebootInfo->m_nSpirit = m_lblSpiritStat.m_nUserData;
-    pRebootInfo->m_nHealth = m_lblHealthStat.m_nUserData;
-    pRebootInfo->m_nFocus = m_lblFocusStat.m_nUserData;
-    pRebootInfo->m_nChi = m_lblChiStat.m_nUserData;
-    pRebootInfo->m_sName = m_lblName.m_cText.m_cParams.m_sText;
-    pRebootInfo->m_nStyle1 = m_lblStyleHeader1.m_nUserData;
-    pRebootInfo->m_nStyle2 = m_lblStyleHeader2.m_nUserData;
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
-    int nScreenSet = GetLoadingScreenSet();
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(nScreenSet);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(0xFFFFFFFF, TRUE);
-    pRebootInfo->m_nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
-    pRebootInfo->m_nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetMovieIndex(-1, FALSE);
-    pRebootInfo->m_nLoadMovie = -1;
-    g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
-    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CHAR_SUMMARY);
-    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_KEYBOARD);
-    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CHARACTER_SELECT);
-}
-
-// PC 0x00540190
-CPanelCharSummary::CPanelCharSummary(CGuiManager* pManager)
-    : CGuiPanel(pManager)
-{
-    m_nAppearance = -1;
-    m_nGender = -1;
-    m_bCustomCharacter = FALSE;
-    m_bStarting = FALSE;
-
-    StartLoadFromLayout("lti_char_sum");
-    InitControl(m_lblTitle, "LabelTitle", TRUE);
-    InitControl(m_lblName, "LabelName", TRUE);
-    InitControl(m_lblBody, "LabelBody", TRUE);
-    InitControl(m_lblMind, "LabelMind", TRUE);
-    InitControl(m_lblSpirit, "LabelSpirit", TRUE);
-    InitControl(m_lblBodyStat, "LabelBodyStat", TRUE);
-    InitControl(m_lblMindStat, "LabelMindStat", TRUE);
-    InitControl(m_lblSpiritStat, "LabelSpiritStat", TRUE);
-    InitControl(m_lblHealth, "LabelHealth", TRUE);
-    InitControl(m_lblFocus, "LabelFocus", TRUE);
-    InitControl(m_lblChi, "LabelChi", TRUE);
-    InitControl(m_lblHealthStat, "LabelHealthStat", TRUE);
-    InitControl(m_lblFocusStat, "LabelFocusStat", TRUE);
-    InitControl(m_lblChiStat, "LabelChiStat", TRUE);
-    InitControl(m_lblModelBorder, "LabelModelBorder", TRUE);
-    InitControl(m_lblStartStyle, "lStartStyle", TRUE);
-    InitControl(m_lblProgBack, "LabelProgBack", TRUE);
-    InitControl(m_pbBody, "ProgBarBody", TRUE);
-    InitControl(m_pbMind, "ProgBarMind", TRUE);
-    InitControl(m_pbSpirit, "ProgBarSpirit", TRUE);
-    InitControl(m_btnAccept, "ButtonAccept", TRUE);
-    InitControl(m_btnBack, "ButtonBack", TRUE);
-    InitControl(m_lblStyleHeader1, "lStyleHeader1", TRUE);
-    InitControl(m_lblStyleHeader2, "lStyleHeader2", TRUE);
-    InitControl(m_lbDesc, "LBDesc", TRUE);
-    InitControl(m_lblType, "LabelType", TRUE);
-    InitControl(m_lblTypeTitle, "LabelTypeTitle", TRUE);
-    m_btnAccept.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharSummary::OnOKButton);
-    m_btnAccept.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharSummary::OnOKButton);
-    m_btnAccept.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharSummary::OnEnter);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharSummary::OnBackButton);
-    m_btnBack.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharSummary::OnBackButton);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharSummary::OnEnter);
-    SetActiveControl(&m_btnAccept, FALSE);
-    AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CPanelCharSummary::OnRStick);
-    AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelCharSummary::OnRStick);
-    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelCharSummary::OnBackButton);
-    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelCharSummary::OnBackButton);
-    AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelCharSummary::OnPageUp);
-    AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelCharSummary::OnPageDown);
-    StopLoadFromLayout();
-    CGuiBorderParams& cBodyFill = m_pbBody.m_cFill.m_cParams;
-    CGuiBorderParams& cMindFill = m_pbMind.m_cFill.m_cParams;
-    CGuiBorderParams& cSpiritFill = m_pbSpirit.m_cFill.m_cParams;
-    cBodyFill.m_bRoundTilesX = FALSE;
-    cMindFill.m_bRoundTilesX = FALSE;
-    cSpiritFill.m_bRoundTilesX = FALSE;
-
-    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-    if (pModelView == NULL)
-    {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
-        pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-    }
-    pModelView->AddParentPanel(this);
-    if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
-    {
-        m_pManager->AsWarriorsManager()->GetModelView()->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_GREET);
-    }
-}
-
-// PC 0x00540B10
-void CPanelCharSummary::Run()
-{
-    if (Kiosk)
-    {
-        SetupReboot();
-        return;
-    }
-    int nBody = m_lblBodyStat.m_nUserData;
-    int nMind = m_lblMindStat.m_nUserData;
-    int nSpirit = m_lblSpiritStat.m_nUserData;
-    int nMax = nBody + nMind + nSpirit - 6;
-    m_pbBody.SetMaxValue(nMax + 2);
-    m_pbMind.SetMaxValue(nMax + 2);
-    m_pbSpirit.SetMaxValue(nMax + 2);
-    m_pbBody.SetCurValue(0, 0.0f);
-    m_pbMind.SetCurValue(0, 0.0f);
-    m_pbSpirit.SetCurValue(0, 0.0f);
-    m_pbBody.SetCurValue(nBody, 1.0f);
-    m_pbMind.SetCurValue(nMind, 1.0f);
-    m_pbSpirit.SetCurValue(nSpirit, 1.0f);
-}
-
-// PC 0x00540BE0
-void CPanelCharSummary::Update(float fElapsed)
-{
-    CGuiPanel::Update(fElapsed);
-    if (m_bStarting)
-    {
-        if (m_pManager->AsWarriorsManager()->IsFadeDone())
-        {
-            SetupReboot();
-            m_bStarting = FALSE;
-        }
-    }
-}
-
-// PC 0x0054A970
-void CPanelCharSummary::SetExtent(const CGuiExtent& cExtent)
-{
-    CGuiPanel::SetExtent(cExtent);
-    PlaceModelView();
 }

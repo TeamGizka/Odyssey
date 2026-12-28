@@ -18,6 +18,39 @@
 #define FOCUSEFFECTS_TITLE          4
 #define FOCUSEFFECTS_DESCRIPTION    5
 
+// PC 0x00551D20
+CPanelFocusStats::CPanelFocusStats(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    m_bPlaceCurFocus = FALSE;
+    m_p2DA = new C2DA("focuseffects", FALSE);
+    m_p2DA->Load2DArray();
+    StartLoadFromLayout("focusstat");
+    InitControl(m_lblTitle, "lTitle", TRUE);
+    InitControl(m_pbFocus, "pbFocus", TRUE);
+    m_pbFocus.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
+    InitControl(m_lblStatTitle, "lStatTitle", TRUE);
+    InitControl(m_lblCurFocus, "lCurFocus", TRUE);
+    InitControl(m_lblB, "lB", TRUE);
+    InitControl(m_lblBText, "lBText", TRUE);
+    InitControl(m_lblA, "la", TRUE);
+    InitControl(m_lblAText, "latext", TRUE);
+    InitControl(m_lblDPad, "ldpad", TRUE);
+    InitControl(m_lblDPadText, "ldpadtext", TRUE);
+    InitStats();
+    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelFocusStats::OnB);
+    StopLoadFromLayout();
+    InitBar();
+    SetActiveControl(&m_lButtons[0], FALSE);
+}
+
+// PC 0x00551640
+CPanelFocusStats::~CPanelFocusStats()
+{
+    delete m_p2DA;
+    m_p2DA = NULL;
+}
+
 // PC 0x00551430
 void CPanelFocusStats::Update(float fElapsed)
 {
@@ -51,26 +84,6 @@ void CPanelFocusStats::OnStatButton(CGuiControl* pControl, long nParam)
     CPanelConfirmation* pConfirmation = m_pManager->AsWarriorsManager()->GetConfirmation();
     pConfirmation->SetTextLabel(nStrRef);
     pConfirmation->HideCancelButton(TRUE);
-}
-
-// PC 0x00551550
-void CPanelFocusStats::InitBar()
-{
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    int nValue;
-    int nMaxFocus = m_p2DA->GetINTEntry(m_p2DA->GetNumRows() - 1, FOCUSEFFECTS_FOCUS);
-    int nFocus = pPlayer->m_cFocus.GetStatMax();
-    m_pbFocus.SetMaxValue(nMaxFocus);
-    m_pbFocus.SetCurValue(nFocus, 0.0f);
-    m_lblCurFocus.m_cText.m_cParams.SetText(CExoString(nFocus));
-    m_bPlaceCurFocus = TRUE;
-}
-
-// PC 0x00551640
-CPanelFocusStats::~CPanelFocusStats()
-{
-    delete m_p2DA;
-    m_p2DA = NULL;
 }
 
 // PC 0x005517D0
@@ -121,28 +134,15 @@ void CPanelFocusStats::InitStats()
     }
 }
 
-// PC 0x00551D20
-CPanelFocusStats::CPanelFocusStats(CManagerWarriors* pManager)
-    : CGuiPanel(pManager)
+// PC 0x00551550
+void CPanelFocusStats::InitBar()
 {
-    m_bPlaceCurFocus = FALSE;
-    m_p2DA = new C2DA("focuseffects", FALSE);
-    m_p2DA->Load2DArray();
-    StartLoadFromLayout("focusstat");
-    InitControl(m_lblTitle, "lTitle", TRUE);
-    InitControl(m_pbFocus, "pbFocus", TRUE);
-    m_pbFocus.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
-    InitControl(m_lblStatTitle, "lStatTitle", TRUE);
-    InitControl(m_lblCurFocus, "lCurFocus", TRUE);
-    InitControl(m_lblB, "lB", TRUE);
-    InitControl(m_lblBText, "lBText", TRUE);
-    InitControl(m_lblA, "la", TRUE);
-    InitControl(m_lblAText, "latext", TRUE);
-    InitControl(m_lblDPad, "ldpad", TRUE);
-    InitControl(m_lblDPadText, "ldpadtext", TRUE);
-    InitStats();
-    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelFocusStats::OnB);
-    StopLoadFromLayout();
-    InitBar();
-    SetActiveControl(&m_lButtons[0], FALSE);
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    int nValue;
+    int nMaxFocus = m_p2DA->GetINTEntry(m_p2DA->GetNumRows() - 1, FOCUSEFFECTS_FOCUS);
+    int nFocus = pPlayer->m_cFocus.GetStatMax();
+    m_pbFocus.SetMaxValue(nMaxFocus);
+    m_pbFocus.SetCurValue(nFocus, 0.0f);
+    m_lblCurFocus.m_cText.m_cParams.SetText(CExoString(nFocus));
+    m_bPlaceCurFocus = TRUE;
 }

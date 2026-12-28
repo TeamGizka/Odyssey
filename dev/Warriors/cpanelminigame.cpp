@@ -27,6 +27,221 @@
 
 #define MINIGAME_ROW_HEIGHT         25
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x0056CC20
 CPanelMinigame::CPanelMinigame(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -141,16 +356,20 @@ CPanelMinigame::CPanelMinigame(CManagerWarriors* pManager)
     }
 }
 
-
-// PC 0x0056C2D0
-void CPanelMinigame::OnBackButton(CGuiControl* pControl, long nParam)
+// PC 0x0056C180
+void CPanelMinigame::OnEnter(CGuiControl* pControl, long nParam)
 {
-    if (nParam < -1 || nParam > 1 || nParam > 0)
+    if (pControl == &m_btnBack)
     {
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MINIGAME);
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU, 1);
-        g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU)->SetVisible(TRUE);
-        ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowMenu(TRUE, 0.0f);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BACK);
+    }
+    else if (pControl == &m_btnSelect)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_SELECT);
+    }
+    else
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText("");
     }
 }
 
@@ -186,6 +405,18 @@ void CPanelMinigame::OnPageDown(CGuiControl* pControl, long nParam)
     m_lbDesc.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
 }
 
+// PC 0x0056C2D0
+void CPanelMinigame::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam < -1 || nParam > 1 || nParam > 0)
+    {
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MINIGAME);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU, 1);
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU)->SetVisible(TRUE);
+        ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowMenu(TRUE, 0.0f);
+    }
+}
+
 // PC 0x0056C350
 void CPanelMinigame::OnRStickUp(CGuiControl* pControl, long nParam)
 {
@@ -204,25 +435,14 @@ void CPanelMinigame::OnRStickDown(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x0056C180
-void CPanelMinigame::OnEnter(CGuiControl* pControl, long nParam)
-{
-    if (pControl == &m_btnBack)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BACK);
-    }
-    else if (pControl == &m_btnSelect)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_SELECT);
-    }
-    else
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText("");
-    }
-}
-
 void CPanelMinigame::OnExit(CGuiControl* pControl, long nParam)
 {
+}
+
+// PC 0x0056C3B0
+int CPanelMinigame::CompMission(const void* pFirst, const void* pSecond)
+{
+    return ((const CMGMission*)pFirst)->m_nGUISlot - ((const CMGMission*)pSecond)->m_nGUISlot;
 }
 
 // PC 0x0056C500
@@ -320,226 +540,6 @@ void CPanelMinigame::OnChangeItem(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0056C820
 void CPanelMinigame::LoadMGGroupData()
 {
@@ -605,10 +605,4 @@ CPanelMinigame::~CPanelMinigame()
         CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
         pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
-}
-
-// PC 0x0056C3B0
-int CPanelMinigame::CompMission(const void* pFirst, const void* pSecond)
-{
-    return ((const CMGMission*)pFirst)->m_nGUISlot - ((const CMGMission*)pSecond)->m_nGUISlot;
 }

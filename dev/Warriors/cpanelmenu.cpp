@@ -43,6 +43,517 @@ int CPanelMenu::m_nLastUsedButtonIndex = 0;
 static int s_anTitleExtentShown[4] = { 54, 158, 256, 64 };
 static int s_anTitleExtentHidden[4] = { 134, 159, 372, 93 };
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x0056ADC0
 CPanelMenu::CPanelMenu(CManagerWarriors* pManager, BOOL bSkipIntro)
     : CGuiPanel(pManager)
@@ -136,541 +647,30 @@ CPanelMenu::CPanelMenu(CManagerWarriors* pManager, BOOL bSkipIntro)
     m_bDiskSpaceChecked = FALSE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x0056A410
+CPanelMenu::~CPanelMenu()
+{
+    aButtonStrRefPreGame.SetSize(0);
+
+    CExoString sImage;
+    sImage.Format(MENU_RESOURCE_IMAGE);
+    if (g_pExoResMan->GetResourceImageFileState(sImage) == CExoResMan::ASYNC_MODULE_IMAGE_LOADED)
+    {
+        g_pExoResMan->RemoveResourceImageFile(sImage);
+    }
+    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_HELP_BAR);
+}
+
+// PC 0x005698B0
+void CPanelMenu::OnQuitCancel(CGuiControl* pControl, long nParam)
+{
+    if (nParam > 0)
+    {
+        CGuiPanel* pConfirmation = g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->DeletePanel(pConfirmation);
+    }
+}
+
 // PC 0x0056A570
 void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
 {
@@ -838,58 +838,58 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x0056A240
-void CPanelMenu::LoadRoom()
-{
-    CExoString sRoom = GetRoomToLoad();
-    m_pRoom = NULL;
-    CGuiScene* pScene = m_cSceneView.GetScene();
-    if (pScene->LoadLayout(sRoom))
-    {
-        for (int nRoom = 0; nRoom < pScene->m_nRooms; nRoom++)
-        {
-            if (pScene->ActivateCameraParms(pScene->GetRooms() == NULL ? NULL : &pScene->m_pRooms[nRoom]))
-            {
-                m_pRoom = pScene->GetRooms() == NULL ? NULL : &pScene->m_pRooms[nRoom];
-                return;
-            }
-        }
-        Vector vCameraPosition(-28.169f, -29.261f, -15.276f);
-        pScene->PointCameraAtPosition(Vector(-15.505f, -28.676f, 13.18f), 0.0f, &vCameraPosition);
-        CAurCamera* pCamera = pScene->m_pCamera;
-        CAurScene* pAurScene = pScene->m_pScene;
-        pAurScene->SetSceneFocus(pCamera->GetPosition());
-    }
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-// PC 0x0056ACD0
-void CPanelMenu::InitMenuItems()
-{
-    aButtonStrRefPreGame.num = 0;
-    if (Kiosk)
-    {
-        aButtonStrRefPreGame.Add(CMenuItem(111, 1564));         // New Game
-        aButtonStrRefPreGame.Add(CMenuItem(118806, 118807));    // Play Trailer
-        aButtonStrRefPreGame.Add(CMenuItem(112745, 26368));     // Exit
-    }
-    else
-    {
-        aButtonStrRefPreGame.Add(CMenuItem(111, 1564));         // New Game
-        aButtonStrRefPreGame.Add(CMenuItem(112, 1567));         // Load Game
-        aButtonStrRefPreGame.Add(CMenuItem(114, 1568));         // Play Mini-games
-        aButtonStrRefPreGame.Add(CMenuItem(116, 2102));         // Options
-        aButtonStrRefPreGame.Add(CMenuItem(15709, 33212));      // Game Credits
-        aButtonStrRefPreGame.Add(CMenuItem(112745, 26368));     // Exit
-    }
-}
-
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00569F60
 void CPanelMenu::Exit(CGuiControl* pControl, long nParam)
 {
@@ -906,6 +906,38 @@ void CPanelMenu::Exit(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x005698E0
+void CPanelMenu::OnQuitConfirmation(CGuiControl* pControl, long nParam)
+{
+    g_pAppBase->SetRebootInfo(new CRebootInfo(REBOOT_TYPE_AUTO_LOAD), FALSE);
+}
+
+// PC 0x00569940
+void CPanelMenu::OnNewGameConfirmation(CGuiControl* pControl, long nParam)
+{
+    if (nParam > 0)
+    {
+        CExoString sImage;
+        sImage.Format(MENU_RESOURCE_IMAGE);
+        if (g_pExoResMan->GetResourceImageFileState(sImage) != CExoResMan::ASYNC_MODULE_IMAGE_LOADED)
+        {
+            g_pExoResMan->AddResourceImageFile(sImage, TRUE, TRUE, TRUE);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_HIDE_LOAD, 0);
+            CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+            CPanelHideLoad* pHideLoad = (CPanelHideLoad*)pManager->GetPanel(PANEL_HIDE_LOAD);
+            pHideLoad->Run(1.5f, TRUE);
+        }
+        else
+        {
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_HIDE_LOAD, 0);
+            CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+            CPanelHideLoad* pHideLoad = (CPanelHideLoad*)pManager->GetPanel(PANEL_HIDE_LOAD);
+            pHideLoad->Run(0.25f, TRUE);
+        }
+        m_bStartingNewGame = TRUE;
+    }
+}
+
 // PC 0x0056A020
 void CPanelMenu::OnControlSelect(CGuiControl* pControl, long nParam)
 {
@@ -916,6 +948,23 @@ void CPanelMenu::OnControlSelect(CGuiControl* pControl, long nParam)
         const CExoArrayList<CMenuItem>& lItems = aButtonStrRefPreGame;
         m_lblHelp.m_cText.m_cParams.SetStrRef(lItems[nItem].m_nHelpStrRef);
         m_nLastUsedButtonIndex = nSelected;
+    }
+}
+
+// PC 0x00569A40
+void CPanelMenu::StartNewGame()
+{
+    if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        pConfirmation->SetTextLabel(122);
+        pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnNewGameConfirmation);
+        pConfirmation->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMenu::OnNewGameConfirmation);
+    }
+    else
+    {
+        OnNewGameConfirmation(NULL, 1);
     }
 }
 
@@ -966,44 +1015,48 @@ void CPanelMenu::ShowMenu(BOOL bShow, float fDelay)
     }
 }
 
-// PC 0x0056A410
-CPanelMenu::~CPanelMenu()
+// PC 0x0056ACD0
+void CPanelMenu::InitMenuItems()
 {
-    aButtonStrRefPreGame.SetSize(0);
-
-    CExoString sImage;
-    sImage.Format(MENU_RESOURCE_IMAGE);
-    if (g_pExoResMan->GetResourceImageFileState(sImage) == CExoResMan::ASYNC_MODULE_IMAGE_LOADED)
+    aButtonStrRefPreGame.num = 0;
+    if (Kiosk)
     {
-        g_pExoResMan->RemoveResourceImageFile(sImage);
-    }
-    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_HELP_BAR);
-}
-
-// PC 0x00569A40
-void CPanelMenu::StartNewGame()
-{
-    if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-        pConfirmation->SetTextLabel(122);
-        pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnNewGameConfirmation);
-        pConfirmation->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMenu::OnNewGameConfirmation);
+        aButtonStrRefPreGame.Add(CMenuItem(111, 1564));         // New Game
+        aButtonStrRefPreGame.Add(CMenuItem(118806, 118807));    // Play Trailer
+        aButtonStrRefPreGame.Add(CMenuItem(112745, 26368));     // Exit
     }
     else
     {
-        OnNewGameConfirmation(NULL, 1);
+        aButtonStrRefPreGame.Add(CMenuItem(111, 1564));         // New Game
+        aButtonStrRefPreGame.Add(CMenuItem(112, 1567));         // Load Game
+        aButtonStrRefPreGame.Add(CMenuItem(114, 1568));         // Play Mini-games
+        aButtonStrRefPreGame.Add(CMenuItem(116, 2102));         // Options
+        aButtonStrRefPreGame.Add(CMenuItem(15709, 33212));      // Game Credits
+        aButtonStrRefPreGame.Add(CMenuItem(112745, 26368));     // Exit
     }
 }
 
-// PC 0x00569B30
-void CPanelMenu::OnDiskFullConfirm(CGuiControl* pControl, long nParam)
+// PC 0x0056A240
+void CPanelMenu::LoadRoom()
 {
-    if (nParam > 0)
+    CExoString sRoom = GetRoomToLoad();
+    m_pRoom = NULL;
+    CGuiScene* pScene = m_cSceneView.GetScene();
+    if (pScene->LoadLayout(sRoom))
     {
-        CRebootInfo* pRebootInfo = new CRebootInfo(REBOOT_TYPE_DISK_FULL);
-        g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+        for (int nRoom = 0; nRoom < pScene->m_nRooms; nRoom++)
+        {
+            if (pScene->ActivateCameraParms(pScene->GetRooms() == NULL ? NULL : &pScene->m_pRooms[nRoom]))
+            {
+                m_pRoom = pScene->GetRooms() == NULL ? NULL : &pScene->m_pRooms[nRoom];
+                return;
+            }
+        }
+        Vector vCameraPosition(-28.169f, -29.261f, -15.276f);
+        pScene->PointCameraAtPosition(Vector(-15.505f, -28.676f, 13.18f), 0.0f, &vCameraPosition);
+        CAurCamera* pCamera = pScene->m_pCamera;
+        CAurScene* pAurScene = pScene->m_pScene;
+        pAurScene->SetSceneFocus(pCamera->GetPosition());
     }
 }
 
@@ -1017,45 +1070,32 @@ void CPanelMenu::ShowTitleControls(BOOL bShow)
     m_lblLogos.SetEnabledFlag(bShow);
 }
 
-// PC 0x005698E0
-void CPanelMenu::OnQuitConfirmation(CGuiControl* pControl, long nParam)
-{
-    g_pAppBase->SetRebootInfo(new CRebootInfo(REBOOT_TYPE_AUTO_LOAD), FALSE);
-}
-
-// PC 0x005698B0
-void CPanelMenu::OnQuitCancel(CGuiControl* pControl, long nParam)
+// PC 0x00569B30
+void CPanelMenu::OnDiskFullConfirm(CGuiControl* pControl, long nParam)
 {
     if (nParam > 0)
     {
-        CGuiPanel* pConfirmation = g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-        g_pAppBase->GetGuiManager()->DeletePanel(pConfirmation);
+        CRebootInfo* pRebootInfo = new CRebootInfo(REBOOT_TYPE_DISK_FULL);
+        g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
     }
 }
 
-// PC 0x00569940
-void CPanelMenu::OnNewGameConfirmation(CGuiControl* pControl, long nParam)
+// PC 0x00569B90
+void CPanelMenu::PostCreation()
 {
-    if (nParam > 0)
+    static int boShown = FALSE;
+
+    if (!boShown)
     {
-        CExoString sImage;
-        sImage.Format(MENU_RESOURCE_IMAGE);
-        if (g_pExoResMan->GetResourceImageFileState(sImage) != CExoResMan::ASYNC_MODULE_IMAGE_LOADED)
+        boShown = TRUE;
+        if (!m_bSkipIntro)
         {
-            g_pExoResMan->AddResourceImageFile(sImage, TRUE, TRUE, TRUE);
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_HIDE_LOAD, 0);
-            CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-            CPanelHideLoad* pHideLoad = (CPanelHideLoad*)pManager->GetPanel(PANEL_HIDE_LOAD);
-            pHideLoad->Run(1.5f, TRUE);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_ESRB, 0);
         }
         else
         {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_HIDE_LOAD, 0);
-            CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-            CPanelHideLoad* pHideLoad = (CPanelHideLoad*)pManager->GetPanel(PANEL_HIDE_LOAD);
-            pHideLoad->Run(0.25f, TRUE);
+            g_pExoSound->SetMusicState(MENU_MUSIC_STATE, FALSE, FALSE);
         }
-        m_bStartingNewGame = TRUE;
     }
 }
 
@@ -1092,25 +1132,6 @@ CExoString CPanelMenu::GetRoomToLoad()
 
     delete p2DA;
     return sRoom;
-}
-
-// PC 0x00569B90
-void CPanelMenu::PostCreation()
-{
-    static int boShown = FALSE;
-
-    if (!boShown)
-    {
-        boShown = TRUE;
-        if (!m_bSkipIntro)
-        {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_ESRB, 0);
-        }
-        else
-        {
-            g_pExoSound->SetMusicState(MENU_MUSIC_STATE, FALSE, FALSE);
-        }
-    }
 }
 
 // PC 0x00569D50

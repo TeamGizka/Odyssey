@@ -8,6 +8,21 @@
 #include "cguimanager.h"
 #include "cpanellabelandicon.h"
 
+// PC 0x00555A70
+CPanelLabelAndIcon::CPanelLabelAndIcon(CManagerWarriors* pManager)
+    : CPanelFloaty(pManager)
+{
+    CGuiLabelHilight cProto;
+    StartLoadFromLayout("onelabel");
+    InitControl(cProto, "Label1", TRUE);
+    StopLoadFromLayout();
+    m_btnText.Initialize(cProto.m_cText, cProto.m_cBorder, cProto.m_cHilite, 1, 1, 0);
+    m_btnText.m_cIconImage.m_cParams.SetFillMode(GUI_BORDER_FILL_MODE_STRETCH);
+    RemoveControl(&cProto);
+    AddControl(&m_btnText);
+    Resize(m_cExtent.m_nWidth, m_cExtent.m_nHeight);
+}
+
 // PC 0x00555840
 void CPanelLabelAndIcon::Resize(int nWidth, int nHeight)
 {
@@ -59,19 +74,4 @@ void CPanelLabelAndIcon::SetText(const CExoString& sText, Vector vColor, BOOL bR
 void CPanelLabelAndIcon::SetIcon(const CResRef& cIcon)
 {
     m_btnText.InitializeIcon((const char*)cIcon.GetResRef(), (const char*)cIcon.GetResRef(), FALSE);
-}
-
-// PC 0x00555A70
-CPanelLabelAndIcon::CPanelLabelAndIcon(CManagerWarriors* pManager)
-    : CPanelFloaty(pManager)
-{
-    CGuiLabelHilight cProto;
-    StartLoadFromLayout("onelabel");
-    InitControl(cProto, "Label1", TRUE);
-    StopLoadFromLayout();
-    m_btnText.Initialize(cProto.m_cText, cProto.m_cBorder, cProto.m_cHilite, 1, 1, 0);
-    m_btnText.m_cIconImage.m_cParams.SetFillMode(GUI_BORDER_FILL_MODE_STRETCH);
-    RemoveControl(&cProto);
-    AddControl(&m_btnText);
-    Resize(m_cExtent.m_nWidth, m_cExtent.m_nHeight);
 }

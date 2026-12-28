@@ -36,6 +36,1289 @@ static unsigned int s_anVideoOptions[NUM_CUSTOM_VIDEO_OPTIONS] =
     0x1FC9C, 0x1FAD2, 0x1FE89, 0x1FAD4, 0x1FAD6, 0x1FAD7, 0x1FAD8, 0x1FAD9, 0x1FAD5
 };
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x0054D2B0
 static void setFSAAValue(CGuiButton* pButton, unsigned int nType)
 {
@@ -88,6 +1371,157 @@ static void toggleValue(CGuiButton* pButton, bool& bValue)
     }
 }
 
+// PC 0x0054E890
+CPanelCustomVideo::CPanelCustomVideo(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    CGuiExtent cOptionExtent;
+    CGuiExtent cValueExtent;
+    CExoArrayList<CGuiControl*> lOptions;
+    CExoArrayList<CGuiControl*> lValues;
+
+    m_cSettings = RenderSystem::r_settings;
+    StartLoadFromLayout("lti_opt_video");
+    InitControl(m_lblTitle, "LabelTitle", TRUE);
+    InitControl(m_lblOptions, "LabelOptions", TRUE);
+    InitControl(m_lblSettings, "LabelSettings", TRUE);
+    InitControl(m_btnAccept, "ButtonAccept", TRUE);
+    InitControl(m_btnDefaults, "ButtonDefaults", TRUE);
+    InitControl(m_btnCancel, "ButtonCancel", TRUE);
+    InitControl(m_lblArrowLeft, "LabelArrowLeft", TRUE);
+    InitControl(m_lblArrowRight, "LabelArrowRight", TRUE);
+    InitControl(m_lbOptions, "ListOptions", TRUE);
+    m_lbOptions.SetActivateSelection(FALSE);
+    InitControl(m_lbValues, "ListValues", TRUE);
+    m_lbValues.SetActivateSelection(FALSE);
+    m_lblArrowLeft.m_bEnabled = FALSE;
+    m_lblArrowRight.m_bEnabled = FALSE;
+    CGuiButton* pOptionProto = (CGuiButton*)m_lbOptions.GetProtoItem();
+    cOptionExtent = pOptionProto->m_cExtent;
+    CGuiButton* pValueProto = (CGuiButton*)m_lbValues.GetProtoItem();
+    cValueExtent = pValueProto->m_cExtent;
+    StopLoadFromLayout();
+
+    AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelCustomVideo::OnUp);
+    AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelCustomVideo::OnDown);
+    AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnLeft);
+    AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnRight);
+    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelCustomVideo::OnCancel);
+    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelCustomVideo::OnCancel);
+    m_btnAccept.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomVideo::OnAccept);
+    m_btnAccept.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnAccept);
+    m_btnAccept.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomVideo::OnEnter);
+    m_btnDefaults.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomVideo::OnDefaults);
+    m_btnDefaults.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnDefaults);
+    m_btnDefaults.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomVideo::OnEnter);
+    m_btnCancel.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomVideo::OnCancel);
+    m_btnCancel.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnCancel);
+    m_btnCancel.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomVideo::OnEnter);
+    CPanelHelpBar* pHelpBar = pManager->GetHelpBar();
+    pHelpBar->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+
+    m_nNumOptions = NUM_CUSTOM_VIDEO_OPTIONS;
+    lOptions.Allocate(m_nNumOptions);
+    lValues.Allocate(m_nNumOptions);
+    m_nNumOptions = 0;
+    for (unsigned int nOption = 0; nOption < NUM_CUSTOM_VIDEO_OPTIONS; nOption++)
+    {
+        if (RenderSystem::pCurDev->m_cIdentifier.VendorId == PCI_VENDOR_ATI && !RenderSystem::r_settings.m_bAllowAtiAntiAliasing &&
+            nOption == VIDEO_OPTION_ANTIALIASING)
+        {
+            continue;
+        }
+        CGuiButton* pOption = new CGuiButton();
+        pOption->Initialize(cOptionExtent, pOptionProto);
+        pOption->m_cText.m_cParams.SetStrRef(s_anVideoOptions[nOption]);
+        pOption->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomVideo::OnEnter);
+        pOption->AddEvent(GUIEVENT_MOUSE_WHEEL, this, (PFNGUIEVENT)&CPanelCustomVideo::OnMouseWheel);
+        if (nOption == VIDEO_OPTION_BRIGHTNESS)
+        {
+            pOption->AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomVideo::OnBrightness);
+            pOption->AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnBrightness);
+        }
+        lOptions.Add(pOption);
+
+        CGuiButton* pValue = new CGuiButton();
+        pValue->Initialize(cValueExtent, pValueProto);
+        pValue->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomVideo::OnEnter);
+        pValue->AddEvent(GUIEVENT_MOUSE_WHEEL, this, (PFNGUIEVENT)&CPanelCustomVideo::OnMouseWheel);
+        pValue->AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnButtonClick);
+        switch (nOption)
+        {
+            case VIDEO_OPTION_BRIGHTNESS:
+                pValue->m_cText.m_cParams.SetText("");
+                pValue->AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomVideo::OnBrightness);
+                pValue->AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnBrightness);
+                break;
+            case VIDEO_OPTION_ASPECT_RATIO:
+            {
+                RenderDevice* pDevice = &RenderSystem::pDevices[m_cSettings.m_nAdapter];
+                BOOL bWidescreen = FALSE;
+                BOOL bNormal = FALSE;
+                for (unsigned int nMode = 0; nMode < pDevice->GetNumModes(); nMode++)
+                {
+                    DisplayMode* pMode = pDevice->GetDisplayMode(nMode);
+                    float fRatio = pMode->GetAspectRatio();
+                    if (pMode->GetBitsPerPixel() == (m_cSettings.m_nDisplayFormat + 1) * 16 && pMode->GetRefreshRate() == m_cSettings.m_nRefreshRate)
+                    {
+                        if (fRatio <= ASPECT_RATIO_NORMAL)
+                        {
+                            bNormal = TRUE;
+                        }
+                        else
+                        {
+                            bWidescreen = TRUE;
+                        }
+                    }
+                }
+                m_bBothAspectRatios = bWidescreen && bNormal;
+                if (!m_bBothAspectRatios)
+                {
+                    m_cSettings.m_bWidescreen = bWidescreen != FALSE;
+                    pValue->m_cText.m_cParams.SetColor(Vector(0.5f, 0.5f, 0.5f));
+                }
+                pValue->m_cText.m_cParams.SetStrRef(STRREF_ASPECT_RATIO_NORMAL + (m_cSettings.m_bWidescreen ? 1 : 0));
+                break;
+            }
+            case VIDEO_OPTION_RESOLUTION:
+            {
+                char sBuffer[24];
+                memset(sBuffer, 0, sizeof(sBuffer));
+                sprintf(sBuffer, "%i x %i", m_cSettings.m_nWidth, m_cSettings.m_nHeight);
+                pValue->m_cText.m_cParams.SetText(sBuffer);
+                break;
+            }
+            case VIDEO_OPTION_REFRESH_RATE:
+                setRateValue(pValue, m_cSettings.m_nRefreshRate);
+                break;
+            case VIDEO_OPTION_SOFT_SHADOWS:
+                setBoolValue(pValue, m_cSettings.m_bSoftShadows);
+                break;
+            case VIDEO_OPTION_ANTIALIASING:
+                setFSAAValue(pValue, m_cSettings.m_nAntiAliasing);
+                break;
+            case VIDEO_OPTION_BLOOM_LIGHTING:
+                setBoolValue(pValue, m_cSettings.m_bBloomLighting);
+                break;
+            case VIDEO_OPTION_FRAME_BUFFER_EFFECTS:
+                setBoolValue(pValue, m_cSettings.m_bFrameBufferEffects);
+                break;
+            case VIDEO_OPTION_MOTION_TRAILS:
+                setBoolValue(pValue, m_cSettings.m_bMotionTrails);
+                break;
+        }
+        lValues.Add(pValue);
+        cOptionExtent.m_nTop += cOptionExtent.m_nHeight;
+        cValueExtent.m_nTop += cValueExtent.m_nHeight;
+        m_nNumOptions++;
+    }
+    m_lbOptions.AddControls(lOptions, TRUE, FALSE, FALSE, TRUE);
+    m_lbValues.AddControls(lValues, TRUE, FALSE, FALSE, TRUE);
+    SetActiveControl(&m_lbOptions, FALSE);
+}
+
 // PC 0x0054D4A0
 int CPanelCustomVideo::GetVideoButtonValue(CGuiButton* pButton)
 {
@@ -111,6 +1545,46 @@ void CPanelCustomVideo::OnBrightness(CGuiControl* pControl, long nParam)
     {
         m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CUSTOM_VIDEO);
         m_pManager->AsWarriorsManager()->NewPanel(PANEL_OPTIONS_VIDEO, 0);
+    }
+}
+
+// PC 0x0054D6D0
+CPanelCustomVideo::~CPanelCustomVideo()
+{
+    CPanelHelpBar* pHelpBar = m_pManager->AsWarriorsManager()->GetHelpBar();
+    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+}
+
+// PC 0x0054E710
+void CPanelCustomVideo::ConfirmCancelChanges()
+{
+    BOOL bChanged = FALSE;
+    if (RenderSystem::r_settings.m_nWidth != m_cSettings.m_nWidth ||
+        RenderSystem::r_settings.m_nHeight != m_cSettings.m_nHeight ||
+        RenderSystem::r_settings.m_nDisplayFormat != m_cSettings.m_nDisplayFormat ||
+        RenderSystem::r_settings.m_nRefreshRate != m_cSettings.m_nRefreshRate ||
+        RenderSystem::r_settings.m_bSoftShadows != m_cSettings.m_bSoftShadows ||
+        RenderSystem::r_settings.m_nAntiAliasing != m_cSettings.m_nAntiAliasing ||
+        RenderSystem::r_settings.m_bBloomLighting != m_cSettings.m_bBloomLighting ||
+        RenderSystem::r_settings.m_bFrameBufferEffects != m_cSettings.m_bFrameBufferEffects ||
+        RenderSystem::r_settings.m_bMotionTrails != m_cSettings.m_bMotionTrails)
+    {
+        bChanged = TRUE;
+    }
+    if (bChanged)
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
+        EXOASSERT(pConfirm);
+        pConfirm->SetTextLabel(STRREF_CONFIRM_CANCEL);
+        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(STRREF_YES);
+        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(STRREF_NO);
+        pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomVideo::OnExitNoSave);
+        pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnExitNoSave);
+    }
+    else
+    {
+        OnExitNoSave(NULL, 0);
     }
 }
 
@@ -163,13 +1637,6 @@ void CPanelCustomVideo::OnSaveAndExit(CGuiControl* pControl, long nParam)
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
     }
-}
-
-// PC 0x0054D6D0
-CPanelCustomVideo::~CPanelCustomVideo()
-{
-    CPanelHelpBar* pHelpBar = m_pManager->AsWarriorsManager()->GetHelpBar();
-    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
 }
 
 // PC 0x0054D810
@@ -639,6 +2106,16 @@ void CPanelCustomVideo::OnDefaults(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x0054E860
+void CPanelCustomVideo::OnCancel(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
+        ConfirmCancelChanges();
+    }
+}
+
 // PC 0x0054E670
 void CPanelCustomVideo::OnButtonClick(CGuiControl* pControl, long nParam)
 {
@@ -658,1093 +2135,4 @@ void CPanelCustomVideo::OnButtonClick(CGuiControl* pControl, long nParam)
             OnRight(&m_lbValues, 1);
         }
     }
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x0054E710
-void CPanelCustomVideo::ConfirmCancelChanges()
-{
-    BOOL bChanged = FALSE;
-    if (RenderSystem::r_settings.m_nWidth != m_cSettings.m_nWidth ||
-        RenderSystem::r_settings.m_nHeight != m_cSettings.m_nHeight ||
-        RenderSystem::r_settings.m_nDisplayFormat != m_cSettings.m_nDisplayFormat ||
-        RenderSystem::r_settings.m_nRefreshRate != m_cSettings.m_nRefreshRate ||
-        RenderSystem::r_settings.m_bSoftShadows != m_cSettings.m_bSoftShadows ||
-        RenderSystem::r_settings.m_nAntiAliasing != m_cSettings.m_nAntiAliasing ||
-        RenderSystem::r_settings.m_bBloomLighting != m_cSettings.m_bBloomLighting ||
-        RenderSystem::r_settings.m_bFrameBufferEffects != m_cSettings.m_bFrameBufferEffects ||
-        RenderSystem::r_settings.m_bMotionTrails != m_cSettings.m_bMotionTrails)
-    {
-        bChanged = TRUE;
-    }
-    if (bChanged)
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
-        EXOASSERT(pConfirm);
-        pConfirm->SetTextLabel(STRREF_CONFIRM_CANCEL);
-        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(STRREF_YES);
-        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(STRREF_NO);
-        pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomVideo::OnExitNoSave);
-        pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnExitNoSave);
-    }
-    else
-    {
-        OnExitNoSave(NULL, 0);
-    }
-}
-
-// PC 0x0054E860
-void CPanelCustomVideo::OnCancel(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
-        ConfirmCancelChanges();
-    }
-}
-
-// PC 0x0054E890
-CPanelCustomVideo::CPanelCustomVideo(CManagerWarriors* pManager)
-    : CGuiPanel(pManager)
-{
-    CGuiExtent cOptionExtent;
-    CGuiExtent cValueExtent;
-    CExoArrayList<CGuiControl*> lOptions;
-    CExoArrayList<CGuiControl*> lValues;
-
-    m_cSettings = RenderSystem::r_settings;
-    StartLoadFromLayout("lti_opt_video");
-    InitControl(m_lblTitle, "LabelTitle", TRUE);
-    InitControl(m_lblOptions, "LabelOptions", TRUE);
-    InitControl(m_lblSettings, "LabelSettings", TRUE);
-    InitControl(m_btnAccept, "ButtonAccept", TRUE);
-    InitControl(m_btnDefaults, "ButtonDefaults", TRUE);
-    InitControl(m_btnCancel, "ButtonCancel", TRUE);
-    InitControl(m_lblArrowLeft, "LabelArrowLeft", TRUE);
-    InitControl(m_lblArrowRight, "LabelArrowRight", TRUE);
-    InitControl(m_lbOptions, "ListOptions", TRUE);
-    m_lbOptions.SetActivateSelection(FALSE);
-    InitControl(m_lbValues, "ListValues", TRUE);
-    m_lbValues.SetActivateSelection(FALSE);
-    m_lblArrowLeft.m_bEnabled = FALSE;
-    m_lblArrowRight.m_bEnabled = FALSE;
-    CGuiButton* pOptionProto = (CGuiButton*)m_lbOptions.GetProtoItem();
-    cOptionExtent = pOptionProto->m_cExtent;
-    CGuiButton* pValueProto = (CGuiButton*)m_lbValues.GetProtoItem();
-    cValueExtent = pValueProto->m_cExtent;
-    StopLoadFromLayout();
-
-    AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelCustomVideo::OnUp);
-    AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelCustomVideo::OnDown);
-    AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnLeft);
-    AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnRight);
-    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelCustomVideo::OnCancel);
-    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelCustomVideo::OnCancel);
-    m_btnAccept.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomVideo::OnAccept);
-    m_btnAccept.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnAccept);
-    m_btnAccept.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomVideo::OnEnter);
-    m_btnDefaults.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomVideo::OnDefaults);
-    m_btnDefaults.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnDefaults);
-    m_btnDefaults.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomVideo::OnEnter);
-    m_btnCancel.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomVideo::OnCancel);
-    m_btnCancel.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnCancel);
-    m_btnCancel.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomVideo::OnEnter);
-    CPanelHelpBar* pHelpBar = pManager->GetHelpBar();
-    pHelpBar->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-
-    m_nNumOptions = NUM_CUSTOM_VIDEO_OPTIONS;
-    lOptions.Allocate(m_nNumOptions);
-    lValues.Allocate(m_nNumOptions);
-    m_nNumOptions = 0;
-    for (unsigned int nOption = 0; nOption < NUM_CUSTOM_VIDEO_OPTIONS; nOption++)
-    {
-        if (RenderSystem::pCurDev->m_cIdentifier.VendorId == PCI_VENDOR_ATI && !RenderSystem::r_settings.m_bAllowAtiAntiAliasing &&
-            nOption == VIDEO_OPTION_ANTIALIASING)
-        {
-            continue;
-        }
-        CGuiButton* pOption = new CGuiButton();
-        pOption->Initialize(cOptionExtent, pOptionProto);
-        pOption->m_cText.m_cParams.SetStrRef(s_anVideoOptions[nOption]);
-        pOption->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomVideo::OnEnter);
-        pOption->AddEvent(GUIEVENT_MOUSE_WHEEL, this, (PFNGUIEVENT)&CPanelCustomVideo::OnMouseWheel);
-        if (nOption == VIDEO_OPTION_BRIGHTNESS)
-        {
-            pOption->AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomVideo::OnBrightness);
-            pOption->AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnBrightness);
-        }
-        lOptions.Add(pOption);
-
-        CGuiButton* pValue = new CGuiButton();
-        pValue->Initialize(cValueExtent, pValueProto);
-        pValue->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomVideo::OnEnter);
-        pValue->AddEvent(GUIEVENT_MOUSE_WHEEL, this, (PFNGUIEVENT)&CPanelCustomVideo::OnMouseWheel);
-        pValue->AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnButtonClick);
-        switch (nOption)
-        {
-            case VIDEO_OPTION_BRIGHTNESS:
-                pValue->m_cText.m_cParams.SetText("");
-                pValue->AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomVideo::OnBrightness);
-                pValue->AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnBrightness);
-                break;
-            case VIDEO_OPTION_ASPECT_RATIO:
-            {
-                RenderDevice* pDevice = &RenderSystem::pDevices[m_cSettings.m_nAdapter];
-                BOOL bWidescreen = FALSE;
-                BOOL bNormal = FALSE;
-                for (unsigned int nMode = 0; nMode < pDevice->GetNumModes(); nMode++)
-                {
-                    DisplayMode* pMode = pDevice->GetDisplayMode(nMode);
-                    float fRatio = pMode->GetAspectRatio();
-                    if (pMode->GetBitsPerPixel() == (m_cSettings.m_nDisplayFormat + 1) * 16 && pMode->GetRefreshRate() == m_cSettings.m_nRefreshRate)
-                    {
-                        if (fRatio <= ASPECT_RATIO_NORMAL)
-                        {
-                            bNormal = TRUE;
-                        }
-                        else
-                        {
-                            bWidescreen = TRUE;
-                        }
-                    }
-                }
-                m_bBothAspectRatios = bWidescreen && bNormal;
-                if (!m_bBothAspectRatios)
-                {
-                    m_cSettings.m_bWidescreen = bWidescreen != FALSE;
-                    pValue->m_cText.m_cParams.SetColor(Vector(0.5f, 0.5f, 0.5f));
-                }
-                pValue->m_cText.m_cParams.SetStrRef(STRREF_ASPECT_RATIO_NORMAL + (m_cSettings.m_bWidescreen ? 1 : 0));
-                break;
-            }
-            case VIDEO_OPTION_RESOLUTION:
-            {
-                char sBuffer[24];
-                memset(sBuffer, 0, sizeof(sBuffer));
-                sprintf(sBuffer, "%i x %i", m_cSettings.m_nWidth, m_cSettings.m_nHeight);
-                pValue->m_cText.m_cParams.SetText(sBuffer);
-                break;
-            }
-            case VIDEO_OPTION_REFRESH_RATE:
-                setRateValue(pValue, m_cSettings.m_nRefreshRate);
-                break;
-            case VIDEO_OPTION_SOFT_SHADOWS:
-                setBoolValue(pValue, m_cSettings.m_bSoftShadows);
-                break;
-            case VIDEO_OPTION_ANTIALIASING:
-                setFSAAValue(pValue, m_cSettings.m_nAntiAliasing);
-                break;
-            case VIDEO_OPTION_BLOOM_LIGHTING:
-                setBoolValue(pValue, m_cSettings.m_bBloomLighting);
-                break;
-            case VIDEO_OPTION_FRAME_BUFFER_EFFECTS:
-                setBoolValue(pValue, m_cSettings.m_bFrameBufferEffects);
-                break;
-            case VIDEO_OPTION_MOTION_TRAILS:
-                setBoolValue(pValue, m_cSettings.m_bMotionTrails);
-                break;
-        }
-        lValues.Add(pValue);
-        cOptionExtent.m_nTop += cOptionExtent.m_nHeight;
-        cValueExtent.m_nTop += cValueExtent.m_nHeight;
-        m_nNumOptions++;
-    }
-    m_lbOptions.AddControls(lOptions, TRUE, FALSE, FALSE, TRUE);
-    m_lbValues.AddControls(lValues, TRUE, FALSE, FALSE, TRUE);
-    SetActiveControl(&m_lbOptions, FALSE);
 }

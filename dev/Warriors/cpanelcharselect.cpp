@@ -79,6 +79,602 @@
 
 extern int Preorder;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x0053C380
 void CPanelCharacterSelect::OnBackButton(CGuiControl* pControl, long nParam)
 {
@@ -182,6 +778,111 @@ void CPanelCharacterSelect::OnPageUp(CGuiControl* pControl, long nParam)
     m_lbDescription.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
 }
 
+// PC 0x0053E560
+CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    m_pModel = NULL;
+    m_nCurrentPlayer = -1;
+    m_pRebootInfo = NULL;
+    m_nReserved16608 = 0;
+    m_pCustomData = NULL;
+
+    StartLoadFromLayout("lti_char_select2");
+    AddEvent(GUIEVENT_LTRIGGER, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnLeftTrigger);
+    AddEvent(GUIEVENT_RTRIGGER, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnRight);
+    AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnRStickUp);
+    AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnRStickDown);
+    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnBackButton);
+    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnBackButton);
+    AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnPageUp);
+    AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnPageDown);
+    InitControl(m_btnBack, "ButtonBack", TRUE);
+    InitControl(m_btnAccept, "ButtonAccept", TRUE);
+    InitControl(m_btnTechnique, "ButtonTechnique", TRUE);
+    InitControl(m_btnHelp, "ButtonHelp", TRUE);
+    InitControl(m_btnName, "bNameStr", TRUE);
+    InitControl(m_btnMaster, "ButtonMaster", TRUE);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnBackButton);
+    m_btnBack.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnBackButton);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnEnter);
+    m_btnAccept.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnSelectButton);
+    m_btnAccept.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnSelectButton);
+    m_btnAccept.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnEnter);
+    m_btnTechnique.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnCustomizeButton);
+    m_btnTechnique.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnCustomizeButton);
+    m_btnTechnique.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnEnter);
+    m_btnHelp.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnHelp);
+    m_btnHelp.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnHelp);
+    m_btnHelp.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnEnter);
+    m_btnHelp.SetEnabledFlag(FALSE);
+    m_btnMaster.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnMaster);
+    m_btnMaster.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnMaster);
+    m_btnMaster.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnEnter);
+    BOOL bSaveExists = g_pAppBase->m_bJadeMasterSaveExists;
+    if (!bSaveExists)
+    {
+        m_btnMaster.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    }
+    m_btnName.AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnLeft);
+    m_btnName.AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnRight);
+    m_btnName.AddEvent(GUIEVENT_MOUSE_WHEEL, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnMouseWheel);
+    m_btnName.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnNameClick);
+    m_btnName.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnEnter);
+    m_btnName.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnExit);
+    CPanelHelpBar* pHelpBar = pManager->AsWarriorsManager()->GetHelpBar();
+    pHelpBar->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    InitControl(m_lblLegend, "LabelLegend", TRUE);
+    InitControl(m_lblTitle, "TitleLabel", TRUE);
+    InitControl(m_lblArrowLeft, "LabelArrowLeft", TRUE);
+    InitControl(m_lblArrowRight, "LabelArrowRight", TRUE);
+    InitControl(m_lblName, "LabelName", TRUE);
+    InitControl(m_lblDescription, "LabelDescStr", TRUE);
+    InitControl(m_lblStyle, "LabelStyleStr", TRUE);
+    InitControl(m_lblStyle1, "lStyle1", TRUE);
+    InitControl(m_lblStyle2, "lStyle2", TRUE);
+    InitControl(m_lblMind, "LabelMind", TRUE);
+    InitControl(m_lblSpirit, "LabelSpirit", TRUE);
+    InitControl(m_lblBody, "LabelBody", TRUE);
+    InitControl(m_pbMind, "ProgressMind", TRUE);
+    InitControl(m_pbBody, "ProgressBody", TRUE);
+    InitControl(m_pbSpirit, "ProgressSpirit", TRUE);
+    InitControl(m_lbDescription, "ListBoxDescStr", TRUE);
+    InitControl(m_lblType, "LabelStatDesc", TRUE);
+    InitControl(m_lblTypeTitle, "LabelStatDescT", TRUE);
+    InitControl(m_lblModelBorder, "LabelModelBorder", TRUE);
+    InitControl(m_lblBodyStat, "LabelBodyStat", TRUE);
+    InitControl(m_lblMindStat, "LabelMindStat", TRUE);
+    InitControl(m_lblSpiritStat, "LabelSpiritStat", TRUE);
+    StopLoadFromLayout();
+
+    SetActiveControl(&m_btnName, FALSE);
+    CreatePlayersFrom2DA();
+    CGuiExtent cExtent = m_cExtent;
+    CGuiPanel::SetExtent(cExtent);
+    PlaceModelView();
+    SetValidRangesOnProgressBars();
+    int nCount = m_lPlayers.num;
+    int nStart = rand() % nCount;
+    m_nCurrentPlayer = nStart;
+    if (Kiosk)
+    {
+        do
+        {
+            if (!m_lPlayers[m_nCurrentPlayer]->m_bHideInKiosk)
+            {
+                break;
+            }
+            m_nCurrentPlayer = (m_nCurrentPlayer + 1) % m_lPlayers.num;
+        } while (m_nCurrentPlayer != nStart);
+    }
+    m_nReserved16600 = 0;
+    UpdateStats(0);
+    g_pAppBase->m_bInMainMenu = FALSE;
+    m_lblDescription.SetEnabledFlag(FALSE);
+    ClearCustomData();
+}
+
 // PC 0x0053C680
 void CPanelCharacterSelect::OnPageDown(CGuiControl* pControl, long nParam)
 {
@@ -217,6 +918,13 @@ void CPanelCharacterSelect::OnKeyboardCancel(const CExoString& sText)
     }
 }
 
+// PC 0x0053C8A0
+void CPanelCharacterSelect::SetExtent(const CGuiExtent& cExtent)
+{
+    CGuiPanel::SetExtent(cExtent);
+    PlaceModelView();
+}
+
 // PC 0x0053C7B0
 void CPanelCharacterSelect::ClearCustomData()
 {
@@ -224,38 +932,24 @@ void CPanelCharacterSelect::ClearCustomData()
     m_pCustomData = NULL;
 }
 
-// PC 0x0053C7D0
-void CPanelCharacterSelect::PlaceModelView()
+// PC 0x0053E470
+void CPanelCharacterSelect::OnRight(CGuiControl* pControl, long nParam)
 {
-    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-    if (pModelView == NULL)
+    if (nParam == 1)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
-        pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-        pModelView->AddParentPanel(this);
-        pModelView->SetBorder("ui_cg_backbor");
-    }
-    if (pModelView->GetCurrentParent() == this)
-    {
-        pModelView->SetExtent(CGuiExtent(0, MODELVIEW_TOP, m_cExtent.m_nLeft, m_cExtent.m_nHeight));
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
+        UpdateStats(1);
     }
 }
 
-// PC 0x0053C870
-void CPanelCharacterSelect::HandleInputEvent(int nEvent, long nParam)
+// PC 0x0053E4A0
+void CPanelCharacterSelect::OnLeftTrigger(CGuiControl* pControl, long nParam)
 {
-    CGuiPanel::HandleInputEvent(nEvent, nParam);
-    if (Kiosk)
+    if (nParam == 1)
     {
-        g_pAppBase->GetWorldTimer()->SetSnapshotTime(1.0f);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
+        UpdateStats(-1);
     }
-}
-
-// PC 0x0053C8A0
-void CPanelCharacterSelect::SetExtent(const CGuiExtent& cExtent)
-{
-    CGuiPanel::SetExtent(cExtent);
-    PlaceModelView();
 }
 
 // PC 0x0053C8C0
@@ -283,1112 +977,6 @@ void CPanelCharacterSelect::OnKeyboardOK(const CExoString& sText)
         pSummary->m_bCustomCharacter = m_pCustomData != NULL;
         pSummary->Run();
     }
-}
-
-// PC 0x0053CBA0
-void CPanelCharacterSelect::SetDescription(int nPlayer)
-{
-    m_lbDescription.ClearItems();
-    CExoString sText;
-    if (nPlayer != PLAYER_HELP)
-    {
-        unsigned int nDescription;
-        unsigned int nStyle1Description;
-        unsigned int nStyle2Description;
-        unsigned int nStyle1Name;
-        unsigned int nStyle2Name;
-        if (nPlayer >= 0)
-        {
-            CCharacterSelectPlayer* pPlayer = m_lPlayers[nPlayer];
-            nDescription = pPlayer->m_nDescriptionStrRef;
-            CCombat* pCombat = g_pAppBase->GetCombat();
-            int nStyle1 = pPlayer->m_nStyle1;
-            nStyle1Description = pCombat->GetStyleDescriptionStrRef(nStyle1);
-            int nStyle2 = pPlayer->m_nStyle2;
-            nStyle2Description = pCombat->GetStyleDescriptionStrRef(nStyle2);
-            nStyle1Name = pCombat->GetStyleNameStrRef(nStyle1);
-            nStyle2Name = pCombat->GetStyleNameStrRef(nStyle2);
-        }
-        else
-        {
-            nDescription = STRREF_CUSTOM_DESCRIPTION;
-            nStyle1Description = 0;
-            nStyle2Description = 0;
-            nStyle1Name = 0;
-            nStyle2Name = 0;
-        }
-        CTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
-        sText = pTlkTable->GetSimpleString(nDescription, TRUE, FALSE);
-        if (nStyle1Description != 0)
-        {
-            sText = sText + CExoString("\n\n");
-            sText = sText + pTlkTable->GetSimpleString(nStyle1Name, TRUE, FALSE) + CExoString("\n");
-            sText = sText + pTlkTable->GetSimpleString(nStyle1Description, TRUE, FALSE);
-        }
-        if (nStyle2Description != 0)
-        {
-            sText = sText + CExoString("\n\n");
-            sText = sText + pTlkTable->GetSimpleString(nStyle2Name, TRUE, FALSE) + CExoString("\n");
-            sText = sText + pTlkTable->GetSimpleString(nStyle2Description, TRUE, FALSE);
-        }
-    }
-    else
-    {
-        sText = STRREF_SELECT_CHARACTER;
-    }
-    CGuiExtent cExtent = m_lbDescription.m_cExtent;
-    cExtent.m_nWidth -= m_lbDescription.m_cScrollBar.m_cExtent.m_nWidth;
-    m_lblDescription.SetExtent(cExtent);
-    m_lblDescription.m_cText.m_cParams.SetText(sText);
-    int nHeight = m_lblDescription.m_cText.GetIdealHeight(-1);
-    if (nHeight == 0)
-    {
-        nHeight = 1;
-    }
-    cExtent.m_nHeight = nHeight;
-    m_lblDescription.SetExtent(cExtent);
-    CGuiControl* pLabel = &m_lblDescription;
-    m_lbDescription.AddControls(&pLabel, 1, FALSE, FALSE, FALSE, TRUE);
-    if (nHeight > m_lbDescription.m_cExtent.m_nHeight)
-    {
-        m_lbDescription.SetItemsOversized(TRUE);
-    }
-    else
-    {
-        m_lbDescription.SetItemsOversized(FALSE);
-    }
-}
-
-// PC 0x0053D060
-void CPanelCharacterSelect::SetValidRangesOnProgressBars()
-{
-    int nCount = m_lPlayers.num;
-    int nMax = 0;
-    for (int nPlayer = 0; nPlayer < nCount; nPlayer++)
-    {
-        CCharacterSelectPlayer* pPlayer = m_lPlayers[nPlayer];
-        int nTotal = pPlayer->m_nBody + pPlayer->m_nMind + pPlayer->m_nSpirit;
-        if (nMax < nTotal)
-        {
-            nMax = nTotal;
-        }
-    }
-    nMax -= 4;
-    m_pbMind.SetMaxValue(nMax);
-    m_pbBody.SetMaxValue(nMax);
-    m_pbSpirit.SetMaxValue(nMax);
-    m_pbMind.m_cBorder.m_cParams.m_bRoundTilesX = FALSE;
-    m_pbMind.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
-    m_pbBody.m_cBorder.m_cParams.m_bRoundTilesX = FALSE;
-    m_pbBody.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
-    m_pbSpirit.m_cBorder.m_cParams.m_bRoundTilesX = FALSE;
-    m_pbSpirit.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
-}
-
-// PC 0x0053D110
-CExoString CPanelCharacterSelect::GetRandomAnimation()
-{
-    CExoString sAnimation;
-    if (rand() % RARE_ANIMATION_CHANCE == 1)
-    {
-        sAnimation = m_lPlayers[m_nCurrentPlayer]->m_sRareAnimation;
-    }
-    else
-    {
-        sAnimation = m_lPlayers[m_nCurrentPlayer]->m_sIdleAnimation;
-    }
-    return sAnimation;
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
-// PC 0x0053D210
-void CPanelCharacterSelect::ShowKeyboard(CExoString sName, int nGender)
-{
-    g_pAppBase->GetGuiManager()->NewKeyBoard(STRREF_ENTER_NAME);
-    CGuiKeyBoard* pKeyBoard = (CGuiKeyBoard*)g_pAppBase->GetGuiManager()->m_pKeyBoard;
-    EXOASSERT(pKeyBoard);
-    pKeyBoard->m_bFemale = nGender == 1 ? TRUE : FALSE;
-    pKeyBoard->AddEventDONE(this, (PFNKEYBOARDEVENT)&CPanelCharacterSelect::OnKeyboardOK);
-    pKeyBoard->AddEventCANCEL(this, (PFNKEYBOARDEVENT)&CPanelCharacterSelect::OnKeyboardCancel);
-    pKeyBoard->SetOriginalText(sName);
 }
 
 // PC 0x0053D2E0
@@ -1468,10 +1056,59 @@ void CPanelCharacterSelect::OnCustomizeButton(CGuiControl* pControl, long nParam
     }
 }
 
+// PC 0x0053E4D0
+void CPanelCharacterSelect::OnNameClick(CGuiControl* pControl, long nParam)
+{
+    CGuiMouseInfo* pMouseInfo = (CGuiMouseInfo*)nParam;
+    int nX = pMouseInfo->m_nX;
+    int nY = pMouseInfo->m_nY;
+    pMouseInfo->GetGUILocalCoords(this, nX, nY);
+    if (nX >= 14 && nX <= 40)
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
+        UpdateStats(-1);
+    }
+    else if (nX >= 308 && nX <= 334)
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
+        UpdateStats(1);
+    }
+}
+
 // PC 0x0053DC20
 void CPanelCharacterSelect::OnHelp(CGuiControl* pControl, long nParam)
 {
     SetDescription(PLAYER_HELP);
+}
+
+// PC 0x0053E3C0
+void CPanelCharacterSelect::UpdateStats(int nDirection)
+{
+    int nPlayer = (m_nCurrentPlayer + nDirection) % m_lPlayers.num;
+    if (nPlayer < 0)
+    {
+        nPlayer = m_lPlayers.num - 1;
+    }
+    if (Kiosk)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+        if (pModelView != NULL)
+        {
+            pModelView->ShowDisable(!(nPlayer >= 0 && nPlayer <= KIOSK_LAST_PLAYER));
+        }
+    }
+    SetToPlayer(nPlayer);
+}
+
+// PC 0x0053E440
+void CPanelCharacterSelect::OnLeft(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1)
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
+        UpdateStats(-1);
+    }
 }
 
 // PC 0x0053DC30
@@ -1598,6 +1235,121 @@ void CPanelCharacterSelect::SetToPlayer(int nPlayer)
     }
 }
 
+// PC 0x0053CBA0
+void CPanelCharacterSelect::SetDescription(int nPlayer)
+{
+    m_lbDescription.ClearItems();
+    CExoString sText;
+    if (nPlayer != PLAYER_HELP)
+    {
+        unsigned int nDescription;
+        unsigned int nStyle1Description;
+        unsigned int nStyle2Description;
+        unsigned int nStyle1Name;
+        unsigned int nStyle2Name;
+        if (nPlayer >= 0)
+        {
+            CCharacterSelectPlayer* pPlayer = m_lPlayers[nPlayer];
+            nDescription = pPlayer->m_nDescriptionStrRef;
+            CCombat* pCombat = g_pAppBase->GetCombat();
+            int nStyle1 = pPlayer->m_nStyle1;
+            nStyle1Description = pCombat->GetStyleDescriptionStrRef(nStyle1);
+            int nStyle2 = pPlayer->m_nStyle2;
+            nStyle2Description = pCombat->GetStyleDescriptionStrRef(nStyle2);
+            nStyle1Name = pCombat->GetStyleNameStrRef(nStyle1);
+            nStyle2Name = pCombat->GetStyleNameStrRef(nStyle2);
+        }
+        else
+        {
+            nDescription = STRREF_CUSTOM_DESCRIPTION;
+            nStyle1Description = 0;
+            nStyle2Description = 0;
+            nStyle1Name = 0;
+            nStyle2Name = 0;
+        }
+        CTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
+        sText = pTlkTable->GetSimpleString(nDescription, TRUE, FALSE);
+        if (nStyle1Description != 0)
+        {
+            sText = sText + CExoString("\n\n");
+            sText = sText + pTlkTable->GetSimpleString(nStyle1Name, TRUE, FALSE) + CExoString("\n");
+            sText = sText + pTlkTable->GetSimpleString(nStyle1Description, TRUE, FALSE);
+        }
+        if (nStyle2Description != 0)
+        {
+            sText = sText + CExoString("\n\n");
+            sText = sText + pTlkTable->GetSimpleString(nStyle2Name, TRUE, FALSE) + CExoString("\n");
+            sText = sText + pTlkTable->GetSimpleString(nStyle2Description, TRUE, FALSE);
+        }
+    }
+    else
+    {
+        sText = STRREF_SELECT_CHARACTER;
+    }
+    CGuiExtent cExtent = m_lbDescription.m_cExtent;
+    cExtent.m_nWidth -= m_lbDescription.m_cScrollBar.m_cExtent.m_nWidth;
+    m_lblDescription.SetExtent(cExtent);
+    m_lblDescription.m_cText.m_cParams.SetText(sText);
+    int nHeight = m_lblDescription.m_cText.GetIdealHeight(-1);
+    if (nHeight == 0)
+    {
+        nHeight = 1;
+    }
+    cExtent.m_nHeight = nHeight;
+    m_lblDescription.SetExtent(cExtent);
+    CGuiControl* pLabel = &m_lblDescription;
+    m_lbDescription.AddControls(&pLabel, 1, FALSE, FALSE, FALSE, TRUE);
+    if (nHeight > m_lbDescription.m_cExtent.m_nHeight)
+    {
+        m_lbDescription.SetItemsOversized(TRUE);
+    }
+    else
+    {
+        m_lbDescription.SetItemsOversized(FALSE);
+    }
+}
+
+// PC 0x0053D060
+void CPanelCharacterSelect::SetValidRangesOnProgressBars()
+{
+    int nCount = m_lPlayers.num;
+    int nMax = 0;
+    for (int nPlayer = 0; nPlayer < nCount; nPlayer++)
+    {
+        CCharacterSelectPlayer* pPlayer = m_lPlayers[nPlayer];
+        int nTotal = pPlayer->m_nBody + pPlayer->m_nMind + pPlayer->m_nSpirit;
+        if (nMax < nTotal)
+        {
+            nMax = nTotal;
+        }
+    }
+    nMax -= 4;
+    m_pbMind.SetMaxValue(nMax);
+    m_pbBody.SetMaxValue(nMax);
+    m_pbSpirit.SetMaxValue(nMax);
+    m_pbMind.m_cBorder.m_cParams.m_bRoundTilesX = FALSE;
+    m_pbMind.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
+    m_pbBody.m_cBorder.m_cParams.m_bRoundTilesX = FALSE;
+    m_pbBody.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
+    m_pbSpirit.m_cBorder.m_cParams.m_bRoundTilesX = FALSE;
+    m_pbSpirit.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
+}
+
+// PC 0x0053D110
+CExoString CPanelCharacterSelect::GetRandomAnimation()
+{
+    CExoString sAnimation;
+    if (rand() % RARE_ANIMATION_CHANCE == 1)
+    {
+        sAnimation = m_lPlayers[m_nCurrentPlayer]->m_sRareAnimation;
+    }
+    else
+    {
+        sAnimation = m_lPlayers[m_nCurrentPlayer]->m_sIdleAnimation;
+    }
+    return sAnimation;
+}
+
 // PC 0x0053E2C0
 void CPanelCharacterSelect::SetToPlayerIndex(int nAppearance, BOOL bForce)
 {
@@ -1627,182 +1379,47 @@ void CPanelCharacterSelect::UseCustomData()
     SetToPlayer(m_nCurrentPlayer);
 }
 
+// PC 0x0053D210
+void CPanelCharacterSelect::ShowKeyboard(CExoString sName, int nGender)
+{
+    g_pAppBase->GetGuiManager()->NewKeyBoard(STRREF_ENTER_NAME);
+    CGuiKeyBoard* pKeyBoard = (CGuiKeyBoard*)g_pAppBase->GetGuiManager()->m_pKeyBoard;
+    EXOASSERT(pKeyBoard);
+    pKeyBoard->m_bFemale = nGender == 1 ? TRUE : FALSE;
+    pKeyBoard->AddEventDONE(this, (PFNKEYBOARDEVENT)&CPanelCharacterSelect::OnKeyboardOK);
+    pKeyBoard->AddEventCANCEL(this, (PFNKEYBOARDEVENT)&CPanelCharacterSelect::OnKeyboardCancel);
+    pKeyBoard->SetOriginalText(sName);
+}
+
+// PC 0x0053C7D0
+void CPanelCharacterSelect::PlaceModelView()
+{
+    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+    if (pModelView == NULL)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+        pModelView->AddParentPanel(this);
+        pModelView->SetBorder("ui_cg_backbor");
+    }
+    if (pModelView->GetCurrentParent() == this)
+    {
+        pModelView->SetExtent(CGuiExtent(0, MODELVIEW_TOP, m_cExtent.m_nLeft, m_cExtent.m_nHeight));
+    }
+}
+
 // PC 0x0053E390
 void CPanelCharacterSelect::StartKeyboard()
 {
     OnSelectButton(NULL, 1);
 }
 
-// PC 0x0053E3C0
-void CPanelCharacterSelect::UpdateStats(int nDirection)
+// PC 0x0053C870
+void CPanelCharacterSelect::HandleInputEvent(int nEvent, long nParam)
 {
-    int nPlayer = (m_nCurrentPlayer + nDirection) % m_lPlayers.num;
-    if (nPlayer < 0)
-    {
-        nPlayer = m_lPlayers.num - 1;
-    }
+    CGuiPanel::HandleInputEvent(nEvent, nParam);
     if (Kiosk)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
-        CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-        if (pModelView != NULL)
-        {
-            pModelView->ShowDisable(!(nPlayer >= 0 && nPlayer <= KIOSK_LAST_PLAYER));
-        }
+        g_pAppBase->GetWorldTimer()->SetSnapshotTime(1.0f);
     }
-    SetToPlayer(nPlayer);
-}
-
-// PC 0x0053E440
-void CPanelCharacterSelect::OnLeft(CGuiControl* pControl, long nParam)
-{
-    if (nParam == -1)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
-        UpdateStats(-1);
-    }
-}
-
-// PC 0x0053E470
-void CPanelCharacterSelect::OnRight(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
-        UpdateStats(1);
-    }
-}
-
-// PC 0x0053E4A0
-void CPanelCharacterSelect::OnLeftTrigger(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
-        UpdateStats(-1);
-    }
-}
-
-// PC 0x0053E4D0
-void CPanelCharacterSelect::OnNameClick(CGuiControl* pControl, long nParam)
-{
-    CGuiMouseInfo* pMouseInfo = (CGuiMouseInfo*)nParam;
-    int nX = pMouseInfo->m_nX;
-    int nY = pMouseInfo->m_nY;
-    pMouseInfo->GetGUILocalCoords(this, nX, nY);
-    if (nX >= 14 && nX <= 40)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
-        UpdateStats(-1);
-    }
-    else if (nX >= 308 && nX <= 334)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
-        UpdateStats(1);
-    }
-}
-
-// PC 0x0053E560
-CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
-    : CGuiPanel(pManager)
-{
-    m_pModel = NULL;
-    m_nCurrentPlayer = -1;
-    m_pRebootInfo = NULL;
-    m_nReserved16608 = 0;
-    m_pCustomData = NULL;
-
-    StartLoadFromLayout("lti_char_select2");
-    AddEvent(GUIEVENT_LTRIGGER, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnLeftTrigger);
-    AddEvent(GUIEVENT_RTRIGGER, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnRight);
-    AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnRStickUp);
-    AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnRStickDown);
-    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnBackButton);
-    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnBackButton);
-    AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnPageUp);
-    AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnPageDown);
-    InitControl(m_btnBack, "ButtonBack", TRUE);
-    InitControl(m_btnAccept, "ButtonAccept", TRUE);
-    InitControl(m_btnTechnique, "ButtonTechnique", TRUE);
-    InitControl(m_btnHelp, "ButtonHelp", TRUE);
-    InitControl(m_btnName, "bNameStr", TRUE);
-    InitControl(m_btnMaster, "ButtonMaster", TRUE);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnBackButton);
-    m_btnBack.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnBackButton);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnEnter);
-    m_btnAccept.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnSelectButton);
-    m_btnAccept.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnSelectButton);
-    m_btnAccept.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnEnter);
-    m_btnTechnique.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnCustomizeButton);
-    m_btnTechnique.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnCustomizeButton);
-    m_btnTechnique.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnEnter);
-    m_btnHelp.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnHelp);
-    m_btnHelp.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnHelp);
-    m_btnHelp.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnEnter);
-    m_btnHelp.SetEnabledFlag(FALSE);
-    m_btnMaster.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnMaster);
-    m_btnMaster.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnMaster);
-    m_btnMaster.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnEnter);
-    BOOL bSaveExists = g_pAppBase->m_bJadeMasterSaveExists;
-    if (!bSaveExists)
-    {
-        m_btnMaster.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-    }
-    m_btnName.AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnLeft);
-    m_btnName.AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnRight);
-    m_btnName.AddEvent(GUIEVENT_MOUSE_WHEEL, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnMouseWheel);
-    m_btnName.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnNameClick);
-    m_btnName.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnEnter);
-    m_btnName.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnExit);
-    CPanelHelpBar* pHelpBar = pManager->AsWarriorsManager()->GetHelpBar();
-    pHelpBar->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-    InitControl(m_lblLegend, "LabelLegend", TRUE);
-    InitControl(m_lblTitle, "TitleLabel", TRUE);
-    InitControl(m_lblArrowLeft, "LabelArrowLeft", TRUE);
-    InitControl(m_lblArrowRight, "LabelArrowRight", TRUE);
-    InitControl(m_lblName, "LabelName", TRUE);
-    InitControl(m_lblDescription, "LabelDescStr", TRUE);
-    InitControl(m_lblStyle, "LabelStyleStr", TRUE);
-    InitControl(m_lblStyle1, "lStyle1", TRUE);
-    InitControl(m_lblStyle2, "lStyle2", TRUE);
-    InitControl(m_lblMind, "LabelMind", TRUE);
-    InitControl(m_lblSpirit, "LabelSpirit", TRUE);
-    InitControl(m_lblBody, "LabelBody", TRUE);
-    InitControl(m_pbMind, "ProgressMind", TRUE);
-    InitControl(m_pbBody, "ProgressBody", TRUE);
-    InitControl(m_pbSpirit, "ProgressSpirit", TRUE);
-    InitControl(m_lbDescription, "ListBoxDescStr", TRUE);
-    InitControl(m_lblType, "LabelStatDesc", TRUE);
-    InitControl(m_lblTypeTitle, "LabelStatDescT", TRUE);
-    InitControl(m_lblModelBorder, "LabelModelBorder", TRUE);
-    InitControl(m_lblBodyStat, "LabelBodyStat", TRUE);
-    InitControl(m_lblMindStat, "LabelMindStat", TRUE);
-    InitControl(m_lblSpiritStat, "LabelSpiritStat", TRUE);
-    StopLoadFromLayout();
-
-    SetActiveControl(&m_btnName, FALSE);
-    CreatePlayersFrom2DA();
-    CGuiExtent cExtent = m_cExtent;
-    CGuiPanel::SetExtent(cExtent);
-    PlaceModelView();
-    SetValidRangesOnProgressBars();
-    int nCount = m_lPlayers.num;
-    int nStart = rand() % nCount;
-    m_nCurrentPlayer = nStart;
-    if (Kiosk)
-    {
-        do
-        {
-            if (!m_lPlayers[m_nCurrentPlayer]->m_bHideInKiosk)
-            {
-                break;
-            }
-            m_nCurrentPlayer = (m_nCurrentPlayer + 1) % m_lPlayers.num;
-        } while (m_nCurrentPlayer != nStart);
-    }
-    m_nReserved16600 = 0;
-    UpdateStats(0);
-    g_pAppBase->m_bInMainMenu = FALSE;
-    m_lblDescription.SetEnabledFlag(FALSE);
-    ClearCustomData();
 }

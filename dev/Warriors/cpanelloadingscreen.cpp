@@ -47,12 +47,260 @@ void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 #define MOVIE_CREDITS                   "creditmovie"
 
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 void GetClearColor(float* pfColor)
 {
     pfColor[0] = (D3DRender::cm_pfClearColor & 0xFF) / 255.0f;
     pfColor[1] = ((D3DRender::cm_pfClearColor >> 8) & 0xFF) / 255.0f;
     pfColor[2] = ((D3DRender::cm_pfClearColor >> 16) & 0xFF) / 255.0f;
     pfColor[3] = ((D3DRender::cm_pfClearColor >> 24) & 0xFF) / 255.0f;
+}
+
+// PC 0x0055ABA0
+CPanelLoadingScreen::CPanelLoadingScreen(CManagerWarriors* pManager, unsigned int bAutoSave)
+    : CGuiPanel(pManager)
+{
+    m_pGamePause = NULL;
+    m_hMovieDone = INVALID_HANDLE_VALUE;
+    m_hMovieThread = INVALID_HANDLE_VALUE;
+    m_nMovieIndex = -1;
+    m_nScreenIndex = -1;
+    m_nReserved4296 = 0;
+    m_bSkipped = FALSE;
+    m_nLastHintTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+    if (bAutoSave)
+    {
+        StartLoadFromLayout("autosaveprogress");
+        InitControl(m_lblShade, "LabelShade", TRUE);
+        InitControl(m_lblLogo, "LabelLogo", TRUE);
+        InitControl(m_pbProgress, "ProgressBarMain", TRUE);
+        InitControl(m_lblLoading, "lLoading", TRUE);
+    }
+    else
+    {
+        StartLoadFromLayout("loadprogress");
+        InitControl(m_lblShade, "LabelShade", TRUE);
+        InitControl(m_lblLogo, "LabelLogo", TRUE);
+        InitControl(m_pbProgress, "ProgressBarMain", TRUE);
+        InitControl(m_lblHint, "lLoadHint", TRUE);
+        InitControl(m_lblSkip, "LabelSkip", TRUE);
+        STR_RES strSkip;
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_SKIP, strSkip, 0, FALSE, TRUE);
+        CAurGUIStringInternal* pString = m_lblSkip.m_cText.m_pString;
+        pString->SetString(strSkip.m_sString.CStr());
+        InitControl(m_lblLoading, "lLoading", TRUE);
+        InitControl(m_lblSubtitle, "LabelSubtitle", TRUE);
+    }
+    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelLoadingScreen::OnA);
+    StopLoadFromLayout();
+    SetActiveControl(&m_pbProgress, FALSE);
+    m_lblSkip.SetEnabledFlag(FALSE);
+    m_lblReserved2752.SetEnabledFlag(FALSE);
+    m_lblSubtitle.SetEnabledFlag(FALSE);
+    CGuiExtent cExtent = m_lblShade.m_cExtent;
+    cExtent.m_nTop += 2;
+    m_lblShade.SetExtent(cExtent);
+    m_pbProgress.SetCurValue(0, 0.0f);
+    m_pMoviePlayer = new CExoMoviePlayer;
+    m_bThreadedMovie = TRUE;
+    m_pbProgress.m_cFill.GetParams().m_bRoundTilesX = FALSE;
+}
+
+// PC 0x0055B070
+CPanelLoadingScreen::~CPanelLoadingScreen()
+{
+    FinishThreadedMovie();
+    delete m_pMoviePlayer;
+    m_pMoviePlayer = NULL;
 }
 
 // PC 0x00559FB0
@@ -73,6 +321,80 @@ void CPanelLoadingScreen::IncrementStep()
     if (this != NULL)
     {
         m_pbProgress.SetCurValue(m_pbProgress.m_nCurValue + 1, 0.0f);
+    }
+}
+
+// PC 0x0055B1B0
+void CPanelLoadingScreen::SetMovieIndex(int nMovieIndex, int bThreaded)
+{
+    C2DA* pMovies = GetMovie2DA();
+    if (pMovies != NULL)
+    {
+        CExoString sMovie;
+        pMovies->GetCExoStringEntry(nMovieIndex, LOADMOVIE_MOVIE, &sMovie);
+        if (bThreaded)
+        {
+            m_lMovies.Add(sMovie);
+            m_lCompleteScripts.Add();
+        }
+        else if (!sMovie.IsEmpty())
+        {
+            CExoString sImage("black");
+            SetBackground(sImage);
+            m_lblLogo.m_bEnabled = FALSE;
+            m_pbProgress.m_bEnabled = FALSE;
+            m_lblShade.m_bEnabled = FALSE;
+        }
+        delete pMovies;
+    }
+}
+
+// PC 0x0055B2B0
+void CPanelLoadingScreen::SetScreenSet(int nScreenSet)
+{
+    C2DA* pLoading = GetLoading2DA();
+    if (pLoading != NULL)
+    {
+        if (pLoading->GetNumRows() == 0)
+        {
+            delete pLoading;
+            return;
+        }
+
+        int nScreenIndex = -1;
+        if (nScreenSet == 0)
+        {
+            nScreenIndex = rand() % pLoading->GetNumRows();
+        }
+        else
+        {
+            CExoArrayList<int> lScreens;
+            int nRows = pLoading->GetNumRows();
+            int nSet;
+            for (int nRow = 0; nRow < nRows; nRow++)
+            {
+                pLoading->GetINTEntry(nRow, LOADSCREEN_SET, &nSet);
+                if (nSet == nScreenSet)
+                {
+                    lScreens.Add(nRow);
+                }
+            }
+            if (lScreens.num != 0)
+            {
+                nScreenIndex = lScreens[rand() % lScreens.num];
+            }
+        }
+        if (nScreenIndex != -1)
+        {
+            CExoString sImage;
+            pLoading->GetCExoStringEntry(nScreenIndex, LOADSCREEN_IMAGE, &sImage);
+            if (m_hMovieDone == INVALID_HANDLE_VALUE)
+            {
+                m_pBackground->SetFillImage(sImage);
+            }
+            m_nScreenIndex = nScreenIndex;
+        }
+        delete pLoading;
     }
 }
 
@@ -206,6 +528,31 @@ void CPanelLoadingScreen::OnA(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x0055BA80
+void CPanelLoadingScreen::Draw(float fElapsed)
+{
+    if (m_pManager->AsWarriorsManager()->GetLoadingScreen() == NULL)
+    {
+        FinishThreadedMovie();
+    }
+    else if (m_lMovies.num > 0 && m_lMovies[0].GetLength() > 0)
+    {
+        if (m_hMovieDone == INVALID_HANDLE_VALUE)
+        {
+            InitializeThreadedMovie();
+        }
+        else
+        {
+            UpdateThreadedMovie(fElapsed);
+        }
+        AurGUIRestoreSettings();
+    }
+    if (m_nExitState != m_nDefaultExitState)
+    {
+        CGuiPanel::Draw(fElapsed);
+    }
+}
+
 // PC 0x0055A500
 void CPanelLoadingScreen::Update(float fElapsed)
 {
@@ -286,353 +633,6 @@ DWORD WINAPI ProgressThreadProc2(void* pParam)
     D3DRender::BeginScene();
     return 0;
 }
-
-// PC 0x0055A8C0
-void CPanelLoadingScreen::SetScreenIndex(int nScreenIndex)
-{
-    C2DA* pLoading = GetLoading2DA();
-    if (pLoading != NULL)
-    {
-        CExoString sImage;
-        pLoading->GetCExoStringEntry(nScreenIndex, LOADSCREEN_IMAGE, &sImage);
-        m_pBackground->SetFillImage(sImage);
-        m_nScreenIndex = nScreenIndex;
-        delete pLoading;
-    }
-}
-
-// PC 0x0055ABA0
-CPanelLoadingScreen::CPanelLoadingScreen(CManagerWarriors* pManager, unsigned int bAutoSave)
-    : CGuiPanel(pManager)
-{
-    m_pGamePause = NULL;
-    m_hMovieDone = INVALID_HANDLE_VALUE;
-    m_hMovieThread = INVALID_HANDLE_VALUE;
-    m_nMovieIndex = -1;
-    m_nScreenIndex = -1;
-    m_nReserved4296 = 0;
-    m_bSkipped = FALSE;
-    m_nLastHintTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
-    if (bAutoSave)
-    {
-        StartLoadFromLayout("autosaveprogress");
-        InitControl(m_lblShade, "LabelShade", TRUE);
-        InitControl(m_lblLogo, "LabelLogo", TRUE);
-        InitControl(m_pbProgress, "ProgressBarMain", TRUE);
-        InitControl(m_lblLoading, "lLoading", TRUE);
-    }
-    else
-    {
-        StartLoadFromLayout("loadprogress");
-        InitControl(m_lblShade, "LabelShade", TRUE);
-        InitControl(m_lblLogo, "LabelLogo", TRUE);
-        InitControl(m_pbProgress, "ProgressBarMain", TRUE);
-        InitControl(m_lblHint, "lLoadHint", TRUE);
-        InitControl(m_lblSkip, "LabelSkip", TRUE);
-        STR_RES strSkip;
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_SKIP, strSkip, 0, FALSE, TRUE);
-        CAurGUIStringInternal* pString = m_lblSkip.m_cText.m_pString;
-        pString->SetString(strSkip.m_sString.CStr());
-        InitControl(m_lblLoading, "lLoading", TRUE);
-        InitControl(m_lblSubtitle, "LabelSubtitle", TRUE);
-    }
-    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelLoadingScreen::OnA);
-    StopLoadFromLayout();
-    SetActiveControl(&m_pbProgress, FALSE);
-    m_lblSkip.SetEnabledFlag(FALSE);
-    m_lblReserved2752.SetEnabledFlag(FALSE);
-    m_lblSubtitle.SetEnabledFlag(FALSE);
-    CGuiExtent cExtent = m_lblShade.m_cExtent;
-    cExtent.m_nTop += 2;
-    m_lblShade.SetExtent(cExtent);
-    m_pbProgress.SetCurValue(0, 0.0f);
-    m_pMoviePlayer = new CExoMoviePlayer;
-    m_bThreadedMovie = TRUE;
-    m_pbProgress.m_cFill.GetParams().m_bRoundTilesX = FALSE;
-}
-
-// PC 0x0055B070
-CPanelLoadingScreen::~CPanelLoadingScreen()
-{
-    FinishThreadedMovie();
-    delete m_pMoviePlayer;
-    m_pMoviePlayer = NULL;
-}
-
-// PC 0x0055B1B0
-void CPanelLoadingScreen::SetMovieIndex(int nMovieIndex, int bThreaded)
-{
-    C2DA* pMovies = GetMovie2DA();
-    if (pMovies != NULL)
-    {
-        CExoString sMovie;
-        pMovies->GetCExoStringEntry(nMovieIndex, LOADMOVIE_MOVIE, &sMovie);
-        if (bThreaded)
-        {
-            m_lMovies.Add(sMovie);
-            m_lCompleteScripts.Add();
-        }
-        else if (!sMovie.IsEmpty())
-        {
-            CExoString sImage("black");
-            SetBackground(sImage);
-            m_lblLogo.m_bEnabled = FALSE;
-            m_pbProgress.m_bEnabled = FALSE;
-            m_lblShade.m_bEnabled = FALSE;
-        }
-        delete pMovies;
-    }
-}
-
-// PC 0x0055B2B0
-void CPanelLoadingScreen::SetScreenSet(int nScreenSet)
-{
-    C2DA* pLoading = GetLoading2DA();
-    if (pLoading != NULL)
-    {
-        if (pLoading->GetNumRows() == 0)
-        {
-            delete pLoading;
-            return;
-        }
-
-        int nScreenIndex = -1;
-        if (nScreenSet == 0)
-        {
-            nScreenIndex = rand() % pLoading->GetNumRows();
-        }
-        else
-        {
-            CExoArrayList<int> lScreens;
-            int nRows = pLoading->GetNumRows();
-            int nSet;
-            for (int nRow = 0; nRow < nRows; nRow++)
-            {
-                pLoading->GetINTEntry(nRow, LOADSCREEN_SET, &nSet);
-                if (nSet == nScreenSet)
-                {
-                    lScreens.Add(nRow);
-                }
-            }
-            if (lScreens.num != 0)
-            {
-                nScreenIndex = lScreens[rand() % lScreens.num];
-            }
-        }
-        if (nScreenIndex != -1)
-        {
-            CExoString sImage;
-            pLoading->GetCExoStringEntry(nScreenIndex, LOADSCREEN_IMAGE, &sImage);
-            if (m_hMovieDone == INVALID_HANDLE_VALUE)
-            {
-                m_pBackground->SetFillImage(sImage);
-            }
-            m_nScreenIndex = nScreenIndex;
-        }
-        delete pLoading;
-    }
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0055A970
 void CPanelLoadingScreen::FinishThreadedMovie()
@@ -757,6 +757,24 @@ void CPanelLoadingScreen::UpdateThreadedMovie(float fElapsed)
     }
 }
 
+void CPanelLoadingScreen::StartThreadedMovie()
+{
+}
+
+// PC 0x0055A8C0
+void CPanelLoadingScreen::SetScreenIndex(int nScreenIndex)
+{
+    C2DA* pLoading = GetLoading2DA();
+    if (pLoading != NULL)
+    {
+        CExoString sImage;
+        pLoading->GetCExoStringEntry(nScreenIndex, LOADSCREEN_IMAGE, &sImage);
+        m_pBackground->SetFillImage(sImage);
+        m_nScreenIndex = nScreenIndex;
+        delete pLoading;
+    }
+}
+
 // PC 0x0055B990
 void CPanelLoadingScreen::UpdateBackground()
 {
@@ -777,33 +795,4 @@ void CPanelLoadingScreen::UpdateBackground()
     {
         SetScreenSet(pAreas->GetINTEntry(nFound, AREAS_LOADSCREEN_SET));
     }
-}
-
-// PC 0x0055BA80
-void CPanelLoadingScreen::Draw(float fElapsed)
-{
-    if (m_pManager->AsWarriorsManager()->GetLoadingScreen() == NULL)
-    {
-        FinishThreadedMovie();
-    }
-    else if (m_lMovies.num > 0 && m_lMovies[0].GetLength() > 0)
-    {
-        if (m_hMovieDone == INVALID_HANDLE_VALUE)
-        {
-            InitializeThreadedMovie();
-        }
-        else
-        {
-            UpdateThreadedMovie(fElapsed);
-        }
-        AurGUIRestoreSettings();
-    }
-    if (m_nExitState != m_nDefaultExitState)
-    {
-        CGuiPanel::Draw(fElapsed);
-    }
-}
-
-void CPanelLoadingScreen::StartThreadedMovie()
-{
 }

@@ -7,46 +7,6 @@
 #include "cplayercreature.h"
 #include "worldtimer.h"
 
-// PC 0x0057EC50
-int CPanelPlayerStatus::GetIndexOfStatus(ePlayerStatus nStatus)
-{
-    int nNumStatus = m_lStatus.num;
-    for (int nIndex = 0; nIndex < nNumStatus; nIndex++)
-    {
-        if (m_lStatus[nIndex]->m_nStatus == nStatus)
-        {
-            return nIndex;
-        }
-    }
-    return -1;
-}
-
-// PC 0x0057ECC0
-int CPanelPlayerStatus::GetExtentOfStatusIcon(ePlayerStatus nStatus, CGuiExtent* pExtent)
-{
-    int nNumStatus = m_lStatus.num;
-    BOOL bFound = FALSE;
-    for (int nIndex = 0; nIndex < nNumStatus; nIndex++)
-    {
-        if (m_lStatus[nIndex]->m_nStatus == nStatus)
-        {
-            bFound = TRUE;
-            if (pExtent != NULL)
-            {
-                *pExtent = m_lStatus[nIndex]->m_lblIcon.m_cExtent;
-            }
-            break;
-        }
-    }
-    return bFound;
-}
-
-// PC 0x0057ED80
-int CPanelPlayerStatus::IsStatusActive(ePlayerStatus nStatus)
-{
-    return GetIndexOfStatus(nStatus) >= 0;
-}
-
 // PC 0x0057EDA0
 CPanelPlayerStatus::CPanelPlayerStatus(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -81,6 +41,93 @@ CPanelPlayerStatus::~CPanelPlayerStatus()
     {
         delete m_lStatus[nIndex];
         m_lStatus[nIndex] = NULL;
+    }
+}
+
+// PC 0x0057FB20
+void CPanelPlayerStatus::Draw(float fElapsed)
+{
+    UpdateListToTime(g_pAppBase->GetPauseTimer()->GetSnapshotTime());
+    if (m_nRepositionFrom < PLAYER_STATUS_NO_REPOSITION)
+    {
+        RepositionLabels(m_nRepositionFrom);
+        m_nRepositionFrom = PLAYER_STATUS_NO_REPOSITION;
+    }
+    if (m_lStatus.num > 0)
+    {
+        CGuiPanel::Draw(fElapsed);
+    }
+}
+
+// PC 0x0057EC50
+int CPanelPlayerStatus::GetIndexOfStatus(ePlayerStatus nStatus)
+{
+    int nNumStatus = m_lStatus.num;
+    for (int nIndex = 0; nIndex < nNumStatus; nIndex++)
+    {
+        if (m_lStatus[nIndex]->m_nStatus == nStatus)
+        {
+            return nIndex;
+        }
+    }
+    return -1;
+}
+
+// PC 0x0057F7B0
+void CPanelPlayerStatus::RepositionLabels(int nFrom)
+{
+    BOOL bMoney = FALSE;
+    int nNumStatus = m_lStatus.num;
+    for (int nIndex = 0, nTop = 0; nIndex < nNumStatus; nIndex++, nTop += PLAYER_STATUS_ICON_SPACING)
+    {
+        CPlayerStatusData* pData = m_lStatus[nIndex];
+        CGuiExtent cExtent(0, nTop, PLAYER_STATUS_ICON_SIZE, PLAYER_STATUS_ICON_SIZE);
+        pData->m_lblIcon.SetExtent(cExtent);
+        if (pData->m_nStatus == PLAYER_STATUS_MONEY)
+        {
+            bMoney = TRUE;
+        }
+    }
+    if (bMoney)
+    {
+        PositionMoneyText();
+    }
+}
+
+// PC 0x0057F860
+void CPanelPlayerStatus::AddStatus(ePlayerStatus nStatus, float fDuration, int nValue, const char* szIcon, int nAmount)
+{
+    if (nStatus == PLAYER_STATUS_CUTSCENE)
+    {
+        AddFarRightStatus(nStatus);
+    }
+    else if (nStatus == PLAYER_STATUS_RESERVED5)
+    {
+    }
+    else if (nStatus == PLAYER_STATUS_MONEY)
+    {
+        if (nAmount != 0)
+        {
+            CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+            if (pManager->GetPanel(PANEL_STORE) == NULL)
+            {
+                AddStandardStatus(PLAYER_STATUS_MONEY, fDuration, nValue, szIcon, nAmount);
+                InitMoneyText(nAmount);
+                m_pManager->PlayGuiSound(GUI_SOUND_MONEY);
+            }
+        }
+    }
+    else if (nStatus == PLAYER_STATUS_LEVEL_UP)
+    {
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        if (pPlayer != NULL && !pPlayer->GetLevelUpDisabled())
+        {
+            AddStandardStatus(PLAYER_STATUS_LEVEL_UP, fDuration, nValue, szIcon, nAmount);
+        }
+    }
+    else
+    {
+        AddStandardStatus(nStatus, fDuration, nValue, szIcon, nAmount);
     }
 }
 
@@ -176,112 +223,6 @@ void CPanelPlayerStatus::AddStandardStatus(ePlayerStatus nStatus, float fDuratio
     cScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.2f, 3.0f, GUI_EVENT_TYPE_APPEND);
 }
 
-// no PC address: expanded in its callers (Android x86 0x0061BD50)
-void CPanelPlayerStatus::SetMoneyTextExtent(CGuiExtent cExtent)
-{
-    m_lblMoneyText.SetExtent(cExtent);
-    cExtent.m_nLeft += 2;
-    cExtent.m_nTop += 2;
-    m_lblMoneyTextB.SetExtent(cExtent);
-}
-
-// PC 0x0057F570
-void CPanelPlayerStatus::PositionMoneyText()
-{
-    CGuiExtent cExtent;
-    if (!GetExtentOfStatusIcon(PLAYER_STATUS_MONEY, &cExtent))
-    {
-        m_lblMoneyText.m_bEnabled = FALSE;
-        m_lblMoneyTextB.m_bEnabled = FALSE;
-        return;
-    }
-    CGuiLabel* pTextB = &m_lblMoneyTextB;
-    CGuiLabel* pText = &m_lblMoneyText;
-    pText->m_bEnabled = TRUE;
-    pTextB->m_bEnabled = TRUE;
-    CGuiExtent cText = m_lblMoneyText.m_cExtent;
-    cText.m_nTop = cExtent.m_nTop + (cExtent.m_nHeight >> 1) - (cText.m_nHeight >> 1);
-    SetMoneyTextExtent(cText);
-}
-
-// PC 0x0057F630
-void CPanelPlayerStatus::InitMoneyText(int nAmount)
-{
-    m_lblMoneyText.m_cText.m_cParams.SetText(CExoString(nAmount));
-    m_lblMoneyTextB.m_cText.m_cParams.SetText(CExoString(nAmount));
-    int nWidth = m_lblMoneyText.m_cText.GetIdealWidth(1);
-    CGuiExtent cText = m_lblMoneyText.m_cExtent;
-    cText.m_nWidth = nWidth;
-    SetMoneyTextExtent(cText);
-    BringControlToFront(&m_lblMoneyTextB);
-    BringControlToFront(&m_lblMoneyText);
-    CGuiExtent cPanelExtent = m_cExtent;
-    if (cPanelExtent.m_nWidth < cText.m_nLeft + nWidth)
-    {
-        cPanelExtent.m_nWidth = cText.m_nLeft + nWidth + 2;
-        SetExtent(cPanelExtent);
-    }
-    PositionMoneyText();
-}
-
-// PC 0x0057F7B0
-void CPanelPlayerStatus::RepositionLabels(int nFrom)
-{
-    BOOL bMoney = FALSE;
-    int nNumStatus = m_lStatus.num;
-    for (int nIndex = 0, nTop = 0; nIndex < nNumStatus; nIndex++, nTop += PLAYER_STATUS_ICON_SPACING)
-    {
-        CPlayerStatusData* pData = m_lStatus[nIndex];
-        CGuiExtent cExtent(0, nTop, PLAYER_STATUS_ICON_SIZE, PLAYER_STATUS_ICON_SIZE);
-        pData->m_lblIcon.SetExtent(cExtent);
-        if (pData->m_nStatus == PLAYER_STATUS_MONEY)
-        {
-            bMoney = TRUE;
-        }
-    }
-    if (bMoney)
-    {
-        PositionMoneyText();
-    }
-}
-
-// PC 0x0057F860
-void CPanelPlayerStatus::AddStatus(ePlayerStatus nStatus, float fDuration, int nValue, const char* szIcon, int nAmount)
-{
-    if (nStatus == PLAYER_STATUS_CUTSCENE)
-    {
-        AddFarRightStatus(nStatus);
-    }
-    else if (nStatus == PLAYER_STATUS_RESERVED5)
-    {
-    }
-    else if (nStatus == PLAYER_STATUS_MONEY)
-    {
-        if (nAmount != 0)
-        {
-            CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-            if (pManager->GetPanel(PANEL_STORE) == NULL)
-            {
-                AddStandardStatus(PLAYER_STATUS_MONEY, fDuration, nValue, szIcon, nAmount);
-                InitMoneyText(nAmount);
-                m_pManager->PlayGuiSound(GUI_SOUND_MONEY);
-            }
-        }
-    }
-    else if (nStatus == PLAYER_STATUS_LEVEL_UP)
-    {
-        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if (pPlayer != NULL && !pPlayer->GetLevelUpDisabled())
-        {
-            AddStandardStatus(PLAYER_STATUS_LEVEL_UP, fDuration, nValue, szIcon, nAmount);
-        }
-    }
-    else
-    {
-        AddStandardStatus(nStatus, fDuration, nValue, szIcon, nAmount);
-    }
-}
-
 // PC 0x0057F940
 void CPanelPlayerStatus::RemoveStatusAtIndex(int nIndex)
 {
@@ -328,17 +269,76 @@ void CPanelPlayerStatus::RemoveStatus(ePlayerStatus nStatus)
     }
 }
 
-// PC 0x0057FB20
-void CPanelPlayerStatus::Draw(float fElapsed)
+// PC 0x0057F570
+void CPanelPlayerStatus::PositionMoneyText()
 {
-    UpdateListToTime(g_pAppBase->GetPauseTimer()->GetSnapshotTime());
-    if (m_nRepositionFrom < PLAYER_STATUS_NO_REPOSITION)
+    CGuiExtent cExtent;
+    if (!GetExtentOfStatusIcon(PLAYER_STATUS_MONEY, &cExtent))
     {
-        RepositionLabels(m_nRepositionFrom);
-        m_nRepositionFrom = PLAYER_STATUS_NO_REPOSITION;
+        m_lblMoneyText.m_bEnabled = FALSE;
+        m_lblMoneyTextB.m_bEnabled = FALSE;
+        return;
     }
-    if (m_lStatus.num > 0)
+    CGuiLabel* pTextB = &m_lblMoneyTextB;
+    CGuiLabel* pText = &m_lblMoneyText;
+    pText->m_bEnabled = TRUE;
+    pTextB->m_bEnabled = TRUE;
+    CGuiExtent cText = m_lblMoneyText.m_cExtent;
+    cText.m_nTop = cExtent.m_nTop + (cExtent.m_nHeight >> 1) - (cText.m_nHeight >> 1);
+    SetMoneyTextExtent(cText);
+}
+
+// PC 0x0057ECC0
+int CPanelPlayerStatus::GetExtentOfStatusIcon(ePlayerStatus nStatus, CGuiExtent* pExtent)
+{
+    int nNumStatus = m_lStatus.num;
+    BOOL bFound = FALSE;
+    for (int nIndex = 0; nIndex < nNumStatus; nIndex++)
     {
-        CGuiPanel::Draw(fElapsed);
+        if (m_lStatus[nIndex]->m_nStatus == nStatus)
+        {
+            bFound = TRUE;
+            if (pExtent != NULL)
+            {
+                *pExtent = m_lStatus[nIndex]->m_lblIcon.m_cExtent;
+            }
+            break;
+        }
     }
+    return bFound;
+}
+
+// PC 0x0057ED80
+int CPanelPlayerStatus::IsStatusActive(ePlayerStatus nStatus)
+{
+    return GetIndexOfStatus(nStatus) >= 0;
+}
+
+// no PC address: expanded in its callers (Android x86 0x0061BD50)
+void CPanelPlayerStatus::SetMoneyTextExtent(CGuiExtent cExtent)
+{
+    m_lblMoneyText.SetExtent(cExtent);
+    cExtent.m_nLeft += 2;
+    cExtent.m_nTop += 2;
+    m_lblMoneyTextB.SetExtent(cExtent);
+}
+
+// PC 0x0057F630
+void CPanelPlayerStatus::InitMoneyText(int nAmount)
+{
+    m_lblMoneyText.m_cText.m_cParams.SetText(CExoString(nAmount));
+    m_lblMoneyTextB.m_cText.m_cParams.SetText(CExoString(nAmount));
+    int nWidth = m_lblMoneyText.m_cText.GetIdealWidth(1);
+    CGuiExtent cText = m_lblMoneyText.m_cExtent;
+    cText.m_nWidth = nWidth;
+    SetMoneyTextExtent(cText);
+    BringControlToFront(&m_lblMoneyTextB);
+    BringControlToFront(&m_lblMoneyText);
+    CGuiExtent cPanelExtent = m_cExtent;
+    if (cPanelExtent.m_nWidth < cText.m_nLeft + nWidth)
+    {
+        cPanelExtent.m_nWidth = cText.m_nLeft + nWidth + 2;
+        SetExtent(cPanelExtent);
+    }
+    PositionMoneyText();
 }

@@ -327,6 +327,17 @@ void CPanelCombatHealth::UpdateStats()
     }
 }
 
+// PC 0x0057D830
+void CPanelCombatHealth::PulseHealth(float fTime)
+{
+    if (m_pbHealth.m_cFill.m_cEventScheduler.GetNumPendingEvents() <= 0)
+    {
+        float fHalf = fTime * 0.5f;
+        m_pbHealth.m_cFill.m_cEventScheduler.AddEventFade(m_pbHealth.m_cFill.m_cParams.m_fHilightAlpha, 0.0f, 0.05f, fHalf, 0.0f, GUI_EVENT_TYPE_REPLACE);
+        m_pbHealth.m_cFill.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, fHalf, fHalf, GUI_EVENT_TYPE_APPEND);
+    }
+}
+
 // PC 0x0057D890
 void CPanelCombatHealth::ResizeProgressBars()
 {
@@ -352,15 +363,4 @@ void CPanelCombatHealth::ResizeProgressBars()
     cExtent = m_pbFocus.m_cExtent;
     cExtent.m_nWidth = (int)fFocusWidth;
     m_pbFocus.SetExtent(cExtent);
-}
-
-// PC 0x0057D830
-void CPanelCombatHealth::PulseHealth(float fTime)
-{
-    if (m_pbHealth.m_cFill.m_cEventScheduler.GetNumPendingEvents() <= 0)
-    {
-        float fHalf = fTime * 0.5f;
-        m_pbHealth.m_cFill.m_cEventScheduler.AddEventFade(m_pbHealth.m_cFill.m_cParams.m_fHilightAlpha, 0.0f, 0.05f, fHalf, 0.0f, GUI_EVENT_TYPE_REPLACE);
-        m_pbHealth.m_cFill.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, fHalf, fHalf, GUI_EVENT_TYPE_APPEND);
-    }
 }

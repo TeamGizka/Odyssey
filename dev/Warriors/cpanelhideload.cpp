@@ -8,6 +8,17 @@
 #include "cguimanager.h"
 #include "cpanelhideload.h"
 
+// PC 0x005541E0
+CPanelHideLoad::CPanelHideLoad(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    StartLoadFromLayout("hideload");
+    InitControl(m_pbMain, "pbMain", TRUE);
+    InitControl(m_lblLLoading, "LLoading", TRUE);
+    StopLoadFromLayout();
+    m_pbMain.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
+}
+
 // PC 0x00554190
 void CPanelHideLoad::Run(float fDelay, BOOL bDelete)
 {
@@ -18,15 +29,4 @@ void CPanelHideLoad::Run(float fDelay, BOOL bDelete)
     {
         m_fDeleteTimer = fDelay + 1.0f;
     }
-}
-
-// PC 0x005541E0
-CPanelHideLoad::CPanelHideLoad(CManagerWarriors* pManager)
-    : CGuiPanel(pManager)
-{
-    StartLoadFromLayout("hideload");
-    InitControl(m_pbMain, "pbMain", TRUE);
-    InitControl(m_lblLLoading, "LLoading", TRUE);
-    StopLoadFromLayout();
-    m_pbMain.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
 }

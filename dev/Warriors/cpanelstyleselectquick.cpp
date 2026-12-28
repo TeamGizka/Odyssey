@@ -22,6 +22,52 @@ CQuickChangeData::CQuickChangeData()
     m_nLevel = -1;
 }
 
+// PC 0x0058A900
+CPanelStyleSelectQuick2::CPanelStyleSelectQuick2(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    m_bResync = FALSE;
+    m_nSlot = 0;
+    StartLoadFromLayout("lti_stylequick");
+    InitControl(m_lblTitle, "LabelTitle", TRUE);
+    InitControl(m_lbStyles, "ListBoxStyles", TRUE);
+    InitControl(m_btnCancel, "ButtonCancel", TRUE);
+    InitControl(m_lblIcons[0], "LabelIcon1", TRUE);
+    InitControl(m_lblIcons[1], "LabelIcon2", TRUE);
+    InitControl(m_lblIcons[2], "LabelIcon3", TRUE);
+    InitControl(m_lblIcons[3], "LabelIcon4", TRUE);
+    InitControl(m_lblLevels[0], "LabelLevel1", TRUE);
+    InitControl(m_lblLevels[1], "LabelLevel2", TRUE);
+    InitControl(m_lblLevels[2], "LabelLevel3", TRUE);
+    InitControl(m_lblLevels[3], "LabelLevel4", TRUE);
+    m_btnCancel.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnB);
+    m_btnCancel.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnB);
+    m_btnCancel.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnEnter);
+    AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnUp);
+    AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnDown);
+    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnB);
+    m_lbStyles.SetActivateSelection(FALSE);
+    StopLoadFromLayout();
+    InitData();
+    LoadListBox();
+    SetActiveControl(&m_lbStyles, FALSE);
+    CPanelCombatStyleSelector1* pSelector = m_pManager->AsWarriorsManager()->GetCombatStyleSelector();
+    if (pSelector != NULL)
+    {
+        pSelector->ShowStyleName(FALSE);
+    }
+    if (pSelector != NULL && pSelector->m_cEventScheduler.GetNumPendingEvents() > 0)
+    {
+        m_bFaded = TRUE;
+        pSelector->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    }
+    else
+    {
+        m_bFaded = FALSE;
+    }
+    CGuiManager::m_MouseInfo.ShowMouseCursor();
+}
+
 // PC 0x00589CF0
 void CPanelStyleSelectQuick2::OnEnter(CGuiControl* pControl, long nParam)
 {
@@ -38,13 +84,129 @@ void CPanelStyleSelectQuick2::OnB(CGuiControl* pControl, long nParam)
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_STYLE_SELECT_QUICK);
 }
 
-// PC 0x00589D40
-void CPanelStyleSelectQuick2::SetOriginExtent(CGuiExtent cExtent)
+// PC 0x00589F10
+void CPanelStyleSelectQuick2::PurgeDataList()
 {
-    CGuiExtent cNewExtent = m_cExtent;
-    cNewExtent.m_nLeft = cExtent.m_nLeft - 2;
-    cNewExtent.m_nTop = cExtent.m_nHeight - cNewExtent.m_nHeight + cExtent.m_nTop + 2;
-    SetExtent(cNewExtent);
+    int nNumData = m_lData.num;
+    for (int nData = 0; nData < nNumData; nData++)
+    {
+        delete m_lData[nData];
+    }
+    m_lData.num = 0;
+}
+
+// PC 0x0058A3F0
+CPanelStyleSelectQuick2::~CPanelStyleSelectQuick2()
+{
+    PurgeDataList();
+    CPanelCombatStyleSelector1* pSelector = m_pManager->AsWarriorsManager()->GetCombatStyleSelector();
+    if (pSelector != NULL)
+    {
+        pSelector->ShowStyleName(TRUE);
+        if (m_bFaded)
+        {
+            pSelector->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 5.0f, GUI_EVENT_TYPE_REPLACE);
+        }
+    }
+}
+
+// PC 0x0058A310
+void CPanelStyleSelectQuick2::OnUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1)
+    {
+        m_bPassInputToControl = FALSE;
+        if (m_pActiveControl == &m_btnCancel)
+        {
+            m_lbStyles.SetSelectedControl(m_lbStyles.GetNumItems() - 1, FALSE);
+            SetActiveControl(&m_lbStyles, FALSE);
+        }
+        else if (m_lbStyles.GetSelectedItem() == 0)
+        {
+            SetActiveControl(&m_btnCancel, FALSE);
+        }
+        else
+        {
+            m_bPassInputToControl = TRUE;
+        }
+    }
+}
+
+// PC 0x0058A380
+void CPanelStyleSelectQuick2::OnDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1)
+    {
+        m_bPassInputToControl = FALSE;
+        if (m_pActiveControl == &m_btnCancel)
+        {
+            m_lbStyles.SetSelectedControl(0, FALSE);
+            SetActiveControl(&m_lbStyles, FALSE);
+        }
+        else if (m_lbStyles.GetSelectedItem() == m_lbStyles.GetNumItems() - 1)
+        {
+            SetActiveControl(&m_btnCancel, FALSE);
+        }
+        else
+        {
+            m_bPassInputToControl = TRUE;
+        }
+    }
+}
+
+// PC 0x0058A520
+void CPanelStyleSelectQuick2::LoadListBox()
+{
+    m_lbStyles.ClearItems();
+    int nNumData = m_lData.num;
+    CExoArrayList<CGuiControl*> lControls;
+    lControls.SetSize(nNumData);
+    CGuiControl* pProto = m_lbStyles.GetProtoItem();
+    CGuiExtent cExtent = pProto->m_cExtent;
+    for (int nData = 0; nData < nNumData; nData++)
+    {
+        CGuiButton* pButton = new CGuiButton;
+        pButton->Initialize(cExtent, (CGuiButton*)pProto);
+        lControls[nData] = pButton;
+        pButton->m_cText.m_cParams.SetText(m_lData[nData]->m_sName);
+        pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnEnter);
+        pButton->AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnA);
+        pButton->AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnA);
+        pButton->SetUserData(nData);
+    }
+    m_lbStyles.AddControls(lControls, TRUE, FALSE, FALSE, TRUE);
+}
+
+// PC 0x0058A6D0
+void CPanelStyleSelectQuick2::InitData()
+{
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pPlayer != NULL)
+    {
+        PurgeDataList();
+        int nNumStyles = pPlayer->GetStyleList().num;
+        C2DA* pStyleTypes = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES);
+        for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
+        {
+            if (pPlayer->m_lStyles[nStyle]->IsValid() && pPlayer->m_lStyles[nStyle]->GetDuration() <= 0)
+            {
+                int nStyleId = pPlayer->m_lStyles[nStyle]->m_nStyle;
+                CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(nStyleId);
+                BOOL bDisplay;
+                if (pGroup != NULL && pStyleTypes->GetINTEntry(pGroup->GetType(), STYLETYPES_COLUMN_DISPLAY, &bDisplay) && bDisplay)
+                {
+                    CQuickChangeData* pData = new CQuickChangeData;
+                    pData->m_nStyle = nStyleId;
+                    CStyleDescriptor* pStyle = pPlayer->m_lStyles[nStyle];
+                    pData->m_sName = g_pAppBase->GetTlkTable()->GetSimpleString(pStyle->m_nNameStrRef, TRUE, 0);
+                    pData->m_sIcon = pStyle->m_sIcon;
+                    pData->m_nLevel = pStyle->m_nLevel;
+                    m_lData.Add(pData);
+                }
+            }
+        }
+        SortData();
+    }
 }
 
 // PC 0x00589D90
@@ -63,17 +225,6 @@ void CPanelStyleSelectQuick2::SortData()
             }
         }
     }
-}
-
-// PC 0x00589F10
-void CPanelStyleSelectQuick2::PurgeDataList()
-{
-    int nNumData = m_lData.num;
-    for (int nData = 0; nData < nNumData; nData++)
-    {
-        delete m_lData[nData];
-    }
-    m_lData.num = 0;
 }
 
 // PC 0x00589F90
@@ -162,162 +313,11 @@ BOOL CPanelStyleSelectQuick2::SetCurrentStyleID(int nStyle)
     return TRUE;
 }
 
-// PC 0x0058A310
-void CPanelStyleSelectQuick2::OnUp(CGuiControl* pControl, long nParam)
+// PC 0x00589D40
+void CPanelStyleSelectQuick2::SetOriginExtent(CGuiExtent cExtent)
 {
-    if (nParam == 1)
-    {
-        m_bPassInputToControl = FALSE;
-        if (m_pActiveControl == &m_btnCancel)
-        {
-            m_lbStyles.SetSelectedControl(m_lbStyles.GetNumItems() - 1, FALSE);
-            SetActiveControl(&m_lbStyles, FALSE);
-        }
-        else if (m_lbStyles.GetSelectedItem() == 0)
-        {
-            SetActiveControl(&m_btnCancel, FALSE);
-        }
-        else
-        {
-            m_bPassInputToControl = TRUE;
-        }
-    }
-}
-
-// PC 0x0058A380
-void CPanelStyleSelectQuick2::OnDown(CGuiControl* pControl, long nParam)
-{
-    if (nParam == -1)
-    {
-        m_bPassInputToControl = FALSE;
-        if (m_pActiveControl == &m_btnCancel)
-        {
-            m_lbStyles.SetSelectedControl(0, FALSE);
-            SetActiveControl(&m_lbStyles, FALSE);
-        }
-        else if (m_lbStyles.GetSelectedItem() == m_lbStyles.GetNumItems() - 1)
-        {
-            SetActiveControl(&m_btnCancel, FALSE);
-        }
-        else
-        {
-            m_bPassInputToControl = TRUE;
-        }
-    }
-}
-
-// PC 0x0058A3F0
-CPanelStyleSelectQuick2::~CPanelStyleSelectQuick2()
-{
-    PurgeDataList();
-    CPanelCombatStyleSelector1* pSelector = m_pManager->AsWarriorsManager()->GetCombatStyleSelector();
-    if (pSelector != NULL)
-    {
-        pSelector->ShowStyleName(TRUE);
-        if (m_bFaded)
-        {
-            pSelector->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 5.0f, GUI_EVENT_TYPE_REPLACE);
-        }
-    }
-}
-
-// PC 0x0058A520
-void CPanelStyleSelectQuick2::LoadListBox()
-{
-    m_lbStyles.ClearItems();
-    int nNumData = m_lData.num;
-    CExoArrayList<CGuiControl*> lControls;
-    lControls.SetSize(nNumData);
-    CGuiControl* pProto = m_lbStyles.GetProtoItem();
-    CGuiExtent cExtent = pProto->m_cExtent;
-    for (int nData = 0; nData < nNumData; nData++)
-    {
-        CGuiButton* pButton = new CGuiButton;
-        pButton->Initialize(cExtent, (CGuiButton*)pProto);
-        lControls[nData] = pButton;
-        pButton->m_cText.m_cParams.SetText(m_lData[nData]->m_sName);
-        pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnEnter);
-        pButton->AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnA);
-        pButton->AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnA);
-        pButton->SetUserData(nData);
-    }
-    m_lbStyles.AddControls(lControls, TRUE, FALSE, FALSE, TRUE);
-}
-
-// PC 0x0058A6D0
-void CPanelStyleSelectQuick2::InitData()
-{
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (pPlayer != NULL)
-    {
-        PurgeDataList();
-        int nNumStyles = pPlayer->GetStyleList().num;
-        C2DA* pStyleTypes = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES);
-        for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
-        {
-            if (pPlayer->m_lStyles[nStyle]->IsValid() && pPlayer->m_lStyles[nStyle]->GetDuration() <= 0)
-            {
-                int nStyleId = pPlayer->m_lStyles[nStyle]->m_nStyle;
-                CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(nStyleId);
-                BOOL bDisplay;
-                if (pGroup != NULL && pStyleTypes->GetINTEntry(pGroup->GetType(), STYLETYPES_COLUMN_DISPLAY, &bDisplay) && bDisplay)
-                {
-                    CQuickChangeData* pData = new CQuickChangeData;
-                    pData->m_nStyle = nStyleId;
-                    CStyleDescriptor* pStyle = pPlayer->m_lStyles[nStyle];
-                    pData->m_sName = g_pAppBase->GetTlkTable()->GetSimpleString(pStyle->m_nNameStrRef, TRUE, 0);
-                    pData->m_sIcon = pStyle->m_sIcon;
-                    pData->m_nLevel = pStyle->m_nLevel;
-                    m_lData.Add(pData);
-                }
-            }
-        }
-        SortData();
-    }
-}
-
-// PC 0x0058A900
-CPanelStyleSelectQuick2::CPanelStyleSelectQuick2(CManagerWarriors* pManager)
-    : CGuiPanel(pManager)
-{
-    m_bResync = FALSE;
-    m_nSlot = 0;
-    StartLoadFromLayout("lti_stylequick");
-    InitControl(m_lblTitle, "LabelTitle", TRUE);
-    InitControl(m_lbStyles, "ListBoxStyles", TRUE);
-    InitControl(m_btnCancel, "ButtonCancel", TRUE);
-    InitControl(m_lblIcons[0], "LabelIcon1", TRUE);
-    InitControl(m_lblIcons[1], "LabelIcon2", TRUE);
-    InitControl(m_lblIcons[2], "LabelIcon3", TRUE);
-    InitControl(m_lblIcons[3], "LabelIcon4", TRUE);
-    InitControl(m_lblLevels[0], "LabelLevel1", TRUE);
-    InitControl(m_lblLevels[1], "LabelLevel2", TRUE);
-    InitControl(m_lblLevels[2], "LabelLevel3", TRUE);
-    InitControl(m_lblLevels[3], "LabelLevel4", TRUE);
-    m_btnCancel.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnB);
-    m_btnCancel.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnB);
-    m_btnCancel.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnEnter);
-    AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnUp);
-    AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnDown);
-    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnB);
-    m_lbStyles.SetActivateSelection(FALSE);
-    StopLoadFromLayout();
-    InitData();
-    LoadListBox();
-    SetActiveControl(&m_lbStyles, FALSE);
-    CPanelCombatStyleSelector1* pSelector = m_pManager->AsWarriorsManager()->GetCombatStyleSelector();
-    if (pSelector != NULL)
-    {
-        pSelector->ShowStyleName(FALSE);
-    }
-    if (pSelector != NULL && pSelector->m_cEventScheduler.GetNumPendingEvents() > 0)
-    {
-        m_bFaded = TRUE;
-        pSelector->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    }
-    else
-    {
-        m_bFaded = FALSE;
-    }
-    CGuiManager::m_MouseInfo.ShowMouseCursor();
+    CGuiExtent cNewExtent = m_cExtent;
+    cNewExtent.m_nLeft = cExtent.m_nLeft - 2;
+    cNewExtent.m_nTop = cExtent.m_nHeight - cNewExtent.m_nHeight + cExtent.m_nTop + 2;
+    SetExtent(cNewExtent);
 }
