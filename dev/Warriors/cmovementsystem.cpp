@@ -109,9 +109,8 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
     }
     else
     {
-        BOOL bJittering = FALSE;
         CWalkHitInfo cHitInfo;
-        Vector vStart = cMoveData.m_vPosition;
+        Vector vStart = cMoveData.GetPosition();
         Vector vEnd = vDesired;
         Vector vNormal(0.0f, 0.0f, 0.0f);
         int bWalkable;
@@ -119,16 +118,16 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
 
         switch (cMoveData.GetNonBlockingMaterialMask())
         {
+        default:
+            bWalkable = TRUE;
+            bDrivable = FALSE;
+            break;
         case CWalkHitInfo::CHECK_DRIVABLE:
             bWalkable = FALSE;
             bDrivable = TRUE;
             break;
         case CWalkHitInfo::CHECK_ALL_MATERIALS:
             bWalkable = FALSE;
-            bDrivable = FALSE;
-            break;
-        default:
-            bWalkable = TRUE;
             bDrivable = FALSE;
             break;
         }
@@ -178,36 +177,12 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
                     vEnd.m_fZ = vStart.m_fZ;
                 }
                 bReached = TRUE;
-                if (cMoveData.ShouldPreventJitter())
-                {
-                    bool bDegenerate = false;
-                    Vector vPreviousMovement = cMoveData.GetJitterPreviousMovement();
-                    Vector vMovement = vEnd - cMoveData.GetPosition();
-                    float fAngle = radiandifference(vPreviousMovement, vMovement, &bDegenerate, 0.01f);
-                    BOOL bJitter = !bDegenerate && fabs(fAngle * RAD_TO_DEG) > MAX_JITTER_ANGLE;
-                    if (bJitter)
-                    {
-                        Vector vDesiredMovement = vDesired - cMoveData.GetPosition();
-                        Vector vPreviousDesired = cMoveData.GetJitterPreviousDesiredMovement();
-                        vMovement.Normalize();
-                        vDesiredMovement = vMovement * (vDesiredMovement * vMovement);
-                        vPreviousDesired = vMovement * (vPreviousDesired * vMovement);
-                        fAngle = radiandifference(vDesiredMovement, vPreviousDesired, &bDegenerate, 0.01f);
-                        if (!bDegenerate && !(fabs(fAngle) > HALF_PI))
-                        {
-                            vEnd = cMoveData.m_vPosition;
-                            cMoveData.SetJittering(cMoveData.GetJitterPreviousMovement(), cMoveData.GetJitterPreviousDesiredMovement(), cMoveData.GetJitterFrameCount() + 1);
-                            bReached = FALSE;
-                            bJittering = TRUE;
-                        }
-                    }
-                }
                 break;
             }
             bBlocked = TRUE;
             if (cHitInfo.m_nFailureReason != CWalkHitInfo::FAILURE_BLOCKED)
             {
-                vEnd = cMoveData.m_vPosition;
+                vEnd = cMoveData.GetPosition();
                 break;
             }
 
@@ -251,23 +226,45 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
         }
         if (nResult != 1)
         {
-            vResult = cMoveData.m_vPosition;
+            vResult = cMoveData.GetPosition();
             cMoveData.ClearJittering();
             bReached = FALSE;
         }
         else
         {
-            if (!bJittering)
+            if (cMoveData.ShouldPreventJitter())
             {
-                if (!bBlocked)
+                bool bDegenerate = false;
+                Vector vPreviousMovement = cMoveData.GetJitterPreviousMovement();
+                Vector vMovement = vEnd - cMoveData.GetPosition();
+                float fAngle = radiandifference(vPreviousMovement, vMovement, &bDegenerate, 0.01f);
+                BOOL bJitter = !bDegenerate && fabs(fAngle * RAD_TO_DEG) > MAX_JITTER_ANGLE;
+                if (bJitter)
                 {
-                    cMoveData.ClearJittering();
-                }
-                else
-                {
-                    cMoveData.SetJittering(vEnd - cMoveData.GetPosition(), vDesired - cMoveData.GetPosition(), 0);
+                    Vector vDesiredMovement = vDesired - cMoveData.GetPosition();
+                    Vector vPreviousDesired = cMoveData.GetJitterPreviousDesiredMovement();
+                    vMovement.Normalize();
+                    vDesiredMovement = vMovement * (vDesiredMovement * vMovement);
+                    vPreviousDesired = vMovement * (vPreviousDesired * vMovement);
+                    fAngle = radiandifference(vDesiredMovement, vPreviousDesired, &bDegenerate, 0.01f);
+                    if (!bDegenerate && !(fabs(fAngle) > HALF_PI))
+                    {
+                        vEnd = cMoveData.GetPosition();
+                        cMoveData.SetJittering(cMoveData.GetJitterPreviousMovement(), cMoveData.GetJitterPreviousDesiredMovement(), cMoveData.GetJitterFrameCount() + 1);
+                        bReached = FALSE;
+                        goto Done;
+                    }
                 }
             }
+            if (!bBlocked)
+            {
+                cMoveData.ClearJittering();
+            }
+            else
+            {
+                cMoveData.SetJittering(vEnd - cMoveData.GetPosition(), vDesired - cMoveData.GetPosition(), 0);
+            }
+Done:
             vResult = vEnd;
         }
     }
