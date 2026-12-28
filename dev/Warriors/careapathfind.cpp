@@ -599,6 +599,8 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
         cCreatureInfo = *pHitInfo;
         cTriggerInfo = *pHitInfo;
     }
+    BOOL bNoCreatures = FALSE;
+    BOOL bNoRoom = FALSE;
     BOOL bNoTriggers = FALSE;
     cPlaceableInfo.m_oidBlocker = CObjectId::INVALID_ID;
     cCreatureInfo.m_oidBlocker = CObjectId::INVALID_ID;
@@ -608,7 +610,6 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
     cTriggerInfo.m_fHitDistance = FLT_MAX;
     vFrom = vStart;
     vTo = vEnd;
-    BOOL bNoCreatures = FALSE;
     BOOL bNoPlaceables = fWidth >= 0.0f && NoPlaceablesOnLine(vFrom, vTo, fWidth, &cPlaceableInfo, FALSE, oidIgnore);
     if (oidIgnore != CObjectId::INVALID_OID)
     {
@@ -619,9 +620,11 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
         {
             bNoCreatures = TRUE;
         }
-        else if (pObject->AsCCreature())
+        else
         {
-            bNoCreatures = fWidth > 0.0f && NoCreaturesOnLine(vFrom, vTo, NULL, oidIgnore, TRUE, FALSE, NULL, TRUE, &cCreatureInfo);
+            CCreature* pIgnoreCreature = pObject->AsCCreature();
+            if (pIgnoreCreature)
+                bNoCreatures = fWidth > 0.0f && NoCreaturesOnLine(vFrom, vTo, NULL, oidIgnore, TRUE, FALSE, NULL, TRUE, &cCreatureInfo);
         }
     }
     else
@@ -637,7 +640,6 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
     cEndHit.m_nMaterialMask = 0;
     CRoom* pEndRoom = GetRoom(vEnd, &cEndHit, NULL);
     CRoom** ppRooms = pRoom->GetListOfIntersectingRooms(vFrom, vTo);
-    CRoom** ppNextRoom = ppRooms;
     if (pEndRoom == NULL)
     {
         pEndRoom = pRoom;
@@ -645,39 +647,51 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
     }
     fMinHeight = min(cStartHit.m_vHitPosition.m_fZ, cEndHit.m_vHitPosition.m_fZ) - AREA_LINE_ROOM_MARGIN;
     fMaxHeight = max(cStartHit.m_vHitPosition.m_fZ, cEndHit.m_vHitPosition.m_fZ) + fHeight + AREA_LINE_ROOM_MARGIN;
-    BOOL bNoRoom = FALSE;
-    while (pRoom)
+    int nResult = DIRECT_LINE_CLEAR;
+    int nRoom = 0;
+    while (nResult == DIRECT_LINE_CLEAR)
     {
-        if (pHitInfo)
-            cRoomInfo = *pHitInfo;
-        cRoomInfo.m_oidBlocker = CObjectId::INVALID_ID;
-        cRoomInfo.m_fHitDistance = FLT_MAX;
-        bNoRoom = pRoom->NoNonWalkPolysOnRoom(vFrom, vTo, fMinHeight, fMaxHeight, fWidth, &cRoomInfo);
-        if (!bNoRoom)
-            break;
-        if (ppRooms)
+        if (pRoom)
         {
-            if (*ppNextRoom == pStartRoom)
-                ppNextRoom++;
-            pRoom = *ppNextRoom++;
+            if (pHitInfo)
+                cRoomInfo = *pHitInfo;
+            cRoomInfo.m_oidBlocker = CObjectId::INVALID_ID;
+            cRoomInfo.m_fHitDistance = FLT_MAX;
+            bNoRoom = pRoom->NoNonWalkPolysOnRoom(vFrom, vTo, fMinHeight, fMaxHeight, fWidth, &cRoomInfo);
+            if (bNoRoom)
+            {
+                if (ppRooms)
+                {
+                    if (ppRooms[nRoom] == pStartRoom)
+                        nRoom++;
+                    pRoom = ppRooms[nRoom++];
+                }
+                else
+                {
+                    pRoom = NULL;
+                }
+            }
+            else
+            {
+                nResult = DIRECT_LINE_BLOCKED_ROOM;
+            }
         }
         else
         {
-            pRoom = NULL;
+            if (bNoRoom)
+            {
+                if (pHitInfo)
+                    pHitInfo->m_nReserved100 = (int)pEndRoom;
+                nResult = DIRECT_LINE_CLEAR;
+            }
+            else
+            {
+                nResult = DIRECT_LINE_BLOCKED_ROOM;
+            }
+            break;
         }
     }
 
-    int nResult;
-    if (bNoRoom)
-    {
-        if (pHitInfo)
-            pHitInfo->m_nReserved100 = (int)pEndRoom;
-        nResult = DIRECT_LINE_CLEAR;
-    }
-    else
-    {
-        nResult = DIRECT_LINE_BLOCKED_ROOM;
-    }
     float fNearest = FLT_MAX;
     if (!bNoPlaceables && cPlaceableInfo.m_fHitDistance < fNearest)
     {
