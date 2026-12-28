@@ -136,11 +136,6 @@ int CAppBase::DISPLAY_FPSMEM = 1;
 char g_szRootPath[MAX_PATH];
 int Preorder = 0;
 
-static BOOL IsPreorder(const CExoString& sFileName)
-{
-    return FALSE;
-}
-
 int gUsingDVD = 0;
 
 static float s_fSepiaSaturation = 0.18f;
@@ -155,6 +150,11 @@ bool g_PrevJadeTimeout = false;
 static float s_fHenchmenRimTime = 0.0f;
 BOOL g_bUseStartWaypoint = FALSE;
 
+static BOOL IsPreorder(const CExoString& sFileName)
+{
+    return FALSE;
+}
+
 // PC 0x00408F90
 void CAppBase::SetLastWorldMapDestination(CExoString sDestination)
 {
@@ -165,86 +165,6 @@ void CAppBase::SetLastWorldMapDestination(CExoString sDestination)
 const char* CAppBase::GetLastWorldMapDestination()
 {
     return m_szLastWorldMapDestination;
-}
-
-// PC 0x00409010
-void CAppBase::LoadResources()
-{
-    g_pExoResMan->AddFixedKeyTableFile("HD0:CHITIN");
-    g_pExoResMan->AddResourceImageFile("HD0:Data\\global-a", FALSE, FALSE, TRUE);
-}
-
-// PC 0x004090D0
-void CAppBase::AttachPlayerCreatureToArea(CAurCamera* pCamera)
-{
-    CPlayerCreature* pPlayer = GetCampaign()->GetPlayerCreature();
-    if (pPlayer)
-    {
-        if (pPlayer->GetPlayerControl() == NULL)
-            pPlayer->SetPlayerControl(new CPlayerControlCamRelative(pPlayer->GetId(), pCamera));
-        pPlayer->GetPlayerControl()->SetEnabled(TRUE);
-        if (m_pGameInput == NULL)
-            m_pGameInput = new CInputTypeManager((eInputType)2);
-    }
-}
-
-// PC 0x004091B0
-unsigned short CAppBase::GetCombatState()
-{
-    if (m_pCombat)
-        return m_pCombat->GetCombatState();
-    return 0;
-}
-
-// PC 0x004091D0
-void CAppBase::DeactivatePlayerCombatAreas()
-{
-    if (m_pCombat)
-        m_pCombat->DeactivatePlayerCombatAreas(FALSE);
-}
-
-// PC 0x004091F0
-void CAppBase::ActivateCombatGUI()
-{
-    GetGuiManager()->ShowAllInGameGUIs(FALSE, HIDE_GUI_COMBAT);
-}
-
-// PC 0x00409200
-void CAppBase::DeactivateCombatGUI()
-{
-    if (GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP) == NULL)
-    {
-        GetGuiManager()->NewPanel(PANEL_AREA_MINI_MAP, 0);
-        ((CPanelAreaMiniMap*)GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))->SetMapMode((CPanelAreaMiniMap::eMapMode)GetGameOptions()->m_nMiniMapMode);
-    }
-    else
-    {
-        GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP)->SetVisible(TRUE);
-    }
-    if (GetGuiManager()->GetPanel100() == NULL)
-        GetGuiManager()->NewCurrentSelectedObject();
-    if (GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN) == NULL)
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN, 0);
-    GetGuiManager()->ShowAllInGameGUIs(TRUE, HIDE_GUI_COMBAT);
-}
-
-// PC 0x004092A0
-BOOL CAppBase::IsPlayerInCombatState()
-{
-    BOOL bInCombatState = FALSE;
-    if (m_pCampaign && m_pCampaign->GetPlayerCreature())
-        bInCombatState = m_pCampaign->GetPlayerCreature()->GetCombatState();
-    return bInCombatState;
-}
-
-// PC 0x004092E0
-void CAppBase::ActivateAttractMode()
-{
-    m_bAttractMode = TRUE;
-    if (!m_pAttractMode->BeginAttractMode())
-    {
-        m_bAttractMode = FALSE;
-    }
 }
 
 // PC 0x00409300
@@ -285,345 +205,6 @@ void CAppBase::UpdateGlobalSaturationSetting()
     }
 }
 
-// PC 0x00409430
-void CAppBase::SetGlobalSaturation(const Vector& vColor, float fSaturation)
-{
-    m_vSaturation = vColor;
-    m_fSaturation = max(0.0f, fSaturation);
-    g_pAppBase->UpdateGlobalSaturationSetting();
-}
-
-// PC 0x00409490
-void CAppBase::GetGlobalSaturation(Vector& vColor, float& fSaturation)
-{
-    vColor = m_vSaturation;
-    fSaturation = m_fSaturation;
-}
-
-// PC 0x004094C0
-void CAppBase::SetCombatPaused(BOOL bPaused, BOOL bUnpause)
-{
-    m_bCombatPaused = bPaused;
-    if (GetCampaign()->GetCamera()->GetBehavior(-1))
-    {
-        if (GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_COMBAT_CAMERA ||
-            GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA)
-        {
-            if (bPaused)
-            {
-                ((CAurBehavior*)GetCampaign()->GetPlayerCreature()->GetCamTransitionManager()->GetCombatCamera())->m_pObject->SetForceAnimate(true);
-                GetCampaign()->GetPlayerCreature()->GetCamTransitionManager()->m_pFirstPersonCamera->m_pObject->SetForceAnimate(true);
-            }
-            else
-            {
-                ((CAurBehavior*)GetCampaign()->GetPlayerCreature()->GetCamTransitionManager()->GetCombatCamera())->m_pObject->SetForceAnimate(false);
-                GetCampaign()->GetPlayerCreature()->GetCamTransitionManager()->m_pFirstPersonCamera->m_pObject->SetForceAnimate(false);
-            }
-        }
-    }
-    if (GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
-    {
-        if (m_bCombatPaused)
-            ((CPanelPlayerStatus*)GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_RESERVED5, 0.0f, 0, NULL, -1);
-        else
-            ((CPanelPlayerStatus*)GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_RESERVED5);
-    }
-    if (!bPaused)
-        GetCombat()->m_pCombatInput->SoftReset();
-    m_bPauseRequested = bPaused;
-    m_bUnpauseRequested = bUnpause;
-}
-
-// PC 0x00409600
-void CAppBase::SetRebootInfo(CRebootInfo* pRebootInfo, BOOL bImmediate)
-{
-    if (m_pRebootInfo)
-        delete m_pRebootInfo;
-    m_pRebootInfo = pRebootInfo;
-}
-
-// PC 0x00409640
-BOOL CAppBase::IsJadeMasterSave(const CExoString& sSaveName)
-{
-    return strnicmp(sSaveName.CStr(), MASTER_SAVE_PREFIX, MASTER_SAVE_PREFIX_LENGTH) == 0;
-}
-
-// PC 0x00409B00
-void CAppBase::CheckForRebootInfoFromXBox()
-{
-    int nAutoLoad = SettingsSerializer::GetSetting("Debug", "AutoLoad", 0, false, true);
-    int nSave = 0;
-    m_bJadeMasterSaveExists = FALSE;
-    CExoString sDirectory("SAVE:");
-    CExoString sFile;
-    CExoString sSaveName;
-    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, NULL);
-    sFile = sDirectory + "*";
-    WIN32_FIND_DATA cFindData;
-    HANDLE hFind = FindFirstFile(sFile.CStr(), &cFindData);
-    if (hFind != INVALID_HANDLE_VALUE)
-    {
-        do
-        {
-            sFile = CExoString(cFindData.cFileName);
-            if (strnicmp(sFile.CStr(), MASTER_SAVE_PREFIX, MASTER_SAVE_PREFIX_LENGTH) == 0)
-            {
-                m_bJadeMasterSaveExists = TRUE;
-                if (nSave == nAutoLoad)
-                    break;
-            }
-            if (nSave != nAutoLoad)
-            {
-                nSave = atol(&cFindData.cFileName[SAVE_NUMBER_POSITION]);
-                if (nSave == nAutoLoad)
-                {
-                    sSaveName = sFile;
-                    if (m_bJadeMasterSaveExists)
-                        break;
-                }
-            }
-        } while (FindNextFile(hFind, &cFindData));
-        FindClose(hFind);
-    }
-
-    if (nAutoLoad > 0 && nSave == nAutoLoad)
-    {
-        int nResult = CCampaign::CopyToInProgress(sSaveName, FALSE);
-        if (nResult == 0)
-        {
-            CRebootInfoLoadGame* pLoadGame = new CRebootInfoLoadGame;
-            pLoadGame->SetSaveName(sSaveName);
-            pLoadGame->m_nBuildType = 0;
-            pLoadGame->SetGamepad(0);
-            pLoadGame->m_nLoadMovie = -1;
-            pLoadGame->SetScreenIndex(1);
-            pLoadGame->SetMovieIndex(-1);
-            pLoadGame->m_nMessage = -1;
-            SetRebootInfo(pLoadGame, FALSE);
-        }
-    }
-}
-
-// PC 0x00409940
-int CAppBase::HandlePotentialRebootLoadScreen()
-{
-    if (m_pRebootInfo)
-    {
-        switch (m_pRebootInfo->GetType())
-        {
-            case REBOOT_TYPE_NEW_GAME:
-            case REBOOT_TYPE_LOAD_GAME:
-                if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) == NULL)
-                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(30);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(2);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(m_pRebootInfo->GetScreenIndex());
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(m_pRebootInfo->GetMovieIndex(), FALSE);
-                UpdateScreen(FALSE, TRUE);
-                break;
-            case REBOOT_TYPE_END_GAME:
-                if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) == NULL)
-                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(2);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(m_pRebootInfo->GetScreenIndex());
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(m_pRebootInfo->GetMovieIndex(), FALSE);
-                UpdateScreen(FALSE, TRUE);
-                break;
-            case REBOOT_TYPE_MINIGAME:
-                if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) == NULL)
-                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(9);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(m_pRebootInfo->GetScreenIndex());
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(m_pRebootInfo->GetMovieIndex(), FALSE);
-                UpdateScreen(FALSE, TRUE);
-                break;
-        }
-    }
-    return 0;
-}
-
-// PC 0x00409DE0
-void CAppBase::CheckForDemoRebootInfoFromXBox()
-{
-    s_nDemoReboot = DEMO_REBOOT_NONE;
-}
-
-// PC 0x00409DF0
-void CAppBase::HandlePlaceableInput(const CActionTrigger* pTrigger)
-{
-    if (pTrigger[PLACEABLEACTION_MOVE_X].m_nState == -1)
-    {
-        CArtPlaceable::m_pInputPlaceable->Use("left", 1, FALSE);
-    }
-    else if (pTrigger[PLACEABLEACTION_MOVE_X].m_nState == 1)
-    {
-        CArtPlaceable::m_pInputPlaceable->Use("right", 1, FALSE);
-    }
-    else if (pTrigger[PLACEABLEACTION_MOVE_Y].m_nState == -1)
-    {
-        CArtPlaceable::m_pInputPlaceable->Use("down", 1, FALSE);
-    }
-    else if (pTrigger[PLACEABLEACTION_MOVE_Y].m_nState == 1)
-    {
-        CArtPlaceable::m_pInputPlaceable->Use("up", 1, FALSE);
-    }
-    else if (pTrigger[PLACEABLEACTION_LOOK_Y].m_nState == -1)
-    {
-        CArtPlaceable::m_pInputPlaceable->Use("closed", 1, FALSE);
-    }
-    else if (pTrigger[PLACEABLEACTION_LOOK_Y].m_nState == 1)
-    {
-        CArtPlaceable::m_pInputPlaceable->Use("open", 1, FALSE);
-    }
-    else
-    {
-        if (pTrigger[PLACEABLEACTION_PAUSE].m_nState)
-        {
-            if (m_bGamePaused)
-            {
-                m_bPauseRequested = FALSE;
-                m_bUnpauseRequested = TRUE;
-            }
-            else
-            {
-                m_bPauseRequested = TRUE;
-                m_bUnpauseRequested = TRUE;
-            }
-        }
-        if (pTrigger[PLACEABLEACTION_EXIT].m_nState)
-            CArtPlaceable::RelinquishInput();
-    }
-}
-
-// PC 0x00409EE0
-void CAppBase::StopCombatInput(BOOL bStop)
-{
-    if (IsPlayerInCombatState())
-    {
-        if (bStop)
-        {
-            if (m_pCombatInput)
-            {
-                delete m_pCombatInput;
-                m_pCombatInput = NULL;
-            }
-            m_pCombatInput = new CInputTypeManager(INPUT_TYPE_TRANSITION);
-        }
-        else
-        {
-            if (m_pCombatInput)
-            {
-                delete m_pCombatInput;
-                m_pCombatInput = NULL;
-            }
-            m_pCombatInput = new CInputTypeManager(INPUT_TYPE_GAME);
-        }
-    }
-    m_bCombatInputEnabled = !bStop;
-}
-
-// PC 0x00409FF0
-void CAppBase::EnableCombatInput(BOOL bEnable)
-{
-    if (!bEnable && m_pCombatInput)
-    {
-        delete m_pCombatInput;
-        m_pCombatInput = NULL;
-    } else if (bEnable && m_pCombatInput == NULL && IsPlayerInCombatState())
-    {
-        m_pCombatInput = new CInputTypeManager(INPUT_TYPE_GAME);
-    }
-    m_bCombatInputEnabled = bEnable;
-}
-
-// PC 0x0040A480
-void CAppBase::SetInputClass(int nInputClass)
-{
-    if (nInputClass == INPUT_CLASS_GAME)
-        GetCombat()->m_pCombatInput->Reset();
-    if (nInputClass != m_nInputClass)
-    {
-        CPlayerCreature* pPlayer = GetCampaign()->GetPlayerCreature();
-        if ((m_nInputClass == INPUT_CLASS_GAME || m_nInputClass == INPUT_CLASS_NONE) && pPlayer)
-            pPlayer->SetStatus(STATUS_COMBAT_INPUT, FALSE, -1, 2.0f);
-        switch (nInputClass)
-        {
-            case INPUT_CLASS_GUI:
-                OutputDebugStringA("GUI - Initial Input State Update.\n");
-                m_cXbInput.GetGUIInput(-1);
-                break;
-            case INPUT_CLASS_RESERVED3:
-                OutputDebugStringA("MOVIE - Initial Input State Update.\n");
-                m_cXbInput.GetMovieInput();
-                break;
-            case INPUT_CLASS_NONE:
-                OutputDebugStringA("PC - Initial Input State Update.\n");
-                m_cXbInput.GetPCInput();
-                break;
-            case INPUT_CLASS_GAME:
-                OutputDebugStringA("COMBAT - Initial Input State Update.\n");
-                m_cXbInput.GetCombatInput();
-                break;
-            case INPUT_CLASS_MINIGAME:
-                OutputDebugStringA("MINIGAME - Initial Input State Update.\n");
-                m_cXbInput.GetMinigameInput();
-                break;
-        }
-    }
-    m_nInputClass = nInputClass;
-}
-
-// PC 0x0040A590
-BOOL CAppBase::TestAndSetCutscene(const CExoString& sCutscene)
-{
-    char szKey[CUTSCENE_KEY_LENGTH];
-    int nCount = SettingsSerializer::GetSetting("Cutscene", "Count", 0, false, true);
-    int i = 0;
-    while (i < nCount)
-    {
-        i++;
-        sprintf(szKey, "Cutscene%i", i);
-        const char* sSeen = SettingsSerializer::GetSetting("Cutscene", szKey, "", false, true);
-        const char* sName = sCutscene.CStr();
-        if (stricmp(sSeen, sName) == 0)
-            return TRUE;
-    }
-    nCount++;
-    sprintf(szKey, "Cutscene%i", nCount);
-    SettingsSerializer::WriteSetting("Cutscene", "Count", nCount, false);
-    SettingsSerializer::WriteSetting("Cutscene", szKey, sCutscene.CStr(), false);
-    return FALSE;
-}
-
-// PC 0x0040A680
-int CAppBase::ReadCRCFile(const CExoString& sFileName, unsigned char** ppData, unsigned int& nSize, unsigned int nFlags)
-{
-    *ppData = NULL;
-    nSize = 0;
-    FILE* pFile = fopen(sFileName.CStr(), "rb");
-    if (pFile == NULL)
-        return READ_CRC_FILE_NOT_FOUND;
-    if (fseek(pFile, 0, SEEK_END) != 0)
-    {
-        fclose(pFile);
-        return READ_CRC_FILE_FAILED;
-    }
-    nSize = ftell(pFile);
-    *ppData = new unsigned char[nSize];
-    if (fseek(pFile, 0, SEEK_SET) != 0 || fread(*ppData, nSize, 1, pFile) != 1)
-    {
-        delete[] *ppData;
-        *ppData = NULL;
-        nSize = 0;
-        fclose(pFile);
-        return READ_CRC_FILE_FAILED;
-    }
-    fclose(pFile);
-    return READ_CRC_FILE_OK;
-}
-
 // PC 0x0040A760
 void CAppBase::HideLoad(float fTime, BOOL bFadeIn, BOOL bShowLoadScreen)
 {
@@ -645,403 +226,822 @@ void CAppBase::HideLoad(float fTime, BOOL bFadeIn, BOOL bShowLoadScreen)
     }
 }
 
-// PC 0x0040A7F0
-void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, BOOL bUnused)
+// PC 0x0040E820
+CAppBase::CAppBase()
 {
-    float fTimeRate = 1.0f;
-    if (g_pAppBase->m_oidFocusCreature != CObjectId::INVALID_ID)
-        fTimeRate = g_pAppBase->GetCampaign()->GetGameObject(g_pAppBase->GetFocusCreature())->AsCCreature()->m_cFocus.m_fTimeFactor;
-    unsigned __int64 nWorldTimeChange = nTimeChange;
-    if (fTimeRate != 1.0f)
-        nWorldTimeChange = nWorldTimeChange * (unsigned __int64)(fTimeRate * WORLD_TIME_SCALE) / WORLD_TIME_SCALE;
-    unsigned long nCalendarDay;
-    unsigned long nTimeOfDay;
-    unsigned __int64 nWorldTime = g_pAppBase->GetGameTimer()->GetSnapshotTime() + nWorldTimeChange;
-    g_pAppBase->GetGameTimer()->GetWorldTimeFromSnapshotTime(nWorldTime, &nCalendarDay, &nTimeOfDay);
-    g_pAppBase->GetGameTimer()->SetWorldTime(nCalendarDay, nTimeOfDay, bUnused);
-}
-
-// PC 0x0040A090
-void CAppBase::HandleInputPanic()
-{
-    if (!m_cXbInput.UpdateGamepads())
-    {
-        CGuiPanel* pMenu = GetGuiManager()->GetPanel(PANEL_MENU);
-        BOOL bPanic = FALSE;
-        if (pMenu)
-        {
-            if (m_cXbInput.m_nNumGamepads < 1 && ((int*)pMenu)[1176] != 0)
-            {
-                bPanic = TRUE;
-            }
-        }
-        else if (g_pAppBase->GetCampaign() && ((m_cXbInput.m_anActiveGamepads[0] == -1 && (g_pAppBase->GetCampaign()->GetPlayerCreature() || g_pAppBase->GetCampaign()->m_pMiniGame)) || m_cXbInput.m_nNumGamepads < 1))
-        {
-            bPanic = TRUE;
-        }
-        if (bPanic)
-        {
-            if (GetGuiManager()->GetPanel(PANEL_INPUT_PANIC) == NULL)
-            {
-                if (GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))
-                    ((CPanelInGameLoop*)GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))->m_fScrollTime = 0.0f;
-                GetGuiManager()->NewPanel(PANEL_INPUT_PANIC, 0);
-            }
-        }
-    }
-}
-
-// PC 0x0040B560
-void CAppBase::ProcessInput()
-{
-    switch (m_nInputClass)
-    {
-        case INPUT_CLASS_MINIGAME:
-        {
-            const CActionTrigger** ppTriggers = m_cXbInput.GetMinigameInput();
-            GetCampaign()->m_pMiniGame->HandleInputEvent(ppTriggers);
-            break;
-        }
-        case INPUT_CLASS_GUI:
-        {
-            const CActionTrigger* pTrigger;
-            if (m_cXbInput.m_anActiveGamepads[0] != -1)
-                pTrigger = m_cXbInput.GetGUIInput(m_cXbInput.m_anActiveGamepads[0]);
-            else
-                pTrigger = m_cXbInput.GetGUIInput(-1);
-            GetGuiManager()->HandleInputEvent(pTrigger);
-            break;
-        }
-        case INPUT_CLASS_GAME:
-        {
-            CActionTrigger* pTrigger = m_cXbInput.GetCombatInput();
-            GetCombat()->m_pCombatInput->HandleInputEvent(pTrigger);
-            break;
-        }
-        case INPUT_CLASS_NONE:
-        {
-            CActionTrigger* pTrigger = m_cXbInput.GetPCInput();
-            GetCampaign()->GetPlayerCreature()->HandleInputEvent(pTrigger);
-            break;
-        }
-        case INPUT_CLASS_RESERVED6:
-        {
-            const CActionTrigger* pTrigger = m_cXbInput.GetPlaceableInput();
-            if (CArtPlaceable::m_pInputPlaceable)
-                HandlePlaceableInput(pTrigger);
-            else
-                CArtPlaceable::RelinquishInput();
-            break;
-        }
-    }
-}
-
-// PC 0x0040B640
-void CAppBase::SetPlaceablesNonTransparent()
-{
-    unsigned int nIterator;
-    CCampaign* pCampaign = GetCampaign();
-    unsigned long nArea = pCampaign->GetActiveArea()->GetId().GetIndex();
-    for (CArtPlaceable* pPlaceable = (CArtPlaceable*)pCampaign->GetFirst(nArea, OBJECT_TYPE_PLACEABLE, nIterator); pPlaceable;
-         pPlaceable = (CArtPlaceable*)pCampaign->GetNext(nArea, OBJECT_TYPE_PLACEABLE, nIterator))
-    {
-        if (pPlaceable->m_bBlocksLine)
-        {
-            if (pPlaceable->GetAnimBase() && pPlaceable->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
-                pPlaceable->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(1.0f);
-            pPlaceable->m_bBlocksLine = FALSE;
-        }
-    }
-}
-
-// PC 0x0040B710
-BOOL CAppBase::AttractModePossible()
-{
-    return !m_bAttractMode && m_bInMainMenu && !(GetGuiManager()->GetPanel(PANEL_CHARACTER_SELECT) && GetGuiManager()->GetPanel(PANEL_CHARACTER_SELECT)->GetVisible()) &&
-           !(GetGuiManager()->GetPanel(PANEL_CHARACTER_MODEL_SELECT) && GetGuiManager()->GetPanel(PANEL_CHARACTER_MODEL_SELECT)->GetVisible()) &&
-           !(GetGuiManager()->GetPanel(PANEL_CHAR_SUMMARY) && GetGuiManager()->GetPanel(PANEL_CHAR_SUMMARY)->GetVisible()) &&
-           !GetGuiManager()->GetPanel(PANEL_MG_SPECIAL_SELECT) && !GetGuiManager()->GetPanel(PANEL_MINIGAME) && GetGuiManager()->GetPanel(PANEL_MENU) &&
-           GetGuiManager()->GetPanel(PANEL_MENU)->GetVisible() && !m_bGamePaused && GetCampaign()->m_pMiniGame == NULL && !IsPlayerInCombatState() &&
-           GetCampaign()->GetActiveArea() == NULL;
-}
-
-// PC 0x0040B840
-void CAppBase::DeactivateAttractMode()
-{
+    CExoString::InitExoString();
+    m_nBuildNumber = BUILD_NUMBER;
+    m_nVersion = 0;
+    m_sBuildName = "Automated Build";
+    m_sBuildDate = "2005-3-14__1915";
+    m_pVirtualMachineCommands = NULL;
+    m_pVirtualMachine = NULL;
+    m_pGameTimer = NULL;
+    m_pWorldTimer = NULL;
+    m_pPauseTimer = NULL;
+    m_pTlkTable = NULL;
+    m_pCampaign = NULL;
+    m_pMoviePlayer = NULL;
+    m_pGameOptions = NULL;
+    m_fHideLoadTime = -1.0f;
+    m_bHideLoadShown = FALSE;
+    m_nRimBaseCamp = -1;
+    m_nRimState = -1;
+    m_pGuiManager = NULL;
+    m_nInputClass = 1;
+    m_fFrameTime = 0.0f;
+    m_bGamePaused = FALSE;
+    m_bPauseRequested = FALSE;
+    m_bUnpauseRequested = FALSE;
+    m_bCombatPaused = FALSE;
+    m_nReserved76 = 1;
+    m_nReserved100 = 0;
+    m_nReserved104 = 0;
+    m_nReserved108 = 0;
     m_bAttractMode = FALSE;
-    m_pMoviePlayer->RemoveInputClass();
-    ResetIdleTime();
+    m_bInMainMenu = FALSE;
+    m_nFadeEndTime = 0;
+    m_pAttractMode = NULL;
+    m_pControllerRumble = NULL;
+    m_pCombatLog = NULL;
+    m_pGemRepository = NULL;
+    m_nReserved112 = 0;
+    m_sReserved116 = "";
+    m_oidFocusCreature = CObjectId::INVALID_ID;
+    m_pRebootInfo = NULL;
+    m_pGameInput = NULL;
+    m_pCombatInput = NULL;
+    m_bRestoreCombatState = FALSE;
+    m_pAnimationSystem = NULL;
+    m_nReserved96 = 1;
+    m_fEnvironmentSpeed = 1.0f;
+    m_bCombatInputEnabled = TRUE;
+    m_bThreadedMovie = FALSE;
+    m_bMiniGameScriptRun = FALSE;
+    m_afReserved60432[0] = 1.0f;
+    m_afReserved60432[1] = 1.0f;
+    m_afReserved60432[2] = 1.0f;
+    m_oidDepthOfFieldCenter = CObjectId::INVALID_OID;
+    m_fDepthOfFieldWidth = 5.0f;
+    m_bSepiaEffect = FALSE;
+    Vector& vSaturation = m_vSaturation;
+    vSaturation.m_fX = 1.0f;
+    vSaturation.m_fY = 1.0f;
+    vSaturation.m_fZ = 1.0f;
+    m_fSaturation = 1.0f;
+    m_nReserved60444 = 0;
+    m_nStyleSortMode = 0;
+    m_szLastWorldMapDestination[0] = 0;
+    m_nMainMenuSelection = -1;
+    m_bPlayingMovie = FALSE;
+    m_bJadeMasterSaveExists = FALSE;
+    m_bJadeMasterMode = FALSE;
+    m_fReserved60460 = 30.0f;
+    gUsingDVD = TRUE;
 }
 
-// PC 0x0040C140
-void CAppBase::UpdateCombatPaused()
+// PC 0x00409010
+void CAppBase::LoadResources()
 {
-    if (RenderSystem::CheckDevice() && WindowActive && m_bCombatPaused)
+    g_pExoResMan->AddFixedKeyTableFile("HD0:CHITIN");
+    g_pExoResMan->AddResourceImageFile("HD0:Data\\global-a", FALSE, FALSE, TRUE);
+}
+
+// PC 0x0040AC40
+void CAppBase::StartServices()
+{
+    CExoString sLanguage;
+    CExoString sPath;
+    CExoHash::Initialize();
+    CIniParser cAliasFile;
+    CIniParser cDebugFile;
+    char szFileName[MAX_PATH];
+    sprintf(szFileName, "%sdebug.ini", g_szRootPath);
+    cDebugFile.LoadFile(szFileName);
+    m_pTlkTable = new CWarTlkTable(cDebugFile);
+    g_pExoBase = new CExoBase(m_pTlkTable);
+    g_pExoBase->LoadAliases(cAliasFile);
+
+    // The folders of the language stand beside the ones of the game
+    sLanguage = "English";
+    sPath.Format("%s%s", g_szRootPath, sLanguage.CStr());
+    g_pExoBase->GetExoAliasList()->Add("LOCALIZEDROOT", sPath);
+    sPath.Format("%s%s\\Fonts", g_szRootPath, sLanguage.CStr());
+    g_pExoBase->GetExoAliasList()->Add("LOCALIZEDFONTS", sPath);
+    sPath.Format("%s%s\\Movies", g_szRootPath, sLanguage.CStr());
+    g_pExoBase->GetExoAliasList()->Add("LOCALIZEDMOVIES", sPath);
+    sPath.Format("%s%s\\Override", g_szRootPath, sLanguage.CStr());
+    g_pExoBase->GetExoAliasList()->Add("LOCALIZEDOVERRIDE", sPath);
+    g_pExoBase->GetExoDebug()->WriteToLogFile("Jade", 1);
+
+    g_pExoResMan = new CExoResMan;
+    g_pAuroraInterface = new CAuroraInterface;
+    g_pExoResMan->AddResourceDirectory("OVERRIDE:");
+    g_pExoResMan->AddResourceDirectory("LOCALIZEDOVERRIDE:");
+    g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\loadscreens", 2);
+    CExoString sImageFile("HD0:Data\\globalunload-a");
+    g_pExoResMan->AddResourceImageFile(sImageFile, FALSE, FALSE, TRUE);
+    sImageFile = "HD0:Data\\miniglobal-a";
+    g_pExoResMan->AddResourceImageFile(sImageFile, FALSE, FALSE, TRUE);
+    if (g_pExoResMan->GetResourceImageFileState(sImageFile) != RESOURCE_IMAGE_FILE_LOADED)
+        LoadResources();
+    if (!g_pExoBase->GetTlkTable()->OpenFile("LOCALIZEDROOT:dialog"))
+        g_pExoBase->GetTlkTable()->OpenFile("HD0:dialog");
+
+    g_pRules = new CRules;
+    CFloatyManager().PurgeAllMemory(false);
+    m_pVirtualMachine = new CVirtualMachine;
+    m_pVirtualMachineCommands = new CVirtualMachineCommands;
+    m_pVirtualMachine->SetCommandImplementer(m_pVirtualMachineCommands);
+    m_pGuiManager = new CManagerWarriors;
+    m_pAIMaster = new CAIMaster;
+    m_pGameTimer = new CWorldTimer;
+    m_pWorldTimer = new CWorldTimer;
+    m_pPauseTimer = new CWorldTimer;
+    m_pGameOptions = new CGameOptions;
+    m_pCampaign = new CCampaign;
+    m_pCombat = new CCombat;
+    m_pAttractMode = new CAttractMode;
+    m_pControllerRumble = new CControllerRumble;
+    m_pMoviePlayer = new CExoMoviePlayer;
+    m_pCombatLog = new CCombatLog();
+    m_pAnimationSystem = new CAnimationSystem;
+    m_pGemRepository = new CGemRepository;
+    m_cDyingEffects.Load();
+    CCrustEffect::InitializeColumnIndexLUTs();
+
+    // The code of a preorder is not read on the PC
+    if (!Kiosk && !CoverMount)
     {
-        CPlayerCreature* pPlayer = GetCampaign()->GetPlayerCreature();
-        if (pPlayer->m_nReserved4480 && !pPlayer->GetCamTransitionManager()->GetOrbitCamera()->m_bActive)
-        {
-            pPlayer->GetCamTransitionManager()->EndTransition();
-            pPlayer->m_nReserved4480 = 0;
-        }
-
-        CObjectStorage* pStorage = GetCampaign();
-        unsigned int nArea = GetCampaign()->GetActiveArea()->GetId().GetIndex();
-        unsigned int nIndex = 0;
-        for (CCreature* pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
-        {
-            if (pCreature->GetCombatState() && pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
-            {
-                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(false);
-                if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
-                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(false);
-                if (pCreature->GetCGameObject_VisualEffects())
-                    pCreature->GetCGameObject_VisualEffects()->UpdateVisualEffectsList();
-                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(true);
-                if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
-                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(true);
-            }
-        }
-
-        nIndex = 0;
-        for (CGameObject* pPlaceable = pStorage->GetElementAt(nArea, OBJECT_TYPE_PLACEABLE, nIndex); pPlaceable; pPlaceable = pStorage->GetElementAt(nArea, OBJECT_TYPE_PLACEABLE, ++nIndex))
-        {
-            if (pPlaceable->GetCGameObject_VisualEffects())
-                pPlaceable->GetCGameObject_VisualEffects()->UpdateVisualEffectsList();
-        }
-
-        CFloatyManager().Update();
-        GetCombat()->CombatCameraUpdate();
+        unsigned char* pData = NULL;
+        Preorder = IsPreorder("Preorder.txt");
+        delete[] pData;
     }
 }
 
-// PC 0x0040C3B0
-void CAppBase::UpdateGamePaused()
-{
-    m_nReserved76 = 0;
-    if (RenderSystem::CheckDevice())
-    {
-        CAurCamera* pCamera = GetCampaign()->GetCamera();
-        HandleInputPanic();
-        ProcessInput();
-        while (g_lControlsToDelete.num)
-        {
-            delete g_lControlsToDelete[0];
-            g_lControlsToDelete.DelIndex(0);
-        }
-        UpdateCombatPaused();
-        if (g_pExoSound)
-            g_pExoSound->Update(pCamera, FALSE);
-        if (m_pControllerRumble)
-            m_pControllerRumble->UpdateRumble(0.0f, 0.0f);
-        if (pCamera)
-            pCamera->AnimateExternal(m_fFrameTime);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-        if (m_fHideLoadTime >= 0.0f)
-        {
-            BOOL bLoading = FALSE;
-            s_fHenchmenRimTime += m_fFrameTime;
-            m_fHideLoadTime -= m_fFrameTime;
-            if (g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetActiveArea() && s_fHenchmenRimTime > HENCHMEN_RIM_INTERVAL)
-            {
-                bLoading = g_pAppBase->GetCampaign()->GetActiveArea()->HandleHenchmenRims(m_nRimBaseCamp, m_nRimState, NULL);
-                s_fHenchmenRimTime = 0.0f;
-            }
-            if (m_fHideLoadTime < 0.0f)
-            {
-                if (bLoading)
-                    HideLoad(3.0f, m_bGamePaused, m_bHideLoadShown);
-                else
-                    HideLoad(-1.0f, TRUE, TRUE);
-            }
-        }
-    }
-}
-
-// PC 0x0040E6C0
-void CAppBase::PlayBlockingMovie(const CExoString& sMovie, const CExoString& sCompleteScript)
-{
-    if (GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
-    {
-        CResRef cCompleteScript(sCompleteScript);
-        CPanelLoadingScreen* pLoadingScreen = GetGuiManager()->GetLoadingScreen();
-        pLoadingScreen->m_lCompleteScripts.Add(cCompleteScript);
-        pLoadingScreen = GetGuiManager()->GetLoadingScreen();
-        CResRef cMovie(sMovie);
-        pLoadingScreen->m_lMovies.Add(cMovie);
-    }
-    else
-    {
-        if (GetCampaign()->GetCamera())
-            GetCampaign()->GetCamera()->FinishMultistageRender();
-        if (g_bBeginScene)
-        {
-            D3DRender::EndScene(TRUE);
-            g_bBeginScene = FALSE;
-        }
-        GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
-        CResRef cCompleteScript(sCompleteScript);
-        CPanelLoadingScreen* pLoadingScreen = GetGuiManager()->GetLoadingScreen();
-        pLoadingScreen->m_lCompleteScripts.Add(cCompleteScript);
-        pLoadingScreen = GetGuiManager()->GetLoadingScreen();
-        CResRef cMovie(sMovie);
-        pLoadingScreen->m_lMovies.Add(cMovie);
-        UpdateScreen(FALSE, TRUE);
-        GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
-        g_bDrawThisFrame = FALSE;
-    }
-}
-
-// PC 0x0040EAA0
-void CAppBase::HandlePotentialReboot()
-{
-    if (m_pRebootInfo)
-    {
-        BOOL bPresent = !CPreventGameFromDrawing::m_nReferences;
-        PreRebootCleanup();
-        if (GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
-            UpdateScreen(FALSE, bPresent);
-        AurFinishGuiStringAsynchReads();
-        AurFinishPostStringAsynchReads();
-        if (m_pCampaign && m_pCampaign->GetActiveArea())
-            m_pCampaign->GetActiveArea()->UnloadRooms();
-        LtiDebug_CheckMemory();
-        g_pExoSound->ActivateUpdateThread();
-        if (m_pRebootInfo->GetType() == REBOOT_TYPE_AUTO_LOAD)
-        {
-            RenderSystem::Log("Leave Kiosk on Potential Reboot - Shutdown\n");
-            g_ShuttingDown = true;
-        }
-        g_pAppBase->HandlePotentialRebootRecovery();
-    }
-}
-
-void CAppBase::DeactivateCombatMode(CObjectId oidCreature)
-{
-}
-
-// PC 0x0048AA20
-int CAppBase::RequestCacheList(const CExoString& sList, int* pNumRequested)
-{
-    return 0;
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0040CA50
 void CAppBase::Update(BOOL bDrawScene)
 {
@@ -1189,1704 +1189,56 @@ void CAppBase::Update(BOOL bDrawScene)
     g_pExoResMan->RemoveRimsToBeRemoved();
 }
 
-// PC 0x00409670
-void CAppBase::PostRebootInitialize()
+// PC 0x004091B0
+unsigned short CAppBase::GetCombatState()
 {
-    g_pRules = new CRules;
-    m_pVirtualMachine = new CVirtualMachine;
-    m_pVirtualMachineCommands = new CVirtualMachineCommands;
-    m_pVirtualMachine->SetCommandImplementer(m_pVirtualMachineCommands);
-    m_pAIMaster = new CAIMaster;
-    m_pGameTimer = new CWorldTimer;
-    m_pWorldTimer = new CWorldTimer;
-    m_pPauseTimer = new CWorldTimer;
-    m_pCampaign = new CCampaign;
-    m_pCombat = new CCombat;
-    m_pAttractMode = new CAttractMode;
-    m_pControllerRumble = new CControllerRumble;
-    m_pMoviePlayer = new CExoMoviePlayer;
-    m_pCombatLog = new CCombatLog();
-    m_pGemRepository = new CGemRepository;
-    m_cDyingEffects.Load();
-    m_bIsInPOPBattle2 = FALSE;
+    if (m_pCombat)
+        return m_pCombat->GetCombatState();
+    return 0;
 }
 
-// PC 0x0040AC40
-void CAppBase::StartServices()
+// PC 0x0040B560
+void CAppBase::ProcessInput()
 {
-    CExoString sLanguage;
-    CExoString sPath;
-    CExoHash::Initialize();
-    CIniParser cAliasFile;
-    CIniParser cDebugFile;
-    char szFileName[MAX_PATH];
-    sprintf(szFileName, "%sdebug.ini", g_szRootPath);
-    cDebugFile.LoadFile(szFileName);
-    m_pTlkTable = new CWarTlkTable(cDebugFile);
-    g_pExoBase = new CExoBase(m_pTlkTable);
-    g_pExoBase->LoadAliases(cAliasFile);
-
-    // The folders of the language stand beside the ones of the game
-    sLanguage = "English";
-    sPath.Format("%s%s", g_szRootPath, sLanguage.CStr());
-    g_pExoBase->GetExoAliasList()->Add("LOCALIZEDROOT", sPath);
-    sPath.Format("%s%s\\Fonts", g_szRootPath, sLanguage.CStr());
-    g_pExoBase->GetExoAliasList()->Add("LOCALIZEDFONTS", sPath);
-    sPath.Format("%s%s\\Movies", g_szRootPath, sLanguage.CStr());
-    g_pExoBase->GetExoAliasList()->Add("LOCALIZEDMOVIES", sPath);
-    sPath.Format("%s%s\\Override", g_szRootPath, sLanguage.CStr());
-    g_pExoBase->GetExoAliasList()->Add("LOCALIZEDOVERRIDE", sPath);
-    g_pExoBase->GetExoDebug()->WriteToLogFile("Jade", 1);
-
-    g_pExoResMan = new CExoResMan;
-    g_pAuroraInterface = new CAuroraInterface;
-    g_pExoResMan->AddResourceDirectory("OVERRIDE:");
-    g_pExoResMan->AddResourceDirectory("LOCALIZEDOVERRIDE:");
-    g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\loadscreens", 2);
-    CExoString sImageFile("HD0:Data\\globalunload-a");
-    g_pExoResMan->AddResourceImageFile(sImageFile, FALSE, FALSE, TRUE);
-    sImageFile = "HD0:Data\\miniglobal-a";
-    g_pExoResMan->AddResourceImageFile(sImageFile, FALSE, FALSE, TRUE);
-    if (g_pExoResMan->GetResourceImageFileState(sImageFile) != RESOURCE_IMAGE_FILE_LOADED)
-        LoadResources();
-    if (!g_pExoBase->GetTlkTable()->OpenFile("LOCALIZEDROOT:dialog"))
-        g_pExoBase->GetTlkTable()->OpenFile("HD0:dialog");
-
-    g_pRules = new CRules;
-    CFloatyManager().PurgeAllMemory(false);
-    m_pVirtualMachine = new CVirtualMachine;
-    m_pVirtualMachineCommands = new CVirtualMachineCommands;
-    m_pVirtualMachine->SetCommandImplementer(m_pVirtualMachineCommands);
-    m_pGuiManager = new CManagerWarriors;
-    m_pAIMaster = new CAIMaster;
-    m_pGameTimer = new CWorldTimer;
-    m_pWorldTimer = new CWorldTimer;
-    m_pPauseTimer = new CWorldTimer;
-    m_pGameOptions = new CGameOptions;
-    m_pCampaign = new CCampaign;
-    m_pCombat = new CCombat;
-    m_pAttractMode = new CAttractMode;
-    m_pControllerRumble = new CControllerRumble;
-    m_pMoviePlayer = new CExoMoviePlayer;
-    m_pCombatLog = new CCombatLog();
-    m_pAnimationSystem = new CAnimationSystem;
-    m_pGemRepository = new CGemRepository;
-    m_cDyingEffects.Load();
-    CCrustEffect::InitializeColumnIndexLUTs();
-
-    // The code of a preorder is not read on the PC
-    if (!Kiosk && !CoverMount)
+    switch (m_nInputClass)
     {
-        unsigned char* pData = NULL;
-        Preorder = IsPreorder("Preorder.txt");
-        delete[] pData;
-    }
-}
-
-// PC 0x0040BE70
-void CAppBase::SetGamePaused(BOOL bPaused, BOOL bCombatPause)
-{
-    if (m_bCombatPaused)
-    {
-        if (!bPaused)
+        case INPUT_CLASS_MINIGAME:
         {
-            if (m_pCampaign && m_pCampaign->GetPlayerCreature() && !m_pCampaign->GetPlayerCreature()->GetCombatState())
-                SetCombatPaused(FALSE, FALSE);
-            return;
+            const CActionTrigger** ppTriggers = m_cXbInput.GetMinigameInput();
+            GetCampaign()->m_pMiniGame->HandleInputEvent(ppTriggers);
+            break;
         }
-    }
-    else if (!bPaused && m_pGuiManager->GetPanel(PANEL_CONTROL_DISPLAY))
-    {
-        return;
-    }
-
-    if (bPaused && !m_bGamePaused && m_pCampaign && m_pCampaign->GetActiveArea())
-    {
-        m_fEnvironmentSpeed = m_pCampaign->GetActiveArea()->GetScene()->GetEnvironmentSpeed();
-        m_pCampaign->GetActiveArea()->GetScene()->DisableAnimations();
-        m_pCampaign->GetActiveArea()->GetScene()->SetEnvironmentSpeed(0.0f);
-    }
-
-    if (m_bGamePaused != bPaused && m_pWorldTimer)
-    {
-        if (bPaused)
+        case INPUT_CLASS_GUI:
         {
-            m_pWorldTimer->PauseWorldTimer();
-            m_pWorldTimer->SetSnapshotTime(1.0f);
-            m_pWorldTimer->SetSnapshotTime(1.0f);
-            m_pGameTimer->PauseWorldTimer();
-            m_pGameTimer->SetSnapshotTime(1.0f);
-            m_pGameTimer->SetSnapshotTime(1.0f);
-        }
-        else
-        {
-            m_pWorldTimer->UnpauseWorldTimer();
-            m_pWorldTimer->SetSnapshotTime(1.0f);
-            m_pWorldTimer->SetSnapshotTime(1.0f);
-            m_pGameTimer->UnpauseWorldTimer();
-            m_pGameTimer->SetSnapshotTime(1.0f);
-            m_pGameTimer->SetSnapshotTime(1.0f);
-        }
-    }
-
-    m_bGamePaused = bPaused;
-    if (bPaused)
-    {
-        if (bCombatPause)
-        {
-            if (!m_pGuiManager->GetPanel(PANEL_PAUSED))
-                m_pGuiManager->NewPanel(PANEL_PAUSED, 0);
-            if (m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))
-                ((CPanelPlayerStatus*)m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_RESERVED5, 0.0f, 0, NULL, -1);
-        }
-    }
-    else
-    {
-        if (m_pCampaign && m_pCampaign->GetActiveArea() && m_pCampaign->GetActiveArea()->GetScene())
-        {
-            m_pCampaign->GetActiveArea()->GetScene()->SetEnvironmentSpeed(m_fEnvironmentSpeed);
-            m_pCampaign->GetActiveArea()->GetScene()->EnableAnimations();
-            LtiDebug_CheckMemory();
-        }
-        if (m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))
-            ((CPanelPlayerStatus*)m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_RESERVED5);
-        if (bCombatPause && m_pGuiManager->GetPanel(PANEL_PAUSED))
-            m_pGuiManager->DeletePanel(PANEL_PAUSED);
-    }
-
-    if (m_pGuiManager->IsGameSceneSaved() && g_pExoSound)
-    {
-        if (m_bGamePaused)
-            g_pExoSound->Pause(FALSE);
-        else
-            g_pExoSound->Resume();
-    }
-    m_bPauseRequested = m_bGamePaused;
-}
-
-// PC 0x0040C5C0
-void CAppBase::PreRebootCleanup()
-{
-    if (g_pExoSound)
-    {
-        g_pExoSound->SetMusicState(0, FALSE, TRUE);
-        g_pExoSound->DeactivateUpdateThread();
-    }
-    SetGamePaused(FALSE, FALSE);
-    m_bSepiaEffect = FALSE;
-    m_fSaturation = 1.0f;
-    g_pAppBase->DeactivateFocusMode(TRUE, FALSE);
-    AurEnableDepthOfField(false);
-    AurDisableSaturation();
-    AurDisableSpeedBlur();
-    AurDisableScanNoise();
-    AurSetSaturationParams(Vector(1.0f, 1.0f, 1.0f), 0.0f, Vector(1.0f, 1.0f, 1.0f), 0.0f);
-    SOUNDAPI_StopAll();
-    CAmpEffect::m_pInterpNode = NULL;
-    if (m_pGameOptions && m_pRebootInfo && m_pRebootInfo->GetType() != REBOOT_TYPE_MINIGAME)
-        m_pGameOptions->RestoreCombatDifficulty();
-    if (m_pAIMaster)
-        m_pAIMaster->NoSeriously_ClearALLEvents();
-    if (m_pCampaign)
-    {
-        if (m_pCampaign->m_pMiniGame && !m_pCampaign->GetActiveArea())
-        {
-            if (m_pRebootInfo && m_pRebootInfo->GetType() != REBOOT_TYPE_MINIGAME)
-            {
-                m_pCampaign->DeactivateMiniGame();
-            }
+            const CActionTrigger* pTrigger;
+            if (m_cXbInput.m_anActiveGamepads[0] != -1)
+                pTrigger = m_cXbInput.GetGUIInput(m_cXbInput.m_anActiveGamepads[0]);
             else
-            {
-                CMiniGame* pMiniGame = m_pCampaign->m_pMiniGame;
-                pMiniGame->m_bFromMenu = true;
-                m_pCampaign->DeactivateMiniGame();
-            }
+                pTrigger = m_cXbInput.GetGUIInput(-1);
+            GetGuiManager()->HandleInputEvent(pTrigger);
+            break;
         }
-        else
+        case INPUT_CLASS_GAME:
         {
-            m_pCampaign->DeactivateCurrentArea();
+            CActionTrigger* pTrigger = m_cXbInput.GetCombatInput();
+            GetCombat()->m_pCombatInput->HandleInputEvent(pTrigger);
+            break;
         }
-    }
-    APP_DELETE(m_pCombat);
-    APP_DELETE(m_pCampaign);
-    CAmpEffect::ClearAll();
-    CHintSystem().Clean();
-    m_cInterpManager.Clean();
-    m_cDyingEffects.Unload();
-    APP_DELETE(m_pGemRepository);
-    APP_DELETE(m_pCombatInput);
-    APP_DELETE(m_pGameInput);
-    CFloatyManager().PurgeAllMemory(false);
-    APP_DELETE(m_pCombatLog);
-    APP_DELETE(m_pControllerRumble);
-    APP_DELETE(m_pMoviePlayer);
-    APP_DELETE(m_pAttractMode);
-    APP_DELETE(m_pPauseTimer);
-    APP_DELETE(m_pWorldTimer);
-    APP_DELETE(m_pGameTimer);
-    APP_DELETE(m_pAIMaster);
-    APP_DELETE(m_pVirtualMachine);
-    APP_DELETE(m_pVirtualMachineCommands);
-    APP_DELETE(g_pRules);
-    CTutorial::Clean();
-    CEffectLodManager::Clean();
-    GetGuiManager()->ClearPanelsTransition();
-    GetGuiManager()->m_bGameSceneSaved = FALSE;
-    m_bJadeMasterMode = FALSE;
-}
-
-// PC 0x0040E820
-CAppBase::CAppBase()
-{
-    CExoString::InitExoString();
-    m_nBuildNumber = BUILD_NUMBER;
-    m_nVersion = 0;
-    m_sBuildName = "Automated Build";
-    m_sBuildDate = "2005-3-14__1915";
-    m_pVirtualMachineCommands = NULL;
-    m_pVirtualMachine = NULL;
-    m_pGameTimer = NULL;
-    m_pWorldTimer = NULL;
-    m_pPauseTimer = NULL;
-    m_pTlkTable = NULL;
-    m_pCampaign = NULL;
-    m_pMoviePlayer = NULL;
-    m_pGameOptions = NULL;
-    m_fHideLoadTime = -1.0f;
-    m_bHideLoadShown = FALSE;
-    m_nRimBaseCamp = -1;
-    m_nRimState = -1;
-    m_pGuiManager = NULL;
-    m_nInputClass = 1;
-    m_fFrameTime = 0.0f;
-    m_bGamePaused = FALSE;
-    m_bPauseRequested = FALSE;
-    m_bUnpauseRequested = FALSE;
-    m_bCombatPaused = FALSE;
-    m_nReserved76 = 1;
-    m_nReserved100 = 0;
-    m_nReserved104 = 0;
-    m_nReserved108 = 0;
-    m_bAttractMode = FALSE;
-    m_bInMainMenu = FALSE;
-    m_nFadeEndTime = 0;
-    m_pAttractMode = NULL;
-    m_pControllerRumble = NULL;
-    m_pCombatLog = NULL;
-    m_pGemRepository = NULL;
-    m_nReserved112 = 0;
-    m_sReserved116 = "";
-    m_oidFocusCreature = CObjectId::INVALID_ID;
-    m_pRebootInfo = NULL;
-    m_pGameInput = NULL;
-    m_pCombatInput = NULL;
-    m_bRestoreCombatState = FALSE;
-    m_pAnimationSystem = NULL;
-    m_nReserved96 = 1;
-    m_fEnvironmentSpeed = 1.0f;
-    m_bCombatInputEnabled = TRUE;
-    m_bThreadedMovie = FALSE;
-    m_bMiniGameScriptRun = FALSE;
-    m_afReserved60432[0] = 1.0f;
-    m_afReserved60432[1] = 1.0f;
-    m_afReserved60432[2] = 1.0f;
-    m_oidDepthOfFieldCenter = CObjectId::INVALID_OID;
-    m_fDepthOfFieldWidth = 5.0f;
-    m_bSepiaEffect = FALSE;
-    Vector& vSaturation = m_vSaturation;
-    vSaturation.m_fX = 1.0f;
-    vSaturation.m_fY = 1.0f;
-    vSaturation.m_fZ = 1.0f;
-    m_fSaturation = 1.0f;
-    m_nReserved60444 = 0;
-    m_nStyleSortMode = 0;
-    m_szLastWorldMapDestination[0] = 0;
-    m_nMainMenuSelection = -1;
-    m_bPlayingMovie = FALSE;
-    m_bJadeMasterSaveExists = FALSE;
-    m_bJadeMasterMode = FALSE;
-    m_fReserved60460 = 30.0f;
-    gUsingDVD = TRUE;
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x0040B870
-void CAppBase::ActivateFocusMode(CObjectId oidCreature)
-{
-    CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    EXOASSERT(pCampaign);
-    if (m_oidFocusCreature == CObjectId::INVALID_ID)
-    {
-        CCreature* pCreature = g_pAppBase->GetCampaign()->GetGameObject(oidCreature)->AsCCreature();
-        if (pCreature && !pCreature->m_cDurationStatusList.GetStatus(STATUS_NO_FOCUS))
+        case INPUT_CLASS_NONE:
         {
-            if (pCreature->m_cFocus.GetStatCur() <= 0.0)
-            {
-                // Without focus the creature only shows that it has none
-                if (!CCrustEffect::IsEffectActive(pCreature->GetId(), CRUST_EFFECT_NO_FOCUS, FALSE))
-                {
-                    CCrustEffect::Create(CRUST_EFFECT_NO_FOCUS, pCreature->GetId(), (EffectLodability)0, -1, TRUE, FALSE, TRUE);
-                    CFloatyManager().CreateFloatyTextFireAndForget(pCreature, FLOATY_TYPE_FOCUS, TLK_STRREF_NO_FOCUS);
-                }
-            }
+            CActionTrigger* pTrigger = m_cXbInput.GetPCInput();
+            GetCampaign()->GetPlayerCreature()->HandleInputEvent(pTrigger);
+            break;
+        }
+        case INPUT_CLASS_RESERVED6:
+        {
+            const CActionTrigger* pTrigger = m_cXbInput.GetPlaceableInput();
+            if (CArtPlaceable::m_pInputPlaceable)
+                HandlePlaceableInput(pTrigger);
             else
-            {
-                // Everybody but the creature in focus slows down; the player
-                // gives his factor to the whole scene
-                float fTimeFactor = pCreature->m_cFocus.m_fTimeFactor;
-                m_oidFocusCreature = oidCreature;
-                CCreature* pFocusCreature = NULL;
-                CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-                if (pPlayer->GetId() == m_oidFocusCreature)
-                {
-                    pFocusCreature = pPlayer;
-                    pPlayer->m_fFocusTimeFactor = fTimeFactor;
-                }
-                else
-                {
-                    pPlayer->m_fTimeFactor = fTimeFactor * pPlayer->m_fTimeFactor;
-                    pPlayer->m_cAI.m_fTimeFactor = pPlayer->m_fTimeFactor;
-                }
-
-                int nNumCreatures = pCampaign->GetTotalCreatureCount();
-                for (int i = 0; i < nNumCreatures; i++)
-                {
-                    CCreature* pOther = pCampaign->GetTotalCreature(i);
-                    if (pOther->GetId() == m_oidFocusCreature)
-                    {
-                        pFocusCreature = pOther;
-                    }
-                    else
-                    {
-                        pOther->m_fTimeFactor = fTimeFactor * pOther->m_fTimeFactor;
-                        pOther->m_cAI.m_fTimeFactor = pOther->m_fTimeFactor;
-                    }
-                }
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-                EXOASSERT(pFocusCreature);
-                float fAnimationSpeed = pFocusCreature->GetAnimBase()->GetModel(MODEL_BODY)->GetBaseAnimationSpeed();
-                pCampaign->GetActiveArea()->GetScene()->MultiplySceneSpeed(fTimeFactor, SCENE_SPEED_FOCUS, true);
-                pFocusCreature->GetAnimBase()->GetModel(MODEL_BODY)->SetBaseAnimationSpeed(fAnimationSpeed, true);
-                if (pFocusCreature->GetAnimBase()->GetModel(MODEL_MOUNT))
-                    pFocusCreature->GetAnimBase()->GetModel(MODEL_MOUNT)->SetBaseAnimationSpeed(fAnimationSpeed, true);
-                g_pExoSound->ActivateSlowMode(1.0f, TRUE, TRUE);
-                pFocusCreature->SoundSource_PlaySoundSet(FOCUS_MODE_SOUND);
-                UpdateGlobalSaturationSetting();
-
-                AurSetDepthOfFieldFuzzyness(focusmodefuzzyness);
-                D3DRender::m_bDepthOfFieldEnabled = true;
-                if (pFocusCreature->GetMainCombatTarget() == CObjectId::INVALID_OID)
-                    m_oidDepthOfFieldCenter = m_oidFocusCreature;
-                else
-                    m_oidDepthOfFieldCenter = pFocusCreature->GetMainCombatTarget();
-
-                if (pPlayer == pFocusCreature)
-                {
-                    pPlayer->SetCombatCameraBehavior(1);
-                    if (m_pCampaign->GetChapter() <= 1)
-                        m_pGuiManager->NewPanel(PANEL_FOCUS_MODE, 0);
-                }
-            }
+                CArtPlaceable::RelinquishInput();
+            break;
         }
-    }
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x0040BBC0
-void CAppBase::DeactivateFocusMode(BOOL bInstant, BOOL bForce)
-{
-    if (m_oidFocusCreature != CObjectId::INVALID_ID)
-    {
-        CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-        EXOASSERTMSG(pArea, "No active area when deactivating focus mode.");
-        CCreature* pCreature = g_pAppBase->GetCampaign()->GetGameObject(m_oidFocusCreature)->AsCCreature();
-        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        float fFocusTimeFactor = pCreature->m_cFocus.m_fTimeFactor;
-        if (pCreature->AsCPlayerCreature())
-        {
-            fFocusTimeFactor = pPlayer->m_fFocusTimeFactor;
-            pPlayer->m_fFocusTimeFactor = -1.0f;
-        }
-        if (bInstant)
-            g_pExoSound->DeactivateSlowMode(TRUE, TRUE);
-
-        float fAnimationSpeed = 1.0f;
-        if (pCreature->GetAnimBase()->GetModel(MODEL_BODY))
-            fAnimationSpeed = pCreature->GetAnimBase()->GetModel(MODEL_BODY)->GetBaseAnimationSpeed();
-        float fTimeFactor = 1.0f / fFocusTimeFactor;
-        pArea->GetScene()->MultiplySceneSpeed(fTimeFactor, SCENE_SPEED_FOCUS, true);
-        if (pCreature->GetAnimBase()->GetModel(MODEL_BODY))
-            pCreature->GetAnimBase()->GetModel(MODEL_BODY)->SetBaseAnimationSpeed(fAnimationSpeed, true);
-        if (pCreature->GetAnimBase()->GetModel(MODEL_MOUNT))
-            pCreature->GetAnimBase()->GetModel(MODEL_BODY)->SetBaseAnimationSpeed(fAnimationSpeed, true);
-
-        float fCreatureTimeFactor = pCreature->m_fTimeFactor;
-        pPlayer->m_fTimeFactor = fTimeFactor * pPlayer->m_fTimeFactor;
-        pPlayer->m_cAI.m_fTimeFactor = pPlayer->m_fTimeFactor;
-        int nNumCreatures = g_pAppBase->GetCampaign()->GetTotalCreatureCount();
-        for (int i = 0; i < nNumCreatures; i++)
-        {
-            CCreature* pOther = m_pCampaign->GetTotalCreature(i);
-            pOther->m_fTimeFactor = fTimeFactor * pOther->m_fTimeFactor;
-            pOther->m_cAI.m_fTimeFactor = pOther->m_fTimeFactor;
-        }
-        pCreature->m_cAI.m_fTimeFactor = fCreatureTimeFactor;
-        pCreature->m_fTimeFactor = fCreatureTimeFactor;
-
-        m_oidFocusCreature = CObjectId::INVALID_ID;
-        m_oidDepthOfFieldCenter = CObjectId::INVALID_OID;
-        D3DRender::m_bDepthOfFieldEnabled = false;
-        if (pPlayer == pCreature)
-        {
-            pPlayer->SetCombatCameraBehavior(0);
-            m_pGuiManager->DeletePanel(PANEL_FOCUS_MODE);
-        }
-        UpdateGlobalSaturationSetting();
     }
 }
 
@@ -3000,6 +1352,116 @@ void CAppBase::SetEventDescriptions()
     m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_BACK, PLACEABLEACTION_PAUSE, INPUT_MODE_BUTTON);
 }
 
+// PC 0x004090D0
+void CAppBase::AttachPlayerCreatureToArea(CAurCamera* pCamera)
+{
+    CPlayerCreature* pPlayer = GetCampaign()->GetPlayerCreature();
+    if (pPlayer)
+    {
+        if (pPlayer->GetPlayerControl() == NULL)
+            pPlayer->SetPlayerControl(new CPlayerControlCamRelative(pPlayer->GetId(), pCamera));
+        pPlayer->GetPlayerControl()->SetEnabled(TRUE);
+        if (m_pGameInput == NULL)
+            m_pGameInput = new CInputTypeManager((eInputType)2);
+    }
+}
+
+void CAppBase::GrassInit()
+{
+}
+
+// PC 0x00409200
+void CAppBase::DeactivateCombatGUI()
+{
+    if (GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP) == NULL)
+    {
+        GetGuiManager()->NewPanel(PANEL_AREA_MINI_MAP, 0);
+        ((CPanelAreaMiniMap*)GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))->SetMapMode((CPanelAreaMiniMap::eMapMode)GetGameOptions()->m_nMiniMapMode);
+    }
+    else
+    {
+        GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP)->SetVisible(TRUE);
+    }
+    if (GetGuiManager()->GetPanel100() == NULL)
+        GetGuiManager()->NewCurrentSelectedObject();
+    if (GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN) == NULL)
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN, 0);
+    GetGuiManager()->ShowAllInGameGUIs(TRUE, HIDE_GUI_COMBAT);
+}
+
+// PC 0x0040B640
+void CAppBase::SetPlaceablesNonTransparent()
+{
+    unsigned int nIterator;
+    CCampaign* pCampaign = GetCampaign();
+    unsigned long nArea = pCampaign->GetActiveArea()->GetId().GetIndex();
+    for (CArtPlaceable* pPlaceable = (CArtPlaceable*)pCampaign->GetFirst(nArea, OBJECT_TYPE_PLACEABLE, nIterator); pPlaceable;
+         pPlaceable = (CArtPlaceable*)pCampaign->GetNext(nArea, OBJECT_TYPE_PLACEABLE, nIterator))
+    {
+        if (pPlaceable->m_bBlocksLine)
+        {
+            if (pPlaceable->GetAnimBase() && pPlaceable->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+                pPlaceable->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(1.0f);
+            pPlaceable->m_bBlocksLine = FALSE;
+        }
+    }
+}
+
+void CAppBase::DeactivateCombatMode(CObjectId oidCreature)
+{
+}
+
+// PC 0x004091D0
+void CAppBase::DeactivatePlayerCombatAreas()
+{
+    if (m_pCombat)
+        m_pCombat->DeactivatePlayerCombatAreas(FALSE);
+}
+
+// PC 0x004091F0
+void CAppBase::ActivateCombatGUI()
+{
+    GetGuiManager()->ShowAllInGameGUIs(FALSE, HIDE_GUI_COMBAT);
+}
+
+// PC 0x0040B710
+BOOL CAppBase::AttractModePossible()
+{
+    return !m_bAttractMode && m_bInMainMenu && !(GetGuiManager()->GetPanel(PANEL_CHARACTER_SELECT) && GetGuiManager()->GetPanel(PANEL_CHARACTER_SELECT)->GetVisible()) &&
+           !(GetGuiManager()->GetPanel(PANEL_CHARACTER_MODEL_SELECT) && GetGuiManager()->GetPanel(PANEL_CHARACTER_MODEL_SELECT)->GetVisible()) &&
+           !(GetGuiManager()->GetPanel(PANEL_CHAR_SUMMARY) && GetGuiManager()->GetPanel(PANEL_CHAR_SUMMARY)->GetVisible()) &&
+           !GetGuiManager()->GetPanel(PANEL_MG_SPECIAL_SELECT) && !GetGuiManager()->GetPanel(PANEL_MINIGAME) && GetGuiManager()->GetPanel(PANEL_MENU) &&
+           GetGuiManager()->GetPanel(PANEL_MENU)->GetVisible() && !m_bGamePaused && GetCampaign()->m_pMiniGame == NULL && !IsPlayerInCombatState() &&
+           GetCampaign()->GetActiveArea() == NULL;
+}
+
+// PC 0x004092A0
+BOOL CAppBase::IsPlayerInCombatState()
+{
+    BOOL bInCombatState = FALSE;
+    if (m_pCampaign && m_pCampaign->GetPlayerCreature())
+        bInCombatState = m_pCampaign->GetPlayerCreature()->GetCombatState();
+    return bInCombatState;
+}
+
+// PC 0x004092E0
+void CAppBase::ActivateAttractMode()
+{
+    m_bAttractMode = TRUE;
+    if (!m_pAttractMode->BeginAttractMode())
+    {
+        m_bAttractMode = FALSE;
+    }
+}
+
+// PC 0x0040B840
+void CAppBase::DeactivateAttractMode()
+{
+    m_bAttractMode = FALSE;
+    m_pMoviePlayer->RemoveInputClass();
+    ResetIdleTime();
+}
+
 //
 //
 //
@@ -4201,6 +2663,60 @@ void CAppBase::SetEventDescriptions()
 //
 //
 //
+
+// PC 0x0040B870
+void CAppBase::ActivateFocusMode(CObjectId oidCreature)
+{
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    EXOASSERT(pCampaign);
+    if (m_oidFocusCreature == CObjectId::INVALID_ID)
+    {
+        CCreature* pCreature = g_pAppBase->GetCampaign()->GetGameObject(oidCreature)->AsCCreature();
+        if (pCreature && !pCreature->m_cDurationStatusList.GetStatus(STATUS_NO_FOCUS))
+        {
+            if (pCreature->m_cFocus.GetStatCur() <= 0.0)
+            {
+                // Without focus the creature only shows that it has none
+                if (!CCrustEffect::IsEffectActive(pCreature->GetId(), CRUST_EFFECT_NO_FOCUS, FALSE))
+                {
+                    CCrustEffect::Create(CRUST_EFFECT_NO_FOCUS, pCreature->GetId(), (EffectLodability)0, -1, TRUE, FALSE, TRUE);
+                    CFloatyManager().CreateFloatyTextFireAndForget(pCreature, FLOATY_TYPE_FOCUS, TLK_STRREF_NO_FOCUS);
+                }
+            }
+            else
+            {
+                // Everybody but the creature in focus slows down; the player
+                // gives his factor to the whole scene
+                float fTimeFactor = pCreature->m_cFocus.m_fTimeFactor;
+                m_oidFocusCreature = oidCreature;
+                CCreature* pFocusCreature = NULL;
+                CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+                if (pPlayer->GetId() == m_oidFocusCreature)
+                {
+                    pFocusCreature = pPlayer;
+                    pPlayer->m_fFocusTimeFactor = fTimeFactor;
+                }
+                else
+                {
+                    pPlayer->m_fTimeFactor = fTimeFactor * pPlayer->m_fTimeFactor;
+                    pPlayer->m_cAI.m_fTimeFactor = pPlayer->m_fTimeFactor;
+                }
+
+                int nNumCreatures = pCampaign->GetTotalCreatureCount();
+                for (int i = 0; i < nNumCreatures; i++)
+                {
+                    CCreature* pOther = pCampaign->GetTotalCreature(i);
+                    if (pOther->GetId() == m_oidFocusCreature)
+                    {
+                        pFocusCreature = pOther;
+                    }
+                    else
+                    {
+                        pOther->m_fTimeFactor = fTimeFactor * pOther->m_fTimeFactor;
+                        pOther->m_cAI.m_fTimeFactor = pOther->m_fTimeFactor;
+                    }
+                }
+
 //
 //
 //
@@ -4230,8 +2746,1492 @@ void CAppBase::SetEventDescriptions()
 //
 //
 //
+                EXOASSERT(pFocusCreature);
+                float fAnimationSpeed = pFocusCreature->GetAnimBase()->GetModel(MODEL_BODY)->GetBaseAnimationSpeed();
+                pCampaign->GetActiveArea()->GetScene()->MultiplySceneSpeed(fTimeFactor, SCENE_SPEED_FOCUS, true);
+                pFocusCreature->GetAnimBase()->GetModel(MODEL_BODY)->SetBaseAnimationSpeed(fAnimationSpeed, true);
+                if (pFocusCreature->GetAnimBase()->GetModel(MODEL_MOUNT))
+                    pFocusCreature->GetAnimBase()->GetModel(MODEL_MOUNT)->SetBaseAnimationSpeed(fAnimationSpeed, true);
+                g_pExoSound->ActivateSlowMode(1.0f, TRUE, TRUE);
+                pFocusCreature->SoundSource_PlaySoundSet(FOCUS_MODE_SOUND);
+                UpdateGlobalSaturationSetting();
+
+                AurSetDepthOfFieldFuzzyness(focusmodefuzzyness);
+                D3DRender::m_bDepthOfFieldEnabled = true;
+                if (pFocusCreature->GetMainCombatTarget() == CObjectId::INVALID_OID)
+                    m_oidDepthOfFieldCenter = m_oidFocusCreature;
+                else
+                    m_oidDepthOfFieldCenter = pFocusCreature->GetMainCombatTarget();
+
+                if (pPlayer == pFocusCreature)
+                {
+                    pPlayer->SetCombatCameraBehavior(1);
+                    if (m_pCampaign->GetChapter() <= 1)
+                        m_pGuiManager->NewPanel(PANEL_FOCUS_MODE, 0);
+                }
+            }
+        }
+    }
+}
+
+// PC 0x00409430
+void CAppBase::SetGlobalSaturation(const Vector& vColor, float fSaturation)
+{
+    m_vSaturation = vColor;
+    m_fSaturation = max(0.0f, fSaturation);
+    g_pAppBase->UpdateGlobalSaturationSetting();
+}
+
+// PC 0x00409490
+void CAppBase::GetGlobalSaturation(Vector& vColor, float& fSaturation)
+{
+    vColor = m_vSaturation;
+    fSaturation = m_fSaturation;
+}
+
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x0040BBC0
+void CAppBase::DeactivateFocusMode(BOOL bInstant, BOOL bForce)
+{
+    if (m_oidFocusCreature != CObjectId::INVALID_ID)
+    {
+        CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+        EXOASSERTMSG(pArea, "No active area when deactivating focus mode.");
+        CCreature* pCreature = g_pAppBase->GetCampaign()->GetGameObject(m_oidFocusCreature)->AsCCreature();
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        float fFocusTimeFactor = pCreature->m_cFocus.m_fTimeFactor;
+        if (pCreature->AsCPlayerCreature())
+        {
+            fFocusTimeFactor = pPlayer->m_fFocusTimeFactor;
+            pPlayer->m_fFocusTimeFactor = -1.0f;
+        }
+        if (bInstant)
+            g_pExoSound->DeactivateSlowMode(TRUE, TRUE);
+
+        float fAnimationSpeed = 1.0f;
+        if (pCreature->GetAnimBase()->GetModel(MODEL_BODY))
+            fAnimationSpeed = pCreature->GetAnimBase()->GetModel(MODEL_BODY)->GetBaseAnimationSpeed();
+        float fTimeFactor = 1.0f / fFocusTimeFactor;
+        pArea->GetScene()->MultiplySceneSpeed(fTimeFactor, SCENE_SPEED_FOCUS, true);
+        if (pCreature->GetAnimBase()->GetModel(MODEL_BODY))
+            pCreature->GetAnimBase()->GetModel(MODEL_BODY)->SetBaseAnimationSpeed(fAnimationSpeed, true);
+        if (pCreature->GetAnimBase()->GetModel(MODEL_MOUNT))
+            pCreature->GetAnimBase()->GetModel(MODEL_BODY)->SetBaseAnimationSpeed(fAnimationSpeed, true);
+
+        float fCreatureTimeFactor = pCreature->m_fTimeFactor;
+        pPlayer->m_fTimeFactor = fTimeFactor * pPlayer->m_fTimeFactor;
+        pPlayer->m_cAI.m_fTimeFactor = pPlayer->m_fTimeFactor;
+        int nNumCreatures = g_pAppBase->GetCampaign()->GetTotalCreatureCount();
+        for (int i = 0; i < nNumCreatures; i++)
+        {
+            CCreature* pOther = m_pCampaign->GetTotalCreature(i);
+            pOther->m_fTimeFactor = fTimeFactor * pOther->m_fTimeFactor;
+            pOther->m_cAI.m_fTimeFactor = pOther->m_fTimeFactor;
+        }
+        pCreature->m_cAI.m_fTimeFactor = fCreatureTimeFactor;
+        pCreature->m_fTimeFactor = fCreatureTimeFactor;
+
+        m_oidFocusCreature = CObjectId::INVALID_ID;
+        m_oidDepthOfFieldCenter = CObjectId::INVALID_OID;
+        D3DRender::m_bDepthOfFieldEnabled = false;
+        if (pPlayer == pCreature)
+        {
+            pPlayer->SetCombatCameraBehavior(0);
+            m_pGuiManager->DeletePanel(PANEL_FOCUS_MODE);
+        }
+        UpdateGlobalSaturationSetting();
+    }
+}
+
+// PC 0x0040BE70
+void CAppBase::SetGamePaused(BOOL bPaused, BOOL bCombatPause)
+{
+    if (m_bCombatPaused)
+    {
+        if (!bPaused)
+        {
+            if (m_pCampaign && m_pCampaign->GetPlayerCreature() && !m_pCampaign->GetPlayerCreature()->GetCombatState())
+                SetCombatPaused(FALSE, FALSE);
+            return;
+        }
+    }
+    else if (!bPaused && m_pGuiManager->GetPanel(PANEL_CONTROL_DISPLAY))
+    {
+        return;
+    }
+
+    if (bPaused && !m_bGamePaused && m_pCampaign && m_pCampaign->GetActiveArea())
+    {
+        m_fEnvironmentSpeed = m_pCampaign->GetActiveArea()->GetScene()->GetEnvironmentSpeed();
+        m_pCampaign->GetActiveArea()->GetScene()->DisableAnimations();
+        m_pCampaign->GetActiveArea()->GetScene()->SetEnvironmentSpeed(0.0f);
+    }
+
+    if (m_bGamePaused != bPaused && m_pWorldTimer)
+    {
+        if (bPaused)
+        {
+            m_pWorldTimer->PauseWorldTimer();
+            m_pWorldTimer->SetSnapshotTime(1.0f);
+            m_pWorldTimer->SetSnapshotTime(1.0f);
+            m_pGameTimer->PauseWorldTimer();
+            m_pGameTimer->SetSnapshotTime(1.0f);
+            m_pGameTimer->SetSnapshotTime(1.0f);
+        }
+        else
+        {
+            m_pWorldTimer->UnpauseWorldTimer();
+            m_pWorldTimer->SetSnapshotTime(1.0f);
+            m_pWorldTimer->SetSnapshotTime(1.0f);
+            m_pGameTimer->UnpauseWorldTimer();
+            m_pGameTimer->SetSnapshotTime(1.0f);
+            m_pGameTimer->SetSnapshotTime(1.0f);
+        }
+    }
+
+    m_bGamePaused = bPaused;
+    if (bPaused)
+    {
+        if (bCombatPause)
+        {
+            if (!m_pGuiManager->GetPanel(PANEL_PAUSED))
+                m_pGuiManager->NewPanel(PANEL_PAUSED, 0);
+            if (m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))
+                ((CPanelPlayerStatus*)m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_RESERVED5, 0.0f, 0, NULL, -1);
+        }
+    }
+    else
+    {
+        if (m_pCampaign && m_pCampaign->GetActiveArea() && m_pCampaign->GetActiveArea()->GetScene())
+        {
+            m_pCampaign->GetActiveArea()->GetScene()->SetEnvironmentSpeed(m_fEnvironmentSpeed);
+            m_pCampaign->GetActiveArea()->GetScene()->EnableAnimations();
+            LtiDebug_CheckMemory();
+        }
+        if (m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))
+            ((CPanelPlayerStatus*)m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_RESERVED5);
+        if (bCombatPause && m_pGuiManager->GetPanel(PANEL_PAUSED))
+            m_pGuiManager->DeletePanel(PANEL_PAUSED);
+    }
+
+    if (m_pGuiManager->IsGameSceneSaved() && g_pExoSound)
+    {
+        if (m_bGamePaused)
+            g_pExoSound->Pause(FALSE);
+        else
+            g_pExoSound->Resume();
+    }
+    m_bPauseRequested = m_bGamePaused;
+}
+
+// PC 0x004094C0
+void CAppBase::SetCombatPaused(BOOL bPaused, BOOL bUnpause)
+{
+    m_bCombatPaused = bPaused;
+    if (GetCampaign()->GetCamera()->GetBehavior(-1))
+    {
+        if (GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_COMBAT_CAMERA ||
+            GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA)
+        {
+            if (bPaused)
+            {
+                ((CAurBehavior*)GetCampaign()->GetPlayerCreature()->GetCamTransitionManager()->GetCombatCamera())->m_pObject->SetForceAnimate(true);
+                GetCampaign()->GetPlayerCreature()->GetCamTransitionManager()->m_pFirstPersonCamera->m_pObject->SetForceAnimate(true);
+            }
+            else
+            {
+                ((CAurBehavior*)GetCampaign()->GetPlayerCreature()->GetCamTransitionManager()->GetCombatCamera())->m_pObject->SetForceAnimate(false);
+                GetCampaign()->GetPlayerCreature()->GetCamTransitionManager()->m_pFirstPersonCamera->m_pObject->SetForceAnimate(false);
+            }
+        }
+    }
+    if (GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
+    {
+        if (m_bCombatPaused)
+            ((CPanelPlayerStatus*)GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_RESERVED5, 0.0f, 0, NULL, -1);
+        else
+            ((CPanelPlayerStatus*)GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_RESERVED5);
+    }
+    if (!bPaused)
+        GetCombat()->m_pCombatInput->SoftReset();
+    m_bPauseRequested = bPaused;
+    m_bUnpauseRequested = bUnpause;
+}
+
+// PC 0x0040C140
+void CAppBase::UpdateCombatPaused()
+{
+    if (RenderSystem::CheckDevice() && WindowActive && m_bCombatPaused)
+    {
+        CPlayerCreature* pPlayer = GetCampaign()->GetPlayerCreature();
+        if (pPlayer->m_nReserved4480 && !pPlayer->GetCamTransitionManager()->GetOrbitCamera()->m_bActive)
+        {
+            pPlayer->GetCamTransitionManager()->EndTransition();
+            pPlayer->m_nReserved4480 = 0;
+        }
+
+        CObjectStorage* pStorage = GetCampaign();
+        unsigned int nArea = GetCampaign()->GetActiveArea()->GetId().GetIndex();
+        unsigned int nIndex = 0;
+        for (CCreature* pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
+        {
+            if (pCreature->GetCombatState() && pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+            {
+                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(false);
+                if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(false);
+                if (pCreature->GetCGameObject_VisualEffects())
+                    pCreature->GetCGameObject_VisualEffects()->UpdateVisualEffectsList();
+                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(true);
+                if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(true);
+            }
+        }
+
+        nIndex = 0;
+        for (CGameObject* pPlaceable = pStorage->GetElementAt(nArea, OBJECT_TYPE_PLACEABLE, nIndex); pPlaceable; pPlaceable = pStorage->GetElementAt(nArea, OBJECT_TYPE_PLACEABLE, ++nIndex))
+        {
+            if (pPlaceable->GetCGameObject_VisualEffects())
+                pPlaceable->GetCGameObject_VisualEffects()->UpdateVisualEffectsList();
+        }
+
+        CFloatyManager().Update();
+        GetCombat()->CombatCameraUpdate();
+    }
+}
+
+// PC 0x0040C3B0
+void CAppBase::UpdateGamePaused()
+{
+    m_nReserved76 = 0;
+    if (RenderSystem::CheckDevice())
+    {
+        CAurCamera* pCamera = GetCampaign()->GetCamera();
+        HandleInputPanic();
+        ProcessInput();
+        while (g_lControlsToDelete.num)
+        {
+            delete g_lControlsToDelete[0];
+            g_lControlsToDelete.DelIndex(0);
+        }
+        UpdateCombatPaused();
+        if (g_pExoSound)
+            g_pExoSound->Update(pCamera, FALSE);
+        if (m_pControllerRumble)
+            m_pControllerRumble->UpdateRumble(0.0f, 0.0f);
+        if (pCamera)
+            pCamera->AnimateExternal(m_fFrameTime);
+
+        if (m_fHideLoadTime >= 0.0f)
+        {
+            BOOL bLoading = FALSE;
+            s_fHenchmenRimTime += m_fFrameTime;
+            m_fHideLoadTime -= m_fFrameTime;
+            if (g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetActiveArea() && s_fHenchmenRimTime > HENCHMEN_RIM_INTERVAL)
+            {
+                bLoading = g_pAppBase->GetCampaign()->GetActiveArea()->HandleHenchmenRims(m_nRimBaseCamp, m_nRimState, NULL);
+                s_fHenchmenRimTime = 0.0f;
+            }
+            if (m_fHideLoadTime < 0.0f)
+            {
+                if (bLoading)
+                    HideLoad(3.0f, m_bGamePaused, m_bHideLoadShown);
+                else
+                    HideLoad(-1.0f, TRUE, TRUE);
+            }
+        }
+    }
+}
+
+// PC 0x00409600
+void CAppBase::SetRebootInfo(CRebootInfo* pRebootInfo, BOOL bImmediate)
+{
+    if (m_pRebootInfo)
+        delete m_pRebootInfo;
+    m_pRebootInfo = pRebootInfo;
+}
+
+// PC 0x00409640
+BOOL CAppBase::IsJadeMasterSave(const CExoString& sSaveName)
+{
+    return strnicmp(sSaveName.CStr(), MASTER_SAVE_PREFIX, MASTER_SAVE_PREFIX_LENGTH) == 0;
+}
+
+// PC 0x0040C5C0
+void CAppBase::PreRebootCleanup()
+{
+    if (g_pExoSound)
+    {
+        g_pExoSound->SetMusicState(0, FALSE, TRUE);
+        g_pExoSound->DeactivateUpdateThread();
+    }
+    SetGamePaused(FALSE, FALSE);
+    m_bSepiaEffect = FALSE;
+    m_fSaturation = 1.0f;
+    g_pAppBase->DeactivateFocusMode(TRUE, FALSE);
+    AurEnableDepthOfField(false);
+    AurDisableSaturation();
+    AurDisableSpeedBlur();
+    AurDisableScanNoise();
+    AurSetSaturationParams(Vector(1.0f, 1.0f, 1.0f), 0.0f, Vector(1.0f, 1.0f, 1.0f), 0.0f);
+    SOUNDAPI_StopAll();
+    CAmpEffect::m_pInterpNode = NULL;
+    if (m_pGameOptions && m_pRebootInfo && m_pRebootInfo->GetType() != REBOOT_TYPE_MINIGAME)
+        m_pGameOptions->RestoreCombatDifficulty();
+    if (m_pAIMaster)
+        m_pAIMaster->NoSeriously_ClearALLEvents();
+    if (m_pCampaign)
+    {
+        if (m_pCampaign->m_pMiniGame && !m_pCampaign->GetActiveArea())
+        {
+            if (m_pRebootInfo && m_pRebootInfo->GetType() != REBOOT_TYPE_MINIGAME)
+            {
+                m_pCampaign->DeactivateMiniGame();
+            }
+            else
+            {
+                CMiniGame* pMiniGame = m_pCampaign->m_pMiniGame;
+                pMiniGame->m_bFromMenu = true;
+                m_pCampaign->DeactivateMiniGame();
+            }
+        }
+        else
+        {
+            m_pCampaign->DeactivateCurrentArea();
+        }
+    }
+    APP_DELETE(m_pCombat);
+    APP_DELETE(m_pCampaign);
+    CAmpEffect::ClearAll();
+    CHintSystem().Clean();
+    m_cInterpManager.Clean();
+    m_cDyingEffects.Unload();
+    APP_DELETE(m_pGemRepository);
+    APP_DELETE(m_pCombatInput);
+    APP_DELETE(m_pGameInput);
+    CFloatyManager().PurgeAllMemory(false);
+    APP_DELETE(m_pCombatLog);
+    APP_DELETE(m_pControllerRumble);
+    APP_DELETE(m_pMoviePlayer);
+    APP_DELETE(m_pAttractMode);
+    APP_DELETE(m_pPauseTimer);
+    APP_DELETE(m_pWorldTimer);
+    APP_DELETE(m_pGameTimer);
+    APP_DELETE(m_pAIMaster);
+    APP_DELETE(m_pVirtualMachine);
+    APP_DELETE(m_pVirtualMachineCommands);
+    APP_DELETE(g_pRules);
+    CTutorial::Clean();
+    CEffectLodManager::Clean();
+    GetGuiManager()->ClearPanelsTransition();
+    GetGuiManager()->m_bGameSceneSaved = FALSE;
+    m_bJadeMasterMode = FALSE;
+}
+
+// PC 0x00409670
+void CAppBase::PostRebootInitialize()
+{
+    g_pRules = new CRules;
+    m_pVirtualMachine = new CVirtualMachine;
+    m_pVirtualMachineCommands = new CVirtualMachineCommands;
+    m_pVirtualMachine->SetCommandImplementer(m_pVirtualMachineCommands);
+    m_pAIMaster = new CAIMaster;
+    m_pGameTimer = new CWorldTimer;
+    m_pWorldTimer = new CWorldTimer;
+    m_pPauseTimer = new CWorldTimer;
+    m_pCampaign = new CCampaign;
+    m_pCombat = new CCombat;
+    m_pAttractMode = new CAttractMode;
+    m_pControllerRumble = new CControllerRumble;
+    m_pMoviePlayer = new CExoMoviePlayer;
+    m_pCombatLog = new CCombatLog();
+    m_pGemRepository = new CGemRepository;
+    m_cDyingEffects.Load();
+    m_bIsInPOPBattle2 = FALSE;
+}
+
+// PC 0x0040EAA0
+void CAppBase::HandlePotentialReboot()
+{
+    if (m_pRebootInfo)
+    {
+        BOOL bPresent = !CPreventGameFromDrawing::m_nReferences;
+        PreRebootCleanup();
+        if (GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
+            UpdateScreen(FALSE, bPresent);
+        AurFinishGuiStringAsynchReads();
+        AurFinishPostStringAsynchReads();
+        if (m_pCampaign && m_pCampaign->GetActiveArea())
+            m_pCampaign->GetActiveArea()->UnloadRooms();
+        LtiDebug_CheckMemory();
+        g_pExoSound->ActivateUpdateThread();
+        if (m_pRebootInfo->GetType() == REBOOT_TYPE_AUTO_LOAD)
+        {
+            RenderSystem::Log("Leave Kiosk on Potential Reboot - Shutdown\n");
+            g_ShuttingDown = true;
+        }
+        g_pAppBase->HandlePotentialRebootRecovery();
+    }
+}
+
+// PC 0x00409940
+int CAppBase::HandlePotentialRebootLoadScreen()
+{
+    if (m_pRebootInfo)
+    {
+        switch (m_pRebootInfo->GetType())
+        {
+            case REBOOT_TYPE_NEW_GAME:
+            case REBOOT_TYPE_LOAD_GAME:
+                if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) == NULL)
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(30);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(2);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(m_pRebootInfo->GetScreenIndex());
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(m_pRebootInfo->GetMovieIndex(), FALSE);
+                UpdateScreen(FALSE, TRUE);
+                break;
+            case REBOOT_TYPE_END_GAME:
+                if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) == NULL)
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(2);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(m_pRebootInfo->GetScreenIndex());
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(m_pRebootInfo->GetMovieIndex(), FALSE);
+                UpdateScreen(FALSE, TRUE);
+                break;
+            case REBOOT_TYPE_MINIGAME:
+                if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) == NULL)
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(9);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(m_pRebootInfo->GetScreenIndex());
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(m_pRebootInfo->GetMovieIndex(), FALSE);
+                UpdateScreen(FALSE, TRUE);
+                break;
+        }
+    }
+    return 0;
+}
+
+// PC 0x0048AA20
+int CAppBase::RequestCacheList(const CExoString& sList, int* pNumRequested)
+{
+    return 0;
+}
+
+// PC 0x00409B00
+void CAppBase::CheckForRebootInfoFromXBox()
+{
+    int nAutoLoad = SettingsSerializer::GetSetting("Debug", "AutoLoad", 0, false, true);
+    int nSave = 0;
+    m_bJadeMasterSaveExists = FALSE;
+    CExoString sDirectory("SAVE:");
+    CExoString sFile;
+    CExoString sSaveName;
+    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, NULL);
+    sFile = sDirectory + "*";
+    WIN32_FIND_DATA cFindData;
+    HANDLE hFind = FindFirstFile(sFile.CStr(), &cFindData);
+    if (hFind != INVALID_HANDLE_VALUE)
+    {
+        do
+        {
+            sFile = CExoString(cFindData.cFileName);
+            if (strnicmp(sFile.CStr(), MASTER_SAVE_PREFIX, MASTER_SAVE_PREFIX_LENGTH) == 0)
+            {
+                m_bJadeMasterSaveExists = TRUE;
+                if (nSave == nAutoLoad)
+                    break;
+            }
+            if (nSave != nAutoLoad)
+            {
+                nSave = atol(&cFindData.cFileName[SAVE_NUMBER_POSITION]);
+                if (nSave == nAutoLoad)
+                {
+                    sSaveName = sFile;
+                    if (m_bJadeMasterSaveExists)
+                        break;
+                }
+            }
+        } while (FindNextFile(hFind, &cFindData));
+        FindClose(hFind);
+    }
+
+    if (nAutoLoad > 0 && nSave == nAutoLoad)
+    {
+        int nResult = CCampaign::CopyToInProgress(sSaveName, FALSE);
+        if (nResult == 0)
+        {
+            CRebootInfoLoadGame* pLoadGame = new CRebootInfoLoadGame;
+            pLoadGame->SetSaveName(sSaveName);
+            pLoadGame->m_nBuildType = 0;
+            pLoadGame->SetGamepad(0);
+            pLoadGame->m_nLoadMovie = -1;
+            pLoadGame->SetScreenIndex(1);
+            pLoadGame->SetMovieIndex(-1);
+            pLoadGame->m_nMessage = -1;
+            SetRebootInfo(pLoadGame, FALSE);
+        }
+    }
+}
+
+// PC 0x00409DE0
+void CAppBase::CheckForDemoRebootInfoFromXBox()
+{
+    s_nDemoReboot = DEMO_REBOOT_NONE;
+}
+
+// PC 0x00409DF0
+void CAppBase::HandlePlaceableInput(const CActionTrigger* pTrigger)
+{
+    if (pTrigger[PLACEABLEACTION_MOVE_X].m_nState == -1)
+    {
+        CArtPlaceable::m_pInputPlaceable->Use("left", 1, FALSE);
+    }
+    else if (pTrigger[PLACEABLEACTION_MOVE_X].m_nState == 1)
+    {
+        CArtPlaceable::m_pInputPlaceable->Use("right", 1, FALSE);
+    }
+    else if (pTrigger[PLACEABLEACTION_MOVE_Y].m_nState == -1)
+    {
+        CArtPlaceable::m_pInputPlaceable->Use("down", 1, FALSE);
+    }
+    else if (pTrigger[PLACEABLEACTION_MOVE_Y].m_nState == 1)
+    {
+        CArtPlaceable::m_pInputPlaceable->Use("up", 1, FALSE);
+    }
+    else if (pTrigger[PLACEABLEACTION_LOOK_Y].m_nState == -1)
+    {
+        CArtPlaceable::m_pInputPlaceable->Use("closed", 1, FALSE);
+    }
+    else if (pTrigger[PLACEABLEACTION_LOOK_Y].m_nState == 1)
+    {
+        CArtPlaceable::m_pInputPlaceable->Use("open", 1, FALSE);
+    }
+    else
+    {
+        if (pTrigger[PLACEABLEACTION_PAUSE].m_nState)
+        {
+            if (m_bGamePaused)
+            {
+                m_bPauseRequested = FALSE;
+                m_bUnpauseRequested = TRUE;
+            }
+            else
+            {
+                m_bPauseRequested = TRUE;
+                m_bUnpauseRequested = TRUE;
+            }
+        }
+        if (pTrigger[PLACEABLEACTION_EXIT].m_nState)
+            CArtPlaceable::RelinquishInput();
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x0040D9B0
 BOOL CAppBase::HandlePotentialRebootRecovery()
 {
@@ -4544,6 +4544,77 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
     return m_pRebootInfo == NULL;
 }
 
+// PC 0x00409EE0
+void CAppBase::StopCombatInput(BOOL bStop)
+{
+    if (IsPlayerInCombatState())
+    {
+        if (bStop)
+        {
+            if (m_pCombatInput)
+            {
+                delete m_pCombatInput;
+                m_pCombatInput = NULL;
+            }
+            m_pCombatInput = new CInputTypeManager(INPUT_TYPE_TRANSITION);
+        }
+        else
+        {
+            if (m_pCombatInput)
+            {
+                delete m_pCombatInput;
+                m_pCombatInput = NULL;
+            }
+            m_pCombatInput = new CInputTypeManager(INPUT_TYPE_GAME);
+        }
+    }
+    m_bCombatInputEnabled = !bStop;
+}
+
+// PC 0x00409FF0
+void CAppBase::EnableCombatInput(BOOL bEnable)
+{
+    if (!bEnable && m_pCombatInput)
+    {
+        delete m_pCombatInput;
+        m_pCombatInput = NULL;
+    } else if (bEnable && m_pCombatInput == NULL && IsPlayerInCombatState())
+    {
+        m_pCombatInput = new CInputTypeManager(INPUT_TYPE_GAME);
+    }
+    m_bCombatInputEnabled = bEnable;
+}
+
+// PC 0x0040A090
+void CAppBase::HandleInputPanic()
+{
+    if (!m_cXbInput.UpdateGamepads())
+    {
+        CGuiPanel* pMenu = GetGuiManager()->GetPanel(PANEL_MENU);
+        BOOL bPanic = FALSE;
+        if (pMenu)
+        {
+            if (m_cXbInput.m_nNumGamepads < 1 && ((int*)pMenu)[1176] != 0)
+            {
+                bPanic = TRUE;
+            }
+        }
+        else if (g_pAppBase->GetCampaign() && ((m_cXbInput.m_anActiveGamepads[0] == -1 && (g_pAppBase->GetCampaign()->GetPlayerCreature() || g_pAppBase->GetCampaign()->m_pMiniGame)) || m_cXbInput.m_nNumGamepads < 1))
+        {
+            bPanic = TRUE;
+        }
+        if (bPanic)
+        {
+            if (GetGuiManager()->GetPanel(PANEL_INPUT_PANIC) == NULL)
+            {
+                if (GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))
+                    ((CPanelInGameLoop*)GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))->m_fScrollTime = 0.0f;
+                GetGuiManager()->NewPanel(PANEL_INPUT_PANIC, 0);
+            }
+        }
+    }
+}
+
 //
 //
 //
@@ -5221,78 +5292,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x0040A160
 void CAppBase::DoMGEncounter(CExoString& sArea, CExoString& sWaypoint, int nGroup, CTrigger* pTrigger)
 {
@@ -5333,6 +5333,138 @@ void CAppBase::DoMGEncounter(CExoString& sArea, CExoString& sWaypoint, int nGrou
     pConfirmation->SetMGData(nGroup, sArea, sWaypoint);
 }
 
-void CAppBase::GrassInit()
+// PC 0x0040A480
+void CAppBase::SetInputClass(int nInputClass)
 {
+    if (nInputClass == INPUT_CLASS_GAME)
+        GetCombat()->m_pCombatInput->Reset();
+    if (nInputClass != m_nInputClass)
+    {
+        CPlayerCreature* pPlayer = GetCampaign()->GetPlayerCreature();
+        if ((m_nInputClass == INPUT_CLASS_GAME || m_nInputClass == INPUT_CLASS_NONE) && pPlayer)
+            pPlayer->SetStatus(STATUS_COMBAT_INPUT, FALSE, -1, 2.0f);
+        switch (nInputClass)
+        {
+            case INPUT_CLASS_GUI:
+                OutputDebugStringA("GUI - Initial Input State Update.\n");
+                m_cXbInput.GetGUIInput(-1);
+                break;
+            case INPUT_CLASS_RESERVED3:
+                OutputDebugStringA("MOVIE - Initial Input State Update.\n");
+                m_cXbInput.GetMovieInput();
+                break;
+            case INPUT_CLASS_NONE:
+                OutputDebugStringA("PC - Initial Input State Update.\n");
+                m_cXbInput.GetPCInput();
+                break;
+            case INPUT_CLASS_GAME:
+                OutputDebugStringA("COMBAT - Initial Input State Update.\n");
+                m_cXbInput.GetCombatInput();
+                break;
+            case INPUT_CLASS_MINIGAME:
+                OutputDebugStringA("MINIGAME - Initial Input State Update.\n");
+                m_cXbInput.GetMinigameInput();
+                break;
+        }
+    }
+    m_nInputClass = nInputClass;
+}
+
+// PC 0x0040A590
+BOOL CAppBase::TestAndSetCutscene(const CExoString& sCutscene)
+{
+    char szKey[CUTSCENE_KEY_LENGTH];
+    int nCount = SettingsSerializer::GetSetting("Cutscene", "Count", 0, false, true);
+    int i = 0;
+    while (i < nCount)
+    {
+        i++;
+        sprintf(szKey, "Cutscene%i", i);
+        const char* sSeen = SettingsSerializer::GetSetting("Cutscene", szKey, "", false, true);
+        const char* sName = sCutscene.CStr();
+        if (stricmp(sSeen, sName) == 0)
+            return TRUE;
+    }
+    nCount++;
+    sprintf(szKey, "Cutscene%i", nCount);
+    SettingsSerializer::WriteSetting("Cutscene", "Count", nCount, false);
+    SettingsSerializer::WriteSetting("Cutscene", szKey, sCutscene.CStr(), false);
+    return FALSE;
+}
+
+// PC 0x0040E6C0
+void CAppBase::PlayBlockingMovie(const CExoString& sMovie, const CExoString& sCompleteScript)
+{
+    if (GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
+    {
+        CResRef cCompleteScript(sCompleteScript);
+        CPanelLoadingScreen* pLoadingScreen = GetGuiManager()->GetLoadingScreen();
+        pLoadingScreen->m_lCompleteScripts.Add(cCompleteScript);
+        pLoadingScreen = GetGuiManager()->GetLoadingScreen();
+        CResRef cMovie(sMovie);
+        pLoadingScreen->m_lMovies.Add(cMovie);
+    }
+    else
+    {
+        if (GetCampaign()->GetCamera())
+            GetCampaign()->GetCamera()->FinishMultistageRender();
+        if (g_bBeginScene)
+        {
+            D3DRender::EndScene(TRUE);
+            g_bBeginScene = FALSE;
+        }
+        GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+        CResRef cCompleteScript(sCompleteScript);
+        CPanelLoadingScreen* pLoadingScreen = GetGuiManager()->GetLoadingScreen();
+        pLoadingScreen->m_lCompleteScripts.Add(cCompleteScript);
+        pLoadingScreen = GetGuiManager()->GetLoadingScreen();
+        CResRef cMovie(sMovie);
+        pLoadingScreen->m_lMovies.Add(cMovie);
+        UpdateScreen(FALSE, TRUE);
+        GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
+        g_bDrawThisFrame = FALSE;
+    }
+}
+
+// PC 0x0040A680
+int CAppBase::ReadCRCFile(const CExoString& sFileName, unsigned char** ppData, unsigned int& nSize, unsigned int nFlags)
+{
+    *ppData = NULL;
+    nSize = 0;
+    FILE* pFile = fopen(sFileName.CStr(), "rb");
+    if (pFile == NULL)
+        return READ_CRC_FILE_NOT_FOUND;
+    if (fseek(pFile, 0, SEEK_END) != 0)
+    {
+        fclose(pFile);
+        return READ_CRC_FILE_FAILED;
+    }
+    nSize = ftell(pFile);
+    *ppData = new unsigned char[nSize];
+    if (fseek(pFile, 0, SEEK_SET) != 0 || fread(*ppData, nSize, 1, pFile) != 1)
+    {
+        delete[] *ppData;
+        *ppData = NULL;
+        nSize = 0;
+        fclose(pFile);
+        return READ_CRC_FILE_FAILED;
+    }
+    fclose(pFile);
+    return READ_CRC_FILE_OK;
+}
+
+// PC 0x0040A7F0
+void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, BOOL bUnused)
+{
+    float fTimeRate = 1.0f;
+    if (g_pAppBase->m_oidFocusCreature != CObjectId::INVALID_ID)
+        fTimeRate = g_pAppBase->GetCampaign()->GetGameObject(g_pAppBase->GetFocusCreature())->AsCCreature()->m_cFocus.m_fTimeFactor;
+    unsigned __int64 nWorldTimeChange = nTimeChange;
+    if (fTimeRate != 1.0f)
+        nWorldTimeChange = nWorldTimeChange * (unsigned __int64)(fTimeRate * WORLD_TIME_SCALE) / WORLD_TIME_SCALE;
+    unsigned long nCalendarDay;
+    unsigned long nTimeOfDay;
+    unsigned __int64 nWorldTime = g_pAppBase->GetGameTimer()->GetSnapshotTime() + nWorldTimeChange;
+    g_pAppBase->GetGameTimer()->GetWorldTimeFromSnapshotTime(nWorldTime, &nCalendarDay, &nTimeOfDay);
+    g_pAppBase->GetGameTimer()->SetWorldTime(nCalendarDay, nTimeOfDay, bUnused);
 }

@@ -73,10 +73,6 @@
 #define AREAEFFECT_DISABLE_EFFECT               14
 #define AREAEFFECT_STATMODIFY_EFFECT            5
 
-// The animations of a confused creature, and the appearance that lacks the first
-#define ANIMATION_CONFUSED                      253
-#define ANIMATION_CONFUSED_ALTERNATE            249
-#define APPEARANCE_NO_CONFUSED_ANIMATION        55
 
 // The columns of poison.2da
 #define POISON_COLUMN_PERIOD                    2
@@ -93,8 +89,6 @@
 #define FLOATY_COLUMN_ENDHEIGHT                 5
 #define FLOATY_COLUMN_RANDOMHEIGHT              14
 
-// The status of a creature that was dead when the game was saved
-#define STATUS_DEAD_ON_LOAD                     57
 
 // The delayed effect that ends a transformation (2DA number)
 #define EFFECT_2DA_TRANSFORMATION               54
@@ -102,10 +96,6 @@
 // Columns of modstatovertime.2da
 #define MODSTATOVERTIME_COLUMN_ADDITIONALSTATUS 14
 
-// Columns of statbattery.2da
-#define STATBATTERY_COLUMN_TARGETHEALTH          5
-#define STATBATTERY_COLUMN_DRAINERCHI            10
-#define STATBATTERY_NUM_STATS                    4
 
 // Columns of statmodifybase.2da
 #define STATMODIFYBASE_COLUMN_DURATION          1
@@ -157,47 +147,19 @@
 // How likely the follower comments on the death of a boss
 #define BOSS_KILL_COMMENT_CHANCE                1.0f
 
-// Columns of releasepowerups.2da
-#define RELEASEPOWERUPS_COLUMN_DURATION         1
-#define RELEASEPOWERUPS_COLUMN_PERIOD           2
 
 // Why a transformation ended
 #define TLK_STRREF_INSUFFICIENT_CHI             113474
 #define TLK_STRREF_OUT_OF_FOCUS                 75430
 
-// Columns of modstatovertime.2da
-#define MODSTATOVERTIME_COLUMN_DURATION         1
-#define MODSTATOVERTIME_COLUMN_PERIOD           2
-#define MODSTATOVERTIME_COLUMN_HEALTH           3
-#define MODSTATOVERTIME_NUM_STATS               4
-
-// Columns of modstyletypedam.2da
-#define MODSTYLETYPEDAM_COLUMN_STYLETYPE        1
-#define MODSTYLETYPEDAM_COLUMN_DAMAGEMOD        2
-#define MODSTYLETYPEDAM_COLUMN_ANIMATION        3
-
-// The combat animation a power up plays
-#define COMBAT_ANIMATION_TYPE_POWER_UP          12
-
-// Stats statshield.2da shields, one column each from the first
-#define STATSHIELD_NUM_STATS                    4
 
 
-// More columns of modstatovertime.2da
-#define MODSTATOVERTIME_COLUMN_HEARTBEATVFX     7
-#define MODSTATOVERTIME_COLUMN_LARGEBEATVFX     8
-#define MODSTATOVERTIME_COLUMN_CREATORVFX       9
-#define MODSTATOVERTIME_COLUMN_HEARTBEATANIM    11
-#define MODSTATOVERTIME_COLUMN_SOUNDSET         13
 
-// How long a heartbeat visual of modstatovertime.2da plays, in milliseconds
-#define MODSTATOVERTIME_VFX_DURATION            1000
 
-// The column of releasepowerups.2da with the item dropped
-#define RELEASEPOWERUPS_COLUMN_POWERUP          3
 
-// How far in front of the creator a released power up lands
-#define RELEASEPOWERUP_DROP_DISTANCE            1.5f
+
+
+
 
 // Columns of statmodify.2da
 #define STATMODIFY_COLUMN_SCALED                1
@@ -208,12 +170,7 @@
 #define STATMODIFY_COLUMN_DAMAGEDEVENT          9
 #define STATMODIFY_NUM_STATS                    4
 
-// The combat animation an evade plays
-#define COMBAT_ANIMATION_TYPE_EVADE             11
 
-// The animations a resurrected creature plays
-#define ANIMATION_HENCH_RESURRECT               260
-#define ANIMATION_RESET_PAUSE                   313
 
 // Columns of poison.2da
 #define POISON_COLUMN_DURATIONVFX               7
@@ -223,9 +180,157 @@
 // Why the floaties are hidden while a transformation starts
 #define TRANSFORMATION_HIDE_REASON              16
 
-// PC 0x00505A70
-int CEffectListHandler::OnRemoveEffectStatModify(CGameObject* pObject, CGameEffect* pEffect)
+// PC 0x0050CF70
+int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
+    if (!pObject || !pObject->AsCCreature() || !pEffect)
+    {
+        return DELETE_EFFECT;
+    }
+    C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_STATMODIFY);
+    int nRow = pEffect->GetRowIndex();
+    CCreature* pCreature = pObject->AsCCreature();
+    BOOL bUnblockable;
+    if (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL)
+    {
+        bUnblockable = TRUE;
+    }
+    else
+    {
+        bUnblockable = FALSE;
+    }
+    int bScaled = 0;
+    pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_SCALED, &bScaled);
+    int bDamage = 0;
+    pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_DAMAGE, &bDamage);
+    int nFloaty = 0;
+    pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_FLOATY, &nFloaty);
+    int bAnimation = 0;
+    pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_ANIMATION, &bAnimation);
+    int bDamagedEvent = 0;
+    pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_DAMAGEDEVENT, &bDamagedEvent);
+    BOOL bAnimationPlayed = FALSE;
+    BOOL bEventSent = FALSE;
+    for (int nStat = 0; nStat < STATMODIFY_NUM_STATS; nStat++)
+    {
+        float fAmount = 0.0f;
+        int bAbsorbed = FALSE;
+        pTable->GetFLOATEntry(nRow, STATMODIFY_COLUMN_HEALTH + nStat, &fAmount);
+        if (fAmount != 0.0f)
+        {
+            if (bScaled > 0)
+            {
+                fAmount *= pEffect->GetInteger(0);
+                if (pEffect->GetFloat(0) != 0.0f)
+                {
+                    fAmount *= pEffect->GetFloat(0);
+                }
+            }
+            float fModified = fAmount;
+            if (bDamage)
+            {
+                fModified = pCreature->ModifyDamageTaken(nStat, fAmount, pEffect->GetSpellId(), pEffect->m_oidCreator, pEffect->GetSubType() == EFFECT_SUBTYPE_SUPERNATURAL, bUnblockable, bAbsorbed);
+            }
+            if (nFloaty > 0)
+            {
+                if (CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->m_oidSelf))
+                {
+                    CExoString sText;
+                    STR_RES strRes;
+                    sText.Format("%d", (int)fModified);
+                    if (pCreature->GetBit(GAMEOBJECT_BIT_PLOT))
+                    {
+                        g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_IMMUNE, strRes, 0, TRUE, TRUE);
+                        sText = strRes.m_sString;
+                        nFloaty = FLOATY_TYPE_IMMUNE;
+                    }
+                    else if (pCreature->GetStatus(STATUS_BLOCKING))
+                    {
+                        if (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL)
+                        {
+                            if (pEffect->GetInteger(5) == 0)
+                            {
+                                g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
+                                g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_UNBLOCKABLE, strRes, 0, TRUE, TRUE);
+                                sText = strRes.m_sString;
+                                nFloaty = FLOATY_TYPE_UNBLOCKABLE;
+                            }
+                        }
+                        else if (fModified > 0.0f)
+                        {
+                            g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
+                            g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_BLOCKED_PART, strRes, 0, TRUE, TRUE);
+                            sText = strRes.m_sString;
+                        }
+                        else
+                        {
+                            g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
+                            g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_BLOCKED, strRes, 0, TRUE, TRUE);
+                            sText = strRes.m_sString;
+                        }
+                    }
+                    else if (fAmount != 0.0f && fModified == 0.0f && bAbsorbed && (!pCreature->GetStatus(STATUS_BLOCKING) || (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL)))
+                    {
+                        g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
+                        g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_ABSORBED, strRes, 0, TRUE, TRUE);
+                        sText = strRes.m_sString;
+                    }
+                    if (g_nShowFloaties > 0)
+                    {
+                    if (CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->m_oidSelf))
+                    {
+                            CFloatyManager().CreateFloatyTextFireAndForget(pCreature, nFloaty, sText);
+                    }
+                    }
+                }
+            }
+            pCreature->ModifyStat(nStat, bDamage ? -fModified : fModified);
+            if (!pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+            {
+                if (bDamage)
+                {
+                    pCreature->SetLastDamageAmount(nStat, -(int)fModified);
+                    pCreature->m_nLastHitStyle = pEffect->GetSpellId();
+                    if (bDamagedEvent > 0 && !bEventSent)
+                    {
+                        CScriptEvent* pEvent = new CScriptEvent;
+                        pEvent->m_nType = SCRIPTEVENT_TYPE_DAMAGED;
+                        pEvent->SetObjectID(0, pEffect->m_oidCreator.m_nId);
+                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pEffect->m_oidCreator, pCreature->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
+                        bEventSent = TRUE;
+                    }
+                }
+                if (bAnimation > 0 && !bAnimationPlayed)
+                {
+                    int nType = -1;
+                    int nAnimation = 1;
+                    CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidCreator);
+                    BOOL bReaction = FALSE;
+                    if (pCreator && pCreator->m_nCutsceneMove != -1)
+                    {
+                        CCutsceneStyleMove* pMove = g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->GetCutsceneMove(pCreator->m_nCutsceneMove);
+                        if (pMove->m_nReactionAnim > 0)
+                        {
+                            nAnimation = pMove->m_nReactionAnim;
+                            nType = 1;
+                            pMove->m_bReactionPlayed = TRUE;
+                            bReaction = TRUE;
+                        }
+                    }
+                    if (!bReaction)
+                    {
+                        pCreature->ResolveDamageAnimation((int)fModified, pEffect->GetInteger(1), pEffect->GetInteger(2), pEffect->GetInteger(3), &nType, &nAnimation);
+                    }
+                    if (!pCreature->GetStatus(STATUS_NO_DAMAGE_ANIMATION))
+                    {
+                        pCreature->SetStatus(STATUS_DAMAGE_REACTION, TRUE, -1, 2.0f);
+                        pCreature->m_pCombatAnimation->PlayDamageAnimation(nAnimation, nType, (int)fModified, FALSE);
+                    }
+                    bAnimationPlayed = TRUE;
+                }
+            }
+        }
+    }
     return DELETE_EFFECT;
 }
 
@@ -236,6 +341,11 @@ int CEffectListHandler::OnRemoveEffectStatModify(CGameObject* pObject, CGameEffe
 
 // the managed floaty of an effect made of several effects
 #define FLOATY_TYPE_EFFECT                      12
+// PC 0x00505A70
+int CEffectListHandler::OnRemoveEffectStatModify(CGameObject* pObject, CGameEffect* pEffect)
+{
+    return DELETE_EFFECT;
+}
 // PC 0x00505A80
 int CEffectListHandler::OnApplyEffectStatModifyBase(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
@@ -267,116 +377,6 @@ int CEffectListHandler::OnApplyEffectStatModifyBase(CGameObject* pObject, CGameE
                 {
                     nAmount *= pEffect->GetInteger(0);
                 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
                 if (pObject->AsCPlayerCreature() != NULL)
                 {
@@ -436,7 +436,6 @@ int CEffectListHandler::OnApplyEffectStatModifyBase(CGameObject* pObject, CGameE
     }
     return nResult;
 }
-
 
 // PC 0x00505DD0
 int CEffectListHandler::OnRemoveEffectStatModifyBase(CGameObject* pObject, CGameEffect* pEffect)
@@ -592,6 +591,7 @@ int CEffectListHandler::OnRemoveEffectStatTransfer(CGameObject* pObject, CGameEf
 //
 //
 //
+
 // PC 0x0050D6A0
 int CEffectListHandler::OnApplyEffectStyleDescriptorMod(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
@@ -836,8 +836,88 @@ int CEffectListHandler::OnRemoveEffectDebilitation(CGameObject* pObject, CGameEf
     return DELETE_EFFECT;
 }
 
-//
-//
+// PC 0x00506A60
+int CEffectListHandler::OnApplyEffectMultipleEffect(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
+{
+    if (pObject == NULL || pObject->AsCCreature() == NULL || pEffect == NULL)
+    {
+        return DELETE_EFFECT;
+    }
+
+    CCreature* pCreature = pObject->AsCCreature();
+    C2DA* pMultipleEffects = g_pRules->Get2DArrays()->Get2DA(TWODA_MULTIPLEEFFECTS);
+    int nRow = pEffect->GetRowIndex();
+    unsigned int nFloatyID = 0;
+    BOOL bTimed = FALSE;
+    BOOL bShowFloaty = CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->GetId()) || pCreature->GetIsSelectedHenchman();
+    int nFloatyStrRef = 0;
+    pMultipleEffects->GetINTEntry(nRow, "FloatyStrRef", &nFloatyStrRef);
+    if (bShowFloaty)
+    {
+        if (nFloatyStrRef <= 0)
+        {
+            bShowFloaty = FALSE;
+        }
+        else if (pCreature->GetIsSelectedHenchman())
+        {
+            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN) != NULL)
+            {
+                g_pAppBase->GetGuiManager()->GetCurrentSelectedHenchman()->SetHenchmanStatus(nFloatyStrRef, TRUE);
+                nFloatyID = nFloatyStrRef;
+            }
+        }
+        else
+        {
+            nFloatyID = CFloatyManager().CreateFloatyTextManaged(pCreature, FLOATY_TYPE_EFFECT, nFloatyStrRef);
+        }
+    }
+
+    pCreature->GetCGameObject_Effects()->m_bEffectsChanged = TRUE;
+    for (int nIndex = 1; nIndex <= MULTIPLEEFFECTS_NUM_EFFECTS; nIndex++)
+    {
+        int nEffect = 0;
+        int nParameter = 0;
+        pMultipleEffects->GetINTEntry(nRow, nIndex * MULTIPLEEFFECTS_COLUMNS_PER_EFFECT - 2, &nEffect);
+        if (nEffect > 0)
+        {
+            pMultipleEffects->GetINTEntry(nRow, nIndex * MULTIPLEEFFECTS_COLUMNS_PER_EFFECT - 1, &nParameter);
+            CGameEffect* pNewEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, nParameter);
+            float fOverrideDuration;
+            pMultipleEffects->GetFLOATEntry(nRow, nIndex * MULTIPLEEFFECTS_COLUMNS_PER_EFFECT, &fOverrideDuration);
+            if (fOverrideDuration > 0.0f)
+            {
+                pNewEffect->m_fOverrideDuration = fOverrideDuration;
+            }
+            else
+            {
+                pNewEffect->m_fDuration = pEffect->GetDuration();
+            }
+            if (bShowFloaty)
+            {
+                pNewEffect->m_bShowFloaties = FALSE;
+                pNewEffect->m_nManagedFloatyID = nFloatyID;
+                if (pNewEffect->m_fOverrideDuration > 0.0f || pNewEffect->m_fDuration > 0.0f)
+                {
+                    bTimed = TRUE;
+                }
+            }
+            BOOL bScripted = pEffect->m_bScripted;
+            pNewEffect->m_bScripted = bScripted;
+            pNewEffect->m_nSpellId = pEffect->GetSpellId();
+            pNewEffect->SetCreator(pEffect->m_oidCreator);
+            pNewEffect->SetObjectID(0, pEffect->GetObjectID(0));
+            pNewEffect->SetObjectID(1, pEffect->GetObjectID(1));
+            pCreature->ApplyEffect(pNewEffect, FALSE, FALSE);
+        }
+    }
+    pCreature->GetCGameObject_Effects()->m_bEffectsChanged = FALSE;
+
+    if (!bTimed && bShowFloaty)
+    {
+        CFloatyManager().KillElementManaged(nFloatyID, pCreature->GetId());
+    }
+    return DELETE_EFFECT;
+}
 
 int CEffectListHandler::OnRemoveEffectMultipleEffect(CGameObject* pObject, CGameEffect* pEffect)
 {
@@ -901,12 +981,11 @@ int CEffectListHandler::OnApplyEffectDecapitation(CGameObject* pObject, CGameEff
     return nResult;
 }
 
-
-
 int CEffectListHandler::OnRemoveEffectDecapitation(CGameObject* pObject, CGameEffect* pEffect)
 {
     return DELETE_EFFECT;
 }
+
 // PC 0x0050D8C0
 int CEffectListHandler::OnApplyEffectDamageOverTime(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
@@ -1363,10 +1442,6 @@ int CEffectListHandler::OnApplyEffectTransform(CGameObject* pObject, CGameEffect
     return DELETE_EFFECT;
 }
 
-
-
-
-
 int CEffectListHandler::OnRemoveEffectTransform(CGameObject* pObject, CGameEffect* pEffect)
 {
     return DELETE_EFFECT;
@@ -1402,547 +1477,472 @@ int CEffectListHandler::OnApplyEffectTransformed(CGameObject* pObject, CGameEffe
 }
 
 //
-// PC 0x00506A60
-int CEffectListHandler::OnApplyEffectMultipleEffect(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
-{
-    if (pObject == NULL || pObject->AsCCreature() == NULL || pEffect == NULL)
-    {
-        return DELETE_EFFECT;
-    }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-    CCreature* pCreature = pObject->AsCCreature();
-    C2DA* pMultipleEffects = g_pRules->Get2DArrays()->Get2DA(TWODA_MULTIPLEEFFECTS);
-    int nRow = pEffect->GetRowIndex();
-    unsigned int nFloatyID = 0;
-    BOOL bTimed = FALSE;
-    BOOL bShowFloaty = CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->GetId()) || pCreature->GetIsSelectedHenchman();
-    int nFloatyStrRef = 0;
-    pMultipleEffects->GetINTEntry(nRow, "FloatyStrRef", &nFloatyStrRef);
-    if (bShowFloaty)
-    {
-        if (nFloatyStrRef <= 0)
-        {
-            bShowFloaty = FALSE;
-        }
-        else if (pCreature->GetIsSelectedHenchman())
-        {
-            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN) != NULL)
-            {
-                g_pAppBase->GetGuiManager()->GetCurrentSelectedHenchman()->SetHenchmanStatus(nFloatyStrRef, TRUE);
-                nFloatyID = nFloatyStrRef;
-            }
-        }
-        else
-        {
-            nFloatyID = CFloatyManager().CreateFloatyTextManaged(pCreature, FLOATY_TYPE_EFFECT, nFloatyStrRef);
-        }
-    }
-
-    pCreature->GetCGameObject_Effects()->m_bEffectsChanged = TRUE;
-    for (int nIndex = 1; nIndex <= MULTIPLEEFFECTS_NUM_EFFECTS; nIndex++)
-    {
-        int nEffect = 0;
-        int nParameter = 0;
-        pMultipleEffects->GetINTEntry(nRow, nIndex * MULTIPLEEFFECTS_COLUMNS_PER_EFFECT - 2, &nEffect);
-        if (nEffect > 0)
-        {
-            pMultipleEffects->GetINTEntry(nRow, nIndex * MULTIPLEEFFECTS_COLUMNS_PER_EFFECT - 1, &nParameter);
-            CGameEffect* pNewEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, nParameter);
-            float fOverrideDuration;
-            pMultipleEffects->GetFLOATEntry(nRow, nIndex * MULTIPLEEFFECTS_COLUMNS_PER_EFFECT, &fOverrideDuration);
-            if (fOverrideDuration > 0.0f)
-            {
-                pNewEffect->m_fOverrideDuration = fOverrideDuration;
-            }
-            else
-            {
-                pNewEffect->m_fDuration = pEffect->GetDuration();
-            }
-            if (bShowFloaty)
-            {
-                pNewEffect->m_bShowFloaties = FALSE;
-                pNewEffect->m_nManagedFloatyID = nFloatyID;
-                if (pNewEffect->m_fOverrideDuration > 0.0f || pNewEffect->m_fDuration > 0.0f)
-                {
-                    bTimed = TRUE;
-                }
-            }
-            BOOL bScripted = pEffect->m_bScripted;
-            pNewEffect->m_bScripted = bScripted;
-            pNewEffect->m_nSpellId = pEffect->GetSpellId();
-            pNewEffect->SetCreator(pEffect->m_oidCreator);
-            pNewEffect->SetObjectID(0, pEffect->GetObjectID(0));
-            pNewEffect->SetObjectID(1, pEffect->GetObjectID(1));
-            pCreature->ApplyEffect(pNewEffect, FALSE, FALSE);
-        }
-    }
-    pCreature->GetCGameObject_Effects()->m_bEffectsChanged = FALSE;
-
-    if (!bTimed && bShowFloaty)
-    {
-        CFloatyManager().KillElementManaged(nFloatyID, pCreature->GetId());
-    }
-    return DELETE_EFFECT;
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x005080B0
 int CEffectListHandler::OnPulseEffectTransformed(CGameObject* pObject, CGameEffect* pEffect)
 {
@@ -2390,7 +2390,6 @@ int CEffectListHandler::OnApplyEffectKnockback(CGameObject* pObject, CGameEffect
     return nResult;
 }
 
-
 int CEffectListHandler::OnRemoveEffectKnockback(CGameObject* pObject, CGameEffect* pEffect)
 {
     return DELETE_EFFECT;
@@ -2566,6 +2565,9 @@ int CEffectListHandler::OnRemoveEffectDying(CGameObject* pObject, CGameEffect* p
     }
     return DELETE_EFFECT;
 }
+
+// The status of a creature that was dead when the game was saved
+#define STATUS_DEAD_ON_LOAD                     57
 
 // PC 0x00508B20
 int CEffectListHandler::OnApplyEffectDeath(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
@@ -2823,6 +2825,11 @@ int CEffectListHandler::OnRemoveEffectRingOut(CGameObject* pObject, CGameEffect*
 {
     return DELETE_EFFECT;
 }
+
+// The animations a resurrected creature plays
+#define ANIMATION_HENCH_RESURRECT               260
+#define ANIMATION_RESET_PAUSE                   313
+
 // PC 0x00509690
 int CEffectListHandler::OnApplyEffectResurrection(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
@@ -4025,14 +4032,7 @@ int CEffectListHandler::OnRemoveEffectResurrection(CGameObject* pObject, CGameEf
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x005098E0
 int CEffectListHandler::OnApplyEffectModIntimidate(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
@@ -4082,7 +4082,7 @@ int CEffectListHandler::OnApplyEffectModIntimidate(CGameObject* pObject, CGameEf
 //
 //
 //
-//
+
 // PC 0x00509980
 int CEffectListHandler::OnRemoveEffectModIntimidate(CGameObject* pObject, CGameEffect* pEffect)
 {
@@ -4125,7 +4125,7 @@ int CEffectListHandler::OnRemoveEffectModIntimidate(CGameObject* pObject, CGameE
 //
 //
 //
-//
+
 // PC 0x00509A00
 int CEffectListHandler::OnApplyEffectModIntuition(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
@@ -4175,7 +4175,7 @@ int CEffectListHandler::OnApplyEffectModIntuition(CGameObject* pObject, CGameEff
 //
 //
 //
-//
+
 // PC 0x00509AA0
 int CEffectListHandler::OnRemoveEffectModIntuition(CGameObject* pObject, CGameEffect* pEffect)
 {
@@ -4218,7 +4218,7 @@ int CEffectListHandler::OnRemoveEffectModIntuition(CGameObject* pObject, CGameEf
 //
 //
 //
-//
+
 // PC 0x00509B20
 int CEffectListHandler::OnApplyEffectModCharm(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
@@ -4268,7 +4268,7 @@ int CEffectListHandler::OnApplyEffectModCharm(CGameObject* pObject, CGameEffect*
 //
 //
 //
-//
+
 // PC 0x00509BC0
 int CEffectListHandler::OnRemoveEffectModCharm(CGameObject* pObject, CGameEffect* pEffect)
 {
@@ -4288,6 +4288,9 @@ int CEffectListHandler::OnRemoveEffectModCharm(CGameObject* pObject, CGameEffect
     pCreature->AsCPlayerCreature()->SetCharm(pCreature->AsCPlayerCreature()->m_nCharm - nAmount);
     return DELETE_EFFECT;
 }
+
+// The combat animation an evade plays
+#define COMBAT_ANIMATION_TYPE_EVADE             11
 
 // PC 0x00509C40
 int CEffectListHandler::OnApplyEffectEvade(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
@@ -4437,6 +4440,11 @@ int CEffectListHandler::OnRemoveEffectStatBattery(CGameObject* pObject, CGameEff
     return DELETE_EFFECT;
 }
 
+// Columns of statbattery.2da
+#define STATBATTERY_COLUMN_TARGETHEALTH          5
+#define STATBATTERY_COLUMN_DRAINERCHI            10
+#define STATBATTERY_NUM_STATS                    4
+
 // PC 0x0050A3F0
 int CEffectListHandler::OnApplyEffectStatBatteryProjectile(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
@@ -4511,6 +4519,11 @@ int CEffectListHandler::OnRemoveEffectStatBatteryProjectile(CGameObject* pObject
 {
     return DELETE_EFFECT;
 }
+
+// The animations of a confused creature, and the appearance that lacks the first
+#define ANIMATION_CONFUSED                      253
+#define ANIMATION_CONFUSED_ALTERNATE            249
+#define APPEARANCE_NO_CONFUSED_ANIMATION        55
 
 // PC 0x0050A690
 int CEffectListHandler::OnApplyEffectConfusion(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
@@ -4726,6 +4739,12 @@ int CEffectListHandler::OnRemoveEffectConfusion(CGameObject* pObject, CGameEffec
     return DELETE_EFFECT;
 }
 
+// Columns of modstatovertime.2da
+#define MODSTATOVERTIME_COLUMN_DURATION         1
+#define MODSTATOVERTIME_COLUMN_PERIOD           2
+#define MODSTATOVERTIME_COLUMN_HEALTH           3
+#define MODSTATOVERTIME_NUM_STATS               4
+
 // PC 0x0050B060
 int CEffectListHandler::OnApplyEffectModStatOverTime(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
@@ -4772,6 +4791,19 @@ int CEffectListHandler::OnApplyEffectModStatOverTime(CGameObject* pObject, CGame
     }
     return nResult;
 }
+
+// How long a heartbeat visual of modstatovertime.2da plays, in milliseconds
+#define MODSTATOVERTIME_VFX_DURATION            1000
+
+// More columns of modstatovertime.2da
+#define MODSTATOVERTIME_COLUMN_HEARTBEATVFX     7
+#define MODSTATOVERTIME_COLUMN_LARGEBEATVFX     8
+#define MODSTATOVERTIME_COLUMN_CREATORVFX       9
+#define MODSTATOVERTIME_COLUMN_HEARTBEATANIM    11
+#define MODSTATOVERTIME_COLUMN_SOUNDSET         13
+
+// The combat animation a power up plays
+#define COMBAT_ANIMATION_TYPE_POWER_UP          12
 
 // PC 0x0050B1C0
 int CEffectListHandler::OnPulseEffectModStatOverTime(CGameObject* pObject, CGameEffect* pEffect)
@@ -4867,7 +4899,6 @@ int CEffectListHandler::OnPulseEffectModStatOverTime(CGameObject* pObject, CGame
     return nResult;
 }
 
-
 // PC 0x0050B470
 int CEffectListHandler::OnRemoveEffectModStatOverTime(CGameObject* pObject, CGameEffect* pEffect)
 {
@@ -4959,6 +4990,11 @@ int CEffectListHandler::OnRemoveEffectModStatPercentageBased(CGameObject* pObjec
     return DELETE_EFFECT;
 }
 
+// Columns of modstyletypedam.2da
+#define MODSTYLETYPEDAM_COLUMN_STYLETYPE        1
+#define MODSTYLETYPEDAM_COLUMN_DAMAGEMOD        2
+#define MODSTYLETYPEDAM_COLUMN_ANIMATION        3
+
 //
 //
 //
@@ -5233,43 +5269,7 @@ int CEffectListHandler::OnRemoveEffectModStatPercentageBased(CGameObject* pObjec
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x0050B770
 int CEffectListHandler::OnApplyEffectModStyleTypeDamage(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
@@ -5338,6 +5338,10 @@ int CEffectListHandler::OnRemoveEffectModStyleTypeDamage(CGameObject* pObject, C
     return DELETE_EFFECT;
 }
 
+// Columns of releasepowerups.2da
+#define RELEASEPOWERUPS_COLUMN_DURATION         1
+#define RELEASEPOWERUPS_COLUMN_PERIOD           2
+
 // PC 0x0050B960
 int CEffectListHandler::OnApplyEffectReleasePowerUp(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
@@ -5371,11 +5375,12 @@ int CEffectListHandler::OnApplyEffectReleasePowerUp(CGameObject* pObject, CGameE
     }
     return nResult;
 }
-//
-//
-//
-//
-//
+
+// How far in front of the creator a released power up lands
+#define RELEASEPOWERUP_DROP_DISTANCE            1.5f
+
+// The column of releasepowerups.2da with the item dropped
+#define RELEASEPOWERUPS_COLUMN_POWERUP          3
 
 // PC 0x0050BA40
 int CEffectListHandler::OnPulseEffectReleasePowerUp(CGameObject* pObject, CGameEffect* pEffect)
@@ -5643,6 +5648,9 @@ int CEffectListHandler::OnRemoveEffectUnblockable(CGameObject* pObject, CGameEff
     return DELETE_EFFECT;
 }
 
+// Stats statshield.2da shields, one column each from the first
+#define STATSHIELD_NUM_STATS                    4
+
 // PC 0x0050C510
 int CEffectListHandler::OnApplyEffectStatShield(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
@@ -5671,160 +5679,6 @@ int CEffectListHandler::OnApplyEffectStatShield(CGameObject* pObject, CGameEffec
         nResult = STORE_EFFECT;
     }
     return nResult;
-}
-
-// PC 0x0050CF70
-int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
-{
-    if (!pObject || !pObject->AsCCreature() || !pEffect)
-    {
-        return DELETE_EFFECT;
-    }
-    C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_STATMODIFY);
-    int nRow = pEffect->GetRowIndex();
-    CCreature* pCreature = pObject->AsCCreature();
-    BOOL bUnblockable;
-    if (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL)
-    {
-        bUnblockable = TRUE;
-    }
-    else
-    {
-        bUnblockable = FALSE;
-    }
-    int bScaled = 0;
-    pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_SCALED, &bScaled);
-    int bDamage = 0;
-    pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_DAMAGE, &bDamage);
-    int nFloaty = 0;
-    pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_FLOATY, &nFloaty);
-    int bAnimation = 0;
-    pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_ANIMATION, &bAnimation);
-    int bDamagedEvent = 0;
-    pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_DAMAGEDEVENT, &bDamagedEvent);
-    BOOL bAnimationPlayed = FALSE;
-    BOOL bEventSent = FALSE;
-    for (int nStat = 0; nStat < STATMODIFY_NUM_STATS; nStat++)
-    {
-        float fAmount = 0.0f;
-        int bAbsorbed = FALSE;
-        pTable->GetFLOATEntry(nRow, STATMODIFY_COLUMN_HEALTH + nStat, &fAmount);
-        if (fAmount != 0.0f)
-        {
-            if (bScaled > 0)
-            {
-                fAmount *= pEffect->GetInteger(0);
-                if (pEffect->GetFloat(0) != 0.0f)
-                {
-                    fAmount *= pEffect->GetFloat(0);
-                }
-            }
-            float fModified = fAmount;
-            if (bDamage)
-            {
-                fModified = pCreature->ModifyDamageTaken(nStat, fAmount, pEffect->GetSpellId(), pEffect->m_oidCreator, pEffect->GetSubType() == EFFECT_SUBTYPE_SUPERNATURAL, bUnblockable, bAbsorbed);
-            }
-            if (nFloaty > 0)
-            {
-                if (CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->m_oidSelf))
-                {
-                    CExoString sText;
-                    STR_RES strRes;
-                    sText.Format("%d", (int)fModified);
-                    if (pCreature->GetBit(GAMEOBJECT_BIT_PLOT))
-                    {
-                        g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_IMMUNE, strRes, 0, TRUE, TRUE);
-                        sText = strRes.m_sString;
-                        nFloaty = FLOATY_TYPE_IMMUNE;
-                    }
-                    else if (pCreature->GetStatus(STATUS_BLOCKING))
-                    {
-                        if (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL)
-                        {
-                            if (pEffect->GetInteger(5) == 0)
-                            {
-                                g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
-                                g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_UNBLOCKABLE, strRes, 0, TRUE, TRUE);
-                                sText = strRes.m_sString;
-                                nFloaty = FLOATY_TYPE_UNBLOCKABLE;
-                            }
-                        }
-                        else if (fModified > 0.0f)
-                        {
-                            g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
-                            g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_BLOCKED_PART, strRes, 0, TRUE, TRUE);
-                            sText = strRes.m_sString;
-                        }
-                        else
-                        {
-                            g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
-                            g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_BLOCKED, strRes, 0, TRUE, TRUE);
-                            sText = strRes.m_sString;
-                        }
-                    }
-                    else if (fAmount != 0.0f && fModified == 0.0f && bAbsorbed && (!pCreature->GetStatus(STATUS_BLOCKING) || (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL)))
-                    {
-                        g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
-                        g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_ABSORBED, strRes, 0, TRUE, TRUE);
-                        sText = strRes.m_sString;
-                    }
-                    if (g_nShowFloaties > 0)
-                    {
-                    if (CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->m_oidSelf))
-                    {
-                            CFloatyManager().CreateFloatyTextFireAndForget(pCreature, nFloaty, sText);
-                    }
-                    }
-                }
-            }
-            pCreature->ModifyStat(nStat, bDamage ? -fModified : fModified);
-            if (!pCreature->GetStatus(STATUS_KNOCKED_DOWN))
-            {
-                if (bDamage)
-                {
-                    pCreature->SetLastDamageAmount(nStat, -(int)fModified);
-                    pCreature->m_nLastHitStyle = pEffect->GetSpellId();
-                    if (bDamagedEvent > 0 && !bEventSent)
-                    {
-                        CScriptEvent* pEvent = new CScriptEvent;
-                        pEvent->m_nType = SCRIPTEVENT_TYPE_DAMAGED;
-                        pEvent->SetObjectID(0, pEffect->m_oidCreator.m_nId);
-                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pEffect->m_oidCreator, pCreature->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-                        bEventSent = TRUE;
-                    }
-                }
-                if (bAnimation > 0 && !bAnimationPlayed)
-                {
-                    int nType = -1;
-                    int nAnimation = 1;
-                    CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidCreator);
-                    BOOL bReaction = FALSE;
-                    if (pCreator && pCreator->m_nCutsceneMove != -1)
-                    {
-                        CCutsceneStyleMove* pMove = g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->GetCutsceneMove(pCreator->m_nCutsceneMove);
-                        if (pMove->m_nReactionAnim > 0)
-                        {
-                            nAnimation = pMove->m_nReactionAnim;
-                            nType = 1;
-                            pMove->m_bReactionPlayed = TRUE;
-                            bReaction = TRUE;
-                        }
-                    }
-                    if (!bReaction)
-                    {
-                        pCreature->ResolveDamageAnimation((int)fModified, pEffect->GetInteger(1), pEffect->GetInteger(2), pEffect->GetInteger(3), &nType, &nAnimation);
-                    }
-                    if (!pCreature->GetStatus(STATUS_NO_DAMAGE_ANIMATION))
-                    {
-                        pCreature->SetStatus(STATUS_DAMAGE_REACTION, TRUE, -1, 2.0f);
-                        pCreature->m_pCombatAnimation->PlayDamageAnimation(nAnimation, nType, (int)fModified, FALSE);
-                    }
-                    bAnimationPlayed = TRUE;
-                }
-            }
-        }
-    }
-    return DELETE_EFFECT;
 }
 
 // PC 0x0050C660
@@ -5872,8 +5726,6 @@ int CEffectListHandler::OnApplyEffectTimeStop(CGameObject* pObject, CGameEffect*
     }
     return nResult;
 }
-
-
 
 // PC 0x0050C8A0
 int CEffectListHandler::OnRemoveEffectTimeStop(CGameObject* pObject, CGameEffect* pEffect)
@@ -5993,6 +5845,7 @@ int CEffectListHandler::OnRemoveEffectAddFocusPacket(CGameObject* pObject, CGame
 {
     return DELETE_EFFECT;
 }
+
 // PC 0x0050CD30
 int CEffectListHandler::OnApplyEffectAddFocusDamageBonus(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {

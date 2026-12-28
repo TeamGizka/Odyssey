@@ -80,12 +80,6 @@
 // The fade of the voice over a conversation stops
 #define CONVERSATION_VO_FADE_TIME       331
 
-//
-//
-//
-//
-//
-
 // PC 0x004D8F70
 CAIActionNode::CAIActionNode()
 {
@@ -578,17 +572,6 @@ void CGameObject_AI::AddActionNodeParameter(CAIActionNode* pNode, unsigned long 
     }
 }
 
-void CGameObject_AI::TestActionList()
-{
-    CExoLinkedListNode* pPos = m_lActionQueue.GetHeadPos();
-    if (m_lActionQueue.GetHead() != NULL)
-    {
-        while (m_lActionQueue.GetNext(pPos) != NULL)
-        {
-        }
-    }
-}
-
 // PC 0x004DA670
 void CGameObject_AI::AddActionToFront(
     unsigned long nActionType, unsigned short nGroupId,
@@ -686,6 +669,17 @@ void CGameObject_AI::AddActionToFront(
     TestActionList();
 }
 
+void CGameObject_AI::TestActionList()
+{
+    CExoLinkedListNode* pPos = m_lActionQueue.GetHeadPos();
+    if (m_lActionQueue.GetHead() != NULL)
+    {
+        while (m_lActionQueue.GetNext(pPos) != NULL)
+        {
+        }
+    }
+}
+
 // PC 0x004D95A0
 int CGameObject_AI::GetCurrentActionId()
 {
@@ -695,6 +689,16 @@ int CGameObject_AI::GetCurrentActionId()
         nActionId = ((CAIActionNode*)m_lActionQueue.GetHead())->m_nActionId;
     }
     return nActionId;
+}
+
+int CGameObject_AI::TerminateAISliceAfterAction(unsigned long nAction)
+{
+    if (nAction == ACTION_JUMPTOPOINT || nAction == ACTION_JUMPTOOBJECT ||
+        nAction == ACTION_MOVETOPOINT || nAction == ACTION_DRIVE)
+    {
+        return TRUE;
+    }
+    return FALSE;
 }
 
 //
@@ -834,15 +838,11 @@ int CGameObject_AI::GetCurrentActionId()
 //
 //
 //
-int CGameObject_AI::TerminateAISliceAfterAction(unsigned long nAction)
-{
-    if (nAction == ACTION_JUMPTOPOINT || nAction == ACTION_JUMPTOOBJECT ||
-        nAction == ACTION_MOVETOPOINT || nAction == ACTION_DRIVE)
-    {
-        return TRUE;
-    }
-    return FALSE;
-}
+//
+//
+//
+//
+//
 
 // PC 0x004DF450
 void CGameObject_AI::RunActions(unsigned long nCalendarDay, unsigned long nTimeOfDay, unsigned __int64 nTimeAvailable)
@@ -1169,6 +1169,195 @@ void CGameObject_AI::RunActions(unsigned long nCalendarDay, unsigned long nTimeO
     }
 }
 
+// PC 0x004DDB70
+BOOL CGameObject_AI::CancelAction(unsigned short nGroupId)
+{
+    CAIActionNode* pNode = (CAIActionNode*)m_lActionQueue.GetHead();
+    CExoLinkedListNode* pPos = m_lActionQueue.GetHeadPos();
+    BOOL bCancelled = FALSE;
+    while (pNode != NULL)
+    {
+        if (pNode->m_nGroupId == nGroupId)
+        {
+            CExoLinkedListNode* pCurrent = pPos;
+            pNode = (CAIActionNode*)m_lActionQueue.GetNext(pPos);
+            CAIActionNode* pCancel = (CAIActionNode*)m_lActionQueue.GetAtPos(pCurrent);
+            if (ClearAction(pCancel, pCancel == m_lActionQueue.GetHead()) == TRUE)
+            {
+                CAIActionNode* pRemoved = (CAIActionNode*)m_lActionQueue.Remove(pCurrent);
+                if (pRemoved)
+                {
+                    delete pRemoved;
+                }
+                bCancelled = TRUE;
+            }
+        }
+        else
+        {
+            pNode = (CAIActionNode*)m_lActionQueue.GetNext(pPos);
+        }
+    }
+    return bCancelled;
+}
+
+// PC 0x004DA860
+BOOL CGameObject_AI::ClearAction(CAIActionNode* pNode, int bForceClear)
+{
+    if (!pNode->m_bInterruptable)
+    {
+        return FALSE;
+    }
+    switch (pNode->m_nActionId)
+    {
+    case ACTION_DRIVE:
+        if (m_pParent->AsCPlayerCreature())
+        {
+            m_pParent->AsCPlayerCreature()->m_nDriveState = PLAYER_DRIVE_STOPPED;
+        }
+        break;
+    case ACTION_MOVETOPOINT:
+        if (m_pParent->AsCCreature())
+        {
+            g_pAppBase->GetCampaign()->m_pPathEngine->ResetCreatureCosts();
+            g_pAppBase->m_pCampaign->m_pPathEngine->ClearPathInfo(&m_pParent->AsCCreature()->m_cPathInfo);
+            m_pParent->AsCCreature()->SetAnimation(ANIMATION_PAUSE, 1.0f, 0, 0, NULL);
+        }
+        break;
+    case ACTION_PLAYANIMATION:
+        if (m_pParent->AsCCreature())
+        {
+            m_pParent->AsCCreature()->SetAnimation(ANIMATION_STOP_PLAYED, 1.0f, 0, 0, NULL);
+        }
+        break;
+    case ACTION_SETFACING:
+        if (m_pParent->AsCCreature())
+        {
+            CGameObject* pParent = m_pParent;
+            CCreature* pCreature = pParent->AsCCreature();
+            pParent->AsCCreature()->SetOrientation(pCreature->m_cPositional.m_vOrientation, TRUE, FALSE, 360.0f);
+        }
+        break;
+    }
+    if (GetLockOnTarget() != CObjectId::INVALID_ID)
+    {
+        VM_DEBUG_PRINTF("ORIENTATION LOCK: ClearAction unlock %x (was %x)\n", m_pParent->m_oidSelf.m_nId, GetLockOnTarget().m_nId);
+        SetLockOrientationToObject(CObjectId::INVALID_ID);
+    }
+    if (bForceClear == TRUE)
+    {
+        m_nStartActionCalendarDay = 0;
+        m_nStartActionTimeOfDay = 0;
+    }
+    return TRUE;
+}
+
+// PC 0x004DAA30
+void CGameObject_AI::ClearAllActions()
+{
+    if (m_bAIActive == TRUE)
+    {
+        VM_DEBUG_PRINTF("ClearAllActions %s\n", GetParent()->m_sTag.CStr());
+        CExoLinkedListNode* pPos = m_lActionQueue.GetHeadPos();
+        while (pPos != NULL)
+        {
+            CAIActionNode* pNode = (CAIActionNode*)m_lActionQueue.GetAtPos(pPos);
+            CExoLinkedListNode* pCurrent = pPos;
+            m_lActionQueue.GetNext(pPos);
+            if (ClearAction(pNode, pNode == m_lActionQueue.GetHead()) == TRUE)
+            {
+                CAIActionNode* pRemoved = (CAIActionNode*)m_lActionQueue.Remove(pCurrent);
+                if (pRemoved)
+                {
+                    delete pRemoved;
+                }
+            }
+        }
+    }
+}
+
+// PC 0x004D95C0
+void CGameObject_AI::SetLockOrientationToObject(unsigned long oidTarget)
+{
+    CGameObject* pTarget;
+    if (oidTarget != CObjectId::INVALID_ID && oidTarget != m_pParent->m_oidSelf.m_nId &&
+        (pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget)) != NULL &&
+        pTarget->IsActive() && m_pParent->AsCCreature() && pTarget->GetPositional())
+    {
+        if (!m_pParent->AsCCreature()->LookAt(oidTarget, 1000.0f, FALSE))
+        {
+            Vector vDirection = pTarget->GetPosition() - m_pParent->GetPosition();
+            vDirection.m_fZ = 0.0f;
+            vDirection = normalize(vDirection);
+            m_pParent->AsCCreature()->SetOrientation(vDirection, FALSE, FALSE, 15.0f);
+        }
+        m_oidLockOnTarget = oidTarget;
+    }
+    else
+    {
+        m_oidLockOnTarget = CObjectId::INVALID_ID;
+    }
+}
+
+// PC 0x004DFC20
+BOOL CGameObject_AI::AIUpdate()
+{
+    CWorldTimer* pWorldTimer = g_pAppBase->GetWorldTimer();
+    CExoString sScript;
+    unsigned __int64 nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+    unsigned long nCalendarDay;
+    unsigned long nTimeOfDay;
+    unsigned long nElapsedDays;
+    unsigned long nElapsed;
+    pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    pWorldTimer->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nLastUpdateCalendarDay, m_nLastUpdateTimeOfDay, &nElapsedDays, &nElapsed);
+    double fTimeFactor = m_fTimeFactor;
+    m_nAIUpdateDifference = (unsigned long)(fTimeFactor * nElapsed);
+    UpdateFloatingTextDuration();
+    // Tell a creature when the player comes into and goes out of its sight
+    if (!GetParent()->GetDead() && GetParent()->AsCCreature() && !GetParent()->AsCPlayerCreature())
+    {
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        if (!GetParent()->GetArea() || GetParent()->GetArea() != pPlayer->GetArea())
+        {
+            if (GetParent()->AsCCreature()->m_cAI.m_bPlayerVisible)
+            {
+                GetParent()->AsCCreature()->m_cAI.m_bPlayerVisible = FALSE;
+                CScriptEvent* pScriptEvent = new CScriptEvent();
+                pScriptEvent->m_nType = SCRIPTEVENT_TYPE_PLAYERNOTVISIBLE;
+                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, OBJECT_INVALID, GetParent()->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+            }
+        }
+        else if (GetParent()->GetArea()->ClearLineOfSight(GetParent()->GetPosition(), pPlayer->GetPosition(), NULL) &&
+                 !GetParent()->AsCCreature()->m_cAI.m_bPlayerVisible)
+        {
+            GetParent()->AsCCreature()->m_cAI.m_bPlayerVisible = TRUE;
+            CScriptEvent* pScriptEvent = new CScriptEvent();
+            pScriptEvent->m_nType = SCRIPTEVENT_TYPE_PLAYERVISIBLE;
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, OBJECT_INVALID, GetParent()->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+        }
+    }
+
+    GetParent()->AIUpdate();
+
+    if (!GetParent()->m_oidSelf.GetDeleted())
+    {
+        if (nElapsed >= AI_HEARTBEAT_INTERVAL)
+        {
+            if (!GetParent()->GetDead())
+            {
+                sScript = GetHeartbeatScriptName();
+                if (!sScript.IsEmpty())
+                {
+                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetParent()->m_oidSelf.GetId(), 1);
+                }
+            }
+            pWorldTimer->AddWorldTimes(0, AI_HEARTBEAT_INTERVAL * (nElapsed / AI_HEARTBEAT_INTERVAL), m_nLastUpdateCalendarDay, m_nLastUpdateTimeOfDay, &m_nLastUpdateCalendarDay, &m_nLastUpdateTimeOfDay);
+        }
+        RunActions(nCalendarDay, nTimeOfDay, nStartTime);
+    }
+    return FALSE;
+}
+
 // PC 0x004DAAE0
 unsigned long CGameObject_AI::AIActionCloseDoor(CAIActionNode* pNode)
 {
@@ -1220,29 +1409,6 @@ unsigned long CGameObject_AI::AIActionDoCommand(CAIActionNode* pNode)
     pVirtualMachine->RunScriptSituation((CVirtualMachineScript*)pNode->m_apParam[0], m_pParent->m_oidSelf.m_nId, 1);
     pNode->m_apParam[0] = NULL;
     return CGameObject::ACTION_COMPLETE;
-}
-
-// PC 0x004D95C0
-void CGameObject_AI::SetLockOrientationToObject(unsigned long oidTarget)
-{
-    CGameObject* pTarget;
-    if (oidTarget != CObjectId::INVALID_ID && oidTarget != m_pParent->m_oidSelf.m_nId &&
-        (pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget)) != NULL &&
-        pTarget->IsActive() && m_pParent->AsCCreature() && pTarget->GetPositional())
-    {
-        if (!m_pParent->AsCCreature()->LookAt(oidTarget, 1000.0f, FALSE))
-        {
-            Vector vDirection = pTarget->GetPosition() - m_pParent->GetPosition();
-            vDirection.m_fZ = 0.0f;
-            vDirection = normalize(vDirection);
-            m_pParent->AsCCreature()->SetOrientation(vDirection, FALSE, FALSE, 15.0f);
-        }
-        m_oidLockOnTarget = oidTarget;
-    }
-    else
-    {
-        m_oidLockOnTarget = CObjectId::INVALID_ID;
-    }
 }
 
 // PC 0x004DAE40
@@ -1598,13 +1764,6 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
     }
     return CGameObject::ACTION_COMPLETE;
 }
-
-
-
-
-
-
-
 
 // PC 0x004D9750
 unsigned long CGameObject_AI::AIActionPauseConversation(CAIActionNode* pNode)
@@ -2262,166 +2421,7 @@ unsigned long CGameObject_AI::AIActionPauseConversation(CAIActionNode* pNode)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x004DC880
 unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
 {
@@ -2535,12 +2535,6 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
     return CGameObject::ACTION_COMPLETE;
 }
 
-
-
-
-
-
-
 // PC 0x004D97E0
 unsigned long CGameObject_AI::AIActionPlaySound(CAIActionNode* pNode)
 {
@@ -2603,6 +2597,7 @@ unsigned long CGameObject_AI::AIActionResumeConversation(CAIActionNode* pNode)
     }
     return CGameObject::ACTION_COMPLETE;
 }
+
 // PC 0x004DE150
 unsigned long CGameObject_AI::AIActionSpeakStrRef(CAIActionNode* pNode)
 {
@@ -2619,6 +2614,7 @@ unsigned long CGameObject_AI::AIActionSpeakStrRef(CAIActionNode* pNode)
     }
     return CGameObject::ACTION_COMPLETE;
 }
+
 // PC 0x004DE260
 unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
 {
@@ -2764,6 +2760,7 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, nDelay, GetParent()->GetId(), oidTarget, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
     return CGameObject::ACTION_COMPLETE;
 }
+
 // PC 0x004D99A0
 unsigned long CGameObject_AI::AIActionTakeItem(CAIActionNode* pNode)
 {
@@ -2784,6 +2781,7 @@ unsigned long CGameObject_AI::AIActionTakeItem(CAIActionNode* pNode)
     m_pParent->GetCGameObject_Inventory()->AddItem(nItemId, 1, FALSE);
     return CGameObject::ACTION_COMPLETE;
 }
+
 // PC 0x004D9AB0
 unsigned long CGameObject_AI::AIActionWait(CAIActionNode* pNode)
 {
@@ -2813,194 +2811,17 @@ unsigned long CGameObject_AI::AIActionWait(CAIActionNode* pNode)
     m_nPlayerReplyAnimation = 0;
     return CGameObject::ACTION_COMPLETE;
 }
-// PC 0x004DA860
-BOOL CGameObject_AI::ClearAction(CAIActionNode* pNode, int bForceClear)
-{
-    if (!pNode->m_bInterruptable)
-    {
-        return FALSE;
-    }
-    switch (pNode->m_nActionId)
-    {
-    case ACTION_DRIVE:
-        if (m_pParent->AsCPlayerCreature())
-        {
-            m_pParent->AsCPlayerCreature()->m_nDriveState = PLAYER_DRIVE_STOPPED;
-        }
-        break;
-    case ACTION_MOVETOPOINT:
-        if (m_pParent->AsCCreature())
-        {
-            g_pAppBase->GetCampaign()->m_pPathEngine->ResetCreatureCosts();
-            g_pAppBase->m_pCampaign->m_pPathEngine->ClearPathInfo(&m_pParent->AsCCreature()->m_cPathInfo);
-            m_pParent->AsCCreature()->SetAnimation(ANIMATION_PAUSE, 1.0f, 0, 0, NULL);
-        }
-        break;
-    case ACTION_PLAYANIMATION:
-        if (m_pParent->AsCCreature())
-        {
-            m_pParent->AsCCreature()->SetAnimation(ANIMATION_STOP_PLAYED, 1.0f, 0, 0, NULL);
-        }
-        break;
-    case ACTION_SETFACING:
-        if (m_pParent->AsCCreature())
-        {
-            CGameObject* pParent = m_pParent;
-            CCreature* pCreature = pParent->AsCCreature();
-            pParent->AsCCreature()->SetOrientation(pCreature->m_cPositional.m_vOrientation, TRUE, FALSE, 360.0f);
-        }
-        break;
-    }
-    if (GetLockOnTarget() != CObjectId::INVALID_ID)
-    {
-        VM_DEBUG_PRINTF("ORIENTATION LOCK: ClearAction unlock %x (was %x)\n", m_pParent->m_oidSelf.m_nId, GetLockOnTarget().m_nId);
-        SetLockOrientationToObject(CObjectId::INVALID_ID);
-    }
-    if (bForceClear == TRUE)
-    {
-        m_nStartActionCalendarDay = 0;
-        m_nStartActionTimeOfDay = 0;
-    }
-    return TRUE;
-}
-// PC 0x004DDB70
-BOOL CGameObject_AI::CancelAction(unsigned short nGroupId)
-{
-    CAIActionNode* pNode = (CAIActionNode*)m_lActionQueue.GetHead();
-    CExoLinkedListNode* pPos = m_lActionQueue.GetHeadPos();
-    BOOL bCancelled = FALSE;
-    while (pNode != NULL)
-    {
-        if (pNode->m_nGroupId == nGroupId)
-        {
-            CExoLinkedListNode* pCurrent = pPos;
-            pNode = (CAIActionNode*)m_lActionQueue.GetNext(pPos);
-            CAIActionNode* pCancel = (CAIActionNode*)m_lActionQueue.GetAtPos(pCurrent);
-            if (ClearAction(pCancel, pCancel == m_lActionQueue.GetHead()) == TRUE)
-            {
-                CAIActionNode* pRemoved = (CAIActionNode*)m_lActionQueue.Remove(pCurrent);
-                if (pRemoved)
-                {
-                    delete pRemoved;
-                }
-                bCancelled = TRUE;
-            }
-        }
-        else
-        {
-            pNode = (CAIActionNode*)m_lActionQueue.GetNext(pPos);
-        }
-    }
-    return bCancelled;
-}
-// PC 0x004DAA30
-void CGameObject_AI::ClearAllActions()
-{
-    if (m_bAIActive == TRUE)
-    {
-        VM_DEBUG_PRINTF("ClearAllActions %s\n", GetParent()->m_sTag.CStr());
-        CExoLinkedListNode* pPos = m_lActionQueue.GetHeadPos();
-        while (pPos != NULL)
-        {
-            CAIActionNode* pNode = (CAIActionNode*)m_lActionQueue.GetAtPos(pPos);
-            CExoLinkedListNode* pCurrent = pPos;
-            m_lActionQueue.GetNext(pPos);
-            if (ClearAction(pNode, pNode == m_lActionQueue.GetHead()) == TRUE)
-            {
-                CAIActionNode* pRemoved = (CAIActionNode*)m_lActionQueue.Remove(pCurrent);
-                if (pRemoved)
-                {
-                    delete pRemoved;
-                }
-            }
-        }
-    }
-}
-// PC 0x004DFC20
-BOOL CGameObject_AI::AIUpdate()
-{
-    CWorldTimer* pWorldTimer = g_pAppBase->GetWorldTimer();
-    CExoString sScript;
-    unsigned __int64 nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
-    unsigned long nCalendarDay;
-    unsigned long nTimeOfDay;
-    unsigned long nElapsedDays;
-    unsigned long nElapsed;
-    pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    pWorldTimer->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nLastUpdateCalendarDay, m_nLastUpdateTimeOfDay, &nElapsedDays, &nElapsed);
-    double fTimeFactor = m_fTimeFactor;
-    m_nAIUpdateDifference = (unsigned long)(fTimeFactor * nElapsed);
-    UpdateFloatingTextDuration();
-    // Tell a creature when the player comes into and goes out of its sight
-    if (!GetParent()->GetDead() && GetParent()->AsCCreature() && !GetParent()->AsCPlayerCreature())
-    {
-        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if (!GetParent()->GetArea() || GetParent()->GetArea() != pPlayer->GetArea())
-        {
-            if (GetParent()->AsCCreature()->m_cAI.m_bPlayerVisible)
-            {
-                GetParent()->AsCCreature()->m_cAI.m_bPlayerVisible = FALSE;
-                CScriptEvent* pScriptEvent = new CScriptEvent();
-                pScriptEvent->m_nType = SCRIPTEVENT_TYPE_PLAYERNOTVISIBLE;
-                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, OBJECT_INVALID, GetParent()->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
-            }
-        }
-        else if (GetParent()->GetArea()->ClearLineOfSight(GetParent()->GetPosition(), pPlayer->GetPosition(), NULL) &&
-                 !GetParent()->AsCCreature()->m_cAI.m_bPlayerVisible)
-        {
-            GetParent()->AsCCreature()->m_cAI.m_bPlayerVisible = TRUE;
-            CScriptEvent* pScriptEvent = new CScriptEvent();
-            pScriptEvent->m_nType = SCRIPTEVENT_TYPE_PLAYERVISIBLE;
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, OBJECT_INVALID, GetParent()->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
-        }
-    }
 
-    GetParent()->AIUpdate();
-
-    if (!GetParent()->m_oidSelf.GetDeleted())
-    {
-        if (nElapsed >= AI_HEARTBEAT_INTERVAL)
-        {
-            if (!GetParent()->GetDead())
-            {
-                sScript = GetHeartbeatScriptName();
-                if (!sScript.IsEmpty())
-                {
-                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetParent()->m_oidSelf.GetId(), 1);
-                }
-            }
-            pWorldTimer->AddWorldTimes(0, AI_HEARTBEAT_INTERVAL * (nElapsed / AI_HEARTBEAT_INTERVAL), m_nLastUpdateCalendarDay, m_nLastUpdateTimeOfDay, &m_nLastUpdateCalendarDay, &m_nLastUpdateTimeOfDay);
-        }
-        RunActions(nCalendarDay, nTimeOfDay, nStartTime);
-    }
-    return FALSE;
-}
-// PC 0x004DA2B0
-void CGameObject_AI::UpdateFloatingTextDuration()
+// PC 0x004D9BA0
+void CGameObject_AI::ActivateAI()
 {
-    if (m_nFloatingTextCalendarDay == (unsigned long)-1 && m_nFloatingTextTimeOfDay == (unsigned long)-1 && !m_cVoiceCue.m_bPlaying)
-    {
-        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT) &&
-            ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker == m_pParent->m_oidSelf.m_nId)
-        {
-            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
-        }
-    }
-    else
-    {
-        unsigned long nCalendarDay;
-        unsigned long nTimeOfDay;
-        g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-        if (g_pAppBase->GetWorldTimer()->CompareWorldTimes(nCalendarDay, nTimeOfDay, m_nFloatingTextCalendarDay, m_nFloatingTextTimeOfDay) >= 0)
-        {
-            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT) &&
-                ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker == m_pParent->m_oidSelf.m_nId)
-            {
-                g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
-            }
-        }
-    }
+    CAIMaster* pAIMaster = g_pAppBase->GetAIMaster();
+    pAIMaster->AddObject(GetParent(), GetAILevel());
+    CScriptEvent* pScriptEvent = new CScriptEvent();
+    pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ACTIVATED;
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, OBJECT_INVALID, GetParent()->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
 }
+
 // PC 0x004D9C50
 CExoString CGameObject_AI::GetHeartbeatScriptName()
 {
@@ -3011,46 +2832,7 @@ CExoString CGameObject_AI::GetHeartbeatScriptName()
     }
     return CExoString();
 }
-// PC 0x004DCFB0
-BOOL CGameObject_AI::StopConversation()
-{
-    if (m_pParent->AsCCreature())
-    {
-        CGameObject* pParent = m_pParent;
-        if (pParent->GetCGameObject_AI())
-        {
-            pParent->GetCGameObject_AI()->SetLockOrientationToObject(OBJECT_INVALID);
-        }
-    }
 
-    if (m_oidConversationOwner == OBJECT_INVALID)
-    {
-        return FALSE;
-    }
-    if (m_oidConversationOwner != m_pParent->m_oidSelf.m_nId)
-    {
-        CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner);
-        if (pOwner)
-        {
-            pOwner->AI_RemoveObjectFromConversation(m_pParent->m_oidSelf.m_nId);
-            m_oidConversationOwner = OBJECT_INVALID;
-        }
-        return TRUE;
-    }
-    if (m_pConversation == NULL)
-    {
-        return FALSE;
-    }
-    m_pConversation->RunEndConversationScript(m_pParent);
-    m_nConversationEntry = 0;
-    m_nConversationReply = 0;
-    m_nConversationState = -1;
-    m_bConversationPaused = FALSE;
-    m_bInConversation = FALSE;
-    delete m_pConversation;
-    m_pConversation = NULL;
-    return TRUE;
-}
 // PC 0x004D9CA0
 CResRef CGameObject_AI::GetConversationResref()
 {
@@ -3066,15 +2848,7 @@ CResRef CGameObject_AI::GetConversationResref()
     }
     return cConversation;
 }
-// PC 0x004D9BA0
-void CGameObject_AI::ActivateAI()
-{
-    CAIMaster* pAIMaster = g_pAppBase->GetAIMaster();
-    pAIMaster->AddObject(GetParent(), GetAILevel());
-    CScriptEvent* pScriptEvent = new CScriptEvent();
-    pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ACTIVATED;
-    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, OBJECT_INVALID, GetParent()->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
-}
+
 // PC 0x004DEBA0
 void CGameObject_AI::DeactivateAI()
 {
@@ -3087,6 +2861,7 @@ void CGameObject_AI::DeactivateAI()
     StopConversation();
     g_pAppBase->GetAIMaster()->RemoveObject(m_pParent);
 }
+
 // PC 0x004D9D80
 void CGameObject_AI::SetConversationDelay(float fDelay, unsigned long oidSpeaker)
 {
@@ -3111,6 +2886,7 @@ void CGameObject_AI::SetConversationDelay(float fDelay, unsigned long oidSpeaker
         g_pAppBase->GetWorldTimer()->AddWorldTimes(nCalendarDay, nTimeOfDay, nDelayDays, nDelayTime + 1, (unsigned long*)&m_nConversationEntry, (unsigned long*)&m_nConversationReply);
     }
 }
+
 // PC 0x004D9E50
 BOOL CGameObject_AI::GetConversationDelay()
 {
@@ -3141,6 +2917,7 @@ BOOL CGameObject_AI::GetConversationDelay()
     }
     return bPlaying;
 }
+
 // PC 0x004D9F50
 BOOL CGameObject_AI::GetConversationAlienVOSkip()
 {
@@ -3153,6 +2930,264 @@ BOOL CGameObject_AI::GetConversationAlienVOSkip()
     }
     return FALSE;
 }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x004DCC20
 BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& cDialog, int bPlayHello, int bWideScreen)
 {
@@ -3177,41 +3212,6 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     {
         bPlayHello = FALSE;
     }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
     if (cDialog == "")
     {
@@ -3288,8 +3288,325 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     }
     return bResult;
 }
+
+// PC 0x004DA1D0
+void CGameObject_AI::SetConversationOwner(unsigned long oidOwner)
+{
+    m_oidConversationOwner = oidOwner;
+}
+
+// PC 0x004DEC10
+BOOL CGameObject_AI::RunConversationOneLiner(const CExoString& sConversation, unsigned long oidListener, int bVisible)
+{
+    CConversation cConversation;
+    CExoLocString lsText;
+    CExoString sVoiceOver;
+    CExoString sScriptEntry;
+    CExoString sScript;
+    unsigned char nGender = 0;
+    CResGFF* pGFF = new CResGFF(RESTYPE_DLG, "DLG ", sConversation);
+    if (!pGFF->m_bLoaded)
+    {
+        delete pGFF;
+        return FALSE;
+    }
+    if (!cConversation.LoadConversation(pGFF, FALSE))
+    {
+        delete pGFF;
+        return FALSE;
+    }
+    BOOL bHasPlayer = m_pConversation ? m_pConversation->HasPlayer() : FALSE;
+    if (bHasPlayer)
+    {
+        delete pGFF;
+        return FALSE;
+    }
+    delete pGFF;
+
+    CConversation* pPrevious = m_pConversation;
+    m_pConversation = &cConversation;
+    cConversation.m_oidConversationOwner = m_pParent->m_oidSelf.m_nId;
+    unsigned long oidSpeaker;
+    CConversationAnimation* pAnimations;
+    unsigned long nAnimations;
+    if (cConversation.GetStartEntryOneLiner(m_pParent, oidSpeaker, lsText, sVoiceOver, sScriptEntry, sScript, &pAnimations, nAnimations))
+    {
+        CGameObject* pListener = g_pAppBase->GetCampaign()->GetGameObject(oidListener);
+        if (pListener)
+        {
+            nGender = pListener->GetGender();
+        }
+        CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker);
+        if (pSpeaker)
+        {
+            pSpeaker->SetConversationOwner(GetParent()->GetId().GetId());
+            if (!lsText.IsEmpty())
+            {
+                g_pAppBase->GetCampaign()->AddConversationString(pSpeaker->GetFullName(), lsText, sConversation);
+            }
+            for (unsigned long i = 0; i < nAnimations; i++)
+            {
+                CGameObject* pObject = cConversation.GetObject(GetParent(), pAnimations[i].m_nIndex, FALSE);
+                if (pObject && pObject->AsCCreature() && pObject->IsActive())
+                {
+                    if (pAnimations[i].m_nEmotion != CONVERSATION_EMOTION_NONE && pAnimations[i].m_nEmotion != pObject->GetAnimBase()->GetModel(255)->GetEmotionalState())
+                    {
+                        if (pAnimations[i].m_nAnimation == CONVERSATION_EMOTION_NONE)
+                        {
+                            pObject->AsCCreature()->SetEmotion((ECreatureEmotions)pAnimations[i].m_nEmotion, TRUE, 0.0f);
+                        }
+                        else
+                        {
+                            pObject->AsCCreature()->SetEmotion((ECreatureEmotions)pAnimations[i].m_nEmotion, FALSE, 0.0f);
+                        }
+                    }
+                    else if (pAnimations[i].m_nEmotion == CONVERSATION_EMOTION_NONE)
+                    {
+                        if (pAnimations[i].m_nAnimation == CONVERSATION_EMOTION_NONE)
+                        {
+                            pObject->AsCCreature()->SetEmotion(CREATURE_EMOTION_NONE, TRUE, 0.0f);
+                        }
+                        else
+                        {
+                            pObject->AsCCreature()->SetEmotion(CREATURE_EMOTION_NONE, FALSE, 0.0f);
+                        }
+                    }
+                }
+            }
+            float fDuration;
+            pSpeaker->DisplayFloatingText(lsText, oidListener, nGender, sVoiceOver, FALSE, fDuration, TRUE, !pSpeaker->AsCPlayerCreature(), TRUE, bVisible, TRUE);
+            cConversation.RunScript(GetParent(), sScriptEntry);
+            cConversation.RunScript(GetParent(), sScript);
+            if (pSpeaker->GetCGameObject_AI())
+            {
+                pSpeaker->GetCGameObject_AI()->m_oidConversationOwner = 0xFFFFFFFF;
+            }
+            g_pExoSound->UnacquireVOSoundBank(&m_pVOSoundBank);
+        }
+        m_pConversation = pPrevious;
+        return TRUE;
+    }
+    m_pConversation = pPrevious;
+    return FALSE;
+}
+
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x004D9FC0
+BOOL CGameObject_AI::SendConversationEntry(unsigned long nEntry, int bOneLiner)
+{
+    if (m_pConversation == NULL)
+    {
+        return FALSE;
+    }
+
+    if (m_bInConversation > 0 || GetConversationDelay())
+    {
+        EXOWARNING(!m_bConversationPaused, "Another conversation received while waiting to handle first conversation");
+        m_bConversationPaused = TRUE;
+        m_nConversationFlags = nEntry;
+    }
+    else if (!m_pConversation->SendConversationEntry(GetParent(), nEntry, bOneLiner) && m_pConversation)
+    {
+        m_pConversation->RunEndConversationScript(GetParent());
+        m_nConversationEntry = 0;
+        m_nConversationReply = 0;
+        m_nConversationState = -1;
+        m_bConversationPaused = FALSE;
+        delete m_pConversation;
+        m_pConversation = NULL;
+    }
+    return TRUE;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x004DA090
+BOOL CGameObject_AI::SendConversationReplies()
+{
+    if (m_pConversation == NULL)
+    {
+        return FALSE;
+    }
+
+    if (m_bInConversation > 0 || GetConversationDelay())
+    {
+        EXOWARNING(!m_bConversationPaused, "Another conversation response received while waiting to handle first conversation response");
+        m_bConversationPaused = TRUE;
+        m_nConversationFlags = -1;
+    }
+    else if (!m_pConversation->SendConversationReplies(GetParent()) && m_pConversation)
+    {
+        m_pConversation->RunEndConversationScript(GetParent());
+        m_nConversationEntry = 0;
+        m_nConversationReply = 0;
+        m_nConversationState = -1;
+        m_bConversationPaused = FALSE;
+        delete m_pConversation;
+        m_pConversation = NULL;
+    }
+    return TRUE;
+}
+
+// PC 0x004DA150
+BOOL CGameObject_AI::ReplyConversation(int nReply, unsigned long oidSpeaker, int bForce, unsigned long nFlags)
+{
+    if (m_pConversation == NULL)
+    {
+        return FALSE;
+    }
+
+    if (!m_pConversation->HandleReply(nReply, GetParent(), oidSpeaker, bForce, nFlags) && m_pConversation)
+    {
+        m_pConversation->RunEndConversationScript(GetParent());
+        m_nConversationEntry = 0;
+        m_nConversationReply = 0;
+        m_nConversationState = -1;
+        m_bConversationPaused = FALSE;
+        delete m_pConversation;
+        m_pConversation = NULL;
+    }
+    return TRUE;
+}
+
+// PC 0x004DF120
+BOOL CGameObject_AI::UpdateConversation()
+{
+    if (m_oidConversationOwner == OBJECT_INVALID)
+    {
+        return FALSE;
+    }
+
+    if (m_oidConversationOwner != GetParent()->m_oidSelf.m_nId)
+    {
+        CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner);
+        if (pOwner == NULL)
+        {
+            StopConversation();
+            return FALSE;
+        }
+        if (pOwner->GetArea() != GetParent()->GetArea())
+        {
+            StopConversation();
+            return FALSE;
+        }
+        return TRUE;
+    }
+
+    if (m_bInConversation > 0 || GetConversationDelay() || !m_bConversationPaused)
+    {
+        return TRUE;
+    }
+
+    m_bConversationPaused = FALSE;
+    if (m_nConversationFlags != -1)
+    {
+        return SendConversationEntry(m_nConversationFlags, FALSE);
+    }
+    return SendConversationReplies();
+}
+
+// PC 0x004DCFB0
+BOOL CGameObject_AI::StopConversation()
+{
+    if (m_pParent->AsCCreature())
+    {
+        CGameObject* pParent = m_pParent;
+        if (pParent->GetCGameObject_AI())
+        {
+            pParent->GetCGameObject_AI()->SetLockOrientationToObject(OBJECT_INVALID);
+        }
+    }
+
+    if (m_oidConversationOwner == OBJECT_INVALID)
+    {
+        return FALSE;
+    }
+    if (m_oidConversationOwner != m_pParent->m_oidSelf.m_nId)
+    {
+        CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner);
+        if (pOwner)
+        {
+            pOwner->AI_RemoveObjectFromConversation(m_pParent->m_oidSelf.m_nId);
+            m_oidConversationOwner = OBJECT_INVALID;
+        }
+        return TRUE;
+    }
+    if (m_pConversation == NULL)
+    {
+        return FALSE;
+    }
+    m_pConversation->RunEndConversationScript(m_pParent);
+    m_nConversationEntry = 0;
+    m_nConversationReply = 0;
+    m_nConversationState = -1;
+    m_bConversationPaused = FALSE;
+    m_bInConversation = FALSE;
+    delete m_pConversation;
+    m_pConversation = NULL;
+    return TRUE;
+}
+
+// PC 0x004DD080
+BOOL CGameObject_AI::RemoveObjectFromConversation(unsigned long oidObject)
+{
+    if (m_pConversation && m_pParent->m_oidSelf.m_nId != oidObject)
+    {
+        if ((!m_pConversation->HasPlayer() && m_pConversation->GetCurrentPlayer() == oidObject) ||
+            (m_pConversation->HasPlayer() && !m_pConversation->RemovePlayer(oidObject)))
+        {
+            return StopConversation();
+        }
+        return TRUE;
+    }
+    return FALSE;
+}
 
 // PC 0x004DD0E0
 void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, int bQueue, float& fDuration, int bShowPanel, int bBark, int bSkippable, int bVisible, int bAutoSkip)
@@ -3410,264 +3727,6 @@ void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidL
     }
     SetFloatingTextDuration(fDuration);
 }
-// PC 0x004DA1D0
-void CGameObject_AI::SetConversationOwner(unsigned long oidOwner)
-{
-    m_oidConversationOwner = oidOwner;
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x004D9FC0
-BOOL CGameObject_AI::SendConversationEntry(unsigned long nEntry, int bOneLiner)
-{
-    if (m_pConversation == NULL)
-    {
-        return FALSE;
-    }
-
-    if (m_bInConversation > 0 || GetConversationDelay())
-    {
-        EXOWARNING(!m_bConversationPaused, "Another conversation received while waiting to handle first conversation");
-        m_bConversationPaused = TRUE;
-        m_nConversationFlags = nEntry;
-    }
-    else if (!m_pConversation->SendConversationEntry(GetParent(), nEntry, bOneLiner) && m_pConversation)
-    {
-        m_pConversation->RunEndConversationScript(GetParent());
-        m_nConversationEntry = 0;
-        m_nConversationReply = 0;
-        m_nConversationState = -1;
-        m_bConversationPaused = FALSE;
-        delete m_pConversation;
-        m_pConversation = NULL;
-    }
-    return TRUE;
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x004DA090
-BOOL CGameObject_AI::SendConversationReplies()
-{
-    if (m_pConversation == NULL)
-    {
-        return FALSE;
-    }
-
-    if (m_bInConversation > 0 || GetConversationDelay())
-    {
-        EXOWARNING(!m_bConversationPaused, "Another conversation response received while waiting to handle first conversation response");
-        m_bConversationPaused = TRUE;
-        m_nConversationFlags = -1;
-    }
-    else if (!m_pConversation->SendConversationReplies(GetParent()) && m_pConversation)
-    {
-        m_pConversation->RunEndConversationScript(GetParent());
-        m_nConversationEntry = 0;
-        m_nConversationReply = 0;
-        m_nConversationState = -1;
-        m_bConversationPaused = FALSE;
-        delete m_pConversation;
-        m_pConversation = NULL;
-    }
-    return TRUE;
-}
-
-// PC 0x004DEC10
-BOOL CGameObject_AI::RunConversationOneLiner(const CExoString& sConversation, unsigned long oidListener, int bVisible)
-{
-    CConversation cConversation;
-    CExoLocString lsText;
-    CExoString sVoiceOver;
-    CExoString sScriptEntry;
-    CExoString sScript;
-    unsigned char nGender = 0;
-    CResGFF* pGFF = new CResGFF(RESTYPE_DLG, "DLG ", sConversation);
-    if (!pGFF->m_bLoaded)
-    {
-        delete pGFF;
-        return FALSE;
-    }
-    if (!cConversation.LoadConversation(pGFF, FALSE))
-    {
-        delete pGFF;
-        return FALSE;
-    }
-    BOOL bHasPlayer = m_pConversation ? m_pConversation->HasPlayer() : FALSE;
-    if (bHasPlayer)
-    {
-        delete pGFF;
-        return FALSE;
-    }
-    delete pGFF;
-
-    CConversation* pPrevious = m_pConversation;
-    m_pConversation = &cConversation;
-    cConversation.m_oidConversationOwner = m_pParent->m_oidSelf.m_nId;
-    unsigned long oidSpeaker;
-    CConversationAnimation* pAnimations;
-    unsigned long nAnimations;
-    if (cConversation.GetStartEntryOneLiner(m_pParent, oidSpeaker, lsText, sVoiceOver, sScriptEntry, sScript, &pAnimations, nAnimations))
-    {
-        CGameObject* pListener = g_pAppBase->GetCampaign()->GetGameObject(oidListener);
-        if (pListener)
-        {
-            nGender = pListener->GetGender();
-        }
-        CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker);
-        if (pSpeaker)
-        {
-            pSpeaker->SetConversationOwner(GetParent()->GetId().GetId());
-            if (!lsText.IsEmpty())
-            {
-                g_pAppBase->GetCampaign()->AddConversationString(pSpeaker->GetFullName(), lsText, sConversation);
-            }
-            for (unsigned long i = 0; i < nAnimations; i++)
-            {
-                CGameObject* pObject = cConversation.GetObject(GetParent(), pAnimations[i].m_nIndex, FALSE);
-                if (pObject && pObject->AsCCreature() && pObject->IsActive())
-                {
-                    if (pAnimations[i].m_nEmotion != CONVERSATION_EMOTION_NONE && pAnimations[i].m_nEmotion != pObject->GetAnimBase()->GetModel(255)->GetEmotionalState())
-                    {
-                        if (pAnimations[i].m_nAnimation == CONVERSATION_EMOTION_NONE)
-                        {
-                            pObject->AsCCreature()->SetEmotion((ECreatureEmotions)pAnimations[i].m_nEmotion, TRUE, 0.0f);
-                        }
-                        else
-                        {
-                            pObject->AsCCreature()->SetEmotion((ECreatureEmotions)pAnimations[i].m_nEmotion, FALSE, 0.0f);
-                        }
-                    }
-                    else if (pAnimations[i].m_nEmotion == CONVERSATION_EMOTION_NONE)
-                    {
-                        if (pAnimations[i].m_nAnimation == CONVERSATION_EMOTION_NONE)
-                        {
-                            pObject->AsCCreature()->SetEmotion(CREATURE_EMOTION_NONE, TRUE, 0.0f);
-                        }
-                        else
-                        {
-                            pObject->AsCCreature()->SetEmotion(CREATURE_EMOTION_NONE, FALSE, 0.0f);
-                        }
-                    }
-                }
-            }
-            float fDuration;
-            pSpeaker->DisplayFloatingText(lsText, oidListener, nGender, sVoiceOver, FALSE, fDuration, TRUE, !pSpeaker->AsCPlayerCreature(), TRUE, bVisible, TRUE);
-            cConversation.RunScript(GetParent(), sScriptEntry);
-            cConversation.RunScript(GetParent(), sScript);
-            if (pSpeaker->GetCGameObject_AI())
-            {
-                pSpeaker->GetCGameObject_AI()->m_oidConversationOwner = 0xFFFFFFFF;
-            }
-            g_pExoSound->UnacquireVOSoundBank(&m_pVOSoundBank);
-        }
-        m_pConversation = pPrevious;
-        return TRUE;
-    }
-    m_pConversation = pPrevious;
-    return FALSE;
-}
-
-// PC 0x004DA150
-BOOL CGameObject_AI::ReplyConversation(int nReply, unsigned long oidSpeaker, int bForce, unsigned long nFlags)
-{
-    if (m_pConversation == NULL)
-    {
-        return FALSE;
-    }
-
-    if (!m_pConversation->HandleReply(nReply, GetParent(), oidSpeaker, bForce, nFlags) && m_pConversation)
-    {
-        m_pConversation->RunEndConversationScript(GetParent());
-        m_nConversationEntry = 0;
-        m_nConversationReply = 0;
-        m_nConversationState = -1;
-        m_bConversationPaused = FALSE;
-        delete m_pConversation;
-        m_pConversation = NULL;
-    }
-    return TRUE;
-}
-
-// PC 0x004DF120
-BOOL CGameObject_AI::UpdateConversation()
-{
-    if (m_oidConversationOwner == OBJECT_INVALID)
-    {
-        return FALSE;
-    }
-
-    if (m_oidConversationOwner != GetParent()->m_oidSelf.m_nId)
-    {
-        CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner);
-        if (pOwner == NULL)
-        {
-            StopConversation();
-            return FALSE;
-        }
-        if (pOwner->GetArea() != GetParent()->GetArea())
-        {
-            StopConversation();
-            return FALSE;
-        }
-        return TRUE;
-    }
-
-    if (m_bInConversation > 0 || GetConversationDelay() || !m_bConversationPaused)
-    {
-        return TRUE;
-    }
-
-    m_bConversationPaused = FALSE;
-    if (m_nConversationFlags != -1)
-    {
-        return SendConversationEntry(m_nConversationFlags, FALSE);
-    }
-    return SendConversationReplies();
-}
-
-// PC 0x004DD080
-BOOL CGameObject_AI::RemoveObjectFromConversation(unsigned long oidObject)
-{
-    if (m_pConversation && m_pParent->m_oidSelf.m_nId != oidObject)
-    {
-        if ((!m_pConversation->HasPlayer() && m_pConversation->GetCurrentPlayer() == oidObject) ||
-            (m_pConversation->HasPlayer() && !m_pConversation->RemovePlayer(oidObject)))
-        {
-            return StopConversation();
-        }
-        return TRUE;
-    }
-    return FALSE;
-}
-
-
-
-
-
-
-
 
 // PC 0x004DA1E0
 void CGameObject_AI::SetFloatingTextDuration(float fDuration)
@@ -3690,6 +3749,33 @@ void CGameObject_AI::SetFloatingTextDuration(float fDuration)
         unsigned long nTimeOfDay;
         g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
         g_pAppBase->GetWorldTimer()->AddWorldTimes(nCalendarDay, nTimeOfDay, nDurationDays, nDurationTime, &m_nFloatingTextCalendarDay, &m_nFloatingTextTimeOfDay);
+    }
+}
+
+// PC 0x004DA2B0
+void CGameObject_AI::UpdateFloatingTextDuration()
+{
+    if (m_nFloatingTextCalendarDay == (unsigned long)-1 && m_nFloatingTextTimeOfDay == (unsigned long)-1 && !m_cVoiceCue.m_bPlaying)
+    {
+        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT) &&
+            ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker == m_pParent->m_oidSelf.m_nId)
+        {
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
+        }
+    }
+    else
+    {
+        unsigned long nCalendarDay;
+        unsigned long nTimeOfDay;
+        g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+        if (g_pAppBase->GetWorldTimer()->CompareWorldTimes(nCalendarDay, nTimeOfDay, m_nFloatingTextCalendarDay, m_nFloatingTextTimeOfDay) >= 0)
+        {
+            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT) &&
+                ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker == m_pParent->m_oidSelf.m_nId)
+            {
+                g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
+            }
+        }
     }
 }
 
