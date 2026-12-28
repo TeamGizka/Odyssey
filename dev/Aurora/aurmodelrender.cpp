@@ -1819,6 +1819,14 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
     const BOOL& bSoftware = RenderSystem::r_settings.m_bSoftwareSkinning;
     if (!bSoftware)
     {
+        Vector vp2v0;
+        Vector vp2v1;
+        Vector invVp;
+        Vector cap;
+        Vector sink;
+        invVp = -vPoint;
+        cap = invVp * SKIN_SHADOW_FRONT_OFFSET;
+        sink = invVp * fDistance + vPoint;
         PartSkin* pSkin = 0;
         Matrix mBone;
         if (m_pAurObject != 0 && m_pAurObject->m_pShadowGraft != 0)
@@ -1855,7 +1863,8 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
         while (pRoot->m_pParent != 0)
         {
             pRoot = pRoot->m_pParent;
-            vTranslation = vTranslation + qRotation * (-pRoot->m_qOrientation * -pRoot->m_vPosition);
+            const Vector& vLocal = -pRoot->m_qOrientation * -pRoot->m_vPosition;
+            vTranslation = vTranslation + qRotation * vLocal;
             qRotation = qRotation * -pRoot->m_qOrientation;
         }
 
@@ -1864,12 +1873,14 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
             int nBone = pNode->m_pnBoneMap[i];
             if (nBone != -1)
             {
-                Vector vBone = vTranslation + qRotation * (g_tbones[i] + g_qbones[i] * pNode->m_lstTBoneRefInv[i]);
+                Vector& vRefInv = pNode->m_lstTBoneRefInv[i];
+                Vector vOffset = g_qbones[i] * vRefInv;
+                Vector vBone = vTranslation + qRotation * (g_tbones[i] + vOffset);
                 mBone = (qRotation * (g_qbones[i] * pNode->m_lstQBoneRefInv[i])).getmatrix();
                 nBone = VertexProgram::GetStartingConstantForBone(nBone);
-                g_vbones[nBone] = _mm_set_ps(vBone.m_fX, mBone.m_vThird.m_fX, mBone.m_vSecond.m_fX, mBone.m_vFirst.GetX());
-                g_vbones[++nBone] = _mm_set_ps(vBone.m_fY, mBone.m_vThird.m_fY, mBone.m_vSecond.m_fY, mBone.m_vFirst.m_fY);
-                g_vbones[++nBone] = _mm_set_ps(vBone.m_fZ, mBone.m_vThird.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vFirst.m_fZ);
+                _mm_store_ps((float*)&g_vbones[nBone++], _mm_set_ps(vBone.m_fX, mBone.m_vThird.m_fX, mBone.m_vSecond.m_fX, mBone.m_vFirst.m_fX));
+                _mm_store_ps((float*)&g_vbones[nBone++], _mm_set_ps(vBone.m_fY, mBone.m_vThird.m_fY, mBone.m_vSecond.m_fY, mBone.m_vFirst.m_fY));
+                _mm_store_ps((float*)&g_vbones[nBone], _mm_set_ps(vBone.m_fZ, mBone.m_vThird.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vFirst.m_fZ));
             }
         }
         D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(SKIN_BONE_FIRST_REGISTER, (float*)g_vbones,
