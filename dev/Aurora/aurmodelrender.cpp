@@ -334,12 +334,8 @@ void RenderFabric(PartTriMesh* pPart)
 
     PartSkin* pSkin = pPart->AsPartSkin();
     PartCloth* pCloth = pPart->AsPartCloth();
-    CBaseMaterial* pMaterial = pPart->m_pLocalMaterial;
     MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pNode;
-    if (pMaterial == 0)
-    {
-        pMaterial = pNode->m_pNodeMaterial;
-    }
+    CBaseMaterial* pMaterial = pPart->m_pLocalMaterial != 0 ? pPart->m_pLocalMaterial : pNode->m_pNodeMaterial;
     if (pMaterial == 0 || pMaterial->m_pTexture0->IsNull() || pMaterial->m_pTexture1->IsNull() || pMaterial->m_pTexture2->IsNull())
     {
         RenderBase(pPart);
@@ -347,42 +343,45 @@ void RenderFabric(PartTriMesh* pPart)
     }
     if (pSkin != 0 && !RenderSystem::r_settings.m_bSoftwareSkinning)
     {
-        VertexProgram* pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SKIN_FABRIC];
-        if (pNode->m_nVertexFormat & VERTEX_FORMAT_TANGENT_BASIS)
+        if (!(pNode->m_nVertexFormat & VERTEX_FORMAT_TANGENT_BASIS))
         {
-            pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SKIN_FABRIC_TANGENT];
+            D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SKIN_FABRIC]->Enable();
         }
-        pProgram->Enable();
+        else
+        {
+            D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SKIN_FABRIC_TANGENT]->Enable();
+        }
         currentscene->m_nShadowGobCount = 2;
     }
     else
     {
         D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
-        VertexProgram* pProgram;
         if (pCloth != 0)
         {
             if (!(pNode->m_nVertexFormat & VERTEX_FORMAT_TANGENT_BASIS))
             {
-                pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FABRIC_CLOTH];
+                D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FABRIC_CLOTH]->Enable();
             }
             else
             {
-                pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FABRIC_CLOTH_TANGENT];
+                D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FABRIC_CLOTH_TANGENT]->Enable();
             }
-        }
-        else if (!(pNode->m_nVertexFormat & VERTEX_FORMAT_TANGENT_BASIS))
-        {
-            if (pNode->m_pVertexData->m_anStride[2] != 8)
-            {
-                return;
-            }
-            pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FABRIC];
         }
         else
         {
-            pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FABRIC_TANGENT];
+            if (!(pNode->m_nVertexFormat & VERTEX_FORMAT_TANGENT_BASIS))
+            {
+                if (pNode->m_pVertexData->m_anStride[2] != 8)
+                {
+                    return;
+                }
+                D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FABRIC]->Enable();
+            }
+            else
+            {
+                D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FABRIC_TANGENT]->Enable();
+            }
         }
-        pProgram->Enable();
         currentscene->m_nShadowGobCount = 1;
     }
 
@@ -415,6 +414,7 @@ void RenderFabric(PartTriMesh* pPart)
     D3DRender::EnablePixelShaders(5, false, 0, 0, 0, 0);
     D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
 }
+//
 //
 //
 //
