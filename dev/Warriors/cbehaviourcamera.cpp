@@ -177,24 +177,6 @@ Vector CBehaviourCamera::InterpolatePosition(float fTimeStep, Vector vPosition, 
     return vNewPosition;
 }
 
-// PC 0x0041EED0
-CCameraFirstPerson::~CCameraFirstPerson()
-{
-    if (m_pTransitionManager != NULL)
-    {
-        m_pTransitionManager->CleanCameraPointer(BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA);
-    }
-}
-
-// PC 0x0041F9E0
-CFlyCamera::~CFlyCamera()
-{
-    if (m_pTransitionManager != NULL)
-    {
-        m_pTransitionManager->CleanCameraPointer(BEHAVIOUR_TYPE_FIXED_CAMERA);
-    }
-}
-
 // PC 0x0041FF70
 void CCameraKingdom::Reset()
 {
@@ -920,6 +902,15 @@ CCameraFirstPerson::CCameraFirstPerson(CAurObject* pCamera, CAurObject* pTarget)
     m_fLastLook = 0.0f;
 }
 
+// PC 0x0041EED0
+CCameraFirstPerson::~CCameraFirstPerson()
+{
+    if (m_pTransitionManager != NULL)
+    {
+        m_pTransitionManager->CleanCameraPointer(BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA);
+    }
+}
+
 // PC 0x004211E0
 void CCameraTrackFollower::PointToTarget()
 {
@@ -1340,6 +1331,15 @@ CFlyCamera::CFlyCamera(CAurObject* pCamera, CAurObject* pTarget)
 {
     m_pCamera = pCamera;
     m_pTarget = pTarget;
+}
+
+// PC 0x0041F9E0
+CFlyCamera::~CFlyCamera()
+{
+    if (m_pTransitionManager != NULL)
+    {
+        m_pTransitionManager->CleanCameraPointer(BEHAVIOUR_TYPE_FIXED_CAMERA);
+    }
 }
 
 // PC 0x0041FA50

@@ -237,6 +237,13 @@ void CAIMaster::UpdateState()
     }
 }
 
+// PC 0x00401290
+CAIVariantData::CAIVariantData()
+{
+    m_nDataType = AIVARIANT_TYPE_NULL;
+    m_pData = NULL;
+}
+
 // PC 0x004012A0
 CAIVariantData::~CAIVariantData()
 {
@@ -485,13 +492,6 @@ BOOL CAIMaster::LoadEventQueue(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1435,13 +1435,6 @@ BOOL CAIMaster::OnEffectRemoved(CGameObject* pObject, CGameEffect* pEffect)
 BOOL CAIMaster::OnEffectPulsed(CGameObject* pObject, CGameEffect* pEffect)
 {
     return m_pEffectHandler->OnEffectPulsed(pObject, pEffect);
-}
-
-// PC 0x00401290
-CAIVariantData::CAIVariantData()
-{
-    m_nDataType = AIVARIANT_TYPE_NULL;
-    m_pData = NULL;
 }
 
 // Not in the PC executable: every call is expanded inline

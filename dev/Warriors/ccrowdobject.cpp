@@ -110,6 +110,13 @@ void CCrowdGoal::SetPosition(Vector vPosition)
     }
 }
 
+// PC 0x004D42E0
+void CCrowdVehicle::SetOrientation(Vector vOrientation)
+{
+    m_vOrientation = normalize(vOrientation);
+    m_vSide = cross(m_vOrientation, Vector(0.0f, 0.0f, 1.0f));
+}
+
 // PC 0x004D4360
 BOOL CCrowdGoal::Save(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -160,13 +167,6 @@ BOOL CCrowdGoal::LoadActionList(CResGFF* pRes, CResStruct* pStruct)
         m_nActions[i] = pRes->ReadFieldBYTE(&cAction, "Action", bSuccess, 0);
     }
     return TRUE;
-}
-
-// PC 0x004D42E0
-void CCrowdVehicle::SetOrientation(Vector vOrientation)
-{
-    m_vOrientation = normalize(vOrientation);
-    m_vSide = cross(m_vOrientation, Vector(0.0f, 0.0f, 1.0f));
 }
 
 // PC 0x004D4560
@@ -235,6 +235,113 @@ void CCrowdVehicle::Clean()
         delete m_pAppearance;
     }
     m_pAppearance = NULL;
+}
+
+// PC 0x004D6E40
+Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrowdVehicle* pVehicles, int nVehicles, bool bThink,
+                            CResCrowdObject* pRes, CCrowdObject* pCrowd, Vector vFollower)
+{
+    Vector vContainment(0.0f, 0.0f, 0.0f);
+    Vector vBoundary(0.0f, 0.0f, 0.0f);
+
+    switch (m_nState)
+    {
+        case CROWDVEHICLE_STATE_SEEK:
+            if (bThink)
+            {
+                if (rand() % 10000 < 25 && m_nState != CROWDVEHICLE_STATE_STOPPED)
+                {
+                    m_vSteer = SteerStop(0);
+                }
+                else
+                {
+                    m_vSteer += SteerSeek() * 0.3f;
+                    m_vSteer += SteerSeperation(pVehicles, nVehicles) * 0.3f;
+                    m_vSteer += SteerSeperationPlayer(vPlayer, vFollower) * 0.2f;
+                    m_vSteer += SteerContainment(FALSE) * 0.1f;
+                    m_vSteer += SteerBoundary(vCentre, fRadius * 0.75f, pCrowd, FALSE) * 0.1f;
+                }
+            }
+            else
+            {
+                vContainment = SteerContainment(FALSE);
+                vBoundary = SteerBoundary(vCentre, fRadius, pCrowd, FALSE);
+                if (!equal(vContainment, Vector(0.0f, 0.0f, 0.0f)))
+                {
+                    m_vSteer += vContainment;
+                }
+                else if (!equal(vBoundary, Vector(0.0f, 0.0f, 0.0f)))
+                {
+                    m_vSteer += SteerBoundary(vCentre, fRadius, pCrowd, FALSE) * 0.2f;
+                }
+            }
+            break;
+
+        case CROWDVEHICLE_STATE_AT_GOAL:
+            if (bThink)
+            {
+                m_vSteer = SteerSeek() * 0.6f;
+                m_vSteer += SteerSeperationPlayer(vPlayer, vFollower) * 0.2f;
+            }
+            break;
+
+        case CROWDVEHICLE_STATE_STOPPED:
+            if (bThink)
+            {
+                m_vSteer = SteerStop(0);
+            }
+            break;
+    }
+
+    if (magnitude(m_vSteer) > MAX_FORCE)
+    {
+        m_vSteer = normalize(m_vSteer) * MAX_FORCE;
+    }
+
+    Vector vAcceleration = GetSteer() / MASS;
+    m_vVelocity += vAcceleration;
+
+    if (m_pAppearance && magnitude(m_vVelocity) > m_pAppearance->GetWalkSpeed() * g_pAppBase->GetElapsed() && !m_bNearPlayer)
+    {
+        m_vVelocity = normalize(m_vVelocity) * m_pAppearance->GetWalkSpeed() * g_pAppBase->GetElapsed();
+    }
+    else if (m_pAppearance && m_bNearPlayer)
+    {
+        m_vVelocity = m_pAppearance->GetCombatRunSpeed() * normalize(m_vVelocity) * g_pAppBase->GetElapsed();
+    }
+
+    CWalkHitInfo cHitInfo;
+    BOOL bBlocked = TRUE;
+    if (&g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid)
+    {
+        Vector vNext = m_vVelocity + m_vPosition;
+        CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+        unsigned long nCell = pArea->m_cGrid.GetCellAtPoint(vNext.m_fX, vNext.m_fY, FALSE);
+        if (nCell != (unsigned long)-1)
+        {
+            pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+            int nCost = pArea->m_cGrid.m_pCosts[nCell];
+            if (nCost != GRID_COST_NOT_WALKABLE && nCost != GRID_COST_BLOCKED)
+            {
+                bBlocked = FALSE;
+            }
+        }
+    }
+    if (!bBlocked)
+    {
+        m_vPosition += m_vVelocity;
+    }
+    else
+    {
+        m_vVelocity = SteerStop(0);
+    }
+
+    if (magnitude(m_vVelocity) > MIN_SPEED_STAND)
+    {
+        SetOrientation(GetVelocity());
+    }
+    UpdateModel(pRes, pCrowd->m_bFlat);
+    return m_vSteer;
 }
 
 // PC 0x004D4650
@@ -340,24 +447,6 @@ void CCrowdVehicle::SetPosition(Vector vPosition)
         m_pAnimBase->SetOrientation(m_vOrientation);
     }
 }
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004D6340
 Vector CCrowdVehicle::SteerBoundary(Vector vCentre, float fRadius, CCrowdObject* pCrowd, BOOL bReverse)
@@ -579,112 +668,6 @@ Vector CCrowdVehicle::SteerSeek()
     return vSteer;
 }
 
-// PC 0x004D6E40
-Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrowdVehicle* pVehicles, int nVehicles, bool bThink,
-                            CResCrowdObject* pRes, CCrowdObject* pCrowd, Vector vFollower)
-{
-    Vector vContainment(0.0f, 0.0f, 0.0f);
-    Vector vBoundary(0.0f, 0.0f, 0.0f);
-
-    switch (m_nState)
-    {
-        case CROWDVEHICLE_STATE_SEEK:
-            if (bThink)
-            {
-                if (rand() % 10000 < 25 && m_nState != CROWDVEHICLE_STATE_STOPPED)
-                {
-                    m_vSteer = SteerStop(0);
-                }
-                else
-                {
-                    m_vSteer += SteerSeek() * 0.3f;
-                    m_vSteer += SteerSeperation(pVehicles, nVehicles) * 0.3f;
-                    m_vSteer += SteerSeperationPlayer(vPlayer, vFollower) * 0.2f;
-                    m_vSteer += SteerContainment(FALSE) * 0.1f;
-                    m_vSteer += SteerBoundary(vCentre, fRadius * 0.75f, pCrowd, FALSE) * 0.1f;
-                }
-            }
-            else
-            {
-                vContainment = SteerContainment(FALSE);
-                vBoundary = SteerBoundary(vCentre, fRadius, pCrowd, FALSE);
-                if (!equal(vContainment, Vector(0.0f, 0.0f, 0.0f)))
-                {
-                    m_vSteer += vContainment;
-                }
-                else if (!equal(vBoundary, Vector(0.0f, 0.0f, 0.0f)))
-                {
-                    m_vSteer += SteerBoundary(vCentre, fRadius, pCrowd, FALSE) * 0.2f;
-                }
-            }
-            break;
-
-        case CROWDVEHICLE_STATE_AT_GOAL:
-            if (bThink)
-            {
-                m_vSteer = SteerSeek() * 0.6f;
-                m_vSteer += SteerSeperationPlayer(vPlayer, vFollower) * 0.2f;
-            }
-            break;
-
-        case CROWDVEHICLE_STATE_STOPPED:
-            if (bThink)
-            {
-                m_vSteer = SteerStop(0);
-            }
-            break;
-    }
-
-    if (magnitude(m_vSteer) > MAX_FORCE)
-    {
-        m_vSteer = normalize(m_vSteer) * MAX_FORCE;
-    }
-
-    Vector vAcceleration = GetSteer() / MASS;
-    m_vVelocity += vAcceleration;
-
-    if (m_pAppearance && magnitude(m_vVelocity) > m_pAppearance->GetWalkSpeed() * g_pAppBase->GetElapsed() && !m_bNearPlayer)
-    {
-        m_vVelocity = normalize(m_vVelocity) * m_pAppearance->GetWalkSpeed() * g_pAppBase->GetElapsed();
-    }
-    else if (m_pAppearance && m_bNearPlayer)
-    {
-        m_vVelocity = m_pAppearance->GetCombatRunSpeed() * normalize(m_vVelocity) * g_pAppBase->GetElapsed();
-    }
-
-    CWalkHitInfo cHitInfo;
-    BOOL bBlocked = TRUE;
-    if (&g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid)
-    {
-        Vector vNext = m_vVelocity + m_vPosition;
-        CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-        unsigned long nCell = pArea->m_cGrid.GetCellAtPoint(vNext.m_fX, vNext.m_fY, FALSE);
-        if (nCell != (unsigned long)-1)
-        {
-            pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-            int nCost = pArea->m_cGrid.m_pCosts[nCell];
-            if (nCost != GRID_COST_NOT_WALKABLE && nCost != GRID_COST_BLOCKED)
-            {
-                bBlocked = FALSE;
-            }
-        }
-    }
-    if (!bBlocked)
-    {
-        m_vPosition += m_vVelocity;
-    }
-    else
-    {
-        m_vVelocity = SteerStop(0);
-    }
-
-    if (magnitude(m_vVelocity) > MIN_SPEED_STAND)
-    {
-        SetOrientation(GetVelocity());
-    }
-    UpdateModel(pRes, pCrowd->m_bFlat);
-    return m_vSteer;
-}
 // PC 0x004D7660
 CCrowdObject::CCrowdObject()
 {
@@ -738,898 +721,915 @@ void CCrowdObject::Init()
     m_nActivityLevel = 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 int CCrowdObject::GetAppearanceType() { return ((CResCrowdObject*)m_pStaticCResObject)->m_nAppearance; }  // name inferred: no symbol in the Android or Mac builds
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x004D7A60
 void CCrowdObject::LoadAppearance()
 {

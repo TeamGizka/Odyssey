@@ -11,16 +11,6 @@
 #include "cappbase.h"
 #include "cdyingeffects.h"
 
-// PC 0x00454170
-void CDyingEffects::Unload()
-{
-    if (m_pDeathTypes)
-    {
-        delete[] m_pDeathTypes;
-        m_pDeathTypes = NULL;
-    }
-}
-
 // PC 0x00454190
 void CDyingEffects::Load()
 {
@@ -39,4 +29,14 @@ void CDyingEffects::Load()
         m_pDeathTypes[i].m_nOnDie = p2DA->GetINTEntry(i, DYINGTYPE_COLUMN_ONDIE);
     }
     delete p2DA;
+}
+
+// PC 0x00454170
+void CDyingEffects::Unload()
+{
+    if (m_pDeathTypes)
+    {
+        delete[] m_pDeathTypes;
+        m_pDeathTypes = NULL;
+    }
 }

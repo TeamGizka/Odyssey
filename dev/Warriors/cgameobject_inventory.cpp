@@ -148,31 +148,6 @@ CGameObject_Inventory::~CGameObject_Inventory()
     }
 }
 
-// PC 0x004E21B0
-BOOL CGameObject_Inventory::Load(CResGFF* pRes, CResStruct* pStruct)
-{
-    CResList cItemList;
-    CResStruct cItem;
-
-    if (pRes->GetList(&cItemList, pStruct, "ItemList"))
-    {
-        for (unsigned int i = 0; i < pRes->GetListCount(&cItemList); i++)
-        {
-            if (pRes->GetListElement(&cItem, &cItemList, i))
-            {
-                CInventorySlot cSlot;
-                cSlot.Load(pRes, &cItem);
-                if (m_pParent == NULL || m_pParent->AsCPlayerCreature() == NULL ||
-                    g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_JADEMASTER || cSlot.GetType() != ITEM_TYPE_PLOT_ITEM)
-                {
-                    Add(cSlot);
-                }
-            }
-        }
-    }
-    return TRUE;
-}
-
 // PC 0x004E2050
 void CGameObject_Inventory::Add(CInventorySlot& cSlot)
 {
@@ -199,6 +174,31 @@ void CGameObject_Inventory::Add(CInventorySlot& cSlot)
     {
         m_lSlots.Insert(cSlot, i);
     }
+}
+
+// PC 0x004E21B0
+BOOL CGameObject_Inventory::Load(CResGFF* pRes, CResStruct* pStruct)
+{
+    CResList cItemList;
+    CResStruct cItem;
+
+    if (pRes->GetList(&cItemList, pStruct, "ItemList"))
+    {
+        for (unsigned int i = 0; i < pRes->GetListCount(&cItemList); i++)
+        {
+            if (pRes->GetListElement(&cItem, &cItemList, i))
+            {
+                CInventorySlot cSlot;
+                cSlot.Load(pRes, &cItem);
+                if (m_pParent == NULL || m_pParent->AsCPlayerCreature() == NULL ||
+                    g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_JADEMASTER || cSlot.GetType() != ITEM_TYPE_PLOT_ITEM)
+                {
+                    Add(cSlot);
+                }
+            }
+        }
+    }
+    return TRUE;
 }
 
 // PC 0x004E1B10
@@ -248,22 +248,6 @@ void CGameObject_Inventory::MoveAllTo(CGameObject_Inventory* pInventory, BOOL bP
     m_lSlots.num = 0;
 }
 
-// PC 0x004E22B0
-void CGameObject_Inventory::AddItem(CInventorySlot& cSlot)
-{
-    for (int i = 0; i < m_lSlots.num; i++)
-    {
-        if (m_lSlots[i].GetItemId() == cSlot.GetItemId())
-        {
-            unsigned char nOldCount = m_lSlots[i].m_nCount;
-            unsigned char nAddCount = cSlot.m_nCount;
-            m_lSlots[i].m_nCount = nOldCount + nAddCount;
-            return;
-        }
-    }
-    Add(cSlot);
-}
-
 // PC 0x004E1C30
 void CGameObject_Inventory::RemoveAll()
 {
@@ -289,21 +273,20 @@ void CGameObject_Inventory::MoveItemTo(CGameObject_Inventory* pInventory, unsign
     }
 }
 
-// PC 0x004E1D70
-BOOL CGameObject_Inventory::FindItem(unsigned short nItemId, int* pIndex)
+// PC 0x004E22B0
+void CGameObject_Inventory::AddItem(CInventorySlot& cSlot)
 {
     for (int i = 0; i < m_lSlots.num; i++)
     {
-        if (m_lSlots[i].GetItemId() == nItemId)
+        if (m_lSlots[i].GetItemId() == cSlot.GetItemId())
         {
-            if (pIndex)
-            {
-                *pIndex = i;
-            }
-            return TRUE;
+            unsigned char nOldCount = m_lSlots[i].m_nCount;
+            unsigned char nAddCount = cSlot.m_nCount;
+            m_lSlots[i].m_nCount = nOldCount + nAddCount;
+            return;
         }
     }
-    return FALSE;
+    Add(cSlot);
 }
 
 // PC 0x004E2370
@@ -370,6 +353,23 @@ void CGameObject_Inventory::RemoveItem(unsigned short nItemId, unsigned char nCo
             return;
         }
     }
+}
+
+// PC 0x004E1D70
+BOOL CGameObject_Inventory::FindItem(unsigned short nItemId, int* pIndex)
+{
+    for (int i = 0; i < m_lSlots.num; i++)
+    {
+        if (m_lSlots[i].GetItemId() == nItemId)
+        {
+            if (pIndex)
+            {
+                *pIndex = i;
+            }
+            return TRUE;
+        }
+    }
+    return FALSE;
 }
 
 // PC 0x004E1DE0

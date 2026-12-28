@@ -44,6 +44,24 @@ CCdTree::~CCdTree()
     }
 }
 
+// PC 0x00453AD0
+void CCdTree::FreeWeapons()
+{
+    if (m_pnWeaponReferences)
+    {
+        --*m_pnWeaponReferences;
+        if (*m_pnWeaponReferences == 0)
+        {
+            delete[] m_pWeaponModels;
+            delete[] m_pWeaponTrees;
+            delete m_pnWeaponReferences;
+        }
+        m_pnWeaponReferences = NULL;
+        m_pWeaponModels = NULL;
+        m_pWeaponTrees = NULL;
+    }
+}
+
 //
 //
 //
@@ -55,25 +73,7 @@ CCdTree::~CCdTree()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x004540E0
 int CCdTree::Build(CAnimBase* pAnimBase)
 {
@@ -107,7 +107,7 @@ int CCdTree::Build(CAnimBase* pAnimBase)
 //
 //
 //
-//
+
 // PC 0x00453B50
 int CCdTree::BuildUnknown(PartCollision* pPart)
 {
@@ -135,20 +135,20 @@ int CCdTree::BuildUnknown(PartCollision* pPart)
     return bSuccess;
 }
 
-// PC 0x00453C30
-int CCdTree::CompPartCollision(const void* pFirst, const void* pSecond)
-{
-    PartCollision* pPart1 = *(PartCollision**)pFirst;
-    PartCollision* pPart2 = *(PartCollision**)pSecond;
-    char* szName1 = pPart1->Name();
-    char* szName2 = pPart2->Name();
-    return strncmp(szName1, szName2, CDTREE_NAME_LENGTH);
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-//
-//
-//
-//
 // PC 0x00453D00
 int CCdTree::BuildUnknown(Gob* pModel, BOOL bSort)
 {
@@ -206,7 +206,7 @@ int CCdTree::BuildUnknown(Gob* pModel, BOOL bSort)
 //
 //
 //
-//
+
 // PC 0x00453E00
 int CCdTree::BuildUnknown(CAnimBase* pAnimBase, BOOL bSort)
 {
@@ -215,24 +215,6 @@ int CCdTree::BuildUnknown(CAnimBase* pAnimBase, BOOL bSort)
         return BuildUnknown(pModel, bSort);
     EXOWARNING(FALSE, "CCdTree::BuildUnknown(): model == NULL");
     return FALSE;
-}
-
-// PC 0x00453AD0
-void CCdTree::FreeWeapons()
-{
-    if (m_pnWeaponReferences)
-    {
-        --*m_pnWeaponReferences;
-        if (*m_pnWeaponReferences == 0)
-        {
-            delete[] m_pWeaponModels;
-            delete[] m_pWeaponTrees;
-            delete m_pnWeaponReferences;
-        }
-        m_pnWeaponReferences = NULL;
-        m_pWeaponModels = NULL;
-        m_pWeaponTrees = NULL;
-    }
 }
 
 // PC 0x00453E50
@@ -295,6 +277,16 @@ int CCdTree::AttackSphereViciously(Vector& vCenter, float fRadius)
         }
     }
     return nHits;
+}
+
+// PC 0x00453C30
+int CCdTree::CompPartCollision(const void* pFirst, const void* pSecond)
+{
+    PartCollision* pPart1 = *(PartCollision**)pFirst;
+    PartCollision* pPart2 = *(PartCollision**)pSecond;
+    char* szName1 = pPart1->Name();
+    char* szName2 = pPart2->Name();
+    return strncmp(szName1, szName2, CDTREE_NAME_LENGTH);
 }
 
 // PC 0x00453FD0

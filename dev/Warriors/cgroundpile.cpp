@@ -52,63 +52,6 @@ CGroundPile::~CGroundPile()
     m_pAnimBase = NULL;
 }
 
-// PC 0x004582C0
-void CGroundPile::LoadAnimBase(const CResRef& cResRef, unsigned char nType)
-{
-    if (m_pAnimBase)
-    {
-        delete m_pAnimBase;
-    }
-    m_pAnimBase = new CAnimBasePowerUp();
-    if (cResRef.IsValid())
-    {
-        m_pAnimBase->LoadModel(cResRef, nType);
-    }
-}
-
-// PC 0x00458370
-void CGroundPile::Hide()
-{
-    m_bActive = FALSE;
-    m_pAnimBase->AttachToScene(NULL);
-}
-
-// PC 0x00458390
-void CGroundPile::UnHide()
-{
-    m_bActive = TRUE;
-    GetAnimBase()->AttachToScene(g_pAppBase->GetCampaign()->GetActiveArea()->GetScene());
-}
-
-// PC 0x004583C0
-void CGroundPile::SetPositionFar(const Vector& vPosition)
-{
-    m_cPositional.SetPositionWithHeightCheck(vPosition, g_pAppBase->GetCampaign()->GetActiveArea());
-    if (m_pAnimBase)
-    {
-        Vector vNewPosition = m_cPositional.GetPosition();
-        m_pAnimBase->SetPositionFar(vNewPosition);
-    }
-}
-
-// PC 0x00458420
-void CGroundPile::PickUp(CCreature* pCreature)
-{
-    if (pCreature && !pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN) && (!pCreature->GetStatus(STATUS_TRANSFORMED) || m_bCanUseTransformed))
-    {
-        CExoString sLabel;
-        m_bActive = FALSE;
-        ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->PlayAnimation("pickedup", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
-        for (CInventorySlot* pSlot = m_cInventory.GetFirst(); pSlot; pSlot = m_cInventory.GetNext())
-        {
-            int nItem = pSlot->GetItemId();
-            unsigned short nCount = pSlot->GetCount();
-            pCreature->AcquireItem(nItem, nCount, FALSE);
-        }
-        m_cInventory.RemoveAll();
-    }
-}
-
 // PC 0x00458560
 void GroundPileAnimationDone(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
 {
@@ -203,6 +146,20 @@ BOOL CGroundPile::Init(int nItem, int nCount, const Vector& vPosition, const Vec
     return TRUE;
 }
 
+// PC 0x004582C0
+void CGroundPile::LoadAnimBase(const CResRef& cResRef, unsigned char nType)
+{
+    if (m_pAnimBase)
+    {
+        delete m_pAnimBase;
+    }
+    m_pAnimBase = new CAnimBasePowerUp();
+    if (cResRef.IsValid())
+    {
+        m_pAnimBase->LoadModel(cResRef, nType);
+    }
+}
+
 //
 //
 //
@@ -339,6 +296,49 @@ BOOL CGroundPile::Init(int nItem, int nCount, const Vector& vPosition, const Vec
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00458E50
 BOOL CGroundPile::Activate()
 {
@@ -367,6 +367,31 @@ BOOL CGroundPile::Activate()
     ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->RegisterStringCallBack(GroundPileAnimationDone, "donepickedup", this, 10.0f, TRUE);
     ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->RegisterStringCallBack(GroundPileAnimationDone, "donedisappear", this, 10.0f, TRUE);
     return TRUE;
+}
+
+// PC 0x00458370
+void CGroundPile::Hide()
+{
+    m_bActive = FALSE;
+    m_pAnimBase->AttachToScene(NULL);
+}
+
+// PC 0x00458390
+void CGroundPile::UnHide()
+{
+    m_bActive = TRUE;
+    GetAnimBase()->AttachToScene(g_pAppBase->GetCampaign()->GetActiveArea()->GetScene());
+}
+
+// PC 0x004583C0
+void CGroundPile::SetPositionFar(const Vector& vPosition)
+{
+    m_cPositional.SetPositionWithHeightCheck(vPosition, g_pAppBase->GetCampaign()->GetActiveArea());
+    if (m_pAnimBase)
+    {
+        Vector vNewPosition = m_cPositional.GetPosition();
+        m_pAnimBase->SetPositionFar(vNewPosition);
+    }
 }
 
 // PC 0x00459070
@@ -419,5 +444,23 @@ void CGroundPile::Update()
                 }
             }
         }
+    }
+}
+
+// PC 0x00458420
+void CGroundPile::PickUp(CCreature* pCreature)
+{
+    if (pCreature && !pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN) && (!pCreature->GetStatus(STATUS_TRANSFORMED) || m_bCanUseTransformed))
+    {
+        CExoString sLabel;
+        m_bActive = FALSE;
+        ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->PlayAnimation("pickedup", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
+        for (CInventorySlot* pSlot = m_cInventory.GetFirst(); pSlot; pSlot = m_cInventory.GetNext())
+        {
+            int nItem = pSlot->GetItemId();
+            unsigned short nCount = pSlot->GetCount();
+            pCreature->AcquireItem(nItem, nCount, FALSE);
+        }
+        m_cInventory.RemoveAll();
     }
 }

@@ -19,6 +19,25 @@ CGameObject_Positional::CGameObject_Positional()
     m_pParent = NULL;
 }
 
+// PC 0x004E2860
+BOOL CGameObject_Positional::Load(CResGFF* pRes, CResStruct* pStruct)
+{
+    CResStruct cPositional;
+    if (!pRes->GetStructFromStruct(&cPositional, pStruct, "Positional"))
+    {
+        return FALSE;
+    }
+
+    BOOL bSuccess;
+    SetPosition(pRes->ReadFieldVector(&cPositional, "Position", bSuccess, Vector(0.0f, 0.0f, 0.0f)));
+    if (!bSuccess)
+    {
+        return FALSE;
+    }
+    SetOrientation(pRes->ReadFieldVector(&cPositional, "Orientation", bSuccess, Vector(0.0f, 0.0f, 0.0f)));
+    return TRUE;
+}
+
 // PC 0x004E26F0
 BOOL CGameObject_Positional::Save(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -44,7 +63,6 @@ void CGameObject_Positional::SetPosition(const Vector& vPosition)
     }
 }
 
-//
 // PC 0x004E27D0
 void CGameObject_Positional::SetPositionWithHeightCheck(const Vector& vPosition, CArea* pArea)
 {
@@ -61,24 +79,4 @@ void CGameObject_Positional::SetPositionWithHeightCheck(const Vector& vPosition,
         }
         SetPosition(vNewPosition);
     }
-}
-//
-
-// PC 0x004E2860
-BOOL CGameObject_Positional::Load(CResGFF* pRes, CResStruct* pStruct)
-{
-    CResStruct cPositional;
-    if (!pRes->GetStructFromStruct(&cPositional, pStruct, "Positional"))
-    {
-        return FALSE;
-    }
-
-    BOOL bSuccess;
-    SetPosition(pRes->ReadFieldVector(&cPositional, "Position", bSuccess, Vector(0.0f, 0.0f, 0.0f)));
-    if (!bSuccess)
-    {
-        return FALSE;
-    }
-    SetOrientation(pRes->ReadFieldVector(&cPositional, "Orientation", bSuccess, Vector(0.0f, 0.0f, 0.0f)));
-    return TRUE;
 }

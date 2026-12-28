@@ -325,7 +325,7 @@ CGameEffect::~CGameEffect()
 //
 //
 //
-//
+
 // PC 0x0050F860
 int CGameEffect::GetInteger(int nStorageLocation)
 {
@@ -339,7 +339,7 @@ int CGameEffect::GetInteger(int nStorageLocation)
 //
 //
 //
-//
+
 // PC 0x0050F8A0
 void CGameEffect::SetInteger(int nStorageLocation, int nValue)
 {
@@ -352,7 +352,7 @@ void CGameEffect::SetInteger(int nStorageLocation, int nValue)
 //
 //
 //
-//
+
 // PC 0x0050F8F0
 float CGameEffect::GetFloat(int nStorageLocation)
 {
@@ -365,7 +365,7 @@ float CGameEffect::GetFloat(int nStorageLocation)
 //
 //
 //
-//
+
 // PC 0x0050F930
 void CGameEffect::SetFloat(int nStorageLocation, float fValue)
 {
@@ -378,7 +378,7 @@ void CGameEffect::SetFloat(int nStorageLocation, float fValue)
 //
 //
 //
-//
+
 // PC 0x0050F970
 const CObjectId& CGameEffect::GetObjectID(int nStorageLocation)
 {
@@ -391,7 +391,7 @@ const CObjectId& CGameEffect::GetObjectID(int nStorageLocation)
 //
 //
 //
-//
+
 // PC 0x0050F9B0
 void CGameEffect::SetObjectID(int nStorageLocation, const CObjectId& oidValue)
 {
@@ -404,7 +404,7 @@ void CGameEffect::SetObjectID(int nStorageLocation, const CObjectId& oidValue)
 //
 //
 //
-//
+
 // PC 0x0050FA00
 const CExoString& CGameEffect::GetString(int nStorageLocation)
 {
@@ -417,7 +417,7 @@ const CExoString& CGameEffect::GetString(int nStorageLocation)
 //
 //
 //
-//
+
 // PC 0x0050FA40
 void CGameEffect::SetString(int nStorageLocation, const CExoString& sString)
 {
@@ -571,37 +571,6 @@ void CGameEffect::CopyEffect(const CGameEffect* pEffect, BOOL bIgnoreArrayLists)
     }
 }
 
-// PC 0x0050FE80
-void CGameEffect::SetCreator(const CObjectId& oidCreator)
-{
-    m_oidCreator = oidCreator;
-}
-
-// PC 0x0050FE90
-BOOL CGameEffect::GetShowFloaties(CGameObject* pObject)
-{
-    BOOL bShowFloaties = FALSE;
-    if (m_bShowFloaties)
-    {
-        if (pObject && pObject->AsCCreature())
-        {
-            if (pObject->AsCCreature()->GetIsNeutral() && pObject->AsCCreature()->GetCombatState())
-            {
-                bShowFloaties = FALSE;
-            }
-            else if (!pObject->AsCCreature()->GetIsStunnedOrKnockedDown())
-            {
-                bShowFloaties = TRUE;
-            }
-        }
-        else
-        {
-            bShowFloaties = TRUE;
-        }
-    }
-    return bShowFloaties;
-}
-
 // PC 0x0050FF00
 void CGameEffect::UpdateLinked()
 {
@@ -633,6 +602,37 @@ void CGameEffect::UpdateLinked()
         m_pLinkRight->m_nID = m_nID;
     }
 }
+
+// PC 0x00510950
+void CGameEffect::SetLinked(CGameEffect* pLeft, CGameEffect* pRight)
+{
+    m_pLinkLeft = pLeft;
+    m_pLinkRight = pRight;
+    UpdateLinked();
+}
+
+// PC 0x0050FE80
+void CGameEffect::SetCreator(const CObjectId& oidCreator)
+{
+    m_oidCreator = oidCreator;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0050FFF0
 void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
@@ -842,10 +842,27 @@ void CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     }
 }
 
-// PC 0x00510950
-void CGameEffect::SetLinked(CGameEffect* pLeft, CGameEffect* pRight)
+// PC 0x0050FE90
+BOOL CGameEffect::GetShowFloaties(CGameObject* pObject)
 {
-    m_pLinkLeft = pLeft;
-    m_pLinkRight = pRight;
-    UpdateLinked();
+    BOOL bShowFloaties = FALSE;
+    if (m_bShowFloaties)
+    {
+        if (pObject && pObject->AsCCreature())
+        {
+            if (pObject->AsCCreature()->GetIsNeutral() && pObject->AsCCreature()->GetCombatState())
+            {
+                bShowFloaties = FALSE;
+            }
+            else if (!pObject->AsCCreature()->GetIsStunnedOrKnockedDown())
+            {
+                bShowFloaties = TRUE;
+            }
+        }
+        else
+        {
+            bShowFloaties = TRUE;
+        }
+    }
+    return bShowFloaties;
 }

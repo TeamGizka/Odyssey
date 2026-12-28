@@ -47,6 +47,13 @@ CFloatyStorageElement::~CFloatyStorageElement()
     }
 }
 
+// PC 0x0051B540
+void CFloatyStorageElement::Add(CObjectId oidObject, CFloatyObject* pObject)
+{
+    m_oidObject = oidObject;
+    m_lObjects.Add(pObject);
+}
+
 // PC 0x0051B1B0
 int CFloatyStorageElement::Remove(unsigned int nID)
 {
@@ -75,19 +82,6 @@ void CFloatyStorageElement::CycleFunction(void (*pfnFunction)(CFloatyObject*))
     }
 }
 
-// PC 0x0051B2B0
-void CFloatyStorageElement::SetVisible(BOOL bVisible)
-{
-    if (bVisible)
-    {
-        CycleFunction(PerformVisible);
-    }
-    else
-    {
-        CycleFunction(PerformInvisible);
-    }
-}
-
 // PC 0x0051B2D0
 void CFloatyStorageElement::CleanseList()
 {
@@ -98,6 +92,17 @@ void CFloatyStorageElement::CleanseList()
             delete m_lObjects[nObject];
             m_lObjects.DelIndex(nObject--);
         }
+    }
+}
+
+// PC 0x0051B560
+void CFloatyStorageElement::Update()
+{
+    CycleFunction(PerformUpdate);
+    CleanseList();
+    if (m_lObjects.num > 1)
+    {
+        PreventOverlaps();
     }
 }
 
@@ -128,6 +133,19 @@ void CFloatyStorageElement::PreventOverlaps()
     }
 }
 
+// PC 0x0051B2B0
+void CFloatyStorageElement::SetVisible(BOOL bVisible)
+{
+    if (bVisible)
+    {
+        CycleFunction(PerformVisible);
+    }
+    else
+    {
+        CycleFunction(PerformInvisible);
+    }
+}
+
 // PC 0x0051B4E0
 BOOL CFloatyStorageElement::CheckForDuplicateID(int nID)
 {
@@ -141,22 +159,4 @@ BOOL CFloatyStorageElement::CheckForDuplicateID(int nID)
         }
     }
     return bDuplicate;
-}
-
-// PC 0x0051B540
-void CFloatyStorageElement::Add(CObjectId oidObject, CFloatyObject* pObject)
-{
-    m_oidObject = oidObject;
-    m_lObjects.Add(pObject);
-}
-
-// PC 0x0051B560
-void CFloatyStorageElement::Update()
-{
-    CycleFunction(PerformUpdate);
-    CleanseList();
-    if (m_lObjects.num > 1)
-    {
-        PreventOverlaps();
-    }
 }

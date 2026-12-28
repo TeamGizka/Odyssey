@@ -68,6 +68,12 @@ CCutsceneStuntModel::~CCutsceneStuntModel()
     }
 }
 
+// PC 0x004529C0
+CCutsceneStuntModelManager::CCutsceneStuntModelManager()
+{
+    m_lStuntModels.num = 0;
+}
+
 // PC 0x004521D0
 void CCutsceneStuntModelManager::Update(CGameObject* pConversationObject)
 {
@@ -84,6 +90,12 @@ void CCutsceneStuntModelManager::Update(CGameObject* pConversationObject)
             pAI->m_bInConversation -= min(pAI->m_bInConversation, 1);
         }
     }
+}
+
+// PC 0x004529D0
+CCutsceneStuntModelManager::~CCutsceneStuntModelManager()
+{
+    Clean(NULL);
 }
 
 // PC 0x00452350
@@ -129,80 +141,68 @@ void CCutsceneStuntModelManager::Clean(CGameObject* pConversationObject)
     }
 }
 
-// PC 0x00452710
-CCutsceneStuntModel* CCutsceneStuntModelManager::FindStuntModelByOwner(CObjectId oidOwner)
-{
-    for (int i = 0; i < m_lStuntModels.num; i++)
-    {
-        if (m_lStuntModels[i]->m_oidOwner == oidOwner && !m_lStuntModels[i]->m_bProp)
-        {
-            return m_lStuntModels[i];
-        }
-    }
-    return NULL;
-}
-
-// PC 0x004527C0
-CCutsceneStuntModel* CCutsceneStuntModelManager::FindStuntModelByStuntTag(CExoString& sStuntTag)
-{
-    for (int i = 0; i < m_lStuntModels.num; i++)
-    {
-        if (m_lStuntModels[i]->m_sStuntTag == sStuntTag)
-        {
-            return m_lStuntModels[i];
-        }
-    }
-    return NULL;
-}
-
-// PC 0x00452850
-int CCutsceneStuntModelManager::DeleteStuntModelByStuntTag(CExoString& sStuntTag)
-{
-    CCutsceneStuntModel* pStuntModel = NULL;
-    for (int i = 0; i < m_lStuntModels.num; i++)
-    {
-        if (m_lStuntModels[i] && m_lStuntModels[i]->m_sStuntTag == sStuntTag)
-        {
-            pStuntModel = m_lStuntModels[i];
-        }
-    }
-    if (pStuntModel)
-    {
-        if (!pStuntModel->m_bProp)
-        {
-            CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(pStuntModel->m_oidOwner);
-            if (pOwner)
-            {
-                pOwner->ClearBit(GAMEOBJECT_BIT_ANIMATION_LOCKED);
-            }
-            pStuntModel->m_pModel->PlayAnimation("pause", 1.0f, ANIMATION_PAUSED, 0.0f, -1.0f, NULL);
-            pStuntModel->m_pModel->DisableAlwaysRender();
-            pStuntModel->m_pModel->DisableInCutscene();
-            if (pStuntModel->m_pHeadModel)
-            {
-                pStuntModel->m_pHeadModel->PlayAnimation("pause", 1.0f, ANIMATION_PAUSED, 0.0f, -1.0f, NULL);
-                pStuntModel->m_pHeadModel->DisableAlwaysRender();
-                pStuntModel->m_pHeadModel->DisableInCutscene();
-            }
-            pOwner->AsCCreature();
-        }
-        delete pStuntModel;
-    }
-    return TRUE;
-}
-
-// PC 0x004529C0
-CCutsceneStuntModelManager::CCutsceneStuntModelManager()
-{
-    m_lStuntModels.num = 0;
-}
-
-// PC 0x004529D0
-CCutsceneStuntModelManager::~CCutsceneStuntModelManager()
-{
-    Clean(NULL);
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -520,7 +520,7 @@ int CCutsceneStuntModelManager::UnloadProp(CExoString& sPropTag)
 //
 //
 //
-//
+
 // PC 0x00453410
 int CCutsceneStuntModelManager::AttachProp(CExoString& sPropTag, CExoString& sAttachTarget, CExoString& sPart)
 {
@@ -641,4 +641,66 @@ int CCutsceneStuntModelManager::PlayPropAnimation(CExoString& sPropTag, CExoStri
         bResult = TRUE;
     }
     return bResult;
+}
+
+// PC 0x00452710
+CCutsceneStuntModel* CCutsceneStuntModelManager::FindStuntModelByOwner(CObjectId oidOwner)
+{
+    for (int i = 0; i < m_lStuntModels.num; i++)
+    {
+        if (m_lStuntModels[i]->m_oidOwner == oidOwner && !m_lStuntModels[i]->m_bProp)
+        {
+            return m_lStuntModels[i];
+        }
+    }
+    return NULL;
+}
+
+// PC 0x004527C0
+CCutsceneStuntModel* CCutsceneStuntModelManager::FindStuntModelByStuntTag(CExoString& sStuntTag)
+{
+    for (int i = 0; i < m_lStuntModels.num; i++)
+    {
+        if (m_lStuntModels[i]->m_sStuntTag == sStuntTag)
+        {
+            return m_lStuntModels[i];
+        }
+    }
+    return NULL;
+}
+
+// PC 0x00452850
+int CCutsceneStuntModelManager::DeleteStuntModelByStuntTag(CExoString& sStuntTag)
+{
+    CCutsceneStuntModel* pStuntModel = NULL;
+    for (int i = 0; i < m_lStuntModels.num; i++)
+    {
+        if (m_lStuntModels[i] && m_lStuntModels[i]->m_sStuntTag == sStuntTag)
+        {
+            pStuntModel = m_lStuntModels[i];
+        }
+    }
+    if (pStuntModel)
+    {
+        if (!pStuntModel->m_bProp)
+        {
+            CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(pStuntModel->m_oidOwner);
+            if (pOwner)
+            {
+                pOwner->ClearBit(GAMEOBJECT_BIT_ANIMATION_LOCKED);
+            }
+            pStuntModel->m_pModel->PlayAnimation("pause", 1.0f, ANIMATION_PAUSED, 0.0f, -1.0f, NULL);
+            pStuntModel->m_pModel->DisableAlwaysRender();
+            pStuntModel->m_pModel->DisableInCutscene();
+            if (pStuntModel->m_pHeadModel)
+            {
+                pStuntModel->m_pHeadModel->PlayAnimation("pause", 1.0f, ANIMATION_PAUSED, 0.0f, -1.0f, NULL);
+                pStuntModel->m_pHeadModel->DisableAlwaysRender();
+                pStuntModel->m_pHeadModel->DisableInCutscene();
+            }
+            pOwner->AsCCreature();
+        }
+        delete pStuntModel;
+    }
+    return TRUE;
 }

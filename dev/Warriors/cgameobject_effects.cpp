@@ -31,6 +31,12 @@ extern int g_boForceAllowEffects;
 #define TLK_STRREF_RESISTED         116743
 #define FLOATY_TYPE_RESIST          17
 
+// PC 0x004E03A0
+void CGameObject_Effects::AddEffectTarget(unsigned long oidTarget)
+{
+    m_lEffectTargets.AddUnique(oidTarget);
+}
+
 // PC 0x004E03E0
 CGameObject_Effects::CGameObject_Effects()
 {
@@ -311,6 +317,58 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, B
     return TRUE;
 }
 
+// PC 0x004E0720
+void CGameObject_Effects::DelayEffect(CGameEffect* pEffect)
+{
+    if (pEffect)
+    {
+        CWorldTimer* pTimer;
+        if (pEffect->m_bScripted)
+        {
+            pTimer = g_pAppBase->GetWorldTimer();
+        }
+        else
+        {
+            pTimer = g_pAppBase->GetGameTimer();
+        }
+
+        unsigned long nTimeOfDay = 0;
+        unsigned long nCalendarDay = 0;
+        pTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+
+        unsigned long nAddCalendarDay = pTimer->GetCalendarDayFromSeconds(pEffect->GetDelay());
+        unsigned long nAddTimeOfDay = pTimer->GetTimeOfDayFromSeconds(pEffect->GetDelay());
+        unsigned long nDelayCalendarDay = 0;
+        unsigned long nDelayTimeOfDay = 0;
+        pTimer->AddWorldTimes(nCalendarDay, nTimeOfDay, nAddCalendarDay, nAddTimeOfDay, &nDelayCalendarDay, &nDelayTimeOfDay);
+        pEffect->SetDelayTime(nDelayCalendarDay, nDelayTimeOfDay);
+        pEffect->m_fDelay = 0.0f;
+        m_lDelayedEffects.Add(pEffect);
+    }
+}
+
+// PC 0x004E0900
+void CGameObject_Effects::RemoveEffect(CGameEffect* pEffect)
+{
+    CAIMaster* pAIMaster = g_pAppBase->GetAIMaster();
+    pEffect->m_bBeingRemoved = TRUE;
+    if (pAIMaster->OnEffectRemoved(GetParent(), pEffect) == CEffectListHandler::DELETE_EFFECT)
+    {
+        m_lEffects.DelIndex(m_lEffects.IndexOf(pEffect));
+
+        CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(pEffect->GetCreator());
+        if (pCreator && pCreator->GetCGameObject_Effects())
+        {
+            pCreator->GetCGameObject_Effects()->RemoveEffectTarget(m_pParent->GetId().GetId());
+        }
+        delete pEffect;
+    }
+    else
+    {
+        pEffect->m_bBeingRemoved = FALSE;
+    }
+}
+
 // PC 0x004E09C0
 BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, BOOL bRemoveLinked)
 {
@@ -364,87 +422,6 @@ BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, BOOL bRemoveLin
         }
     }
     return bRemoved;
-}
-
-// PC 0x004E0720
-void CGameObject_Effects::DelayEffect(CGameEffect* pEffect)
-{
-    if (pEffect)
-    {
-        CWorldTimer* pTimer;
-        if (pEffect->m_bScripted)
-        {
-            pTimer = g_pAppBase->GetWorldTimer();
-        }
-        else
-        {
-            pTimer = g_pAppBase->GetGameTimer();
-        }
-
-        unsigned long nTimeOfDay = 0;
-        unsigned long nCalendarDay = 0;
-        pTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-
-        unsigned long nAddCalendarDay = pTimer->GetCalendarDayFromSeconds(pEffect->GetDelay());
-        unsigned long nAddTimeOfDay = pTimer->GetTimeOfDayFromSeconds(pEffect->GetDelay());
-        unsigned long nDelayCalendarDay = 0;
-        unsigned long nDelayTimeOfDay = 0;
-        pTimer->AddWorldTimes(nCalendarDay, nTimeOfDay, nAddCalendarDay, nAddTimeOfDay, &nDelayCalendarDay, &nDelayTimeOfDay);
-        pEffect->SetDelayTime(nDelayCalendarDay, nDelayTimeOfDay);
-        pEffect->m_fDelay = 0.0f;
-        m_lDelayedEffects.Add(pEffect);
-    }
-}
-
-// PC 0x004E0900
-void CGameObject_Effects::RemoveEffect(CGameEffect* pEffect)
-{
-    CAIMaster* pAIMaster = g_pAppBase->GetAIMaster();
-    pEffect->m_bBeingRemoved = TRUE;
-    if (pAIMaster->OnEffectRemoved(GetParent(), pEffect) == CEffectListHandler::DELETE_EFFECT)
-    {
-        m_lEffects.DelIndex(m_lEffects.IndexOf(pEffect));
-
-        CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(pEffect->GetCreator());
-        if (pCreator && pCreator->GetCGameObject_Effects())
-        {
-            pCreator->GetCGameObject_Effects()->RemoveEffectTarget(m_pParent->GetId().GetId());
-        }
-        delete pEffect;
-    }
-    else
-    {
-        pEffect->m_bBeingRemoved = FALSE;
-    }
-}
-
-// PC 0x004E0800
-void CGameObject_Effects::RemoveEffectTarget(unsigned long oidTarget)
-{
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidTarget));
-    if (pTarget && pTarget->GetCGameObject_Effects() && m_lEffectTargets.num > 0)
-    {
-        CExoArrayList<CGameEffect*>& lEffects = pTarget->GetCGameObject_Effects()->m_lEffects;
-        BOOL bFound = FALSE;
-        for (unsigned int i = 0; i < (unsigned int)lEffects.num && !bFound; i++)
-        {
-            if (lEffects[i]->GetCreator() == GetParent()->GetId())
-            {
-                bFound = TRUE;
-            }
-        }
-
-        if (!bFound && m_lEffectTargets.Contains(oidTarget))
-        {
-            m_lEffectTargets.Remove(oidTarget);
-        }
-    }
-}
-
-// PC 0x004E03A0
-void CGameObject_Effects::AddEffectTarget(unsigned long oidTarget)
-{
-    m_lEffectTargets.AddUnique(oidTarget);
 }
 
 // PC 0x004E0BC0
@@ -512,6 +489,34 @@ void CGameObject_Effects::UpdateEffectList(unsigned long nCalendarDay, unsigned 
     }
 }
 
+// PC 0x004DFF40
+BOOL CGameObject_Effects::HasDelayExpired(CGameEffect* pEffect)
+{
+    BOOL bExpired = FALSE;
+    unsigned long nCalendarDay = 0;
+    unsigned long nTimeOfDay = 0;
+    unsigned long nDelayCalendarDay = 0;
+    unsigned long nDelayTimeOfDay = 0;
+
+    CWorldTimer* pTimer;
+    if (pEffect->m_bScripted)
+    {
+        pTimer = g_pAppBase->GetWorldTimer();
+    }
+    else
+    {
+        pTimer = g_pAppBase->GetGameTimer();
+    }
+
+    pTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    pEffect->GetDelayTime(&nDelayCalendarDay, &nDelayTimeOfDay);
+    if (pTimer->CompareWorldTimes(nCalendarDay, nTimeOfDay, nDelayCalendarDay, nDelayTimeOfDay) == 1)
+    {
+        bExpired = TRUE;
+    }
+    return bExpired;
+}
+
 // PC 0x004DFFE0
 BOOL CGameObject_Effects::HasEffectExpired(CGameEffect* pEffect)
 {
@@ -542,72 +547,27 @@ BOOL CGameObject_Effects::HasEffectExpired(CGameEffect* pEffect)
     return bExpired;
 }
 
-// PC 0x004E0C50
-BOOL CGameObject_Effects::UpdateHeartbeatEffect(CGameEffect* pEffect)
+// PC 0x004E0800
+void CGameObject_Effects::RemoveEffectTarget(unsigned long oidTarget)
 {
-    BOOL bPulse = FALSE;
-    if (HasEffectExpired(pEffect))
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidTarget));
+    if (pTarget && pTarget->GetCGameObject_Effects() && m_lEffectTargets.num > 0)
     {
-        RemoveEffectById(pEffect->GetID(), FALSE);
-    }
-    else if (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT || pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT2)
-    {
-        CWorldTimer* pTimer;
-        if (pEffect->m_bScripted)
+        CExoArrayList<CGameEffect*>& lEffects = pTarget->GetCGameObject_Effects()->m_lEffects;
+        BOOL bFound = FALSE;
+        for (unsigned int i = 0; i < (unsigned int)lEffects.num && !bFound; i++)
         {
-            pTimer = g_pAppBase->GetWorldTimer();
-        }
-        else
-        {
-            pTimer = g_pAppBase->GetGameTimer();
+            if (lEffects[i]->GetCreator() == GetParent()->GetId())
+            {
+                bFound = TRUE;
+            }
         }
 
-        unsigned long nCalendarDay = 0;
-        unsigned long nTimeOfDay = 0;
-        unsigned long nHeartbeatCalendarDay = 0;
-        unsigned long nHeartbeatTimeOfDay = 0;
-        pTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-        pEffect->GetNextHeartbeatTime(&nHeartbeatCalendarDay, &nHeartbeatTimeOfDay);
-        bPulse = pTimer->CompareWorldTimes(nCalendarDay, nTimeOfDay, nHeartbeatCalendarDay, nHeartbeatTimeOfDay) == 1;
-        if (bPulse)
+        if (!bFound && m_lEffectTargets.Contains(oidTarget))
         {
-            unsigned long nNextCalendarDay = 0;
-            unsigned long nNextTimeOfDay = 0;
-            unsigned long nAddCalendarDay = pTimer->GetCalendarDayFromSeconds(pEffect->GetHeartbeatInterval());
-            unsigned long nAddTimeOfDay = pTimer->GetTimeOfDayFromSeconds(pEffect->GetHeartbeatInterval());
-            pTimer->AddWorldTimes(nCalendarDay, nTimeOfDay, nAddCalendarDay, nAddTimeOfDay, &nNextCalendarDay, &nNextTimeOfDay);
-            pEffect->SetNextHeartbeatTime(nNextCalendarDay, nNextTimeOfDay);
+            m_lEffectTargets.Remove(oidTarget);
         }
     }
-    return bPulse;
-}
-
-// PC 0x004DFF40
-BOOL CGameObject_Effects::HasDelayExpired(CGameEffect* pEffect)
-{
-    BOOL bExpired = FALSE;
-    unsigned long nCalendarDay = 0;
-    unsigned long nTimeOfDay = 0;
-    unsigned long nDelayCalendarDay = 0;
-    unsigned long nDelayTimeOfDay = 0;
-
-    CWorldTimer* pTimer;
-    if (pEffect->m_bScripted)
-    {
-        pTimer = g_pAppBase->GetWorldTimer();
-    }
-    else
-    {
-        pTimer = g_pAppBase->GetGameTimer();
-    }
-
-    pTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    pEffect->GetDelayTime(&nDelayCalendarDay, &nDelayTimeOfDay);
-    if (pTimer->CompareWorldTimes(nCalendarDay, nTimeOfDay, nDelayCalendarDay, nDelayTimeOfDay) == 1)
-    {
-        bExpired = TRUE;
-    }
-    return bExpired;
 }
 
 // PC 0x004E0130
@@ -658,4 +618,44 @@ CGameEffect* CGameObject_Effects::Find2DAEffect(int nRow, int nRowIndex)
     int nEffectId = 0;
     g_pRules->Get2DArrays()->Get2DA(TWODA_EFFECTS)->GetINTEntry(nRow, "EffectID", &nEffectId);
     return FindEffect(nEffectId, nRowIndex);
+}
+
+// PC 0x004E0C50
+BOOL CGameObject_Effects::UpdateHeartbeatEffect(CGameEffect* pEffect)
+{
+    BOOL bPulse = FALSE;
+    if (HasEffectExpired(pEffect))
+    {
+        RemoveEffectById(pEffect->GetID(), FALSE);
+    }
+    else if (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT || pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT2)
+    {
+        CWorldTimer* pTimer;
+        if (pEffect->m_bScripted)
+        {
+            pTimer = g_pAppBase->GetWorldTimer();
+        }
+        else
+        {
+            pTimer = g_pAppBase->GetGameTimer();
+        }
+
+        unsigned long nCalendarDay = 0;
+        unsigned long nTimeOfDay = 0;
+        unsigned long nHeartbeatCalendarDay = 0;
+        unsigned long nHeartbeatTimeOfDay = 0;
+        pTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+        pEffect->GetNextHeartbeatTime(&nHeartbeatCalendarDay, &nHeartbeatTimeOfDay);
+        bPulse = pTimer->CompareWorldTimes(nCalendarDay, nTimeOfDay, nHeartbeatCalendarDay, nHeartbeatTimeOfDay) == 1;
+        if (bPulse)
+        {
+            unsigned long nNextCalendarDay = 0;
+            unsigned long nNextTimeOfDay = 0;
+            unsigned long nAddCalendarDay = pTimer->GetCalendarDayFromSeconds(pEffect->GetHeartbeatInterval());
+            unsigned long nAddTimeOfDay = pTimer->GetTimeOfDayFromSeconds(pEffect->GetHeartbeatInterval());
+            pTimer->AddWorldTimes(nCalendarDay, nTimeOfDay, nAddCalendarDay, nAddTimeOfDay, &nNextCalendarDay, &nNextTimeOfDay);
+            pEffect->SetNextHeartbeatTime(nNextCalendarDay, nNextTimeOfDay);
+        }
+    }
+    return bPulse;
 }

@@ -40,6 +40,13 @@ CFloatyProgressBarObject::CFloatyProgressBarObject(CFloatyProgressBar& cConfig)
     }
 }
 
+// PC 0x0051A2D0
+CFloatyProgressBarObject::~CFloatyProgressBarObject()
+{
+    g_pAppBase->GetGuiManager()->RemovePanel(m_pProgressBar);
+    delete m_pProgressBar;
+}
+
 // PC 0x0051A350
 void CFloatyProgressBarObject::Config(CFloatyProgressBar& cConfig)
 {
@@ -66,13 +73,6 @@ void CFloatyProgressBarObject::Config(CFloatyProgressBar& cConfig)
         }
     }
     SetHook(cConfig.GetHook());
-}
-
-// PC 0x0051A2D0
-CFloatyProgressBarObject::~CFloatyProgressBarObject()
-{
-    g_pAppBase->GetGuiManager()->RemovePanel(m_pProgressBar);
-    delete m_pProgressBar;
 }
 
 // PC 0x0051A4C0

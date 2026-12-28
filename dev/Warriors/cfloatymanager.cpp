@@ -28,6 +28,67 @@ unsigned int CFloatyManager::m_nNextAvailableID = FLOATY_FIRST_AVAILABLE_ID;
 // IMAGE 0x0076CAD4
 int g_nShowFloaties;
 
+// PC 0x00519A20
+void CFloatyManager::PurgeAllMemory(bool bFinal)
+{
+    if (m_FireAndForget)
+    {
+        delete m_FireAndForget;
+        m_FireAndForget = NULL;
+    }
+    if (m_Managed)
+    {
+        delete m_Managed;
+        m_Managed = NULL;
+    }
+    if (!bFinal)
+    {
+        m_FireAndForget = new CFloatyStorage;
+        m_Managed = new CFloatyStorage;
+    }
+}
+
+// PC 0x005198A0
+void CFloatyManager::ShowAllElements(BOOL bShow, int nReason)
+{
+    if (!bShow)
+    {
+        m_cHideAllElementsReasons |= nReason;
+    }
+    else
+    {
+        m_cHideAllElementsReasons &= ~nReason;
+    }
+    BOOL bVisible = m_cHideAllElementsReasons == 0;
+    m_FireAndForget->SetVisible(bVisible);
+    m_Managed->SetVisible(bVisible);
+}
+
+// PC 0x005198F0
+void CFloatyManager::AddElementFireAndForget(CFloatyConfigBase& cConfig)
+{
+    unsigned int nID = cConfig.m_nID;
+    if (nID == 0)
+    {
+        nID = m_nNextAvailableID++;
+    }
+    m_FireAndForget->Add(cConfig, nID);
+}
+
+// PC 0x00519920
+unsigned int CFloatyManager::AddElementManaged(CFloatyConfigBase& cConfig)
+{
+    if (cConfig.GetDuration() <= 0.0f)
+    {
+        cConfig.m_fDuration = -1.0f;
+        cConfig.m_nReserved20 = 0;
+    }
+    unsigned int nID = cConfig.m_nID != 0 ? cConfig.m_nID : m_nNextAvailableID++;
+    m_Managed->Add(cConfig, nID);
+    cConfig.m_nElement = nID;
+    return nID;
+}
+
 // PC 0x00519700
 void CFloatyManager::KillElementManaged(unsigned int nElement, CObjectId oidObject)
 {
@@ -76,72 +137,30 @@ BOOL CFloatyManager::ResolveFloatyDisplayed(const CObjectId& oidSource, const CO
     return bDisplayed;
 }
 
-// PC 0x00519880
-void CFloatyManager::Update()
+// PC 0x00519F20
+unsigned int CFloatyManager::CreateFloatyTextManaged(CGameObject* pObject, int nType, const CExoString& sText)
 {
-    m_FireAndForget->Update();
-    m_Managed->Update();
+    CFloatyText cText = CreateFloatyText(pObject, nType, sText);
+    return CFloatyManager().AddElementManaged(cText);
 }
 
-// PC 0x005198A0
-void CFloatyManager::ShowAllElements(BOOL bShow, int nReason)
+// PC 0x00519FE0
+void CFloatyManager::CreateFloatyTextFireAndForget(CGameObject* pObject, int nType, const CExoString& sText)
 {
-    if (!bShow)
+    CFloatyText cText = CreateFloatyText(pObject, nType, sText);
+    C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_FLOATY);
+    float fDuration = 0.0f;
+    if (g_pAppBase->GetCampaign()->m_nConversationCutscenes > 0)
     {
-        m_cHideAllElementsReasons |= nReason;
+        p2DA->GetFLOATEntry(nType, "DurationWidescreen", &fDuration);
     }
     else
     {
-        m_cHideAllElementsReasons &= ~nReason;
+        p2DA->GetFLOATEntry(nType, "Duration", &fDuration);
     }
-    BOOL bVisible = m_cHideAllElementsReasons == 0;
-    m_FireAndForget->SetVisible(bVisible);
-    m_Managed->SetVisible(bVisible);
-}
-
-// PC 0x005198F0
-void CFloatyManager::AddElementFireAndForget(CFloatyConfigBase& cConfig)
-{
-    unsigned int nID = cConfig.m_nID;
-    if (nID == 0)
-    {
-        nID = m_nNextAvailableID++;
-    }
-    m_FireAndForget->Add(cConfig, nID);
-}
-
-// PC 0x00519920
-unsigned int CFloatyManager::AddElementManaged(CFloatyConfigBase& cConfig)
-{
-    if (cConfig.GetDuration() <= 0.0f)
-    {
-        cConfig.m_fDuration = -1.0f;
-        cConfig.m_nReserved20 = 0;
-    }
-    unsigned int nID = cConfig.m_nID != 0 ? cConfig.m_nID : m_nNextAvailableID++;
-    m_Managed->Add(cConfig, nID);
-    cConfig.m_nElement = nID;
-    return nID;
-}
-
-// PC 0x00519A20
-void CFloatyManager::PurgeAllMemory(bool bFinal)
-{
-    if (m_FireAndForget)
-    {
-        delete m_FireAndForget;
-        m_FireAndForget = NULL;
-    }
-    if (m_Managed)
-    {
-        delete m_Managed;
-        m_Managed = NULL;
-    }
-    if (!bFinal)
-    {
-        m_FireAndForget = new CFloatyStorage;
-        m_Managed = new CFloatyStorage;
-    }
+    cText.m_fDuration = fDuration;
+    cText.m_nReserved20 = 1;
+    CFloatyManager().AddElementFireAndForget(cText);
 }
 
 // PC 0x00519AF0
@@ -202,32 +221,6 @@ CFloatyText CFloatyManager::CreateFloatyText(CGameObject* pObject, int nType, co
     return cText;
 }
 
-// PC 0x00519F20
-unsigned int CFloatyManager::CreateFloatyTextManaged(CGameObject* pObject, int nType, const CExoString& sText)
-{
-    CFloatyText cText = CreateFloatyText(pObject, nType, sText);
-    return CFloatyManager().AddElementManaged(cText);
-}
-
-// PC 0x00519FE0
-void CFloatyManager::CreateFloatyTextFireAndForget(CGameObject* pObject, int nType, const CExoString& sText)
-{
-    CFloatyText cText = CreateFloatyText(pObject, nType, sText);
-    C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_FLOATY);
-    float fDuration = 0.0f;
-    if (g_pAppBase->GetCampaign()->m_nConversationCutscenes > 0)
-    {
-        p2DA->GetFLOATEntry(nType, "DurationWidescreen", &fDuration);
-    }
-    else
-    {
-        p2DA->GetFLOATEntry(nType, "Duration", &fDuration);
-    }
-    cText.m_fDuration = fDuration;
-    cText.m_nReserved20 = 1;
-    CFloatyManager().AddElementFireAndForget(cText);
-}
-
 // PC 0x0051A120
 unsigned int CFloatyManager::CreateFloatyTextManaged(CGameObject* pObject, int nType, int nStrRef)
 {
@@ -242,4 +235,11 @@ void CFloatyManager::CreateFloatyTextFireAndForget(CGameObject* pObject, int nTy
     STR_RES strRes;
     g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, pObject ? pObject->GetGender() : 0, FALSE, TRUE);
     CreateFloatyTextFireAndForget(pObject, nType, strRes.m_sString);
+}
+
+// PC 0x00519880
+void CFloatyManager::Update()
+{
+    m_FireAndForget->Update();
+    m_Managed->Update();
 }

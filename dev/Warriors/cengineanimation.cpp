@@ -32,23 +32,23 @@ CEngineAnimation::~CEngineAnimation()
 {
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00455CE0
+void CEngineAnimation::AddToCurrentArea()
+{
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+
+    for (int i = 0; i < pArea->m_lEngineAnimations.num; i++)
+    {
+        CEngineAnimation* pAnimation = pArea->m_lEngineAnimations[i];
+        if (pAnimation->m_nType == m_nType)
+        {
+            pArea->m_lEngineAnimations.DelIndex(i);
+            delete pAnimation;
+        }
+    }
+    pArea->m_lEngineAnimations.Add(this);
+}
+
 //
 //
 //
@@ -297,15 +297,15 @@ float CAnimateFloat::GetTheFloat()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00455BB0
+CAnimateFloat::CAnimateFloat(unsigned short nType, float fNewValue, float fTime, int nBlendType)
+    : CEngineAnimation(nBlendType, fTime)
+{
+    m_nType = nType;
+    m_fCurrentValue = m_fStartValue = GetTheFloat();
+    m_fEndValue = fNewValue;
+}
+
 //
 //
 //
@@ -612,15 +612,15 @@ Vector CAnimateVector::GetTheVector()
     return vValue;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00455C20
+CAnimateVector::CAnimateVector(unsigned short nType, Vector& vNewValue, float fTime, int nBlendType)
+    : CEngineAnimation(nBlendType, fTime)
+{
+    m_nType = nType;
+    m_vCurrentValue = m_vStartValue = GetTheVector();
+    m_vEndValue = vNewValue;
+}
+
 //
 //
 //
@@ -732,39 +732,4 @@ Vector CAnimateVector::DoInterpolation()
 void CAnimateVector::Update()
 {
     DoInterpolation();
-}
-
-// PC 0x00455BB0
-CAnimateFloat::CAnimateFloat(unsigned short nType, float fNewValue, float fTime, int nBlendType)
-    : CEngineAnimation(nBlendType, fTime)
-{
-    m_nType = nType;
-    m_fCurrentValue = m_fStartValue = GetTheFloat();
-    m_fEndValue = fNewValue;
-}
-
-// PC 0x00455C20
-CAnimateVector::CAnimateVector(unsigned short nType, Vector& vNewValue, float fTime, int nBlendType)
-    : CEngineAnimation(nBlendType, fTime)
-{
-    m_nType = nType;
-    m_vCurrentValue = m_vStartValue = GetTheVector();
-    m_vEndValue = vNewValue;
-}
-
-// PC 0x00455CE0
-void CEngineAnimation::AddToCurrentArea()
-{
-    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-
-    for (int i = 0; i < pArea->m_lEngineAnimations.num; i++)
-    {
-        CEngineAnimation* pAnimation = pArea->m_lEngineAnimations[i];
-        if (pAnimation->m_nType == m_nType)
-        {
-            pArea->m_lEngineAnimations.DelIndex(i);
-            delete pAnimation;
-        }
-    }
-    pArea->m_lEngineAnimations.Add(this);
 }

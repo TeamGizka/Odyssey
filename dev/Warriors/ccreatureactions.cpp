@@ -452,6 +452,197 @@ int CCreature::AIActionCheckMoveToObjectRadius(CAIActionNode* pNode)
     return ACTION_COMPLETE;
 }
 
+// PC 0x004D3330
+int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
+{
+    unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
+    int bTestCreatures = TRUE;
+    if (pNode->m_nNumParams > 1)
+    {
+        bTestCreatures = (int)pNode->m_apParam[1];
+    }
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidObject));
+    if (!pObject)
+    {
+        return ACTION_FAILED;
+    }
+    CArea* pArea = pObject->GetArea();
+    if (!pArea || pArea != g_pAppBase->GetCampaign()->GetActiveArea())
+    {
+        return ACTION_FAILED;
+    }
+    Vector vSafe(0.0f, 0.0f, 0.0f);
+    Vector vPoint;
+    Vector vOrientation;
+    switch (pObject->m_oidSelf.GetObjectType())
+    {
+    case OBJECT_TYPE_PLACEABLE:
+    {
+        CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
+        vPoint = pPlaceable->GetNearestWalkTo(pPlaceable->GetPosition() - pPlaceable->GetOrientation())->m_vPosition;
+        vPoint = vPoint - pPlaceable->m_cPositional.m_vOrientation * JUMP_PLACEABLE_DISTANCE;
+        vOrientation = normalize(vPoint - pPlaceable->m_cPositional.m_vPosition);
+        break;
+    }
+    case OBJECT_TYPE_WAYPOINT:
+    {
+        vPoint = pObject->GetPosition();
+        vOrientation = pObject->GetOrientation();
+        break;
+    }
+    default:
+    {
+        vPoint = pObject->GetPosition();
+        vOrientation = normalize(pObject->GetPosition() - vPoint);
+        break;
+    }
+    }
+    SetPauseAnimation(FALSE);
+    CWalkHitInfo cHitInfo;
+    cHitInfo.m_nCheckType = 0;
+    vSafe = vPoint;
+    if (CheckHexGrid() && pArea->ComputeSafeLocation(vPoint, 20.0f, &m_cPathInfo, bTestCreatures, &vSafe, &cHitInfo, TRUE, TRUE, TRUE) != TRUE)
+    {
+        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
+        return ACTION_FAILED;
+    }
+    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Found safe point at %f %f\n", vSafe.m_fX, vSafe.m_fY);
+    BOOL bSafe = TRUE;
+    if (GetCombatState() && m_pCombatAI->GetIsMoving(FALSE) && !IsPointInActiveCombatAreas(vSafe))
+    {
+        bSafe = FALSE;
+        GetCombatAnimation()->Reset(FALSE, FALSE);
+    }
+    if (bSafe)
+    {
+        SetOrientation(vOrientation, TRUE, FALSE, 360.0f);
+        SetPositionFar(vSafe, TRUE);
+        if (GetCombatState() && m_pCombatAI->GetIsMoving(FALSE))
+        {
+            GetCGameObject_VisualEffects()->Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
+            if (GetAnimBase())
+            {
+                GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
+                if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                {
+                    GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
+                }
+                GetAnimBase()->FadeAlpha(1.0f, 3.0f);
+            }
+        }
+        UpdateSubareasOnJumpPosition(vSafe, pArea->m_oidSelf);
+        int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
+        float fDelay = 0.75f;
+        AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
+        return ACTION_COMPLETE;
+    }
+    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
+    return ACTION_FAILED;
+}
+
+// PC 0x004D38C0
+int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
+{
+    float fOrientationX = m_cPositional.m_vOrientation.m_fX;
+    float fOrientationY = m_cPositional.m_vOrientation.m_fY;
+    int bIgnoreCreatures = FALSE;
+    int bSkipCombatCheck = FALSE;
+    int bTestCreatures = TRUE;
+    float fRange = 3.0f;
+    float fX = *(float*)&pNode->m_apParam[0];
+    float fY = *(float*)&pNode->m_apParam[1];
+    float fZ = *(float*)&pNode->m_apParam[2];
+    if (pNode->m_nNumParams >= 5)
+    {
+        bTestCreatures = (int)pNode->m_apParam[4];
+    }
+    if (pNode->m_nNumParams >= 6)
+    {
+        fRange = *(float*)&pNode->m_apParam[5];
+    }
+    if (pNode->m_nNumParams >= 7)
+    {
+        fOrientationX = *(float*)&pNode->m_apParam[6];
+        fOrientationY = *(float*)&pNode->m_apParam[7];
+    }
+    if (pNode->m_nNumParams >= 9)
+    {
+        bIgnoreCreatures = (int)pNode->m_apParam[8];
+    }
+    if (pNode->m_nNumParams >= 10)
+    {
+        bSkipCombatCheck = (int)pNode->m_apParam[9];
+    }
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+    if (!pArea || GetArea() != pArea)
+    {
+        return ACTION_FAILED;
+    }
+    g_pAppBase->GetCampaign()->GetPathEngine()->ResetCreatureCosts();
+    g_pAppBase->GetCampaign()->GetPathEngine()->ClearPathInfo(&m_cPathInfo);
+    SetPauseAnimation(FALSE);
+    Vector vSafe(fX, fY, fZ);
+    if (AsCPlayerCreature())
+    {
+        AsCPlayerCreature()->m_nReserved4828 = bIgnoreCreatures;
+    }
+    CWalkHitInfo cHitInfo;
+    cHitInfo.m_nCheckType = 0;
+    if (CheckHexGrid() && pArea->ComputeSafeLocation(Vector(fX, fY, fZ), fRange, &m_cPathInfo, bTestCreatures != FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE) != TRUE)
+    {
+        if (AsCPlayerCreature())
+        {
+            AsCPlayerCreature()->m_nReserved4828 = FALSE;
+        }
+        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
+        return ACTION_FAILED;
+    }
+    if (AsCPlayerCreature())
+    {
+        AsCPlayerCreature()->m_nReserved4828 = FALSE;
+    }
+    CExoDebug* pExoDebug = g_pExoBase->GetExoDebug();
+    pExoDebug->m_sLogDirectory.DummyFormat("Jumping To Point: %s found safe point at %f %f\n", m_sTag.CStr(), vSafe.m_fX, vSafe.m_fY);
+    BOOL bSafe = TRUE;
+    if (GetCombatState() && bSkipCombatCheck && !IsPointInActiveCombatAreas(vSafe))
+    {
+        bSafe = FALSE;
+        GetCombatAnimation()->Reset(FALSE, FALSE);
+    }
+    if (bSafe)
+    {
+        if (fOrientationX == FLT_MAX || fOrientationY == FLT_MAX)
+        {
+            Vector vDirection(vSafe.m_fX - m_cPositional.m_vPosition.m_fX, vSafe.m_fY - m_cPositional.m_vPosition.m_fY, 0.0f);
+            vDirection.Normalize();
+            fOrientationX = vDirection.m_fX;
+            fOrientationY = vDirection.m_fY;
+        }
+        SetPositionFar(vSafe, TRUE);
+        if (GetCombatState() && m_pCombatAI->GetIsMoving(TRUE))
+        {
+            GetCGameObject_VisualEffects()->Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
+            if (GetAnimBase())
+            {
+                GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
+                if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                {
+                    GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
+                }
+                GetAnimBase()->FadeAlpha(1.0f, 3.0f);
+            }
+        }
+        UpdateSubareasOnJumpPosition(vSafe, pArea->m_oidSelf);
+        SetOrientation(normalize(Vector(fOrientationX, fOrientationY, 0.0f)), TRUE, FALSE, 360.0f);
+        int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
+        float fDelay = 0.75f;
+        AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
+        return ACTION_COMPLETE;
+    }
+    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
+    return ACTION_FAILED;
+}
+
 // PC 0x004D1EC0
 int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
 {
@@ -560,197 +751,6 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
     return nResult;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1794,243 +1794,6 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
     return nResult;
 }
 
-// PC 0x004D2FF0
-int CCreature::AIActionFollowCreature(CAIActionNode* pNode)
-{
-    int bFollow = TRUE;
-    float fDistance = 0.0f;
-    int nMoveAnimation = 0;
-    float fDelay = 1.0f;
-    unsigned long oidTarget = (unsigned long)pNode->m_apParam[0];
-    int bRun = (int)pNode->m_apParam[1];
-    if (pNode->m_nNumParams >= 3)
-    {
-        fDistance = *(float*)&pNode->m_apParam[2];
-    }
-    float fMoveRange = fDistance;
-    if (pNode->m_nNumParams >= 4)
-    {
-        nMoveAnimation = (int)pNode->m_apParam[3];
-    }
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidTarget));
-    if (pTarget && pTarget->AsCCreature())
-    {
-        Vector vTarget = pTarget->AsCCreature()->m_cPositional.m_vPosition;
-        int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
-        if (!AsCPlayerCreature() || (AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
-        {
-            AddActionToFront(ACTION_FOLLOWCREATURE, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fDistance, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
-            AddActionToFront(ACTION_WAIT, ACTION_GROUP_LAST, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
-            AddActionToFront(ACTION_CHECKMOVETOOBJECTRADIUS, ACTION_GROUP_LAST, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fMoveRange, ACTION_PARAMETER_TYPE_FLOAT, &fDistance, ACTION_PARAMETER_TYPE_INT, &bFollow);
-            AddMoveToPointActionToFront(ACTION_GROUP_LAST, vTarget, oidTarget, bRun, fMoveRange, FOLLOW_TIMEOUT, -1, -1);
-        }
-        return ACTION_COMPLETE;
-    }
-    return ACTION_FAILED;
-}
-
-// PC 0x004D3240
-int CCreature::AIActionCheckFollowCreature(CAIActionNode* pNode)
-{
-    unsigned long oidTarget = (unsigned long)pNode->m_apParam[0];
-    int nPosition = (int)pNode->m_apParam[1];
-    float fDistance = *(float*)&pNode->m_apParam[2];
-    int bRun = (int)pNode->m_apParam[3];
-    AddActionToFront(ACTION_CHECKFOLLOWCREATURE, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &nPosition, ACTION_PARAMETER_TYPE_FLOAT, &fDistance, ACTION_PARAMETER_TYPE_INT, &bRun);
-    AddActionToFront(ACTION_FOLLOWCREATURE, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &nPosition, ACTION_PARAMETER_TYPE_FLOAT, &fDistance, ACTION_PARAMETER_TYPE_INT, &bRun);
-    return ACTION_COMPLETE;
-}
-// PC 0x004D3330
-int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
-{
-    unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
-    int bTestCreatures = TRUE;
-    if (pNode->m_nNumParams > 1)
-    {
-        bTestCreatures = (int)pNode->m_apParam[1];
-    }
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidObject));
-    if (!pObject)
-    {
-        return ACTION_FAILED;
-    }
-    CArea* pArea = pObject->GetArea();
-    if (!pArea || pArea != g_pAppBase->GetCampaign()->GetActiveArea())
-    {
-        return ACTION_FAILED;
-    }
-    Vector vSafe(0.0f, 0.0f, 0.0f);
-    Vector vPoint;
-    Vector vOrientation;
-    switch (pObject->m_oidSelf.GetObjectType())
-    {
-    case OBJECT_TYPE_PLACEABLE:
-    {
-        CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
-        vPoint = pPlaceable->GetNearestWalkTo(pPlaceable->GetPosition() - pPlaceable->GetOrientation())->m_vPosition;
-        vPoint = vPoint - pPlaceable->m_cPositional.m_vOrientation * JUMP_PLACEABLE_DISTANCE;
-        vOrientation = normalize(vPoint - pPlaceable->m_cPositional.m_vPosition);
-        break;
-    }
-    case OBJECT_TYPE_WAYPOINT:
-    {
-        vPoint = pObject->GetPosition();
-        vOrientation = pObject->GetOrientation();
-        break;
-    }
-    default:
-    {
-        vPoint = pObject->GetPosition();
-        vOrientation = normalize(pObject->GetPosition() - vPoint);
-        break;
-    }
-    }
-    SetPauseAnimation(FALSE);
-    CWalkHitInfo cHitInfo;
-    cHitInfo.m_nCheckType = 0;
-    vSafe = vPoint;
-    if (CheckHexGrid() && pArea->ComputeSafeLocation(vPoint, 20.0f, &m_cPathInfo, bTestCreatures, &vSafe, &cHitInfo, TRUE, TRUE, TRUE) != TRUE)
-    {
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
-        return ACTION_FAILED;
-    }
-    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Found safe point at %f %f\n", vSafe.m_fX, vSafe.m_fY);
-    BOOL bSafe = TRUE;
-    if (GetCombatState() && m_pCombatAI->GetIsMoving(FALSE) && !IsPointInActiveCombatAreas(vSafe))
-    {
-        bSafe = FALSE;
-        GetCombatAnimation()->Reset(FALSE, FALSE);
-    }
-    if (bSafe)
-    {
-        SetOrientation(vOrientation, TRUE, FALSE, 360.0f);
-        SetPositionFar(vSafe, TRUE);
-        if (GetCombatState() && m_pCombatAI->GetIsMoving(FALSE))
-        {
-            GetCGameObject_VisualEffects()->Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
-            if (GetAnimBase())
-            {
-                GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
-                if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
-                {
-                    GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
-                }
-                GetAnimBase()->FadeAlpha(1.0f, 3.0f);
-            }
-        }
-        UpdateSubareasOnJumpPosition(vSafe, pArea->m_oidSelf);
-        int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
-        float fDelay = 0.75f;
-        AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
-        return ACTION_COMPLETE;
-    }
-    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
-    return ACTION_FAILED;
-}
-
-// PC 0x004D38C0
-int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
-{
-    float fOrientationX = m_cPositional.m_vOrientation.m_fX;
-    float fOrientationY = m_cPositional.m_vOrientation.m_fY;
-    int bIgnoreCreatures = FALSE;
-    int bSkipCombatCheck = FALSE;
-    int bTestCreatures = TRUE;
-    float fRange = 3.0f;
-    float fX = *(float*)&pNode->m_apParam[0];
-    float fY = *(float*)&pNode->m_apParam[1];
-    float fZ = *(float*)&pNode->m_apParam[2];
-    if (pNode->m_nNumParams >= 5)
-    {
-        bTestCreatures = (int)pNode->m_apParam[4];
-    }
-    if (pNode->m_nNumParams >= 6)
-    {
-        fRange = *(float*)&pNode->m_apParam[5];
-    }
-    if (pNode->m_nNumParams >= 7)
-    {
-        fOrientationX = *(float*)&pNode->m_apParam[6];
-        fOrientationY = *(float*)&pNode->m_apParam[7];
-    }
-    if (pNode->m_nNumParams >= 9)
-    {
-        bIgnoreCreatures = (int)pNode->m_apParam[8];
-    }
-    if (pNode->m_nNumParams >= 10)
-    {
-        bSkipCombatCheck = (int)pNode->m_apParam[9];
-    }
-    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-    if (!pArea || GetArea() != pArea)
-    {
-        return ACTION_FAILED;
-    }
-    g_pAppBase->GetCampaign()->GetPathEngine()->ResetCreatureCosts();
-    g_pAppBase->GetCampaign()->GetPathEngine()->ClearPathInfo(&m_cPathInfo);
-    SetPauseAnimation(FALSE);
-    Vector vSafe(fX, fY, fZ);
-    if (AsCPlayerCreature())
-    {
-        AsCPlayerCreature()->m_nReserved4828 = bIgnoreCreatures;
-    }
-    CWalkHitInfo cHitInfo;
-    cHitInfo.m_nCheckType = 0;
-    if (CheckHexGrid() && pArea->ComputeSafeLocation(Vector(fX, fY, fZ), fRange, &m_cPathInfo, bTestCreatures != FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE) != TRUE)
-    {
-        if (AsCPlayerCreature())
-        {
-            AsCPlayerCreature()->m_nReserved4828 = FALSE;
-        }
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
-        return ACTION_FAILED;
-    }
-    if (AsCPlayerCreature())
-    {
-        AsCPlayerCreature()->m_nReserved4828 = FALSE;
-    }
-    CExoDebug* pExoDebug = g_pExoBase->GetExoDebug();
-    pExoDebug->m_sLogDirectory.DummyFormat("Jumping To Point: %s found safe point at %f %f\n", m_sTag.CStr(), vSafe.m_fX, vSafe.m_fY);
-    BOOL bSafe = TRUE;
-    if (GetCombatState() && bSkipCombatCheck && !IsPointInActiveCombatAreas(vSafe))
-    {
-        bSafe = FALSE;
-        GetCombatAnimation()->Reset(FALSE, FALSE);
-    }
-    if (bSafe)
-    {
-        if (fOrientationX == FLT_MAX || fOrientationY == FLT_MAX)
-        {
-            Vector vDirection(vSafe.m_fX - m_cPositional.m_vPosition.m_fX, vSafe.m_fY - m_cPositional.m_vPosition.m_fY, 0.0f);
-            vDirection.Normalize();
-            fOrientationX = vDirection.m_fX;
-            fOrientationY = vDirection.m_fY;
-        }
-        SetPositionFar(vSafe, TRUE);
-        if (GetCombatState() && m_pCombatAI->GetIsMoving(TRUE))
-        {
-            GetCGameObject_VisualEffects()->Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
-            if (GetAnimBase())
-            {
-                GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
-                if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
-                {
-                    GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
-                }
-                GetAnimBase()->FadeAlpha(1.0f, 3.0f);
-            }
-        }
-        UpdateSubareasOnJumpPosition(vSafe, pArea->m_oidSelf);
-        SetOrientation(normalize(Vector(fOrientationX, fOrientationY, 0.0f)), TRUE, FALSE, 360.0f);
-        int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
-        float fDelay = 0.75f;
-        AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
-        return ACTION_COMPLETE;
-    }
-    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
-    return ACTION_FAILED;
-}
-
 // PC 0x004D3E10
 int CCreature::AIActionRandomWalk(CAIActionNode* pNode)
 {
@@ -2091,3 +1854,49 @@ int CCreature::AIActionRandomWalk(CAIActionNode* pNode)
     return ACTION_COMPLETE;
 }
 
+// PC 0x004D2FF0
+int CCreature::AIActionFollowCreature(CAIActionNode* pNode)
+{
+    int bFollow = TRUE;
+    float fDistance = 0.0f;
+    int nMoveAnimation = 0;
+    float fDelay = 1.0f;
+    unsigned long oidTarget = (unsigned long)pNode->m_apParam[0];
+    int bRun = (int)pNode->m_apParam[1];
+    if (pNode->m_nNumParams >= 3)
+    {
+        fDistance = *(float*)&pNode->m_apParam[2];
+    }
+    float fMoveRange = fDistance;
+    if (pNode->m_nNumParams >= 4)
+    {
+        nMoveAnimation = (int)pNode->m_apParam[3];
+    }
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidTarget));
+    if (pTarget && pTarget->AsCCreature())
+    {
+        Vector vTarget = pTarget->AsCCreature()->m_cPositional.m_vPosition;
+        int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
+        if (!AsCPlayerCreature() || (AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+        {
+            AddActionToFront(ACTION_FOLLOWCREATURE, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fDistance, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
+            AddActionToFront(ACTION_WAIT, ACTION_GROUP_LAST, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
+            AddActionToFront(ACTION_CHECKMOVETOOBJECTRADIUS, ACTION_GROUP_LAST, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fMoveRange, ACTION_PARAMETER_TYPE_FLOAT, &fDistance, ACTION_PARAMETER_TYPE_INT, &bFollow);
+            AddMoveToPointActionToFront(ACTION_GROUP_LAST, vTarget, oidTarget, bRun, fMoveRange, FOLLOW_TIMEOUT, -1, -1);
+        }
+        return ACTION_COMPLETE;
+    }
+    return ACTION_FAILED;
+}
+
+// PC 0x004D3240
+int CCreature::AIActionCheckFollowCreature(CAIActionNode* pNode)
+{
+    unsigned long oidTarget = (unsigned long)pNode->m_apParam[0];
+    int nPosition = (int)pNode->m_apParam[1];
+    float fDistance = *(float*)&pNode->m_apParam[2];
+    int bRun = (int)pNode->m_apParam[3];
+    AddActionToFront(ACTION_CHECKFOLLOWCREATURE, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &nPosition, ACTION_PARAMETER_TYPE_FLOAT, &fDistance, ACTION_PARAMETER_TYPE_INT, &bRun);
+    AddActionToFront(ACTION_FOLLOWCREATURE, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &nPosition, ACTION_PARAMETER_TYPE_FLOAT, &fDistance, ACTION_PARAMETER_TYPE_INT, &bRun);
+    return ACTION_COMPLETE;
+}

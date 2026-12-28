@@ -48,6 +48,33 @@ CFloatyLabel::CFloatyLabel(CFloatyText& cConfig)
     Config(cConfig);
 }
 
+// PC 0x00518FC0
+CFloatyLabel::CFloatyLabel(CFloatyImage& cConfig)
+    : CFloatyObject(cConfig.m_pObject), m_fHeight(0.0f), m_fClimbSpeed(0.0f), m_fFanX(0.0f)
+{
+    m_pLabelAndIcon = NULL;
+    m_pOneLabel = new CPanelOneLabel(g_pAppBase->GetGuiManager());
+    g_pAppBase->GetGuiManager()->AddPanel(m_pOneLabel, 0, TRUE);
+    Config(cConfig);
+}
+
+// PC 0x00518990
+CFloatyLabel::~CFloatyLabel()
+{
+    if (m_pLabelAndIcon)
+    {
+        g_pAppBase->GetGuiManager()->RemovePanel(m_pLabelAndIcon);
+        delete m_pLabelAndIcon;
+        m_pLabelAndIcon = NULL;
+    }
+    if (m_pOneLabel)
+    {
+        g_pAppBase->GetGuiManager()->RemovePanel(m_pOneLabel);
+        delete m_pOneLabel;
+        m_pOneLabel = NULL;
+    }
+}
+
 // PC 0x00518B20
 void CFloatyLabel::Config(CFloatyText& cConfig)
 {
@@ -99,16 +126,6 @@ void CFloatyLabel::Config(CFloatyText& cConfig)
     SetHook(cConfig.GetHook());
 }
 
-// PC 0x00518FC0
-CFloatyLabel::CFloatyLabel(CFloatyImage& cConfig)
-    : CFloatyObject(cConfig.m_pObject), m_fHeight(0.0f), m_fClimbSpeed(0.0f), m_fFanX(0.0f)
-{
-    m_pLabelAndIcon = NULL;
-    m_pOneLabel = new CPanelOneLabel(g_pAppBase->GetGuiManager());
-    g_pAppBase->GetGuiManager()->AddPanel(m_pOneLabel, 0, TRUE);
-    Config(cConfig);
-}
-
 // PC 0x00518D40
 void CFloatyLabel::Config(CFloatyImage& cConfig)
 {
@@ -140,23 +157,6 @@ void CFloatyLabel::Config(CFloatyImage& cConfig)
         m_fClimbSpeed = fClimb / (float)nDuration;
     }
     SetHook(cConfig.GetHook());
-}
-
-// PC 0x00518990
-CFloatyLabel::~CFloatyLabel()
-{
-    if (m_pLabelAndIcon)
-    {
-        g_pAppBase->GetGuiManager()->RemovePanel(m_pLabelAndIcon);
-        delete m_pLabelAndIcon;
-        m_pLabelAndIcon = NULL;
-    }
-    if (m_pOneLabel)
-    {
-        g_pAppBase->GetGuiManager()->RemovePanel(m_pOneLabel);
-        delete m_pOneLabel;
-        m_pOneLabel = NULL;
-    }
 }
 
 // PC 0x00518A40
@@ -267,7 +267,7 @@ void CFloatyLabel::SetText(const CExoString& sText, Vector vColor)
 //
 //
 //
-//
+
 // PC 0x00519090
 void CFloatyLabel::Update(unsigned __int64 nTime)
 {

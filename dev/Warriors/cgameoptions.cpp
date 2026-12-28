@@ -10,47 +10,122 @@
 #include "exotlktable.h"
 #include "Lti/SettingsSerializer.h"
 
-// PC 0x00456D80
-void CGameOptions::SetCombatDifficulty(unsigned int nDifficulty)
+// PC 0x00457BC0
+CGameOptions::CGameOptions()
 {
-    if (nDifficulty == GAME_DIFFICULTY_JADEMASTER)
+    memset(m_asButtonImages, 0, sizeof(m_asButtonImages));
+
+    m_sFileName = "PERSISTENT:JadeGO.enc";
+    m_nReserved32 = 0;
+
+    m_asButtonImages[0] = "ui_button_a";
+    m_asButtonImages[1] = "ui_button_b";
+    m_asButtonImages[2] = "ui_button_x";
+    m_asButtonImages[3] = "ui_button_y";
+    m_asButtonImages[5] = "ui_button_white";
+    m_asButtonImages[4] = "ui_button_black";
+    m_asButtonImages[6] = "ui_LButton";
+    m_asButtonImages[7] = "ui_RButton";
+
+    SetControllerType(GAMEOPTIONS_CONTROLLER_TYPE_S);
+    LoadFromDisk();
+    LoadDamageModifiers();
+
+    if (m_fGamma > 3.0f || m_fGamma < 0.1f)
     {
-        if (m_nCombatDifficulty != GAME_DIFFICULTY_JADEMASTER)
-        {
-            m_nSavedCombatDifficulty = m_nCombatDifficulty;
-        }
+        m_fGamma = 1.0f;
+    }
+}
+
+// PC 0x00457290
+void CGameOptions::SetDefaults()
+{
+    char szName[32];
+    int i;
+    m_nSoundFXVolume = 80;
+    m_nMusicVolume = 80;
+    m_nVoiceVolume = 80;
+    m_nMovieVolume = 80;
+    m_nReserved160 = 0;
+    m_nReserved164 = 0;
+    m_nReserved168 = 0;
+    m_fGamma = 1.0f;
+    m_nCombatDifficulty = GAME_DIFFICULTY_NORMAL;
+    m_nIncDifficulty = GAME_DIFFICULTY_NORMAL;
+    m_nMinigameDifficulty = GAME_DIFFICULTY_NORMAL;
+    m_nSavedCombatDifficulty = GAME_DIFFICULTY_NORMAL;
+    m_nSavedMinigameDifficulty = GAME_DIFFICULTY_NORMAL;
+    m_nReserved188 = 1;
+    m_nReserved192 = 1;
+    m_nSubtitles = 2;
+    if (!Kiosk && !CoverMount)
+    {
+        m_bRumble = TRUE;
     }
     else
     {
-        m_nSavedCombatDifficulty = nDifficulty;
+        m_bRumble = FALSE;
     }
-    m_nCombatDifficulty = nDifficulty;
-}
-
-// PC 0x00456DB0
-void CGameOptions::RestoreCombatDifficulty()
-{
-    m_nCombatDifficulty = m_nSavedCombatDifficulty;
-    m_nMinigameDifficulty = m_nSavedMinigameDifficulty;
-}
-
-// PC 0x00456DD0
-int CGameOptions::SetMinigameDifficulty(unsigned int nDifficulty)
-{
-    if (nDifficulty == GAME_DIFFICULTY_JADEMASTER)
+    m_nReserved200 = 1;
+    m_nMiniMapMode = 1;
+    if (g_pExoBase->GetTlkTable()->m_pTlkFile[0] && g_pExoBase->GetTlkTable()->m_pTlkFile[0]->m_header.LanguageType == 0)
     {
-        if (m_nCombatDifficulty != GAME_DIFFICULTY_JADEMASTER)
-        {
-            m_nSavedMinigameDifficulty = m_nMinigameDifficulty;
-            nDifficulty = GAME_DIFFICULTY_HARD;
-        }
+        m_bGore = TRUE;
     }
     else
     {
-        m_nSavedMinigameDifficulty = nDifficulty;
+        m_bGore = FALSE;
     }
-    m_nMinigameDifficulty = nDifficulty;
-    return m_nMinigameDifficulty;
+    m_nReserved220 = 0;
+    m_nCombatControlScheme = 0;
+    m_nExploreControlScheme = 0;
+    m_nReserved224 = 0;
+    m_nReserved228 = 0;
+    for (i = 0; i < GAMEOPTIONS_NUM_BUTTONS; i++)
+    {
+        m_anButtonActions0[i] = -1;
+    }
+    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 0, GAMEOPTIONS_EXPLORE_EXPLORE);
+    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 1, GAMEOPTIONS_EXPLORE_STAND_STILL);
+    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 2, GAMEOPTIONS_EXPLORE_PAUSE);
+    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 3, GAMEOPTIONS_EXPLORE_FOCUS);
+    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 5, GAMEOPTIONS_EXPLORE_CHI_HEAL);
+    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 9, 3);
+    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 6, GAMEOPTIONS_EXPLORE_TARGET_LEFT);
+    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 7, GAMEOPTIONS_EXPLORE_TARGET_RIGHT);
+    for (i = 0; i < GAMEOPTIONS_NUM_BUTTONS; i++)
+    {
+        m_anButtonActions1[i] = -1;
+    }
+    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 0, GAMEOPTIONS_COMBAT_ATTACK);
+    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 1, GAMEOPTIONS_COMBAT_BLOCK);
+    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 2, GAMEOPTIONS_COMBAT_STRONG_ATTACK);
+    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 3, GAMEOPTIONS_COMBAT_FOCUS);
+    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 5, GAMEOPTIONS_COMBAT_CHI_HEAL);
+    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 4, GAMEOPTIONS_COMBAT_CHI_STRIKE);
+    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 6, GAMEOPTIONS_COMBAT_TARGET_LEFT);
+    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 7, GAMEOPTIONS_COMBAT_TARGET_RIGHT);
+    m_nMGStatus = 0;
+    for (i = 0; i < GAMEOPTIONS_NUM_MG_SPECIALS; i++)
+    {
+        sprintf(szName, "Special%i", i);
+        m_anMGSpecial[i] = SettingsSerializer::GetSetting("Minigame", szName, -1, false, true);
+    }
+    for (i = 0; i < GAMEOPTIONS_NUM_MG_WEAPONS; i++)
+    {
+        sprintf(szName, "Unlocked%i", i);
+        m_anMGUnlocked[i] = SettingsSerializer::GetSetting("Minigame", szName, -1, false, true);
+    }
+    for (i = 0; i < GAMEOPTIONS_NUM_MG_HIGHSCORES; i++)
+    {
+        m_anMGHighScore[i] = -1;
+        sprintf(szName, "HighScore%i", i);
+        m_anMGHighScore[i] = SettingsSerializer::GetSetting("Minigame", szName, -1, false, true);
+    }
+    m_bHideStats = FALSE;
+    m_bSaveGameSortAscending = FALSE;
+    m_nReserved540 = 0;
+    m_nShellChapter = 1;
 }
 
 // PC 0x00456E10
@@ -75,16 +150,6 @@ void CGameOptions::SetControllerType(int nType)
         m_cControllerLayout = "ctrl_stype";
         break;
     }
-}
-
-// PC 0x00456EA0
-char* CGameOptions::GetImageForButton(int nButton)
-{
-    if (nButton < 0 || nButton >= GAMEOPTIONS_NUM_BUTTONS)
-    {
-        return "";
-    }
-    return m_asButtonImages[nButton];
 }
 
 // PC 0x00456EC0
@@ -119,6 +184,119 @@ void CGameOptions::SetActionForButton(unsigned int nType, int nButton, int nActi
             m_anActionButtons1[nAction] = nButton;
         }
     }
+}
+
+// PC 0x00456DB0
+void CGameOptions::RestoreCombatDifficulty()
+{
+    m_nCombatDifficulty = m_nSavedCombatDifficulty;
+    m_nMinigameDifficulty = m_nSavedMinigameDifficulty;
+}
+
+// PC 0x00456DD0
+int CGameOptions::SetMinigameDifficulty(unsigned int nDifficulty)
+{
+    if (nDifficulty == GAME_DIFFICULTY_JADEMASTER)
+    {
+        if (m_nCombatDifficulty != GAME_DIFFICULTY_JADEMASTER)
+        {
+            m_nSavedMinigameDifficulty = m_nMinigameDifficulty;
+            nDifficulty = GAME_DIFFICULTY_HARD;
+        }
+    }
+    else
+    {
+        m_nSavedMinigameDifficulty = nDifficulty;
+    }
+    m_nMinigameDifficulty = nDifficulty;
+    return m_nMinigameDifficulty;
+}
+
+// PC 0x00457CE0
+CGameOptions::~CGameOptions()
+{
+    SaveToDisk();
+}
+
+// PC 0x00457610
+void CGameOptions::SaveToDisk()
+{
+    char szName[32];
+    int i;
+
+    if (Kiosk || CoverMount)
+    {
+        return;
+    }
+
+    CExoString sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(m_sFileName, RESTYPE_INVALID, FALSE);
+
+    BOOL bJadeMaster = FALSE;
+    if (m_nCombatDifficulty == GAME_DIFFICULTY_JADEMASTER)
+    {
+        bJadeMaster = TRUE;
+        RestoreCombatDifficulty();
+    }
+
+    SettingsSerializer::WriteSetting("Sound", "SoundFXVolume", m_nSoundFXVolume, false);
+    SettingsSerializer::WriteSetting("Sound", "MusicVolume", m_nMusicVolume, false);
+    SettingsSerializer::WriteSetting("Sound", "MovieVolume", m_nMovieVolume, false);
+    SettingsSerializer::WriteSetting("Sound", "VoiceVolume", m_nVoiceVolume, false);
+    SettingsSerializer::WriteSetting("Difficulty", "Combat", m_nCombatDifficulty, false);
+    SettingsSerializer::WriteSetting("Difficulty", "Minigame", m_nMinigameDifficulty, false);
+    SettingsSerializer::WriteSetting("Feedback", "Subtitles", m_nSubtitles, false);
+    SettingsSerializer::WriteSetting("Feedback", "Rumble", m_bRumble, false);
+    SettingsSerializer::WriteSetting("Feedback", "MiniMapMode", m_nMiniMapMode, false);
+    CTlkFile* pTlkFile = g_pExoBase->GetTlkTable()->m_pTlkFile[0];
+    if (pTlkFile && pTlkFile->m_header.LanguageType == 0)
+    {
+        SettingsSerializer::WriteSetting("Feedback", "Gore", m_bGore, false);
+    }
+
+    SettingsSerializer::WriteSetting("Minigame", "MGStatus", m_nMGStatus, false);
+    for (i = 0; i < GAMEOPTIONS_NUM_MG_SPECIALS; i++)
+    {
+        sprintf(szName, "Special%i", i);
+        SettingsSerializer::WriteSetting("Minigame", szName, m_anMGSpecial[i], false);
+    }
+    for (i = 0; i < GAMEOPTIONS_NUM_MG_WEAPONS; i++)
+    {
+        sprintf(szName, "Unlocked%i", i);
+        SettingsSerializer::WriteSetting("Minigame", szName, m_anMGUnlocked[i], false);
+    }
+
+    if (bJadeMaster)
+    {
+        SetMinigameDifficulty(GAME_DIFFICULTY_JADEMASTER);
+        SetCombatDifficulty(GAME_DIFFICULTY_JADEMASTER);
+    }
+}
+
+// PC 0x00456D80
+void CGameOptions::SetCombatDifficulty(unsigned int nDifficulty)
+{
+    if (nDifficulty == GAME_DIFFICULTY_JADEMASTER)
+    {
+        if (m_nCombatDifficulty != GAME_DIFFICULTY_JADEMASTER)
+        {
+            m_nSavedCombatDifficulty = m_nCombatDifficulty;
+        }
+    }
+    else
+    {
+        m_nSavedCombatDifficulty = nDifficulty;
+    }
+    m_nCombatDifficulty = nDifficulty;
+}
+
+// PC 0x00456EA0
+char* CGameOptions::GetImageForButton(int nButton)
+{
+    if (nButton < 0 || nButton >= GAMEOPTIONS_NUM_BUTTONS)
+    {
+        return "";
+    }
+    return m_asButtonImages[nButton];
 }
 
 // PC 0x00456F40
@@ -213,6 +391,25 @@ void CGameOptions::LoadDamageModifiers()
     }
 }
 
+// PC 0x00457AB0
+int CGameOptions::GetInputIDForAction(unsigned int nType, int nAction)
+{
+    int nButton;
+    if (nType == 0 && nAction >= 0 && nAction < GAMEOPTIONS_NUM_BUTTONS)
+    {
+        nButton = m_anActionButtons0[nAction];
+    }
+    else if (nType == 1 && nAction >= 0 && nAction < GAMEOPTIONS_NUM_ACTIONS)
+    {
+        nButton = m_anActionButtons1[nAction];
+    }
+    else
+    {
+        nButton = -1;
+    }
+    return GetInputIDForButton(nType, nButton);
+}
+
 // PC 0x00457170
 void CGameOptions::AddMGWeapon(int nWeapon)
 {
@@ -244,165 +441,6 @@ int CGameOptions::GetMGHighScore(int nMinigame)
     return -1;
 }
 
-// PC 0x00457230
-BOOL CGameOptions::GetMGUnlocked(int nMission)
-{
-    if (SettingsSerializer::GetSetting("Debug", "MiniGamesUnlocked", 0, false, true))
-    {
-        return TRUE;
-    }
-    if (nMission < 0 || nMission >= sizeof(m_nMGStatus) * 8)
-    {
-        return FALSE;
-    }
-    return (m_nMGStatus & (1 << nMission)) != 0;
-}
-
-// PC 0x00457290
-void CGameOptions::SetDefaults()
-{
-    char szName[32];
-    int i;
-    m_nSoundFXVolume = 80;
-    m_nMusicVolume = 80;
-    m_nVoiceVolume = 80;
-    m_nMovieVolume = 80;
-    m_nReserved160 = 0;
-    m_nReserved164 = 0;
-    m_nReserved168 = 0;
-    m_fGamma = 1.0f;
-    m_nCombatDifficulty = GAME_DIFFICULTY_NORMAL;
-    m_nIncDifficulty = GAME_DIFFICULTY_NORMAL;
-    m_nMinigameDifficulty = GAME_DIFFICULTY_NORMAL;
-    m_nSavedCombatDifficulty = GAME_DIFFICULTY_NORMAL;
-    m_nSavedMinigameDifficulty = GAME_DIFFICULTY_NORMAL;
-    m_nReserved188 = 1;
-    m_nReserved192 = 1;
-    m_nSubtitles = 2;
-    if (!Kiosk && !CoverMount)
-    {
-        m_bRumble = TRUE;
-    }
-    else
-    {
-        m_bRumble = FALSE;
-    }
-    m_nReserved200 = 1;
-    m_nMiniMapMode = 1;
-    if (g_pExoBase->GetTlkTable()->m_pTlkFile[0] && g_pExoBase->GetTlkTable()->m_pTlkFile[0]->m_header.LanguageType == 0)
-    {
-        m_bGore = TRUE;
-    }
-    else
-    {
-        m_bGore = FALSE;
-    }
-    m_nReserved220 = 0;
-    m_nCombatControlScheme = 0;
-    m_nExploreControlScheme = 0;
-    m_nReserved224 = 0;
-    m_nReserved228 = 0;
-    for (i = 0; i < GAMEOPTIONS_NUM_BUTTONS; i++)
-    {
-        m_anButtonActions0[i] = -1;
-    }
-    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 0, GAMEOPTIONS_EXPLORE_EXPLORE);
-    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 1, GAMEOPTIONS_EXPLORE_STAND_STILL);
-    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 2, GAMEOPTIONS_EXPLORE_PAUSE);
-    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 3, GAMEOPTIONS_EXPLORE_FOCUS);
-    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 5, GAMEOPTIONS_EXPLORE_CHI_HEAL);
-    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 9, 3);
-    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 6, GAMEOPTIONS_EXPLORE_TARGET_LEFT);
-    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 7, GAMEOPTIONS_EXPLORE_TARGET_RIGHT);
-    for (i = 0; i < GAMEOPTIONS_NUM_BUTTONS; i++)
-    {
-        m_anButtonActions1[i] = -1;
-    }
-    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 0, GAMEOPTIONS_COMBAT_ATTACK);
-    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 1, GAMEOPTIONS_COMBAT_BLOCK);
-    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 2, GAMEOPTIONS_COMBAT_STRONG_ATTACK);
-    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 3, GAMEOPTIONS_COMBAT_FOCUS);
-    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 5, GAMEOPTIONS_COMBAT_CHI_HEAL);
-    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 4, GAMEOPTIONS_COMBAT_CHI_STRIKE);
-    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 6, GAMEOPTIONS_COMBAT_TARGET_LEFT);
-    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 7, GAMEOPTIONS_COMBAT_TARGET_RIGHT);
-    m_nMGStatus = 0;
-    for (i = 0; i < GAMEOPTIONS_NUM_MG_SPECIALS; i++)
-    {
-        sprintf(szName, "Special%i", i);
-        m_anMGSpecial[i] = SettingsSerializer::GetSetting("Minigame", szName, -1, false, true);
-    }
-    for (i = 0; i < GAMEOPTIONS_NUM_MG_WEAPONS; i++)
-    {
-        sprintf(szName, "Unlocked%i", i);
-        m_anMGUnlocked[i] = SettingsSerializer::GetSetting("Minigame", szName, -1, false, true);
-    }
-    for (i = 0; i < GAMEOPTIONS_NUM_MG_HIGHSCORES; i++)
-    {
-        m_anMGHighScore[i] = -1;
-        sprintf(szName, "HighScore%i", i);
-        m_anMGHighScore[i] = SettingsSerializer::GetSetting("Minigame", szName, -1, false, true);
-    }
-    m_bHideStats = FALSE;
-    m_bSaveGameSortAscending = FALSE;
-    m_nReserved540 = 0;
-    m_nShellChapter = 1;
-}
-
-// PC 0x00457610
-void CGameOptions::SaveToDisk()
-{
-    char szName[32];
-    int i;
-
-    if (Kiosk || CoverMount)
-    {
-        return;
-    }
-
-    CExoString sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(m_sFileName, RESTYPE_INVALID, FALSE);
-
-    BOOL bJadeMaster = FALSE;
-    if (m_nCombatDifficulty == GAME_DIFFICULTY_JADEMASTER)
-    {
-        bJadeMaster = TRUE;
-        RestoreCombatDifficulty();
-    }
-
-    SettingsSerializer::WriteSetting("Sound", "SoundFXVolume", m_nSoundFXVolume, false);
-    SettingsSerializer::WriteSetting("Sound", "MusicVolume", m_nMusicVolume, false);
-    SettingsSerializer::WriteSetting("Sound", "MovieVolume", m_nMovieVolume, false);
-    SettingsSerializer::WriteSetting("Sound", "VoiceVolume", m_nVoiceVolume, false);
-    SettingsSerializer::WriteSetting("Difficulty", "Combat", m_nCombatDifficulty, false);
-    SettingsSerializer::WriteSetting("Difficulty", "Minigame", m_nMinigameDifficulty, false);
-    SettingsSerializer::WriteSetting("Feedback", "Subtitles", m_nSubtitles, false);
-    SettingsSerializer::WriteSetting("Feedback", "Rumble", m_bRumble, false);
-    SettingsSerializer::WriteSetting("Feedback", "MiniMapMode", m_nMiniMapMode, false);
-    CTlkFile* pTlkFile = g_pExoBase->GetTlkTable()->m_pTlkFile[0];
-    if (pTlkFile && pTlkFile->m_header.LanguageType == 0)
-    {
-        SettingsSerializer::WriteSetting("Feedback", "Gore", m_bGore, false);
-    }
-
-    SettingsSerializer::WriteSetting("Minigame", "MGStatus", m_nMGStatus, false);
-    for (i = 0; i < GAMEOPTIONS_NUM_MG_SPECIALS; i++)
-    {
-        sprintf(szName, "Special%i", i);
-        SettingsSerializer::WriteSetting("Minigame", szName, m_anMGSpecial[i], false);
-    }
-    for (i = 0; i < GAMEOPTIONS_NUM_MG_WEAPONS; i++)
-    {
-        sprintf(szName, "Unlocked%i", i);
-        SettingsSerializer::WriteSetting("Minigame", szName, m_anMGUnlocked[i], false);
-    }
-
-    if (bJadeMaster)
-    {
-        SetMinigameDifficulty(GAME_DIFFICULTY_JADEMASTER);
-        SetCombatDifficulty(GAME_DIFFICULTY_JADEMASTER);
-    }
-}
-
 // PC 0x004578A0
 void CGameOptions::LoadFromDisk()
 {
@@ -432,25 +470,6 @@ void CGameOptions::LoadFromDisk()
         m_nSubtitles = 0;
     }
     m_nSavedCombatDifficulty = m_nCombatDifficulty;
-}
-
-// PC 0x00457AB0
-int CGameOptions::GetInputIDForAction(unsigned int nType, int nAction)
-{
-    int nButton;
-    if (nType == 0 && nAction >= 0 && nAction < GAMEOPTIONS_NUM_BUTTONS)
-    {
-        nButton = m_anActionButtons0[nAction];
-    }
-    else if (nType == 1 && nAction >= 0 && nAction < GAMEOPTIONS_NUM_ACTIONS)
-    {
-        nButton = m_anActionButtons1[nAction];
-    }
-    else
-    {
-        nButton = -1;
-    }
-    return GetInputIDForButton(nType, nButton);
 }
 
 // PC 0x00457B10
@@ -487,35 +506,16 @@ BOOL CGameOptions::SetMGLastMission(int nMission)
     return TRUE;
 }
 
-// PC 0x00457BC0
-CGameOptions::CGameOptions()
+// PC 0x00457230
+BOOL CGameOptions::GetMGUnlocked(int nMission)
 {
-    memset(m_asButtonImages, 0, sizeof(m_asButtonImages));
-
-    m_sFileName = "PERSISTENT:JadeGO.enc";
-    m_nReserved32 = 0;
-
-    m_asButtonImages[0] = "ui_button_a";
-    m_asButtonImages[1] = "ui_button_b";
-    m_asButtonImages[2] = "ui_button_x";
-    m_asButtonImages[3] = "ui_button_y";
-    m_asButtonImages[5] = "ui_button_white";
-    m_asButtonImages[4] = "ui_button_black";
-    m_asButtonImages[6] = "ui_LButton";
-    m_asButtonImages[7] = "ui_RButton";
-
-    SetControllerType(GAMEOPTIONS_CONTROLLER_TYPE_S);
-    LoadFromDisk();
-    LoadDamageModifiers();
-
-    if (m_fGamma > 3.0f || m_fGamma < 0.1f)
+    if (SettingsSerializer::GetSetting("Debug", "MiniGamesUnlocked", 0, false, true))
     {
-        m_fGamma = 1.0f;
+        return TRUE;
     }
-}
-
-// PC 0x00457CE0
-CGameOptions::~CGameOptions()
-{
-    SaveToDisk();
+    if (nMission < 0 || nMission >= sizeof(m_nMGStatus) * 8)
+    {
+        return FALSE;
+    }
+    return (m_nMGStatus & (1 << nMission)) != 0;
 }

@@ -11,23 +11,6 @@ int CEffectLodManager::cm_nVisualEffectCount = 0;
 BOOL CEffectLodManager::cm_bFreezeAdditions = FALSE;
 CExoArrayList<LodEffectDatum> CEffectLodManager::cm_lstLodEffectData;
 
-// PC 0x0050F050
-BOOL CEffectLodManager::IsEffectLodEnabled()
-{
-    CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    return pCampaign != NULL && pCampaign->GetHexGridSize() <= 0;
-}
-
-// PC 0x0050F080
-BOOL CEffectLodManager::AllowDustpuffs()
-{
-    if (IsEffectLodEnabled())
-    {
-        return GetPercentPopulated() <= 0.5f;
-    }
-    return TRUE;
-}
-
 // PC 0x0050F160
 void CEffectLodManager::RemoveEffectImpl(void* pEffect)
 {
@@ -53,33 +36,50 @@ void CEffectLodManager::Clean()
     cm_lstLodEffectData.RemoveAll();
 }
 
-// PC 0x0050F2D0
-void CEffectLodManager::AddLodEffect(CVisualEffect* pEffect)
-{
-    if (!cm_bFreezeAdditions)
-    {
-        LodEffectDatum cDatum = { LOD_EFFECT_TYPE_VISUAL, pEffect, 1 };
-        cm_lstLodEffectData.Add(cDatum);
-        cm_nVisualEffectCount += cm_lstLodEffectData[cm_lstLodEffectData.num - 1].m_nWeight;
-    }
-}
-
-// PC 0x0050F350
-void CEffectLodManager::AddLodEffect(CCrustEffect* pEffect)
-{
-    if (!cm_bFreezeAdditions)
-    {
-        LodEffectDatum cDatum = { LOD_EFFECT_TYPE_CRUST, pEffect, 1 };
-        cm_lstLodEffectData.Add(cDatum);
-        cm_nVisualEffectCount += cm_lstLodEffectData[cm_lstLodEffectData.num - 1].m_nWeight;
-    }
-}
-
-// PC 0x0050F3D0
-void CEffectLodManager::RemoveLodEffect(CVisualEffect* pEffect)
-{
-    RemoveEffectImpl(pEffect);
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0050F3E0
 void CEffectLodManager::PruneLodEffectList()
@@ -108,9 +108,54 @@ void CEffectLodManager::PruneLodEffectList()
     cm_bFreezeAdditions = FALSE;
 }
 
+// PC 0x0050F3D0
+void CEffectLodManager::RemoveLodEffect(CVisualEffect* pEffect)
+{
+    RemoveEffectImpl(pEffect);
+}
+
 void CEffectLodManager::RemoveLodEffect(CCrustEffect* pEffect)
 {
     RemoveEffectImpl(pEffect);
+}
+
+// PC 0x0050F2D0
+void CEffectLodManager::AddLodEffect(CVisualEffect* pEffect)
+{
+    if (!cm_bFreezeAdditions)
+    {
+        LodEffectDatum cDatum = { LOD_EFFECT_TYPE_VISUAL, pEffect, 1 };
+        cm_lstLodEffectData.Add(cDatum);
+        cm_nVisualEffectCount += cm_lstLodEffectData[cm_lstLodEffectData.num - 1].m_nWeight;
+    }
+}
+
+// PC 0x0050F350
+void CEffectLodManager::AddLodEffect(CCrustEffect* pEffect)
+{
+    if (!cm_bFreezeAdditions)
+    {
+        LodEffectDatum cDatum = { LOD_EFFECT_TYPE_CRUST, pEffect, 1 };
+        cm_lstLodEffectData.Add(cDatum);
+        cm_nVisualEffectCount += cm_lstLodEffectData[cm_lstLodEffectData.num - 1].m_nWeight;
+    }
+}
+
+// PC 0x0050F050
+BOOL CEffectLodManager::IsEffectLodEnabled()
+{
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    return pCampaign != NULL && pCampaign->GetHexGridSize() <= 0;
+}
+
+// PC 0x0050F080
+BOOL CEffectLodManager::AllowDustpuffs()
+{
+    if (IsEffectLodEnabled())
+    {
+        return GetPercentPopulated() <= 0.5f;
+    }
+    return TRUE;
 }
 
 BOOL CEffectLodManager::AllowFootsteps()

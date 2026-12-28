@@ -39,6 +39,16 @@ CGameObject_SoundSource::~CGameObject_SoundSource()
     }
 }
 
+BOOL CGameObject_SoundSource::Load(CResGFF* pRes, CResStruct* pStruct)
+{
+    return TRUE;
+}
+
+BOOL CGameObject_SoundSource::Save(CResGFF* pRes, CResStruct* pStruct)
+{
+    return TRUE;
+}
+
 // PC 0x004E2930
 void CGameObject_SoundSource::UpdatePosition()
 {
@@ -95,7 +105,7 @@ CSoundCue* CGameObject_SoundSource::GetSoundCue(unsigned long nCue)
     }
     return m_lSoundCues[nCue];
 }
-//
+
 //
 //
 //
@@ -242,16 +252,6 @@ CSoundCue* CGameObject_SoundSource::GetSoundCue(unsigned long nCue)
 //
 //
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x004E2BE0
 void CGameObject_SoundSource::RemoveSoundCue(unsigned long nCue)
 {
@@ -635,14 +635,4 @@ void CGameObject_SoundSource::Debug_NumberCuesPlaying(unsigned int* pPlaying, un
             }
         }
     }
-}
-
-BOOL CGameObject_SoundSource::Load(CResGFF* pRes, CResStruct* pStruct)
-{
-    return TRUE;
-}
-
-BOOL CGameObject_SoundSource::Save(CResGFF* pRes, CResStruct* pStruct)
-{
-    return TRUE;
 }

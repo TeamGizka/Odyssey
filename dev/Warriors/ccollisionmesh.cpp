@@ -802,43 +802,6 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, con
     return 0;
 }
 
-// PC 0x004327F0
-int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, float fMinHeight,
-                                   float fMaxHeight, float fRadius, CWalkHitInfo* pHitInfo)
-{
-    Vector vLocalStart = WorldToLocal(vStart);
-    Vector vLocalEnd = WorldToLocal(vEnd);
-    float fBottom = ZWorldToZLocal(fMinHeight);
-    float fTop = ZWorldToZLocal(fMaxHeight);
-    Vector avCorner[4];
-    Vector vMove = vLocalEnd - vLocalStart;
-    Vector vDirection;
-    if (pHitInfo && pHitInfo->m_bIgnoreHeight)
-    {
-        vMove.m_fZ = 0.0f;
-    }
-    vDirection = fastnormalize(vMove);
-    Vector vUp(0.0f, 0.0f, 1.0f);
-    Vector vSide = fastnormalize(cross(vUp, vDirection));
-
-    Vector vForward = vDirection * (fRadius + 0.1f);
-    Vector vOffset = vSide * (fRadius + 0.1f);
-    avCorner[0] = vLocalStart + vOffset;
-    avCorner[1] = vLocalEnd + vOffset + vForward;
-    avCorner[2] = vLocalEnd - vOffset + vForward;
-    avCorner[3] = vLocalStart - vOffset;
-
-    Vector vMin;
-    Vector vMax;
-    vMax.m_fX = __max(avCorner[0].m_fX, __max(avCorner[1].m_fX, __max(avCorner[2].m_fX, avCorner[3].m_fX))) + fRadius;
-    vMax.m_fY = __max(avCorner[0].m_fY, __max(avCorner[1].m_fY, __max(avCorner[2].m_fY, avCorner[3].m_fY))) + fRadius;
-    vMax.m_fZ = fTop + 0.05f;
-    vMin.m_fX = __min(avCorner[0].m_fX, __min(avCorner[1].m_fX, __min(avCorner[2].m_fX, avCorner[3].m_fX))) - fRadius;
-    vMin.m_fY = __min(avCorner[0].m_fY, __min(avCorner[1].m_fY, __min(avCorner[2].m_fY, avCorner[3].m_fY))) - fRadius;
-    vMin.m_fZ = fBottom - 0.05f;
-    return NoNonWalkPolys(vStart, vEnd, vMin, vMax, fRadius, pHitInfo);
-}
-
 // PC 0x00433000
 int CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd, float fRadius,
                                        CWalkHitInfo* pHitInfo)
@@ -988,6 +951,43 @@ int CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd,
         return 0;
     }
     return 1;
+}
+
+// PC 0x004327F0
+int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, float fMinHeight,
+                                   float fMaxHeight, float fRadius, CWalkHitInfo* pHitInfo)
+{
+    Vector vLocalStart = WorldToLocal(vStart);
+    Vector vLocalEnd = WorldToLocal(vEnd);
+    float fBottom = ZWorldToZLocal(fMinHeight);
+    float fTop = ZWorldToZLocal(fMaxHeight);
+    Vector avCorner[4];
+    Vector vMove = vLocalEnd - vLocalStart;
+    Vector vDirection;
+    if (pHitInfo && pHitInfo->m_bIgnoreHeight)
+    {
+        vMove.m_fZ = 0.0f;
+    }
+    vDirection = fastnormalize(vMove);
+    Vector vUp(0.0f, 0.0f, 1.0f);
+    Vector vSide = fastnormalize(cross(vUp, vDirection));
+
+    Vector vForward = vDirection * (fRadius + 0.1f);
+    Vector vOffset = vSide * (fRadius + 0.1f);
+    avCorner[0] = vLocalStart + vOffset;
+    avCorner[1] = vLocalEnd + vOffset + vForward;
+    avCorner[2] = vLocalEnd - vOffset + vForward;
+    avCorner[3] = vLocalStart - vOffset;
+
+    Vector vMin;
+    Vector vMax;
+    vMax.m_fX = __max(avCorner[0].m_fX, __max(avCorner[1].m_fX, __max(avCorner[2].m_fX, avCorner[3].m_fX))) + fRadius;
+    vMax.m_fY = __max(avCorner[0].m_fY, __max(avCorner[1].m_fY, __max(avCorner[2].m_fY, avCorner[3].m_fY))) + fRadius;
+    vMax.m_fZ = fTop + 0.05f;
+    vMin.m_fX = __min(avCorner[0].m_fX, __min(avCorner[1].m_fX, __min(avCorner[2].m_fX, avCorner[3].m_fX))) - fRadius;
+    vMin.m_fY = __min(avCorner[0].m_fY, __min(avCorner[1].m_fY, __min(avCorner[2].m_fY, avCorner[3].m_fY))) - fRadius;
+    vMin.m_fZ = fBottom - 0.05f;
+    return NoNonWalkPolys(vStart, vEnd, vMin, vMax, fRadius, pHitInfo);
 }
 
 void CCollisionMesh::TransformToWorld(const Vector& vPosition)

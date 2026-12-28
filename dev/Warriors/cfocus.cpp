@@ -20,9 +20,13 @@
 #define FOCUS_DRAIN_RATE            0.01f
 #define FOCUS_DRAIN_RATE_FORCED     0.2f
 
-CCreature* CFocus::GetParentCreature()
+// PC 0x00456650
+void CFocusInternal::SetStatMax(float fStat)
 {
-    return g_pAppBase->GetCampaign()->GetCreature(m_oidOwner);
+    float fDelta = fStat - m_fStatMax;
+    m_fStatMax = max(fStat, 0.0f);
+    SetStatCur(m_fStatCur + fDelta);
+    Resync();
 }
 
 // PC 0x00456290
@@ -30,6 +34,13 @@ void CFocusInternal::SetStatCur(float fStat)
 {
     m_fStatCur = max(fStat, 0.0f);
     m_fStatCur = min(m_fStatCur, m_fStatMax);
+}
+
+// PC 0x004566E0
+void CFocusInternal::SetPacketsMax(int nPackets)
+{
+    m_fPacketsMax = max((float)nPackets, 0.0f);
+    Resync();
 }
 
 // PC 0x004562D0
@@ -90,6 +101,26 @@ void CFocus::LowerTimeRemaining(float fTime, BOOL bForce)
     RemovePackets(fTime);
 }
 
+// PC 0x00456730
+void CFocus::SetStat(float fStat, BOOL bApplyEffects)
+{
+    if (bApplyEffects)
+    {
+        CCreature* pCreature = GetParentCreature();
+        if (pCreature)
+        {
+            CFocusRules cFocusRules = g_pRules->m_cFocusRules;
+            cFocusRules.ApplyEffects(pCreature, (int)m_fStatMax, (int)fStat);
+        }
+    }
+    SetStatMax(fStat);
+}
+
+CCreature* CFocus::GetParentCreature()
+{
+    return g_pAppBase->GetCampaign()->GetCreature(m_oidOwner);
+}
+
 // PC 0x004564A0
 BOOL CFocus::Load(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -138,37 +169,6 @@ BOOL CFocus::Save(CResGFF* pRes, CResStruct* pStruct)
         pRes->WriteFieldINT(pStruct, m_bVulnerable, "VUL");
     }
     return TRUE;
-}
-
-// PC 0x00456650
-void CFocusInternal::SetStatMax(float fStat)
-{
-    float fDelta = fStat - m_fStatMax;
-    m_fStatMax = max(fStat, 0.0f);
-    SetStatCur(m_fStatCur + fDelta);
-    Resync();
-}
-
-// PC 0x004566E0
-void CFocusInternal::SetPacketsMax(int nPackets)
-{
-    m_fPacketsMax = max((float)nPackets, 0.0f);
-    Resync();
-}
-
-// PC 0x00456730
-void CFocus::SetStat(float fStat, BOOL bApplyEffects)
-{
-    if (bApplyEffects)
-    {
-        CCreature* pCreature = GetParentCreature();
-        if (pCreature)
-        {
-            CFocusRules cFocusRules = g_pRules->m_cFocusRules;
-            cFocusRules.ApplyEffects(pCreature, (int)m_fStatMax, (int)fStat);
-        }
-    }
-    SetStatMax(fStat);
 }
 
 // PC 0x004567C0

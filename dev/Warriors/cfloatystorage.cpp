@@ -44,6 +44,54 @@ void CFloatyStorage::SetVisible(BOOL bVisible)
     }
 }
 
+// PC 0x0051AE50
+void CFloatyStorage::Add(CFloatyConfigBase& cConfig, unsigned int nID)
+{
+    if (IsDuplicate(cConfig))
+    {
+        return;
+    }
+
+    CFloatyObject* pObject;
+    switch (cConfig.m_nType)
+    {
+        case FLOATY_CONFIG_TEXT:
+            pObject = new CFloatyLabel((CFloatyText&)cConfig);
+            break;
+        case FLOATY_CONFIG_IMAGE:
+            pObject = new CFloatyLabel((CFloatyImage&)cConfig);
+            break;
+        case FLOATY_CONFIG_PROGRESSBAR:
+            pObject = new CFloatyProgressBarObject((CFloatyProgressBar&)cConfig);
+            break;
+        default:
+            return;
+    }
+    if (pObject)
+    {
+        pObject->SetVisible(m_bVisible);
+        pObject->m_nID = nID;
+
+        CObjectId oidObject = cConfig.m_pObject->GetId();
+        BOOL bAdded = FALSE;
+        int nCount = m_lElements.num;
+        for (int nElement = 0; nElement < nCount; nElement++)
+        {
+            if (m_lElements[nElement]->m_oidObject == oidObject)
+            {
+                m_lElements[nElement]->Add(oidObject, pObject);
+                bAdded = TRUE;
+            }
+        }
+        if (!bAdded)
+        {
+            CFloatyStorageElement* pElement = new CFloatyStorageElement;
+            pElement->Add(cConfig.m_pObject->GetId(), pObject);
+            m_lElements.Add(pElement);
+        }
+    }
+}
+
 // PC 0x0051ABE0
 void CFloatyStorage::Remove(unsigned int nID, CObjectId oidObject)
 {
@@ -95,52 +143,4 @@ BOOL CFloatyStorage::IsDuplicate(CFloatyConfigBase& cConfig)
         }
     }
     return bDuplicate;
-}
-
-// PC 0x0051AE50
-void CFloatyStorage::Add(CFloatyConfigBase& cConfig, unsigned int nID)
-{
-    if (IsDuplicate(cConfig))
-    {
-        return;
-    }
-
-    CFloatyObject* pObject;
-    switch (cConfig.m_nType)
-    {
-        case FLOATY_CONFIG_TEXT:
-            pObject = new CFloatyLabel((CFloatyText&)cConfig);
-            break;
-        case FLOATY_CONFIG_IMAGE:
-            pObject = new CFloatyLabel((CFloatyImage&)cConfig);
-            break;
-        case FLOATY_CONFIG_PROGRESSBAR:
-            pObject = new CFloatyProgressBarObject((CFloatyProgressBar&)cConfig);
-            break;
-        default:
-            return;
-    }
-    if (pObject)
-    {
-        pObject->SetVisible(m_bVisible);
-        pObject->m_nID = nID;
-
-        CObjectId oidObject = cConfig.m_pObject->GetId();
-        BOOL bAdded = FALSE;
-        int nCount = m_lElements.num;
-        for (int nElement = 0; nElement < nCount; nElement++)
-        {
-            if (m_lElements[nElement]->m_oidObject == oidObject)
-            {
-                m_lElements[nElement]->Add(oidObject, pObject);
-                bAdded = TRUE;
-            }
-        }
-        if (!bAdded)
-        {
-            CFloatyStorageElement* pElement = new CFloatyStorageElement;
-            pElement->Add(cConfig.m_pObject->GetId(), pObject);
-            m_lElements.Add(pElement);
-        }
-    }
 }

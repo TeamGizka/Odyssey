@@ -23,387 +23,10 @@
 #define ITEMS_COLUMN_NAME           6
 #define ITEMS_COLUMN_DESCRIPTION    7
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x004E44D0
-BOOL CGem::IsCombatOnly()
+// PC 0x004E4C80
+CGem::CGem()
 {
-    int nGemId = m_nGemId;
-    int nCombatOnly = 0;
-    g_pRules->Get2DArrays()->Get2DA(TWODA_GEMS)->GetINTEntry(nGemId, "CombatOnly", &nCombatOnly);
-    return nCombatOnly > 0;
+    m_nGemId = -1;
 }
 
 // PC 0x004E47B0
@@ -452,82 +75,6 @@ BOOL CGem::Save(CResGFF* pRes, CResStruct* pStruct)
     }
 
     return TRUE;
-}
-// PC 0x004E4940
-void CGem::OnEquip(CPlayerCreature* pPlayer, int nSlot)
-{
-    CGemEffect cGemEffect;
-    for (int i = 0; i < m_EffectList.num; i++)
-    {
-        cGemEffect = m_EffectList[i];
-        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(cGemEffect.m_nType, cGemEffect.m_nValue);
-        EXOASSERTMSG(pEffect != NULL, "Bad effect tag in CGem's m_EffectList.");
-        pEffect->SetCreator(pPlayer->GetId());
-        pEffect->m_fOverrideDuration = cGemEffect.m_fDuration;
-        pPlayer->ApplyEffect(pEffect, 0, 0);
-    }
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x004E4A10
-void CGem::OnUnequip(CPlayerCreature* pPlayer, int nSlot)
-{
-    for (int i = 0; i < m_EffectList.num; i++)
-    {
-        CGemEffect* pGemEffect = &m_EffectList[i];
-        int nValue = pGemEffect->m_nValue;
-        int nType = pGemEffect->m_nType;
-
-        C2DA* pEffects2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_EFFECTS);
-        int nDurationType = 0;
-        pEffects2DA->GetINTEntry(nType, "DurationType", &nDurationType);
-
-        // instantaneous effects are undone by applying the opposite value
-        if (nDurationType == 0)
-        {
-            CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nType, -nValue);
-            EXOASSERTMSG(pEffect != NULL, "Bad effect tag in CGem's m_EffectList.");
-            pEffect->SetCreator(pPlayer->GetId());
-            pPlayer->ApplyEffect(pEffect, 0, 0);
-        }
-        // permanent effects are removed
-        else if (nDurationType == 2)
-        {
-            CGameEffect* pEffect = pPlayer->GetCGameObject_Effects()->Find2DAEffect(nType, nValue);
-            if (pEffect != NULL)
-            {
-                pPlayer->m_cEffects.RemoveEffect(pEffect);
-            }
-        }
-    }
-}
-
-// PC 0x004E4B90
-BOOL CGem::CheckIsUsed()
-{
-    for (int i = 0; i < m_EffectList.num; i++)
-    {
-        if (m_EffectList[i].m_nValue > m_EffectList[i].m_nCurValue)
-        {
-            return TRUE;
-        }
-    }
-    return FALSE;
-}
-
-// PC 0x004E4C80
-CGem::CGem()
-{
-    m_nGemId = -1;
 }
 
 // PC 0x004E4CE0
@@ -589,6 +136,29 @@ BOOL CGem::Load(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 
+// PC 0x004E52E0
+CGem& CGem::operator=(CGem& cGem)
+{
+    m_nItemId = cGem.m_nItemId;
+    m_nGemId = cGem.m_nGemId;
+    m_nNameStrRef = cGem.GetNameStrRef();
+    m_nDescStrRef = cGem.m_nDescStrRef;
+    m_cIcon = cGem.m_cIcon;
+    m_sModel = cGem.m_sModel;
+    m_nPrice = cGem.GetPrice();
+    m_nLevel = cGem.m_nLevel;
+    m_nUpgrade = cGem.m_nUpgrade;
+    m_nUpgradeCost = cGem.m_nUpgradeCost;
+    m_nUniqueSet = cGem.m_nUniqueSet;
+    m_nMinAlignment = cGem.m_nMinAlignment;
+    m_nMaxAlignment = cGem.m_nMaxAlignment;
+    m_nAlignmentStrRef = cGem.m_nAlignmentStrRef;
+    m_EffectList.num = 0;
+    m_EffectList.SetSize(0);
+    m_EffectList = cGem.m_EffectList;
+    return *this;
+}
+
 //
 //
 //
@@ -716,6 +286,436 @@ BOOL CGem::Load(CResGFF* pRes, CResStruct* pStruct)
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x004E4940
+void CGem::OnEquip(CPlayerCreature* pPlayer, int nSlot)
+{
+    CGemEffect cGemEffect;
+    for (int i = 0; i < m_EffectList.num; i++)
+    {
+        cGemEffect = m_EffectList[i];
+        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(cGemEffect.m_nType, cGemEffect.m_nValue);
+        EXOASSERTMSG(pEffect != NULL, "Bad effect tag in CGem's m_EffectList.");
+        pEffect->SetCreator(pPlayer->GetId());
+        pEffect->m_fOverrideDuration = cGemEffect.m_fDuration;
+        pPlayer->ApplyEffect(pEffect, 0, 0);
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x004E4A10
+void CGem::OnUnequip(CPlayerCreature* pPlayer, int nSlot)
+{
+    for (int i = 0; i < m_EffectList.num; i++)
+    {
+        CGemEffect* pGemEffect = &m_EffectList[i];
+        int nValue = pGemEffect->m_nValue;
+        int nType = pGemEffect->m_nType;
+
+        C2DA* pEffects2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_EFFECTS);
+        int nDurationType = 0;
+        pEffects2DA->GetINTEntry(nType, "DurationType", &nDurationType);
+
+        // instantaneous effects are undone by applying the opposite value
+        if (nDurationType == 0)
+        {
+            CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nType, -nValue);
+            EXOASSERTMSG(pEffect != NULL, "Bad effect tag in CGem's m_EffectList.");
+            pEffect->SetCreator(pPlayer->GetId());
+            pPlayer->ApplyEffect(pEffect, 0, 0);
+        }
+        // permanent effects are removed
+        else if (nDurationType == 2)
+        {
+            CGameEffect* pEffect = pPlayer->GetCGameObject_Effects()->Find2DAEffect(nType, nValue);
+            if (pEffect != NULL)
+            {
+                pPlayer->m_cEffects.RemoveEffect(pEffect);
+            }
+        }
+    }
+}
+
+// PC 0x004E4B90
+BOOL CGem::CheckIsUsed()
+{
+    for (int i = 0; i < m_EffectList.num; i++)
+    {
+        if (m_EffectList[i].m_nValue > m_EffectList[i].m_nCurValue)
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x004E5120
 void CGemRepository::AddEffect(C2DA* p2DA, int nRow, int nColumn)
 {
@@ -744,29 +744,6 @@ CGem::~CGem()
 {
     m_EffectList.num = 0;
     m_EffectList.SetSize(0);
-}
-
-// PC 0x004E52E0
-CGem& CGem::operator=(CGem& cGem)
-{
-    m_nItemId = cGem.m_nItemId;
-    m_nGemId = cGem.m_nGemId;
-    m_nNameStrRef = cGem.GetNameStrRef();
-    m_nDescStrRef = cGem.m_nDescStrRef;
-    m_cIcon = cGem.m_cIcon;
-    m_sModel = cGem.m_sModel;
-    m_nPrice = cGem.GetPrice();
-    m_nLevel = cGem.m_nLevel;
-    m_nUpgrade = cGem.m_nUpgrade;
-    m_nUpgradeCost = cGem.m_nUpgradeCost;
-    m_nUniqueSet = cGem.m_nUniqueSet;
-    m_nMinAlignment = cGem.m_nMinAlignment;
-    m_nMaxAlignment = cGem.m_nMaxAlignment;
-    m_nAlignmentStrRef = cGem.m_nAlignmentStrRef;
-    m_EffectList.num = 0;
-    m_EffectList.SetSize(0);
-    m_EffectList = cGem.m_EffectList;
-    return *this;
 }
 
 // PC 0x004E53A0
@@ -883,4 +860,13 @@ CGemRepository::CGemRepository()
 BOOL CGem::GetIsPermanent()
 {
     return FALSE;
+}
+
+// PC 0x004E44D0
+BOOL CGem::IsCombatOnly()
+{
+    int nGemId = m_nGemId;
+    int nCombatOnly = 0;
+    g_pRules->Get2DArrays()->Get2DA(TWODA_GEMS)->GetINTEntry(nGemId, "CombatOnly", &nCombatOnly);
+    return nCombatOnly > 0;
 }

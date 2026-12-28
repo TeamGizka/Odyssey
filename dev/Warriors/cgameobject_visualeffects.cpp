@@ -47,165 +47,20 @@ CGameObject_VisualEffects::CGameObject_VisualEffects()
     m_pParent = NULL;
 }
 
-// PC 0x004E3780
-BOOL CGameObject_VisualEffects::CreatePixelFlare(int nFlare)
-{
-    C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_PIXELFLARE);
-    float fAlpha = 0.0f;
-    float fTime = 0.0f;
-    Vector vThreshold(0.0f, 0.0f, 0.0f);
-    BOOL bRestoreDefault = FALSE;
-    pTable->GetINTEntry(nFlare, "RestoreDefault", &bRestoreDefault);
-    if (bRestoreDefault > 0 && m_pParent->GetArea()->GetRoom(m_pParent->GetRoom()))
-    {
-        vThreshold = m_pParent->GetArea()->GetRoom(m_pParent->GetRoom())->m_vPixelFlareThreshold;
-        fAlpha = m_pParent->GetArea()->GetRoom(m_pParent->GetRoom())->m_fPixelFlareThresholdAlpha;
-    }
-    else
-    {
-        float fRed = 0.0f;
-        float fGreen = 0.0f;
-        float fBlue = 0.0f;
-        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_RED, &fRed);
-        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_GREEN, &fGreen);
-        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_BLUE, &fBlue);
-        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_ALPHA, &fAlpha);
-        vThreshold = Vector(fRed, fGreen, fBlue);
-    }
-
-    int nBlendType = pTable->GetINTEntry(nFlare, PIXELFLARE_COLUMN_BLEND);
-    pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_TIME, &fTime);
-    CAnimateVector* pThreshold = new CAnimateVector(ENGINEANIMATION_TYPE_PIXEL_FLARE_THRESHOLD, vThreshold, fTime, nBlendType);
-    CAnimateFloat* pAlpha = new CAnimateFloat(ENGINEANIMATION_TYPE_PIXEL_FLARE_MAX_SCALE, fAlpha, fTime, nBlendType);
-    pThreshold->AddToCurrentArea();
-    pAlpha->AddToCurrentArea();
-    return TRUE;
-}
-
-// PC 0x004E3A40
-BOOL CGameObject_VisualEffects::CreateAmpEffect(int nAmp)
-{
-    C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_AMPEFFECTS);
-    CExoString sFile;
-    pTable->GetCExoStringEntry(nAmp, "File", &sFile);
-    if (!sFile.IsEmpty())
-    {
-        float fValue = 0.0f;
-        pTable->GetFLOATEntry(nAmp, "BlendTime", &fValue);
-        {
-            float fBlendTime = fValue;
-            CResRef cFile(sFile);
-            CAmpEffect::Create(cFile, fBlendTime);
-        }
-    }
-    return TRUE;
-}
-
-// PC 0x004E3B60
-void CGameObject_VisualEffects::KillAllVisualEffects()
-{
-    while (m_lVisualEffects.GetHeadPos())
-    {
-        CVisualEffect* pEffect = (CVisualEffect*)m_lVisualEffects.RemoveHead();
-        if (pEffect)
-        {
-            pEffect->KillVisualEffect();
-            delete pEffect;
-        }
-    }
-}
-
-// PC 0x004E3BA0
-void CGameObject_VisualEffects::ActivateHardCodedVisualWithHighestPriority(unsigned char nClass, CVisualEffect* pExclude)
-{
-    unsigned char nPriority = HARDCODED_EFFECT_NONE;
-    if (nClass == HARDCODED_EFFECT_NONE)
-    {
-        return;
-    }
-    CVisualEffect* pHighest = NULL;
-    CVisualEffect* pEffect = (CVisualEffect*)m_lVisualEffects.GetHead();
-    CExoLinkedListNode* pPosition = m_lVisualEffects.GetHeadPos();
-    while (pPosition)
-    {
-        if (!pEffect->m_bHardCodedEffectDone && pEffect->m_nHardCodedEffectClass == nClass)
-        {
-            if (pEffect->m_nBumpedOutAlpha == 0)
-            {
-                if (!pEffect->m_bAttached)
-                {
-                    pEffect->ReAttachVisualEffect();
-                }
-            }
-            else if (pEffect->m_nBumpedOutAlpha <= nPriority)
-            {
-                nPriority = pEffect->m_nBumpedOutAlpha;
-                pHighest = pEffect;
-            }
-        }
-        pEffect = (CVisualEffect*)m_lVisualEffects.GetNext(pPosition);
-    }
-    pEffect = (CVisualEffect*)m_lVisualEffects.GetHead();
-    pPosition = m_lVisualEffects.GetHeadPos();
-    while (pPosition)
-    {
-        if (!pEffect->m_bHardCodedEffectDone && pEffect->m_nHardCodedEffectClass == nClass && pEffect->m_nBumpedOutAlpha != 0)
-        {
-            if (pEffect == pHighest)
-            {
-                if (!pEffect->m_bAttached)
-                {
-                    pEffect->ReAttachVisualEffect();
-                }
-            }
-            else if (pEffect->m_bAttached)
-            {
-                pEffect->DetachVisualEffect();
-            }
-        }
-        pEffect = (CVisualEffect*)m_lVisualEffects.GetNext(pPosition);
-    }
-}
-
-// PC 0x004E3C90
-void CGameObject_VisualEffects::DetachVisualEffectsMatchingHardCodedClass(CVisualEffect* pEffect)
-{
-    CExoLinkedListNode* pPosition = m_lVisualEffects.GetTailPos();
-    CVisualEffect* pOther = (CVisualEffect*)m_lVisualEffects.GetTail();
-    while (pPosition)
-    {
-        if (pEffect->m_nHardCodedEffectClass != HARDCODED_EFFECT_ANY && pEffect->m_nHardCodedEffectClass == pOther->m_nHardCodedEffectClass && pEffect != pOther && pOther->m_nBumpedOutAlpha != 0 && !pOther->m_bHardCodedEffectDone)
-        {
-            if (pOther->m_bAttached)
-            {
-                pOther->DetachVisualEffect();
-            }
-            return;
-        }
-        pOther = (CVisualEffect*)m_lVisualEffects.GetPrev(pPosition);
-    }
-}
-
-// PC 0x004E3D10
-BOOL CGameObject_VisualEffects::HasVisualEffectApplied(unsigned long nVisualEffect)
-{
-    CExoLinkedListNode* pPosition = m_lVisualEffects.GetTailPos();
-    CVisualEffect* pEffect = (CVisualEffect*)m_lVisualEffects.GetTail();
-    while (pPosition)
-    {
-        if (pEffect->GetVisualEffect() == nVisualEffect)
-        {
-            return TRUE;
-        }
-        pEffect = (CVisualEffect*)m_lVisualEffects.GetPrev(pPosition);
-    }
-    return FALSE;
-}
-
 // PC 0x004E3D60
 CGameObject_VisualEffects::~CGameObject_VisualEffects()
 {
     KillAllVisualEffects();
+}
+
+BOOL CGameObject_VisualEffects::Load(CResGFF* pRes, CResStruct* pStruct)
+{
+    return TRUE;
+}
+
+BOOL CGameObject_VisualEffects::Save(CResGFF* pRes, CResStruct* pStruct)
+{
+    return TRUE;
 }
 
 // PC 0x004E3DB0
@@ -305,6 +160,60 @@ BOOL CGameObject_VisualEffects::CreateInArea(unsigned short nVisualEffect, BOOL 
     return TRUE;
 }
 
+// PC 0x004E3780
+BOOL CGameObject_VisualEffects::CreatePixelFlare(int nFlare)
+{
+    C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_PIXELFLARE);
+    float fAlpha = 0.0f;
+    float fTime = 0.0f;
+    Vector vThreshold(0.0f, 0.0f, 0.0f);
+    BOOL bRestoreDefault = FALSE;
+    pTable->GetINTEntry(nFlare, "RestoreDefault", &bRestoreDefault);
+    if (bRestoreDefault > 0 && m_pParent->GetArea()->GetRoom(m_pParent->GetRoom()))
+    {
+        vThreshold = m_pParent->GetArea()->GetRoom(m_pParent->GetRoom())->m_vPixelFlareThreshold;
+        fAlpha = m_pParent->GetArea()->GetRoom(m_pParent->GetRoom())->m_fPixelFlareThresholdAlpha;
+    }
+    else
+    {
+        float fRed = 0.0f;
+        float fGreen = 0.0f;
+        float fBlue = 0.0f;
+        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_RED, &fRed);
+        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_GREEN, &fGreen);
+        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_BLUE, &fBlue);
+        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_ALPHA, &fAlpha);
+        vThreshold = Vector(fRed, fGreen, fBlue);
+    }
+
+    int nBlendType = pTable->GetINTEntry(nFlare, PIXELFLARE_COLUMN_BLEND);
+    pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_TIME, &fTime);
+    CAnimateVector* pThreshold = new CAnimateVector(ENGINEANIMATION_TYPE_PIXEL_FLARE_THRESHOLD, vThreshold, fTime, nBlendType);
+    CAnimateFloat* pAlpha = new CAnimateFloat(ENGINEANIMATION_TYPE_PIXEL_FLARE_MAX_SCALE, fAlpha, fTime, nBlendType);
+    pThreshold->AddToCurrentArea();
+    pAlpha->AddToCurrentArea();
+    return TRUE;
+}
+
+// PC 0x004E3A40
+BOOL CGameObject_VisualEffects::CreateAmpEffect(int nAmp)
+{
+    C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_AMPEFFECTS);
+    CExoString sFile;
+    pTable->GetCExoStringEntry(nAmp, "File", &sFile);
+    if (!sFile.IsEmpty())
+    {
+        float fValue = 0.0f;
+        pTable->GetFLOATEntry(nAmp, "BlendTime", &fValue);
+        {
+            float fBlendTime = fValue;
+            CResRef cFile(sFile);
+            CAmpEffect::Create(cFile, fBlendTime);
+        }
+    }
+    return TRUE;
+}
+
 // PC 0x004E4360
 BOOL CGameObject_VisualEffects::Destroy(unsigned short nVisualEffect)
 {
@@ -322,6 +231,20 @@ BOOL CGameObject_VisualEffects::Destroy(unsigned short nVisualEffect)
         pEffect = (CVisualEffect*)m_lVisualEffects.GetNext(pPosition);
     }
     return FALSE;
+}
+
+// PC 0x004E3B60
+void CGameObject_VisualEffects::KillAllVisualEffects()
+{
+    while (m_lVisualEffects.GetHeadPos())
+    {
+        CVisualEffect* pEffect = (CVisualEffect*)m_lVisualEffects.RemoveHead();
+        if (pEffect)
+        {
+            pEffect->KillVisualEffect();
+            delete pEffect;
+        }
+    }
 }
 
 // PC 0x004E43E0
@@ -359,12 +282,89 @@ void CGameObject_VisualEffects::UpdateVisualEffectsList()
     }
 }
 
-BOOL CGameObject_VisualEffects::Load(CResGFF* pRes, CResStruct* pStruct)
+// PC 0x004E3BA0
+void CGameObject_VisualEffects::ActivateHardCodedVisualWithHighestPriority(unsigned char nClass, CVisualEffect* pExclude)
 {
-    return TRUE;
+    unsigned char nPriority = HARDCODED_EFFECT_NONE;
+    if (nClass == HARDCODED_EFFECT_NONE)
+    {
+        return;
+    }
+    CVisualEffect* pHighest = NULL;
+    CVisualEffect* pEffect = (CVisualEffect*)m_lVisualEffects.GetHead();
+    CExoLinkedListNode* pPosition = m_lVisualEffects.GetHeadPos();
+    while (pPosition)
+    {
+        if (!pEffect->m_bHardCodedEffectDone && pEffect->m_nHardCodedEffectClass == nClass)
+        {
+            if (pEffect->m_nBumpedOutAlpha == 0)
+            {
+                if (!pEffect->m_bAttached)
+                {
+                    pEffect->ReAttachVisualEffect();
+                }
+            }
+            else if (pEffect->m_nBumpedOutAlpha <= nPriority)
+            {
+                nPriority = pEffect->m_nBumpedOutAlpha;
+                pHighest = pEffect;
+            }
+        }
+        pEffect = (CVisualEffect*)m_lVisualEffects.GetNext(pPosition);
+    }
+    pEffect = (CVisualEffect*)m_lVisualEffects.GetHead();
+    pPosition = m_lVisualEffects.GetHeadPos();
+    while (pPosition)
+    {
+        if (!pEffect->m_bHardCodedEffectDone && pEffect->m_nHardCodedEffectClass == nClass && pEffect->m_nBumpedOutAlpha != 0)
+        {
+            if (pEffect == pHighest)
+            {
+                if (!pEffect->m_bAttached)
+                {
+                    pEffect->ReAttachVisualEffect();
+                }
+            }
+            else if (pEffect->m_bAttached)
+            {
+                pEffect->DetachVisualEffect();
+            }
+        }
+        pEffect = (CVisualEffect*)m_lVisualEffects.GetNext(pPosition);
+    }
 }
 
-BOOL CGameObject_VisualEffects::Save(CResGFF* pRes, CResStruct* pStruct)
+// PC 0x004E3C90
+void CGameObject_VisualEffects::DetachVisualEffectsMatchingHardCodedClass(CVisualEffect* pEffect)
 {
-    return TRUE;
+    CExoLinkedListNode* pPosition = m_lVisualEffects.GetTailPos();
+    CVisualEffect* pOther = (CVisualEffect*)m_lVisualEffects.GetTail();
+    while (pPosition)
+    {
+        if (pEffect->m_nHardCodedEffectClass != HARDCODED_EFFECT_ANY && pEffect->m_nHardCodedEffectClass == pOther->m_nHardCodedEffectClass && pEffect != pOther && pOther->m_nBumpedOutAlpha != 0 && !pOther->m_bHardCodedEffectDone)
+        {
+            if (pOther->m_bAttached)
+            {
+                pOther->DetachVisualEffect();
+            }
+            return;
+        }
+        pOther = (CVisualEffect*)m_lVisualEffects.GetPrev(pPosition);
+    }
+}
+
+// PC 0x004E3D10
+BOOL CGameObject_VisualEffects::HasVisualEffectApplied(unsigned long nVisualEffect)
+{
+    CExoLinkedListNode* pPosition = m_lVisualEffects.GetTailPos();
+    CVisualEffect* pEffect = (CVisualEffect*)m_lVisualEffects.GetTail();
+    while (pPosition)
+    {
+        if (pEffect->GetVisualEffect() == nVisualEffect)
+        {
+            return TRUE;
+        }
+        pEffect = (CVisualEffect*)m_lVisualEffects.GetPrev(pPosition);
+    }
+    return FALSE;
 }
