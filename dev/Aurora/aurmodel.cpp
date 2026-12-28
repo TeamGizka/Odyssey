@@ -1071,7 +1071,6 @@ struct PartTransform
 // PC 0x0059F750
 void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
 {
-    float fRadius;
     if (m_pRootPart == 0)
     {
         vMinimum = Vector(0.0f, 0.0f, 0.0f);
@@ -1086,21 +1085,26 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
         Vector vPartMaximum;
         Vector vLocalMinimum;
         Vector vLocalMaximum;
+        Quaternion qOrientation;
+        Vector vPosition;
         Matrix matrix;
         char acStack[(BOUNDING_BOX_STACK_SIZE + 2) * sizeof(PartTransform)];
-        PartTransform* pStack = (PartTransform*)(((unsigned long)acStack + BOUNDING_BOX_STACK_ALIGNMENT) & ~(BOUNDING_BOX_STACK_ALIGNMENT - 1));
         int nStackSize = BOUNDING_BOX_STACK_SIZE;
         char* pAllocated = 0;
-        int nParts = 1;
-        if (pRoot->m_pNode->AsMdlNodeGob())
+        PartTransform* pStack = (PartTransform*)(((unsigned long)acStack + BOUNDING_BOX_STACK_ALIGNMENT) & ~(BOUNDING_BOX_STACK_ALIGNMENT - 1));
+        int nParts;
+        MdlNode* pNode = pRoot->m_pNode;
+        if (pNode->AsMdlNodeGob())
         {
+            nParts = 1;
             pStack[0].m_qOrientation = m_qOrientation;
             pStack[0].m_vPosition = m_vPosition;
         }
         else
         {
+            nParts = 1;
             Vector vPosition;
-            vPosition = m_qOrientation * pRoot->m_vPosition + m_vPosition;
+            vPosition = m_vPosition + m_qOrientation * pRoot->m_vPosition;
             pStack[0].m_qOrientation = m_qOrientation * pRoot->m_qOrientation;
             pStack[0].m_vPosition = vPosition;
         }
@@ -1117,9 +1121,10 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
                 continue;
             }
 
-            Vector vPosition = pStack[nParts].m_vPosition;
-            Quaternion qOrientation = pStack[nParts].m_qOrientation;
+            vPosition = pStack[nParts].m_vPosition;
+            qOrientation = pStack[nParts].m_qOrientation;
             matrix = qOrientation.getmatrix();
+            float fRadius;
             int nBounds = pPart->GetBoundsThisPart(vPartMinimum, vPartMaximum, fRadius, AURORA_BOUNDS_RENDERABLE);
             if (nBounds != 0)
             {
@@ -1210,8 +1215,8 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
         ClearObjectFlags(GOB_FLAG_LOOSE_BOUNDING_BOX);
         delete pAllocated;
     }
-    vMinimum = m_vLooseBoundingBoxMinimum + m_vPosition;
-    vMaximum = m_vLooseBoundingBoxMaximum + m_vPosition;
+    vMinimum = Vector(m_vLooseBoundingBoxMinimum.m_fX + m_vPosition.m_fX, m_vLooseBoundingBoxMinimum.m_fY + m_vPosition.m_fY, m_vLooseBoundingBoxMinimum.m_fZ + m_vPosition.m_fZ);
+    vMaximum = Vector(m_vLooseBoundingBoxMaximum.m_fX + m_vPosition.m_fX, m_vLooseBoundingBoxMaximum.m_fY + m_vPosition.m_fY, m_vLooseBoundingBoxMaximum.m_fZ + m_vPosition.m_fZ);
 }
 
 // PC 0x005A04B0
