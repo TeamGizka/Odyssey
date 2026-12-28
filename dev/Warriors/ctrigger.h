@@ -395,6 +395,7 @@ public:
     CObjectId GetTriggerAtIndex(int nIndex);
     CTrigger* GetFirstCombatArea(BOOL bActiveOnly);
     BOOL IsInCombatArea(BOOL bActiveOnly);
+    BOOL IsInCombatArea(const CObjectId& oidObject);
     BOOL IsInCombatAreaCutsceneMode(BOOL bCheckAll);
     int GetCombatAreaCount(BOOL bActiveOnly);
     int GetCombatActiveAreaCount(CObjectId oidExclude);

@@ -62,6 +62,7 @@ public:
     void MoveAway(float fDistance);
     void Rotate(float fDistance, BOOL bLeft);
     BOOL GetNeutralStatus(unsigned short nStatus);
+    BOOL GetNeutralStatus(unsigned short nStatus, unsigned long nFlags);
     unsigned long GetNeutralStatusFlag(unsigned short nStatus);
     void ClearNeutralStatus();
     void SetNeutralStatus(unsigned short nStatus, BOOL bSet, unsigned int nFlag);
