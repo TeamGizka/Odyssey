@@ -414,31 +414,28 @@ int CCreatureAppearance::CreateBodyAppearance(int nAppearance)
 //
 //
 //
-//
 
 //
 // PC 0x00451120
 int CCreatureAppearance::CreateHeadAppearance(int nHead, int bRandom)
 {
-    int nAnimGroupsBlocked;
     CResRef cModel;
-    int nPick;
+    char szMessage[512];
+    int nNeckSocket;
     int nSocket;
     CExoString sModel;
-    int nCount;
-    int i;
-    //
+
     if (nHead < 0)
     {
-        int nNeckSocket; // The head comes from the neck of the body: the first that fits, or any of them
+        // The head comes from the neck of the body: the first that fits, or any of them
         g_pRules->Get2DArrays()->GetAppearanceTable()->GetINTEntry(m_nAppearance, "NeckSocketType", &nNeckSocket);
         if (nNeckSocket > 0)
         {
-            nCount = 0;
-            nPick = 0;
+            int nCount = 0;
+            int nPick = 0;
             if (bRandom)
             {
-                for (i = 0; i < g_pRules->Get2DArrays()->GetHeadsTable()->GetNumRows(); i++)
+                for (int i = 0; i < g_pRules->Get2DArrays()->GetHeadsTable()->GetNumRows(); i++)
                 {
                     g_pRules->Get2DArrays()->GetHeadsTable()->GetINTEntry(i, "SocketType", &nSocket);
                     if (nNeckSocket == nSocket)
@@ -459,7 +456,7 @@ int CCreatureAppearance::CreateHeadAppearance(int nHead, int bRandom)
             for (nHead = 0; nHead < g_pRules->Get2DArrays()->GetHeadsTable()->GetNumRows(); nHead++)
             {
                 g_pRules->Get2DArrays()->GetHeadsTable()->GetINTEntry(nHead, "SocketType", &nSocket);
-                if (nSocket == nNeckSocket)
+                if (nNeckSocket == nSocket)
                 {
                     if (!bRandom || nCount == nPick)
                     {
@@ -474,46 +471,49 @@ int CCreatureAppearance::CreateHeadAppearance(int nHead, int bRandom)
             }
         }
     }
-    if (nHead >= 0 && (m_nReserved12 || GetHeadAppearance() != nHead))
+    if (nHead < 0 || (!m_nReserved12 && GetHeadAppearance() == nHead))
     {
-        m_nReserved12 = FALSE;
-        g_pRules->Get2DArrays()->GetHeadsTable()->GetCExoStringEntry(nHead, "MODEL", &sModel);
-        cModel = sModel;
-        m_pAnimBase->UnloadModel(MODEL_HEAD);
-        if (cModel.IsValid() && m_pAnimBase->LoadModel(cModel, MODEL_HEAD))
+        m_pAnimBase->SetEnvMap(0, TRUE, "", MODEL_HEAD);
+        return TRUE;
+    }
+
+    m_nReserved12 = FALSE;
+    g_pRules->Get2DArrays()->GetHeadsTable()->GetCExoStringEntry(nHead, "MODEL", &sModel);
+    cModel = sModel;
+    m_pAnimBase->UnloadModel(MODEL_HEAD);
+    if (cModel.IsValid() && m_pAnimBase->LoadModel(cModel, MODEL_HEAD))
+    {
+        m_pAnimBase->SetEnvMap(0, TRUE, "", MODEL_HEAD);
+        m_nHeadAppearance = nHead;
+        if (nHead >= 0)
         {
-            m_pAnimBase->SetEnvMap(0, TRUE, "", MODEL_HEAD);
-            m_nHeadAppearance = nHead;
-            if (nHead >= 0)
-            {
-                nAnimGroupsBlocked = 0;
-                g_pRules->Get2DArrays()->GetHeadsTable()->GetINTEntry(m_nHeadAppearance, "AnimGroupsBlocked", &nAnimGroupsBlocked);
-                m_nAnimGroupsBlocked |= nAnimGroupsBlocked;
-            }
-        }
-        else
-        {
-            char szMessage[512];
-            if (cModel.IsValid() && stricmp(cModel.GetResRefStr(), "INVALID") != 0)
-            {
-                _snprintf(szMessage, sizeof(szMessage), "CCreatureAppearance::CreateHeadAppearance(): Failed to load head model.  Missing resource: %s.mdl", cModel.GetResRefStr());
-            }
-            else
-            {
-                _snprintf(szMessage, sizeof(szMessage), "CCreatureAppearance::CreateHeadAppearance(): Failed to load head model.  Heads 2da claims there is no head for appearance type %d.", nHead);
-                szMessage[sizeof(szMessage) - 1] = '\0';
-            }
-            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, szMessage);
-            return FALSE;
+            int nAnimGroupsBlocked = 0;
+            g_pRules->Get2DArrays()->GetHeadsTable()->GetINTEntry(m_nHeadAppearance, "AnimGroupsBlocked", &nAnimGroupsBlocked);
+            m_nAnimGroupsBlocked |= nAnimGroupsBlocked;
         }
     }
     else
     {
-        m_pAnimBase->SetEnvMap(0, TRUE, "", MODEL_HEAD);
+        if (cModel.IsValid() && stricmp(cModel.GetResRefStr(), "INVALID") != 0)
+        {
+            _snprintf(szMessage, sizeof(szMessage), "CCreatureAppearance::CreateHeadAppearance(): Failed to load head model.  Missing resource: %s.mdl", cModel.GetResRefStr());
+        }
+        else
+        {
+            _snprintf(szMessage, sizeof(szMessage), "CCreatureAppearance::CreateHeadAppearance(): Failed to load head model.  Heads 2da claims there is no head for appearance type %d.", nHead);
+            szMessage[sizeof(szMessage) - 1] = '\0';
+        }
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, szMessage);
+        return FALSE;
     }
     return TRUE;
 }
 
+//
+//
+//
+//
+//
 // PC 0x00451670
 float CCreatureAppearance::GetHeadHeightOffset()
 {
