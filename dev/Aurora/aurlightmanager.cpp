@@ -11,6 +11,7 @@
 #include "aurinternal.h"
 #include "aurora.h"
 #include "aurrenderdx.h"
+#include "aurdraw.h"
 
 #define AUR_RIM_LIGHT_MAXIMUM_PRIORITY 0.5625
 #define AUR_MAX_ILLUMINATION_LIGHTS 3
@@ -682,6 +683,10 @@ void LightManager::DisableBumpMapLights()
 void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, int nAffectType,
                                                CAurObjectLightContainer* pContainer)
 {
+    // [INFERRED] A debug line. The image keeps fTimeStep in memory and reads it there at each use; this compiler
+    // does that only when the address of the parameter goes to a call, and no call is left: the line was one
+    // that the release build compiles out. Its words are not recoverable.
+    AurPrintf("LightManager::FadeIlluminationLightsInOut() time step %f (%p)\n", fTimeStep, &fTimeStep);
     if (nMaxLights >= AUR_MAX_ILLUMINATION_LIGHTS)
         nMaxLights = AUR_MAX_ILLUMINATION_LIGHTS;
     int nLights = 0;
