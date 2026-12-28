@@ -54,7 +54,7 @@ CPanelStyleChoices::CPanelStyleChoices(CManagerWarriors* pManager, CStyleDescrip
     cExtent = m_lbChoices.m_cItemExtent;
     CGuiButton* pProto = (CGuiButton*)m_lbChoices.GetProtoItem();
 
-    CGuiButton* pButton = new CGuiButton;
+    CGuiButton* pButton = new CGuiButton();
     pButton->Initialize(cExtent, pProto);
     pButton->m_cText.m_cParams.SetStrRef(STRREF_STYLE_CHOICE_MAP);
     cExtent.m_nHeight = STYLE_CHOICES_ROW_HEIGHT;
@@ -62,7 +62,7 @@ CPanelStyleChoices::CPanelStyleChoices(CManagerWarriors* pManager, CStyleDescrip
     pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStyleChoices::OnControlSelect);
     lChoices[STYLE_CHOICE_MAP] = pButton;
 
-    pButton = new CGuiButton;
+    pButton = new CGuiButton();
     pButton->Initialize(cExtent, pProto);
     pButton->m_cText.m_cParams.SetStrRef(STRREF_STYLE_CHOICE_LEVEL_UP);
     cExtent.m_nHeight = STYLE_CHOICES_ROW_HEIGHT;
@@ -81,7 +81,7 @@ CPanelStyleChoices::CPanelStyleChoices(CManagerWarriors* pManager, CStyleDescrip
     }
     lChoices[STYLE_CHOICE_LEVEL_UP] = pButton;
 
-    pButton = new CGuiButton;
+    pButton = new CGuiButton();
     pButton->Initialize(cExtent, pProto);
     pButton->m_cText.m_cParams.SetStrRef(STRREF_STYLE_CHOICE_INFO);
     cExtent.m_nHeight = STYLE_CHOICES_ROW_HEIGHT;
@@ -120,9 +120,6 @@ void CPanelStyleChoices::OnActionButton(CGuiControl* pControl, long nParam)
     {
         switch (m_lbChoices.GetSelectedItem())
         {
-        case STYLE_CHOICE_MAP:
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_PC_STYLE_MAP, 0);
-            break;
         case STYLE_CHOICE_LEVEL_UP:
             if (!Kiosk)
             {
@@ -142,6 +139,9 @@ void CPanelStyleChoices::OnActionButton(CGuiControl* pControl, long nParam)
                     DisplayErrorMessage(STRREF_STYLE_NO_LEVEL_UP);
                 }
             }
+            break;
+        case STYLE_CHOICE_MAP:
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_PC_STYLE_MAP, 0);
             break;
         case STYLE_CHOICE_INFO:
             if (!Kiosk)
