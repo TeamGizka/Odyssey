@@ -1,3 +1,4 @@
+#include "../Math3D/ssevector.h"
 #include "aurora.h"
 #include "aurtexman.h"
 #include "aurmodel.h"
@@ -10,7 +11,6 @@
 #include "aurrenderdx.h"
 
 #include <string.h>
-#include <fvec.h>
 
 #pragma inline_recursion(on)
 #pragma inline_depth(10)
@@ -345,26 +345,6 @@ void RenderSkinned(PartSkin* pPart)
     ExecuteSkinTransforms(pNode, tbones, rbones, pPart);
 }
 
-// Four floats given in memory order: a row of a bone matrix, or a vertex component with its w
-class SkinVector : public F32vec4
-{
-public:
-    SkinVector(const F32vec4& vOther)
-        : F32vec4(vOther)
-    {
-    }
-
-    SkinVector(float f0, float f1, float f2, float f3)
-    {
-        vec = _mm_set_ps(f3, f2, f1, f0);
-    }
-
-    float Sum() const
-    {
-        return (*this)[0] + (*this)[1] + (*this)[2] + (*this)[3];
-    }
-};
-
 // PC 0x0062CB90
 void RenderSkinnedVP(PartSkin* pPart)
 {
@@ -416,9 +396,9 @@ void RenderSkinnedVP(PartSkin* pPart)
                 const Quaternion& qLocal = qbones[i] * pNode->m_lstQBoneRefInv[i];
                 mBone = (qRotation * qLocal).getmatrix();
                 nBone = VertexProgram::GetStartingConstantForBone(nBone);
-                _mm_store_ps((float*)&g_vbones[nBone++], SkinVector(mBone.m_vFirst.m_fX, mBone.m_vSecond.m_fX, mBone.m_vThird.m_fX, vBone.m_fX));
-                _mm_store_ps((float*)&g_vbones[nBone++], SkinVector(mBone.m_vFirst.m_fY, mBone.m_vSecond.m_fY, mBone.m_vThird.m_fY, vBone.m_fY));
-                _mm_store_ps((float*)&g_vbones[nBone], SkinVector(mBone.m_vFirst.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vThird.m_fZ, vBone.m_fZ));
+                _mm_store_ps((float*)&g_vbones[nBone++], SSEVector4(mBone.m_vFirst.m_fX, mBone.m_vSecond.m_fX, mBone.m_vThird.m_fX, vBone.m_fX));
+                _mm_store_ps((float*)&g_vbones[nBone++], SSEVector4(mBone.m_vFirst.m_fY, mBone.m_vSecond.m_fY, mBone.m_vThird.m_fY, vBone.m_fY));
+                _mm_store_ps((float*)&g_vbones[nBone], SSEVector4(mBone.m_vFirst.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vThird.m_fZ, vBone.m_fZ));
             }
         }
     }
@@ -462,14 +442,14 @@ void RenderSkinnedVP(PartSkin* pPart)
                 }
                 pBones++;
             }
-            SkinVector vPosition(pVertices[0], pVertices[1], pVertices[2], 1.0f);
-            SkinVector vNormal(pVertices[3], pVertices[4], pVertices[5], 0.0f);
-            SkinVector vX = vPosition * vRow0;
-            SkinVector vY = vPosition * vRow1;
-            SkinVector vZ = vPosition * vRow2;
-            SkinVector vNormalX = vNormal * vRow0;
-            SkinVector vNormalY = vNormal * vRow1;
-            SkinVector vNormalZ = vNormal * vRow2;
+            SSEVector4 vPosition(pVertices[0], pVertices[1], pVertices[2], 1.0f);
+            SSEVector4 vNormal(pVertices[3], pVertices[4], pVertices[5], 0.0f);
+            SSEVector4 vX = vPosition * vRow0;
+            SSEVector4 vY = vPosition * vRow1;
+            SSEVector4 vZ = vPosition * vRow2;
+            SSEVector4 vNormalX = vNormal * vRow0;
+            SSEVector4 vNormalY = vNormal * vRow1;
+            SSEVector4 vNormalZ = vNormal * vRow2;
             pSkinned[0] = vX.Sum();
             pSkinned[1] = vY.Sum();
             pSkinned[2] = vZ.Sum();
