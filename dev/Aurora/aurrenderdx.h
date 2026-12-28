@@ -294,6 +294,11 @@ struct PixelShaderLoad
 
 #define NUM_PIXEL_SHADER_FILES 56
 
+// D3DRender::Clear flags
+#define CLEAR_COLOR                 1
+#define CLEAR_DEPTH_STENCIL         2
+#define CLEAR_STENCIL               4
+
 class D3DRender
 {
 public:
@@ -341,6 +346,10 @@ public:
     static unsigned int GetCurrentTID();
     static void SetFrontFace(int nWinding);
     static void SetPolygonRenderMode(int nFace, Aurora::AuroraFillModes nFillMode);
+    static void SetRenderState(D3DRENDERSTATETYPE eState, DWORD nValue)
+    {
+        Dx9State::SetRenderState(eState, nValue);
+    }
     static void SetStencilMask(unsigned int nMask);
     static void SetDepthFunc(Aurora::AuroraCompareFuncs nFunc);
     static void SetDepthMask(BOOL bWrite);
@@ -500,7 +509,8 @@ public:
     static void SetViewPort(int nX, int nY, int nWidth, int nHeight);
     static void Shutdown(BOOL bReleaseRenderer);
     static void GetViewPort(int* pViewPort);
-    static void Clear(DWORD nCount, const D3DRECT* pRects, DWORD nFlags, D3DCOLOR nColor, float fDepth, DWORD nStencil);
+    static void ClearStencilValue(int nStencil) { cm_dwClearStencil = nStencil; }
+    static void Clear(unsigned long nFlags);
     static void SetViewPortLight(int nX, int nY, int nWidth, int nHeight);
     static void DrawSphere(float fRadius, const Vector& vCenter, const Vector& vColor,
                            Aurora::AuroraFillModes nFillMode);

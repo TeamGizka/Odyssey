@@ -41,7 +41,7 @@
 #define NO_FACE_MATERIAL            0x40000000
 #define FACE_MATERIAL_FLAGS         5
 
-#define CLEAR_ALL                   (D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL)
+#define CLEAR_ALL                   (CLEAR_COLOR | CLEAR_DEPTH_STENCIL)
 
 // The screen the panels are laid out for
 #define GUI_SCREEN_WIDTH            640
@@ -154,7 +154,7 @@ void UpdateScreen(int bClear, int bPresent)
             LtiDebug_CheckMemory();
             if (!bClear)
             {
-                D3DRender::Clear(0, NULL, CLEAR_ALL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
+                D3DRender::Clear(CLEAR_ALL);
                 if (bPresent)
                     g_pAppBase->GetCampaign()->m_pCamera->RenderScene();
             }
@@ -550,7 +550,7 @@ Failed:
                 RenderSystem::Log("WinMain.cpp SET #2!!!\n");
                 ClipCursor(&cClip);
             }
-            D3DRender::Clear(0, NULL, CLEAR_ALL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
+            D3DRender::Clear(CLEAR_ALL);
             if (bDrawScene && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetCamera())
                 g_pAppBase->GetCampaign()->m_pCamera->RenderSceneStage(0);
         }

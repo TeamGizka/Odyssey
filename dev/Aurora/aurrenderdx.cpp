@@ -79,27 +79,27 @@ inline void D3DRender::GetViewPort(int* pViewPort)
 //
 //
 //
-//
-//
-//
-__forceinline void D3DRender::Clear(DWORD nCount, const D3DRECT* pRects, DWORD nFlags, D3DCOLOR nColor, float fDepth, DWORD nStencil)
+__forceinline void D3DRender::Clear(unsigned long nFlags)
 {
-    HRESULT hResult = cm_lpd3dDevice->Clear(nCount, pRects, nFlags, nColor, fDepth,
-                                            nStencil);
+    HRESULT hResult = cm_lpd3dDevice->Clear(0, NULL,
+                                            ((nFlags & CLEAR_COLOR) ? D3DCLEAR_TARGET : 0) |
+                                            ((nFlags & CLEAR_DEPTH_STENCIL) ? D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL : 0) |
+                                            ((nFlags & CLEAR_STENCIL) ? D3DCLEAR_STENCIL : 0),
+                                            cm_pfClearColor, 1.0f, cm_dwClearStencil);
     RenderSystem::LogError(hResult, __FILE__, __LINE__);
 }
 //
 inline void D3DRender::SetStencilMask(unsigned int nMask)
 {
-    Dx9State::SetRenderState(D3DRS_STENCILWRITEMASK, nMask);
+    SetRenderState(D3DRS_STENCILWRITEMASK, nMask);
 }
 //
 // PC 0x005E4F00
 inline void D3DRender::SetAlphaFunc(Aurora::AuroraCompareFuncs nFunc, float fReference)
 {
     DWORD nReference = (DWORD)(fReference * 255.0f);
-    Dx9State::SetRenderState(D3DRS_ALPHAFUNC, cmpTranslationTable[nFunc]);
-    Dx9State::SetRenderState(D3DRS_ALPHAREF, nReference);
+    SetRenderState(D3DRS_ALPHAFUNC, cmpTranslationTable[nFunc]);
+    SetRenderState(D3DRS_ALPHAREF, nReference);
 }
 //
 // PC 0x005E4FA0
@@ -121,17 +121,17 @@ inline void D3DRender::SetStencilOp(Aurora::AuroraStencilOps nFail, Aurora::Auro
 {
     if (stencilOpTranslationTable[nFail] != cm_nPrevStencilFail)
     {
-        Dx9State::SetRenderState(D3DRS_STENCILFAIL, stencilOpTranslationTable[nFail]);
+        SetRenderState(D3DRS_STENCILFAIL, stencilOpTranslationTable[nFail]);
         cm_nPrevStencilFail = stencilOpTranslationTable[nFail];
     }
     if (stencilOpTranslationTable[nZFail] != cm_nPrevStencilZFail)
     {
-        Dx9State::SetRenderState(D3DRS_STENCILZFAIL, stencilOpTranslationTable[nZFail]);
+        SetRenderState(D3DRS_STENCILZFAIL, stencilOpTranslationTable[nZFail]);
         cm_nPrevStencilZFail = stencilOpTranslationTable[nZFail];
     }
     if (stencilOpTranslationTable[nPass] != cm_nPrevStencilPass)
     {
-        Dx9State::SetRenderState(D3DRS_STENCILPASS, stencilOpTranslationTable[nPass]);
+        SetRenderState(D3DRS_STENCILPASS, stencilOpTranslationTable[nPass]);
         cm_nPrevStencilPass = stencilOpTranslationTable[nPass];
     }
 }
@@ -139,9 +139,9 @@ inline void D3DRender::SetStencilOp(Aurora::AuroraStencilOps nFail, Aurora::Auro
 // PC 0x005E5100
 inline void D3DRender::SetStencilFunc(Aurora::AuroraCompareFuncs nFunc, int nReference, unsigned int nMask)
 {
-    Dx9State::SetRenderState(D3DRS_STENCILFUNC, cmpTranslationTable[nFunc]);
-    Dx9State::SetRenderState(D3DRS_STENCILREF, nReference);
-    Dx9State::SetRenderState(D3DRS_STENCILMASK, nMask);
+    SetRenderState(D3DRS_STENCILFUNC, cmpTranslationTable[nFunc]);
+    SetRenderState(D3DRS_STENCILREF, nReference);
+    SetRenderState(D3DRS_STENCILMASK, nMask);
 }
 //
 // PC 0x005E51A0
@@ -169,29 +169,29 @@ inline void D3DRender::SetColorBuffer(unsigned int nStream, IDirect3DVertexBuffe
 // PC 0x005E51F0
 inline void D3DRender::SetFrontFace(int nWinding)
 {
-    Dx9State::SetRenderState(D3DRS_CULLMODE, cullTranslationTable[nWinding]);
+    SetRenderState(D3DRS_CULLMODE, cullTranslationTable[nWinding]);
 }
 //
 // PC 0x005DF060
 inline void D3DRender::SetPolygonRenderMode(int nFace, Aurora::AuroraFillModes nFillMode)
 {
-    Dx9State::SetRenderState(D3DRS_FILLMODE, fillTranslationTable[nFillMode]);
+    SetRenderState(D3DRS_FILLMODE, fillTranslationTable[nFillMode]);
 }
 //
 inline void D3DRender::SetDepthFunc(Aurora::AuroraCompareFuncs nFunc)
 {
-    Dx9State::SetRenderState(D3DRS_ZFUNC, cmpTranslationTable[nFunc]);
+    SetRenderState(D3DRS_ZFUNC, cmpTranslationTable[nFunc]);
 }
 //
 __forceinline void D3DRender::SetDepthMask(int bWrite)
 {
-    Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, bWrite);
+    SetRenderState(D3DRS_ZWRITEENABLE, bWrite);
 }
 //
 inline void D3DRender::SetColorMask(unsigned char bRed, unsigned char bGreen, unsigned char bBlue, unsigned char bAlpha)
 {
-    Dx9State::SetRenderState(D3DRS_COLORWRITEENABLE, (bRed ? D3DCOLORWRITEENABLE_RED : 0) | (bGreen ? D3DCOLORWRITEENABLE_GREEN : 0) |
-                                                     (bBlue ? D3DCOLORWRITEENABLE_BLUE : 0) | (bAlpha ? D3DCOLORWRITEENABLE_ALPHA : 0));
+    SetRenderState(D3DRS_COLORWRITEENABLE, (bRed ? D3DCOLORWRITEENABLE_RED : 0) | (bGreen ? D3DCOLORWRITEENABLE_GREEN : 0) |
+                                           (bBlue ? D3DCOLORWRITEENABLE_BLUE : 0) | (bAlpha ? D3DCOLORWRITEENABLE_ALPHA : 0));
 }
 //
 //
@@ -540,10 +540,10 @@ __forceinline void D3DRender::Enable(Aurora::AuroraEnableEnums nCap)
         if (nCap == Aurora::ENABLE_VERTEX_PROGRAM)
             cm_bEnabledVertexProgram = true;
         else if (nCap == Aurora::ENABLE_CULL_FACE)
-            Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
+            SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
     }
     else
-        Dx9State::SetRenderState(eState, TRUE);
+        SetRenderState(eState, TRUE);
 }
 
 __forceinline void D3DRender::Disable(Aurora::AuroraEnableEnums nCap)
@@ -559,10 +559,10 @@ __forceinline void D3DRender::Disable(Aurora::AuroraEnableEnums nCap)
             SetCurrentStageTID(cm_uiCurrentStage, 0);
         }
         else if (nCap == Aurora::ENABLE_CULL_FACE)
-            Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+            SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
     }
     else
-        Dx9State::SetRenderState(eState, FALSE);
+        SetRenderState(eState, FALSE);
 }
 
 __forceinline bool D3DRender::IsEnabled(Aurora::AuroraEnableEnums nCap)

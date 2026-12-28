@@ -602,10 +602,10 @@ void SetShadowStencilBuffer()
     int nStencilBits = AurGetAvailableStencilBits();
     if (nStencilBits)
     {
-        D3DRender::cm_dwClearStencil = (1 << (nStencilBits - 1)) - 1;
+        D3DRender::ClearStencilValue((1 << (nStencilBits - 1)) - 1);
     }
     D3DRender::SetStencilMask(255);
-    D3DRender::Clear(0, NULL, D3DCLEAR_STENCIL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
+    D3DRender::Clear(CLEAR_STENCIL);
 }
 // PC 0x005E6D30
 void Scene::RenderMotionBlur()
@@ -1418,7 +1418,7 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
     for (int i = 0; i < lstCasters.m_nCount; i++)
     {
         Gob* pGob = lstCasters.m_pList[i];
-        D3DRender::Clear(0, NULL, D3DCLEAR_STENCIL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
+        D3DRender::Clear(CLEAR_STENCIL);
         D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
         D3DRender::SetColorMask(FALSE, FALSE, FALSE, FALSE);
         D3DRender::SetStencilFunc(Aurora::CMP_ALWAYS, 15, 15);
@@ -1554,9 +1554,9 @@ void Scene::DoClothBucket()
 // PC 0x005E9AD0
 void Scene::DoEmitterBucket()
 {
-    D3DRender::cm_dwClearStencil = 0;
+    D3DRender::ClearStencilValue(0);
     D3DRender::SetStencilMask(255);
-    D3DRender::Clear(0, NULL, D3DCLEAR_STENCIL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
+    D3DRender::Clear(CLEAR_STENCIL);
     if (enableemitters)
     {
         SortEmitters(g_emitterbucket);
@@ -2451,7 +2451,7 @@ void Scene::RenderShadows()
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_NORMAL);
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
     D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
-    D3DRender::cm_dwClearStencil = nStencil;
+    D3DRender::ClearStencilValue(nStencil);
     PartLight* pLight = m_FocusGob.m_pLightContainer->m_pShadowLight;
     if (pLight && pLight->m_vWorldPosition.m_fZ > m_vSceneFocus.m_fZ + SHADOW_LIGHT_MINIMUM_HEIGHT)
     {
@@ -2466,7 +2466,7 @@ void Scene::RenderShadows()
             D3DRender::cm_lpd3dDevice->GetViewport(&viewport);
             D3DRender::EnablePixelShaders(2, true, NULL, NULL, NULL, NULL);
             D3DRender::SetStencilMask(0xFFFFFFFF);
-            D3DRender::Clear(0, NULL, D3DCLEAR_STENCIL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
+            D3DRender::Clear(CLEAR_STENCIL);
             float fShadowRadius;
             if (pLight->m_fShadowRadius > 0.0f)
                 fShadowRadius = pLight->m_fShadowRadius;
@@ -2476,7 +2476,7 @@ void Scene::RenderShadows()
             D3DRender::SetVertexShaderConstant(13, 1.0f, 0.0f, 0.0f, fShadowRadiusHack);
             if (gpushadows)
             {
-                const Vector& vLight = -CurrentCamera->m_qOrientation * (pLight->m_vWorldPosition - CurrentCamera->m_vPosition);
+                Vector vLight = -CurrentCamera->m_qOrientation * (pLight->m_vWorldPosition - CurrentCamera->m_vPosition);
                 D3DRender::SetVertexShaderConstant(14, vLight.m_fX, vLight.m_fY, vLight.m_fZ, 1.0f);
             }
             D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
@@ -2504,8 +2504,8 @@ void Scene::RenderShadows()
     D3DRender::Enable(Aurora::ENABLE_LIGHTING);
     D3DRender::Disable(Aurora::ENABLE_STENCIL_TEST);
     D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
-    D3DRender::cm_dwClearStencil = 0;
-    D3DRender::Clear(0, NULL, D3DCLEAR_STENCIL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
+    D3DRender::ClearStencilValue(0);
+    D3DRender::Clear(CLEAR_STENCIL);
     D3DRender::SetStencilMask(255);
     D3DRender::SetStencilFunc(Aurora::CMP_ALWAYS, 0, 15);
     D3DRender::SetStencilOp(Aurora::STENCIL_ZERO, Aurora::STENCIL_ZERO, Aurora::STENCIL_ZERO);
