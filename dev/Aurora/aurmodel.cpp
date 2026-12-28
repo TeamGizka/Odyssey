@@ -2343,9 +2343,12 @@ int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fSca
             unsigned char* pVertices = (unsigned char*)D3DRender::LockPool(nVertexPool, 0, 0, D3DLOCK_READONLY);
             if (fScale == 1.0f)
             {
-                vTriangle[0] = *(Vector*)(pVertices + aabb_mesh->m_nVertexOffset + aabb_mesh->m_nVertexStride * face.m_anVertexIndices[0]);
-                vTriangle[1] = *(Vector*)(pVertices + aabb_mesh->m_nVertexOffset + aabb_mesh->m_nVertexStride * face.m_anVertexIndices[1]);
-                vTriangle[2] = *(Vector*)(pVertices + aabb_mesh->m_nVertexOffset + aabb_mesh->m_nVertexStride * face.m_anVertexIndices[2]);
+                Vector& vVertex0 = *(Vector*)(pVertices + aabb_mesh->m_nVertexOffset + aabb_mesh->m_nVertexStride * face.m_anVertexIndices[0]);
+                vTriangle[0] = vVertex0;
+                Vector& vVertex1 = *(Vector*)(pVertices + aabb_mesh->m_nVertexOffset + aabb_mesh->m_nVertexStride * face.m_anVertexIndices[1]);
+                vTriangle[1] = vVertex1;
+                Vector& vVertex2 = *(Vector*)(pVertices + aabb_mesh->m_nVertexOffset + aabb_mesh->m_nVertexStride * face.m_anVertexIndices[2]);
+                vTriangle[2] = vVertex2;
             }
             else
             {
@@ -2421,9 +2424,11 @@ int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fSca
             Vector vTriangle[3];
             if (fScale == 1.0f)
             {
-                vTriangle[0] = aabb_mesh->m_lVertices[face.m_anVertexIndices[0]];
+                Vector& vVertex0 = aabb_mesh->m_lVertices[face.m_anVertexIndices[0]];
+                vTriangle[0] = vVertex0;
                 vTriangle[1] = aabb_mesh->m_lVertices[face.m_anVertexIndices[1]];
-                vTriangle[2] = aabb_mesh->m_lVertices[face.m_anVertexIndices[2]];
+                Vector& vVertex2 = aabb_mesh->m_lVertices[face.m_anVertexIndices[2]];
+                vTriangle[2] = vVertex2;
             }
             else
             {
