@@ -156,14 +156,7 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
         int nResult;
         for (int nAttempt = 0; nAttempt < MAX_MOVE_ATTEMPTS; nAttempt++)
         {
-            cHitInfo.m_nFailureReason = 0;
-            cHitInfo.m_nIntersectionType = 0;
-            cHitInfo.m_nFace = -1;
-            cHitInfo.m_oidBlocker = 0xFFFFFFFF;
-            cHitInfo.m_fHitDistance = FLT_MAX;
-            cHitInfo.m_nCheckType = -1;
-            cHitInfo.m_nReserved100 = 0;
-            cHitInfo.m_nReserved104 = 0;
+            cHitInfo.Reset();
             cHitInfo.m_bIgnoreHeight = TRUE;
             cHitInfo.m_nCheckType = cMoveData.GetBlockingMaterialMask();
             cHitInfo.m_nReserved104 = cMoveData.GetTestTriggers();
@@ -174,7 +167,22 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
                 vEnd.m_fZ = cMoveData.GetArea()->ComputeHeight(vEnd, bWalkable, bDrivable);
                 if (vEnd.m_fZ == HEIGHT_NOT_FOUND)
                 {
-                    vEnd.m_fZ = vStart.m_fZ;
+                    // [INFERRED] The earlier text of this place, kept disabled: the Xbox demo build runs these
+                    // statements here, the retail builds only take the height of the start.
+                    if (FALSE)
+                    {
+                        CWalkHitInfo cSafeHitInfo;
+                        cSafeHitInfo.m_nCheckType = cMoveData.GetNonBlockingMaterialMask();
+                        cMoveData.GetArea()->ComputeSafeLocation(vStart, SAFE_LOCATION_RADIUS, cMoveData.GetPathInfo(), FALSE, &vEnd, &cSafeHitInfo, TRUE, TRUE, TRUE);
+                        if (!equal(vEnd, vStart))
+                        {
+                            vEnd = cMoveData.GetPosition();
+                        }
+                    }
+                    else
+                    {
+                        vEnd.m_fZ = vStart.m_fZ;
+                    }
                 }
                 bReached = TRUE;
                 break;
@@ -238,8 +246,7 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
                 Vector vPreviousMovement = cMoveData.GetJitterPreviousMovement();
                 Vector vMovement = vEnd - cMoveData.GetPosition();
                 float fAngle = radiandifference(vPreviousMovement, vMovement, &bDegenerate, 0.01f);
-                BOOL bJitter = !bDegenerate && fabs(fAngle * RAD_TO_DEG) > MAX_JITTER_ANGLE;
-                if (bJitter)
+                if (!bDegenerate && fabs(fAngle * RAD_TO_DEG) > MAX_JITTER_ANGLE)
                 {
                     Vector vDesiredMovement = vDesired - cMoveData.GetPosition();
                     Vector vPreviousDesired = cMoveData.GetJitterPreviousDesiredMovement();
