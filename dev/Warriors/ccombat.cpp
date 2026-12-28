@@ -67,6 +67,20 @@ public:
     Vector m_vPosition;                     // +4
 };
 
+// PC 0x004358C0
+CCombat::CCombat()
+{
+    m_bSignalBlockBroken = FALSE;
+    m_nReserved4 = 0;
+    m_nReserved0 = 0;
+    m_pCombatInput = new CCombatInput(this);
+    m_pCombatStyles = new CCombatStyles(this);
+    m_pCombatCD = new CCombatCD(this);
+    m_pCutsceneMoveSystem = new CCutsceneMoveSystem();
+    m_nReserved36 = 0;
+    m_cProbabilityModifiers.LoadProbabilityModifiers();
+}
+
 // PC 0x004336C0
 void CCombat::Update()
 {
@@ -82,69 +96,6 @@ void CCombat::ResetCombatSystem()
 {
     m_pCombatInput->Reset();
     m_pCombatStyles->Reset();
-}
-
-// PC 0x00434010
-void CCombat::DeactivatePlayerCombatAreas(int bStopFight)
-{
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    for (int i = 0; i < pPlayer->m_pTriggerList->GetCombatAreaCount(TRUE); i++)
-    {
-        CTrigger* pTrigger = pPlayer->m_pTriggerList->GetCombatArea(i, FALSE);
-        if (pTrigger && pTrigger->m_pCombatAreaInfo)
-        {
-            g_pAppBase->DeactivateCombatMode(pPlayer->m_pTriggerList->GetCombatArea(i, FALSE)->GetId());
-            if (bStopFight && pTrigger->m_pCombatAreaInfo->m_bActive)
-            {
-                pTrigger->m_pCombatAreaInfo->SetActive(FALSE);
-            }
-        }
-    }
-}
-
-// PC 0x004340C0
-BOOL CCombat::CheckSelectNewTarget()
-{
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    if (pPlayer->m_bTargetLock)
-    {
-        if (pPlayer->GetMainCombatTarget() == CObjectId::INVALID_OID)
-        {
-            return TRUE;
-        }
-        if (!pCampaign->GetGameObject(pPlayer->GetMainCombatTarget()))
-        {
-            return TRUE;
-        }
-        if (pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNTARGETABLE))
-        {
-            return TRUE;
-        }
-        if (!pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCArtPlaceable())
-        {
-            CCreature* pTarget = pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCCreature();
-            if (pTarget->GetIsStunnedOrKnockedDown())
-            {
-                if (!pPlayer->GetIsStunnedOrKnockedDown())
-                {
-                    pPlayer->m_pCombatAnimation->ResetExcludingMeta(FALSE, FALSE);
-                }
-                return TRUE;
-            }
-            if (pTarget->GetStatus(STATUS_STUNNED) || pTarget->GetCGameObject_AI()->GetFaction() == STANDARD_FACTION_NEUTRAL)
-            {
-                return TRUE;
-            }
-        }
-        if (pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCArtPlaceable() &&
-            pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCArtPlaceable()->m_nState == ARTPLACEABLE_STATE_DESTROYED)
-        {
-            return TRUE;
-        }
-        return FALSE;
-    }
-    return FALSE;
 }
 
 // PC 0x00434430
@@ -302,6 +253,55 @@ void CCombat::CombatCameraUpdate()
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -1131,6 +1131,24 @@ unsigned short CCombat::GetCombatState()
     return nState;
 }
 
+// PC 0x00434010
+void CCombat::DeactivatePlayerCombatAreas(int bStopFight)
+{
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    for (int i = 0; i < pPlayer->m_pTriggerList->GetCombatAreaCount(TRUE); i++)
+    {
+        CTrigger* pTrigger = pPlayer->m_pTriggerList->GetCombatArea(i, FALSE);
+        if (pTrigger && pTrigger->m_pCombatAreaInfo)
+        {
+            g_pAppBase->DeactivateCombatMode(pPlayer->m_pTriggerList->GetCombatArea(i, FALSE)->GetId());
+            if (bStopFight && pTrigger->m_pCombatAreaInfo->m_bActive)
+            {
+                pTrigger->m_pCombatAreaInfo->SetActive(FALSE);
+            }
+        }
+    }
+}
+
 // PC 0x00435260
 void CCombat::DisableCombatAI(int bDisable)
 {
@@ -1141,6 +1159,51 @@ void CCombat::DisableCombatAI(int bDisable)
     {
         pCreature->DisableCreatureCombatAI(bDisable);
     }
+}
+
+// PC 0x004340C0
+BOOL CCombat::CheckSelectNewTarget()
+{
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    if (pPlayer->m_bTargetLock)
+    {
+        if (pPlayer->GetMainCombatTarget() == CObjectId::INVALID_OID)
+        {
+            return TRUE;
+        }
+        if (!pCampaign->GetGameObject(pPlayer->GetMainCombatTarget()))
+        {
+            return TRUE;
+        }
+        if (pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNTARGETABLE))
+        {
+            return TRUE;
+        }
+        if (!pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCArtPlaceable())
+        {
+            CCreature* pTarget = pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCCreature();
+            if (pTarget->GetIsStunnedOrKnockedDown())
+            {
+                if (!pPlayer->GetIsStunnedOrKnockedDown())
+                {
+                    pPlayer->m_pCombatAnimation->ResetExcludingMeta(FALSE, FALSE);
+                }
+                return TRUE;
+            }
+            if (pTarget->GetStatus(STATUS_STUNNED) || pTarget->GetCGameObject_AI()->GetFaction() == STANDARD_FACTION_NEUTRAL)
+            {
+                return TRUE;
+            }
+        }
+        if (pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCArtPlaceable() &&
+            pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCArtPlaceable()->m_nState == ARTPLACEABLE_STATE_DESTROYED)
+        {
+            return TRUE;
+        }
+        return FALSE;
+    }
+    return FALSE;
 }
 
 // PC 0x004352E0
@@ -1217,20 +1280,6 @@ void CProbabilityModifiers::LoadProbabilityModifiers()
         }
     }
     delete p2DA;
-}
-
-// PC 0x004358C0
-CCombat::CCombat()
-{
-    m_bSignalBlockBroken = FALSE;
-    m_nReserved4 = 0;
-    m_nReserved0 = 0;
-    m_pCombatInput = new CCombatInput(this);
-    m_pCombatStyles = new CCombatStyles(this);
-    m_pCombatCD = new CCombatCD(this);
-    m_pCutsceneMoveSystem = new CCutsceneMoveSystem();
-    m_nReserved36 = 0;
-    m_cProbabilityModifiers.LoadProbabilityModifiers();
 }
 
 // PC 0x004359E0

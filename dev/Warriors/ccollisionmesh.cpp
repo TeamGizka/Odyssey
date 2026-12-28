@@ -15,6 +15,12 @@
 #include "exo2da.h"
 #include "../Aurora/cdgeometry.h"
 
+// PC 0x004314F0
+Vector CCollisionMesh::GetTriangleNormal(int nTriangle)
+{
+    return GetWalkMeshNode()->m_lFaces.m_pList[nTriangle].m_vNormal;
+}
+
 // PC 0x0042FBE0
 CCollisionMesh::CCollisionMesh(unsigned short nTextResType, unsigned short nBinaryResType)
 {
@@ -112,6 +118,18 @@ int CCollisionMesh::GetMeshRadius(float& fRadius)
     return 0;
 }
 
+// PC 0x00431540
+void CCollisionMesh::GetTriangleVertices(int nTriangle, int* pnFirst, int* pnSecond, int* pnThird)
+{
+    if (nTriangle < GetNumTriangles())
+    {
+        MaxFace* pFace = &GetWalkMeshNode()->m_lFaces.m_pList[nTriangle];
+        *pnFirst = pFace->m_anVertexIndices[0];
+        *pnSecond = pFace->m_anVertexIndices[1];
+        *pnThird = pFace->m_anVertexIndices[2];
+    }
+}
+
 // PC 0x0042FF00
 void CCollisionMesh::GetVertex(int nVertex, float* pfX, float* pfY, float* pfZ)
 {
@@ -133,6 +151,12 @@ void CCollisionMesh::GetVertexLocal(int nVertex, Vector* pvVertex)
     *pvVertex = *GetWalkMesh()->GetVertex(nVertex);
 }
 
+// The folded twin of SaveBinaryMesh above
+int CCollisionMesh::LoadMesh(int nType)
+{
+    return 1;
+}
+
 // PC 0x0042FFF0
 int CCollisionMesh::LoadMeshBinary(CResWOK* pMesh)
 {
@@ -149,6 +173,12 @@ int CCollisionMesh::LoadMeshBinary(CResWOK* pMesh)
 int CCollisionMesh::LoadMeshText(unsigned char* pData, unsigned int nDataSize)
 {
     m_bBinary = FALSE;
+    return 1;
+}
+
+// PC 0x0041FE70
+int CCollisionMesh::SaveBinaryMesh(const CExoString& sFileName)
+{
     return 1;
 }
 
@@ -199,326 +229,6 @@ int GetLowestRoot(float fA, float fB, float fC, float fMaxRoot, float* pfRoot)
         return 1;
     }
     return 0;
-}
-
-// PC 0x004301F0
-BOOL CCollisionMesh::TriangleInAxisCube(Vector* pTriangle, const Vector& vMin, const Vector& vMax)
-{
-    if (pTriangle[0].m_fZ > vMax.m_fZ && pTriangle[1].m_fZ > vMax.m_fZ && pTriangle[2].m_fZ > vMax.m_fZ)
-    {
-        return FALSE;
-    }
-    if (pTriangle[0].m_fZ < vMin.m_fZ && pTriangle[1].m_fZ < vMin.m_fZ && pTriangle[2].m_fZ < vMin.m_fZ)
-    {
-        return FALSE;
-    }
-    if (pTriangle[0].m_fX > vMax.m_fX && pTriangle[1].m_fX > vMax.m_fX && pTriangle[2].m_fX > vMax.m_fX)
-    {
-        return FALSE;
-    }
-    if (pTriangle[0].m_fX < vMin.m_fX && pTriangle[1].m_fX < vMin.m_fX && pTriangle[2].m_fX < vMin.m_fX)
-    {
-        return FALSE;
-    }
-    if (pTriangle[0].m_fY > vMax.m_fY && pTriangle[1].m_fY > vMax.m_fY && pTriangle[2].m_fY > vMax.m_fY)
-    {
-        return FALSE;
-    }
-    if (pTriangle[0].m_fY < vMin.m_fY && pTriangle[1].m_fY < vMin.m_fY && pTriangle[2].m_fY < vMin.m_fY)
-    {
-        return FALSE;
-    }
-    return TRUE;
-}
-
-// PC 0x00430300
-BOOL CCollisionMesh::TriangleInAxisRect(Vector* pTriangle, const Vector& vMin, const Vector& vMax)
-{
-    if (pTriangle[0].m_fX > vMax.m_fX && pTriangle[1].m_fX > vMax.m_fX && pTriangle[2].m_fX > vMax.m_fX)
-    {
-        return FALSE;
-    }
-    if (pTriangle[0].m_fX < vMin.m_fX && pTriangle[1].m_fX < vMin.m_fX && pTriangle[2].m_fX < vMin.m_fX)
-    {
-        return FALSE;
-    }
-    if (pTriangle[0].m_fY > vMax.m_fY && pTriangle[1].m_fY > vMax.m_fY && pTriangle[2].m_fY > vMax.m_fY)
-    {
-        return FALSE;
-    }
-    if (pTriangle[0].m_fY < vMin.m_fY && pTriangle[1].m_fY < vMin.m_fY && pTriangle[2].m_fY < vMin.m_fY)
-    {
-        return FALSE;
-    }
-    return TRUE;
-}
-
-// PC 0x004303B0
-BOOL CCollisionMesh::SameSide(const Vector& vFirst, const Vector& vSecond, const Vector& vA, const Vector& vB)
-{
-    Vector vCross1 = cross(vB - vA, vFirst - vA);
-    Vector vCross2 = cross(vB - vA, vSecond - vA);
-    return vCross1 * vCross2 >= 0.0f;
-}
-
-// PC 0x004304A0
-int PointOnSegment(const Vector& vStart, const Vector& vEnd, const Vector& vPoint)
-{
-    float fLength = magnitude(vEnd - vStart);
-    if (fLength == 0.0f)
-    {
-        return equal(vPoint, vStart);
-    }
-
-    Vector vSegment = (vEnd - vStart) / fLength;
-    float fT = ((vPoint - vStart) * vSegment) / fLength;
-    if (fT < 0.0f)
-    {
-        return 0;
-    }
-    if (1.0f < fT)
-    {
-        return 0;
-    }
-
-    Vector vClosest = vSegment * fT * fLength + vStart;
-    float fPoint = magnitude(vPoint);
-    float fDistance = magnitude(vClosest - vPoint);
-    if (fDistance < fPoint * 0.000001f)
-    {
-        return TRUE;
-    }
-    return FALSE;
-}
-
-// PC 0x00430640
-int PointInDegenerateTriangle(const Vector* pTriangle, Vector& vPoint)
-{
-    Vector vCenter = (pTriangle[0] + pTriangle[1] + pTriangle[2]) / 3.0f;
-    float afDistance[3];
-    for (int nVertex = 0; nVertex < 3; nVertex++)
-    {
-        afDistance[nVertex] = magnitudesqr(pTriangle[nVertex] - vCenter);
-    }
-
-    if (afDistance[0] < afDistance[1] && afDistance[0] < afDistance[2])
-    {
-        return PointOnSegment(pTriangle[1], pTriangle[2], vPoint);
-    }
-    if (afDistance[1] < afDistance[2])
-    {
-        return PointOnSegment(pTriangle[0], pTriangle[2], vPoint);
-    }
-    return PointOnSegment(pTriangle[0], pTriangle[1], vPoint);
-}
-
-// PC 0x00430760
-int CCollisionMesh::PointInTriangle(const Vector* pTriangle, const Vector& vNormal, Vector& vPoint)
-{
-    Vector vCross = cross(pTriangle[1] - pTriangle[0], pTriangle[2] - pTriangle[0]);
-    if (magnitudesqr(vCross) < 1.0e-10f)
-    {
-        return PointInDegenerateTriangle(pTriangle, vPoint);
-    }
-    return SameSide(vPoint, pTriangle[0], pTriangle[1], pTriangle[2]) &&
-           SameSide(vPoint, pTriangle[1], pTriangle[2], pTriangle[0]) &&
-           SameSide(vPoint, pTriangle[2], pTriangle[0], pTriangle[1]);
-}
-
-// PC 0x00430850
-int CCollisionMesh::TriangleIsWalkable(int nTriangle)
-{
-    BOOL bWalkable = FALSE;
-    if (nTriangle >= 0 && nTriangle < GetNumTriangles())
-    {
-        int nMaterial = GetTriangleMaterial(nTriangle) & 0xF;
-        if (nMaterial & GetWalkableMaterialMask())
-        {
-            bWalkable = TRUE;
-        }
-    }
-    return bWalkable;
-}
-
-// PC 0x00430890
-int CCollisionMesh::TriangleIsDrivable(int nTriangle)
-{
-    BOOL bDrivable = FALSE;
-    if (nTriangle >= 0 && nTriangle < GetNumTriangles())
-    {
-        int nMaterial = GetTriangleMaterial(nTriangle) & 0xF;
-        if (nMaterial & GetDrivableMaterialMask())
-        {
-            bDrivable = TRUE;
-        }
-    }
-    return bDrivable;
-}
-
-// PC 0x004308D0
-int CCollisionMesh::GetTriangleMaterial(int nTriangle)
-{
-    if (nTriangle < 0 || nTriangle >= GetNumTriangles())
-    {
-        return -1;
-    }
-    return m_pFaceMaterials[nTriangle];
-}
-
-// PC 0x00430900
-void CCollisionMesh::SetTriangleCount(int nCount)
-{
-    if (m_pFaceMaterials)
-    {
-        delete[] m_pFaceMaterials;
-        m_pFaceMaterials = NULL;
-    }
-    m_pFaceMaterials = new int[nCount];
-    memset(m_pFaceMaterials, 0, nCount * sizeof(int));
-}
-
-// PC 0x00430950
-Vector CCollisionMesh::WorldToLocal(const Vector& vPosition)
-{
-    static Quaternion qIdentity;
-    static Vector vLocal;
-
-    if (m_nType)
-    {
-        return vPosition;
-    }
-
-    PartAABB* pWalkMesh = GetWalkMesh();
-    if (pWalkMesh)
-    {
-        vLocal = vPosition;
-        pWalkMesh->GetLocal(vLocal, qIdentity);
-        return vLocal;
-    }
-    return -m_qOrientation * (vPosition - m_vWorldPosition) - m_vPosition;
-}
-
-// PC 0x00430BA0
-float CCollisionMesh::ZWorldToZLocal(float fZ)
-{
-    if (m_nType)
-    {
-        return fZ;
-    }
-
-    PartAABB* pWalkMesh = GetWalkMesh();
-    if (pWalkMesh)
-    {
-        return fZ - pWalkMesh->m_vPosition.m_fZ;
-    }
-    return fZ - m_vWorldPosition.m_fZ - m_vPosition.m_fZ;
-}
-
-// PC 0x00430BE0
-Vector CCollisionMesh::LocalToWorld(const Vector& vPosition)
-{
-    if (m_nType)
-    {
-        return vPosition;
-    }
-
-    if (GetWalkMesh())
-    {
-        return GetWalkMesh()->m_qOrientation * vPosition + GetWalkMesh()->m_vPosition;
-    }
-    const Vector& vWorldPosition = m_vWorldPosition;
-    return m_qOrientation * (vPosition + m_vPosition) + vWorldPosition;
-}
-
-// PC 0x00430E80
-float CCollisionMesh::ZLocalToZWorld(float fZ)
-{
-    if (m_nType)
-    {
-        return fZ;
-    }
-
-    PartAABB* pWalkMesh = GetWalkMesh();
-    if (pWalkMesh)
-    {
-        return fZ + pWalkMesh->m_vPosition.m_fZ;
-    }
-    return m_vWorldPosition.m_fZ + (fZ + m_vPosition.m_fZ);
-}
-
-// PC 0x00430EC0
-Vector CCollisionMesh::NormalWorldToLocal(const Vector& vNormal)
-{
-    if (m_nType)
-    {
-        return vNormal;
-    }
-
-    PartAABB* pWalkMesh = GetWalkMesh();
-    if (pWalkMesh)
-    {
-        return -pWalkMesh->m_qOrientation * vNormal;
-    }
-    return -m_qOrientation * vNormal;
-}
-
-// PC 0x00431130
-Vector CCollisionMesh::NormalLocalToWorld(const Vector& vNormal)
-{
-    if (m_nType)
-    {
-        return vNormal;
-    }
-
-    PartAABB* pWalkMesh = GetWalkMesh();
-    if (pWalkMesh)
-    {
-        return pWalkMesh->m_qOrientation * vNormal;
-    }
-    return m_qOrientation * vNormal;
-}
-
-// PC 0x004313A0
-CResRef CCollisionMesh::GetTriangleFootstepVisualEffect(int nTriangle)
-{
-    CResRef cFootstep;
-    int nSurface = (unsigned int)GetTriangleMaterial(nTriangle) >> 4;
-    C2DA* pSurfaceMaterials = g_pRules->m_p2DArrays->Get2DA(TWODA_SURFACEMAT);
-    if (pSurfaceMaterials)
-    {
-        CExoString sFootstep;
-        pSurfaceMaterials->GetCExoStringEntry(nSurface, "Footstep", &sFootstep);
-        cFootstep = sFootstep;
-    }
-    return cFootstep;
-}
-
-// PC 0x004314D0
-int CCollisionMesh::GetNumTriangles()
-{
-    if (m_pAurRoom && m_pAurRoom->m_pWalkMesh && m_pAurRoom->m_pWalkMesh->m_pNode)
-    {
-        return ((MdlNodeAABB*)m_pAurRoom->m_pWalkMesh->m_pNode)->m_lFaces.m_nCount;
-    }
-    return 0;
-}
-
-// PC 0x004314F0
-Vector CCollisionMesh::GetTriangleNormal(int nTriangle)
-{
-    return GetWalkMeshNode()->m_lFaces.m_pList[nTriangle].m_vNormal;
-}
-
-// PC 0x00431540
-void CCollisionMesh::GetTriangleVertices(int nTriangle, int* pnFirst, int* pnSecond, int* pnThird)
-{
-    if (nTriangle < GetNumTriangles())
-    {
-        MaxFace* pFace = &GetWalkMeshNode()->m_lFaces.m_pList[nTriangle];
-        *pnFirst = pFace->m_anVertexIndices[0];
-        *pnSecond = pFace->m_anVertexIndices[1];
-        *pnThird = pFace->m_anVertexIndices[2];
-    }
 }
 
 // PC 0x004315A0
@@ -722,6 +432,160 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
     return 1;
 }
 
+// PC 0x004301F0
+BOOL CCollisionMesh::TriangleInAxisCube(Vector* pTriangle, const Vector& vMin, const Vector& vMax)
+{
+    if (pTriangle[0].m_fZ > vMax.m_fZ && pTriangle[1].m_fZ > vMax.m_fZ && pTriangle[2].m_fZ > vMax.m_fZ)
+    {
+        return FALSE;
+    }
+    if (pTriangle[0].m_fZ < vMin.m_fZ && pTriangle[1].m_fZ < vMin.m_fZ && pTriangle[2].m_fZ < vMin.m_fZ)
+    {
+        return FALSE;
+    }
+    if (pTriangle[0].m_fX > vMax.m_fX && pTriangle[1].m_fX > vMax.m_fX && pTriangle[2].m_fX > vMax.m_fX)
+    {
+        return FALSE;
+    }
+    if (pTriangle[0].m_fX < vMin.m_fX && pTriangle[1].m_fX < vMin.m_fX && pTriangle[2].m_fX < vMin.m_fX)
+    {
+        return FALSE;
+    }
+    if (pTriangle[0].m_fY > vMax.m_fY && pTriangle[1].m_fY > vMax.m_fY && pTriangle[2].m_fY > vMax.m_fY)
+    {
+        return FALSE;
+    }
+    if (pTriangle[0].m_fY < vMin.m_fY && pTriangle[1].m_fY < vMin.m_fY && pTriangle[2].m_fY < vMin.m_fY)
+    {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// PC 0x00430300
+BOOL CCollisionMesh::TriangleInAxisRect(Vector* pTriangle, const Vector& vMin, const Vector& vMax)
+{
+    if (pTriangle[0].m_fX > vMax.m_fX && pTriangle[1].m_fX > vMax.m_fX && pTriangle[2].m_fX > vMax.m_fX)
+    {
+        return FALSE;
+    }
+    if (pTriangle[0].m_fX < vMin.m_fX && pTriangle[1].m_fX < vMin.m_fX && pTriangle[2].m_fX < vMin.m_fX)
+    {
+        return FALSE;
+    }
+    if (pTriangle[0].m_fY > vMax.m_fY && pTriangle[1].m_fY > vMax.m_fY && pTriangle[2].m_fY > vMax.m_fY)
+    {
+        return FALSE;
+    }
+    if (pTriangle[0].m_fY < vMin.m_fY && pTriangle[1].m_fY < vMin.m_fY && pTriangle[2].m_fY < vMin.m_fY)
+    {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// PC 0x004303B0
+BOOL CCollisionMesh::SameSide(const Vector& vFirst, const Vector& vSecond, const Vector& vA, const Vector& vB)
+{
+    Vector vCross1 = cross(vB - vA, vFirst - vA);
+    Vector vCross2 = cross(vB - vA, vSecond - vA);
+    return vCross1 * vCross2 >= 0.0f;
+}
+
+// PC 0x004304A0
+int PointOnSegment(const Vector& vStart, const Vector& vEnd, const Vector& vPoint)
+{
+    float fLength = magnitude(vEnd - vStart);
+    if (fLength == 0.0f)
+    {
+        return equal(vPoint, vStart);
+    }
+
+    Vector vSegment = (vEnd - vStart) / fLength;
+    float fT = ((vPoint - vStart) * vSegment) / fLength;
+    if (fT < 0.0f)
+    {
+        return 0;
+    }
+    if (1.0f < fT)
+    {
+        return 0;
+    }
+
+    Vector vClosest = vSegment * fT * fLength + vStart;
+    float fPoint = magnitude(vPoint);
+    float fDistance = magnitude(vClosest - vPoint);
+    if (fDistance < fPoint * 0.000001f)
+    {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// PC 0x00430640
+int PointInDegenerateTriangle(const Vector* pTriangle, Vector& vPoint)
+{
+    Vector vCenter = (pTriangle[0] + pTriangle[1] + pTriangle[2]) / 3.0f;
+    float afDistance[3];
+    for (int nVertex = 0; nVertex < 3; nVertex++)
+    {
+        afDistance[nVertex] = magnitudesqr(pTriangle[nVertex] - vCenter);
+    }
+
+    if (afDistance[0] < afDistance[1] && afDistance[0] < afDistance[2])
+    {
+        return PointOnSegment(pTriangle[1], pTriangle[2], vPoint);
+    }
+    if (afDistance[1] < afDistance[2])
+    {
+        return PointOnSegment(pTriangle[0], pTriangle[2], vPoint);
+    }
+    return PointOnSegment(pTriangle[0], pTriangle[1], vPoint);
+}
+
+// PC 0x00430760
+int CCollisionMesh::PointInTriangle(const Vector* pTriangle, const Vector& vNormal, Vector& vPoint)
+{
+    Vector vCross = cross(pTriangle[1] - pTriangle[0], pTriangle[2] - pTriangle[0]);
+    if (magnitudesqr(vCross) < 1.0e-10f)
+    {
+        return PointInDegenerateTriangle(pTriangle, vPoint);
+    }
+    return SameSide(vPoint, pTriangle[0], pTriangle[1], pTriangle[2]) &&
+           SameSide(vPoint, pTriangle[1], pTriangle[2], pTriangle[0]) &&
+           SameSide(vPoint, pTriangle[2], pTriangle[0], pTriangle[1]);
+}
+
+// PC 0x00430850
+int CCollisionMesh::TriangleIsWalkable(int nTriangle)
+{
+    BOOL bWalkable = FALSE;
+    if (nTriangle >= 0 && nTriangle < GetNumTriangles())
+    {
+        int nMaterial = GetTriangleMaterial(nTriangle) & 0xF;
+        if (nMaterial & GetWalkableMaterialMask())
+        {
+            bWalkable = TRUE;
+        }
+    }
+    return bWalkable;
+}
+
+// PC 0x00430890
+int CCollisionMesh::TriangleIsDrivable(int nTriangle)
+{
+    BOOL bDrivable = FALSE;
+    if (nTriangle >= 0 && nTriangle < GetNumTriangles())
+    {
+        int nMaterial = GetTriangleMaterial(nTriangle) & 0xF;
+        if (nMaterial & GetDrivableMaterialMask())
+        {
+            bDrivable = TRUE;
+        }
+    }
+    return bDrivable;
+}
+
 // PC 0x00432090
 float CCollisionMesh::GetWaterPlaneHeight(int nTriangle)
 {
@@ -742,6 +606,16 @@ float CCollisionMesh::GetTriangleDistance(int nTriangle)
         fDistance = GetWalkMeshNode()->m_lFaces.m_pList[nTriangle].m_fDistance;
     }
     return fDistance;
+}
+
+// PC 0x004308D0
+int CCollisionMesh::GetTriangleMaterial(int nTriangle)
+{
+    if (nTriangle < 0 || nTriangle >= GetNumTriangles())
+    {
+        return -1;
+    }
+    return m_pFaceMaterials[nTriangle];
 }
 
 // PC 0x00432170
@@ -965,1645 +839,6 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, flo
     return NoNonWalkPolys(vStart, vEnd, vMin, vMax, fRadius, pHitInfo);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x00432DB0
-void CCollisionMesh::CreateNewMaterialIDs()
-{
-    C2DA* pSurfaceMaterials = g_pRules->m_p2DArrays->GetSurfaceMaterialTable();
-    if (pSurfaceMaterials == NULL)
-    {
-        EXOWARNING(FALSE, "CCollisionMesh::CreateNewMaterialIDs(): No Surfacemat.2da");
-        return;
-    }
-
-    for (int nFace = 0; nFace < GetNumTriangles(); nFace++)
-    {
-        int nSurface;
-        PartAABB* pWalkMesh = GetWalkMesh();
-        if (pWalkMesh && pWalkMesh->m_pNode)
-        {
-            nSurface = GetWalkMeshNode()->m_lFaces.m_pList[nFace].m_nSurfaceType;
-        }
-        else
-        {
-            nSurface = GetTriangleMaterial(nFace);
-        }
-        int nWalk;
-        int nDrivable;
-        int nLineOfSight;
-        int nWalkCheck;
-        nWalk = nDrivable = nLineOfSight = nWalkCheck = 0;
-        pSurfaceMaterials->GetINTEntry(nSurface, "WalkCheck", &nWalkCheck);
-        nWalkCheck *= m_nWalkCheckMaterialMask;
-        pSurfaceMaterials->GetINTEntry(nSurface, "LineOfSight", &nLineOfSight);
-        nLineOfSight *= m_nLOSMaterialMask;
-        pSurfaceMaterials->GetINTEntry(nSurface, "Walk", &nWalk);
-        nWalk *= m_nWalkableMaterialMask;
-        pSurfaceMaterials->GetINTEntry(nSurface, "Drivable", &nDrivable);
-        nDrivable *= m_nDrivableMaterialMask;
-        m_pFaceMaterials[nFace] = nSurface << 4;
-        m_pFaceMaterials[nFace] |= nWalk | nDrivable | nLineOfSight | nWalkCheck;
-    }
-}
-
 // PC 0x00433000
 int CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd, float fRadius,
                                        CWalkHitInfo* pHitInfo)
@@ -2755,18 +990,1616 @@ int CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd,
     return 1;
 }
 
-// PC 0x0041FE70
-int CCollisionMesh::SaveBinaryMesh(const CExoString& sFileName)
-{
-    return 1;
-}
-
 void CCollisionMesh::TransformToWorld(const Vector& vPosition)
 {
 }
 
-// The folded twin of SaveBinaryMesh above
-int CCollisionMesh::LoadMesh(int nType)
+// PC 0x00430900
+void CCollisionMesh::SetTriangleCount(int nCount)
 {
-    return 1;
+    if (m_pFaceMaterials)
+    {
+        delete[] m_pFaceMaterials;
+        m_pFaceMaterials = NULL;
+    }
+    m_pFaceMaterials = new int[nCount];
+    memset(m_pFaceMaterials, 0, nCount * sizeof(int));
+}
+
+// PC 0x00430950
+Vector CCollisionMesh::WorldToLocal(const Vector& vPosition)
+{
+    static Quaternion qIdentity;
+    static Vector vLocal;
+
+    if (m_nType)
+    {
+        return vPosition;
+    }
+
+    PartAABB* pWalkMesh = GetWalkMesh();
+    if (pWalkMesh)
+    {
+        vLocal = vPosition;
+        pWalkMesh->GetLocal(vLocal, qIdentity);
+        return vLocal;
+    }
+    return -m_qOrientation * (vPosition - m_vWorldPosition) - m_vPosition;
+}
+
+// PC 0x00430BA0
+float CCollisionMesh::ZWorldToZLocal(float fZ)
+{
+    if (m_nType)
+    {
+        return fZ;
+    }
+
+    PartAABB* pWalkMesh = GetWalkMesh();
+    if (pWalkMesh)
+    {
+        return fZ - pWalkMesh->m_vPosition.m_fZ;
+    }
+    return fZ - m_vWorldPosition.m_fZ - m_vPosition.m_fZ;
+}
+
+// PC 0x00430BE0
+Vector CCollisionMesh::LocalToWorld(const Vector& vPosition)
+{
+    if (m_nType)
+    {
+        return vPosition;
+    }
+
+    if (GetWalkMesh())
+    {
+        return GetWalkMesh()->m_qOrientation * vPosition + GetWalkMesh()->m_vPosition;
+    }
+    const Vector& vWorldPosition = m_vWorldPosition;
+    return m_qOrientation * (vPosition + m_vPosition) + vWorldPosition;
+}
+
+// PC 0x00430E80
+float CCollisionMesh::ZLocalToZWorld(float fZ)
+{
+    if (m_nType)
+    {
+        return fZ;
+    }
+
+    PartAABB* pWalkMesh = GetWalkMesh();
+    if (pWalkMesh)
+    {
+        return fZ + pWalkMesh->m_vPosition.m_fZ;
+    }
+    return m_vWorldPosition.m_fZ + (fZ + m_vPosition.m_fZ);
+}
+
+// PC 0x00430EC0
+Vector CCollisionMesh::NormalWorldToLocal(const Vector& vNormal)
+{
+    if (m_nType)
+    {
+        return vNormal;
+    }
+
+    PartAABB* pWalkMesh = GetWalkMesh();
+    if (pWalkMesh)
+    {
+        return -pWalkMesh->m_qOrientation * vNormal;
+    }
+    return -m_qOrientation * vNormal;
+}
+
+// PC 0x00431130
+Vector CCollisionMesh::NormalLocalToWorld(const Vector& vNormal)
+{
+    if (m_nType)
+    {
+        return vNormal;
+    }
+
+    PartAABB* pWalkMesh = GetWalkMesh();
+    if (pWalkMesh)
+    {
+        return pWalkMesh->m_qOrientation * vNormal;
+    }
+    return m_qOrientation * vNormal;
+}
+
+// PC 0x004313A0
+CResRef CCollisionMesh::GetTriangleFootstepVisualEffect(int nTriangle)
+{
+    CResRef cFootstep;
+    int nSurface = (unsigned int)GetTriangleMaterial(nTriangle) >> 4;
+    C2DA* pSurfaceMaterials = g_pRules->m_p2DArrays->Get2DA(TWODA_SURFACEMAT);
+    if (pSurfaceMaterials)
+    {
+        CExoString sFootstep;
+        pSurfaceMaterials->GetCExoStringEntry(nSurface, "Footstep", &sFootstep);
+        cFootstep = sFootstep;
+    }
+    return cFootstep;
+}
+
+// PC 0x004314D0
+int CCollisionMesh::GetNumTriangles()
+{
+    if (m_pAurRoom && m_pAurRoom->m_pWalkMesh && m_pAurRoom->m_pWalkMesh->m_pNode)
+    {
+        return ((MdlNodeAABB*)m_pAurRoom->m_pWalkMesh->m_pNode)->m_lFaces.m_nCount;
+    }
+    return 0;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00432DB0
+void CCollisionMesh::CreateNewMaterialIDs()
+{
+    C2DA* pSurfaceMaterials = g_pRules->m_p2DArrays->GetSurfaceMaterialTable();
+    if (pSurfaceMaterials == NULL)
+    {
+        EXOWARNING(FALSE, "CCollisionMesh::CreateNewMaterialIDs(): No Surfacemat.2da");
+        return;
+    }
+
+    for (int nFace = 0; nFace < GetNumTriangles(); nFace++)
+    {
+        int nSurface;
+        PartAABB* pWalkMesh = GetWalkMesh();
+        if (pWalkMesh && pWalkMesh->m_pNode)
+        {
+            nSurface = GetWalkMeshNode()->m_lFaces.m_pList[nFace].m_nSurfaceType;
+        }
+        else
+        {
+            nSurface = GetTriangleMaterial(nFace);
+        }
+        int nWalk;
+        int nDrivable;
+        int nLineOfSight;
+        int nWalkCheck;
+        nWalk = nDrivable = nLineOfSight = nWalkCheck = 0;
+        pSurfaceMaterials->GetINTEntry(nSurface, "WalkCheck", &nWalkCheck);
+        nWalkCheck *= m_nWalkCheckMaterialMask;
+        pSurfaceMaterials->GetINTEntry(nSurface, "LineOfSight", &nLineOfSight);
+        nLineOfSight *= m_nLOSMaterialMask;
+        pSurfaceMaterials->GetINTEntry(nSurface, "Walk", &nWalk);
+        nWalk *= m_nWalkableMaterialMask;
+        pSurfaceMaterials->GetINTEntry(nSurface, "Drivable", &nDrivable);
+        nDrivable *= m_nDrivableMaterialMask;
+        m_pFaceMaterials[nFace] = nSurface << 4;
+        m_pFaceMaterials[nFace] |= nWalk | nDrivable | nLineOfSight | nWalkCheck;
+    }
 }

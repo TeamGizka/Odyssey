@@ -9,6 +9,17 @@
 #include "cappbase.h"
 #include "ccombat.h"
 
+// PC 0x00435D80
+void CCombatAdvAnimQueue::Reset()
+{
+    for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE + 1; i++)
+    {
+        RemoveElement(i);
+    }
+    m_nTail = 0;
+    m_nHead = 0;
+}
+
 // PC 0x00435AF0
 void CCombatAdvAnimQueue::RemoveElement(int nIndex)
 {
@@ -70,31 +81,6 @@ int CCombatAdvAnimQueue::GetTypeOnQueue(int nType)
         }
     }
     return -1;
-}
-
-// PC 0x00435D20
-int CCombatAdvAnimQueue::GetInputOfLastInputBasedMove()
-{
-    for (int i = COMBAT_ANIM_QUEUE_SIZE - 1; i >= 0; i--)
-    {
-        if (m_aQueue[(m_nHead + i) % COMBAT_ANIM_QUEUE_SIZE].m_bInputBased &&
-            !m_aQueue[(m_nHead + i) % COMBAT_ANIM_QUEUE_SIZE].m_bRemoved)
-        {
-            return m_aQueue[(m_nHead + i) % COMBAT_ANIM_QUEUE_SIZE].GetInput();
-        }
-    }
-    return 0;
-}
-
-// PC 0x00435D80
-void CCombatAdvAnimQueue::Reset()
-{
-    for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE + 1; i++)
-    {
-        RemoveElement(i);
-    }
-    m_nTail = 0;
-    m_nHead = 0;
 }
 
 // PC 0x00435DF0
@@ -306,6 +292,20 @@ BOOL CCombatAdvAnimQueue::RemoveLastInputBasedMoveAndFollowUpButNotHead()
     }
 
     return m_aQueue[m_nHead].m_bInputBased != 0;
+}
+
+// PC 0x00435D20
+int CCombatAdvAnimQueue::GetInputOfLastInputBasedMove()
+{
+    for (int i = COMBAT_ANIM_QUEUE_SIZE - 1; i >= 0; i--)
+    {
+        if (m_aQueue[(m_nHead + i) % COMBAT_ANIM_QUEUE_SIZE].m_bInputBased &&
+            !m_aQueue[(m_nHead + i) % COMBAT_ANIM_QUEUE_SIZE].m_bRemoved)
+        {
+            return m_aQueue[(m_nHead + i) % COMBAT_ANIM_QUEUE_SIZE].GetInput();
+        }
+    }
+    return 0;
 }
 
 // PC 0x004364B0

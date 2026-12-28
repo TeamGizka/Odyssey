@@ -88,496 +88,6 @@
 static int s_bPlayerCollisionPending;
 static CCombat* s_pCombat;
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x00444EF0
-void CCombatCD::AddPlayerCreatureToList(CObjectId oidAttacker, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel)
-{
-    if (!g_pAppBase->GetCampaign()->GetGameObject(oidAttacker)->AsCPlayerCreature())
-    {
-        for (int i = 0; i < COMBATCD_OTHER_ENTRIES; i++)
-        {
-            if (CGameObject::SameCombatArea(oidAttacker, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId()))
-            {
-                if (m_aOtherElements[i].m_oidAttacker == CObjectId::INVALID_ID && m_aOtherElements[i].m_oidTarget == CObjectId::INVALID_ID)
-                {
-                    m_aOtherElements[i].m_oidAttacker.m_nId = oidAttacker.m_nId;
-                    m_aOtherElements[i].m_oidTarget.m_nId = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().m_nId;
-                    m_aOtherElements[i].m_nAnimation = nAnimation;
-                    m_aOtherElements[i].m_nMove = nMove;
-                    m_aOtherElements[i].m_nStyle = nStyle;
-                    m_aOtherElements[i].m_nStyleLevel = nStyleLevel;
-                    return;
-                }
-            }
-        }
-    }
-}
-// PC 0x00444FF0
-void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned int nTargets, CObjectId* pTargets, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel)
-{
-    CObjectId oidTarget;
-    if (g_pAppBase->GetCampaign()->GetGameObject(oidAttacker)->AsCPlayerCreature())
-    {
-        for (unsigned int i = 0; i < nTargets; i++)
-        {
-            oidTarget = pTargets[i];
-            if (CGameObject::SameCombatArea(oidAttacker, oidTarget))
-            {
-                BOOL bAdded = FALSE;
-                for (unsigned int nElement = 0; nElement < COMBATCD_PLAYER_ENTRIES; nElement++)
-                {
-                    if (m_aPlayerElements[nElement].m_oidAttacker == CObjectId::INVALID_ID && m_aPlayerElements[nElement].m_oidTarget == CObjectId::INVALID_ID && oidAttacker != oidTarget)
-                    {
-                        m_aPlayerElements[nElement].m_oidAttacker.m_nId = oidAttacker.m_nId;
-                        m_aPlayerElements[nElement].m_oidTarget.m_nId = oidTarget.m_nId;
-                        m_aPlayerElements[nElement].m_nAnimation = nAnimation;
-                        m_aPlayerElements[nElement].m_nMove = nMove;
-                        m_aPlayerElements[nElement].m_nStyle = nStyle;
-                        m_aPlayerElements[nElement].m_nStyleLevel = nStyleLevel;
-                        s_bPlayerCollisionPending = TRUE;
-                        bAdded = TRUE;
-                        break;
-                    }
-                }
-                if (!bAdded)
-                {
-                    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Player collision queue is full. Add more slots.\n");
-                    EXOWARNING(FALSE, "Player collision queue is full. Add more slots.");
-                    return;
-                }
-            }
-        }
-    }
-    else
-    {
-        for (unsigned int i = 0; i < nTargets; i++)
-        {
-            oidTarget = pTargets[i];
-            if (CGameObject::SameCombatArea(oidAttacker, oidTarget))
-            {
-                BOOL bFound = FALSE;
-                for (unsigned int nElement = 0; nElement < COMBATCD_OTHER_ENTRIES; nElement++)
-                {
-                    if (m_aOtherElements[nElement].m_oidAttacker == CObjectId::INVALID_ID && m_aOtherElements[nElement].m_oidTarget == CObjectId::INVALID_ID)
-                    {
-                        if (oidAttacker != oidTarget)
-                        {
-                            m_aOtherElements[nElement].m_oidAttacker.m_nId = oidAttacker.m_nId;
-                            m_aOtherElements[nElement].m_oidTarget.m_nId = pTargets[i].m_nId;
-                            m_aOtherElements[nElement].m_nAnimation = nAnimation;
-                            m_aOtherElements[nElement].m_nMove = nMove;
-                            m_aOtherElements[nElement].m_nStyle = nStyle;
-                            m_aOtherElements[nElement].m_nStyleLevel = nStyleLevel;
-                        }
-                        bFound = TRUE;
-                        break;
-                    }
-                }
-                if (!bFound)
-                {
-                    return;
-                }
-            }
-        }
-    }
-}
-
-// PC 0x00445200
-void CCombatCD::StopCollisionCheck(CObjectId oidAttacker)
-{
-    CGameObject* pAttacker = g_pAppBase->GetCampaign()->GetGameObject(oidAttacker);
-    if (pAttacker && pAttacker->AsCPlayerCreature())
-    {
-        for (int i = 0; i < COMBATCD_PLAYER_ENTRIES; i++)
-        {
-            m_aPlayerElements[i].Init();
-        }
-        s_bPlayerCollisionPending = FALSE;
-    }
-    else
-    {
-        for (int i = 0; i < COMBATCD_OTHER_ENTRIES; i++)
-        {
-            if (m_aOtherElements[i].m_oidAttacker == oidAttacker)
-            {
-                m_aOtherElements[i].Init();
-            }
-        }
-        s_bPlayerCollisionPending = FALSE;
-    }
-}
-
-// PC 0x00445390
-void CCombatCD::ResolveKnockbackEffect(CCreature* pAttacker, CCreature* pTarget, int nAnimation, int nStyle)
-{
-    int nKnockback = s_pCombat->GetMoveKnockback(nAnimation, nStyle);
-    if (nKnockback > 0)
-    {
-        BOOL bUnblockable = g_pAppBase->GetCombat()->GetMoveBreaksSlam(nAnimation, nStyle) || pAttacker->GetStatus(STATUS_UNBLOCKABLE);
-        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_KNOCKBACK, nKnockback);
-        pEffect->SetCreator(pAttacker->GetId());
-        pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | EFFECT_SUBTYPE_STYLE;
-        pEffect->m_nSpellId = nStyle;
-        pEffect->SetInteger(1, 0);
-        pEffect->m_nSubType |= EFFECT_SUBTYPE_UNBLOCKABLE;
-        pEffect->SetInteger(2, !bUnblockable);
-        pTarget->ApplyEffect(pEffect, FALSE, FALSE);
-    }
-}
-
-// PC 0x00445490
-void CCombatCD::PlayBlockOrHitSound(CCreature* pTarget, CCreature* pAttacker, int nAnimation, unsigned int nStyle, int bUnblockable)
-{
-    CExoString sSound;
-    int nHitSoundType = 0;
-    CExoString sWeaponSound;
-
-    if (pTarget->AsCPlayerCreature() && pTarget->GetCurrentStyle() == STYLE_WEAPON_HAMMERS)
-    {
-        sWeaponSound = "hams";
-    }
-    else if (pTarget->AsCPlayerCreature() && pTarget->GetCurrentStyle() == STYLE_WEAPON_LARGE_METAL)
-    {
-        sWeaponSound = "cb_hit_lmetal_wood";
-    }
-    else if (pTarget->AsCPlayerCreature() && pTarget->GetCurrentStyle() == STYLE_WEAPON_SMALL_METAL)
-    {
-        sWeaponSound = "cb_hit_smetal_gen";
-    }
-    else if (pTarget->AsCPlayerCreature() && pTarget->GetCurrentStyle() == STYLE_WEAPON_WOOD)
-    {
-        sWeaponSound = "cb_hit_wood_wood";
-    }
-
-    if (!pTarget->GetStatus(STATUS_BLOCKING))
-    {
-        if (g_pExoSound->m_cSoundLimiter.UnderLimit_WithCreatureCheck(SOUND_LIMITER_HIT, pTarget))
-        {
-            int nHitSound = g_pAppBase->GetCombat()->GetMoveHitSound(nAnimation, nStyle);
-            if (!g_pRules->Get2DArrays()->Get2DA(TWODA_APPEARANCE)->GetINTEntry(pTarget->GetAppearanceType(), "HitSoundType", &nHitSoundType))
-            {
-                nHitSoundType = 1;
-            }
-            if (sWeaponSound.GetLength() != 0)
-            {
-                pTarget->SoundSource_PlayOneShotCue(sWeaponSound, (unsigned long)-1);
-            }
-            else if (g_pRules->Get2DArrays()->Get2DA(TWODA_HITSOUNDS)->GetCExoStringEntry(nHitSound, nHitSoundType + 1, &sSound))
-            {
-                pTarget->SoundSource_PlayOneShotCue(sSound, (unsigned long)-1);
-            }
-            g_pExoSound->m_cSoundLimiter.Increment(SOUND_LIMITER_HIT);
-        }
-    }
-    else
-    {
-        if (bUnblockable && pAttacker->AsCPlayerCreature() && rand() * RAND_SCALE <= BLOCKED_SOUND_CHANCE)
-        {
-            pAttacker->AsCPlayerCreature()->PlaySoundSetOnHenchman(SOUNDSET_BLOCKED);
-        }
-        if (g_pExoSound->m_cSoundLimiter.UnderLimit_WithCreatureCheck(SOUND_LIMITER_HIT, pTarget))
-        {
-            CCombat* pCombat = g_pAppBase->GetCombat();
-            CStyleTreeStorage* pStyleTree = &pCombat->m_pCombatStyles->m_cStyleTree;
-            int nBlockSound = pStyleTree->GetSharedAnimStorage()->GetNumMoves();
-            int nHitSound = pCombat->GetMoveHitSound(nBlockSound, pTarget->GetCurrentStyle());
-            if (g_pRules->Get2DArrays()->Get2DA(TWODA_BLOCKSOUNDS)->GetCExoStringEntry(nHitSound, "sound", &sSound))
-            {
-                pTarget->SoundSource_PlayOneShotCue(sSound, (unsigned long)-1);
-            }
-            g_pExoSound->m_cSoundLimiter.Increment(SOUND_LIMITER_HIT);
-        }
-    }
-}
-
-// PC 0x00445780
-void CCombatCD::PlayPlaceableHitSound(CCreature* pAttacker, CArtPlaceable* pPlaceable, int nAnimation, unsigned int nStyle)
-{
-    CExoString sSound;
-    CExoString sWeaponSound;
-
-    if (pAttacker->AsCPlayerCreature() && pAttacker->GetCurrentStyle() == STYLE_WEAPON_HAMMERS)
-    {
-        sWeaponSound = "hams";
-    }
-    else if (pAttacker->AsCPlayerCreature() && pAttacker->GetCurrentStyle() == STYLE_WEAPON_LARGE_METAL)
-    {
-        sWeaponSound = "cb_hit_lmetal_wood";
-    }
-    else if (pAttacker->AsCPlayerCreature() && pAttacker->GetCurrentStyle() == STYLE_WEAPON_SMALL_METAL)
-    {
-        sWeaponSound = "cb_hit_smetal_gen";
-    }
-    else if (pAttacker->AsCPlayerCreature() && pAttacker->GetCurrentStyle() == STYLE_WEAPON_WOOD)
-    {
-        sWeaponSound = "cb_hit_wood_wood";
-    }
-
-    int nHitSound = g_pAppBase->GetCombat()->GetMoveHitSound(nAnimation, nStyle);
-    if (sWeaponSound.GetLength() != 0)
-    {
-        pPlaceable->SoundSource_PlayOneShotCue(sWeaponSound, (unsigned long)-1);
-    }
-    else if (g_pRules->Get2DArrays()->Get2DA(TWODA_HITSOUNDS)->GetCExoStringEntry(nHitSound, HITSOUND_COLUMN_PLACEABLE, &sSound))
-    {
-        pPlaceable->SoundSource_PlayOneShotCue(sSound, (unsigned long)-1);
-    }
-}
-
-// PC 0x00445950
-CCombatCD::CCombatCD(CCombat* pCombat)
-{
-    s_pCombat = pCombat;
-}
-
 // PC 0x00445A10
 void CCombatCD::CollisionCheckAllInRange(CObjectId oidAttacker, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel)
 {
@@ -650,35 +160,563 @@ void CCombatCD::CollisionCheckAllInRange(CObjectId oidAttacker, int nAnimation, 
     }
 }
 
-// PC 0x00445DC0
-BOOL CCombatCD::CheckFactionValidity(CCreature* pAttacker, CCreature* pTarget, int nAnimation, int nStyle, int nMove)
+// PC 0x00444EF0
+void CCombatCD::AddPlayerCreatureToList(CObjectId oidAttacker, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel)
 {
-    BOOL bValid = TRUE;
-    int nFaction = pAttacker->GetCGameObject_AI()->GetFaction();
-    if (pAttacker != pTarget && (nFaction == FACTION_DEFAULT || nFaction == FACTION_HOSTILE || nFaction == FACTION_FRIENDLY || nFaction == FACTION_NEUTRAL || nFaction == FACTION_PASSIVE))
+    if (!g_pAppBase->GetCampaign()->GetGameObject(oidAttacker)->AsCPlayerCreature())
     {
-        int nValidity = pTarget->m_cTargetingSystem.GetCombatTargetValidity(pAttacker, FALSE);
-        if (pAttacker->AsCPlayerCreature() && nValidity == TARGET_VALIDITY_NEUTRAL && pTarget->GetIsSelectedHenchman())
+        for (int i = 0; i < COMBATCD_OTHER_ENTRIES; i++)
         {
-            bValid = FALSE;
-        }
-        else if (nValidity == TARGET_VALIDITY_FRIENDLY || (nValidity == TARGET_VALIDITY_NEUTRAL && pAttacker->AsCPlayerCreature()))
-        {
-            bValid = FALSE;
+            if (CGameObject::SameCombatArea(oidAttacker, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId()))
+            {
+                if (m_aOtherElements[i].m_oidAttacker == CObjectId::INVALID_ID && m_aOtherElements[i].m_oidTarget == CObjectId::INVALID_ID)
+                {
+                    m_aOtherElements[i].m_oidAttacker.m_nId = oidAttacker.m_nId;
+                    m_aOtherElements[i].m_oidTarget.m_nId = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().m_nId;
+                    m_aOtherElements[i].m_nAnimation = nAnimation;
+                    m_aOtherElements[i].m_nMove = nMove;
+                    m_aOtherElements[i].m_nStyle = nStyle;
+                    m_aOtherElements[i].m_nStyleLevel = nStyleLevel;
+                    return;
+                }
+            }
         }
     }
-    else if (pTarget->m_cTargetingSystem.GetCombatTargetValidity(pAttacker, FALSE) == TARGET_VALIDITY_FRIENDLY)
-    {
-        ResolveKnockbackEffect(pAttacker, pTarget, nAnimation, nStyle);
+}
 
-        CScriptEvent* pScriptEvent = new CScriptEvent();
-        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_COMBAT;
-        pScriptEvent->SetInteger(0, COMBAT_EVENT_FRIENDLY_HIT);
-        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pAttacker->GetId(), pTarget->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
-        pTarget->SetLastCombatTarget(pAttacker->GetId());
-        bValid = FALSE;
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00444FF0
+void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned int nTargets, CObjectId* pTargets, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel)
+{
+    CObjectId oidTarget;
+    if (g_pAppBase->GetCampaign()->GetGameObject(oidAttacker)->AsCPlayerCreature())
+    {
+        for (unsigned int i = 0; i < nTargets; i++)
+        {
+            oidTarget = pTargets[i];
+            if (CGameObject::SameCombatArea(oidAttacker, oidTarget))
+            {
+                BOOL bAdded = FALSE;
+                for (unsigned int nElement = 0; nElement < COMBATCD_PLAYER_ENTRIES; nElement++)
+                {
+                    if (m_aPlayerElements[nElement].m_oidAttacker == CObjectId::INVALID_ID && m_aPlayerElements[nElement].m_oidTarget == CObjectId::INVALID_ID && oidAttacker != oidTarget)
+                    {
+                        m_aPlayerElements[nElement].m_oidAttacker.m_nId = oidAttacker.m_nId;
+                        m_aPlayerElements[nElement].m_oidTarget.m_nId = oidTarget.m_nId;
+                        m_aPlayerElements[nElement].m_nAnimation = nAnimation;
+                        m_aPlayerElements[nElement].m_nMove = nMove;
+                        m_aPlayerElements[nElement].m_nStyle = nStyle;
+                        m_aPlayerElements[nElement].m_nStyleLevel = nStyleLevel;
+                        s_bPlayerCollisionPending = TRUE;
+                        bAdded = TRUE;
+                        break;
+                    }
+                }
+                if (!bAdded)
+                {
+                    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Player collision queue is full. Add more slots.\n");
+                    EXOWARNING(FALSE, "Player collision queue is full. Add more slots.");
+                    return;
+                }
+            }
+        }
     }
-    return bValid;
+    else
+    {
+        for (unsigned int i = 0; i < nTargets; i++)
+        {
+            oidTarget = pTargets[i];
+            if (CGameObject::SameCombatArea(oidAttacker, oidTarget))
+            {
+                BOOL bFound = FALSE;
+                for (unsigned int nElement = 0; nElement < COMBATCD_OTHER_ENTRIES; nElement++)
+                {
+                    if (m_aOtherElements[nElement].m_oidAttacker == CObjectId::INVALID_ID && m_aOtherElements[nElement].m_oidTarget == CObjectId::INVALID_ID)
+                    {
+                        if (oidAttacker != oidTarget)
+                        {
+                            m_aOtherElements[nElement].m_oidAttacker.m_nId = oidAttacker.m_nId;
+                            m_aOtherElements[nElement].m_oidTarget.m_nId = pTargets[i].m_nId;
+                            m_aOtherElements[nElement].m_nAnimation = nAnimation;
+                            m_aOtherElements[nElement].m_nMove = nMove;
+                            m_aOtherElements[nElement].m_nStyle = nStyle;
+                            m_aOtherElements[nElement].m_nStyleLevel = nStyleLevel;
+                        }
+                        bFound = TRUE;
+                        break;
+                    }
+                }
+                if (!bFound)
+                {
+                    return;
+                }
+            }
+        }
+    }
+}
+
+// PC 0x00445950
+CCombatCD::CCombatCD(CCombat* pCombat)
+{
+    s_pCombat = pCombat;
+}
+
+// PC 0x004478B0
+void CCombatCD::Update()
+{
+    g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+    ResolvePendingPlayerCollisions();
+    g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+    ResolvePendingCreatureCollisions();
+    g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+}
+
+// PC 0x00445200
+void CCombatCD::StopCollisionCheck(CObjectId oidAttacker)
+{
+    CGameObject* pAttacker = g_pAppBase->GetCampaign()->GetGameObject(oidAttacker);
+    if (pAttacker && pAttacker->AsCPlayerCreature())
+    {
+        for (int i = 0; i < COMBATCD_PLAYER_ENTRIES; i++)
+        {
+            m_aPlayerElements[i].Init();
+        }
+        s_bPlayerCollisionPending = FALSE;
+    }
+    else
+    {
+        for (int i = 0; i < COMBATCD_OTHER_ENTRIES; i++)
+        {
+            if (m_aOtherElements[i].m_oidAttacker == oidAttacker)
+            {
+                m_aOtherElements[i].Init();
+            }
+        }
+        s_bPlayerCollisionPending = FALSE;
+    }
+}
+
+// PC 0x00446F70
+void CCombatCD::ResolvePendingPlayerCollisions()
+{
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    for (int i = 0; i < COMBATCD_PLAYER_ENTRIES; i++)
+    {
+        if (m_aPlayerElements[i].m_oidAttacker != CObjectId::INVALID_ID && m_aPlayerElements[i].m_oidTarget != CObjectId::INVALID_ID && m_aPlayerElements[i].m_bActive == TRUE)
+        {
+            CPlayerCreature* pAttacker = g_pAppBase->GetCampaign()->GetGameObject(m_aPlayerElements[i].m_oidAttacker)->AsCPlayerCreature();
+            if (pAttacker == NULL || pAttacker->AsCCreature()->GetStatus(STATUS_HELPLESS) || pAttacker->AsCCreature()->GetStatus(STATUS_POISON_HELPLESS))
+            {
+                return;
+            }
+
+            CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_aPlayerElements[i].m_oidTarget);
+            if (pTarget)
+            {
+                if (pTarget->AsCCreature() && pTarget->AsCCreature()->GetCdFighter() && pTarget->AsCCreature()->GetDead() != TRUE && !pTarget->AsCCreature()->GetStatus(STATUS_NO_COLLISION))
+                {
+                    CCombat* pCombat = g_pAppBase->GetCombat();
+                    CCdTree* pTargetTree = pTarget->AsCCreature()->GetCdFighter();
+                    CCdTree* pAttackerTree = pAttacker->AsCPlayerCreature()->GetCdFighter();
+                    int nHit = pAttackerTree->Attack(*pTargetTree, pCombat->GetMoveActiveParts(m_aPlayerElements[i].m_nAnimation, m_aPlayerElements[i].m_nStyle), COLLISION_RANGE_PLAYER);
+                    if (nHit)
+                    {
+                        int nPart = 0;
+                        for (int j = 0; j < pTarget->AsCCreature()->GetCdFighter()->GetParts(); j++)
+                        {
+                            if ((1 << j) & nHit)
+                            {
+                                switch (j)
+                                {
+                                case CDTREE_PART_FOOT_LEFT:
+                                case CDTREE_PART_FOOT_RIGHT:
+                                    if (nPart != CDTREE_PART_HEAD)
+                                    {
+                                        nPart = j;
+                                    }
+                                    break;
+                                case CDTREE_PART_HEAD:
+                                    nPart = CDTREE_PART_HEAD;
+                                    pTarget->AsCCreature()->SetStatus(STATUS_HEAD_HIT, TRUE, (unsigned int)-1, 2.0f);
+                                    break;
+                                }
+                                if (nPart != CDTREE_PART_HEAD && nPart != CDTREE_PART_FOOT_LEFT && nPart != CDTREE_PART_FOOT_RIGHT)
+                                {
+                                    nPart = j;
+                                }
+                            }
+                        }
+                        DoImpact(i, nPart, m_aPlayerElements);
+                        m_aPlayerElements[i].m_bActive = FALSE;
+                        m_aPlayerElements[i].m_bEnabled = FALSE;
+                    }
+                }
+                else if (pTarget->AsCArtPlaceable())
+                {
+                    CCdTree* pTargetTree = pTarget->AsCArtPlaceable()->GetCdTree();
+                    if (pTargetTree)
+                    {
+                        CCombat* pCombat = g_pAppBase->GetCombat();
+                        CCdTree* pAttackerTree = pAttacker->AsCPlayerCreature()->GetCdFighter();
+                        int nHit = pAttackerTree->Attack(*pTargetTree, pCombat->GetMoveActiveParts(m_aPlayerElements[i].m_nAnimation, m_aPlayerElements[i].m_nStyle), COLLISION_RANGE_PLAYER);
+                        if (nHit)
+                        {
+                            for (int j = 0; j < pTarget->AsCArtPlaceable()->GetCdTree()->GetParts(); j++)
+                            {
+                                if ((1 << j) & nHit)
+                                {
+                                    if (CEffectLodManager::AllowDustpuffs())
+                                    {
+                                        vPosition = pTarget->AsCArtPlaceable()->GetCdTree()->GetPartList()[j]->m_vIntersectionPoint;
+                                        vPosition = vPosition - g_pAppBase->GetCampaign()->GetCamera()->GetOrientation().ydir() * DUST_PUFF_OFFSET;
+                                        g_pAppBase->GetCampaign()->GetActiveArea()->VisualEffect_CreateInArea(VISUALEFFECT_DUST_PUFF, TRUE, (EffectLodability)1, vPosition, 0, 0);
+                                        PlayPlaceableHitSound(pAttacker->AsCCreature(), pTarget->AsCArtPlaceable(), m_aPlayerElements[i].m_nAnimation, pAttacker->AsCCreature()->GetCurrentStyle());
+                                    }
+                                    if (pTarget->AsCArtPlaceable()->m_nHealth > 0)
+                                    {
+                                        CScriptEvent* pScriptEvent = new CScriptEvent();
+                                        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ATTACKED;
+                                        pScriptEvent->SetObjectID(0, pAttacker->GetId().GetId());
+                                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pAttacker->GetId(), pTarget->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+                                    }
+                                    break;
+                                }
+                            }
+                            m_aPlayerElements[i].Init();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// PC 0x00447410
+void CCombatCD::ResolvePendingCreatureCollisions()
+{
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    for (int i = 0; i < COMBATCD_OTHER_ENTRIES; i++)
+    {
+        if (m_aOtherElements[i].m_oidAttacker != CObjectId::INVALID_ID && m_aOtherElements[i].m_oidTarget != CObjectId::INVALID_ID && m_aOtherElements[i].m_bActive == TRUE)
+        {
+            CGameObject* pAttacker = g_pAppBase->GetCampaign()->GetGameObject(m_aOtherElements[i].m_oidAttacker);
+            CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_aOtherElements[i].m_oidTarget);
+            if (pAttacker && pTarget && pAttacker->AsCCreature() && !pAttacker->AsCCreature()->GetStatus(STATUS_HELPLESS) && !pAttacker->AsCCreature()->GetStatus(STATUS_POISON_HELPLESS))
+            {
+                if (pTarget->AsCCreature() && pTarget->AsCCreature()->GetCdFighter() && pTarget->AsCCreature()->GetDead() != TRUE && !pTarget->AsCCreature()->GetStatus(STATUS_NO_COLLISION))
+                {
+                    float fRange = 0.0f;
+                    if (pAttacker->AsCCreature()->m_nCutsceneMove != -1)
+                    {
+                        fRange = COLLISION_RANGE_CUTSCENE;
+                    }
+                    CCombat* pCombat = g_pAppBase->GetCombat();
+                    CCdTree* pTargetTree = pTarget->AsCCreature()->GetCdFighter();
+                    CCdTree* pAttackerTree = pAttacker->AsCCreature()->GetCdFighter();
+                    int nHit = pAttackerTree->Attack(*pTargetTree, pCombat->GetMoveActiveParts(m_aOtherElements[i].m_nAnimation, m_aOtherElements[i].m_nStyle), fRange);
+                    if (nHit)
+                    {
+                        int nPart = 0;
+                        for (int j = 0; j < pTarget->AsCCreature()->GetCdFighter()->GetParts(); j++)
+                        {
+                            if ((1 << j) & nHit)
+                            {
+                                switch (j)
+                                {
+                                case CDTREE_PART_FOOT_LEFT:
+                                case CDTREE_PART_FOOT_RIGHT:
+                                    if (nPart != CDTREE_PART_HEAD)
+                                    {
+                                        nPart = j;
+                                    }
+                                    break;
+                                case CDTREE_PART_HEAD:
+                                    nPart = CDTREE_PART_HEAD;
+                                    pTarget->AsCCreature()->SetStatus(STATUS_HEAD_HIT, TRUE, (unsigned int)-1, 2.0f);
+                                    break;
+                                }
+                                if (nPart != CDTREE_PART_HEAD && nPart != CDTREE_PART_FOOT_LEFT && nPart != CDTREE_PART_FOOT_RIGHT)
+                                {
+                                    nPart = j;
+                                }
+                            }
+                        }
+                        DoImpact(i, nPart, m_aOtherElements);
+                        m_aOtherElements[i].m_bActive = FALSE;
+                        m_aOtherElements[i].m_bEnabled = FALSE;
+                    }
+                }
+                else if (pTarget->AsCArtPlaceable())
+                {
+                    CCdTree* pTargetTree = pTarget->AsCArtPlaceable()->GetCdTree();
+                    if (pTargetTree)
+                    {
+                        CCombat* pCombat = g_pAppBase->GetCombat();
+                        CCdTree* pAttackerTree = pAttacker->AsCCreature()->GetCdFighter();
+                        int nHit = pAttackerTree->Attack(*pTargetTree, pCombat->GetMoveActiveParts(m_aOtherElements[i].m_nAnimation, m_aOtherElements[i].m_nStyle), 0.0f);
+                        if (nHit)
+                        {
+                            for (int j = 0; j < pTarget->AsCArtPlaceable()->GetCdTree()->GetParts(); j++)
+                            {
+                                if ((1 << j) & nHit)
+                                {
+                                    PartCollision** ppParts = pTarget->AsCArtPlaceable()->GetCdTree()->GetPartList();
+                                    vPosition = ppParts[j]->m_vIntersectionPoint;
+                                    vPosition = vPosition - g_pAppBase->GetCampaign()->GetCamera()->GetOrientation().ydir() * DUST_PUFF_OFFSET;
+                                    g_pAppBase->GetCampaign()->GetActiveArea()->VisualEffect_CreateInArea(VISUALEFFECT_DUST_PUFF, TRUE, (EffectLodability)1, vPosition, 0, 0);
+                                    PlayPlaceableHitSound(pAttacker->AsCCreature(), pTarget->AsCArtPlaceable(), m_aOtherElements[i].m_nAnimation, pAttacker->AsCCreature()->GetCurrentStyle());
+
+                                    CScriptEvent* pScriptEvent = new CScriptEvent();
+                                    pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ATTACKED;
+                                    pScriptEvent->SetObjectID(0, pAttacker->GetId().GetId());
+                                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pAttacker->GetId(), pTarget->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+                                    break;
+                                }
+                            }
+                            m_aOtherElements[i].Init();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// PC 0x00446BD0
+void CCombatCD::DoImpact(int nIndex, int nPart, CCombatCDElement* pElements)
+{
+    Vector vPosition;
+    CCdParallelogram cParallelogram;
+    BOOL bFacing = FALSE;
+
+    CCreature* pAttacker = g_pAppBase->GetCampaign()->GetGameObject(pElements[nIndex].m_oidAttacker)->AsCCreature();
+    CCreature* pTarget = g_pAppBase->GetCampaign()->GetGameObject(pElements[nIndex].m_oidTarget)->AsCCreature();
+    if (pAttacker && pTarget)
+    {
+        Vector vIntersection = pTarget->GetCdFighter()->m_ppParts[nPart]->m_vIntersectionPoint;
+        vPosition = vIntersection - g_pAppBase->GetCampaign()->m_pCamera->GetOrientation().ydir() * DUST_PUFF_OFFSET;
+        if (pAttacker->AsCPlayerCreature() || CEffectLodManager::AllowDustpuffs())
+        {
+            g_pAppBase->GetCampaign()->GetActiveArea()->VisualEffect_CreateInArea(VISUALEFFECT_DUST_PUFF, TRUE, (EffectLodability)1, vPosition, 0, 0);
+        }
+
+        PartCollisionLozenge* pLozenge = NULL;
+        if (nPart == CDTREE_PART_TORSO_LOWER || nPart == CDTREE_PART_TORSO_UPPER)
+        {
+            PartCollision* pPart = NULL;
+            switch (nPart)
+            {
+            case CDTREE_PART_TORSO_LOWER:
+                pPart = pTarget->GetCdFighter()->m_ppParts[CDTREE_PART_TORSO_LOWER];
+                break;
+            case CDTREE_PART_TORSO_UPPER:
+                pPart = pTarget->GetCdFighter()->m_ppParts[CDTREE_PART_TORSO_UPPER];
+                break;
+            }
+            pLozenge = pPart->AsPartCollisionLozenge();
+        }
+
+        float fFacing;
+        if (pLozenge)
+        {
+            const CCdParallelogram* pParallelogram = pLozenge->GetParallelogram();
+            cParallelogram = *pParallelogram;
+            AurDrawLine(vIntersection, cross(cParallelogram.GetVertex(1) - cParallelogram.GetVertex(2), cParallelogram.GetVertex(0) - cParallelogram.GetVertex(1)));
+            fFacing = normalize(pAttacker->m_cPositional.GetPosition() - pTarget->m_cPositional.GetPosition()) * pTarget->m_cPositional.GetOrientation();
+        }
+        else
+        {
+            fFacing = normalize(pAttacker->m_cPositional.GetPosition() - pTarget->m_cPositional.GetPosition()) * pTarget->m_cPositional.GetOrientation();
+        }
+        if (fFacing > 0.0f && fFacing < 1.0f)
+        {
+            bFacing = TRUE;
+        }
+        if (pTarget->GetStatus(STATUS_HELD))
+        {
+            pTarget->ClearEffect(EFFECT_TYPE_HELD);
+        }
+        ApplyAllDamageEffects(nIndex, pElements, vPosition, bFacing, nPart);
+        if (pAttacker->m_nTemporaryStyle == 1 && !pAttacker->GetStatus(STATUS_EVASION))
+        {
+            pAttacker->DecrementTemporaryStyleDuration();
+        }
+    }
 }
 
 // PC 0x00445F70
@@ -997,6 +1035,154 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
     }
 }
 
+// PC 0x00445DC0
+BOOL CCombatCD::CheckFactionValidity(CCreature* pAttacker, CCreature* pTarget, int nAnimation, int nStyle, int nMove)
+{
+    BOOL bValid = TRUE;
+    int nFaction = pAttacker->GetCGameObject_AI()->GetFaction();
+    if (pAttacker != pTarget && (nFaction == FACTION_DEFAULT || nFaction == FACTION_HOSTILE || nFaction == FACTION_FRIENDLY || nFaction == FACTION_NEUTRAL || nFaction == FACTION_PASSIVE))
+    {
+        int nValidity = pTarget->m_cTargetingSystem.GetCombatTargetValidity(pAttacker, FALSE);
+        if (pAttacker->AsCPlayerCreature() && nValidity == TARGET_VALIDITY_NEUTRAL && pTarget->GetIsSelectedHenchman())
+        {
+            bValid = FALSE;
+        }
+        else if (nValidity == TARGET_VALIDITY_FRIENDLY || (nValidity == TARGET_VALIDITY_NEUTRAL && pAttacker->AsCPlayerCreature()))
+        {
+            bValid = FALSE;
+        }
+    }
+    else if (pTarget->m_cTargetingSystem.GetCombatTargetValidity(pAttacker, FALSE) == TARGET_VALIDITY_FRIENDLY)
+    {
+        ResolveKnockbackEffect(pAttacker, pTarget, nAnimation, nStyle);
+
+        CScriptEvent* pScriptEvent = new CScriptEvent();
+        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_COMBAT;
+        pScriptEvent->SetInteger(0, COMBAT_EVENT_FRIENDLY_HIT);
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pAttacker->GetId(), pTarget->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+        pTarget->SetLastCombatTarget(pAttacker->GetId());
+        bValid = FALSE;
+    }
+    return bValid;
+}
+
+// PC 0x00445390
+void CCombatCD::ResolveKnockbackEffect(CCreature* pAttacker, CCreature* pTarget, int nAnimation, int nStyle)
+{
+    int nKnockback = s_pCombat->GetMoveKnockback(nAnimation, nStyle);
+    if (nKnockback > 0)
+    {
+        BOOL bUnblockable = g_pAppBase->GetCombat()->GetMoveBreaksSlam(nAnimation, nStyle) || pAttacker->GetStatus(STATUS_UNBLOCKABLE);
+        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_KNOCKBACK, nKnockback);
+        pEffect->SetCreator(pAttacker->GetId());
+        pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | EFFECT_SUBTYPE_STYLE;
+        pEffect->m_nSpellId = nStyle;
+        pEffect->SetInteger(1, 0);
+        pEffect->m_nSubType |= EFFECT_SUBTYPE_UNBLOCKABLE;
+        pEffect->SetInteger(2, !bUnblockable);
+        pTarget->ApplyEffect(pEffect, FALSE, FALSE);
+    }
+}
+
+// PC 0x00445490
+void CCombatCD::PlayBlockOrHitSound(CCreature* pTarget, CCreature* pAttacker, int nAnimation, unsigned int nStyle, int bUnblockable)
+{
+    CExoString sSound;
+    int nHitSoundType = 0;
+    CExoString sWeaponSound;
+
+    if (pTarget->AsCPlayerCreature() && pTarget->GetCurrentStyle() == STYLE_WEAPON_HAMMERS)
+    {
+        sWeaponSound = "hams";
+    }
+    else if (pTarget->AsCPlayerCreature() && pTarget->GetCurrentStyle() == STYLE_WEAPON_LARGE_METAL)
+    {
+        sWeaponSound = "cb_hit_lmetal_wood";
+    }
+    else if (pTarget->AsCPlayerCreature() && pTarget->GetCurrentStyle() == STYLE_WEAPON_SMALL_METAL)
+    {
+        sWeaponSound = "cb_hit_smetal_gen";
+    }
+    else if (pTarget->AsCPlayerCreature() && pTarget->GetCurrentStyle() == STYLE_WEAPON_WOOD)
+    {
+        sWeaponSound = "cb_hit_wood_wood";
+    }
+
+    if (!pTarget->GetStatus(STATUS_BLOCKING))
+    {
+        if (g_pExoSound->m_cSoundLimiter.UnderLimit_WithCreatureCheck(SOUND_LIMITER_HIT, pTarget))
+        {
+            int nHitSound = g_pAppBase->GetCombat()->GetMoveHitSound(nAnimation, nStyle);
+            if (!g_pRules->Get2DArrays()->Get2DA(TWODA_APPEARANCE)->GetINTEntry(pTarget->GetAppearanceType(), "HitSoundType", &nHitSoundType))
+            {
+                nHitSoundType = 1;
+            }
+            if (sWeaponSound.GetLength() != 0)
+            {
+                pTarget->SoundSource_PlayOneShotCue(sWeaponSound, (unsigned long)-1);
+            }
+            else if (g_pRules->Get2DArrays()->Get2DA(TWODA_HITSOUNDS)->GetCExoStringEntry(nHitSound, nHitSoundType + 1, &sSound))
+            {
+                pTarget->SoundSource_PlayOneShotCue(sSound, (unsigned long)-1);
+            }
+            g_pExoSound->m_cSoundLimiter.Increment(SOUND_LIMITER_HIT);
+        }
+    }
+    else
+    {
+        if (bUnblockable && pAttacker->AsCPlayerCreature() && rand() * RAND_SCALE <= BLOCKED_SOUND_CHANCE)
+        {
+            pAttacker->AsCPlayerCreature()->PlaySoundSetOnHenchman(SOUNDSET_BLOCKED);
+        }
+        if (g_pExoSound->m_cSoundLimiter.UnderLimit_WithCreatureCheck(SOUND_LIMITER_HIT, pTarget))
+        {
+            CCombat* pCombat = g_pAppBase->GetCombat();
+            CStyleTreeStorage* pStyleTree = &pCombat->m_pCombatStyles->m_cStyleTree;
+            int nBlockSound = pStyleTree->GetSharedAnimStorage()->GetNumMoves();
+            int nHitSound = pCombat->GetMoveHitSound(nBlockSound, pTarget->GetCurrentStyle());
+            if (g_pRules->Get2DArrays()->Get2DA(TWODA_BLOCKSOUNDS)->GetCExoStringEntry(nHitSound, "sound", &sSound))
+            {
+                pTarget->SoundSource_PlayOneShotCue(sSound, (unsigned long)-1);
+            }
+            g_pExoSound->m_cSoundLimiter.Increment(SOUND_LIMITER_HIT);
+        }
+    }
+}
+
+// PC 0x00445780
+void CCombatCD::PlayPlaceableHitSound(CCreature* pAttacker, CArtPlaceable* pPlaceable, int nAnimation, unsigned int nStyle)
+{
+    CExoString sSound;
+    CExoString sWeaponSound;
+
+    if (pAttacker->AsCPlayerCreature() && pAttacker->GetCurrentStyle() == STYLE_WEAPON_HAMMERS)
+    {
+        sWeaponSound = "hams";
+    }
+    else if (pAttacker->AsCPlayerCreature() && pAttacker->GetCurrentStyle() == STYLE_WEAPON_LARGE_METAL)
+    {
+        sWeaponSound = "cb_hit_lmetal_wood";
+    }
+    else if (pAttacker->AsCPlayerCreature() && pAttacker->GetCurrentStyle() == STYLE_WEAPON_SMALL_METAL)
+    {
+        sWeaponSound = "cb_hit_smetal_gen";
+    }
+    else if (pAttacker->AsCPlayerCreature() && pAttacker->GetCurrentStyle() == STYLE_WEAPON_WOOD)
+    {
+        sWeaponSound = "cb_hit_wood_wood";
+    }
+
+    int nHitSound = g_pAppBase->GetCombat()->GetMoveHitSound(nAnimation, nStyle);
+    if (sWeaponSound.GetLength() != 0)
+    {
+        pPlaceable->SoundSource_PlayOneShotCue(sWeaponSound, (unsigned long)-1);
+    }
+    else if (g_pRules->Get2DArrays()->Get2DA(TWODA_HITSOUNDS)->GetCExoStringEntry(nHitSound, HITSOUND_COLUMN_PLACEABLE, &sSound))
+    {
+        pPlaceable->SoundSource_PlayOneShotCue(sSound, (unsigned long)-1);
+    }
+}
+
 // PC 0x00446B20
 void CCombatCD::ApplyAllDamageEffects(int nIndex, CCombatCDElement* pElements, const Vector& vPosition, int bFacing, int nPart)
 {
@@ -1005,262 +1191,4 @@ void CCombatCD::ApplyAllDamageEffects(int nIndex, CCombatCDElement* pElements, c
     unsigned int nStyle = pElements[nIndex].m_nStyle;
     int bDamage = pElements[nIndex].m_bEnabled;
     ApplyAllDamageEffectsWork(pElements[nIndex].m_oidAttacker, pElements[nIndex].m_oidTarget, nAnimation, nStyle, nMove, bDamage, vPosition, bFacing, nPart, g_pAppBase->GetCombat()->GetMoveDamageReaction(nAnimation, nStyle), 0, FALSE);
-}
-
-// PC 0x00446BD0
-void CCombatCD::DoImpact(int nIndex, int nPart, CCombatCDElement* pElements)
-{
-    Vector vPosition;
-    CCdParallelogram cParallelogram;
-    BOOL bFacing = FALSE;
-
-    CCreature* pAttacker = g_pAppBase->GetCampaign()->GetGameObject(pElements[nIndex].m_oidAttacker)->AsCCreature();
-    CCreature* pTarget = g_pAppBase->GetCampaign()->GetGameObject(pElements[nIndex].m_oidTarget)->AsCCreature();
-    if (pAttacker && pTarget)
-    {
-        Vector vIntersection = pTarget->GetCdFighter()->m_ppParts[nPart]->m_vIntersectionPoint;
-        vPosition = vIntersection - g_pAppBase->GetCampaign()->m_pCamera->GetOrientation().ydir() * DUST_PUFF_OFFSET;
-        if (pAttacker->AsCPlayerCreature() || CEffectLodManager::AllowDustpuffs())
-        {
-            g_pAppBase->GetCampaign()->GetActiveArea()->VisualEffect_CreateInArea(VISUALEFFECT_DUST_PUFF, TRUE, (EffectLodability)1, vPosition, 0, 0);
-        }
-
-        PartCollisionLozenge* pLozenge = NULL;
-        if (nPart == CDTREE_PART_TORSO_LOWER || nPart == CDTREE_PART_TORSO_UPPER)
-        {
-            PartCollision* pPart = NULL;
-            switch (nPart)
-            {
-            case CDTREE_PART_TORSO_LOWER:
-                pPart = pTarget->GetCdFighter()->m_ppParts[CDTREE_PART_TORSO_LOWER];
-                break;
-            case CDTREE_PART_TORSO_UPPER:
-                pPart = pTarget->GetCdFighter()->m_ppParts[CDTREE_PART_TORSO_UPPER];
-                break;
-            }
-            pLozenge = pPart->AsPartCollisionLozenge();
-        }
-
-        float fFacing;
-        if (pLozenge)
-        {
-            const CCdParallelogram* pParallelogram = pLozenge->GetParallelogram();
-            cParallelogram = *pParallelogram;
-            AurDrawLine(vIntersection, cross(cParallelogram.GetVertex(1) - cParallelogram.GetVertex(2), cParallelogram.GetVertex(0) - cParallelogram.GetVertex(1)));
-            fFacing = normalize(pAttacker->m_cPositional.GetPosition() - pTarget->m_cPositional.GetPosition()) * pTarget->m_cPositional.GetOrientation();
-        }
-        else
-        {
-            fFacing = normalize(pAttacker->m_cPositional.GetPosition() - pTarget->m_cPositional.GetPosition()) * pTarget->m_cPositional.GetOrientation();
-        }
-        if (fFacing > 0.0f && fFacing < 1.0f)
-        {
-            bFacing = TRUE;
-        }
-        if (pTarget->GetStatus(STATUS_HELD))
-        {
-            pTarget->ClearEffect(EFFECT_TYPE_HELD);
-        }
-        ApplyAllDamageEffects(nIndex, pElements, vPosition, bFacing, nPart);
-        if (pAttacker->m_nTemporaryStyle == 1 && !pAttacker->GetStatus(STATUS_EVASION))
-        {
-            pAttacker->DecrementTemporaryStyleDuration();
-        }
-    }
-}
-
-// PC 0x00446F70
-void CCombatCD::ResolvePendingPlayerCollisions()
-{
-    Vector vPosition(0.0f, 0.0f, 0.0f);
-    for (int i = 0; i < COMBATCD_PLAYER_ENTRIES; i++)
-    {
-        if (m_aPlayerElements[i].m_oidAttacker != CObjectId::INVALID_ID && m_aPlayerElements[i].m_oidTarget != CObjectId::INVALID_ID && m_aPlayerElements[i].m_bActive == TRUE)
-        {
-            CPlayerCreature* pAttacker = g_pAppBase->GetCampaign()->GetGameObject(m_aPlayerElements[i].m_oidAttacker)->AsCPlayerCreature();
-            if (pAttacker == NULL || pAttacker->AsCCreature()->GetStatus(STATUS_HELPLESS) || pAttacker->AsCCreature()->GetStatus(STATUS_POISON_HELPLESS))
-            {
-                return;
-            }
-
-            CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_aPlayerElements[i].m_oidTarget);
-            if (pTarget)
-            {
-                if (pTarget->AsCCreature() && pTarget->AsCCreature()->GetCdFighter() && pTarget->AsCCreature()->GetDead() != TRUE && !pTarget->AsCCreature()->GetStatus(STATUS_NO_COLLISION))
-                {
-                    CCombat* pCombat = g_pAppBase->GetCombat();
-                    CCdTree* pTargetTree = pTarget->AsCCreature()->GetCdFighter();
-                    CCdTree* pAttackerTree = pAttacker->AsCPlayerCreature()->GetCdFighter();
-                    int nHit = pAttackerTree->Attack(*pTargetTree, pCombat->GetMoveActiveParts(m_aPlayerElements[i].m_nAnimation, m_aPlayerElements[i].m_nStyle), COLLISION_RANGE_PLAYER);
-                    if (nHit)
-                    {
-                        int nPart = 0;
-                        for (int j = 0; j < pTarget->AsCCreature()->GetCdFighter()->GetParts(); j++)
-                        {
-                            if ((1 << j) & nHit)
-                            {
-                                switch (j)
-                                {
-                                case CDTREE_PART_FOOT_LEFT:
-                                case CDTREE_PART_FOOT_RIGHT:
-                                    if (nPart != CDTREE_PART_HEAD)
-                                    {
-                                        nPart = j;
-                                    }
-                                    break;
-                                case CDTREE_PART_HEAD:
-                                    nPart = CDTREE_PART_HEAD;
-                                    pTarget->AsCCreature()->SetStatus(STATUS_HEAD_HIT, TRUE, (unsigned int)-1, 2.0f);
-                                    break;
-                                }
-                                if (nPart != CDTREE_PART_HEAD && nPart != CDTREE_PART_FOOT_LEFT && nPart != CDTREE_PART_FOOT_RIGHT)
-                                {
-                                    nPart = j;
-                                }
-                            }
-                        }
-                        DoImpact(i, nPart, m_aPlayerElements);
-                        m_aPlayerElements[i].m_bActive = FALSE;
-                        m_aPlayerElements[i].m_bEnabled = FALSE;
-                    }
-                }
-                else if (pTarget->AsCArtPlaceable())
-                {
-                    CCdTree* pTargetTree = pTarget->AsCArtPlaceable()->GetCdTree();
-                    if (pTargetTree)
-                    {
-                        CCombat* pCombat = g_pAppBase->GetCombat();
-                        CCdTree* pAttackerTree = pAttacker->AsCPlayerCreature()->GetCdFighter();
-                        int nHit = pAttackerTree->Attack(*pTargetTree, pCombat->GetMoveActiveParts(m_aPlayerElements[i].m_nAnimation, m_aPlayerElements[i].m_nStyle), COLLISION_RANGE_PLAYER);
-                        if (nHit)
-                        {
-                            for (int j = 0; j < pTarget->AsCArtPlaceable()->GetCdTree()->GetParts(); j++)
-                            {
-                                if ((1 << j) & nHit)
-                                {
-                                    if (CEffectLodManager::AllowDustpuffs())
-                                    {
-                                        vPosition = pTarget->AsCArtPlaceable()->GetCdTree()->GetPartList()[j]->m_vIntersectionPoint;
-                                        vPosition = vPosition - g_pAppBase->GetCampaign()->GetCamera()->GetOrientation().ydir() * DUST_PUFF_OFFSET;
-                                        g_pAppBase->GetCampaign()->GetActiveArea()->VisualEffect_CreateInArea(VISUALEFFECT_DUST_PUFF, TRUE, (EffectLodability)1, vPosition, 0, 0);
-                                        PlayPlaceableHitSound(pAttacker->AsCCreature(), pTarget->AsCArtPlaceable(), m_aPlayerElements[i].m_nAnimation, pAttacker->AsCCreature()->GetCurrentStyle());
-                                    }
-                                    if (pTarget->AsCArtPlaceable()->m_nHealth > 0)
-                                    {
-                                        CScriptEvent* pScriptEvent = new CScriptEvent();
-                                        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ATTACKED;
-                                        pScriptEvent->SetObjectID(0, pAttacker->GetId().GetId());
-                                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pAttacker->GetId(), pTarget->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
-                                    }
-                                    break;
-                                }
-                            }
-                            m_aPlayerElements[i].Init();
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-// PC 0x00447410
-void CCombatCD::ResolvePendingCreatureCollisions()
-{
-    Vector vPosition(0.0f, 0.0f, 0.0f);
-    for (int i = 0; i < COMBATCD_OTHER_ENTRIES; i++)
-    {
-        if (m_aOtherElements[i].m_oidAttacker != CObjectId::INVALID_ID && m_aOtherElements[i].m_oidTarget != CObjectId::INVALID_ID && m_aOtherElements[i].m_bActive == TRUE)
-        {
-            CGameObject* pAttacker = g_pAppBase->GetCampaign()->GetGameObject(m_aOtherElements[i].m_oidAttacker);
-            CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_aOtherElements[i].m_oidTarget);
-            if (pAttacker && pTarget && pAttacker->AsCCreature() && !pAttacker->AsCCreature()->GetStatus(STATUS_HELPLESS) && !pAttacker->AsCCreature()->GetStatus(STATUS_POISON_HELPLESS))
-            {
-                if (pTarget->AsCCreature() && pTarget->AsCCreature()->GetCdFighter() && pTarget->AsCCreature()->GetDead() != TRUE && !pTarget->AsCCreature()->GetStatus(STATUS_NO_COLLISION))
-                {
-                    float fRange = 0.0f;
-                    if (pAttacker->AsCCreature()->m_nCutsceneMove != -1)
-                    {
-                        fRange = COLLISION_RANGE_CUTSCENE;
-                    }
-                    CCombat* pCombat = g_pAppBase->GetCombat();
-                    CCdTree* pTargetTree = pTarget->AsCCreature()->GetCdFighter();
-                    CCdTree* pAttackerTree = pAttacker->AsCCreature()->GetCdFighter();
-                    int nHit = pAttackerTree->Attack(*pTargetTree, pCombat->GetMoveActiveParts(m_aOtherElements[i].m_nAnimation, m_aOtherElements[i].m_nStyle), fRange);
-                    if (nHit)
-                    {
-                        int nPart = 0;
-                        for (int j = 0; j < pTarget->AsCCreature()->GetCdFighter()->GetParts(); j++)
-                        {
-                            if ((1 << j) & nHit)
-                            {
-                                switch (j)
-                                {
-                                case CDTREE_PART_FOOT_LEFT:
-                                case CDTREE_PART_FOOT_RIGHT:
-                                    if (nPart != CDTREE_PART_HEAD)
-                                    {
-                                        nPart = j;
-                                    }
-                                    break;
-                                case CDTREE_PART_HEAD:
-                                    nPart = CDTREE_PART_HEAD;
-                                    pTarget->AsCCreature()->SetStatus(STATUS_HEAD_HIT, TRUE, (unsigned int)-1, 2.0f);
-                                    break;
-                                }
-                                if (nPart != CDTREE_PART_HEAD && nPart != CDTREE_PART_FOOT_LEFT && nPart != CDTREE_PART_FOOT_RIGHT)
-                                {
-                                    nPart = j;
-                                }
-                            }
-                        }
-                        DoImpact(i, nPart, m_aOtherElements);
-                        m_aOtherElements[i].m_bActive = FALSE;
-                        m_aOtherElements[i].m_bEnabled = FALSE;
-                    }
-                }
-                else if (pTarget->AsCArtPlaceable())
-                {
-                    CCdTree* pTargetTree = pTarget->AsCArtPlaceable()->GetCdTree();
-                    if (pTargetTree)
-                    {
-                        CCombat* pCombat = g_pAppBase->GetCombat();
-                        CCdTree* pAttackerTree = pAttacker->AsCCreature()->GetCdFighter();
-                        int nHit = pAttackerTree->Attack(*pTargetTree, pCombat->GetMoveActiveParts(m_aOtherElements[i].m_nAnimation, m_aOtherElements[i].m_nStyle), 0.0f);
-                        if (nHit)
-                        {
-                            for (int j = 0; j < pTarget->AsCArtPlaceable()->GetCdTree()->GetParts(); j++)
-                            {
-                                if ((1 << j) & nHit)
-                                {
-                                    PartCollision** ppParts = pTarget->AsCArtPlaceable()->GetCdTree()->GetPartList();
-                                    vPosition = ppParts[j]->m_vIntersectionPoint;
-                                    vPosition = vPosition - g_pAppBase->GetCampaign()->GetCamera()->GetOrientation().ydir() * DUST_PUFF_OFFSET;
-                                    g_pAppBase->GetCampaign()->GetActiveArea()->VisualEffect_CreateInArea(VISUALEFFECT_DUST_PUFF, TRUE, (EffectLodability)1, vPosition, 0, 0);
-                                    PlayPlaceableHitSound(pAttacker->AsCCreature(), pTarget->AsCArtPlaceable(), m_aOtherElements[i].m_nAnimation, pAttacker->AsCCreature()->GetCurrentStyle());
-
-                                    CScriptEvent* pScriptEvent = new CScriptEvent();
-                                    pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ATTACKED;
-                                    pScriptEvent->SetObjectID(0, pAttacker->GetId().GetId());
-                                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pAttacker->GetId(), pTarget->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
-                                    break;
-                                }
-                            }
-                            m_aOtherElements[i].Init();
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-// PC 0x004478B0
-void CCombatCD::Update()
-{
-    g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
-    ResolvePendingPlayerCollisions();
-    g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
-    ResolvePendingCreatureCollisions();
-    g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
 }

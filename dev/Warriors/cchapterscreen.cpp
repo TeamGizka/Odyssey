@@ -103,6 +103,12 @@ void CGuiChapterScreen::OnSkip(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x00517E60
+void CGuiChapterScreen::OnMouseMove(CGuiControl* pControl, long nParam)
+{
+    CGuiManager::m_MouseInfo.ShowMouseCursor();
+}
+
 // PC 0x00517E70
 void CGuiChapterScreen::OnRStickUp(CGuiControl* pControl, long nParam)
 {
@@ -127,12 +133,6 @@ void CGuiChapterScreen::OnPageDown(CGuiControl* pControl, long nParam)
 {
     m_bPassInputToControl = FALSE;
     m_lbText.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
-}
-
-// PC 0x00517E60
-void CGuiChapterScreen::OnMouseMove(CGuiControl* pControl, long nParam)
-{
-    CGuiManager::m_MouseInfo.ShowMouseCursor();
 }
 
 // PC 0x00517FD0
