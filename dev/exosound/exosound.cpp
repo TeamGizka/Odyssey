@@ -82,6 +82,13 @@ int g_bInConversation = FALSE;
 
 // Set while a transition of the music is prepared
 static bool bSettingUpTransition = false;
+
+// Whether a cue has a sound that plays; the cue may be NULL
+static inline BOOL HasNotification(const _PCSoundCue* pCue)
+{
+    return pCue != NULL && pCue->m_nNotification != SOUND_INVALID;
+}
+
 bool EnvironmentalFXEnabled = true;
 // PC 0x0066C0B0
 CExoSound::CExoSound()
@@ -577,20 +584,24 @@ void CExoSound::InitMusic(int bMiniGame)
     if (bMiniGame)
     {
         _PCSoundCue* pCue = m_cMusicCue.m_pCue;
-        if (pCue != NULL && pCue->m_nNotification != SOUND_INVALID)
+        if (pCue != NULL)
         {
-            SOUNDAPI_Stop(pCue->m_nNotification);
-            if (m_cMusicCue.m_pSoundBank != NULL && m_cMusicCue.m_pSoundBank->m_pData != NULL && m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData != NULL)
+            unsigned long nSound = pCue->m_nNotification;
+            if (HasNotification(m_cMusicCue.m_pCue))
             {
-                if (m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData->m_bStreamed && pCue->m_nNotification != SOUND_INVALID)
+                SOUNDAPI_Stop(nSound);
+                if (m_cMusicCue.m_pSoundBank != NULL && m_cMusicCue.m_pSoundBank->m_pData != NULL && m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData != NULL)
                 {
-                    SOUNDAPI_Stop(pCue->m_nNotification);
-                    SOUNDAPI_Unload(pCue->m_nNotification);
+                    if (m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData->m_bStreamed && pCue->m_nNotification != SOUND_INVALID)
+                    {
+                        SOUNDAPI_Stop(pCue->m_nNotification);
+                        SOUNDAPI_Unload(pCue->m_nNotification);
+                    }
+                    pCue->m_nNotification = SOUND_INVALID;
+                    pCue->m_pWave->m_nSound = SOUND_INVALID;
+                    delete pCue;
+                    m_cMusicCue.m_pCue = NULL;
                 }
-                pCue->m_nNotification = SOUND_INVALID;
-                pCue->m_pWave->m_nSound = SOUND_INVALID;
-                delete pCue;
-                m_cMusicCue.m_pCue = NULL;
             }
         }
         SetMusicVariation(0);
@@ -655,20 +666,24 @@ void CExoSound::InitMusic(int bMiniGame)
             else
             {
                 _PCSoundCue* pCue = m_cMusicCue.m_pCue;
-                if (pCue != NULL && pCue->m_nNotification != SOUND_INVALID)
+                if (pCue != NULL)
                 {
-                    SOUNDAPI_Stop(pCue->m_nNotification);
-                    if (m_cMusicCue.m_pSoundBank != NULL && m_cMusicCue.m_pSoundBank->m_pData != NULL && m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData != NULL)
+                    unsigned long nSound = pCue->m_nNotification;
+                    if (HasNotification(m_cMusicCue.m_pCue))
                     {
-                        if (m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData->m_bStreamed && pCue->m_nNotification != SOUND_INVALID)
+                        SOUNDAPI_Stop(nSound);
+                        if (m_cMusicCue.m_pSoundBank != NULL && m_cMusicCue.m_pSoundBank->m_pData != NULL && m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData != NULL)
                         {
-                            SOUNDAPI_Stop(pCue->m_nNotification);
-                            SOUNDAPI_Unload(pCue->m_nNotification);
+                            if (m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData->m_bStreamed && pCue->m_nNotification != SOUND_INVALID)
+                            {
+                                SOUNDAPI_Stop(pCue->m_nNotification);
+                                SOUNDAPI_Unload(pCue->m_nNotification);
+                            }
+                            pCue->m_nNotification = SOUND_INVALID;
+                            pCue->m_pWave->m_nSound = SOUND_INVALID;
+                            delete pCue;
+                            m_cMusicCue.m_pCue = NULL;
                         }
-                        pCue->m_nNotification = SOUND_INVALID;
-                        pCue->m_pWave->m_nSound = SOUND_INVALID;
-                        delete pCue;
-                        m_cMusicCue.m_pCue = NULL;
                     }
                 }
             }
@@ -900,21 +915,25 @@ void CExoSound::SetInteractiveAudioVariable(unsigned int nVariable, unsigned sho
     else
     {
         _PCSoundCue* pCue = m_cMusicCue.m_pCue;
-        if (pCue != NULL && pCue->m_nNotification != SOUND_INVALID)
+        if (pCue != NULL)
         {
-            SOUNDAPI_Stop(pCue->m_nNotification);
-            if (m_cMusicCue.m_pSoundBank != NULL && m_cMusicCue.m_pSoundBank->m_pData != NULL && m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData != NULL)
+            unsigned long nSound = pCue->m_nNotification;
+            if (HasNotification(m_cMusicCue.m_pCue))
             {
-                if (m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData->m_bStreamed)
+                SOUNDAPI_Stop(nSound);
+                if (m_cMusicCue.m_pSoundBank != NULL && m_cMusicCue.m_pSoundBank->m_pData != NULL && m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData != NULL)
                 {
-                    unsigned long nSound = pCue->m_nNotification;
-                    SOUNDAPI_Stop(nSound);
-                    SOUNDAPI_Unload(pCue->m_nNotification);
+                    if (m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData->m_bStreamed)
+                    {
+                        nSound = pCue->m_nNotification;
+                        SOUNDAPI_Stop(nSound);
+                        SOUNDAPI_Unload(pCue->m_nNotification);
+                    }
+                    pCue->m_nNotification = SOUND_INVALID;
+                    pCue->m_pWave->m_nSound = SOUND_INVALID;
+                    delete pCue;
+                    m_cMusicCue.m_pCue = NULL;
                 }
-                pCue->m_nNotification = SOUND_INVALID;
-                pCue->m_pWave->m_nSound = SOUND_INVALID;
-                delete pCue;
-                m_cMusicCue.m_pCue = NULL;
             }
         }
     }
@@ -933,10 +952,14 @@ void CExoSound::SetInteractiveAudioVariable(unsigned int nVariable, unsigned sho
             Play2DCue(&m_cMusicCue, "music", -1, TRUE, FALSE);
             SetMusicVariation(m_pMusicTransition->m_nToVariation);
             _PCSoundCue* pCue = m_cMusicCue.m_pCue;
-            if (pCue != NULL && pCue->m_nNotification != SOUND_INVALID)
+            if (pCue != NULL)
             {
-                m_nTransitionSound = pCue->m_nNotification;
-                SOUNDAPI_SetNotification(m_cMusicCue.m_pCue->m_nNotification, -1, pCue, &m_pSoundBanks[SOUND_BANK_MUSIC]);
+                unsigned long nSound = pCue->m_nNotification;
+                if (HasNotification(m_cMusicCue.m_pCue))
+                {
+                    m_nTransitionSound = nSound;
+                    SOUNDAPI_SetNotification(pCue->m_nNotification, -1, pCue, &m_pSoundBanks[SOUND_BANK_MUSIC]);
+                }
             }
         }
         else
@@ -1020,29 +1043,6 @@ void CExoSound::StopCombatMusic(int bVictory)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
