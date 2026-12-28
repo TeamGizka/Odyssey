@@ -522,93 +522,97 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
         return FALSE;
     }
     pCue->Init();
-    if (pVOSoundBank && pVOSoundBank->m_pSoundBank)
+    if (pVOSoundBank != NULL)
     {
         CSoundBank* pSoundBank = pVOSoundBank->m_pSoundBank;
-        if (pSoundBank->ActivateSoundAndWaveBanks())
+        if (pSoundBank != NULL && pSoundBank->ActivateSoundAndWaveBanks())
         {
-        sCueName = pVOSoundBank->m_pSoundBank->m_sName + sCue;
-        sCueName = sCueName.LowerCase();
+            sCueName = pVOSoundBank->m_pSoundBank->m_sName + sCue;
+            sCueName = sCueName.LowerCase();
 
-        nCue = -1;
-        if (g_pAppBase->GetCampaign()->GetPlayerCreature() &&
-            g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender() == GENDER_FEMALE)
-        {
-            CSoundBankData* pData = pSoundBank->GetData();
-            for (int i = 0; i < pData->m_lCues.num; i++)
+            nCue = -1;
+            if (g_pAppBase->GetCampaign()->GetPlayerCreature() &&
+                g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender() == GENDER_FEMALE)
             {
-                _PCSoundCue* pSoundCue = pData->m_lCues[i];
-                CExoString sFemale("f");
-                if (!_stricmp(pSoundCue->m_pCueData->m_sName.CStr(), (sCueName + sFemale).CStr()))
+                CSoundBankData* pData = pSoundBank->GetData();
+                for (int i = 0; i < pData->m_lCues.num; i++)
                 {
-                    nCue = i;
-                    break;
+                    _PCSoundCue* pSoundCue = pData->m_lCues[i];
+                    CExoString sFemale("f");
+                    if (!_stricmp(pSoundCue->m_pCueData->m_sName.CStr(), (sCueName + sFemale).CStr()))
+                    {
+                        nCue = i;
+                        break;
+                    }
                 }
             }
-        }
-        if (nCue == -1)
-        {
-            CSoundBankData* pData = pSoundBank->GetData();
-            for (int i = 0; i < pData->m_lCues.num; i++)
+            if (nCue == -1)
             {
-                _PCSoundCue* pSoundCue = pData->m_lCues[i];
-                if (!_stricmp(pSoundCue->m_pCueData->m_sName.CStr(), sCueName.CStr()))
+                CSoundBankData* pData = pSoundBank->GetData();
+                for (int i = 0; i < pData->m_lCues.num; i++)
                 {
-                    nCue = i;
-                    break;
+                    _PCSoundCue* pSoundCue = pData->m_lCues[i];
+                    if (!_stricmp(pSoundCue->m_pCueData->m_sName.CStr(), sCueName.CStr()))
+                    {
+                        nCue = i;
+                        break;
+                    }
                 }
             }
-        }
 
-        if (nCue != -1 && pSoundBank->SelectSoundVariation(nCue, -1))
-        {
-            g_pExoSound->DoXACTWork();
-            pCue->m_nCue = nCue;
-            pCue->m_pVOSoundBank = pVOSoundBank;
-            pCue->m_pSoundBank = pSoundBank;
-            pCue->m_nVariation = -1;
-            if (!AssignVoice())
+            if (nCue == -1)
             {
-                pCue->Init();
                 return nResult;
             }
-            pCue->m_pSource = this;
-            bOutOfRange = FALSE;
-            UpdateMaxDistance(pCue->GetMaxDistance(&bOutOfRange));
-            if (!GetCueWithinRangeOfListener(pCue))
+            if (pSoundBank->SelectSoundVariation(nCue, -1))
             {
-                if (bOutOfRange)
+                g_pExoSound->DoXACTWork();
+                pCue->m_nCue = nCue;
+                pCue->m_pVOSoundBank = pVOSoundBank;
+                pCue->m_pSoundBank = pSoundBank;
+                pCue->m_nVariation = -1;
+                if (!AssignVoice())
                 {
-                    *pOutOfRange = TRUE;
+                    pCue->Init();
+                    return nResult;
                 }
-                pCue->Init();
-                return nResult;
-            }
-            pPCCue = NULL;
-            CSoundSource* pCueSource = pCue->m_pSource;
-            CSoundVoice* pVoice = pCueSource->m_pVoice;
-            CSoundSource* pSource = pVoice->m_pSoundSource;
-            if (pSource == NULL)
-            {
-                pSource = this;
-                Vector vPosition = m_vPosition;
-                SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
-            }
+                pCue->m_pSource = this;
+                bOutOfRange = FALSE;
+                UpdateMaxDistance(pCue->GetMaxDistance(&bOutOfRange));
+                if (!GetCueWithinRangeOfListener(pCue))
+                {
+                    if (bOutOfRange)
+                    {
+                        *pOutOfRange = TRUE;
+                    }
+                    pCue->Init();
+                    return nResult;
+                }
+                pPCCue = NULL;
+                CSoundSource* pCueSource = pCue->m_pSource;
+                CSoundVoice* pVoice = pCueSource->m_pVoice;
+                CSoundSource* pSource = pVoice->m_pSoundSource;
+                if (pSource == NULL)
+                {
+                    pSource = this;
+                    Vector vPosition = m_vPosition;
+                    SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
+                }
 
-            BOOL bSlowMode = g_pExoSound->m_bSlowMode;
-            if (!pSoundBank->PlayCue(pSource, nCue, &pPCCue, FALSE, bSlowMode, nResult))
-            {
-                pCue->Init();
+                BOOL bSlowMode = g_pExoSound->m_bSlowMode;
+                if (!pSoundBank->PlayCue(pSource, nCue, &pPCCue, FALSE, bSlowMode, nResult))
+                {
+                    pCue->Init();
+                }
+                else
+                {
+                    pCue->m_pCue = pPCCue;
+                    SOUNDAPI_SetNotification(pPCCue->m_nNotification, -1, pPCCue, pSoundBank);
+                    AddSoundCue(pCue);
+                    pCue->m_bPlaying = TRUE;
+                    pVOSoundBank->m_nReferences++;
+                }
             }
-            else
-            {
-                pCue->m_pCue = pPCCue;
-                SOUNDAPI_SetNotification(pPCCue->m_nNotification, -1, pPCCue, pSoundBank);
-                AddSoundCue(pCue);
-                pCue->m_bPlaying = TRUE;
-                pVOSoundBank->m_nReferences++;
-            }
-        }
         }
     }
     return nResult;
