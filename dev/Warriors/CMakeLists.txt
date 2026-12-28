@@ -219,6 +219,7 @@ jade_library(warriors "../commoninclude" "/G7"
   cpanelstylemapper.cpp
   cpanelstyleselectquick.cpp
   cpaneltextandimages.cpp
+  cpaneltitle.cpp
   cpaneltutorial.cpp
   cstatuslist.cpp
   cworldmap.cpp
