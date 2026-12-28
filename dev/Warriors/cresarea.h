@@ -84,7 +84,6 @@ public:
 class CResArea : public CResStaticFile
 {
 public:
-    CResArea() {}
     virtual ~CResArea();
     virtual BOOL ParseFile(void* pData);
 

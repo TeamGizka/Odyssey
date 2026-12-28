@@ -427,9 +427,6 @@ public:
 class CGuiButton : public CGuiNavigable
 {
 public:
-    CGuiButton()
-    {
-    }
     CGuiBorder* GetBorder() { return &m_cBorder; }
     CGuiText* GetText() { return &m_cText; }
 //
@@ -458,6 +455,9 @@ public:
     CGuiText m_cText;
 };
 
+//
+//
+//
 //
 //
 //

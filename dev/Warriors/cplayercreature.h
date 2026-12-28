@@ -78,9 +78,6 @@ class CCutsceneCamera;
 class CHenchmanInfo
 {
 public:
-    CHenchmanInfo()
-    {
-    }
     ~CHenchmanInfo()
     {
     }
