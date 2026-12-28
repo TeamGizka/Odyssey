@@ -2629,7 +2629,7 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
                 {
                     vPosition = vStart * (1.0f - fBlend) + m_avSegmentPosition[nSegment] * fBlend;
                 }
-                Quaternion qOrientation(1.0f, 0.0f, 0.0f, 0.0f);
+                Quaternion qOrientation;
                 qOrientation = slerp(qStart, m_aqSegmentOrientation[nSegment], fBlend);
 
                 float fFraction = fAgeScale * fAge;
