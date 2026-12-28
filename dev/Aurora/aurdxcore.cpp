@@ -1557,7 +1557,8 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
     aViewport[VIEWPORT_Y] = g_nScreenHeight - aViewport[VIEWPORT_Y] - aViewport[VIEWPORT_HEIGHT];
     if (AurGUIGlobals::cm_nCurrentViewport >= 0)
     {
-        short* pViewport = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport];
+        short nViewport = AurGUIGlobals::cm_nCurrentViewport;
+        short* pViewport = AurGUIGlobals::cm_nViewportStack[nViewport];
         aGuiViewport[VIEWPORT_X] = pViewport[VIEWPORT_X];
         aGuiViewport[VIEWPORT_Y] = pViewport[VIEWPORT_Y];
         aGuiViewport[VIEWPORT_WIDTH] = pViewport[VIEWPORT_WIDTH];
@@ -1589,18 +1590,17 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
         if (nVertices <= GUI_STACK_VERTICES)
             pTransformed = afVertices;
         else
-            pTransformed = pAllocated = new float[nVertices * 3 * sizeof(float) / sizeof(float)];
-        int nStride = bVertexColor ? sizeof(RenderVertexVTC) : sizeof(RenderVertexVT);
+            pTransformed = pAllocated = new float[nVertices * sizeof(Vector) / sizeof(float)];
+        int nStride;
+        if (bVertexColor)
+            nStride = sizeof(RenderVertexVTC);
+        else
+            nStride = sizeof(RenderVertexVT);
         IDirect3DSurface9* pSurface;
         IDirect3DSurface9* pRenderTarget;
         IDirect3DSurface9* pDepthSurface;
         cm_FrameBufTargetTexture->GetSurfaceLevel(0, &pSurface);
 
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1752,11 +1752,11 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
         }
         Dx9State::SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
         SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ZERO);
+        char* pInput = (char*)pVertices;
         for (int nVertex = 0; nVertex < nVertices; nVertex++)
         {
-            float* pIn = (float*)((char*)pVertices + nVertex * nStride);
+            float* pIn = (float*)(pInput + nVertex * nStride);
             TransformGuiVertex(&pIn[0], &pIn[1], &pTransformed[nVertex * 3], &pTransformed[nVertex * 3 + 1], pWorld, aGuiViewport, aViewport);
-//
 //
 //
 //
