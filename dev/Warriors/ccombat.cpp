@@ -99,8 +99,10 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
     int nBest = -1;
     float fBestDelta = 0.0f;
     float fBestAngle = 0.0f;
-    Vector vBest(0.0f, 0.0f, 0.0f);
     float fBestDistance = 0.0f;
+    float fBestZ = 0.0f;
+    float fBestX = 0.0f;
+    float fBestY = 0.0f;
     int bBestBehind = FALSE;
     for (int i = 0; i < nNumTargets; i++)
     {
@@ -151,7 +153,7 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
                     nOrder = 1;
                 }
             }
-            else if (fAngle != fCurrentAngle && fBestAngle == fCurrentAngle)
+            else if (fBestAngle == fCurrentAngle && fAngle != fCurrentAngle)
             {
                 if (bBestBehind)
                 {
@@ -255,12 +257,15 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
             {
                 if (fAngle == fCurrentAngle && bBehind != bBestBehind)
                 {
-                    bNearer = bBehind;
+                    if (bBehind)
+                    {
+                        bNearer = TRUE;
+                    }
                 }
                 else if (fDistance < fBestDistance || (fDistance == fBestDistance &&
-                         (vTarget.m_fZ < vBest.m_fZ || (vTarget.m_fZ == vBest.m_fZ &&
-                         (vTarget.m_fX < vBest.m_fX || (vTarget.m_fX == vBest.m_fX &&
-                         (vTarget.m_fY < vBest.m_fY || (vTarget.m_fY == vBest.m_fY && ppTargets[i] < ppTargets[nBest]))))))))
+                         (vTarget.m_fZ < fBestZ || (vTarget.m_fZ == fBestZ &&
+                         (vTarget.m_fX < fBestX || (vTarget.m_fX == fBestX &&
+                         (vTarget.m_fY < fBestY || (vTarget.m_fY == fBestY && ppTargets[i] < ppTargets[nBest]))))))))
                 {
                     bNearer = TRUE;
                 }
@@ -274,7 +279,9 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
         fBestAngle = fAngle;
         fBestDelta = fDelta;
         fBestDistance = fDistance;
-        vBest = vTarget;
+        fBestZ = vTarget.m_fZ;
+        fBestX = vTarget.m_fX;
+        fBestY = vTarget.m_fY;
         bBestBehind = bBehind;
     }
     if (nBest == -1)
@@ -502,13 +509,6 @@ void CCombat::CombatCameraUpdate()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
