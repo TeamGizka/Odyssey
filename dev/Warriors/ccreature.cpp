@@ -138,9 +138,9 @@ extern bool g_bLeavingCombat;
 #define CRUST_TRAVEL_GIVER              179
 
 void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled);
-float CCREATURE_SUPERRUN_MULTIPLIER = 1.5f;
 static float s_fForwardRunDelay = 0.2f;
 static float s_fForwardRunTimer = 0.2f;
+float CCREATURE_SUPERRUN_MULTIPLIER = 1.5f;
 // The style whose moves 200 to 202 keep the direction of the creature
 #define STYLE_WITHOUT_REORIENT  5
 void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);

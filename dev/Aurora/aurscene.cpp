@@ -44,10 +44,7 @@ extern int g_nRenderedTriangles;
 extern int g_nRenderedParts;
 extern int g_nRenderedVertices;
 
-int Scene::geomFadeEnabled = 1;
 float Scene::binsize;
-static bool g_bRimLightFadeEnabled = true;
-int enableshadowblur = 1;
 static bool g_bLogBuckets = false;
 const int hitcheckflare = 1;
 Scene* currentscene = 0;
@@ -117,6 +114,9 @@ int (*AurGetResourceImageFileState)(char*) = NoResourceImageFile;
 int (*AurResourceImageFileExists)(char*) = NoResourceImageFile;
 unsigned int (*AurGetResourceImageFileSize)(char*) = NoResourceImageFileSize;
 }
+int Scene::geomFadeEnabled = 1;
+static bool g_bRimLightFadeEnabled = true;
+int enableshadowblur = 1;
 // PC 0x005E52A0
 void Scene::EnableAnimations()
 {

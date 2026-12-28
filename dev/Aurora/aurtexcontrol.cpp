@@ -15,7 +15,6 @@ int Parse(char* sText, int& nValue);
 int Parse(char* sValue, float& fValue);
 int Parse(char* sValue, bool& bValue);
 int rint(float fValue);
-int enablerandomimpulses = 1;
 const int filterwater = 1;
 const int lowqualityblur2 = 1;
 const int lowqualityblur = 0;
@@ -31,6 +30,7 @@ const float PERLIN_SPEED = 4.0f;
 const float TEXTURE_MAX_DELTA_T = 1.0e10f;
 const float WATER_MAX_DELTA_T = 0.04f;
 float TextureController::externalspeed = 1.0f;
+int enablerandomimpulses = 1;
 
 const float WATER_FORCE_SCALE = 1.0f;
 const float WATER_DAMPING = 0.025f;

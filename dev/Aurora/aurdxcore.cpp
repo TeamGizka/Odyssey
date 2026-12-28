@@ -57,8 +57,6 @@ float g_afConvolutionWeights[28] =
 };
 // The inverse of the brighten curves in the gamma ramp: 0 never, 1 when the largest error allows it, 2 always
 int g_nInverseBrightenMode = 0;
-int g_nInverseBrightenTolerance = 2;
-float D3DRender::cm_fBrightenFadeTime = 1.0f;
 extern float DeltaT;
 int visualizepass6 = 1;
 bool D3DRender::cm_bEnableFlash = false;
@@ -120,6 +118,81 @@ IDirect3DPixelShader9* g_pFullScreenShadowShader = 0;
 IDirect3DPixelShader9* g_pDepthOfFieldShader64Shader = 0;
 IDirect3DPixelShader9* g_pDepthOfFieldShader256Shader = 0;
 unsigned char* g_pProcessedTexDataOveride = NULL;
+float D3DRender::cm_fGamma = 1.0f;
+float D3DRender::cm_fBrightenFadeTime = 1.0f;
+DWORD D3DRender::cm_nPrevStencilFail = D3DSTENCILOP_KEEP;
+DWORD D3DRender::cm_nPrevStencilZFail = D3DSTENCILOP_KEEP;
+DWORD D3DRender::cm_nPrevStencilPass = D3DSTENCILOP_KEEP;
+int D3DRender::cm_nLastUsedVertexBuffer = -1;
+unsigned int D3DRender::m_nQuadIndexToken = D3DRender::INVALID_POOL;
+int g_nInverseBrightenTolerance = 2;
+float D3DRender::cm_fViewPortScaleX = 1.0f;
+float D3DRender::cm_fViewPortScaleY = 1.0f;
+// The pixel shader files, each with the version for shader model 1.1 cards
+PixelShaderLoad D3DRender::PSLoad[NUM_PIXEL_SHADER_FILES] =
+{
+    { "shaderpc\\Passv0.pso", "shaderpc\\Passv0.pso", &g_pPassv0Shader },
+    { "shaderpc\\Passv1.pso", "shaderpc\\Passv1.pso", &g_pPassv1Shader },
+    { "shaderpc\\Passt0.pso", "shaderpc\\Passt0.pso", &g_pPasst0Shader },
+    { "shaderpc\\Passt1.pso", "shaderpc\\Passt1.pso", &g_pPasst1Shader },
+    { "shaderpc\\Passt2.pso", "shaderpc\\Passt2.pso", &g_pPasst2Shader },
+    { "shaderpc\\Passt3.pso", "shaderpc\\Passt3.pso", &g_pPasst3Shader },
+    { "shaderpc\\Pass0coord.pso", "shaderpc\\Pass0coord.pso", &g_pPass0coordShader },
+    { "shaderpc\\Pass1coord.pso", "shaderpc\\Pass1coord.pso", &g_pPass1coordShader },
+    { "shaderpc\\Pass2coord.pso", "shaderpc\\Pass2coord.pso", &g_pPass2coordShader },
+    { "shaderpc\\Pass3coord.pso", "shaderpc\\Pass3coord.pso", &g_pPass3coordShader },
+    { "shaderpc\\Decal.pso", "shaderpc\\Decal.pso", &g_pDecalShader },
+    { "shaderpc\\TintedDecal.pso", "shaderpc\\TintedDecal.pso", &g_pTintedDecalShader },
+    { "shaderpc\\TintedDecalAlphaTex.pso", "shaderpc\\TintedDecalAlphaTex.pso", &g_pTintedDecalAlphaTexShader },
+    { "shaderpc\\DecalRimLightTintMask.pso", "shaderpc\\DecalRimLightTintMask.pso", &g_pDecalRimLightTintMaskShader },
+    { "shaderpc\\DecalAlpha4.pso", "shaderpc\\DecalAlpha4.pso", &g_pDecalAlpha4Shader },
+    { "shaderpc\\Decal4.pso", "shaderpc\\Decal4.pso", &g_pDecal4Shader },
+    { "shaderpc\\Decal3.pso", "shaderpc\\Decal3.pso", &g_pDecal3Shader },
+    { "shaderpc\\Fog.pso", "shaderpc\\Fog.pso", &g_pFogShader },
+    { "shaderpc\\Env.pso", "shaderpc\\Env.pso", &g_pEnvShader },
+    { "shaderpc\\BumpedDecal.pso", "shaderpc\\BumpedDecal1_1.pso", &g_pBumpedDecalShader },
+    { "shaderpc\\BumpedIrradiance.pso", "shaderpc\\BumpedIrradiance.pso", &g_pBumpedIrradianceShader },
+    { "shaderpc\\BumpedDecalOnly.pso", "shaderpc\\BumpedDecalOnly.pso", &g_pBumpedDecalOnlyShader },
+    { "shaderpc\\IrradianceSphereMap.pso", "shaderpc\\IrradianceSphereMap1_1.pso", &g_pIrradianceSphereMapShader },
+    { "shaderpc\\IrradianceVertexAlpha.pso", "shaderpc\\IrradianceVertexAlpha1_1.pso", &g_pIrradianceVertexAlphaShader },
+    { "shaderpc\\IrradianceSphereMapLight.pso", "shaderpc\\IrradianceSphereMapLight1_1.pso", &g_pIrradianceSphereMapLightShader },
+    { "shaderpc\\IrradianceSphereMapColor.pso", "shaderpc\\IrradianceSphereMapColor1_1.pso", &g_pIrradianceSphereMapColorShader },
+    { "shaderpc\\GlazeDecalRimLight.pso", "shaderpc\\GlazeDecalRimLight.pso", &g_pGlazeDecalRimLightShader },
+    { "shaderpc\\GlazeLightmapDecal.pso", "shaderpc\\GlazeLightmapDecal.pso", &g_pGlazeLightmapDecalShader },
+    { "shaderpc\\GlazeColorDecal.pso", "shaderpc\\GlazeColorDecal.pso", &g_pGlazeColorDecalShader },
+    { "shaderpc\\LightMap.pso", "shaderpc\\LightMap.pso", &g_pLightMapShader },
+    { "shaderpc\\DecalColor.pso", "shaderpc\\DecalColor.pso", &g_pDecalColorShader },
+    { "shaderpc\\DecalRimLight.pso", "shaderpc\\DecalRimLight.pso", &g_pDecalRimLightShader },
+    { "shaderpc\\LightMapOnly.pso", "shaderpc\\LightMapOnly.pso", &g_pLightMapOnlyShader },
+    { "shaderpc\\ColorOnly.pso", "shaderpc\\ColorOnly.pso", &g_pColorOnlyShader },
+    { "shaderpc\\BumpyShiny.pso", "shaderpc\\BumpyShiny.pso", &g_pBumpyShinyShader },
+    { "shaderpc\\BumpShinyUnlit.pso", "shaderpc\\BumpShinyUnlit.pso", &g_pBumpShinyUnlitShader },
+    { "shaderpc\\BumpyShinyOcean.pso", "shaderpc\\BumpyShinyOcean.pso", &g_pBumpyShinyOceanShader },
+    { "shaderpc\\PerPixelFlare.pso", "shaderpc\\PerPixelFlare.pso", &g_pPerPixelFlareShader },
+    { "shaderpc\\FilmNoise.pso", "shaderpc\\FilmNoise.pso", &g_pFilmNoiseShader },
+    { "shaderpc\\Accumulation.pso", "shaderpc\\Accumulation.pso", &g_pAccumulationShader },
+    { "shaderpc\\ShockDistortion.pso", "shaderpc\\ShockDistortion.pso", &g_pShockDistortionShader },
+    { "shaderpc\\Saturation.pso", "shaderpc\\Saturation1_1.pso", &g_pSaturationShader },
+    { "shaderpc\\SingleSaturation.pso", "shaderpc\\SingleSaturation.pso", &g_pSingleSaturationShader },
+    { "shaderpc\\Overbrighten.pso", "shaderpc\\Overbrighten.pso", &g_pOverbrightenShader },
+    { "shaderpc\\Blur.pso", "shaderpc\\Blur.pso", &g_pBlurShader },
+    { "shaderpc\\OverlayLM.pso", "shaderpc\\OverlayLM.pso", &g_pOverlayLMShader },
+    { "shaderpc\\OverlayColor.pso", "shaderpc\\OverlayColor.pso", &g_pOverlayColorShader },
+    { "shaderpc\\RimLight.pso", "shaderpc\\RimLight.pso", &g_pRimLightShader },
+    { "shaderpc\\Fabric.pso", "shaderpc\\Fabric.pso", &g_pFabricShader },
+    { "shaderpc\\FabricLight.pso", "shaderpc\\FabricLight.pso", &g_pFabricLightShader },
+    { "shaderpc\\FabricColor.pso", "shaderpc\\FabricColor.pso", &g_pFabricColorShader },
+    { "shaderpc\\FresnelLight.pso", "shaderpc\\FresnelLight.pso", &g_pFresnelLightShader },
+    { "shaderpc\\FresnelColor.pso", "shaderpc\\FresnelColor.pso", &g_pFresnelColorShader },
+    { "shaderpc\\FullScreenShadow.pso", "shaderpc\\FullScreenShadow.pso", &g_pFullScreenShadowShader },
+    { "shaderpc\\DepthOfFieldShader64.pso", "shaderpc\\DepthOfFieldShader64.pso", &g_pDepthOfFieldShader64Shader },
+    { "shaderpc\\DepthOfFieldShader256.pso", "shaderpc\\DepthOfFieldShader256.pso", &g_pDepthOfFieldShader256Shader }
+};
+bool D3DRender::cm_bInitSpeedBlur = true;
+float CAurRenderOptions::m_fAccumulationRatio = 0.75f;
+Aurora::AuroraBlendModes D3DRender::cm_nPrevSrcBlendMode = (Aurora::AuroraBlendModes)-1;
+Aurora::AuroraBlendModes D3DRender::cm_nPrevDstBlendMode = (Aurora::AuroraBlendModes)-1;
+unsigned long D3DRender::cm_dwCurrentTransformState = Aurora::TRANSFORM_MODELVIEW;
 char* PVR_ConvertTwiddledToBMP8(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps);
 unsigned short* PVR_ConvertTwiddledToBMP16(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps);
 unsigned int* PVR_ConvertTwiddledToBMP32(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps);
@@ -133,7 +206,6 @@ unsigned int* PVR_ConvertTwiddledToBMP32(unsigned int nWidth, unsigned int nHeig
 IDirect3DDevice9* D3DRender::cm_lpd3dDevice = 0;
 CAurTexture* D3DRender::m_pShockDistortionTexture = 0;
 CAurTexture* D3DRender::m_pAccumulationMaskTexture = 0;
-int D3DRender::cm_nResetAliasingMode = 1;
 int D3DRender::cm_nAliasingMode = 0;
 IDirect3DTexture9* D3DRender::cm_FrameBufTargetTexture = 0;
 IDirect3DTexture9* D3DRender::cm_LowResFrameBufTargetTexture = 0;
@@ -150,9 +222,7 @@ IDirect3DVertexBuffer9* D3DRender::lpVbVTC = 0;
 IDirect3DVertexBuffer9* D3DRender::lpVbVT = 0;
 D3DMULTISAMPLE_TYPE D3DRender::cm_nMultiSampleType = D3DMULTISAMPLE_NONE;
 List<AuroraShaderObject*> D3DRender::cm_listShaderObjects;
-bool D3DRender::cm_bPixelFlareThreshholdDirty = true;
 D3DVIEWPORT9 D3DRender::cm_D3DViewPort;
-int D3DRender::cm_nLastUsedVertexBuffer = -1;
 ID3DXMatrixStack* D3DRender::cm_pProjectionStack = 0;
 ID3DXMatrixStack* D3DRender::cm_pViewStack = 0;
 ID3DXMatrixStack* D3DRender::cm_pWorldStack = 0;
@@ -1407,76 +1477,6 @@ void D3DRender::InitializeTextureInfo(TextureInfo* pInfo, const CAurTexture* pTe
     SetTextureParameteri(nTarget, Aurora::TEXPARAM_MIN_FILTER, pInfo->m_nMinFilter);
     SetTextureParameteri(nTarget, Aurora::TEXPARAM_MAG_FILTER, pInfo->m_nMagFilter);
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -14855,13 +14855,7 @@ int totalvertexpool;
 int totalvertexpool4k;
 int totalindexpool;
 int totalindexpool4;
-Aurora::AuroraBlendModes D3DRender::cm_nPrevSrcBlendMode = (Aurora::AuroraBlendModes)-1;
-Aurora::AuroraBlendModes D3DRender::cm_nPrevDstBlendMode = (Aurora::AuroraBlendModes)-1;
-DWORD D3DRender::cm_nPrevStencilFail = D3DSTENCILOP_KEEP;
-DWORD D3DRender::cm_nPrevStencilZFail = D3DSTENCILOP_KEEP;
-DWORD D3DRender::cm_nPrevStencilPass = D3DSTENCILOP_KEEP;
 D3DCOLORVALUE D3DRender::cm_matDiffuseColor;
-unsigned int D3DRender::m_nQuadIndexToken = D3DRender::INVALID_POOL;
 unsigned short D3DRender::cm_nRenderBits;
 unsigned char* D3DRender::cm_pRedBrightenCurveOld = 0;
 unsigned char* D3DRender::cm_pGreenBrightenCurveOld = 0;
@@ -14873,8 +14867,6 @@ IDirect3DTexture9* D3DRender::cm_pBrightenRedTexture = 0;
 IDirect3DTexture9* D3DRender::cm_pBrightenGreenTexture = 0;
 IDirect3DTexture9* D3DRender::cm_pBrightenBlueTexture = 0;
 CAurTexture* D3DRender::m_pFilmNoiseTexture = 0;
-float CAurRenderOptions::m_fAccumulationRatio = 0.75f;
-unsigned long D3DRender::cm_dwCurrentTransformState = Aurora::TRANSFORM_MODELVIEW;
 // The pixel shaders of the first version of the PC renderer; the game loads the compiled files of shaderpc in their place.
 char cPassv0PS[] =
     "ps_1_1\n"
@@ -15390,6 +15382,7 @@ char cDepthOfFieldShader256PS[] =
     "mul_x4 r1.a, r1.a, 1-r1.a\n"
     "mov_x4 r1.a, r1.a\n";
 float D3DRender::cm_fPixelFlareThreshhold[4] = { 0.92f, 0.85f, 0.85f, 2.0f };
+bool D3DRender::cm_bPixelFlareThreshholdDirty = true;
 Vector D3DRender::m_vSaturation0Multiplier(1.0f, 1.0f, 1.0f);
 Vector D3DRender::m_vSaturation1Multiplier(1.0f, 1.0f, 1.0f);
 float D3DRender::m_fSaturation0 = 0.0f;
@@ -15398,16 +15391,13 @@ float D3DRender::cm_fDepthOfFieldFocusCenter = 5.0f;
 float D3DRender::cm_fDepthOfFieldFocusWidth = 1.0f;
 int D3DRender::cm_nDepthOfFieldFuzzyness = 2;
 int doframebuffer = 1;
-bool D3DRender::cm_bInitSpeedBlur = true;
-float D3DRender::cm_fGamma = 1.0f;
+int D3DRender::cm_nResetAliasingMode = 1;
 float D3DRender::cm_fBrightenFadeTimeLeft = 0.0f;
 unsigned char D3DRender::cm_rgRedBrightenCurve[256];
 unsigned char D3DRender::cm_rgGreenBrightenCurve[256];
 unsigned char D3DRender::cm_rgBlueBrightenCurve[256];
 int D3DRender::cm_bProgramLoaded = 0;
 bool D3DRender::cm_bBrightenUseGamma = false;
-float D3DRender::cm_fViewPortScaleX = 1.0f;
-float D3DRender::cm_fViewPortScaleY = 1.0f;
 void D3DRender::OnViewPortChanged()
 {
 }
@@ -15458,66 +15448,6 @@ bool D3DRender::m_bSpeedBlurEnabled = false;
 bool D3DRender::m_bSaturationEnabled = false;
 bool D3DRender::m_bScanNoiseEnabled = false;
 bool D3DRender::m_bDepthOfFieldEnabled = false;
-// The pixel shader files, each with the version for shader model 1.1 cards
-PixelShaderLoad D3DRender::PSLoad[NUM_PIXEL_SHADER_FILES] =
-{
-    { "shaderpc\\Passv0.pso", "shaderpc\\Passv0.pso", &g_pPassv0Shader },
-    { "shaderpc\\Passv1.pso", "shaderpc\\Passv1.pso", &g_pPassv1Shader },
-    { "shaderpc\\Passt0.pso", "shaderpc\\Passt0.pso", &g_pPasst0Shader },
-    { "shaderpc\\Passt1.pso", "shaderpc\\Passt1.pso", &g_pPasst1Shader },
-    { "shaderpc\\Passt2.pso", "shaderpc\\Passt2.pso", &g_pPasst2Shader },
-    { "shaderpc\\Passt3.pso", "shaderpc\\Passt3.pso", &g_pPasst3Shader },
-    { "shaderpc\\Pass0coord.pso", "shaderpc\\Pass0coord.pso", &g_pPass0coordShader },
-    { "shaderpc\\Pass1coord.pso", "shaderpc\\Pass1coord.pso", &g_pPass1coordShader },
-    { "shaderpc\\Pass2coord.pso", "shaderpc\\Pass2coord.pso", &g_pPass2coordShader },
-    { "shaderpc\\Pass3coord.pso", "shaderpc\\Pass3coord.pso", &g_pPass3coordShader },
-    { "shaderpc\\Decal.pso", "shaderpc\\Decal.pso", &g_pDecalShader },
-    { "shaderpc\\TintedDecal.pso", "shaderpc\\TintedDecal.pso", &g_pTintedDecalShader },
-    { "shaderpc\\TintedDecalAlphaTex.pso", "shaderpc\\TintedDecalAlphaTex.pso", &g_pTintedDecalAlphaTexShader },
-    { "shaderpc\\DecalRimLightTintMask.pso", "shaderpc\\DecalRimLightTintMask.pso", &g_pDecalRimLightTintMaskShader },
-    { "shaderpc\\DecalAlpha4.pso", "shaderpc\\DecalAlpha4.pso", &g_pDecalAlpha4Shader },
-    { "shaderpc\\Decal4.pso", "shaderpc\\Decal4.pso", &g_pDecal4Shader },
-    { "shaderpc\\Decal3.pso", "shaderpc\\Decal3.pso", &g_pDecal3Shader },
-    { "shaderpc\\Fog.pso", "shaderpc\\Fog.pso", &g_pFogShader },
-    { "shaderpc\\Env.pso", "shaderpc\\Env.pso", &g_pEnvShader },
-    { "shaderpc\\BumpedDecal.pso", "shaderpc\\BumpedDecal1_1.pso", &g_pBumpedDecalShader },
-    { "shaderpc\\BumpedIrradiance.pso", "shaderpc\\BumpedIrradiance.pso", &g_pBumpedIrradianceShader },
-    { "shaderpc\\BumpedDecalOnly.pso", "shaderpc\\BumpedDecalOnly.pso", &g_pBumpedDecalOnlyShader },
-    { "shaderpc\\IrradianceSphereMap.pso", "shaderpc\\IrradianceSphereMap1_1.pso", &g_pIrradianceSphereMapShader },
-    { "shaderpc\\IrradianceVertexAlpha.pso", "shaderpc\\IrradianceVertexAlpha1_1.pso", &g_pIrradianceVertexAlphaShader },
-    { "shaderpc\\IrradianceSphereMapLight.pso", "shaderpc\\IrradianceSphereMapLight1_1.pso", &g_pIrradianceSphereMapLightShader },
-    { "shaderpc\\IrradianceSphereMapColor.pso", "shaderpc\\IrradianceSphereMapColor1_1.pso", &g_pIrradianceSphereMapColorShader },
-    { "shaderpc\\GlazeDecalRimLight.pso", "shaderpc\\GlazeDecalRimLight.pso", &g_pGlazeDecalRimLightShader },
-    { "shaderpc\\GlazeLightmapDecal.pso", "shaderpc\\GlazeLightmapDecal.pso", &g_pGlazeLightmapDecalShader },
-    { "shaderpc\\GlazeColorDecal.pso", "shaderpc\\GlazeColorDecal.pso", &g_pGlazeColorDecalShader },
-    { "shaderpc\\LightMap.pso", "shaderpc\\LightMap.pso", &g_pLightMapShader },
-    { "shaderpc\\DecalColor.pso", "shaderpc\\DecalColor.pso", &g_pDecalColorShader },
-    { "shaderpc\\DecalRimLight.pso", "shaderpc\\DecalRimLight.pso", &g_pDecalRimLightShader },
-    { "shaderpc\\LightMapOnly.pso", "shaderpc\\LightMapOnly.pso", &g_pLightMapOnlyShader },
-    { "shaderpc\\ColorOnly.pso", "shaderpc\\ColorOnly.pso", &g_pColorOnlyShader },
-    { "shaderpc\\BumpyShiny.pso", "shaderpc\\BumpyShiny.pso", &g_pBumpyShinyShader },
-    { "shaderpc\\BumpShinyUnlit.pso", "shaderpc\\BumpShinyUnlit.pso", &g_pBumpShinyUnlitShader },
-    { "shaderpc\\BumpyShinyOcean.pso", "shaderpc\\BumpyShinyOcean.pso", &g_pBumpyShinyOceanShader },
-    { "shaderpc\\PerPixelFlare.pso", "shaderpc\\PerPixelFlare.pso", &g_pPerPixelFlareShader },
-    { "shaderpc\\FilmNoise.pso", "shaderpc\\FilmNoise.pso", &g_pFilmNoiseShader },
-    { "shaderpc\\Accumulation.pso", "shaderpc\\Accumulation.pso", &g_pAccumulationShader },
-    { "shaderpc\\ShockDistortion.pso", "shaderpc\\ShockDistortion.pso", &g_pShockDistortionShader },
-    { "shaderpc\\Saturation.pso", "shaderpc\\Saturation1_1.pso", &g_pSaturationShader },
-    { "shaderpc\\SingleSaturation.pso", "shaderpc\\SingleSaturation.pso", &g_pSingleSaturationShader },
-    { "shaderpc\\Overbrighten.pso", "shaderpc\\Overbrighten.pso", &g_pOverbrightenShader },
-    { "shaderpc\\Blur.pso", "shaderpc\\Blur.pso", &g_pBlurShader },
-    { "shaderpc\\OverlayLM.pso", "shaderpc\\OverlayLM.pso", &g_pOverlayLMShader },
-    { "shaderpc\\OverlayColor.pso", "shaderpc\\OverlayColor.pso", &g_pOverlayColorShader },
-    { "shaderpc\\RimLight.pso", "shaderpc\\RimLight.pso", &g_pRimLightShader },
-    { "shaderpc\\Fabric.pso", "shaderpc\\Fabric.pso", &g_pFabricShader },
-    { "shaderpc\\FabricLight.pso", "shaderpc\\FabricLight.pso", &g_pFabricLightShader },
-    { "shaderpc\\FabricColor.pso", "shaderpc\\FabricColor.pso", &g_pFabricColorShader },
-    { "shaderpc\\FresnelLight.pso", "shaderpc\\FresnelLight.pso", &g_pFresnelLightShader },
-    { "shaderpc\\FresnelColor.pso", "shaderpc\\FresnelColor.pso", &g_pFresnelColorShader },
-    { "shaderpc\\FullScreenShadow.pso", "shaderpc\\FullScreenShadow.pso", &g_pFullScreenShadowShader },
-    { "shaderpc\\DepthOfFieldShader64.pso", "shaderpc\\DepthOfFieldShader64.pso", &g_pDepthOfFieldShader64Shader },
-    { "shaderpc\\DepthOfFieldShader256.pso", "shaderpc\\DepthOfFieldShader256.pso", &g_pDepthOfFieldShader256Shader }
-};
 void D3DRender::BeginFrameBufferModifications()
 {
 }
