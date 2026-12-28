@@ -174,11 +174,11 @@ int CArtPlaceableMesh::LoadMesh()
         }
         if (pRes->Demand())
         {
-            CResWOK* pMesh = (CResWOK*)g_pExoResMan->GetResObject(m_cResRef, RESTYPE_PWK);
+            CResMDL* pMesh = (CResMDL*)g_pExoResMan->GetResObject(m_cResRef, RESTYPE_PWK);
             EXOASSERT(pMesh != NULL);
             if (pMesh->Demand())
             {
-                bLoaded = cParser.LoadMeshText(this, pMesh->GetWOKDataPtr(), pMesh->GetWOKSize());
+                bLoaded = cParser.LoadMeshText(this, pMesh->GetMDLDataPtr(), pMesh->GetMDLSize());
                 pMesh->Release();
             }
             if (!g_pExoResMan->ReleaseResObject(pMesh))

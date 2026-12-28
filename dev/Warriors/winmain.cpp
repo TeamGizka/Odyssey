@@ -151,7 +151,7 @@ void UpdateScreen(int bClear, int bPresent)
         {
             if (!bClear)
                 AurMakeCurrent();
-            LtiDebug_CheckMemory();
+            AurStringsClearBuffer();
             if (!bClear)
             {
                 D3DRender::Clear(CLEAR_ALL);
@@ -168,7 +168,7 @@ void UpdateScreen(int bClear, int bPresent)
                 g_pAppBase->GetGuiManager()->GetPanel(PANEL_STATIC)->Draw(DeltaT);
             AurGUIStopLayer();
             AurRenderStrings();
-            LtiDebug_CheckMemory();
+            AurStringsRenderBuffer();
             D3DRender::EndScene(TRUE);
             if (g_pAppBase->m_bThreadedMovie == 0 || CExoMoviePlayer::m_bRenderedFrame != 0)
                 D3DRender::SwapBuffers(NULL);
