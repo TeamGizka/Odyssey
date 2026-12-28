@@ -1332,14 +1332,14 @@ CProjectile* CObjectStorage::CreateDynamicProjectile()
 CGameObject* CObjectStorage::GetGameObject(const CObjectId& oid)
 {
     CGameObject* pObject;
-    if (GetGameObject(oid, &pObject) == RC_SUCCESS)
+    unsigned char nResult = GetGameObject(oid, &pObject);
+    if (nResult == RC_SUCCESS)
     {
         return pObject;
     }
     return NULL;
 }
 
-//
 //
 //
 //
@@ -1583,6 +1583,850 @@ BOOL CObjectStorage::LoadAreaSave(CResGFF* pRes, const CExoString& sArea)
     return TRUE;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00461970
 CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const Vector& vPosition, float fRange, int& nCurrent, float fHeight, CObjectId oidExclude, int bPrevious)
 {
@@ -1591,10 +2435,10 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
     CObjectId aCreatures[MAX_SELECTABLE_OBJECTS];
     CObjectId aPlaceables[MAX_SELECTABLE_OBJECTS];
     CArea* pArea = g_pAppBase->GetCampaign() ? g_pAppBase->GetCampaign()->GetActiveArea() : NULL;
+    int nCreatures = 0;
+    int nPlaceables = 0;
     Vector vCenter = vPosition;
     vCenter.m_fZ += fHeight;
-    int nPlaceables = 0;
-    int nCreatures = 0;
     float aCreatureDistances[MAX_SELECTABLE_OBJECTS + 1];
     float aPlaceableDistances[MAX_SELECTABLE_OBJECTS + 1];
     CObjectId aNearest[OBJECTSTORAGE_MAX_NEAREST];
@@ -1628,7 +2472,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
         {
             CGameObject* pObject;
             oid = aNearest[i];
-            if (oid != CObjectId::INVALID_OID && GetGameObject(oid, &pObject) == RC_SUCCESS && pObject && pObject->GetPositional() && !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)))
+            if (aNearest[i] != CObjectId::INVALID_OID && GetGameObject(oid, &pObject) == RC_SUCCESS && pObject && pObject->GetPositional() && !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)))
             {
                 Vector vPlaceable;
                 CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
@@ -1663,18 +2507,17 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
     int nPlaceable = 0;
     while (nTotal < MAX_SELECTABLE_OBJECTS)
     {
-        CObjectId oid;
         float fDistance;
         if (nCreature < nCreatures && aCreatureDistances[nCreature] <= aPlaceableDistances[nPlaceable])
         {
+            aAngles[nTotal].m_oid = aCreatures[nCreature];
             fDistance = aCreatureDistances[nCreature];
-            oid = aCreatures[nCreature];
             nCreature++;
         }
         else if (nPlaceable < nPlaceables)
         {
+            aAngles[nTotal].m_oid = aPlaceables[nPlaceable];
             fDistance = aPlaceableDistances[nPlaceable];
-            oid = aPlaceables[nPlaceable];
             nPlaceable++;
         }
         else
@@ -1682,7 +2525,6 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
             break;
         }
 
-        aAngles[nTotal].m_oid = oid;
         CGameObject* pObject = GetGameObject(aAngles[nTotal].m_oid);
         EXOASSERT(pObject);
         if (pObject->AsCArtPlaceable())
@@ -1708,8 +2550,42 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
         aAngles[nTotal].m_fDistance = sqrtf(fDistance);
         nTotal++;
     }
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
     qsort(aAngles, nTotal, sizeof(COIdAngle), COIdAngle::Compare);
 
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
     // The object closest to the facing is where the count starts
     float fBest = 10000000.0f;
     int nBest = 0;
@@ -1742,11 +2618,11 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
         {
             nIndex += nTotal;
         }
-        int nStart = nIndex;
-        int nFound = -1;
         CWalkHitInfo cHitInfo;
         cHitInfo.m_bIgnoreHeight = TRUE;
         cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_NOT_DRIVABLE;
+        int nStart = nIndex;
+        int nFound = -1;
         do
         {
             CGameObject* pObject = GetGameObject(aAngles[nIndex].m_oid);
@@ -1755,10 +2631,13 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
             if (pObject->AsCCreature())
             {
                 cHitInfo.Clear();
+                cHitInfo.m_bIgnoreHeight = FALSE;
                 cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_LINE_OF_SIGHT;
                 vObject = pObject->AsCCreature()->GetPosition();
                 vObject.m_fZ += fHeight;
-                bClear = pArea->TestDirectLine(vCenter, vObject, 0.1f, 2.0f, &cHitInfo, oidExclude, TRUE) == TRUE;
+                bClear = pArea->TestDirectLine(vCenter, vObject,
+                    0.1f, 2.0f,
+                    &cHitInfo, oidExclude, TRUE) == TRUE;
             }
             else
             {
