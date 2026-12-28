@@ -120,7 +120,7 @@ extern bool g_bLeavingCombat;
 #define MAX_OVERRIDE_MATERIAL           5
 #define SAFE_LOCATION_RANGE             1000.0f
 #define HEIGHT_INVALID                  -9.0f
-static void SetVector(Vector& vResult, const float& fX, const float& fY, const float& fZ) { vResult.m_fX = fX; vResult.m_fY = fY; vResult.m_fZ = fZ; }
+//
 // The parts of a creature model with a material of their own
 #define LOCAL_MATERIAL_BODY             0
 #define LOCAL_MATERIAL_HEAD             1
