@@ -90,7 +90,7 @@ const int CSWCCreature::MODE_DEFAULT = 0;
 const int CSWCCreature::MODE_SWDRIVE = 1;
 const int CSWCCreature::MODE_SWCOMBAT = 2;
 
-float g_fEmoteIconHeight = 2.56f;
+float pathfindingbinarysearchdraglimit = 2.56f;
 
 short g_aMeleeCriticalWield2[3] = { 113, 392, 393 };
 short g_aMeleeFlurryWield2[3] = { 114, 394, 395 };

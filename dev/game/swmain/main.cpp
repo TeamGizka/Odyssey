@@ -126,7 +126,7 @@ BOOL g_bKillFocusWorked = TRUE;
 BOOL g_bInReInitAurora = FALSE;
 CConsoleState g_cConsole = {0};
 DWORD g_nWindowDeactivationTickCount = 0;
-BOOL g_bHeadLightEnabled = FALSE;
+int glenablelight0 = 0;
 int g_fullScreenDesired = 0;
 #ifdef _XBOX
 int g_nScreenWidth = 640;
@@ -800,7 +800,7 @@ void UpdateScreen(float fElapsed, BOOL bRunWorld, BOOL bSkipRender)  // Xbox 0x0
     if (!bSkipRender)
     {
         GLRender::Clear(3);
-        if (g_bHeadLightEnabled)
+        if (glenablelight0)
             AurEnableHeadLight();
         else
             AurDisableHeadLight();
@@ -857,7 +857,7 @@ void UpdateScreen(float fElapsed, BOOL bRunWorld, BOOL bSkipRender)  // PC 0x004
     {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT |
                 GL_STENCIL_BUFFER_BIT);
-        if (g_bHeadLightEnabled)
+        if (glenablelight0)
             AurEnableHeadLight();
         else
             AurDisableHeadLight();
@@ -2169,7 +2169,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
             if (!g_pAppManager->GetClientExoApp()->IsMoviePlaying())
                 glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT |
                         GL_STENCIL_BUFFER_BIT);
-            if (g_bHeadLightEnabled)
+            if (glenablelight0)
                 AurEnableHeadLight();
             else
                 AurDisableHeadLight();
@@ -2787,7 +2787,7 @@ int main()  // Xbox 0x00012560
                          g_nReInitializing == 2);
 
         GLRender::Clear(3);
-        if (g_bHeadLightEnabled)
+        if (glenablelight0)
             AurEnableHeadLight();
         else
             AurDisableHeadLight();

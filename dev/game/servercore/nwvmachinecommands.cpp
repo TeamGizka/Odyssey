@@ -72,7 +72,11 @@ static inline void DeleteMessageData(CSWCCMessageData* pData)
 }
 
 int g_nRunScriptVar = 0;
+#ifdef _XBOX
+BOOL bDisableScriptLogging = TRUE;
+#else
 BOOL bDisableScriptLogging = FALSE;
+#endif
 BOOL bShipBuild = FALSE;
 int CSWVirtualMachineCommands::ExecuteCommandExploreAreaForPlayer(int, int)  // PC 0x0040A2D0 GOG 0x0040A2A0 Xbox 0x00244220
 {

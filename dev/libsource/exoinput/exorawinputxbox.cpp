@@ -11,7 +11,7 @@ void AurPersistDisplay();
 void ExoXboxLaunch(KOTOR_LAUNCH_DATA* pParams, const char* pszModuleName);
 
 float g_fDeadzonePreCalibration = 0.5f;
-float g_fDeadzonePostCalibration = 0.2f;
+float g_fDeadzonePostCalibration = 0.21f;
 float g_fDeadzoneCalibrationDetect = 0.95f;
 
 CExoDeviceBuffer::CExoDeviceBuffer()  // Xbox 0x0021F750

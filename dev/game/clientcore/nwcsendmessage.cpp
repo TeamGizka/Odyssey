@@ -17,7 +17,7 @@
 
 char cheatreturnvalue[256];
 
-static BOOL s_bPlayAnimByIndex = TRUE;
+int enableqanimgamesys = 1;
 CExoString g_returnCode;
 
 int equal(const Vector& vA, const Vector& vB);
@@ -2737,7 +2737,7 @@ char* playanim(char* szArgs)
         return "Failure";
     }
     strlwr(szAnimation);
-    if (s_bPlayAnimByIndex)
+    if (enableqanimgamesys)
     {
         unsigned short nAnimation = 0;
         unsigned short i;

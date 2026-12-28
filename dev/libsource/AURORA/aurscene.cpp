@@ -3961,9 +3961,9 @@ char* enabletransparentcharacters(char* sArguments)
 {
     float fAlpha = 0.5f;
     sscanf(sArguments, "%f", &fAlpha);
-    for (int i = 0; i < gobs.m_nCount; i++)
+    for (int i = 0; i < gobbucket.m_nCount; i++)
     {
-        Gob* pGob = gobs.m_pList[i];
+        Gob* pGob = gobbucket.m_pList[i];
         char bCharacter = ((GobModel*)pGob->m_pModel)->m_bCharacter;
         if (bCharacter)
             pGob->SetColorShifting(Vector(1.0f, 1.0f, 1.0f), fAlpha, 1);
@@ -3974,9 +3974,9 @@ char* enabletransparentcharacters(char* sArguments)
 // Dead code: not in the PC executable
 char* disabletransparentcharacters(char* sArguments)
 {
-    for (int i = 0; i < gobs.m_nCount; i++)
+    for (int i = 0; i < gobbucket.m_nCount; i++)
     {
-        Gob* pGob = gobs.m_pList[i];
+        Gob* pGob = gobbucket.m_pList[i];
         char bCharacter = ((GobModel*)pGob->m_pModel)->m_bCharacter;
         if (bCharacter)
             pGob->SetColorShifting(Vector(1.0f, 1.0f, 1.0f), 1.0f, 1);
