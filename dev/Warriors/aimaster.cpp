@@ -237,31 +237,6 @@ void CAIMaster::UpdateState()
     }
 }
 
-// PC 0x00401290
-CAIVariantData::CAIVariantData()
-{
-    m_nDataType = AIVARIANT_TYPE_NULL;
-    m_pData = NULL;
-}
-
-// PC 0x004022E0
-BOOL CAIMaster::GetPendingEvent(unsigned long* pCalendarDay, unsigned long* pTimeOfDay, CObjectId* pCaller, CObjectId* pObject, unsigned long* pEventId, CAIVariantData* pData)
-{
-    if (m_lEvents.m_pHead == NULL)
-    {
-        return FALSE;
-    }
-    CAIEventNode* pNode = (CAIEventNode*)m_lEvents.RemoveHead();
-    *pCalendarDay = pNode->m_nCalendarDay;
-    *pTimeOfDay = pNode->m_nTimeOfDay;
-    *pCaller = pNode->m_oidCaller;
-    *pObject = pNode->m_oidObject;
-    *pEventId = pNode->m_nEventId;
-    *pData = pNode->ReleaseVarData();
-    delete pNode;
-    return TRUE;
-}
-
 // PC 0x004012A0
 CAIVariantData::~CAIVariantData()
 {
@@ -274,753 +249,6 @@ void CAIVariantData::SetNull()
 {
     m_nDataType = AIVARIANT_TYPE_NULL;
     m_pData = NULL;
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x00401C00
-void CAIVariantData::Free()
-{
-    switch (m_nDataType)
-    {
-    case AIVARIANT_TYPE_SCRIPTEVENT:
-        EXOASSERTMSG(m_pData != NULL, "Invalid state in a CAIVariantData; pointer is NULL, but type is not.");
-        delete (CScriptEvent*)m_pData;
-        break;
-    case AIVARIANT_TYPE_RESREF:
-        EXOASSERTMSG(m_pData != NULL, "Invalid state in a CAIVariantData; pointer is NULL, but type is not.");
-        delete (CResRef*)m_pData;
-        break;
-    case AIVARIANT_TYPE_GAMEEFFECT:
-        EXOASSERTMSG(m_pData != NULL, "Invalid state in a CAIVariantData; pointer is NULL, but type is not.");
-        delete (CGameEffect*)m_pData;
-        break;
-    case AIVARIANT_TYPE_FORCEDACTION:
-        EXOASSERTMSG(m_pData != NULL, "Invalid state in a CAIVariantData; pointer is NULL, but type is not.");
-        delete (CForcedAction*)m_pData;
-        break;
-    case AIVARIANT_TYPE_VIRTUALMACHINESCRIPT:
-        EXOASSERTMSG(m_pData != NULL, "Invalid state in a CAIVariantData; pointer is NULL, but type is not.");
-        delete (CVirtualMachineScript*)m_pData;
-        break;
-    case AIVARIANT_TYPE_NULL:
-        EXOASSERTMSG(m_pData == NULL, "Invalid state in a CAIVariantData; type is NULL, but pointer is not.");
-        break;
-
-    default:
-        EXOASSERTMSG(FALSE, "Trying to free an invalid event node.");
-        break;
-    }
-    SetNull();
 }
 
 // PC 0x00401190
@@ -1098,24 +326,6 @@ BOOL CAIMaster::SetAILevel(CGameObject* pObject, int nAILevel)
     return FALSE;
 }
 
-// PC 0x00402B20
-BOOL CAIMaster::AddEventDeltaTime(unsigned long nDaysFromNow, unsigned long nTimeFromNow, const CObjectId& oidCaller, const CObjectId& oidObject, unsigned long nEventId, CAIVariantData cData)
-{
-    unsigned long nCalendarDay;
-    unsigned long nTimeOfDay;
-    unsigned long nEventCalendarDay;
-    unsigned long nEventTimeOfDay;
-
-    g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    if (g_pAppBase->GetWorldTimer()->AddWorldTimes(nCalendarDay, nTimeOfDay, nDaysFromNow, nTimeFromNow, &nEventCalendarDay, &nEventTimeOfDay) == 0)
-    {
-        return AddEventAbsoluteTime(nEventCalendarDay, nEventTimeOfDay, oidCaller, oidObject, nEventId, cData);
-    }
-
-    cData.Free();
-    return FALSE;
-}
-
 // PC 0x004021A0
 BOOL CAIMaster::AddEventAbsoluteTime(unsigned long nCalendarDay, unsigned long nTimeOfDay, const CObjectId& oidCaller, const CObjectId& oidObject, unsigned long nEventId, CAIVariantData cData)
 {
@@ -1148,6 +358,42 @@ BOOL CAIMaster::AddEventAbsoluteTime(unsigned long nCalendarDay, unsigned long n
         m_lEvents.AddTail(pNode);
     }
     return TRUE;
+}
+
+// PC 0x004022E0
+BOOL CAIMaster::GetPendingEvent(unsigned long* pCalendarDay, unsigned long* pTimeOfDay, CObjectId* pCaller, CObjectId* pObject, unsigned long* pEventId, CAIVariantData* pData)
+{
+    if (m_lEvents.m_pHead == NULL)
+    {
+        return FALSE;
+    }
+    CAIEventNode* pNode = (CAIEventNode*)m_lEvents.RemoveHead();
+    *pCalendarDay = pNode->m_nCalendarDay;
+    *pTimeOfDay = pNode->m_nTimeOfDay;
+    *pCaller = pNode->m_oidCaller;
+    *pObject = pNode->m_oidObject;
+    *pEventId = pNode->m_nEventId;
+    *pData = pNode->ReleaseVarData();
+    delete pNode;
+    return TRUE;
+}
+
+// PC 0x00402B20
+BOOL CAIMaster::AddEventDeltaTime(unsigned long nDaysFromNow, unsigned long nTimeFromNow, const CObjectId& oidCaller, const CObjectId& oidObject, unsigned long nEventId, CAIVariantData cData)
+{
+    unsigned long nCalendarDay;
+    unsigned long nTimeOfDay;
+    unsigned long nEventCalendarDay;
+    unsigned long nEventTimeOfDay;
+
+    g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    if (g_pAppBase->GetWorldTimer()->AddWorldTimes(nCalendarDay, nTimeOfDay, nDaysFromNow, nTimeFromNow, &nEventCalendarDay, &nEventTimeOfDay) == 0)
+    {
+        return AddEventAbsoluteTime(nEventCalendarDay, nEventTimeOfDay, oidCaller, oidObject, nEventId, cData);
+    }
+
+    cData.Free();
+    return FALSE;
 }
 
 // PC 0x004023C0
@@ -1221,6 +467,24 @@ BOOL CAIMaster::SaveEventQueue(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 
+// PC 0x004025D0
+BOOL CAIMaster::LoadEventQueue(CResGFF* pRes, CResStruct* pStruct)
+{
+    CResStruct cEvent;
+    CResList cEventList;
+    if (pRes->GetList(&cEventList, pStruct, "EventQueue"))
+    {
+        for (unsigned int i = 0; i < pRes->GetListCount(&cEventList); i++)
+        {
+            CAIEventNode* pNode = new CAIEventNode;
+            pRes->GetListElement(&cEvent, &cEventList, i);
+            pNode->LoadNode(pRes, &cEvent);
+            m_lEvents.AddTail(pNode);
+        }
+    }
+    return TRUE;
+}
+
 //
 //
 //
@@ -1247,6 +511,742 @@ BOOL CAIMaster::SaveEventQueue(CResGFF* pRes, CResStruct* pStruct)
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00401C00
+void CAIVariantData::Free()
+{
+    switch (m_nDataType)
+    {
+    case AIVARIANT_TYPE_SCRIPTEVENT:
+        EXOASSERTMSG(m_pData != NULL, "Invalid state in a CAIVariantData; pointer is NULL, but type is not.");
+        delete (CScriptEvent*)m_pData;
+        break;
+    case AIVARIANT_TYPE_RESREF:
+        EXOASSERTMSG(m_pData != NULL, "Invalid state in a CAIVariantData; pointer is NULL, but type is not.");
+        delete (CResRef*)m_pData;
+        break;
+    case AIVARIANT_TYPE_GAMEEFFECT:
+        EXOASSERTMSG(m_pData != NULL, "Invalid state in a CAIVariantData; pointer is NULL, but type is not.");
+        delete (CGameEffect*)m_pData;
+        break;
+    case AIVARIANT_TYPE_FORCEDACTION:
+        EXOASSERTMSG(m_pData != NULL, "Invalid state in a CAIVariantData; pointer is NULL, but type is not.");
+        delete (CForcedAction*)m_pData;
+        break;
+    case AIVARIANT_TYPE_VIRTUALMACHINESCRIPT:
+        EXOASSERTMSG(m_pData != NULL, "Invalid state in a CAIVariantData; pointer is NULL, but type is not.");
+        delete (CVirtualMachineScript*)m_pData;
+        break;
+    case AIVARIANT_TYPE_NULL:
+        EXOASSERTMSG(m_pData == NULL, "Invalid state in a CAIVariantData; type is NULL, but pointer is not.");
+        break;
+
+    default:
+        EXOASSERTMSG(FALSE, "Trying to free an invalid event node.");
+        break;
+    }
+    SetNull();
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x004013A0
 BOOL CAIEventNode::SaveNode(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -1340,27 +1340,27 @@ BOOL CAIEventNode::SaveNode(CResGFF* pRes, CResStruct* pStruct)
     }
 }
 
-// PC 0x004025D0
-BOOL CAIMaster::LoadEventQueue(CResGFF* pRes, CResStruct* pStruct)
-{
-    CResStruct cEvent;
-    CResList cEventList;
-    if (pRes->GetList(&cEventList, pStruct, "EventQueue"))
-    {
-        for (unsigned int i = 0; i < pRes->GetListCount(&cEventList); i++)
-        {
-            CAIEventNode* pNode = new CAIEventNode;
-            pRes->GetListElement(&cEvent, &cEventList, i);
-            pNode->LoadNode(pRes, &cEvent);
-            m_lEvents.AddTail(pNode);
-        }
-    }
-    return TRUE;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-//
-//
-//
 // PC 0x00401E70
 BOOL CAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -1435,6 +1435,13 @@ BOOL CAIMaster::OnEffectRemoved(CGameObject* pObject, CGameEffect* pEffect)
 BOOL CAIMaster::OnEffectPulsed(CGameObject* pObject, CGameEffect* pEffect)
 {
     return m_pEffectHandler->OnEffectPulsed(pObject, pEffect);
+}
+
+// PC 0x00401290
+CAIVariantData::CAIVariantData()
+{
+    m_nDataType = AIVARIANT_TYPE_NULL;
+    m_pData = NULL;
 }
 
 // Not in the PC executable: every call is expanded inline

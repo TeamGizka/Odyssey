@@ -9,130 +9,32 @@
 #include "artplaceablemeshparser.h"
 #include "reswok.h"
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00402D60
 CArtPlaceableMesh::CArtPlaceableMesh()
 {
     m_pMeshes = NULL;
     m_nMeshes = 0;
     m_nActiveMesh = -1;
+}
+
+// PC 0x00403CB0
+int CArtPlaceableMesh::Init(int nMeshes)
+{
+    BOOL bResult = FALSE;
+    if (nMeshes > 0)
+    {
+        if (m_pMeshes)
+        {
+            delete[] m_pMeshes;
+        }
+        m_pMeshes = new CStateMesh[nMeshes];
+        if (m_pMeshes)
+        {
+            m_nMeshes = nMeshes;
+            bResult = TRUE;
+        }
+    }
+    return bResult;
 }
 
 // PC 0x00402D90
@@ -155,6 +57,104 @@ CStateMesh* CArtPlaceableMesh::GetActiveMesh()
     }
     return &m_pMeshes[m_nActiveMesh];
 }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x00402DD0
 int CArtPlaceableMesh::LoadMesh()
@@ -273,16 +273,6 @@ CStateMesh* CArtPlaceableMesh::GetMesh(int nMesh)
     return &m_pMeshes[nMesh];
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
 // PC 0x00403270
 CStateMesh::~CStateMesh()
 {
@@ -310,6 +300,23 @@ CStateMesh::~CStateMesh()
         delete[] m_pWaterPlaneHeights;
     }
     m_pWaterPlaneHeights = NULL;
+}
+
+// PC 0x00403D80
+int CStateMesh::InitWalkTos(int nWalkTos)
+{
+    BOOL bResult = FALSE;
+    if (nWalkTos > 0)
+    {
+        delete[] m_pWalkTos;
+        m_pWalkTos = new CWalkToPoint[nWalkTos];
+        if (m_pWalkTos)
+        {
+            m_nWalkTos = nWalkTos;
+            bResult = TRUE;
+        }
+    }
+    return bResult;
 }
 
 // PC 0x00403370
@@ -371,6 +378,20 @@ void CStateMesh::GetTriangleVertices(int nTriangle, int* pnFirst, int* pnSecond,
         *pnSecond = m_pFaces[nVertexOffset + 1];
         *pnThird = m_pFaces[nVertexOffset + 2];
     }
+}
+
+// PC 0x00403E20
+float CStateMesh::GetWaterPlaneHeight(int nTriangle)
+{
+    float fHeight = -1.0f;
+    if (nTriangle >= 0 && nTriangle < GetNumTriangles())
+    {
+        if (GetWalkMeshNode()->m_lPuddleFaces.GetSize() > 0)
+        {
+            fHeight = m_pWaterPlaneHeights[nTriangle];
+        }
+    }
+    return fHeight;
 }
 
 // PC 0x00403660
@@ -1050,28 +1071,7 @@ float CStateMesh::GetTriangleDistance(int nTriangle)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x004036A0
 void CStateMesh::SetWaterPlaneHeightCount(int nCount)
 {
@@ -1218,57 +1218,6 @@ int CStateMesh::GetMeshRadius(float& fRadius)
         fRadius = 0.0f;
     }
     return bResult;
-}
-
-// PC 0x00403CB0
-int CArtPlaceableMesh::Init(int nMeshes)
-{
-    BOOL bResult = FALSE;
-    if (nMeshes > 0)
-    {
-        if (m_pMeshes)
-        {
-            delete[] m_pMeshes;
-        }
-        m_pMeshes = new CStateMesh[nMeshes];
-        if (m_pMeshes)
-        {
-            m_nMeshes = nMeshes;
-            bResult = TRUE;
-        }
-    }
-    return bResult;
-}
-
-// PC 0x00403D80
-int CStateMesh::InitWalkTos(int nWalkTos)
-{
-    BOOL bResult = FALSE;
-    if (nWalkTos > 0)
-    {
-        delete[] m_pWalkTos;
-        m_pWalkTos = new CWalkToPoint[nWalkTos];
-        if (m_pWalkTos)
-        {
-            m_nWalkTos = nWalkTos;
-            bResult = TRUE;
-        }
-    }
-    return bResult;
-}
-
-// PC 0x00403E20
-float CStateMesh::GetWaterPlaneHeight(int nTriangle)
-{
-    float fHeight = -1.0f;
-    if (nTriangle >= 0 && nTriangle < GetNumTriangles())
-    {
-        if (GetWalkMeshNode()->m_lPuddleFaces.GetSize() > 0)
-        {
-            fHeight = m_pWaterPlaneHeights[nTriangle];
-        }
-    }
-    return fHeight;
 }
 
 // PC 0x00403E80
