@@ -1746,9 +1746,9 @@ void Part::TransformModelviewMatrix()
         D3DRender::Scale(m_fScale, m_fScale, m_fScale);
     }
 }
-static inline void PushMatrix();
+static void PushMatrix();
 
-static inline void PopMatrix();
+static void PopMatrix();
 
 // PC 0x005FA140
 void Gob::PartDraw(Part* pPart, bool bRenderLast, bool bPartGob)
@@ -1776,12 +1776,12 @@ void Gob::PartDraw(Part* pPart, bool bRenderLast, bool bPartGob)
     }
 }
 
-static inline void PushMatrix()
+static void PushMatrix()
 {
     D3DRender::PushCurrentMatrix();
 }
 
-static inline void PopMatrix()
+static void PopMatrix()
 {
     D3DRender::PopCurrentMatrix();
 }

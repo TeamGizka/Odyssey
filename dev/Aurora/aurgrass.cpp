@@ -122,7 +122,7 @@ bool AurGrassMaterialInUse(int nMaterial)
 }
 
 // A random value from 0 up to 1
-static inline float RandomFloat()
+static float RandomFloat()
 {
     return (float)(rand() / 32768.0f);
 }
