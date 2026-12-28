@@ -202,7 +202,7 @@ template <class T> void List<T>::DelIndex(int nIndex)
     m_nCount--;
     while (nIndex < m_nCount)
     {
-        m_pList[nIndex] = m_pList[nIndex + 1];
+        (*this)[nIndex] = (*this)[nIndex + 1];
         nIndex++;
     }
 }

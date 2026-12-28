@@ -1691,7 +1691,7 @@ void PostProcessModel(Model* pModel)
             if (pModel->m_Classification.m_bAllRooms)
             {
                 PostProcessModelRecursive(pModel->m_pRootNode, 0, pModel, false);
-                for (int i = 0; i < pModel->m_pRootNode->m_lChildren.GetSize(); i++)
+                for (int i = 0; i < pModel->m_pRootNode->m_lChildren.m_nCount; i++)
                 {
                     MdlNode* pChild = pModel->m_pRootNode->m_lChildren[i];
                     if (IsNonShadowedRoomGobName(pChild->TranslateNodeName(), pModel->m_sName) ||
@@ -1772,18 +1772,19 @@ void PostProcessModel(Model* pModel)
                 Vector vSecondPosition;
                 Quaternion qSecondOrientation;
                 MdlNode* pNode;
-                vFirstPosition = Vector();
+                vFirstPosition = Vector(0.0f, 0.0f, 0.0f);
                 qFirstOrientation = Quaternion();
                 for (pNode = snap.m_pFirstNode; pNode != 0; pNode = pNode->m_pParentNode)
                 {
-                    vFirstPosition = pNode->m_qOrientation * vFirstPosition + pNode->m_vPosition;
+                    Vector vRotated = pNode->m_qOrientation * vFirstPosition;
+                    vFirstPosition = vRotated + pNode->m_vPosition;
                     qFirstOrientation = pNode->m_qOrientation * qFirstOrientation;
                 }
-                vSecondPosition = Vector();
+                vSecondPosition = Vector(0.0f, 0.0f, 0.0f);
                 qSecondOrientation = Quaternion();
                 for (pNode = snap.m_pSecondNode; pNode != 0; pNode = pNode->m_pParentNode)
                 {
-                    vSecondPosition = pNode->m_qOrientation * vSecondPosition + pNode->m_vPosition;
+                    vSecondPosition = pNode->m_vPosition + pNode->m_qOrientation * vSecondPosition;
                     qSecondOrientation = pNode->m_qOrientation * qSecondOrientation;
                 }
                 snap.m_vPosition = -qSecondOrientation * (vFirstPosition - vSecondPosition);
