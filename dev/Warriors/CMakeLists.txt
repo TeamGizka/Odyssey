@@ -139,6 +139,7 @@ jade_library(warriors "../commoninclude" "/G7"
   cfloatystorage.cpp
   cfloatystorageelement.cpp
   cgui.cpp
+  cguiamulet.cpp
   cguicontrol.cpp
   cguicontrol_2.cpp
   cguidebugpanel.cpp
