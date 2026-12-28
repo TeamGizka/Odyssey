@@ -125,53 +125,58 @@ BOOL CWaveBank::Activate(int bStreamed, const CExoString& sPath, int bVoiceOver)
             ShutDown();
             return FALSE;
         }
-
-        char szPath[256];
-        char szLine[256];
-        int nLength = sFile.FindReverse('\\') + 1;
-        strncpy(szPath, sFile.CStr(), nLength);
-        szPath[nLength] = '\0';
-        fgets(szLine, 255, m_pFile);
-        fgets(szLine, 255, m_pFile);
-        if (szLine[0] == 'S')
-            m_pData->m_bStreamed = true;
         else
-            m_pData->m_bStreamed = false;
-        m_pData->m_bStreamed = true;
-        fgets(szLine, 255, m_pFile);
-        m_pData->m_nNumWaves = atoi(szLine);
-        m_pData->m_pWaves = new CWaveData[m_pData->m_nNumWaves];
-        if (GetData()->m_pWaves == NULL)
         {
-            ShutDown();
-            return FALSE;
-        }
-
-        unsigned int i;
-        for (i = 0; i < m_pData->m_nNumWaves; i++)
-        {
-            // The number of the wave, its name, which is made the path of the sound file, and its format
+            char szPath[256];
+            char szLine[256];
+            int nLength = sFile.FindReverse('\\') + 1;
+            strncpy(szPath, sFile.CStr(), nLength);
+            szPath[nLength] = '\0';
             fgets(szLine, 255, m_pFile);
-            strtok(szLine, " ");
-            char* szName = strtok(NULL, " ");
-            strcpy(GetData()->m_pWaves[i].m_szFileName, szPath);
-            strcat(m_pData->m_pWaves[i].m_szFileName, m_sName.CStr());
-            strcat(m_pData->m_pWaves[i].m_szFileName, "\\");
-            strcat(m_pData->m_pWaves[i].m_szFileName, szName);
-            m_pData->m_pWaves[i].m_szFileName[strlen(m_pData->m_pWaves[i].m_szFileName) - 3] = '\0';
-            strcat(m_pData->m_pWaves[i].m_szFileName, "ogg");
-            m_pData->m_pWaves[i].m_nReserved256 = atoi(strtok(NULL, " "));
-            m_pData->m_pWaves[i].m_nReserved258 = atoi(strtok(NULL, " "));
-            m_pData->m_pWaves[i].m_nReserved259 = atoi(strtok(NULL, " "));
-            m_pData->m_pWaves[i].m_nReserved272 = 0;
-            GetData()->m_pWaves[i].m_nReserved268 = 0;
-            GetData()->m_pWaves[i].m_nReserved264 = 0;
-            GetData()->m_pWaves[i].m_nReserved260 = 0;
+            fgets(szLine, 255, m_pFile);
+            if (szLine[0] == 'S')
+                m_pData->m_bStreamed = true;
+            else
+                m_pData->m_bStreamed = false;
+            m_pData->m_bStreamed = true;
+            fgets(szLine, 255, m_pFile);
+            m_pData->m_nNumWaves = atoi(szLine);
+            m_pData->m_pWaves = new CWaveData[m_pData->m_nNumWaves];
+            if (GetData()->m_pWaves == NULL)
+            {
+                ShutDown();
+                return FALSE;
+            }
+
+            unsigned int i;
+            for (i = 0; i < m_pData->m_nNumWaves; i++)
+            {
+                // The number of the wave, its name, which is made the path of the sound file, and its format
+                fgets(szLine, 255, m_pFile);
+                char* szToken = strtok(szLine, " ");
+                char* szName = strtok(NULL, " ");
+                strcpy(GetData()->m_pWaves[i].m_szFileName, szPath);
+                strcat(m_pData->m_pWaves[i].m_szFileName, m_sName.CStr());
+                strcat(m_pData->m_pWaves[i].m_szFileName, "\\");
+                strcat(m_pData->m_pWaves[i].m_szFileName, szName);
+                m_pData->m_pWaves[i].m_szFileName[strlen(m_pData->m_pWaves[i].m_szFileName) - 3] = '\0';
+                strcat(m_pData->m_pWaves[i].m_szFileName, "ogg");
+                szToken = strtok(NULL, " ");
+                m_pData->m_pWaves[i].m_nReserved256 = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                m_pData->m_pWaves[i].m_nReserved258 = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                m_pData->m_pWaves[i].m_nReserved259 = atoi(szToken);
+                m_pData->m_pWaves[i].m_nReserved272 = 0;
+                m_pData->m_pWaves[i].m_nReserved268 = 0;
+                m_pData->m_pWaves[i].m_nReserved264 = 0;
+                m_pData->m_pWaves[i].m_nReserved260 = 0;
+            }
+            fclose(m_pFile);
+            for (i = 0; i < m_pData->m_nNumWaves; i++)
+                m_pData->m_pWaves[i].m_nSound = SOUND_INVALID;
+            m_bPrepared = TRUE;
         }
-        fclose(m_pFile);
-        for (i = 0; i < m_pData->m_nNumWaves; i++)
-            m_pData->m_pWaves[i].m_nSound = SOUND_INVALID;
-        m_bPrepared = TRUE;
     }
     else
     {
@@ -186,7 +191,6 @@ BOOL CWaveBank::Activate(int bStreamed, const CExoString& sPath, int bVoiceOver)
             sFile.m_sString[nAlias] = '\\';
 
         char szPath[256];
-        char szLine[256];
         int nLength = sFile.FindReverse('\\') + 1;
         strncpy(szPath, sFile.CStr(), nLength);
         szPath[nLength] = '\0';
@@ -196,43 +200,50 @@ BOOL CWaveBank::Activate(int bStreamed, const CExoString& sPath, int bVoiceOver)
             ShutDown();
             return FALSE;
         }
-        fgets(szLine, 255, m_pFile);
-        fgets(szLine, 255, m_pFile);
-        if (szLine[0] == 'S')
-            m_pData->m_bStreamed = true;
         else
-            m_pData->m_bStreamed = false;
-        m_pData->m_bStreamed = false;
-        fgets(szLine, 255, m_pFile);
-        m_pData->m_nNumWaves = atoi(szLine);
-        m_pData->m_pWaves = new CWaveData[m_pData->m_nNumWaves];
-        if (GetData()->m_pWaves == NULL)
         {
-            ShutDown();
-            return FALSE;
-        }
-
-        unsigned int i;
-        for (i = 0; i < m_pData->m_nNumWaves; i++)
-        {
-            // The number of the wave, its name, which is made the path of the sound file, and its format
+            char szLine[256];
             fgets(szLine, 255, m_pFile);
-            strtok(szLine, " ");
-            char* szName = strtok(NULL, " ");
-            strcpy(m_pData->m_pWaves[i].m_szFileName, szPath);
-            strcat(m_pData->m_pWaves[i].m_szFileName, m_sName.CStr());
-            strcat(m_pData->m_pWaves[i].m_szFileName, "\\");
-            strcat(m_pData->m_pWaves[i].m_szFileName, szName);
-            m_pData->m_pWaves[i].m_szFileName[strlen(m_pData->m_pWaves[i].m_szFileName) - 3] = '\0';
-            strcat(m_pData->m_pWaves[i].m_szFileName, "ogg");
-            m_pData->m_pWaves[i].m_nReserved256 = atoi(strtok(NULL, " "));
-            m_pData->m_pWaves[i].m_nReserved258 = atoi(strtok(NULL, " "));
-            m_pData->m_pWaves[i].m_nReserved259 = atoi(strtok(NULL, " "));
+            fgets(szLine, 255, m_pFile);
+            if (szLine[0] == 'S')
+                m_pData->m_bStreamed = true;
+            else
+                m_pData->m_bStreamed = false;
+            m_pData->m_bStreamed = false;
+            fgets(szLine, 255, m_pFile);
+            m_pData->m_nNumWaves = atoi(szLine);
+            m_pData->m_pWaves = new CWaveData[m_pData->m_nNumWaves];
+            if (GetData()->m_pWaves == NULL)
+            {
+                ShutDown();
+                return FALSE;
+            }
+
+            unsigned int i;
+            for (i = 0; i < m_pData->m_nNumWaves; i++)
+            {
+                // The number of the wave, its name, which is made the path of the sound file, and its format
+                fgets(szLine, 255, m_pFile);
+                char* szToken = strtok(szLine, " ");
+                char* szName = strtok(NULL, " ");
+                strcpy(m_pData->m_pWaves[i].m_szFileName, szPath);
+                strcat(m_pData->m_pWaves[i].m_szFileName, m_sName.CStr());
+                strcat(m_pData->m_pWaves[i].m_szFileName, "\\");
+                strcat(m_pData->m_pWaves[i].m_szFileName, szName);
+                m_pData->m_pWaves[i].m_szFileName[strlen(m_pData->m_pWaves[i].m_szFileName) - 3] = '\0';
+                strcat(m_pData->m_pWaves[i].m_szFileName, "ogg");
+                szToken = strtok(NULL, " ");
+                m_pData->m_pWaves[i].m_nReserved256 = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                m_pData->m_pWaves[i].m_nReserved258 = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                m_pData->m_pWaves[i].m_nReserved259 = atoi(szToken);
+            }
+            fclose(m_pFile);
+            for (i = 0; i < m_pData->m_nNumWaves; i++)
+                m_pData->m_pWaves[i].m_nSound = SOUND_INVALID;
+            m_bPrepared = TRUE;
         }
-        fclose(m_pFile);
-        for (i = 0; i < m_pData->m_nNumWaves; i++)
-            m_pData->m_pWaves[i].m_nSound = SOUND_INVALID;
-        m_bPrepared = TRUE;
     }
     g_pExoSound->DoXACTWork();
     return TRUE;
@@ -1066,17 +1077,6 @@ BOOL CSoundBank::RegisterCutsceneNotification(unsigned int nCue)
     return g_pExoSound->m_bAudioStarted != FALSE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
