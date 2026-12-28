@@ -149,11 +149,6 @@ void CProjectile::SetOrientation(const Vector& vOrientation)
     }
 }
 
-// PC 0x004F5450
-void CProjectileBehavior::SetCurrentPosition(const Vector& vPosition)
-{
-    m_vPosition = vPosition;
-}
 
 // PC 0x004F5480
 float CProjectileBehavior::GetCurrentSpeed(float fFrameTime)
@@ -167,11 +162,6 @@ float CProjectileBehavior::GetCurrentSpeed(float fFrameTime)
     return g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetEnvironmentSpeed() * fSpeed * fFrameTime;
 }
 
-// PC 0x004F5650
-const CObjectId& CProjectileBehaviorHoming::GetImpactTarget()
-{
-    return m_oidTarget;
-}
 
 // PC 0x004F5660
 void CProjectileBehaviorHoming::UpdatePosition(Vector& vTarget, float fFrameTime)
@@ -1179,6 +1169,16 @@ void CProjectile::Activate()
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x004F5FE0
 void CProjectile::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay)
@@ -1336,12 +1336,6 @@ CProjectileBehaviorHomingZot::CProjectileBehaviorHomingZot()
     }
 }
 
-// PC 0x004F6740
-void CProjectileBehaviorHomingZot::SetCurrentPosition(const Vector& vPosition)
-{
-    m_vPosition = vPosition;
-    m_vLinePosition = vPosition;
-}
 
 // PC 0x004F6780
 void CProjectileBehaviorHomingZot::UpdatePosition(Vector& vTarget, float fFrameTime)
@@ -1378,17 +1372,7 @@ CProjectile::CProjectile()
     m_fTimeFactor = 1.0f;
 }
 
-// PC 0x004F6910
-CGameObject_AI* CProjectile::GetCGameObject_AI()
-{
-    return &m_cAI;
-}
 
-// PC 0x004F6920
-CGameObject_SoundSource* CProjectile::GetCGameObject_SoundSource()
-{
-    return &m_cSoundSource;
-}
 
 // PC 0x004F6930
 void CProjectile::Clean()

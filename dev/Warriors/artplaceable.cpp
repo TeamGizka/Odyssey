@@ -690,7 +690,7 @@ BOOL CArtPlaceable::Save(CResGFF* pRes, CResStruct* pStruct)
 //
 //
 // PC 0x004AB000
-CResRef* CArtPlaceable::GetScript(int nScript)
+inline CResRef* CArtPlaceable::GetScript(int nScript)
 {
     EXOASSERTMSG(m_pStaticCResObject, "CArtPlaceable::GetScript(): m_pStaticCResObject == NULL");
     return ((CResArtPlaceable*)m_pStaticCResObject)->m_cScripts.m_apScripts[nScript];
@@ -981,41 +981,41 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
     cData.Free();
 }
 
-// PC 0x004AAFA0
-CGameObject_VisualEffects* CArtPlaceable::GetCGameObject_VisualEffects()
-{
-    return &m_cVisualEffects;
-}
+//
+//
+//
+//
+//
 
-// PC 0x004AAFB0
-CGameObject_Effects* CArtPlaceable::GetCGameObject_Effects()
-{
-    return &m_cEffects;
-}
+//
+//
+//
+//
+//
 
-// PC 0x004AAFC0
-const CExoLocString& CArtPlaceable::GetFullName()
-{
-    return m_lsFullName;
-}
+//
+//
+//
+//
+//
 
-// PC 0x004AAFD0
-CGameObject_AI* CArtPlaceable::GetCGameObject_AI()
-{
-    return &m_cAI;
-}
+//
+//
+//
+//
+//
 
-// PC 0x004AAFE0
-bool CArtPlaceable::HasCollisionVolume()
-{
-    return m_pCdTree != NULL;
-}
+//
+//
+//
+//
+//
 
-// PC 0x004AAFF0
-CAnimBase* CArtPlaceable::GetAnimBase()
-{
-    return &m_cAnimBase;
-}
+//
+//
+//
+//
+//
 
 // PC 0x004A92D0
 BOOL CArtPlaceable::GetDisableAutoUse()

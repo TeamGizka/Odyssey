@@ -8697,65 +8697,65 @@ C2DA* CTwoDimArrays::GetHenchStatesTable()
     return m_l2DAs[TWODA_HENCHSTATES];
 }
 
-// PC 0x004EDAC0
-const CExoLocString& CPlayerCreature::GetFullName()
-{
-    return m_lsFullName;
-}
+//
+//
+//
+//
+//
 
-// PC 0x004EDC80
-unsigned char CPlayerCreature::GetGender()
-{
-    return m_nGender;
-}
+//
+//
+//
+//
+//
 
-// PC 0x004EDAE0
-unsigned long CPlayerCreature::GetHealthBase()
-{
-    return m_nHealthBase;
-}
+//
+//
+//
+//
+//
 
-// PC 0x004EDAF0
-unsigned long CPlayerCreature::GetChiBase()
-{
-    return m_nChiBase;
-}
+//
+//
+//
+//
+//
 
-// PC 0x004EDAD0
-void CPlayerCreature::SetDrunkBase(unsigned int nDrunk)
-{
-    m_nDrunkBase = nDrunk;
-}
+//
+//
+//
+//
+//
 
-// PC 0x004EDC90
-const CExoString& CPlayerCreature::GetSoundSet()
-{
-    return m_sSoundSet;
-}
+//
+//
+//
+//
+//
 
-// PC 0x004EDCA0
-CStyleDescriptor* CPlayerCreature::GetCurrentStyleDescriptor()
-{
-    return m_lStyles[m_nCurrentStyleIndex];
-}
+//
+//
+//
+//
+//
 
-// PC 0x004EDB00
-int CPlayerCreature::GetCharm()
-{
-    return m_nCharm + (int)ceil((GetBody() + GetMind()) * 0.5f);
-}
+//
+//
+//
+//
+//
 
-// PC 0x004EDB80
-int CPlayerCreature::GetIntimidate()
-{
-    return m_nIntimidate + (int)ceil((GetBody() + GetSpirit()) * 0.5f);
-}
+//
+//
+//
+//
+//
 
-// PC 0x004EDC00
-int CPlayerCreature::GetIntuition()
-{
-    return m_nIntuition + (int)ceil((GetSpirit() + GetMind()) * 0.5f);
-}
+//
+//
+//
+//
+//
 
 // The distances of the explore camera from the player
 #define EXPLORE_CAMERA_DISTANCE         4.0f

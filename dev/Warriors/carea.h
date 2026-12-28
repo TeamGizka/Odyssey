@@ -73,7 +73,7 @@ public:
     virtual void Update();
     virtual CArea* AsCArea() { return this; }
     virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
-    virtual CGameObject_AI* GetCGameObject_AI();
+    virtual CGameObject_AI* GetCGameObject_AI() { return &m_cAI; }  // PC 0x004B2C70
     virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects() { return &m_cVisualEffects; }
     virtual void CreateStaticCResObject();
     virtual void EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay);

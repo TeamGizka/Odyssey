@@ -239,17 +239,21 @@ public:
     virtual void Update();
     virtual CCreature* AsCCreature() { return this; }
     virtual CPlayerCreature* AsCPlayerCreature() { return this; }
-    virtual const CExoLocString& GetFullName();
+    virtual const CExoLocString& GetFullName() { return m_lsFullName; }  // PC 0x004EDAC0
     virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     virtual void Deactivate(BOOL bKeepActive);
-    virtual unsigned char GetGender();
-    virtual unsigned long GetHealthBase();
-    virtual unsigned long GetChiBase();
+    virtual void SetDrunkBase(unsigned int nDrunk) { m_nDrunkBase = nDrunk; }  // PC 0x004EDAD0
+    virtual unsigned long GetHealthBase() { return m_nHealthBase; }  // PC 0x004EDAE0
+    virtual unsigned long GetChiBase() { return m_nChiBase; }  // PC 0x004EDAF0
     virtual void SetHealthBase(unsigned int nHealth);
     virtual void SetChiBase(unsigned int nChi);
-    virtual void SetDrunkBase(unsigned int nDrunk);
-    virtual const CExoString& GetSoundSet();
+    virtual int GetCharm() { return m_nCharm + (int)ceil((GetBody() + GetMind()) * 0.5f); }  // PC 0x004EDB00
+    // PC 0x004EDB80
+    virtual int GetIntimidate()
+    {
+        return m_nIntimidate + (int)ceil((GetBody() + GetSpirit()) * 0.5f);
+    }
     virtual void Transform(int nAppearance, BOOL bInstant);
     virtual int GetStatBase(int nStat);
     virtual void ModifyStatBase(int nStat, int nAmount, BOOL bForce);
@@ -257,10 +261,18 @@ public:
     virtual BOOL GetUseCombatWalk();
     virtual void StyleSwitchProgression(int nStep, unsigned long nStyle, BOOL bForce);
     virtual BOOL CanAffordStyleSwitch(int nStyle, BOOL bForce);
-    virtual CStyleDescriptor* GetCurrentStyleDescriptor();
-    virtual int GetCharm();
-    virtual int GetIntimidate();
-    virtual int GetIntuition();
+    // PC 0x004EDC00
+    virtual int GetIntuition()
+    {
+        return m_nIntuition + (int)ceil((GetSpirit() + GetMind()) * 0.5f);
+    }
+    virtual unsigned char GetGender() { return m_nGender; }  // PC 0x004EDC80
+    virtual const CExoString& GetSoundSet() { return m_sSoundSet; }  // PC 0x004EDC90
+    // PC 0x004EDCA0
+    virtual CStyleDescriptor* GetCurrentStyleDescriptor()
+    {
+        return m_lStyles[m_nCurrentStyleIndex];
+    }
 
     virtual BOOL ShouldPreventJitter() const;
     virtual Vector GetJitterPreviousMovement() const;

@@ -3877,8 +3877,3 @@ BOOL CArea::HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom)
     return FALSE;
 }
 
-// PC 0x004B2C70
-CGameObject_AI* CArea::GetCGameObject_AI()
-{
-    return &m_cAI;
-}

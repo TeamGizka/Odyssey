@@ -43,7 +43,7 @@ public:
         m_pNext = NULL;
     }
     virtual BOOL Update(float fFrameTime) = 0;
-    virtual void SetCurrentPosition(const Vector& vPosition);
+    virtual void SetCurrentPosition(const Vector& vPosition) { m_vPosition = vPosition; }  // PC 0x004F5450
     virtual const Vector& GetImpactPoint() { return m_vPosition; }
     virtual const CObjectId& GetImpactTarget() { return CObjectId::INVALID_OID; }
 
@@ -109,7 +109,7 @@ public:
 
     virtual ~CProjectileBehaviorHoming() {}
     virtual BOOL Update(float fFrameTime);
-    virtual const CObjectId& GetImpactTarget();
+    virtual const CObjectId& GetImpactTarget() { return m_oidTarget; }  // PC 0x004F5650
     virtual BOOL IsAtTarget(Vector& vTarget);
     virtual void UpdatePosition(Vector& vTarget, float fFrameTime);
 
@@ -128,7 +128,12 @@ public:
     CProjectileBehaviorHomingZot();
 
     virtual ~CProjectileBehaviorHomingZot() {}
-    virtual void SetCurrentPosition(const Vector& vPosition);
+    // PC 0x004F6740
+    virtual void SetCurrentPosition(const Vector& vPosition)
+    {
+        m_vPosition = vPosition;
+        m_vLinePosition = vPosition;
+    }
     virtual BOOL IsAtTarget(Vector& vTarget);
     virtual void UpdatePosition(Vector& vTarget, float fFrameTime);
 
@@ -166,8 +171,8 @@ public:
     virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     virtual CGameObject_Positional* GetCGameObject_Positional() { return &m_cPositional; }
-    virtual CGameObject_AI* GetCGameObject_AI();
-    virtual CGameObject_SoundSource* GetCGameObject_SoundSource();
+    virtual CGameObject_AI* GetCGameObject_AI() { return &m_cAI; }  // PC 0x004F6910
+    virtual CGameObject_SoundSource* GetCGameObject_SoundSource() { return &m_cSoundSource; }  // PC 0x004F6920
     virtual void CreateStaticCResObject() {}
     virtual void EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay);
     virtual void Activate();

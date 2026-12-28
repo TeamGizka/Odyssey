@@ -153,12 +153,12 @@ public:
     virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     virtual void Deactivate(BOOL bKeepActive);
     virtual void Unhilite();
-    virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects();
-    virtual CGameObject_Effects* GetCGameObject_Effects();
-    virtual const CExoLocString& GetFullName();
-    virtual CGameObject_AI* GetCGameObject_AI();
-    virtual bool HasCollisionVolume();
-    virtual CAnimBase* GetAnimBase();
+    virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects() { return &m_cVisualEffects; }  // PC 0x004AAFA0
+    virtual CGameObject_Effects* GetCGameObject_Effects() { return &m_cEffects; }  // PC 0x004AAFB0
+    virtual const CExoLocString& GetFullName() { return m_lsFullName; }  // PC 0x004AAFC0
+    virtual CGameObject_AI* GetCGameObject_AI() { return &m_cAI; }  // PC 0x004AAFD0
+    virtual bool HasCollisionVolume() { return m_pCdTree != NULL; }  // PC 0x004AAFE0
+    virtual CAnimBase* GetAnimBase() { return &m_cAnimBase; }  // PC 0x004AAFF0
     virtual CResRef* GetScript(int nScript);
     virtual void Update();
     virtual void Activate();
