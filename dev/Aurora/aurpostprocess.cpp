@@ -1372,7 +1372,8 @@ void MdlNode::ProcessSkinSeams()
         }
         lstPositions.Add(vTranslation);
         lstOrientations.Add(qOrientation);
-        lstCenters.Add(lstOrientations[nNode] * lstNodes[nNode]->m_vSphereCenter + lstPositions[nNode]);
+        Vector vCenter = lstOrientations[nNode] * lstNodes[nNode]->m_vSphereCenter + lstPositions[nNode];
+        lstCenters.Add(vCenter);
     }
 
     if (lstNodes.GetSize() >= 1)
@@ -1426,9 +1427,9 @@ void MdlNode::ProcessSkinSeams()
                             vOtherPosition.m_fZ = pOtherPosition->m_fZ;
                             vOtherPosition = lstOrientations[nOther] * vOtherPosition + lstPositions[nOther];
                             vDifference = vOtherPosition - vPosition;
-                            if ((vDifference.m_fX < 0.0f ? -vDifference.m_fX : vDifference.GetX()) < MDL_SKIN_SEAM_TOLERANCE &&
-                                (vDifference.m_fY < 0.0f ? -vDifference.m_fY : vDifference.m_fY) < MDL_SKIN_SEAM_TOLERANCE &&
-                                (vDifference.m_fZ < 0.0f ? -vDifference.m_fZ : vDifference.m_fZ) < MDL_SKIN_SEAM_TOLERANCE)
+                            if (AbsoluteValue(vDifference.m_fX) < MDL_SKIN_SEAM_TOLERANCE &&
+                                AbsoluteValue(vDifference.m_fY) < MDL_SKIN_SEAM_TOLERANCE &&
+                                AbsoluteValue(vDifference.m_fZ) < MDL_SKIN_SEAM_TOLERANCE)
                             {
                                 pNormal = (RenderVertexN*)(pBuffer + lstNodes[nOther]->m_nNormalOffset +
                                                            lstNodes[nOther]->m_nVertexOffset +
@@ -1453,8 +1454,9 @@ void MdlNode::ProcessSkinSeams()
                     bExternal = true;
                     if (lstNodes[nNode]->m_nVertexFormat & VERTEX_FORMAT_ALPHA)
                     {
-                        lstAlphas.Add((float*)(pBuffer + lstNodes[nNode]->m_nAlphaOffset + lstNodes[nNode]->m_nVertexOffset +
-                                               nVertex * lstNodes[nNode]->m_nVertexStride));
+                        float* pAlpha = (float*)(pBuffer + lstNodes[nNode]->m_nAlphaOffset + lstNodes[nNode]->m_nVertexOffset +
+                                          nVertex * lstNodes[nNode]->m_nVertexStride);
+                        lstAlphas.Add(pAlpha);
                     }
                 }
                 else
