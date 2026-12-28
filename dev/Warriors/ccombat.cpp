@@ -84,213 +84,6 @@ void CCombat::ResetCombatSystem()
     m_pCombatStyles->Reset();
 }
 
-// PC 0x00433710
-int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int nCurrent, const Vector& vCenter, bool bClockwise, int bWideRange)
-{
-    float fCurrentX = ppTargets[nCurrent]->m_vPosition.m_fX - vCenter.m_fX;
-    float fCurrentY = ppTargets[nCurrent]->m_vPosition.m_fY - vCenter.m_fY;
-    float fCurrentZ = ppTargets[nCurrent]->m_vPosition.m_fZ - vCenter.m_fZ;
-    float fCurrentAngle = atan2(fCurrentY, fCurrentX);
-    if (fCurrentAngle < 0.0f)
-    {
-        fCurrentAngle += TWO_PI;
-    }
-    float fCurrentDistance = fCurrentX * fCurrentX + fCurrentY * fCurrentY;
-    int nBest = -1;
-    float fBestDelta = 0.0f;
-    float fBestAngle = 0.0f;
-    float fBestDistance = 0.0f;
-    float fBestZ = 0.0f;
-    float fBestX = 0.0f;
-    float fBestY = 0.0f;
-    int bBestBehind = FALSE;
-    for (int i = 0; i < nNumTargets; i++)
-    {
-        if (i == nCurrent)
-        {
-            continue;
-        }
-        Vector vTarget;
-        vTarget = ppTargets[i]->m_vPosition - vCenter;
-
-        if (!bWideRange ? (vTarget * vTarget) > TARGET_RANGE_CLOSE * TARGET_RANGE_CLOSE : (vTarget * vTarget) > TARGET_RANGE_WIDE * TARGET_RANGE_WIDE)
-        {
-            continue;
-        }
-        float fAngle = atan2(vTarget.m_fY, vTarget.m_fX);
-        if (fAngle < 0.0f)
-        {
-            fAngle += TWO_PI;
-        }
-        float fDistance = vTarget.m_fX * vTarget.m_fX + vTarget.m_fY * vTarget.m_fY;
-        float fDelta = fAngle - fCurrentAngle;
-        while (fDelta < 0.0f)
-        {
-            fDelta += TWO_PI;
-        }
-        // A target in the same direction comes after the current one when it is farther away
-        int bBehind = FALSE;
-        if (fAngle == fCurrentAngle &&
-            (fDistance > fCurrentDistance || (fDistance == fCurrentDistance &&
-            (vTarget.m_fZ > fCurrentZ || (vTarget.m_fZ == fCurrentZ &&
-            (vTarget.m_fX > fCurrentX || (vTarget.m_fX == fCurrentX &&
-            (vTarget.m_fY > fCurrentY || (vTarget.m_fY == fCurrentY && ppTargets[i] > ppTargets[nCurrent])))))))))
-        {
-            bBehind = TRUE;
-        }
-        if (nBest != -1)
-        {
-            int bNearer = FALSE;
-            int nOrder = 0;
-            if (fAngle == fCurrentAngle && fBestAngle != fCurrentAngle)
-            {
-                if (bBehind)
-                {
-                    nOrder = -1;
-                }
-                else
-                {
-                    nOrder = 1;
-                }
-            }
-            else if (fBestAngle == fCurrentAngle && fAngle != fCurrentAngle)
-            {
-                if (bBestBehind)
-                {
-                    nOrder = 1;
-                }
-                else
-                {
-                    nOrder = -1;
-                }
-            }
-            else if (fAngle != fBestAngle)
-            {
-                if (TARGET_ANGLE_TOLERANCE < fDelta && fDelta < TARGET_ANGLE_LIMIT)
-                {
-                    if (TARGET_ANGLE_TOLERANCE < fBestDelta && fBestDelta < TARGET_ANGLE_LIMIT)
-                    {
-                        float fDifference = fDelta - fBestDelta;
-                        if (fDifference < -TARGET_ANGLE_TOLERANCE || TARGET_ANGLE_TOLERANCE < fDifference)
-                        {
-                            nOrder = fDelta < fBestDelta ? -1 : 1;
-                        }
-                        else if ((fAngle < PI && fBestAngle < PI) || (fAngle >= PI && fBestAngle >= PI))
-                        {
-                            nOrder = fAngle < fBestAngle ? -1 : 1;
-                        }
-                        else if (fAngle < PI && fBestAngle >= PI)
-                        {
-                            nOrder = 1;
-                        }
-                        else if (fAngle >= PI && fBestAngle < PI)
-                        {
-                            nOrder = -1;
-                        }
-                        else
-                        {
-                            g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, NULL);
-                            nOrder = -1;
-                        }
-                    }
-                    else
-                    {
-                        BOOL bBefore;
-                        if (fCurrentAngle < PI && fBestAngle > PI)
-                        {
-                            bBefore = TRUE;
-                        }
-                        else if (fCurrentAngle > PI && fBestAngle < PI)
-                        {
-                            bBefore = FALSE;
-                        }
-                        else
-                        {
-                            bBefore = fBestAngle < fCurrentAngle ? TRUE : FALSE;
-                        }
-                        nOrder = bBefore ? -1 : 1;
-                    }
-                }
-                else if (TARGET_ANGLE_TOLERANCE < fBestDelta && fBestDelta < TARGET_ANGLE_LIMIT)
-                {
-                    BOOL bBefore;
-                    if (fCurrentAngle < PI && fAngle > PI)
-                    {
-                        bBefore = TRUE;
-                    }
-                    else if (fCurrentAngle > PI && fAngle < PI)
-                    {
-                        bBefore = FALSE;
-                    }
-                    else
-                    {
-                        bBefore = fAngle < fCurrentAngle ? TRUE : FALSE;
-                    }
-                    nOrder = bBefore ? 1 : -1;
-                }
-                else if ((fCurrentAngle < PI && fAngle < PI && fBestAngle < PI) || (fCurrentAngle >= PI && fAngle >= PI && fBestAngle >= PI))
-                {
-                    nOrder = ((fCurrentAngle < fAngle && fAngle < fBestAngle) || (fBestAngle < fCurrentAngle && fCurrentAngle < fAngle) || (fAngle < fBestAngle && fBestAngle < fCurrentAngle)) ? -1 : 1;
-                }
-                else if ((fCurrentAngle < PI && fAngle < PI && fBestAngle >= PI) || (fCurrentAngle >= PI && fAngle >= PI && fBestAngle < PI))
-                {
-                    nOrder = fAngle < fCurrentAngle ? 1 : -1;
-                }
-                else if ((fCurrentAngle < PI && fAngle >= PI && fBestAngle < PI) || (fCurrentAngle >= PI && fAngle < PI && fBestAngle >= PI))
-                {
-                    nOrder = fBestAngle < fCurrentAngle ? -1 : 1;
-                }
-                else if ((fCurrentAngle < PI && fAngle >= PI && fBestAngle >= PI) || (fCurrentAngle >= PI && fAngle < PI && fBestAngle < PI))
-                {
-                    nOrder = fAngle < fBestAngle ? -1 : 1;
-                }
-                else
-                {
-                    g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, NULL);
-                }
-            }
-            if (nOrder == -1)
-            {
-                bNearer = TRUE;
-            }
-            else if (nOrder == 0)
-            {
-                if (fAngle == fCurrentAngle && bBehind != bBestBehind)
-                {
-                    if (bBehind)
-                    {
-                        bNearer = TRUE;
-                    }
-                }
-                else if (fDistance < fBestDistance || (fDistance == fBestDistance &&
-                         (vTarget.m_fZ < fBestZ || (vTarget.m_fZ == fBestZ &&
-                         (vTarget.m_fX < fBestX || (vTarget.m_fX == fBestX &&
-                         (vTarget.m_fY < fBestY || (vTarget.m_fY == fBestY && ppTargets[i] < ppTargets[nBest]))))))))
-                {
-                    bNearer = TRUE;
-                }
-            }
-            if (bClockwise != bNearer)
-            {
-                continue;
-            }
-        }
-        nBest = i;
-        fBestAngle = fAngle;
-        fBestDelta = fDelta;
-        fBestDistance = fDistance;
-        fBestZ = vTarget.m_fZ;
-        fBestX = vTarget.m_fX;
-        fBestY = vTarget.m_fY;
-        bBestBehind = bBehind;
-    }
-    if (nBest == -1)
-    {
-        return nCurrent;
-    }
-    return nBest;
-}
-
 // PC 0x00434010
 void CCombat::DeactivatePlayerCombatAreas(int bStopFight)
 {
@@ -610,6 +403,213 @@ void CCombat::CombatCameraUpdate()
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x00434B90
 void CCombat::SelectNextCombatTarget(int bLeft)
@@ -726,6 +726,376 @@ void CCombat::SelectNextCombatTarget(int bLeft)
         }
     }
     delete[] ppTargets;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00433710
+int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int nCurrent, const Vector& vCenter, bool bClockwise, int bWideRange)
+{
+    const Vector& vPosition = ppTargets[nCurrent]->m_vPosition;
+    double dX = vPosition.m_fX - vCenter.m_fX;
+    double dY = vPosition.m_fY - vCenter.m_fY;
+    double dZ = vPosition.m_fZ - vCenter.m_fZ;
+    float fCurrentAngle = atan2(dY, dX);
+    if (fCurrentAngle < 0.0f)
+    {
+        fCurrentAngle += TWO_PI;
+    }
+    float fCurrentDistance = dX * dX + dY * dY;
+    float fCurrentZ = dZ;
+    float fCurrentX = dX;
+    float fCurrentY = dY;
+    int bWantNearer = bClockwise;
+    int nBest = -1;
+    float fBestDelta = 0.0f;
+    float fBestAngle = 0.0f;
+    float fBestDistance = 0.0f;
+    float fBestZ = 0.0f;
+    float fBestX = 0.0f;
+    float fBestY = 0.0f;
+    int bBestBehind = FALSE;
+    for (int i = 0; i < nNumTargets; i++)
+    {
+        if (nCurrent == i)
+        {
+            continue;
+        }
+        Vector vTarget;
+        vTarget = ppTargets[i]->m_vPosition - vCenter;
+
+        if (!bWideRange ? (vTarget * vTarget) > TARGET_RANGE_CLOSE * TARGET_RANGE_CLOSE : (vTarget * vTarget) > TARGET_RANGE_WIDE * TARGET_RANGE_WIDE)
+        {
+            continue;
+        }
+        float fAngle = atan2(vTarget.m_fY, vTarget.m_fX);
+        if (fAngle < 0.0f)
+        {
+            fAngle += TWO_PI;
+        }
+        float fDistance = vTarget.m_fX * vTarget.m_fX + vTarget.m_fY * vTarget.m_fY;
+        float fDelta = fAngle - fCurrentAngle;
+        while (fDelta < 0.0f)
+        {
+            fDelta += TWO_PI;
+        }
+        // A target in the same direction comes after the current one when it is farther away
+        int bBehind = FALSE;
+        if (fAngle == fCurrentAngle)
+        {
+            if (fDistance > fCurrentDistance)
+            {
+                bBehind = TRUE;
+            }
+            else if (fDistance == fCurrentDistance)
+            {
+                if (vTarget.m_fZ > fCurrentZ)
+                {
+                    bBehind = TRUE;
+                }
+                else if (vTarget.m_fZ == fCurrentZ)
+                {
+                    if (vTarget.m_fX > fCurrentX)
+                    {
+                        bBehind = TRUE;
+                    }
+                    else if (vTarget.m_fX == fCurrentX)
+                    {
+                        if (vTarget.m_fY > fCurrentY)
+                        {
+                            bBehind = TRUE;
+                        }
+                        else if (vTarget.m_fY == fCurrentY && ppTargets[i] > ppTargets[nCurrent])
+                        {
+                            bBehind = TRUE;
+                        }
+                    }
+                }
+            }
+        }
+        int bNearer = FALSE;
+        if (nBest == -1)
+        {
+            bNearer = TRUE;
+        }
+        else
+        {
+            int nOrder = 0;
+            if (fAngle == fCurrentAngle && fBestAngle != fCurrentAngle)
+            {
+                if (!bBehind)
+                {
+                    nOrder = 1;
+                }
+                else
+                {
+                    nOrder = -1;
+                }
+            }
+            else if (fBestAngle == fCurrentAngle && fAngle != fCurrentAngle)
+            {
+                if (bBestBehind)
+                {
+                    nOrder = 1;
+                }
+                else
+                {
+                    nOrder = -1;
+                }
+            }
+            else if (fAngle != fBestAngle)
+            {
+                if (TARGET_ANGLE_TOLERANCE < fDelta && fDelta < TARGET_ANGLE_LIMIT)
+                {
+                    if (TARGET_ANGLE_TOLERANCE < fBestDelta && fBestDelta < TARGET_ANGLE_LIMIT)
+                    {
+                        float fDifference = fDelta - fBestDelta;
+                        if (fDifference < -TARGET_ANGLE_TOLERANCE || TARGET_ANGLE_TOLERANCE < fDifference)
+                        {
+                            nOrder = fDelta < fBestDelta ? -1 : 1;
+                        }
+                        else if ((fAngle < PI && fBestAngle < PI) || (fAngle >= PI && fBestAngle >= PI))
+                        {
+                            nOrder = fAngle < fBestAngle ? -1 : 1;
+                        }
+                        else if (fAngle < PI && fBestAngle >= PI)
+                        {
+                            nOrder = 1;
+                        }
+                        else if (fAngle >= PI && fBestAngle < PI)
+                        {
+                            nOrder = -1;
+                        }
+                        else
+                        {
+                            g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, NULL);
+                            nOrder = -1;
+                        }
+                    }
+                    else
+                    {
+                        BOOL bBefore;
+                        if (fCurrentAngle < PI && fBestAngle > PI)
+                        {
+                            bBefore = TRUE;
+                        }
+                        else if (fCurrentAngle > PI && fBestAngle < PI)
+                        {
+                            bBefore = FALSE;
+                        }
+                        else
+                        {
+                            bBefore = fBestAngle < fCurrentAngle ? TRUE : FALSE;
+                        }
+                        nOrder = bBefore ? -1 : 1;
+                    }
+                }
+                else if (TARGET_ANGLE_TOLERANCE < fBestDelta && fBestDelta < TARGET_ANGLE_LIMIT)
+                {
+                    BOOL bBefore;
+                    if (fCurrentAngle < PI && fAngle > PI)
+                    {
+                        bBefore = TRUE;
+                    }
+                    else if (fCurrentAngle > PI && fAngle < PI)
+                    {
+                        bBefore = FALSE;
+                    }
+                    else
+                    {
+                        bBefore = fAngle < fCurrentAngle ? TRUE : FALSE;
+                    }
+                    nOrder = bBefore ? 1 : -1;
+                }
+                else if ((fCurrentAngle < PI && fAngle < PI && fBestAngle < PI) || (fCurrentAngle >= PI && fAngle >= PI && fBestAngle >= PI))
+                {
+                    if ((fCurrentAngle < fAngle && fAngle < fBestAngle) || (fBestAngle < fCurrentAngle && fCurrentAngle < fAngle) || (fAngle < fBestAngle && fBestAngle < fCurrentAngle))
+                    {
+                        nOrder = -1;
+                    }
+                    else
+                    {
+                        nOrder = 1;
+                    }
+                }
+                else if ((fCurrentAngle < PI && fAngle < PI && fBestAngle >= PI) || (fCurrentAngle >= PI && fAngle >= PI && fBestAngle < PI))
+                {
+                    if (fAngle < fCurrentAngle)
+                    {
+                        nOrder = 1;
+                    }
+                    else
+                    {
+                        nOrder = -1;
+                    }
+                }
+                else if ((fCurrentAngle < PI && fAngle >= PI && fBestAngle < PI) || (fCurrentAngle >= PI && fAngle < PI && fBestAngle >= PI))
+                {
+                    if (fBestAngle < fCurrentAngle)
+                    {
+                        nOrder = -1;
+                    }
+                    else
+                    {
+                        nOrder = 1;
+                    }
+                }
+                else if ((fCurrentAngle < PI && fAngle >= PI && fBestAngle >= PI) || (fCurrentAngle >= PI && fAngle < PI && fBestAngle < PI))
+                {
+                    if (fAngle < fBestAngle)
+                    {
+                        nOrder = -1;
+                    }
+                    else
+                    {
+                        nOrder = 1;
+                    }
+                }
+                else
+                {
+                    g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, NULL);
+                }
+            }
+            if (nOrder == -1)
+            {
+                bNearer = TRUE;
+            }
+            else if (nOrder == 0)
+            {
+                if (fAngle == fCurrentAngle && bBehind != bBestBehind)
+                {
+                    if (bBehind)
+                    {
+                        bNearer = TRUE;
+                    }
+                }
+                else
+                {
+                    if (fDistance < fBestDistance)
+                    {
+                        bNearer = TRUE;
+                    }
+                    else if (fDistance == fBestDistance)
+                    {
+                        if (vTarget.m_fZ < fBestZ)
+                        {
+                            bNearer = TRUE;
+                        }
+                        else if (vTarget.m_fZ == fBestZ)
+                        {
+                            if (vTarget.m_fX < fBestX)
+                            {
+                                bNearer = TRUE;
+                            }
+                            else if (vTarget.m_fX == fBestX)
+                            {
+                                if (vTarget.m_fY < fBestY)
+                                {
+                                    bNearer = TRUE;
+                                }
+                                else if (vTarget.m_fY == fBestY && ppTargets[i] < ppTargets[nBest])
+                                {
+                                    bNearer = TRUE;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (nBest == -1 || bWantNearer == bNearer)
+        {
+            nBest = i;
+            fBestAngle = fAngle;
+            fBestDelta = fDelta;
+            fBestDistance = fDistance;
+            fBestZ = vTarget.m_fZ;
+            fBestX = vTarget.m_fX;
+            fBestY = vTarget.m_fY;
+            bBestBehind = bBehind;
+        }
+    }
+    if (nBest == -1)
+    {
+        return nCurrent;
+    }
+    return nBest;
 }
 
 // PC 0x004351B0
