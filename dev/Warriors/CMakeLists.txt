@@ -81,6 +81,7 @@ jade_library(warriors "../commoninclude" "/G7"
   scriptclasses.cpp
   scriptevent.cpp
   stats.cpp
+  ccheckarea.cpp
   vmachinecommands.cpp
   winmain.cpp
   worldtimer.cpp
