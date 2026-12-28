@@ -24,6 +24,10 @@ extern const int g_nRenderAABBs;
 extern const int gpushadows;
 extern const int wireframe;
 const int enablerenderenv = 1;
+const int enablelighting = 1;
+const int usedrawelements = 1;
+static void ImmTexCoord2f(float fU, float fV);
+static void ImmVertex3f(float fX, float fY, float fZ);
 const int weapontrailrender = 1;
 int counttrans = 0;
 int countgobs = 0;
@@ -181,16 +185,44 @@ void RenderBase(PartTriMesh* pPart)
 {
     if (enablerender != 0)
     {
+        if (enablelighting == 0)
+        {
+            D3DRender::Disable(Aurora::ENABLE_LIGHTING);
+            D3DRender::DisableClientState(Aurora::CLIENT_STATE_COLOR);
+            D3DRender::SetColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+        }
         ++countparts;
         MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pNode;
         if (pNode->m_nTextureCount < 1)
         {
             D3DRender::DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
         }
-        pPart->PushPrimitives();
+        if (usedrawelements != 0)
+        {
+            pPart->PushPrimitives();
+        }
+        else
+        {
+            Vector* pVertices = (Vector*)pNode->m_pVertexData;
+            float* pTexCoords = (float*)(pVertices + pNode->m_nVertexCount * 2);
+            unsigned short* pIndices = (unsigned short*)pNode->m_nIndexPool;
+            D3DRender::BeginImmediatePrimitive((Aurora::AuroraPrimitiveTypes)pNode->m_nPrimitiveType);
+            for (int i = 0; i < pNode->m_nIndexCount; ++i)
+            {
+                int nVertex = pIndices[i];
+                ImmTexCoord2f(pTexCoords[nVertex * 2], pTexCoords[nVertex * 2 + 1]);
+                ImmVertex3f(pVertices[nVertex].m_fX, pVertices[nVertex].m_fY, pVertices[nVertex].m_fZ);
+            }
+            D3DRender::EndImmediatePrimitive(0);
+        }
         if (pNode->m_nTextureCount < 1)
         {
             D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
+        }
+        if (enablelighting == 0)
+        {
+            D3DRender::Enable(Aurora::ENABLE_LIGHTING);
+            D3DRender::EnableClientState(Aurora::CLIENT_STATE_COLOR);
         }
     }
 }
@@ -1819,16 +1851,7 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
     const BOOL& bSoftware = RenderSystem::r_settings.m_bSoftwareSkinning;
     if (!bSoftware)
     {
-        Vector vp2v0;
-        Vector vp2v1;
-        Vector invVp;
-        Vector cap;
-        Vector sink;
-        invVp = -vPoint;
-        cap = invVp * SKIN_SHADOW_FRONT_OFFSET;
-        sink = invVp * fDistance + vPoint;
         PartSkin* pSkin = 0;
-        Matrix mBone;
         if (m_pAurObject != 0 && m_pAurObject->m_pShadowGraft != 0)
         {
             CShadowGraft* pGraft = m_pAurObject->m_pShadowGraft;
@@ -1857,8 +1880,10 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
             m_pAurObject->ClearObjectFlags(GOB_FLAG_GATHER_BONES);
         }
 
+        Matrix mBone;
         pRoot = pSkin;
-        Vector vTranslation = -pRoot->m_qOrientation * -pRoot->m_vPosition;
+        const Vector& vPart = pRoot->m_vPosition;
+        Vector vTranslation = -pRoot->m_qOrientation * -vPart;
         Quaternion qRotation = -pRoot->m_qOrientation;
         while (pRoot->m_pParent != 0)
         {
@@ -1867,14 +1892,13 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
             vTranslation = vTranslation + qRotation * vLocal;
             qRotation = qRotation * -pRoot->m_qOrientation;
         }
-
-        for (int i = 0; i < pNode->m_nBoneMap; i++)
+        int i;
+        for (i = 0; i < pNode->m_nBoneMap; i++)
         {
             int nBone = pNode->m_pnBoneMap[i];
             if (nBone != -1)
             {
-                Vector& vRefInv = pNode->m_lstTBoneRefInv[i];
-                Vector vOffset = g_qbones[i] * vRefInv;
+                const Vector& vOffset = g_qbones[i] * pNode->m_lstTBoneRefInv[i];
                 Vector vBone = vTranslation + qRotation * (g_tbones[i] + vOffset);
                 mBone = (qRotation * (g_qbones[i] * pNode->m_lstQBoneRefInv[i])).getmatrix();
                 nBone = VertexProgram::GetStartingConstantForBone(nBone);
@@ -1888,11 +1912,9 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
         D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(SKIN_BONE_SECOND_REGISTER,
                                                             (float*)&g_vbones[SKIN_BONE_FIRST_COUNT],
                                                             SKIN_BONE_CONSTANT_COUNT - SKIN_BONE_FIRST_COUNT);
-
         D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SHADOW_VOLUME]->Enable();
         D3DRender::SetUpMatrixConstantsForShaders();
         D3DRender::SetInverseModelviewMatrix(4);
-        float afConstant[4];
         D3DRender::SetVertexShaderConstant(13, 1.0f, 0.0f, SKIN_SHADOW_FRONT_OFFSET, fShadowRadiusHack);
         Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
         D3DRender::SetStencilFunc(Aurora::CMP_ALWAYS, 127, 0xFFFFFFFF);
