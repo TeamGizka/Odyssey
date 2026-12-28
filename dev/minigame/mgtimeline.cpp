@@ -25,6 +25,80 @@
 // The line that ends a mission the player has won
 #define TLK_STRREF_MG_SUCCESS           119434
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x006917C0
 bool ReadNextTimeLineEntry(int& nPosition, int nSize, const char* pData, char* sLine)
 {
@@ -108,80 +182,6 @@ CMGTimeLine::CMGTimeLine()
     Reset();
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00693590
 void CMGTimeLine::ReadFromResource(char* sResRef)
 {
@@ -431,128 +431,6 @@ void CMGTimeLine::ReadFromDataBuffer(const char* pData, int nSize)
     m_nNumEvents = nEvent;
 }
 
-// PC 0x00691900
-int CMGTimeLine::PositionFromString(char* sPosition)
-{
-    int nPosition = MGPOSITION_NONE;
-
-    if (_stricmp(sPosition, "TL") == 0)
-    {
-        nPosition = MGPOSITION_TOP_LEFT;
-    }
-    else if (_stricmp(sPosition, "TR") == 0)
-    {
-        nPosition = MGPOSITION_TOP_RIGHT;
-    }
-    else if (_stricmp(sPosition, "RT") == 0)
-    {
-        nPosition = MGPOSITION_RIGHT_TOP;
-    }
-    else if (_stricmp(sPosition, "RB") == 0)
-    {
-        nPosition = MGPOSITION_RIGHT_BOTTOM;
-    }
-    else if (_stricmp(sPosition, "BR") == 0)
-    {
-        nPosition = MGPOSITION_BOTTOM_RIGHT;
-    }
-    else if (_stricmp(sPosition, "BL") == 0)
-    {
-        nPosition = MGPOSITION_BOTTOM_LEFT;
-    }
-    else if (_stricmp(sPosition, "LT") == 0)
-    {
-        nPosition = MGPOSITION_LEFT_TOP;
-    }
-    else if (_stricmp(sPosition, "LB") == 0)
-    {
-        nPosition = MGPOSITION_LEFT_BOTTOM;
-    }
-    else if (_stricmp(sPosition, "TC") == 0)
-    {
-        nPosition = MGPOSITION_TOP_CENTER;
-    }
-    else if (_stricmp(sPosition, "BC") == 0)
-    {
-        nPosition = MGPOSITION_BOTTOM_CENTER;
-    }
-    else if (_stricmp(sPosition, "LC") == 0)
-    {
-        nPosition = MGPOSITION_LEFT_CENTER;
-    }
-    else if (_stricmp(sPosition, "RC") == 0)
-    {
-        nPosition = MGPOSITION_RIGHT_CENTER;
-    }
-    else if (_stricmp(sPosition, "IC") == 0)
-    {
-        nPosition = MGPOSITION_INSIDE_CENTER;
-    }
-    else if (_stricmp(sPosition, "IRC") == 0)
-    {
-        nPosition = MGPOSITION_INSIDE_RIGHT_CENTER;
-    }
-    else if (_stricmp(sPosition, "ILC") == 0)
-    {
-        nPosition = MGPOSITION_INSIDE_LEFT_CENTER;
-    }
-    else if (_stricmp(sPosition, "ITL") == 0)
-    {
-        nPosition = MGPOSITION_INSIDE_TOP_LEFT;
-    }
-    else if (_stricmp(sPosition, "ITC") == 0)
-    {
-        nPosition = MGPOSITION_INSIDE_TOP_CENTER;
-    }
-    else if (_stricmp(sPosition, "ITR") == 0)
-    {
-        nPosition = MGPOSITION_INSIDE_TOP_RIGHT;
-    }
-    else if (_stricmp(sPosition, "IBL") == 0)
-    {
-        nPosition = MGPOSITION_INSIDE_BOTTOM_LEFT;
-    }
-    else if (_stricmp(sPosition, "IBC") == 0)
-    {
-        nPosition = MGPOSITION_INSIDE_BOTTOM_CENTER;
-    }
-    else if (_stricmp(sPosition, "IBR") == 0)
-    {
-        nPosition = MGPOSITION_INSIDE_BOTTOM_RIGHT;
-    }
-
-    return nPosition;
-}
-
-// PC 0x00691B80
-int CMGTimeLine::PowerUpFromString(char* sPowerUp)
-{
-    int nPowerUp = MGPOWERUP_NONE;
-
-    if (_stricmp(sPowerUp, "NOPOWERUP") == 0)
-    {
-        nPowerUp = MGPOWERUP_NONE;
-    }
-    else if (_stricmp(sPowerUp, "HEALTH") == 0)
-    {
-        nPowerUp = MGPOWERUP_HEALTH;
-    }
-    else if (_stricmp(sPowerUp, "WEAPON") == 0)
-    {
-        nPowerUp = MGPOWERUP_WEAPON;
-    }
-    else if (_stricmp(sPowerUp, "LIFE") == 0)
-    {
-        nPowerUp = MGPOWERUP_LIFE;
-    }
-    else if (_stricmp(sPowerUp, "BOMB") == 0)
-    {
-        nPowerUp = MGPOWERUP_BOMB;
-    }
-
-    return nPowerUp;
-}
-
 // PC 0x00692AD0
 void CMGTimeLine::Update(float fDeltaTime)
 {
@@ -702,6 +580,150 @@ void CMGTimeLine::Update(float fDeltaTime)
 
         m_nCurrentEvent++;
     }
+}
+
+// PC 0x00691900
+int CMGTimeLine::PositionFromString(char* sPosition)
+{
+    int nPosition = MGPOSITION_NONE;
+
+    if (_stricmp(sPosition, "TL") == 0)
+    {
+        nPosition = MGPOSITION_TOP_LEFT;
+    }
+    else if (_stricmp(sPosition, "TR") == 0)
+    {
+        nPosition = MGPOSITION_TOP_RIGHT;
+    }
+    else if (_stricmp(sPosition, "RT") == 0)
+    {
+        nPosition = MGPOSITION_RIGHT_TOP;
+    }
+    else if (_stricmp(sPosition, "RB") == 0)
+    {
+        nPosition = MGPOSITION_RIGHT_BOTTOM;
+    }
+    else if (_stricmp(sPosition, "BR") == 0)
+    {
+        nPosition = MGPOSITION_BOTTOM_RIGHT;
+    }
+    else if (_stricmp(sPosition, "BL") == 0)
+    {
+        nPosition = MGPOSITION_BOTTOM_LEFT;
+    }
+    else if (_stricmp(sPosition, "LT") == 0)
+    {
+        nPosition = MGPOSITION_LEFT_TOP;
+    }
+    else if (_stricmp(sPosition, "LB") == 0)
+    {
+        nPosition = MGPOSITION_LEFT_BOTTOM;
+    }
+    else if (_stricmp(sPosition, "TC") == 0)
+    {
+        nPosition = MGPOSITION_TOP_CENTER;
+    }
+    else if (_stricmp(sPosition, "BC") == 0)
+    {
+        nPosition = MGPOSITION_BOTTOM_CENTER;
+    }
+    else if (_stricmp(sPosition, "LC") == 0)
+    {
+        nPosition = MGPOSITION_LEFT_CENTER;
+    }
+    else if (_stricmp(sPosition, "RC") == 0)
+    {
+        nPosition = MGPOSITION_RIGHT_CENTER;
+    }
+    else if (_stricmp(sPosition, "IC") == 0)
+    {
+        nPosition = MGPOSITION_INSIDE_CENTER;
+    }
+    else if (_stricmp(sPosition, "IRC") == 0)
+    {
+        nPosition = MGPOSITION_INSIDE_RIGHT_CENTER;
+    }
+    else if (_stricmp(sPosition, "ILC") == 0)
+    {
+        nPosition = MGPOSITION_INSIDE_LEFT_CENTER;
+    }
+    else if (_stricmp(sPosition, "ITL") == 0)
+    {
+        nPosition = MGPOSITION_INSIDE_TOP_LEFT;
+    }
+    else if (_stricmp(sPosition, "ITC") == 0)
+    {
+        nPosition = MGPOSITION_INSIDE_TOP_CENTER;
+    }
+    else if (_stricmp(sPosition, "ITR") == 0)
+    {
+        nPosition = MGPOSITION_INSIDE_TOP_RIGHT;
+    }
+    else if (_stricmp(sPosition, "IBL") == 0)
+    {
+        nPosition = MGPOSITION_INSIDE_BOTTOM_LEFT;
+    }
+    else if (_stricmp(sPosition, "IBC") == 0)
+    {
+        nPosition = MGPOSITION_INSIDE_BOTTOM_CENTER;
+    }
+    else if (_stricmp(sPosition, "IBR") == 0)
+    {
+        nPosition = MGPOSITION_INSIDE_BOTTOM_RIGHT;
+    }
+
+    return nPosition;
+}
+
+// PC 0x00691B80
+int CMGTimeLine::PowerUpFromString(char* sPowerUp)
+{
+    int nPowerUp = MGPOWERUP_NONE;
+
+    if (_stricmp(sPowerUp, "NOPOWERUP") == 0)
+    {
+        nPowerUp = MGPOWERUP_NONE;
+    }
+    else if (_stricmp(sPowerUp, "HEALTH") == 0)
+    {
+        nPowerUp = MGPOWERUP_HEALTH;
+    }
+    else if (_stricmp(sPowerUp, "WEAPON") == 0)
+    {
+        nPowerUp = MGPOWERUP_WEAPON;
+    }
+    else if (_stricmp(sPowerUp, "LIFE") == 0)
+    {
+        nPowerUp = MGPOWERUP_LIFE;
+    }
+    else if (_stricmp(sPowerUp, "BOMB") == 0)
+    {
+        nPowerUp = MGPOWERUP_BOMB;
+    }
+
+    return nPowerUp;
+}
+
+// PC 0x00691C20
+Vector CMGTimeLine::GenerateTopPosition(float fFraction, float fOffset)
+{
+    Vector vPosition;
+    Vector vShip = g_pMiniGame->m_pPlayerShips->GetPosition();
+
+    vPosition.m_fZ = g_pMiniGame->m_fPlaneHeight;
+
+    Plane cLeft = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_LEFT);
+    Plane cRight = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_RIGHT);
+    Plane cTop = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_TOP);
+
+    vPosition.m_fY = MG_SOLVE_PLANE(vShip.m_fX * cTop.m_vNormal.m_fX, vShip.m_fZ * cTop.m_vNormal.m_fZ, cTop.m_fDistance - fOffset, cTop.m_vNormal.m_fY);
+
+    float fLeft = MG_SOLVE_PLANE(cLeft.m_vNormal.m_fY * vPosition.m_fY, cLeft.m_vNormal.m_fZ * vPosition.m_fZ, cLeft.m_fDistance - fOffset, cLeft.m_vNormal.m_fX);
+    float fRight = MG_SOLVE_PLANE(cRight.m_vNormal.m_fY * vPosition.m_fY, cRight.m_vNormal.m_fZ * vPosition.m_fZ, cRight.m_fDistance - fOffset, cRight.m_vNormal.m_fX);
+
+    vPosition.m_fX = ((fRight - fLeft) * fFraction) + fLeft;
+
+    return vPosition;
 }
 
 // PC 0x00691D30
@@ -921,28 +943,6 @@ Vector CMGTimeLine::GeneratePosition(int nPosition, float fOffset)
         break;
     }
     }
-
-    return vPosition;
-}
-
-// PC 0x00691C20
-Vector CMGTimeLine::GenerateTopPosition(float fFraction, float fOffset)
-{
-    Vector vPosition;
-    Vector vShip = g_pMiniGame->m_pPlayerShips->GetPosition();
-
-    vPosition.m_fZ = g_pMiniGame->m_fPlaneHeight;
-
-    Plane cLeft = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_LEFT);
-    Plane cRight = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_RIGHT);
-    Plane cTop = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_TOP);
-
-    vPosition.m_fY = MG_SOLVE_PLANE(vShip.m_fX * cTop.m_vNormal.m_fX, vShip.m_fZ * cTop.m_vNormal.m_fZ, cTop.m_fDistance - fOffset, cTop.m_vNormal.m_fY);
-
-    float fLeft = MG_SOLVE_PLANE(cLeft.m_vNormal.m_fY * vPosition.m_fY, cLeft.m_vNormal.m_fZ * vPosition.m_fZ, cLeft.m_fDistance - fOffset, cLeft.m_vNormal.m_fX);
-    float fRight = MG_SOLVE_PLANE(cRight.m_vNormal.m_fY * vPosition.m_fY, cRight.m_vNormal.m_fZ * vPosition.m_fZ, cRight.m_fDistance - fOffset, cRight.m_vNormal.m_fX);
-
-    vPosition.m_fX = ((fRight - fLeft) * fFraction) + fLeft;
 
     return vPosition;
 }

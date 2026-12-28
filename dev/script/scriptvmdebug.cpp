@@ -4,6 +4,330 @@
 #include <stdlib.h>
 #include <string.h>
 
+// PC 0x0069AF40
+template void CResHelper<CResNDB, RESTYPE_NDB>::SetResRef(const CResRef& cResRef, BOOL bRequest);
+
+// PC 0x0069B1D0
+BOOL CVirtualMachineDebugLoader::DemandDebugInfo(CExoString* psFileName)
+{
+    if (m_bLoaded == TRUE)
+    {
+        return FALSE;
+    }
+
+    if (psFileName == NULL)
+    {
+        SetResRef("", FALSE);
+    }
+    else
+    {
+        SetResRef(*psFileName, FALSE);
+    }
+
+    if (!m_pRes->Demand())
+    {
+        return FALSE;
+    }
+
+    char* pData = m_pRes->GetNDBDataPtr();
+    m_pRes->GetNDBSize();
+    if (pData[0] != 'N' || pData[1] != 'D' || pData[2] != 'B' || pData[3] != ' ' || pData[4] != 'V' ||
+        pData[6] != '.')
+    {
+        m_pRes->Release();
+        return FALSE;
+    }
+
+    int nVersion = 0;
+    char cVersion = pData[5];
+    if (cVersion >= '1' && cVersion <= '9')
+    {
+        nVersion = (cVersion - '0') * 10;
+    }
+    char cRevision = pData[7];
+    if (cRevision >= '1' && cRevision <= '9')
+    {
+        nVersion = nVersion + (cRevision - '0');
+    }
+    if (nVersion != 10)
+    {
+        m_pRes->Release();
+        return FALSE;
+    }
+
+    m_bLoaded = TRUE;
+    return TRUE;
+}
+
+// PC 0x0069B2D0
+BOOL CVirtualMachineDebugLoader::ReleaseDebugInfo()
+{
+    if (m_bLoaded == FALSE)
+    {
+        return FALSE;
+    }
+
+    m_pRes->Release();
+    m_bLoaded = FALSE;
+    SetResRef("", FALSE);
+    return TRUE;
+}
+
+// PC 0x0069BCB0
+CVirtualMachineDebuggerInstance::CVirtualMachineDebuggerInstance()
+{
+    m_pDebugInputMessageBuffer = NULL;
+    m_nDebugInputMessageSize = 0;
+    m_pDebugOutputMessageBuffer = NULL;
+    m_nDebugOutputMessageSize = 0;
+
+    m_nDebugSourceFileNames = 0;
+    m_pDebugSourceFileNames = NULL;
+
+    m_nDebugStructureDefines = 0;
+    m_pDebugStructureNames = NULL;
+    m_pDebugStructureFields = NULL;
+    m_ppDebugStructureFieldNames = NULL;
+    m_ppDebugStructureTypeNames = NULL;
+
+    m_nDebugFunctionNames = 0;
+    m_pDebugFunctionNames = NULL;
+    m_pDebugFunctionBinaryStart = NULL;
+    m_pDebugFunctionBinaryEnd = NULL;
+    m_pDebugFunctionReturnTypeNames = NULL;
+    m_pDebugFunctionParameters = NULL;
+    m_ppDebugFunctionParamTypeNames = NULL;
+
+    m_nDebugVariables = 0;
+    m_pDebugVariableBinaryStart = NULL;
+    m_pDebugVariableBinaryEnd = NULL;
+    m_pDebugVariableStackLocation = NULL;
+    m_pDebugVariableTypeNames = NULL;
+    m_pDebugVariableNames = NULL;
+
+    m_nDebugLineNumbers = 0;
+    m_pDebugLineNumberFileName = NULL;
+    m_pDebugLineNumberCodeLine = NULL;
+    m_pDebugLineNumberBinaryStart = NULL;
+    m_pDebugLineNumberBinaryEnd = NULL;
+
+    m_sCurrentSourceFileName = "";
+
+    m_nDebugWatchViewArraySize = 0;
+    m_pDebugWatchViewEmpty = NULL;
+    m_pDebugWatchViewTouched = NULL;
+    m_pDebugWatchViewExpanded = NULL;
+    m_pDebugWatchViewStackLocations = NULL;
+    m_pDebugWatchViewVariableNames = NULL;
+    m_pDebugWatchViewTypeNames = NULL;
+    m_pDebugWatchViewLineNumbers = NULL;
+    m_pDebugWatchViewVariableValues = NULL;
+}
+
+// PC 0x0069B370
+CVirtualMachineDebuggerInstance::~CVirtualMachineDebuggerInstance()
+{
+    if (m_pDebugSourceFileNames != NULL)
+    {
+        delete[] m_pDebugSourceFileNames;
+    }
+
+    if (m_nDebugStructureDefines > 0)
+    {
+        if (m_pDebugStructureNames != NULL)
+        {
+            delete[] m_pDebugStructureNames;
+        }
+        if (m_pDebugStructureFields != NULL)
+        {
+            delete[] m_pDebugStructureFields;
+        }
+        if (m_ppDebugStructureFieldNames != NULL)
+        {
+            for (int nStructure = 0; nStructure < m_nDebugStructureDefines; nStructure++)
+            {
+                if (m_ppDebugStructureFieldNames[nStructure] != NULL)
+                {
+                    delete[] m_ppDebugStructureFieldNames[nStructure];
+                    m_ppDebugStructureFieldNames[nStructure] = NULL;
+                }
+            }
+            delete[] m_ppDebugStructureFieldNames;
+        }
+        if (m_ppDebugStructureTypeNames != NULL)
+        {
+            for (int nStructure = 0; nStructure < m_nDebugStructureDefines; nStructure++)
+            {
+                if (m_ppDebugStructureTypeNames[nStructure] != NULL)
+                {
+                    delete[] m_ppDebugStructureTypeNames[nStructure];
+                    m_ppDebugStructureTypeNames[nStructure] = NULL;
+                }
+            }
+            delete[] m_ppDebugStructureTypeNames;
+        }
+        m_nDebugStructureDefines = 0;
+    }
+
+    if (m_nDebugFunctionNames > 0)
+    {
+        if (m_pDebugFunctionNames != NULL)
+        {
+            delete[] m_pDebugFunctionNames;
+        }
+        if (m_pDebugFunctionBinaryStart != NULL)
+        {
+            delete[] m_pDebugFunctionBinaryStart;
+        }
+        if (m_pDebugFunctionBinaryEnd != NULL)
+        {
+            delete[] m_pDebugFunctionBinaryEnd;
+        }
+        if (m_pDebugFunctionReturnTypeNames != NULL)
+        {
+            delete[] m_pDebugFunctionReturnTypeNames;
+        }
+        if (m_pDebugFunctionParameters != NULL)
+        {
+            delete[] m_pDebugFunctionParameters;
+        }
+        if (m_ppDebugFunctionParamTypeNames != NULL)
+        {
+            for (int nFunction = 0; nFunction < m_nDebugFunctionNames; nFunction++)
+            {
+                if (m_ppDebugFunctionParamTypeNames[nFunction] != NULL)
+                {
+                    delete[] m_ppDebugFunctionParamTypeNames[nFunction];
+                    m_ppDebugFunctionParamTypeNames[nFunction] = NULL;
+                }
+            }
+            delete[] m_ppDebugFunctionParamTypeNames;
+        }
+        m_nDebugFunctionNames = 0;
+    }
+
+    if (m_pDebugVariableBinaryStart != NULL)
+    {
+        delete[] m_pDebugVariableBinaryStart;
+    }
+    if (m_pDebugVariableBinaryEnd != NULL)
+    {
+        delete[] m_pDebugVariableBinaryEnd;
+    }
+    if (m_pDebugVariableStackLocation != NULL)
+    {
+        delete[] m_pDebugVariableStackLocation;
+    }
+    if (m_pDebugVariableTypeNames != NULL)
+    {
+        delete[] m_pDebugVariableTypeNames;
+    }
+    if (m_pDebugVariableNames != NULL)
+    {
+        delete[] m_pDebugVariableNames;
+    }
+
+    if (m_pDebugLineNumberFileName != NULL)
+    {
+        delete[] m_pDebugLineNumberFileName;
+    }
+    if (m_pDebugLineNumberCodeLine != NULL)
+    {
+        delete[] m_pDebugLineNumberCodeLine;
+    }
+    if (m_pDebugLineNumberBinaryStart != NULL)
+    {
+        delete[] m_pDebugLineNumberBinaryStart;
+    }
+    if (m_pDebugLineNumberBinaryEnd != NULL)
+    {
+        delete[] m_pDebugLineNumberBinaryEnd;
+    }
+
+    if (m_pDebugWatchViewEmpty != NULL)
+    {
+        delete[] m_pDebugWatchViewEmpty;
+    }
+    if (m_pDebugWatchViewTouched != NULL)
+    {
+        delete[] m_pDebugWatchViewTouched;
+    }
+    if (m_pDebugWatchViewExpanded != NULL)
+    {
+        delete[] m_pDebugWatchViewExpanded;
+    }
+    if (m_pDebugWatchViewStackLocations != NULL)
+    {
+        delete[] m_pDebugWatchViewStackLocations;
+    }
+    if (m_pDebugWatchViewVariableNames != NULL)
+    {
+        delete[] m_pDebugWatchViewVariableNames;
+    }
+    if (m_pDebugWatchViewTypeNames != NULL)
+    {
+        delete[] m_pDebugWatchViewTypeNames;
+    }
+    if (m_pDebugWatchViewLineNumbers != NULL)
+    {
+        delete[] m_pDebugWatchViewLineNumbers;
+    }
+    if (m_pDebugWatchViewVariableValues != NULL)
+    {
+        delete[] m_pDebugWatchViewVariableValues;
+    }
+}
+
+// PC 0x0069BDF0
+int CVirtualMachineDebuggerInstance::SpawnDebugger()
+{
+    m_sCurrentSourceFileName = "";
+    m_pDebugInputMessageBuffer = new char[VM_DEBUG_MESSAGE_BUFFER_SIZE];
+    m_pDebugOutputMessageBuffer = new char[VM_DEBUG_MESSAGE_BUFFER_SIZE];
+
+    if (GetVMachine()->GetCmdImplementer()->DebugGUIStart() == TRUE)
+    {
+        CExoString sScriptName = GetVMachine()->m_aScripts[GetVMachine()->GetCurrentScript()].m_sName;
+        if (m_cDebugLoader.m_bLoaded == TRUE)
+        {
+            m_cDebugLoader.ReleaseDebugInfo();
+        }
+        if (m_cDebugLoader.DemandDebugInfo(&sScriptName) == TRUE)
+        {
+            if (LoadDebugInfo(&m_cDebugLoader) == TRUE)
+            {
+                m_cDebugLoader.ReleaseDebugInfo();
+                DebuggerDisplayCurrentLocation(0);
+                return TRUE;
+            }
+            m_cDebugLoader.ReleaseDebugInfo();
+        }
+        ShutDownDebugger();
+    }
+    return FALSE;
+}
+
+// PC 0x0069C230
+int CVirtualMachineDebuggerInstance::DebuggerMainLoop()
+{
+    m_nDebugInputMessageSize = VM_DEBUG_MESSAGE_BUFFER_SIZE;
+    if (GetVMachine()->GetCmdImplementer()->DebugGUIGetMessageFrom(&m_pDebugInputMessageBuffer,
+                                                                   &m_nDebugInputMessageSize) == TRUE)
+    {
+        int nSize = 0;
+        do
+        {
+            if (ParseAndExecuteMessage(&nSize) == FALSE)
+            {
+                return FALSE;
+            }
+        } while (nSize < m_nDebugInputMessageSize);
+        m_nDebugInputMessageSize = VM_DEBUG_MESSAGE_BUFFER_SIZE;
+    }
+    GetVMachine()->GetCmdImplementer()->DebugGUIUpdate();
+    return TRUE;
+}
+
 // PC 0x00697C00
 void CVirtualMachineDebuggerInstance::ShutDownDebugger()
 {
@@ -18,6 +342,25 @@ void CVirtualMachineDebuggerInstance::ShutDownDebugger()
         m_pDebugOutputMessageBuffer = NULL;
     }
     GetVMachine()->GetCmdImplementer()->DebugGUIStop();
+}
+
+// PC 0x0069BF10
+BOOL CVirtualMachineDebuggerInstance::DebuggerSingleStep(BOOL bStepOver)
+{
+    BOOL bStepInto = (bStepOver != TRUE);
+    CVirtualMachineScript* pScript = &GetVMachine()->m_aScripts[GetVMachine()->GetCurrentScript()];
+    CVirtualMachineDebuggingContext* pDebuggingContext = new CVirtualMachineDebuggingContext;
+    pDebuggingContext->m_bStepInto = bStepInto;
+    pDebuggingContext->m_bStepOver = bStepOver;
+    pDebuggingContext->m_pDebuggerInstance = this;
+    int nResult = GetVMachine()->ExecuteCode(m_pnInstructionPointer, pScript->m_pCode, pScript->m_nCodeSize,
+                                         pDebuggingContext);
+    delete pDebuggingContext;
+    if (nResult < 0)
+    {
+        return FALSE;
+    }
+    return DebuggerDisplayCurrentLocation(0, TRUE);
 }
 
 // PC 0x00697C40
@@ -106,6 +449,94 @@ unsigned char* CVirtualMachineDebuggerInstance::LoadScriptLine(unsigned char* pR
     }
     *pnOffsetEnd = nOffset;
     return pChar;
+}
+
+// PC 0x0069BFA0
+BOOL CVirtualMachineDebuggerInstance::ParseAndExecuteMessage(int* pnSize)
+{
+    if (m_pDebugInputMessageBuffer[*pnSize] == 'D')
+    {
+        if (m_pDebugInputMessageBuffer[*pnSize + 1] == '0' && m_pDebugInputMessageBuffer[*pnSize + 2] == 'X' &&
+            m_pDebugInputMessageBuffer[*pnSize + 3] == 'e')
+        {
+            *pnSize += 4;
+            return FALSE;
+        }
+
+        if (m_pDebugInputMessageBuffer[*pnSize + 1] == '2' && m_pDebugInputMessageBuffer[*pnSize + 2] == 'F')
+        {
+            *pnSize += 3;
+            int nCallStackEntry;
+            if (ReadIntegerFromInput(pnSize, &nCallStackEntry) == TRUE && m_pDebugInputMessageBuffer[*pnSize] == 'e')
+            {
+                *pnSize += 1;
+                DebuggerDisplayCurrentLocation(nCallStackEntry - 1);
+                return TRUE;
+            }
+        }
+
+        if (m_pDebugInputMessageBuffer[*pnSize + 1] == '3' && m_pDebugInputMessageBuffer[*pnSize + 2] == 'F')
+        {
+            *pnSize += 3;
+            CExoString sLineNumber;
+            if (ReadStringFromInput(pnSize, &sLineNumber) == TRUE && m_pDebugInputMessageBuffer[*pnSize] == 'e')
+            {
+                *pnSize += 1;
+                ToggleWatchWindowExpansion(sLineNumber);
+                SendWatchWindowUpdateCommands(m_nActiveCallStackEntry);
+
+                int nLength = sLineNumber.GetLength();
+                if (nLength > 0)
+                {
+                    m_pDebugOutputMessageBuffer[0] = 'G';
+                    m_pDebugOutputMessageBuffer[1] = '3';
+                    m_pDebugOutputMessageBuffer[2] = 'S';
+                    m_pDebugOutputMessageBuffer[3] = 's';
+                    m_pDebugOutputMessageBuffer[4] = (char)((nLength & 0xff000000) >> 24);
+                    m_pDebugOutputMessageBuffer[5] = (char)((nLength >> 16) & 0xff);
+                    m_pDebugOutputMessageBuffer[6] = (char)((nLength >> 8) & 0xff);
+                    m_pDebugOutputMessageBuffer[7] = (char)(nLength & 0xff);
+                    memcpy(&m_pDebugOutputMessageBuffer[8], sLineNumber.CStr(), nLength);
+                    m_pDebugOutputMessageBuffer[8 + nLength] = 'e';
+                    m_nDebugOutputMessageSize = 9 + nLength;
+                    GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
+                                                                            m_nDebugOutputMessageSize);
+                }
+                return TRUE;
+            }
+        }
+
+        if (m_pDebugInputMessageBuffer[*pnSize + 1] == '4')
+        {
+            if (m_pDebugInputMessageBuffer[*pnSize + 2] == '1')
+            {
+                if (m_pDebugInputMessageBuffer[*pnSize + 3] == 'e')
+                {
+                    *pnSize += 4;
+                    return FALSE;
+                }
+            }
+            else if (m_pDebugInputMessageBuffer[*pnSize + 2] == '2')
+            {
+                if (m_pDebugInputMessageBuffer[*pnSize + 3] == 'e')
+                {
+                    *pnSize += 4;
+                    return DebuggerSingleStep();
+                }
+            }
+            else if (m_pDebugInputMessageBuffer[*pnSize + 2] == '3')
+            {
+                if (m_pDebugInputMessageBuffer[*pnSize + 3] == 'e')
+                {
+                    *pnSize += 4;
+                    return DebuggerSingleStep(TRUE);
+                }
+            }
+        }
+    }
+
+    *pnSize = VM_DEBUG_MESSAGE_BUFFER_SIZE;
+    return TRUE;
 }
 
 // PC 0x00697E10
@@ -526,6 +957,98 @@ int CVirtualMachineDebuggerInstance::GenerateLineNumberFromInstructionPointer(in
         return 0;
     }
     return m_nDebugLineNumbers - 1;
+}
+
+// PC 0x0069B7F0
+void CVirtualMachineDebuggerInstance::SendCodeWindowUpdateCommands(CExoString sDebugFileName, int nCodeLine)
+{
+    if (m_sCurrentSourceFileName == "")
+    {
+        SendLabelsAndKeywords();
+    }
+
+    if (sDebugFileName != m_sCurrentSourceFileName)
+    {
+        m_pDebugOutputMessageBuffer[0] = 'G';
+        m_pDebugOutputMessageBuffer[1] = '1';
+        m_pDebugOutputMessageBuffer[2] = 'C';
+        m_pDebugOutputMessageBuffer[3] = 'e';
+        m_nDebugOutputMessageSize = 4;
+        GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
+                                                                  m_nDebugOutputMessageSize);
+
+        m_pDebugOutputMessageBuffer[0] = 'G';
+        m_pDebugOutputMessageBuffer[1] = '1';
+        m_pDebugOutputMessageBuffer[2] = 'N';
+        m_pDebugOutputMessageBuffer[3] = 'e';
+        m_nDebugOutputMessageSize = 4;
+        GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
+                                                                  m_nDebugOutputMessageSize);
+
+        char* pScriptSource;
+        unsigned int nScriptSourceSize;
+        m_cCurrentSourceFile.LoadScript(sDebugFileName, &pScriptSource, &nScriptSourceSize);
+
+        int nLine = 0;
+        unsigned int nOffset = 0;
+        while (nOffset < nScriptSourceSize)
+        {
+            unsigned int nOffsetEnd;
+            LoadScriptLine((unsigned char*)pScriptSource, nScriptSourceSize, nOffset, &nOffsetEnd, FALSE);
+            unsigned long nLength = nOffsetEnd - nOffset;
+            char* pLine = &pScriptSource[nOffset];
+            if (nLength >= VM_DEBUG_MESSAGE_BUFFER_SIZE - 0x10)
+            {
+                nLength = VM_DEBUG_MESSAGE_BUFFER_SIZE - 0x10;
+            }
+            nLine++;
+
+            m_pDebugOutputMessageBuffer[0] = 'G';
+            m_pDebugOutputMessageBuffer[1] = '1';
+            m_pDebugOutputMessageBuffer[2] = 'L';
+            m_pDebugOutputMessageBuffer[3] = 'i';
+            m_pDebugOutputMessageBuffer[4] = (char)((nLine & 0xff000000) >> 24);
+            m_pDebugOutputMessageBuffer[5] = (char)((nLine >> 16) & 0xff);
+            m_pDebugOutputMessageBuffer[6] = (char)((nLine >> 8) & 0xff);
+            m_pDebugOutputMessageBuffer[7] = (char)(nLine & 0xff);
+            m_pDebugOutputMessageBuffer[8] = 's';
+            m_pDebugOutputMessageBuffer[9] = (char)((nLength & 0xff000000) >> 24);
+            m_pDebugOutputMessageBuffer[10] = (char)((nLength >> 16) & 0xff);
+            m_pDebugOutputMessageBuffer[11] = (char)((nLength >> 8) & 0xff);
+            m_pDebugOutputMessageBuffer[12] = (char)(nLength & 0xff);
+            memcpy(&m_pDebugOutputMessageBuffer[13], pLine, nLength);
+            m_pDebugOutputMessageBuffer[13 + nLength] = 'e';
+            m_nDebugOutputMessageSize = nLength + 14;
+            GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
+                                                                      m_nDebugOutputMessageSize);
+
+            LoadScriptLine((unsigned char*)pScriptSource, nScriptSourceSize, nOffset, &nOffset, TRUE);
+        }
+
+        m_cCurrentSourceFile.UnloadScript();
+        m_sCurrentSourceFileName = sDebugFileName;
+
+        m_pDebugOutputMessageBuffer[0] = 'G';
+        m_pDebugOutputMessageBuffer[1] = '1';
+        m_pDebugOutputMessageBuffer[2] = 'U';
+        m_pDebugOutputMessageBuffer[3] = 'e';
+        m_nDebugOutputMessageSize = 4;
+        GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
+                                                                  m_nDebugOutputMessageSize);
+    }
+
+    m_pDebugOutputMessageBuffer[0] = 'G';
+    m_pDebugOutputMessageBuffer[1] = '1';
+    m_pDebugOutputMessageBuffer[2] = 'D';
+    m_pDebugOutputMessageBuffer[3] = 'i';
+    m_pDebugOutputMessageBuffer[4] = (char)((nCodeLine & 0xff000000) >> 24);
+    m_pDebugOutputMessageBuffer[5] = (char)((nCodeLine >> 16) & 0xff);
+    m_pDebugOutputMessageBuffer[6] = (char)((nCodeLine >> 8) & 0xff);
+    m_pDebugOutputMessageBuffer[7] = (char)(nCodeLine & 0xff);
+    m_pDebugOutputMessageBuffer[8] = 'e';
+    m_nDebugOutputMessageSize = 9;
+    GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
+                                                              m_nDebugOutputMessageSize);
 }
 
 // PC 0x00698DD0
@@ -1272,6 +1795,71 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowUpdateCommands(int nActiveC
         }
     }
 }
+
+// PC 0x0069BAF0
+BOOL CVirtualMachineDebuggerInstance::DebuggerDisplayCurrentLocation(int nActiveCallStackEntry, BOOL bInternalDebug)
+{
+    int nInstructionPointer;
+    if (nActiveCallStackEntry == 0)
+    {
+        nInstructionPointer = *m_pnInstructionPointer;
+    }
+    else
+    {
+        if (nActiveCallStackEntry < 1)
+        {
+            return FALSE;
+        }
+        if (nActiveCallStackEntry <= GetVMachine()->GetInstructPtrLevel() - 1)
+        {
+            nInstructionPointer = GetVMachine()->m_anReturnStack[GetVMachine()->GetInstructPtrLevel() - nActiveCallStackEntry];
+        }
+        else
+        {
+            return FALSE;
+        }
+    }
+
+    if (bInternalDebug == TRUE)
+    {
+        if (*m_pnInstructionPointer == -1 || nInstructionPointer == -1)
+        {
+            return FALSE;
+        }
+        int nFunctionID = GenerateFunctionIDFromInstructionPointer(*m_pnInstructionPointer);
+        if (nFunctionID == -1)
+        {
+            return FALSE;
+        }
+        if (m_pDebugFunctionNames[nFunctionID].ComparePrefixNoCase("#", 1) == TRUE)
+        {
+            return FALSE;
+        }
+    }
+
+    int nLineNumber = GenerateLineNumberFromInstructionPointer(nInstructionPointer);
+    int nSourceFile = m_pDebugLineNumberFileName[nLineNumber];
+    if (nSourceFile < 0 || nSourceFile >= m_nDebugSourceFileNames)
+    {
+        nSourceFile = 0;
+    }
+    CExoString sSourceFileName = m_pDebugSourceFileNames[nSourceFile];
+    int nCodeLine = m_pDebugLineNumberCodeLine[nLineNumber];
+    SendCodeWindowUpdateCommands(sSourceFileName, nCodeLine);
+    SendCallStackWindowUpdateCommands();
+
+    if (bInternalDebug == FALSE)
+    {
+        for (int nEntry = 0; nEntry < m_nDebugWatchViewArraySize; nEntry++)
+        {
+            m_pDebugWatchViewEmpty[nEntry] = TRUE;
+        }
+    }
+    SendWatchWindowUpdateCommands(nActiveCallStackEntry);
+    m_nActiveCallStackEntry = nActiveCallStackEntry;
+    return TRUE;
+}
+
 // PC 0x0069AC90
 void CVirtualMachineDebuggerInstance::SendLabelsAndKeywords()
 {
@@ -1355,589 +1943,4 @@ void CVirtualMachineDebuggerInstance::SendLabelsAndKeywords()
         GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
                                                                   m_nDebugOutputMessageSize);
     }
-}
-// PC 0x0069AF40
-template void CResHelper<CResNDB, RESTYPE_NDB>::SetResRef(const CResRef& cResRef, BOOL bRequest);
-
-// PC 0x0069B1D0
-BOOL CVirtualMachineDebugLoader::DemandDebugInfo(CExoString* psFileName)
-{
-    if (m_bLoaded == TRUE)
-    {
-        return FALSE;
-    }
-
-    if (psFileName == NULL)
-    {
-        SetResRef("", FALSE);
-    }
-    else
-    {
-        SetResRef(*psFileName, FALSE);
-    }
-
-    if (!m_pRes->Demand())
-    {
-        return FALSE;
-    }
-
-    char* pData = m_pRes->GetNDBDataPtr();
-    m_pRes->GetNDBSize();
-    if (pData[0] != 'N' || pData[1] != 'D' || pData[2] != 'B' || pData[3] != ' ' || pData[4] != 'V' ||
-        pData[6] != '.')
-    {
-        m_pRes->Release();
-        return FALSE;
-    }
-
-    int nVersion = 0;
-    char cVersion = pData[5];
-    if (cVersion >= '1' && cVersion <= '9')
-    {
-        nVersion = (cVersion - '0') * 10;
-    }
-    char cRevision = pData[7];
-    if (cRevision >= '1' && cRevision <= '9')
-    {
-        nVersion = nVersion + (cRevision - '0');
-    }
-    if (nVersion != 10)
-    {
-        m_pRes->Release();
-        return FALSE;
-    }
-
-    m_bLoaded = TRUE;
-    return TRUE;
-}
-
-// PC 0x0069B2D0
-BOOL CVirtualMachineDebugLoader::ReleaseDebugInfo()
-{
-    if (m_bLoaded == FALSE)
-    {
-        return FALSE;
-    }
-
-    m_pRes->Release();
-    m_bLoaded = FALSE;
-    SetResRef("", FALSE);
-    return TRUE;
-}
-
-// PC 0x0069B370
-CVirtualMachineDebuggerInstance::~CVirtualMachineDebuggerInstance()
-{
-    if (m_pDebugSourceFileNames != NULL)
-    {
-        delete[] m_pDebugSourceFileNames;
-    }
-
-    if (m_nDebugStructureDefines > 0)
-    {
-        if (m_pDebugStructureNames != NULL)
-        {
-            delete[] m_pDebugStructureNames;
-        }
-        if (m_pDebugStructureFields != NULL)
-        {
-            delete[] m_pDebugStructureFields;
-        }
-        if (m_ppDebugStructureFieldNames != NULL)
-        {
-            for (int nStructure = 0; nStructure < m_nDebugStructureDefines; nStructure++)
-            {
-                if (m_ppDebugStructureFieldNames[nStructure] != NULL)
-                {
-                    delete[] m_ppDebugStructureFieldNames[nStructure];
-                    m_ppDebugStructureFieldNames[nStructure] = NULL;
-                }
-            }
-            delete[] m_ppDebugStructureFieldNames;
-        }
-        if (m_ppDebugStructureTypeNames != NULL)
-        {
-            for (int nStructure = 0; nStructure < m_nDebugStructureDefines; nStructure++)
-            {
-                if (m_ppDebugStructureTypeNames[nStructure] != NULL)
-                {
-                    delete[] m_ppDebugStructureTypeNames[nStructure];
-                    m_ppDebugStructureTypeNames[nStructure] = NULL;
-                }
-            }
-            delete[] m_ppDebugStructureTypeNames;
-        }
-        m_nDebugStructureDefines = 0;
-    }
-
-    if (m_nDebugFunctionNames > 0)
-    {
-        if (m_pDebugFunctionNames != NULL)
-        {
-            delete[] m_pDebugFunctionNames;
-        }
-        if (m_pDebugFunctionBinaryStart != NULL)
-        {
-            delete[] m_pDebugFunctionBinaryStart;
-        }
-        if (m_pDebugFunctionBinaryEnd != NULL)
-        {
-            delete[] m_pDebugFunctionBinaryEnd;
-        }
-        if (m_pDebugFunctionReturnTypeNames != NULL)
-        {
-            delete[] m_pDebugFunctionReturnTypeNames;
-        }
-        if (m_pDebugFunctionParameters != NULL)
-        {
-            delete[] m_pDebugFunctionParameters;
-        }
-        if (m_ppDebugFunctionParamTypeNames != NULL)
-        {
-            for (int nFunction = 0; nFunction < m_nDebugFunctionNames; nFunction++)
-            {
-                if (m_ppDebugFunctionParamTypeNames[nFunction] != NULL)
-                {
-                    delete[] m_ppDebugFunctionParamTypeNames[nFunction];
-                    m_ppDebugFunctionParamTypeNames[nFunction] = NULL;
-                }
-            }
-            delete[] m_ppDebugFunctionParamTypeNames;
-        }
-        m_nDebugFunctionNames = 0;
-    }
-
-    if (m_pDebugVariableBinaryStart != NULL)
-    {
-        delete[] m_pDebugVariableBinaryStart;
-    }
-    if (m_pDebugVariableBinaryEnd != NULL)
-    {
-        delete[] m_pDebugVariableBinaryEnd;
-    }
-    if (m_pDebugVariableStackLocation != NULL)
-    {
-        delete[] m_pDebugVariableStackLocation;
-    }
-    if (m_pDebugVariableTypeNames != NULL)
-    {
-        delete[] m_pDebugVariableTypeNames;
-    }
-    if (m_pDebugVariableNames != NULL)
-    {
-        delete[] m_pDebugVariableNames;
-    }
-
-    if (m_pDebugLineNumberFileName != NULL)
-    {
-        delete[] m_pDebugLineNumberFileName;
-    }
-    if (m_pDebugLineNumberCodeLine != NULL)
-    {
-        delete[] m_pDebugLineNumberCodeLine;
-    }
-    if (m_pDebugLineNumberBinaryStart != NULL)
-    {
-        delete[] m_pDebugLineNumberBinaryStart;
-    }
-    if (m_pDebugLineNumberBinaryEnd != NULL)
-    {
-        delete[] m_pDebugLineNumberBinaryEnd;
-    }
-
-    if (m_pDebugWatchViewEmpty != NULL)
-    {
-        delete[] m_pDebugWatchViewEmpty;
-    }
-    if (m_pDebugWatchViewTouched != NULL)
-    {
-        delete[] m_pDebugWatchViewTouched;
-    }
-    if (m_pDebugWatchViewExpanded != NULL)
-    {
-        delete[] m_pDebugWatchViewExpanded;
-    }
-    if (m_pDebugWatchViewStackLocations != NULL)
-    {
-        delete[] m_pDebugWatchViewStackLocations;
-    }
-    if (m_pDebugWatchViewVariableNames != NULL)
-    {
-        delete[] m_pDebugWatchViewVariableNames;
-    }
-    if (m_pDebugWatchViewTypeNames != NULL)
-    {
-        delete[] m_pDebugWatchViewTypeNames;
-    }
-    if (m_pDebugWatchViewLineNumbers != NULL)
-    {
-        delete[] m_pDebugWatchViewLineNumbers;
-    }
-    if (m_pDebugWatchViewVariableValues != NULL)
-    {
-        delete[] m_pDebugWatchViewVariableValues;
-    }
-}
-
-// PC 0x0069B7F0
-void CVirtualMachineDebuggerInstance::SendCodeWindowUpdateCommands(CExoString sDebugFileName, int nCodeLine)
-{
-    if (m_sCurrentSourceFileName == "")
-    {
-        SendLabelsAndKeywords();
-    }
-
-    if (sDebugFileName != m_sCurrentSourceFileName)
-    {
-        m_pDebugOutputMessageBuffer[0] = 'G';
-        m_pDebugOutputMessageBuffer[1] = '1';
-        m_pDebugOutputMessageBuffer[2] = 'C';
-        m_pDebugOutputMessageBuffer[3] = 'e';
-        m_nDebugOutputMessageSize = 4;
-        GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
-                                                                  m_nDebugOutputMessageSize);
-
-        m_pDebugOutputMessageBuffer[0] = 'G';
-        m_pDebugOutputMessageBuffer[1] = '1';
-        m_pDebugOutputMessageBuffer[2] = 'N';
-        m_pDebugOutputMessageBuffer[3] = 'e';
-        m_nDebugOutputMessageSize = 4;
-        GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
-                                                                  m_nDebugOutputMessageSize);
-
-        char* pScriptSource;
-        unsigned int nScriptSourceSize;
-        m_cCurrentSourceFile.LoadScript(sDebugFileName, &pScriptSource, &nScriptSourceSize);
-
-        int nLine = 0;
-        unsigned int nOffset = 0;
-        while (nOffset < nScriptSourceSize)
-        {
-            unsigned int nOffsetEnd;
-            LoadScriptLine((unsigned char*)pScriptSource, nScriptSourceSize, nOffset, &nOffsetEnd, FALSE);
-            unsigned long nLength = nOffsetEnd - nOffset;
-            char* pLine = &pScriptSource[nOffset];
-            if (nLength >= VM_DEBUG_MESSAGE_BUFFER_SIZE - 0x10)
-            {
-                nLength = VM_DEBUG_MESSAGE_BUFFER_SIZE - 0x10;
-            }
-            nLine++;
-
-            m_pDebugOutputMessageBuffer[0] = 'G';
-            m_pDebugOutputMessageBuffer[1] = '1';
-            m_pDebugOutputMessageBuffer[2] = 'L';
-            m_pDebugOutputMessageBuffer[3] = 'i';
-            m_pDebugOutputMessageBuffer[4] = (char)((nLine & 0xff000000) >> 24);
-            m_pDebugOutputMessageBuffer[5] = (char)((nLine >> 16) & 0xff);
-            m_pDebugOutputMessageBuffer[6] = (char)((nLine >> 8) & 0xff);
-            m_pDebugOutputMessageBuffer[7] = (char)(nLine & 0xff);
-            m_pDebugOutputMessageBuffer[8] = 's';
-            m_pDebugOutputMessageBuffer[9] = (char)((nLength & 0xff000000) >> 24);
-            m_pDebugOutputMessageBuffer[10] = (char)((nLength >> 16) & 0xff);
-            m_pDebugOutputMessageBuffer[11] = (char)((nLength >> 8) & 0xff);
-            m_pDebugOutputMessageBuffer[12] = (char)(nLength & 0xff);
-            memcpy(&m_pDebugOutputMessageBuffer[13], pLine, nLength);
-            m_pDebugOutputMessageBuffer[13 + nLength] = 'e';
-            m_nDebugOutputMessageSize = nLength + 14;
-            GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
-                                                                      m_nDebugOutputMessageSize);
-
-            LoadScriptLine((unsigned char*)pScriptSource, nScriptSourceSize, nOffset, &nOffset, TRUE);
-        }
-
-        m_cCurrentSourceFile.UnloadScript();
-        m_sCurrentSourceFileName = sDebugFileName;
-
-        m_pDebugOutputMessageBuffer[0] = 'G';
-        m_pDebugOutputMessageBuffer[1] = '1';
-        m_pDebugOutputMessageBuffer[2] = 'U';
-        m_pDebugOutputMessageBuffer[3] = 'e';
-        m_nDebugOutputMessageSize = 4;
-        GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
-                                                                  m_nDebugOutputMessageSize);
-    }
-
-    m_pDebugOutputMessageBuffer[0] = 'G';
-    m_pDebugOutputMessageBuffer[1] = '1';
-    m_pDebugOutputMessageBuffer[2] = 'D';
-    m_pDebugOutputMessageBuffer[3] = 'i';
-    m_pDebugOutputMessageBuffer[4] = (char)((nCodeLine & 0xff000000) >> 24);
-    m_pDebugOutputMessageBuffer[5] = (char)((nCodeLine >> 16) & 0xff);
-    m_pDebugOutputMessageBuffer[6] = (char)((nCodeLine >> 8) & 0xff);
-    m_pDebugOutputMessageBuffer[7] = (char)(nCodeLine & 0xff);
-    m_pDebugOutputMessageBuffer[8] = 'e';
-    m_nDebugOutputMessageSize = 9;
-    GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
-                                                              m_nDebugOutputMessageSize);
-}
-
-// PC 0x0069BAF0
-BOOL CVirtualMachineDebuggerInstance::DebuggerDisplayCurrentLocation(int nActiveCallStackEntry, BOOL bInternalDebug)
-{
-    int nInstructionPointer;
-    if (nActiveCallStackEntry == 0)
-    {
-        nInstructionPointer = *m_pnInstructionPointer;
-    }
-    else
-    {
-        if (nActiveCallStackEntry < 1)
-        {
-            return FALSE;
-        }
-        if (nActiveCallStackEntry <= GetVMachine()->GetInstructPtrLevel() - 1)
-        {
-            nInstructionPointer = GetVMachine()->m_anReturnStack[GetVMachine()->GetInstructPtrLevel() - nActiveCallStackEntry];
-        }
-        else
-        {
-            return FALSE;
-        }
-    }
-
-    if (bInternalDebug == TRUE)
-    {
-        if (*m_pnInstructionPointer == -1 || nInstructionPointer == -1)
-        {
-            return FALSE;
-        }
-        int nFunctionID = GenerateFunctionIDFromInstructionPointer(*m_pnInstructionPointer);
-        if (nFunctionID == -1)
-        {
-            return FALSE;
-        }
-        if (m_pDebugFunctionNames[nFunctionID].ComparePrefixNoCase("#", 1) == TRUE)
-        {
-            return FALSE;
-        }
-    }
-
-    int nLineNumber = GenerateLineNumberFromInstructionPointer(nInstructionPointer);
-    int nSourceFile = m_pDebugLineNumberFileName[nLineNumber];
-    if (nSourceFile < 0 || nSourceFile >= m_nDebugSourceFileNames)
-    {
-        nSourceFile = 0;
-    }
-    CExoString sSourceFileName = m_pDebugSourceFileNames[nSourceFile];
-    int nCodeLine = m_pDebugLineNumberCodeLine[nLineNumber];
-    SendCodeWindowUpdateCommands(sSourceFileName, nCodeLine);
-    SendCallStackWindowUpdateCommands();
-
-    if (bInternalDebug == FALSE)
-    {
-        for (int nEntry = 0; nEntry < m_nDebugWatchViewArraySize; nEntry++)
-        {
-            m_pDebugWatchViewEmpty[nEntry] = TRUE;
-        }
-    }
-    SendWatchWindowUpdateCommands(nActiveCallStackEntry);
-    m_nActiveCallStackEntry = nActiveCallStackEntry;
-    return TRUE;
-}
-
-// PC 0x0069BCB0
-CVirtualMachineDebuggerInstance::CVirtualMachineDebuggerInstance()
-{
-    m_pDebugInputMessageBuffer = NULL;
-    m_nDebugInputMessageSize = 0;
-    m_pDebugOutputMessageBuffer = NULL;
-    m_nDebugOutputMessageSize = 0;
-
-    m_nDebugSourceFileNames = 0;
-    m_pDebugSourceFileNames = NULL;
-
-    m_nDebugStructureDefines = 0;
-    m_pDebugStructureNames = NULL;
-    m_pDebugStructureFields = NULL;
-    m_ppDebugStructureFieldNames = NULL;
-    m_ppDebugStructureTypeNames = NULL;
-
-    m_nDebugFunctionNames = 0;
-    m_pDebugFunctionNames = NULL;
-    m_pDebugFunctionBinaryStart = NULL;
-    m_pDebugFunctionBinaryEnd = NULL;
-    m_pDebugFunctionReturnTypeNames = NULL;
-    m_pDebugFunctionParameters = NULL;
-    m_ppDebugFunctionParamTypeNames = NULL;
-
-    m_nDebugVariables = 0;
-    m_pDebugVariableBinaryStart = NULL;
-    m_pDebugVariableBinaryEnd = NULL;
-    m_pDebugVariableStackLocation = NULL;
-    m_pDebugVariableTypeNames = NULL;
-    m_pDebugVariableNames = NULL;
-
-    m_nDebugLineNumbers = 0;
-    m_pDebugLineNumberFileName = NULL;
-    m_pDebugLineNumberCodeLine = NULL;
-    m_pDebugLineNumberBinaryStart = NULL;
-    m_pDebugLineNumberBinaryEnd = NULL;
-
-    m_sCurrentSourceFileName = "";
-
-    m_nDebugWatchViewArraySize = 0;
-    m_pDebugWatchViewEmpty = NULL;
-    m_pDebugWatchViewTouched = NULL;
-    m_pDebugWatchViewExpanded = NULL;
-    m_pDebugWatchViewStackLocations = NULL;
-    m_pDebugWatchViewVariableNames = NULL;
-    m_pDebugWatchViewTypeNames = NULL;
-    m_pDebugWatchViewLineNumbers = NULL;
-    m_pDebugWatchViewVariableValues = NULL;
-}
-
-// PC 0x0069BDF0
-int CVirtualMachineDebuggerInstance::SpawnDebugger()
-{
-    m_sCurrentSourceFileName = "";
-    m_pDebugInputMessageBuffer = new char[VM_DEBUG_MESSAGE_BUFFER_SIZE];
-    m_pDebugOutputMessageBuffer = new char[VM_DEBUG_MESSAGE_BUFFER_SIZE];
-
-    if (GetVMachine()->GetCmdImplementer()->DebugGUIStart() == TRUE)
-    {
-        CExoString sScriptName = GetVMachine()->m_aScripts[GetVMachine()->GetCurrentScript()].m_sName;
-        if (m_cDebugLoader.m_bLoaded == TRUE)
-        {
-            m_cDebugLoader.ReleaseDebugInfo();
-        }
-        if (m_cDebugLoader.DemandDebugInfo(&sScriptName) == TRUE)
-        {
-            if (LoadDebugInfo(&m_cDebugLoader) == TRUE)
-            {
-                m_cDebugLoader.ReleaseDebugInfo();
-                DebuggerDisplayCurrentLocation(0);
-                return TRUE;
-            }
-            m_cDebugLoader.ReleaseDebugInfo();
-        }
-        ShutDownDebugger();
-    }
-    return FALSE;
-}
-// PC 0x0069BF10
-BOOL CVirtualMachineDebuggerInstance::DebuggerSingleStep(BOOL bStepOver)
-{
-    BOOL bStepInto = (bStepOver != TRUE);
-    CVirtualMachineScript* pScript = &GetVMachine()->m_aScripts[GetVMachine()->GetCurrentScript()];
-    CVirtualMachineDebuggingContext* pDebuggingContext = new CVirtualMachineDebuggingContext;
-    pDebuggingContext->m_bStepInto = bStepInto;
-    pDebuggingContext->m_bStepOver = bStepOver;
-    pDebuggingContext->m_pDebuggerInstance = this;
-    int nResult = GetVMachine()->ExecuteCode(m_pnInstructionPointer, pScript->m_pCode, pScript->m_nCodeSize,
-                                         pDebuggingContext);
-    delete pDebuggingContext;
-    if (nResult < 0)
-    {
-        return FALSE;
-    }
-    return DebuggerDisplayCurrentLocation(0, TRUE);
-}
-
-// PC 0x0069BFA0
-BOOL CVirtualMachineDebuggerInstance::ParseAndExecuteMessage(int* pnSize)
-{
-    if (m_pDebugInputMessageBuffer[*pnSize] == 'D')
-    {
-        if (m_pDebugInputMessageBuffer[*pnSize + 1] == '0' && m_pDebugInputMessageBuffer[*pnSize + 2] == 'X' &&
-            m_pDebugInputMessageBuffer[*pnSize + 3] == 'e')
-        {
-            *pnSize += 4;
-            return FALSE;
-        }
-
-        if (m_pDebugInputMessageBuffer[*pnSize + 1] == '2' && m_pDebugInputMessageBuffer[*pnSize + 2] == 'F')
-        {
-            *pnSize += 3;
-            int nCallStackEntry;
-            if (ReadIntegerFromInput(pnSize, &nCallStackEntry) == TRUE && m_pDebugInputMessageBuffer[*pnSize] == 'e')
-            {
-                *pnSize += 1;
-                DebuggerDisplayCurrentLocation(nCallStackEntry - 1);
-                return TRUE;
-            }
-        }
-
-        if (m_pDebugInputMessageBuffer[*pnSize + 1] == '3' && m_pDebugInputMessageBuffer[*pnSize + 2] == 'F')
-        {
-            *pnSize += 3;
-            CExoString sLineNumber;
-            if (ReadStringFromInput(pnSize, &sLineNumber) == TRUE && m_pDebugInputMessageBuffer[*pnSize] == 'e')
-            {
-                *pnSize += 1;
-                ToggleWatchWindowExpansion(sLineNumber);
-                SendWatchWindowUpdateCommands(m_nActiveCallStackEntry);
-
-                int nLength = sLineNumber.GetLength();
-                if (nLength > 0)
-                {
-                    m_pDebugOutputMessageBuffer[0] = 'G';
-                    m_pDebugOutputMessageBuffer[1] = '3';
-                    m_pDebugOutputMessageBuffer[2] = 'S';
-                    m_pDebugOutputMessageBuffer[3] = 's';
-                    m_pDebugOutputMessageBuffer[4] = (char)((nLength & 0xff000000) >> 24);
-                    m_pDebugOutputMessageBuffer[5] = (char)((nLength >> 16) & 0xff);
-                    m_pDebugOutputMessageBuffer[6] = (char)((nLength >> 8) & 0xff);
-                    m_pDebugOutputMessageBuffer[7] = (char)(nLength & 0xff);
-                    memcpy(&m_pDebugOutputMessageBuffer[8], sLineNumber.CStr(), nLength);
-                    m_pDebugOutputMessageBuffer[8 + nLength] = 'e';
-                    m_nDebugOutputMessageSize = 9 + nLength;
-                    GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
-                                                                            m_nDebugOutputMessageSize);
-                }
-                return TRUE;
-            }
-        }
-
-        if (m_pDebugInputMessageBuffer[*pnSize + 1] == '4')
-        {
-            if (m_pDebugInputMessageBuffer[*pnSize + 2] == '1')
-            {
-                if (m_pDebugInputMessageBuffer[*pnSize + 3] == 'e')
-                {
-                    *pnSize += 4;
-                    return FALSE;
-                }
-            }
-            else if (m_pDebugInputMessageBuffer[*pnSize + 2] == '2')
-            {
-                if (m_pDebugInputMessageBuffer[*pnSize + 3] == 'e')
-                {
-                    *pnSize += 4;
-                    return DebuggerSingleStep();
-                }
-            }
-            else if (m_pDebugInputMessageBuffer[*pnSize + 2] == '3')
-            {
-                if (m_pDebugInputMessageBuffer[*pnSize + 3] == 'e')
-                {
-                    *pnSize += 4;
-                    return DebuggerSingleStep(TRUE);
-                }
-            }
-        }
-    }
-
-    *pnSize = VM_DEBUG_MESSAGE_BUFFER_SIZE;
-    return TRUE;
-}
-
-// PC 0x0069C230
-int CVirtualMachineDebuggerInstance::DebuggerMainLoop()
-{
-    m_nDebugInputMessageSize = VM_DEBUG_MESSAGE_BUFFER_SIZE;
-    if (GetVMachine()->GetCmdImplementer()->DebugGUIGetMessageFrom(&m_pDebugInputMessageBuffer,
-                                                                   &m_nDebugInputMessageSize) == TRUE)
-    {
-        int nSize = 0;
-        do
-        {
-            if (ParseAndExecuteMessage(&nSize) == FALSE)
-            {
-                return FALSE;
-            }
-        } while (nSize < m_nDebugInputMessageSize);
-        m_nDebugInputMessageSize = VM_DEBUG_MESSAGE_BUFFER_SIZE;
-    }
-    GetVMachine()->GetCmdImplementer()->DebugGUIUpdate();
-    return TRUE;
 }

@@ -73,6 +73,134 @@ static float s_fEndDelay = 0.0f;
 #define MG_RANDOM_RANGE(fMinimum, fMaximum) \
     (((fMinimum) * 1000.0f + rand() % (int)(((fMaximum) - (fMinimum)) * 1000.0f)) / 1000.0f)
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x006831F0
 CMiniGame::CMiniGame()
 {
@@ -132,42 +260,6 @@ CMiniGame::~CMiniGame()
     }
 
     UnloadResources();
-}
-
-// PC 0x00681B70
-void CMiniGame::UnloadResources()
-{
-    CExoString sRim("HD0:\\Data\\");
-
-    {
-        CExoString sName(m_cResRef.GetResRefStr());
-
-        sRim = sRim + sName;
-    }
-
-    g_pExoResMan->RemoveResourceImageFile(sRim);
-
-    {
-        CExoString sSuffix("-a");
-
-        sRim = sRim + sSuffix;
-    }
-
-    g_pExoResMan->RemoveResourceImageFile(sRim);
-
-    for (int nRim = 2; nRim < m_nNumRooms + 2; nRim++)
-    {
-        CExoString sRoom(m_asRims[nRim]);
-
-        if (g_pExoResMan->RemoveResourceImageFile(CExoString("HD0:\\Data\\") + sRoom + CExoString("-a")))
-        {
-            sRim = "pass";
-        }
-        else
-        {
-            sRim = "fail";
-        }
-    }
 }
 
 // PC 0x006825C0
@@ -285,98 +377,6 @@ void CMiniGame::HandleInputEvent(const CActionTrigger** ppTriggers)
     }
 }
 
-// PC 0x00681F10
-void CMiniGame::ClampToScreen(Vector& vPosition, float fRadius)
-{
-    Plane plane;
-    float fX;
-    float fY;
-    float fZ;
-
-    plane = m_pCamera->GetViewVolume(MG_PLANE_LEFT);
-
-    fZ = plane.m_vNormal.m_fZ * vPosition.m_fZ;
-    fY = plane.m_vNormal.m_fY * vPosition.m_fY;
-
-    if ((plane.m_vNormal.m_fX * vPosition.m_fX + fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
-    {
-        vPosition.m_fX = MG_SOLVE_PLANE(fY, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.m_fX);
-    }
-
-    plane = m_pCamera->GetViewVolume(MG_PLANE_RIGHT);
-
-    fZ = plane.m_vNormal.m_fZ * vPosition.m_fZ;
-    fY = plane.m_vNormal.m_fY * vPosition.m_fY;
-
-    if ((plane.m_vNormal.m_fX * vPosition.m_fX + fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
-    {
-        vPosition.m_fX = MG_SOLVE_PLANE(fY, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.m_fX);
-    }
-
-    plane = m_pCamera->GetViewVolume(MG_PLANE_TOP);
-
-    fZ = plane.m_vNormal.m_fZ * vPosition.m_fZ;
-    fX = plane.m_vNormal.m_fX * vPosition.m_fX;
-
-    if ((fX + plane.m_vNormal.m_fY * vPosition.m_fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
-    {
-        vPosition.m_fY = MG_SOLVE_PLANE(fX, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.m_fY);
-    }
-
-    plane = m_pCamera->GetViewVolume(MG_PLANE_BOTTOM);
-
-    fZ = plane.m_vNormal.m_fZ * vPosition.m_fZ;
-    fX = plane.m_vNormal.m_fX * vPosition.m_fX;
-
-    if ((fX + plane.m_vNormal.m_fY * vPosition.m_fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
-    {
-        vPosition.m_fY = MG_SOLVE_PLANE(fX, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.m_fY);
-    }
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x006857A0
 void CMiniGame::Go(int nMission, int nMissionGroup, int nWeapon1, int nWeapon2, bool bTwoPlayers, int nGamepad, bool bFromMenu, int* pnSpecials)
 {
@@ -525,233 +525,233 @@ void CMiniGame::Stop()
     }
 }
 
-// PC 0x00682460
-void CMiniGame::EndCombatMusic()
-{
-    if (m_nCombatMusic == 1)
-    {
-        g_pExoSound->StartMusic();
-    }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-    m_nCombatMusic--;
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x006835D0
 BOOL CMiniGame::LoadLayoutInfo(CResRef& cLayout, CLYT* pLayout)
 {
@@ -1143,135 +1143,135 @@ void CMiniGame::SetFreezeDuration(float fDuration)
     m_fFreezeFactor = 1.0f;
 }
 
-// PC 0x006822F0
-void CMiniGame::SetCameraShake(float fDuration, float fStrength)
-{
-    m_fShakeDuration = fDuration;
-    m_fShakeTime = fDuration;
-    m_fShakeStrength = fStrength;
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-    for (int i = 0; i < m_nNumPlayers; i++)
-    {
-        g_pAppBase->m_cXbInput.SetRumble(RUMBLE_RIGHT_MOTOR, fStrength / 30.0f, (unsigned long)(fDuration * 1000.0f), m_pPlayerShips[i].m_nGamepad);
-        g_pAppBase->m_cXbInput.SetRumble(RUMBLE_LEFT_MOTOR, fStrength / 30.0f, (unsigned long)(fDuration * 1000.0f), m_pPlayerShips[i].m_nGamepad);
-    }
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x006819D0
 void CMiniGame::SetClipDist(float fNear, float fFar)
 {
@@ -1299,6 +1299,42 @@ void CMiniGame::SetClipDist(float fNear, float fFar)
     }
 }
 
+// PC 0x00681B70
+void CMiniGame::UnloadResources()
+{
+    CExoString sRim("HD0:\\Data\\");
+
+    {
+        CExoString sName(m_cResRef.GetResRefStr());
+
+        sRim = sRim + sName;
+    }
+
+    g_pExoResMan->RemoveResourceImageFile(sRim);
+
+    {
+        CExoString sSuffix("-a");
+
+        sRim = sRim + sSuffix;
+    }
+
+    g_pExoResMan->RemoveResourceImageFile(sRim);
+
+    for (int nRim = 2; nRim < m_nNumRooms + 2; nRim++)
+    {
+        CExoString sRoom(m_asRims[nRim]);
+
+        if (g_pExoResMan->RemoveResourceImageFile(CExoString("HD0:\\Data\\") + sRoom + CExoString("-a")))
+        {
+            sRim = "pass";
+        }
+        else
+        {
+            sRim = "fail";
+        }
+    }
+}
+
 //
 //
 //
@@ -1353,43 +1389,7 @@ void CMiniGame::SetClipDist(float fNear, float fFar)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x006845E0
 BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
 {
@@ -1802,6 +1802,55 @@ bool CMiniGame::FullyInScreen(const Vector& vPosition, float fRadius)
     return bInScreen;
 }
 
+// PC 0x00681F10
+void CMiniGame::ClampToScreen(Vector& vPosition, float fRadius)
+{
+    Plane plane;
+    float fX;
+    float fY;
+    float fZ;
+
+    plane = m_pCamera->GetViewVolume(MG_PLANE_LEFT);
+
+    fZ = plane.m_vNormal.m_fZ * vPosition.m_fZ;
+    fY = plane.m_vNormal.m_fY * vPosition.m_fY;
+
+    if ((plane.m_vNormal.m_fX * vPosition.m_fX + fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
+    {
+        vPosition.m_fX = MG_SOLVE_PLANE(fY, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.m_fX);
+    }
+
+    plane = m_pCamera->GetViewVolume(MG_PLANE_RIGHT);
+
+    fZ = plane.m_vNormal.m_fZ * vPosition.m_fZ;
+    fY = plane.m_vNormal.m_fY * vPosition.m_fY;
+
+    if ((plane.m_vNormal.m_fX * vPosition.m_fX + fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
+    {
+        vPosition.m_fX = MG_SOLVE_PLANE(fY, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.m_fX);
+    }
+
+    plane = m_pCamera->GetViewVolume(MG_PLANE_TOP);
+
+    fZ = plane.m_vNormal.m_fZ * vPosition.m_fZ;
+    fX = plane.m_vNormal.m_fX * vPosition.m_fX;
+
+    if ((fX + plane.m_vNormal.m_fY * vPosition.m_fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
+    {
+        vPosition.m_fY = MG_SOLVE_PLANE(fX, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.m_fY);
+    }
+
+    plane = m_pCamera->GetViewVolume(MG_PLANE_BOTTOM);
+
+    fZ = plane.m_vNormal.m_fZ * vPosition.m_fZ;
+    fX = plane.m_vNormal.m_fX * vPosition.m_fX;
+
+    if ((fX + plane.m_vNormal.m_fY * vPosition.m_fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
+    {
+        vPosition.m_fY = MG_SOLVE_PLANE(fX, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.m_fY);
+    }
+}
+
 // PC 0x00682100
 BOOL CMiniGame::CollidePlayer(CMGObject* pObject, int nPlayer)
 {
@@ -1866,6 +1915,20 @@ void CMiniGame::AddAllegiancePoints(int nPoints)
     m_cStats.m_nNumEnemiesKilled++;
 }
 
+// PC 0x006822F0
+void CMiniGame::SetCameraShake(float fDuration, float fStrength)
+{
+    m_fShakeDuration = fDuration;
+    m_fShakeTime = fDuration;
+    m_fShakeStrength = fStrength;
+
+    for (int i = 0; i < m_nNumPlayers; i++)
+    {
+        g_pAppBase->m_cXbInput.SetRumble(RUMBLE_RIGHT_MOTOR, fStrength / 30.0f, (unsigned long)(fDuration * 1000.0f), m_pPlayerShips[i].m_nGamepad);
+        g_pAppBase->m_cXbInput.SetRumble(RUMBLE_LEFT_MOTOR, fStrength / 30.0f, (unsigned long)(fDuration * 1000.0f), m_pPlayerShips[i].m_nGamepad);
+    }
+}
+
 // PC 0x006823F0
 void CMiniGame::StopGracefully()
 {
@@ -1890,6 +1953,17 @@ void CMiniGame::StartCombatMusic()
     }
 
     m_nCombatMusic++;
+}
+
+// PC 0x00682460
+void CMiniGame::EndCombatMusic()
+{
+    if (m_nCombatMusic == 1)
+    {
+        g_pExoSound->StartMusic();
+    }
+
+    m_nCombatMusic--;
 }
 
 // PC 0x00682490

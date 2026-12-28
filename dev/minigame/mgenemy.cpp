@@ -55,6 +55,187 @@
 #define MGSPIRITBOSS_BALL_ENEMY         116
 #define MGSPIRITBOSS_BALL_WEAPON        33
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x0068A1D0
 CMGEnemy::CMGEnemy()
 {
@@ -350,187 +531,6 @@ CMGKamikaze::CMGKamikaze()
     m_nPhase = MGKAMIKAZE_PHASE_SEARCH;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0068A7C0
 int CMGKamikaze::Spawn(int nType, Vector& vPosition, float fSpeed, float fFrequency, float fHomingTime, float fRange, unsigned int nPowerUp)
 {
@@ -718,7 +718,6 @@ void CMGGroundEnemy::Update(float fDeltaTime)
     }
 }
 
-
 // PC 0x0068C920
 CMGTurret::CMGTurret()
 {
@@ -852,58 +851,6 @@ void CMGWaypointEnemy::DoneWaypoints()
     m_fEndTime = m_pfTimes[m_nNumWaypoints - 1];
 }
 
-// PC 0x0068B500
-int CMGWaypointEnemy::GetSegment(float fTime)
-{
-    int nSegment = 0;
-    for (int nWaypoint = 0; nWaypoint < m_nNumWaypoints; nWaypoint++)
-    {
-        if (fTime > m_pfTimes[nWaypoint])
-        {
-            nSegment = nWaypoint;
-        }
-    }
-    if (nSegment == m_nNumWaypoints - 1)
-    {
-        nSegment--;
-    }
-    return nSegment;
-}
-
-// PC 0x0068B5B0
-float CMGWaypointEnemy::Basis(int nIndex, float fTime)
-{
-    if (m_nCurveType == MGWAYPOINT_CURVE_CATMULLROM)
-    {
-        switch (nIndex)
-        {
-        case -2:
-            return ((2.0f - fTime) * fTime - 1.0f) * fTime * 0.5f;
-        case -1:
-            return ((3.0f * fTime - 5.0f) * fTime * fTime + 2.0f) * 0.5f;
-        case 0:
-            return ((4.0f - 3.0f * fTime) * fTime + 1.0f) * fTime * 0.5f;
-        case 1:
-            return (fTime - 1.0f) * fTime * fTime * 0.5f;
-        }
-    }
-    else if (m_nCurveType == MGWAYPOINT_CURVE_BSPLINE)
-    {
-        switch (nIndex)
-        {
-        case -2:
-            return (((3.0f - fTime) * fTime - 3.0f) * fTime + 1.0f) * (1.0f / 6.0f);
-        case -1:
-            return ((3.0f * fTime - 6.0f) * fTime * fTime + 4.0f) * (1.0f / 6.0f);
-        case 0:
-            return (((3.0f - 3.0f * fTime) * fTime + 3.0f) * fTime + 1.0f) * (1.0f / 6.0f);
-        case 1:
-            return fTime * fTime * fTime * (1.0f / 6.0f);
-        }
-    }
-    return 0.0f;
-}
-
 // PC 0x0068DB30
 void CMGWaypointEnemy::Update(float fDeltaTime)
 {
@@ -976,6 +923,57 @@ Vector CMGWaypointEnemy::GetCurvePoint(float fTime)
     return vPoint;
 }
 
+// PC 0x0068B500
+int CMGWaypointEnemy::GetSegment(float fTime)
+{
+    int nSegment = 0;
+    for (int nWaypoint = 0; nWaypoint < m_nNumWaypoints; nWaypoint++)
+    {
+        if (fTime > m_pfTimes[nWaypoint])
+        {
+            nSegment = nWaypoint;
+        }
+    }
+    if (nSegment == m_nNumWaypoints - 1)
+    {
+        nSegment--;
+    }
+    return nSegment;
+}
+
+// PC 0x0068B5B0
+float CMGWaypointEnemy::Basis(int nIndex, float fTime)
+{
+    if (m_nCurveType == MGWAYPOINT_CURVE_CATMULLROM)
+    {
+        switch (nIndex)
+        {
+        case -2:
+            return ((2.0f - fTime) * fTime - 1.0f) * fTime * 0.5f;
+        case -1:
+            return ((3.0f * fTime - 5.0f) * fTime * fTime + 2.0f) * 0.5f;
+        case 0:
+            return ((4.0f - 3.0f * fTime) * fTime + 1.0f) * fTime * 0.5f;
+        case 1:
+            return (fTime - 1.0f) * fTime * fTime * 0.5f;
+        }
+    }
+    else if (m_nCurveType == MGWAYPOINT_CURVE_BSPLINE)
+    {
+        switch (nIndex)
+        {
+        case -2:
+            return (((3.0f - fTime) * fTime - 3.0f) * fTime + 1.0f) * (1.0f / 6.0f);
+        case -1:
+            return ((3.0f * fTime - 6.0f) * fTime * fTime + 4.0f) * (1.0f / 6.0f);
+        case 0:
+            return (((3.0f - 3.0f * fTime) * fTime + 3.0f) * fTime + 1.0f) * (1.0f / 6.0f);
+        case 1:
+            return fTime * fTime * fTime * (1.0f / 6.0f);
+        }
+    }
+    return 0.0f;
+}
 
 // PC 0x0068B740
 CMGEndBoss::CMGEndBoss()
@@ -1293,7 +1291,6 @@ int CMGSpiritBossBall::Spawn(char* sModel, Vector& vPosition, float fSpeed, int 
     return 0;
 }
 
-
 // PC 0x0068BEE0
 void CMGSpiritBossBall::Activate()
 {
@@ -1323,7 +1320,6 @@ void CMGSpiritBossBall::Update(float fDeltaTime)
     }
     CMGEnemy::Update(fDeltaTime);
 }
-
 
 // PC 0x0068C030
 bool CMGSpiritBossBall::TakeDamage(int nDamage)

@@ -32,6 +32,24 @@ int CMGExplosion::Spawn(char* sModel, Vector& vPosition, CMGObject* pOwner)
     return nResult;
 }
 
+// PC 0x0068DE90
+void CMGExplosion::Update(float fDeltaTime)
+{
+    CMGObject::Update(fDeltaTime);
+
+    if (IsAlive() && m_pOwner != NULL)
+    {
+        if (m_pOwner->IsAlive())
+        {
+            m_pModel->SetPosition(m_pOwner->GetPosition());
+        }
+        else
+        {
+            m_pOwner = NULL;
+        }
+    }
+}
+
 // PC 0x0068DF20
 void CMGExplosion::DoneImpact(CAurObject* pObject, char* sEvent, void* pData, void* pUserData)
 {
@@ -52,23 +70,5 @@ void CMGExplosion::DoneImpact(CAurObject* pObject, char* sEvent, void* pData, vo
 
         pThis->m_pModel->DeleteLocalMaterial();
         pThis->Deactivate();
-    }
-}
-
-// PC 0x0068DE90
-void CMGExplosion::Update(float fDeltaTime)
-{
-    CMGObject::Update(fDeltaTime);
-
-    if (IsAlive() && m_pOwner != NULL)
-    {
-        if (m_pOwner->IsAlive())
-        {
-            m_pModel->SetPosition(m_pOwner->GetPosition());
-        }
-        else
-        {
-            m_pOwner = NULL;
-        }
     }
 }

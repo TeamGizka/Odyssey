@@ -12,6 +12,11 @@ int CExoString::m_nNumUsedChars = 0;
 int CExoString::m_nNextUnusedExoStringIndex = -1;
 int CExoString::m_nDynamicFlag = 0;
 
+// The strings need no setup on the PC
+void CExoString::InitExoString()
+{
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 // CExoString::CExoString
 ///////////////////////////////////////////////////////////////////////////////
@@ -21,6 +26,33 @@ CExoString::CExoString()
     m_sString = NULL;
     m_nBufferLength = 0;
     m_nExoStringIndex = GetNewExoStringIndex();
+}
+
+// The overloads of one parameter are kept in the order of their decorated names.
+// PC 0x006534B0
+CExoString::CExoString(const char* szString)
+{
+    m_sString = NULL;
+    m_nBufferLength = 0;
+    m_nExoStringIndex = GetNewExoStringIndex();
+
+    if (szString != NULL)
+    {
+        int nLength = strlen(szString);
+        if (nLength > 0)
+        {
+            int nSize = nLength + 1;
+            if (EXOSTRING_MAX_USED_CHARS - m_nNumUsedChars >= nSize)
+            {
+                m_nBufferLength = nSize;
+                m_sString = new char[nSize];
+                if (m_sString != NULL)
+                {
+                    memcpy(m_sString, szString, m_nBufferLength);
+                }
+            }
+        }
+    }
 }
 
 // PC 0x00653540
@@ -85,33 +117,6 @@ CExoString::CExoString(int nValue)
     {
         m_nBufferLength = 0;
         m_sString = NULL;
-    }
-}
-
-// The overloads of one parameter are kept in the order of their decorated names.
-// PC 0x006534B0
-CExoString::CExoString(const char* szString)
-{
-    m_sString = NULL;
-    m_nBufferLength = 0;
-    m_nExoStringIndex = GetNewExoStringIndex();
-
-    if (szString != NULL)
-    {
-        int nLength = strlen(szString);
-        if (nLength > 0)
-        {
-            int nSize = nLength + 1;
-            if (EXOSTRING_MAX_USED_CHARS - m_nNumUsedChars >= nSize)
-            {
-                m_nBufferLength = nSize;
-                m_sString = new char[nSize];
-                if (m_sString != NULL)
-                {
-                    memcpy(m_sString, szString, m_nBufferLength);
-                }
-            }
-        }
     }
 }
 
@@ -765,22 +770,6 @@ int CExoLocString::QuickCompare(const CExoLocString& lsString) const
     return FALSE;
 }
 
-// PC 0x00654840
-CExoString CExoLocString::GetSound(unsigned char nGender) const
-{
-    CExoString sSound;
-    if (m_dwStringRef != STRREF_INVALID)
-    {
-        STR_RES strRes;
-        g_pExoBase->GetTlkTable()->Fetch(m_dwStringRef, strRes, nGender, FALSE, m_nTlkFlags);
-        if (strRes.m_nSound != -1)
-        {
-            sSound.Format("%06d", strRes.m_nSound);
-        }
-    }
-    return sSound;
-}
-
 // PC 0x00654960
 CExoString CExoLocString::GetString(unsigned char nGender) const
 {
@@ -795,7 +784,18 @@ CExoString CExoLocString::GetString(unsigned char nGender) const
     return m_sString;
 }
 
-// The strings need no setup on the PC
-void CExoString::InitExoString()
+// PC 0x00654840
+CExoString CExoLocString::GetSound(unsigned char nGender) const
 {
+    CExoString sSound;
+    if (m_dwStringRef != STRREF_INVALID)
+    {
+        STR_RES strRes;
+        g_pExoBase->GetTlkTable()->Fetch(m_dwStringRef, strRes, nGender, FALSE, m_nTlkFlags);
+        if (strRes.m_nSound != -1)
+        {
+            sSound.Format("%06d", strRes.m_nSound);
+        }
+    }
+    return sSound;
 }

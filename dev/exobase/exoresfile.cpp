@@ -7,6 +7,158 @@
 
 unsigned int CExoKeyTable::m_nCRC32[256];
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00660210
 CExoKeyTable::CExoKeyTable()
 {
@@ -76,158 +228,6 @@ CExoKeyTable::~CExoKeyTable()
     m_pExoPackedFile = NULL;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00661D90
 BOOL CExoKeyTable::AddDirectoryContents(BOOL bPopulateTable)
 {
@@ -299,7 +299,7 @@ BOOL CExoKeyTable::AddDirectoryContents(BOOL bPopulateTable)
 //
 //
 //
-//
+
 // PC 0x00662010
 BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bPopulateTable)
 {
@@ -489,6 +489,79 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bPopulateTable)
     return TRUE;
 }
 
+// PC 0x006603B0
+BOOL CExoKeyTable::IsBackgroundLoadComplete()
+{
+    return m_pExoPackedFile[0] != NULL &&
+           ((CExoResourceImageFile*)m_pExoPackedFile[0])->IsBackgroundLoadComplete();
+}
+
+// PC 0x00662450
+BOOL CExoKeyTable::FinishResourceImageContents(BOOL bPopulateTable)
+{
+    CResRef cResRef;
+
+    ((CExoResourceImageFile*)m_pExoPackedFile[0])->CompleteBackgroundLoad();
+
+    m_bBackgroundLoad = FALSE;
+
+    CExoResourceImageFile* pImageFile = (CExoResourceImageFile*)m_pExoPackedFile[0];
+    CExoResourceImageFileHeader* pHeader = (CExoResourceImageFileHeader*)pImageFile->m_pImageFile;
+
+    if (pHeader == NULL || pHeader->m_nEntryCount <= 0)
+    {
+        m_bLoaded = FALSE;
+        delete m_pExoPackedFile[0];
+        delete[] m_pExoPackedFile;
+        m_pExoPackedFile = NULL;
+        m_nNumPackedFiles = 0;
+        return FALSE;
+    }
+
+    if (pHeader->m_nEntryCount > 256)
+    {
+        m_nTableEntries = (unsigned int)(pHeader->m_nEntryCount * 1.1f);
+    }
+    else
+    {
+        m_nTableEntries = (unsigned int)(pHeader->m_nEntryCount * 1.5f);
+    }
+            if (m_nTableEntries != 0 && m_nTableEntries == (m_nTableEntries >> 1) * 2)
+    {
+        m_nTableEntries++;
+    }
+
+    m_pEntries = AllocateTable(m_nTableEntries);
+
+    if (m_pEntries == NULL)
+    {
+        m_bLoaded = FALSE;
+        if (m_pExoPackedFile[0] != NULL)
+        {
+            delete m_pExoPackedFile[0];
+        }
+        delete[] m_pExoPackedFile;
+        m_nTableEntries = 0;
+        m_pExoPackedFile = NULL;
+        m_nNumPackedFiles = 0;
+        return FALSE;
+    }
+
+    m_bLoaded = TRUE;
+
+    for (unsigned int i = 0; i < pHeader->m_nEntryCount; i++)
+    {
+        CExoResourceImageFileEntry cEntry =
+            ((CExoResourceImageFile*)m_pExoPackedFile[0])->GetKeyListEntry(i);
+
+        cResRef = (unsigned char*)cEntry.m_szResRef;
+        cEntry.m_nId = (cEntry.m_nId & 0x000FFFFF) | (((m_nTableID & 0x3FF) | 0x400) << 20);
+        AddKey(cResRef, cEntry.m_nType, cEntry.m_nId, bPopulateTable);
+    }
+
+    return TRUE;
+}
+
 //
 //
 //
@@ -526,80 +599,7 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bPopulateTable)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x00662640
 BOOL CExoKeyTable::AddResourceImageContents(BOOL bPopulateTable, BOOL bAutoRemove,
                                             BOOL bReserved)
@@ -637,47 +637,47 @@ BOOL CExoKeyTable::AddResourceImageContents(BOOL bPopulateTable, BOOL bAutoRemov
     return FinishResourceImageContents(bPopulateTable);
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00661530
 CKeyTableEntry* CExoKeyTable::AddKey(const CResRef& cNewResRef, unsigned short nType,
                                      unsigned int nNewResID, BOOL bPopulateEntry)
@@ -1221,7 +1221,7 @@ CKeyTableEntry* CExoKeyTable::AddKey(const CResRef& cNewResRef, unsigned short n
 //
 //
 //
-//
+
 // PC 0x00662760
 BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
 {
@@ -1670,7 +1670,7 @@ CKeyTableEntry* CExoKeyTable::AllocateTable(unsigned int nTableEntries)
 //
 //
 //
-//
+
 // PC 0x00662F20
 BOOL CExoKeyTable::BuildNewTable(unsigned int nTableType, const CExoString& sName,
                                  unsigned int nTableID, BOOL bPopulateTable,
@@ -1725,80 +1725,6 @@ BOOL CExoKeyTable::BuildNewTable(unsigned int nTableType, const CExoString& sNam
     }
 
     return FALSE;
-}
-
-// PC 0x00662450
-BOOL CExoKeyTable::FinishResourceImageContents(BOOL bPopulateTable)
-{
-    CResRef cResRef;
-
-    ((CExoResourceImageFile*)m_pExoPackedFile[0])->CompleteBackgroundLoad();
-
-    m_bBackgroundLoad = FALSE;
-
-    CExoResourceImageFile* pImageFile = (CExoResourceImageFile*)m_pExoPackedFile[0];
-    CExoResourceImageFileHeader* pHeader = (CExoResourceImageFileHeader*)pImageFile->m_pImageFile;
-
-    if (pHeader == NULL || pHeader->m_nEntryCount <= 0)
-    {
-        m_bLoaded = FALSE;
-        delete m_pExoPackedFile[0];
-        delete[] m_pExoPackedFile;
-        m_pExoPackedFile = NULL;
-        m_nNumPackedFiles = 0;
-        return FALSE;
-    }
-
-    if (pHeader->m_nEntryCount > 256)
-    {
-        m_nTableEntries = (unsigned int)(pHeader->m_nEntryCount * 1.1f);
-    }
-    else
-    {
-        m_nTableEntries = (unsigned int)(pHeader->m_nEntryCount * 1.5f);
-    }
-            if (m_nTableEntries != 0 && m_nTableEntries == (m_nTableEntries >> 1) * 2)
-    {
-        m_nTableEntries++;
-    }
-
-    m_pEntries = AllocateTable(m_nTableEntries);
-
-    if (m_pEntries == NULL)
-    {
-        m_bLoaded = FALSE;
-        if (m_pExoPackedFile[0] != NULL)
-        {
-            delete m_pExoPackedFile[0];
-        }
-        delete[] m_pExoPackedFile;
-        m_nTableEntries = 0;
-        m_pExoPackedFile = NULL;
-        m_nNumPackedFiles = 0;
-        return FALSE;
-    }
-
-    m_bLoaded = TRUE;
-
-    for (unsigned int i = 0; i < pHeader->m_nEntryCount; i++)
-    {
-        CExoResourceImageFileEntry cEntry =
-            ((CExoResourceImageFile*)m_pExoPackedFile[0])->GetKeyListEntry(i);
-
-        cResRef = (unsigned char*)cEntry.m_szResRef;
-        cEntry.m_nId = (cEntry.m_nId & 0x000FFFFF) | (((m_nTableID & 0x3FF) | 0x400) << 20);
-        AddKey(cResRef, cEntry.m_nType, cEntry.m_nId, bPopulateTable);
-    }
-
-    return TRUE;
-}
-
-//
-// PC 0x006603B0
-BOOL CExoKeyTable::IsBackgroundLoadComplete()
-{
-    return m_pExoPackedFile[0] != NULL &&
-           ((CExoResourceImageFile*)m_pExoPackedFile[0])->IsBackgroundLoadComplete();
 }
 
 // PC 0x006603D0
@@ -2120,6 +2046,80 @@ unsigned int CExoKeyTable::Hash(const CResRef& cResRef, unsigned short nType)
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x006630C0
 void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
 {
@@ -2405,7 +2405,7 @@ void CExoResFile::AddRefCount()
 //
 //
 //
-//
+
 // PC 0x00660660
 BOOL CExoResFile::CloseFile()
 {
@@ -2420,6 +2420,30 @@ BOOL CExoResFile::CloseFile()
         }
 
         m_bLoaded = FALSE;
+    }
+
+    return TRUE;
+}
+
+// PC 0x006606C0
+BOOL CExoResFile::UnloadHeader()
+{
+    if (m_bHeaderLoaded)
+    {
+        if (m_pBiffVarResEntry != NULL)
+        {
+            delete[] m_pBiffVarResEntry;
+            m_pBiffVarResEntry = NULL;
+        }
+
+        if (m_pBiffHeader != NULL)
+        {
+            delete m_pBiffHeader;
+            m_pBiffHeader = NULL;
+        }
+
+        m_bHeaderLoaded = FALSE;
+        DeleteRefCount();
     }
 
     return TRUE;
@@ -2496,31 +2520,7 @@ unsigned int CExoResFile::GetResourceSize(unsigned int nID)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x00660730
 BOOL CExoResFile::Initialize()
 {
@@ -2609,7 +2609,7 @@ BOOL CExoResFile::OpenFile()
 //
 //
 //
-//
+
 // PC 0x00660850
 BOOL CExoResFile::LoadHeader()
 {
@@ -2778,29 +2778,29 @@ void CExoResFile::ReadResourceAsync(unsigned int nID, void* pData, unsigned int 
     }
 }
 
-// PC 0x006606C0
-BOOL CExoResFile::UnloadHeader()
-{
-    if (m_bHeaderLoaded)
-    {
-        if (m_pBiffVarResEntry != NULL)
-        {
-            delete[] m_pBiffVarResEntry;
-            m_pBiffVarResEntry = NULL;
-        }
-
-        if (m_pBiffHeader != NULL)
-        {
-            delete m_pBiffHeader;
-            m_pBiffHeader = NULL;
-        }
-
-        m_bHeaderLoaded = FALSE;
-        DeleteRefCount();
-    }
-
-    return TRUE;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x00661AB0
 CExoEncapsulatedFile::CExoEncapsulatedFile()
@@ -2909,7 +2909,7 @@ void CExoEncapsulatedFile::AddRefCount()
 //
 //
 //
-//
+
 // PC 0x00660AE0
 BOOL CExoEncapsulatedFile::CloseFile()
 {
@@ -2927,20 +2927,6 @@ BOOL CExoEncapsulatedFile::CloseFile()
     }
 
     return TRUE;
-}
-
-// PC 0x00660B90
-void CExoEncapsulatedFile::DeleteRefCount()
-{
-    if (m_nRefCount <= 1)
-    {
-        m_nRefCount = 0;
-        CloseFile();
-    }
-    else
-    {
-        m_nRefCount--;
-    }
 }
 
 // PC 0x00660B40
@@ -2965,6 +2951,20 @@ BOOL CExoEncapsulatedFile::UnloadHeader()
     }
 
     return TRUE;
+}
+
+// PC 0x00660B90
+void CExoEncapsulatedFile::DeleteRefCount()
+{
+    if (m_nRefCount <= 1)
+    {
+        m_nRefCount = 0;
+        CloseFile();
+    }
+    else
+    {
+        m_nRefCount--;
+    }
 }
 
 // PC 0x00660BB0
@@ -3022,7 +3022,7 @@ unsigned int CExoEncapsulatedFile::GetResourceSize(unsigned int nID)
 //
 //
 //
-//
+
 // PC 0x00660BD0
 BOOL CExoEncapsulatedFile::Initialize()
 {
@@ -3120,7 +3120,7 @@ BOOL CExoEncapsulatedFile::OpenFile()
 //
 //
 //
-//
+
 // PC 0x00660CF0
 BOOL CExoEncapsulatedFile::LoadHeader()
 {
@@ -3382,7 +3382,7 @@ BOOL CExoEncapsulatedFile::LoadHeader()
 //
 //
 //
-//
+
 // PC 0x00661000
 unsigned int CExoEncapsulatedFile::ReadResource(unsigned int nID, void* pData, unsigned int nSize,
                                                 unsigned int nDataOffset)
@@ -3509,6 +3509,12 @@ BOOL CExoResourceImageFile::CloseFile()
     return TRUE;
 }
 
+// One body in the image with CCollisionMesh::LoadDefaultMesh (its address)
+BOOL CExoResourceImageFile::UnloadHeader()
+{
+    return TRUE;
+}
+
 //
 //
 //
@@ -3681,13 +3687,7 @@ BOOL CExoResourceImageFile::CloseFile()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x006611B0
 void CExoResourceImageFile::DeleteRefCount()
 {
@@ -3770,7 +3770,7 @@ void CExoResourceImageFile::DeleteRefCount()
 //
 //
 //
-//
+
 // PC 0x006611F0
 BOOL CExoResourceImageFile::Initialize()
 {
@@ -3786,6 +3786,18 @@ BOOL CExoResourceImageFile::Initialize()
     m_pImageFile = NULL;
 
     return TRUE;
+}
+
+// PC 0x00661CA0
+unsigned int CExoResourceImageFile::GetResourceSize(unsigned int nID)
+{
+    return GetKeyListEntry(nID & 0x3FFF).m_nSize;
+}
+
+// PC 0x00661CE0
+void* CExoResourceImageFile::GetResource(unsigned int nID)
+{
+    return m_pImageFile + GetKeyListEntry(nID & 0x3FFF).m_nOffset;
 }
 
 // PC 0x00661240
@@ -3839,19 +3851,7 @@ BOOL CExoResourceImageFile::CompleteBackgroundLoad()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x00661270
 BOOL CExoResourceImageFile::OpenFileBackgroundLoad(BOOL bFlag)
 {
@@ -3900,64 +3900,64 @@ BOOL CExoResourceImageFile::OpenFileBackgroundLoad(BOOL bFlag)
 }
 
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x006613A0
 BOOL CExoResourceImageFile::OpenFile()
 {
@@ -4051,30 +4051,12 @@ BOOL CExoResourceImageFile::OpenFile()
 //
 //
 //
-//
+
 // PC 0x00661500
 BOOL CExoResourceImageFile::LoadHeader()
 {
     g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Don't call LoadHeader().  Call OpenFile()");
     return FALSE;
-}
-
-// One body in the image with CCollisionMesh::LoadDefaultMesh (its address)
-BOOL CExoResourceImageFile::UnloadHeader()
-{
-    return TRUE;
-}
-
-// PC 0x00661CA0
-unsigned int CExoResourceImageFile::GetResourceSize(unsigned int nID)
-{
-    return GetKeyListEntry(nID & 0x3FFF).m_nSize;
-}
-
-// PC 0x00661CE0
-void* CExoResourceImageFile::GetResource(unsigned int nID)
-{
-    return m_pImageFile + GetKeyListEntry(nID & 0x3FFF).m_nOffset;
 }
 
 // PC 0x00661D20

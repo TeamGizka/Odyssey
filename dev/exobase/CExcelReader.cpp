@@ -3,6 +3,28 @@
 #include <string.h>
 #include <new>
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00663F80
 CExcelReader::CExcelReader(char* szFileName)
 {
@@ -10,46 +32,24 @@ CExcelReader::CExcelReader(char* szFileName)
     OpenFile(szFileName);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00663A70
+CExcelReader::~CExcelReader()
+{
+    FreeSheet();
+    FreeSST();
+    if (m_pFile != NULL)
+        m_pFile = NULL;
+    for (int i = 0; i < m_lSheetNames.m_nCount; i++)
+        delete[] m_lSheetNames[i];
+}
+
+void CExcelReader::FreeSheet()
+{
+    m_lRows.m_nCount = 0;
+    m_lFormats.m_nCount = 0;
+    m_cMemory.Clear();
+}
+
 // PC 0x006633B0
 void CExcelReader::Initialize()
 {
@@ -83,39 +83,7 @@ void CExcelReader::OpenFile(char* szFileName)
         m_pFile = m_cOleReader.GetFile();
     }
 }
-// PC 0x00663A70
-CExcelReader::~CExcelReader()
-{
-    FreeSheet();
-    FreeSST();
-    if (m_pFile != NULL)
-        m_pFile = NULL;
-    for (int i = 0; i < m_lSheetNames.m_nCount; i++)
-        delete[] m_lSheetNames[i];
-}
 
-void CExcelReader::FreeSheet()
-{
-    m_lRows.m_nCount = 0;
-    m_lFormats.m_nCount = 0;
-    m_cMemory.Clear();
-}
-// PC 0x006634A0
-void CExcelReader::FreeSST()
-{
-    m_lSST.m_nCount = 0;
-    if (m_pSST != NULL)
-    {
-        delete[] m_pSST;
-        m_pSST = NULL;
-    }
-    m_nSSTSize = 0;
-    if (m_pSSTText != NULL)
-    {
-        delete[] m_pSSTText;
-        m_pSSTText = NULL;
-    }
-}
 // PC 0x00663470
 BOOL CExcelReader::FileIsOpen()
 {
@@ -146,6 +114,24 @@ void CExcelReader::ParseFile(char* szSheetName, C2DA* p2DA)
         }
     }
 }
+
+// PC 0x006634A0
+void CExcelReader::FreeSST()
+{
+    m_lSST.m_nCount = 0;
+    if (m_pSST != NULL)
+    {
+        delete[] m_pSST;
+        m_pSST = NULL;
+    }
+    m_nSSTSize = 0;
+    if (m_pSSTText != NULL)
+    {
+        delete[] m_pSSTText;
+        m_pSSTText = NULL;
+    }
+}
+
 // PC 0x00664B70
 void CExcelReader::ParseTable(COleRecord* pRecord, char* szSheetName, C2DA* p2DA)
 {
@@ -221,10 +207,7 @@ int CExcelReader::GetShort(int nOffset, const unsigned char* pBuffer) const
         pBuffer = m_aRecord;
     return (pBuffer[nOffset + 1] << 8) | pBuffer[nOffset];
 }
-BOOL CExcelReader::EndOfFile(COleRecord* pRecord)
-{
-    return m_cOleReader.EndOfSubFile(pRecord);
-}
+
 // PC 0x00663510
 BOOL CExcelReader::GetRecord(COleRecord* pRecord, int& nType, int& nSize)
 {
@@ -249,6 +232,23 @@ BOOL CExcelReader::GetRecord(COleRecord* pRecord, int& nType, int& nSize)
     }
     return FALSE;
 }
+
+BOOL CExcelReader::EndOfFile(COleRecord* pRecord)
+{
+    return m_cOleReader.EndOfSubFile(pRecord);
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00664840
 void CExcelReader::ParseGlobalRecord(int nType, int nSize)
 {
@@ -347,104 +347,6 @@ char* CExcelReader::GetCurrentSheetName()
         return m_lSheetNames[m_nCurrentSheet];
     }
     return NULL;
-}
-
-// PC 0x00663C30
-void CExcelReader::ParseSST()
-{
-    int i;
-    const unsigned char* pSST = m_pSST;
-    int nStrings = GetLong(0, pSST + 4);
-    const unsigned char* pData = pSST + 8;
-    int nOffset = 0;
-    int nTextSize = 0;
-
-    for (i = 0; i < nStrings; i++)
-    {
-        int nLength;
-        int nSize;
-
-        ParseUnicodeString(NULL, &nLength, &nSize, pData + nOffset);
-        nOffset += nSize;
-        nTextSize += nLength + 1;
-        if (nOffset > m_nSSTSize - 8)
-        {
-            break;
-        }
-    }
-
-    if (m_pSSTText != NULL)
-    {
-        delete[] m_pSSTText;
-        m_pSSTText = NULL;
-    }
-    m_pSSTText = new char[nTextSize];
-    m_lSST.SetSize(nStrings);
-
-    int nText = 0;
-
-    nOffset = 0;
-    for (i = 0; i < nStrings;)
-    {
-        int nLength;
-        int nSize;
-
-        m_lSST[i] = m_pSSTText + nText;
-        ParseUnicodeString(m_pSSTText + nText, &nLength, &nSize, pData + nOffset);
-        nOffset += nSize;
-        nText += nLength + 1;
-        i++;
-        if (nOffset > m_nSSTSize - 8)
-        {
-            for (; i < nStrings; i++)
-            {
-                m_lSST[i] = "";
-            }
-            break;
-        }
-    }
-}
-
-// PC 0x00663DA0
-char* CExcelReader::ResolveUnicodeString(const unsigned char* pData)
-{
-    int nLength;
-
-    ParseUnicodeString(NULL, &nLength, NULL, pData);
-    if (m_lBuffer.m_nCount < 32)
-    {
-        m_lBuffer.SetSize(32);
-    }
-
-    int nSize = m_lBuffer.m_nCount;
-
-    if (nSize < nLength + 1)
-    {
-        while (nSize < nLength + 1)
-        {
-            nSize *= 2;
-        }
-        m_lBuffer.SetSize(nSize);
-    }
-    ParseUnicodeString(m_lBuffer.m_pList, NULL, NULL, pData);
-    return m_lBuffer.m_pList;
-}
-
-// PC 0x00663880
-void CExcelReader::ResolveSheetTo2DA()
-{
-    while (m_lRows.m_nCount > 0 && m_lRows[m_lRows.m_nCount - 1].m_nCount == 0)
-    {
-        m_lRows.m_nCount--;
-    }
-
-    int nRows = GetNumRows();
-    int nColumns = GetNumColumns();
-
-    if (nRows > 0 && nColumns > 0)
-    {
-        m_p2DA->CopyAsFixed(this);
-    }
 }
 
 // PC 0x00664180
@@ -604,36 +506,85 @@ void CExcelReader::ParseSheetRecord(int nType, int nSize)
     }
 }
 
-// PC 0x00664070
-void CExcelReader::AllocateSpace(int nRow, int nColumn)
+// PC 0x00663C30
+void CExcelReader::ParseSST()
 {
-    while (nRow >= m_lRows.m_nCount)
+    int i;
+    const unsigned char* pSST = m_pSST;
+    int nStrings = GetLong(0, pSST + 4);
+    const unsigned char* pData = pSST + 8;
+    int nOffset = 0;
+    int nTextSize = 0;
+
+    for (i = 0; i < nStrings; i++)
     {
-        m_lRows.Add(List<char*>());
+        int nLength;
+        int nSize;
+
+        ParseUnicodeString(NULL, &nLength, &nSize, pData + nOffset);
+        nOffset += nSize;
+        nTextSize += nLength + 1;
+        if (nOffset > m_nSSTSize - 8)
+        {
+            break;
+        }
     }
-    while (nColumn >= m_lRows[nRow].m_nCount)
+
+    if (m_pSSTText != NULL)
     {
-        m_lRows[nRow].Add(NULL);
+        delete[] m_pSSTText;
+        m_pSSTText = NULL;
+    }
+    m_pSSTText = new char[nTextSize];
+    m_lSST.SetSize(nStrings);
+
+    int nText = 0;
+
+    nOffset = 0;
+    for (i = 0; i < nStrings;)
+    {
+        int nLength;
+        int nSize;
+
+        m_lSST[i] = m_pSSTText + nText;
+        ParseUnicodeString(m_pSSTText + nText, &nLength, &nSize, pData + nOffset);
+        nOffset += nSize;
+        nText += nLength + 1;
+        i++;
+        if (nOffset > m_nSSTSize - 8)
+        {
+            for (; i < nStrings; i++)
+            {
+                m_lSST[i] = "";
+            }
+            break;
+        }
     }
 }
 
-char** CExcelReader::GetCellPointer(int nRow, int nColumn)
+// PC 0x00663DA0
+char* CExcelReader::ResolveUnicodeString(const unsigned char* pData)
 {
-    return &m_lRows[nRow][nColumn];
-}
+    int nLength;
 
-// PC 0x006636A0
-char* CExcelReader::FormatDouble(int nOffset, int nFormat)
-{
-    UExcelDouble uNumber;
-    const unsigned char* pData = &m_aRecord[nOffset];
-
-    for (int i = 0; i < 8; i++)
+    ParseUnicodeString(NULL, &nLength, NULL, pData);
+    if (m_lBuffer.m_nCount < 32)
     {
-        uNumber.aBytes[i] = pData[i];
+        m_lBuffer.SetSize(32);
     }
-    sprintf(m_szNumber, "%.10g", uNumber.fValue);
-    return m_szNumber;
+
+    int nSize = m_lBuffer.m_nCount;
+
+    if (nSize < nLength + 1)
+    {
+        while (nSize < nLength + 1)
+        {
+            nSize *= 2;
+        }
+        m_lBuffer.SetSize(nSize);
+    }
+    ParseUnicodeString(m_lBuffer.m_pList, NULL, NULL, pData);
+    return m_lBuffer.m_pList;
 }
 
 // PC 0x006635E0
@@ -767,6 +718,23 @@ char* CExcelReader::ConvertCharacter(int nCharacter)
     return m_szCharacter;
 }
 
+// PC 0x00663880
+void CExcelReader::ResolveSheetTo2DA()
+{
+    while (m_lRows.m_nCount > 0 && m_lRows[m_lRows.m_nCount - 1].m_nCount == 0)
+    {
+        m_lRows.m_nCount--;
+    }
+
+    int nRows = GetNumRows();
+    int nColumns = GetNumColumns();
+
+    if (nRows > 0 && nColumns > 0)
+    {
+        m_p2DA->CopyAsFixed(this);
+    }
+}
+
 // PC 0x006638E0
 int CExcelReader::GetNumColumns() const
 {
@@ -820,6 +788,24 @@ void CExcelReader::GetColumnLabel(int nColumn, CExoString* pString) const
     }
 }
 
+// PC 0x00664070
+void CExcelReader::AllocateSpace(int nRow, int nColumn)
+{
+    while (nRow >= m_lRows.m_nCount)
+    {
+        m_lRows.Add(List<char*>());
+    }
+    while (nColumn >= m_lRows[nRow].m_nCount)
+    {
+        m_lRows[nRow].Add(NULL);
+    }
+}
+
+char** CExcelReader::GetCellPointer(int nRow, int nColumn)
+{
+    return &m_lRows[nRow][nColumn];
+}
+
 // PC 0x006639F0
 void CExcelReader::GetRowLabel(int nRow, CExoString* pString) const
 {
@@ -832,6 +818,20 @@ void CExcelReader::GetRowLabel(int nRow, CExoString* pString) const
     {
         *pString = "";
     }
+}
+
+// PC 0x006636A0
+char* CExcelReader::FormatDouble(int nOffset, int nFormat)
+{
+    UExcelDouble uNumber;
+    const unsigned char* pData = &m_aRecord[nOffset];
+
+    for (int i = 0; i < 8; i++)
+    {
+        uNumber.aBytes[i] = pData[i];
+    }
+    sprintf(m_szNumber, "%.10g", uNumber.fValue);
+    return m_szNumber;
 }
 
 unsigned int CExcelReader::GetULong(int nOffset, const unsigned char* pBuffer) const

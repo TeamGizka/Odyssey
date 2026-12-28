@@ -19,6 +19,148 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
 
 static char s_sDamageAnimation[] = "damage0 ";
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00686240
 CMGObject::CMGObject()
 {
@@ -57,6 +199,18 @@ CMGObject::~CMGObject()
         delete m_pCdTree;
         m_pCdTree = NULL;
     }
+}
+
+// PC 0x00685AA0
+int CMGObject::EnumPrimWeapHooks(CAurPart* pPart)
+{
+    return _strnicmp("WeapHook_prim", pPart->Name(), 13) == 0;
+}
+
+// PC 0x00685AD0
+int CMGObject::EnumSecWeapHooks(CAurPart* pPart)
+{
+    return strncmp("WeapHook_sec", pPart->Name(), 12) == 0;
 }
 
 // PC 0x00686340
@@ -118,20 +272,6 @@ int CMGObject::Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDama
     return nResult;
 }
 
-// PC 0x00685D20
-int CMGObject::CompAurPart(const void* pFirst, const void* pSecond)
-{
-    CAurPart* pFirstPart = *(CAurPart**)pFirst;
-    CAurPart* pSecondPart = *(CAurPart**)pSecond;
-    char* sFirst = pFirstPart->Name();
-    char* sSecond = pSecondPart->Name();
-    int nLength = strlen(sFirst);
-    int nFirst = atol(&sFirst[nLength - 2]);
-    int nSecond = atol(&sSecond[nLength - 2]);
-
-    return nFirst - nSecond;
-}
-
 // PC 0x00685B00
 void CMGObject::Update(float fDeltaTime)
 {
@@ -183,33 +323,6 @@ void CMGObject::Activate()
     m_nState = MGOBJECT_STATE_SPAWNING;
 }
 
-// PC 0x00685CD0
-void CMGObject::DoneDie(CAurObject* pObject, char* sEvent, void* pData, void* pUserData)
-{
-    CMGObject* pThis = (CMGObject*)pData;
-
-    if (pThis->m_cResRef != "C_SiegeSAM_")
-    {
-        pThis->Deactivate();
-    }
-}
-
-// PC 0x00685C80
-void CMGObject::DoneSpawn(CAurObject* pObject, char* sEvent, void* pData, void* pUserData)
-{
-    CMGObject* pThis = (CMGObject*)pData;
-
-    if (pThis->m_nState == MGOBJECT_STATE_SPAWNING ||
-        pThis->m_nState == MGOBJECT_STATE_ACTIVE ||
-        pThis->m_nState == MGOBJECT_STATE_INVULNERABLE)
-    {
-        if (!pThis->m_pModel->PlayAnimation("pause", 1.0f, 0, 0.0f, -1.0f, NULL))
-        {
-            pThis->TakeDamage(0x40000000);
-        }
-    }
-}
-
 // PC 0x00685B90
 void CMGObject::Deactivate()
 {
@@ -259,119 +372,6 @@ CMGProjectile* CMGObject::Fire(CMGWeaponDef nWeapon, CMGWeaponId eWeaponId, int 
     return pResult;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00685EE0
 Vector& CMGObject::GetWeaponHook(CMGWeaponId eWeaponId, int nHook)
 {
@@ -463,6 +463,18 @@ bool CMGObject::TakeDamage(int nDamage)
     return bResult;
 }
 
+// PC 0x006861C0
+bool CMGObject::InRange(CMGObject* pOther)
+{
+    Vector vDelta = pOther->GetPosition() - GetPosition();
+    float fRange = pOther->m_fRadius + m_fRadius;
+    if (magnitude(vDelta) < fRange)
+    {
+        return true;
+    }
+    return false;
+}
+
 //
 //
 //
@@ -509,19 +521,7 @@ bool CMGObject::TakeDamage(int nDamage)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x00685C00
 Vector CMGObject::GetPosition()
 {
@@ -535,16 +535,31 @@ Vector CMGObject::GetPosition()
     return vPosition;
 }
 
-// PC 0x006861C0
-bool CMGObject::InRange(CMGObject* pOther)
+// PC 0x00685C80
+void CMGObject::DoneSpawn(CAurObject* pObject, char* sEvent, void* pData, void* pUserData)
 {
-    Vector vDelta = pOther->GetPosition() - GetPosition();
-    float fRange = pOther->m_fRadius + m_fRadius;
-    if (magnitude(vDelta) < fRange)
+    CMGObject* pThis = (CMGObject*)pData;
+
+    if (pThis->m_nState == MGOBJECT_STATE_SPAWNING ||
+        pThis->m_nState == MGOBJECT_STATE_ACTIVE ||
+        pThis->m_nState == MGOBJECT_STATE_INVULNERABLE)
     {
-        return true;
+        if (!pThis->m_pModel->PlayAnimation("pause", 1.0f, 0, 0.0f, -1.0f, NULL))
+        {
+            pThis->TakeDamage(0x40000000);
+        }
     }
-    return false;
+}
+
+// PC 0x00685CD0
+void CMGObject::DoneDie(CAurObject* pObject, char* sEvent, void* pData, void* pUserData)
+{
+    CMGObject* pThis = (CMGObject*)pData;
+
+    if (pThis->m_cResRef != "C_SiegeSAM_")
+    {
+        pThis->Deactivate();
+    }
 }
 
 // PC 0x00685CF0
@@ -553,14 +568,16 @@ bool CMGObject::IsOnScreen()
     return g_pMiniGame->InScreen(m_pModel->GetPosition(), m_fRadius);
 }
 
-// PC 0x00685AA0
-int CMGObject::EnumPrimWeapHooks(CAurPart* pPart)
+// PC 0x00685D20
+int CMGObject::CompAurPart(const void* pFirst, const void* pSecond)
 {
-    return _strnicmp("WeapHook_prim", pPart->Name(), 13) == 0;
-}
+    CAurPart* pFirstPart = *(CAurPart**)pFirst;
+    CAurPart* pSecondPart = *(CAurPart**)pSecond;
+    char* sFirst = pFirstPart->Name();
+    char* sSecond = pSecondPart->Name();
+    int nLength = strlen(sFirst);
+    int nFirst = atol(&sFirst[nLength - 2]);
+    int nSecond = atol(&sSecond[nLength - 2]);
 
-// PC 0x00685AD0
-int CMGObject::EnumSecWeapHooks(CAurPart* pPart)
-{
-    return strncmp("WeapHook_sec", pPart->Name(), 12) == 0;
+    return nFirst - nSecond;
 }

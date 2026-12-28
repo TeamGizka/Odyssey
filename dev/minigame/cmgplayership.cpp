@@ -353,39 +353,6 @@ void CMGPlayerShip::Update(float fDeltaTime)
     m_fGroundTimer += fDeltaTime;
 }
 
-// PC 0x006890A0
-void CMGPlayerShip::SpiralDown(float fDeltaTime)
-{
-    Vector vPosition = GetPosition();
-
-    m_fDeathTime += fDeltaTime;
-
-    if (m_fPitch < 90.0f)
-    {
-        vPosition.m_fY += (1.0f - m_fPitch / 90.0f) * m_fMoveSpeed * fDeltaTime * MGSHIP_FALL_SPEED_FACTOR;
-
-        if (m_fPitch >= 80.0f)
-        {
-            m_fTargetRoll = 180.0f;
-        }
-    }
-    else
-    {
-        float fFactor = (m_fPitch - 90.0f) / 90.0f;
-
-        vPosition.m_fY -= fFactor * m_fMoveSpeed * fDeltaTime * MGSHIP_FALL_SPEED_FACTOR;
-
-        if (fabs(m_fPitch - m_fTargetPitch) < 0.1f)
-        {
-            m_cReserved540.Stop(TRUE);
-            m_cEngineSound.Stop(TRUE);
-        }
-    }
-
-    vPosition.m_fZ = m_fDeathTime * m_fDeathTime * 9.0f + g_pMiniGame->m_fPlaneHeight;
-    m_pModel->SetPosition(vPosition);
-}
-
 // PC 0x00689C60
 bool CMGPlayerShip::TakeDamage(int nDamage)
 {
@@ -562,36 +529,37 @@ void CMGPlayerShip::PlayDamageAnimation()
     }
 }
 
-// PC 0x00689310
-void CMGPlayerShip::UpdateStats()
+// PC 0x006890A0
+void CMGPlayerShip::SpiralDown(float fDeltaTime)
 {
-    CPanelMGInGameStats* pPanel = (CPanelMGInGameStats*)g_pAppBase->GetGuiManager()->m_pPanel132;
+    Vector vPosition = GetPosition();
 
-    if (pPanel != NULL)
+    m_fDeathTime += fDeltaTime;
+
+    if (m_fPitch < 90.0f)
     {
-        pPanel->UpdateStats((int)(m_nChi * 0.1f), (int)m_fHealth / 100);
-    }
-}
+        vPosition.m_fY += (1.0f - m_fPitch / 90.0f) * m_fMoveSpeed * fDeltaTime * MGSHIP_FALL_SPEED_FACTOR;
 
-// PC 0x006893A0
-void CMGPlayerShip::ShowReticle()
-{
-    if (m_pReticle != NULL)
+        if (m_fPitch >= 80.0f)
+        {
+            m_fTargetRoll = 180.0f;
+        }
+    }
+    else
     {
-        m_pReticle->AttachToScene(g_pScene, 3);
-    }
-}
+        float fFactor = (m_fPitch - 90.0f) / 90.0f;
 
-// PC 0x006893D0
-void CMGPlayerShip::AddScorePoints(int nPoints)
-{
-    m_nNumKills++;
-    m_nScorePoints += nPoints;
+        vPosition.m_fY -= fFactor * m_fMoveSpeed * fDeltaTime * MGSHIP_FALL_SPEED_FACTOR;
 
-    if (m_nChi < MGSHIP_MAX_CHI)
-    {
-        m_nChi += nPoints;
+        if (fabs(m_fPitch - m_fTargetPitch) < 0.1f)
+        {
+            m_cReserved540.Stop(TRUE);
+            m_cEngineSound.Stop(TRUE);
+        }
     }
+
+    vPosition.m_fZ = m_fDeathTime * m_fDeathTime * 9.0f + g_pMiniGame->m_fPlaneHeight;
+    m_pModel->SetPosition(vPosition);
 }
 
 // PC 0x006891D0
@@ -618,6 +586,17 @@ void CMGPlayerShip::Activate()
     PlayDamageAnimation();
     m_nLives--;
     pPanel->SetLives(m_nLives);
+}
+
+// PC 0x00689310
+void CMGPlayerShip::UpdateStats()
+{
+    CPanelMGInGameStats* pPanel = (CPanelMGInGameStats*)g_pAppBase->GetGuiManager()->m_pPanel132;
+
+    if (pPanel != NULL)
+    {
+        pPanel->UpdateStats((int)(m_nChi * 0.1f), (int)m_fHealth / 100);
+    }
 }
 
 // PC 0x006895F0
@@ -658,6 +637,27 @@ void CMGPlayerShip::PowerUp(unsigned int nType)
 
     g_pExoSound->Play3DOneShotCue("mg_pickup1", m_pModel->GetPosition(), SOUND_CUE_DEFAULT_FLAGS);
     UpdateHealth();
+}
+
+// PC 0x006893A0
+void CMGPlayerShip::ShowReticle()
+{
+    if (m_pReticle != NULL)
+    {
+        m_pReticle->AttachToScene(g_pScene, 3);
+    }
+}
+
+// PC 0x006893D0
+void CMGPlayerShip::AddScorePoints(int nPoints)
+{
+    m_nNumKills++;
+    m_nScorePoints += nPoints;
+
+    if (m_nChi < MGSHIP_MAX_CHI)
+    {
+        m_nChi += nPoints;
+    }
 }
 
 // PC 0x00689400
