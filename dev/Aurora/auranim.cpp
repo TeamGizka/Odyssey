@@ -15,7 +15,7 @@
 
 #define MIN_CLOTH_ANIMATION_SPEED 0.001f
 #define DANGLY_BONE_WIND_SCALE 1.0f
-
+#define CLAMP(value, low, high) ((value) < (low) ? (low) : ((value) > (high) ? (high) : (value)))
 #define AURANIM_DEBUG 0
 
 #pragma inline_recursion(on)
@@ -885,14 +885,15 @@ CustomAnimation::~CustomAnimation()
 // PC 0x00602B50
 void LookAtAnimation::Control()
 {
-    if (m_pTarget.m_pObject == 0)
+    if (m_pTarget == 0)
     {
         Deactivate();
     }
-    if (m_pTarget.m_pObject != 0)
+    if (m_pTarget != 0)
     {
         Gob* pTarget = (Gob*)m_pTarget.m_pObject;
-        Vector vDistance = m_pGob->m_vPosition - pTarget->m_vPosition;
+        const Vector& vPosition = pTarget->m_vPosition;
+        Vector vDistance = m_pGob->m_vPosition - vPosition;
         if (vDistance * vDistance > m_fMaxDistance * m_fMaxDistance)
         {
             Deactivate();
@@ -906,34 +907,20 @@ void LookAtAnimation::Control()
         Quaternion qHead;
         Vector vHead;
         Vector vDirection;
+        Vector vDelta;
         MdlNode* pNode = m_pHeadPart->m_pNode;
         Quaternion qLook;
         m_pHeadPart->GetWorld(vHead, qHead);
         m_pPart->GetWorld(vTarget, qTarget);
         qLook = qHead * -qLocal;
         qLook = qLook * pNode->m_qOrientation;
-        Vector vDelta;
         vDelta = vTarget - vHead;
         vDirection = -qLook * vDelta;
         float fYaw = Yaw(vDirection);
         float fPitch = Pitch(vDirection);
-        if (fYaw < -m_fYawLimit)
-        {
-            fYaw = -m_fYawLimit;
-        }
-        else if (fYaw > m_fYawLimit)
-        {
-            fYaw = m_fYawLimit;
-        }
-        if (fPitch < -m_fPitchLimit)
-        {
-            fPitch = -m_fPitchLimit;
-        }
-        else if (fPitch > m_fPitchLimit)
-        {
-            fPitch = m_fPitchLimit;
-        }
-        Quaternion qRotation(1.0f, 0.0f, 0.0f, 0.0f);
+        fYaw = CLAMP(fYaw, -m_fYawLimit, m_fYawLimit);
+        fPitch = CLAMP(fPitch, -m_fPitchLimit, m_fPitchLimit);
+        Quaternion qRotation;
         qRotation = YawPitchRoll(fYaw, fPitch, 0.0f);
         qRotation = pNode->m_qOrientation * qRotation;
         m_pStartOrientation[0] = qLocal.m_fX;
@@ -968,6 +955,19 @@ void LookAtAnimation::Control()
         ((Animation*)m_pTree)->m_fLength = 0.0f;
     }
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x00603200
 int Gob::StopOutOfOrderAnimation(char* sName)
