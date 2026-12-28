@@ -7,8 +7,6 @@
 #include "exobase.h"
 #include "exoresman.h"
 #include "exo2da.h"
-#include "../Math3D/math3d.h"
-#include "cappbase.h"
 #include "cdyingeffects.h"
 
 // PC 0x00454190

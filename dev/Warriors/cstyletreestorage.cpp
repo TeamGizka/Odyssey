@@ -10,6 +10,7 @@
 #include "cstyleanimstorage.h"
 #include "crules.h"
 #include "exo2da.h"
+#include "../Math3D/math3d.h"
 
 #define STYLE_TYPE_UNUSED                   3
 

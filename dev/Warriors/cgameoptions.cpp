@@ -9,6 +9,7 @@
 #include "exo2da.h"
 #include "exotlktable.h"
 #include "Lti/SettingsSerializer.h"
+#include "../Math3D/math3d.h"
 
 // PC 0x00457BC0
 CGameOptions::CGameOptions()

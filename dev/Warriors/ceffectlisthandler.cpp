@@ -7,6 +7,7 @@
 
 #include "ceffectlisthandler.h"
 #include "cgameeffect.h"
+#include "../Math3D/math3d.h"
 
 const int CEffectListHandler::STORE_EFFECT = 0;
 const int CEffectListHandler::DELETE_EFFECT = 1;

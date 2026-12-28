@@ -5,6 +5,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "cmovestorage.h"
+#include "../Math3D/math3d.h"
 
 #define MOVESTORAGE_DEFAULT_RESERVED8       200
 

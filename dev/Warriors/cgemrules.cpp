@@ -6,6 +6,7 @@
 
 #include "cgemrules.h"
 #include "exo2da.h"
+#include "../Math3D/math3d.h"
 
 int CGemRules::m_nInstances = 0;
 
@@ -29,7 +30,6 @@ CGemRules::~CGemRules()
     }
 }
 
-//
 //
 //
 //

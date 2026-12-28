@@ -8,6 +8,7 @@
 #include <string.h>
 #include "exobase.h"
 #include "lipparser.h"
+#include "../Math3D/math3d.h"
 
 // The face and head values that follow the viseme weights on each line of a
 // raw lip file.

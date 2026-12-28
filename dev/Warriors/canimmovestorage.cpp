@@ -7,6 +7,7 @@
 #include "exobase.h"
 #include "exoresman.h"
 #include "cstyleanimstorage.h"
+#include "../Math3D/math3d.h"
 
 // PC 0x004088F0
 CAnimMoveStorage::CAnimMoveStorage()

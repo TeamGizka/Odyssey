@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include "crules.h"
 #include "../AuroraInterface/aurorainterface.h"
+#include "../Math3D/math3d.h"
 
 // PC 0x0046DEF0
 int CStyleStorage::LoadMoveArrayImage(unsigned char* pImage)
@@ -34,7 +35,6 @@ BOOL CStyleStorage::GetMoveExists(int nMove)
     return FALSE;
 }
 
-//
 //
 //
 //
