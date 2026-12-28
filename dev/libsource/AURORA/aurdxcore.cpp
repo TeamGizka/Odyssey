@@ -134,7 +134,14 @@ float GLRender::m_fAccumulationRatio = 0.75f;
 Vector GLRender::m_vSaturationMultiplier(1.0f, 1.0f, 1.0f);
 
 int multmatrix = 1;
+int transformonly;
+int setvertexshaderonly;
+int cullmode;
 int enablecolor;
+int nopushattrib;
+int flip;
+float overbrightenfactor = 1.0f;
+float flarevalue;
 int noclipshadows;
 int dontprotectagainstclip = 1;
 
@@ -1509,7 +1516,10 @@ D3DTexture* GLRender::cm_pGreenTexture;
 D3DTexture* GLRender::cm_pRedTexture;
 int g_bConvolutionSetUp;
 DWORD g_hConvolutionVertexShader;
+int viewconvolution;
 float multiplier = 0.4f;
+int speedtestconvolution;
+float cutoff = 0.05f;
 
 float g_afConvolutionWeights[25] =
 {
@@ -4539,6 +4549,7 @@ int visualizepass5 = 1;
 int visualizepass6 = 1;
 int doframebuffer = 1;
 int visualizepass1;
+int renderDepth;
 int dooldflares;
 
 Vector distortionadd(0.005f, 0.005f, 0.006f);
@@ -5809,3 +5820,33 @@ int __fastcall FindFaceCorner(MaxFace_PostProcess& face, int nPosition)
     }
     return nCorner;
 }
+
+#include "aurconsole.h"
+ConsoleFunc ConVmultmatrix("multmatrix", &multmatrix);
+ConsoleFunc ConVtransformonly("transformonly", &transformonly);
+ConsoleFunc ConVsetvertexshaderonly("setvertexshaderonly", &setvertexshaderonly);
+ConsoleFunc ConVcullmode("cullmode", &cullmode);
+ConsoleFunc ConVenablecolor("enablecolor", &enablecolor);
+ConsoleFunc ConVnopushattrib("nopushattrib", &nopushattrib);
+ConsoleFunc ConVflip("flip", &flip);
+ConsoleFunc ConVoverbrightenfactor("overbrightenfactor", &overbrightenfactor);
+ConsoleFunc ConVflarevalue("flarevalue", &flarevalue);
+ConsoleFunc ConVviewconvolution("viewconvolution", &viewconvolution);
+ConsoleFunc ConVmultiplier("multiplier", &multiplier);
+ConsoleFunc ConVspeedtestconvolution("speedtestconvolution", &speedtestconvolution);
+ConsoleFunc ConVcutoff("cutoff", &cutoff);
+ConsoleFunc ConVaquadraticterm("aquadraticterm", &aquadraticterm);
+ConsoleFunc ConVrerunoverbrighten("rerunoverbrighten", &rerunoverbrighten);
+ConsoleFunc ConVdistortionadd("distortionadd", &distortionadd);
+ConsoleFunc ConVvisualizeregular("visualizeregular", &visualizeregular);
+ConsoleFunc ConVvisualizepass1("visualizepass1", &visualizepass1);
+ConsoleFunc ConVvisualizepass2("visualizepass2", &visualizepass2);
+ConsoleFunc ConVvisualizepass3("visualizepass3", &visualizepass3);
+ConsoleFunc ConVvisualizepass4("visualizepass4", &visualizepass4);
+ConsoleFunc ConVvisualizepass5("visualizepass5", &visualizepass5);
+ConsoleFunc ConVvisualizepass6("visualizepass6", &visualizepass6);
+ConsoleFunc ConVdoframebuffer("doframebuffer", &doframebuffer);
+ConsoleFunc ConVrenderDepth("renderDepth", &renderDepth);
+ConsoleFunc ConVdooldflares("dooldflares", &dooldflares);
+ConsoleFunc ConVnoclipshadows("noclipshadows", &noclipshadows);
+ConsoleFunc ConVdontprotectagainstclip("dontprotectagainstclip", &dontprotectagainstclip);

@@ -155,8 +155,8 @@ int systemmemoryshadows = 0;
 
 int countanimatedgobs = 0;
 int doanimateprofile = 0;
-int bspXsize = 0;
-int bspYsize = 0;
+float bspXsize = 0.0f;
+float bspYsize = 0.0f;
 PartTrigger* parttrigger = 0;
 int enablesoftshadows = 1;
 float Scene::cellsize = 10.0f;
@@ -3969,9 +3969,9 @@ char* enabletransparentcharacters(char* sArguments)
 {
     float fAlpha = 0.5f;
     sscanf(sArguments, "%f", &fAlpha);
-    for (int i = 0; i < gobs.m_nCount; i++)
+    for (int i = 0; i < gobbucket.m_nCount; i++)
     {
-        Gob* pGob = gobs.m_pList[i];
+        Gob* pGob = gobbucket.m_pList[i];
         char bCharacter = ((GobModel*)pGob->m_pModel)->m_bCharacter;
         if (bCharacter)
             pGob->SetColorShifting(Vector(1.0f, 1.0f, 1.0f), fAlpha, 1);
@@ -3983,9 +3983,9 @@ char* enabletransparentcharacters(char* sArguments)
 // Xbox 0x002A4360
 char* disabletransparentcharacters(char* sArguments)
 {
-    for (int i = 0; i < gobs.m_nCount; i++)
+    for (int i = 0; i < gobbucket.m_nCount; i++)
     {
-        Gob* pGob = gobs.m_pList[i];
+        Gob* pGob = gobbucket.m_pList[i];
         char bCharacter = ((GobModel*)pGob->m_pModel)->m_bCharacter;
         if (bCharacter)
             pGob->SetColorShifting(Vector(1.0f, 1.0f, 1.0f), 1.0f, 1);
@@ -4514,16 +4514,73 @@ Vector CubePoint(Vector& vMinimum, Vector& vMaximum, int nCorner)
 }
 
 #ifdef _XBOX
+ConsoleFunc ConVcountcull("countcull", &countcull);
+ConsoleFunc ConVcountdisplaycreates("countdisplaycreates", &countdisplaycreates);
 ConsoleFunc ConFsetonlygob("setonlygob", setonlygob);
+ConsoleFunc ConVenablegetnearestlights("enablegetnearestlights", &enablegetnearestlights);
+ConsoleFunc ConVcheckstasis("checkstasis", &checkstasis);
+ConsoleFunc ConVcount_render("count_render", &count_render);
+ConsoleFunc ConVenableshadows("enableshadows", &enableshadows);
+ConsoleFunc ConVenablerendertriggers("enablerendertriggers", &enablerendertriggers);
+ConsoleFunc ConVenablegrass("enablegrass", &enablegrass);
+ConsoleFunc ConValphatest("alphatest", &alphatest);
+ConsoleFunc ConVgrassalphatest("grassalphatest", &grassalphatest);
+ConsoleFunc ConVnewsorting("newsorting", &newsorting);
+ConsoleFunc ConVnumgobs("numgobs", &numgobs);
 ConsoleFunc ConFenabletransparentcharacters("enabletransparentcharacters", enabletransparentcharacters);
 ConsoleFunc ConFdisabletransparentcharacters("disabletransparentcharacters", disabletransparentcharacters);
 ConsoleFunc ConFdisableanimations("disableanimations", disableanimations);
 ConsoleFunc ConFenableanimations("enableanimations", enableanimations);
 ConsoleFunc ConFenableforceanimatins("enableforceanimatins", enableforceanimatins);
 ConsoleFunc ConFdisableforceanimatins("disableforceanimatins", disableforceanimatins);
+ConsoleFunc ConVinterleaveanimations("interleaveanimations", &interleaveanimations);
+ConsoleFunc ConVshowlightpriorityinfo("showlightpriorityinfo", &showlightpriorityinfo);
+ConsoleFunc ConVmaxshadowdist("maxshadowdist", &maxshadowdist);
+ConsoleFunc ConVenablefocusshadowing("enablefocusshadowing", &enablefocusshadowing);
+ConsoleFunc ConVenablebeams("enablebeams", &enablebeams);
+ConsoleFunc ConVshadowlength("shadowlength", &shadowlength);
+ConsoleFunc ConVenableemitters("enableemitters", &enableemitters);
+ConsoleFunc ConVrenderspeedtest("renderspeedtest", &renderspeedtest);
+ConsoleFunc ConVforcefogtest("forcefogtest", &forcefogtest);
+ConsoleFunc ConVexp2fogdensity("exp2fogdensity", &exp2fogdensity);
+ConsoleFunc ConVcountvertices("countvertices", &countvertices);
+ConsoleFunc ConVlensflaresize("lensflaresize", &lensflaresize);
+ConsoleFunc ConVhitcheckflare("hitcheckflare", &hitcheckflare);
+ConsoleFunc ConVflarespeed("flarespeed", &flarespeed);
+ConsoleFunc ConVreverseflarehit("reverseflarehit", &reverseflarehit);
+ConsoleFunc ConVrenderpersonalspace("renderpersonalspace", &renderpersonalspace);
+ConsoleFunc ConVrenderpaths("renderpaths", &renderpaths);
+ConsoleFunc ConVrenderbins("renderbins", &renderbins);
+ConsoleFunc ConVcountbins("countbins", &countbins);
+ConsoleFunc ConVenablehiccups("enablehiccups", &enablehiccups);
+ConsoleFunc ConVmaxmodelloadtime("maxmodelloadtime", &maxmodelloadtime);
+ConsoleFunc ConVmaxappendtime("maxappendtime", &maxappendtime);
+ConsoleFunc ConVmaxtotaltime("maxtotaltime", &maxtotaltime);
+ConsoleFunc ConVenablescenerender("enablescenerender", &enablescenerender);
+ConsoleFunc ConVrenderpauseplane("renderpauseplane", &renderpauseplane);
+ConsoleFunc ConVshowvisibilityinfo("showvisibilityinfo", &showvisibilityinfo);
 ConsoleFunc ConFdogantest("dogantest", dogantest);
+ConsoleFunc ConVenablerenderdynamic("enablerenderdynamic", &enablerenderdynamic);
+ConsoleFunc ConVenablerenderstatic("enablerenderstatic", &enablerenderstatic);
+ConsoleFunc ConVnoframebuffermodification("noframebuffermodification", &noframebuffermodification);
 ConsoleFunc ConFenablesaturation("enablesaturation", enablesaturation);
 ConsoleFunc ConFdisablesaturation("disablesaturation", disablesaturation);
+ConsoleFunc ConVshadowalpha("shadowalpha", &shadowalpha);
+ConsoleFunc ConVmintopshadowalpha("mintopshadowalpha", &mintopshadowalpha);
+ConsoleFunc ConVshadowstaticgeom("shadowstaticgeom", &shadowstaticgeom);
+ConsoleFunc ConVshadowdynamicgeom("shadowdynamicgeom", &shadowdynamicgeom);
+ConsoleFunc ConVshadowcutoffangle("shadowcutoffangle", &shadowcutoffangle);
+ConsoleFunc ConVsolidcutoffangle("solidcutoffangle", &solidcutoffangle);
+ConsoleFunc ConVmodulateshadows("modulateshadows", &modulateshadows);
+ConsoleFunc ConVshadowdarkradius("shadowdarkradius", &shadowdarkradius);
+ConsoleFunc ConVshadowdarkratio("shadowdarkratio", &shadowdarkratio);
+ConsoleFunc ConVshadowspeedtest("shadowspeedtest", &shadowspeedtest);
+ConsoleFunc ConVnewshadows("newshadows", &newshadows);
+ConsoleFunc ConVsystemmemoryshadows("systemmemoryshadows", &systemmemoryshadows);
+ConsoleFunc ConVcountanimatedgobs("countanimatedgobs", &countanimatedgobs);
+ConsoleFunc ConVdoanimateprofile("doanimateprofile", &doanimateprofile);
+ConsoleFunc ConVbspXsize("bspXsize", &bspXsize);
+ConsoleFunc ConVbspYsize("bspYsize", &bspYsize);
 ConsoleFunc ConFdisablefog("disablefog", disablefog);
 ConsoleFunc ConFsetcurrentroom("setcurrentroom", setcurrentroom);
 ConsoleFunc ConFvisibilityload("visibilityload", visibilityload);

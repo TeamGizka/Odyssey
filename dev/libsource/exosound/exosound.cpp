@@ -1308,3 +1308,10 @@ inline BOOL CExoSoundInternal::GetLostFocusPaused()
     return m_bPaused;
 }
 #endif
+
+#ifdef _XBOX
+#include "aurconsole.h"
+int g_n2DSoundsPlaying;
+int g_n3DSoundsPlaying;
+ConsoleFunc ConVg_bDisableSound("g_bDisableSound", &g_bDisableSound);
+#endif

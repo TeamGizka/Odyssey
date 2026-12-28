@@ -1461,6 +1461,76 @@ CClientOptions::CClientOptions()
 
 #include "aurconsole.h"
 #include <stdlib.h>
+#include "nwcmodule.h"
+#include "nwcarea.h"
+#include "nwcambientsound.h"
+// Xbox 0x0005ED80
+char* enablefloatyfeedback(char* szArgs)
+{
+    int nEnable = atoi(szArgs);
+    if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetClientOptions() != NULL)
+    {
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bFloatyFeedback = nEnable;
+        return "Splendid!";
+    }
+    return "Awww... nuts.";
+}
+// Xbox 0x0005EDE0
+char* enableminspec(char* szArgs)
+{
+    if (atoi(szArgs))
+    {
+        if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL &&
+            g_pAppManager->GetClientExoApp()->GetClientOptions() != NULL &&
+            g_pAppManager->GetClientExoApp()->GetModule()->GetArea() != NULL)
+        {
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nAmbientSoundOptions = 1;
+            g_pAppManager->GetClientExoApp()->GetModule()->GetArea()->GetAmbientSound()->StopSounds(FALSE);
+            g_pAppManager->GetClientExoApp()->GetModule()->GetArea()->GetAmbientSound()->StartSounds();
+            return "Success";
+        }
+    }
+    else
+    {
+        if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL &&
+            g_pAppManager->GetClientExoApp()->GetClientOptions() != NULL &&
+            g_pAppManager->GetClientExoApp()->GetModule()->GetArea() != NULL)
+        {
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nAmbientSoundOptions = CClientOptions::DEFAULT_AMBIENT_SOUND_OPTIONS;
+            g_pAppManager->GetClientExoApp()->GetModule()->GetArea()->GetAmbientSound()->StopSounds(FALSE);
+            g_pAppManager->GetClientExoApp()->GetModule()->GetArea()->GetAmbientSound()->StartSounds();
+            return "Success";
+        }
+    }
+    return "Failure";
+}
+// Xbox 0x0005EED0
+float setmousewheelspeedmultiplier(char* szArgs)
+{
+    if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetClientOptions() != NULL)
+    {
+        if (strlen(szArgs) > 0)
+        {
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->m_fCameraZoomSpeed = (float)atof(szArgs);
+        }
+    }
+    return g_pAppManager->GetClientExoApp()->GetClientOptions()->m_fCameraZoomSpeed;
+}
+// Xbox 0x0005EF40
+float setcameraturnmultiplier(char* szArgs)
+{
+    if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetClientOptions() != NULL)
+    {
+        if (strlen(szArgs) > 0)
+        {
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->m_fCameraTurnSpeed = (float)atof(szArgs);
+        }
+    }
+    return g_pAppManager->GetClientExoApp()->GetClientOptions()->m_fCameraTurnSpeed;
+}
 #endif
 // Dead code: not in the PC executable
 // Xbox 0x0005F730
@@ -1468,9 +1538,6 @@ void UnlockMovie(char* szArgs)
 {
     g_sUnlockedMovie = szArgs;
 }
-#ifdef _XBOX
-ConsoleFunc ConFUnlockMovie("UnlockMovie", UnlockMovie);
-#endif
 // Dead code: not in the PC executable
 // Xbox 0x0005F910
 int setnumshadowlights(char* szArgs)
@@ -1486,9 +1553,6 @@ int setnumshadowlights(char* szArgs)
     }
     return g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nNumShadowLights;
 }
-#ifdef _XBOX
-ConsoleFunc ConFsetnumshadowlights("setnumshadowlights", setnumshadowlights);
-#endif
 // Dead code: not in the PC executable
 // Xbox 0x000601D0
 char* showallmovies(char* szArgs)
@@ -1500,9 +1564,6 @@ char* showallmovies(char* szArgs)
     }
     return "Success";
 }
-#ifdef _XBOX
-ConsoleFunc ConFshowallmovies("showallmovies", showallmovies);
-#endif
 // Dead code: not in the PC executable
 // Xbox 0x00060200
 int setcreaturewindmode(char* szArgs)
@@ -1517,6 +1578,15 @@ int setcreaturewindmode(char* szArgs)
     }
     return g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCreatureWindMode;
 }
+
 #ifdef _XBOX
+ConsoleFunc ConFenablefloatyfeedback("enablefloatyfeedback", enablefloatyfeedback);
+ConsoleFunc ConFenableminspec("enableminspec", enableminspec);
+ConsoleFunc ConFsetmousewheelspeedmultiplier("setmousewheelspeedmultiplier", setmousewheelspeedmultiplier);
+ConsoleFunc ConFsetcameraturnmultiplier("setcameraturnmultiplier", setcameraturnmultiplier);
+ConsoleFunc ConFsetnumshadowlights("setnumshadowlights", setnumshadowlights);
 ConsoleFunc ConFsetcreaturewindmode("setcreaturewindmode", setcreaturewindmode);
+ConsoleFunc ConVcreaturewindintensity("creaturewindintensity", &creaturewindintensity);
+ConsoleFunc ConFUnlockMovie("UnlockMovie", UnlockMovie);
+ConsoleFunc ConFshowallmovies("showallmovies", showallmovies);
 #endif

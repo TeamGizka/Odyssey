@@ -425,3 +425,11 @@ int CSWPlayerControlCamRelative::Control(float fTimeStep)
     }
     return 0;
 }
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVg_bShowDrivingSpeed("g_bShowDrivingSpeed", &g_bShowDrivingSpeed);
+ConsoleFunc ConVCombatTurnSpeed("CombatTurnSpeed", &fCombatTurnSpeed);
+ConsoleFunc ConVturbo("turbo", &turbo);
+ConsoleFunc ConVturbospeed("turbospeed", &turbospeed);
+#endif

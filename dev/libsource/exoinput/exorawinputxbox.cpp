@@ -1179,3 +1179,8 @@ BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
     pState->m_nTime = nTime;
     return TRUE;
 }
+
+#include "aurconsole.h"
+ConsoleFunc ConVg_fDeadzonePreCalibration("g_fDeadzonePreCalibration", &g_fDeadzonePreCalibration);
+ConsoleFunc ConVg_fDeadzonePostCalibration("g_fDeadzonePostCalibration", &g_fDeadzonePostCalibration);
+ConsoleFunc ConVg_fDeadzoneCalibrationDetect("g_fDeadzoneCalibrationDetect", &g_fDeadzoneCalibrationDetect);

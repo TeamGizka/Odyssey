@@ -2045,3 +2045,10 @@ CSWMGObstacle::~CSWMGObstacle()
         delete m_pModel;
     }
 }
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVfInertiaScale("fInertiaScale", &fInertiaScale);
+ConsoleFunc ConVbDoAcceleration("bDoAcceleration", &bDoAcceleration);
+ConsoleFunc ConVfSpeed("fSpeed", &fSpeed);
+#endif

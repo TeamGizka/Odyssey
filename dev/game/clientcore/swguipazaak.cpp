@@ -2836,3 +2836,8 @@ void CSWGuiWagerPopup::HandleInputEvent(int nEvent, int nState)
     return CSWGuiPanel::HandleInputEvent(nEvent, nState);
 }
 #endif
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVg_bPazaakShowNPCSideDeck("g_bPazaakShowNPCSideDeck", &g_bPazaakShowNPCSideDeck);
+#endif

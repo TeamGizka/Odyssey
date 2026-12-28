@@ -538,3 +538,11 @@ void VertexPrimitive::DeleteArrayPool()
     m_nArrayPool = RequestPoolManager::INVALID_POOL;
 }
 #endif
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVvertexsize("vertexsize", &vertexsize);
+ConsoleFunc ConVverticescount("verticescount", &verticescount);
+ConsoleFunc ConVusevertexprograms("usevertexprograms", &usevertexprograms);
+ConsoleFunc ConVenablevar("enablevar", &enablevar);
+#endif

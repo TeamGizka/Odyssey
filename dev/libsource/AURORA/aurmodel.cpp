@@ -5016,10 +5016,19 @@ CAurObject* VoidToCAurObject(void* pObject)
 }
 
 #ifdef _XBOX
+ConsoleFunc ConVcountmaxfaces("countmaxfaces", &countmaxfaces);
 ConsoleFunc ConFmessage("message", message);
+ConsoleFunc ConVremovedelref("removedelref", &removedelref);
 ConsoleFunc ConFpurgemodels("purgemodels", purgemodels);
 ConsoleFunc ConFspinmodels("spinmodels", spinmodels);
 ConsoleFunc ConFdoganmodels("doganmodels", doganmodels);
+ConsoleFunc ConVcountnode("countnode", &countnode);
+ConsoleFunc ConVcountmodelnodes("countmodelnodes", &countmodelnodes);
+ConsoleFunc ConVcountpart("countpart", &countpart);
+ConsoleFunc ConVcounttrimesh("counttrimesh", &counttrimesh);
+ConsoleFunc ConVgobsnum("gobs.num", &gobs.m_nCount);
+ConsoleFunc ConVexportmembers("exportmembers", &exportmembers);
+ConsoleFunc ConVg_nCountOfGobs("g_nCountOfGobs", &g_nCountOfGobs);
 ConsoleFunc ConFsetmirrorimage("setmirrorimage", setmirrorimage);
 ConsoleFunc ConFgobdisablefog("gobdisablefog", gobdisablefog);
 ConsoleFunc ConFgobenablefog("gobenablefog", gobenablefog);
@@ -5030,6 +5039,14 @@ ConsoleFunc ConFgetmaximumlightradius("getmaximumlightradius", getmaximumlightra
 ConsoleFunc ConFsetcolorshifting("setcolorshifting", setcolorshifting);
 ConsoleFunc ConFsetillumination("setillumination", setillumination);
 ConsoleFunc ConFlasthitpart("lasthitpart", lasthitpart);
+ConsoleFunc ConVbsphack("bsphack", &bsphack);
+ConsoleFunc ConVg_HitCheckBoxExpansion("g_HitCheckBoxExpansion", &g_HitCheckBoxExpansion);
+ConsoleFunc ConVaabb_test("aabb_test", &aabb_test);
+ConsoleFunc ConVaabb_testopposite("aabb_testopposite", &aabb_testopposite);
+ConsoleFunc ConVcountboxes("countboxes", &countboxes);
+ConsoleFunc ConVstaticratio("staticratio", &staticratio);
+ConsoleFunc ConValwaysdominspheres("alwaysdominspheres", &alwaysdominspheres);
+ConsoleFunc ConVgobspherescaling("gobspherescaling", &gobspherescaling);
 ConsoleFunc ConFrt("rt", rt);
 ConsoleFunc ConFspewpltnames("spewpltnames", spewpltnames);
 ConsoleFunc ConFquitspewing("quitspewing", quitspewing);

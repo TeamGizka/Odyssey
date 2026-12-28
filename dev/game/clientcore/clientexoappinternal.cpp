@@ -120,8 +120,13 @@ float g_RenderUpdateTime = 0;
 float g_GuiUpdateTime = 0;
 float g_SndUpdateTime = 0;
 int SlowGame = 0;
+#ifdef _XBOX
+int CameraVertAxisFlip = 0;
+int CameraHorzAxisFlip = 1;
+#else
 int CameraVertAxisFlip = 1;
 int CameraHorzAxisFlip = 0;
+#endif
 OBJECT_ID LockRenderDev = 0;
 
 BOOL g_bAcceptCorruptDownloads = FALSE;
@@ -10474,6 +10479,9 @@ void soundrolloff(char* szArgs)
     float fFactor = (float)atof(szArgs);
     g_pExoSound->SetRollOffFactor(fFactor);
 }
+ConsoleFunc ConVg_bEnableScreenCapture("g_bEnableScreenCapture", &g_bEnableScreenCapture);
+ConsoleFunc ConVenabletilefade("enabletilefade", &enabletilefade);
+ConsoleFunc ConVg_bUseJoystick("g_bUseJoystick", &g_bUseJoystick);
 ConsoleFunc ConFsoundrolloff("soundrolloff", soundrolloff);
 ConsoleFunc ConFSetFramesPerSecond("SetFramesPerSecond", SetFramesPerSecond);
 #endif
@@ -10503,6 +10511,15 @@ char* MarkLog(char* szArgs)
 }
 #ifdef _XBOX
 ConsoleFunc ConFMarkLog("MarkLog", MarkLog);
+ConsoleFunc ConVprintanimqueue("printanimqueue", &printanimqueue);
+ConsoleFunc ConVprintanimqueueoffset("printanimqueueoffset", &printanimqueueoffset);
+ConsoleFunc ConVprintanimqueuestringlife("printanimqueuestringlife", &printanimqueuestringlife);
+ConsoleFunc ConVSlowGame("SlowGame", &SlowGame);
+ConsoleFunc ConVg_fMicPosFromCam("g_fMicPosFromCam", &g_fMicPosFromCam);
+ConsoleFunc ConVCameraVertAxisFlip("CameraVertAxisFlip", &CameraVertAxisFlip);
+ConsoleFunc ConVCameraHorzAxisFlip("CameraHorzAxisFlip", &CameraHorzAxisFlip);
+ConsoleFunc ConVg_bShowIndicator("g_bShowIndicator", &g_bShowIndicator);
+ConsoleFunc ConVLockRenderDev("LockRenderDev", (int*)&LockRenderDev);
 
 #include "nwsmodule.h"
 #include "nwsarea.h"

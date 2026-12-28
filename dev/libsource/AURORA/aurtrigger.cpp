@@ -403,3 +403,8 @@ PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
     delete pHitInfo;
     return pTrigger;
 }
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVparttriggeralpha("parttriggeralpha", &parttriggeralpha);
+#endif

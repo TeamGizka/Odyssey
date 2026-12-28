@@ -125,7 +125,7 @@ BOOL g_bKillFocusWorked = TRUE;
 BOOL g_bInReInitAurora = FALSE;
 CConsoleState g_cConsole = {0};
 DWORD g_nWindowDeactivationTickCount = 0;
-BOOL g_bHeadLightEnabled = FALSE;
+int glenablelight0 = 0;
 int g_fullScreenDesired = 0;
 #ifdef _XBOX
 int g_nScreenWidth = 640;
@@ -885,7 +885,7 @@ void UpdateScreen(float fElapsed, BOOL bRunWorld, BOOL bSkipRender)
     if (!bSkipRender)
     {
         GLRender::Clear(3);
-        if (g_bHeadLightEnabled)
+        if (glenablelight0)
             AurEnableHeadLight();
         else
             AurDisableHeadLight();
@@ -942,7 +942,7 @@ void UpdateScreen(float fElapsed, BOOL bRunWorld, BOOL bSkipRender)  // PC 0x004
     {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT |
                 GL_STENCIL_BUFFER_BIT);
-        if (g_bHeadLightEnabled)
+        if (glenablelight0)
             AurEnableHeadLight();
         else
             AurDisableHeadLight();
@@ -2253,7 +2253,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004041
             if (!g_pAppManager->GetClientExoApp()->IsMoviePlaying())
                 glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT |
                         GL_STENCIL_BUFFER_BIT);
-            if (g_bHeadLightEnabled)
+            if (glenablelight0)
                 AurEnableHeadLight();
             else
                 AurDisableHeadLight();
@@ -2488,6 +2488,8 @@ BOOL HandleWMCharMessage(unsigned short nChar)
 
 #ifdef _XBOX
 
+extern int g_n2DSoundsPlaying;
+extern int g_n3DSoundsPlaying;
 extern float g_fSoundRenderTime;
 extern float g_fSoundStreamingTime;
 extern float g_fSoundPlayingTime;
@@ -2497,6 +2499,13 @@ extern int animationfootprint;
 extern int RyanTotalLevelVertSize;
 extern int RyanTotalLevelVertices;
 
+// Xbox 0x000116F0
+char* SoundsPlaying(char* sBuffer)
+{
+    static char sResult[128];
+    sprintf(sResult, " 2D[%d]  3D[%d]", g_n2DSoundsPlaying, g_n3DSoundsPlaying);
+    return sResult;
+}
 // Xbox 0x00011720
 char* Sound(char* sBuffer)
 {
@@ -2506,9 +2515,15 @@ char* Sound(char* sBuffer)
             g_fSoundNonPlayingTime);
     return sResult;
 }
+ConsoleFunc ConVglenablelight0("glenablelight0", &glenablelight0);
 ConsoleFunc ConFSetResolution("SetResolution", SetResolution);
 ConsoleFunc ConFSetClearColor("SetClearColor", SetClearColor);
 ConsoleFunc ConFSaveCreature("SaveCreature", SaveCreature);
+ConsoleFunc ConVg_bNiceClient("g_bNiceClient", &g_bNiceClient);
+ConsoleFunc ConVmemoryused("memoryused", &memoryused);
+ConsoleFunc ConVmaxmemoryused("maxmemoryused", &maxmemoryused);
+ConsoleFunc ConVdisplayFPS("displayFPS", &displayFPS);
+ConsoleFunc ConFSoundsPlaying("SoundsPlaying", SoundsPlaying);
 ConsoleFunc ConFSound("Sound", Sound);
 ConsoleFunc ConFBuffers("Buffers", Buffers);
 ConsoleFunc ConFC_Stats("C_Stats", C_Stats);
@@ -2823,7 +2838,7 @@ int main()
                          g_nReInitializing == 2);
 
         GLRender::Clear(3);
-        if (g_bHeadLightEnabled)
+        if (glenablelight0)
             AurEnableHeadLight();
         else
             AurDisableHeadLight();

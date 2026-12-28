@@ -432,6 +432,12 @@ char* bind(char* sArguments)
 #endif
 
 #ifdef _XBOX
+ConsoleFunc ConVFPS("FPS", &FPS);
+ConsoleFunc ConVDeltaT("DeltaT", &DeltaT);
+ConsoleFunc ConVViewAngle("ViewAngle", &ViewAngle);
+ConsoleFunc ConVGlobalTime("GlobalTime", &GlobalTime);
+ConsoleFunc ConVclipnear("clipnear", &clipnear);
+ConsoleFunc ConVclipfar("clipfar", &clipfar);
 ConsoleFunc ConFreshape("reshape", reshape);
 ConsoleFunc ConFkeysdown("keysdown", keysdown);
 ConsoleFunc ConFbind("bind", bind);

@@ -534,7 +534,9 @@ PostedString::~PostedString()  // Xbox 0x0029FAC0
 
 #ifdef _XBOX
 ConsoleFunc ConFSetConsoleFont("SetConsoleFont", SetConsoleFont);
+ConsoleFunc ConVg_bEnableAurPostString("g_bEnableAurPostString", &g_bEnableAurPostString);
 ConsoleFunc ConFSetConsoleFontColor("SetConsoleFontColor", SetConsoleFontColor);
 ConsoleFunc ConFtrace("trace", trace);
 ConsoleFunc ConFuntrace("untrace", untrace);
+ConsoleFunc ConVg_bEnableAurPrintf("g_bEnableAurPrintf", &g_bEnableAurPrintf);
 #endif

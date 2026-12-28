@@ -2338,6 +2338,8 @@ ConsoleFunc ConFsethighlightamplitude("sethighlightamplitude", sethighlightampli
 ConsoleFunc ConFsethighlightfrequency("sethighlightfrequency", sethighlightfrequency);
 ConsoleFunc ConFsethighlightsize("sethighlightsize", sethighlightsize);
 ConsoleFunc ConFsethighlightintensity("sethighlightintensity", sethighlightintensity);
+ConsoleFunc ConVdarkvaluemultiplier("darkvaluemultiplier", &darkvaluemultiplier);
+ConsoleFunc ConVlightvaluemultiplier("lightvaluemultiplier", &lightvaluemultiplier);
 
 #endif
 // Dead code: not in the PC executable

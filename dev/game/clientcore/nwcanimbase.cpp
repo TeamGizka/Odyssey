@@ -1856,3 +1856,8 @@ unsigned short CSWCAnimBase::ServerToClientAnimation(unsigned short nAnimation)
     }
     return nClientAnimation;
 }
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVg_fMaxLean("g_fMaxLean", &g_fMaxLean);
+#endif

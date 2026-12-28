@@ -4587,6 +4587,36 @@ void InsertionSort(void* pBase, unsigned int nCount, unsigned int nSize, int (*p
 }
 
 #ifdef _XBOX
+ConsoleFunc ConVusedtexturememory("usedtexturememory", &usedtexturememory);
+ConsoleFunc ConVuseddynamictexturememory("useddynamictexturememory", &useddynamictexturememory);
+ConsoleFunc ConVusedstatictexturememory("usedstatictexturememory", &usedstatictexturememory);
+ConsoleFunc ConVnocompression("nocompression", &nocompression);
+ConsoleFunc ConValwaysbind("alwaysbind", &alwaysbind);
+ConsoleFunc ConVcountbinds("countbinds", &countbinds);
+ConsoleFunc ConVenabletexturecontrollers("enabletexturecontrollers", &enabletexturecontrollers);
+ConsoleFunc ConVbindzero("bindzero", &bindzero);
+ConsoleFunc ConVcountbasictextures("countbasictextures", &countbasictextures);
+ConsoleFunc ConVorderedlisttime("orderedlisttime", &orderedlisttime);
+ConsoleFunc ConVtextureinittime("textureinittime", &textureinittime);
+ConsoleFunc ConVconstructimagetime("constructimagetime", &constructimagetime);
+ConsoleFunc ConVglimagetime("glimagetime", &glimagetime);
+ConsoleFunc ConVloadimagetime("loadimagetime", &loadimagetime);
+ConsoleFunc ConVdecodeimagetime("decodeimagetime", &decodeimagetime);
+ConsoleFunc ConVgl1("gl1", &gl1);
+ConsoleFunc ConVgl2("gl2", &gl2);
+ConsoleFunc ConVgl3("gl3", &gl3);
+ConsoleFunc ConVtexturefindtime("texturefindtime", &texturefindtime);
+ConsoleFunc ConVtexturegettime("texturegettime", &texturegettime);
+ConsoleFunc ConVtexturecreatetime("texturecreatetime", &texturecreatetime);
+ConsoleFunc ConVtextureheadertime("textureheadertime", &textureheadertime);
+ConsoleFunc ConVtexturecount("texturecount", &texturecount);
+ConsoleFunc ConVbasictexturecount("basictexturecount", &basictexturecount);
+ConsoleFunc ConVcurrentoverflow("currentoverflow", &currentoverflow);
+ConsoleFunc ConVmaxdeltat("maxdeltat", &maxdeltat);
+ConsoleFunc ConVmaxtextime("maxtextime", &maxtextime);
+ConsoleFunc ConVmaxtexloadtime("maxtexloadtime", &maxtexloadtime);
+ConsoleFunc ConVmaxdecodetime("maxdecodetime", &maxdecodetime);
+ConsoleFunc ConVmaxgltime("maxgltime", &maxgltime);
 ConsoleFunc ConFrefreshtextures("refreshtextures", refreshalltextures);
 ConsoleFunc ConFaddpalette("addpalette", addpalette);
 ConsoleFunc ConFsnapshot("snapshot", snapshot);

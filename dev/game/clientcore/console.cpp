@@ -797,7 +797,9 @@ ConsoleFunc ConFsetintelligence("setintelligence", setintelligence);
 ConsoleFunc ConFsetwisdom("setwisdom", setwisdom);
 ConsoleFunc ConFsetcharisma("setcharisma", setcharisma);
 ConsoleFunc ConFaddexp("addexp", addexp);
+#ifndef _XBOX
 ConsoleFunc ConFturbo("turbo", turbo);
+#endif
 ConsoleFunc ConFinvulnerability("invulnerability", invulnerability);
 ConsoleFunc ConFrestartminigame("restartminigame", restartminigame);
 ConsoleFunc ConFbright("bright", bright);
@@ -1003,6 +1005,7 @@ char* Binarize2DA(char* szArgs)
 
 #ifdef _XBOX
 
+ConsoleFunc ConVg_bDontClearChatPrompt("g_bDontClearChatPrompt", &g_bDontClearChatPrompt);
 ConsoleFunc ConFfps("fps", fps);
 ConsoleFunc ConFMacroRecord("MacroRecord", MacroRecord);
 ConsoleFunc ConFMacroStop("MacroStop", MacroStop);

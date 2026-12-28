@@ -3121,3 +3121,10 @@ BOOL CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
     return TRUE;
 }
 
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVSmoothTime("SmoothTime", &SmoothTime);
+ConsoleFunc ConVDumpRoomBBox("DumpRoomBBox", &DumpRoomBBox);
+ConsoleFunc ConVRenderDFS("RenderDFS", &RenderDFS);
+#endif

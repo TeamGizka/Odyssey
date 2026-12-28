@@ -1488,5 +1488,21 @@ char* DeathCamera(char* szArgs)  // Xbox 0x000B27E0
 }
 
 #ifdef _XBOX
+ConsoleFunc ConVCameraPersonalSpace("CameraPersonalSpace", &CameraPersonalSpace);
+ConsoleFunc ConVCameraLookUp("CameraLookUp", &CameraLookUp);
+ConsoleFunc ConVCameraLookDown("CameraLookDown", &CameraLookDown);
+ConsoleFunc ConVCameraRotate("CameraRotate", &CameraRotate);
+ConsoleFunc ConVCameraStyle("CameraStyle", &CameraStyle);
+ConsoleFunc ConVCameraFreeStyle("CameraFreeStyle", &CameraFreeStyle);
+ConsoleFunc ConVRenderCameraLOS("RenderCameraLOS", &RenderCameraLOS);
+ConsoleFunc ConVCameraOnAStickGroundHug("CameraOnAStickGroundHug", &CameraOnAStickGroundHug);
+ConsoleFunc ConVCameraInterpAmt1("CameraInterpAmt1", &CameraInterpAmt1);
+ConsoleFunc ConVCameraInterpAmt2("CameraInterpAmt2", &CameraInterpAmt2);
+ConsoleFunc ConVCameraInterpAmt3("CameraInterpAmt3", &CameraInterpAmt3);
+ConsoleFunc ConVCameraInterpDistAmt("CameraInterpDistAmt", &CameraInterpDistAmt);
+ConsoleFunc ConVfDelayAmount("fDelayAmount", &fDelayAmount);
+ConsoleFunc ConVOldCamera("OldCamera", &OldCamera);
+ConsoleFunc ConVDesiredOrientation("DesiredOrientation", &DesiredOrientation);
+ConsoleFunc ConVCameraFreeStyleMode("CameraFreeStyleMode", &CameraFreeStyleMode);
 ConsoleFunc ConFDeathCamera("DeathCamera", DeathCamera);
 #endif

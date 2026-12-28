@@ -1575,3 +1575,8 @@ CAurGUIStringInternal* NewCAurGUIString(char* sString, char* sFont,  // PC 0x004
     return new CAurGUIStringInternal(sString, sFont, vColor, fScale);
 }
 
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVnoguirender("noguirender", &noguirender);
+#endif

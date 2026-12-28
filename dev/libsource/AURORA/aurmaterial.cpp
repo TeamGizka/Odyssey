@@ -680,3 +680,8 @@ Material::~Material()
     ClearTextures();
     materials.Remove(this);
 }
+
+#ifdef _XBOX
+ConsoleFunc ConVusenewalpha("usenewalpha", &usenewalpha);
+ConsoleFunc ConVmaterialalpha("materialalpha", &materialalpha);
+#endif

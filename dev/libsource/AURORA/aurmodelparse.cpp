@@ -2465,8 +2465,17 @@ Model* FindModel(char* sName)
 #endif
 
 #ifdef _XBOX
+// Xbox 0x002D0730
+void donemodel(char* sArguments)
+{
+}
+ConsoleFunc ConVcountnewcontrollers("countnewcontrollers", &countnewcontrollers);
+ConsoleFunc ConVcompressquaternions("compressquaternions", &compressquaternions);
+ConsoleFunc ConVcullvalueforkeys("cullvalueforkeys", &cullvalueforkeys);
+ConsoleFunc ConVcullunnecessary("cullunnecessary", &cullunnecessary);
 ConsoleFunc ConFnewanim("newanim", newanim);
 ConsoleFunc ConFnewmodel("newmodel", newmodel);
+ConsoleFunc ConFdonemodel("donemodel", donemodel);
 ConsoleFunc ConFbeginmodelgeom("beginmodelgeom", beginmodelgeom);
 ConsoleFunc ConFclassification("classification", classification);
 ConsoleFunc ConFsecondaryclassification("secondaryclassification", secondaryclassification);

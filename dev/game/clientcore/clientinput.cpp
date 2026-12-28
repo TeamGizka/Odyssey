@@ -2781,3 +2781,15 @@ void CClientExoAppInternal::SetInputClass(int nClass)
     }
 }
 #endif
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVshowmousehit("showmousehit", &showmousehit);
+ConsoleFunc ConVenablegroundring("enablegroundring", &enablegroundring);
+ConsoleFunc ConVg_bAllowDebugMenu("g_bAllowDebugMenu", &g_bAllowDebugMenu);
+ConsoleFunc ConVg_vCreatureEnemyHighlight("g_vCreatureEnemyHighlight", &g_vCreatureEnemyHighlight);
+ConsoleFunc ConVg_vCreatureFriendHighlight("g_vCreatureFriendHighlight", &g_vCreatureFriendHighlight);
+ConsoleFunc ConVg_vCreatureNeutralHighlight("g_vCreatureNeutralHighlight", &g_vCreatureNeutralHighlight);
+ConsoleFunc ConVg_vItemHighlight("g_vItemHighlight", &g_vItemHighlight);
+ConsoleFunc ConVg_vDoorHighlight("g_vDoorHighlight", &g_vDoorHighlight);
+#endif

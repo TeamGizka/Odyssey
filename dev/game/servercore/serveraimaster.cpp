@@ -1340,3 +1340,8 @@ BOOL CServerAIList::AddObject(OBJECT_ID oidObject)
     return TRUE;
 }
 
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVg_bLogEventAdd("g_bLogEventAdd", &g_bLogEventAdd);
+#endif

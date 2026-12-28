@@ -2839,3 +2839,9 @@ static inline CServerExoApp* GetServerExoApp()
     return g_pAppManager->GetServerExoApp();
 }
 
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVRenderAi("RenderAi", &RenderAi);
+ConsoleFunc ConVOverrideReputation("OverrideReputation", &OverrideReputation);
+#endif

@@ -49,6 +49,9 @@
 
 unsigned long AiTimeSlice = CSWSObject::AI_TIME_SLICE;
 float GrenadeThrowThreshold = 10.0f;
+#ifdef _XBOX
+int InfiniteItemUses = 0;
+#endif
 BOOL bNoForceMoves = FALSE;
 BOOL g_bRunSubAreaScripts = TRUE;
 
@@ -770,6 +773,9 @@ unsigned long CSWSCreature::AIActionItemCastSpell(CSWSObjectActionNode* pAction)
         SpellCastAndImpact(nSpellId, vTarget, oidTarget, CASTING_CLASS_INNATE_FF, oidItem);
         if (GetCombatRound()->GetSpellActionPending() == TRUE)
             GetCombatRound()->RemoveSpellAction();
+#ifdef _XBOX
+        if (!InfiniteItemUses)
+#endif
         pItem->DecrementUses(nPropertyIndex, GetId());
         if (pItem->GetBaseItem()->GetItemType() == CSWBaseItem::ITEM_TYPE_EQUIPPED_ACTIVATION_12)
         {
@@ -7682,6 +7688,16 @@ static char* ValidateCreaturePath(char* szArgs)
 }
 #ifdef _XBOX
 
+ConsoleFunc ConVGrenadeThrowThreshold("GrenadeThrowThreshold", &GrenadeThrowThreshold);
+ConsoleFunc ConVInfiniteItemUses("InfiniteItemUses", &InfiniteItemUses);
+ConsoleFunc ConVbNoForceMoves("bNoForceMoves", &bNoForceMoves);
+ConsoleFunc ConVAiTimeSlice("AiTimeSlice", (int*)&AiTimeSlice);
+ConsoleFunc ConVShowFailedPathfinds("ShowFailedPathfinds", &ShowFailedPathfinds);
+ConsoleFunc ConVg_bRunSubAreaScripts("g_bRunSubAreaScripts", &g_bRunSubAreaScripts);
+ConsoleFunc ConVNPCTurbo("NPCTurbo", &NPCTurbo);
+ConsoleFunc ConVFollowLeaderFullLoging("FollowLeaderFullLoging", &FollowLeaderFullLogging);
+ConsoleFunc ConVRenderPartyFollow("RenderPartyFollow", &RenderPartyFollow);
+ConsoleFunc ConVfSpringFactor("fSpringFactor", &fSpringFactor);
 ConsoleFunc ConVRenderParallelograms("RenderParallelograms", &RenderParallelograms);
 ConsoleFunc ConFDraw_Marker("Draw_Marker", Draw_Marker);
 ConsoleFunc ConFDraw_Line("Draw_Line", Draw_Line);

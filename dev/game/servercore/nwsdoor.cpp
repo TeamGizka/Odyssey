@@ -1546,3 +1546,8 @@ BOOL CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
     return bSuccess;
 }
 
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVRenderDoorBBox("RenderDoorBBox", &nRenderDoorBBox);
+#endif

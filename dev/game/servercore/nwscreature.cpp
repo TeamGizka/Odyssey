@@ -11768,3 +11768,17 @@ void CSWSCreature::AddSpellWithPrerequisites(unsigned long nSpell)
         m_pStats->AddKnownSpell(m_pStats->m_nNumMultiClasses - 1, nSpell);
     }
 }
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVRenderHP("RenderHP", &RenderHP);
+ConsoleFunc ConVRenderQA("RenderQA", &RenderQA);
+ConsoleFunc ConVRenderDEV("RenderDEV", &RenderDEV);
+ConsoleFunc ConVShowPath("ShowPath", &ShowPath);
+ConsoleFunc ConVHurtPlayers("HurtPlayers", &HurtPlayers);
+ConsoleFunc ConVRenderCombat("RenderCombat", &RenderCombat);
+ConsoleFunc ConVZeroForce("ZeroForce", &ZeroForce);
+ConsoleFunc ConVfPartySprintFactor("fPartySprintFactor", &fPartySprintFactor);
+ConsoleFunc ConVg_nIncreaseDamage("g_nIncreaseDamage", &g_nIncreaseDamage);
+ConsoleFunc ConVbDisableBumping("bDisableBumping", &bDisableBumping);
+#endif

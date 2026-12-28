@@ -815,3 +815,8 @@ void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
 static inline void TraceClientItem()
 {
 }
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVenableitemgroundalignment("enableitemgroundalignment", &enableitemgroundalignment);
+#endif

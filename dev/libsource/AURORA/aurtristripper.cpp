@@ -1322,3 +1322,9 @@ NvStripifier::NvStripifier()  // Xbox 0x002D4550
 {
 }
 #endif
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVnumsamples("numsamples", &numsamples);
+ConsoleFunc ConVnumedges("numedges", &numedges);
+#endif

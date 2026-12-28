@@ -2138,4 +2138,12 @@ char* usebumpspecularanddiffuse(char* sArguments)
 ConsoleFunc ConFusebumpdiffuseonly("usebumpdiffuseonly", usebumpdiffuseonly);
 ConsoleFunc ConFusebumpspecularonly("usebumpspecularonly", usebumpspecularonly);
 ConsoleFunc ConFusebumpspecularanddiffuse("usebumpspecularanddiffuse", usebumpspecularanddiffuse);
+ConsoleFunc ConVuse3boneskinning("use3boneskinning", &use3boneskinning);
+ConsoleFunc ConVusenewbumpyskin("usenewbumpyskin", &usenewbumpyskin);
+ConsoleFunc ConVbumpyskinpass("bumpyskinpass", &bumpyskinpass);
+ConsoleFunc ConVlightskinpass("lightskinpass", &lightskinpass);
+ConsoleFunc ConVfogskinpass("fogskinpass", &fogskinpass);
+ConsoleFunc ConVblendmodeone("blendmodeone", &blendmodeone);
+ConsoleFunc ConVmodecolor("modecolor", &modecolor);
+ConsoleFunc ConVrenderskin("renderskin", &renderskin);
 #endif

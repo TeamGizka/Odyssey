@@ -1668,3 +1668,8 @@ Vector planesegmentintersection(const Vector& vNormal, float fDistance,
     }
     return vStart + dif * fProjection;
 }
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVquaternionidentityoptimization("quaternionidentityoptimization", &quaternionidentityoptimization);
+#endif

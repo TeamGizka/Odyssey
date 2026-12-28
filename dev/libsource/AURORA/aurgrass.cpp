@@ -30,6 +30,10 @@ int enablegrasswind = 1;
 float grassstiffness = 1.0f;
 
 int enablepointwind = 1;
+#ifdef _XBOX
+int newshit = 0;
+int dowindshit = 1;
+#endif
 
 List<CAurGrassInfo> g_GrassInfo;
 // PC 0x004A67A0  Xbox 0x002B6180
@@ -1102,4 +1106,16 @@ void CAurTriangleBin::CreateArrays()
     GLRender::UnlockPool((unsigned long)m_pVertices);
     m_nFlags |= GRASS_POLYS_BUILT;
 }
+#endif
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVmaxgrass("maxgrass", &maxgrass);
+ConsoleFunc ConVnewgrass("newgrass", &newgrass);
+ConsoleFunc ConVrendertexturedgrass("rendertexturedgrass", &rendertexturedgrass);
+ConsoleFunc ConVenablegrasswind("enablegrasswind", &enablegrasswind);
+ConsoleFunc ConVgrassstiffness("grassstiffness", &grassstiffness);
+ConsoleFunc ConVenablepointwind("enablepointwind", &enablepointwind);
+ConsoleFunc ConVnewshit("newshit", &newshit);
+ConsoleFunc ConVdowindshit("dowindshit", &dowindshit);
 #endif

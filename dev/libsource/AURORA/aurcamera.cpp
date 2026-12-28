@@ -675,4 +675,11 @@ char* endviewangleanim(char* sArguments)
 #ifdef _XBOX
 ConsoleFunc ConFbeginviewangleanim("beginviewangleanim", beginviewangleanim);
 ConsoleFunc ConFendviewangleanim("endviewangleanim", endviewangleanim);
+ConsoleFunc ConVfrustumn("frustumn", &frustumn);
+ConsoleFunc ConVfrustumd("frustumd", &frustumd);
+ConsoleFunc ConVfrustumpick("frustumpick", &frustumpick);
+ConsoleFunc ConVwireframe("wireframe", &wireframe);
+ConsoleFunc ConVoverridecamera("overridecamera", &overridecamera);
+ConsoleFunc ConVcameraposition("cameraposition", &cameraposition);
+ConsoleFunc ConVcameraorientation("cameraorientation", &cameraorientation);
 #endif

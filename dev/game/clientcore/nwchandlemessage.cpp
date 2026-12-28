@@ -10755,3 +10755,9 @@ static inline void TraceJournalMessage()
 }
 
 
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVg_bLogConversations("g_bLogConversations", &g_bLogConversations);
+ConsoleFunc ConVenablemodelrequest("enablemodelrequest", &enablemodelrequest);
+#endif

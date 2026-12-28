@@ -2558,3 +2558,8 @@ CSWGuiControl* CSWGuiPanel::HitCheckMouse(int nX, int nY)
     return NULL;
 }
 #endif
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVg_bDrawSafeRegion("g_bDrawSafeRegion", &g_bDrawSafeRegion);
+#endif

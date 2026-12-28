@@ -2373,10 +2373,33 @@ void Gob::DoEvent(char* sEvent, void* pData)  // PC 0x00486560  Xbox 0x002DB7E0
 #endif
 
 #ifdef _XBOX
+// Xbox 0x002F7630
+int animnoloop(char* sCommand)
+{
+    return Gob::ANIMATION_FLAG_NO_LOOP;
+}
 ConsoleFunc ConFbeginlookatanimate("beginlookatanimate", beginlookatanimate);
 ConsoleFunc ConFendlookatanimate("endlookatanimate", endlookatanimate);
+ConsoleFunc ConFanimnoloop("animnoloop", animnoloop);
 ConsoleFunc ConFanimqueue("animqueue", animqueue);
 ConsoleFunc ConFanimremove("animremove", animremove);
+ConsoleFunc ConVcheckevents("checkevents", &checkevents);
+ConsoleFunc ConVmaxdepth("maxdepth", &maxdepth);
+ConsoleFunc ConVrealmaxdepth("realmaxdepth", &realmaxdepth);
+ConsoleFunc ConVanimdepthdist1("animdepthdist1", &animdepthdist1);
+ConsoleFunc ConVanimdepthdist2("animdepthdist2", &animdepthdist2);
+ConsoleFunc ConVanimdepth2("animdepth2", &animdepth2);
+ConsoleFunc ConVanimdepth1("animdepth1", &animdepth1);
+ConsoleFunc ConVcheckdepth("checkdepth", &checkdepth);
+ConsoleFunc ConVlightsabersegmentlife("lightsabersegmentlife", &lightsabersegmentlife);
+ConsoleFunc ConVlightsaberSegments("lightsaberSegments", &lightsaberSegments);
+ConsoleFunc ConVlightsaberdelta("lightsaberdelta", &lightsaberdelta);
+ConsoleFunc ConVrebuildbboxes("rebuildbboxes", &rebuildbboxes);
+ConsoleFunc ConVrebuildspheres("rebuildspheres", &rebuildspheres);
+ConsoleFunc ConVenablegobanimations("enablegobanimations", &enablegobanimations);
+ConsoleFunc ConVdisablegobdist("disablegobdist", &disablegobdist);
+ConsoleFunc ConVtalkalpha("talkalpha", &talkalpha);
+ConsoleFunc ConVtestanimationshortcircuit("testanimationshortcircuit", &testanimationshortcircuit);
 ConsoleFunc ConFaddflag("addflag", addflag);
 ConsoleFunc ConFanimadvance("animadvance", animadvance);
 ConsoleFunc ConFplay("play", play);

@@ -1577,3 +1577,8 @@ static inline CServerExoApp* GetServerExoApp()
     return g_pAppManager->GetServerExoApp();
 }
 
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVRenderPlaceableBBox("RenderPlaceableBBox", &RenderPlaceableBBox);
+#endif

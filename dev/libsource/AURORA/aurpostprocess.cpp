@@ -1571,3 +1571,12 @@ void MdlNode::ReorderChildren()
         m_lChildren[i]->ReorderChildren();
     }
 }
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVanimationfootprint("animationfootprint", &animationfootprint);
+ConsoleFunc ConVcountanimnodes("countanimnodes", &countanimnodes);
+ConsoleFunc ConVcountprunedanimnodes("countprunedanimnodes", &countprunedanimnodes);
+ConsoleFunc ConVpruneanimations("pruneanimations", &pruneanimations);
+ConsoleFunc ConVenabletristrips("enabletristrips", &enabletristrips);
+#endif

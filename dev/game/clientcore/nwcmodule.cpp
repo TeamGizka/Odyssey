@@ -2651,4 +2651,11 @@ char* setcameramode(char* szArgs)
 }
 #ifdef _XBOX
 ConsoleFunc ConFsetcameramode("setcameramode", setcameramode);
+ConsoleFunc ConVcamerafollowmovedist("camerafollowmovedist", &camerafollowmovedist);
+ConsoleFunc ConVcamerafollowangle("camerafollowangle", &camerafollowangle);
+ConsoleFunc ConVcamerafollowspeedfactor("camerafollowspeedfactor", &camerafollowspeedfactor);
+ConsoleFunc ConVenablecameracollision("enablecameracollision", &enablecameracollision);
+ConsoleFunc ConVuseclearlineofsight("useclearlineofsight", &useclearlineofsight);
+ConsoleFunc ConVfShakePeriod("fShakePeriod", &fShakePeriod);
+ConsoleFunc ConVfShakeMag("fShakeMag", &fShakeMag);
 #endif

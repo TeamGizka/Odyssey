@@ -4213,3 +4213,8 @@ void CSWSCreature::SetAttackSummaryFeedbackEffectData(int nState, OBJECT_ID oidT
         }
     }
 }
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVg_nCombatAttackRoll("g_nCombatAttackRoll", &g_nCombatAttackRoll);
+#endif

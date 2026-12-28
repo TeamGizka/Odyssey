@@ -5033,5 +5033,17 @@ bool MdlNodeEmitter::IsTinted()
 }
 
 #ifdef _XBOX
+ConsoleFunc ConVtotalparticles("totalparticles", &totalparticles);
+ConsoleFunc ConVtotalemitters("totalemitters", &totalemitters);
+ConsoleFunc ConVxsize("xsize", &xsize);
+ConsoleFunc ConVysize("ysize", &ysize);
+ConsoleFunc ConVemitterfadeheight("emitterfadeheight", &emitterfadeheight);
 ConsoleFunc ConFaurstartlog("aurstartlog", aurstartlog);
+ConsoleFunc ConVemrendernew("emrendernew", &emrendernew);
+ConsoleFunc ConVauremitterrenderlightning("auremitterrenderlightning", &auremitterrenderlightning);
+ConsoleFunc ConVbirth("birth", &birth);
+ConsoleFunc ConVrandVal("randVal", &randVal);
+ConsoleFunc ConVEmitterBounceType("EmitterBounceType", &EmitterBounceType);
+ConsoleFunc ConVrenderemitterspheres("renderemitterspheres", &renderemitterspheres);
+ConsoleFunc ConVuseoldlightninginterp("useoldlightninginterp", &useoldlightninginterp);
 #endif

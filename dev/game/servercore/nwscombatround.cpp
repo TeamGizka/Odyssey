@@ -2607,3 +2607,8 @@ template <> void CExoArrayList<CSWSCombatSubAttack>::DelIndex(int nIndex)  // PC
 static inline void TraceSubAttack()
 {
 }
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVg_nCombatStretch("g_nCombatStretch", &g_nCombatStretch);
+#endif

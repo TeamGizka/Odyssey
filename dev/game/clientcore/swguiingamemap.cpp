@@ -1304,3 +1304,8 @@ void CSWGuiInGameGalaxyMap::Draw(float fElapsed)
     return CSWGuiPanel::Draw(fElapsed);
 }
 
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVg_bEnableFogOfWar("g_bEnableFogOfWar", &g_bEnableFogOfWar);
+#endif

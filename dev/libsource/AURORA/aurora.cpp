@@ -816,6 +816,8 @@ char* setfogofwar(char* sArguments)
 }
 
 #ifdef _XBOX
+ConsoleFunc ConVsleepseconds("sleepseconds", &sleepseconds);
+ConsoleFunc ConVmemoryfree("memoryfree", &memoryfree);
 ConsoleFunc ConFaddsquaretorender("addsquaretorender", addsquaretorender);
 ConsoleFunc ConFremovesquaretorender("removesquaretorender", removesquaretorender);
 ConsoleFunc ConFsetfogofwar("setfogofwar", setfogofwar);

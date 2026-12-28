@@ -1419,6 +1419,17 @@ char* setmaxlights(char* sArguments)
 }
 
 #ifdef _XBOX
+ConsoleFunc ConVlightfadespeed("lightfadespeed", &lightfadespeed);
+ConsoleFunc ConVlightshadowfadespeed("lightshadowfadespeed", &lightshadowfadespeed);
+ConsoleFunc ConVcountenabledlights("countenabledlights", &countenabledlights);
+ConsoleFunc ConVdynamiclightscount("dynamiclightscount", &dynamiclightscount);
+ConsoleFunc ConVstaticlightscount("staticlightscount", &staticlightscount);
+ConsoleFunc ConVcontainsnegative("containsnegative", &containsnegative);
+ConsoleFunc ConVnosortlights("nosortlights", &nosortlights);
+ConsoleFunc ConVshadowfadespeed("shadowfadespeed", &shadowfadespeed);
+ConsoleFunc ConVenablebumpselection("enablebumpselection", &enablebumpselection);
+ConsoleFunc ConVbumpselection("bumpselection", &bumpselection);
+ConsoleFunc ConVbumplightscount("bumplightscount", &bumplightscount);
 ConsoleFunc ConFnumbershadowlights("numbershadowlights", numbershadowlights);
 ConsoleFunc ConFenableheadlight("enableheadlight", enableheadlight);
 ConsoleFunc ConFdisableheadlight("disableheadlight", disableheadlight);

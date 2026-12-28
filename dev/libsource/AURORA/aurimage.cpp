@@ -1110,3 +1110,8 @@ unsigned char* ImageSkipS3TCLevels(int nWidth, int nHeight, int nBPP, unsigned c
 }
 
 #endif
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVshortcircuitdecode("shortcircuitdecode", &shortcircuitdecode);
+#endif

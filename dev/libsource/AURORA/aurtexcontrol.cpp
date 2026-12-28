@@ -1465,3 +1465,14 @@ void HeatDistortTextureController::Control()
 }
 
 #endif
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVfilterwater("filterwater", &filterwater);
+ConsoleFunc ConVlowqualityblur("lowqualityblur", &lowqualityblur);
+ConsoleFunc ConVlowqualityblur2("lowqualityblur2", &lowqualityblur2);
+ConsoleFunc ConVamplitude("amplitude", &amplitude);
+ConsoleFunc ConVfrequency1("frequency1", &frequency1);
+ConsoleFunc ConVfrequency2("frequency2", &frequency2);
+ConsoleFunc ConVdistortionspeed("distortionspeed", &distortionspeed);
+#endif

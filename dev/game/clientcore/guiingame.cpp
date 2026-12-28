@@ -7243,8 +7243,11 @@ char* showcredits(char* sCommand)
 }
 
 #ifdef _XBOX
+ConsoleFunc ConVg_bCreateAllGUIs("g_bCreateAllGUIs", &g_bCreateAllGUIs);
 ConsoleFunc ConFshowcredits("showcredits", showcredits);
 ConsoleFunc ConFcreditsinprogress("creditsinprogress", creditsinprogress);
 ConsoleFunc ConFHideGUI("HideGUI", HideGUI);
 ConsoleFunc ConFShowGUI("ShowGUI", ShowGUI);
+ConsoleFunc ConVtrapbadstrref("trapbadstrref", &trapbadstrref);
+ConsoleFunc ConVDisableLetterbox("DisableLetterbox", &bDisableLetterbox);
 #endif

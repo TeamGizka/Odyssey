@@ -1069,3 +1069,10 @@ void CPathfindInformation::Initialize()
     m_nTimeoutDay = 0;
     m_nTimeoutTime = 0;
 }
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVRenderHex("RenderHex", &RenderHex);
+ConsoleFunc ConVbRenderHexTest("bRenderHexTest", &bRenderHexTest);
+ConsoleFunc ConVfPlotAroundCreatureAditionalSpace("fPlotAroundCreatureAditionalSpace", &fPlotAroundCreatureAditionalSpace);
+#endif

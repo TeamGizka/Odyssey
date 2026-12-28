@@ -76,7 +76,7 @@ int g_nScreenSaverEnabled;
 
 HWND g_hRenderWnd;
 BOOL g_bRenderWindowActive;
-BOOL g_bHeadLightEnabled;
+int glenablelight0;
 
 int g_nMovieResolutionDepth;
 BOOL g_bMovieResolutionChanged;

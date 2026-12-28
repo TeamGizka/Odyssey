@@ -1930,6 +1930,39 @@ int TwoDBoxAbovePlane(const Vector& vMinimum, const Vector& vMaximum, const Plan
 }
 
 #ifdef _XBOX
+ConsoleFunc ConVfadeToZeroTime("fadeToZeroTime", &fadeToZeroTime);
+ConsoleFunc ConVdelayFactor("delayFactor", &delayFactor);
+ConsoleFunc ConVenablebboxtest("enablebboxtest", &enablebboxtest);
+ConsoleFunc ConVenablespheretest("enablespheretest", &enablespheretest);
 ConsoleFunc ConFsetbsphere("setbsphere", setbsphere);
+ConsoleFunc ConVcheckprimitive("checkprimitive", &checkprimitive);
+ConsoleFunc ConVcountbinbucket("countbinbucket", &countbinbucket);
+ConsoleFunc ConVcountactivebins("countactivebins", &countactivebins);
+ConsoleFunc ConVcountmodels("countmodels", &countmodels);
+ConsoleFunc ConVcountculledpart("countculledpart", &countculledpart);
+ConsoleFunc ConVcountculledshadows("countculledshadows", &countculledshadows);
+ConsoleFunc ConVcountculledbeams("countculledbeams", &countculledbeams);
+ConsoleFunc ConVcountbackshadows("countbackshadows", &countbackshadows);
+ConsoleFunc ConVcountculledgobs("countculledgobs", &countculledgobs);
+ConsoleFunc ConVcountlights("countlights", &countlights);
+ConsoleFunc ConVhitcheck_static_bsp_parts("hitcheck_static_bsp_parts", &hitcheck_static_bsp_parts);
+ConsoleFunc ConVhitcheck_static_trimesh_parts("hitcheck_static_trimesh_parts", &hitcheck_static_trimesh_parts);
+ConsoleFunc ConVhack_nobsp_hit_ground_zero("hack_nobsp_hit_ground_zero", &hack_nobsp_hit_ground_zero);
+ConsoleFunc ConVenablenonbspgroundhit("enablenonbspgroundhit", &enablenonbspgroundhit);
+ConsoleFunc ConVcounthitcheckscenebspnode("counthitcheckscenebspnode", &counthitcheckscenebspnode);
+ConsoleFunc ConVrenderaabb("renderaabb", &renderaabb);
 ConsoleFunc ConFsetfadetoalways("setfadetoalways", setfadetoalways);
+ConsoleFunc ConVcullfoggeometry("cullfoggeometry", &cullfoggeometry);
+ConsoleFunc ConVbuildstaticshadows("buildstaticshadows", &buildstaticshadows);
+ConsoleFunc ConVminshadowdim("minshadowdim", &minshadowdim);
+ConsoleFunc ConVminshadowarea("minshadowarea", &minshadowarea);
+ConsoleFunc ConVshadowcull("shadowcull", &shadowcull);
+ConsoleFunc ConVwedgeCloseFactor("wedgeCloseFactor", &wedgeCloseFactor);
+ConsoleFunc ConVperpCloseFactor("perpCloseFactor", &perpCloseFactor);
+ConsoleFunc ConVfadeWidth("fadeWidth", &fadeWidth);
+ConsoleFunc ConVcameraepsilon("cameraepsilon", &cameraepsilon);
+ConsoleFunc ConVcrap("crap", &crap);
+ConsoleFunc ConVenablevisibilitygraph("enablevisibilitygraph", &enablevisibilitygraph);
+ConsoleFunc ConVenablescenemanagement("enablescenemanagement", &enablescenemanagement);
+ConsoleFunc ConVcurrentroomindex("currentroomindex", &currentroomindex);
 #endif

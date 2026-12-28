@@ -85,7 +85,7 @@ const int CSWCCreature::MODE_DEFAULT = 0;
 const int CSWCCreature::MODE_SWDRIVE = 1;
 const int CSWCCreature::MODE_SWCOMBAT = 2;
 
-float g_fEmoteIconHeight = 2.56f;
+float pathfindingbinarysearchdraglimit = 2.56f;
 
 const char* CSWCCreature::CCREATURE_EMOTE_ICON[13] =
 {
@@ -8736,5 +8736,13 @@ char* overrideheadturnbone(char* szArgs)  // Xbox 0x00044A20
 }
 
 #ifdef _XBOX
+ConsoleFunc ConVpathfindingbinarysearchdraglimit("pathfindingbinarysearchdraglimit", &pathfindingbinarysearchdraglimit);
+ConsoleFunc ConVg_nCombatAnimation("g_nCombatAnimation", &g_nCombatAnimation);
 ConsoleFunc ConFoverrideheadturnbone("overrideheadturnbone", overrideheadturnbone);
+ConsoleFunc ConVrenderintersects("renderintersects", &renderintersects);
+ConsoleFunc ConVrenderwalktry("renderwalktry", &renderwalktry);
+ConsoleFunc ConVRenderClosestPathPoint("RenderClosestPathPoint", &RenderClosestPathPoint);
+ConsoleFunc ConVRenderTriangles("RenderTriangles", &RenderTriangles);
+ConsoleFunc ConVDriveWalkThreshold("DriveWalkThreshold", &DriveWalkThreshold);
+ConsoleFunc ConVg_nHackAlignment("g_nHackAlignment", &g_nHackAlignment);
 #endif

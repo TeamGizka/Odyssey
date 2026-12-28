@@ -1613,3 +1613,10 @@ void CSWParty::ResetAllFollowData(const Vector& vPosition, float fFacing, BOOL b
         }
     }
 }
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVFollowMode("FollowMode", &FollowMode);
+ConsoleFunc ConVg_bEnablePartySmoothing("g_bEnablePartySmoothing", &g_bEnablePartySmoothing);
+ConsoleFunc ConVBBB("BBB", &BBB);
+#endif

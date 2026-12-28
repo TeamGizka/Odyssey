@@ -2041,3 +2041,8 @@ void CSWCProjectile::AIUpdate()
     m_nLastUpdateDay = nDay;
     m_nLastUpdateTime = nTime;
 }
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVRenderGrenades("RenderGrenades", &RenderGrenades);
+#endif

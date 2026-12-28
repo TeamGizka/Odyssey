@@ -4,6 +4,10 @@
 #include "aurmodel.h"
 #include "aurtexman.h"
 #include "aurString.h"
+
+#ifdef _XBOX
+int nostrings;
+#endif
 #include "aurbehavior.h"
 
 char g_szNextStringName[256] = "string0";
@@ -85,4 +89,9 @@ StringGob::StringGob(int nMaxLength)
 StringGob::~StringGob()
 {
 }
+#endif
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVnostrings("nostrings", &nostrings);
 #endif

@@ -2080,3 +2080,8 @@ int CVirtualMachineStack::GetStackPointer()
 {
     return m_nStackPointer;
 }
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVbEnableScriptTiming("bEnableScriptTiming", &bEnableScriptTiming);
+#endif

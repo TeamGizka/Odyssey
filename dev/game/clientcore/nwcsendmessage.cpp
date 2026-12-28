@@ -17,7 +17,7 @@
 
 char cheatreturnvalue[256];
 
-static BOOL s_bPlayAnimByIndex = TRUE;
+int enableqanimgamesys = 1;
 CExoString g_returnCode;
 
 int equal(const Vector& vA, const Vector& vB);
@@ -2782,7 +2782,7 @@ char* playanim(char* szArgs)
         return "Failure";
     }
     strlwr(szAnimation);
-    if (s_bPlayAnimByIndex)
+    if (enableqanimgamesys)
     {
         unsigned short nAnimation = 0;
         unsigned short i;
@@ -2909,6 +2909,7 @@ char* addpartymember(char* szArgs)
 ConsoleFunc ConFspawnitem("spawnitem", spawnitem);
 ConsoleFunc ConFspawnweapon("spawnweapon", spawnweapon);
 ConsoleFunc ConFdm_setrace("dm_setrace", dm_setrace);
+ConsoleFunc ConVenableqanimgamesys("enableqanimgamesys", &enableqanimgamesys);
 ConsoleFunc ConFdm_gettime("dm_gettime", dm_gettime);
 ConsoleFunc ConFdisplaystrref("displaystrref", displaystrref);
 ConsoleFunc ConFaddpartymember("addpartymember", addpartymember);

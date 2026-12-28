@@ -2252,3 +2252,8 @@ void CSWCObject::MenuActionUseSecuritySpike(OBJECT_ID oidItem, CSWCCreature* pCr
     CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     pMessage->SendPlayerToServerInput_UnlockObject(m_nId, oidItem & ~OBJECT_LISTTYPE_MASK);
 }
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVRenderPosition("RenderPosition", &RenderPosition);
+#endif

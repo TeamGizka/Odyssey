@@ -874,3 +874,8 @@ int CAuroraInterface::IsResident(char* szName)
 static inline void TraceCompressedRaster()
 {
 }
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVg_nMaxTexMem("g_nMaxTexMem", &g_nMaxTexMem);
+#endif

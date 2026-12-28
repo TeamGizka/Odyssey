@@ -443,3 +443,8 @@ void CSWGuiInGameCredits::Draw(float fElapsed)  // PC 0x0068F880  Xbox 0x0010058
 static inline void TraceCredits()
 {
 }
+
+#ifdef _XBOX
+#include "aurconsole.h"
+ConsoleFunc ConVcreditsscrollduration("creditsscrollduration", &creditsscrollduration);
+#endif

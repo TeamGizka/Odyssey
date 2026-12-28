@@ -68,7 +68,11 @@
 static inline void TraceBarkString();
 #define NWVMACHINECOMMANDS_TRACE() TraceBarkString()
 int g_nRunScriptVar = 0;
+#ifdef _XBOX
+BOOL bDisableScriptLogging = TRUE;
+#else
 BOOL bDisableScriptLogging = FALSE;
+#endif
 int LogCommandExecution = 0;
 BOOL bShipBuild = FALSE;
 int CSWVirtualMachineCommands::ExecuteCommandExploreAreaForPlayer(int, int)  // PC 0x00409EB0
