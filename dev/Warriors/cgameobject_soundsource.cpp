@@ -585,15 +585,18 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
                 return nResult;
             }
             pPCCue = NULL;
-            CSoundSource* pSource = pCue->m_pSource->m_pVoice->m_pSoundSource;
+            CSoundSource* pCueSource = pCue->m_pSource;
+            CSoundVoice* pVoice = pCueSource->m_pVoice;
+            CSoundSource* pSource = pVoice->m_pSoundSource;
             if (pSource == NULL)
             {
-                Vector vPosition = m_vPosition;
-                SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
                 pSource = this;
+                Vector vPosition = m_vPosition;
+                SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
             }
 
-            if (!pSoundBank->PlayCue(pSource, nCue, &pPCCue, FALSE, g_pExoSound->m_bSlowMode, nResult))
+            BOOL bSlowMode = g_pExoSound->m_bSlowMode;
+            if (!pSoundBank->PlayCue(pSource, nCue, &pPCCue, FALSE, bSlowMode, nResult))
             {
                 pCue->Init();
             }
