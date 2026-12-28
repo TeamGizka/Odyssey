@@ -2323,11 +2323,6 @@ void D3DRender::SetViewPort(int nX, int nY, int nWidth, int nHeight)
         cm_listViewPortStack.Add(viewport);
     }
 }
-//
-//
-//
-//
-//
 // PC 0x005CFDA0
 void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& vEnd, const Vector& vColor,
                              Aurora::AuroraFillModes nFillMode)
@@ -2344,13 +2339,15 @@ void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& 
         pvcCylinderRenderVerts = (RenderVertexVC*)LockPool(nCylinderVertexToken, 0, 0, D3DLOCK_DISCARD);
         for (i = 0; i < CYLINDER_PARTS + 1; i++)
         {
-            lstCircle.Add(Matrix(Vector(cos(((float)i / (float)CYLINDER_PARTS) * TWO_PI), -sin(((float)i / (float)CYLINDER_PARTS) * TWO_PI), 0.0f), Vector(sin(((float)i / (float)CYLINDER_PARTS) * TWO_PI), cos(((float)i / (float)CYLINDER_PARTS) * TWO_PI), 0.0f),
-                                 Vector(0.0f, 0.0f, 1.0f)) * Vector(0.0f, 1.0f, 0.0f));
+            Matrix mTurn(Vector(cos(((float)i / (float)CYLINDER_PARTS) * TWO_PI), -sin(((float)i / (float)CYLINDER_PARTS) * TWO_PI), 0.0f), Vector(sin(((float)i / (float)CYLINDER_PARTS) * TWO_PI), cos(((float)i / (float)CYLINDER_PARTS) * TWO_PI), 0.0f),
+                                 Vector(0.0f, 0.0f, 1.0f));
+            lstCircle.Add(mTurn * Vector(0.0f, 1.0f, 0.0f));
         }
         int nVertex = 0;
         for (i = 0; i < CYLINDER_PARTS; i++)
         {
-            for (int j = 0; j < lstCircle.GetSize() - 1; j++)
+            int nSides = lstCircle.GetSize() - 1;
+            for (int j = 0; j < nSides; j++)
             {
                 pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j].m_fX;
                 pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j].m_fY;
@@ -2384,19 +2381,21 @@ void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& 
 
     DWORD nOldFillMode;
     cm_lpd3dDevice->GetRenderState(D3DRS_FILLMODE, &nOldFillMode);
-    DWORD nOldCullMode = Dx9State::RenderStates[D3DRS_CULLMODE];
+    D3DRENDERSTATETYPE eState = D3DRS_CULLMODE;
+    DWORD nOldCullMode = Dx9State::RenderStates[eState];
     if (nFillMode == Aurora::FILL_LINE)
         cm_lpd3dDevice->SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
     else
         cm_lpd3dDevice->SetRenderState(D3DRS_FILLMODE, D3DFILL_SOLID);
-    Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+    Dx9State::SetRenderState(eState, D3DCULL_NONE);
     cm_lpd3dDevice->SetPixelShader(NULL);
     AurTextureGetNULL()->Bind();
     SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
     pvcCylinderRenderVerts = (RenderVertexVC*)LockPool(nCylinderVertexToken, 0, 0, D3DLOCK_DISCARD);
     for (i = 0; i < CYLINDER_VERTICES; i++)
     {
-        pvcCylinderRenderVerts[i].color = (((0xFFFFFF00 | (int)(vColor.m_fX * 255.0f)) << 8 | (int)(vColor.m_fY * 255.0f)) << 8) | (int)(vColor.m_fZ * 255.0f);
+        int nColor = (((0xFFFFFF00 | (int)(vColor.m_fX * 255.0f)) << 8 | (int)(vColor.m_fY * 255.0f)) << 8) | (int)(vColor.m_fZ * 255.0f);
+        pvcCylinderRenderVerts[i].color = nColor;
     }
     UnlockPool(nCylinderVertexToken);
 
@@ -2405,7 +2404,7 @@ void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& 
     Translate(vStart.m_fX, vStart.m_fY, vStart.m_fZ);
     Vector vDirection = vEnd - vStart;
     vDirection = normalize(vDirection);
-    const Vector& vAxis = cross(Vector(0.0f, 0.0f, 1.0f), vDirection);
+    Vector vAxis = cross(Vector(0.0f, 0.0f, 1.0f), vDirection);
     float fCosine = vDirection * zaxis;
     if (fabs(1.0f - fCosine) > 0.00001f)
     {
@@ -2413,13 +2412,14 @@ void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& 
         float fAngle = acos(fCosine);
         Rotate(fAngle, vAxis.m_fX, vAxis.m_fY, vAxis.m_fZ);
         Vector vSeam = Quaternion(vAxis, fAngle) * xaxis;
-        Rotate(atan2(vSeam.m_fY, vSeam.m_fX), 0.0f, 0.0f, 1.0f);
+        float fSeam = atan2(vSeam.m_fY, vSeam.m_fX);
+        Rotate(fSeam, 0.0f, 0.0f, 1.0f);
     }
     Scale(fRadius, fRadius, magnitude(vEnd - vStart));
     RenderObjectsVC(Aurora::PRIMITIVE_TRIANGLES, nCylinderVertexToken, CYLINDER_VERTICES);
     PopCurrentMatrix();
     cm_lpd3dDevice->SetRenderState(D3DRS_FILLMODE, nOldFillMode);
-    Dx9State::SetRenderState(D3DRS_CULLMODE, nOldCullMode);
+    Dx9State::SetRenderState(eState, nOldCullMode);
 }
 //
 // PC 0x005D05F0
