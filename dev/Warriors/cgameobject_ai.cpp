@@ -2422,9 +2422,6 @@ unsigned long CGameObject_AI::AIActionPauseConversation(CAIActionNode* pNode)
 //
 //
 //
-//
-//
-//
 // PC 0x004DC880
 unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
 {
@@ -2435,12 +2432,14 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
         return CGameObject::ACTION_FAILED;
     }
     int nAnimation = (int)pNode->m_apParam[0];
-    float fSpeed = *(float*)&pNode->m_apParam[1];
-    float fDuration = *(float*)&pNode->m_apParam[2];
+    float fSpeed;
+    memcpy(&fSpeed, &pNode->m_apParam[1], sizeof(float));
+    float fDuration;
+    memcpy(&fDuration, &pNode->m_apParam[2], sizeof(float));
     int bStart = (int)pNode->m_apParam[3];
     if (pNode->m_nNumParams > 4)
     {
-        fBlendTime = *(float*)&pNode->m_apParam[4];
+        memcpy(&fBlendTime, &pNode->m_apParam[4], sizeof(float));
         if (pNode->m_nNumParams > 5)
         {
             nFlags = (int)pNode->m_apParam[5];
@@ -2476,8 +2475,9 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
             if (pQueued != NULL && pQueued->m_nActionId == ACTION_PLAYANIMATION)
             {
                 int nQueuedAnimation = (int)pQueued->m_apParam[0];
-                void* pQueuedSpeed = pQueued->m_apParam[1];
-                if (nQueuedAnimation == nAnimation && *(float*)&pQueuedSpeed == fSpeed && fDuration >= ANIMATION_DURATION_LOOPING)
+                float fQueuedSpeed;
+                memcpy(&fQueuedSpeed, &pQueued->m_apParam[1], sizeof(float));
+                if (nQueuedAnimation == nAnimation && fQueuedSpeed == fSpeed && fDuration >= ANIMATION_DURATION_LOOPING)
                 {
                     delete pQueued;
                     bDone = FALSE;
