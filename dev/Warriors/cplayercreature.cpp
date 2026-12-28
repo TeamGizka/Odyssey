@@ -3483,17 +3483,17 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
         return;
     }
     nType = CheckCombatCamera(nType, pPlayer);
-    BOOL bTransition = TRUE;
     if (nType < 0)
     {
         return;
     }
+    BOOL bTransition = TRUE;
+    BOOL bInterrupted = FALSE;
     m_nPreviousCameraType = m_nCameraType;
     m_nCameraType = nType;
     m_pParameters = pParameters;
     CAurCamera* pCamera = g_pAppBase->GetCampaign()->m_pCamera;
     Vector vTarget = pPlayer->m_cPositional.m_vPosition;
-    BOOL bInterrupted = FALSE;
     Vector vPosition = pCamera->GetPosition();
     if (m_pParameters == NULL)
     {
@@ -3596,7 +3596,8 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
     case BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA:
         if (m_pParameters)
         {
-            vPosition = m_pTrackFollowerCamera->Activate(m_pParameters, pCamera->AsCAurObject(), pPlayer->GetAppearance()->GetCameraFollowPart());
+            CAurObject* pFollowPart = pPlayer->GetAppearance()->GetCameraFollowPart();
+            vPosition = m_pTrackFollowerCamera->Activate(m_pParameters, pCamera->AsCAurObject(), pFollowPart);
             if (m_pParameters->m_fViewAngle > 0.0f)
             {
                 pCamera->SetViewAngle(m_pParameters->m_fViewAngle);
@@ -4819,7 +4820,6 @@ void CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char nHenchman, unsi
     }
 }
 
-//
 //
 //
 //
