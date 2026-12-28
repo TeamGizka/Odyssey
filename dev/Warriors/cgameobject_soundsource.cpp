@@ -538,12 +538,17 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
                 for (int i = 0; i < pData->m_lCues.num; i++)
                 {
                     _PCSoundCue* pSoundCue = pData->m_lCues[i];
-                    CExoString sFemale("f");
-                    if (!_stricmp(pSoundCue->m_pCueData->m_sName.CStr(), (sCueName + sFemale).CStr()))
                     {
-                        nCue = i;
-                        break;
+                        CExoString sFemale("f");
+                        if (!_stricmp(pSoundCue->m_pCueData->m_sName.CStr(), (sCueName + sFemale).CStr()))
+                        {
+                            goto Found;
+                        }
                     }
+                    continue;
+                Found:
+                    nCue = i;
+                    break;
                 }
             }
             if (nCue == -1)
