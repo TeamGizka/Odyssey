@@ -2481,7 +2481,7 @@ void GenericController::Control(Part* pPart, MdlNodeAnim* pNode, float fTime, fl
     }
 }
 
-static float Interpolate(const float& fFirst, float fSecond, float fPosition)
+static float Interpolate(const float& fFirst, const float& fSecond, float fPosition)
 {
     return (1.0f - fPosition) * fFirst + fSecond * fPosition;
 }
@@ -2507,10 +2507,11 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
         static float value_old;
         value_old = *pValue;
         int nKey;
+        TightList<float>& lData = pNode->m_lControllerData;
         if (pNode->m_nVisemeIndex > nCount + 3)
         {
             GetKeyIndexAndAlpha(pNode->m_nVisemeIndex / 24.0f, pNode, nKey, a);
-            value = pNode->m_lControllerData.m_pList[m_nColumnIndex + nKey];
+            value = lData[m_nColumnIndex + nKey];
             if (m_nNumKeys != NODE_OFFSET_NONE)
             {
                 value += *(float*)((char*)pPart->m_pNode + m_nNumKeys);
@@ -2522,9 +2523,9 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
                 fWeight = Interpolate(fWeight0, fWeight, fBlend);
             }
             GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, a);
-            value0 = pNode->m_lControllerData.m_pList[m_nColumnIndex + nKey];
+            value0 = lData[m_nColumnIndex + nKey];
             GetKeyIndexAndAlpha(nBlendFrame / 24.0f, pNode, nKey, a);
-            valuePrev = pNode->m_lControllerData.m_pList[m_nColumnIndex + nKey];
+            valuePrev = lData[m_nColumnIndex + nKey];
             if (m_nNumKeys != NODE_OFFSET_NONE)
             {
                 float* pBaseValue = (float*)((char*)pPart->m_pNode + m_nNumKeys);
@@ -2575,13 +2576,14 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
         Vector* pBaseValue = 0;
         Vector vOldValue = *pValue;
         int nKey;
+        TightList<float>& lData = pNode->m_lControllerData;
         if (pNode->m_nVisemeIndex > nCount + 3)
         {
             GetKeyIndexAndAlpha(pNode->m_nVisemeIndex / 24.0f, pNode, nKey, a);
             int nIndex = m_nColumnIndex + 3 * nKey;
-            vValue.m_fX = pNode->m_lControllerData.m_pList[nIndex];
-            vValue.m_fY = pNode->m_lControllerData.m_pList[nIndex + 1];
-            vValue.m_fZ = pNode->m_lControllerData.m_pList[nIndex + 2];
+            vValue.m_fX = lData[nIndex];
+            vValue.m_fY = lData[nIndex + 1];
+            vValue.m_fZ = lData[nIndex + 2];
             if (m_nNumKeys != NODE_OFFSET_NONE)
             {
                 vValue += *(Vector*)((char*)pPart->m_pNode + m_nNumKeys);
@@ -2593,13 +2595,13 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
                 fWeight = Interpolate(fWeight0, fWeight, fBlend);
             }
             GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, a);
-            vFrameValue.m_fX = pNode->m_lControllerData.m_pList[m_nColumnIndex + 3 * nKey];
-            vFrameValue.m_fY = pNode->m_lControllerData.m_pList[m_nColumnIndex + 3 * nKey + 1];
-            vFrameValue.m_fZ = pNode->m_lControllerData.m_pList[m_nColumnIndex + 3 * nKey + 2];
+            vFrameValue.m_fX = lData[m_nColumnIndex + 3 * nKey];
+            vFrameValue.m_fY = lData[m_nColumnIndex + 3 * nKey + 1];
+            vFrameValue.m_fZ = lData[m_nColumnIndex + 3 * nKey + 2];
             GetKeyIndexAndAlpha(nBlendFrame / 24.0f, pNode, nKey, a);
-            vResult.m_fX = pNode->m_lControllerData.m_pList[m_nColumnIndex + 3 * nKey];
-            vResult.m_fY = pNode->m_lControllerData.m_pList[m_nColumnIndex + 3 * nKey + 1];
-            vResult.m_fZ = pNode->m_lControllerData.m_pList[m_nColumnIndex + 3 * nKey + 2];
+            vResult.m_fX = lData[m_nColumnIndex + 3 * nKey];
+            vResult.m_fY = lData[m_nColumnIndex + 3 * nKey + 1];
+            vResult.m_fZ = lData[m_nColumnIndex + 3 * nKey + 2];
             if (m_nNumKeys != NODE_OFFSET_NONE)
             {
                 pBaseValue = (Vector*)((char*)pPart->m_pNode + m_nNumKeys);
