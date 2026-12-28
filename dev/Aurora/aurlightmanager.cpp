@@ -684,12 +684,12 @@ void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, 
 {
     if (nMaxLights >= AUR_MAX_ILLUMINATION_LIGHTS)
         nMaxLights = AUR_MAX_ILLUMINATION_LIGHTS;
+    int nLights = 0;
     SafePointer<PartLight>* pRenderLights = pContainer->m_pRenderLights;
     float* pfRenderAlphas = pContainer->m_pfRenderAlphas;
     int nOldLights = pContainer->m_nRenderLights;
     PartLight* apLights[AUR_MAX_ILLUMINATION_LIGHTS];
     float afAlphas[AUR_MAX_ILLUMINATION_LIGHTS];
-    int nLights = 0;
     int i;
     for (i = 0; i < m_lstIlluminationLights.m_nCount && nLights < nMaxLights; i++)
     {
