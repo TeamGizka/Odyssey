@@ -3533,14 +3533,12 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
         CleanTransitionInput();
         m_bInvulnerable = FALSE;
     }
+    CAurBehavior* pBehavior = NULL;
     switch (m_nCameraType)
     {
     case BEHAVIOUR_TYPE_FIXED_CAMERA:
         g_pAppBase->GetCombat()->m_pCombatInput->m_nReserved152 = 0;
-        if (m_pFixedCamera)
-        {
-            pCamera->SetBehavior(m_pFixedCamera, false);
-        }
+        pBehavior = m_pFixedCamera;
         bTransition = FALSE;
         break;
     case BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA:
@@ -3566,7 +3564,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
                     CCampaign* pCampaign = g_pAppBase->GetCampaign();
                     m_vPreviousCameraPosition = pCampaign->m_pCamera->GetPosition();
                 }
-                m_vPreviousPlayerPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition;
+                m_vPreviousPlayerPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.GetPosition();
             }
             CObjectId oidOwner = CObjectId::INVALID_OID;
             CGameObject* pOwner = g_pAppBase->GetCampaign()->m_pConversationObject;
@@ -3576,10 +3574,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
                 oidOwner = pObject->m_oidSelf;
             }
             m_pDialogCamera->Reset(pCamera->AsCAurObject(), oidOwner);
-            if (m_pDialogCamera)
-            {
-                pCamera->SetBehavior(m_pDialogCamera, false);
-            }
+            pBehavior = m_pDialogCamera;
             bTransition = FALSE;
         }
         break;
@@ -3640,11 +3635,22 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
             pCamera->SetPosition(vPosition);
         }
         pCamera->SetBehavior(m_pOrbitCamera, false);
-        m_pOrbitCamera->Activate(vPosition, m_pParameters, vTarget, pCamera->AsCAurObject(), m_nCameraType != BEHAVIOUR_TYPE_COMBAT_CAMERA ? pPlayer->GetAppearance()->GetCameraFollowPart() : NULL);
+        if (m_nCameraType != BEHAVIOUR_TYPE_COMBAT_CAMERA)
+        {
+            m_pOrbitCamera->Activate(vPosition, m_pParameters, vTarget, pCamera->AsCAurObject(), pPlayer->GetAppearance()->GetCameraFollowPart());
+        }
+        else
+        {
+            m_pOrbitCamera->Activate(vPosition, m_pParameters, vTarget, pCamera->AsCAurObject(), NULL);
+        }
         if (pPlayer->GetPlayerControl())
         {
             ((CPlayerControlCamRelative*)pPlayer->GetPlayerControl())->m_bCameraTransition = TRUE;
         }
+    }
+    else if (pBehavior)
+    {
+        pCamera->SetBehavior(pBehavior, false);
     }
     if (pPlayer->GetAppearance()->GetCameraFollowPart()->GetModAlpha() != m_fPlayerAlpha)
     {
@@ -4813,12 +4819,6 @@ void CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char nHenchman, unsi
     }
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //
