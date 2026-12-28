@@ -178,15 +178,17 @@ int CCreature::AIActionSetFacing(CAIActionNode* pNode)
     {
         return ACTION_FAILED;
     }
-    unsigned long oidTarget = (unsigned long)pNode->m_apParam[0];
-
+    unsigned long oidTarget;
+    memcpy(&oidTarget, &pNode->m_apParam[0], sizeof(unsigned long));
+    int nDirection = (int)pNode->m_apParam[1];
     int bFirstTime = (int)pNode->m_apParam[2];
     CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
     if (!pTarget)
     {
         return ACTION_FAILED;
     }
-    if (pTarget->GetArea() != GetArea())
+    CArea* pArea = pTarget->GetArea();
+    if (pArea != GetArea())
     {
         return ACTION_FAILED;
     }
@@ -199,7 +201,7 @@ int CCreature::AIActionSetFacing(CAIActionNode* pNode)
     }
     if (bFirstTime)
     {
-        if (!SetOrientation(normalize(vDirection), FALSE, (int)pNode->m_apParam[1], FACING_POINT_ANGLE))
+        if (!SetOrientation(normalize(vDirection), FALSE, nDirection, FACING_POINT_ANGLE))
         {
             if (!GetAnimBase() || !GetAnimBase()->GetModel(255))
             {
@@ -558,8 +560,6 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
     return nResult;
 }
 
-//
-//
 //
 //
 //
