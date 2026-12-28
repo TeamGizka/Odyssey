@@ -1747,36 +1747,30 @@ void CGuiMouseInfo::ReleaseMouse(CGuiObject* pObject)
     }
     g_pMouseCapture = NULL;
 }
-// The cursor that fits the height of the screen; both users hold the whole body
-static __forceinline void SetScreenCursor()
-{
-    HINSTANCE hInstance = GetModuleHandle(NULL);
-    int nCursor;
-    if ((unsigned int)RenderSystem::r_settings.m_nHeight <= 480)
-    {
-        nCursor = CURSOR_480;
-    }
-    else if ((unsigned int)RenderSystem::r_settings.m_nHeight <= 600)
-    {
-        nCursor = CURSOR_600;
-    }
-    else if ((unsigned int)RenderSystem::r_settings.m_nHeight <= 800 && RenderSystem::r_settings.m_nWidth != 1152)
-    {
-        nCursor = CURSOR_800;
-    }
-    else
-    {
-        nCursor = CURSOR_LARGE;
-    }
-    SetCursor(LoadCursor(hInstance, (LPCTSTR)nCursor));
-}
-
 // PC 0x0051C210
 void SetJadeCursor()
 {
     if (GetCursor())
     {
-        SetScreenCursor();
+        HINSTANCE hInstance = GetModuleHandle(NULL);
+        int nCursor;
+        if ((unsigned int)RenderSystem::r_settings.m_nHeight <= 480)
+        {
+            nCursor = CURSOR_480;
+        }
+        else if ((unsigned int)RenderSystem::r_settings.m_nHeight <= 600)
+        {
+            nCursor = CURSOR_600;
+        }
+        else if ((unsigned int)RenderSystem::r_settings.m_nHeight <= 800 && RenderSystem::r_settings.m_nWidth != 1152)
+        {
+            nCursor = CURSOR_800;
+        }
+        else
+        {
+            nCursor = CURSOR_LARGE;
+        }
+        SetCursor(LoadCursor(hInstance, (LPCTSTR)nCursor));
     }
 }
 // PC 0x0051C290
@@ -1798,7 +1792,25 @@ void CGuiMouseInfo::ShowMouseCursor()
     while (ShowCursor(TRUE) < 0)
     {
     }
-    SetScreenCursor();
+    HINSTANCE hInstance = GetModuleHandle(NULL);
+    int nCursor;
+    if ((unsigned int)RenderSystem::r_settings.m_nHeight <= 480)
+    {
+        nCursor = CURSOR_480;
+    }
+    else if ((unsigned int)RenderSystem::r_settings.m_nHeight <= 600)
+    {
+        nCursor = CURSOR_600;
+    }
+    else if ((unsigned int)RenderSystem::r_settings.m_nHeight <= 800 && RenderSystem::r_settings.m_nWidth != 1152)
+    {
+        nCursor = CURSOR_800;
+    }
+    else
+    {
+        nCursor = CURSOR_LARGE;
+    }
+    SetCursor(LoadCursor(hInstance, (LPCTSTR)nCursor));
 }
 
 // PC 0x0051C370
@@ -2014,18 +2026,6 @@ void CGuiManager::HandleInputEvent(const CActionTrigger* pTrigger)
         }
     }
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
