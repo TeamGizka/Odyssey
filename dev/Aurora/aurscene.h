@@ -319,9 +319,6 @@ public:
     CAurObject* HitCheckVisibleGob(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo);
     void LoadRoomAsynch(CAurRoom* pRoom);
     CAurRoom* LoadRoom(CAurRoom* pRoom);
-    static void LoadRoom(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pScene,
-                         TightList<Gob*>& lstNonShadowedGobs, List<MdlNode*>& lstNonShadowedNodes,
-                         TightList<Gob*>& lstShadowedGobs, List<MdlNode*>& lstShadowedNodes);
     void UnloadRoom(CAurRoom* pRoom);
     void ClearWalkability();
     void ClearVisibility();
@@ -410,6 +407,8 @@ public:
     int m_nShadowCount;
     int m_nShadowGobCount;
 };
+void FindRoomGobNodes(MdlNode* pNode, char* sModelName, List<MdlNode*>& lstNonShadowed, List<MdlNode*>& lstShadowed);
+void InitGrassBins(Vector vMin, Vector vMax, List<List<List<CAurTriangleBin*> > >& lstBins);
 
 class SceneNode
 {
