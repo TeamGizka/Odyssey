@@ -25,6 +25,7 @@
 #include "cdfighter.h"
 #include "CCreature.h"
 #include "cgameobject_ai.h"
+#include "cmovedata.h"
 #include "cplayercreature.h"
 #include "croom.h"
 #include "cguimanager.h"
@@ -1702,12 +1703,12 @@ int CCutsceneCamera::Control(float fTimeStep)
 {
     Vector vMove(0.0f, 0.0f, 0.0f);
     float fPosition;
-    Quaternion qCamera;
+    Quaternion qCamera(1.0f, 0.0f, 0.0f, 0.0f);
     if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_INPUT_PANIC))
     {
         return 0;
     }
-    if ((!g_pAppBase->IsPaused() || g_pAppBase->m_bCombatPaused) && g_pAppBase->m_pCampaign->m_nHexGridSize <= 0 && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION) &&
+    if ((!g_pAppBase->IsPaused() || g_pAppBase->m_bCombatPaused) && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION) &&
         !g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP) && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE_SELECT_QUICK) && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_RESERVED20) &&
         !g_pAppBase->m_pGuiManager->GetPanel(PANEL_MG_SPECIAL_SELECT))
     {
@@ -1755,7 +1756,8 @@ int CCutsceneCamera::Control(float fTimeStep)
                     m_cMove.m_fSpeed += fTimeStep * m_cMove.m_fAcceleration;
                 }
             }
-            vMove += normalize(m_cMove.m_vDestination - m_cMove.m_vStart) * m_cMove.m_fSpeed;
+            const Vector& vPath = m_cMove.m_vDestination - m_cMove.m_vStart;
+            vMove += normalize(vPath) * m_cMove.m_fSpeed;
         }
     }
     if (m_nState & CUTSCENE_CAMERA_TRUCK)
@@ -1782,7 +1784,8 @@ int CCutsceneCamera::Control(float fTimeStep)
                     m_cTruck.m_fSpeed += fTimeStep * m_cTruck.m_fAcceleration;
                 }
             }
-            vMove += normalize(m_cTruck.m_vDestination - m_cTruck.m_vStart) * m_cTruck.m_fSpeed;
+            const Vector& vPath = m_cTruck.m_vDestination - m_cTruck.m_vStart;
+            vMove += normalize(vPath) * m_cTruck.m_fSpeed;
         }
     }
     if (m_nState & CUTSCENE_CAMERA_DOLLY)
@@ -1809,7 +1812,8 @@ int CCutsceneCamera::Control(float fTimeStep)
                     m_cDolly.m_fSpeed += fTimeStep * m_cDolly.m_fAcceleration;
                 }
             }
-            vMove += normalize(m_cDolly.m_vDestination - m_cDolly.m_vStart) * m_cDolly.m_fSpeed;
+            const Vector& vPath = m_cDolly.m_vDestination - m_cDolly.m_vStart;
+            vMove += normalize(vPath) * m_cDolly.m_fSpeed;
         }
     }
     if (m_nState & CUTSCENE_CAMERA_BOOM)
@@ -1836,7 +1840,8 @@ int CCutsceneCamera::Control(float fTimeStep)
                     m_cBoom.m_fSpeed += fTimeStep * m_cBoom.m_fAcceleration;
                 }
             }
-            vMove += normalize(m_cBoom.m_vDestination - m_cBoom.m_vStart) * m_cBoom.m_fSpeed;
+            const Vector& vPath = m_cBoom.m_vDestination - m_cBoom.m_vStart;
+            vMove += normalize(vPath) * m_cBoom.m_fSpeed;
         }
     }
     if (m_nState & CUTSCENE_CAMERA_ORBIT)
@@ -1863,10 +1868,11 @@ int CCutsceneCamera::Control(float fTimeStep)
     }
 
     // The rooms around the target, or around the object nearest to the camera, are drawn
-    if (m_bTargetValid)
+    if (IsTargetValid())
     {
-        m_vCurrentTarget.m_fZ = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(m_vCurrentTarget, FALSE, FALSE);
-        m_pCamera->AsCAurObject()->GetScene()->SetSceneFocus(m_vCurrentTarget);
+        SetVectorZ(m_vCurrentTarget, g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(m_vCurrentTarget, FALSE, FALSE));
+        CAurScene* pScene = m_pCamera->AsCAurObject()->GetScene();
+        pScene->SetSceneFocus(m_vCurrentTarget);
     }
     else
     {

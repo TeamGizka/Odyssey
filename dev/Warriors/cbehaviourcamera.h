@@ -396,6 +396,8 @@ public:
         m_nLastState = m_nState;
         m_nState &= ~nState;
     }
+    // [INFERRED] the image's Control keeps one compiler temporary where it reads the flag
+    BOOL IsTargetValid() { return m_bTargetValid; }
 
     void TargetPosition(Vector vPosition, float fTime, BOOL bPauseConversation);
     bool TargetMidpoint(CObjectId oidTarget, CObjectId oidTarget2, float fTime, BOOL bPauseConversation);

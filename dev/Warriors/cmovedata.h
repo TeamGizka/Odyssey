@@ -23,6 +23,11 @@ inline void SetVector(Vector& vResult, const float& fX, const float& fY, const f
     vResult.m_fY = fY;
     vResult.m_fZ = fZ;
 }
+// [INFERRED] The height alone, for a vector that is a member of the caller.
+inline void SetVectorZ(Vector& vResult, float fZ)
+{
+    vResult.m_fZ = fZ;
+}
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CMoveData
