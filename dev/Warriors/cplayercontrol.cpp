@@ -751,6 +751,7 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
     }
     Vector vOrientation(0.0f, 0.0f, 0.0f);
     Vector vVelocity(0.0f, 0.0f, 0.0f);
+    Vector vWorld;
     if (m_pPlayer->GetMainCombatTarget() != CObjectId::INVALID_OID)
     {
         // the player looks at the one he fights
@@ -758,12 +759,12 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
         vOrientation = pTarget->m_cPositional.m_vPosition - m_pPlayer->m_cPositional.m_vPosition;
         if (m_pPlayer->GetStatus(STATUS_FORWARD_RUN))
         {
-            Vector vWorld;
-            vWorld = qFacing * vInput;
-            float fAngle = QuaternionAngle(RotationArc(vWorld, vOrientation));
+            Vector vHeading;
+            vHeading = qFacing * vInput;
+            float fAngle = QuaternionAngle(RotationArc(vHeading, vOrientation));
             if (fabsf(fAngle) < COMBAT_FORWARD_ANGLE)
             {
-                vOrientation = vWorld;
+                vOrientation = vHeading;
             }
             else
             {
@@ -821,7 +822,7 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
             Vector vCurrent;
             vCurrent = cMoveData.m_vOrientation;
             float fYaw = Yaw(vCurrent) - fTurn;
-            Quaternion qTurn(1.0f, 0.0f, 0.0f, 0.0f);
+            Quaternion qTurn;
             qTurn = YawPitchRoll(fYaw, 0.0f, 0.0f);
             vForward = qTurn * vForward;
             vOrientation = vForward;
@@ -831,8 +832,10 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
         {
             float fYaw = Yaw(vOrientation);
             Quaternion qRoll = YawPitchRoll(0.0f, 0.0f, fYaw);
-            vInput = qRoll * vInput;
-            vInput.m_fX = -vInput.m_fX;
+            Vector vRolled;
+            vRolled = qRoll * vInput;
+            vRolled.m_fX = -vRolled.m_fX;
+            vInput = vRolled;
             if (fYaw >= -90.0f && fYaw <= 90.0f)
             {
                 m_nReserved24 = TRUE;
@@ -843,7 +846,6 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
                 m_nReserved24 = FALSE;
             }
         }
-        Vector vWorld;
         vWorld = qOrientation * vInput;
         vWorld.Normalize();
         BOOL bWalking = pPlayerCreature->m_nReserved2428;
@@ -860,9 +862,10 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
         {
             float fYaw = Yaw(vOrientation);
             float fTurned = fabsf(fYaw);
-            Vector vAlong(m_fLeftRight, -m_fUpDown, 0.0f);
+            float fForward = -m_fUpDown;
+            Vector vAlong(m_fLeftRight, fForward, 0.0f);
             Vector vAcross(-m_fUpDown, m_fLeftRight, 0.0f);
-            Quaternion qYaw(1.0f, 0.0f, 0.0f, 0.0f);
+            Quaternion qYaw;
             qYaw = YawPitchRoll(fYaw, 0.0f, 0.0f);
             if (!(fTurned <= 45.0f || fTurned >= 135.0f))
             {
@@ -881,8 +884,9 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
             {
                 if (fTurned <= 45.0f)
                 {
+                    fForward = m_fUpDown;
                     vAlong.m_fX = -vAlong.m_fX;
-                    vAlong.m_fY = -vAlong.m_fY;
+                    vAlong.m_fY = fForward;
                     vAlong.m_fZ = -vAlong.m_fZ;
                 }
                 vVelocity = qYaw * vAlong;
@@ -893,7 +897,9 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
     }
     if (IsNan(vVelocity))
     {
-        vVelocity = Vector(0.0f, 0.0f, 0.0f);
+        vVelocity.m_fX = 0.0f;
+        vVelocity.m_fY = 0.0f;
+        vVelocity.m_fZ = 0.0f;
     }
 
     // the first frame of an evasion pushes the player off
