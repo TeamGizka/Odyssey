@@ -165,7 +165,7 @@ class CGuiHideReasons
 {
 public:
     CGuiHideReasons() { m_nReasons = 0; }
-    BOOL IsHidden() { return m_nReasons != 0 && m_nReasons != HIDE_GUI_COMBAT; }
+    BOOL IsHidden(unsigned int nReason = 0) { return nReason ? m_nReasons == nReason : m_nReasons != 0; }
     unsigned int m_nReasons;
 };
 class CPanelInventory;
@@ -249,6 +249,7 @@ public:
     void SetHelpBarText(const CExoString& sText);
     void SetHelpBarText(unsigned int nStrRef);
     void ShowAllInGameGUIs(BOOL bShow, int nReason);
+    BOOL AreInGameGUIsHidden() { return m_cHiddenInGameGUIs.IsHidden() && m_cHiddenInGameGUIs.m_nReasons != HIDE_GUI_COMBAT; }
     void ShowSplashScreens(const CResRef& c2DA);
     void ShowMGInGameStats();
     void ShowMessagePanel();
@@ -290,14 +291,6 @@ public:
         {
             m_pPanel120->SetToBeDeleted(FALSE);
             m_pPanel120 = NULL;
-        }
-    }
-    void HidePlayerDeathPanel()
-    {
-        if (m_pPanels[PANEL_PLAYER_DEATH])
-        {
-            m_pPanels[PANEL_PLAYER_DEATH]->SetToBeDeleted(FALSE);
-            m_pPanels[PANEL_PLAYER_DEATH] = NULL;
         }
     }
     void NewKeyBoard(unsigned int nTitleStrRef);

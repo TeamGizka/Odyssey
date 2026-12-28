@@ -2362,11 +2362,11 @@ void CManagerWarriors::ShowAllInGameGUIs(int bShow, int nReason)
     }
     if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_COMBAT_HEALTH])
     {
-        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_COMBAT_HEALTH]->SetVisible(!m_cHiddenInGameGUIs.IsHidden());
+        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_COMBAT_HEALTH]->SetVisible(!AreInGameGUIsHidden());
     }
     if (g_pAppBase->GetGuiManager()->m_pPanel108)
     {
-        BOOL bHidden = m_cHiddenInGameGUIs.IsHidden();
+        BOOL bHidden = AreInGameGUIsHidden();
         g_pAppBase->GetGuiManager()->m_pPanel108->SetVisible(!bHidden);
         if (!bHidden)
         {
@@ -2375,39 +2375,39 @@ void CManagerWarriors::ShowAllInGameGUIs(int bShow, int nReason)
     }
     if (g_pAppBase->GetGuiManager()->m_pPanel108)
     {
-        g_pAppBase->GetGuiManager()->m_pPanel108->SetVisible(m_cHiddenInGameGUIs.m_nReasons == HIDE_GUI_COMBAT);
+        g_pAppBase->GetGuiManager()->m_pPanel108->SetVisible(m_cHiddenInGameGUIs.IsHidden(HIDE_GUI_COMBAT));
     }
     if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_AREA_TRANSITION])
     {
-        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_AREA_TRANSITION]->SetVisible(m_cHiddenInGameGUIs.m_nReasons == 0);
+        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_AREA_TRANSITION]->SetVisible(!m_cHiddenInGameGUIs.IsHidden());
     }
     if (g_pAppBase->GetGuiManager()->m_pPanel100)
     {
-        g_pAppBase->GetGuiManager()->m_pPanel100->SetVisible(!m_cHiddenInGameGUIs.IsHidden());
+        g_pAppBase->GetGuiManager()->m_pPanel100->SetVisible(!AreInGameGUIsHidden());
     }
     if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_AREA_MINI_MAP])
     {
-        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_AREA_MINI_MAP]->SetVisible(m_cHiddenInGameGUIs.m_nReasons == 0);
+        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_AREA_MINI_MAP]->SetVisible(!m_cHiddenInGameGUIs.IsHidden());
     }
     if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_CURRENT_SELECTED_HENCHMAN])
     {
-        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_CURRENT_SELECTED_HENCHMAN]->SetVisible(!m_cHiddenInGameGUIs.IsHidden());
+        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_CURRENT_SELECTED_HENCHMAN]->SetVisible(!AreInGameGUIsHidden());
     }
     if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_IMPROV_WEAPON])
     {
-        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_IMPROV_WEAPON]->SetVisible(!m_cHiddenInGameGUIs.IsHidden());
+        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_IMPROV_WEAPON]->SetVisible(!AreInGameGUIsHidden());
     }
     if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_PLAYER_STATUS])
     {
-        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_PLAYER_STATUS]->SetVisible(!m_cHiddenInGameGUIs.IsHidden());
+        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_PLAYER_STATUS]->SetVisible(!AreInGameGUIsHidden());
     }
     if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_TEXT_AND_IMAGES])
     {
-        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_TEXT_AND_IMAGES]->SetVisible(!m_cHiddenInGameGUIs.IsHidden());
+        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_TEXT_AND_IMAGES]->SetVisible(!AreInGameGUIsHidden());
     }
     if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_TUTORIAL])
     {
-        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_TUTORIAL]->SetVisible(!m_cHiddenInGameGUIs.IsHidden());
+        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_TUTORIAL]->SetVisible(!AreInGameGUIsHidden());
     }
 }
 
