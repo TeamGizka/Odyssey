@@ -410,58 +410,58 @@ static HSample* GetStreamingOrStaticHSample(unsigned long nSound, int* pnIndex, 
     return NULL;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00670960
+static unsigned long GetFreeSound(int nFlags, int* pnMax)
+{
+    int nIndex = 0;
+    if (nFlags & SOUNDFLAG_STATIC)
+    {
+        if (g_bNoSound == TRUE)
+        {
+            while (s_aSamples[nIndex].m_nNumBuffers != 0)
+                nIndex++;
+        }
+        else
+        {
+            while (s_aSamples[nIndex].m_ppBuffers != NULL)
+                nIndex++;
+        }
+    }
+    else if (nFlags & SOUNDFLAG_STREAM)
+    {
+        if (g_bNoSound == TRUE)
+        {
+            while (s_aStreams[nIndex].m_nNumBuffers != 0)
+                nIndex++;
+        }
+        else
+        {
+            while (s_aStreams[nIndex].m_ppBuffers != NULL)
+                nIndex++;
+        }
+    }
+    else if (nFlags & SOUNDFLAG_DUPLICATE)
+    {
+        if (g_bNoSound == TRUE)
+        {
+            while (s_aDuplicates[nIndex].m_nNumBuffers != 0)
+                nIndex++;
+        }
+        else
+        {
+            while (s_aDuplicates[nIndex].m_ppBuffers != NULL)
+                nIndex++;
+        }
+    }
+    else
+    {
+        *pnMax = -1;
+        return SOUND_INVALID;
+    }
+    *pnMax = MAX_SOUNDS;
+    return (nIndex & 0xFFFF) | ((nFlags & 0xFFF) << 16);
+}
+
 //
 //
 //
@@ -954,27 +954,27 @@ void SOUNDAPI_SetNoSound(int bNoSound)
     g_bNoSound = bNoSound;
 }
 
-// PC 0x00670F10
-unsigned long SOUNDAPI_GetDirectSound()
-{
-    return (unsigned long)s_pDirectSound;
-}
-
-// PC 0x00670F20
-void SOUNDAPI_LoadSoundFlags(unsigned long nFlags)
-{
-    if (nFlags == 0)
-        s_nSoundFlags = 0;
-    else
-        s_nSoundFlags |= nFlags;
-}
-
-// PC 0x00670F40
-void SOUNDAPI_LoadSoundDelay(int nDelay)
-{
-    s_nLoadSoundDelay = nDelay;
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -1194,56 +1194,25 @@ void SOUNDAPI_Shutdown()
     LeaveCriticalSection(&s_cCriticalSection);
 }
 
-// PC 0x00670960
-static unsigned long GetFreeSound(int nFlags, int* pnMax)
+// PC 0x00670F10
+unsigned long SOUNDAPI_GetDirectSound()
 {
-    int nIndex = 0;
-    if (nFlags & SOUNDFLAG_STATIC)
-    {
-        if (g_bNoSound == TRUE)
-        {
-            while (s_aSamples[nIndex].m_nNumBuffers != 0)
-                nIndex++;
-        }
-        else
-        {
-            while (s_aSamples[nIndex].m_ppBuffers != NULL)
-                nIndex++;
-        }
-    }
-    else if (nFlags & SOUNDFLAG_STREAM)
-    {
-        if (g_bNoSound == TRUE)
-        {
-            while (s_aStreams[nIndex].m_nNumBuffers != 0)
-                nIndex++;
-        }
-        else
-        {
-            while (s_aStreams[nIndex].m_ppBuffers != NULL)
-                nIndex++;
-        }
-    }
-    else if (nFlags & SOUNDFLAG_DUPLICATE)
-    {
-        if (g_bNoSound == TRUE)
-        {
-            while (s_aDuplicates[nIndex].m_nNumBuffers != 0)
-                nIndex++;
-        }
-        else
-        {
-            while (s_aDuplicates[nIndex].m_ppBuffers != NULL)
-                nIndex++;
-        }
-    }
+    return (unsigned long)s_pDirectSound;
+}
+
+// PC 0x00670F20
+void SOUNDAPI_LoadSoundFlags(unsigned long nFlags)
+{
+    if (nFlags == 0)
+        s_nSoundFlags = 0;
     else
-    {
-        *pnMax = -1;
-        return SOUND_INVALID;
-    }
-    *pnMax = MAX_SOUNDS;
-    return (nIndex & 0xFFFF) | ((nFlags & 0xFFF) << 16);
+        s_nSoundFlags |= nFlags;
+}
+
+// PC 0x00670F40
+void SOUNDAPI_LoadSoundDelay(int nDelay)
+{
+    s_nLoadSoundDelay = nDelay;
 }
 
 // PC 0x00670F50
@@ -1262,6 +1231,37 @@ bool SOUNDAPI_IsLoaded(unsigned long nSound)
     return true;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
