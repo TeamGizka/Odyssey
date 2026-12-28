@@ -8,8 +8,7 @@
 #   cmake -P SourceDirectoryCompile.cmake -- <compiler> <argument>...
 #
 # Arguments may come in response files (@file, the NMake generator's inline files). The outputs the build names
-# relative to its own directory (/Fo, /Fd) and the automatic precompiled header (/YX, vc71.pch in that directory)
-# keep their places.
+# relative to its own directory (/Fo, /Fd) keep their places.
 
 set(build_dir "${CMAKE_CURRENT_BINARY_DIR}")
 set(compiler "")
@@ -67,10 +66,6 @@ foreach(option IN LISTS outputs)
     string(REPLACE "${option}" "${switch}${native}" text "${text}")
   endif()
 endforeach()
-if(text MATCHES "[ \t]/YX" AND NOT text MATCHES "[ \t]/Fp")
-  file(TO_NATIVE_PATH "${build_dir}/vc71.pch" native)
-  string(APPEND text " /Fp${native}")
-endif()
 
 if(NOT text MATCHES "[ \t]/Fo([^ \t\"]+)")
   message(FATAL_ERROR "SourceDirectoryCompile: no /Fo on the command line:${text}")
