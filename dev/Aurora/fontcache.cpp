@@ -150,16 +150,20 @@ void Callback::CallbackBitmap()
         {
             D3DLOCKED_RECT cLocked;
             m_pFontCache->m_pTexture->LockRect(0, &cLocked, NULL, 0);
-            DWORD* pRow = (DWORD*)((unsigned char*)cLocked.pBits + pInfo->m_nY * cLocked.Pitch + pInfo->m_nX * 4);
-            DWORD* pPixel = pRow;
+            DWORD* pPixel = (DWORD*)((unsigned char*)cLocked.pBits + pInfo->m_nY * cLocked.Pitch + pInfo->m_nX * 4);
+            DWORD* pRow = pPixel;
             unsigned char aMasks[4];
             aMasks[0] = 0x03;
             aMasks[1] = 0x0C;
             aMasks[2] = 0x30;
             aMasks[3] = 0xC0;
-            for (unsigned int nPixel = 0; nPixel < m_nBitmapSize; nPixel++)
+            volatile unsigned int nPixel = 0;
+            for (nPixel = 0; nPixel < m_nBitmapSize; nPixel++)
             {
-                unsigned char nValue = 85 * ((m_pBitmapData[m_nBitmapOffset + nPixel] & aMasks[m_nChannel]) >> (2 * m_nChannel));
+                unsigned char nValue = m_pBitmapData[m_nBitmapOffset + nPixel];
+                nValue &= aMasks[m_nChannel];
+                nValue >>= 2 * m_nChannel;
+                nValue *= 85;
                 if (nValue != 0)
                 {
                     *pPixel = (nValue << 24) | (nValue << 16) | (nValue << 8) | nValue;
@@ -169,7 +173,8 @@ void Callback::CallbackBitmap()
                     *pPixel = 0;
                 }
                 pPixel++;
-                if (((nPixel + 1) & (m_pFontCache->m_nCellWidth - 1)) == 0)
+                unsigned int nWidth = m_pFontCache->m_nCellWidth;
+                if (((nPixel + 1) & (nWidth - 1)) == 0)
                 {
                     pRow = (DWORD*)((unsigned char*)pRow + cLocked.Pitch);
                     pPixel = pRow;
