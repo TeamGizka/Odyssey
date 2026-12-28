@@ -3842,6 +3842,12 @@ void InitGrassBins(Vector vMin, Vector vMax,
         }
     }
 }
+// INFERRED: name. The bounds of a room are emptied at two places of LoadRoomParts.
+static void ResetRoomBounds(CAurRoom* pRoom)
+{
+    pRoom->m_vMaximum = Vector(-ROOM_EMPTY_BOUND, -ROOM_EMPTY_BOUND, -ROOM_EMPTY_BOUND);
+    pRoom->m_vMinimum = Vector(ROOM_EMPTY_BOUND, ROOM_EMPTY_BOUND, ROOM_EMPTY_BOUND);
+}
 // INFERRED: name and file scope. Every parameter is loaded at the entry, which only a static function does;
 // the ancestor's CollapsePartTree and the part loop of its SpawnRoom are the two halves of this body.
 // PC 0x005F1EE0
@@ -3862,24 +3868,24 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
     // The tree is taken apart: every part becomes a part of the room, or the root of one of its objects.
     for (i = 0; i < lstParts.m_nCount; i++)
     {
-        Part* pPart = lstParts[i];
+        Part* pPart = lstParts.m_pList[i];
         for (int j = 0; j < pPart->m_lstChildren.m_nCount; j++)
         {
-            Part* pChild = pPart->m_lstChildren[j];
+            Part* pChild = pPart->m_lstChildren.m_pList[j];
             Gob* pGob = 0;
             for (int k = 0; k < lstNonShadowedNodes.m_nCount; k++)
             {
-                if (pChild->m_pNode == lstNonShadowedNodes[k])
+                if (pChild->m_pNode == lstNonShadowedNodes.m_pList[k])
                 {
-                    pGob = lstNonShadowedGobs[k];
+                    pGob = lstNonShadowedGobs.m_pList[k];
                     break;
                 }
             }
             for (int k = 0; k < lstShadowedNodes.m_nCount; k++)
             {
-                if (pChild->m_pNode == lstShadowedNodes[k])
+                if (pChild->m_pNode == lstShadowedNodes.m_pList[k])
                 {
-                    pGob = lstShadowedGobs[k];
+                    pGob = lstShadowedGobs.m_pList[k];
                     break;
                 }
             }
@@ -3891,7 +3897,7 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
                 MakeInlinePartList(pChild, lstGobParts);
                 for (int k = 0; k < lstGobParts.m_nCount; k++)
                 {
-                    lstGobParts[k]->m_pAurObject = pGob;
+                    lstGobParts.m_pList[k]->m_pAurObject = pGob;
                 }
             }
             else
@@ -3906,27 +3912,31 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
         pPart->m_pParent = 0;
         pPart->OnStaticPartCreated();
         PartReference* pReference = pPart->AsPartReference();
-        if (pReference && pScene)
+        BOOL bReference = pReference && pScene;
+        if (bReference)
         {
             Gob* pReferenceGob = MdlNodeReference::CreateReferenceObject(pReference->m_pNode);
             if (pReferenceGob)
             {
-                pReferenceGob->SetPosition(pPart->m_vPosition);
-                pReferenceGob->SetOrientation(pPart->m_qOrientation);
+                Vector vPosition = pPart->m_vPosition;
+                pReferenceGob->SetPosition(vPosition);
+                Quaternion qOrientation = pPart->m_qOrientation;
+                pReferenceGob->SetOrientation(qOrientation);
                 pReferenceGob->SetScene(pScene, 1, 3);
                 pRoom->m_lstAnimatedObjects.Add(pReferenceGob);
             }
         }
     }
 
-    if (lstNonShadowedGobs.m_nCount || lstShadowedGobs.m_nCount)
+    BOOL bRoomGobs = lstNonShadowedGobs.m_nCount || lstShadowedGobs.m_nCount;
+    if (bRoomGobs)
     {
         lstParts.Remove(pRootPart);
         bool bRootPartUsed = false;
         for (i = 0; i < lstNonShadowedGobs.m_nCount + lstShadowedGobs.m_nCount; i++)
         {
-            Gob* pGob = i < lstNonShadowedGobs.m_nCount ? lstNonShadowedGobs[i] :
-                                                          lstShadowedGobs[i - lstNonShadowedGobs.m_nCount];
+            Gob* pGob = i < lstNonShadowedGobs.m_nCount ? lstNonShadowedGobs.m_pList[i] :
+                                                          lstShadowedGobs.m_pList[i - lstNonShadowedGobs.m_nCount];
             Part* pGobRoot;
             if (!bRootPartUsed)
             {
@@ -3938,7 +3948,7 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
                 pGobRoot = pModel->m_pRootNode->CreateInstanceDispatch();
             }
             pGobRoot->m_lstChildren.allocate(1);
-            pGobRoot->m_lstChildren[0] = pGob->m_pRootPart;
+            pGobRoot->m_lstChildren.m_pList[0] = pGob->m_pRootPart;
             pGobRoot->m_pAurObject = pGob;
             pGob->m_pRootPart->m_pParent = pGobRoot;
             pGob->m_pRootPart = pGobRoot;
@@ -3949,17 +3959,16 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
         }
     }
 
-    pRoom->m_vMaximum = Vector(-ROOM_EMPTY_BOUND, -ROOM_EMPTY_BOUND, -ROOM_EMPTY_BOUND);
-    pRoom->m_vMinimum = Vector(ROOM_EMPTY_BOUND, ROOM_EMPTY_BOUND, ROOM_EMPTY_BOUND);
+    ResetRoomBounds(pRoom);
     Quaternion qWorld;
     PartAABB* pWalkMesh = 0;
     for (int nPart = 0; nPart < lstParts.m_nCount; nPart++)
     {
-        PartTriMesh* pTriMesh = lstParts[nPart]->AsPartTriMesh();
-        PartEmitter* pEmitter = lstParts[nPart]->AsPartEmitter();
-        PartLight* pLight = lstParts[nPart]->AsPartLight();
-        PartCloth* pCloth = lstParts[nPart]->AsPartCloth();
-        PartAABB* pAABB = lstParts[nPart]->AsPartAABB();
+        PartTriMesh* pTriMesh = lstParts.m_pList[nPart]->AsPartTriMesh();
+        PartEmitter* pEmitter = lstParts.m_pList[nPart]->AsPartEmitter();
+        PartLight* pLight = lstParts.m_pList[nPart]->AsPartLight();
+        PartCloth* pCloth = lstParts.m_pList[nPart]->AsPartCloth();
+        PartAABB* pAABB = lstParts.m_pList[nPart]->AsPartAABB();
         if (pTriMesh)
         {
             ComputePartBBox(pTriMesh);
@@ -3993,13 +4002,12 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
         }
         else
         {
-            delete lstParts[nPart];
+            delete lstParts.m_pList[nPart];
         }
     }
     if (!bHasWalkMesh)
     {
-        pRoom->m_vMaximum = Vector(-ROOM_EMPTY_BOUND, -ROOM_EMPTY_BOUND, -ROOM_EMPTY_BOUND);
-        pRoom->m_vMinimum = Vector(ROOM_EMPTY_BOUND, ROOM_EMPTY_BOUND, ROOM_EMPTY_BOUND);
+        ResetRoomBounds(pRoom);
     }
 
     if (pWalkMesh)
@@ -4009,12 +4017,12 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
         pScene->AddFacesToBins(pWalkMesh, vMinimum, lstBins);
         for (i = 0; i < lstBins.m_nCount; i++)
         {
-            for (int j = 0; j < lstBins[i].m_nCount; j++)
+            for (int j = 0; j < lstBins.m_pList[i].m_nCount; j++)
             {
-                for (int k = 0; k < lstBins[i][j].m_nCount; k++)
+                for (int k = 0; k < lstBins.m_pList[i].m_pList[j].m_nCount; k++)
                 {
-                    lstBins[i][j][k]->FinishGeometry();
-                    pRoom->m_lstBins.Add(lstBins[i][j][k]);
+                    lstBins.m_pList[i].m_pList[j].m_pList[k]->FinishGeometry();
+                    pRoom->m_lstBins.Add(lstBins.m_pList[i].m_pList[j].m_pList[k]);
                 }
             }
         }
