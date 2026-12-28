@@ -91,19 +91,21 @@ void CPanelCombatHealth::Update(float fElapsed)
     if (pPlayer)
     {
         int nHealthWidth = m_pbHealth.m_cFill.m_cExtent.m_nWidth;
-        int nHealth = (int)pPlayer->m_fHealth;
+        int nCurValue = (int)pPlayer->m_fHealth;
         int nOldHealth = m_pbHealth.m_nCurValue;
-        if (nOldHealth != nHealth)
+        if (nOldHealth != nCurValue)
         {
             bChanged = TRUE;
         }
-        m_pbHealth.SetCurValue(nHealth, 0.0f);
-        if (nOldHealth > nHealth)
+        m_pbHealth.SetCurValue(nCurValue, 0.0f);
+        if (nOldHealth > nCurValue)
         {
+            int nFillWidth = m_pbHealth.m_cFill.m_cExtent.m_nWidth;
             CGuiExtent cExtent = m_pbHealth.m_cFill.m_cExtent;
-            cExtent.m_nWidth = nHealthWidth - cExtent.m_nWidth;
-            int nRight = m_pbHealth.m_cFill.m_cExtent.GetRight() + cExtent.m_nWidth;
-            cExtent.m_nLeft = min(nRight, m_pbHealth.m_cExtent.GetRight()) - cExtent.m_nWidth;
+            nHealthWidth -= nFillWidth;
+            int nRight = m_pbHealth.m_cFill.m_cExtent.GetRight();
+            cExtent.m_nWidth = nHealthWidth;
+            cExtent.m_nLeft = min(nRight + nHealthWidth, m_pbHealth.m_cExtent.GetRight()) - nHealthWidth;
             m_lblHealthFlash.m_cEventScheduler.AddEventFade(0.05f, 0.5f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);
             m_lblHealthFlash.m_cEventScheduler.AddEventFade(0.5f, 0.0f, 0.05f, 0.5f, 0.5f, GUI_EVENT_TYPE_APPEND);
             int nBorderDim = m_pbHealth.m_cFill.m_cParams.GetBorderDim();
@@ -116,54 +118,57 @@ void CPanelCombatHealth::Update(float fElapsed)
         }
 
         int nFocusWidth = m_pbFocus.m_cFill.m_cExtent.m_nWidth;
-        int nFocus = (int)pPlayer->m_cFocus.m_fStatCur;
+        nCurValue = (int)pPlayer->m_cFocus.m_fStatCur;
         int nOldFocus = m_pbFocus.m_nCurValue;
-        if (nOldFocus != nFocus)
+        if (nOldFocus != nCurValue)
         {
             bChanged = TRUE;
         }
-        m_pbFocus.SetCurValue(nFocus, 0.0f);
-        if (nOldFocus > nFocus)
+        m_pbFocus.SetCurValue(nCurValue, 0.0f);
+        if (nOldFocus > nCurValue)
         {
+            int nFillWidth = m_pbFocus.m_cFill.m_cExtent.m_nWidth;
             CGuiExtent cExtent = m_pbFocus.m_cFill.m_cExtent;
-            cExtent.m_nWidth = nFocusWidth - cExtent.m_nWidth;
-            int nRight = m_pbFocus.m_cFill.m_cExtent.GetRight() + cExtent.m_nWidth;
-            cExtent.m_nLeft = min(nRight, m_pbFocus.m_cExtent.GetRight()) - cExtent.m_nWidth;
+            nFocusWidth -= nFillWidth;
+            int nRight = m_pbFocus.m_cFill.m_cExtent.GetRight();
+            cExtent.m_nWidth = nFocusWidth;
+            cExtent.m_nLeft = min(nRight + nFocusWidth, m_pbFocus.m_cExtent.GetRight()) - nFocusWidth;
             m_lblFocusFlash.m_cEventScheduler.AddEventFade(0.05f, 0.5f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);
             m_lblFocusFlash.m_cEventScheduler.AddEventFade(0.5f, 0.0f, 0.05f, 0.5f, 0.5f, GUI_EVENT_TYPE_APPEND);
             m_lblFocusFlash.SetExtent(cExtent);
         }
-        if (nOldFocus > 0 && nFocus == 0 && !pPlayer->m_bLevelUpDisabled)
+        if (nOldFocus > 0 && nCurValue == 0 && !pPlayer->m_bLevelUpDisabled)
         {
             CTutorial().ShowTutorial(TUTORIAL_GENERAL_TEXT2, TLK_STRREF_TUTORIAL_NO_FOCUS, "", pPlayer->GetId());
         }
 
+        nCurValue = (int)pPlayer->m_fChi;
         int nOldChi = m_pbChi.m_nCurValue;
-        int nChi = (int)pPlayer->m_fChi;
         int nChiWidth = m_pbChi.m_cFill.m_cExtent.m_nWidth;
-        if (nOldChi != nChi)
+        if (nOldChi != nCurValue)
         {
             bChanged = TRUE;
         }
-        m_pbChi.SetCurValue(nChi, 0.0f);
-        if (nOldChi > nChi)
+        m_pbChi.SetCurValue(nCurValue, 0.0f);
+        if (nOldChi > nCurValue)
         {
+            int nFillWidth = m_pbChi.m_cFill.m_cExtent.m_nWidth;
             CGuiExtent cExtent = m_pbChi.m_cFill.m_cExtent;
-            cExtent.m_nWidth = nChiWidth - cExtent.m_nWidth;
-            int nRight = m_pbChi.m_cFill.m_cExtent.GetRight() + cExtent.m_nWidth;
-            cExtent.m_nLeft = min(nRight, m_pbChi.m_cExtent.GetRight()) - cExtent.m_nWidth;
+            nChiWidth -= nFillWidth;
+            int nRight = m_pbChi.m_cFill.m_cExtent.GetRight();
+            cExtent.m_nWidth = nChiWidth;
+            cExtent.m_nLeft = min(nRight + nChiWidth, m_pbChi.m_cExtent.GetRight()) - nChiWidth;
             m_lblChiFlash.m_cEventScheduler.AddEventFade(0.05f, 0.5f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);
             m_lblChiFlash.m_cEventScheduler.AddEventFade(0.5f, 0.0f, 0.05f, 0.5f, 0.5f, GUI_EVENT_TYPE_APPEND);
             m_lblChiFlash.SetExtent(cExtent);
         }
-        if (nOldChi > 0 && nChi == 0)
+        if (nOldChi > 0 && nCurValue == 0)
         {
             CTutorial().ShowTutorial(TUTORIAL_GENERAL_TEXT2, TLK_STRREF_TUTORIAL_NO_CHI, "", pPlayer->GetId());
         }
 
         int nChiReserve = (int)pPlayer->m_fChiCharge;
-        CGuiProgressBar& pbChiReserve = m_pbChiReserve;
-        pbChiReserve.SetCurValue(nChiReserve, 0.0f);
+        m_pbChiReserve.SetCurValue(nChiReserve, 0.0f);
         if (m_bStatsChanged)
         {
             ResizeProgressBars();
@@ -228,10 +233,7 @@ void CPanelCombatHealth::Update(float fElapsed)
                 nMinutes++;
             }
             m_nTimerMinutes += nMinutes;
-            if (m_nTimerMinutes >= m_nTimerFinishMinutes && m_fTimerSeconds >= m_fTimerFinishSeconds)
-            {
-                bFinished = TRUE;
-            }
+            bFinished = m_nTimerMinutes >= m_nTimerFinishMinutes && m_fTimerSeconds >= m_fTimerFinishSeconds;
         }
         else if (m_nTimerState == COMBAT_TIMER_DOWN)
         {
@@ -242,10 +244,7 @@ void CPanelCombatHealth::Update(float fElapsed)
                 m_nTimerMinutes--;
                 m_fTimerSeconds += COMBAT_TIMER_SECONDS_PER_MINUTE;
             }
-            if (m_nTimerMinutes <= m_nTimerFinishMinutes && m_fTimerSeconds <= m_fTimerFinishSeconds)
-            {
-                bFinished = TRUE;
-            }
+            bFinished = m_nTimerMinutes <= m_nTimerFinishMinutes && m_fTimerSeconds <= m_fTimerFinishSeconds;
         }
         if (bFinished)
         {
