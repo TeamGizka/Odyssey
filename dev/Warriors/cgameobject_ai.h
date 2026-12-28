@@ -82,7 +82,7 @@ public:
     enum { MAX_ACTION_PARAMETERS = 12 };
 
     int m_nActionId;
-    int m_anParamType[MAX_ACTION_PARAMETERS];
+    unsigned long m_anParamType[MAX_ACTION_PARAMETERS];
     void* m_apParam[MAX_ACTION_PARAMETERS];
     unsigned short m_nGroupId;
     unsigned short m_nNumParams;

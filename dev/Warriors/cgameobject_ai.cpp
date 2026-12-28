@@ -344,7 +344,8 @@ void CGameObject_AI::AddAction(
     }
     else if (nGroupId == ACTION_GROUP_LAST)
     {
-        pNode->m_nGroupId = m_nCurrentGroupId;
+        nNewGroupId = m_nCurrentGroupId;
+        pNode->m_nGroupId = nNewGroupId;
     }
     else
     {
@@ -624,7 +625,8 @@ void CGameObject_AI::AddActionToFront(
     }
     else if (nGroupId == ACTION_GROUP_LAST)
     {
-        pNode->m_nGroupId = m_nCurrentGroupId;
+        nNewGroupId = m_nCurrentGroupId;
+        pNode->m_nGroupId = nNewGroupId;
     }
     else
     {
@@ -695,8 +697,6 @@ int CGameObject_AI::GetCurrentActionId()
     return nActionId;
 }
 
-//
-//
 //
 //
 //
@@ -1249,7 +1249,7 @@ void CGameObject_AI::SetLockOrientationToObject(unsigned long oidTarget)
 unsigned long CGameObject_AI::AIActionGiveItem(CAIActionNode* pNode)
 {
     CExoString sItem;
-    if (pNode->GetNumParams() < 2)
+    if (pNode->m_nNumParams < 2)
     {
         VM_DEBUG_PRINTF("Give Item failed\n");
         return CGameObject::ACTION_FAILED;
@@ -2678,10 +2678,7 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
                                          ACTION_PARAMETER_TYPE_INT, &nUseRange, ACTION_PARAMETER_TYPE_INT, &nDelay,
                                          ACTION_PARAMETER_TYPE_INT, &bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, &bPrivate,
                                          ACTION_PARAMETER_TYPE_INT, &bZoom, ACTION_PARAMETER_TYPE_INT, &nFlags);
-                    }
-                    else
-                    {
-                        return CGameObject::ACTION_COMPLETE;
+                        GetParent()->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, TRUE, fUseRange, 0.0f, -1, -1);
                     }
                 }
                 else
@@ -2695,6 +2692,7 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
                                      ACTION_PARAMETER_TYPE_INT, &nUseRange, ACTION_PARAMETER_TYPE_INT, &nDelay,
                                      ACTION_PARAMETER_TYPE_INT, &bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, &bPrivate,
                                      ACTION_PARAMETER_TYPE_INT, &bZoom, ACTION_PARAMETER_TYPE_INT, &nFlags);
+                    GetParent()->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, TRUE, fUseRange, 0.0f, -1, -1);
                 }
             }
             else
@@ -2708,8 +2706,8 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
                                  ACTION_PARAMETER_TYPE_INT, &nUseRange, ACTION_PARAMETER_TYPE_INT, &nDelay,
                                  ACTION_PARAMETER_TYPE_INT, &bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, &bPrivate,
                                  ACTION_PARAMETER_TYPE_INT, &bZoom, ACTION_PARAMETER_TYPE_INT, &nFlags);
+                GetParent()->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, TRUE, fUseRange, 0.0f, -1, -1);
             }
-            GetParent()->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, TRUE, fUseRange, 0.0f, -1, -1);
             return CGameObject::ACTION_COMPLETE;
         }
     }
@@ -3179,6 +3177,8 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     {
         bPlayHello = FALSE;
     }
+//
+//
 //
 //
 //
