@@ -558,53 +558,65 @@ void CAurGUIImageInternal::SetupDrawingVertices(RenderVertexVT* pVertices, int& 
         pVertices[i].v += fHalfTexelV;
     }
 
-    float fTop = 1.0f - fY;
-    pVertex = &pVertices[0];
-    pVertex->position[2] = 0.0f;
-    pVertex->position[0] = fX;
-    pVertex->position[1] = fTop;
-    float fBottom = 1.0f - (fY + fHeight);
-    pVertex = &pVertices[1];
-    pVertex->position[2] = 0.0f;
-    pVertex->position[0] = fX;
-    pVertex->position[1] = fBottom;
     if (!bSplitHalves)
     {
-        pVertex = &pVertices[2];
+        float fTop = 1.0f - fY;
+        pVertex = &pVertices[0];
+        pVertex->position[0] = fX;
+        pVertex->position[1] = fTop;
         pVertex->position[2] = 0.0f;
+        float fBottom = 1.0f - (fY + fHeight);
+        pVertex = &pVertices[1];
+        pVertex->position[0] = fX;
+        pVertex->position[1] = fBottom;
+        pVertex->position[2] = 0.0f;
+        pVertex = &pVertices[2];
         pVertex->position[0] = fX + fWidth;
         pVertex->position[1] = fBottom;
-        pVertex = &pVertices[3];
         pVertex->position[2] = 0.0f;
+        pVertex = &pVertices[3];
         pVertex->position[0] = fX + fWidth;
         pVertex->position[1] = fTop;
-        return;
+        pVertex->position[2] = 0.0f;
     }
-    float fMiddle = fWidth * 0.5f + fX;
-    pVertex = &pVertices[2];
-    pVertex->position[2] = 0.0f;
-    pVertex->position[0] = fMiddle;
-    pVertex->position[1] = fBottom;
-    pVertex = &pVertices[3];
-    pVertex->position[2] = 0.0f;
-    pVertex->position[0] = fMiddle;
-    pVertex->position[1] = fTop;
-    pVertex = &pVertices[4];
-    pVertex->position[2] = 0.0f;
-    pVertex->position[0] = fMiddle;
-    pVertex->position[1] = fTop;
-    pVertex = &pVertices[5];
-    pVertex->position[2] = 0.0f;
-    pVertex->position[0] = fMiddle;
-    pVertex->position[1] = fBottom;
-    pVertex = &pVertices[6];
-    pVertex->position[2] = 0.0f;
-    pVertex->position[0] = fX + fWidth;
-    pVertex->position[1] = fBottom;
-    pVertex = &pVertices[7];
-    pVertex->position[2] = 0.0f;
-    pVertex->position[0] = fX + fWidth;
-    pVertex->position[1] = fTop;
+    else
+    {
+        float fTop = 1.0f - fY;
+        pVertex = &pVertices[0];
+        pVertex->position[0] = fX;
+        pVertex->position[1] = fTop;
+        pVertex->position[2] = 0.0f;
+        float fBottom = 1.0f - (fY + fHeight);
+        pVertex = &pVertices[1];
+        pVertex->position[0] = fX;
+        pVertex->position[1] = fBottom;
+        pVertex->position[2] = 0.0f;
+        float fMiddle = fWidth * 0.5f + fX;
+        pVertex = &pVertices[2];
+        pVertex->position[0] = fMiddle;
+        pVertex->position[1] = fBottom;
+        pVertex->position[2] = 0.0f;
+        pVertex = &pVertices[3];
+        pVertex->position[0] = fMiddle;
+        pVertex->position[1] = fTop;
+        pVertex->position[2] = 0.0f;
+        pVertex = &pVertices[4];
+        pVertex->position[0] = fMiddle;
+        pVertex->position[1] = fTop;
+        pVertex->position[2] = 0.0f;
+        pVertex = &pVertices[5];
+        pVertex->position[0] = fMiddle;
+        pVertex->position[1] = fBottom;
+        pVertex->position[2] = 0.0f;
+        pVertex = &pVertices[6];
+        pVertex->position[0] = fX + fWidth;
+        pVertex->position[1] = fBottom;
+        pVertex->position[2] = 0.0f;
+        pVertex = &pVertices[7];
+        pVertex->position[0] = fX + fWidth;
+        pVertex->position[1] = fTop;
+        pVertex->position[2] = 0.0f;
+    }
 }
 
 // PC 0x005DB380
