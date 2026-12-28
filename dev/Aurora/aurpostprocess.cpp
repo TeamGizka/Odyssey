@@ -2030,7 +2030,7 @@ void MdlNodeTriMesh::OptimizeFacesForTriLists()
         int nLargest = -1;
         int i;
         int nCorner;
-        for (i = 0; i < m_lFaces.GetSize(); i++)
+        for (i = 0; i < m_lFaces.m_nCount; i++)
         {
             for (nCorner = 0; nCorner < 3; nCorner++)
             {
@@ -2043,11 +2043,12 @@ void MdlNodeTriMesh::OptimizeFacesForTriLists()
         {
             lstUsed[i] = false;
         }
-        for (i = 0; i < m_lFaces.GetSize(); i++)
+        for (i = 0; i < m_lFaces.m_nCount; i++)
         {
             for (nCorner = 0; nCorner < 3; nCorner++)
             {
-                lstUsed[m_lFaces[i].m_anVertexIndices[nCorner]] = true;
+                int nVertex = m_lFaces[i].m_anVertexIndices[nCorner];
+                lstUsed[nVertex] = true;
             }
         }
         lstUsed.m_nCount = 0;
