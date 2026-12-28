@@ -1342,24 +1342,24 @@ int GenericController::GetWeightedVectorValue(unsigned char* pnWeights, MdlNodeA
     Vector vOffset(0.0f, 0.0f, 0.0f);
     GetKeyIndexAndAlpha(0.0f, pNode, nKey, fAlpha);
     int nColumn = m_nColumnIndex;
-    float* pData = pNode->m_lControllerData.m_pList;
+    TightList<float>& lData = pNode->m_lControllerData;
     int nIndex = nKey + nColumn + 2 * nKey;
     Vector vRest;
-    vRest.m_fX = pData[nIndex++];
-    vRest.m_fY = pData[nIndex++];
-    vRest.m_fZ = pData[nIndex];
+    vRest.m_fX = lData[nIndex++];
+    vRest.m_fY = lData[nIndex++];
+    vRest.m_fZ = lData[nIndex];
     GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, fAlpha);
     nIndex = nKey + nColumn + 2 * nKey;
     Vector vFrame;
-    vFrame.m_fX = pData[nIndex++];
-    vFrame.m_fY = pData[nIndex++];
-    vFrame.m_fZ = pData[nIndex];
+    vFrame.m_fX = lData[nIndex++];
+    vFrame.m_fY = lData[nIndex++];
+    vFrame.m_fZ = lData[nIndex];
     GetKeyIndexAndAlpha(nBlendFrame / 24.0f, pNode, nKey, fAlpha);
     nIndex = nKey + nColumn + 2 * nKey;
     Vector vBlendFrame;
-    vBlendFrame.m_fX = pData[nIndex++];
-    vBlendFrame.m_fY = pData[nIndex++];
-    vBlendFrame.m_fZ = pData[nIndex];
+    vBlendFrame.m_fX = lData[nIndex++];
+    vBlendFrame.m_fY = lData[nIndex++];
+    vBlendFrame.m_fZ = lData[nIndex];
     nCount /= 2;
     for (int nWeight = 0; nWeight < nCount; ++nWeight)
     {
@@ -1367,9 +1367,9 @@ int GenericController::GetWeightedVectorValue(unsigned char* pnWeights, MdlNodeA
         GetKeyIndexAndAlpha(pnWeights[2 * nWeight] / 255.0f, pNode, nKey, fAlpha);
         nIndex = nKey + m_nColumnIndex + 2 * nKey;
         Vector vKey;
-        vKey.m_fX = pData[nIndex++];
-        vKey.m_fY = pData[nIndex++];
-        vKey.m_fZ = pData[nIndex];
+        vKey.m_fX = lData[nIndex++];
+        vKey.m_fY = lData[nIndex++];
+        vKey.m_fZ = lData[nIndex];
         vOffset += (vKey - vRest) * fWeight;
     }
     if (fBlend < 1.0f)
@@ -2498,18 +2498,18 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
         float* pValue = (float*)((char*)pPart + m_nOffset);
 
         static float fResult;
-        static float fBlendFrameValue;
-        static float fFrameValue;
-        static float fPreviousWeight;
+        static float valuePrev;
+        static float value0;
+        static float fWeight0;
         static float fWeight;
         static float value;
-        static float fAlpha;
+        static float a;
         static float value_old;
         value_old = *pValue;
-        int nKey = pNode->m_nVisemeIndex;
-        if (nKey > nCount + 3)
+        int nKey;
+        if (pNode->m_nVisemeIndex > nCount + 3)
         {
-            GetKeyIndexAndAlpha(nKey / 24.0f, pNode, nKey, fAlpha);
+            GetKeyIndexAndAlpha(pNode->m_nVisemeIndex / 24.0f, pNode, nKey, a);
             value = pNode->m_lControllerData.m_pList[m_nColumnIndex + nKey];
             if (m_nNumKeys != NODE_OFFSET_NONE)
             {
@@ -2518,24 +2518,24 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
             fWeight = (pnWeights + nCount)[pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
             if (fBlend >= ANIMATION_TRANSITION_TIME_LIMIT)
             {
-                fPreviousWeight = (pnPreviousWeights + nCount)[pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
-                fWeight = Interpolate(fPreviousWeight, fWeight, fBlend);
+                fWeight0 = (pnPreviousWeights + nCount)[pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
+                fWeight = Interpolate(fWeight0, fWeight, fBlend);
             }
-            GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, fAlpha);
-            fFrameValue = pNode->m_lControllerData.m_pList[m_nColumnIndex + nKey];
-            GetKeyIndexAndAlpha(nBlendFrame / 24.0f, pNode, nKey, fAlpha);
-            fBlendFrameValue = pNode->m_lControllerData.m_pList[m_nColumnIndex + nKey];
+            GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, a);
+            value0 = pNode->m_lControllerData.m_pList[m_nColumnIndex + nKey];
+            GetKeyIndexAndAlpha(nBlendFrame / 24.0f, pNode, nKey, a);
+            valuePrev = pNode->m_lControllerData.m_pList[m_nColumnIndex + nKey];
             if (m_nNumKeys != NODE_OFFSET_NONE)
             {
                 float* pBaseValue = (float*)((char*)pPart->m_pNode + m_nNumKeys);
-                fFrameValue += *pBaseValue;
-                fBlendFrameValue += *pBaseValue;
+                value0 += *pBaseValue;
+                valuePrev += *pBaseValue;
             }
             if (fFrameBlend < 1.0f)
             {
-                fFrameValue = Interpolate(fBlendFrameValue, fFrameValue, fFrameBlend);
+                value0 = Interpolate(valuePrev, value0, fFrameBlend);
             }
-            fResult = Interpolate(fFrameValue, value, fWeight);
+            fResult = Interpolate(value0, value, fWeight);
             if (fBlend < ANIMATION_TRANSITION_TIME_LIMIT)
             {
                 *pValue = Interpolate(value_old, fResult, fBlend + ANIMATION_TRANSITION_TIME_OFFSET);
@@ -2558,26 +2558,26 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
             }
             else
             {
-                GetWeightedFloatValue(pnPreviousWeights, pNode, nCount, nFrame, nBlendFrame, fFrameValue, fFrameBlend);
-                *pValue = Interpolate(fFrameValue, value, fBlend);
+                GetWeightedFloatValue(pnPreviousWeights, pNode, nCount, nFrame, nBlendFrame, value0, fFrameBlend);
+                *pValue = Interpolate(value0, value, fBlend);
             }
         }
     }
     else if (nType == VALUE_TYPE_VECTOR)
     {
-        static float fPreviousWeight;
+        static float fWeight0;
         static float fWeight;
-        static float fAlpha;
+        static float a;
         Vector* pValue = (Vector*)((char*)pPart + m_nOffset);
-        Vector vOldValue = *pValue;
-        Vector vValue;
         Vector vFrameValue;
+        Vector vValue;
         Vector vResult;
         Vector* pBaseValue = 0;
-        int nKey = pNode->m_nVisemeIndex;
-        if (nKey > nCount + 3)
+        Vector vOldValue = *pValue;
+        int nKey;
+        if (pNode->m_nVisemeIndex > nCount + 3)
         {
-            GetKeyIndexAndAlpha(nKey / 24.0f, pNode, nKey, fAlpha);
+            GetKeyIndexAndAlpha(pNode->m_nVisemeIndex / 24.0f, pNode, nKey, a);
             int nIndex = m_nColumnIndex + 3 * nKey;
             vValue.m_fX = pNode->m_lControllerData.m_pList[nIndex];
             vValue.m_fY = pNode->m_lControllerData.m_pList[nIndex + 1];
@@ -2589,19 +2589,17 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
             fWeight = (pnWeights + nCount)[pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
             if (fBlend >= ANIMATION_TRANSITION_TIME_LIMIT)
             {
-                fPreviousWeight = (pnPreviousWeights + nCount)[pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
-                fWeight = Interpolate(fPreviousWeight, fWeight, fBlend);
+                fWeight0 = (pnPreviousWeights + nCount)[pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
+                fWeight = Interpolate(fWeight0, fWeight, fBlend);
             }
-            GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, fAlpha);
-            nIndex = m_nColumnIndex + 3 * nKey;
-            vFrameValue.m_fX = pNode->m_lControllerData.m_pList[nIndex];
-            vFrameValue.m_fY = pNode->m_lControllerData.m_pList[nIndex + 1];
-            vFrameValue.m_fZ = pNode->m_lControllerData.m_pList[nIndex + 2];
-            GetKeyIndexAndAlpha(nBlendFrame / 24.0f, pNode, nKey, fAlpha);
-            nIndex = m_nColumnIndex + 3 * nKey;
-            vResult.m_fX = pNode->m_lControllerData.m_pList[nIndex];
-            vResult.m_fY = pNode->m_lControllerData.m_pList[nIndex + 1];
-            vResult.m_fZ = pNode->m_lControllerData.m_pList[nIndex + 2];
+            GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, a);
+            vFrameValue.m_fX = pNode->m_lControllerData.m_pList[m_nColumnIndex + 3 * nKey];
+            vFrameValue.m_fY = pNode->m_lControllerData.m_pList[m_nColumnIndex + 3 * nKey + 1];
+            vFrameValue.m_fZ = pNode->m_lControllerData.m_pList[m_nColumnIndex + 3 * nKey + 2];
+            GetKeyIndexAndAlpha(nBlendFrame / 24.0f, pNode, nKey, a);
+            vResult.m_fX = pNode->m_lControllerData.m_pList[m_nColumnIndex + 3 * nKey];
+            vResult.m_fY = pNode->m_lControllerData.m_pList[m_nColumnIndex + 3 * nKey + 1];
+            vResult.m_fZ = pNode->m_lControllerData.m_pList[m_nColumnIndex + 3 * nKey + 2];
             if (m_nNumKeys != NODE_OFFSET_NONE)
             {
                 pBaseValue = (Vector*)((char*)pPart->m_pNode + m_nNumKeys);
@@ -2647,29 +2645,29 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
     }
     else if (nType == VALUE_TYPE_QUATERNION || nType == VALUE_TYPE_COMPRESSED_QUATERNION || nType == VALUE_TYPE_COMPRESSED_QUATERNION_64)
     {
-        static float fPreviousWeight;
+        static float fWeight0;
         static float fWeight;
-        static float fAlpha;
+        static float a;
         Quaternion* pValue = (Quaternion*)((char*)pPart + m_nOffset);
         Quaternion qFrameValue;
         Quaternion qValue;
         Quaternion qResult;
         Quaternion qBlendFrameValue;
         Quaternion qOldValue = *pValue;
-        int nKey = pNode->m_nVisemeIndex;
-        if (nKey > nCount + 3)
+        int nKey;
+        if (pNode->m_nVisemeIndex > nCount + 3)
         {
-            GetKeyIndexAndAlpha(nKey / 24.0f, pNode, nKey, fAlpha);
+            GetKeyIndexAndAlpha(pNode->m_nVisemeIndex / 24.0f, pNode, nKey, a);
             GetQuaternionFromIndexLocation(nKey, pNode, qValue);
             fWeight = (pnWeights + nCount)[pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
             if (fBlend >= ANIMATION_TRANSITION_TIME_LIMIT)
             {
-                fPreviousWeight = (pnPreviousWeights + nCount)[pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
-                fWeight = Interpolate(fPreviousWeight, fWeight, fBlend);
+                fWeight0 = (pnPreviousWeights + nCount)[pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
+                fWeight = Interpolate(fWeight0, fWeight, fBlend);
             }
-            GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, fAlpha);
+            GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, a);
             GetQuaternionFromIndexLocation(nKey, pNode, qFrameValue);
-            GetKeyIndexAndAlpha(nBlendFrame / 24.0f, pNode, nKey, fAlpha);
+            GetKeyIndexAndAlpha(nBlendFrame / 24.0f, pNode, nKey, a);
             GetQuaternionFromIndexLocation(nKey, pNode, qBlendFrameValue);
             if (fFrameBlend < 1.0f)
             {
