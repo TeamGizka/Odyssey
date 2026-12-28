@@ -278,7 +278,8 @@ PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
     CHitInfo hitInfo(0, 0);
     hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
     hitInfo.SetMaterialRequirement(AURORA_FACE_MATERIAL_CAMERA, false);
-    for (int i = 0; i < nVertices; i++)
+    int i;
+    for (i = 0; i < nVertices; i++)
     {
         if (bHitCheck == 0)
         {
@@ -302,7 +303,7 @@ PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
     pTrigger->m_vMinimum = Vector(TRIGGER_BOUNDS_LIMIT, TRIGGER_BOUNDS_LIMIT,
                                  TRIGGER_BOUNDS_LIMIT);
     List<Vector>& lstVertices = pTrigger->m_lstVertices;
-    for (int i = 0; i < lstVertices.m_nCount; i++)
+    for (i = 0; i < lstVertices.m_nCount; i++)
     {
         pTrigger->m_vMinimum = VectorMin(pTrigger->m_vMinimum, lstVertices[i]);
         pTrigger->m_vMaximum = VectorMax(pTrigger->m_vMaximum, lstVertices[i]);
@@ -311,7 +312,7 @@ PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
     pTrigger->m_pHitData = pHitData;
 
     List<int> lstIndices;
-    for (int i = 0; i < nVertices; i++)
+    for (i = 0; i < nVertices; i++)
     {
         lstIndices.Add(i);
     }
