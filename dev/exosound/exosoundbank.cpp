@@ -596,38 +596,47 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
         szToken = strtok(&szLine[1], "\"");
         strncpy(pProperties->m_szName, szToken, BANK_NAME_LENGTH - 1);
         pProperties->m_szName[BANK_NAME_LENGTH - 1] = '\0';
-        szToken = strtok(NULL, " ");
-        strncpy(szCategory, &szToken[1], strlen(szToken) - 2);
+        char* szCategoryToken = strtok(NULL, " ");
+        strncpy(szCategory, &szCategoryToken[1], strlen(szCategoryToken) - 2);
         pProperties->m_nCategory = atoi(szCategory);
         if (pProperties->m_nCategory < 0 || pProperties->m_nCategory > (int)m_pData->m_nNumCategories)
         {
             // An effect when the category is not known
-            unsigned int nCategory = 0;
+            k = 0;
             for (unsigned int j = 0; j < m_pData->m_nNumCategories; j++)
             {
                 if (!_stricmp(m_pData->m_pCategories[j].m_szName, "ZGui") || !_stricmp(m_pData->m_pCategories[j].m_szName, "Effects") || !_stricmp(m_pData->m_pCategories[j].m_szName, "Peffects"))
                 {
-                    nCategory = j;
+                    k = j;
                     break;
                 }
             }
-            pProperties->m_nCategory = nCategory;
+            pProperties->m_nCategory = k;
         }
-        if (strtok(NULL, " ")[0] == '1')
+        szToken = strtok(NULL, " ");
+        if (szToken[0] == '1')
             pProperties->m_b3D = true;
         else
             pProperties->m_b3D = false;
-        if (strtok(NULL, " ")[0] == '1')
+        szToken = strtok(NULL, " ");
+        if (szToken[0] == '1')
             pProperties->m_bPitchEnvelope = true;
         else
             pProperties->m_bPitchEnvelope = false;
-        pProperties->m_nVolume = atoi(strtok(NULL, " "));
-        pProperties->m_nVolumeChange = atoi(strtok(NULL, " "));
-        pProperties->m_nReserved280 = atoi(strtok(NULL, " "));
-        pProperties->m_nReserved284 = atoi(strtok(NULL, " "));
-        pProperties->m_bBoostVolume = strtok(NULL, " ")[0] == '1';
-        pProperties->m_anReserved288[0] = atoi(strtok(NULL, " "));
-        pProperties->m_anReserved288[1] = atoi(strtok(NULL, " "));
+        szToken = strtok(NULL, " ");
+        pProperties->m_nVolume = atoi(szToken);
+        szToken = strtok(NULL, " ");
+        pProperties->m_nVolumeChange = atoi(szToken);
+        szToken = strtok(NULL, " ");
+        pProperties->m_nReserved280 = atoi(szToken);
+        szToken = strtok(NULL, " ");
+        pProperties->m_nReserved284 = atoi(szToken);
+        szToken = strtok(NULL, " ");
+        pProperties->m_bBoostVolume = szToken[0] == '1';
+        szToken = strtok(NULL, " ");
+        pProperties->m_anReserved288[0] = atoi(szToken);
+        szToken = strtok(NULL, " ");
+        pProperties->m_anReserved288[1] = atoi(szToken);
 
         // The lines of the effects, up to an empty one
         fgets(szLine, 255, pFile);
@@ -637,16 +646,26 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
             if (szToken[0] == '3')
             {
                 pProperties->m_b3D = true;
-                pProperties->m_nReserved0[0] = atoi(strtok(NULL, " "));
-                pProperties->m_nReserved0[1] = atoi(strtok(NULL, " "));
-                pProperties->m_nReserved0[2] = atoi(strtok(NULL, " "));
-                pProperties->m_nReserved0[3] = atoi(strtok(NULL, " "));
-                pProperties->m_fMinDistance = (float)atof(strtok(NULL, " "));
-                pProperties->m_fMaxDistance = (float)atof(strtok(NULL, " ")) * BANK_DISTANCE_SCALE;
-                pProperties->m_fReserved24 = (float)atof(strtok(NULL, " "));
-                pProperties->m_fRolloff = (float)atof(strtok(NULL, " "));
-                pProperties->m_fReserved32 = (float)atof(strtok(NULL, " "));
-                pProperties->m_fReserved36 = (float)atof(strtok(NULL, " "));
+                szToken = strtok(NULL, " ");
+                pProperties->m_nReserved0[0] = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_nReserved0[1] = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_nReserved0[2] = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_nReserved0[3] = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_fMinDistance = (float)atof(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_fMaxDistance = (float)atof(szToken) * BANK_DISTANCE_SCALE;
+                szToken = strtok(NULL, " ");
+                pProperties->m_fReserved24 = (float)atof(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_fRolloff = (float)atof(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_fReserved32 = (float)atof(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_fReserved36 = (float)atof(szToken);
                 if (bConversation && pProperties->m_b3D)
                 {
                     pProperties->m_nVolumeChange -= 250;
@@ -657,67 +676,103 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
             {
                 if (szToken[1] == 'O')
                 {
-                    pProperties->m_nLoopCount = atoi(strtok(NULL, " "));
-                    pProperties->m_nReserved328 = atoi(strtok(NULL, " "));
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nLoopCount = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nReserved328 = atoi(szToken);
                 }
                 else if (szToken[1] == 'P')
                 {
                     pProperties->m_bLowPass = true;
-                    pProperties->m_nLowPass[0] = atoi(strtok(NULL, " "));
-                    pProperties->m_nLowPass[1] = atoi(strtok(NULL, " "));
-                    pProperties->m_nLowPass[2] = atoi(strtok(NULL, " "));
-                    pProperties->m_nLowPass[3] = atoi(strtok(NULL, " "));
-                    pProperties->m_nLowPass[4] = atoi(strtok(NULL, " "));
-                    pProperties->m_nLowPass[5] = atoi(strtok(NULL, " "));
-                    pProperties->m_nLowPass[6] = atoi(strtok(NULL, " "));
-                    pProperties->m_nLowPass[7] = atoi(strtok(NULL, " "));
-                    pProperties->m_nLowPass[8] = atoi(strtok(NULL, " "));
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nLowPass[0] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nLowPass[1] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nLowPass[2] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nLowPass[3] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nLowPass[4] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nLowPass[5] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nLowPass[6] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nLowPass[7] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nLowPass[8] = atoi(szToken);
                 }
             }
             else if (szToken[0] == 'A')
             {
                 pProperties->m_bAmplitude = true;
-                pProperties->m_nAmplitude[0] = atoi(strtok(NULL, " "));
-                pProperties->m_nAmplitude[1] = atoi(strtok(NULL, " "));
-                pProperties->m_nAmplitude[2] = atoi(strtok(NULL, " "));
-                pProperties->m_nAmplitude[3] = atoi(strtok(NULL, " "));
-                pProperties->m_nAmplitude[4] = atoi(strtok(NULL, " "));
-                pProperties->m_nAmplitude[5] = atoi(strtok(NULL, " "));
-                pProperties->m_nAmplitude[6] = atoi(strtok(NULL, " "));
+                szToken = strtok(NULL, " ");
+                pProperties->m_nAmplitude[0] = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_nAmplitude[1] = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_nAmplitude[2] = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_nAmplitude[3] = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_nAmplitude[4] = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_nAmplitude[5] = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_nAmplitude[6] = atoi(szToken);
             }
             else if (szToken[0] == 'P')
             {
                 if (szToken[1] == 'E')
                 {
                     pProperties->m_bPitchEnvelope = true;
-                    pProperties->m_nPitchEnvelope[0] = atoi(strtok(NULL, " "));
-                    pProperties->m_nPitchEnvelope[1] = atoi(strtok(NULL, " "));
-                    pProperties->m_nPitchEnvelope[2] = atoi(strtok(NULL, " "));
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nPitchEnvelope[0] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nPitchEnvelope[1] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nPitchEnvelope[2] = atoi(szToken);
                 }
                 else if (szToken[1] == 'I')
                 {
                     pProperties->m_bPitchChange = true;
-                    pProperties->m_nPitchChange[0] = atoi(strtok(NULL, " "));
-                    pProperties->m_nPitchChange[1] = atoi(strtok(NULL, " "));
-                    pProperties->m_nPitchChange[2] = atoi(strtok(NULL, " "));
-                    pProperties->m_nPitchChange[3] = atoi(strtok(NULL, " "));
-                    pProperties->m_nPitchChange[4] = atoi(strtok(NULL, " "));
-                    pProperties->m_nPitchChange[5] = atoi(strtok(NULL, " "));
-                    pProperties->m_nPitchChange[6] = atoi(strtok(NULL, " "));
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nPitchChange[0] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nPitchChange[1] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nPitchChange[2] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nPitchChange[3] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nPitchChange[4] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nPitchChange[5] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nPitchChange[6] = atoi(szToken);
                 }
                 else if (szToken[1] == 'L')
                 {
                     szToken = strtok(NULL, " ");
                     if (pProperties->m_nLoopCount == 0)
                         pProperties->m_nLoopCount = atoi(szToken);
-                    pProperties->m_bReserved353 = atoi(strtok(NULL, " ")) != 0;
-                    pProperties->m_nWaveOrder = atoi(strtok(NULL, " "));
-                    pProperties->m_nPitch = atoi(strtok(NULL, " "));
-                    pProperties->m_anReserved304[0] = atoi(strtok(NULL, " "));
-                    pProperties->m_anReserved304[1] = atoi(strtok(NULL, " "));
-                    pProperties->m_anReserved304[2] = atoi(strtok(NULL, " "));
-                    pProperties->m_nDelay = atoi(strtok(NULL, " "));
-                    pProperties->m_nLoadDelay = atoi(strtok(NULL, " "));
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_bReserved353 = atoi(szToken) != 0;
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nWaveOrder = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nPitch = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_anReserved304[0] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_anReserved304[1] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_anReserved304[2] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nDelay = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nLoadDelay = atoi(szToken);
                     if (bConversation && pProperties->m_nLoadDelay == 333)
                         pProperties->m_nLoadDelay = 320;
                     if (pProperties->m_nLoadDelay > 3000)
@@ -727,13 +782,20 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
             else if (szToken[0] == 'V')
             {
                 pProperties->m_bVolumeChange = true;
-                pProperties->m_nVolumeCurve[0] = atoi(strtok(NULL, " "));
-                pProperties->m_nVolumeCurve[1] = atoi(strtok(NULL, " "));
-                pProperties->m_nVolumeCurve[2] = atoi(strtok(NULL, " "));
-                pProperties->m_nVolumeCurve[3] = atoi(strtok(NULL, " "));
-                pProperties->m_nVolumeCurve[4] = atoi(strtok(NULL, " "));
-                pProperties->m_nVolumeCurve[5] = atoi(strtok(NULL, " "));
-                pProperties->m_nVolumeCurve[6] = atoi(strtok(NULL, " "));
+                szToken = strtok(NULL, " ");
+                pProperties->m_nVolumeCurve[0] = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_nVolumeCurve[1] = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_nVolumeCurve[2] = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_nVolumeCurve[3] = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_nVolumeCurve[4] = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_nVolumeCurve[5] = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_nVolumeCurve[6] = atoi(szToken);
             }
             else if (szToken[0] == 'M')
             {
@@ -743,18 +805,26 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
                     szToken = strtok(NULL, "\"");
                     strncpy(pProperties->m_szMarker, szToken, BANK_NAME_LENGTH - 1);
                     pProperties->m_szMarker[BANK_NAME_LENGTH - 1] = '\0';
-                    pProperties->m_nMarker[0] = atoi(strtok(NULL, " "));
-                    pProperties->m_nMarker[1] = atoi(strtok(NULL, " "));
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nMarker[0] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nMarker[1] = atoi(szToken);
                 }
                 else if (szToken[1] == 'F')
                 {
                     pProperties->m_bMultiFilter = true;
-                    pProperties->m_nMultiFilter[0] = atoi(strtok(NULL, " "));
-                    pProperties->m_nMultiFilter[1] = atoi(strtok(NULL, " "));
-                    pProperties->m_nMultiFilter[2] = atoi(strtok(NULL, " "));
-                    pProperties->m_nMultiFilter[3] = atoi(strtok(NULL, " "));
-                    pProperties->m_nMultiFilter[4] = atoi(strtok(NULL, " "));
-                    pProperties->m_nMultiFilter[5] = atoi(strtok(NULL, " "));
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nMultiFilter[0] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nMultiFilter[1] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nMultiFilter[2] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nMultiFilter[3] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nMultiFilter[4] = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pProperties->m_nMultiFilter[5] = atoi(szToken);
                 }
             }
             fgets(szLine, 255, pFile);
@@ -800,8 +870,10 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
                 szToken = strtok(NULL, "\"");
                 strncpy(pProperties->m_pWaves[j].m_szName, szToken, BANK_NAME_LENGTH - 1);
                 pProperties->m_pWaves[j].m_szName[BANK_NAME_LENGTH - 1] = '\0';
-                pProperties->m_pWaves[j].m_nWave = atoi(strtok(NULL, " "));
-                pProperties->m_pWaves[j].m_nReserved40 = atoi(strtok(NULL, " "));
+                szToken = strtok(NULL, " ");
+                pProperties->m_pWaves[j].m_nWave = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                pProperties->m_pWaves[j].m_nReserved40 = atoi(szToken);
             }
         }
     }
@@ -846,10 +918,13 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
         strncpy(szCue, szToken, BANK_NAME_LENGTH - 1);
         szCue[BANK_NAME_LENGTH - 1] = '\0';
         pCueBank->m_sName = szCue;
-        pCueBank->m_nVariationOrder = atoi(strtok(NULL, " "));
-        pCueBank->m_bTransitions = atoi(strtok(NULL, " ")) != 0;
+        szToken = strtok(NULL, " ");
+        pCueBank->m_nVariationOrder = atoi(szToken);
+        szToken = strtok(NULL, " ");
+        pCueBank->m_bTransitions = atoi(szToken) != 0;
         strtok(NULL, " ");
-        pCueBank->m_bReserved12 = atoi(strtok(NULL, " ")) != 0;
+        szToken = strtok(NULL, " ");
+        pCueBank->m_bReserved12 = atoi(szToken) != 0;
         if (bNewCues)
             AddCue(pCueBank);
 
@@ -871,10 +946,13 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
                 szToken = strtok(&szLine[1], "\"");
                 strncpy(pCueBank->m_pVariations[j].m_szName, szToken, BANK_NAME_LENGTH - 1);
                 pCueBank->m_pVariations[j].m_szName[BANK_NAME_LENGTH - 1] = '\0';
-                pCueBank->m_pVariations[j].m_nProperties = atoi(strtok(NULL, " "));
+                szToken = strtok(NULL, " ");
+                pCueBank->m_pVariations[j].m_nProperties = atoi(szToken);
                 pCueBank->m_pVariations[j].m_pProperties = m_pData->m_lProperties[pCueBank->m_pVariations[j].m_nProperties];
-                pCueBank->m_pVariations[j].m_nMaxValue = atoi(strtok(NULL, " "));
-                pCueBank->m_pVariations[j].m_nMinValue = atoi(strtok(NULL, " "));
+                szToken = strtok(NULL, " ");
+                pCueBank->m_pVariations[j].m_nMaxValue = atoi(szToken);
+                szToken = strtok(NULL, " ");
+                pCueBank->m_pVariations[j].m_nMinValue = atoi(szToken);
             }
         }
 
@@ -936,8 +1014,10 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
                         pTransition->m_nType = SOUND_TRANSITION_SOUND;
                     strtok(NULL, " ");
                     strtok(NULL, " ");
-                    pTransition->m_nFadeInTime = atoi(strtok(NULL, " "));
-                    pTransition->m_nFadeOutTime = atoi(strtok(NULL, " "));
+                    szToken = strtok(NULL, " ");
+                    pTransition->m_nFadeInTime = atoi(szToken);
+                    szToken = strtok(NULL, " ");
+                    pTransition->m_nFadeOutTime = atoi(szToken);
                 }
             }
         }
@@ -947,15 +1027,17 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
     if (!m_pData->m_pWaveBankData->m_bStreamed)
     {
         unsigned int nNumLoaded = m_pData->m_lProperties.num;
-        for (k = 0; k < nNumLoaded; k++)
+        for (i = 0; i < nNumLoaded; i++)
         {
-            CSoundProperties* pProperties = m_pData->m_lProperties[k];
+            CSoundProperties* pProperties = m_pData->m_lProperties[i];
             unsigned int nFlags = pProperties->m_b3D ? 2 : 1;
-            for (i = 0; (int)i < pProperties->m_nNumWaves; i++)
+            for (int j = 0; j < pProperties->m_nNumWaves; j++)
             {
-                CWaveBankData* pWaveBankData = pProperties->m_pWaves[i].m_pWaveBankData;
-                unsigned int nWave = pProperties->m_pWaves[i].m_nWave;
-                if (pWaveBankData->m_bStreamed != true && pWaveBankData->m_nNumWaves > nWave && pWaveBankData->m_pWaves[nWave].m_nSound == SOUND_INVALID)
+                CWaveBankData* pWaveBankData = pProperties->m_pWaves[j].m_pWaveBankData;
+                unsigned int nWave = pProperties->m_pWaves[j].m_nWave;
+                if (pWaveBankData->m_bStreamed == true)
+                    continue;
+                if (pWaveBankData->m_nNumWaves > nWave && pWaveBankData->m_pWaves[nWave].m_nSound == SOUND_INVALID)
                 {
                     pWaveBankData->m_pWaves[nWave].m_nSound = SOUNDAPI_Load(pWaveBankData->m_pWaves[nWave].m_szFileName, nFlags, BANK_SOUND_DUPLICATES, true);
                     if (pWaveBankData->m_pWaves[nWave].m_nSound != 0)
@@ -984,88 +1066,6 @@ BOOL CSoundBank::RegisterCutsceneNotification(unsigned int nCue)
     return g_pExoSound->m_bAudioStarted != FALSE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
