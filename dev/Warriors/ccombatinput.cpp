@@ -455,22 +455,27 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
     {
         BOOL bMoveX = FALSE;
         BOOL bMoveY = FALSE;
+        int nState = 0;
         if (bTurnedCamera && nAction == COMBATACTION_MOVE_X)
         {
             bMoveY = TRUE;
-        }
-        else if (!bTurnedCamera && nAction == COMBATACTION_MOVE_Y)
-        {
-            bMoveY = TRUE;
-        }
-        else if (!bTurnedCamera && nAction == COMBATACTION_MOVE_X)
-        {
-            bMoveX = TRUE;
         }
         else if (bTurnedCamera && nAction == COMBATACTION_MOVE_Y)
         {
             pTrigger[nAction].m_fValue = -pTrigger[nAction].m_fValue;
             bMoveX = TRUE;
+        }
+        else if (!bTurnedCamera && nAction == COMBATACTION_MOVE_Y)
+        {
+            bMoveY = TRUE;
+        }
+        else if (nAction == COMBATACTION_MOVE_X)
+        {
+            bMoveX = TRUE;
+        }
+        else
+        {
+            nState = pTrigger[nAction].m_nState;
         }
         if (bMoveX)
         {
@@ -558,9 +563,8 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 }
             }
         }
-        if (!bMoveX && !bMoveY && pTrigger[nAction].m_nState)
+        if (nState)
         {
-            int nState = pTrigger[nAction].m_nState;
             if (!g_pAppBase->IsPlayerInCombatState())
             {
                 g_pAppBase->DeactivatePlayerCombatAreas();
@@ -586,7 +590,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                     }
                     if (g_pAppBase->GetFocusCreature() != CObjectId::INVALID_ID)
                     {
-                        if (g_pAppBase->GetFocusCreature() != pFocusPlayer->m_oidSelf)
+                        if (g_pAppBase->GetFocusCreature() != pFocusPlayer->GetId())
                         {
                             int nFocus = (int)(pFocusPlayer->GetFocusMax() * FOCUS_LEAVE_COST);  // leaving the focus of somebody else costs focus
                             nFocus = min(nFocus, 0);
@@ -601,9 +605,9 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             }
                             else
                             {
-                                if (!CCrustEffect::IsEffectActive(pFocusPlayer->m_oidSelf, CRUST_EFFECT_FOCUS_EMPTY, FALSE))
+                                if (!CCrustEffect::IsEffectActive(pFocusPlayer->GetId(), CRUST_EFFECT_FOCUS_EMPTY, FALSE))
                                 {
-                                    CCrustEffect::Create(CRUST_EFFECT_FOCUS_EMPTY, pFocusPlayer->m_oidSelf, EFFECT_LOD_ALWAYS, -1, TRUE, FALSE, TRUE);
+                                    CCrustEffect::Create(CRUST_EFFECT_FOCUS_EMPTY, pFocusPlayer->GetId(), EFFECT_LOD_ALWAYS, -1, TRUE, FALSE, TRUE);
                                 }
                                 break;
                             }
@@ -613,7 +617,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                     }
                     else if (!pFocusPlayer->GetStatus(STATUS_STUNT_MODEL_LOADED))
                     {
-                        g_pAppBase->ActivateFocusMode(pFocusPlayer->m_oidSelf);
+                        g_pAppBase->ActivateFocusMode(pFocusPlayer->GetId());
                         FireMonitoredButtonEvent(ACTIVE_FOCUS, COMBATINPUT_MOVE_FOCUS_ON);
                     }
                 }
@@ -697,9 +701,9 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             {
                                 if (pPlayer->GetChi() <= 0)
                                 {
-                                    if (!CCrustEffect::IsEffectActive(pPlayer->m_oidSelf, CRUST_EFFECT_NO_CHI, TRUE))
+                                    if (!CCrustEffect::IsEffectActive(pPlayer->GetId(), CRUST_EFFECT_NO_CHI, TRUE))
                                     {
-                                        CCrustEffect::Create(CRUST_EFFECT_NO_CHI, pPlayer->m_oidSelf, EFFECT_LOD_ALWAYS, -1, TRUE, FALSE, TRUE);
+                                        CCrustEffect::Create(CRUST_EFFECT_NO_CHI, pPlayer->GetId(), EFFECT_LOD_ALWAYS, -1, TRUE, FALSE, TRUE);
                                         CFloatyManager().CreateFloatyTextFireAndForget(pPlayer, FLOATY_TYPE_CHI, TLK_STRREF_NO_CHI);
                                     }
                                 }
@@ -912,7 +916,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             }
                             else
                             {
-                                CCrustEffect::Create(CRUST_EFFECT_NO_CHI, pPlayer->m_oidSelf, EFFECT_LOD_ALWAYS, -1, TRUE, FALSE, TRUE);
+                                CCrustEffect::Create(CRUST_EFFECT_NO_CHI, pPlayer->GetId(), EFFECT_LOD_ALWAYS, -1, TRUE, FALSE, TRUE);
                                 CFloatyManager().CreateFloatyTextFireAndForget(pPlayer, FLOATY_TYPE_CHI, TLK_STRREF_NO_CHI);
                             }
                         }
