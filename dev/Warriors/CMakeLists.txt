@@ -86,6 +86,7 @@ jade_library(warriors "../commoninclude" "/G7"
   cresarea.cpp
   crescreature.cpp
   crescrowd.cpp
+  cressoundobject.cpp
   cresstaticfile.cpp
   cresstore.cpp
   crestrigger.cpp
@@ -110,7 +111,6 @@ jade_library(warriors "../commoninclude" "/G7"
   cplayercreature.cpp
   cpreventgamefromdrawing.cpp
   cprojectile.cpp
-  cressoundobject.cpp
   csoundobject.cpp
   cstore.cpp
   ctrigger.cpp

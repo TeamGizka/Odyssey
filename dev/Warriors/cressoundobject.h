@@ -6,8 +6,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  CResSoundObject
 //
-//  The template resource of a sound object (SND): the declaration the sound
-//  object needs.
+//  The template resource of a sound object (SND).
 ///////////////////////////////////////////////////////////////////////////////
 
 class CResSoundObject : public CResStaticFile
@@ -15,6 +14,7 @@ class CResSoundObject : public CResStaticFile
 public:
     CResSoundObject() {}
     virtual ~CResSoundObject() {}
+    virtual BOOL ParseFile(void* pData);
 };
 
 #endif
