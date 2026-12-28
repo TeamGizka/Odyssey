@@ -99,6 +99,181 @@ public:
     BOOL m_bFlatCombat;                      // +160, from isflat_combat.2da
 };
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 ///////////////////////////////////////////////////////////////////////////////
 //  CTrigger
 //  A trigger of an area (448 bytes): an outline on the walkmesh that runs
@@ -126,7 +301,6 @@ public:
     virtual void Deactivate(BOOL bKeepActive);
     virtual void Hilite();
     virtual void Unhilite();
-    virtual CResRef* GetScript(int nScript);
 
     void AddToRender();
     void OnEnterAreaTransition();
@@ -161,15 +335,31 @@ public:
         }
         return m_cGeometry.IntersectTrigger(vStart, vEnd, pvIntersection, pvNormal);
     }
-    CExoString& GetLinkedToTag();
-    CExoString& GetLinkedToArea();
-    CExoLocString& GetAreaTransitionText();
-    BOOL GetIsOneShot();
-    BOOL GetIsTrap();
-    BOOL GetIsAreaTransition();
-    BOOL GetIsDetectable();
-    BOOL GetIsDisarmable();
-    BOOL GetIsHenchmanData();
+    CExoString& GetLinkedToTag() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetLinkedToTag() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_sLinkedToTag; }
+    CExoString& GetLinkedToArea() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetLinkedToArea() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_sLinkedToArea; }
+    CExoLocString& GetAreaTransitionText() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetAreaTransitionText() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_lsTransitionText; }
+
+    BOOL GetIsOneShot() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetOneShot() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_bOneShot; }
+
+    virtual CResRef* GetScript(int nScript) { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetScript() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_aScripts.m_apScripts[nScript]; }
+
+
+
+
+
+    BOOL GetIsTrap() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetIsTrap() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_bTrap; }
+
+    BOOL GetIsAreaTransition() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetIsAreaTransition() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_bAreaTransition; }
+
+    BOOL GetIsDetectable() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetIsDetectable() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_bDetectable; }
+
+    BOOL GetIsDisarmable() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetIsDisarmable() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_bDisarmable; }
+
+    BOOL GetIsHenchmanData()
+    {
+        EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetIsHenchmanData() Static CResObject NULL");
+        return ((CResTrigger*)m_pStaticCResObject)->m_bHenchmanData;
+    }
     BOOL GetCanFireTrapOnObject(CObjectId oidCreatureEntered, BOOL bForceSet);
     void SetOrientation(const Vector&);
     void SetPosition(const Vector&);
@@ -216,149 +406,5 @@ public:
     CExoArrayList<CObjectId> m_lTriggers;   // +0
     CObjectId m_oidOwner;                   // +12
 };
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-inline CExoString& CTrigger::GetLinkedToTag() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetLinkedToTag() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_sLinkedToTag; }
-inline CExoString& CTrigger::GetLinkedToArea() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetLinkedToArea() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_sLinkedToArea; }
-inline CExoLocString& CTrigger::GetAreaTransitionText() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetAreaTransitionText() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_lsTransitionText; }
-//
-inline BOOL CTrigger::GetIsOneShot() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetOneShot() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_bOneShot; }
-//
-inline CResRef* CTrigger::GetScript(int nScript) { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetScript() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_aScripts.m_apScripts[nScript]; }
-//
-//
-//
-//
-//
-inline BOOL CTrigger::GetIsTrap() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetIsTrap() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_bTrap; }
-//
-inline BOOL CTrigger::GetIsAreaTransition() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetIsAreaTransition() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_bAreaTransition; }
-//
-inline BOOL CTrigger::GetIsDetectable() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetIsDetectable() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_bDetectable; }
-//
-inline BOOL CTrigger::GetIsDisarmable() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetIsDisarmable() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_bDisarmable; }
-//
-inline BOOL CTrigger::GetIsHenchmanData()
-{
-    EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetIsHenchmanData() Static CResObject NULL");
-    return ((CResTrigger*)m_pStaticCResObject)->m_bHenchmanData;
-}
 
 #endif
