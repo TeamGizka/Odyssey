@@ -535,26 +535,20 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
                 g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender() == GENDER_FEMALE)
             {
                 CSoundBankData* pData = pSoundBank->GetData();
-                for (int i = 0; i < pData->m_lCues.num; i++)
+                for (int i = 0; i < pData->m_lCues.GetSize(); i++)
                 {
                     _PCSoundCue* pSoundCue = pData->m_lCues[i];
+                    if (!_stricmp(pSoundCue->m_pCueData->m_sName.CStr(), (sCueName + "f").CStr()))
                     {
-                        CExoString sFemale("f");
-                        if (!_stricmp(pSoundCue->m_pCueData->m_sName.CStr(), (sCueName + sFemale).CStr()))
-                        {
-                            goto Found;
-                        }
+                        nCue = i;
+                        break;
                     }
-                    continue;
-                Found:
-                    nCue = i;
-                    break;
                 }
             }
             if (nCue == -1)
             {
                 CSoundBankData* pData = pSoundBank->GetData();
-                for (int i = 0; i < pData->m_lCues.num; i++)
+                for (int i = 0; i < pData->m_lCues.GetSize(); i++)
                 {
                     _PCSoundCue* pSoundCue = pData->m_lCues[i];
                     if (!_stricmp(pSoundCue->m_pCueData->m_sName.CStr(), sCueName.CStr()))
