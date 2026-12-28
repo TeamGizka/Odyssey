@@ -69,7 +69,7 @@ DisplayMode* RenderDevice::GetDisplayMode(UINT nWidth, UINT nHeight, UINT nBitsP
     DisplayMode* pMode = m_pModes;
     for (; pMode; pMode = pMode->m_pNext)
     {
-        if (pMode->m_nWidth == nWidth && pMode->m_nHeight == nHeight && pMode->m_nBitsPerPixel == nBitsPerPixel && pMode->m_nRefreshRate == nRefreshRate)
+        if (pMode->GetWidth() == nWidth && pMode->GetHeight() == nHeight && pMode->GetBitsPerPixel() == nBitsPerPixel && pMode->GetRefreshRate() == nRefreshRate)
             return pMode;
     }
     return pMode;
