@@ -18,9 +18,9 @@ extern bool g_LogRenderPaths;
 extern bool g_bNeedDistortion;
 
 int totalparticles = 0;
-int totalemitters = 0;
 int totalanimatedparticles = 0;
 int totalrenderedparticles = 0;
+int totalemitters = 0;
 int totaldeferedparticles = 0;
 int enableemitters = 1;
 

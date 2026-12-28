@@ -55,13 +55,9 @@ float g_afConvolutionWeights[28] =
     0.12f, 0.25f, 0.29f, 0.25f, 0.12f,
     0.0f, 0.0f, 0.0f
 };
-// The inverse of the brighten curves in the gamma ramp: 0 never, 1 when the largest error allows it, 2 always
-int g_nInverseBrightenMode = 0;
 extern float DeltaT;
 int visualizepass6 = 1;
-bool D3DRender::cm_bEnableFlash = false;
 extern bool g_LogRenderPaths;
-IDirect3DPixelShader9* g_pPassv0Shader = 0;
 IDirect3DPixelShader9* g_pPassv1Shader = 0;
 IDirect3DPixelShader9* g_pPasst0Shader = 0;
 IDirect3DPixelShader9* g_pPasst1Shader = 0;
@@ -71,13 +67,47 @@ IDirect3DPixelShader9* g_pPass0coordShader = 0;
 IDirect3DPixelShader9* g_pPass1coordShader = 0;
 IDirect3DPixelShader9* g_pPass2coordShader = 0;
 IDirect3DPixelShader9* g_pPass3coordShader = 0;
+IDirect3DPixelShader9* g_pTintedDecalAlphaTexShader = 0;
+IDirect3DPixelShader9* g_pDecal4Shader = 0;
+IDirect3DPixelShader9* g_pDecal3Shader = 0;
+IDirect3DPixelShader9* g_pFilmNoiseShader = 0;
+IDirect3DPixelShader9* g_pShockDistortionShader = 0;
+IDirect3DPixelShader9* g_pDepthOfFieldShader64Shader = 0;
+IDirect3DPixelShader9* g_pDepthOfFieldShader256Shader = 0;
+IDirect3DDevice9* D3DRender::cm_lpd3dDevice = 0;
+ID3DXMatrixStack* D3DRender::cm_pWorldStack = 0;
+ID3DXMatrixStack* D3DRender::cm_pProjectionStack = 0;
+ID3DXMatrixStack* D3DRender::cm_pTextureStack = 0;
+ID3DXMatrixStack* D3DRender::cm_pViewStack = 0;
+IDirect3DTexture9* D3DRender::cm_pBrightenRedTexture = 0;
+IDirect3DTexture9* D3DRender::cm_pBrightenGreenTexture = 0;
+IDirect3DTexture9* D3DRender::cm_pBrightenBlueTexture = 0;
+unsigned char* D3DRender::cm_pRedBrightenCurveOld = 0;
+unsigned char* D3DRender::cm_pGreenBrightenCurveOld = 0;
+unsigned char* D3DRender::cm_pBlueBrightenCurveOld = 0;
+unsigned char* D3DRender::cm_pInverseRedBrightenCurve = 0;
+unsigned char* D3DRender::cm_pInverseGreenBrightenCurve = 0;
+unsigned char* D3DRender::cm_pInverseBlueBrightenCurve = 0;
+float D3DRender::cm_fBrightenFadeTimeLeft = 0.0f;
+ImmRender* D3DRender::m_pImmRender = 0;
+IDirect3DVertexBuffer9* D3DRender::lpVbSkin = 0;
+IDirect3DVertexBuffer9* D3DRender::lpVbVTC = 0;
+IDirect3DVertexBuffer9* D3DRender::lpVbVT = 0;
+bool g_bDxScreenshot = false;
+unsigned char* g_pProcessedTexDataOveride = NULL;
+// The inverse of the brighten curves in the gamma ramp: 0 never, 1 when the largest error allows it, 2 always
+int g_nInverseBrightenMode = 0;
+bool D3DRender::cm_bBrightenUseGamma = false;
+CAurTexture* D3DRender::m_pFilmNoiseTexture = 0;
+CAurTexture* D3DRender::m_pShockDistortionTexture = 0;
+CAurTexture* D3DRender::m_pAccumulationMaskTexture = 0;
+bool D3DRender::cm_bEnabledVertexProgram = false;
+int D3DRender::cm_bProgramLoaded = 0;
+IDirect3DPixelShader9* g_pPassv0Shader = 0;
 IDirect3DPixelShader9* g_pDecalAlpha4Shader = 0;
 IDirect3DPixelShader9* g_pDecalShader = 0;
 IDirect3DPixelShader9* g_pTintedDecalShader = 0;
-IDirect3DPixelShader9* g_pTintedDecalAlphaTexShader = 0;
 IDirect3DPixelShader9* g_pDecalRimLightTintMaskShader = 0;
-IDirect3DPixelShader9* g_pDecal4Shader = 0;
-IDirect3DPixelShader9* g_pDecal3Shader = 0;
 IDirect3DPixelShader9* g_pFogShader = 0;
 IDirect3DPixelShader9* g_pEnvShader = 0;
 IDirect3DPixelShader9* g_pLightMapShader = 0;
@@ -89,13 +119,11 @@ IDirect3DPixelShader9* g_pBumpyShinyShader = 0;
 IDirect3DPixelShader9* g_pBumpShinyUnlitShader = 0;
 IDirect3DPixelShader9* g_pBumpyShinyOceanShader = 0;
 IDirect3DPixelShader9* g_pPerPixelFlareShader = 0;
-IDirect3DPixelShader9* g_pFilmNoiseShader = 0;
 IDirect3DPixelShader9* g_pAccumulationShader = 0;
 IDirect3DPixelShader9* g_pSaturationShader = 0;
 IDirect3DPixelShader9* g_pSingleSaturationShader = 0;
 IDirect3DPixelShader9* g_pOverbrightenShader = 0;
 IDirect3DPixelShader9* g_pBlurShader = 0;
-IDirect3DPixelShader9* g_pShockDistortionShader = 0;
 IDirect3DPixelShader9* g_pOverlayLMShader = 0;
 IDirect3DPixelShader9* g_pOverlayColorShader = 0;
 IDirect3DPixelShader9* g_pRimLightShader = 0;
@@ -115,9 +143,32 @@ IDirect3DPixelShader9* g_pFresnelLightShader = 0;
 IDirect3DPixelShader9* g_pGlazeColorDecalShader = 0;
 IDirect3DPixelShader9* g_pFresnelColorShader = 0;
 IDirect3DPixelShader9* g_pFullScreenShadowShader = 0;
-IDirect3DPixelShader9* g_pDepthOfFieldShader64Shader = 0;
-IDirect3DPixelShader9* g_pDepthOfFieldShader256Shader = 0;
-unsigned char* g_pProcessedTexDataOveride = NULL;
+bool D3DRender::m_bSpeedBlurEnabled = false;
+bool D3DRender::m_bSaturationEnabled = false;
+bool D3DRender::m_bScanNoiseEnabled = false;
+float D3DRender::m_fSaturation0 = 0.0f;
+float D3DRender::m_fSaturation1 = 0.0f;
+bool D3DRender::cm_bEnableFlash = false;
+unsigned long D3DRender::cm_pfClearColor = 0;
+unsigned long D3DRender::cm_dwClearStencil = 0;
+IDirect3DBaseTexture9* D3DRender::cm_pCurrentProcessingTexture = 0;
+unsigned int D3DRender::cm_uiCurrentStage = 0;
+TextureInfo* D3DRender::cm_pCurrentTextureInfo = 0;
+unsigned int D3DRender::cm_nCurrentProcessingTextureIndex = 0;
+bool hasShutdown = false;
+IDirect3DTexture9* D3DRender::cm_PFRedTextureF = 0;
+IDirect3DTexture9* D3DRender::cm_PFGreenTextureF = 0;
+IDirect3DTexture9* D3DRender::cm_PFBlueTextureF = 0;
+IDirect3DTexture9* D3DRender::cm_PFRenderTarget = 0;
+IDirect3DTexture9* D3DRender::cm_PFHalfTarget = 0;
+IDirect3DTexture9* D3DRender::cm_PFQuarterTarget1 = 0;
+IDirect3DTexture9* D3DRender::cm_PFQuarterTarget2 = 0;
+bool D3DRender::m_bDepthOfFieldEnabled = false;
+IDirect3DTexture9* D3DRender::cm_FrameBufTargetTexture = 0;
+IDirect3DTexture9* D3DRender::cm_LowResFrameBufTargetTexture = 0;
+IDirect3DSurface9* D3DRender::cm_TextureDepthBuffer = 0;
+int D3DRender::cm_nAliasingMode = 0;
+bool bInD3dScene = false;
 float D3DRender::cm_fGamma = 1.0f;
 float D3DRender::cm_fBrightenFadeTime = 1.0f;
 DWORD D3DRender::cm_nPrevStencilFail = D3DSTENCILOP_KEEP;
@@ -203,47 +254,19 @@ unsigned int* PVR_ConvertTwiddledToBMP32(unsigned int nWidth, unsigned int nHeig
 #define POOL_FORMAT_VT2     0x3010
 #define POOL_FORMAT_VT3     0x7010
 #define POOL_FORMAT_VT4     0xF010
-IDirect3DDevice9* D3DRender::cm_lpd3dDevice = 0;
-CAurTexture* D3DRender::m_pShockDistortionTexture = 0;
-CAurTexture* D3DRender::m_pAccumulationMaskTexture = 0;
-int D3DRender::cm_nAliasingMode = 0;
-IDirect3DTexture9* D3DRender::cm_FrameBufTargetTexture = 0;
-IDirect3DTexture9* D3DRender::cm_LowResFrameBufTargetTexture = 0;
-IDirect3DSurface9* D3DRender::cm_TextureDepthBuffer = 0;
-unsigned int D3DRender::cm_uiCurrentStage = 0;
-ImmRender* D3DRender::m_pImmRender = 0;
 ImmRenderVT D3DRender::m_irVT;
 ImmRenderVTC D3DRender::m_irVTC;
 ImmRenderVT2 D3DRender::m_irVT2;
 ImmRenderVT3 D3DRender::m_irVT3;
 ImmRenderVT4 D3DRender::m_irVT4;
-IDirect3DVertexBuffer9* D3DRender::lpVbSkin = 0;
-IDirect3DVertexBuffer9* D3DRender::lpVbVTC = 0;
-IDirect3DVertexBuffer9* D3DRender::lpVbVT = 0;
 D3DMULTISAMPLE_TYPE D3DRender::cm_nMultiSampleType = D3DMULTISAMPLE_NONE;
 List<AuroraShaderObject*> D3DRender::cm_listShaderObjects;
 D3DVIEWPORT9 D3DRender::cm_D3DViewPort;
-ID3DXMatrixStack* D3DRender::cm_pProjectionStack = 0;
-ID3DXMatrixStack* D3DRender::cm_pViewStack = 0;
-ID3DXMatrixStack* D3DRender::cm_pWorldStack = 0;
-ID3DXMatrixStack* D3DRender::cm_pTextureStack = 0;
-bool g_bDxScreenshot = false;
 List<IDirect3DBaseTexture9*> D3DRender::cm_listTextureList;
 List<TextureInfo*> D3DRender::cm_listTextureInfo;
-IDirect3DBaseTexture9* D3DRender::cm_pCurrentProcessingTexture = 0;
-TextureInfo* D3DRender::cm_pCurrentTextureInfo = 0;
-unsigned int D3DRender::cm_nCurrentProcessingTextureIndex = 0;
 unsigned int D3DRender::cm_nD3DCurrentTID[8];
 List<D3DVIEWPORT9> D3DRender::cm_listViewPortStack;
-IDirect3DTexture9* D3DRender::cm_PFRedTextureF = 0;
-IDirect3DTexture9* D3DRender::cm_PFGreenTextureF = 0;
-IDirect3DTexture9* D3DRender::cm_PFBlueTextureF = 0;
-IDirect3DTexture9* D3DRender::cm_PFRenderTarget = 0;
-IDirect3DTexture9* D3DRender::cm_PFHalfTarget = 0;
-IDirect3DTexture9* D3DRender::cm_PFQuarterTarget1 = 0;
-IDirect3DTexture9* D3DRender::cm_PFQuarterTarget2 = 0;
 bool bWrapThatGui;
-bool bInD3dScene = false;
 inline DWORD F2DW(float fValue)
 {
     return *((DWORD*)&fValue);
@@ -1477,29 +1500,6 @@ void D3DRender::InitializeTextureInfo(TextureInfo* pInfo, const CAurTexture* pTe
     SetTextureParameteri(nTarget, Aurora::TEXPARAM_MIN_FILTER, pInfo->m_nMinFilter);
     SetTextureParameteri(nTarget, Aurora::TEXPARAM_MAG_FILTER, pInfo->m_nMagFilter);
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -4622,7 +4622,7 @@ void D3DRender::RenderOverlayHelper(int nPass, IDirect3DTexture9* pTarget, IDire
     m_pImmRender->End(-1);
 }
 void AurGrassCleanInfo();
-bool hasShutdown = false;
+//
 // PC 0x005D4740
 void D3DRender::Shutdown(int bReleaseRenderer)
 {
@@ -14857,16 +14857,6 @@ int totalindexpool;
 int totalindexpool4;
 D3DCOLORVALUE D3DRender::cm_matDiffuseColor;
 unsigned short D3DRender::cm_nRenderBits;
-unsigned char* D3DRender::cm_pRedBrightenCurveOld = 0;
-unsigned char* D3DRender::cm_pGreenBrightenCurveOld = 0;
-unsigned char* D3DRender::cm_pBlueBrightenCurveOld = 0;
-unsigned char* D3DRender::cm_pInverseRedBrightenCurve = 0;
-unsigned char* D3DRender::cm_pInverseGreenBrightenCurve = 0;
-unsigned char* D3DRender::cm_pInverseBlueBrightenCurve = 0;
-IDirect3DTexture9* D3DRender::cm_pBrightenRedTexture = 0;
-IDirect3DTexture9* D3DRender::cm_pBrightenGreenTexture = 0;
-IDirect3DTexture9* D3DRender::cm_pBrightenBlueTexture = 0;
-CAurTexture* D3DRender::m_pFilmNoiseTexture = 0;
 // The pixel shaders of the first version of the PC renderer; the game loads the compiled files of shaderpc in their place.
 char cPassv0PS[] =
     "ps_1_1\n"
@@ -15385,19 +15375,14 @@ float D3DRender::cm_fPixelFlareThreshhold[4] = { 0.92f, 0.85f, 0.85f, 2.0f };
 bool D3DRender::cm_bPixelFlareThreshholdDirty = true;
 Vector D3DRender::m_vSaturation0Multiplier(1.0f, 1.0f, 1.0f);
 Vector D3DRender::m_vSaturation1Multiplier(1.0f, 1.0f, 1.0f);
-float D3DRender::m_fSaturation0 = 0.0f;
-float D3DRender::m_fSaturation1 = 0.0f;
 float D3DRender::cm_fDepthOfFieldFocusCenter = 5.0f;
 float D3DRender::cm_fDepthOfFieldFocusWidth = 1.0f;
 int D3DRender::cm_nDepthOfFieldFuzzyness = 2;
 int doframebuffer = 1;
 int D3DRender::cm_nResetAliasingMode = 1;
-float D3DRender::cm_fBrightenFadeTimeLeft = 0.0f;
 unsigned char D3DRender::cm_rgRedBrightenCurve[256];
 unsigned char D3DRender::cm_rgGreenBrightenCurve[256];
 unsigned char D3DRender::cm_rgBlueBrightenCurve[256];
-int D3DRender::cm_bProgramLoaded = 0;
-bool D3DRender::cm_bBrightenUseGamma = false;
 void D3DRender::OnViewPortChanged()
 {
 }
@@ -15440,14 +15425,7 @@ const D3DFORMAT texFormatTranslationTable[] =
     D3DFMT_A8R8G8B8, D3DFMT_X8R8G8B8, D3DFMT_A8L8, D3DFMT_A8B8G8R8, D3DFMT_A8B8G8R8,
     D3DFMT_L8, D3DFMT_A8L8, D3DFMT_DXT1, D3DFMT_DXT5, D3DFMT_A4R4G4B4
 };
-bool D3DRender::cm_bEnabledVertexProgram = false;
 VertexProgramManager D3DRender::cm_VertexProgramManager;
-unsigned long D3DRender::cm_pfClearColor = 0;
-unsigned long D3DRender::cm_dwClearStencil = 0;
-bool D3DRender::m_bSpeedBlurEnabled = false;
-bool D3DRender::m_bSaturationEnabled = false;
-bool D3DRender::m_bScanNoiseEnabled = false;
-bool D3DRender::m_bDepthOfFieldEnabled = false;
 void D3DRender::BeginFrameBufferModifications()
 {
 }

@@ -12,9 +12,9 @@
 char CResRef::RETURN_BUFFER[17];
 
 int g_nResRefUnused = 0;
-int CExoResMan::m_sbSupressMissingResources = 0;
-
 FILE* g_pResourceLoadLog = NULL;
+
+int CExoResMan::m_sbSupressMissingResources = 0;
 
 // PC 0x00654D20
 CResRef::CResRef()

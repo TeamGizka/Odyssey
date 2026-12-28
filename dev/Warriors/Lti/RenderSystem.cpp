@@ -21,15 +21,15 @@
 #include "../cinputtypemanager.h"
 #include "../autorimloader.h"
 
-IDirect3D9* RenderSystem::pD3D = NULL;
 RenderDevice* RenderSystem::pDevices = NULL;
 UINT RenderSystem::nDevices = 0;
+IDirect3D9* RenderSystem::pD3D = NULL;
 UINT RenderSystem::nCurAdapter = NO_ADAPTER;
 RenderDevice* RenderSystem::pCurDev = NULL;
 RenderSettings RenderSystem::r_settings;
 
-bool g_bDeviceResetting = false;
 static int s_bDeviceLost = FALSE;
+bool g_bDeviceResetting = false;
 static char s_szLogMode[] = "w";
 
 HWND hWnd;

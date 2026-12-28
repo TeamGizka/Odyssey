@@ -11,10 +11,10 @@ typedef std::map<const char*, void*> FileHandleMap;
 FileHandleMap g_mapFileNameHandle;
 DWORD g_dwSectorSize = FONTCACHE_SECTOR_SIZE;
 
+int CFontCache::m_iOutstandingResourceRequests = 0;
 MetaFontMap* MetaFontCollection::ms_pmapMetaFont = NULL;
 RegisteredFontMap* MetaFontCollection::ms_pmapRegisteredFonts = NULL;
 int MetaFontCollection::ms_iFontRegistered = 0;
-int CFontCache::m_iOutstandingResourceRequests = 0;
 ResourceMap* CResourceLoader::m_pResourceMap = NULL;
 int CResourceLoader::m_iMaxLoad = 20;
 

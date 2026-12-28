@@ -67,21 +67,21 @@ extern int WindowActive;
 // Starts the sound output
 void SOUNDAPI_Init(HWND hWindow, bool bPriority);
 
-bool g_bMuteAllSounds = false;
-static bool g_bOutOfVoices = false;
-
-// Set while the cues that were interrupted are played again
-bool bPlayingWaitSounds = false;
 int g_bAudioEnabled = TRUE;
-
 // How long the window has been active again
 int WindowPaused = 0;
 
-// Set while the player talks
-int g_bInConversation = FALSE;
-
 // Set while a transition of the music is prepared
 static bool bSettingUpTransition = false;
+
+// Set while the cues that were interrupted are played again
+bool bPlayingWaitSounds = false;
+
+bool g_bMuteAllSounds = false;
+static bool g_bOutOfVoices = false;
+
+// Set while the player talks
+int g_bInConversation = FALSE;
 
 // Whether a cue has a sound that plays; the cue may be NULL
 static inline BOOL HasNotification(const _PCSoundCue* pCue)

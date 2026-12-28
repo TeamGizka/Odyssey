@@ -65,10 +65,10 @@ extern int enableshadowblur;
 Gob* FindGob(char* sName);
 void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 int maxtexmem = 16 * 1024 * 1024;
-bool g_bIsSuspended = 0;
+DWORD nDepthBias = 0;
 bool g_bModeIsDynamic = true;
-BOOL g_bTexturesInitialized = FALSE;
-int texcurrentframe = 0;
+DWORD nScaledDepthBias = 0;
+bool g_bIsSuspended = 0;
 
 static unsigned char* NoProcessedRaster(char* sName, int* pnWidth, int* pnHeight, char* pnEncoding, int* pnCompressedSize,
                                         int* pnDataSize, int* pnTXISize, int* pnTextureType, float* pfAlphaBlending,
@@ -91,13 +91,13 @@ void (*AurReleaseRaster)(void*, int, int, bool, bool, bool) = 0;
 unsigned char* (*AurGetProcessedRaster)(char*, int*, int*, char*, int*, int*, int*, int*, float*, float*, char*) = NoProcessedRaster;
 int (*AurGetProcessedRasterHeader)(char*, int*, int*, char*, int*, int*, float*, float*, char*) = NoProcessedRasterHeader;
 }
-BOOL g_bNoMipMaps = FALSE;
+int texcurrentframe = 0;
 int countbinds = 0;
 int countbasictextures = 0;
+BOOL g_bNoMipMaps = FALSE;
 int basictexturecount = 0;
+BOOL g_bTexturesInitialized = FALSE;
 int g_DeleteBasicTextures = 0;
-DWORD nDepthBias = 0;
-DWORD nScaledDepthBias = 0;
 bool bCareAboutLum = true;
 int maxtexid;
 

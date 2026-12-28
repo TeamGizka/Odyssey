@@ -125,23 +125,23 @@ extern BOOL g_bDrawThisFrame;
 extern bool g_ShuttingDown;
 extern CAurScene* g_pScene;
 
-CExoBase* g_pExoBase = NULL;
 CExoResMan* g_pExoResMan = NULL;
+static int s_nDemoReboot = 0;
 int E3 = BUILDTYPE_NORMAL;
+CAuroraInterface* g_pAuroraInterface = NULL;
+CExoBase* g_pExoBase = NULL;
 int Kiosk = 0;
 int CoverMount = 0;
-int gUsingDVD = 0;
-int Preorder = 0;
 int CAppBase::DISPLAY_FPSMEM = 1;
 char g_szRootPath[MAX_PATH];
-CAuroraInterface* g_pAuroraInterface = NULL;
+int Preorder = 0;
 
 static BOOL IsPreorder(const CExoString& sFileName)
 {
     return FALSE;
 }
 
-bool g_PrevJadeTimeout = false;
+int gUsingDVD = 0;
 
 static float s_fSepiaSaturation = 0.18f;
 static Vector s_vSepiaColor(0.753f, 0.465f, 0.262f);
@@ -150,10 +150,10 @@ const Vector focusmodesatcolor2(1.0f, 1.0f, 1.0f);
 const float focusmodesat1 = 0.0f;
 const float focusmodesat2 = 0.4f;
 extern const int focusmodefuzzyness = 4;
-static int s_nDemoReboot = 0;
 bool g_bRebootRecovery = false;
-BOOL g_bUseStartWaypoint = FALSE;
+bool g_PrevJadeTimeout = false;
 static float s_fHenchmenRimTime = 0.0f;
+BOOL g_bUseStartWaypoint = FALSE;
 
 // PC 0x00408F90
 void CAppBase::SetLastWorldMapDestination(CExoString sDestination)
