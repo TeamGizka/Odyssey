@@ -155,6 +155,7 @@ jade_library(warriors "../commoninclude" "/G7"
   cguikeyboard.cpp
   cguimappingcross.cpp
   cguimessagebox.cpp
+  cguistance.cpp
   cmgingamestats.cpp
   cpanelamulet2.cpp
   cpanelareaselect.cpp

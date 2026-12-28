@@ -3,6 +3,7 @@
 
 #include "cgui.h"
 #include "cguicontrol.h"
+#include "cguimanager.h"
 #include "cflashinggem.h"
 #include "cstyledescriptor.h"
 
@@ -93,5 +94,15 @@ public:
     int m_nNumRows;                         // +12600
     int m_nStartPoints;                     // +12604
 };
+
+// PC 0x00533C80
+inline void CManagerWarriors::NewStyleLevelUp(CStyleDescriptorSimple* pStyle)
+{
+    m_pPanel112 = new CPanelStyleLevelUp(this, pStyle);
+    AddPanel(m_pPanel112, TRUE, TRUE);
+    CGuiPanel* pPanel = m_pPanel112;
+    pPanel->m_bWantsInput = TRUE;
+    pPanel->SetVisible(pPanel->m_bVisible);
+}
 
 #endif

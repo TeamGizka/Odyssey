@@ -7,6 +7,9 @@
 #include "exobase.h"
 #include "cpanelstyleinfo.h"
 #include "cguimanager.h"
+#include "cappbase.h"
+#include "ccombat.h"
+#include "ccombatstyles.h"
 
 // PC 0x00586BF0
 CPanelStyleInfo::CPanelStyleInfo(CManagerWarriors* pManager)
@@ -47,4 +50,23 @@ void CPanelStyleInfo::OnRStick(CGuiControl* pControl, long nParam)
     {
         m_lbDesc.HandleInputEvent(GUIEVENT_DOWN, 1);
     }
+}
+
+void CPanelStyleInfo::SetStyle(int nStyle)
+{
+    CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(nStyle);
+    unsigned int nDescription = pGroup->m_nDescriptionStrRef;
+    m_lblStyleName.m_cText.m_cParams.SetStrRef(pGroup->m_nNameStrRef);
+
+    m_lbDesc.ClearItems();
+    CGuiLabel* pProto = (CGuiLabel*)m_lbDesc.GetProtoItem();
+    CGuiExtent cExtent = pProto->m_cExtent;
+    CGuiLabel* pLabel = new CGuiLabel;
+    CGuiControl* pControl = pLabel;
+    pLabel->Initialize(cExtent, pProto);
+    pLabel->m_cText.m_cParams.SetStrRef(nDescription);
+    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+    pLabel->SetExtent(cExtent);
+    m_lbDesc.AddControls(&pControl, 1, TRUE, FALSE, FALSE, TRUE);
+    m_lbDesc.m_bItemsOversized = cExtent.m_nHeight > m_lbDesc.m_cExtent.m_nHeight;
 }
