@@ -57,6 +57,457 @@ struct CGuiEventScheduleSound
     CExoString m_sSound;
 };
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00529FA0
 CGuiEventScheduler::CGuiEventScheduler()
 {
@@ -452,635 +903,6 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
     }
     CleanLists(GUI_EVENT_LIST_ALL, fTime);
 }
-///
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x0052AA00
-void CGuiEventScheduler::UpdateAnimations(CGuiDrawable* pDrawable, float fTime)
-{
-    if (pDrawable)
-    {
-        int nNumAnimations = m_lAnimateEvents.num;
-        for (int i = 0; i < nNumAnimations; i++)
-        {
-            CGuiEventScheduleAnimateImage* pAnimate = m_lAnimateEvents[i];
-            EXOASSERT(pAnimate);
-            if (pAnimate->m_fTime <= fTime)
-            {
-                AurTextureSetFrame(pAnimate->m_sImage.CStr(), pAnimate->m_nFrame, 0);
-            }
-        }
-        AurMakeCurrent();
-        CleanLists(GUI_EVENT_LIST_ANIMATE, fTime);
-    }
-}
-
-///
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x00529E40
-void CGuiEventScheduler::UpdateAlpha(CGuiDrawable* pDrawable, float fTime)
-{
-    if (pDrawable)
-    {
-        int nNumFades = m_lFadeEvents.num;
-        for (int i = 0; i < nNumFades; i++)
-        {
-            CGuiEventScheduleAlphaData* pFade = m_lFadeEvents[i];
-            EXOASSERT(pFade);
-            if (!(pFade->m_fTime <= fTime))
-            {
-                break;
-            }
-            if (pDrawable->AsCGuiBorder())
-            {
-                pDrawable->AsCGuiBorder()->m_cParams.m_fHilightAlpha = pFade->m_fAlpha;
-            }
-            else if (pDrawable->AsCGuiText())
-            {
-                pDrawable->AsCGuiText()->m_cParams.m_fAlpha = pFade->m_fAlpha;
-            }
-        }
-    }
-}
-
-///
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x00529F00
-void CGuiEventScheduler::UpdateRotate(CGuiDrawable* pDrawable, float fTime)
-{
-    if (pDrawable)
-    {
-        int nNumRotations = m_lRotateEvents.num;
-        for (int i = 0; i < nNumRotations; i++)
-        {
-            CGuiEventScheduleRotateImage* pRotate = m_lRotateEvents[i];
-            EXOASSERT(pRotate);
-            if (!(pRotate->m_fTime <= fTime))
-            {
-                break;
-            }
-            if (pDrawable->AsCGuiBorder())
-            {
-                CGuiBorder* pBorder = pDrawable->AsCGuiBorder();
-                pBorder->m_cParams.m_fRotation = pRotate->m_fRotation;
-            }
-        }
-    }
-}
 
 // PC 0x0052B2A0
 void CGuiEventScheduler::Update(CGuiDrawable* pDrawable, float fElapsed)
@@ -1145,6 +967,117 @@ void CGuiEventScheduler::Update(CGuiPanel* pPanel, float fElapsed)
         else
         {
             m_fTime = 0.0f;
+        }
+    }
+}
+
+// PC 0x0052AA00
+void CGuiEventScheduler::UpdateAnimations(CGuiDrawable* pDrawable, float fTime)
+{
+    if (pDrawable)
+    {
+        int nNumAnimations = m_lAnimateEvents.num;
+        for (int i = 0; i < nNumAnimations; i++)
+        {
+            CGuiEventScheduleAnimateImage* pAnimate = m_lAnimateEvents[i];
+            EXOASSERT(pAnimate);
+            if (pAnimate->m_fTime <= fTime)
+            {
+                AurTextureSetFrame(pAnimate->m_sImage.CStr(), pAnimate->m_nFrame, 0);
+            }
+        }
+        AurMakeCurrent();
+        CleanLists(GUI_EVENT_LIST_ANIMATE, fTime);
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00529E40
+void CGuiEventScheduler::UpdateAlpha(CGuiDrawable* pDrawable, float fTime)
+{
+    if (pDrawable)
+    {
+        int nNumFades = m_lFadeEvents.num;
+        for (int i = 0; i < nNumFades; i++)
+        {
+            CGuiEventScheduleAlphaData* pFade = m_lFadeEvents[i];
+            EXOASSERT(pFade);
+            if (!(pFade->m_fTime <= fTime))
+            {
+                break;
+            }
+            if (pDrawable->AsCGuiBorder())
+            {
+                pDrawable->AsCGuiBorder()->m_cParams.m_fHilightAlpha = pFade->m_fAlpha;
+            }
+            else if (pDrawable->AsCGuiText())
+            {
+                pDrawable->AsCGuiText()->m_cParams.m_fAlpha = pFade->m_fAlpha;
+            }
+        }
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00529F00
+void CGuiEventScheduler::UpdateRotate(CGuiDrawable* pDrawable, float fTime)
+{
+    if (pDrawable)
+    {
+        int nNumRotations = m_lRotateEvents.num;
+        for (int i = 0; i < nNumRotations; i++)
+        {
+            CGuiEventScheduleRotateImage* pRotate = m_lRotateEvents[i];
+            EXOASSERT(pRotate);
+            if (!(pRotate->m_fTime <= fTime))
+            {
+                break;
+            }
+            if (pDrawable->AsCGuiBorder())
+            {
+                CGuiBorder* pBorder = pDrawable->AsCGuiBorder();
+                pBorder->m_cParams.m_fRotation = pRotate->m_fRotation;
+            }
         }
     }
 }

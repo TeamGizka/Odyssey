@@ -7,6 +7,17 @@
 #include "exobase.h"
 #include "cguicontrol.h"
 
+// PC 0x00525A20
+CGuiIconTextButton::CGuiIconTextButton()
+{
+    m_bFixedIconSize = FALSE;
+}
+
+// PC 0x00525960
+CGuiIconTextButton::~CGuiIconTextButton()
+{
+}
+
 // PC 0x005254B0
 void CGuiIconTextButton::Initialize(CGuiText& cText, CGuiBorder& cBorder, CGuiBorder& cHilite, int nWidth, int nHeight, BOOL bPulsing)
 {
@@ -79,15 +90,4 @@ void CGuiIconTextButton::Draw(float fElapsed)
         m_cIconImage.Draw(fElapsed);
     }
     m_cText.Draw(fElapsed);
-}
-
-// PC 0x00525960
-CGuiIconTextButton::~CGuiIconTextButton()
-{
-}
-
-// PC 0x00525A20
-CGuiIconTextButton::CGuiIconTextButton()
-{
-    m_bFixedIconSize = FALSE;
 }

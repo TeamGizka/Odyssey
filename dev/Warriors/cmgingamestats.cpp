@@ -14,6 +14,24 @@
 #define MGSTATS_PULSE_STEP      0.1f
 #define MGSTATS_PULSE_TIME      0.25f
 
+// PC 0x00533E30
+CPanelMGInGameStats::CPanelMGInGameStats(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    StartLoadFromLayout("lti_fltingcombat");
+    InitControl(m_pbHealth, "ProgBarPlayerHealth", TRUE);
+    InitControl(m_pbChi, "ProgBarPlayerChi", TRUE);
+    InitControl(m_albShip[0], "LabelShip0", TRUE);
+    InitControl(m_albShip[1], "LabelShip1", TRUE);
+    m_pbHealth.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
+    m_pbChi.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
+    m_pbHealth.SetMaxValue(MGSTATS_MAX_HEALTH);
+    m_pbChi.SetMaxValue(MGSTATS_MAX_CHI);
+    m_pbHealth.SetCurValue(0, 0.0f);
+    m_pbChi.SetCurValue(0, 0.0f);
+    StopLoadFromLayout();
+}
+
 // PC 0x00533D10
 void CPanelMGInGameStats::UpdateStats(int nChi, int nHealth)
 {
@@ -51,22 +69,4 @@ void CPanelMGInGameStats::SetChiIsPulsing(BOOL bPulsing)
         m_pbChi.m_cBorder.m_cEventScheduler.AddEventFade(1.0f, 0.0f, MGSTATS_PULSE_STEP, MGSTATS_PULSE_TIME, 0.5f, GUI_EVENT_TYPE_APPEND);
         m_pbChi.m_cBorder.m_cEventScheduler.AddEventFade(0.0f, 1.0f, MGSTATS_PULSE_STEP, MGSTATS_PULSE_TIME, 0.75f, GUI_EVENT_TYPE_APPEND);
     }
-}
-
-// PC 0x00533E30
-CPanelMGInGameStats::CPanelMGInGameStats(CManagerWarriors* pManager)
-    : CGuiPanel(pManager)
-{
-    StartLoadFromLayout("lti_fltingcombat");
-    InitControl(m_pbHealth, "ProgBarPlayerHealth", TRUE);
-    InitControl(m_pbChi, "ProgBarPlayerChi", TRUE);
-    InitControl(m_albShip[0], "LabelShip0", TRUE);
-    InitControl(m_albShip[1], "LabelShip1", TRUE);
-    m_pbHealth.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
-    m_pbChi.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
-    m_pbHealth.SetMaxValue(MGSTATS_MAX_HEALTH);
-    m_pbChi.SetMaxValue(MGSTATS_MAX_CHI);
-    m_pbHealth.SetCurValue(0, 0.0f);
-    m_pbChi.SetCurValue(0, 0.0f);
-    StopLoadFromLayout();
 }

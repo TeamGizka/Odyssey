@@ -30,6 +30,168 @@ float CGuiDrawable::m_fAlphaPulseTimer = 0.75f;
 float CGuiDrawable::m_fPulsingAlpha = 1.0f;
 BOOL CGuiDrawable::m_bAlphaPulsingUp;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x005268D0
 void CGuiDrawable::UpdatePulsing(float fElapsed)
 {
@@ -103,22 +265,7 @@ CGuiBorderParams::CGuiBorderParams(const CGuiBorderParams& cParams)
     m_bRoundTilesY = cParams.m_bRoundTilesY;
     m_b6VertexPoly = cParams.m_b6VertexPoly;
 }
-// PC 0x00526C10
-int CGuiBorderParams::GetBorderDim() const
-{
-    int nBorderDim = 0;
 
-    if (m_nBorderDim != 0)
-    {
-        nBorderDim = m_nBorderDim;
-    }
-    else if (m_pBorder != NULL && m_pBorder->m_pCornerImage != NULL &&
-             m_pBorder->m_pEdgeImage != NULL)
-    {
-        nBorderDim = m_pBorder->m_pCornerImage->GetImageHeight();
-    }
-    return nBorderDim;
-}
 // PC 0x00528500
 CGuiBorderParams& CGuiBorderParams::operator=(const CGuiBorderParams& cParams)
 {
@@ -209,6 +356,24 @@ void CGuiBorderParams::SetFillImage(const CResRef& cImage, BOOL bForceReload)
         }
     }
 }
+
+// PC 0x00526C10
+int CGuiBorderParams::GetBorderDim() const
+{
+    int nBorderDim = 0;
+
+    if (m_nBorderDim != 0)
+    {
+        nBorderDim = m_nBorderDim;
+    }
+    else if (m_pBorder != NULL && m_pBorder->m_pCornerImage != NULL &&
+             m_pBorder->m_pEdgeImage != NULL)
+    {
+        nBorderDim = m_pBorder->m_pCornerImage->GetImageHeight();
+    }
+    return nBorderDim;
+}
+
 // PC 0x00526C50
 void CGuiBorderParams::SetPulsingAlpha(BOOL bPulsing, BOOL bLowAlpha,
                                        BOOL bHighAlpha)
@@ -236,12 +401,7 @@ void CGuiBorder::Initialize(const CGuiExtent& cExtent,
     m_cExtent = cExtent;
     m_cParams = cParams;
 }
-// PC 0x00528780
-CGuiBorder& CGuiBorder::operator=(CGuiBorder& cBorder)
-{
-    m_cParams = cBorder.m_cParams;
-    return *this;
-}
+
 // PC 0x00526C80
 CGuiBorder::~CGuiBorder()
 {
@@ -261,6 +421,14 @@ CGuiBorder::~CGuiBorder()
         m_pFillImage = NULL;
     }
 }
+
+// PC 0x00528780
+CGuiBorder& CGuiBorder::operator=(CGuiBorder& cBorder)
+{
+    m_cParams = cBorder.m_cParams;
+    return *this;
+}
+
 // PC 0x00526D20
 CGuiExtent CGuiBorder::GetInnerExtent()
 {
@@ -323,175 +491,7 @@ CGuiExtent CGuiBorder::GetInnerExtent()
     cInner.m_nHeight += 2 * nInnerOffset;
     return cInner;
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x005287A0
 void CGuiBorder::Load(CResGFF* pGFF, CResStruct& cStruct,
                       const CExoString& sName)
@@ -527,6 +527,7 @@ void CGuiBorder::Load(CResGFF* pGFF, CResStruct& cStruct,
                                 (nPulsing >> 1) & 1);
     }
 }
+
 //
 //
 //
@@ -546,8 +547,7 @@ void CGuiBorder::Load(CResGFF* pGFF, CResStruct& cStruct,
 //
 //
 //
-//
-//
+
 // PC 0x005289B0
 void CGuiBorder::Draw(float fElapsed)
 {
@@ -1034,14 +1034,6 @@ void CGuiImage::Draw(float fElapsed)
     }
 }
 
-void CGuiText::WrapString()
-{
-    if (m_pString != NULL && m_cExtent.m_nHeight != 0 &&
-        m_cExtent.m_nWidth != 0)
-    {
-        m_pString->WrapStrings(-1);
-    }
-}
 // PC 0x005275F0
 CGuiTextParams::CGuiTextParams()
 {
@@ -1053,6 +1045,21 @@ CGuiTextParams::CGuiTextParams()
     m_nStrRef = STRREF_INVALID;
     m_fAlpha = 1.0f;
 }
+
+// PC 0x00529AD0
+CGuiTextParams& CGuiTextParams::operator=(const CGuiTextParams& cParams)
+{
+    m_sText = cParams.m_sText;
+    m_nStrRef = cParams.m_nStrRef;
+    m_cFont = cParams.m_cFont;
+    m_vColor = cParams.m_vColor;
+    m_nAlignment = cParams.m_nAlignment;
+    m_fAlpha = cParams.m_fAlpha;
+    m_bHilightText = cParams.m_bHilightText;
+    SetTextObject(m_pText);
+    return *this;
+}
+
 // PC 0x005291D0
 void CGuiTextParams::SetFont(const CResRef& cFont)
 {
@@ -1073,6 +1080,19 @@ void CGuiTextParams::SetFont(const CResRef& cFont)
         m_pText->WrapString();
     }
 }
+
+// PC 0x00529280
+void CGuiTextParams::SetText(const CExoString& sText)
+{
+    m_sText = sText;
+    m_nStrRef = STRREF_INVALID;
+    if (m_pText != NULL && m_pText->m_pString != NULL)
+    {
+        m_pText->m_pString->SetString(m_sText.CStr());
+        m_pText->WrapString();
+    }
+}
+
 // PC 0x005292F0
 void CGuiTextParams::SetStrRef(unsigned int nStrRef)
 {
@@ -1103,19 +1123,27 @@ CGuiTextParams::CGuiTextParams(const CGuiTextParams& cParams)
     m_fAlpha = cParams.m_fAlpha;
     m_bHilightText = cParams.m_bHilightText;
 }
-// PC 0x00529AD0
-CGuiTextParams& CGuiTextParams::operator=(const CGuiTextParams& cParams)
+
+// PC 0x005293C0
+void CGuiTextParams::SetAlignment(int nAlignment)
 {
-    m_sText = cParams.m_sText;
-    m_nStrRef = cParams.m_nStrRef;
-    m_cFont = cParams.m_cFont;
-    m_vColor = cParams.m_vColor;
-    m_nAlignment = cParams.m_nAlignment;
-    m_fAlpha = cParams.m_fAlpha;
-    m_bHilightText = cParams.m_bHilightText;
-    SetTextObject(m_pText);
-    return *this;
+    m_nAlignment = nAlignment;
+    if (m_pText != NULL && m_pText->m_pString != NULL)
+    {
+        m_pText->m_pString->SetAlignment(m_nAlignment);
+        m_pText->WrapString();
+    }
 }
+// PC 0x005276A0
+void CGuiTextParams::SetColor(const Vector& vColor)
+{
+    m_vColor = vColor;
+    if (m_pText != NULL && m_pText->m_pString != NULL)
+    {
+        m_pText->m_pString->SetColor(m_vColor);
+    }
+}
+
 // PC 0x00529420
 void CGuiTextParams::SetTextObject(CGuiText* pText)
 {
@@ -1137,36 +1165,7 @@ void CGuiTextParams::SetTextObject(CGuiText* pText)
         m_nStrRef = nStrRef;
     }
 }
-// PC 0x00529280
-void CGuiTextParams::SetText(const CExoString& sText)
-{
-    m_sText = sText;
-    m_nStrRef = STRREF_INVALID;
-    if (m_pText != NULL && m_pText->m_pString != NULL)
-    {
-        m_pText->m_pString->SetString(m_sText.CStr());
-        m_pText->WrapString();
-    }
-}
-// PC 0x005293C0
-void CGuiTextParams::SetAlignment(int nAlignment)
-{
-    m_nAlignment = nAlignment;
-    if (m_pText != NULL && m_pText->m_pString != NULL)
-    {
-        m_pText->m_pString->SetAlignment(m_nAlignment);
-        m_pText->WrapString();
-    }
-}
-// PC 0x005276A0
-void CGuiTextParams::SetColor(const Vector& vColor)
-{
-    m_vColor = vColor;
-    if (m_pText != NULL && m_pText->m_pString != NULL)
-    {
-        m_pText->m_pString->SetColor(m_vColor);
-    }
-}
+
 // PC 0x005294C0
 CGuiText::CGuiText()
 {
@@ -1271,6 +1270,16 @@ void CGuiText::SetExtent(const CGuiExtent& cExtent)
         WrapString();
     }
 }
+
+void CGuiText::WrapString()
+{
+    if (m_pString != NULL && m_cExtent.m_nHeight != 0 &&
+        m_cExtent.m_nWidth != 0)
+    {
+        m_pString->WrapStrings(-1);
+    }
+}
+
 // PC 0x005277C0
 int CGuiText::GetIdealHeight(int nWidth)
 {
@@ -1300,8 +1309,6 @@ int CGuiText::GetFontHeight()
 }
 
 int CGuiScene::m_nActiveLayoutRefCount[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
-int CGuiScene::m_nNumActiveLayouts;
-CExoString CGuiScene::m_szActiveLayouts[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
 
 //
 //
@@ -2772,14 +2779,7 @@ CExoString CGuiScene::m_szActiveLayouts[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x00529C40
 CGuiScene::CGuiScene()
 {
@@ -2799,23 +2799,34 @@ CGuiScene::CGuiScene()
     m_pActiveRoom = NULL;
     m_vColor = NO_COLOURING;
 }
-//
-// PC 0x00527BD0
-void CGuiScene::DereferenceLayout(CExoString& sLayout)
+
+// PC 0x00529810
+CGuiScene::~CGuiScene()
 {
-    int nLayout = FindLayout(sLayout);
-    if (nLayout >= 0 && --m_nActiveLayoutRefCount[nLayout] <= 0)
+    for (int nModel = 0; nModel < GetNumModels(); nModel++)
     {
-        CExoString sPath("HD0:\\Data\\");
-        sPath = sPath + sLayout;
-        CExoString sImage(sPath);
-        sImage = sImage + "-a";
-        g_pExoResMan->RemoveResourceImageFile(sImage);
-        --m_nNumActiveLayouts;
-        m_szActiveLayouts[nLayout] = "";
-        m_nActiveLayoutRefCount[nLayout] = 0;
+        if (m_lModels[nModel] != NULL)
+        {
+            delete m_lModels[nModel];
+        }
     }
+    CExoArrayList<CAurObject*>& lModels = m_lModels;
+    lModels.num = 0;
+    if (m_pCamera != NULL)
+    {
+        delete m_pCamera;
+        m_pCamera = NULL;
+    }
+    if (m_pScene != NULL)
+    {
+        delete m_pScene;
+        m_pScene = NULL;
+    }
+    delete[] m_pRooms;
+    m_pRooms = NULL;
+    DereferenceLayout(m_sLayout);
 }
+
 BOOL CGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
 {
     if (pModel == NULL)
@@ -2839,6 +2850,10 @@ BOOL CGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
 
     return 1;
 }
+
+int CGuiScene::m_nNumActiveLayouts;
+CExoString CGuiScene::m_szActiveLayouts[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
+
 // PC 0x00529DB0
 CAurObject* CGuiScene::AddModel(const CExoString& sModel, int nModel)
 {
@@ -2862,238 +2877,7 @@ int CGuiScene::RemoveModel(int nModel, BOOL bDestroy)
     }
     return 1;
 }
-//
-// PC 0x00527980
-int CGuiScene::FindLayout(CExoString& sLayout)
-{
-    int nFound = -1;
-    for (int nLayout = 0; nLayout < GUI_SCENE_MAX_ACTIVE_LAYOUTS; ++nLayout)
-    {
-        if (sLayout == m_szActiveLayouts[nLayout])
-        {
-            nFound = nLayout;
-            break;
-        }
-    }
-    return nFound;
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005279C0
-void CGuiScene::ReferenceLayout(CExoString& sLayout)
-{
-    int nLayout = FindLayout(sLayout);
-    if (nLayout < 0)
-    {
-        EXOASSERT(m_nNumActiveLayouts < GUI_SCENE_MAX_ACTIVE_LAYOUTS);
-        int nFree;
-        for (int i = 0; ; )
-        {
-            if (m_szActiveLayouts[i].IsEmpty())
-            {
-                nFree = i;
-                break;
-            }
-            if (++i >= GUI_SCENE_MAX_ACTIVE_LAYOUTS)
-            {
-                nFree = -1;
-                break;
-            }
-        }
-        CExoString sPath("HD0:\\Data\\");
-        sPath = sPath + sLayout;
-        CExoString sImage(sPath);
-        sImage = sImage + "-a";
-        if (!sLayout.ComparePrefixNoCase("aeg", 3) ||
-            g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-        {
-            g_pExoResMan->AddResourceImageFile(sImage, FALSE, FALSE, TRUE);
-        }
-        m_szActiveLayouts[nFree] = sLayout;
-        ++m_nNumActiveLayouts;
-        m_nActiveLayoutRefCount[nFree] = 1;
-    }
-    else
-    {
-        ++m_nActiveLayoutRefCount[nLayout];
-    }
-}
-// PC 0x005299C0
-CRoom* CGuiScene::ActivateCameraParms()
-{
-    for (int nRoom = 0; nRoom < m_nRooms; nRoom++)
-    {
-        if (ActivateCameraParms(&m_pRooms[nRoom]))
-        {
-            return &m_pRooms[nRoom];
-        }
-    }
-    return NULL;
-}
+
 // PC 0x00527820
 void CGuiScene::Draw(float fElapsed)
 {
@@ -3136,6 +2920,222 @@ void CGuiScene::Draw(float fElapsed)
     }
 }
 
+// PC 0x00527980
+int CGuiScene::FindLayout(CExoString& sLayout)
+{
+    int nFound = -1;
+    for (int nLayout = 0; nLayout < GUI_SCENE_MAX_ACTIVE_LAYOUTS; ++nLayout)
+    {
+        if (sLayout == m_szActiveLayouts[nLayout])
+        {
+            nFound = nLayout;
+            break;
+        }
+    }
+    return nFound;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005279C0
+void CGuiScene::ReferenceLayout(CExoString& sLayout)
+{
+    int nLayout = FindLayout(sLayout);
+    if (nLayout < 0)
+    {
+        EXOASSERT(m_nNumActiveLayouts < GUI_SCENE_MAX_ACTIVE_LAYOUTS);
+        int nFree;
+        for (int i = 0; ; )
+        {
+            if (m_szActiveLayouts[i].IsEmpty())
+            {
+                nFree = i;
+                break;
+            }
+            if (++i >= GUI_SCENE_MAX_ACTIVE_LAYOUTS)
+            {
+                nFree = -1;
+                break;
+            }
+        }
+        CExoString sPath("HD0:\\Data\\");
+        sPath = sPath + sLayout;
+        CExoString sImage(sPath);
+        sImage = sImage + "-a";
+        if (!sLayout.ComparePrefixNoCase("aeg", 3) ||
+            g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+        {
+            g_pExoResMan->AddResourceImageFile(sImage, FALSE, FALSE, TRUE);
+        }
+        m_szActiveLayouts[nFree] = sLayout;
+        ++m_nNumActiveLayouts;
+        m_nActiveLayoutRefCount[nFree] = 1;
+    }
+    else
+    {
+        ++m_nActiveLayoutRefCount[nLayout];
+    }
+}
+
+// PC 0x00527BD0
+void CGuiScene::DereferenceLayout(CExoString& sLayout)
+{
+    int nLayout = FindLayout(sLayout);
+    if (nLayout >= 0 && --m_nActiveLayoutRefCount[nLayout] <= 0)
+    {
+        CExoString sPath("HD0:\\Data\\");
+        sPath = sPath + sLayout;
+        CExoString sImage(sPath);
+        sImage = sImage + "-a";
+        g_pExoResMan->RemoveResourceImageFile(sImage);
+        --m_nNumActiveLayouts;
+        m_szActiveLayouts[nLayout] = "";
+        m_nActiveLayoutRefCount[nLayout] = 0;
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00527D20
 int CGuiScene::LoadLayout(CExoString& sLayout)
 {
@@ -3176,31 +3176,17 @@ int CGuiScene::LoadLayout(CExoString& sLayout)
     return TRUE;
 }
 
-// PC 0x00529810
-CGuiScene::~CGuiScene()
+// PC 0x005299C0
+CRoom* CGuiScene::ActivateCameraParms()
 {
-    for (int nModel = 0; nModel < GetNumModels(); nModel++)
+    for (int nRoom = 0; nRoom < m_nRooms; nRoom++)
     {
-        if (m_lModels[nModel] != NULL)
+        if (ActivateCameraParms(&m_pRooms[nRoom]))
         {
-            delete m_lModels[nModel];
+            return &m_pRooms[nRoom];
         }
     }
-    CExoArrayList<CAurObject*>& lModels = m_lModels;
-    lModels.num = 0;
-    if (m_pCamera != NULL)
-    {
-        delete m_pCamera;
-        m_pCamera = NULL;
-    }
-    if (m_pScene != NULL)
-    {
-        delete m_pScene;
-        m_pScene = NULL;
-    }
-    delete[] m_pRooms;
-    m_pRooms = NULL;
-    DereferenceLayout(m_sLayout);
+    return NULL;
 }
 
 // PC 0x00527F90

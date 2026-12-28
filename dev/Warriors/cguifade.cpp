@@ -17,6 +17,21 @@
 
 #include "Lti/RenderSystem.h"
 
+// PC 0x0052B850
+CGuiFade::CGuiFade(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    if (m_pManager == NULL)
+    {
+        m_pManager = g_pAppBase->GetGuiManager();
+    }
+    m_cExtent.m_nTop = 0;
+    m_cExtent.m_nLeft = 0;
+    m_cExtent.m_nWidth = m_pManager->m_nScreenWidth;
+    m_cExtent.m_nHeight = m_pManager->m_nScreenHeight;
+    ResetFade();
+}
+
 // PC 0x0052B3B0
 void CGuiFade::ResetFade()
 {
@@ -171,19 +186,4 @@ void CGuiFade::Update(float fElapsed)
             SetAlpha(fAlpha);
         }
     }
-}
-
-// PC 0x0052B850
-CGuiFade::CGuiFade(CManagerWarriors* pManager)
-    : CGuiPanel(pManager)
-{
-    if (m_pManager == NULL)
-    {
-        m_pManager = g_pAppBase->GetGuiManager();
-    }
-    m_cExtent.m_nTop = 0;
-    m_cExtent.m_nLeft = 0;
-    m_cExtent.m_nWidth = m_pManager->m_nScreenWidth;
-    m_cExtent.m_nHeight = m_pManager->m_nScreenHeight;
-    ResetFade();
 }

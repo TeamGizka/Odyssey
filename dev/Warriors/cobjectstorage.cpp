@@ -538,30 +538,6 @@ int COIdAngle::Compare(const void* pFirst, const void* pSecond)
     return 1;
 }
 
-// PC 0x0045EBD0
-CObjectStorageLists::~CObjectStorageLists()
-{
-    if (m_pObjects)
-    {
-        for (unsigned int nObject = 0; nObject < m_nStaticList + m_nDynamicList; nObject++)
-        {
-            if (m_pObjects[nObject])
-            {
-                delete m_pObjects[nObject];
-            }
-        }
-        delete[] m_pObjects;
-    }
-
-    delete[] m_pnUseStamp;
-
-    if (m_pObjectIdList)
-    {
-        delete[] m_pObjectIdList;
-        m_pObjectIdList = NULL;
-    }
-}
-
 // PC 0x0045EC30
 void CObjectStorageLists::Init(unsigned int nArea, unsigned int nObjectType, unsigned int nStaticListSize, unsigned int nDynamicListSize)
 {
@@ -685,6 +661,30 @@ void CObjectStorageLists::Init(unsigned int nArea, unsigned int nObjectType, uns
         oid.SetWrap(1);
         oid.SetIndex(nObject - m_nStaticList);
         m_pObjects[nObject]->SetId(oid);
+    }
+}
+
+// PC 0x0045EBD0
+CObjectStorageLists::~CObjectStorageLists()
+{
+    if (m_pObjects)
+    {
+        for (unsigned int nObject = 0; nObject < m_nStaticList + m_nDynamicList; nObject++)
+        {
+            if (m_pObjects[nObject])
+            {
+                delete m_pObjects[nObject];
+            }
+        }
+        delete[] m_pObjects;
+    }
+
+    delete[] m_pnUseStamp;
+
+    if (m_pObjectIdList)
+    {
+        delete[] m_pObjectIdList;
+        m_pObjectIdList = NULL;
     }
 }
 
@@ -1583,6 +1583,18 @@ BOOL CObjectStorage::LoadAreaSave(CResGFF* pRes, const CExoString& sArea)
     return TRUE;
 }
 
+// PC 0x00461950
+CGameObject* CObjectStorage::GetGameObject(const CObjectId& oid)
+{
+    CGameObject* pObject;
+    unsigned char nResult = GetGameObject(oid, &pObject);
+    if (nResult == RC_SUCCESS)
+    {
+        return pObject;
+    }
+    return NULL;
+}
+
 // PC 0x0045FF40
 BOOL CObjectStorage::SaveAreaSave(const CExoString& sDirectory, int nSaveType)
 {
@@ -1711,6 +1723,37 @@ CCreature* CObjectStorage::GetCreature(const CObjectId& oid)
         pCreature = pObject->AsCCreature();
     }
     return pCreature;
+}
+
+// PC 0x004610B0
+unsigned char CObjectStorage::GetGameObject(const CObjectId& oid, CGameObject** ppObject)
+{
+    switch (oid.GetObjectType())
+    {
+    case OBJECT_TYPE_CREATURE:
+        return m_lCreatures.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_TRIGGER:
+        return m_lTriggers.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_PLACEABLE:
+        return m_lPlaceables.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_WAYPOINT:
+        return m_lWaypoints.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_SOUND:
+        return m_lSoundObjects.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_CROWD:
+        return m_lCrowdObjects.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_PLAYERCREATURE:
+        return m_lPlayerCreatures.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_AREA:
+        return m_lAreas.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_PROJECTILE:
+        return m_lProjectiles.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_STORE:
+        return m_lStores.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_CAMERAWAYPOINT:
+        return m_lCameraWaypoints.GetGameObject(oid, ppObject);
+    }
+    return RC_UNKNOWNTYPE;
 }
 
 // PC 0x00461200
@@ -1976,49 +2019,6 @@ CObjectId CObjectStorage::GetNearest(unsigned int nArea, const Vector& vPosition
     return CObjectId::INVALID_OID;
 }
 
-// PC 0x00461950
-CGameObject* CObjectStorage::GetGameObject(const CObjectId& oid)
-{
-    CGameObject* pObject;
-    unsigned char nResult = GetGameObject(oid, &pObject);
-    if (nResult == RC_SUCCESS)
-    {
-        return pObject;
-    }
-    return NULL;
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -2773,37 +2773,6 @@ void CObjectStorage::DestroyStorageLists()
     m_lCameraWaypoints.Init(0, OBJECT_TYPE_CAMERAWAYPOINT, 0, 0);
     m_lPlayerCreatures.Init(0, OBJECT_TYPE_PLAYERCREATURE, 0, 0);
     m_lAreas.Init(0, OBJECT_TYPE_AREA, 0, 0);
-}
-
-// PC 0x004610B0
-unsigned char CObjectStorage::GetGameObject(const CObjectId& oid, CGameObject** ppObject)
-{
-    switch (oid.GetObjectType())
-    {
-    case OBJECT_TYPE_CREATURE:
-        return m_lCreatures.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_TRIGGER:
-        return m_lTriggers.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_PLACEABLE:
-        return m_lPlaceables.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_WAYPOINT:
-        return m_lWaypoints.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_SOUND:
-        return m_lSoundObjects.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_CROWD:
-        return m_lCrowdObjects.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_PLAYERCREATURE:
-        return m_lPlayerCreatures.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_AREA:
-        return m_lAreas.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_PROJECTILE:
-        return m_lProjectiles.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_STORE:
-        return m_lStores.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_CAMERAWAYPOINT:
-        return m_lCameraWaypoints.GetGameObject(oid, ppObject);
-    }
-    return RC_UNKNOWNTYPE;
 }
 
 // PC 0x00461670

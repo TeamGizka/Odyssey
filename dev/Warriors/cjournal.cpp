@@ -13,6 +13,218 @@
 #include "cplayercreature.h"
 #include "../script/script.h"
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x004599E0
 BOOL CQuest::IsActive()
 {
@@ -76,44 +288,7 @@ void CTask::SetComplete(BOOL bComplete)
         }
     }
 }
-// PC 0x00459AD0
-void CTaskGroup::SetComplete(BOOL bComplete)
-{
-    m_bComplete = bComplete;
-    if (m_bComplete && m_cOnComplete.IsValid())
-    {
-        CExoString sScript;
-        m_cOnComplete.CopyToString(sScript);
-        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if (pPlayer != NULL)
-        {
-            g_pAppBase->GetVirtualMachine()->RunScript(&sScript, pPlayer->GetId().GetId(), TRUE);
-        }
-    }
-}
 
-// PC 0x0045A2F0
-BOOL CTaskGroup::IsComplete()
-{
-    if (m_bComplete)
-    {
-        return TRUE;
-    }
-
-    for (int nTask = 0; nTask < m_lstTasks.num; nTask++)
-    {
-        CTask* pTask = m_pQuest->GetTask(m_lstTasks[nTask]);
-        if (pTask->m_bComplete != !m_bANDGroup)
-        {
-            continue;
-        }
-        SetComplete(!m_bANDGroup);
-        return m_bComplete;
-    }
-
-    SetComplete(m_bANDGroup);
-    return m_bComplete;
-}
 // PC 0x0045A230
 CTask* CTaskGroup::GetTask(int nTask)
 {
@@ -141,7 +316,45 @@ void CTaskGroup::SetActive(BOOL bActive)
         m_pQuest->m_bUpdated = TRUE;
     }
 }
-//
+
+// PC 0x0045A2F0
+BOOL CTaskGroup::IsComplete()
+{
+    if (m_bComplete)
+    {
+        return TRUE;
+    }
+
+    for (int nTask = 0; nTask < m_lstTasks.num; nTask++)
+    {
+        CTask* pTask = m_pQuest->GetTask(m_lstTasks[nTask]);
+        if (pTask->m_bComplete != !m_bANDGroup)
+        {
+            continue;
+        }
+        SetComplete(!m_bANDGroup);
+        return m_bComplete;
+    }
+
+    SetComplete(m_bANDGroup);
+    return m_bComplete;
+}
+
+// PC 0x00459AD0
+void CTaskGroup::SetComplete(BOOL bComplete)
+{
+    m_bComplete = bComplete;
+    if (m_bComplete && m_cOnComplete.IsValid())
+    {
+        CExoString sScript;
+        m_cOnComplete.CopyToString(sScript);
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        if (pPlayer != NULL)
+        {
+            g_pAppBase->GetVirtualMachine()->RunScript(&sScript, pPlayer->GetId().GetId(), TRUE);
+        }
+    }
+}
 
 // PC 0x0045A390
 CQuest::CQuest()
@@ -172,243 +385,30 @@ CQuest::~CQuest()
     m_lstTasks.RemoveAll();
 }
 
-// PC 0x0045AD10
-CTaskGroup* CQuest::AddNewTaskGroup()
+// PC 0x00459CF0
+CTaskGroup* CQuest::GetTaskGroupByIdentifier(int nTaskGroup)
 {
-    CTaskGroup* pTaskGroup = new CTaskGroup();
-    m_lstTaskGroups.Add(pTaskGroup);
-    return pTaskGroup;
+    for (int nIndex = 0; nIndex < m_lstTaskGroups.num; nIndex++)
+    {
+        if (m_lstTaskGroups[nIndex]->m_nIdentifier == nTaskGroup)
+        {
+            return m_lstTaskGroups[nIndex];
+        }
+    }
+    return NULL;
 }
 
-// PC 0x0045B010
-CTask* CQuest::AddTask(CExoLocString& lsName)
+// PC 0x0045A420
+CTask* CQuest::GetTaskFromTaskGroupByIdentifier(int nTaskGroup, int nTaskIdentifier)
 {
-    CTask* pTask = new CTask();
-    pTask->SetComplete(FALSE);
-    pTask->m_lsName = lsName;
-    pTask->m_nIndex = (char)m_lstTasks.num;
-    pTask->m_nQuestIndex = (char)m_nIndex;
-    m_lstTasks.Add(pTask);
-    return pTask;
+    CTaskGroup* pTaskGroup = GetTaskGroupByIdentifier(nTaskGroup);
+    if (pTaskGroup != NULL)
+    {
+        return pTaskGroup->m_pQuest->GetTaskByIdentifier(nTaskIdentifier);
+    }
+    return NULL;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00459D70
 CTaskGroup* CQuest::GetTaskGroup(int nTaskGroup)
 {
@@ -433,7 +433,7 @@ CTaskGroup* CQuest::GetTaskGroup(int nTaskGroup)
 //
 //
 //
-//
+
 // PC 0x0045A450
 CTask* CQuest::GetTaskFromTaskGroup(int nTaskGroup, int nTask)
 {
@@ -448,26 +448,26 @@ CTask* CQuest::GetTaskFromTaskGroup(int nTaskGroup, int nTask)
     return m_lstTaskGroups[nTaskGroup]->GetTask(nTask);
 }
 
-// PC 0x0045A420
-CTask* CQuest::GetTaskFromTaskGroupByIdentifier(int nTaskGroup, int nTaskIdentifier)
-{
-    CTaskGroup* pTaskGroup = GetTaskGroupByIdentifier(nTaskGroup);
-    if (pTaskGroup != NULL)
-    {
-        return pTaskGroup->m_pQuest->GetTaskByIdentifier(nTaskIdentifier);
-    }
-    return NULL;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00459DF0
 CTask* CQuest::GetTask(int nTask)
 {
@@ -482,23 +482,23 @@ CTask* CQuest::GetTask(int nTask)
     return m_lstTasks[nTask];
 }
 
-// PC 0x00459CF0
-CTaskGroup* CQuest::GetTaskGroupByIdentifier(int nTaskGroup)
-{
-    for (int nIndex = 0; nIndex < m_lstTaskGroups.num; nIndex++)
-    {
-        if (m_lstTaskGroups[nIndex]->m_nIdentifier == nTaskGroup)
-        {
-            return m_lstTaskGroups[nIndex];
-        }
-    }
-    return NULL;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-//
-//
-//
-//
 // PC 0x00459E90
 CTask* CQuest::GetTaskByIdentifier(int nTaskIdentifier)
 {
@@ -526,6 +526,18 @@ void CQuest::FailQuest()
     }
     m_bComplete = FALSE;
     m_bFailed = TRUE;
+}
+
+// PC 0x0045B010
+CTask* CQuest::AddTask(CExoLocString& lsName)
+{
+    CTask* pTask = new CTask();
+    pTask->SetComplete(FALSE);
+    pTask->m_lsName = lsName;
+    pTask->m_nIndex = (char)m_lstTasks.num;
+    pTask->m_nQuestIndex = (char)m_nIndex;
+    m_lstTasks.Add(pTask);
+    return pTask;
 }
 
 // PC 0x0045A5D0
@@ -728,19 +740,7 @@ BOOL CJournal::SaveQuest(CResStruct* pStruct, CResGFF* pGFF, int nQuest)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x0045B0B0
 CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
 {
@@ -889,7 +889,7 @@ CQuest* CJournal::AddQuest(CResRef& cResRef)
 //
 //
 //
-//
+
 // PC 0x0045BC10
 CQuest* CJournal::GetQuest(int nQuest, BOOL bSorted)
 {
@@ -951,7 +951,7 @@ BOOL CJournal::RemoveQuest(CResRef& cResRef)
 //
 //
 //
-//
+
 // PC 0x0045A030
 CQuest* CJournal::GetQuestByName(CExoLocString& lsName)
 {
@@ -969,6 +969,38 @@ CQuest* CJournal::GetQuestByName(CExoLocString& lsName)
     sBuffer[79] = 0;
     g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
     return NULL;
+}
+
+// PC 0x0045ABE0
+void CJournal::Sort(int nSortType)
+{
+    m_lstSortedQuests.RemoveAll();
+    for (int nIndex = 0; nIndex < m_lstQuests.GetSize(); nIndex++)
+    {
+        m_lstSortedQuests.Add(m_lstQuests[nIndex]);
+    }
+
+    if (nSortType == CJOURNAL_SORT_IMPORTANCE)
+    {
+        qsort(&m_lstSortedQuests[0], m_lstQuests.GetSize(), sizeof(CQuest*), QuestCompImportance);
+    }
+    else if (nSortType == CJOURNAL_SORT_TIMESTAMP)
+    {
+        qsort(&m_lstSortedQuests[0], m_lstQuests.GetSize(), sizeof(CQuest*), QuestCompTimestamp);
+    }
+}
+
+// PC 0x0045A1D0
+int CJournal::QuestCompImportance(const void* pElem1, const void* pElem2)
+{
+    CQuest* pQuest1 = *(CQuest**)pElem1;
+    CQuest* pQuest2 = *(CQuest**)pElem2;
+
+    if (pQuest1->m_bMainQuest == pQuest2->m_bMainQuest)
+    {
+        return QuestCompTimestamp(pElem1, pElem2);
+    }
+    return pQuest1->m_bMainQuest ? 1 : -1;
 }
 
 // PC 0x00459B80
@@ -991,34 +1023,10 @@ int CJournal::QuestCompTimestamp(const void* pElem1, const void* pElem2)
     return nResult;
 }
 
-// PC 0x0045A1D0
-int CJournal::QuestCompImportance(const void* pElem1, const void* pElem2)
+// PC 0x0045AD10
+CTaskGroup* CQuest::AddNewTaskGroup()
 {
-    CQuest* pQuest1 = *(CQuest**)pElem1;
-    CQuest* pQuest2 = *(CQuest**)pElem2;
-
-    if (pQuest1->m_bMainQuest == pQuest2->m_bMainQuest)
-    {
-        return QuestCompTimestamp(pElem1, pElem2);
-    }
-    return pQuest1->m_bMainQuest ? 1 : -1;
-}
-
-// PC 0x0045ABE0
-void CJournal::Sort(int nSortType)
-{
-    m_lstSortedQuests.RemoveAll();
-    for (int nIndex = 0; nIndex < m_lstQuests.GetSize(); nIndex++)
-    {
-        m_lstSortedQuests.Add(m_lstQuests[nIndex]);
-    }
-
-    if (nSortType == CJOURNAL_SORT_IMPORTANCE)
-    {
-        qsort(&m_lstSortedQuests[0], m_lstQuests.GetSize(), sizeof(CQuest*), QuestCompImportance);
-    }
-    else if (nSortType == CJOURNAL_SORT_TIMESTAMP)
-    {
-        qsort(&m_lstSortedQuests[0], m_lstQuests.GetSize(), sizeof(CQuest*), QuestCompTimestamp);
-    }
+    CTaskGroup* pTaskGroup = new CTaskGroup();
+    m_lstTaskGroups.Add(pTaskGroup);
+    return pTaskGroup;
 }

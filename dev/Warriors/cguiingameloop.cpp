@@ -79,6 +79,319 @@ static CInGameLoopTab g_TabButtons[INGAMELOOP_NUM_TABS] =
 
 int CPanelInGameLoop::m_iCurrentTab;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x0052CBA0
 CPanelInGameLoop::CPanelInGameLoop(CManagerWarriors* pManager)
     : CGuiPanel(pManager),
@@ -118,16 +431,6 @@ CPanelInGameLoop::~CPanelInGameLoop()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0052CF60
 void CPanelInGameLoop::CreatePanel()
 {
@@ -189,37 +492,89 @@ void CPanelInGameLoop::CreatePanel()
     CheckJournalTab();
     m_pManager->AsWarriorsManager()->NewPanel(PANEL_HELP_BAR, 0);
 }
-//
-//
 
-// PC 0x0052D2A0
-void CPanelInGameLoop::Update(float fElapsed)
+// PC 0x0052C610
+CGuiObject* CPanelInGameLoop::HitCheckMouse(int nX, int nY)
 {
-    if (m_bWaitingForFade && m_pManager->AsWarriorsManager()->IsFadeDone())
+    CGuiObject* pObject = CGuiPanel::HitCheckMouse(nX, nY);
+    if (pObject == NULL && GetCurrentPage() != NULL)
     {
-        m_cRimLoader.CompleteLoad();
-        m_pManager->AsWarriorsManager()->SetFade(TRUE, 0.5f, 0.5f, Vector(0.0f, 0.0f, 0.0f));
-        m_bStopsGameDrawing = TRUE;
-        SetVisible(m_bVisible);
-        CreatePanel();
-        CreateCurrentPage();
+        return GetCurrentPage()->HitCheckMouse(nX, nY);
+    }
+    return pObject;
+}
 
-        if (g_TabButtons[m_iCurrentTab].m_nPanel == PANEL_WORLD_MAP)
+// PC 0x0052C660
+void CPanelInGameLoop::OnMouseMove(CGuiControl* pControl, long nParam)
+{
+    if (!m_bLocked && pControl != NULL && pControl != &m_abtnTabs[m_nSelectedTab])
+    {
+        int nNumTabs = g_nNumTabButtons;
+        m_nSelectedTab = -1;
+        for (int nTab = 0; nTab < nNumTabs; nTab++)
         {
-            CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-            CPanelWorldMap* pWorldMap = (CPanelWorldMap*)pManager->GetPanel(PANEL_WORLD_MAP);
-            if (m_sWorldMapArea.GetLength() > 0 && pWorldMap != NULL)
+            if (pControl == &m_abtnTabs[nTab])
             {
-                pWorldMap->SetToArea(m_sWorldMapArea);
-                pWorldMap->ShowWorldMap();
-                m_bLocked = TRUE;
+                m_nSelectedTab = nTab;
+                break;
             }
         }
 
-        m_bWaitingForFade = FALSE;
-        if (m_bLocked)
+        if (m_nSelectedTab < 0)
         {
-            LockCurrentPage(TRUE);
+            m_nSelectedTab = m_iCurrentTab;
+        }
+        else
+        {
+            SetActiveControl(g_TabButtons[m_nSelectedTab].m_pLabel, FALSE);
+            MoveAndShowTabName(m_nSelectedTab);
+            m_fScrollTime = 0.0f;
+            CheckIfScrollingIsNeeded();
+        }
+    }
+}
+
+// PC 0x0052C760
+void CPanelInGameLoop::Draw(float fElapsed)
+{
+    if (!m_bWaitingForFade)
+    {
+        CGuiPanel::Draw(fElapsed);
+
+        if (m_nExitState != m_nDefaultExitState)
+        {
+            if (m_fScrollTime >= INGAMELOOP_SCROLL_STARTED)
+            {
+                m_fScrollTime += fElapsed;
+                if (m_fScrollTime >= INGAMELOOP_SCROLL_TIME)
+                {
+                    m_nSelectedTab = (m_nSelectedTab + 1) % g_nNumTabButtons;
+                    SetActiveControl(g_TabButtons[m_nSelectedTab].m_pLabel, FALSE);
+                    MoveAndShowTabName(m_nSelectedTab);
+                    m_fScrollTime = INGAMELOOP_SCROLL_STARTED;
+                }
+            }
+
+            if (m_fScrollTime <= -INGAMELOOP_SCROLL_STARTED)
+            {
+                m_fScrollTime -= fElapsed;
+                if (fabs(m_fScrollTime) >= INGAMELOOP_SCROLL_TIME)
+                {
+                    m_nSelectedTab = (m_nSelectedTab - 1 + g_nNumTabButtons) % g_nNumTabButtons;
+                    SetActiveControl(g_TabButtons[m_nSelectedTab].m_pLabel, FALSE);
+                    MoveAndShowTabName(m_nSelectedTab);
+                    m_fScrollTime = -INGAMELOOP_SCROLL_STARTED;
+                }
+            }
+
+            if (m_fScrollDelay > 0.0f)
+            {
+                m_fScrollDelay -= fElapsed;
+                if (m_fScrollDelay <= 0.0f)
+                {
+                    CheckIfScrollingIsNeeded();
+                }
+            }
         }
     }
 }
@@ -234,361 +589,6 @@ void CPanelInGameLoop::OnBackButton(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0052B990
 void CPanelInGameLoop::CreateCurrentPage()
 {
@@ -708,6 +708,12 @@ void CPanelInGameLoop::CreateCurrentPage()
     SetActiveControl(g_TabButtons[m_iCurrentTab].m_pLabel, FALSE);
 }
 
+// PC 0x0052C8C0
+void CPanelInGameLoop::Shutdown()
+{
+    DestroyPage(m_iCurrentTab);
+}
+
 //
 //
 //
@@ -764,13 +770,7 @@ void CPanelInGameLoop::CreateCurrentPage()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x0052BE60
 void CPanelInGameLoop::DestroyPage(int nTab)
 {
@@ -874,6 +874,60 @@ void CPanelInGameLoop::CheckIfScrollingIsNeeded()
     }
 }
 
+// PC 0x0052C8D0
+void CPanelInGameLoop::OnLeftTrigger(CGuiControl* pControl, long nParam)
+{
+    if (!m_bLocked && m_fScrollTime != INGAMELOOP_TRIGGER_SCROLL)
+    {
+        if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && g_MouseState->lZ == 0)
+        {
+            m_nSelectedTab = (m_nSelectedTab - 1 + g_nNumTabButtons) % g_nNumTabButtons;
+            SetActiveControl(g_TabButtons[m_nSelectedTab].m_pLabel, FALSE);
+            MoveAndShowTabName(m_nSelectedTab);
+            m_fScrollDelay = 0.0f;
+            m_fScrollTime = -INGAMELOOP_TRIGGER_SCROLL;
+            CheckIfScrollingIsNeeded();
+        }
+        else
+        {
+            m_fScrollTime = 0.0f;
+        }
+
+        CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+        if (pManager->GetPanel(PANEL_CONFIRMATION) != NULL)
+        {
+            m_fScrollTime = 0.0f;
+        }
+    }
+}
+
+// PC 0x0052C9A0
+void CPanelInGameLoop::OnRightTrigger(CGuiControl* pControl, long nParam)
+{
+    if (!m_bLocked && m_fScrollTime != -INGAMELOOP_TRIGGER_SCROLL)
+    {
+        if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && g_MouseState->lZ == 0)
+        {
+            m_nSelectedTab = (m_nSelectedTab + 1 + g_nNumTabButtons) % g_nNumTabButtons;
+            SetActiveControl(g_TabButtons[m_nSelectedTab].m_pLabel, FALSE);
+            MoveAndShowTabName(m_nSelectedTab);
+            m_fScrollDelay = 0.0f;
+            m_fScrollTime = INGAMELOOP_TRIGGER_SCROLL;
+            CheckIfScrollingIsNeeded();
+        }
+        else
+        {
+            m_fScrollTime = 0.0f;
+        }
+
+        CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+        if (pManager->GetPanel(PANEL_CONFIRMATION) != NULL)
+        {
+            m_fScrollTime = 0.0f;
+        }
+    }
+}
+
 // PC 0x0052C360
 void CPanelInGameLoop::MoveAndShowTabName(int nTab)
 {
@@ -882,6 +936,37 @@ void CPanelInGameLoop::MoveAndShowTabName(int nTab)
         g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
         m_lblTabName.m_cText.m_cParams.SetStrRef(g_TabButtons[nTab].m_nStrRef);
     }
+}
+
+// PC 0x0052CA70
+void CPanelInGameLoop::SetActivePage(ePanelTypes nPanel)
+{
+    int nPage = -1;
+    for (int nTab = 0; nTab < g_nNumTabButtons; nTab++)
+    {
+        if (g_TabButtons[nTab].m_nPanel == nPanel)
+        {
+            nPage = nTab;
+            break;
+        }
+    }
+
+    if (m_bWaitingForFade)
+    {
+        m_iCurrentTab = nPage;
+    }
+    else if (nPage >= 0 && nPage != m_iCurrentTab)
+    {
+        DestroyPage(m_iCurrentTab);
+        m_iCurrentTab = nPage;
+        CreateCurrentPage();
+        SetActiveControl(g_TabButtons[m_iCurrentTab].m_pLabel, FALSE);
+        if (m_bLocked)
+        {
+            LockCurrentPage(m_bLocked);
+        }
+    }
+    m_nSelectedTab = m_iCurrentTab;
 }
 
 // PC 0x0052C3B0
@@ -983,179 +1068,34 @@ void CPanelInGameLoop::SetUpJournalPulse()
     }
 }
 
-// PC 0x0052C610
-CGuiObject* CPanelInGameLoop::HitCheckMouse(int nX, int nY)
+// PC 0x0052D2A0
+void CPanelInGameLoop::Update(float fElapsed)
 {
-    CGuiObject* pObject = CGuiPanel::HitCheckMouse(nX, nY);
-    if (pObject == NULL && GetCurrentPage() != NULL)
+    if (m_bWaitingForFade && m_pManager->AsWarriorsManager()->IsFadeDone())
     {
-        return GetCurrentPage()->HitCheckMouse(nX, nY);
-    }
-    return pObject;
-}
-
-// PC 0x0052C660
-void CPanelInGameLoop::OnMouseMove(CGuiControl* pControl, long nParam)
-{
-    if (!m_bLocked && pControl != NULL && pControl != &m_abtnTabs[m_nSelectedTab])
-    {
-        int nNumTabs = g_nNumTabButtons;
-        m_nSelectedTab = -1;
-        for (int nTab = 0; nTab < nNumTabs; nTab++)
-        {
-            if (pControl == &m_abtnTabs[nTab])
-            {
-                m_nSelectedTab = nTab;
-                break;
-            }
-        }
-
-        if (m_nSelectedTab < 0)
-        {
-            m_nSelectedTab = m_iCurrentTab;
-        }
-        else
-        {
-            SetActiveControl(g_TabButtons[m_nSelectedTab].m_pLabel, FALSE);
-            MoveAndShowTabName(m_nSelectedTab);
-            m_fScrollTime = 0.0f;
-            CheckIfScrollingIsNeeded();
-        }
-    }
-}
-
-// PC 0x0052C760
-void CPanelInGameLoop::Draw(float fElapsed)
-{
-    if (!m_bWaitingForFade)
-    {
-        CGuiPanel::Draw(fElapsed);
-
-        if (m_nExitState != m_nDefaultExitState)
-        {
-            if (m_fScrollTime >= INGAMELOOP_SCROLL_STARTED)
-            {
-                m_fScrollTime += fElapsed;
-                if (m_fScrollTime >= INGAMELOOP_SCROLL_TIME)
-                {
-                    m_nSelectedTab = (m_nSelectedTab + 1) % g_nNumTabButtons;
-                    SetActiveControl(g_TabButtons[m_nSelectedTab].m_pLabel, FALSE);
-                    MoveAndShowTabName(m_nSelectedTab);
-                    m_fScrollTime = INGAMELOOP_SCROLL_STARTED;
-                }
-            }
-
-            if (m_fScrollTime <= -INGAMELOOP_SCROLL_STARTED)
-            {
-                m_fScrollTime -= fElapsed;
-                if (fabs(m_fScrollTime) >= INGAMELOOP_SCROLL_TIME)
-                {
-                    m_nSelectedTab = (m_nSelectedTab - 1 + g_nNumTabButtons) % g_nNumTabButtons;
-                    SetActiveControl(g_TabButtons[m_nSelectedTab].m_pLabel, FALSE);
-                    MoveAndShowTabName(m_nSelectedTab);
-                    m_fScrollTime = -INGAMELOOP_SCROLL_STARTED;
-                }
-            }
-
-            if (m_fScrollDelay > 0.0f)
-            {
-                m_fScrollDelay -= fElapsed;
-                if (m_fScrollDelay <= 0.0f)
-                {
-                    CheckIfScrollingIsNeeded();
-                }
-            }
-        }
-    }
-}
-
-// PC 0x0052C8C0
-void CPanelInGameLoop::Shutdown()
-{
-    DestroyPage(m_iCurrentTab);
-}
-
-// PC 0x0052C8D0
-void CPanelInGameLoop::OnLeftTrigger(CGuiControl* pControl, long nParam)
-{
-    if (!m_bLocked && m_fScrollTime != INGAMELOOP_TRIGGER_SCROLL)
-    {
-        if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && g_MouseState->lZ == 0)
-        {
-            m_nSelectedTab = (m_nSelectedTab - 1 + g_nNumTabButtons) % g_nNumTabButtons;
-            SetActiveControl(g_TabButtons[m_nSelectedTab].m_pLabel, FALSE);
-            MoveAndShowTabName(m_nSelectedTab);
-            m_fScrollDelay = 0.0f;
-            m_fScrollTime = -INGAMELOOP_TRIGGER_SCROLL;
-            CheckIfScrollingIsNeeded();
-        }
-        else
-        {
-            m_fScrollTime = 0.0f;
-        }
-
-        CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-        if (pManager->GetPanel(PANEL_CONFIRMATION) != NULL)
-        {
-            m_fScrollTime = 0.0f;
-        }
-    }
-}
-
-// PC 0x0052C9A0
-void CPanelInGameLoop::OnRightTrigger(CGuiControl* pControl, long nParam)
-{
-    if (!m_bLocked && m_fScrollTime != -INGAMELOOP_TRIGGER_SCROLL)
-    {
-        if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && g_MouseState->lZ == 0)
-        {
-            m_nSelectedTab = (m_nSelectedTab + 1 + g_nNumTabButtons) % g_nNumTabButtons;
-            SetActiveControl(g_TabButtons[m_nSelectedTab].m_pLabel, FALSE);
-            MoveAndShowTabName(m_nSelectedTab);
-            m_fScrollDelay = 0.0f;
-            m_fScrollTime = INGAMELOOP_TRIGGER_SCROLL;
-            CheckIfScrollingIsNeeded();
-        }
-        else
-        {
-            m_fScrollTime = 0.0f;
-        }
-
-        CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-        if (pManager->GetPanel(PANEL_CONFIRMATION) != NULL)
-        {
-            m_fScrollTime = 0.0f;
-        }
-    }
-}
-
-// PC 0x0052CA70
-void CPanelInGameLoop::SetActivePage(ePanelTypes nPanel)
-{
-    int nPage = -1;
-    for (int nTab = 0; nTab < g_nNumTabButtons; nTab++)
-    {
-        if (g_TabButtons[nTab].m_nPanel == nPanel)
-        {
-            nPage = nTab;
-            break;
-        }
-    }
-
-    if (m_bWaitingForFade)
-    {
-        m_iCurrentTab = nPage;
-    }
-    else if (nPage >= 0 && nPage != m_iCurrentTab)
-    {
-        DestroyPage(m_iCurrentTab);
-        m_iCurrentTab = nPage;
+        m_cRimLoader.CompleteLoad();
+        m_pManager->AsWarriorsManager()->SetFade(TRUE, 0.5f, 0.5f, Vector(0.0f, 0.0f, 0.0f));
+        m_bStopsGameDrawing = TRUE;
+        SetVisible(m_bVisible);
+        CreatePanel();
         CreateCurrentPage();
-        SetActiveControl(g_TabButtons[m_iCurrentTab].m_pLabel, FALSE);
+
+        if (g_TabButtons[m_iCurrentTab].m_nPanel == PANEL_WORLD_MAP)
+        {
+            CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+            CPanelWorldMap* pWorldMap = (CPanelWorldMap*)pManager->GetPanel(PANEL_WORLD_MAP);
+            if (m_sWorldMapArea.GetLength() > 0 && pWorldMap != NULL)
+            {
+                pWorldMap->SetToArea(m_sWorldMapArea);
+                pWorldMap->ShowWorldMap();
+                m_bLocked = TRUE;
+            }
+        }
+
+        m_bWaitingForFade = FALSE;
         if (m_bLocked)
         {
-            LockCurrentPage(m_bLocked);
+            LockCurrentPage(TRUE);
         }
     }
-    m_nSelectedTab = m_iCurrentTab;
 }

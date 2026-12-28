@@ -10,10 +10,97 @@
 #include "cplayercreature.h"
 #include "cstyledescriptor.h"
 
+// PC 0x00532A50
+CPanelMappingCross::CPanelMappingCross(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    StartLoadFromLayout("stylemap");
+    InitControl(m_lblTitle, "lTitle", TRUE);
+    InitControl(m_lblUp, "LabelUp", TRUE);
+    InitControl(m_lblDown, "LabelDown", TRUE);
+    InitControl(m_lblLeft, "LabelLeft", TRUE);
+    InitControl(m_lblRight, "LabelRight", TRUE);
+    InitControl(m_lblNameUp, "LabelNameUp", TRUE);
+    InitControl(m_lblNameDown, "LabelNameDown", TRUE);
+    InitControl(m_lblNameRight, "LabelNameRight", TRUE);
+    InitControl(m_lblNameLeft, "LabelNameLeft", TRUE);
+    InitControl(m_lblA, "LabelA", TRUE);
+    InitControl(m_lblAText, "LabelAText", TRUE);
+    InitControl(m_lblB, "LabelB", TRUE);
+    InitControl(m_lblBText, "LabelBText", TRUE);
+    InitControl(m_lblB, "LabelDPad", TRUE);
+    InitControl(m_lblBText, "LabelDPadText", TRUE);
+    InitControl(m_lblInstructions, "lInstructions", TRUE);
+    InitControl(m_lblStyleLvlT, "lStyleLvlT", TRUE);
+    InitControl(m_lblStyleLvlB, "lStyleLvlB", TRUE);
+    InitControl(m_lblStyleLvlR, "lStyleLvlR", TRUE);
+    InitControl(m_lblStyleLvlL, "lStyleLvlL", TRUE);
+    InitControl(m_lblCross, "LabelCross", TRUE);
+    InitControl(m_lbStyles, "ListBoxStyles", TRUE);
+    InitControl(m_lblReplace, "lReplace", TRUE);
+    InitControl(m_lblReplaceName, "lReplaceName", TRUE);
+    InitControl(m_lblReplaceLevel, "lReplaceLevel", TRUE);
+    InitControl(m_lblTo, "lTo", TRUE);
+    InitControl(m_lblToName, "lToName", TRUE);
+    InitControl(m_lblToLevel, "lToLevel", TRUE);
+    AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMappingCross::OnAction);
+    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelMappingCross::OnBackButton);
+    AddEvent(GUIEVENT_CANCEL, this, (PFNGUIEVENT)&CPanelMappingCross::OnBackButton);
+    AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelMappingCross::OnDown);
+    AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelMappingCross::OnUp);
+    AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelMappingCross::OnLeft);
+    AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelMappingCross::OnRight);
+    StopLoadFromLayout();
+    SetupIcons();
+    SetActiveControl(&m_lblCross, FALSE);
+    m_nSlot = MAPPINGCROSS_NO_SLOT;
+    m_lbStyles.SetEnabledFlag(FALSE);
+}
+
 // PC 0x00531D20
 CPanelMappingCross::~CPanelMappingCross()
 {
     g_pAppBase->GetGuiManager()->GetCombatStyleSelector()->SetupIcons(TRUE);
+}
+
+// PC 0x00532830
+void CPanelMappingCross::OnLeft(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == -1)
+    {
+        m_nSlot = MAPPINGCROSS_LEFT;
+        Hilight(MAPPINGCROSS_LEFT, TRUE);
+    }
+}
+
+// PC 0x00532860
+void CPanelMappingCross::OnRight(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == -1)
+    {
+        m_nSlot = MAPPINGCROSS_RIGHT;
+        Hilight(MAPPINGCROSS_RIGHT, TRUE);
+    }
+}
+
+// PC 0x00532890
+void CPanelMappingCross::OnUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == -1)
+    {
+        m_nSlot = MAPPINGCROSS_UP;
+        Hilight(MAPPINGCROSS_UP, TRUE);
+    }
+}
+
+// PC 0x005328C0
+void CPanelMappingCross::OnDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == -1)
+    {
+        m_nSlot = MAPPINGCROSS_DOWN;
+        Hilight(MAPPINGCROSS_DOWN, TRUE);
+    }
 }
 
 // PC 0x00531F70
@@ -32,37 +119,46 @@ void CPanelMappingCross::OnBackButton(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00531FC0
-void CPanelMappingCross::SetDefaultData()
+// PC 0x005328F0
+void CPanelMappingCross::OnAction(CGuiControl* pControl, long nParam)
 {
-    m_lblUp.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_UP].m_sIcon, 0);
-    m_lblNameUp.m_cText.m_cParams.SetStrRef(m_aInfo[MAPPINGCROSS_UP].m_nNameStrRef);
-    m_lblStyleLvlT.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_UP].m_sLevelIcon, 0);
-    m_lblDown.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_DOWN].m_sIcon, 0);
-    m_lblNameDown.m_cText.m_cParams.SetStrRef(m_aInfo[MAPPINGCROSS_DOWN].m_nNameStrRef);
-    m_lblStyleLvlB.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_DOWN].m_sLevelIcon, 0);
-    m_lblLeft.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_LEFT].m_sIcon, 0);
-    m_lblNameLeft.m_cText.m_cParams.SetStrRef(m_aInfo[MAPPINGCROSS_LEFT].m_nNameStrRef);
-    m_lblStyleLvlL.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_LEFT].m_sLevelIcon, 0);
-    m_lblRight.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_RIGHT].m_sIcon, 0);
-    m_lblNameRight.m_cText.m_cParams.SetStrRef(m_aInfo[MAPPINGCROSS_RIGHT].m_nNameStrRef);
-    m_lblStyleLvlR.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_RIGHT].m_sLevelIcon, 0);
-}
-
-// PC 0x00532130
-ePanelTypes CPanelMappingCross::GetPanelEnum()
-{
-    return PANEL_PC_STYLE_MAP;
-}
-
-// PC 0x00532180
-CStyleMapInfo::CStyleMapInfo()
-{
-    m_nStyle = -1;
-    m_nNameStrRef = 0;
-    m_sIcon = "";
-    m_nLevel = 0;
-    m_sLevelIcon = "";
+    if (nParam > 0 && m_nSlot != MAPPINGCROSS_NO_SLOT)
+    {
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        if (pPlayer != NULL)
+        {
+            int nMapped = pPlayer->m_cStyleMapping.m_anStyle[m_nSlot];
+            if (nMapped != -1 && nMapped != m_cCurrent.m_nStyle)
+            {
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                pConfirmation->SetTextLabel(4241);
+                pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMappingCross::OnMappingReplaceConfirmation);
+                pConfirmation->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMappingCross::OnMappingReplaceConfirmation);
+            }
+            else
+            {
+                CPanelStyle* pStylePanel = (CPanelStyle*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE);
+                pStylePanel->MapCurrentStyle(m_nSlot);
+                CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
+                pManager->DeletePanel(GetPanelEnum());
+                pManager = g_pAppBase->GetGuiManager();
+                if (pManager->m_pPanel96 != NULL)
+                {
+                    pManager->m_pPanel96->SetToBeDeleted(FALSE);
+                    pManager->m_pPanel96 = NULL;
+                }
+                SetupIcons();
+            }
+        }
+    }
+    else if (m_nSlot == MAPPINGCROSS_NO_SLOT)
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        pConfirmation->SetTextLabel(72175);
+        pConfirmation->HideCancelButton(TRUE);
+    }
 }
 
 // PC 0x00532220
@@ -124,6 +220,29 @@ void CPanelMappingCross::Hilight(int nDirection, BOOL bShowReplace)
         sCross = "ui_ex_cbase";
     }
     m_lblCross.m_cBorder.m_cParams.SetFillImage(sCross, 0);
+}
+
+// PC 0x00531FC0
+void CPanelMappingCross::SetDefaultData()
+{
+    m_lblUp.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_UP].m_sIcon, 0);
+    m_lblNameUp.m_cText.m_cParams.SetStrRef(m_aInfo[MAPPINGCROSS_UP].m_nNameStrRef);
+    m_lblStyleLvlT.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_UP].m_sLevelIcon, 0);
+    m_lblDown.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_DOWN].m_sIcon, 0);
+    m_lblNameDown.m_cText.m_cParams.SetStrRef(m_aInfo[MAPPINGCROSS_DOWN].m_nNameStrRef);
+    m_lblStyleLvlB.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_DOWN].m_sLevelIcon, 0);
+    m_lblLeft.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_LEFT].m_sIcon, 0);
+    m_lblNameLeft.m_cText.m_cParams.SetStrRef(m_aInfo[MAPPINGCROSS_LEFT].m_nNameStrRef);
+    m_lblStyleLvlL.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_LEFT].m_sLevelIcon, 0);
+    m_lblRight.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_RIGHT].m_sIcon, 0);
+    m_lblNameRight.m_cText.m_cParams.SetStrRef(m_aInfo[MAPPINGCROSS_RIGHT].m_nNameStrRef);
+    m_lblStyleLvlR.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_RIGHT].m_sLevelIcon, 0);
+}
+
+// PC 0x00532130
+ePanelTypes CPanelMappingCross::GetPanelEnum()
+{
+    return PANEL_PC_STYLE_MAP;
 }
 
 // PC 0x00532530
@@ -205,131 +324,12 @@ void CPanelMappingCross::OnMappingReplaceConfirmation(CGuiControl* pControl, lon
     }
 }
 
-// PC 0x00532830
-void CPanelMappingCross::OnLeft(CGuiControl* pControl, long nParam)
+// PC 0x00532180
+CStyleMapInfo::CStyleMapInfo()
 {
-    if (nParam == 1 || nParam == -1)
-    {
-        m_nSlot = MAPPINGCROSS_LEFT;
-        Hilight(MAPPINGCROSS_LEFT, TRUE);
-    }
-}
-
-// PC 0x00532860
-void CPanelMappingCross::OnRight(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == -1)
-    {
-        m_nSlot = MAPPINGCROSS_RIGHT;
-        Hilight(MAPPINGCROSS_RIGHT, TRUE);
-    }
-}
-
-// PC 0x00532890
-void CPanelMappingCross::OnUp(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == -1)
-    {
-        m_nSlot = MAPPINGCROSS_UP;
-        Hilight(MAPPINGCROSS_UP, TRUE);
-    }
-}
-
-// PC 0x005328C0
-void CPanelMappingCross::OnDown(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == -1)
-    {
-        m_nSlot = MAPPINGCROSS_DOWN;
-        Hilight(MAPPINGCROSS_DOWN, TRUE);
-    }
-}
-
-// PC 0x005328F0
-void CPanelMappingCross::OnAction(CGuiControl* pControl, long nParam)
-{
-    if (nParam > 0 && m_nSlot != MAPPINGCROSS_NO_SLOT)
-    {
-        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if (pPlayer != NULL)
-        {
-            int nMapped = pPlayer->m_cStyleMapping.m_anStyle[m_nSlot];
-            if (nMapped != -1 && nMapped != m_cCurrent.m_nStyle)
-            {
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-                pConfirmation->SetTextLabel(4241);
-                pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMappingCross::OnMappingReplaceConfirmation);
-                pConfirmation->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMappingCross::OnMappingReplaceConfirmation);
-            }
-            else
-            {
-                CPanelStyle* pStylePanel = (CPanelStyle*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE);
-                pStylePanel->MapCurrentStyle(m_nSlot);
-                CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
-                pManager->DeletePanel(GetPanelEnum());
-                pManager = g_pAppBase->GetGuiManager();
-                if (pManager->m_pPanel96 != NULL)
-                {
-                    pManager->m_pPanel96->SetToBeDeleted(FALSE);
-                    pManager->m_pPanel96 = NULL;
-                }
-                SetupIcons();
-            }
-        }
-    }
-    else if (m_nSlot == MAPPINGCROSS_NO_SLOT)
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-        pConfirmation->SetTextLabel(72175);
-        pConfirmation->HideCancelButton(TRUE);
-    }
-}
-
-// PC 0x00532A50
-CPanelMappingCross::CPanelMappingCross(CManagerWarriors* pManager)
-    : CGuiPanel(pManager)
-{
-    StartLoadFromLayout("stylemap");
-    InitControl(m_lblTitle, "lTitle", TRUE);
-    InitControl(m_lblUp, "LabelUp", TRUE);
-    InitControl(m_lblDown, "LabelDown", TRUE);
-    InitControl(m_lblLeft, "LabelLeft", TRUE);
-    InitControl(m_lblRight, "LabelRight", TRUE);
-    InitControl(m_lblNameUp, "LabelNameUp", TRUE);
-    InitControl(m_lblNameDown, "LabelNameDown", TRUE);
-    InitControl(m_lblNameRight, "LabelNameRight", TRUE);
-    InitControl(m_lblNameLeft, "LabelNameLeft", TRUE);
-    InitControl(m_lblA, "LabelA", TRUE);
-    InitControl(m_lblAText, "LabelAText", TRUE);
-    InitControl(m_lblB, "LabelB", TRUE);
-    InitControl(m_lblBText, "LabelBText", TRUE);
-    InitControl(m_lblB, "LabelDPad", TRUE);
-    InitControl(m_lblBText, "LabelDPadText", TRUE);
-    InitControl(m_lblInstructions, "lInstructions", TRUE);
-    InitControl(m_lblStyleLvlT, "lStyleLvlT", TRUE);
-    InitControl(m_lblStyleLvlB, "lStyleLvlB", TRUE);
-    InitControl(m_lblStyleLvlR, "lStyleLvlR", TRUE);
-    InitControl(m_lblStyleLvlL, "lStyleLvlL", TRUE);
-    InitControl(m_lblCross, "LabelCross", TRUE);
-    InitControl(m_lbStyles, "ListBoxStyles", TRUE);
-    InitControl(m_lblReplace, "lReplace", TRUE);
-    InitControl(m_lblReplaceName, "lReplaceName", TRUE);
-    InitControl(m_lblReplaceLevel, "lReplaceLevel", TRUE);
-    InitControl(m_lblTo, "lTo", TRUE);
-    InitControl(m_lblToName, "lToName", TRUE);
-    InitControl(m_lblToLevel, "lToLevel", TRUE);
-    AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMappingCross::OnAction);
-    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelMappingCross::OnBackButton);
-    AddEvent(GUIEVENT_CANCEL, this, (PFNGUIEVENT)&CPanelMappingCross::OnBackButton);
-    AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelMappingCross::OnDown);
-    AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelMappingCross::OnUp);
-    AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelMappingCross::OnLeft);
-    AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelMappingCross::OnRight);
-    StopLoadFromLayout();
-    SetupIcons();
-    SetActiveControl(&m_lblCross, FALSE);
-    m_nSlot = MAPPINGCROSS_NO_SLOT;
-    m_lbStyles.SetEnabledFlag(FALSE);
+    m_nStyle = -1;
+    m_nNameStrRef = 0;
+    m_sIcon = "";
+    m_nLevel = 0;
+    m_sLevelIcon = "";
 }

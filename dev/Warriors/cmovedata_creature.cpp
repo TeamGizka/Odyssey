@@ -42,6 +42,250 @@ int g_nLastCombatMoveDirection = -1;
 float g_fTimeInCombatDirectionForward = 0.2f;
 float g_fLastEightWayAngle;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x0045BFD0
 CMoveDataCreature::CMoveDataCreature(CCreature* pCreature)
     : CMoveData(NULL)
@@ -88,613 +332,6 @@ CMoveDataCreature::CMoveDataCreature(CCreature* pCreature)
     }
     m_vInputDirection = Vector(0.0f, 0.0f, 0.0f);
     m_bValid = bValid;
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x0045C190
-void CMoveDataCreature::GetCombatMovementDirection(Vector vOrientation, Vector vMovement, float* pfAngle, int* pnDirection)
-{
-    float fDirection;
-    int nDirection;
-
-    vOrientation.Normalize();
-    vMovement.Normalize();
-    float fAngle = radiandifference_fast(vOrientation, vMovement) * RAD_TO_DEG;
-    if (cross_z(vOrientation, vMovement) > 0.0f)
-    {
-        fAngle = 360.0f - fAngle;
-    }
-    if (fAngle >= 337.5f || fAngle < 22.5f)
-    {
-        fDirection = 0.0f;
-        nDirection = COMBAT_DIRECTION_FORWARD;
-    }
-    else if (fAngle >= 247.5f && fAngle < 292.5f)
-    {
-        fDirection = 270.0f;
-        nDirection = COMBAT_DIRECTION_LEFT;
-    }
-    else if (fAngle >= 157.5f && fAngle < 202.5f)
-    {
-        fDirection = 180.0f;
-        nDirection = COMBAT_DIRECTION_BACK;
-    }
-    else if (fAngle >= 67.5f && fAngle < 112.5f)
-    {
-        fDirection = 90.0f;
-        nDirection = COMBAT_DIRECTION_RIGHT;
-    }
-    else if (fAngle >= 22.5f && fAngle < 67.5f)
-    {
-        fDirection = 45.0f;
-        nDirection = COMBAT_DIRECTION_FORWARD_RIGHT;
-    }
-    else if (fAngle >= 292.5f && fAngle < 337.5f)
-    {
-        fDirection = 315.0f;
-        nDirection = COMBAT_DIRECTION_FORWARD_LEFT;
-    }
-    else if (fAngle >= 112.5f && fAngle < 157.5f)
-    {
-        fDirection = 135.0f;
-        nDirection = COMBAT_DIRECTION_BACK_RIGHT;
-    }
-    else if (fAngle >= 202.5f && fAngle < 247.5f)
-    {
-        fDirection = 225.0f;
-        nDirection = COMBAT_DIRECTION_BACK_LEFT;
-    }
-    else
-    {
-        EXOASSERTMSG(FALSE, "Error in CMoveDataCreature::GetCombatMovementDirection.  mpeters");
-        fDirection = 0.0f;
-        nDirection = COMBAT_DIRECTION_FORWARD;
-    }
-    if (pnDirection)
-    {
-        *pnDirection = nDirection;
-    }
-    if (pfAngle)
-    {
-        *pfAngle = fDirection;
-    }
-}
-
-// PC 0x0045C3A0
-BOOL CMoveDataCreature::UseTurnAnim()
-{
-    BOOL bTurning = FALSE;
-
-    if (radiandifference_fast(GetOrientation(), GetDesiredOrientation()) > HALF_PI)
-    {
-        unsigned short nAnimation;
-        m_pCreature->SetStatus(STATUS_SCRIPTED_MOVE_HOLD, FALSE, -1, 2.0f);
-        float fRunSpeed = m_pCreature->GetAppearance()->GetCombatRunSpeed();
-        if (magnitude(m_vVelocity) > fRunSpeed)
-        {
-            nAnimation = ANIMATION_RUN_TURN;
-        }
-        else
-        {
-            float fDesiredRunSpeed = m_pCreature->GetAppearance()->GetCombatRunSpeed();
-            if (magnitude(m_vDesiredVelocity) >= fDesiredRunSpeed)
-            {
-                nAnimation = ANIMATION_RUN_START_TURN;
-            }
-            else if (cross(GetOrientation(), GetDesiredOrientation()).m_fZ < 0.0f)
-            {
-                nAnimation = ANIMATION_TURN_RIGHT;
-            }
-            else
-            {
-                nAnimation = ANIMATION_TURN_LEFT;
-            }
-        }
-        bTurning = TRUE;
-        if (!m_pCreature->GetAnimBase()->IsAnimationPlaying(ANIMATION_TURN_RIGHT) && !m_pCreature->GetAnimBase()->IsAnimationPlaying(ANIMATION_TURN_LEFT) && !m_pCreature->GetAnimBase()->IsAnimationPlaying(ANIMATION_RUN_TURN) && !m_pCreature->GetAnimBase()->IsAnimationPlaying(ANIMATION_RUN_START_TURN))
-        {
-            bTurning = m_pCreature->m_cAnimationController.SetAnimation(nAnimation, 1.0f, FALSE, 0.0f, NULL);
-        }
-    }
-    return bTurning;
-}
-
-// PC 0x0045C580
-BOOL CMoveDataCreature::ShouldPreventJitter() const
-{
-    if (!m_pCreature)
-    {
-        return FALSE;
-    }
-    CPlayerCreature* pPlayer = m_pCreature->AsCPlayerCreature();
-    if (!pPlayer)
-    {
-        return FALSE;
-    }
-    return pPlayer->ShouldPreventJitter();
-}
-
-// PC 0x0045C5B0
-Vector CMoveDataCreature::GetJitterPreviousMovement() const
-{
-    if (!m_pCreature)
-    {
-        return Vector(0.0f, 0.0f, 0.0f);
-    }
-    CPlayerCreature* pPlayer = m_pCreature->AsCPlayerCreature();
-    if (!pPlayer)
-    {
-        return Vector(0.0f, 0.0f, 0.0f);
-    }
-    return pPlayer->GetJitterPreviousMovement();
-}
-
-// PC 0x0045C5F0
-Vector CMoveDataCreature::GetJitterPreviousDesiredMovement() const
-{
-    if (!m_pCreature)
-    {
-        return Vector(0.0f, 0.0f, 0.0f);
-    }
-    CPlayerCreature* pPlayer = m_pCreature->AsCPlayerCreature();
-    if (!pPlayer)
-    {
-        return Vector(0.0f, 0.0f, 0.0f);
-    }
-    return pPlayer->GetJitterPreviousDesiredMovement();
-}
-
-// PC 0x0045C630
-int CMoveDataCreature::GetJitterFrameCount() const
-{
-    if (!m_pCreature)
-    {
-        return 0;
-    }
-    CPlayerCreature* pPlayer = m_pCreature->AsCPlayerCreature();
-    if (!pPlayer)
-    {
-        return 0;
-    }
-    return pPlayer->GetJitterFrameCount();
-}
-
-// PC 0x0045C660
-void CMoveDataCreature::ClearJittering()
-{
-    if (m_pCreature)
-    {
-        CPlayerCreature* pPlayer = m_pCreature->AsCPlayerCreature();
-        if (pPlayer)
-        {
-            pPlayer->ClearJittering();
-        }
-    }
-}
-
-// PC 0x0045C690
-void CMoveDataCreature::SetJittering(const Vector& vMovement, const Vector& vDesiredMovement, int nFrameCount)
-{
-    if (m_pCreature)
-    {
-        CPlayerCreature* pPlayer = m_pCreature->AsCPlayerCreature();
-        if (pPlayer)
-        {
-            pPlayer->SetJittering(vMovement, vDesiredMovement, nFrameCount);
-        }
-    }
-}
-
-// PC 0x0045C6C0
-int CMoveDataCreature::GetBlockingMaterialMask()
-{
-    if (m_pCreature && m_pCreature->AsCPlayerCreature())
-    {
-        return MATERIAL_MASK_PLAYER;
-    }
-    return MATERIAL_MASK_WALKABLE;
-}
-
-// PC 0x0045C6F0
-int CMoveDataCreature::GetNonBlockingMaterialMask()
-{
-    if (m_pCreature && m_pCreature->AsCPlayerCreature())
-    {
-        return MATERIAL_MASK_NONBLOCKING_PLAYER;
-    }
-    return 0;
 }
 
 // PC 0x0045C720
@@ -846,8 +483,222 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
     }
 }
 
+// PC 0x0045C190
+void CMoveDataCreature::GetCombatMovementDirection(Vector vOrientation, Vector vMovement, float* pfAngle, int* pnDirection)
+{
+    float fDirection;
+    int nDirection;
+
+    vOrientation.Normalize();
+    vMovement.Normalize();
+    float fAngle = radiandifference_fast(vOrientation, vMovement) * RAD_TO_DEG;
+    if (cross_z(vOrientation, vMovement) > 0.0f)
+    {
+        fAngle = 360.0f - fAngle;
+    }
+    if (fAngle >= 337.5f || fAngle < 22.5f)
+    {
+        fDirection = 0.0f;
+        nDirection = COMBAT_DIRECTION_FORWARD;
+    }
+    else if (fAngle >= 247.5f && fAngle < 292.5f)
+    {
+        fDirection = 270.0f;
+        nDirection = COMBAT_DIRECTION_LEFT;
+    }
+    else if (fAngle >= 157.5f && fAngle < 202.5f)
+    {
+        fDirection = 180.0f;
+        nDirection = COMBAT_DIRECTION_BACK;
+    }
+    else if (fAngle >= 67.5f && fAngle < 112.5f)
+    {
+        fDirection = 90.0f;
+        nDirection = COMBAT_DIRECTION_RIGHT;
+    }
+    else if (fAngle >= 22.5f && fAngle < 67.5f)
+    {
+        fDirection = 45.0f;
+        nDirection = COMBAT_DIRECTION_FORWARD_RIGHT;
+    }
+    else if (fAngle >= 292.5f && fAngle < 337.5f)
+    {
+        fDirection = 315.0f;
+        nDirection = COMBAT_DIRECTION_FORWARD_LEFT;
+    }
+    else if (fAngle >= 112.5f && fAngle < 157.5f)
+    {
+        fDirection = 135.0f;
+        nDirection = COMBAT_DIRECTION_BACK_RIGHT;
+    }
+    else if (fAngle >= 202.5f && fAngle < 247.5f)
+    {
+        fDirection = 225.0f;
+        nDirection = COMBAT_DIRECTION_BACK_LEFT;
+    }
+    else
+    {
+        EXOASSERTMSG(FALSE, "Error in CMoveDataCreature::GetCombatMovementDirection.  mpeters");
+        fDirection = 0.0f;
+        nDirection = COMBAT_DIRECTION_FORWARD;
+    }
+    if (pnDirection)
+    {
+        *pnDirection = nDirection;
+    }
+    if (pfAngle)
+    {
+        *pfAngle = fDirection;
+    }
+}
+
 // PC 0x0045CE20
 BOOL CMoveDataCreature::UseOwnRules()
 {
     return UseTurnAnim() != FALSE;
+}
+
+// PC 0x0045C3A0
+BOOL CMoveDataCreature::UseTurnAnim()
+{
+    BOOL bTurning = FALSE;
+
+    if (radiandifference_fast(GetOrientation(), GetDesiredOrientation()) > HALF_PI)
+    {
+        unsigned short nAnimation;
+        m_pCreature->SetStatus(STATUS_SCRIPTED_MOVE_HOLD, FALSE, -1, 2.0f);
+        float fRunSpeed = m_pCreature->GetAppearance()->GetCombatRunSpeed();
+        if (magnitude(m_vVelocity) > fRunSpeed)
+        {
+            nAnimation = ANIMATION_RUN_TURN;
+        }
+        else
+        {
+            float fDesiredRunSpeed = m_pCreature->GetAppearance()->GetCombatRunSpeed();
+            if (magnitude(m_vDesiredVelocity) >= fDesiredRunSpeed)
+            {
+                nAnimation = ANIMATION_RUN_START_TURN;
+            }
+            else if (cross(GetOrientation(), GetDesiredOrientation()).m_fZ < 0.0f)
+            {
+                nAnimation = ANIMATION_TURN_RIGHT;
+            }
+            else
+            {
+                nAnimation = ANIMATION_TURN_LEFT;
+            }
+        }
+        bTurning = TRUE;
+        if (!m_pCreature->GetAnimBase()->IsAnimationPlaying(ANIMATION_TURN_RIGHT) && !m_pCreature->GetAnimBase()->IsAnimationPlaying(ANIMATION_TURN_LEFT) && !m_pCreature->GetAnimBase()->IsAnimationPlaying(ANIMATION_RUN_TURN) && !m_pCreature->GetAnimBase()->IsAnimationPlaying(ANIMATION_RUN_START_TURN))
+        {
+            bTurning = m_pCreature->m_cAnimationController.SetAnimation(nAnimation, 1.0f, FALSE, 0.0f, NULL);
+        }
+    }
+    return bTurning;
+}
+
+// PC 0x0045C580
+BOOL CMoveDataCreature::ShouldPreventJitter() const
+{
+    if (!m_pCreature)
+    {
+        return FALSE;
+    }
+    CPlayerCreature* pPlayer = m_pCreature->AsCPlayerCreature();
+    if (!pPlayer)
+    {
+        return FALSE;
+    }
+    return pPlayer->ShouldPreventJitter();
+}
+
+// PC 0x0045C5B0
+Vector CMoveDataCreature::GetJitterPreviousMovement() const
+{
+    if (!m_pCreature)
+    {
+        return Vector(0.0f, 0.0f, 0.0f);
+    }
+    CPlayerCreature* pPlayer = m_pCreature->AsCPlayerCreature();
+    if (!pPlayer)
+    {
+        return Vector(0.0f, 0.0f, 0.0f);
+    }
+    return pPlayer->GetJitterPreviousMovement();
+}
+
+// PC 0x0045C5F0
+Vector CMoveDataCreature::GetJitterPreviousDesiredMovement() const
+{
+    if (!m_pCreature)
+    {
+        return Vector(0.0f, 0.0f, 0.0f);
+    }
+    CPlayerCreature* pPlayer = m_pCreature->AsCPlayerCreature();
+    if (!pPlayer)
+    {
+        return Vector(0.0f, 0.0f, 0.0f);
+    }
+    return pPlayer->GetJitterPreviousDesiredMovement();
+}
+
+// PC 0x0045C630
+int CMoveDataCreature::GetJitterFrameCount() const
+{
+    if (!m_pCreature)
+    {
+        return 0;
+    }
+    CPlayerCreature* pPlayer = m_pCreature->AsCPlayerCreature();
+    if (!pPlayer)
+    {
+        return 0;
+    }
+    return pPlayer->GetJitterFrameCount();
+}
+
+// PC 0x0045C660
+void CMoveDataCreature::ClearJittering()
+{
+    if (m_pCreature)
+    {
+        CPlayerCreature* pPlayer = m_pCreature->AsCPlayerCreature();
+        if (pPlayer)
+        {
+            pPlayer->ClearJittering();
+        }
+    }
+}
+
+// PC 0x0045C690
+void CMoveDataCreature::SetJittering(const Vector& vMovement, const Vector& vDesiredMovement, int nFrameCount)
+{
+    if (m_pCreature)
+    {
+        CPlayerCreature* pPlayer = m_pCreature->AsCPlayerCreature();
+        if (pPlayer)
+        {
+            pPlayer->SetJittering(vMovement, vDesiredMovement, nFrameCount);
+        }
+    }
+}
+
+// PC 0x0045C6C0
+int CMoveDataCreature::GetBlockingMaterialMask()
+{
+    if (m_pCreature && m_pCreature->AsCPlayerCreature())
+    {
+        return MATERIAL_MASK_PLAYER;
+    }
+    return MATERIAL_MASK_WALKABLE;
+}
+
+// PC 0x0045C6F0
+int CMoveDataCreature::GetNonBlockingMaterialMask()
+{
+    if (m_pCreature && m_pCreature->AsCPlayerCreature())
+    {
+        return MATERIAL_MASK_NONBLOCKING_PLAYER;
+    }
+    return 0;
 }

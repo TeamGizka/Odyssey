@@ -148,6 +148,77 @@ BOOL CRumblePattern::GetMagnitudes(float fTime, float& fLeft, float& fRight)
     return TRUE;
 }
 
+// PC 0x00511920
+CControllerRumble::CControllerRumble()
+{
+    m_bEnabled = TRUE;
+    m_bMovieRumble = FALSE;
+    C2DA* pRumble = new C2DA("rumble", FALSE);
+    pRumble->Load2DArray();
+    C2DA* pMovieRumble = new C2DA("movierumble", FALSE);
+    pMovieRumble->Load2DArray();
+    m_nNumGamePatterns = pRumble->GetNumRows();
+    m_lPatterns.SetSize(m_nNumGamePatterns + pMovieRumble->GetNumRows());
+    int nRow;
+    for (nRow = 0; nRow < pRumble->GetNumRows(); nRow++)
+    {
+        m_lPatterns[nRow].LoadPattern(nRow, pRumble);
+    }
+    for (nRow = 0; nRow < pMovieRumble->GetNumRows(); nRow++)
+    {
+        m_lPatterns[nRow + m_nNumGamePatterns].LoadPattern(nRow, pMovieRumble);
+    }
+    delete pMovieRumble;
+    delete pRumble;
+}
+
+// PC 0x00511B10
+CControllerRumble::~CControllerRumble()
+{
+    m_lInstances.SetSize(0);
+    m_lPatterns.SetSize(0);
+}
+
+// PC 0x005115D0
+BOOL CControllerRumble::PlayRumblePattern(int nPattern, BOOL bRealTime, BOOL bForce)
+{
+    if (!m_bMovieRumble)
+    {
+        if (g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0 && g_pAppBase->GetCampaign()->GetPlayerCreature() &&
+            g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState() == 0 && !bForce)
+        {
+            return FALSE;
+        }
+    }
+    if (!m_bEnabled)
+    {
+        return FALSE;
+    }
+    if (nPattern < 0 || nPattern >= m_lPatterns.num)
+    {
+        return FALSE;
+    }
+
+    // A looping pattern plays once at a time
+    int nInstances = m_lInstances.num;
+    if (m_lPatterns[nPattern].m_bLooping)
+    {
+        for (int nInstance = 0; nInstance < nInstances; nInstance++)
+        {
+            if (m_lInstances[nInstance].m_nPattern == nPattern)
+            {
+                return FALSE;
+            }
+        }
+    }
+    m_lInstances.SetSize(nInstances + 1);
+    m_lInstances[nInstances].m_nPattern = nPattern;
+    m_lInstances[nInstances].m_fTime = 0.0f;
+    m_lInstances[nInstances].m_bJustStarted = TRUE;
+    m_lInstances[nInstances].m_bRealTime = bRealTime;
+    return TRUE;
+}
+
 // PC 0x005110F0
 BOOL CControllerRumble::StopRumblePattern(int nPattern)
 {
@@ -229,62 +300,6 @@ void CControllerRumble::Disable(bool bKeepRumble)
     m_bEnabled = FALSE;
 }
 
-// PC 0x00511370
-void CControllerRumble::StopMovieRumblePatterns()
-{
-    if (m_bEnabled && m_bMovieRumble)
-    {
-        int nInstance = m_lInstances.num;
-        while (nInstance > 0)
-        {
-            nInstance--;
-            if (m_lInstances[nInstance].m_nPattern >= m_nNumGamePatterns)
-                m_lInstances.DelIndex(nInstance);
-        }
-        m_bMovieRumble = FALSE;
-    }
-}
-
-// PC 0x005115D0
-BOOL CControllerRumble::PlayRumblePattern(int nPattern, BOOL bRealTime, BOOL bForce)
-{
-    if (!m_bMovieRumble)
-    {
-        if (g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0 && g_pAppBase->GetCampaign()->GetPlayerCreature() &&
-            g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState() == 0 && !bForce)
-        {
-            return FALSE;
-        }
-    }
-    if (!m_bEnabled)
-    {
-        return FALSE;
-    }
-    if (nPattern < 0 || nPattern >= m_lPatterns.num)
-    {
-        return FALSE;
-    }
-
-    // A looping pattern plays once at a time
-    int nInstances = m_lInstances.num;
-    if (m_lPatterns[nPattern].m_bLooping)
-    {
-        for (int nInstance = 0; nInstance < nInstances; nInstance++)
-        {
-            if (m_lInstances[nInstance].m_nPattern == nPattern)
-            {
-                return FALSE;
-            }
-        }
-    }
-    m_lInstances.SetSize(nInstances + 1);
-    m_lInstances[nInstances].m_nPattern = nPattern;
-    m_lInstances[nInstances].m_fTime = 0.0f;
-    m_lInstances[nInstances].m_bJustStarted = TRUE;
-    m_lInstances[nInstances].m_bRealTime = bRealTime;
-    return TRUE;
-}
-
 // PC 0x00511780
 void CControllerRumble::PlayMovieRumblePatterns(CExoString sMovie)
 {
@@ -301,33 +316,18 @@ void CControllerRumble::PlayMovieRumblePatterns(CExoString sMovie)
     }
 }
 
-// PC 0x00511920
-CControllerRumble::CControllerRumble()
+// PC 0x00511370
+void CControllerRumble::StopMovieRumblePatterns()
 {
-    m_bEnabled = TRUE;
-    m_bMovieRumble = FALSE;
-    C2DA* pRumble = new C2DA("rumble", FALSE);
-    pRumble->Load2DArray();
-    C2DA* pMovieRumble = new C2DA("movierumble", FALSE);
-    pMovieRumble->Load2DArray();
-    m_nNumGamePatterns = pRumble->GetNumRows();
-    m_lPatterns.SetSize(m_nNumGamePatterns + pMovieRumble->GetNumRows());
-    int nRow;
-    for (nRow = 0; nRow < pRumble->GetNumRows(); nRow++)
+    if (m_bEnabled && m_bMovieRumble)
     {
-        m_lPatterns[nRow].LoadPattern(nRow, pRumble);
+        int nInstance = m_lInstances.num;
+        while (nInstance > 0)
+        {
+            nInstance--;
+            if (m_lInstances[nInstance].m_nPattern >= m_nNumGamePatterns)
+                m_lInstances.DelIndex(nInstance);
+        }
+        m_bMovieRumble = FALSE;
     }
-    for (nRow = 0; nRow < pMovieRumble->GetNumRows(); nRow++)
-    {
-        m_lPatterns[nRow + m_nNumGamePatterns].LoadPattern(nRow, pMovieRumble);
-    }
-    delete pMovieRumble;
-    delete pRumble;
-}
-
-// PC 0x00511B10
-CControllerRumble::~CControllerRumble()
-{
-    m_lInstances.SetSize(0);
-    m_lPatterns.SetSize(0);
 }

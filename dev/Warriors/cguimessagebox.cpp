@@ -43,6 +43,15 @@ CPanelConfirmation::CPanelConfirmation(CManagerWarriors* pManager)
     CGuiManager::m_MouseInfo.ShowMouseCursor();
 }
 
+// PC 0x00533920
+CPanelConfirmation::~CPanelConfirmation()
+{
+    if (m_pGamePause != NULL)
+    {
+        delete m_pGamePause;
+    }
+}
+
 // PC 0x00533300
 void CPanelConfirmation::OnSelectButton(CGuiControl* pControl, long nParam)
 {
@@ -99,15 +108,6 @@ void CPanelConfirmation::OnBackButton(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00533920
-CPanelConfirmation::~CPanelConfirmation()
-{
-    if (m_pGamePause != NULL)
-    {
-        delete m_pGamePause;
-    }
-}
-
 // PC 0x005339D0
 void CPanelConfirmation::InitSize()
 {
@@ -147,27 +147,6 @@ void CPanelConfirmation::InitSize()
     cPanel.m_nHeight = m_btnYes.m_cExtent.m_nTop + m_btnYes.m_cExtent.m_nHeight + 20;
     SetExtent(cPanel);
     CenterPanel();
-}
-
-// PC 0x00533670
-void CPanelConfirmation::RecenterButtons()
-{
-    CGuiExtent cYes = m_btnYes.m_cExtent;
-    CGuiExtent cNo = m_btnNo.m_cExtent;
-    cYes.m_nTop = m_lblConfirmation.m_cExtent.m_nTop + m_lblConfirmation.m_cExtent.m_nHeight + 10;
-    cNo.m_nTop = cYes.m_nTop;
-    if (m_btnNo.GetEnabled())
-    {
-        int nGap = (m_cExtent.m_nWidth - cYes.m_nWidth - cNo.m_nWidth) / 3;
-        cYes.m_nLeft = nGap;
-        cNo.m_nLeft = cYes.m_nWidth + 2 * nGap;
-    }
-    else
-    {
-        cYes.m_nLeft = (m_cExtent.m_nWidth - cYes.m_nWidth) / 2;
-    }
-    m_btnYes.SetExtent(cYes);
-    m_btnNo.SetExtent(cNo);
 }
 
 // PC 0x00533B10
@@ -214,4 +193,25 @@ void CPanelConfirmation::DoAutoPause()
     {
         m_pGamePause = new CGamePause();
     }
+}
+
+// PC 0x00533670
+void CPanelConfirmation::RecenterButtons()
+{
+    CGuiExtent cYes = m_btnYes.m_cExtent;
+    CGuiExtent cNo = m_btnNo.m_cExtent;
+    cYes.m_nTop = m_lblConfirmation.m_cExtent.m_nTop + m_lblConfirmation.m_cExtent.m_nHeight + 10;
+    cNo.m_nTop = cYes.m_nTop;
+    if (m_btnNo.GetEnabled())
+    {
+        int nGap = (m_cExtent.m_nWidth - cYes.m_nWidth - cNo.m_nWidth) / 3;
+        cYes.m_nLeft = nGap;
+        cNo.m_nLeft = cYes.m_nWidth + 2 * nGap;
+    }
+    else
+    {
+        cYes.m_nLeft = (m_cExtent.m_nWidth - cYes.m_nWidth) / 2;
+    }
+    m_btnYes.SetExtent(cYes);
+    m_btnNo.SetExtent(cNo);
 }
