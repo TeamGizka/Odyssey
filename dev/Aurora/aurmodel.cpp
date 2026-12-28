@@ -3470,14 +3470,14 @@ CAurObject* Gob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pI
     }
 
     int bHit = 0;
-    static Vector vLocalStart;
-    static Vector vLocalEnd;
-    vLocalStart = -m_qOrientation * (vStart - m_vPosition);
-    vLocalEnd = -m_qOrientation * (vEnd - m_vPosition);
+    static Vector v0_final;
+    static Vector v1_final;
+    v0_final = -m_qOrientation * (vStart - m_vPosition);
+    v1_final = -m_qOrientation * (vEnd - m_vPosition);
     Vector vCenter;
     GetLooseBoundingSphere(vCenter, m_fReserved1E8);
     vCenter = -m_qOrientation * (vCenter - m_vPosition);
-    if (!SphereIntersect(vLocalStart, vLocalEnd, vCenter, m_fReserved1E8))
+    if (!SphereIntersect(v0_final, v1_final, vCenter, m_fReserved1E8))
     {
         return 0;
     }
@@ -3486,11 +3486,11 @@ CAurObject* Gob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pI
     {
         if (HitCheckCollisions(vStart, vEnd, &vEnd, true, pInfo))
         {
-            vLocalEnd = vEnd;
+            v1_final = vEnd;
             bHit = 1;
         }
     }
-    else if (m_pRootPart && m_pRootPart->HitCheck(vLocalStart, vLocalEnd, &vLocalEnd, pInfo, m_fScale))
+    else if (m_pRootPart && m_pRootPart->HitCheck(v0_final, v1_final, &v1_final, pInfo, m_fScale))
     {
         bHit = 1;
     }
@@ -3498,14 +3498,14 @@ CAurObject* Gob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pI
     {
         if (!pInfo->m_bReservedA9)
         {
-            vLocalEnd = m_vPosition + m_qOrientation * vLocalEnd;
+            v1_final = m_vPosition + m_qOrientation * v1_final;
         }
-        pInfo->m_vOutputPosition = vLocalEnd;
+        pInfo->m_vOutputPosition = v1_final;
         pInfo->m_vOutputNormal = m_qOrientation * pInfo->m_vOutputNormal;
         AurDrawLine(vEnd - vStart, Vector(0.0f, 0.0f, 1.0f));
         if (pHit)
         {
-            *pHit = vLocalEnd;
+            *pHit = v1_final;
         }
     }
     return bHit ? this : 0;
