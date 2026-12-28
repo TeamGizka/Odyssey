@@ -1423,8 +1423,8 @@ void CCameraTransition::Activate(Vector vPosition, CCameraParameters* pParameter
         Deactivate();
         return;
     }
-    m_vPosition = vPosition;
     m_pParameters = pParameters;
+    m_vPosition = vPosition;
     m_fTargetHeight = pParameters->m_fTargetHeight;
     if (m_bFadeTarget)
     {
@@ -1442,21 +1442,25 @@ void CCameraTransition::Activate(Vector vPosition, CCameraParameters* pParameter
     }
     else
     {
-        if (m_pTransitionManager->m_nCameraType != BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA && m_pTransitionManager->m_nPreviousCameraType != BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA &&
-            (m_pTransitionManager->m_nCameraType == BEHAVIOUR_TYPE_COMBAT_CAMERA || m_pTransitionManager->m_nPreviousCameraType == BEHAVIOUR_TYPE_COMBAT_CAMERA))
+        if (m_pTransitionManager->m_nCameraType == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA || m_pTransitionManager->m_nPreviousCameraType == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA)
         {
+            m_nBlendType = CAMERA_BLEND_SINE;
+            m_fDuration = CAMERA_TRANSITION_TIME;
+        }
+        else if (m_pTransitionManager->m_nCameraType == BEHAVIOUR_TYPE_COMBAT_CAMERA || m_pTransitionManager->m_nPreviousCameraType == BEHAVIOUR_TYPE_COMBAT_CAMERA)
+        {
+            m_nBlendType = CAMERA_BLEND_SINE;
             m_fDuration = CAMERA_COMBAT_TRANSITION_TIME;
         }
         else
         {
+            m_nBlendType = CAMERA_BLEND_SINE;
             m_fDuration = CAMERA_TRANSITION_TIME;
         }
-        m_nBlendType = CAMERA_BLEND_SINE;
     }
     if (m_pTrack)
     {
-        const Vector& vPathOffset = m_pTrack->m_vPathOffset;
-        m_vPosition = vPathOffset + m_vPosition;
+        m_vPosition = m_pTrack->m_vPathOffset + m_vPosition;
     }
     if (m_fDuration > 0.0f)
     {

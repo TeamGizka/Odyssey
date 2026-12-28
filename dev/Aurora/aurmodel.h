@@ -1201,6 +1201,8 @@ public:
     virtual void Mat();
     virtual void Draw(bool bRenderChildren) {}
     virtual void ResetDefaultValues();
+    void AddPointer(SafePointer<PartLight>* pPointer) { m_lstSafePointers.Add(pPointer); }
+    void RemovePointer(SafePointer<PartLight>* pPointer) { m_lstSafePointers.Remove(pPointer); }
 
     Vector m_vColor;
     float m_fRadius;
