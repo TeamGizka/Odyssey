@@ -588,7 +588,6 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
     List<Vector> tbones;
     MdlNode* pRoot = m_pModel->m_pRootNode;
     List<MdlNode*> lstRootChildren;
-    int i;
 
     if (pAttachRoot != 0)
     {
@@ -599,31 +598,35 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
     }
 
     MdlNode* pNode = this;
-    Vector vTranslation = -pNode->m_qOrientation * -pNode->m_vPosition;
-    Quaternion qRotation = -pNode->m_qOrientation;
+    Vector vTranslation = -m_qOrientation * -m_vPosition;
+    Quaternion qRotation = -m_qOrientation;
     while (pNode->m_pParentNode != 0)
     {
         pNode = pNode->m_pParentNode;
-        vTranslation = vTranslation + qRotation * (-pNode->m_qOrientation * -pNode->m_vPosition);
+        const Vector& vRotated = qRotation * (-pNode->m_qOrientation * -pNode->m_vPosition);
+        vTranslation = vTranslation + vRotated;
         qRotation = qRotation * -pNode->m_qOrientation;
     }
     GatherBonesFromNode(pNode, tbones, qbones, vTranslation, qRotation);
 
+    int i;
     for (i = 0; i < tbones.m_nCount; i++)
     {
-        List<Vector>& lstTBoneRefInv = m_lstTBoneRefInv;
-        lstTBoneRefInv.Add(-qbones[i] * -tbones[i]);
-        Quaternion qInverse = -qbones[i];
-        m_lstQBoneRefInv.Add(qInverse);
+        m_lstTBoneRefInv.Add(-qbones[i] * -tbones[i]);
+        m_lstQBoneRefInv.Add(-qbones[i]);
     }
-    for (i = 0; i < m_lstSkinWeights.GetSize(); i++)
+    for (i = 0; i < m_lstSkinWeights.m_nCount; i++)
     {
         if (m_lstSkinWeights[i].m_anBoneIndices[0] == -1)
         {
-            m_lstSkinWeights[i].m_anBoneIndices[0] = FindNodeIndexDFS(pNode, m_lstSkinWeights[i].m_apBones[0]);
-            m_lstSkinWeights[i].m_anBoneIndices[1] = FindNodeIndexDFS(pNode, m_lstSkinWeights[i].m_apBones[1]);
-            m_lstSkinWeights[i].m_anBoneIndices[2] = FindNodeIndexDFS(pNode, m_lstSkinWeights[i].m_apBones[2]);
-            m_lstSkinWeights[i].m_anBoneIndices[3] = FindNodeIndexDFS(pNode, m_lstSkinWeights[i].m_apBones[3]);
+            const char* sNodeName = m_lstSkinWeights[i].m_apBones[0];
+            m_lstSkinWeights[i].m_anBoneIndices[0] = FindNodeIndexDFS(pNode, sNodeName);
+            sNodeName = m_lstSkinWeights[i].m_apBones[1];
+            m_lstSkinWeights[i].m_anBoneIndices[1] = FindNodeIndexDFS(pNode, sNodeName);
+            sNodeName = m_lstSkinWeights[i].m_apBones[2];
+            m_lstSkinWeights[i].m_anBoneIndices[2] = FindNodeIndexDFS(pNode, sNodeName);
+            sNodeName = m_lstSkinWeights[i].m_apBones[3];
+            m_lstSkinWeights[i].m_anBoneIndices[3] = FindNodeIndexDFS(pNode, sNodeName);
         }
     }
     List<MdlNode*> lstNodes;
@@ -638,10 +641,10 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
     unsigned char* pPool = (unsigned char*)D3DRender::LockPool(m_pModel->AsModel()->GetVertexPool(), 0, 0, D3DLOCK_DISCARD);
     unsigned char* pVertices = pPool + m_nVertexOffset;
     int nBones = 0;
-    for (i = 0; i < m_nVertexCount; i++)
+    for (int nVertex = 0; nVertex < m_nVertexCount; nVertex++)
     {
-        unsigned char* pVertex = pVertices + i * m_nVertexStride;
-        SkinVertexWeight& weight = m_lstSkinWeights[i];
+        unsigned char* pVertex = pVertices + nVertex * m_nVertexStride;
+        SkinVertexWeight& weight = m_lstSkinWeights[nVertex];
         for (int k = 0; k < 4; k++)
         {
             float fWeight = weight.m_afWeights[k];
