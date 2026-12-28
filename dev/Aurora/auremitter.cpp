@@ -1980,7 +1980,7 @@ void LightningEmitter::UpdateControlPoints()
         return;
 
     int i;
-    Vector vTargetForward(0.0f, 0.0f, 0.0f);
+    Vector vTargetForward;
     Vector vForward;
     vTargetForward = m_pTarget->GetOrientation().zdir();
     vForward = m_qOrientation.zdir();
@@ -2029,23 +2029,27 @@ void LightningEmitter::UpdateControlPoints()
         {
             if (m_fControlPointRadius != 0.0f)
             {
-                float fOffset = 2.0f * (((float)rand() / 32767.0f - 0.5f) * m_fControlPointRadius);
+                float fRandom = (float)rand() / 32767.0f;
+                float fRadius = (fRandom - 0.5f) * m_fControlPointRadius;
+                float fOffset = 2.0f * fRadius;
                 float fYaw = (float)rand() / 32768.0f;
-                m_lstControlPoints.m_pList[i] += YawPitchRoll(360.0f * fYaw, 180.0f * ((float)rand() / 32768.0f), 0.0f).zdir() * fOffset;
+                const Vector& vOffset = YawPitchRoll(360.0f * fYaw, 180.0f * ((float)rand() / 32768.0f), 0.0f).zdir();
+                m_lstControlPoints.m_pList[i] += vOffset * fOffset;
             }
             if (m_fTangentSpread != 0.0f)
             {
                 Vector vAxis = Orth(m_lstTangents.m_pList[i]);
                 Quaternion qSwing(vAxis, (m_fTangentSpread * ((float)rand() / 32768.0f)) * DEG_TO_RAD);
                 Quaternion qSpin(m_lstTangents[i], (m_fTangentSpread * ((float)rand() / 32768.0f)) * DEG_TO_RAD);
-                m_lstTangents.m_pList[i] = qSwing * qSpin * m_lstTangents.m_pList[i];
+                const Quaternion& qTurn = qSwing * qSpin;
+                m_lstTangents.m_pList[i] = qTurn * m_lstTangents.m_pList[i];
             }
         }
     }
-    for (i = nPrevious; i < nControlPoints; i++)
+    for (int nPoint = nPrevious; nPoint < nControlPoints; nPoint++)
     {
-        m_lstPreviousPoints.m_pList[i] = m_lstControlPoints.m_pList[i];
-        m_lstPreviousTangents.m_pList[i] = m_lstTangents.m_pList[i];
+        m_lstPreviousPoints.m_pList[nPoint] = m_lstControlPoints.m_pList[nPoint];
+        m_lstPreviousTangents.m_pList[nPoint] = m_lstTangents.m_pList[nPoint];
     }
 }
 // PC 0x00637EB0
