@@ -8436,7 +8436,7 @@ void CPlayerCreature::ControlPlayerAlpha()
 // PC 0x004EC8C0
 void CPlayerCreature::OverrideAllCombatAreas()
 {
-    for (int nArea = 0; nArea < m_pTriggerList->m_lTriggers.num; nArea++)
+    for (int nArea = 0; nArea < m_pTriggerList->m_lTriggers.GetSize(); nArea++)
     {
         CTrigger* pArea = m_pTriggerList->GetCombatArea(nArea, TRUE);
         if (pArea)
@@ -8450,12 +8450,12 @@ void CPlayerCreature::OverrideAllCombatAreas()
 int CPlayerCreature::GetNumberOfHostilesInCombatArea()
 {
     int nHostiles = 0;
-    for (int nArea = 0; nArea < m_pTriggerList->m_lTriggers.num; nArea++)
+    for (int nArea = 0; nArea < m_pTriggerList->m_lTriggers.GetSize(); nArea++)
     {
         CTrigger* pArea = m_pTriggerList->GetCombatArea(nArea, TRUE);
         if (pArea && pArea->m_pCombatAreaInfo)
         {
-            for (int nParticipant = 0; nParticipant < pArea->m_pCombatAreaInfo->m_lParticipants.num; nParticipant++)
+            for (int nParticipant = 0; nParticipant < pArea->m_pCombatAreaInfo->m_lParticipants.GetSize(); nParticipant++)
             {
                 CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(pArea->m_pCombatAreaInfo->GetParticipant(nParticipant));
                 if (pCreature && IsValidCombatTarget(pCreature))
@@ -8472,7 +8472,7 @@ int CPlayerCreature::GetNumberOfHostilesInCombatArea()
 BOOL CPlayerCreature::IsInCombatOverrideArea()
 {
     BOOL bOverride = FALSE;
-    for (int nArea = 0; nArea < m_pTriggerList->m_lTriggers.num; nArea++)
+    for (int nArea = 0; nArea < m_pTriggerList->m_lTriggers.GetSize(); nArea++)
     {
         CTrigger* pArea = m_pTriggerList->GetCombatArea(nArea, TRUE);
         if (pArea && pArea->m_pCombatAreaInfo && pArea->m_pCombatAreaInfo->m_nCombatOverride)
@@ -8487,12 +8487,12 @@ BOOL CPlayerCreature::IsInCombatOverrideArea()
 float CPlayerCreature::GetMaxDyingAnimLength()
 {
     float fMaxLength = -1.0f;
-    for (int nArea = 0; nArea < m_pTriggerList->m_lTriggers.num; nArea++)
+    for (int nArea = 0; nArea < m_pTriggerList->m_lTriggers.GetSize(); nArea++)
     {
         CTrigger* pCombatArea = m_pTriggerList->GetCombatArea(nArea, TRUE);
         if (pCombatArea && pCombatArea->m_pCombatAreaInfo)
         {
-            for (int nIndex = 0; nIndex < pCombatArea->m_pCombatAreaInfo->m_lParticipants.num; nIndex++)
+            for (int nIndex = 0; nIndex < pCombatArea->m_pCombatAreaInfo->m_lParticipants.GetSize(); nIndex++)
             {
                 CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(pCombatArea->m_pCombatAreaInfo->GetParticipant(nIndex));
                 if (pCreature && pCreature->GetStatus(STATUS_KNOCKED_DOWN))
@@ -8579,15 +8579,35 @@ int CPlayerCreature::GetUnlockedSpecialWeapons(int* pWeapons)
     return nFound;
 }
 
-// PC 0x004ECE30
-void CPlayerCreature::EndCombatCameraTransition()
+// PC 0x004ECD90
+void CPlayerCreature::StartCombatCameraTransition()
 {
-    for (int nArea = 0; nArea < m_pTriggerList->m_lTriggers.num; nArea++)
+    for (int nArea = 0; nArea < m_pTriggerList->m_lTriggers.GetSize(); nArea++)
     {
         CTrigger* pArea = m_pTriggerList->GetCombatArea(nArea, TRUE);
         if (pArea && pArea->m_pCombatAreaInfo)
         {
-            for (int nParticipant = 0; nParticipant < pArea->m_pCombatAreaInfo->m_lParticipants.num; nParticipant++)
+            for (int nParticipant = 0; nParticipant < pArea->m_pCombatAreaInfo->m_lParticipants.GetSize(); nParticipant++)
+            {
+                CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(pArea->m_pCombatAreaInfo->GetParticipant(nParticipant));
+                if (pCreature)
+                {
+                    pCreature->SetStatus(STATUS_CAMERA_TRANSITION, TRUE, (unsigned int)-1, 2.0f);
+                }
+            }
+        }
+    }
+}
+
+// PC 0x004ECE30
+void CPlayerCreature::EndCombatCameraTransition()
+{
+    for (int nArea = 0; nArea < m_pTriggerList->m_lTriggers.GetSize(); nArea++)
+    {
+        CTrigger* pArea = m_pTriggerList->GetCombatArea(nArea, TRUE);
+        if (pArea && pArea->m_pCombatAreaInfo)
+        {
+            for (int nParticipant = 0; nParticipant < pArea->m_pCombatAreaInfo->m_lParticipants.GetSize(); nParticipant++)
             {
                 CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(pArea->m_pCombatAreaInfo->GetParticipant(nParticipant));
                 if (pCreature)
@@ -8847,26 +8867,6 @@ CCamTransitionManager::CCamTransitionManager(CPlayerCreature* pPlayer)
 // Deletes a camera of the transition manager, which has to be its owner
 #define DELETE_CAMERA(p) if (p) { EXOASSERT(p->m_pTransitionManager == this); if (p) { delete p; p = NULL; } }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -10133,26 +10133,6 @@ void CPlayerCreature::SetChiBase(unsigned int nChi)
 void CPlayerCreature::LockCurrentHenchman(int bLock)
 {
     m_bLockCurrentHenchman = bLock;
-}
-
-// PC 0x004ECD90
-void CPlayerCreature::StartCombatCameraTransition()
-{
-    for (int nArea = 0; nArea < m_pTriggerList->m_lTriggers.num; nArea++)
-    {
-        CTrigger* pArea = m_pTriggerList->GetCombatArea(nArea, TRUE);
-        if (pArea && pArea->m_pCombatAreaInfo)
-        {
-            for (int nParticipant = 0; nParticipant < pArea->m_pCombatAreaInfo->m_lParticipants.num; nParticipant++)
-            {
-                CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(pArea->m_pCombatAreaInfo->GetParticipant(nParticipant));
-                if (pCreature)
-                {
-                    pCreature->SetStatus(STATUS_CAMERA_TRANSITION, TRUE, (unsigned int)-1, 2.0f);
-                }
-            }
-        }
-    }
 }
 
 // PC 0x004EFAC0
