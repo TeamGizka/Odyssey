@@ -366,10 +366,17 @@ void CPanelAmulet::SetAmuletType(int nType)
     switch (nType)
     {
     case 0:
+    {
         InitControl(m_lblNoAmulet, "LabelNoAmulet", TRUE);
-        m_lblNoAmulet.SetExtent(CGuiExtent(1, 1, 638, 478));
+        CGuiExtent cExtent;
+        cExtent.m_nLeft = 1;
+        cExtent.m_nTop = 1;
+        cExtent.m_nWidth = 638;
+        cExtent.m_nHeight = 478;
+        m_lblNoAmulet.SetExtent(cExtent);
         BringControlToFront(&m_lblNoAmulet);
         break;
+    }
     case 3:
         m_pOpenButtons[3].SetEnabledFlag(TRUE);
         m_pOpenButtons[4].SetEnabledFlag(TRUE);
@@ -394,7 +401,7 @@ void CPanelAmulet::SetAmuletType(int nType)
         {
             m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_2");
         }
-        else
+        else if (nType == 1)
         {
             m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_1");
         }
@@ -446,31 +453,32 @@ void CPanelAmulet::SetMode(eMode nMode, BOOL bAnimate, BOOL bForce)
     {
         if (m_nMode == MODE_BACKPACK)
         {
-            fMoveTime = m_lModes[MODE_BACKPACK]->m_fMoveTime;
             fFadeTime = m_lModes[MODE_BACKPACK]->m_fFadeTime;
+            fMoveTime = m_lModes[MODE_BACKPACK]->m_fMoveTime;
         }
         else if (m_nMode == MODE_AMULET)
         {
-            fMoveTime = m_lModes[MODE_AMULET]->m_fMoveTime;
             fFadeTime = m_lModes[MODE_AMULET]->m_fFadeTime;
+            fMoveTime = m_lModes[MODE_AMULET]->m_fMoveTime;
         }
     }
     m_nMode = nMode;
+    int nInfo = nMode == MODE_AMULET ? MODE_AMULET : MODE_BACKPACK;
     fFadeTime = bAnimate ? AMULET_FADE_TIME : 0.0f;
     if (nMode == MODE_BACKPACK)
     {
         CGuiExtent cFrom = m_lblBackpack.m_cExtent;
-        CGuiExtent cTo = m_lModes[nMode]->m_cExtent;
+        CGuiExtent cTo = m_lModes[nInfo]->m_cExtent;
         m_lblBackpack.m_cEventScheduler.AddEventMove(cFrom, cTo, fMoveTime, 0.0f, GUI_EVENT_TYPE_APPEND);
-        fFadeDelay += fMoveTime;
         // the row is taken with the number of rows, the gem with the length of a row
         SetActiveControl(&m_ppInventoryButtons[m_nInventoryGem / AMULET_NUM_GEM_ROWS][m_nInventoryGem % AMULET_NUM_GEMS_IN_ROW], FALSE);
         fFadeTo = 1.0f;
+        fFadeDelay += fMoveTime;
     }
     else if (nMode == MODE_AMULET)
     {
         CGuiExtent cFrom = m_lblBackpack.m_cExtent;
-        CGuiExtent cTo = m_lModes[nMode]->m_cExtent;
+        CGuiExtent cTo = m_lModes[nInfo]->m_cExtent;
         m_lblBackpack.m_cEventScheduler.AddEventMove(cFrom, cTo, fMoveTime, fFadeTime, GUI_EVENT_TYPE_APPEND);
         SetActiveControl(&m_pOpenButtons[m_nOpenSlot], FALSE);
         fFadeFrom = 1.0f;
@@ -541,19 +549,23 @@ void CPanelAmulet::CheckInventoryForOneGem(int nRow, int nColumn, int nGem)
 {
     CResRef cHilite;
     CResRef cIcon;
+    BOOL bHasGem = FALSE;
     if (g_pAppBase->GetCampaign()->GetPlayerCreature()->CountGemsOfType(nGem) > 0)
     {
         cHilite = "blue";
-        if (g_pAppBase->m_pGemRepository != NULL)
-        {
-            CGem cGem;
-            g_pAppBase->m_pGemRepository->GetGemByIndex(nGem, &cGem);
-            cIcon = CResRef(cGem.m_cIcon);
-        }
+        bHasGem = TRUE;
     }
     else if (m_pAmulet->GetGemCount(nGem) > 0)
     {
         cHilite = "yellow";
+        bHasGem = TRUE;
+    }
+    else
+    {
+        cHilite = "red";
+    }
+    if (bHasGem)
+    {
         if (g_pAppBase->m_pGemRepository != NULL)
         {
             CGem cGem;
@@ -563,7 +575,6 @@ void CPanelAmulet::CheckInventoryForOneGem(int nRow, int nColumn, int nGem)
     }
     else
     {
-        cHilite = "red";
         cIcon = "i_gemnone";
     }
     m_ppInventoryButtons[nRow][nColumn].m_cHilite.m_cParams.SetCornerImage(cHilite);

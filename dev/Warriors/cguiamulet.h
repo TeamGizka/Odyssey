@@ -85,7 +85,7 @@ public:
     CInputTypeManager* m_pInputTypeManager;
     CExoArrayList<CModeInfo*> m_lModes;
     int m_nReserved;                        // not named yet, never set
-    CExoArrayList<int> m_lReserved;         // not named yet, never filled
+    Vector m_vReserved;                     // not named yet, never used
 };
 
 #endif
