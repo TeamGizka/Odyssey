@@ -405,10 +405,14 @@ CCutsceneCommandQueue::~CCutsceneCommandQueue()
 // PC 0x00419430
 void CCutsceneSmoothPath::Reset()
 {
-    for (int i = 0; i < MAX_SMOOTH_PATH_WAYPOINTS; i++)
-    {
-        m_oidWaypoints[i] = CObjectId::INVALID_OID;
-    }
+    m_oidWaypoints[0] = CObjectId::INVALID_OID;
+    m_oidWaypoints[1] = CObjectId::INVALID_OID;
+    m_oidWaypoints[2] = CObjectId::INVALID_OID;
+    m_oidWaypoints[3] = CObjectId::INVALID_OID;
+    m_oidWaypoints[4] = CObjectId::INVALID_OID;
+    m_oidWaypoints[5] = CObjectId::INVALID_OID;
+    m_oidWaypoints[6] = CObjectId::INVALID_OID;
+    m_oidWaypoints[7] = CObjectId::INVALID_OID;
     m_fElapsed = 0.0f;
     m_fTime = 0.0f;
     m_nNumWaypoints = 0;
@@ -1730,14 +1734,13 @@ int CCutsceneCamera::Control(float fTimeStep)
             {
                 SetPauseConversationStateOff(CUTSCENE_CAMERA_MOVE);
                 ClearState(CUTSCENE_CAMERA_MOVE);
-                m_cMove.m_fTimeLeft = 0.0f;
             }
             else
             {
                 SetPauseConversationStateOff(CUTSCENE_CAMERA_MOVE_TO_OBJECT);
                 ClearState(CUTSCENE_CAMERA_MOVE_TO_OBJECT);
-                m_cMove.m_fTimeLeft = 0.0f;
             }
+            m_cMove.m_fTimeLeft = 0.0f;
         }
         else
         {
@@ -1761,10 +1764,10 @@ int CCutsceneCamera::Control(float fTimeStep)
         if (m_cTruck.m_fTimeLeft <= 0.0f)
         {
             SetPauseConversationStateOff(CUTSCENE_CAMERA_TRUCK);
+            ClearState(CUTSCENE_CAMERA_TRUCK);
             m_cTruck.m_fTimeLeft = 0.0f;
             m_cTruck.m_fSpeed = 0.0f;
             m_cTruck.m_bSmooth = FALSE;
-            ClearState(CUTSCENE_CAMERA_TRUCK);
         }
         else
         {
@@ -1788,10 +1791,10 @@ int CCutsceneCamera::Control(float fTimeStep)
         if (m_cDolly.m_fTimeLeft <= 0.0f)
         {
             SetPauseConversationStateOff(CUTSCENE_CAMERA_DOLLY);
+            ClearState(CUTSCENE_CAMERA_DOLLY);
             m_cDolly.m_fTimeLeft = 0.0f;
             m_cDolly.m_fSpeed = 0.0f;
             m_cDolly.m_bSmooth = FALSE;
-            ClearState(CUTSCENE_CAMERA_DOLLY);
         }
         else
         {
@@ -1815,10 +1818,10 @@ int CCutsceneCamera::Control(float fTimeStep)
         if (m_cBoom.m_fTimeLeft <= 0.0f)
         {
             SetPauseConversationStateOff(CUTSCENE_CAMERA_BOOM);
+            ClearState(CUTSCENE_CAMERA_BOOM);
             m_cBoom.m_fTimeLeft = 0.0f;
             m_cBoom.m_fSpeed = 0.0f;
             m_cBoom.m_bSmooth = FALSE;
-            ClearState(CUTSCENE_CAMERA_BOOM);
         }
         else
         {
@@ -1880,11 +1883,11 @@ int CCutsceneCamera::Control(float fTimeStep)
         if (m_fPanTimeLeft <= 0.0f)
         {
             SetPauseConversationStateOff(CUTSCENE_CAMERA_PAN);
+            ClearState(CUTSCENE_CAMERA_PAN);
             m_fPanSpeed = 0.0f;
             m_fPanTimeLeft = 0.0f;
             m_bPanRelative = TRUE;
             m_bPanSmooth = FALSE;
-            ClearState(CUTSCENE_CAMERA_PAN);
         }
         else
         {
@@ -1917,10 +1920,10 @@ int CCutsceneCamera::Control(float fTimeStep)
         if (m_cTilt.m_fTimeLeft <= 0.0f)
         {
             SetPauseConversationStateOff(CUTSCENE_CAMERA_TILT);
+            ClearState(CUTSCENE_CAMERA_TILT);
             m_cTilt.m_fSpeed = 0.0f;
             m_cTilt.m_fTimeLeft = 0.0f;
             m_cTilt.m_bSmooth = FALSE;
-            ClearState(CUTSCENE_CAMERA_TILT);
         }
         else
         {
@@ -1946,10 +1949,10 @@ int CCutsceneCamera::Control(float fTimeStep)
         if (m_cBank.m_fTimeLeft <= 0.0f)
         {
             SetPauseConversationStateOff(CUTSCENE_CAMERA_BANK);
+            ClearState(CUTSCENE_CAMERA_BANK);
             m_cBank.m_fSpeed = 0.0f;
             m_cBank.m_fTimeLeft = 0.0f;
             m_cBank.m_bSmooth = FALSE;
-            ClearState(CUTSCENE_CAMERA_BANK);
         }
         else
         {
@@ -1958,7 +1961,7 @@ int CCutsceneCamera::Control(float fTimeStep)
             {
                 m_cBank.m_fTurned = m_cBank.m_fSpeed;
             }
-            if (m_cBank.m_fTime * 0.5f > m_cBank.m_fTimeLeft)
+            if (m_cBank.m_fTimeLeft < m_cBank.m_fTime * 0.5f)
             {
                 m_cBank.m_fTurned -= fTimeStep * m_cBank.m_fAcceleration;
             }
