@@ -33,6 +33,312 @@
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 bool AurSetGlobalWindGustMax(float fGustMax);
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00467800
+void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha)
+{
+    D3DRender::cm_pfClearColor = D3DCOLOR_COLORVALUE(fRed, fGreen, fBlue, fAlpha);
+}
+
+// PC 0x00468250
+CRoom::CRoom()
+{
+    m_pAuroraRoom = NULL;
+    m_pCameraParameters = NULL;
+    m_pWalkMesh = new CRoomSurfaceMesh;
+
+    m_fFogNear = 100.0f;
+    m_fFogFar = 500.0f;
+    m_vFogColour.m_fX = 255.0f;
+    m_vFogColour.m_fY = 255.0f;
+    m_vFogColour.m_fZ = 255.0f;
+
+    m_vWindDirection.m_fX = 1.0f;
+    m_vWindDirection.m_fY = 0.0f;
+    m_vWindDirection.m_fZ = 0.0f;
+
+    m_bOcean = FALSE;
+    m_fOceanTiling = 1.0f;
+    m_fOceanHeight = 0.0f;
+    m_fOceanClipFar = 0.0f;
+    m_fOceanClipNear = 0.0f;
+    m_fOceanFresnel = 0.0f;
+    m_afOceanWaveDirX[0] = 0.0f;
+    m_afOceanWaveDirX[1] = 0.0f;
+    m_afOceanWaveDirX[2] = 0.0f;
+    m_afOceanWaveDirX[3] = 0.0f;
+    m_afOceanWaveDirY[0] = 0.0f;
+    m_afOceanWaveDirY[1] = 0.0f;
+    m_afOceanWaveDirY[2] = 0.0f;
+    m_afOceanWaveDirY[3] = 0.0f;
+    m_afOceanWaveFreq[0] = 0.0f;
+    m_afOceanWaveFreq[1] = 0.0f;
+    m_afOceanWaveFreq[2] = 0.0f;
+    m_afOceanWaveFreq[3] = 0.0f;
+    m_afOceanWaveHeight[0] = 0.0f;
+    m_afOceanWaveHeight[1] = 0.0f;
+    m_afOceanWaveHeight[2] = 0.0f;
+    m_afOceanWaveHeight[3] = 0.0f;
+    m_afOceanWaveOffset[0] = 0.0f;
+    m_afOceanWaveOffset[1] = 0.0f;
+    m_afOceanWaveOffset[2] = 0.0f;
+    m_afOceanWaveOffset[3] = 0.0f;
+    m_vOceanMinimum = Vector(-1000000.0f, -1000000.0f, -1000000.0f);
+    m_vOceanMaximum = Vector(1000000.0f, 1000000.0f, 1000000.0f);
+
+    delete m_pCameraParameters;
+    m_pCameraParameters = NULL;
+
+    m_fWindUpdate = 2.0f;
+    m_fWindGustMax = 2.0f;
+    m_fFadeTime = 0.0f;
+    m_pEnvironmentModel = NULL;
+    m_pWalkMeshRoom = NULL;
+    m_fPixelFlareThresholdAlpha = 2.0f;
+    Vector& vPixelFlareThreshold = m_vPixelFlareThreshold;
+    vPixelFlareThreshold.m_fX = 0.92f;
+    vPixelFlareThreshold.m_fZ = 0.85f;
+    vPixelFlareThreshold.m_fY = 0.85f;
+    m_vBoundingBoxMin.m_fX = 1000000.0f;
+    m_vBoundingBoxMin.m_fY = 1000000.0f;
+    m_vBoundingBoxMin.m_fZ = 1000000.0f;
+    m_vBoundingBoxMax.m_fX = -1000000.0f;
+    m_vBoundingBoxMax.m_fY = -1000000.0f;
+    m_vBoundingBoxMax.m_fZ = -1000000.0f;
+}
+
+// PC 0x00468560
+CRoom::~CRoom()
+{
+    delete m_pWalkMesh;
+    delete m_pCameraParameters;
+    CAmpEffect::Remove(m_cAmpFile);
+    if (m_pEnvironmentModel != NULL)
+    {
+        delete m_pEnvironmentModel;
+        m_pEnvironmentModel = NULL;
+    }
+}
+
 // PC 0x004678D0
 void CRoom::FakePreDestruct()
 {
@@ -75,6 +381,39 @@ CRoom** CRoom::GetListOfIntersectingRooms(Vector& vMin, Vector& vMax)
     }
     pTempRoomList[nCount] = NULL;
     return pTempRoomList;
+}
+
+// PC 0x004685D0
+void CRoom::OnRoomLoadStateChange(CAurRoom* pAuroraRoom)
+{
+    if (pAuroraRoom != NULL)
+    {
+        if (pAuroraRoom->m_nLoadState == CAurRoom::ROOM_LOADED)
+        {
+            pAuroraRoom->PlayAnimation("animloop1", 1.0f, 8, 0.0f, -1.0f);
+            pAuroraRoom->PlayAnimation("animloop2", 1.0f, 8, 0.0f, -1.0f);
+            pAuroraRoom->PlayAnimation("animloop3", 1.0f, 8, 0.0f, -1.0f);
+            CExoString sRoomName(pAuroraRoom->m_sName);
+            int nBaseCamp = IsBaseCamp(sRoomName);
+            if (nBaseCamp >= 0)
+            {
+                g_pAppBase->GetCampaign()->GetActiveArea()->HandleHenchmenRims(nBaseCamp, 2, pAuroraRoom);
+            }
+        }
+        else if (pAuroraRoom->m_nLoadState == CAurRoom::ROOM_UNLOADED)
+        {
+            pAuroraRoom->PlayAnimation("null", 1.0f, 0, 0.0f, -1.0f);
+        }
+        else
+        {
+            CExoString sRoomName(pAuroraRoom->m_sName);
+            int nBaseCamp = IsBaseCamp(sRoomName);
+            if (nBaseCamp >= 0)
+            {
+                g_pAppBase->GetCampaign()->GetActiveArea()->HandleHenchmenRims(nBaseCamp, 2, pAuroraRoom);
+            }
+        }
+    }
 }
 
 // PC 0x00467A80
@@ -124,6 +463,20 @@ void CRoom::StopLoopingAnimations()
     {
         m_pAuroraRoom->PlayAnimation("null", 1.0f, 0, 0.0f, -1.0f);
     }
+}
+
+// PC 0x00468740
+void CRoom::SpawnRoom(const CResRef& cResRef, const Vector& vPosition, CAurScene* pScene)
+{
+    char sRoomName[17];
+    cResRef.CopyToString(sRoomName);
+    m_pWalkMeshRoom = NULL;
+    delete m_pCameraParameters;
+    m_pCameraParameters = NULL;
+    m_vPosition = vPosition;
+    m_pAuroraRoom = pScene->SpawnRoom(sRoomName, vPosition, m_qOrientation);
+    EXOASSERT(m_pAuroraRoom);
+    m_pAuroraRoom->m_pLoadedCallback = (CAurRoom::LoadedCallback)&CRoom::OnRoomLoadStateChange;
 }
 
 // PC 0x00467CC0
@@ -233,250 +586,6 @@ float CRoom::ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDrivable)
         fHeight = m_pWalkMesh->ComputeHeight(vPosition, bWalkable, bDrivable);
     }
     return fHeight;
-}
-
-// PC 0x00467F60
-void CRoom::CalculateBoundingBox()
-{
-    if (m_pWalkMeshRoom != NULL && m_pWalkMeshRoom != m_pAuroraRoom)
-    {
-        CRoomSurfaceMesh* pMesh = m_pWalkMesh;
-        int nVertices = pMesh->GetNumVertices();
-        if (nVertices > 0)
-        {
-            Vector vVertex;
-            Vector vMin;
-            Vector vMax;
-            pMesh->GetVertexLocal(0, &vMin);
-            vMax = vMin;
-            for (int nVertex = 1; nVertex < nVertices; nVertex++)
-            {
-                pMesh->GetVertexLocal(nVertex, &vVertex);
-                vMin = VectorMin(vMin, vVertex);
-                vMax = VectorMax(vMax, vVertex);
-            }
-            m_vBoundingBoxMin = pMesh->LocalToWorld(vMin);
-            m_vBoundingBoxMax = pMesh->LocalToWorld(vMax);
-        }
-    }
-}
-
-// PC 0x00467800
-void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha)
-{
-    D3DRender::cm_pfClearColor = D3DCOLOR_COLORVALUE(fRed, fGreen, fBlue, fAlpha);
-}
-
-// PC 0x00468250
-CRoom::CRoom()
-{
-    m_pAuroraRoom = NULL;
-    m_pCameraParameters = NULL;
-    m_pWalkMesh = new CRoomSurfaceMesh;
-
-    m_fFogNear = 100.0f;
-    m_fFogFar = 500.0f;
-    m_vFogColour.m_fX = 255.0f;
-    m_vFogColour.m_fY = 255.0f;
-    m_vFogColour.m_fZ = 255.0f;
-
-    m_vWindDirection.m_fX = 1.0f;
-    m_vWindDirection.m_fY = 0.0f;
-    m_vWindDirection.m_fZ = 0.0f;
-
-    m_bOcean = FALSE;
-    m_fOceanTiling = 1.0f;
-    m_fOceanHeight = 0.0f;
-    m_fOceanClipFar = 0.0f;
-    m_fOceanClipNear = 0.0f;
-    m_fOceanFresnel = 0.0f;
-    m_afOceanWaveDirX[0] = 0.0f;
-    m_afOceanWaveDirX[1] = 0.0f;
-    m_afOceanWaveDirX[2] = 0.0f;
-    m_afOceanWaveDirX[3] = 0.0f;
-    m_afOceanWaveDirY[0] = 0.0f;
-    m_afOceanWaveDirY[1] = 0.0f;
-    m_afOceanWaveDirY[2] = 0.0f;
-    m_afOceanWaveDirY[3] = 0.0f;
-    m_afOceanWaveFreq[0] = 0.0f;
-    m_afOceanWaveFreq[1] = 0.0f;
-    m_afOceanWaveFreq[2] = 0.0f;
-    m_afOceanWaveFreq[3] = 0.0f;
-    m_afOceanWaveHeight[0] = 0.0f;
-    m_afOceanWaveHeight[1] = 0.0f;
-    m_afOceanWaveHeight[2] = 0.0f;
-    m_afOceanWaveHeight[3] = 0.0f;
-    m_afOceanWaveOffset[0] = 0.0f;
-    m_afOceanWaveOffset[1] = 0.0f;
-    m_afOceanWaveOffset[2] = 0.0f;
-    m_afOceanWaveOffset[3] = 0.0f;
-    m_vOceanMinimum = Vector(-1000000.0f, -1000000.0f, -1000000.0f);
-    m_vOceanMaximum = Vector(1000000.0f, 1000000.0f, 1000000.0f);
-
-    delete m_pCameraParameters;
-    m_pCameraParameters = NULL;
-
-    m_fWindUpdate = 2.0f;
-    m_fWindGustMax = 2.0f;
-    m_fFadeTime = 0.0f;
-    m_pEnvironmentModel = NULL;
-    m_pWalkMeshRoom = NULL;
-    m_fPixelFlareThresholdAlpha = 2.0f;
-    Vector& vPixelFlareThreshold = m_vPixelFlareThreshold;
-    vPixelFlareThreshold.m_fX = 0.92f;
-    vPixelFlareThreshold.m_fZ = 0.85f;
-    vPixelFlareThreshold.m_fY = 0.85f;
-    m_vBoundingBoxMin.m_fX = 1000000.0f;
-    m_vBoundingBoxMin.m_fY = 1000000.0f;
-    m_vBoundingBoxMin.m_fZ = 1000000.0f;
-    m_vBoundingBoxMax.m_fX = -1000000.0f;
-    m_vBoundingBoxMax.m_fY = -1000000.0f;
-    m_vBoundingBoxMax.m_fZ = -1000000.0f;
-}
-
-// PC 0x00468560
-CRoom::~CRoom()
-{
-    delete m_pWalkMesh;
-    delete m_pCameraParameters;
-    CAmpEffect::Remove(m_cAmpFile);
-    if (m_pEnvironmentModel != NULL)
-    {
-        delete m_pEnvironmentModel;
-        m_pEnvironmentModel = NULL;
-    }
-}
-
-// PC 0x004685D0
-void CRoom::OnRoomLoadStateChange(CAurRoom* pAuroraRoom)
-{
-    if (pAuroraRoom != NULL)
-    {
-        if (pAuroraRoom->m_nLoadState == CAurRoom::ROOM_LOADED)
-        {
-            pAuroraRoom->PlayAnimation("animloop1", 1.0f, 8, 0.0f, -1.0f);
-            pAuroraRoom->PlayAnimation("animloop2", 1.0f, 8, 0.0f, -1.0f);
-            pAuroraRoom->PlayAnimation("animloop3", 1.0f, 8, 0.0f, -1.0f);
-            CExoString sRoomName(pAuroraRoom->m_sName);
-            int nBaseCamp = IsBaseCamp(sRoomName);
-            if (nBaseCamp >= 0)
-            {
-                g_pAppBase->GetCampaign()->GetActiveArea()->HandleHenchmenRims(nBaseCamp, 2, pAuroraRoom);
-            }
-        }
-        else if (pAuroraRoom->m_nLoadState == CAurRoom::ROOM_UNLOADED)
-        {
-            pAuroraRoom->PlayAnimation("null", 1.0f, 0, 0.0f, -1.0f);
-        }
-        else
-        {
-            CExoString sRoomName(pAuroraRoom->m_sName);
-            int nBaseCamp = IsBaseCamp(sRoomName);
-            if (nBaseCamp >= 0)
-            {
-                g_pAppBase->GetCampaign()->GetActiveArea()->HandleHenchmenRims(nBaseCamp, 2, pAuroraRoom);
-            }
-        }
-    }
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x00468740
-void CRoom::SpawnRoom(const CResRef& cResRef, const Vector& vPosition, CAurScene* pScene)
-{
-    char sRoomName[17];
-    cResRef.CopyToString(sRoomName);
-    m_pWalkMeshRoom = NULL;
-    delete m_pCameraParameters;
-    m_pCameraParameters = NULL;
-    m_vPosition = vPosition;
-    m_pAuroraRoom = pScene->SpawnRoom(sRoomName, vPosition, m_qOrientation);
-    EXOASSERT(m_pAuroraRoom);
-    m_pAuroraRoom->m_pLoadedCallback = (CAurRoom::LoadedCallback)&CRoom::OnRoomLoadStateChange;
 }
 
 // PC 0x00468820
@@ -661,4 +770,30 @@ void CRoom::SetRoomSettings(IRoomSettingsReader* pReader, const CRoom* pPrevious
 void CRoom::CalculateBoundingData()
 {
     CalculateBoundingBox();
+}
+
+// PC 0x00467F60
+void CRoom::CalculateBoundingBox()
+{
+    if (m_pWalkMeshRoom != NULL && m_pWalkMeshRoom != m_pAuroraRoom)
+    {
+        CRoomSurfaceMesh* pMesh = m_pWalkMesh;
+        int nVertices = pMesh->GetNumVertices();
+        if (nVertices > 0)
+        {
+            Vector vVertex;
+            Vector vMin;
+            Vector vMax;
+            pMesh->GetVertexLocal(0, &vMin);
+            vMax = vMin;
+            for (int nVertex = 1; nVertex < nVertices; nVertex++)
+            {
+                pMesh->GetVertexLocal(nVertex, &vVertex);
+                vMin = VectorMin(vMin, vVertex);
+                vMax = VectorMax(vMax, vVertex);
+            }
+            m_vBoundingBoxMin = pMesh->LocalToWorld(vMin);
+            m_vBoundingBoxMax = pMesh->LocalToWorld(vMax);
+        }
+    }
 }

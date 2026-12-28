@@ -10,6 +10,234 @@
 #include "cguimessagebox.h"
 #include "cpanelmgspecialselect.h"
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00592B10
+CPanelMGSpecialSelect::CPanelMGSpecialSelect(CGuiManager* pManager)
+    : CGuiPanel(pManager)
+{
+    m_nMissionGroup = 0;
+    m_bReserved10992 = false;
+    m_nReserved10996 = -1;
+    m_bFromMenu = false;
+    StartLoadFromLayout("lti_mgspsel");
+    InitControl(m_lblSelected, "LabelSelected", TRUE);
+    InitControl(m_lblAvailable, "LabelAvailable", TRUE);
+    InitControl(m_lbAvailable, "ListAvailable", TRUE);
+    InitControl(m_lblTitle, "TGuiLabel", TRUE);
+    InitControl(m_lblDescription, "LabelDescStr", TRUE);
+    InitControl(m_lbDescription, "ListDesc", TRUE);
+    char szButton[] = "BtnSpecial0";
+    for (int i = 0; i < MG_SPECIAL_SLOTS; i++)
+    {
+        szButton[10] = '0' + i;
+        InitControl(m_btnSpecial[i], szButton, TRUE);
+        m_btnSpecial[i].AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnEnter);
+        m_bSlotUsed[i] = FALSE;
+    }
+    m_nNextSlot = 0;
+    InitControl(m_btnBack, "ButtonBack", TRUE);
+    InitControl(m_btnStart, "ButtonStart", TRUE);
+    AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnMoveItem);
+    AddEvent(GUIEVENT_SELECT_UP, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnMoveItem);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnBackButton);
+    m_btnBack.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnBackButton);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnEnter);
+    m_btnStart.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnGo);
+    m_btnStart.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnGo);
+    m_btnStart.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnEnter);
+    m_lbAvailable.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnEnter);
+    AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnChangeFocusSelected);
+    AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnChangeFocusSelected);
+    AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnChangeFocus);
+    AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnChangeFocus);
+    AddEvent(GUIEVENT_MOUSE_ENTER, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnMouseEnter);
+    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnBackButton);
+    StopLoadFromLayout();
+    m_lblDescription.m_bEnabled = FALSE;
+    CGuiManager::m_MouseInfo.ShowMouseCursor();
+}
+
+// PC 0x00591B80
+CPanelMGSpecialSelect::~CPanelMGSpecialSelect()
+{
+    delete m_pWeapons2DA;
+    m_pWeapons2DA = NULL;
+    m_lbAvailable.SetOwnsItems(TRUE);
+}
+
 // PC 0x005916D0
 void CPanelMGSpecialSelect::OnGo(CGuiControl* pControl, long nParam)
 {
@@ -30,234 +258,6 @@ int CPanelMGSpecialSelect::IsSpecialActive()
     for (int i = 0; i < MG_SPECIAL_SLOTS && !bActive; i++)
         bActive = m_pActiveControl == &m_btnSpecial[i];
     return bActive;
-}
-
-// PC 0x005917C0
-void CPanelMGSpecialSelect::EnableSelected(int nSlot, unsigned int nStrRef, CExoString sIcon, int nWeapon)
-{
-    m_btnSpecial[nSlot].m_cText.SetStrRef(nStrRef);
-    m_btnSpecial[nSlot].SetUserData(nWeapon);
-    m_btnSpecial[nSlot].InitializeIcon(sIcon, sIcon, FALSE);
-    m_bSlotUsed[nSlot] = TRUE;
-    if (++m_nNextSlot == MG_SPECIAL_SLOTS)
-        m_nNextSlot = -1;
-}
-
-// PC 0x005918A0
-void CPanelMGSpecialSelect::OnBackButton(CGuiControl* pControl, long nParam)
-{
-    if (m_bFromMenu && nParam > 0)
-    {
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MG_SPECIAL_SELECT);
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MINIGAME, 0);
-    }
-}
-
-// PC 0x005918F0
-void CPanelMGSpecialSelect::UpdateDescription()
-{
-    CGuiControl* pActive = m_pActiveControl;
-    if (!pActive)
-        return;
-    CGuiButton* pButton;
-    if (pActive->AsButton())
-        pButton = pActive->AsButton();
-    else if (pActive == &m_lbAvailable && m_lbAvailable.GetSelectedControl())
-        pButton = m_lbAvailable.GetSelectedControl()->AsButton();
-    else
-        return;
-    if (pButton)
-    {
-        m_lbDescription.ClearItems();
-        CGuiExtent cExtent = m_lbDescription.m_cExtent;
-        cExtent.m_nWidth -= m_lbDescription.m_cScrollBar.m_cExtent.m_nWidth;
-        m_lblDescription.SetExtent(cExtent);
-        int nStrRef = STRREF_INVALID;
-        m_pWeapons2DA->GetINTEntry(pButton->GetUserData(), MGWEAPONS_COLUMN_DESCRIPTION, &nStrRef);
-        m_lblDescription.m_cText.SetStrRef(nStrRef);
-        int nHeight = m_lblDescription.m_cText.GetIdealHeight(-1);
-        if (nHeight == 0)
-            nHeight = 1;
-        cExtent.m_nHeight = nHeight;
-        m_lblDescription.SetExtent(cExtent);
-        CGuiControl* pLabel = &m_lblDescription;
-        m_lbDescription.AddControls(&pLabel, 1, FALSE, FALSE, FALSE, TRUE);
-        if (nHeight > m_lbDescription.m_cExtent.m_nHeight)
-            m_lbDescription.SetItemsOversized(TRUE);
-        else
-            m_lbDescription.SetItemsOversized(FALSE);
-    }
-}
-
-// PC 0x00591A30
-void CPanelMGSpecialSelect::OnEnter(CGuiControl* pControl, long nParam)
-{
-    if (pControl == &m_btnBack)
-    {
-        for (int i = 0; i < m_lbAvailable.GetNumItems(); i++)
-            if (m_lbAvailable.GetControl(i))
-                m_lbAvailable.GetControl(i)->SetActive(FALSE);
-    }
-    else if (pControl == &m_btnStart)
-    {
-        for (int i = 0; i < m_lbAvailable.GetNumItems(); i++)
-            if (m_lbAvailable.GetControl(i))
-                m_lbAvailable.GetControl(i)->SetActive(FALSE);
-    }
-    else if (pControl == &m_btnSpecial[0] || pControl == &m_btnSpecial[1] || pControl == &m_btnSpecial[2])
-    {
-        for (int i = 0; i < m_lbAvailable.GetNumItems(); i++)
-            if (m_lbAvailable.GetControl(i))
-                m_lbAvailable.GetControl(i)->SetActive(FALSE);
-    }
-    else if (pControl == &m_lbAvailable)
-        SetActiveControl(&m_lbAvailable, FALSE);
-    else
-        SetActiveControl(&m_lbAvailable, FALSE);
-    UpdateDescription();
-}
-
-// PC 0x00591B80
-CPanelMGSpecialSelect::~CPanelMGSpecialSelect()
-{
-    delete m_pWeapons2DA;
-    m_pWeapons2DA = NULL;
-    m_lbAvailable.SetOwnsItems(TRUE);
-}
-
-// PC 0x00591CE0
-void CPanelMGSpecialSelect::OnAdd(CGuiControl* pControl, long nParam)
-{
-    if (m_nNextSlot != -1)
-    {
-        if (pControl->AsCGuiListBox()->GetSelectedControl())
-        {
-            CGuiButton* pButton = pControl->AsCGuiListBox()->GetSelectedControl()->AsButton();
-            if (pButton)
-            {
-                int nIndex = m_lWeapons.IndexOf(pButton);
-                if (nIndex != -1)
-                {
-                    EnableSelected(m_nNextSlot, ((CGuiIconTextButton*)pButton)->m_cText.GetStrRef(), ((CGuiIconTextButton*)pButton)->m_cIcon.m_cParams.m_cFillImage.GetResRefStr(), pButton->GetUserData());
-                    m_lbAvailable.ClearItems();
-                    delete m_lWeapons[nIndex];
-                    m_lWeapons.DelIndex(nIndex);
-                    m_lbAvailable.AddControls(m_lWeapons, FALSE, FALSE, FALSE, TRUE);
-                    if (m_lbAvailable.GetNumItems() > 0)
-                        if (nIndex < m_lbAvailable.GetNumItems())
-                            m_lbAvailable.SetActiveControl(m_lWeapons[nIndex], FALSE);
-                        else
-                            m_lbAvailable.SetActiveControl(m_lWeapons[m_lbAvailable.GetNumItems() - 1], FALSE);
-                    else if (m_btnSpecial[0].m_cText.m_cParams.m_sText != "")
-                        SetActiveControl(&m_btnSpecial[0], FALSE);
-                }
-            }
-        }
-    }
-    else
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-        if (pPanel)
-        {
-            pPanel->HideCancelButton(TRUE);
-            pPanel->SetTextLabel(TLK_STRREF_MG_SPECIALS_FULL);
-        }
-    }
-}
-
-// PC 0x00591E60
-void CPanelMGSpecialSelect::OnChangeFocus(CGuiControl* pControl, long nParam)
-{
-    if (nParam != FOCUS_STEP_NEXT && nParam != FOCUS_STEP_PREVIOUS)
-        return;
-    if (m_btnBack.GetEnabled())
-    {
-        if (m_pActiveControl == &m_btnBack)
-            if (nParam == FOCUS_STEP_NEXT)
-                SetActiveControl(&m_btnStart, FALSE);
-            else
-            {
-                SetActiveControl(&m_btnSpecial[0], FALSE);
-                if (m_btnSpecial[0].m_cText.m_cParams.m_sText == "")
-                    SetActiveControl(&m_lbAvailable, FALSE);
-            }
-        else if (m_pActiveControl == &m_btnStart)
-            if (nParam == FOCUS_STEP_NEXT)
-                SetActiveControl(&m_lbAvailable, FALSE);
-            else
-                SetActiveControl(&m_btnBack, FALSE);
-        else if (m_pActiveControl == &m_lbAvailable)
-            if (nParam == FOCUS_STEP_NEXT)
-            {
-                SetActiveControl(&m_btnSpecial[0], FALSE);
-                if (m_btnSpecial[0].m_cText.m_cParams.m_sText == "")
-                    SetActiveControl(&m_btnBack, FALSE);
-            }
-            else
-                SetActiveControl(&m_btnStart, FALSE);
-        else if (nParam == FOCUS_STEP_NEXT)
-            SetActiveControl(&m_btnBack, FALSE);
-        else
-            SetActiveControl(&m_lbAvailable, FALSE);
-    }
-    else if (m_pActiveControl == &m_btnStart)
-        if (nParam == FOCUS_STEP_NEXT)
-            SetActiveControl(&m_lbAvailable, FALSE);
-        else
-        {
-            SetActiveControl(&m_btnSpecial[0], FALSE);
-            if (m_btnSpecial[0].m_cText.m_cParams.m_sText == "")
-                SetActiveControl(&m_lbAvailable, FALSE);
-        }
-    else if (m_pActiveControl == &m_lbAvailable)
-        if (nParam == FOCUS_STEP_NEXT)
-        {
-            SetActiveControl(&m_btnSpecial[0], FALSE);
-            if (m_btnSpecial[0].m_cText.m_cParams.m_sText == "")
-                SetActiveControl(&m_btnStart, FALSE);
-        }
-        else
-            SetActiveControl(&m_btnStart, FALSE);
-    else if (nParam == FOCUS_STEP_NEXT)
-        SetActiveControl(&m_btnStart, FALSE);
-    else
-        SetActiveControl(&m_lbAvailable, FALSE);
-    UpdateDescription();
-}
-
-// PC 0x00592060
-void CPanelMGSpecialSelect::OnChangeFocusSelected(CGuiControl* pControl, long nParam)
-{
-    if (IsSpecialActive())
-    {
-        int nSlot = (CGuiIconTextButton*)m_pActiveControl->AsButton() - m_btnSpecial;
-        if (nParam == FOCUS_STEP_PREVIOUS)
-        {
-            if (++nSlot == MG_SPECIAL_SLOTS)
-                nSlot = 0;
-            while (!m_bSlotUsed[nSlot])
-                if (++nSlot == MG_SPECIAL_SLOTS)
-                    nSlot = 0;
-        }
-        else if (nParam == FOCUS_STEP_NEXT)
-        {
-            if (--nSlot < 0)
-                nSlot = MG_SPECIAL_SLOTS - 1;
-            while (!m_bSlotUsed[nSlot])
-                if (--nSlot < 0)
-                    nSlot = MG_SPECIAL_SLOTS - 1;
-        }
-        if (m_btnSpecial[nSlot].m_cText.m_cParams.m_sText != "")
-        {
-            SetActiveControl(&m_btnSpecial[nSlot], TRUE);
-            UpdateDescription();
-        }
-        else
-            SetActiveControl(NULL, FALSE);
-    }
-    else
-        UpdateDescription();
 }
 
 // PC 0x00592190
@@ -535,6 +535,226 @@ void CPanelMGSpecialSelect::OnRemove(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x00591CE0
+void CPanelMGSpecialSelect::OnAdd(CGuiControl* pControl, long nParam)
+{
+    if (m_nNextSlot != -1)
+    {
+        if (pControl->AsCGuiListBox()->GetSelectedControl())
+        {
+            CGuiButton* pButton = pControl->AsCGuiListBox()->GetSelectedControl()->AsButton();
+            if (pButton)
+            {
+                int nIndex = m_lWeapons.IndexOf(pButton);
+                if (nIndex != -1)
+                {
+                    EnableSelected(m_nNextSlot, ((CGuiIconTextButton*)pButton)->m_cText.GetStrRef(), ((CGuiIconTextButton*)pButton)->m_cIcon.m_cParams.m_cFillImage.GetResRefStr(), pButton->GetUserData());
+                    m_lbAvailable.ClearItems();
+                    delete m_lWeapons[nIndex];
+                    m_lWeapons.DelIndex(nIndex);
+                    m_lbAvailable.AddControls(m_lWeapons, FALSE, FALSE, FALSE, TRUE);
+                    if (m_lbAvailable.GetNumItems() > 0)
+                        if (nIndex < m_lbAvailable.GetNumItems())
+                            m_lbAvailable.SetActiveControl(m_lWeapons[nIndex], FALSE);
+                        else
+                            m_lbAvailable.SetActiveControl(m_lWeapons[m_lbAvailable.GetNumItems() - 1], FALSE);
+                    else if (m_btnSpecial[0].m_cText.m_cParams.m_sText != "")
+                        SetActiveControl(&m_btnSpecial[0], FALSE);
+                }
+            }
+        }
+    }
+    else
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        if (pPanel)
+        {
+            pPanel->HideCancelButton(TRUE);
+            pPanel->SetTextLabel(TLK_STRREF_MG_SPECIALS_FULL);
+        }
+    }
+}
+
+// PC 0x005917C0
+void CPanelMGSpecialSelect::EnableSelected(int nSlot, unsigned int nStrRef, CExoString sIcon, int nWeapon)
+{
+    m_btnSpecial[nSlot].m_cText.SetStrRef(nStrRef);
+    m_btnSpecial[nSlot].SetUserData(nWeapon);
+    m_btnSpecial[nSlot].InitializeIcon(sIcon, sIcon, FALSE);
+    m_bSlotUsed[nSlot] = TRUE;
+    if (++m_nNextSlot == MG_SPECIAL_SLOTS)
+        m_nNextSlot = -1;
+}
+
+// PC 0x005918A0
+void CPanelMGSpecialSelect::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (m_bFromMenu && nParam > 0)
+    {
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MG_SPECIAL_SELECT);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MINIGAME, 0);
+    }
+}
+
+// PC 0x00591E60
+void CPanelMGSpecialSelect::OnChangeFocus(CGuiControl* pControl, long nParam)
+{
+    if (nParam != FOCUS_STEP_NEXT && nParam != FOCUS_STEP_PREVIOUS)
+        return;
+    if (m_btnBack.GetEnabled())
+    {
+        if (m_pActiveControl == &m_btnBack)
+            if (nParam == FOCUS_STEP_NEXT)
+                SetActiveControl(&m_btnStart, FALSE);
+            else
+            {
+                SetActiveControl(&m_btnSpecial[0], FALSE);
+                if (m_btnSpecial[0].m_cText.m_cParams.m_sText == "")
+                    SetActiveControl(&m_lbAvailable, FALSE);
+            }
+        else if (m_pActiveControl == &m_btnStart)
+            if (nParam == FOCUS_STEP_NEXT)
+                SetActiveControl(&m_lbAvailable, FALSE);
+            else
+                SetActiveControl(&m_btnBack, FALSE);
+        else if (m_pActiveControl == &m_lbAvailable)
+            if (nParam == FOCUS_STEP_NEXT)
+            {
+                SetActiveControl(&m_btnSpecial[0], FALSE);
+                if (m_btnSpecial[0].m_cText.m_cParams.m_sText == "")
+                    SetActiveControl(&m_btnBack, FALSE);
+            }
+            else
+                SetActiveControl(&m_btnStart, FALSE);
+        else if (nParam == FOCUS_STEP_NEXT)
+            SetActiveControl(&m_btnBack, FALSE);
+        else
+            SetActiveControl(&m_lbAvailable, FALSE);
+    }
+    else if (m_pActiveControl == &m_btnStart)
+        if (nParam == FOCUS_STEP_NEXT)
+            SetActiveControl(&m_lbAvailable, FALSE);
+        else
+        {
+            SetActiveControl(&m_btnSpecial[0], FALSE);
+            if (m_btnSpecial[0].m_cText.m_cParams.m_sText == "")
+                SetActiveControl(&m_lbAvailable, FALSE);
+        }
+    else if (m_pActiveControl == &m_lbAvailable)
+        if (nParam == FOCUS_STEP_NEXT)
+        {
+            SetActiveControl(&m_btnSpecial[0], FALSE);
+            if (m_btnSpecial[0].m_cText.m_cParams.m_sText == "")
+                SetActiveControl(&m_btnStart, FALSE);
+        }
+        else
+            SetActiveControl(&m_btnStart, FALSE);
+    else if (nParam == FOCUS_STEP_NEXT)
+        SetActiveControl(&m_btnStart, FALSE);
+    else
+        SetActiveControl(&m_lbAvailable, FALSE);
+    UpdateDescription();
+}
+
+// PC 0x00592060
+void CPanelMGSpecialSelect::OnChangeFocusSelected(CGuiControl* pControl, long nParam)
+{
+    if (IsSpecialActive())
+    {
+        int nSlot = (CGuiIconTextButton*)m_pActiveControl->AsButton() - m_btnSpecial;
+        if (nParam == FOCUS_STEP_PREVIOUS)
+        {
+            if (++nSlot == MG_SPECIAL_SLOTS)
+                nSlot = 0;
+            while (!m_bSlotUsed[nSlot])
+                if (++nSlot == MG_SPECIAL_SLOTS)
+                    nSlot = 0;
+        }
+        else if (nParam == FOCUS_STEP_NEXT)
+        {
+            if (--nSlot < 0)
+                nSlot = MG_SPECIAL_SLOTS - 1;
+            while (!m_bSlotUsed[nSlot])
+                if (--nSlot < 0)
+                    nSlot = MG_SPECIAL_SLOTS - 1;
+        }
+        if (m_btnSpecial[nSlot].m_cText.m_cParams.m_sText != "")
+        {
+            SetActiveControl(&m_btnSpecial[nSlot], TRUE);
+            UpdateDescription();
+        }
+        else
+            SetActiveControl(NULL, FALSE);
+    }
+    else
+        UpdateDescription();
+}
+
+// PC 0x005918F0
+void CPanelMGSpecialSelect::UpdateDescription()
+{
+    CGuiControl* pActive = m_pActiveControl;
+    if (!pActive)
+        return;
+    CGuiButton* pButton;
+    if (pActive->AsButton())
+        pButton = pActive->AsButton();
+    else if (pActive == &m_lbAvailable && m_lbAvailable.GetSelectedControl())
+        pButton = m_lbAvailable.GetSelectedControl()->AsButton();
+    else
+        return;
+    if (pButton)
+    {
+        m_lbDescription.ClearItems();
+        CGuiExtent cExtent = m_lbDescription.m_cExtent;
+        cExtent.m_nWidth -= m_lbDescription.m_cScrollBar.m_cExtent.m_nWidth;
+        m_lblDescription.SetExtent(cExtent);
+        int nStrRef = STRREF_INVALID;
+        m_pWeapons2DA->GetINTEntry(pButton->GetUserData(), MGWEAPONS_COLUMN_DESCRIPTION, &nStrRef);
+        m_lblDescription.m_cText.SetStrRef(nStrRef);
+        int nHeight = m_lblDescription.m_cText.GetIdealHeight(-1);
+        if (nHeight == 0)
+            nHeight = 1;
+        cExtent.m_nHeight = nHeight;
+        m_lblDescription.SetExtent(cExtent);
+        CGuiControl* pLabel = &m_lblDescription;
+        m_lbDescription.AddControls(&pLabel, 1, FALSE, FALSE, FALSE, TRUE);
+        if (nHeight > m_lbDescription.m_cExtent.m_nHeight)
+            m_lbDescription.SetItemsOversized(TRUE);
+        else
+            m_lbDescription.SetItemsOversized(FALSE);
+    }
+}
+
+// PC 0x00591A30
+void CPanelMGSpecialSelect::OnEnter(CGuiControl* pControl, long nParam)
+{
+    if (pControl == &m_btnBack)
+    {
+        for (int i = 0; i < m_lbAvailable.GetNumItems(); i++)
+            if (m_lbAvailable.GetControl(i))
+                m_lbAvailable.GetControl(i)->SetActive(FALSE);
+    }
+    else if (pControl == &m_btnStart)
+    {
+        for (int i = 0; i < m_lbAvailable.GetNumItems(); i++)
+            if (m_lbAvailable.GetControl(i))
+                m_lbAvailable.GetControl(i)->SetActive(FALSE);
+    }
+    else if (pControl == &m_btnSpecial[0] || pControl == &m_btnSpecial[1] || pControl == &m_btnSpecial[2])
+    {
+        for (int i = 0; i < m_lbAvailable.GetNumItems(); i++)
+            if (m_lbAvailable.GetControl(i))
+                m_lbAvailable.GetControl(i)->SetActive(FALSE);
+    }
+    else if (pControl == &m_lbAvailable)
+        SetActiveControl(&m_lbAvailable, FALSE);
+    else
+        SetActiveControl(&m_lbAvailable, FALSE);
+    UpdateDescription();
+}
+
 // PC 0x00592A20
 void CPanelMGSpecialSelect::OnMoveItem(CGuiControl* pControl, long nParam)
 {
@@ -571,50 +791,4 @@ void CPanelMGSpecialSelect::SetMGData(int nMissionGroup, CExoString& sAreaTag, C
     LoadWeapons();
     SetActiveControl(&m_lbAvailable, FALSE);
     UpdateDescription();
-}
-
-// PC 0x00592B10
-CPanelMGSpecialSelect::CPanelMGSpecialSelect(CGuiManager* pManager)
-    : CGuiPanel(pManager)
-{
-    m_nMissionGroup = 0;
-    m_bReserved10992 = false;
-    m_nReserved10996 = -1;
-    m_bFromMenu = false;
-    StartLoadFromLayout("lti_mgspsel");
-    InitControl(m_lblSelected, "LabelSelected", TRUE);
-    InitControl(m_lblAvailable, "LabelAvailable", TRUE);
-    InitControl(m_lbAvailable, "ListAvailable", TRUE);
-    InitControl(m_lblTitle, "TGuiLabel", TRUE);
-    InitControl(m_lblDescription, "LabelDescStr", TRUE);
-    InitControl(m_lbDescription, "ListDesc", TRUE);
-    char szButton[] = "BtnSpecial0";
-    for (int i = 0; i < MG_SPECIAL_SLOTS; i++)
-    {
-        szButton[10] = '0' + i;
-        InitControl(m_btnSpecial[i], szButton, TRUE);
-        m_btnSpecial[i].AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnEnter);
-        m_bSlotUsed[i] = FALSE;
-    }
-    m_nNextSlot = 0;
-    InitControl(m_btnBack, "ButtonBack", TRUE);
-    InitControl(m_btnStart, "ButtonStart", TRUE);
-    AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnMoveItem);
-    AddEvent(GUIEVENT_SELECT_UP, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnMoveItem);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnBackButton);
-    m_btnBack.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnBackButton);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnEnter);
-    m_btnStart.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnGo);
-    m_btnStart.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnGo);
-    m_btnStart.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnEnter);
-    m_lbAvailable.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnEnter);
-    AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnChangeFocusSelected);
-    AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnChangeFocusSelected);
-    AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnChangeFocus);
-    AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnChangeFocus);
-    AddEvent(GUIEVENT_MOUSE_ENTER, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnMouseEnter);
-    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnBackButton);
-    StopLoadFromLayout();
-    m_lblDescription.m_bEnabled = FALSE;
-    CGuiManager::m_MouseInfo.ShowMouseCursor();
 }

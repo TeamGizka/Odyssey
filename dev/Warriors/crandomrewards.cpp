@@ -89,6 +89,24 @@ int CRandomRewards::GivePlayerXP(int nWeight)
     return nXP;
 }
 
+// PC 0x00467660
+void CRandomRewards::Load(CGameObject* pObject)
+{
+    if (pObject)
+    {
+        m_sTreasureTable = pObject->m_sTag;
+    }
+    if (m_nRefresh && pObject)
+    {
+        CArea* pArea = pObject->GetArea();
+        if (pArea && pArea->GetRewardsTable())
+        {
+            CExoString sTag(pObject->m_sTag);
+            Load(pArea->GetRewardsTable(), sTag);
+        }
+    }
+}
+
 // PC 0x00466B90
 void CRandomRewards::Load(C2DA* p2DA, const CExoString& sRow)
 {
@@ -168,10 +186,6 @@ int CRandomRewards::CreateTreasure(int nWeight, CGameObject* pObject)
     }
     return 0;
 }
-//
-//
-//
-//
 
 // PC 0x00466EC0
 void CRandomRewards::CreatePowerup(CGameObject* pObject)
@@ -327,23 +341,5 @@ void CRandomRewards::DoRewardPass(CGameObject* pObject, int nWeight, int nReserv
         CreateTreasure(nWeight, pObject);
         CreatePowerup(pObject);
         m_nWeight -= nWeight;
-    }
-}
-
-// PC 0x00467660
-void CRandomRewards::Load(CGameObject* pObject)
-{
-    if (pObject)
-    {
-        m_sTreasureTable = pObject->m_sTag;
-    }
-    if (m_nRefresh && pObject)
-    {
-        CArea* pArea = pObject->GetArea();
-        if (pArea && pArea->GetRewardsTable())
-        {
-            CExoString sTag(pObject->m_sTag);
-            Load(pArea->GetRewardsTable(), sTag);
-        }
     }
 }

@@ -72,6 +72,19 @@ BOOL CWaypoint::Save(CResGFF* pRes, CResStruct* pStruct)
     return pRes->WriteFieldINT(pStruct, m_nMapNoteType, "MapNoteType");
 }
 
+// PC 0x004FED20
+void CWaypoint::CreateStaticCResObject()
+{
+    m_pStaticCResObject = g_pExoResMan->GetResObject(m_cResRef, RESTYPE_WAY);
+    if (!m_pStaticCResObject)
+    {
+        m_pStaticCResObject = new CResWaypoint();
+        strncpy(((CResWaypoint*)m_pStaticCResObject)->m_szFileType, "WAY ", 4);
+        g_pExoResMan->SetResObject(m_cResRef, RESTYPE_WAY, m_pStaticCResObject);
+    }
+    m_pStaticCResObject->Demand();
+}
+
 // PC 0x004FEBB0
 CExoString CWaypoint::GetMapNoteString()
 {
@@ -90,17 +103,4 @@ CResRef CWaypoint::GetMapNoteIcon()
     }
     cIcon = sIcon;
     return cIcon;
-}
-
-// PC 0x004FED20
-void CWaypoint::CreateStaticCResObject()
-{
-    m_pStaticCResObject = g_pExoResMan->GetResObject(m_cResRef, RESTYPE_WAY);
-    if (!m_pStaticCResObject)
-    {
-        m_pStaticCResObject = new CResWaypoint();
-        strncpy(((CResWaypoint*)m_pStaticCResObject)->m_szFileType, "WAY ", 4);
-        g_pExoResMan->SetResObject(m_cResRef, RESTYPE_WAY, m_pStaticCResObject);
-    }
-    m_pStaticCResObject->Demand();
 }

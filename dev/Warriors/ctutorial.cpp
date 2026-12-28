@@ -42,75 +42,6 @@ void CTutorial::ShowTutorial_Image(CExoString sImage)
     pPanel->SetImage(sImage);
 }
 
-// PC 0x00471000
-void CTutorial::ShowTutorial_GUI(unsigned int nStrRef)
-{
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-    CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-    pPanel->HideCancelButton(TRUE);
-    pPanel->DoAutoPause();
-
-    CExoLocString lsText;
-    lsText.m_dwStringRef = nStrRef;
-    lsText.m_sString = "";
-    lsText.SetTlkFlags(0);
-    pPanel->SetTextLabel(lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender()));
-}
-
-// PC 0x004710F0
-void CTutorial::ShowTutorial_General_Text(unsigned int nStrRef)
-{
-    unsigned long oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId();
-    unsigned char nGender = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender();
-    float fDuration = TUTORIAL_TEXT_DURATION;
-
-    CExoLocString lsText;
-    lsText.m_dwStringRef = nStrRef;
-    lsText.m_sString = "";
-    lsText.SetTlkFlags(0);
-    CExoString sSound("");
-    g_pAppBase->GetCampaign()->GetPlayerCreature()->DisplayFloatingText(lsText, oidPlayer, nGender, sSound, FALSE, fDuration, TRUE, FALSE, TRUE, TRUE, FALSE);
-}
-
-// PC 0x00471200
-void CTutorial::ShowTutorial_ImageText(CExoString sImage, unsigned int nStrRef)
-{
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_TEXT_AND_IMAGES, 0);
-    CPanelTextAndImages* pPanel = (CPanelTextAndImages*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_TEXT_AND_IMAGES);
-
-    CExoLocString lsText;
-    lsText.m_dwStringRef = nStrRef;
-    lsText.m_sString = "";
-    lsText.SetTlkFlags(0);
-    pPanel->SetText(lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender()), TRUE);
-
-    CGuiExtent cExtent = pPanel->m_cExtent;
-    if (!CPanelCombatStyleSelector1::m_showingCross)
-    {
-        cExtent.m_nLeft = (g_pAppBase->GetGuiManager()->m_nScreenWidth - cExtent.m_nWidth) / 2;
-    }
-    pPanel->SetExtent(cExtent);
-    pPanel->SetDeleteTimer(TUTORIAL_TEXT_DURATION);
-}
-
-// PC 0x00471340
-void CTutorial::ShowTutorial_TwoImageText(CExoString sImage1, CExoString sImage2, unsigned int nStrRef)
-{
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_TEXT_AND_IMAGES, 0);
-    CPanelTextAndImages* pPanel = (CPanelTextAndImages*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_TEXT_AND_IMAGES);
-
-    CExoLocString lsText;
-    lsText.m_dwStringRef = nStrRef;
-    lsText.m_sString = "";
-    lsText.SetTlkFlags(0);
-    pPanel->SetText(lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender()), TRUE);
-
-    CGuiExtent cExtent = pPanel->m_cExtent;
-    cExtent.m_nLeft = (g_pAppBase->GetGuiManager()->m_nScreenWidth - cExtent.m_nWidth) / 2;
-    pPanel->SetExtent(cExtent);
-    pPanel->SetDeleteTimer(TUTORIAL_TEXT_DURATION);
-}
-
 // PC 0x004714F0
 int CTutorial::BinarySearch(unsigned int nID, int nLow, int nHigh)
 {
@@ -132,112 +63,87 @@ int CTutorial::BinarySearch(unsigned int nID, int nLow, int nHigh)
     return BinarySearch(nID, nMiddle + 1, nHigh);
 }
 
-// PC 0x00471600
-void CTutorial::Save(CResGFF* pGFF, CResStruct* pStruct)
+// PC 0x00472060
+BOOL CTutorial::ShowTutorial(eTutorial nType, unsigned int nID, const CExoString& sConversation, const CObjectId& oidSpeaker)
 {
-    int nCount = m_Storage.num;
-    CResList cList;
-    CResStruct cElement;
-    if (pGFF->AddList(&cList, pStruct, "TutorialList"))
+    CExoString sVoiceOver;
+    if (!sConversation.IsEmpty())
     {
-        for (int nIndex = 0; nIndex < nCount; nIndex++)
+        CConversation cConversation;
+        CExoLocString lsText;
+        CExoString sScriptEntry;
+        CExoString sScript;
+
+        CResGFF* pGFF = new CResGFF(RESTYPE_DLG, "DLG ", sConversation);
+        BOOL bLoaded = pGFF->GetLoaded();
+        if (!bLoaded)
         {
-            pGFF->AddListElement(&cElement, &cList, 0);
-            int nShown = m_Storage[nIndex]->m_nCount;
-            if (nShown)
+            delete pGFF;
+            return FALSE;
+        }
+        bLoaded = cConversation.LoadConversation(pGFF, FALSE);
+        if (!bLoaded)
+        {
+            delete pGFF;
+            return FALSE;
+        }
+        delete pGFF;
+
+        CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker);
+        unsigned long oidEntrySpeaker;
+        CConversationAnimation* pAnimations;
+        unsigned long nAnimations;
+        if (pSpeaker && cConversation.GetStartEntryOneLiner(pSpeaker, oidEntrySpeaker, lsText, sVoiceOver, sScriptEntry, sScript, &pAnimations, nAnimations))
+        {
+            nID = lsText.m_dwStringRef;
+            if (sVoiceOver.IsEmpty())
             {
-                pGFF->WriteFieldINT(&cElement, nShown, "Count");
-            }
-            unsigned int nID = m_Storage[nIndex]->m_nID;
-            if (nID)
-            {
-                pGFF->WriteFieldDWORD(&cElement, nID, "ID");
+                sVoiceOver = lsText.GetSound(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender());
             }
         }
     }
-}
 
-// PC 0x00471790
-int CTutorial::AddToList(unsigned int nID, bool bSorted)
-{
-    int nCount = m_Storage.num;
+    unsigned int nTutorial = nType | nID;
     int nIndex;
-    if (!bSorted)
-    {
-        nIndex = nCount;
-    }
-    else
-    {
-        for (nIndex = 0; nIndex < nCount; nIndex++)
-        {
-            if (m_Storage[nIndex]->m_nID > nID)
-            {
-                break;
-            }
-        }
-    }
-
-    CTutorialStorage* pStorage = new CTutorialStorage;
-    pStorage->m_nID = nID;
-    pStorage->m_nCount = 1;
-    m_Storage.Insert(pStorage, nIndex);
-    return nIndex;
-}
-
-// PC 0x00471830
-void CTutorial::ShowTutorial_Move(unsigned int nStrRef)
-{
-    CFloatyText cFloaty;
-
-    CExoLocString lsText;
-    lsText.m_dwStringRef = nStrRef;
-    lsText.m_sString = "";
-    lsText.SetTlkFlags(0);
-    cFloaty.m_sText = lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender());
-    cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    cFloaty.m_fDuration = 2.0f;
-    cFloaty.m_fScale = 1.8f;
-    cFloaty.m_fHeight = 2.5f;
-
-    CFloatyManager cFloatyManager;
-    cFloatyManager.AddElementFireAndForget(cFloaty);
-}
-
-// PC 0x00471970
-BOOL CTutorial::Load(CResGFF* pGFF, CResStruct* pStruct)
-{
-    CResList cList;
-    if (!pGFF->GetList(&cList, pStruct, "TutorialList"))
+    if (!ShouldShowTutorial(nTutorial, &nIndex))
     {
         return FALSE;
     }
 
-    CResStruct cElement;
-    int nCount = pGFF->GetListCount(&cList);
-    for (int nElement = 0; nElement < nCount; nElement++)
+    if (nIndex < 0)
     {
-        if (pGFF->GetListElement(&cElement, &cList, nElement))
-        {
-            BOOL bSuccess;
-            unsigned int nID = pGFF->ReadFieldDWORD(&cElement, "ID", bSuccess, 0);
-            int nIndex = AddToList(nID, false);
-            int nShown = pGFF->ReadFieldINT(&cElement, "Count", bSuccess, 0);
-            m_Storage[nIndex]->m_nCount = nShown;
-        }
+        AddToList(nTutorial, true);
     }
+    else
+    {
+        m_Storage[nIndex]->m_nCount++;
+    }
+
+    ShowByType(nTutorial);
+
+    if (!sVoiceOver.IsEmpty())
+    {
+        CVOSoundBank* pVOSoundBank = NULL;
+        g_pExoSound->AcquireVOSoundBank(sConversation, &pVOSoundBank);
+        g_pExoSound->PlayVOCue(pVOSoundBank, &m_cSoundCue, sVoiceOver);
+        g_pExoSound->UnacquireVOSoundBank(&pVOSoundBank);
+    }
+
+    CExoLocString lsSpeaker;
+    CExoLocString lsLine;
+    CResRef cConversation;
+    lsLine.m_dwStringRef = nID;
+    lsLine.m_sString = "";
+    lsSpeaker.m_dwStringRef = TUTORIAL_SPEAKER_STRREF;
+    lsSpeaker.m_sString = "";
+    g_pAppBase->GetCampaign()->AddConversationString(lsSpeaker, lsLine, cConversation);
     return TRUE;
 }
 
-// PC 0x00471A80
-void CTutorial::Clean()
+// PC 0x004724D0
+void CTutorial::ShowTutorialForce(eTutorial nType, unsigned int nID)
 {
-    for (int nIndex = m_Storage.num - 1; nIndex >= 0; nIndex--)
-    {
-        CTutorialStorage* pStorage = m_Storage[nIndex];
-        m_Storage.DelIndex(nIndex);
-        delete pStorage;
-    }
-    m_Storage.RemoveAll();
+    ShowByType(nType | nID);
 }
 
 // PC 0x00471B00
@@ -406,85 +312,179 @@ BOOL CTutorial::ShouldShowTutorial(unsigned int nTutorial, int* pnIndex)
     return bShow;
 }
 
-// PC 0x00472060
-BOOL CTutorial::ShowTutorial(eTutorial nType, unsigned int nID, const CExoString& sConversation, const CObjectId& oidSpeaker)
+// PC 0x00471790
+int CTutorial::AddToList(unsigned int nID, bool bSorted)
 {
-    CExoString sVoiceOver;
-    if (!sConversation.IsEmpty())
+    int nCount = m_Storage.num;
+    int nIndex;
+    if (!bSorted)
     {
-        CConversation cConversation;
-        CExoLocString lsText;
-        CExoString sScriptEntry;
-        CExoString sScript;
-
-        CResGFF* pGFF = new CResGFF(RESTYPE_DLG, "DLG ", sConversation);
-        BOOL bLoaded = pGFF->GetLoaded();
-        if (!bLoaded)
+        nIndex = nCount;
+    }
+    else
+    {
+        for (nIndex = 0; nIndex < nCount; nIndex++)
         {
-            delete pGFF;
-            return FALSE;
-        }
-        bLoaded = cConversation.LoadConversation(pGFF, FALSE);
-        if (!bLoaded)
-        {
-            delete pGFF;
-            return FALSE;
-        }
-        delete pGFF;
-
-        CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker);
-        unsigned long oidEntrySpeaker;
-        CConversationAnimation* pAnimations;
-        unsigned long nAnimations;
-        if (pSpeaker && cConversation.GetStartEntryOneLiner(pSpeaker, oidEntrySpeaker, lsText, sVoiceOver, sScriptEntry, sScript, &pAnimations, nAnimations))
-        {
-            nID = lsText.m_dwStringRef;
-            if (sVoiceOver.IsEmpty())
+            if (m_Storage[nIndex]->m_nID > nID)
             {
-                sVoiceOver = lsText.GetSound(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender());
+                break;
             }
         }
     }
 
-    unsigned int nTutorial = nType | nID;
-    int nIndex;
-    if (!ShouldShowTutorial(nTutorial, &nIndex))
+    CTutorialStorage* pStorage = new CTutorialStorage;
+    pStorage->m_nID = nID;
+    pStorage->m_nCount = 1;
+    m_Storage.Insert(pStorage, nIndex);
+    return nIndex;
+}
+
+// PC 0x00471830
+void CTutorial::ShowTutorial_Move(unsigned int nStrRef)
+{
+    CFloatyText cFloaty;
+
+    CExoLocString lsText;
+    lsText.m_dwStringRef = nStrRef;
+    lsText.m_sString = "";
+    lsText.SetTlkFlags(0);
+    cFloaty.m_sText = lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender());
+    cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    cFloaty.m_fDuration = 2.0f;
+    cFloaty.m_fScale = 1.8f;
+    cFloaty.m_fHeight = 2.5f;
+
+    CFloatyManager cFloatyManager;
+    cFloatyManager.AddElementFireAndForget(cFloaty);
+}
+
+// PC 0x00471000
+void CTutorial::ShowTutorial_GUI(unsigned int nStrRef)
+{
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+    pPanel->HideCancelButton(TRUE);
+    pPanel->DoAutoPause();
+
+    CExoLocString lsText;
+    lsText.m_dwStringRef = nStrRef;
+    lsText.m_sString = "";
+    lsText.SetTlkFlags(0);
+    pPanel->SetTextLabel(lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender()));
+}
+
+// PC 0x004710F0
+void CTutorial::ShowTutorial_General_Text(unsigned int nStrRef)
+{
+    unsigned long oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId();
+    unsigned char nGender = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender();
+    float fDuration = TUTORIAL_TEXT_DURATION;
+
+    CExoLocString lsText;
+    lsText.m_dwStringRef = nStrRef;
+    lsText.m_sString = "";
+    lsText.SetTlkFlags(0);
+    CExoString sSound("");
+    g_pAppBase->GetCampaign()->GetPlayerCreature()->DisplayFloatingText(lsText, oidPlayer, nGender, sSound, FALSE, fDuration, TRUE, FALSE, TRUE, TRUE, FALSE);
+}
+
+// PC 0x00471200
+void CTutorial::ShowTutorial_ImageText(CExoString sImage, unsigned int nStrRef)
+{
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_TEXT_AND_IMAGES, 0);
+    CPanelTextAndImages* pPanel = (CPanelTextAndImages*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_TEXT_AND_IMAGES);
+
+    CExoLocString lsText;
+    lsText.m_dwStringRef = nStrRef;
+    lsText.m_sString = "";
+    lsText.SetTlkFlags(0);
+    pPanel->SetText(lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender()), TRUE);
+
+    CGuiExtent cExtent = pPanel->m_cExtent;
+    if (!CPanelCombatStyleSelector1::m_showingCross)
+    {
+        cExtent.m_nLeft = (g_pAppBase->GetGuiManager()->m_nScreenWidth - cExtent.m_nWidth) / 2;
+    }
+    pPanel->SetExtent(cExtent);
+    pPanel->SetDeleteTimer(TUTORIAL_TEXT_DURATION);
+}
+
+// PC 0x00471340
+void CTutorial::ShowTutorial_TwoImageText(CExoString sImage1, CExoString sImage2, unsigned int nStrRef)
+{
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_TEXT_AND_IMAGES, 0);
+    CPanelTextAndImages* pPanel = (CPanelTextAndImages*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_TEXT_AND_IMAGES);
+
+    CExoLocString lsText;
+    lsText.m_dwStringRef = nStrRef;
+    lsText.m_sString = "";
+    lsText.SetTlkFlags(0);
+    pPanel->SetText(lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender()), TRUE);
+
+    CGuiExtent cExtent = pPanel->m_cExtent;
+    cExtent.m_nLeft = (g_pAppBase->GetGuiManager()->m_nScreenWidth - cExtent.m_nWidth) / 2;
+    pPanel->SetExtent(cExtent);
+    pPanel->SetDeleteTimer(TUTORIAL_TEXT_DURATION);
+}
+
+// PC 0x00471600
+void CTutorial::Save(CResGFF* pGFF, CResStruct* pStruct)
+{
+    int nCount = m_Storage.num;
+    CResList cList;
+    CResStruct cElement;
+    if (pGFF->AddList(&cList, pStruct, "TutorialList"))
+    {
+        for (int nIndex = 0; nIndex < nCount; nIndex++)
+        {
+            pGFF->AddListElement(&cElement, &cList, 0);
+            int nShown = m_Storage[nIndex]->m_nCount;
+            if (nShown)
+            {
+                pGFF->WriteFieldINT(&cElement, nShown, "Count");
+            }
+            unsigned int nID = m_Storage[nIndex]->m_nID;
+            if (nID)
+            {
+                pGFF->WriteFieldDWORD(&cElement, nID, "ID");
+            }
+        }
+    }
+}
+
+// PC 0x00471970
+BOOL CTutorial::Load(CResGFF* pGFF, CResStruct* pStruct)
+{
+    CResList cList;
+    if (!pGFF->GetList(&cList, pStruct, "TutorialList"))
     {
         return FALSE;
     }
 
-    if (nIndex < 0)
+    CResStruct cElement;
+    int nCount = pGFF->GetListCount(&cList);
+    for (int nElement = 0; nElement < nCount; nElement++)
     {
-        AddToList(nTutorial, true);
+        if (pGFF->GetListElement(&cElement, &cList, nElement))
+        {
+            BOOL bSuccess;
+            unsigned int nID = pGFF->ReadFieldDWORD(&cElement, "ID", bSuccess, 0);
+            int nIndex = AddToList(nID, false);
+            int nShown = pGFF->ReadFieldINT(&cElement, "Count", bSuccess, 0);
+            m_Storage[nIndex]->m_nCount = nShown;
+        }
     }
-    else
-    {
-        m_Storage[nIndex]->m_nCount++;
-    }
-
-    ShowByType(nTutorial);
-
-    if (!sVoiceOver.IsEmpty())
-    {
-        CVOSoundBank* pVOSoundBank = NULL;
-        g_pExoSound->AcquireVOSoundBank(sConversation, &pVOSoundBank);
-        g_pExoSound->PlayVOCue(pVOSoundBank, &m_cSoundCue, sVoiceOver);
-        g_pExoSound->UnacquireVOSoundBank(&pVOSoundBank);
-    }
-
-    CExoLocString lsSpeaker;
-    CExoLocString lsLine;
-    CResRef cConversation;
-    lsLine.m_dwStringRef = nID;
-    lsLine.m_sString = "";
-    lsSpeaker.m_dwStringRef = TUTORIAL_SPEAKER_STRREF;
-    lsSpeaker.m_sString = "";
-    g_pAppBase->GetCampaign()->AddConversationString(lsSpeaker, lsLine, cConversation);
     return TRUE;
 }
 
-// PC 0x004724D0
-void CTutorial::ShowTutorialForce(eTutorial nType, unsigned int nID)
+// PC 0x00471A80
+void CTutorial::Clean()
 {
-    ShowByType(nType | nID);
+    for (int nIndex = m_Storage.num - 1; nIndex >= 0; nIndex--)
+    {
+        CTutorialStorage* pStorage = m_Storage[nIndex];
+        m_Storage.DelIndex(nIndex);
+        delete pStorage;
+    }
+    m_Storage.RemoveAll();
 }

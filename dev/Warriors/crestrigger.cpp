@@ -18,6 +18,11 @@
 #define SCRIPT_TRIGGER_ON_SUB_COMBAT_START      28
 #define SCRIPT_TRIGGER_ON_SUB_COMBAT_END        29
 
+// PC 0x004A78F0
+CResTrigger::CResTrigger()
+{
+}
+
 // PC 0x004A7440
 CResTrigger::~CResTrigger()
 {
@@ -67,9 +72,4 @@ BOOL CResTrigger::ParseFile(void* pData)
     bSuccess = m_aScripts.SetScript(SCRIPT_TRIGGER_ON_SUB_COMBAT_START, this, &cScripts, "OnSubCombatStart");
     bSuccess = m_aScripts.SetScript(SCRIPT_TRIGGER_ON_SUB_COMBAT_END, this, &cScripts, "OnSubCombatEnd");
     return TRUE;
-}
-
-// PC 0x004A78F0
-CResTrigger::CResTrigger()
-{
 }

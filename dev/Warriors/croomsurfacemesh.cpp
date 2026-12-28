@@ -11,6 +11,12 @@
 #include "artplaceable.h"
 #include "cobjectid.h"
 
+// PC 0x004693B0
+CRoomSurfaceMeshHitInfo::CRoomSurfaceMeshHitInfo(unsigned int nMask, RequirementListCombinationType nCombination)
+{
+    ClearAll(nMask, nCombination);
+}
+
 // PC 0x004691F0
 void CRoomSurfaceMeshHitInfo::ClearAll(unsigned int nMask, RequirementListCombinationType nCombination)
 {
@@ -34,22 +40,6 @@ CRoomSurfaceMesh::CRoomSurfaceMesh()
     m_nAllMaterialsMask = 0xF;
 }
 
-//
-//
-//
-//
-//
-//
-//
-
-//
-//
-//
-//
-//
-//
-//
-
 // PC 0x00469350
 CRoomSurfaceMesh::~CRoomSurfaceMesh()
 {
@@ -72,21 +62,6 @@ int CRoomSurfaceMesh::SaveBinaryMesh(const CExoString& sFileName)
 BOOL CRoomSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned int nDataSize)
 {
     return TRUE;
-}
-
-// PC 0x004693A0
-void CRoomSurfaceMesh::TransformToWorld(const Vector& vPosition)
-{
-    if (!m_bBinary)
-    {
-        CCollisionMesh::TransformToWorld(vPosition);
-    }
-}
-
-// PC 0x004693B0
-CRoomSurfaceMeshHitInfo::CRoomSurfaceMeshHitInfo(unsigned int nMask, RequirementListCombinationType nCombination)
-{
-    ClearAll(nMask, nCombination);
 }
 
 // PC 0x00469400
@@ -141,23 +116,6 @@ BOOL CRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMesh
         }
     }
     return FALSE;
-}
-
-// PC 0x00469690
-int CRoomSurfaceMesh::GetSurfaceMaterial(Vector vPosition)
-{
-    Vector vLocal = WorldToLocal(vPosition);
-    CRoomSurfaceMeshHitInfo hitInfo(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
-    Vector vStart(vLocal.m_fX, vLocal.m_fY, 1000.0f);
-    Vector vEnd(vLocal.m_fX, vLocal.m_fY, -1000.0f);
-
-    CheckAABBAll(vStart, vEnd, hitInfo);
-    if (hitInfo.m_nHitFace == -1)
-    {
-        return 0;
-    }
-
-    return (unsigned int)GetTriangleMaterial(hitInfo.m_nHitFace) >> 4;
 }
 
 // PC 0x00469780
@@ -279,6 +237,32 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable, int b
     }
 
     return nFace;
+}
+
+// PC 0x00469690
+int CRoomSurfaceMesh::GetSurfaceMaterial(Vector vPosition)
+{
+    Vector vLocal = WorldToLocal(vPosition);
+    CRoomSurfaceMeshHitInfo hitInfo(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
+    Vector vStart(vLocal.m_fX, vLocal.m_fY, 1000.0f);
+    Vector vEnd(vLocal.m_fX, vLocal.m_fY, -1000.0f);
+
+    CheckAABBAll(vStart, vEnd, hitInfo);
+    if (hitInfo.m_nHitFace == -1)
+    {
+        return 0;
+    }
+
+    return (unsigned int)GetTriangleMaterial(hitInfo.m_nHitFace) >> 4;
+}
+
+// PC 0x004693A0
+void CRoomSurfaceMesh::TransformToWorld(const Vector& vPosition)
+{
+    if (!m_bBinary)
+    {
+        CCollisionMesh::TransformToWorld(vPosition);
+    }
 }
 
 // PC 0x00469D00

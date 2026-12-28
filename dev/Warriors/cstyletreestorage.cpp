@@ -10,7 +10,6 @@
 #include "cstyleanimstorage.h"
 #include "crules.h"
 #include "exo2da.h"
-#include "../Math3D/math3d.h"
 
 #define STYLE_TYPE_UNUSED                   3
 
@@ -229,6 +228,12 @@ void CStyleTreeStorage::Load()
     m_pSharedAnimStorage = new CStyleAnimStorage(STYLE_SHARED_ANIMATIONS, FALSE);
 }
 
+// PC 0x0046F040
+CStyleTreeStorage::CStyleTreeStorage()
+{
+    Load();
+}
+
 // PC 0x0046EFE0
 void CStyleTreeStorage::Clean()
 {
@@ -236,10 +241,4 @@ void CStyleTreeStorage::Clean()
     m_pStyleGroups = NULL;
     delete m_pSharedAnimStorage;
     m_pSharedAnimStorage = NULL;
-}
-
-// PC 0x0046F040
-CStyleTreeStorage::CStyleTreeStorage()
-{
-    Load();
 }

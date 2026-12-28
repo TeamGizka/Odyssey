@@ -21,28 +21,204 @@
 static BOOL s_bInvalidMoveReported = FALSE;
 static CAnimMoveStorage s_cInvalidMove;
 
-// PC 0x0046A570
-CAnimMoveStorage* CStyleAnimStorage::GetMoveByIndex(int nIndex)
-{
-    if (m_bUseShared)
-    {
-        if (nIndex < g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.GetSharedAnimStorage()->GetNumMoves())
-        {
-            return g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.GetSharedAnimStorage()->GetMoveByIndex(nIndex);
-        }
-        return &m_pMoves[nIndex - g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.GetSharedAnimStorage()->GetNumMoves()];
-    }
-
-    if (nIndex < 0 || nIndex >= m_nNumMoves)
-    {
-        if (!s_bInvalidMoveReported)
-        {
-            s_bInvalidMoveReported = TRUE;
-        }
-        return &s_cInvalidMove;
-    }
-    return &m_pMoves[nIndex];
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0046A5F0
 int CStyleAnimStorage::LoadAnimArrayImage(unsigned char* pImage)
@@ -118,182 +294,6 @@ int CStyleAnimStorage::LoadAnimArrayImage(unsigned char* pImage)
     return TRUE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
-
-//
 // PC 0x0046A930
 CStyleAnimStorage::CStyleAnimStorage(int nStyle, BOOL bUseShared)
 {
@@ -531,4 +531,27 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, BOOL bUseShared)
 CStyleAnimStorage::~CStyleAnimStorage()
 {
     delete[] m_pMoves;
+}
+
+// PC 0x0046A570
+CAnimMoveStorage* CStyleAnimStorage::GetMoveByIndex(int nIndex)
+{
+    if (m_bUseShared)
+    {
+        if (nIndex < g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.GetSharedAnimStorage()->GetNumMoves())
+        {
+            return g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.GetSharedAnimStorage()->GetMoveByIndex(nIndex);
+        }
+        return &m_pMoves[nIndex - g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.GetSharedAnimStorage()->GetNumMoves()];
+    }
+
+    if (nIndex < 0 || nIndex >= m_nNumMoves)
+    {
+        if (!s_bInvalidMoveReported)
+        {
+            s_bInvalidMoveReported = TRUE;
+        }
+        return &s_cInvalidMove;
+    }
+    return &m_pMoves[nIndex];
 }

@@ -7,6 +7,15 @@
 #include "exobase.h"
 #include "resartplaceable.h"
 
+// PC 0x004A7CD0
+CResArtPlaceable::CResArtPlaceable()
+{
+    m_nHitPoints = 1;
+    m_bIndestructible = FALSE;
+    m_nAppearance = -1;
+    m_bDisableAutoUse = FALSE;
+}
+
 // PC 0x004A79A0
 BOOL CResArtPlaceable::ParseFile(void* pData)
 {
@@ -46,13 +55,4 @@ BOOL CResArtPlaceable::ParseFile(void* pData)
     bSuccess = m_cScripts.SetScript(SCRIPT_PLACEABLE_ON_USE, this, &cScripts, "OnUse");
     bSuccess = m_cScripts.SetScript(SCRIPT_PLACEABLE_ON_STATE_CHANGE, this, &cScripts, "OnStateChange");
     return TRUE;
-}
-
-// PC 0x004A7CD0
-CResArtPlaceable::CResArtPlaceable()
-{
-    m_nHitPoints = 1;
-    m_bIndestructible = FALSE;
-    m_nAppearance = -1;
-    m_bDisableAutoUse = FALSE;
 }

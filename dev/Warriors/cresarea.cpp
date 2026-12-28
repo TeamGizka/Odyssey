@@ -15,6 +15,23 @@ CSoundEnvironment::~CSoundEnvironment()
     m_pAmbientSounds = NULL;
 }
 
+// PC 0x004A67E0
+CResArea::~CResArea()
+{
+    if (m_pSoundEnvironments)
+    {
+        delete[] m_pSoundEnvironments;
+        m_pSoundEnvironments = NULL;
+        m_nSoundEnvironments = 0;
+    }
+    if (m_pEnvironmentTriggers)
+    {
+        delete[] m_pEnvironmentTriggers;
+        m_pEnvironmentTriggers = NULL;
+    }
+    m_nEnvironmentTriggers = 0;
+}
+
 // PC 0x004A6130
 BOOL CResArea::ParseFile(void* pData)
 {
@@ -133,21 +150,4 @@ BOOL CResArea::ParseFile(void* pData)
     m_nAreaMapHeight = ReadFieldINT(&cTopLevel, "AreaMapHeight", bSuccess, 256);
     m_cAreaMap = ReadFieldCResRef(&cTopLevel, "AreaMap", bSuccess, "");
     return TRUE;
-}
-
-// PC 0x004A67E0
-CResArea::~CResArea()
-{
-    if (m_pSoundEnvironments)
-    {
-        delete[] m_pSoundEnvironments;
-        m_pSoundEnvironments = NULL;
-        m_nSoundEnvironments = 0;
-    }
-    if (m_pEnvironmentTriggers)
-    {
-        delete[] m_pEnvironmentTriggers;
-        m_pEnvironmentTriggers = NULL;
-    }
-    m_nEnvironmentTriggers = 0;
 }

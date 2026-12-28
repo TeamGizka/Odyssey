@@ -24,6 +24,25 @@
 #define SCRIPT_CREATURE_ON_PERCEPTION_VANISHED  24
 #define SCRIPT_CREATURE_ON_DEAD                 26
 
+// PC 0x004A6DF0
+CResCreature::CResCreature()
+{
+    m_nGender = 0;
+    m_nReserved212 = 0;
+    m_nHealth = CREATURE_DEFAULT_STAT;
+    m_vDecalTint = Vector(CREATURE_DEFAULT_TINT, CREATURE_DEFAULT_TINT, CREATURE_DEFAULT_TINT);
+    m_nChi = CREATURE_DEFAULT_STAT;
+    m_nFocus = CREATURE_DEFAULT_STAT;
+    m_nDrunk = CREATURE_DEFAULT_STAT;
+    m_nReserved280 = 0;
+    m_nAppearance = 0;
+    m_nExperienceValue = 0;
+    m_nAutoBalance = 0;
+    m_nHeadType = -1;
+    m_nRank = 1;
+    memset(m_aStyles, 0, sizeof(m_aStyles));
+}
+
 // PC 0x004A68D0
 BOOL CResCreature::ParseFile(void* pData)
 {
@@ -86,25 +105,6 @@ BOOL CResCreature::ParseFile(void* pData)
     bSuccess = m_aScripts.SetScript(SCRIPT_CREATURE_ON_CLICKED, this, &cScripts, "OnClicked");
     bSuccess = m_aScripts.SetScript(SCRIPT_CREATURE_ON_DEAD, this, &cScripts, "OnDead");
     return TRUE;
-}
-
-// PC 0x004A6DF0
-CResCreature::CResCreature()
-{
-    m_nGender = 0;
-    m_nReserved212 = 0;
-    m_nHealth = CREATURE_DEFAULT_STAT;
-    m_vDecalTint = Vector(CREATURE_DEFAULT_TINT, CREATURE_DEFAULT_TINT, CREATURE_DEFAULT_TINT);
-    m_nChi = CREATURE_DEFAULT_STAT;
-    m_nFocus = CREATURE_DEFAULT_STAT;
-    m_nDrunk = CREATURE_DEFAULT_STAT;
-    m_nReserved280 = 0;
-    m_nAppearance = 0;
-    m_nExperienceValue = 0;
-    m_nAutoBalance = 0;
-    m_nHeadType = -1;
-    m_nRank = 1;
-    memset(m_aStyles, 0, sizeof(m_aStyles));
 }
 
 // PC 0x004A6F50

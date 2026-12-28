@@ -46,6 +46,222 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
 
 short CVisualEffect::m_nMotionBlurVFXCount;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00512270
+CVisualEffect::CVisualEffect(CGameObject_VisualEffects* pVisualEffects)
+{
+    m_pVisualEffects = pVisualEffects;
+    Construct();
+}
+
 // PC 0x00511BD0
 void CVisualEffect::Construct()
 {
@@ -81,232 +297,16 @@ void CVisualEffect::Construct()
     m_bDeletedByLod = FALSE;
 }
 
-// PC 0x00511C70
-BOOL CVisualEffect::IsDone()
-{
-    return m_nShakeDuration == 0 && m_bVisualEffectDone && m_bHardCodedEffectDone && m_nHardCodedEffectState == HARDCODED_STATE_NONE;
-}
-
-// PC 0x00511CA0
-void CVisualEffect::RemoveBeam()
-{
-    if (m_pEffectModel)
-    {
-        m_pEffectModel->AttachToObject(NULL, NULL, 0, ATTACH_FLAGS);
-        m_pEffectModel->AttachToScene(NULL, ATTACH_FLAGS);
-    }
-}
-
-// PC 0x00511CD0
-BOOL CVisualEffect::LoadBeam()
-{
-    m_pEffectModel = NewCAurObject(m_sProgModel.CStr(), "fxbeam", NULL, NULL, NULL);
-    if (m_pEffectModel == NULL)
-    {
-        return FALSE;
-    }
-    m_pEffectModel->SetLightPriority(3);
-    m_pEffectModel->DisableFog();
-    return TRUE;
-}
-
-// PC 0x00511D20
-void CVisualEffect::UnloadHardCodedVisualEffect()
-{
-    if (m_pEffectModel)
-    {
-        m_pEffectModel->AttachToObject(NULL, NULL, 0, ATTACH_FLAGS);
-        m_pEffectModel->AttachToScene(NULL, ATTACH_FLAGS);
-        delete m_pEffectModel;
-        m_pEffectModel = NULL;
-    }
-}
-
-// PC 0x00511D60
-CGameObject* CVisualEffect::GetTargetObject()
-{
-    return g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
-}
-
-// PC 0x00511D80
-void CVisualEffect::DetachVisualEffect()
-{
-    m_bAttached = FALSE;
-    if (m_pArea == NULL && m_pModel)
-    {
-        m_pModel->AttachToObject(NULL, NULL, 0, ATTACH_FLAGS);
-        m_pModel->AttachToScene(NULL, ATTACH_FLAGS);
-    }
-    if (m_pEffectModel)
-    {
-        m_pEffectModel->AttachToObject(NULL, NULL, 0, ATTACH_FLAGS);
-        m_pEffectModel->AttachToScene(NULL, ATTACH_FLAGS);
-    }
-}
-
-// PC 0x00511DF0
-void CVisualEffect::AttachBeam()
-{
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
-    CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(m_oidCreator);
-    if (pTarget && pCreator && m_pEffectModel)
-    {
-        m_pEffectModel->AttachToObject(pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY), m_sCreatorNode.CStr(), 0, 0);
-        m_pEffectModel->ReattachReference(pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY), m_sTargetNode.CStr());
-    }
-}
-
-// PC 0x00511EB0
-void CVisualEffect::ApplyBumpedOutShell()
-{
-    m_nBumpedOutAlpha = BUMPED_OUT_ALPHA;
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
-    if (pTarget)
-    {
-        CAnimBase* pAnimBase = pTarget->GetAnimBase();
-        if (pAnimBase)
-        {
-            pAnimBase->EnableBumpedOutShell(m_sProgTexture, BUMPED_OUT_SCALE);
-        }
-    }
-}
-
-// PC 0x00511F20
-void CVisualEffect::RemoveBumpedOutShell()
-{
-    if (g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget))
-    {
-        CAnimBase* pAnimBase = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget)->GetAnimBase();
-        if (pAnimBase)
-        {
-            pAnimBase->DisableBumpedOutShell();
-        }
-    }
-}
-
-// PC 0x00511F80
-void CVisualEffect::ApplyMotionBlur()
-{
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
-    if (pTarget)
-    {
-        m_nMotionBlurVFXCount++;
-        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if ((pPlayer == NULL || pPlayer->GetId() == pTarget->GetId()) && m_nMotionBlurVFXCount == 1)
-        {
-            CAurRenderOptions::SetAccumulationRatio(MOTION_BLUR_RATIO);
-            AurEnableSpeedBlur();
-        }
-    }
-}
-
-// PC 0x00512060
-BOOL CVisualEffect::Reapply_IncrementReferenceCount(unsigned int nDuration)
-{
-    if (nDuration == 0)
-    {
-        m_nReferenceCount++;
-    }
-    else
-    {
-        switch (m_nAnimationState)
-        {
-        case VISUAL_EFFECT_IMPACT:
-            nDuration = max(m_nDuration, nDuration);
-            m_nDuration = nDuration;
-            break;
-        case VISUAL_EFFECT_DURATION:
-            if (m_nDuration)
-            {
-                nDuration = max(m_nAnimationTime, nDuration);
-                m_nAnimationTime = nDuration;
-                m_nDuration = nDuration;
-            }
-            else
-            {
-                m_nAnimationTime = nDuration;
-                m_bFading = TRUE;
-                m_nDuration = nDuration;
-            }
-            break;
-        default:
-            return FALSE;
-        }
-    }
-    return TRUE;
-}
-//
-//
-
-// PC 0x005120E0
-Vector CVisualEffect::GetPosition()
-{
-    if (m_pAnimBase)
-    {
-        return m_pAnimBase->GetPosition();
-    }
-    if (g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget))
-    {
-        return g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget)->GetPosition();
-    }
-    return Vector(0.0f, 0.0f, 0.0f);
-}
-
-// PC 0x005121B0
-void CVisualEffect::ReportEffectLodability()
-{
-    if (!m_bInLodList && CEffectLodManager::IsEffectLodEnabled())
-    {
-        m_bDeletedByLod = FALSE;
-        if (m_eLod == EFFECT_LOD_HIGH)
-        {
-            m_eLod = EFFECT_LOD_NEVER;
-        }
-        else if (m_eLod == EFFECT_LOD_LOW)
-        {
-            m_eLod = EFFECT_LOD_ALWAYS;
-        }
-        if (m_eLod == EFFECT_LOD_ALWAYS)
-        {
-            CEffectLodManager::AddLodEffect(this);
-            m_bInLodList = TRUE;
-            m_bLodReported = FALSE;
-            CEffectLodManager::PruneLodEffectList();
-            m_bLodReported = TRUE;
-        }
-    }
-}
-
-// PC 0x00512230
-void CVisualEffect::SetDeletedByLod()
+// PC 0x00512F50
+CVisualEffect::~CVisualEffect()
 {
     if (m_bInLodList)
     {
+        CEffectLodManager::RemoveLodEffect(this);
         m_bInLodList = FALSE;
-        if (m_bLodReported)
-        {
-            m_bDeletedByLod = TRUE;
-            m_pVisualEffects->Destroy(m_nVisualEffect);
-        }
     }
+    UnloadVisualEffect();
 }
-
-// PC 0x00512270
-CVisualEffect::CVisualEffect(CGameObject_VisualEffects* pVisualEffects)
-{
-    m_pVisualEffects = pVisualEffects;
-    Construct();
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00512310
 BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot, unsigned int nDuration, EffectLodability eLod, unsigned int oidTarget, unsigned int oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, Vector vOffset, Vector vPosition)
@@ -478,259 +478,6 @@ BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot
     return TRUE;
 }
 
-// PC 0x00512AD0
-void CVisualEffect::UnloadVisualEffect()
-{
-    UnloadHardCodedVisualEffect();
-    if (m_pAnimBase)
-    {
-        m_pAnimBase->UnloadModel(ANIMBASE_MODEL_BODY);
-        delete m_pAnimBase;
-        m_pAnimBase = NULL;
-    }
-    if (m_pArea == NULL && m_pModel)
-    {
-        delete m_pModel;
-        m_pModel = NULL;
-    }
-}
-
-// PC 0x00512B60
-void CVisualEffect::ApplyTextureReplace()
-{
-    CExoString sTexture;
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
-    if (pTarget)
-    {
-        CAnimBase* pAnimBase = pTarget->GetAnimBase();
-        if (pAnimBase)
-        {
-            pTarget->AsCCreature();
-            pAnimBase->ReplaceTexture("", m_sProgTexture, FALSE, ANIMBASE_MODEL_BODY);
-        }
-    }
-}
-
-// PC 0x00512C20
-void CVisualEffect::ApplyEnvironmentMap()
-{
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
-    if (pTarget)
-    {
-        CAnimBase* pAnimBase = pTarget->GetAnimBase();
-        if (pAnimBase)
-        {
-            pAnimBase->ReplaceTexture("", "", FALSE, ANIMBASE_MODEL_BODY);
-            pAnimBase->SetEnvMap(1, FALSE, m_sProgTexture, ANIMBASE_MODEL_BODY);
-        }
-    }
-}
-
-// PC 0x00512CB0
-void CVisualEffect::ApplyBeam()
-{
-    AttachBeam();
-    m_pEffectModel->PlayAnimation("cast01", 1.0f, 0, 0.0f, -1.0f, NULL);
-}
-
-// PC 0x00512CE0
-void CVisualEffect::RemoveTextureReplace()
-{
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
-    if (pTarget)
-    {
-        CAnimBase* pAnimBase = pTarget->GetAnimBase();
-        if (pAnimBase)
-        {
-            pAnimBase->RestoreTexture();
-        }
-    }
-}
-
-// PC 0x00512D20
-void CVisualEffect::RemoveEnvironmentMap()
-{
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
-    if (pTarget)
-    {
-        CAnimBase* pAnimBase = pTarget->GetAnimBase();
-        if (pAnimBase)
-        {
-            pAnimBase->RestoreEnvMap();
-            pAnimBase->RestoreTexture();
-        }
-    }
-}
-
-// PC 0x00512D70
-void CVisualEffect::AttachVFXModelToTargetModel(CAurObject* pModel, CAurObject* pTargetModel, const CExoString& sNode)
-{
-    BOOL bOrientationOff;
-    int nRow = g_pRules->GetVisualEffectRowIndex(m_nVisualEffect);
-    if (!g_pRules->Get2DArrays()->GetVisualEffectTable()->GetINTEntry(nRow, "OrientationOff", &bOrientationOff))
-    {
-        bOrientationOff = FALSE;
-    }
-    if (pTargetModel)
-    {
-        pModel->AttachToScene(pTargetModel->GetScene(), ATTACH_FLAGS);
-    }
-    if (bOrientationOff)
-    {
-        Quaternion qOrientation;
-        Vector vPosition(0.0f, 0.0f, 0.0f);
-        pModel->AttachToObject(pTargetModel, sNode.CStr(), ATTACH_FLAGS, 0);
-        pModel->GetPartPosition("root", &vPosition, &qOrientation);
-        pModel->SetPartPosition("root", vPosition, Quaternion(1.0f, 0.0f, 0.0f, 0.0f));
-    }
-    else
-    {
-        pModel->AttachToObject(pTargetModel, sNode.CStr(), 0, 0);
-    }
-}
-
-// PC 0x00512F50
-CVisualEffect::~CVisualEffect()
-{
-    if (m_bInLodList)
-    {
-        CEffectLodManager::RemoveLodEffect(this);
-        m_bInLodList = FALSE;
-    }
-    UnloadVisualEffect();
-}
-
-// PC 0x00513000
-void CVisualEffect::ApplyHardCodedVisualEffect()
-{
-    if (m_bVisualEffectShown && !m_bHardCodedEffectApplied)
-    {
-        switch (m_nHardCodedEffectClass)
-        {
-        case HARDCODED_EFFECT_ENVIRONMENT_MAP:
-            ApplyEnvironmentMap();
-            m_bHardCodedEffectApplied = TRUE;
-            break;
-        case HARDCODED_EFFECT_BEAM:
-            ApplyBeam();
-            m_bHardCodedEffectApplied = TRUE;
-            break;
-        case HARDCODED_EFFECT_TEXTURE:
-            ApplyTextureReplace();
-            m_bHardCodedEffectApplied = TRUE;
-            break;
-        case HARDCODED_EFFECT_BUMPED_OUT_SHELL:
-            ApplyBumpedOutShell();
-            m_bHardCodedEffectApplied = TRUE;
-            break;
-        case HARDCODED_EFFECT_MOTION_BLUR:
-            ApplyMotionBlur();
-            m_bHardCodedEffectApplied = TRUE;
-            break;
-        }
-    }
-}
-
-// PC 0x005130A0
-void CVisualEffect::RemoveHardCodedVisualEffect()
-{
-    if (!m_bVisualEffectShown || !m_bHardCodedEffectApplied)
-    {
-        return;
-    }
-    switch (m_nHardCodedEffectClass)
-    {
-    case HARDCODED_EFFECT_ENVIRONMENT_MAP:
-        RemoveEnvironmentMap();
-        break;
-    case HARDCODED_EFFECT_BEAM:
-        RemoveBeam();
-        break;
-    case HARDCODED_EFFECT_TEXTURE:
-        RemoveTextureReplace();
-        break;
-    case HARDCODED_EFFECT_BUMPED_OUT_SHELL:
-        RemoveBumpedOutShell();
-        break;
-    case HARDCODED_EFFECT_MOTION_BLUR:
-        RemoveMotionBlur();
-        break;
-    default:
-        return;
-    }
-    m_bHardCodedEffectApplied = FALSE;
-}
-//
-//
-
-// PC 0x00513140
-void CVisualEffect::ReAttachVisualEffect()
-{
-    CExoString sNode;
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
-    if (pTarget == NULL)
-    {
-        return;
-    }
-    CAurObject* pTargetModel = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
-    if (pTargetModel)
-    {
-        m_bAttached = TRUE;
-        if (m_pArea == NULL && m_pModel)
-        {
-            AttachVFXModelToTargetModel(m_pModel, pTargetModel, m_sTargetNode);
-        }
-        if (m_pEffectModel)
-        {
-            if (m_nHardCodedEffectClass != HARDCODED_EFFECT_BEAM)
-            {
-                m_pEffectModel->AttachToObject(pTargetModel, m_sTargetNode.CStr(), 0, 0);
-            }
-            else
-            {
-                ApplyBeam();
-            }
-        }
-        switch (m_nHardCodedEffectClass)
-        {
-        case HARDCODED_EFFECT_TEXTURE:
-            ApplyTextureReplace();
-            break;
-        case HARDCODED_EFFECT_ENVIRONMENT_MAP:
-            ApplyEnvironmentMap();
-            break;
-        case HARDCODED_EFFECT_BUMPED_OUT_SHELL:
-            ApplyBumpedOutShell();
-            break;
-        }
-    }
-}
-
-// PC 0x00513280
-void CVisualEffect::UpdateMotionBlur()
-{
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (pPlayer)
-    {
-        CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
-        if (pTarget)
-        {
-            BOOL bNotControlled = FALSE;
-            if (pTarget->GetId() != pPlayer->GetId())
-            {
-                bNotControlled = TRUE;
-            }
-            pTarget->AsCCreature();
-            if (bNotControlled)
-            {
-                RemoveHardCodedVisualEffect();
-                return;
-            }
-        }
-        ApplyHardCodedVisualEffect();
-    }
-}
-
 // PC 0x005132F0
 BOOL CVisualEffect::ShowVisualEffect(BOOL bForce)
 {
@@ -769,6 +516,69 @@ BOOL CVisualEffect::ShowVisualEffect(BOOL bForce)
     m_bAttached = TRUE;
     ApplyHardCodedVisualEffect();
     return TRUE;
+}
+
+// PC 0x00512AD0
+void CVisualEffect::UnloadVisualEffect()
+{
+    UnloadHardCodedVisualEffect();
+    if (m_pAnimBase)
+    {
+        m_pAnimBase->UnloadModel(ANIMBASE_MODEL_BODY);
+        delete m_pAnimBase;
+        m_pAnimBase = NULL;
+    }
+    if (m_pArea == NULL && m_pModel)
+    {
+        delete m_pModel;
+        m_pModel = NULL;
+    }
+}
+
+// PC 0x005130A0
+void CVisualEffect::RemoveHardCodedVisualEffect()
+{
+    if (!m_bVisualEffectShown || !m_bHardCodedEffectApplied)
+    {
+        return;
+    }
+    switch (m_nHardCodedEffectClass)
+    {
+    case HARDCODED_EFFECT_ENVIRONMENT_MAP:
+        RemoveEnvironmentMap();
+        break;
+    case HARDCODED_EFFECT_BEAM:
+        RemoveBeam();
+        break;
+    case HARDCODED_EFFECT_TEXTURE:
+        RemoveTextureReplace();
+        break;
+    case HARDCODED_EFFECT_BUMPED_OUT_SHELL:
+        RemoveBumpedOutShell();
+        break;
+    case HARDCODED_EFFECT_MOTION_BLUR:
+        RemoveMotionBlur();
+        break;
+    default:
+        return;
+    }
+    m_bHardCodedEffectApplied = FALSE;
+}
+
+// PC 0x00511C70
+BOOL CVisualEffect::IsDone()
+{
+    return m_nShakeDuration == 0 && m_bVisualEffectDone && m_bHardCodedEffectDone && m_nHardCodedEffectState == HARDCODED_STATE_NONE;
+}
+
+// PC 0x00511CA0
+void CVisualEffect::RemoveBeam()
+{
+    if (m_pEffectModel)
+    {
+        m_pEffectModel->AttachToObject(NULL, NULL, 0, ATTACH_FLAGS);
+        m_pEffectModel->AttachToScene(NULL, ATTACH_FLAGS);
+    }
 }
 
 // PC 0x00513400
@@ -872,6 +682,37 @@ void CVisualEffect::StartVisualEffect()
     }
 }
 
+// PC 0x00513000
+void CVisualEffect::ApplyHardCodedVisualEffect()
+{
+    if (m_bVisualEffectShown && !m_bHardCodedEffectApplied)
+    {
+        switch (m_nHardCodedEffectClass)
+        {
+        case HARDCODED_EFFECT_ENVIRONMENT_MAP:
+            ApplyEnvironmentMap();
+            m_bHardCodedEffectApplied = TRUE;
+            break;
+        case HARDCODED_EFFECT_BEAM:
+            ApplyBeam();
+            m_bHardCodedEffectApplied = TRUE;
+            break;
+        case HARDCODED_EFFECT_TEXTURE:
+            ApplyTextureReplace();
+            m_bHardCodedEffectApplied = TRUE;
+            break;
+        case HARDCODED_EFFECT_BUMPED_OUT_SHELL:
+            ApplyBumpedOutShell();
+            m_bHardCodedEffectApplied = TRUE;
+            break;
+        case HARDCODED_EFFECT_MOTION_BLUR:
+            ApplyMotionBlur();
+            m_bHardCodedEffectApplied = TRUE;
+            break;
+        }
+    }
+}
+
 // PC 0x00513710
 void CVisualEffect::StopVisualEffect(BOOL bRemoveAll)
 {
@@ -952,6 +793,44 @@ void CVisualEffect::KillVisualEffect()
     UnloadVisualEffect();
     m_nHardCodedEffectState = HARDCODED_STATE_NONE;
     m_cSoundCue.Stop(TRUE);
+}
+
+// PC 0x00512B60
+void CVisualEffect::ApplyTextureReplace()
+{
+    CExoString sTexture;
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    if (pTarget)
+    {
+        CAnimBase* pAnimBase = pTarget->GetAnimBase();
+        if (pAnimBase)
+        {
+            pTarget->AsCCreature();
+            pAnimBase->ReplaceTexture("", m_sProgTexture, FALSE, ANIMBASE_MODEL_BODY);
+        }
+    }
+}
+
+// PC 0x00512C20
+void CVisualEffect::ApplyEnvironmentMap()
+{
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    if (pTarget)
+    {
+        CAnimBase* pAnimBase = pTarget->GetAnimBase();
+        if (pAnimBase)
+        {
+            pAnimBase->ReplaceTexture("", "", FALSE, ANIMBASE_MODEL_BODY);
+            pAnimBase->SetEnvMap(1, FALSE, m_sProgTexture, ANIMBASE_MODEL_BODY);
+        }
+    }
+}
+
+// PC 0x00512CB0
+void CVisualEffect::ApplyBeam()
+{
+    AttachBeam();
+    m_pEffectModel->PlayAnimation("cast01", 1.0f, 0, 0.0f, -1.0f, NULL);
 }
 
 // PC 0x00513900
@@ -1098,30 +977,152 @@ void CVisualEffect::Update()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00511CD0
+BOOL CVisualEffect::LoadBeam()
+{
+    m_pEffectModel = NewCAurObject(m_sProgModel.CStr(), "fxbeam", NULL, NULL, NULL);
+    if (m_pEffectModel == NULL)
+    {
+        return FALSE;
+    }
+    m_pEffectModel->SetLightPriority(3);
+    m_pEffectModel->DisableFog();
+    return TRUE;
+}
+
+// PC 0x00511D20
+void CVisualEffect::UnloadHardCodedVisualEffect()
+{
+    if (m_pEffectModel)
+    {
+        m_pEffectModel->AttachToObject(NULL, NULL, 0, ATTACH_FLAGS);
+        m_pEffectModel->AttachToScene(NULL, ATTACH_FLAGS);
+        delete m_pEffectModel;
+        m_pEffectModel = NULL;
+    }
+}
+
+// PC 0x00511D60
+CGameObject* CVisualEffect::GetTargetObject()
+{
+    return g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+}
+
+// PC 0x00511D80
+void CVisualEffect::DetachVisualEffect()
+{
+    m_bAttached = FALSE;
+    if (m_pArea == NULL && m_pModel)
+    {
+        m_pModel->AttachToObject(NULL, NULL, 0, ATTACH_FLAGS);
+        m_pModel->AttachToScene(NULL, ATTACH_FLAGS);
+    }
+    if (m_pEffectModel)
+    {
+        m_pEffectModel->AttachToObject(NULL, NULL, 0, ATTACH_FLAGS);
+        m_pEffectModel->AttachToScene(NULL, ATTACH_FLAGS);
+    }
+}
+
+// PC 0x00513140
+void CVisualEffect::ReAttachVisualEffect()
+{
+    CExoString sNode;
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    if (pTarget == NULL)
+    {
+        return;
+    }
+    CAurObject* pTargetModel = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+    if (pTargetModel)
+    {
+        m_bAttached = TRUE;
+        if (m_pArea == NULL && m_pModel)
+        {
+            AttachVFXModelToTargetModel(m_pModel, pTargetModel, m_sTargetNode);
+        }
+        if (m_pEffectModel)
+        {
+            if (m_nHardCodedEffectClass != HARDCODED_EFFECT_BEAM)
+            {
+                m_pEffectModel->AttachToObject(pTargetModel, m_sTargetNode.CStr(), 0, 0);
+            }
+            else
+            {
+                ApplyBeam();
+            }
+        }
+        switch (m_nHardCodedEffectClass)
+        {
+        case HARDCODED_EFFECT_TEXTURE:
+            ApplyTextureReplace();
+            break;
+        case HARDCODED_EFFECT_ENVIRONMENT_MAP:
+            ApplyEnvironmentMap();
+            break;
+        case HARDCODED_EFFECT_BUMPED_OUT_SHELL:
+            ApplyBumpedOutShell();
+            break;
+        }
+    }
+}
+
+// PC 0x00511DF0
+void CVisualEffect::AttachBeam()
+{
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(m_oidCreator);
+    if (pTarget && pCreator && m_pEffectModel)
+    {
+        m_pEffectModel->AttachToObject(pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY), m_sCreatorNode.CStr(), 0, 0);
+        m_pEffectModel->ReattachReference(pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY), m_sTargetNode.CStr());
+    }
+}
+
+// PC 0x00511EB0
+void CVisualEffect::ApplyBumpedOutShell()
+{
+    m_nBumpedOutAlpha = BUMPED_OUT_ALPHA;
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    if (pTarget)
+    {
+        CAnimBase* pAnimBase = pTarget->GetAnimBase();
+        if (pAnimBase)
+        {
+            pAnimBase->EnableBumpedOutShell(m_sProgTexture, BUMPED_OUT_SCALE);
+        }
+    }
+}
+
+// PC 0x00511F20
+void CVisualEffect::RemoveBumpedOutShell()
+{
+    if (g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget))
+    {
+        CAnimBase* pAnimBase = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget)->GetAnimBase();
+        if (pAnimBase)
+        {
+            pAnimBase->DisableBumpedOutShell();
+        }
+    }
+}
+
+// PC 0x00511F80
+void CVisualEffect::ApplyMotionBlur()
+{
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    if (pTarget)
+    {
+        m_nMotionBlurVFXCount++;
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        if ((pPlayer == NULL || pPlayer->GetId() == pTarget->GetId()) && m_nMotionBlurVFXCount == 1)
+        {
+            CAurRenderOptions::SetAccumulationRatio(MOTION_BLUR_RATIO);
+            AurEnableSpeedBlur();
+        }
+    }
+}
+
 //
 //
 //
@@ -2033,7 +2034,6 @@ void CVisualEffect::Update()
 //
 //
 
-//
 // PC 0x00511FF0
 void CVisualEffect::RemoveMotionBlur()
 {
@@ -2049,5 +2049,175 @@ void CVisualEffect::RemoveMotionBlur()
         {
             AurDisableSpeedBlur();
         }
+    }
+}
+
+// PC 0x00512D70
+void CVisualEffect::AttachVFXModelToTargetModel(CAurObject* pModel, CAurObject* pTargetModel, const CExoString& sNode)
+{
+    BOOL bOrientationOff;
+    int nRow = g_pRules->GetVisualEffectRowIndex(m_nVisualEffect);
+    if (!g_pRules->Get2DArrays()->GetVisualEffectTable()->GetINTEntry(nRow, "OrientationOff", &bOrientationOff))
+    {
+        bOrientationOff = FALSE;
+    }
+    if (pTargetModel)
+    {
+        pModel->AttachToScene(pTargetModel->GetScene(), ATTACH_FLAGS);
+    }
+    if (bOrientationOff)
+    {
+        Quaternion qOrientation;
+        Vector vPosition(0.0f, 0.0f, 0.0f);
+        pModel->AttachToObject(pTargetModel, sNode.CStr(), ATTACH_FLAGS, 0);
+        pModel->GetPartPosition("root", &vPosition, &qOrientation);
+        pModel->SetPartPosition("root", vPosition, Quaternion(1.0f, 0.0f, 0.0f, 0.0f));
+    }
+    else
+    {
+        pModel->AttachToObject(pTargetModel, sNode.CStr(), 0, 0);
+    }
+}
+
+// PC 0x00512060
+BOOL CVisualEffect::Reapply_IncrementReferenceCount(unsigned int nDuration)
+{
+    if (nDuration == 0)
+    {
+        m_nReferenceCount++;
+    }
+    else
+    {
+        switch (m_nAnimationState)
+        {
+        case VISUAL_EFFECT_IMPACT:
+            nDuration = max(m_nDuration, nDuration);
+            m_nDuration = nDuration;
+            break;
+        case VISUAL_EFFECT_DURATION:
+            if (m_nDuration)
+            {
+                nDuration = max(m_nAnimationTime, nDuration);
+                m_nAnimationTime = nDuration;
+                m_nDuration = nDuration;
+            }
+            else
+            {
+                m_nAnimationTime = nDuration;
+                m_bFading = TRUE;
+                m_nDuration = nDuration;
+            }
+            break;
+        default:
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+// PC 0x005120E0
+Vector CVisualEffect::GetPosition()
+{
+    if (m_pAnimBase)
+    {
+        return m_pAnimBase->GetPosition();
+    }
+    if (g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget))
+    {
+        return g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget)->GetPosition();
+    }
+    return Vector(0.0f, 0.0f, 0.0f);
+}
+
+// PC 0x005121B0
+void CVisualEffect::ReportEffectLodability()
+{
+    if (!m_bInLodList && CEffectLodManager::IsEffectLodEnabled())
+    {
+        m_bDeletedByLod = FALSE;
+        if (m_eLod == EFFECT_LOD_HIGH)
+        {
+            m_eLod = EFFECT_LOD_NEVER;
+        }
+        else if (m_eLod == EFFECT_LOD_LOW)
+        {
+            m_eLod = EFFECT_LOD_ALWAYS;
+        }
+        if (m_eLod == EFFECT_LOD_ALWAYS)
+        {
+            CEffectLodManager::AddLodEffect(this);
+            m_bInLodList = TRUE;
+            m_bLodReported = FALSE;
+            CEffectLodManager::PruneLodEffectList();
+            m_bLodReported = TRUE;
+        }
+    }
+}
+
+// PC 0x00512230
+void CVisualEffect::SetDeletedByLod()
+{
+    if (m_bInLodList)
+    {
+        m_bInLodList = FALSE;
+        if (m_bLodReported)
+        {
+            m_bDeletedByLod = TRUE;
+            m_pVisualEffects->Destroy(m_nVisualEffect);
+        }
+    }
+}
+
+// PC 0x00512D20
+void CVisualEffect::RemoveEnvironmentMap()
+{
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    if (pTarget)
+    {
+        CAnimBase* pAnimBase = pTarget->GetAnimBase();
+        if (pAnimBase)
+        {
+            pAnimBase->RestoreEnvMap();
+            pAnimBase->RestoreTexture();
+        }
+    }
+}
+
+// PC 0x00512CE0
+void CVisualEffect::RemoveTextureReplace()
+{
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    if (pTarget)
+    {
+        CAnimBase* pAnimBase = pTarget->GetAnimBase();
+        if (pAnimBase)
+        {
+            pAnimBase->RestoreTexture();
+        }
+    }
+}
+
+// PC 0x00513280
+void CVisualEffect::UpdateMotionBlur()
+{
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pPlayer)
+    {
+        CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+        if (pTarget)
+        {
+            BOOL bNotControlled = FALSE;
+            if (pTarget->GetId() != pPlayer->GetId())
+            {
+                bNotControlled = TRUE;
+            }
+            pTarget->AsCCreature();
+            if (bNotControlled)
+            {
+                RemoveHardCodedVisualEffect();
+                return;
+            }
+        }
+        ApplyHardCodedVisualEffect();
     }
 }

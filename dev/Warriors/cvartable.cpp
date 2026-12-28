@@ -9,66 +9,6 @@
 #include "cvartable.h"
 #include "cscriptlocation.h"
 
-// PC 0x004724F0
-void CScriptVarTable::DeleteIndex(unsigned long oidObject, unsigned short nIndex, unsigned short nType)
-{
-    for (int i = 0; i < num; i++)
-    {
-        if ((*this)[i].m_nType == nType && (*this)[i].m_oidObject == oidObject && (*this)[i].m_nIndex == nIndex)
-        {
-            DelIndex(i);
-            return;
-        }
-    }
-}
-
-// PC 0x004725C0
-CScriptVarTable::~CScriptVarTable()
-{
-    for (int i = 0; i < num; i++)
-    {
-        if ((*this)[i].m_nType == SCRIPTVAR_TYPE_STRING)
-        {
-            delete (*this)[i].m_psValue;
-        }
-
-        if ((*this)[i].m_nType == SCRIPTVAR_TYPE_LOCATION)
-        {
-            delete (*this)[i].m_plValue;
-        }
-    }
-}
-
-// PC 0x00472700
-void CScriptVarTable::DestroyInt(unsigned long oidObject, unsigned short nIndex)
-{
-    DeleteIndex(oidObject, nIndex, SCRIPTVAR_TYPE_INT);
-}
-
-// PC 0x00472720
-void CScriptVarTable::DestroyFloat(unsigned long oidObject, unsigned short nIndex)
-{
-    DeleteIndex(oidObject, nIndex, SCRIPTVAR_TYPE_FLOAT);
-}
-
-// PC 0x00472740
-void CScriptVarTable::DestroyString(unsigned long oidObject, unsigned short nIndex)
-{
-    DeleteIndex(oidObject, nIndex, SCRIPTVAR_TYPE_STRING);
-}
-
-// PC 0x00472760
-void CScriptVarTable::DestroyObject(unsigned long oidObject, unsigned short nIndex)
-{
-    DeleteIndex(oidObject, nIndex, SCRIPTVAR_TYPE_OBJECT);
-}
-
-// PC 0x00472780
-void CScriptVarTable::DestroyLocation(unsigned long oidObject, unsigned short nIndex)
-{
-    DeleteIndex(oidObject, nIndex, SCRIPTVAR_TYPE_LOCATION);
-}
-
 // PC 0x00472810
 CScriptVar* CScriptVarTable::MatchIndex(unsigned long oidObject, unsigned short nIndex, unsigned short nType, BOOL bCreate)
 {
@@ -102,6 +42,19 @@ CScriptVar* CScriptVarTable::MatchIndex(unsigned long oidObject, unsigned short 
     }
 
     return NULL;
+}
+
+// PC 0x004724F0
+void CScriptVarTable::DeleteIndex(unsigned long oidObject, unsigned short nIndex, unsigned short nType)
+{
+    for (int i = 0; i < num; i++)
+    {
+        if ((*this)[i].m_nType == nType && (*this)[i].m_oidObject == oidObject && (*this)[i].m_nIndex == nIndex)
+        {
+            DelIndex(i);
+            return;
+        }
+    }
 }
 
 // PC 0x00472A10
@@ -203,6 +156,53 @@ void CScriptVarTable::SetObject(unsigned long oidObject, unsigned short nIndex, 
 void CScriptVarTable::SetLocation(unsigned long oidObject, unsigned short nIndex, CScriptLocation lValue)
 {
     *MatchIndex(oidObject, nIndex, SCRIPTVAR_TYPE_LOCATION, TRUE)->m_plValue = lValue;
+}
+
+// PC 0x004725C0
+CScriptVarTable::~CScriptVarTable()
+{
+    for (int i = 0; i < num; i++)
+    {
+        if ((*this)[i].m_nType == SCRIPTVAR_TYPE_STRING)
+        {
+            delete (*this)[i].m_psValue;
+        }
+
+        if ((*this)[i].m_nType == SCRIPTVAR_TYPE_LOCATION)
+        {
+            delete (*this)[i].m_plValue;
+        }
+    }
+}
+
+// PC 0x00472700
+void CScriptVarTable::DestroyInt(unsigned long oidObject, unsigned short nIndex)
+{
+    DeleteIndex(oidObject, nIndex, SCRIPTVAR_TYPE_INT);
+}
+
+// PC 0x00472720
+void CScriptVarTable::DestroyFloat(unsigned long oidObject, unsigned short nIndex)
+{
+    DeleteIndex(oidObject, nIndex, SCRIPTVAR_TYPE_FLOAT);
+}
+
+// PC 0x00472740
+void CScriptVarTable::DestroyString(unsigned long oidObject, unsigned short nIndex)
+{
+    DeleteIndex(oidObject, nIndex, SCRIPTVAR_TYPE_STRING);
+}
+
+// PC 0x00472760
+void CScriptVarTable::DestroyObject(unsigned long oidObject, unsigned short nIndex)
+{
+    DeleteIndex(oidObject, nIndex, SCRIPTVAR_TYPE_OBJECT);
+}
+
+// PC 0x00472780
+void CScriptVarTable::DestroyLocation(unsigned long oidObject, unsigned short nIndex)
+{
+    DeleteIndex(oidObject, nIndex, SCRIPTVAR_TYPE_LOCATION);
 }
 
 // PC 0x00472CF0

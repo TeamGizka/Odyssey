@@ -17,6 +17,46 @@
 #define TWODA_STYLERESISTANCES      92
 #define MODEL_ALL_PARTS             255
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x0046B4B0
 BOOL CStyleLevelInfo::IsChoiceMade(unsigned int nLevel, int nChoice)
 {
@@ -228,34 +268,6 @@ BOOL CStyleDescriptorSimple::Save(CResGFF* pRes, CResStruct* pStruct)
     return bSuccess;
 }
 
-// PC 0x0046C760
-int CStyleDescriptor::AddRef()
-{
-    if (m_pnRefCount != NULL)
-    {
-        return ++*m_pnRefCount;
-    }
-    return -1;
-}
-
-// PC 0x0046C780
-void CStyleDescriptor::Release()
-{
-    if (m_pnRefCount != NULL)
-    {
-        --*m_pnRefCount;
-        if (*m_pnRefCount == 0)
-        {
-            delete[] m_pWeapons;
-            delete[] m_pWeaponTrees;
-            delete m_pnRefCount;
-        }
-        m_pnRefCount = NULL;
-        m_pWeapons = NULL;
-        m_pWeaponTrees = NULL;
-    }
-}
-
 // PC 0x0046C820
 BOOL CStyleDescriptor::LoadWeaponDefinition()
 {
@@ -296,18 +308,6 @@ BOOL CStyleDescriptor::LoadWeaponDefinition()
     return TRUE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0046C980
 BOOL CStyleDescriptor::LoadWeapon()
 {
@@ -959,27 +959,16 @@ BOOL CStyleDescriptor::LoadWeapon()
     return bSuccess;
 }
 
-// PC 0x0046CE60
-BOOL CStyleDescriptor::FreeWeapon()
+// PC 0x0046D520
+CStyleDescriptor::CStyleDescriptor()
 {
-    Release();
+    m_pnRefCount = NULL;
     m_pWeapons = NULL;
     m_pWeaponTrees = NULL;
-    delete[] m_pSecondaryWeapons;
-    delete[] m_pSecondaryWeaponTrees;
+    m_cWeapon.Clear();
     m_pSecondaryWeapons = NULL;
     m_pSecondaryWeaponTrees = NULL;
-    return TRUE;
-}
-
-// PC 0x0046CEF0
-CStyleMapping::CStyleMapping()
-{
-    for (int nSlot = 0; nSlot < STYLEMAPPING_NUM_SLOTS; nSlot++)
-    {
-        m_anStyle[nSlot] = -1;
-    }
-    m_nCurrentSlot = 0;
+    m_cSecondaryWeapon.Clear();
 }
 
 // PC 0x0046CF20
@@ -993,6 +982,110 @@ CStyleDescriptor::~CStyleDescriptor()
         delete m_lResistances[nResist];
     }
     m_lResistances.num = 0;
+}
+
+// PC 0x0046C760
+int CStyleDescriptor::AddRef()
+{
+    if (m_pnRefCount != NULL)
+    {
+        return ++*m_pnRefCount;
+    }
+    return -1;
+}
+
+// PC 0x0046DAA0
+BOOL CStyleDescriptor::Init(unsigned int nStyle, unsigned char nLevel, unsigned char nType, int nAppearance)
+{
+    CStyleDescriptorSimple::Init(nStyle, nLevel, nType);
+    C2DA* pResistances = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLERESISTANCES);
+    int nRow = 0;
+    BOOL bFound = g_pRules->Get2DArrays()->Get2DA(TWODA_APPEARANCE)->GetINTEntry(nAppearance, "ResistanceID", &nRow);
+    if (!bFound || nRow < 0)
+    {
+        g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, "ResistanceID", &nRow);
+    }
+    for (int nColumn = 1; nColumn < pResistances->GetNumColumns(); nColumn++)
+    {
+        float fAmount;
+        if (pResistances->GetFLOATEntry(nRow, nColumn, &fAmount) && fAmount != 0.0f)
+        {
+            ModStat(STYLESTAT_RESISTANCE + nColumn - 1, fAmount, TRUE);
+        }
+    }
+    m_nWeaponCount = g_pAppBase->GetCombat()->GetStyleWeaponCount(nStyle);
+    m_sWeapon = g_pAppBase->GetCombat()->GetStyleWeapon(nStyle).GetResRefStr();
+    m_nSecondaryWeaponCount = g_pAppBase->GetCombat()->GetStyleSecondaryWeaponCount(nStyle);
+    m_sSecondaryWeapon = g_pAppBase->GetCombat()->GetStyleSecondaryWeapon(nStyle).GetResRefStr();
+    BOOL bResult = LoadWeaponDefinition();
+    if (bResult)
+    {
+        bResult = LoadWeapon();
+    }
+    return bResult;
+}
+
+// PC 0x0046CE60
+BOOL CStyleDescriptor::FreeWeapon()
+{
+    Release();
+    m_pWeapons = NULL;
+    m_pWeaponTrees = NULL;
+    delete[] m_pSecondaryWeapons;
+    delete[] m_pSecondaryWeaponTrees;
+    m_pSecondaryWeapons = NULL;
+    m_pSecondaryWeaponTrees = NULL;
+    return TRUE;
+}
+
+// PC 0x0046D5E0
+BOOL CStyleDescriptor::Load(CResGFF* pRes, CResStruct* pStruct)
+{
+    BOOL bSuccess = TRUE;
+
+    bSuccess &= CStyleDescriptorSimple::Load(pRes, pStruct);
+    if (m_bFirstLoad)
+    {
+        m_nNameStrRef = g_pAppBase->GetCombat()->GetStyleNameStrRef(m_nStyle);
+        m_nDescriptionStrRef = g_pAppBase->GetCombat()->GetStyleDescriptionStrRef(m_nStyle);
+        m_sIcon = g_pAppBase->GetCombat()->GetStyleIcon(m_nStyle).GetResRefStr();
+        m_nDuration = g_pAppBase->GetCombat()->GetStyleDuration(m_nStyle);
+        m_fHealSpeed = g_pAppBase->GetCombat()->GetStyleHealRate(m_nStyle);
+        m_fChiHealCost = g_pAppBase->GetCombat()->GetStyleChiHealCost(m_nStyle);
+        m_nWeaponCount = g_pAppBase->GetCombat()->GetStyleWeaponCount(m_nStyle);
+        m_sWeapon = g_pAppBase->GetCombat()->GetStyleWeapon(m_nStyle).GetResRefStr();
+        m_nSecondaryWeaponCount = g_pAppBase->GetCombat()->GetStyleSecondaryWeaponCount(m_nStyle);
+        m_sSecondaryWeapon = g_pAppBase->GetCombat()->GetStyleSecondaryWeapon(m_nStyle).GetResRefStr();
+    }
+    bSuccess &= LoadWeaponDefinition();
+
+    CResList cList;
+    CResStruct cElement;
+    if (!pRes->GetList(&cList, pStruct, "ResistList"))
+    {
+        return FALSE;
+    }
+    int nCount = pRes->GetListCount(&cList);
+    BOOL bRead = TRUE;
+    for (int nResist = 0; nResist < nCount; nResist++)
+    {
+        pRes->GetListElement(&cElement, &cList, nResist);
+        CStyleResist* pResist = new CStyleResist;
+        pResist->m_nStyle = pRes->ReadFieldINT(&cElement, "ResistStyle", bRead, 0);
+        if (bRead)
+        {
+            pResist->m_fAmount = pRes->ReadFieldFLOAT(&cElement, "ResistAmount", bRead, 0.0f);
+        }
+        if (bRead)
+        {
+            m_lResistances.Add(pResist);
+        }
+        else
+        {
+            delete pResist;
+        }
+    }
+    return bSuccess;
 }
 
 // PC 0x0046D030
@@ -1014,6 +1107,24 @@ BOOL CStyleDescriptor::Save(CResGFF* pRes, CResStruct* pStruct)
         pRes->WriteFieldFLOAT(&cElement, m_lResistances[nResist]->m_fAmount, "ResistAmount");
     }
     return bSuccess;
+}
+
+// PC 0x0046C780
+void CStyleDescriptor::Release()
+{
+    if (m_pnRefCount != NULL)
+    {
+        --*m_pnRefCount;
+        if (*m_pnRefCount == 0)
+        {
+            delete[] m_pWeapons;
+            delete[] m_pWeaponTrees;
+            delete m_pnRefCount;
+        }
+        m_pnRefCount = NULL;
+        m_pWeapons = NULL;
+        m_pWeaponTrees = NULL;
+    }
 }
 
 // PC 0x0046D150
@@ -1081,6 +1192,49 @@ float* CStyleDescriptor::GetStatRef(int nStat)
     return NULL;
 }
 
+// PC 0x0046DD90
+void CStyleDescriptor::ModifyResistanceBasedOnAppearance(int nAppearance)
+{
+    C2DA* pResistances = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLERESISTANCES);
+    int nRow = 0;
+    float fAmount;
+    BOOL bFound = g_pRules->Get2DArrays()->Get2DA(TWODA_APPEARANCE)->GetINTEntry(nAppearance, "ResistanceID", &nRow);
+    if (bFound && nRow >= 0)
+    {
+        for (int nColumn = 1; nColumn < pResistances->GetNumColumns(); nColumn++)
+        {
+            if (pResistances->GetFLOATEntry(nRow, nColumn, &fAmount) && fAmount != 0.0f)
+            {
+                ModStat(STYLESTAT_RESISTANCE + nColumn - 1, fAmount, TRUE);
+            }
+        }
+    }
+}
+
+// PC 0x0046DA30
+void CStyleDescriptor::ModStat(int nStat, float fAmount, BOOL bBase)
+{
+    float* pfStat = GetStatRef(nStat);
+    if (pfStat)
+    {
+        if (bBase)
+        {
+            *pfStat = fAmount;
+        }
+        else
+        {
+            *pfStat += fAmount;
+        }
+    }
+    else if (nStat >= STYLESTAT_RESISTANCE)
+    {
+        CStyleResist* pResist = new CStyleResist;
+        pResist->m_nStyle = nStat - STYLESTAT_RESISTANCE;
+        pResist->m_fAmount = fAmount;
+        m_lResistances.Add(pResist);
+    }
+}
+
 // PC 0x0046D320
 int CStyleDescriptor::GetResistances(unsigned int nEffectType, CObjectId oidCreator)
 {
@@ -1114,138 +1268,12 @@ int CStyleDescriptor::GetResistances(unsigned int nEffectType, CObjectId oidCrea
     return 0;
 }
 
-// PC 0x0046D520
-CStyleDescriptor::CStyleDescriptor()
+// PC 0x0046CEF0
+CStyleMapping::CStyleMapping()
 {
-    m_pnRefCount = NULL;
-    m_pWeapons = NULL;
-    m_pWeaponTrees = NULL;
-    m_cWeapon.Clear();
-    m_pSecondaryWeapons = NULL;
-    m_pSecondaryWeaponTrees = NULL;
-    m_cSecondaryWeapon.Clear();
-}
-
-// PC 0x0046D5E0
-BOOL CStyleDescriptor::Load(CResGFF* pRes, CResStruct* pStruct)
-{
-    BOOL bSuccess = TRUE;
-
-    bSuccess &= CStyleDescriptorSimple::Load(pRes, pStruct);
-    if (m_bFirstLoad)
+    for (int nSlot = 0; nSlot < STYLEMAPPING_NUM_SLOTS; nSlot++)
     {
-        m_nNameStrRef = g_pAppBase->GetCombat()->GetStyleNameStrRef(m_nStyle);
-        m_nDescriptionStrRef = g_pAppBase->GetCombat()->GetStyleDescriptionStrRef(m_nStyle);
-        m_sIcon = g_pAppBase->GetCombat()->GetStyleIcon(m_nStyle).GetResRefStr();
-        m_nDuration = g_pAppBase->GetCombat()->GetStyleDuration(m_nStyle);
-        m_fHealSpeed = g_pAppBase->GetCombat()->GetStyleHealRate(m_nStyle);
-        m_fChiHealCost = g_pAppBase->GetCombat()->GetStyleChiHealCost(m_nStyle);
-        m_nWeaponCount = g_pAppBase->GetCombat()->GetStyleWeaponCount(m_nStyle);
-        m_sWeapon = g_pAppBase->GetCombat()->GetStyleWeapon(m_nStyle).GetResRefStr();
-        m_nSecondaryWeaponCount = g_pAppBase->GetCombat()->GetStyleSecondaryWeaponCount(m_nStyle);
-        m_sSecondaryWeapon = g_pAppBase->GetCombat()->GetStyleSecondaryWeapon(m_nStyle).GetResRefStr();
+        m_anStyle[nSlot] = -1;
     }
-    bSuccess &= LoadWeaponDefinition();
-
-    CResList cList;
-    CResStruct cElement;
-    if (!pRes->GetList(&cList, pStruct, "ResistList"))
-    {
-        return FALSE;
-    }
-    int nCount = pRes->GetListCount(&cList);
-    BOOL bRead = TRUE;
-    for (int nResist = 0; nResist < nCount; nResist++)
-    {
-        pRes->GetListElement(&cElement, &cList, nResist);
-        CStyleResist* pResist = new CStyleResist;
-        pResist->m_nStyle = pRes->ReadFieldINT(&cElement, "ResistStyle", bRead, 0);
-        if (bRead)
-        {
-            pResist->m_fAmount = pRes->ReadFieldFLOAT(&cElement, "ResistAmount", bRead, 0.0f);
-        }
-        if (bRead)
-        {
-            m_lResistances.Add(pResist);
-        }
-        else
-        {
-            delete pResist;
-        }
-    }
-    return bSuccess;
-}
-
-// PC 0x0046DA30
-void CStyleDescriptor::ModStat(int nStat, float fAmount, BOOL bBase)
-{
-    float* pfStat = GetStatRef(nStat);
-    if (pfStat)
-    {
-        if (bBase)
-        {
-            *pfStat = fAmount;
-        }
-        else
-        {
-            *pfStat += fAmount;
-        }
-    }
-    else if (nStat >= STYLESTAT_RESISTANCE)
-    {
-        CStyleResist* pResist = new CStyleResist;
-        pResist->m_nStyle = nStat - STYLESTAT_RESISTANCE;
-        pResist->m_fAmount = fAmount;
-        m_lResistances.Add(pResist);
-    }
-}
-
-// PC 0x0046DAA0
-BOOL CStyleDescriptor::Init(unsigned int nStyle, unsigned char nLevel, unsigned char nType, int nAppearance)
-{
-    CStyleDescriptorSimple::Init(nStyle, nLevel, nType);
-    C2DA* pResistances = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLERESISTANCES);
-    int nRow = 0;
-    BOOL bFound = g_pRules->Get2DArrays()->Get2DA(TWODA_APPEARANCE)->GetINTEntry(nAppearance, "ResistanceID", &nRow);
-    if (!bFound || nRow < 0)
-    {
-        g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, "ResistanceID", &nRow);
-    }
-    for (int nColumn = 1; nColumn < pResistances->GetNumColumns(); nColumn++)
-    {
-        float fAmount;
-        if (pResistances->GetFLOATEntry(nRow, nColumn, &fAmount) && fAmount != 0.0f)
-        {
-            ModStat(STYLESTAT_RESISTANCE + nColumn - 1, fAmount, TRUE);
-        }
-    }
-    m_nWeaponCount = g_pAppBase->GetCombat()->GetStyleWeaponCount(nStyle);
-    m_sWeapon = g_pAppBase->GetCombat()->GetStyleWeapon(nStyle).GetResRefStr();
-    m_nSecondaryWeaponCount = g_pAppBase->GetCombat()->GetStyleSecondaryWeaponCount(nStyle);
-    m_sSecondaryWeapon = g_pAppBase->GetCombat()->GetStyleSecondaryWeapon(nStyle).GetResRefStr();
-    BOOL bResult = LoadWeaponDefinition();
-    if (bResult)
-    {
-        bResult = LoadWeapon();
-    }
-    return bResult;
-}
-
-// PC 0x0046DD90
-void CStyleDescriptor::ModifyResistanceBasedOnAppearance(int nAppearance)
-{
-    C2DA* pResistances = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLERESISTANCES);
-    int nRow = 0;
-    float fAmount;
-    BOOL bFound = g_pRules->Get2DArrays()->Get2DA(TWODA_APPEARANCE)->GetINTEntry(nAppearance, "ResistanceID", &nRow);
-    if (bFound && nRow >= 0)
-    {
-        for (int nColumn = 1; nColumn < pResistances->GetNumColumns(); nColumn++)
-        {
-            if (pResistances->GetFLOATEntry(nRow, nColumn, &fAmount) && fAmount != 0.0f)
-            {
-                ModStat(STYLESTAT_RESISTANCE + nColumn - 1, fAmount, TRUE);
-            }
-        }
-    }
+    m_nCurrentSlot = 0;
 }

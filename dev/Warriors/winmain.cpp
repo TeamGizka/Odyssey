@@ -122,95 +122,6 @@ STICKYKEYS g_StartupStickyKeys = { sizeof(STICKYKEYS), 0 };
 TOGGLEKEYS g_StartupToggleKeys = { sizeof(TOGGLEKEYS), 0 };
 FILTERKEYS g_StartupFilterKeys = { sizeof(FILTERKEYS), 0 };
 
-// PC 0x004A3450
-int GetPerfTime()
-{
-    static bool s_bStarted = false;
-    static LARGE_INTEGER s_nStart;
-    LARGE_INTEGER nFrequency;
-    LARGE_INTEGER nNow;
-    if (!s_bStarted)
-    {
-        QueryPerformanceCounter(&s_nStart);
-        s_bStarted = true;
-    }
-    if (QueryPerformanceFrequency(&nFrequency) && QueryPerformanceCounter(&nNow))
-        return (int)((nNow.QuadPart - s_nStart.QuadPart) * MILLISECONDS_PER_SECOND / nFrequency.QuadPart);
-    return GetTickCount();
-}
-
-// PC 0x004A34D0
-void UpdateScreen(int bClear, int bPresent)
-{
-    if (bClear || g_pAppBase->m_bThreadedMovie == 0)
-    {
-        AurIncrementGlobalFrameCounter();
-        CExoMoviePlayer::m_bRenderedFrame = 0;
-        D3DRender::BeginScene();
-        if (bInD3dScene)
-        {
-            if (!bClear)
-                AurMakeCurrent();
-            AurStringsClearBuffer();
-            if (!bClear)
-            {
-                D3DRender::Clear(CLEAR_ALL);
-                if (bPresent)
-                    g_pAppBase->GetCampaign()->m_pCamera->RenderScene();
-            }
-            AurGUIPerFrameSetup();
-            AurGUIStartLayer();
-            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
-                g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN)->Update(DeltaT);
-            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
-                g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN)->Draw(DeltaT);
-            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_STATIC))
-                g_pAppBase->GetGuiManager()->GetPanel(PANEL_STATIC)->Draw(DeltaT);
-            AurGUIStopLayer();
-            AurRenderStrings();
-            AurStringsRenderBuffer();
-            D3DRender::EndScene(TRUE);
-            if (g_pAppBase->m_bThreadedMovie == 0 || CExoMoviePlayer::m_bRenderedFrame != 0)
-                D3DRender::SwapBuffers(NULL);
-        }
-    }
-}
-
-// PC 0x004A3660
-void AllowAccessibilityShortcutKeys(bool bAllow)
-{
-    if (bAllow)
-    {
-        SystemParametersInfo(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &g_StartupStickyKeys, 0);
-        SystemParametersInfo(SPI_SETTOGGLEKEYS, sizeof(TOGGLEKEYS), &g_StartupToggleKeys, 0);
-        SystemParametersInfo(SPI_SETFILTERKEYS, sizeof(FILTERKEYS), &g_StartupFilterKeys, 0);
-    }
-    else
-    {
-        STICKYKEYS cStickyKeys = g_StartupStickyKeys;
-        if ((cStickyKeys.dwFlags & SKF_STICKYKEYSON) == 0)
-        {
-            cStickyKeys.dwFlags &= ~SKF_HOTKEYACTIVE;
-            cStickyKeys.dwFlags &= ~SKF_CONFIRMHOTKEY;
-            SystemParametersInfo(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &cStickyKeys, 0);
-        }
-        TOGGLEKEYS cToggleKeys = g_StartupToggleKeys;
-        if ((cToggleKeys.dwFlags & TKF_TOGGLEKEYSON) == 0)
-        {
-            cToggleKeys.dwFlags &= ~TKF_HOTKEYACTIVE;
-            cToggleKeys.dwFlags &= ~TKF_CONFIRMHOTKEY;
-            SystemParametersInfo(SPI_SETTOGGLEKEYS, sizeof(TOGGLEKEYS), &cToggleKeys, 0);
-        }
-        FILTERKEYS cFilterKeys = g_StartupFilterKeys;
-        if ((cFilterKeys.dwFlags & FKF_FILTERKEYSON) == 0)
-        {
-            cFilterKeys.dwFlags &= ~FKF_HOTKEYACTIVE;
-            cFilterKeys.dwFlags &= ~FKF_CONFIRMHOTKEY;
-            SystemParametersInfo(SPI_SETFILTERKEYS, sizeof(FILTERKEYS), &cFilterKeys, 0);
-        }
-    }
-}
-
 // PC 0x004A3750
 void SetAurora2daData()
 {
@@ -253,10 +164,22 @@ void SetAurora2daData()
     delete[] pbWalkable;
 }
 
-//
-//
-//
-//
+// PC 0x004A3450
+int GetPerfTime()
+{
+    static bool s_bStarted = false;
+    static LARGE_INTEGER s_nStart;
+    LARGE_INTEGER nFrequency;
+    LARGE_INTEGER nNow;
+    if (!s_bStarted)
+    {
+        QueryPerformanceCounter(&s_nStart);
+        s_bStarted = true;
+    }
+    if (QueryPerformanceFrequency(&nFrequency) && QueryPerformanceCounter(&nNow))
+        return (int)((nNow.QuadPart - s_nStart.QuadPart) * MILLISECONDS_PER_SECOND / nFrequency.QuadPart);
+    return GetTickCount();
+}
 
 // PC 0x004A3A40
 void PlayGame()
@@ -738,6 +661,43 @@ Failed:
     exit(0);
 }
 
+// PC 0x004A34D0
+void UpdateScreen(int bClear, int bPresent)
+{
+    if (bClear || g_pAppBase->m_bThreadedMovie == 0)
+    {
+        AurIncrementGlobalFrameCounter();
+        CExoMoviePlayer::m_bRenderedFrame = 0;
+        D3DRender::BeginScene();
+        if (bInD3dScene)
+        {
+            if (!bClear)
+                AurMakeCurrent();
+            AurStringsClearBuffer();
+            if (!bClear)
+            {
+                D3DRender::Clear(CLEAR_ALL);
+                if (bPresent)
+                    g_pAppBase->GetCampaign()->m_pCamera->RenderScene();
+            }
+            AurGUIPerFrameSetup();
+            AurGUIStartLayer();
+            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
+                g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN)->Update(DeltaT);
+            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
+                g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN)->Draw(DeltaT);
+            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_STATIC))
+                g_pAppBase->GetGuiManager()->GetPanel(PANEL_STATIC)->Draw(DeltaT);
+            AurGUIStopLayer();
+            AurRenderStrings();
+            AurStringsRenderBuffer();
+            D3DRender::EndScene(TRUE);
+            if (g_pAppBase->m_bThreadedMovie == 0 || CExoMoviePlayer::m_bRenderedFrame != 0)
+                D3DRender::SwapBuffers(NULL);
+        }
+    }
+}
+
 // PC 0x004A53B0
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine, int nCmdShow)
 {
@@ -814,4 +774,39 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
         }
     }
     return 0;
+}
+
+// PC 0x004A3660
+void AllowAccessibilityShortcutKeys(bool bAllow)
+{
+    if (bAllow)
+    {
+        SystemParametersInfo(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &g_StartupStickyKeys, 0);
+        SystemParametersInfo(SPI_SETTOGGLEKEYS, sizeof(TOGGLEKEYS), &g_StartupToggleKeys, 0);
+        SystemParametersInfo(SPI_SETFILTERKEYS, sizeof(FILTERKEYS), &g_StartupFilterKeys, 0);
+    }
+    else
+    {
+        STICKYKEYS cStickyKeys = g_StartupStickyKeys;
+        if ((cStickyKeys.dwFlags & SKF_STICKYKEYSON) == 0)
+        {
+            cStickyKeys.dwFlags &= ~SKF_HOTKEYACTIVE;
+            cStickyKeys.dwFlags &= ~SKF_CONFIRMHOTKEY;
+            SystemParametersInfo(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &cStickyKeys, 0);
+        }
+        TOGGLEKEYS cToggleKeys = g_StartupToggleKeys;
+        if ((cToggleKeys.dwFlags & TKF_TOGGLEKEYSON) == 0)
+        {
+            cToggleKeys.dwFlags &= ~TKF_HOTKEYACTIVE;
+            cToggleKeys.dwFlags &= ~TKF_CONFIRMHOTKEY;
+            SystemParametersInfo(SPI_SETTOGGLEKEYS, sizeof(TOGGLEKEYS), &cToggleKeys, 0);
+        }
+        FILTERKEYS cFilterKeys = g_StartupFilterKeys;
+        if ((cFilterKeys.dwFlags & FKF_FILTERKEYSON) == 0)
+        {
+            cFilterKeys.dwFlags &= ~FKF_HOTKEYACTIVE;
+            cFilterKeys.dwFlags &= ~FKF_CONFIRMHOTKEY;
+            SystemParametersInfo(SPI_SETFILTERKEYS, sizeof(FILTERKEYS), &cFilterKeys, 0);
+        }
+    }
 }

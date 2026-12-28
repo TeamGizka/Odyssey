@@ -64,6 +64,456 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
 // Zero to one
 #define RANDOM_FRACTION()           (rand() * (1.0f / 32768.0f))
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x004F67F0
+CProjectile::CProjectile()
+    : m_vDesiredPosition(0.0f, 0.0f, 0.0f)
+{
+    SetParents();
+    m_pAnimBase = NULL;
+    m_pImpactEffect = NULL;
+    SetAILevel(0);
+    m_pBeamModel = NULL;
+    m_bOwnerInChiMode = FALSE;
+    m_bFakeResource = FALSE;
+    m_n2DAEffect = EFFECT_2DA_NONE;
+    m_n2DAEffectRow = EFFECT_2DA_NONE;
+    m_nStyle = STYLE_NONE;
+    m_fTimeFactor = 1.0f;
+}
+
+// PC 0x004F7250
+CProjectile::~CProjectile()
+{
+    Clean();
+}
+
+// PC 0x004F6930
+void CProjectile::Clean()
+{
+    CGameObject::Clean();
+    m_n2DAEffect = EFFECT_2DA_NONE;
+    m_n2DAEffectRow = EFFECT_2DA_NONE;
+    for (int i = 0; i < m_lstBehaviors.num; i++)
+    {
+        delete m_lstBehaviors[i];
+    }
+    m_lstBehaviors.SetSize(0);
+    if (m_pAnimBase)
+    {
+        delete m_pAnimBase;
+    }
+    m_pAnimBase = NULL;
+    if (m_pBeamModel)
+    {
+        delete m_pBeamModel;
+    }
+    m_pBeamModel = NULL;
+    m_bFakeResource = FALSE;
+    m_nStyle = STYLE_NONE;
+}
+
 // PC 0x004F5130
 void CProjectile::Init()
 {
@@ -147,1460 +597,6 @@ void CProjectile::SetOrientation(const Vector& vOrientation)
     {
         m_pAnimBase->SetOrientation(m_cPositional.GetOrientation());
     }
-}
-
-
-// PC 0x004F5480
-float CProjectileBehavior::GetCurrentSpeed(float fFrameTime)
-{
-    float fSpeed = m_fSpeed;
-    CCreature* pOwner = g_pAppBase->GetCampaign()->GetCreature(m_oidOwner);
-    if (pOwner && !pOwner->GetStatus(STATUS_HELPLESS))
-    {
-        return fSpeed * pOwner->GetTimeFactor() * fFrameTime;
-    }
-    return g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetEnvironmentSpeed() * fSpeed * fFrameTime;
-}
-
-
-// PC 0x004F5660
-void CProjectileBehaviorHoming::UpdatePosition(Vector& vTarget, float fFrameTime)
-{
-    Vector vDirection = normalize(vTarget - m_vPosition);
-    m_vPosition = m_vPosition + vDirection * GetCurrentSpeed(fFrameTime);
-    if (m_pProjectile)
-    {
-        m_pProjectile->SetOrientation(vDirection);
-    }
-}
-
-// PC 0x004F5740
-BOOL CProjectileBehaviorHoming::IsAtTarget(Vector& vTarget)
-{
-    BOOL bAtTarget = FALSE;
-    if (fastmag(vTarget - m_vPosition) <= m_fImpactDistance)
-    {
-        bAtTarget = TRUE;
-    }
-    return bAtTarget;
-}
-
-// PC 0x004F5800
-void CProjectileBehaviorHomingZot::UpdatePosition_Simple(Vector& vTarget)
-{
-    if (m_vDirection.m_fX == 0.0f && m_vDirection.m_fY == 0.0f && m_vDirection.m_fZ == 0.0f)
-    {
-        m_vDirection = fastnormalize(vTarget - m_vLinePosition);
-    }
-
-    Vector vDirection;
-    if (m_bExpanding)
-    {
-        vDirection = m_vDirection;
-    }
-    else
-    {
-        float fDistance = fastmag(vTarget - m_vLinePosition);
-        vDirection = (vTarget - m_vLinePosition) / fDistance;
-    }
-    m_vLinePosition = m_vLinePosition + vDirection * (GetCurrentSpeed(1.0f) * ONE_THIRD);
-
-    Quaternion qRotation(vDirection, m_fAngle);
-    Vector vOffset = normalize(qRotation.zdir());
-    vOffset *= m_fRadius;
-    m_fRadius += m_fRadiusStep;
-    if (m_bExpanding)
-    {
-        m_fRadiusStep *= 0.8f;
-        if (m_fRadiusStep <= 0.05)
-        {
-            m_bExpanding = FALSE;
-            m_fRadiusStep *= -1.0f;
-        }
-    }
-    else
-    {
-        m_fRadiusStep *= 1.25f;
-    }
-    m_vPosition = m_vLinePosition + vOffset;
-}
-
-// PC 0x004F5A80
-float CProjectileBehaviorHomingZot::UpdatePosition_Freaky(Vector& vTarget)
-{
-    float fDistance = magnitude(vTarget - m_vLinePosition);
-    if (fDistance < 1.0f)
-    {
-        Vector vStep = normalize(vTarget - m_vPosition);
-        vStep *= GetCurrentSpeed(1.0f);
-        m_vPosition += vStep;
-    }
-    else
-    {
-        Vector vDirection = (vTarget - m_vLinePosition) / fDistance;
-        m_vLinePosition = m_vLinePosition + vDirection * GetCurrentSpeed(1.0f);
-
-        if (rand() % 2)
-        {
-            m_nAngleDrift++;
-        }
-        else
-        {
-            m_nAngleDrift--;
-        }
-        if (rand() % 2)
-        {
-            m_nRadiusDrift++;
-        }
-        else
-        {
-            m_nRadiusDrift--;
-        }
-
-        if (m_nRadiusDrift > 0)
-        {
-            m_fRadius += ZOT_FREAKY_RADIUS_STEP;
-            if (m_fRadius > ZOT_MAX_RADIUS)
-            {
-                m_fRadius = ZOT_MAX_RADIUS;
-                m_nRadiusDrift = ZOT_RADIUS_DRIFT_BACK;
-            }
-        }
-        else if (m_nRadiusDrift < 0)
-        {
-            m_fRadius -= ZOT_FREAKY_RADIUS_STEP;
-            if (m_fRadius < 0.0f)
-            {
-                m_nRadiusDrift = -m_nRadiusDrift;
-                m_fRadius *= -1.0f;
-                m_fAngle += PI;
-            }
-        }
-
-        if (m_nAngleDrift > 0)
-        {
-            m_fAngle += TEN_DEGREES;
-        }
-        else if (m_nAngleDrift < 0)
-        {
-            m_fAngle -= TEN_DEGREES;
-        }
-        while (m_fAngle > TWO_PI)
-        {
-            m_fAngle -= TWO_PI;
-        }
-        while (m_fAngle < 0.0f)
-        {
-            m_fAngle += TWO_PI;
-        }
-
-        Quaternion qRotation(vDirection, m_fAngle);
-        Vector vOffset = normalize(qRotation.zdir());
-        vOffset *= m_fRadius;
-        m_vPosition = m_vLinePosition + vOffset;
-    }
-    return magnitude(vTarget - m_vLinePosition);
-}
-
-// PC 0x004F5DE0
-BOOL CProjectileBehaviorHomingZot::IsAtTarget(Vector& vTarget)
-{
-    if (m_bFreaky)
-    {
-        return CProjectileBehaviorHoming::IsAtTarget(vTarget);
-    }
-    return FALSE;
-}
-
-// PC 0x004F5EB0
-void CProjectile::Activate()
-{
-    CGameObject::Activate();
-    CExoString sModel;
-    C2DA* pSpells = g_pRules->Get2DArrays()->GetSpellsTable();
-    pSpells->GetCExoStringEntry(m_nSpellId, "Model", &sModel);
-    m_nReserved900 = 0;
-    SoundSource_PlayCue(&m_cSoundCue, m_sSound, SOUND_CUE_DEFAULT_FLAGS, -1.0f);
-    m_bInFlight = TRUE;
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
-// PC 0x004F5FE0
-void CProjectile::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay)
-{
-    if (m_bInFlight && nEventId == CAIMaster::EVENT_SIGNAL_EVENT)
-    {
-        CScriptEvent* pEvent = cData.ReleaseAsCScriptEvent();
-        EXOASSERTMSG(pEvent, "CProjectile::EventHandler is processing an event without a CScriptEvent.");
-        if (pEvent->GetType() == SCRIPTEVENT_TYPE_DESTROY)
-        {
-            if (m_pAnimBase && m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))
-            {
-                if (m_bExpired && !m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("expire", NULL, NULL))
-                {
-                    m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("expire", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
-                }
-                else if (!m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("cessation", NULL, NULL))
-                {
-                    m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("cessation", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
-                }
-            }
-
-            CExoString sImpactScript;
-            C2DA* pSpells = g_pRules->Get2DArrays()->GetSpellsTable();
-            pSpells->GetCExoStringEntry(m_nSpellId, "ImpactScript", &sImpactScript);
-            m_cSoundCue.Stop(TRUE);
-            if (sImpactScript.GetLength())
-            {
-                g_pAppBase->GetVirtualMachine()->RunScript(&sImpactScript, GetId().GetId(), TRUE);
-            }
-            m_bInFlight = FALSE;
-        }
-        delete pEvent;
-    }
-    cData.Free();
-}
-
-// PC 0x004F6200
-void CProjectile::EndCurrentBehavior()
-{
-    if (m_lstBehaviors.num > 0)
-    {
-        delete m_lstBehaviors[0];
-        if (m_lstBehaviors.num > 0)
-        {
-            m_lstBehaviors.DelIndex(0);
-        }
-    }
-}
-
-// PC 0x004F6290
-CObjectId CProjectileBehaviorBolt::CheckCollisions(unsigned int& nParts)
-{
-    CObjectId oidObject;
-    CObjectId oidHit;
-    CCdTree* pTree = NULL;
-    int anObjectTypes[4] = { OBJECT_TYPE_CREATURE, OBJECT_TYPE_PLACEABLE, OBJECT_TYPE_PROJECTILE, OBJECT_TYPE_PLAYERCREATURE };
-    unsigned int nArea = g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex();
-    nParts = 0;
-    for (int i = 0; nParts == 0 && i < 4; i++)
-    {
-        int nObjectType = anObjectTypes[i];
-        CObjectId* pObjects = NULL;
-        unsigned int nObjects = g_pAppBase->GetCampaign()->GetAllInRange(nArea, m_vPosition, nObjectType, BOLT_COLLISION_RANGE, &pObjects, TRUE, TRUE);
-        for (unsigned int n = 0; nParts == 0 && n < nObjects; n++)
-        {
-            oidObject = pObjects[n];
-            CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
-            if (pObject && pObject != m_pProjectile && pObject->IsActive() && oidObject != m_pProjectile->m_oidCreator)
-            {
-                switch (nObjectType)
-                {
-                case OBJECT_TYPE_PLACEABLE:
-                    pTree = pObject->AsCArtPlaceable()->GetCdTree();
-                    break;
-                case OBJECT_TYPE_PLAYERCREATURE:
-                    if (pObject->AsCCreature()->GetDead())
-                    {
-                        pTree = NULL;
-                    }
-                    else
-                    {
-                        pTree = pObject->AsCCreature()->GetCdFighter();
-                    }
-                    break;
-                case OBJECT_TYPE_CREATURE:
-                    if (!pObject->AsCCreature()->GetDead())
-                    {
-                        pTree = pObject->AsCCreature()->GetCdFighter();
-                    }
-                    else
-                    {
-                        pTree = NULL;
-                    }
-                    break;
-                }
-                if (pTree)
-                {
-                    nParts = m_pCollisionTree->AttackViciously(*pTree, 0.0f);
-                    if (nParts != 0)
-                    {
-                        for (int nPart = 0; nPart < pTree->GetParts(); nPart++)
-                        {
-                            if (nParts & (1 << nPart))
-                            {
-                                m_vImpactPoint = pTree->m_ppParts[nPart]->m_vIntersectionPoint;
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    if (nParts != 0)
-    {
-        oidHit = oidObject;
-    }
-    return oidHit;
-}
-
-// PC 0x004F64D0
-BOOL CProjectileBehaviorHoming::GetTargetPosition(Vector* pvPosition)
-{
-    BOOL bFound = FALSE;
-    CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(m_oidTarget);
-    if (pTarget && pTarget->GetAnimBase())
-    {
-        CExoString sHook;
-        g_pRules->Get2DArrays()->GetCreatureHooksTable()->GetCExoStringEntry(m_nTargetHook, "Hook", &sHook);
-        Vector vPosition(0.0f, 0.0f, 0.0f);
-        Quaternion qOrientation;
-        bFound = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(sHook.CStr(), &vPosition, &qOrientation);
-        if (bFound && pvPosition)
-        {
-            *pvPosition = vPosition;
-        }
-    }
-    return bFound;
-}
-
-// PC 0x004F6680
-CProjectileBehaviorHomingZot::CProjectileBehaviorHomingZot()
-{
-    m_fRadius = 0.0f;
-    m_fRadiusStep = ZOT_RADIUS_STEP;
-    m_nAngleDrift = 0;
-    m_nRadiusDrift = 0;
-    m_bExpanding = TRUE;
-    m_bFreaky = FALSE;
-    m_fAngle = RANDOM_FRACTION() * ZOT_START_ANGLE;
-    if (rand() % 2)
-    {
-        m_fAngle *= -1.0f;
-    }
-}
-
-
-// PC 0x004F6780
-void CProjectileBehaviorHomingZot::UpdatePosition(Vector& vTarget, float fFrameTime)
-{
-    if (m_bFreaky)
-    {
-        UpdatePosition_Freaky(vTarget);
-    }
-    else
-    {
-        UpdatePosition_Simple(vTarget);
-        if (!m_bExpanding && m_fRadiusStep <= -ZOT_RADIUS_STEP)
-        {
-            m_bFreaky = TRUE;
-            m_fAngle = RANDOM_FRACTION() * TWO_PI;
-        }
-    }
-}
-
-// PC 0x004F67F0
-CProjectile::CProjectile()
-    : m_vDesiredPosition(0.0f, 0.0f, 0.0f)
-{
-    SetParents();
-    m_pAnimBase = NULL;
-    m_pImpactEffect = NULL;
-    SetAILevel(0);
-    m_pBeamModel = NULL;
-    m_bOwnerInChiMode = FALSE;
-    m_bFakeResource = FALSE;
-    m_n2DAEffect = EFFECT_2DA_NONE;
-    m_n2DAEffectRow = EFFECT_2DA_NONE;
-    m_nStyle = STYLE_NONE;
-    m_fTimeFactor = 1.0f;
-}
-
-
-
-// PC 0x004F6930
-void CProjectile::Clean()
-{
-    CGameObject::Clean();
-    m_n2DAEffect = EFFECT_2DA_NONE;
-    m_n2DAEffectRow = EFFECT_2DA_NONE;
-    for (int i = 0; i < m_lstBehaviors.num; i++)
-    {
-        delete m_lstBehaviors[i];
-    }
-    m_lstBehaviors.SetSize(0);
-    if (m_pAnimBase)
-    {
-        delete m_pAnimBase;
-    }
-    m_pAnimBase = NULL;
-    if (m_pBeamModel)
-    {
-        delete m_pBeamModel;
-    }
-    m_pBeamModel = NULL;
-    m_bFakeResource = FALSE;
-    m_nStyle = STYLE_NONE;
-}
-
-// PC 0x004F6A30
-void CProjectile::Deactivate(BOOL bKeepActive)
-{
-    CGameObject::Deactivate(bKeepActive);
-    m_n2DAEffect = EFFECT_2DA_NONE;
-    m_n2DAEffectRow = EFFECT_2DA_NONE;
-    for (int i = 0; i < m_lstBehaviors.GetSize(); i++)
-    {
-        delete m_lstBehaviors[i];
-    }
-    m_lstBehaviors.SetSize(0);
-    if (m_pAnimBase)
-    {
-        delete m_pAnimBase;
-    }
-    m_pAnimBase = NULL;
-    if (m_pBeamModel)
-    {
-        delete m_pBeamModel;
-    }
-    m_pBeamModel = NULL;
-    if (g_pAppBase->GetCombat() && m_bFakeResource && m_nStyle >= 0)
-    {
-        CExoString sFileName("HD0:\\Data\\");
-        CExoString sModelRims(g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.m_pStyleGroups[m_nStyle].m_cModelRims.GetResRefStr());
-        sFileName = sFileName + sModelRims;
-        g_pExoResMan->RemoveFakeResourceReference(sFileName);
-    }
-    m_bFakeResource = FALSE;
-}
-
-// PC 0x004F6C10
-void CProjectile::Update()
-{
-    if (!m_bInFlight)
-    {
-        if (!m_pAnimBase || !m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY) ||
-            (!m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("cessation", NULL, NULL) && !m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("expire", NULL, NULL)))
-        {
-            g_pAppBase->GetCampaign()->DeleteGameObject(m_oidSelf);
-        }
-        return;
-    }
-
-    DefaultUpdate();
-    BOOL bDone = FALSE;
-    BOOL bExpired = FALSE;
-    CObjectId oidImpact;
-    Vector vImpact(0.0f, 0.0f, 0.0f);
-    if (m_nRoom >= 0)
-    {
-        if (m_lstBehaviors.num > 0)
-        {
-            CProjectileBehavior* pBehavior = m_lstBehaviors[0];
-            if (pBehavior)
-            {
-                float fFrameTime = g_pAppBase->GetFrameTime();
-                BOOL bImpact = pBehavior->Update(fFrameTime);
-                if (!pBehavior->m_bHit)
-                {
-                    SetPositionFar(pBehavior->m_vPosition);
-                }
-                if (!bImpact)
-                {
-                    if (pBehavior->m_bHit)
-                    {
-                        bDone = TRUE;
-                        bExpired = TRUE;
-                    }
-                }
-                else
-                {
-                    oidImpact = pBehavior->GetImpactTarget();
-                    vImpact = pBehavior->GetImpactPoint();
-                    CCreature* pImpact = g_pAppBase->GetCampaign()->GetCreature(oidImpact);
-                    CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(m_oidCreator);
-                    if (pImpact && pCreator && !pImpact->SameCombatArea(pCreator))
-                    {
-                        int nMinimumHealth = pCreator->m_nMinimumHealth;
-                        if (pCreator->GetHealth() > nMinimumHealth)
-                        {
-                            m_bExpired = FALSE;
-                            return;
-                        }
-                    }
-                }
-            }
-        }
-    }
-    else
-    {
-        bDone = TRUE;
-        bExpired = TRUE;
-    }
-
-    if (oidImpact != CObjectId::INVALID_OID)
-    {
-        CCreature* pImpact = g_pAppBase->GetCampaign()->GetCreature(oidImpact);
-        if (pImpact)
-        {
-            bDone = TRUE;
-            if (m_nMove != MOVE_NONE && m_nStyle != STYLE_NONE)
-            {
-                CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(m_oidCreator);
-                if (pCreator)
-                {
-                    CCombatCD::ApplyAllDamageEffectsWork(m_oidCreator, oidImpact, m_nMove, m_nStyle, -1, TRUE, vImpact, FALSE, 0, 0, pCreator->GetStatus(STATUS_CHI_MODE), TRUE);
-                }
-                int nImpactEffect = g_pAppBase->GetCombat()->GetMoveImpactEffect(m_nMove, m_nStyle);
-                if (nImpactEffect >= 0 && GetArea())
-                {
-                    GetArea()->VisualEffect_CreateInArea(nImpactEffect, TRUE, EFFECT_LOD_ALWAYS, m_cPositional.GetPosition(), 0, 0);
-                }
-                int nImpactCrust = g_pAppBase->GetCombat()->GetMoveImpactCrust(m_nMove, m_nStyle);
-                if (nImpactCrust >= 0 && GetArea())
-                {
-                    CCrustEffect::Create(nImpactCrust, pImpact->GetId(), EFFECT_LOD_ALWAYS, IMPACT_CRUST_DURATION, TRUE, FALSE, TRUE);
-                }
-            }
-            else if (m_n2DAEffect != EFFECT_2DA_NONE)
-            {
-                CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(m_n2DAEffect, m_n2DAEffectRow);
-                pEffect->SetCreator(m_oidCreator);
-                pEffect->m_nSubType |= EFFECT_SUBTYPE_UNBLOCKABLE;
-                pImpact->ApplyEffect(pEffect, FALSE, FALSE);
-            }
-            else if (m_pImpactEffect)
-            {
-                pImpact->ApplyEffect(m_pImpactEffect, FALSE, FALSE);
-            }
-        }
-        else
-        {
-            CArtPlaceable* pPlaceable = g_pAppBase->GetCampaign()->GetGameObject(oidImpact)->AsCArtPlaceable();
-            if (pPlaceable)
-            {
-                CScriptEvent* pScriptEvent = new CScriptEvent();
-                pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ATTACKED;
-                pScriptEvent->SetObjectID(0, oidImpact.GetId());
-                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidCreator, oidImpact, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
-            }
-        }
-    }
-    if (bDone)
-    {
-        if (bExpired)
-        {
-            m_bExpired = TRUE;
-        }
-        else
-        {
-            m_bExpired = FALSE;
-        }
-        CScriptEvent* pScriptEvent = new CScriptEvent();
-        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_DESTROY;
-        EventHandler(CAIMaster::EVENT_SIGNAL_EVENT, m_oidSelf, pScriptEvent, 0, 0);
-        EndCurrentBehavior();
-        if (m_bExpired)
-        {
-            int nTargetEffect = 0;
-            g_pRules->Get2DArrays()->Get2DA(TWODA_PROJECTILES)->GetINTEntry(GetBehavior(), "TargetEffect", &nTargetEffect);
-            if (nTargetEffect > 0 && GetArea())
-            {
-                GetArea()->VisualEffect_CreateInArea(nTargetEffect, TRUE, EFFECT_LOD_ALWAYS, m_cPositional.GetPosition(), 0, 0);
-            }
-        }
-        if (m_pBeamModel)
-        {
-            delete m_pBeamModel;
-            m_pBeamModel = NULL;
-        }
-    }
-    else
-    {
-        m_bExpired = FALSE;
-    }
-}
-
-// PC 0x004F71B0
-BOOL CProjectileBehaviorHoming::Update(float fFrameTime)
-{
-    BOOL bDone = TRUE;
-    Vector vTarget(0.0f, 0.0f, 0.0f);
-    if (GetTargetPosition(&vTarget))
-    {
-        if (!IsAtTarget(vTarget))
-        {
-            UpdatePosition(vTarget, fFrameTime);
-            bDone = FALSE;
-        }
-        else
-        {
-            m_vPosition = vTarget;
-        }
-    }
-    return bDone;
-}
-
-// PC 0x004F7250
-CProjectile::~CProjectile()
-{
-    Clean();
 }
 
 // PC 0x004F7300
@@ -1994,64 +990,255 @@ int CProjectile::ResolveBehaviorsNonCreatureOwner(int nBehavior, const CObjectId
     return TRUE;
 }
 
-// PC 0x004F8ED0
-BOOL CProjectileBehaviorBeam::Update(float fFrameTime)
+// PC 0x004F5EB0
+void CProjectile::Activate()
 {
-    Vector vStart = m_vPosition;
-    Vector vEnd = m_vPosition + GetCurrentSpeed(fFrameTime) * m_vDirection;
-    SetCurrentPosition(vEnd);
-    m_fDistance = GetDistance() + GetCurrentSpeed(fFrameTime);
+    CGameObject::Activate();
+    CExoString sModel;
+    C2DA* pSpells = g_pRules->Get2DArrays()->GetSpellsTable();
+    pSpells->GetCExoStringEntry(m_nSpellId, "Model", &sModel);
+    m_nReserved900 = 0;
+    SoundSource_PlayCue(&m_cSoundCue, m_sSound, SOUND_CUE_DEFAULT_FLAGS, -1.0f);
+    m_bInFlight = TRUE;
+}
 
-    CCdTree* pCollisionTree = m_pCollisionTree;
-    MdlNodeCollisionCapsule* pNode = NULL;
-    if (pCollisionTree && pCollisionTree->GetPartList())
+// PC 0x004F6A30
+void CProjectile::Deactivate(BOOL bKeepActive)
+{
+    CGameObject::Deactivate(bKeepActive);
+    m_n2DAEffect = EFFECT_2DA_NONE;
+    m_n2DAEffectRow = EFFECT_2DA_NONE;
+    for (int i = 0; i < m_lstBehaviors.GetSize(); i++)
     {
-        m_pCollisionTree = new CCdTree();
-        pNode = new MdlNodeCollisionCapsule("Projectile");
-        pNode->m_fRadius = pCollisionTree->GetPartList()[0]->AsPartCollision()->GetRadius();
-        pNode->m_fClothRadius = pCollisionTree->GetPartList()[0]->AsPartCollision()->GetRadius();
-        pNode->m_vPointA = vStart;
-        pNode->m_vPointB = vEnd;
-        PartCollision* pPart = new PartCollisionCapsule(pNode);
-        pPart->ResetDefaultValues();
-        m_pCollisionTree->BuildUnknown(pPart);
-        m_pCollisionTree->m_bOwnPart = true;
+        delete m_lstBehaviors[i];
     }
+    m_lstBehaviors.SetSize(0);
+    if (m_pAnimBase)
+    {
+        delete m_pAnimBase;
+    }
+    m_pAnimBase = NULL;
+    if (m_pBeamModel)
+    {
+        delete m_pBeamModel;
+    }
+    m_pBeamModel = NULL;
+    if (g_pAppBase->GetCombat() && m_bFakeResource && m_nStyle >= 0)
+    {
+        CExoString sFileName("HD0:\\Data\\");
+        CExoString sModelRims(g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.m_pStyleGroups[m_nStyle].m_cModelRims.GetResRefStr());
+        sFileName = sFileName + sModelRims;
+        g_pExoResMan->RemoveFakeResourceReference(sFileName);
+    }
+    m_bFakeResource = FALSE;
+}
 
-    unsigned int nParts = 0;
-    CObjectId oidImpact = CheckCollisions(nParts);
-    BOOL bImpact = FALSE;
-    if (nParts)
+// PC 0x004F6C10
+void CProjectile::Update()
+{
+    if (!m_bInFlight)
     {
-        m_oidImpactTarget = oidImpact;
-        bImpact = TRUE;
-    }
-    else
-    {
-        CCreature* pCreator = g_pAppBase->m_pCampaign->GetCreature(m_pProjectile->m_oidCreator);
-        if (pCreator && pCreator->GetAnimBase() && pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+        if (!m_pAnimBase || !m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY) ||
+            (!m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("cessation", NULL, NULL) && !m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("expire", NULL, NULL)))
         {
-            CHitInfo cHitInfo(0, 0);
-            cHitInfo.m_nType = CHitInfo::HIT_STATIC;
-            cHitInfo.m_bIgnoreCutSceneObjects = TRUE;
-            Vector vHit(0.0f, 0.0f, 0.0f);
-            if (pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetScene()->HitCheck(vStart, vEnd, &vHit, &cHitInfo))
+            g_pAppBase->GetCampaign()->DeleteGameObject(m_oidSelf);
+        }
+        return;
+    }
+
+    DefaultUpdate();
+    BOOL bDone = FALSE;
+    BOOL bExpired = FALSE;
+    CObjectId oidImpact;
+    Vector vImpact(0.0f, 0.0f, 0.0f);
+    if (m_nRoom >= 0)
+    {
+        if (m_lstBehaviors.num > 0)
+        {
+            CProjectileBehavior* pBehavior = m_lstBehaviors[0];
+            if (pBehavior)
             {
-                m_bHit = TRUE;
+                float fFrameTime = g_pAppBase->GetFrameTime();
+                BOOL bImpact = pBehavior->Update(fFrameTime);
+                if (!pBehavior->m_bHit)
+                {
+                    SetPositionFar(pBehavior->m_vPosition);
+                }
+                if (!bImpact)
+                {
+                    if (pBehavior->m_bHit)
+                    {
+                        bDone = TRUE;
+                        bExpired = TRUE;
+                    }
+                }
+                else
+                {
+                    oidImpact = pBehavior->GetImpactTarget();
+                    vImpact = pBehavior->GetImpactPoint();
+                    CCreature* pImpact = g_pAppBase->GetCampaign()->GetCreature(oidImpact);
+                    CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(m_oidCreator);
+                    if (pImpact && pCreator && !pImpact->SameCombatArea(pCreator))
+                    {
+                        int nMinimumHealth = pCreator->m_nMinimumHealth;
+                        if (pCreator->GetHealth() > nMinimumHealth)
+                        {
+                            m_bExpired = FALSE;
+                            return;
+                        }
+                    }
+                }
             }
         }
     }
-    if (m_fDistance >= m_fEndSpeed)
+    else
     {
-        m_bHit = TRUE;
+        bDone = TRUE;
+        bExpired = TRUE;
     }
-    if (pCollisionTree != m_pCollisionTree)
+
+    if (oidImpact != CObjectId::INVALID_OID)
     {
-        delete m_pCollisionTree;
-        m_pCollisionTree = pCollisionTree;
-        delete pNode;
+        CCreature* pImpact = g_pAppBase->GetCampaign()->GetCreature(oidImpact);
+        if (pImpact)
+        {
+            bDone = TRUE;
+            if (m_nMove != MOVE_NONE && m_nStyle != STYLE_NONE)
+            {
+                CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(m_oidCreator);
+                if (pCreator)
+                {
+                    CCombatCD::ApplyAllDamageEffectsWork(m_oidCreator, oidImpact, m_nMove, m_nStyle, -1, TRUE, vImpact, FALSE, 0, 0, pCreator->GetStatus(STATUS_CHI_MODE), TRUE);
+                }
+                int nImpactEffect = g_pAppBase->GetCombat()->GetMoveImpactEffect(m_nMove, m_nStyle);
+                if (nImpactEffect >= 0 && GetArea())
+                {
+                    GetArea()->VisualEffect_CreateInArea(nImpactEffect, TRUE, EFFECT_LOD_ALWAYS, m_cPositional.GetPosition(), 0, 0);
+                }
+                int nImpactCrust = g_pAppBase->GetCombat()->GetMoveImpactCrust(m_nMove, m_nStyle);
+                if (nImpactCrust >= 0 && GetArea())
+                {
+                    CCrustEffect::Create(nImpactCrust, pImpact->GetId(), EFFECT_LOD_ALWAYS, IMPACT_CRUST_DURATION, TRUE, FALSE, TRUE);
+                }
+            }
+            else if (m_n2DAEffect != EFFECT_2DA_NONE)
+            {
+                CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(m_n2DAEffect, m_n2DAEffectRow);
+                pEffect->SetCreator(m_oidCreator);
+                pEffect->m_nSubType |= EFFECT_SUBTYPE_UNBLOCKABLE;
+                pImpact->ApplyEffect(pEffect, FALSE, FALSE);
+            }
+            else if (m_pImpactEffect)
+            {
+                pImpact->ApplyEffect(m_pImpactEffect, FALSE, FALSE);
+            }
+        }
+        else
+        {
+            CArtPlaceable* pPlaceable = g_pAppBase->GetCampaign()->GetGameObject(oidImpact)->AsCArtPlaceable();
+            if (pPlaceable)
+            {
+                CScriptEvent* pScriptEvent = new CScriptEvent();
+                pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ATTACKED;
+                pScriptEvent->SetObjectID(0, oidImpact.GetId());
+                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidCreator, oidImpact, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+            }
+        }
     }
-    return bImpact;
+    if (bDone)
+    {
+        if (bExpired)
+        {
+            m_bExpired = TRUE;
+        }
+        else
+        {
+            m_bExpired = FALSE;
+        }
+        CScriptEvent* pScriptEvent = new CScriptEvent();
+        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_DESTROY;
+        EventHandler(CAIMaster::EVENT_SIGNAL_EVENT, m_oidSelf, pScriptEvent, 0, 0);
+        EndCurrentBehavior();
+        if (m_bExpired)
+        {
+            int nTargetEffect = 0;
+            g_pRules->Get2DArrays()->Get2DA(TWODA_PROJECTILES)->GetINTEntry(GetBehavior(), "TargetEffect", &nTargetEffect);
+            if (nTargetEffect > 0 && GetArea())
+            {
+                GetArea()->VisualEffect_CreateInArea(nTargetEffect, TRUE, EFFECT_LOD_ALWAYS, m_cPositional.GetPosition(), 0, 0);
+            }
+        }
+        if (m_pBeamModel)
+        {
+            delete m_pBeamModel;
+            m_pBeamModel = NULL;
+        }
+    }
+    else
+    {
+        m_bExpired = FALSE;
+    }
+}
+
+// PC 0x004F5FE0
+void CProjectile::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay)
+{
+    if (m_bInFlight && nEventId == CAIMaster::EVENT_SIGNAL_EVENT)
+    {
+        CScriptEvent* pEvent = cData.ReleaseAsCScriptEvent();
+        EXOASSERTMSG(pEvent, "CProjectile::EventHandler is processing an event without a CScriptEvent.");
+        if (pEvent->GetType() == SCRIPTEVENT_TYPE_DESTROY)
+        {
+            if (m_pAnimBase && m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))
+            {
+                if (m_bExpired && !m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("expire", NULL, NULL))
+                {
+                    m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("expire", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
+                }
+                else if (!m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("cessation", NULL, NULL))
+                {
+                    m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("cessation", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
+                }
+            }
+
+            CExoString sImpactScript;
+            C2DA* pSpells = g_pRules->Get2DArrays()->GetSpellsTable();
+            pSpells->GetCExoStringEntry(m_nSpellId, "ImpactScript", &sImpactScript);
+            m_cSoundCue.Stop(TRUE);
+            if (sImpactScript.GetLength())
+            {
+                g_pAppBase->GetVirtualMachine()->RunScript(&sImpactScript, GetId().GetId(), TRUE);
+            }
+            m_bInFlight = FALSE;
+        }
+        delete pEvent;
+    }
+    cData.Free();
+}
+
+// PC 0x004F6200
+void CProjectile::EndCurrentBehavior()
+{
+    if (m_lstBehaviors.num > 0)
+    {
+        delete m_lstBehaviors[0];
+        if (m_lstBehaviors.num > 0)
+        {
+            m_lstBehaviors.DelIndex(0);
+        }
+    }
+}
+
+// PC 0x004F5480
+float CProjectileBehavior::GetCurrentSpeed(float fFrameTime)
+{
+    float fSpeed = m_fSpeed;
+    CCreature* pOwner = g_pAppBase->GetCampaign()->GetCreature(m_oidOwner);
+    if (pOwner && !pOwner->GetStatus(STATUS_HELPLESS))
+    {
+        return fSpeed * pOwner->GetTimeFactor() * fFrameTime;
+    }
+    return g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetEnvironmentSpeed() * fSpeed * fFrameTime;
 }
 
 // PC 0x004F9240
@@ -2119,4 +1306,358 @@ BOOL CProjectileBehaviorBolt::Update(float fFrameTime)
         delete pNode;
     }
     return bImpact;
+}
+
+// PC 0x004F6290
+CObjectId CProjectileBehaviorBolt::CheckCollisions(unsigned int& nParts)
+{
+    CObjectId oidObject;
+    CObjectId oidHit;
+    CCdTree* pTree = NULL;
+    int anObjectTypes[4] = { OBJECT_TYPE_CREATURE, OBJECT_TYPE_PLACEABLE, OBJECT_TYPE_PROJECTILE, OBJECT_TYPE_PLAYERCREATURE };
+    unsigned int nArea = g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex();
+    nParts = 0;
+    for (int i = 0; nParts == 0 && i < 4; i++)
+    {
+        int nObjectType = anObjectTypes[i];
+        CObjectId* pObjects = NULL;
+        unsigned int nObjects = g_pAppBase->GetCampaign()->GetAllInRange(nArea, m_vPosition, nObjectType, BOLT_COLLISION_RANGE, &pObjects, TRUE, TRUE);
+        for (unsigned int n = 0; nParts == 0 && n < nObjects; n++)
+        {
+            oidObject = pObjects[n];
+            CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
+            if (pObject && pObject != m_pProjectile && pObject->IsActive() && oidObject != m_pProjectile->m_oidCreator)
+            {
+                switch (nObjectType)
+                {
+                case OBJECT_TYPE_PLACEABLE:
+                    pTree = pObject->AsCArtPlaceable()->GetCdTree();
+                    break;
+                case OBJECT_TYPE_PLAYERCREATURE:
+                    if (pObject->AsCCreature()->GetDead())
+                    {
+                        pTree = NULL;
+                    }
+                    else
+                    {
+                        pTree = pObject->AsCCreature()->GetCdFighter();
+                    }
+                    break;
+                case OBJECT_TYPE_CREATURE:
+                    if (!pObject->AsCCreature()->GetDead())
+                    {
+                        pTree = pObject->AsCCreature()->GetCdFighter();
+                    }
+                    else
+                    {
+                        pTree = NULL;
+                    }
+                    break;
+                }
+                if (pTree)
+                {
+                    nParts = m_pCollisionTree->AttackViciously(*pTree, 0.0f);
+                    if (nParts != 0)
+                    {
+                        for (int nPart = 0; nPart < pTree->GetParts(); nPart++)
+                        {
+                            if (nParts & (1 << nPart))
+                            {
+                                m_vImpactPoint = pTree->m_ppParts[nPart]->m_vIntersectionPoint;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (nParts != 0)
+    {
+        oidHit = oidObject;
+    }
+    return oidHit;
+}
+
+// PC 0x004F8ED0
+BOOL CProjectileBehaviorBeam::Update(float fFrameTime)
+{
+    Vector vStart = m_vPosition;
+    Vector vEnd = m_vPosition + GetCurrentSpeed(fFrameTime) * m_vDirection;
+    SetCurrentPosition(vEnd);
+    m_fDistance = GetDistance() + GetCurrentSpeed(fFrameTime);
+
+    CCdTree* pCollisionTree = m_pCollisionTree;
+    MdlNodeCollisionCapsule* pNode = NULL;
+    if (pCollisionTree && pCollisionTree->GetPartList())
+    {
+        m_pCollisionTree = new CCdTree();
+        pNode = new MdlNodeCollisionCapsule("Projectile");
+        pNode->m_fRadius = pCollisionTree->GetPartList()[0]->AsPartCollision()->GetRadius();
+        pNode->m_fClothRadius = pCollisionTree->GetPartList()[0]->AsPartCollision()->GetRadius();
+        pNode->m_vPointA = vStart;
+        pNode->m_vPointB = vEnd;
+        PartCollision* pPart = new PartCollisionCapsule(pNode);
+        pPart->ResetDefaultValues();
+        m_pCollisionTree->BuildUnknown(pPart);
+        m_pCollisionTree->m_bOwnPart = true;
+    }
+
+    unsigned int nParts = 0;
+    CObjectId oidImpact = CheckCollisions(nParts);
+    BOOL bImpact = FALSE;
+    if (nParts)
+    {
+        m_oidImpactTarget = oidImpact;
+        bImpact = TRUE;
+    }
+    else
+    {
+        CCreature* pCreator = g_pAppBase->m_pCampaign->GetCreature(m_pProjectile->m_oidCreator);
+        if (pCreator && pCreator->GetAnimBase() && pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+        {
+            CHitInfo cHitInfo(0, 0);
+            cHitInfo.m_nType = CHitInfo::HIT_STATIC;
+            cHitInfo.m_bIgnoreCutSceneObjects = TRUE;
+            Vector vHit(0.0f, 0.0f, 0.0f);
+            if (pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetScene()->HitCheck(vStart, vEnd, &vHit, &cHitInfo))
+            {
+                m_bHit = TRUE;
+            }
+        }
+    }
+    if (m_fDistance >= m_fEndSpeed)
+    {
+        m_bHit = TRUE;
+    }
+    if (pCollisionTree != m_pCollisionTree)
+    {
+        delete m_pCollisionTree;
+        m_pCollisionTree = pCollisionTree;
+        delete pNode;
+    }
+    return bImpact;
+}
+
+// PC 0x004F71B0
+BOOL CProjectileBehaviorHoming::Update(float fFrameTime)
+{
+    BOOL bDone = TRUE;
+    Vector vTarget(0.0f, 0.0f, 0.0f);
+    if (GetTargetPosition(&vTarget))
+    {
+        if (!IsAtTarget(vTarget))
+        {
+            UpdatePosition(vTarget, fFrameTime);
+            bDone = FALSE;
+        }
+        else
+        {
+            m_vPosition = vTarget;
+        }
+    }
+    return bDone;
+}
+
+// PC 0x004F5660
+void CProjectileBehaviorHoming::UpdatePosition(Vector& vTarget, float fFrameTime)
+{
+    Vector vDirection = normalize(vTarget - m_vPosition);
+    m_vPosition = m_vPosition + vDirection * GetCurrentSpeed(fFrameTime);
+    if (m_pProjectile)
+    {
+        m_pProjectile->SetOrientation(vDirection);
+    }
+}
+
+// PC 0x004F64D0
+BOOL CProjectileBehaviorHoming::GetTargetPosition(Vector* pvPosition)
+{
+    BOOL bFound = FALSE;
+    CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(m_oidTarget);
+    if (pTarget && pTarget->GetAnimBase())
+    {
+        CExoString sHook;
+        g_pRules->Get2DArrays()->GetCreatureHooksTable()->GetCExoStringEntry(m_nTargetHook, "Hook", &sHook);
+        Vector vPosition(0.0f, 0.0f, 0.0f);
+        Quaternion qOrientation;
+        bFound = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(sHook.CStr(), &vPosition, &qOrientation);
+        if (bFound && pvPosition)
+        {
+            *pvPosition = vPosition;
+        }
+    }
+    return bFound;
+}
+
+// PC 0x004F5740
+BOOL CProjectileBehaviorHoming::IsAtTarget(Vector& vTarget)
+{
+    BOOL bAtTarget = FALSE;
+    if (fastmag(vTarget - m_vPosition) <= m_fImpactDistance)
+    {
+        bAtTarget = TRUE;
+    }
+    return bAtTarget;
+}
+
+// PC 0x004F6680
+CProjectileBehaviorHomingZot::CProjectileBehaviorHomingZot()
+{
+    m_fRadius = 0.0f;
+    m_fRadiusStep = ZOT_RADIUS_STEP;
+    m_nAngleDrift = 0;
+    m_nRadiusDrift = 0;
+    m_bExpanding = TRUE;
+    m_bFreaky = FALSE;
+    m_fAngle = RANDOM_FRACTION() * ZOT_START_ANGLE;
+    if (rand() % 2)
+    {
+        m_fAngle *= -1.0f;
+    }
+}
+
+// PC 0x004F6780
+void CProjectileBehaviorHomingZot::UpdatePosition(Vector& vTarget, float fFrameTime)
+{
+    if (m_bFreaky)
+    {
+        UpdatePosition_Freaky(vTarget);
+    }
+    else
+    {
+        UpdatePosition_Simple(vTarget);
+        if (!m_bExpanding && m_fRadiusStep <= -ZOT_RADIUS_STEP)
+        {
+            m_bFreaky = TRUE;
+            m_fAngle = RANDOM_FRACTION() * TWO_PI;
+        }
+    }
+}
+
+// PC 0x004F5800
+void CProjectileBehaviorHomingZot::UpdatePosition_Simple(Vector& vTarget)
+{
+    if (m_vDirection.m_fX == 0.0f && m_vDirection.m_fY == 0.0f && m_vDirection.m_fZ == 0.0f)
+    {
+        m_vDirection = fastnormalize(vTarget - m_vLinePosition);
+    }
+
+    Vector vDirection;
+    if (m_bExpanding)
+    {
+        vDirection = m_vDirection;
+    }
+    else
+    {
+        float fDistance = fastmag(vTarget - m_vLinePosition);
+        vDirection = (vTarget - m_vLinePosition) / fDistance;
+    }
+    m_vLinePosition = m_vLinePosition + vDirection * (GetCurrentSpeed(1.0f) * ONE_THIRD);
+
+    Quaternion qRotation(vDirection, m_fAngle);
+    Vector vOffset = normalize(qRotation.zdir());
+    vOffset *= m_fRadius;
+    m_fRadius += m_fRadiusStep;
+    if (m_bExpanding)
+    {
+        m_fRadiusStep *= 0.8f;
+        if (m_fRadiusStep <= 0.05)
+        {
+            m_bExpanding = FALSE;
+            m_fRadiusStep *= -1.0f;
+        }
+    }
+    else
+    {
+        m_fRadiusStep *= 1.25f;
+    }
+    m_vPosition = m_vLinePosition + vOffset;
+}
+
+// PC 0x004F5A80
+float CProjectileBehaviorHomingZot::UpdatePosition_Freaky(Vector& vTarget)
+{
+    float fDistance = magnitude(vTarget - m_vLinePosition);
+    if (fDistance < 1.0f)
+    {
+        Vector vStep = normalize(vTarget - m_vPosition);
+        vStep *= GetCurrentSpeed(1.0f);
+        m_vPosition += vStep;
+    }
+    else
+    {
+        Vector vDirection = (vTarget - m_vLinePosition) / fDistance;
+        m_vLinePosition = m_vLinePosition + vDirection * GetCurrentSpeed(1.0f);
+
+        if (rand() % 2)
+        {
+            m_nAngleDrift++;
+        }
+        else
+        {
+            m_nAngleDrift--;
+        }
+        if (rand() % 2)
+        {
+            m_nRadiusDrift++;
+        }
+        else
+        {
+            m_nRadiusDrift--;
+        }
+
+        if (m_nRadiusDrift > 0)
+        {
+            m_fRadius += ZOT_FREAKY_RADIUS_STEP;
+            if (m_fRadius > ZOT_MAX_RADIUS)
+            {
+                m_fRadius = ZOT_MAX_RADIUS;
+                m_nRadiusDrift = ZOT_RADIUS_DRIFT_BACK;
+            }
+        }
+        else if (m_nRadiusDrift < 0)
+        {
+            m_fRadius -= ZOT_FREAKY_RADIUS_STEP;
+            if (m_fRadius < 0.0f)
+            {
+                m_nRadiusDrift = -m_nRadiusDrift;
+                m_fRadius *= -1.0f;
+                m_fAngle += PI;
+            }
+        }
+
+        if (m_nAngleDrift > 0)
+        {
+            m_fAngle += TEN_DEGREES;
+        }
+        else if (m_nAngleDrift < 0)
+        {
+            m_fAngle -= TEN_DEGREES;
+        }
+        while (m_fAngle > TWO_PI)
+        {
+            m_fAngle -= TWO_PI;
+        }
+        while (m_fAngle < 0.0f)
+        {
+            m_fAngle += TWO_PI;
+        }
+
+        Quaternion qRotation(vDirection, m_fAngle);
+        Vector vOffset = normalize(qRotation.zdir());
+        vOffset *= m_fRadius;
+        m_vPosition = m_vLinePosition + vOffset;
+    }
+    return magnitude(vTarget - m_vLinePosition);
+}
+
+// PC 0x004F5DE0
+BOOL CProjectileBehaviorHomingZot::IsAtTarget(Vector& vTarget)
+{
+    if (m_bFreaky)
+    {
+        return CProjectileBehaviorHoming::IsAtTarget(vTarget);
+    }
+    return FALSE;
 }
