@@ -3678,6 +3678,16 @@ CHitInfo::CHitInfo(int nType, int nFlags)
 {
     Reset(nType, nFlags);
 }
+static float Maximum(float fFirst, float fSecond)
+{
+    return fFirst > fSecond ? fFirst : fSecond;
+}
+
+static float Minimum(float fFirst, float fSecond)
+{
+    return fFirst < fSecond ? fFirst : fSecond;
+}
+
 // PC 0x005F1190
 void Scene::RenderLensFlares()
 {
@@ -3712,7 +3722,7 @@ void Scene::RenderLensFlares()
             if (nHit)
             {
                 if (g_bRimLightFadeEnabled)
-                    pLight->m_nReserved8C = __max(pLight->m_nReserved8C - DeltaT * LENS_FLARE_FADE_SPEED, 0.0f);
+                    pLight->m_nReserved8C = Maximum(pLight->m_nReserved8C - DeltaT * LENS_FLARE_FADE_SPEED, 0.0f);
                 else
                     pLight->m_nReserved8C = 0.0f;
                 if (pLight->m_nReserved8C == 0.0f)
@@ -3721,7 +3731,7 @@ void Scene::RenderLensFlares()
             else
             {
                 if (g_bRimLightFadeEnabled)
-                    pLight->m_nReserved8C = __min(pLight->m_nReserved8C + DeltaT * LENS_FLARE_FADE_SPEED, 1.0f);
+                    pLight->m_nReserved8C = Minimum(pLight->m_nReserved8C + DeltaT * LENS_FLARE_FADE_SPEED, 1.0f);
                 else
                     pLight->m_nReserved8C = 1.0f;
             }
@@ -3750,18 +3760,17 @@ void Scene::RenderLensFlares()
         Vector vDirection = -CurrentCamera->m_qOrientation * (pLight->m_vWorldPosition - CurrentCamera->m_vPosition);
         float fDistance = magnitude(vDirection);
         vDirection = vDirection / fDistance;
-        float fFacing = __max(vDirection * Vector(0.0f, 0.0f, -1.0f), 0.0f);
+        float fFacing = Maximum(vDirection * Vector(0.0f, 0.0f, -1.0f), 0.0f);
         fFacing *= fFacing;
         vDirection = planelineintersection(Vector(0.0f, 0.0f, -1.0f), 2.0f, Vector(), vDirection);
         vDirection = -vDirection;
-        for (int j = 0; j < pNode->m_lstTextures.m_nCount; j++)
+        for (int j = 0; j < pNode->m_lstTextures.GetSize(); j++)
         {
             bCareAboutLum = false;
             pNode->m_lstTextures.m_pList[j]->Bind();
             bCareAboutLum = true;
-            float fPosition = pNode->m_lstFlarePositions.m_pList[j];
             Vector vPosition;
-            vPosition = vDirection * fPosition;
+            vPosition = pNode->m_lstFlarePositions.m_pList[j] * vDirection;
             Vector vColor;
             vColor = (pNode->m_lstFlareColorShifts.m_pList[j] + pLight->m_vColor) * pLight->m_nReserved8C * fFacing *
                             (pNode->m_fFlareRadius - fDistance) / pNode->m_fFlareRadius;
