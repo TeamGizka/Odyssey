@@ -377,7 +377,8 @@ void RenderSkinnedVP(PartSkin* pPart)
         while (pRoot->m_pParent != 0)
         {
             pRoot = pRoot->m_pParent;
-            vTranslation += qRotation * (-pRoot->m_qOrientation * -pRoot->m_vPosition);
+            const Vector& vRotated = qRotation * (-pRoot->m_qOrientation * -pRoot->m_vPosition);
+            vTranslation += vRotated;
             qRotation = qRotation * -pRoot->m_qOrientation;
         }
 
@@ -388,12 +389,14 @@ void RenderSkinnedVP(PartSkin* pPart)
             if (nBone != -1)
             {
                 Vector& vRefInv = pNode->m_lstTBoneRefInv[i];
-                const Vector& vLocal = tbones[i] + qbones[i] * vRefInv;
+                Vector vLocal = tbones[i] + qbones[i] * vRefInv;
                 const Vector& vRotated = qRotation * vLocal;
                 Vector vBone = vTranslation + vRotated;
                 AurDrawLine(vBone, tbones[i]);
 
-                const Quaternion& qLocal = qbones[i] * pNode->m_lstQBoneRefInv[i];
+                const Quaternion& qBone = qbones[i];
+                const Quaternion& qRefInv = pNode->m_lstQBoneRefInv[i];
+                const Quaternion& qLocal = qBone * qRefInv;
                 mBone = (qRotation * qLocal).getmatrix();
                 nBone = VertexProgram::GetStartingConstantForBone(nBone);
                 _mm_store_ps((float*)&g_vbones[nBone++], SSEVector4(mBone.m_vFirst.m_fX, mBone.m_vSecond.m_fX, mBone.m_vThird.m_fX, vBone.m_fX));
