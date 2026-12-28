@@ -85,6 +85,7 @@ jade_library(warriors "../commoninclude" "/G7"
   vmachinecommands.cpp
   winmain.cpp
   worldtimer.cpp
+  xbsavedgame.cpp
   cresarea.cpp
   crescontainer.cpp
   crescreature.cpp
