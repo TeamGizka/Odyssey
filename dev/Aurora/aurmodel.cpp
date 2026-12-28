@@ -2867,13 +2867,16 @@ void Gob::SetOverrideAnimScale(float fScale)
 void PartDanglyBone::SetToDefaultPosition(const Vector& vPosition, const Quaternion& qOrientation)
 {
     MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
-    m_vBoneDirection = (qOrientation * pNode->m_qOrientation).xdir();
+    const Quaternion& qNode = pNode->m_qOrientation;
+    m_vBoneDirection = (qOrientation * qNode).xdir();
     m_qOrientation = pNode->m_qOrientation;
     SetupAnimationState(DANGLY_BONE_STATE_PHYSICAL, vPosition, qOrientation, false);
+    const Vector& vDirection = m_vBoneDirection;
     float fLength = pNode->m_fLength;
-    Vector vEnd = qOrientation * pNode->m_vPosition + vPosition + m_vBoneDirection * fLength;
+    const Vector& vNode = pNode->m_vPosition;
+    const Vector& vEnd = vPosition + qOrientation * vNode + vDirection * fLength;
     Quaternion qWorld = qOrientation * pNode->m_qOrientation;
-    for (int nChild = 0; nChild < m_lstChildren.m_nCount; ++nChild)
+    for (int nChild = 0; nChild < m_lstChildren.GetSize(); ++nChild)
     {
         PartDanglyBone* pChild = m_lstChildren[nChild]->AsPartDanglyBone();
         if (pChild != 0)
