@@ -50,7 +50,7 @@ CAnimationContainer::~CAnimationContainer()
 {
     delete[] m_pAnimations;
 }
-//
+
 //
 //
 //
@@ -475,17 +475,17 @@ float CAnimationContainer::GetTwitchWeight(int nAnimation, CCreature* pCreature)
     return m_pAnimations[0].m_fTwitchWeight;
 }
 
-// PC 0x00405360
-float CAnimationContainer::GetMoveSpeedFactor(int nAnimation, CCreature* pCreature)
-{
-    nAnimation = ConvertAnimVersion(nAnimation, pCreature);
-    if (nAnimation >= 0 && nAnimation < m_nNumAnimations)
-    {
-        return m_pAnimations[nAnimation].m_fMoveSpeedFactor;
-    }
-    return m_pAnimations[0].m_fMoveSpeedFactor;
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -617,4 +617,15 @@ void CAnimationContainer::SetTwitchOverplayed(int nAnimation, BOOL bOverplayed)
 {
     EXOASSERT(nAnimation >= 0 && nAnimation < m_nNumAnimations);
     m_pAnimations[nAnimation].m_bTwitchOverplayed = bOverplayed;
+}
+
+// PC 0x00405360
+float CAnimationContainer::GetMoveSpeedFactor(int nAnimation, CCreature* pCreature)
+{
+    nAnimation = ConvertAnimVersion(nAnimation, pCreature);
+    if (nAnimation >= 0 && nAnimation < m_nNumAnimations)
+    {
+        return m_pAnimations[nAnimation].m_fMoveSpeedFactor;
+    }
+    return m_pAnimations[0].m_fMoveSpeedFactor;
 }

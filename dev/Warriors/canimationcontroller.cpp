@@ -37,6 +37,13 @@ void CAnimationController::Init(CCreature* pCreature)
     m_pCreature = pCreature;
 }
 
+// PC 0x004061F0
+CAnimationController::CAnimationController()
+{
+    m_nCurrentAnimation = -1;
+    m_pCreature = NULL;
+}
+
 // PC 0x00405B30
 int CAnimationController::PlayAnimationControlled(const CExoString& sAnimation, float fSpeed, BOOL bLoop, float fBlend, float fLength)
 {
@@ -48,13 +55,6 @@ int CAnimationController::PlayAnimationControlled(const CExoString& sAnimation, 
     return nResult;
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -333,11 +333,4 @@ int CAnimationController::PlayAnimationBySpeed(int nDirection, BOOL bLoop)
         }
     }
     return nResult;
-}
-
-// PC 0x004061F0
-CAnimationController::CAnimationController()
-{
-    m_nCurrentAnimation = -1;
-    m_pCreature = NULL;
 }

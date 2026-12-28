@@ -14,19 +14,19 @@ void CBezierTrack::ComputeTrackDirection()
     m_vTrackDirection = normalize(m_vCurves[m_nNumCurves - 1][BEZIERCURVE_END] - m_vCurves[0][BEZIERCURVE_START]);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00404D30
+CBezierTrack::CBezierTrack()
+{
+    m_fCurvePosition = 0.0f;
+    m_fCurveLength = 0.0f;
+    m_nNumCurves = 0;
+    m_nCurrentCurve = 0;
+    m_bStationary = TRUE;
+    m_nTargetType = 0;
+    m_fTargetDistance = 4.0f;
+    m_fTargetDistanceMin = 0.5f;
+}
+
 //
 //
 //
@@ -186,17 +186,4 @@ void CBezierTrack::ProjectPointToCurve(Vector& vPoint, Vector& vProjected, BOOL 
         m_fCurvePosition = magnitude(vDelta) / m_fCurveLength;
     }
     BezierGetPointOnCurve(m_nCurrentCurve, m_fCurvePosition, &vProjected);
-}
-
-// PC 0x00404D30
-CBezierTrack::CBezierTrack()
-{
-    m_fCurvePosition = 0.0f;
-    m_fCurveLength = 0.0f;
-    m_nNumCurves = 0;
-    m_nCurrentCurve = 0;
-    m_bStationary = TRUE;
-    m_nTargetType = 0;
-    m_fTargetDistance = 4.0f;
-    m_fTargetDistanceMin = 0.5f;
 }

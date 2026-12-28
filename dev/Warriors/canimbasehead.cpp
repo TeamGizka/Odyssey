@@ -39,6 +39,32 @@ Gob* CAnimBaseHead::GetModel(unsigned char nSlot)
     return NULL;
 }
 
+// PC 0x00500F50
+CAnimBaseHead::CAnimBaseHead()
+{
+    m_pHeadModel = NULL;
+    m_nAnimationType = ANIMATION_TYPE_CREATURE_HEAD;
+    m_cHeadResRef = "";
+    m_cHeadEnvMap.m_cTexture = "";
+    m_cHeadEnvMap.m_nEnvMap = 0;
+    m_pWeaponModel = NULL;
+}
+
+// PC 0x00501000
+CAnimBaseHead::~CAnimBaseHead()
+{
+    if (m_pHeadModel)
+    {
+        m_pHeadModel->AttachToObject(NULL, NULL, 0, ANIMBASE_ATTACH_FLAGS);
+        delete m_pHeadModel;
+        m_pHeadModel = NULL;
+    }
+    else
+    {
+        CAnimBase::UnloadModel(ANIMBASE_MODEL_HEAD);
+    }
+}
+
 // PC 0x00500050
 void CAnimBaseHead::AttachToScene(CAurScene* pScene)
 {
@@ -405,38 +431,6 @@ void CAnimBaseHead::SetDecalTint(const Vector& vTint)
     {
         Vector vColor = vTint;
         m_pHeadModel->SetLocalMaterialProperty(MATERIAL_PROPERTY_TINT, vColor);
-    }
-}
-
-// PC 0x00500F50
-CAnimBaseHead::CAnimBaseHead()
-{
-    m_pHeadModel = NULL;
-    m_nAnimationType = ANIMATION_TYPE_CREATURE_HEAD;
-    m_cHeadResRef = "";
-    m_cHeadEnvMap.m_cTexture = "";
-    m_cHeadEnvMap.m_nEnvMap = 0;
-    m_pWeaponModel = NULL;
-}
-
-//
-//
-//
-//
-//
-
-// PC 0x00501000
-CAnimBaseHead::~CAnimBaseHead()
-{
-    if (m_pHeadModel)
-    {
-        m_pHeadModel->AttachToObject(NULL, NULL, 0, ANIMBASE_ATTACH_FLAGS);
-        delete m_pHeadModel;
-        m_pHeadModel = NULL;
-    }
-    else
-    {
-        CAnimBase::UnloadModel(ANIMBASE_MODEL_HEAD);
     }
 }
 

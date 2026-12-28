@@ -87,6 +87,35 @@ BOOL CAmulet::Save(CResGFF* pRes, CResStruct* pStruct)
     return bResult;
 }
 
+// PC 0x004ACC70
+BOOL CAmulet::Load(CResGFF* pRes, CResStruct* pStruct)
+{
+    CResList cGemList;
+    CResStruct cGemStruct;
+    int bSuccess;
+
+    m_bActive = pRes->ReadFieldINT(pStruct, "Active", bSuccess, 0);
+    m_nType = pRes->ReadFieldBYTE(pStruct, "Type", bSuccess, 0);
+    m_bChanged = pRes->ReadFieldINT(pStruct, "Changed", bSuccess, 0);
+
+    if (!pRes->GetList(&cGemList, pStruct, "OpenGemsList"))
+    {
+        return FALSE;
+    }
+
+    unsigned int nCount = pRes->GetListCount(&cGemList);
+    for (unsigned int i = 0; i < nCount; i++)
+    {
+        if (pRes->GetListElement(&cGemStruct, &cGemList, i) && pRes->GetFieldCount(&cGemStruct) > 0)
+        {
+            CGem* pGem = new CGem();
+            pGem->Load(pRes, &cGemStruct);
+            SetGem(pGem, i);
+        }
+    }
+    return TRUE;
+}
+
 // PC 0x004AC960
 int CAmulet::GetGemCount(int nGem)
 {
@@ -205,43 +234,14 @@ void CAmulet::ResolveCombatGems(int bEquip)
     }
 }
 
+// Empty in this build
+void CAmulet::SubtractGemEffects()
+{
+}
+
 // PC 0x004ACC30
 void CAmulet::SetState(int nState)
 {
     m_nType = (unsigned char)nState;
     m_bActive = m_nType != 0;
-}
-
-// PC 0x004ACC70
-BOOL CAmulet::Load(CResGFF* pRes, CResStruct* pStruct)
-{
-    CResList cGemList;
-    CResStruct cGemStruct;
-    int bSuccess;
-
-    m_bActive = pRes->ReadFieldINT(pStruct, "Active", bSuccess, 0);
-    m_nType = pRes->ReadFieldBYTE(pStruct, "Type", bSuccess, 0);
-    m_bChanged = pRes->ReadFieldINT(pStruct, "Changed", bSuccess, 0);
-
-    if (!pRes->GetList(&cGemList, pStruct, "OpenGemsList"))
-    {
-        return FALSE;
-    }
-
-    unsigned int nCount = pRes->GetListCount(&cGemList);
-    for (unsigned int i = 0; i < nCount; i++)
-    {
-        if (pRes->GetListElement(&cGemStruct, &cGemList, i) && pRes->GetFieldCount(&cGemStruct) > 0)
-        {
-            CGem* pGem = new CGem();
-            pGem->Load(pRes, &cGemStruct);
-            SetGem(pGem, i);
-        }
-    }
-    return TRUE;
-}
-
-// Empty in this build
-void CAmulet::SubtractGemEffects()
-{
 }

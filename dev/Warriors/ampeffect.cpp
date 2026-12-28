@@ -76,6 +76,19 @@ void CAmpEffect::ClearAll()
     }
 }
 
+// PC 0x00501930
+void CAmpEffect::RemoveTop()
+{
+    if (m_nNumEffects == 0)
+    {
+        ClearAll();
+    }
+    else
+    {
+        Remove(m_cResRefs[m_nNumEffects - 1]);
+    }
+}
+
 // PC 0x00501850
 void CAmpEffect::Remove(CResRef& cResRef)
 {
@@ -110,19 +123,6 @@ void CAmpEffect::Remove(CResRef& cResRef)
     else if (bTop)
     {
         Create(m_cResRefs[m_nNumEffects - 1], m_fBlendTimes[m_nNumEffects - 1]);
-    }
-}
-
-// PC 0x00501930
-void CAmpEffect::RemoveTop()
-{
-    if (m_nNumEffects == 0)
-    {
-        ClearAll();
-    }
-    else
-    {
-        Remove(m_cResRefs[m_nNumEffects - 1]);
     }
 }
 

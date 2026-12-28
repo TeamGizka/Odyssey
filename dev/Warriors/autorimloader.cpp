@@ -55,6 +55,20 @@ void CAutoFullscreenGuiRimLoader::CompleteLoad()
     }
 }
 
+// PC 0x00404750
+CAutoFullscreenGuiRimLoader::CAutoFullscreenGuiRimLoader(BOOL bBackgroundLoad)
+{
+    m_pRimLoader = NULL;
+    if (m_nRefCount == 0)
+    {
+        m_nOldFrameBuffer = doframebuffer;
+        doframebuffer = 0;
+        FreeFrameBufferTextures();
+    }
+    m_nRefCount++;
+    m_pRimLoader = new CAutoRimLoader(FULLSCREEN_GUI_RIM, bBackgroundLoad);
+}
+
 // PC 0x004046F0
 void CAutoFullscreenGuiRimLoader::FreeFrameBufferTextures()
 {
@@ -69,20 +83,6 @@ void CAutoFullscreenGuiRimLoader::FreeFrameBufferTextures()
         g_bDrawThisFrame = FALSE;
     }
     D3DRender::SetFrameBufferTexturesLoaded(false);
-}
-
-// PC 0x00404750
-CAutoFullscreenGuiRimLoader::CAutoFullscreenGuiRimLoader(BOOL bBackgroundLoad)
-{
-    m_pRimLoader = NULL;
-    if (m_nRefCount == 0)
-    {
-        m_nOldFrameBuffer = doframebuffer;
-        doframebuffer = 0;
-        FreeFrameBufferTextures();
-    }
-    m_nRefCount++;
-    m_pRimLoader = new CAutoRimLoader(FULLSCREEN_GUI_RIM, bBackgroundLoad);
 }
 
 // PC 0x004047F0

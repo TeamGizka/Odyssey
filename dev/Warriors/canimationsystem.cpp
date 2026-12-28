@@ -61,24 +61,24 @@ static CGameObject* GetAnimatedObject(CObjectId oidObject)
     return g_pAppBase->GetCampaign()->GetGameObject(oidObject);
 }
 
-// PC 0x00406230
-CAnimation::CAnimation()
-{
-    g_nNumAnims++;
-    m_oidObject = CObjectId::INVALID_OID;
-    m_nAnimation = 0;
-    m_fSpeed = 1.0f;
-    m_nPlayFlags = 0;
-    m_fStart = 0.0f;
-    m_fBlend = -1.0f;
-    m_nMode = ANIMATION_MODE_CONVERSATION;
-    m_nFlags = 0;
-    m_nType = 0;
-    m_nBlockedBy = 0;
-    m_fRepeatDelay = -1.0f;
-    m_nDefaultAnimation = ANIMATION_PAUSE;
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -147,6 +147,142 @@ CAnimation::~CAnimation()
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x004065F0
+void CAnimation::RemoveFromActiveAnims()
+{
+    CAnimationSystem* pSystem = g_pAppBase->m_pAnimationSystem;
+    EXOASSERT(!pSystem->m_bUpdating);
+    m_nFlags &= ~ANIMATION_FLAG_ACTIVE;
+    pSystem->m_lActiveAnimations.Remove(this);
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00407850
+CAnimationSystem::~CAnimationSystem()
+{
+    while (m_2daArray.num > 0)
+    {
+        delete m_2daArray[0];
+        m_2daArray.DelIndex(0);
+    }
+    m_2daArray.RemoveAll();
+
+    for (int i = 0; i < m_lAnimationLists.num; i++)
+    {
+        int nAnimations = m_lAnimationLists[i]->m_lAnimations.num;
+        for (int j = 0; j < nAnimations; j++)
+        {
+            delete m_lAnimationLists[i]->m_lAnimations[j];
+            m_lAnimationLists[i]->m_lAnimations[j] = NULL;
+        }
+        delete m_lAnimationLists[i];
+    }
+    m_lAnimationLists.RemoveAll();
+}
+
 // Repeats the animation when its delay is over. TRUE: no longer active.
 // PC 0x00408470
 int CAnimation::Update(float fFrameTime)
@@ -211,35 +347,6 @@ int CAnimation::Update(float fFrameTime)
     return nResult;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
-// PC 0x004065F0
-void CAnimation::RemoveFromActiveAnims()
-{
-    CAnimationSystem* pSystem = g_pAppBase->m_pAnimationSystem;
-    EXOASSERT(!pSystem->m_bUpdating);
-    m_nFlags &= ~ANIMATION_FLAG_ACTIVE;
-    pSystem->m_lActiveAnimations.Remove(this);
-}
-
 // PC 0x00407160
 CAnimationSystem::CAnimationSystem()
 {
@@ -257,45 +364,6 @@ CAnimationSystem::CAnimationSystem()
         cPriorities.GetINTEntry(i, "BlockedBy", &nBlockedBy);
         m_lTypes.Add(nType);
         m_lBlockedBy.Add(nBlockedBy);
-    }
-}
-
-// PC 0x00407850
-CAnimationSystem::~CAnimationSystem()
-{
-    while (m_2daArray.num > 0)
-    {
-        delete m_2daArray[0];
-        m_2daArray.DelIndex(0);
-    }
-    m_2daArray.RemoveAll();
-
-    for (int i = 0; i < m_lAnimationLists.num; i++)
-    {
-        int nAnimations = m_lAnimationLists[i]->m_lAnimations.num;
-        for (int j = 0; j < nAnimations; j++)
-        {
-            delete m_lAnimationLists[i]->m_lAnimations[j];
-            m_lAnimationLists[i]->m_lAnimations[j] = NULL;
-        }
-        delete m_lAnimationLists[i];
-    }
-    m_lAnimationLists.RemoveAll();
-}
-
-// PC 0x00406640
-void CAnimationSystem::Create2daArray()
-{
-    if (m_2daArray.num <= 0)
-    {
-        m_2daArray.Allocate(ANIMATION_NUM_MODES);
-        m_2daArray.num = ANIMATION_NUM_MODES;
-        m_2daArray[0] = new C2DA("animations", FALSE);
-        m_2daArray[0]->Load2DArray();
-        m_2daArray[1] = new C2DA("animations", FALSE);
-        m_2daArray[1]->Load2DArray();
-        m_2daArray[2] = new C2DA("animations", FALSE);
-        m_2daArray[2]->Load2DArray();
     }
 }
 
@@ -332,266 +400,198 @@ BOOL CAnimationSystem::LoadAnimation(CAnimation& cAnimation)
     return TRUE;
 }
 
-// PC 0x00406200
-void CAnimationSystem::RemoveAllQueuedAnims(CAurObject* pModel)
+// PC 0x00406640
+void CAnimationSystem::Create2daArray()
 {
-    if (pModel)
+    if (m_2daArray.num <= 0)
     {
-        pModel->PlayAnimation(NULL, 1.0f, ANIMATION_PLAY_REPLACE, 0.0f, -1.0f, NULL);
+        m_2daArray.Allocate(ANIMATION_NUM_MODES);
+        m_2daArray.num = ANIMATION_NUM_MODES;
+        m_2daArray[0] = new C2DA("animations", FALSE);
+        m_2daArray[0]->Load2DArray();
+        m_2daArray[1] = new C2DA("animations", FALSE);
+        m_2daArray[1]->Load2DArray();
+        m_2daArray[2] = new C2DA("animations", FALSE);
+        m_2daArray[2]->Load2DArray();
     }
 }
 
-// PC 0x00406340
-int CAnimationSystem::BinarySearchForID(CObjectId oidObject, int nFirst, int nLast)
-{
-    nLast++;
-    int nIndex = nFirst;
-    while (nFirst < nLast)
-    {
-        nIndex = (nFirst + nLast) / 2;
-        unsigned long nId = m_lAnimationLists[nIndex]->m_oidObject.GetId();
-        if (oidObject.GetId() < nId)
-        {
-            nLast = nIndex;
-        }
-        else if (oidObject.GetId() > nId)
-        {
-            nIndex++;
-            nFirst = nIndex;
-        }
-        else if (oidObject.GetId() == nId)
-        {
-            break;
-        }
-    }
-    return nIndex;
-}
-
-// The list of an object, a new one when it has none
-// PC 0x00406880
-int CAnimationSystem::GetIndexOfID(CObjectId oidObject)
-{
-    int nIndex = BinarySearchForID(oidObject, 0, m_lAnimationLists.num - 1);
-    if (nIndex >= m_lAnimationLists.num || m_lAnimationLists[nIndex]->m_oidObject != oidObject)
-    {
-        CAnimationList* pList = new CAnimationList;
-        pList->m_oidObject = oidObject;
-        m_lAnimationLists.Insert(pList, nIndex);
-    }
-    return nIndex;
-}
-
-// The animation of ours the model of an object plays now
-// PC 0x00406960
-CAnimation* CAnimationSystem::GetCurrentAnimation(CGameObject* pObject)
-{
-    if (!pObject || !pObject->GetAnimBase())
-    {
-        return NULL;
-    }
-    CAurObject* pModel = pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
-    if (!pModel)
-    {
-        return NULL;
-    }
-    int nIndex = GetIndexOfID(pObject->GetId());
-    if (nIndex < 0)
-    {
-        return NULL;
-    }
-    CExoArrayList<CAnimation*>& lAnimations = m_lAnimationLists[nIndex]->m_lAnimations;
-
-    char* sName;
-    float fTime;
-    float fLength;
-    int nFlags;
-    float fWeight;
-    for (int i = pModel->GetNumberAnimations() - 1; i >= 0; i--)
-    {
-        if (pModel->GetAnimationState(i, &sName, &fTime, &fLength, &nFlags, &fWeight))
-        {
-            for (int j = lAnimations.GetSize() - 1; j >= 0; j--)
-            {
-                CAnimation* pAnimation = lAnimations[j];
-                if (enableanimationnames && strcmp(sName, GetAnimationName(pAnimation->m_nAnimation, pAnimation->m_nMode).CStr()) == 0)
-                {
-                    return pAnimation;
-                }
-            }
-        }
-    }
-    return NULL;
-}
-
-// What plays between two animations, if anything
-// PC 0x00406B50
-BOOL CAnimationSystem::GetTransitionAnim(CAnimation& cFrom, CAnimation& cTo, CAnimation* pTransition)
-{
-    int nTransition;
-    int nGroups = GetAnimationEntry(cFrom, ANIMATION_COLUMN_GROUPS);
-    int nTransitionGroups = GetAnimationEntry(cTo, ANIMATION_COLUMN_TRANSITION_FROM);
-    if (nGroups & nTransitionGroups)
-    {
-        nTransition = GetAnimationEntry(cTo, ANIMATION_COLUMN_TRANSITION_IN);
-        if (nTransition > 0)
-        {
-            pTransition->m_nAnimation = nTransition;
-            pTransition->m_oidObject = cTo.m_oidObject;
-            pTransition->m_nMode = cTo.m_nMode;
-            LoadAnimation(*pTransition);
-            return TRUE;
-        }
-    }
-    nGroups = GetAnimationEntry(cTo, ANIMATION_COLUMN_GROUPS);
-    nTransitionGroups = GetAnimationEntry(cFrom, ANIMATION_COLUMN_TRANSITION_TO);
-    if (nGroups & nTransitionGroups)
-    {
-        nTransition = GetAnimationEntry(cFrom, ANIMATION_COLUMN_TRANSITION_OUT);
-        if (nTransition > 0)
-        {
-            pTransition->m_nAnimation = nTransition;
-            pTransition->m_oidObject = cFrom.m_oidObject;
-            pTransition->m_nMode = cFrom.m_nMode;
-            LoadAnimation(*pTransition);
-            pTransition->m_nFlags |= ANIMATION_FLAG_NO_TRANSITION;
-            return TRUE;
-        }
-    }
-    return FALSE;
-}
-
-// PC 0x00406C10
-BOOL CAnimationSystem::GetShouldSync(CAnimation& cFrom, CAnimation& cTo)
-{
-    int nGroups = GetAnimationEntry(cFrom, ANIMATION_COLUMN_GROUPS);
-    int nSyncGroups = GetAnimationEntry(cTo, ANIMATION_COLUMN_SYNC_GROUPS);
-    return (nGroups & nSyncGroups) != 0;
-}
-
-// PC 0x00406C40
-BOOL CAnimationSystem::FindAlternateAnimation(CAnimation& cAnimation, int nModFlags)
-{
-    int nAnimation = cAnimation.m_nAnimation;
-    for (int i = g_pRules->m_cAnimations.GetNextModification(nAnimation, NULL); i >= 0; i = g_pRules->m_cAnimations.GetNextModification(i, NULL))
-    {
-        int nFlags = g_pRules->m_cAnimations.GetModFlags(i, NULL);
-        if (nFlags > nModFlags)
-        {
-            break;
-        }
-        if (!(nFlags & ~nModFlags))
-        {
-            nAnimation = i;
-        }
-    }
-    if (cAnimation.m_nAnimation != nAnimation)
-    {
-        cAnimation.m_nAnimation = nAnimation;
-        LoadAnimation(cAnimation);
-        return TRUE;
-    }
-    return FALSE;
-}
-
-// Draws two twitches of a group the animation has and takes the one played less
-// PC 0x00406CD0
-BOOL CAnimationSystem::FindRandomTwitchAnimation(CAnimation& cAnimation, int nGroupsBlocked)
-{
-    BOOL bFound = FALSE;
-    CExoArrayList<CTwitchGroupStruct>& lTwitchGroups = g_pRules->m_cAnimations.m_lTwitchGroups;
-    List<int> lGroups;
-    int nGroup = 0;
-    int i;
-    for (i = 0; i < lTwitchGroups.num; i++)
-    {
-        if (lTwitchGroups[i].m_nGroup & GetAnimationEntry(cAnimation, ANIMATION_COLUMN_GROUPS))
-        {
-            if (!(lTwitchGroups[i].m_nGroup & nGroupsBlocked))
-            {
-                lGroups.Add(i);
-            }
-        }
-    }
-    if (lGroups.GetSize() == 0)
-    {
-        return FALSE;
-    }
-
-    float fTotalWeight = 0.0f;
-    for (i = 0; i < lGroups.GetSize(); i++)
-    {
-        nGroup = lGroups.m_pList[i];
-        fTotalWeight += lTwitchGroups[nGroup].m_fTotalWeight;
-    }
-
-    float fFirst = rand() * fTotalWeight / 32767.0f;
-    float fWeight = 0.0f;
-    float fGroupWeight = 0.0f;
-    for (i = 0; i < lGroups.GetSize(); i++)
-    {
-        nGroup = lGroups.m_pList[i];
-        if (fWeight + lTwitchGroups[nGroup].m_fTotalWeight >= fFirst)
-        {
-            fGroupWeight = lTwitchGroups[nGroup].m_fTotalWeight;
-            break;
-        }
-        fWeight += lTwitchGroups[nGroup].m_fTotalWeight;
-    }
-
-    float fSecond = rand() * fGroupWeight / 32767.0f + fWeight;
-    if (fSecond < fFirst)
-    {
-        float fSwap = fSecond;
-        fSecond = fFirst;
-        fFirst = fSwap;
-    }
-
-    int nFirstAnim = -1;
-    for (int nAnimation = lTwitchGroups[nGroup].m_nFirstAnim; nAnimation >= 0; nAnimation = g_pRules->m_cAnimations.GetNextTwitchAnim(nAnimation, NULL))
-    {
-        fWeight += g_pRules->m_cAnimations.GetTwitchWeight(nAnimation, NULL);
-        if (fFirst <= fWeight && nFirstAnim < 0)
-        {
-            nFirstAnim = nAnimation;
-        }
-        if (fSecond <= fWeight)
-        {
-            bFound = TRUE;
-            int nFirstOverplayed = g_pRules->m_cAnimations.GetTwitchOverplayed(nFirstAnim);
-            int nSecondOverplayed = g_pRules->m_cAnimations.GetTwitchOverplayed(nAnimation);
-            if (nFirstOverplayed > nSecondOverplayed && g_bBalanceTwitches)
-            {
-                cAnimation.m_nAnimation = nAnimation;
-                nSecondOverplayed += TWITCH_OVERPLAYED_STEP;
-                if (nFirstOverplayed != nSecondOverplayed)
-                {
-                    nFirstOverplayed -= TWITCH_OVERPLAYED_DECAY;
-                }
-            }
-            else
-            {
-                cAnimation.m_nAnimation = nFirstAnim;
-                nFirstOverplayed += TWITCH_OVERPLAYED_STEP;
-                if (nFirstOverplayed != nSecondOverplayed)
-                {
-                    nSecondOverplayed -= TWITCH_OVERPLAYED_DECAY;
-                }
-            }
-            nFirstOverplayed = max(nFirstOverplayed, 0);
-            nSecondOverplayed = max(nSecondOverplayed, 0);
-            if (!g_bBalanceTwitches)
-            {
-                nSecondOverplayed = 0;
-                nFirstOverplayed = 0;
-            }
-            g_pRules->m_cAnimations.SetTwitchOverplayed(nFirstAnim, nFirstOverplayed);
-            g_pRules->m_cAnimations.SetTwitchOverplayed(nAnimation, nSecondOverplayed);
-            break;
-        }
-    }
-    return bFound;
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -1130,16 +1130,16 @@ int CAnimationSystem::PlayAnimation(CAnimation& cAnimation)
     return nResult;
 }
 
-// PC 0x00408440
-float CAnimationSystem::CalculateAnimationLength(CAnimation& cAnimation)
-{
-    m_fLength = 0.0f;
-    cAnimation.m_nFlags |= ANIMATION_FLAG_LENGTH_ONLY | ANIMATION_FLAG_LENGTH | ANIMATION_FLAG_NO_STORE;
-    PlayAnimation(cAnimation);
-    return m_fLength;
-}
-
 // Deletes the animations of an object its model no longer plays
+
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -1274,6 +1274,115 @@ int CAnimationSystem::CleanAnimList(CGameObject* pObject, CExoArrayList<CAnimati
     return lAnimations.GetSize();
 }
 
+// PC 0x00406200
+void CAnimationSystem::RemoveAllQueuedAnims(CAurObject* pModel)
+{
+    if (pModel)
+    {
+        pModel->PlayAnimation(NULL, 1.0f, ANIMATION_PLAY_REPLACE, 0.0f, -1.0f, NULL);
+    }
+}
+
+// PC 0x00406230
+CAnimation::CAnimation()
+{
+    g_nNumAnims++;
+    m_oidObject = CObjectId::INVALID_OID;
+    m_nAnimation = 0;
+    m_fSpeed = 1.0f;
+    m_nPlayFlags = 0;
+    m_fStart = 0.0f;
+    m_fBlend = -1.0f;
+    m_nMode = ANIMATION_MODE_CONVERSATION;
+    m_nFlags = 0;
+    m_nType = 0;
+    m_nBlockedBy = 0;
+    m_fRepeatDelay = -1.0f;
+    m_nDefaultAnimation = ANIMATION_PAUSE;
+}
+
+// The list of an object, a new one when it has none
+// PC 0x00406880
+int CAnimationSystem::GetIndexOfID(CObjectId oidObject)
+{
+    int nIndex = BinarySearchForID(oidObject, 0, m_lAnimationLists.num - 1);
+    if (nIndex >= m_lAnimationLists.num || m_lAnimationLists[nIndex]->m_oidObject != oidObject)
+    {
+        CAnimationList* pList = new CAnimationList;
+        pList->m_oidObject = oidObject;
+        m_lAnimationLists.Insert(pList, nIndex);
+    }
+    return nIndex;
+}
+
+// PC 0x00406340
+int CAnimationSystem::BinarySearchForID(CObjectId oidObject, int nFirst, int nLast)
+{
+    nLast++;
+    int nIndex = nFirst;
+    while (nFirst < nLast)
+    {
+        nIndex = (nFirst + nLast) / 2;
+        unsigned long nId = m_lAnimationLists[nIndex]->m_oidObject.GetId();
+        if (oidObject.GetId() < nId)
+        {
+            nLast = nIndex;
+        }
+        else if (oidObject.GetId() > nId)
+        {
+            nIndex++;
+            nFirst = nIndex;
+        }
+        else if (oidObject.GetId() == nId)
+        {
+            break;
+        }
+    }
+    return nIndex;
+}
+
+// The animation of ours the model of an object plays now
+// PC 0x00406960
+CAnimation* CAnimationSystem::GetCurrentAnimation(CGameObject* pObject)
+{
+    if (!pObject || !pObject->GetAnimBase())
+    {
+        return NULL;
+    }
+    CAurObject* pModel = pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+    if (!pModel)
+    {
+        return NULL;
+    }
+    int nIndex = GetIndexOfID(pObject->GetId());
+    if (nIndex < 0)
+    {
+        return NULL;
+    }
+    CExoArrayList<CAnimation*>& lAnimations = m_lAnimationLists[nIndex]->m_lAnimations;
+
+    char* sName;
+    float fTime;
+    float fLength;
+    int nFlags;
+    float fWeight;
+    for (int i = pModel->GetNumberAnimations() - 1; i >= 0; i--)
+    {
+        if (pModel->GetAnimationState(i, &sName, &fTime, &fLength, &nFlags, &fWeight))
+        {
+            for (int j = lAnimations.GetSize() - 1; j >= 0; j--)
+            {
+                CAnimation* pAnimation = lAnimations[j];
+                if (enableanimationnames && strcmp(sName, GetAnimationName(pAnimation->m_nAnimation, pAnimation->m_nMode).CStr()) == 0)
+                {
+                    return pAnimation;
+                }
+            }
+        }
+    }
+    return NULL;
+}
+
 // PC 0x00407770
 CAnimation* CAnimationSystem::StoreAnimation(CAnimation& cAnimation)
 {
@@ -1293,293 +1402,184 @@ CAnimation* CAnimationSystem::StoreAnimation(CAnimation& cAnimation)
     return pAnimation;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// What plays between two animations, if anything
+// PC 0x00406B50
+BOOL CAnimationSystem::GetTransitionAnim(CAnimation& cFrom, CAnimation& cTo, CAnimation* pTransition)
+{
+    int nTransition;
+    int nGroups = GetAnimationEntry(cFrom, ANIMATION_COLUMN_GROUPS);
+    int nTransitionGroups = GetAnimationEntry(cTo, ANIMATION_COLUMN_TRANSITION_FROM);
+    if (nGroups & nTransitionGroups)
+    {
+        nTransition = GetAnimationEntry(cTo, ANIMATION_COLUMN_TRANSITION_IN);
+        if (nTransition > 0)
+        {
+            pTransition->m_nAnimation = nTransition;
+            pTransition->m_oidObject = cTo.m_oidObject;
+            pTransition->m_nMode = cTo.m_nMode;
+            LoadAnimation(*pTransition);
+            return TRUE;
+        }
+    }
+    nGroups = GetAnimationEntry(cTo, ANIMATION_COLUMN_GROUPS);
+    nTransitionGroups = GetAnimationEntry(cFrom, ANIMATION_COLUMN_TRANSITION_TO);
+    if (nGroups & nTransitionGroups)
+    {
+        nTransition = GetAnimationEntry(cFrom, ANIMATION_COLUMN_TRANSITION_OUT);
+        if (nTransition > 0)
+        {
+            pTransition->m_nAnimation = nTransition;
+            pTransition->m_oidObject = cFrom.m_oidObject;
+            pTransition->m_nMode = cFrom.m_nMode;
+            LoadAnimation(*pTransition);
+            pTransition->m_nFlags |= ANIMATION_FLAG_NO_TRANSITION;
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// PC 0x00406C10
+BOOL CAnimationSystem::GetShouldSync(CAnimation& cFrom, CAnimation& cTo)
+{
+    int nGroups = GetAnimationEntry(cFrom, ANIMATION_COLUMN_GROUPS);
+    int nSyncGroups = GetAnimationEntry(cTo, ANIMATION_COLUMN_SYNC_GROUPS);
+    return (nGroups & nSyncGroups) != 0;
+}
+
+// PC 0x00406C40
+BOOL CAnimationSystem::FindAlternateAnimation(CAnimation& cAnimation, int nModFlags)
+{
+    int nAnimation = cAnimation.m_nAnimation;
+    for (int i = g_pRules->m_cAnimations.GetNextModification(nAnimation, NULL); i >= 0; i = g_pRules->m_cAnimations.GetNextModification(i, NULL))
+    {
+        int nFlags = g_pRules->m_cAnimations.GetModFlags(i, NULL);
+        if (nFlags > nModFlags)
+        {
+            break;
+        }
+        if (!(nFlags & ~nModFlags))
+        {
+            nAnimation = i;
+        }
+    }
+    if (cAnimation.m_nAnimation != nAnimation)
+    {
+        cAnimation.m_nAnimation = nAnimation;
+        LoadAnimation(cAnimation);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// Draws two twitches of a group the animation has and takes the one played less
+// PC 0x00406CD0
+BOOL CAnimationSystem::FindRandomTwitchAnimation(CAnimation& cAnimation, int nGroupsBlocked)
+{
+    BOOL bFound = FALSE;
+    CExoArrayList<CTwitchGroupStruct>& lTwitchGroups = g_pRules->m_cAnimations.m_lTwitchGroups;
+    List<int> lGroups;
+    int nGroup = 0;
+    int i;
+    for (i = 0; i < lTwitchGroups.num; i++)
+    {
+        if (lTwitchGroups[i].m_nGroup & GetAnimationEntry(cAnimation, ANIMATION_COLUMN_GROUPS))
+        {
+            if (!(lTwitchGroups[i].m_nGroup & nGroupsBlocked))
+            {
+                lGroups.Add(i);
+            }
+        }
+    }
+    if (lGroups.GetSize() == 0)
+    {
+        return FALSE;
+    }
+
+    float fTotalWeight = 0.0f;
+    for (i = 0; i < lGroups.GetSize(); i++)
+    {
+        nGroup = lGroups.m_pList[i];
+        fTotalWeight += lTwitchGroups[nGroup].m_fTotalWeight;
+    }
+
+    float fFirst = rand() * fTotalWeight / 32767.0f;
+    float fWeight = 0.0f;
+    float fGroupWeight = 0.0f;
+    for (i = 0; i < lGroups.GetSize(); i++)
+    {
+        nGroup = lGroups.m_pList[i];
+        if (fWeight + lTwitchGroups[nGroup].m_fTotalWeight >= fFirst)
+        {
+            fGroupWeight = lTwitchGroups[nGroup].m_fTotalWeight;
+            break;
+        }
+        fWeight += lTwitchGroups[nGroup].m_fTotalWeight;
+    }
+
+    float fSecond = rand() * fGroupWeight / 32767.0f + fWeight;
+    if (fSecond < fFirst)
+    {
+        float fSwap = fSecond;
+        fSecond = fFirst;
+        fFirst = fSwap;
+    }
+
+    int nFirstAnim = -1;
+    for (int nAnimation = lTwitchGroups[nGroup].m_nFirstAnim; nAnimation >= 0; nAnimation = g_pRules->m_cAnimations.GetNextTwitchAnim(nAnimation, NULL))
+    {
+        fWeight += g_pRules->m_cAnimations.GetTwitchWeight(nAnimation, NULL);
+        if (fFirst <= fWeight && nFirstAnim < 0)
+        {
+            nFirstAnim = nAnimation;
+        }
+        if (fSecond <= fWeight)
+        {
+            bFound = TRUE;
+            int nFirstOverplayed = g_pRules->m_cAnimations.GetTwitchOverplayed(nFirstAnim);
+            int nSecondOverplayed = g_pRules->m_cAnimations.GetTwitchOverplayed(nAnimation);
+            if (nFirstOverplayed > nSecondOverplayed && g_bBalanceTwitches)
+            {
+                cAnimation.m_nAnimation = nAnimation;
+                nSecondOverplayed += TWITCH_OVERPLAYED_STEP;
+                if (nFirstOverplayed != nSecondOverplayed)
+                {
+                    nFirstOverplayed -= TWITCH_OVERPLAYED_DECAY;
+                }
+            }
+            else
+            {
+                cAnimation.m_nAnimation = nFirstAnim;
+                nFirstOverplayed += TWITCH_OVERPLAYED_STEP;
+                if (nFirstOverplayed != nSecondOverplayed)
+                {
+                    nSecondOverplayed -= TWITCH_OVERPLAYED_DECAY;
+                }
+            }
+            nFirstOverplayed = max(nFirstOverplayed, 0);
+            nSecondOverplayed = max(nSecondOverplayed, 0);
+            if (!g_bBalanceTwitches)
+            {
+                nSecondOverplayed = 0;
+                nFirstOverplayed = 0;
+            }
+            g_pRules->m_cAnimations.SetTwitchOverplayed(nFirstAnim, nFirstOverplayed);
+            g_pRules->m_cAnimations.SetTwitchOverplayed(nAnimation, nSecondOverplayed);
+            break;
+        }
+    }
+    return bFound;
+}
+
+// PC 0x00408440
+float CAnimationSystem::CalculateAnimationLength(CAnimation& cAnimation)
+{
+    m_fLength = 0.0f;
+    cAnimation.m_nFlags |= ANIMATION_FLAG_LENGTH_ONLY | ANIMATION_FLAG_LENGTH | ANIMATION_FLAG_NO_STORE;
+    PlayAnimation(cAnimation);
+    return m_fLength;
+}
+
 //
 //
 //
