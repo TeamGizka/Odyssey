@@ -626,8 +626,8 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
         pProperties->m_nReserved280 = atoi(strtok(NULL, " "));
         pProperties->m_nReserved284 = atoi(strtok(NULL, " "));
         pProperties->m_bBoostVolume = strtok(NULL, " ")[0] == '1';
-        pProperties->m_nReserved288 = atoi(strtok(NULL, " "));
-        pProperties->m_nReserved292 = atoi(strtok(NULL, " "));
+        pProperties->m_anReserved288[0] = atoi(strtok(NULL, " "));
+        pProperties->m_anReserved288[1] = atoi(strtok(NULL, " "));
 
         // The lines of the effects, up to an empty one
         fgets(szLine, 255, pFile);
@@ -713,9 +713,9 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
                     pProperties->m_bReserved353 = atoi(strtok(NULL, " ")) != 0;
                     pProperties->m_nWaveOrder = atoi(strtok(NULL, " "));
                     pProperties->m_nPitch = atoi(strtok(NULL, " "));
-                    pProperties->m_nReserved304 = atoi(strtok(NULL, " "));
-                    pProperties->m_nReserved308 = atoi(strtok(NULL, " "));
-                    pProperties->m_nReserved312 = atoi(strtok(NULL, " "));
+                    pProperties->m_anReserved304[0] = atoi(strtok(NULL, " "));
+                    pProperties->m_anReserved304[1] = atoi(strtok(NULL, " "));
+                    pProperties->m_anReserved304[2] = atoi(strtok(NULL, " "));
                     pProperties->m_nDelay = atoi(strtok(NULL, " "));
                     pProperties->m_nLoadDelay = atoi(strtok(NULL, " "));
                     if (bConversation && pProperties->m_nLoadDelay == 333)

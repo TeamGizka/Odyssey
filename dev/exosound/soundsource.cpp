@@ -1065,23 +1065,19 @@ void CSoundSource::UnMuteSoundCue(CSoundCue* pCue)
             if (pSoundBank->SelectSoundVariation(nCue, nVariation) && AssignVoice())
             {
                 g_pExoSound->DoXACTWork();
-                if (m_pVoice->m_pSoundSource == NULL)
+                if (m_pVoice->GetSoundSource() == NULL)
                 {
                     Vector vPosition = m_vPosition;
                     SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
                 }
-                unsigned int nPlayCue = pCue->m_nCue;
-                CSoundBank* pBank = pCue->m_pSoundBank;
-                if (pBank == NULL)
+                if (pCue->m_pSoundBank == NULL)
                 {
-                    SoundLog("SND: NULL SoundBank in pSoundCue(%i)\n", nPlayCue);
+                    SoundLog("SND: NULL SoundBank in pSoundCue(%i)\n", pCue->GetCue());
                     return;
                 }
-                CSoundSource* pSource = m_pVoice->m_pSoundSource;
-                if (!pBank->PlayCue(pSource, nPlayCue, &pPCCue, FALSE, bSlowMode, nResult))
+                if (!pCue->m_pSoundBank->PlayCue(m_pVoice->GetSoundSource(), pCue->GetCue(), &pPCCue, FALSE, bSlowMode, nResult))
                 {
-                    unsigned int nFailedCue = pCue->m_nCue;
-                    const CExoString& sName = pCue->m_pSoundBank->m_pData->m_lCues[nFailedCue]->m_pCueData->m_sName;
+                    const CExoString& sName = pCue->m_pSoundBank->m_pData->m_lCues[pCue->m_nCue]->m_pCueData->m_sName;
                     SoundLog("SND: UnMuteSoundCue Failed to play %s(%i)\n", sName.CStr(), pCue->GetCue());
                     return;
                 }
@@ -1114,6 +1110,10 @@ void CSoundSource::SlowModePitchShift()
     SetParameterControl(m_pSoundCue, "Pitch", fPitch);
 }
 
+//
+//
+//
+//
 //
 //
 //

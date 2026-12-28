@@ -129,13 +129,10 @@ struct CSoundProperties
     int m_nVolumeChange;                    // +276, name inferred: added to the volume
     int m_nReserved280;                     // +280, not named yet
     int m_nReserved284;                     // +284, not named yet
-    int m_nReserved288;                     // +288, not named yet
-    int m_nReserved292;                     // +292, not named yet
+    int m_anReserved288[2];                 // +288, two values of the bank text, not named yet
     int m_nLastWave;                        // +296, the wave played last
     int m_nPitch;                           // +300
-    int m_nReserved304;                     // +304, not named yet
-    int m_nReserved308;                     // +308, not named yet
-    int m_nReserved312;                     // +312, not named yet
+    int m_anReserved304[3];                 // +304, three values of the bank text, not named yet
     int m_nDelay;                           // +316, before it is played again
     int m_nLoadDelay;                       // +320, name inferred: given to SOUNDAPI_LoadSoundDelay
     int m_nLoopCount;                       // +324
@@ -469,6 +466,7 @@ void SOUNDAPI_Set3DParam(unsigned long nSound, int nParam, float fX, float fY, f
 struct CSoundVoice
 {
     CSoundVoice() { m_pSoundSource = NULL; }
+    CSoundSource* GetSoundSource() { return m_pSoundSource; } // name inferred
 
     CSoundSource* m_pSoundSource;           // +0
 };
