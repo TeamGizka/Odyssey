@@ -724,7 +724,7 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
     Vector vFacing(0.0f, 0.0f, 0.0f);
     vFacing = m_pPlayer->m_cPositional.m_vOrientation;
     vFacing.m_fZ = 0.0f;
-    if (vFacing.m_fX != 0.0f || vFacing.m_fY != 0.0f)
+    if (!vFacing.IsZero())
     {
         vFacing.Normalize();
     }
@@ -751,7 +751,6 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
     }
     Vector vOrientation(0.0f, 0.0f, 0.0f);
     Vector vVelocity(0.0f, 0.0f, 0.0f);
-    Vector vWorld;
     if (m_pPlayer->GetMainCombatTarget() != CObjectId::INVALID_OID)
     {
         // the player looks at the one he fights
@@ -832,10 +831,8 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
         {
             float fYaw = Yaw(vOrientation);
             Quaternion qRoll = YawPitchRoll(0.0f, 0.0f, fYaw);
-            Vector vRolled;
-            vRolled = qRoll * vInput;
-            vRolled.m_fX = -vRolled.m_fX;
-            vInput = vRolled;
+            vInput = qRoll * vInput;
+            vInput.m_fX = -vInput.m_fX;
             if (fYaw >= -90.0f && fYaw <= 90.0f)
             {
                 m_nReserved24 = TRUE;
@@ -846,7 +843,7 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
                 m_nReserved24 = FALSE;
             }
         }
-        vWorld = qOrientation * vInput;
+        Vector vWorld = qOrientation * vInput;
         vWorld.Normalize();
         BOOL bWalking = pPlayerCreature->m_nReserved2428;
         cMoveData.m_vInputDirection = vInput;
@@ -862,8 +859,7 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
         {
             float fYaw = Yaw(vOrientation);
             float fTurned = fabsf(fYaw);
-            float fForward = -m_fUpDown;
-            Vector vAlong(m_fLeftRight, fForward, 0.0f);
+            Vector vAlong(m_fLeftRight, -m_fUpDown, 0.0f);
             Vector vAcross(-m_fUpDown, m_fLeftRight, 0.0f);
             Quaternion qYaw;
             qYaw = YawPitchRoll(fYaw, 0.0f, 0.0f);
@@ -880,19 +876,17 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
                 }
                 vVelocity = qYaw * vAcross;
             }
+            else if (fTurned <= 45.0f)
+            {
+                vVelocity = qYaw * -vAlong;
+            }
             else
             {
-                if (fTurned <= 45.0f)
-                {
-                    fForward = m_fUpDown;
-                    vAlong.m_fX = -vAlong.m_fX;
-                    vAlong.m_fY = fForward;
-                    vAlong.m_fZ = -vAlong.m_fZ;
-                }
                 vVelocity = qYaw * vAlong;
             }
             vVelocity.Normalize();
-            vVelocity = vVelocity * (cMoveData.m_fMaxVelocity * fAmount);
+            float fSpeed = cMoveData.m_fMaxVelocity * fAmount;
+            vVelocity = vVelocity * fSpeed;
         }
     }
     if (IsNan(vVelocity))
