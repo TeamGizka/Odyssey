@@ -337,7 +337,7 @@ public:
     }
     CExoString& GetLinkedToTag() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetLinkedToTag() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_sLinkedToTag; }
     CExoString& GetLinkedToArea() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetLinkedToArea() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_sLinkedToArea; }
-    CExoLocString& GetAreaTransitionText() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetAreaTransitionText() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_lsTransitionText; }
+    CExoLocString& GetTransitionText() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetAreaTransitionText() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_lsTransitionText; }
 
     BOOL GetIsOneShot() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetOneShot() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_bOneShot; }
 

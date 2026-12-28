@@ -111,7 +111,7 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     m_lblMapNote.SetEnabledFlag(FALSE);
     InitControl(m_lblCloud, "LabelCloud", TRUE);
     m_lblCloud.SetEnabledFlag(FALSE);
-    m_pWorldMapTable = g_pRules->Get2DArrays()->GetWorldMapInfoTable();
+    m_pWorldMapTable = g_pRules->Get2DArrays()->GetWorldMapTable();
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     if (pArea)
     {

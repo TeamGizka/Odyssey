@@ -1233,11 +1233,11 @@ void CTrigger::Hilite()
 {
     m_bHilited = TRUE;
     UpdateTriggerColor();
-    bool bShowText = GetAreaTransitionText().GetString(0) != "" && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0;
+    bool bShowText = GetTransitionText().GetString(0) != "" && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0;
     if (bShowText && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION))
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_TRANSITION, 0);
-        ((CGuiAreaTransition*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION))->SetAreaTransitionText(GetAreaTransitionText());
+        ((CGuiAreaTransition*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION))->SetAreaTransitionText(GetTransitionText());
         g_pAppBase->GetGuiManager()->SendPanelToBack(g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION));
     }
 }
@@ -1247,7 +1247,7 @@ void CTrigger::Unhilite()
 {
     m_bHilited = FALSE;
     UpdateTriggerColor();
-    BOOL bText = GetAreaTransitionText().GetString(0) != "";
+    BOOL bText = GetTransitionText().GetString(0) != "";
     if (bText && g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION))
     {
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_AREA_TRANSITION);

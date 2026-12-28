@@ -1413,7 +1413,7 @@ int CCombatAI::SetAttackPattern(int nPattern)
 // PC 0x00439880
 void CCombatAI::SetInitialProbabilities()
 {
-    C2DA* pTable = g_pRules->Get2DArrays()->GetCombatAIProbTable();
+    C2DA* pTable = g_pRules->Get2DArrays()->GetCombatAITemplate();
     int nRow = 0;
     BOOL bFound = FALSE;
     if (m_pCreature->GetUseDefaultStyleAI())

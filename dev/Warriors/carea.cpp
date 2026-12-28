@@ -1380,7 +1380,7 @@ void CArea::InitFogOfWar()
     m_fFogOfWarScaleY = 0.0f;
     float fTop = 0.0f;
     float fRight = 0.0f;
-    C2DA* pWorldMapInfo = g_pRules->Get2DArrays()->GetWorldMapInfoTable();
+    C2DA* pWorldMapInfo = g_pRules->Get2DArrays()->GetWorldMapTable();
     CExoString sAreaTag = g_pAppBase->GetCampaign()->GetActiveArea()->GetTag();
     CExoString sTag;
     for (nRow = 0; nRow < pWorldMapInfo->GetNumRows(); nRow++)

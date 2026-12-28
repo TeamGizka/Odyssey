@@ -30155,7 +30155,7 @@ int CVirtualMachineCommands::ExecuteCommandClearScoreBoard(int nCommandId, int n
         return VM_ERROR_STACK_POP;
     }
     CExoString sFile;
-    g_pRules->m_p2DArrays->GetScoreboardTable()->GetCExoStringEntry(nBoard, 1, &sFile);
+    g_pRules->m_p2DArrays->GetScoreBoardsTable()->GetCExoStringEntry(nBoard, 1, &sFile);
     CScoreList cScoreList;
     cScoreList.Load(sFile, TRUE);
     cScoreList.Clear();
@@ -30299,7 +30299,7 @@ int CVirtualMachineCommands::ExecuteCommandWriteToScoreBoard(int nCommandId, int
         return VM_ERROR_STACK_POP;
     }
     CExoString sFile;
-    g_pRules->m_p2DArrays->GetScoreboardTable()->GetCExoStringEntry(nBoard, 1, &sFile);
+    g_pRules->m_p2DArrays->GetScoreBoardsTable()->GetCExoStringEntry(nBoard, 1, &sFile);
     CScoreList cScoreList;
     cScoreList.Load(sFile, TRUE);
     CScoreEntry* pEntry = new CScoreEntry;
@@ -30460,7 +30460,7 @@ int CVirtualMachineCommands::ExecuteCommandGetScoreBoardPosition(int nCommandId,
         return VM_ERROR_STACK_POP;
     }
     CExoString sFile;
-    g_pRules->m_p2DArrays->GetScoreboardTable()->GetCExoStringEntry(nBoard, 1, &sFile);
+    g_pRules->m_p2DArrays->GetScoreBoardsTable()->GetCExoStringEntry(nBoard, 1, &sFile);
     CScoreList cScoreList;
     cScoreList.Load(sFile, TRUE);
     if (!pVirtualMachine->StackPushInteger(cScoreList.GetPosition(nScore)))

@@ -139,15 +139,15 @@ public:
     C2DA* GetAppearanceTable() { return m_l2DAs[TWODA_APPEARANCE]; }
     C2DA* GetProjectileTable() { return m_l2DAs[TWODA_PROJECTILES]; }
     C2DA* GetCamMoveBehaviorTable() { return m_l2DAs[TWODA_CAMMOVEBEHAVIOR]; }
-    C2DA* GetWorldMapInfoTable() { return m_l2DAs[TWODA_WORLDMAPINFO]; }
+    C2DA* GetWorldMapTable() { return m_l2DAs[TWODA_WORLDMAPINFO]; }
     C2DA* GetGlobalsTable() { return m_l2DAs[TWODA_GLOBALS]; }
     C2DA* GetHeadsTable() { return m_l2DAs[4]; }
     C2DA* GetPowerUpTable() { return m_l2DAs[TWODA_POWERUPITEMS]; }
     C2DA* GetStyleSuperListTable() { return m_l2DAs[TWODA_STYLESUPERLIST]; }
     C2DA* GetQuestXPTable() { return m_l2DAs[TWODA_QUESTXP]; }
-    C2DA* GetLevelUpTable() { return m_l2DAs[TWODA_LEVELUP]; }
+    C2DA* GetLevelUpStylePointsTable() { return m_l2DAs[TWODA_LEVELUP]; }
     C2DA* GetHenchStatesTable();
-    C2DA* GetScoreboardTable() { return m_l2DAs[TWODA_SCOREBOARD]; }
+    C2DA* GetScoreBoardsTable() { return m_l2DAs[TWODA_SCOREBOARD]; }
     C2DA* GetSpellsTable() { return m_l2DAs[TWODA_SPELLS]; }
     C2DA* GetCreatureHooksTable() { return m_l2DAs[TWODA_CREATUREHOOKS]; }
     C2DA* GetCrustEffectsTable() { return m_l2DAs[TWODA_VISUALCRUSTS]; }
@@ -155,7 +155,7 @@ public:
     C2DA* GetOverrideMaterialsTable() { return m_l2DAs[TWODA_OVERMATERIALS]; }
     C2DA* GetSkeletonTable() { return m_l2DAs[TWODA_SKELETON]; }
     C2DA* GetAttackPatternsTable() { return m_l2DAs[TWODA_ATTACKPATTERNS]; }
-    C2DA* GetCombatAIProbTable() { return m_l2DAs[TWODA_COMBATAIPROB]; }
+    C2DA* GetCombatAITemplate() { return m_l2DAs[TWODA_COMBATAIPROB]; }
 
     unsigned long m_nReserved0;             // +0, not named yet
     CExoArrayList<C2DA*> m_l2DAs;           // +4

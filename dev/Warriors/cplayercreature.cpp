@@ -1646,7 +1646,7 @@ void CPlayerCreature::DoPassiveSelection()
             CGameObject* pSelected = g_pAppBase->GetCampaign()->GetGameObject(m_oidSelectedObject);
             CObjectId oidTrigger = g_pAppBase->GetCampaign()->m_lTriggers.GetNearest(m_cPositional.m_vPosition, PASSIVE_SELECTION_TRIGGER_RANGE, 0, FALSE);
             pTrigger = g_pAppBase->GetCampaign()->GetGameObject(oidTrigger);
-            if (pTrigger && pTrigger->AsCTrigger()->GetAreaTransitionText().GetString(0) != "")
+            if (pTrigger && pTrigger->AsCTrigger()->GetTransitionText().GetString(0) != "")
             {
                 pTrigger->Hilite();
             }
@@ -4342,12 +4342,12 @@ BOOL CPlayerCreature::AdvanceLevelIfPossible()
     m_cFocus.SetStat(m_cFocus.m_fStatMax + 10.0f, TRUE);
     m_nUnspentStylePoints += PLAYER_LEVEL_STYLE_POINTS;
     int nLevel = m_nLevel;
-    if (nLevel >= g_pRules->m_p2DArrays->GetLevelUpTable()->GetNumRows() - 1)
+    if (nLevel >= g_pRules->m_p2DArrays->GetLevelUpStylePointsTable()->GetNumRows() - 1)
     {
-        nLevel = g_pRules->m_p2DArrays->GetLevelUpTable()->GetNumRows() - 1;
+        nLevel = g_pRules->m_p2DArrays->GetLevelUpStylePointsTable()->GetNumRows() - 1;
     }
     int nPoints;
-    g_pRules->m_p2DArrays->GetLevelUpTable()->GetINTEntry(nLevel, 0, &nPoints);
+    g_pRules->m_p2DArrays->GetLevelUpStylePointsTable()->GetINTEntry(nLevel, 0, &nPoints);
     m_cStyleMapping.m_nCombatStylePoints += nPoints;
     for (int nHenchman = 0; nHenchman < PLAYER_NUM_HENCHMEN; nHenchman++)
     {

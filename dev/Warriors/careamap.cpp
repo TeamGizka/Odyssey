@@ -1142,7 +1142,7 @@ void CPanelAreaMiniMap::SetImage(CResRef& cImage)
 // PC 0x005179B0
 void CPanelAreaMiniMap::SetArea(int nRow)
 {
-    C2DA* pMapInfo = g_pRules->m_p2DArrays->GetWorldMapInfoTable();
+    C2DA* pMapInfo = g_pRules->m_p2DArrays->GetWorldMapTable();
     if (pMapInfo->GetNumRows() <= nRow)
     {
         EXOWARNING(FALSE, "Trying to get the minimap of an area not in the mini map 2da");
@@ -1235,7 +1235,7 @@ void CPanelAreaMiniMap::LoadMapNotes(CExoString sAreaTag)
 // PC 0x00517C60
 void CPanelAreaMiniMap::SetArea(CExoString sAreaTag)
 {
-    C2DA* pMapInfo = g_pRules->m_p2DArrays->GetWorldMapInfoTable();
+    C2DA* pMapInfo = g_pRules->m_p2DArrays->GetWorldMapTable();
     int nRows = pMapInfo->GetNumRows();
     CExoString sTag;
     for (int nRow = 0; nRow < nRows; nRow++)
