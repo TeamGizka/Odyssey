@@ -2501,17 +2501,18 @@ CAurPart* Part::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pIn
     float fEndX = vEnd.m_fX - fScale * m_vPosition.m_fX;
     float fEndY = vEnd.m_fY - fScale * m_vPosition.m_fY;
     float fEndZ = vEnd.m_fZ - fScale * m_vPosition.m_fZ;
-    if (m_qOrientation.m_fW != 1.0f && m_qOrientation.m_fW != -1.0f)
+    const Quaternion& qOrientation = m_qOrientation;
+    if (qOrientation.m_fW != 1.0f && qOrientation.m_fW != -1.0f)
     {
-        fXX = m_qOrientation.m_fX * m_qOrientation.m_fX;
-        fYY = m_qOrientation.m_fY * m_qOrientation.m_fY;
-        fZZ = m_qOrientation.m_fZ * m_qOrientation.m_fZ;
-        fXY = m_qOrientation.m_fY * m_qOrientation.m_fX;
-        fXZ = m_qOrientation.m_fZ * m_qOrientation.m_fX;
-        fWX = m_qOrientation.m_fX * m_qOrientation.m_fW;
-        fYZ = m_qOrientation.m_fZ * m_qOrientation.m_fY;
-        fWZ = m_qOrientation.m_fZ * m_qOrientation.m_fW;
-        fWY = m_qOrientation.m_fY * m_qOrientation.m_fW;
+        fXX = qOrientation.m_fX * qOrientation.m_fX;
+        fYY = qOrientation.m_fY * qOrientation.m_fY;
+        fZZ = qOrientation.m_fZ * qOrientation.m_fZ;
+        fXY = qOrientation.m_fX * qOrientation.m_fY;
+        fXZ = qOrientation.m_fX * qOrientation.m_fZ;
+        fWX = qOrientation.m_fW * qOrientation.m_fX;
+        fYZ = qOrientation.m_fY * qOrientation.m_fZ;
+        fWY = qOrientation.m_fW * qOrientation.m_fY;
+        fWZ = qOrientation.m_fW * qOrientation.m_fZ;
         vStart.m_fX = fStartX + 2.0f * ((fXZ - fWY) * fStartZ - (fZZ + fYY) * fStartX + (fWZ + fXY) * fStartY);
         vEnd.m_fX = fEndX + 2.0f * ((fXZ - fWY) * fEndZ - (fZZ + fYY) * fEndX + (fWZ + fXY) * fEndY);
         vStart.m_fY = fStartY + 2.0f * ((fXY - fWZ) * fStartX - (fZZ + fXX) * fStartY + (fYZ + fWX) * fStartZ);
@@ -2586,7 +2587,7 @@ CAurPart* Part::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pIn
 
     if (pHitPart)
     {
-        if (m_qOrientation.m_fW != 1.0f && m_qOrientation.m_fW != -1.0f)
+        if (qOrientation.m_fW != 1.0f && qOrientation.m_fW != -1.0f)
         {
             vTemp.m_fX = 2.0f * ((fXY - fWZ) * vEnd.m_fY - (fZZ + fYY) * vEnd.m_fX + (fWY + fXZ) * vEnd.m_fZ) + fScale * m_vPosition.m_fX + vEnd.m_fX;
             vTemp.m_fY = 2.0f * ((fWZ + fXY) * vEnd.m_fX - (fZZ + fXX) * vEnd.m_fY + (fYZ - fWX) * vEnd.m_fZ) + fScale * m_vPosition.m_fY + vEnd.m_fY;
