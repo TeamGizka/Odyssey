@@ -131,10 +131,10 @@ void CPanelCharSummary::SetStartingStyle(int nStyle1, int nStyle2)
     unsigned int nStyle2Name;
     if (nStyle1 >= 0)
     {
-        unsigned int nName = g_pAppBase->GetCombat()->GetStyleNameStrRef(nStyle1);
-        nStyle1Name = nName;
-        nName = g_pAppBase->GetCombat()->GetStyleNameStrRef(nStyle2);
-        nStyle2Name = nName;
+        unsigned int& nName1 = nStyle1Name;
+        unsigned int& nName2 = nStyle2Name;
+        nName1 = g_pAppBase->GetCombat()->GetStyleNameStrRef(nStyle1);
+        nName2 = g_pAppBase->GetCombat()->GetStyleNameStrRef(nStyle2);
         m_lblStyleHeader1.m_cText.m_cParams.SetStrRef(nStyle1Name);
         m_lblStyleHeader1.m_nUserData = nStyle1;
         m_lblStyleHeader2.m_cText.m_cParams.SetStrRef(nStyle2Name);
