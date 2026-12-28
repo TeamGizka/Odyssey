@@ -390,49 +390,49 @@ void CPanelLoadingScreen::SetScreenSet(int nScreenSet)
     C2DA* pLoading = GetLoading2DA();
     if (pLoading != NULL)
     {
-        if (pLoading->GetNumRows() != 0)
+        if (pLoading->GetNumRows() == 0)
         {
-            int nScreenIndex = -1;
-            if (nScreenSet == 0)
+            delete pLoading;
+            return;
+        }
+
+        int nScreenIndex = -1;
+        if (nScreenSet == 0)
+        {
+            nScreenIndex = rand() % pLoading->GetNumRows();
+        }
+        else
+        {
+            CExoArrayList<int> lScreens;
+            int nRows = pLoading->GetNumRows();
+            int nSet;
+            for (int nRow = 0; nRow < nRows; nRow++)
             {
-                nScreenIndex = rand() % pLoading->GetNumRows();
+                pLoading->GetINTEntry(nRow, LOADSCREEN_SET, &nSet);
+                if (nSet == nScreenSet)
+                {
+                    lScreens.Add(nRow);
+                }
             }
-            else
+            if (lScreens.num != 0)
             {
-                CExoArrayList<int> lScreens;
-                int nRows = pLoading->GetNumRows();
-                int nSet;
-                for (int nRow = 0; nRow < nRows; nRow++)
-                {
-                    pLoading->GetINTEntry(nRow, LOADSCREEN_SET, &nSet);
-                    if (nSet == nScreenSet)
-                    {
-                        lScreens.Add(nRow);
-                    }
-                }
-                if (lScreens.num != 0)
-                {
-                    nScreenIndex = lScreens[rand() % lScreens.num];
-                }
+                nScreenIndex = lScreens[rand() % lScreens.num];
             }
-            if (nScreenIndex != -1)
+        }
+        if (nScreenIndex != -1)
+        {
+            CExoString sImage;
+            pLoading->GetCExoStringEntry(nScreenIndex, LOADSCREEN_IMAGE, &sImage);
+            if (m_hMovieDone == INVALID_HANDLE_VALUE)
             {
-                CExoString sImage;
-                pLoading->GetCExoStringEntry(nScreenIndex, LOADSCREEN_IMAGE, &sImage);
-                if (m_hMovieDone == INVALID_HANDLE_VALUE)
-                {
-                    m_pBackground->SetFillImage(sImage);
-                }
-                m_nScreenIndex = nScreenIndex;
+                m_pBackground->SetFillImage(sImage);
             }
+            m_nScreenIndex = nScreenIndex;
         }
         delete pLoading;
     }
 }
 
-//
-//
-//
 //
 //
 //
