@@ -14,6 +14,7 @@
 #include "ccampaign.h"
 #include "cplayercreature.h"
 #include "ctrigger.h"
+#include "cpanelstylelevelup.h"
 #include "../script/script.h"
 
 // The widest the text of the box may be.

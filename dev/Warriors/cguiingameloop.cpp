@@ -19,6 +19,7 @@
 #include "cplayercreature.h"
 #include "worldtimer.h"
 #include "xbinput.h"
+#include "cflashinggem.h"
 #include "../script/script.h"
 
 // The time one tab takes to scroll to the next, and the mark of a scroll
@@ -79,7 +80,6 @@ static CInGameLoopTab g_TabButtons[INGAMELOOP_NUM_TABS] =
 
 int CPanelInGameLoop::m_iCurrentTab;
 
-//
 //
 //
 //
