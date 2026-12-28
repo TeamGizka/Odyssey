@@ -63,19 +63,19 @@ char* AurTextureFind(char* sName, char* sExtra, int* pTXI, int nNumTXI);
 void AurTextureBindTID(unsigned int nTextureID, bool bCubeMap);
 short AurTextureCalculateHashID(char* sName, short nNumTXI, int* pTXI);
 void InsertionSortTexture(CAurTextureBasic** ppTextures, int nCount);
-
+void AurTextureUpdateCurrentFrame();
 void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare);
 class TextureController;
-
+int AurTextureSizeofDXTXImage(int nWidth, int nHeight, int nBlockSize, int nMipMaps, bool bAlign);
 void AurTextureClearAll();
-
+CAurTextureBasic* BinaryFindTexture(const char* sName);
 void AurTextureFreeAll();
-
+void InsertTexture(CAurTextureBasic* pTexture);
 int AurTextureResetAll();
 void AurTextureSetDynamicMemoryRatio(float fRatio);
 int AurTextureSetMem(int nMem);
 List<int>* AurTextureGetOrdering();
-
+CAurTexture* AurTextureGetImpl(const char* sName, bool bSpecial);
 int AurTextureGetMaxTexID();
 bool AurTextureEnvMapDisabled();
 void AurTextureRefreshAll();

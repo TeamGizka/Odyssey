@@ -72,6 +72,8 @@ public:
                                        float fTimeStep, float fFadeRate);
 
     bool GetAndSetIsChanged();
+    List<PartLight*> GetRenderLights();
+    List<float> GetRenderAlphas();
     Vector GetAmbientLightAtPosition(const Vector& vPosition, BOOL bDynamicOnly);
     void GetDiffuseLightColors(int nLights, Vector* pColors);
     void SetupVertexProgramLightShaderConstants(int nLights, bool bWorldSpace, bool bSkipAmbient);
