@@ -22,6 +22,44 @@ float PartCollision::GetClothRadius() const
 {
     return GetObjectScale() * ((MdlNodeCollision*)m_pNode)->m_fClothRadius;
 }
+
+// PC 0x005E3D80
+BOOL PartCollision::Intersect(PartCollision* pOther, float fRadius, float fOtherRadius)
+{
+    BOOL bResult = FALSE;
+    if (pOther == NULL)
+    {
+        return FALSE;
+    }
+
+    if (m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONSPHERE_ID)
+    {
+        if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONSPHERE_ID)
+            bResult = PartCollisionSphere::IntersectSphereSphere((PartCollisionSphere*)this, fRadius, (PartCollisionSphere*)pOther, fOtherRadius);
+        else if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONCAPSULE_ID)
+            bResult = PartCollisionCapsule::IntersectSphereCapsule((PartCollisionSphere*)this, fRadius, (PartCollisionCapsule*)pOther, fOtherRadius);
+        else if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONLOZENGE_ID)
+            bResult = PartCollisionLozenge::IntersectSphereLozenge((PartCollisionSphere*)this, fRadius, (PartCollisionLozenge*)pOther, fOtherRadius);
+    }
+    else if (m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONCAPSULE_ID)
+    {
+        if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONSPHERE_ID)
+            bResult = PartCollisionCapsule::IntersectSphereCapsule((PartCollisionSphere*)pOther, fOtherRadius, (PartCollisionCapsule*)this, fRadius);
+        else if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONCAPSULE_ID)
+            bResult = PartCollisionCapsule::IntersectCapsuleCapsule((PartCollisionCapsule*)this, fRadius, (PartCollisionCapsule*)pOther, fOtherRadius);
+        else if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONLOZENGE_ID)
+            bResult = PartCollisionLozenge::IntersectCapsuleLozenge((PartCollisionCapsule*)this, fRadius, (PartCollisionLozenge*)pOther, fOtherRadius);
+    }
+    else if (m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONLOZENGE_ID)
+    {
+        if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONSPHERE_ID)
+            bResult = PartCollisionLozenge::IntersectSphereLozenge((PartCollisionSphere*)pOther, fOtherRadius, (PartCollisionLozenge*)this, fRadius);
+        else if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONCAPSULE_ID)
+            bResult = PartCollisionLozenge::IntersectCapsuleLozenge((PartCollisionCapsule*)pOther, fOtherRadius, (PartCollisionLozenge*)this, fRadius);
+    }
+    return bResult;
+}
+
 // PC 0x005E15D0
 bool PartCollision::CollideSphere(const Vector& vCenter, float fRadius) const
 {
@@ -80,6 +118,15 @@ Vector PartCollision::CalculateMedialToMedialIntersectionWithEdge(const Vector& 
     vDirection = vTo - vFrom;
     return fRadius * normalize(vDirection) + vFrom;
 }
+
+// PC 0x005E3F50
+Part* MdlNodeCollisionSphere::InternalCreateInstance()
+{
+    Part* pPart = new PartCollisionSphere(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
 // PC 0x005E1740
 Vector PartCollisionSphere::GetCenter() const
 {
@@ -189,6 +236,15 @@ int PartCollisionSphere::IntersectSphereSphere(PartCollisionSphere* pSphere1, fl
     }
     return bIntersects;
 }
+
+// PC 0x005E3FE0
+Part* MdlNodeCollisionCapsule::InternalCreateInstance()
+{
+    Part* pPart = new PartCollisionCapsule(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
 // PC 0x005E1FE0
 PartCollisionCapsule::PartCollisionCapsule(MdlNode* pNode) : PartCollision(pNode)
 {
@@ -337,6 +393,13 @@ void PartCollisionCapsule::UpdatePos()
     m_vCenter = vStart;
     m_vEnd2 = vEnd;
 }
+
+// PC 0x005E3B60
+Vector* PartCollisionCapsule::GetEnd2()
+{
+    return &m_vEnd2;
+}
+
 // PC 0x005E2B10
 int PartCollisionCapsule::IntersectSphereCapsule(PartCollisionSphere* pSphere, float fSphereRadius,
                                                   PartCollisionCapsule* pCapsule, float fCapsuleRadius)
@@ -380,6 +443,20 @@ int PartCollisionCapsule::IntersectCapsuleCapsule(PartCollisionCapsule* pCapsule
     }
     return bIntersects;
 }
+
+// PC 0x005E4410
+Part* MdlNodeCollisionLozenge::InternalCreateInstance()
+{
+    Part* pPart = new PartCollisionLozenge(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
+// PC 0x005E4080
+PartCollisionLozenge::PartCollisionLozenge(MdlNode* pNode) : PartCollision(pNode)
+{
+}
+
 // PC 0x005E2D00
 void PartCollisionLozenge::ResetDefaultValues()
 {
@@ -426,6 +503,51 @@ void PartCollisionLozenge::GetCollisionBox(Vector& vMinimum, Vector& vMaximum, f
     vMaximum.m_fY = fMaxY + fRadius;
     vMaximum.m_fZ = fMaxZ + fRadius;
 }
+
+// PC 0x005E4100
+bool PartCollisionLozenge::CollideSegment(Vector& vStart, Vector& vEnd, Vector& vPushOut, bool bCharacter) const
+{
+    Vector vClosest1(0.0f, 0.0f, 0.0f);
+    Vector vClosest2(0.0f, 0.0f, 0.0f);
+    float fRadius = bCharacter ? GetRadius() : GetClothRadius();
+    if (DistSegParallelogram(vStart, vEnd, *GetParallelogram(), *GetNormal(), &vClosest1, &vClosest2) <= fRadius * fRadius)
+    {
+        Vector vDirection = vClosest1 - vClosest2;
+        vPushOut = (fRadius * normalize(vDirection)) * COLLISION_PUSH_OUT_SCALE + vClosest2;
+        return true;
+    }
+    return false;
+}
+
+// PC 0x005E4270
+bool PartCollisionLozenge::CollidePoint(Vector& vPoint, Vector& vPushOut) const
+{
+    Vector vClosest(0.0f, 0.0f, 0.0f);
+    float fRadius = GetClothRadius();
+    if (DistPointParallelogram(vPoint, *GetParallelogram(), *GetNormal(), &vClosest) <= fRadius * fRadius)
+    {
+        Vector vDirection = vPoint - vClosest;
+        vPushOut = (fRadius * normalize(vDirection)) * COLLISION_PUSH_OUT_SCALE + vClosest;
+        return true;
+    }
+    return false;
+}
+// PC 0x005E4390
+bool PartCollisionLozenge::CollideSphere(const Vector& vCenter, float fRadius, float fOwnRadius) const
+{
+    fRadius += fOwnRadius;
+    if (DistPointParallelogram(vCenter, *GetParallelogram(), *GetNormal(), 0) <= fRadius * fRadius)
+    {
+        return true;
+    }
+    return false;
+}
+// PC 0x005E43E0
+float PartCollisionLozenge::DistanceToPoint(const Vector& vPoint, float fRadius) const
+{
+    return (float)sqrt(DistPointParallelogram(vPoint, *GetParallelogram(), *GetNormal(), 0)) - fRadius;
+}
+
 // PC 0x005E2F90
 Vector PartCollisionLozenge::NormalAtPoint(const Vector& vPoint) const
 {
@@ -518,11 +640,7 @@ void PartCollisionLozenge::UpdatePos()
     vNewCenter = vSide1 + vCorner;
     m_vMovementDirection = (vNewCenter - vOldCenter) * 0.5f;
 }
-// PC 0x005E3B60
-Vector* PartCollisionCapsule::GetEnd2()
-{
-    return &m_vEnd2;
-}
+
 // PC 0x005E3B60
 const CCdParallelogram* PartCollisionLozenge::GetParallelogram() const
 {
@@ -533,6 +651,7 @@ const Vector* PartCollisionLozenge::GetNormal() const
 {
     return &m_vNormal;
 }
+
 // PC 0x005E3B80
 int PartCollisionLozenge::IntersectSphereLozenge(PartCollisionSphere* pSphere, float fSphereRadius,
                                                   PartCollisionLozenge* pLozenge, float fLozengeRadius)
@@ -576,107 +695,4 @@ int PartCollisionLozenge::IntersectCapsuleLozenge(PartCollisionCapsule* pCapsule
         bIntersects = FALSE;
     }
     return bIntersects;
-}
-// PC 0x005E3D80
-BOOL PartCollision::Intersect(PartCollision* pOther, float fRadius, float fOtherRadius)
-{
-    BOOL bResult = FALSE;
-    if (pOther == NULL)
-    {
-        return FALSE;
-    }
-
-    if (m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONSPHERE_ID)
-    {
-        if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONSPHERE_ID)
-            bResult = PartCollisionSphere::IntersectSphereSphere((PartCollisionSphere*)this, fRadius, (PartCollisionSphere*)pOther, fOtherRadius);
-        else if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONCAPSULE_ID)
-            bResult = PartCollisionCapsule::IntersectSphereCapsule((PartCollisionSphere*)this, fRadius, (PartCollisionCapsule*)pOther, fOtherRadius);
-        else if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONLOZENGE_ID)
-            bResult = PartCollisionLozenge::IntersectSphereLozenge((PartCollisionSphere*)this, fRadius, (PartCollisionLozenge*)pOther, fOtherRadius);
-    }
-    else if (m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONCAPSULE_ID)
-    {
-        if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONSPHERE_ID)
-            bResult = PartCollisionCapsule::IntersectSphereCapsule((PartCollisionSphere*)pOther, fOtherRadius, (PartCollisionCapsule*)this, fRadius);
-        else if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONCAPSULE_ID)
-            bResult = PartCollisionCapsule::IntersectCapsuleCapsule((PartCollisionCapsule*)this, fRadius, (PartCollisionCapsule*)pOther, fOtherRadius);
-        else if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONLOZENGE_ID)
-            bResult = PartCollisionLozenge::IntersectCapsuleLozenge((PartCollisionCapsule*)this, fRadius, (PartCollisionLozenge*)pOther, fOtherRadius);
-    }
-    else if (m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONLOZENGE_ID)
-    {
-        if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONSPHERE_ID)
-            bResult = PartCollisionLozenge::IntersectSphereLozenge((PartCollisionSphere*)pOther, fOtherRadius, (PartCollisionLozenge*)this, fRadius);
-        else if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONCAPSULE_ID)
-            bResult = PartCollisionLozenge::IntersectCapsuleLozenge((PartCollisionCapsule*)pOther, fOtherRadius, (PartCollisionLozenge*)this, fRadius);
-    }
-    return bResult;
-}
-// PC 0x005E3F50
-Part* MdlNodeCollisionSphere::InternalCreateInstance()
-{
-    Part* pPart = new PartCollisionSphere(this);
-    pPart->ResetDefaultValues();
-    return pPart;
-}
-// PC 0x005E3FE0
-Part* MdlNodeCollisionCapsule::InternalCreateInstance()
-{
-    Part* pPart = new PartCollisionCapsule(this);
-    pPart->ResetDefaultValues();
-    return pPart;
-}
-// PC 0x005E4080
-PartCollisionLozenge::PartCollisionLozenge(MdlNode* pNode) : PartCollision(pNode)
-{
-}
-// PC 0x005E4100
-bool PartCollisionLozenge::CollideSegment(Vector& vStart, Vector& vEnd, Vector& vPushOut, bool bCharacter) const
-{
-    Vector vClosest1(0.0f, 0.0f, 0.0f);
-    Vector vClosest2(0.0f, 0.0f, 0.0f);
-    float fRadius = bCharacter ? GetRadius() : GetClothRadius();
-    if (DistSegParallelogram(vStart, vEnd, m_Parallelogram, m_vNormal, &vClosest1, &vClosest2) <= fRadius * fRadius)
-    {
-        Vector vDirection = vClosest1 - vClosest2;
-        vPushOut = (fRadius * normalize(vDirection)) * COLLISION_PUSH_OUT_SCALE + vClosest2;
-        return true;
-    }
-    return false;
-}
-// PC 0x005E4270
-bool PartCollisionLozenge::CollidePoint(Vector& vPoint, Vector& vPushOut) const
-{
-    Vector vClosest(0.0f, 0.0f, 0.0f);
-    float fRadius = GetClothRadius();
-    if (DistPointParallelogram(vPoint, m_Parallelogram, m_vNormal, &vClosest) <= fRadius * fRadius)
-    {
-        Vector vDirection = vPoint - vClosest;
-        vPushOut = (fRadius * normalize(vDirection)) * COLLISION_PUSH_OUT_SCALE + vClosest;
-        return true;
-    }
-    return false;
-}
-// PC 0x005E4390
-bool PartCollisionLozenge::CollideSphere(const Vector& vCenter, float fRadius, float fOwnRadius) const
-{
-    fRadius += fOwnRadius;
-    if (DistPointParallelogram(vCenter, m_Parallelogram, m_vNormal, 0) <= fRadius * fRadius)
-    {
-        return true;
-    }
-    return false;
-}
-// PC 0x005E43E0
-float PartCollisionLozenge::DistanceToPoint(const Vector& vPoint, float fRadius) const
-{
-    return (float)sqrt(DistPointParallelogram(vPoint, m_Parallelogram, m_vNormal, 0)) - fRadius;
-}
-// PC 0x005E4410
-Part* MdlNodeCollisionLozenge::InternalCreateInstance()
-{
-    Part* pPart = new PartCollisionLozenge(this);
-    pPart->ResetDefaultValues();
-    return pPart;
 }

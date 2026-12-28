@@ -10,36 +10,37 @@
 static float s_fGustFrequency = 1.0f;
 static float s_fGustStrength = 1.0f;
 
-// PC 0x005F3130
-void WindManager::SetMaximumDeviation(float fMaximumDeviation, float fVariation)
+static float gustWave(float fSine)
 {
-    m_fMaximumDeviation = fMaximumDeviation;
-    m_fMaximumDeviationVariation = fVariation;
+    double fWave = (fSine + 1.0f) * 0.5f;
+    return (float)fWave;
 }
-// PC 0x005F3150
-void WindManager::fillNoiseField(float fField[16][16])
+
+// PC 0x005F3EF0
+WindManager::WindManager() : m_lstWindyEmitters(0)
 {
-    memset(fField, 0, sizeof(float) * 16 * 16);
-    for (int nBlockSize = 16; nBlockSize >= 1; nBlockSize /= 2)
-    {
-        for (int y = 0, yEnd = nBlockSize; yEnd <= 16;
-             y = yEnd, yEnd += nBlockSize)
-        {
-            for (int x = 0, xEnd = nBlockSize; xEnd <= 16;
-                 x = xEnd, xEnd += nBlockSize)
-            {
-                float fNoise = (rand() % (500 / (16 / nBlockSize))) * 0.001f;
-                for (int yy = y; yy < yEnd; yy++)
-                {
-                    for (int xx = x; xx < xEnd; xx++)
-                    {
-                        fField[yy][xx] += fNoise;
-                    }
-                }
-            }
-        }
-    }
+    m_vGlobalWind = m_vWindVelocity = Vector();
+
+    m_fWindStrength = 0.0f;
+    m_fMaximumDeviation = 0.0f;
+    m_fMaximumDeviationVariation = 0.0f;
+    m_fGustTimer = 0.0f;
+    m_fNoiseTimer = 0.0f;
+    m_fNoiseInterval = 3.0f;
+
+    fillNoiseField(m_fNoiseFields[0]);
+    fillNoiseField(m_fNoiseFields[1]);
+    m_fGustInterpolation = 0.0f;
+    m_fNoiseInterpolation = 0.0f;
+    m_pCurrentNoiseField = m_fNoiseFields[0];
+    m_pNextNoiseField = m_fNoiseFields[1];
+    m_fGustInterval = 2.0f;
 }
+// PC 0x005F4000
+WindManager::~WindManager()
+{
+}
+
 // PC 0x005F3480
 void WindManager::SetGlobalWind(const Vector& vWind)
 {
@@ -53,11 +54,27 @@ void WindManager::SetGlobalWind(const Vector& vWind)
         m_lstWindyEmitters[i]->CalculateRadius();
     }
 }
-static float gustWave(float fSine)
+
+// PC 0x005F3130
+void WindManager::SetMaximumDeviation(float fMaximumDeviation, float fVariation)
 {
-    double fWave = (fSine + 1.0f) * 0.5f;
-    return (float)fWave;
+    m_fMaximumDeviation = fMaximumDeviation;
+    m_fMaximumDeviationVariation = fVariation;
 }
+
+// PC 0x005F3C70
+Vector WindManager::GetGlobalWind(const Vector& vPosition, float fScale)
+{
+    Vector vPointWind = pointSourceWindVector(vPosition);
+    if (m_vGlobalWind.IsZero() && vPointWind.IsZero())
+    {
+        return m_vGlobalWind;
+    }
+    Vector vWind = GetGlobalWindNoPoint(vPosition, fScale, false);
+    vWind += vPointWind;
+    return vWind;
+}
+
 // PC 0x005F3520
 Vector WindManager::GetGlobalWindNoPoint(const Vector& vPosition, float fScale, bool bFlat)
 {
@@ -116,6 +133,13 @@ Vector WindManager::GetGlobalWindNoPoint(const Vector& vPosition, float fScale, 
     vWind.m_fX = fX;
     return vWind;
 }
+
+// PC 0x005F3D70
+Vector WindManager::GetGlobalPointWind(const Vector& vPosition, float)
+{
+    return pointSourceWindVector(vPosition);
+}
+
 // PC 0x005F3860
 Vector WindManager::pointSourceWindVector(const Vector& vPosition)
 {
@@ -149,6 +173,32 @@ Vector WindManager::pointSourceWindVector(const Vector& vPosition)
 
     return vResult;
 }
+
+// PC 0x005F3150
+void WindManager::fillNoiseField(float fField[16][16])
+{
+    memset(fField, 0, sizeof(float) * 16 * 16);
+    for (int nBlockSize = 16; nBlockSize >= 1; nBlockSize /= 2)
+    {
+        for (int y = 0, yEnd = nBlockSize; yEnd <= 16;
+             y = yEnd, yEnd += nBlockSize)
+        {
+            for (int x = 0, xEnd = nBlockSize; xEnd <= 16;
+                 x = xEnd, xEnd += nBlockSize)
+            {
+                float fNoise = (rand() % (500 / (16 / nBlockSize))) * 0.001f;
+                for (int yy = y; yy < yEnd; yy++)
+                {
+                    for (int xx = x; xx < xEnd; xx++)
+                    {
+                        fField[yy][xx] += fNoise;
+                    }
+                }
+            }
+        }
+    }
+}
+
 // PC 0x005F3A50
 void WindManager::updateTimer(float fTime)
 {
@@ -186,23 +236,7 @@ void WindManager::updateTimer(float fTime)
         }
     }
 }
-// PC 0x005F3C70
-Vector WindManager::GetGlobalWind(const Vector& vPosition, float fScale)
-{
-    Vector vPointWind = pointSourceWindVector(vPosition);
-    if (m_vGlobalWind.IsZero() && vPointWind.IsZero())
-    {
-        return m_vGlobalWind;
-    }
-    Vector vWind = GetGlobalWindNoPoint(vPosition, fScale, false);
-    vWind += vPointWind;
-    return vWind;
-}
-// PC 0x005F3D70
-Vector WindManager::GetGlobalPointWind(const Vector& vPosition, float)
-{
-    return pointSourceWindVector(vPosition);
-}
+
 // PC 0x005F3D90
 void WindManager::AddPointSourceWind(const Vector& vPosition, float fParameter0,
                                     float fParameter1, float fParameter2)
@@ -216,28 +250,4 @@ void WindManager::DeregisterWindyEmitter(PartEmitter* pEmitter)
     {
         m_lstWindyEmitters.Remove(pEmitter);
     }
-}
-// PC 0x005F3EF0
-WindManager::WindManager() : m_lstWindyEmitters(0)
-{
-    m_vGlobalWind = m_vWindVelocity = Vector();
-
-    m_fWindStrength = 0.0f;
-    m_fMaximumDeviation = 0.0f;
-    m_fMaximumDeviationVariation = 0.0f;
-    m_fGustTimer = 0.0f;
-    m_fNoiseTimer = 0.0f;
-    m_fNoiseInterval = 3.0f;
-
-    fillNoiseField(m_fNoiseFields[0]);
-    fillNoiseField(m_fNoiseFields[1]);
-    m_fGustInterpolation = 0.0f;
-    m_fNoiseInterpolation = 0.0f;
-    m_pCurrentNoiseField = m_fNoiseFields[0];
-    m_pNextNoiseField = m_fNoiseFields[1];
-    m_fGustInterval = 2.0f;
-}
-// PC 0x005F4000
-WindManager::~WindManager()
-{
 }

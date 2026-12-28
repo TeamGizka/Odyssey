@@ -56,6 +56,76 @@ void PropagateModAlpha(Gob* pSource, Gob* pTarget)
 {
     pTarget->SetModAlpha(pSource->GetModAlpha());
 }
+
+// PC 0x005DEA50
+CAurBehavior::~CAurBehavior()
+{
+    int i;
+    int nCount;
+    SafePointer<CAurObject>* pDependency;
+    nCount = m_lstDependencies.GetSize();
+    for (i = 0; i < nCount; i++)
+    {
+        pDependency = m_lstDependencies.m_pList[i];
+        delete pDependency;
+    }
+    m_lstDependencies.SetSize(0);
+    if (m_pObject != NULL && ((Gob*)m_pObject)->m_pBehavior == this)
+    {
+        ((Gob*)m_pObject)->m_pBehavior = NULL;
+    }
+}
+
+// PC 0x005DDF20
+void CAurBehavior::AddDependency(CAurObject* pObject)
+{
+    SafePointer<CAurObject>* pDependency = new SafePointer<CAurObject>(pObject);
+    List<SafePointer<CAurObject>*>& lstDependencies = m_lstDependencies;
+    lstDependencies.Add(pDependency);
+}
+// PC 0x005DDFE0
+void CAurBehavior::RemoveDependency(CAurObject* pObject)
+{
+    int nIndex;
+    int nCount = m_lstDependencies.GetSize();
+    for (nIndex = 0; nIndex < nCount; ++nIndex)
+    {
+        if (m_lstDependencies.m_pList[nIndex]->m_pObject == pObject)
+        {
+            delete m_lstDependencies.m_pList[nIndex];
+            m_lstDependencies.DelIndex(nIndex);
+            break;
+        }
+    }
+}
+// PC 0x005DE060
+int CAurBehavior::Control(float fTimeStep)
+{
+    SafePointer<CAurObject> pObject(m_pObject);
+    for (int i = m_lstDependencies.GetSize() - 1; i >= 0; i--)
+    {
+        Gob* pDependent = (Gob*)m_lstDependencies.m_pList[i]->m_pObject;
+        if (pDependent)
+        {
+            pDependent->Animate(fTimeStep);
+        }
+        else
+        {
+            delete m_lstDependencies.m_pList[i];
+            m_lstDependencies.DelIndex(i);
+        }
+    }
+    if (!pObject.m_pObject)
+    {
+        return 0;
+    }
+    if (((Gob*)pObject.m_pObject)->GetBehavior(-1) != this)
+    {
+        return 0;
+    }
+    return 1;
+}
+
 // PC 0x005DD9C0
 void CAurBehaviorAttach::AttachCallback(CAurObject* pObject, AuroraEvent nEvent,
                                         void* pData, void* pContext)
@@ -112,6 +182,58 @@ void CAurBehaviorAttach::UpdateGobPosition()
     m_pPart->GetWorld(pGob->m_vPosition, pGob->m_qOrientation);
     pGob->DoIDEvent(AURORA_EVENT_UPDATE_POSITION, 0);
 }
+
+// PC 0x005DEB80
+CAurBehaviorAttach::CAurBehaviorAttach(CAurObject* pObject, CAurObject* pParent,
+                                       CAurPart* pPart, int nPropagateFlags)
+    : CAurBehavior(pObject)
+{
+    AddDependency(pParent);
+    m_pParent = pParent;
+    m_pPart = pPart;
+    m_pCallBack = NULL;
+    m_nReserved1C = 0;
+    m_nDieWithoutParent = 0;
+    Gob* pGob = (Gob*)m_pObject;
+    pGob->SetScene(0, 1, 3);
+    Gob* pParentGob = (Gob*)(CAurObject*)m_pParent;
+    pGob->SetScene(pParentGob->m_pScene, pParentGob->GetSceneBucket(), 3);
+    m_pPart->GetWorld(pGob->m_vPosition, pGob->m_qOrientation);
+    pGob->DoIDEvent(AURORA_EVENT_UPDATE_POSITION, 0);
+    pParentGob->AddAttachment(pGob);
+    if (pParentGob->m_fScale != pGob->m_fScale / pGob->m_fBaseScale)
+    {
+        pGob->SetObjectScale(pParentGob->m_fScale * pGob->m_fBaseScale, false);
+    }
+    m_pCallBack = ((Gob*)(CAurObject*)m_pParent)->RegisterIDCallBack(
+        AttachCallback, AURORA_EVENT_ALL, this, AUR_ATTACH_CALLBACK_DELAY, true);
+    m_nPropagateFlags = nPropagateFlags;
+}
+// PC 0x005DECC0
+CAurBehaviorAttach::~CAurBehaviorAttach()
+{
+    Gob* pParent = (Gob*)m_pParent.m_pObject;
+    if (pParent)
+    {
+        if (m_pObject)
+        {
+            CAurBehaviorAttach* pAttach;
+            if (pParent->m_pBehavior && (pAttach = pParent->m_pBehavior->AsBehaviorAttach()))
+            {
+                if (pAttach->m_pParent != m_pObject)
+                {
+                    pParent->RemoveAttachment((Gob*)m_pObject);
+                }
+            }
+            else
+            {
+                pParent->RemoveAttachment((Gob*)m_pObject);
+            }
+        }
+        pParent->DeregisterIDCallback(m_pCallBack);
+    }
+}
+
 // PC 0x005DDB10
 void CAurBehaviorAttach::Message(char* sMessage)
 {
@@ -120,6 +242,65 @@ void CAurBehaviorAttach::Message(char* sMessage)
         Parse(sMessage + 16, m_nDieWithoutParent);
     }
 }
+
+// PC 0x005DE1B0
+int CAurBehaviorAttach::Control(float fTimeStep)
+{
+    bool bAnimate = true;
+    if (currentscene)
+    {
+        if (!currentscene->IsAnimating())
+        {
+            bAnimate = false;
+        }
+    }
+    Gob* pGob = (Gob*)m_pObject;
+    SafePointer<CAurObject> pObject(m_pObject);
+    if (bAnimate)
+    {
+        if (CAurBehavior::Control(fTimeStep) == 0)
+        {
+            return 0;
+        }
+    }
+    if (((Gob*)pObject.m_pObject)->GetBehavior(-1) != this)
+    {
+        return 1;
+    }
+    if (m_pParent == NULL)
+    {
+        if (m_nDieWithoutParent)
+        {
+            delete m_pObject;
+            return 1;
+        }
+        pGob->SetBehavior(0, true);
+        return 1;
+    }
+    m_pPart->GetWorld(pGob->m_vPosition, pGob->m_qOrientation);
+    return 1;
+}
+
+// PC 0x005DDED0
+void CAurBehaviorAttach::SetScene(int nFlags)
+{
+    Gob* pParent = (Gob*)(CAurObject*)m_pParent;
+    if (pParent != NULL)
+    {
+        Gob* pGob = (Gob*)m_pObject;
+        pGob->SetScene(pParent->m_pScene, pParent->GetSceneBucket(), nFlags);
+    }
+}
+
+// PC 0x005DED70
+CAurBehaviorAttachTranslate::CAurBehaviorAttachTranslate(CAurObject* pObject,
+                                                         CAurObject* pParent,
+                                                         CAurPart* pPart,
+                                                         int nPropagateFlags)
+    : CAurBehaviorAttach(pObject, pParent, pPart, nPropagateFlags)
+{
+}
+
 // PC 0x005DDB50
 void CAurBehaviorAttachTranslate::Message(char* sMessage)
 {
@@ -129,6 +310,36 @@ void CAurBehaviorAttachTranslate::Message(char* sMessage)
         Parse(sMessage + 14, m_vTranslation);
     }
 }
+
+// PC 0x005DE300
+int CAurBehaviorAttachTranslate::Control(float fTimeStep)
+{
+    int nResult = CAurBehaviorAttach::Control(fTimeStep);
+    if (nResult)
+    {
+        if (m_nWorldSpace)
+        {
+            ((Gob*)m_pObject)->SetPosition(((Gob*)m_pObject)->GetPosition() +
+                m_vTranslation);
+        }
+        else
+        {
+            ((Gob*)m_pObject)->SetPosition(((Gob*)m_pObject)->GetPosition() +
+                ((Gob*)m_pObject)->GetOrientation() * m_vTranslation);
+        }
+    }
+    return nResult;
+}
+
+// PC 0x005DEDC0
+CAurBehaviorAttachRotate::CAurBehaviorAttachRotate(CAurObject* pObject,
+                                                   CAurObject* pParent,
+                                                   CAurPart* pPart,
+                                                   int nPropagateFlags)
+    : CAurBehaviorAttach(pObject, pParent, pPart, nPropagateFlags)
+{
+}
+
 // PC 0x005DDBB0
 void CAurBehaviorAttachRotate::Message(char* sMessage)
 {
@@ -138,6 +349,64 @@ void CAurBehaviorAttachRotate::Message(char* sMessage)
         Parse(sMessage + 11, m_vRotation);
     }
 }
+
+// PC 0x005DE4E0
+int CAurBehaviorAttachRotate::Control(float fTimeStep)
+{
+    int nResult = CAurBehaviorAttach::Control(fTimeStep);
+    if (nResult)
+    {
+        ((Gob*)m_pObject)->SetOrientation(((Gob*)m_pObject)->GetOrientation() *
+            YawPitchRoll(m_vRotation.m_fZ, m_vRotation.m_fX, m_vRotation.m_fY));
+    }
+    return nResult;
+}
+
+// PC 0x005DEE10
+CAurBehaviorAttachNoOrientation::CAurBehaviorAttachNoOrientation(
+    CAurObject* pObject, CAurObject* pParent, CAurPart* pPart, int nPropagateFlags)
+    : CAurBehaviorAttach(pObject, pParent, pPart, nPropagateFlags)
+{
+}
+
+// PC 0x005DE5F0
+int CAurBehaviorAttachNoOrientation::Control(float fTimeStep)
+{
+    Quaternion qOrientation = ((Gob*)m_pObject)->GetOrientation();
+    int nResult = CAurBehaviorAttach::Control(fTimeStep);
+    if (nResult)
+    {
+        ((Gob*)m_pObject)->SetOrientation(qOrientation);
+    }
+    return nResult;
+}
+
+// PC 0x005DEE50
+CAurBehaviorCameraFollow::CAurBehaviorCameraFollow(CAurObject* pCamera,
+                                                   CAurObject* pTarget)
+    : CAurBehavior(pCamera)
+{
+    AddDependency(pTarget);
+    m_pTarget = pTarget;
+    m_vPosition = ((Gob*)pTarget)->GetPosition();
+    m_vOffset = Vector(0.0f, 0.0f, 1.0f);
+    m_fSpring = 1.0f;
+    m_fDistance = 8.0f;
+    m_fTurn = m_fYaw = 0.0f;
+    m_fPitch = 45.0f;
+    m_fTilt = 0.0f;
+    m_fSpeed = 0.0f;
+    m_fClampYaw = m_fMinYaw = 0.0f;
+    m_fClampPitch = m_fMinPitch = 0.0f;
+    m_fClampDistance = m_fMinDistance = 0.0f;
+    m_fMaxPitch = m_fMaxYaw = 360.0f;
+    m_fMaxDistance = 10.0f;
+}
+// PC 0x005DEF70
+CAurBehaviorCameraFollow::~CAurBehaviorCameraFollow()
+{
+}
+
 // PC 0x005DDC10
 void CAurBehaviorCameraFollow::Message(char* sMessage)
 {
@@ -210,143 +479,7 @@ void CAurBehaviorCameraFollow::Message(char* sMessage)
         Parse(sMessage + 9, m_fClampDistance);
     }
 }
-// PC 0x005DDED0
-void CAurBehaviorAttach::SetScene(int nFlags)
-{
-    Gob* pParent = (Gob*)(CAurObject*)m_pParent;
-    if (pParent != NULL)
-    {
-        Gob* pGob = (Gob*)m_pObject;
-        pGob->SetScene(pParent->m_pScene, pParent->GetSceneBucket(), nFlags);
-    }
-}
-// PC 0x005DDF20
-void CAurBehavior::AddDependency(CAurObject* pObject)
-{
-    SafePointer<CAurObject>* pDependency = new SafePointer<CAurObject>(pObject);
-    List<SafePointer<CAurObject>*>& lstDependencies = m_lstDependencies;
-    lstDependencies.Add(pDependency);
-}
-// PC 0x005DDFE0
-void CAurBehavior::RemoveDependency(CAurObject* pObject)
-{
-    int nIndex;
-    int nCount = m_lstDependencies.GetSize();
-    for (nIndex = 0; nIndex < nCount; ++nIndex)
-    {
-        if (m_lstDependencies.m_pList[nIndex]->m_pObject == pObject)
-        {
-            delete m_lstDependencies.m_pList[nIndex];
-            m_lstDependencies.DelIndex(nIndex);
-            break;
-        }
-    }
-}
-// PC 0x005DE060
-int CAurBehavior::Control(float fTimeStep)
-{
-    SafePointer<CAurObject> pObject(m_pObject);
-    for (int i = m_lstDependencies.GetSize() - 1; i >= 0; i--)
-    {
-        Gob* pDependent = (Gob*)m_lstDependencies.m_pList[i]->m_pObject;
-        if (pDependent)
-        {
-            pDependent->Animate(fTimeStep);
-        }
-        else
-        {
-            delete m_lstDependencies.m_pList[i];
-            m_lstDependencies.DelIndex(i);
-        }
-    }
-    if (!pObject.m_pObject)
-    {
-        return 0;
-    }
-    if (((Gob*)pObject.m_pObject)->GetBehavior(-1) != this)
-    {
-        return 0;
-    }
-    return 1;
-}
-// PC 0x005DE1B0
-int CAurBehaviorAttach::Control(float fTimeStep)
-{
-    bool bAnimate = true;
-    if (currentscene)
-    {
-        if (!currentscene->IsAnimating())
-        {
-            bAnimate = false;
-        }
-    }
-    Gob* pGob = (Gob*)m_pObject;
-    SafePointer<CAurObject> pObject(m_pObject);
-    if (bAnimate)
-    {
-        if (CAurBehavior::Control(fTimeStep) == 0)
-        {
-            return 0;
-        }
-    }
-    if (((Gob*)pObject.m_pObject)->GetBehavior(-1) != this)
-    {
-        return 1;
-    }
-    if (m_pParent == NULL)
-    {
-        if (m_nDieWithoutParent)
-        {
-            delete m_pObject;
-            return 1;
-        }
-        pGob->SetBehavior(0, true);
-        return 1;
-    }
-    m_pPart->GetWorld(pGob->m_vPosition, pGob->m_qOrientation);
-    return 1;
-}
-// PC 0x005DE300
-int CAurBehaviorAttachTranslate::Control(float fTimeStep)
-{
-    int nResult = CAurBehaviorAttach::Control(fTimeStep);
-    if (nResult)
-    {
-        if (m_nWorldSpace)
-        {
-            ((Gob*)m_pObject)->SetPosition(((Gob*)m_pObject)->GetPosition() +
-                m_vTranslation);
-        }
-        else
-        {
-            ((Gob*)m_pObject)->SetPosition(((Gob*)m_pObject)->GetPosition() +
-                ((Gob*)m_pObject)->GetOrientation() * m_vTranslation);
-        }
-    }
-    return nResult;
-}
-// PC 0x005DE4E0
-int CAurBehaviorAttachRotate::Control(float fTimeStep)
-{
-    int nResult = CAurBehaviorAttach::Control(fTimeStep);
-    if (nResult)
-    {
-        ((Gob*)m_pObject)->SetOrientation(((Gob*)m_pObject)->GetOrientation() *
-            YawPitchRoll(m_vRotation.m_fZ, m_vRotation.m_fX, m_vRotation.m_fY));
-    }
-    return nResult;
-}
-// PC 0x005DE5F0
-int CAurBehaviorAttachNoOrientation::Control(float fTimeStep)
-{
-    Quaternion qOrientation = ((Gob*)m_pObject)->GetOrientation();
-    int nResult = CAurBehaviorAttach::Control(fTimeStep);
-    if (nResult)
-    {
-        ((Gob*)m_pObject)->SetOrientation(qOrientation);
-    }
-    return nResult;
-}
+
 // PC 0x005DE660
 int CAurBehaviorCameraFollow::Control(float fTimeStep)
 {
@@ -396,119 +529,4 @@ int CAurBehaviorCameraFollow::Control(float fTimeStep)
         m_vPosition = vPosition;
     }
     return 1;
-}
-// PC 0x005DEA50
-CAurBehavior::~CAurBehavior()
-{
-    int i;
-    int nCount;
-    SafePointer<CAurObject>* pDependency;
-    nCount = m_lstDependencies.GetSize();
-    for (i = 0; i < nCount; i++)
-    {
-        pDependency = m_lstDependencies.m_pList[i];
-        delete pDependency;
-    }
-    m_lstDependencies.SetSize(0);
-    if (m_pObject != NULL && ((Gob*)m_pObject)->m_pBehavior == this)
-    {
-        ((Gob*)m_pObject)->m_pBehavior = NULL;
-    }
-}
-// PC 0x005DEB80
-CAurBehaviorAttach::CAurBehaviorAttach(CAurObject* pObject, CAurObject* pParent,
-                                       CAurPart* pPart, int nPropagateFlags)
-    : CAurBehavior(pObject)
-{
-    AddDependency(pParent);
-    m_pParent = pParent;
-    m_pPart = pPart;
-    m_pCallBack = NULL;
-    m_nReserved1C = 0;
-    m_nDieWithoutParent = 0;
-    Gob* pGob = (Gob*)m_pObject;
-    pGob->SetScene(0, 1, 3);
-    Gob* pParentGob = (Gob*)(CAurObject*)m_pParent;
-    pGob->SetScene(pParentGob->m_pScene, pParentGob->GetSceneBucket(), 3);
-    m_pPart->GetWorld(pGob->m_vPosition, pGob->m_qOrientation);
-    pGob->DoIDEvent(AURORA_EVENT_UPDATE_POSITION, 0);
-    pParentGob->AddAttachment(pGob);
-    if (pParentGob->m_fScale != pGob->m_fScale / pGob->m_fBaseScale)
-    {
-        pGob->SetObjectScale(pParentGob->m_fScale * pGob->m_fBaseScale, false);
-    }
-    m_pCallBack = ((Gob*)(CAurObject*)m_pParent)->RegisterIDCallBack(
-        AttachCallback, AURORA_EVENT_ALL, this, AUR_ATTACH_CALLBACK_DELAY, true);
-    m_nPropagateFlags = nPropagateFlags;
-}
-// PC 0x005DECC0
-CAurBehaviorAttach::~CAurBehaviorAttach()
-{
-    Gob* pParent = (Gob*)m_pParent.m_pObject;
-    if (pParent)
-    {
-        if (m_pObject)
-        {
-            CAurBehaviorAttach* pAttach;
-            if (pParent->m_pBehavior && (pAttach = pParent->m_pBehavior->AsBehaviorAttach()))
-            {
-                if (pAttach->m_pParent != m_pObject)
-                {
-                    pParent->RemoveAttachment((Gob*)m_pObject);
-                }
-            }
-            else
-            {
-                pParent->RemoveAttachment((Gob*)m_pObject);
-            }
-        }
-        pParent->DeregisterIDCallback(m_pCallBack);
-    }
-}
-// PC 0x005DED70
-CAurBehaviorAttachTranslate::CAurBehaviorAttachTranslate(CAurObject* pObject,
-                                                         CAurObject* pParent,
-                                                         CAurPart* pPart,
-                                                         int nPropagateFlags)
-    : CAurBehaviorAttach(pObject, pParent, pPart, nPropagateFlags)
-{
-}
-// PC 0x005DEDC0
-CAurBehaviorAttachRotate::CAurBehaviorAttachRotate(CAurObject* pObject,
-                                                   CAurObject* pParent,
-                                                   CAurPart* pPart,
-                                                   int nPropagateFlags)
-    : CAurBehaviorAttach(pObject, pParent, pPart, nPropagateFlags)
-{
-}
-// PC 0x005DEE10
-CAurBehaviorAttachNoOrientation::CAurBehaviorAttachNoOrientation(
-    CAurObject* pObject, CAurObject* pParent, CAurPart* pPart, int nPropagateFlags)
-    : CAurBehaviorAttach(pObject, pParent, pPart, nPropagateFlags)
-{
-}
-// PC 0x005DEE50
-CAurBehaviorCameraFollow::CAurBehaviorCameraFollow(CAurObject* pCamera,
-                                                   CAurObject* pTarget)
-    : CAurBehavior(pCamera)
-{
-    AddDependency(pTarget);
-    m_pTarget = pTarget;
-    m_vPosition = ((Gob*)pTarget)->GetPosition();
-    m_vOffset = Vector(0.0f, 0.0f, 1.0f);
-    m_fSpring = 1.0f;
-    m_fDistance = 8.0f;
-    m_fTurn = m_fYaw = 0.0f;
-    m_fPitch = 45.0f;
-    m_fTilt = 0.0f;
-    m_fSpeed = 0.0f;
-    m_fClampYaw = m_fMinYaw = 0.0f;
-    m_fClampPitch = m_fMinPitch = 0.0f;
-    m_fClampDistance = m_fMinDistance = 0.0f;
-    m_fMaxPitch = m_fMaxYaw = 360.0f;
-    m_fMaxDistance = 10.0f;
-}
-// PC 0x005DEF70
-CAurBehaviorCameraFollow::~CAurBehaviorCameraFollow()
-{
 }

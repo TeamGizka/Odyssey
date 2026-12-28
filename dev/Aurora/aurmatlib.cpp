@@ -7,24 +7,10 @@
 
 #define AUR_MATERIAL_ID_NONE 0xFFFFFFFF
 
-// PC 0x005D8230
-int CompareNodeMaterialID(const CNodeMaterial* pFirst, const CNodeMaterial* pSecond)
-{
-    if (pFirst->m_nMaterialID == pSecond->m_nMaterialID && pFirst->m_nMaterialID == AUR_MATERIAL_ID_NONE)
-        return 0;
-    if (pFirst->m_nMaterialID == AUR_MATERIAL_ID_NONE)
-        return -1;
-    if (pSecond->m_nMaterialID == AUR_MATERIAL_ID_NONE)
-        return 1;
-    return pFirst->m_nMaterialID - pSecond->m_nMaterialID;
-}
-
 CAurMaterialLibrary* CAurMaterialLibrary::MaterialLibraryInstance = 0;
 CAurMaterialLibrary* g_pMaterialLibrary = CAurMaterialLibrary::CreateCAurMaterialLibrary();
 
 #define MATERIAL_COMPARE_TOLERANCE 0.0000000025f
-
-bool (*GetLocalBinarizeID)(unsigned int* pID, char* sMaterial);
 
 // PC 0x005D7ED0
 static bool FloatsDiffer(float fFirst, float fSecond)
@@ -123,43 +109,54 @@ int DefaultCompareNodeMaterial(const CNodeMaterial* pFirst, const CNodeMaterial*
     }
 }
 
-// PC 0x005D8270
-CNodeMaterial* CAurMaterialLibrary::LoadLocalASCIIMaterial(char* sName)
+// PC 0x005D8230
+int CompareNodeMaterialID(const CNodeMaterial* pFirst, const CNodeMaterial* pSecond)
 {
-    void* pResource = AurResGet(sName, ".mat", 0, true);
-    if (pResource == NULL)
-        return NULL;
-    CNodeMaterial* pMaterial = new CNodeMaterial;
-    for (;;)
-    {
-        char* pLine = AurResGetNextLine(pResource);
-        if (pLine == NULL)
-        {
-            break;
-        }
-        while (*pLine == ' ' || *pLine == '\t')
-        {
-            ++pLine;
-        }
-        if (*pLine != 0 && *pLine != '#')
-        {
-            char* pEnd = pLine + strlen(pLine) - 1;
-            for (; (ptrdiff_t)pEnd >= (ptrdiff_t)pLine; pEnd--)
-            {
-                if (*pEnd != '\n' && *pEnd != '\r' &&
-                    *pEnd != '\t' && *pEnd != ' ')
-                {
-                    break;
-                }
-                *pEnd = 0;
-            }
-            pMaterial->ParseField(pLine);
-        }
-    }
-    AurResFree(pResource, 0);
-    pMaterial->InitializeTextures();
-    return pMaterial;
+    if (pFirst->m_nMaterialID == pSecond->m_nMaterialID && pFirst->m_nMaterialID == AUR_MATERIAL_ID_NONE)
+        return 0;
+    if (pFirst->m_nMaterialID == AUR_MATERIAL_ID_NONE)
+        return -1;
+    if (pSecond->m_nMaterialID == AUR_MATERIAL_ID_NONE)
+        return 1;
+    return pFirst->m_nMaterialID - pSecond->m_nMaterialID;
 }
+
+// PC 0x005D8990
+CAurMaterialLibrary* CAurMaterialLibrary::CreateCAurMaterialLibrary()
+{
+    if (MaterialLibraryInstance == 0)
+    {
+        MaterialLibraryInstance = new CAurMaterialLibrary;
+    }
+    return MaterialLibraryInstance;
+}
+
+bool (*GetLocalBinarizeID)(unsigned int* pID, char* sMaterial);
+#define REMOVE_MATERIAL(lstMaterials, pMaterial)              \
+    do                                                        \
+    {                                                         \
+        int i = 0;                                            \
+        bool bRemoved = false;                                \
+        for (; !bRemoved && i < (lstMaterials).m_nCount; i++) \
+        {                                                     \
+            if ((lstMaterials)[i] == (pMaterial))             \
+            {                                                 \
+                (lstMaterials).DelIndex(i);                   \
+                bRemoved = true;                              \
+            }                                                 \
+        }                                                     \
+    } while (0)
+
+// PC 0x005D8810
+CAurMaterialLibrary::CAurMaterialLibrary()
+{
+    m_nReserved4 = 0;
+    m_bReserved44 = false;
+    m_nReserved48 = 0;
+    m_bBinarize = false;
+    GetLocalBinarizeID = 0;
+}
+
 // PC 0x005D8390
 int CAurMaterialLibrary::FindMaterial(CNodeMaterial* pMaterial, bool& bFound)
 {
@@ -240,195 +237,7 @@ int CAurMaterialLibrary::FindMaterialByID(CNodeMaterial* pMaterial, bool& bFound
     }
     return nLow;
 }
-// PC 0x005D8500
-CNodeMaterial* CAurMaterialLibrary::Exists(CNodeMaterial* pMaterial)
-{
-    bool bFound = false;
-    bool bInMaterials = false;
-    if (m_lstMaterialsByID.GetSize() > 0 && pMaterial)
-    {
-        int nIndex = FindMaterialByID(pMaterial, bFound, bInMaterials);
-        if (bFound)
-            return !bInMaterials ? m_lstMaterialsByID[nIndex] : m_lstMaterials[nIndex];
-    }
-    return NULL;
-}
-#define REMOVE_MATERIAL(lstMaterials, pMaterial)              \
-    do                                                        \
-    {                                                         \
-        int i = 0;                                            \
-        bool bRemoved = false;                                \
-        for (; !bRemoved && i < (lstMaterials).m_nCount; i++) \
-        {                                                     \
-            if ((lstMaterials)[i] == (pMaterial))             \
-            {                                                 \
-                (lstMaterials).DelIndex(i);                   \
-                bRemoved = true;                              \
-            }                                                 \
-        }                                                     \
-    } while (0)
 
-// PC 0x005D8560
-void CAurMaterialLibrary::Delete(CNodeMaterial* pMaterial)
-{
-    bool bFound = false;
-    bool bInMaterials = false;
-    if (pMaterial == NULL)
-        return;
-    int nIndex = FindMaterialByID(pMaterial, bFound, bInMaterials);
-    if (!bFound)
-        return;
-    CNodeMaterial* pFound = !bInMaterials ? m_lstMaterialsByID[nIndex] : m_lstMaterials[nIndex];
-    if (--pFound->m_nRefCount != 0)
-        return;
-    if (!bInMaterials)
-    {
-        m_lstMaterialsByID.DelIndex(nIndex);
-        nIndex = FindMaterial(pFound, bFound);
-        if (bFound)
-            m_lstMaterials.DelIndex(nIndex);
-    }
-    else
-    {
-        m_lstMaterials.DelIndex(nIndex);
-        REMOVE_MATERIAL(m_lstMaterialsByID, pFound);
-    }
-    REMOVE_MATERIAL(m_lstCustomMaterials, pFound);
-    delete pFound;
-}
-// PC 0x005D8690
-CBaseMaterial* CAurMaterialLibrary::LoadLocalMaterial(char* sName)
-{
-    CNodeMaterial* pMaterial = 0;
-    void* pResource = AurResGet(sName, ".mab", 0, true);
-    if (pResource == NULL)
-        return LoadLocalASCIIMaterial(sName);
-    unsigned char* pData = AurResGetDataBytes(sizeof(unsigned int), pResource);
-    if (pData != NULL)
-    {
-        unsigned int nSize = *(unsigned int*)pData;
-        AurResFreeDataBytes(pResource, pData);
-        if (nSize != sizeof(CNodeMaterial))
-        {
-            char sError[256];
-            safesprintf(sError, 256, "Bad binary material %s.mab.  Size is %d, but engine expects size %d",
-                        sName, nSize, sizeof(CNodeMaterial));
-            AurResFree(pResource, 0);
-            return NULL;
-        }
-        pData = AurResGetDataBytes(sizeof(CNodeMaterial), pResource);
-    }
-    if (pData == NULL)
-    {
-        AurResFree(pResource, 0);
-        return NULL;
-    }
-    unsigned char* pBuffer = new unsigned char[sizeof(CNodeMaterial)];
-    memcpy(pBuffer, pData, sizeof(CNodeMaterial));
-    pMaterial = new CNodeMaterial;
-    memcpy(pMaterial, pBuffer, sizeof(CNodeMaterial));
-    delete[] pBuffer;
-    AurResFreeDataBytes(pResource, pData);
-    AurResFree(pResource, 0);
-    pMaterial->InitializeTextures();
-    return pMaterial;
-}
-
-// PC 0x005D8810
-CAurMaterialLibrary::CAurMaterialLibrary()
-{
-    m_nReserved4 = 0;
-    m_bReserved44 = false;
-    m_nReserved48 = 0;
-    m_bBinarize = false;
-    GetLocalBinarizeID = 0;
-}
-// PC 0x005D8880
-void CAurMaterialLibrary::AddASCIIList()
-{
-    List<CNodeMaterial*>* pList = new List<CNodeMaterial*>;
-    m_lstASCIILists.Add(pList);
-}
-// PC 0x005D8900
-void CAurMaterialLibrary::ClearTempASCIIMaterials()
-{
-    List<CNodeMaterial*>* pList = m_lstASCIILists[m_lstASCIILists.GetSize() - 1];
-    int i = pList->GetSize();
-    while (i > 0)
-    {
-        delete (*pList)[--i];
-    }
-    pList->SetSize(0);
-}
-// PC 0x005D8990
-CAurMaterialLibrary* CAurMaterialLibrary::CreateCAurMaterialLibrary()
-{
-    if (MaterialLibraryInstance == 0)
-    {
-        MaterialLibraryInstance = new CAurMaterialLibrary;
-    }
-    return MaterialLibraryInstance;
-}
-// PC 0x005D8A00
-void CAurMaterialLibrary::RemoveASCIIList()
-{
-    int nLast = m_lstASCIILists.GetSize();
-    ClearTempASCIIMaterials();
-    delete m_lstASCIILists[nLast - 1];
-    m_lstASCIILists.DelIndex(nLast - 1);
-}
-// PC 0x005D8A60
-void CAurMaterialLibrary::AddSorted(CNodeMaterial* pMaterial)
-{
-    int nLow = 0;
-    int nHigh = m_lstMaterials.GetSize() - 1;
-    while (nLow < nHigh)
-    {
-        int nMid = (nLow + nHigh) >> 1;
-        CNodeMaterial* pOther = m_lstMaterials[nMid];
-        if (DefaultCompareNodeMaterial(pMaterial, pOther) < 0)
-            nHigh = nMid - 1;
-        else
-            nLow = nMid + 1;
-    }
-    if (nLow == nHigh)
-    {
-        CNodeMaterial* pOther = m_lstMaterials[nLow];
-        if (DefaultCompareNodeMaterial(pMaterial, pOther) < 0)
-            m_lstMaterials.Insert(pMaterial, nLow);
-        else
-            m_lstMaterials.Insert(pMaterial, nLow + 1);
-    }
-    else
-    {
-        m_lstMaterials.Insert(pMaterial, nLow);
-    }
-}
-// PC 0x005D8B00
-void CAurMaterialLibrary::AddSortedByID(CNodeMaterial* pMaterial)
-{
-    int nLow = 0;
-    int nHigh = m_lstMaterialsByID.GetSize() - 1;
-    while (nLow < nHigh)
-    {
-        int nMid = (nLow + nHigh) >> 1;
-        if (CompareNodeMaterialID(pMaterial, m_lstMaterialsByID[nMid]) < 0)
-            nHigh = nMid - 1;
-        else
-            nLow = nMid + 1;
-    }
-    if (nLow == nHigh)
-    {
-        if (CompareNodeMaterialID(pMaterial, m_lstMaterialsByID[nLow]) < 0)
-            m_lstMaterialsByID.Insert(pMaterial, nLow);
-        else
-            m_lstMaterialsByID.Insert(pMaterial, nLow + 1);
-    }
-    else
-    {
-        m_lstMaterialsByID.Insert(pMaterial, nLow);
-    }
-}
 // PC 0x005D8BC0
 CNodeMaterial* CAurMaterialLibrary::Add(CNodeMaterial* pMaterial)
 {
@@ -578,6 +387,48 @@ CNodeMaterial* CAurMaterialLibrary::AddNewMaterialToBinarize(CNodeMaterial* pMat
     return pExisting;
 }
 
+// PC 0x005D8880
+void CAurMaterialLibrary::AddASCIIList()
+{
+    List<CNodeMaterial*>* pList = new List<CNodeMaterial*>;
+    m_lstASCIILists.Add(pList);
+}
+
+// PC 0x005D8A00
+void CAurMaterialLibrary::RemoveASCIIList()
+{
+    int nLast = m_lstASCIILists.GetSize();
+    ClearTempASCIIMaterials();
+    delete m_lstASCIILists[nLast - 1];
+    m_lstASCIILists.DelIndex(nLast - 1);
+}
+
+// PC 0x005D8900
+void CAurMaterialLibrary::ClearTempASCIIMaterials()
+{
+    List<CNodeMaterial*>* pList = m_lstASCIILists[m_lstASCIILists.GetSize() - 1];
+    int i = pList->GetSize();
+    while (i > 0)
+    {
+        delete (*pList)[--i];
+    }
+    pList->SetSize(0);
+}
+
+// PC 0x005D8500
+CNodeMaterial* CAurMaterialLibrary::Exists(CNodeMaterial* pMaterial)
+{
+    bool bFound = false;
+    bool bInMaterials = false;
+    if (m_lstMaterialsByID.GetSize() > 0 && pMaterial)
+    {
+        int nIndex = FindMaterialByID(pMaterial, bFound, bInMaterials);
+        if (bFound)
+            return !bInMaterials ? m_lstMaterialsByID[nIndex] : m_lstMaterials[nIndex];
+    }
+    return NULL;
+}
+
 // PC 0x005D9140
 CNodeMaterial* CAurMaterialLibrary::GetLocalMaterial(unsigned int nID)
 {
@@ -598,4 +449,162 @@ CNodeMaterial* CAurMaterialLibrary::GetLocalMaterial(unsigned int nID)
     CNodeMaterial* pResult = AddNewMaterialToBinarize(pMaterial);
     m_lstBinarizeMaterials.AddUnique(pResult);
     return pResult;
+}
+
+// PC 0x005D8560
+void CAurMaterialLibrary::Delete(CNodeMaterial* pMaterial)
+{
+    bool bFound = false;
+    bool bInMaterials = false;
+    if (pMaterial == NULL)
+        return;
+    int nIndex = FindMaterialByID(pMaterial, bFound, bInMaterials);
+    if (!bFound)
+        return;
+    CNodeMaterial* pFound = !bInMaterials ? m_lstMaterialsByID[nIndex] : m_lstMaterials[nIndex];
+    if (--pFound->m_nRefCount != 0)
+        return;
+    if (!bInMaterials)
+    {
+        m_lstMaterialsByID.DelIndex(nIndex);
+        nIndex = FindMaterial(pFound, bFound);
+        if (bFound)
+            m_lstMaterials.DelIndex(nIndex);
+    }
+    else
+    {
+        m_lstMaterials.DelIndex(nIndex);
+        REMOVE_MATERIAL(m_lstMaterialsByID, pFound);
+    }
+    REMOVE_MATERIAL(m_lstCustomMaterials, pFound);
+    delete pFound;
+}
+
+// PC 0x005D8A60
+void CAurMaterialLibrary::AddSorted(CNodeMaterial* pMaterial)
+{
+    int nLow = 0;
+    int nHigh = m_lstMaterials.GetSize() - 1;
+    while (nLow < nHigh)
+    {
+        int nMid = (nLow + nHigh) >> 1;
+        CNodeMaterial* pOther = m_lstMaterials[nMid];
+        if (DefaultCompareNodeMaterial(pMaterial, pOther) < 0)
+            nHigh = nMid - 1;
+        else
+            nLow = nMid + 1;
+    }
+    if (nLow == nHigh)
+    {
+        CNodeMaterial* pOther = m_lstMaterials[nLow];
+        if (DefaultCompareNodeMaterial(pMaterial, pOther) < 0)
+            m_lstMaterials.Insert(pMaterial, nLow);
+        else
+            m_lstMaterials.Insert(pMaterial, nLow + 1);
+    }
+    else
+    {
+        m_lstMaterials.Insert(pMaterial, nLow);
+    }
+}
+// PC 0x005D8B00
+void CAurMaterialLibrary::AddSortedByID(CNodeMaterial* pMaterial)
+{
+    int nLow = 0;
+    int nHigh = m_lstMaterialsByID.GetSize() - 1;
+    while (nLow < nHigh)
+    {
+        int nMid = (nLow + nHigh) >> 1;
+        if (CompareNodeMaterialID(pMaterial, m_lstMaterialsByID[nMid]) < 0)
+            nHigh = nMid - 1;
+        else
+            nLow = nMid + 1;
+    }
+    if (nLow == nHigh)
+    {
+        if (CompareNodeMaterialID(pMaterial, m_lstMaterialsByID[nLow]) < 0)
+            m_lstMaterialsByID.Insert(pMaterial, nLow);
+        else
+            m_lstMaterialsByID.Insert(pMaterial, nLow + 1);
+    }
+    else
+    {
+        m_lstMaterialsByID.Insert(pMaterial, nLow);
+    }
+}
+
+// PC 0x005D8690
+CBaseMaterial* CAurMaterialLibrary::LoadLocalMaterial(char* sName)
+{
+    CNodeMaterial* pMaterial = 0;
+    void* pResource = AurResGet(sName, ".mab", 0, true);
+    if (pResource == NULL)
+        return LoadLocalASCIIMaterial(sName);
+    unsigned char* pData = AurResGetDataBytes(sizeof(unsigned int), pResource);
+    if (pData != NULL)
+    {
+        unsigned int nSize = *(unsigned int*)pData;
+        AurResFreeDataBytes(pResource, pData);
+        if (nSize != sizeof(CNodeMaterial))
+        {
+            char sError[256];
+            safesprintf(sError, 256, "Bad binary material %s.mab.  Size is %d, but engine expects size %d",
+                        sName, nSize, sizeof(CNodeMaterial));
+            AurResFree(pResource, 0);
+            return NULL;
+        }
+        pData = AurResGetDataBytes(sizeof(CNodeMaterial), pResource);
+    }
+    if (pData == NULL)
+    {
+        AurResFree(pResource, 0);
+        return NULL;
+    }
+    unsigned char* pBuffer = new unsigned char[sizeof(CNodeMaterial)];
+    memcpy(pBuffer, pData, sizeof(CNodeMaterial));
+    pMaterial = new CNodeMaterial;
+    memcpy(pMaterial, pBuffer, sizeof(CNodeMaterial));
+    delete[] pBuffer;
+    AurResFreeDataBytes(pResource, pData);
+    AurResFree(pResource, 0);
+    pMaterial->InitializeTextures();
+    return pMaterial;
+}
+
+// PC 0x005D8270
+CNodeMaterial* CAurMaterialLibrary::LoadLocalASCIIMaterial(char* sName)
+{
+    void* pResource = AurResGet(sName, ".mat", 0, true);
+    if (pResource == NULL)
+        return NULL;
+    CNodeMaterial* pMaterial = new CNodeMaterial;
+    for (;;)
+    {
+        char* pLine = AurResGetNextLine(pResource);
+        if (pLine == NULL)
+        {
+            break;
+        }
+        while (*pLine == ' ' || *pLine == '\t')
+        {
+            ++pLine;
+        }
+        if (*pLine != 0 && *pLine != '#')
+        {
+            char* pEnd = pLine + strlen(pLine) - 1;
+            for (; (ptrdiff_t)pEnd >= (ptrdiff_t)pLine; pEnd--)
+            {
+                if (*pEnd != '\n' && *pEnd != '\r' &&
+                    *pEnd != '\t' && *pEnd != ' ')
+                {
+                    break;
+                }
+                *pEnd = 0;
+            }
+            pMaterial->ParseField(pLine);
+        }
+    }
+    AurResFree(pResource, 0);
+    pMaterial->InitializeTextures();
+    return pMaterial;
 }

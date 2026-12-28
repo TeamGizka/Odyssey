@@ -7,6 +7,28 @@
 
 MdlNodeTrigger global_nodetrigger("trigger");
 
+// PC 0x00617980
+PartTrigger::PartTrigger(MdlNode* pNode)
+    : Part(pNode), m_lstVertices(0), m_lstHighlightTop(0),
+      m_lstHighlightBottom(0), m_lstHighlightSide(0),
+      m_lstTriangles(0)
+{
+    m_bHighlighted = false;
+    m_bHighlightReverse = false;
+    m_fHighlightColorRed = 1.0f;
+    m_fHighlightColorGreen = 1.0f;
+    m_fHighlightColorBlue = 1.0f;
+    m_fHighlightAlpha = 0.5f;
+    m_bHighlightColor = false;
+    m_fHighlightBlend = 1.0f;
+    m_bAdditiveBlend = false;
+}
+
+// PC 0x00617870
+PartTrigger::~PartTrigger()
+{
+}
+
 // PC 0x00617480
 MdlNodeTrigger::MdlNodeTrigger(char* sName)
     : MdlNode(sName)
@@ -18,11 +40,92 @@ Part* MdlNodeTrigger::InternalCreateInstance()
 {
     return 0;
 }
+
+// PC 0x00618420
+PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
+                                  int nVertices, int bHitCheck, float* pfColor,
+                                  void* pHitData)
+{
+    // [INFERRED] A debug line. The image keeps bHitCheck in memory and reads it there at each use; this compiler
+    // does that only when the address of the parameter goes to a call, and no call is left: the line was one
+    // that the release build compiles out. Its words are not recoverable.
+    AurPrintf("AurPartTriggerCreate() hit check %d (%p)\n", bHitCheck, &bHitCheck);
+    PartTrigger* pTrigger = new PartTrigger(&global_nodetrigger);
+    CHitInfo hitInfo(0, 0);
+    hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
+    hitInfo.SetMaterialRequirement(AURORA_FACE_MATERIAL_CAMERA, false);
+    int i;
+    for (i = 0; i < nVertices; i++)
+    {
+        if (bHitCheck == 0)
+        {
+            Vector vStart = pVertices[i];
+            vStart.m_fZ = TRIGGER_PROJECT_TOP;
+            Vector vEnd = vStart;
+            vEnd.m_fZ = TRIGGER_PROJECT_BOTTOM;
+            hitInfo.ClearOutput();
+            Vector vOffset(TRIGGER_PROJECT_OFFSET, TRIGGER_PROJECT_OFFSET, 0.0f);
+            int nHit = pScene->HitCheck(vStart, vEnd, &pVertices[i], &hitInfo);
+            if (nHit ||
+                pScene->HitCheck(vStart + vOffset, vEnd + vOffset, &pVertices[i], &hitInfo))
+            {
+                pVertices[i].m_fZ += TRIGGER_PROJECT_OFFSET;
+            }
+        }
+        pTrigger->m_lstVertices.Add(pVertices[i]);
+    }
+    pTrigger->m_vMaximum = Vector(-TRIGGER_BOUNDS_LIMIT, -TRIGGER_BOUNDS_LIMIT,
+                                 -TRIGGER_BOUNDS_LIMIT);
+    pTrigger->m_vMinimum = Vector(TRIGGER_BOUNDS_LIMIT, TRIGGER_BOUNDS_LIMIT,
+                                 TRIGGER_BOUNDS_LIMIT);
+    List<Vector>& lstVertices = pTrigger->m_lstVertices;
+    for (i = 0; i < lstVertices.m_nCount; i++)
+    {
+        pTrigger->m_vMinimum = VectorMin(pTrigger->m_vMinimum, lstVertices[i]);
+        pTrigger->m_vMaximum = VectorMax(pTrigger->m_vMaximum, lstVertices[i]);
+    }
+    memcpy(&pTrigger->m_fColorRed, pfColor, 4 * sizeof(float));
+    pTrigger->m_pHitData = pHitData;
+
+    List<int> lstIndices;
+    for (i = 0; i < nVertices; i++)
+    {
+        lstIndices.Add(i);
+    }
+    pTrigger->Decompose(lstIndices);
+    ((Scene*)pScene)->m_pSceneManager->AddStaticPart(pTrigger);
+    return pTrigger;
+}
+
 // PC 0x006174A0
 void AurPartTriggerDelete(CAurScene* pScene, PartTrigger* pTrigger)
 {
     ((Scene*)pScene)->m_pSceneManager->RemoveStaticPart(pTrigger);
 }
+
+// PC 0x00617E00
+void AurPartTriggerSetHighlight(PartTrigger* pTrigger, bool bHighlighted,
+                               float fOffset, bool bReverse)
+{
+    pTrigger->SetHighlighted(bHighlighted, fOffset, bReverse);
+}
+
+// PC 0x00617930
+PartTrigger* AurPartTriggerSetHighlightParams(PartTrigger* pTrigger,
+                                              const Vector& vColor,
+                                              float fAlpha, bool bColor,
+                                              float fBlend, bool bAdditive)
+{
+    pTrigger->m_fHighlightColorRed = vColor.m_fX;
+    pTrigger->m_fHighlightColorGreen = vColor.m_fY;
+    pTrigger->m_fHighlightColorBlue = vColor.m_fZ;
+    pTrigger->m_fHighlightAlpha = fAlpha;
+    pTrigger->m_bHighlightColor = bColor;
+    pTrigger->m_fHighlightBlend = fBlend;
+    pTrigger->m_bAdditiveBlend = bAdditive;
+    return pTrigger;
+}
+
 // PC 0x006174C0
 int PartTrigger::HitCheckGeom(const Vector& vStart, Vector& vEnd,
                               Vector* pHit, CHitInfo* pHitInfo, float fRadius)
@@ -96,41 +199,7 @@ void PartTrigger::Draw(bool bRenderLast)
     D3DRender::Enable(Aurora::ENABLE_LIGHTING);
     D3DRender::Enable(Aurora::ENABLE_TEXTURE_2D);
 }
-// PC 0x00617870
-PartTrigger::~PartTrigger()
-{
-}
-// PC 0x00617930
-PartTrigger* AurPartTriggerSetHighlightParams(PartTrigger* pTrigger,
-                                              const Vector& vColor,
-                                              float fAlpha, bool bColor,
-                                              float fBlend, bool bAdditive)
-{
-    pTrigger->m_fHighlightColorRed = vColor.m_fX;
-    pTrigger->m_fHighlightColorGreen = vColor.m_fY;
-    pTrigger->m_fHighlightColorBlue = vColor.m_fZ;
-    pTrigger->m_fHighlightAlpha = fAlpha;
-    pTrigger->m_bHighlightColor = bColor;
-    pTrigger->m_fHighlightBlend = fBlend;
-    pTrigger->m_bAdditiveBlend = bAdditive;
-    return pTrigger;
-}
-// PC 0x00617980
-PartTrigger::PartTrigger(MdlNode* pNode)
-    : Part(pNode), m_lstVertices(0), m_lstHighlightTop(0),
-      m_lstHighlightBottom(0), m_lstHighlightSide(0),
-      m_lstTriangles(0)
-{
-    m_bHighlighted = false;
-    m_bHighlightReverse = false;
-    m_fHighlightColorRed = 1.0f;
-    m_fHighlightColorGreen = 1.0f;
-    m_fHighlightColorBlue = 1.0f;
-    m_fHighlightAlpha = 0.5f;
-    m_bHighlightColor = false;
-    m_fHighlightBlend = 1.0f;
-    m_bAdditiveBlend = false;
-}
+
 // PC 0x00617AB0
 void PartTrigger::SetHighlighted(bool bHighlighted, float fOffset, bool bReverse)
 {
@@ -167,12 +236,7 @@ void PartTrigger::SetHighlighted(bool bHighlighted, float fOffset, bool bReverse
         m_vMaximum = VectorMax(m_lstHighlightTop);
     }
 }
-// PC 0x00617E00
-void AurPartTriggerSetHighlight(PartTrigger* pTrigger, bool bHighlighted,
-                               float fOffset, bool bReverse)
-{
-    pTrigger->SetHighlighted(bHighlighted, fOffset, bReverse);
-}
+
 // PC 0x00617E20
 void PartTrigger::Decompose(List<int> lstIndices)
 {
@@ -272,59 +336,4 @@ void PartTrigger::Decompose(List<int> lstIndices)
             }
         }
     }
-}
-// PC 0x00618420
-PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
-                                  int nVertices, int bHitCheck, float* pfColor,
-                                  void* pHitData)
-{
-    // [INFERRED] A debug line. The image keeps bHitCheck in memory and reads it there at each use; this compiler
-    // does that only when the address of the parameter goes to a call, and no call is left: the line was one
-    // that the release build compiles out. Its words are not recoverable.
-    AurPrintf("AurPartTriggerCreate() hit check %d (%p)\n", bHitCheck, &bHitCheck);
-    PartTrigger* pTrigger = new PartTrigger(&global_nodetrigger);
-    CHitInfo hitInfo(0, 0);
-    hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
-    hitInfo.SetMaterialRequirement(AURORA_FACE_MATERIAL_CAMERA, false);
-    int i;
-    for (i = 0; i < nVertices; i++)
-    {
-        if (bHitCheck == 0)
-        {
-            Vector vStart = pVertices[i];
-            vStart.m_fZ = TRIGGER_PROJECT_TOP;
-            Vector vEnd = vStart;
-            vEnd.m_fZ = TRIGGER_PROJECT_BOTTOM;
-            hitInfo.ClearOutput();
-            Vector vOffset(TRIGGER_PROJECT_OFFSET, TRIGGER_PROJECT_OFFSET, 0.0f);
-            int nHit = pScene->HitCheck(vStart, vEnd, &pVertices[i], &hitInfo);
-            if (nHit ||
-                pScene->HitCheck(vStart + vOffset, vEnd + vOffset, &pVertices[i], &hitInfo))
-            {
-                pVertices[i].m_fZ += TRIGGER_PROJECT_OFFSET;
-            }
-        }
-        pTrigger->m_lstVertices.Add(pVertices[i]);
-    }
-    pTrigger->m_vMaximum = Vector(-TRIGGER_BOUNDS_LIMIT, -TRIGGER_BOUNDS_LIMIT,
-                                 -TRIGGER_BOUNDS_LIMIT);
-    pTrigger->m_vMinimum = Vector(TRIGGER_BOUNDS_LIMIT, TRIGGER_BOUNDS_LIMIT,
-                                 TRIGGER_BOUNDS_LIMIT);
-    List<Vector>& lstVertices = pTrigger->m_lstVertices;
-    for (i = 0; i < lstVertices.m_nCount; i++)
-    {
-        pTrigger->m_vMinimum = VectorMin(pTrigger->m_vMinimum, lstVertices[i]);
-        pTrigger->m_vMaximum = VectorMax(pTrigger->m_vMaximum, lstVertices[i]);
-    }
-    memcpy(&pTrigger->m_fColorRed, pfColor, 4 * sizeof(float));
-    pTrigger->m_pHitData = pHitData;
-
-    List<int> lstIndices;
-    for (i = 0; i < nVertices; i++)
-    {
-        lstIndices.Add(i);
-    }
-    pTrigger->Decompose(lstIndices);
-    ((Scene*)pScene)->m_pSceneManager->AddStaticPart(pTrigger);
-    return pTrigger;
 }

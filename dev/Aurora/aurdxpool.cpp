@@ -6,229 +6,6 @@
 AurDirectX::RequestPoolManager* AurDirectX::RequestPoolManager::g_pRequestPoolManager = 0;
 List<sPoolLock> g_listPoolLock;
 
-// PC 0x0063CEC0
-IDirect3DVertexBuffer9* AurDirectX::RequestPoolManager::GetPool(unsigned int nPool)
-{
-    if (nPool == AUR_POOL_NONE)
-    {
-        return NULL;
-    }
-    if (nPool & AUR_POOL_VERTEX_FLAG)
-    {
-        return m_ppVertexPools[nPool & ~AUR_POOL_VERTEX_FLAG];
-    }
-    return (IDirect3DVertexBuffer9*)m_ppIndexPools[nPool];
-}
-
-// PC 0x0063CEF0
-bool AurDirectX::RequestPoolManager::ResizePool(unsigned int nPool, unsigned int nSize, IDirect3DDevice9* pDevice)
-{
-    if (nPool == AUR_POOL_NONE)
-    {
-        return true;
-    }
-    if (nPool & AUR_POOL_VERTEX_FLAG)
-    {
-        unsigned int nVertexPool = nPool & ~AUR_POOL_VERTEX_FLAG;
-        IDirect3DVertexBuffer9* pNewBuffer = 0;
-        unsigned int nCopy = m_pnVertexPoolSizes[nVertexPool] < nSize ? m_pnVertexPoolSizes[nVertexPool] : nSize;
-        if (m_ppVertexPools[nVertexPool] != 0)
-        {
-            IDirect3DVertexBuffer9* pOldBuffer = m_ppVertexPools[nVertexPool];
-            D3DVERTEXBUFFER_DESC desc;
-            memset(&desc, 0, sizeof(desc));
-            pOldBuffer->GetDesc(&desc);
-            if (FAILED(pDevice->CreateVertexBuffer(nSize, desc.Usage, desc.FVF, desc.Pool, &pNewBuffer, 0)))
-            {
-                return false;
-            }
-            void* pDest;
-            pNewBuffer->Lock(0, 0, &pDest, 0);
-            memcpy(pDest, m_ppVertexPoolData[nVertexPool], nCopy);
-            pNewBuffer->Unlock();
-            pOldBuffer->Release();
-        }
-        unsigned char* pData = (unsigned char*)_aligned_malloc(nSize, 16);
-        memcpy(pData, m_ppVertexPoolData[nVertexPool], nCopy);
-        _aligned_free(m_ppVertexPoolData[nVertexPool]);
-        m_ppVertexPoolData[nVertexPool] = pData;
-        m_ppVertexPools[nVertexPool] = pNewBuffer;
-        m_pnVertexPoolSizes[nVertexPool] = nSize;
-        return true;
-    }
-    unsigned int nCopy = m_pnIndexPoolSizes[nPool] < nSize ? m_pnIndexPoolSizes[nPool] : nSize;
-    if (m_ppIndexPools[nPool] != 0)
-    {
-        IDirect3DIndexBuffer9* pOldBuffer = m_ppIndexPools[nPool];
-        IDirect3DIndexBuffer9* pNewBuffer;
-        D3DINDEXBUFFER_DESC desc;
-        pOldBuffer->GetDesc(&desc);
-        if (FAILED(pDevice->CreateIndexBuffer(nSize, desc.Usage, D3DFMT_INDEX16, desc.Pool, &pNewBuffer, 0)))
-        {
-            return false;
-        }
-        void* pDest;
-        pNewBuffer->Lock(0, 0, &pDest, 0);
-        memcpy(pDest, m_ppIndexPoolData[nPool], nCopy);
-        pNewBuffer->Unlock();
-        pOldBuffer->Release();
-        m_ppIndexPools[nPool] = pNewBuffer;
-        m_pnIndexPoolSizes[nPool] = nSize;
-    }
-    unsigned short* pData = (unsigned short*)new unsigned char[nSize];
-    memcpy(pData, m_ppIndexPoolData[nPool], nCopy);
-    delete[] m_ppIndexPoolData[nPool];
-    m_ppIndexPoolData[nPool] = pData;
-    return true;
-}
-
-// PC 0x0063D150
-void AurDirectX::RequestPoolManager::ShutdownPool()
-{
-    unsigned int i;
-    for (i = 0; i < m_nMaxVertexPools; i++)
-    {
-        if (m_ppVertexPools[i] != 0)
-        {
-            m_ppVertexPools[i]->Release();
-            m_ppVertexPools[i] = 0;
-        }
-        if (m_ppVertexPoolData[i] != 0)
-        {
-            _aligned_free(m_ppVertexPoolData[i]);
-            m_ppVertexPoolData[i] = 0;
-        }
-    }
-    for (i = 0; i < m_nMaxIndexPools; i++)
-    {
-        if (m_ppIndexPools[i] != 0)
-        {
-            m_ppIndexPools[i]->Release();
-            m_ppIndexPools[i] = 0;
-        }
-        if (m_ppIndexPoolData[i] != 0)
-        {
-            delete[] m_ppIndexPoolData[i];
-            m_ppIndexPoolData[i] = 0;
-        }
-    }
-}
-
-// PC 0x0063D200
-unsigned int AurDirectX::RequestPoolManager::GetPoolSize(unsigned int nPool)
-{
-    if (nPool == AUR_POOL_NONE)
-    {
-        return 0;
-    }
-    if (nPool & AUR_POOL_VERTEX_FLAG)
-    {
-        return m_pnVertexPoolSizes[nPool & ~AUR_POOL_VERTEX_FLAG];
-    }
-    return m_pnIndexPoolSizes[nPool];
-}
-
-// PC 0x0063D230
-void AurDirectX::RequestPoolManager::BackUpBuffers()
-{
-    m_pVertexBufferDescs = new D3DVERTEXBUFFER_DESC[m_nMaxVertexPools];
-    memset(m_pVertexBufferDescs, 0, m_nMaxVertexPools * sizeof(D3DVERTEXBUFFER_DESC));
-    m_pIndexBufferDescs = new D3DINDEXBUFFER_DESC[m_nMaxIndexPools];
-    memset(m_pIndexBufferDescs, 0, m_nMaxIndexPools * sizeof(D3DINDEXBUFFER_DESC));
-    unsigned int i;
-    for (i = 0; i < m_nMaxVertexPools; i++)
-    {
-        if (m_ppVertexPools[i] != 0)
-        {
-            m_ppVertexPools[i]->GetDesc(&m_pVertexBufferDescs[i]);
-            if (m_ppVertexPools[i] != 0)
-            {
-                m_ppVertexPools[i]->Release();
-                m_ppVertexPools[i] = 0;
-            }
-        }
-    }
-    for (i = 0; i < m_nMaxIndexPools; i++)
-    {
-        if (m_ppIndexPools[i] != 0)
-        {
-            m_ppIndexPools[i]->GetDesc(&m_pIndexBufferDescs[i]);
-            if (m_ppIndexPools[i] != 0)
-            {
-                m_ppIndexPools[i]->Release();
-                m_ppIndexPools[i] = 0;
-            }
-        }
-    }
-}
-
-// PC 0x0063D340
-void AurDirectX::RequestPoolManager::RestoreBuffers()
-{
-    IDirect3DDevice9* pDevice = D3DRender::cm_lpd3dDevice;
-    IDirect3DVertexBuffer9* pVertexBuffer;
-    IDirect3DIndexBuffer9* pIndexBuffer;
-    void* pDest;
-    if (m_pVertexBufferDescs != NULL)
-    {
-        unsigned int i;
-        for (i = 0; i < m_nMaxVertexPools; i++)
-        {
-            if (m_pVertexBufferDescs[i].Size > 0)
-            {
-                pDevice->CreateVertexBuffer(m_pnVertexPoolSizes[i], m_pVertexBufferDescs[i].Usage, m_pVertexBufferDescs[i].FVF, m_pVertexBufferDescs[i].Pool, &pVertexBuffer, 0);
-                pVertexBuffer->Lock(0, 0, &pDest, 0);
-                memcpy(pDest, m_ppVertexPoolData[i], m_pnVertexPoolSizes[i]);
-                pVertexBuffer->Unlock();
-                m_ppVertexPools[i] = pVertexBuffer;
-            }
-        }
-        for (i = 0; i < m_nMaxIndexPools; i++)
-        {
-            if (m_pIndexBufferDescs[i].Size > 0)
-            {
-                pDevice->CreateIndexBuffer(m_pnIndexPoolSizes[i], m_pIndexBufferDescs[i].Usage, m_pIndexBufferDescs[i].Format, m_pIndexBufferDescs[i].Pool, &pIndexBuffer, 0);
-                pIndexBuffer->Lock(0, 0, &pDest, 0);
-                memcpy(pDest, m_ppIndexPoolData[i], m_pnIndexPoolSizes[i]);
-                pIndexBuffer->Unlock();
-                m_ppIndexPools[i] = pIndexBuffer;
-            }
-        }
-        if (m_pVertexBufferDescs != NULL)
-        {
-            delete[] m_pVertexBufferDescs;
-            m_pVertexBufferDescs = NULL;
-        }
-        if (m_pIndexBufferDescs != NULL)
-        {
-            delete[] m_pIndexBufferDescs;
-            m_pIndexBufferDescs = NULL;
-        }
-    }
-}
-
-// PC 0x0063D4D0
-void AurDirectX::RequestPoolManager::FindMinMaxIndex(unsigned int nPool)
-{
-    unsigned short* pIndices = m_ppIndexPoolData[nPool];
-    unsigned short nMaxIndex = 0;
-    unsigned short nMinIndex = 0xFFFF;
-    unsigned int nIndices = m_pnIndexPoolSizes[nPool] / sizeof(unsigned short);
-    for (unsigned int i = 0; i < nIndices; i++)
-    {
-        if (nMinIndex > pIndices[i])
-        {
-            nMinIndex = pIndices[i];
-        }
-        if (nMaxIndex < pIndices[i])
-        {
-            nMaxIndex = pIndices[i];
-        }
-    }
-    m_pnMinIndex[nPool] = nMinIndex;
-    m_pnNumVertices[nPool] = nMaxIndex - nMinIndex + 1;
-}
-
 static int FindPoolLock(unsigned int nPool)
 {
     for (int i = 0; i < g_listPoolLock.GetSize(); i++)
@@ -240,45 +17,6 @@ static int FindPoolLock(unsigned int nPool)
     }
     return -1;
 }
-// PC 0x0063D620
-void AurDirectX::RequestPoolManager::UnlockPool(unsigned int nPool)
-{
-    int nLock = FindPoolLock(nPool);
-    if (nPool != AUR_POOL_NONE && nLock >= 0)
-    {
-        sPoolLock& lock = g_listPoolLock[nLock];
-        if (!(lock.m_nFlags & D3DLOCK_READONLY))
-        {
-            if (nPool & AUR_POOL_VERTEX_FLAG)
-            {
-                void* pData;
-                unsigned int nVertexPool = nPool & ~AUR_POOL_VERTEX_FLAG;
-                m_ppVertexPools[nVertexPool]->Lock(lock.m_nOffset, lock.m_nSize, &pData, lock.m_nFlags);
-                memcpy(pData, m_ppVertexPoolData[nVertexPool] + lock.m_nOffset, lock.m_nSize);
-                m_ppVertexPools[nVertexPool]->Unlock();
-            }
-            else
-            {
-                void* pData;
-                m_ppIndexPools[nPool]->Lock(lock.m_nOffset, lock.m_nSize, &pData, lock.m_nFlags);
-                memcpy(pData, (unsigned char*)m_ppIndexPoolData[nPool] + lock.m_nOffset, lock.m_nSize);
-                m_ppIndexPools[nPool]->Unlock();
-                FindMinMaxIndex(nPool);
-            }
-        }
-        g_listPoolLock.DelIndex(nLock);
-    }
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0063D780
 AurDirectX::RequestPoolManager::RequestPoolManager()
@@ -573,6 +311,20 @@ void* AurDirectX::RequestPoolManager::LockPool(unsigned int nPool, unsigned int 
     return (unsigned char*)m_ppIndexPoolData[nPool] + nOffset;
 }
 
+// PC 0x0063CEC0
+IDirect3DVertexBuffer9* AurDirectX::RequestPoolManager::GetPool(unsigned int nPool)
+{
+    if (nPool == AUR_POOL_NONE)
+    {
+        return NULL;
+    }
+    if (nPool & AUR_POOL_VERTEX_FLAG)
+    {
+        return m_ppVertexPools[nPool & ~AUR_POOL_VERTEX_FLAG];
+    }
+    return (IDirect3DVertexBuffer9*)m_ppIndexPools[nPool];
+}
+
 // PC 0x0063E280
 void AurDirectX::RequestPoolManager::DeletePool(unsigned int nPool)
 {
@@ -634,4 +386,243 @@ void AurDirectX::RequestPoolManager::DeletePool(unsigned int nPool)
         m_pnIndexPoolSizes[nPool] = 0;
         m_lstFreeIndexPools.Add(nPool);
     }
+}
+
+// PC 0x0063D620
+void AurDirectX::RequestPoolManager::UnlockPool(unsigned int nPool)
+{
+    int nLock = FindPoolLock(nPool);
+    if (nPool != AUR_POOL_NONE && nLock >= 0)
+    {
+        sPoolLock& lock = g_listPoolLock[nLock];
+        if (!(lock.m_nFlags & D3DLOCK_READONLY))
+        {
+            if (nPool & AUR_POOL_VERTEX_FLAG)
+            {
+                void* pData;
+                unsigned int nVertexPool = nPool & ~AUR_POOL_VERTEX_FLAG;
+                m_ppVertexPools[nVertexPool]->Lock(lock.m_nOffset, lock.m_nSize, &pData, lock.m_nFlags);
+                memcpy(pData, m_ppVertexPoolData[nVertexPool] + lock.m_nOffset, lock.m_nSize);
+                m_ppVertexPools[nVertexPool]->Unlock();
+            }
+            else
+            {
+                void* pData;
+                m_ppIndexPools[nPool]->Lock(lock.m_nOffset, lock.m_nSize, &pData, lock.m_nFlags);
+                memcpy(pData, (unsigned char*)m_ppIndexPoolData[nPool] + lock.m_nOffset, lock.m_nSize);
+                m_ppIndexPools[nPool]->Unlock();
+                FindMinMaxIndex(nPool);
+            }
+        }
+        g_listPoolLock.DelIndex(nLock);
+    }
+}
+
+// PC 0x0063CEF0
+bool AurDirectX::RequestPoolManager::ResizePool(unsigned int nPool, unsigned int nSize, IDirect3DDevice9* pDevice)
+{
+    if (nPool == AUR_POOL_NONE)
+    {
+        return true;
+    }
+    if (nPool & AUR_POOL_VERTEX_FLAG)
+    {
+        unsigned int nVertexPool = nPool & ~AUR_POOL_VERTEX_FLAG;
+        IDirect3DVertexBuffer9* pNewBuffer = 0;
+        unsigned int nCopy = m_pnVertexPoolSizes[nVertexPool] < nSize ? m_pnVertexPoolSizes[nVertexPool] : nSize;
+        if (m_ppVertexPools[nVertexPool] != 0)
+        {
+            IDirect3DVertexBuffer9* pOldBuffer = m_ppVertexPools[nVertexPool];
+            D3DVERTEXBUFFER_DESC desc;
+            memset(&desc, 0, sizeof(desc));
+            pOldBuffer->GetDesc(&desc);
+            if (FAILED(pDevice->CreateVertexBuffer(nSize, desc.Usage, desc.FVF, desc.Pool, &pNewBuffer, 0)))
+            {
+                return false;
+            }
+            void* pDest;
+            pNewBuffer->Lock(0, 0, &pDest, 0);
+            memcpy(pDest, m_ppVertexPoolData[nVertexPool], nCopy);
+            pNewBuffer->Unlock();
+            pOldBuffer->Release();
+        }
+        unsigned char* pData = (unsigned char*)_aligned_malloc(nSize, 16);
+        memcpy(pData, m_ppVertexPoolData[nVertexPool], nCopy);
+        _aligned_free(m_ppVertexPoolData[nVertexPool]);
+        m_ppVertexPoolData[nVertexPool] = pData;
+        m_ppVertexPools[nVertexPool] = pNewBuffer;
+        m_pnVertexPoolSizes[nVertexPool] = nSize;
+        return true;
+    }
+    unsigned int nCopy = m_pnIndexPoolSizes[nPool] < nSize ? m_pnIndexPoolSizes[nPool] : nSize;
+    if (m_ppIndexPools[nPool] != 0)
+    {
+        IDirect3DIndexBuffer9* pOldBuffer = m_ppIndexPools[nPool];
+        IDirect3DIndexBuffer9* pNewBuffer;
+        D3DINDEXBUFFER_DESC desc;
+        pOldBuffer->GetDesc(&desc);
+        if (FAILED(pDevice->CreateIndexBuffer(nSize, desc.Usage, D3DFMT_INDEX16, desc.Pool, &pNewBuffer, 0)))
+        {
+            return false;
+        }
+        void* pDest;
+        pNewBuffer->Lock(0, 0, &pDest, 0);
+        memcpy(pDest, m_ppIndexPoolData[nPool], nCopy);
+        pNewBuffer->Unlock();
+        pOldBuffer->Release();
+        m_ppIndexPools[nPool] = pNewBuffer;
+        m_pnIndexPoolSizes[nPool] = nSize;
+    }
+    unsigned short* pData = (unsigned short*)new unsigned char[nSize];
+    memcpy(pData, m_ppIndexPoolData[nPool], nCopy);
+    delete[] m_ppIndexPoolData[nPool];
+    m_ppIndexPoolData[nPool] = pData;
+    return true;
+}
+
+// PC 0x0063D150
+void AurDirectX::RequestPoolManager::ShutdownPool()
+{
+    unsigned int i;
+    for (i = 0; i < m_nMaxVertexPools; i++)
+    {
+        if (m_ppVertexPools[i] != 0)
+        {
+            m_ppVertexPools[i]->Release();
+            m_ppVertexPools[i] = 0;
+        }
+        if (m_ppVertexPoolData[i] != 0)
+        {
+            _aligned_free(m_ppVertexPoolData[i]);
+            m_ppVertexPoolData[i] = 0;
+        }
+    }
+    for (i = 0; i < m_nMaxIndexPools; i++)
+    {
+        if (m_ppIndexPools[i] != 0)
+        {
+            m_ppIndexPools[i]->Release();
+            m_ppIndexPools[i] = 0;
+        }
+        if (m_ppIndexPoolData[i] != 0)
+        {
+            delete[] m_ppIndexPoolData[i];
+            m_ppIndexPoolData[i] = 0;
+        }
+    }
+}
+
+// PC 0x0063D200
+unsigned int AurDirectX::RequestPoolManager::GetPoolSize(unsigned int nPool)
+{
+    if (nPool == AUR_POOL_NONE)
+    {
+        return 0;
+    }
+    if (nPool & AUR_POOL_VERTEX_FLAG)
+    {
+        return m_pnVertexPoolSizes[nPool & ~AUR_POOL_VERTEX_FLAG];
+    }
+    return m_pnIndexPoolSizes[nPool];
+}
+
+// PC 0x0063D230
+void AurDirectX::RequestPoolManager::BackUpBuffers()
+{
+    m_pVertexBufferDescs = new D3DVERTEXBUFFER_DESC[m_nMaxVertexPools];
+    memset(m_pVertexBufferDescs, 0, m_nMaxVertexPools * sizeof(D3DVERTEXBUFFER_DESC));
+    m_pIndexBufferDescs = new D3DINDEXBUFFER_DESC[m_nMaxIndexPools];
+    memset(m_pIndexBufferDescs, 0, m_nMaxIndexPools * sizeof(D3DINDEXBUFFER_DESC));
+    unsigned int i;
+    for (i = 0; i < m_nMaxVertexPools; i++)
+    {
+        if (m_ppVertexPools[i] != 0)
+        {
+            m_ppVertexPools[i]->GetDesc(&m_pVertexBufferDescs[i]);
+            if (m_ppVertexPools[i] != 0)
+            {
+                m_ppVertexPools[i]->Release();
+                m_ppVertexPools[i] = 0;
+            }
+        }
+    }
+    for (i = 0; i < m_nMaxIndexPools; i++)
+    {
+        if (m_ppIndexPools[i] != 0)
+        {
+            m_ppIndexPools[i]->GetDesc(&m_pIndexBufferDescs[i]);
+            if (m_ppIndexPools[i] != 0)
+            {
+                m_ppIndexPools[i]->Release();
+                m_ppIndexPools[i] = 0;
+            }
+        }
+    }
+}
+
+// PC 0x0063D340
+void AurDirectX::RequestPoolManager::RestoreBuffers()
+{
+    IDirect3DDevice9* pDevice = D3DRender::cm_lpd3dDevice;
+    IDirect3DVertexBuffer9* pVertexBuffer;
+    IDirect3DIndexBuffer9* pIndexBuffer;
+    void* pDest;
+    if (m_pVertexBufferDescs != NULL)
+    {
+        unsigned int i;
+        for (i = 0; i < m_nMaxVertexPools; i++)
+        {
+            if (m_pVertexBufferDescs[i].Size > 0)
+            {
+                pDevice->CreateVertexBuffer(m_pnVertexPoolSizes[i], m_pVertexBufferDescs[i].Usage, m_pVertexBufferDescs[i].FVF, m_pVertexBufferDescs[i].Pool, &pVertexBuffer, 0);
+                pVertexBuffer->Lock(0, 0, &pDest, 0);
+                memcpy(pDest, m_ppVertexPoolData[i], m_pnVertexPoolSizes[i]);
+                pVertexBuffer->Unlock();
+                m_ppVertexPools[i] = pVertexBuffer;
+            }
+        }
+        for (i = 0; i < m_nMaxIndexPools; i++)
+        {
+            if (m_pIndexBufferDescs[i].Size > 0)
+            {
+                pDevice->CreateIndexBuffer(m_pnIndexPoolSizes[i], m_pIndexBufferDescs[i].Usage, m_pIndexBufferDescs[i].Format, m_pIndexBufferDescs[i].Pool, &pIndexBuffer, 0);
+                pIndexBuffer->Lock(0, 0, &pDest, 0);
+                memcpy(pDest, m_ppIndexPoolData[i], m_pnIndexPoolSizes[i]);
+                pIndexBuffer->Unlock();
+                m_ppIndexPools[i] = pIndexBuffer;
+            }
+        }
+        if (m_pVertexBufferDescs != NULL)
+        {
+            delete[] m_pVertexBufferDescs;
+            m_pVertexBufferDescs = NULL;
+        }
+        if (m_pIndexBufferDescs != NULL)
+        {
+            delete[] m_pIndexBufferDescs;
+            m_pIndexBufferDescs = NULL;
+        }
+    }
+}
+
+// PC 0x0063D4D0
+void AurDirectX::RequestPoolManager::FindMinMaxIndex(unsigned int nPool)
+{
+    unsigned short* pIndices = m_ppIndexPoolData[nPool];
+    unsigned short nMaxIndex = 0;
+    unsigned short nMinIndex = 0xFFFF;
+    unsigned int nIndices = m_pnIndexPoolSizes[nPool] / sizeof(unsigned short);
+    for (unsigned int i = 0; i < nIndices; i++)
+    {
+        if (nMinIndex > pIndices[i])
+        {
+            nMinIndex = pIndices[i];
+        }
+        if (nMaxIndex < pIndices[i])
+        {
+            nMaxIndex = pIndices[i];
+        }
+    }
+    m_pnMinIndex[nPool] = nMinIndex;
+    m_pnNumVertices[nPool] = nMaxIndex - nMinIndex + 1;
 }

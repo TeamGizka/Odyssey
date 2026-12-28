@@ -78,6 +78,12 @@ static float GetViewportAlpha()
     return fAlpha;
 }
 
+// PC 0x005DBEC0
+void AurFinishGuiStringAsynchReads()
+{
+    CAurGUIStringInternal::ForceAsynchReadsToFinish();
+}
+
 // PC 0x005DA240
 void AurGUIPerFrameSetup()
 {
@@ -242,6 +248,35 @@ void CAurGUIStringInternal::CleanFontManager()
         FreeCriticalSection(&g_csForceLoad);
 }
 
+// PC 0x005DCBD0
+CAurGUIStringInternal::CAurGUIStringInternal(char* sString, char* sFont, Vector vColor)
+{
+    if (sFont == NULL)
+    {
+        m_nFont = -1;
+    }
+    else
+    {
+        m_nFont = m_cCacheFontManager->LoadFont(sFont);
+    }
+
+    m_nStringSize = MultiByteToWideChar(CP_UTF8, 0, sString, -1, m_sString, 0);
+    m_sString = new wchar_t[m_nStringSize];
+    MultiByteToWideChar(CP_UTF8, 0, sString, -1, m_sString, m_nStringSize);
+    m_sString[m_nStringSize - 1] = 0;
+    m_vColor = vColor;
+    m_nCursorIndex = -1;
+    m_nAlignmentBits = ALIGNMENT_LEFT | ALIGNMENT_TOP;
+    m_nPositionX = 0;
+    m_nPositionY = 0;
+    m_nWidth = 0;
+    m_nHeight = 0;
+    m_fFontScale = LTI_GetFontScale();
+    m_cCacheFontManager->CreateInstance(m_nFont);
+    m_lstLineWidth.m_nCount = 0;
+    m_lstLineLength.m_nCount = 0;
+}
+
 // PC 0x005DAA10
 void CAurGUIStringInternal::ForceAsynchReadsToFinish()
 {
@@ -264,6 +299,17 @@ void CAurGUIStringInternal::ForceAsynchReadsToFinish()
     }
 
     UnlockCriticalSection(&g_csForceLoad);
+}
+
+// PC 0x005DBED0
+CAurGUIStringInternal::~CAurGUIStringInternal()
+{
+    delete[] m_sString;
+    m_sString = 0;
+    m_nPositionX = 0;
+    m_nPositionY = 0;
+    m_nWidth = 0;
+    m_nHeight = 0;
 }
 
 // PC 0x005DAAB0
@@ -387,6 +433,377 @@ bool CAurGUIStringInternal::ForceLoad()
     return bLoaded;
 }
 
+// PC 0x005DCD10
+void CAurGUIStringInternal::WrapStrings(int nWidth)
+{
+    if (m_nPositionX != 0 || m_nWidth != 0)
+    {
+        if (m_sString && *m_sString)
+        {
+            wchar_t* pChar = m_sString;
+            CharPair cPair;
+            m_lstLineWidth.m_nCount = 0;
+            m_lstLineLength.m_nCount = 0;
+            if (ForceLoad())
+            {
+                CMetaFont* pMetaFont = m_cCacheFontManager->GetMetaFont(m_nFont);
+                CFontCache* pFontCache = m_cCacheFontManager->GetFontCache(m_nFont);
+                int nLastBreak = 0;
+                int nIndex = 0;
+                float fLineWidth = 0.0f;
+                float fCharWidth = 0.0f;
+                float fWordWidth = 0.0f;
+                float fMaxWidth = 0.0f;
+                int nWrapWidth = nWidth < 0 ? m_nWidth : nWidth;
+                float fWidth = (float)nWrapWidth;
+                float fHeight = pMetaFont->GetHeight();
+                m_lstLineLength.Add(0);
+                while (pChar)
+                {
+                    if (*pChar == 0)
+                        break;
+
+                    cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
+                    cPair.m_wChar = *pChar;
+                    CharInfo* pInfo = pFontCache->GetChar(cPair);
+                    if (pInfo == NULL || pInfo->m_nCacheState == 0xFF)
+                        return;
+
+                    float fFontScale;
+                    if (!pMetaFont->IsEaChar(cPair.m_wChar))
+                        fFontScale = pMetaFont->m_fScale;
+                    else
+                        fFontScale = pMetaFont->m_fEaScale;
+                    int nABCWidth = pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC;
+                    fCharWidth = nABCWidth * m_fFontScale * fFontScale;
+                    if (fCharWidth == 0.0f)
+                        fCharWidth = fHeight * 0.5f;
+
+                    BOOL bNewLine = *pChar == L'\n';
+                    if (bNewLine ||
+                        WordWrap_CanBreakLineAt(pChar, m_sString + m_lstLineLength[m_lstLineLength.m_nCount - 1]))
+                    {
+                        nLastBreak = nIndex;
+                        fWordWidth = 0.0f;
+                        if (bNewLine && pChar[1] == 0)
+                            break;
+                    }
+
+                    if (fLineWidth + fCharWidth >= fWidth - 6.0f || bNewLine)
+                    {
+                        if (nLastBreak == 0)
+                        {
+                            m_lstLineLength.Add(nIndex + bNewLine);
+                            m_lstLineWidth.Add((int)fLineWidth);
+                            fWordWidth = 0.0f;
+                            nLastBreak = nIndex;
+                        }
+                        else
+                        {
+                            wchar_t wBreak = m_sString[nLastBreak];
+                            if (wBreak == L'\t' || wBreak == L'\r' || wBreak == L' ' || wBreak == 0x3000)
+                                m_lstLineLength.Add(nLastBreak + 1);
+                            else
+                                m_lstLineLength.Add(nLastBreak);
+                            m_lstLineWidth.Add((int)(fLineWidth - fWordWidth));
+                            nLastBreak = 0;
+                        }
+                        if (fLineWidth > fMaxWidth)
+                            fMaxWidth = fLineWidth;
+                        fLineWidth = fWordWidth;
+
+                        int nSkipped = 0;
+                        do
+                        {
+                            wchar_t wSpace = *pChar;
+                            if (wSpace != L'\t' && wSpace != L'\r' && wSpace != L' ' && wSpace != 0x3000)
+                                break;
+                            pChar++;
+                            nSkipped++;
+                        } while (pChar);
+                        if (nSkipped > 0)
+                        {
+                            nIndex += nSkipped - 1;
+                            pChar--;
+                        }
+                    }
+
+                    fLineWidth += fCharWidth;
+                    fWordWidth += fCharWidth;
+                    if (!pChar)
+                        break;
+                    pChar++;
+                    nIndex++;
+                }
+
+                int nLineWidth = (int)fLineWidth;
+                m_lstLineWidth.Add(nLineWidth);
+            }
+        }
+    }
+}
+
+// PC 0x005DD130
+int CAurGUIStringInternal::GetIdealPixelHeight(int nWidth)
+{
+    if (nWidth == -1)
+    {
+        if (m_lstLineLength.m_nCount)
+            return m_lstLineLength.m_nCount * (int)(float)GetFontPixelHeight();
+
+        List<int> lstLineWidth(m_lstLineWidth);
+        List<int> lstLineLength(m_lstLineLength);
+        WrapStrings(-1);
+        short nLines = (short)m_lstLineLength.m_nCount;
+        m_lstLineLength = lstLineLength;
+        m_lstLineWidth = lstLineWidth;
+        return nLines * (int)(float)GetFontPixelHeight();
+    }
+
+    List<int> lstLineWidth(m_lstLineWidth);
+    List<int> lstLineLength(m_lstLineLength);
+    WrapStrings(nWidth);
+    short nLines = (short)m_lstLineLength.m_nCount;
+    m_lstLineLength = lstLineLength;
+    m_lstLineWidth = lstLineWidth;
+    return nLines * (int)(float)GetFontPixelHeight();
+}
+
+// PC 0x005DD300
+int CAurGUIStringInternal::GetIdealPixelWidth(int nLines)
+{
+    CMetaFont* pMetaFont = m_cCacheFontManager->GetMetaFont(m_nFont);
+    CFontCache* pFontCache = m_cCacheFontManager->GetFontCache(m_nFont);
+    int nWidth = 0;
+    if (!ForceLoad())
+    {
+        return nWidth;
+    }
+    float fTotalWidth = 0.0f;
+    wchar_t* pChar;
+    CharPair cPair;
+    pChar = m_sString;
+        while (*pChar)
+    {
+        cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
+        cPair.m_wChar = *pChar;
+        float fFontScale = !pMetaFont->IsEaChar(cPair.m_wChar) ? pMetaFont->m_fScale : pMetaFont->m_fEaScale;
+        CharInfo* pInfo = pFontCache->GetChar(cPair);
+        if (*pChar != L'\n' && pInfo)
+            fTotalWidth += fFontScale * ((pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * m_fFontScale);
+            pChar++;
+    }
+
+    int nTotalWidth = (int)ceil(fTotalWidth);
+    nWidth = (int)ceil((nTotalWidth + 1.0f) / nLines);
+    if (nWidth < 30)
+        nWidth = 30;
+
+    List<int> lstLineWidth(m_lstLineWidth);
+    List<int> lstLineLength(m_lstLineLength);
+    WrapStrings(nWidth);
+    if (m_lstLineLength.m_nCount > nLines)
+    {
+        pChar = m_sString;
+        for (int i = 0; i < m_lstLineLength.m_nCount - 1; i++)
+        {
+            if (m_lstLineLength[i] > 0)
+            {
+                if (i == 0)
+                    pChar += m_lstLineLength[i];
+                else
+                    pChar += m_lstLineLength[i] - m_lstLineLength[i - 1];
+            }
+            else
+            {
+                pChar += -m_lstLineLength[i];
+            }
+        }
+
+        float fRestWidth = 0.0f;
+        for (; *pChar; pChar++)
+        {
+            cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
+            cPair.m_wChar = *pChar;
+            float fFontScale = !pMetaFont->IsEaChar(cPair.m_wChar) ? pMetaFont->m_fScale : pMetaFont->m_fEaScale;
+            CharInfo* pInfo = pFontCache->GetChar(cPair);
+            fRestWidth += fFontScale * ((pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * m_fFontScale);
+        }
+
+        int nRestWidth = (int)ceil(fRestWidth);
+        if (nRestWidth < 5)
+        {
+            nWidth += nRestWidth;
+        }
+        else
+        {
+            int nHigh = nRestWidth + nWidth + 5;
+            int nLow = nWidth;
+            while (true)
+            {
+                int nTry = (nLow + 1 + nHigh) / 2;
+                WrapStrings(nTry);
+                if (m_lstLineLength.m_nCount > nLines)
+                {
+                    nLow = nTry;
+                }
+                else
+                {
+                    if (nTry - (nLow + 1) <= 5)
+                    {
+                        nWidth = nTry;
+                        break;
+                    }
+                    nHigh = nTry;
+                }
+            }
+        }
+    }
+    m_lstLineWidth = lstLineWidth;
+    m_lstLineLength = lstLineLength;
+    return nWidth;
+}
+
+// PC 0x005DC0B0
+void CAurGUIStringInternal::Draw(float fAlpha)
+{
+    static wchar_t szTempBuffer[256];
+
+    if (m_nPositionX == 0 && m_nWidth == 0)
+        return;
+    if (m_sString == NULL || *m_sString == 0)
+        return;
+    if (m_lstLineWidth.m_nCount == 0)
+    {
+        WrapStrings(-1);
+        if (m_lstLineWidth.m_nCount == 0)
+            return;
+    }
+
+    D3DVIEWPORT9 oldViewport;
+    D3DRender::cm_lpd3dDevice->GetViewport(&oldViewport);
+
+    DWORD nScreenWidth = g_nScreenWidth;
+    DWORD nScreenHeight = g_nScreenHeight;
+    D3DVIEWPORT9 viewport;
+    viewport.X = 0;
+    viewport.Y = 0;
+    viewport.Width = nScreenWidth;
+    viewport.Height = nScreenHeight;
+    viewport.MinZ = 0.0f;
+    viewport.MaxZ = 1.0f;
+    DWORD nViewportX = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_X];
+    DWORD nViewportY = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_Y];
+    DWORD nRight = min(nScreenWidth, nViewportX + AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH]);
+    viewport.Width = nRight - nViewportX;
+    DWORD nBottom = min(nScreenHeight, nViewportY + AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT]);
+    viewport.Height = nBottom - nViewportY;
+    viewport.X = nViewportX;
+    viewport.Y = nViewportY;
+    if (nViewportX > nScreenWidth || nViewportY > nScreenHeight)
+        return;
+    D3DRender::cm_lpd3dDevice->SetViewport(&viewport);
+
+    int nRed;
+    int nGreen;
+    int nBlue;
+    int nAlpha;
+    roundToInt(nRed, m_vColor.m_fX * 255.0f);
+    roundToInt(nGreen, m_vColor.m_fY * 255.0f);
+    roundToInt(nBlue, m_vColor.m_fZ * 255.0f);
+    roundToInt(nAlpha, GetViewportAlpha() * fAlpha * 255.0f);
+    unsigned int nColor = nBlue | ((nGreen | ((nRed | (nAlpha << 8)) << 8)) << 8);
+
+    float fLineHeight = GetFontPixelHeight() * g_ScrYScale;
+    int nOffset = 0;
+    float fY = m_nPositionY * g_ScrYScale;
+    int nY;
+    roundToInt(nY, fY);
+    int nTop = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_Y];
+    nY += nTop;
+    fY += nTop;
+    if (m_nAlignmentBits & ALIGNMENT_VCENTER)
+    {
+        float fSpace = (m_nHeight - GetFontPixelHeight() * GetNumLines()) * g_ScrYScale * 0.5f;
+        fY += fSpace;
+        roundToInt(nOffset, fSpace);
+        nY += nOffset;
+    }
+    else if (m_nAlignmentBits & ALIGNMENT_BOTTOM)
+    {
+        float fSpace = (m_nHeight - GetFontPixelHeight() * GetNumLines()) * g_ScrYScale;
+        fY += fSpace;
+        roundToInt(nOffset, fSpace);
+        nY += nOffset;
+    }
+
+    for (int i = 0; i < m_lstLineLength.m_nCount; i++)
+    {
+        if (nY > (int)(viewport.Y + viewport.Height))
+            break;
+
+        if (-fLineHeight > fY || m_lstLineWidth[i] == 0)
+        {
+            fY += fLineHeight;
+            roundToInt(nY, fY);
+        }
+        else
+        {
+            int nLineWidth = m_lstLineWidth[i];
+            int nX = (int)(m_nPositionX * g_ScrXScale) +
+                     AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_X];
+            if (m_nAlignmentBits & ALIGNMENT_HCENTER)
+            {
+                nOffset = (int)((m_nWidth - nLineWidth) * g_ScrXScale * 0.5f);
+                nX += nOffset;
+            }
+            else if (m_nAlignmentBits & ALIGNMENT_RIGHT)
+            {
+                nOffset = (int)((m_nWidth - nLineWidth) * g_ScrXScale);
+                if (nOffset > 0)
+                    nX += nOffset;
+            }
+
+            int nLength;
+            if (i + 1 >= m_lstLineLength.m_nCount)
+                nLength = m_nStringSize - m_lstLineLength[i];
+            else
+                nLength = m_lstLineLength[i + 1] - m_lstLineLength[i];
+            if (nLength > 127)
+                nLength = 127;
+            memcpy(szTempBuffer, m_sString + m_lstLineLength[i], nLength * sizeof(wchar_t));
+            szTempBuffer[nLength] = 0;
+            LPDIRECT3DDEVICE9 pDevice = D3DRender::cm_lpd3dDevice;
+            DisplayPackedFontTextIfReady(pDevice,
+                                         m_cCacheFontManager->GetFontCache(m_nFont),
+                                         m_cCacheFontManager->GetMetaFont(m_nFont),
+                                         szTempBuffer, nColor, (float)nX, (float)nY, m_fFontScale, m_fFontScale);
+            fY += fLineHeight;
+            roundToInt(nY, fY);
+        }
+    }
+
+    D3DRender::cm_lpd3dDevice->SetViewport(&oldViewport);
+}
+
+// PC 0x005DD6C0
+CAurGUIImageInternal::CAurGUIImageInternal(char* sTexture)
+{
+    SetTexture(sTexture);
+}
+
+// PC 0x005DCAD0
+void CAurGUIImageInternal::SetTexture(char* sTexture)
+{
+    ClearTextures();
+    m_cMaterial.InitializeTextures(sTexture, NULL, NULL, NULL);
+    m_nImageTID = -1;
+    m_nNumY = -1;
+    m_nNumX = -1;
+    m_nImageWidth = -1;
+    m_nImageHeight = -1;
+}
+
 // PC 0x005DAE70
 CAurGUIImageInternal::CAurGUIImageInternal()
 {
@@ -395,6 +812,18 @@ CAurGUIImageInternal::CAurGUIImageInternal()
     m_nNumX = -1;
     m_nImageWidth = -1;
     m_nImageHeight = -1;
+}
+
+// PC 0x005DC580
+CAurGUIImageInternal::~CAurGUIImageInternal()
+{
+    if (cm_pMaterial == &m_cMaterial)
+    {
+        FlushBuffer(cm_fAlpha);
+        cm_nGUITID = 0;
+        cm_pMaterial = 0;
+    }
+    ClearTextures();
 }
 
 // PC 0x005DAED0
@@ -793,6 +1222,24 @@ void CAurGUIBitfieldInternal::DrawUnbuffered(const AurGUIDrawData& cData)
     }
 }
 
+// PC 0x005DC730
+void CAurGUIImageInternal::Draw(float fAlpha)
+{
+    AurGUIDrawData cData;
+    cData.SetExtent(0, 0, GetImageWidth(), GetImageHeight());
+    cData.m_fAlpha = fAlpha;
+    Draw(cData);
+}
+
+// PC 0x005DBDB0
+void AurGUIDrawData::SetExtent(int nX, int nY, int nWidth, int nHeight)
+{
+    m_nX = (int)(nX * g_ScrXScale);
+    m_nY = (int)(nY * g_ScrYScale);
+    m_nWidth = (int)(nWidth * g_ScrXScale);
+    m_nHeight = (int)(nHeight * g_ScrYScale);
+}
+
 // PC 0x005DB920
 void CAurGUIImageInternal::Draw(const AurGUIDrawData& cData)
 {
@@ -845,6 +1292,78 @@ void CAurGUIImageInternal::DrawUnbuffered(const AurGUIDrawData& cData)
     D3DRender::DrawGuiElement(false, aVertices, nVertices, &m_cMaterial, NULL, nColor, NULL);
     D3DRender::SetMatrixMode(2);
     D3DRender::PopCurrentMatrix();
+}
+
+// PC 0x005DC7D0
+void CAurGUIImageInternal::DrawBuffered(const AurGUIDrawData& cData)
+{
+    float fX = cData.m_nX / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
+    float fY = cData.m_nY / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
+    float fWidth = cData.m_nWidth / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
+    float fHeight = cData.m_nHeight / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
+    bool bColored = cData.m_vColor.m_fX != -1.0f || cData.m_vColor.m_fY != -1.0f ||
+                    cData.m_vColor.m_fZ != -1.0f;
+
+    if (m_nImageTID == -1)
+        m_nImageTID = AurTextureGetTID(m_cMaterial.m_pTexture0);
+    int nTID = m_nImageTID;
+
+    int nFloats = (bColored ? 6 : 4) * (cData.m_bSplitHalves ? 8 : 4);
+    if (nTID != cm_nGUITID || bColored != cm_bIsVTC || cData.m_fAlpha != cm_fAlpha ||
+        cm_nGUIBufferSizeUsed + nFloats >= 2048)
+    {
+        FlushBuffer(cm_fAlpha);
+        cm_nGUITID = nTID;
+        cm_pMaterial = &m_cMaterial;
+        cm_bIsVTC = bColored;
+        cm_fAlpha = cData.m_fAlpha;
+    }
+
+    int anCorners[4];
+    SetupDrawingTransforms(anCorners, fX, fY, fWidth, fHeight, cData.m_nMapping,
+                           cData.m_fRotation, cData.m_bRotateCentered);
+    RenderVertexVT aVertices[8];
+    int nVertices;
+    SetupDrawingVertices(aVertices, nVertices, anCorners, fX, fY, fWidth, fHeight,
+                         cData.m_fTilesX, cData.m_fTilesY, cData.m_bSplitHalves, cData.m_bSmooth);
+
+    float* pBuffer = &cm_fGUIBuffer[cm_nGUIBufferSizeUsed];
+    if (!bColored)
+    {
+        for (int i = 0; i < nVertices; i++)
+        {
+            *(Vector*)pBuffer = *(Vector*)aVertices[i].position;
+            memcpy(&pBuffer[3], &aVertices[i].u, 2 * sizeof(float));
+            pBuffer += 5;
+        }
+    }
+    else
+    {
+        float fAlpha = GetViewportAlpha() * cData.m_fAlpha;
+        unsigned int nColor = (int)(cData.m_vColor.m_fZ * 255.0f) |
+                              (((int)(cData.m_vColor.m_fY * 255.0f) |
+                                (((int)(cData.m_vColor.m_fX * 255.0f) |
+                                  ((int)(fAlpha * 255.0f) << 8)) << 8)) << 8);
+        for (int i = 0; i < nVertices; i++)
+        {
+            *(Vector*)pBuffer = *(Vector*)aVertices[i].position;
+            *(int*)&pBuffer[3] = nColor;
+            memcpy(&pBuffer[4], &aVertices[i].u, 2 * sizeof(float));
+            pBuffer += 6;
+        }
+    }
+    cm_nGUIBufferSizeUsed += nFloats;
+
+    D3DRender::SetMatrixMode(2);
+    D3DRender::PopCurrentMatrix();
+}
+
+// PC 0x005DD770
+CAurGUIImageInternal* NewCAurGUIImage(char* sTexture)
+{
+    if (sTexture == NULL)
+        return new CAurGUIImageInternal();
+    return new CAurGUIImageInternal(sTexture);
 }
 
 // PC 0x005DBBD0
@@ -932,6 +1451,26 @@ int CAurGUIImageInternal::GetImageTID()
     return m_nImageTID;
 }
 
+// PC 0x005DCB20
+CAurGUIBitfield* NewCAurGUIBitfield()
+{
+    return new CAurGUIBitfieldInternal();
+}
+
+// PC 0x005DD800
+CAurGUIStringInternal* NewCAurGUIString(char* sString, char* sFont, const Vector& vColor)
+{
+    return new CAurGUIStringInternal(sString, sFont, vColor);
+}
+
+void AurStringsClearBuffer()
+{
+}
+
+void AurStringsRenderBuffer()
+{
+}
+
 // PC 0x005DBD60
 AurGUIDrawData::AurGUIDrawData()
 {
@@ -951,15 +1490,6 @@ AurGUIDrawData::AurGUIDrawData()
     m_fTilesY = 1.0f;
     m_bBuffered = false;
     m_bSplitHalves = false;
-}
-
-// PC 0x005DBDB0
-void AurGUIDrawData::SetExtent(int nX, int nY, int nWidth, int nHeight)
-{
-    m_nX = (int)(nX * g_ScrXScale);
-    m_nY = (int)(nY * g_ScrYScale);
-    m_nWidth = (int)(nWidth * g_ScrXScale);
-    m_nHeight = (int)(nHeight * g_ScrYScale);
 }
 
 // PC 0x005DBE50
@@ -982,533 +1512,4 @@ void AurGUIDrawData::SetColor(const Vector& vColor, float fAlpha)
 {
     m_vColor = vColor;
     m_fAlpha = fAlpha;
-}
-
-// PC 0x005DBEC0
-void AurFinishGuiStringAsynchReads()
-{
-    CAurGUIStringInternal::ForceAsynchReadsToFinish();
-}
-// PC 0x005DBED0
-CAurGUIStringInternal::~CAurGUIStringInternal()
-{
-    delete[] m_sString;
-    m_sString = 0;
-    m_nPositionX = 0;
-    m_nPositionY = 0;
-    m_nWidth = 0;
-    m_nHeight = 0;
-}
-
-// PC 0x005DC0B0
-void CAurGUIStringInternal::Draw(float fAlpha)
-{
-    static wchar_t szTempBuffer[256];
-
-    if (m_nPositionX == 0 && m_nWidth == 0)
-        return;
-    if (m_sString == NULL || *m_sString == 0)
-        return;
-    if (m_lstLineWidth.m_nCount == 0)
-    {
-        WrapStrings(-1);
-        if (m_lstLineWidth.m_nCount == 0)
-            return;
-    }
-
-    D3DVIEWPORT9 oldViewport;
-    D3DRender::cm_lpd3dDevice->GetViewport(&oldViewport);
-
-    DWORD nScreenWidth = g_nScreenWidth;
-    DWORD nScreenHeight = g_nScreenHeight;
-    D3DVIEWPORT9 viewport;
-    viewport.X = 0;
-    viewport.Y = 0;
-    viewport.Width = nScreenWidth;
-    viewport.Height = nScreenHeight;
-    viewport.MinZ = 0.0f;
-    viewport.MaxZ = 1.0f;
-    DWORD nViewportX = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_X];
-    DWORD nViewportY = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_Y];
-    DWORD nRight = min(nScreenWidth, nViewportX + AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH]);
-    viewport.Width = nRight - nViewportX;
-    DWORD nBottom = min(nScreenHeight, nViewportY + AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT]);
-    viewport.Height = nBottom - nViewportY;
-    viewport.X = nViewportX;
-    viewport.Y = nViewportY;
-    if (nViewportX > nScreenWidth || nViewportY > nScreenHeight)
-        return;
-    D3DRender::cm_lpd3dDevice->SetViewport(&viewport);
-
-    int nRed;
-    int nGreen;
-    int nBlue;
-    int nAlpha;
-    roundToInt(nRed, m_vColor.m_fX * 255.0f);
-    roundToInt(nGreen, m_vColor.m_fY * 255.0f);
-    roundToInt(nBlue, m_vColor.m_fZ * 255.0f);
-    roundToInt(nAlpha, GetViewportAlpha() * fAlpha * 255.0f);
-    unsigned int nColor = nBlue | ((nGreen | ((nRed | (nAlpha << 8)) << 8)) << 8);
-
-    float fLineHeight = GetFontPixelHeight() * g_ScrYScale;
-    int nOffset = 0;
-    float fY = m_nPositionY * g_ScrYScale;
-    int nY;
-    roundToInt(nY, fY);
-    int nTop = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_Y];
-    nY += nTop;
-    fY += nTop;
-    if (m_nAlignmentBits & ALIGNMENT_VCENTER)
-    {
-        float fSpace = (m_nHeight - GetFontPixelHeight() * GetNumLines()) * g_ScrYScale * 0.5f;
-        fY += fSpace;
-        roundToInt(nOffset, fSpace);
-        nY += nOffset;
-    }
-    else if (m_nAlignmentBits & ALIGNMENT_BOTTOM)
-    {
-        float fSpace = (m_nHeight - GetFontPixelHeight() * GetNumLines()) * g_ScrYScale;
-        fY += fSpace;
-        roundToInt(nOffset, fSpace);
-        nY += nOffset;
-    }
-
-    for (int i = 0; i < m_lstLineLength.m_nCount; i++)
-    {
-        if (nY > (int)(viewport.Y + viewport.Height))
-            break;
-
-        if (-fLineHeight > fY || m_lstLineWidth[i] == 0)
-        {
-            fY += fLineHeight;
-            roundToInt(nY, fY);
-        }
-        else
-        {
-            int nLineWidth = m_lstLineWidth[i];
-            int nX = (int)(m_nPositionX * g_ScrXScale) +
-                     AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_X];
-            if (m_nAlignmentBits & ALIGNMENT_HCENTER)
-            {
-                nOffset = (int)((m_nWidth - nLineWidth) * g_ScrXScale * 0.5f);
-                nX += nOffset;
-            }
-            else if (m_nAlignmentBits & ALIGNMENT_RIGHT)
-            {
-                nOffset = (int)((m_nWidth - nLineWidth) * g_ScrXScale);
-                if (nOffset > 0)
-                    nX += nOffset;
-            }
-
-            int nLength;
-            if (i + 1 >= m_lstLineLength.m_nCount)
-                nLength = m_nStringSize - m_lstLineLength[i];
-            else
-                nLength = m_lstLineLength[i + 1] - m_lstLineLength[i];
-            if (nLength > 127)
-                nLength = 127;
-            memcpy(szTempBuffer, m_sString + m_lstLineLength[i], nLength * sizeof(wchar_t));
-            szTempBuffer[nLength] = 0;
-            LPDIRECT3DDEVICE9 pDevice = D3DRender::cm_lpd3dDevice;
-            DisplayPackedFontTextIfReady(pDevice,
-                                         m_cCacheFontManager->GetFontCache(m_nFont),
-                                         m_cCacheFontManager->GetMetaFont(m_nFont),
-                                         szTempBuffer, nColor, (float)nX, (float)nY, m_fFontScale, m_fFontScale);
-            fY += fLineHeight;
-            roundToInt(nY, fY);
-        }
-    }
-
-    D3DRender::cm_lpd3dDevice->SetViewport(&oldViewport);
-}
-
-// PC 0x005DC580
-CAurGUIImageInternal::~CAurGUIImageInternal()
-{
-    if (cm_pMaterial == &m_cMaterial)
-    {
-        FlushBuffer(cm_fAlpha);
-        cm_nGUITID = 0;
-        cm_pMaterial = 0;
-    }
-    ClearTextures();
-}
-
-// PC 0x005DC730
-void CAurGUIImageInternal::Draw(float fAlpha)
-{
-    AurGUIDrawData cData;
-    cData.SetExtent(0, 0, GetImageWidth(), GetImageHeight());
-    cData.m_fAlpha = fAlpha;
-    Draw(cData);
-}
-
-// PC 0x005DC7D0
-void CAurGUIImageInternal::DrawBuffered(const AurGUIDrawData& cData)
-{
-    float fX = cData.m_nX / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
-    float fY = cData.m_nY / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
-    float fWidth = cData.m_nWidth / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
-    float fHeight = cData.m_nHeight / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
-    bool bColored = cData.m_vColor.m_fX != -1.0f || cData.m_vColor.m_fY != -1.0f ||
-                    cData.m_vColor.m_fZ != -1.0f;
-
-    if (m_nImageTID == -1)
-        m_nImageTID = AurTextureGetTID(m_cMaterial.m_pTexture0);
-    int nTID = m_nImageTID;
-
-    int nFloats = (bColored ? 6 : 4) * (cData.m_bSplitHalves ? 8 : 4);
-    if (nTID != cm_nGUITID || bColored != cm_bIsVTC || cData.m_fAlpha != cm_fAlpha ||
-        cm_nGUIBufferSizeUsed + nFloats >= 2048)
-    {
-        FlushBuffer(cm_fAlpha);
-        cm_nGUITID = nTID;
-        cm_pMaterial = &m_cMaterial;
-        cm_bIsVTC = bColored;
-        cm_fAlpha = cData.m_fAlpha;
-    }
-
-    int anCorners[4];
-    SetupDrawingTransforms(anCorners, fX, fY, fWidth, fHeight, cData.m_nMapping,
-                           cData.m_fRotation, cData.m_bRotateCentered);
-    RenderVertexVT aVertices[8];
-    int nVertices;
-    SetupDrawingVertices(aVertices, nVertices, anCorners, fX, fY, fWidth, fHeight,
-                         cData.m_fTilesX, cData.m_fTilesY, cData.m_bSplitHalves, cData.m_bSmooth);
-
-    float* pBuffer = &cm_fGUIBuffer[cm_nGUIBufferSizeUsed];
-    if (!bColored)
-    {
-        for (int i = 0; i < nVertices; i++)
-        {
-            *(Vector*)pBuffer = *(Vector*)aVertices[i].position;
-            memcpy(&pBuffer[3], &aVertices[i].u, 2 * sizeof(float));
-            pBuffer += 5;
-        }
-    }
-    else
-    {
-        float fAlpha = GetViewportAlpha() * cData.m_fAlpha;
-        unsigned int nColor = (int)(cData.m_vColor.m_fZ * 255.0f) |
-                              (((int)(cData.m_vColor.m_fY * 255.0f) |
-                                (((int)(cData.m_vColor.m_fX * 255.0f) |
-                                  ((int)(fAlpha * 255.0f) << 8)) << 8)) << 8);
-        for (int i = 0; i < nVertices; i++)
-        {
-            *(Vector*)pBuffer = *(Vector*)aVertices[i].position;
-            *(int*)&pBuffer[3] = nColor;
-            memcpy(&pBuffer[4], &aVertices[i].u, 2 * sizeof(float));
-            pBuffer += 6;
-        }
-    }
-    cm_nGUIBufferSizeUsed += nFloats;
-
-    D3DRender::SetMatrixMode(2);
-    D3DRender::PopCurrentMatrix();
-}
-
-// PC 0x005DCAD0
-void CAurGUIImageInternal::SetTexture(char* sTexture)
-{
-    ClearTextures();
-    m_cMaterial.InitializeTextures(sTexture, NULL, NULL, NULL);
-    m_nImageTID = -1;
-    m_nNumY = -1;
-    m_nNumX = -1;
-    m_nImageWidth = -1;
-    m_nImageHeight = -1;
-}
-
-// PC 0x005DCB20
-CAurGUIBitfield* NewCAurGUIBitfield()
-{
-    return new CAurGUIBitfieldInternal();
-}
-
-// PC 0x005DCBD0
-CAurGUIStringInternal::CAurGUIStringInternal(char* sString, char* sFont, Vector vColor)
-{
-    if (sFont == NULL)
-    {
-        m_nFont = -1;
-    }
-    else
-    {
-        m_nFont = m_cCacheFontManager->LoadFont(sFont);
-    }
-
-    m_nStringSize = MultiByteToWideChar(CP_UTF8, 0, sString, -1, m_sString, 0);
-    m_sString = new wchar_t[m_nStringSize];
-    MultiByteToWideChar(CP_UTF8, 0, sString, -1, m_sString, m_nStringSize);
-    m_sString[m_nStringSize - 1] = 0;
-    m_vColor = vColor;
-    m_nCursorIndex = -1;
-    m_nAlignmentBits = ALIGNMENT_LEFT | ALIGNMENT_TOP;
-    m_nPositionX = 0;
-    m_nPositionY = 0;
-    m_nWidth = 0;
-    m_nHeight = 0;
-    m_fFontScale = LTI_GetFontScale();
-    m_cCacheFontManager->CreateInstance(m_nFont);
-    m_lstLineWidth.m_nCount = 0;
-    m_lstLineLength.m_nCount = 0;
-}
-
-// PC 0x005DCD10
-void CAurGUIStringInternal::WrapStrings(int nWidth)
-{
-    if (m_nPositionX != 0 || m_nWidth != 0)
-    {
-        if (m_sString && *m_sString)
-        {
-            wchar_t* pChar = m_sString;
-            CharPair cPair;
-            m_lstLineWidth.m_nCount = 0;
-            m_lstLineLength.m_nCount = 0;
-            if (ForceLoad())
-            {
-                CMetaFont* pMetaFont = m_cCacheFontManager->GetMetaFont(m_nFont);
-                CFontCache* pFontCache = m_cCacheFontManager->GetFontCache(m_nFont);
-                int nLastBreak = 0;
-                int nIndex = 0;
-                float fLineWidth = 0.0f;
-                float fCharWidth = 0.0f;
-                float fWordWidth = 0.0f;
-                float fMaxWidth = 0.0f;
-                int nWrapWidth = nWidth < 0 ? m_nWidth : nWidth;
-                float fWidth = (float)nWrapWidth;
-                float fHeight = pMetaFont->GetHeight();
-                m_lstLineLength.Add(0);
-                while (pChar)
-                {
-                    if (*pChar == 0)
-                        break;
-
-                    cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
-                    cPair.m_wChar = *pChar;
-                    CharInfo* pInfo = pFontCache->GetChar(cPair);
-                    if (pInfo == NULL || pInfo->m_nCacheState == 0xFF)
-                        return;
-
-                    float fFontScale;
-                    if (!pMetaFont->IsEaChar(cPair.m_wChar))
-                        fFontScale = pMetaFont->m_fScale;
-                    else
-                        fFontScale = pMetaFont->m_fEaScale;
-                    int nABCWidth = pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC;
-                    fCharWidth = nABCWidth * m_fFontScale * fFontScale;
-                    if (fCharWidth == 0.0f)
-                        fCharWidth = fHeight * 0.5f;
-
-                    BOOL bNewLine = *pChar == L'\n';
-                    if (bNewLine ||
-                        WordWrap_CanBreakLineAt(pChar, m_sString + m_lstLineLength[m_lstLineLength.m_nCount - 1]))
-                    {
-                        nLastBreak = nIndex;
-                        fWordWidth = 0.0f;
-                        if (bNewLine && pChar[1] == 0)
-                            break;
-                    }
-
-                    if (fLineWidth + fCharWidth >= fWidth - 6.0f || bNewLine)
-                    {
-                        if (nLastBreak == 0)
-                        {
-                            m_lstLineLength.Add(nIndex + bNewLine);
-                            m_lstLineWidth.Add((int)fLineWidth);
-                            fWordWidth = 0.0f;
-                            nLastBreak = nIndex;
-                        }
-                        else
-                        {
-                            wchar_t wBreak = m_sString[nLastBreak];
-                            if (wBreak == L'\t' || wBreak == L'\r' || wBreak == L' ' || wBreak == 0x3000)
-                                m_lstLineLength.Add(nLastBreak + 1);
-                            else
-                                m_lstLineLength.Add(nLastBreak);
-                            m_lstLineWidth.Add((int)(fLineWidth - fWordWidth));
-                            nLastBreak = 0;
-                        }
-                        if (fLineWidth > fMaxWidth)
-                            fMaxWidth = fLineWidth;
-                        fLineWidth = fWordWidth;
-
-                        int nSkipped = 0;
-                        do
-                        {
-                            wchar_t wSpace = *pChar;
-                            if (wSpace != L'\t' && wSpace != L'\r' && wSpace != L' ' && wSpace != 0x3000)
-                                break;
-                            pChar++;
-                            nSkipped++;
-                        } while (pChar);
-                        if (nSkipped > 0)
-                        {
-                            nIndex += nSkipped - 1;
-                            pChar--;
-                        }
-                    }
-
-                    fLineWidth += fCharWidth;
-                    fWordWidth += fCharWidth;
-                    if (!pChar)
-                        break;
-                    pChar++;
-                    nIndex++;
-                }
-
-                int nLineWidth = (int)fLineWidth;
-                m_lstLineWidth.Add(nLineWidth);
-            }
-        }
-    }
-}
-
-// PC 0x005DD130
-int CAurGUIStringInternal::GetIdealPixelHeight(int nWidth)
-{
-    if (nWidth == -1)
-    {
-        if (m_lstLineLength.m_nCount)
-            return m_lstLineLength.m_nCount * (int)(float)GetFontPixelHeight();
-
-        List<int> lstLineWidth(m_lstLineWidth);
-        List<int> lstLineLength(m_lstLineLength);
-        WrapStrings(-1);
-        short nLines = (short)m_lstLineLength.m_nCount;
-        m_lstLineLength = lstLineLength;
-        m_lstLineWidth = lstLineWidth;
-        return nLines * (int)(float)GetFontPixelHeight();
-    }
-
-    List<int> lstLineWidth(m_lstLineWidth);
-    List<int> lstLineLength(m_lstLineLength);
-    WrapStrings(nWidth);
-    short nLines = (short)m_lstLineLength.m_nCount;
-    m_lstLineLength = lstLineLength;
-    m_lstLineWidth = lstLineWidth;
-    return nLines * (int)(float)GetFontPixelHeight();
-}
-
-// PC 0x005DD300
-int CAurGUIStringInternal::GetIdealPixelWidth(int nLines)
-{
-    CMetaFont* pMetaFont = m_cCacheFontManager->GetMetaFont(m_nFont);
-    CFontCache* pFontCache = m_cCacheFontManager->GetFontCache(m_nFont);
-    int nWidth = 0;
-    if (!ForceLoad())
-    {
-        return nWidth;
-    }
-    float fTotalWidth = 0.0f;
-    wchar_t* pChar;
-    CharPair cPair;
-    pChar = m_sString;
-        while (*pChar)
-    {
-        cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
-        cPair.m_wChar = *pChar;
-        float fFontScale = !pMetaFont->IsEaChar(cPair.m_wChar) ? pMetaFont->m_fScale : pMetaFont->m_fEaScale;
-        CharInfo* pInfo = pFontCache->GetChar(cPair);
-        if (*pChar != L'\n' && pInfo)
-            fTotalWidth += fFontScale * ((pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * m_fFontScale);
-            pChar++;
-    }
-
-    int nTotalWidth = (int)ceil(fTotalWidth);
-    nWidth = (int)ceil((nTotalWidth + 1.0f) / nLines);
-    if (nWidth < 30)
-        nWidth = 30;
-
-    List<int> lstLineWidth(m_lstLineWidth);
-    List<int> lstLineLength(m_lstLineLength);
-    WrapStrings(nWidth);
-    if (m_lstLineLength.m_nCount > nLines)
-    {
-        pChar = m_sString;
-        for (int i = 0; i < m_lstLineLength.m_nCount - 1; i++)
-        {
-            if (m_lstLineLength[i] > 0)
-            {
-                if (i == 0)
-                    pChar += m_lstLineLength[i];
-                else
-                    pChar += m_lstLineLength[i] - m_lstLineLength[i - 1];
-            }
-            else
-            {
-                pChar += -m_lstLineLength[i];
-            }
-        }
-
-        float fRestWidth = 0.0f;
-        for (; *pChar; pChar++)
-        {
-            cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
-            cPair.m_wChar = *pChar;
-            float fFontScale = !pMetaFont->IsEaChar(cPair.m_wChar) ? pMetaFont->m_fScale : pMetaFont->m_fEaScale;
-            CharInfo* pInfo = pFontCache->GetChar(cPair);
-            fRestWidth += fFontScale * ((pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * m_fFontScale);
-        }
-
-        int nRestWidth = (int)ceil(fRestWidth);
-        if (nRestWidth < 5)
-        {
-            nWidth += nRestWidth;
-        }
-        else
-        {
-            int nHigh = nRestWidth + nWidth + 5;
-            int nLow = nWidth;
-            while (true)
-            {
-                int nTry = (nLow + 1 + nHigh) / 2;
-                WrapStrings(nTry);
-                if (m_lstLineLength.m_nCount > nLines)
-                {
-                    nLow = nTry;
-                }
-                else
-                {
-                    if (nTry - (nLow + 1) <= 5)
-                    {
-                        nWidth = nTry;
-                        break;
-                    }
-                    nHigh = nTry;
-                }
-            }
-        }
-    }
-    m_lstLineWidth = lstLineWidth;
-    m_lstLineLength = lstLineLength;
-    return nWidth;
-}
-
-// PC 0x005DD6C0
-CAurGUIImageInternal::CAurGUIImageInternal(char* sTexture)
-{
-    SetTexture(sTexture);
-}
-
-// PC 0x005DD770
-CAurGUIImageInternal* NewCAurGUIImage(char* sTexture)
-{
-    if (sTexture == NULL)
-        return new CAurGUIImageInternal();
-    return new CAurGUIImageInternal(sTexture);
-}
-
-void AurStringsClearBuffer()
-{
-}
-
-void AurStringsRenderBuffer()
-{
-}
-
-// PC 0x005DD800
-CAurGUIStringInternal* NewCAurGUIString(char* sString, char* sFont, const Vector& vColor)
-{
-    return new CAurGUIStringInternal(sString, sFont, vColor);
 }

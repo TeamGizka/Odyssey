@@ -29,10 +29,73 @@ const int enablegrasswind = 1;
 
 List<CAurGrassInfo> g_GrassInfo;
 
+// PC 0x00611630
+bool AurGrassMaterialInUse(int nMaterial)
+{
+    if (nMaterial > g_GrassInfo.m_nCount - 1)
+    {
+        return false;
+    }
+    return g_GrassInfo[nMaterial].m_bInUse;
+}
+
+// A random value from 0 up to 1
+static float RandomUnit()
+{
+    return (float)(rand() / 32768.0f);
+}
+
+// A random value from 0 up to fMax
+static float RandomFloat(float fMax)
+{
+    return (float)(RandomUnit() * fMax);
+}
+
 // PC 0x00611140
 void AurGrassClearInfo()
 {
     g_GrassInfo.m_nCount = 0;
+}
+
+// PC 0x00613080
+void AurGrassCleanInfo()
+{
+    g_GrassInfo.SetSize(0);
+}
+
+// PC 0x006130A0
+void AurGrassAddInfo(int nMaterial, const CAurGrassInfo& info)
+{
+    while (nMaterial >= g_GrassInfo.m_nCount)
+    {
+        g_GrassInfo.Add(CAurGrassInfo());
+    }
+    CAurGrassInfo& grass = g_GrassInfo[nMaterial];
+    grass.m_fDensity = info.m_fDensity;
+    grass.m_fQuadSize = info.m_fQuadSize;
+    grass.m_vDiffuse = info.m_vDiffuse;
+    grass.m_vAmbient = info.m_vAmbient;
+    grass.m_fNearRadiusSquared = info.m_fNearRadiusSquared;
+    grass.m_fFarRadiusSquared = info.m_fFarRadiusSquared;
+    grass.m_fSizeVariation = info.m_fSizeVariation;
+    CAurTriangleBin::m_fFarRadiusSquared = max(CAurTriangleBin::m_fFarRadiusSquared, grass.m_fFarRadiusSquared);
+    float fTotal = 0.0f;
+    int i;
+    for (i = 0; i < CAurGrassInfo::NUM_GRASS_PROBABILITIES; i++)
+    {
+        fTotal += info.m_afProbability[i];
+        grass.m_afProbability[i] = info.m_afProbability[i];
+    }
+    if (fTotal != 1.0f)
+    {
+        float fScale = 1.0f / fTotal;
+        for (i = 0; i < CAurGrassInfo::NUM_GRASS_PROBABILITIES; i++)
+        {
+            grass.m_afProbability[i] = fScale * grass.m_afProbability[i];
+        }
+    }
+    safestrcpy(g_GrassInfo[nMaterial].m_szTextureName, info.m_szTextureName, sizeof(grass.m_szTextureName));
+    g_GrassInfo[nMaterial].m_bInUse = true;
 }
 
 // PC 0x00611150
@@ -54,6 +117,82 @@ CAurGrassInfo::CAurGrassInfo()
     m_fClumpRadius = 1.0f;
 }
 
+// PC 0x006132C0
+CAurTriangleBin::CAurTriangleBin(PartAABB* pAABB)
+{
+    m_nTriangles = 0;
+    m_nFlags = 0;
+    m_pTexture = 0;
+    m_nGrassInfo = -1;
+    m_pAABB = pAABB;
+    m_nVertexPool = (unsigned long)-1;
+    m_nTexturePool = (unsigned long)-1;
+    m_pVertices = 0;
+    if (pAABB != 0)
+    {
+        if (((MdlNodeTriMesh*)pAABB->m_pNode)->IsLightMapped() && rendertexturedgrass)
+        {
+            m_nFlags |= MULTI_TEXTURE;
+        }
+    }
+}
+
+// PC 0x00613380
+CAurTriangleBin::~CAurTriangleBin()
+{
+    DestroyGrassPolys();
+    if (m_pTexture != 0)
+    {
+        AurTextureRelease(m_pTexture);
+        m_pTexture = 0;
+    }
+}
+
+// PC 0x00613430
+void CAurTriangleBin::AddTriangle(const MaxFace& face, const Vector& vFirst, const Vector& vSecond,
+                                  const Vector& vThird)
+{
+    if (m_nGrassInfo == -1)
+    {
+        m_nGrassInfo = face.m_nSurfaceType;
+        m_pTexture = AurTextureGet(g_GrassInfo[m_nGrassInfo].m_szTextureName);
+    }
+    float fArea = fastmag(cross(vSecond - vFirst, vThird - vSecond)) * 0.5f;
+    int nBlades;
+    roundToInt(nBlades, fArea * g_GrassInfo[face.m_nSurfaceType].m_fDensity);
+    if (nBlades > 0)
+    {
+        static float triangleCoords[9];
+        triangleCoords[0] = vFirst.m_fX;
+        triangleCoords[1] = vFirst.m_fY;
+        triangleCoords[2] = vFirst.m_fZ;
+        triangleCoords[3] = vSecond.m_fX;
+        triangleCoords[4] = vSecond.m_fY;
+        triangleCoords[5] = vSecond.m_fZ;
+        triangleCoords[6] = vThird.m_fX;
+        triangleCoords[7] = vThird.m_fY;
+        triangleCoords[8] = vThird.m_fZ;
+        m_lstTriangles.Add(CAurTriangleListElem(triangleCoords, &face, nBlades));
+        m_nTriangles += nBlades;
+        if (!(m_nFlags & HAS_BOUNDING_BOX))
+        {
+            m_vBoundingBoxMinimum = vFirst;
+            m_vBoundingBoxMaximum = vFirst;
+            m_nFlags |= HAS_BOUNDING_BOX;
+        }
+        else
+        {
+            m_vBoundingBoxMinimum = VectorMin(m_vBoundingBoxMinimum, vFirst);
+            m_vBoundingBoxMaximum = VectorMax(m_vBoundingBoxMaximum, vFirst);
+        }
+        m_vBoundingBoxMinimum = VectorMin(m_vBoundingBoxMinimum, vSecond);
+        m_vBoundingBoxMaximum = VectorMax(m_vBoundingBoxMaximum, vSecond);
+        m_vBoundingBoxMinimum = VectorMin(m_vBoundingBoxMinimum, vThird);
+        m_vBoundingBoxMaximum = VectorMax(m_vBoundingBoxMaximum, vThird);
+        m_vCenter = (m_vBoundingBoxMinimum + m_vBoundingBoxMaximum) * 0.5f;
+    }
+}
+
 // PC 0x006111C0
 void CAurTriangleBin::FinishGeometry()
 {
@@ -61,76 +200,56 @@ void CAurTriangleBin::FinishGeometry()
     m_fRadius = magnitude(m_vBoundingBoxMinimum - m_vBoundingBoxMaximum) * 0.5f;
 }
 
-// PC 0x00611250
-void CAurTriangleBin::DestroyGrassPolys()
+// PC 0x00613780
+void CAurTriangleBin::RenderGrassPolys(const Vector& vPosition, Scene* pScene)
 {
-    if (m_nFlags & GRASS_POLYS_BUILT)
+    if ((m_nFlags & GRASS_POLYS_BUILT) && m_nTriangles != 0)
     {
-        delete[] m_pVertices;
-        m_pVertices = 0;
-        D3DRender::DeletePool(GetVertexPool());
-        m_nVertexPool = (unsigned long)-1;
-        D3DRender::DeletePool(GetTexturePool());
-        m_nTexturePool = (unsigned long)-1;
-        m_nFlags &= ~GRASS_POLYS_BUILT;
+        CAurGrassInfo& grass = g_GrassInfo[m_nGrassInfo];
+        float fNear = grass.m_fNearRadiusSquared;
+        float fFar = grass.m_fFarRadiusSquared;
+        float fAlpha;
+        if (m_fMinDistanceSquared < fNear)
+        {
+            fAlpha = 1.0f;
+        }
+        else if (m_fMinDistanceSquared < fFar)
+        {
+            fAlpha = 1.0f - (m_fMinDistanceSquared - fNear) / (fFar - fNear);
+            if (fAlpha <= 0.0f)
+            {
+                return;
+            }
+        }
+        else
+        {
+            return;
+        }
+        if (m_fMinDistanceSquared < m_fNearRadiusSquared)
+        {
+            UpdateGrassForWind(pScene);
+        }
+        if (m_nFlags & MULTI_TEXTURE)
+        {
+            if (m_pAABB->m_pTexture1 != 0 && !m_pAABB->m_pTexture1->IsInvalid())
+            {
+                int nTextureStride = m_nVertexSize - sizeof(Vector);
+                D3DRender::SetVertexShaderConstant(94, 0.0f, 0.0f, 0.0f, fAlpha);
+                float afConstant[4];
+                afConstant[0] = 0.0f;
+                afConstant[1] = 0.0f;
+                afConstant[2] = 0.0f;
+                afConstant[3] = fAlpha;
+                D3DRender::SetPixelShaderConstant(1, afConstant, 1);
+                D3DRender::SetActiveTexture(1);
+                m_pAABB->m_pTexture1->Bind();
+                D3DRender::SetActiveTexture(0);
+                m_pTexture->Bind();
+                D3DRender::DrawLightmappedGrass(m_nVertexPool, m_nTexturePool, nTextureStride, m_nTriangles);
+                countfaces += m_nTriangles;
+            }
+        }
     }
-}
-
-// PC 0x006112A0
-void CAurTriangleBin::SetupGrassRender()
-{
-    D3DRender::SetActiveTexture(1);
-    D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
-    D3DRender::SetActiveTexture(0);
-    D3DRender::EnablePixelShaders(PIXEL_SHADER_GRASS, true, 0, 0, 0, 0);
-    float afColor[4];
-    afColor[0] = 0.5f;
-    afColor[1] = 0.5f;
-    afColor[2] = 0.5f;
-    afColor[3] = 1.0f;
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, afColor, 1);
-    D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_LIGHTMAP_GRASS]->Enable();
-    D3DRender::SetUpMatrixConstantsForShaders();
-    D3DRender::Disable(Aurora::ENABLE_CULL_FACE);
-}
-
-// PC 0x00611370
-void CAurTriangleBin::UnSetupGrassRender()
-{
-    D3DRender::SetActiveTexture(1);
-    D3DRender::DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
-    AurTextureGetNULL()->Bind();
-    D3DRender::SetActiveTexture(0);
-    D3DRender::EnablePixelShaders(PIXEL_SHADER_GRASS, false, 0, 0, 0, 0);
-    D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
-}
-
-// PC 0x00611410
-void CAurTriangleBin::SetMinDistanceSquared(float fDistanceSquared)
-{
-    m_fMinDistanceSquared = fDistanceSquared;
-}
-
-// PC 0x00611630
-bool AurGrassMaterialInUse(int nMaterial)
-{
-    if (nMaterial > g_GrassInfo.m_nCount - 1)
-    {
-        return false;
-    }
-    return g_GrassInfo[nMaterial].m_bInUse;
-}
-
-// A random value from 0 up to 1
-static float RandomUnit()
-{
-    return (float)(rand() / 32768.0f);
-}
-
-// A random value from 0 up to fMax
-static float RandomFloat(float fMax)
-{
-    return (float)(RandomUnit() * fMax);
 }
 
 // PC 0x00611660
@@ -435,120 +554,18 @@ void CAurTriangleBin::UpdateGrassForWind(Scene* pScene)
     }
 }
 
-// PC 0x00613080
-void AurGrassCleanInfo()
+// PC 0x00611250
+void CAurTriangleBin::DestroyGrassPolys()
 {
-    g_GrassInfo.SetSize(0);
-}
-
-// PC 0x006130A0
-void AurGrassAddInfo(int nMaterial, const CAurGrassInfo& info)
-{
-    while (nMaterial >= g_GrassInfo.m_nCount)
+    if (m_nFlags & GRASS_POLYS_BUILT)
     {
-        g_GrassInfo.Add(CAurGrassInfo());
-    }
-    CAurGrassInfo& grass = g_GrassInfo[nMaterial];
-    grass.m_fDensity = info.m_fDensity;
-    grass.m_fQuadSize = info.m_fQuadSize;
-    grass.m_vDiffuse = info.m_vDiffuse;
-    grass.m_vAmbient = info.m_vAmbient;
-    grass.m_fNearRadiusSquared = info.m_fNearRadiusSquared;
-    grass.m_fFarRadiusSquared = info.m_fFarRadiusSquared;
-    grass.m_fSizeVariation = info.m_fSizeVariation;
-    CAurTriangleBin::m_fFarRadiusSquared = max(CAurTriangleBin::m_fFarRadiusSquared, grass.m_fFarRadiusSquared);
-    float fTotal = 0.0f;
-    int i;
-    for (i = 0; i < CAurGrassInfo::NUM_GRASS_PROBABILITIES; i++)
-    {
-        fTotal += info.m_afProbability[i];
-        grass.m_afProbability[i] = info.m_afProbability[i];
-    }
-    if (fTotal != 1.0f)
-    {
-        float fScale = 1.0f / fTotal;
-        for (i = 0; i < CAurGrassInfo::NUM_GRASS_PROBABILITIES; i++)
-        {
-            grass.m_afProbability[i] = fScale * grass.m_afProbability[i];
-        }
-    }
-    safestrcpy(g_GrassInfo[nMaterial].m_szTextureName, info.m_szTextureName, sizeof(grass.m_szTextureName));
-    g_GrassInfo[nMaterial].m_bInUse = true;
-}
-
-// PC 0x006132C0
-CAurTriangleBin::CAurTriangleBin(PartAABB* pAABB)
-{
-    m_nTriangles = 0;
-    m_nFlags = 0;
-    m_pTexture = 0;
-    m_nGrassInfo = -1;
-    m_pAABB = pAABB;
-    m_nVertexPool = (unsigned long)-1;
-    m_nTexturePool = (unsigned long)-1;
-    m_pVertices = 0;
-    if (pAABB != 0)
-    {
-        if (((MdlNodeTriMesh*)pAABB->m_pNode)->IsLightMapped() && rendertexturedgrass)
-        {
-            m_nFlags |= MULTI_TEXTURE;
-        }
-    }
-}
-
-// PC 0x00613380
-CAurTriangleBin::~CAurTriangleBin()
-{
-    DestroyGrassPolys();
-    if (m_pTexture != 0)
-    {
-        AurTextureRelease(m_pTexture);
-        m_pTexture = 0;
-    }
-}
-
-// PC 0x00613430
-void CAurTriangleBin::AddTriangle(const MaxFace& face, const Vector& vFirst, const Vector& vSecond,
-                                  const Vector& vThird)
-{
-    if (m_nGrassInfo == -1)
-    {
-        m_nGrassInfo = face.m_nSurfaceType;
-        m_pTexture = AurTextureGet(g_GrassInfo[m_nGrassInfo].m_szTextureName);
-    }
-    float fArea = fastmag(cross(vSecond - vFirst, vThird - vSecond)) * 0.5f;
-    int nBlades;
-    roundToInt(nBlades, fArea * g_GrassInfo[face.m_nSurfaceType].m_fDensity);
-    if (nBlades > 0)
-    {
-        static float triangleCoords[9];
-        triangleCoords[0] = vFirst.m_fX;
-        triangleCoords[1] = vFirst.m_fY;
-        triangleCoords[2] = vFirst.m_fZ;
-        triangleCoords[3] = vSecond.m_fX;
-        triangleCoords[4] = vSecond.m_fY;
-        triangleCoords[5] = vSecond.m_fZ;
-        triangleCoords[6] = vThird.m_fX;
-        triangleCoords[7] = vThird.m_fY;
-        triangleCoords[8] = vThird.m_fZ;
-        m_lstTriangles.Add(CAurTriangleListElem(triangleCoords, &face, nBlades));
-        m_nTriangles += nBlades;
-        if (!(m_nFlags & HAS_BOUNDING_BOX))
-        {
-            m_vBoundingBoxMinimum = vFirst;
-            m_vBoundingBoxMaximum = vFirst;
-            m_nFlags |= HAS_BOUNDING_BOX;
-        }
-        else
-        {
-            m_vBoundingBoxMinimum = VectorMin(m_vBoundingBoxMinimum, vFirst);
-            m_vBoundingBoxMaximum = VectorMax(m_vBoundingBoxMaximum, vFirst);
-        }
-        m_vBoundingBoxMinimum = VectorMin(m_vBoundingBoxMinimum, vSecond);
-        m_vBoundingBoxMaximum = VectorMax(m_vBoundingBoxMaximum, vSecond);
-        m_vBoundingBoxMinimum = VectorMin(m_vBoundingBoxMinimum, vThird);
-        m_vBoundingBoxMaximum = VectorMax(m_vBoundingBoxMaximum, vThird);
-        m_vCenter = (m_vBoundingBoxMinimum + m_vBoundingBoxMaximum) * 0.5f;
+        delete[] m_pVertices;
+        m_pVertices = 0;
+        D3DRender::DeletePool(GetVertexPool());
+        m_nVertexPool = (unsigned long)-1;
+        D3DRender::DeletePool(GetTexturePool());
+        m_nTexturePool = (unsigned long)-1;
+        m_nFlags &= ~GRASS_POLYS_BUILT;
     }
 }
 
@@ -580,54 +597,37 @@ void CAurTriangleBin::BuildGrassPolys()
     }
 }
 
-// PC 0x00613780
-void CAurTriangleBin::RenderGrassPolys(const Vector& vPosition, Scene* pScene)
+// PC 0x006112A0
+void CAurTriangleBin::SetupGrassRender()
 {
-    if ((m_nFlags & GRASS_POLYS_BUILT) && m_nTriangles != 0)
-    {
-        CAurGrassInfo& grass = g_GrassInfo[m_nGrassInfo];
-        float fNear = grass.m_fNearRadiusSquared;
-        float fFar = grass.m_fFarRadiusSquared;
-        float fAlpha;
-        if (m_fMinDistanceSquared < fNear)
-        {
-            fAlpha = 1.0f;
-        }
-        else if (m_fMinDistanceSquared < fFar)
-        {
-            fAlpha = 1.0f - (m_fMinDistanceSquared - fNear) / (fFar - fNear);
-            if (fAlpha <= 0.0f)
-            {
-                return;
-            }
-        }
-        else
-        {
-            return;
-        }
-        if (m_fMinDistanceSquared < m_fNearRadiusSquared)
-        {
-            UpdateGrassForWind(pScene);
-        }
-        if (m_nFlags & MULTI_TEXTURE)
-        {
-            if (m_pAABB->m_pTexture1 != 0 && !m_pAABB->m_pTexture1->IsInvalid())
-            {
-                int nTextureStride = m_nVertexSize - sizeof(Vector);
-                D3DRender::SetVertexShaderConstant(94, 0.0f, 0.0f, 0.0f, fAlpha);
-                float afConstant[4];
-                afConstant[0] = 0.0f;
-                afConstant[1] = 0.0f;
-                afConstant[2] = 0.0f;
-                afConstant[3] = fAlpha;
-                D3DRender::SetPixelShaderConstant(1, afConstant, 1);
-                D3DRender::SetActiveTexture(1);
-                m_pAABB->m_pTexture1->Bind();
-                D3DRender::SetActiveTexture(0);
-                m_pTexture->Bind();
-                D3DRender::DrawLightmappedGrass(m_nVertexPool, m_nTexturePool, nTextureStride, m_nTriangles);
-                countfaces += m_nTriangles;
-            }
-        }
-    }
+    D3DRender::SetActiveTexture(1);
+    D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
+    D3DRender::SetActiveTexture(0);
+    D3DRender::EnablePixelShaders(PIXEL_SHADER_GRASS, true, 0, 0, 0, 0);
+    float afColor[4];
+    afColor[0] = 0.5f;
+    afColor[1] = 0.5f;
+    afColor[2] = 0.5f;
+    afColor[3] = 1.0f;
+    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, afColor, 1);
+    D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_LIGHTMAP_GRASS]->Enable();
+    D3DRender::SetUpMatrixConstantsForShaders();
+    D3DRender::Disable(Aurora::ENABLE_CULL_FACE);
+}
+
+// PC 0x00611370
+void CAurTriangleBin::UnSetupGrassRender()
+{
+    D3DRender::SetActiveTexture(1);
+    D3DRender::DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
+    AurTextureGetNULL()->Bind();
+    D3DRender::SetActiveTexture(0);
+    D3DRender::EnablePixelShaders(PIXEL_SHADER_GRASS, false, 0, 0, 0, 0);
+    D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
+}
+
+// PC 0x00611410
+void CAurTriangleBin::SetMinDistanceSquared(float fDistanceSquared)
+{
+    m_fMinDistanceSquared = fDistanceSquared;
 }

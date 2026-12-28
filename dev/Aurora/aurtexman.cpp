@@ -102,13 +102,6 @@ bool bCareAboutLum = true;
 int maxtexid;
 
 CAurTextureBasic* CAurTextureBasic::m_pNullTexture;
-List<CAurTextureBasic*> CAurTextureBasic::m_OrderedTextureList;
-List<CAurTextureBasic*> CAurTextureBasic::m_StaticTextureList;
-List<CAurTextureBasic*> CAurTextureBasic::m_DynamicTextureList;
-bool CAurTextureBasic::m_bLowEndEnvMapEnabled;
-Vector CAurTextureBasic::m_vLowEndEnvMapColor;
-List<CAurTextureBasic*> RefreshTextures;
-List<int> TextureIndices;
 
 static void SwapTextures(CAurTextureBasic*& pFirst, CAurTextureBasic*& pSecond)
 {
@@ -200,7 +193,7 @@ unsigned char* AurGetImageWrapper(char* sFileName, int* pnWidth, int* pnHeight, 
     }
     return pImage;
 }
-//
+
 // PC 0x00598F70
 void AurTextureBindTID(unsigned int nTextureID, bool bCubeMap)
 {
@@ -217,6 +210,51 @@ void AurTextureBindTID(unsigned int nTextureID, bool bCubeMap)
         countbinds++;
     }
 }
+
+// PC 0x0059AD80
+inline void D3DRender::GenTextures(unsigned int nCount, unsigned int* pTextures)
+{
+    for (unsigned int i = 0; i < nCount; i++)
+    {
+        int nTexture;
+        for (nTexture = 1; nTexture < cm_listTextureInfo.GetSize(); nTexture++)
+        {
+            if (cm_listTextureInfo.m_pList[nTexture] == NULL)
+            {
+                pTextures[i] = nTexture;
+                cm_listTextureInfo.m_pList[nTexture] = new TextureInfo;
+                break;
+            }
+        }
+        if (nTexture == cm_listTextureInfo.GetSize())
+        {
+            cm_listTextureInfo.Add(new TextureInfo);
+            cm_listTextureList.Add(NULL);
+            pTextures[i] = nTexture;
+        }
+    }
+}
+
+List<CAurTextureBasic*> CAurTextureBasic::m_OrderedTextureList;
+List<CAurTextureBasic*> CAurTextureBasic::m_StaticTextureList;
+List<CAurTextureBasic*> CAurTextureBasic::m_DynamicTextureList;
+bool CAurTextureBasic::m_bLowEndEnvMapEnabled;
+Vector CAurTextureBasic::m_vLowEndEnvMapColor;
+List<CAurTextureBasic*> RefreshTextures;
+
+// PC 0x0059AF00
+void CAurTextureBasic::SetIsEnvironmentMapped(bool bMapped)
+{
+    if (!IsNull())
+    {
+        m_bEnvMapped = bMapped;
+        if (bMapped)
+        {
+            RefreshTextures.AddUnique(this);
+        }
+    }
+}
+
 // PC 0x00599040
 void CAurTextureBasic::SetAlphaMean(float fMean)
 {
@@ -450,6 +488,12 @@ int CAurTextureBasic::GetCompressionFormat() const
     }
     return Aurora::TEXTURE_FORMAT_DXT1;
 }
+
+// PC 0x0059A350
+CAurFontInfo::~CAurFontInfo()
+{
+}
+
 // PC 0x005993A0
 int CAurTextureBasic::GetTextureFormat()
 {
@@ -466,8 +510,7 @@ int CAurTextureBasic::GetTextureFormat()
     }
     return m_nTextureFormat;
 }
-//
-//
+
 // PC 0x005993E0
 void CAurTextureBasic::SetTextureFormat(Aurora::AuroraTextureFormats nFormat)
 {
@@ -531,11 +574,616 @@ short AurTextureCalculateHashID(const char* sName)
     }
     return (short)nHash;
 }
+
+// PC 0x0059A480
+CAurTextureBasic* BinaryFindTexture(const char* sName)
+{
+    int nLow = 0;
+    int nHigh = CAurTextureBasic::m_OrderedTextureList.GetSize() - 1;
+    int nHash = (unsigned short)AurTextureCalculateHashID(sName);
+    int nMiddle;
+    int i;
+
+    while (nHigh >= nLow)
+    {
+        nMiddle = (nLow + nHigh) / 2;
+        int nOrder = CAurTextureBasic::m_OrderedTextureList[nMiddle]->m_nHashID;
+        if (nHash == nOrder)
+        {
+            for (i = nMiddle; i >= nLow; i--)
+            {
+                CAurTextureBasic* pTexture = CAurTextureBasic::m_OrderedTextureList[i];
+                if (pTexture->m_nHashID != nHash)
+                {
+                    break;
+                }
+                if (stricmp(sName, pTexture->m_sName) == 0)
+                {
+                    return pTexture;
+                }
+            }
+            i = nMiddle + 1;
+            if (i <= nHigh)
+            {
+                do
+                {
+                    CAurTextureBasic* pTexture = CAurTextureBasic::m_OrderedTextureList[i];
+                    if (pTexture->m_nHashID != nHash)
+                    {
+                        break;
+                    }
+                    if (stricmp(sName, pTexture->m_sName) == 0)
+                    {
+                        return pTexture;
+                    }
+                    i++;
+                } while (i <= nHigh);
+            }
+            return NULL;
+        }
+        if (nHash < nOrder)
+        {
+            nHigh = nMiddle - 1;
+        }
+        else
+        {
+            nLow = nMiddle + 1;
+        }
+    }
+    return NULL;
+}
+
+// PC 0x0059B790
+void InsertTexture(CAurTextureBasic* pTexture)
+{
+    int nLow = 0;
+    int nHigh = CAurTextureBasic::m_OrderedTextureList.GetSize() - 1;
+    int nHash = pTexture->m_nHashID;
+
+    while (nHigh >= nLow)
+    {
+        int nMiddle = (nLow + nHigh) / 2;
+        int nOrder = CAurTextureBasic::m_OrderedTextureList[nMiddle]->m_nHashID;
+        if (nHash == nOrder)
+        {
+            nLow = nMiddle;
+            while (nLow <= nHigh && CAurTextureBasic::m_OrderedTextureList[nLow]->m_nHashID == nHash)
+            {
+                nLow++;
+            }
+            break;
+        }
+        if (nHash < nOrder)
+        {
+            nHigh = nMiddle - 1;
+        }
+        else
+        {
+            nLow = nMiddle + 1;
+        }
+    }
+    CAurTextureBasic::m_OrderedTextureList.Insert(pTexture, nLow);
+}
+
+// PC 0x0059BE30
+CAurTextureBasic::CAurTextureBasic(const char* sName, bool bNullTexture)
+{
+    m_nRefCount = 0;
+    m_nBumpyShinyStyle = 0;
+    strncpy(m_sName, sName, 32);
+    m_fGamma = 1.0f;
+    m_fBumpMapScaling = 1.0f;
+    m_fBumpIntensity = 1.0f;
+    m_fEnvMapAlpha = 1.0f;
+    m_fDiffuseBumpIntensity = 1.0f;
+    m_fSpecularBumpIntensity = 1.0f;
+    m_nWidth = 2;
+    m_nHeight = 2;
+    m_nDefaultWidth = 2;
+    m_sName[31] = 0;
+    m_fAlphaMean = -1.0f;
+    m_nDefaultHeight = 2;
+    m_fByteMean = -1.0f;
+    m_nDownsampleMax = 15;
+    m_nDownsampleMin = 0;
+    m_nLevel = 0;
+    m_nUploadedLevels = 0;
+    m_nBPP = 0;
+    m_nTextureID = 0;
+    m_nClamp = 0;
+    m_nNumX = 1;
+    m_nNumY = 1;
+    m_nFileRange = 0;
+    m_nNumMipMaps = 0;
+    m_bCompressed = false;
+    m_nCompressedSize = 0;
+    m_nTxiSize = 0;
+    m_nTextureFormat = 0;
+    m_bDynamic = g_bModeIsDynamic;
+    m_bIs3DTexture = false;
+    m_bTemporary = false;
+    m_bCubeMap = false;
+    m_bDiffuseBumpMap = true;
+    m_bSpecularBumpMap = true;
+    m_bEnvMapped = false;
+    m_bMipMap = true;
+    m_nFilter = 1;
+    m_bMapTexelsToPixels = false;
+    m_bIsCompressed = false;
+    m_bInvalid = 0;
+    m_bFullyLoaded = 0;
+    m_bSpecial = 0;
+    m_bRasterAllocated = 0;
+    m_nBumpType = 0;
+    m_bProcessed = false;
+    m_nTxiLoaded = TXI_NOT_LOADED;
+    m_bControllerDirty = 1;
+    m_bCanDownSample = 1;
+    m_vSpecularColor = Vector(1.0f, 1.0f, 1.0f);
+    m_pFontInfo = new CAurFontInfo;
+    m_pImage = NULL;
+    m_pController = NULL;
+    m_pTextureIDs = NULL;
+    m_pTxiData = NULL;
+    m_nHashID = 0;
+    m_nMemorySize = -1;
+    m_bMemoryDirty = 1;
+    if (!bNullTexture)
+    {
+        m_nHashID = AurTextureCalculateHashID(m_sName);
+        AddToOrderedLists();
+        countbasictextures++;
+    }
+}
+
+// PC 0x0059B820
+CAurTextureBasic::~CAurTextureBasic()
+{
+    if (m_pFontInfo != NULL)
+    {
+        delete m_pFontInfo;
+    }
+    if (m_pController != NULL)
+    {
+        delete m_pController;
+    }
+    if (m_pTextureIDs != NULL)
+    {
+        D3DRender::DeleteTextures(m_nNumX * m_nNumY, m_pTextureIDs);
+        delete[] m_pTextureIDs;
+        m_pTextureIDs = NULL;
+        m_nTextureID = 0;
+    }
+    if (m_pTxiData != NULL)
+    {
+        delete[] m_pTxiData;
+        m_pTxiData = NULL;
+    }
+    FreeImage();
+    if (this != m_pNullTexture)
+    {
+        countbasictextures--;
+        RemoveFromOrderedLists();
+        if (RefreshTextures.Contains(this))
+        {
+            RefreshTextures.Remove(this);
+        }
+    }
+}
+// PC 0x0059B930
+void CAurTextureBasic::AddToOrderedLists()
+{
+    InsertTexture(this);
+    if (m_bDynamic)
+    {
+        m_DynamicTextureList.Add(this);
+    }
+    else
+    {
+        m_StaticTextureList.Add(this);
+    }
+}
+
+// PC 0x0059AFB0
+void CAurTextureBasic::RemoveFromOrderedLists()
+{
+    if (m_OrderedTextureList.Contains(this))
+    {
+        m_OrderedTextureList.Remove(this);
+    }
+    if (m_bDynamic)
+    {
+        m_DynamicTextureList.Remove(this);
+    }
+    else
+    {
+        m_StaticTextureList.Remove(this);
+    }
+}
+
+// PC 0x0059B9C0
+void CAurTextureBasic::SetIsDynamic(bool bDynamic)
+{
+    if (!IsNull())
+    {
+        RemoveFromOrderedLists();
+        m_bDynamic = bDynamic;
+        AddToOrderedLists();
+    }
+}
+
 // PC 0x00599560
 bool CAurTextureBasic::IsDynamic() const
 {
     return m_bDynamic;
 }
+
+// PC 0x0059A5A0
+void CAurTextureBasic::Reset()
+{
+    FreeImage();
+    m_nCompressedSize = 0;
+    m_bCompressed = false;
+    m_nTxiSize = 0;
+    m_nNumMipMaps = 0;
+    m_nUploadedLevels = 0;
+    m_nLevel = m_nDownsampleMin;
+    m_bMemoryDirty = 1;
+    m_bFullyLoaded = 0;
+    m_bProcessed = false;
+    m_nTxiLoaded = TXI_NOT_LOADED;
+    if (m_pTxiData != NULL)
+    {
+        delete[] m_pTxiData;
+        m_pTxiData = NULL;
+    }
+    if (m_pTextureIDs != NULL)
+    {
+        D3DRender::DeleteTextures(m_nNumX * m_nNumY, m_pTextureIDs);
+        delete[] m_pTextureIDs;
+        m_pTextureIDs = NULL;
+        m_nTextureID = 0;
+    }
+}
+
+void AurTextureFreeImage(unsigned char* pImage, int nSize, int nTxiSize, bool bProcessed, bool bCompressed, bool bLuminance, bool* pbAllocated)
+{
+    if (*pbAllocated)
+    {
+        AurReleaseRaster(pImage, nSize, nTxiSize, bProcessed, bCompressed, bLuminance);
+        *pbAllocated = false;
+    }
+    else
+    {
+        delete[] pImage;
+    }
+}
+
+// PC 0x0059C070
+void CAurTextureBasic::ParseField(char* sField)
+{
+    char sProcedureType[64];
+    sProcedureType[0] = 0;
+    if (stricmp("proceduretype", firstword(sField)) == 0)
+    {
+        Parse(sField + 13, sProcedureType);
+    }
+    if (strlen(sProcedureType) != 0)
+    {
+        if (m_pController != NULL)
+        {
+            delete m_pController;
+            m_pController = NULL;
+        }
+        if (strcmp(sProcedureType, "water") == 0)
+        {
+            m_pController = new WaterTextureController(this);
+        }
+        if (strcmp(sProcedureType, "life") == 0)
+        {
+            m_pController = new LifeTextureController(this);
+        }
+        if (strcmp(sProcedureType, "perlin") == 0)
+        {
+            m_pController = new PerlinTextureController(this);
+        }
+        if (strcmp(sProcedureType, "arturo") == 0)
+        {
+            m_pController = new ArturoTextureController(this);
+        }
+        if (strcmp(sProcedureType, "wave") == 0)
+        {
+            m_pController = new WaveTextureController(this);
+        }
+        if (strcmp(sProcedureType, "cycle") == 0)
+        {
+            m_pController = new CycleTIDTextureController(this);
+        }
+        if (strcmp(sProcedureType, "random") == 0)
+        {
+            m_bCanDownSample = 0;
+            m_pController = new RandomTextureController(this);
+        }
+        if (strcmp(sProcedureType, "ringtexdistort") == 0)
+        {
+            m_bCanDownSample = 0;
+            m_pController = new RingDistortTextureController(this);
+        }
+    }
+    short& nNumMipMaps = m_nNumMipMaps;
+    if (stricmp("m_bIsCompressed", firstword(sField)) == 0)
+    {
+        Parse(sField + 15, m_bIsCompressed);
+    }
+    if (stricmp("filerange", firstword(sField)) == 0)
+    {
+        Parse(sField + 9, m_nFileRange);
+    }
+    if (stricmp("defaultwidth", firstword(sField)) == 0)
+    {
+        Parse(sField + 12, m_nDefaultWidth);
+    }
+    if (stricmp("defaultheight", firstword(sField)) == 0)
+    {
+        Parse(sField + 13, m_nDefaultHeight);
+    }
+    if (stricmp("downsamplemax", firstword(sField)) == 0)
+    {
+        Parse(sField + 13, m_nDownsampleMax);
+    }
+    if (stricmp("downsamplemin", firstword(sField)) == 0)
+    {
+        Parse(sField + 13, m_nDownsampleMin);
+    }
+    if (stricmp("mipmap", firstword(sField)) == 0)
+    {
+        Parse(sField + 6, m_bMipMap);
+    }
+    if (stricmp("mipmaplevels", firstword(sField)) == 0)
+    {
+        Parse(sField + 12, nNumMipMaps);
+    }
+    if (stricmp("filter", firstword(sField)) == 0)
+    {
+        Parse(sField + 6, m_nFilter);
+    }
+    if (stricmp("maptexelstopixels", firstword(sField)) == 0)
+    {
+        Parse(sField + 17, m_bMapTexelsToPixels);
+    }
+    if (stricmp("gamma", firstword(sField)) == 0)
+    {
+        Parse(sField + 5, m_fGamma);
+    }
+    if (stricmp("isbumpmap", firstword(sField)) == 0)
+    {
+        Parse(sField + 9, m_nBumpType);
+    }
+    if (stricmp("clamp", firstword(sField)) == 0)
+    {
+        Parse(sField + 5, m_nClamp);
+    }
+    if (stricmp("alphamean", firstword(sField)) == 0)
+    {
+        Parse(sField + 9, m_fAlphaMean);
+    }
+    if (stricmp("m_fByteMean", firstword(sField)) == 0)
+    {
+        Parse(sField + 11, m_fByteMean);
+    }
+    if (stricmp("isdiffusebumpmap", firstword(sField)) == 0)
+    {
+        Parse(sField + 16, m_bDiffuseBumpMap);
+    }
+    if (stricmp("isspecularbumpmap", firstword(sField)) == 0)
+    {
+        Parse(sField + 17, m_bSpecularBumpMap);
+    }
+    if (stricmp("bumpmapscaling", firstword(sField)) == 0)
+    {
+        Parse(sField + 14, m_fBumpMapScaling);
+    }
+    if (stricmp("specularcolor", firstword(sField)) == 0)
+    {
+        Parse(sField + 13, m_vSpecularColor);
+    }
+    if (stricmp("numx", firstword(sField)) == 0)
+    {
+        Parse(sField + 4, m_nNumX);
+    }
+    if (stricmp("numy", firstword(sField)) == 0)
+    {
+        Parse(sField + 4, m_nNumY);
+    }
+    if (stricmp("cube", firstword(sField)) == 0)
+    {
+        Parse(sField + 4, m_bCubeMap);
+    }
+    if (stricmp("bumpintensity", firstword(sField)) == 0)
+    {
+        Parse(sField + 13, m_fBumpIntensity);
+    }
+    if (stricmp("temporary", firstword(sField)) == 0)
+    {
+        Parse(sField + 9, m_bTemporary);
+    }
+    if (stricmp("isenvironmentmapped", firstword(sField)) == 0)
+    {
+        Parse(sField + 19, m_bEnvMapped);
+    }
+    if (stricmp("envmapalpha", firstword(sField)) == 0)
+    {
+        Parse(sField + 11, m_fEnvMapAlpha);
+    }
+    if (stricmp("diffusebumpintensity", firstword(sField)) == 0)
+    {
+        Parse(sField + 20, m_fDiffuseBumpIntensity);
+    }
+    if (stricmp("specularbumpintensity", firstword(sField)) == 0)
+    {
+        Parse(sField + 21, m_fSpecularBumpIntensity);
+    }
+    if (stricmp("m_bIs3DTexture", firstword(sField)) == 0)
+    {
+        Parse(sField + 14, m_bIs3DTexture);
+    }
+    m_pFontInfo->ParseField(sField);
+    if (m_pController != NULL)
+    {
+        m_pController->ParseField(sField);
+    }
+    if (m_nDownsampleMin > 0)
+    {
+        m_nLevel = m_nDownsampleMin;
+    }
+}
+
+// PC 0x0059C870
+void CAurTextureBasic::Init(char* sName)
+{
+    int nResourceSize = 0;
+    char sLine[256];
+
+    if (!IsTxiLoaded())
+    {
+        if (m_pFontInfo == NULL)
+        {
+            m_pFontInfo = new CAurFontInfo;
+        }
+        void* pRes = AurResGet(sName, ".txi", &nResourceSize, true);
+        if (pRes == NULL)
+        {
+            if (m_pFontInfo != NULL)
+            {
+                delete m_pFontInfo;
+            }
+            m_pFontInfo = NULL;
+            SetTxiLoaded(TXI_MISSING);
+            sprintf(sLine, "**** TEXTURE MISSING TEXTURE: %s ****\n", sName);
+            OutputDebugString(sLine);
+        }
+        else
+        {
+            int nSize = nResourceSize < 0 ? -1 - nResourceSize : nResourceSize;
+            if (nSize > 0)
+            {
+                unsigned char* pBytes = AurResGetDataBytes(nSize, pRes);
+                if (pBytes != NULL)
+                {
+                    SetTxiData(pBytes, nSize);
+                    char* pData = GetTxiData();
+                    while (*pData != 0)
+                    {
+                        char sLine[256];
+                        unsigned int i = 0;
+                        while (*pData != '\r' && *pData != '\n' && *pData != 0 && i < 255)
+                        {
+                            sLine[i++] = *pData++;
+                        }
+                        sLine[i] = 0;
+                        while (*pData == '\r' || *pData == '\n')
+                        {
+                            pData++;
+                        }
+                        char* pLine = sLine;
+                        while (*pLine == ' ' || *pLine == '\t')
+                        {
+                            pLine++;
+                        }
+                        ParseField(pLine);
+                    }
+                    AurResFreeDataBytes(pRes, pBytes);
+                }
+            }
+            AurResFree(pRes, nResourceSize);
+            if (m_pFontInfo != NULL && m_pFontInfo->m_lstUpperLeft.GetSize() == 0)
+            {
+                delete m_pFontInfo;
+                m_pFontInfo = NULL;
+            }
+            SetTxiLoaded(TXI_LOADED);
+        }
+    }
+    else
+    {
+        char* pData = GetTxiData();
+        if (GetTxiSize() > 0)
+        {
+            while (*pData != 0)
+            {
+                unsigned int i = 0;
+                while (*pData != '\r' && *pData != '\n' && *pData != 0 && i < 255)
+                {
+                    sLine[i++] = *pData++;
+                }
+                sLine[i] = 0;
+                while (*pData == '\r' || *pData == '\n')
+                {
+                    pData++;
+                }
+                char* pLine = sLine;
+                while (*pLine == ' ' || *pLine == '\t')
+                {
+                    pLine++;
+                }
+                ParseField(pLine);
+            }
+        }
+    }
+    if (g_bNoMipMaps)
+    {
+        m_bMipMap = false;
+    }
+}
+
+// PC 0x0059AF40
+CAurFontInfo::CAurFontInfo()
+{
+    m_nNumChars = 0;
+    m_fHeight = 0.0f;
+    m_fBaselineHeight = 0.0f;
+    m_fTextureWidth = 0.0f;
+    m_fSpacingR = 0.0f;
+    m_fSpacingB = 0.0f;
+}
+
+// PC 0x0059B9F0
+void CAurFontInfo::ParseField(char* sField)
+{
+    if (stricmp("numchars", firstword(sField)) == 0)
+    {
+        Parse(sField + 8, m_nNumChars);
+    }
+    if (stricmp("fontheight", firstword(sField)) == 0)
+    {
+        Parse(sField + 10, m_fHeight);
+    }
+    if (stricmp("baselineheight", firstword(sField)) == 0)
+    {
+        Parse(sField + 14, m_fBaselineHeight);
+    }
+    if (stricmp("texturewidth", firstword(sField)) == 0)
+    {
+        Parse(sField + 12, m_fTextureWidth);
+    }
+    if (stricmp("spacingR", firstword(sField)) == 0)
+    {
+        Parse(sField + 8, m_fSpacingR);
+    }
+    if (stricmp("spacingB", firstword(sField)) == 0)
+    {
+        Parse(sField + 8, m_fSpacingB);
+    }
+    if (stricmp("upperleftcoords", firstword(sField)) == 0)
+    {
+        Parse(sField + 15, m_lstUpperLeft);
+    }
+    if (stricmp("lowerrightcoords", firstword(sField)) == 0)
+    {
+        Parse(sField + 16, m_lstLowerRight);
+    }
+}
+
 // PC 0x00599570
 void CAurTextureBasic::FreeImage()
 {
@@ -555,6 +1203,129 @@ void CAurTextureBasic::FreeImage()
         m_pImage = NULL;
     }
 }
+
+// PC 0x0059A640
+unsigned char* CAurTextureBasic::LoadImageA()
+{
+    FreeImage();
+    if (m_nFileRange != 0 && !m_bIsCompressed)
+    {
+        unsigned char** ppImages = new unsigned char*[m_nFileRange];
+        m_nHeight = 0;
+        int nTotalTxiSize = 0;
+        int nImageSize = 0;
+        for (int i = 0; i < m_nFileRange; i++)
+        {
+            char sBuffer[128];
+            int nWidth = 0;
+            int nHeight = 0;
+            int nBPP = 0;
+            int nFileRange = 0;
+            int nCompressedSize = 0;
+            int nDataSize = 0;
+            int nTxiSize = 0;
+            int nTextureFormat = 0;
+            float fAlphaMean = -1.0f;
+            float fByteMean = -1.0f;
+            bool bProcessed = false;
+            short nNumMipMaps = m_nNumMipMaps;
+            ppImages[i] = NULL;
+            sprintf(sBuffer, "%s%d", m_sName, i);
+            ppImages[i] = AurGetImageWrapper(sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &nDataSize, &nTxiSize, &nFileRange,
+                                             (Aurora::AuroraTextureFormats*)&nTextureFormat, &fAlphaMean, &fByteMean, &bProcessed, &nNumMipMaps, FALSE);
+            if (ppImages[i] == NULL)
+            {
+                sprintf(sBuffer, "%s0%d", m_sName, i);
+                ppImages[i] = AurGetImageWrapper(sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &nDataSize, &nTxiSize, &nFileRange,
+                                                 (Aurora::AuroraTextureFormats*)&nTextureFormat, &fAlphaMean, &fByteMean, &bProcessed, &nNumMipMaps, FALSE);
+            }
+            if (i == 0)
+            {
+                m_nWidth = nWidth;
+                m_nHeight = nHeight;
+                m_nBPP = nBPP;
+                m_nTextureFormat = nTextureFormat;
+                if (nDataSize == 0)
+                {
+                    nDataSize = nWidth * nHeight * nBPP;
+                }
+                nImageSize = nDataSize;
+                nTotalTxiSize = nTxiSize;
+                if (fAlphaMean >= 0.0f)
+                {
+                    m_fAlphaMean = fAlphaMean;
+                }
+                if (fByteMean >= 0.0f)
+                {
+                    m_fByteMean = fByteMean;
+                }
+                m_bProcessed = bProcessed;
+                m_nNumMipMaps = nNumMipMaps;
+            }
+        }
+        unsigned char* pDest = new unsigned char[nImageSize * m_nFileRange];
+        m_pImage = pDest;
+        for (int j = 0; j < m_nFileRange; j++)
+        {
+            memcpy(pDest, ppImages[j], nImageSize);
+            pDest += nImageSize;
+            bool bAllocated = true;
+            if (AurReleaseRaster == NULL)
+            {
+                bAllocated = false;
+            }
+            AurTextureFreeImage(ppImages[j], nImageSize, nTotalTxiSize, m_bProcessed, m_bCompressed, m_nBPP == 2, &bAllocated);
+        }
+        if (!IsCubeMap())
+        {
+            m_nNumY = m_nFileRange;
+        }
+        m_nWidth /= m_nNumX;
+        m_nHeight /= m_nNumY;
+        m_bRasterAllocated = 0;
+        delete[] ppImages;
+        m_nHeight *= m_nFileRange;
+        m_nCompressedSize = m_nWidth * m_nHeight * m_nBPP;
+    }
+    else
+    {
+        int nFileRange = 0;
+        int nCompressedSize;
+        int nDataSize;
+        m_pImage = AurGetImageWrapper(m_sName, &m_nWidth, &m_nHeight, &m_nBPP, &nCompressedSize, &nDataSize, &m_nTxiSize, &nFileRange,
+                                      (Aurora::AuroraTextureFormats*)&m_nTextureFormat, &m_fAlphaMean, &m_fByteMean, &m_bProcessed, &m_nNumMipMaps, TRUE);
+        m_nFileRange = nFileRange;
+        if (nCompressedSize != 0)
+        {
+            m_bCompressed = true;
+            m_nCompressedSize = nCompressedSize;
+        }
+        else
+        {
+            m_bCompressed = false;
+            m_nCompressedSize = nDataSize;
+        }
+        if (m_nNumX > 1 || m_nNumY > 1)
+        {
+            m_nWidth /= m_nNumX;
+            m_nHeight /= m_nNumY;
+        }
+        if (AurReleaseRaster != NULL && m_pImage != NULL)
+        {
+            m_bRasterAllocated = 1;
+        }
+        else
+        {
+            m_bRasterAllocated = 0;
+        }
+    }
+    if (!VerifyTextureParameters())
+    {
+        FreeImage();
+    }
+    return m_pImage;
+}
+
 // PC 0x005995E0
 bool CAurTextureBasic::VerifyTextureParameters()
 {
@@ -573,6 +1344,176 @@ bool CAurTextureBasic::VerifyTextureParameters()
     }
     return true;
 }
+
+// PC 0x0059AA80
+void CAurTextureBasic::ConstructImage()
+{
+    ImageGammaCorrect(m_nWidth, m_nHeight, m_nBPP, m_pImage, m_fGamma);
+    if (m_bCanDownSample)
+    {
+        LoadImageA();
+    }
+    if (m_pImage == NULL)
+    {
+        if (m_nBumpType != 0)
+        {
+            m_nBPP = 1;
+        }
+        m_nWidth = m_nWidth < 2 ? 2 : m_nWidth;
+        m_nHeight = m_nHeight < 2 ? 2 : m_nHeight;
+    }
+
+    bool bDefaultImage = false;
+    if (m_pImage == NULL)
+    {
+        bDefaultImage = true;
+        if (m_pController != NULL)
+        {
+            m_nWidth = m_nDefaultWidth;
+            m_nHeight = m_nDefaultHeight;
+            m_nBPP = 4;
+            m_pImage = new unsigned char[4 * m_nWidth * m_nHeight];
+            memset(m_pImage, 0x7F, m_nBPP * m_nHeight * m_nWidth);
+        }
+        else
+        {
+            m_bInvalid = 1;
+        }
+    }
+    if (m_pImage != NULL && bDefaultImage)
+    {
+        m_fByteMean = ImageGetByteMean(m_pImage, m_nWidth, m_nHeight, m_nBPP, m_nWidth);
+    }
+    if (m_bEnvMapped && m_bLowEndEnvMapEnabled)
+    {
+        ImageFillAlpha(m_pImage, m_nWidth, m_nHeight, m_nBPP, m_vLowEndEnvMapColor);
+    }
+}
+
+// PC 0x0059BB40
+void CAurTextureBasic::BuildAndStoreTexture()
+{
+    if (!m_bFullyLoaded)
+    {
+        m_bFullyLoaded = 1;
+        if (m_bSpecial)
+        {
+            if (strcmp(GetName(), "NormCubeMap") == 0)
+            {
+                m_bCanDownSample = 0;
+                AsNormalizeVectorCubeMap();
+            }
+            else if (strcmp(GetName(), "ShadowMap") == 0)
+            {
+                m_bCanDownSample = 0;
+            }
+        }
+        else
+        {
+            ConstructImage();
+            if (m_pImage != NULL)
+            {
+                glImage(false, NULL);
+                if (m_fAlphaMean == -1.0f)
+                {
+                    if (m_bCompressed)
+                    {
+                        m_fAlphaMean = 1.0f;
+                    }
+                    else
+                    {
+                        m_fAlphaMean = ImageGetAlphaMean(m_pImage, m_nWidth, m_nHeight, m_nBPP);
+                    }
+                }
+            }
+            if (!m_bCompressed && m_pController != NULL)
+            {
+                m_pController->Init();
+            }
+            FreeImage();
+        }
+    }
+}
+
+// PC 0x0059B030
+int CAurTextureBasic::glImage(bool bMipMaps, unsigned char* pImage)
+{
+    unsigned char* pPrevImage = NULL;
+    if (pImage != NULL)
+    {
+        pPrevImage = m_pImage;
+        m_pImage = pImage;
+    }
+    if (m_pImage == NULL)
+    {
+        m_nTextureID = 0;
+        return 0;
+    }
+    if (m_nTextureID == 0 || m_pTextureIDs == NULL)
+    {
+        if (m_pTextureIDs != NULL)
+        {
+            delete[] m_pTextureIDs;
+        }
+        m_pTextureIDs = new unsigned int[m_nNumX * m_nNumY];
+        D3DRender::GenTextures(m_nNumX * m_nNumY, m_pTextureIDs);
+        m_nTextureID = m_pTextureIDs[0];
+    }
+    if (m_bCubeMap)
+    {
+        AurTextureBindTID(m_pTextureIDs[0], m_bCubeMap);
+        if (IsProcessed())
+        {
+            D3DRender::CreateProcessedCubeTexture(this, bMipMaps, 0);
+        }
+        else
+        {
+            D3DRender::CreateCubeTexture(this, bMipMaps, 0);
+        }
+    }
+    else if (m_bIs3DTexture)
+    {
+        AurTextureBindTID(m_pTextureIDs[0], false);
+        if (IsProcessed())
+        {
+            D3DRender::CreateProcessed3DTexture(this, bMipMaps, 0);
+        }
+        else
+        {
+            D3DRender::Create3DTexture(this, bMipMaps, 0);
+        }
+    }
+    else
+    {
+        for (int i = 0; i < m_nNumX * m_nNumY; i++)
+        {
+            AurTextureBindTID(m_pTextureIDs[i], m_bCubeMap);
+            if (IsProcessed())
+            {
+                D3DRender::CreateProcessedTexture(this, bMipMaps, i, false);
+            }
+            else
+            {
+                bool bDynamic = false;
+                if (m_pController != NULL)
+                {
+                    bDynamic = m_pController->IsLinear();
+                }
+                D3DRender::CreateTexture(this, bMipMaps, i, bDynamic);
+            }
+        }
+    }
+    if (m_bCubeMap && AurCubeMapAvailable())
+    {
+        D3DRender::Disable(Aurora::ENABLE_TEXTURE_CUBE_MAP);
+    }
+    if (bMipMaps)
+    {
+        m_pImage = pPrevImage;
+    }
+    return m_nTextureID;
+}
+
 // PC 0x00599660
 unsigned int AurTextureGetTID(CAurTexture* pTexture)
 {
@@ -582,6 +1523,67 @@ unsigned int AurTextureGetTID(CAurTexture* pTexture)
     }
     return 0;
 }
+
+// PC 0x0059B240
+void CAurTextureBasic::AsNormalizeVectorCubeMap()
+{
+    m_nLevel = 0;
+    m_nDownsampleMax = 0;
+    m_nDownsampleMin = 0;
+    m_bSpecial = 1;
+    m_nBPP = 3;
+    m_bMipMap = 1;
+    m_nFilter = 1;
+    m_bCubeMap = 1;
+    m_nWidth = 64;
+    m_nHeight = 384;
+    if (m_pTextureIDs == NULL)
+    {
+        m_pTextureIDs = new unsigned int[1];
+    }
+    D3DRender::GenTextures(1, &m_nTextureID);
+    m_pTextureIDs[0] = m_nTextureID;
+    D3DRender::Enable(Aurora::ENABLE_NORMALIZE);
+    D3DRender::SetActiveTexture(1);
+    D3DRender::BindTexture(Aurora::ENABLE_TEXTURE_CUBE_MAP, m_nTextureID);
+    D3DRender::MakeNormalizationCubeMap(64);
+    D3DRender::Disable(Aurora::ENABLE_TEXTURE_CUBE_MAP);
+    D3DRender::Disable(Aurora::ENABLE_NORMALIZE);
+    D3DRender::SetActiveTexture(0);
+}
+
+// PC 0x0059CB10
+void AurTextureRefreshAll()
+{
+    if (initialized)
+    {
+        AurFreeFont();
+        AurInitFont();
+    }
+    AurTextureSetMem(maxtexmem);
+}
+
+// PC 0x0059CCE0
+CAurTexture* AurTextureGetNormalizationCubeMap()
+{
+    if (!AurCubeMapAvailable())
+    {
+        return NULL;
+    }
+    return AurTextureGetImpl("NormCubeMap", true);
+}
+
+// PC 0x0059CB30
+CAurTexture* AurTextureGetNULL()
+{
+    if (CAurTextureBasic::m_pNullTexture == NULL)
+    {
+        CAurTextureBasic::m_pNullTexture = new CAurTextureBasic("", true);
+        CAurTextureBasic::m_pNullTexture->m_nRefCount++;
+    }
+    return CAurTextureBasic::m_pNullTexture;
+}
+
 // PC 0x00599680
 void AurTextureAddRef(CAurTexture* pTexture)
 {
@@ -599,6 +1601,112 @@ void AurTextureRelease(CAurTexture* pTexture)
         }
     }
 }
+
+List<int> TextureIndices;
+
+// PC 0x0059BC20
+void AurTextureBuildAndStoreAll()
+{
+    int nCount = RefreshTextures.m_nCount;
+
+    if (nCount != 0)
+    {
+        while (nCount != 0)
+        {
+            nCount--;
+            RefreshTextures[nCount]->BuildAndStoreTexture();
+            RefreshTextures.m_nCount = nCount;
+        }
+        InsertionSortTexture(CAurTextureBasic::m_StaticTextureList.m_pList,
+                             CAurTextureBasic::m_StaticTextureList.m_nCount);
+        basictexturecount = CAurTextureBasic::m_OrderedTextureList.m_nCount;
+        TextureIndices.m_nCount = 0;
+        maxtexid = 0;
+        for (int i = 0; i < CAurTextureBasic::m_StaticTextureList.m_nCount; i++)
+        {
+            CAurTextureBasic* pTexture = CAurTextureBasic::m_StaticTextureList[i];
+            if (!pTexture->m_bInvalid)
+            {
+                for (int j = 0; j < pTexture->m_nNumX * pTexture->m_nNumY; j++)
+                {
+                    TextureIndices.Add(pTexture->m_pTextureIDs[j]);
+                    if (pTexture->m_pTextureIDs[j] > (unsigned int)maxtexid)
+                    {
+                        maxtexid = pTexture->m_pTextureIDs[j];
+                    }
+                }
+            }
+        }
+    }
+}
+// PC 0x0059BD40
+int AurTextureSetMem(int nMemory)
+{
+    int i;
+
+    RefreshTextures = CAurTextureBasic::m_OrderedTextureList;
+    for (i = 0; i < RefreshTextures.GetSize(); i++)
+    {
+        RefreshTextures[i]->Reset();
+    }
+    RefreshTextures = CAurTextureBasic::m_OrderedTextureList;
+    AurTextureBuildAndStoreAll();
+    return 1;
+}
+
+// PC 0x0059CD00
+CAurTexture* AurTextureGet(const char* sName)
+{
+    return AurTextureGetImpl(sName, false);
+}
+
+// PC 0x0059CBA0
+CAurTexture* AurTextureGetImpl(const char* sName, bool bSpecial)
+{
+    CAurTextureBasic* pTexture = BinaryFindTexture(sName);
+
+    if (pTexture != NULL)
+    {
+        pTexture->m_nRefCount++;
+        return pTexture;
+    }
+    pTexture = new CAurTextureBasic(sName, false);
+    pTexture->m_bSpecial = bSpecial;
+    pTexture->Init(pTexture->m_sName);
+    RefreshTextures.Add(pTexture);
+    pTexture->m_nRefCount++;
+    return pTexture;
+}
+// PC 0x0059CC80
+int AurTextureSetAttributes(CAurTexture* pTexture, char* sField)
+{
+    if (pTexture == NULL)
+    {
+        return 0;
+    }
+    CAurTextureBasic* pBasic = (CAurTextureBasic*)pTexture;
+    pBasic->Init(sField);
+    RefreshTextures.AddUnique(pBasic);
+    return 1;
+}
+// PC 0x0059CCB0
+int AurTextureMessage(CAurTexture* pTexture, char* sField)
+{
+    if (pTexture == NULL)
+    {
+        return 0;
+    }
+    CAurTextureBasic* pBasic = (CAurTextureBasic*)pTexture;
+    pBasic->ParseField(sField);
+    RefreshTextures.AddUnique(pBasic);
+    return 1;
+}
+
+int AurTextureSetDim(int nWidth, int nHeight)
+{
+    return 0;
+}
+
 // PC 0x005996B0
 List<int>* AurTextureGetOrdering()
 {
@@ -609,11 +1717,78 @@ int AurTextureGetMaxTexID()
 {
     return maxtexid;
 }
+
+void AurTextureClearAll()
+{
+}
+
+// PC 0x0059B390
+void AurTextureFreeAll()
+{
+    if (g_bTexturesInitialized)
+    {
+        AurUpdateDelayFreedTextures();
+        AurUpdateDelayFreedTextures();
+        while (CAurTextureBasic::m_OrderedTextureList.GetSize() > 0)
+        {
+            delete CAurTextureBasic::m_OrderedTextureList[0];
+        }
+        if (CAurTextureBasic::m_pNullTexture != NULL)
+        {
+            delete CAurTextureBasic::m_pNullTexture;
+            CAurTextureBasic::m_pNullTexture = NULL;
+        }
+        CAurTextureBasic::m_OrderedTextureList.SetSize(0);
+        CAurTextureBasic::m_StaticTextureList.SetSize(0);
+        CAurTextureBasic::m_DynamicTextureList.SetSize(0);
+        TextureIndices.SetSize(0);
+        RefreshTextures.SetSize(0);
+    }
+    else
+    {
+        for (int i = 0; i < CAurTextureBasic::m_OrderedTextureList.GetSize(); i++)
+        {
+            CAurTextureBasic* pTexture = CAurTextureBasic::m_OrderedTextureList[i];
+            if (pTexture->m_pTextureIDs != NULL)
+            {
+                D3DRender::DeleteTextures(pTexture->m_nNumX * pTexture->m_nNumY, pTexture->m_pTextureIDs);
+                delete[] pTexture->m_pTextureIDs;
+                pTexture->m_pTextureIDs = NULL;
+            }
+            pTexture->m_nTextureID = 0;
+        }
+    }
+}
+
+// PC 0x0059BE10
+void AurTextureMakeCurrent()
+{
+    if (!g_bIsSuspended && RefreshTextures.GetSize() != 0)
+    {
+        AurTextureBuildAndStoreAll();
+    }
+}
+
 // PC 0x005996D0
 void AurTextureUpdateCurrentFrame()
 {
     texcurrentframe++;
 }
+
+// PC 0x0059ABB0
+void AurTextureForceControllerUpdate()
+{
+    for (int i = 0; i < CAurTextureBasic::m_OrderedTextureList.GetSize(); i++)
+    {
+        CAurTextureBasic* pTexture = CAurTextureBasic::m_OrderedTextureList[i];
+        if (pTexture->m_bControllerDirty && pTexture->GetController() != NULL)
+        {
+            pTexture->Bind();
+            pTexture->m_bControllerDirty = 0;
+        }
+    }
+}
+
 // PC 0x005996E0
 Normal* convertHeightFieldToNormalMap(unsigned char* pHeightField,
                                              int nWidth, int nHeight,
@@ -889,10 +2064,36 @@ int AurTextureSizeofDXTXImage(int nWidth, int nHeight, int nBlockSize, int nMipM
     }
     return nSize;
 }
-// PC 0x0059A350
-CAurFontInfo::~CAurFontInfo()
+
+// PC 0x0059AC00
+void AurTextureSetFrame(char* sName, int nFrame, int nMode)
 {
+    CAurTextureBasic* pTexture = BinaryFindTexture(sName);
+
+    if (pTexture != NULL)
+    {
+        int nFrames = pTexture->GetNumX() * pTexture->GetNumY();
+
+        switch (nMode)
+        {
+        case 0:
+            nFrame = nFrame % nFrames;
+            break;
+        case 1:
+            if (nFrame < 0)
+            {
+                nFrame = 0;
+            }
+            else if (nFrame > nFrames - 1)
+            {
+                nFrame = nFrames - 1;
+            }
+            break;
+        }
+        pTexture->SetTIDIndex(nFrame);
+    }
 }
+
 // PC 0x0059A3B0
 inline void D3DRender::DeleteTextures(unsigned int nCount, const unsigned int* pTextures)
 {
@@ -925,310 +2126,7 @@ inline void D3DRender::DeleteTextures(unsigned int nCount, const unsigned int* p
         }
     }
 }
-// PC 0x0059A480
-CAurTextureBasic* BinaryFindTexture(const char* sName)
-{
-    int nLow = 0;
-    int nHigh = CAurTextureBasic::m_OrderedTextureList.GetSize() - 1;
-    int nHash = (unsigned short)AurTextureCalculateHashID(sName);
-    int nMiddle;
-    int i;
 
-    while (nHigh >= nLow)
-    {
-        nMiddle = (nLow + nHigh) / 2;
-        int nOrder = CAurTextureBasic::m_OrderedTextureList[nMiddle]->m_nHashID;
-        if (nHash == nOrder)
-        {
-            for (i = nMiddle; i >= nLow; i--)
-            {
-                CAurTextureBasic* pTexture = CAurTextureBasic::m_OrderedTextureList[i];
-                if (pTexture->m_nHashID != nHash)
-                {
-                    break;
-                }
-                if (stricmp(sName, pTexture->m_sName) == 0)
-                {
-                    return pTexture;
-                }
-            }
-            i = nMiddle + 1;
-            if (i <= nHigh)
-            {
-                do
-                {
-                    CAurTextureBasic* pTexture = CAurTextureBasic::m_OrderedTextureList[i];
-                    if (pTexture->m_nHashID != nHash)
-                    {
-                        break;
-                    }
-                    if (stricmp(sName, pTexture->m_sName) == 0)
-                    {
-                        return pTexture;
-                    }
-                    i++;
-                } while (i <= nHigh);
-            }
-            return NULL;
-        }
-        if (nHash < nOrder)
-        {
-            nHigh = nMiddle - 1;
-        }
-        else
-        {
-            nLow = nMiddle + 1;
-        }
-    }
-    return NULL;
-}
-// PC 0x0059A5A0
-void CAurTextureBasic::Reset()
-{
-    FreeImage();
-    m_nCompressedSize = 0;
-    m_bCompressed = false;
-    m_nTxiSize = 0;
-    m_nNumMipMaps = 0;
-    m_nUploadedLevels = 0;
-    m_nLevel = m_nDownsampleMin;
-    m_bMemoryDirty = 1;
-    m_bFullyLoaded = 0;
-    m_bProcessed = false;
-    m_nTxiLoaded = TXI_NOT_LOADED;
-    if (m_pTxiData != NULL)
-    {
-        delete[] m_pTxiData;
-        m_pTxiData = NULL;
-    }
-    if (m_pTextureIDs != NULL)
-    {
-        D3DRender::DeleteTextures(m_nNumX * m_nNumY, m_pTextureIDs);
-        delete[] m_pTextureIDs;
-        m_pTextureIDs = NULL;
-        m_nTextureID = 0;
-    }
-}
-
-void AurTextureFreeImage(unsigned char* pImage, int nSize, int nTxiSize, bool bProcessed, bool bCompressed, bool bLuminance, bool* pbAllocated)
-{
-    if (*pbAllocated)
-    {
-        AurReleaseRaster(pImage, nSize, nTxiSize, bProcessed, bCompressed, bLuminance);
-        *pbAllocated = false;
-    }
-    else
-    {
-        delete[] pImage;
-    }
-}
-
-// PC 0x0059A640
-unsigned char* CAurTextureBasic::LoadImageA()
-{
-    FreeImage();
-    if (m_nFileRange != 0 && !m_bIsCompressed)
-    {
-        unsigned char** ppImages = new unsigned char*[m_nFileRange];
-        m_nHeight = 0;
-        int nTotalTxiSize = 0;
-        int nImageSize = 0;
-        for (int i = 0; i < m_nFileRange; i++)
-        {
-            char sBuffer[128];
-            int nWidth = 0;
-            int nHeight = 0;
-            int nBPP = 0;
-            int nFileRange = 0;
-            int nCompressedSize = 0;
-            int nDataSize = 0;
-            int nTxiSize = 0;
-            int nTextureFormat = 0;
-            float fAlphaMean = -1.0f;
-            float fByteMean = -1.0f;
-            bool bProcessed = false;
-            short nNumMipMaps = m_nNumMipMaps;
-            ppImages[i] = NULL;
-            sprintf(sBuffer, "%s%d", m_sName, i);
-            ppImages[i] = AurGetImageWrapper(sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &nDataSize, &nTxiSize, &nFileRange,
-                                             (Aurora::AuroraTextureFormats*)&nTextureFormat, &fAlphaMean, &fByteMean, &bProcessed, &nNumMipMaps, FALSE);
-            if (ppImages[i] == NULL)
-            {
-                sprintf(sBuffer, "%s0%d", m_sName, i);
-                ppImages[i] = AurGetImageWrapper(sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &nDataSize, &nTxiSize, &nFileRange,
-                                                 (Aurora::AuroraTextureFormats*)&nTextureFormat, &fAlphaMean, &fByteMean, &bProcessed, &nNumMipMaps, FALSE);
-            }
-            if (i == 0)
-            {
-                m_nWidth = nWidth;
-                m_nHeight = nHeight;
-                m_nBPP = nBPP;
-                m_nTextureFormat = nTextureFormat;
-                if (nDataSize == 0)
-                {
-                    nDataSize = nWidth * nHeight * nBPP;
-                }
-                nImageSize = nDataSize;
-                nTotalTxiSize = nTxiSize;
-                if (fAlphaMean >= 0.0f)
-                {
-                    m_fAlphaMean = fAlphaMean;
-                }
-                if (fByteMean >= 0.0f)
-                {
-                    m_fByteMean = fByteMean;
-                }
-                m_bProcessed = bProcessed;
-                m_nNumMipMaps = nNumMipMaps;
-            }
-        }
-        unsigned char* pDest = new unsigned char[nImageSize * m_nFileRange];
-        m_pImage = pDest;
-        for (int j = 0; j < m_nFileRange; j++)
-        {
-            memcpy(pDest, ppImages[j], nImageSize);
-            pDest += nImageSize;
-            bool bAllocated = true;
-            if (AurReleaseRaster == NULL)
-            {
-                bAllocated = false;
-            }
-            AurTextureFreeImage(ppImages[j], nImageSize, nTotalTxiSize, m_bProcessed, m_bCompressed, m_nBPP == 2, &bAllocated);
-        }
-        if (!IsCubeMap())
-        {
-            m_nNumY = m_nFileRange;
-        }
-        m_nWidth /= m_nNumX;
-        m_nHeight /= m_nNumY;
-        m_bRasterAllocated = 0;
-        delete[] ppImages;
-        m_nHeight *= m_nFileRange;
-        m_nCompressedSize = m_nWidth * m_nHeight * m_nBPP;
-    }
-    else
-    {
-        int nFileRange = 0;
-        int nCompressedSize;
-        int nDataSize;
-        m_pImage = AurGetImageWrapper(m_sName, &m_nWidth, &m_nHeight, &m_nBPP, &nCompressedSize, &nDataSize, &m_nTxiSize, &nFileRange,
-                                      (Aurora::AuroraTextureFormats*)&m_nTextureFormat, &m_fAlphaMean, &m_fByteMean, &m_bProcessed, &m_nNumMipMaps, TRUE);
-        m_nFileRange = nFileRange;
-        if (nCompressedSize != 0)
-        {
-            m_bCompressed = true;
-            m_nCompressedSize = nCompressedSize;
-        }
-        else
-        {
-            m_bCompressed = false;
-            m_nCompressedSize = nDataSize;
-        }
-        if (m_nNumX > 1 || m_nNumY > 1)
-        {
-            m_nWidth /= m_nNumX;
-            m_nHeight /= m_nNumY;
-        }
-        if (AurReleaseRaster != NULL && m_pImage != NULL)
-        {
-            m_bRasterAllocated = 1;
-        }
-        else
-        {
-            m_bRasterAllocated = 0;
-        }
-    }
-    if (!VerifyTextureParameters())
-    {
-        FreeImage();
-    }
-    return m_pImage;
-}
-// PC 0x0059AA80
-void CAurTextureBasic::ConstructImage()
-{
-    ImageGammaCorrect(m_nWidth, m_nHeight, m_nBPP, m_pImage, m_fGamma);
-    if (m_bCanDownSample)
-    {
-        LoadImageA();
-    }
-    if (m_pImage == NULL)
-    {
-        if (m_nBumpType != 0)
-        {
-            m_nBPP = 1;
-        }
-        m_nWidth = m_nWidth < 2 ? 2 : m_nWidth;
-        m_nHeight = m_nHeight < 2 ? 2 : m_nHeight;
-    }
-
-    bool bDefaultImage = false;
-    if (m_pImage == NULL)
-    {
-        bDefaultImage = true;
-        if (m_pController != NULL)
-        {
-            m_nWidth = m_nDefaultWidth;
-            m_nHeight = m_nDefaultHeight;
-            m_nBPP = 4;
-            m_pImage = new unsigned char[4 * m_nWidth * m_nHeight];
-            memset(m_pImage, 0x7F, m_nBPP * m_nHeight * m_nWidth);
-        }
-        else
-        {
-            m_bInvalid = 1;
-        }
-    }
-    if (m_pImage != NULL && bDefaultImage)
-    {
-        m_fByteMean = ImageGetByteMean(m_pImage, m_nWidth, m_nHeight, m_nBPP, m_nWidth);
-    }
-    if (m_bEnvMapped && m_bLowEndEnvMapEnabled)
-    {
-        ImageFillAlpha(m_pImage, m_nWidth, m_nHeight, m_nBPP, m_vLowEndEnvMapColor);
-    }
-}
-// PC 0x0059ABB0
-void AurTextureForceControllerUpdate()
-{
-    for (int i = 0; i < CAurTextureBasic::m_OrderedTextureList.GetSize(); i++)
-    {
-        CAurTextureBasic* pTexture = CAurTextureBasic::m_OrderedTextureList[i];
-        if (pTexture->m_bControllerDirty && pTexture->GetController() != NULL)
-        {
-            pTexture->Bind();
-            pTexture->m_bControllerDirty = 0;
-        }
-    }
-}
-// PC 0x0059AC00
-void AurTextureSetFrame(char* sName, int nFrame, int nMode)
-{
-    CAurTextureBasic* pTexture = BinaryFindTexture(sName);
-
-    if (pTexture != NULL)
-    {
-        int nFrames = pTexture->GetNumX() * pTexture->GetNumY();
-
-        switch (nMode)
-        {
-        case 0:
-            nFrame = nFrame % nFrames;
-            break;
-        case 1:
-            if (nFrame < 0)
-            {
-                nFrame = 0;
-            }
-            else if (nFrame > nFrames - 1)
-            {
-                nFrame = nFrames - 1;
-            }
-            break;
-        }
-        pTexture->SetTIDIndex(nFrame);
-    }
-}
 // PC 0x0059AC80
 void D3DRender::SaveTextureToFile(CAurTexture* pTexture)
 {
@@ -1247,862 +2145,4 @@ void D3DRender::SaveTextureToFile(CAurTexture* pTexture)
             RenderSystem::Log("SaveTextureToFile(): No device texture for %s!\n", sName);
         }
     }
-}
-// PC 0x0059AD80
-inline void D3DRender::GenTextures(unsigned int nCount, unsigned int* pTextures)
-{
-    for (unsigned int i = 0; i < nCount; i++)
-    {
-        int nTexture;
-        for (nTexture = 1; nTexture < cm_listTextureInfo.GetSize(); nTexture++)
-        {
-            if (cm_listTextureInfo.m_pList[nTexture] == NULL)
-            {
-                pTextures[i] = nTexture;
-                cm_listTextureInfo.m_pList[nTexture] = new TextureInfo;
-                break;
-            }
-        }
-        if (nTexture == cm_listTextureInfo.GetSize())
-        {
-            cm_listTextureInfo.Add(new TextureInfo);
-            cm_listTextureList.Add(NULL);
-            pTextures[i] = nTexture;
-        }
-    }
-}
-// PC 0x0059AF00
-void CAurTextureBasic::SetIsEnvironmentMapped(bool bMapped)
-{
-    if (!IsNull())
-    {
-        m_bEnvMapped = bMapped;
-        if (bMapped)
-        {
-            RefreshTextures.AddUnique(this);
-        }
-    }
-}
-// PC 0x0059AF40
-CAurFontInfo::CAurFontInfo()
-{
-    m_nNumChars = 0;
-    m_fHeight = 0.0f;
-    m_fBaselineHeight = 0.0f;
-    m_fTextureWidth = 0.0f;
-    m_fSpacingR = 0.0f;
-    m_fSpacingB = 0.0f;
-}
-// PC 0x0059AFB0
-void CAurTextureBasic::RemoveFromOrderedLists()
-{
-    if (m_OrderedTextureList.Contains(this))
-    {
-        m_OrderedTextureList.Remove(this);
-    }
-    if (m_bDynamic)
-    {
-        m_DynamicTextureList.Remove(this);
-    }
-    else
-    {
-        m_StaticTextureList.Remove(this);
-    }
-}
-// PC 0x0059B030
-int CAurTextureBasic::glImage(bool bMipMaps, unsigned char* pImage)
-{
-    unsigned char* pPrevImage = NULL;
-    if (pImage != NULL)
-    {
-        pPrevImage = m_pImage;
-        m_pImage = pImage;
-    }
-    if (m_pImage == NULL)
-    {
-        m_nTextureID = 0;
-        return 0;
-    }
-    if (m_nTextureID == 0 || m_pTextureIDs == NULL)
-    {
-        if (m_pTextureIDs != NULL)
-        {
-            delete[] m_pTextureIDs;
-        }
-        m_pTextureIDs = new unsigned int[m_nNumX * m_nNumY];
-        D3DRender::GenTextures(m_nNumX * m_nNumY, m_pTextureIDs);
-        m_nTextureID = m_pTextureIDs[0];
-    }
-    if (m_bCubeMap)
-    {
-        AurTextureBindTID(m_pTextureIDs[0], m_bCubeMap);
-        if (IsProcessed())
-        {
-            D3DRender::CreateProcessedCubeTexture(this, bMipMaps, 0);
-        }
-        else
-        {
-            D3DRender::CreateCubeTexture(this, bMipMaps, 0);
-        }
-    }
-    else if (m_bIs3DTexture)
-    {
-        AurTextureBindTID(m_pTextureIDs[0], false);
-        if (IsProcessed())
-        {
-            D3DRender::CreateProcessed3DTexture(this, bMipMaps, 0);
-        }
-        else
-        {
-            D3DRender::Create3DTexture(this, bMipMaps, 0);
-        }
-    }
-    else
-    {
-        for (int i = 0; i < m_nNumX * m_nNumY; i++)
-        {
-            AurTextureBindTID(m_pTextureIDs[i], m_bCubeMap);
-            if (IsProcessed())
-            {
-                D3DRender::CreateProcessedTexture(this, bMipMaps, i, false);
-            }
-            else
-            {
-                bool bDynamic = false;
-                if (m_pController != NULL)
-                {
-                    bDynamic = m_pController->IsLinear();
-                }
-                D3DRender::CreateTexture(this, bMipMaps, i, bDynamic);
-            }
-        }
-    }
-    if (m_bCubeMap && AurCubeMapAvailable())
-    {
-        D3DRender::Disable(Aurora::ENABLE_TEXTURE_CUBE_MAP);
-    }
-    if (bMipMaps)
-    {
-        m_pImage = pPrevImage;
-    }
-    return m_nTextureID;
-}
-// PC 0x0059B240
-void CAurTextureBasic::AsNormalizeVectorCubeMap()
-{
-    m_nLevel = 0;
-    m_nDownsampleMax = 0;
-    m_nDownsampleMin = 0;
-    m_bSpecial = 1;
-    m_nBPP = 3;
-    m_bMipMap = 1;
-    m_nFilter = 1;
-    m_bCubeMap = 1;
-    m_nWidth = 64;
-    m_nHeight = 384;
-    if (m_pTextureIDs == NULL)
-    {
-        m_pTextureIDs = new unsigned int[1];
-    }
-    D3DRender::GenTextures(1, &m_nTextureID);
-    m_pTextureIDs[0] = m_nTextureID;
-    D3DRender::Enable(Aurora::ENABLE_NORMALIZE);
-    D3DRender::SetActiveTexture(1);
-    D3DRender::BindTexture(Aurora::ENABLE_TEXTURE_CUBE_MAP, m_nTextureID);
-    D3DRender::MakeNormalizationCubeMap(64);
-    D3DRender::Disable(Aurora::ENABLE_TEXTURE_CUBE_MAP);
-    D3DRender::Disable(Aurora::ENABLE_NORMALIZE);
-    D3DRender::SetActiveTexture(0);
-}
-// PC 0x0059B390
-void AurTextureFreeAll()
-{
-    if (g_bTexturesInitialized)
-    {
-        AurUpdateDelayFreedTextures();
-        AurUpdateDelayFreedTextures();
-        while (CAurTextureBasic::m_OrderedTextureList.GetSize() > 0)
-        {
-            delete CAurTextureBasic::m_OrderedTextureList[0];
-        }
-        if (CAurTextureBasic::m_pNullTexture != NULL)
-        {
-            delete CAurTextureBasic::m_pNullTexture;
-            CAurTextureBasic::m_pNullTexture = NULL;
-        }
-        CAurTextureBasic::m_OrderedTextureList.SetSize(0);
-        CAurTextureBasic::m_StaticTextureList.SetSize(0);
-        CAurTextureBasic::m_DynamicTextureList.SetSize(0);
-        TextureIndices.SetSize(0);
-        RefreshTextures.SetSize(0);
-    }
-    else
-    {
-        for (int i = 0; i < CAurTextureBasic::m_OrderedTextureList.GetSize(); i++)
-        {
-            CAurTextureBasic* pTexture = CAurTextureBasic::m_OrderedTextureList[i];
-            if (pTexture->m_pTextureIDs != NULL)
-            {
-                D3DRender::DeleteTextures(pTexture->m_nNumX * pTexture->m_nNumY, pTexture->m_pTextureIDs);
-                delete[] pTexture->m_pTextureIDs;
-                pTexture->m_pTextureIDs = NULL;
-            }
-            pTexture->m_nTextureID = 0;
-        }
-    }
-}
-// PC 0x0059B790
-void InsertTexture(CAurTextureBasic* pTexture)
-{
-    int nLow = 0;
-    int nHigh = CAurTextureBasic::m_OrderedTextureList.GetSize() - 1;
-    int nHash = pTexture->m_nHashID;
-
-    while (nHigh >= nLow)
-    {
-        int nMiddle = (nLow + nHigh) / 2;
-        int nOrder = CAurTextureBasic::m_OrderedTextureList[nMiddle]->m_nHashID;
-        if (nHash == nOrder)
-        {
-            nLow = nMiddle;
-            while (nLow <= nHigh && CAurTextureBasic::m_OrderedTextureList[nLow]->m_nHashID == nHash)
-            {
-                nLow++;
-            }
-            break;
-        }
-        if (nHash < nOrder)
-        {
-            nHigh = nMiddle - 1;
-        }
-        else
-        {
-            nLow = nMiddle + 1;
-        }
-    }
-    CAurTextureBasic::m_OrderedTextureList.Insert(pTexture, nLow);
-}
-// PC 0x0059B820
-CAurTextureBasic::~CAurTextureBasic()
-{
-    if (m_pFontInfo != NULL)
-    {
-        delete m_pFontInfo;
-    }
-    if (m_pController != NULL)
-    {
-        delete m_pController;
-    }
-    if (m_pTextureIDs != NULL)
-    {
-        D3DRender::DeleteTextures(m_nNumX * m_nNumY, m_pTextureIDs);
-        delete[] m_pTextureIDs;
-        m_pTextureIDs = NULL;
-        m_nTextureID = 0;
-    }
-    if (m_pTxiData != NULL)
-    {
-        delete[] m_pTxiData;
-        m_pTxiData = NULL;
-    }
-    FreeImage();
-    if (this != m_pNullTexture)
-    {
-        countbasictextures--;
-        RemoveFromOrderedLists();
-        if (RefreshTextures.Contains(this))
-        {
-            RefreshTextures.Remove(this);
-        }
-    }
-}
-// PC 0x0059B930
-void CAurTextureBasic::AddToOrderedLists()
-{
-    InsertTexture(this);
-    if (m_bDynamic)
-    {
-        m_DynamicTextureList.Add(this);
-    }
-    else
-    {
-        m_StaticTextureList.Add(this);
-    }
-}
-// PC 0x0059B9C0
-void CAurTextureBasic::SetIsDynamic(bool bDynamic)
-{
-    if (!IsNull())
-    {
-        RemoveFromOrderedLists();
-        m_bDynamic = bDynamic;
-        AddToOrderedLists();
-    }
-}
-// PC 0x0059B9F0
-void CAurFontInfo::ParseField(char* sField)
-{
-    if (stricmp("numchars", firstword(sField)) == 0)
-    {
-        Parse(sField + 8, m_nNumChars);
-    }
-    if (stricmp("fontheight", firstword(sField)) == 0)
-    {
-        Parse(sField + 10, m_fHeight);
-    }
-    if (stricmp("baselineheight", firstword(sField)) == 0)
-    {
-        Parse(sField + 14, m_fBaselineHeight);
-    }
-    if (stricmp("texturewidth", firstword(sField)) == 0)
-    {
-        Parse(sField + 12, m_fTextureWidth);
-    }
-    if (stricmp("spacingR", firstword(sField)) == 0)
-    {
-        Parse(sField + 8, m_fSpacingR);
-    }
-    if (stricmp("spacingB", firstword(sField)) == 0)
-    {
-        Parse(sField + 8, m_fSpacingB);
-    }
-    if (stricmp("upperleftcoords", firstword(sField)) == 0)
-    {
-        Parse(sField + 15, m_lstUpperLeft);
-    }
-    if (stricmp("lowerrightcoords", firstword(sField)) == 0)
-    {
-        Parse(sField + 16, m_lstLowerRight);
-    }
-}
-// PC 0x0059BB40
-void CAurTextureBasic::BuildAndStoreTexture()
-{
-    if (!m_bFullyLoaded)
-    {
-        m_bFullyLoaded = 1;
-        if (m_bSpecial)
-        {
-            if (strcmp(GetName(), "NormCubeMap") == 0)
-            {
-                m_bCanDownSample = 0;
-                AsNormalizeVectorCubeMap();
-            }
-            else if (strcmp(GetName(), "ShadowMap") == 0)
-            {
-                m_bCanDownSample = 0;
-            }
-        }
-        else
-        {
-            ConstructImage();
-            if (m_pImage != NULL)
-            {
-                glImage(false, NULL);
-                if (m_fAlphaMean == -1.0f)
-                {
-                    if (m_bCompressed)
-                    {
-                        m_fAlphaMean = 1.0f;
-                    }
-                    else
-                    {
-                        m_fAlphaMean = ImageGetAlphaMean(m_pImage, m_nWidth, m_nHeight, m_nBPP);
-                    }
-                }
-            }
-            if (!m_bCompressed && m_pController != NULL)
-            {
-                m_pController->Init();
-            }
-            FreeImage();
-        }
-    }
-}
-// PC 0x0059BC20
-void AurTextureBuildAndStoreAll()
-{
-    int nCount = RefreshTextures.m_nCount;
-
-    if (nCount != 0)
-    {
-        while (nCount != 0)
-        {
-            nCount--;
-            RefreshTextures[nCount]->BuildAndStoreTexture();
-            RefreshTextures.m_nCount = nCount;
-        }
-        InsertionSortTexture(CAurTextureBasic::m_StaticTextureList.m_pList,
-                             CAurTextureBasic::m_StaticTextureList.m_nCount);
-        basictexturecount = CAurTextureBasic::m_OrderedTextureList.m_nCount;
-        TextureIndices.m_nCount = 0;
-        maxtexid = 0;
-        for (int i = 0; i < CAurTextureBasic::m_StaticTextureList.m_nCount; i++)
-        {
-            CAurTextureBasic* pTexture = CAurTextureBasic::m_StaticTextureList[i];
-            if (!pTexture->m_bInvalid)
-            {
-                for (int j = 0; j < pTexture->m_nNumX * pTexture->m_nNumY; j++)
-                {
-                    TextureIndices.Add(pTexture->m_pTextureIDs[j]);
-                    if (pTexture->m_pTextureIDs[j] > (unsigned int)maxtexid)
-                    {
-                        maxtexid = pTexture->m_pTextureIDs[j];
-                    }
-                }
-            }
-        }
-    }
-}
-// PC 0x0059BD40
-int AurTextureSetMem(int nMemory)
-{
-    int i;
-
-    RefreshTextures = CAurTextureBasic::m_OrderedTextureList;
-    for (i = 0; i < RefreshTextures.GetSize(); i++)
-    {
-        RefreshTextures[i]->Reset();
-    }
-    RefreshTextures = CAurTextureBasic::m_OrderedTextureList;
-    AurTextureBuildAndStoreAll();
-    return 1;
-}
-// PC 0x0059BE10
-void AurTextureMakeCurrent()
-{
-    if (!g_bIsSuspended && RefreshTextures.GetSize() != 0)
-    {
-        AurTextureBuildAndStoreAll();
-    }
-}
-// PC 0x0059BE30
-CAurTextureBasic::CAurTextureBasic(const char* sName, bool bNullTexture)
-{
-    m_nRefCount = 0;
-    m_nBumpyShinyStyle = 0;
-    strncpy(m_sName, sName, 32);
-    m_fGamma = 1.0f;
-    m_fBumpMapScaling = 1.0f;
-    m_fBumpIntensity = 1.0f;
-    m_fEnvMapAlpha = 1.0f;
-    m_fDiffuseBumpIntensity = 1.0f;
-    m_fSpecularBumpIntensity = 1.0f;
-    m_nWidth = 2;
-    m_nHeight = 2;
-    m_nDefaultWidth = 2;
-    m_sName[31] = 0;
-    m_fAlphaMean = -1.0f;
-    m_nDefaultHeight = 2;
-    m_fByteMean = -1.0f;
-    m_nDownsampleMax = 15;
-    m_nDownsampleMin = 0;
-    m_nLevel = 0;
-    m_nUploadedLevels = 0;
-    m_nBPP = 0;
-    m_nTextureID = 0;
-    m_nClamp = 0;
-    m_nNumX = 1;
-    m_nNumY = 1;
-    m_nFileRange = 0;
-    m_nNumMipMaps = 0;
-    m_bCompressed = false;
-    m_nCompressedSize = 0;
-    m_nTxiSize = 0;
-    m_nTextureFormat = 0;
-    m_bDynamic = g_bModeIsDynamic;
-    m_bIs3DTexture = false;
-    m_bTemporary = false;
-    m_bCubeMap = false;
-    m_bDiffuseBumpMap = true;
-    m_bSpecularBumpMap = true;
-    m_bEnvMapped = false;
-    m_bMipMap = true;
-    m_nFilter = 1;
-    m_bMapTexelsToPixels = false;
-    m_bIsCompressed = false;
-    m_bInvalid = 0;
-    m_bFullyLoaded = 0;
-    m_bSpecial = 0;
-    m_bRasterAllocated = 0;
-    m_nBumpType = 0;
-    m_bProcessed = false;
-    m_nTxiLoaded = TXI_NOT_LOADED;
-    m_bControllerDirty = 1;
-    m_bCanDownSample = 1;
-    m_vSpecularColor = Vector(1.0f, 1.0f, 1.0f);
-    m_pFontInfo = new CAurFontInfo;
-    m_pImage = NULL;
-    m_pController = NULL;
-    m_pTextureIDs = NULL;
-    m_pTxiData = NULL;
-    m_nHashID = 0;
-    m_nMemorySize = -1;
-    m_bMemoryDirty = 1;
-    if (!bNullTexture)
-    {
-        m_nHashID = AurTextureCalculateHashID(m_sName);
-        AddToOrderedLists();
-        countbasictextures++;
-    }
-}
-// PC 0x0059C070
-void CAurTextureBasic::ParseField(char* sField)
-{
-    char sProcedureType[64];
-    sProcedureType[0] = 0;
-    if (stricmp("proceduretype", firstword(sField)) == 0)
-    {
-        Parse(sField + 13, sProcedureType);
-    }
-    if (strlen(sProcedureType) != 0)
-    {
-        if (m_pController != NULL)
-        {
-            delete m_pController;
-            m_pController = NULL;
-        }
-        if (strcmp(sProcedureType, "water") == 0)
-        {
-            m_pController = new WaterTextureController(this);
-        }
-        if (strcmp(sProcedureType, "life") == 0)
-        {
-            m_pController = new LifeTextureController(this);
-        }
-        if (strcmp(sProcedureType, "perlin") == 0)
-        {
-            m_pController = new PerlinTextureController(this);
-        }
-        if (strcmp(sProcedureType, "arturo") == 0)
-        {
-            m_pController = new ArturoTextureController(this);
-        }
-        if (strcmp(sProcedureType, "wave") == 0)
-        {
-            m_pController = new WaveTextureController(this);
-        }
-        if (strcmp(sProcedureType, "cycle") == 0)
-        {
-            m_pController = new CycleTIDTextureController(this);
-        }
-        if (strcmp(sProcedureType, "random") == 0)
-        {
-            m_bCanDownSample = 0;
-            m_pController = new RandomTextureController(this);
-        }
-        if (strcmp(sProcedureType, "ringtexdistort") == 0)
-        {
-            m_bCanDownSample = 0;
-            m_pController = new RingDistortTextureController(this);
-        }
-    }
-    short& nNumMipMaps = m_nNumMipMaps;
-    if (stricmp("m_bIsCompressed", firstword(sField)) == 0)
-    {
-        Parse(sField + 15, m_bIsCompressed);
-    }
-    if (stricmp("filerange", firstword(sField)) == 0)
-    {
-        Parse(sField + 9, m_nFileRange);
-    }
-    if (stricmp("defaultwidth", firstword(sField)) == 0)
-    {
-        Parse(sField + 12, m_nDefaultWidth);
-    }
-    if (stricmp("defaultheight", firstword(sField)) == 0)
-    {
-        Parse(sField + 13, m_nDefaultHeight);
-    }
-    if (stricmp("downsamplemax", firstword(sField)) == 0)
-    {
-        Parse(sField + 13, m_nDownsampleMax);
-    }
-    if (stricmp("downsamplemin", firstword(sField)) == 0)
-    {
-        Parse(sField + 13, m_nDownsampleMin);
-    }
-    if (stricmp("mipmap", firstword(sField)) == 0)
-    {
-        Parse(sField + 6, m_bMipMap);
-    }
-    if (stricmp("mipmaplevels", firstword(sField)) == 0)
-    {
-        Parse(sField + 12, nNumMipMaps);
-    }
-    if (stricmp("filter", firstword(sField)) == 0)
-    {
-        Parse(sField + 6, m_nFilter);
-    }
-    if (stricmp("maptexelstopixels", firstword(sField)) == 0)
-    {
-        Parse(sField + 17, m_bMapTexelsToPixels);
-    }
-    if (stricmp("gamma", firstword(sField)) == 0)
-    {
-        Parse(sField + 5, m_fGamma);
-    }
-    if (stricmp("isbumpmap", firstword(sField)) == 0)
-    {
-        Parse(sField + 9, m_nBumpType);
-    }
-    if (stricmp("clamp", firstword(sField)) == 0)
-    {
-        Parse(sField + 5, m_nClamp);
-    }
-    if (stricmp("alphamean", firstword(sField)) == 0)
-    {
-        Parse(sField + 9, m_fAlphaMean);
-    }
-    if (stricmp("m_fByteMean", firstword(sField)) == 0)
-    {
-        Parse(sField + 11, m_fByteMean);
-    }
-    if (stricmp("isdiffusebumpmap", firstword(sField)) == 0)
-    {
-        Parse(sField + 16, m_bDiffuseBumpMap);
-    }
-    if (stricmp("isspecularbumpmap", firstword(sField)) == 0)
-    {
-        Parse(sField + 17, m_bSpecularBumpMap);
-    }
-    if (stricmp("bumpmapscaling", firstword(sField)) == 0)
-    {
-        Parse(sField + 14, m_fBumpMapScaling);
-    }
-    if (stricmp("specularcolor", firstword(sField)) == 0)
-    {
-        Parse(sField + 13, m_vSpecularColor);
-    }
-    if (stricmp("numx", firstword(sField)) == 0)
-    {
-        Parse(sField + 4, m_nNumX);
-    }
-    if (stricmp("numy", firstword(sField)) == 0)
-    {
-        Parse(sField + 4, m_nNumY);
-    }
-    if (stricmp("cube", firstword(sField)) == 0)
-    {
-        Parse(sField + 4, m_bCubeMap);
-    }
-    if (stricmp("bumpintensity", firstword(sField)) == 0)
-    {
-        Parse(sField + 13, m_fBumpIntensity);
-    }
-    if (stricmp("temporary", firstword(sField)) == 0)
-    {
-        Parse(sField + 9, m_bTemporary);
-    }
-    if (stricmp("isenvironmentmapped", firstword(sField)) == 0)
-    {
-        Parse(sField + 19, m_bEnvMapped);
-    }
-    if (stricmp("envmapalpha", firstword(sField)) == 0)
-    {
-        Parse(sField + 11, m_fEnvMapAlpha);
-    }
-    if (stricmp("diffusebumpintensity", firstword(sField)) == 0)
-    {
-        Parse(sField + 20, m_fDiffuseBumpIntensity);
-    }
-    if (stricmp("specularbumpintensity", firstword(sField)) == 0)
-    {
-        Parse(sField + 21, m_fSpecularBumpIntensity);
-    }
-    if (stricmp("m_bIs3DTexture", firstword(sField)) == 0)
-    {
-        Parse(sField + 14, m_bIs3DTexture);
-    }
-    m_pFontInfo->ParseField(sField);
-    if (m_pController != NULL)
-    {
-        m_pController->ParseField(sField);
-    }
-    if (m_nDownsampleMin > 0)
-    {
-        m_nLevel = m_nDownsampleMin;
-    }
-}
-//
-//
-//
-// PC 0x0059C870
-void CAurTextureBasic::Init(char* sName)
-{
-    int nResourceSize = 0;
-    char sLine[256];
-
-    if (!IsTxiLoaded())
-    {
-        if (m_pFontInfo == NULL)
-        {
-            m_pFontInfo = new CAurFontInfo;
-        }
-        void* pRes = AurResGet(sName, ".txi", &nResourceSize, true);
-        if (pRes == NULL)
-        {
-            if (m_pFontInfo != NULL)
-            {
-                delete m_pFontInfo;
-            }
-            m_pFontInfo = NULL;
-            SetTxiLoaded(TXI_MISSING);
-            sprintf(sLine, "**** TEXTURE MISSING TEXTURE: %s ****\n", sName);
-            OutputDebugString(sLine);
-        }
-        else
-        {
-            int nSize = nResourceSize < 0 ? -1 - nResourceSize : nResourceSize;
-            if (nSize > 0)
-            {
-                unsigned char* pBytes = AurResGetDataBytes(nSize, pRes);
-                if (pBytes != NULL)
-                {
-                    SetTxiData(pBytes, nSize);
-                    char* pData = GetTxiData();
-                    while (*pData != 0)
-                    {
-                        char sLine[256];
-                        unsigned int i = 0;
-                        while (*pData != '\r' && *pData != '\n' && *pData != 0 && i < 255)
-                        {
-                            sLine[i++] = *pData++;
-                        }
-                        sLine[i] = 0;
-                        while (*pData == '\r' || *pData == '\n')
-                        {
-                            pData++;
-                        }
-                        char* pLine = sLine;
-                        while (*pLine == ' ' || *pLine == '\t')
-                        {
-                            pLine++;
-                        }
-                        ParseField(pLine);
-                    }
-                    AurResFreeDataBytes(pRes, pBytes);
-                }
-            }
-            AurResFree(pRes, nResourceSize);
-            if (m_pFontInfo != NULL && m_pFontInfo->m_lstUpperLeft.GetSize() == 0)
-            {
-                delete m_pFontInfo;
-                m_pFontInfo = NULL;
-            }
-            SetTxiLoaded(TXI_LOADED);
-        }
-    }
-    else
-    {
-        char* pData = GetTxiData();
-        if (GetTxiSize() > 0)
-        {
-            while (*pData != 0)
-            {
-                unsigned int i = 0;
-                while (*pData != '\r' && *pData != '\n' && *pData != 0 && i < 255)
-                {
-                    sLine[i++] = *pData++;
-                }
-                sLine[i] = 0;
-                while (*pData == '\r' || *pData == '\n')
-                {
-                    pData++;
-                }
-                char* pLine = sLine;
-                while (*pLine == ' ' || *pLine == '\t')
-                {
-                    pLine++;
-                }
-                ParseField(pLine);
-            }
-        }
-    }
-    if (g_bNoMipMaps)
-    {
-        m_bMipMap = false;
-    }
-}
-// PC 0x0059CB10
-void AurTextureRefreshAll()
-{
-    if (initialized)
-    {
-        AurFreeFont();
-        AurInitFont();
-    }
-    AurTextureSetMem(maxtexmem);
-}
-// PC 0x0059CB30
-CAurTexture* AurTextureGetNULL()
-{
-    if (CAurTextureBasic::m_pNullTexture == NULL)
-    {
-        CAurTextureBasic::m_pNullTexture = new CAurTextureBasic("", true);
-        CAurTextureBasic::m_pNullTexture->m_nRefCount++;
-    }
-    return CAurTextureBasic::m_pNullTexture;
-}
-// PC 0x0059CBA0
-CAurTexture* AurTextureGetImpl(const char* sName, bool bSpecial)
-{
-    CAurTextureBasic* pTexture = BinaryFindTexture(sName);
-
-    if (pTexture != NULL)
-    {
-        pTexture->m_nRefCount++;
-        return pTexture;
-    }
-    pTexture = new CAurTextureBasic(sName, false);
-    pTexture->m_bSpecial = bSpecial;
-    pTexture->Init(pTexture->m_sName);
-    RefreshTextures.Add(pTexture);
-    pTexture->m_nRefCount++;
-    return pTexture;
-}
-// PC 0x0059CC80
-int AurTextureSetAttributes(CAurTexture* pTexture, char* sField)
-{
-    if (pTexture == NULL)
-    {
-        return 0;
-    }
-    CAurTextureBasic* pBasic = (CAurTextureBasic*)pTexture;
-    pBasic->Init(sField);
-    RefreshTextures.AddUnique(pBasic);
-    return 1;
-}
-// PC 0x0059CCB0
-int AurTextureMessage(CAurTexture* pTexture, char* sField)
-{
-    if (pTexture == NULL)
-    {
-        return 0;
-    }
-    CAurTextureBasic* pBasic = (CAurTextureBasic*)pTexture;
-    pBasic->ParseField(sField);
-    RefreshTextures.AddUnique(pBasic);
-    return 1;
-}
-// PC 0x0059CCE0
-CAurTexture* AurTextureGetNormalizationCubeMap()
-{
-    if (!AurCubeMapAvailable())
-    {
-        return NULL;
-    }
-    return AurTextureGetImpl("NormCubeMap", true);
-}
-// PC 0x0059CD00
-CAurTexture* AurTextureGet(const char* sName)
-{
-    return AurTextureGetImpl(sName, false);
-}
-int AurTextureSetDim(int nWidth, int nHeight)
-{
-    return 0;
-}
-void AurTextureClearAll()
-{
 }

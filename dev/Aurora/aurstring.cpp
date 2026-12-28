@@ -19,7 +19,6 @@
 char g_szNextStringName[256] = "string0";
 int g_nStringCount;
 
-
 // PC 0x00648080
 void CStringItem::SetString(char* sString, int nLength)
 {
@@ -42,6 +41,20 @@ void CStringItem::AppendString(char* sString, int nLength)
     m_sString[nOldLength + nLength] = 0;
     strncpy(m_sString, sOld, nOldLength);
     strncpy(m_sString + nOldLength, sString, nLength);
+    if (sOld)
+    {
+        delete[] sOld;
+    }
+}
+
+void CStringItem::PrependString(char* sString, int nLength)
+{
+    char* sOld = m_sString;
+    int nOldLength = strlen(sOld);
+    m_sString = new char[nOldLength + nLength + 1];
+    m_sString[nOldLength + nLength] = 0;
+    strncpy(m_sString, sString, nLength);
+    strncpy(m_sString + nLength, sOld, nOldLength);
     if (sOld)
     {
         delete[] sOld;
@@ -85,50 +98,53 @@ void CStringItem::Render(CAurFont* pFont)
     pFont->TextOutA(m_sString, m_nVisibleLength, 0, 0);
 }
 
-// PC 0x00648270
-CAurBehavior* StringGob::AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags)
+// PC 0x0064AED0
+StringGob::StringGob(int nMaxLength)
+    : Gob(g_szNextStringName)
 {
-    return Gob::AttachToPart(pObject, pPart, nFlags, 3);
+    sprintf(g_szNextStringName, "string%d", ++g_nStringCount);
+    m_bTextWrapping = (nMaxLength != 1);
+    if (CAurFont::s_LoadedFontList.m_nCount)
+    {
+        m_pFont = CAurFont::s_LoadedFontList[0];
+        CAurFont::s_LoadedFontList[0]->m_nRefCount++;
+    }
+    else
+    {
+        m_pFont = 0;
+    }
+    m_lstColors.SetSize(1);
+    m_DisplayInfo.m_nTopLine = 0;
+    m_DisplayInfo.m_nVisibleLines = 0;
+    m_nMaxLength = nMaxLength;
+    m_fAlignment = 0.0f;
+    m_fAlignmentVertical = 0.0f;
+    m_DisplayInfo.m_fWidth = 0.0f;
+    m_DisplayInfo.m_fHeight = AURSTRING_UNLIMITED_HEIGHT;
+    m_DisplayInfo.m_fMaxWidth = 0.0f;
+    m_DisplayInfo.m_bPixelScrolling = false;
+    m_DisplayInfo.m_fMaxHeight = 0.0f;
+    m_DisplayInfo.m_fLineWidth = 0.0f;
+    m_bCaretVisible = false;
+    if (nMaxLength > 0)
+    {
+        m_lstStrings.allocate(m_nMaxLength);
+    }
+    if (m_nMaxLength < 0)
+    {
+        m_nMaxLength = AURSTRING_MAX_LINES;
+    }
 }
 
-// PC 0x00648290
-CAurBehavior* StringGob::AttachToObject(CAurObject* pObject, char* sPart, int nFlags)
+// PC 0x0064A3B0
+StringGob::~StringGob()
 {
-    return Gob::AttachToObject(pObject, sPart, nFlags, 3);
-}
-
-// PC 0x006482B0
-float StringGob::GetAlignment()
-{
-    return m_fAlignment;
-}
-
-// PC 0x006482C0
-float StringGob::GetAlignmentVertical()
-{
-    return m_fAlignmentVertical;
-}
-
-// PC 0x006482D0
-char* StringGob::GetFontName()
-{
+    DeleteText();
     if (m_pFont)
     {
-        return m_pFont->m_sFontName;
+        m_pFont->m_nRefCount--;
+        m_pFont = 0;
     }
-    return "";
-}
-
-// PC 0x006482F0
-int StringGob::SetPositionOffset(Vector vOffset)
-{
-    CAurBehavior* pBehavior = GetBehavior(-1);
-    if (pBehavior == 0 || pBehavior->GetType() != CAurBehavior::TYPE_ATTACH_TRANSLATE)
-    {
-        return 0;
-    }
-    ((CAurBehaviorAttachTranslate*)pBehavior)->m_vTranslation = vOffset;
-    return 1;
 }
 
 // PC 0x006483F0
@@ -203,6 +219,40 @@ void StringGob::Render()
     D3DRender::SetColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 }
 
+// PC 0x0064B080
+int StringGob::SetFont(char* sFontName)
+{
+    if (m_pFont)
+    {
+        m_pFont->m_nRefCount--;
+        m_pFont = 0;
+    }
+    int nFont;
+    for (nFont = 0; nFont < CAurFont::s_LoadedFontList.m_nCount; nFont++)
+    {
+        if (!strncmp(CAurFont::s_LoadedFontList[nFont]->m_sFontName, sFontName, sizeof(m_pFont->m_sFontName)))
+        {
+            m_pFont = CAurFont::s_LoadedFontList[nFont];
+            break;
+        }
+    }
+    if (!m_pFont)
+    {
+        m_pFont = new CAurFont(sFontName);
+    }
+    m_pFont->m_nRefCount++;
+    RecalcDisplayData();
+    if (m_pFont->m_pStringInfo)
+    {
+        m_DisplayInfo.m_fLineHeight = m_pFont->m_pStringInfo->m_fHeight * AURSTRING_PIXELS_PER_UNIT;
+    }
+    else
+    {
+        m_DisplayInfo.m_fLineHeight = AURSTRING_DEFAULT_LINE_HEIGHT;
+    }
+    return nFont;
+}
+
 // PC 0x00648840
 int StringGob::SetFontPassword(char* sFontName, char cPassword)
 {
@@ -236,6 +286,39 @@ int StringGob::SuggestDeleteCurrentFont()
         return 1;
     }
     return 0;
+}
+
+// PC 0x00648270
+CAurBehavior* StringGob::AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags)
+{
+    return Gob::AttachToPart(pObject, pPart, nFlags, 3);
+}
+
+// PC 0x00648290
+CAurBehavior* StringGob::AttachToObject(CAurObject* pObject, char* sPart, int nFlags)
+{
+    return Gob::AttachToObject(pObject, sPart, nFlags, 3);
+}
+
+// PC 0x0064B180
+BOOL StringGob::AttachCornersToObjects(CAurObject* pObject, char* sPart1, char* sPart2)
+{
+    Part* pPart1 = pObject->GetPart(sPart1);
+    Part* pPart2 = pObject->GetPart(sPart2);
+    Quaternion qRelative = pObject->GetOrientation() * -pPart1->m_qOrientation;
+    Quaternion qWorld;
+    Vector vCorner1(0.0f, 0.0f, 0.0f);
+    Vector vCorner2(0.0f, 0.0f, 0.0f);
+    pPart1->GetWorld(vCorner1, qWorld);
+    pPart2->GetWorld(vCorner2, qWorld);
+    Vector vSize = qRelative * (vCorner2 - vCorner1);
+    m_DisplayInfo.m_fWidth = vSize.GetX() > 0.0f ? vSize.m_fX : -vSize.m_fX;
+    m_DisplayInfo.m_fHeight = vSize.m_fY > 0.0f ? vSize.m_fY : -vSize.m_fY;
+    if (m_pFont != 0)
+    {
+        RecalcDisplayData();
+    }
+    return Gob::AttachToObject(pObject, sPart1, 0, 3) != 0;
 }
 
 // PC 0x00648940
@@ -292,6 +375,38 @@ int StringGob::SetText(char* sText)
     return 1;
 }
 
+// PC 0x0064B430
+int StringGob::AddText(char* sText)
+{
+    int nLine = m_lstStrings.m_nCount - 1;
+    if (nLine < 0)
+    {
+        AddLine(sText);
+        return 1;
+    }
+    CStringItem* pItem = m_lstStrings[nLine];
+    pItem->AppendString(sText, strlen(sText));
+    m_pFont->CalculateVisibleStringLengthAndWidth(pItem, m_DisplayInfo.m_fWidth, false);
+    if (m_bTextWrapping)
+    {
+        WrapLines(nLine);
+        ShowAsManyLinesAsYouCan_Temp();
+    }
+    return 1;
+}
+
+// PC 0x006482B0
+float StringGob::GetAlignment()
+{
+    return m_fAlignment;
+}
+
+// PC 0x006482C0
+float StringGob::GetAlignmentVertical()
+{
+    return m_fAlignmentVertical;
+}
+
 // PC 0x00648AA0
 void StringGob::GetColorDefault(float& fRed, float& fGreen, float& fBlue, float& fAlpha)
 {
@@ -308,6 +423,29 @@ void StringGob::SetColorDefault(float fRed, float fGreen, float fBlue, float fAl
     m_lstColors[0].m_fGreen = fGreen;
     m_lstColors[0].m_fBlue = fBlue;
     m_lstColors[0].m_fAlpha = fAlpha;
+}
+
+// PC 0x0064B4B0
+void StringGob::SetIndexedColor(int nIndex, float fRed, float fGreen, float fBlue, float fAlpha)
+{
+    if (nIndex >= m_lstColors.m_nCount)
+    {
+        m_lstColors.SetSize(nIndex + 1);
+    }
+    m_lstColors[nIndex].m_fRed = fRed;
+    m_lstColors[nIndex].m_fGreen = fGreen;
+    m_lstColors[nIndex].m_fBlue = fBlue;
+    m_lstColors[nIndex].m_fAlpha = fAlpha;
+}
+
+// PC 0x006482D0
+char* StringGob::GetFontName()
+{
+    if (m_pFont)
+    {
+        return m_pFont->m_sFontName;
+    }
+    return "";
 }
 
 // PC 0x00648B10
@@ -445,6 +583,77 @@ int StringGob::MoveCaretTo(Vector vPosition)
     return 0;
 }
 
+// PC 0x0064A660
+int StringGob::WrapLines(int nLine)
+{
+    int nLength;
+    int nCurrent = nLine;
+    for (;;)
+    {
+        char* sString = m_lstStrings[nCurrent]->m_sString;
+        nLength = strlen(sString);
+        m_pFont->CalculateVisibleStringLengthAndWidth(m_lstStrings[nCurrent], m_DisplayInfo.m_fWidth, m_bTextWrapping);
+        int nBreak = m_lstStrings[nCurrent]->m_nVisibleLength;
+        if (sString[nBreak] == ' ')
+        {
+            nBreak++;
+        }
+        if (sString[nBreak] == '\n')
+        {
+            nBreak++;
+        }
+        if (nBreak == 0 && nLength != 0)
+        {
+            return -1;
+        }
+        if (nBreak == 0 || nBreak == nLength || m_lstStrings.m_nCount == m_nMaxLength || !m_bTextWrapping)
+        {
+            return 0;
+        }
+        int nNext = nCurrent + 1;
+        if (m_lstStrings.m_nCount <= nNext)
+        {
+            CStringItem* pNew = new CStringItem();
+            pNew->m_nLength = m_lstStrings[nCurrent]->m_nLength;
+            pNew->m_nVisibleLength = m_lstStrings[nCurrent]->m_nVisibleLength;
+            pNew->m_nState = m_lstStrings[nCurrent]->m_nState;
+            pNew->m_fWidth = m_lstStrings[nCurrent]->m_fWidth;
+            pNew->SetString(&sString[nBreak], nLength - nBreak);
+            m_lstStrings.Add(pNew);
+        }
+        else
+        {
+            m_lstStrings[nNext]->PrependString(&sString[nBreak], nLength - nBreak);
+        }
+        m_lstStrings[nCurrent]->SetString(sString, nBreak);
+        nCurrent = nNext;
+    }
+}
+
+// PC 0x0064A8D0
+int StringGob::UnWrapLines(int nLine)
+{
+    m_lstStrings[nLine]->m_fHeight = 0.0f;
+    m_lstStrings[nLine]->m_fBaseline = 0.0f;
+    m_pFont->CalculateVisibleStringLengthAndWidth(m_lstStrings[nLine], m_DisplayInfo.m_fWidth, false);
+    int nNext = nLine + 1;
+    if (nNext != m_lstStrings.m_nCount &&
+        m_lstStrings[nLine]->m_sString[m_lstStrings[nLine]->GetLength() + m_lstStrings[nLine]->GetVisibleLength()] != '\n')
+    {
+        m_lstStrings[nLine]->AppendString(m_lstStrings[nNext]->m_sString, strlen(m_lstStrings[nNext]->m_sString));
+        m_lstStrings[nNext]->SetString("", 0);
+        m_lstStrings[nNext]->m_fHeight = 0.0f;
+        m_lstStrings[nNext]->m_fBaseline = 0.0f;
+        m_pFont->CalculateVisibleStringLengthAndWidth(m_lstStrings[nNext], m_DisplayInfo.m_fWidth, false);
+        WrapLines(nLine);
+        if (m_lstStrings[nNext]->m_sString[0] == '\0')
+        {
+            DeleteLine(nNext);
+        }
+    }
+    return 0;
+}
+
 // PC 0x00649C30
 void StringGob::ShowAsManyLinesAsYouCan_Temp()
 {
@@ -522,6 +731,75 @@ void StringGob::ShowAsManyLinesAsYouCan_Temp()
             }
         }
     }
+}
+
+// PC 0x0064A9F0
+bool StringGob::InsertTextAtCaret(char* sText)
+{
+    if (m_Caret.m_nLinePos >= 0)
+    {
+        if (m_Caret.m_nLinePos >= m_lstStrings.m_nCount)
+        {
+            if (m_Caret.m_nLinePos >= m_nMaxLength)
+            {
+                return false;
+            }
+            m_lstStrings.Add(new CStringItem());
+            m_Caret.m_nLinePos = m_lstStrings.m_nCount - 1;
+            int nLength = strlen(sText);
+            m_lstStrings[m_Caret.m_nLinePos]->SetString(sText, nLength);
+            WrapLines(m_Caret.m_nLinePos);
+            ShowAsManyLinesAsYouCan_Temp();
+            SetCaretColumnPos(nLength + GetCaretColumnPos());
+        }
+        else
+        {
+            int nLength = strlen(sText);
+            m_lstStrings[m_Caret.m_nLinePos]->InsertString(sText, nLength, m_Caret.m_nColumnPos);
+            WrapLines(m_Caret.m_nLinePos);
+            if (!m_bTextWrapping)
+            {
+                CStringItem* pItem = m_lstStrings[m_Caret.m_nLinePos];
+                int nItemLength = strlen(pItem->m_sString);
+                int nVisibleLength = pItem->GetVisibleLength();
+                if (nItemLength > nVisibleLength)
+                {
+                    pItem->DeleteChars(nVisibleLength, nItemLength - nVisibleLength);
+                }
+            }
+            ShowAsManyLinesAsYouCan_Temp();
+            SetCaretColumnPos(nLength + GetCaretColumnPos());
+        }
+        return true;
+    }
+    return false;
+}
+
+// PC 0x0064AB40
+bool StringGob::DeleteTextAtCaret(int nCount)
+{
+    int nLine = m_Caret.m_nLinePos;
+    if (nLine < 0 || nLine >= m_lstStrings.m_nCount)
+    {
+        return false;
+    }
+    int nDelete = nCount;
+    int nLength = strlen(m_lstStrings[nLine]->m_sString);
+    if (nLength < m_Caret.m_nColumnPos + nCount)
+    {
+        nDelete = nLength - m_Caret.m_nColumnPos;
+    }
+    if (nLength == nDelete)
+    {
+        DeleteLine(nLine);
+    }
+    else
+    {
+        m_lstStrings[nLine]->DeleteChars(m_Caret.m_nColumnPos, nDelete);
+        UnWrapLines(m_Caret.m_nLinePos);
+    }
+    SetCaretColumnPos(m_Caret.m_nColumnPos);
+    return true;
 }
 
 // PC 0x00649E90
@@ -634,6 +912,18 @@ int StringGob::ScrollToLine(int nLine)
     return nLine;
 }
 
+// PC 0x006482F0
+int StringGob::SetPositionOffset(Vector vOffset)
+{
+    CAurBehavior* pBehavior = GetBehavior(-1);
+    if (pBehavior == 0 || pBehavior->GetType() != CAurBehavior::TYPE_ATTACH_TRANSLATE)
+    {
+        return 0;
+    }
+    ((CAurBehaviorAttachTranslate*)pBehavior)->m_vTranslation = vOffset;
+    return 1;
+}
+
 // PC 0x0064A110
 void StringGob::AttachModel(CAurObject* pModel, int nIndex)
 {
@@ -651,60 +941,6 @@ CAurObject* StringGob::GetAttachedModel(int nIndex)
     return 0;
 }
 
-// PC 0x0064A160
-int StringGob::ScrollToPixel(int nPixel)
-{
-    m_DisplayInfo.m_bPixelScrolling = true;
-    float fPixel = (float)nPixel * AURSTRING_UNITS_PER_PIXEL;
-    if (fPixel >= m_DisplayInfo.m_fDepth)
-    {
-        m_DisplayInfo.m_fMaxHeight = 0.0f;
-        ScrollToLine(m_lstStrings.m_nCount - 1);
-        return -1;
-    }
-    int nLine;
-    float fTotal = 0.0f;
-    m_DisplayInfo.m_fMaxHeight = 0.0f;
-    for (nLine = 0; nLine < m_lstStrings.m_nCount; nLine++)
-    {
-        if (fTotal + m_lstStrings[nLine]->m_fHeight > fPixel)
-        {
-            m_DisplayInfo.m_fMaxHeight = fPixel - fTotal;
-            ShowAsManyLinesAsYouCan_Temp();
-            break;
-        }
-        fTotal += m_lstStrings[nLine]->m_fHeight;
-    }
-    ScrollToLine(nLine);
-    return -1;
-}
-
-// PC 0x0064A3B0
-StringGob::~StringGob()
-{
-    DeleteText();
-    if (m_pFont)
-    {
-        m_pFont->m_nRefCount--;
-        m_pFont = 0;
-    }
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // PC 0x0064A5F0
 void StringGob::RecalcDisplayData()
 {
@@ -715,161 +951,6 @@ void StringGob::RecalcDisplayData()
         m_DisplayInfo.m_fDepth += m_lstStrings[nLine]->m_fHeight;
     }
     ShowAsManyLinesAsYouCan_Temp();
-}
-
-// PC 0x0064A660
-int StringGob::WrapLines(int nLine)
-{
-    int nLength;
-    int nCurrent = nLine;
-    for (;;)
-    {
-        char* sString = m_lstStrings[nCurrent]->m_sString;
-        nLength = strlen(sString);
-        m_pFont->CalculateVisibleStringLengthAndWidth(m_lstStrings[nCurrent], m_DisplayInfo.m_fWidth, m_bTextWrapping);
-        int nBreak = m_lstStrings[nCurrent]->m_nVisibleLength;
-        if (sString[nBreak] == ' ')
-        {
-            nBreak++;
-        }
-        if (sString[nBreak] == '\n')
-        {
-            nBreak++;
-        }
-        if (nBreak == 0 && nLength != 0)
-        {
-            return -1;
-        }
-        if (nBreak == 0 || nBreak == nLength || m_lstStrings.m_nCount == m_nMaxLength || !m_bTextWrapping)
-        {
-            return 0;
-        }
-        int nNext = nCurrent + 1;
-        if (m_lstStrings.m_nCount <= nNext)
-        {
-            CStringItem* pNew = new CStringItem();
-            pNew->m_nLength = m_lstStrings[nCurrent]->m_nLength;
-            pNew->m_nVisibleLength = m_lstStrings[nCurrent]->m_nVisibleLength;
-            pNew->m_nState = m_lstStrings[nCurrent]->m_nState;
-            pNew->m_fWidth = m_lstStrings[nCurrent]->m_fWidth;
-            pNew->SetString(&sString[nBreak], nLength - nBreak);
-            m_lstStrings.Add(pNew);
-        }
-        else
-        {
-            CStringItem* pNext = m_lstStrings[nNext];
-            int nCount = nLength - nBreak;
-            char* sOld = pNext->m_sString;
-            int nOldLength = strlen(sOld);
-            pNext->m_sString = new char[nOldLength + nCount + 1];
-            pNext->m_sString[nOldLength + nCount] = 0;
-            strncpy(pNext->m_sString, &sString[nBreak], nCount);
-            strncpy(pNext->m_sString + nCount, sOld, nOldLength);
-            if (sOld)
-            {
-                delete[] sOld;
-            }
-        }
-        m_lstStrings[nCurrent]->SetString(sString, nBreak);
-        nCurrent = nNext;
-    }
-}
-//
-//
-//
-//
-
-// PC 0x0064A8D0
-int StringGob::UnWrapLines(int nLine)
-{
-    m_lstStrings[nLine]->m_fHeight = 0.0f;
-    m_lstStrings[nLine]->m_fBaseline = 0.0f;
-    m_pFont->CalculateVisibleStringLengthAndWidth(m_lstStrings[nLine], m_DisplayInfo.m_fWidth, false);
-    int nNext = nLine + 1;
-    if (nNext != m_lstStrings.m_nCount &&
-        m_lstStrings[nLine]->m_sString[m_lstStrings[nLine]->GetLength() + m_lstStrings[nLine]->GetVisibleLength()] != '\n')
-    {
-        m_lstStrings[nLine]->AppendString(m_lstStrings[nNext]->m_sString, strlen(m_lstStrings[nNext]->m_sString));
-        m_lstStrings[nNext]->SetString("", 0);
-        m_lstStrings[nNext]->m_fHeight = 0.0f;
-        m_lstStrings[nNext]->m_fBaseline = 0.0f;
-        m_pFont->CalculateVisibleStringLengthAndWidth(m_lstStrings[nNext], m_DisplayInfo.m_fWidth, false);
-        WrapLines(nLine);
-        if (m_lstStrings[nNext]->m_sString[0] == '\0')
-        {
-            DeleteLine(nNext);
-        }
-    }
-    return 0;
-}
-
-// PC 0x0064A9F0
-bool StringGob::InsertTextAtCaret(char* sText)
-{
-    if (m_Caret.m_nLinePos >= 0)
-    {
-        if (m_Caret.m_nLinePos >= m_lstStrings.m_nCount)
-        {
-            if (m_Caret.m_nLinePos >= m_nMaxLength)
-            {
-                return false;
-            }
-            m_lstStrings.Add(new CStringItem());
-            m_Caret.m_nLinePos = m_lstStrings.m_nCount - 1;
-            int nLength = strlen(sText);
-            m_lstStrings[m_Caret.m_nLinePos]->SetString(sText, nLength);
-            WrapLines(m_Caret.m_nLinePos);
-            ShowAsManyLinesAsYouCan_Temp();
-            SetCaretColumnPos(nLength + GetCaretColumnPos());
-        }
-        else
-        {
-            int nLength = strlen(sText);
-            m_lstStrings[m_Caret.m_nLinePos]->InsertString(sText, nLength, m_Caret.m_nColumnPos);
-            WrapLines(m_Caret.m_nLinePos);
-            if (!m_bTextWrapping)
-            {
-                CStringItem* pItem = m_lstStrings[m_Caret.m_nLinePos];
-                int nItemLength = strlen(pItem->m_sString);
-                int nVisibleLength = pItem->GetVisibleLength();
-                if (nItemLength > nVisibleLength)
-                {
-                    pItem->DeleteChars(nVisibleLength, nItemLength - nVisibleLength);
-                }
-            }
-            ShowAsManyLinesAsYouCan_Temp();
-            SetCaretColumnPos(nLength + GetCaretColumnPos());
-        }
-        return true;
-    }
-    return false;
-}
-
-// PC 0x0064AB40
-bool StringGob::DeleteTextAtCaret(int nCount)
-{
-    int nLine = m_Caret.m_nLinePos;
-    if (nLine < 0 || nLine >= m_lstStrings.m_nCount)
-    {
-        return false;
-    }
-    int nDelete = nCount;
-    int nLength = strlen(m_lstStrings[nLine]->m_sString);
-    if (nLength < m_Caret.m_nColumnPos + nCount)
-    {
-        nDelete = nLength - m_Caret.m_nColumnPos;
-    }
-    if (nLength == nDelete)
-    {
-        DeleteLine(nLine);
-    }
-    else
-    {
-        m_lstStrings[nLine]->DeleteChars(m_Caret.m_nColumnPos, nDelete);
-        UnWrapLines(m_Caret.m_nLinePos);
-    }
-    SetCaretColumnPos(m_Caret.m_nColumnPos);
-    return true;
 }
 
 // PC 0x0064ABC0
@@ -927,129 +1008,30 @@ void StringGob::SetLine(int nLine, char* sLine)
     }
 }
 
-
-// PC 0x0064AED0
-StringGob::StringGob(int nMaxLength)
-    : Gob(g_szNextStringName)
+// PC 0x0064A160
+int StringGob::ScrollToPixel(int nPixel)
 {
-    sprintf(g_szNextStringName, "string%d", ++g_nStringCount);
-    m_bTextWrapping = (nMaxLength != 1);
-    if (CAurFont::s_LoadedFontList.m_nCount)
+    m_DisplayInfo.m_bPixelScrolling = true;
+    float fPixel = (float)nPixel * AURSTRING_UNITS_PER_PIXEL;
+    if (fPixel >= m_DisplayInfo.m_fDepth)
     {
-        m_pFont = CAurFont::s_LoadedFontList[0];
-        CAurFont::s_LoadedFontList[0]->m_nRefCount++;
+        m_DisplayInfo.m_fMaxHeight = 0.0f;
+        ScrollToLine(m_lstStrings.m_nCount - 1);
+        return -1;
     }
-    else
-    {
-        m_pFont = 0;
-    }
-    m_lstColors.SetSize(1);
-    m_DisplayInfo.m_nTopLine = 0;
-    m_DisplayInfo.m_nVisibleLines = 0;
-    m_nMaxLength = nMaxLength;
-    m_fAlignment = 0.0f;
-    m_fAlignmentVertical = 0.0f;
-    m_DisplayInfo.m_fWidth = 0.0f;
-    m_DisplayInfo.m_fHeight = AURSTRING_UNLIMITED_HEIGHT;
-    m_DisplayInfo.m_fMaxWidth = 0.0f;
-    m_DisplayInfo.m_bPixelScrolling = false;
+    int nLine;
+    float fTotal = 0.0f;
     m_DisplayInfo.m_fMaxHeight = 0.0f;
-    m_DisplayInfo.m_fLineWidth = 0.0f;
-    m_bCaretVisible = false;
-    if (nMaxLength > 0)
+    for (nLine = 0; nLine < m_lstStrings.m_nCount; nLine++)
     {
-        m_lstStrings.allocate(m_nMaxLength);
-    }
-    if (m_nMaxLength < 0)
-    {
-        m_nMaxLength = AURSTRING_MAX_LINES;
-    }
-}
-
-// PC 0x0064B080
-int StringGob::SetFont(char* sFontName)
-{
-    if (m_pFont)
-    {
-        m_pFont->m_nRefCount--;
-        m_pFont = 0;
-    }
-    int nFont;
-    for (nFont = 0; nFont < CAurFont::s_LoadedFontList.m_nCount; nFont++)
-    {
-        if (!strncmp(CAurFont::s_LoadedFontList[nFont]->m_sFontName, sFontName, sizeof(m_pFont->m_sFontName)))
+        if (fTotal + m_lstStrings[nLine]->m_fHeight > fPixel)
         {
-            m_pFont = CAurFont::s_LoadedFontList[nFont];
+            m_DisplayInfo.m_fMaxHeight = fPixel - fTotal;
+            ShowAsManyLinesAsYouCan_Temp();
             break;
         }
+        fTotal += m_lstStrings[nLine]->m_fHeight;
     }
-    if (!m_pFont)
-    {
-        m_pFont = new CAurFont(sFontName);
-    }
-    m_pFont->m_nRefCount++;
-    RecalcDisplayData();
-    if (m_pFont->m_pStringInfo)
-    {
-        m_DisplayInfo.m_fLineHeight = m_pFont->m_pStringInfo->m_fHeight * AURSTRING_PIXELS_PER_UNIT;
-    }
-    else
-    {
-        m_DisplayInfo.m_fLineHeight = AURSTRING_DEFAULT_LINE_HEIGHT;
-    }
-    return nFont;
-}
-
-// PC 0x0064B180
-BOOL StringGob::AttachCornersToObjects(CAurObject* pObject, char* sPart1, char* sPart2)
-{
-    Part* pPart1 = pObject->GetPart(sPart1);
-    Part* pPart2 = pObject->GetPart(sPart2);
-    Quaternion qRelative = pObject->GetOrientation() * -pPart1->m_qOrientation;
-    Quaternion qWorld;
-    Vector vCorner1(0.0f, 0.0f, 0.0f);
-    Vector vCorner2(0.0f, 0.0f, 0.0f);
-    pPart1->GetWorld(vCorner1, qWorld);
-    pPart2->GetWorld(vCorner2, qWorld);
-    Vector vSize = qRelative * (vCorner2 - vCorner1);
-    m_DisplayInfo.m_fWidth = vSize.GetX() > 0.0f ? vSize.m_fX : -vSize.m_fX;
-    m_DisplayInfo.m_fHeight = vSize.m_fY > 0.0f ? vSize.m_fY : -vSize.m_fY;
-    if (m_pFont != 0)
-    {
-        RecalcDisplayData();
-    }
-    return Gob::AttachToObject(pObject, sPart1, 0, 3) != 0;
-}
-
-// PC 0x0064B430
-int StringGob::AddText(char* sText)
-{
-    int nLine = m_lstStrings.m_nCount - 1;
-    if (nLine < 0)
-    {
-        AddLine(sText);
-        return 1;
-    }
-    CStringItem* pItem = m_lstStrings[nLine];
-    pItem->AppendString(sText, strlen(sText));
-    m_pFont->CalculateVisibleStringLengthAndWidth(pItem, m_DisplayInfo.m_fWidth, false);
-    if (m_bTextWrapping)
-    {
-        WrapLines(nLine);
-        ShowAsManyLinesAsYouCan_Temp();
-    }
-    return 1;
-}
-
-// PC 0x0064B4B0
-void StringGob::SetIndexedColor(int nIndex, float fRed, float fGreen, float fBlue, float fAlpha)
-{
-    if (nIndex >= m_lstColors.m_nCount)
-    {
-        m_lstColors.SetSize(nIndex + 1);
-    }
-    m_lstColors[nIndex].m_fRed = fRed;
-    m_lstColors[nIndex].m_fGreen = fGreen;
-    m_lstColors[nIndex].m_fBlue = fBlue;
-    m_lstColors[nIndex].m_fAlpha = fAlpha;
+    ScrollToLine(nLine);
+    return -1;
 }
