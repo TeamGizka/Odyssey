@@ -2466,9 +2466,10 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
         D3DRender::BeginImmediatePrimitive(Aurora::PRIMITIVE_QUAD_STRIP);
         for (short i = 0; i < 2; ++i)
         {
-            Vector vMirrored(pVertices[i].m_fX * 2.0f - pVertices[i + 2].m_fX,
-                             pVertices[i].m_fY * 2.0f - pVertices[i + 2].m_fY,
-                             pVertices[i].m_fZ * 2.0f - pVertices[i + 2].m_fZ);
+            Vector vMirrored;
+            vMirrored.m_fX = pVertices[i].m_fX * 2.0f - pVertices[i + 2].m_fX;
+            vMirrored.m_fY = pVertices[i].m_fY * 2.0f - pVertices[i + 2].m_fY;
+            vMirrored.m_fZ = pVertices[i].m_fZ * 2.0f - pVertices[i + 2].m_fZ;
             ImmTexCoord2f(pTexCoords[i * 2 + 4], pTexCoords[i * 2 + 5]);
             ImmNormal3f(pNormals[i + 2].m_fX, pNormals[i + 2].m_fY, pNormals[i + 2].m_fZ);
             ImmVertex3f(vMirrored.m_fX, vMirrored.m_fY, vMirrored.m_fZ);
@@ -2543,9 +2544,10 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
         D3DRender::BeginImmediatePrimitive(Aurora::PRIMITIVE_QUAD_STRIP);
         for (short i = 0; i < 2; ++i)
         {
-            Vector vMirrored(pVertices[i].m_fX * 2.0f - pVertices[i + 2].m_fX,
-                             pVertices[i].m_fY * 2.0f - pVertices[i + 2].m_fY,
-                             pVertices[i].m_fZ * 2.0f - pVertices[i + 2].m_fZ);
+            Vector vMirrored;
+            vMirrored.m_fX = pVertices[i].m_fX * 2.0f - pVertices[i + 2].m_fX;
+            vMirrored.m_fY = pVertices[i].m_fY * 2.0f - pVertices[i + 2].m_fY;
+            vMirrored.m_fZ = pVertices[i].m_fZ * 2.0f - pVertices[i + 2].m_fZ;
             ImmTexCoord2f(pTexCoords[i * 2 + 4], pTexCoords[i * 2 + 5]);
             ImmNormal3f(pNormals[i + 2].m_fX, pNormals[i + 2].m_fY, pNormals[i + 2].m_fZ);
             ImmVertex3f(vMirrored.m_fX, vMirrored.m_fY, vMirrored.m_fZ);
@@ -2583,8 +2585,7 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
                              Vector(0.0f, 0.0f, 0.0f), lstA, lstB, lstC, lstD);
         }
 
-        Vector vStart;
-        vStart = m_avSegmentPosition[nNewest];
+        Vector vStart = m_avSegmentPosition[nNewest];
         Quaternion qStart = m_aqSegmentOrientation[nNewest];
         float fStartAge = m_afSegmentAge[nNewest];
         short nSegment = nPrevious;
@@ -2600,8 +2601,7 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
         float fAgeScale = 1.0f / fOldestAge;
         for (short i = 0; i < 2; ++i)
         {
-            Vector vVertex;
-            vVertex = pVertices[i];
+            Vector vVertex = pVertices[i];
             vVertex = vVertex + vAxis * (vAxis * vVertex) * (fAgeScale * fAge) * (pNode->m_fTaper - 1.0f);
             avPrevious[i] = -qWorld * (m_aqSegmentOrientation[nNewest] * vVertex + m_avSegmentPosition[nNewest] - vWorld);
         }
