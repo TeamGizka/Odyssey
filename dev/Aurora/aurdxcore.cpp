@@ -1860,144 +1860,144 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
     }
     else
     {
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+        bool bPowerOfTwo = false;
         if (pTexture != NULL || pMaterial != NULL || pD3DTexture != NULL)
         {
             if (pD3DTexture != NULL)
             {
                 cm_lpd3dDevice->SetTexture(0, pD3DTexture);
                 cm_nD3DCurrentTID[0] = 0;
-                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+            }
+            else if (pTexture != NULL)
+            {
+                int nWidth = pTexture->GetWidth();
+                int nHeight = pTexture->GetHeight();
+                bPowerOfTwo = ((nWidth - 1) & nWidth) == 0 && ((nHeight - 1) & nHeight) == 0;
+                pTexture->Bind();
             }
             else
             {
-                bool bPowerOfTwo;
-                if (pTexture != NULL)
-                {
-                    int nWidth = pTexture->GetWidth();
-                    int nHeight = pTexture->GetHeight();
-                    bPowerOfTwo = ((nWidth - 1) & nWidth) == 0 && ((nHeight - 1) & nHeight) == 0;
-                    pTexture->Bind();
-                }
-                else
-                {
-                    pMaterial->BindTexture0();
-                    int nWidth = pMaterial->m_pTexture0->GetWidth();
-                    int nHeight = pMaterial->m_pTexture0->GetHeight();
-                    bPowerOfTwo = ((nWidth - 1) & nWidth) == 0 && ((nHeight - 1) & nHeight) == 0;
-                }
-                if (bPowerOfTwo && bWrapThatGui)
-                {
-                    Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
-                    Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
-                }
-                else
-                {
-                    Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-                    Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-                }
+                pMaterial->BindTexture0();
+                int nWidth = pMaterial->m_pTexture0->GetWidth();
+                int nHeight = pMaterial->m_pTexture0->GetHeight();
+                bPowerOfTwo = ((nWidth - 1) & nWidth) == 0 && ((nHeight - 1) & nHeight) == 0;
+            }
+            bPowerOfTwo = bPowerOfTwo && bWrapThatGui;
+            if (bPowerOfTwo)
+            {
+                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
+                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
+            }
+            else
+            {
+                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
             }
         }
         else
         {
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
             hResult = cm_lpd3dDevice->SetTexture(0, NULL);
             RenderSystem::LogError(hResult, __FILE__, __LINE__);
             cm_nD3DCurrentTID[0] = 0;
