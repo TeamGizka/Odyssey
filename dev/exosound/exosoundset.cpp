@@ -3,33 +3,6 @@
 // A sound set nobody uses for ten seconds may be replaced
 #define SOUNDSET_UNUSED_TIME 10000
 
-CSoundSet::~CSoundSet()
-{
-    if (m_pSoundBank != NULL)
-    {
-        delete m_pSoundBank;
-    }
-    if (m_pWaveBank != NULL)
-    {
-        delete m_pWaveBank;
-    }
-}
-
-// PC 0x00678250
-void CExoSound::UnacquireSoundSet(CSoundSet** ppSoundSet)
-{
-    if (ppSoundSet != NULL)
-    {
-        CSoundSet* pSoundSet = *ppSoundSet;
-        if (pSoundSet->m_nReferences != 0)
-        {
-            pSoundSet->m_nReferences--;
-            pSoundSet->m_nLastUsed = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
-        }
-        *ppSoundSet = NULL;
-    }
-}
-
 // PC 0x00678290
 BOOL CSoundSet::Init(const CExoString& sSoundSet)
 {
@@ -90,6 +63,18 @@ BOOL CSoundSet::Init(const CExoString& sSoundSet)
         }
     }
     return TRUE;
+}
+
+CSoundSet::~CSoundSet()
+{
+    if (m_pSoundBank != NULL)
+    {
+        delete m_pSoundBank;
+    }
+    if (m_pWaveBank != NULL)
+    {
+        delete m_pWaveBank;
+    }
 }
 
 // PC 0x00678620
@@ -160,4 +145,19 @@ void CExoSound::AcquireSoundSet(const CExoString& sSoundSet, CSoundSet** ppSound
     (*ppSoundSet)->m_nReferences++;
     m_lSoundSets.Add(*ppSoundSet);
     return;
+}
+
+// PC 0x00678250
+void CExoSound::UnacquireSoundSet(CSoundSet** ppSoundSet)
+{
+    if (ppSoundSet != NULL)
+    {
+        CSoundSet* pSoundSet = *ppSoundSet;
+        if (pSoundSet->m_nReferences != 0)
+        {
+            pSoundSet->m_nReferences--;
+            pSoundSet->m_nLastUsed = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+        }
+        *ppSoundSet = NULL;
+    }
 }

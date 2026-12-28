@@ -21,6 +21,408 @@ extern bool g_PrevJadeTimeout;
 int g_MouseWheelGranularity = 1;
 static int s_bFirstInput = 1;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00665BF0
+BOOL CALLBACK cbCtrlAxisSetup(LPCDIDEVICEOBJECTINSTANCE pObject, LPVOID pContext)
+{
+    IDirectInputDevice8* pDevice = (IDirectInputDevice8*)pContext;
+    DIPROPRANGE cRange;
+    cRange.diph.dwSize = sizeof(DIPROPRANGE);
+    cRange.diph.dwHeaderSize = sizeof(DIPROPHEADER);
+    cRange.diph.dwHow = DIPH_BYID;
+    cRange.diph.dwObj = pObject->dwType;
+    cRange.lMin = -32767;
+    cRange.lMax = 32767;
+    pDevice->SetProperty(DIPROP_RANGE, &cRange.diph);
+    return DIENUM_CONTINUE;
+}
+
+// PC 0x00666850
+BOOL CALLBACK cbCtrlEnum(LPCDIDEVICEINSTANCE pInstance, LPVOID pContext)
+{
+    CXbInput* pInput = (CXbInput*)pContext;
+    memcpy(&pInput->m_cJoystickInfo, pInstance, sizeof(DIDEVICEINSTANCE));
+    pInput->m_nNumJoysticks = 1;
+    pInput->m_pDirectInput->CreateDevice(pInput->m_cJoystickInfo.guidInstance, &pInput->m_pJoystick, NULL);
+    pInput->m_pJoystick->SetDataFormat(&c_dfDIJoystick);
+    pInput->m_pJoystick->EnumObjects(cbCtrlAxisSetup, pInput->m_pJoystick, DIDFT_AXIS);
+    return DIENUM_STOP;
+}
+
 // PC 0x00665B10
 bool CreateForceFeedBack(IDirectInputDevice8* pDevice, CXbInput* pInput)
 {
@@ -53,25 +455,383 @@ bool CreateForceFeedBack(IDirectInputDevice8* pDevice, CXbInput* pInput)
     return true;
 }
 
-// PC 0x00665BF0
-BOOL CALLBACK cbCtrlAxisSetup(LPCDIDEVICEOBJECTINSTANCE pObject, LPVOID pContext)
+// PC 0x006668B0
+BOOL CALLBACK cbCtrlFFEnum(LPCDIDEVICEINSTANCE pInstance, LPVOID pContext)
 {
-    IDirectInputDevice8* pDevice = (IDirectInputDevice8*)pContext;
-    DIPROPRANGE cRange;
-    cRange.diph.dwSize = sizeof(DIPROPRANGE);
-    cRange.diph.dwHeaderSize = sizeof(DIPROPHEADER);
-    cRange.diph.dwHow = DIPH_BYID;
-    cRange.diph.dwObj = pObject->dwType;
-    cRange.lMin = -32767;
-    cRange.lMax = 32767;
-    pDevice->SetProperty(DIPROP_RANGE, &cRange.diph);
-    return DIENUM_CONTINUE;
+    CXbInput* pInput = (CXbInput*)pContext;
+    memcpy(&pInput->m_cJoystickInfo, pInstance, sizeof(DIDEVICEINSTANCE));
+    pInput->m_nNumJoysticks = 1;
+    pInput->m_pDirectInput->CreateDevice(pInput->m_cJoystickInfo.guidInstance, &pInput->m_pJoystick, NULL);
+    pInput->m_pJoystick->SetDataFormat(&c_dfDIJoystick);
+    pInput->m_pJoystick->EnumObjects(cbCtrlAxisSetup, pInput->m_pJoystick, DIDFT_AXIS);
+    CreateForceFeedBack(pInput->m_pJoystick, pInput);
+    return DIENUM_STOP;
+}
+
+void getMouseGranularity(IDirectInputDevice8* pMouse)
+{
+    DIPROPDWORD cGranularity;
+    cGranularity.diph.dwSize = sizeof(DIPROPDWORD);
+    cGranularity.diph.dwHeaderSize = sizeof(DIPROPHEADER);
+    cGranularity.diph.dwHow = DIPH_BYOFFSET;
+    cGranularity.diph.dwObj = DIMOFS_Z;
+    if (pMouse->GetProperty(DIPROP_GRANULARITY, &cGranularity.diph) >= 0)
+        g_MouseWheelGranularity = cGranularity.dwData;
+}
+
+// PC 0x00667200
+CXbInput::CXbInput()
+{
+    DirectInput8Create(GetModuleHandle(NULL), DIRECTINPUT_VERSION, IID_IDirectInput8, (void**)&m_pDirectInput, NULL);
+    m_pDirectInput->CreateDevice(GUID_SysKeyboard, &m_pKeyboard, NULL);
+    m_pKeyboard->SetDataFormat(&c_dfDIKeyboard);
+    memset(m_aKeyState, 0, sizeof(m_aKeyState));
+    m_pDirectInput->CreateDevice(GUID_SysMouse, &m_pMouse, NULL);
+    m_pMouse->SetDataFormat(&c_dfDIMouse);
+    getMouseGranularity(m_pMouse);
+    m_nReserved1128 = 0;
+    m_pEffect = NULL;
+    m_nNumJoysticks = 0;
+    m_pDirectInput->EnumDevices(DI8DEVCLASS_GAMECTRL, cbCtrlFFEnum, this, DIEDFL_ATTACHEDONLY | DIEDFL_FORCEFEEDBACK);
+    if (m_nNumJoysticks == 0)
+        m_pDirectInput->EnumDevices(DI8DEVCLASS_GAMECTRL, cbCtrlEnum, this, DIEDFL_ATTACHEDONLY);
+    if (m_nNumJoysticks <= 0)
+        m_pJoystick = NULL;
+    m_nOpenGamepads = 0;
+    m_nNumGamepads = 0;
+    unsigned long nInserted = 1;
+    for (unsigned int i = 0; i < NUM_GAMEPADS; i++)
+    {
+        m_aGamepads[i].Init();
+        if (nInserted & (1 << i))
+            OpenGamepad(i);
+    }
+    m_anActiveGamepads[0] = -1;
+    m_anActiveGamepads[1] = -1;
+    m_nNumFrames = 0;
+    m_fIdleTime = 0.0f;
+}
+
+// PC 0x00666920
+CXbInput::~CXbInput()
+{
+    for (int i = 0; i < NUM_GAMEPADS; i++)
+    {
+        if (m_aGamepads[i].m_pKeyboard)
+            CloseGamepad(i);
+    }
+    RELEASE_DEVICE(m_pKeyboard);
+    RELEASE_DEVICE(m_pMouse);
+    RELEASE_DEVICE(m_pJoystick);
+    if (m_pDirectInput)
+    {
+        m_pDirectInput->Release();
+        m_pDirectInput = NULL;
+    }
 }
 
 // PC 0x00665C70
 void CXbInput::SetActiveGamepad(int nGamepad, int nPlayer)
 {
     m_anActiveGamepads[0] = 0;
+}
+
+// PC 0x00667420
+const CActionTrigger* CXbInput::GetGUIInput(int nPort)
+{
+    BOOL bSelected = FALSE;
+
+    memset(m_cGUIInput.m_aActions, 0, sizeof(m_cGUIInput.m_aActions));
+    m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState = -1;
+    if (nPort == -1)
+    {
+        for (int i = 0; i < NUM_GAMEPADS; i++)
+        {
+            if (m_aGamepads[i].m_pKeyboard)
+            {
+                m_aGamepads[i].GetState(i, true);
+                for (int j = 0; j < NUM_CONTROLS; j++)
+                {
+                    int nAction = m_cGUIInput.m_anActions[j];
+                    if (nAction != -1 && m_cGUIInput.m_aActions[nAction].m_nState == 0)
+                    {
+                        SetAction(&m_cGUIInput.m_aActions[nAction], i, j, m_cGUIInput.m_anModes[j]);
+                        if ((nAction == GUIACTION_SELECT || nAction == GUIACTION_START) && m_cGUIInput.m_aActions[nAction].m_nState == 1 && !bSelected)
+                        {
+                            m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState = i;
+                            m_nLastGamepad = i;
+                            bSelected = TRUE;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    else if (nPort > -1 && nPort < NUM_GAMEPADS)
+    {
+        if (m_aGamepads[nPort].m_pKeyboard)
+        {
+            m_aGamepads[nPort].GetState(nPort, true);
+            for (int j = 0; j < NUM_CONTROLS; j++)
+            {
+                int nAction = m_cGUIInput.m_anActions[j];
+                if (nAction != -1)
+                    SetAction(&m_cGUIInput.m_aActions[nAction], nPort, j, m_cGUIInput.m_anModes[j]);
+            }
+            m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState = nPort;
+        }
+        else
+        {
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CXbInput::GetGUIInput(): No controller connected to given port");
+        }
+    }
+    else
+    {
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CXbInput::GetGUIInput(): Invalid controller port");
+    }
+    return m_cGUIInput.m_aActions;
+}
+
+// PC 0x006677D0
+CActionTrigger* CXbInput::GetPCInput()
+{
+    return GetInputDefault(m_cPCInput.m_aActions, m_cPCInput.m_anActions, m_cPCInput.m_anModes, NUM_PC_ACTIONS, 0);
+}
+
+// PC 0x006677F0
+CActionTrigger* CXbInput::GetCombatInput()
+{
+    return GetInputDefault(m_cCombatInput.m_aActions, m_cCombatInput.m_anActions, m_cCombatInput.m_anModes, NUM_COMBAT_ACTIONS, 0);
+}
+
+// PC 0x00667810
+const CActionTrigger** CXbInput::GetMinigameInput()
+{
+    static const CActionTrigger* apActions[NUM_PLAYERS];
+    apActions[0] = GetInputDefault(m_cMinigameInput.m_aActions, m_cMinigameInput.m_anActions, m_cMinigameInput.m_anModes, NUM_MINIGAME_ACTIONS, 0);
+    if (m_cMinigameInput.m_pActionsSec && m_anActiveGamepads[1] != -1)
+        apActions[1] = GetInputDefault(m_cMinigameInput.m_pActionsSec, m_cMinigameInput.m_anActions, m_cMinigameInput.m_anModes, NUM_MINIGAME_ACTIONS, 1);
+    else
+        apActions[1] = NULL;
+    return apActions;
+}
+
+// PC 0x00667610
+CActionTrigger* CXbInput::GetMovieInput()
+{
+    memset(m_cMovieInput.m_aActions, 0, sizeof(m_cMovieInput.m_aActions));
+    for (int i = 0; i < NUM_GAMEPADS; i++)
+    {
+        if (m_aGamepads[i].m_pKeyboard)
+        {
+            m_aGamepads[i].GetState(i, false);
+            for (int j = 0; j < NUM_CONTROLS; j++)
+            {
+                int nAction = m_cMovieInput.m_anActions[j];
+                if (nAction != -1)
+                    SetAction(&m_cMovieInput.m_aActions[nAction], i, j, m_cMovieInput.m_anModes[j]);
+            }
+        }
+    }
+    return m_cMovieInput.m_aActions;
+}
+
+// PC 0x00667880
+const CActionTrigger* CXbInput::GetPlaceableInput()
+{
+    return GetInputDefault(m_cPlaceableInput.m_aActions, m_cPlaceableInput.m_anActions, m_cPlaceableInput.m_anModes, NUM_PLACEABLE_ACTIONS, 0);
+}
+
+// PC 0x006676C0
+CActionTrigger* CXbInput::GetInputDefault(CActionTrigger* pActions, int* pnActions, int* pnModes, int nNumActions, int nPlayer)
+{
+    if (s_bFirstInput)
+    {
+        memset(pActions, 0, nNumActions * sizeof(CActionTrigger));
+        s_bFirstInput = FALSE;
+    }
+    else
+    {
+        for (int i = 0; i < nNumActions; i++)
+            pActions[i].m_nState = 0;
+    }
+    if (m_anActiveGamepads[nPlayer] >= 0 && m_anActiveGamepads[nPlayer] < NUM_GAMEPADS && m_aGamepads[m_anActiveGamepads[nPlayer]].m_pKeyboard)
+    {
+        m_aGamepads[m_anActiveGamepads[nPlayer]].GetState(m_anActiveGamepads[nPlayer], false);
+        for (int i = 0; i < NUM_CONTROLS; i++)
+        {
+            int nAction = pnActions[i];
+            if (nAction != -1)
+                SetAction(&pActions[nAction], m_anActiveGamepads[nPlayer], i, pnModes[i]);
+        }
+    }
+    return pActions;
+}
+
+// PC 0x00666AA0
+void CXbInput::SetAction(CActionTrigger* pAction, int nPort, int nControl, int nMode)
+{
+    int nValue = GetRawValue(&m_aGamepads[nPort].m_cState.Gamepad, nControl);
+    int nLastValue = GetRawValue(&m_aGamepads[nPort].m_cLastState.Gamepad, nControl);
+
+    if (nValue == 0)
+    {
+        if (nLastValue != 0)
+        {
+            if (pAction->m_nHoldTime < INPUT_TAP_TIME)
+            {
+                pAction->m_nReleaseTime = GetTickCount();
+                pAction->m_bReleased = TRUE;
+                pAction->m_nLastValue = nLastValue;
+                if (nControl == CONTROL_THUMB_LX)
+                {
+                    if (m_aGamepads[0].m_cInputSettings.GetKeyState(2) > 0 && m_aGamepads[0].m_cInputSettings.GetKeyState(3) > 0)
+                        pAction->m_bOpposite = TRUE;
+                    else
+                        pAction->m_bOpposite = FALSE;
+                }
+                else if (nControl == CONTROL_THUMB_LY)
+                {
+                    if (m_aGamepads[0].m_cInputSettings.GetKeyState(0) > 0 && m_aGamepads[0].m_cInputSettings.GetKeyState(1) > 0)
+                        pAction->m_bOpposite = TRUE;
+                    else
+                        pAction->m_bOpposite = FALSE;
+                }
+                else
+                    pAction->m_bOpposite = FALSE;
+            }
+            pAction->m_nHoldTime = 0;
+        }
+        if (pAction->m_nNumTaps != 0 && GetTickCount() - pAction->m_nReleaseTime > INPUT_TAP_TIME)
+            pAction->m_nNumTaps = 0;
+    }
+    else if (pAction->m_bReleased)
+    {
+        if ((pAction->m_nLastValue > 0 && nValue > 0) || (pAction->m_nLastValue < 0 && nValue < 0))
+        {
+            unsigned long nTime = GetTickCount() - pAction->m_nReleaseTime;
+            pAction->m_nReleaseTime = 0;
+            pAction->m_bReleased = FALSE;
+            pAction->m_nHoldTime = 0;
+            if (nTime > INPUT_TAP_TIME)
+                pAction->m_nNumTaps = 0;
+            else
+            {
+                pAction->m_nNumTaps++;
+                if (pAction->m_bOpposite)
+                    pAction->m_nLastValue = -nValue;
+                else
+                    pAction->m_nLastValue = nValue;
+            }
+        }
+        else
+        {
+            pAction->m_nReleaseTime = 0;
+            pAction->m_bReleased = FALSE;
+            pAction->m_nHoldTime = 0;
+            pAction->m_nNumTaps = 0;
+        }
+    }
+    else
+        pAction->m_nHoldTime += (int)(g_pAppBase->GetFrameTime() * 1000.0f);
+
+    switch (nMode)
+    {
+        case INPUT_MODE_ANALOG:
+            if (nControl == CONTROL_THUMB_LX || nControl == CONTROL_THUMB_LY || nControl == CONTROL_THUMB_RX || nControl == CONTROL_THUMB_RY)
+            {
+                float fSensitivity = (float)m_aGamepads[m_anActiveGamepads[0]].m_cInputSettings.m_anOptions[INPUT_OPTION_MOUSE_SENSITIVITY];
+                if (nControl == CONTROL_THUMB_RX)
+                {
+                    float fSpeed = fSensitivity * 0.5f + 2.5f;
+                    fSpeed = fSpeed * fSpeed * MOUSE_SCALE;
+                    pAction->m_fValue += fSpeed * g_MouseState->lX;
+                }
+                else if (nControl == CONTROL_THUMB_RY)
+                {
+                    float fSpeed = fSensitivity * 0.5f + 2.5f;
+                    fSpeed = fSpeed * fSpeed * MOUSE_SCALE;
+                    pAction->m_fValue += fSpeed * g_MouseState->lY;
+                    if (m_aGamepads[m_anActiveGamepads[0]].m_cInputSettings.m_anOptions[INPUT_OPTION_INVERT_MOUSE_Y])
+                        pAction->m_fValue = -pAction->m_fValue;
+                }
+                if (pAction->m_fValue == 0.0f)
+                {
+                    if (nControl == CONTROL_THUMB_RX || nControl == CONTROL_THUMB_RY)
+                        pAction->m_fValue = ApplyDeadZone(nPort, nControl, nValue / THUMB_SCALE) * (m_aGamepads[m_anActiveGamepads[0]].m_cInputSettings.m_anOptions[INPUT_OPTION_CONTROLLER_SENSITIVITY] * 3);
+                    else
+                        pAction->m_fValue = ApplyDeadZone(nPort, nControl, nValue / THUMB_SCALE);
+                }
+            }
+            else if (pAction->m_fValue == 0.0f)
+            {
+                if (nControl == CONTROL_DPAD_LEFT || nControl == CONTROL_DPAD_DOWN)
+                    pAction->m_fValue = nValue * -1.0f;
+                else if (nControl == CONTROL_DPAD_RIGHT || nControl == CONTROL_DPAD_UP)
+                    pAction->m_fValue = (float)nValue;
+            }
+            break;
+        case INPUT_MODE_PRESSED:
+            if (nControl == CONTROL_THUMB_LX || nControl == CONTROL_THUMB_LY || nControl == CONTROL_THUMB_RX || nControl == CONTROL_THUMB_RY)
+            {
+                int nDirection = GetThumbDirection(nValue);
+                if (nDirection != GetThumbDirection(nLastValue))
+                    pAction->m_nState = nDirection;
+            }
+            else if (nValue != 0 && nLastValue == 0)
+            {
+                if (nControl == CONTROL_DPAD_LEFT || nControl == CONTROL_DPAD_DOWN)
+                    pAction->m_nState = -1;
+                else
+                    pAction->m_nState = 1;
+            }
+            break;
+        case INPUT_MODE_TRIGGER:
+            if (nValue > 0)
+                pAction->m_fValue = nValue * TRIGGER_SCALE;
+            break;
+        case INPUT_MODE_BUTTON:
+            if (nControl == CONTROL_WHEEL_UP || nControl == CONTROL_WHEEL_DOWN)
+                pAction->m_nState = nValue;
+            else if (nValue != 0 && nLastValue == 0)
+                pAction->m_nState = 1;
+            else if (nValue == 0 && nLastValue != 0)
+                pAction->m_nState = -1;
+            break;
+        case INPUT_MODE_STATE:
+            if (nControl == CONTROL_DPAD_LEFT || nControl == CONTROL_DPAD_RIGHT || nControl == CONTROL_DPAD_UP || nControl == CONTROL_DPAD_DOWN ||
+                nControl == CONTROL_KEY_1 || nControl == CONTROL_KEY_2 || nControl == CONTROL_KEY_3 || nControl == CONTROL_KEY_4 || nControl == CONTROL_KEY_5 ||
+                nControl == CONTROL_KEY_6 || nControl == CONTROL_KEY_7 || nControl == CONTROL_KEY_8 || nControl == CONTROL_KEY_9 || nControl == CONTROL_KEY_10 ||
+                nControl == CONTROL_MOUSE_LEFT || nControl == CONTROL_MOUSE_MIDDLE || nControl == CONTROL_MOUSE_RIGHT || nControl == CONTROL_START || nControl == CONTROL_BACK)
+                pAction->m_nState = nValue | (nLastValue << 1);
+            else if (nControl == CONTROL_LEFT_TRIGGER || nControl == CONTROL_RIGHT_TRIGGER)
+                pAction->m_nState = (nValue > TRIGGER_THRESHOLD) | ((nLastValue > TRIGGER_THRESHOLD) << 1);
+            else
+                pAction->m_nState = (nValue > BUTTON_THRESHOLD) | ((nLastValue > BUTTON_THRESHOLD) << 1);
+            break;
+        case INPUT_MODE_TRANSITION:
+            if (nControl == CONTROL_THUMB_LX || nControl == CONTROL_THUMB_LY || nControl == CONTROL_THUMB_RX || nControl == CONTROL_THUMB_RY)
+            {
+                if (pAction->m_nState == 0)
+                    pAction->m_nState = GetTransition(GetThumbDirection(nLastValue), GetThumbDirection(nValue));
+            }
+            else if (pAction->m_nState == 0)
+            {
+                pAction->m_nState = GetTransition(GetDPadDirection(nControl, nLastValue, &m_aGamepads[nPort].m_cLastState.Gamepad),
+                                                  GetDPadDirection(nControl, nValue, &m_aGamepads[nPort].m_cState.Gamepad));
+            }
+            break;
+        default:
+            pAction->m_nState = 0;
+            break;
+    }
+    if (pAction->m_nState != 0 && pAction->m_fValue != 0.0f)
+    {
+        m_nNumFrames = 0;
+        CAppBase* pAppBase = g_pAppBase;
+        pAppBase->m_nLastInputTime = pAppBase->m_nFadeEndTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+        g_PrevJadeTimeout = false;
+    }
 }
 
 // PC 0x00665C80
@@ -260,6 +1020,11 @@ int CXbInput::UpdateGamepads()
     return m_nNumGamepads > 0 && m_anActiveGamepads[0] != -1 && m_aGamepads[m_anActiveGamepads[0]].m_pKeyboard != NULL;
 }
 
+unsigned char CXbInput::GetControllerType(int nGamepad)
+{
+    return 0;
+}
+
 // PC 0x00666760
 int CXbInput::SetRumble(unsigned char nMotor, float fMagnitude, unsigned long nDuration, int nGamepad)
 {
@@ -281,394 +1046,4 @@ int CXbInput::SetRumble(unsigned char nMotor, float fMagnitude, unsigned long nD
         }
     }
     return bResult;
-}
-
-// PC 0x00666850
-BOOL CALLBACK cbCtrlEnum(LPCDIDEVICEINSTANCE pInstance, LPVOID pContext)
-{
-    CXbInput* pInput = (CXbInput*)pContext;
-    memcpy(&pInput->m_cJoystickInfo, pInstance, sizeof(DIDEVICEINSTANCE));
-    pInput->m_nNumJoysticks = 1;
-    pInput->m_pDirectInput->CreateDevice(pInput->m_cJoystickInfo.guidInstance, &pInput->m_pJoystick, NULL);
-    pInput->m_pJoystick->SetDataFormat(&c_dfDIJoystick);
-    pInput->m_pJoystick->EnumObjects(cbCtrlAxisSetup, pInput->m_pJoystick, DIDFT_AXIS);
-    return DIENUM_STOP;
-}
-
-// PC 0x006668B0
-BOOL CALLBACK cbCtrlFFEnum(LPCDIDEVICEINSTANCE pInstance, LPVOID pContext)
-{
-    CXbInput* pInput = (CXbInput*)pContext;
-    memcpy(&pInput->m_cJoystickInfo, pInstance, sizeof(DIDEVICEINSTANCE));
-    pInput->m_nNumJoysticks = 1;
-    pInput->m_pDirectInput->CreateDevice(pInput->m_cJoystickInfo.guidInstance, &pInput->m_pJoystick, NULL);
-    pInput->m_pJoystick->SetDataFormat(&c_dfDIJoystick);
-    pInput->m_pJoystick->EnumObjects(cbCtrlAxisSetup, pInput->m_pJoystick, DIDFT_AXIS);
-    CreateForceFeedBack(pInput->m_pJoystick, pInput);
-    return DIENUM_STOP;
-}
-
-// PC 0x00666920
-CXbInput::~CXbInput()
-{
-    for (int i = 0; i < NUM_GAMEPADS; i++)
-    {
-        if (m_aGamepads[i].m_pKeyboard)
-            CloseGamepad(i);
-    }
-    RELEASE_DEVICE(m_pKeyboard);
-    RELEASE_DEVICE(m_pMouse);
-    RELEASE_DEVICE(m_pJoystick);
-    if (m_pDirectInput)
-    {
-        m_pDirectInput->Release();
-        m_pDirectInput = NULL;
-    }
-}
-
-// PC 0x00666AA0
-void CXbInput::SetAction(CActionTrigger* pAction, int nPort, int nControl, int nMode)
-{
-    int nValue = GetRawValue(&m_aGamepads[nPort].m_cState.Gamepad, nControl);
-    int nLastValue = GetRawValue(&m_aGamepads[nPort].m_cLastState.Gamepad, nControl);
-
-    if (nValue == 0)
-    {
-        if (nLastValue != 0)
-        {
-            if (pAction->m_nHoldTime < INPUT_TAP_TIME)
-            {
-                pAction->m_nReleaseTime = GetTickCount();
-                pAction->m_bReleased = TRUE;
-                pAction->m_nLastValue = nLastValue;
-                if (nControl == CONTROL_THUMB_LX)
-                {
-                    if (m_aGamepads[0].m_cInputSettings.GetKeyState(2) > 0 && m_aGamepads[0].m_cInputSettings.GetKeyState(3) > 0)
-                        pAction->m_bOpposite = TRUE;
-                    else
-                        pAction->m_bOpposite = FALSE;
-                }
-                else if (nControl == CONTROL_THUMB_LY)
-                {
-                    if (m_aGamepads[0].m_cInputSettings.GetKeyState(0) > 0 && m_aGamepads[0].m_cInputSettings.GetKeyState(1) > 0)
-                        pAction->m_bOpposite = TRUE;
-                    else
-                        pAction->m_bOpposite = FALSE;
-                }
-                else
-                    pAction->m_bOpposite = FALSE;
-            }
-            pAction->m_nHoldTime = 0;
-        }
-        if (pAction->m_nNumTaps != 0 && GetTickCount() - pAction->m_nReleaseTime > INPUT_TAP_TIME)
-            pAction->m_nNumTaps = 0;
-    }
-    else if (pAction->m_bReleased)
-    {
-        if ((pAction->m_nLastValue > 0 && nValue > 0) || (pAction->m_nLastValue < 0 && nValue < 0))
-        {
-            unsigned long nTime = GetTickCount() - pAction->m_nReleaseTime;
-            pAction->m_nReleaseTime = 0;
-            pAction->m_bReleased = FALSE;
-            pAction->m_nHoldTime = 0;
-            if (nTime > INPUT_TAP_TIME)
-                pAction->m_nNumTaps = 0;
-            else
-            {
-                pAction->m_nNumTaps++;
-                if (pAction->m_bOpposite)
-                    pAction->m_nLastValue = -nValue;
-                else
-                    pAction->m_nLastValue = nValue;
-            }
-        }
-        else
-        {
-            pAction->m_nReleaseTime = 0;
-            pAction->m_bReleased = FALSE;
-            pAction->m_nHoldTime = 0;
-            pAction->m_nNumTaps = 0;
-        }
-    }
-    else
-        pAction->m_nHoldTime += (int)(g_pAppBase->GetFrameTime() * 1000.0f);
-
-    switch (nMode)
-    {
-        case INPUT_MODE_ANALOG:
-            if (nControl == CONTROL_THUMB_LX || nControl == CONTROL_THUMB_LY || nControl == CONTROL_THUMB_RX || nControl == CONTROL_THUMB_RY)
-            {
-                float fSensitivity = (float)m_aGamepads[m_anActiveGamepads[0]].m_cInputSettings.m_anOptions[INPUT_OPTION_MOUSE_SENSITIVITY];
-                if (nControl == CONTROL_THUMB_RX)
-                {
-                    float fSpeed = fSensitivity * 0.5f + 2.5f;
-                    fSpeed = fSpeed * fSpeed * MOUSE_SCALE;
-                    pAction->m_fValue += fSpeed * g_MouseState->lX;
-                }
-                else if (nControl == CONTROL_THUMB_RY)
-                {
-                    float fSpeed = fSensitivity * 0.5f + 2.5f;
-                    fSpeed = fSpeed * fSpeed * MOUSE_SCALE;
-                    pAction->m_fValue += fSpeed * g_MouseState->lY;
-                    if (m_aGamepads[m_anActiveGamepads[0]].m_cInputSettings.m_anOptions[INPUT_OPTION_INVERT_MOUSE_Y])
-                        pAction->m_fValue = -pAction->m_fValue;
-                }
-                if (pAction->m_fValue == 0.0f)
-                {
-                    if (nControl == CONTROL_THUMB_RX || nControl == CONTROL_THUMB_RY)
-                        pAction->m_fValue = ApplyDeadZone(nPort, nControl, nValue / THUMB_SCALE) * (m_aGamepads[m_anActiveGamepads[0]].m_cInputSettings.m_anOptions[INPUT_OPTION_CONTROLLER_SENSITIVITY] * 3);
-                    else
-                        pAction->m_fValue = ApplyDeadZone(nPort, nControl, nValue / THUMB_SCALE);
-                }
-            }
-            else if (pAction->m_fValue == 0.0f)
-            {
-                if (nControl == CONTROL_DPAD_LEFT || nControl == CONTROL_DPAD_DOWN)
-                    pAction->m_fValue = nValue * -1.0f;
-                else if (nControl == CONTROL_DPAD_RIGHT || nControl == CONTROL_DPAD_UP)
-                    pAction->m_fValue = (float)nValue;
-            }
-            break;
-        case INPUT_MODE_PRESSED:
-            if (nControl == CONTROL_THUMB_LX || nControl == CONTROL_THUMB_LY || nControl == CONTROL_THUMB_RX || nControl == CONTROL_THUMB_RY)
-            {
-                int nDirection = GetThumbDirection(nValue);
-                if (nDirection != GetThumbDirection(nLastValue))
-                    pAction->m_nState = nDirection;
-            }
-            else if (nValue != 0 && nLastValue == 0)
-            {
-                if (nControl == CONTROL_DPAD_LEFT || nControl == CONTROL_DPAD_DOWN)
-                    pAction->m_nState = -1;
-                else
-                    pAction->m_nState = 1;
-            }
-            break;
-        case INPUT_MODE_TRIGGER:
-            if (nValue > 0)
-                pAction->m_fValue = nValue * TRIGGER_SCALE;
-            break;
-        case INPUT_MODE_BUTTON:
-            if (nControl == CONTROL_WHEEL_UP || nControl == CONTROL_WHEEL_DOWN)
-                pAction->m_nState = nValue;
-            else if (nValue != 0 && nLastValue == 0)
-                pAction->m_nState = 1;
-            else if (nValue == 0 && nLastValue != 0)
-                pAction->m_nState = -1;
-            break;
-        case INPUT_MODE_STATE:
-            if (nControl == CONTROL_DPAD_LEFT || nControl == CONTROL_DPAD_RIGHT || nControl == CONTROL_DPAD_UP || nControl == CONTROL_DPAD_DOWN ||
-                nControl == CONTROL_KEY_1 || nControl == CONTROL_KEY_2 || nControl == CONTROL_KEY_3 || nControl == CONTROL_KEY_4 || nControl == CONTROL_KEY_5 ||
-                nControl == CONTROL_KEY_6 || nControl == CONTROL_KEY_7 || nControl == CONTROL_KEY_8 || nControl == CONTROL_KEY_9 || nControl == CONTROL_KEY_10 ||
-                nControl == CONTROL_MOUSE_LEFT || nControl == CONTROL_MOUSE_MIDDLE || nControl == CONTROL_MOUSE_RIGHT || nControl == CONTROL_START || nControl == CONTROL_BACK)
-                pAction->m_nState = nValue | (nLastValue << 1);
-            else if (nControl == CONTROL_LEFT_TRIGGER || nControl == CONTROL_RIGHT_TRIGGER)
-                pAction->m_nState = (nValue > TRIGGER_THRESHOLD) | ((nLastValue > TRIGGER_THRESHOLD) << 1);
-            else
-                pAction->m_nState = (nValue > BUTTON_THRESHOLD) | ((nLastValue > BUTTON_THRESHOLD) << 1);
-            break;
-        case INPUT_MODE_TRANSITION:
-            if (nControl == CONTROL_THUMB_LX || nControl == CONTROL_THUMB_LY || nControl == CONTROL_THUMB_RX || nControl == CONTROL_THUMB_RY)
-            {
-                if (pAction->m_nState == 0)
-                    pAction->m_nState = GetTransition(GetThumbDirection(nLastValue), GetThumbDirection(nValue));
-            }
-            else if (pAction->m_nState == 0)
-            {
-                pAction->m_nState = GetTransition(GetDPadDirection(nControl, nLastValue, &m_aGamepads[nPort].m_cLastState.Gamepad),
-                                                  GetDPadDirection(nControl, nValue, &m_aGamepads[nPort].m_cState.Gamepad));
-            }
-            break;
-        default:
-            pAction->m_nState = 0;
-            break;
-    }
-    if (pAction->m_nState != 0 && pAction->m_fValue != 0.0f)
-    {
-        m_nNumFrames = 0;
-        CAppBase* pAppBase = g_pAppBase;
-        pAppBase->m_nLastInputTime = pAppBase->m_nFadeEndTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
-        g_PrevJadeTimeout = false;
-    }
-}
-
-void getMouseGranularity(IDirectInputDevice8* pMouse)
-{
-    DIPROPDWORD cGranularity;
-    cGranularity.diph.dwSize = sizeof(DIPROPDWORD);
-    cGranularity.diph.dwHeaderSize = sizeof(DIPROPHEADER);
-    cGranularity.diph.dwHow = DIPH_BYOFFSET;
-    cGranularity.diph.dwObj = DIMOFS_Z;
-    if (pMouse->GetProperty(DIPROP_GRANULARITY, &cGranularity.diph) >= 0)
-        g_MouseWheelGranularity = cGranularity.dwData;
-}
-
-// PC 0x00667200
-CXbInput::CXbInput()
-{
-    DirectInput8Create(GetModuleHandle(NULL), DIRECTINPUT_VERSION, IID_IDirectInput8, (void**)&m_pDirectInput, NULL);
-    m_pDirectInput->CreateDevice(GUID_SysKeyboard, &m_pKeyboard, NULL);
-    m_pKeyboard->SetDataFormat(&c_dfDIKeyboard);
-    memset(m_aKeyState, 0, sizeof(m_aKeyState));
-    m_pDirectInput->CreateDevice(GUID_SysMouse, &m_pMouse, NULL);
-    m_pMouse->SetDataFormat(&c_dfDIMouse);
-    getMouseGranularity(m_pMouse);
-    m_nReserved1128 = 0;
-    m_pEffect = NULL;
-    m_nNumJoysticks = 0;
-    m_pDirectInput->EnumDevices(DI8DEVCLASS_GAMECTRL, cbCtrlFFEnum, this, DIEDFL_ATTACHEDONLY | DIEDFL_FORCEFEEDBACK);
-    if (m_nNumJoysticks == 0)
-        m_pDirectInput->EnumDevices(DI8DEVCLASS_GAMECTRL, cbCtrlEnum, this, DIEDFL_ATTACHEDONLY);
-    if (m_nNumJoysticks <= 0)
-        m_pJoystick = NULL;
-    m_nOpenGamepads = 0;
-    m_nNumGamepads = 0;
-    unsigned long nInserted = 1;
-    for (unsigned int i = 0; i < NUM_GAMEPADS; i++)
-    {
-        m_aGamepads[i].Init();
-        if (nInserted & (1 << i))
-            OpenGamepad(i);
-    }
-    m_anActiveGamepads[0] = -1;
-    m_anActiveGamepads[1] = -1;
-    m_nNumFrames = 0;
-    m_fIdleTime = 0.0f;
-}
-
-// PC 0x00667420
-const CActionTrigger* CXbInput::GetGUIInput(int nPort)
-{
-    BOOL bSelected = FALSE;
-
-    memset(m_cGUIInput.m_aActions, 0, sizeof(m_cGUIInput.m_aActions));
-    m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState = -1;
-    if (nPort == -1)
-    {
-        for (int i = 0; i < NUM_GAMEPADS; i++)
-        {
-            if (m_aGamepads[i].m_pKeyboard)
-            {
-                m_aGamepads[i].GetState(i, true);
-                for (int j = 0; j < NUM_CONTROLS; j++)
-                {
-                    int nAction = m_cGUIInput.m_anActions[j];
-                    if (nAction != -1 && m_cGUIInput.m_aActions[nAction].m_nState == 0)
-                    {
-                        SetAction(&m_cGUIInput.m_aActions[nAction], i, j, m_cGUIInput.m_anModes[j]);
-                        if ((nAction == GUIACTION_SELECT || nAction == GUIACTION_START) && m_cGUIInput.m_aActions[nAction].m_nState == 1 && !bSelected)
-                        {
-                            m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState = i;
-                            m_nLastGamepad = i;
-                            bSelected = TRUE;
-                        }
-                    }
-                }
-            }
-        }
-    }
-    else if (nPort > -1 && nPort < NUM_GAMEPADS)
-    {
-        if (m_aGamepads[nPort].m_pKeyboard)
-        {
-            m_aGamepads[nPort].GetState(nPort, true);
-            for (int j = 0; j < NUM_CONTROLS; j++)
-            {
-                int nAction = m_cGUIInput.m_anActions[j];
-                if (nAction != -1)
-                    SetAction(&m_cGUIInput.m_aActions[nAction], nPort, j, m_cGUIInput.m_anModes[j]);
-            }
-            m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState = nPort;
-        }
-        else
-        {
-            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CXbInput::GetGUIInput(): No controller connected to given port");
-        }
-    }
-    else
-    {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CXbInput::GetGUIInput(): Invalid controller port");
-    }
-    return m_cGUIInput.m_aActions;
-}
-
-// PC 0x00667610
-CActionTrigger* CXbInput::GetMovieInput()
-{
-    memset(m_cMovieInput.m_aActions, 0, sizeof(m_cMovieInput.m_aActions));
-    for (int i = 0; i < NUM_GAMEPADS; i++)
-    {
-        if (m_aGamepads[i].m_pKeyboard)
-        {
-            m_aGamepads[i].GetState(i, false);
-            for (int j = 0; j < NUM_CONTROLS; j++)
-            {
-                int nAction = m_cMovieInput.m_anActions[j];
-                if (nAction != -1)
-                    SetAction(&m_cMovieInput.m_aActions[nAction], i, j, m_cMovieInput.m_anModes[j]);
-            }
-        }
-    }
-    return m_cMovieInput.m_aActions;
-}
-
-// PC 0x006676C0
-CActionTrigger* CXbInput::GetInputDefault(CActionTrigger* pActions, int* pnActions, int* pnModes, int nNumActions, int nPlayer)
-{
-    if (s_bFirstInput)
-    {
-        memset(pActions, 0, nNumActions * sizeof(CActionTrigger));
-        s_bFirstInput = FALSE;
-    }
-    else
-    {
-        for (int i = 0; i < nNumActions; i++)
-            pActions[i].m_nState = 0;
-    }
-    if (m_anActiveGamepads[nPlayer] >= 0 && m_anActiveGamepads[nPlayer] < NUM_GAMEPADS && m_aGamepads[m_anActiveGamepads[nPlayer]].m_pKeyboard)
-    {
-        m_aGamepads[m_anActiveGamepads[nPlayer]].GetState(m_anActiveGamepads[nPlayer], false);
-        for (int i = 0; i < NUM_CONTROLS; i++)
-        {
-            int nAction = pnActions[i];
-            if (nAction != -1)
-                SetAction(&pActions[nAction], m_anActiveGamepads[nPlayer], i, pnModes[i]);
-        }
-    }
-    return pActions;
-}
-
-// PC 0x006677D0
-CActionTrigger* CXbInput::GetPCInput()
-{
-    return GetInputDefault(m_cPCInput.m_aActions, m_cPCInput.m_anActions, m_cPCInput.m_anModes, NUM_PC_ACTIONS, 0);
-}
-
-// PC 0x006677F0
-CActionTrigger* CXbInput::GetCombatInput()
-{
-    return GetInputDefault(m_cCombatInput.m_aActions, m_cCombatInput.m_anActions, m_cCombatInput.m_anModes, NUM_COMBAT_ACTIONS, 0);
-}
-
-// PC 0x00667810
-const CActionTrigger** CXbInput::GetMinigameInput()
-{
-    static const CActionTrigger* apActions[NUM_PLAYERS];
-    apActions[0] = GetInputDefault(m_cMinigameInput.m_aActions, m_cMinigameInput.m_anActions, m_cMinigameInput.m_anModes, NUM_MINIGAME_ACTIONS, 0);
-    if (m_cMinigameInput.m_pActionsSec && m_anActiveGamepads[1] != -1)
-        apActions[1] = GetInputDefault(m_cMinigameInput.m_pActionsSec, m_cMinigameInput.m_anActions, m_cMinigameInput.m_anModes, NUM_MINIGAME_ACTIONS, 1);
-    else
-        apActions[1] = NULL;
-    return apActions;
-}
-
-// PC 0x00667880
-const CActionTrigger* CXbInput::GetPlaceableInput()
-{
-    return GetInputDefault(m_cPlaceableInput.m_aActions, m_cPlaceableInput.m_anActions, m_cPlaceableInput.m_anModes, NUM_PLACEABLE_ACTIONS, 0);
-}
-
-unsigned char CXbInput::GetControllerType(int nGamepad)
-{
-    return 0;
 }

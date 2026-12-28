@@ -20,6 +20,552 @@ int CTlkTable::STRREF_ON = FALSE;
 #define TLK_STRREF_EVADE_HOLD 130678
 #define TLK_STRREF_EVADE_OFF 130679
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00659C00
 CTlkFile::CTlkFile(const CExoString& sFileName)
     : CExoFile(sFileName, RESTYPE_TLK, ACCESSMODE_READ, FALSE, FALSE)
@@ -40,552 +586,6 @@ void CTlkTable::SetDevice(eInputDevice nDevice)
     m_nDevice = nDevice;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00659C90
 BOOL CTlkFile::ReadHeader()
 {
@@ -633,180 +633,180 @@ CTlkTable::CTlkTable(CIniParser& iniFile)
     m_nLastSound = -1;
 }
 
-// PC 0x00659D80
-void CTlkTable::ParseStrInternal(CExoString& sText)
-{
-    CExoString sParsed;
-    CExoString sValue;
-    m_bRemove = FALSE;
-    int nStart = 0;
-    const char* pText = sText.CStr();
-    int nPos = 0;
-    while (pText[nPos] != '\0')
-    {
-        if (pText[nPos] == '<')
-        {
-            if (pText[nPos + 1] == '<')
-            {
-                ++nPos;
-                BOOL bRemove = m_bRemove;
-                if (!bRemove)
-                {
-                    sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
-                }
-                nStart = nPos + 1;
-            }
-            else
-            {
-                BOOL bRemove = m_bRemove;
-                if (!bRemove)
-                {
-                    sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
-                }
-                sValue = "<UNRECOGNIZED TOKEN>";
-                int nTokenStart = nPos + 1;
-                for (++nPos; ; ++nPos)
-                {
-                    if (pText[nPos] == '\0')
-                    {
-                        goto TokenDone;
-                    }
-                    if (pText[nPos] == '>')
-                    {
-                        break;
-                    }
-                }
-                if (nTokenStart < nPos)
-                {
-                    unsigned int nLength = nPos - nTokenStart;
-                    if (nLength >= sizeof(TLK_CUSTOMTOKEN_PREFIX) &&
-                        memcmp(&pText[nTokenStart], TLK_CUSTOMTOKEN_PREFIX, TLK_CUSTOMTOKEN_PREFIX_LEN) == 0)
-                    {
-                        unsigned int nToken = 0;
-                        int nMultiplier = 1;
-                        for (int nDigit = nPos - 1; nDigit >= nTokenStart + TLK_CUSTOMTOKEN_PREFIX_LEN; --nDigit)
-                        {
-                            if (pText[nDigit] < '0' || pText[nDigit] > '9')
-                            {
-                                goto TokenDone;
-                            }
-                            nToken += (pText[nDigit] - '0') * nMultiplier;
-                            nMultiplier *= 10;
-                        }
-                        if (nToken == TLK_CUSTOMTOKEN_INVALID)
-                        {
-                            goto TokenDone;
-                        }
-                        unsigned int nLow = 0;
-                        unsigned int nHigh = m_nTokensCustom;
-                        while (nHigh > nLow)
-                        {
-                            unsigned int nMiddle = (nHigh + nLow) / 2;
-                            if (m_pTokensCustom[nMiddle].m_nNumber > nToken)
-                            {
-                                nHigh = nMiddle;
-                            }
-                            else if (m_pTokensCustom[nMiddle].m_nNumber < nToken)
-                            {
-                                nLow = nMiddle + 1;
-                            }
-                            else
-                            {
-                                sValue = m_pTokensCustom[nMiddle].m_sValue;
-                                break;
-                            }
-                        }
-                    }
-                    else
-                    {
-                        const char* pToken = &pText[nTokenStart];
-                        unsigned int nHash = CExoHash::Hash(pToken, nLength);
-                        unsigned int nLow = 0;
-                        unsigned int nHigh = m_nTokens;
-                        while (nHigh > nLow)
-                        {
-                            unsigned int nMiddle = (nHigh + nLow) / 2;
-                            if (m_pTokens[nMiddle].m_nHash > nHash)
-                            {
-                                nHigh = nMiddle;
-                            }
-                            else if (m_pTokens[nMiddle].m_nHash < nHash)
-                            {
-                                nLow = nMiddle + 1;
-                            }
-                            else
-                            {
-                                if (m_pTokens[nMiddle].m_sToken.GetLength() == nLength &&
-                                    strncmp(m_pTokens[nMiddle].m_sToken.CStr(), pToken, nLength) == 0)
-                                {
-                                    GetTokenValue(m_pTokens[nMiddle], sValue);
-                                }
-                                break;
-                            }
-                        }
-                    }
-                }
-TokenDone:
-                nStart = nPos + 1;
-                sParsed = sParsed + sValue;
-            }
-        }
-        nPos++;
-    }
-    if (nStart > 0)
-    {
-        if (nStart < nPos && !m_bRemove)
-        {
-            pText += nStart;
-            sParsed = sParsed + CExoString(pText);
-        }
-        sText = sParsed;
-    }
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0065A180
 BOOL CTlkTable::FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, BOOL bCache)
 {
@@ -1190,6 +1190,14 @@ BOOL CTlkTable::FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, 
     return TRUE;
 }
 
+// PC 0x0065B310
+CExoString CTlkTable::GetSimpleString(unsigned int strId, BOOL bCache, unsigned char nGender)
+{
+    STR_RES strRes;
+    Fetch(strId, strRes, nGender, FALSE, bCache);
+    return strRes.m_sString;
+}
+
 //
 //
 //
@@ -1284,15 +1292,7 @@ BOOL CTlkTable::FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, 
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x0065AC30
 BOOL CTlkTable::OpenFile(const CExoString& sFileName)
 {
@@ -1430,10 +1430,133 @@ void CTlkTable::SetCustomToken(int nCustomTokenNumber, const CExoString& sValue)
     m_nTokensCustom++;
 }
 
-// PC 0x0065B310
-CExoString CTlkTable::GetSimpleString(unsigned int strId, BOOL bCache, unsigned char nGender)
+// PC 0x00659D80
+void CTlkTable::ParseStrInternal(CExoString& sText)
 {
-    STR_RES strRes;
-    Fetch(strId, strRes, nGender, FALSE, bCache);
-    return strRes.m_sString;
+    CExoString sParsed;
+    CExoString sValue;
+    m_bRemove = FALSE;
+    int nStart = 0;
+    const char* pText = sText.CStr();
+    int nPos = 0;
+    while (pText[nPos] != '\0')
+    {
+        if (pText[nPos] == '<')
+        {
+            if (pText[nPos + 1] == '<')
+            {
+                ++nPos;
+                BOOL bRemove = m_bRemove;
+                if (!bRemove)
+                {
+                    sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
+                }
+                nStart = nPos + 1;
+            }
+            else
+            {
+                BOOL bRemove = m_bRemove;
+                if (!bRemove)
+                {
+                    sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
+                }
+                sValue = "<UNRECOGNIZED TOKEN>";
+                int nTokenStart = nPos + 1;
+                for (++nPos; ; ++nPos)
+                {
+                    if (pText[nPos] == '\0')
+                    {
+                        goto TokenDone;
+                    }
+                    if (pText[nPos] == '>')
+                    {
+                        break;
+                    }
+                }
+                if (nTokenStart < nPos)
+                {
+                    unsigned int nLength = nPos - nTokenStart;
+                    if (nLength >= sizeof(TLK_CUSTOMTOKEN_PREFIX) &&
+                        memcmp(&pText[nTokenStart], TLK_CUSTOMTOKEN_PREFIX, TLK_CUSTOMTOKEN_PREFIX_LEN) == 0)
+                    {
+                        unsigned int nToken = 0;
+                        int nMultiplier = 1;
+                        for (int nDigit = nPos - 1; nDigit >= nTokenStart + TLK_CUSTOMTOKEN_PREFIX_LEN; --nDigit)
+                        {
+                            if (pText[nDigit] < '0' || pText[nDigit] > '9')
+                            {
+                                goto TokenDone;
+                            }
+                            nToken += (pText[nDigit] - '0') * nMultiplier;
+                            nMultiplier *= 10;
+                        }
+                        if (nToken == TLK_CUSTOMTOKEN_INVALID)
+                        {
+                            goto TokenDone;
+                        }
+                        unsigned int nLow = 0;
+                        unsigned int nHigh = m_nTokensCustom;
+                        while (nHigh > nLow)
+                        {
+                            unsigned int nMiddle = (nHigh + nLow) / 2;
+                            if (m_pTokensCustom[nMiddle].m_nNumber > nToken)
+                            {
+                                nHigh = nMiddle;
+                            }
+                            else if (m_pTokensCustom[nMiddle].m_nNumber < nToken)
+                            {
+                                nLow = nMiddle + 1;
+                            }
+                            else
+                            {
+                                sValue = m_pTokensCustom[nMiddle].m_sValue;
+                                break;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        const char* pToken = &pText[nTokenStart];
+                        unsigned int nHash = CExoHash::Hash(pToken, nLength);
+                        unsigned int nLow = 0;
+                        unsigned int nHigh = m_nTokens;
+                        while (nHigh > nLow)
+                        {
+                            unsigned int nMiddle = (nHigh + nLow) / 2;
+                            if (m_pTokens[nMiddle].m_nHash > nHash)
+                            {
+                                nHigh = nMiddle;
+                            }
+                            else if (m_pTokens[nMiddle].m_nHash < nHash)
+                            {
+                                nLow = nMiddle + 1;
+                            }
+                            else
+                            {
+                                if (m_pTokens[nMiddle].m_sToken.GetLength() == nLength &&
+                                    strncmp(m_pTokens[nMiddle].m_sToken.CStr(), pToken, nLength) == 0)
+                                {
+                                    GetTokenValue(m_pTokens[nMiddle], sValue);
+                                }
+                                break;
+                            }
+                        }
+                    }
+                }
+TokenDone:
+                nStart = nPos + 1;
+                sParsed = sParsed + sValue;
+            }
+        }
+        nPos++;
+    }
+    if (nStart > 0)
+    {
+        if (nStart < nPos && !m_bRemove)
+        {
+            pText += nStart;
+            sParsed = sParsed + CExoString(pText);
+        }
+        sText = sParsed;
+    }
 }

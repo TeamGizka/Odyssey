@@ -1,17 +1,6 @@
 #include "twodimarrays.h"
 #include <new>
 
-// PC 0x0065E030
-C2DA* CTwoDimArrays::Get2DA(int nIndex)
-{
-    C2DA* p2DA = NULL;
-    if (nIndex >= 0 && nIndex < m_lTables.num)
-    {
-        p2DA = m_lTables[nIndex];
-    }
-    return p2DA;
-}
-
 // PC 0x0065E050
 CTwoDimArrays::CTwoDimArrays()
 {
@@ -119,4 +108,15 @@ BOOL CTwoDimArrays::Unload2DArrays()
     delete m_p2DAs;
     m_p2DAs = NULL;
     return TRUE;
+}
+
+// PC 0x0065E030
+C2DA* CTwoDimArrays::Get2DA(int nIndex)
+{
+    C2DA* p2DA = NULL;
+    if (nIndex >= 0 && nIndex < m_lTables.num)
+    {
+        p2DA = m_lTables[nIndex];
+    }
+    return p2DA;
 }

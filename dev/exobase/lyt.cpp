@@ -5,63 +5,257 @@
 
 #include "../Math3D/math3d.h"
 
-// PC 0x0065F3C0
-int CLYT::GetRoomCount()
-{
-    return m_nRoomCount;
-}
-
-#define LAYOUT_LINE_LENGTH              512
-
-// PC 0x0065E750
-static int LoadLayoutReadLine(char** ppText, char* szLine, int nMaxLength)
-{
-    char* pText = *ppText;
-    int nLength;
-    for (nLength = 0; nLength < nMaxLength - 1; nLength++)
-    {
-        if (pText[nLength] == 0 || pText[nLength] == '\r' || pText[nLength] == '\n')
-        {
-            break;
-        }
-        szLine[nLength] = pText[nLength];
-    }
-    szLine[nLength] = 0;
-
-    if (nLength != 0)
-    {
-        pText += nLength;
-        while (*pText == '\r' || *pText == '\n')
-        {
-            pText++;
-        }
-        *ppText = pText;
-        return TRUE;
-    }
-    return FALSE;
-}
-
-// PC 0x0065E7C0
-void CLYT::UnloadLayout()
-{
-    if (m_bLayoutLoaded)
-    {
-        m_pRes->Release();
-        m_bLayoutLoaded = FALSE;
-    }
-}
-
-// PC 0x0065E7E0
-CResRef CLYT::GetRoomName(int nRoom)
-{
-    return m_pRoomNames[nRoom];
-}
-
-// PC 0x0065E810
-Vector CLYT::GetRoomPosition(int nRoom)
-{
-    return m_pRoomPositions[nRoom];
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0065EA50
 CLYT::CLYT()
@@ -86,6 +280,11 @@ CLYT::CLYT()
     m_pAPLPositions = NULL;
     m_pAPLOrientations = NULL;
     m_bLayoutLoaded = FALSE;
+}
+
+int CLYT::GetTrackCount()
+{
+    return m_nTrackCount;
 }
 
 // PC 0x0065F300
@@ -137,240 +336,41 @@ void CLYT::ClearParsedData()
     m_nRoomCount = 0;
 }
 
-BOOL CLYT::LoadLayout(const CResRef& cResRef)
-{
-    CExoString sLayout;
-    cResRef.CopyToString(sLayout);
-    return LoadLayout(sLayout);
-}
-
-
-int CLYT::GetTrackCount()
-{
-    return m_nTrackCount;
-}
-
 int CLYT::GetObstacleCount()
 {
     return m_nObstacleCount;
 }
 
-int CLYT::GetDoorHookCount()
+// PC 0x0065E750
+static int LoadLayoutReadLine(char** ppText, char* szLine, int nMaxLength)
 {
-    return m_nDoorHookCount;
+    char* pText = *ppText;
+    int nLength;
+    for (nLength = 0; nLength < nMaxLength - 1; nLength++)
+    {
+        if (pText[nLength] == 0 || pText[nLength] == '\r' || pText[nLength] == '\n')
+        {
+            break;
+        }
+        szLine[nLength] = pText[nLength];
+    }
+    szLine[nLength] = 0;
+
+    if (nLength != 0)
+    {
+        pText += nLength;
+        while (*pText == '\r' || *pText == '\n')
+        {
+            pText++;
+        }
+        *ppText = pText;
+        return TRUE;
+    }
+    return FALSE;
 }
 
-CResRef CLYT::GetTrackName(int nTrack)
-{
-    return m_pTrackNames[nTrack];
-}
+#define LAYOUT_LINE_LENGTH              512
 
-Vector CLYT::GetTrackPosition(int nTrack)
-{
-    return m_pTrackPositions[nTrack];
-}
-
-CResRef CLYT::GetObstacleName(int nObstacle)
-{
-    return m_pObstacleNames[nObstacle];
-}
-
-Vector CLYT::GetObstaclePosition(int nObstacle)
-{
-    return m_pObstaclePositions[nObstacle];
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0065EBF0
 BOOL CLYT::LoadLayout(const CExoString& sLayout)
 {
@@ -532,4 +532,64 @@ Error:
     }
     m_bLayoutLoaded = FALSE;
     return FALSE;
+}
+
+int CLYT::GetDoorHookCount()
+{
+    return m_nDoorHookCount;
+}
+
+// PC 0x0065E7C0
+void CLYT::UnloadLayout()
+{
+    if (m_bLayoutLoaded)
+    {
+        m_pRes->Release();
+        m_bLayoutLoaded = FALSE;
+    }
+}
+
+// PC 0x0065E7E0
+CResRef CLYT::GetRoomName(int nRoom)
+{
+    return m_pRoomNames[nRoom];
+}
+
+// PC 0x0065E810
+Vector CLYT::GetRoomPosition(int nRoom)
+{
+    return m_pRoomPositions[nRoom];
+}
+
+CResRef CLYT::GetTrackName(int nTrack)
+{
+    return m_pTrackNames[nTrack];
+}
+
+// PC 0x0065F3C0
+int CLYT::GetRoomCount()
+{
+    return m_nRoomCount;
+}
+
+Vector CLYT::GetTrackPosition(int nTrack)
+{
+    return m_pTrackPositions[nTrack];
+}
+
+CResRef CLYT::GetObstacleName(int nObstacle)
+{
+    return m_pObstacleNames[nObstacle];
+}
+
+Vector CLYT::GetObstaclePosition(int nObstacle)
+{
+    return m_pObstaclePositions[nObstacle];
+}
+
+BOOL CLYT::LoadLayout(const CResRef& cResRef)
+{
+    CExoString sLayout;
+    cResRef.CopyToString(sLayout);
+    return LoadLayout(sLayout);
 }

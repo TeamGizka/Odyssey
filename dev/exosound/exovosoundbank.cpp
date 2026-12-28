@@ -1,35 +1,5 @@
 #include "exosound.h"
 
-// PC 0x00677B90
-CVOSoundBank::~CVOSoundBank()
-{
-    if (m_pSoundBank != NULL)
-    {
-        delete m_pSoundBank;
-    }
-    if (m_pWaveBank != NULL)
-    {
-        delete m_pWaveBank;
-    }
-}
-
-// PC 0x00677BD0
-void CExoSound::UnacquireVOSoundBank(CVOSoundBank** ppVOSoundBank)
-{
-    if (ppVOSoundBank != NULL)
-    {
-        CVOSoundBank* pVOSoundBank = *ppVOSoundBank;
-        if (pVOSoundBank != NULL)
-        {
-            if (pVOSoundBank->m_nReferences != 0)
-            {
-                pVOSoundBank->m_nReferences--;
-            }
-            *ppVOSoundBank = NULL;
-        }
-    }
-}
-
 // PC 0x00677C00
 BOOL CVOSoundBank::Init(const CExoString& sConversation)
 {
@@ -98,6 +68,19 @@ BOOL CVOSoundBank::Init(const CExoString& sConversation)
     return TRUE;
 }
 
+// PC 0x00677B90
+CVOSoundBank::~CVOSoundBank()
+{
+    if (m_pSoundBank != NULL)
+    {
+        delete m_pSoundBank;
+    }
+    if (m_pWaveBank != NULL)
+    {
+        delete m_pWaveBank;
+    }
+}
+
 // PC 0x00677F80
 BOOL CExoSound::AcquireVOSoundBank(const CExoString& sConversation, CVOSoundBank** ppVOSoundBank)
 {
@@ -157,4 +140,21 @@ BOOL CExoSound::AcquireVOSoundBank(const CExoString& sConversation, CVOSoundBank
     m_lVOSoundBanks.Add(*ppVOSoundBank);
     DoXACTWork();
     return TRUE;
+}
+
+// PC 0x00677BD0
+void CExoSound::UnacquireVOSoundBank(CVOSoundBank** ppVOSoundBank)
+{
+    if (ppVOSoundBank != NULL)
+    {
+        CVOSoundBank* pVOSoundBank = *ppVOSoundBank;
+        if (pVOSoundBank != NULL)
+        {
+            if (pVOSoundBank->m_nReferences != 0)
+            {
+                pVOSoundBank->m_nReferences--;
+            }
+            *ppVOSoundBank = NULL;
+        }
+    }
 }

@@ -7,6 +7,35 @@
 #define NAMEGEN_LETTER_TO_CHAR(n) ((n) == NAMEGEN_LETTER_APOSTROPHE ? '\'' : (n) == NAMEGEN_LETTER_HYPHEN ? '-' : (n) + 'a')
 #define NAMEGEN_CHAR_TO_LETTER(c) ((c) == '\'' ? NAMEGEN_LETTER_APOSTROPHE : (c) == '-' ? NAMEGEN_LETTER_HYPHEN : (c) - 'a')
 
+// PC 0x00680950
+CNameGen::CNameGen()
+{
+    m_bNameTableLoaded = FALSE;
+    m_nRace = 0;
+    m_nGender = 0;
+}
+
+// PC 0x006809A0
+CNameGen::~CNameGen()
+{
+    UnloadNameTable();
+}
+
+// PC 0x00680A40
+BOOL CNameGen::LoadNameTable(CExoString sNameTable)
+{
+    SetResRef(sNameTable, FALSE);
+
+
+    if (!m_pRes->Demand())
+    {
+        return FALSE;
+    }
+
+    m_bNameTableLoaded = TRUE;
+    return TRUE;
+}
+
 // PC 0x006801F0
 CExoString CNameGen::GetRandomName()
 {
@@ -178,35 +207,6 @@ CExoString CNameGen::GetRandomName()
         return GetRandomName();
     }
     return sFilterName;
-}
-
-// PC 0x00680950
-CNameGen::CNameGen()
-{
-    m_bNameTableLoaded = FALSE;
-    m_nRace = 0;
-    m_nGender = 0;
-}
-
-// PC 0x006809A0
-CNameGen::~CNameGen()
-{
-    UnloadNameTable();
-}
-
-// PC 0x00680A40
-BOOL CNameGen::LoadNameTable(CExoString sNameTable)
-{
-    SetResRef(sNameTable, FALSE);
-
-
-    if (!m_pRes->Demand())
-    {
-        return FALSE;
-    }
-
-    m_bNameTableLoaded = TRUE;
-    return TRUE;
 }
 
 // PC 0x00680AE0

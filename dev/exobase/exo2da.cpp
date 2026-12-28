@@ -6,6 +6,76 @@
 #include <stdio.h>
 #include <string.h>
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00658AA0
 C2DA::C2DA(CResRef cResRef, BOOL bSetAutoRequest)
 {
@@ -17,12 +87,6 @@ C2DA::C2DA(CResRef cResRef, BOOL bSetAutoRequest)
 C2DA::C2DA()
 {
     Construct();
-}
-
-// PC 0x00659990
-void C2DA::Unload2DArray()
-{
-    Destruct();
 }
 
 // PC 0x006599A0
@@ -53,70 +117,6 @@ void C2DA::Construct()
     m_nLastRowIndex = -1;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00658C50
 void C2DA::Destruct()
 {
@@ -172,65 +172,65 @@ void C2DA::Destruct()
     }
 }
 
-// PC 0x006580F0
-BOOL C2DA::AllocateMutableData()
-{
-    if (m_nNumRows > 0 && m_nNumColumns > 0)
-    {
-        m_pArrayData = new CExoString[m_nNumRows * m_nNumColumns + m_nNumRows + m_nNumColumns];
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-        if (m_pArrayData == NULL)
-        {
-            return FALSE;
-        }
-
-        m_pRowLabel = m_pArrayData + m_nNumRows * m_nNumColumns;
-        m_pColumnLabel = m_pRowLabel + m_nNumRows;
-    }
-
-    return TRUE;
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00658D60
 void C2DA::CopyAsFixed(const I2DAProducer* pProducer)
 {
@@ -341,48 +341,6 @@ void C2DA::CopyAsFixed(const I2DAProducer* pProducer)
     }
 }
 
-// PC 0x00658040
-int C2DA::GetColumnIndex(const CExoString& sColumnLabel) const
-{
-    if (_stricmp(m_sLastColumnLabel.CStr(), sColumnLabel.CStr()) == 0)
-    {
-        return m_nLastColumnIndex;
-    }
-
-    int nColumn = 0;
-
-    if (m_bPacked)
-    {
-        for (nColumn = 0; nColumn < m_nNumColumns; nColumn++)
-        {
-            if (_stricmp(m_pColumnLabelStrings[nColumn], sColumnLabel.CStr()) == 0)
-            {
-                break;
-            }
-        }
-    }
-    else
-    {
-        for (nColumn = 0; nColumn < m_nNumColumns; nColumn++)
-        {
-            if (m_pColumnLabel[nColumn].CompareNoCase(sColumnLabel))
-            {
-                break;
-            }
-        }
-    }
-
-    if (nColumn >= m_nNumColumns)
-    {
-        nColumn = -1;
-    }
-
-    m_sLastColumnLabel = sColumnLabel;
-    m_nLastColumnIndex = nColumn;
-
-    return nColumn;
-}
-
 // PC 0x00657F90
 int C2DA::GetRowIndex(const CExoString& sRowLabel) const
 {
@@ -425,11 +383,66 @@ int C2DA::GetRowIndex(const CExoString& sRowLabel) const
     return nRow;
 }
 
-//
-//
-//
-//
-//
+// PC 0x00658040
+int C2DA::GetColumnIndex(const CExoString& sColumnLabel) const
+{
+    if (_stricmp(m_sLastColumnLabel.CStr(), sColumnLabel.CStr()) == 0)
+    {
+        return m_nLastColumnIndex;
+    }
+
+    int nColumn = 0;
+
+    if (m_bPacked)
+    {
+        for (nColumn = 0; nColumn < m_nNumColumns; nColumn++)
+        {
+            if (_stricmp(m_pColumnLabelStrings[nColumn], sColumnLabel.CStr()) == 0)
+            {
+                break;
+            }
+        }
+    }
+    else
+    {
+        for (nColumn = 0; nColumn < m_nNumColumns; nColumn++)
+        {
+            if (m_pColumnLabel[nColumn].CompareNoCase(sColumnLabel))
+            {
+                break;
+            }
+        }
+    }
+
+    if (nColumn >= m_nNumColumns)
+    {
+        nColumn = -1;
+    }
+
+    m_sLastColumnLabel = sColumnLabel;
+    m_nLastColumnIndex = nColumn;
+
+    return nColumn;
+}
+
+// PC 0x006580F0
+BOOL C2DA::AllocateMutableData()
+{
+    if (m_nNumRows > 0 && m_nNumColumns > 0)
+    {
+        m_pArrayData = new CExoString[m_nNumRows * m_nNumColumns + m_nNumRows + m_nNumColumns];
+
+        if (m_pArrayData == NULL)
+        {
+            return FALSE;
+        }
+
+        m_pRowLabel = m_pArrayData + m_nNumRows * m_nNumColumns;
+        m_pColumnLabel = m_pRowLabel + m_nNumRows;
+    }
+
+    return TRUE;
+}
 
 // PC 0x006581C0
 void C2DA::GetColumnLabel(int nColumn, CExoString* pString) const
@@ -795,50 +808,6 @@ BOOL C2DA::GetNextToken(char** ppData, unsigned int* pnSize, char* szToken,
     *szToken = 0;
 
     return nCount > 0;
-}
-
-// PC 0x00658950
-BOOL C2DA::SkipNewLines(char** ppData, unsigned int* pnSize)
-{
-    unsigned int nSize = *pnSize;
-    unsigned int nSkipped = 0;
-    unsigned int nCount = 0;
-    char* pData = *ppData;
-
-    while (nSkipped < *pnSize)
-    {
-        if (*pData != '\n' && *pData != '\r' && *pData != ' ' && *pData != '\t')
-        {
-            break;
-        }
-
-        nSkipped = nCount;
-
-        while (nSkipped < *pnSize && (*pData == '\n' || *pData == '\r'))
-        {
-            pData++;
-            nSkipped++;
-        }
-
-        nCount = nSkipped;
-
-        while (nCount < *pnSize && (*pData == ' ' || *pData == '\t'))
-        {
-            pData++;
-            nCount++;
-        }
-
-        if (nCount == nSize)
-        {
-            nSkipped = nCount;
-            break;
-        }
-    }
-
-    *ppData += nSkipped;
-    *pnSize -= nSkipped;
-
-    return nSkipped > 0;
 }
 
 // PC 0x006587F0
@@ -1403,6 +1372,37 @@ BOOL C2DA::Load2DArray(const CExoString& sFileName, const CExoString& sSheetName
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00659A70
 BOOL C2DA::Load2DArray()
 {
@@ -1546,7 +1546,7 @@ BOOL C2DA::Load2DArray()
 //
 //
 //
-//
+
 // PC 0x00659180
 BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked)
 {
@@ -1823,4 +1823,54 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked)
 
     m_bLoaded = TRUE;
     return TRUE;
+}
+
+// PC 0x00659990
+void C2DA::Unload2DArray()
+{
+    Destruct();
+}
+
+// PC 0x00658950
+BOOL C2DA::SkipNewLines(char** ppData, unsigned int* pnSize)
+{
+    unsigned int nSize = *pnSize;
+    unsigned int nSkipped = 0;
+    unsigned int nCount = 0;
+    char* pData = *ppData;
+
+    while (nSkipped < *pnSize)
+    {
+        if (*pData != '\n' && *pData != '\r' && *pData != ' ' && *pData != '\t')
+        {
+            break;
+        }
+
+        nSkipped = nCount;
+
+        while (nSkipped < *pnSize && (*pData == '\n' || *pData == '\r'))
+        {
+            pData++;
+            nSkipped++;
+        }
+
+        nCount = nSkipped;
+
+        while (nCount < *pnSize && (*pData == ' ' || *pData == '\t'))
+        {
+            pData++;
+            nCount++;
+        }
+
+        if (nCount == nSize)
+        {
+            nSkipped = nCount;
+            break;
+        }
+    }
+
+    *ppData += nSkipped;
+    *pnSize -= nSkipped;
+
+    return nSkipped > 0;
 }

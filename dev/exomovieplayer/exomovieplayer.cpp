@@ -103,6 +103,322 @@ static IDirect3DVertexBuffer9* s_pMovieVertices;
 static IDirect3DTexture9* s_pMovieTexture;
 BOOL CExoMoviePlayer::m_bRenderedFrame;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 void DestroyMovieResources()
 {
     if (s_pMovieVertices)
@@ -131,322 +447,6 @@ static int CopyMovieFrame(HBINK pBink, unsigned long nSurfaceType)
     s_pMovieTexture->UnlockRect(0);
     return nSkipped;
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0067E490
 void CreateMovieResources(unsigned int nMovieWidth, unsigned int nMovieHeight)
@@ -483,84 +483,84 @@ void CreateMovieResources(unsigned int nMovieWidth, unsigned int nMovieHeight)
         }
     }
 }
-// PC 0x0067E590
-BOOL CExoMoviePlayer::CheckRenderSubtitle(int nFrame)
-{
-    if (m_nSubtitle < m_nNumSubtitles)
-    {
-        CMovieSubtitle* pSubtitle = &m_pSubtitles[m_nSubtitle];
-        if (nFrame > pSubtitle->m_nFrameStart + pSubtitle->m_nFrameDuration)
-        {
-            m_nSubtitle++;
-            return FALSE;
-        }
-        if (nFrame >= pSubtitle->m_nFrameStart)
-            return TRUE;
-    }
-    return FALSE;
-}
 
-// PC 0x0067E5D0
-int CExoMoviePlayer::MapBinkError()
-{
-    int nResult = 0;
-    CExoString sError(BinkGetError());
-    if (sError.IsEmpty())
-        nResult = MOVIE_ERROR_FAILED;
-    if (sError == "Error opening file.")
-        nResult = MOVIE_ERROR_OPENING_FILE;
-    else if (sError == "Not a Bink file.")
-        nResult = MOVIE_ERROR_NOT_BINK;
-    return nResult;
-}
-
-// PC 0x0067E670
-int CExoMoviePlayer::StopBink()
-{
-    g_pExoSound->SetListenerVolume(GAME_LISTENER_VOLUME);
-    g_pExoSound->Resume();
-    Sleep(MOVIE_SOUND_DELAY);
-    if (m_pBink && m_bPlaying)
-    {
-        g_pAppBase->GetControllerRumble()->StopMovieRumblePatterns();
-        BinkClose(m_pBink);
-        DestroyMovieResources();
-        m_pBink = NULL;
-        m_bPlaying = FALSE;
-        D3DRender::SetFrameBufferTexturesLoaded(true);
-        return TRUE;
-    }
-    D3DRender::SetFrameBufferTexturesLoaded(true);
-    return FALSE;
-}
-
-// PC 0x0067E710
-BOOL CExoMoviePlayer::IsMoviePlaying()
-{
-    if (m_bPlaying)
-        return m_pBink != NULL;
-    return FALSE;
-}
-
-// PC 0x0067E730
-void CExoMoviePlayer::PauseMovie()
-{
-    if (m_bPlaying && m_pBink)
-    {
-        BinkPause(m_pBink, TRUE);
-        DestroyMovieResources();
-    }
-}
-
-// PC 0x0067E780
-void CExoMoviePlayer::ResumeMovie()
-{
-    if (m_bPlaying && m_pBink)
-    {
-        CreateMovieResources(m_pBink->Width, m_pBink->Height);
-        BinkPause(m_pBink, FALSE);
-    }
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -698,67 +698,17 @@ static void DrawMovieFrame(int nLeft, HBINK pBink, int nTop, int nFrameWidth, in
     D3DRender::cm_lpd3dDevice->SetVertexShader(NULL);
     D3DRender::cm_lpd3dDevice->SetPixelShader(NULL);
 }
-// PC 0x0067F060
-BOOL CExoMoviePlayer::UpdateBink(BOOL bLoop, int nLeft, int nTop, int nWidth, int nHeight)
-{
-    if (!BinkWait(m_pBink))
-    {
-        if (CopyMovieFrame(m_pBink, BINKCOPYALL | BINKSURFACEYUY2) == 0)
-        {
-            m_nFrameParity ^= 1;
-            DrawMovieFrame(nLeft, m_pBink, nTop, nWidth, nHeight);
-            m_bRenderedFrame = TRUE;
-        }
-        if (!bLoop && m_pBink->FrameNum == m_pBink->Frames)
-            StopBink();
-        BinkNextFrame(m_pBink);
-    }
-    return TRUE;
-}
 
-// PC 0x0067F0E0
-BOOL CExoMoviePlayer::RenderFrame(BOOL bLoop, int nLeft, int nTop, int nFrameWidth, int nFrameHeight)
+// PC 0x006800F0
+void CExoMoviePlayer::StopMovie()
 {
+    CMovieBuffer* pBuffer = &m_cBuffer;
+    pBuffer->Clear();
     if (m_bPlaying)
-    {
-        if (nLeft < 0)
-            nLeft = 0;
-        if (nTop < 0)
-            nTop = 0;
-        if (nFrameWidth <= 0)
-            nFrameWidth = g_nScreenWidth;
-        if (nFrameHeight <= 0)
-            nFrameHeight = g_nScreenHeight;
-        return UpdateBink(bLoop, nLeft, nTop, nFrameWidth, nFrameHeight);
-    }
-    return FALSE;
-}
-
-// PC 0x0067F130
-void CExoMoviePlayer::RemoveInputClass()
-{
-    delete m_pInputType;
-    m_pInputType = NULL;
-}
-
-// PC 0x0067F160
-int CExoMoviePlayer::ProcessInput()
-{
-    CActionTrigger* pInput = g_pAppBase->m_cXbInput.GetMovieInput();
-    if (g_ShuttingDown == true)
-        return FALSE;
-    BOOL bUpdated = g_pAppBase->m_cXbInput.UpdateGamepads();
-    CAppBase* pAppBase = g_pAppBase;
-    if (!bUpdated && !pAppBase->m_cXbInput.m_nNumGamepads)
-    {
-        pAppBase->ResetIdleTime();
-        return 2;
-    }
-    if ((m_bSeenBefore || pAppBase->m_bPlayingMovie) && (pInput[MOVIEACTION_START].m_nState == -1 || pInput[MOVIEACTION_START].m_nState == (int)&CGuiManager::m_MouseInfo))
-        return FALSE;
-    if (((m_bSeenBefore && !m_bCanSkip) || pAppBase->m_bPlayingMovie) && (pInput[MOVIEACTION_SKIP].m_nState == 1 || pInput[MOVIEACTION_SKIP].m_nState == (int)&CGuiManager::m_MouseInfo))
-        return FALSE;
-    return TRUE;
+        StopBink();
+    m_nReserved44 = 0;
+    RemoveInputClass();
+    g_pAppBase->ResetIdleTime();
 }
 
 // PC 0x0067F220
@@ -776,13 +726,41 @@ CExoMoviePlayer::CExoMoviePlayer()
     m_nSubtitle = 0;
 }
 
-// PC 0x0067F280
-void CExoMoviePlayer::ShutDown()
+// PC 0x0067E590
+BOOL CExoMoviePlayer::CheckRenderSubtitle(int nFrame)
 {
-    Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
-    Dx9State::SetRenderState(D3DRS_ZENABLE, TRUE);
-    m_nReserved44 = 0;
-    RemoveInputClass();
+    if (m_nSubtitle < m_nNumSubtitles)
+    {
+        CMovieSubtitle* pSubtitle = &m_pSubtitles[m_nSubtitle];
+        if (nFrame > pSubtitle->m_nFrameStart + pSubtitle->m_nFrameDuration)
+        {
+            m_nSubtitle++;
+            return FALSE;
+        }
+        if (nFrame >= pSubtitle->m_nFrameStart)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+// PC 0x0067E5D0
+int CExoMoviePlayer::MapBinkError()
+{
+    int nResult = 0;
+    CExoString sError(BinkGetError());
+    if (sError.IsEmpty())
+        nResult = MOVIE_ERROR_FAILED;
+    if (sError == "Error opening file.")
+        nResult = MOVIE_ERROR_OPENING_FILE;
+    else if (sError == "Not a Bink file.")
+        nResult = MOVIE_ERROR_NOT_BINK;
+    return nResult;
+}
+
+// PC 0x00680150
+CExoMoviePlayer::~CExoMoviePlayer()
+{
+    ShutDown();
 }
 
 // PC 0x0067F320
@@ -907,21 +885,42 @@ int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
     return nResult;
 }
 
-// PC 0x006800F0
-void CExoMoviePlayer::StopMovie()
+// PC 0x0067F060
+BOOL CExoMoviePlayer::UpdateBink(BOOL bLoop, int nLeft, int nTop, int nWidth, int nHeight)
 {
-    CMovieBuffer* pBuffer = &m_cBuffer;
-    pBuffer->Clear();
-    if (m_bPlaying)
-        StopBink();
-    m_nReserved44 = 0;
-    RemoveInputClass();
-    g_pAppBase->ResetIdleTime();
+    if (!BinkWait(m_pBink))
+    {
+        if (CopyMovieFrame(m_pBink, BINKCOPYALL | BINKSURFACEYUY2) == 0)
+        {
+            m_nFrameParity ^= 1;
+            DrawMovieFrame(nLeft, m_pBink, nTop, nWidth, nHeight);
+            m_bRenderedFrame = TRUE;
+        }
+        if (!bLoop && m_pBink->FrameNum == m_pBink->Frames)
+            StopBink();
+        BinkNextFrame(m_pBink);
+    }
+    return TRUE;
 }
-// PC 0x00680150
-CExoMoviePlayer::~CExoMoviePlayer()
+
+// PC 0x0067E670
+int CExoMoviePlayer::StopBink()
 {
-    ShutDown();
+    g_pExoSound->SetListenerVolume(GAME_LISTENER_VOLUME);
+    g_pExoSound->Resume();
+    Sleep(MOVIE_SOUND_DELAY);
+    if (m_pBink && m_bPlaying)
+    {
+        g_pAppBase->GetControllerRumble()->StopMovieRumblePatterns();
+        BinkClose(m_pBink);
+        DestroyMovieResources();
+        m_pBink = NULL;
+        m_bPlaying = FALSE;
+        D3DRender::SetFrameBufferTexturesLoaded(true);
+        return TRUE;
+    }
+    D3DRender::SetFrameBufferTexturesLoaded(true);
+    return FALSE;
 }
 
 // PC 0x006801B0
@@ -930,4 +929,86 @@ int CExoMoviePlayer::StartMovie(const CResRef& cMovie)
     if (SettingsSerializer::GetSetting("Render", "NoMovies", 0, false, true))
         return -1;
     return PlayBink(cMovie);
+}
+
+// PC 0x0067F0E0
+BOOL CExoMoviePlayer::RenderFrame(BOOL bLoop, int nLeft, int nTop, int nFrameWidth, int nFrameHeight)
+{
+    if (m_bPlaying)
+    {
+        if (nLeft < 0)
+            nLeft = 0;
+        if (nTop < 0)
+            nTop = 0;
+        if (nFrameWidth <= 0)
+            nFrameWidth = g_nScreenWidth;
+        if (nFrameHeight <= 0)
+            nFrameHeight = g_nScreenHeight;
+        return UpdateBink(bLoop, nLeft, nTop, nFrameWidth, nFrameHeight);
+    }
+    return FALSE;
+}
+
+// PC 0x0067F280
+void CExoMoviePlayer::ShutDown()
+{
+    Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
+    Dx9State::SetRenderState(D3DRS_ZENABLE, TRUE);
+    m_nReserved44 = 0;
+    RemoveInputClass();
+}
+
+// PC 0x0067F130
+void CExoMoviePlayer::RemoveInputClass()
+{
+    delete m_pInputType;
+    m_pInputType = NULL;
+}
+
+// PC 0x0067E710
+BOOL CExoMoviePlayer::IsMoviePlaying()
+{
+    if (m_bPlaying)
+        return m_pBink != NULL;
+    return FALSE;
+}
+
+// PC 0x0067F160
+int CExoMoviePlayer::ProcessInput()
+{
+    CActionTrigger* pInput = g_pAppBase->m_cXbInput.GetMovieInput();
+    if (g_ShuttingDown == true)
+        return FALSE;
+    BOOL bUpdated = g_pAppBase->m_cXbInput.UpdateGamepads();
+    CAppBase* pAppBase = g_pAppBase;
+    if (!bUpdated && !pAppBase->m_cXbInput.m_nNumGamepads)
+    {
+        pAppBase->ResetIdleTime();
+        return 2;
+    }
+    if ((m_bSeenBefore || pAppBase->m_bPlayingMovie) && (pInput[MOVIEACTION_START].m_nState == -1 || pInput[MOVIEACTION_START].m_nState == (int)&CGuiManager::m_MouseInfo))
+        return FALSE;
+    if (((m_bSeenBefore && !m_bCanSkip) || pAppBase->m_bPlayingMovie) && (pInput[MOVIEACTION_SKIP].m_nState == 1 || pInput[MOVIEACTION_SKIP].m_nState == (int)&CGuiManager::m_MouseInfo))
+        return FALSE;
+    return TRUE;
+}
+
+// PC 0x0067E730
+void CExoMoviePlayer::PauseMovie()
+{
+    if (m_bPlaying && m_pBink)
+    {
+        BinkPause(m_pBink, TRUE);
+        DestroyMovieResources();
+    }
+}
+
+// PC 0x0067E780
+void CExoMoviePlayer::ResumeMovie()
+{
+    if (m_bPlaying && m_pBink)
+    {
+        CreateMovieResources(m_pBink->Width, m_pBink->Height);
+        BinkPause(m_pBink, FALSE);
+    }
 }

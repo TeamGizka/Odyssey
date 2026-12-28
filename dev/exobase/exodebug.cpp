@@ -14,18 +14,17 @@ const int CExoDebug::COMBAT_LOG = 3;
 const int CExoDebug::DIALOG_LOG = 4;
 const int CExoDebug::MAX_LOG_FILES = 5;
 
-// PC 0x005A3290
-void CExoDebug::Warning(int nLine, char* sFile, const char* sMessage)
+// PC 0x00653380
+CExoDebug::CExoDebug()
 {
-}
+    m_bEnabled = TRUE;
 
-// PC 0x0059F580
-void CExoDebug::WriteToLogFile(const CExoString& sText, int nFile)
-{
-}
+    for (int nFile = 0; nFile < EXODEBUG_LOG_FILE_COUNT; nFile++)
+    {
+        m_aLogFiles.Add(NULL);
+    }
 
-void CExoDebug::FlushLogFile(int nFile)
-{
+    m_bFilesOpen = FALSE;
 }
 
 // PC 0x006531F0
@@ -45,6 +44,20 @@ void CExoDebug::Assert(int nLine, char* sFile, const char* sMessage)
     MessageBox(NULL, sError.CStr(), "Exo Assert", MB_ICONHAND | MB_SYSTEMMODAL);
 }
 
+void CExoDebug::FlushLogFile(int nFile)
+{
+}
+
+// PC 0x005A3290
+void CExoDebug::Warning(int nLine, char* sFile, const char* sMessage)
+{
+}
+
+// PC 0x0059F580
+void CExoDebug::WriteToLogFile(const CExoString& sText, int nFile)
+{
+}
+
 // PC 0x00653290
 CExoString CExoDebug::GetCurrentTimeStamp(const CExoString& sFormat)
 {
@@ -60,17 +73,4 @@ CExoString CExoDebug::GetCurrentTimeStamp(const CExoString& sFormat)
     }
 
     return sTimeStamp;
-}
-
-// PC 0x00653380
-CExoDebug::CExoDebug()
-{
-    m_bEnabled = TRUE;
-
-    for (int nFile = 0; nFile < EXODEBUG_LOG_FILE_COUNT; nFile++)
-    {
-        m_aLogFiles.Add(NULL);
-    }
-
-    m_bFilesOpen = FALSE;
 }

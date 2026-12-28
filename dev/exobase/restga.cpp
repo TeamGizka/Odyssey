@@ -34,6 +34,53 @@ BOOL CResTGA::GetTGAAttrib(unsigned int* pnWidth, unsigned int* pnHeight, unsign
     return TRUE;
 }
 
+// PC 0x0065FCC0
+unsigned char* CResTGA::GetTGADataPtr()
+{
+    return m_pTGAData;
+}
+
+// PC 0x0065FCD0
+unsigned int CResTGA::GetTGASize()
+{
+    return m_nDataSize;
+}
+
+BOOL CResTGA::CopyTGAData(unsigned char* pTGAData)
+{
+    if (m_bLoaded == 0)
+    {
+        return FALSE;
+    }
+    memcpy(pTGAData, m_pTGAData, m_nDataSize);
+    return TRUE;
+}
+
+unsigned char* CResTGA::GetTGAColorMapPtr()
+{
+    return m_pColorMap;
+}
+
+TGAHeader* CResTGA::GetTGAHeaderPtr()
+{
+    return m_pHeader;
+}
+
+BOOL CResTGA::IsColorMapped()
+{
+    return m_bColorMapped;
+}
+
+BOOL CResTGA::IsCompressed()
+{
+    return m_bCompressed;
+}
+
+BOOL CResTGA::IsLoaded()
+{
+    return m_bLoaded;
+}
+
 // PC 0x0065FCE0
 BOOL CResTGA::OnResourceFreed()
 {
@@ -52,56 +99,6 @@ BOOL CResTGA::OnResourceFreed()
     m_pTGAData = NULL;
     m_pHeader = NULL;
     return TRUE;
-}
-
-// PC 0x0065FD20
-BOOL CResTGA::ReadColorMappedRLETGA()
-{
-    unsigned char* pSource = m_pTGAData;
-    m_pTGAData = new unsigned char[m_nDataSize + 10];
-    if (m_pTGAData == NULL)
-    {
-        return FALSE;
-    }
-
-    unsigned int nRead = 0;
-    unsigned int nWritten = 0;
-    while (nWritten < m_nDataSize)
-    {
-        if (nRead + 2 > m_nRLESize)
-        {
-            goto Overrun;
-        }
-        unsigned int nEnd = (pSource[nRead] & 0x7F) + nWritten + 1;
-        if (pSource[nRead++] & 0x80)
-        {
-            char cValue = pSource[nRead];
-            nRead++;
-            for (; nWritten < nEnd; nWritten++)
-            {
-                m_pTGAData[nWritten] = cValue;
-            }
-        }
-        else
-        {
-            if (nEnd - nWritten + nRead > m_nRLESize)
-            {
-                goto Overrun;
-            }
-            for (; nWritten < nEnd; nRead++)
-            {
-                m_pTGAData[nWritten] = pSource[nRead];
-                nWritten++;
-            }
-        }
-    }
-
-    m_bDataOwned = TRUE;
-    return TRUE;
-Overrun:
-    delete[] m_pTGAData;
-    m_pTGAData = pSource;
-    return FALSE;
 }
 
 // PC 0x00660010
@@ -187,6 +184,56 @@ BOOL CResTGA::OnResourceServiced()
     }
     m_bLoaded = 1;
     return TRUE;
+}
+
+// PC 0x0065FD20
+BOOL CResTGA::ReadColorMappedRLETGA()
+{
+    unsigned char* pSource = m_pTGAData;
+    m_pTGAData = new unsigned char[m_nDataSize + 10];
+    if (m_pTGAData == NULL)
+    {
+        return FALSE;
+    }
+
+    unsigned int nRead = 0;
+    unsigned int nWritten = 0;
+    while (nWritten < m_nDataSize)
+    {
+        if (nRead + 2 > m_nRLESize)
+        {
+            goto Overrun;
+        }
+        unsigned int nEnd = (pSource[nRead] & 0x7F) + nWritten + 1;
+        if (pSource[nRead++] & 0x80)
+        {
+            char cValue = pSource[nRead];
+            nRead++;
+            for (; nWritten < nEnd; nWritten++)
+            {
+                m_pTGAData[nWritten] = cValue;
+            }
+        }
+        else
+        {
+            if (nEnd - nWritten + nRead > m_nRLESize)
+            {
+                goto Overrun;
+            }
+            for (; nWritten < nEnd; nRead++)
+            {
+                m_pTGAData[nWritten] = pSource[nRead];
+                nWritten++;
+            }
+        }
+    }
+
+    m_bDataOwned = TRUE;
+    return TRUE;
+Overrun:
+    delete[] m_pTGAData;
+    m_pTGAData = pSource;
+    return FALSE;
 }
 
 // PC 0x0065FDE0
@@ -306,52 +353,4 @@ Overrun:
     delete[] m_pTGAData;
     m_pTGAData = pSource;
     return FALSE;
-}
-
-// PC 0x0065FCC0
-unsigned char* CResTGA::GetTGADataPtr()
-{
-    return m_pTGAData;
-}
-
-// PC 0x0065FCD0
-unsigned int CResTGA::GetTGASize()
-{
-    return m_nDataSize;
-}
-
-
-BOOL CResTGA::CopyTGAData(unsigned char* pTGAData)
-{
-    if (m_bLoaded == 0)
-    {
-        return FALSE;
-    }
-    memcpy(pTGAData, m_pTGAData, m_nDataSize);
-    return TRUE;
-}
-
-unsigned char* CResTGA::GetTGAColorMapPtr()
-{
-    return m_pColorMap;
-}
-
-TGAHeader* CResTGA::GetTGAHeaderPtr()
-{
-    return m_pHeader;
-}
-
-BOOL CResTGA::IsColorMapped()
-{
-    return m_bColorMapped;
-}
-
-BOOL CResTGA::IsCompressed()
-{
-    return m_bCompressed;
-}
-
-BOOL CResTGA::IsLoaded()
-{
-    return m_bLoaded;
 }

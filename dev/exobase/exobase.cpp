@@ -15,6 +15,141 @@ public:
 
 unsigned int CExoHash::m_nCRC32[256];
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x0065DB00
+CExoBase::CExoBase(CTlkTable* pTlkTable)
+    : m_nRandomSeed(1)
+{
+    m_nRandomSeed = GetTickCount();
+    m_pExoDebug = new CExoDebug;
+    m_pExoTimers = new CExoTimers;
+    m_pExoAliasList = new CExoAliasList;
+    m_pTlkTable = pTlkTable;
+    m_pExoIni = new CExoIni();
+    m_pReserved = NULL;
+    CreateResourceExtensionTable();
+}
+
 // PC 0x0065C870
 void CExoBase::CreateResourceExtensionTable()
 {
@@ -227,6 +362,96 @@ void CExoBase::CreateResourceExtensionTable()
     m_psResTypeNames[nIndex] = "";
 }
 
+// PC 0x0065DC00
+void CExoBase::GetDirectoryList(CExoArrayList<CExoString>* pList, const CExoString& sDir,
+                                unsigned short nResType, BOOL bDirectories, BOOL bSorted)
+{
+    CExoString sPath;
+    CExoString sFile;
+    CExoString sExtension;
+    WIN32_FIND_DATA sFindData;
+    EXOWARNING(g_pExoBase != NULL, NULL);
+    EXOWARNING(pList != NULL, NULL);
+
+    sExtension = g_pExoBase->GetResourceExtension(nResType);
+    if (sExtension == "" || bDirectories)
+    {
+        sExtension = "*";
+    }
+
+    sPath = g_pExoBase->m_pExoAliasList->ResolveFileName(sDir, RESTYPE_INVALID, FALSE);
+
+    if (!sPath.IsEmpty() && sPath.Right(1) == "\\")
+    {
+        sPath.Format("%s*.%s", sPath.CStr(), sExtension.CStr());
+    }
+    else
+    {
+        sPath.Format("%s\\*.%s", sPath.CStr(), sExtension.CStr());
+    }
+
+    HANDLE hFind = FindFirstFile(sPath.CStr(), &sFindData);
+    if (hFind != INVALID_HANDLE_VALUE)
+    {
+        DWORD nError = 0;
+        int i;
+        do
+        {
+            sFile = sFindData.cFileName;
+            sFile = sFile.LowerCase();
+
+            if (bDirectories)
+            {
+                if ((sFindData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
+                    strcmp(sFile.CStr(), ".") != 0 &&
+                    strcmp(sFile.CStr(), "..") != 0)
+                {
+                    if (bSorted)
+                    {
+                        for (i = 0; i < pList->num; i++)
+                        {
+                            if ((*pList)[i] >= sFile)
+                            {
+                                break;
+                            }
+                        }
+                        pList->Insert(sFile, i);
+                    }
+                    else
+                    {
+                        pList->Add(sFile);
+                    }
+                }
+            }
+            else if (!(sFindData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+            {
+                if (bSorted)
+                {
+                    for (i = 0; i < pList->num; i++)
+                    {
+                        if ((*pList)[i] >= sFile)
+                        {
+                            break;
+                        }
+                    }
+                    pList->Insert(sFile, i);
+                }
+                else
+                {
+                    pList->Add(sFile);
+                }
+            }
+
+            if (!FindNextFile(hFind, &sFindData))
+            {
+                nError = GetLastError();
+            }
+        } while (nError != ERROR_NO_MORE_FILES);
+
+        FindClose(hFind);
+    }
+}
+
 // PC 0x0065D460
 const CExoString& CExoBase::GetResourceExtension(unsigned short nResType)
 {
@@ -346,108 +571,4 @@ unsigned int CExoHash::Hash(const char* szData, unsigned int nLength)
         nHash = (nHash >> 8) ^ nCRC;
     }
     return nHash;
-}
-
-// PC 0x0065DB00
-CExoBase::CExoBase(CTlkTable* pTlkTable)
-    : m_nRandomSeed(1)
-{
-    m_nRandomSeed = GetTickCount();
-    m_pExoDebug = new CExoDebug;
-    m_pExoTimers = new CExoTimers;
-    m_pExoAliasList = new CExoAliasList;
-    m_pTlkTable = pTlkTable;
-    m_pExoIni = new CExoIni();
-    m_pReserved = NULL;
-    CreateResourceExtensionTable();
-}
-
-// PC 0x0065DC00
-void CExoBase::GetDirectoryList(CExoArrayList<CExoString>* pList, const CExoString& sDir,
-                                unsigned short nResType, BOOL bDirectories, BOOL bSorted)
-{
-    CExoString sPath;
-    CExoString sFile;
-    CExoString sExtension;
-    WIN32_FIND_DATA sFindData;
-    EXOWARNING(g_pExoBase != NULL, NULL);
-    EXOWARNING(pList != NULL, NULL);
-
-    sExtension = g_pExoBase->GetResourceExtension(nResType);
-    if (sExtension == "" || bDirectories)
-    {
-        sExtension = "*";
-    }
-
-    sPath = g_pExoBase->m_pExoAliasList->ResolveFileName(sDir, RESTYPE_INVALID, FALSE);
-
-    if (!sPath.IsEmpty() && sPath.Right(1) == "\\")
-    {
-        sPath.Format("%s*.%s", sPath.CStr(), sExtension.CStr());
-    }
-    else
-    {
-        sPath.Format("%s\\*.%s", sPath.CStr(), sExtension.CStr());
-    }
-
-    HANDLE hFind = FindFirstFile(sPath.CStr(), &sFindData);
-    if (hFind != INVALID_HANDLE_VALUE)
-    {
-        DWORD nError = 0;
-        int i;
-        do
-        {
-            sFile = sFindData.cFileName;
-            sFile = sFile.LowerCase();
-
-            if (bDirectories)
-            {
-                if ((sFindData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
-                    strcmp(sFile.CStr(), ".") != 0 &&
-                    strcmp(sFile.CStr(), "..") != 0)
-                {
-                    if (bSorted)
-                    {
-                        for (i = 0; i < pList->num; i++)
-                        {
-                            if ((*pList)[i] >= sFile)
-                            {
-                                break;
-                            }
-                        }
-                        pList->Insert(sFile, i);
-                    }
-                    else
-                    {
-                        pList->Add(sFile);
-                    }
-                }
-            }
-            else if (!(sFindData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
-            {
-                if (bSorted)
-                {
-                    for (i = 0; i < pList->num; i++)
-                    {
-                        if ((*pList)[i] >= sFile)
-                        {
-                            break;
-                        }
-                    }
-                    pList->Insert(sFile, i);
-                }
-                else
-                {
-                    pList->Add(sFile);
-                }
-            }
-
-            if (!FindNextFile(hFind, &sFindData))
-            {
-                nError = GetLastError();
-            }
-        } while (nError != ERROR_NO_MORE_FILES);
-
-        FindClose(hFind);
-    }
 }

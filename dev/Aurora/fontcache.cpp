@@ -18,128 +18,6 @@ int MetaFontCollection::ms_iFontRegistered = 0;
 ResourceMap* CResourceLoader::m_pResourceMap = NULL;
 int CResourceLoader::m_iMaxLoad = 20;
 
-static void FontFileError(const char* sFileName)
-{
-}
-
-// PC 0x00642A90
-int CMetaFont::IsEaChar(wchar_t wChar) const
-{
-    return wChar >= FONTCACHE_EA_CHAR_FIRST;
-}
-
-// PC 0x00642AA0
-char* NextLine(char* pText)
-{
-    char* pLine = strchr(pText, '\n');
-    if (pLine == NULL)
-    {
-        return NULL;
-    }
-    pLine++;
-    while (*pLine == '\t' || *pLine == '\n' || *pLine == ' ' || *pLine == '\r' || *pLine < 0)
-    {
-        pLine++;
-    }
-    return pLine;
-}
-
-// PC 0x00642AE0
-CExoString FixFontFileSpecifier(const char* sFileName)
-{
-    char sXboxFonts[] = "d:\\fonts\\";
-    CExoString sFile(sFileName);
-    sFile = sFile.LowerCase();
-    int nPosition;
-    {
-        CExoString sPrefix(sXboxFonts);
-        nPosition = sFile.Find(sPrefix);
-    }
-    if (nPosition == 0)
-    {
-        sFile = sFile.SubString(9, -1);
-        sFile = CExoString("HD0:fonts\\") + sFile;
-    }
-    sFile = g_pExoBase->GetExoAliasList()->ResolveFileName(sFile, 0xFFFF, TRUE);
-    return sFile;
-}
-
-// PC 0x00642CA0
-VOID CALLBACK IODone(DWORD dwErrorCode, DWORD dwNumberOfBytesTransfered, LPOVERLAPPED lpOverlapped)
-{
-    lpOverlapped->hEvent = (HANDLE)1;
-}
-
-// PC 0x00642FC0
-unsigned char CMetaFont::GetFontID(wchar_t wChar) const
-{
-    if (wChar < FONTCACHE_EA_CHAR_FIRST)
-        return m_nFontID;
-    return m_nEaFontID;
-}
-
-// PC 0x00643A10
-FontInfo* MetaFontCollection::GetFontInfo(unsigned char nFontID)
-{
-    if (ms_pmapRegisteredFonts != NULL)
-    {
-        RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->find(nFontID);
-        if (it != ms_pmapRegisteredFonts->end())
-            return &it->second;
-    }
-    return NULL;
-}
-
-// PC 0x00643A50
-CMetaFont* MetaFontCollection::GetMetaFont(unsigned char nMetaFontID)
-{
-    if (ms_pmapMetaFont == NULL)
-        return NULL;
-    MetaFontMap::iterator it = ms_pmapMetaFont->find(nMetaFontID);
-    if (it == ms_pmapMetaFont->end())
-        return NULL;
-    else
-        return &it->second;
-}
-
-// PC 0x00643C50
-float CMetaFont::GetHeight() const
-{
-    FontInfo* pEaInfo = MetaFontCollection::GetFontInfo(m_nEaFontID);
-    FontInfo* pInfo = MetaFontCollection::GetFontInfo(m_nFontID);
-    if (pEaInfo == NULL || pInfo == NULL)
-        return 0.0f;
-
-    float fEaHeight = pEaInfo->m_nHeight * m_fEaScale;
-    float fHeight = pInfo->m_nHeight * m_fScale;
-    return (fEaHeight >= fHeight) ? fEaHeight : fHeight;
-}
-
-// PC 0x00643D10
-void CloseOpenFileHandles()
-{
-    if (g_mapFileNameHandle.size() != 0)
-    {
-        FileHandleMap::iterator it = g_mapFileNameHandle.begin();
-        while (g_mapFileNameHandle.end() != it)
-        {
-            CloseHandle(it->second);
-            it++;
-        }
-        g_mapFileNameHandle.clear();
-    }
-}
-
-// PC 0x00643E00
-CharInfo* CFontCache::GetChar(const CharPair& cPair)
-{
-    CharInfoMap::iterator it = m_mapChars.find(cPair);
-    if (it == m_mapChars.end())
-        return NULL;
-    m_lstCache.MoveNodeToFront(it->second.m_pListNode);
-    return &it->second;
-}
-
 // PC 0x00644F00
 void Callback::CallbackBitmap()
 {
@@ -192,92 +70,6 @@ void Callback::CallbackBitmap()
     free(this);
 }
 
-// PC 0x00645C00
-void OptimizeFileAccessByKeepingFileHandle()
-{
-    g_mapFileNameHandle.clear();
-
-    unsigned char nFont = 0;
-    FontInfo* pInfo = MetaFontCollection::GetFontInfo(0);
-    while (pInfo != NULL)
-    {
-        CExoString sFile = FixFontFileSpecifier(pInfo->m_szFontInfoFile);
-        HANDLE hFile = CreateFileA(sFile.CStr(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                                   FILE_FLAG_OVERLAPPED | FILE_FLAG_NO_BUFFERING, NULL);
-        if (hFile != INVALID_HANDLE_VALUE)
-        {
-            DWORD nFileSize = GetFileSize(hFile, NULL);
-            char sDrive[4];
-            strncpy(sDrive, pInfo->m_szFontInfoFile, 3);
-            sDrive[3] = '\0';
-            void* pSector = malloc(FONTCACHE_SECTOR_SIZE);
-            OVERLAPPED cOverlapped;
-            cOverlapped.hEvent = NULL;
-            cOverlapped.Internal = 0;
-            cOverlapped.InternalHigh = 0;
-            cOverlapped.Offset = ((nFileSize - 1) / FONTCACHE_SECTOR_SIZE) * FONTCACHE_SECTOR_SIZE;
-            cOverlapped.OffsetHigh = 0;
-            BOOL bRead = ReadFileEx(hFile, pSector, FONTCACHE_SECTOR_SIZE, &cOverlapped, IODone);
-            if (bRead == FALSE)
-            {
-                GetLastError();
-            }
-            else
-            {
-                while (cOverlapped.hEvent == NULL)
-                {
-                    SleepEx(1000, TRUE);
-                }
-            }
-            free(pSector);
-            g_mapFileNameHandle.insert(FileHandleMap::value_type(pInfo->m_szFontInfoFile, hFile));
-        }
-        else
-        {
-            FontFileError(sFile.CStr());
-        }
-
-        sFile = FixFontFileSpecifier(pInfo->m_szBitmapFile);
-        hFile = CreateFileA(sFile.CStr(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                            FILE_FLAG_OVERLAPPED | FILE_FLAG_NO_BUFFERING, NULL);
-        if (hFile != INVALID_HANDLE_VALUE)
-        {
-            DWORD nFileSize = GetFileSize(hFile, NULL);
-            char sDrive[4];
-            strncpy(sDrive, pInfo->m_szBitmapFile, 3);
-            sDrive[3] = '\0';
-            void* pSector = malloc(FONTCACHE_SECTOR_SIZE);
-            OVERLAPPED cOverlapped;
-            cOverlapped.hEvent = NULL;
-            cOverlapped.Internal = 0;
-            cOverlapped.InternalHigh = 0;
-            cOverlapped.Offset = ((nFileSize - 1) / FONTCACHE_SECTOR_SIZE) * FONTCACHE_SECTOR_SIZE;
-            cOverlapped.OffsetHigh = 0;
-            BOOL bRead = ReadFileEx(hFile, pSector, FONTCACHE_SECTOR_SIZE, &cOverlapped, IODone);
-            if (bRead == FALSE)
-            {
-                GetLastError();
-            }
-            else
-            {
-                while (cOverlapped.hEvent == NULL)
-                {
-                    SleepEx(1000, TRUE);
-                }
-            }
-            free(pSector);
-            g_mapFileNameHandle.insert(FileHandleMap::value_type(pInfo->m_szBitmapFile, hFile));
-        }
-        else
-        {
-            FontFileError(sFile.CStr());
-        }
-
-        nFont++;
-        pInfo = MetaFontCollection::GetFontInfo(nFont);
-    }
-}
-
 // PC 0x00646140
 int Callback::CallbackFontInfo()
 {
@@ -323,75 +115,16 @@ int Callback::CallbackFontInfo()
     return bQueued;
 }
 
-// PC 0x00646270
-VOID CALLBACK fnIOComplete(DWORD dwErrorCode, DWORD dwNumberOfBytesTransfered, LPOVERLAPPED lpOverlapped)
+// PC 0x00643A10
+FontInfo* MetaFontCollection::GetFontInfo(unsigned char nFontID)
 {
-    Callback* pCallback = (Callback*)lpOverlapped->hEvent;
-    pCallback->DoCallBack();
-    free(lpOverlapped);
-}
-
-// PC 0x006462D0
-int Game_ResourceLoad(const char* sFileName, unsigned char*& pBuffer, unsigned int nSize, unsigned int nOffset,
-                      Callback* pCallback)
-{
-    unsigned int nReadSize = nSize;
-    if (nSize < g_dwSectorSize)
+    if (ms_pmapRegisteredFonts != NULL)
     {
-        nReadSize = g_dwSectorSize;
+        RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->find(nFontID);
+        if (it != ms_pmapRegisteredFonts->end())
+            return &it->second;
     }
-    else if (nSize % g_dwSectorSize != 0)
-    {
-        nReadSize = g_dwSectorSize * (nSize / g_dwSectorSize);
-    }
-
-    if (pCallback->m_nState == 0)
-        pCallback->m_nFontInfoOffset = nOffset % g_dwSectorSize;
-    else
-        pCallback->m_nBitmapOffset = nOffset % g_dwSectorSize;
-
-    pBuffer = (unsigned char*)malloc(nReadSize);
-
-    int bOpened = FALSE;
-    HANDLE hFile;
-    FileHandleMap::iterator it = g_mapFileNameHandle.find(sFileName);
-    if (it == g_mapFileNameHandle.end())
-    {
-        CExoString sFile = FixFontFileSpecifier(sFileName);
-        hFile = CreateFileA(sFile.CStr(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                            FILE_FLAG_OVERLAPPED | FILE_FLAG_NO_BUFFERING, NULL);
-        if (hFile == INVALID_HANDLE_VALUE)
-        {
-            FontFileError(sFile.CStr());
-        }
-        bOpened = TRUE;
-    }
-    else
-    {
-        hFile = it->second;
-    }
-
-    OVERLAPPED* pOverlapped = (OVERLAPPED*)malloc(sizeof(OVERLAPPED));
-    pOverlapped->hEvent = pCallback;
-    pOverlapped->Offset = g_dwSectorSize * (nOffset / g_dwSectorSize);
-    pOverlapped->OffsetHigh = 0;
-    pOverlapped->Internal = 0;
-    pOverlapped->InternalHigh = 0;
-
-    int nResult = ReadFileEx(hFile, pBuffer, nReadSize, pOverlapped, fnIOComplete);
-    if (nResult != 1)
-    {
-        nResult = GetLastError();
-    }
-    else
-    {
-        CFontCache::m_iOutstandingResourceRequests++;
-    }
-    if (bOpened == TRUE)
-    {
-        return CloseHandle(hFile);
-    }
-    return nResult;
+    return NULL;
 }
 
 // PC 0x006467A0
@@ -421,6 +154,22 @@ CFontCache::CFontCache(unsigned int nWidth, unsigned int nHeight, unsigned int n
     m_nRefCount = 1;
 }
 
+// PC 0x00646DD0
+CFontCache::~CFontCache()
+{
+    m_pTexture->Release();
+    ClearCache();
+}
+
+// PC 0x00647630
+void CFontCache::Release()
+{
+    if (--m_nRefCount == 0)
+    {
+        delete this;
+    }
+}
+
 // PC 0x006468B0
 CFontCache* CFontCache::CreateInstance(unsigned int nWidth, unsigned int nHeight, unsigned int nDepth,
                                        IDirect3DDevice9* pDevice, unsigned int nCellWidth, unsigned int nCellHeight)
@@ -428,94 +177,14 @@ CFontCache* CFontCache::CreateInstance(unsigned int nWidth, unsigned int nHeight
     return new CFontCache(nWidth, nHeight, nDepth, pDevice, nCellWidth, nCellHeight);
 }
 
-// PC 0x00646930
-unsigned char MetaFontCollection::RegisterFont(char* sFontInfoFile, char* sBitmapFile, unsigned char nHeight)
+// PC 0x00643E00
+CharInfo* CFontCache::GetChar(const CharPair& cPair)
 {
-    if (ms_pmapRegisteredFonts == NULL)
-    {
-        ms_pmapRegisteredFonts = new RegisteredFontMap();
-    }
-
-    if (ms_iFontRegistered > FONTCACHE_MAX_FONTS)
-    {
-        return (unsigned char)ms_pmapRegisteredFonts->begin()->first;
-    }
-
-    RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->begin();
-    while (it != ms_pmapRegisteredFonts->end())
-    {
-        if (strcmp(it->second.m_szFontInfoFile, sFontInfoFile) == 0)
-        {
-            return (unsigned char)it->first;
-        }
-        it++;
-    }
-
-    char* sNewFontInfoFile = (char*)malloc(strlen(sFontInfoFile) + 1);
-    char* sNewBitmapFile = (char*)malloc(strlen(sBitmapFile) + 1);
-    strcpy(sNewFontInfoFile, sFontInfoFile);
-    strcpy(sNewBitmapFile, sBitmapFile);
-
-    FontInfo cInfo;
-    cInfo.m_szFontInfoFile = sNewFontInfoFile;
-    cInfo.m_szBitmapFile = sNewBitmapFile;
-    cInfo.m_nHeight = nHeight;
-    ms_pmapRegisteredFonts->insert(RegisteredFontMap::value_type(ms_iFontRegistered, cInfo));
-    return (unsigned char)ms_iFontRegistered++;
-}
-
-// PC 0x00646B40
-void MetaFontCollection::UnRegisterFont(unsigned char nFontID)
-{
-    if (ms_pmapRegisteredFonts == NULL)
-        return;
-
-    RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->find(nFontID);
-    if (ms_pmapRegisteredFonts->end() != it)
-    {
-        FontInfo cInfo = it->second;
-        free(cInfo.m_szFontInfoFile);
-        free(cInfo.m_szBitmapFile);
-        ms_pmapRegisteredFonts->erase(nFontID);
-    }
-    if (ms_pmapRegisteredFonts->size() == 0)
-    {
-        delete ms_pmapRegisteredFonts;
-        ms_pmapRegisteredFonts = NULL;
-    }
-}
-
-// PC 0x00646C10
-void CResourceLoader::ProcessRequests()
-{
-    if (m_pResourceMap == NULL || m_pResourceMap->size() == 0)
-        return;
-
-    ResourceMap::iterator it = m_pResourceMap->begin();
-    while (m_pResourceMap->end() != it)
-    {
-        if (CFontCache::m_iOutstandingResourceRequests >= m_iMaxLoad)
-            break;
-
-        if (it->m_pCallback->m_nState == 0)
-        {
-            Game_ResourceLoad(MetaFontCollection::GetFontInfoLocation(it->m_pCallback->m_cPair), it->m_pCallback->m_pFontInfoData,
-                              it->m_nSize, it->m_nOffset, it->m_pCallback);
-        }
-        else
-        {
-            Game_ResourceLoad(MetaFontCollection::GetFontBitmapLocation(it->m_pCallback->m_cPair), it->m_pCallback->m_pBitmapData,
-                              it->m_nSize, it->m_nOffset, it->m_pCallback);
-        }
-        m_pResourceMap->erase(it++);
-    }
-}
-
-// PC 0x00646DD0
-CFontCache::~CFontCache()
-{
-    m_pTexture->Release();
-    ClearCache();
+    CharInfoMap::iterator it = m_mapChars.find(cPair);
+    if (it == m_mapChars.end())
+        return NULL;
+    m_lstCache.MoveNodeToFront(it->second.m_pListNode);
+    return &it->second;
 }
 
 // PC 0x00646E60
@@ -626,6 +295,130 @@ int CFontCache::PreloadChars(wchar_t* sChars, const CMetaFont* pMetaFont)
         }
     }
     return bLoading;
+}
+
+// PC 0x00642FC0
+unsigned char CMetaFont::GetFontID(wchar_t wChar) const
+{
+    if (wChar < FONTCACHE_EA_CHAR_FIRST)
+        return m_nFontID;
+    return m_nEaFontID;
+}
+
+// PC 0x00642A90
+int CMetaFont::IsEaChar(wchar_t wChar) const
+{
+    return wChar >= FONTCACHE_EA_CHAR_FIRST;
+}
+
+// PC 0x00643C50
+float CMetaFont::GetHeight() const
+{
+    FontInfo* pEaInfo = MetaFontCollection::GetFontInfo(m_nEaFontID);
+    FontInfo* pInfo = MetaFontCollection::GetFontInfo(m_nFontID);
+    if (pEaInfo == NULL || pInfo == NULL)
+        return 0.0f;
+
+    float fEaHeight = pEaInfo->m_nHeight * m_fEaScale;
+    float fHeight = pInfo->m_nHeight * m_fScale;
+    return (fEaHeight >= fHeight) ? fEaHeight : fHeight;
+}
+
+// PC 0x00646930
+unsigned char MetaFontCollection::RegisterFont(char* sFontInfoFile, char* sBitmapFile, unsigned char nHeight)
+{
+    if (ms_pmapRegisteredFonts == NULL)
+    {
+        ms_pmapRegisteredFonts = new RegisteredFontMap();
+    }
+
+    if (ms_iFontRegistered > FONTCACHE_MAX_FONTS)
+    {
+        return (unsigned char)ms_pmapRegisteredFonts->begin()->first;
+    }
+
+    RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->begin();
+    while (it != ms_pmapRegisteredFonts->end())
+    {
+        if (strcmp(it->second.m_szFontInfoFile, sFontInfoFile) == 0)
+        {
+            return (unsigned char)it->first;
+        }
+        it++;
+    }
+
+    char* sNewFontInfoFile = (char*)malloc(strlen(sFontInfoFile) + 1);
+    char* sNewBitmapFile = (char*)malloc(strlen(sBitmapFile) + 1);
+    strcpy(sNewFontInfoFile, sFontInfoFile);
+    strcpy(sNewBitmapFile, sBitmapFile);
+
+    FontInfo cInfo;
+    cInfo.m_szFontInfoFile = sNewFontInfoFile;
+    cInfo.m_szBitmapFile = sNewBitmapFile;
+    cInfo.m_nHeight = nHeight;
+    ms_pmapRegisteredFonts->insert(RegisteredFontMap::value_type(ms_iFontRegistered, cInfo));
+    return (unsigned char)ms_iFontRegistered++;
+}
+
+// PC 0x00646B40
+void MetaFontCollection::UnRegisterFont(unsigned char nFontID)
+{
+    if (ms_pmapRegisteredFonts == NULL)
+        return;
+
+    RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->find(nFontID);
+    if (ms_pmapRegisteredFonts->end() != it)
+    {
+        FontInfo cInfo = it->second;
+        free(cInfo.m_szFontInfoFile);
+        free(cInfo.m_szBitmapFile);
+        ms_pmapRegisteredFonts->erase(nFontID);
+    }
+    if (ms_pmapRegisteredFonts->size() == 0)
+    {
+        delete ms_pmapRegisteredFonts;
+        ms_pmapRegisteredFonts = NULL;
+    }
+}
+
+static void FontFileError(const char* sFileName)
+{
+}
+
+// PC 0x00642AA0
+char* NextLine(char* pText)
+{
+    char* pLine = strchr(pText, '\n');
+    if (pLine == NULL)
+    {
+        return NULL;
+    }
+    pLine++;
+    while (*pLine == '\t' || *pLine == '\n' || *pLine == ' ' || *pLine == '\r' || *pLine < 0)
+    {
+        pLine++;
+    }
+    return pLine;
+}
+
+// PC 0x00642AE0
+CExoString FixFontFileSpecifier(const char* sFileName)
+{
+    char sXboxFonts[] = "d:\\fonts\\";
+    CExoString sFile(sFileName);
+    sFile = sFile.LowerCase();
+    int nPosition;
+    {
+        CExoString sPrefix(sXboxFonts);
+        nPosition = sFile.Find(sPrefix);
+    }
+    if (nPosition == 0)
+    {
+        sFile = sFile.SubString(9, -1);
+        sFile = CExoString("HD0:fonts\\") + sFile;
+    }
+    sFile = g_pExoBase->GetExoAliasList()->ResolveFileName(sFile, 0xFFFF, TRUE);
+    return sFile;
 }
 
 // PC 0x00647140
@@ -763,21 +556,49 @@ int MetaFontCollection::Close()
     return 0;
 }
 
-// PC 0x006475B0
-void CResourceLoader::ResourceQueueInit()
+// PC 0x00643A50
+CMetaFont* MetaFontCollection::GetMetaFont(unsigned char nMetaFontID)
 {
-    if (m_pResourceMap == NULL)
-    {
-        m_pResourceMap = new ResourceMap();
-    }
+    if (ms_pmapMetaFont == NULL)
+        return NULL;
+    MetaFontMap::iterator it = ms_pmapMetaFont->find(nMetaFontID);
+    if (it == ms_pmapMetaFont->end())
+        return NULL;
+    else
+        return &it->second;
 }
 
-// PC 0x00647630
-void CFontCache::Release()
+// PC 0x00646270
+VOID CALLBACK fnIOComplete(DWORD dwErrorCode, DWORD dwNumberOfBytesTransfered, LPOVERLAPPED lpOverlapped)
 {
-    if (--m_nRefCount == 0)
+    Callback* pCallback = (Callback*)lpOverlapped->hEvent;
+    pCallback->DoCallBack();
+    free(lpOverlapped);
+}
+
+// PC 0x00646C10
+void CResourceLoader::ProcessRequests()
+{
+    if (m_pResourceMap == NULL || m_pResourceMap->size() == 0)
+        return;
+
+    ResourceMap::iterator it = m_pResourceMap->begin();
+    while (m_pResourceMap->end() != it)
     {
-        delete this;
+        if (CFontCache::m_iOutstandingResourceRequests >= m_iMaxLoad)
+            break;
+
+        if (it->m_pCallback->m_nState == 0)
+        {
+            Game_ResourceLoad(MetaFontCollection::GetFontInfoLocation(it->m_pCallback->m_cPair), it->m_pCallback->m_pFontInfoData,
+                              it->m_nSize, it->m_nOffset, it->m_pCallback);
+        }
+        else
+        {
+            Game_ResourceLoad(MetaFontCollection::GetFontBitmapLocation(it->m_pCallback->m_cPair), it->m_pCallback->m_pBitmapData,
+                              it->m_nSize, it->m_nOffset, it->m_pCallback);
+        }
+        m_pResourceMap->erase(it++);
     }
 }
 
@@ -795,5 +616,184 @@ void CResourceLoader::ResourceQueueClose()
         m_pResourceMap->clear();
         delete m_pResourceMap;
         m_pResourceMap = NULL;
+    }
+}
+
+// PC 0x006475B0
+void CResourceLoader::ResourceQueueInit()
+{
+    if (m_pResourceMap == NULL)
+    {
+        m_pResourceMap = new ResourceMap();
+    }
+}
+
+// PC 0x00642CA0
+VOID CALLBACK IODone(DWORD dwErrorCode, DWORD dwNumberOfBytesTransfered, LPOVERLAPPED lpOverlapped)
+{
+    lpOverlapped->hEvent = (HANDLE)1;
+}
+
+// PC 0x006462D0
+int Game_ResourceLoad(const char* sFileName, unsigned char*& pBuffer, unsigned int nSize, unsigned int nOffset,
+                      Callback* pCallback)
+{
+    unsigned int nReadSize = nSize;
+    if (nSize < g_dwSectorSize)
+    {
+        nReadSize = g_dwSectorSize;
+    }
+    else if (nSize % g_dwSectorSize != 0)
+    {
+        nReadSize = g_dwSectorSize * (nSize / g_dwSectorSize);
+    }
+
+    if (pCallback->m_nState == 0)
+        pCallback->m_nFontInfoOffset = nOffset % g_dwSectorSize;
+    else
+        pCallback->m_nBitmapOffset = nOffset % g_dwSectorSize;
+
+    pBuffer = (unsigned char*)malloc(nReadSize);
+
+    int bOpened = FALSE;
+    HANDLE hFile;
+    FileHandleMap::iterator it = g_mapFileNameHandle.find(sFileName);
+    if (it == g_mapFileNameHandle.end())
+    {
+        CExoString sFile = FixFontFileSpecifier(sFileName);
+        hFile = CreateFileA(sFile.CStr(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+                            FILE_FLAG_OVERLAPPED | FILE_FLAG_NO_BUFFERING, NULL);
+        if (hFile == INVALID_HANDLE_VALUE)
+        {
+            FontFileError(sFile.CStr());
+        }
+        bOpened = TRUE;
+    }
+    else
+    {
+        hFile = it->second;
+    }
+
+    OVERLAPPED* pOverlapped = (OVERLAPPED*)malloc(sizeof(OVERLAPPED));
+    pOverlapped->hEvent = pCallback;
+    pOverlapped->Offset = g_dwSectorSize * (nOffset / g_dwSectorSize);
+    pOverlapped->OffsetHigh = 0;
+    pOverlapped->Internal = 0;
+    pOverlapped->InternalHigh = 0;
+
+    int nResult = ReadFileEx(hFile, pBuffer, nReadSize, pOverlapped, fnIOComplete);
+    if (nResult != 1)
+    {
+        nResult = GetLastError();
+    }
+    else
+    {
+        CFontCache::m_iOutstandingResourceRequests++;
+    }
+    if (bOpened == TRUE)
+    {
+        return CloseHandle(hFile);
+    }
+    return nResult;
+}
+
+// PC 0x00645C00
+void OptimizeFileAccessByKeepingFileHandle()
+{
+    g_mapFileNameHandle.clear();
+
+    unsigned char nFont = 0;
+    FontInfo* pInfo = MetaFontCollection::GetFontInfo(0);
+    while (pInfo != NULL)
+    {
+        CExoString sFile = FixFontFileSpecifier(pInfo->m_szFontInfoFile);
+        HANDLE hFile = CreateFileA(sFile.CStr(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+                                   FILE_FLAG_OVERLAPPED | FILE_FLAG_NO_BUFFERING, NULL);
+        if (hFile != INVALID_HANDLE_VALUE)
+        {
+            DWORD nFileSize = GetFileSize(hFile, NULL);
+            char sDrive[4];
+            strncpy(sDrive, pInfo->m_szFontInfoFile, 3);
+            sDrive[3] = '\0';
+            void* pSector = malloc(FONTCACHE_SECTOR_SIZE);
+            OVERLAPPED cOverlapped;
+            cOverlapped.hEvent = NULL;
+            cOverlapped.Internal = 0;
+            cOverlapped.InternalHigh = 0;
+            cOverlapped.Offset = ((nFileSize - 1) / FONTCACHE_SECTOR_SIZE) * FONTCACHE_SECTOR_SIZE;
+            cOverlapped.OffsetHigh = 0;
+            BOOL bRead = ReadFileEx(hFile, pSector, FONTCACHE_SECTOR_SIZE, &cOverlapped, IODone);
+            if (bRead == FALSE)
+            {
+                GetLastError();
+            }
+            else
+            {
+                while (cOverlapped.hEvent == NULL)
+                {
+                    SleepEx(1000, TRUE);
+                }
+            }
+            free(pSector);
+            g_mapFileNameHandle.insert(FileHandleMap::value_type(pInfo->m_szFontInfoFile, hFile));
+        }
+        else
+        {
+            FontFileError(sFile.CStr());
+        }
+
+        sFile = FixFontFileSpecifier(pInfo->m_szBitmapFile);
+        hFile = CreateFileA(sFile.CStr(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+                            FILE_FLAG_OVERLAPPED | FILE_FLAG_NO_BUFFERING, NULL);
+        if (hFile != INVALID_HANDLE_VALUE)
+        {
+            DWORD nFileSize = GetFileSize(hFile, NULL);
+            char sDrive[4];
+            strncpy(sDrive, pInfo->m_szBitmapFile, 3);
+            sDrive[3] = '\0';
+            void* pSector = malloc(FONTCACHE_SECTOR_SIZE);
+            OVERLAPPED cOverlapped;
+            cOverlapped.hEvent = NULL;
+            cOverlapped.Internal = 0;
+            cOverlapped.InternalHigh = 0;
+            cOverlapped.Offset = ((nFileSize - 1) / FONTCACHE_SECTOR_SIZE) * FONTCACHE_SECTOR_SIZE;
+            cOverlapped.OffsetHigh = 0;
+            BOOL bRead = ReadFileEx(hFile, pSector, FONTCACHE_SECTOR_SIZE, &cOverlapped, IODone);
+            if (bRead == FALSE)
+            {
+                GetLastError();
+            }
+            else
+            {
+                while (cOverlapped.hEvent == NULL)
+                {
+                    SleepEx(1000, TRUE);
+                }
+            }
+            free(pSector);
+            g_mapFileNameHandle.insert(FileHandleMap::value_type(pInfo->m_szBitmapFile, hFile));
+        }
+        else
+        {
+            FontFileError(sFile.CStr());
+        }
+
+        nFont++;
+        pInfo = MetaFontCollection::GetFontInfo(nFont);
+    }
+}
+
+// PC 0x00643D10
+void CloseOpenFileHandles()
+{
+    if (g_mapFileNameHandle.size() != 0)
+    {
+        FileHandleMap::iterator it = g_mapFileNameHandle.begin();
+        while (g_mapFileNameHandle.end() != it)
+        {
+            CloseHandle(it->second);
+            it++;
+        }
+        g_mapFileNameHandle.clear();
     }
 }

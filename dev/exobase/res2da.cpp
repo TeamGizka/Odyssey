@@ -15,6 +15,21 @@ CRes2DA::~CRes2DA()
 {
 }
 
+void* CRes2DA::Get2DADataPtr()
+{
+    return m_p2DAData;
+}
+
+unsigned int CRes2DA::Get2DASize()
+{
+    return m_n2DASize;
+}
+
+BOOL CRes2DA::IsLoaded()
+{
+    return m_bLoaded;
+}
+
 // PC 0x0065E610
 BOOL CRes2DA::OnResourceFreed()
 {
@@ -63,23 +78,7 @@ BOOL CRes2DA::OnResourceServiced()
     return TRUE;
 }
 
-
 unsigned int* CRes2DA::Get2DAHeaderPtr()
 {
     return (unsigned int*)m_p2DAHeader;
-}
-
-void* CRes2DA::Get2DADataPtr()
-{
-    return m_p2DAData;
-}
-
-unsigned int CRes2DA::Get2DASize()
-{
-    return m_n2DASize;
-}
-
-BOOL CRes2DA::IsLoaded()
-{
-    return m_bLoaded;
 }

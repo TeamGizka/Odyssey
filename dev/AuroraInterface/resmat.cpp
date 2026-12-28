@@ -11,18 +11,7 @@ CResMAT::CResMAT()
 CResMAT::~CResMAT()
 {
 }
-// PC 0x0064FC60
-CResMAB::CResMAB()
-{
-    m_bServiced = 0;
-    m_nMABSize = 0;
-    m_pMABData = NULL;
-    m_bAllocPrefix = TRUE;
-}
-// PC 0x0064FC90
-CResMAB::~CResMAB()
-{
-}
+
 unsigned char* CResMAT::GetMATDataPtr()
 {
     return m_pMATData;
@@ -57,6 +46,20 @@ BOOL CResMAT::OnResourceServiced()
     m_bServiced = 1;
     return TRUE;
 }
+
+// PC 0x0064FC60
+CResMAB::CResMAB()
+{
+    m_bServiced = 0;
+    m_nMABSize = 0;
+    m_pMABData = NULL;
+    m_bAllocPrefix = TRUE;
+}
+// PC 0x0064FC90
+CResMAB::~CResMAB()
+{
+}
+
 unsigned char* CResMAB::GetMABDataPtr()
 {
     return m_pMABData;

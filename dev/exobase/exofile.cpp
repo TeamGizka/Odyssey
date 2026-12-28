@@ -179,6 +179,13 @@ static void ExoFilePrint(const char* szFormat, ...)
 {
 }
 
+// PC 0x0065B3A0
+CExoAliasList::CExoAliasList()
+{
+    m_pAliases = NULL;
+    m_sDefaultPath = "";
+}
+
 class CExoAlias
 {
 public:
@@ -244,13 +251,6 @@ void CExoAliasList::Add(const CExoString& sAlias, const CExoString& sPath)
     {
         pNext->m_pPrev = pAlias;
     }
-}
-
-// PC 0x0065B3A0
-CExoAliasList::CExoAliasList()
-{
-    m_pAliases = NULL;
-    m_sDefaultPath = "";
 }
 
 // PC 0x0065B450
@@ -473,6 +473,17 @@ CExoFile::CExoFile(const CExoString& sFileName, unsigned short nResourceType,
     }
 }
 
+// PC 0x0065B6E0
+int CExoFile::GetSize()
+{
+    if (m_hFile == INVALID_HANDLE_VALUE)
+    {
+        return (int)INVALID_HANDLE_VALUE;
+    }
+
+    return GetFileSize(m_hFile, NULL);
+}
+
 // PC 0x0065B670
 CExoFile::~CExoFile()
 {
@@ -486,17 +497,6 @@ CExoFile::~CExoFile()
     {
         delete m_pAsyncData;
     }
-}
-
-// PC 0x0065B6E0
-int CExoFile::GetSize()
-{
-    if (m_hFile == INVALID_HANDLE_VALUE)
-    {
-        return (int)INVALID_HANDLE_VALUE;
-    }
-
-    return GetFileSize(m_hFile, NULL);
 }
 
 //

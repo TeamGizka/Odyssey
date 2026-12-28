@@ -90,14 +90,14 @@ bool CFastMemoryManager::AllocatePage(int nSize)
     return true;
 }
 
-void CFastMemoryManager::Free(void* pMemory)
-{
-}
-
 // PC 0x00665A90
 CFastMemoryManager::~CFastMemoryManager()
 {
     Clear();
+}
+
+void CFastMemoryManager::Free(void* pMemory)
+{
 }
 
 // PC 0x00665AA0
