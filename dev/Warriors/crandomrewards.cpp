@@ -130,9 +130,10 @@ int CRandomRewards::CreateTreasure(int nWeight, CGameObject* pObject)
         }
 
         C2DA* pTreasureTable = pObject->GetArea()->m_pTreasureTable;
-        int nRow = g_pExoBase->Random() % pTreasureTable->GetNumRows();
+        int nStartRow = g_pExoBase->Random() % pTreasureTable->GetNumRows();
         int nValue;
-        pTreasureTable->GetINTEntry(nRow, TREASURE_COLUMN_VALUE, &nValue);
+        pTreasureTable->GetINTEntry(nStartRow, TREASURE_COLUMN_VALUE, &nValue);
+        int nRow = nStartRow;
         nWeight = 0;
         while (nValue > nMaxValue && nWeight < pTreasureTable->GetNumRows())
         {
