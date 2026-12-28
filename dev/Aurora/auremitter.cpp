@@ -821,7 +821,7 @@ void PartEmitter::StopEmitterLayer()
     D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
     D3DRender::Enable(Aurora::ENABLE_LIGHTING);
 }
-inline bool PartEmitter::IsTwoSided(MdlNodeEmitter* pNode)
+bool PartEmitter::IsTwoSided(MdlNodeEmitter* pNode)
 {
     switch (m_nRenderMode)
     {

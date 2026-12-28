@@ -8,9 +8,9 @@ extern const int wireframe = 0;
 int rendervolumesassolids = 1;
 Camera* g_pLastCamera = 0;
 #define AUR_VIEW_PLANE_PIXEL_SIZE 0.01f
-inline CAurCamera::~CAurCamera()
-{
-}
+//
+//
+//
 // PC 0x005DF0A0
 void Camera::Render()
 {

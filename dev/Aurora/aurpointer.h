@@ -132,10 +132,6 @@ template <class T> inline SafePointer<T>& SafePointer<T>::operator=(T* pObject)
 
 
 
-template <class T> inline void ClearSafePointer(SafePointer<T>* pPointer)
-{
-    *pPointer = 0;
-}
 
 template <class T> SafePointerList<T>::~SafePointerList()
 {

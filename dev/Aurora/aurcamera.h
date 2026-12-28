@@ -22,7 +22,9 @@ class WindManager;
 class CAurCamera
 {
 public:
-    virtual ~CAurCamera();
+    virtual ~CAurCamera()
+    {
+    }
     virtual CAurObject* AsCAurObject() = 0;
     virtual void RenderScene() = 0;
     virtual void RenderSceneStage(int nStage) = 0;

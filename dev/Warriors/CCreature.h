@@ -237,9 +237,9 @@ public:
     void ApplyPauseType();
     BOOL IsMoving();
     CTriggerList* GetTriggerList() { return m_pTriggerList; }
-    int GetHealth();
-    int GetChi();
-    int GetDrunk();
+    int GetHealth() { return (int)m_fHealth; }  // PC 0x00404E40
+    int GetChi() { return (int)m_fChi; }  // PC 0x00423D40
+    int GetDrunk() { return (int)m_fDrunk; }
     // PC 0x00448840
     int GetChiCharge() { return (int)m_fChiCharge; }
     void SetDestAlpha(float fAlpha) { m_fReserved1936 = fAlpha; }
@@ -331,7 +331,7 @@ public:
     void StopCharging();
     void AcquireGem(int, int, int);
     float GetMaxMovementSpeed(BOOL bRunning);
-    BOOL IsBadlyInjured();
+    BOOL IsBadlyInjured() { return (float)(int)m_fHealth / GetHealthBase() < 0.3f; }  // PC 0x00404FB0
     int DoEvasion(float, float, int);
     void AddStyleFrom2DA(int, C2DA*);
     BOOL IsPointInActiveCombatAreas(Vector vPoint);
@@ -643,11 +643,11 @@ public:
     unsigned short m_nResumeAnimation;      // +2008, what a turn in a cutscene interrupts
     unsigned __int64 m_nPathStartTime;      // +2016
 };
-// PC 0x00423D40
-inline int CCreature::GetChi() { return (int)m_fChi; }
-inline int CCreature::GetDrunk() { return (int)m_fDrunk; }
-// PC 0x00404E40
-inline int CCreature::GetHealth() { return (int)m_fHealth; }
+//
+//
+//
+//
+//
 //
 //
 //
@@ -1091,8 +1091,8 @@ inline int CCreature::GetAutoBalance() { EXOASSERTMSG(m_pStaticCResObject, "CCre
 
 
 
-inline const CResRef& CCreature::GetConversation() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetConversation() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_cConversation; }// PC 0x00404FB0
-inline BOOL CCreature::IsBadlyInjured() { return (float)(int)m_fHealth / GetHealthBase() < 0.3f; }
+inline const CResRef& CCreature::GetConversation() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetConversation() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_cConversation; }
+//
 inline void CTargetingSystem::SetTarget(CObjectId oidTarget, unsigned short nTargetType)
 {
     m_oidTarget = oidTarget;
