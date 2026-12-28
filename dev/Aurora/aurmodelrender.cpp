@@ -1590,7 +1590,7 @@ void PartTriMesh::DrawNormals()
             *(Vector*)(pData + pNode->m_nPositionOffset + nVertex * pNode->m_nVertexStride + pNode->m_nVertexOffset);
         Vector vNormal =
             *(Vector*)(pData + pNode->m_nNormalOffset + nVertex * pNode->m_nVertexStride + pNode->m_nVertexOffset);
-        Vector vEnd = vPosition + vNormal;
+        Vector vEnd(vNormal.m_fX + vPosition.m_fX, vPosition.m_fY + vNormal.m_fY, vPosition.m_fZ + vNormal.m_fZ);
         RenderVertexVC* pLine = &pVertices[nVertex * 2];
         pLine[0].color = 0xFFFF0000;
         pLine[1].color = 0xFFFFFFFF;
