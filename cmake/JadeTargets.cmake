@@ -23,7 +23,7 @@ function(jade_library name include_text processor_option)
 endfunction()
 
 # jade_program(<name> <project> <resource script> <library project>...): the executable, linked from the objects of its own
-# project and the libraries of the others, in the order of their objects in the executable. As in the original project it
+# project and the libraries of the others, in the order the linker searched them. As in the original project it
 # is written to the project's Ship directory. It needs the extracted resources and the import libraries of Bink
 # (BINKSDK_DIR) and Vorbis (VORBIS_DIR); without them only the libraries are built.
 function(jade_program name project resource_script)

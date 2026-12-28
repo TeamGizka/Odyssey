@@ -13,3 +13,6 @@ list(REMOVE_ITEM JADE_COMPILE_OPTIONS /GS)
 jade_library(soundapi "..\\commoninclude" "/G7"
   SoundAPI.cpp
   dsounderror.cpp)
+
+# exosound.lib also holds the objects of soundapi (inferred): SoundAPI stands between exosound and soundcue in the executable.
+target_sources(exosound PRIVATE $<TARGET_OBJECTS:soundapi>)
