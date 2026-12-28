@@ -2309,10 +2309,9 @@ int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, 
 // PC 0x005A4670
 int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fScale)
 {
-    int nFace;
-    countboxes++;
     if (!aabbhitcheckcpu)
     {
+        countboxes++;
         if (fScale == 1.0f)
         {
             if (!BoxIntersect(vStart, vEnd, pNode->m_vMinimum, pNode->m_vMaximum))
@@ -2328,13 +2327,13 @@ int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fSca
             }
         }
 
-        nFace = pNode->m_nFaceIndex;
-        if (nFace >= aabb_mesh->m_lFaces.m_nCount)
+        if (pNode->m_nFaceIndex >= aabb_mesh->m_lFaces.m_nCount)
         {
             return 0;
         }
-        if (nFace != AABB::INTERNAL_NODE)
+        if (pNode->m_nFaceIndex != AABB::INTERNAL_NODE)
         {
+            int nFace = pNode->m_nFaceIndex;
             int nHit = 0;
             MaxFace& face = aabb_mesh->m_lFaces[nFace];
             if (!aabb_hitinfo->MatchesMaterialRequirements(face.m_nSurfaceType))
@@ -2347,24 +2346,30 @@ int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fSca
             unsigned char* pVertices = (unsigned char*)D3DRender::LockPool(nVertexPool, 0, 0, D3DLOCK_READONLY);
             if (fScale == 1.0f)
             {
-                Vector& vVertex0 = *(Vector*)(pVertices + aabb_mesh->m_nVertexOffset + aabb_mesh->m_nVertexStride * face.m_anVertexIndices[0]);
-                vTriangle[0] = vVertex0;
-                Vector& vVertex1 = *(Vector*)(pVertices + aabb_mesh->m_nVertexOffset + aabb_mesh->m_nVertexStride * face.m_anVertexIndices[1]);
-                vTriangle[1] = vVertex1;
-                Vector& vVertex2 = *(Vector*)(pVertices + aabb_mesh->m_nVertexOffset + aabb_mesh->m_nVertexStride * face.m_anVertexIndices[2]);
-                vTriangle[2] = vVertex2;
+                Vector& vVertex0 = *(Vector*)(pVertices + face.m_anVertexIndices[0] * aabb_mesh->m_nVertexStride + aabb_mesh->m_nVertexOffset);
+                vTriangle[0].m_fX = vVertex0.m_fX;
+                vTriangle[0].m_fY = vVertex0.m_fY;
+                vTriangle[0].m_fZ = vVertex0.m_fZ;
+                Vector& vVertex1 = *(Vector*)(pVertices + face.m_anVertexIndices[1] * aabb_mesh->m_nVertexStride + aabb_mesh->m_nVertexOffset);
+                vTriangle[1].m_fX = vVertex1.m_fX;
+                vTriangle[1].m_fY = vVertex1.m_fY;
+                vTriangle[1].m_fZ = vVertex1.m_fZ;
+                Vector& vVertex2 = *(Vector*)(pVertices + face.m_anVertexIndices[2] * aabb_mesh->m_nVertexStride + aabb_mesh->m_nVertexOffset);
+                vTriangle[2].m_fX = vVertex2.m_fX;
+                vTriangle[2].m_fY = vVertex2.m_fY;
+                vTriangle[2].m_fZ = vVertex2.m_fZ;
             }
             else
             {
-                Vector& vVertex0 = *(Vector*)(pVertices + aabb_mesh->m_nVertexOffset + aabb_mesh->m_nVertexStride * face.m_anVertexIndices[0]);
+                Vector& vVertex0 = *(Vector*)(pVertices + face.m_anVertexIndices[0] * aabb_mesh->m_nVertexStride + aabb_mesh->m_nVertexOffset);
                 vTriangle[0].m_fX = fScale * vVertex0.m_fX;
                 vTriangle[0].m_fY = fScale * vVertex0.m_fY;
                 vTriangle[0].m_fZ = fScale * vVertex0.m_fZ;
-                Vector& vVertex1 = *(Vector*)(pVertices + aabb_mesh->m_nVertexOffset + aabb_mesh->m_nVertexStride * face.m_anVertexIndices[1]);
+                Vector& vVertex1 = *(Vector*)(pVertices + face.m_anVertexIndices[1] * aabb_mesh->m_nVertexStride + aabb_mesh->m_nVertexOffset);
                 vTriangle[1].m_fX = fScale * vVertex1.m_fX;
                 vTriangle[1].m_fY = fScale * vVertex1.m_fY;
                 vTriangle[1].m_fZ = fScale * vVertex1.m_fZ;
-                Vector& vVertex2 = *(Vector*)(pVertices + aabb_mesh->m_nVertexOffset + aabb_mesh->m_nVertexStride * face.m_anVertexIndices[2]);
+                Vector& vVertex2 = *(Vector*)(pVertices + face.m_anVertexIndices[2] * aabb_mesh->m_nVertexStride + aabb_mesh->m_nVertexOffset);
                 vTriangle[2].m_fX = fScale * vVertex2.m_fX;
                 vTriangle[2].m_fY = fScale * vVertex2.m_fY;
                 vTriangle[2].m_fZ = fScale * vVertex2.m_fZ;
@@ -2396,6 +2401,7 @@ int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fSca
     }
     else
     {
+        countboxes++;
         if (fScale == 1.0f)
         {
             if (!BoxIntersect(vStart, vEnd, pNode->m_vMinimum, pNode->m_vMaximum))
@@ -2411,13 +2417,13 @@ int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fSca
             }
         }
 
-        nFace = pNode->m_nFaceIndex;
-        if (nFace >= aabb_mesh->m_lFaces.m_nCount)
+        if (pNode->m_nFaceIndex >= aabb_mesh->m_lFaces.m_nCount)
         {
             return 0;
         }
-        if (nFace != AABB::INTERNAL_NODE)
+        if (pNode->m_nFaceIndex != AABB::INTERNAL_NODE)
         {
+            int nFace = pNode->m_nFaceIndex;
             int nHit = 0;
             MaxFace& face = aabb_mesh->m_lFaces[nFace];
             if (!aabb_hitinfo->MatchesMaterialRequirements(face.m_nSurfaceType))
@@ -2428,17 +2434,21 @@ int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fSca
             Vector vTriangle[3];
             if (fScale == 1.0f)
             {
-                Vector& vVertex0 = aabb_mesh->m_lVertices[face.m_anVertexIndices[0]];
-                vTriangle[0] = vVertex0;
-                vTriangle[1] = aabb_mesh->m_lVertices[face.m_anVertexIndices[1]];
-                Vector& vVertex2 = aabb_mesh->m_lVertices[face.m_anVertexIndices[2]];
-                vTriangle[2] = vVertex2;
+                int nVertex0 = face.m_anVertexIndices[0];
+                vTriangle[0] = aabb_mesh->m_lVertices[nVertex0];
+                int nVertex1 = face.m_anVertexIndices[1];
+                vTriangle[1] = aabb_mesh->m_lVertices[nVertex1];
+                int nVertex2 = face.m_anVertexIndices[2];
+                vTriangle[2] = aabb_mesh->m_lVertices[nVertex2];
             }
             else
             {
-                vTriangle[0] = fScale * aabb_mesh->m_lVertices[face.m_anVertexIndices[0]];
-                vTriangle[1] = fScale * aabb_mesh->m_lVertices[face.m_anVertexIndices[1]];
-                vTriangle[2] = fScale * aabb_mesh->m_lVertices[face.m_anVertexIndices[2]];
+                int nVertex0 = face.m_anVertexIndices[0];
+                vTriangle[0] = fScale * aabb_mesh->m_lVertices[nVertex0];
+                int nVertex1 = face.m_anVertexIndices[1];
+                vTriangle[1] = fScale * aabb_mesh->m_lVertices[nVertex1];
+                int nVertex2 = face.m_anVertexIndices[2];
+                vTriangle[2] = fScale * aabb_mesh->m_lVertices[nVertex2];
             }
             if (polyhit(vTriangle, 3, face.m_vNormal, face.m_fDistance, vStart, vEnd, &vEnd))
             {
