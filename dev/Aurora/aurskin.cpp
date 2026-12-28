@@ -4,6 +4,7 @@
 
 #include "aurscene.h"
 #include "aurmaterial.h"
+#include "aurdraw.h"
 #include "aurglext.h"
 #include "aurvertexprog.h"
 #include "aurrenderdx.h"
@@ -350,52 +351,56 @@ void RenderSkinnedVP(PartSkin* pPart)
     int bSoftwareSkinning = RenderSystem::r_settings.m_bSoftwareSkinning;
     D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
 
-    static List<Quaternion>& qbones = g_qbones;
-    static List<Vector>& tbones = g_tbones;
-
-    Part* pRoot = pPart;
-    if (pPart->m_pAurObject->GetObjectFlags(GOB_FLAG_GATHER_BONES))
     {
+        static List<Quaternion>& qbones = g_qbones;
+        static List<Vector>& tbones = g_tbones;
+
+        Part* pRoot = pPart;
+        if (pPart->m_pAurObject->GetObjectFlags(GOB_FLAG_GATHER_BONES))
+        {
+            while (pRoot->m_pParent != 0)
+            {
+                pRoot = pRoot->m_pParent;
+            }
+            qbones.m_nCount = 0;
+            tbones.m_nCount = 0;
+            GatherBones(pRoot, tbones, qbones, Vector(), Quaternion());
+            pPart->m_pAurObject->ClearObjectFlags(GOB_FLAG_GATHER_BONES);
+        }
+
+        Matrix mBone;
+        pRoot = pPart;
+        const Quaternion& qPart = pRoot->m_qOrientation;
+        Vector vTranslation = -qPart * -pRoot->m_vPosition;
+        Quaternion qRotation = -qPart;
         while (pRoot->m_pParent != 0)
         {
             pRoot = pRoot->m_pParent;
+            const Vector& vLocal = -pRoot->m_qOrientation * -pRoot->m_vPosition;
+            vTranslation += qRotation * vLocal;
+            qRotation = qRotation * -pRoot->m_qOrientation;
         }
-        qbones.m_nCount = 0;
-        tbones.m_nCount = 0;
-        GatherBones(pRoot, tbones, qbones, Vector(), Quaternion());
-        pPart->m_pAurObject->ClearObjectFlags(GOB_FLAG_GATHER_BONES);
-    }
 
-    Matrix mBone;
-    pRoot = pPart;
-    Vector vTranslation = -pRoot->m_qOrientation * -pRoot->m_vPosition;
-    Quaternion qRotation = -pRoot->m_qOrientation;
-    while (pRoot->m_pParent != 0)
-    {
-        pRoot = pRoot->m_pParent;
-        vTranslation += qRotation * (-pRoot->m_qOrientation * -pRoot->m_vPosition);
-        qRotation = qRotation * -pRoot->m_qOrientation;
-    }
-
-    int i;
-    for (i = 0; i < pNode->m_nBoneMap; i++)
-    {
-        int nBone = pNode->m_pnBoneMap[i];
-        if (nBone != -1)
+        int i;
+        for (i = 0; i < pNode->m_nBoneMap; i++)
         {
-            Vector vBone = vTranslation + qRotation * (tbones[i] + qbones[i] * pNode->m_lstTBoneRefInv[i]);
+            int nBone = pNode->m_pnBoneMap[i];
+            if (nBone != -1)
+            {
+                Vector& vRefInv = pNode->m_lstTBoneRefInv[i];
+                const Vector& vLocal = tbones[i] + qbones[i] * vRefInv;
+                const Vector& vRotated = qRotation * vLocal;
+                Vector vBone = vTranslation + vRotated;
+                AurDrawLine(vBone, tbones[i]);
 
-            mBone = (qRotation * (qbones[i] * pNode->m_lstQBoneRefInv[i])).getmatrix();
-            const Vector& vFirst = mBone.m_vFirst;
-            const Vector& vSecond = mBone.m_vSecond;
-            const Vector& vThird = mBone.m_vThird;
-            nBone = VertexProgram::GetStartingConstantForBone(nBone);
-            g_vbones[nBone] = _mm_set_ps(vBone.m_fX, vThird.m_fX, vSecond.m_fX, vFirst.m_fX);
-            g_vbones[++nBone] = _mm_set_ps(vBone.m_fY, vThird.m_fY, vSecond.m_fY, vFirst.m_fY);
-            g_vbones[++nBone] = _mm_set_ps(vBone.m_fZ, vThird.m_fZ, vSecond.m_fZ, vFirst.m_fZ);
+                mBone = (qRotation * (qbones[i] * pNode->m_lstQBoneRefInv[i])).getmatrix();
+                nBone = VertexProgram::GetStartingConstantForBone(nBone);
+                _mm_store_ps((float*)&g_vbones[nBone++], _mm_set_ps(vBone.m_fX, mBone.m_vThird.m_fX, mBone.m_vSecond.m_fX, mBone.m_vFirst.m_fX));
+                _mm_store_ps((float*)&g_vbones[nBone++], _mm_set_ps(vBone.m_fY, mBone.m_vThird.m_fY, mBone.m_vSecond.m_fY, mBone.m_vFirst.m_fY));
+                _mm_store_ps((float*)&g_vbones[nBone], _mm_set_ps(vBone.m_fZ, mBone.m_vThird.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vFirst.m_fZ));
+            }
         }
     }
-
     if (!bSoftwareSkinning)
     {
         D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(SKIN_BONE_FIRST_REGISTER, (float*)g_vbones,
@@ -409,10 +414,13 @@ void RenderSkinnedVP(PartSkin* pPart)
         unsigned long* pPools = pNode->m_pModel->AsModel()->m_pnVertexPools;
         VertexStreams* pStreams = pNode->m_pVertexData;
         int nWeightStride = pStreams->m_anStride[1];
-        float* pVertices = (float*)D3DRender::LockPool(pPools[2], pStreams->m_anOffset[0],
-                                                       pStreams->m_anStride[0] * pNode->m_nVertexCount, D3DLOCK_READONLY);
-        float* pWeights = (float*)D3DRender::LockPool(pPools[5], pStreams->m_anOffset[1],
-                                                      nWeightStride * pNode->m_nVertexCount, D3DLOCK_READONLY);
+        int nVertexOffset = pStreams->m_anOffset[0];
+        int nVertexSize = pStreams->m_anStride[0] * pNode->m_nVertexCount;
+        float* pVertices = (float*)D3DRender::LockPool(pPools[2], nVertexOffset, nVertexSize, D3DLOCK_READONLY);
+        unsigned long nWeightPool = pPools[5];
+        int nWeightOffset = pStreams->m_anOffset[1];
+        int nWeightSize = nWeightStride * pNode->m_nVertexCount;
+        float* pWeights = (float*)D3DRender::LockPool(nWeightPool, nWeightOffset, nWeightSize, D3DLOCK_READONLY);
         float* pSkinned = (float*)D3DRender::BeginSoftwareSkinning();
         for (int nVertex = 0; nVertex < pNode->m_nVertexCount; nVertex++)
         {
@@ -421,31 +429,33 @@ void RenderSkinnedVP(PartSkin* pPart)
             __m128 vRow0 = _mm_mul_ps(g_vbones[pBones[0]], vWeight);
             __m128 vRow1 = _mm_mul_ps(g_vbones[pBones[0] + 1], vWeight);
             __m128 vRow2 = _mm_mul_ps(g_vbones[pBones[0] + 2], vWeight);
+            pBones++;
             for (int k = 1; k < 3; k++)
             {
                 if (pWeights[k] != 0.0f)
                 {
-                    int nConstant = pBones[k];
+                    int nConstant = *pBones;
                     vWeight = _mm_set_ps1(pWeights[k]);
                     vRow0 = _mm_add_ps(vRow0, _mm_mul_ps(g_vbones[nConstant], vWeight));
                     vRow1 = _mm_add_ps(vRow1, _mm_mul_ps(g_vbones[nConstant + 1], vWeight));
                     vRow2 = _mm_add_ps(vRow2, _mm_mul_ps(g_vbones[nConstant + 2], vWeight));
                 }
+                pBones++;
             }
             __m128 vPosition = _mm_set_ps(1.0f, pVertices[2], pVertices[1], pVertices[0]);
-            __m128 vNormal = _mm_set_ps(0.0f, pVertices[5], pVertices[4], pVertices[3]);
             __m128 vX = _mm_mul_ps(vPosition, vRow0);
+            __m128 vNormal = _mm_set_ps(0.0f, pVertices[5], pVertices[4], pVertices[3]);
             __m128 vY = _mm_mul_ps(vPosition, vRow1);
             __m128 vZ = _mm_mul_ps(vPosition, vRow2);
-            pSkinned[0] = vX.m128_f32[0] + vX.m128_f32[1] + vX.m128_f32[2] + vX.m128_f32[3];
-            pSkinned[1] = vY.m128_f32[0] + vY.m128_f32[1] + vY.m128_f32[2] + vY.m128_f32[3];
-            pSkinned[2] = vZ.m128_f32[0] + vZ.m128_f32[1] + vZ.m128_f32[2] + vZ.m128_f32[3];
-            vX = _mm_mul_ps(vNormal, vRow0);
-            vY = _mm_mul_ps(vNormal, vRow1);
-            vZ = _mm_mul_ps(vNormal, vRow2);
-            pSkinned[3] = vX.m128_f32[0] + vX.m128_f32[1] + vX.m128_f32[2] + vX.m128_f32[3];
-            pSkinned[4] = vY.m128_f32[0] + vY.m128_f32[1] + vY.m128_f32[2] + vY.m128_f32[3];
-            pSkinned[5] = vZ.m128_f32[0] + vZ.m128_f32[1] + vZ.m128_f32[2] + vZ.m128_f32[3];
+            __m128 vNormalX = _mm_mul_ps(vNormal, vRow0);
+            __m128 vNormalY = _mm_mul_ps(vNormal, vRow1);
+            __m128 vNormalZ = _mm_mul_ps(vNormal, vRow2);
+            pSkinned[0] = vX.m128_f32[3] + vX.m128_f32[2] + vX.m128_f32[1] + vX.m128_f32[0];
+            pSkinned[1] = vY.m128_f32[3] + vY.m128_f32[2] + vY.m128_f32[1] + vY.m128_f32[0];
+            pSkinned[2] = vZ.m128_f32[3] + vZ.m128_f32[2] + vZ.m128_f32[1] + vZ.m128_f32[0];
+            pSkinned[3] = vNormalX.m128_f32[3] + vNormalX.m128_f32[2] + vNormalX.m128_f32[1] + vNormalX.m128_f32[0];
+            pSkinned[4] = vNormalY.m128_f32[3] + vNormalY.m128_f32[2] + vNormalY.m128_f32[1] + vNormalY.m128_f32[0];
+            pSkinned[5] = vNormalZ.m128_f32[3] + vNormalZ.m128_f32[2] + vNormalZ.m128_f32[1] + vNormalZ.m128_f32[0];
             pSkinned += 6;
             pVertices += 6;
             pWeights += 8;
