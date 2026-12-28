@@ -53,6 +53,370 @@
 #define AREA_AWAY_SIDE_WEIGHT               16.0f
 #define AREA_AWAY_FORWARD_DIAGONAL_WEIGHT   4.0f
 
+// PC 0x00411380
+Vector CArea::ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, float fPersonalSpace, unsigned long oidMover)
+{
+    CGrid* pGrid = g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid();
+    Vector vDifference = vAwayFrom - vStart;
+    float fOriginalDistance = magnitude(vDifference);
+    vDifference.m_fZ = 0.0f;
+    Vector vDirection = normalize(vDifference);
+    float fBestScore = 0.0f;
+    Vector vBest = vStart;
+    for (int nDirection = 0; nDirection < AWAY_DIRECTION_COUNT; nDirection++)
+    {
+        float fAngle = nDirection * AREA_AWAY_ANGLE_STEP;
+        Vector vRotated((float)(cos(fAngle) * vDirection.m_fX + sin(fAngle) * vDirection.m_fY), (float)(cos(fAngle) * vDirection.m_fY - sin(fAngle) * vDirection.m_fX), 0.0f);
+
+        Vector vCandidate = vStart + vRotated * fRange;
+
+        if (magnitude(vAwayFrom - vCandidate) < fRange)
+            vCandidate = vCandidate + vRotated * fRange;
+
+        int nCell = pGrid->GetCellAtPoint(vCandidate.m_fX, vCandidate.m_fY, FALSE);
+        if (nCell == -1 || pGrid->m_pCosts[nCell] == PATH_COST_INVALID || pGrid->m_pCosts[nCell] == PATH_COST_BLOCKED ||
+            TestDirectLine(vStart, vCandidate, fPersonalSpace, AREA_AWAY_LINE_HEIGHT, NULL, oidMover, FALSE) != DIRECT_LINE_CLEAR)
+        {
+            // Come closer until the line is clear
+            BOOL bFound = FALSE;
+            float fFraction = 1.0f;
+            while (fFraction >= AREA_AWAY_MINIMUM_FRACTION)
+            {
+                if (bFound)
+                {
+                    break;
+                }
+                vCandidate = vStart + (vRotated * fRange) * fFraction;
+                nCell = pGrid->GetCellAtPoint(vCandidate.m_fX, vCandidate.m_fY, FALSE);
+                if (nCell != -1 && pGrid->m_pCosts[nCell] != PATH_COST_INVALID && pGrid->m_pCosts[nCell] != PATH_COST_BLOCKED)
+                {
+                    if (TestDirectLine(vStart, vCandidate, fPersonalSpace, AREA_AWAY_LINE_HEIGHT, NULL, oidMover, FALSE) == DIRECT_LINE_CLEAR)
+                    {
+                        bFound = TRUE;
+                    }
+                }
+                fFraction *= 0.5f;
+            }
+            if (bFound != TRUE)
+            {
+                continue;
+            }
+            if (!(magnitude(vAwayFrom - vCandidate) >= fOriginalDistance))
+            {
+                continue;
+            }
+        }
+
+        float fScore = magnitude(vCandidate - vAwayFrom);
+        if (nDirection == 4)
+        {
+            fScore *= AREA_AWAY_REVERSE_WEIGHT;
+        }
+        else if (nDirection == 3 || nDirection == 5)
+        {
+            fScore *= AREA_AWAY_REVERSE_DIAGONAL_WEIGHT;
+        }
+        else if (nDirection == 2 || nDirection == 6)
+        {
+            fScore *= AREA_AWAY_SIDE_WEIGHT;
+        }
+        else if (nDirection == 1 || nDirection == 7)
+        {
+            fScore *= AREA_AWAY_FORWARD_DIAGONAL_WEIGHT;
+        }
+        if (fScore >= fBestScore)
+        {
+            fBestScore = fScore;
+            vBest = vCandidate;
+        }
+    }
+    return vBest;
+}
+
+// PC 0x00410080
+float CArea::ComputeHeight(Vector vPosition, int bWalkable, int bDrivable)
+{
+    float fHeight = AREA_HEIGHT_INVALID;
+    CRoomSurfaceMeshHitInfo cRoomHit(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
+    cRoomHit.ClearAll(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
+    CRoom* pRoom = NULL;
+    for (int nRoom = 0; nRoom < m_nRooms && pRoom == NULL; nRoom++)
+    {
+        pRoom = GetRoom(nRoom)->m_pWalkMesh ? GetRoom(nRoom) : NULL;
+    }
+    if (pRoom == NULL)
+        return AREA_HEIGHT_INVALID;
+
+    if (bDrivable)
+        cRoomHit.m_nMaterialMask = pRoom->m_pWalkMesh->GetDrivableMaterialMask();
+    else if (bWalkable)
+        cRoomHit.m_nMaterialMask = pRoom->m_pWalkMesh->GetWalkableMaterialMask();
+    else
+        cRoomHit.m_nMaterialMask = 0;
+
+    pRoom = GetRoom(vPosition, &cRoomHit, NULL);
+    if (pRoom)
+    {
+        if (bDrivable)
+        {
+            if (pRoom->m_pWalkMesh->TriangleIsDrivable(cRoomHit.m_nHitFace))
+                fHeight = cRoomHit.m_vHitPosition.m_fZ;
+        }
+        else if (bWalkable)
+        {
+            if (pRoom->m_pWalkMesh->TriangleIsWalkable(cRoomHit.m_nHitFace))
+                fHeight = cRoomHit.m_vHitPosition.m_fZ;
+        }
+        else
+        {
+            fHeight = cRoomHit.m_vHitPosition.m_fZ;
+        }
+
+        Vector vTop(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ + AREA_ROOM_PROBE_HEIGHT);
+        Vector vBottom(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ - AREA_ROOM_PROBE_HEIGHT);
+        CWalkHitInfo cHitInfo;
+        cHitInfo.m_bIgnoreHeight = FALSE;
+        if (bWalkable)
+            cHitInfo.m_nCheckType = WALKMESH_CHECK_WALKABLE;
+        else
+            cHitInfo.m_nCheckType = bDrivable ? WALKMESH_CHECK_DRIVABLE : WALKMESH_CHECK_ALL;
+        if (!NoPlaceablesOnLine(vTop, vBottom, AREA_HEIGHT_PROBE_WIDTH, &cHitInfo, FALSE, CObjectId::INVALID_OID))
+        {
+            if (cHitInfo.m_vHitPosition.m_fZ > fHeight)
+                fHeight = cHitInfo.m_vHitPosition.m_fZ;
+        }
+    }
+    return fHeight;
+}
+
+// PC 0x00410360
+BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom* pRoom, CWalkHitInfo* pHitInfo, int bTestCreatures, int bTestPlaceables, int bTestGrid)
+{
+    float fRadius = pPathInfo->m_pCreature->GetPersonalSpace();
+    Vector vStart = vPosition;
+    float fMinHeight = vPosition.m_fZ - AREA_SAFE_LOCATION_VERTICAL_RADIUS;
+    Vector vEnd = vPosition;
+    float fArriveDistance = pPathInfo->m_fArriveDistance;
+    float fMaxHeight = fArriveDistance + fMinHeight + AREA_SAFE_LOCATION_VERTICAL_RADIUS;
+    if (vPosition.m_fZ <= AREA_HEIGHT_INVALID)
+        return FALSE;
+    if (pRoom == NULL)
+    {
+        pRoom = GetRoom(vPosition, NULL, NULL);
+        if (pRoom == NULL)
+            return FALSE;
+    }
+
+    int bRoomClear = FALSE;
+    while (!bRoomClear)
+    {
+        CWalkHitInfo cRoomHit;
+        int nCheckType = pHitInfo ? pHitInfo->m_nCheckType : WALKMESH_CHECK_NONE;
+        cRoomHit.m_nCheckType = pHitInfo ? GetOppositeWalkMeshCheck(nCheckType) : WALKMESH_CHECK_NONE;
+        cRoomHit.m_bIgnoreHeight = TRUE;
+        if (!pRoom->NoNonWalkPolysOnRoom(vStart, vEnd, fMinHeight, fMaxHeight, fRadius, &cRoomHit))
+            return FALSE;
+        bRoomClear = TRUE;
+    }
+    if (bTestCreatures)
+    {
+        if (!NoCreaturesOnLine(vStart, vEnd, pPathInfo, pPathInfo->m_pCreature->GetId(), TRUE, FALSE, NULL, FALSE, NULL))
+            return FALSE;
+    }
+    {
+        CWalkHitInfo cHitInfo;
+        int nCheckType = pHitInfo ? pHitInfo->m_nCheckType : WALKMESH_CHECK_NONE;
+        cHitInfo.m_nCheckType = pHitInfo ? GetOppositeWalkMeshCheck(nCheckType) : WALKMESH_CHECK_NONE;
+        cHitInfo.m_bIgnoreHeight = TRUE;
+        if (bTestPlaceables)
+        {
+            if (!NoPlaceablesOnLine(vStart, vEnd, fRadius, &cHitInfo, FALSE, pPathInfo->m_pCreature->GetId()))
+                return FALSE;
+        }
+    }
+
+    if (!bTestGrid)
+        return TRUE;
+    if (pPathInfo->m_pCreature->AsCPlayerCreature() && !pPathInfo->m_pCreature->AsCPlayerCreature()->m_nReserved4828)
+        return TRUE;
+    if (pPathInfo->m_pCreature->AsCCreature() && !pPathInfo->m_pCreature->AsCCreature()->CheckHexGrid())
+        return TRUE;
+    CGrid* pGrid = &g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid;
+    if (pGrid)
+    {
+        int nCell = pGrid->GetCellAtPoint(vPosition.m_fX, vPosition.m_fY, FALSE);
+        if (nCell == -1)
+            return FALSE;
+        unsigned char nCost = pGrid->m_pCosts[nCell];
+        if (nCost == PATH_COST_BLOCKED || nCost == PATH_COST_INVALID)
+            return FALSE;
+    }
+    return TRUE;
+}
+
+// PC 0x00410A70
+BOOL CArea::InSubAreas(Vector vPosition, CExoArrayList<CObjectId>* plSubAreas, int bAll)
+{
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    BOOL bInSubArea = FALSE;
+    unsigned int nArea = pCampaign->m_oidActiveArea.GetIndex();
+    for (unsigned int i = 0; i < pCampaign->GetTotalListSize(nArea, OBJECT_TYPE_TRIGGER); i++)
+    {
+        CTrigger* pTrigger = (CTrigger*)pCampaign->GetTotalGameObject(nArea, OBJECT_TYPE_TRIGGER, i);
+        if (!pTrigger->GetId().GetDeleted() && pTrigger->InTrigger(vPosition))
+        {
+            bInSubArea = TRUE;
+            if (plSubAreas && bAll)
+                plSubAreas->Add(pTrigger->GetId());
+        }
+    }
+    return bInSubArea;
+}
+
+// PC 0x00411860
+BOOL CArea::ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, float fRadius, CPathInfo* pPathInfo, int bCheckLine, Vector* pvSafe, CWalkHitInfo* pHitInfo, int bTestCreatures, int bTestPlaceables, int bTestGrid)
+{
+    float fStep = pPathInfo->m_pCreature->GetPersonalSpace();
+    Vector vCandidate;
+    vCandidate = vPosition + vDirection;
+    CRoom* pRoom = GetRoom(vCandidate, NULL, NULL);
+    if (pRoom)
+    {
+        vCandidate.m_fZ = pRoom->ComputeHeight(vCandidate, FALSE, FALSE);
+        if (TestSafeLocationPoint(vCandidate, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
+        {
+            *pvSafe = vCandidate;
+            return TRUE;
+        }
+    }
+
+    Vector vForward = normalize(Vector(vDirection.m_fX, vDirection.m_fY, 0.0f));
+    Vector vSide(vForward.m_fY, -vForward.GetX(), 0.0f);
+    for (float fDistance = fStep; fDistance < fRadius; fDistance += fStep)
+    {
+        int nSteps = (int)((fDistance + AREA_SAFE_DIRECTION_STEP_ALLOWANCE) / fStep);
+        for (int nSide = -nSteps; nSide <= nSteps; nSide++)
+        {
+            vCandidate = vPosition + vForward * (float)nSteps + vSide * (float)nSide;
+            pRoom = GetRoom(vCandidate, NULL, NULL);
+            if (pRoom)
+            {
+                vCandidate.m_fZ = pRoom->ComputeHeight(vCandidate, FALSE, FALSE);
+                if (TestSafeLocationPoint(vCandidate, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
+                {
+                    *pvSafe = vCandidate;
+                    return TRUE;
+                }
+            }
+        }
+    }
+    return ComputeSafeLocation(vPosition, fRadius, pPathInfo, bCheckLine, pvSafe, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid);
+}
+
+// PC 0x004106B0
+BOOL CArea::ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPathInfo, int bCheckLine, Vector* pvSafe, CWalkHitInfo* pHitInfo, int bTestCreatures, int bTestPlaceables, int bTestGrid)
+{
+    float fStep = pPathInfo->m_pCreature->GetPersonalSpace();
+    CRoomSurfaceMeshHitInfo cHitInfo(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
+    cHitInfo.m_nMaterialMask = 0;
+    Vector vTest = vPosition;
+    CRoom* pRoom = GetRoom(vTest, &cHitInfo, NULL);
+    if (pRoom)
+    {
+        vTest.m_fZ = cHitInfo.m_vHitPosition.m_fZ;
+        if (TestSafeLocationPoint(vTest, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
+        {
+            *pvSafe = vTest;
+            return TRUE;
+        }
+    }
+
+    for (float fDistance = AREA_SAFE_LOCATION_INITIAL_RADIUS; fDistance < fRadius; fDistance += fStep)
+    {
+        float fMinX = vPosition.m_fX - fDistance;
+        float fMaxX = vPosition.m_fX + fDistance;
+        float fMinY = vPosition.m_fY - fDistance;
+        float fMaxY = vPosition.m_fY + fDistance;
+        float fX;
+        float fY;
+        for (fX = fMinX; fX <= fMaxX; fX += fStep)
+        {
+            for (fY = fMinY; fY <= fMaxY; fY += fMaxY - fMinY)
+            {
+                vTest.m_fX = fX;
+                vTest.m_fY = fY;
+                vTest.m_fZ = 0.0f;
+                pRoom = GetRoom(vTest, NULL, NULL);
+                if (pRoom)
+                {
+                    vTest.m_fZ = pRoom->ComputeHeight(vTest, FALSE, FALSE);
+                    if (TestSafeLocationPoint(vTest, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
+                    {
+                        *pvSafe = vTest;
+                        return TRUE;
+                    }
+                }
+            }
+        }
+        for (fX = fMinX; fX <= fMaxX; fX += fMaxX - fMinX)
+        {
+            for (fY = fMinY + fStep; fY <= fMaxY - fStep; fY += fStep)
+            {
+                vTest.m_fX = fX;
+                vTest.m_fY = fY;
+                vTest.m_fZ = 0.0f;
+                pRoom = GetRoom(vTest, NULL, NULL);
+                if (pRoom)
+                {
+                    vTest.m_fZ = pRoom->ComputeHeight(vTest, FALSE, FALSE);
+                    if (TestSafeLocationPoint(vTest, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
+                    {
+                        *pvSafe = vTest;
+                        return TRUE;
+                    }
+                }
+            }
+        }
+    }
+    return FALSE;
+}
+
+// PC 0x00411C00
+BOOL CArea::ResolveSubAreaTransitions(const Vector& vPosition, CExoArrayList<CObjectId>* plExited, CExoArrayList<CObjectId>* plEntered)
+{
+    CExoArrayList<CObjectId> lInside;
+    CExoArrayList<CObjectId> lExited;
+    InSubAreas(vPosition, &lInside, TRUE);
+    lInside.Difference(*plExited, *plEntered);
+    plExited->Difference(lInside, lExited);
+    *plExited = lExited;
+    return plEntered->num > 0 || lExited.num > 0;
+}
+
+// PC 0x00411D70
+BOOL CArea::ResolveSubAreaTransitionsIntersect(const Vector& vFrom, const Vector& vTo, CExoArrayList<CObjectId>* plExited, CExoArrayList<CObjectId>* plEntered)
+{
+    CExoArrayList<CObjectId> lInsideFrom;
+    CExoArrayList<CObjectId> lInsideTo;
+    CExoArrayList<CObjectId> lCrossed;
+    CExoArrayList<CObjectId> lResult;
+    IntersectSubAreas(vFrom, vTo, &lCrossed, TRUE);
+    InSubAreas(vFrom, &lInsideFrom, TRUE);
+    InSubAreas(vTo, &lInsideTo, TRUE);
+    int i;
+    lCrossed.Difference(lInsideFrom, lResult);
+    for (i = 0; i < lResult.num; i++)
+    {
+        plEntered->AddUnique(lResult[i]);
+    }
+    lCrossed.Difference(lInsideTo, lResult);
+    for (i = 0; i < lResult.num; i++)
+    {
+        plExited->AddUnique(lResult[i]);
+    }
+    return plEntered->num > 0 || plExited->num > 0;
+}
+
 // PC 0x0040EEF0
 BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, CObjectId oidIgnore, int bIgnorePlayer, int bIgnoreHenchmen, CObjectId* pBlocker, int bTestOnly, CWalkHitInfo* pHitInfo)
 {
@@ -187,30 +551,6 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
     return TRUE;
 }
 
-// PC 0x0040F550
-CRoom* CArea::GetRoom(const Vector& vPosition, CRoomSurfaceMeshHitInfo* pHitInfo, CRoom* pHint)
-{
-    Vector vTop(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ + AREA_ROOM_PROBE_HEIGHT);
-    Vector vBottom(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ - AREA_ROOM_PROBE_HEIGHT);
-    CRoomSurfaceMeshHitInfo cHitInfo(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
-    cHitInfo.ClearAll(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
-    cHitInfo.m_nMaterialMask = 0;
-    CRoom* pFound = NULL;
-    if (pHitInfo == NULL)
-        pHitInfo = &cHitInfo;
-    for (int nRoom = 0; nRoom < m_nRooms; nRoom++)
-    {
-        if (m_pRooms[nRoom].m_vBoundingBoxMin.m_fX <= vPosition.m_fX && vPosition.m_fX <= m_pRooms[nRoom].m_vBoundingBoxMax.m_fX &&
-                m_pRooms[nRoom].m_vBoundingBoxMin.m_fY <= vPosition.m_fY && vPosition.m_fY <= m_pRooms[nRoom].m_vBoundingBoxMax.m_fY &&
-                &m_pRooms[nRoom] != pHint && m_pRooms[nRoom].CheckAABBAll(vTop, vBottom, *pHitInfo))
-        {
-            pFound = &m_pRooms[nRoom];
-            break;
-        }
-    }
-    return pFound;
-}
-
 // PC 0x0040F770
 BOOL CArea::NoTriggersOnLine(const Vector& vStart, const Vector& vEnd, CObjectId oidIgnore, CWalkHitInfo* pHitInfo)
 {
@@ -248,298 +588,6 @@ BOOL CArea::NoTriggersOnLine(const Vector& vStart, const Vector& vEnd, CObjectId
         }
     }
     return bClear;
-}
-
-// PC 0x0040FAC0
-BOOL CArea::NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalkHitInfo* pHitInfo, int bTestOnly, CObjectId oidIgnore)
-{
-    BOOL bClear = TRUE;
-    float fNearest = AREA_PLACEABLE_MAX_DISTANCE;
-    Vector vOffset;
-    Vector vDirection = vEnd - vStart;
-    float fA = vDirection * vDirection;
-    Vector vLocalMin;
-    Vector vLocalMax;
-    Vector vCenter;
-    Vector vMin;
-    Vector vMax;
-    float fMinHeight;
-    float fMaxHeight;
-    unsigned long nIterator;
-    CGameObject* pObject = GetFirstObject(OBJECT_TYPE_PLACEABLE, nIterator);
-    while (pObject)
-    {
-        CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
-        if (pPlaceable && pPlaceable->GetSurfaceMesh() && pPlaceable->GetId() != oidIgnore)
-        {
-            float fRadius;
-            pPlaceable->GetSurfaceMesh()->GetMeshRadius(fRadius);
-            if (fRadius > 0.000001f)
-            {
-                pPlaceable->GetSurfaceMesh()->GetMeshLocalCenter(vCenter);
-                vCenter += pPlaceable->m_cPositional.m_vPosition;
-                vOffset = vStart - vCenter;
-                float fB = vDirection * vOffset;
-                fRadius = fRadius + fWidth + AREA_PLACEABLE_MARGIN;
-                float fC = vOffset * vOffset - fRadius * fRadius;
-                if (fA != 0.0f ? fB * fB >= fC * fA : fC <= 0.0f)
-                {
-                    pPlaceable->GetSurfaceMesh()->SetWorldPosition(pPlaceable->m_cPositional.m_vPosition);
-                    pPlaceable->GetSurfaceMesh()->SetOrientation(pPlaceable->GetAuroraOrientation());
-                    if (pPlaceable->GetSurfaceMesh()->GetMeshBoundingBoxLocal(vLocalMin, vLocalMax))
-                    {
-                        Matrix mRotation = pPlaceable->GetAuroraOrientation().getmatrix();
-                        GetRotatedAABB(mRotation, vLocalMin, vLocalMax, vMin, vMax);
-                        vMin += pPlaceable->m_cPositional.m_vPosition;
-                        vMax += pPlaceable->m_cPositional.m_vPosition;
-                        if (CapsuleAABBIntersect(vStart, vEnd, fWidth, vMin, vMax))
-                        {
-                            CWalkHitInfo cHitInfo;
-                            if (pHitInfo)
-                            {
-                                cHitInfo.m_nCheckType = pHitInfo->m_nCheckType;
-                                cHitInfo.m_bIgnoreHeight = pHitInfo->m_bIgnoreHeight;
-                            }
-                            fMinHeight = min(vStart.m_fZ, vEnd.m_fZ) - fWidth - AREA_LINE_HEIGHT_MARGIN;
-                            fMaxHeight = max(vStart.m_fZ, vEnd.m_fZ) + fWidth + AREA_LINE_HEIGHT_MARGIN;
-                            if (!pPlaceable->GetSurfaceMesh()->NoNonWalkPolys(vStart, vEnd, fMinHeight, fMaxHeight, fWidth, &cHitInfo))
-                            {
-                                bClear = FALSE;
-                                Vector vHit = cHitInfo.m_vHitPosition;
-                                Vector vDistance = vHit - vStart;
-                                float fDistance = vDistance * vDistance;
-                                if (bTestOnly && pPlaceable->m_bTransparent)
-                                {
-                                    pPlaceable->m_bBlocksLine = TRUE;
-                                }
-                                if (fDistance < fNearest)
-                                {
-                                    fNearest = fDistance;
-                                    if (pHitInfo == NULL)
-                                    {
-                                        return FALSE;
-                                    }
-                                    *pHitInfo = cHitInfo;
-                                    pHitInfo->m_oidBlocker = pPlaceable->GetId().m_nId;
-                                    pHitInfo->m_fHitDistance = fDistance;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        pObject = GetNextObject(OBJECT_TYPE_PLACEABLE, nIterator);
-    }
-    return bClear;
-}
-
-// PC 0x00410080
-float CArea::ComputeHeight(Vector vPosition, int bWalkable, int bDrivable)
-{
-    float fHeight = AREA_HEIGHT_INVALID;
-    CRoomSurfaceMeshHitInfo cRoomHit(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
-    cRoomHit.ClearAll(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
-    CRoom* pRoom = NULL;
-    for (int nRoom = 0; nRoom < m_nRooms && pRoom == NULL; nRoom++)
-    {
-        pRoom = GetRoom(nRoom)->m_pWalkMesh ? GetRoom(nRoom) : NULL;
-    }
-    if (pRoom == NULL)
-        return AREA_HEIGHT_INVALID;
-
-    if (bDrivable)
-        cRoomHit.m_nMaterialMask = pRoom->m_pWalkMesh->GetDrivableMaterialMask();
-    else if (bWalkable)
-        cRoomHit.m_nMaterialMask = pRoom->m_pWalkMesh->GetWalkableMaterialMask();
-    else
-        cRoomHit.m_nMaterialMask = 0;
-
-    pRoom = GetRoom(vPosition, &cRoomHit, NULL);
-    if (pRoom)
-    {
-        if (bDrivable)
-        {
-            if (pRoom->m_pWalkMesh->TriangleIsDrivable(cRoomHit.m_nHitFace))
-                fHeight = cRoomHit.m_vHitPosition.m_fZ;
-        }
-        else if (bWalkable)
-        {
-            if (pRoom->m_pWalkMesh->TriangleIsWalkable(cRoomHit.m_nHitFace))
-                fHeight = cRoomHit.m_vHitPosition.m_fZ;
-        }
-        else
-        {
-            fHeight = cRoomHit.m_vHitPosition.m_fZ;
-        }
-
-        Vector vTop(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ + AREA_ROOM_PROBE_HEIGHT);
-        Vector vBottom(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ - AREA_ROOM_PROBE_HEIGHT);
-        CWalkHitInfo cHitInfo;
-        cHitInfo.m_bIgnoreHeight = FALSE;
-        if (bWalkable)
-            cHitInfo.m_nCheckType = WALKMESH_CHECK_WALKABLE;
-        else
-            cHitInfo.m_nCheckType = bDrivable ? WALKMESH_CHECK_DRIVABLE : WALKMESH_CHECK_ALL;
-        if (!NoPlaceablesOnLine(vTop, vBottom, AREA_HEIGHT_PROBE_WIDTH, &cHitInfo, FALSE, CObjectId::INVALID_OID))
-        {
-            if (cHitInfo.m_vHitPosition.m_fZ > fHeight)
-                fHeight = cHitInfo.m_vHitPosition.m_fZ;
-        }
-    }
-    return fHeight;
-}
-
-// PC 0x00410360
-BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom* pRoom, CWalkHitInfo* pHitInfo, int bTestCreatures, int bTestPlaceables, int bTestGrid)
-{
-    float fRadius = pPathInfo->m_pCreature->GetPersonalSpace();
-    Vector vStart = vPosition;
-    float fMinHeight = vPosition.m_fZ - AREA_SAFE_LOCATION_VERTICAL_RADIUS;
-    Vector vEnd = vPosition;
-    float fArriveDistance = pPathInfo->m_fArriveDistance;
-    float fMaxHeight = fArriveDistance + fMinHeight + AREA_SAFE_LOCATION_VERTICAL_RADIUS;
-    if (vPosition.m_fZ <= AREA_HEIGHT_INVALID)
-        return FALSE;
-    if (pRoom == NULL)
-    {
-        pRoom = GetRoom(vPosition, NULL, NULL);
-        if (pRoom == NULL)
-            return FALSE;
-    }
-
-    int bRoomClear = FALSE;
-    while (!bRoomClear)
-    {
-        CWalkHitInfo cRoomHit;
-        int nCheckType = pHitInfo ? pHitInfo->m_nCheckType : WALKMESH_CHECK_NONE;
-        cRoomHit.m_nCheckType = pHitInfo ? GetOppositeWalkMeshCheck(nCheckType) : WALKMESH_CHECK_NONE;
-        cRoomHit.m_bIgnoreHeight = TRUE;
-        if (!pRoom->NoNonWalkPolysOnRoom(vStart, vEnd, fMinHeight, fMaxHeight, fRadius, &cRoomHit))
-            return FALSE;
-        bRoomClear = TRUE;
-    }
-    if (bTestCreatures)
-    {
-        if (!NoCreaturesOnLine(vStart, vEnd, pPathInfo, pPathInfo->m_pCreature->GetId(), TRUE, FALSE, NULL, FALSE, NULL))
-            return FALSE;
-    }
-    {
-        CWalkHitInfo cHitInfo;
-        int nCheckType = pHitInfo ? pHitInfo->m_nCheckType : WALKMESH_CHECK_NONE;
-        cHitInfo.m_nCheckType = pHitInfo ? GetOppositeWalkMeshCheck(nCheckType) : WALKMESH_CHECK_NONE;
-        cHitInfo.m_bIgnoreHeight = TRUE;
-        if (bTestPlaceables)
-        {
-            if (!NoPlaceablesOnLine(vStart, vEnd, fRadius, &cHitInfo, FALSE, pPathInfo->m_pCreature->GetId()))
-                return FALSE;
-        }
-    }
-
-    if (!bTestGrid)
-        return TRUE;
-    if (pPathInfo->m_pCreature->AsCPlayerCreature() && !pPathInfo->m_pCreature->AsCPlayerCreature()->m_nReserved4828)
-        return TRUE;
-    if (pPathInfo->m_pCreature->AsCCreature() && !pPathInfo->m_pCreature->AsCCreature()->CheckHexGrid())
-        return TRUE;
-    CGrid* pGrid = &g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid;
-    if (pGrid)
-    {
-        int nCell = pGrid->GetCellAtPoint(vPosition.m_fX, vPosition.m_fY, FALSE);
-        if (nCell == -1)
-            return FALSE;
-        unsigned char nCost = pGrid->m_pCosts[nCell];
-        if (nCost == PATH_COST_BLOCKED || nCost == PATH_COST_INVALID)
-            return FALSE;
-    }
-    return TRUE;
-}
-
-// PC 0x004106B0
-BOOL CArea::ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPathInfo, int bCheckLine, Vector* pvSafe, CWalkHitInfo* pHitInfo, int bTestCreatures, int bTestPlaceables, int bTestGrid)
-{
-    float fStep = pPathInfo->m_pCreature->GetPersonalSpace();
-    CRoomSurfaceMeshHitInfo cHitInfo(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
-    cHitInfo.m_nMaterialMask = 0;
-    Vector vTest = vPosition;
-    CRoom* pRoom = GetRoom(vTest, &cHitInfo, NULL);
-    if (pRoom)
-    {
-        vTest.m_fZ = cHitInfo.m_vHitPosition.m_fZ;
-        if (TestSafeLocationPoint(vTest, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
-        {
-            *pvSafe = vTest;
-            return TRUE;
-        }
-    }
-
-    for (float fDistance = AREA_SAFE_LOCATION_INITIAL_RADIUS; fDistance < fRadius; fDistance += fStep)
-    {
-        float fMinX = vPosition.m_fX - fDistance;
-        float fMaxX = vPosition.m_fX + fDistance;
-        float fMinY = vPosition.m_fY - fDistance;
-        float fMaxY = vPosition.m_fY + fDistance;
-        float fX;
-        float fY;
-        for (fX = fMinX; fX <= fMaxX; fX += fStep)
-        {
-            for (fY = fMinY; fY <= fMaxY; fY += fMaxY - fMinY)
-            {
-                vTest.m_fX = fX;
-                vTest.m_fY = fY;
-                vTest.m_fZ = 0.0f;
-                pRoom = GetRoom(vTest, NULL, NULL);
-                if (pRoom)
-                {
-                    vTest.m_fZ = pRoom->ComputeHeight(vTest, FALSE, FALSE);
-                    if (TestSafeLocationPoint(vTest, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
-                    {
-                        *pvSafe = vTest;
-                        return TRUE;
-                    }
-                }
-            }
-        }
-        for (fX = fMinX; fX <= fMaxX; fX += fMaxX - fMinX)
-        {
-            for (fY = fMinY + fStep; fY <= fMaxY - fStep; fY += fStep)
-            {
-                vTest.m_fX = fX;
-                vTest.m_fY = fY;
-                vTest.m_fZ = 0.0f;
-                pRoom = GetRoom(vTest, NULL, NULL);
-                if (pRoom)
-                {
-                    vTest.m_fZ = pRoom->ComputeHeight(vTest, FALSE, FALSE);
-                    if (TestSafeLocationPoint(vTest, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
-                    {
-                        *pvSafe = vTest;
-                        return TRUE;
-                    }
-                }
-            }
-        }
-    }
-    return FALSE;
-}
-
-// PC 0x00410A70
-BOOL CArea::InSubAreas(Vector vPosition, CExoArrayList<CObjectId>* plSubAreas, int bAll)
-{
-    CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    BOOL bInSubArea = FALSE;
-    unsigned int nArea = pCampaign->m_oidActiveArea.GetIndex();
-    for (unsigned int i = 0; i < pCampaign->GetTotalListSize(nArea, OBJECT_TYPE_TRIGGER); i++)
-    {
-        CTrigger* pTrigger = (CTrigger*)pCampaign->GetTotalGameObject(nArea, OBJECT_TYPE_TRIGGER, i);
-        if (!pTrigger->GetId().GetDeleted() && pTrigger->InTrigger(vPosition))
-        {
-            bInSubArea = TRUE;
-            if (plSubAreas && bAll)
-                plSubAreas->Add(pTrigger->GetId());
-        }
-    }
-    return bInSubArea;
 }
 
 // PC 0x00410B60
@@ -729,160 +777,112 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
     return nResult;
 }
 
-// PC 0x00411380
-Vector CArea::ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, float fPersonalSpace, unsigned long oidMover)
+// PC 0x0040FAC0
+BOOL CArea::NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalkHitInfo* pHitInfo, int bTestOnly, CObjectId oidIgnore)
 {
-    CGrid* pGrid = g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid();
-    Vector vDifference = vAwayFrom - vStart;
-    float fOriginalDistance = magnitude(vDifference);
-    vDifference.m_fZ = 0.0f;
-    Vector vDirection = normalize(vDifference);
-    float fBestScore = 0.0f;
-    Vector vBest = vStart;
-    for (int nDirection = 0; nDirection < AWAY_DIRECTION_COUNT; nDirection++)
+    BOOL bClear = TRUE;
+    float fNearest = AREA_PLACEABLE_MAX_DISTANCE;
+    Vector vOffset;
+    Vector vDirection = vEnd - vStart;
+    float fA = vDirection * vDirection;
+    Vector vLocalMin;
+    Vector vLocalMax;
+    Vector vCenter;
+    Vector vMin;
+    Vector vMax;
+    float fMinHeight;
+    float fMaxHeight;
+    unsigned long nIterator;
+    CGameObject* pObject = GetFirstObject(OBJECT_TYPE_PLACEABLE, nIterator);
+    while (pObject)
     {
-        float fAngle = nDirection * AREA_AWAY_ANGLE_STEP;
-        Vector vRotated((float)(cos(fAngle) * vDirection.m_fX + sin(fAngle) * vDirection.m_fY), (float)(cos(fAngle) * vDirection.m_fY - sin(fAngle) * vDirection.m_fX), 0.0f);
-
-        Vector vCandidate = vStart + vRotated * fRange;
-
-        if (magnitude(vAwayFrom - vCandidate) < fRange)
-            vCandidate = vCandidate + vRotated * fRange;
-
-        int nCell = pGrid->GetCellAtPoint(vCandidate.m_fX, vCandidate.m_fY, FALSE);
-        if (nCell == -1 || pGrid->m_pCosts[nCell] == PATH_COST_INVALID || pGrid->m_pCosts[nCell] == PATH_COST_BLOCKED ||
-            TestDirectLine(vStart, vCandidate, fPersonalSpace, AREA_AWAY_LINE_HEIGHT, NULL, oidMover, FALSE) != DIRECT_LINE_CLEAR)
+        CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
+        if (pPlaceable && pPlaceable->GetSurfaceMesh() && pPlaceable->GetId() != oidIgnore)
         {
-            // Come closer until the line is clear
-            BOOL bFound = FALSE;
-            float fFraction = 1.0f;
-            while (fFraction >= AREA_AWAY_MINIMUM_FRACTION)
+            float fRadius;
+            pPlaceable->GetSurfaceMesh()->GetMeshRadius(fRadius);
+            if (fRadius > 0.000001f)
             {
-                if (bFound)
+                pPlaceable->GetSurfaceMesh()->GetMeshLocalCenter(vCenter);
+                vCenter += pPlaceable->m_cPositional.m_vPosition;
+                vOffset = vStart - vCenter;
+                float fB = vDirection * vOffset;
+                fRadius = fRadius + fWidth + AREA_PLACEABLE_MARGIN;
+                float fC = vOffset * vOffset - fRadius * fRadius;
+                if (fA != 0.0f ? fB * fB >= fC * fA : fC <= 0.0f)
                 {
-                    break;
-                }
-                vCandidate = vStart + (vRotated * fRange) * fFraction;
-                nCell = pGrid->GetCellAtPoint(vCandidate.m_fX, vCandidate.m_fY, FALSE);
-                if (nCell != -1 && pGrid->m_pCosts[nCell] != PATH_COST_INVALID && pGrid->m_pCosts[nCell] != PATH_COST_BLOCKED)
-                {
-                    if (TestDirectLine(vStart, vCandidate, fPersonalSpace, AREA_AWAY_LINE_HEIGHT, NULL, oidMover, FALSE) == DIRECT_LINE_CLEAR)
+                    pPlaceable->GetSurfaceMesh()->SetWorldPosition(pPlaceable->m_cPositional.m_vPosition);
+                    pPlaceable->GetSurfaceMesh()->SetOrientation(pPlaceable->GetAuroraOrientation());
+                    if (pPlaceable->GetSurfaceMesh()->GetMeshBoundingBoxLocal(vLocalMin, vLocalMax))
                     {
-                        bFound = TRUE;
+                        Matrix mRotation = pPlaceable->GetAuroraOrientation().getmatrix();
+                        GetRotatedAABB(mRotation, vLocalMin, vLocalMax, vMin, vMax);
+                        vMin += pPlaceable->m_cPositional.m_vPosition;
+                        vMax += pPlaceable->m_cPositional.m_vPosition;
+                        if (CapsuleAABBIntersect(vStart, vEnd, fWidth, vMin, vMax))
+                        {
+                            CWalkHitInfo cHitInfo;
+                            if (pHitInfo)
+                            {
+                                cHitInfo.m_nCheckType = pHitInfo->m_nCheckType;
+                                cHitInfo.m_bIgnoreHeight = pHitInfo->m_bIgnoreHeight;
+                            }
+                            fMinHeight = min(vStart.m_fZ, vEnd.m_fZ) - fWidth - AREA_LINE_HEIGHT_MARGIN;
+                            fMaxHeight = max(vStart.m_fZ, vEnd.m_fZ) + fWidth + AREA_LINE_HEIGHT_MARGIN;
+                            if (!pPlaceable->GetSurfaceMesh()->NoNonWalkPolys(vStart, vEnd, fMinHeight, fMaxHeight, fWidth, &cHitInfo))
+                            {
+                                bClear = FALSE;
+                                Vector vHit = cHitInfo.m_vHitPosition;
+                                Vector vDistance = vHit - vStart;
+                                float fDistance = vDistance * vDistance;
+                                if (bTestOnly && pPlaceable->m_bTransparent)
+                                {
+                                    pPlaceable->m_bBlocksLine = TRUE;
+                                }
+                                if (fDistance < fNearest)
+                                {
+                                    fNearest = fDistance;
+                                    if (pHitInfo == NULL)
+                                    {
+                                        return FALSE;
+                                    }
+                                    *pHitInfo = cHitInfo;
+                                    pHitInfo->m_oidBlocker = pPlaceable->GetId().m_nId;
+                                    pHitInfo->m_fHitDistance = fDistance;
+                                }
+                            }
+                        }
                     }
                 }
-                fFraction *= 0.5f;
-            }
-            if (bFound != TRUE)
-            {
-                continue;
-            }
-            if (!(magnitude(vAwayFrom - vCandidate) >= fOriginalDistance))
-            {
-                continue;
             }
         }
-
-        float fScore = magnitude(vCandidate - vAwayFrom);
-        if (nDirection == 4)
-        {
-            fScore *= AREA_AWAY_REVERSE_WEIGHT;
-        }
-        else if (nDirection == 3 || nDirection == 5)
-        {
-            fScore *= AREA_AWAY_REVERSE_DIAGONAL_WEIGHT;
-        }
-        else if (nDirection == 2 || nDirection == 6)
-        {
-            fScore *= AREA_AWAY_SIDE_WEIGHT;
-        }
-        else if (nDirection == 1 || nDirection == 7)
-        {
-            fScore *= AREA_AWAY_FORWARD_DIAGONAL_WEIGHT;
-        }
-        if (fScore >= fBestScore)
-        {
-            fBestScore = fScore;
-            vBest = vCandidate;
-        }
+        pObject = GetNextObject(OBJECT_TYPE_PLACEABLE, nIterator);
     }
-    return vBest;
+    return bClear;
 }
 
-// PC 0x00411860
-BOOL CArea::ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, float fRadius, CPathInfo* pPathInfo, int bCheckLine, Vector* pvSafe, CWalkHitInfo* pHitInfo, int bTestCreatures, int bTestPlaceables, int bTestGrid)
+// PC 0x0040F550
+CRoom* CArea::GetRoom(const Vector& vPosition, CRoomSurfaceMeshHitInfo* pHitInfo, CRoom* pHint)
 {
-    float fStep = pPathInfo->m_pCreature->GetPersonalSpace();
-    Vector vCandidate;
-    vCandidate = vPosition + vDirection;
-    CRoom* pRoom = GetRoom(vCandidate, NULL, NULL);
-    if (pRoom)
+    Vector vTop(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ + AREA_ROOM_PROBE_HEIGHT);
+    Vector vBottom(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ - AREA_ROOM_PROBE_HEIGHT);
+    CRoomSurfaceMeshHitInfo cHitInfo(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
+    cHitInfo.ClearAll(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
+    cHitInfo.m_nMaterialMask = 0;
+    CRoom* pFound = NULL;
+    if (pHitInfo == NULL)
+        pHitInfo = &cHitInfo;
+    for (int nRoom = 0; nRoom < m_nRooms; nRoom++)
     {
-        vCandidate.m_fZ = pRoom->ComputeHeight(vCandidate, FALSE, FALSE);
-        if (TestSafeLocationPoint(vCandidate, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
+        if (m_pRooms[nRoom].m_vBoundingBoxMin.m_fX <= vPosition.m_fX && vPosition.m_fX <= m_pRooms[nRoom].m_vBoundingBoxMax.m_fX &&
+                m_pRooms[nRoom].m_vBoundingBoxMin.m_fY <= vPosition.m_fY && vPosition.m_fY <= m_pRooms[nRoom].m_vBoundingBoxMax.m_fY &&
+                &m_pRooms[nRoom] != pHint && m_pRooms[nRoom].CheckAABBAll(vTop, vBottom, *pHitInfo))
         {
-            *pvSafe = vCandidate;
-            return TRUE;
+            pFound = &m_pRooms[nRoom];
+            break;
         }
     }
-
-    Vector vForward = normalize(Vector(vDirection.m_fX, vDirection.m_fY, 0.0f));
-    Vector vSide(vForward.m_fY, -vForward.GetX(), 0.0f);
-    for (float fDistance = fStep; fDistance < fRadius; fDistance += fStep)
-    {
-        int nSteps = (int)((fDistance + AREA_SAFE_DIRECTION_STEP_ALLOWANCE) / fStep);
-        for (int nSide = -nSteps; nSide <= nSteps; nSide++)
-        {
-            vCandidate = vPosition + vForward * (float)nSteps + vSide * (float)nSide;
-            pRoom = GetRoom(vCandidate, NULL, NULL);
-            if (pRoom)
-            {
-                vCandidate.m_fZ = pRoom->ComputeHeight(vCandidate, FALSE, FALSE);
-                if (TestSafeLocationPoint(vCandidate, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
-                {
-                    *pvSafe = vCandidate;
-                    return TRUE;
-                }
-            }
-        }
-    }
-    return ComputeSafeLocation(vPosition, fRadius, pPathInfo, bCheckLine, pvSafe, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid);
-}
-
-// PC 0x00411C00
-BOOL CArea::ResolveSubAreaTransitions(const Vector& vPosition, CExoArrayList<CObjectId>* plExited, CExoArrayList<CObjectId>* plEntered)
-{
-    CExoArrayList<CObjectId> lInside;
-    CExoArrayList<CObjectId> lExited;
-    InSubAreas(vPosition, &lInside, TRUE);
-    lInside.Difference(*plExited, *plEntered);
-    plExited->Difference(lInside, lExited);
-    *plExited = lExited;
-    return plEntered->num > 0 || lExited.num > 0;
-}
-
-// PC 0x00411D70
-BOOL CArea::ResolveSubAreaTransitionsIntersect(const Vector& vFrom, const Vector& vTo, CExoArrayList<CObjectId>* plExited, CExoArrayList<CObjectId>* plEntered)
-{
-    CExoArrayList<CObjectId> lInsideFrom;
-    CExoArrayList<CObjectId> lInsideTo;
-    CExoArrayList<CObjectId> lCrossed;
-    CExoArrayList<CObjectId> lResult;
-    IntersectSubAreas(vFrom, vTo, &lCrossed, TRUE);
-    InSubAreas(vFrom, &lInsideFrom, TRUE);
-    InSubAreas(vTo, &lInsideTo, TRUE);
-    int i;
-    lCrossed.Difference(lInsideFrom, lResult);
-    for (i = 0; i < lResult.num; i++)
-    {
-        plEntered->AddUnique(lResult[i]);
-    }
-    lCrossed.Difference(lInsideTo, lResult);
-    for (i = 0; i < lResult.num; i++)
-    {
-        plExited->AddUnique(lResult[i]);
-    }
-    return plEntered->num > 0 || plExited->num > 0;
+    return pFound;
 }
 
 #pragma optimize("s", on)

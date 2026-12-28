@@ -44,6 +44,7 @@ extern CExoString g_strArtOverrideINI;
 extern CAurScene* g_pScene;
 int g_bOverrideStartPosition = FALSE;
 Vector g_vPlayerStartPosition;
+
 // The trace of the area loading steps (empty in this build)
 static void AreaTrace(const char* szAreaName)
 {
@@ -124,38 +125,6 @@ void CArea::DeactivateArea()
     m_pTreasureTable = NULL;
 }
 
-// PC 0x004AE330
-void CArea::DeallocFogOfWar()
-{
-    if (m_ppFogOfWar)
-    {
-        for (int nRow = 0; nRow < m_nFogOfWarHeight; nRow++)
-        {
-            delete[] m_ppFogOfWar[nRow];
-        }
-        delete[] m_ppFogOfWar;
-        m_ppFogOfWar = NULL;
-    }
-}
-
-// PC 0x004AD3A0
-void CArea::DeactivateObjects(unsigned long nObjectType, int bKeepActive)
-{
-    CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    unsigned long nArea = m_oidSelf.GetArea();
-    unsigned long nObject;
-    unsigned long nObjects = pCampaign->GetListSize(nArea, nObjectType, TRUE);
-    for (nObject = 0; nObject < nObjects; nObject++)
-    {
-        pCampaign->GetGameObject(nArea, nObjectType, nObject, TRUE)->Deactivate(bKeepActive);
-    }
-    nObjects = pCampaign->GetListSize(nArea, nObjectType, FALSE);
-    for (nObject = 0; nObject < nObjects; nObject++)
-    {
-        pCampaign->GetGameObject(nArea, nObjectType, nObject, FALSE)->Deactivate(bKeepActive);
-    }
-}
-
 // PC 0x004B51C0
 void CArea::ActivateArea(CAurScene* pScene, const CExoString& sWaypoint)
 {
@@ -201,6 +170,100 @@ void CArea::ActivateArea(CAurScene* pScene, const CExoString& sWaypoint)
 
         g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("---Done Activating Area (%s)---\n", m_sTag.CStr());
     }
+}
+
+// PC 0x004B2DC0
+void CArea::ActivateAreaObjects(CAurScene* pScene, const CExoString& sWaypoint)
+{
+    if (g_bArtistOverride)
+    {
+        DeactivateObjects(OBJECT_TYPE_TRIGGER, FALSE);
+        DeactivateObjects(OBJECT_TYPE_PROJECTILE, FALSE);
+        DeactivateObjects(OBJECT_TYPE_PLACEABLE, FALSE);
+        DeactivateObjects(OBJECT_TYPE_WAYPOINT, FALSE);
+        DeactivateObjects(OBJECT_TYPE_SOUND, FALSE);
+        DeactivateObjects(OBJECT_TYPE_CROWD, FALSE);
+        DeactivateObjects(OBJECT_TYPE_STORE, FALSE);
+        DeactivateObjects(OBJECT_TYPE_CAMERAWAYPOINT, FALSE);
+        DeactivateObjects(OBJECT_TYPE_CREATURE, FALSE);
+    }
+    else
+    {
+        ActivateObjects(OBJECT_TYPE_TRIGGER, TRUE);
+        LOADING_SCREEN_STEP();
+        ActivateObjects(OBJECT_TYPE_PROJECTILE, TRUE);
+        LOADING_SCREEN_STEP();
+        ActivateObjects(OBJECT_TYPE_PLACEABLE, TRUE);
+        LOADING_SCREEN_STEP();
+        ActivateObjects(OBJECT_TYPE_WAYPOINT, TRUE);
+        LOADING_SCREEN_STEP();
+        ActivateObjects(OBJECT_TYPE_SOUND, TRUE);
+        LOADING_SCREEN_STEP();
+        ActivateObjects(OBJECT_TYPE_CROWD, TRUE);
+        LOADING_SCREEN_STEP();
+        ActivateObjects(OBJECT_TYPE_STORE, TRUE);
+        LOADING_SCREEN_STEP();
+        ActivateObjects(OBJECT_TYPE_CAMERAWAYPOINT, TRUE);
+        LOADING_SCREEN_STEP();
+        ActivateObjects(OBJECT_TYPE_CREATURE, TRUE);
+        LOADING_SCREEN_STEP();
+    }
+
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    pPlayer->Activate(sWaypoint);
+    g_pAppBase->GetCampaign()->AddObjectToTagLookup(pPlayer->GetTag(), pPlayer->GetId().GetId(), TRUE);
+    g_pAppBase->GetCampaign()->AddObjectToTagLookup(m_sTag, m_oidSelf.GetId(), TRUE);
+    InitFogOfWar();
+    m_pAreaAmbients = new CAreaAmbients(this);
+    LOADING_SCREEN_STEP();
+
+    Sleep(0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_COMBAT_HEALTH, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_PLAYER_STATUS, 0);
+    g_pAppBase->GetGuiManager()->NewCombatStyleSelector();
+    g_pAppBase->GetGuiManager()->NewCurrentSelectedObject();
+    g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH)->SetVisible(TRUE);
+    if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN, 0);
+    }
+    g_pExoSound->SetListenerVolume(0.9f);
+
+    CExoString sPath;
+    sPath.Format("HD0:\\Data\\%s\\", m_cResRef.GetResRefStr());
+    g_pExoResMan->m_sResourceImagePath = sPath;
+    LOADING_SCREEN_STEP();
+
+    g_pExoSound->ActivateWaveBank("FOOTSTEPS", TRUE);
+    g_pExoSound->ActivateSoundBank("FOOTSTEPS", TRUE);
+    g_pExoSound->ActivateWaveBank("BODYFALLS", TRUE);
+    g_pExoSound->ActivateSoundBank("BODYFALLS", TRUE);
+    g_pExoSound->ActivateWaveBank("AMBIENTCREATURE", TRUE);
+    g_pExoSound->ActivateSoundBank("AMBIENTCREATURE", TRUE);
+
+    // The banks of the areas with their own creatures
+    CExoString sTag = m_sTag;
+    if (sTag == "j04_scholar" || sTag == "j05_throne")
+    {
+        g_pExoSound->ActivateWaveBank("J05PLCE", TRUE);
+        g_pExoSound->ActivateSoundBank("J05PLCE", TRUE);
+    }
+    else if (sTag == "j04_arena_silv")
+    {
+        g_pExoSound->ActivateWaveBank("J04ARENABRNZ", TRUE);
+        g_pExoSound->ActivateSoundBank("J04ARENABRNZ", TRUE);
+    }
+    else if (sTag == "j04_lotus" || sTag == "j06_outercourt")
+    {
+        g_pExoSound->ActivateWaveBank("J04NECRP", TRUE);
+        g_pExoSound->ActivateSoundBank("J04NECRP", TRUE);
+    }
+    else if (sTag == "j04_necropolis")
+    {
+        g_pExoSound->ActivateWaveBank("J04LOTUS", TRUE);
+        g_pExoSound->ActivateSoundBank("J04LOTUS", TRUE);
+    }
+    LOADING_SCREEN_STEP();
 }
 
 // PC 0x004ACF30
@@ -277,6 +340,132 @@ void CArea::LoadGlobalPerformanceSettings(const CExoString& sAreaTag)
     CAurRenderOptions::SetCharacterFadeDistance(fFadeNear, fFadeFar);
 }
 
+// PC 0x004AD2D0
+BOOL CArea::LoadHexGrid()
+{
+    CRes cRes;
+    BOOL bLoaded;
+    g_pExoResMan->SetResObject(m_cResRef, RESTYPE_HEX, &cRes);
+    char* pData = (char*)cRes.Demand();
+    if (pData && (int)cRes.GetSize() > 0)
+    {
+        CHexGridParser cParser;
+        bLoaded = cParser.LoadHexGrid(&m_cGrid, pData, pData + cRes.GetSize());
+    }
+    else
+    {
+        bLoaded = FALSE;
+    }
+    cRes.Release();
+    g_pExoResMan->ReleaseResObject(&cRes);
+    return bLoaded;
+}
+
+// PC 0x004AF6A0
+void CArea::ActivateObjects(unsigned long nObjectType, int bSleep)
+{
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    unsigned long nArea = m_oidSelf.GetArea();
+    unsigned long nObject;
+    unsigned long nObjects = pCampaign->GetListSize(nArea, nObjectType, TRUE);
+    for (nObject = 0; nObject < nObjects; nObject++)
+    {
+        CGameObject* pObject = pCampaign->GetGameObject(nArea, nObjectType, nObject, TRUE);
+        if (pObject->GetId().GetDeleted())
+        {
+            continue;
+        }
+        g_pAppBase->GetCampaign()->AddObjectToTagLookup(pObject->GetTag(), pObject->GetId().GetId(), nObjects - nObject);
+        if (pObject->AsCCreature())
+        {
+            if (!pObject->AsCCreature()->GetSoundSet().IsEmpty())
+            {
+                pObject->GetCGameObject_SoundSource()->SetSoundSet(pObject->AsCCreature()->GetSoundSet());
+            }
+            else
+            {
+                CExoString sSoundSet;
+                g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(pObject->AsCCreature()->GetAppearanceType(), "DefaultSoundSet", &sSoundSet);
+                pObject->AsCCreature()->SoundSource_SetSoundSet(sSoundSet);
+            }
+        }
+        if (pObject->IsUpdateable())
+        {
+            pObject->Activate();
+            if (bSleep)
+            {
+                Sleep(10);
+            }
+        }
+    }
+    nObjects = pCampaign->GetListSize(nArea, nObjectType, FALSE);
+    for (nObject = 0; nObject < nObjects; nObject++)
+    {
+        CGameObject* pObject = pCampaign->GetGameObject(nArea, nObjectType, nObject, FALSE);
+        if (pObject->GetId().GetDeleted())
+        {
+            continue;
+        }
+        g_pAppBase->GetCampaign()->AddObjectToTagLookup(pObject->GetTag(), pObject->GetId().GetId(), nObjects - nObject);
+        if (pObject->IsUpdateable())
+        {
+            pObject->Activate();
+            if (bSleep)
+            {
+                Sleep(10);
+            }
+        }
+    }
+}
+
+// PC 0x004AD3A0
+void CArea::DeactivateObjects(unsigned long nObjectType, int bKeepActive)
+{
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    unsigned long nArea = m_oidSelf.GetArea();
+    unsigned long nObject;
+    unsigned long nObjects = pCampaign->GetListSize(nArea, nObjectType, TRUE);
+    for (nObject = 0; nObject < nObjects; nObject++)
+    {
+        pCampaign->GetGameObject(nArea, nObjectType, nObject, TRUE)->Deactivate(bKeepActive);
+    }
+    nObjects = pCampaign->GetListSize(nArea, nObjectType, FALSE);
+    for (nObject = 0; nObject < nObjects; nObject++)
+    {
+        pCampaign->GetGameObject(nArea, nObjectType, nObject, FALSE)->Deactivate(bKeepActive);
+    }
+}
+
+// PC 0x004AF980
+void CArea::ShowAllGroundPiles(int bShow)
+{
+    int nGroundPiles = m_lGroundPiles.num;
+    for (int nGroundPile = 0; nGroundPile < nGroundPiles; nGroundPile++)
+    {
+        if (bShow)
+        {
+            m_lGroundPiles[nGroundPile]->UnHide();
+        }
+        else
+        {
+            m_lGroundPiles[nGroundPile]->Hide();
+        }
+    }
+}
+
+// PC 0x004AD450
+void CArea::UnloadRooms()
+{
+    Scene* pScene = (Scene*)m_pScene;
+    if (pScene)
+    {
+        for (int nRoom = 0; nRoom < m_nRooms; nRoom++)
+        {
+            pScene->UnloadRoom(m_pRooms[nRoom].GetAuroraRoom());
+        }
+    }
+}
+
 //
 //
 //
@@ -879,196 +1068,7 @@ void CArea::LoadGlobalPerformanceSettings(const CExoString& sAreaTag)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x004B3610
 void CArea::LoadRooms(const CResRef& cLayout)
 {
@@ -1195,258 +1195,6 @@ void CArea::LoadRooms(const CResRef& cLayout)
     pLayout->UnloadLayout();
     delete pLayout;
 }
-//
-//
-//
-//
-// PC 0x004AD2D0
-BOOL CArea::LoadHexGrid()
-{
-    CRes cRes;
-    BOOL bLoaded;
-    g_pExoResMan->SetResObject(m_cResRef, RESTYPE_HEX, &cRes);
-    char* pData = (char*)cRes.Demand();
-    if (pData && (int)cRes.GetSize() > 0)
-    {
-        CHexGridParser cParser;
-        bLoaded = cParser.LoadHexGrid(&m_cGrid, pData, pData + cRes.GetSize());
-    }
-    else
-    {
-        bLoaded = FALSE;
-    }
-    cRes.Release();
-    g_pExoResMan->ReleaseResObject(&cRes);
-    return bLoaded;
-}
-// PC 0x004B2DC0
-void CArea::ActivateAreaObjects(CAurScene* pScene, const CExoString& sWaypoint)
-{
-    if (g_bArtistOverride)
-    {
-        DeactivateObjects(OBJECT_TYPE_TRIGGER, FALSE);
-        DeactivateObjects(OBJECT_TYPE_PROJECTILE, FALSE);
-        DeactivateObjects(OBJECT_TYPE_PLACEABLE, FALSE);
-        DeactivateObjects(OBJECT_TYPE_WAYPOINT, FALSE);
-        DeactivateObjects(OBJECT_TYPE_SOUND, FALSE);
-        DeactivateObjects(OBJECT_TYPE_CROWD, FALSE);
-        DeactivateObjects(OBJECT_TYPE_STORE, FALSE);
-        DeactivateObjects(OBJECT_TYPE_CAMERAWAYPOINT, FALSE);
-        DeactivateObjects(OBJECT_TYPE_CREATURE, FALSE);
-    }
-    else
-    {
-        ActivateObjects(OBJECT_TYPE_TRIGGER, TRUE);
-        LOADING_SCREEN_STEP();
-        ActivateObjects(OBJECT_TYPE_PROJECTILE, TRUE);
-        LOADING_SCREEN_STEP();
-        ActivateObjects(OBJECT_TYPE_PLACEABLE, TRUE);
-        LOADING_SCREEN_STEP();
-        ActivateObjects(OBJECT_TYPE_WAYPOINT, TRUE);
-        LOADING_SCREEN_STEP();
-        ActivateObjects(OBJECT_TYPE_SOUND, TRUE);
-        LOADING_SCREEN_STEP();
-        ActivateObjects(OBJECT_TYPE_CROWD, TRUE);
-        LOADING_SCREEN_STEP();
-        ActivateObjects(OBJECT_TYPE_STORE, TRUE);
-        LOADING_SCREEN_STEP();
-        ActivateObjects(OBJECT_TYPE_CAMERAWAYPOINT, TRUE);
-        LOADING_SCREEN_STEP();
-        ActivateObjects(OBJECT_TYPE_CREATURE, TRUE);
-        LOADING_SCREEN_STEP();
-    }
-
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    pPlayer->Activate(sWaypoint);
-    g_pAppBase->GetCampaign()->AddObjectToTagLookup(pPlayer->GetTag(), pPlayer->GetId().GetId(), TRUE);
-    g_pAppBase->GetCampaign()->AddObjectToTagLookup(m_sTag, m_oidSelf.GetId(), TRUE);
-    InitFogOfWar();
-    m_pAreaAmbients = new CAreaAmbients(this);
-    LOADING_SCREEN_STEP();
-
-    Sleep(0);
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_COMBAT_HEALTH, 0);
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_PLAYER_STATUS, 0);
-    g_pAppBase->GetGuiManager()->NewCombatStyleSelector();
-    g_pAppBase->GetGuiManager()->NewCurrentSelectedObject();
-    g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH)->SetVisible(TRUE);
-    if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN, 0);
-    }
-    g_pExoSound->SetListenerVolume(0.9f);
-
-    CExoString sPath;
-    sPath.Format("HD0:\\Data\\%s\\", m_cResRef.GetResRefStr());
-    g_pExoResMan->m_sResourceImagePath = sPath;
-    LOADING_SCREEN_STEP();
-
-    g_pExoSound->ActivateWaveBank("FOOTSTEPS", TRUE);
-    g_pExoSound->ActivateSoundBank("FOOTSTEPS", TRUE);
-    g_pExoSound->ActivateWaveBank("BODYFALLS", TRUE);
-    g_pExoSound->ActivateSoundBank("BODYFALLS", TRUE);
-    g_pExoSound->ActivateWaveBank("AMBIENTCREATURE", TRUE);
-    g_pExoSound->ActivateSoundBank("AMBIENTCREATURE", TRUE);
-
-    // The banks of the areas with their own creatures
-    CExoString sTag = m_sTag;
-    if (sTag == "j04_scholar" || sTag == "j05_throne")
-    {
-        g_pExoSound->ActivateWaveBank("J05PLCE", TRUE);
-        g_pExoSound->ActivateSoundBank("J05PLCE", TRUE);
-    }
-    else if (sTag == "j04_arena_silv")
-    {
-        g_pExoSound->ActivateWaveBank("J04ARENABRNZ", TRUE);
-        g_pExoSound->ActivateSoundBank("J04ARENABRNZ", TRUE);
-    }
-    else if (sTag == "j04_lotus" || sTag == "j06_outercourt")
-    {
-        g_pExoSound->ActivateWaveBank("J04NECRP", TRUE);
-        g_pExoSound->ActivateSoundBank("J04NECRP", TRUE);
-    }
-    else if (sTag == "j04_necropolis")
-    {
-        g_pExoSound->ActivateWaveBank("J04LOTUS", TRUE);
-        g_pExoSound->ActivateSoundBank("J04LOTUS", TRUE);
-    }
-    LOADING_SCREEN_STEP();
-}
-
-// PC 0x004AF6A0
-void CArea::ActivateObjects(unsigned long nObjectType, int bSleep)
-{
-    CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    unsigned long nArea = m_oidSelf.GetArea();
-    unsigned long nObject;
-    unsigned long nObjects = pCampaign->GetListSize(nArea, nObjectType, TRUE);
-    for (nObject = 0; nObject < nObjects; nObject++)
-    {
-        CGameObject* pObject = pCampaign->GetGameObject(nArea, nObjectType, nObject, TRUE);
-        if (pObject->GetId().GetDeleted())
-        {
-            continue;
-        }
-        g_pAppBase->GetCampaign()->AddObjectToTagLookup(pObject->GetTag(), pObject->GetId().GetId(), nObjects - nObject);
-        if (pObject->AsCCreature())
-        {
-            if (!pObject->AsCCreature()->GetSoundSet().IsEmpty())
-            {
-                pObject->GetCGameObject_SoundSource()->SetSoundSet(pObject->AsCCreature()->GetSoundSet());
-            }
-            else
-            {
-                CExoString sSoundSet;
-                g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(pObject->AsCCreature()->GetAppearanceType(), "DefaultSoundSet", &sSoundSet);
-                pObject->AsCCreature()->SoundSource_SetSoundSet(sSoundSet);
-            }
-        }
-        if (pObject->IsUpdateable())
-        {
-            pObject->Activate();
-            if (bSleep)
-            {
-                Sleep(10);
-            }
-        }
-    }
-    nObjects = pCampaign->GetListSize(nArea, nObjectType, FALSE);
-    for (nObject = 0; nObject < nObjects; nObject++)
-    {
-        CGameObject* pObject = pCampaign->GetGameObject(nArea, nObjectType, nObject, FALSE);
-        if (pObject->GetId().GetDeleted())
-        {
-            continue;
-        }
-        g_pAppBase->GetCampaign()->AddObjectToTagLookup(pObject->GetTag(), pObject->GetId().GetId(), nObjects - nObject);
-        if (pObject->IsUpdateable())
-        {
-            pObject->Activate();
-            if (bSleep)
-            {
-                Sleep(10);
-            }
-        }
-    }
-}
-
-// PC 0x004B2120
-void CArea::InitFogOfWar()
-{
-    int nRow = 0;
-    m_fWorldBottom = 0.0f;
-    m_fWorldLeft = 0.0f;
-    m_fFogOfWarScaleX = 0.0f;
-    m_fFogOfWarScaleY = 0.0f;
-    float fTop = 0.0f;
-    float fRight = 0.0f;
-    C2DA* pWorldMapInfo = g_pRules->Get2DArrays()->GetWorldMapTable();
-    CExoString sAreaTag = g_pAppBase->GetCampaign()->GetActiveArea()->GetTag();
-    CExoString sTag;
-    for (nRow = 0; nRow < pWorldMapInfo->GetNumRows(); nRow++)
-    {
-        BOOL bTag = pWorldMapInfo->GetCExoStringEntry(nRow, "Tag", &sTag);
-        if (bTag && sTag.CompareNoCase(sAreaTag))
-        {
-            pWorldMapInfo->GetFLOATEntry(nRow, "Top", &fTop);
-            pWorldMapInfo->GetFLOATEntry(nRow, "Bottom", &m_fWorldBottom);
-            pWorldMapInfo->GetFLOATEntry(nRow, "Right", &fRight);
-            pWorldMapInfo->GetFLOATEntry(nRow, "Left", &m_fWorldLeft);
-            break;
-        }
-    }
-    float fWidth = (float)fabs(m_fWorldLeft - fRight);
-    m_fWorldWidth = fWidth;
-    float fHeight = (float)fabs(fTop - m_fWorldBottom);
-    m_fWorldHeight = fHeight;
-    if (fWidth == 0.0f || fHeight == 0.0f)
-    {
-        m_ppFogOfWar = NULL;
-        return;
-    }
-    m_fFogOfWarScaleX = FOG_OF_WAR_MAP_WIDTH / fWidth;
-    m_fFogOfWarScaleY = FOG_OF_WAR_MAP_HEIGHT / fHeight;
-    if (!m_nFogOfWarWidth || !m_nFogOfWarHeight)
-    {
-        m_nFogOfWarHeight = (int)ceil(fHeight);
-        m_nFogOfWarWidth = (int)ceil(m_fWorldWidth);
-        AllocFogOfWar();
-    }
-    m_nFogOfWarDirtyLeft = 0;
-    m_nFogOfWarDirtyTop = 0;
-    m_nFogOfWarDirtyRight = m_nFogOfWarWidth;
-    m_nFogOfWarDirtyBottom = m_nFogOfWarHeight;
-}
-
-// PC 0x004AF980
-void CArea::ShowAllGroundPiles(int bShow)
-{
-    int nGroundPiles = m_lGroundPiles.num;
-    for (int nGroundPile = 0; nGroundPile < nGroundPiles; nGroundPile++)
-    {
-        if (bShow)
-        {
-            m_lGroundPiles[nGroundPile]->UnHide();
-        }
-        else
-        {
-            m_lGroundPiles[nGroundPile]->Hide();
-        }
-    }
-}
-
-// PC 0x004AD450
-void CArea::UnloadRooms()
-{
-    Scene* pScene = (Scene*)m_pScene;
-    if (pScene)
-    {
-        for (int nRoom = 0; nRoom < m_nRooms; nRoom++)
-        {
-            pScene->UnloadRoom(m_pRooms[nRoom].GetAuroraRoom());
-        }
-    }
-}
 
 // PC 0x004AD500
 BOOL CArea::ClearLineOfSight(const Vector& vStart, const Vector& vEnd, Vector* pvHit)
@@ -1473,7 +1221,6 @@ BOOL CArea::ClearLineOfSight(const Vector& vStart, const Vector& vEnd, Vector* p
     }
     return bClear;
 }
-//
 
 // PC 0x004AD620
 int CArea::GetRoomIndex(const Vector& vPosition)
@@ -1519,6 +1266,259 @@ int CArea::GetRoomIndex(const Vector& vPosition)
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x004B3F20
 BOOL CArea::Load(CResGFF* pRes, CResStruct* pStruct, const CExoString& sAreaTag)
 {
@@ -1623,33 +1623,6 @@ BOOL CArea::Load(CResGFF* pRes, CResStruct* pStruct, const CExoString& sAreaTag)
     AreaTrace(sAreaTag.CStr());
     return TRUE;
 }
-// PC 0x004B2950
-void CArea::LoadFogOfWar(CResStruct* pStruct, CResGFF* pRes)
-{
-    int bSuccess = FALSE;
-    m_ppFogOfWar = NULL;
-    m_nFogOfWarWidth = pRes->ReadFieldINT(pStruct, "FogOfWarW", bSuccess, 0);
-    m_nFogOfWarHeight = pRes->ReadFieldINT(pStruct, "FogOfWarH", bSuccess, 0);
-    if (m_nFogOfWarWidth && m_nFogOfWarHeight)
-    {
-        AllocFogOfWar();
-        int nLongs = (int)ceil((double)(m_nFogOfWarWidth / 32.0f));
-        unsigned long* pFogOfWar = new unsigned long[nLongs * m_nFogOfWarHeight];
-        pRes->ReadFieldVOID(pStruct, pFogOfWar, nLongs * m_nFogOfWarHeight * sizeof(unsigned long), "FogOfWar", bSuccess, NULL);
-        for (int nRow = 0; nRow < m_nFogOfWarHeight; nRow++)
-        {
-            for (int nLong = 0; nLong < nLongs; nLong++)
-            {
-                m_ppFogOfWar[nRow][nLong] = pFogOfWar[nRow * nLongs + nLong];
-            }
-        }
-        delete[] pFogOfWar;
-    }
-    m_nFogOfWarDirtyLeft = 0;
-    m_nFogOfWarDirtyTop = 0;
-    m_nFogOfWarDirtyRight = m_nFogOfWarWidth;
-    m_nFogOfWarDirtyBottom = m_nFogOfWarHeight;
-}
 
 //
 //
@@ -1666,6 +1639,33 @@ void CArea::LoadFogOfWar(CResStruct* pStruct, CResGFF* pRes)
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x004B45D0
 BOOL CArea::Save(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -1800,68 +1800,7 @@ BOOL CArea::Save(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldWORD(pStruct, m_nMusicOverride, "OverrideMusic");
     return TRUE;
 }
-// PC 0x004AFD90
-BOOL CArea::SaveObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, unsigned long nObjectType)
-{
-    CResList cStaticList;
-    CResList cDynamicList;
-    CResStruct cListStruct;
-    if (!pRes->AddStructToStruct(&cListStruct, pStruct, szList, 0))
-    {
-        return FALSE;
-    }
-    if (!pRes->AddList(&cStaticList, &cListStruct, "StaticList"))
-    {
-        return FALSE;
-    }
-    if (!pRes->AddList(&cDynamicList, &cListStruct, "DynamicList"))
-    {
-        return FALSE;
-    }
 
-    CResStruct cElement;
-    unsigned long nObject;
-    for (nObject = 0; nObject < g_pAppBase->GetCampaign()->GetListSize(m_oidSelf.GetArea(), nObjectType, TRUE); nObject++)
-    {
-        if (!pRes->AddListElement(&cElement, &cStaticList, 0))
-        {
-            return FALSE;
-        }
-        CObjectId oidObject;
-        oidObject.Set(m_oidSelf.GetIndex(), nObjectType, nObject, FALSE, TRUE, 1);
-        if (g_pAppBase->GetCampaign()->GetGameObject(oidObject) == NULL)
-        {
-            oidObject.SetDeleted(TRUE);
-        }
-        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
-        if (pObject == NULL)
-        {
-            return FALSE;
-        }
-        if (!pObject->Save(pRes, &cElement))
-        {
-            return FALSE;
-        }
-    }
-
-    for (nObject = 0; nObject < g_pAppBase->GetCampaign()->GetListSize(m_oidSelf.GetArea(), nObjectType, FALSE); nObject++)
-    {
-        if (!pRes->AddListElement(&cElement, &cDynamicList, 0))
-        {
-            return FALSE;
-        }
-        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidSelf.GetIndex(), nObjectType, nObject, FALSE);
-        if (pObject == NULL)
-        {
-            return FALSE;
-        }
-        if (!pObject->Save(pRes, &cElement))
-        {
-            return FALSE;
-        }
-    }
-    return TRUE;
-}
 // PC 0x004AFA20
 BOOL CArea::LoadObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, unsigned long nObjectType)
 {
@@ -1934,94 +1873,70 @@ BOOL CArea::LoadObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, uns
     }
     return TRUE;
 }
-// PC 0x004AE9C0
-void CArea::PreLoadVOBanks()
+
+// PC 0x004AFD90
+BOOL CArea::SaveObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, unsigned long nObjectType)
 {
-    CResStruct cTopLevel;
+    CResList cStaticList;
+    CResList cDynamicList;
+    CResStruct cListStruct;
+    if (!pRes->AddStructToStruct(&cListStruct, pStruct, szList, 0))
+    {
+        return FALSE;
+    }
+    if (!pRes->AddList(&cStaticList, &cListStruct, "StaticList"))
+    {
+        return FALSE;
+    }
+    if (!pRes->AddList(&cDynamicList, &cListStruct, "DynamicList"))
+    {
+        return FALSE;
+    }
+
     CResStruct cElement;
-    CResList cList;
-    CExoString sUnused;
-    CVOSoundBank* pVOSoundBank = NULL;
-    CResGFF* pGFF = new CResGFF(RESTYPE_GFF, "GFF ", "voperarea");
-    if (!pGFF->GetLoaded())
+    unsigned long nObject;
+    for (nObject = 0; nObject < g_pAppBase->GetCampaign()->GetListSize(m_oidSelf.GetArea(), nObjectType, TRUE); nObject++)
     {
-        delete pGFF;
-        return;
-    }
-    if (!pGFF->GetTopLevelStruct(&cTopLevel))
-    {
-        delete pGFF;
-        return;
-    }
-    // The banks of the henchmen, wherever the player is
-    CExoString sBank;
-    if (!pGFF->GetList(&cList, &cTopLevel, "HenchMen"))
-    {
-        delete pGFF;
-        return;
-    }
-    int bSuccess;
-    unsigned long nEntry;
-    for (nEntry = 0; nEntry < pGFF->GetListCount(&cList); nEntry++)
-    {
-        if (!pGFF->GetListElement(&cElement, &cList, nEntry))
+        if (!pRes->AddListElement(&cElement, &cStaticList, 0))
         {
-            delete pGFF;
-            return;
+            return FALSE;
         }
-        sBank = pGFF->ReadFieldCExoString(&cElement, CExoString((int)nEntry).CStr(), bSuccess, "");
-        if (bSuccess)
+        CObjectId oidObject;
+        oidObject.Set(m_oidSelf.GetIndex(), nObjectType, nObject, FALSE, TRUE, 1);
+        if (g_pAppBase->GetCampaign()->GetGameObject(oidObject) == NULL)
         {
-            g_pExoSound->AcquireVOSoundBank(sBank, &pVOSoundBank);
+            oidObject.SetDeleted(TRUE);
+        }
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
+        if (pObject == NULL)
+        {
+            return FALSE;
+        }
+        if (!pObject->Save(pRes, &cElement))
+        {
+            return FALSE;
         }
     }
-    LOADING_SCREEN_STEP();
-    // The banks of this area
-    CExoString sArea(m_sTag);
-    sArea = sArea.LowerCase();
-    if (!pGFF->GetList(&cList, &cTopLevel, sArea.CStr()))
+
+    for (nObject = 0; nObject < g_pAppBase->GetCampaign()->GetListSize(m_oidSelf.GetArea(), nObjectType, FALSE); nObject++)
     {
-        delete pGFF;
-        return;
-    }
-    for (nEntry = 0; nEntry < pGFF->GetListCount(&cList); nEntry++)
-    {
-        if (!pGFF->GetListElement(&cElement, &cList, nEntry))
+        if (!pRes->AddListElement(&cElement, &cDynamicList, 0))
         {
-            delete pGFF;
-            return;
+            return FALSE;
         }
-        sArea = pGFF->ReadFieldCExoString(&cElement, CExoString((int)nEntry).CStr(), bSuccess, "");
-        if (bSuccess)
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidSelf.GetIndex(), nObjectType, nObject, FALSE);
+        if (pObject == NULL)
         {
-            g_pExoSound->AcquireVOSoundBank(sArea, &pVOSoundBank);
+            return FALSE;
+        }
+        if (!pObject->Save(pRes, &cElement))
+        {
+            return FALSE;
         }
     }
-    delete pGFF;
+    return TRUE;
 }
-// PC 0x004AE210
-void CArea::SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes)
-{
-    if (m_nFogOfWarWidth)
-    {
-        pRes->WriteFieldINT(pStruct, m_nFogOfWarWidth, "FogOfWarW");
-    }
-    if (m_nFogOfWarHeight)
-    {
-        pRes->WriteFieldINT(pStruct, m_nFogOfWarHeight, "FogOfWarH");
-    }
-    int nLongs = (int)ceil((double)(m_nFogOfWarWidth / 32.0f));
-    unsigned long* pFogOfWar = new unsigned long[nLongs * m_nFogOfWarHeight];
-    for (int nRow = 0; nRow < m_nFogOfWarHeight; nRow++)
-    {
-        for (int nLong = 0; nLong < nLongs; nLong++)
-        {
-            pFogOfWar[nRow * nLongs + nLong] = m_ppFogOfWar[nRow][nLong];
-        }
-    }
-    pRes->WriteFieldVOID(pStruct, pFogOfWar, nLongs * m_nFogOfWarHeight * sizeof(unsigned long), "FogOfWar");
-    delete[] pFogOfWar;
-}
+
 // PC 0x004B0030
 void CArea::Update()
 {
@@ -2086,165 +2001,9 @@ void CArea::Update()
     }
     m_vLastPosition = vPosition;
 }
-// PC 0x004AEE00
-BOOL CArea::ShouldCutsceneUpdateRooms()
-{
-    BOOL bUpdate = TRUE;
-    if (g_pAppBase->GetCampaign()->GetHexGridSize() > 0)
-    {
 
-    // The cutscenes that move the camera through rooms the player is not in
-    CGameObject* pObject = g_pAppBase->GetCampaign()->m_pConversationObject;
-    CExoString sConversation;
-    if (pObject && pObject->GetCGameObject_AI())
-    {
-        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        sConversation = pPlayer->GetConversationResRef().GetResRefStr();
-        if (sConversation.CompareNoCase("j01_cut_trn_end") ||
-            sConversation.CompareNoCase("j02_ac_orphan") ||
-            sConversation.CompareNoCase("j02_ac_sfintroa") ||
-            sConversation.CompareNoCase("j02_ac_sfintroc") ||
-            sConversation.CompareNoCase("j02_ac_sfintroa") ||
-            sConversation.CompareNoCase("j03_ac_foxattack") ||
-            sConversation.CompareNoCase("j03_ac_momintro") ||
-            sConversation.CompareNoCase("j05_ac_li04") ||
-            sConversation.CompareNoCase("j05_ac_end01") ||
-            sConversation.CompareNoCase("j05_ac_end02") ||
-            sConversation.CompareNoCase("j07_ac_skykiss") ||
-            sConversation.CompareNoCase("j07_ac_silkkissn") ||
-            sConversation.CompareNoCase("j07_ac_dawnkissn") ||
-            sConversation.CompareNoCase("j07_ac_silkkissm") ||
-            sConversation.CompareNoCase("j07_ac_dawnkissm") ||
-            sConversation.CompareNoCase("j08_ac_wdgood") ||
-            sConversation.CompareNoCase("j08_ac_wdevil"))
-        {
-            bUpdate = FALSE;
-        }
-    }
-}
-return bUpdate;
-}
-// PC 0x004AD960
-void CArea::DotArtLoadScene(CIniParser& cParser)
-{
-    CExoString sValue;
-    int nGrass = 0;
-    CExoString sSection;
-    CExoString sEntry;
-    CAurGrassInfo cGrassInfo;
-    int nGrassCount = 0;
-    int nGrassId = 0;
-    sValue = "                                                          ";
-    sSection = "scene";
-    AurGrassClearInfo();
-    char* szSection = cParser.FindSection(sSection.CStr(), TRUE);
-    sEntry = "grasstexture";
-    if (szSection != NULL)
-    {
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            strncpy(cGrassInfo.m_szTextureName, sValue.CStr(), sizeof(cGrassInfo.m_szTextureName));
-        }
-    }
-    sEntry = "grasscount";
-    if (szSection != NULL)
-    {
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            nGrassCount = sValue.AsINT();
-        }
-    }
-
-    float fX;
-    float fY;
-    float fZ;
-    float fW;
-    for (nGrass = 0; nGrass < nGrassCount; nGrass++)
-    {
-        sSection.Format("Grass%0.2d", nGrass);
-        char* szGrassSection = cParser.FindSection(sSection.CStr(), TRUE);
-        if (szGrassSection != NULL)
-        {
-            sEntry = "grassid";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
-            {
-                nGrassId = sValue.AsINT();
-            }
-            sEntry = "grassdiffuse";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
-            {
-                if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
-                {
-                    cGrassInfo.m_vAmbient.m_fX = fX;
-                    cGrassInfo.m_vAmbient.m_fY = fY;
-                    cGrassInfo.m_vAmbient.m_fZ = fZ;
-                }
-            }
-            sEntry = "grassambient";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
-            {
-                if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
-                {
-                    cGrassInfo.m_vDiffuse.m_fX = fX;
-                    cGrassInfo.m_vDiffuse.m_fY = fY;
-                    cGrassInfo.m_vDiffuse.m_fZ = fZ;
-                }
-            }
-            sEntry = "grasssize";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
-            {
-                cGrassInfo.m_fQuadSize = sValue.AsFLOAT();
-            }
-            sEntry = "grasssize_rand";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
-            {
-                cGrassInfo.m_fSizeVariation = sValue.AsFLOAT();
-            }
-            sEntry = "grassdensity";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
-            {
-                cGrassInfo.m_fDensity = sValue.AsFLOAT();
-            }
-            sEntry = "grassprobability";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
-            {
-                if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
-                {
-                    cGrassInfo.m_afProbability[0] = fX;
-                    cGrassInfo.m_afProbability[1] = fY;
-                    cGrassInfo.m_afProbability[2] = fZ;
-                    cGrassInfo.m_afProbability[3] = fW;
-                }
-            }
-            sEntry = "grassfalloff";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
-            {
-                if (sscanf(sValue.CStr(), "%f %f", &fX, &fY) == 2)
-                {
-                    cGrassInfo.m_fNearRadiusSquared = fX * fX;
-                    cGrassInfo.m_fFarRadiusSquared = fY * fY;
-                }
-            }
-            sEntry = "GrasssParselevel";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
-            {
-                cGrassInfo.m_fClumpDensity = sValue.AsFLOAT();
-            }
-            sEntry = "GrasssParseclumpsize";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
-            {
-                cGrassInfo.m_nClumpSize = sValue.AsINT();
-            }
-            sEntry = "GrasssParseclumpradius";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
-            {
-                cGrassInfo.m_fClumpRadius = sValue.AsFLOAT();
-            }
-            AurGrassAddInfo(nGrassId, cGrassInfo);
-        }
-    }
-}
 static float Clamp(float fValue, float fMin, float fMax) { return fValue > fMax ? fMax : (fValue < fMin ? fMin : fValue); }
+
 // PC 0x004ADF00
 void CArea::OnEnterNewRoom(CRoom* pPreviousRoom, CRoom* pRoom, int bFade)
 {
@@ -2253,47 +2012,46 @@ void CArea::OnEnterNewRoom(CRoom* pPreviousRoom, CRoom* pRoom, int bFade)
         pRoom->SetRoomSettings(this, pPreviousRoom, TRUE, bFade);
     }
 }
-CAurCamera* CArea::RSRGetCamera()
-{
-    return g_pAppBase->GetCampaign()->GetCamera();
-}
-CPlayerCreature* CArea::RSRGetPlayerCreature()
-{
-    return g_pAppBase->GetCampaign()->GetPlayerCreature();
-}
+
 // PC 0x004AD6F0
 void CArea::CalculateRoom()
 {
     g_pAppBase->GetCampaign()->CObjectStorage::CalculateRoom(m_oidSelf.GetArea());
 }
+
 // PC 0x004AD720
 CObjectId CArea::GetNearest(const Vector& vPosition, unsigned long nObjectType, float fRange, unsigned char nNth)
 {
     return g_pAppBase->GetCampaign()->GetNearest(m_oidSelf.GetArea(), vPosition, nObjectType, fRange, nNth);
 }
+
 // PC 0x004AD770
 int CArea::GetAllInRange(const Vector& vPosition, unsigned long nObjectType, float fRange, CObjectId** ppList, int bSelectable)
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     return pCampaign->GetAllInRange(m_oidSelf.GetArea(), vPosition, nObjectType, fRange, ppList, TRUE, FALSE);
 }
+
 // PC 0x004AD7B0
 CObjectId CArea::GetNearestSelectable(const Vector& vPosition, float fRange, int& nCount, float fAngle, CObjectId oidExclude, int bHostile)
 {
     return g_pAppBase->GetCampaign()->GetNearestSelectable(m_oidSelf.GetArea(), vPosition, fRange, nCount, fAngle, oidExclude, bHostile);
 }
+
 // PC 0x004AD810
 CGameObject* CArea::GetFirstObject(unsigned long nObjectFilter, unsigned long& nIterator)
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     return pCampaign->GetFirst(m_oidSelf.GetArea(), nObjectFilter, (unsigned int&)nIterator);
 }
+
 // PC 0x004AD850
 CGameObject* CArea::GetNextObject(unsigned long nObjectFilter, unsigned long& nIterator)
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     return pCampaign->GetNext(m_oidSelf.GetArea(), nObjectFilter, (unsigned int&)nIterator);
 }
+
 // PC 0x004B4B90
 void CArea::CreateStaticCResObject()
 {
@@ -2306,6 +2064,7 @@ void CArea::CreateStaticCResObject()
     }
     m_pStaticCResObject->Demand();
 }
+
 // PC 0x004AD890
 void CArea::OnCreate()
 {
@@ -2318,72 +2077,313 @@ void CArea::OnCreate()
         g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
     }
 }
-// PC 0x004B1BB0
-BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& vEnd, float fWidth)
+
+CAurCamera* CArea::RSRGetCamera()
 {
-    Vector vClosest(0.0f, 0.0f, 0.0f);
-    Vector vCreature(0.0f, 0.0f, 0.0f);
-    Vector vAway(0.0f, 0.0f, 0.0f);
-    Vector vSafe(0.0f, 0.0f, 0.0f);
-    if (g_pAppBase->GetCampaign()->GetHexGridSize() > 0)
-        return FALSE;
-    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
-    unsigned int nIterator;
-    CGameObject* pObject = pCampaign->GetFirst(g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex(), OBJECT_TYPE_CREATURE, nIterator);
-    if (pObject)
-    {
-        CCreature* pCreature;
-        for (pCreature = pObject->AsCCreature(); pCreature; pCreature = pObject->AsCCreature())
-        {
-            if (pCreature != pMover && pCreature->IsActive() && pCreature->GetCombatState() == 0)
-            {
-                int nAction = pCreature->GetCGameObject_AI()->GetCurrentActionId();
-                if (nAction != 5 && nAction != 26 && nAction != 14)
-                {
-                    vCreature = pCreature->m_cPositional.GetPosition();
-                    vEnd.m_fZ = vStart.m_fZ;
-                    float fDistance = DistPointSeg(vCreature, vStart, vEnd, &vClosest);
-                    float fRadius = pCreature->GetPersonalSpace() + fWidth * 1.5f;
-                    if (fRadius * fRadius >= fDistance)
-                    {
-                        vAway = vCreature - vClosest;
-                        vAway.Normalize();
-                        vAway *= fRadius;
-                        CWalkHitInfo cHitInfo;
-                        cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_WALKABLE;
-                        if (ComputeSafeLocationInDirection(vCreature, vAway, pCreature->GetPersonalSpace(), &pCreature->m_cPathInfo, FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE))
-                        {
-                            pCreature->AddMoveToPointActionToFront(0xFFFF, vSafe, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
-                        }
-                        else
-                        {
-                            fRadius = pCreature->GetPersonalSpace() + fWidth;
-                            if (fRadius * fRadius >= fDistance)
-                            {
-                                vAway = vCreature - vClosest;
-                                vAway.Normalize();
-                                vAway *= fRadius;
-                                cHitInfo.Reset();
-                                cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_WALKABLE;
-                            if (ComputeSafeLocationInDirection(vCreature, vAway, pCreature->GetPersonalSpace(), &pCreature->m_cPathInfo, FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE))
-                                {
-                                    pCreature->AddMoveToPointActionToFront(0xFFFF, vSafe, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            pObject = pCampaign->GetNext(g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex(), OBJECT_TYPE_CREATURE, nIterator);
-            if (!pObject)
-                break;
-        }
-    }
-    return TRUE;
+    return g_pAppBase->GetCampaign()->GetCamera();
 }
+
+CPlayerCreature* CArea::RSRGetPlayerCreature()
+{
+    return g_pAppBase->GetCampaign()->GetPlayerCreature();
+}
+
 // The surface materials whose footsteps a room can replace
 #define SURFACE_MATERIAL_DIRT       1
 #define SURFACE_MATERIAL_WATER      11
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x004B03E0
 void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
 {
@@ -2780,6 +2780,192 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         cRoom.SetRain(cRain);
     }
 }
+
+// PC 0x004AD960
+void CArea::DotArtLoadScene(CIniParser& cParser)
+{
+    CExoString sValue;
+    int nGrass = 0;
+    CExoString sSection;
+    CExoString sEntry;
+    CAurGrassInfo cGrassInfo;
+    int nGrassCount = 0;
+    int nGrassId = 0;
+    sValue = "                                                          ";
+    sSection = "scene";
+    AurGrassClearInfo();
+    char* szSection = cParser.FindSection(sSection.CStr(), TRUE);
+    sEntry = "grasstexture";
+    if (szSection != NULL)
+    {
+        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        {
+            strncpy(cGrassInfo.m_szTextureName, sValue.CStr(), sizeof(cGrassInfo.m_szTextureName));
+        }
+    }
+    sEntry = "grasscount";
+    if (szSection != NULL)
+    {
+        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        {
+            nGrassCount = sValue.AsINT();
+        }
+    }
+
+    float fX;
+    float fY;
+    float fZ;
+    float fW;
+    for (nGrass = 0; nGrass < nGrassCount; nGrass++)
+    {
+        sSection.Format("Grass%0.2d", nGrass);
+        char* szGrassSection = cParser.FindSection(sSection.CStr(), TRUE);
+        if (szGrassSection != NULL)
+        {
+            sEntry = "grassid";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                nGrassId = sValue.AsINT();
+            }
+            sEntry = "grassdiffuse";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
+                {
+                    cGrassInfo.m_vAmbient.m_fX = fX;
+                    cGrassInfo.m_vAmbient.m_fY = fY;
+                    cGrassInfo.m_vAmbient.m_fZ = fZ;
+                }
+            }
+            sEntry = "grassambient";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
+                {
+                    cGrassInfo.m_vDiffuse.m_fX = fX;
+                    cGrassInfo.m_vDiffuse.m_fY = fY;
+                    cGrassInfo.m_vDiffuse.m_fZ = fZ;
+                }
+            }
+            sEntry = "grasssize";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                cGrassInfo.m_fQuadSize = sValue.AsFLOAT();
+            }
+            sEntry = "grasssize_rand";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                cGrassInfo.m_fSizeVariation = sValue.AsFLOAT();
+            }
+            sEntry = "grassdensity";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                cGrassInfo.m_fDensity = sValue.AsFLOAT();
+            }
+            sEntry = "grassprobability";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
+                {
+                    cGrassInfo.m_afProbability[0] = fX;
+                    cGrassInfo.m_afProbability[1] = fY;
+                    cGrassInfo.m_afProbability[2] = fZ;
+                    cGrassInfo.m_afProbability[3] = fW;
+                }
+            }
+            sEntry = "grassfalloff";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                if (sscanf(sValue.CStr(), "%f %f", &fX, &fY) == 2)
+                {
+                    cGrassInfo.m_fNearRadiusSquared = fX * fX;
+                    cGrassInfo.m_fFarRadiusSquared = fY * fY;
+                }
+            }
+            sEntry = "GrasssParselevel";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                cGrassInfo.m_fClumpDensity = sValue.AsFLOAT();
+            }
+            sEntry = "GrasssParseclumpsize";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                cGrassInfo.m_nClumpSize = sValue.AsINT();
+            }
+            sEntry = "GrasssParseclumpradius";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                cGrassInfo.m_fClumpRadius = sValue.AsFLOAT();
+            }
+            AurGrassAddInfo(nGrassId, cGrassInfo);
+        }
+    }
+}
+
+// PC 0x004B1BB0
+BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& vEnd, float fWidth)
+{
+    Vector vClosest(0.0f, 0.0f, 0.0f);
+    Vector vCreature(0.0f, 0.0f, 0.0f);
+    Vector vAway(0.0f, 0.0f, 0.0f);
+    Vector vSafe(0.0f, 0.0f, 0.0f);
+    if (g_pAppBase->GetCampaign()->GetHexGridSize() > 0)
+        return FALSE;
+    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    unsigned int nIterator;
+    CGameObject* pObject = pCampaign->GetFirst(g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex(), OBJECT_TYPE_CREATURE, nIterator);
+    if (pObject)
+    {
+        CCreature* pCreature;
+        for (pCreature = pObject->AsCCreature(); pCreature; pCreature = pObject->AsCCreature())
+        {
+            if (pCreature != pMover && pCreature->IsActive() && pCreature->GetCombatState() == 0)
+            {
+                int nAction = pCreature->GetCGameObject_AI()->GetCurrentActionId();
+                if (nAction != 5 && nAction != 26 && nAction != 14)
+                {
+                    vCreature = pCreature->m_cPositional.GetPosition();
+                    vEnd.m_fZ = vStart.m_fZ;
+                    float fDistance = DistPointSeg(vCreature, vStart, vEnd, &vClosest);
+                    float fRadius = pCreature->GetPersonalSpace() + fWidth * 1.5f;
+                    if (fRadius * fRadius >= fDistance)
+                    {
+                        vAway = vCreature - vClosest;
+                        vAway.Normalize();
+                        vAway *= fRadius;
+                        CWalkHitInfo cHitInfo;
+                        cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_WALKABLE;
+                        if (ComputeSafeLocationInDirection(vCreature, vAway, pCreature->GetPersonalSpace(), &pCreature->m_cPathInfo, FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE))
+                        {
+                            pCreature->AddMoveToPointActionToFront(0xFFFF, vSafe, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
+                        }
+                        else
+                        {
+                            fRadius = pCreature->GetPersonalSpace() + fWidth;
+                            if (fRadius * fRadius >= fDistance)
+                            {
+                                vAway = vCreature - vClosest;
+                                vAway.Normalize();
+                                vAway *= fRadius;
+                                cHitInfo.Reset();
+                                cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_WALKABLE;
+                            if (ComputeSafeLocationInDirection(vCreature, vAway, pCreature->GetPersonalSpace(), &pCreature->m_cPathInfo, FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE))
+                                {
+                                    pCreature->AddMoveToPointActionToFront(0xFFFF, vSafe, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            pObject = pCampaign->GetNext(g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex(), OBJECT_TYPE_CREATURE, nIterator);
+            if (!pObject)
+                break;
+        }
+    }
+    return TRUE;
+}
+
 //
 //
 //
@@ -2935,193 +3121,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x004B1FC0
 void CArea::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay)
 {
@@ -3157,7 +3157,7 @@ void CArea::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariant
     }
     cData.Free();
 }
-//
+
 // PC 0x004ADF80
 void CArea::EnableHalfShadowsAllCreatures()
 {
@@ -3173,20 +3173,60 @@ void CArea::EnableHalfShadowsAllCreatures()
     }
 }
 
-// PC 0x004AE390
-void CArea::AllocFogOfWar()
+// PC 0x004B2120
+void CArea::InitFogOfWar()
 {
-    DeallocFogOfWar();
-    if (m_nFogOfWarHeight != 0.0f && m_nFogOfWarWidth != 0.0f)
+    int nRow = 0;
+    m_fWorldBottom = 0.0f;
+    m_fWorldLeft = 0.0f;
+    m_fFogOfWarScaleX = 0.0f;
+    m_fFogOfWarScaleY = 0.0f;
+    float fTop = 0.0f;
+    float fRight = 0.0f;
+    C2DA* pWorldMapInfo = g_pRules->Get2DArrays()->GetWorldMapTable();
+    CExoString sAreaTag = g_pAppBase->GetCampaign()->GetActiveArea()->GetTag();
+    CExoString sTag;
+    for (nRow = 0; nRow < pWorldMapInfo->GetNumRows(); nRow++)
     {
-        int nLongs = (int)ceil(m_nFogOfWarWidth / 32.0f);
-        m_ppFogOfWar = new unsigned long*[m_nFogOfWarHeight];
-        for (int nRow = 0; nRow < m_nFogOfWarHeight; nRow++)
+        BOOL bTag = pWorldMapInfo->GetCExoStringEntry(nRow, "Tag", &sTag);
+        if (bTag && sTag.CompareNoCase(sAreaTag))
         {
-            m_ppFogOfWar[nRow] = new unsigned long[nLongs];
-            memset(m_ppFogOfWar[nRow], 0, nLongs * sizeof(unsigned long));
+            pWorldMapInfo->GetFLOATEntry(nRow, "Top", &fTop);
+            pWorldMapInfo->GetFLOATEntry(nRow, "Bottom", &m_fWorldBottom);
+            pWorldMapInfo->GetFLOATEntry(nRow, "Right", &fRight);
+            pWorldMapInfo->GetFLOATEntry(nRow, "Left", &m_fWorldLeft);
+            break;
         }
     }
+    float fWidth = (float)fabs(m_fWorldLeft - fRight);
+    m_fWorldWidth = fWidth;
+    float fHeight = (float)fabs(fTop - m_fWorldBottom);
+    m_fWorldHeight = fHeight;
+    if (fWidth == 0.0f || fHeight == 0.0f)
+    {
+        m_ppFogOfWar = NULL;
+        return;
+    }
+    m_fFogOfWarScaleX = FOG_OF_WAR_MAP_WIDTH / fWidth;
+    m_fFogOfWarScaleY = FOG_OF_WAR_MAP_HEIGHT / fHeight;
+    if (!m_nFogOfWarWidth || !m_nFogOfWarHeight)
+    {
+        m_nFogOfWarHeight = (int)ceil(fHeight);
+        m_nFogOfWarWidth = (int)ceil(m_fWorldWidth);
+        AllocFogOfWar();
+    }
+    m_nFogOfWarDirtyLeft = 0;
+    m_nFogOfWarDirtyTop = 0;
+    m_nFogOfWarDirtyRight = m_nFogOfWarWidth;
+    m_nFogOfWarDirtyBottom = m_nFogOfWarHeight;
+}
+
+// PC 0x004B2460
+BOOL CArea::GetFOWCellWorldSpace(Vector& vPosition)
+{
+    float fY = (vPosition.m_fY - m_fWorldBottom) / m_fWorldHeight;
+    int nX = (int)ceil((vPosition.m_fX - m_fWorldLeft) / m_fWorldWidth * m_nFogOfWarWidth);
+    return GetFOWCellByCellIndex(nX, (int)ceil((double)(m_nFogOfWarHeight * (1.0f - fY))));
 }
 
 //
@@ -3296,47 +3336,7 @@ void CArea::AllocFogOfWar()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x004ADFD0
 BOOL CArea::GetFOWCellByCellIndex(int nX, int nY)
 {
@@ -3350,14 +3350,6 @@ BOOL CArea::GetFOWCellByCellIndex(int nX, int nY)
         return FALSE;
     }
     return m_ppFogOfWar[nY][nX >> 5] & (1 << (nX & 31));
-}
-
-// PC 0x004B2460
-BOOL CArea::GetFOWCellWorldSpace(Vector& vPosition)
-{
-    float fY = (vPosition.m_fY - m_fWorldBottom) / m_fWorldHeight;
-    int nX = (int)ceil((vPosition.m_fX - m_fWorldLeft) / m_fWorldWidth * m_nFogOfWarWidth);
-    return GetFOWCellByCellIndex(nX, (int)ceil((double)(m_nFogOfWarHeight * (1.0f - fY))));
 }
 
 // PC 0x004B2510
@@ -3390,27 +3382,6 @@ void CArea::ClearFOWCellWorldSpace(Vector& vPosition)
     }
 }
 
-// PC 0x004AE090
-void CArea::AddFogOfWarDirtyRect(int nLeft, int nTop, int nRight, int nBottom)
-{
-    int nDirtyLeft = m_nFogOfWarDirtyLeft;
-    int nDirtyRight = m_nFogOfWarDirtyRight;
-    if (nDirtyLeft > nDirtyRight || m_nFogOfWarDirtyTop > m_nFogOfWarDirtyBottom)
-    {
-        m_nFogOfWarDirtyLeft = nLeft;
-        m_nFogOfWarDirtyTop = nTop;
-        m_nFogOfWarDirtyRight = nRight;
-        m_nFogOfWarDirtyBottom = nBottom;
-        return;
-    }
-    int nDirtyTop = m_nFogOfWarDirtyTop;
-    int nDirtyBottom = m_nFogOfWarDirtyBottom;
-    m_nFogOfWarDirtyLeft = nLeft < nDirtyLeft ? nLeft : nDirtyLeft;
-    m_nFogOfWarDirtyTop = nTop < nDirtyTop ? nTop : nDirtyTop;
-    m_nFogOfWarDirtyRight = nRight > nDirtyRight ? nRight : nDirtyRight;
-    m_nFogOfWarDirtyBottom = nBottom > nDirtyBottom ? nBottom : nDirtyBottom;
-}
-
 // PC 0x004B2730
 void CArea::SetFOWCellWorldSpace(Vector& vPosition)
 {
@@ -3441,15 +3412,6 @@ void CArea::SetFOWCellWorldSpace(Vector& vPosition)
     }
 }
 
-// PC 0x004AE130
-void CArea::ClearFogOfWarDirtyRect()
-{
-    m_nFogOfWarDirtyLeft = 1;
-    m_nFogOfWarDirtyTop = 1;
-    m_nFogOfWarDirtyRight = 0;
-    m_nFogOfWarDirtyBottom = 0;
-}
-
 // PC 0x004AE050
 void CArea::GetFogOfWarDirtyRect(int& nLeft, int& nTop, int& nRight, int& nBottom)
 {
@@ -3457,6 +3419,36 @@ void CArea::GetFogOfWarDirtyRect(int& nLeft, int& nTop, int& nRight, int& nBotto
     nTop = m_nFogOfWarDirtyTop;
     nRight = m_nFogOfWarDirtyRight;
     nBottom = m_nFogOfWarDirtyBottom;
+}
+
+// PC 0x004AE090
+void CArea::AddFogOfWarDirtyRect(int nLeft, int nTop, int nRight, int nBottom)
+{
+    int nDirtyLeft = m_nFogOfWarDirtyLeft;
+    int nDirtyRight = m_nFogOfWarDirtyRight;
+    if (nDirtyLeft > nDirtyRight || m_nFogOfWarDirtyTop > m_nFogOfWarDirtyBottom)
+    {
+        m_nFogOfWarDirtyLeft = nLeft;
+        m_nFogOfWarDirtyTop = nTop;
+        m_nFogOfWarDirtyRight = nRight;
+        m_nFogOfWarDirtyBottom = nBottom;
+        return;
+    }
+    int nDirtyTop = m_nFogOfWarDirtyTop;
+    int nDirtyBottom = m_nFogOfWarDirtyBottom;
+    m_nFogOfWarDirtyLeft = nLeft < nDirtyLeft ? nLeft : nDirtyLeft;
+    m_nFogOfWarDirtyTop = nTop < nDirtyTop ? nTop : nDirtyTop;
+    m_nFogOfWarDirtyRight = nRight > nDirtyRight ? nRight : nDirtyRight;
+    m_nFogOfWarDirtyBottom = nBottom > nDirtyBottom ? nBottom : nDirtyBottom;
+}
+
+// PC 0x004AE130
+void CArea::ClearFogOfWarDirtyRect()
+{
+    m_nFogOfWarDirtyLeft = 1;
+    m_nFogOfWarDirtyTop = 1;
+    m_nFogOfWarDirtyRight = 0;
+    m_nFogOfWarDirtyBottom = 0;
 }
 
 // PC 0x004AE150
@@ -3475,6 +3467,88 @@ void CArea::SetAllFOWExplored()
     m_nFogOfWarDirtyTop = 0;
     m_nFogOfWarDirtyRight = m_nFogOfWarWidth;
     m_nFogOfWarDirtyBottom = m_nFogOfWarHeight;
+}
+
+// PC 0x004B2950
+void CArea::LoadFogOfWar(CResStruct* pStruct, CResGFF* pRes)
+{
+    int bSuccess = FALSE;
+    m_ppFogOfWar = NULL;
+    m_nFogOfWarWidth = pRes->ReadFieldINT(pStruct, "FogOfWarW", bSuccess, 0);
+    m_nFogOfWarHeight = pRes->ReadFieldINT(pStruct, "FogOfWarH", bSuccess, 0);
+    if (m_nFogOfWarWidth && m_nFogOfWarHeight)
+    {
+        AllocFogOfWar();
+        int nLongs = (int)ceil((double)(m_nFogOfWarWidth / 32.0f));
+        unsigned long* pFogOfWar = new unsigned long[nLongs * m_nFogOfWarHeight];
+        pRes->ReadFieldVOID(pStruct, pFogOfWar, nLongs * m_nFogOfWarHeight * sizeof(unsigned long), "FogOfWar", bSuccess, NULL);
+        for (int nRow = 0; nRow < m_nFogOfWarHeight; nRow++)
+        {
+            for (int nLong = 0; nLong < nLongs; nLong++)
+            {
+                m_ppFogOfWar[nRow][nLong] = pFogOfWar[nRow * nLongs + nLong];
+            }
+        }
+        delete[] pFogOfWar;
+    }
+    m_nFogOfWarDirtyLeft = 0;
+    m_nFogOfWarDirtyTop = 0;
+    m_nFogOfWarDirtyRight = m_nFogOfWarWidth;
+    m_nFogOfWarDirtyBottom = m_nFogOfWarHeight;
+}
+
+// PC 0x004AE210
+void CArea::SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes)
+{
+    if (m_nFogOfWarWidth)
+    {
+        pRes->WriteFieldINT(pStruct, m_nFogOfWarWidth, "FogOfWarW");
+    }
+    if (m_nFogOfWarHeight)
+    {
+        pRes->WriteFieldINT(pStruct, m_nFogOfWarHeight, "FogOfWarH");
+    }
+    int nLongs = (int)ceil((double)(m_nFogOfWarWidth / 32.0f));
+    unsigned long* pFogOfWar = new unsigned long[nLongs * m_nFogOfWarHeight];
+    for (int nRow = 0; nRow < m_nFogOfWarHeight; nRow++)
+    {
+        for (int nLong = 0; nLong < nLongs; nLong++)
+        {
+            pFogOfWar[nRow * nLongs + nLong] = m_ppFogOfWar[nRow][nLong];
+        }
+    }
+    pRes->WriteFieldVOID(pStruct, pFogOfWar, nLongs * m_nFogOfWarHeight * sizeof(unsigned long), "FogOfWar");
+    delete[] pFogOfWar;
+}
+
+// PC 0x004AE330
+void CArea::DeallocFogOfWar()
+{
+    if (m_ppFogOfWar)
+    {
+        for (int nRow = 0; nRow < m_nFogOfWarHeight; nRow++)
+        {
+            delete[] m_ppFogOfWar[nRow];
+        }
+        delete[] m_ppFogOfWar;
+        m_ppFogOfWar = NULL;
+    }
+}
+
+// PC 0x004AE390
+void CArea::AllocFogOfWar()
+{
+    DeallocFogOfWar();
+    if (m_nFogOfWarHeight != 0.0f && m_nFogOfWarWidth != 0.0f)
+    {
+        int nLongs = (int)ceil(m_nFogOfWarWidth / 32.0f);
+        m_ppFogOfWar = new unsigned long*[m_nFogOfWarHeight];
+        for (int nRow = 0; nRow < m_nFogOfWarHeight; nRow++)
+        {
+            m_ppFogOfWar[nRow] = new unsigned long[nLongs];
+            memset(m_ppFogOfWar[nRow], 0, nLongs * sizeof(unsigned long));
+        }
+    }
 }
 
 // PC 0x004AE480
@@ -3553,6 +3627,7 @@ BOOL CArea::SaveVisibilityGraph()
     }
     return TRUE;
 }
+
 // PC 0x004B4C80
 BOOL CArea::RestoreVisibilityGraph()
 {
@@ -3703,82 +3778,7 @@ BOOL CArea::RestoreVisibilityGraph()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x004B4E90
 BOOL CArea::PreloadRoom(CResRef& cRoom)
 {
@@ -3877,3 +3877,107 @@ BOOL CArea::HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom)
     return FALSE;
 }
 
+// PC 0x004AE9C0
+void CArea::PreLoadVOBanks()
+{
+    CResStruct cTopLevel;
+    CResStruct cElement;
+    CResList cList;
+    CExoString sUnused;
+    CVOSoundBank* pVOSoundBank = NULL;
+    CResGFF* pGFF = new CResGFF(RESTYPE_GFF, "GFF ", "voperarea");
+    if (!pGFF->GetLoaded())
+    {
+        delete pGFF;
+        return;
+    }
+    if (!pGFF->GetTopLevelStruct(&cTopLevel))
+    {
+        delete pGFF;
+        return;
+    }
+    // The banks of the henchmen, wherever the player is
+    CExoString sBank;
+    if (!pGFF->GetList(&cList, &cTopLevel, "HenchMen"))
+    {
+        delete pGFF;
+        return;
+    }
+    int bSuccess;
+    unsigned long nEntry;
+    for (nEntry = 0; nEntry < pGFF->GetListCount(&cList); nEntry++)
+    {
+        if (!pGFF->GetListElement(&cElement, &cList, nEntry))
+        {
+            delete pGFF;
+            return;
+        }
+        sBank = pGFF->ReadFieldCExoString(&cElement, CExoString((int)nEntry).CStr(), bSuccess, "");
+        if (bSuccess)
+        {
+            g_pExoSound->AcquireVOSoundBank(sBank, &pVOSoundBank);
+        }
+    }
+    LOADING_SCREEN_STEP();
+    // The banks of this area
+    CExoString sArea(m_sTag);
+    sArea = sArea.LowerCase();
+    if (!pGFF->GetList(&cList, &cTopLevel, sArea.CStr()))
+    {
+        delete pGFF;
+        return;
+    }
+    for (nEntry = 0; nEntry < pGFF->GetListCount(&cList); nEntry++)
+    {
+        if (!pGFF->GetListElement(&cElement, &cList, nEntry))
+        {
+            delete pGFF;
+            return;
+        }
+        sArea = pGFF->ReadFieldCExoString(&cElement, CExoString((int)nEntry).CStr(), bSuccess, "");
+        if (bSuccess)
+        {
+            g_pExoSound->AcquireVOSoundBank(sArea, &pVOSoundBank);
+        }
+    }
+    delete pGFF;
+}
+
+// PC 0x004AEE00
+BOOL CArea::ShouldCutsceneUpdateRooms()
+{
+    BOOL bUpdate = TRUE;
+    if (g_pAppBase->GetCampaign()->GetHexGridSize() > 0)
+    {
+
+    // The cutscenes that move the camera through rooms the player is not in
+    CGameObject* pObject = g_pAppBase->GetCampaign()->m_pConversationObject;
+    CExoString sConversation;
+    if (pObject && pObject->GetCGameObject_AI())
+    {
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        sConversation = pPlayer->GetConversationResRef().GetResRefStr();
+        if (sConversation.CompareNoCase("j01_cut_trn_end") ||
+            sConversation.CompareNoCase("j02_ac_orphan") ||
+            sConversation.CompareNoCase("j02_ac_sfintroa") ||
+            sConversation.CompareNoCase("j02_ac_sfintroc") ||
+            sConversation.CompareNoCase("j02_ac_sfintroa") ||
+            sConversation.CompareNoCase("j03_ac_foxattack") ||
+            sConversation.CompareNoCase("j03_ac_momintro") ||
+            sConversation.CompareNoCase("j05_ac_li04") ||
+            sConversation.CompareNoCase("j05_ac_end01") ||
+            sConversation.CompareNoCase("j05_ac_end02") ||
+            sConversation.CompareNoCase("j07_ac_skykiss") ||
+            sConversation.CompareNoCase("j07_ac_silkkissn") ||
+            sConversation.CompareNoCase("j07_ac_dawnkissn") ||
+            sConversation.CompareNoCase("j07_ac_silkkissm") ||
+            sConversation.CompareNoCase("j07_ac_dawnkissm") ||
+            sConversation.CompareNoCase("j08_ac_wdgood") ||
+            sConversation.CompareNoCase("j08_ac_wdevil"))
+        {
+            bUpdate = FALSE;
+        }
+    }
+}
+return bUpdate;
+}
