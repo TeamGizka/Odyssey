@@ -96,11 +96,9 @@ public:
 
     unsigned long GetObjectType() const { return (m_nId & MASK_OBJECTTYPE) >> SHIFT_OBJECTTYPE; }
     unsigned long GetArea() const { return (m_nId & MASK_AREA) >> SHIFT_AREA; }
-    int GetDeleted() const { return (m_nId & MASK_DELETED) != 0; }
-    int GetPersistant() const { return (m_nId & MASK_PERSISTANT) != 0; }
     unsigned long GetWrap() const
     {
-        if (m_nId & MASK_PERSISTANT)
+        if (GetPersistant())
         {
             return 0;
         }
@@ -109,12 +107,15 @@ public:
 
     unsigned long GetIndex() const
     {
-        if (m_nId & MASK_PERSISTANT)
+        if (GetPersistant())
         {
             return (m_nId & MASK_P_INDEX) >> SHIFT_P_INDEX;
         }
         return (m_nId & MASK_NP_INDEX) >> SHIFT_NP_INDEX;
     }
+
+    int GetDeleted() const { return (m_nId & MASK_DELETED) != 0; }
+    int GetPersistant() const { return (m_nId & MASK_PERSISTANT) != 0; }
 
     void SetArea(unsigned long nArea)
     {
