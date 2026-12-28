@@ -423,12 +423,12 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
     {
         bCanEvade = FALSE;
     }
-    if (((CPlayerControl*)pPlayerCreature->m_pReserved2028)->AsCPlayerControlCamRelative())
+    if (pPlayerCreature->GetPlayerControl()->AsCPlayerControlCamRelative())
     {
-        nControlTurned = ((CPlayerControl*)pPlayerCreature->m_pReserved2028)->AsCPlayerControlCamRelative()->m_nReserved24;
+        nControlTurned = pPlayerCreature->GetPlayerControl()->AsCPlayerControlCamRelative()->m_nReserved24;
     }
 
-    InputSettings* pSettings = &g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings;
+    InputSettings* pSettings = &g_pAppBase->GetXbInput()->m_aGamepads[0].m_cInputSettings;
     pPlayerCreature->m_fPreviousTurnInput = pPlayerCreature->m_fTurnInput;
     pPlayerCreature->m_fPreviousLookInput = pPlayerCreature->m_fLookInput;
     pPlayerCreature->m_fTurnInput = fTurn;
@@ -474,24 +474,25 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
         }
         if (bMoveX)
         {
-            m_nMoveX = pTrigger[nAction].m_nState;
+            int nMove = pTrigger[nAction].m_nState;
+            m_nMoveX = nMove;
             if (pSettings->m_anOptions[INPUT_OPTION_EVADE_METHOD] == 0 || pSettings->m_anOptions[INPUT_OPTION_EVADE_METHOD] == 2)
             {
                 if (pTrigger[nAction].m_nNumTaps >= 1 && bCanEvade)
                 {
-                    m_nButtons = MOVE_INPUT_ATTACK;
                     *(float*)&m_nMoveX = pTrigger[nAction].m_nLastValue * INPUT_AXIS_SCALE;
+                    m_nButtons = MOVE_INPUT_ATTACK;
                     m_pCombat->m_pCombatStyles->FireMonitoredButtonEvent(COMBATINPUT_MOVE_EVADE);
                     if (bTurnedCamera)
                     {
                         float fValue = pTrigger[COMBATACTION_MOVE_Y].m_nLastValue * INPUT_AXIS_SCALE;
-                        if (pPlayerCreature->GetMainCombatTarget().m_nId == CObjectId::INVALID_ID)
+                        if (!pPlayerCreature->GetMainCombatTarget().IsValid())
                         {
                             float fCameraYaw = Yaw(g_pAppBase->GetCampaign()->m_pCamera->GetOrientation());
                             Quaternion qTurn = YawPitchRoll((fCameraYaw - Yaw(pPlayerCreature->m_cPositional.m_vOrientation)), 0.0f, 0.0f);
                             Vector vEvade = qTurn * Vector(0.0f, fValue, 0.0f);
                             vEvade.Normalize();
-                            pPlayerCreature->DoEvasion(vEvade.m_fX, vEvade.m_fY, 0);
+                            pPlayerCreature->DoEvasion(vEvade.GetX(), vEvade.m_fY, 0);
                         }
                         else if (nControlTurned)
                         {
@@ -501,31 +502,35 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         {
                             pPlayerCreature->DoEvasion(-fValue, 0.0f, 0);
                         }
+                        pTrigger[nAction].m_nNumTaps = 0;
+                        pPlayerCreature->GetPlayerControl()->UpDown(0.0f);
+                        pPlayerCreature->GetPlayerControl()->LeftRight(0.0f);
                     }
                     else
                     {
                         pPlayerCreature->DoEvasion(pTrigger[COMBATACTION_MOVE_X].m_nLastValue * INPUT_AXIS_SCALE, 0.0f, 0);
+                        pTrigger[nAction].m_nNumTaps = 0;
+                        pPlayerCreature->GetPlayerControl()->UpDown(0.0f);
+                        pPlayerCreature->GetPlayerControl()->LeftRight(0.0f);
                     }
-                    pTrigger[nAction].m_nNumTaps = 0;
-                    ((CPlayerControl*)pPlayerCreature->m_pReserved2028)->UpDown(0.0f);
-                    ((CPlayerControl*)pPlayerCreature->m_pReserved2028)->LeftRight(0.0f);
                 }
             }
         }
         if (bMoveY)
         {
-            m_nMoveY = pTrigger[nAction].m_nState;
+            int nMove = pTrigger[nAction].m_nState;
+            m_nMoveY = nMove;
             if (pSettings->m_anOptions[INPUT_OPTION_EVADE_METHOD] == 0 || pSettings->m_anOptions[INPUT_OPTION_EVADE_METHOD] == 2)
             {
                 if (pTrigger[nAction].m_nNumTaps >= 1 && bCanEvade)
                 {
-                    m_nButtons = MOVE_INPUT_ATTACK;
                     *(float*)&m_nMoveY = pTrigger[nAction].m_nLastValue * INPUT_AXIS_SCALE;
-                    m_pCombat->m_pCombatStyles->FireMonitoredButtonEvent(COMBATINPUT_MOVE_EVADE);
+                    m_nButtons = MOVE_INPUT_ATTACK;
+                    m_pCombat->GetCombatStyles()->FireMonitoredButtonEvent(COMBATINPUT_MOVE_EVADE);
                     if (bTurnedCamera)
                     {
                         float fValue = pTrigger[COMBATACTION_MOVE_X].m_nLastValue * INPUT_AXIS_SCALE;
-                        if (pPlayerCreature->GetMainCombatTarget().m_nId == CObjectId::INVALID_ID)
+                        if (!pPlayerCreature->GetMainCombatTarget().IsValid())
                         {
                             float fCameraYaw = Yaw(g_pAppBase->GetCampaign()->m_pCamera->GetOrientation());
 
@@ -548,8 +553,8 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         pPlayerCreature->DoEvasion(0.0f, pTrigger[COMBATACTION_MOVE_Y].m_nLastValue * INPUT_AXIS_SCALE, 0);
                     }
                     pTrigger[nAction].m_nNumTaps = 0;
-                    ((CPlayerControl*)pPlayerCreature->m_pReserved2028)->UpDown(0.0f);
-                    ((CPlayerControl*)pPlayerCreature->m_pReserved2028)->LeftRight(0.0f);
+                    pPlayerCreature->GetPlayerControl()->UpDown(0.0f);
+                    pPlayerCreature->GetPlayerControl()->LeftRight(0.0f);
                 }
             }
         }
@@ -564,10 +569,10 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
             switch (nAction)
             {
             case COMBATACTION_FOCUS:
-                if (GetButtonActiveState(ACTIVE_FOCUS))
+                if (m_nActiveButtons & (1 << ACTIVE_FOCUS))
                 {
                     CPlayerCreature* pFocusPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-                    if (pFocusPlayer && pFocusPlayer->m_bLevelUpDisabled)
+                    if (pFocusPlayer && pFocusPlayer->GetLevelUpDisabled())
                     {
                         break;
                     }
@@ -647,10 +652,10 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame;
                         pRebootInfo->SetSaveName(sDirectory);
                         pRebootInfo->m_nBuildType = E3;
-                        pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState;
+                        pRebootInfo->SetGamepad(g_pAppBase->GetXbInput()->m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState);
                         pRebootInfo->m_nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
-                        pRebootInfo->m_nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
-                        pRebootInfo->m_nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
+                        pRebootInfo->SetScreenIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->GetScreenIndex());
+                        pRebootInfo->SetMovieIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex);
                         g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
                         ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
                         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
@@ -671,39 +676,38 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 {
                     if (nState == COMBATINPUT_PRESS || nState == COMBATINPUT_HOLD || nState == -COMBATINPUT_HOLD)
                     {
-                        if (g_pAppBase->m_bCombatPaused)
+                        if (!g_pAppBase->m_bCombatPaused)
                         {
-                            break;
-                        }
-                        if (pPlayer->GetChi() > 0 && (unsigned int)pPlayer->GetHealth() < (unsigned int)pPlayer->GetHealthBase() && !pPlayer->GetStatus(STATUS_TRANSFORMED))
-                        {
-                            if (!pPlayer->GetStatus(STATUS_STUNT_MODEL_LOADED))
+                            if (pPlayer->GetChi() > 0 && (unsigned int)pPlayer->GetHealth() < (unsigned int)pPlayer->GetHealthBase() && !pPlayer->GetStatus(STATUS_TRANSFORMED))
                             {
-                                pPlayer->SetStatus(STATUS_HEALING, TRUE, -1, 2.0f);
-                                FireMonitoredButtonEvent(ACTIVE_HEAL, COMBATINPUT_MOVE_HEAL_ON);
-                            }
-                        }
-                        else if (pPlayer->GetStatus(STATUS_TRANSFORMED))
-                        {
-                            if (nState == COMBATINPUT_PRESS)
-                            {
-                                CFloatyManager().CreateFloatyTextFireAndForget(pPlayer, FLOATY_TYPE_TRANSFORMED, TLK_STRREF_NO_HEAL_TRANSFORMED);
-                            }
-                        }
-                        else if (nState == COMBATINPUT_PRESS)
-                        {
-                            if (pPlayer->GetChi() <= 0)
-                            {
-                                if (!CCrustEffect::IsEffectActive(pPlayer->m_oidSelf, CRUST_EFFECT_NO_CHI, TRUE))
+                                if (!pPlayer->GetStatus(STATUS_STUNT_MODEL_LOADED))
                                 {
-                                    CCrustEffect::Create(CRUST_EFFECT_NO_CHI, pPlayer->m_oidSelf, EFFECT_LOD_ALWAYS, -1, TRUE, FALSE, TRUE);
-                                    CFloatyManager().CreateFloatyTextFireAndForget(pPlayer, FLOATY_TYPE_CHI, TLK_STRREF_NO_CHI);
+                                    pPlayer->SetStatus(STATUS_HEALING, TRUE, -1, 2.0f);
+                                    FireMonitoredButtonEvent(ACTIVE_HEAL, COMBATINPUT_MOVE_HEAL_ON);
                                 }
                             }
-                            else if ((unsigned int)pPlayer->GetHealth() >= (unsigned int)pPlayer->GetHealthBase())
+                            else if (pPlayer->GetStatus(STATUS_TRANSFORMED))
                             {
-                                pPlayer->PlayHealSound();
-                                ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->PulseHealth(0.5f);
+                                if (nState == COMBATINPUT_PRESS)
+                                {
+                                    CFloatyManager().CreateFloatyTextFireAndForget(pPlayer, FLOATY_TYPE_TRANSFORMED, TLK_STRREF_NO_HEAL_TRANSFORMED);
+                                }
+                            }
+                            else if (nState == COMBATINPUT_PRESS)
+                            {
+                                if (pPlayer->GetChi() <= 0)
+                                {
+                                    if (!CCrustEffect::IsEffectActive(pPlayer->m_oidSelf, CRUST_EFFECT_NO_CHI, TRUE))
+                                    {
+                                        CCrustEffect::Create(CRUST_EFFECT_NO_CHI, pPlayer->m_oidSelf, EFFECT_LOD_ALWAYS, -1, TRUE, FALSE, TRUE);
+                                        CFloatyManager().CreateFloatyTextFireAndForget(pPlayer, FLOATY_TYPE_CHI, TLK_STRREF_NO_CHI);
+                                    }
+                                }
+                                else if ((unsigned int)pPlayer->GetHealth() >= (unsigned int)pPlayer->GetHealthBase())
+                                {
+                                    pPlayer->PlayHealSound();
+                                    ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->PulseHealth(0.5f);
+                                }
                             }
                         }
                     }
@@ -774,7 +778,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                                 // both buttons turn the lock on and off
                                 if (!m_nInputDelay)
                                 {
-                                    if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bTargetLock)
+                                    if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetTargetLock())
                                     {
                                         FireMonitoredButtonEvent(ACTIVE_TARGET_LOCK, COMBATINPUT_MOVE_TARGET_LOCK);
                                         g_pAppBase->GetCampaign()->GetPlayerCreature()->SetTargetLock(FALSE);
@@ -788,7 +792,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             }
                             else
                             {
-                                if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bTargetLock)
+                                if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->GetTargetLock())
                                 {
                                     m_nInputDelay = TARGET_INPUT_DELAY;
                                 }
@@ -826,7 +830,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                     {
                         if (!m_nInputDelay)
                         {
-                            if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bTargetLock)
+                            if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetTargetLock())
                             {
                                 FireMonitoredButtonEvent(ACTIVE_TARGET_LOCK, COMBATINPUT_MOVE_TARGET_LOCK);
                                 g_pAppBase->GetCampaign()->GetPlayerCreature()->SetTargetLock(FALSE);
@@ -840,7 +844,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                     }
                     else
                     {
-                        if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bTargetLock)
+                        if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->GetTargetLock())
                         {
                             m_nInputDelay = TARGET_INPUT_DELAY;
                         }
@@ -916,7 +920,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                     case CHI_MODE_FOCUS:
                         if (nState == COMBATINPUT_PRESS)
                         {
-                            int nQuanta = m_pCombat->GetCombatStyles()->GetStyleTree()->GetStyleGroup(pPlayer->GetCurrentStyle())->m_nChargeQuanta;
+                            int nQuanta = m_pCombat->m_pCombatStyles->GetStyleTree()->GetStyleGroup(pPlayer->GetCurrentStyle())->m_nChargeQuanta;
                             if (pPlayer->GetStatus(STATUS_FOCUS_START))
                             {
                                 if (pPlayer->GetChi() >= nQuanta * 2)

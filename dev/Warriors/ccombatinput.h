@@ -82,7 +82,7 @@ public:
     int m_nFlushDelay;                      // +8
     int m_nMoveX;                           // +12, the movement held, cleared when a cutscene takes the input
     int m_nMoveY;                           // +16
-    unsigned int m_nActiveButtons;          // +20, a bit for each button
+    int m_nActiveButtons;                   // +20, a bit for each button
     int m_nReserved24;                      // +24, not named yet
     BOOL m_bReleasePending;                  // +28
     int m_nInputDelay;                      // +32
