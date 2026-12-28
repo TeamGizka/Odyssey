@@ -1071,6 +1071,7 @@ struct PartTransform
 // PC 0x0059F750
 void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
 {
+    float fRadius;
     if (m_pRootPart == 0)
     {
         vMinimum = Vector(0.0f, 0.0f, 0.0f);
@@ -1086,7 +1087,6 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
         Vector vLocalMinimum;
         Vector vLocalMaximum;
         Matrix matrix;
-        float fRadius;
         char acStack[(BOUNDING_BOX_STACK_SIZE + 2) * sizeof(PartTransform)];
         PartTransform* pStack = (PartTransform*)(((unsigned long)acStack + BOUNDING_BOX_STACK_ALIGNMENT) & ~(BOUNDING_BOX_STACK_ALIGNMENT - 1));
         int nStackSize = BOUNDING_BOX_STACK_SIZE;
@@ -1104,8 +1104,8 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
             pStack[0].m_qOrientation = m_qOrientation * pRoot->m_qOrientation;
             pStack[0].m_vPosition = vPosition;
         }
-        vMinimum = Vector(1e20f, 1e20f, 1e20f);
         pStack[0].m_pPart = pRoot;
+        vMinimum = Vector(1e20f, 1e20f, 1e20f);
         vMaximum = Vector(-1e20f, -1e20f, -1e20f);
         do
         {
