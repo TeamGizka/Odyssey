@@ -42,12 +42,12 @@ jade_library(warriors "../commoninclude" "/G7"
   cgameoptions.cpp
   cgamepause.cpp
   cgemrules.cpp
-  cmovedata.cpp
   cgroundpile.cpp
   chint.cpp
   chintsystem.cpp
   cinputtypemanager.cpp
   cjournal.cpp
+  cmovedata.cpp
   cmovedata_creature.cpp
   cmovedata_groundpile.cpp
   cmovementsystem.cpp
@@ -89,6 +89,7 @@ jade_library(warriors "../commoninclude" "/G7"
   cresstaticfile.cpp
   cresstore.cpp
   crestrigger.cpp
+  creswaypoint.cpp
   resartplaceable.cpp
   artplaceable.cpp
   camulet.cpp
@@ -114,7 +115,6 @@ jade_library(warriors "../commoninclude" "/G7"
   cstore.cpp
   ctrigger.cpp
   ctriggergeometry.cpp
-  creswaypoint.cpp
   cwaypoint.cpp
   canimbase.cpp
   canimbasecreature.cpp
