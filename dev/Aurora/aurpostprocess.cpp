@@ -1273,6 +1273,7 @@ void MdlNode::ProcessSkinSeams()
     char sModelName[64];
     char sNodeName[64];
     unsigned char* pBuffer = 0;
+    unsigned long nPool;
     List<RenderVertexN*> lstNormals;
     List<Vector> lstCenters;
     List<Vector> lstPositions;
@@ -1290,10 +1291,12 @@ void MdlNode::ProcessSkinSeams()
     Model* pStumpModel = 0;
     MdlNode* pStumpNode = 0;
     MdlNode* pAttachNode = 0;
+    float fScale = 1.5f;
     bool bStumpNode = false;
     bool bExternal = false;
 
-    if (strlen(g_ModelParsingFlags.m_sSkinStumpModel) != 0)
+    int nModelLength = strlen(g_ModelParsingFlags.m_sSkinStumpModel);
+    if (nModelLength != 0)
     {
         strcpy(sModelName, g_ModelParsingFlags.m_sSkinStumpModel);
         pStumpModel = FindModel(sModelName);
@@ -1303,18 +1306,21 @@ void MdlNode::ProcessSkinSeams()
         }
         else
         {
-            pStumpModel->AddRef((Gob*)m_pModel);
-            pStumpModel->m_pRootNode->CreateSkinNodeList(lstStumpNodes);
+            Gob* pGob = (Gob*)m_pModel;
+            pStumpModel->AddRef(pGob);
+            MdlNode* pStumpRoot = pStumpModel->m_pRootNode;
+            pStumpRoot->CreateSkinNodeList(lstStumpNodes);
         }
     }
     MdlNode* pNode;
-    if (strlen(g_ModelParsingFlags.m_sSkinStumpAttachNode) != 0 &&
+    int nAttachLength = strlen(g_ModelParsingFlags.m_sSkinStumpAttachNode);
+    if (nAttachLength != 0 &&
         stricmp(g_ModelParsingFlags.m_sSkinStumpAttachNode, "NULL") != 0)
     {
         strcpy(sNodeName, g_ModelParsingFlags.m_sSkinStumpAttachNode);
-        pNode = findnode(m_pModel->m_pRootNode, sNodeName);
-        pAttachNode = pNode;
-        if (pNode == 0)
+        pAttachNode = findnode(m_pModel->m_pRootNode, sNodeName);
+        pNode = pAttachNode;
+        if (pAttachNode == 0)
         {
             sprintf(sBuffer, "WARNING: Node %s was not found on model %s!\n",
                     g_ModelParsingFlags.m_sSkinStumpAttachNode, m_pModel->m_sName);
@@ -1332,7 +1338,8 @@ void MdlNode::ProcessSkinSeams()
     }
     if (pStumpModel != 0)
     {
-        if (strlen(g_ModelParsingFlags.m_sSkinStumpNode) != 0 &&
+        int nNodeLength = strlen(g_ModelParsingFlags.m_sSkinStumpNode);
+        if (nNodeLength != 0 &&
             stricmp(g_ModelParsingFlags.m_sSkinStumpNode, "NULL") != 0)
         {
             strcpy(sNodeName, g_ModelParsingFlags.m_sSkinStumpNode);
@@ -1346,12 +1353,13 @@ void MdlNode::ProcessSkinSeams()
             else
             {
                 bStumpNode = true;
-                while (pNode != 0)
+                MdlNode* pWalk = pNode;
+                while (pWalk != 0)
                 {
-                    vStumpPosition = pNode->m_qOrientation * vStumpPosition;
-                    vStumpPosition = pNode->m_vPosition + vStumpPosition;
-                    qStumpOrientation = pNode->m_qOrientation * qStumpOrientation;
-                    pNode = pNode->m_pParentNode;
+                    vStumpPosition = pWalk->m_qOrientation * vStumpPosition;
+                    vStumpPosition = pWalk->m_vPosition + vStumpPosition;
+                    qStumpOrientation = pWalk->m_qOrientation * qStumpOrientation;
+                    pWalk = pWalk->m_pParentNode;
                 }
             }
         }
@@ -1378,7 +1386,8 @@ void MdlNode::ProcessSkinSeams()
 
     if (lstNodes.GetSize() >= 1)
     {
-        pBuffer = (unsigned char*)D3DRender::LockPool(lstNodes[0]->m_pModel->AsModel()->GetVertexPool(), 0, 0,
+        nPool = lstNodes[0]->m_pModel->AsModel()->m_nVertexPool;
+        pBuffer = (unsigned char*)D3DRender::LockPool(nPool, 0, 0,
                                                       D3DLOCK_DISCARD);
     }
 
@@ -1407,12 +1416,12 @@ void MdlNode::ProcessSkinSeams()
 
             if (lstNodes.m_nCount > 1)
             {
-                for (int nOther = 0; nOther < lstNodes.GetSize(); nOther++)
+                for (int nOther = 0; nOther < lstNodes.m_nCount; nOther++)
                 {
                     if (nNode != nOther)
                     {
                         float fRadius = magnitude(lstNodes[nOther]->m_vMaximum - lstNodes[nOther]->m_vMinimum) * 0.5f;
-                        if (magnitude(lstCenters[nOther] - vPosition) > fRadius * 1.5f)
+                        if (magnitude(lstCenters[nOther] - vPosition) > fRadius * fScale)
                         {
                             continue;
                         }
@@ -1422,7 +1431,7 @@ void MdlNode::ProcessSkinSeams()
                             Vector* pOtherPosition = (Vector*)(pBuffer + lstNodes[nOther]->m_nPositionOffset +
                                                                lstNodes[nOther]->m_nVertexOffset +
                                                                nOtherVertex * lstNodes[nOther]->m_nVertexStride);
-                            vOtherPosition.m_fX = pOtherPosition->GetX();
+                            vOtherPosition.m_fX = pOtherPosition->m_fX;
                             vOtherPosition.m_fY = pOtherPosition->m_fY;
                             vOtherPosition.m_fZ = pOtherPosition->m_fZ;
                             vOtherPosition = lstOrientations[nOther] * vOtherPosition + lstPositions[nOther];
@@ -1497,7 +1506,8 @@ void MdlNode::ProcessSkinSeams()
 
     if (lstNodes.GetSize() >= 1)
     {
-        D3DRender::UnlockPool(lstNodes[0]->m_pModel->AsModel()->GetVertexPool());
+        nPool = lstNodes[0]->m_pModel->AsModel()->m_nVertexPool;
+        D3DRender::UnlockPool(nPool);
     }
     if (pStumpModel != 0)
     {
