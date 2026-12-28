@@ -62,6 +62,548 @@
 // The size of the panels on the screen, 1 as built.
 extern float g_ScrYScale;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 static int ScaleToGui(int nSize)
 {
     return (int)(nSize * g_ScrYScale + 0.5f);
@@ -72,37 +614,6 @@ static int RowToAction(int nRow)
 {
     return nRow >= ROW_FIRST_BUTTON ? nRow + NUM_AXIS_ACTIONS : nRow;
 }
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
-
 
 // PC 0x00547980
 CPanelControlDisplay::CPanelControlDisplay(CManagerWarriors* pManager)
@@ -233,517 +744,6 @@ CPanelControlDisplay::~CPanelControlDisplay()
 {
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x005486C0
 void CPanelControlDisplay::Update(float fElapsed)
 {
@@ -928,486 +928,8 @@ void CPanelControlDisplay::Update(float fElapsed)
     CGuiPanel::Update(fElapsed);
 }
 
-// PC 0x00545C10
-void CPanelControlDisplay::SetNextShowMode()
-{
-    char szName[80];
-    char szOldName[80];
-    switch (m_nShowMode)
-    {
-        case CONTROL_MODE_START:
-        {
-            m_nShowMode = CONTROL_MODE_SELECT;
-            STR_RES cText;
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE, TRUE);
-            m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
-            break;
-        }
-        case CONTROL_MODE_SELECT:
-            m_nShowMode = CONTROL_MODE_WAIT;
-            SetWaitTimer();
-            break;
-        case CONTROL_MODE_WAIT:
-            m_nShowMode = CONTROL_MODE_LISTEN;
-            break;
-        case CONTROL_MODE_BOUND:
-        {
-            m_nShowMode = CONTROL_MODE_START;
-            SetWaitTimer();
-            STR_RES cText;
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_BOUND, cText, 0, FALSE, TRUE);
-            m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
-            for (int nAction = 0; nAction < NUM_KEY_ACTIONS; nAction++)
-            {
-                if (m_lbKeys[0].GetControl(nAction) != NULL && m_lbKeys[0].GetControl(nAction)->AsButton() != NULL)
-                {
-                    CGuiButton* pButton = m_lbKeys[0].GetControl(nAction)->AsButton();
-                    memset(szName, 0, sizeof(szName));
-                    m_cSettings.GetKeySettingName(nAction, 1, szName);
-                    pButton->m_cText.m_cParams.SetText(szName);
-                }
-                if (m_lbKeys[1].GetControl(nAction) != NULL && m_lbKeys[1].GetControl(nAction)->AsButton() != NULL)
-                {
-                    CGuiButton* pButton = m_lbKeys[1].GetControl(nAction)->AsButton();
-                    memset(szName, 0, sizeof(szName));
-                    m_cSettings.GetKeySettingName(nAction, 2, szName);
-                    pButton->m_cText.m_cParams.SetText(szName);
-                }
-            }
-            m_lbAction.SetIgnoreMouse(FALSE);
-            m_lbKeys[0].SetIgnoreMouse(FALSE);
-            m_lbKeys[1].SetIgnoreMouse(FALSE);
-            m_btnAccept.SetIgnoreMouse(FALSE);
-            m_btnAccept.SetHilightOnOver(TRUE);
-            m_btnAccept.SetMouseClicks(TRUE);
-            m_btnCancel.SetIgnoreMouse(FALSE);
-            m_btnCancel.SetHilightOnOver(TRUE);
-            m_btnCancel.SetMouseClicks(TRUE);
-            m_btnDefault.SetIgnoreMouse(FALSE);
-            m_btnDefault.SetHilightOnOver(TRUE);
-            m_btnDefault.SetMouseClicks(TRUE);
-            break;
-        }
-        case CONTROL_MODE_NOT_BOUND:
-        {
-            m_nShowMode = CONTROL_MODE_START;
-            SetWaitTimer();
-            STR_RES cText;
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_NOT_BOUND, cText, 0, FALSE, TRUE);
-            m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
-            for (int nAction = 0; nAction < NUM_KEY_ACTIONS; nAction++)
-            {
-                if (m_lbKeys[0].GetControl(nAction) != NULL && m_lbKeys[0].GetControl(nAction)->AsButton() != NULL)
-                {
-                    CGuiButton* pButton = m_lbKeys[0].GetControl(nAction)->AsButton();
-                    memset(szOldName, 0, sizeof(szOldName));
-                    m_cSettings.GetKeySettingName(nAction, 1, szOldName);
-                    pButton->m_cText.m_cParams.SetText(szOldName);
-                }
-                if (m_lbKeys[1].GetControl(nAction) != NULL && m_lbKeys[1].GetControl(nAction)->AsButton() != NULL)
-                {
-                    CGuiButton* pButton = m_lbKeys[1].GetControl(nAction)->AsButton();
-                    memset(szOldName, 0, sizeof(szOldName));
-                    m_cSettings.GetKeySettingName(nAction, 2, szOldName);
-                    pButton->m_cText.m_cParams.SetText(szOldName);
-                }
-            }
-            m_lbAction.SetIgnoreMouse(FALSE);
-            m_lbKeys[0].SetIgnoreMouse(FALSE);
-            m_lbKeys[1].SetIgnoreMouse(FALSE);
-            m_btnAccept.SetIgnoreMouse(FALSE);
-            m_btnAccept.SetHilightOnOver(TRUE);
-            m_btnAccept.SetMouseClicks(TRUE);
-            m_btnCancel.SetIgnoreMouse(FALSE);
-            m_btnCancel.SetHilightOnOver(TRUE);
-            m_btnCancel.SetMouseClicks(TRUE);
-            m_btnDefault.SetIgnoreMouse(FALSE);
-            m_btnDefault.SetHilightOnOver(TRUE);
-            m_btnDefault.SetMouseClicks(TRUE);
-            break;
-        }
-    }
-}
-
-// PC 0x00546960
-void CPanelControlDisplay::OnSelect(CGuiControl* pControl, long nParam)
-{
-    if (m_pActiveControl != &m_btnAccept && m_pActiveControl != &m_btnCancel && m_pActiveControl != &m_btnDefault)
-    {
-        int nAction = m_lbKeys[m_nColumn].GetSelectedItem();
-        if (nAction == ACTION_FIXED_2 || nAction == ACTION_FIXED_1)
-        {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-            CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
-            pConfirm->HideCancelButton(TRUE);
-            pConfirm->SetTextLabel(STRREF_CANNOT_REBIND);
-            pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelControlDisplay::OnReboundConfirmNo);
-            pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelControlDisplay::OnReboundConfirmNo);
-            return;
-        }
-        char szText[128];
-        memset(szText, 0, sizeof(szText));
-        if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && m_nShowMode == CONTROL_MODE_SELECT)
-        {
-            if (nAction >= ACTION_FIRST_MOUSE && nAction <= ACTION_LAST_MOUSE)
-            {
-                char szAction[128];
-                STR_RES cFormat;
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_PRESS_KEY_OR_MOUSE, cFormat, 0, FALSE, TRUE);
-                m_cSettings.GetActionName(nAction, szAction);
-                sprintf(szText, cFormat.m_sString.CStr(), szAction);
-            }
-            else
-            {
-                char szAction[128];
-                STR_RES cFormat;
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_PRESS_KEY, cFormat, 0, FALSE, TRUE);
-                m_cSettings.GetActionName(nAction, szAction);
-                sprintf(szText, cFormat.m_sString.CStr(), szAction);
-            }
-            m_lblDirections.m_cText.m_cParams.SetText(szText);
-            SetNextShowMode();
-            m_lbAction.SetIgnoreMouse(TRUE);
-            m_lbKeys[0].SetIgnoreMouse(TRUE);
-            m_lbKeys[1].SetIgnoreMouse(TRUE);
-            m_btnAccept.SetIgnoreMouse(TRUE);
-            m_btnCancel.SetIgnoreMouse(TRUE);
-            m_btnDefault.SetIgnoreMouse(TRUE);
-        }
-    }
-}
-
-// PC 0x00546C00
-void CPanelControlDisplay::OnReboundConfirmYes(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (m_nConflictAction != -1 && m_nNewKey != -1)
-        {
-            int nAction = m_lbAction.GetSelectedItem();
-            m_cSettings.m_anKeys[m_nConflictAction][m_nConflictColumn] = 0;
-            m_cSettings.m_anKeys[nAction][m_nColumn + 1] = m_nNewKey;
-        }
-        OnReboundConfirmNo(pControl, nParam);
-        m_nShowMode = CONTROL_MODE_NOT_BOUND;
-        SetNextShowMode();
-    }
-}
-
-// PC 0x00546230
-void CPanelControlDisplay::OnReboundConfirmNo(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        m_nConflictAction = -1;
-        m_nNewKey = -1;
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONTROL_DISPLAY, 0);
-        m_nShowMode = CONTROL_MODE_BOUND;
-        SetNextShowMode();
-    }
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x00544A00
-void CPanelControlDisplay::ConfirmSaveChanges(CGuiControl* pControl, long nParam)
-{
-    InputSettings* pSettings = &g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings;
-    BOOL bChanged = FALSE;
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        for (int nSetting = 1; nSetting < NUM_KEY_SETTINGS; nSetting++)
-        {
-            for (int nAction = 0; nAction < NUM_KEY_ACTIONS; nAction++)
-            {
-                if (pSettings->GetKeySetting(nAction, nSetting) != m_cSettings.GetKeySetting(nAction, nSetting))
-                {
-                    bChanged = TRUE;
-                    break;
-                }
-            }
-        }
-        if (bChanged)
-        {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-            CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
-            EXOASSERT(pConfirm);
-            pConfirm->SetTextLabel(STRREF_CONFIRM_SAVE);
-            pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(STRREF_YES);
-            pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(STRREF_NO);
-            pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelControlDisplay::OnSaveAndExit);
-            pConfirm->m_btnNo.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelControlDisplay::OnExitNoSave);
-            pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelControlDisplay::OnSaveAndExit);
-            pConfirm->m_btnNo.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelControlDisplay::OnExitNoSave);
-        }
-        else
-        {
-            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONTROL_DISPLAY);
-            if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-            {
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
-            }
-        }
-    }
-}
-
 // PC 0x00543500
 void CPanelControlDisplay::OnLeft(CGuiControl* pControl, long nParam)
-{
-    if (nParam == -1 || nParam == 1)
-    {
-        if (m_nShowMode == CONTROL_MODE_SELECT && m_pActiveControl != NULL && m_pActiveControl->AsCGuiListBox() != NULL)
-        {
-            int& nOldColumn = m_nColumn;
-            int nColumn = nOldColumn == 0;
-            m_lbKeys[nColumn].SetSelectedControl(m_lbKeys[m_nColumn].GetSelectedItem(), FALSE);
-            m_lbKeys[m_nColumn].SetSelectedControl(-1, FALSE);
-            m_nColumn = nColumn;
-            m_lbAction.SetSelectedControl(m_lbKeys[nColumn].GetSelectedItem(), FALSE);
-        }
-    }
-}
-
-void CPanelControlDisplay::OnRight(CGuiControl* pControl, long nParam)
 {
     if (nParam == -1 || nParam == 1)
     {
@@ -1441,6 +963,249 @@ void CPanelControlDisplay::OnExitNoSave(CGuiControl* pControl, long nParam)
 // PC 0x00543660
 void CPanelControlDisplay::OnSaveAndExit(CGuiControl* pControl, long nParam)
 {
+    m_cSettings.Save();
+    g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings = m_cSettings;
+    OnExitNoSave(pControl, nParam);
+}
+
+// PC 0x005436A0
+void CPanelControllerDisplay::SetWaitTimer()
+{
+    m_nWaitTime = CONTROL_MODE_WAIT_TIME;
+    m_nWaitStart = GetTickCount();
+}
+
+// PC 0x005436C0
+void CPanelControllerDisplay::SetNextShowMode()
+{
+    switch (m_nShowMode)
+    {
+        case CONTROL_MODE_START:
+            m_nShowMode = CONTROL_MODE_SELECT;
+            if (m_lbBound.GetSelectedItem() == ROW_DPAD)
+            {
+                m_lblDirections.m_cText.m_cParams.SetStrRef(STRREF_CANNOT_CHANGE);
+            }
+            else
+            {
+                STR_RES cText;
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE, TRUE);
+                m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
+            }
+            break;
+        case CONTROL_MODE_SELECT:
+            m_nShowMode = CONTROL_MODE_WAIT;
+            SetWaitTimer();
+            break;
+        case CONTROL_MODE_WAIT:
+            m_nShowMode = CONTROL_MODE_LISTEN;
+            break;
+        case CONTROL_MODE_BOUND:
+        {
+            m_nShowMode = CONTROL_MODE_START;
+            SetWaitTimer();
+            m_lbAction.SetClickSelectItems(FALSE);
+            m_lbAction.SetIgnoreMouse(FALSE);
+            m_lbBound.SetClickSelectItems(FALSE);
+            m_lbBound.SetIgnoreMouse(FALSE);
+            STR_RES cText;
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_BOUND, cText, 0, FALSE, TRUE);
+            m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
+            for (int nRow = 0; nRow < NUM_JOYSTICK_ACTIONS; nRow++)
+            {
+                if (m_lbBound.GetControl(nRow) != NULL && m_lbBound.GetControl(nRow)->AsButton() != NULL)
+                {
+                    CGuiButton* pButton = m_lbBound.GetControl(nRow)->AsButton();
+                    if (nRow == ROW_TRIGGERS)
+                    {
+                        char szText[128];
+                        memset(szText, 0, sizeof(szText));
+                        if (stricmp(m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT), "-") == 0 ||
+                            stricmp(m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), "-") == 0 || bIs360Controller)
+                        {
+                            strcpy(szText, m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET));
+                        }
+                        else
+                        {
+                            STR_RES cFormat;
+                            g_pExoBase->GetTlkTable()->Fetch(STRREF_BUTTON_OR_TRIGGERS, cFormat, 0, FALSE, TRUE);
+                            sprintf(szText, cFormat.m_sString.CStr(), m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET),
+                                    m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT));
+                        }
+                        pButton->m_cText.m_cParams.SetText(szText);
+                    }
+                    else if (nRow == ROW_DPAD)
+                    {
+                        pButton->m_cText.m_cParams.SetStrRef(STRREF_DPAD);
+                    }
+                    else
+                    {
+                        pButton->m_cText.m_cParams.SetStrRef(m_cSettings.StrToStrRef(m_cSettings.GetJoystickSettingName(RowToAction(nRow))));
+                    }
+                }
+            }
+            break;
+        }
+        case CONTROL_MODE_NOT_BOUND:
+        {
+            m_nShowMode = CONTROL_MODE_START;
+            SetWaitTimer();
+            m_lbAction.SetClickSelectItems(FALSE);
+            m_lbAction.SetIgnoreMouse(FALSE);
+            m_lbBound.SetClickSelectItems(FALSE);
+            m_lbBound.SetIgnoreMouse(FALSE);
+            STR_RES cText;
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_NOT_BOUND, cText, 0, FALSE, TRUE);
+            m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
+            for (int nRow = 0; nRow < NUM_JOYSTICK_ACTIONS; nRow++)
+            {
+                if (m_lbBound.GetControl(nRow) != NULL && m_lbBound.GetControl(nRow)->AsButton() != NULL)
+                {
+                    CGuiButton* pButton = m_lbBound.GetControl(nRow)->AsButton();
+                    if (nRow == ROW_TRIGGERS)
+                    {
+                        char szText[128];
+                        memset(szText, 0, sizeof(szText));
+                        if (stricmp(m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT), "-") == 0 ||
+                            stricmp(m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), "-") == 0 || bIs360Controller)
+                        {
+                            strcpy(szText, m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET));
+                        }
+                        else
+                        {
+                            STR_RES cFormat;
+                            g_pExoBase->GetTlkTable()->Fetch(STRREF_BUTTON_OR_TRIGGERS, cFormat, 0, FALSE, TRUE);
+                            sprintf(szText, cFormat.m_sString.CStr(), m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET),
+                                    m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT));
+                        }
+                        pButton->m_cText.m_cParams.SetText(szText);
+                    }
+                    else if (nRow == ROW_DPAD)
+                    {
+                        pButton->m_cText.m_cParams.SetStrRef(STRREF_DPAD);
+                    }
+                    else
+                    {
+                        pButton->m_cText.m_cParams.SetStrRef(m_cSettings.StrToStrRef(m_cSettings.GetJoystickSettingName(RowToAction(nRow))));
+                    }
+                }
+            }
+            break;
+        }
+    }
+}
+
+// PC 0x00543D70
+void CPanelControllerDisplay::OnReboundConfirmNo(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        m_nConflictAction = -1;
+        m_nNewButton = -1;
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONTROLLER_DISPLAY, 0);
+        m_nShowMode = CONTROL_MODE_BOUND;
+        if (pControl != (CGuiControl*)1)
+        {
+            SetNextShowMode();
+        }
+    }
+}
+
+// PC 0x00543DE0
+void CPanelControllerDisplay::OnLeft(CGuiControl* pControl, long nParam)
+{
+    if ((nParam == -1 || nParam == 1) && m_nShowMode == CONTROL_MODE_AXIS)
+    {
+        int nAxis = m_lbBound.GetSelectedItem();
+        pControl = m_lbBound.GetSelectedControl();
+        if (nAxis >= 0 && nAxis <= ROW_LAST_AXIS)
+        {
+            for (int nTried = 0; nTried < 8; nTried++)
+            {
+                m_cSettings.m_anJoystick[nAxis] -= 4;
+                if (m_cSettings.m_anJoystick[nAxis] < 0)
+                {
+                    m_cSettings.m_anJoystick[nAxis] = DIJOFS_SLIDER(1);
+                }
+                if (m_cSettings.GetJoystickSettingName(nAxis) != NULL)
+                {
+                    if (stricmp(m_cSettings.GetJoystickSettingName(nAxis), "-") != 0)
+                    {
+                        ((CGuiButton*)pControl)->m_cText.m_cParams.SetStrRef(m_cSettings.StrToStrRef(m_cSettings.GetJoystickSettingName(nAxis)));
+                        return;
+                    }
+                }
+                else
+                {
+                    ((CGuiButton*)pControl)->m_cText.m_cParams.SetText("***ERROR***");
+                }
+            }
+        }
+    }
+}
+
+// PC 0x00543F10
+void CPanelControllerDisplay::OnRight(CGuiControl* pControl, long nParam)
+{
+    if ((nParam == -1 || nParam == 1) && m_nShowMode == CONTROL_MODE_AXIS)
+    {
+        int nAxis = m_lbBound.GetSelectedItem();
+        pControl = m_lbBound.GetSelectedControl();
+        if (nAxis >= 0 && nAxis <= ROW_LAST_AXIS)
+        {
+            for (int nTried = 0; nTried < 8; nTried++)
+            {
+                m_cSettings.m_anJoystick[nAxis] += 4;
+                if (m_cSettings.m_anJoystick[nAxis] > DIJOFS_SLIDER(1))
+                {
+                    m_cSettings.m_anJoystick[nAxis] = DIJOFS_X;
+                }
+                if (m_cSettings.GetJoystickSettingName(nAxis) != NULL)
+                {
+                    if (stricmp(m_cSettings.GetJoystickSettingName(nAxis), "-") != 0)
+                    {
+                        ((CGuiButton*)pControl)->m_cText.m_cParams.SetStrRef(m_cSettings.StrToStrRef(m_cSettings.GetJoystickSettingName(nAxis)));
+                        return;
+                    }
+                }
+                else
+                {
+                    ((CGuiButton*)pControl)->m_cText.m_cParams.SetText("***ERROR***");
+                }
+            }
+        }
+    }
+}
+
+// PC 0x00544060
+void CPanelControllerDisplay::OnExitNoSave(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (pControl->AsListBox() == NULL)
+        {
+            m_pManager->AsWarriorsManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONTROLLER_DISPLAY);
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+            if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+            {
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
+            }
+        }
+    }
+}
+
+// PC 0x005440F0
+void CPanelControllerDisplay::OnSaveAndExit(CGuiControl* pControl, long nParam)
+{
+    if (g_nJoystick != -1)
+    {
+        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_1] = g_aJoysticks[g_nJoystick].m_anSettings[JOYACTION_FIGHT_STYLE_1];
+        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_2] = g_aJoysticks[g_nJoystick].m_anSettings[JOYACTION_FIGHT_STYLE_2];
+        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_3] = g_aJoysticks[g_nJoystick].m_anSettings[JOYACTION_FIGHT_STYLE_3];
+        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_4] = g_aJoysticks[g_nJoystick].m_anSettings[JOYACTION_FIGHT_STYLE_4];
+    }
     m_cSettings.Save();
     g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings = m_cSettings;
     OnExitNoSave(pControl, nParam);
@@ -1568,71 +1333,59 @@ void CPanelControlDisplay::OnDown(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x005446C0
-void CPanelControlDisplay::OnMouseChangeItem(CGuiControl* pControl, long nParam)
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00544A00
+void CPanelControlDisplay::ConfirmSaveChanges(CGuiControl* pControl, long nParam)
 {
-    if (pControl->AsCGuiListBox() != NULL)
+    InputSettings* pSettings = &g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings;
+    BOOL bChanged = FALSE;
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        int nSelected = pControl->AsCGuiListBox()->GetSelectedItem();
-        if (pControl == &m_lbKeys[0])
+        for (int nSetting = 1; nSetting < NUM_KEY_SETTINGS; nSetting++)
         {
-            SetActiveControl(&m_lbAction, FALSE);
-            m_nColumn = 0;
-            if (nSelected >= 0 && nSelected < m_nNumActions && nSelected != m_lbAction.GetSelectedItem())
+            for (int nAction = 0; nAction < NUM_KEY_ACTIONS; nAction++)
             {
-                CGuiButton* pButton = pControl->AsCGuiListBox()->GetSelectedControl()->AsButton();
-                m_lbAction.SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
-                m_lbAction.SetSelectedControl(nSelected, FALSE);
+                if (pSettings->GetKeySetting(nAction, nSetting) != m_cSettings.GetKeySetting(nAction, nSetting))
+                {
+                    bChanged = TRUE;
+                    break;
+                }
             }
-            m_lbKeys[1].SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
-            m_lbKeys[1].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
-            m_lbKeys[1].SetSelectedControl(-1, FALSE);
         }
-        else if (pControl == &m_lbKeys[1])
+        if (bChanged)
         {
-            SetActiveControl(&m_lbAction, FALSE);
-            m_nColumn = 1;
-            if (nSelected >= 0 && nSelected < m_nNumActions && nSelected != m_lbAction.GetSelectedItem())
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
+            EXOASSERT(pConfirm);
+            pConfirm->SetTextLabel(STRREF_CONFIRM_SAVE);
+            pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(STRREF_YES);
+            pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(STRREF_NO);
+            pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelControlDisplay::OnSaveAndExit);
+            pConfirm->m_btnNo.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelControlDisplay::OnExitNoSave);
+            pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelControlDisplay::OnSaveAndExit);
+            pConfirm->m_btnNo.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelControlDisplay::OnExitNoSave);
+        }
+        else
+        {
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONTROL_DISPLAY);
+            if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
             {
-                CGuiButton* pButton = pControl->AsCGuiListBox()->GetSelectedControl()->AsButton();
-                m_lbAction.SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
-                m_lbAction.SetSelectedControl(nSelected, FALSE);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
             }
-            m_lbKeys[0].SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
-            m_lbKeys[0].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
-            m_lbKeys[0].SetSelectedControl(-1, FALSE);
-        }
-        else if (pControl == &m_lbAction)
-        {
-            SetActiveControl(&m_lbAction, FALSE);
-            m_lbKeys[0].SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
-            m_lbKeys[0].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
-            m_lbKeys[0].SetSelectedControl(-1, FALSE);
-            m_lbKeys[1].SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
-            m_lbKeys[1].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
-            m_lbKeys[1].SetSelectedControl(-1, FALSE);
-            m_lbKeys[m_nColumn].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
-        }
-    }
-    else
-    {
-        if (pControl == &m_btnAccept)
-        {
-            m_lbAction.SetSelectedControl(-1, FALSE);
-            m_lbKeys[m_nColumn].SetSelectedControl(-1, FALSE);
-            SetActiveControl(&m_btnAccept, FALSE);
-        }
-        if (pControl == &m_btnCancel)
-        {
-            m_lbAction.SetSelectedControl(-1, FALSE);
-            m_lbKeys[m_nColumn].SetSelectedControl(-1, FALSE);
-            SetActiveControl(&m_btnCancel, FALSE);
-        }
-        if (pControl == &m_btnDefault)
-        {
-            m_lbAction.SetSelectedControl(-1, FALSE);
-            m_lbKeys[m_nColumn].SetSelectedControl(-1, FALSE);
-            SetActiveControl(&m_btnDefault, FALSE);
         }
     }
 }
@@ -1662,13 +1415,19 @@ void CPanelControlDisplay::OnSetDefault(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00545BD0
-void CPanelControlDisplay::OnOk(CGuiControl* pControl, long nParam)
+void CPanelControlDisplay::OnRight(CGuiControl* pControl, long nParam)
 {
-    if (nParam == 1 && (m_nShowMode == CONTROL_MODE_SELECT || m_nShowMode == CONTROL_MODE_START))
+    if (nParam == -1 || nParam == 1)
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
-        ConfirmSaveChanges(NULL, 0);
+        if (m_nShowMode == CONTROL_MODE_SELECT && m_pActiveControl != NULL && m_pActiveControl->AsCGuiListBox() != NULL)
+        {
+            int& nOldColumn = m_nColumn;
+            int nColumn = nOldColumn == 0;
+            m_lbKeys[nColumn].SetSelectedControl(m_lbKeys[m_nColumn].GetSelectedItem(), FALSE);
+            m_lbKeys[m_nColumn].SetSelectedControl(-1, FALSE);
+            m_nColumn = nColumn;
+            m_lbAction.SetSelectedControl(m_lbKeys[nColumn].GetSelectedItem(), FALSE);
+        }
     }
 }
 
@@ -1851,521 +1610,762 @@ CPanelControllerDisplay::~CPanelControllerDisplay()
 {
 }
 
-// PC 0x005436A0
-void CPanelControllerDisplay::SetWaitTimer()
-{
-    m_nWaitTime = CONTROL_MODE_WAIT_TIME;
-    m_nWaitStart = GetTickCount();
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00546620
 void CPanelControllerDisplay::Update(float fElapsed)
 {
@@ -2443,793 +2443,6 @@ void CPanelControllerDisplay::Update(float fElapsed)
     CGuiPanel::Update(fElapsed);
 }
 
-// PC 0x005436C0
-void CPanelControllerDisplay::SetNextShowMode()
-{
-    switch (m_nShowMode)
-    {
-        case CONTROL_MODE_START:
-            m_nShowMode = CONTROL_MODE_SELECT;
-            if (m_lbBound.GetSelectedItem() == ROW_DPAD)
-            {
-                m_lblDirections.m_cText.m_cParams.SetStrRef(STRREF_CANNOT_CHANGE);
-            }
-            else
-            {
-                STR_RES cText;
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE, TRUE);
-                m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
-            }
-            break;
-        case CONTROL_MODE_SELECT:
-            m_nShowMode = CONTROL_MODE_WAIT;
-            SetWaitTimer();
-            break;
-        case CONTROL_MODE_WAIT:
-            m_nShowMode = CONTROL_MODE_LISTEN;
-            break;
-        case CONTROL_MODE_BOUND:
-        {
-            m_nShowMode = CONTROL_MODE_START;
-            SetWaitTimer();
-            m_lbAction.SetClickSelectItems(FALSE);
-            m_lbAction.SetIgnoreMouse(FALSE);
-            m_lbBound.SetClickSelectItems(FALSE);
-            m_lbBound.SetIgnoreMouse(FALSE);
-            STR_RES cText;
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_BOUND, cText, 0, FALSE, TRUE);
-            m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
-            for (int nRow = 0; nRow < NUM_JOYSTICK_ACTIONS; nRow++)
-            {
-                if (m_lbBound.GetControl(nRow) != NULL && m_lbBound.GetControl(nRow)->AsButton() != NULL)
-                {
-                    CGuiButton* pButton = m_lbBound.GetControl(nRow)->AsButton();
-                    if (nRow == ROW_TRIGGERS)
-                    {
-                        char szText[128];
-                        memset(szText, 0, sizeof(szText));
-                        if (stricmp(m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT), "-") == 0 ||
-                            stricmp(m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), "-") == 0 || bIs360Controller)
-                        {
-                            strcpy(szText, m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET));
-                        }
-                        else
-                        {
-                            STR_RES cFormat;
-                            g_pExoBase->GetTlkTable()->Fetch(STRREF_BUTTON_OR_TRIGGERS, cFormat, 0, FALSE, TRUE);
-                            sprintf(szText, cFormat.m_sString.CStr(), m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET),
-                                    m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT));
-                        }
-                        pButton->m_cText.m_cParams.SetText(szText);
-                    }
-                    else if (nRow == ROW_DPAD)
-                    {
-                        pButton->m_cText.m_cParams.SetStrRef(STRREF_DPAD);
-                    }
-                    else
-                    {
-                        pButton->m_cText.m_cParams.SetStrRef(m_cSettings.StrToStrRef(m_cSettings.GetJoystickSettingName(RowToAction(nRow))));
-                    }
-                }
-            }
-            break;
-        }
-        case CONTROL_MODE_NOT_BOUND:
-        {
-            m_nShowMode = CONTROL_MODE_START;
-            SetWaitTimer();
-            m_lbAction.SetClickSelectItems(FALSE);
-            m_lbAction.SetIgnoreMouse(FALSE);
-            m_lbBound.SetClickSelectItems(FALSE);
-            m_lbBound.SetIgnoreMouse(FALSE);
-            STR_RES cText;
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_NOT_BOUND, cText, 0, FALSE, TRUE);
-            m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
-            for (int nRow = 0; nRow < NUM_JOYSTICK_ACTIONS; nRow++)
-            {
-                if (m_lbBound.GetControl(nRow) != NULL && m_lbBound.GetControl(nRow)->AsButton() != NULL)
-                {
-                    CGuiButton* pButton = m_lbBound.GetControl(nRow)->AsButton();
-                    if (nRow == ROW_TRIGGERS)
-                    {
-                        char szText[128];
-                        memset(szText, 0, sizeof(szText));
-                        if (stricmp(m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT), "-") == 0 ||
-                            stricmp(m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), "-") == 0 || bIs360Controller)
-                        {
-                            strcpy(szText, m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET));
-                        }
-                        else
-                        {
-                            STR_RES cFormat;
-                            g_pExoBase->GetTlkTable()->Fetch(STRREF_BUTTON_OR_TRIGGERS, cFormat, 0, FALSE, TRUE);
-                            sprintf(szText, cFormat.m_sString.CStr(), m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET),
-                                    m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT));
-                        }
-                        pButton->m_cText.m_cParams.SetText(szText);
-                    }
-                    else if (nRow == ROW_DPAD)
-                    {
-                        pButton->m_cText.m_cParams.SetStrRef(STRREF_DPAD);
-                    }
-                    else
-                    {
-                        pButton->m_cText.m_cParams.SetStrRef(m_cSettings.StrToStrRef(m_cSettings.GetJoystickSettingName(RowToAction(nRow))));
-                    }
-                }
-            }
-            break;
-        }
-    }
-}
-
-// PC 0x00546300
-void CPanelControllerDisplay::OnSelect(CGuiControl* pControl, long nParam)
-{
-    if (m_pActiveControl != &m_btnAccept && m_pActiveControl != &m_btnCancel && m_pActiveControl != &m_btnDefault)
-    {
-        int nAction = m_lbBound.GetSelectedItem();
-        if (nAction >= ROW_FIRST_BUTTON)
-        {
-            nAction += NUM_AXIS_ACTIONS;
-        }
-        if (nParam == 1)
-        {
-            if (m_nShowMode == CONTROL_MODE_AXIS)
-            {
-                m_nShowMode = CONTROL_MODE_SELECT;
-                m_lbAction.SetClickSelectItems(FALSE);
-                m_lbAction.SetIgnoreMouse(FALSE);
-                m_lbBound.SetClickSelectItems(FALSE);
-                m_lbBound.SetIgnoreMouse(FALSE);
-                m_btnAccept.SetIgnoreMouse(FALSE);
-                m_btnCancel.SetIgnoreMouse(FALSE);
-                m_btnDefault.SetIgnoreMouse(FALSE);
-                m_btnAccept.SetHilightOnOver(TRUE);
-                m_btnAccept.SetMouseClicks(TRUE);
-                m_btnCancel.SetHilightOnOver(TRUE);
-                m_btnCancel.SetMouseClicks(TRUE);
-                m_btnDefault.SetHilightOnOver(TRUE);
-                m_btnDefault.SetMouseClicks(TRUE);
-                char szReserved[128];        // not used, only the stack check is left of it
-                {
-                    STR_RES cText;
-                    g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE, TRUE);
-                    m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
-                }
-            }
-            else if (m_nShowMode == CONTROL_MODE_SELECT && m_bJoystickLoaded)
-            {
-                if (nAction >= 0 && nAction <= ROW_LAST_AXIS)
-                {
-                    m_nShowMode = CONTROL_MODE_AXIS;
-                    m_lblDirections.m_cText.m_cParams.SetStrRef(STRREF_PRESS_LEFT_RIGHT);
-                    SetWaitTimer();
-                    m_lbAction.SetClickSelectItems(TRUE);
-                    m_lbAction.SetIgnoreMouse(TRUE);
-                    m_lbBound.SetClickSelectItems(TRUE);
-                    m_lbBound.SetIgnoreMouse(TRUE);
-                    m_btnAccept.SetIgnoreMouse(FALSE);
-                    m_btnAccept.SetHilightOnOver(FALSE);
-                    m_btnAccept.SetMouseClicks(TRUE);
-                    m_btnCancel.SetIgnoreMouse(FALSE);
-                    m_btnCancel.SetHilightOnOver(FALSE);
-                    m_btnCancel.SetMouseClicks(TRUE);
-                    m_btnDefault.SetIgnoreMouse(FALSE);
-                    m_btnDefault.SetHilightOnOver(FALSE);
-                    m_btnDefault.SetMouseClicks(TRUE);
-                }
-                else if (nAction == JOYACTION_MENU || nAction == JOYACTION_COMBAT_PAUSE || (nAction >= JOYACTION_ATTACK && nAction <= JOYACTION_NO_TARGET))
-                {
-                    m_lblDirections.m_cText.m_cParams.SetStrRef(STRREF_PRESS_BUTTON);
-                    SetWaitTimer();
-                    m_lbAction.SetClickSelectItems(TRUE);
-                    m_lbAction.SetIgnoreMouse(TRUE);
-                    m_lbBound.SetClickSelectItems(TRUE);
-                    m_lbBound.SetIgnoreMouse(TRUE);
-                    m_btnAccept.SetIgnoreMouse(FALSE);
-                    m_btnAccept.SetHilightOnOver(FALSE);
-                    m_btnAccept.SetMouseClicks(TRUE);
-                    m_btnCancel.SetIgnoreMouse(FALSE);
-                    m_btnCancel.SetHilightOnOver(FALSE);
-                    m_btnCancel.SetMouseClicks(TRUE);
-                    m_btnDefault.SetIgnoreMouse(FALSE);
-                    m_btnDefault.SetHilightOnOver(FALSE);
-                    m_btnDefault.SetMouseClicks(TRUE);
-                    SetNextShowMode();
-                }
-                else
-                {
-                    SetWaitTimer();
-                    m_nShowMode = CONTROL_MODE_START;
-                }
-            }
-        }
-    }
-}
-
-// PC 0x005450C0
-void CPanelControllerDisplay::OnReboundConfirmYes(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (m_nConflictAction != -1 && m_nNewButton != -1)
-        {
-            m_cSettings.m_anJoystick[m_nConflictAction] = -1;
-            int nAction = m_lbAction.GetSelectedItem();
-            if (nAction >= ROW_FIRST_BUTTON)
-            {
-                nAction += NUM_AXIS_ACTIONS;
-            }
-            m_cSettings.m_anJoystick[nAction] = m_nNewButton;
-        }
-        OnReboundConfirmNo((CGuiControl*)1, nParam);
-        m_nShowMode = CONTROL_MODE_NOT_BOUND;
-        SetNextShowMode();
-    }
-}
-
-// PC 0x00543D70
-void CPanelControllerDisplay::OnReboundConfirmNo(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        m_nConflictAction = -1;
-        m_nNewButton = -1;
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONTROLLER_DISPLAY, 0);
-        m_nShowMode = CONTROL_MODE_BOUND;
-        if (pControl != (CGuiControl*)1)
-        {
-            SetNextShowMode();
-        }
-    }
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005457D0
-void CPanelControllerDisplay::ConfirmSaveChanges(CGuiControl* pControl, long nParam)
-{
-    InputSettings* pSettings = &g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings;
-    BOOL bChanged = FALSE;
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        for (int nAction = 0; nAction < NUM_JOYSTICK_ACTIONS; nAction++)
-        {
-            if (pSettings->GetJoystickSetting(nAction) != m_cSettings.GetJoystickSetting(nAction))
-            {
-                bChanged = TRUE;
-                break;
-            }
-        }
-        if (bChanged)
-        {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-            CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
-            EXOASSERT(pConfirm);
-            pConfirm->SetTextLabel(STRREF_CONFIRM_SAVE);
-            pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(STRREF_YES);
-            pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(STRREF_NO);
-            pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelControllerDisplay::OnSaveAndExit);
-            pConfirm->m_btnNo.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelControllerDisplay::OnExitNoSave);
-            pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelControllerDisplay::OnSaveAndExit);
-            pConfirm->m_btnNo.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelControllerDisplay::OnExitNoSave);
-        }
-        else
-        {
-            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONTROLLER_DISPLAY);
-            if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-            {
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
-            }
-        }
-    }
-}
-
-// PC 0x00543DE0
-void CPanelControllerDisplay::OnLeft(CGuiControl* pControl, long nParam)
-{
-    if ((nParam == -1 || nParam == 1) && m_nShowMode == CONTROL_MODE_AXIS)
-    {
-        int nAxis = m_lbBound.GetSelectedItem();
-        pControl = m_lbBound.GetSelectedControl();
-        if (nAxis >= 0 && nAxis <= ROW_LAST_AXIS)
-        {
-            for (int nTried = 0; nTried < 8; nTried++)
-            {
-                m_cSettings.m_anJoystick[nAxis] -= 4;
-                if (m_cSettings.m_anJoystick[nAxis] < 0)
-                {
-                    m_cSettings.m_anJoystick[nAxis] = DIJOFS_SLIDER(1);
-                }
-                if (m_cSettings.GetJoystickSettingName(nAxis) != NULL)
-                {
-                    if (stricmp(m_cSettings.GetJoystickSettingName(nAxis), "-") != 0)
-                    {
-                        ((CGuiButton*)pControl)->m_cText.m_cParams.SetStrRef(m_cSettings.StrToStrRef(m_cSettings.GetJoystickSettingName(nAxis)));
-                        return;
-                    }
-                }
-                else
-                {
-                    ((CGuiButton*)pControl)->m_cText.m_cParams.SetText("***ERROR***");
-                }
-            }
-        }
-    }
-}
-
-// PC 0x00543F10
-void CPanelControllerDisplay::OnRight(CGuiControl* pControl, long nParam)
-{
-    if ((nParam == -1 || nParam == 1) && m_nShowMode == CONTROL_MODE_AXIS)
-    {
-        int nAxis = m_lbBound.GetSelectedItem();
-        pControl = m_lbBound.GetSelectedControl();
-        if (nAxis >= 0 && nAxis <= ROW_LAST_AXIS)
-        {
-            for (int nTried = 0; nTried < 8; nTried++)
-            {
-                m_cSettings.m_anJoystick[nAxis] += 4;
-                if (m_cSettings.m_anJoystick[nAxis] > DIJOFS_SLIDER(1))
-                {
-                    m_cSettings.m_anJoystick[nAxis] = DIJOFS_X;
-                }
-                if (m_cSettings.GetJoystickSettingName(nAxis) != NULL)
-                {
-                    if (stricmp(m_cSettings.GetJoystickSettingName(nAxis), "-") != 0)
-                    {
-                        ((CGuiButton*)pControl)->m_cText.m_cParams.SetStrRef(m_cSettings.StrToStrRef(m_cSettings.GetJoystickSettingName(nAxis)));
-                        return;
-                    }
-                }
-                else
-                {
-                    ((CGuiButton*)pControl)->m_cText.m_cParams.SetText("***ERROR***");
-                }
-            }
-        }
-    }
-}
-
-// PC 0x00544060
-void CPanelControllerDisplay::OnExitNoSave(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (pControl->AsListBox() == NULL)
-        {
-            m_pManager->AsWarriorsManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
-            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONTROLLER_DISPLAY);
-            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-            if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-            {
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
-            }
-        }
-    }
-}
-
-// PC 0x005440F0
-void CPanelControllerDisplay::OnSaveAndExit(CGuiControl* pControl, long nParam)
-{
-    if (g_nJoystick != -1)
-    {
-        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_1] = g_aJoysticks[g_nJoystick].m_anSettings[JOYACTION_FIGHT_STYLE_1];
-        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_2] = g_aJoysticks[g_nJoystick].m_anSettings[JOYACTION_FIGHT_STYLE_2];
-        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_3] = g_aJoysticks[g_nJoystick].m_anSettings[JOYACTION_FIGHT_STYLE_3];
-        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_4] = g_aJoysticks[g_nJoystick].m_anSettings[JOYACTION_FIGHT_STYLE_4];
-    }
-    m_cSettings.Save();
-    g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings = m_cSettings;
-    OnExitNoSave(pControl, nParam);
-}
-
 // PC 0x00544D10
 void CPanelControllerDisplay::OnPageUp(CGuiControl* pControl, long nParam)
 {
@@ -3269,6 +2482,27 @@ void CPanelControllerDisplay::OnPageDown(CGuiControl* pControl, long nParam)
         STR_RES cText;
         g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE, TRUE);
         m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
+    }
+}
+
+// PC 0x005450C0
+void CPanelControllerDisplay::OnReboundConfirmYes(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (m_nConflictAction != -1 && m_nNewButton != -1)
+        {
+            m_cSettings.m_anJoystick[m_nConflictAction] = -1;
+            int nAction = m_lbAction.GetSelectedItem();
+            if (nAction >= ROW_FIRST_BUTTON)
+            {
+                nAction += NUM_AXIS_ACTIONS;
+            }
+            m_cSettings.m_anJoystick[nAction] = m_nNewButton;
+        }
+        OnReboundConfirmNo((CGuiControl*)1, nParam);
+        m_nShowMode = CONTROL_MODE_NOT_BOUND;
+        SetNextShowMode();
     }
 }
 
@@ -3432,6 +2666,471 @@ void CPanelControllerDisplay::OnMouseChangeItem(CGuiControl* pControl, long nPar
     }
 }
 
+// PC 0x00546960
+void CPanelControlDisplay::OnSelect(CGuiControl* pControl, long nParam)
+{
+    if (m_pActiveControl != &m_btnAccept && m_pActiveControl != &m_btnCancel && m_pActiveControl != &m_btnDefault)
+    {
+        int nAction = m_lbKeys[m_nColumn].GetSelectedItem();
+        if (nAction == ACTION_FIXED_2 || nAction == ACTION_FIXED_1)
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
+            pConfirm->HideCancelButton(TRUE);
+            pConfirm->SetTextLabel(STRREF_CANNOT_REBIND);
+            pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelControlDisplay::OnReboundConfirmNo);
+            pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelControlDisplay::OnReboundConfirmNo);
+            return;
+        }
+        char szText[128];
+        memset(szText, 0, sizeof(szText));
+        if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && m_nShowMode == CONTROL_MODE_SELECT)
+        {
+            if (nAction >= ACTION_FIRST_MOUSE && nAction <= ACTION_LAST_MOUSE)
+            {
+                char szAction[128];
+                STR_RES cFormat;
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_PRESS_KEY_OR_MOUSE, cFormat, 0, FALSE, TRUE);
+                m_cSettings.GetActionName(nAction, szAction);
+                sprintf(szText, cFormat.m_sString.CStr(), szAction);
+            }
+            else
+            {
+                char szAction[128];
+                STR_RES cFormat;
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_PRESS_KEY, cFormat, 0, FALSE, TRUE);
+                m_cSettings.GetActionName(nAction, szAction);
+                sprintf(szText, cFormat.m_sString.CStr(), szAction);
+            }
+            m_lblDirections.m_cText.m_cParams.SetText(szText);
+            SetNextShowMode();
+            m_lbAction.SetIgnoreMouse(TRUE);
+            m_lbKeys[0].SetIgnoreMouse(TRUE);
+            m_lbKeys[1].SetIgnoreMouse(TRUE);
+            m_btnAccept.SetIgnoreMouse(TRUE);
+            m_btnCancel.SetIgnoreMouse(TRUE);
+            m_btnDefault.SetIgnoreMouse(TRUE);
+        }
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005457D0
+void CPanelControllerDisplay::ConfirmSaveChanges(CGuiControl* pControl, long nParam)
+{
+    InputSettings* pSettings = &g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings;
+    BOOL bChanged = FALSE;
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        for (int nAction = 0; nAction < NUM_JOYSTICK_ACTIONS; nAction++)
+        {
+            if (pSettings->GetJoystickSetting(nAction) != m_cSettings.GetJoystickSetting(nAction))
+            {
+                bChanged = TRUE;
+                break;
+            }
+        }
+        if (bChanged)
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
+            EXOASSERT(pConfirm);
+            pConfirm->SetTextLabel(STRREF_CONFIRM_SAVE);
+            pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(STRREF_YES);
+            pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(STRREF_NO);
+            pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelControllerDisplay::OnSaveAndExit);
+            pConfirm->m_btnNo.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelControllerDisplay::OnExitNoSave);
+            pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelControllerDisplay::OnSaveAndExit);
+            pConfirm->m_btnNo.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelControllerDisplay::OnExitNoSave);
+        }
+        else
+        {
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONTROLLER_DISPLAY);
+            if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+            {
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
+            }
+        }
+    }
+}
+
 // PC 0x00545930
 void CPanelControllerDisplay::OnSetDefault(CGuiControl* pControl, long nParam)
 {
@@ -3472,6 +3171,217 @@ void CPanelControllerDisplay::OnSetDefault(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x00545BD0
+void CPanelControlDisplay::OnOk(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 && (m_nShowMode == CONTROL_MODE_SELECT || m_nShowMode == CONTROL_MODE_START))
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
+        ConfirmSaveChanges(NULL, 0);
+    }
+}
+
+// PC 0x00545C10
+void CPanelControlDisplay::SetNextShowMode()
+{
+    char szName[80];
+    char szOldName[80];
+    switch (m_nShowMode)
+    {
+        case CONTROL_MODE_START:
+        {
+            m_nShowMode = CONTROL_MODE_SELECT;
+            STR_RES cText;
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE, TRUE);
+            m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
+            break;
+        }
+        case CONTROL_MODE_SELECT:
+            m_nShowMode = CONTROL_MODE_WAIT;
+            SetWaitTimer();
+            break;
+        case CONTROL_MODE_WAIT:
+            m_nShowMode = CONTROL_MODE_LISTEN;
+            break;
+        case CONTROL_MODE_BOUND:
+        {
+            m_nShowMode = CONTROL_MODE_START;
+            SetWaitTimer();
+            STR_RES cText;
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_BOUND, cText, 0, FALSE, TRUE);
+            m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
+            for (int nAction = 0; nAction < NUM_KEY_ACTIONS; nAction++)
+            {
+                if (m_lbKeys[0].GetControl(nAction) != NULL && m_lbKeys[0].GetControl(nAction)->AsButton() != NULL)
+                {
+                    CGuiButton* pButton = m_lbKeys[0].GetControl(nAction)->AsButton();
+                    memset(szName, 0, sizeof(szName));
+                    m_cSettings.GetKeySettingName(nAction, 1, szName);
+                    pButton->m_cText.m_cParams.SetText(szName);
+                }
+                if (m_lbKeys[1].GetControl(nAction) != NULL && m_lbKeys[1].GetControl(nAction)->AsButton() != NULL)
+                {
+                    CGuiButton* pButton = m_lbKeys[1].GetControl(nAction)->AsButton();
+                    memset(szName, 0, sizeof(szName));
+                    m_cSettings.GetKeySettingName(nAction, 2, szName);
+                    pButton->m_cText.m_cParams.SetText(szName);
+                }
+            }
+            m_lbAction.SetIgnoreMouse(FALSE);
+            m_lbKeys[0].SetIgnoreMouse(FALSE);
+            m_lbKeys[1].SetIgnoreMouse(FALSE);
+            m_btnAccept.SetIgnoreMouse(FALSE);
+            m_btnAccept.SetHilightOnOver(TRUE);
+            m_btnAccept.SetMouseClicks(TRUE);
+            m_btnCancel.SetIgnoreMouse(FALSE);
+            m_btnCancel.SetHilightOnOver(TRUE);
+            m_btnCancel.SetMouseClicks(TRUE);
+            m_btnDefault.SetIgnoreMouse(FALSE);
+            m_btnDefault.SetHilightOnOver(TRUE);
+            m_btnDefault.SetMouseClicks(TRUE);
+            break;
+        }
+        case CONTROL_MODE_NOT_BOUND:
+        {
+            m_nShowMode = CONTROL_MODE_START;
+            SetWaitTimer();
+            STR_RES cText;
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_NOT_BOUND, cText, 0, FALSE, TRUE);
+            m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
+            for (int nAction = 0; nAction < NUM_KEY_ACTIONS; nAction++)
+            {
+                if (m_lbKeys[0].GetControl(nAction) != NULL && m_lbKeys[0].GetControl(nAction)->AsButton() != NULL)
+                {
+                    CGuiButton* pButton = m_lbKeys[0].GetControl(nAction)->AsButton();
+                    memset(szOldName, 0, sizeof(szOldName));
+                    m_cSettings.GetKeySettingName(nAction, 1, szOldName);
+                    pButton->m_cText.m_cParams.SetText(szOldName);
+                }
+                if (m_lbKeys[1].GetControl(nAction) != NULL && m_lbKeys[1].GetControl(nAction)->AsButton() != NULL)
+                {
+                    CGuiButton* pButton = m_lbKeys[1].GetControl(nAction)->AsButton();
+                    memset(szOldName, 0, sizeof(szOldName));
+                    m_cSettings.GetKeySettingName(nAction, 2, szOldName);
+                    pButton->m_cText.m_cParams.SetText(szOldName);
+                }
+            }
+            m_lbAction.SetIgnoreMouse(FALSE);
+            m_lbKeys[0].SetIgnoreMouse(FALSE);
+            m_lbKeys[1].SetIgnoreMouse(FALSE);
+            m_btnAccept.SetIgnoreMouse(FALSE);
+            m_btnAccept.SetHilightOnOver(TRUE);
+            m_btnAccept.SetMouseClicks(TRUE);
+            m_btnCancel.SetIgnoreMouse(FALSE);
+            m_btnCancel.SetHilightOnOver(TRUE);
+            m_btnCancel.SetMouseClicks(TRUE);
+            m_btnDefault.SetIgnoreMouse(FALSE);
+            m_btnDefault.SetHilightOnOver(TRUE);
+            m_btnDefault.SetMouseClicks(TRUE);
+            break;
+        }
+    }
+}
+
+// PC 0x005446C0
+void CPanelControlDisplay::OnMouseChangeItem(CGuiControl* pControl, long nParam)
+{
+    if (pControl->AsCGuiListBox() != NULL)
+    {
+        int nSelected = pControl->AsCGuiListBox()->GetSelectedItem();
+        if (pControl == &m_lbKeys[0])
+        {
+            SetActiveControl(&m_lbAction, FALSE);
+            m_nColumn = 0;
+            if (nSelected >= 0 && nSelected < m_nNumActions && nSelected != m_lbAction.GetSelectedItem())
+            {
+                CGuiButton* pButton = pControl->AsCGuiListBox()->GetSelectedControl()->AsButton();
+                m_lbAction.SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
+                m_lbAction.SetSelectedControl(nSelected, FALSE);
+            }
+            m_lbKeys[1].SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
+            m_lbKeys[1].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
+            m_lbKeys[1].SetSelectedControl(-1, FALSE);
+        }
+        else if (pControl == &m_lbKeys[1])
+        {
+            SetActiveControl(&m_lbAction, FALSE);
+            m_nColumn = 1;
+            if (nSelected >= 0 && nSelected < m_nNumActions && nSelected != m_lbAction.GetSelectedItem())
+            {
+                CGuiButton* pButton = pControl->AsCGuiListBox()->GetSelectedControl()->AsButton();
+                m_lbAction.SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
+                m_lbAction.SetSelectedControl(nSelected, FALSE);
+            }
+            m_lbKeys[0].SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
+            m_lbKeys[0].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
+            m_lbKeys[0].SetSelectedControl(-1, FALSE);
+        }
+        else if (pControl == &m_lbAction)
+        {
+            SetActiveControl(&m_lbAction, FALSE);
+            m_lbKeys[0].SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
+            m_lbKeys[0].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
+            m_lbKeys[0].SetSelectedControl(-1, FALSE);
+            m_lbKeys[1].SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
+            m_lbKeys[1].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
+            m_lbKeys[1].SetSelectedControl(-1, FALSE);
+            m_lbKeys[m_nColumn].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
+        }
+    }
+    else
+    {
+        if (pControl == &m_btnAccept)
+        {
+            m_lbAction.SetSelectedControl(-1, FALSE);
+            m_lbKeys[m_nColumn].SetSelectedControl(-1, FALSE);
+            SetActiveControl(&m_btnAccept, FALSE);
+        }
+        if (pControl == &m_btnCancel)
+        {
+            m_lbAction.SetSelectedControl(-1, FALSE);
+            m_lbKeys[m_nColumn].SetSelectedControl(-1, FALSE);
+            SetActiveControl(&m_btnCancel, FALSE);
+        }
+        if (pControl == &m_btnDefault)
+        {
+            m_lbAction.SetSelectedControl(-1, FALSE);
+            m_lbKeys[m_nColumn].SetSelectedControl(-1, FALSE);
+            SetActiveControl(&m_btnDefault, FALSE);
+        }
+    }
+}
+
+// PC 0x00546C00
+void CPanelControlDisplay::OnReboundConfirmYes(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (m_nConflictAction != -1 && m_nNewKey != -1)
+        {
+            int nAction = m_lbAction.GetSelectedItem();
+            m_cSettings.m_anKeys[m_nConflictAction][m_nConflictColumn] = 0;
+            m_cSettings.m_anKeys[nAction][m_nColumn + 1] = m_nNewKey;
+        }
+        OnReboundConfirmNo(pControl, nParam);
+        m_nShowMode = CONTROL_MODE_NOT_BOUND;
+        SetNextShowMode();
+    }
+}
+
+// PC 0x00546230
+void CPanelControlDisplay::OnReboundConfirmNo(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        m_nConflictAction = -1;
+        m_nNewKey = -1;
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONTROL_DISPLAY, 0);
+        m_nShowMode = CONTROL_MODE_BOUND;
+        SetNextShowMode();
+    }
+}
+
 // PC 0x005462B0
 void CPanelControllerDisplay::OnOk(CGuiControl* pControl, long nParam)
 {
@@ -3481,6 +3391,91 @@ void CPanelControllerDisplay::OnOk(CGuiControl* pControl, long nParam)
         if (m_bJoystickLoaded)
         {
             ConfirmSaveChanges(NULL, 0);
+        }
+    }
+}
+
+// PC 0x00546300
+void CPanelControllerDisplay::OnSelect(CGuiControl* pControl, long nParam)
+{
+    if (m_pActiveControl != &m_btnAccept && m_pActiveControl != &m_btnCancel && m_pActiveControl != &m_btnDefault)
+    {
+        int nAction = m_lbBound.GetSelectedItem();
+        if (nAction >= ROW_FIRST_BUTTON)
+        {
+            nAction += NUM_AXIS_ACTIONS;
+        }
+        if (nParam == 1)
+        {
+            if (m_nShowMode == CONTROL_MODE_AXIS)
+            {
+                m_nShowMode = CONTROL_MODE_SELECT;
+                m_lbAction.SetClickSelectItems(FALSE);
+                m_lbAction.SetIgnoreMouse(FALSE);
+                m_lbBound.SetClickSelectItems(FALSE);
+                m_lbBound.SetIgnoreMouse(FALSE);
+                m_btnAccept.SetIgnoreMouse(FALSE);
+                m_btnCancel.SetIgnoreMouse(FALSE);
+                m_btnDefault.SetIgnoreMouse(FALSE);
+                m_btnAccept.SetHilightOnOver(TRUE);
+                m_btnAccept.SetMouseClicks(TRUE);
+                m_btnCancel.SetHilightOnOver(TRUE);
+                m_btnCancel.SetMouseClicks(TRUE);
+                m_btnDefault.SetHilightOnOver(TRUE);
+                m_btnDefault.SetMouseClicks(TRUE);
+                char szReserved[128];        // not used, only the stack check is left of it
+                {
+                    STR_RES cText;
+                    g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE, TRUE);
+                    m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
+                }
+            }
+            else if (m_nShowMode == CONTROL_MODE_SELECT && m_bJoystickLoaded)
+            {
+                if (nAction >= 0 && nAction <= ROW_LAST_AXIS)
+                {
+                    m_nShowMode = CONTROL_MODE_AXIS;
+                    m_lblDirections.m_cText.m_cParams.SetStrRef(STRREF_PRESS_LEFT_RIGHT);
+                    SetWaitTimer();
+                    m_lbAction.SetClickSelectItems(TRUE);
+                    m_lbAction.SetIgnoreMouse(TRUE);
+                    m_lbBound.SetClickSelectItems(TRUE);
+                    m_lbBound.SetIgnoreMouse(TRUE);
+                    m_btnAccept.SetIgnoreMouse(FALSE);
+                    m_btnAccept.SetHilightOnOver(FALSE);
+                    m_btnAccept.SetMouseClicks(TRUE);
+                    m_btnCancel.SetIgnoreMouse(FALSE);
+                    m_btnCancel.SetHilightOnOver(FALSE);
+                    m_btnCancel.SetMouseClicks(TRUE);
+                    m_btnDefault.SetIgnoreMouse(FALSE);
+                    m_btnDefault.SetHilightOnOver(FALSE);
+                    m_btnDefault.SetMouseClicks(TRUE);
+                }
+                else if (nAction == JOYACTION_MENU || nAction == JOYACTION_COMBAT_PAUSE || (nAction >= JOYACTION_ATTACK && nAction <= JOYACTION_NO_TARGET))
+                {
+                    m_lblDirections.m_cText.m_cParams.SetStrRef(STRREF_PRESS_BUTTON);
+                    SetWaitTimer();
+                    m_lbAction.SetClickSelectItems(TRUE);
+                    m_lbAction.SetIgnoreMouse(TRUE);
+                    m_lbBound.SetClickSelectItems(TRUE);
+                    m_lbBound.SetIgnoreMouse(TRUE);
+                    m_btnAccept.SetIgnoreMouse(FALSE);
+                    m_btnAccept.SetHilightOnOver(FALSE);
+                    m_btnAccept.SetMouseClicks(TRUE);
+                    m_btnCancel.SetIgnoreMouse(FALSE);
+                    m_btnCancel.SetHilightOnOver(FALSE);
+                    m_btnCancel.SetMouseClicks(TRUE);
+                    m_btnDefault.SetIgnoreMouse(FALSE);
+                    m_btnDefault.SetHilightOnOver(FALSE);
+                    m_btnDefault.SetMouseClicks(TRUE);
+                    SetNextShowMode();
+                }
+                else
+                {
+                    SetWaitTimer();
+                    m_nShowMode = CONTROL_MODE_START;
+                }
+            }
         }
     }
 }

@@ -28,6 +28,120 @@
 #define ITEM_COUNT_ALL              0xFF
 // The table of the styles
 #define TWODA_STYLES                43
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00585E00
 CPanelStore::CPanelStore(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -114,57 +228,7 @@ CPanelStore::CPanelStore(CManagerWarriors* pManager)
     m_nSelectedItem = -1;
     m_nSellPrice = 0;
 }
-// PC 0x00585410
-void CPanelStore::OnSelectStoreButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        int nCost = 0;
-        if (m_lbStoreItems.GetSelectedControl() != NULL)
-        {
-            int nItemId = m_lbStoreItems.GetSelectedControl()->m_nUserData;
-            int nIndex = 0;
-            m_pStoreInventory->FindItem(nItemId, &nIndex);
-            int bCost = m_pStore->GetBuyCost(nIndex, &nCost);
-            int nMoney = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetMoney();
-            if (bCost && nCost <= nMoney)
-            {
-                int nMaxPrice;
-                if (m_pChapterPrices != NULL)
-                {
-                    m_pChapterPrices->GetINTEntry(g_pAppBase->GetCampaign()->GetChapter(), "MaxPrice", &nMaxPrice);
-                }
-                else
-                {
-                    nMaxPrice = 0;
-                }
-                m_nSelectedItem = nIndex;
-                if (nCost > nMaxPrice)
-                {
-                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                    CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-                    g_pAppBase->GetTlkTable()->SetCustomToken(0, g_pAppBase->GetTlkTable()->GetSimpleString(m_pStoreInventory->GetSlot(nIndex)->GetNameStrRef(), TRUE, 0));
-                    pConfirm->SetTextLabel(0xF11);
-                    pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnPurchaseConfirmation);
-                    pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnPurchaseConfirmation);
-                }
-                else
-                {
-                    PurchaseItem();
-                }
-            }
-            else
-            {
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-                pConfirm->SetTextLabel(0x18FC3);
-                pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnNoMoneyConfirmation);
-                pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnNoMoneyConfirmation);
-                pConfirm->HideCancelButton(TRUE);
-            }
-        }
-    }
-}
+
 // PC 0x005831D0
 void CPanelStore::OnEnter(CGuiControl* pControl, long nParam)
 {
@@ -210,39 +274,27 @@ void CPanelStore::OnEnter(CGuiControl* pControl, long nParam)
         m_pManager->AsWarriorsManager()->SetHelpBarText("");
     }
 }
+
+// PC 0x00583850
+CPanelStore::~CPanelStore()
+{
+    delete m_pChapterPrices;
+    if (m_pManager->AsWarriorsManager()->m_pPanel100 != NULL)
+    {
+        ((CPanelCurrentSelectedObject*)m_pManager->AsWarriorsManager()->m_pPanel100)->Pulse();
+    }
+    if (m_bMadeHelpBar && g_pAppBase->GetGuiManager()->GetPanel(PANEL_HELP_BAR) != NULL)
+    {
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_HELP_BAR);
+    }
+}
+
 // PC 0x00583380
 void CPanelStore::OnExit(CGuiControl* pControl, long nParam)
 {
     m_pManager->AsWarriorsManager()->SetHelpBarText("");
 }
-// PC 0x00585DC0
-void CPanelStore::OnB(CGuiControl* pControl, long nParam)
-{
-    if (m_eMode == STORE_MODE_SELL)
-    {
-        m_eMode = STORE_MODE_BUY;
-        SetMode(STORE_MODE_BUY, 0.25f);
-    }
-    else if (nParam > 0)
-    {
-        m_pStore->CloseStore();
-    }
-}
-// PC 0x00585D90
-void CPanelStore::OnY(CGuiControl* pControl, long nParam)
-{
-    m_eMode = (eStoreMode)(m_eMode == STORE_MODE_SELL);
-    SetMode(m_eMode, 0.25f);
-}
-// PC 0x00583AB0
-void CPanelStore::OnExitButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam > 0)
-    {
-        m_pStore->CloseStore();
-    }
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
-}
+
 // PC 0x005833F0
 void CPanelStore::OnListUp(CGuiControl* pControl, long nParam)
 {
@@ -267,85 +319,91 @@ void CPanelStore::OnListDown(CGuiControl* pControl, long nParam)
         m_lbStoreItems.HandleInputEvent(GUIEVENT_DOWN, nParam);
     }
 }
-// PC 0x005837D0
-void CPanelStore::OnPageUp(CGuiControl* pControl, long nParam)
+
+// PC 0x00583490
+void CPanelStore::SetGold()
 {
-    if (pControl != &m_lbPlayerInventory && pControl != &m_lbStoreItems)
+    m_lblPlayerSilver.m_cText.m_cParams.SetText(CExoString((int)g_pAppBase->GetCampaign()->GetPlayerCreature()->GetMoney()));
+}
+
+// PC 0x00583510
+void CPanelStore::SetItemDescription(unsigned int nStrRef)
+{
+    CGuiListBox* pList = &m_lbDesc;
+    pList->ClearItems();
+    CGuiLabel* pProto = (CGuiLabel*)m_lbDesc.m_pProtoItem;
+    CGuiExtent cExtent = pProto->m_cExtent;
+    CGuiLabel* pLabel = new CGuiLabel();
+    pLabel->Initialize(cExtent, pProto);
+    pLabel->m_cText.m_cParams.SetStrRef(nStrRef);
+    if (nStrRef == -1)
     {
-        m_lbDesc.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
+        pLabel->m_cText.m_cParams.SetText("");
+    }
+    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+    pLabel->SetExtent(cExtent);
+    pList->AddControls((CGuiControl**)&pLabel, 1, TRUE, FALSE, FALSE, TRUE);
+    if (cExtent.m_nHeight > m_lbDesc.m_cExtent.m_nHeight)
+    {
+        pList->m_bItemsOversized = TRUE;
+    }
+    else
+    {
+        pList->m_bItemsOversized = FALSE;
     }
 }
-// PC 0x00583810
-void CPanelStore::OnPageDown(CGuiControl* pControl, long nParam)
+
+// PC 0x00583670
+void CPanelStore::OnNoMoneyConfirmation(CGuiControl* pControl, long nParam)
 {
-    if (pControl != &m_lbPlayerInventory && pControl != &m_lbStoreItems)
+    if (nParam > 0)
     {
-        m_lbDesc.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
     }
 }
-// PC 0x00585690
-void CPanelStore::OnSelectInvButton(CGuiControl* pControl, long nParam)
+
+// PC 0x00583AE0
+void CPanelStore::SetStore(CStore* pStore)
 {
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    BOOL bHasStyle1 = FALSE;
+    BOOL bHasStyle2 = FALSE;
+    C2DA* pStyles = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLES);
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pPlayer != NULL)
     {
-        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if (m_lbPlayerInventory.GetSelectedControl() != NULL)
+        int nNumStyles = pPlayer->m_lStyles.num;
+        for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
         {
-            int nItemId = m_lbPlayerInventory.GetSelectedControl()->GetUserData();
-            int nCost = 0;
-            CExoString sName;
-            int nIndex;
-            int nNameStrRef = -1;
-            if (m_pPlayerInventory->FindItem(nItemId, &nIndex))
+            CStyleDescriptor* pStyle = pPlayer->m_lStyles[nStyle];
+            if (pStyle->IsValid())
             {
-                m_pPlayerInventory->GetSlot(nIndex)->GetCost(&nCost);
-                nNameStrRef = m_pPlayerInventory->GetSlot(nIndex)->GetNameStrRef();
-            }
-            else
-            {
-                int nGemId = pPlayer->GetGemIdFromItemId(nItemId);
-                if (nGemId >= 0)
+                if (pStyle->m_nStyle == 29 && pStyle->m_nNameStrRef == 0x1FAA4)
                 {
-                    CGem* pGem = pPlayer->GetGemFromRepository(nGemId);
-                    nCost = pGem->m_nPrice;
-                    nNameStrRef = pGem->m_nNameStrRef;
+                    bHasStyle1 = TRUE;
                 }
-            }
-            nCost = (int)(nCost * m_pStore->GetMarkDown());
-            m_nSellPrice = nCost;
-            int nMaxPrice;
-            if (m_pChapterPrices != NULL)
-            {
-                m_pChapterPrices->GetINTEntry(g_pAppBase->GetCampaign()->GetChapter(), "MaxPrice", &nMaxPrice);
-            }
-            else
-            {
-                nMaxPrice = 0;
-            }
-            m_nSelectedItem = nItemId;
-            if (nCost > nMaxPrice)
-            {
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-                if (nNameStrRef != -1)
+                if (pStyle->m_nStyle == 49 && pStyle->m_nNameStrRef == 0x1FAB8)
                 {
-                    g_pAppBase->GetTlkTable()->SetCustomToken(0, g_pAppBase->GetTlkTable()->GetSimpleString(nNameStrRef, TRUE, 0));
+                    bHasStyle2 = TRUE;
                 }
-                else
-                {
-                    g_pAppBase->GetTlkTable()->SetCustomToken(0, "");
-                }
-                pConfirm->SetTextLabel(0xF99);
-                pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnSellConfirmation);
-                pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnSellConfirmation);
-            }
-            else
-            {
-                SellItem();
             }
         }
     }
+    if (pStore != NULL)
+    {
+        m_pStore = pStore;
+        m_pStoreInventory = pStore->GetCGameObject_Inventory();
+        m_pPlayerInventory = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCGameObject_Inventory();
+        if (bHasStyle1)
+        {
+            m_pStoreInventory->RemoveItem(367, 1);
+        }
+        if (bHasStyle2)
+        {
+            m_pStoreInventory->RemoveItem(369, 1);
+        }
+    }
 }
+
 // PC 0x00583690
 void CPanelStore::OnRStick(CGuiControl* pControl, long nParam)
 {
@@ -358,81 +416,23 @@ void CPanelStore::OnRStick(CGuiControl* pControl, long nParam)
         m_lbDesc.HandleInputEvent(GUIEVENT_UP, 1);
     }
 }
-// PC 0x00583490
-void CPanelStore::SetGold()
+
+// PC 0x005836F0
+void CPanelStore::ClearItemInfo()
 {
-    m_lblPlayerSilver.m_cText.m_cParams.SetText(CExoString((int)g_pAppBase->GetCampaign()->GetPlayerCreature()->GetMoney()));
+    SetItemDescription(-1);
+    m_lblItemCost.m_cText.m_cParams.SetText("");
+    m_lblItemInInv.m_cText.m_cParams.SetText("");
+    m_lblItemAvail.m_cText.m_cParams.SetText("");
 }
-// PC 0x00585910
-void CPanelStore::SetMode(eStoreMode eMode, float fDelay)
+
+// PC 0x005853F0
+void CPanelStore::OnSellConfirmation(CGuiControl* pControl, long nParam)
 {
-    float fInvAlpha = m_lbPlayerInventory.m_cBorder.m_cParams.m_fHilightAlpha;
-    float fInvTarget = 0.0f;
-    float fStoreAlpha = m_lbStoreItems.m_cBorder.m_cParams.m_fHilightAlpha;
-    float fStoreTarget = 0.0f;
-    switch (eMode)
-    {
-        case STORE_MODE_SELL:
-        {
-            fInvTarget = 1.0f;
-            SetActiveControl(&m_btnPurchase, FALSE);
-            m_btnInv.m_cText.m_cParams.SetStrRef(0x1FCA8);
-            m_btnPurchase.m_cText.m_cParams.SetStrRef(0x19DBA);
-            m_btnPurchase.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnSelectInvButton);
-            m_btnPurchase.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnSelectInvButton);
-            m_lblLabelItemInInv.m_cText.m_cParams.SetStrRef(0x1A8CF);
-            m_lblLabelItemCost.m_cText.m_cParams.SetStrRef(0x1A8D7);
-            m_btnD.m_cText.m_cParams.SetStrRef(0xA809);
-            m_lblItemCost.m_cText.m_cParams.SetText("");
-            m_lblItemInInv.m_cText.m_cParams.SetText("");
-            m_lblItemAvail.m_cText.m_cParams.SetText("");
-            SetItemDescription(-1);
-            m_lbPlayerInventory.SetSelectedControl(0, FALSE);
-            CGuiControl* pSelected = m_lbPlayerInventory.GetSelectedControl();
-            if (pSelected != NULL)
-            {
-                pSelected->HandleInputEvent(GUIEVENT_ACTIVE_ON, 1);
-            }
-            CResRef cBackground;
-            cBackground = "ui_storebk";
-            SetBackground(cBackground);
-        }
-        break;
-        case STORE_MODE_BUY:
-        {
-            fStoreTarget = 1.0f;
-            SetActiveControl(&m_btnPurchase, FALSE);
-            m_btnInv.m_cText.m_cParams.SetStrRef(0x19DBA);
-            m_btnPurchase.m_cText.m_cParams.SetStrRef(0x19DB9);
-            m_btnPurchase.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnSelectStoreButton);
-            m_btnPurchase.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnSelectStoreButton);
-            m_lblLabelItemInInv.m_cText.m_cParams.SetStrRef(0xD0CA);
-            m_lblLabelItemCost.m_cText.m_cParams.SetStrRef(0xB088);
-            m_btnD.m_cText.m_cParams.SetStrRef(0xA809);
-            m_lblItemCost.m_cText.m_cParams.SetText("");
-            m_lblItemInInv.m_cText.m_cParams.SetText("");
-            m_lblItemAvail.m_cText.m_cParams.SetText("");
-            SetItemDescription(-1);
-            m_lbStoreItems.SetSelectedControl(0, FALSE);
-            CGuiControl* pSelected = m_lbStoreItems.GetSelectedControl();
-            if (pSelected != NULL)
-            {
-                pSelected->HandleInputEvent(GUIEVENT_ACTIVE_ON, 1);
-            }
-            CResRef cBackground;
-            cBackground = "ui_stobackpk";
-            SetBackground(cBackground);
-        }
-        break;
-    }
-    m_lbPlayerInventory.m_cEventScheduler.AddEventFade(fInvAlpha, fInvTarget, 0.05f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    m_lblPlayerInv.m_cEventScheduler.AddEventFade(fInvAlpha, fInvTarget, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    m_lbStoreItems.m_cEventScheduler.AddEventFade(fStoreAlpha, fStoreTarget, 0.05f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    m_lblStoreInv.m_cEventScheduler.AddEventFade(fStoreAlpha, fStoreTarget, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    m_lbDesc.m_cEventScheduler.AddEventFade(m_lbDesc.m_cBorder.m_cParams.m_fHilightAlpha, 0.0f, 0.1f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    float fHalfDelay = fDelay * 0.5f;
-    m_lbDesc.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.1f, fHalfDelay + fHalfDelay, fDelay, GUI_EVENT_TYPE_APPEND);
+    SellItem();
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
 }
+
 // PC 0x00584C20
 void CPanelStore::SetPlayerInventoryItems()
 {
@@ -523,98 +523,208 @@ void CPanelStore::SetPlayerInventoryItems()
         m_lbPlayerInventory.SetSelectedControl(nSelected, FALSE);
     }
 }
-//
-//
-//
-//
-//
 
-// PC 0x00583850
-CPanelStore::~CPanelStore()
+// PC 0x005837D0
+void CPanelStore::OnPageUp(CGuiControl* pControl, long nParam)
 {
-    delete m_pChapterPrices;
-    if (m_pManager->AsWarriorsManager()->m_pPanel100 != NULL)
+    if (pControl != &m_lbPlayerInventory && pControl != &m_lbStoreItems)
     {
-        ((CPanelCurrentSelectedObject*)m_pManager->AsWarriorsManager()->m_pPanel100)->Pulse();
-    }
-    if (m_bMadeHelpBar && g_pAppBase->GetGuiManager()->GetPanel(PANEL_HELP_BAR) != NULL)
-    {
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_HELP_BAR);
+        m_lbDesc.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
     }
 }
-// PC 0x00583AE0
-void CPanelStore::SetStore(CStore* pStore)
+
+// PC 0x00585410
+void CPanelStore::OnSelectStoreButton(CGuiControl* pControl, long nParam)
 {
-    BOOL bHasStyle1 = FALSE;
-    BOOL bHasStyle2 = FALSE;
-    C2DA* pStyles = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLES);
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (pPlayer != NULL)
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        int nNumStyles = pPlayer->m_lStyles.num;
-        for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
+        int nCost = 0;
+        if (m_lbStoreItems.GetSelectedControl() != NULL)
         {
-            CStyleDescriptor* pStyle = pPlayer->m_lStyles[nStyle];
-            if (pStyle->IsValid())
+            int nItemId = m_lbStoreItems.GetSelectedControl()->m_nUserData;
+            int nIndex = 0;
+            m_pStoreInventory->FindItem(nItemId, &nIndex);
+            int bCost = m_pStore->GetBuyCost(nIndex, &nCost);
+            int nMoney = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetMoney();
+            if (bCost && nCost <= nMoney)
             {
-                if (pStyle->m_nStyle == 29 && pStyle->m_nNameStrRef == 0x1FAA4)
+                int nMaxPrice;
+                if (m_pChapterPrices != NULL)
                 {
-                    bHasStyle1 = TRUE;
+                    m_pChapterPrices->GetINTEntry(g_pAppBase->GetCampaign()->GetChapter(), "MaxPrice", &nMaxPrice);
                 }
-                if (pStyle->m_nStyle == 49 && pStyle->m_nNameStrRef == 0x1FAB8)
+                else
                 {
-                    bHasStyle2 = TRUE;
+                    nMaxPrice = 0;
                 }
+                m_nSelectedItem = nIndex;
+                if (nCost > nMaxPrice)
+                {
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                    CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                    g_pAppBase->GetTlkTable()->SetCustomToken(0, g_pAppBase->GetTlkTable()->GetSimpleString(m_pStoreInventory->GetSlot(nIndex)->GetNameStrRef(), TRUE, 0));
+                    pConfirm->SetTextLabel(0xF11);
+                    pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnPurchaseConfirmation);
+                    pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnPurchaseConfirmation);
+                }
+                else
+                {
+                    PurchaseItem();
+                }
+            }
+            else
+            {
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                pConfirm->SetTextLabel(0x18FC3);
+                pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnNoMoneyConfirmation);
+                pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnNoMoneyConfirmation);
+                pConfirm->HideCancelButton(TRUE);
             }
         }
     }
-    if (pStore != NULL)
+}
+
+// PC 0x00583810
+void CPanelStore::OnPageDown(CGuiControl* pControl, long nParam)
+{
+    if (pControl != &m_lbPlayerInventory && pControl != &m_lbStoreItems)
     {
-        m_pStore = pStore;
-        m_pStoreInventory = pStore->GetCGameObject_Inventory();
-        m_pPlayerInventory = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCGameObject_Inventory();
-        if (bHasStyle1)
+        m_lbDesc.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
+    }
+}
+
+// PC 0x00583AB0
+void CPanelStore::OnExitButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam > 0)
+    {
+        m_pStore->CloseStore();
+    }
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
+}
+
+// PC 0x00583C30
+void CPanelStore::OnStoreItemSelect(CGuiControl* pControl, long nParam)
+{
+    if (nParam > 0)
+    {
+        CExoString sText;
+        int nItemId = m_lbStoreItems.GetSelectedControl()->GetUserData();
+        int nIndex = 0;
+        m_pStoreInventory->FindItem(nItemId, &nIndex);
+        SetItemDescription(m_pStoreInventory->GetSlot(nIndex)->GetDescStrRef());
+        int nCost = 0;
+        m_pStoreInventory->GetSlot(nIndex)->GetCost(&nCost);
+        if (m_pStore != NULL)
         {
-            m_pStoreInventory->RemoveItem(367, 1);
+            nCost = (int)(nCost * m_pStore->GetMarkUp());
         }
-        if (bHasStyle2)
+        m_lblItemCost.m_cText.m_cParams.SetText(CExoString(nCost));
+
+        const CInventorySlot* pSlot = m_pStoreInventory->GetSlot(nIndex);
+        unsigned char nSlotCount = pSlot->m_nCount;
+        if (nSlotCount == ITEM_COUNT_ALL)
         {
-            m_pStoreInventory->RemoveItem(369, 1);
+            char sInfinity[8];
+            sInfinity[7] = 0;
+            WCHAR wsInfinity[4];
+            wsInfinity[0] = 0x221E;
+            wsInfinity[1] = wsInfinity[2] = wsInfinity[3] = 0;
+            sInfinity[WideCharToMultiByte(CP_UTF8, 0, wsInfinity, -1, sInfinity, 8, NULL, NULL)] = 0;
+            CExoString sInfinityText(sInfinity);
+            m_lblItemAvail.m_cText.m_cParams.SetText(sInfinityText);
+        }
+        else
+        {
+            m_lblItemAvail.m_cText.m_cParams.SetText(CExoString(m_pStoreInventory->GetSlot(nIndex)->m_nCount));
+        }
+
+        int nPlayerIndex = 0;
+        int nSlotItemId = m_pStoreInventory->GetSlot(nIndex)->GetItemId();
+        if (m_pPlayerInventory->FindItem(nSlotItemId, &nPlayerIndex))
+        {
+            m_lblItemInInv.m_cText.m_cParams.SetText(CExoString(m_pPlayerInventory->GetSlot(nPlayerIndex)->m_nCount));
+        }
+        else
+        {
+            CExoArrayList<CGem*> lGems = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_lGemRepository;
+            int nCount = 0;
+            for (int nGem = 0; nGem < lGems.num; nGem++)
+            {
+                if (lGems[nGem]->m_nItemId == nItemId)
+                {
+                    nCount++;
+                }
+            }
+            CExoString sCount(nCount);
+            m_lblItemInInv.m_cText.m_cParams.SetText(sCount);
         }
     }
 }
-// PC 0x005836F0
-void CPanelStore::ClearItemInfo()
-{
-    SetItemDescription(-1);
-    m_lblItemCost.m_cText.m_cParams.SetText("");
-    m_lblItemInInv.m_cText.m_cParams.SetText("");
-    m_lblItemAvail.m_cText.m_cParams.SetText("");
-}
 
-// PC 0x00584630
-CGuiIconTextButton* CPanelStore::CreatePlayerInvListControl(CInventorySlot* pSlot)
+// PC 0x00585690
+void CPanelStore::OnSelectInvButton(CGuiControl* pControl, long nParam)
 {
-    C2DA* pItems = g_pRules->m_p2DArrays->GetItemsTable();
-    CExoString sIcon;
-    int nCategory;
-    pItems->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_CATEGORY, &nCategory);
-    pItems->GetCExoStringEntry(pSlot->GetItemId(), ITEMS_COLUMN_ICON, &sIcon);
-    int nNameStrRef;
-    pItems->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_NAME, &nNameStrRef);
-    CExoString sIconHilite(sIcon);
-    CGuiLabelHilight* pProto = (CGuiLabelHilight*)m_lbPlayerInventory.m_pProtoItem;
-    CGuiIconTextButton* pButton = new CGuiIconTextButton();
-    pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, pProto->m_cExtent.m_nWidth, 25, 0);
-    pButton->m_bFixedIconSize = TRUE;
-    pButton->m_cText.m_cParams.SetStrRef(nNameStrRef);
-    CGuiExtent cExtent = pButton->m_cExtent;
-    cExtent.m_nHeight = pButton->m_cText.GetIdealHeight(-1);
-    pButton->SetExtent(cExtent);
-    pButton->m_nUserData = pSlot->GetItemId();
-    pButton->InitializeIcon(sIcon, sIconHilite, FALSE);
-    pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStore::OnInvItemSelect);
-    return pButton;
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        if (m_lbPlayerInventory.GetSelectedControl() != NULL)
+        {
+            int nItemId = m_lbPlayerInventory.GetSelectedControl()->GetUserData();
+            int nCost = 0;
+            CExoString sName;
+            int nIndex;
+            int nNameStrRef = -1;
+            if (m_pPlayerInventory->FindItem(nItemId, &nIndex))
+            {
+                m_pPlayerInventory->GetSlot(nIndex)->GetCost(&nCost);
+                nNameStrRef = m_pPlayerInventory->GetSlot(nIndex)->GetNameStrRef();
+            }
+            else
+            {
+                int nGemId = pPlayer->GetGemIdFromItemId(nItemId);
+                if (nGemId >= 0)
+                {
+                    CGem* pGem = pPlayer->GetGemFromRepository(nGemId);
+                    nCost = pGem->m_nPrice;
+                    nNameStrRef = pGem->m_nNameStrRef;
+                }
+            }
+            nCost = (int)(nCost * m_pStore->GetMarkDown());
+            m_nSellPrice = nCost;
+            int nMaxPrice;
+            if (m_pChapterPrices != NULL)
+            {
+                m_pChapterPrices->GetINTEntry(g_pAppBase->GetCampaign()->GetChapter(), "MaxPrice", &nMaxPrice);
+            }
+            else
+            {
+                nMaxPrice = 0;
+            }
+            m_nSelectedItem = nItemId;
+            if (nCost > nMaxPrice)
+            {
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                if (nNameStrRef != -1)
+                {
+                    g_pAppBase->GetTlkTable()->SetCustomToken(0, g_pAppBase->GetTlkTable()->GetSimpleString(nNameStrRef, TRUE, 0));
+                }
+                else
+                {
+                    g_pAppBase->GetTlkTable()->SetCustomToken(0, "");
+                }
+                pConfirm->SetTextLabel(0xF99);
+                pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnSellConfirmation);
+                pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnSellConfirmation);
+            }
+            else
+            {
+                SellItem();
+            }
+        }
+    }
 }
 
 // PC 0x00584000
@@ -700,58 +810,6 @@ void CPanelStore::OnInvItemSelect(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00584820
-CGuiIconTextButton* CPanelStore::CreatePlayerInvGemListControl(unsigned short nItemId)
-{
-    C2DA* pItems = g_pRules->m_p2DArrays->GetItemsTable();
-    CExoString sIcon;
-    int nCategory;
-    pItems->GetINTEntry(nItemId, ITEMS_COLUMN_CATEGORY, &nCategory);
-    pItems->GetCExoStringEntry(nItemId, ITEMS_COLUMN_ICON, &sIcon);
-    int nNameStrRef;
-    pItems->GetINTEntry(nItemId, ITEMS_COLUMN_NAME, &nNameStrRef);
-    CExoString sIconHilite(sIcon);
-    CGuiLabelHilight* pProto = (CGuiLabelHilight*)m_lbPlayerInventory.m_pProtoItem;
-    CGuiIconTextButton* pButton = new CGuiIconTextButton();
-    pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, pProto->m_cExtent.m_nWidth, 25, 0);
-    pButton->m_bFixedIconSize = TRUE;
-    pButton->m_cText.m_cParams.SetStrRef(nNameStrRef);
-    CGuiExtent cExtent = pButton->m_cExtent;
-    cExtent.m_nHeight = pButton->m_cText.GetIdealHeight(-1);
-    pButton->SetExtent(cExtent);
-    pButton->m_nUserData = nItemId;
-    pButton->InitializeIcon(sIcon, sIconHilite, FALSE);
-    pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStore::OnInvItemSelect);
-    return pButton;
-}
-
-// PC 0x00583510
-void CPanelStore::SetItemDescription(unsigned int nStrRef)
-{
-    CGuiListBox* pList = &m_lbDesc;
-    pList->ClearItems();
-    CGuiLabel* pProto = (CGuiLabel*)m_lbDesc.m_pProtoItem;
-    CGuiExtent cExtent = pProto->m_cExtent;
-    CGuiLabel* pLabel = new CGuiLabel();
-    pLabel->Initialize(cExtent, pProto);
-    pLabel->m_cText.m_cParams.SetStrRef(nStrRef);
-    if (nStrRef == -1)
-    {
-        pLabel->m_cText.m_cParams.SetText("");
-    }
-    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
-    pLabel->SetExtent(cExtent);
-    pList->AddControls((CGuiControl**)&pLabel, 1, TRUE, FALSE, FALSE, TRUE);
-    if (cExtent.m_nHeight > m_lbDesc.m_cExtent.m_nHeight)
-    {
-        pList->m_bItemsOversized = TRUE;
-    }
-    else
-    {
-        pList->m_bItemsOversized = FALSE;
-    }
-}
-
 // PC 0x00584440
 CGuiIconTextButton* CPanelStore::CreateStoreListControl(CInventorySlot* pSlot)
 {
@@ -777,63 +835,155 @@ CGuiIconTextButton* CPanelStore::CreateStoreListControl(CInventorySlot* pSlot)
     return pButton;
 }
 
-// PC 0x00583C30
-void CPanelStore::OnStoreItemSelect(CGuiControl* pControl, long nParam)
+// PC 0x00584630
+CGuiIconTextButton* CPanelStore::CreatePlayerInvListControl(CInventorySlot* pSlot)
 {
-    if (nParam > 0)
+    C2DA* pItems = g_pRules->m_p2DArrays->GetItemsTable();
+    CExoString sIcon;
+    int nCategory;
+    pItems->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_CATEGORY, &nCategory);
+    pItems->GetCExoStringEntry(pSlot->GetItemId(), ITEMS_COLUMN_ICON, &sIcon);
+    int nNameStrRef;
+    pItems->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_NAME, &nNameStrRef);
+    CExoString sIconHilite(sIcon);
+    CGuiLabelHilight* pProto = (CGuiLabelHilight*)m_lbPlayerInventory.m_pProtoItem;
+    CGuiIconTextButton* pButton = new CGuiIconTextButton();
+    pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, pProto->m_cExtent.m_nWidth, 25, 0);
+    pButton->m_bFixedIconSize = TRUE;
+    pButton->m_cText.m_cParams.SetStrRef(nNameStrRef);
+    CGuiExtent cExtent = pButton->m_cExtent;
+    cExtent.m_nHeight = pButton->m_cText.GetIdealHeight(-1);
+    pButton->SetExtent(cExtent);
+    pButton->m_nUserData = pSlot->GetItemId();
+    pButton->InitializeIcon(sIcon, sIconHilite, FALSE);
+    pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStore::OnInvItemSelect);
+    return pButton;
+}
+
+// PC 0x00585160
+void CPanelStore::PurchaseItem()
+{
+    if (m_nSelectedItem != -1)
     {
-        CExoString sText;
-        int nItemId = m_lbStoreItems.GetSelectedControl()->GetUserData();
-        int nIndex = 0;
-        m_pStoreInventory->FindItem(nItemId, &nIndex);
-        SetItemDescription(m_pStoreInventory->GetSlot(nIndex)->GetDescStrRef());
-        int nCost = 0;
-        m_pStoreInventory->GetSlot(nIndex)->GetCost(&nCost);
-        if (m_pStore != NULL)
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        unsigned short nItemId = m_pStoreInventory->GetSlot(m_nSelectedItem)->m_nItemId;
+        int nCost;
+        m_pStore->GetBuyCost(m_nSelectedItem, &nCost);
+        if (m_pStoreInventory->GetSlot(m_nSelectedItem)->m_nCount != ITEM_COUNT_ALL)
         {
-            nCost = (int)(nCost * m_pStore->GetMarkUp());
+            m_pStoreInventory->RemoveItem(nItemId, 1);
         }
-        m_lblItemCost.m_cText.m_cParams.SetText(CExoString(nCost));
-
-        const CInventorySlot* pSlot = m_pStoreInventory->GetSlot(nIndex);
-        unsigned char nSlotCount = pSlot->m_nCount;
-        if (nSlotCount == ITEM_COUNT_ALL)
-        {
-            char sInfinity[8];
-            sInfinity[7] = 0;
-            WCHAR wsInfinity[4];
-            wsInfinity[0] = 0x221E;
-            wsInfinity[1] = wsInfinity[2] = wsInfinity[3] = 0;
-            sInfinity[WideCharToMultiByte(CP_UTF8, 0, wsInfinity, -1, sInfinity, 8, NULL, NULL)] = 0;
-            CExoString sInfinityText(sInfinity);
-            m_lblItemAvail.m_cText.m_cParams.SetText(sInfinityText);
-        }
-        else
-        {
-            m_lblItemAvail.m_cText.m_cParams.SetText(CExoString(m_pStoreInventory->GetSlot(nIndex)->m_nCount));
-        }
-
-        int nPlayerIndex = 0;
-        int nSlotItemId = m_pStoreInventory->GetSlot(nIndex)->GetItemId();
-        if (m_pPlayerInventory->FindItem(nSlotItemId, &nPlayerIndex))
-        {
-            m_lblItemInInv.m_cText.m_cParams.SetText(CExoString(m_pPlayerInventory->GetSlot(nPlayerIndex)->m_nCount));
-        }
-        else
-        {
-            CExoArrayList<CGem*> lGems = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_lGemRepository;
-            int nCount = 0;
-            for (int nGem = 0; nGem < lGems.num; nGem++)
-            {
-                if (lGems[nGem]->m_nItemId == nItemId)
-                {
-                    nCount++;
-                }
-            }
-            CExoString sCount(nCount);
-            m_lblItemInInv.m_cText.m_cParams.SetText(sCount);
-        }
+        pPlayer->SetMoney(pPlayer->GetMoney() - nCost, TRUE);
+        pPlayer->AcquireItem(nItemId, 1, 1);
+        SetPlayerInventoryItems();
+        SetStoreItems();
+        SetGold();
+        m_nSelectedItem = -1;
+        m_lMarkedItems.Add(nItemId);
     }
+}
+
+// PC 0x00584820
+CGuiIconTextButton* CPanelStore::CreatePlayerInvGemListControl(unsigned short nItemId)
+{
+    C2DA* pItems = g_pRules->m_p2DArrays->GetItemsTable();
+    CExoString sIcon;
+    int nCategory;
+    pItems->GetINTEntry(nItemId, ITEMS_COLUMN_CATEGORY, &nCategory);
+    pItems->GetCExoStringEntry(nItemId, ITEMS_COLUMN_ICON, &sIcon);
+    int nNameStrRef;
+    pItems->GetINTEntry(nItemId, ITEMS_COLUMN_NAME, &nNameStrRef);
+    CExoString sIconHilite(sIcon);
+    CGuiLabelHilight* pProto = (CGuiLabelHilight*)m_lbPlayerInventory.m_pProtoItem;
+    CGuiIconTextButton* pButton = new CGuiIconTextButton();
+    pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, pProto->m_cExtent.m_nWidth, 25, 0);
+    pButton->m_bFixedIconSize = TRUE;
+    pButton->m_cText.m_cParams.SetStrRef(nNameStrRef);
+    CGuiExtent cExtent = pButton->m_cExtent;
+    cExtent.m_nHeight = pButton->m_cText.GetIdealHeight(-1);
+    pButton->SetExtent(cExtent);
+    pButton->m_nUserData = nItemId;
+    pButton->InitializeIcon(sIcon, sIconHilite, FALSE);
+    pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStore::OnInvItemSelect);
+    return pButton;
+}
+
+// PC 0x00585910
+void CPanelStore::SetMode(eStoreMode eMode, float fDelay)
+{
+    float fInvAlpha = m_lbPlayerInventory.m_cBorder.m_cParams.m_fHilightAlpha;
+    float fInvTarget = 0.0f;
+    float fStoreAlpha = m_lbStoreItems.m_cBorder.m_cParams.m_fHilightAlpha;
+    float fStoreTarget = 0.0f;
+    switch (eMode)
+    {
+        case STORE_MODE_SELL:
+        {
+            fInvTarget = 1.0f;
+            SetActiveControl(&m_btnPurchase, FALSE);
+            m_btnInv.m_cText.m_cParams.SetStrRef(0x1FCA8);
+            m_btnPurchase.m_cText.m_cParams.SetStrRef(0x19DBA);
+            m_btnPurchase.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnSelectInvButton);
+            m_btnPurchase.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnSelectInvButton);
+            m_lblLabelItemInInv.m_cText.m_cParams.SetStrRef(0x1A8CF);
+            m_lblLabelItemCost.m_cText.m_cParams.SetStrRef(0x1A8D7);
+            m_btnD.m_cText.m_cParams.SetStrRef(0xA809);
+            m_lblItemCost.m_cText.m_cParams.SetText("");
+            m_lblItemInInv.m_cText.m_cParams.SetText("");
+            m_lblItemAvail.m_cText.m_cParams.SetText("");
+            SetItemDescription(-1);
+            m_lbPlayerInventory.SetSelectedControl(0, FALSE);
+            CGuiControl* pSelected = m_lbPlayerInventory.GetSelectedControl();
+            if (pSelected != NULL)
+            {
+                pSelected->HandleInputEvent(GUIEVENT_ACTIVE_ON, 1);
+            }
+            CResRef cBackground;
+            cBackground = "ui_storebk";
+            SetBackground(cBackground);
+        }
+        break;
+        case STORE_MODE_BUY:
+        {
+            fStoreTarget = 1.0f;
+            SetActiveControl(&m_btnPurchase, FALSE);
+            m_btnInv.m_cText.m_cParams.SetStrRef(0x19DBA);
+            m_btnPurchase.m_cText.m_cParams.SetStrRef(0x19DB9);
+            m_btnPurchase.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnSelectStoreButton);
+            m_btnPurchase.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnSelectStoreButton);
+            m_lblLabelItemInInv.m_cText.m_cParams.SetStrRef(0xD0CA);
+            m_lblLabelItemCost.m_cText.m_cParams.SetStrRef(0xB088);
+            m_btnD.m_cText.m_cParams.SetStrRef(0xA809);
+            m_lblItemCost.m_cText.m_cParams.SetText("");
+            m_lblItemInInv.m_cText.m_cParams.SetText("");
+            m_lblItemAvail.m_cText.m_cParams.SetText("");
+            SetItemDescription(-1);
+            m_lbStoreItems.SetSelectedControl(0, FALSE);
+            CGuiControl* pSelected = m_lbStoreItems.GetSelectedControl();
+            if (pSelected != NULL)
+            {
+                pSelected->HandleInputEvent(GUIEVENT_ACTIVE_ON, 1);
+            }
+            CResRef cBackground;
+            cBackground = "ui_stobackpk";
+            SetBackground(cBackground);
+        }
+        break;
+    }
+    m_lbPlayerInventory.m_cEventScheduler.AddEventFade(fInvAlpha, fInvTarget, 0.05f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_lblPlayerInv.m_cEventScheduler.AddEventFade(fInvAlpha, fInvTarget, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_lbStoreItems.m_cEventScheduler.AddEventFade(fStoreAlpha, fStoreTarget, 0.05f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_lblStoreInv.m_cEventScheduler.AddEventFade(fStoreAlpha, fStoreTarget, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_lbDesc.m_cEventScheduler.AddEventFade(m_lbDesc.m_cBorder.m_cParams.m_fHilightAlpha, 0.0f, 0.1f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    float fHalfDelay = fDelay * 0.5f;
+    m_lbDesc.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.1f, fHalfDelay + fHalfDelay, fDelay, GUI_EVENT_TYPE_APPEND);
+}
+
+// PC 0x005852A0
+void CPanelStore::OnPurchaseConfirmation(CGuiControl* pControl, long nParam)
+{
+    PurchaseItem();
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
 }
 
 // PC 0x005849F0
@@ -896,604 +1046,454 @@ void CPanelStore::SetStoreItems()
     }
 }
 
-// PC 0x005852A0
-void CPanelStore::OnPurchaseConfirmation(CGuiControl* pControl, long nParam)
-{
-    PurchaseItem();
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-// PC 0x00585160
-void CPanelStore::PurchaseItem()
-{
-    if (m_nSelectedItem != -1)
-    {
-        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        unsigned short nItemId = m_pStoreInventory->GetSlot(m_nSelectedItem)->m_nItemId;
-        int nCost;
-        m_pStore->GetBuyCost(m_nSelectedItem, &nCost);
-        if (m_pStoreInventory->GetSlot(m_nSelectedItem)->m_nCount != ITEM_COUNT_ALL)
-        {
-            m_pStoreInventory->RemoveItem(nItemId, 1);
-        }
-        pPlayer->SetMoney(pPlayer->GetMoney() - nCost, TRUE);
-        pPlayer->AcquireItem(nItemId, 1, 1);
-        SetPlayerInventoryItems();
-        SetStoreItems();
-        SetGold();
-        m_nSelectedItem = -1;
-        m_lMarkedItems.Add(nItemId);
-    }
-}
-
-// PC 0x00583670
-void CPanelStore::OnNoMoneyConfirmation(CGuiControl* pControl, long nParam)
-{
-    if (nParam > 0)
-    {
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    }
-}
-
-// PC 0x005853F0
-void CPanelStore::OnSellConfirmation(CGuiControl* pControl, long nParam)
-{
-    SellItem();
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x005852C0
 void CPanelStore::SellItem()
 {
@@ -1527,5 +1527,26 @@ void CPanelStore::SellItem()
         {
             m_lMarkedItems.DelIndex(nMarked);
         }
+    }
+}
+
+// PC 0x00585D90
+void CPanelStore::OnY(CGuiControl* pControl, long nParam)
+{
+    m_eMode = (eStoreMode)(m_eMode == STORE_MODE_SELL);
+    SetMode(m_eMode, 0.25f);
+}
+
+// PC 0x00585DC0
+void CPanelStore::OnB(CGuiControl* pControl, long nParam)
+{
+    if (m_eMode == STORE_MODE_SELL)
+    {
+        m_eMode = STORE_MODE_BUY;
+        SetMode(STORE_MODE_BUY, 0.25f);
+    }
+    else if (nParam > 0)
+    {
+        m_pStore->CloseStore();
     }
 }

@@ -57,6 +57,535 @@ static float g_afSlotAlpha[AMULET_NUM_OPEN_SLOTS] = { 0.23f, 0.25f, 0.25f, 0.28f
 
 CExoArrayList<CGuiControl*> g_lControlsToDelete;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // The user data of a gem in the list: over zero the slot of the amulet and
 // one, else the index in the player's collection with its sign turned.
 static int GetAmuletSlot(CGuiControl* pControl)
@@ -71,178 +600,118 @@ static int GetRepositoryIndex(CGuiControl* pControl)
     return nData <= 0 ? -nData : -1;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x00534600
-CGuiEquipableGemButton::CGuiEquipableGemButton()
+// PC 0x00534090
+CPanelAmuletBase::CPanelAmuletBase(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
 {
+    m_pAmulet = &g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cAmulet;
+    m_pGemSlots = NULL;
+    m_pInputTypeManager = NULL;
+    m_fPulsePeriod = 4.0f / ((rand() % 100) * (3.0f / 99.0f) + 1.0f);
 }
 
-// PC 0x00534650
-void CGuiEquipableGemButton::Draw(float fElapsed)
+// PC 0x00534BA0
+CPanelAmuletBase::~CPanelAmuletBase()
 {
-    CGuiIconTextButton::Draw(fElapsed);
-    m_cAmuletIcon.Draw(fElapsed);
-}
-
-// PC 0x00534680
-void CGuiEquipableGemButton::SetExtent(const CGuiExtent& cExtent)
-{
-    CGuiExtent cButton = cExtent;
-    int nLeft = cExtent.m_nLeft;
-    CGuiExtent cIcon = m_cAmuletIcon.m_cExtent;
-    cButton.m_nLeft += cIcon.m_nWidth;
-    cButton.m_nWidth -= cIcon.m_nWidth;
-    CGuiIconTextButton::SetExtent(cButton);
-    cIcon = m_cIcon.m_cExtent;
-    cIcon.m_nLeft = nLeft;
-    m_cAmuletIcon.SetExtent(cIcon);
-}
-
-// PC 0x00535A60
-CPanelAmuletStats::CPanelAmuletStats(CManagerWarriors* pManager)
-    : CPanelAmuletBase(pManager)
-{
-    StartLoadFromLayout("lti_amulet3");
-    InitControl(m_btnBack, "ButtonBack", TRUE);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelAmuletStats::OnBackButton);
-    m_btnBack.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelAmuletStats::OnBackButton);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelAmuletStats::OnEnter);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelAmuletStats::OnExit);
-    CManagerWarriors* pWarriorsManager = pManager->AsWarriorsManager();
-    pWarriorsManager->GetPanel(PANEL_HELP_BAR)->SetVisible(TRUE);
-    InitControl(m_lblAmulet, "LabelAmulet", TRUE);
-    InitControl(m_lbDescription, "LBDescription", TRUE);
-    InitControl(m_lblBack, "LabelButtonB", TRUE);
-    InitControl(m_lblBackText, "LabelButtonBText", TRUE);
-    InitControl(m_lblTitle, "LabelTitle", TRUE);
-    m_nNumSlots = m_pAmulet->GetMaxNumOpenSlots();
-    m_pGemSlots = new CFlashingGem[m_nNumSlots];
-    CExoString sSlot("LabelSlot_");
-    CExoString sTag;
-    for (int nSlot = 0; nSlot < m_nNumSlots; nSlot++)
+    if (m_pGemSlots != NULL)
     {
-        sTag = sSlot;
-        sTag = sTag + CExoString(nSlot + 1);
-        InitControl(m_pGemSlots[nSlot], sTag, TRUE);
-        m_pGemSlots[nSlot].m_cFlash.SetExtent(m_pGemSlots[nSlot].m_cBorder.m_cExtent);
-        m_pGemSlots[nSlot].m_cFlash.m_cParams.SetFillImage("ui_impact");
+        delete[] m_pGemSlots;
+        m_pGemSlots = NULL;
     }
-    switch (m_pAmulet->GetState())
-    {
-    case 1:
-        m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_1");
-        break;
-    case 2:
-        m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_2");
-        break;
-    case 3:
-        m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_3");
-        break;
-    case 4:
-        m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_4");
-        break;
-    }
-    InitControl(m_lblBaseScores, "LabelBaseScores", TRUE);
-    InitControl(m_lblBody, "LabelBody", TRUE);
-    InitControl(m_lblHealth, "LabelHealth", TRUE);
-    InitControl(m_lblSpirit, "LabelSpirit", TRUE);
-    InitControl(m_lblChi, "LabelChi", TRUE);
-    InitControl(m_lblMind, "LabelMind", TRUE);
-    InitControl(m_lblFocus, "LabelFocus", TRUE);
-    InitControl(m_lblStatsTitle, "lTitle", TRUE);
-    InitControl(m_lblCharm1, "lCharm1", TRUE);
-    InitControl(m_lblCharm2, "lCharm2", TRUE);
-    InitControl(m_lblIntui1, "lIntui1", TRUE);
-    InitControl(m_lblIntui2, "lIntui2", TRUE);
-    InitControl(m_lblIntimi1, "lIntimi1", TRUE);
-    InitControl(m_lblIntimi2, "lIntimi2", TRUE);
-    InitControl(m_lblCharm, "lCharm", TRUE);
-    InitControl(m_lblIntui, "lIntui", TRUE);
-    InitControl(m_lblIntimi, "lIntimi", TRUE);
-    InitControl(m_lblBodyDisplay, "LabelBodyDisplay", TRUE);
-    InitControl(m_lblHealthDisp, "LabelHealthDisp", TRUE);
-    InitControl(m_lblSpiritDisp, "LabelSpiritDisp", TRUE);
-    InitControl(m_lblChiDisplay, "LabelChiDisplay", TRUE);
-    InitControl(m_lblMindDisplay, "LabelMindDisplay", TRUE);
-    InitControl(m_lblFocusDisp, "LabelFocusDisp", TRUE);
-    InitControl(m_lblCharm1Score, "lCharm1Score", TRUE);
-    InitControl(m_lblCharm2Score, "lCharm2Score", TRUE);
-    InitControl(m_lblIntui1Score, "lIntui1Score", TRUE);
-    InitControl(m_lblIntui2Score, "lIntui2Score", TRUE);
-    InitControl(m_lblIntimi1Score, "lIntimi1Score", TRUE);
-    InitControl(m_lblIntimi2Score, "lIntimi2Score", TRUE);
-    InitControl(m_lblNumCharm, "lNumCharm", TRUE);
-    InitControl(m_lblNumIntui, "lNumIntui", TRUE);
-    InitControl(m_lblNumIntimi, "lNumIntimi", TRUE);
-    StopLoadFromLayout();
-    LoadAmulet();
-    DisplayStats();
-    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelAmuletStats::OnBackButton);
-    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelAmuletStats::OnBackButton);
-    SetActiveControl(&m_btnBack, FALSE);
+    delete m_pInputTypeManager;
+    m_pInputTypeManager = NULL;
 }
 
-// PC 0x00534790
-void CPanelAmuletStats::DisplayStats()
+// PC 0x00534DB0
+void CPanelAmuletBase::SetDescription(unsigned int nStrRef)
 {
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    m_lblBodyDisplay.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nBody, 1)));
-    m_lblSpiritDisp.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nSpirit, 1)));
-    m_lblMindDisplay.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nMind, 1)));
-    m_lblHealthDisp.m_cText.m_cParams.SetText(CExoString(MAX_OF((int)pPlayer->GetHealthBase(), 0)));
-    m_lblChiDisplay.m_cText.m_cParams.SetText(CExoString(MAX_OF((int)pPlayer->GetChiBase(), 0)));
-    m_lblFocusDisp.m_cText.m_cParams.SetText(CExoString(MAX_OF((int)pPlayer->m_cFocus.GetStatMax(), 0)));
-    m_lblCharm1Score.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nBody, 1)));
-    m_lblCharm2Score.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nMind, 1)));
-    m_lblIntui1Score.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nSpirit, 1)));
-    m_lblIntui2Score.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nMind, 1)));
-    m_lblIntimi1Score.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nSpirit, 1)));
-    m_lblIntimi2Score.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nBody, 1)));
-    m_lblNumCharm.m_cText.m_cParams.SetText(CExoString(pPlayer->GetCharm()));
-    m_lblNumIntui.m_cText.m_cParams.SetText(CExoString(pPlayer->GetIntuition()));
-    m_lblNumIntimi.m_cText.m_cParams.SetText(CExoString(pPlayer->GetIntimidate()));
-}
-
-// PC 0x00534760
-void CPanelAmuletStats::OnBackButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    CGuiListBox* pList = &m_lbDescription;
+    CGuiLabel* pLabel = &m_lblDescription;
+    if (nStrRef)
     {
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_AMULET_STATS);
-    }
-}
-
-// PC 0x00534720
-void CPanelAmuletStats::OnEnter(CGuiControl* pControl, long nParam)
-{
-    if (pControl == &m_btnBack)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_STATS_BACK);
+        pLabel->m_cText.m_cParams.SetStrRef(nStrRef);
     }
     else
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_NONE);
+        pLabel->m_cText.m_cParams.SetText("");
+    }
+    pList->ClearItems();
+    CGuiExtent cExtent = pLabel->m_cExtent;
+    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+    if (cExtent.m_nHeight < 1)
+    {
+        cExtent.m_nHeight = pLabel->m_cText.GetFontHeight();
+    }
+    pLabel->SetExtent(cExtent);
+    CGuiControl* pControl = pLabel;
+    pList->AddControls(&pControl, 1, FALSE, FALSE, FALSE, TRUE);
+    pList->SetSelectedControl(pLabel, FALSE);
+    pList->SetItemsOversized(pList->IsOversized());
+}
+
+// PC 0x005342B0
+void CPanelAmuletBase::HandleInputEvent(int nEvent, long nParam)
+{
+    if (nParam)
+    {
+        switch (nEvent)
+        {
+        case GUIEVENT_RSTICK_UP:
+            m_lbDescription.HandleInputEvent(GUIEVENT_UP, nParam);
+            break;
+        case GUIEVENT_RSTICK_DOWN:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DOWN, nParam);
+            break;
+        }
+    }
+    if (m_pInputTypeManager != NULL && nParam && nEvent >= GUIEVENT_BACK && nEvent <= GUIEVENT_CANCEL)
+    {
+        if (!m_sExitScript.IsEmpty())
+        {
+            g_pAppBase->GetVirtualMachine()->RunScript(&m_sExitScript, 0xFFFFFFFF, FALSE);
+        }
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_AMULET);
+    }
+    if (m_pAmulet->GetState() || nEvent != GUIEVENT_X)
+    {
+        CGuiPanel::HandleInputEvent(nEvent, nParam);
     }
 }
 
-void CPanelAmuletStats::OnExit(CGuiControl* pControl, long nParam)
+// PC 0x00534370
+void CPanelAmuletBase::OnGoToCharStats(CGuiControl* pControl, long nParam)
 {
-    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_NONE);
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_AMULET_STATS, 0);
+    }
+}
+
+// PC 0x00534F00
+void CPanelAmuletBase::SetTotalGemsText()
+{
+    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_TOTAL_GEMS, TRUE, FALSE);
+    int nNumGems = m_lbGems.GetNumItems();
+    CExoString sText;
+    sText.Format(sFormat.CStr(), nNumGems);
+    m_lblTotalText.m_cText.m_cParams.SetText(sText);
+}
+
+// PC 0x005343B0
+void CPanelAmuletBase::SetUsedSlotsText()
+{
+    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_SLOTS_USED, TRUE, FALSE);
+    int nNumSlots = 0;
+    int nUsedSlots = 0;
+    if (m_pAmulet != NULL)
+    {
+        nNumSlots = m_pAmulet->GetMaxNumOpenSlots();
+        int nUsed = nNumSlots - m_pAmulet->GetNumEmptySlots();
+        nUsedSlots = MAX_OF(nUsed, 0);
+    }
+    CExoString sText;
+    sText.Format(sFormat.CStr(), nUsedSlots, nNumSlots);
+    m_lblUsedText.m_cText.m_cParams.SetText(sText);
 }
 
 // PC 0x00536F50
@@ -376,29 +845,6 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
     SetTotalGemsText();
     SetUsedSlotsText();
 }
-//
-//
-//
-
-// PC 0x00534570
-void CPanelAmulet2::SetActiveButton(int nButton)
-{
-    switch (nButton)
-    {
-    case 0:
-        SetActiveControl(&m_btnSelect, FALSE);
-        break;
-    case 1:
-        SetActiveControl(&m_btnStats, FALSE);
-        break;
-    case 2:
-        SetActiveControl(&m_btnOrganize, FALSE);
-        break;
-    default:
-        SetActiveControl(&m_btnBack, FALSE);
-        break;
-    }
-}
 
 // PC 0x00534490
 void CPanelAmulet2::OnEnter(CGuiControl* pControl, long nParam)
@@ -435,36 +881,6 @@ void CPanelAmulet2::OnExit(CGuiControl* pControl, long nParam)
     m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_NONE);
 }
 
-void CPanelAmulet2::OnListUp(CGuiControl* pControl, long nParam)
-{
-    if (m_pActiveControl != &m_lbGems)
-    {
-        m_lbGems.HandleInputEvent(GUIEVENT_UP, nParam);
-    }
-}
-
-void CPanelAmulet2::OnListDown(CGuiControl* pControl, long nParam)
-{
-    if (m_pActiveControl != &m_lbGems)
-    {
-        m_lbGems.HandleInputEvent(GUIEVENT_DOWN, nParam);
-    }
-}
-
-// PC 0x005345C0
-void CPanelAmulet2::OnPageUp(CGuiControl* pControl, long nParam)
-{
-    m_bPassInputToControl = FALSE;
-    m_lbDescription.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
-}
-
-// PC 0x005345E0
-void CPanelAmulet2::OnPageDown(CGuiControl* pControl, long nParam)
-{
-    m_bPassInputToControl = FALSE;
-    m_lbDescription.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
-}
-
 // PC 0x00534FB0
 void CPanelAmulet2::OnButtonLeft(CGuiControl* pControl, long nParam)
 {
@@ -493,470 +909,54 @@ void CPanelAmulet2::OnButtonRight(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00534090
-CPanelAmuletBase::CPanelAmuletBase(CManagerWarriors* pManager)
-    : CGuiPanel(pManager)
+// PC 0x00534570
+void CPanelAmulet2::SetActiveButton(int nButton)
 {
-    m_pAmulet = &g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cAmulet;
-    m_pGemSlots = NULL;
-    m_pInputTypeManager = NULL;
-    m_fPulsePeriod = 4.0f / ((rand() % 100) * (3.0f / 99.0f) + 1.0f);
-}
-
-// PC 0x00534BA0
-CPanelAmuletBase::~CPanelAmuletBase()
-{
-    if (m_pGemSlots != NULL)
+    switch (nButton)
     {
-        delete[] m_pGemSlots;
-        m_pGemSlots = NULL;
-    }
-    delete m_pInputTypeManager;
-    m_pInputTypeManager = NULL;
-}
-
-// PC 0x005342B0
-void CPanelAmuletBase::HandleInputEvent(int nEvent, long nParam)
-{
-    if (nParam)
-    {
-        switch (nEvent)
-        {
-        case GUIEVENT_RSTICK_UP:
-            m_lbDescription.HandleInputEvent(GUIEVENT_UP, nParam);
-            break;
-        case GUIEVENT_RSTICK_DOWN:
-            m_lbDescription.HandleInputEvent(GUIEVENT_DOWN, nParam);
-            break;
-        }
-    }
-    if (m_pInputTypeManager != NULL && nParam && nEvent >= GUIEVENT_BACK && nEvent <= GUIEVENT_CANCEL)
-    {
-        if (!m_sExitScript.IsEmpty())
-        {
-            g_pAppBase->GetVirtualMachine()->RunScript(&m_sExitScript, 0xFFFFFFFF, FALSE);
-        }
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_AMULET);
-    }
-    if (m_pAmulet->GetState() || nEvent != GUIEVENT_X)
-    {
-        CGuiPanel::HandleInputEvent(nEvent, nParam);
+    case 0:
+        SetActiveControl(&m_btnSelect, FALSE);
+        break;
+    case 1:
+        SetActiveControl(&m_btnStats, FALSE);
+        break;
+    case 2:
+        SetActiveControl(&m_btnOrganize, FALSE);
+        break;
+    default:
+        SetActiveControl(&m_btnBack, FALSE);
+        break;
     }
 }
 
-// PC 0x00536D30
-void CPanelAmuletBase::Refresh(BOOL bSelectNext)
+// PC 0x005345C0
+void CPanelAmulet2::OnPageUp(CGuiControl* pControl, long nParam)
 {
-    CGuiListBox::COrganizationInfo cInfo = m_lbGems.GetOrganizationInfo();
-    LoadGemList();
-    LoadAmulet();
-    if (cInfo.m_nSelectedItem >= 0)
-    {
-        m_lbGems.SetOrganizationInfo(cInfo);
-        if (bSelectNext && !cInfo.m_bTopAnchored && cInfo.m_nSelectedItem + 1 < m_lbGems.GetNumItems())
-        {
-            m_lbGems.SetSelectedControl(cInfo.m_nSelectedItem + 1, FALSE);
-        }
-    }
-    else if (m_lbGems.GetNumItems() > 0)
-    {
-        m_lbGems.SetSelectedControl(0, FALSE);
-    }
-    float fAlpha = !g_pAppBase->GetCampaign()->GetPlayerCreature()->IsGemRepositorySortedByPrice() && m_lbGems.GetNumItems() != 0 ? 1.0f : 0.5f;
-    m_lblOrganizeText.m_cEventScheduler.AddEventFade(0.0f, fAlpha, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    m_bPassInputToControl = FALSE;
+    m_lbDescription.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x005345E0
+void CPanelAmulet2::OnPageDown(CGuiControl* pControl, long nParam)
+{
+    m_bPassInputToControl = FALSE;
+    m_lbDescription.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
+}
+
+// PC 0x00534680
+void CGuiEquipableGemButton::SetExtent(const CGuiExtent& cExtent)
+{
+    CGuiExtent cButton = cExtent;
+    int nLeft = cExtent.m_nLeft;
+    CGuiExtent cIcon = m_cAmuletIcon.m_cExtent;
+    cButton.m_nLeft += cIcon.m_nWidth;
+    cButton.m_nWidth -= cIcon.m_nWidth;
+    CGuiIconTextButton::SetExtent(cButton);
+    cIcon = m_cIcon.m_cExtent;
+    cIcon.m_nLeft = nLeft;
+    m_cAmuletIcon.SetExtent(cIcon);
+}
+
 // PC 0x00536A90
 void CPanelAmuletBase::LoadGemList()
 {
@@ -1004,7 +1004,7 @@ void CPanelAmuletBase::LoadGemList()
 //
 //
 //
-//
+
 // PC 0x005357E0
 CGuiEquipableGemButton* CPanelAmuletBase::CreateGemControl(CGem* pGem, BOOL bEquipped)
 {
@@ -1037,52 +1037,24 @@ CGuiEquipableGemButton* CPanelAmuletBase::CreateGemControl(CGem* pGem, BOOL bEqu
     return pButton;
 }
 
-// PC 0x00535610
-void CPanelAmuletBase::LoadAmulet()
+// PC 0x00534600
+CGuiEquipableGemButton::CGuiEquipableGemButton()
 {
-    CExoArrayList<CGuiControl*> lControls;
-    int nNumSlots = m_pAmulet->GetMaxNumOpenSlots();
-    for (int i = 0; i < nNumSlots; i++)
-    {
-        CGem* pGem = m_pAmulet->m_pGems[i];
-        CResRef cIcon;
-        if (pGem != NULL)
-        {
-            cIcon = CResRef(pGem->m_cIcon);
-        }
-        CFlashingGem* pSlot = &m_pGemSlots[i];
-        if (pSlot != NULL)
-        {
-            pSlot->m_cBorder.m_cParams.SetFillImage(cIcon);
-        }
-    }
 }
 
-// PC 0x00534DB0
-void CPanelAmuletBase::SetDescription(unsigned int nStrRef)
+// PC 0x00534650
+void CGuiEquipableGemButton::Draw(float fElapsed)
 {
-    CGuiListBox* pList = &m_lbDescription;
-    CGuiLabel* pLabel = &m_lblDescription;
-    if (nStrRef)
+    CGuiIconTextButton::Draw(fElapsed);
+    m_cAmuletIcon.Draw(fElapsed);
+}
+
+void CPanelAmulet2::OnListUp(CGuiControl* pControl, long nParam)
+{
+    if (m_pActiveControl != &m_lbGems)
     {
-        pLabel->m_cText.m_cParams.SetStrRef(nStrRef);
+        m_lbGems.HandleInputEvent(GUIEVENT_UP, nParam);
     }
-    else
-    {
-        pLabel->m_cText.m_cParams.SetText("");
-    }
-    pList->ClearItems();
-    CGuiExtent cExtent = pLabel->m_cExtent;
-    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
-    if (cExtent.m_nHeight < 1)
-    {
-        cExtent.m_nHeight = pLabel->m_cText.GetFontHeight();
-    }
-    pLabel->SetExtent(cExtent);
-    CGuiControl* pControl = pLabel;
-    pList->AddControls(&pControl, 1, FALSE, FALSE, FALSE, TRUE);
-    pList->SetSelectedControl(pLabel, FALSE);
-    pList->SetItemsOversized(pList->IsOversized());
 }
 
 //
@@ -1091,6 +1063,34 @@ void CPanelAmuletBase::SetDescription(unsigned int nStrRef)
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00535550
 void CPanelAmuletBase::OnSelectGem(CGuiControl* pControl, long nParam)
 {
@@ -1128,7 +1128,7 @@ void CPanelAmuletBase::OnSelectGem(CGuiControl* pControl, long nParam)
 //
 //
 //
-//
+
 // PC 0x00535080
 CGem* CPanelAmuletBase::GetGemFromListboxControl(CGuiControl* pControl, int* pbEquipped)
 {
@@ -1159,6 +1159,57 @@ CGem* CPanelAmuletBase::GetGemFromListboxControl(CGuiControl* pControl, int* pbE
     return pGem;
 }
 
+// PC 0x00535610
+void CPanelAmuletBase::LoadAmulet()
+{
+    CExoArrayList<CGuiControl*> lControls;
+    int nNumSlots = m_pAmulet->GetMaxNumOpenSlots();
+    for (int i = 0; i < nNumSlots; i++)
+    {
+        CGem* pGem = m_pAmulet->m_pGems[i];
+        CResRef cIcon;
+        if (pGem != NULL)
+        {
+            cIcon = CResRef(pGem->m_cIcon);
+        }
+        CFlashingGem* pSlot = &m_pGemSlots[i];
+        if (pSlot != NULL)
+        {
+            pSlot->m_cBorder.m_cParams.SetFillImage(cIcon);
+        }
+    }
+}
+
+void CPanelAmulet2::OnListDown(CGuiControl* pControl, long nParam)
+{
+    if (m_pActiveControl != &m_lbGems)
+    {
+        m_lbGems.HandleInputEvent(GUIEVENT_DOWN, nParam);
+    }
+}
+
+// PC 0x00536E60
+void CPanelAmuletBase::OnReorderButtonPress(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->IsGemRepositorySortedByPrice())
+        {
+            CPanelConfirmation* pConfirm = m_pManager->AsWarriorsManager()->GetConfirmation();
+            pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelAmuletBase::OnReorderConfirmed);
+            pConfirm = m_pManager->AsWarriorsManager()->GetConfirmation();
+            pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelAmuletBase::OnReorderConfirmed);
+            m_pManager->AsWarriorsManager()->GetConfirmation()->SetTextLabel(STRREF_ORGANIZE_CONFIRM);
+        }
+        else
+        {
+            m_pManager->AsWarriorsManager()->GetConfirmation()->HideCancelButton(TRUE);
+            m_pManager->AsWarriorsManager()->GetConfirmation()->SetTextLabel(STRREF_ORGANIZE_NOT_NEEDED);
+        }
+    }
+}
+
 //
 //
 //
@@ -1183,58 +1234,7 @@ CGem* CPanelAmuletBase::GetGemFromListboxControl(CGuiControl* pControl, int* pbE
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x00535160
 void CPanelAmuletBase::OnEquipButtonPress(CGuiControl* pControl, long nParam)
 {
@@ -1315,37 +1315,6 @@ void CPanelAmuletBase::OnEquipButtonPress(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00534370
-void CPanelAmuletBase::OnGoToCharStats(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_AMULET_STATS, 0);
-    }
-}
-
-// PC 0x00536E60
-void CPanelAmuletBase::OnReorderButtonPress(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-        if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->IsGemRepositorySortedByPrice())
-        {
-            CPanelConfirmation* pConfirm = m_pManager->AsWarriorsManager()->GetConfirmation();
-            pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelAmuletBase::OnReorderConfirmed);
-            pConfirm = m_pManager->AsWarriorsManager()->GetConfirmation();
-            pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelAmuletBase::OnReorderConfirmed);
-            m_pManager->AsWarriorsManager()->GetConfirmation()->SetTextLabel(STRREF_ORGANIZE_CONFIRM);
-        }
-        else
-        {
-            m_pManager->AsWarriorsManager()->GetConfirmation()->HideCancelButton(TRUE);
-            m_pManager->AsWarriorsManager()->GetConfirmation()->SetTextLabel(STRREF_ORGANIZE_NOT_NEEDED);
-        }
-    }
-}
-
 // PC 0x00536E10
 void CPanelAmuletBase::OnReorderConfirmed(CGuiControl* pControl, long nParam)
 {
@@ -1357,29 +1326,156 @@ void CPanelAmuletBase::OnReorderConfirmed(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00534F00
-void CPanelAmuletBase::SetTotalGemsText()
+// PC 0x00536D30
+void CPanelAmuletBase::Refresh(BOOL bSelectNext)
 {
-    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_TOTAL_GEMS, TRUE, FALSE);
-    int nNumGems = m_lbGems.GetNumItems();
-    CExoString sText;
-    sText.Format(sFormat.CStr(), nNumGems);
-    m_lblTotalText.m_cText.m_cParams.SetText(sText);
+    CGuiListBox::COrganizationInfo cInfo = m_lbGems.GetOrganizationInfo();
+    LoadGemList();
+    LoadAmulet();
+    if (cInfo.m_nSelectedItem >= 0)
+    {
+        m_lbGems.SetOrganizationInfo(cInfo);
+        if (bSelectNext && !cInfo.m_bTopAnchored && cInfo.m_nSelectedItem + 1 < m_lbGems.GetNumItems())
+        {
+            m_lbGems.SetSelectedControl(cInfo.m_nSelectedItem + 1, FALSE);
+        }
+    }
+    else if (m_lbGems.GetNumItems() > 0)
+    {
+        m_lbGems.SetSelectedControl(0, FALSE);
+    }
+    float fAlpha = !g_pAppBase->GetCampaign()->GetPlayerCreature()->IsGemRepositorySortedByPrice() && m_lbGems.GetNumItems() != 0 ? 1.0f : 0.5f;
+    m_lblOrganizeText.m_cEventScheduler.AddEventFade(0.0f, fAlpha, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
 }
 
-// PC 0x005343B0
-void CPanelAmuletBase::SetUsedSlotsText()
+// PC 0x00535A60
+CPanelAmuletStats::CPanelAmuletStats(CManagerWarriors* pManager)
+    : CPanelAmuletBase(pManager)
 {
-    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_SLOTS_USED, TRUE, FALSE);
-    int nNumSlots = 0;
-    int nUsedSlots = 0;
-    if (m_pAmulet != NULL)
+    StartLoadFromLayout("lti_amulet3");
+    InitControl(m_btnBack, "ButtonBack", TRUE);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelAmuletStats::OnBackButton);
+    m_btnBack.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelAmuletStats::OnBackButton);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelAmuletStats::OnEnter);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelAmuletStats::OnExit);
+    CManagerWarriors* pWarriorsManager = pManager->AsWarriorsManager();
+    pWarriorsManager->GetPanel(PANEL_HELP_BAR)->SetVisible(TRUE);
+    InitControl(m_lblAmulet, "LabelAmulet", TRUE);
+    InitControl(m_lbDescription, "LBDescription", TRUE);
+    InitControl(m_lblBack, "LabelButtonB", TRUE);
+    InitControl(m_lblBackText, "LabelButtonBText", TRUE);
+    InitControl(m_lblTitle, "LabelTitle", TRUE);
+    m_nNumSlots = m_pAmulet->GetMaxNumOpenSlots();
+    m_pGemSlots = new CFlashingGem[m_nNumSlots];
+    CExoString sSlot("LabelSlot_");
+    CExoString sTag;
+    for (int nSlot = 0; nSlot < m_nNumSlots; nSlot++)
     {
-        nNumSlots = m_pAmulet->GetMaxNumOpenSlots();
-        int nUsed = nNumSlots - m_pAmulet->GetNumEmptySlots();
-        nUsedSlots = MAX_OF(nUsed, 0);
+        sTag = sSlot;
+        sTag = sTag + CExoString(nSlot + 1);
+        InitControl(m_pGemSlots[nSlot], sTag, TRUE);
+        m_pGemSlots[nSlot].m_cFlash.SetExtent(m_pGemSlots[nSlot].m_cBorder.m_cExtent);
+        m_pGemSlots[nSlot].m_cFlash.m_cParams.SetFillImage("ui_impact");
     }
-    CExoString sText;
-    sText.Format(sFormat.CStr(), nUsedSlots, nNumSlots);
-    m_lblUsedText.m_cText.m_cParams.SetText(sText);
+    switch (m_pAmulet->GetState())
+    {
+    case 1:
+        m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_1");
+        break;
+    case 2:
+        m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_2");
+        break;
+    case 3:
+        m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_3");
+        break;
+    case 4:
+        m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_4");
+        break;
+    }
+    InitControl(m_lblBaseScores, "LabelBaseScores", TRUE);
+    InitControl(m_lblBody, "LabelBody", TRUE);
+    InitControl(m_lblHealth, "LabelHealth", TRUE);
+    InitControl(m_lblSpirit, "LabelSpirit", TRUE);
+    InitControl(m_lblChi, "LabelChi", TRUE);
+    InitControl(m_lblMind, "LabelMind", TRUE);
+    InitControl(m_lblFocus, "LabelFocus", TRUE);
+    InitControl(m_lblStatsTitle, "lTitle", TRUE);
+    InitControl(m_lblCharm1, "lCharm1", TRUE);
+    InitControl(m_lblCharm2, "lCharm2", TRUE);
+    InitControl(m_lblIntui1, "lIntui1", TRUE);
+    InitControl(m_lblIntui2, "lIntui2", TRUE);
+    InitControl(m_lblIntimi1, "lIntimi1", TRUE);
+    InitControl(m_lblIntimi2, "lIntimi2", TRUE);
+    InitControl(m_lblCharm, "lCharm", TRUE);
+    InitControl(m_lblIntui, "lIntui", TRUE);
+    InitControl(m_lblIntimi, "lIntimi", TRUE);
+    InitControl(m_lblBodyDisplay, "LabelBodyDisplay", TRUE);
+    InitControl(m_lblHealthDisp, "LabelHealthDisp", TRUE);
+    InitControl(m_lblSpiritDisp, "LabelSpiritDisp", TRUE);
+    InitControl(m_lblChiDisplay, "LabelChiDisplay", TRUE);
+    InitControl(m_lblMindDisplay, "LabelMindDisplay", TRUE);
+    InitControl(m_lblFocusDisp, "LabelFocusDisp", TRUE);
+    InitControl(m_lblCharm1Score, "lCharm1Score", TRUE);
+    InitControl(m_lblCharm2Score, "lCharm2Score", TRUE);
+    InitControl(m_lblIntui1Score, "lIntui1Score", TRUE);
+    InitControl(m_lblIntui2Score, "lIntui2Score", TRUE);
+    InitControl(m_lblIntimi1Score, "lIntimi1Score", TRUE);
+    InitControl(m_lblIntimi2Score, "lIntimi2Score", TRUE);
+    InitControl(m_lblNumCharm, "lNumCharm", TRUE);
+    InitControl(m_lblNumIntui, "lNumIntui", TRUE);
+    InitControl(m_lblNumIntimi, "lNumIntimi", TRUE);
+    StopLoadFromLayout();
+    LoadAmulet();
+    DisplayStats();
+    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelAmuletStats::OnBackButton);
+    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelAmuletStats::OnBackButton);
+    SetActiveControl(&m_btnBack, FALSE);
+}
+
+// PC 0x00534720
+void CPanelAmuletStats::OnEnter(CGuiControl* pControl, long nParam)
+{
+    if (pControl == &m_btnBack)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_STATS_BACK);
+    }
+    else
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_NONE);
+    }
+}
+
+// PC 0x00534760
+void CPanelAmuletStats::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_AMULET_STATS);
+    }
+}
+
+// PC 0x00534790
+void CPanelAmuletStats::DisplayStats()
+{
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    m_lblBodyDisplay.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nBody, 1)));
+    m_lblSpiritDisp.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nSpirit, 1)));
+    m_lblMindDisplay.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nMind, 1)));
+    m_lblHealthDisp.m_cText.m_cParams.SetText(CExoString(MAX_OF((int)pPlayer->GetHealthBase(), 0)));
+    m_lblChiDisplay.m_cText.m_cParams.SetText(CExoString(MAX_OF((int)pPlayer->GetChiBase(), 0)));
+    m_lblFocusDisp.m_cText.m_cParams.SetText(CExoString(MAX_OF((int)pPlayer->m_cFocus.GetStatMax(), 0)));
+    m_lblCharm1Score.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nBody, 1)));
+    m_lblCharm2Score.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nMind, 1)));
+    m_lblIntui1Score.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nSpirit, 1)));
+    m_lblIntui2Score.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nMind, 1)));
+    m_lblIntimi1Score.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nSpirit, 1)));
+    m_lblIntimi2Score.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nBody, 1)));
+    m_lblNumCharm.m_cText.m_cParams.SetText(CExoString(pPlayer->GetCharm()));
+    m_lblNumIntui.m_cText.m_cParams.SetText(CExoString(pPlayer->GetIntuition()));
+    m_lblNumIntimi.m_cText.m_cParams.SetText(CExoString(pPlayer->GetIntimidate()));
+}
+
+void CPanelAmuletStats::OnExit(CGuiControl* pControl, long nParam)
+{
+    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_NONE);
 }

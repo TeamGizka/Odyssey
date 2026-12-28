@@ -733,80 +733,35 @@ static Vector s_vGreen(0.392f, 0.749f, 0.004f);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+// PC 0x005887F0
+void CPanelStyleLevelUp::OnEnter(CGuiControl* pControl, long nParam)
+{
+    if (pControl == &m_btnBack)
+    {
+        m_nRow = STYLELEVELUP_ROW_BACK;
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130059);
+    }
+    else
+    {
+        int nGem;
+        for (nGem = 0; nGem < m_lGems.num; nGem++)
+        {
+            if (m_lGems[nGem].m_cExtent.m_nLeft == pControl->m_cExtent.m_nLeft &&
+                m_lGems[nGem].m_cExtent.m_nTop == pControl->m_cExtent.m_nTop)
+            {
+                break;
+            }
+        }
+        if (nGem < m_lGems.num)
+        {
+            m_nColumn = nGem % STYLE_CHOICES_PER_LEVEL;
+            m_nRow = nGem / STYLE_CHOICES_PER_LEVEL + m_nTopRow;
+        }
+    }
+    UpdateList(0, 0);
+}
+
 // PC 0x00588AF0
 CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescriptorSimple* pStyle)
     : CGuiPanel(pManager)
@@ -955,22 +910,12 @@ CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescrip
     SetupDescription();
 }
 
-//
-// PC 0x00588960
-void CPanelStyleLevelUp::OnDown(CGuiControl* pControl, long nParam)
+// PC 0x00588900
+void CPanelStyleLevelUp::OnLeft(CGuiControl* pControl, long nParam)
 {
     if (nParam == -1)
     {
-        UpdateList(0, 1);
-    }
-}
-
-// PC 0x00588940
-void CPanelStyleLevelUp::OnUp(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1)
-    {
-        UpdateList(0, -1);
+        UpdateList(-1, 0);
     }
 }
 
@@ -983,41 +928,538 @@ void CPanelStyleLevelUp::OnRight(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00588900
-void CPanelStyleLevelUp::OnLeft(CGuiControl* pControl, long nParam)
+// PC 0x00588940
+void CPanelStyleLevelUp::OnUp(CGuiControl* pControl, long nParam)
 {
-    if (nParam == -1)
+    if (nParam == 1)
     {
-        UpdateList(-1, 0);
+        UpdateList(0, -1);
     }
 }
 
-// PC 0x005887F0
-void CPanelStyleLevelUp::OnEnter(CGuiControl* pControl, long nParam)
+// PC 0x00586FF0
+void CPanelStyleLevelUp::UpdatePointsAvailable()
 {
-    if (pControl == &m_btnBack)
+    m_lblPointsNum.m_cText.m_cParams.SetText(CExoString(m_nPointsAvailable));
+}
+
+// PC 0x00587050
+int CPanelStyleLevelUp::SetupRow(unsigned char nLevel, CGuiLabel& lblOption,
+                                 CGuiButton& btnChoice1, CGuiButton& btnChoice2,
+                                 CGuiButton& btnChoice3, CGuiButton& btnChoice4,
+                                 CGuiButton& btnChoice5)
+{
+    int nNumChoices;
+    int nStrRef;
+    m_pLevelUp2DA->GetINTEntry(nLevel - 1, LEVELUP_COLUMN_NUM_CHOICES, &nNumChoices);
+    m_pLevelUp2DA->GetINTEntry(nLevel - 1, LEVELUP_COLUMN_STRREF, &nStrRef);
+    lblOption.m_cText.m_cParams.SetStrRef(nStrRef);
+
+    if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 5))
     {
-        m_nRow = STYLELEVELUP_ROW_BACK;
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130059);
+        btnChoice5.m_cBorder.m_cParams.SetFillImage("select");
     }
     else
     {
-        int nGem;
-        for (nGem = 0; nGem < m_lGems.num; nGem++)
+        btnChoice5.m_cBorder.m_cParams.SetFillImage("unselect");
+    }
+    if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 4))
+    {
+        btnChoice4.m_cBorder.m_cParams.SetFillImage("select");
+    }
+    else
+    {
+        btnChoice4.m_cBorder.m_cParams.SetFillImage("unselect");
+        btnChoice5.m_cBorder.m_cParams.SetFillImage("unselectd");
+    }
+    if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 3))
+    {
+        btnChoice3.m_cBorder.m_cParams.SetFillImage("select");
+    }
+    else
+    {
+        btnChoice3.m_cBorder.m_cParams.SetFillImage("unselect");
+        btnChoice4.m_cBorder.m_cParams.SetFillImage("unselectd");
+    }
+    if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 2))
+    {
+        btnChoice2.m_cBorder.m_cParams.SetFillImage("select");
+    }
+    else
+    {
+        btnChoice2.m_cBorder.m_cParams.SetFillImage("unselect");
+        btnChoice3.m_cBorder.m_cParams.SetFillImage("unselectd");
+    }
+    if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 1))
+    {
+        btnChoice1.m_cBorder.m_cParams.SetFillImage("select");
+    }
+    else
+    {
+        btnChoice1.m_cBorder.m_cParams.SetFillImage("unselect");
+        btnChoice2.m_cBorder.m_cParams.SetFillImage("unselectd");
+    }
+
+    if (nLevel - 1 == m_nRow && m_pActiveControl != &m_btnBack)
+    {
+        switch (m_nColumn)
         {
-            if (m_lGems[nGem].m_cExtent.m_nLeft == pControl->m_cExtent.m_nLeft &&
-                m_lGems[nGem].m_cExtent.m_nTop == pControl->m_cExtent.m_nTop)
+        case 0:
+            if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 1))
             {
-                break;
+                btnChoice1.m_cBorder.m_cParams.SetFillImage("selecth");
             }
-        }
-        if (nGem < m_lGems.num)
-        {
-            m_nColumn = nGem % STYLE_CHOICES_PER_LEVEL;
-            m_nRow = nGem / STYLE_CHOICES_PER_LEVEL + m_nTopRow;
+            else
+            {
+                btnChoice1.m_cBorder.m_cParams.SetFillImage("unselecth");
+            }
+            break;
+        case 1:
+            if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 2))
+            {
+                btnChoice2.m_cBorder.m_cParams.SetFillImage("selecth");
+            }
+            else
+            {
+                btnChoice2.m_cBorder.m_cParams.SetFillImage("unselecth");
+            }
+            break;
+        case 2:
+            if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 3))
+            {
+                btnChoice3.m_cBorder.m_cParams.SetFillImage("selecth");
+            }
+            else
+            {
+                btnChoice3.m_cBorder.m_cParams.SetFillImage("unselecth");
+            }
+            break;
+        case 3:
+            if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 4))
+            {
+                btnChoice4.m_cBorder.m_cParams.SetFillImage("selecth");
+            }
+            else
+            {
+                btnChoice4.m_cBorder.m_cParams.SetFillImage("unselecth");
+            }
+            break;
+        case 4:
+            if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 5))
+            {
+                btnChoice5.m_cBorder.m_cParams.SetFillImage("selecth");
+            }
+            else
+            {
+                btnChoice5.m_cBorder.m_cParams.SetFillImage("unselecth");
+            }
+            break;
         }
     }
-    UpdateList(0, 0);
+    return 0;
+}
+
+// PC 0x00587540
+BOOL CPanelStyleLevelUp::CanToggleState(unsigned int& nStrRef)
+{
+    int nColumn = m_nColumn;
+    int nLevel = m_nRow + 1;
+    if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, nColumn + 1))
+    {
+        if (m_pStyle->m_cLevelInfo.IsChoiceMade(nLevel, nColumn + 1))
+        {
+            nStrRef = 22620;
+            return FALSE;
+        }
+        if (nColumn + 1 < STYLE_CHOICES_PER_LEVEL && m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, nColumn + 2))
+        {
+            nStrRef = 22645;
+            return FALSE;
+        }
+    }
+    else
+    {
+        if (nColumn > 0 && !m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, nColumn))
+        {
+            nStrRef = 22621;
+            return FALSE;
+        }
+        C2DA* pAdvance = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEADVANCE);
+        int nAdvanceRow;
+        unsigned int nCost;
+        m_pLevelUp2DA->GetINTEntry(m_nRow, m_nColumn + LEVELUP_COLUMN_FIRST_CHOICE, &nAdvanceRow);
+        pAdvance->GetINTEntry(nAdvanceRow, STYLEADVANCE_COLUMN_COST, (int*)&nCost);
+        if (nCost > (unsigned int)m_nPointsAvailable)
+        {
+            nStrRef = 37359;
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+// PC 0x00588480
+void CPanelStyleLevelUp::OnActionButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        unsigned int nStrRef;
+        if (CanToggleState(nStrRef))
+        {
+            BOOL bChosen = FALSE;
+            if (m_cStyle.m_cLevelInfo.IsChoiceMade(m_nRow + 1, m_nColumn + 1))
+            {
+                bChosen = TRUE;
+            }
+            C2DA* pAdvance = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEADVANCE);
+            int nAdvanceRow;
+            int nCost;
+            m_pLevelUp2DA->GetINTEntry(m_nRow, m_nColumn + LEVELUP_COLUMN_FIRST_CHOICE, &nAdvanceRow);
+            pAdvance->GetINTEntry(nAdvanceRow, STYLEADVANCE_COLUMN_COST, &nCost);
+            unsigned int nLevel = m_nRow + 1;
+            if (bChosen)
+            {
+                if (nLevel <= STYLE_MAX_LEVELS)
+                {
+                    m_cStyle.m_cLevelInfo.m_nChoices &= ~(((unsigned __int64)1 << m_nColumn) << (nLevel * 5 - 5));
+                }
+                m_nPointsAvailable += nCost;
+            }
+            else
+            {
+                if (nLevel <= STYLE_MAX_LEVELS)
+                {
+                    m_cStyle.m_cLevelInfo.m_nChoices |= ((unsigned __int64)1 << m_nColumn) << (nLevel * 5 - 5);
+                }
+                m_nPointsAvailable -= nCost;
+            }
+            SetupListFromCurrentRow();
+            if (!bChosen)
+            {
+                PulseSelection(m_nColumn, m_nRow);
+            }
+            g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_JOURNAL_UPDATE);
+        }
+        else
+        {
+            g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_ERROR);
+            DisplayErrorMessage(nStrRef);
+        }
+    }
+}
+
+// PC 0x00587670
+void CPanelStyleLevelUp::SetDescription(int nColumn, int nRow)
+{
+    C2DA* pAdvance = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEADVANCE);
+    int nAdvanceRow;
+    int nStrRef;
+    m_pLevelUp2DA->GetINTEntry(m_nRow, m_nColumn + LEVELUP_COLUMN_FIRST_CHOICE, &nAdvanceRow);
+    pAdvance->GetINTEntry(nAdvanceRow, STYLEADVANCE_COLUMN_STRREF, &nStrRef);
+    if (m_nRow == STYLELEVELUP_ROW_BACK || m_nRow == STYLELEVELUP_ROW_DESC)
+    {
+        CExoString sEmpty;
+        sEmpty = "";
+        m_lblDescription.m_cText.m_cParams.SetText(sEmpty);
+        return;
+    }
+    if (nStrRef == 118524 && m_cStyle.m_nWeaponCount > 0)
+    {
+        if ((m_cStyle.m_nStyle == 29 && m_cStyle.m_nNameStrRef == 38158) ||
+            (m_cStyle.m_nStyle == 39 && m_cStyle.m_nNameStrRef == 124587) ||
+            (m_cStyle.m_nStyle == 49 && m_cStyle.m_nNameStrRef == 38637))
+        {
+            nStrRef = 130250;
+        }
+    }
+    m_lblDescription.m_cText.m_cParams.SetStrRef(nStrRef);
+}
+
+// PC 0x00587C40
+void CPanelStyleLevelUp::SetCostText(int nColumn, int nRow)
+{
+    int nState = GetState(nRow, nColumn);
+    if (nState != 2)
+    {
+        C2DA* pAdvance = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEADVANCE);
+        int nAdvanceRow;
+        m_pLevelUp2DA->GetINTEntry(m_nRow, m_nColumn + LEVELUP_COLUMN_FIRST_CHOICE, &nAdvanceRow);
+        CExoString sCost;
+        int nCost;
+        pAdvance->GetINTEntry(nAdvanceRow, STYLEADVANCE_COLUMN_COST, &nCost);
+        sCost.Format("%d", nCost);
+        if (m_nRow == STYLELEVELUP_ROW_BACK || m_nRow == STYLELEVELUP_ROW_DESC)
+        {
+            sCost = "";
+        }
+        m_lblCostNum.m_cText.m_cParams.SetText(sCost);
+        if (nCost > m_nPointsAvailable || nState == 1 ||
+            (nState == 0 && m_cStyle.m_cLevelInfo.IsChoiceMade(m_nRow + 1, m_nColumn + 1)))
+        {
+            m_lblCostNum.m_cText.m_cParams.SetColor(s_vRed);
+        }
+        else
+        {
+            m_lblCostNum.m_cText.m_cParams.SetColor(s_vGreen);
+        }
+    }
+}
+
+// PC 0x00588960
+void CPanelStyleLevelUp::OnDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1)
+    {
+        UpdateList(0, 1);
+    }
+}
+
+// PC 0x00587D90
+void CPanelStyleLevelUp::DisplayErrorMessage(unsigned int nStrRef)
+{
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+    pConfirm->SetTextLabel(nStrRef);
+    pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnErrorMessageConfirmation);
+    pConfirm->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnErrorMessageConfirmation);
+    pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnErrorMessageConfirmation);
+    pConfirm->HideCancelButton(TRUE);
+}
+
+// PC 0x005877B0
+void CPanelStyleLevelUp::OnExitConfirmationSave(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->ApplyStyleLevelUp(m_pStyle, &m_cStyle, m_pLevelUp2DA, pPlayer->m_cStyleMapping.m_nCombatStylePoints - m_nPointsAvailable);
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cStyleMapping.m_nCombatStylePoints = m_nPointsAvailable;
+        if (m_pLevelUp2DA != NULL)
+        {
+            delete m_pLevelUp2DA;
+            m_pLevelUp2DA = NULL;
+        }
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+        CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
+        if (pManager->m_pPanel96 != NULL)
+        {
+            pManager->m_pPanel96->SetToBeDeleted(FALSE);
+            pManager->m_pPanel96 = NULL;
+        }
+        pManager = g_pAppBase->GetGuiManager();
+        if (pManager->m_pPanel112 != NULL)
+        {
+            pManager->m_pPanel112->SetToBeDeleted(FALSE);
+            pManager->m_pPanel112 = NULL;
+        }
+        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE) != NULL)
+        {
+            ((CPanelStyle*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE))->LoadPage();
+        }
+    }
+}
+
+// PC 0x00587E10
+void CPanelStyleLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (m_nPointsAvailable != m_nStartPoints)
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+            EXOASSERT(pConfirm != NULL);
+            pConfirm->SetTextLabel(19684);
+            pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(120);
+            pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(121);
+            pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnExitConfirmationSave);
+            pConfirm->m_btnNo.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnExitConfirmationQuit);
+            pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnExitConfirmationSave);
+            pConfirm->m_btnNo.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnExitConfirmationQuit);
+        }
+        else
+        {
+            if (m_pLevelUp2DA != NULL)
+            {
+                delete m_pLevelUp2DA;
+                m_pLevelUp2DA = NULL;
+            }
+            CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
+            if (pManager->m_pPanel96 != NULL)
+            {
+                pManager->m_pPanel96->SetToBeDeleted(FALSE);
+                pManager->m_pPanel96 = NULL;
+            }
+            pManager = g_pAppBase->GetGuiManager();
+            if (pManager->m_pPanel112 != NULL)
+            {
+                pManager->m_pPanel112->SetToBeDeleted(FALSE);
+                pManager->m_pPanel112 = NULL;
+            }
+            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE) != NULL)
+            {
+                ((CPanelStyle*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE))->LoadPage();
+            }
+        }
+    }
+}
+
+// PC 0x005878E0
+void CPanelStyleLevelUp::OnExitConfirmationQuit(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (m_pLevelUp2DA != NULL)
+        {
+            delete m_pLevelUp2DA;
+            m_pLevelUp2DA = NULL;
+        }
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+        CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
+        if (pManager->m_pPanel96 != NULL)
+        {
+            pManager->m_pPanel96->SetToBeDeleted(FALSE);
+            pManager->m_pPanel96 = NULL;
+        }
+        pManager = g_pAppBase->GetGuiManager();
+        if (pManager->m_pPanel112 != NULL)
+        {
+            pManager->m_pPanel112->SetToBeDeleted(FALSE);
+            pManager->m_pPanel112 = NULL;
+        }
+        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE) != NULL)
+        {
+            ((CPanelStyle*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE))->LoadPage();
+        }
+    }
+}
+
+// PC 0x00587F80
+void CPanelStyleLevelUp::PulseSelection(int nColumn, int nRow)
+{
+    m_lGems[nColumn + nRow * STYLE_CHOICES_PER_LEVEL].m_fFlashTime = FLASHING_GEM_FLASH_TIME;
+}
+
+// PC 0x005879A0
+int CPanelStyleLevelUp::GetState(int nRow, int nColumn)
+{
+    int nNumChoices;
+    m_pLevelUp2DA->GetINTEntry(nRow, LEVELUP_COLUMN_NUM_CHOICES, &nNumChoices);
+    if (nRow > nNumChoices)
+    {
+        return 2;
+    }
+    if (nColumn != 0 && !m_cStyle.m_cLevelInfo.IsChoiceMade(nRow + 1, nColumn))
+    {
+        return 1;
+    }
+    return 0;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00587A00
+void CPanelStyleLevelUp::SetupDescription()
+{
+    CGuiListBox* pListBox = &m_lbDesc;
+    pListBox->ClearItems();
+    CGuiLabel* pProto = m_lbDesc.GetProtoItem()->AsLabel();
+    EXOASSERTMSG(pProto != NULL, "Bad stylelevel.gui");
+    CGuiLabel* pLabel = new CGuiLabel();
+    pLabel->Initialize(pProto->m_cExtent, pProto);
+    pLabel->m_cText.m_cParams.SetStrRef(m_pStyle->m_nDescriptionStrRef);
+    CGuiExtent cExtent = pLabel->m_cExtent;
+    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+    pLabel->SetExtent(cExtent);
+    pListBox->AddControls((CGuiControl**)&pLabel, 1, TRUE, FALSE, FALSE, TRUE);
+    if (cExtent.m_nHeight > m_lbDesc.m_cExtent.m_nHeight)
+    {
+        pListBox->SetItemsOversized(TRUE);
+    }
+    else
+    {
+        pListBox->SetItemsOversized(FALSE);
+    }
+}
+
+// PC 0x00587B50
+void CPanelStyleLevelUp::OnRDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1 || nParam == -3)
+    {
+        m_lbDesc.HandleInputEvent(GUIEVENT_DOWN, nParam);
+    }
+}
+
+// PC 0x00587B80
+void CPanelStyleLevelUp::OnRUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == 3)
+    {
+        m_lbDesc.HandleInputEvent(GUIEVENT_UP, nParam);
+    }
 }
 
 // PC 0x00588600
@@ -1140,56 +1582,6 @@ void CPanelStyleLevelUp::UpdateList(int nX, int nY)
     SetupListFromCurrentRow();
 }
 
-// PC 0x00588480
-void CPanelStyleLevelUp::OnActionButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        unsigned int nStrRef;
-        if (CanToggleState(nStrRef))
-        {
-            BOOL bChosen = FALSE;
-            if (m_cStyle.m_cLevelInfo.IsChoiceMade(m_nRow + 1, m_nColumn + 1))
-            {
-                bChosen = TRUE;
-            }
-            C2DA* pAdvance = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEADVANCE);
-            int nAdvanceRow;
-            int nCost;
-            m_pLevelUp2DA->GetINTEntry(m_nRow, m_nColumn + LEVELUP_COLUMN_FIRST_CHOICE, &nAdvanceRow);
-            pAdvance->GetINTEntry(nAdvanceRow, STYLEADVANCE_COLUMN_COST, &nCost);
-            unsigned int nLevel = m_nRow + 1;
-            if (bChosen)
-            {
-                if (nLevel <= STYLE_MAX_LEVELS)
-                {
-                    m_cStyle.m_cLevelInfo.m_nChoices &= ~(((unsigned __int64)1 << m_nColumn) << (nLevel * 5 - 5));
-                }
-                m_nPointsAvailable += nCost;
-            }
-            else
-            {
-                if (nLevel <= STYLE_MAX_LEVELS)
-                {
-                    m_cStyle.m_cLevelInfo.m_nChoices |= ((unsigned __int64)1 << m_nColumn) << (nLevel * 5 - 5);
-                }
-                m_nPointsAvailable -= nCost;
-            }
-            SetupListFromCurrentRow();
-            if (!bChosen)
-            {
-                PulseSelection(m_nColumn, m_nRow);
-            }
-            g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_JOURNAL_UPDATE);
-        }
-        else
-        {
-            g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_ERROR);
-            DisplayErrorMessage(nStrRef);
-        }
-    }
-}
-
 // PC 0x00587FE0
 void CPanelStyleLevelUp::SetupListFromCurrentRow()
 {
@@ -1253,211 +1645,16 @@ void CPanelStyleLevelUp::SetupListFromCurrentRow()
     }
 }
 
-// PC 0x00587F80
-void CPanelStyleLevelUp::PulseSelection(int nColumn, int nRow)
-{
-    m_lGems[nColumn + nRow * STYLE_CHOICES_PER_LEVEL].m_fFlashTime = FLASHING_GEM_FLASH_TIME;
-}
-//
-// PC 0x00587E10
-void CPanelStyleLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (m_nPointsAvailable != m_nStartPoints)
-        {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-            CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-            EXOASSERT(pConfirm != NULL);
-            pConfirm->SetTextLabel(19684);
-            pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(120);
-            pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(121);
-            pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnExitConfirmationSave);
-            pConfirm->m_btnNo.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnExitConfirmationQuit);
-            pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnExitConfirmationSave);
-            pConfirm->m_btnNo.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnExitConfirmationQuit);
-        }
-        else
-        {
-            if (m_pLevelUp2DA != NULL)
-            {
-                delete m_pLevelUp2DA;
-                m_pLevelUp2DA = NULL;
-            }
-            CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
-            if (pManager->m_pPanel96 != NULL)
-            {
-                pManager->m_pPanel96->SetToBeDeleted(FALSE);
-                pManager->m_pPanel96 = NULL;
-            }
-            pManager = g_pAppBase->GetGuiManager();
-            if (pManager->m_pPanel112 != NULL)
-            {
-                pManager->m_pPanel112->SetToBeDeleted(FALSE);
-                pManager->m_pPanel112 = NULL;
-            }
-            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE) != NULL)
-            {
-                ((CPanelStyle*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE))->LoadPage();
-            }
-        }
-    }
-}
-
-// PC 0x00587D90
-void CPanelStyleLevelUp::DisplayErrorMessage(unsigned int nStrRef)
-{
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-    CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-    pConfirm->SetTextLabel(nStrRef);
-    pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnErrorMessageConfirmation);
-    pConfirm->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnErrorMessageConfirmation);
-    pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnErrorMessageConfirmation);
-    pConfirm->HideCancelButton(TRUE);
-}
-
-// PC 0x00587C40
-void CPanelStyleLevelUp::SetCostText(int nColumn, int nRow)
-{
-    int nState = GetState(nRow, nColumn);
-    if (nState != 2)
-    {
-        C2DA* pAdvance = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEADVANCE);
-        int nAdvanceRow;
-        m_pLevelUp2DA->GetINTEntry(m_nRow, m_nColumn + LEVELUP_COLUMN_FIRST_CHOICE, &nAdvanceRow);
-        CExoString sCost;
-        int nCost;
-        pAdvance->GetINTEntry(nAdvanceRow, STYLEADVANCE_COLUMN_COST, &nCost);
-        sCost.Format("%d", nCost);
-        if (m_nRow == STYLELEVELUP_ROW_BACK || m_nRow == STYLELEVELUP_ROW_DESC)
-        {
-            sCost = "";
-        }
-        m_lblCostNum.m_cText.m_cParams.SetText(sCost);
-        if (nCost > m_nPointsAvailable || nState == 1 ||
-            (nState == 0 && m_cStyle.m_cLevelInfo.IsChoiceMade(m_nRow + 1, m_nColumn + 1)))
-        {
-            m_lblCostNum.m_cText.m_cParams.SetColor(s_vRed);
-        }
-        else
-        {
-            m_lblCostNum.m_cText.m_cParams.SetColor(s_vGreen);
-        }
-    }
-}
-
-// PC 0x00587BD0
-void CPanelStyleLevelUp::OnPageDown(CGuiControl* pControl, long nParam)
-{
-    m_lbDesc.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
-}
-
 // PC 0x00587BB0
 void CPanelStyleLevelUp::OnPageUp(CGuiControl* pControl, long nParam)
 {
     m_lbDesc.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
 }
 
-// PC 0x00587B80
-void CPanelStyleLevelUp::OnRUp(CGuiControl* pControl, long nParam)
+// PC 0x00587BD0
+void CPanelStyleLevelUp::OnPageDown(CGuiControl* pControl, long nParam)
 {
-    if (nParam == 1 || nParam == 3)
-    {
-        m_lbDesc.HandleInputEvent(GUIEVENT_UP, nParam);
-    }
-}
-
-// PC 0x00587B50
-void CPanelStyleLevelUp::OnRDown(CGuiControl* pControl, long nParam)
-{
-    if (nParam == -1 || nParam == -3)
-    {
-        m_lbDesc.HandleInputEvent(GUIEVENT_DOWN, nParam);
-    }
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x00587A00
-void CPanelStyleLevelUp::SetupDescription()
-{
-    CGuiListBox* pListBox = &m_lbDesc;
-    pListBox->ClearItems();
-    CGuiLabel* pProto = m_lbDesc.GetProtoItem()->AsLabel();
-    EXOASSERTMSG(pProto != NULL, "Bad stylelevel.gui");
-    CGuiLabel* pLabel = new CGuiLabel();
-    pLabel->Initialize(pProto->m_cExtent, pProto);
-    pLabel->m_cText.m_cParams.SetStrRef(m_pStyle->m_nDescriptionStrRef);
-    CGuiExtent cExtent = pLabel->m_cExtent;
-    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
-    pLabel->SetExtent(cExtent);
-    pListBox->AddControls((CGuiControl**)&pLabel, 1, TRUE, FALSE, FALSE, TRUE);
-    if (cExtent.m_nHeight > m_lbDesc.m_cExtent.m_nHeight)
-    {
-        pListBox->SetItemsOversized(TRUE);
-    }
-    else
-    {
-        pListBox->SetItemsOversized(FALSE);
-    }
-}
-
-// PC 0x005879A0
-int CPanelStyleLevelUp::GetState(int nRow, int nColumn)
-{
-    int nNumChoices;
-    m_pLevelUp2DA->GetINTEntry(nRow, LEVELUP_COLUMN_NUM_CHOICES, &nNumChoices);
-    if (nRow > nNumChoices)
-    {
-        return 2;
-    }
-    if (nColumn != 0 && !m_cStyle.m_cLevelInfo.IsChoiceMade(nRow + 1, nColumn))
-    {
-        return 1;
-    }
-    return 0;
+    m_lbDesc.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
 }
 
 // The image folds this body with another handler of the same text.
@@ -1467,255 +1664,4 @@ void CPanelStyleLevelUp::OnErrorMessageConfirmation(CGuiControl* pControl, long 
     {
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
     }
-}
-
-// PC 0x005878E0
-void CPanelStyleLevelUp::OnExitConfirmationQuit(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (m_pLevelUp2DA != NULL)
-        {
-            delete m_pLevelUp2DA;
-            m_pLevelUp2DA = NULL;
-        }
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-        CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
-        if (pManager->m_pPanel96 != NULL)
-        {
-            pManager->m_pPanel96->SetToBeDeleted(FALSE);
-            pManager->m_pPanel96 = NULL;
-        }
-        pManager = g_pAppBase->GetGuiManager();
-        if (pManager->m_pPanel112 != NULL)
-        {
-            pManager->m_pPanel112->SetToBeDeleted(FALSE);
-            pManager->m_pPanel112 = NULL;
-        }
-        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE) != NULL)
-        {
-            ((CPanelStyle*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE))->LoadPage();
-        }
-    }
-}
-
-// PC 0x005877B0
-void CPanelStyleLevelUp::OnExitConfirmationSave(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        g_pAppBase->GetCampaign()->GetPlayerCreature()->ApplyStyleLevelUp(m_pStyle, &m_cStyle, m_pLevelUp2DA, pPlayer->m_cStyleMapping.m_nCombatStylePoints - m_nPointsAvailable);
-        g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cStyleMapping.m_nCombatStylePoints = m_nPointsAvailable;
-        if (m_pLevelUp2DA != NULL)
-        {
-            delete m_pLevelUp2DA;
-            m_pLevelUp2DA = NULL;
-        }
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-        CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
-        if (pManager->m_pPanel96 != NULL)
-        {
-            pManager->m_pPanel96->SetToBeDeleted(FALSE);
-            pManager->m_pPanel96 = NULL;
-        }
-        pManager = g_pAppBase->GetGuiManager();
-        if (pManager->m_pPanel112 != NULL)
-        {
-            pManager->m_pPanel112->SetToBeDeleted(FALSE);
-            pManager->m_pPanel112 = NULL;
-        }
-        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE) != NULL)
-        {
-            ((CPanelStyle*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE))->LoadPage();
-        }
-    }
-}
-
-// PC 0x00587670
-void CPanelStyleLevelUp::SetDescription(int nColumn, int nRow)
-{
-    C2DA* pAdvance = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEADVANCE);
-    int nAdvanceRow;
-    int nStrRef;
-    m_pLevelUp2DA->GetINTEntry(m_nRow, m_nColumn + LEVELUP_COLUMN_FIRST_CHOICE, &nAdvanceRow);
-    pAdvance->GetINTEntry(nAdvanceRow, STYLEADVANCE_COLUMN_STRREF, &nStrRef);
-    if (m_nRow == STYLELEVELUP_ROW_BACK || m_nRow == STYLELEVELUP_ROW_DESC)
-    {
-        CExoString sEmpty;
-        sEmpty = "";
-        m_lblDescription.m_cText.m_cParams.SetText(sEmpty);
-        return;
-    }
-    if (nStrRef == 118524 && m_cStyle.m_nWeaponCount > 0)
-    {
-        if ((m_cStyle.m_nStyle == 29 && m_cStyle.m_nNameStrRef == 38158) ||
-            (m_cStyle.m_nStyle == 39 && m_cStyle.m_nNameStrRef == 124587) ||
-            (m_cStyle.m_nStyle == 49 && m_cStyle.m_nNameStrRef == 38637))
-        {
-            nStrRef = 130250;
-        }
-    }
-    m_lblDescription.m_cText.m_cParams.SetStrRef(nStrRef);
-}
-
-// PC 0x00587540
-BOOL CPanelStyleLevelUp::CanToggleState(unsigned int& nStrRef)
-{
-    int nColumn = m_nColumn;
-    int nLevel = m_nRow + 1;
-    if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, nColumn + 1))
-    {
-        if (m_pStyle->m_cLevelInfo.IsChoiceMade(nLevel, nColumn + 1))
-        {
-            nStrRef = 22620;
-            return FALSE;
-        }
-        if (nColumn + 1 < STYLE_CHOICES_PER_LEVEL && m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, nColumn + 2))
-        {
-            nStrRef = 22645;
-            return FALSE;
-        }
-    }
-    else
-    {
-        if (nColumn > 0 && !m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, nColumn))
-        {
-            nStrRef = 22621;
-            return FALSE;
-        }
-        C2DA* pAdvance = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEADVANCE);
-        int nAdvanceRow;
-        unsigned int nCost;
-        m_pLevelUp2DA->GetINTEntry(m_nRow, m_nColumn + LEVELUP_COLUMN_FIRST_CHOICE, &nAdvanceRow);
-        pAdvance->GetINTEntry(nAdvanceRow, STYLEADVANCE_COLUMN_COST, (int*)&nCost);
-        if (nCost > (unsigned int)m_nPointsAvailable)
-        {
-            nStrRef = 37359;
-            return FALSE;
-        }
-    }
-    return TRUE;
-}
-
-// PC 0x00587050
-int CPanelStyleLevelUp::SetupRow(unsigned char nLevel, CGuiLabel& lblOption,
-                                 CGuiButton& btnChoice1, CGuiButton& btnChoice2,
-                                 CGuiButton& btnChoice3, CGuiButton& btnChoice4,
-                                 CGuiButton& btnChoice5)
-{
-    int nNumChoices;
-    int nStrRef;
-    m_pLevelUp2DA->GetINTEntry(nLevel - 1, LEVELUP_COLUMN_NUM_CHOICES, &nNumChoices);
-    m_pLevelUp2DA->GetINTEntry(nLevel - 1, LEVELUP_COLUMN_STRREF, &nStrRef);
-    lblOption.m_cText.m_cParams.SetStrRef(nStrRef);
-
-    if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 5))
-    {
-        btnChoice5.m_cBorder.m_cParams.SetFillImage("select");
-    }
-    else
-    {
-        btnChoice5.m_cBorder.m_cParams.SetFillImage("unselect");
-    }
-    if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 4))
-    {
-        btnChoice4.m_cBorder.m_cParams.SetFillImage("select");
-    }
-    else
-    {
-        btnChoice4.m_cBorder.m_cParams.SetFillImage("unselect");
-        btnChoice5.m_cBorder.m_cParams.SetFillImage("unselectd");
-    }
-    if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 3))
-    {
-        btnChoice3.m_cBorder.m_cParams.SetFillImage("select");
-    }
-    else
-    {
-        btnChoice3.m_cBorder.m_cParams.SetFillImage("unselect");
-        btnChoice4.m_cBorder.m_cParams.SetFillImage("unselectd");
-    }
-    if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 2))
-    {
-        btnChoice2.m_cBorder.m_cParams.SetFillImage("select");
-    }
-    else
-    {
-        btnChoice2.m_cBorder.m_cParams.SetFillImage("unselect");
-        btnChoice3.m_cBorder.m_cParams.SetFillImage("unselectd");
-    }
-    if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 1))
-    {
-        btnChoice1.m_cBorder.m_cParams.SetFillImage("select");
-    }
-    else
-    {
-        btnChoice1.m_cBorder.m_cParams.SetFillImage("unselect");
-        btnChoice2.m_cBorder.m_cParams.SetFillImage("unselectd");
-    }
-
-    if (nLevel - 1 == m_nRow && m_pActiveControl != &m_btnBack)
-    {
-        switch (m_nColumn)
-        {
-        case 0:
-            if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 1))
-            {
-                btnChoice1.m_cBorder.m_cParams.SetFillImage("selecth");
-            }
-            else
-            {
-                btnChoice1.m_cBorder.m_cParams.SetFillImage("unselecth");
-            }
-            break;
-        case 1:
-            if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 2))
-            {
-                btnChoice2.m_cBorder.m_cParams.SetFillImage("selecth");
-            }
-            else
-            {
-                btnChoice2.m_cBorder.m_cParams.SetFillImage("unselecth");
-            }
-            break;
-        case 2:
-            if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 3))
-            {
-                btnChoice3.m_cBorder.m_cParams.SetFillImage("selecth");
-            }
-            else
-            {
-                btnChoice3.m_cBorder.m_cParams.SetFillImage("unselecth");
-            }
-            break;
-        case 3:
-            if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 4))
-            {
-                btnChoice4.m_cBorder.m_cParams.SetFillImage("selecth");
-            }
-            else
-            {
-                btnChoice4.m_cBorder.m_cParams.SetFillImage("unselecth");
-            }
-            break;
-        case 4:
-            if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 5))
-            {
-                btnChoice5.m_cBorder.m_cParams.SetFillImage("selecth");
-            }
-            else
-            {
-                btnChoice5.m_cBorder.m_cParams.SetFillImage("unselecth");
-            }
-            break;
-        }
-    }
-    return 0;
-}
-
-// PC 0x00586FF0
-void CPanelStyleLevelUp::UpdatePointsAvailable()
-{
-    m_lblPointsNum.m_cText.m_cParams.SetText(CExoString(m_nPointsAvailable));
 }

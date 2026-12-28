@@ -131,6 +131,107 @@ void CPanelLoad::OnExit(CGuiControl* pControl, long nParam)
     m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_LOAD_GAMES);
 }
 
+// PC 0x00559630
+CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
+    : CGuiPanel((CGuiManager*)pManager)
+{
+    m_nBackPanel = PANEL_MENU;
+    m_bInGame = true;
+    m_fPictureDelay = 0.5f;
+    m_bSortAscending = FALSE;
+    m_bJadeMaster = false;
+
+    StartLoadFromLayout("lti_mainload");
+    if (!m_pManager->AsWarriorsManager()->IsGameSceneSaved())
+    {
+        InitControl(m_lblTitle, "TitleLabel", TRUE);
+        CManagerWarriors* pGuiManager = m_pManager->AsWarriorsManager();
+        CGuiPanel* pPanel = pGuiManager->GetPanel(PANEL_HELP_BAR);
+        pPanel->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    }
+    InitControl(m_lbPlots, "ListboxPlots", TRUE);
+    InitControl(m_lbGames, "ListboxGames", TRUE);
+    InitControl(m_lblPicture, "LabelPicture", TRUE);
+
+    PFNGUIEVENT pBackHandler;
+    CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
+    if (pWarriorsManager->GetPanel(PANEL_PLAYER_DEATH) != NULL || !m_pManager->AsWarriorsManager()->IsGameSceneSaved())
+    {
+        pBackHandler = (PFNGUIEVENT)&CPanelLoad::OnBackButton;
+    }
+    else
+    {
+        pBackHandler = (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton;
+    }
+    InitControl(m_btnLoad, "ButtonLoad", TRUE);
+    m_btnLoad.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnSelectButton);
+    m_btnLoad.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelLoad::OnSelectButton);
+    m_btnLoad.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelLoad::OnEnter);
+    m_btnLoad.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelLoad::OnExit);
+    InitControl(m_btnBack, "ButtonBack", TRUE);
+    CManagerWarriors* pGuiManager = g_pAppBase->GetGuiManager();
+    if (pGuiManager->IsGameSceneSaved())
+    {
+        CGuiControl* pBack = &m_btnBack;
+        CGuiButton* pButton = pBack->AsButton();
+        pButton->m_cText.m_cParams.SetStrRef(STRREF_EXIT);
+    }
+    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, pBackHandler);
+    m_btnBack.AddEvent(GUIEVENT_SELECT, this, pBackHandler);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelLoad::OnEnter);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelLoad::OnExit);
+    InitControl(m_btnReverse, "RevButton", TRUE);
+    m_btnReverse.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnSortButton);
+    m_btnReverse.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelLoad::OnSortButton);
+    m_btnReverse.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelLoad::OnEnter);
+    m_btnReverse.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelLoad::OnExit);
+    InitControl(m_btnDelete, "ButtonDelete", TRUE);
+    m_btnDelete.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnDeleteButton);
+    m_btnDelete.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelLoad::OnDeleteButton);
+    m_btnDelete.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelLoad::OnEnter);
+    m_btnDelete.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelLoad::OnExit);
+    InitControl(m_btnMaster, "ButtonMaster", TRUE);
+    m_btnMaster.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnMasterButton);
+    m_btnMaster.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelLoad::OnMasterButton);
+    m_btnMaster.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelLoad::OnEnter);
+    m_btnMaster.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelLoad::OnExit);
+    m_btnMaster.SetEnabledFlag(FALSE);
+    m_lbGames.SetClickSelectItems(TRUE);
+    AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelLoad::OnListUp);
+    AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelLoad::OnListDown);
+    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, pBackHandler);
+    AddEvent(GUIEVENT_BACK, this, pBackHandler);
+    AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelLoad::OnPageUp);
+    AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelLoad::OnPageDown);
+    InitControl(m_lblNoGames, "LabelNoGames", TRUE);
+    InitControl(m_lblLegend, "Llegend", TRUE);
+    InitControl(m_lblMain, "Lmai", TRUE);
+    StopLoadFromLayout();
+
+    if (!Kiosk)
+    {
+        LoadGames(&m_lbGames, 0);
+    }
+    else
+    {
+        m_lblPicture.m_cBorder.m_cParams.SetFillImage("kioskload", FALSE);
+    }
+    if (m_lbGames.GetNumItems() <= 0)
+    {
+        m_btnDelete.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 1.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnDelete.SetIgnoreMouse(TRUE);
+        m_btnLoad.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 1.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnLoad.SetIgnoreMouse(TRUE);
+        SetActiveControl(&m_btnBack, FALSE);
+    }
+    else
+    {
+        SetActiveControl(&m_btnLoad, FALSE);
+    }
+    m_bPlotMode = false;
+    SetPanelMode();
+}
+
 // PC 0x00555DF0
 void CPanelLoad::OnPageUp(CGuiControl* pControl, long nParam)
 {
@@ -161,6 +262,175 @@ void CPanelLoad::OnListDown(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x005586A0
+void CPanelLoad::OnMasterButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pExoSound->Play2DOneShotCue("gui_button_a", SOUND_CUE_DEFAULT_FLAGS);
+        pControl = m_lbGames.GetSelectedControl();
+        if (pControl->AsButton() != NULL)
+        {
+            CSaveGameButton* pButton = (CSaveGameButton*)pControl;
+            m_sSaveName = pButton->m_sSaveName;
+            m_sDisplayName = pButton->m_cText.m_cParams.m_sText;
+            m_bJadeMaster = true;
+            OnLoadGameConfirmation(pControl, nParam);
+        }
+    }
+}
+
+// PC 0x00558770
+void CPanelLoad::OnSelectButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pExoSound->Play2DOneShotCue("gui_button_a", SOUND_CUE_DEFAULT_FLAGS);
+        if (pControl == &m_btnLoad)
+        {
+            pControl = m_lbGames.GetSelectedControl();
+        }
+        if (pControl != NULL && pControl->AsButton() != NULL)
+        {
+            CSaveGameButton* pButton = (CSaveGameButton*)pControl;
+            m_sSaveName = pButton->m_sSaveName;
+            m_sDisplayName = pButton->m_cText.m_cParams.m_sText;
+            if (g_pAppBase->IsJadeMasterSave(m_sDisplayName))
+            {
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                pPanel->SetTextLabel(STRREF_MASTER_SAVE);
+                pPanel->HideCancelButton(TRUE);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnConfirmation);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnConfirmation);
+                return;
+            }
+            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            BOOL bPlaying = pPlayer != NULL && !pPlayer->GetStatus(STATUS_KNOCKED_DOWN) && !pPlayer->GetStatus(STATUS_STUNNED);
+            if (g_pAppBase->GetGuiManager()->IsGameSceneSaved() && bPlaying)
+            {
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                g_pExoBase->GetTlkTable()->SetCustomToken(0, pButton->m_cText.m_cParams.m_sText);
+                pPanel->SetTextLabel(STRREF_LOAD_CONFIRM);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnLoadGameConfirmation);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelLoad::OnLoadGameConfirmation);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelLoad::OnLoadGameConfirmation);
+            }
+            else
+            {
+                OnLoadGameConfirmation(pControl, nParam);
+            }
+        }
+    }
+}
+
+// PC 0x00557680
+void CPanelSave::OnDeleteGameConfirmation(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        int nSelected = m_lbGames.GetSelectedItem();
+        nSelected = min(nSelected, m_lbGames.GetNumItems() - 2);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetCampaign()->Delete(m_sFileName);
+        LoadGames(&m_lbGames);
+        m_lbGames.SetSelectedControl(nSelected, FALSE);
+        if (m_lbGames.GetNumItems() <= 0)
+        {
+            m_btnDelete.m_cText.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_lblPicture.m_cBorder.m_cParams.SetFillImage("jadelogo", FALSE);
+        }
+    }
+}
+
+// PC 0x005579E0
+void CPanelLoad::OnLoadGameConfirmation(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        CExoString sImage;
+        sImage.Format("SAVE:%s\\SaveImage", m_sSaveName.CStr());
+        sImage = g_pExoBase->GetExoAliasList()->ResolveFileName(sImage, RESTYPE_TGA, FALSE);
+        int nError = CPanelSave::ValidateFile(sImage, FALSE);
+        if (nError == SAVE_ERROR_NONE)
+        {
+            nError = CCampaign::CopyToInProgress(m_sSaveName, FALSE);
+        }
+        if (nError == SAVE_ERROR_NONE)
+        {
+            g_pAppBase->GetGameOptions()->SaveToDisk();
+            g_pExoSound->SetMusicState(0, FALSE, TRUE);
+            g_pExoSound->ActivateUpdateThread();
+            BOOL bPresent = CPreventGameFromDrawing::m_nReferences == 0;
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(30);
+            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
+            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(-1, TRUE);
+            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
+            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) != NULL)
+            {
+                UpdateScreen(FALSE, bPresent);
+            }
+            CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame;
+            pRebootInfo->SetSaveName(m_sSaveName);
+            pRebootInfo->m_nBuildType = E3;
+            pRebootInfo->SetGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState);
+            bool bJadeMaster = m_bJadeMaster;
+            pRebootInfo->m_bJadeMaster = bJadeMaster;
+            pRebootInfo->m_nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
+            pRebootInfo->SetScreenIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->GetScreenIndex());
+            pRebootInfo->SetMovieIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex);
+            g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
+            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) != NULL)
+            {
+                UpdateScreen(FALSE, bPresent);
+            }
+        }
+        else
+        {
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
+            DisplayErrorMessage(nError, m_sDisplayName);
+        }
+        g_pExoSound->DeactivateUpdateThread();
+    }
+}
+
+// PC 0x00556D50
+void CPanelLoad::DisplayErrorMessage(unsigned int nError, const CExoString& sSaveName)
+{
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION) != NULL)
+    {
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    }
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+    if (pPanel != NULL)
+    {
+        STR_RES cMessage;
+        g_pExoBase->GetTlkTable()->SetCustomToken(0, sSaveName);
+        switch (nError)
+        {
+            case SAVE_ERROR_NO_IMAGE_FILE:
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
+                break;
+            case 2:
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
+                break;
+            case 3:
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
+                break;
+            case SAVE_ERROR_WRITE_IMAGE:
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
+                break;
+        }
+        pPanel->SetTextLabel(cMessage.m_sString);
+        pPanel->HideCancelButton(TRUE);
+    }
+}
+
 // PC 0x00555E70
 void CPanelLoad::OnBackButton(CGuiControl* pControl, long nParam)
 {
@@ -187,6 +457,114 @@ void CPanelLoad::OnBackButton(CGuiControl* pControl, long nParam)
             }
         }
     }
+}
+
+// PC 0x00557D10
+void CPanelLoad::SetPanelMode()
+{
+    m_lbPlots.SetEnabledFlag(m_bPlotMode);
+    m_lbGames.SetEnabledFlag(!m_bPlotMode);
+    m_lblReserved4908.SetEnabledFlag(m_bPlotMode);
+    m_lblReserved4412.SetEnabledFlag(!m_bPlotMode);
+    m_lblReserved2924.SetEnabledFlag(!m_bPlotMode);
+    m_lblReserved3420.SetEnabledFlag(m_bPlotMode);
+    CGuiControl* pList = m_bPlotMode ? &m_lbPlots : &m_lbGames;
+    CGuiControl* pSelected = pList->AsListBox()->GetSelectedControl();
+    OnEnterButton(pSelected, 0);
+    if (m_bPlotMode)
+    {
+        m_btnDelete.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        if (Kiosk)
+        {
+            m_lblNoGames.m_bEnabled = FALSE;
+        }
+        else
+        {
+            m_lblNoGames.SetEnabledFlag(m_lbPlots.GetNumItems() <= 0);
+        }
+    }
+    else
+    {
+        if (m_lbGames.GetNumItems() <= 0)
+        {
+            m_btnDelete.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        }
+        if (Kiosk)
+        {
+            m_lblNoGames.m_bEnabled = FALSE;
+        }
+        else
+        {
+            m_lblNoGames.SetEnabledFlag(m_lbGames.GetNumItems() <= 0);
+        }
+    }
+}
+
+// PC 0x00556EC0
+void CPanelLoad::OnEnterButton(CGuiControl* pControl, long nParam)
+{
+    if (Kiosk || m_fPictureDelay > 0.0f)
+    {
+        return;
+    }
+    if (pControl == NULL)
+    {
+        m_lblPicture.m_cBorder.m_cParams.SetFillImage("jadelogo", FALSE);
+        return;
+    }
+    CExoString sSaveName = ((CSaveGameButton*)pControl->AsButton())->m_sSaveName;
+    CExoString sImage;
+    sImage.Format("SAVE:%s\\SaveImage", sSaveName.CStr());
+    sImage = g_pExoBase->GetExoAliasList()->ResolveFileName(sImage, RESTYPE_TGA, FALSE);
+    if (CPanelSave::ValidateFile(sImage, TRUE) == SAVE_ERROR_NONE)
+    {
+        m_lblPicture.m_cBorder.m_cParams.SetFillImage("", FALSE);
+        g_bNoMipMaps = TRUE;
+        AurDumpDelayFreedTexture("SaveImage");
+        m_lblPicture.m_cBorder.m_cParams.SetFillImage("SaveImage", FALSE);
+        g_bNoMipMaps = FALSE;
+    }
+    else
+    {
+        m_lblPicture.m_cBorder.m_cParams.SetFillImage("jadelogo", FALSE);
+    }
+}
+
+// PC 0x00558DF0
+void CPanelLoad::OnSortButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (pControl->AsButton() != NULL)
+        {
+            m_bSortAscending = !m_bSortAscending;
+            LoadGames(&m_lbGames, 0);
+            m_lbGames.SetSelectedControl(0, FALSE);
+            if (m_lbGames.GetNumItems() <= 0)
+            {
+                m_btnDelete.m_cText.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+                m_lblPicture.m_cBorder.m_cParams.SetFillImage("jadelogo", FALSE);
+            }
+        }
+    }
+}
+
+// PC 0x00557080
+void CPanelLoad::Update(float fElapsed)
+{
+    if (m_fPictureDelay > 0.0f)
+    {
+        m_fPictureDelay -= fElapsed;
+        if (m_fPictureDelay <= 0.0f)
+        {
+            m_fPictureDelay = 0.0f;
+            CGuiControl* pSelected = m_lbGames.GetSelectedControl();
+            OnEnterButton(pSelected, 0);
+            m_lblPicture.m_cEventScheduler.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_lblPicture.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.4f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        }
+    }
+    CGuiPanel::Update(fElapsed);
 }
 
 // PC 0x00556020
@@ -318,6 +696,83 @@ void CPanelSave::OnRight(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x00558EA0
+CPanelSave::CPanelSave(CManagerWarriors* pManager)
+    : CGuiPanel((CGuiManager*)pManager)
+{
+    CExoArrayList<int> lReserved;
+    CExoString sText;
+
+    StartLoadFromLayout("lti_save");
+    InitControl(m_lbGames, "ListboxGames", TRUE);
+    InitControl(m_lblFeedback, "FeedbackLabel", TRUE);
+    m_lblFeedback.m_bEnabled = FALSE;
+    InitControl(m_lblPicture, "LabelPicture", TRUE);
+    m_lbGames.SetClickSelectItems(TRUE);
+    m_lbGames.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelSave::OnEnter);
+    m_lbGames.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelSave::OnExit);
+    InitControl(m_btnSave, "ButtonSave", TRUE);
+    InitControl(m_btnDelete, "ButtonDelete", TRUE);
+    InitControl(m_btnReverse, "ButtonRevOrder", TRUE);
+    InitControl(m_btnReturn, "ButtonRtnToGame", TRUE);
+    if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    {
+        CGuiControl* pReturn = &m_btnReturn;
+        CGuiButton* pButton = pReturn->AsButton();
+        pButton->m_cText.m_cParams.SetStrRef(STRREF_EXIT);
+    }
+    AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelSave::OnEnter);
+    m_btnSave.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnSelectButton);
+    m_btnSave.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnSelectButton);
+    m_btnSave.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelSave::OnEnter);
+    m_btnSave.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelSave::OnExit);
+    m_btnDelete.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnDeleteButton);
+    m_btnDelete.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnDeleteButton);
+    m_btnDelete.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelSave::OnEnter);
+    m_btnDelete.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelSave::OnExit);
+    m_btnReverse.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnSortButton);
+    m_btnReverse.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnSortButton);
+    m_btnReverse.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelSave::OnEnter);
+    m_btnReverse.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelSave::OnExit);
+    m_btnReturn.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
+    m_btnReturn.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
+    m_btnReturn.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelSave::OnEnter);
+    m_btnReturn.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelSave::OnExit);
+    AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelSave::OnListUp);
+    AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelSave::OnListDown);
+    AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelSave::OnLeft);
+    AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelSave::OnRight);
+    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
+    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
+    AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelSave::OnPageUp);
+    AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelSave::OnPageDown);
+    CManagerWarriors* pGuiManager = ((CGuiManager*)pManager)->AsWarriorsManager();
+    pGuiManager->GetPanel(PANEL_HELP_BAR)->SetVisible(TRUE);
+    InitControl(m_lblLegend, "Llegend", TRUE);
+    InitControl(m_lblSave, "Lsav", TRUE);
+    StopLoadFromLayout();
+
+    SetActiveControl(&m_lbGames, FALSE);
+    BOOL bSortAscending = g_pAppBase->GetGameOptions()->m_bSaveGameSortAscending;
+    m_bSortAscending = bSortAscending;
+    m_bWarnFull = TRUE;
+    if (Kiosk)
+    {
+        m_lblPicture.m_cBorder.m_cParams.SetFillImage("kiosksave", FALSE);
+    }
+    else
+    {
+        LoadGames(&m_lbGames);
+    }
+    SetActiveControl(&m_btnSave, FALSE);
+}
+
+// PC 0x00557120
+CPanelSave::~CPanelSave()
+{
+    g_pAppBase->GetGameOptions()->m_bSaveGameSortAscending = m_bSortAscending;
+}
+
 // PC 0x005562F0
 void CPanelSave::OnConfirmation(CGuiControl* pControl, long nParam)
 {
@@ -325,290 +780,6 @@ void CPanelSave::OnConfirmation(CGuiControl* pControl, long nParam)
     {
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
     }
-}
-
-// PC 0x00556320
-void CPanelSave::OnSaveGameConfirmation(CGuiControl* pControl, long nParam)
-{
-    BOOL bPresent = CPreventGameFromDrawing::m_nReferences == 0;
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (g_pExoSound != NULL)
-        {
-            OutputDebugString("My Pause\n");
-            g_pExoSound->Pause(TRUE);
-            Sleep(250);
-            OutputDebugString("Post Pause\n");
-        }
-        CCampaign* pCampaign = g_pAppBase->GetCampaign();
-        if (!m_sOldSaveName.IsEmpty())
-        {
-            pCampaign->Delete(m_sFileName);
-        }
-        g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP)->SetVisible(FALSE);
-        g_pAppBase->GetGuiManager()->GetPanel(PANEL_SAVE)->SetVisible(FALSE);
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(20);
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(0);
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_SAVING, FALSE);
-        unsigned __int64 nStart = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
-        UpdateScreen(FALSE, bPresent);
-        pCampaign->Save(m_sNewSaveName, 0);
-        int nWait = SAVE_SCREEN_TIME - (int)((g_pExoBase->GetExoTimers()->GetHighResolutionTimer() - nStart) / 1000);
-        nWait = max(nWait, 0);
-        for (int nStep = SAVE_SCREEN_STEPS; nStep > 0; nStep--)
-        {
-            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
-            UpdateScreen(FALSE, bPresent);
-            int nSleep = nWait / nStep;
-            Sleep(nSleep);
-            nWait -= nSleep;
-        }
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
-        if (g_pExoSound != NULL)
-        {
-            OutputDebugString("My Resume\n");
-            g_pExoSound->Resume();
-            Sleep(50);
-            OutputDebugString("Post Resume\n");
-        }
-    }
-}
-
-// PC 0x00556590
-void CPanelSave::CreateNewSaveName()
-{
-    CExoString sSearch;
-    int nHighest = 0;
-    CExoString sFileName;
-    STR_RES cPlayedTime;
-    CExoString sSavePrefix;
-    CExoString sAutoPrefix;
-    CExoString sMasterPrefix;
-    WIN32_FIND_DATA cFindData;
-    int nLength;
-    sSavePrefix = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_SAVE_NAME, TRUE, 0);
-    sAutoPrefix = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_AUTO_SAVE, TRUE, 0);
-    sMasterPrefix = "Msav";
-    m_sNewSaveName = sSavePrefix;
-    sSearch = CExoString("SAVE:\\*");
-    sSearch = g_pExoBase->GetExoAliasList()->ResolveFileName(sSearch, RESTYPE_INVALID, FALSE);
-    HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
-    if (hFind != INVALID_HANDLE_VALUE)
-    {
-        do
-        {
-            if (cFindData.cFileName[0] != '.')
-            {
-                char szFileName[MAX_PATH * 2 + 1];
-                char* pName = strrchr(cFindData.cFileName, '\\');
-                if (pName != NULL)
-                {
-                    pName++;
-                }
-                else
-                {
-                    pName = cFindData.cFileName;
-                }
-                strcpy(szFileName, pName);
-                sFileName = szFileName;
-                nLength = sSavePrefix.GetLength();
-                int nFound = sFileName.Find(sSavePrefix);
-                if (nFound == -1)
-                {
-                    nFound = sFileName.Find(sAutoPrefix);
-                    nLength = sAutoPrefix.GetLength();
-                    if (nFound == -1)
-                    {
-                        nFound = sFileName.Find(sMasterPrefix);
-                        nLength = sMasterPrefix.GetLength();
-                    }
-                }
-                if (nFound >= 0)
-                {
-                    int nNumber = sFileName.SubString(nFound + nLength, -1).AsINT();
-                    if (nNumber > nHighest)
-                    {
-                        nHighest = nNumber;
-                    }
-                }
-            }
-        }
-        while (FindNextFile(hFind, &cFindData) == TRUE);
-        FindClose(hFind);
-    }
-    nHighest++;
-    m_sNewSaveName = m_sNewSaveName + " " + nHighest;
-    unsigned int nHours;
-    unsigned int nMinutes;
-    unsigned int nSeconds;
-    g_pAppBase->GetCampaign()->GetFormattedPlayedTime(&nHours, &nMinutes, &nSeconds);
-    g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nHours));
-    g_pExoBase->GetTlkTable()->SetCustomToken(1, CExoString(nMinutes));
-    g_pExoBase->GetTlkTable()->SetCustomToken(2, CExoString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevel()));
-    g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_PLAYED_TIME, cPlayedTime, 0, TRUE, TRUE);
-    m_sNewSaveName = m_sNewSaveName + " " + cPlayedTime.m_sString;
-}
-
-// PC 0x00556B50
-int CompareSaves(const void* pFirst, const void* pSecond)
-{
-    unsigned int nFirst = (*(CGuiControl**)pFirst)->GetUserData();
-    unsigned int nSecond = (*(CGuiControl**)pSecond)->GetUserData();
-    if (nFirst < nSecond)
-    {
-        return s_bSortAscending ? -1 : 1;
-    }
-    if (nFirst > nSecond)
-    {
-        return s_bSortAscending ? 1 : -1;
-    }
-    return 0;
-}
-
-// PC 0x005579A0
-void SortSaves(CExoArrayList<CGuiControl*>& lSaves, BOOL bSkipFirst, BOOL bAscending)
-{
-    s_bSortAscending = bAscending;
-    if (bSkipFirst)
-    {
-        qsort(lSaves.element + 1, lSaves.num - 1, sizeof(CGuiControl*), CompareSaves);
-    }
-    else
-    {
-        qsort(lSaves.element, lSaves.num, sizeof(CGuiControl*), CompareSaves);
-    }
-}
-
-// PC 0x00556B90
-int CPanelSave::ValidateFile(const CExoString& sFileName, BOOL bWriteImage)
-{
-    unsigned char* pData = NULL;
-    unsigned int nSize;
-    int nError = g_pAppBase->ReadCRCFile(sFileName, &pData, nSize, 0);
-    if (nError != SAVE_ERROR_NONE)
-    {
-        return nError;
-    }
-    if (bWriteImage)
-    {
-        CExoString sImage("SCRATCH:SaveImage.tga");
-        {
-            CExoFile cFile(sImage, RESTYPE_INVALID, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
-            if (!cFile.FileOpened())
-            {
-                delete[] pData;
-                return SAVE_ERROR_NO_IMAGE_FILE;
-            }
-            if (cFile.Write(pData, nSize, 1) != nSize)
-            {
-                delete[] pData;
-                return SAVE_ERROR_WRITE_IMAGE;
-            }
-        }
-        CExoKeyTable* pTable;
-        CKeyTableEntry* pEntry;
-        if (!g_pExoResMan->GetKeyEntry("SaveImage", RESTYPE_TGA, &pTable, &pEntry))
-        {
-            g_pExoResMan->AddResourceDirectory("SCRATCH:");
-        }
-    }
-    if (pData != NULL)
-    {
-        delete[] pData;
-        pData = NULL;
-    }
-    return SAVE_ERROR_NONE;
-}
-
-// PC 0x00556D50
-void CPanelLoad::DisplayErrorMessage(unsigned int nError, const CExoString& sSaveName)
-{
-    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION) != NULL)
-    {
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    }
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-    CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-    if (pPanel != NULL)
-    {
-        STR_RES cMessage;
-        g_pExoBase->GetTlkTable()->SetCustomToken(0, sSaveName);
-        switch (nError)
-        {
-            case SAVE_ERROR_NO_IMAGE_FILE:
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
-                break;
-            case 2:
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
-                break;
-            case 3:
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
-                break;
-            case SAVE_ERROR_WRITE_IMAGE:
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
-                break;
-        }
-        pPanel->SetTextLabel(cMessage.m_sString);
-        pPanel->HideCancelButton(TRUE);
-    }
-}
-
-// PC 0x00556EC0
-void CPanelLoad::OnEnterButton(CGuiControl* pControl, long nParam)
-{
-    if (Kiosk || m_fPictureDelay > 0.0f)
-    {
-        return;
-    }
-    if (pControl == NULL)
-    {
-        m_lblPicture.m_cBorder.m_cParams.SetFillImage("jadelogo", FALSE);
-        return;
-    }
-    CExoString sSaveName = ((CSaveGameButton*)pControl->AsButton())->m_sSaveName;
-    CExoString sImage;
-    sImage.Format("SAVE:%s\\SaveImage", sSaveName.CStr());
-    sImage = g_pExoBase->GetExoAliasList()->ResolveFileName(sImage, RESTYPE_TGA, FALSE);
-    if (CPanelSave::ValidateFile(sImage, TRUE) == SAVE_ERROR_NONE)
-    {
-        m_lblPicture.m_cBorder.m_cParams.SetFillImage("", FALSE);
-        g_bNoMipMaps = TRUE;
-        AurDumpDelayFreedTexture("SaveImage");
-        m_lblPicture.m_cBorder.m_cParams.SetFillImage("SaveImage", FALSE);
-        g_bNoMipMaps = FALSE;
-    }
-    else
-    {
-        m_lblPicture.m_cBorder.m_cParams.SetFillImage("jadelogo", FALSE);
-    }
-}
-
-// PC 0x00557080
-void CPanelLoad::Update(float fElapsed)
-{
-    if (m_fPictureDelay > 0.0f)
-    {
-        m_fPictureDelay -= fElapsed;
-        if (m_fPictureDelay <= 0.0f)
-        {
-            m_fPictureDelay = 0.0f;
-            CGuiControl* pSelected = m_lbGames.GetSelectedControl();
-            OnEnterButton(pSelected, 0);
-            m_lblPicture.m_cEventScheduler.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_lblPicture.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.4f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        }
-    }
-    CGuiPanel::Update(fElapsed);
-}
-
-// PC 0x00557120
-CPanelSave::~CPanelSave()
-{
-    g_pAppBase->GetGameOptions()->m_bSaveGameSortAscending = m_bSortAscending;
 }
 
 // PC 0x00557240
@@ -716,53 +887,53 @@ void CPanelSave::OnNoConfirmation(CGuiControl* pControl, long nParam)
 {
 }
 
-// PC 0x00557680
-void CPanelSave::OnDeleteGameConfirmation(CGuiControl* pControl, long nParam)
+// PC 0x00556320
+void CPanelSave::OnSaveGameConfirmation(CGuiControl* pControl, long nParam)
 {
+    BOOL bPresent = CPreventGameFromDrawing::m_nReferences == 0;
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        int nSelected = m_lbGames.GetSelectedItem();
-        nSelected = min(nSelected, m_lbGames.GetNumItems() - 2);
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-        g_pAppBase->GetCampaign()->Delete(m_sFileName);
-        LoadGames(&m_lbGames);
-        m_lbGames.SetSelectedControl(nSelected, FALSE);
-        if (m_lbGames.GetNumItems() <= 0)
+        if (g_pExoSound != NULL)
         {
-            m_btnDelete.m_cText.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_lblPicture.m_cBorder.m_cParams.SetFillImage("jadelogo", FALSE);
+            OutputDebugString("My Pause\n");
+            g_pExoSound->Pause(TRUE);
+            Sleep(250);
+            OutputDebugString("Post Pause\n");
         }
-    }
-}
-
-// PC 0x00557750
-void CPanelSave::OnSortButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (pControl->AsButton() != NULL)
+        CCampaign* pCampaign = g_pAppBase->GetCampaign();
+        if (!m_sOldSaveName.IsEmpty())
         {
-            int nNumItems = m_lbGames.GetNumItems();
-            int nSelected = m_lbGames.GetSelectedItem();
-            if (nNumItems != SAVE_MAX_GAMES)
-            {
-                if (nSelected != 0)
-                {
-                    nSelected = nNumItems - nSelected;
-                }
-            }
-            else
-            {
-                nSelected = SAVE_MAX_GAMES - 1 - nSelected;
-            }
-            m_bSortAscending = !m_bSortAscending;
-            LoadGames(&m_lbGames);
-            m_lbGames.SetSelectedControl(nSelected, FALSE);
-            if (m_lbGames.GetNumItems() <= 0)
-            {
-                m_btnDelete.m_cText.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-                m_lblPicture.m_cBorder.m_cParams.SetFillImage("jadelogo", FALSE);
-            }
+            pCampaign->Delete(m_sFileName);
+        }
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP)->SetVisible(FALSE);
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_SAVE)->SetVisible(FALSE);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(20);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(0);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_SAVING, FALSE);
+        unsigned __int64 nStart = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+        UpdateScreen(FALSE, bPresent);
+        pCampaign->Save(m_sNewSaveName, 0);
+        int nWait = SAVE_SCREEN_TIME - (int)((g_pExoBase->GetExoTimers()->GetHighResolutionTimer() - nStart) / 1000);
+        nWait = max(nWait, 0);
+        for (int nStep = SAVE_SCREEN_STEPS; nStep > 0; nStep--)
+        {
+            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
+            UpdateScreen(FALSE, bPresent);
+            int nSleep = nWait / nStep;
+            Sleep(nSleep);
+            nWait -= nSleep;
+        }
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
+        if (g_pExoSound != NULL)
+        {
+            OutputDebugString("My Resume\n");
+            g_pExoSound->Resume();
+            Sleep(50);
+            OutputDebugString("Post Resume\n");
         }
     }
 }
@@ -793,126 +964,149 @@ void CPanelSave::OnEnterButton(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x005579E0
-void CPanelLoad::OnLoadGameConfirmation(CGuiControl* pControl, long nParam)
+// PC 0x00556590
+void CPanelSave::CreateNewSaveName()
 {
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    CExoString sSearch;
+    int nHighest = 0;
+    CExoString sFileName;
+    STR_RES cPlayedTime;
+    CExoString sSavePrefix;
+    CExoString sAutoPrefix;
+    CExoString sMasterPrefix;
+    WIN32_FIND_DATA cFindData;
+    int nLength;
+    sSavePrefix = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_SAVE_NAME, TRUE, 0);
+    sAutoPrefix = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_AUTO_SAVE, TRUE, 0);
+    sMasterPrefix = "Msav";
+    m_sNewSaveName = sSavePrefix;
+    sSearch = CExoString("SAVE:\\*");
+    sSearch = g_pExoBase->GetExoAliasList()->ResolveFileName(sSearch, RESTYPE_INVALID, FALSE);
+    HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
+    if (hFind != INVALID_HANDLE_VALUE)
     {
-        CExoString sImage;
-        sImage.Format("SAVE:%s\\SaveImage", m_sSaveName.CStr());
-        sImage = g_pExoBase->GetExoAliasList()->ResolveFileName(sImage, RESTYPE_TGA, FALSE);
-        int nError = CPanelSave::ValidateFile(sImage, FALSE);
-        if (nError == SAVE_ERROR_NONE)
+        do
         {
-            nError = CCampaign::CopyToInProgress(m_sSaveName, FALSE);
-        }
-        if (nError == SAVE_ERROR_NONE)
-        {
-            g_pAppBase->GetGameOptions()->SaveToDisk();
-            g_pExoSound->SetMusicState(0, FALSE, TRUE);
-            g_pExoSound->ActivateUpdateThread();
-            BOOL bPresent = CPreventGameFromDrawing::m_nReferences == 0;
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
-            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(30);
-            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
-            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(-1, TRUE);
-            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
-            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) != NULL)
+            if (cFindData.cFileName[0] != '.')
             {
-                UpdateScreen(FALSE, bPresent);
-            }
-            CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame;
-            pRebootInfo->SetSaveName(m_sSaveName);
-            pRebootInfo->m_nBuildType = E3;
-            pRebootInfo->SetGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState);
-            bool bJadeMaster = m_bJadeMaster;
-            pRebootInfo->m_bJadeMaster = bJadeMaster;
-            pRebootInfo->m_nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
-            pRebootInfo->SetScreenIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->GetScreenIndex());
-            pRebootInfo->SetMovieIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex);
-            g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
-            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
-            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
-            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) != NULL)
-            {
-                UpdateScreen(FALSE, bPresent);
+                char szFileName[MAX_PATH * 2 + 1];
+                char* pName = strrchr(cFindData.cFileName, '\\');
+                if (pName != NULL)
+                {
+                    pName++;
+                }
+                else
+                {
+                    pName = cFindData.cFileName;
+                }
+                strcpy(szFileName, pName);
+                sFileName = szFileName;
+                nLength = sSavePrefix.GetLength();
+                int nFound = sFileName.Find(sSavePrefix);
+                if (nFound == -1)
+                {
+                    nFound = sFileName.Find(sAutoPrefix);
+                    nLength = sAutoPrefix.GetLength();
+                    if (nFound == -1)
+                    {
+                        nFound = sFileName.Find(sMasterPrefix);
+                        nLength = sMasterPrefix.GetLength();
+                    }
+                }
+                if (nFound >= 0)
+                {
+                    int nNumber = sFileName.SubString(nFound + nLength, -1).AsINT();
+                    if (nNumber > nHighest)
+                    {
+                        nHighest = nNumber;
+                    }
+                }
             }
         }
-        else
-        {
-            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
-            DisplayErrorMessage(nError, m_sDisplayName);
-        }
-        g_pExoSound->DeactivateUpdateThread();
+        while (FindNextFile(hFind, &cFindData) == TRUE);
+        FindClose(hFind);
     }
+    nHighest++;
+    m_sNewSaveName = m_sNewSaveName + " " + nHighest;
+    unsigned int nHours;
+    unsigned int nMinutes;
+    unsigned int nSeconds;
+    g_pAppBase->GetCampaign()->GetFormattedPlayedTime(&nHours, &nMinutes, &nSeconds);
+    g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nHours));
+    g_pExoBase->GetTlkTable()->SetCustomToken(1, CExoString(nMinutes));
+    g_pExoBase->GetTlkTable()->SetCustomToken(2, CExoString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevel()));
+    g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_PLAYED_TIME, cPlayedTime, 0, TRUE, TRUE);
+    m_sNewSaveName = m_sNewSaveName + " " + cPlayedTime.m_sString;
 }
 
-// PC 0x00557D10
-void CPanelLoad::SetPanelMode()
+// PC 0x00556B50
+int CompareSaves(const void* pFirst, const void* pSecond)
 {
-    m_lbPlots.SetEnabledFlag(m_bPlotMode);
-    m_lbGames.SetEnabledFlag(!m_bPlotMode);
-    m_lblReserved4908.SetEnabledFlag(m_bPlotMode);
-    m_lblReserved4412.SetEnabledFlag(!m_bPlotMode);
-    m_lblReserved2924.SetEnabledFlag(!m_bPlotMode);
-    m_lblReserved3420.SetEnabledFlag(m_bPlotMode);
-    CGuiControl* pList = m_bPlotMode ? &m_lbPlots : &m_lbGames;
-    CGuiControl* pSelected = pList->AsListBox()->GetSelectedControl();
-    OnEnterButton(pSelected, 0);
-    if (m_bPlotMode)
+    unsigned int nFirst = (*(CGuiControl**)pFirst)->GetUserData();
+    unsigned int nSecond = (*(CGuiControl**)pSecond)->GetUserData();
+    if (nFirst < nSecond)
     {
-        m_btnDelete.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        if (Kiosk)
+        return s_bSortAscending ? -1 : 1;
+    }
+    if (nFirst > nSecond)
+    {
+        return s_bSortAscending ? 1 : -1;
+    }
+    return 0;
+}
+
+// PC 0x00556B90
+int CPanelSave::ValidateFile(const CExoString& sFileName, BOOL bWriteImage)
+{
+    unsigned char* pData = NULL;
+    unsigned int nSize;
+    int nError = g_pAppBase->ReadCRCFile(sFileName, &pData, nSize, 0);
+    if (nError != SAVE_ERROR_NONE)
+    {
+        return nError;
+    }
+    if (bWriteImage)
+    {
+        CExoString sImage("SCRATCH:SaveImage.tga");
         {
-            m_lblNoGames.m_bEnabled = FALSE;
+            CExoFile cFile(sImage, RESTYPE_INVALID, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
+            if (!cFile.FileOpened())
+            {
+                delete[] pData;
+                return SAVE_ERROR_NO_IMAGE_FILE;
+            }
+            if (cFile.Write(pData, nSize, 1) != nSize)
+            {
+                delete[] pData;
+                return SAVE_ERROR_WRITE_IMAGE;
+            }
         }
-        else
+        CExoKeyTable* pTable;
+        CKeyTableEntry* pEntry;
+        if (!g_pExoResMan->GetKeyEntry("SaveImage", RESTYPE_TGA, &pTable, &pEntry))
         {
-            m_lblNoGames.SetEnabledFlag(m_lbPlots.GetNumItems() <= 0);
+            g_pExoResMan->AddResourceDirectory("SCRATCH:");
         }
+    }
+    if (pData != NULL)
+    {
+        delete[] pData;
+        pData = NULL;
+    }
+    return SAVE_ERROR_NONE;
+}
+
+// PC 0x005579A0
+void SortSaves(CExoArrayList<CGuiControl*>& lSaves, BOOL bSkipFirst, BOOL bAscending)
+{
+    s_bSortAscending = bAscending;
+    if (bSkipFirst)
+    {
+        qsort(lSaves.element + 1, lSaves.GetSize() - 1, sizeof(CGuiControl*), CompareSaves);
     }
     else
     {
-        if (m_lbGames.GetNumItems() <= 0)
-        {
-            m_btnDelete.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        }
-        if (Kiosk)
-        {
-            m_lblNoGames.m_bEnabled = FALSE;
-        }
-        else
-        {
-            m_lblNoGames.SetEnabledFlag(m_lbGames.GetNumItems() <= 0);
-        }
-    }
-}
-
-// PC 0x00557F10
-void CPanelSave::OnDeleteButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (pControl->AsButton() != NULL)
-        {
-            if (pControl == &m_btnDelete)
-            {
-                pControl = m_lbGames.GetSelectedControl();
-            }
-            CSaveGameButton* pButton = (CSaveGameButton*)pControl;
-            m_sOldSaveName = pButton->m_sSaveName;
-            m_sFileName = pButton->m_sFileName;
-            if (!m_sOldSaveName.IsEmpty())
-            {
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-                g_pExoBase->GetTlkTable()->SetCustomToken(0, pButton->m_cText.m_cParams.m_sText);
-                pPanel->SetTextLabel(STRREF_DELETE_CONFIRM);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnDeleteGameConfirmation);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelSave::OnDeleteGameConfirmation);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnDeleteGameConfirmation);
-            }
-        }
+        qsort(lSaves.element, lSaves.GetSize(), sizeof(CGuiControl*), CompareSaves);
     }
 }
 
@@ -1035,65 +1229,130 @@ void CPanelSave::LoadGames(CGuiListBox* pListBox)
     }
 }
 
-// PC 0x005586A0
-void CPanelLoad::OnMasterButton(CGuiControl* pControl, long nParam)
+// PC 0x00557750
+void CPanelSave::OnSortButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pExoSound->Play2DOneShotCue("gui_button_a", SOUND_CUE_DEFAULT_FLAGS);
-        pControl = m_lbGames.GetSelectedControl();
         if (pControl->AsButton() != NULL)
         {
-            CSaveGameButton* pButton = (CSaveGameButton*)pControl;
-            m_sSaveName = pButton->m_sSaveName;
-            m_sDisplayName = pButton->m_cText.m_cParams.m_sText;
-            m_bJadeMaster = true;
-            OnLoadGameConfirmation(pControl, nParam);
+            int nNumItems = m_lbGames.GetNumItems();
+            int nSelected = m_lbGames.GetSelectedItem();
+            if (nNumItems != SAVE_MAX_GAMES)
+            {
+                if (nSelected != 0)
+                {
+                    nSelected = nNumItems - nSelected;
+                }
+            }
+            else
+            {
+                nSelected = SAVE_MAX_GAMES - 1 - nSelected;
+            }
+            m_bSortAscending = !m_bSortAscending;
+            LoadGames(&m_lbGames);
+            m_lbGames.SetSelectedControl(nSelected, FALSE);
+            if (m_lbGames.GetNumItems() <= 0)
+            {
+                m_btnDelete.m_cText.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+                m_lblPicture.m_cBorder.m_cParams.SetFillImage("jadelogo", FALSE);
+            }
         }
     }
 }
 
-// PC 0x00558770
-void CPanelLoad::OnSelectButton(CGuiControl* pControl, long nParam)
+// PC 0x00557F10
+void CPanelSave::OnDeleteButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pExoSound->Play2DOneShotCue("gui_button_a", SOUND_CUE_DEFAULT_FLAGS);
-        if (pControl == &m_btnLoad)
+        if (pControl->AsButton() != NULL)
         {
-            pControl = m_lbGames.GetSelectedControl();
-        }
-        if (pControl != NULL && pControl->AsButton() != NULL)
-        {
-            CSaveGameButton* pButton = (CSaveGameButton*)pControl;
-            m_sSaveName = pButton->m_sSaveName;
-            m_sDisplayName = pButton->m_cText.m_cParams.m_sText;
-            if (g_pAppBase->IsJadeMasterSave(m_sDisplayName))
+            if (pControl == &m_btnDelete)
             {
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-                pPanel->SetTextLabel(STRREF_MASTER_SAVE);
-                pPanel->HideCancelButton(TRUE);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnConfirmation);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnConfirmation);
-                return;
+                pControl = m_lbGames.GetSelectedControl();
             }
-            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            BOOL bPlaying = pPlayer != NULL && !pPlayer->GetStatus(STATUS_KNOCKED_DOWN) && !pPlayer->GetStatus(STATUS_STUNNED);
-            if (g_pAppBase->GetGuiManager()->IsGameSceneSaved() && bPlaying)
+            CSaveGameButton* pButton = (CSaveGameButton*)pControl;
+            m_sOldSaveName = pButton->m_sSaveName;
+            m_sFileName = pButton->m_sFileName;
+            if (!m_sOldSaveName.IsEmpty())
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
                 CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
                 g_pExoBase->GetTlkTable()->SetCustomToken(0, pButton->m_cText.m_cParams.m_sText);
-                pPanel->SetTextLabel(STRREF_LOAD_CONFIRM);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnLoadGameConfirmation);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelLoad::OnLoadGameConfirmation);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelLoad::OnLoadGameConfirmation);
+                pPanel->SetTextLabel(STRREF_DELETE_CONFIRM);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnDeleteGameConfirmation);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelSave::OnDeleteGameConfirmation);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnDeleteGameConfirmation);
             }
-            else
+        }
+    }
+}
+
+// PC 0x00559540
+void CPanelLoad::OnDeleteButton(CGuiControl* pControl, long nParam)
+{
+    if (E3 == BUILDTYPE_E3)
+    {
+        return;
+    }
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (pControl->AsButton() != NULL)
+        {
+            if (pControl == &m_btnDelete)
             {
-                OnLoadGameConfirmation(pControl, nParam);
+                CGuiListBox* pList = m_lbPlots.GetEnabled() ? &m_lbPlots : &m_lbGames;
+                pControl = pList->GetSelectedControl();
             }
+            if (pControl != NULL)
+            {
+                CSaveGameButton* pButton = (CSaveGameButton*)pControl;
+                m_sFileName = pButton->m_sFileName;
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                g_pExoBase->GetTlkTable()->SetCustomToken(0, pButton->m_cText.m_cParams.m_sText);
+                pPanel->SetTextLabel(STRREF_DELETE_CONFIRM);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnDeleteGameConfirmation);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelLoad::OnDeleteGameConfirmation);
+            }
+        }
+    }
+}
+
+// PC 0x00559450
+void CPanelLoad::OnDeleteGameConfirmation(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+        int nSelected;
+        int nLast;
+        if (m_lbPlots.GetEnabled())
+        {
+            nSelected = m_lbPlots.GetSelectedItem();
+            nLast = m_lbPlots.GetNumItems();
+        }
+        else
+        {
+            nSelected = m_lbGames.GetSelectedItem();
+            nLast = m_lbGames.GetNumItems();
+        }
+        nSelected = min(nSelected, nLast - 2);
+        g_pAppBase->GetCampaign()->Delete(m_sFileName);
+        LoadGames(&m_lbGames, 0);
+        if (m_lbPlots.GetEnabled())
+        {
+            m_lbPlots.SetSelectedControl(nSelected, FALSE);
+        }
+        else
+        {
+            m_lbGames.SetSelectedControl(nSelected, FALSE);
+        }
+        if (m_lbGames.GetNumItems() <= 0)
+        {
+            m_btnDelete.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_lblPicture.m_cBorder.m_cParams.SetFillImage("jadelogo", FALSE);
         }
     }
 }
@@ -1166,265 +1425,6 @@ void CPanelLoad::LoadGames(CGuiListBox* pListBox, int nReserved)
         pListBox->AddControls(lSaves, TRUE, FALSE, FALSE, TRUE);
         pListBox->SetSelectedControl(0, FALSE);
     }
-}
-
-// PC 0x00558DF0
-void CPanelLoad::OnSortButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (pControl->AsButton() != NULL)
-        {
-            m_bSortAscending = !m_bSortAscending;
-            LoadGames(&m_lbGames, 0);
-            m_lbGames.SetSelectedControl(0, FALSE);
-            if (m_lbGames.GetNumItems() <= 0)
-            {
-                m_btnDelete.m_cText.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-                m_lblPicture.m_cBorder.m_cParams.SetFillImage("jadelogo", FALSE);
-            }
-        }
-    }
-}
-
-// PC 0x00558EA0
-CPanelSave::CPanelSave(CManagerWarriors* pManager)
-    : CGuiPanel((CGuiManager*)pManager)
-{
-    CExoArrayList<int> lReserved;
-    CExoString sText;
-
-    StartLoadFromLayout("lti_save");
-    InitControl(m_lbGames, "ListboxGames", TRUE);
-    InitControl(m_lblFeedback, "FeedbackLabel", TRUE);
-    m_lblFeedback.m_bEnabled = FALSE;
-    InitControl(m_lblPicture, "LabelPicture", TRUE);
-    m_lbGames.SetClickSelectItems(TRUE);
-    m_lbGames.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelSave::OnEnter);
-    m_lbGames.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelSave::OnExit);
-    InitControl(m_btnSave, "ButtonSave", TRUE);
-    InitControl(m_btnDelete, "ButtonDelete", TRUE);
-    InitControl(m_btnReverse, "ButtonRevOrder", TRUE);
-    InitControl(m_btnReturn, "ButtonRtnToGame", TRUE);
-    if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-    {
-        CGuiControl* pReturn = &m_btnReturn;
-        CGuiButton* pButton = pReturn->AsButton();
-        pButton->m_cText.m_cParams.SetStrRef(STRREF_EXIT);
-    }
-    AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelSave::OnEnter);
-    m_btnSave.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnSelectButton);
-    m_btnSave.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnSelectButton);
-    m_btnSave.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelSave::OnEnter);
-    m_btnSave.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelSave::OnExit);
-    m_btnDelete.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnDeleteButton);
-    m_btnDelete.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnDeleteButton);
-    m_btnDelete.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelSave::OnEnter);
-    m_btnDelete.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelSave::OnExit);
-    m_btnReverse.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnSortButton);
-    m_btnReverse.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnSortButton);
-    m_btnReverse.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelSave::OnEnter);
-    m_btnReverse.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelSave::OnExit);
-    m_btnReturn.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
-    m_btnReturn.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
-    m_btnReturn.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelSave::OnEnter);
-    m_btnReturn.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelSave::OnExit);
-    AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelSave::OnListUp);
-    AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelSave::OnListDown);
-    AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelSave::OnLeft);
-    AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelSave::OnRight);
-    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
-    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
-    AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelSave::OnPageUp);
-    AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelSave::OnPageDown);
-    CManagerWarriors* pGuiManager = ((CGuiManager*)pManager)->AsWarriorsManager();
-    pGuiManager->GetPanel(PANEL_HELP_BAR)->SetVisible(TRUE);
-    InitControl(m_lblLegend, "Llegend", TRUE);
-    InitControl(m_lblSave, "Lsav", TRUE);
-    StopLoadFromLayout();
-
-    SetActiveControl(&m_lbGames, FALSE);
-    BOOL bSortAscending = g_pAppBase->GetGameOptions()->m_bSaveGameSortAscending;
-    m_bSortAscending = bSortAscending;
-    m_bWarnFull = TRUE;
-    if (Kiosk)
-    {
-        m_lblPicture.m_cBorder.m_cParams.SetFillImage("kiosksave", FALSE);
-    }
-    else
-    {
-        LoadGames(&m_lbGames);
-    }
-    SetActiveControl(&m_btnSave, FALSE);
-}
-
-// PC 0x00559450
-void CPanelLoad::OnDeleteGameConfirmation(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-        int nSelected;
-        int nLast;
-        if (m_lbPlots.GetEnabled())
-        {
-            nSelected = m_lbPlots.GetSelectedItem();
-            nLast = m_lbPlots.GetNumItems();
-        }
-        else
-        {
-            nSelected = m_lbGames.GetSelectedItem();
-            nLast = m_lbGames.GetNumItems();
-        }
-        nSelected = min(nSelected, nLast - 2);
-        g_pAppBase->GetCampaign()->Delete(m_sFileName);
-        LoadGames(&m_lbGames, 0);
-        if (m_lbPlots.GetEnabled())
-        {
-            m_lbPlots.SetSelectedControl(nSelected, FALSE);
-        }
-        else
-        {
-            m_lbGames.SetSelectedControl(nSelected, FALSE);
-        }
-        if (m_lbGames.GetNumItems() <= 0)
-        {
-            m_btnDelete.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_lblPicture.m_cBorder.m_cParams.SetFillImage("jadelogo", FALSE);
-        }
-    }
-}
-
-// PC 0x00559540
-void CPanelLoad::OnDeleteButton(CGuiControl* pControl, long nParam)
-{
-    if (E3 == BUILDTYPE_E3)
-    {
-        return;
-    }
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (pControl->AsButton() != NULL)
-        {
-            if (pControl == &m_btnDelete)
-            {
-                CGuiListBox* pList = m_lbPlots.GetEnabled() ? &m_lbPlots : &m_lbGames;
-                pControl = pList->GetSelectedControl();
-            }
-            if (pControl != NULL)
-            {
-                CSaveGameButton* pButton = (CSaveGameButton*)pControl;
-                m_sFileName = pButton->m_sFileName;
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-                g_pExoBase->GetTlkTable()->SetCustomToken(0, pButton->m_cText.m_cParams.m_sText);
-                pPanel->SetTextLabel(STRREF_DELETE_CONFIRM);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnDeleteGameConfirmation);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelLoad::OnDeleteGameConfirmation);
-            }
-        }
-    }
-}
-
-// PC 0x00559630
-CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
-    : CGuiPanel((CGuiManager*)pManager)
-{
-    m_nBackPanel = PANEL_MENU;
-    m_bInGame = true;
-    m_fPictureDelay = 0.5f;
-    m_bSortAscending = FALSE;
-    m_bJadeMaster = false;
-
-    StartLoadFromLayout("lti_mainload");
-    if (!m_pManager->AsWarriorsManager()->IsGameSceneSaved())
-    {
-        InitControl(m_lblTitle, "TitleLabel", TRUE);
-        CManagerWarriors* pGuiManager = m_pManager->AsWarriorsManager();
-        CGuiPanel* pPanel = pGuiManager->GetPanel(PANEL_HELP_BAR);
-        pPanel->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-    }
-    InitControl(m_lbPlots, "ListboxPlots", TRUE);
-    InitControl(m_lbGames, "ListboxGames", TRUE);
-    InitControl(m_lblPicture, "LabelPicture", TRUE);
-
-    PFNGUIEVENT pBackHandler;
-    CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
-    if (pWarriorsManager->GetPanel(PANEL_PLAYER_DEATH) != NULL || !m_pManager->AsWarriorsManager()->IsGameSceneSaved())
-    {
-        pBackHandler = (PFNGUIEVENT)&CPanelLoad::OnBackButton;
-    }
-    else
-    {
-        pBackHandler = (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton;
-    }
-    InitControl(m_btnLoad, "ButtonLoad", TRUE);
-    m_btnLoad.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnSelectButton);
-    m_btnLoad.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelLoad::OnSelectButton);
-    m_btnLoad.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelLoad::OnEnter);
-    m_btnLoad.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelLoad::OnExit);
-    InitControl(m_btnBack, "ButtonBack", TRUE);
-    CManagerWarriors* pGuiManager = g_pAppBase->GetGuiManager();
-    if (pGuiManager->IsGameSceneSaved())
-    {
-        CGuiControl* pBack = &m_btnBack;
-        CGuiButton* pButton = pBack->AsButton();
-        pButton->m_cText.m_cParams.SetStrRef(STRREF_EXIT);
-    }
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, pBackHandler);
-    m_btnBack.AddEvent(GUIEVENT_SELECT, this, pBackHandler);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelLoad::OnEnter);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelLoad::OnExit);
-    InitControl(m_btnReverse, "RevButton", TRUE);
-    m_btnReverse.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnSortButton);
-    m_btnReverse.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelLoad::OnSortButton);
-    m_btnReverse.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelLoad::OnEnter);
-    m_btnReverse.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelLoad::OnExit);
-    InitControl(m_btnDelete, "ButtonDelete", TRUE);
-    m_btnDelete.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnDeleteButton);
-    m_btnDelete.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelLoad::OnDeleteButton);
-    m_btnDelete.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelLoad::OnEnter);
-    m_btnDelete.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelLoad::OnExit);
-    InitControl(m_btnMaster, "ButtonMaster", TRUE);
-    m_btnMaster.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnMasterButton);
-    m_btnMaster.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelLoad::OnMasterButton);
-    m_btnMaster.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelLoad::OnEnter);
-    m_btnMaster.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelLoad::OnExit);
-    m_btnMaster.SetEnabledFlag(FALSE);
-    m_lbGames.SetClickSelectItems(TRUE);
-    AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelLoad::OnListUp);
-    AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelLoad::OnListDown);
-    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, pBackHandler);
-    AddEvent(GUIEVENT_BACK, this, pBackHandler);
-    AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelLoad::OnPageUp);
-    AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelLoad::OnPageDown);
-    InitControl(m_lblNoGames, "LabelNoGames", TRUE);
-    InitControl(m_lblLegend, "Llegend", TRUE);
-    InitControl(m_lblMain, "Lmai", TRUE);
-    StopLoadFromLayout();
-
-    if (!Kiosk)
-    {
-        LoadGames(&m_lbGames, 0);
-    }
-    else
-    {
-        m_lblPicture.m_cBorder.m_cParams.SetFillImage("kioskload", FALSE);
-    }
-    if (m_lbGames.GetNumItems() <= 0)
-    {
-        m_btnDelete.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 1.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnDelete.SetIgnoreMouse(TRUE);
-        m_btnLoad.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 1.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnLoad.SetIgnoreMouse(TRUE);
-        SetActiveControl(&m_btnBack, FALSE);
-    }
-    else
-    {
-        SetActiveControl(&m_btnLoad, FALSE);
-    }
-    m_bPlotMode = false;
-    SetPanelMode();
 }
 
 const int CPanelLoad::MAX_SAVE_GAMES = 100;

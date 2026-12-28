@@ -19,6 +19,13 @@ static const unsigned long s_anControlSchemes[] =
     CONTROL_SCHEME_ALTERNATE,
 };
 
+// PC 0x00579380
+CPanelOptionsController::~CPanelOptionsController()
+{
+    m_pNewButton->SetToBeDeleted(FALSE);
+    m_pNewButton = NULL;
+}
+
 // PC 0x005778E0
 CPanelNewButton::CPanelNewButton(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -110,134 +117,6 @@ CPanelOptionsController::CPanelOptionsController(CManagerWarriors* pManager)
     m_lbModes.SetSelectedControl(m_nMode == CONTROL_MODE_COMBAT ? pOptions->m_nCombatControlScheme : pOptions->m_nExploreControlScheme, FALSE);
 }
 
-// PC 0x005785E0
-void CPanelOptionsController::SaveAndExit(CGuiControl* pControl, long nParam)
-{
-    if (m_bCustomizing == TRUE)
-    {
-        m_bCustomizing = FALSE;
-        SetActiveControl(&m_lbModes, FALSE);
-        SetupCustomControls();
-        CGameOptions* pOptions = m_pGameOptions;
-        if (m_nMode == CONTROL_MODE_COMBAT)
-        {
-            pOptions->m_nCombatControlScheme = 2;
-        }
-        else
-        {
-            pOptions->m_nExploreControlScheme = 2;
-        }
-        WriteOptions();
-    }
-    else if (nParam > 0)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_A_BUTTON);
-        m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONTROL_DISPLAY);
-        if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-        {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
-        }
-    }
-}
-
-// PC 0x005786A0
-void CPanelOptionsController::OnBackButton(CGuiControl* pControl, long nParam)
-{
-    if (m_bCustomizing == TRUE)
-    {
-        InitCustom();
-        m_bCustomizing = FALSE;
-        SetActiveControl(&m_lbModes, FALSE);
-        SetupCustomControls();
-    }
-    else if (nParam > 0)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
-        m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONTROL_DISPLAY);
-        if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_IN_GAME_LOOP) != NULL &&
-            !g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-        {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
-        }
-    }
-}
-
-// PC 0x005785C0
-void CPanelOptionsController::OnRightLeftTrigger(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == -1)
-    {
-        ChangeMode();
-    }
-}
-
-// PC 0x00577CE0
-void CPanelOptionsController::SpawnNewButton(CGuiControl* pControl, long nParam)
-{
-    m_pManager->AddPanel(m_pNewButton, 1, 1);
-    m_pManager->BringPanelToFront(m_pNewButton);
-    m_pNewButton->m_lblPress.m_cText.m_cParams.SetStrRef(57201);
-}
-
-// PC 0x005787E0
-void CPanelOptionsController::ButtonA(CGuiControl* pControl, long nParam)
-{
-    AssignButton(0);
-    m_pManager->RemovePanel(m_pNewButton);
-}
-
-// PC 0x00578830
-void CPanelOptionsController::ButtonB(CGuiControl* pControl, long nParam)
-{
-    AssignButton(1);
-    m_pManager->RemovePanel(m_pNewButton);
-}
-
-// PC 0x00578880
-void CPanelOptionsController::ButtonX(CGuiControl* pControl, long nParam)
-{
-    AssignButton(2);
-    m_pManager->RemovePanel(m_pNewButton);
-}
-
-// PC 0x005788D0
-void CPanelOptionsController::ButtonY(CGuiControl* pControl, long nParam)
-{
-    AssignButton(3);
-    m_pManager->RemovePanel(m_pNewButton);
-}
-
-// PC 0x00578740
-void CPanelOptionsController::TriggerLeft(CGuiControl* pControl, long nParam)
-{
-    AssignButton(6);
-    m_pManager->RemovePanel(m_pNewButton);
-}
-
-// PC 0x00578790
-void CPanelOptionsController::TriggerRight(CGuiControl* pControl, long nParam)
-{
-    if (nParam > 0)
-    {
-        AssignButton(7);
-        m_pManager->RemovePanel(m_pNewButton);
-    }
-}
-
-// PC 0x00578920
-void CPanelOptionsController::ButtonWhite(CGuiControl* pControl, long nParam)
-{
-    AssignButton(5);
-    m_pManager->RemovePanel(m_pNewButton);
-}
-
-// PC 0x00578970
-void CPanelOptionsController::ButtonBlack(CGuiControl* pControl, long nParam)
-{
-    AssignButton(4);
-    m_pManager->RemovePanel(m_pNewButton);
-}
-
 // PC 0x00577990
 STRREF CPanelOptionsController::GetActionStrRef(int nAction, int nMode)
 {
@@ -317,6 +196,37 @@ STRREF CPanelOptionsController::GetActionStrRef(int nAction, int nMode)
     return nStrRef;
 }
 
+// PC 0x00578100
+void CPanelOptionsController::SetupDefaultControls()
+{
+    ResetActionButtons();
+    if (m_nMode == CONTROL_MODE_COMBAT)
+    {
+        int nMode = CONTROL_MODE_COMBAT;
+        SetAction(nMode, 0, GAMEOPTIONS_COMBAT_ATTACK);
+        SetAction(nMode, 1, GAMEOPTIONS_COMBAT_BLOCK);
+        SetAction(nMode, 2, GAMEOPTIONS_COMBAT_STRONG_ATTACK);
+        SetAction(nMode, 3, GAMEOPTIONS_COMBAT_FOCUS);
+        SetAction(nMode, 6, GAMEOPTIONS_COMBAT_TARGET_LEFT);
+        SetAction(nMode, 7, GAMEOPTIONS_COMBAT_TARGET_RIGHT);
+        SetAction(nMode, 5, GAMEOPTIONS_COMBAT_CHI_HEAL);
+        SetAction(nMode, 4, GAMEOPTIONS_COMBAT_CHI_STRIKE);
+    }
+    else
+    {
+        int nMode = CONTROL_MODE_EXPLORE;
+        SetAction(nMode, 0, 0);
+        SetAction(nMode, 1, 2);
+        SetAction(nMode, 2, 9);
+        SetAction(nMode, 3, 7);
+        SetAction(nMode, 6, 5);
+        SetAction(nMode, 7, 6);
+        SetAction(nMode, 5, 1);
+        SetAction(nMode, 4, 3);
+    }
+    DrawButtons();
+}
+
 // PC 0x00577A90
 int CPanelOptionsController::GetActionForStrRef(STRREF nStrRef, int nMode)
 {
@@ -341,6 +251,108 @@ int CPanelOptionsController::GetActionForStrRef(STRREF nStrRef, int nMode)
         }
     }
     return -1;
+}
+
+// PC 0x005782E0
+void CPanelOptionsController::SetupAlternateControls()
+{
+    if (m_nMode == CONTROL_MODE_COMBAT)
+    {
+        int nMode = CONTROL_MODE_COMBAT;
+        SetAction(nMode, 0, GAMEOPTIONS_COMBAT_ATTACK);
+        SetAction(nMode, 1, GAMEOPTIONS_COMBAT_BLOCK);
+        SetAction(nMode, 2, GAMEOPTIONS_COMBAT_STRONG_ATTACK);
+        SetAction(nMode, 3, GAMEOPTIONS_COMBAT_CHI_HEAL);
+        SetAction(nMode, 6, GAMEOPTIONS_COMBAT_TARGET_LEFT);
+        SetAction(nMode, 7, GAMEOPTIONS_COMBAT_TARGET_RIGHT);
+        SetAction(nMode, 5, GAMEOPTIONS_COMBAT_FOCUS);
+        SetAction(nMode, 4, GAMEOPTIONS_COMBAT_CHI_STRIKE);
+    }
+    else
+    {
+        int nMode = CONTROL_MODE_EXPLORE;
+        SetAction(nMode, 0, 0);
+        SetAction(nMode, 1, 2);
+        SetAction(nMode, 2, 9);
+        SetAction(nMode, 3, 7);
+        SetAction(nMode, 6, 5);
+        SetAction(nMode, 7, 6);
+        SetAction(nMode, 5, 1);
+        SetAction(nMode, 4, 3);
+    }
+    DrawButtons();
+}
+
+// PC 0x005784B0
+void CPanelOptionsController::SetupCustomControls()
+{
+    int nButton;
+    if (m_nMode == CONTROL_MODE_COMBAT)
+    {
+        for (nButton = 0; nButton < CONTROL_NUM_BUTTONS; nButton++)
+        {
+            SetAction(m_nMode, nButton, m_anCombatActions[nButton]);
+        }
+    }
+    else if (m_nMode == CONTROL_MODE_EXPLORE)
+    {
+        for (nButton = 0; nButton < CONTROL_NUM_BUTTONS; nButton++)
+        {
+            SetAction(m_nMode, nButton, m_anExploreActions[nButton]);
+        }
+    }
+    DrawButtons();
+}
+
+// PC 0x00578530
+void CPanelOptionsController::OnControlSchemeSelect(CGuiControl* pControl, long nParam)
+{
+    if (nParam >= 1)
+    {
+        unsigned long nDescription;
+        switch (((CGuiLabel*)pControl)->m_cText.m_cParams.m_nStrRef)
+        {
+        case CONTROL_SCHEME_DEFAULT:
+            nDescription = 181;
+            SetupDefaultControls();
+            break;
+        case CONTROL_SCHEME_ALTERNATE:
+            nDescription = 183;
+            SetupAlternateControls();
+            break;
+        case CONTROL_SCHEME_CUSTOM:
+            nDescription = 185;
+            SetupCustomControls();
+            break;
+        default:
+            return;
+        }
+        m_lblOptionsDesc.m_cText.m_cParams.SetStrRef(nDescription);
+        m_lblImage.m_cBorder.m_cParams.SetFillImage(m_pGameOptions->m_cControllerLayout, FALSE);
+        SendControlToBack(&m_lblImage);
+    }
+}
+
+// PC 0x00577B00
+void CPanelOptionsController::WriteOptions()
+{
+    for (unsigned int nButton = 0; nButton < CONTROL_NUM_BUTTONS; nButton++)
+    {
+        m_pGameOptions->SetActionForButton(CONTROL_MODE_EXPLORE, nButton, m_anExploreActions[nButton]);
+        m_pGameOptions->SetActionForButton(CONTROL_MODE_COMBAT, nButton, m_anCombatActions[nButton]);
+    }
+    m_pGameOptions->SaveToDisk();
+    g_pAppBase->SetEventDescriptions();
+}
+
+// PC 0x00577B60
+void CPanelOptionsController::DrawButtons()
+{
+    for (int nButton = 0; nButton < CONTROL_NUM_BUTTONS; nButton++)
+    {
+        m_aButtonImages[nButton].m_cBorder.m_cParams.SetFillImage(m_pGameOptions->GetImageForButton(nButton));
+        m_aButtonImages[nButton].m_bEnabled = TRUE;
+    }
 }
 
 // PC 0x00577BB0
@@ -387,32 +399,118 @@ void CPanelOptionsController::ControlSchemePressed(CGuiControl* pControl, long n
     }
 }
 
-// PC 0x00578530
-void CPanelOptionsController::OnControlSchemeSelect(CGuiControl* pControl, long nParam)
+// PC 0x005785C0
+void CPanelOptionsController::OnRightLeftTrigger(CGuiControl* pControl, long nParam)
 {
-    if (nParam >= 1)
+    if (nParam == 1 || nParam == -1)
     {
-        unsigned long nDescription;
-        switch (((CGuiLabel*)pControl)->m_cText.m_cParams.m_nStrRef)
+        ChangeMode();
+    }
+}
+
+// PC 0x00577CE0
+void CPanelOptionsController::SpawnNewButton(CGuiControl* pControl, long nParam)
+{
+    m_pManager->AddPanel(m_pNewButton, 1, 1);
+    m_pManager->BringPanelToFront(m_pNewButton);
+    m_pNewButton->m_lblPress.m_cText.m_cParams.SetStrRef(57201);
+}
+
+// PC 0x005785E0
+void CPanelOptionsController::SaveAndExit(CGuiControl* pControl, long nParam)
+{
+    if (m_bCustomizing == TRUE)
+    {
+        m_bCustomizing = FALSE;
+        SetActiveControl(&m_lbModes, FALSE);
+        SetupCustomControls();
+        CGameOptions* pOptions = m_pGameOptions;
+        if (m_nMode == CONTROL_MODE_COMBAT)
         {
-        case CONTROL_SCHEME_DEFAULT:
-            nDescription = 181;
-            SetupDefaultControls();
-            break;
-        case CONTROL_SCHEME_ALTERNATE:
-            nDescription = 183;
-            SetupAlternateControls();
-            break;
-        case CONTROL_SCHEME_CUSTOM:
-            nDescription = 185;
-            SetupCustomControls();
-            break;
-        default:
-            return;
+            pOptions->m_nCombatControlScheme = 2;
         }
-        m_lblOptionsDesc.m_cText.m_cParams.SetStrRef(nDescription);
-        m_lblImage.m_cBorder.m_cParams.SetFillImage(m_pGameOptions->m_cControllerLayout, FALSE);
-        SendControlToBack(&m_lblImage);
+        else
+        {
+            pOptions->m_nExploreControlScheme = 2;
+        }
+        WriteOptions();
+    }
+    else if (nParam > 0)
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_A_BUTTON);
+        m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONTROL_DISPLAY);
+        if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
+        }
+    }
+}
+
+// PC 0x005786A0
+void CPanelOptionsController::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (m_bCustomizing == TRUE)
+    {
+        InitCustom();
+        m_bCustomizing = FALSE;
+        SetActiveControl(&m_lbModes, FALSE);
+        SetupCustomControls();
+    }
+    else if (nParam > 0)
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
+        m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONTROL_DISPLAY);
+        if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_IN_GAME_LOOP) != NULL &&
+            !g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
+        }
+    }
+}
+
+// PC 0x00578740
+void CPanelOptionsController::TriggerLeft(CGuiControl* pControl, long nParam)
+{
+    AssignButton(6);
+    m_pManager->RemovePanel(m_pNewButton);
+}
+
+// PC 0x00577D20
+void CPanelOptionsController::ChangeMode()
+{
+    if (m_bCustomizing != TRUE)
+    {
+        if (m_nMode == CONTROL_MODE_COMBAT)
+        {
+            m_nMode = CONTROL_MODE_EXPLORE;
+            m_lblMode.m_cText.m_cParams.SetStrRef(15103);
+        }
+        else if (m_nMode == CONTROL_MODE_EXPLORE)
+        {
+            m_nMode = CONTROL_MODE_COMBAT;
+            m_lblMode.m_cText.m_cParams.SetStrRef(14922);
+        }
+        CGameOptions* pOptions = m_pGameOptions;
+        int nScheme;
+        if (m_nMode == CONTROL_MODE_COMBAT)
+        {
+            nScheme = pOptions->m_nCombatControlScheme;
+        }
+        else
+        {
+            nScheme = pOptions->m_nExploreControlScheme;
+        }
+        m_lbModes.SetSelectedControl(nScheme, FALSE);
+    }
+}
+
+// PC 0x00578790
+void CPanelOptionsController::TriggerRight(CGuiControl* pControl, long nParam)
+{
+    if (nParam > 0)
+    {
+        AssignButton(7);
+        m_pManager->RemovePanel(m_pNewButton);
     }
 }
 
@@ -434,35 +532,25 @@ void CPanelOptionsController::InitCustom()
     }
 }
 
-// PC 0x00578100
-void CPanelOptionsController::SetupDefaultControls()
+// PC 0x005787E0
+void CPanelOptionsController::ButtonA(CGuiControl* pControl, long nParam)
 {
-    ResetActionButtons();
-    if (m_nMode == CONTROL_MODE_COMBAT)
-    {
-        int nMode = CONTROL_MODE_COMBAT;
-        SetAction(nMode, 0, GAMEOPTIONS_COMBAT_ATTACK);
-        SetAction(nMode, 1, GAMEOPTIONS_COMBAT_BLOCK);
-        SetAction(nMode, 2, GAMEOPTIONS_COMBAT_STRONG_ATTACK);
-        SetAction(nMode, 3, GAMEOPTIONS_COMBAT_FOCUS);
-        SetAction(nMode, 6, GAMEOPTIONS_COMBAT_TARGET_LEFT);
-        SetAction(nMode, 7, GAMEOPTIONS_COMBAT_TARGET_RIGHT);
-        SetAction(nMode, 5, GAMEOPTIONS_COMBAT_CHI_HEAL);
-        SetAction(nMode, 4, GAMEOPTIONS_COMBAT_CHI_STRIKE);
-    }
-    else
-    {
-        int nMode = CONTROL_MODE_EXPLORE;
-        SetAction(nMode, 0, 0);
-        SetAction(nMode, 1, 2);
-        SetAction(nMode, 2, 9);
-        SetAction(nMode, 3, 7);
-        SetAction(nMode, 6, 5);
-        SetAction(nMode, 7, 6);
-        SetAction(nMode, 5, 1);
-        SetAction(nMode, 4, 3);
-    }
-    DrawButtons();
+    AssignButton(0);
+    m_pManager->RemovePanel(m_pNewButton);
+}
+
+// PC 0x00578830
+void CPanelOptionsController::ButtonB(CGuiControl* pControl, long nParam)
+{
+    AssignButton(1);
+    m_pManager->RemovePanel(m_pNewButton);
+}
+
+// PC 0x00578880
+void CPanelOptionsController::ButtonX(CGuiControl* pControl, long nParam)
+{
+    AssignButton(2);
+    m_pManager->RemovePanel(m_pNewButton);
 }
 
 // PC 0x00577E10
@@ -531,111 +619,23 @@ void CPanelOptionsController::SetAction(int nMode, int nButton, int nAction)
     }
 }
 
-// PC 0x00577B60
-void CPanelOptionsController::DrawButtons()
+// PC 0x005788D0
+void CPanelOptionsController::ButtonY(CGuiControl* pControl, long nParam)
 {
-    for (int nButton = 0; nButton < CONTROL_NUM_BUTTONS; nButton++)
-    {
-        m_aButtonImages[nButton].m_cBorder.m_cParams.SetFillImage(m_pGameOptions->GetImageForButton(nButton));
-        m_aButtonImages[nButton].m_bEnabled = TRUE;
-    }
+    AssignButton(3);
+    m_pManager->RemovePanel(m_pNewButton);
 }
 
-// PC 0x005782E0
-void CPanelOptionsController::SetupAlternateControls()
+// PC 0x00578920
+void CPanelOptionsController::ButtonWhite(CGuiControl* pControl, long nParam)
 {
-    if (m_nMode == CONTROL_MODE_COMBAT)
-    {
-        int nMode = CONTROL_MODE_COMBAT;
-        SetAction(nMode, 0, GAMEOPTIONS_COMBAT_ATTACK);
-        SetAction(nMode, 1, GAMEOPTIONS_COMBAT_BLOCK);
-        SetAction(nMode, 2, GAMEOPTIONS_COMBAT_STRONG_ATTACK);
-        SetAction(nMode, 3, GAMEOPTIONS_COMBAT_CHI_HEAL);
-        SetAction(nMode, 6, GAMEOPTIONS_COMBAT_TARGET_LEFT);
-        SetAction(nMode, 7, GAMEOPTIONS_COMBAT_TARGET_RIGHT);
-        SetAction(nMode, 5, GAMEOPTIONS_COMBAT_FOCUS);
-        SetAction(nMode, 4, GAMEOPTIONS_COMBAT_CHI_STRIKE);
-    }
-    else
-    {
-        int nMode = CONTROL_MODE_EXPLORE;
-        SetAction(nMode, 0, 0);
-        SetAction(nMode, 1, 2);
-        SetAction(nMode, 2, 9);
-        SetAction(nMode, 3, 7);
-        SetAction(nMode, 6, 5);
-        SetAction(nMode, 7, 6);
-        SetAction(nMode, 5, 1);
-        SetAction(nMode, 4, 3);
-    }
-    DrawButtons();
+    AssignButton(5);
+    m_pManager->RemovePanel(m_pNewButton);
 }
 
-// PC 0x005784B0
-void CPanelOptionsController::SetupCustomControls()
+// PC 0x00578970
+void CPanelOptionsController::ButtonBlack(CGuiControl* pControl, long nParam)
 {
-    int nButton;
-    if (m_nMode == CONTROL_MODE_COMBAT)
-    {
-        for (nButton = 0; nButton < CONTROL_NUM_BUTTONS; nButton++)
-        {
-            SetAction(m_nMode, nButton, m_anCombatActions[nButton]);
-        }
-    }
-    else if (m_nMode == CONTROL_MODE_EXPLORE)
-    {
-        for (nButton = 0; nButton < CONTROL_NUM_BUTTONS; nButton++)
-        {
-            SetAction(m_nMode, nButton, m_anExploreActions[nButton]);
-        }
-    }
-    DrawButtons();
-}
-
-// PC 0x00577B00
-void CPanelOptionsController::WriteOptions()
-{
-    for (unsigned int nButton = 0; nButton < CONTROL_NUM_BUTTONS; nButton++)
-    {
-        m_pGameOptions->SetActionForButton(CONTROL_MODE_EXPLORE, nButton, m_anExploreActions[nButton]);
-        m_pGameOptions->SetActionForButton(CONTROL_MODE_COMBAT, nButton, m_anCombatActions[nButton]);
-    }
-    m_pGameOptions->SaveToDisk();
-    g_pAppBase->SetEventDescriptions();
-}
-
-// PC 0x00577D20
-void CPanelOptionsController::ChangeMode()
-{
-    if (m_bCustomizing != TRUE)
-    {
-        if (m_nMode == CONTROL_MODE_COMBAT)
-        {
-            m_nMode = CONTROL_MODE_EXPLORE;
-            m_lblMode.m_cText.m_cParams.SetStrRef(15103);
-        }
-        else if (m_nMode == CONTROL_MODE_EXPLORE)
-        {
-            m_nMode = CONTROL_MODE_COMBAT;
-            m_lblMode.m_cText.m_cParams.SetStrRef(14922);
-        }
-        CGameOptions* pOptions = m_pGameOptions;
-        int nScheme;
-        if (m_nMode == CONTROL_MODE_COMBAT)
-        {
-            nScheme = pOptions->m_nCombatControlScheme;
-        }
-        else
-        {
-            nScheme = pOptions->m_nExploreControlScheme;
-        }
-        m_lbModes.SetSelectedControl(nScheme, FALSE);
-    }
-}
-
-// PC 0x00579380
-CPanelOptionsController::~CPanelOptionsController()
-{
-    m_pNewButton->SetToBeDeleted(FALSE);
-    m_pNewButton = NULL;
+    AssignButton(4);
+    m_pManager->RemovePanel(m_pNewButton);
 }
