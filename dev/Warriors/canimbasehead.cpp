@@ -419,11 +419,11 @@ CAnimBaseHead::CAnimBaseHead()
     m_pWeaponModel = NULL;
 }
 
-// PC 0x00500FF0
-char* CAnimBaseHead::GetAnimationName(unsigned short nAnimation)
-{
-    return CAnimBase::GetAnimationName(nAnimation);
-}
+//
+//
+//
+//
+//
 
 // PC 0x00501000
 CAnimBaseHead::~CAnimBaseHead()

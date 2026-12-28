@@ -1388,7 +1388,16 @@ public:
     virtual BOOL UnloadHeader();
     virtual int OpenFileBackgroundLoad(BOOL bFlag);
     virtual int CompleteBackgroundLoad();
-    virtual int IsBackgroundLoadComplete();
+    // PC 0x00661C20
+    virtual int IsBackgroundLoadComplete()
+    {
+        if (m_pExoFile == NULL)
+        {
+            return FALSE;
+        }
+
+        return m_pExoFile->ReadAsyncComplete(FALSE);
+    }
     virtual void* GetResource(unsigned int nId);
 
     CExoResourceImageFileEntry* GetKeyList();

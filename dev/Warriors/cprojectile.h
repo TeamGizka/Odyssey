@@ -182,6 +182,7 @@ public:
     void SetOrientation(const Vector& vOrientation);
     void LoadAnimBase(const CResRef& cModel, unsigned char nType);
     void EndCurrentBehavior();
+    CProjectileBehavior* GetCurrentBehavior();
     float GetTimeFactor() { return m_fTimeFactor; }
     int GetBehavior() { return m_nBehavior; }
     // PC 0x004F6A10

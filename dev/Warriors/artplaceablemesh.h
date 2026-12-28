@@ -14,6 +14,7 @@ class CWalkToPoint
 {
 public:
     const Vector& GetWorldPosition(Vector vPosition, Quaternion qOrientation);
+    const Quaternion& GetOrientation(Quaternion qOrientation);
 
     Vector m_vPosition;                     // +0
     float m_fOrientation;                   // +12
@@ -59,9 +60,18 @@ public:
     virtual void GetVertex(int nVertex, float* pfX, float* pfY, float* pfZ);
     virtual void GetVertex(int nVertex, Vector* pvVertex);
     virtual void GetVertexLocal(int nVertex, Vector* pvVertex);
+    void TransformToWorld(const Vector& vPosition);
     virtual float GetTriangleDistance(int nTriangle);
     virtual float GetWaterPlaneHeight(int nTriangle);
-    virtual Vector GetTriangleNormal(int nTriangle);
+    // PC 0x00403220
+    virtual Vector GetTriangleNormal(int nTriangle)
+    {
+        if (m_pFaceNormals == NULL)
+        {
+            return Vector(0.0f, 0.0f, 1.0f);
+        }
+        return m_pFaceNormals[nTriangle];
+    }
     virtual void SetTriangleCount(int nCount);
     virtual void SetWaterPlaneHeightCount(int nCount);
     virtual void SetVertexCount(int nCount);

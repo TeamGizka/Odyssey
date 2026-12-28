@@ -91,6 +91,7 @@ public:
     void DoTimer(int nParam);
     void ShowFlash(int nDirection);
     CGuiLabel* GetDirectionLabel(int nDirection);
+    CGuiLabel* GetDirectionalIconLabel(int nDirection);
     void ActivateDirectionCombat(int nDirection);
     void ActivateDirectionExplore(int nDirection);
     void ShowCross(BOOL bShow);

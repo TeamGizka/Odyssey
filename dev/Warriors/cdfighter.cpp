@@ -278,16 +278,16 @@ CCdFighter::CCdFighter(CCreature* pCreature, int nSkeleton)
     Build(pCreature->GetAnimBase());
 }
 
-// PC 0x004539B0
-void CCdTree::SetAppendages(CCdTree* pTrees, int nTrees)
-{
-    m_lTrees.num = 0;
-    FreeWeapons();
-    for (int i = 0; i < nTrees; i++)
-    {
-        m_lTrees.Add(&pTrees[i]);
-    }
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x00453A30
 void CCdTree::AddAppendages(CCdTree* pTrees, int nTrees)

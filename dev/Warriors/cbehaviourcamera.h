@@ -367,7 +367,7 @@ public:
     virtual ~CCutsceneCamera();
 
     virtual int Control(float fTimeStep);
-    virtual int GetType();
+    virtual int GetType() { return BEHAVIOUR_TYPE_CUTSCENE_CAMERA; }  // PC 0x00418700
 
     void SetPauseConversationStateOff(unsigned int nState);
     void SetPauseConversationStateOn(unsigned int nState);

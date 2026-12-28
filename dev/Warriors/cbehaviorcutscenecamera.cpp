@@ -57,11 +57,11 @@ extern int WindowActive;
 
 #define MICROSECONDS_PER_SECOND         1000000
 
-// PC 0x00418700
-int CCutsceneCamera::GetType()
-{
-    return BEHAVIOUR_TYPE_CUTSCENE_CAMERA;
-}
+//
+//
+//
+//
+//
 
 // PC 0x00418710
 void CCutsceneCamera::SetPauseConversationStateOff(unsigned int nState)

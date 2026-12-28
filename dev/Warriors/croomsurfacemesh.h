@@ -51,8 +51,20 @@ public:
     virtual void TransformToWorld(const Vector& vPosition);
     virtual int LoadMeshBinary(CResWOK* pMesh);
     virtual BOOL LoadMeshText(unsigned char* pData, unsigned int nDataSize);
-    virtual Vector GetBoundBoxMin();
-    virtual Vector GetBoundBoxMax();
+    // PC 0x00469290
+    virtual Vector GetBoundBoxMin()
+    {
+        PartAABB* pWalkMesh = GetWalkMesh();
+        Vector vResult = pWalkMesh ? LocalToWorld(pWalkMesh->m_vMinimum) : Vector(0.0f, 0.0f, 0.0f);
+        return vResult;
+    }
+    // PC 0x004692F0
+    virtual Vector GetBoundBoxMax()
+    {
+        PartAABB* pWalkMesh = GetWalkMesh();
+        Vector vResult = pWalkMesh ? LocalToWorld(pWalkMesh->m_vMaximum) : Vector(0.0f, 0.0f, 0.0f);
+        return vResult;
+    }
 
     BOOL CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo);
     BOOL CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo);

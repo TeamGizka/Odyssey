@@ -196,7 +196,12 @@ public:
     void SetLocked(BOOL bLocked) { m_bLocked = bLocked; }
     void SetTransparent(BOOL bTransparent) { m_bTransparent = bTransparent; }
     BOOL EvaluateLock(CObjectId oidOpener);
-    BOOL IsAreaTransition();
+    // PC 0x004E6030
+    BOOL IsAreaTransition()
+    {
+        BOOL bResult = m_lsAreaTransition.GetString(0) != "";
+        return bResult != 0;
+    }
     CObjectId GetOwner() { return m_oidOwner; }
     void SetIlluminated(BOOL bIlluminated) {}
     int ToggleHexGridPatch(int nToggle);

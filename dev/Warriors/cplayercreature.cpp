@@ -8684,12 +8684,12 @@ void CPlayerCreature::StyleSwitchProgression(int nStep, unsigned long nStyle, in
 
 }
 
-// PC 0x004E6030
-BOOL CArtPlaceable::IsAreaTransition()
-{
-    BOOL bResult = m_lsAreaTransition.GetString(0) != "";
-    return bResult != 0;
-}
+//
+//
+//
+//
+//
+//
 
 // PC 0x004E9700
 C2DA* CTwoDimArrays::GetHenchStatesTable()

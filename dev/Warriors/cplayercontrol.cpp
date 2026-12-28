@@ -132,17 +132,17 @@ void CPlayerControlCamRelative::SetMaxSpeed(float fMaxSpeed)
     }
 }
 
-// PC 0x00463380
-void CPlayerControlCamRelative::UpDown(float fValue)
-{
-    m_fUpDown = fValue;
-}
+//
+//
+//
+//
+//
 
-// PC 0x00463390
-void CPlayerControlCamRelative::SetPlayer(CObjectId oidPlayer)
-{
-    m_oidPlayer = oidPlayer;
-}
+//
+//
+//
+//
+//
 
 // PC 0x004633B0
 CPlayerControlCamRelative::CPlayerControlCamRelative(const CObjectId& oidPlayer, CAurCamera* pCamera)

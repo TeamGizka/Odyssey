@@ -76,12 +76,12 @@ public:
 
     // PC 0x0043F350
     virtual CPlayerControlCamRelative* AsCPlayerControlCamRelative() { return this; }
-    virtual void UpDown(float fValue);
+    virtual void UpDown(float fValue) { m_fUpDown = fValue; }  // PC 0x00463380
     // PC 0x0051B5A0
     virtual void LeftRight(float fValue) { m_fLeftRight = fValue; }
     virtual int Control(float fTime);
     virtual void SetMaxSpeed(float fMaxSpeed);
-    virtual void SetPlayer(CObjectId oidPlayer);
+    virtual void SetPlayer(CObjectId oidPlayer) { m_oidPlayer = oidPlayer; }  // PC 0x00463390
     // PC 0x004633A0
     virtual const CObjectId& GetPlayerObjectId() { return m_oidPlayer; }
 

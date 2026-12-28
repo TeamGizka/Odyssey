@@ -3900,17 +3900,17 @@ BOOL CExoResourceImageFile::OpenFileBackgroundLoad(BOOL bFlag)
 }
 
 //
-// PC 0x00661C20
-BOOL CExoResourceImageFile::IsBackgroundLoadComplete()
-{
-    if (m_pExoFile == NULL)
-    {
-        return FALSE;
-    }
 
-    return m_pExoFile->ReadAsyncComplete(FALSE);
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

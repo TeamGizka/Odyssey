@@ -1222,6 +1222,11 @@ void CMGSpiritBoss::Update(float fDeltaTime)
     }
 }
 
+// The ball follows its boss; the image has no copy of its own (the one call is expanded)
+void CMGSpiritBossBall::SetPosition(const Vector& vPosition)
+{
+    m_pModel->SetPosition(vPosition);
+}
 
 // PC 0x0068D610
 bool CMGSpiritBoss::TakeDamage(int nDamage)

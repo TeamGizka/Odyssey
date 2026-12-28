@@ -273,15 +273,15 @@ CStateMesh* CArtPlaceableMesh::GetMesh(int nMesh)
     return &m_pMeshes[nMesh];
 }
 
-// PC 0x00403220
-Vector CStateMesh::GetTriangleNormal(int nTriangle)
-{
-    if (m_pFaceNormals == NULL)
-    {
-        return Vector(0.0f, 0.0f, 1.0f);
-    }
-    return m_pFaceNormals[nTriangle];
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x00403270
 CStateMesh::~CStateMesh()

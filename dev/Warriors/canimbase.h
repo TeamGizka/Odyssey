@@ -101,7 +101,11 @@ class CAnimBaseCreature : public CAnimBase
 {
 public:
     virtual BOOL ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel);
-    virtual BOOL Wield(const CObjectId* pOid, CExoString sNode, unsigned char nSlot);
+    // PC 0x00500010
+    virtual BOOL Wield(const CObjectId* pOid, CExoString sNode, unsigned char nSlot)
+    {
+        return FALSE;
+    }
     virtual int SetSpeedOrAccel(int nType, float fValue);
 
     float m_fReserved88;                    // +88, not named yet

@@ -425,11 +425,11 @@ int C2DA::GetRowIndex(const CExoString& sRowLabel) const
     return nRow;
 }
 
-// PC 0x00658B70
-int C2DA::GetNumColumns() const
-{
-    return m_nNumColumns;
-}
+//
+//
+//
+//
+//
 
 // PC 0x006581C0
 void C2DA::GetColumnLabel(int nColumn, CExoString* pString) const

@@ -38,8 +38,3 @@ BOOL CAnimBaseCreature::ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, un
     return CAnimBase::ReplaceTexture(cOld, cNew, bAll, nModel);
 }
 
-// PC 0x00500010
-BOOL CAnimBaseCreature::Wield(const CObjectId* pOid, CExoString sNode, unsigned char nSlot)
-{
-    return FALSE;
-}

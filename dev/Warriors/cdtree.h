@@ -32,7 +32,16 @@ public:
     int BuildUnknown(Gob* pModel, BOOL bSort);
     int BuildUnknown(CAnimBase* pAnimBase, BOOL bSort);
     void FreeWeapons();
-    void SetAppendages(CCdTree* pTrees, int nTrees);
+    // PC 0x004539B0
+    void SetAppendages(CCdTree* pTrees, int nTrees)
+    {
+        m_lTrees.num = 0;
+        FreeWeapons();
+        for (int i = 0; i < nTrees; i++)
+        {
+            m_lTrees.Add(&pTrees[i]);
+        }
+    }
     void AddAppendages(CCdTree* pTrees, int nTrees);
     int Attack(CCdTree& cOther, unsigned int nParts, float fRange);
     int AttackViciously(CCdTree& cOther, float fRange);

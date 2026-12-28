@@ -179,6 +179,7 @@ public:
 
     int Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDamage, int nHitDamage, int nTeam);
     BOOL CanFire();
+    void SetPosition(const Vector& vPosition);
 
     CMGSpiritBoss* m_pBoss;                 // +336
     float m_fSpin;                          // +340
