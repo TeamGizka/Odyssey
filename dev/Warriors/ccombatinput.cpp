@@ -406,6 +406,7 @@ void CCombatInput::Reset()
 void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
 {
     CPlayerCreature* pPlayerCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    int nAction = 0;
     float fTurn = pTrigger[2].m_fValue;
     float fLook = pTrigger[1].m_fValue;
     int nControlTurned = FALSE;
@@ -451,7 +452,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
         bTurnedCamera = TRUE;
     }
     BOOL bCanOpenMenu = TRUE;
-    for (int nAction = 0; nAction < COMBATACTION_COUNT; nAction++)
+    for (nAction = 0; nAction < COMBATACTION_COUNT; nAction++)
     {
         BOOL bMoveX = FALSE;
         BOOL bMoveY = FALSE;
