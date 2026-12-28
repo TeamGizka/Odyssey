@@ -12,6 +12,168 @@ public:
 #define EXOFILE_ASYNC_BLOCK_SIZE 1024
 #define EXOFILE_SECTOR_SIZE 512
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // Debug output of the file layer; empty in the release build.
 static void ExoFilePrint(const char* szFormat, ...)
 {
@@ -25,21 +187,6 @@ public:
     CExoAlias* m_pNext;
     CExoAlias* m_pPrev;
 };
-
-struct CExoFileAsyncData
-{
-    BOOL m_bComplete;
-    unsigned int m_nAlignedSize;
-    DWORD m_nBytesRead;
-    OVERLAPPED m_cOverlapped;
-};
-
-// PC 0x0065B3A0
-CExoAliasList::CExoAliasList()
-{
-    m_pAliases = NULL;
-    m_sDefaultPath = "";
-}
 
 // PC 0x0065BA70
 void CExoAliasList::Add(const CExoString& sAlias, const CExoString& sPath)
@@ -99,6 +246,13 @@ void CExoAliasList::Add(const CExoString& sAlias, const CExoString& sPath)
     }
 }
 
+// PC 0x0065B3A0
+CExoAliasList::CExoAliasList()
+{
+    m_pAliases = NULL;
+    m_sDefaultPath = "";
+}
+
 // PC 0x0065B450
 const CExoString& CExoAliasList::GetAliasPath(const CExoString& sAlias, int nLength) const
 {
@@ -131,160 +285,6 @@ const CExoString& CExoAliasList::GetAliasPath(const CExoString& sAlias, int nLen
     return m_sDefaultPath;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0065B4C0
 CExoString CExoAliasList::ResolveFileName(const CExoString& sFileName, unsigned short nResType,
                                           BOOL bUseDefault) const
@@ -322,35 +322,13 @@ CExoString CExoAliasList::ResolveFileName(const CExoString& sFileName, unsigned 
     return sResolved;
 }
 
-// PC 0x0065BA20
-BOOL CExoFile::Seek(__int64 nOffset, int nOrigin)
+struct CExoFileAsyncData
 {
-    if (m_hFile == INVALID_HANDLE_VALUE)
-    {
-        return FALSE;
-    }
-
-    LARGE_INTEGER nDistance;
-    nDistance.QuadPart = nOffset;
-    return SetFilePointerEx(m_hFile, nDistance, NULL, nOrigin);
-}
-
-// PC 0x0065BA50
-BOOL CExoFile::SeekBeginning()
-{
-    return Seek(0, FILE_BEGIN);
-}
-
-// PC 0x0065B6E0
-int CExoFile::GetSize()
-{
-    if (m_hFile == INVALID_HANDLE_VALUE)
-    {
-        return (int)INVALID_HANDLE_VALUE;
-    }
-
-    return GetFileSize(m_hFile, NULL);
-}
+    BOOL m_bComplete;
+    unsigned int m_nAlignedSize;
+    DWORD m_nBytesRead;
+    OVERLAPPED m_cOverlapped;
+};
 
 const int CExoFile::ACCESSMODE_READ = GENERIC_READ;
 const int CExoFile::ACCESSMODE_WRITE = GENERIC_WRITE;
@@ -380,6 +358,28 @@ const int CExoFile::ACCESSMODE_READWRITE = GENERIC_READ | GENERIC_WRITE;
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x0065BBD0
 CExoFile::CExoFile(const CExoString& sFileName, unsigned short nResourceType,
                    unsigned int nAccess, BOOL bSequential, BOOL bAsync)
@@ -472,7 +472,6 @@ CExoFile::CExoFile(const CExoString& sFileName, unsigned short nResourceType,
         }
     }
 }
-//
 
 // PC 0x0065B670
 CExoFile::~CExoFile()
@@ -487,6 +486,17 @@ CExoFile::~CExoFile()
     {
         delete m_pAsyncData;
     }
+}
+
+// PC 0x0065B6E0
+int CExoFile::GetSize()
+{
+    if (m_hFile == INVALID_HANDLE_VALUE)
+    {
+        return (int)INVALID_HANDLE_VALUE;
+    }
+
+    return GetFileSize(m_hFile, NULL);
 }
 
 //
@@ -634,17 +644,7 @@ CExoFile::~CExoFile()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x0065B700
 int CExoFile::GetSizeSectorAligned()
 {
@@ -680,7 +680,7 @@ int CExoFile::GetSizeSectorAligned()
 //
 //
 //
-//
+
 // PC 0x0065B750
 unsigned int CExoFile::Read(void* pData, unsigned int nSize, unsigned int nCount)
 {
@@ -787,7 +787,7 @@ int CExoFile::CloseAsync()
 //
 //
 //
-//
+
 // PC 0x0065B820
 void CExoFile::ReadAsync(void* pData)
 {
@@ -853,25 +853,25 @@ void CExoFile::ReadAsync(void* pData)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 void CExoFile::ReadAsync(void* pData, unsigned int nSize, unsigned int nCount)
 {
 }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0065B930
 BOOL CExoFile::ReadAsyncComplete(BOOL bWait)
@@ -935,7 +935,7 @@ BOOL CExoFile::ReadAsyncComplete(BOOL bWait)
 //
 //
 //
-//
+
 // PC 0x0065B9C0
 unsigned int CExoFile::Write(const void* pData, unsigned int nSize, unsigned int nCount)
 {
@@ -958,4 +958,23 @@ unsigned int CExoFile::Write(const void* pData, unsigned int nSize, unsigned int
     }
 
     return nBytesWritten;
+}
+
+// PC 0x0065BA20
+BOOL CExoFile::Seek(__int64 nOffset, int nOrigin)
+{
+    if (m_hFile == INVALID_HANDLE_VALUE)
+    {
+        return FALSE;
+    }
+
+    LARGE_INTEGER nDistance;
+    nDistance.QuadPart = nOffset;
+    return SetFilePointerEx(m_hFile, nDistance, NULL, nOrigin);
+}
+
+// PC 0x0065BA50
+BOOL CExoFile::SeekBeginning()
+{
+    return Seek(0, FILE_BEGIN);
 }

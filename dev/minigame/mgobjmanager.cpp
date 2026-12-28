@@ -136,102 +136,6 @@ int CMGObjManager::LoadParams()
     return bResult;
 }
 
-// PC 0x0068F400
-int CMGObjManager::LoadEnemyParams(C2DA* pModels)
-{
-    BOOL bResult = FALSE;
-    C2DA* pEnemies = new C2DA("mgenemies", FALSE);
-
-    if (pEnemies != NULL)
-    {
-        if (pEnemies->Load2DArray())
-        {
-            m_pEnemyParams = new CMGEnemyParams[pEnemies->GetNumRows()];
-
-            if (m_pEnemyParams != NULL)
-            {
-                for (int nRow = 0; nRow < pEnemies->GetNumRows(); nRow++)
-                {
-                    CMGEnemyParams* pParams = &m_pEnemyParams[nRow];
-
-                    bResult = pEnemies->GetCExoStringEntry(nRow, MGENEMIES_COLUMN_MODEL_NAME, &pParams->m_sModel) &&
-                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_INVERT_MODEL, &pParams->m_nOrientation) &&
-                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_MAX_DAMAGE, &pParams->m_nHitPoints) &&
-                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_INFLICT_DAMAGE, &pParams->m_nHitDamage) &&
-                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_PRIMARY_WEAPON, &pParams->m_nPrimaryWeapon) &&
-                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_SECONDARY_WEAPON, &pParams->m_nSecondaryWeapon) &&
-                              pEnemies->GetCExoStringEntry(nRow, MGENEMIES_COLUMN_DIE_SOUND, &pParams->m_sDeathSound);
-
-                    if (pParams->m_sDeathSound == "*")
-                    {
-                        pParams->m_sDeathSound = "";
-                    }
-
-                    bResult = bResult &&
-                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_SCORE_POINTS, &pParams->m_nScorePoints) &&
-                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_ALLEGIANCE_POINTS, &pParams->m_nAllegiancePoints) &&
-                              pEnemies->GetCExoStringEntry(nRow, MGENEMIES_COLUMN_EXPL_MATERIAL, &pParams->m_sExplosion) &&
-                              pEnemies->GetCExoStringEntry(nRow, MGENEMIES_COLUMN_ENGINE_SOUND, &pParams->m_sAmbientSound);
-
-                    if (pParams->m_sAmbientSound == "*")
-                    {
-                        pParams->m_sAmbientSound = "";
-                    }
-
-                    CExoString sElement;
-
-                    bResult = bResult && pEnemies->GetCExoStringEntry(nRow, MGENEMIES_COLUMN_ELEMENT, &sElement);
-
-                    if (sElement == s_asElementNames[0])
-                    {
-                        pParams->m_eElement = MG_ELEMENT_BODY;
-                    }
-                    else if (sElement == s_asElementNames[1])
-                    {
-                        pParams->m_eElement = MG_ELEMENT_MIND;
-                    }
-                    else if (sElement == s_asElementNames[2])
-                    {
-                        pParams->m_eElement = MG_ELEMENT_SPIRIT;
-                    }
-                    else
-                    {
-                        pParams->m_eElement = MG_ELEMENT_NONE;
-                    }
-
-                    int nModel = FindModel(pParams->m_sModel, pModels);
-
-                    if (nModel != -1)
-                    {
-                        if (!pModels->GetFLOATEntry(nModel, MG2DA_COLUMN_SCALE, &pParams->m_fScale))
-                        {
-                            pParams->m_fScale = 1.0f;
-                        }
-                    }
-                    else
-                    {
-                        pParams->m_fScale = 1.0f;
-                    }
-                }
-
-                if (bResult)
-                {
-                    m_nNumEnemyParams = pEnemies->GetNumRows();
-                }
-                else
-                {
-                    delete[] m_pEnemyParams;
-                    m_nNumEnemyParams = 0;
-                }
-            }
-        }
-
-        delete pEnemies;
-    }
-
-    return bResult;
-}
-
 // PC 0x0068EB70
 int CMGObjManager::LoadWeaponParams(C2DA* pModels)
 {
@@ -397,6 +301,102 @@ int CMGObjManager::LoadWeaponParams(C2DA* pModels)
     return bResult;
 }
 
+// PC 0x0068F400
+int CMGObjManager::LoadEnemyParams(C2DA* pModels)
+{
+    BOOL bResult = FALSE;
+    C2DA* pEnemies = new C2DA("mgenemies", FALSE);
+
+    if (pEnemies != NULL)
+    {
+        if (pEnemies->Load2DArray())
+        {
+            m_pEnemyParams = new CMGEnemyParams[pEnemies->GetNumRows()];
+
+            if (m_pEnemyParams != NULL)
+            {
+                for (int nRow = 0; nRow < pEnemies->GetNumRows(); nRow++)
+                {
+                    CMGEnemyParams* pParams = &m_pEnemyParams[nRow];
+
+                    bResult = pEnemies->GetCExoStringEntry(nRow, MGENEMIES_COLUMN_MODEL_NAME, &pParams->m_sModel) &&
+                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_INVERT_MODEL, &pParams->m_nOrientation) &&
+                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_MAX_DAMAGE, &pParams->m_nHitPoints) &&
+                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_INFLICT_DAMAGE, &pParams->m_nHitDamage) &&
+                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_PRIMARY_WEAPON, &pParams->m_nPrimaryWeapon) &&
+                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_SECONDARY_WEAPON, &pParams->m_nSecondaryWeapon) &&
+                              pEnemies->GetCExoStringEntry(nRow, MGENEMIES_COLUMN_DIE_SOUND, &pParams->m_sDeathSound);
+
+                    if (pParams->m_sDeathSound == "*")
+                    {
+                        pParams->m_sDeathSound = "";
+                    }
+
+                    bResult = bResult &&
+                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_SCORE_POINTS, &pParams->m_nScorePoints) &&
+                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_ALLEGIANCE_POINTS, &pParams->m_nAllegiancePoints) &&
+                              pEnemies->GetCExoStringEntry(nRow, MGENEMIES_COLUMN_EXPL_MATERIAL, &pParams->m_sExplosion) &&
+                              pEnemies->GetCExoStringEntry(nRow, MGENEMIES_COLUMN_ENGINE_SOUND, &pParams->m_sAmbientSound);
+
+                    if (pParams->m_sAmbientSound == "*")
+                    {
+                        pParams->m_sAmbientSound = "";
+                    }
+
+                    CExoString sElement;
+
+                    bResult = bResult && pEnemies->GetCExoStringEntry(nRow, MGENEMIES_COLUMN_ELEMENT, &sElement);
+
+                    if (sElement == s_asElementNames[0])
+                    {
+                        pParams->m_eElement = MG_ELEMENT_BODY;
+                    }
+                    else if (sElement == s_asElementNames[1])
+                    {
+                        pParams->m_eElement = MG_ELEMENT_MIND;
+                    }
+                    else if (sElement == s_asElementNames[2])
+                    {
+                        pParams->m_eElement = MG_ELEMENT_SPIRIT;
+                    }
+                    else
+                    {
+                        pParams->m_eElement = MG_ELEMENT_NONE;
+                    }
+
+                    int nModel = FindModel(pParams->m_sModel, pModels);
+
+                    if (nModel != -1)
+                    {
+                        if (!pModels->GetFLOATEntry(nModel, MG2DA_COLUMN_SCALE, &pParams->m_fScale))
+                        {
+                            pParams->m_fScale = 1.0f;
+                        }
+                    }
+                    else
+                    {
+                        pParams->m_fScale = 1.0f;
+                    }
+                }
+
+                if (bResult)
+                {
+                    m_nNumEnemyParams = pEnemies->GetNumRows();
+                }
+                else
+                {
+                    delete[] m_pEnemyParams;
+                    m_nNumEnemyParams = 0;
+                }
+            }
+        }
+
+        delete pEnemies;
+    }
+
+    return bResult;
+}
+
 // PC 0x0068E260
 int CMGObjManager::FindModel(CExoString& sModel, C2DA* pModels)
 {
@@ -428,878 +428,6 @@ int CMGObjManager::AddKamikaze(int nType, Vector& vPosition, float fSpeed, float
     }
 
     return 0;
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x0068E3F0
-int CMGObjManager::FindOpenSlot(CMGObject* pFirst, int nCount, CMGObject* pNext, int& nNext)
-{
-    CMGObject* pObject = pNext;
-    int nSlot = nNext;
-    int nTested = 0;
-
-    while (nTested < nCount)
-    {
-        if (pObject->m_nState == MGOBJECT_STATE_INACTIVE)
-        {
-            break;
-        }
-
-        nSlot++;
-        nTested++;
-
-        if (nSlot == nCount)
-        {
-            nSlot = 0;
-            pObject = pFirst;
-        }
-        else
-        {
-            pObject = pObject->GetNext();
-        }
-    }
-
-    if (nTested < nCount)
-    {
-        nNext = nSlot;
-    }
-    else
-    {
-        nSlot = -1;
-        EXOWARNING(FALSE, "CMGObjManager::FindOpenSlot(): Couldn't find an open slot.");
-    }
-
-    return nSlot;
 }
 
 // PC 0x0068F850
@@ -1469,6 +597,54 @@ CMGProjectile* CMGObjManager::AddAirRocket(int nWeapon, Vector& vPosition, int n
     return pProjectile;
 }
 
+// PC 0x0068FC10
+CMGProjectile* CMGObjManager::AddHoming(int nWeapon, Vector& vPosition, int nTeam, CMGElement eElement)
+{
+    if (nWeapon == MGWEAPON_NONE || nWeapon >= m_nNumWeaponParams)
+    {
+        return NULL;
+    }
+
+    int nSlot = FindOpenSlot(m_aHomingProjectiles, 50, &m_aHomingProjectiles[m_nNextHomingProjectile], m_nNextHomingProjectile);
+
+    if (nSlot == -1)
+    {
+        return NULL;
+    }
+
+    CMGHomingProjectile* pProjectile = &m_aHomingProjectiles[nSlot];
+
+    pProjectile->m_sFireSound = m_pWeaponParams[nWeapon].m_sFireSound.CStr();
+    pProjectile->m_sDeathSound = m_pWeaponParams[nWeapon].m_sDeathSound.CStr();
+    pProjectile->Spawn(&m_pWeaponParams[nWeapon], vPosition, nTeam, eElement);
+
+    return pProjectile;
+}
+
+// PC 0x0068FCD0
+CMGProjectile* CMGObjManager::AddTrackingProjectile(int nWeapon, Vector& vPosition, int nTeam, CMGElement eElement)
+{
+    if (nWeapon == MGWEAPON_NONE || nWeapon >= m_nNumWeaponParams)
+    {
+        return NULL;
+    }
+
+    int nSlot = FindOpenSlot(m_aTrackingProjectiles, 30, &m_aTrackingProjectiles[m_nNextTrackingProjectile], m_nNextTrackingProjectile);
+
+    if (nSlot == -1)
+    {
+        return NULL;
+    }
+
+    CMGTrackingProjectile* pProjectile = &m_aTrackingProjectiles[nSlot];
+
+    pProjectile->m_sFireSound = m_pWeaponParams[nWeapon].m_sFireSound.CStr();
+    pProjectile->m_sDeathSound = m_pWeaponParams[nWeapon].m_sDeathSound.CStr();
+    pProjectile->Spawn(&m_pWeaponParams[nWeapon], vPosition, nTeam, eElement);
+
+    return pProjectile;
+}
+
 // PC 0x0068FDA0
 CMGProjectile* CMGObjManager::AddGroundRocket(int nWeapon, Vector& vPosition, int nTeam, CMGElement eElement)
 {
@@ -1590,52 +766,30 @@ CMGProjectile* CMGObjManager::AddBarrel(int nWeapon, Vector& vPosition, int nTea
     return pProjectile;
 }
 
-// PC 0x0068FC10
-CMGProjectile* CMGObjManager::AddHoming(int nWeapon, Vector& vPosition, int nTeam, CMGElement eElement)
+// PC 0x006901B0
+int CMGObjManager::AddShockWave(Vector& vPosition, int nTeam, CMGElement eElement)
 {
-    if (nWeapon == MGWEAPON_NONE || nWeapon >= m_nNumWeaponParams)
+    int nSlot = FindOpenSlot(m_aShockWaves, 20, &m_aShockWaves[m_nNextShockWave], m_nNextShockWave);
+
+    if (nSlot != -1)
     {
-        return NULL;
+        return m_aShockWaves[nSlot].Spawn(&m_pWeaponParams[MGWEAPON_SHOCKWAVE], vPosition, nTeam, eElement);
     }
 
-    int nSlot = FindOpenSlot(m_aHomingProjectiles, 50, &m_aHomingProjectiles[m_nNextHomingProjectile], m_nNextHomingProjectile);
-
-    if (nSlot == -1)
-    {
-        return NULL;
-    }
-
-    CMGHomingProjectile* pProjectile = &m_aHomingProjectiles[nSlot];
-
-    pProjectile->m_sFireSound = m_pWeaponParams[nWeapon].m_sFireSound.CStr();
-    pProjectile->m_sDeathSound = m_pWeaponParams[nWeapon].m_sDeathSound.CStr();
-    pProjectile->Spawn(&m_pWeaponParams[nWeapon], vPosition, nTeam, eElement);
-
-    return pProjectile;
+    return 0;
 }
 
-// PC 0x0068FCD0
-CMGProjectile* CMGObjManager::AddTrackingProjectile(int nWeapon, Vector& vPosition, int nTeam, CMGElement eElement)
+// PC 0x00690230
+int CMGObjManager::AddExplosion(char* sModel, Vector& vPosition, CMGObject* pOwner)
 {
-    if (nWeapon == MGWEAPON_NONE || nWeapon >= m_nNumWeaponParams)
+    int nSlot = FindOpenSlot(m_aExplosions, 20, &m_aExplosions[m_nNextExplosion], m_nNextExplosion);
+
+    if (nSlot != -1)
     {
-        return NULL;
+        return m_aExplosions[nSlot].Spawn(sModel, vPosition, pOwner);
     }
 
-    int nSlot = FindOpenSlot(m_aTrackingProjectiles, 30, &m_aTrackingProjectiles[m_nNextTrackingProjectile], m_nNextTrackingProjectile);
-
-    if (nSlot == -1)
-    {
-        return NULL;
-    }
-
-    CMGTrackingProjectile* pProjectile = &m_aTrackingProjectiles[nSlot];
-
-    pProjectile->m_sFireSound = m_pWeaponParams[nWeapon].m_sFireSound.CStr();
-    pProjectile->m_sDeathSound = m_pWeaponParams[nWeapon].m_sDeathSound.CStr();
-    pProjectile->Spawn(&m_pWeaponParams[nWeapon], vPosition, nTeam, eElement);
-
-    return pProjectile;
+    return 0;
 }
 
 // PC 0x006902A0
@@ -1679,55 +833,6 @@ CMGProjectile* CMGObjManager::AddFreeze(int nWeapon, Vector& vPosition, int nTea
     return NULL;
 }
 
-// PC 0x00690AB0
-void CMGObjManager::HealthDrain(CMGPlayerShip* pShip, int nWeapon)
-{
-    CMGEnemy* pEnemy = GetFirstEnemy();
-    int nNumHit = 0;
-    int nProjectile = (int)m_pWeaponParams[nWeapon].m_fDuration;
-
-    do
-    {
-        if (pEnemy->IsAlive() && pEnemy->IsOnScreen() && pEnemy->m_lstPrimWeapHooks.GetSize() > 0)
-        {
-            pEnemy->FireWeaponAt(nProjectile, pShip);
-            pEnemy->TakeDamage(m_pWeaponParams[nWeapon].m_nHitDamage);
-            nNumHit++;
-        }
-
-        pEnemy = GetNextEnemy();
-    } while (pEnemy != NULL);
-
-    pShip->TakeDamage(-(nNumHit * m_pWeaponParams[nWeapon].m_nHitDamage));
-    g_pExoSound->Play3DOneShotCue(m_pWeaponParams[nWeapon].m_sFireSound, pShip->GetPosition(), SOUND_CUE_DEFAULT_FLAGS);
-}
-
-// PC 0x006901B0
-int CMGObjManager::AddShockWave(Vector& vPosition, int nTeam, CMGElement eElement)
-{
-    int nSlot = FindOpenSlot(m_aShockWaves, 20, &m_aShockWaves[m_nNextShockWave], m_nNextShockWave);
-
-    if (nSlot != -1)
-    {
-        return m_aShockWaves[nSlot].Spawn(&m_pWeaponParams[MGWEAPON_SHOCKWAVE], vPosition, nTeam, eElement);
-    }
-
-    return 0;
-}
-
-// PC 0x00690230
-int CMGObjManager::AddExplosion(char* sModel, Vector& vPosition, CMGObject* pOwner)
-{
-    int nSlot = FindOpenSlot(m_aExplosions, 20, &m_aExplosions[m_nNextExplosion], m_nNextExplosion);
-
-    if (nSlot != -1)
-    {
-        return m_aExplosions[nSlot].Spawn(sModel, vPosition, pOwner);
-    }
-
-    return 0;
-}
-
 // PC 0x00691630
 void CMGObjManager::Update(float fDeltaTime)
 {
@@ -1754,6 +859,447 @@ void CMGObjManager::Update(float fDeltaTime)
     m_nNumActiveEnemies += UpdateArray(m_aSpiritBossBalls, 5, fDeltaTime);
     m_nNumActiveEnemies += UpdateArray(m_aSpiritBosses, 1, fDeltaTime);
     UpdateArray(m_aExplosions, 20, fDeltaTime);
+}
+
+// PC 0x0068E390
+int CMGObjManager::UpdateArray(CMGObject* pFirst, int nCount, float fDeltaTime)
+{
+    CMGObject* pObject = pFirst;
+    int nNumAlive = 0;
+
+    for (int nObject = 0; nObject < nCount; nObject++)
+    {
+        if (pObject->IsAlive() && pObject->m_nState != MGOBJECT_STATE_DYING)
+        {
+            pObject->Update(fDeltaTime);
+            nNumAlive++;
+        }
+
+        pObject = pObject->GetNext();
+    }
+
+    return nNumAlive;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x0068E3F0
+int CMGObjManager::FindOpenSlot(CMGObject* pFirst, int nCount, CMGObject* pNext, int& nNext)
+{
+    CMGObject* pObject = pNext;
+    int nSlot = nNext;
+    int nTested = 0;
+
+    while (nTested < nCount)
+    {
+        if (pObject->m_nState == MGOBJECT_STATE_INACTIVE)
+        {
+            break;
+        }
+
+        nSlot++;
+        nTested++;
+
+        if (nSlot == nCount)
+        {
+            nSlot = 0;
+            pObject = pFirst;
+        }
+        else
+        {
+            pObject = pObject->GetNext();
+        }
+    }
+
+    if (nTested < nCount)
+    {
+        nNext = nSlot;
+    }
+    else
+    {
+        nSlot = -1;
+        EXOWARNING(FALSE, "CMGObjManager::FindOpenSlot(): Couldn't find an open slot.");
+    }
+
+    return nSlot;
 }
 
 // PC 0x006910D0
@@ -1985,26 +1531,6 @@ void CMGObjManager::ResolveCollisions()
     }
 }
 
-// PC 0x0068E390
-int CMGObjManager::UpdateArray(CMGObject* pFirst, int nCount, float fDeltaTime)
-{
-    CMGObject* pObject = pFirst;
-    int nNumAlive = 0;
-
-    for (int nObject = 0; nObject < nCount; nObject++)
-    {
-        if (pObject->IsAlive() && pObject->m_nState != MGOBJECT_STATE_DYING)
-        {
-            pObject->Update(fDeltaTime);
-            nNumAlive++;
-        }
-
-        pObject = pObject->GetNext();
-    }
-
-    return nNumAlive;
-}
-
 // PC 0x006903C0
 void CMGObjManager::CollideEnemies(CMGObject* pObject, bool bAllies)
 {
@@ -2193,6 +1719,40 @@ void CMGObjManager::CollidePlayers(CMGObject* pObject)
     }
 }
 
+// PC 0x006909F0
+void CMGObjManager::CollidePlayersShockWave(CMGShockWave* pShockWave)
+{
+    for (int nPlayer = 0; nPlayer < g_pMiniGame->m_nNumPlayers; nPlayer++)
+    {
+        CMGPlayerShip* pShip = &g_pMiniGame->m_pPlayerShips[nPlayer];
+
+        if (!pShip->IsInvulnerable() && pShip->m_nState == MGOBJECT_STATE_ACTIVE && pShockWave->IsAlive() && !pShockWave->m_bHitPlayer)
+        {
+            Vector vPosition = pShockWave->GetPosition();
+
+            if (pShip->m_pCdTree->AttackSphereViciously(vPosition, pShockWave->m_fScale))
+            {
+                DoDamage(pShockWave, pShip);
+                pShockWave->m_bHitPlayer = true;
+            }
+        }
+    }
+}
+
+// PC 0x0068E470
+bool CMGObjManager::DoDamage(CMGObject* pAttacker, CMGObject* pTarget)
+{
+    int nDamage = pAttacker->m_nHitDamage;
+    bool bDestroyed = pTarget->TakeDamage(nDamage);
+
+    if (bDestroyed && pTarget->IsPlayerShip() && ((CMGPlayerShip*)pTarget)->GetLives() <= 0)
+    {
+        g_pMiniGame->StopGracefully();
+    }
+
+    return bDestroyed;
+}
+
 // PC 0x0068E4C0
 CMGEnemy* CMGObjManager::GetFirstEnemy()
 {
@@ -2270,40 +1830,6 @@ CMGEnemy* CMGObjManager::GetNextEnemy()
     return m_pCurrentEnemy;
 }
 
-// PC 0x006909F0
-void CMGObjManager::CollidePlayersShockWave(CMGShockWave* pShockWave)
-{
-    for (int nPlayer = 0; nPlayer < g_pMiniGame->m_nNumPlayers; nPlayer++)
-    {
-        CMGPlayerShip* pShip = &g_pMiniGame->m_pPlayerShips[nPlayer];
-
-        if (!pShip->IsInvulnerable() && pShip->m_nState == MGOBJECT_STATE_ACTIVE && pShockWave->IsAlive() && !pShockWave->m_bHitPlayer)
-        {
-            Vector vPosition = pShockWave->GetPosition();
-
-            if (pShip->m_pCdTree->AttackSphereViciously(vPosition, pShockWave->m_fScale))
-            {
-                DoDamage(pShockWave, pShip);
-                pShockWave->m_bHitPlayer = true;
-            }
-        }
-    }
-}
-
-// PC 0x0068E470
-bool CMGObjManager::DoDamage(CMGObject* pAttacker, CMGObject* pTarget)
-{
-    int nDamage = pAttacker->m_nHitDamage;
-    bool bDestroyed = pTarget->TakeDamage(nDamage);
-
-    if (bDestroyed && pTarget->IsPlayerShip() && ((CMGPlayerShip*)pTarget)->GetLives() <= 0)
-    {
-        g_pMiniGame->StopGracefully();
-    }
-
-    return bDestroyed;
-}
-
 // PC 0x0068E610
 void CMGObjManager::DamageAll(int nDamage, bool bEverything)
 {
@@ -2376,4 +1902,27 @@ void CMGObjManager::DamageAll(int nDamage, bool bEverything)
             m_aPowerUps[nObject].TakeDamage(nDamage);
         }
     }
+}
+
+// PC 0x00690AB0
+void CMGObjManager::HealthDrain(CMGPlayerShip* pShip, int nWeapon)
+{
+    CMGEnemy* pEnemy = GetFirstEnemy();
+    int nNumHit = 0;
+    int nProjectile = (int)m_pWeaponParams[nWeapon].m_fDuration;
+
+    do
+    {
+        if (pEnemy->IsAlive() && pEnemy->IsOnScreen() && pEnemy->m_lstPrimWeapHooks.GetSize() > 0)
+        {
+            pEnemy->FireWeaponAt(nProjectile, pShip);
+            pEnemy->TakeDamage(m_pWeaponParams[nWeapon].m_nHitDamage);
+            nNumHit++;
+        }
+
+        pEnemy = GetNextEnemy();
+    } while (pEnemy != NULL);
+
+    pShip->TakeDamage(-(nNumHit * m_pWeaponParams[nWeapon].m_nHitDamage));
+    g_pExoSound->Play3DOneShotCue(m_pWeaponParams[nWeapon].m_sFireSound, pShip->GetPosition(), SOUND_CUE_DEFAULT_FLAGS);
 }
