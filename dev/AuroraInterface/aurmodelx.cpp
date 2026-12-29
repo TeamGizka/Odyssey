@@ -57,3 +57,13 @@ void CAuroraModelX::Unload()
         m_pRes->Release();
     }
 }
+
+unsigned char* CAuroraModelX::GetPtrToResHelperInfo()
+{
+    if (m_pRes == NULL || m_pRes->GetDemands() < 1)
+    {
+        return NULL;
+    }
+    unsigned char* pData = GetModelDataPtr();
+    return GetModelDataSize() + pData + 4;
+}
