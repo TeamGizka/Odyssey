@@ -598,6 +598,22 @@ int CCutsceneStuntModelManager::SetPropPosition(CExoString& sPropTag, Vector vPo
     return bResult;
 }
 
+BOOL CCutsceneStuntModelManager::SetPropOrientation(CExoString& sPropTag, Vector vOrientation)
+{
+    BOOL bResult = FALSE;
+    if (!(g_pAppBase->GetCampaign()->GetHexGridSize() > 0))
+    {
+        return FALSE;
+    }
+    CCutsceneStuntModel* pProp = FindStuntModelByStuntTag(sPropTag);
+    if (pProp)
+    {
+        pProp->m_pAnimBase->SetOrientation(vOrientation);
+        bResult = TRUE;
+    }
+    return bResult;
+}
+
 // PC 0x00453720
 int CCutsceneStuntModelManager::SetPropOrientation(CExoString& sPropTag, const Quaternion& qOrientation)
 {
