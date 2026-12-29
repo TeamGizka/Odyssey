@@ -6,6 +6,7 @@
 
 #include <windows.h>
 #include <d3d9.h>
+#include "lti/dx9_state.h"
 #include "cguifade.h"
 #include "cguimanager.h"
 #include "cappbase.h"
@@ -13,7 +14,6 @@
 #include "cplayercreature.h"
 #include "worldtimer.h"
 #include "Lti/RenderSystem.h"
-#include "lti/dx9_state.h"
 
 #include "Lti/RenderSystem.h"
 
