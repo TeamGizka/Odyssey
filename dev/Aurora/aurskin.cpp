@@ -9,7 +9,7 @@
 #include "aurglext.h"
 #include "aurvertexprog.h"
 #include "aurrenderdx.h"
-
+#include "aurskin.h"
 #include <string.h>
 
 #pragma inline_recursion(on)
@@ -41,7 +41,7 @@ extern const int enabledoublesided;
 // The bones of the skin being drawn, shared with the shadow projection.
 List<Quaternion> g_qbones;
 List<Vector> g_tbones;
-__m128 g_vbones[SKIN_BONE_CONSTANT_COUNT];
+SkinBoneRow g_vbones[SKIN_BONE_CONSTANT_COUNT];
 
 // PC 0x00629340
 Part* MdlNodeSkin::InternalCreateInstance()
@@ -503,9 +503,9 @@ void RenderSkinnedVP(PartSkin* pPart)
                 const Quaternion& qLocal = qBone * qRefInv;
                 mBone = (qRotation * qLocal).getmatrix();
                 nBone = VertexProgram::GetStartingConstantForBone(nBone);
-                _mm_store_ps((float*)&g_vbones[nBone++], SSEVector4(mBone.m_vFirst.m_fX, mBone.m_vSecond.m_fX, mBone.m_vThird.m_fX, vBone.m_fX));
-                _mm_store_ps((float*)&g_vbones[nBone++], SSEVector4(mBone.m_vFirst.m_fY, mBone.m_vSecond.m_fY, mBone.m_vThird.m_fY, vBone.m_fY));
-                _mm_store_ps((float*)&g_vbones[nBone], SSEVector4(mBone.m_vFirst.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vThird.m_fZ, vBone.m_fZ));
+                _mm_store_ps((float*)&g_vbones[nBone++].m_vRow, SSEVector4(mBone.m_vFirst.m_fX, mBone.m_vSecond.m_fX, mBone.m_vThird.m_fX, vBone.m_fX));
+                _mm_store_ps((float*)&g_vbones[nBone++].m_vRow, SSEVector4(mBone.m_vFirst.m_fY, mBone.m_vSecond.m_fY, mBone.m_vThird.m_fY, vBone.m_fY));
+                _mm_store_ps((float*)&g_vbones[nBone].m_vRow, SSEVector4(mBone.m_vFirst.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vThird.m_fZ, vBone.m_fZ));
             }
         }
     }
@@ -534,18 +534,18 @@ void RenderSkinnedVP(PartSkin* pPart)
         {
             short* pBones = (short*)(pWeights + 4);
             F32vec4 vWeight(pWeights[0]);
-            F32vec4 vRow0 = g_vbones[pBones[0]] * vWeight;
-            F32vec4 vRow1 = g_vbones[pBones[0] + 1] * vWeight;
-            F32vec4 vRow2 = g_vbones[pBones[0] + 2] * vWeight;
+            F32vec4 vRow0 = g_vbones[pBones[0]].m_vRow * vWeight;
+            F32vec4 vRow1 = g_vbones[pBones[0] + 1].m_vRow * vWeight;
+            F32vec4 vRow2 = g_vbones[pBones[0] + 2].m_vRow * vWeight;
             for (int k = 1; k < 3; k++)
             {
                 if (pWeights[k] != 0.0f)
                 {
                     int nConstant = pBones[1];
                     F32vec4 vBoneWeight(pWeights[k]);
-                    vRow0 = vRow0 + g_vbones[nConstant] * vBoneWeight;
-                    vRow1 = vRow1 + g_vbones[nConstant + 1] * vBoneWeight;
-                    vRow2 = vRow2 + g_vbones[nConstant + 2] * vBoneWeight;
+                    vRow0 = vRow0 + g_vbones[nConstant].m_vRow * vBoneWeight;
+                    vRow1 = vRow1 + g_vbones[nConstant + 1].m_vRow * vBoneWeight;
+                    vRow2 = vRow2 + g_vbones[nConstant + 2].m_vRow * vBoneWeight;
                 }
                 pBones++;
             }

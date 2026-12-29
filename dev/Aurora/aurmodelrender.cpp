@@ -12,6 +12,7 @@
 #include "partcollision.h"
 #include "aurtexcontrol.h"
 #include "aurshadowmanager.h"
+#include "aurskin.h"
 
 #include <string.h>
 #include <math.h>
@@ -57,7 +58,6 @@ float alphatest;
 
 #define WEAPON_TRAIL_POOL_FORMAT 0x1010
 #define WEAPON_TRAIL_PIXEL_SHADER 33
-extern __m128 g_vbones[SKIN_BONE_CONSTANT_COUNT];
 
 // PC 0x005F57C0
 void D3DRender::SetPixelShaderAmbientColor(Vector& vColor, float fAlpha)
@@ -2523,9 +2523,9 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
                 Vector vBone = vTranslation + qRotation * (g_tbones[i] + vOffset);
                 mBone = (qRotation * (g_qbones[i] * pNode->m_lstQBoneRefInv[i])).getmatrix();
                 nBone = VertexProgram::GetStartingConstantForBone(nBone);
-                _mm_store_ps((float*)&g_vbones[nBone++], _mm_set_ps(vBone.m_fX, mBone.m_vThird.m_fX, mBone.m_vSecond.m_fX, mBone.m_vFirst.m_fX));
-                _mm_store_ps((float*)&g_vbones[nBone++], _mm_set_ps(vBone.m_fY, mBone.m_vThird.m_fY, mBone.m_vSecond.m_fY, mBone.m_vFirst.m_fY));
-                _mm_store_ps((float*)&g_vbones[nBone], _mm_set_ps(vBone.m_fZ, mBone.m_vThird.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vFirst.m_fZ));
+                _mm_store_ps((float*)&g_vbones[nBone++].m_vRow, _mm_set_ps(vBone.m_fX, mBone.m_vThird.m_fX, mBone.m_vSecond.m_fX, mBone.m_vFirst.m_fX));
+                _mm_store_ps((float*)&g_vbones[nBone++].m_vRow, _mm_set_ps(vBone.m_fY, mBone.m_vThird.m_fY, mBone.m_vSecond.m_fY, mBone.m_vFirst.m_fY));
+                _mm_store_ps((float*)&g_vbones[nBone].m_vRow, _mm_set_ps(vBone.m_fZ, mBone.m_vThird.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vFirst.m_fZ));
             }
         }
         D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(SKIN_BONE_FIRST_REGISTER, (float*)g_vbones,
