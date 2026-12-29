@@ -29,25 +29,7 @@ public:
 class CStateMesh : public CCollisionMesh
 {
 public:
-    // PC 0x004030F0
-    CStateMesh() : CCollisionMesh(RESTYPE_PWK, RESTYPE_PWK)
-    {
-        m_pWalkTos = NULL;
-        m_nWalkTos = 0;
-        m_nVertexCount = 0;
-        m_pVertices = NULL;
-        m_nFaceCount = 0;
-        m_nAdjacencyCount = 0;
-        m_pFaces = NULL;
-        m_pFaceNormals = NULL;
-        m_pFaceDistances = NULL;
-        m_pWaterPlaneHeights = NULL;
-        m_nWalkableMaterialMask = 1;
-        m_nDrivableMaterialMask = 2;
-        m_nLOSMaterialMask = 4;
-        m_nWalkCheckMaterialMask = 8;
-        m_nAllMaterialsMask = 0xF;
-    }
+    CStateMesh();
     ~CStateMesh();
 
     virtual void ComputeMeshNormals();

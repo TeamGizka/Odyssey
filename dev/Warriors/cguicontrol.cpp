@@ -1686,6 +1686,18 @@ void CGuiScrollBar::Draw(float fElapsed)
         m_cArrow.Draw(fElapsed);
     }
 }
+
+// PC 0x0051FDE0
+void CGuiScrollBar::SetMaxValue(int nMaxValue, unsigned char bScrollOnly)
+{
+    if (m_nMaxValue != nMaxValue && nMaxValue >= 0)
+    {
+        m_nMaxValue = nMaxValue;
+        m_bScrollOnly = bScrollOnly;
+        SetExtent(m_cExtent);
+    }
+}
+
 // PC 0x0051FE20
 void CGuiScrollBar::SetCurValue(int nValue)
 {
@@ -2115,18 +2127,6 @@ void CGuiListBox::Initialize(const CGuiExtent& cExtent, CGuiListBox* pProto)
     m_cScrollBar.Initialize(pScrollBar->m_cExtent, pScrollBar);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

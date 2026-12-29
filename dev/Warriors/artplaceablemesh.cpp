@@ -273,6 +273,27 @@ CStateMesh* CArtPlaceableMesh::GetMesh(int nMesh)
     return &m_pMeshes[nMesh];
 }
 
+// PC 0x004030F0
+CStateMesh::CStateMesh()
+    : CCollisionMesh(RESTYPE_PWK, RESTYPE_PWK)
+{
+    m_pWalkTos = NULL;
+    m_nWalkTos = 0;
+    m_nVertexCount = 0;
+    m_pVertices = NULL;
+    m_nFaceCount = 0;
+    m_nAdjacencyCount = 0;
+    m_pFaces = NULL;
+    m_pFaceNormals = NULL;
+    m_pFaceDistances = NULL;
+    m_pWaterPlaneHeights = NULL;
+    m_nWalkableMaterialMask = 1;
+    m_nDrivableMaterialMask = 2;
+    m_nLOSMaterialMask = 4;
+    m_nWalkCheckMaterialMask = 8;
+    m_nAllMaterialsMask = 0xF;
+}
+
 // PC 0x00403270
 CStateMesh::~CStateMesh()
 {
@@ -409,27 +430,6 @@ void CStateMesh::TransformToWorld(const Vector& vPosition)
 {
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

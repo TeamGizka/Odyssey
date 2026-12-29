@@ -660,15 +660,7 @@ public:
     {
         return m_nMaxValue > 0 && m_nTopValue < m_nMaxValue;
     }
-    void SetMaxValue(int nMaxValue, unsigned char bScrollOnly = FALSE)
-    {
-        if (m_nMaxValue != nMaxValue && nMaxValue >= 0)
-        {
-            m_nMaxValue = nMaxValue;
-            m_bScrollOnly = bScrollOnly;
-            SetExtent(m_cExtent);
-        }
-    }
+    void SetMaxValue(int nMaxValue, unsigned char bScrollOnly = FALSE);
     void SetCurValue(int nValue);
     void SetVisibleValue(int nValue);
     int GetValueFromPosition(int nPosition);
@@ -950,6 +942,14 @@ public:
     virtual void Initialize(const CGuiExtent& cExtent, const CGuiTextParams& cText,
                             const CGuiBorderParams& cBorder, const CGuiBorderParams& cHilite)
     {
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
