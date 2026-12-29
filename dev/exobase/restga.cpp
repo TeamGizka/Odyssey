@@ -354,3 +354,43 @@ Overrun:
     m_pTGAData = pSource;
     return FALSE;
 }
+
+BOOL CResTGA::Write(CExoString& sFileName)
+{
+    if (!m_bLoaded)
+    {
+        return FALSE;
+    }
+
+    CExoFile file(sFileName, RESTYPE_TGA, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
+    if (!file.FileOpened())
+    {
+        return FALSE;
+    }
+
+    unsigned char* pData = new unsigned char[m_nDataSize];
+    if (m_bLoaded)
+    {
+        memcpy(pData, m_pTGAData, m_nDataSize);
+    }
+
+    if (m_pHeader->nImageType != TGA_IMAGE_GRAYSCALE)
+    {
+        unsigned int nBytes = m_pHeader->nBitsPerPixel >> 3;
+        unsigned int nPixels = m_pHeader->nWidth * m_pHeader->nHeight;
+        unsigned char* pPixel = pData + m_pHeader->nIDLength + 18 + m_pHeader->nColorMapLength * (m_pHeader->nColorMapDepth >> 3);
+        while (nPixels > 0)
+        {
+            unsigned char nTemp = pPixel[0];
+            pPixel[0] = pPixel[2];
+            pPixel[2] = nTemp;
+            pPixel += nBytes;
+            nPixels--;
+        }
+    }
+
+    file.Write(m_pHeader, 18, 1);
+    file.Write(pData, m_nDataSize, 1);
+    delete[] pData;
+    return TRUE;
+}
