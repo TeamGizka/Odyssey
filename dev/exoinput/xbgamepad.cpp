@@ -617,6 +617,59 @@ int CXbGamepad::GetState(int nPort, bool bGUI)
     return FALSE;
 }
 
+// Widens the range each stick axis has shown, and narrows its dead zone once it went from side to side
+void CXbGamepad::Calibrate()
+{
+    if (!m_pReserved13072[0][2])
+    {
+        if (m_cState.Gamepad.sThumbLX > m_pReserved13072[0][1])
+            m_pReserved13072[0][1] = m_cState.Gamepad.sThumbLX;
+        if (m_cState.Gamepad.sThumbLX < m_pReserved13072[0][0])
+            m_pReserved13072[0][0] = m_cState.Gamepad.sThumbLX;
+        if (m_pReserved13072[0][1] >= 32767 * 0.8f && m_pReserved13072[0][0] <= -32768 * 0.8f)
+        {
+            m_fDeadZoneLX = 0.35f;
+            m_pReserved13072[0][2] = TRUE;
+        }
+    }
+    if (!m_pReserved13072[1][2])
+    {
+        if (m_cState.Gamepad.sThumbLY > m_pReserved13072[1][1])
+            m_pReserved13072[1][1] = m_cState.Gamepad.sThumbLY;
+        if (m_cState.Gamepad.sThumbLY < m_pReserved13072[1][0])
+            m_pReserved13072[1][0] = m_cState.Gamepad.sThumbLY;
+        if (m_pReserved13072[1][1] >= 32767 * 0.8f && m_pReserved13072[1][0] <= -32768 * 0.8f)
+        {
+            m_fDeadZoneLY = 0.35f;
+            m_pReserved13072[1][2] = TRUE;
+        }
+    }
+    if (!m_pReserved13072[2][2])
+    {
+        if (m_cState.Gamepad.sThumbRX > m_pReserved13072[2][1])
+            m_pReserved13072[2][1] = m_cState.Gamepad.sThumbRX;
+        if (m_cState.Gamepad.sThumbRX < m_pReserved13072[2][0])
+            m_pReserved13072[2][0] = m_cState.Gamepad.sThumbRX;
+        if (m_pReserved13072[2][1] >= 32767 * 0.8f && m_pReserved13072[2][0] <= -32768 * 0.8f)
+        {
+            m_fDeadZoneRX = 0.35f;
+            m_pReserved13072[2][2] = TRUE;
+        }
+    }
+    if (!m_pReserved13072[3][2])
+    {
+        if (m_cState.Gamepad.sThumbRY > m_pReserved13072[3][1])
+            m_pReserved13072[3][1] = m_cState.Gamepad.sThumbRY;
+        if (m_cState.Gamepad.sThumbRY < m_pReserved13072[3][0])
+            m_pReserved13072[3][0] = m_cState.Gamepad.sThumbRY;
+        if (m_pReserved13072[3][1] >= 32767 * 0.8f && m_pReserved13072[3][0] <= -32768 * 0.8f)
+        {
+            m_fDeadZoneRY = 0.35f;
+            m_pReserved13072[3][2] = TRUE;
+        }
+    }
+}
+
 // PC 0x006689B0
 void CXbGamepad::SetRumble(unsigned char nMotor, float fMagnitude, unsigned long nDuration)
 {

@@ -120,7 +120,7 @@ public:
     DIMOUSESTATE* m_pMouseState;            // +13060
     IDirectInputDevice8* m_pJoystick;       // +13064
     DIJOYSTATE* m_pJoyState;                // +13068
-    unsigned char m_pReserved13072[48];     // +13072, not named yet
+    int m_pReserved13072[4][3];             // +13072, not named yet
     float m_fDeadZoneLX;                    // +13120
     float m_fDeadZoneLY;                    // +13124
     float m_fDeadZoneRX;                    // +13128
