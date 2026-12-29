@@ -48,39 +48,39 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+BOOL CStyleStorage::DumpMoveArrayImage(const char* szFile)
+{
+    FILE* pFile = fopen(szFile, "wb+");
+    if (pFile == NULL)
+    {
+        EXOASSERTMSG(FALSE, "CStyleStorage::DumpMoveArrayImage : fopen error\n");
+        return FALSE;
+    }
+
+    if (fwrite(&m_nNumMoves, sizeof(int), 1, pFile) != 1)
+    {
+        EXOASSERTMSG(FALSE, "CStyleStorage::DumpMoveArrayImage : fwrite error\n");
+        return FALSE;
+    }
+
+    if (m_nNumMoves > 0)
+    {
+        if (fwrite(m_pMoves, m_nNumMoves * sizeof(CMoveStorage), 1, pFile) != 1)
+        {
+            EXOASSERTMSG(FALSE, "CStyleStorage::DumpMoveArrayImage : fwrite error\n");
+            return FALSE;
+        }
+    }
+
+    if (fclose(pFile) != 0)
+    {
+        EXOASSERTMSG(FALSE, "CStyleStorage::DumpMoveArrayImage : fclose error\n");
+        return FALSE;
+    }
+    return TRUE;
+}
+
 //
 //
 //
@@ -420,6 +420,36 @@ CStyleStorage::~CStyleStorage()
         delete m_pAnimStorage;
         m_pAnimStorage = NULL;
     }
+}
+
+int CStyleStorage::GetNumExistentMoves()
+{
+    int nCount = 0;
+    for (int nMove = 0; nMove < m_nNumMoves; nMove++)
+    {
+        if (GetMoveExists(nMove))
+        {
+            nCount++;
+        }
+    }
+    return nCount;
+}
+
+CMoveStorage* CStyleStorage::GetMoveByExistentIndex(int nIndex)
+{
+    int nExistent = 0;
+    for (int nMove = 0; nMove < m_nNumMoves; nMove++)
+    {
+        if (GetMoveExists(nMove))
+        {
+            if (nExistent == nIndex)
+            {
+                return &m_pMoves[nMove];
+            }
+            nExistent++;
+        }
+    }
+    return NULL;
 }
 
 // PC 0x0046DF90
