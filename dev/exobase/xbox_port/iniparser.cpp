@@ -3,6 +3,7 @@
 #include "exoresman.h"
 #include <ctype.h>
 #include <malloc.h>
+#include <stdio.h>
 #include <string.h>
 
 #define INI_MAX_LINE_LENGTH    256
@@ -376,6 +377,126 @@ int CIniParser::ReadIniEntry(char* szValue, char* szFile, char* szSection, char*
         m_pBuffer = NULL;
     }
     return nResult;
+}
+
+// Writes the whole file again with the entry changed or added
+int CIniParser::WriteIniEntry(char* szValue, char* szFile, char* szSection, char* szEntry)
+{
+    if (LoadFile(szFile) == NULL)
+    {
+        return FALSE;
+    }
+    strlwr(szSection);
+
+    FILE* pFile;
+    char* szFoundSection = FindSection(szSection, FALSE);
+    if (szFoundSection == NULL)
+    {
+        pFile = fopen(szFile, "a");
+        if (pFile == NULL)
+        {
+            return FALSE;
+        }
+        fprintf(pFile, "\n[%s]\n%s=%s", szSection, szEntry, szValue);
+        fclose(pFile);
+        return TRUE;
+    }
+
+    strlwr(szEntry);
+    char* szLine;
+    char* szFoundEntry = FindEntry(szFoundSection, szEntry, FALSE);
+    if (szFoundEntry != NULL)
+    {
+        szFoundEntry -= strlen(szEntry) + 1;
+        pFile = fopen(szFile, "w");
+        if (pFile == NULL)
+        {
+            return FALSE;
+        }
+        szLine = m_pBuffer;
+        fprintf(pFile, szLine);
+        while (szLine != NULL)
+        {
+            szLine += strlen(szLine) + 2;
+            if (szLine >= m_pBufferEnd)
+            {
+                szLine = NULL;
+            }
+            if (szLine == NULL || szLine >= szFoundEntry || szLine >= m_pBufferEnd)
+            {
+                break;
+            }
+            fprintf(pFile, "\n%s", szLine);
+        }
+        fprintf(pFile, "\n%s=%s", szEntry, szValue);
+        if (szLine != NULL)
+        {
+            // The old line of the entry is left out
+            szLine += strlen(szLine) + 2;
+            if (szLine >= m_pBufferEnd)
+            {
+                szLine = NULL;
+            }
+        }
+        while (szLine != NULL && szLine < m_pBufferEnd)
+        {
+            fprintf(pFile, "\n%s", szLine);
+            szLine += strlen(szLine) + 2;
+            if (szLine >= m_pBufferEnd)
+            {
+                szLine = NULL;
+            }
+        }
+    }
+    else
+    {
+        pFile = fopen(szFile, "w");
+        if (pFile == NULL)
+        {
+            return FALSE;
+        }
+        szLine = m_pBuffer;
+        fprintf(pFile, szLine);
+        while (szLine != NULL)
+        {
+            szLine += strlen(szLine) + 2;
+            if (szLine >= m_pBufferEnd)
+            {
+                szLine = NULL;
+            }
+            if (szLine > szFoundSection || szLine == NULL)
+            {
+                break;
+            }
+            fprintf(pFile, "\n%s", szLine);
+        }
+        // The new entry stands before the empty line that ends the section
+        while (szLine != NULL)
+        {
+            fprintf(pFile, "\n%s", szLine);
+            szLine += strlen(szLine) + 2;
+            if (szLine >= m_pBufferEnd)
+            {
+                szLine = NULL;
+            }
+            if (szLine != NULL && *szLine == 0)
+            {
+                break;
+            }
+        }
+        fprintf(pFile, "\n%s=%s", szEntry, szValue);
+        while (szLine != NULL && szLine < m_pBufferEnd)
+        {
+            fprintf(pFile, "\n%s", szLine);
+            szLine += strlen(szLine) + 2;
+            if (szLine >= m_pBufferEnd)
+            {
+                szLine = NULL;
+            }
+        }
+    }
+    fclose(pFile);
+    return TRUE;
 }
 
 // PC 0x0065C650
