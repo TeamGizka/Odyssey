@@ -116,6 +116,52 @@ int Callback::CallbackFontInfo()
     return bQueued;
 }
 
+void CResourceLoader::ResourceRequest(unsigned long nOffset, unsigned long nSize, Callback* pCallback)
+{
+    Resource cResource;
+    cResource.m_nOffset = nOffset;
+    cResource.m_nSize = nSize;
+    cResource.m_pCallback = pCallback;
+    m_pResourceMap->insert(cResource);
+}
+
+void CList::InsertNode(ListNode* pNode)
+{
+    pNode->m_pPrev = NULL;
+    if (m_pHead != NULL)
+    {
+        pNode->m_pNext = m_pHead;
+        m_pHead->m_pPrev = pNode;
+        m_pHead = pNode;
+    }
+    else
+    {
+        pNode->m_pNext = NULL;
+        m_pHead = pNode;
+        m_pTail = pNode;
+    }
+}
+
+void CList::MoveNodeToBack(ListNode* pNode)
+{
+    if (m_pTail != pNode && pNode != NULL && m_pHead != m_pTail)
+    {
+        pNode->m_pNext->m_pPrev = pNode->m_pPrev;
+        if (m_pHead != pNode)
+        {
+            pNode->m_pPrev->m_pNext = pNode->m_pNext;
+        }
+        else
+        {
+            m_pHead = pNode->m_pNext;
+        }
+        pNode->m_pNext = NULL;
+        pNode->m_pPrev = m_pTail;
+        m_pTail->m_pNext = pNode;
+        m_pTail = pNode;
+    }
+}
+
 // PC 0x006467A0
 CFontCache::CFontCache(unsigned int nWidth, unsigned int nHeight, unsigned int nDepth, IDirect3DDevice9* pDevice,
                        unsigned int nCellWidth, unsigned int nCellHeight)
@@ -150,6 +196,11 @@ CFontCache::~CFontCache()
     ClearCache();
 }
 
+void CFontCache::AddRef()
+{
+    m_nRefCount++;
+}
+
 // PC 0x00647630
 void CFontCache::Release()
 {
@@ -164,6 +215,20 @@ CFontCache* CFontCache::CreateInstance(unsigned int nWidth, unsigned int nHeight
                                        IDirect3DDevice9* pDevice, unsigned int nCellWidth, unsigned int nCellHeight)
 {
     return new CFontCache(nWidth, nHeight, nDepth, pDevice, nCellWidth, nCellHeight);
+}
+
+int CFontCache::FindFontInfoOffset(const CharPair& cPair)
+{
+    return cPair.m_wChar * 8;
+}
+
+void CFontCache::MoveCharToBack(CharPair& cPair)
+{
+    CharInfoMap::iterator it = m_mapChars.find(cPair);
+    if (it != m_mapChars.end())
+    {
+        m_lstCache.MoveNodeToBack(it->second.m_pListNode);
+    }
 }
 
 // PC 0x00643E00
@@ -262,6 +327,16 @@ CharInfo* CFontCache::PutInCache(const CharPair& cPair)
     return pInfo;
 }
 
+int CFontCache::IsCharInCache(const CharPair& cPair)
+{
+    CharInfoMap::iterator it = m_mapChars.find(cPair);
+    if (it == m_mapChars.end())
+    {
+        return FALSE;
+    }
+    return it->second.m_nCacheState == 0;
+}
+
 // PC 0x00647060
 int CFontCache::PreloadChars(wchar_t* sChars, const CMetaFont* pMetaFont)
 {
@@ -303,6 +378,16 @@ float CMetaFont::GetHeight() const
     float fEaHeight = pEaInfo->m_nHeight * m_fEaScale;
     float fHeight = pInfo->m_nHeight * m_fScale;
     return (fEaHeight >= fHeight) ? fEaHeight : fHeight;
+}
+
+int MetaFontCollection::GetFontHeight(const CharPair& cPair)
+{
+    FontInfo* pInfo = GetFontInfo(cPair.m_nFontID);
+    if (pInfo == NULL)
+    {
+        return 0;
+    }
+    return pInfo->m_nHeight;
 }
 
 // PC 0x00646930

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <math.h>
 #include <d3d9.h>
 #include <d3dx9.h>
 #include "aurora.h"
@@ -13,6 +14,11 @@
 #define FCSTRING_MAX_QUADS 256
 #define FCSTRING_MAX_VERTICES (FCSTRING_MAX_QUADS * 4)
 
+#define FCSTRING_SCALE_EPSILON 0.001f
+#define FCSTRING_LOAD_TRIES 20
+#define FCSTRING_LOAD_SLEEP 10
+#define FCSTRING_MAX_LINES 63
+
 struct FCStringVertex
 {
     D3DXVECTOR4 m_vPosition;
@@ -21,6 +27,7 @@ struct FCStringVertex
     float m_fV;
 };
 
+float LTI_GetFontScale();
 extern float g_ScrXScale;
 extern float g_ScrYScale;
 enum
@@ -42,7 +49,7 @@ IDirect3DPixelShader9* g_lpFontPixelShader = NULL;
 IDirect3DVertexShader9* g_lpFontVertexShader = NULL;
 IDirect3DVertexDeclaration9* g_lpFontVertexDecl = NULL;
 IDirect3DVertexBuffer9* g_lpFontVB = NULL;
-CFCStringBase* CFCStringBase::ms_plstString;
+CFCStringList* CFCStringBase::ms_plstString;
 unsigned long CFCStringBase::ms_adwSavedState[FCSTRING_SAVED_STATES];
 CAurTexture* CFCStringBase::m_pPreviousTexture;
 
@@ -68,6 +75,87 @@ void FCString_Clean()
     {
         g_lpFontVB->Release();
         g_lpFontVB = NULL;
+    }
+}
+
+CFCStringBase::CFCStringBase(CFontCache* pFontCache, unsigned long nWidth, unsigned long nHeight, BOOL bCopyText)
+{
+    m_pFontCache = pFontCache;
+    m_pFontCache->AddRef();
+    m_bLoaded = FALSE;
+    m_sText = NULL;
+    m_nColor = 0;
+    m_pMetaFont = NULL;
+    m_nWidth = nWidth;
+    m_nHeight = nHeight;
+    m_cRect.left = 0;
+    m_cRect.top = 0;
+    m_cRect.right = nWidth;
+    m_cRect.bottom = nHeight;
+    m_cClipRect = m_cRect;
+    m_bCopyText = bCopyText;
+    m_fScale = LTI_GetFontScale();
+    D3DXMatrixIdentity(&m_mWorld);
+    D3DXMatrixScaling(&m_mFlip, 1.0f, -1.0f, 1.0f);
+    D3DXMatrixIdentity(&m_mTranslation);
+    m_nReserved392 = 0;
+    m_nReserved396 = 0;
+    m_bVisible = TRUE;
+    m_nReserved408 = 0;
+    m_nReserved412 = 1;
+}
+
+CFCStringBase::~CFCStringBase()
+{
+    Set(m_pMetaFont, NULL, 0, NULL, NULL);
+    m_pFontCache->Release();
+}
+
+CFCStringBase* CFCStringBase::CreateInstance(CFontCache* pFontCache, unsigned long nWidth, unsigned long nHeight, BOOL bCopyText)
+{
+    if (ms_plstString == NULL)
+    {
+        ms_plstString = new CFCStringList;
+    }
+    CFCStringBase* pString = new CFCStringBase(pFontCache, nWidth, nHeight, bCopyText);
+    ms_plstString->push_back(pString);
+    return pString;
+}
+
+void CFCStringBase::DestroyInstance(CFCStringBase* pString)
+{
+    ms_plstString->remove(pString);
+    delete pString;
+}
+
+void CFCStringBase::ClearList()
+{
+    if (ms_plstString)
+    {
+        while (ms_plstString->size() != 0)
+        {
+            DestroyInstance(ms_plstString->front());
+        }
+        delete ms_plstString;
+        ms_plstString = NULL;
+    }
+}
+
+void CFCStringBase::RenderAll(IDirect3DDevice9* pDevice)
+{
+    if (ms_plstString)
+    {
+        IDirect3DTexture9* pLastTexture = NULL;
+        for (CFCStringList::iterator it = ms_plstString->begin(); it != ms_plstString->end(); it++)
+        {
+            IDirect3DTexture9* pTexture = (*it)->m_pFontCache->m_pTexture;
+            if (pTexture != pLastTexture)
+            {
+                pDevice->SetTexture(0, pTexture);
+                pLastTexture = pTexture;
+            }
+            (*it)->Render(pDevice);
+        }
     }
 }
 
@@ -120,352 +208,264 @@ void CFCStringBase::RestoreRenderStates(IDirect3DDevice9* pDevice)
     pDevice->SetRenderState(D3DRS_LIGHTING, ms_adwSavedState[FCSTRING_SAVED_LIGHTING]);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+void CFCStringBase::Move(RECT* pRect, RECT* pClipRect)
+{
+    if (pRect)
+    {
+        m_cRect = *pRect;
+    }
+    if (pClipRect)
+    {
+        m_cClipRect = *pClipRect;
+    }
+    D3DXMatrixTranslation(&m_mTranslation, -m_cRect.left, m_cRect.top, 0.0f);
+}
+
+// Gives the characters of the text back to the cache; those the new text has too keep their place
+void CFCStringBase::UpdateString(const wchar_t* sNewText)
+{
+    if (m_sText)
+    {
+        for (wchar_t* pChar = m_sText; *pChar != 0; pChar++)
+        {
+            CharPair cPair;
+            cPair.m_nFontID = m_pMetaFont->GetFontID(*pChar);
+            cPair.m_wChar = *pChar;
+            CharInfo* pInfo = m_pFontCache->GetChar(cPair);
+            if (pInfo && --pInfo->m_nReserved24 == 0)
+            {
+                if (sNewText == NULL || wcschr(sNewText, cPair.m_wChar) == NULL)
+                {
+                    m_pFontCache->MoveCharToBack(cPair);
+                }
+            }
+        }
+    }
+}
+
+void CFCStringBase::Set(const CMetaFont* pMetaFont, wchar_t* sText, unsigned long nColor, RECT* pRect, RECT* pClipRect)
+{
+    if (pMetaFont == NULL)
+    {
+        return;
+    }
+    m_nReserved392 = 0;
+    if (m_bCopyText == TRUE)
+    {
+        UpdateString(sText);
+    }
+    if (pRect)
+    {
+        m_cRect = *pRect;
+    }
+    else
+    {
+        m_cRect.left = m_cRect.top = 0;
+        m_cRect.right = m_cRect.bottom = 0;
+    }
+    if (pClipRect)
+    {
+        m_cClipRect = *pClipRect;
+    }
+    else
+    {
+        m_cClipRect.left = m_cClipRect.top = 0;
+        m_cClipRect.right = m_cClipRect.bottom = 0;
+    }
+    m_nColor = nColor;
+    m_pMetaFont = pMetaFont;
+    if (sText && *sText != 0)
+    {
+        m_bLoaded = TRUE;
+        for (wchar_t* pChar = sText; *pChar != 0; pChar++)
+        {
+            CharPair cPair;
+            cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
+            cPair.m_wChar = *pChar;
+            CharInfo* pInfo = m_pFontCache->GetChar(cPair);
+            if (pInfo)
+            {
+                pInfo->m_nReserved24++;
+                if (pInfo->m_nCacheState != 0)
+                {
+                    m_bLoaded = FALSE;
+                }
+            }
+            else
+            {
+                pInfo = m_pFontCache->PutInCache(cPair);
+                if (pInfo)
+                {
+                    pInfo->m_nReserved24++;
+                }
+                m_bLoaded = FALSE;
+            }
+        }
+        if (m_bCopyText == TRUE)
+        {
+            m_sText = (wchar_t*)realloc(m_sText, (wcslen(sText) + 1) * sizeof(wchar_t));
+            wcscpy(m_sText, sText);
+        }
+        else
+        {
+            m_sText = sText;
+        }
+    }
+    else if (m_bCopyText == TRUE)
+    {
+        free(m_sText);
+        m_sText = NULL;
+    }
+    else
+    {
+        m_sText = sText;
+    }
+}
+
+void CFCStringBase::SetScale(float fScale)
+{
+    if (fabs(fScale - m_fScale) > FCSTRING_SCALE_EPSILON)
+    {
+        m_nReserved392 = 0;
+        m_fScale = fScale * LTI_GetFontScale();
+    }
+}
+
+void CFCStringBase::Show()
+{
+    m_bVisible = TRUE;
+}
+
+void CFCStringBase::Hide()
+{
+    m_bVisible = FALSE;
+}
+
+void CFCStringBase::RenderThis(IDirect3DDevice9* pDevice)
+{
+    pDevice->SetTexture(0, m_pFontCache->m_pTexture);
+    Render(pDevice);
+}
+
+// Waits for the characters of the text to be read; false when one does not come in time
+bool CFCStringBase::ForceStringLoad()
+{
+    if (m_sText == NULL)
+    {
+        return false;
+    }
+    for (wchar_t* pChar = m_sText; *pChar != 0; pChar++)
+    {
+        CharPair cPair;
+        cPair.m_nFontID = m_pMetaFont->GetFontID(*pChar);
+        cPair.m_wChar = *pChar;
+        int nTries = FCSTRING_LOAD_TRIES;
+        BOOL bLoaded = m_pFontCache->IsCharInCache(cPair);
+        while (!bLoaded && nTries > 0)
+        {
+            if (m_pFontCache->GetChar(cPair) == NULL)
+            {
+                m_pFontCache->PutInCache(cPair);
+            }
+            if (SleepEx(FCSTRING_LOAD_SLEEP, TRUE) != WAIT_IO_COMPLETION)
+            {
+                nTries--;
+            }
+            bLoaded = m_pFontCache->IsCharInCache(cPair);
+        }
+        if (nTries <= 0)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// The mean width of a word times the lines
+int CFCStringBase::HowWideForLines(int nLines)
+{
+    if (m_sText == NULL)
+    {
+        return 0;
+    }
+    wchar_t szBreaks[] = L" .,-\t\n";
+    wchar_t szChar[2] = { L' ', 0 };
+    int nWords = 0;
+    float fTotal = 0.0f;
+    float fWord = 0.0f;
+    for (wchar_t* pChar = m_sText; *pChar != 0; pChar++)
+    {
+        if (wcsstr(szBreaks, szChar))
+        {
+            nWords++;
+            fTotal += fWord;
+            fWord = 0.0f;
+        }
+        else
+        {
+            CharPair cPair;
+            cPair.m_nFontID = m_pMetaFont->GetFontID(*pChar);
+            cPair.m_wChar = *pChar;
+            CharInfo* pInfo = m_pFontCache->GetChar(cPair);
+            if (pInfo)
+            {
+                fWord += (pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * m_fScale;
+            }
+        }
+    }
+    return (int)(nLines * (fTotal / nWords));
+}
+
+int CFCStringBase::HowManyLinesForWidth(int nWidth)
+{
+    if (m_sText == NULL)
+    {
+        return 0;
+    }
+    if (nWidth < 0)
+    {
+        nWidth = m_nWidth;
+    }
+    wchar_t szBreaks[] = L" .,-\t\n";
+    wchar_t szChar[2] = { L' ', 0 };
+    m_pMetaFont->GetHeight();
+    int nLines = 0;
+    float fLine = 0.0f;
+    float fWord = 0.0f;
+    for (wchar_t* pChar = m_sText; *pChar != 0; pChar++)
+    {
+        CharPair cPair;
+        cPair.m_nFontID = m_pMetaFont->GetFontID(*pChar);
+        cPair.m_wChar = *pChar;
+        CharInfo* pInfo = m_pFontCache->GetChar(cPair);
+        if (pInfo == NULL || pInfo->m_nCacheState == FONTCACHE_CHAR_NOT_LOADED)
+        {
+            return 0;
+        }
+        float fWidth = (pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * m_fScale;
+        szChar[0] = cPair.m_wChar;
+        if (wcsstr(szBreaks, szChar))
+        {
+            fWord = 0.0f;
+        }
+        if (fLine + fWidth >= nWidth - 0.5f)
+        {
+            fLine = fWord;
+            if (nLines++ >= FCSTRING_MAX_LINES)
+            {
+                return nLines;
+            }
+        }
+        fLine += fWidth;
+        fWord += fWidth;
+    }
+    return nLines + 1;
+}
+
+void CFCStringBase::Render(IDirect3DDevice9* pDevice)
+{
+    OutputDebugStringA("LTI: CFCStringBase::Render() is used, needs to be implemented!\n");
+}
 //
 //
 //
