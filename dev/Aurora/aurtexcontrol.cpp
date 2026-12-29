@@ -434,6 +434,12 @@ void PerlinTextureController::Init()
     BuildPerlinImage(m_pWorkImage, m_pTexture->GetWidth());
 }
 
+// PC 0x00463310
+void PerlinTextureController::ParseField(char* sField)
+{
+    TextureController::ParseField(sField);
+}
+
 // PC 0x0061B550
 void PerlinTextureController::Control()
 {

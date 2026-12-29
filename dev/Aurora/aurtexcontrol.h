@@ -97,11 +97,7 @@ public:
     }
     virtual void Control();
     virtual void Init();
-    // PC 0x00463310
-    virtual void ParseField(char* sField)
-    {
-        TextureController::ParseField(sField);
-    }
+    virtual void ParseField(char* sField);
     virtual void BuildPerlinImage(unsigned char* pImage, int nSize);
 
     unsigned char* m_pPerlinImage;
