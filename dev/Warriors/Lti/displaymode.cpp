@@ -274,6 +274,261 @@ MultiSampleType* DisplayMode::GetMultiSampleType(UINT nType)
     return pType;
 }
 
+MultiSampleType* DisplayMode::GetBestMultiSampleType()
+{
+    return m_pMultiSampleTypes->GetTail();
+}
+
+MultiSampleType* DisplayMode::GetNextMultiSampleType(MultiSampleType* pType, bool bWrap)
+{
+    MultiSampleType* pNext = pType->m_pNext;
+    if (pNext == NULL && bWrap)
+        pNext = m_pMultiSampleTypes;
+    return pNext;
+}
+
+MultiSampleType* DisplayMode::GetPrevMultiSampleType(MultiSampleType* pType, bool bWrap)
+{
+    if (m_pMultiSampleTypes != pType)
+        return pType->m_pPrev;
+    if (bWrap)
+        return pType->GetTail();
+    return NULL;
+}
+
+PixelFormat* DisplayMode::GetBestTexFormat()
+{
+    return m_pTextureFormats->GetTail();
+}
+
+PixelFormat* DisplayMode::GetWorstTexFormat()
+{
+    PixelFormat* pFormat = m_pTextureFormats;
+    while (pFormat)
+    {
+        if (pFormat->m_eFormat < D3DFMT_UYVY)
+            return pFormat;
+        pFormat = pFormat->m_pNext;
+    }
+    return NULL;
+}
+
+PixelFormat* DisplayMode::GetNextTexFormat(PixelFormat* pFormat, bool bWrap)
+{
+    PixelFormat* pNext = pFormat->m_pNext;
+    if (pNext == NULL && bWrap)
+        pNext = GetWorstTexFormat();
+    return pNext;
+}
+
+PixelFormat* DisplayMode::GetPrevTexFormat(PixelFormat* pFormat, bool bWrap)
+{
+    if (m_pTextureFormats != pFormat)
+        return pFormat->m_pPrev;
+    if (bWrap)
+        return pFormat->GetTail();
+    return NULL;
+}
+
+UINT DisplayMode::GetDepthTextureCount()
+{
+    UINT nCount = 0;
+    for (PixelFormat* pFormat = m_pDepthFormats; pFormat; pFormat = pFormat->m_pNext)
+    {
+        if (pFormat->m_dwFlags & PIXEL_FORMAT_TEXTURE)
+            nCount++;
+    }
+    return nCount;
+}
+
+PixelFormat* DisplayMode::GetBestDepthTexture()
+{
+    PixelFormat* pBest = NULL;
+    for (PixelFormat* pFormat = m_pDepthFormats; pFormat; pFormat = pFormat->m_pNext)
+    {
+        if (pFormat->m_dwFlags & PIXEL_FORMAT_TEXTURE)
+            pBest = pFormat;
+    }
+    return pBest;
+}
+
+PixelFormat* DisplayMode::GetWorstDepthTexture()
+{
+    PixelFormat* pFormat = m_pDepthFormats;
+    while (pFormat)
+    {
+        if (pFormat->m_dwFlags & PIXEL_FORMAT_TEXTURE)
+            return pFormat;
+        pFormat = pFormat->m_pNext;
+    }
+    return NULL;
+}
+
+PixelFormat* DisplayMode::GetNextDepthTexture(PixelFormat* pFormat, bool bWrap)
+{
+    PixelFormat* pNext = pFormat->m_pNext;
+    while (pNext != pFormat)
+    {
+        if (pNext == NULL)
+        {
+            if (!bWrap)
+                return NULL;
+            pNext = m_pDepthFormats;
+        }
+        else
+        {
+            if (pNext->m_dwFlags & PIXEL_FORMAT_TEXTURE)
+                return pNext;
+            pNext = pNext->m_pNext;
+        }
+    }
+    return pFormat;
+}
+
+PixelFormat* DisplayMode::GetPrevDepthTexture(PixelFormat* pFormat, bool bWrap)
+{
+    PixelFormat* pPrev = pFormat->m_pPrev;
+    while (pPrev != pFormat)
+    {
+        if (pPrev == NULL)
+        {
+            if (!bWrap)
+                return NULL;
+            pPrev = m_pDepthFormats->GetTail();
+        }
+        else
+        {
+            if (pPrev->m_dwFlags & PIXEL_FORMAT_TEXTURE)
+                return pPrev;
+            pPrev = pPrev->m_pPrev;
+        }
+    }
+    return pFormat;
+}
+
+UINT DisplayMode::GetTexRenderCount()
+{
+    UINT nCount = 0;
+    for (PixelFormat* pFormat = m_pTextureFormats; pFormat; pFormat = pFormat->m_pNext)
+    {
+        if (pFormat->m_dwFlags & PIXEL_FORMAT_RENDERTARGET)
+            nCount++;
+    }
+    return nCount;
+}
+
+PixelFormat* DisplayMode::GetBestTexRender()
+{
+    PixelFormat* pBest = NULL;
+    for (PixelFormat* pFormat = m_pTextureFormats; pFormat; pFormat = pFormat->m_pNext)
+    {
+        if (pFormat->m_dwFlags & PIXEL_FORMAT_RENDERTARGET)
+            pBest = pFormat;
+    }
+    return pBest;
+}
+
+PixelFormat* DisplayMode::GetWorstTexRender()
+{
+    PixelFormat* pFormat = m_pTextureFormats;
+    while (pFormat)
+    {
+        if (pFormat->m_dwFlags & PIXEL_FORMAT_RENDERTARGET)
+            return pFormat;
+        pFormat = pFormat->m_pNext;
+    }
+    return NULL;
+}
+
+PixelFormat* DisplayMode::GetNextTexRender(PixelFormat* pFormat, bool bWrap)
+{
+    PixelFormat* pNext = pFormat->m_pNext;
+    while (pNext != pFormat)
+    {
+        if (pNext == NULL)
+        {
+            if (!bWrap)
+                return NULL;
+            pNext = m_pTextureFormats;
+        }
+        else
+        {
+            if (pNext->m_dwFlags & PIXEL_FORMAT_RENDERTARGET)
+                return pNext;
+            pNext = pNext->m_pNext;
+        }
+    }
+    return pFormat;
+}
+
+PixelFormat* DisplayMode::GetPrevTexRender(PixelFormat* pFormat, bool bWrap)
+{
+    PixelFormat* pPrev = pFormat->m_pPrev;
+    while (pPrev != pFormat)
+    {
+        if (pPrev == NULL)
+        {
+            if (!bWrap)
+                return NULL;
+            pPrev = m_pTextureFormats->GetTail();
+        }
+        else
+        {
+            if (pPrev->m_dwFlags & PIXEL_FORMAT_RENDERTARGET)
+                return pPrev;
+            pPrev = pPrev->m_pPrev;
+        }
+    }
+    return pFormat;
+}
+
+bool DisplayMode::IsTexRenderFormat(D3DFORMAT eFormat)
+{
+    for (PixelFormat* pFormat = m_pTextureFormats; pFormat; pFormat = pFormat->m_pNext)
+    {
+        if (pFormat->m_eFormat == eFormat && (pFormat->m_dwFlags & PIXEL_FORMAT_RENDERTARGET))
+            return true;
+    }
+    return false;
+}
+
+PixelFormat* DisplayMode::GetBestDepthFormat()
+{
+    return m_pDepthFormats->GetTail();
+}
+
+PixelFormat* DisplayMode::GetWorstDepthFormat()
+{
+    return m_pDepthFormats;
+}
+
+PixelFormat* DisplayMode::GetNextDepthFormat(PixelFormat* pFormat, bool bWrap)
+{
+    PixelFormat* pNext = pFormat->m_pNext;
+    if (pNext == NULL && bWrap)
+        pNext = m_pDepthFormats;
+    return pNext;
+}
+
+PixelFormat* DisplayMode::GetPrevDepthFormat(PixelFormat* pFormat, bool bWrap)
+{
+    PixelFormat* pPrev = pFormat->m_pPrev;
+    if (pPrev == NULL && bWrap)
+        pPrev = m_pDepthFormats->GetTail();
+    return pPrev;
+}
+
+UINT DisplayMode::GetStencilFormatCount()
+{
+    UINT nCount = 0;
+    for (PixelFormat* pFormat = m_pDepthFormats; pFormat; pFormat = pFormat->m_pNext)
+    {
+        if (pFormat->m_dwFlags & PIXEL_FORMAT_STENCIL)
+            nCount++;
+    }
+    return nCount;
+}
+
 // PC 0x00593180
 PixelFormat* DisplayMode::GetBestStencilFormat()
 {
@@ -284,4 +539,100 @@ PixelFormat* DisplayMode::GetBestStencilFormat()
             pBest = pFormat;
     }
     return pBest;
+}
+
+PixelFormat* DisplayMode::GetWorstStencilFormat()
+{
+    PixelFormat* pFormat = m_pDepthFormats;
+    while (pFormat)
+    {
+        if (pFormat->m_dwFlags & PIXEL_FORMAT_STENCIL)
+            return pFormat;
+        pFormat = pFormat->m_pNext;
+    }
+    return NULL;
+}
+
+PixelFormat* DisplayMode::GetNextStencilFormat(PixelFormat* pFormat, bool bWrap)
+{
+    PixelFormat* pNext = pFormat->m_pNext;
+    while (pNext != pFormat)
+    {
+        if (pNext == NULL)
+        {
+            if (!bWrap)
+                return NULL;
+            pNext = m_pDepthFormats;
+        }
+        else
+        {
+            if (pNext->m_dwFlags & PIXEL_FORMAT_STENCIL)
+                return pNext;
+            pNext = pNext->m_pNext;
+        }
+    }
+    return pFormat;
+}
+
+PixelFormat* DisplayMode::GetPrevStencilFormat(PixelFormat* pFormat, bool bWrap)
+{
+    PixelFormat* pPrev = pFormat->m_pPrev;
+    while (pPrev != pFormat)
+    {
+        if (pPrev == NULL)
+        {
+            if (!bWrap)
+                return NULL;
+            pPrev = m_pDepthFormats->GetTail();
+        }
+        else
+        {
+            if (pPrev->m_dwFlags & PIXEL_FORMAT_STENCIL)
+                return pPrev;
+            pPrev = pPrev->m_pPrev;
+        }
+    }
+    return pFormat;
+}
+
+PixelFormat* DisplayMode::GetNextDepthStencilFormat(PixelFormat* pFormat, bool bWrap)
+{
+    PixelFormat* pNext = pFormat->m_pNext;
+    while (pNext != pFormat)
+    {
+        if (pNext == NULL)
+        {
+            if (!bWrap)
+                return NULL;
+            pNext = m_pDepthFormats;
+        }
+        else
+        {
+            if (pNext->m_dwFlags & PIXEL_FORMAT_STENCIL)
+                return pNext;
+            pNext = pNext->m_pNext;
+        }
+    }
+    return pFormat;
+}
+
+PixelFormat* DisplayMode::GetPrevDepthStencilFormat(PixelFormat* pFormat, bool bWrap)
+{
+    PixelFormat* pPrev = pFormat->m_pPrev;
+    while (pPrev != pFormat)
+    {
+        if (pPrev == NULL)
+        {
+            if (!bWrap)
+                return NULL;
+            pPrev = m_pDepthFormats->GetTail();
+        }
+        else
+        {
+            if (pPrev->m_dwFlags & PIXEL_FORMAT_STENCIL)
+                return pPrev;
+            pPrev = pPrev->m_pPrev;
+        }
+    }
+    return pFormat;
 }
