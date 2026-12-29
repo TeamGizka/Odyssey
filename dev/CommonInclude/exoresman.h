@@ -161,7 +161,7 @@ public:
     CResRef(const CExoString& sString);
     unsigned char* GetResRef() const;
     char* GetResRefStr() const;
-    void GetResRef(unsigned char* pResRef);
+    void GetResRef(unsigned char* pResRef) const;
     void CopyToString(char* pString) const;
 
 
@@ -520,7 +520,7 @@ public:
 
     BOOL ReadColorMappedRLETGA();
     BOOL ReadUnmappedRLETGA();
-    BOOL Write(const CExoString& sFileName);
+    BOOL Write(CExoString& sFileName);
 
     BOOL m_bDataOwned;
     BOOL m_bColorMapped;
@@ -1397,9 +1397,9 @@ public:
     CExoString CacheResource(const CExoString& sFileName, unsigned short nType,
                              int& nResult);
     int CancelRequest(CRes* pRes);
-    BOOL CleanDirectory(const CExoString& sPath, BOOL bRecurse,
+    BOOL CleanDirectory(CExoString sPath, BOOL bRecurse,
                         BOOL bRecurseClean);
-    BOOL CreateDirectory2(const CExoString& sPath);
+    BOOL CreateDirectory2(CExoString sPath);
 #ifdef _XBOX
 
 
@@ -1460,7 +1460,7 @@ public:
     CExoStringList* GetResOfType(RESTYPE nType, CRes* pRes);
     CExoStringList* GetResOfType(unsigned short nType);
     void AddRefCount(const CExoString& sName);
-    void DeleteRefCount(const CExoString& sName);
+    int DeleteRefCount(const CExoString& sName);
     int GetRefCount(const CExoString& sName);
     CExoStringList* GetResOfTypeFromTable(
         CExoLinkedList& lstTables, unsigned short nType);
@@ -1475,12 +1475,12 @@ public:
     int GetTableCount(CRes* pRes, BOOL bCountAll);
     unsigned int GetTotalPhysicalMemory();
     BOOL Malloc(CRes* pRes);
-    BOOL NukeDirectory(const CExoString& sPath, BOOL bDeleteFiles, BOOL bRecurse);
+    BOOL NukeDirectory(CExoString sPath, BOOL bDeleteFiles, BOOL bRecurse);
     BOOL ReadRaw(CRes* pRes, int nSize, char* pBuffer);
     int Release(CRes* pRes);
     int ReleaseResObject(CRes* pRes);
     BOOL RemoveEncapsulatedResourceFile(const CExoString& sFileName);
-    BOOL RemoveFile(const CExoString& sFileName, RESTYPE nType);
+    BOOL RemoveFile(CExoString sFileName, RESTYPE nType);
     BOOL RemoveFixedKeyTableFile(const CExoString& sFileName);
     BOOL RemoveKeyTable(const CExoString& sFileName, unsigned int nType);
     BOOL RemoveResourceDirectory(const CExoString& sFileName);
@@ -1530,7 +1530,7 @@ public:
     BOOL ServiceFromResFile(CRes* pRes, BOOL bAsync);
     BOOL ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer);
     void SetResObject(const CResRef& cResRef, RESTYPE nType, CRes* pRes);
-    BOOL SetTotalResourceMemory(int nMemory);
+    BOOL SetTotalResourceMemory(unsigned long nMemory);
     void SuspendServicing();
     void Update(unsigned int nTime);
     BOOL UpdateEncapsulatedResourceFile(const CExoString& sFileName);
@@ -1541,7 +1541,7 @@ public:
     int ValidateSignedResource(const CExoString& sFileName,
                                unsigned short nType, unsigned int nSize,
                                unsigned int nFlags);
-    BOOL WipeDirectory(const CExoString& sPath, BOOL bDeleteFiles,
+    BOOL WipeDirectory(CExoString sPath, BOOL bDeleteFiles,
                        BOOL bRemoveDirectory, BOOL bRecurseClean, BOOL bRecurse);
 
     unsigned int m_nTotalPhysicalMemory;
