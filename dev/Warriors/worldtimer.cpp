@@ -240,25 +240,6 @@ void CWorldTimer::GetWorldTimeFromSnapshotTime(unsigned __int64 nSnapshotTime, u
     }
 }
 
-// PC 0x004A5B80
-int CWorldTimer::SubtractWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay)
-{
-    if (CompareWorldTimes(nCalendarDay1, nTimeOfDay1, nCalendarDay2, nTimeOfDay2) == -1)
-    {
-        *pCalendarDay = 0;
-        *pTimeOfDay = 0;
-        return -2;
-    }
-    *pCalendarDay = nCalendarDay1 - nCalendarDay2;
-    *pTimeOfDay = nTimeOfDay1 - nTimeOfDay2;
-    if (nTimeOfDay1 - nTimeOfDay2 >= m_nMillisecondsPerDay)
-    {
-        --*pCalendarDay;
-        *pTimeOfDay += m_nMillisecondsPerDay;
-    }
-    return 0;
-}
-
 void CWorldTimer::ResetTimer(CWorldTimer* pTimer)
 {
     m_bFixedSnapshotRate = pTimer->m_bFixedSnapshotRate;
@@ -288,6 +269,25 @@ int CWorldTimer::AddWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeO
     {
         ++*pCalendarDay;
         *pTimeOfDay -= m_nMillisecondsPerDay;
+    }
+    return 0;
+}
+
+// PC 0x004A5B80
+int CWorldTimer::SubtractWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay)
+{
+    if (CompareWorldTimes(nCalendarDay1, nTimeOfDay1, nCalendarDay2, nTimeOfDay2) == -1)
+    {
+        *pCalendarDay = 0;
+        *pTimeOfDay = 0;
+        return -2;
+    }
+    *pCalendarDay = nCalendarDay1 - nCalendarDay2;
+    *pTimeOfDay = nTimeOfDay1 - nTimeOfDay2;
+    if (nTimeOfDay1 - nTimeOfDay2 >= m_nMillisecondsPerDay)
+    {
+        --*pCalendarDay;
+        *pTimeOfDay += m_nMillisecondsPerDay;
     }
     return 0;
 }

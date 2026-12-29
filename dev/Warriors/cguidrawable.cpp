@@ -2827,6 +2827,18 @@ CGuiScene::~CGuiScene()
     DereferenceLayout(m_sLayout);
 }
 
+int CGuiScene::m_nNumActiveLayouts;
+CExoString CGuiScene::m_szActiveLayouts[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
+
+// PC 0x00529DB0
+CAurObject* CGuiScene::AddModel(const CExoString& sModel, int nModel)
+{
+    CAurObject* pModel;
+
+    pModel = NewCAurObject((char*)sModel.CStr(), "", NULL, NULL, NULL);
+    return AddModel(pModel, nModel, TRUE) ? pModel : NULL;
+}
+
 BOOL CGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
 {
     if (pModel == NULL)
@@ -2851,17 +2863,6 @@ BOOL CGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
     return 1;
 }
 
-int CGuiScene::m_nNumActiveLayouts;
-CExoString CGuiScene::m_szActiveLayouts[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
-
-// PC 0x00529DB0
-CAurObject* CGuiScene::AddModel(const CExoString& sModel, int nModel)
-{
-    CAurObject* pModel;
-
-    pModel = NewCAurObject((char*)sModel.CStr(), "", NULL, NULL, NULL);
-    return AddModel(pModel, nModel, TRUE) ? pModel : NULL;
-}
 // PC 0x00529970
 int CGuiScene::RemoveModel(int nModel, BOOL bDestroy)
 {
@@ -2935,102 +2936,6 @@ int CGuiScene::IsLayoutLoaded(CExoString& sLayout)
     return nFound;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
 int CGuiScene::GetFreeLayoutIndex()
 {
     for (int nLayout = 0; nLayout < GUI_SCENE_MAX_ACTIVE_LAYOUTS; ++nLayout)
@@ -3042,6 +2947,101 @@ int CGuiScene::GetFreeLayoutIndex()
     }
     return -1;
 }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x005279C0
 void CGuiScene::ReferenceLayout(CExoString& sLayout)

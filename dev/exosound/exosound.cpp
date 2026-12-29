@@ -2332,6 +2332,32 @@ BOOL CExoSound::Play2DOneShotCue(const CExoString& sCue, unsigned long nVariatio
     return nResult;
 }
 
+// PC 0x0066F390
+void CExoSound::Play3DOneShotCue(const CExoString& sCue, Vector vPosition, unsigned long nVariation)
+{
+    if (!sCue.IsEmpty())
+    {
+        if (g_pAppBase->GetCampaign()->m_pMiniGame != NULL)
+        {
+            Play2DOneShotCue(sCue, nVariation);
+        }
+        CSoundSource* pSource = new CSoundSource;
+        if (pSource != NULL)
+        {
+            pSource->UpdatePosition(vPosition);
+            pSource->PlayOneShotCue(sCue, nVariation);
+            if (pSource->m_pVoice == NULL)
+            {
+                delete pSource;
+            }
+            else
+            {
+                m_lOneShotSources.Add(pSource);
+            }
+        }
+    }
+}
+
 // PC 0x0066CB10
 BOOL CExoSound::Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned int nVariation, int bPaused, int bCutscene)
 {
@@ -2412,32 +2438,6 @@ BOOL CExoSound::Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned int 
         }
     }
     return nResult;
-}
-
-// PC 0x0066F390
-void CExoSound::Play3DOneShotCue(const CExoString& sCue, Vector vPosition, unsigned long nVariation)
-{
-    if (!sCue.IsEmpty())
-    {
-        if (g_pAppBase->GetCampaign()->m_pMiniGame != NULL)
-        {
-            Play2DOneShotCue(sCue, nVariation);
-        }
-        CSoundSource* pSource = new CSoundSource;
-        if (pSource != NULL)
-        {
-            pSource->UpdatePosition(vPosition);
-            pSource->PlayOneShotCue(sCue, nVariation);
-            if (pSource->m_pVoice == NULL)
-            {
-                delete pSource;
-            }
-            else
-            {
-                m_lOneShotSources.Add(pSource);
-            }
-        }
-    }
 }
 
 // PC 0x0066CD70

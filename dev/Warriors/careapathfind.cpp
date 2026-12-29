@@ -254,25 +254,6 @@ BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom*
     return TRUE;
 }
 
-// PC 0x00410A70
-BOOL CArea::InSubAreas(Vector vPosition, CExoArrayList<CObjectId>* plSubAreas, int bAll)
-{
-    CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    BOOL bInSubArea = FALSE;
-    unsigned int nArea = pCampaign->m_oidActiveArea.GetIndex();
-    for (unsigned int i = 0; i < pCampaign->GetTotalListSize(nArea, OBJECT_TYPE_TRIGGER); i++)
-    {
-        CTrigger* pTrigger = (CTrigger*)pCampaign->GetTotalGameObject(nArea, OBJECT_TYPE_TRIGGER, i);
-        if (!pTrigger->GetId().GetDeleted() && pTrigger->InTrigger(vPosition))
-        {
-            bInSubArea = TRUE;
-            if (plSubAreas && bAll)
-                plSubAreas->Add(pTrigger->GetId());
-        }
-    }
-    return bInSubArea;
-}
-
 // PC 0x00411860
 BOOL CArea::ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, float fRadius, CPathInfo* pPathInfo, int bCheckLine, Vector* pvSafe, CWalkHitInfo* pHitInfo, int bTestCreatures, int bTestPlaceables, int bTestGrid)
 {
@@ -311,6 +292,25 @@ BOOL CArea::ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, 
         }
     }
     return ComputeSafeLocation(vPosition, fRadius, pPathInfo, bCheckLine, pvSafe, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid);
+}
+
+// PC 0x00410A70
+BOOL CArea::InSubAreas(Vector vPosition, CExoArrayList<CObjectId>* plSubAreas, int bAll)
+{
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    BOOL bInSubArea = FALSE;
+    unsigned int nArea = pCampaign->m_oidActiveArea.GetIndex();
+    for (unsigned int i = 0; i < pCampaign->GetTotalListSize(nArea, OBJECT_TYPE_TRIGGER); i++)
+    {
+        CTrigger* pTrigger = (CTrigger*)pCampaign->GetTotalGameObject(nArea, OBJECT_TYPE_TRIGGER, i);
+        if (!pTrigger->GetId().GetDeleted() && pTrigger->InTrigger(vPosition))
+        {
+            bInSubArea = TRUE;
+            if (plSubAreas && bAll)
+                plSubAreas->Add(pTrigger->GetId());
+        }
+    }
+    return bInSubArea;
 }
 
 // PC 0x004106B0

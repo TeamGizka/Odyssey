@@ -597,17 +597,6 @@ int CGuiControl::GetEvent(int nEvent, CGuiObject** ppObject,
     return FALSE;
 }
 
-// PC 0x0051E8B0
-void CGuiControl::Draw(float fElapsed)
-{
-    Update(fElapsed);
-}
-// PC 0x0051E8C0
-void CGuiControl::Update(float fElapsed)
-{
-    m_cEventScheduler.Update(this, fElapsed);
-}
-
 // PC 0x00522D50
 void CGuiControl::HandleInputEvent(int nEvent, long nParam)
 {
@@ -737,6 +726,17 @@ void CGuiControl::HandleInputEvent(int nEvent, long nParam)
             return;
         }
     }
+}
+
+// PC 0x0051E8B0
+void CGuiControl::Draw(float fElapsed)
+{
+    Update(fElapsed);
+}
+// PC 0x0051E8C0
+void CGuiControl::Update(float fElapsed)
+{
+    m_cEventScheduler.Update(this, fElapsed);
 }
 
 // PC 0x0051E8E0
@@ -3198,32 +3198,6 @@ void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
     CGuiControl::HandleInputEvent(nEvent, nParam);
 }
 
-// GetControl is inline in cguicontrol.h.
-// PC 0x00521090
-short CGuiListBox::GetTopForVisibleUnequal(short nItem)
-{
-    short nTop = nItem;
-    int nSpace = m_cItemExtent.m_nHeight - m_nPadding + 2;
-    while (nTop >= 0)
-    {
-        nSpace -= m_nPadding + m_lItems[nTop]->m_cExtent.m_nHeight;
-        if (nSpace <= -5)
-        {
-            if (m_bClipItems && nSpace < 0 && nTop < nItem)
-            {
-                nTop++;
-            }
-            break;
-        }
-        if (nTop == 0)
-        {
-            break;
-        }
-        nTop--;
-    }
-    return nTop;
-}
-
 // PC 0x00523A40
 void CGuiListBox::SetSelectedControl(int nIndex, int bPlaySound)
 {
@@ -3342,6 +3316,55 @@ void CGuiListBox::SetClickSelectItems(int bClickSelect)
         }
         m_bClickSelectItems = bClickSelect;
     }
+}
+
+// PC 0x00522580
+int CGuiListBox::IsControlFullyInView(CGuiControl* pControl)
+{
+    int nIndex = -1;
+    for (int i = 0; i < m_lItems.num; i++)
+    {
+        if (GetControl(i) == pControl)
+        {
+            nIndex = i;
+            break;
+        }
+    }
+    if (nIndex != -1)
+    {
+        short nTop = m_nTopVisibleItem;
+        if (GetTopForVisibleUnequal((short)nIndex) <= nTop)
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// GetControl is inline in cguicontrol.h.
+// PC 0x00521090
+short CGuiListBox::GetTopForVisibleUnequal(short nItem)
+{
+    short nTop = nItem;
+    int nSpace = m_cItemExtent.m_nHeight - m_nPadding + 2;
+    while (nTop >= 0)
+    {
+        nSpace -= m_nPadding + m_lItems[nTop]->m_cExtent.m_nHeight;
+        if (nSpace <= -5)
+        {
+            if (m_bClipItems && nSpace < 0 && nTop < nItem)
+            {
+                nTop++;
+            }
+            break;
+        }
+        if (nTop == 0)
+        {
+            break;
+        }
+        nTop--;
+    }
+    return nTop;
 }
 
 // PC 0x00521130
@@ -3491,29 +3514,6 @@ void CGuiListBox::OrganizeUnequal()
         m_bShowScrollBar = TRUE;
         m_cScrollBar.SetEnabledFlag(TRUE);
     }
-}
-
-// PC 0x00522580
-int CGuiListBox::IsControlFullyInView(CGuiControl* pControl)
-{
-    int nIndex = -1;
-    for (int i = 0; i < m_lItems.num; i++)
-    {
-        if (GetControl(i) == pControl)
-        {
-            nIndex = i;
-            break;
-        }
-    }
-    if (nIndex != -1)
-    {
-        short nTop = m_nTopVisibleItem;
-        if (GetTopForVisibleUnequal((short)nIndex) <= nTop)
-        {
-            return TRUE;
-        }
-    }
-    return FALSE;
 }
 
 //

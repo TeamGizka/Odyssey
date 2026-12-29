@@ -1257,16 +1257,6 @@ static unsigned int g_acVideoOptions[NUM_CUSTOM_VIDEO_OPTIONS] =
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0054D2B0
 static void setFSAAValue(CGuiButton* pButton, unsigned int nType)
@@ -1555,6 +1545,16 @@ void CPanelCustomVideo::SetDefaults(BOOL bKeepAdapter)
     }
 }
 
+// PC 0x0054D990
+void CPanelCustomVideo::OnAccept(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
+        OnSaveAndExit(pControl, nParam);
+    }
+}
+
 // PC 0x0054E710
 void CPanelCustomVideo::ConfirmCancelChanges()
 {
@@ -1606,16 +1606,6 @@ void CPanelCustomVideo::OnExitNoSave(CGuiControl* pControl, long nParam)
     if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
-    }
-}
-
-// PC 0x0054D990
-void CPanelCustomVideo::OnAccept(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
-        OnSaveAndExit(pControl, nParam);
     }
 }
 

@@ -9,14 +9,6 @@
 
 CAurMaterialLibrary* CAurMaterialLibrary::MaterialLibraryInstance = 0;
 
-CAurMaterialLibrary* NewCAurMaterialLibrary()
-{
-    if (CAurMaterialLibrary::MaterialLibraryInstance == 0)
-    {
-        CAurMaterialLibrary::MaterialLibraryInstance = new CAurMaterialLibrary;
-    }
-    return CAurMaterialLibrary::MaterialLibraryInstance;
-}
 CAurMaterialLibrary* g_pMaterialLibrary = CAurMaterialLibrary::CreateCAurMaterialLibrary();
 
 #define MATERIAL_COMPARE_TOLERANCE 0.0000000025f
@@ -138,6 +130,15 @@ CAurMaterialLibrary* CAurMaterialLibrary::CreateCAurMaterialLibrary()
         MaterialLibraryInstance = new CAurMaterialLibrary;
     }
     return MaterialLibraryInstance;
+}
+
+CAurMaterialLibrary* NewCAurMaterialLibrary()
+{
+    if (CAurMaterialLibrary::MaterialLibraryInstance == 0)
+    {
+        CAurMaterialLibrary::MaterialLibraryInstance = new CAurMaterialLibrary;
+    }
+    return CAurMaterialLibrary::MaterialLibraryInstance;
 }
 
 bool (*GetLocalBinarizeID)(unsigned int* pID, char* sMaterial);

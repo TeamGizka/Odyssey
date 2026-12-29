@@ -478,6 +478,23 @@ BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot
     return TRUE;
 }
 
+// PC 0x00512AD0
+void CVisualEffect::UnloadVisualEffect()
+{
+    UnloadHardCodedVisualEffect();
+    if (m_pAnimBase)
+    {
+        m_pAnimBase->UnloadModel(ANIMBASE_MODEL_BODY);
+        delete m_pAnimBase;
+        m_pAnimBase = NULL;
+    }
+    if (m_pArea == NULL && m_pModel)
+    {
+        delete m_pModel;
+        m_pModel = NULL;
+    }
+}
+
 // PC 0x005132F0
 BOOL CVisualEffect::ShowVisualEffect(BOOL bForce)
 {
@@ -531,23 +548,6 @@ void CVisualEffect::HideVisualEffect()
         RemoveHardCodedVisualEffect();
         m_bVisualEffectShown = FALSE;
         m_bAttached = FALSE;
-    }
-}
-
-// PC 0x00512AD0
-void CVisualEffect::UnloadVisualEffect()
-{
-    UnloadHardCodedVisualEffect();
-    if (m_pAnimBase)
-    {
-        m_pAnimBase->UnloadModel(ANIMBASE_MODEL_BODY);
-        delete m_pAnimBase;
-        m_pAnimBase = NULL;
-    }
-    if (m_pArea == NULL && m_pModel)
-    {
-        delete m_pModel;
-        m_pModel = NULL;
     }
 }
 
@@ -668,37 +668,6 @@ void CVisualEffect::StartVisualEffect()
     }
 }
 
-// PC 0x00513000
-void CVisualEffect::ApplyHardCodedVisualEffect()
-{
-    if (m_bVisualEffectShown && !m_bHardCodedEffectApplied)
-    {
-        switch (m_nHardCodedEffectClass)
-        {
-        case HARDCODED_EFFECT_ENVIRONMENT_MAP:
-            ApplyEnvironmentMap();
-            m_bHardCodedEffectApplied = TRUE;
-            break;
-        case HARDCODED_EFFECT_BEAM:
-            ApplyBeam();
-            m_bHardCodedEffectApplied = TRUE;
-            break;
-        case HARDCODED_EFFECT_TEXTURE:
-            ApplyTextureReplace();
-            m_bHardCodedEffectApplied = TRUE;
-            break;
-        case HARDCODED_EFFECT_BUMPED_OUT_SHELL:
-            ApplyBumpedOutShell();
-            m_bHardCodedEffectApplied = TRUE;
-            break;
-        case HARDCODED_EFFECT_MOTION_BLUR:
-            ApplyMotionBlur();
-            m_bHardCodedEffectApplied = TRUE;
-            break;
-        }
-    }
-}
-
 // PC 0x00513710
 void CVisualEffect::StopVisualEffect(BOOL bRemoveAll)
 {
@@ -779,6 +748,37 @@ void CVisualEffect::KillVisualEffect()
     UnloadVisualEffect();
     m_nHardCodedEffectState = HARDCODED_STATE_NONE;
     m_cSoundCue.Stop(TRUE);
+}
+
+// PC 0x00513000
+void CVisualEffect::ApplyHardCodedVisualEffect()
+{
+    if (m_bVisualEffectShown && !m_bHardCodedEffectApplied)
+    {
+        switch (m_nHardCodedEffectClass)
+        {
+        case HARDCODED_EFFECT_ENVIRONMENT_MAP:
+            ApplyEnvironmentMap();
+            m_bHardCodedEffectApplied = TRUE;
+            break;
+        case HARDCODED_EFFECT_BEAM:
+            ApplyBeam();
+            m_bHardCodedEffectApplied = TRUE;
+            break;
+        case HARDCODED_EFFECT_TEXTURE:
+            ApplyTextureReplace();
+            m_bHardCodedEffectApplied = TRUE;
+            break;
+        case HARDCODED_EFFECT_BUMPED_OUT_SHELL:
+            ApplyBumpedOutShell();
+            m_bHardCodedEffectApplied = TRUE;
+            break;
+        case HARDCODED_EFFECT_MOTION_BLUR:
+            ApplyMotionBlur();
+            m_bHardCodedEffectApplied = TRUE;
+            break;
+        }
+    }
 }
 
 // PC 0x005130A0

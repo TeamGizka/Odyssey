@@ -503,41 +503,41 @@ CWalkToPoint* CArtPlaceable::GetNearestWalkTo(Vector vPosition)
     return pNearest;
 }
 
-// PC 0x004AB840
-BOOL CArtPlaceable::UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersect)
-{
-    BOOL bResult = FALSE;
-    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-    if (pArea != NULL)
-    {
-        CExoArrayList<CObjectId> lEntered;
-        CExoArrayList<CObjectId> lExited;
-        lExited = m_pTriggerList->m_lTriggers;
-        BOOL bAllowed = TRUE;
-        BOOL bTransition = pArea->ResolveSubAreaTransitions(vTo, &lExited, &lEntered);
-        if (bTransition)
-        {
-            int i;
-            for (i = 0; i < lExited.num; i++)
-            {
-                CTrigger* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(lExited[i])->AsCTrigger();
-                if (!pTrigger->IsExitable(GetId()))
-                    bAllowed = FALSE;
-            }
-            for (i = 0; i < lEntered.num; i++)
-            {
-                CTrigger* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(lEntered[i])->AsCTrigger();
-                if (!pTrigger->IsEnterable(GetId()))
-                    bAllowed = FALSE;
-            }
-            if (bAllowed)
-                m_pTriggerList->HandleSubAreaStateChanges(&lEntered, &lExited);
-        }
-        bResult = bAllowed;
-    }
-    return bResult;
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -1603,6 +1603,41 @@ void CArtPlaceable::Update()
         Unhilite();
 }
 
+// PC 0x004AB840
+BOOL CArtPlaceable::UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersect)
+{
+    BOOL bResult = FALSE;
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+    if (pArea != NULL)
+    {
+        CExoArrayList<CObjectId> lEntered;
+        CExoArrayList<CObjectId> lExited;
+        lExited = m_pTriggerList->m_lTriggers;
+        BOOL bAllowed = TRUE;
+        BOOL bTransition = pArea->ResolveSubAreaTransitions(vTo, &lExited, &lEntered);
+        if (bTransition)
+        {
+            int i;
+            for (i = 0; i < lExited.num; i++)
+            {
+                CTrigger* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(lExited[i])->AsCTrigger();
+                if (!pTrigger->IsExitable(GetId()))
+                    bAllowed = FALSE;
+            }
+            for (i = 0; i < lEntered.num; i++)
+            {
+                CTrigger* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(lEntered[i])->AsCTrigger();
+                if (!pTrigger->IsEnterable(GetId()))
+                    bAllowed = FALSE;
+            }
+            if (bAllowed)
+                m_pTriggerList->HandleSubAreaStateChanges(&lEntered, &lExited);
+        }
+        bResult = bAllowed;
+    }
+    return bResult;
+}
+
 // PC 0x004AB540
 void CArtPlaceable::Hilite()
 {
@@ -1838,41 +1873,6 @@ void CArtPlaceable::RelinquishInput()
     m_pInputPlaceable = NULL;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

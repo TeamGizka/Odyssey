@@ -5691,8 +5691,8 @@ void D3DRender::CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, in
 //
 //
 //
-
 //
+
 // PC 0x005D1F10
 void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& lstVertices)
 {
@@ -6394,15 +6394,6 @@ void D3DRender::ShutdownForDevice()
     DestroyClassTextures();
 }
 
-// PC 0x005D4A20
-void D3DRender::SetD3DDevice(IDirect3DDevice9* pDevice)
-{
-    if (cm_lpd3dDevice != 0)
-        ShutdownForDevice();
-    cm_lpd3dDevice = pDevice;
-    if (pDevice != 0)
-        InitRenderSystemForDevice();
-}
 // PC 0x005CB7E0
 void D3DRender::DestroyClassTextures()
 {
@@ -6439,6 +6430,16 @@ void D3DRender::DestroyClassTextures()
         cm_PFRenderTarget->Release();
         cm_PFRenderTarget = 0;
     }
+}
+
+// PC 0x005D4A20
+void D3DRender::SetD3DDevice(IDirect3DDevice9* pDevice)
+{
+    if (cm_lpd3dDevice != 0)
+        ShutdownForDevice();
+    cm_lpd3dDevice = pDevice;
+    if (pDevice != 0)
+        InitRenderSystemForDevice();
 }
 
 // PC 0x005C89A0
@@ -6520,7 +6521,6 @@ void D3DRender::ShutdownBrightenCurves()
     }
 }
 
-//
 //
 //
 //
@@ -7861,7 +7861,7 @@ void D3DRender::SetViewTransform(const Vector& vPosition, const Quaternion& qOri
     MultMatrix(fMatrix);
     Translate(-vPosition.m_fX, -vPosition.m_fY, -vPosition.m_fZ);
 }
-//
+
 // PC 0x005C8F20
 void D3DRender::PushCurrentMatrix()
 {
@@ -7911,7 +7911,6 @@ void D3DRender::PopCurrentMatrix()
     }
 }
 
-//
 void AurGrassCleanInfo();
 
 // PC 0x005D4740
@@ -8115,6 +8114,7 @@ void D3DRender::RestoreGraphics()
     }
 }
 
+//
 //
 //
 //
@@ -11529,8 +11529,8 @@ void D3DRender::GetPixelFlareThreshhold(float* pfRed, float* pfGreen, float* pfB
 //
 //
 //
-
 //
+
 // PC 0x005CC100
 void D3DRender::RenderOverlayConvolution(IDirect3DTexture9* pTexture)
 {
@@ -12462,12 +12462,6 @@ void D3DRender::SetAccumulationMaskTexture(CAurTexture* pTexture)
         AurTextureAddRef(pTexture);
 }
 
-//
-//
-//
-//
-//
-//
 // The pixel shaders of the first version of the PC renderer; the game loads the compiled files of shaderpc in their place.
 char cPassv0PS[] =
     "ps_1_1\n"
@@ -14661,11 +14655,17 @@ void D3DRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, un
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-//
-//
-//
-//
 // PC 0x005C9F80
 void D3DRender::SwapBuffers(HDC hDC)
 {

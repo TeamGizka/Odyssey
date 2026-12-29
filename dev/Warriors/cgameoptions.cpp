@@ -38,6 +38,12 @@ CGameOptions::CGameOptions()
     }
 }
 
+// PC 0x00457CE0
+CGameOptions::~CGameOptions()
+{
+    SaveToDisk();
+}
+
 // PC 0x00457290
 void CGameOptions::SetDefaults()
 {
@@ -127,12 +133,6 @@ void CGameOptions::SetDefaults()
     m_bSaveGameSortAscending = FALSE;
     m_nReserved540 = 0;
     m_nShellChapter = 1;
-}
-
-// PC 0x00457CE0
-CGameOptions::~CGameOptions()
-{
-    SaveToDisk();
 }
 
 // PC 0x00457610

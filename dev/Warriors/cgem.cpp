@@ -23,10 +23,304 @@
 #define ITEMS_COLUMN_NAME           6
 #define ITEMS_COLUMN_DESCRIPTION    7
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x004E4C80
 CGem::CGem()
 {
     m_nGemId = -1;
+}
+
+// PC 0x004E55E0
+CGem::CGem(int nGemId)
+{
+    CGemRepository* pRepository = g_pAppBase->m_pGemRepository;
+    if (pRepository == NULL || nGemId >= pRepository->m_lGems.num)
+    {
+        return;
+    }
+
+    *this = pRepository->m_lGems[nGemId];
+    for (int i = 0; i < m_EffectList.num; i++)
+    {
+        m_EffectList[i].m_nCurValue = m_EffectList[i].m_nValue;
+    }
+}
+
+// PC 0x004E5260
+CGem::~CGem()
+{
+    m_EffectList.num = 0;
+    m_EffectList.SetSize(0);
 }
 
 // PC 0x004E47B0
@@ -159,300 +453,6 @@ CGem& CGem::operator=(CGem& cGem)
     return *this;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
 // PC 0x004E4940
 void CGem::OnEquip(CPlayerCreature* pPlayer, int nSlot)
 {
@@ -524,45 +524,45 @@ BOOL CGem::CheckIsUsed()
     return FALSE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x004E53A0
+BOOL CGemRepository::GetGemByIndex(int nIndex, CGem* pGem)
+{
+    if (nIndex < 0)
+    {
+        return FALSE;
+    }
+    if (pGem == NULL)
+    {
+        return FALSE;
+    }
+    if (nIndex >= m_lGems.num)
+    {
+        return FALSE;
+    }
+
+    *pGem = m_lGems[nIndex];
+    return TRUE;
+}
+
+// PC 0x004E5F50
+CGemRepository::CGemRepository()
+{
+    LoadGem2DA();
+}
+
+// PC 0x004E5790
+CGemRepository::~CGemRepository()
+{
+    m_lGems.SetSize(0);
+}
+
+// PC 0x004E53E0
+void CGemRepository::AddEffect(C2DA* p2DA, int nRow, char* szColumn)
+{
+    int nColumn = p2DA->GetColumnIndex(szColumn);
+    AddEffect(p2DA, nRow, nColumn);
+}
+
 //
 //
 //
@@ -739,62 +739,6 @@ void CGemRepository::AddEffect(C2DA* p2DA, int nRow, int nColumn)
     }
 }
 
-// PC 0x004E5260
-CGem::~CGem()
-{
-    m_EffectList.num = 0;
-    m_EffectList.SetSize(0);
-}
-
-// PC 0x004E53A0
-BOOL CGemRepository::GetGemByIndex(int nIndex, CGem* pGem)
-{
-    if (nIndex < 0)
-    {
-        return FALSE;
-    }
-    if (pGem == NULL)
-    {
-        return FALSE;
-    }
-    if (nIndex >= m_lGems.num)
-    {
-        return FALSE;
-    }
-
-    *pGem = m_lGems[nIndex];
-    return TRUE;
-}
-
-// PC 0x004E53E0
-void CGemRepository::AddEffect(C2DA* p2DA, int nRow, char* szColumn)
-{
-    int nColumn = p2DA->GetColumnIndex(szColumn);
-    AddEffect(p2DA, nRow, nColumn);
-}
-
-// PC 0x004E55E0
-CGem::CGem(int nGemId)
-{
-    CGemRepository* pRepository = g_pAppBase->m_pGemRepository;
-    if (pRepository == NULL || nGemId >= pRepository->m_lGems.num)
-    {
-        return;
-    }
-
-    *this = pRepository->m_lGems[nGemId];
-    for (int i = 0; i < m_EffectList.num; i++)
-    {
-        m_EffectList[i].m_nCurValue = m_EffectList[i].m_nValue;
-    }
-}
-
-// PC 0x004E5790
-CGemRepository::~CGemRepository()
-{
-    m_lGems.SetSize(0);
-}
-
 // PC 0x004E5830
 void CGemRepository::LoadGem2DA()
 {
@@ -848,12 +792,6 @@ void CGemRepository::LoadGem2DA()
             }
         }
     }
-}
-
-// PC 0x004E5F50
-CGemRepository::CGemRepository()
-{
-    LoadGem2DA();
 }
 
 // PC 0x005A07E0

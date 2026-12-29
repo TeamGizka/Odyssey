@@ -754,6 +754,12 @@ void CGuiPanel::StartLoadFromLayout(const CResRef& cLayout)
     }
 }
 
+// PC 0x0051BC70
+void CGuiPanel::SetBackground(const CResRef& cBackground)
+{
+    m_pBackground->GetParams().SetFillImage(cBackground, FALSE);
+}
+
 // PC 0x0051D390
 void CGuiPanel::StopLoadFromLayout()
 {
@@ -770,27 +776,12 @@ void CGuiPanel::StopLoadFromLayout()
     }
 }
 
-// PC 0x0051BC70
-void CGuiPanel::SetBackground(const CResRef& cBackground)
-{
-    m_pBackground->GetParams().SetFillImage(cBackground, FALSE);
-}
-
 // PC 0x0051BC90
 void CGuiPanel::StopGameDrawing()
 {
     if (m_pGameDrawBlock == NULL)
     {
         m_pGameDrawBlock = new CPreventGameFromDrawing;
-    }
-}
-
-// PC 0x0051BCF0
-void CGuiPanel::GrabInput()
-{
-    if (m_pInputTypeManager == NULL)
-    {
-        m_pInputTypeManager = new CInputTypeManager(INPUT_TYPE_GUI);
     }
 }
 
@@ -915,6 +906,15 @@ void CGuiPanel::RemoveControl(CGuiControl* pControl)
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0051D4C0
 void CGuiPanel::BringControlToFront(CGuiControl* pControl)
@@ -977,6 +977,15 @@ void CGuiPanel::SetVisible(BOOL bVisible)
     }
 }
 
+// PC 0x0051BCF0
+void CGuiPanel::GrabInput()
+{
+    if (m_pInputTypeManager == NULL)
+    {
+        m_pInputTypeManager = new CInputTypeManager(INPUT_TYPE_GUI);
+    }
+}
+
 // PC 0x0051D640
 CGuiManager::CGuiManager()
 {
@@ -1028,56 +1037,6 @@ CGuiManager::~CGuiManager()
     UnloadGuiSounds();
 }
 
-// PC 0x0051BF30
-void CGuiManager::DrawPCBG(float fElapsed)
-{
-    AurGUIStartLayer();
-    if (AurGUISetupViewport(0, 0, m_nScreenWidth, m_nScreenHeight, Vector(0.0f, 0.0f, 0.0f), 0, 1.0f))
-    {
-        if (m_pFullScreenBG == NULL)
-        {
-            m_pFullScreenBG = new CGuiLabel;
-            m_pFullScreenBG->Initialize(CGuiExtent(0, 0, m_nScreenWidth, m_nScreenHeight),
-                                        CGuiTextParams(),
-                                        CGuiBorderParams(CResRef(), CResRef(), "800x600back", GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0));
-        }
-        m_pFullScreenBG->m_cBorder.m_cParams.SetFillImage(m_sFullScreenBG);
-        m_pFullScreenBG->Draw(fElapsed);
-        AurGUICloseViewport();
-    }
-    AurGUIStopLayer();
-}
-
-// PC 0x0051CC10
-int CGuiManager::GetPosInModalStack(CGuiPanel* pPanel)
-{
-    int nPanels = m_lModalStack.num;
-
-    for (int i = 0; i < nPanels; i++)
-    {
-        if (m_lModalStack[i] == pPanel)
-        {
-            return i;
-        }
-    }
-    return -1;
-}
-
-// PC 0x0051CC70
-int CGuiManager::GetPosInPanelList(CGuiPanel* pPanel)
-{
-    int nPanels = m_lPanels.num;
-
-    for (int i = 0; i < nPanels; i++)
-    {
-        if (m_lPanels[i] != NULL && m_lPanels[i] == pPanel)
-        {
-            return i;
-        }
-    }
-    return -1;
-}
-
 // PC 0x0051D6E0
 void CGuiManager::AddPanel(CGuiPanel* pPanel, int nFlags, BOOL bPlaySound)
 {
@@ -1118,6 +1077,36 @@ void CGuiManager::AddPanel(CGuiPanel* pPanel, int nFlags, BOOL bPlaySound)
         pPanel->OnPanelAdded();
         DetermineNeedToDraw();
     }
+}
+
+// PC 0x0051CC10
+int CGuiManager::GetPosInModalStack(CGuiPanel* pPanel)
+{
+    int nPanels = m_lModalStack.num;
+
+    for (int i = 0; i < nPanels; i++)
+    {
+        if (m_lModalStack[i] == pPanel)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// PC 0x0051CC70
+int CGuiManager::GetPosInPanelList(CGuiPanel* pPanel)
+{
+    int nPanels = m_lPanels.num;
+
+    for (int i = 0; i < nPanels; i++)
+    {
+        if (m_lPanels[i] != NULL && m_lPanels[i] == pPanel)
+        {
+            return i;
+        }
+    }
+    return -1;
 }
 
 BOOL CGuiManager::PanelExists(CGuiPanel* pPanel)
@@ -1194,38 +1183,49 @@ int CGuiManager::LoadGuiSounds()
     return 1;
 }
 
-// PC 0x0051CD00
-BOOL CGuiManager::HitCheckMouse(int nX, int nY, CGuiPanel** ppPanel)
-{
-    CGuiPanel* pPanel = NULL;
-    int nTop;
-    if (m_lModalStack.num != 0 && m_lModalStack[nTop = m_lModalStack.num - 1]->GetVisible())
-    {
-        CGuiObject* pObject = m_lModalStack[nTop]->HitCheckMouse(nX, nY);
-        pPanel = pObject ? pObject->AsCGuiPanel() : NULL;
-    }
-    else
-    {
-        for (int i = m_lPanels.num - 1; i >= 0; i--)
-        {
-            if (m_lPanels[i]->GetVisible())
-            {
-                CGuiObject* pObject = m_lPanels[i]->HitCheckMouse(nX, nY);
-                pPanel = pObject ? pObject->AsCGuiPanel() : NULL;
-                if (pPanel)
-                {
-                    break;
-                }
-            }
-        }
-    }
-    if (ppPanel)
-    {
-        *ppPanel = pPanel;
-    }
-    return pPanel != NULL;
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -1714,6 +1714,38 @@ void CGuiManager::HandleInputEvent(const CActionTrigger* pTrigger)
     }
 }
 
+// PC 0x0051CD00
+BOOL CGuiManager::HitCheckMouse(int nX, int nY, CGuiPanel** ppPanel)
+{
+    CGuiPanel* pPanel = NULL;
+    int nTop;
+    if (m_lModalStack.num != 0 && m_lModalStack[nTop = m_lModalStack.num - 1]->GetVisible())
+    {
+        CGuiObject* pObject = m_lModalStack[nTop]->HitCheckMouse(nX, nY);
+        pPanel = pObject ? pObject->AsCGuiPanel() : NULL;
+    }
+    else
+    {
+        for (int i = m_lPanels.num - 1; i >= 0; i--)
+        {
+            if (m_lPanels[i]->GetVisible())
+            {
+                CGuiObject* pObject = m_lPanels[i]->HitCheckMouse(nX, nY);
+                pPanel = pObject ? pObject->AsCGuiPanel() : NULL;
+                if (pPanel)
+                {
+                    break;
+                }
+            }
+        }
+    }
+    if (ppPanel)
+    {
+        *ppPanel = pPanel;
+    }
+    return pPanel != NULL;
+}
+
 // PC 0x0051CE40
 void CGuiManager::DetermineNeedToDraw()
 {
@@ -1724,38 +1756,6 @@ void CGuiManager::DetermineNeedToDraw()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -2298,6 +2298,26 @@ void CGuiManager::Draw(float fElapsed)
     if (m_MouseInfo.m_pCursor != NULL && m_MouseInfo.GetCursor())
     {
         m_MouseInfo.m_pCursor->Draw(fElapsed);
+    }
+    AurGUIStopLayer();
+}
+
+// PC 0x0051BF30
+void CGuiManager::DrawPCBG(float fElapsed)
+{
+    AurGUIStartLayer();
+    if (AurGUISetupViewport(0, 0, m_nScreenWidth, m_nScreenHeight, Vector(0.0f, 0.0f, 0.0f), 0, 1.0f))
+    {
+        if (m_pFullScreenBG == NULL)
+        {
+            m_pFullScreenBG = new CGuiLabel;
+            m_pFullScreenBG->Initialize(CGuiExtent(0, 0, m_nScreenWidth, m_nScreenHeight),
+                                        CGuiTextParams(),
+                                        CGuiBorderParams(CResRef(), CResRef(), "800x600back", GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0));
+        }
+        m_pFullScreenBG->m_cBorder.m_cParams.SetFillImage(m_sFullScreenBG);
+        m_pFullScreenBG->Draw(fElapsed);
+        AurGUICloseViewport();
     }
     AurGUIStopLayer();
 }

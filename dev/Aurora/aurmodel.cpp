@@ -133,38 +133,6 @@ MaxFace_PostProcess::~MaxFace_PostProcess()
     m_nSurfaceType = 0;
 }
 
-Part* FindPart(Part* pPart, char* sName);
-static int FindGobIdx(char* sName);
-Gob* FindGob(char* sName);
-void PartSetFog(Part* pPart, bool bFog);
-int PartSetCanDownSample(Part* pPart, char bCanDownSample);
-bool IsPunchThroughBlendMode(int nSourceBlend, int nDestBlend);
-
-enum
-{
-    ATTACH_NORMAL = 0,
-    ATTACH_TRANSLATE = 1,
-    ATTACH_ROTATE = 2,
-    ATTACH_NO_ORIENTATION = 3
-};
-void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled);
-Model* FindModel(char* sName);
-void ChangePartTexturePrefix(Part* pPart, void* pData);
-bool TreeHasGeometry(Part* pPart);
-char TreeSetGeometryFlags(Part* pPart);
-void CreateReferenceObjects(Gob* pGob, Part* pPart);
-CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
-Model* LoadModel(FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
-void InsertModel(Model* pModel);
-void RemoveModel(Model* pModel);
-void UpdateAnimFootprint(MdlNodeAnim* pNode, int nSign);
-
-// The folded twin of MdlNode::InternalDestructor above
-void MdlNodeAnim::InternalDestructor()
-{
-    MdlNode::InternalDestructor();
-}
-
 // PC 0x0059CEB0
 MaxFace_PostProcess& MaxFace_PostProcess::operator=(const MaxFace_PostProcess& other)
 {
@@ -228,14 +196,26 @@ void Gob::AnimateExternal(float fTimeStep)
     }
 }
 
-void PostProcessGob(Gob* pGob);
-void PostProcessPartTree(Part* pPart, Gob* pGob, bool bStatic);
-Part* CreateInstanceTreeR(MdlNode* pNode);
-Part* CreateInstanceTree(MdlNode* pNode);
-void MakeInlinePartList(Part* pPart, List<Part*>& lstParts);
-void GetAllNamedTextures(Part* pPart, List<CAurTexture*>& lTextures, char* sName);
-void MakeInlineNodeList(MdlNode* pNode, List<MdlNode*>& lstNodes);
-void MaxTreeDestructor(void* pTree);
+Part* FindPart(Part* pPart, char* sName);
+static int FindGobIdx(char* sName);
+Gob* FindGob(char* sName);
+void PartSetFog(Part* pPart, bool bFog);
+int PartSetCanDownSample(Part* pPart, char bCanDownSample);
+bool IsPunchThroughBlendMode(int nSourceBlend, int nDestBlend);
+
+enum
+{
+    ATTACH_NORMAL = 0,
+    ATTACH_TRANSLATE = 1,
+    ATTACH_ROTATE = 2,
+    ATTACH_NO_ORIENTATION = 3
+};
+void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled);
+Model* FindModel(char* sName);
+void ChangePartTexturePrefix(Part* pPart, void* pData);
+bool TreeHasGeometry(Part* pPart);
+char TreeSetGeometryFlags(Part* pPart);
+void CreateReferenceObjects(Gob* pGob, Part* pPart);
 
 char* message(char* sCommand)
 {
@@ -260,19 +240,25 @@ char* message(char* sCommand)
     return "OK";
 }
 
+CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
+Model* LoadModel(FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
+void InsertModel(Model* pModel);
+void RemoveModel(Model* pModel);
+void UpdateAnimFootprint(MdlNodeAnim* pNode, int nSign);
+
+void PostProcessGob(Gob* pGob);
+void PostProcessPartTree(Part* pPart, Gob* pGob, bool bStatic);
+Part* CreateInstanceTreeR(MdlNode* pNode);
+Part* CreateInstanceTree(MdlNode* pNode);
+void MakeInlinePartList(Part* pPart, List<Part*>& lstParts);
+void GetAllNamedTextures(Part* pPart, List<CAurTexture*>& lTextures, char* sName);
+void MakeInlineNodeList(MdlNode* pNode, List<MdlNode*>& lstNodes);
+void MaxTreeDestructor(void* pTree);
+
 // PC 0x005B36D0
 void MaxTreeDestructor(void* pTree)
 {
     ((MaxTree*)pTree)->InternalDestructor();
-}
-
-// Dead code: not in the PC executable
-void MaxTree::InternalDestructor()
-{
-    if (m_pRootNode != NULL)
-    {
-        m_pRootNode->DestructorDispatch();
-    }
 }
 
 void MaxTreeParseField(void* pTree, char* szField);
@@ -394,6 +380,15 @@ void MaxTree::FreeTheFreeList()
         m_lFreeTokens[j] = D3DRender::INVALID_POOL;
     }
     m_lFreeTokens.SetSize(0);
+}
+
+// Dead code: not in the PC executable
+void MaxTree::InternalDestructor()
+{
+    if (m_pRootNode != NULL)
+    {
+        m_pRootNode->DestructorDispatch();
+    }
 }
 
 // PC 0x005A2720
@@ -561,6 +556,12 @@ void MdlNode::AddToFreeList(MdlNode* pNode)
 void MdlNode::AddToFreeTokenList(unsigned long nPool)
 {
     m_pModel->m_lFreeTokens.Add(nPool);
+}
+
+// The folded twin of MdlNode::InternalDestructor above
+void MdlNodeAnim::InternalDestructor()
+{
+    MdlNode::InternalDestructor();
 }
 
 // PC 0x005B3800
@@ -1489,33 +1490,6 @@ MdlNodeCloth::~MdlNodeCloth()
     delete[] m_pVertexPositions;
 }
 
-// PC 0x005A2D40
-void MdlNodeCloth::GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset)
-{
-    if (m_bReserved1A0)
-    {
-        unsigned long nBuffer;
-        int nSize = m_nVertexCount * m_pVertexData->m_anStride[0];
-        nBuffer = D3DRender::RequestPool(0, nSize, 0x42, 0, &nBuffer);
-        int nSourceOffset = m_pVertexData->m_anOffset[0];
-        int nSourceSize = m_nVertexCount * m_pVertexData->m_anStride[0];
-        unsigned long nSourcePool = m_pModel->AsModel()->m_pnVertexPools[1];
-        void* pSource = D3DRender::LockPool(nSourcePool, nSourceOffset, nSourceSize, 0x10);
-        void* pDest = D3DRender::LockPool(nBuffer, 0, 0, 0);
-        memcpy(pDest, pSource, m_nVertexCount * m_pVertexData->m_anStride[0]);
-        D3DRender::UnlockPool(m_pModel->AsModel()->m_pnVertexPools[1]);
-        D3DRender::UnlockPool(nBuffer);
-        *pnBuffer = nBuffer;
-        *pnOffset = 0;
-    }
-    else
-    {
-        m_bReserved1A0 = 1;
-        *pnBuffer = m_pModel->AsModel()->m_pnVertexPools[1];
-        *pnOffset = m_pVertexData->m_anOffset[0];
-    }
-}
-
 // PC 0x005B2350
 PartCloth::PartCloth(MdlNode* pNode)
     : PartTriMesh(pNode)
@@ -1857,6 +1831,33 @@ Part* MdlNodeAABB::InternalCreateInstance()
     Part* pPart = new PartAABB(this);
     pPart->ResetDefaultValues();
     return pPart;
+}
+
+// PC 0x005A2D40
+void MdlNodeCloth::GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset)
+{
+    if (m_bReserved1A0)
+    {
+        unsigned long nBuffer;
+        int nSize = m_nVertexCount * m_pVertexData->m_anStride[0];
+        nBuffer = D3DRender::RequestPool(0, nSize, 0x42, 0, &nBuffer);
+        int nSourceOffset = m_pVertexData->m_anOffset[0];
+        int nSourceSize = m_nVertexCount * m_pVertexData->m_anStride[0];
+        unsigned long nSourcePool = m_pModel->AsModel()->m_pnVertexPools[1];
+        void* pSource = D3DRender::LockPool(nSourcePool, nSourceOffset, nSourceSize, 0x10);
+        void* pDest = D3DRender::LockPool(nBuffer, 0, 0, 0);
+        memcpy(pDest, pSource, m_nVertexCount * m_pVertexData->m_anStride[0]);
+        D3DRender::UnlockPool(m_pModel->AsModel()->m_pnVertexPools[1]);
+        D3DRender::UnlockPool(nBuffer);
+        *pnBuffer = nBuffer;
+        *pnOffset = 0;
+    }
+    else
+    {
+        m_bReserved1A0 = 1;
+        *pnBuffer = m_pModel->AsModel()->m_pnVertexPools[1];
+        *pnOffset = m_pVertexData->m_anOffset[0];
+    }
 }
 
 // PC 0x005B2940
@@ -4737,14 +4738,6 @@ void PostProcessGob(Gob* pGob)
     }
 }
 
-// PC 0x005B3460
-Part* MdlNodeDanglyBone::InternalCreateInstance()
-{
-    Part* pPart = new PartDanglyBone(this);
-    pPart->ResetDefaultValues();
-    return pPart;
-}
-
 // PC 0x005B61B0
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile)
 {
@@ -5199,6 +5192,14 @@ void MdlNodeDanglyBone::InternalPostProcess(int nPass, MdlNode* pRoot)
 // PC 0x005B4DD0
 MdlNodeDanglyBone::~MdlNodeDanglyBone()
 {
+}
+
+// PC 0x005B3460
+Part* MdlNodeDanglyBone::InternalCreateInstance()
+{
+    Part* pPart = new PartDanglyBone(this);
+    pPart->ResetDefaultValues();
+    return pPart;
 }
 
 // PC 0x005B09F0

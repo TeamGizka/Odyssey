@@ -222,20 +222,6 @@ void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 void GetClearColor(float* pfColor)
 {
@@ -321,6 +307,20 @@ void CPanelLoadingScreen::IncrementStep()
     if (this != NULL)
     {
         SetCurrentStep(m_pbProgress.m_nCurValue + 1);
+    }
+}
+
+// PC 0x0055A8C0
+void CPanelLoadingScreen::SetScreenIndex(int nScreenIndex)
+{
+    C2DA* pLoading = GetLoading2DA();
+    if (pLoading != NULL)
+    {
+        CExoString sImage;
+        pLoading->GetCExoStringEntry(nScreenIndex, LOADSCREEN_IMAGE, &sImage);
+        SetBackground(sImage);
+        m_nScreenIndex = nScreenIndex;
+        delete pLoading;
     }
 }
 
@@ -759,20 +759,6 @@ void CPanelLoadingScreen::UpdateThreadedMovie(float fElapsed)
 
 void CPanelLoadingScreen::StartThreadedMovie()
 {
-}
-
-// PC 0x0055A8C0
-void CPanelLoadingScreen::SetScreenIndex(int nScreenIndex)
-{
-    C2DA* pLoading = GetLoading2DA();
-    if (pLoading != NULL)
-    {
-        CExoString sImage;
-        pLoading->GetCExoStringEntry(nScreenIndex, LOADSCREEN_IMAGE, &sImage);
-        SetBackground(sImage);
-        m_nScreenIndex = nScreenIndex;
-        delete pLoading;
-    }
 }
 
 // PC 0x0055B990

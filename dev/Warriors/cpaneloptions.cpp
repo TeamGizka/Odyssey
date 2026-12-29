@@ -925,18 +925,6 @@ void CPanelOptionsAudio::OnCancelButton(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x005736D0
-void CPanelOptionsAudio::OnSaveAndExit(CGuiControl* pControl, long nParam)
-{
-    WriteOptions();
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_AUDIO);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
-    }
-}
-
 const unsigned int CPanelOptionsAudio::aButtonStrRefDescriptions[NUM_AUDIO_OPTIONS] =
 {
     139, 140, 141, 142, 130051
@@ -1055,6 +1043,18 @@ void CPanelOptionsAudio::OnListDown(CGuiControl* pControl, long nParam)
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -1846,6 +1846,18 @@ void CPanelOptionsAudio::ConfirmSaveChanges()
     }
 }
 
+// PC 0x005736D0
+void CPanelOptionsAudio::OnSaveAndExit(CGuiControl* pControl, long nParam)
+{
+    WriteOptions();
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_AUDIO);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+    }
+}
+
 const unsigned int CPanelOptionsVideo::aButtonStrRefLabels[NUM_VIDEO_OPTIONS] =
 {
     166
@@ -2046,28 +2058,6 @@ void CPanelOptionsVideo::Draw(float fElapsed)
     CheckScreenScroll();
 }
 
-// PC 0x00573750
-void CPanelOptionsVideo::OnBackButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
-        ConfirmSaveChanges();
-    }
-}
-
-// PC 0x00573780
-void CPanelOptionsVideo::OnSaveAndExit(CGuiControl* pControl, long nParam)
-{
-    WriteOptions();
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_VIDEO);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CUSTOM_VIDEO, 0);
-    }
-}
-
 // PC 0x00571340
 void CPanelOptionsVideo::OnDefault(CGuiControl* pControl, long nParam)
 {
@@ -2080,6 +2070,16 @@ void CPanelOptionsVideo::OnDefault(CGuiControl* pControl, long nParam)
 void CPanelOptionsVideo::OnScrollVal(CGuiControl* pControl, long nParam)
 {
     AdjustSlider(0, &m_sldBright);
+}
+
+// PC 0x00573750
+void CPanelOptionsVideo::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
+        ConfirmSaveChanges();
+    }
 }
 
 //
@@ -2487,6 +2487,18 @@ void CPanelOptionsVideo::ConfirmSaveChanges()
     }
 }
 
+// PC 0x00573780
+void CPanelOptionsVideo::OnSaveAndExit(CGuiControl* pControl, long nParam)
+{
+    WriteOptions();
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_VIDEO);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CUSTOM_VIDEO, 0);
+    }
+}
+
 // PC 0x0056F6B0
 void CPanelOptionsVideo::OnExitNoSave(CGuiControl* pControl, long nParam)
 {
@@ -2626,18 +2638,6 @@ void CPanelOptionsVideo::WriteOptions()
     SettingsSerializer::WriteSetting("Render", "Brightness", (int)(fMax - fValue), false);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -3106,86 +3106,6 @@ CPanelOptionsDifficulty::CPanelOptionsDifficulty(CManagerWarriors* pManager)
     m_lbLabels.SetSelectedControl(0, FALSE);
 }
 
-// PC 0x005737E0
-void CPanelOptionsDifficulty::OnBackButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
-        ConfirmSaveChanges();
-    }
-}
-
-// PC 0x00573810
-void CPanelOptionsDifficulty::OnSaveAndExit(CGuiControl* pControl, long nParam)
-{
-    WriteOptions();
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_DIFFICULTY);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
-    }
-    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
-    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-}
-
-// PC 0x00573890
-void CPanelOptionsDifficulty::OnOkButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (!g_pAppBase->m_bJadeMasterMode || m_bDebugJadeMaster)
-        {
-            if (m_btnAccept.m_cText.m_cParams.m_fAlpha < 1.0f)
-            {
-                if (g_pAppBase->m_bJadeMasterSaveExists)
-                {
-                    ShowMessage(130285);
-                }
-                else
-                {
-                    ShowMessage(130286);
-                }
-            }
-            else if (m_bDifficultyLocked)
-            {
-                if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState())
-                {
-                    ShowMessage(28046);
-                }
-                else
-                {
-                    ShowMessage(28047);
-                }
-            }
-            else
-            {
-                OnSaveAndExit(pControl, nParam);
-            }
-        }
-        else
-        {
-            ShowMessage(STRREF_JADE_MASTER_ACTIVE);
-        }
-    }
-}
-
-// PC 0x0056F9E0
-void CPanelOptionsDifficulty::OnExitNoSave(CGuiControl* pControl, long nParam)
-{
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_DIFFICULTY);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
-    }
-    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
-    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-}
-
 // PC 0x005719C0
 void CPanelOptionsDifficulty::AdjustSlider(int nAmount, CGuiControl* pControl)
 {
@@ -3266,6 +3186,86 @@ void CPanelOptionsDifficulty::AdjustSlider(int nAmount, CGuiControl* pControl)
                     }
                 }
             }
+        }
+    }
+}
+
+// PC 0x005737E0
+void CPanelOptionsDifficulty::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
+        ConfirmSaveChanges();
+    }
+}
+
+// PC 0x0056F9E0
+void CPanelOptionsDifficulty::OnExitNoSave(CGuiControl* pControl, long nParam)
+{
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_DIFFICULTY);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+    }
+    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
+    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+}
+
+// PC 0x00573810
+void CPanelOptionsDifficulty::OnSaveAndExit(CGuiControl* pControl, long nParam)
+{
+    WriteOptions();
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_DIFFICULTY);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+    }
+    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
+    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+}
+
+// PC 0x00573890
+void CPanelOptionsDifficulty::OnOkButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (!g_pAppBase->m_bJadeMasterMode || m_bDebugJadeMaster)
+        {
+            if (m_btnAccept.m_cText.m_cParams.m_fAlpha < 1.0f)
+            {
+                if (g_pAppBase->m_bJadeMasterSaveExists)
+                {
+                    ShowMessage(130285);
+                }
+                else
+                {
+                    ShowMessage(130286);
+                }
+            }
+            else if (m_bDifficultyLocked)
+            {
+                if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState())
+                {
+                    ShowMessage(28046);
+                }
+                else
+                {
+                    ShowMessage(28047);
+                }
+            }
+            else
+            {
+                OnSaveAndExit(pControl, nParam);
+            }
+        }
+        else
+        {
+            ShowMessage(STRREF_JADE_MASTER_ACTIVE);
         }
     }
 }
@@ -4095,16 +4095,6 @@ CPanelOptionsFeedback::CPanelOptionsFeedback(CManagerWarriors* pManager)
     m_lbLabels.SetSelectedControl(0, FALSE);
 }
 
-// PC 0x00573960
-void CPanelOptionsFeedback::OnBackButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
-        ConfirmSaveChanges();
-    }
-}
-
 // PC 0x00575620
 void CPanelOptionsFeedback::OnSelectButton(CGuiControl* pControl, long nParam)
 {
@@ -4115,19 +4105,14 @@ void CPanelOptionsFeedback::OnSelectButton(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00573990
-void CPanelOptionsFeedback::OnSaveAndExit(CGuiControl* pControl, long nParam)
+// PC 0x00573960
+void CPanelOptionsFeedback::OnBackButton(CGuiControl* pControl, long nParam)
 {
-    WriteOptions();
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_FEEDBACK);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
+        ConfirmSaveChanges();
     }
-    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
-    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
 }
 
 // PC 0x0056FAA0
@@ -4175,6 +4160,21 @@ void CPanelOptionsFeedback::ModSubtitleText(int nAmount)
 // PC 0x0056FB70
 void CPanelOptionsFeedback::OnExitNoSave(CGuiControl* pControl, long nParam)
 {
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_FEEDBACK);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+    }
+    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
+    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+}
+
+// PC 0x00573990
+void CPanelOptionsFeedback::OnSaveAndExit(CGuiControl* pControl, long nParam)
+{
+    WriteOptions();
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_FEEDBACK);
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
     if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
@@ -5196,117 +5196,117 @@ const unsigned int CPanelOptionsControl::aButtonStrRefLabels[NUM_CONTROL_OPTIONS
     130147, 130148, 130149, 130150, 130151
 };
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+const unsigned int CPanelOptionsControl::aButtonStrRefDescriptions[NUM_CONTROL_OPTIONS] =
+{
+    130152, 130153, 130154, 130155, 130156
+};
+
+// PC 0x00573A10
+CPanelOptionsControl::CPanelOptionsControl(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    CGuiExtent cToggleExtent;
+    CGuiExtent cLabelExtent;
+    m_cInputSettings = g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings;
+    CExoArrayList<CGuiControl*> lToggles;
+    CExoArrayList<CGuiControl*> lLabels;
+
+    StartLoadFromLayout("lti_opt_cont");
+    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelOptionsControl::OnBackButton);
+    AddEvent(GUIEVENT_CANCEL, this, (PFNGUIEVENT)&CPanelOptionsControl::OnBackButton);
+    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelOptionsControl::OnBackButton);
+    AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelOptionsControl::OnUp);
+    AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelOptionsControl::OnDown);
+    AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnLeft);
+    AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnRight);
+    InitControl(m_lblTitle, "TitleLabel", TRUE);
+    InitControl(m_lbToggle, "ListBoxToggle", TRUE);
+    InitControl(m_lbLabels, "ListBoxLabels", TRUE);
+    InitControl(m_lblDescription, "LabelDesc", TRUE);
+    InitControl(m_lblArrowLeft, "ArrowLeft", TRUE);
+    m_lblArrowLeft.SetMouseClicks(TRUE);
+    m_lblArrowLeft.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnLeft);
+    m_lblArrowLeft.SetEnabledFlag(FALSE);
+    InitControl(m_lblArrowRight, "ArrowRight", TRUE);
+    m_lblArrowRight.SetMouseClicks(TRUE);
+    m_lblArrowRight.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnRight);
+    m_lblArrowRight.SetEnabledFlag(FALSE);
+    InitControl(m_btnCancel, "ButtonCancel", TRUE);
+    m_btnCancel.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnBackButton);
+    m_btnCancel.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsControl::OnBackButton);
+    m_btnCancel.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsControl::OnControlSelect);
+    InitControl(m_btnAccept, "ButtonAccept", TRUE);
+    m_btnAccept.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnOkButton);
+    m_btnAccept.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsControl::OnOkButton);
+    m_btnAccept.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsControl::OnControlSelect);
+    InitControl(m_btnDefault, "ButtonDefault", TRUE);
+    m_btnDefault.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnDefault);
+    m_btnDefault.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsControl::OnDefault);
+    m_btnDefault.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsControl::OnControlSelect);
+    InitControl(m_btnCont, "ButtonCont", TRUE);
+    m_btnCont.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnContScreen);
+    m_btnCont.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsControl::OnContScreen);
+    m_btnCont.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsControl::OnControlSelect);
+    InitControl(m_btnKBMS, "ButtonKBMS", TRUE);
+    m_btnKBMS.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnKBMSScreen);
+    m_btnKBMS.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsControl::OnKBMSScreen);
+    m_btnKBMS.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsControl::OnControlSelect);
+    SetActiveControl(&m_lbLabels, FALSE);
+
+    cLabelExtent = m_lbLabels.m_cItemExtent;
+    CGuiControl* pLabelProto = m_lbLabels.GetProtoItem();
+    cToggleExtent = m_lbToggle.m_cItemExtent;
+    CGuiControl* pToggleProto = m_lbToggle.GetProtoItem();
+    int nPadding = m_lbToggle.m_nPadding;
+    unsigned int nOptions = NUM_CONTROL_OPTIONS;
+    lLabels.SetSize(nOptions);
+    lToggles.SetSize(nOptions);
+
+    for (unsigned int nIndex = 0; nIndex < nOptions; nIndex++)
+    {
+        CGuiLabelHilight* pLabel = new CGuiLabelHilight();
+        pLabel->Initialize(cLabelExtent, (CGuiLabelHilight*)pLabelProto);
+        STR_RES strRes;
+        g_pExoBase->m_pTlkTable->Fetch(g_aInputOptions[nIndex].m_nStrRef, strRes, 0, FALSE, TRUE);
+        pLabel->m_cText.m_cParams.SetText(strRes.m_sString.CStr());
+        cLabelExtent.m_nHeight = 25;
+        pLabel->SetExtent(cLabelExtent);
+        pLabel->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsControl::OnControlSelect);
+        pLabel->m_cText.SetAlignment((pLabel->m_cText.m_cParams.m_nAlignment & CGuiImageParams::ALIGNMENT_HORIZONTAL) | CGuiImageParams::ALIGNMENT_VCENTER);
+        lLabels[nIndex] = pLabel;
+        if (nIndex < (unsigned int)lToggles.num)
+        {
+            CGuiLabel* pToggle = new CGuiLabel();
+            pToggle->Initialize(cToggleExtent, (CGuiLabel*)pToggleProto);
+            char sText[128];
+            memset(sText, 0, sizeof(sText));
+            GetOptionText(nIndex, sText);
+            pToggle->m_cText.m_cParams.SetText(sText);
+            cToggleExtent.m_nHeight = cLabelExtent.m_nHeight - nPadding;
+            pToggle->SetExtent(cToggleExtent);
+            pToggle->SetHilightOnOver(TRUE);
+            pToggle->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsControl::OnControlSelect);
+            lToggles[nIndex] = pToggle;
+        }
+    }
+    StopLoadFromLayout();
+    m_lbLabels.AddControls(lLabels, TRUE, FALSE, FALSE, TRUE);
+    m_lbToggle.AddControls(lToggles, TRUE, FALSE, FALSE, TRUE);
+    cLabelExtent.m_nLeft = cToggleExtent.m_nLeft;
+    cLabelExtent.m_nTop = cToggleExtent.m_nTop + cToggleExtent.m_nHeight + nPadding + 30;
+    cLabelExtent.m_nWidth = cToggleExtent.m_nWidth;
+    m_lbLabels.SetSelectedControl(0, FALSE);
+    SetActiveControl(&m_lbLabels, FALSE);
+    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
+    pHelpBar->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+}
+
+// PC 0x0055D6B0
+void CPanelOptionsControl::Draw(float fElapsed)
+{
+    CGuiPanel::Draw(fElapsed);
+}
+
 //
 //
 //
@@ -6095,111 +6095,6 @@ void CPanelOptionsControl::ConfirmSaveChanges()
     }
 }
 
-const unsigned int CPanelOptionsControl::aButtonStrRefDescriptions[NUM_CONTROL_OPTIONS] =
-{
-    130152, 130153, 130154, 130155, 130156
-};
-
-// PC 0x00573A10
-CPanelOptionsControl::CPanelOptionsControl(CManagerWarriors* pManager)
-    : CGuiPanel(pManager)
-{
-    CGuiExtent cToggleExtent;
-    CGuiExtent cLabelExtent;
-    m_cInputSettings = g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings;
-    CExoArrayList<CGuiControl*> lToggles;
-    CExoArrayList<CGuiControl*> lLabels;
-
-    StartLoadFromLayout("lti_opt_cont");
-    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelOptionsControl::OnBackButton);
-    AddEvent(GUIEVENT_CANCEL, this, (PFNGUIEVENT)&CPanelOptionsControl::OnBackButton);
-    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelOptionsControl::OnBackButton);
-    AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelOptionsControl::OnUp);
-    AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelOptionsControl::OnDown);
-    AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnLeft);
-    AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnRight);
-    InitControl(m_lblTitle, "TitleLabel", TRUE);
-    InitControl(m_lbToggle, "ListBoxToggle", TRUE);
-    InitControl(m_lbLabels, "ListBoxLabels", TRUE);
-    InitControl(m_lblDescription, "LabelDesc", TRUE);
-    InitControl(m_lblArrowLeft, "ArrowLeft", TRUE);
-    m_lblArrowLeft.SetMouseClicks(TRUE);
-    m_lblArrowLeft.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnLeft);
-    m_lblArrowLeft.SetEnabledFlag(FALSE);
-    InitControl(m_lblArrowRight, "ArrowRight", TRUE);
-    m_lblArrowRight.SetMouseClicks(TRUE);
-    m_lblArrowRight.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnRight);
-    m_lblArrowRight.SetEnabledFlag(FALSE);
-    InitControl(m_btnCancel, "ButtonCancel", TRUE);
-    m_btnCancel.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnBackButton);
-    m_btnCancel.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsControl::OnBackButton);
-    m_btnCancel.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsControl::OnControlSelect);
-    InitControl(m_btnAccept, "ButtonAccept", TRUE);
-    m_btnAccept.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnOkButton);
-    m_btnAccept.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsControl::OnOkButton);
-    m_btnAccept.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsControl::OnControlSelect);
-    InitControl(m_btnDefault, "ButtonDefault", TRUE);
-    m_btnDefault.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnDefault);
-    m_btnDefault.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsControl::OnDefault);
-    m_btnDefault.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsControl::OnControlSelect);
-    InitControl(m_btnCont, "ButtonCont", TRUE);
-    m_btnCont.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnContScreen);
-    m_btnCont.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsControl::OnContScreen);
-    m_btnCont.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsControl::OnControlSelect);
-    InitControl(m_btnKBMS, "ButtonKBMS", TRUE);
-    m_btnKBMS.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnKBMSScreen);
-    m_btnKBMS.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsControl::OnKBMSScreen);
-    m_btnKBMS.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsControl::OnControlSelect);
-    SetActiveControl(&m_lbLabels, FALSE);
-
-    cLabelExtent = m_lbLabels.m_cItemExtent;
-    CGuiControl* pLabelProto = m_lbLabels.GetProtoItem();
-    cToggleExtent = m_lbToggle.m_cItemExtent;
-    CGuiControl* pToggleProto = m_lbToggle.GetProtoItem();
-    int nPadding = m_lbToggle.m_nPadding;
-    unsigned int nOptions = NUM_CONTROL_OPTIONS;
-    lLabels.SetSize(nOptions);
-    lToggles.SetSize(nOptions);
-
-    for (unsigned int nIndex = 0; nIndex < nOptions; nIndex++)
-    {
-        CGuiLabelHilight* pLabel = new CGuiLabelHilight();
-        pLabel->Initialize(cLabelExtent, (CGuiLabelHilight*)pLabelProto);
-        STR_RES strRes;
-        g_pExoBase->m_pTlkTable->Fetch(g_aInputOptions[nIndex].m_nStrRef, strRes, 0, FALSE, TRUE);
-        pLabel->m_cText.m_cParams.SetText(strRes.m_sString.CStr());
-        cLabelExtent.m_nHeight = 25;
-        pLabel->SetExtent(cLabelExtent);
-        pLabel->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsControl::OnControlSelect);
-        pLabel->m_cText.SetAlignment((pLabel->m_cText.m_cParams.m_nAlignment & CGuiImageParams::ALIGNMENT_HORIZONTAL) | CGuiImageParams::ALIGNMENT_VCENTER);
-        lLabels[nIndex] = pLabel;
-        if (nIndex < (unsigned int)lToggles.num)
-        {
-            CGuiLabel* pToggle = new CGuiLabel();
-            pToggle->Initialize(cToggleExtent, (CGuiLabel*)pToggleProto);
-            char sText[128];
-            memset(sText, 0, sizeof(sText));
-            GetOptionText(nIndex, sText);
-            pToggle->m_cText.m_cParams.SetText(sText);
-            cToggleExtent.m_nHeight = cLabelExtent.m_nHeight - nPadding;
-            pToggle->SetExtent(cToggleExtent);
-            pToggle->SetHilightOnOver(TRUE);
-            pToggle->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsControl::OnControlSelect);
-            lToggles[nIndex] = pToggle;
-        }
-    }
-    StopLoadFromLayout();
-    m_lbLabels.AddControls(lLabels, TRUE, FALSE, FALSE, TRUE);
-    m_lbToggle.AddControls(lToggles, TRUE, FALSE, FALSE, TRUE);
-    cLabelExtent.m_nLeft = cToggleExtent.m_nLeft;
-    cLabelExtent.m_nTop = cToggleExtent.m_nTop + cToggleExtent.m_nHeight + nPadding + 30;
-    cLabelExtent.m_nWidth = cToggleExtent.m_nWidth;
-    m_lbLabels.SetSelectedControl(0, FALSE);
-    SetActiveControl(&m_lbLabels, FALSE);
-    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
-    pHelpBar->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-}
-
 // PC 0x005730B0
 void CPanelOptionsControl::OnBackButton(CGuiControl* pControl, long nParam)
 {
@@ -6513,11 +6408,5 @@ void CPanelOptionsControl::OnDown(CGuiControl* pControl, long nParam)
             SetActiveControl(&m_lbLabels, FALSE);
         }
     }
-}
-
-// PC 0x0055D6B0
-void CPanelOptionsControl::Draw(float fElapsed)
-{
-    CGuiPanel::Draw(fElapsed);
 }
 

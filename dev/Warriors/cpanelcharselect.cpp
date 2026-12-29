@@ -676,13 +676,6 @@ extern int Preorder;
 //
 //
 
-// PC 0x0053C8A0
-void CPanelCharacterSelect::SetExtent(const CGuiExtent& cExtent)
-{
-    CGuiPanel::SetExtent(cExtent);
-    PlaceModelView();
-}
-
 // PC 0x0053E560
 CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -814,6 +807,13 @@ void CPanelCharacterSelect::Draw(float fElapsed)
     {
         CGuiPanel::Draw(fElapsed);
     }
+}
+
+// PC 0x0053C8A0
+void CPanelCharacterSelect::SetExtent(const CGuiExtent& cExtent)
+{
+    CGuiPanel::SetExtent(cExtent);
+    PlaceModelView();
 }
 
 // PC 0x0053C380
@@ -983,12 +983,6 @@ void CPanelCharacterSelect::OnCustomizeButton(CGuiControl* pControl, long nParam
     }
 }
 
-// PC 0x0053DC20
-void CPanelCharacterSelect::OnHelp(CGuiControl* pControl, long nParam)
-{
-    SetDescription(PLAYER_HELP);
-}
-
 // PC 0x0053C6D0
 void CPanelCharacterSelect::OnRStickDown(CGuiControl* pControl, long nParam)
 {
@@ -1102,6 +1096,12 @@ void CPanelCharacterSelect::UpdateStats(int nDirection)
         }
     }
     SetToPlayer(nPlayer);
+}
+
+// PC 0x0053DC20
+void CPanelCharacterSelect::OnHelp(CGuiControl* pControl, long nParam)
+{
+    SetDescription(PLAYER_HELP);
 }
 
 // PC 0x0053DC30

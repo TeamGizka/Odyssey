@@ -614,23 +614,6 @@ void CAIMaster::SetOnClickDeadTime(unsigned long nTime)
     g_pAppBase->GetWorldTimer()->AddWorldTimes(0, nTime, nCalendarDay, nTimeOfDay, &m_nOnClickDeadCalendarDay, &m_nOnClickDeadTimeOfDay);
 }
 
-// Not in the PC executable: nothing outside this file calls it
-BOOL CAIMaster::EventPending(unsigned long nCalendarDay, unsigned long nTimeOfDay)
-{
-    if (m_lEvents.GetHeadPos() == NULL)
-    {
-        return FALSE;
-    }
-
-    CAIEventNode* pNode = (CAIEventNode*)m_lEvents.GetHead();
-    if (g_pAppBase->GetWorldTimer()->CompareWorldTimes(pNode->m_nCalendarDay, pNode->m_nTimeOfDay, nCalendarDay, nTimeOfDay) == -1)
-    {
-        return TRUE;
-    }
-
-    return FALSE;
-}
-
 // PC 0x004026A0
 void CAIMaster::UpdateState()
 {
@@ -741,6 +724,23 @@ void CAIMaster::UpdateState()
 
         nLevel--;
     }
+}
+
+// Not in the PC executable: nothing outside this file calls it
+BOOL CAIMaster::EventPending(unsigned long nCalendarDay, unsigned long nTimeOfDay)
+{
+    if (m_lEvents.GetHeadPos() == NULL)
+    {
+        return FALSE;
+    }
+
+    CAIEventNode* pNode = (CAIEventNode*)m_lEvents.GetHead();
+    if (g_pAppBase->GetWorldTimer()->CompareWorldTimes(pNode->m_nCalendarDay, pNode->m_nTimeOfDay, nCalendarDay, nTimeOfDay) == -1)
+    {
+        return TRUE;
+    }
+
+    return FALSE;
 }
 
 void CAIMaster::ClearEventQueue()

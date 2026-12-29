@@ -553,6 +553,16 @@ static CGuiExtent s_cHideMenuTitle(134, 159, 372, 93);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0056ADC0
 CPanelMenu::CPanelMenu(CManagerWarriors* pManager, BOOL bSkipIntro)
@@ -659,16 +669,6 @@ CPanelMenu::~CPanelMenu()
         g_pExoResMan->RemoveResourceImageFile(sImage);
     }
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_HELP_BAR);
-}
-
-// PC 0x005698B0
-void CPanelMenu::OnQuitCancel(CGuiControl* pControl, long nParam)
-{
-    if (nParam > 0)
-    {
-        CGuiPanel* pConfirmation = g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-        g_pAppBase->GetGuiManager()->DeletePanel(pConfirmation);
-    }
 }
 
 // PC 0x0056A570
@@ -903,6 +903,16 @@ void CPanelMenu::Exit(CGuiControl* pControl, long nParam)
         pConfirmation->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMenu::OnQuitConfirmation);
         pConfirmation->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelMenu::OnQuitConfirmation);
         pConfirmation->m_btnNo.AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelMenu::OnQuitCancel);
+    }
+}
+
+// PC 0x005698B0
+void CPanelMenu::OnQuitCancel(CGuiControl* pControl, long nParam)
+{
+    if (nParam > 0)
+    {
+        CGuiPanel* pConfirmation = g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->DeletePanel(pConfirmation);
     }
 }
 

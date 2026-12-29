@@ -23,16 +23,6 @@ CAttractMode::~CAttractMode()
 {
 }
 
-// PC 0x00412170
-CExoString CAttractMode::GetLoadMovie()
-{
-    if (m_sLoadMovie != NULL)
-    {
-        return m_sLoadMovie;
-    }
-    return "";
-}
-
 // PC 0x004121C0
 BOOL CAttractMode::BeginAttractMode()
 {
@@ -47,4 +37,14 @@ BOOL CAttractMode::BeginAttractMode()
     CGuiManager::m_MouseInfo.ShowMouseCursor();
     g_pAppBase->DeactivateAttractMode();
     return TRUE;
+}
+
+// PC 0x00412170
+CExoString CAttractMode::GetLoadMovie()
+{
+    if (m_sLoadMovie != NULL)
+    {
+        return m_sLoadMovie;
+    }
+    return "";
 }

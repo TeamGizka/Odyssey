@@ -1127,6 +1127,25 @@ void CStyleDescriptor::Release()
     }
 }
 
+// PC 0x0046DD90
+void CStyleDescriptor::ModifyResistanceBasedOnAppearance(int nAppearance)
+{
+    C2DA* pResistances = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLERESISTANCES);
+    int nRow = 0;
+    float fAmount;
+    BOOL bFound = g_pRules->Get2DArrays()->Get2DA(TWODA_APPEARANCE)->GetINTEntry(nAppearance, "ResistanceID", &nRow);
+    if (bFound && nRow >= 0)
+    {
+        for (int nColumn = 1; nColumn < pResistances->GetNumColumns(); nColumn++)
+        {
+            if (pResistances->GetFLOATEntry(nRow, nColumn, &fAmount) && fAmount != 0.0f)
+            {
+                ModStat(STYLESTAT_RESISTANCE + nColumn - 1, fAmount, TRUE);
+            }
+        }
+    }
+}
+
 // PC 0x0046D150
 float* CStyleDescriptor::GetStatRef(int nStat)
 {
@@ -1190,25 +1209,6 @@ float* CStyleDescriptor::GetStatRef(int nStat)
         }
     }
     return NULL;
-}
-
-// PC 0x0046DD90
-void CStyleDescriptor::ModifyResistanceBasedOnAppearance(int nAppearance)
-{
-    C2DA* pResistances = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLERESISTANCES);
-    int nRow = 0;
-    float fAmount;
-    BOOL bFound = g_pRules->Get2DArrays()->Get2DA(TWODA_APPEARANCE)->GetINTEntry(nAppearance, "ResistanceID", &nRow);
-    if (bFound && nRow >= 0)
-    {
-        for (int nColumn = 1; nColumn < pResistances->GetNumColumns(); nColumn++)
-        {
-            if (pResistances->GetFLOATEntry(nRow, nColumn, &fAmount) && fAmount != 0.0f)
-            {
-                ModStat(STYLESTAT_RESISTANCE + nColumn - 1, fAmount, TRUE);
-            }
-        }
-    }
 }
 
 // PC 0x0046DA30

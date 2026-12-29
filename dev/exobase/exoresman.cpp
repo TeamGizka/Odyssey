@@ -1335,33 +1335,6 @@ BOOL CExoResMan::RemoveFixedKeyTableFile(const CExoString& sFileName)
     return RemoveKeyTable(sFileName, TABLE_KEY);
 }
 
-// PC 0x00657AA0
-void CExoResMan::Dump(CRes* pRes, BOOL bFlag)
-{
-    if (pRes != NULL)
-    {
-        if (pRes->m_nDemands > 0)
-        {
-            pRes->m_nFlags |= 0x100;
-        }
-        else if ((pRes->m_nResId & 0xC0000000) == 0x40000000)
-        {
-            Free(pRes, FALSE);
-        }
-        else if (pRes->m_nFlags & 0x14)
-        {
-            if (pRes->m_pResource != NULL)
-            {
-                Free(pRes, TRUE);
-            }
-            else
-            {
-                Free(pRes, FALSE);
-            }
-        }
-    }
-}
-
 // PC 0x00656C80
 BOOL CExoResMan::RemoveResourceImageFile(const CExoString& sFileName)
 {
@@ -1399,6 +1372,33 @@ BOOL CExoResMan::RemoveResourceDirectory(const CExoString& sFileName)
     return RemoveKeyTable(sFileName, TABLE_DIRECTORY);
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -2045,12 +2045,12 @@ int CExoResMan::CancelRequest(CRes* pRes)
     }
 }
 
-BOOL CExoResMan::CleanDirectory(const CExoString& sPath, BOOL bRecurse,
-                                BOOL bRecurseClean)
-{
-    return WipeDirectory(sPath, TRUE, FALSE, bRecurseClean, bRecurse);
-}
-
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -2277,6 +2277,33 @@ void* CExoResMan::Demand(CRes* pRes)
     return pRes->m_pResource;
 }
 
+// PC 0x00657AA0
+void CExoResMan::Dump(CRes* pRes, BOOL bFlag)
+{
+    if (pRes != NULL)
+    {
+        if (pRes->m_nDemands > 0)
+        {
+            pRes->m_nFlags |= 0x100;
+        }
+        else if ((pRes->m_nResId & 0xC0000000) == 0x40000000)
+        {
+            Free(pRes, FALSE);
+        }
+        else if (pRes->m_nFlags & 0x14)
+        {
+            if (pRes->m_pResource != NULL)
+            {
+                Free(pRes, TRUE);
+            }
+            else
+            {
+                Free(pRes, FALSE);
+            }
+        }
+    }
+}
+
 // PC 0x00655510
 CExoKeyTable* CExoResMan::GetRimKeyTable(const CExoString& sFileName)
 {
@@ -2353,33 +2380,6 @@ int CExoResMan::ResourceImageFileExists(CExoString& sFileName)
     return GetResourceImageFileState(sFileName) == 3;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -2764,7 +2764,7 @@ void CExoResMan::FreeResourceData(CRes* pRes)
 }
 
 //
-//
+
 // PC 0x00655760
 BOOL CExoResMan::FreeChunk()
 {
@@ -4198,6 +4198,12 @@ BOOL CExoResMan::ReadRaw(CRes* pRes, int nSize, char* pBuffer)
     return nResult;
 }
 
+BOOL CExoResMan::CleanDirectory(const CExoString& sPath, BOOL bRecurse,
+                                BOOL bRecurseClean)
+{
+    return WipeDirectory(sPath, TRUE, FALSE, bRecurseClean, bRecurse);
+}
+
 // PC 0x00655F10
 BOOL CExoResMan::Request(CRes* pRes)
 {
@@ -4245,12 +4251,6 @@ BOOL CExoResMan::Request(CRes* pRes)
     return TRUE;
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //

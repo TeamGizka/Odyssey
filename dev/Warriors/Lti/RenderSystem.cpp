@@ -36,10 +36,254 @@ HWND ApplicationWindow;
 extern float g_ScrXScale;
 extern float g_ScrYScale;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00596C60
 BYTE DisplayMode::bpp(D3DFORMAT eFormat)
 {
     return rgb_bpp(eFormat) + alpha_bpp(eFormat);
+}
+
+// PC 0x00597B00
+HRESULT RenderSystem::Init(HWND hWindow)
+{
+    ApplicationWindow = hWindow;
+    if (lpD3D == NULL)
+    {
+        lpD3D = Direct3DCreate9(D3D_SDK_VERSION);
+        if (lpD3D == NULL)
+            return E_FAIL;
+    }
+    device_count = lpD3D->GetAdapterCount();
+    for (UINT i = 0; i < device_count; i++)
+    {
+        RenderDevice* pDevice = new RenderDevice(i);
+        pDevice->InsertTail(&devices);
+    }
+    r_settings.Load();
+    ApplySettings(NULL);
+    Dx9State::ApplyDefaults();
+    Dx9State::SetRenderState(D3DRS_MULTISAMPLEANTIALIAS, r_settings.m_nAntiAliasing != 0);
+    return D3D_OK;
+}
+
+// PC 0x00597600
+int RenderSystem::Shutdown()
+{
+    if (pCurDev)
+    {
+        pCurDev->Shutdown(true);
+        pCurDev = NULL;
+        iCurDev = NO_ADAPTER;
+    }
+    while (devices)
+        delete devices;
+    device_count = 0;
+    if (lpD3D)
+    {
+        lpD3D->Release();
+        lpD3D = NULL;
+    }
+    return 0;
+}
+
+// PC 0x00597680
+HRESULT RenderSystem::ApplySettings(RenderSettings* pSettings)
+{
+    bool bReset = false;
+    if (pSettings == NULL)
+        pSettings = &r_settings;
+    else
+        r_settings = *pSettings;
+    if (pSettings->m_nAdapter >= device_count)
+    {
+        Log("RenderSystem.ApplySettings: Adapter from settings not found, using default!\n");
+        pSettings->m_nAdapter = 0;
+    }
+    if (devices[pSettings->m_nAdapter].m_cCaps.MaxVertexShaderConst < MIN_SKINNING_CONSTANTS)
+        pSettings->m_bSoftwareSkinning = true;
+    if (pCurDev)
+    {
+        if (pSettings->m_nAdapter != iCurDev || pSettings->m_nWidth != pCurDev->m_cPresent.BackBufferWidth || pSettings->m_nHeight != pCurDev->m_cPresent.BackBufferHeight
+            || pCurDev->m_pCurMode->GetMultiSampleType(pSettings->m_nAntiAliasing)->m_eType != pCurDev->m_cPresent.MultiSampleType
+            || (pSettings->m_nDisplayFormat + 1) * 16 != DisplayMode::bpp(pCurDev->m_cPresent.BackBufferFormat) || pSettings->m_nRefreshRate != pCurDev->m_cPresent.FullScreen_RefreshRateInHz)
+        {
+            bReset = true;
+        }
+        if (pSettings->m_bWindowed == (pCurDev->m_cPresent.Windowed == FALSE))
+            bReset = true;
+    }
+    if (pCurDev == NULL || bReset)
+    {
+        if (pSettings->m_bWindowed)
+        {
+            devices[pSettings->m_nAdapter].SetWindowedMode(pSettings->m_nWidth, pSettings->m_nHeight);
+        }
+        else
+        {
+            DisplayMode* pMode = devices[pSettings->m_nAdapter].GetDisplayMode(pSettings->m_nWidth, pSettings->m_nHeight, (pSettings->m_nDisplayFormat + 1) * 16, pSettings->m_nRefreshRate);
+            if (pMode == NULL)
+            {
+                Log("RenderSystem.ApplySettings: Display mode from settings not found, using default!\n");
+                pSettings->m_nWidth = DEFAULT_WIDTH;
+                pSettings->m_nHeight = DEFAULT_HEIGHT;
+                pSettings->m_nDisplayFormat = 1;
+                pSettings->m_nRefreshRate = DEFAULT_REFRESH_RATE;
+                pMode = devices[pSettings->m_nAdapter].GetDisplayMode(DEFAULT_WIDTH, DEFAULT_HEIGHT, 32, DEFAULT_REFRESH_RATE);
+                if (pMode == NULL)
+                {
+                    Log("RenderSystem.ApplySettings: ERROR: Device does not support the default display mode, can't run the game!\n");
+                    return D3DERR_NOTAVAILABLE;
+                }
+            }
+            devices[pSettings->m_nAdapter].SetFullscreenMode(pMode);
+        }
+        devices[pSettings->m_nAdapter].SetAntiAliasing(pSettings->m_nAntiAliasing);
+    }
+    enableshadowblur = pSettings->m_bSoftShadows != 0;
+    doframebuffer = pSettings->m_bFrameBufferEffects != 0;
+    CAutoFullscreenGuiRimLoader::m_nOldFrameBuffer = doframebuffer;
+    if (pCurDev == NULL)
+        return InitDevice(pSettings->m_nAdapter);
+    D3DRender::SetFrameBufferTexturesLoaded(pSettings->m_bFrameBufferEffects);
+    if (bReset)
+    {
+        ResetDevice = TRUE;
+        g_bDeviceResetting = true;
+    }
+    iCurDev = pSettings->m_nAdapter;
+    return D3D_OK;
 }
 
 // PC 0x00596C80
@@ -64,6 +308,50 @@ HRESULT RenderSystem::InitDevice(UINT nAdapter)
     }
     Dx9State::ApplyDefaults();
     return hResult;
+}
+
+// PC 0x00597C60
+bool RenderSystem::CheckDevice()
+{
+    if (pCurDev == NULL)
+        return false;
+    if (!ResetDevice)
+    {
+        HRESULT hResult = pCurDev->m_pD3DDevice->TestCooperativeLevel();
+        if (hResult == D3DERR_DEVICELOST)
+            return false;
+        if (hResult == D3D_OK)
+            return true;
+        ResetDevice = TRUE;
+        g_bDeviceResetting = true;
+    }
+    DestroyDeviceResources();
+    if (pCurDev->m_nAdapter == iCurDev)
+    {
+        HRESULT hResult = pCurDev->Reset();
+        if (LogError(hResult, __FILE__, __LINE__))
+            return false;
+    }
+    else
+    {
+        pCurDev->Shutdown(true);
+        pCurDev = NULL;
+        iCurDev = NO_ADAPTER;
+        HRESULT hResult = InitDevice(iCurDev);
+        if (LogError(hResult, __FILE__, __LINE__))
+            return false;
+    }
+    g_nScreenWidth = r_settings.m_nWidth;
+    g_nScreenHeight = r_settings.m_nHeight;
+    g_ScrXScale = g_nScreenWidth / 640.0f;
+    g_ScrYScale = g_nScreenHeight / 480.0f;
+    D3DRender::SetViewPort(0, 0, r_settings.m_nWidth, r_settings.m_nHeight);
+    CreateDeviceResources();
+    Dx9State::ApplyDefaults();
+    Dx9State::SetRenderState(D3DRS_MULTISAMPLEANTIALIAS, r_settings.m_nAntiAliasing != 0);
+    ResetDevice = FALSE;
+    g_bDeviceResetting = false;
+    return true;
 }
 
 // PC 0x00596CE0
@@ -157,94 +445,6 @@ const char* RenderSystem::FormatName(D3DFORMAT eFormat)
     }
 }
 
-// PC 0x00597600
-int RenderSystem::Shutdown()
-{
-    if (pCurDev)
-    {
-        pCurDev->Shutdown(true);
-        pCurDev = NULL;
-        iCurDev = NO_ADAPTER;
-    }
-    while (devices)
-        delete devices;
-    device_count = 0;
-    if (lpD3D)
-    {
-        lpD3D->Release();
-        lpD3D = NULL;
-    }
-    return 0;
-}
-
-// PC 0x00597680
-HRESULT RenderSystem::ApplySettings(RenderSettings* pSettings)
-{
-    bool bReset = false;
-    if (pSettings == NULL)
-        pSettings = &r_settings;
-    else
-        r_settings = *pSettings;
-    if (pSettings->m_nAdapter >= device_count)
-    {
-        Log("RenderSystem.ApplySettings: Adapter from settings not found, using default!\n");
-        pSettings->m_nAdapter = 0;
-    }
-    if (devices[pSettings->m_nAdapter].m_cCaps.MaxVertexShaderConst < MIN_SKINNING_CONSTANTS)
-        pSettings->m_bSoftwareSkinning = true;
-    if (pCurDev)
-    {
-        if (pSettings->m_nAdapter != iCurDev || pSettings->m_nWidth != pCurDev->m_cPresent.BackBufferWidth || pSettings->m_nHeight != pCurDev->m_cPresent.BackBufferHeight
-            || pCurDev->m_pCurMode->GetMultiSampleType(pSettings->m_nAntiAliasing)->m_eType != pCurDev->m_cPresent.MultiSampleType
-            || (pSettings->m_nDisplayFormat + 1) * 16 != DisplayMode::bpp(pCurDev->m_cPresent.BackBufferFormat) || pSettings->m_nRefreshRate != pCurDev->m_cPresent.FullScreen_RefreshRateInHz)
-        {
-            bReset = true;
-        }
-        if (pSettings->m_bWindowed == (pCurDev->m_cPresent.Windowed == FALSE))
-            bReset = true;
-    }
-    if (pCurDev == NULL || bReset)
-    {
-        if (pSettings->m_bWindowed)
-        {
-            devices[pSettings->m_nAdapter].SetWindowedMode(pSettings->m_nWidth, pSettings->m_nHeight);
-        }
-        else
-        {
-            DisplayMode* pMode = devices[pSettings->m_nAdapter].GetDisplayMode(pSettings->m_nWidth, pSettings->m_nHeight, (pSettings->m_nDisplayFormat + 1) * 16, pSettings->m_nRefreshRate);
-            if (pMode == NULL)
-            {
-                Log("RenderSystem.ApplySettings: Display mode from settings not found, using default!\n");
-                pSettings->m_nWidth = DEFAULT_WIDTH;
-                pSettings->m_nHeight = DEFAULT_HEIGHT;
-                pSettings->m_nDisplayFormat = 1;
-                pSettings->m_nRefreshRate = DEFAULT_REFRESH_RATE;
-                pMode = devices[pSettings->m_nAdapter].GetDisplayMode(DEFAULT_WIDTH, DEFAULT_HEIGHT, 32, DEFAULT_REFRESH_RATE);
-                if (pMode == NULL)
-                {
-                    Log("RenderSystem.ApplySettings: ERROR: Device does not support the default display mode, can't run the game!\n");
-                    return D3DERR_NOTAVAILABLE;
-                }
-            }
-            devices[pSettings->m_nAdapter].SetFullscreenMode(pMode);
-        }
-        devices[pSettings->m_nAdapter].SetAntiAliasing(pSettings->m_nAntiAliasing);
-    }
-    enableshadowblur = pSettings->m_bSoftShadows != 0;
-    doframebuffer = pSettings->m_bFrameBufferEffects != 0;
-    CAutoFullscreenGuiRimLoader::m_nOldFrameBuffer = doframebuffer;
-    if (pCurDev == NULL)
-        return InitDevice(pSettings->m_nAdapter);
-    D3DRender::SetFrameBufferTexturesLoaded(pSettings->m_bFrameBufferEffects);
-    if (bReset)
-    {
-        ResetDevice = TRUE;
-        g_bDeviceResetting = true;
-    }
-    iCurDev = pSettings->m_nAdapter;
-    return D3D_OK;
-}
-
 // PC 0x00597900
 int RenderSystem::DestroyDeviceResources()
 {
@@ -287,387 +487,187 @@ int RenderSystem::CreateDeviceResources()
     return 0;
 }
 
-// PC 0x00597B00
-HRESULT RenderSystem::Init(HWND hWindow)
-{
-    ApplicationWindow = hWindow;
-    if (lpD3D == NULL)
-    {
-        lpD3D = Direct3DCreate9(D3D_SDK_VERSION);
-        if (lpD3D == NULL)
-            return E_FAIL;
-    }
-    device_count = lpD3D->GetAdapterCount();
-    for (UINT i = 0; i < device_count; i++)
-    {
-        RenderDevice* pDevice = new RenderDevice(i);
-        pDevice->InsertTail(&devices);
-    }
-    r_settings.Load();
-    ApplySettings(NULL);
-    Dx9State::ApplyDefaults();
-    Dx9State::SetRenderState(D3DRS_MULTISAMPLEANTIALIAS, r_settings.m_nAntiAliasing != 0);
-    return D3D_OK;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-// PC 0x00597C60
-bool RenderSystem::CheckDevice()
-{
-    if (pCurDev == NULL)
-        return false;
-    if (!ResetDevice)
-    {
-        HRESULT hResult = pCurDev->m_pD3DDevice->TestCooperativeLevel();
-        if (hResult == D3DERR_DEVICELOST)
-            return false;
-        if (hResult == D3D_OK)
-            return true;
-        ResetDevice = TRUE;
-        g_bDeviceResetting = true;
-    }
-    DestroyDeviceResources();
-    if (pCurDev->m_nAdapter == iCurDev)
-    {
-        HRESULT hResult = pCurDev->Reset();
-        if (LogError(hResult, __FILE__, __LINE__))
-            return false;
-    }
-    else
-    {
-        pCurDev->Shutdown(true);
-        pCurDev = NULL;
-        iCurDev = NO_ADAPTER;
-        HRESULT hResult = InitDevice(iCurDev);
-        if (LogError(hResult, __FILE__, __LINE__))
-            return false;
-    }
-    g_nScreenWidth = r_settings.m_nWidth;
-    g_nScreenHeight = r_settings.m_nHeight;
-    g_ScrXScale = g_nScreenWidth / 640.0f;
-    g_ScrYScale = g_nScreenHeight / 480.0f;
-    D3DRender::SetViewPort(0, 0, r_settings.m_nWidth, r_settings.m_nHeight);
-    CreateDeviceResources();
-    Dx9State::ApplyDefaults();
-    Dx9State::SetRenderState(D3DRS_MULTISAMPLEANTIALIAS, r_settings.m_nAntiAliasing != 0);
-    ResetDevice = FALSE;
-    g_bDeviceResetting = false;
-    return true;
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00597080
 void RenderSystem::SaveStencilBuffer()
 {

@@ -429,48 +429,6 @@ void CVirtualMachineDebuggerInstance::ToggleWatchWindowExpansion(CExoString sLin
     }
 }
 
-unsigned char* CVirtualMachineDebuggerInstance::LoadScriptLine(unsigned char* pResourceData, unsigned int nResourceSize,
-                                                               unsigned int nOffsetStart, unsigned int* pnOffsetEnd,
-                                                      BOOL bIncludeReturns)
-{
-    unsigned char* pChar = pResourceData + nOffsetStart;
-    unsigned int nOffset = nOffsetStart;
-
-    while (nOffset < nResourceSize && !(*pChar == '\n' || *pChar == '\r'))
-    {
-        pChar++;
-        nOffset++;
-    }
-    if (bIncludeReturns == TRUE)
-    {
-        if (nOffset < nResourceSize)
-        {
-            if (*pChar == '\n')
-            {
-                pChar++;
-                nOffset++;
-                if (nOffset < nResourceSize && *pChar == '\r')
-                {
-                    pChar++;
-                    nOffset++;
-                }
-            }
-            else if (*pChar == '\r')
-            {
-                pChar++;
-                nOffset++;
-                if (nOffset < nResourceSize && *pChar == '\n')
-                {
-                    pChar++;
-                    nOffset++;
-                }
-            }
-        }
-    }
-    *pnOffsetEnd = nOffset;
-    return pChar;
-}
-
 // PC 0x0069BFA0
 BOOL CVirtualMachineDebuggerInstance::ParseAndExecuteMessage(int* pnSize)
 {
@@ -557,6 +515,48 @@ BOOL CVirtualMachineDebuggerInstance::ParseAndExecuteMessage(int* pnSize)
 
     *pnSize = VM_DEBUG_MESSAGE_BUFFER_SIZE;
     return TRUE;
+}
+
+unsigned char* CVirtualMachineDebuggerInstance::LoadScriptLine(unsigned char* pResourceData, unsigned int nResourceSize,
+                                                               unsigned int nOffsetStart, unsigned int* pnOffsetEnd,
+                                                      BOOL bIncludeReturns)
+{
+    unsigned char* pChar = pResourceData + nOffsetStart;
+    unsigned int nOffset = nOffsetStart;
+
+    while (nOffset < nResourceSize && !(*pChar == '\n' || *pChar == '\r'))
+    {
+        pChar++;
+        nOffset++;
+    }
+    if (bIncludeReturns == TRUE)
+    {
+        if (nOffset < nResourceSize)
+        {
+            if (*pChar == '\n')
+            {
+                pChar++;
+                nOffset++;
+                if (nOffset < nResourceSize && *pChar == '\r')
+                {
+                    pChar++;
+                    nOffset++;
+                }
+            }
+            else if (*pChar == '\r')
+            {
+                pChar++;
+                nOffset++;
+                if (nOffset < nResourceSize && *pChar == '\n')
+                {
+                    pChar++;
+                    nOffset++;
+                }
+            }
+        }
+    }
+    *pnOffsetEnd = nOffset;
+    return pChar;
 }
 
 // PC 0x00697E10

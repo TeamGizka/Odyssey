@@ -530,6 +530,33 @@ void CPanelStore::SetGold()
     m_lblPlayerSilver.m_cText.m_cParams.SetText(CExoString((int)g_pAppBase->GetCampaign()->GetPlayerCreature()->GetMoney()));
 }
 
+// PC 0x00583510
+void CPanelStore::SetItemDescription(unsigned int nStrRef)
+{
+    CGuiListBox* pList = &m_lbDesc;
+    pList->ClearItems();
+    CGuiLabel* pProto = (CGuiLabel*)m_lbDesc.m_pProtoItem;
+    CGuiExtent cExtent = pProto->m_cExtent;
+    CGuiLabel* pLabel = new CGuiLabel();
+    pLabel->Initialize(cExtent, pProto);
+    pLabel->m_cText.m_cParams.SetStrRef(nStrRef);
+    if (nStrRef == -1)
+    {
+        pLabel->m_cText.m_cParams.SetText("");
+    }
+    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+    pLabel->SetExtent(cExtent);
+    pList->AddControls((CGuiControl**)&pLabel, 1, TRUE, FALSE, FALSE, TRUE);
+    if (cExtent.m_nHeight > m_lbDesc.m_cExtent.m_nHeight)
+    {
+        pList->m_bItemsOversized = TRUE;
+    }
+    else
+    {
+        pList->m_bItemsOversized = FALSE;
+    }
+}
+
 // PC 0x00584440
 CGuiIconTextButton* CPanelStore::CreateStoreListControl(CInventorySlot* pSlot)
 {
@@ -603,33 +630,6 @@ CGuiIconTextButton* CPanelStore::CreatePlayerInvGemListControl(unsigned short nI
     pButton->InitializeIcon(sIcon, sIconHilite, FALSE);
     pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStore::OnInvItemSelect);
     return pButton;
-}
-
-// PC 0x00583510
-void CPanelStore::SetItemDescription(unsigned int nStrRef)
-{
-    CGuiListBox* pList = &m_lbDesc;
-    pList->ClearItems();
-    CGuiLabel* pProto = (CGuiLabel*)m_lbDesc.m_pProtoItem;
-    CGuiExtent cExtent = pProto->m_cExtent;
-    CGuiLabel* pLabel = new CGuiLabel();
-    pLabel->Initialize(cExtent, pProto);
-    pLabel->m_cText.m_cParams.SetStrRef(nStrRef);
-    if (nStrRef == -1)
-    {
-        pLabel->m_cText.m_cParams.SetText("");
-    }
-    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
-    pLabel->SetExtent(cExtent);
-    pList->AddControls((CGuiControl**)&pLabel, 1, TRUE, FALSE, FALSE, TRUE);
-    if (cExtent.m_nHeight > m_lbDesc.m_cExtent.m_nHeight)
-    {
-        pList->m_bItemsOversized = TRUE;
-    }
-    else
-    {
-        pList->m_bItemsOversized = FALSE;
-    }
 }
 
 // PC 0x005849F0

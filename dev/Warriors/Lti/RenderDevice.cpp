@@ -135,6 +135,16 @@ RenderDevice::RenderDevice(UINT nAdapter)
     g_bUseVertexOpts = SettingsSerializer::GetSetting("Render", "VertexOpt", 1, false, true) != 0;
 }
 
+// PC 0x00596350
+RenderDevice::~RenderDevice()
+{
+    Shutdown(true);
+    while (m_pModes)
+        delete m_pModes;
+    delete m_pWindowedMode;
+    Remove();
+}
+
 // PC 0x00595DA0
 void RenderDevice::Shutdown(bool bRelease)
 {
@@ -144,17 +154,7 @@ void RenderDevice::Shutdown(bool bRelease)
         m_pD3DDevice = NULL;
     }
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 //
 //
 //
@@ -230,7 +230,7 @@ HRESULT RenderDevice::Init()
     InitVertexConv();
     return hResult;
 }
-//
+
 //
 //
 //
@@ -396,16 +396,6 @@ UINT RenderDevice::countRefreshRates(UINT nWidth, UINT nHeight, UINT nBitsPerPix
             nRates++;
     }
     return nRates;
-}
-
-// PC 0x00596350
-RenderDevice::~RenderDevice()
-{
-    Shutdown(true);
-    while (m_pModes)
-        delete m_pModes;
-    delete m_pWindowedMode;
-    Remove();
 }
 
 // PC 0x00596420

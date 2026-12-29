@@ -539,7 +539,7 @@ void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* 
 //
 //
 //
-
+//
 //
 //
 //
@@ -7670,12 +7670,6 @@ void CCreature::EndCombatMode(int bKeepEffects)
     }
 }
 
-// PC 0x004B8E80
-BOOL CCreature::IsBossCreature()
-{
-    return m_pCombatAI->m_bBoss;
-}
-
 // PC 0x004C9EE0
 void CCreature::RemoveCombatStatus()
 {
@@ -7859,6 +7853,12 @@ CObjectId CCreature::GetClosestTarget()
     }
 
     return oidClosest;
+}
+
+// PC 0x004B8E80
+BOOL CCreature::IsBossCreature()
+{
+    return m_pCombatAI->m_bBoss;
 }
 
 // PC 0x004CA000
@@ -11481,41 +11481,6 @@ void CCreature::SetPauseAnimation(int bCheckAnimation)
     }
 }
 
-// PC 0x004C2BE0
-void CCreature::AcquireGem(int nItem, int nCount, int bSilent)
-{
-    if (AsCPlayerCreature())
-    {
-        CExoArrayList<CGem*>* pRepository = AsCPlayerCreature()->GetGemRepository();
-        CExoString sName;
-        STR_RES cStrRes;
-        int nGem;
-        g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 2, &nGem);
-        for (int i = 0; i < nCount; i++)
-        {
-            CGem* pGem = new CGem(nGem);
-            if (pGem->GetIsPermanent() == TRUE)
-            {
-                AsCPlayerCreature()->GetAmulet().AddPermanentGem(pGem);
-                break;
-            }
-            pRepository->Add(pGem);
-        }
-        if (!bSilent)
-        {
-            CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_ACQUIRE, TLK_STRREF_GEM_ACQUIRED);
-            CExoLocString lsText;
-
-            lsText.SetStringRef(g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 6));
-            g_pAppBase->GetCampaign()->AddConversationString(CExoLocString(), lsText, CResRef());
-        }
-    }
-    else
-    {
-        GetCGameObject_Inventory()->AddItem(nItem, nCount, FALSE);
-    }
-}
-
 // PC 0x004CD630
 void CCreature::AcquireItem(int nItem, int nCount, int bSilent)
 {
@@ -11573,6 +11538,41 @@ void CCreature::AcquireItem(int nItem, int nCount, int bSilent)
     else if (sType == "improve")
     {
         AcquireImprovement(nItem, nCount, bSilent);
+    }
+}
+
+// PC 0x004C2BE0
+void CCreature::AcquireGem(int nItem, int nCount, int bSilent)
+{
+    if (AsCPlayerCreature())
+    {
+        CExoArrayList<CGem*>* pRepository = AsCPlayerCreature()->GetGemRepository();
+        CExoString sName;
+        STR_RES cStrRes;
+        int nGem;
+        g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 2, &nGem);
+        for (int i = 0; i < nCount; i++)
+        {
+            CGem* pGem = new CGem(nGem);
+            if (pGem->GetIsPermanent() == TRUE)
+            {
+                AsCPlayerCreature()->GetAmulet().AddPermanentGem(pGem);
+                break;
+            }
+            pRepository->Add(pGem);
+        }
+        if (!bSilent)
+        {
+            CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_ACQUIRE, TLK_STRREF_GEM_ACQUIRED);
+            CExoLocString lsText;
+
+            lsText.SetStringRef(g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 6));
+            g_pAppBase->GetCampaign()->AddConversationString(CExoLocString(), lsText, CResRef());
+        }
+    }
+    else
+    {
+        GetCGameObject_Inventory()->AddItem(nItem, nCount, FALSE);
     }
 }
 

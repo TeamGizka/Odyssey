@@ -87,21 +87,6 @@ CPanelMaster::CPanelMaster(CManagerWarriors* pManager)
     CGuiPanel::SetActiveControl(&m_btnAccept, FALSE);
 }
 
-// PC 0x00568B70
-void CPanelMaster::OnAccept(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
-        pPanel->SetTextLabel(STRREF_MASTER_CONFIRM);
-        pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMaster::OnAcceptConfirm);
-        pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMaster::OnAcceptConfirm);
-        pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelMaster::OnAcceptConfirm);
-        pPanel->HideCancelButton(FALSE);
-    }
-}
-
 // PC 0x00568010
 void CPanelMaster::OnControlUp(CGuiControl* pControl, long nParam)
 {
@@ -254,6 +239,21 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
         m_pCharacterSelect->SetToPlayerIndex(nPlayer, FALSE);
     }
     delete pGFF;
+}
+
+// PC 0x00568B70
+void CPanelMaster::OnAccept(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
+        pPanel->SetTextLabel(STRREF_MASTER_CONFIRM);
+        pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMaster::OnAcceptConfirm);
+        pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMaster::OnAcceptConfirm);
+        pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelMaster::OnAcceptConfirm);
+        pPanel->HideCancelButton(FALSE);
+    }
 }
 
 // PC 0x00568960

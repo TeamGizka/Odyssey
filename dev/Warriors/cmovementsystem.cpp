@@ -98,6 +98,38 @@ BOOL CMovementSystem::IsStandingStill(CMoveData& cMoveData)
     return cMoveData.GetDesiredVelocity().IsZero();
 }
 
+// PC 0x0045E9F0
+int CMovementSystem::Move(CMoveData& cMoveData)
+{
+    if (cMoveData.CheckPositionOnly())
+    {
+        if (cMoveData.m_pArea)
+        {
+            int bReached;
+            Vector vPosition;
+            vPosition = FindClosestPosition(cMoveData, cMoveData.GetDesiredPosition(), bReached);
+            cMoveData.ApplyNewValuesToObject(vPosition, cMoveData.GetOrientation(), cMoveData.GetVelocity());
+            return bReached;
+        }
+        return FALSE;
+    }
+    else
+    {
+        if ((cMoveData.m_nMoveFlags & MOVE_FLAG_FORCED) || cMoveData.m_bValid)
+        {
+            if (cMoveData.m_nCombatState == 1)
+            {
+                return MoveExplore(cMoveData);
+            }
+            else if (cMoveData.m_nCombatState == 0)
+            {
+                return MoveExplore(cMoveData);
+            }
+        }
+        return FALSE;
+    }
+}
+
 // PC 0x0045D6B0
 Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& vDesired, int& bReached)
 {
@@ -422,36 +454,4 @@ int CMovementSystem::MoveExplore(CMoveData& cMoveData)
         }
     }
     return bReached;
-}
-
-// PC 0x0045E9F0
-int CMovementSystem::Move(CMoveData& cMoveData)
-{
-    if (cMoveData.CheckPositionOnly())
-    {
-        if (cMoveData.m_pArea)
-        {
-            int bReached;
-            Vector vPosition;
-            vPosition = FindClosestPosition(cMoveData, cMoveData.GetDesiredPosition(), bReached);
-            cMoveData.ApplyNewValuesToObject(vPosition, cMoveData.GetOrientation(), cMoveData.GetVelocity());
-            return bReached;
-        }
-        return FALSE;
-    }
-    else
-    {
-        if ((cMoveData.m_nMoveFlags & MOVE_FLAG_FORCED) || cMoveData.m_bValid)
-        {
-            if (cMoveData.m_nCombatState == 1)
-            {
-                return MoveExplore(cMoveData);
-            }
-            else if (cMoveData.m_nCombatState == 0)
-            {
-                return MoveExplore(cMoveData);
-            }
-        }
-        return FALSE;
-    }
 }

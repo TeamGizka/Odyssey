@@ -40,6 +40,63 @@ void SettingsSerializer::GetGameDrive(char* sDrive)
     sDrive[nLength] = 0;
 }
 
+// PC 0x00598030
+void SettingsSerializer::Init(const char* sGame)
+{
+    GetModuleFileNameA(NULL, IniPath, MAX_PATH);
+    char* pName = strrchr(IniPath, '\\');
+    if (pName == NULL)
+        pName = strrchr(IniPath, '/');
+    char cSeparator = *pName;
+    *pName = 0;
+    SetCurrentDirectoryA(IniPath);
+    *pName = cSeparator;
+    sprintf(pName + 1, "%s.ini", sGame);
+    if (GameRegKey == NULL && RegOpenKeyExA(HKEY_LOCAL_MACHINE, SETTINGS_REGISTRY_KEY, 0, KEY_ALL_ACCESS, &GameRegKey) != ERROR_SUCCESS)
+    {
+        OutputDebugStringA("SettingsSerializer::Init(): Registry key not found!\r\n");
+        GameRegKey = NULL;
+    }
+    // Reading a setting writes its first value into a new file
+    GetSetting("Difficulty", "Combat", 1, false, false);
+    GetSetting("Difficulty", "Minigame", 1, false, false);
+    GetSetting("Feedback", "Subtitles", 2, false, false);
+    GetSetting("Feedback", "Rumble", 1, false, false);
+    GetSetting("Feedback", "MiniMapMode", 1, false, false);
+    GetSetting("Game", "ShellChapter", 1, false, false);
+    GetSetting("Game", "SaveGameSortAscending", 0, false, false);
+    GetSetting("Game", "ScreenShotJpg", 1, false, false);
+    GetSetting("Game", "ClampFPS", 1, false, false);
+    GetSetting("Minigame", "MGStatus", 0, false, false);
+    GetSetting("Minigame", "WeaponStatus", 0, false, false);
+    GetSetting("Debug", "ShowFPS", 0, false, false);
+    GetSetting("Sound", "EnviroFX", 1, false, false);
+    GetSetting("Sound", "NoSound", 0, false, false);
+    GetSetting("Sound", "SoundFXVolume", 80, false, false);
+    GetSetting("Sound", "MusicVolume", 80, false, false);
+    GetSetting("Sound", "MovieVolume", 80, false, false);
+    GetSetting("Sound", "VoiceVolume", 80, false, false);
+    GetSetting("Render", "D3DAdapter", 0, false, false);
+    GetSetting("Render", "Widescreen", 0, false, false);
+    GetSetting("Render", "ScrW", 640, false, false);
+    GetSetting("Render", "ScrH", 480, false, false);
+    GetSetting("Render", "DispFmt", 1, false, false);
+    GetSetting("Render", "Windowed", 0, false, false);
+    GetSetting("Render", "SkinSW", 0, false, false);
+    GetSetting("Render", "SoftShadows", 1, false, false);
+    GetSetting("Render", "FSAA", 0, false, false);
+    GetSetting("Render", "BloomLighting", 1, false, false);
+    GetSetting("Render", "FrameBufferFx", 1, false, false);
+    GetSetting("Render", "FocusTrails", 1, false, false);
+    GetSetting("Render", "ForceShader1", 0, false, false);
+    GetSetting("Render", "NoMovies", 0, false, false);
+    GetSetting("Render", "NoLogos", 0, false, false);
+    GetSetting("Render", "FontScale", 50, false, false);
+    GetSetting("Render", "AllowAtiFSAA", 0, false, false);
+    GetSetting("Render", "PresentImmediate", 0, false, false);
+    GetSetting("Render", "VertexOpt", 1, false, false);
+}
+
 // PC 0x00597E00
 void SettingsSerializer::WriteSetting(const char* sSection, const char* sName, const char* sValue, bool bUseRegistry)
 {
@@ -112,61 +169,4 @@ int SettingsSerializer::getRegistryInt(const char* sName, int nDefault)
     if (RegQueryValueExA(GameRegKey, sName, NULL, NULL, (BYTE*)&nValue, &nLength) != ERROR_SUCCESS)
         nValue = nDefault;
     return nValue;
-}
-
-// PC 0x00598030
-void SettingsSerializer::Init(const char* sGame)
-{
-    GetModuleFileNameA(NULL, IniPath, MAX_PATH);
-    char* pName = strrchr(IniPath, '\\');
-    if (pName == NULL)
-        pName = strrchr(IniPath, '/');
-    char cSeparator = *pName;
-    *pName = 0;
-    SetCurrentDirectoryA(IniPath);
-    *pName = cSeparator;
-    sprintf(pName + 1, "%s.ini", sGame);
-    if (GameRegKey == NULL && RegOpenKeyExA(HKEY_LOCAL_MACHINE, SETTINGS_REGISTRY_KEY, 0, KEY_ALL_ACCESS, &GameRegKey) != ERROR_SUCCESS)
-    {
-        OutputDebugStringA("SettingsSerializer::Init(): Registry key not found!\r\n");
-        GameRegKey = NULL;
-    }
-    // Reading a setting writes its first value into a new file
-    GetSetting("Difficulty", "Combat", 1, false, false);
-    GetSetting("Difficulty", "Minigame", 1, false, false);
-    GetSetting("Feedback", "Subtitles", 2, false, false);
-    GetSetting("Feedback", "Rumble", 1, false, false);
-    GetSetting("Feedback", "MiniMapMode", 1, false, false);
-    GetSetting("Game", "ShellChapter", 1, false, false);
-    GetSetting("Game", "SaveGameSortAscending", 0, false, false);
-    GetSetting("Game", "ScreenShotJpg", 1, false, false);
-    GetSetting("Game", "ClampFPS", 1, false, false);
-    GetSetting("Minigame", "MGStatus", 0, false, false);
-    GetSetting("Minigame", "WeaponStatus", 0, false, false);
-    GetSetting("Debug", "ShowFPS", 0, false, false);
-    GetSetting("Sound", "EnviroFX", 1, false, false);
-    GetSetting("Sound", "NoSound", 0, false, false);
-    GetSetting("Sound", "SoundFXVolume", 80, false, false);
-    GetSetting("Sound", "MusicVolume", 80, false, false);
-    GetSetting("Sound", "MovieVolume", 80, false, false);
-    GetSetting("Sound", "VoiceVolume", 80, false, false);
-    GetSetting("Render", "D3DAdapter", 0, false, false);
-    GetSetting("Render", "Widescreen", 0, false, false);
-    GetSetting("Render", "ScrW", 640, false, false);
-    GetSetting("Render", "ScrH", 480, false, false);
-    GetSetting("Render", "DispFmt", 1, false, false);
-    GetSetting("Render", "Windowed", 0, false, false);
-    GetSetting("Render", "SkinSW", 0, false, false);
-    GetSetting("Render", "SoftShadows", 1, false, false);
-    GetSetting("Render", "FSAA", 0, false, false);
-    GetSetting("Render", "BloomLighting", 1, false, false);
-    GetSetting("Render", "FrameBufferFx", 1, false, false);
-    GetSetting("Render", "FocusTrails", 1, false, false);
-    GetSetting("Render", "ForceShader1", 0, false, false);
-    GetSetting("Render", "NoMovies", 0, false, false);
-    GetSetting("Render", "NoLogos", 0, false, false);
-    GetSetting("Render", "FontScale", 50, false, false);
-    GetSetting("Render", "AllowAtiFSAA", 0, false, false);
-    GetSetting("Render", "PresentImmediate", 0, false, false);
-    GetSetting("Render", "VertexOpt", 1, false, false);
 }

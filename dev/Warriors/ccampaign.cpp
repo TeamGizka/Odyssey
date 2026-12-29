@@ -913,6 +913,18 @@ BOOL g_bInHenchmanPolymorph = FALSE;
 //
 //
 
+// The storage's Clean; the image has no copy of its own (every call is expanded)
+void CCampaign::Clean()
+{
+    CObjectStorage::Clean();
+}
+
+// PC 0x00426630
+static void CutsceneCameraScriptEvent(CAurObject* pObject, char* sEvent, void* pCampaign, void* pUnused)
+{
+    ((CCampaign*)pCampaign)->CutsceneCamExecuteScriptEvent(sEvent);
+}
+
 // PC 0x0042D7B0
 CCampaign::CCampaign()
 {
@@ -1019,18 +1031,6 @@ CCampaign::~CCampaign()
     {
         delete m_pCombatRetryData;
     }
-}
-
-// The storage's Clean; the image has no copy of its own (every call is expanded)
-void CCampaign::Clean()
-{
-    CObjectStorage::Clean();
-}
-
-// PC 0x00426630
-static void CutsceneCameraScriptEvent(CAurObject* pObject, char* sEvent, void* pCampaign, void* pUnused)
-{
-    ((CCampaign*)pCampaign)->CutsceneCamExecuteScriptEvent(sEvent);
 }
 
 // PC 0x0042F560
@@ -3799,16 +3799,6 @@ void CCampaign::LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bo
     }
 }
 
-// PC 0x0042D250
-void CCampaign::DeactivateMiniGame()
-{
-    if (m_pMiniGame)
-    {
-        m_pMiniGame->Stop();
-        DeleteMiniGame();
-    }
-}
-
 // PC 0x00429BA0
 void CCampaign::ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3)
 {
@@ -3890,6 +3880,16 @@ void CCampaign::ActivateMiniGame(unsigned int nMissionGroup, CExoString& sAreaTa
     pRebootInfo->m_anWeapons[1] = nWeapon2;
     pRebootInfo->m_anWeapons[2] = nWeapon3;
     g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+}
+
+// PC 0x0042D250
+void CCampaign::DeactivateMiniGame()
+{
+    if (m_pMiniGame)
+    {
+        m_pMiniGame->Stop();
+        DeleteMiniGame();
+    }
 }
 
 // PC 0x0042A150

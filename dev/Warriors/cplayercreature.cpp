@@ -3305,38 +3305,6 @@ void CPlayerCreature::AddCurrentExperience(unsigned long nExperience, int nLogTy
     CheckLevelUp();
 }
 
-// PC 0x004EEC40
-BOOL CPlayerCreature::AdvanceLevelIfPossible()
-{
-    if (g_pRules->GetXpNeededForLevel(m_nLevel + 1) > m_nExperience)
-    {
-        return FALSE;
-    }
-    m_nLevel++;
-    m_nBody++;
-    m_nMind++;
-    m_nSpirit++;
-    SetHealthBase(GetHealthBase() + PLAYER_LEVEL_STAT_BONUS);
-    SetHealth((int)m_fHealth + PLAYER_LEVEL_STAT_BONUS, FALSE);
-    SetChiBase(GetChiBase() + PLAYER_LEVEL_STAT_BONUS);
-    SetChi((int)m_fChi + PLAYER_LEVEL_STAT_BONUS, FALSE);
-    m_cFocus.SetStat(m_cFocus.m_fStatMax + 10.0f, TRUE);
-    m_nUnspentStylePoints += PLAYER_LEVEL_STYLE_POINTS;
-    int nLevel = m_nLevel;
-    if (nLevel >= g_pRules->Get2DArrays()->GetLevelUpStylePointsTable()->GetNumRows() - 1)
-    {
-        nLevel = g_pRules->Get2DArrays()->GetLevelUpStylePointsTable()->GetNumRows() - 1;
-    }
-    int nPoints;
-    g_pRules->Get2DArrays()->GetLevelUpStylePointsTable()->GetINTEntry(nLevel, 0, &nPoints);
-    m_cStyleMapping.m_nCombatStylePoints += nPoints;
-    for (int nHenchman = 0; nHenchman < PLAYER_NUM_HENCHMEN; nHenchman++)
-    {
-        SetHenchmanLevel(nHenchman, m_nLevel, TRUE);
-    }
-    return TRUE;
-}
-
 // PC 0x004F0CF0
 void CPlayerCreature::SetCurrentExperience(unsigned long nExperience)
 {
@@ -3463,19 +3431,43 @@ BOOL CPlayerCreature::IsLevelUpPending()
     return m_nExperience >= g_pRules->GetXpNeededForLevel(m_nLevel + 1);
 }
 
+// PC 0x004EEC40
+BOOL CPlayerCreature::AdvanceLevelIfPossible()
+{
+    if (g_pRules->GetXpNeededForLevel(m_nLevel + 1) > m_nExperience)
+    {
+        return FALSE;
+    }
+    m_nLevel++;
+    m_nBody++;
+    m_nMind++;
+    m_nSpirit++;
+    SetHealthBase(GetHealthBase() + PLAYER_LEVEL_STAT_BONUS);
+    SetHealth((int)m_fHealth + PLAYER_LEVEL_STAT_BONUS, FALSE);
+    SetChiBase(GetChiBase() + PLAYER_LEVEL_STAT_BONUS);
+    SetChi((int)m_fChi + PLAYER_LEVEL_STAT_BONUS, FALSE);
+    m_cFocus.SetStat(m_cFocus.m_fStatMax + 10.0f, TRUE);
+    m_nUnspentStylePoints += PLAYER_LEVEL_STYLE_POINTS;
+    int nLevel = m_nLevel;
+    if (nLevel >= g_pRules->Get2DArrays()->GetLevelUpStylePointsTable()->GetNumRows() - 1)
+    {
+        nLevel = g_pRules->Get2DArrays()->GetLevelUpStylePointsTable()->GetNumRows() - 1;
+    }
+    int nPoints;
+    g_pRules->Get2DArrays()->GetLevelUpStylePointsTable()->GetINTEntry(nLevel, 0, &nPoints);
+    m_cStyleMapping.m_nCombatStylePoints += nPoints;
+    for (int nHenchman = 0; nHenchman < PLAYER_NUM_HENCHMEN; nHenchman++)
+    {
+        SetHenchmanLevel(nHenchman, m_nLevel, TRUE);
+    }
+    return TRUE;
+}
+
 // PC 0x004E6910
 CExoString CPlayerCreature::GetHenchmanBaseResref(int nHenchman)
 {
     CExoString sResRef;
     g_pRules->Get2DArrays()->Get2DA(TWODA_HENCHMEN)->GetCExoStringEntry(nHenchman, 1, &sResRef);
-    return sResRef;
-}
-
-// PC 0x004E69A0
-CExoString CPlayerCreature::GetHenchmanResref(int nHenchman)
-{
-    CExoString sResRef = GetHenchmanBaseResref(nHenchman);
-    sResRef = sResRef + "0";
     return sResRef;
 }
 
@@ -3588,6 +3580,14 @@ int CPlayerCreature::GetIndexOfFirstGemFromRepository(int nGemId)
     return -1;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -5372,6 +5372,14 @@ void CPlayerCreature::LoadHenchmanLevelData(int nHenchman, CCreature* pHenchman,
     pHenchman->SetCombatTemplate(HENCHMAN_COMBAT_TEMPLATE);
 }
 
+// PC 0x004E69A0
+CExoString CPlayerCreature::GetHenchmanResref(int nHenchman)
+{
+    CExoString sResRef = GetHenchmanBaseResref(nHenchman);
+    sResRef = sResRef + "0";
+    return sResRef;
+}
+
 // PC 0x004E6A70
 int CPlayerCreature::GetHenchmanAvailable(int nHenchman, int nType)
 {
@@ -5450,14 +5458,6 @@ void CPlayerCreature::SetHenchmanState(int nHenchman, int nType, int nState)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

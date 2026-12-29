@@ -83,6 +83,17 @@ void CFloatyStorageElement::CycleFunction(void (*pfnFunction)(CFloatyObject*))
     }
 }
 
+// PC 0x0051B560
+void CFloatyStorageElement::Update()
+{
+    CycleFunction(PerformUpdate);
+    CleanseList();
+    if (m_lObjects.num > 1)
+    {
+        PreventOverlaps();
+    }
+}
+
 // PC 0x0051B2D0
 void CFloatyStorageElement::CleanseList()
 {
@@ -93,17 +104,6 @@ void CFloatyStorageElement::CleanseList()
             delete m_lObjects[nObject];
             m_lObjects.DelIndex(nObject--);
         }
-    }
-}
-
-// PC 0x0051B560
-void CFloatyStorageElement::Update()
-{
-    CycleFunction(PerformUpdate);
-    CleanseList();
-    if (m_lObjects.num > 1)
-    {
-        PreventOverlaps();
     }
 }
 

@@ -63,6 +63,33 @@ CPanelMappingCross::~CPanelMappingCross()
     g_pAppBase->GetGuiManager()->GetCombatStyleSelector()->SetupIcons(TRUE);
 }
 
+// PC 0x00532760
+void CPanelMappingCross::OnMappingReplaceConfirmation(CGuiControl* pControl, long nParam)
+{
+    if (nParam > 0 && m_nSlot != MAPPINGCROSS_NO_SLOT)
+    {
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature() != NULL && m_cCurrent.m_nStyle >= 0)
+        {
+            CPanelStyle* pStylePanel = (CPanelStyle*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE);
+            pStylePanel->MapCurrentStyle(m_nSlot);
+        }
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_PC_STYLE_MAP);
+        CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
+        if (pManager->m_pStyleChoices != NULL)
+        {
+            pManager->m_pStyleChoices->SetToBeDeleted(FALSE);
+            pManager->m_pStyleChoices = NULL;
+        }
+        SetupIcons();
+        CPanelCombatStyleSelector1* pSelector = (CPanelCombatStyleSelector1*)g_pAppBase->GetGuiManager()->GetCombatStyleSelector();
+        if (pSelector != NULL)
+        {
+            pSelector->SetupIcons(TRUE);
+        }
+    }
+}
+
 // PC 0x00532830
 void CPanelMappingCross::OnLeft(CGuiControl* pControl, long nParam)
 {
@@ -295,33 +322,6 @@ void CPanelMappingCross::SetupIcons()
         SetData(&m_aInfo[MAPPINGCROSS_RIGHT], pPlayer->m_cStyleMapping.m_anStyle[MAPPINGCROSS_RIGHT]);
     }
     SetDefaultData();
-}
-
-// PC 0x00532760
-void CPanelMappingCross::OnMappingReplaceConfirmation(CGuiControl* pControl, long nParam)
-{
-    if (nParam > 0 && m_nSlot != MAPPINGCROSS_NO_SLOT)
-    {
-        if (g_pAppBase->GetCampaign()->GetPlayerCreature() != NULL && m_cCurrent.m_nStyle >= 0)
-        {
-            CPanelStyle* pStylePanel = (CPanelStyle*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE);
-            pStylePanel->MapCurrentStyle(m_nSlot);
-        }
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_PC_STYLE_MAP);
-        CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
-        if (pManager->m_pStyleChoices != NULL)
-        {
-            pManager->m_pStyleChoices->SetToBeDeleted(FALSE);
-            pManager->m_pStyleChoices = NULL;
-        }
-        SetupIcons();
-        CPanelCombatStyleSelector1* pSelector = (CPanelCombatStyleSelector1*)g_pAppBase->GetGuiManager()->GetCombatStyleSelector();
-        if (pSelector != NULL)
-        {
-            pSelector->SetupIcons(TRUE);
-        }
-    }
 }
 
 // PC 0x00532180

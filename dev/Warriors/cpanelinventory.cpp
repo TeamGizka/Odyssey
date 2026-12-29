@@ -80,6 +80,62 @@ void CPanelInventory::Draw(float fElapsed)
     CGuiPanel::Draw(fElapsed);
 }
 
+// PC 0x00554EA0
+void CPanelInventory::BuildItemList()
+{
+    CExoString sName;
+    CExoString sIcon;
+    CExoArrayList<CInventorySlot*> lSlots;
+    CExoArrayList<CGuiControl*> lControls;
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    CInventorySlot* pSlot = pPlayer->GetCGameObject_Inventory()->GetFirst();
+    if (m_nFilter == FILTER_PLOT)
+    {
+        m_btnFilter.m_bEnabled = FALSE;
+        CGuiExtent cExtent = m_btnBack.m_cExtent;
+        cExtent.m_nLeft = (m_cExtent.m_nWidth - cExtent.m_nWidth) / 2;
+        m_btnBack.SetExtent(cExtent);
+    }
+    while (pSlot != NULL)
+    {
+        BOOL bShow = FALSE;
+        unsigned char nType = pSlot->GetType();
+        switch (m_nFilter)
+        {
+            case FILTER_ALL:
+                bShow = TRUE;
+                break;
+            case FILTER_PLOT:
+                bShow = nType == ITEM_TYPE_PLOT_ITEM;
+                break;
+            case FILTER_TECHNIQUES:
+                bShow = nType == ITEM_TYPE_IMPROVE;
+                break;
+            case FILTER_FLYER:
+                bShow = nType == ITEM_TYPE_MGWEAPON;
+                break;
+        }
+        if (bShow)
+        {
+            // [INFERRED] The exception map holds two string temporaries of a compiled-out block that filled both names.
+            if (INVENTORY_DEBUG)
+            {
+                C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
+                pItems->GetCExoStringEntry(pSlot->GetItemId(), "Name", &sName);
+                pItems->GetCExoStringEntry(pSlot->GetItemId(), "Icon", &sIcon);
+            }
+            lControls.Add(CreateListControl(pSlot));
+        }
+        pSlot = pPlayer->GetCGameObject_Inventory()->GetNext();
+    }
+    m_lbDesc.ClearItems();
+    m_lbItems.AddControls(lControls, TRUE, FALSE, TRUE, TRUE);
+    SetActiveControl(&m_btnBack, FALSE);
+    m_lbItems.SetSelectedControl(0, FALSE);
+    AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CPanelInventory::OnRStick);
+    AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelInventory::OnRStick);
+}
+
 // PC 0x00554880
 void CPanelInventory::OnListUp(CGuiControl* pControl, long nParam)
 {
@@ -313,60 +369,4 @@ void CPanelInventory::ApplyFilter(BOOL bNext)
         }
         BuildItemList();
     }
-}
-
-// PC 0x00554EA0
-void CPanelInventory::BuildItemList()
-{
-    CExoString sName;
-    CExoString sIcon;
-    CExoArrayList<CInventorySlot*> lSlots;
-    CExoArrayList<CGuiControl*> lControls;
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    CInventorySlot* pSlot = pPlayer->GetCGameObject_Inventory()->GetFirst();
-    if (m_nFilter == FILTER_PLOT)
-    {
-        m_btnFilter.m_bEnabled = FALSE;
-        CGuiExtent cExtent = m_btnBack.m_cExtent;
-        cExtent.m_nLeft = (m_cExtent.m_nWidth - cExtent.m_nWidth) / 2;
-        m_btnBack.SetExtent(cExtent);
-    }
-    while (pSlot != NULL)
-    {
-        BOOL bShow = FALSE;
-        unsigned char nType = pSlot->GetType();
-        switch (m_nFilter)
-        {
-            case FILTER_ALL:
-                bShow = TRUE;
-                break;
-            case FILTER_PLOT:
-                bShow = nType == ITEM_TYPE_PLOT_ITEM;
-                break;
-            case FILTER_TECHNIQUES:
-                bShow = nType == ITEM_TYPE_IMPROVE;
-                break;
-            case FILTER_FLYER:
-                bShow = nType == ITEM_TYPE_MGWEAPON;
-                break;
-        }
-        if (bShow)
-        {
-            // [INFERRED] The exception map holds two string temporaries of a compiled-out block that filled both names.
-            if (INVENTORY_DEBUG)
-            {
-                C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
-                pItems->GetCExoStringEntry(pSlot->GetItemId(), "Name", &sName);
-                pItems->GetCExoStringEntry(pSlot->GetItemId(), "Icon", &sIcon);
-            }
-            lControls.Add(CreateListControl(pSlot));
-        }
-        pSlot = pPlayer->GetCGameObject_Inventory()->GetNext();
-    }
-    m_lbDesc.ClearItems();
-    m_lbItems.AddControls(lControls, TRUE, FALSE, TRUE, TRUE);
-    SetActiveControl(&m_btnBack, FALSE);
-    m_lbItems.SetSelectedControl(0, FALSE);
-    AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CPanelInventory::OnRStick);
-    AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelInventory::OnRStick);
 }

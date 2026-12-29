@@ -26,19 +26,6 @@
 
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
-// PC 0x00500020
-Gob* CAnimBaseHead::GetModel(unsigned char nSlot)
-{
-    switch (nSlot)
-    {
-    case ANIMBASE_MODEL_HEAD:
-        return m_pHeadModel;
-    case ANIMBASE_MODEL_BODY:
-        return CAnimBase::GetModel(ANIMBASE_MODEL_BODY);
-    }
-    return NULL;
-}
-
 // PC 0x00500F50
 CAnimBaseHead::CAnimBaseHead()
 {
@@ -63,6 +50,19 @@ CAnimBaseHead::~CAnimBaseHead()
     {
         CAnimBase::UnloadModel(ANIMBASE_MODEL_HEAD);
     }
+}
+
+// PC 0x00500020
+Gob* CAnimBaseHead::GetModel(unsigned char nSlot)
+{
+    switch (nSlot)
+    {
+    case ANIMBASE_MODEL_HEAD:
+        return m_pHeadModel;
+    case ANIMBASE_MODEL_BODY:
+        return CAnimBase::GetModel(ANIMBASE_MODEL_BODY);
+    }
+    return NULL;
 }
 
 // PC 0x00500050

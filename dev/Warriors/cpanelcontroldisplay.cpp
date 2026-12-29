@@ -495,54 +495,6 @@ extern float g_ScrYScale;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 static int ScaleToGui(int nSize)
 {
@@ -744,6 +696,54 @@ CPanelControlDisplay::~CPanelControlDisplay()
 {
 }
 
+// PC 0x00546960
+void CPanelControlDisplay::OnSelect(CGuiControl* pControl, long nParam)
+{
+    if (m_pActiveControl != &m_btnAccept && m_pActiveControl != &m_btnCancel && m_pActiveControl != &m_btnDefault)
+    {
+        int nAction = m_lbKeys[m_nColumn].GetSelectedItem();
+        if (nAction == ACTION_FIXED_2 || nAction == ACTION_FIXED_1)
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
+            pConfirm->HideCancelButton(TRUE);
+            pConfirm->SetTextLabel(STRREF_CANNOT_REBIND);
+            pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelControlDisplay::OnReboundConfirmNo);
+            pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelControlDisplay::OnReboundConfirmNo);
+            return;
+        }
+        char szText[128];
+        memset(szText, 0, sizeof(szText));
+        if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && m_nShowMode == CONTROL_MODE_SELECT)
+        {
+            if (nAction >= ACTION_FIRST_MOUSE && nAction <= ACTION_LAST_MOUSE)
+            {
+                char szAction[128];
+                STR_RES cFormat;
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_PRESS_KEY_OR_MOUSE, cFormat, 0, FALSE, TRUE);
+                m_cSettings.GetActionName(nAction, szAction);
+                sprintf(szText, cFormat.m_sString.CStr(), szAction);
+            }
+            else
+            {
+                char szAction[128];
+                STR_RES cFormat;
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_PRESS_KEY, cFormat, 0, FALSE, TRUE);
+                m_cSettings.GetActionName(nAction, szAction);
+                sprintf(szText, cFormat.m_sString.CStr(), szAction);
+            }
+            m_lblDirections.m_cText.m_cParams.SetText(szText);
+            SetNextShowMode();
+            m_lbAction.SetIgnoreMouse(TRUE);
+            m_lbKeys[0].SetIgnoreMouse(TRUE);
+            m_lbKeys[1].SetIgnoreMouse(TRUE);
+            m_btnAccept.SetIgnoreMouse(TRUE);
+            m_btnCancel.SetIgnoreMouse(TRUE);
+            m_btnDefault.SetIgnoreMouse(TRUE);
+        }
+    }
+}
+
 // PC 0x005486C0
 void CPanelControlDisplay::Update(float fElapsed)
 {
@@ -928,54 +928,6 @@ void CPanelControlDisplay::Update(float fElapsed)
     CGuiPanel::Update(fElapsed);
 }
 
-// PC 0x00546960
-void CPanelControlDisplay::OnSelect(CGuiControl* pControl, long nParam)
-{
-    if (m_pActiveControl != &m_btnAccept && m_pActiveControl != &m_btnCancel && m_pActiveControl != &m_btnDefault)
-    {
-        int nAction = m_lbKeys[m_nColumn].GetSelectedItem();
-        if (nAction == ACTION_FIXED_2 || nAction == ACTION_FIXED_1)
-        {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-            CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
-            pConfirm->HideCancelButton(TRUE);
-            pConfirm->SetTextLabel(STRREF_CANNOT_REBIND);
-            pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelControlDisplay::OnReboundConfirmNo);
-            pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelControlDisplay::OnReboundConfirmNo);
-            return;
-        }
-        char szText[128];
-        memset(szText, 0, sizeof(szText));
-        if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && m_nShowMode == CONTROL_MODE_SELECT)
-        {
-            if (nAction >= ACTION_FIRST_MOUSE && nAction <= ACTION_LAST_MOUSE)
-            {
-                char szAction[128];
-                STR_RES cFormat;
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_PRESS_KEY_OR_MOUSE, cFormat, 0, FALSE, TRUE);
-                m_cSettings.GetActionName(nAction, szAction);
-                sprintf(szText, cFormat.m_sString.CStr(), szAction);
-            }
-            else
-            {
-                char szAction[128];
-                STR_RES cFormat;
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_PRESS_KEY, cFormat, 0, FALSE, TRUE);
-                m_cSettings.GetActionName(nAction, szAction);
-                sprintf(szText, cFormat.m_sString.CStr(), szAction);
-            }
-            m_lblDirections.m_cText.m_cParams.SetText(szText);
-            SetNextShowMode();
-            m_lbAction.SetIgnoreMouse(TRUE);
-            m_lbKeys[0].SetIgnoreMouse(TRUE);
-            m_lbKeys[1].SetIgnoreMouse(TRUE);
-            m_btnAccept.SetIgnoreMouse(TRUE);
-            m_btnCancel.SetIgnoreMouse(TRUE);
-            m_btnDefault.SetIgnoreMouse(TRUE);
-        }
-    }
-}
-
 // PC 0x00544520
 void CPanelControlDisplay::OnUp(CGuiControl* pControl, long nParam)
 {
@@ -1124,6 +1076,54 @@ void CPanelControlDisplay::OnLeft(CGuiControl* pControl, long nParam)
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

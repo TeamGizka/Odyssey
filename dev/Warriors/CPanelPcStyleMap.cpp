@@ -458,33 +458,6 @@ void CPanelPcStyleMap::OnEnter(CGuiControl* pControl, long nParam)
     m_bInOnEnter = FALSE;
 }
 
-// PC 0x0057A640
-void CPanelPcStyleMap::OnDoneButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (m_nSelectedStyle < 0 && m_nSelectedSlot < 0)
-        {
-            m_pManager->AsWarriorsManager()->DeletePanel(PANEL_PC_STYLE_MAP);
-            CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-            ((CPanelStyle*)pManager->GetPanel(PANEL_STYLE))->LoadPage();
-            if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector())
-            {
-                m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->SetupIcons(TRUE);
-            }
-        }
-        else
-        {
-            DoStyleRemap();
-            m_lbStyleIcons.SetSelectedControl(-1, FALSE);
-            m_lbStyleNames.SetSelectedControl(-1, FALSE);
-            m_lbQuickMaps.SetSelectedControl(-1, FALSE);
-            m_lbQuickIcons.SetSelectedControl(-1, FALSE);
-            m_lbQuickNames.SetSelectedControl(-1, FALSE);
-        }
-    }
-}
-
 // PC 0x00579880
 void CPanelPcStyleMap::OnControlUp(CGuiControl* pControl, long nParam)
 {
@@ -815,6 +788,33 @@ void CPanelPcStyleMap::FillQuickLists()
     m_lbQuickMaps.AddControls(lMaps, lMaps.GetSize(), FALSE, FALSE, TRUE);
     m_lbQuickIcons.AddControls(lIcons, lIcons.GetSize(), FALSE, FALSE, TRUE);
     m_lbQuickNames.AddControls(lNames, lNames.GetSize(), FALSE, FALSE, TRUE);
+}
+
+// PC 0x0057A640
+void CPanelPcStyleMap::OnDoneButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (m_nSelectedStyle < 0 && m_nSelectedSlot < 0)
+        {
+            m_pManager->AsWarriorsManager()->DeletePanel(PANEL_PC_STYLE_MAP);
+            CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+            ((CPanelStyle*)pManager->GetPanel(PANEL_STYLE))->LoadPage();
+            if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector())
+            {
+                m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->SetupIcons(TRUE);
+            }
+        }
+        else
+        {
+            DoStyleRemap();
+            m_lbStyleIcons.SetSelectedControl(-1, FALSE);
+            m_lbStyleNames.SetSelectedControl(-1, FALSE);
+            m_lbQuickMaps.SetSelectedControl(-1, FALSE);
+            m_lbQuickIcons.SetSelectedControl(-1, FALSE);
+            m_lbQuickNames.SetSelectedControl(-1, FALSE);
+        }
+    }
 }
 
 // PC 0x0057A710

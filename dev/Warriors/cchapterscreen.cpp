@@ -80,29 +80,6 @@ CGuiChapterScreen::CGuiChapterScreen(CManagerWarriors* pManager, CResRef& cLayou
     CGuiManager::m_MouseInfo.ShowMouseCursor();
 }
 
-// PC 0x005182A0
-void CGuiChapterScreen::OnSkip(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        m_bPassInputToControl = FALSE;
-        if (m_bSkippable)
-        {
-            if (m_lChapters.Count() > 0)
-            {
-                CChapterInfo* pChapter = (CChapterInfo*)m_lChapters.GetHead();
-                m_lChapters.RemoveHead();
-                Display(pChapter->m_nTitle, pChapter->m_nText, pChapter->m_sSound, pChapter->m_fScrollSpeed, pChapter->m_bSkippable, pChapter->m_cBackground, pChapter->m_bOverrideTitleColor, pChapter->m_vTitleColor, pChapter->m_bOverrideTextColor, pChapter->m_vTextColor, pChapter->m_bCenter);
-                delete pChapter;
-            }
-            else
-            {
-                g_pAppBase->GetGuiManager()->HideChapterScreen();
-            }
-        }
-    }
-}
-
 // PC 0x00517E60
 void CGuiChapterScreen::OnMouseMove(CGuiControl* pControl, long nParam)
 {
@@ -138,6 +115,29 @@ void CGuiChapterScreen::OnPageDown(CGuiControl* pControl, long nParam)
 // PC 0x00517FD0
 CGuiChapterScreen::~CGuiChapterScreen()
 {
+}
+
+// PC 0x005182A0
+void CGuiChapterScreen::OnSkip(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        m_bPassInputToControl = FALSE;
+        if (m_bSkippable)
+        {
+            if (m_lChapters.Count() > 0)
+            {
+                CChapterInfo* pChapter = (CChapterInfo*)m_lChapters.GetHead();
+                m_lChapters.RemoveHead();
+                Display(pChapter->m_nTitle, pChapter->m_nText, pChapter->m_sSound, pChapter->m_fScrollSpeed, pChapter->m_bSkippable, pChapter->m_cBackground, pChapter->m_bOverrideTitleColor, pChapter->m_vTitleColor, pChapter->m_bOverrideTextColor, pChapter->m_vTextColor, pChapter->m_bCenter);
+                delete pChapter;
+            }
+            else
+            {
+                g_pAppBase->GetGuiManager()->HideChapterScreen();
+            }
+        }
+    }
 }
 
 // PC 0x00518080

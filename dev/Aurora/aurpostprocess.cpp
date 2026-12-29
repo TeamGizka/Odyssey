@@ -769,31 +769,6 @@ bool MdlNodeTriMesh::AsciiPositionsEqualDispatch(int nFirst, int nSecond)
     return false;
 }
 
-// PC 0x006203C0
-void MdlNodeTriMesh::UpdateIndicesForMergedAsciiPositionsDispatch(const List<int>& lstMerged)
-{
-    if (m_nNodeType == MDLNODE_TRIMESH_ID)
-    {
-        AsMdlNodeTriMesh()->InternalUpdateIndicesForMergedAsciiPositions(lstMerged);
-    }
-    else if (m_nNodeType == MDLNODE_SKIN_ID)
-    {
-        AsMdlNodeSkin()->InternalUpdateIndicesForMergedAsciiPositions(lstMerged);
-    }
-    else if (m_nNodeType == MDLNODE_AABB_ID)
-    {
-        AsMdlNodeAABB()->InternalUpdateIndicesForMergedAsciiPositions(lstMerged);
-    }
-    else if (m_nNodeType == MDLNODE_WEAPONTRAIL_ID)
-    {
-        AsMdlNodeWeaponTrail()->InternalUpdateIndicesForMergedAsciiPositions(lstMerged);
-    }
-    else if (m_nNodeType == MDLNODE_CLOTH_ID)
-    {
-        AsMdlNodeCloth()->InternalUpdateIndicesForMergedAsciiPositions(lstMerged);
-    }
-}
-
 // PC 0x0061DE30
 bool MdlNodeTriMesh::InternalAsciiPositionsEqual(int nFirst, int nSecond)
 {
@@ -837,6 +812,31 @@ void MdlNodeTriMesh::CreateMergedAsciiPositionsDispatch(const List<int>& lstMerg
     else if (m_nNodeType == MDLNODE_CLOTH_ID)
     {
         AsMdlNodeCloth()->InternalCreateMergedAsciiPositions(lstMerged);
+    }
+}
+
+// PC 0x006203C0
+void MdlNodeTriMesh::UpdateIndicesForMergedAsciiPositionsDispatch(const List<int>& lstMerged)
+{
+    if (m_nNodeType == MDLNODE_TRIMESH_ID)
+    {
+        AsMdlNodeTriMesh()->InternalUpdateIndicesForMergedAsciiPositions(lstMerged);
+    }
+    else if (m_nNodeType == MDLNODE_SKIN_ID)
+    {
+        AsMdlNodeSkin()->InternalUpdateIndicesForMergedAsciiPositions(lstMerged);
+    }
+    else if (m_nNodeType == MDLNODE_AABB_ID)
+    {
+        AsMdlNodeAABB()->InternalUpdateIndicesForMergedAsciiPositions(lstMerged);
+    }
+    else if (m_nNodeType == MDLNODE_WEAPONTRAIL_ID)
+    {
+        AsMdlNodeWeaponTrail()->InternalUpdateIndicesForMergedAsciiPositions(lstMerged);
+    }
+    else if (m_nNodeType == MDLNODE_CLOTH_ID)
+    {
+        AsMdlNodeCloth()->InternalUpdateIndicesForMergedAsciiPositions(lstMerged);
     }
 }
 

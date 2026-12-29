@@ -608,6 +608,13 @@ void CPanelCustomStats::OnA(CGuiControl* pControl, long nParam)
     }
 }
 
+// The body is the one of the character summary.
+void CPanelCustomStats::SetExtent(const CGuiExtent& cExtent)
+{
+    CGuiPanel::SetExtent(cExtent);
+    PlaceModelView();
+}
+
 // PC 0x0054ACF0
 void CPanelCustomStats::OnB(CGuiControl* pControl, long nParam)
 {
@@ -615,13 +622,6 @@ void CPanelCustomStats::OnB(CGuiControl* pControl, long nParam)
     {
         OnBackAccept(NULL, 1);
     }
-}
-
-// The body is the one of the character summary.
-void CPanelCustomStats::SetExtent(const CGuiExtent& cExtent)
-{
-    CGuiPanel::SetExtent(cExtent);
-    PlaceModelView();
 }
 
 // PC 0x0054A100

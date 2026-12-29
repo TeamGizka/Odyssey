@@ -14,6 +14,58 @@ int CEffectLodManager::cm_nVisualEffectCount = 0;
 BOOL CEffectLodManager::cm_bFreezeAdditions = FALSE;
 CExoArrayList<LodEffectDatum> CEffectLodManager::cm_lstLodEffectData;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x0050F280
+void CEffectLodManager::Clean()
+{
+    while (cm_lstLodEffectData.num > 0)
+    {
+        RemoveEffectImpl(cm_lstLodEffectData[0].m_pEffect);
+    }
+    cm_lstLodEffectData.SetSize(0);
+}
+
 // PC 0x0050F160
 void CEffectLodManager::RemoveEffectImpl(void* pEffect)
 {
@@ -28,58 +80,6 @@ void CEffectLodManager::RemoveEffectImpl(void* pEffect)
         }
     }
 }
-
-// PC 0x0050F280
-void CEffectLodManager::Clean()
-{
-    while (cm_lstLodEffectData.num > 0)
-    {
-        RemoveEffectImpl(cm_lstLodEffectData[0].m_pEffect);
-    }
-    cm_lstLodEffectData.SetSize(0);
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0050F3E0
 void CEffectLodManager::PruneLodEffectList()

@@ -2611,30 +2611,6 @@ void PartDanglyBone::AnimateDanglyBone(const Vector& vPosition, const Quaternion
     }
 }
 
-// PC 0x00600B00
-void PartDanglyBone::ConeConstraint(Vector& vDirection, const Quaternion& qOrientation)
-{
-    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
-    float fConstraintAngle = pNode->m_fConstraintAngle;
-    if (fConstraintAngle == -1.0f)
-    {
-        return;
-    }
-    Vector vAxis = pNode->m_vLocalGravity;
-    if (vAxis.m_fX != 0.0f || vAxis.m_fY != 0.0f || vAxis.m_fZ != 0.0f)
-    {
-        vAxis = (qOrientation * pNode->m_qOrientation) * vAxis;
-        vAxis.Normalize();
-        float fCosine = vAxis * vDirection;
-        if (fCosine < fConstraintAngle)
-        {
-            Vector vPerpendicular = cross(vAxis, vDirection);
-            Quaternion qRotation(vPerpendicular, acos(fConstraintAngle));
-            vDirection = qRotation * vAxis;
-        }
-    }
-}
-
 // PC 0x00605F80
 void PartDanglyBone::SetupAnimationState(DanglyBoneAnimationState nState, const Vector& vPosition, const Quaternion& qOrientation, bool bReset)
 {
@@ -2721,29 +2697,6 @@ void PartDanglyBone::AnimateDanglyBoneInterpolateToNormal(const Vector& vPositio
     }
 }
 
-// PC 0x00607B40
-PartCollision* PartDanglyBone::GetTopCollider(const List<PartCollision*>& lstColliders, const Vector& vPosition)
-{
-    if (lstColliders.GetSize() == 0)
-    {
-        return 0;
-    }
-
-    int nTop = 0;
-    float fTopDistance = lstColliders[0]->DistanceToPoint(vPosition, lstColliders[0]->GetClothRadius());
-    for (int nIndex = 1; nIndex < lstColliders.GetSize(); ++nIndex)
-    {
-        PartCollision* pCollider = lstColliders[nIndex];
-        float fDistance = pCollider->DistanceToPoint(vPosition, pCollider->GetClothRadius());
-        if (fDistance < fTopDistance)
-        {
-            fTopDistance = fDistance;
-            nTop = nIndex;
-        }
-    }
-    return lstColliders[nTop];
-}
-
 // PC 0x0060E1D0
 void PartDanglyBone::AnimateDanglyBonePhysical(const Vector& vPosition, const Quaternion& qOrientation, bool* pbCollided, bool* pbMoved, float fTimeStep)
 {
@@ -2795,6 +2748,30 @@ void PartDanglyBone::AnimateDanglyBonePhysical(const Vector& vPosition, const Qu
     SetupAnimationState(DANGLY_BONE_STATE_INTERPOLATE_TO_NORMAL, vPosition, qOrientation, false);
 }
 
+// PC 0x00600B00
+void PartDanglyBone::ConeConstraint(Vector& vDirection, const Quaternion& qOrientation)
+{
+    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
+    float fConstraintAngle = pNode->m_fConstraintAngle;
+    if (fConstraintAngle == -1.0f)
+    {
+        return;
+    }
+    Vector vAxis = pNode->m_vLocalGravity;
+    if (vAxis.m_fX != 0.0f || vAxis.m_fY != 0.0f || vAxis.m_fZ != 0.0f)
+    {
+        vAxis = (qOrientation * pNode->m_qOrientation) * vAxis;
+        vAxis.Normalize();
+        float fCosine = vAxis * vDirection;
+        if (fCosine < fConstraintAngle)
+        {
+            Vector vPerpendicular = cross(vAxis, vDirection);
+            Quaternion qRotation(vPerpendicular, acos(fConstraintAngle));
+            vDirection = qRotation * vAxis;
+        }
+    }
+}
+
 // PC 0x0060CFE0
 int PartDanglyBone::SatisfyConstraints(const Vector& vPosition, const Quaternion& qOrientation, const Vector& vOrigin, Vector& vDirection, Vector& vVelocity, float& fAngle, bool* pbCollided, float fTimeStep)
 {
@@ -2816,6 +2793,64 @@ int PartDanglyBone::SatisfyConstraints(const Vector& vPosition, const Quaternion
         return 0;
     }
     return 1;
+}
+
+// PC 0x0060BEB0
+void PartDanglyBone::RotateInPlaneOfCollision(Vector& vDirection, Vector& vVelocity, float& fAngle, const Vector& vNormal, float fTimeStep, const Vector& vPosition)
+{
+    float fLength = ((MdlNodeDanglyBone*)m_pNode)->m_fLength;
+    Vector vTangent = fLength * fAngle * cross(vVelocity, vDirection);
+    float fDot = vTangent * vNormal;
+    vTangent -= fDot * vNormal;
+    Vector vAxis;
+    float fNewAngle;
+    bool bSlide = false;
+    if (!(magnitude(vTangent) <= 0.000001f))
+    {
+        float fSpeed = magnitude(vTangent);
+        Vector vNewTangent = vTangent + magnitude(vTangent) * vNormal * DANGLY_BONE_SLIDE_PUSH;
+        vNewTangent *= fSpeed / magnitude(vNewTangent);
+        vAxis = cross(vDirection, vNewTangent) / fLength;
+        fNewAngle = magnitude(vAxis);
+        if (!(fNewAngle <= 0.000001f))
+        {
+            vAxis /= fNewAngle;
+            bSlide = true;
+        }
+    }
+    if (!bSlide)
+    {
+        vVelocity = xaxis;
+        fAngle = 0.0f;
+    }
+    else
+    {
+        fNewAngle *= DANGLY_BONE_SLIDE_FRICTION;
+        Vector vNewDirection = RobustRotation(vDirection, vAxis, fNewAngle * fTimeStep);
+        if (CollisionOccurs(vNewDirection, vPosition, 0.0f))
+        {
+            float fSpeed = magnitude(vTangent);
+            Vector vNewTangent = vTangent + magnitude(vTangent) * vNormal * DANGLY_BONE_COLLISION_PUSH;
+            vNewTangent *= fSpeed / magnitude(vNewTangent);
+            vVelocity = cross(vDirection, vNewTangent) / fLength;
+            fAngle = magnitude(vVelocity);
+            if (fAngle <= 0.000001f)
+            {
+                vVelocity = xaxis;
+                fAngle = 0.0f;
+            }
+            else
+            {
+                vVelocity /= fAngle;
+            }
+        }
+        else
+        {
+            vDirection = vNewDirection;
+            vVelocity = vAxis;
+            fAngle = fNewAngle;
+        }
+    }
 }
 
 // PC 0x00600EF0
@@ -2925,62 +2960,27 @@ void PartDanglyBone::SortColliders(List<PartCollision*>& lstColliders, const Vec
     }
 }
 
-// PC 0x0060BEB0
-void PartDanglyBone::RotateInPlaneOfCollision(Vector& vDirection, Vector& vVelocity, float& fAngle, const Vector& vNormal, float fTimeStep, const Vector& vPosition)
+// PC 0x00607B40
+PartCollision* PartDanglyBone::GetTopCollider(const List<PartCollision*>& lstColliders, const Vector& vPosition)
 {
-    float fLength = ((MdlNodeDanglyBone*)m_pNode)->m_fLength;
-    Vector vTangent = fLength * fAngle * cross(vVelocity, vDirection);
-    float fDot = vTangent * vNormal;
-    vTangent -= fDot * vNormal;
-    Vector vAxis;
-    float fNewAngle;
-    bool bSlide = false;
-    if (!(magnitude(vTangent) <= 0.000001f))
+    if (lstColliders.GetSize() == 0)
     {
-        float fSpeed = magnitude(vTangent);
-        Vector vNewTangent = vTangent + magnitude(vTangent) * vNormal * DANGLY_BONE_SLIDE_PUSH;
-        vNewTangent *= fSpeed / magnitude(vNewTangent);
-        vAxis = cross(vDirection, vNewTangent) / fLength;
-        fNewAngle = magnitude(vAxis);
-        if (!(fNewAngle <= 0.000001f))
+        return 0;
+    }
+
+    int nTop = 0;
+    float fTopDistance = lstColliders[0]->DistanceToPoint(vPosition, lstColliders[0]->GetClothRadius());
+    for (int nIndex = 1; nIndex < lstColliders.GetSize(); ++nIndex)
+    {
+        PartCollision* pCollider = lstColliders[nIndex];
+        float fDistance = pCollider->DistanceToPoint(vPosition, pCollider->GetClothRadius());
+        if (fDistance < fTopDistance)
         {
-            vAxis /= fNewAngle;
-            bSlide = true;
+            fTopDistance = fDistance;
+            nTop = nIndex;
         }
     }
-    if (!bSlide)
-    {
-        vVelocity = xaxis;
-        fAngle = 0.0f;
-    }
-    else
-    {
-        fNewAngle *= DANGLY_BONE_SLIDE_FRICTION;
-        Vector vNewDirection = RobustRotation(vDirection, vAxis, fNewAngle * fTimeStep);
-        if (CollisionOccurs(vNewDirection, vPosition, 0.0f))
-        {
-            float fSpeed = magnitude(vTangent);
-            Vector vNewTangent = vTangent + magnitude(vTangent) * vNormal * DANGLY_BONE_COLLISION_PUSH;
-            vNewTangent *= fSpeed / magnitude(vNewTangent);
-            vVelocity = cross(vDirection, vNewTangent) / fLength;
-            fAngle = magnitude(vVelocity);
-            if (fAngle <= 0.000001f)
-            {
-                vVelocity = xaxis;
-                fAngle = 0.0f;
-            }
-            else
-            {
-                vVelocity /= fAngle;
-            }
-        }
-        else
-        {
-            vDirection = vNewDirection;
-            vVelocity = vAxis;
-            fAngle = fNewAngle;
-        }
-    }
+    return lstColliders[nTop];
 }
 
 // PC 0x0060ACE0

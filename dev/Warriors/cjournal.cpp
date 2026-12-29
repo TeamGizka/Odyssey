@@ -385,6 +385,17 @@ CQuest::~CQuest()
     m_lstTasks.SetSize(0);
 }
 
+// PC 0x0045A420
+CTask* CQuest::GetTaskFromTaskGroupByIdentifier(int nTaskGroup, int nTaskIdentifier)
+{
+    CTaskGroup* pTaskGroup = GetTaskGroupByIdentifier(nTaskGroup);
+    if (pTaskGroup != NULL)
+    {
+        return pTaskGroup->m_pQuest->GetTaskByIdentifier(nTaskIdentifier);
+    }
+    return NULL;
+}
+
 // PC 0x00459CF0
 CTaskGroup* CQuest::GetTaskGroupByIdentifier(int nTaskGroup)
 {
@@ -394,17 +405,6 @@ CTaskGroup* CQuest::GetTaskGroupByIdentifier(int nTaskGroup)
         {
             return m_lstTaskGroups[nIndex];
         }
-    }
-    return NULL;
-}
-
-// PC 0x0045A420
-CTask* CQuest::GetTaskFromTaskGroupByIdentifier(int nTaskGroup, int nTaskIdentifier)
-{
-    CTaskGroup* pTaskGroup = GetTaskGroupByIdentifier(nTaskGroup);
-    if (pTaskGroup != NULL)
-    {
-        return pTaskGroup->m_pQuest->GetTaskByIdentifier(nTaskIdentifier);
     }
     return NULL;
 }

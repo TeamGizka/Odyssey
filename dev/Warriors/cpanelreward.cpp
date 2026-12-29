@@ -99,6 +99,12 @@ void CPanelReward::OnDone(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x00580840
+void CPanelReward::AddDescLabel(CExoString sText, CExoString sIcon)
+{
+    AddButtonToArray(sText, sIcon, &m_lRewards);
+}
+
 // PC 0x00580420
 void CPanelReward::ResizeForCurrentControls()
 {
@@ -151,12 +157,6 @@ void CPanelReward::ResizeForCurrentControls()
     cPanelExtent.m_nLeft = (GUI_SCREEN_WIDTH - cPanelExtent.m_nWidth) / 2;
     cPanelExtent.m_nHeight = nTop;
     SetExtent(cPanelExtent);
-}
-
-// PC 0x00580840
-void CPanelReward::AddDescLabel(CExoString sText, CExoString sIcon)
-{
-    AddButtonToArray(sText, sIcon, &m_lRewards);
 }
 
 // PC 0x005808E0

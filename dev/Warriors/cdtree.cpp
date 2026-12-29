@@ -18,6 +18,18 @@
 #define CDTREE_ALL_PARTS        0xFFFFFFFF
 #define CDTREE_NAME_LENGTH      64
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x004540B0
 CCdTree::CCdTree()
 {
@@ -28,20 +40,6 @@ CCdTree::CCdTree()
     m_pWeaponModels = NULL;
     m_pWeaponTrees = NULL;
     m_bOwnPart = false;
-}
-
-// PC 0x00453C60
-CCdTree::~CCdTree()
-{
-    FreeWeapons();
-    if (m_ppNames == NULL)
-    {
-        if (m_ppParts && m_ppParts[0] && m_bOwnPart)
-            delete m_ppParts[0];
-        delete[] m_ppParts;
-        m_ppParts = NULL;
-        m_nParts = 0;
-    }
 }
 
 // PC 0x00453AD0
@@ -62,17 +60,19 @@ void CCdTree::FreeWeapons()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00453C60
+CCdTree::~CCdTree()
+{
+    FreeWeapons();
+    if (m_ppNames == NULL)
+    {
+        if (m_ppParts && m_ppParts[0] && m_bOwnPart)
+            delete m_ppParts[0];
+        delete[] m_ppParts;
+        m_ppParts = NULL;
+        m_nParts = 0;
+    }
+}
 
 // PC 0x004540E0
 int CCdTree::Build(CAnimBase* pAnimBase)

@@ -88,6 +88,176 @@
 int bEvadeDebug = 0;
 CCombat* CCombatCD::m_pCombatParent = NULL;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00445950
 CCombatCD::CCombatCD(CCombat* pCombat)
 {
@@ -190,176 +360,6 @@ void CCombatCD::AddPlayerCreatureToList(CObjectId oidAttacker, int nAnimation, i
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
 // PC 0x00444FF0
 void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned int nTargets, CObjectId* pTargets, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel)
 {
@@ -438,31 +438,6 @@ void CCombatCD::Update()
     g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
     ResolvePendingCreatureCollisions();
     g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
-}
-
-// PC 0x00445200
-void CCombatCD::StopCollisionCheck(CObjectId oidAttacker)
-{
-    CGameObject* pAttacker = g_pAppBase->GetCampaign()->GetGameObject(oidAttacker);
-    if (pAttacker && pAttacker->AsCPlayerCreature())
-    {
-        for (int i = 0; i < COMBATCD_PLAYER_ENTRIES; i++)
-        {
-            m_aPlayerElements[i].Init();
-        }
-        bEvadeDebug = FALSE;
-    }
-    else
-    {
-        for (int i = 0; i < COMBATCD_OTHER_ENTRIES; i++)
-        {
-            if (m_aOtherElements[i].m_oidAttacker == oidAttacker)
-            {
-                m_aOtherElements[i].Init();
-            }
-        }
-        bEvadeDebug = FALSE;
-    }
 }
 
 // PC 0x00446F70
@@ -557,6 +532,31 @@ void CCombatCD::ResolvePendingPlayerCollisions()
                 }
             }
         }
+    }
+}
+
+// PC 0x00445200
+void CCombatCD::StopCollisionCheck(CObjectId oidAttacker)
+{
+    CGameObject* pAttacker = g_pAppBase->GetCampaign()->GetGameObject(oidAttacker);
+    if (pAttacker && pAttacker->AsCPlayerCreature())
+    {
+        for (int i = 0; i < COMBATCD_PLAYER_ENTRIES; i++)
+        {
+            m_aPlayerElements[i].Init();
+        }
+        bEvadeDebug = FALSE;
+    }
+    else
+    {
+        for (int i = 0; i < COMBATCD_OTHER_ENTRIES; i++)
+        {
+            if (m_aOtherElements[i].m_oidAttacker == oidAttacker)
+            {
+                m_aOtherElements[i].Init();
+            }
+        }
+        bEvadeDebug = FALSE;
     }
 }
 

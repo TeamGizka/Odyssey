@@ -629,17 +629,6 @@ void CPanelCombatStyleSelector1::DoTimer(int nParam)
     }
 }
 
-// PC 0x00540D40
-BOOL CPanelCombatStyleSelector1::IsIconDisabled(int nStyleId)
-{
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    int nChi = pPlayer->GetRequirementForStyle(nStyleId, STAT_CHI, NULL);
-    int nFocus = pPlayer->GetRequirementForStyle(nStyleId, STAT_FOCUS, NULL);
-    BOOL bLowFocus = (int)pPlayer->m_cFocus.GetStatCur() < nFocus;
-    BOOL bLowChi = pPlayer->GetChi() < nChi;
-    return bLowChi | bLowFocus;
-}
-
 // PC 0x00542440
 void CPanelCombatStyleSelector1::PerformAction(unsigned char nSlot, BOOL bForce)
 {
@@ -729,6 +718,57 @@ void CPanelCombatStyleSelector1::ShowFlash(int nDirection)
             pFlash->Flash(cIcon, cScreen);
         }
     }
+}
+
+// PC 0x00541A60
+void CPanelCombatStyleSelector1::ActivateDirection(int nDirection)
+{
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pPlayer == NULL)
+    {
+        return;
+    }
+    if (!m_showingCross)
+    {
+        if (nDirection >= 0)
+        {
+            CPlayerCreature* pStylePlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            if (pStylePlayer != NULL)
+            {
+                SetName(pStylePlayer->m_cStyleMapping.m_anStyle[nDirection]);
+            }
+        }
+        for (int nSlot = 0; nSlot < STYLEMAPPING_NUM_SLOTS; nSlot++)
+        {
+            if (nSlot == nDirection)
+            {
+                m_lHotKeys[nSlot].m_cText.m_cParams.SetColor(Vector(0.6f, 0.48f, 0.1f));
+            }
+            else
+            {
+                m_lHotKeys[nSlot].m_cText.m_cParams.SetColor(Vector(0.1f, 0.1f, 0.1f));
+            }
+        }
+    }
+    else if (pPlayer->GetCombatState())
+    {
+        ActivateDirectionCombat(nDirection);
+    }
+    else
+    {
+        ActivateDirectionExplore(nDirection);
+    }
+}
+
+// PC 0x00540D40
+BOOL CPanelCombatStyleSelector1::IsIconDisabled(int nStyleId)
+{
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    int nChi = pPlayer->GetRequirementForStyle(nStyleId, STAT_CHI, NULL);
+    int nFocus = pPlayer->GetRequirementForStyle(nStyleId, STAT_FOCUS, NULL);
+    BOOL bLowFocus = (int)pPlayer->m_cFocus.GetStatCur() < nFocus;
+    BOOL bLowChi = pPlayer->GetChi() < nChi;
+    return bLowChi | bLowFocus;
 }
 
 // PC 0x00540DE0
@@ -850,46 +890,6 @@ CGuiLabel* CPanelCombatStyleSelector1::GetDirectionLabel(int nDirection)
             break;
     }
     return pLabel;
-}
-
-// PC 0x00541A60
-void CPanelCombatStyleSelector1::ActivateDirection(int nDirection)
-{
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (pPlayer == NULL)
-    {
-        return;
-    }
-    if (!m_showingCross)
-    {
-        if (nDirection >= 0)
-        {
-            CPlayerCreature* pStylePlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            if (pStylePlayer != NULL)
-            {
-                SetName(pStylePlayer->m_cStyleMapping.m_anStyle[nDirection]);
-            }
-        }
-        for (int nSlot = 0; nSlot < STYLEMAPPING_NUM_SLOTS; nSlot++)
-        {
-            if (nSlot == nDirection)
-            {
-                m_lHotKeys[nSlot].m_cText.m_cParams.SetColor(Vector(0.6f, 0.48f, 0.1f));
-            }
-            else
-            {
-                m_lHotKeys[nSlot].m_cText.m_cParams.SetColor(Vector(0.1f, 0.1f, 0.1f));
-            }
-        }
-    }
-    else if (pPlayer->GetCombatState())
-    {
-        ActivateDirectionCombat(nDirection);
-    }
-    else
-    {
-        ActivateDirectionExplore(nDirection);
-    }
 }
 
 // PC 0x00541570

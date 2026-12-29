@@ -1136,6 +1136,18 @@ void CPanelCurrentSelectedObject::Draw(float fElapsed)
     }
 }
 
+// PC 0x0055CD50
+CPanelSaveInProgress::CPanelSaveInProgress(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    StartLoadFromLayout("saveinprog");
+    InitControl(m_lblSaveInProgress, "LabelSaveInProgress", TRUE);
+    StopLoadFromLayout();
+    m_nFrames = 0;
+    m_bSaved = false;
+    m_fTimeLeft = 3.0f;
+}
+
 // PC 0x00561C10
 void CPanelSaveInProgress::Draw(float fElapsed)
 {
@@ -1155,18 +1167,6 @@ void CPanelSaveInProgress::Draw(float fElapsed)
     }
     m_nFrames++;
     m_fTimeLeft -= fElapsed;
-}
-
-// PC 0x0055CD50
-CPanelSaveInProgress::CPanelSaveInProgress(CManagerWarriors* pManager)
-    : CGuiPanel(pManager)
-{
-    StartLoadFromLayout("saveinprog");
-    InitControl(m_lblSaveInProgress, "LabelSaveInProgress", TRUE);
-    StopLoadFromLayout();
-    m_nFrames = 0;
-    m_bSaved = false;
-    m_fTimeLeft = 3.0f;
 }
 
 // PC 0x00561CD0
@@ -1748,20 +1748,6 @@ void CPanelCharacterLevelUp::CycleHilight(bool bUp)
     SetActiveControl(m_pCurrentControl, FALSE);
 }
 
-// PC 0x00563B40
-void CPanelCharacterLevelUp::OnAbort(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pPanel = (CPanelConfirmation*)m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CONFIRMATION];
-        pPanel->SetTextLabel(STRREF_LEVELUP_ABORT);
-        pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterLevelUp::OnAbortAccept);
-        pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelCharacterLevelUp::OnAbortAccept);
-        pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterLevelUp::OnAbortAccept);
-    }
-}
-
 // PC 0x00563410
 void CPanelCharacterLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
 {
@@ -1788,6 +1774,20 @@ void CPanelCharacterLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x00563B40
+void CPanelCharacterLevelUp::OnAbort(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        CPanelConfirmation* pPanel = (CPanelConfirmation*)m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CONFIRMATION];
+        pPanel->SetTextLabel(STRREF_LEVELUP_ABORT);
+        pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterLevelUp::OnAbortAccept);
+        pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelCharacterLevelUp::OnAbortAccept);
+        pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterLevelUp::OnAbortAccept);
+    }
+}
+
 // PC 0x005634F0
 void CPanelCharacterLevelUp::OnAbortAccept(CGuiControl* pControl, long nParam)
 {
@@ -1810,37 +1810,6 @@ void CPanelCharacterLevelUp::OnRightControl(CGuiControl* pControl, long nParam)
     if (nParam == 1 && !pControl->AsButton())
     {
         OnAddPoint(pControl, nParam);
-    }
-}
-
-// PC 0x00563BC0
-void CPanelCharacterLevelUp::OnDoneButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (m_nPointsRemaining > 0)
-        {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-            CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->m_pPanels[PANEL_CONFIRMATION];
-            pPanel->SetTextLabel(STRREF_LEVELUP_POINTS_LEFT);
-            pPanel->HideCancelButton(TRUE);
-        }
-        else
-        {
-            AcceptChanges(pControl, nParam);
-        }
-    }
-}
-
-// PC 0x005635A0
-void CPanelCharacterLevelUp::AcceptChanges(CGuiControl* pControl, long nParam)
-{
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    ApplyAdvancement();
-    OnBackButton(pControl, nParam);
-    if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_PLAYER_STATUS])
-    {
-        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->m_pPanels[PANEL_PLAYER_STATUS])->RemoveStatus(PLAYER_STATUS_LEVEL_UP);
     }
 }
 
@@ -1918,6 +1887,37 @@ void CPanelCharacterLevelUp::DoRecommended()
     SetupSpiritDisplay();
     m_lblPointsDisplay.m_cText.m_cParams.SetText(CExoString(m_nPointsRemaining));
     m_btnDone.m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
+}
+
+// PC 0x00563BC0
+void CPanelCharacterLevelUp::OnDoneButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (m_nPointsRemaining > 0)
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->m_pPanels[PANEL_CONFIRMATION];
+            pPanel->SetTextLabel(STRREF_LEVELUP_POINTS_LEFT);
+            pPanel->HideCancelButton(TRUE);
+        }
+        else
+        {
+            AcceptChanges(pControl, nParam);
+        }
+    }
+}
+
+// PC 0x005635A0
+void CPanelCharacterLevelUp::AcceptChanges(CGuiControl* pControl, long nParam)
+{
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    ApplyAdvancement();
+    OnBackButton(pControl, nParam);
+    if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_PLAYER_STATUS])
+    {
+        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->m_pPanels[PANEL_PLAYER_STATUS])->RemoveStatus(PLAYER_STATUS_LEVEL_UP);
+    }
 }
 
 // PC 0x0055F7D0
@@ -2149,49 +2149,6 @@ void CPanelCharacterLevelUp::ApplyAdvancement()
     }
 }
 
-// PC 0x0055D540
-void CPanelCharacterProgress::OnUp(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == 3)
-    {
-        m_lbMain.HandleInputEvent(GUIEVENT_SCROLL_UP, nParam);
-    }
-}
-
-// PC 0x0055D570
-void CPanelCharacterProgress::OnDown(CGuiControl* pControl, long nParam)
-{
-    if (nParam == -1 || nParam == -3)
-    {
-        m_lbMain.HandleInputEvent(GUIEVENT_SCROLL_DOWN, nParam);
-    }
-}
-
-// PC 0x0055D5A0
-void CPanelCharacterProgress::OnPageUp(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == 3)
-    {
-        m_lbMain.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
-    }
-}
-
-// PC 0x0055D5D0
-void CPanelCharacterProgress::OnPageDown(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == 3)
-    {
-        m_lbMain.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
-    }
-}
-
-void CPanelCharacterRecord::ShowInventory()
-{
-    m_pManager->AsWarriorsManager()->NewPanel(PANEL_INVENTORY, 0);
-    ((CPanelInventory*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_INVENTORY))->AddFilter(CPanelInventory::FILTER_TECHNIQUES);
-    ((CPanelInventory*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_INVENTORY))->AddFilter(CPanelInventory::FILTER_FLYER);
-}
-
 // PC 0x00563C30
 CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -2317,6 +2274,49 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
     SetActiveControl(&m_btnBack, FALSE);
     m_lbMain.AddControls(lItems, TRUE, FALSE, FALSE, TRUE);
     m_lbMain.SetAutoScroll(0.25f, 0.25f);
+}
+
+// PC 0x0055D540
+void CPanelCharacterProgress::OnUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == 3)
+    {
+        m_lbMain.HandleInputEvent(GUIEVENT_SCROLL_UP, nParam);
+    }
+}
+
+// PC 0x0055D570
+void CPanelCharacterProgress::OnDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1 || nParam == -3)
+    {
+        m_lbMain.HandleInputEvent(GUIEVENT_SCROLL_DOWN, nParam);
+    }
+}
+
+// PC 0x0055D5A0
+void CPanelCharacterProgress::OnPageUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == 3)
+    {
+        m_lbMain.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
+    }
+}
+
+// PC 0x0055D5D0
+void CPanelCharacterProgress::OnPageDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == 3)
+    {
+        m_lbMain.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
+    }
+}
+
+void CPanelCharacterRecord::ShowInventory()
+{
+    m_pManager->AsWarriorsManager()->NewPanel(PANEL_INVENTORY, 0);
+    ((CPanelInventory*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_INVENTORY))->AddFilter(CPanelInventory::FILTER_TECHNIQUES);
+    ((CPanelInventory*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_INVENTORY))->AddFilter(CPanelInventory::FILTER_FLYER);
 }
 
 // PC 0x00563600

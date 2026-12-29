@@ -1560,49 +1560,6 @@ unsigned int (*AurGetResourceImageFileSize)(char*) = NoResourceImageFileSize;
 }
 int Scene::geomFadeEnabled = 1;
 static bool g_bRimLightFadeEnabled = true;
-int enableshadowblur = 1;
-// Emitters nearer to each other than this are sorted as one
-#define EMITTER_SAME_POSITION_TOLERANCE 0.1f
-#define TRIGGER_STENCIL_WRITE_MASK 255
-#define TRIGGER_STENCIL_MASK 15
-// The ocean lies a little below the unit circle that it is made from
-#define OCEAN_VERTEX_DROP 0.001f
-#define SHADOW_LIGHT_MINIMUM_HEIGHT 1.75f
-// One corner of the blurred shadow: the four texture stages sample around the point (fU, fV)
-#define SHADOW_BLUR_VERTEX(fU, fV, fPositionX, fPositionY) \
-    D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, (fU) - fOffset, (fV) - fOffset); \
-    D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD1, (fU) + fOffset, (fV) - fOffset); \
-    D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD2, (fU) - fOffset, (fV) + fOffset); \
-    D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD3, (fU) + fOffset, (fV) + fOffset); \
-    D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, fPositionX, fPositionY, 0.0f, 1.0f)
-#define PCI_VENDOR_ATI 0x1002
-#define SHADOW_FADE_MAXIMUM_RADIUS 45.0f
-#define SHADOW_OPACITY_SCALE 0.65f
-#define EXTEND_BOX(vMinimum, vMaximum, vPoint) \
-    if (vMinimum.m_fX < vPoint.m_fX) \
-    { \
-        if (!(vPoint.m_fX < vMaximum.m_fX)) \
-            vMaximum.m_fX = vPoint.m_fX; \
-    } \
-    else \
-        vMinimum.m_fX = vPoint.m_fX; \
-    if (vMinimum.m_fY < vPoint.m_fY) \
-    { \
-        if (!(vPoint.m_fY < vMaximum.m_fY)) \
-            vMaximum.m_fY = vPoint.m_fY; \
-    } \
-    else \
-        vMinimum.m_fY = vPoint.m_fY; \
-    if (vMinimum.m_fZ < vPoint.m_fZ) \
-    { \
-        if (!(vPoint.m_fZ < vMaximum.m_fZ)) \
-            vMaximum.m_fZ = vPoint.m_fZ; \
-    } \
-    else \
-        vMinimum.m_fZ = vPoint.m_fZ;
-extern const int wireframe;
-#define OCEAN_VIEW_WIDTH_SCALE 2.0503042f
-extern const DWORD cullTranslationTable[];
 
 // PC 0x005EEAC0
 Scene::Scene(char* sName)
@@ -1709,6 +1666,22 @@ Scene::Scene(char* sName)
     enableshadows = SettingsSerializer::GetSetting("Debug", "EnableShadows", 1, false, false) != 0;
     enable_crusteffects = SettingsSerializer::GetSetting("Debug", "EnableCrustEffects", 1, false, false) != 0;
 }
+
+int enableshadowblur = 1;
+// Emitters nearer to each other than this are sorted as one
+#define EMITTER_SAME_POSITION_TOLERANCE 0.1f
+#define TRIGGER_STENCIL_WRITE_MASK 255
+#define TRIGGER_STENCIL_MASK 15
+// The ocean lies a little below the unit circle that it is made from
+#define OCEAN_VERTEX_DROP 0.001f
+#define SHADOW_LIGHT_MINIMUM_HEIGHT 1.75f
+// One corner of the blurred shadow: the four texture stages sample around the point (fU, fV)
+#define SHADOW_BLUR_VERTEX(fU, fV, fPositionX, fPositionY) \
+    D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, (fU) - fOffset, (fV) - fOffset); \
+    D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD1, (fU) + fOffset, (fV) - fOffset); \
+    D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD2, (fU) - fOffset, (fV) + fOffset); \
+    D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD3, (fU) + fOffset, (fV) + fOffset); \
+    D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, fPositionX, fPositionY, 0.0f, 1.0f)
 
 // PC 0x005EF710
 Scene::~Scene()
@@ -2267,6 +2240,33 @@ void AurSetRimLightFadeEnabled(bool bEnabled)
 {
     g_bRimLightFadeEnabled = bEnabled;
 }
+
+#define PCI_VENDOR_ATI 0x1002
+#define SHADOW_FADE_MAXIMUM_RADIUS 45.0f
+#define SHADOW_OPACITY_SCALE 0.65f
+#define EXTEND_BOX(vMinimum, vMaximum, vPoint) \
+    if (vMinimum.m_fX < vPoint.m_fX) \
+    { \
+        if (!(vPoint.m_fX < vMaximum.m_fX)) \
+            vMaximum.m_fX = vPoint.m_fX; \
+    } \
+    else \
+        vMinimum.m_fX = vPoint.m_fX; \
+    if (vMinimum.m_fY < vPoint.m_fY) \
+    { \
+        if (!(vPoint.m_fY < vMaximum.m_fY)) \
+            vMaximum.m_fY = vPoint.m_fY; \
+    } \
+    else \
+        vMinimum.m_fY = vPoint.m_fY; \
+    if (vMinimum.m_fZ < vPoint.m_fZ) \
+    { \
+        if (!(vPoint.m_fZ < vMaximum.m_fZ)) \
+            vMaximum.m_fZ = vPoint.m_fZ; \
+    } \
+    else \
+        vMinimum.m_fZ = vPoint.m_fZ;
+
 // PC 0x005E5420
 void Gob::SetupRimLighting(LightManager* pLightManager)
 {
@@ -3085,6 +3085,10 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
         return pEmitter1 > pEmitter2 ? -1 : 1;
     }
 }
+
+extern const int wireframe;
+#define OCEAN_VIEW_WIDTH_SCALE 2.0503042f
+extern const DWORD cullTranslationTable[];
 
 class ISortEmittersContainer
 {
@@ -4687,27 +4691,6 @@ Gob* CAurRoom::GetRoomGob(int nIndex)
     return m_lstShadowedGobs[nIndex - m_lstNonShadowedGobs.GetSize()];
 }
 
-// PC 0x005E7D00
-bool IsNonShadowedRoomGobName(char* sGobName, char* sModelName)
-{
-    int nLength = strlen(sModelName);
-    if (strlen(sGobName) <= (unsigned int)nLength)
-    {
-        return false;
-    }
-    return tolower(sGobName[nLength]) == 'a';
-}
-// PC 0x005E7D50
-bool IsShadowedRoomGobName(char* sGobName, char* sModelName)
-{
-    int nLength = strlen(sModelName);
-    if (strlen(sGobName) <= (unsigned int)nLength)
-    {
-        return false;
-    }
-    return tolower(sGobName[nLength]) == 'b';
-}
-
 // PC 0x005ED9E0
 void FindRoomGobNodes(MdlNode* pNode, char* sModelName, List<MdlNode*>& lstNonShadowed, List<MdlNode*>& lstShadowed)
 {
@@ -4740,6 +4723,27 @@ void FindRoomGobNodes(MdlNode* pNode, char* sModelName, List<MdlNode*>& lstNonSh
             }
         }
     }
+}
+
+// PC 0x005E7D00
+bool IsNonShadowedRoomGobName(char* sGobName, char* sModelName)
+{
+    int nLength = strlen(sModelName);
+    if (strlen(sGobName) <= (unsigned int)nLength)
+    {
+        return false;
+    }
+    return tolower(sGobName[nLength]) == 'a';
+}
+// PC 0x005E7D50
+bool IsShadowedRoomGobName(char* sGobName, char* sModelName)
+{
+    int nLength = strlen(sModelName);
+    if (strlen(sGobName) <= (unsigned int)nLength)
+    {
+        return false;
+    }
+    return tolower(sGobName[nLength]) == 'b';
 }
 
 // PC 0x005E7DA0

@@ -1159,27 +1159,6 @@ CGem* CPanelAmuletBase::GetGemFromListboxControl(CGuiControl* pControl, int* pbE
     return pGem;
 }
 
-// PC 0x00535610
-void CPanelAmuletBase::LoadAmulet()
-{
-    CExoArrayList<CGuiControl*> lControls;
-    int nNumSlots = m_pAmulet->GetMaxNumOpenSlots();
-    for (int i = 0; i < nNumSlots; i++)
-    {
-        CGem* pGem = m_pAmulet->m_pGems[i];
-        CResRef cIcon;
-        if (pGem != NULL)
-        {
-            cIcon = CResRef(pGem->m_cIcon);
-        }
-        CFlashingGem* pSlot = &m_pGemSlots[i];
-        if (pSlot != NULL)
-        {
-            pSlot->m_cBorder.SetFillImage(cIcon);
-        }
-    }
-}
-
 void CPanelAmulet2::OnListDown(CGuiControl* pControl, long nParam)
 {
     if (m_pActiveControl != &m_lbGems)
@@ -1206,6 +1185,27 @@ void CPanelAmuletBase::OnReorderButtonPress(CGuiControl* pControl, long nParam)
         {
             m_pManager->AsWarriorsManager()->GetConfirmation()->HideCancelButton(TRUE);
             m_pManager->AsWarriorsManager()->GetConfirmation()->SetTextLabel(STRREF_ORGANIZE_NOT_NEEDED);
+        }
+    }
+}
+
+// PC 0x00535610
+void CPanelAmuletBase::LoadAmulet()
+{
+    CExoArrayList<CGuiControl*> lControls;
+    int nNumSlots = m_pAmulet->GetMaxNumOpenSlots();
+    for (int i = 0; i < nNumSlots; i++)
+    {
+        CGem* pGem = m_pAmulet->m_pGems[i];
+        CResRef cIcon;
+        if (pGem != NULL)
+        {
+            cIcon = CResRef(pGem->m_cIcon);
+        }
+        CFlashingGem* pSlot = &m_pGemSlots[i];
+        if (pSlot != NULL)
+        {
+            pSlot->m_cBorder.SetFillImage(cIcon);
         }
     }
 }

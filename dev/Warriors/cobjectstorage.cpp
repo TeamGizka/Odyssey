@@ -1583,18 +1583,6 @@ BOOL CObjectStorage::LoadAreaSave(CResGFF* pRes, const CExoString& sArea)
     return TRUE;
 }
 
-// PC 0x00461950
-CGameObject* CObjectStorage::GetGameObject(const CObjectId& oid)
-{
-    CGameObject* pObject;
-    unsigned char nResult = GetGameObject(oid, &pObject);
-    if (nResult == RC_SUCCESS)
-    {
-        return pObject;
-    }
-    return NULL;
-}
-
 // PC 0x0045FF40
 BOOL CObjectStorage::SaveAreaSave(const CExoString& sDirectory, int nSaveType)
 {
@@ -1649,6 +1637,18 @@ BOOL CObjectStorage::SaveAreaSave(const CExoString& sDirectory, int nSaveType)
 
     delete pGFF;
     return TRUE;
+}
+
+// PC 0x00461950
+CGameObject* CObjectStorage::GetGameObject(const CObjectId& oid)
+{
+    CGameObject* pObject;
+    unsigned char nResult = GetGameObject(oid, &pObject);
+    if (nResult == RC_SUCCESS)
+    {
+        return pObject;
+    }
+    return NULL;
 }
 
 // PC 0x004601B0

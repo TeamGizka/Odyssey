@@ -181,6 +181,19 @@ BOOL CCombatAnimation::RemoveMetaAnimation(int nAnimation)
     return bRemoved;
 }
 
+// PC 0x00441870
+CCombatAnimation::CCombatAnimation(CCreature* pCreature)
+{
+    m_nNeutralAnimation = -1;
+    m_nNewStyle = 0;
+    m_nNewStyleLevel = 0;
+    m_nReserved816 = 0;
+    m_lReserved832.RemoveAll(FALSE);
+    m_pCreature = pCreature;
+    m_nReserved844 = 0;
+    Reset(FALSE, TRUE);
+}
+
 // PC 0x004430F0
 void CCombatAnimation::ResetExcludingMeta(int bAdvance, int bKeepFollowUps)
 {
@@ -367,17 +380,6 @@ void CCombatAnimation::Update()
             }
         }
     }
-}
-
-// PC 0x0043F930
-BOOL CCombatAnimation::RemoveLastInputBasedMoveAndFollowUp()
-{
-    BOOL bRemoved = FALSE;
-    if (m_cAdvAnimQueue.NumberOfAnimsPlaying())
-    {
-        bRemoved = m_cAdvAnimQueue.RemoveLastInputBasedMoveAndFollowUpButNotHead();
-    }
-    return bRemoved;
 }
 
 // PC 0x00440530
@@ -930,6 +932,17 @@ void CCombatAnimation::PlayNextAnimationInQueue(int bTransition, float fBlend)
     {
         m_cAdvAnimQueue.AdvanceQueue();
     }
+}
+
+// PC 0x0043F930
+BOOL CCombatAnimation::RemoveLastInputBasedMoveAndFollowUp()
+{
+    BOOL bRemoved = FALSE;
+    if (m_cAdvAnimQueue.NumberOfAnimsPlaying())
+    {
+        bRemoved = m_cAdvAnimQueue.RemoveLastInputBasedMoveAndFollowUpButNotHead();
+    }
+    return bRemoved;
 }
 
 // PC 0x00442200
@@ -2171,17 +2184,4 @@ void CCombatAnimation::Reset(int bResetQueue, int bResetMeta)
         g_pAppBase->GetCombat()->StopCollisionCheck(m_pCreature->GetId());
         SoftReset();
     }
-}
-
-// PC 0x00441870
-CCombatAnimation::CCombatAnimation(CCreature* pCreature)
-{
-    m_nNeutralAnimation = -1;
-    m_nNewStyle = 0;
-    m_nNewStyleLevel = 0;
-    m_nReserved816 = 0;
-    m_lReserved832.RemoveAll(FALSE);
-    m_pCreature = pCreature;
-    m_nReserved844 = 0;
-    Reset(FALSE, TRUE);
 }

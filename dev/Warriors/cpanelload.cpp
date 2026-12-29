@@ -440,6 +440,37 @@ void CPanelLoad::OnBackButton(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x00559540
+void CPanelLoad::OnDeleteButton(CGuiControl* pControl, long nParam)
+{
+    if (E3 == BUILDTYPE_E3)
+    {
+        return;
+    }
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (pControl->AsButton() != NULL)
+        {
+            if (pControl == &m_btnDelete)
+            {
+                CGuiListBox* pList = m_lbPlots.GetEnabled() ? &m_lbPlots : &m_lbGames;
+                pControl = pList->GetSelectedControl();
+            }
+            if (pControl != NULL)
+            {
+                CGuiFilenameButton* pButton = (CGuiFilenameButton*)pControl;
+                m_sFileName = pButton->m_sFileName;
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                g_pExoBase->GetTlkTable()->SetCustomToken(0, pButton->m_cText.m_cParams.m_sText);
+                pPanel->SetTextLabel(STRREF_DELETE_CONFIRM);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnDeleteGameConfirmation);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelLoad::OnDeleteGameConfirmation);
+            }
+        }
+    }
+}
+
 // PC 0x00557D10
 void CPanelLoad::SetPanelMode()
 {
@@ -1284,37 +1315,6 @@ void CPanelSave::OnDeleteButton(CGuiControl* pControl, long nParam)
                 pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnDeleteGameConfirmation);
                 pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelSave::OnDeleteGameConfirmation);
                 pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnDeleteGameConfirmation);
-            }
-        }
-    }
-}
-
-// PC 0x00559540
-void CPanelLoad::OnDeleteButton(CGuiControl* pControl, long nParam)
-{
-    if (E3 == BUILDTYPE_E3)
-    {
-        return;
-    }
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (pControl->AsButton() != NULL)
-        {
-            if (pControl == &m_btnDelete)
-            {
-                CGuiListBox* pList = m_lbPlots.GetEnabled() ? &m_lbPlots : &m_lbGames;
-                pControl = pList->GetSelectedControl();
-            }
-            if (pControl != NULL)
-            {
-                CGuiFilenameButton* pButton = (CGuiFilenameButton*)pControl;
-                m_sFileName = pButton->m_sFileName;
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-                g_pExoBase->GetTlkTable()->SetCustomToken(0, pButton->m_cText.m_cParams.m_sText);
-                pPanel->SetTextLabel(STRREF_DELETE_CONFIRM);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnDeleteGameConfirmation);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelLoad::OnDeleteGameConfirmation);
             }
         }
     }

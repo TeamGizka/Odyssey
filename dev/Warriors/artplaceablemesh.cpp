@@ -9,12 +9,110 @@
 #include "artplaceablemeshparser.h"
 #include "reswok.h"
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00402D60
 CArtPlaceableMesh::CArtPlaceableMesh()
 {
     m_pMeshes = NULL;
     m_nMeshes = 0;
     m_nActiveMesh = -1;
+}
+
+// PC 0x00403E80
+CArtPlaceableMesh::~CArtPlaceableMesh()
+{
+    if (m_pMeshes)
+    {
+        delete[] m_pMeshes;
+    }
 }
 
 // PC 0x00403CB0
@@ -57,104 +155,6 @@ CStateMesh* CArtPlaceableMesh::GetActiveMesh()
     }
     return &m_pMeshes[m_nActiveMesh];
 }
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00402DD0
 int CArtPlaceableMesh::LoadMesh()
@@ -1218,13 +1218,4 @@ int CStateMesh::GetMeshRadius(float& fRadius)
         fRadius = 0.0f;
     }
     return bResult;
-}
-
-// PC 0x00403E80
-CArtPlaceableMesh::~CArtPlaceableMesh()
-{
-    if (m_pMeshes)
-    {
-        delete[] m_pMeshes;
-    }
 }

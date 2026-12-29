@@ -2569,6 +2569,20 @@ VertexProgram::VertexProgram(char* sProgram, D3DVERTEXELEMENT9* pDeclaration, co
     m_sName[sizeof(m_sName) - 1] = 0;
 }
 
+void VertexProgram::DestroyDeviceShader()
+{
+    if (m_bLoaded)
+    {
+        unsigned int nProgram = m_nProgram;
+        if (D3DRender::IsProgramNV(nProgram))
+        {
+            D3DRender::DeleteProgramsNV(1, &m_nProgram);
+        }
+        m_nProgram = 0;
+        m_bLoaded = false;
+    }
+}
+
 // Dead code: not in the PC executable
 void VertexProgram::FindNumberOfAllowedLights(bool bFixedFunction)
 {
@@ -2672,20 +2686,6 @@ void VertexProgram::Enable()
 VertexProgramManager::VertexProgramManager()
 {
     m_bInitialized = false;
-}
-
-void VertexProgram::DestroyDeviceShader()
-{
-    if (m_bLoaded)
-    {
-        unsigned int nProgram = m_nProgram;
-        if (D3DRender::IsProgramNV(nProgram))
-        {
-            D3DRender::DeleteProgramsNV(1, &m_nProgram);
-        }
-        m_nProgram = 0;
-        m_bLoaded = false;
-    }
 }
 
 // PC 0x00640410

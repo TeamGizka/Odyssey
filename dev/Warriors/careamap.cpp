@@ -34,6 +34,81 @@ static CGuiExtent g_cSmallExtent(512, 8, 120, 120);
 static CGuiExtent g_cLargeExtent(432, 8, 200, 200);
 CPanelAreaMiniMap::eMapMode CPanelAreaMiniMap::m_eMode;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 static int GetMapInfoINT(C2DA* pMapInfo, int nRow, int nColumn)
 {
     int nValue;
@@ -88,81 +163,6 @@ CPanelAreaMap::~CPanelAreaMap()
     if (m_pReserved2216)
         delete m_pReserved2216;
 }
-
-// PC 0x005161A0
-void CPanelAreaMap::SetMiniMapMode(int bMiniMap)
-{
-    CGuiExtent cExtent = m_lblMapImage.m_cExtent;
-    m_bMiniMap = bMiniMap;
-    g_pAppBase->SetGamePaused(!bMiniMap, FALSE);
-    if (m_bMiniMap)
-    {
-        m_fScale = 0.5f;
-        m_cExtent.m_nTop = 40;
-        m_cExtent.m_nLeft = 512;
-        m_cExtent.m_nWidth = 88;
-        m_cExtent.m_nHeight = 88;
-        SetBackground("");
-    }
-    else
-    {
-        m_fScale = 1.0f;
-        m_cExtent.m_nTop = 0;
-        m_cExtent.m_nLeft = 0;
-        m_cExtent.m_nWidth = GUI_SCREEN_WIDTH;
-        m_cExtent.m_nHeight = GUI_SCREEN_HEIGHT;
-        SetBackground("opt_control");
-    }
-    cExtent.m_nWidth = (int)(m_nMapWidth * m_fScale);
-    cExtent.m_nHeight = (int)(m_nMapHeight * m_fScale);
-    m_lblMapImage.SetExtent(cExtent);
-    SetExtent(m_cExtent);
-    m_lbPoints.SetEnabledFlag(!m_bMiniMap);
-    SetActiveControl(&m_lbPoints, FALSE);
-    WayPointUpdate(!m_bMiniMap);
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00515990
 void CPanelAreaMap::Update()
@@ -241,6 +241,66 @@ void CPanelAreaMap::Update()
     float fYaw = Yaw(pPlayer->m_cPositional.m_vOrientation);
     m_cArrow.m_cParams.m_fRotation = fYaw;
     m_lblMapImage.m_cBorder.m_cParams.m_fRotation = fYaw;
+}
+
+// PC 0x005161A0
+void CPanelAreaMap::SetMiniMapMode(int bMiniMap)
+{
+    CGuiExtent cExtent = m_lblMapImage.m_cExtent;
+    m_bMiniMap = bMiniMap;
+    g_pAppBase->SetGamePaused(!bMiniMap, FALSE);
+    if (m_bMiniMap)
+    {
+        m_fScale = 0.5f;
+        m_cExtent.m_nTop = 40;
+        m_cExtent.m_nLeft = 512;
+        m_cExtent.m_nWidth = 88;
+        m_cExtent.m_nHeight = 88;
+        SetBackground("");
+    }
+    else
+    {
+        m_fScale = 1.0f;
+        m_cExtent.m_nTop = 0;
+        m_cExtent.m_nLeft = 0;
+        m_cExtent.m_nWidth = GUI_SCREEN_WIDTH;
+        m_cExtent.m_nHeight = GUI_SCREEN_HEIGHT;
+        SetBackground("opt_control");
+    }
+    cExtent.m_nWidth = (int)(m_nMapWidth * m_fScale);
+    cExtent.m_nHeight = (int)(m_nMapHeight * m_fScale);
+    m_lblMapImage.SetExtent(cExtent);
+    SetExtent(m_cExtent);
+    m_lbPoints.SetEnabledFlag(!m_bMiniMap);
+    SetActiveControl(&m_lbPoints, FALSE);
+    WayPointUpdate(!m_bMiniMap);
+}
+
+// PC 0x00516070
+void CPanelAreaMap::Draw(float fElapsed)
+{
+    Update();
+    int nControls = m_lControls.num;
+    if (AurGUISetupViewport(m_cExtent.m_nLeft, m_cExtent.m_nTop, m_cExtent.m_nWidth, m_cExtent.m_nHeight,
+                            m_vColor, false, m_fAlpha))
+    {
+        m_pBackground->Draw(fElapsed);
+        int i;
+        for (i = 0; i < nControls; i++)
+        {
+            if (m_lControls[i] != NULL)
+            {
+                if (m_lControls[i]->m_bEnabled)
+                    m_lControls[i]->Draw(fElapsed);
+            }
+        }
+        for (i = 0; i < m_nNumPoints; i++)
+        {
+            m_acPoints[i].Draw(fElapsed);
+        }
+        m_cArrow.Draw(fElapsed);
+        AurGUICloseViewport();
+    }
 }
 
 // PC 0x00514A30
@@ -361,33 +421,6 @@ void CPanelAreaMap::WorldSpaceToWindowSpace(const Vector& vWorld, Vector& vWindo
     vWindow.m_fY += cExtent.m_nTop;
 }
 
-// PC 0x00516070
-void CPanelAreaMap::Draw(float fElapsed)
-{
-    Update();
-    int nControls = m_lControls.num;
-    if (AurGUISetupViewport(m_cExtent.m_nLeft, m_cExtent.m_nTop, m_cExtent.m_nWidth, m_cExtent.m_nHeight,
-                            m_vColor, false, m_fAlpha))
-    {
-        m_pBackground->Draw(fElapsed);
-        int i;
-        for (i = 0; i < nControls; i++)
-        {
-            if (m_lControls[i] != NULL)
-            {
-                if (m_lControls[i]->m_bEnabled)
-                    m_lControls[i]->Draw(fElapsed);
-            }
-        }
-        for (i = 0; i < m_nNumPoints; i++)
-        {
-            m_acPoints[i].Draw(fElapsed);
-        }
-        m_cArrow.Draw(fElapsed);
-        AurGUICloseViewport();
-    }
-}
-
 // PC 0x00514150
 void CPanelAreaMap::SelectClosestWaypoint()
 {
@@ -436,39 +469,6 @@ void CPanelAreaMap::OnExitWaypoint(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -798,6 +798,46 @@ void CPanelAreaMiniMap::Draw(float fElapsed)
         m_bMoving = FALSE;
 }
 
+// PC 0x005143C0
+void CPanelAreaMiniMap::DrawBeforeAllControls(float fElapsed)
+{
+    m_lblCompass.m_bEnabled = FALSE;
+    m_lblNorth.m_bEnabled = FALSE;
+}
+
+// PC 0x005143E0
+void CPanelAreaMiniMap::DrawAfterAllControls(float fElapsed)
+{
+    if (m_pFogOfWar)
+    {
+        UpdateFogOfWar();
+        CGuiExtent cExtent = m_lblMapImage.m_cExtent;
+        Vector vColor(0.0f, 0.0f, 0.0f);
+        AurGUIDrawData cData;
+        cData.SetExtent(cExtent.m_nLeft, cExtent.m_nTop, cExtent.m_nWidth, cExtent.m_nHeight);
+        cData.SetTransforms(CAurGUIImage::GUI_IMAGE_MAPPING_MIRRORED, m_bFlipped ? 180.0f : 0.0f, true);
+        cData.SetColor(vColor, m_fFogOfWarAlpha);
+        m_pFogOfWar->Draw(cData);
+    }
+    m_lblCompass.SetEnabledFlag(TRUE);
+    m_lblNorth.SetEnabledFlag(TRUE);
+    ((CGuiControl*)&m_lblCompass)->Draw(fElapsed);
+    ((CGuiControl*)&m_lblNorth)->Draw(fElapsed);
+}
+
+// PC 0x005144D0
+void CPanelAreaMiniMap::UpdateFogOfWar()
+{
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+    int nLeft;
+    int nTop;
+    int nRight;
+    int nBottom;
+    pArea->GetFogOfWarDirtyRect(nLeft, nTop, nRight, nBottom);
+    m_pFogOfWar->SetBitsFromBitfield((unsigned int**)pArea->m_ppFogOfWar, nLeft, nTop, nRight, nBottom);
+    pArea->ClearFogOfWarDirtyRect();
+}
+
 // PC 0x00515140
 void CPanelAreaMiniMap::Update()
 {
@@ -893,46 +933,6 @@ void CPanelAreaMiniMap::Update()
     RepositionMapNotes(cMap, 0.0f);
 }
 
-// PC 0x005143C0
-void CPanelAreaMiniMap::DrawBeforeAllControls(float fElapsed)
-{
-    m_lblCompass.m_bEnabled = FALSE;
-    m_lblNorth.m_bEnabled = FALSE;
-}
-
-// PC 0x005143E0
-void CPanelAreaMiniMap::DrawAfterAllControls(float fElapsed)
-{
-    if (m_pFogOfWar)
-    {
-        UpdateFogOfWar();
-        CGuiExtent cExtent = m_lblMapImage.m_cExtent;
-        Vector vColor(0.0f, 0.0f, 0.0f);
-        AurGUIDrawData cData;
-        cData.SetExtent(cExtent.m_nLeft, cExtent.m_nTop, cExtent.m_nWidth, cExtent.m_nHeight);
-        cData.SetTransforms(CAurGUIImage::GUI_IMAGE_MAPPING_MIRRORED, m_bFlipped ? 180.0f : 0.0f, true);
-        cData.SetColor(vColor, m_fFogOfWarAlpha);
-        m_pFogOfWar->Draw(cData);
-    }
-    m_lblCompass.SetEnabledFlag(TRUE);
-    m_lblNorth.SetEnabledFlag(TRUE);
-    ((CGuiControl*)&m_lblCompass)->Draw(fElapsed);
-    ((CGuiControl*)&m_lblNorth)->Draw(fElapsed);
-}
-
-// PC 0x005144D0
-void CPanelAreaMiniMap::UpdateFogOfWar()
-{
-    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-    int nLeft;
-    int nTop;
-    int nRight;
-    int nBottom;
-    pArea->GetFogOfWarDirtyRect(nLeft, nTop, nRight, nBottom);
-    m_pFogOfWar->SetBitsFromBitfield((unsigned int**)pArea->m_ppFogOfWar, nLeft, nTop, nRight, nBottom);
-    pArea->ClearFogOfWarDirtyRect();
-}
-
 // PC 0x005147B0
 void CPanelAreaMiniMap::RepositionMapNotes(CGuiExtent cExtent, float fDelay)
 {
@@ -989,59 +989,59 @@ void CPanelAreaMiniMap::NextMapMode()
     }
 }
 
-// PC 0x00515630
-void CPanelAreaMiniMap::SetMapMode(eMapMode eMode)
-{
-    m_eMode = eMode;
-    CGuiExtent cFrom = m_cExtent;
-    CGuiExtent cTo;
-    float fDelay = 0.0f;
-    switch (eMode)
-    {
-    case MAP_MODE_OFF:
-        cTo = g_cOffExtent;
-        fDelay = 0.0f;
-        break;
-    case MAP_MODE_SMALL:
-        cTo = g_cSmallExtent;
-        fDelay = 0.0f;
-        break;
-    case MAP_MODE_LARGE:
-        cFrom = g_cSmallExtent;
-        cTo = g_cLargeExtent;
-        fDelay = 0.25f;
-        break;
-    }
-    CGuiExtent cImageExtent = m_lblMapImage.m_cExtent;
-    if (cTo.m_nWidth > cImageExtent.m_nWidth)
-    {
-        int nRight = cTo.GetRight();
-        cTo.m_nWidth = cImageExtent.m_nWidth;
-        cTo.m_nLeft = nRight - cTo.m_nWidth;
-    }
-    if (cTo.m_nHeight > cImageExtent.m_nHeight)
-    {
-        cTo.m_nHeight = cImageExtent.m_nHeight;
-    }
-    cTo.m_nWidth -= 3;
-    cTo.m_nHeight -= 3;
-    cTo.m_nTop += 1;
-    cTo.m_nLeft += 1;
-    m_cEventScheduler.AddEventMove(cFrom, cTo, fDelay, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    HideMapNotes(FALSE, 0.0f);
-    RepositionMapNotes(cTo, fDelay);
-    HideMapNotes(TRUE, fDelay);
-    cTo.m_nWidth += 2;
-    cTo.m_nHeight += 2;
-    cTo.m_nLeft = cTo.m_nTop = -1;
-    cFrom.m_nLeft = 0;
-    cFrom.m_nTop = 0;
-    m_lblCompass.m_cEventScheduler.AddEventMove(cFrom, cTo, fDelay, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    m_fAlpha = 1.0f;
-    m_bMoving = TRUE;
-    g_pAppBase->GetGameOptions()->m_nMiniMapMode = m_eMode;
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -1247,6 +1247,59 @@ void CPanelAreaMiniMap::SetArea(CExoString sAreaTag)
             return;
         }
     }
+}
+
+// PC 0x00515630
+void CPanelAreaMiniMap::SetMapMode(eMapMode eMode)
+{
+    m_eMode = eMode;
+    CGuiExtent cFrom = m_cExtent;
+    CGuiExtent cTo;
+    float fDelay = 0.0f;
+    switch (eMode)
+    {
+    case MAP_MODE_OFF:
+        cTo = g_cOffExtent;
+        fDelay = 0.0f;
+        break;
+    case MAP_MODE_SMALL:
+        cTo = g_cSmallExtent;
+        fDelay = 0.0f;
+        break;
+    case MAP_MODE_LARGE:
+        cFrom = g_cSmallExtent;
+        cTo = g_cLargeExtent;
+        fDelay = 0.25f;
+        break;
+    }
+    CGuiExtent cImageExtent = m_lblMapImage.m_cExtent;
+    if (cTo.m_nWidth > cImageExtent.m_nWidth)
+    {
+        int nRight = cTo.GetRight();
+        cTo.m_nWidth = cImageExtent.m_nWidth;
+        cTo.m_nLeft = nRight - cTo.m_nWidth;
+    }
+    if (cTo.m_nHeight > cImageExtent.m_nHeight)
+    {
+        cTo.m_nHeight = cImageExtent.m_nHeight;
+    }
+    cTo.m_nWidth -= 3;
+    cTo.m_nHeight -= 3;
+    cTo.m_nTop += 1;
+    cTo.m_nLeft += 1;
+    m_cEventScheduler.AddEventMove(cFrom, cTo, fDelay, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    HideMapNotes(FALSE, 0.0f);
+    RepositionMapNotes(cTo, fDelay);
+    HideMapNotes(TRUE, fDelay);
+    cTo.m_nWidth += 2;
+    cTo.m_nHeight += 2;
+    cTo.m_nLeft = cTo.m_nTop = -1;
+    cFrom.m_nLeft = 0;
+    cFrom.m_nTop = 0;
+    m_lblCompass.m_cEventScheduler.AddEventMove(cFrom, cTo, fDelay, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_fAlpha = 1.0f;
+    m_bMoving = TRUE;
+    g_pAppBase->GetGameOptions()->m_nMiniMapMode = m_eMode;
 }
 
 // PC 0x00514980

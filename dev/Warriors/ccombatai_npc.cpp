@@ -363,36 +363,6 @@ void CCombatAI::UpdateCreatureRankVariables()
     }
 }
 
-// PC 0x00436C30
-void CCombatAI::NormalizeProbabilities(int nCount, float* pfProbabilities)
-{
-    float fTotal = 0.0f;
-    int nIndex;
-    for (nIndex = 0; nIndex < nCount; nIndex++)
-    {
-        fTotal += pfProbabilities[nIndex];
-    }
-
-    if (fTotal < 0.999f || fTotal > 1.001f)
-    {
-        if (fTotal <= 0.0001f)
-        {
-            for (nIndex = 0; nIndex < nCount; nIndex++)
-            {
-                pfProbabilities[nIndex] = 1.0f / nCount;
-            }
-        }
-        else
-        {
-
-            for (nIndex = 0; nIndex < nCount; nIndex++)
-            {
-                pfProbabilities[nIndex] *= (1.0f / fTotal);
-            }
-        }
-    }
-}
-
 // PC 0x004397A0
 int CCombatAI::SetAttackPattern(int nPattern)
 {
@@ -423,6 +393,36 @@ int CCombatAI::SetAttackPattern(int nPattern)
     m_nAttackPatternCount = 0;
     m_nAttackPatternIndex = 0;
     return bResult;
+}
+
+// PC 0x00436C30
+void CCombatAI::NormalizeProbabilities(int nCount, float* pfProbabilities)
+{
+    float fTotal = 0.0f;
+    int nIndex;
+    for (nIndex = 0; nIndex < nCount; nIndex++)
+    {
+        fTotal += pfProbabilities[nIndex];
+    }
+
+    if (fTotal < 0.999f || fTotal > 1.001f)
+    {
+        if (fTotal <= 0.0001f)
+        {
+            for (nIndex = 0; nIndex < nCount; nIndex++)
+            {
+                pfProbabilities[nIndex] = 1.0f / nCount;
+            }
+        }
+        else
+        {
+
+            for (nIndex = 0; nIndex < nCount; nIndex++)
+            {
+                pfProbabilities[nIndex] *= (1.0f / fTotal);
+            }
+        }
+    }
 }
 
 // PC 0x00436D40

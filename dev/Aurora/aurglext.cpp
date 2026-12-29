@@ -48,6 +48,52 @@ int AurATIFragmentShaderAvailable()
     return returnval;
 }
 
+// PC 0x0061D350
+int AurBumpMapAvailable()
+{
+    static int returnval = -1;
+
+    if (returnval == -1)
+    {
+        unsigned int nBits = EXT_BGRA_BIT | ARB_MULTITEXTURE_BIT |
+                             NV_REGISTER_COMBINERS_BIT | EXT_TEXTURE_CUBE_MAP_BIT |
+                             NV_VERTEX_PROGRAMS_BIT;
+
+        returnval = (nBits & existingextensions) == nBits;
+
+        if (returnval == 0)
+        {
+            if (AurVertexProgramsARBAvailable())
+            {
+                returnval = 1;
+            }
+            else if (AurATIFragmentShaderAvailable())
+            {
+                returnval = 0;
+            }
+            else
+            {
+                returnval = 0;
+            }
+        }
+    }
+
+    return returnval;
+}
+
+// PC 0x0061D3D0
+int AurOnePassEnvMapAvailable()
+{
+    static int returnval = -1;
+
+    if (returnval == -1)
+    {
+        returnval = AurMultiTextureAvailable() & AurPixelShadersAvailable();
+    }
+
+    return returnval;
+}
+
 int AurMultiTextureAvailable()
 {
     static int returnval = -1;
@@ -148,50 +194,4 @@ int AurGetAvailableStencilBits()
     }
 
     return stencilbits;
-}
-
-// PC 0x0061D350
-int AurBumpMapAvailable()
-{
-    static int returnval = -1;
-
-    if (returnval == -1)
-    {
-        unsigned int nBits = EXT_BGRA_BIT | ARB_MULTITEXTURE_BIT |
-                             NV_REGISTER_COMBINERS_BIT | EXT_TEXTURE_CUBE_MAP_BIT |
-                             NV_VERTEX_PROGRAMS_BIT;
-
-        returnval = (nBits & existingextensions) == nBits;
-
-        if (returnval == 0)
-        {
-            if (AurVertexProgramsARBAvailable())
-            {
-                returnval = 1;
-            }
-            else if (AurATIFragmentShaderAvailable())
-            {
-                returnval = 0;
-            }
-            else
-            {
-                returnval = 0;
-            }
-        }
-    }
-
-    return returnval;
-}
-
-// PC 0x0061D3D0
-int AurOnePassEnvMapAvailable()
-{
-    static int returnval = -1;
-
-    if (returnval == -1)
-    {
-        returnval = AurMultiTextureAvailable() & AurPixelShadersAvailable();
-    }
-
-    return returnval;
 }

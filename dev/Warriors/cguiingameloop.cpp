@@ -385,12 +385,6 @@ int CPanelInGameLoop::m_iCurrentTab;
 //
 //
 //
-//
-//
-//
-//
-//
-//
 
 // PC 0x0052CBA0
 CPanelInGameLoop::CPanelInGameLoop(CManagerWarriors* pManager)
@@ -589,6 +583,12 @@ void CPanelInGameLoop::OnBackButton(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x0052C8C0
+void CPanelInGameLoop::Shutdown()
+{
+    DestroyPage(m_iCurrentTab);
+}
+
 // PC 0x0052B990
 void CPanelInGameLoop::CreateCurrentPage()
 {
@@ -708,12 +708,12 @@ void CPanelInGameLoop::CreateCurrentPage()
     SetActiveControl(g_TabButtons[m_iCurrentTab].m_pLabel, FALSE);
 }
 
-// PC 0x0052C8C0
-void CPanelInGameLoop::Shutdown()
-{
-    DestroyPage(m_iCurrentTab);
-}
-
+//
+//
+//
+//
+//
+//
 //
 //
 //

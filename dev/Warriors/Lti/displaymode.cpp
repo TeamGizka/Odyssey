@@ -130,30 +130,39 @@ int DisplayMode::NodeCompare(DisplayMode* pOther)
     return FALSE;
 }
 
-// PC 0x00593150
-MultiSampleType* DisplayMode::GetMultiSampleType(UINT nType)
+// PC 0x00593300
+void DisplayMode::computeDepthFormats(int nAdapter)
 {
-    UINT i = 0;
-    MultiSampleType* pType = m_pMultiSampleTypes;
-    for (; i < nType; pType = pType->m_pNext)
+    static D3DFORMAT depth_modes[DEPTH_FORMATS] =
     {
-        i++;
-        if (pType == NULL)
-            break;
-    }
-    return pType;
-}
+        D3DFMT_D15S1, D3DFMT_D16_LOCKABLE, D3DFMT_D16, D3DFMT_D24X8, D3DFMT_D24X4S4, D3DFMT_D24S8, D3DFMT_D32
+    };
 
-// PC 0x00593180
-PixelFormat* DisplayMode::GetBestStencilFormat()
-{
-    PixelFormat* pBest = NULL;
-    for (PixelFormat* pFormat = m_pDepthFormats; pFormat; pFormat = pFormat->m_pNext)
+    m_pDepthFormats = NULL;
+    m_nDepthFormats = 0;
+    UINT nDevice = nAdapter < 0 && RenderSystem::pCurDev ? RenderSystem::pCurDev->m_nAdapter : 0;
+    for (UINT i = 0; i < DEPTH_FORMATS; i++)
     {
-        if (pFormat->m_dwFlags & PIXEL_FORMAT_STENCIL)
-            pBest = pFormat;
+        if (RenderSystem::lpD3D->CheckDeviceFormat(nDevice, D3DDEVTYPE_HAL, m_eFormat, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, depth_modes[i]) == D3D_OK &&
+            RenderSystem::lpD3D->CheckDepthStencilMatch(nDevice, D3DDEVTYPE_HAL, m_eFormat, m_eFormat, depth_modes[i]) == D3D_OK)
+        {
+            bool bTexture = RenderSystem::lpD3D->CheckDeviceFormat(nDevice, D3DDEVTYPE_HAL, m_eFormat, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_TEXTURE,
+                                                                  depth_modes[i]) == D3D_OK;
+            PixelFormat* pFormat = new PixelFormat;
+            pFormat->m_nRgbBits = 0;
+            pFormat->m_nAlphaBits = 0;
+            pFormat->m_nDepthBits = depth_bpp(depth_modes[i]);
+            pFormat->m_nStencilBits = stencil_bpp(depth_modes[i]);
+            pFormat->m_eFormat = depth_modes[i];
+            pFormat->m_dwFlags = PIXEL_FORMAT_DEPTHSTENCIL | PIXEL_FORMAT_DEPTH;
+            if (pFormat->m_nStencilBits > 0)
+                pFormat->m_dwFlags |= PIXEL_FORMAT_STENCIL;
+            if (bTexture)
+                pFormat->m_dwFlags |= PIXEL_FORMAT_TEXTURE;
+            pFormat->InsertTail(&m_pDepthFormats);
+            m_nDepthFormats++;
+        }
     }
-    return pBest;
 }
 
 // PC 0x005931E0
@@ -186,41 +195,6 @@ void DisplayMode::computeTextureFormats(int nAdapter)
                 pFormat->m_dwFlags |= PIXEL_FORMAT_RENDERTARGET;
             pFormat->InsertHead(&m_pTextureFormats);
             m_nTextureFormats++;
-        }
-    }
-}
-
-// PC 0x00593300
-void DisplayMode::computeDepthFormats(int nAdapter)
-{
-    static D3DFORMAT depth_modes[DEPTH_FORMATS] =
-    {
-        D3DFMT_D15S1, D3DFMT_D16_LOCKABLE, D3DFMT_D16, D3DFMT_D24X8, D3DFMT_D24X4S4, D3DFMT_D24S8, D3DFMT_D32
-    };
-
-    m_pDepthFormats = NULL;
-    m_nDepthFormats = 0;
-    UINT nDevice = nAdapter < 0 && RenderSystem::pCurDev ? RenderSystem::pCurDev->m_nAdapter : 0;
-    for (UINT i = 0; i < DEPTH_FORMATS; i++)
-    {
-        if (RenderSystem::lpD3D->CheckDeviceFormat(nDevice, D3DDEVTYPE_HAL, m_eFormat, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, depth_modes[i]) == D3D_OK &&
-            RenderSystem::lpD3D->CheckDepthStencilMatch(nDevice, D3DDEVTYPE_HAL, m_eFormat, m_eFormat, depth_modes[i]) == D3D_OK)
-        {
-            bool bTexture = RenderSystem::lpD3D->CheckDeviceFormat(nDevice, D3DDEVTYPE_HAL, m_eFormat, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_TEXTURE,
-                                                                  depth_modes[i]) == D3D_OK;
-            PixelFormat* pFormat = new PixelFormat;
-            pFormat->m_nRgbBits = 0;
-            pFormat->m_nAlphaBits = 0;
-            pFormat->m_nDepthBits = depth_bpp(depth_modes[i]);
-            pFormat->m_nStencilBits = stencil_bpp(depth_modes[i]);
-            pFormat->m_eFormat = depth_modes[i];
-            pFormat->m_dwFlags = PIXEL_FORMAT_DEPTHSTENCIL | PIXEL_FORMAT_DEPTH;
-            if (pFormat->m_nStencilBits > 0)
-                pFormat->m_dwFlags |= PIXEL_FORMAT_STENCIL;
-            if (bTexture)
-                pFormat->m_dwFlags |= PIXEL_FORMAT_TEXTURE;
-            pFormat->InsertTail(&m_pDepthFormats);
-            m_nDepthFormats++;
         }
     }
 }
@@ -284,4 +258,30 @@ DisplayMode::~DisplayMode()
         delete m_pTextureFormats;
     while (m_pMultiSampleTypes)
         delete m_pMultiSampleTypes;
+}
+
+// PC 0x00593150
+MultiSampleType* DisplayMode::GetMultiSampleType(UINT nType)
+{
+    UINT i = 0;
+    MultiSampleType* pType = m_pMultiSampleTypes;
+    for (; i < nType; pType = pType->m_pNext)
+    {
+        i++;
+        if (pType == NULL)
+            break;
+    }
+    return pType;
+}
+
+// PC 0x00593180
+PixelFormat* DisplayMode::GetBestStencilFormat()
+{
+    PixelFormat* pBest = NULL;
+    for (PixelFormat* pFormat = m_pDepthFormats; pFormat; pFormat = pFormat->m_pNext)
+    {
+        if (pFormat->m_dwFlags & PIXEL_FORMAT_STENCIL)
+            pBest = pFormat;
+    }
+    return pBest;
 }
