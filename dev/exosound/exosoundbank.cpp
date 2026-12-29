@@ -1667,20 +1667,6 @@ static bool g_bShuttingDownBank = false;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00678920
 CWaveBank::CWaveBank()
@@ -2710,6 +2696,20 @@ void CSoundBank::StopCue(_PCSoundCue* pCue)
             delete pCue;
         }
     }
+}
+
+BOOL CSoundBank::RegisterNotification()
+{
+    if (!g_pExoSound->m_bAudioStarted)
+    {
+        return FALSE;
+    }
+    m_pData->m_bReserved80 = true;
+    if (m_bVoiceOver)
+    {
+        m_pData->m_bReserved81 = true;
+    }
+    return TRUE;
 }
 
 // PC 0x006793C0
