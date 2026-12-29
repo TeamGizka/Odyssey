@@ -275,7 +275,7 @@ CCdFighter::CCdFighter(CCreature* pCreature, int nSkeleton)
             g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CCdFighter::CCdFighter(): Unrecognized skeleton type");
             break;
     }
-    Build(pCreature->GetAnimBase());
+    Init(pCreature);
 }
 
 //

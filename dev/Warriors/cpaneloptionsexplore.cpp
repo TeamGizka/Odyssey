@@ -117,85 +117,6 @@ CPanelOptionsController::CPanelOptionsController(CManagerWarriors* pManager)
     m_lbModes.SetSelectedControl(m_nMode == CONTROL_MODE_COMBAT ? pOptions->m_nCombatControlScheme : pOptions->m_nExploreControlScheme, FALSE);
 }
 
-// PC 0x00577990
-STRREF CPanelOptionsController::GetStringForCustomAction(int nAction, int nMode)
-{
-    STRREF nStrRef = CONTROL_STRREF_UNASSIGNED;
-    if (nMode == CONTROL_MODE_COMBAT)
-    {
-        switch (nAction)
-        {
-            case GAMEOPTIONS_COMBAT_BLOCK:
-                nStrRef = 235;
-                break;
-            case GAMEOPTIONS_COMBAT_ATTACK:
-                nStrRef = 191;
-                break;
-            case GAMEOPTIONS_COMBAT_STRONG_ATTACK:
-                nStrRef = 190;
-                break;
-            case GAMEOPTIONS_COMBAT_CHI_HEAL:
-                nStrRef = 378;
-                break;
-            case GAMEOPTIONS_COMBAT_CHI_STRIKE:
-                nStrRef = 236;
-                break;
-            case GAMEOPTIONS_COMBAT_FOCUS:
-                nStrRef = 237;
-                break;
-            case GAMEOPTIONS_COMBAT_TARGET_RIGHT:
-                nStrRef = 177;
-                break;
-            case GAMEOPTIONS_COMBAT_TARGET_LEFT:
-                nStrRef = 184;
-                break;
-            default:
-                nStrRef = CONTROL_STRREF_UNASSIGNED;
-                break;
-        }
-    }
-    else if (nMode == CONTROL_MODE_EXPLORE)
-    {
-        switch (nAction)
-        {
-            case 0:
-                nStrRef = 194;
-                break;
-            case 1:
-                nStrRef = 378;
-                break;
-            case 8:
-                nStrRef = 190;
-                break;
-            case 4:
-                nStrRef = 187;
-                break;
-            case 3:
-                nStrRef = 179;
-                break;
-            case 2:
-                nStrRef = 182;
-                break;
-            case 5:
-                nStrRef = 177;
-                break;
-            case 6:
-                nStrRef = 184;
-                break;
-            case 7:
-                nStrRef = 42313;
-                break;
-            case 9:
-                nStrRef = 74363;
-                break;
-            default:
-                nStrRef = CONTROL_STRREF_UNASSIGNED;
-                break;
-        }
-    }
-    return nStrRef;
-}
-
 // PC 0x00578100
 void CPanelOptionsController::SetupDefaultControls()
 {
@@ -292,6 +213,85 @@ STRREF CPanelOptionsController::GetStringForCustomButton(int nButton, int nMode)
         }
     }
     return CONTROL_STRREF_UNASSIGNED;
+}
+
+// PC 0x00577990
+STRREF CPanelOptionsController::GetStringForCustomAction(int nAction, int nMode)
+{
+    STRREF nStrRef = CONTROL_STRREF_UNASSIGNED;
+    if (nMode == CONTROL_MODE_COMBAT)
+    {
+        switch (nAction)
+        {
+            case GAMEOPTIONS_COMBAT_BLOCK:
+                nStrRef = 235;
+                break;
+            case GAMEOPTIONS_COMBAT_ATTACK:
+                nStrRef = 191;
+                break;
+            case GAMEOPTIONS_COMBAT_STRONG_ATTACK:
+                nStrRef = 190;
+                break;
+            case GAMEOPTIONS_COMBAT_CHI_HEAL:
+                nStrRef = 378;
+                break;
+            case GAMEOPTIONS_COMBAT_CHI_STRIKE:
+                nStrRef = 236;
+                break;
+            case GAMEOPTIONS_COMBAT_FOCUS:
+                nStrRef = 237;
+                break;
+            case GAMEOPTIONS_COMBAT_TARGET_RIGHT:
+                nStrRef = 177;
+                break;
+            case GAMEOPTIONS_COMBAT_TARGET_LEFT:
+                nStrRef = 184;
+                break;
+            default:
+                nStrRef = CONTROL_STRREF_UNASSIGNED;
+                break;
+        }
+    }
+    else if (nMode == CONTROL_MODE_EXPLORE)
+    {
+        switch (nAction)
+        {
+            case 0:
+                nStrRef = 194;
+                break;
+            case 1:
+                nStrRef = 378;
+                break;
+            case 8:
+                nStrRef = 190;
+                break;
+            case 4:
+                nStrRef = 187;
+                break;
+            case 3:
+                nStrRef = 179;
+                break;
+            case 2:
+                nStrRef = 182;
+                break;
+            case 5:
+                nStrRef = 177;
+                break;
+            case 6:
+                nStrRef = 184;
+                break;
+            case 7:
+                nStrRef = 42313;
+                break;
+            case 9:
+                nStrRef = 74363;
+                break;
+            default:
+                nStrRef = CONTROL_STRREF_UNASSIGNED;
+                break;
+        }
+    }
+    return nStrRef;
 }
 
 // PC 0x00577A90
