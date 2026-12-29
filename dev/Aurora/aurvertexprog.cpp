@@ -2609,6 +2609,24 @@ void VertexProgram::EnableNullShader()
     D3DRender::BindVertexProgram(0);
 }
 
+void VertexProgram::CreateDeviceShaderFromAscii()
+{
+    if (!m_bLoaded && m_sProgram != 0 && *m_sProgram != 0)
+    {
+        D3DRender::GenProgramsNV(1, &m_nProgram);
+        D3DRender::BindVertexProgram(m_nProgram);
+        char* sProgram = new char[8192];
+        strcpy(sProgram, m_sProgram);
+        D3DRender::LoadProgramNV(m_nProgram, strlen(sProgram), (const unsigned char*)sProgram, m_pDeclaration);
+        delete[] sProgram;
+        m_bLoaded = true;
+    }
+}
+
+void VertexProgram::SetScreenSpaceTransformConstants(const float* pfScale, const float* pfOffset)
+{
+}
+
 // PC 0x0063E4C0
 int VertexProgram::GetMaxNumBonesPerSkin()
 {
@@ -2632,6 +2650,20 @@ int VertexProgram::GetStartingConstantForBone(int nBone)
         nBone = nLastBone;
     }
     return nBone * 3;
+}
+
+int VertexProgram::GetBoneNumberForStartingConstant(int nConstant)
+{
+    // The bones past the first 17 stand in the negative constants
+    if (cm_bScreenSpaceShaders && nConstant >= -94 && nConstant <= -2)
+    {
+        return (nConstant + 94) / 3 + 17;
+    }
+    if (nConstant >= 18 && nConstant <= 69)
+    {
+        return (nConstant - 18) / 3;
+    }
+    return 0;
 }
 
 // PC 0x0063EA50
@@ -2706,6 +2738,12 @@ void VertexProgramManager::DestroyShaders()
         m_lPrograms.SetSize(0);
         m_bInitialized = false;
     }
+}
+
+void VertexProgramManager::ResetShaders()
+{
+    DestroyShaders();
+    Initialize();
 }
 
 // PC 0x0063EBD0
@@ -2994,4 +3032,39 @@ void VertexProgramManager::SetFFDiffuseColor(float fRed, float fGreen, float fBl
     afColor[2] = fBlue;
     afColor[3] = fAlpha;
     D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(94, afColor, 1);
+}
+
+bool VertexProgramManager::VersionNumberMatches(int nVersion)
+{
+    if ((nVersion & 0xFFFF) != GetVersionNumber())
+    {
+        return false;
+    }
+    return (nVersion & 0x30000) == 0;
+}
+
+int VertexProgramManager::GetVersionNumber()
+{
+    return 0;
+}
+
+void VertexProgramManager::CalculateChecksums(const char* sProgram, List<int>& lstChecksums)
+{
+    lstChecksums.SetSize(3);
+    int nLength = strlen(sProgram);
+    int nSum = 0;
+    int nWeightedSum = 0;
+    for (int i = 0; i < nLength; i++)
+    {
+        nSum = (nSum + sProgram[i]) & 0x3FFFFFFF;
+        nWeightedSum = (nWeightedSum + i * sProgram[i]) & 0x3FFFFFFF;
+    }
+    lstChecksums[0] = nLength;
+    lstChecksums[1] = nSum;
+    lstChecksums[2] = nWeightedSum;
+}
+
+int VertexProgramManager::WriteShaders(const char* sFileName)
+{
+    return 0;
 }

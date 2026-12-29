@@ -144,7 +144,7 @@ public:
     void CalculateChecksums(const char*, List<int>&);
     int GetVersionNumber();
     void ResetShaders();
-    int VersionNumberMatches(int);
+    bool VersionNumberMatches(int);
     int WriteShaders(const char*);
 
     VertexProgram* m_apPrograms[NUM_VERTEX_PROGRAMS];
