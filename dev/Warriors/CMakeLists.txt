@@ -57,6 +57,7 @@ jade_library(warriors "../commoninclude" "/G7"
   cobjectstorage.cpp
   cplayercontrol.cpp
   cplayerstats.cpp
+  cpreventgamefromdrawing.cpp
   cpowerup.cpp
   crandomrewards.cpp
   croom.cpp
@@ -119,7 +120,6 @@ jade_library(warriors "../commoninclude" "/G7"
   cgameobject_visualeffects.cpp
   cgem.cpp
   cplayercreature.cpp
-  cpreventgamefromdrawing.cpp
   cprojectile.cpp
   csoundobject.cpp
   cstore.cpp

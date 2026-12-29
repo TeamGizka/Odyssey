@@ -15,8 +15,8 @@ char CResRef::RETURN_BUFFER[17];
 FILE* g_fpNRL = NULL;
 
 int CExoResMan::m_sbSupressMissingResources = 0;
-
-//
+// Unread in the executable; the Android build has it at this place.
+int g_nTotalContiguousMemory = 0;
 //
 //
 //

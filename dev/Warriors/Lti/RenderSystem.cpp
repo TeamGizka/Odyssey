@@ -32,11 +32,11 @@ int RenderSystem::ResetDevice = FALSE;
 bool g_bDeviceResetting = false;
 static char s_szLogMode[] = "w";
 
+bool g_ShadowDetailNeedsDefault;    // unread in the executable; the Android build has it at this place
 HWND ApplicationWindow;
 extern float g_ScrXScale;
 extern float g_ScrYScale;
 
-//
 //
 //
 //
