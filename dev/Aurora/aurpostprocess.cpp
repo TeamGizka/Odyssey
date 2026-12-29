@@ -79,6 +79,47 @@ void UpdateAnimFootprint(MdlNodeAnim* pNode, int nSign)
     }
 }
 
+int __cdecl SiblingOrderCmp(const void* pFirst, const void* pSecond)
+{
+    MdlNodeTriMesh* pFirstMesh = (*(MdlNode**)pFirst)->AsMdlNodeTriMesh();
+    MdlNodeTriMesh* pSecondMesh = (*(MdlNode**)pSecond)->AsMdlNodeTriMesh();
+    if (pFirstMesh == 0)
+    {
+        return pSecondMesh ? -1 : 0;
+    }
+    if (pSecondMesh == 0)
+    {
+        return 1;
+    }
+    if (pFirstMesh->m_nTransparencyHint == pSecondMesh->m_nTransparencyHint)
+    {
+        return 0;
+    }
+    if (pFirstMesh->m_nTransparencyHint > pSecondMesh->m_nTransparencyHint)
+    {
+        return 1;
+    }
+    return -1;
+}
+
+void MdlNode::ReorderChildren()
+{
+    int i;
+    for (i = 0; i < m_lChildren.m_nCount; i++)
+    {
+        if (m_lChildren[i]->AsMdlNodeTriMesh() != 0 &&
+            m_lChildren[i]->AsMdlNodeTriMesh()->m_nTransparencyHint > 0)
+        {
+            qsort(m_lChildren.m_pList, m_lChildren.m_nCount, sizeof(MdlNode*), SiblingOrderCmp);
+            break;
+        }
+    }
+    for (i = 0; i < m_lChildren.m_nCount; i++)
+    {
+        m_lChildren[i]->ReorderChildren();
+    }
+}
+
 static float Squared(float fValue)
 {
     return fValue * fValue;
