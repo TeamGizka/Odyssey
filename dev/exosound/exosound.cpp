@@ -77,7 +77,7 @@ static bool bSettingUpTransition = false;
 // Set while the cues that were interrupted are played again
 bool bPlayingWaitSounds = false;
 
-bool g_bMuteAllSounds = false;
+bool NoSoundFlag = false;
 static bool g_bOutOfVoices = false;
 
 // Set while the player talks
@@ -538,7 +538,7 @@ CExoSound::CExoSound()
 
     if (SettingsSerializer::GetSetting("Sound", "NoSound", 0, false, true))
     {
-        g_bMuteAllSounds = true;
+        NoSoundFlag = true;
         SOUNDAPI_SetNoSound(TRUE);
     }
     SOUNDAPI_Init(g_hWnd, true);
@@ -1704,7 +1704,7 @@ void CExoSound::SetMusicVolume(float fVolume)
             _PCSoundCue* pCue = m_cMusicCue.m_pCue;
             if (pCue != NULL && pCue->m_nNotification != -1)
             {
-                if (g_bMuteAllSounds)
+                if (NoSoundFlag)
                 {
                     nVolume = SOUND_VOLUME_MUTE;
                 }
@@ -1758,7 +1758,7 @@ void CExoSound::SetParameter(CSoundCue* pCue, CExoString sParameter, float fValu
         int nVolume = (int)((1.0f - fVolume) * SOUND_VOLUME_MUTE);
         if (pPCCue->m_nNotification != -1)
         {
-            if (g_bMuteAllSounds)
+            if (NoSoundFlag)
             {
                 nVolume = SOUND_VOLUME_MUTE;
             }
@@ -7089,7 +7089,7 @@ void CExoSound::DoXACTWork()
                     nVolume = 0;
                 if (m_nFadeOutSound != SOUND_INVALID)
                 {
-                    if (g_bMuteAllSounds)
+                    if (NoSoundFlag)
                         nVolume = SOUND_VOLUME_MUTE;
                     SOUNDAPI_SetParam(m_nFadeOutSound, SOUND_PARAM_VOLUME, nVolume);
                 }
@@ -7117,7 +7117,7 @@ void CExoSound::DoXACTWork()
                 {
                     if (pMusicCue->m_pVariation != NULL && pMusicCue->m_pVariation->m_pProperties != NULL && pMusicCue->m_pVariation->m_pProperties->m_bBoostVolume)
                         nVolume += SOUND_VOLUME_BOOST;
-                    if (g_bMuteAllSounds)
+                    if (NoSoundFlag)
                         nVolume = SOUND_VOLUME_MUTE;
                     SOUNDAPI_SetParam(pMusicCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume);
                 }

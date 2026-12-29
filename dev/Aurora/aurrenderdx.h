@@ -664,7 +664,7 @@ public:
     static bool m_bSpeedBlurEnabled;
     static bool m_bSaturationEnabled;
     static bool m_bScanNoiseEnabled;
-    static bool m_bDepthOfFieldEnabled;
+    static bool cm_bDepthOfFieldEnabled;
     static unsigned long cm_dwCurrentTransformState;
 private:
     static D3DVIEWPORT9 cm_D3DViewPort;

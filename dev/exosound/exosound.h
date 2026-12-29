@@ -753,7 +753,7 @@ public:
 };
 
 extern CExoSound* g_pExoSound;
-extern bool g_bMuteAllSounds;
+extern bool NoSoundFlag;
 extern bool EnvironmentalFXEnabled;
 extern bool bPlayingWaitSounds;
 extern BOOL g_bInConversation;

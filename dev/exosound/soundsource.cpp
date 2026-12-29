@@ -1430,7 +1430,7 @@ void CSoundSource::SetParameterControl(CSoundCue* pCue, CExoString sParameter, f
                     }
                     if (pPCCue->m_nNotification != -1)
                     {
-                        if (g_bMuteAllSounds)
+                        if (NoSoundFlag)
                         {
                             nVolume = SOUND_VOLUME_MUTE;
                         }
@@ -1498,7 +1498,7 @@ void CSoundSource::CalculateObstruction(int bForce)
             if (pCue != NULL && pCue->m_pCue != NULL && pCue->m_pCue->m_nNotification != -1)
             {
                 int nVolume = pCue->m_pCue->m_nVolume + m_nObstructionVolume;
-                if (g_bMuteAllSounds)
+                if (NoSoundFlag)
                 {
                     nVolume = SOUND_VOLUME_MUTE;
                 }

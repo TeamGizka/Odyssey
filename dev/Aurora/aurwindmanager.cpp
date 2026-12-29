@@ -9,8 +9,8 @@
 
 extern const int oldwind = 0;
 
-static float s_fGustFrequency = 1.0f;
-static float s_fGustStrength = 1.0f;
+static float windPeriodAdjustment = 1.0f;
+static float windWaveModulator = 1.0f;
 
 static float gustWave(float fSine)
 {
@@ -110,8 +110,8 @@ Vector WindManager::GetGlobalWindNoPoint(const Vector& vPosition, float fScale, 
 
     vWind = *pGlobalWind;
     vWind.m_fZ *= (0.25f + gustWave(fSine));
-    vWind.m_fX *= gustWave(fSine) * s_fGustStrength + 0.25f;
-    vWind.m_fY *= gustWave(fSine) * s_fGustStrength + 0.25f;
+    vWind.m_fX *= gustWave(fSine) * windWaveModulator + 0.25f;
+    vWind.m_fY *= gustWave(fSine) * windWaveModulator + 0.25f;
 
     if (bFlat)
     {
@@ -212,19 +212,19 @@ void WindManager::updateTimer(float fTime)
     }
 
     float fNoiseInterval = m_fNoiseInterval;
-    float fGustInterval = fNoiseInterval / s_fGustFrequency;
+    float fGustInterval = fNoiseInterval / windPeriodAdjustment;
     if (m_fGustTimer > fGustInterval)
     {
         m_fGustTimer -= fGustInterval;
         if (rand() * (1.0f / 32768.0f) > 0.5)
         {
-            s_fGustFrequency = rand() * (1.0f / 32768.0f) + 0.5f;
-            s_fGustStrength = rand() * (1.0f / 32768.0f) + 1.0f;
+            windPeriodAdjustment = rand() * (1.0f / 32768.0f) + 0.5f;
+            windWaveModulator = rand() * (1.0f / 32768.0f) + 1.0f;
         }
     }
 
     m_fNoiseInterpolation = m_fNoiseTimer / m_fNoiseInterval;
-    m_fGustInterpolation = m_fGustTimer / (m_fNoiseInterval / s_fGustFrequency);
+    m_fGustInterpolation = m_fGustTimer / (m_fNoiseInterval / windPeriodAdjustment);
 
     m_vWindVelocity = fTime * m_vGlobalWind;
 

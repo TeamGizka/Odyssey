@@ -3,7 +3,7 @@
 #include <string.h>
 
 // The first eight bytes of every compound file.
-static char s_aOleSignature[] = { (char)0xD0, (char)0xCF, 0x11, (char)0xE0, (char)0xA1, (char)0xB1, 0x1A, (char)0xE1, 0 };
+static char g_pOleHeader[] = { (char)0xD0, (char)0xCF, 0x11, (char)0xE0, (char)0xA1, (char)0xB1, 0x1A, (char)0xE1, 0 };
 
 // PC 0x00664EA0
 COleReader::COleReader()
@@ -76,7 +76,7 @@ void COleReader::Initialize()
     fseek(m_pFile, 0, SEEK_END);
     m_nFileLength = ftell(m_pFile);
     fseek(m_pFile, 0, SEEK_SET);
-    BOOL bHeaderOk = fread(m_aHeader, 1, OLE_SECTOR_SIZE, m_pFile) == OLE_SECTOR_SIZE && strncmp((char*)m_aHeader, s_aOleSignature, 8) == 0;
+    BOOL bHeaderOk = fread(m_aHeader, 1, OLE_SECTOR_SIZE, m_pFile) == OLE_SECTOR_SIZE && strncmp((char*)m_aHeader, g_pOleHeader, 8) == 0;
     if (!bHeaderOk)
     {
         return;

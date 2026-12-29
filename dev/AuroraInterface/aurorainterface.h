@@ -153,7 +153,7 @@ public:
 class CAuroraInterface
 {
 public:
-    static CExoLinkedList m_lstRequestedModel;
+    static CExoLinkedList m_lstModel;
 
     static unsigned char* GetRaster(char* szName, int* pnWidth, int* pnHeight, int* pnBytesPerPixel);
     static void ReleaseRaster(void* pRaster, int nDataSize, int nTXISize, bool bProcessed, bool bCompressed,

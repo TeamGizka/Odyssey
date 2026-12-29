@@ -2937,7 +2937,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue**
             nVolume += pSource->m_nObstructionVolume;
         if (pProperties->m_bBoostVolume && nVolume > -9000)
             nVolume += SOUND_VOLUME_BOOST;
-        if (g_bMuteAllSounds)
+        if (NoSoundFlag)
             nVolume = SOUND_VOLUME_MUTE;
         (*ppCue)->m_nNotification = SOUNDAPI_Play((*ppCue)->m_nNotification, bLoop, true);
         (*ppCue)->m_pWave = pWave;
@@ -3410,7 +3410,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue**
             nVolume += pSource->m_nObstructionVolume;
         if (pProperties->m_bBoostVolume && nVolume > -9000)
             nVolume += SOUND_VOLUME_BOOST;
-        if (g_bMuteAllSounds)
+        if (NoSoundFlag)
             nVolume = SOUND_VOLUME_MUTE;
         SOUNDAPI_SetParam((*ppCue)->m_nNotification, SOUND_PARAM_FREQUENCY, SOUNDAPI_GetParam((*ppCue)->m_nNotification, SOUND_PARAM_BASE_FREQUENCY));
         (*ppCue)->m_nNotification = SOUNDAPI_Play((*ppCue)->m_nNotification, bLoop, true);
@@ -4407,7 +4407,7 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned int nCue, unsign
             nVolume += pSource->m_nObstructionVolume;
         if (pProperties->m_bBoostVolume && nVolume > -9000)
             nVolume += SOUND_VOLUME_BOOST;
-        if (g_bMuteAllSounds)
+        if (NoSoundFlag)
             nVolume = SOUND_VOLUME_MUTE;
         pCue->m_nNotification = SOUNDAPI_Play(pCue->m_nNotification, bLoop, true);
         pCue->m_pWave = pWave;
@@ -5252,7 +5252,7 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned int nCue, unsign
             nVolume += pSource->m_nObstructionVolume;
         if (pProperties->m_bBoostVolume && nVolume > -9000)
             nVolume += SOUND_VOLUME_BOOST;
-        if (g_bMuteAllSounds)
+        if (NoSoundFlag)
             nVolume = SOUND_VOLUME_MUTE;
         SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_FREQUENCY, SOUNDAPI_GetParam(pCue->m_nNotification, SOUND_PARAM_BASE_FREQUENCY));
         pCue->m_nNotification = SOUNDAPI_Play(pCue->m_nNotification, bLoop, true);

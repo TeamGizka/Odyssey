@@ -2757,7 +2757,7 @@ void CAppBase::ActivateFocusMode(CObjectId oidCreature)
                 UpdateGlobalSaturationSetting();
 
                 AurSetDepthOfFieldFuzzyness(focusmodefuzzyness);
-                D3DRender::m_bDepthOfFieldEnabled = true;
+                D3DRender::cm_bDepthOfFieldEnabled = true;
                 if (pFocusCreature->GetMainCombatTarget() == CObjectId::INVALID_OID)
                     m_oidDepthOfFieldCenter = m_oidFocusCreature;
                 else
@@ -2880,7 +2880,7 @@ void CAppBase::DeactivateFocusMode(BOOL bInstant, BOOL bForce)
 
         m_oidFocusCreature = CObjectId::INVALID_ID;
         m_oidDepthOfFieldCenter = CObjectId::INVALID_OID;
-        D3DRender::m_bDepthOfFieldEnabled = false;
+        D3DRender::cm_bDepthOfFieldEnabled = false;
         if (pPlayer == pCreature)
         {
             pPlayer->SetCombatCameraBehavior(0);

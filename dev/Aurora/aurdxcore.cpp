@@ -178,7 +178,7 @@ IDirect3DTexture9* D3DRender::cm_PFRenderTarget = 0;
 IDirect3DTexture9* D3DRender::cm_PFHalfTarget = 0;
 IDirect3DTexture9* D3DRender::cm_PFQuarterTarget1 = 0;
 IDirect3DTexture9* D3DRender::cm_PFQuarterTarget2 = 0;
-bool D3DRender::m_bDepthOfFieldEnabled = false;
+bool D3DRender::cm_bDepthOfFieldEnabled = false;
 IDirect3DTexture9* D3DRender::cm_FrameBufTargetTexture = 0;
 IDirect3DTexture9* D3DRender::cm_LowResFrameBufTargetTexture = 0;
 IDirect3DSurface9* D3DRender::cm_TextureDepthBuffer = 0;
@@ -13128,7 +13128,7 @@ void D3DRender::FrameBufferModifications(unsigned long nFlags)
     {
         cm_lpd3dDevice->StretchRect(pBackBuffer, NULL, pFrameSurface, NULL, D3DTEXF_NONE);
     }
-    if (m_bDepthOfFieldEnabled && (nFlags & FRAMEBUFFER_DEPTH_OF_FIELD))
+    if (cm_bDepthOfFieldEnabled && (nFlags & FRAMEBUFFER_DEPTH_OF_FIELD))
     {
         cm_lpd3dDevice->StretchRect(pBackBuffer, NULL, pFrameSurface, NULL, D3DTEXF_NONE);
         RenderDepthOfField(cm_FrameBufTargetTexture, pView, pProjection);

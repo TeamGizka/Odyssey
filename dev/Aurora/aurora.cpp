@@ -25,8 +25,8 @@ bool disablepostprocessing = false;
 
 bool* g_rgbFaceMaterialsTable = 0;
 int g_nFaceMaterialsNum = 0;
-int g_nDefaultFaceMaterial = 0x40000000;
-bool g_bGobLODEnabled = true;
+int AUR_FACEMATERIAL_TRIGGER = 0x40000000;
+bool g_bAurGobLODEnabled = true;
 
 enum { AUR_DELAY_FREE_FRAMES = 2 };
 int g_nDelayFreeTexturesThisFrame = 0;
@@ -138,12 +138,12 @@ void AurSetSaturationParams(const Vector& vColor, float fSaturation,
 // PC 0x005D4BB0
 void AurEnableDepthOfField(bool bEnable)
 {
-    D3DRender::m_bDepthOfFieldEnabled = bEnable;
+    D3DRender::cm_bDepthOfFieldEnabled = bEnable;
 }
 // PC 0x005D4BC0
 bool AurIsDepthOfFieldEnabled()
 {
-    return D3DRender::m_bDepthOfFieldEnabled;
+    return D3DRender::cm_bDepthOfFieldEnabled;
 }
 // PC 0x005D4BD0
 void AurSetDepthOfField(float fNear, float fFar)
@@ -263,7 +263,7 @@ void AurSetFaceMaterials(int nCount, int nDefault, bool* pbWalkable, bool* pbHit
         g_rgbFaceMaterialsTable[i * AURORA_FACE_MATERIAL_PROPERTIES + AURORA_FACE_MATERIAL_GRASS] = bGrass;
         g_rgbFaceMaterialsTable[i * AURORA_FACE_MATERIAL_PROPERTIES + AURORA_FACE_MATERIAL_FOOTSTEPS] = bFootsteps;
     }
-    g_nDefaultFaceMaterial = nDefault;
+    AUR_FACEMATERIAL_TRIGGER = nDefault;
 }
 // PC 0x005D4FB0
 bool AurGetFaceMaterialFlag(int nMaterial, AuroraFaceMaterialProperty nProperty)
@@ -277,12 +277,12 @@ bool AurGetFaceMaterialFlag(int nMaterial, AuroraFaceMaterialProperty nProperty)
 // PC 0x005D4FE0
 void AurSetGobLODEnabled(bool bEnabled)
 {
-    g_bGobLODEnabled = bEnabled;
+    g_bAurGobLODEnabled = bEnabled;
 }
 // PC 0x005D4FF0
 bool AurGetGobLODEnabled()
 {
-    return g_bGobLODEnabled;
+    return g_bAurGobLODEnabled;
 }
 
 // PC 0x005D5250

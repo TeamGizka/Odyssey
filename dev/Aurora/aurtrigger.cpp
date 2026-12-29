@@ -140,7 +140,7 @@ void PartTrigger::SetHighlightColor(const Vector& vColor, float fAlpha)
 int PartTrigger::HitCheckGeom(const Vector& vStart, Vector& vEnd,
                               Vector* pHit, CHitInfo* pHitInfo, float fRadius)
 {
-    if (!pHitInfo->MatchesMaterialRequirements(g_nDefaultFaceMaterial))
+    if (!pHitInfo->MatchesMaterialRequirements(AUR_FACEMATERIAL_TRIGGER))
     {
         return 0;
     }
@@ -160,7 +160,7 @@ int PartTrigger::HitCheckGeom(const Vector& vStart, Vector& vEnd,
             {
                 *pHit = vEnd;
                 pHitInfo->m_pOutputHitData = m_pHitData;
-                pHitInfo->m_nOutputMaterial = g_nDefaultFaceMaterial;
+                pHitInfo->m_nOutputMaterial = AUR_FACEMATERIAL_TRIGGER;
             }
             return nHit;
         }

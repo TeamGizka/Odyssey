@@ -7,7 +7,7 @@
 
 static int g_nMaxTexMem = 64 * 1024 * 1024;
 
-CExoLinkedList CAuroraInterface::m_lstRequestedModel;
+CExoLinkedList CAuroraInterface::m_lstModel;
 
 // Space held by code that is not part of this build.
 //
@@ -227,9 +227,9 @@ CAuroraInterface::CAuroraInterface()
 
 CAuroraInterface::~CAuroraInterface()
 {
-    while (m_lstRequestedModel.GetHeadPos() != NULL)
+    while (m_lstModel.GetHeadPos() != NULL)
     {
-        CAuroraModel* pModel = (CAuroraModel*)m_lstRequestedModel.RemoveHead();
+        CAuroraModel* pModel = (CAuroraModel*)m_lstModel.RemoveHead();
         if (pModel != NULL)
         {
             pModel->UnloadModel();
@@ -526,8 +526,8 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
 
         sLowerName = szName;
         sLowerName = sLowerName.LowerCase();
-        pPosition = m_lstRequestedModel.GetHeadPos();
-        pModel = (CAuroraModel*)m_lstRequestedModel.GetHead();
+        pPosition = m_lstModel.GetHeadPos();
+        pModel = (CAuroraModel*)m_lstModel.GetHead();
         bFound = FALSE;
         while (pPosition != NULL)
         {
@@ -546,7 +546,7 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
                     break;
                 }
             }
-            pModel = (CAuroraModel*)m_lstRequestedModel.GetNext(pPosition);
+            pModel = (CAuroraModel*)m_lstModel.GetNext(pPosition);
         }
         if (!bFound)
         {
@@ -560,7 +560,7 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
         {
             if (bFound)
             {
-                m_lstRequestedModel.Remove(pPosition);
+                m_lstModel.Remove(pPosition);
             }
             delete pModel;
             return NULL;
@@ -569,11 +569,11 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
         {
             if (pPosition != NULL)
             {
-                m_lstRequestedModel.AddBefore(pModel, pPosition);
+                m_lstModel.AddBefore(pModel, pPosition);
             }
             else
             {
-                m_lstRequestedModel.AddTail(pModel);
+                m_lstModel.AddTail(pModel);
             }
         }
         *pnSize = pModel->GetModelDataSize();
@@ -753,8 +753,8 @@ void CAuroraInterface::ReleaseResource(void* pResource, int nSize, unsigned shor
         {
             CExoString sModelName;
             CExoString sName;
-            CExoLinkedListNode* pPosition = m_lstRequestedModel.GetHeadPos();
-            CAuroraModel* pListModel = (CAuroraModel*)m_lstRequestedModel.GetHead();
+            CExoLinkedListNode* pPosition = m_lstModel.GetHeadPos();
+            CAuroraModel* pListModel = (CAuroraModel*)m_lstModel.GetHead();
             CAuroraModel* pModel = *(CAuroraModel**)pData;
 
             pModel->GetResRef().CopyToString(sName);
@@ -767,7 +767,7 @@ void CAuroraInterface::ReleaseResource(void* pResource, int nSize, unsigned shor
                     sModelName = sModelName.LowerCase();
                     if (sModelName == sName)
                     {
-                        m_lstRequestedModel.Remove(pPosition);
+                        m_lstModel.Remove(pPosition);
                         break;
                     }
                     if (sModelName > sName)
@@ -775,7 +775,7 @@ void CAuroraInterface::ReleaseResource(void* pResource, int nSize, unsigned shor
                         return;
                     }
                 }
-                pListModel = (CAuroraModel*)m_lstRequestedModel.GetNext(pPosition);
+                pListModel = (CAuroraModel*)m_lstModel.GetNext(pPosition);
             }
             pModel->UnloadModel();
             delete pModel;

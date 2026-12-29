@@ -907,7 +907,7 @@ void RoomSceneManager::ProcessLocalGob(Gob* pGob, int nList, List<Plane>& lstPla
         {
             nBucket = 0;
         }
-        if ((char)pGob->m_pModel->m_Classification.m_bCharacter && D3DRender::m_bDepthOfFieldEnabled)
+        if ((char)pGob->m_pModel->m_Classification.m_bCharacter && D3DRender::cm_bDepthOfFieldEnabled)
         {
             nBucket = 4;
         }
