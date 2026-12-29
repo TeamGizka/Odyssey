@@ -221,3 +221,8 @@ void CPanelDebug::LoadPanel(char* szFile, char* szTitle)
     cExtent = m_cExtent;
     SetExtent(cExtent);
 }
+
+BOOL CPanelDebug::LoadArtPlaceablePanel()
+{
+    return FALSE;
+}
