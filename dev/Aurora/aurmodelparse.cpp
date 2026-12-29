@@ -25,6 +25,18 @@ char* lastsupermodelname = 0;
 // Binary models name their supermodel; 0 loads them without it.
 extern const int usesupermodels = 1;
 
+char* FindSpace(char* sText)
+{
+    for (; *sText != ' ' && *sText != '\t' && *sText != '\n' && *sText != '\r'; sText++)
+    {
+        if (*sText == 0)
+        {
+            return NULL;
+        }
+    }
+    return sText;
+}
+
 // PC 0x005B65D0
 char* skipspace(char* sText)
 {
@@ -99,6 +111,16 @@ int Parse(char* sText, Vector& vVector)
     return sscanf(sText, "%f %f %f", &vVector.m_fX, &vVector.m_fY,
                   &vVector.m_fZ);
 }
+
+void Parse(char* sText, Plane& plane)
+{
+    sscanf(sText, "%f %f %f %f", &plane.m_vNormal.m_fX, &plane.m_vNormal.m_fY, &plane.m_vNormal.m_fZ,
+           &plane.m_fDistance);
+    float fMagnitude = magnitude(plane.m_vNormal);
+    plane.m_fDistance /= fMagnitude;
+    plane.m_vNormal /= fMagnitude;
+}
+
 // PC 0x005B6670
 void Parse(char* sText, char* sValue)
 {
@@ -137,6 +159,28 @@ int Parse(char* sText, int& nValue)
 
     return nResult;
 }
+
+void Parse(char* sText, unsigned int& nValue)
+{
+    char sValue[64];
+    int nInteger;
+
+    if (sscanf(sText, "%d", &nInteger) == 0)
+    {
+        sValue[0] = 0;
+        sscanf(sText, "%s", sValue);
+        if (stricmp("TRUE", sValue) == 0)
+        {
+            nInteger = 1;
+        }
+        if (stricmp("FALSE", sValue) == 0)
+        {
+            nInteger = 0;
+        }
+    }
+    nValue = nInteger;
+}
+
 // PC 0x005B6730
 void Parse(char* sText, short& nValue)
 {
@@ -145,6 +189,12 @@ void Parse(char* sText, short& nValue)
     sscanf(sText, "%d", &nInteger);
     nValue = (short)nInteger;
 }
+
+void Parse(char* sText, unsigned char& nValue)
+{
+    sscanf(sText, "%c", &nValue);
+}
+
 // PC 0x005B6760
 int Parse(char* sText, bool& bValue)
 {
@@ -229,6 +279,11 @@ void Parse(char* sText, AurGenericKey& key)
         key.m_afValues[i + 2] = q.m_fW;
     }
 }
+
+void Parse(char* sText, MaxFace& face)
+{
+}
+
 // PC 0x005B6A20
 void Parse(char* sText, SkinVertexWeight& weight)
 {
@@ -253,6 +308,27 @@ void Parse(char* sText, SkinVertexWeight& weight)
     weight.m_anBoneIndices[0] = -1;
     weight.CopyStrings(sBone0, sBone1, sBone2, sBone3);
 }
+
+void Parse(char* sText, unsigned int* pValues)
+{
+    int nCount = 0;
+    sscanf(sText, "%d", &nCount);
+    for (int i = 0; i < nCount; i++)
+    {
+        sscanf(AurResGetNextLine(), "%d", &pValues[i]);
+    }
+}
+
+void Parse(char* sText, int* pValues)
+{
+    int nCount = 0;
+    sscanf(sText, "%d", &nCount);
+    for (int i = 0; i < nCount; i++)
+    {
+        sscanf(AurResGetNextLine(), "%d", &pValues[i]);
+    }
+}
+
 // PC 0x005B6B00
 void Parse(char* sText, AABB*& pAABB)
 {
@@ -307,6 +383,31 @@ void Parse(char* sText, AABB*& pAABB)
     }
 }
 
+void Parse(char* sText, EventKey& event)
+{
+    int nLength;
+
+    if (sscanf(sText, "%f %s%n %d", &event.m_fTime, event.m_sEvent, &nLength, &event.m_nFlags) == 2)
+    {
+        event.m_nFlags = 0;
+    }
+}
+
+template <> void Parse<unsigned int*>(char* sText, List<unsigned int*>& lstValues)
+{
+    int nCount = 0;
+    sscanf(sText, "%d", &nCount);
+    lstValues.SetSize(nCount);
+    for (int i = 0; i < lstValues.m_nCount; i++)
+    {
+        int nValues;
+        char* sLine = AurResGetNextLine();
+        sscanf(sLine, "%d", &nValues);
+        lstValues[i] = new unsigned int[nValues];
+        Parse(sLine, lstValues[i]);
+    }
+}
+
 // PC 0x005B7770
 MdlNode* FindMdlNode(MdlNode* pNode, char* sName)
 {
@@ -332,6 +433,48 @@ MdlNode* FindMdlNode(MdlNode* pNode, char* sName)
     }
 
     return NULL;
+}
+
+MdlNode* FindMdlNode(MaxTree* pTree, char* sName)
+{
+    if (pTree == NULL || pTree->m_pRootNode == NULL)
+    {
+        return NULL;
+    }
+    return FindMdlNode(pTree->m_pRootNode, sName);
+}
+
+void CompressQuaternionKey32Bit(List<AurGenericKey>& keys)
+{
+    Quaternion q;
+    for (int i = 0; i < keys.m_nCount; i++)
+    {
+        AurGenericKey key;
+        key.m_fTime = keys[i].m_fTime;
+        q.m_fX = keys[i].m_afValues[0];
+        q.m_fY = keys[i].m_afValues[1];
+        q.m_fZ = keys[i].m_afValues[2];
+        q.m_fW = keys[i].m_afValues[3];
+        key.m_nValues = AurGenericKey::COMPRESSED_QUATERNION_FIELD_COUNT;
+        if (q.m_fW < 0.0f)
+            q = q * -1.0f;
+
+        float fX = max(0.0f, min((float)AurGenericKey::QUATERNION_XY_MAX,
+                               (q.m_fX + 1.0f) * AurGenericKey::QUATERNION_XY_MAX * 0.5f));
+        float fY = max(0.0f, min((float)AurGenericKey::QUATERNION_XY_MAX,
+                               (q.m_fY + 1.0f) * AurGenericKey::QUATERNION_XY_MAX * 0.5f));
+        float fZ = max(0.0f, min((float)AurGenericKey::QUATERNION_Z_MAX,
+                               (q.m_fZ + 1.0f) * AurGenericKey::QUATERNION_Z_MAX * 0.5f));
+        int nX;
+        int nY;
+        int nZ;
+        roundToInt(nX, fX);
+        roundToInt(nY, fY);
+        roundToInt(nZ, fZ);
+        *(unsigned int*)&key.m_afValues[0] = nX | (nY << AurGenericKey::QUATERNION_XY_BITS) |
+                                             (nZ << (2 * AurGenericKey::QUATERNION_XY_BITS));
+        keys[i] = key;
+    }
 }
 
 // PC 0x005B6E60
@@ -667,6 +810,18 @@ void AddBezierController(char* sName, char* sText,
     }
     countcontrollers += nKeys;
     lstControllers.Add(controller);
+}
+
+void ParseMaterial(char* sText, CNodeMaterial* pMaterial)
+{
+    char* sLine = skipspace(AurResGetNextLine());
+    while (sLine != 0)
+    {
+        if (strncmp(sLine, "endmaterial", 11) == 0)
+            break;
+        pMaterial->ParseField(sLine);
+        sLine = skipspace(AurResGetNextLine());
+    }
 }
 
 // PC 0x005B7040
@@ -1935,6 +2090,65 @@ void Animation::InternalParseField(char* sField)
     return MaxTree::InternalParseField(sField);
 }
 
+void ImportMaxTree(char* sArguments, MaxTree* pTree)
+{
+    char sAnimRoot[64];
+
+    char* sLine;
+    while ((sLine = skipspace(AurResGetNextLine())) != 0)
+    {
+        if (strncmp(sLine, "done", 4) == 0 || strncmp(sLine, "end", 3) == 0)
+            break;
+        if (stricmp("sModelAnimationRootName", firstword(sLine)) == 0)
+            Parse(sLine + 23, sAnimRoot);
+        pTree->m_pfnParseField(pTree, sLine);
+    }
+
+    Model* pModel = pTree->AsModel();
+    if (pModel != NULL)
+    {
+        if (pModel->m_pRootNode)
+            pModel->m_pRootNode->ReorderChildren();
+        pModel->m_pBinaryData = FindMdlNode(pTree, sAnimRoot);
+        if (pModel->m_pBinaryData == NULL)
+            pModel->m_pBinaryData = pModel->m_pRootNode;
+    }
+}
+
+void newanim(char* sArguments)
+{
+    char sName[64];
+    char sModel[64];
+
+    sscanf(sArguments, "%s %s", sName, sModel);
+    Animation* pAnimation = new Animation(sName);
+    g_ModelParsingFlags.m_pModel->m_lAnimations.Add(pAnimation);
+    pAnimation->m_pBinaryData = (unsigned char*)g_ModelParsingFlags.m_pModel;
+
+    ModelParsingFlags savedFlags(g_ModelParsingFlags);
+    g_ModelParsingFlags.m_pAnimation = pAnimation;
+    ImportMaxTree(sArguments, pAnimation);
+    pAnimation->PostProcess();
+    g_ModelParsingFlags.Copy(savedFlags);
+    pAnimation->SynchronizeTree(g_ModelParsingFlags.m_pModel);
+}
+
+void newtransitionsnap(char* sArguments)
+{
+    TransitionSnap_PostProcess* pSnap = new TransitionSnap_PostProcess;
+    char* sLine;
+    while ((sLine = skipspace(AurResGetNextLine())) != 0)
+    {
+        if (strnicmp(sLine, "endtransitionsnap", 17) == 0)
+        {
+            g_ModelParsingFlags.m_lTransitionSnaps.Add(pSnap);
+            return;
+        }
+        pSnap->ParseField(sLine);
+    }
+    delete pSnap;
+}
+
 void TransitionSnap_PostProcess::ParseField(char* sField)
 {
     if (stricmp("position", firstword(sField)) == 0)
@@ -1945,6 +2159,63 @@ void TransitionSnap_PostProcess::ParseField(char* sField)
         Parse(sField + 5, m_sFirstNode);
     if (stricmp("parent", firstword(sField)) == 0)
         Parse(sField + 6, m_sSecondNode);
+}
+
+void newmodel(char* sArguments)
+{
+    g_ModelParsingFlags.m_pModel = new Model(sArguments);
+}
+
+void donemodel(char* sArguments)
+{
+}
+
+void beginmodelgeom(char* sArguments)
+{
+    if (g_ModelParsingFlags.m_pModel->m_pSupermodel)
+    {
+        g_ModelParsingFlags.m_pModel->m_nNodeCount = g_ModelParsingFlags.m_pModel->m_pSupermodel->m_nNodeCount + 1;
+    }
+    ImportMaxTree(sArguments, g_ModelParsingFlags.m_pModel);
+    g_ModelParsingFlags.m_pModel->SynchronizeTree(g_ModelParsingFlags.m_pModel->m_pSupermodel);
+}
+
+void beginmodelmat(char* sArguments)
+{
+    char* sLine;
+    while ((sLine = skipspace(AurResGetNextLine())) != 0)
+    {
+        if (strncmp(sLine, "donemodelmat", 12) == 0 || strncmp(sLine, "endmaterial", 11) == 0)
+            break;
+        g_pMaterialLibrary->InternalParseField(sLine);
+    }
+}
+
+void secondaryclassification(char* sType)
+{
+    if (stricmp(sType, "sensitive") == 0)
+    {
+        g_ModelParsingFlags.m_pModel->m_Classification.m_bNoQuaternionCompression = 1;
+    }
+}
+
+void ignorefog(char* sArguments)
+{
+    int nIgnore;
+
+    sscanf(sArguments, "%d", &nIgnore);
+    if (nIgnore == 1)
+    {
+        g_ModelParsingFlags.m_pModel->m_bModelOptionEnabled = 0;
+    }
+}
+
+void castshadows(char* sArguments)
+{
+    int nShadowMode;
+
+    sscanf(sArguments, "%d", &nShadowMode);
+    g_ModelParsingFlags.m_pModel->m_nShadowMode = nShadowMode;
 }
 
 // PC 0x005B7DB0
@@ -2077,6 +2348,61 @@ Model* LoadModel(FILE* pModelFile, FILE* pVertexFile, FILE* pExtraFile)
 Finished:
     g_ModelParsingFlags.Copy(savedFlags);
     return pModel;
+}
+
+char* setsupermodel(char* sArguments)
+{
+    char sModel[64];
+    char sSuperModel[64];
+
+    if (lastsupermodelname == 0 && uselastsupermodelname)
+    {
+        lastsupermodelname = new char[64];
+    }
+    sscanf(sArguments, "%s%s", sModel, sSuperModel);
+    if (g_ModelParsingFlags.m_pModel->m_pSupermodel)
+    {
+        g_ModelParsingFlags.m_pModel->m_pSupermodel->DelRef((Gob*)g_ModelParsingFlags.m_pModel);
+    }
+    strcpy(g_ModelParsingFlags.m_pModel->m_sSuperModel, sSuperModel);
+    Model* pSuperModel = FindModel(sSuperModel);
+    if (pSuperModel == NULL && stricmp(sSuperModel, "NULL") != 0)
+    {
+        char sBuffer[256];
+        sprintf(sBuffer, "Supermodel %s could not be found!!\n", sSuperModel);
+    }
+    if (pSuperModel == g_ModelParsingFlags.m_pModel)
+    {
+        pSuperModel = NULL;
+    }
+    g_ModelParsingFlags.m_pModel->m_pSupermodel = pSuperModel;
+    if (lastsupermodelname)
+    {
+        strcpy(lastsupermodelname, sSuperModel);
+    }
+    if (g_ModelParsingFlags.m_pModel->m_pSupermodel)
+    {
+        g_ModelParsingFlags.m_pModel->m_pSupermodel->AddRef((Gob*)g_ModelParsingFlags.m_pModel);
+    }
+    return "done";
+}
+
+char* setskinstump(char* sArguments)
+{
+    char sModel[64];
+
+    sscanf(sArguments, "%s%s%s%s", sModel, g_ModelParsingFlags.m_sSkinStumpModel,
+           g_ModelParsingFlags.m_sSkinStumpNode, g_ModelParsingFlags.m_sSkinStumpAttachNode);
+    return "done";
+}
+
+char* setanimationscale(char* sArguments)
+{
+    float fScale = 1.0f;
+
+    sscanf(sArguments, "%f", &fScale);
+    g_ModelParsingFlags.m_pModel->m_fAnimationScale = fScale;
+    return "done";
 }
 
 // PC 0x005BFF70
