@@ -12,6 +12,7 @@
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "cplayercreature.h"
+#include "cflashinggem.h"
 
 #define STRREF_HELP_DONE            130068
 
