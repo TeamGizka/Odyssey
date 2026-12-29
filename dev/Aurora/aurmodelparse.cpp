@@ -1362,10 +1362,22 @@ void MdlNodeDanglyBone::InternalParseField(char* sField)
     MdlNode::InternalParseField(sField);
 }
 
+void MdlNodeDanglyBone::InternalParseControl(char* sField, List<GenericController>& lstControllers,
+    TightList<unsigned short>& lstControllerKeys, TightList<float>& lstControllerData)
+{
+    MdlNode::InternalParseControl(sField, lstControllers, lstControllerKeys, lstControllerData);
+}
+
 // PC 0x005B8950
 void MdlNodeCamera::InternalParseField(char* szField)
 {
     MdlNode::InternalParseField(szField);
+}
+
+void MdlNodeCamera::InternalParseControl(char* sField, List<GenericController>& lstControllers,
+    TightList<unsigned short>& lstControllerKeys, TightList<float>& lstControllerData)
+{
+    MdlNode::InternalParseControl(sField, lstControllers, lstControllerKeys, lstControllerData);
 }
 void MdlNodeTrigger::InternalParseField(char* szField)
 {
@@ -1553,6 +1565,12 @@ void MdlNodeWeaponTrail::InternalParseField(char* sField)
         EnableSplines(true);
     MdlNodeTriMesh::InternalParseField(sField);
 }
+
+void MdlNodeWeaponTrail::InternalParseControl(char* sField, List<GenericController>& lstControllers,
+    TightList<unsigned short>& lstControllerKeys, TightList<float>& lstControllerData)
+{
+    MdlNodeTriMesh::InternalParseControl(sField, lstControllers, lstControllerKeys, lstControllerData);
+}
 // PC 0x005BFCD0
 void MdlNodeCloth::InternalParseField(char* sField)
 {
@@ -1579,6 +1597,12 @@ void MdlNodeCloth::InternalParseField(char* sField)
     }
     MdlNodeTriMesh::InternalParseField(sField);
 }
+
+void MdlNodeCloth::InternalParseControl(char* sField, List<GenericController>& lstControllers,
+    TightList<unsigned short>& lstControllerKeys, TightList<float>& lstControllerData)
+{
+    MdlNodeTriMesh::InternalParseControl(sField, lstControllers, lstControllerKeys, lstControllerData);
+}
 // PC 0x005BFE70
 void MdlNodeSkin::InternalParseField(char* sField)
 {
@@ -1590,6 +1614,12 @@ void MdlNodeSkin::InternalParseField(char* sField)
             Parse<int>(sField + 19, m_lstBoneConstantIndices);
     }
     MdlNodeTriMesh::InternalParseField(sField);
+}
+
+void MdlNodeSkin::InternalParseControl(char* sField, List<GenericController>& lstControllers,
+    TightList<unsigned short>& lstControllerKeys, TightList<float>& lstControllerData)
+{
+    MdlNodeTriMesh::InternalParseControl(sField, lstControllers, lstControllerKeys, lstControllerData);
 }
 
 // PC 0x005B8960
@@ -1615,6 +1645,12 @@ void MdlNodeReference::InternalParseField(char* sField)
     MdlNode::InternalParseField(sField);
 }
 
+void MdlNodeReference::InternalParseControl(char* sField, List<GenericController>& lstControllers,
+    TightList<unsigned short>& lstControllerKeys, TightList<float>& lstControllerData)
+{
+    MdlNode::InternalParseControl(sField, lstControllers, lstControllerKeys, lstControllerData);
+}
+
 // PC 0x005BFEF0
 void MdlNodeAABB::InternalParseField(char* sField)
 {
@@ -1626,6 +1662,12 @@ void MdlNodeAABB::InternalParseField(char* sField)
     if (stricmp("puddlefaces", firstword(sField)) == 0)
         Parse<float>(sField + 11, m_lPuddleFaces);
     MdlNodeTriMesh::InternalParseField(sField);
+}
+
+void MdlNodeAABB::InternalParseControl(char* sField, List<GenericController>& lstControllers,
+    TightList<unsigned short>& lstControllerKeys, TightList<float>& lstControllerData)
+{
+    MdlNodeTriMesh::InternalParseControl(sField, lstControllers, lstControllerKeys, lstControllerData);
 }
 
 // PC 0x005BDDD0
@@ -1891,6 +1933,18 @@ void Animation::InternalParseField(char* sField)
     if (stricmp("sensitive", firstword(sField)) == 0)
         Parse(sField + 9, m_bSensitive);
     return MaxTree::InternalParseField(sField);
+}
+
+void TransitionSnap_PostProcess::ParseField(char* sField)
+{
+    if (stricmp("position", firstword(sField)) == 0)
+        Parse(sField + 8, m_vPosition);
+    if (stricmp("orientation", firstword(sField)) == 0)
+        Parse(sField + 11, m_qOrientation);
+    if (stricmp("child", firstword(sField)) == 0)
+        Parse(sField + 5, m_sFirstNode);
+    if (stricmp("parent", firstword(sField)) == 0)
+        Parse(sField + 6, m_sSecondNode);
 }
 
 // PC 0x005B7DB0
