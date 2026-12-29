@@ -1904,6 +1904,12 @@ void PartCloth::MoveToWorldSpace(Vector& vPosition, Quaternion& qOrientation)
     }
 }
 
+void Bone::SetData(Part* pPart, int nIndex)
+{
+    m_pPart = pPart;
+    m_nIndex = nIndex;
+}
+
 // PC 0x005B2650
 PartSkin::~PartSkin()
 {

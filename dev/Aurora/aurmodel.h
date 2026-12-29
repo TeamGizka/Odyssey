@@ -1070,6 +1070,15 @@ public:
     float m_fTextureAngle;
 };
 
+class Bone
+{
+public:
+    void SetData(Part* pPart, int nIndex);
+
+    Part* m_pPart;
+    int m_nIndex;
+};
+
 class PartSkin : public PartTriMesh
 {
 public:
