@@ -514,6 +514,16 @@ void CTargetingSystem::SetBackgroundCombatTarget(CObjectId oidTarget)
     m_pCreature->ReorientToCombatTarget(NULL, TRUE, FALSE);
 }
 
+void CTargetingSystem::SetIsPlayerTarget(BOOL bIsPlayerTarget)
+{
+    if (bIsPlayerTarget)
+    {
+        CheckForChangesInStatus();
+        m_nReserved20 = 0;
+    }
+    m_nReserved12 = bIsPlayerTarget;
+}
+
 // PC 0x0046F370
 CObjectId CTargetingSystem::GetBackgroundCombatTarget()
 {
@@ -787,6 +797,17 @@ BOOL CTargetingSystem::HasLockedPlayer()
     return FALSE;
 }
 
+BOOL CTargetingSystem::IsCombatAlly(const CObjectId& oidTarget, int bCheckArea)
+{
+    CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
+    if (pTarget)
+    {
+        int nValidity = GetCombatTargetValidity(pTarget, bCheckArea);
+        return nValidity == TARGET_VALIDITY_FRIENDLY || nValidity == TARGET_VALIDITY_NEUTRAL;
+    }
+    return FALSE;
+}
+
 // PC 0x0046F5B0
 void CTargetingSystem::VerifyTargetClass(int bClearTarget)
 {
@@ -811,6 +832,11 @@ void CTargetingSystem::VerifyTargetClass(int bClearTarget)
         }
         break;
     }
+}
+
+BOOL CTargetingSystem::HasLockedTarget()
+{
+    return m_oidLastTarget != CObjectId::INVALID_OID;
 }
 
 // PC 0x0046FCC0
