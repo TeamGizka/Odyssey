@@ -1,6 +1,5 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  xbinput.cpp
-//
 //  The input devices of the game.
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -10,6 +9,7 @@
 #include "../Math3D/math3d.h"
 #include "../Warriors/cappbase.h"
 #include "../Warriors/cgameoptions.h"
+#include "../Warriors/cinputtypemanager.h"
 
 BOOL CALLBACK cbCtrlAxisSetup(LPCDIDEVICEOBJECTINSTANCE pObject, LPVOID pContext);
 
@@ -23,88 +23,6 @@ extern bool g_PrevJadeTimeout;
 int g_MouseWheelGranularity = 1;
 static int s_bFirstInput = 1;
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -513,6 +431,88 @@ CXbInput::~CXbInput()
         m_pDirectInput->Release();
         m_pDirectInput = NULL;
     }
+}
+
+void CXbInput::MapControl(int nInputClass, int nControl, int nAction, int nMode)
+{
+    switch (nInputClass)
+    {
+        case INPUT_CLASS_GAME:
+            m_cCombatInput.MapControl(nControl, nAction, nMode);
+            break;
+        case INPUT_CLASS_GUI:
+            m_cGUIInput.MapControl(nControl, nAction, nMode);
+            break;
+        case INPUT_CLASS_MINIGAME:
+            m_cMinigameInput.MapControl(nControl, nAction, nMode);
+            break;
+        case INPUT_CLASS_RESERVED3:
+            m_cMovieInput.MapControl(nControl, nAction, nMode);
+            break;
+        case INPUT_CLASS_NONE:
+            m_cPCInput.MapControl(nControl, nAction, nMode);
+            break;
+    }
+}
+
+int CXbInput::GetMappedControl(int nInputClass, int nAction)
+{
+    int nControl = -1;
+    switch (nInputClass)
+    {
+        case INPUT_CLASS_GAME:
+            nControl = m_cCombatInput.GetMappedControl(nAction);
+            break;
+        case INPUT_CLASS_GUI:
+            nControl = m_cGUIInput.GetMappedControl(nAction);
+            break;
+        case INPUT_CLASS_MINIGAME:
+            nControl = m_cMinigameInput.GetMappedControl(nAction);
+            break;
+        case INPUT_CLASS_RESERVED3:
+            nControl = m_cMovieInput.GetMappedControl(nAction);
+            break;
+        case INPUT_CLASS_NONE:
+            nControl = m_cPCInput.GetMappedControl(nAction);
+            break;
+        case INPUT_CLASS_RESERVED6:
+            nControl = m_cPlaceableInput.GetMappedControl(nAction);
+            break;
+    }
+    return nControl;
+}
+
+int CXbInput::GetMappedAction(int nInputClass, int nControl)
+{
+    int nAction = -1;
+    switch (nInputClass)
+    {
+        case INPUT_CLASS_GAME:
+            if (nControl >= 0 && nControl < NUM_CONTROLS)
+                nAction = m_cCombatInput.m_anActions[nControl];
+            break;
+        case INPUT_CLASS_GUI:
+            if (nControl >= 0 && nControl < NUM_CONTROLS)
+                nAction = m_cGUIInput.m_anActions[nControl];
+            break;
+        case INPUT_CLASS_MINIGAME:
+            if (nControl >= 0 && nControl < NUM_CONTROLS)
+                nAction = m_cMinigameInput.m_anActions[nControl];
+            break;
+        case INPUT_CLASS_RESERVED3:
+            if (nControl >= 0 && nControl < NUM_CONTROLS)
+                nAction = m_cMovieInput.m_anActions[nControl];
+            break;
+        case INPUT_CLASS_NONE:
+            if (nControl >= 0 && nControl < NUM_CONTROLS)
+                nAction = m_cPCInput.m_anActions[nControl];
+            break;
+        case INPUT_CLASS_RESERVED6:
+            if (nControl >= 0 && nControl < NUM_CONTROLS)
+                nAction = m_cPlaceableInput.m_anActions[nControl];
+            break;
+    }
+    return nAction;
 }
 
 // PC 0x00665BF0
@@ -1130,9 +1130,19 @@ int CXbInput::UpdateGamepads()
     return m_nNumGamepads > 0 && m_anActiveGamepads[0] != -1 && m_aGamepads[m_anActiveGamepads[0]].m_pKeyboard != NULL;
 }
 
+BOOL CXbInput::IsApproved(unsigned char nControllerType)
+{
+    return TRUE;
+}
+
 unsigned char CXbInput::GetControllerType(int nGamepad)
 {
     return 0;
+}
+
+BOOL CXbInput::HasMUs(int nGamepad)
+{
+    return FALSE;
 }
 
 // PC 0x00666760
@@ -1156,4 +1166,9 @@ int CXbInput::SetRumble(unsigned char nMotor, float fMagnitude, unsigned long nD
         }
     }
     return bResult;
+}
+
+BOOL CXbInput::GetXBLInputState(int nGamepad, _XINPUT_STATE* pState)
+{
+    return TRUE;
 }

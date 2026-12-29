@@ -183,7 +183,7 @@ public:
 
     int GetMappedControl(int nAction)
     {
-        for (int i = 0; i < NUM_CONTROLS; i++)
+        for (int i = 0; i < NUM_ACTIONS; i++)
         {
             if (m_anActions[i] == nAction)
                 return i;
