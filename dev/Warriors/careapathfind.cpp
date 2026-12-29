@@ -68,10 +68,10 @@ Vector CArea::ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, f
         float fAngle = nDirection * AREA_AWAY_ANGLE_STEP;
         Vector vRotated((float)(cos(fAngle) * vDirection.m_fX + sin(fAngle) * vDirection.m_fY), (float)(cos(fAngle) * vDirection.m_fY - sin(fAngle) * vDirection.m_fX), 0.0f);
 
-        Vector vCandidate = vStart + vRotated * fRange;
+        Vector vCandidate = vStart + fRange * vRotated;
 
         if (magnitude(vAwayFrom - vCandidate) < fRange)
-            vCandidate = vCandidate + vRotated * fRange;
+            vCandidate = vCandidate + fRange * vRotated;
 
         int nCell = pGrid->GetCellAtPoint(vCandidate.m_fX, vCandidate.m_fY, FALSE);
         if (nCell == -1 || pGrid->m_pCosts[nCell] == PATH_COST_INVALID || pGrid->m_pCosts[nCell] == PATH_COST_BLOCKED ||
@@ -86,7 +86,7 @@ Vector CArea::ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, f
                 {
                     break;
                 }
-                vCandidate = vStart + (vRotated * fRange) * fFraction;
+                vCandidate = vStart + (fRange * vRotated) * fFraction;
                 nCell = pGrid->GetCellAtPoint(vCandidate.m_fX, vCandidate.m_fY, FALSE);
                 if (nCell != -1 && pGrid->m_pCosts[nCell] != PATH_COST_INVALID && pGrid->m_pCosts[nCell] != PATH_COST_BLOCKED)
                 {
@@ -367,7 +367,7 @@ BOOL CArea::InSubAreas(Vector vPosition, CExoArrayList<CObjectId>* plSubAreas, i
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     BOOL bInSubArea = FALSE;
-    unsigned int nArea = pCampaign->m_oidActiveArea.GetIndex();
+    unsigned int nArea = pCampaign->GetActiveAreaIndex();
     for (unsigned int i = 0; i < pCampaign->GetTotalListSize(nArea, OBJECT_TYPE_TRIGGER); i++)
     {
         CTrigger* pTrigger = (CTrigger*)pCampaign->GetTotalGameObject(nArea, OBJECT_TYPE_TRIGGER, i);
@@ -430,7 +430,7 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
     else
     {
         fRadius = pCreature->GetPersonalSpace();
-        if (pCreature->GetStatus(STATUS_STUNNED) || pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+        if (pCreature->GetIsStunnedOrKnockedDown())
             return TRUE;
         if (pCreature->GetStatusFlag(STATUS_EVASION) != 2 && pCreature->GetStatus(STATUS_EVASION) && pCreature->GetCombatState())
             return TRUE;
@@ -450,8 +450,8 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
     CCreature* pOther = (CCreature*)GetFirstObject(OBJECT_TYPE_CREATURE, nIterator);
     while (pOther)
     {
-        if (oidIgnore == pOther->GetId() || pOther->GetStatus(STATUS_STUNNED) || pOther->GetStatus(STATUS_KNOCKED_DOWN) ||
-            !pOther->IsActive() || (pOther->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_NO_COLLIDE)))
+        if (oidIgnore == pOther->GetId() || pOther->GetIsStunnedOrKnockedDown() ||
+            !pOther->IsActive() || pOther->GetBit(GAMEOBJECT_BIT_NO_COLLIDE))
         {
             pOther = (CCreature*)GetNextObject(OBJECT_TYPE_CREATURE, nIterator);
             continue;
@@ -556,7 +556,7 @@ BOOL CArea::NoTriggersOnLine(const Vector& vStart, const Vector& vEnd, CObjectId
 {
     BOOL bClear = TRUE;
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    unsigned int nArea = pCampaign->m_oidActiveArea.GetIndex();
+    unsigned int nArea = pCampaign->GetActiveAreaIndex();
     float fMinX = min(vStart.m_fX, vEnd.m_fX) - AREA_LINE_BOX_MARGIN;
     float fMaxX = max(vStart.m_fX, vEnd.m_fX) + AREA_LINE_BOX_MARGIN;
     float fMinY = min(vStart.m_fY, vEnd.m_fY) - AREA_LINE_BOX_MARGIN;
@@ -595,7 +595,7 @@ BOOL CArea::IntersectSubAreas(Vector vStart, Vector vEnd, CExoArrayList<CObjectI
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     BOOL bIntersect = FALSE;
-    unsigned int nArea = pCampaign->m_oidActiveArea.GetIndex();
+    unsigned int nArea = pCampaign->GetActiveAreaIndex();
     float fMinX = min(vStart.m_fX, vEnd.m_fX) - AREA_LINE_BOX_MARGIN;
     float fMaxX = max(vStart.m_fX, vEnd.m_fX) + AREA_LINE_BOX_MARGIN;
     float fMinY = min(vStart.m_fY, vEnd.m_fY) - AREA_LINE_BOX_MARGIN;
@@ -662,7 +662,7 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
     if (oidIgnore != CObjectId::INVALID_OID)
     {
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidIgnore);
-        if (pObject == NULL || !pObject->AsCCreature() || (pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_NO_COLLIDE)) || bTestOnly ||
+        if (pObject == NULL || !pObject->AsCCreature() || pObject->GetBit(GAMEOBJECT_BIT_NO_COLLIDE) || bTestOnly ||
             (pObject->AsCCreature()->GetStatusFlag(STATUS_EVASION) != 2 && pObject->AsCCreature()->GetStatus(STATUS_EVASION) &&
              pObject->AsCCreature()->GetCombatState()))
         {
