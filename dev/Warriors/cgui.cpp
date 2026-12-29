@@ -2536,13 +2536,13 @@ void CGuiMouseInfo::HideMouseCursor()
 }
 
 CGuiObject* CGuiMouseInfo::g_pMouseCapture;
+int g_ltiKeyDown = 0;
 
 const unsigned char CGuiPanel::LEAVE_ME_ALONE = 0;
 const unsigned char CGuiPanel::REMOVE_ME = 1;
 const unsigned char CGuiPanel::DELETE_ME = 2;
 const unsigned char CGuiManager::MARGIN_NTSC_VERTICAL = 36;
 const unsigned char CGuiManager::MARGIN_NTSC_HORIZONTAL = 48;
-
 CExoString CGuiManager::FULLSCREEN_BGS[GUI_FULLSCREEN_BG_COUNT] =
 {
     "800x600back",

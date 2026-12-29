@@ -27,6 +27,7 @@ int countprunedanimnodes = 0;
 int aabbhaveinterleaveddata = 0;
 
 // Post-processing orders faces for the vertex cache and tries a strip.
+int pruneanimations = 1;
 bool g_bTrimeshPerformancePostProcess = true;
 
 // The vertex cache simulated when the faces of a mesh are ordered.
@@ -56,7 +57,6 @@ struct ShadowEdge
                (m_nVertex1 == other.m_nVertex2 && m_nVertex2 == other.m_nVertex1);
     }
 };
-
 // How a simulated vertex cache replaces its entries.
 enum CacheType
 {

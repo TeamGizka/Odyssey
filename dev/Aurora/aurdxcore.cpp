@@ -88,62 +88,62 @@ int D3DRender::cm_bEnablePausePlane = 0;
 int lookUp = 0;
 bool D3DRender::cm_bEnabledVertexProgram = false;
 int D3DRender::cm_bProgramLoaded = 0;
-IDirect3DPixelShader9* g_pPassv0Shader = 0;
-IDirect3DPixelShader9* g_pPassv1Shader = 0;
-IDirect3DPixelShader9* g_pPasst0Shader = 0;
-IDirect3DPixelShader9* g_pPasst1Shader = 0;
-IDirect3DPixelShader9* g_pPasst2Shader = 0;
-IDirect3DPixelShader9* g_pPasst3Shader = 0;
-IDirect3DPixelShader9* g_pPass0coordShader = 0;
-IDirect3DPixelShader9* g_pPass1coordShader = 0;
-IDirect3DPixelShader9* g_pPass2coordShader = 0;
-IDirect3DPixelShader9* g_pPass3coordShader = 0;
-IDirect3DPixelShader9* g_pDecalAlpha4Shader = 0;
-IDirect3DPixelShader9* g_pDecalShader = 0;
-IDirect3DPixelShader9* g_pTintedDecalShader = 0;
-IDirect3DPixelShader9* g_pTintedDecalAlphaTexShader = 0;
-IDirect3DPixelShader9* g_pDecalRimLightTintMaskShader = 0;
-IDirect3DPixelShader9* g_pDecal4Shader = 0;
-IDirect3DPixelShader9* g_pDecal3Shader = 0;
-IDirect3DPixelShader9* g_pFogShader = 0;
-IDirect3DPixelShader9* g_pEnvShader = 0;
-IDirect3DPixelShader9* g_pLightMapShader = 0;
-IDirect3DPixelShader9* g_pDecalColorShader = 0;
-IDirect3DPixelShader9* g_pDecalRimLightShader = 0;
-IDirect3DPixelShader9* g_pLightMapOnlyShader = 0;
-IDirect3DPixelShader9* g_pColorOnlyShader = 0;
-IDirect3DPixelShader9* g_pBumpyShinyShader = 0;
-IDirect3DPixelShader9* g_pBumpShinyUnlitShader = 0;
-IDirect3DPixelShader9* g_pBumpyShinyOceanShader = 0;
-IDirect3DPixelShader9* g_pPerPixelFlareShader = 0;
-IDirect3DPixelShader9* g_pFilmNoiseShader = 0;
-IDirect3DPixelShader9* g_pAccumulationShader = 0;
-IDirect3DPixelShader9* g_pSaturationShader = 0;
-IDirect3DPixelShader9* g_pSingleSaturationShader = 0;
-IDirect3DPixelShader9* g_pOverbrightenShader = 0;
-IDirect3DPixelShader9* g_pBlurShader = 0;
-IDirect3DPixelShader9* g_pShockDistortionShader = 0;
-IDirect3DPixelShader9* g_pOverlayLMShader = 0;
-IDirect3DPixelShader9* g_pOverlayColorShader = 0;
-IDirect3DPixelShader9* g_pRimLightShader = 0;
-IDirect3DPixelShader9* g_pFabricShader = 0;
-IDirect3DPixelShader9* g_pFabricLightShader = 0;
-IDirect3DPixelShader9* g_pFabricColorShader = 0;
-IDirect3DPixelShader9* g_pBumpedDecalShader = 0;
-IDirect3DPixelShader9* g_pBumpedIrradianceShader = 0;
-IDirect3DPixelShader9* g_pBumpedDecalOnlyShader = 0;
-IDirect3DPixelShader9* g_pIrradianceSphereMapShader = 0;
-IDirect3DPixelShader9* g_pIrradianceVertexAlphaShader = 0;
-IDirect3DPixelShader9* g_pIrradianceSphereMapLightShader = 0;
-IDirect3DPixelShader9* g_pIrradianceSphereMapColorShader = 0;
-IDirect3DPixelShader9* g_pGlazeDecalRimLightShader = 0;
-IDirect3DPixelShader9* g_pGlazeLightmapDecalShader = 0;
-IDirect3DPixelShader9* g_pFresnelLightShader = 0;
-IDirect3DPixelShader9* g_pGlazeColorDecalShader = 0;
-IDirect3DPixelShader9* g_pFresnelColorShader = 0;
-IDirect3DPixelShader9* g_pFullScreenShadowShader = 0;
-IDirect3DPixelShader9* g_pDepthOfFieldShader64Shader = 0;
-IDirect3DPixelShader9* g_pDepthOfFieldShader256Shader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hPassv0PixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hPassv1PixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hPasst0PixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hPasst1PixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hPasst2PixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hPasst3PixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hPasst0coordPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hPasst1coordPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hPasst2coordPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hPasst3coordPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_h4DecalAlphaPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hDecalPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hTintedDecalPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hTintedDecalAlphaTexPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hDecalRimLightTintMaskPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_h4DecalPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_h3DecalPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hFogPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hEnvPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hLightMapPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hDecalColorPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hDecalRimLightPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hLightMapOnlyPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hColorOnlyPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hBumpyShinyPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hBumpyShinyUnlitPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hBumpyShinyOceanPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hPerPixelFlareShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hFilmNoiseShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hAccumulationShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hSaturationShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hSingleSaturationShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hOverbrightenShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hBlurShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hShockDistortionShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hOverlayLMPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hOverlayColorPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hRimLightOnlyPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hFabricPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hFabricLightPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hFabricColorPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hBumpedDecalShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hBumpedIrradianceShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hBumpedDecalOnlyShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hIrradianceSphereMapShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hIrradianceVertexAlphaShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hIrradianceSphereMapLightShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hIrradianceSphereMapColorShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hGlazeDecalRimlightShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hGlazeLightmapDecalShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hFresnelLightPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hGlazeColorDecalShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hFresnelColorPixelShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hFullScreenShadowShader = 0;
+IDirect3DPixelShader9* D3DRender::cm_hDepthOfField64 = 0;
+IDirect3DPixelShader9* D3DRender::cm_hDepthOfField256 = 0;
 bool D3DRender::m_bSpeedBlurEnabled = false;
 bool D3DRender::m_bSaturationEnabled = false;
 bool D3DRender::m_bScanNoiseEnabled = false;
@@ -154,7 +154,7 @@ unsigned long D3DRender::cm_pfClearColor = 0;
 unsigned long D3DRender::cm_dwClearStencil = 0;
 IDirect3DBaseTexture9* D3DRender::cm_pCurrentProcessingTexture = 0;
 unsigned int D3DRender::cm_uiCurrentStage = 0;
-TextureInfo* D3DRender::cm_pCurrentTextureInfo = 0;
+TextureInfo* D3DRender::cm_pCurrentProcessingTextureInfo = 0;
 unsigned int D3DRender::cm_nCurrentProcessingTextureIndex = 0;
 unsigned short D3DRender::cm_nRenderBits = 0;
 int totalvertexpool = 0;
@@ -188,78 +188,78 @@ int D3DRender::cm_nXFontBlockHeight = 0;
 bool bInD3dScene = false;
 float D3DRender::cm_fGamma = 1.0f;
 float D3DRender::cm_fBrightenFadeTime = 1.0f;
-DWORD D3DRender::cm_nPrevStencilFail = D3DSTENCILOP_KEEP;
-DWORD D3DRender::cm_nPrevStencilZFail = D3DSTENCILOP_KEEP;
-DWORD D3DRender::cm_nPrevStencilPass = D3DSTENCILOP_KEEP;
+DWORD D3DRender::cm_eStencilFailState = D3DSTENCILOP_KEEP;
+DWORD D3DRender::cm_eStencilZFailState = D3DSTENCILOP_KEEP;
+DWORD D3DRender::cm_eStencilPassState = D3DSTENCILOP_KEEP;
 int D3DRender::cm_nLastUsedVertexBuffer = -1;
 unsigned int D3DRender::m_nQuadIndexToken = D3DRender::INVALID_POOL;
-int g_nInverseBrightenTolerance = 2;
-float D3DRender::cm_fViewPortScaleX = 1.0f;
-float D3DRender::cm_fViewPortScaleY = 1.0f;
+int brightenmaxerror = 2;
+float D3DRender::cm_fViewPortXShift = 1.0f;
+float D3DRender::cm_fViewPortYShift = 1.0f;
 // The pixel shader files, each with the version for shader model 1.1 cards
 PixelShaderLoad D3DRender::PSLoad[NUM_PIXEL_SHADER_FILES] =
 {
-    { "shaderpc\\Passv0.pso", "shaderpc\\Passv0.pso", &g_pPassv0Shader },
-    { "shaderpc\\Passv1.pso", "shaderpc\\Passv1.pso", &g_pPassv1Shader },
-    { "shaderpc\\Passt0.pso", "shaderpc\\Passt0.pso", &g_pPasst0Shader },
-    { "shaderpc\\Passt1.pso", "shaderpc\\Passt1.pso", &g_pPasst1Shader },
-    { "shaderpc\\Passt2.pso", "shaderpc\\Passt2.pso", &g_pPasst2Shader },
-    { "shaderpc\\Passt3.pso", "shaderpc\\Passt3.pso", &g_pPasst3Shader },
-    { "shaderpc\\Pass0coord.pso", "shaderpc\\Pass0coord.pso", &g_pPass0coordShader },
-    { "shaderpc\\Pass1coord.pso", "shaderpc\\Pass1coord.pso", &g_pPass1coordShader },
-    { "shaderpc\\Pass2coord.pso", "shaderpc\\Pass2coord.pso", &g_pPass2coordShader },
-    { "shaderpc\\Pass3coord.pso", "shaderpc\\Pass3coord.pso", &g_pPass3coordShader },
-    { "shaderpc\\Decal.pso", "shaderpc\\Decal.pso", &g_pDecalShader },
-    { "shaderpc\\TintedDecal.pso", "shaderpc\\TintedDecal.pso", &g_pTintedDecalShader },
-    { "shaderpc\\TintedDecalAlphaTex.pso", "shaderpc\\TintedDecalAlphaTex.pso", &g_pTintedDecalAlphaTexShader },
-    { "shaderpc\\DecalRimLightTintMask.pso", "shaderpc\\DecalRimLightTintMask.pso", &g_pDecalRimLightTintMaskShader },
-    { "shaderpc\\DecalAlpha4.pso", "shaderpc\\DecalAlpha4.pso", &g_pDecalAlpha4Shader },
-    { "shaderpc\\Decal4.pso", "shaderpc\\Decal4.pso", &g_pDecal4Shader },
-    { "shaderpc\\Decal3.pso", "shaderpc\\Decal3.pso", &g_pDecal3Shader },
-    { "shaderpc\\Fog.pso", "shaderpc\\Fog.pso", &g_pFogShader },
-    { "shaderpc\\Env.pso", "shaderpc\\Env.pso", &g_pEnvShader },
-    { "shaderpc\\BumpedDecal.pso", "shaderpc\\BumpedDecal1_1.pso", &g_pBumpedDecalShader },
-    { "shaderpc\\BumpedIrradiance.pso", "shaderpc\\BumpedIrradiance.pso", &g_pBumpedIrradianceShader },
-    { "shaderpc\\BumpedDecalOnly.pso", "shaderpc\\BumpedDecalOnly.pso", &g_pBumpedDecalOnlyShader },
-    { "shaderpc\\IrradianceSphereMap.pso", "shaderpc\\IrradianceSphereMap1_1.pso", &g_pIrradianceSphereMapShader },
-    { "shaderpc\\IrradianceVertexAlpha.pso", "shaderpc\\IrradianceVertexAlpha1_1.pso", &g_pIrradianceVertexAlphaShader },
-    { "shaderpc\\IrradianceSphereMapLight.pso", "shaderpc\\IrradianceSphereMapLight1_1.pso", &g_pIrradianceSphereMapLightShader },
-    { "shaderpc\\IrradianceSphereMapColor.pso", "shaderpc\\IrradianceSphereMapColor1_1.pso", &g_pIrradianceSphereMapColorShader },
-    { "shaderpc\\GlazeDecalRimLight.pso", "shaderpc\\GlazeDecalRimLight.pso", &g_pGlazeDecalRimLightShader },
-    { "shaderpc\\GlazeLightmapDecal.pso", "shaderpc\\GlazeLightmapDecal.pso", &g_pGlazeLightmapDecalShader },
-    { "shaderpc\\GlazeColorDecal.pso", "shaderpc\\GlazeColorDecal.pso", &g_pGlazeColorDecalShader },
-    { "shaderpc\\LightMap.pso", "shaderpc\\LightMap.pso", &g_pLightMapShader },
-    { "shaderpc\\DecalColor.pso", "shaderpc\\DecalColor.pso", &g_pDecalColorShader },
-    { "shaderpc\\DecalRimLight.pso", "shaderpc\\DecalRimLight.pso", &g_pDecalRimLightShader },
-    { "shaderpc\\LightMapOnly.pso", "shaderpc\\LightMapOnly.pso", &g_pLightMapOnlyShader },
-    { "shaderpc\\ColorOnly.pso", "shaderpc\\ColorOnly.pso", &g_pColorOnlyShader },
-    { "shaderpc\\BumpyShiny.pso", "shaderpc\\BumpyShiny.pso", &g_pBumpyShinyShader },
-    { "shaderpc\\BumpShinyUnlit.pso", "shaderpc\\BumpShinyUnlit.pso", &g_pBumpShinyUnlitShader },
-    { "shaderpc\\BumpyShinyOcean.pso", "shaderpc\\BumpyShinyOcean.pso", &g_pBumpyShinyOceanShader },
-    { "shaderpc\\PerPixelFlare.pso", "shaderpc\\PerPixelFlare.pso", &g_pPerPixelFlareShader },
-    { "shaderpc\\FilmNoise.pso", "shaderpc\\FilmNoise.pso", &g_pFilmNoiseShader },
-    { "shaderpc\\Accumulation.pso", "shaderpc\\Accumulation.pso", &g_pAccumulationShader },
-    { "shaderpc\\ShockDistortion.pso", "shaderpc\\ShockDistortion.pso", &g_pShockDistortionShader },
-    { "shaderpc\\Saturation.pso", "shaderpc\\Saturation1_1.pso", &g_pSaturationShader },
-    { "shaderpc\\SingleSaturation.pso", "shaderpc\\SingleSaturation.pso", &g_pSingleSaturationShader },
-    { "shaderpc\\Overbrighten.pso", "shaderpc\\Overbrighten.pso", &g_pOverbrightenShader },
-    { "shaderpc\\Blur.pso", "shaderpc\\Blur.pso", &g_pBlurShader },
-    { "shaderpc\\OverlayLM.pso", "shaderpc\\OverlayLM.pso", &g_pOverlayLMShader },
-    { "shaderpc\\OverlayColor.pso", "shaderpc\\OverlayColor.pso", &g_pOverlayColorShader },
-    { "shaderpc\\RimLight.pso", "shaderpc\\RimLight.pso", &g_pRimLightShader },
-    { "shaderpc\\Fabric.pso", "shaderpc\\Fabric.pso", &g_pFabricShader },
-    { "shaderpc\\FabricLight.pso", "shaderpc\\FabricLight.pso", &g_pFabricLightShader },
-    { "shaderpc\\FabricColor.pso", "shaderpc\\FabricColor.pso", &g_pFabricColorShader },
-    { "shaderpc\\FresnelLight.pso", "shaderpc\\FresnelLight.pso", &g_pFresnelLightShader },
-    { "shaderpc\\FresnelColor.pso", "shaderpc\\FresnelColor.pso", &g_pFresnelColorShader },
-    { "shaderpc\\FullScreenShadow.pso", "shaderpc\\FullScreenShadow.pso", &g_pFullScreenShadowShader },
-    { "shaderpc\\DepthOfFieldShader64.pso", "shaderpc\\DepthOfFieldShader64.pso", &g_pDepthOfFieldShader64Shader },
-    { "shaderpc\\DepthOfFieldShader256.pso", "shaderpc\\DepthOfFieldShader256.pso", &g_pDepthOfFieldShader256Shader }
+    { "shaderpc\\Passv0.pso", "shaderpc\\Passv0.pso", &D3DRender::cm_hPassv0PixelShader },
+    { "shaderpc\\Passv1.pso", "shaderpc\\Passv1.pso", &D3DRender::cm_hPassv1PixelShader },
+    { "shaderpc\\Passt0.pso", "shaderpc\\Passt0.pso", &D3DRender::cm_hPasst0PixelShader },
+    { "shaderpc\\Passt1.pso", "shaderpc\\Passt1.pso", &D3DRender::cm_hPasst1PixelShader },
+    { "shaderpc\\Passt2.pso", "shaderpc\\Passt2.pso", &D3DRender::cm_hPasst2PixelShader },
+    { "shaderpc\\Passt3.pso", "shaderpc\\Passt3.pso", &D3DRender::cm_hPasst3PixelShader },
+    { "shaderpc\\Pass0coord.pso", "shaderpc\\Pass0coord.pso", &D3DRender::cm_hPasst0coordPixelShader },
+    { "shaderpc\\Pass1coord.pso", "shaderpc\\Pass1coord.pso", &D3DRender::cm_hPasst1coordPixelShader },
+    { "shaderpc\\Pass2coord.pso", "shaderpc\\Pass2coord.pso", &D3DRender::cm_hPasst2coordPixelShader },
+    { "shaderpc\\Pass3coord.pso", "shaderpc\\Pass3coord.pso", &D3DRender::cm_hPasst3coordPixelShader },
+    { "shaderpc\\Decal.pso", "shaderpc\\Decal.pso", &D3DRender::cm_hDecalPixelShader },
+    { "shaderpc\\TintedDecal.pso", "shaderpc\\TintedDecal.pso", &D3DRender::cm_hTintedDecalPixelShader },
+    { "shaderpc\\TintedDecalAlphaTex.pso", "shaderpc\\TintedDecalAlphaTex.pso", &D3DRender::cm_hTintedDecalAlphaTexPixelShader },
+    { "shaderpc\\DecalRimLightTintMask.pso", "shaderpc\\DecalRimLightTintMask.pso", &D3DRender::cm_hDecalRimLightTintMaskPixelShader },
+    { "shaderpc\\DecalAlpha4.pso", "shaderpc\\DecalAlpha4.pso", &D3DRender::cm_h4DecalAlphaPixelShader },
+    { "shaderpc\\Decal4.pso", "shaderpc\\Decal4.pso", &D3DRender::cm_h4DecalPixelShader },
+    { "shaderpc\\Decal3.pso", "shaderpc\\Decal3.pso", &D3DRender::cm_h3DecalPixelShader },
+    { "shaderpc\\Fog.pso", "shaderpc\\Fog.pso", &D3DRender::cm_hFogPixelShader },
+    { "shaderpc\\Env.pso", "shaderpc\\Env.pso", &D3DRender::cm_hEnvPixelShader },
+    { "shaderpc\\BumpedDecal.pso", "shaderpc\\BumpedDecal1_1.pso", &D3DRender::cm_hBumpedDecalShader },
+    { "shaderpc\\BumpedIrradiance.pso", "shaderpc\\BumpedIrradiance.pso", &D3DRender::cm_hBumpedIrradianceShader },
+    { "shaderpc\\BumpedDecalOnly.pso", "shaderpc\\BumpedDecalOnly.pso", &D3DRender::cm_hBumpedDecalOnlyShader },
+    { "shaderpc\\IrradianceSphereMap.pso", "shaderpc\\IrradianceSphereMap1_1.pso", &D3DRender::cm_hIrradianceSphereMapShader },
+    { "shaderpc\\IrradianceVertexAlpha.pso", "shaderpc\\IrradianceVertexAlpha1_1.pso", &D3DRender::cm_hIrradianceVertexAlphaShader },
+    { "shaderpc\\IrradianceSphereMapLight.pso", "shaderpc\\IrradianceSphereMapLight1_1.pso", &D3DRender::cm_hIrradianceSphereMapLightShader },
+    { "shaderpc\\IrradianceSphereMapColor.pso", "shaderpc\\IrradianceSphereMapColor1_1.pso", &D3DRender::cm_hIrradianceSphereMapColorShader },
+    { "shaderpc\\GlazeDecalRimLight.pso", "shaderpc\\GlazeDecalRimLight.pso", &D3DRender::cm_hGlazeDecalRimlightShader },
+    { "shaderpc\\GlazeLightmapDecal.pso", "shaderpc\\GlazeLightmapDecal.pso", &D3DRender::cm_hGlazeLightmapDecalShader },
+    { "shaderpc\\GlazeColorDecal.pso", "shaderpc\\GlazeColorDecal.pso", &D3DRender::cm_hGlazeColorDecalShader },
+    { "shaderpc\\LightMap.pso", "shaderpc\\LightMap.pso", &D3DRender::cm_hLightMapPixelShader },
+    { "shaderpc\\DecalColor.pso", "shaderpc\\DecalColor.pso", &D3DRender::cm_hDecalColorPixelShader },
+    { "shaderpc\\DecalRimLight.pso", "shaderpc\\DecalRimLight.pso", &D3DRender::cm_hDecalRimLightPixelShader },
+    { "shaderpc\\LightMapOnly.pso", "shaderpc\\LightMapOnly.pso", &D3DRender::cm_hLightMapOnlyPixelShader },
+    { "shaderpc\\ColorOnly.pso", "shaderpc\\ColorOnly.pso", &D3DRender::cm_hColorOnlyPixelShader },
+    { "shaderpc\\BumpyShiny.pso", "shaderpc\\BumpyShiny.pso", &D3DRender::cm_hBumpyShinyPixelShader },
+    { "shaderpc\\BumpShinyUnlit.pso", "shaderpc\\BumpShinyUnlit.pso", &D3DRender::cm_hBumpyShinyUnlitPixelShader },
+    { "shaderpc\\BumpyShinyOcean.pso", "shaderpc\\BumpyShinyOcean.pso", &D3DRender::cm_hBumpyShinyOceanPixelShader },
+    { "shaderpc\\PerPixelFlare.pso", "shaderpc\\PerPixelFlare.pso", &D3DRender::cm_hPerPixelFlareShader },
+    { "shaderpc\\FilmNoise.pso", "shaderpc\\FilmNoise.pso", &D3DRender::cm_hFilmNoiseShader },
+    { "shaderpc\\Accumulation.pso", "shaderpc\\Accumulation.pso", &D3DRender::cm_hAccumulationShader },
+    { "shaderpc\\ShockDistortion.pso", "shaderpc\\ShockDistortion.pso", &D3DRender::cm_hShockDistortionShader },
+    { "shaderpc\\Saturation.pso", "shaderpc\\Saturation1_1.pso", &D3DRender::cm_hSaturationShader },
+    { "shaderpc\\SingleSaturation.pso", "shaderpc\\SingleSaturation.pso", &D3DRender::cm_hSingleSaturationShader },
+    { "shaderpc\\Overbrighten.pso", "shaderpc\\Overbrighten.pso", &D3DRender::cm_hOverbrightenShader },
+    { "shaderpc\\Blur.pso", "shaderpc\\Blur.pso", &D3DRender::cm_hBlurShader },
+    { "shaderpc\\OverlayLM.pso", "shaderpc\\OverlayLM.pso", &D3DRender::cm_hOverlayLMPixelShader },
+    { "shaderpc\\OverlayColor.pso", "shaderpc\\OverlayColor.pso", &D3DRender::cm_hOverlayColorPixelShader },
+    { "shaderpc\\RimLight.pso", "shaderpc\\RimLight.pso", &D3DRender::cm_hRimLightOnlyPixelShader },
+    { "shaderpc\\Fabric.pso", "shaderpc\\Fabric.pso", &D3DRender::cm_hFabricPixelShader },
+    { "shaderpc\\FabricLight.pso", "shaderpc\\FabricLight.pso", &D3DRender::cm_hFabricLightPixelShader },
+    { "shaderpc\\FabricColor.pso", "shaderpc\\FabricColor.pso", &D3DRender::cm_hFabricColorPixelShader },
+    { "shaderpc\\FresnelLight.pso", "shaderpc\\FresnelLight.pso", &D3DRender::cm_hFresnelLightPixelShader },
+    { "shaderpc\\FresnelColor.pso", "shaderpc\\FresnelColor.pso", &D3DRender::cm_hFresnelColorPixelShader },
+    { "shaderpc\\FullScreenShadow.pso", "shaderpc\\FullScreenShadow.pso", &D3DRender::cm_hFullScreenShadowShader },
+    { "shaderpc\\DepthOfFieldShader64.pso", "shaderpc\\DepthOfFieldShader64.pso", &D3DRender::cm_hDepthOfField64 },
+    { "shaderpc\\DepthOfFieldShader256.pso", "shaderpc\\DepthOfFieldShader256.pso", &D3DRender::cm_hDepthOfField256 }
 };
 bool D3DRender::cm_bInitSpeedBlur = true;
 float CAurRenderOptions::m_fAccumulationRatio = 0.75f;
-Aurora::AuroraBlendModes D3DRender::cm_nPrevSrcBlendMode = (Aurora::AuroraBlendModes)-1;
-Aurora::AuroraBlendModes D3DRender::cm_nPrevDstBlendMode = (Aurora::AuroraBlendModes)-1;
+Aurora::AuroraBlendModes D3DRender::nCurrentSrcBlendMode = (Aurora::AuroraBlendModes)-1;
+Aurora::AuroraBlendModes D3DRender::nCurrentDstBlendMode = (Aurora::AuroraBlendModes)-1;
 unsigned long D3DRender::cm_dwCurrentTransformState = Aurora::TRANSFORM_MODELVIEW;
 char* PVR_ConvertTwiddledToBMP8(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps);
 unsigned short* PVR_ConvertTwiddledToBMP16(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps);
@@ -1348,10 +1348,10 @@ extern const DWORD blendTranslationTable[];
 // PC 0x005C7A80
 void D3DRender::SetBlendFunc(Aurora::AuroraBlendModes nSource, Aurora::AuroraBlendModes nDestination)
 {
-    if (nSource != cm_nPrevSrcBlendMode || nDestination != cm_nPrevDstBlendMode)
+    if (nSource != nCurrentSrcBlendMode || nDestination != nCurrentDstBlendMode)
     {
-        cm_nPrevSrcBlendMode = nSource;
-        cm_nPrevDstBlendMode = nDestination;
+        nCurrentSrcBlendMode = nSource;
+        nCurrentDstBlendMode = nDestination;
         Dx9State::SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
         Dx9State::SetRenderState(D3DRS_SRCBLEND, blendTranslationTable[nSource]);
         Dx9State::SetRenderState(D3DRS_DESTBLEND, blendTranslationTable[nDestination]);
@@ -1831,7 +1831,7 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
         cm_lpd3dDevice->SetTexture(3, cm_pBrightenBlueTexture);
         cm_lpd3dDevice->SetSamplerState(3, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
         cm_lpd3dDevice->SetSamplerState(3, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-        cm_lpd3dDevice->SetPixelShader(g_pOverbrightenShader);
+        cm_lpd3dDevice->SetPixelShader(cm_hOverbrightenShader);
         if (bVertexColor)
             cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
         cm_VertexProgramManager.SetFFDiffuseColor(1.0f, 1.0f, 1.0f, 1.0f);
@@ -3427,14 +3427,14 @@ void D3DRender::Create3DTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex
     }
     cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_bVolume = 1;
     cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nType = 0;
-    cm_pCurrentTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
-    cm_pCurrentTextureInfo->m_nWrapR = Aurora::TEXPARAM_CLAMP_TO_EDGE;
+    cm_pCurrentProcessingTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
+    cm_pCurrentProcessingTextureInfo->m_nWrapR = Aurora::TEXPARAM_CLAMP_TO_EDGE;
     if (nFilter == 1)
-        cm_pCurrentTextureInfo->m_nMipFilter = Aurora::TEXPARAM_LINEAR;
+        cm_pCurrentProcessingTextureInfo->m_nMipFilter = Aurora::TEXPARAM_LINEAR;
     else
-        cm_pCurrentTextureInfo->m_nMipFilter = nFilter ? Aurora::TEXPARAM_LINEAR_MIPMAP_NONE : Aurora::TEXPARAM_NEAREST;
-    cm_pCurrentTextureInfo->m_nMinFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
-    cm_pCurrentTextureInfo->m_nMagFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
+        cm_pCurrentProcessingTextureInfo->m_nMipFilter = nFilter ? Aurora::TEXPARAM_LINEAR_MIPMAP_NONE : Aurora::TEXPARAM_NEAREST;
+    cm_pCurrentProcessingTextureInfo->m_nMinFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
+    cm_pCurrentProcessingTextureInfo->m_nMagFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
     if (pOldTexture)
         pOldTexture->Release();
     cm_pCurrentProcessingTexture = pVolumeTexture;
@@ -4020,16 +4020,16 @@ void D3DRender::CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, 
     pVolumeTexture->UnlockBox(0);
     if (cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] == NULL)
         cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
-    cm_pCurrentTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
+    cm_pCurrentProcessingTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
     cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_bVolume = TRUE;
     cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nType = 1;
     cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nWrapR = Aurora::TEXPARAM_CLAMP_TO_EDGE;
     if (nFilter == 1)
-        cm_pCurrentTextureInfo->m_nMipFilter = Aurora::TEXPARAM_LINEAR;
+        cm_pCurrentProcessingTextureInfo->m_nMipFilter = Aurora::TEXPARAM_LINEAR;
     else
-        cm_pCurrentTextureInfo->m_nMipFilter = nFilter ? Aurora::TEXPARAM_LINEAR_MIPMAP_NONE : Aurora::TEXPARAM_NEAREST;
-    cm_pCurrentTextureInfo->m_nMinFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
-    cm_pCurrentTextureInfo->m_nMagFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
+        cm_pCurrentProcessingTextureInfo->m_nMipFilter = nFilter ? Aurora::TEXPARAM_LINEAR_MIPMAP_NONE : Aurora::TEXPARAM_NEAREST;
+    cm_pCurrentProcessingTextureInfo->m_nMinFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
+    cm_pCurrentProcessingTextureInfo->m_nMagFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
 }
 
 // PC 0x005C8650
@@ -4461,7 +4461,7 @@ void D3DRender::CreateProcessedCubeTexture(CAurTexture* pTexture, bool bSubImage
     cm_listTextureList[cm_nCurrentProcessingTextureIndex] = pCubeTexture;
     if (cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] == NULL)
         cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
-    cm_pCurrentTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
+    cm_pCurrentProcessingTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
     cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nTarget = Aurora::TEXPARAM_TARGET_CUBE_MAP;
     cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nWrapS = Aurora::TEXPARAM_CLAMP;
     cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nWrapT = Aurora::TEXPARAM_CLAMP;
@@ -4652,8 +4652,8 @@ void D3DRender::CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex,
 
     if (cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] == NULL)
         cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
-    cm_pCurrentTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
-    InitializeTextureInfo(cm_pCurrentTextureInfo, pTexture, bLinear, Aurora::TEXPARAM_TARGET_2D);
+    cm_pCurrentProcessingTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
+    InitializeTextureInfo(cm_pCurrentProcessingTextureInfo, pTexture, bLinear, Aurora::TEXPARAM_TARGET_2D);
     if (pSubImage != pImage)
         delete[] pSubImage;
 }
@@ -5315,10 +5315,10 @@ void D3DRender::CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, in
         D3DXFilterTexture(pD3DTexture, NULL, nImageLevels - 1, nMipFilter);
     if (cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] == NULL)
         cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
-    cm_pCurrentTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
+    cm_pCurrentProcessingTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
     cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nType = 1;
     cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nComponents = 4;
-    InitializeTextureInfo(cm_pCurrentTextureInfo, pTexture, bLinear, Aurora::TEXPARAM_TARGET_2D);
+    InitializeTextureInfo(cm_pCurrentProcessingTextureInfo, pTexture, bLinear, Aurora::TEXPARAM_TARGET_2D);
 }
 
 //
@@ -7076,19 +7076,19 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
             if (bEnable)
             {
                 pTexture0->Bind();
-                cm_lpd3dDevice->SetPixelShader(g_pTintedDecalShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hTintedDecalPixelShader);
             }
             break;
         case 2:
             if (bEnable)
             {
-                cm_lpd3dDevice->SetPixelShader(g_pPassv0Shader);
+                cm_lpd3dDevice->SetPixelShader(cm_hPassv0PixelShader);
             }
             break;
         case 3:
             if (bEnable)
             {
-                cm_lpd3dDevice->SetPixelShader(g_pFogShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hFogPixelShader);
                 cm_lpd3dDevice->SetPixelShaderConstantF(0, Homogenize(currentscene->m_vFogColor, 0.0f), 1);
             }
             break;
@@ -7101,7 +7101,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 SetActiveTexture(0);
                 cm_lpd3dDevice->SetTexture(0, NULL);
                 cm_nD3DCurrentTID[0] = 0;
-                cm_lpd3dDevice->SetPixelShader(g_pEnvShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hEnvPixelShader);
             }
             else
             {
@@ -7124,7 +7124,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 SetActiveTexture(0);
                 cm_lpd3dDevice->SetTexture(0, NULL);
                 cm_nD3DCurrentTID[0] = 0;
-                cm_lpd3dDevice->SetPixelShader(g_pEnvShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hEnvPixelShader);
             }
             else
             {
@@ -7145,7 +7145,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 pTexture3->Bind();
                 SetActiveTexture(0);
                 pTexture0->Bind();
-                cm_lpd3dDevice->SetPixelShader(g_pDecalRimLightTintMaskShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hDecalRimLightTintMaskPixelShader);
             }
             else
             {
@@ -7170,7 +7170,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_lpd3dDevice->SetSamplerState(1, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
                 SetActiveTexture(0);
                 pTexture0->Bind();
-                cm_lpd3dDevice->SetPixelShader(g_pGlazeDecalRimLightShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hGlazeDecalRimlightShader);
             }
             else
             {
@@ -7204,7 +7204,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                     pTexture1->Bind();
                 SetActiveTexture(0);
                 pTexture0->Bind();
-                cm_lpd3dDevice->SetPixelShader(g_pGlazeLightmapDecalShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hGlazeLightmapDecalShader);
             }
             else
             {
@@ -7239,7 +7239,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 pTexture2->Bind();
                 SetActiveTexture(0);
                 pTexture0->Bind();
-                cm_lpd3dDevice->SetPixelShader(g_pGlazeColorDecalShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hGlazeColorDecalShader);
             }
             else
             {
@@ -7264,7 +7264,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 pTexture3->Bind();
                 SetActiveTexture(0);
                 pTexture0->Bind();
-                cm_lpd3dDevice->SetPixelShader(g_pBumpedIrradianceShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hBumpedIrradianceShader);
             }
             break;
         case 35:
@@ -7276,7 +7276,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 pTexture1->Bind();
                 SetActiveTexture(0);
                 pTexture0->Bind();
-                cm_lpd3dDevice->SetPixelShader(g_pBumpedDecalShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hBumpedDecalShader);
             }
             else
             {
@@ -7297,7 +7297,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 pTexture1->Bind();
                 SetActiveTexture(0);
                 pTexture0->Bind();
-                cm_lpd3dDevice->SetPixelShader(g_pBumpedDecalOnlyShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hBumpedDecalOnlyShader);
             }
             else
             {
@@ -7323,7 +7323,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                     pTexture0->Bind();
                 else
                     AurTextureGetNULL()->Bind();
-                cm_lpd3dDevice->SetPixelShader(g_pIrradianceSphereMapShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hIrradianceSphereMapShader);
             }
             else
             {
@@ -7348,7 +7348,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 pTexture3->Bind();
                 SetActiveTexture(0);
                 pTexture0->Bind();
-                cm_lpd3dDevice->SetPixelShader(g_pIrradianceVertexAlphaShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hIrradianceVertexAlphaShader);
             }
             else
             {
@@ -7377,7 +7377,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 SetActiveTexture(0);
                 pTexture0->Bind();
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
-                cm_lpd3dDevice->SetPixelShader(g_pIrradianceSphereMapLightShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hIrradianceSphereMapLightShader);
             }
             else
             {
@@ -7407,7 +7407,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 pTexture2->Bind();
                 SetActiveTexture(0);
                 pTexture0->Bind();
-                cm_lpd3dDevice->SetPixelShader(g_pIrradianceSphereMapColorShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hIrradianceSphereMapColorShader);
             }
             else
             {
@@ -7430,7 +7430,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 pTexture1->Bind();
                 SetActiveTexture(0);
                 pTexture0->Bind();
-                cm_lpd3dDevice->SetPixelShader(g_pLightMapShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hLightMapPixelShader);
             }
             else
             {
@@ -7441,7 +7441,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
         case 14:
             if (bEnable)
             {
-                cm_lpd3dDevice->SetPixelShader(g_pLightMapShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hLightMapPixelShader);
             }
             break;
         case 17:
@@ -7449,7 +7449,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
             {
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
                 pTexture0->Bind();
-                cm_lpd3dDevice->SetPixelShader(g_pDecalColorShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hDecalColorPixelShader);
             }
             else
             {
@@ -7465,7 +7465,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 pTexture3->Bind();
                 SetActiveTexture(0);
                 pTexture0->Bind();
-                cm_lpd3dDevice->SetPixelShader(g_pDecalRimLightShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hDecalRimLightPixelShader);
             }
             else
             {
@@ -7486,7 +7486,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 SetActiveTexture(0);
                 cm_lpd3dDevice->SetTexture(0, NULL);
                 cm_nD3DCurrentTID[0] = 0;
-                cm_lpd3dDevice->SetPixelShader(g_pLightMapOnlyShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hLightMapOnlyPixelShader);
             }
             else
             {
@@ -7503,7 +7503,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 Dx9State::SetRenderState(D3DRS_SPECULARENABLE, TRUE);
                 cm_lpd3dDevice->SetTexture(0, NULL);
                 cm_nD3DCurrentTID[0] = 0;
-                cm_lpd3dDevice->SetPixelShader(g_pColorOnlyShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hColorOnlyPixelShader);
             }
             else
             {
@@ -7513,19 +7513,19 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
         case 10:
             if (bEnable)
             {
-                cm_lpd3dDevice->SetPixelShader(g_pBumpyShinyShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hBumpyShinyPixelShader);
             }
             break;
         case 11:
             if (bEnable)
             {
-                cm_lpd3dDevice->SetPixelShader(g_pBumpShinyUnlitShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hBumpyShinyUnlitPixelShader);
             }
             break;
         case 12:
             if (bEnable)
             {
-                cm_lpd3dDevice->SetPixelShader(g_pBumpyShinyOceanShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hBumpyShinyOceanPixelShader);
             }
             break;
         case 19:
@@ -7557,7 +7557,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
             if (bEnable)
             {
                 pTexture0->Bind();
-                cm_lpd3dDevice->SetPixelShader(g_pBlurShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hBlurShader);
             }
             break;
         case 21:
@@ -7573,7 +7573,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 pTexture3->Bind();
                 SetActiveTexture(0);
                 pTexture0->Bind();
-                cm_lpd3dDevice->SetPixelShader(g_pOverlayLMShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hOverlayLMPixelShader);
             }
             else
             {
@@ -7597,7 +7597,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 pTexture3->Bind();
                 SetActiveTexture(0);
                 pTexture0->Bind();
-                cm_lpd3dDevice->SetPixelShader(g_pOverlayColorShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hOverlayColorPixelShader);
             }
             else
             {
@@ -7617,7 +7617,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_lpd3dDevice->SetSamplerState(3, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
                 cm_lpd3dDevice->SetSamplerState(3, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
-                cm_lpd3dDevice->SetPixelShader(g_pRimLightShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hRimLightOnlyPixelShader);
             }
             else
             {
@@ -7633,7 +7633,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
             {
                 SetActiveTexture(2);
                 pTexture2->Bind();
-                cm_lpd3dDevice->SetPixelShader(g_pFabricShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hFabricPixelShader);
                 SetActiveTexture(1);
                 pTexture1->Bind();
                 SetActiveTexture(3);
@@ -7671,7 +7671,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_lpd3dDevice->SetSamplerState(3, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
                 cm_lpd3dDevice->SetSamplerState(3, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
-                cm_lpd3dDevice->SetPixelShader(g_pFabricLightShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hFabricLightPixelShader);
             }
             else
             {
@@ -7696,7 +7696,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 SetActiveTexture(0);
                 pTexture0->Bind();
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
-                cm_lpd3dDevice->SetPixelShader(g_pFabricColorShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hFabricColorPixelShader);
             }
             else
             {
@@ -7724,7 +7724,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 SetActiveTexture(0);
                 pTexture0->Bind();
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
-                cm_lpd3dDevice->SetPixelShader(g_pFresnelLightShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hFresnelLightPixelShader);
             }
             else
             {
@@ -7751,7 +7751,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 SetActiveTexture(0);
                 pTexture0->Bind();
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
-                cm_lpd3dDevice->SetPixelShader(g_pFresnelColorShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hFresnelColorPixelShader);
             }
             else
             {
@@ -7774,7 +7774,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_lpd3dDevice->SetSamplerState(2, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
                 cm_lpd3dDevice->SetSamplerState(3, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
                 cm_lpd3dDevice->SetSamplerState(3, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-                cm_lpd3dDevice->SetPixelShader(g_pFullScreenShadowShader);
+                cm_lpd3dDevice->SetPixelShader(cm_hFullScreenShadowShader);
             }
             break;
         case 28:
@@ -7978,7 +7978,7 @@ unsigned int D3DRender::GetCurrentTID()
 void D3DRender::MakeNormalizationCubeMap(int nSize)
 {
     TextureInfo* pInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
-    cm_pCurrentTextureInfo = pInfo;
+    cm_pCurrentProcessingTextureInfo = pInfo;
     pInfo->m_nWrapS = Aurora::TEXPARAM_CLAMP_TO_EDGE;
     pInfo->m_nWrapT = Aurora::TEXPARAM_CLAMP_TO_EDGE;
     pInfo->m_nMinFilter = Aurora::TEXPARAM_LINEAR;
@@ -11634,7 +11634,7 @@ void D3DRender::RenderOverlayConvolution(IDirect3DTexture9* pTexture)
     cm_lpd3dDevice->SetSamplerState(3, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
     cm_lpd3dDevice->SetSamplerState(3, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
     cm_lpd3dDevice->SetSamplerState(3, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
-    cm_lpd3dDevice->SetPixelShader(g_pPerPixelFlareShader);
+    cm_lpd3dDevice->SetPixelShader(cm_hPerPixelFlareShader);
 
     RenderVertexVT aQuad[4] =
     {
@@ -11683,7 +11683,7 @@ void D3DRender::RenderOverlayConvolution(IDirect3DTexture9* pTexture)
     cm_lpd3dDevice->SetTexture(1, NULL);
     cm_lpd3dDevice->SetTexture(2, NULL);
     cm_lpd3dDevice->SetTexture(3, NULL);
-    cm_lpd3dDevice->SetPixelShader(g_pDecalShader);
+    cm_lpd3dDevice->SetPixelShader(cm_hDecalPixelShader);
     hResult = cm_lpd3dDevice->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, aQuad, sizeof(RenderVertexVT));
     RenderSystem::LogError(hResult, __FILE__, __LINE__);
 
@@ -11722,7 +11722,7 @@ void D3DRender::RenderOverlayConvolution(IDirect3DTexture9* pTexture)
     cm_lpd3dDevice->SetTexture(1, cm_PFQuarterTarget1);
     cm_lpd3dDevice->SetTexture(2, cm_PFQuarterTarget1);
     cm_lpd3dDevice->SetTexture(3, cm_PFQuarterTarget1);
-    cm_lpd3dDevice->SetPixelShader(g_pDecalAlpha4Shader);
+    cm_lpd3dDevice->SetPixelShader(cm_h4DecalAlphaPixelShader);
 
 //
 //
@@ -11844,7 +11844,7 @@ void D3DRender::RenderOverlayConvolution(IDirect3DTexture9* pTexture)
     cm_lpd3dDevice->SetTexture(1, NULL);
     cm_lpd3dDevice->SetTexture(2, NULL);
     cm_lpd3dDevice->SetTexture(3, NULL);
-    cm_lpd3dDevice->SetPixelShader(g_pDecalShader);
+    cm_lpd3dDevice->SetPixelShader(cm_hDecalPixelShader);
 
 //
 //
@@ -11981,7 +11981,7 @@ void D3DRender::SetBrightenCurves(const unsigned char* pRed, const unsigned char
                 nLargestError = __max(nLargestError, nError);
             }
         }
-        if (g_nInverseBrightenMode != 1 || nLargestError <= g_nInverseBrightenTolerance)
+        if (g_nInverseBrightenMode != 1 || nLargestError <= brightenmaxerror)
         {
             cm_pInverseRedBrightenCurve = new unsigned char[BRIGHTEN_CURVE_SIZE];
             cm_pInverseGreenBrightenCurve = new unsigned char[BRIGHTEN_CURVE_SIZE];
@@ -12144,7 +12144,7 @@ void D3DRender::RenderOverlayOverbrighten(IDirect3DTexture9* pTexture)
         cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
         cm_VertexProgramManager.SetFFDiffuseColor(1.0f, 1.0f, 1.0f, 1.0f);
         m_pImmRender = &m_irVT;
-        cm_lpd3dDevice->SetPixelShader(g_pOverbrightenShader);
+        cm_lpd3dDevice->SetPixelShader(cm_hOverbrightenShader);
         BeginImmediatePrimitive(Aurora::PRIMITIVE_QUADS);
         for (unsigned int nCorner = 0; nCorner < 4; nCorner++)
         {
@@ -12211,7 +12211,7 @@ void D3DRender::RenderSaturationAdjustment(IDirect3DTexture9* pTexture)
 
     if (equal(m_vSaturation0Multiplier, m_vSaturation1Multiplier) && m_fSaturation0 == m_fSaturation1)
     {
-        cm_lpd3dDevice->SetPixelShader(g_pSingleSaturationShader);
+        cm_lpd3dDevice->SetPixelShader(cm_hSingleSaturationShader);
         cm_lpd3dDevice->SetPixelShaderConstantF(0, afLuminance, 1);
         cm_lpd3dDevice->SetPixelShaderConstantF(1, afSaturation0, 1);
     }
@@ -12223,7 +12223,7 @@ void D3DRender::RenderSaturationAdjustment(IDirect3DTexture9* pTexture)
         Dx9State::SetSamplerState(1, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
         m_pAccumulationMaskTexture->Bind();
         SetActiveTexture(0);
-        cm_lpd3dDevice->SetPixelShader(g_pSaturationShader);
+        cm_lpd3dDevice->SetPixelShader(cm_hSaturationShader);
         cm_lpd3dDevice->SetPixelShaderConstantF(0, afLuminance, 1);
         cm_lpd3dDevice->SetPixelShaderConstantF(1, afSaturation0, 1);
         cm_lpd3dDevice->SetPixelShaderConstantF(2, afSaturation1, 1);
@@ -12335,7 +12335,7 @@ void D3DRender::RenderDepthOfField(IDirect3DTexture9* pTexture, const float* pVi
     // The small target is blended over the frame.
     cm_lpd3dDevice->SetRenderTarget(0, pRenderTarget);
     cm_lpd3dDevice->SetDepthStencilSurface(pDepthSurface);
-    cm_lpd3dDevice->SetPixelShader(g_pDecalShader);
+    cm_lpd3dDevice->SetPixelShader(cm_hDecalPixelShader);
     Dx9State::SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
     SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
     SetActiveTexture(0);
@@ -12403,7 +12403,7 @@ void D3DRender::RenderAccumulationBlur(IDirect3DTexture9* pFrame, IDirect3DTextu
     Dx9State::SetSamplerState(2, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
     Dx9State::SetSamplerState(2, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
     cm_lpd3dDevice->SetTexture(3, NULL);
-    cm_lpd3dDevice->SetPixelShader(g_pAccumulationShader);
+    cm_lpd3dDevice->SetPixelShader(cm_hAccumulationShader);
     cm_lpd3dDevice->SetPixelShaderConstantF(0, Homogenize(vRatio, 1.0f), 1);
     cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX3]->Enable();
     m_pImmRender = &m_irVT3;

@@ -119,20 +119,20 @@ inline void D3DRender::ResetTextureStages()
 inline void D3DRender::SetStencilOp(Aurora::AuroraStencilOps nFail, Aurora::AuroraStencilOps nZFail,
                                     Aurora::AuroraStencilOps nPass)
 {
-    if (stencilOpTranslationTable[nFail] != cm_nPrevStencilFail)
+    if (stencilOpTranslationTable[nFail] != cm_eStencilFailState)
     {
         SetRenderState(D3DRS_STENCILFAIL, stencilOpTranslationTable[nFail]);
-        cm_nPrevStencilFail = stencilOpTranslationTable[nFail];
+        cm_eStencilFailState = stencilOpTranslationTable[nFail];
     }
-    if (stencilOpTranslationTable[nZFail] != cm_nPrevStencilZFail)
+    if (stencilOpTranslationTable[nZFail] != cm_eStencilZFailState)
     {
         SetRenderState(D3DRS_STENCILZFAIL, stencilOpTranslationTable[nZFail]);
-        cm_nPrevStencilZFail = stencilOpTranslationTable[nZFail];
+        cm_eStencilZFailState = stencilOpTranslationTable[nZFail];
     }
-    if (stencilOpTranslationTable[nPass] != cm_nPrevStencilPass)
+    if (stencilOpTranslationTable[nPass] != cm_eStencilPassState)
     {
         SetRenderState(D3DRS_STENCILPASS, stencilOpTranslationTable[nPass]);
-        cm_nPrevStencilPass = stencilOpTranslationTable[nPass];
+        cm_eStencilPassState = stencilOpTranslationTable[nPass];
     }
 }
 //
@@ -586,19 +586,19 @@ inline void D3DRender::SetViewPortLight(int nX, int nY, int nWidth, int nHeight)
         viewport.MaxZ = 1.0f;
         if (nY + nHeight > g_nScreenHeight)
         {
-            cm_fViewPortScaleY = (float)nHeight / (float)(g_nScreenHeight - nY);
+            cm_fViewPortYShift = (float)nHeight / (float)(g_nScreenHeight - nY);
         }
         else
         {
-            cm_fViewPortScaleY = 1.0f;
+            cm_fViewPortYShift = 1.0f;
         }
         if (nX + nWidth > g_nScreenWidth)
         {
-            cm_fViewPortScaleX = (float)nWidth / (float)(g_nScreenWidth - nX);
+            cm_fViewPortXShift = (float)nWidth / (float)(g_nScreenWidth - nX);
         }
         else
         {
-            cm_fViewPortScaleX = 1.0f;
+            cm_fViewPortXShift = 1.0f;
         }
         int nOffsetX = 0;
         int nOffsetY = 0;
@@ -653,10 +653,10 @@ inline void D3DRender::LoadMatrixIdentity()
         break;
     case Aurora::TRANSFORM_PROJECTION:
         cm_pViewStack->LoadIdentity();
-        if (cm_fViewPortScaleX != 1.0f || cm_fViewPortScaleY != 1.0f)
+        if (cm_fViewPortXShift != 1.0f || cm_fViewPortYShift != 1.0f)
         {
             D3DXMATRIX mScale;
-            D3DXMatrixScaling(&mScale, cm_fViewPortScaleX, cm_fViewPortScaleY, 1.0f);
+            D3DXMatrixScaling(&mScale, cm_fViewPortXShift, cm_fViewPortYShift, 1.0f);
             cm_pViewStack->MultMatrixLocal(&mScale);
         }
         break;

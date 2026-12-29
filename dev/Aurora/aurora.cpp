@@ -25,9 +25,9 @@ bool disablepostprocessing = false;
 
 bool* g_rgbFaceMaterialsTable = 0;
 int g_nFaceMaterialsNum = 0;
+unsigned int g_rgbaPauseOverlayColor = 0x7f000000;
 int AUR_FACEMATERIAL_TRIGGER = 0x40000000;
 bool g_bAurGobLODEnabled = true;
-
 enum { AUR_DELAY_FREE_FRAMES = 2 };
 int g_nDelayFreeTexturesThisFrame = 0;
 List<CAurTexture*> g_lstDelayFreeTextures[AUR_DELAY_FREE_FRAMES];
