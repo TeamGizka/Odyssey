@@ -92,13 +92,13 @@ public:
     // PC 0x004633A0
     virtual const CObjectId& GetPlayerObjectId() { return m_oidPlayer; }
 
-    void Clean();
+    void Init();
     float GetMaxSpeed();
     float GetMaxAcceleration();
     Vector GetAcceleration(const Vector& vVelocity, const Vector& vDirection);
     int ControlExplore(float fTime);
     float GetAcceleration();
-    void Init();
+    //
     void ResestInput();
     void SetAcceleration(float fAcceleration);
 

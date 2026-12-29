@@ -326,13 +326,6 @@ float g_fLJoystickScale = 1.0f;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
 
 void CPlayerControl::Initialize()
 {
@@ -401,12 +394,19 @@ static float QuaternionAngle(const Quaternion& qDelta)
     return 2.0f * (float)atan2(sqrt(vAxis * vAxis), fW);
 }
 
+CPlayerControlCamRelative::CPlayerControlCamRelative()
+    : m_cState(Vector(), Vector()),
+      m_cLastState(Vector(), Vector())
+{
+    Init();
+}
+
 // PC 0x004633B0
 CPlayerControlCamRelative::CPlayerControlCamRelative(const CObjectId& oidPlayer, CAurCamera* pCamera)
     : m_cState(Vector(), Vector()),
       m_cLastState(Vector(), Vector())
 {
-    Clean();
+    Init();
     m_pCamera = pCamera;
     m_oidPlayer = oidPlayer;
 }
@@ -699,7 +699,7 @@ Vector CPlayerControlCamRelative::GetAcceleration(const Vector& vVelocity, const
 }
 
 // PC 0x00463210
-void CPlayerControlCamRelative::Clean()
+void CPlayerControlCamRelative::Init()
 {
     m_fUpDown = 0;
     m_fLeftRight = 0;
