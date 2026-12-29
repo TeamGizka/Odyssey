@@ -6407,36 +6407,36 @@ void CExoSound::ResumeAmbient_Combat()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+void CExoSound::Stats()
+{
+    CExoString sLine;
+    unsigned int i;
+    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "--------------");
+    sLine.Format("SoundBanks : %d", m_nNumSoundBanks);
+    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sLine.CStr());
+    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Active:");
+    for (i = 0; i < m_nNumSoundBanks; i++)
+    {
+        if (m_pSoundBanks[i].m_pData && m_pSoundBanks[i].m_pData->m_pWaveBankData->m_bPrepared)
+        {
+            sLine.Format("%d:%s", i, m_pSoundBanks[i].m_sName.CStr());
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sLine.CStr());
+        }
+    }
+    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "");
+    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "InActive:");
+    for (i = 0; i < m_nNumSoundBanks; i++)
+    {
+        if (!m_pSoundBanks[i].m_pData || !m_pSoundBanks[i].m_pData->m_pWaveBankData->m_bPrepared)
+        {
+            sLine.Format("%d:%s", i, m_pSoundBanks[i].m_sName.CStr());
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sLine.CStr());
+        }
+    }
+    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "--------------");
+}
+
 //
 //
 //
