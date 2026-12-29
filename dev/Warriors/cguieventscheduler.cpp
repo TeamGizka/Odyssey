@@ -404,109 +404,6 @@ struct CGuiEventScheduleSound
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00529FA0
 CGuiEventScheduler::CGuiEventScheduler()
@@ -655,6 +552,72 @@ void CGuiEventScheduler::AddEventMove(const CGuiExtent& cFrom, const CGuiExtent&
     }
 }
 
+void CGuiEventScheduler::AddEventAnimateImage(float fDelay, float fStepTime, unsigned long nLoops,
+                                              CExoString sBaseName, CExoString sLastImage)
+{
+    float fTime = fDelay;
+    CExoString sFrame = sBaseName + CExoString(5);
+    int nFrames = 5;
+    while (g_pExoResMan->Exists(CResRef(sFrame.CStr()), RESTYPE_TGA) ||
+           g_pExoResMan->Exists(CResRef(sFrame.CStr()), RESTYPE_TXB))
+    {
+        nFrames += 5;
+        sFrame = sBaseName + CExoString(nFrames);
+    }
+    nFrames--;
+    while (!g_pExoResMan->Exists(CResRef(sFrame.CStr()), RESTYPE_TGA) &&
+           !g_pExoResMan->Exists(CResRef(sFrame.CStr()), RESTYPE_TXB))
+    {
+        nFrames--;
+        sFrame = sBaseName + CExoString(nFrames);
+    }
+    nFrames++;
+
+    int nSteps = nLoops * nFrames;
+    int nFrame = 0;
+    fTime += m_fTime;
+    for (int i = 0; i < nSteps; i++)
+    {
+        CGuiEventScheduleAnimateImage* pImage = new CGuiEventScheduleAnimateImage;
+        pImage->m_fTime = fTime;
+        pImage->m_sImage = sBaseName + CExoString(nFrame);
+        m_lAnimateEvents.Add(pImage);
+        nFrame = (nFrame + 1) % nFrames;
+        fTime += fStepTime;
+    }
+
+    CGuiEventScheduleAnimateImage* pImage = new CGuiEventScheduleAnimateImage;
+    pImage->m_fTime = fTime;
+    pImage->m_sImage = sLastImage;
+    m_lAnimateEvents.Add(pImage);
+}
+
+void CGuiEventScheduler::AddEventAnimateImage(float fDelay, float fDuration, float fStepTime,
+                                              CExoString sBaseName, CExoString sLastImage)
+{
+    float fTime = m_fTime + fDelay;
+    int nSteps = (int)(fDuration / fStepTime);
+    for (int i = 0; i < nSteps; i++)
+    {
+        CGuiEventScheduleAnimateImage* pImage = new CGuiEventScheduleAnimateImage;
+        pImage->m_fTime = fTime;
+        pImage->m_sImage = sBaseName;
+        pImage->m_nFrame = i;
+        m_lAnimateEvents.Add(pImage);
+        fTime += fStepTime;
+    }
+
+    if (sLastImage.GetLength() <= 0)
+    {
+        sLastImage = CExoString(sBaseName);
+    }
+    CGuiEventScheduleAnimateImage* pImage = new CGuiEventScheduleAnimateImage;
+    pImage->m_fTime = fTime;
+    pImage->m_sImage = sLastImage;
+    pImage->m_nFrame = 0;
+    m_lAnimateEvents.Add(pImage);
+}
+
 // PC 0x0052A640
 void CGuiEventScheduler::AddEventFade(float fFrom, float fTo, float fStep, float fDuration,
                                       float fDelay, GuiEventType nType)
@@ -711,6 +674,43 @@ void CGuiEventScheduler::AddEventSound(const CExoString& sSound, float fDelay,
         pSound->m_fTime = fTime;
         m_lSoundEvents.Add(pSound);
     }
+}
+
+void CGuiEventScheduler::AddEventRotate(float fFrom, float fTo, float fStep, float fDuration,
+                                        float fDelay, GuiEventType nType)
+{
+    if (nType == GUI_EVENT_TYPE_REPLACE)
+    {
+        CleanLists(GUI_EVENT_LIST_ROTATE, GUI_EVENT_TIME_FOREVER);
+    }
+
+    float fNow = m_fTime;
+    float fTime = fNow + fDelay;
+    float fEnd = fTime + fDuration;
+    float fDelta = fTo - fFrom;
+    if (fDelta != 0.0f && fEnd > fNow)
+    {
+        if ((fDelta < 0.0f && fStep > 0.0f) || (fDelta > 0.0f && fStep < 0.0f))
+        {
+            fStep *= -1.0f;
+        }
+        float fRotation = fFrom;
+        float fStepTime = (fEnd - fTime) / (unsigned int)(fDelta / fStep);
+        while (fTime < fEnd)
+        {
+            CGuiEventScheduleRotateImage* pRotate = new CGuiEventScheduleRotateImage;
+            pRotate->m_fRotation = fRotation;
+            pRotate->m_fTime = fTime;
+            m_lRotateEvents.Add(pRotate);
+            fRotation += fStep;
+            fTime += fStepTime;
+        }
+    }
+
+    CGuiEventScheduleRotateImage* pRotate = new CGuiEventScheduleRotateImage;
+    pRotate->m_fRotation = fTo;
+    pRotate->m_fTime = fEnd;
+    m_lRotateEvents.Add(pRotate);
 }
 // PC 0x00529E30
 int CGuiEventScheduler::GetNumPendingEvents()
