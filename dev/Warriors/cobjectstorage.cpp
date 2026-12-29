@@ -28,6 +28,7 @@
 #include "canimbase.h"
 #include "ccollisionmesh.h"
 #include "artplaceablemesh.h"
+#include "cbehaviourcamera.h"
 
 #define MAX_SELECTABLE_OBJECTS      32
 #define SELECTABLE_NEAR_RANGE       0.5f
@@ -50,7 +51,6 @@ const unsigned char CObjectStorage::RC_AREAMISMATCH = 9;
 const int CObjectStorageLists::USE_DEFAULT_DYNAMIC_LIST_SIZE = -1;
 const int CObjectStorageLists::MINIMUM_DYNAMIC_LIST_SIZE = 8;
 
-//
 //
 //
 //
