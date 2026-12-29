@@ -64,11 +64,21 @@ extern int visualizepass6;
 extern int enableshadowblur;
 Gob* FindGob(char* sName);
 void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
+float g_fDynamicMemoryRatio = 0.5f;
 int maxtexmem = 16 * 1024 * 1024;
+float memcheckratio = 0.8f;
+float maxtimeformemoryoverflow = 50.0f;
 bool g_bModeIsDynamic = true;
 CAurTextureBasic* CAurTextureBasic::cm_pNullTexture = NULL;
 bool CAurTextureBasic::m_bLowEndEnvMapEnabled = false;
 bool g_bIsSuspended = false;
+int usedtexturememory = 0;
+int useddynamictexturememory = 0;
+int usedstatictexturememory = 0;
+int usedlightmapmemory = 0;
+int usedcomptexmemory = 0;
+int usedcubemapmemory = 0;
+int usedbumpmapmemory = 0;
 
 static unsigned char* NoProcessedRaster(char* sName, int* pnWidth, int* pnHeight, char* pnEncoding, int* pnCompressedSize,
                                         int* pnDataSize, int* pnTXISize, int* pnTextureType, float* pfAlphaBlending,
@@ -99,6 +109,7 @@ int countbasictextures = 0;
 BOOL disablemipmapsonincomingtextures = FALSE;
 int texturecount = 0;
 int g_DeleteBasicTextures = 0;
+int currentoverflow = 0;
 bool bCareAboutLum = true;
 
 int maxtexid;

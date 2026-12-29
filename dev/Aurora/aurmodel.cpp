@@ -26,6 +26,7 @@ int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fSca
 #define AURMODEL_DEBUG 0
 
 int countmaxfaces = 0;
+static int aabb_direction_heuristic = 0;
 int countboxes = 0;
 int countnode = 0;
 int countmodelnodes = 0;
@@ -48,7 +49,6 @@ Vector defaultspecular;
 
 static MdlNodeAABB* aabb_mesh;
 static CHitInfo* aabb_hitinfo;
-static int aabb_direction_heuristic = 0;
 Vector g_HitCheckBoxExpansion;
 
 const char MaxTree::MAXTREE_BASE_ID = 1;
