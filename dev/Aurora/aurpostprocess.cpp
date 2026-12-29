@@ -191,7 +191,7 @@ void MdlNode::ProcessSkinSeams()
         }
         else
         {
-            pStumpModel->AddRef((Gob*)m_pModel);
+            pStumpModel->AddRef((Model*)m_pModel);
             pStumpModel->m_pRootNode->CreateSkinNodeList(lstStumpNodes);
         }
     }
@@ -398,7 +398,7 @@ void MdlNode::ProcessSkinSeams()
     }
     if (pStumpModel != 0)
     {
-        pStumpModel->DelRef((Gob*)m_pModel);
+        pStumpModel->DelRef((Model*)m_pModel);
     }
 }
 

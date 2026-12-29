@@ -525,7 +525,7 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
         pModel->m_pSupermodel = FindModel(pModel->m_sSuperModel);
         if (pModel->m_pSupermodel)
         {
-            pModel->m_pSupermodel->AddRef((Gob*)pModel);
+            pModel->m_pSupermodel->AddRef(pModel);
         }
     }
     else
@@ -658,7 +658,7 @@ MaxTree* Input::InputBinary::ResetLite(unsigned char* pModelData,
         pModel->m_pSupermodel = FindModel(pModel->m_sSuperModel);
         if (pModel->m_pSupermodel)
         {
-            pModel->m_pSupermodel->AddRef((Gob*)pModel);
+            pModel->m_pSupermodel->AddRef(pModel);
         }
     }
     else

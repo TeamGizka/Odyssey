@@ -5203,7 +5203,7 @@ void Scene::UnloadRoom(CAurRoom* pRoom)
     DeleteRoomParts(this, pRoom);
 
     Model* pModel = BinaryFindModel(pRoom->m_sName);
-    if (pModel == 0 || pModel->DelRef(0) == 0)
+    if (pModel == 0 || pModel->DelRef((Model*)0) == 0)
     {
         char sName[64];
         sprintf(sName, "%s-a", pRoom->m_sName);
@@ -6180,7 +6180,7 @@ CAurRoom* Scene::LoadRoom(CAurRoom* pRoom)
         return 0;
     }
     pModel->m_Classification.m_bAllRooms = 1;
-    pModel->AddRef(0);
+    pModel->AddRef((Model*)0);
 
     List<MdlNode*> lstNonShadowed;
     List<MdlNode*> lstShadowed;

@@ -116,6 +116,21 @@ MaxFace_PostProcess::MaxFace_PostProcess()
     m_nSmoothingGroup = 0;
     m_nSurfaceType = 0;
 }
+
+MaxFace_PostProcess::MaxFace_PostProcess(const MaxFace_PostProcess& other)
+{
+    int* pIndices = new int[INDEX_COUNT];
+    m_pVertexIndices = pIndices;
+    m_pNormalIndices = pIndices + 3;
+    m_pTexIndices0 = pIndices + 6;
+    m_pTexIndices1 = pIndices + 9;
+    m_pTexIndices2 = pIndices + 12;
+    m_pTexIndices3 = pIndices + 15;
+    memcpy(m_pVertexIndices, other.m_pVertexIndices, INDEX_COUNT * sizeof(int));
+    m_nSmoothingGroup = other.m_nSmoothingGroup;
+    m_nSurfaceType = other.m_nSurfaceType;
+}
+
 // PC 0x0059CE80
 MaxFace_PostProcess::~MaxFace_PostProcess()
 {
@@ -507,7 +522,7 @@ void Model::InternalDestructor()
 
     if (m_pSupermodel)
     {
-        m_pSupermodel->DelRef(0);
+        m_pSupermodel->DelRef((Model*)0);
         m_pSupermodel = 0;
     }
 
@@ -531,6 +546,14 @@ void Model::InternalDestructor()
         m_pRootNode->DestructorDispatch();
 }
 
+int Model::DelRef(Model* pModel)
+{
+    int nReferenceCount = --m_nReferenceCount;
+    if (m_nReferenceCount == 0)
+        operator delete(this);
+    return nReferenceCount;
+}
+
 // PC 0x005B5250
 int Model::DelRef(Gob* pGob)
 {
@@ -542,6 +565,11 @@ int Model::DelRef(Gob* pGob)
 
 // PC 0x0059D000
 int Model::AddRef(Gob* pGob)
+{
+    return ++m_nReferenceCount;
+}
+
+int Model::AddRef(Model* pModel)
 {
     return ++m_nReferenceCount;
 }

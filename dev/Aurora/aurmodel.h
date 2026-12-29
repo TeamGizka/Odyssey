@@ -209,7 +209,9 @@ public:
     ~Model();
     void InternalParseField(char* szField);
     int AddRef(Gob* pGob);
+    int AddRef(Model* pModel);
     int DelRef(Gob* pGob);
+    int DelRef(Model* pModel);
     void InternalDestructor();
 
     struct Classification
@@ -520,6 +522,7 @@ class MaxFace_PostProcess
 {
 public:
     MaxFace_PostProcess();
+    MaxFace_PostProcess(const MaxFace_PostProcess& other);
     ~MaxFace_PostProcess();
     MaxFace_PostProcess& operator=(const MaxFace_PostProcess& other);
     void SetTexIndices(int nChannel, const int* pIndices);
