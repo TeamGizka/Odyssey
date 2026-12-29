@@ -875,11 +875,11 @@ void CGuiPanel::RemoveControl(CGuiControl* pControl)
     }
 }
 
-//
-//
-//
-//
-//
+void CGuiPanel::ClearControls()
+{
+    m_lControls.num = 0;
+}
+
 //
 //
 //
@@ -951,6 +951,53 @@ void CGuiPanel::SendControlToBack(CGuiControl* pControl)
     m_lControls.DelIndex(nIndex);
     m_lControls.Insert(pControl, 0);
 }
+
+//
+//
+//
+//
+//
+//
+//
+//
+
+void CGuiPanel::BringControlForward(CGuiControl* pControl)
+{
+    int nIndex = m_lControls.IndexOf(pControl);
+
+    if (nIndex == -1)
+    {
+        EXOWARNING(FALSE, "CGuiPanel::BringControlForward - control is not a part of the panel");
+        return;
+    }
+    if (nIndex < m_lControls.num - 1)
+    {
+        m_lControls.DelIndex(nIndex);
+        m_lControls.Insert(pControl, nIndex + 1);
+    }
+}
+
+//
+//
+//
+//
+//
+
+void CGuiPanel::SendControlBack(CGuiControl* pControl)
+{
+    int nIndex = m_lControls.IndexOf(pControl);
+
+    if (nIndex == -1)
+    {
+        EXOWARNING(FALSE, "CGuiPanel::SendControlBack - control is not a part of the panel");
+        return;
+    }
+    if (nIndex > 0)
+    {
+        m_lControls.DelIndex(nIndex);
+        m_lControls.Insert(pControl, nIndex - 1);
+    }
+}
 // PC 0x0051D5A0
 void CGuiPanel::SetVisible(BOOL bVisible)
 {
@@ -994,8 +1041,8 @@ CGuiManager::CGuiManager()
     m_nBackgroundPanels = 0;
     m_bNeedToDraw = FALSE;
     m_bInputGrabbed = 0;
-    m_pControl40 = NULL;
-    m_pControl44 = NULL;
+    m_pSafeRegionPanel = NULL;
+    m_pSafeRegionBorder = NULL;
     m_pFullScreenBG = NULL;
     m_sFullScreenBG = FULLSCREEN_BGS[0];
     m_psGuiSounds = NULL;
@@ -1011,15 +1058,15 @@ CGuiManager::~CGuiManager()
         delete m_MouseInfo.m_pCursor;
         m_MouseInfo.m_pCursor = NULL;
     }
-    if (m_pControl44 != NULL)
+    if (m_pSafeRegionBorder != NULL)
     {
-        delete m_pControl44;
-        m_pControl44 = NULL;
+        delete m_pSafeRegionBorder;
+        m_pSafeRegionBorder = NULL;
     }
-    if (m_pControl40 != NULL)
+    if (m_pSafeRegionPanel != NULL)
     {
-        delete m_pControl40;
-        m_pControl40 = NULL;
+        delete m_pSafeRegionPanel;
+        m_pSafeRegionPanel = NULL;
     }
     if (m_pFullScreenBG != NULL)
     {
@@ -1257,59 +1304,12 @@ int CGuiManager::LoadGuiSounds()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+void CGuiManager::ClearPanels()
+{
+    m_lModalStack.SetSize(0);
+    m_lPanels.SetSize(0);
+}
 
 // PC 0x0051D7A0
 void CGuiManager::BringPanelToFront(CGuiPanel* pPanel)
@@ -1375,6 +1375,29 @@ void CGuiManager::SendPanelToBack(CGuiPanel* pPanel)
 //
 //
 //
+
+void CGuiManager::BringPanelForward(CGuiPanel* pPanel)
+{
+    if (m_lModalStack.IndexOf(pPanel) != -1)
+    {
+        EXOWARNING(FALSE, "CGuiManager::BringPanelToFront - Can't change order of modal panels using these functions");
+        return;
+    }
+
+    int nIndex = m_lPanels.IndexOf(pPanel);
+
+    if (nIndex == -1)
+    {
+        EXOWARNING(FALSE, "CGuiManager::BringPanelToFront - Panel is not controlled by manager");
+    }
+    else if (nIndex < m_lPanels.num - 1)
+    {
+        m_lPanels.DelIndex(nIndex);
+        m_lPanels.Insert(pPanel, nIndex + 1);
+    }
+    DetermineNeedToDraw();
+}
+
 //
 //
 //
@@ -1384,52 +1407,29 @@ void CGuiManager::SendPanelToBack(CGuiPanel* pPanel)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+void CGuiManager::SendPanelBack(CGuiPanel* pPanel)
+{
+    if (m_lModalStack.IndexOf(pPanel) != -1)
+    {
+        EXOWARNING(FALSE, "CGuiManager::BringPanelToFront - Can't change order of modal panels using these functions");
+        return;
+    }
+
+    int nIndex = m_lPanels.IndexOf(pPanel);
+
+    if (nIndex == -1)
+    {
+        EXOWARNING(FALSE, "CGuiManager::BringPanelToFront - Panel is not controlled by manager");
+    }
+    else if (nIndex > 0)
+    {
+        m_lPanels.DelIndex(nIndex);
+        m_lPanels.Insert(pPanel, nIndex - 1);
+    }
+    DetermineNeedToDraw();
+}
+
 //
 //
 //
@@ -2322,6 +2322,142 @@ void CGuiManager::DrawPCBG(float fElapsed)
     AurGUIStopLayer();
 }
 
+void CGuiMouseInfo::DrawCursor(float fElapsed)
+{
+    if (m_pCursor != NULL && m_nCursor)
+    {
+        m_pCursor->Draw(fElapsed);
+    }
+}
+
+void CGuiManager::Update(float fElapsed)
+{
+    int nPanel;
+    int nPanels = m_lPanels.num;
+
+    for (nPanel = 0; nPanel < nPanels; nPanel++)
+    {
+        CGuiPanel* pPanel = m_lPanels[nPanel];
+        if (pPanel != NULL)
+        {
+            if (pPanel->GetVisible() && GetPosInModalStack(pPanel) == -1)
+            {
+                pPanel->Update(fElapsed);
+            }
+        }
+        else
+        {
+            EXOWARNING(FALSE, "CGuiManager::Update - Panel has been deleted before being removed from GUI manager");
+            m_lPanels.DelIndex(nPanel);
+            nPanel--;
+        }
+    }
+
+    nPanels = m_lModalStack.num;
+    for (nPanel = 0; nPanel < nPanels; nPanel++)
+    {
+        CGuiPanel* pPanel = m_lModalStack[nPanel];
+        if (pPanel != NULL)
+        {
+            if (pPanel->GetVisible())
+            {
+                pPanel->Update(fElapsed);
+            }
+        }
+        else
+        {
+            EXOWARNING(FALSE, "CGuiManager::Update - Panel has been deleted before being removed from GUI manager");
+            m_lModalStack.DelIndex(nPanel);
+            nPanel--;
+        }
+    }
+
+    for (nPanel = m_lPanels.num - 1; nPanel >= 0; nPanel--)
+    {
+        if (nPanel >= m_lPanels.num)
+        {
+            nPanel = m_lPanels.num - 1;
+        }
+        CGuiPanel* pPanel = m_lPanels[nPanel];
+        if (!pPanel->m_bToBeDeleted)
+        {
+            if (pPanel->m_nExitState == CGuiPanel::DELETE_ME)
+            {
+                RemovePanel(pPanel);
+                delete pPanel;
+            }
+            else if (pPanel->m_nExitState)
+            {
+                pPanel->ClearExitState();
+                RemovePanel(pPanel);
+            }
+        }
+    }
+}
+
+void CGuiManager::DrawSafeRegion(float fElapsed)
+{
+    if (m_pSafeRegionPanel == NULL)
+    {
+        EXOWARNING(m_pSafeRegionBorder == NULL, NULL);
+        m_pSafeRegionPanel = new CGuiPanel(this);
+        m_pSafeRegionBorder = new CGuiLabel;
+        m_pSafeRegionPanel->AddControl(m_pSafeRegionBorder);
+        m_pSafeRegionPanel->m_vColor = Vector(-1.0f, -1.0f, -1.0f);
+        m_pSafeRegionBorder->Initialize(CGuiExtent(),
+                                        CGuiTextParams(),
+                                        CGuiBorderParams("border2b", "border1b", CResRef(), GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0));
+    }
+    m_pSafeRegionPanel->SetExtent(CGuiExtent(0, 0, m_nScreenWidth, m_nScreenHeight));
+    int nX = MARGIN_NTSC_HORIZONTAL - m_pSafeRegionBorder->m_cBorder.GetBorderDim();
+    int nY = MARGIN_NTSC_VERTICAL - m_pSafeRegionBorder->m_cBorder.GetBorderDim();
+    m_pSafeRegionBorder->SetExtent(CGuiExtent(nX, nY, m_nScreenWidth - 2 * nX, m_nScreenHeight - 2 * nY));
+    m_pSafeRegionPanel->Draw(fElapsed);
+}
+
+void CGuiManager::HideAllPanels()
+{
+    for (int i = 0; i < m_lPanels.num; i++)
+    {
+        m_lPanels.element[i]->SetVisible(FALSE);
+    }
+}
+
+void CGuiManager::ShowAllPanels()
+{
+    for (int i = 0; i < m_lPanels.num; i++)
+    {
+        m_lPanels.element[i]->SetVisible(TRUE);
+    }
+}
+
+void CGuiManager::GetSafeMargin(int& nX, int& nY)
+{
+    nX = MARGIN_NTSC_HORIZONTAL;
+    nY = MARGIN_NTSC_VERTICAL;
+}
+
+BOOL CGuiManager::IsOnTop(CGuiPanel* pPanel)
+{
+    int nIndex;
+
+    for (nIndex = m_lModalStack.num - 1; nIndex >= 0; nIndex--)
+    {
+        if (m_lModalStack[nIndex]->m_nExitState == 0)
+        {
+            return m_lModalStack[nIndex] == pPanel;
+        }
+    }
+    for (nIndex = m_lPanels.num - 1; nIndex >= 0; nIndex--)
+    {
+        if (m_lPanels[nIndex]->m_nExitState == 0)
+        {
+            return m_lPanels[nIndex] == pPanel;
+        }
+    }
+    return FALSE;
+}
+
 // PC 0x0051C0F0
 void CGuiMouseInfo::ReleaseMouse(CGuiObject* pObject)
 {
@@ -2553,6 +2689,35 @@ void CGuiMouseInfo::HideMouseCursor()
     while (ShowCursor(FALSE) >= 0)
     {
     }
+}
+
+void CGuiMouseInfo::SetMouseCursorImage(CExoString sImage, int nDeltaX, int nDeltaY)
+{
+    if (m_pCursor != NULL)
+    {
+        m_pCursor->m_cParams.SetFillImage(sImage);
+        m_pCursor->m_cParams.SetFillMode(GUI_BORDER_FILL_MODE_STRETCH);
+        m_pCursor->m_cParams.m_bRoundTilesX = TRUE;
+        m_pCursor->m_cParams.m_bRoundTilesY = TRUE;
+        m_nDeltaX = nDeltaX;
+        m_nDeltaY = nDeltaY;
+    }
+}
+
+int CGuiMouseInfo::GetMouseTags(CExoString* psTags, int nMaxTags)
+{
+    if (m_pMouseOver == NULL)
+    {
+        return 0;
+    }
+    m_psTags = psTags;
+    m_nTags = 0;
+    m_nMaxTags = nMaxTags;
+    m_nX = (int)(MouseX / g_ScrXScale);
+    m_nY = (int)(MouseY / g_ScrYScale);
+    g_pAppBase->GetGuiManager()->HitCheckMouse(m_nX, m_nY, NULL);
+    m_psTags = NULL;
+    return m_nTags;
 }
 
 CGuiObject* CGuiMouseInfo::g_pMouseCapture;

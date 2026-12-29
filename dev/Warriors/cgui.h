@@ -316,8 +316,8 @@ public:
     unsigned char m_bInputGrabbed;
     CExoString m_sFullScreenBG;
     CGuiLabel* m_pFullScreenBG;
-    CGuiControl* m_pControl40;              // +40, not named yet
-    CGuiControl* m_pControl44;              // +44, not named yet
+    CGuiPanel* m_pSafeRegionPanel;          // +40
+    CGuiLabel* m_pSafeRegionBorder;         // +44
     CExoArrayList<CGuiPanel*> m_lPanels;
     CExoArrayList<CGuiPanel*> m_lModalStack;
     CExoString* m_psGuiSounds;
