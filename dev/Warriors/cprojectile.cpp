@@ -15,8 +15,8 @@
 #include "../Aurora/partcollision.h"
 #include "../exosound/exosound.h"
 #include "../script/script.h"
-#include "cprojectile.h"
 #include "canimvisualeffect.h"
+#include "cprojectile.h"
 #include "cappbase.h"
 #include "carea.h"
 #include "ccampaign.h"
@@ -61,8 +61,8 @@
 
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
-// Zero to one
-#define RANDOM_FRACTION()           (rand() * (1.0f / 32768.0f))
+//
+//
 
 //
 //
@@ -1563,7 +1563,7 @@ CProjectileBehaviorHomingZot::CProjectileBehaviorHomingZot()
     m_nRadiusDrift = 0;
     m_bExpanding = TRUE;
     m_bFreaky = FALSE;
-    m_fAngle = RANDOM_FRACTION() * ZOT_START_ANGLE;
+    m_fAngle = RandomFraction() * ZOT_START_ANGLE;
     if (rand() % 2)
     {
         m_fAngle *= -1.0f;
@@ -1587,7 +1587,7 @@ void CProjectileBehaviorHomingZot::UpdatePosition(Vector& vTarget, float fFrameT
         if (!m_bExpanding && m_fRadiusStep <= -ZOT_RADIUS_STEP)
         {
             m_bFreaky = TRUE;
-            m_fAngle = RANDOM_FRACTION() * TWO_PI;
+            m_fAngle = RandomFraction() * TWO_PI;
         }
     }
 }

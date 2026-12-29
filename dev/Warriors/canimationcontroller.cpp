@@ -23,7 +23,7 @@
 #include "crules.h"
 #include "cstatuslist.h"
 
-#define ANIMATION_SPEED_TOLERANCE   0.83333f
+const float ANIMATION_SPEED_TOLERANCE = 0.83333f;
 #define ANIMATION_SPEED_EPSILON     0.00001f
 
 extern float CCREATURE_SUPERRUN_MULTIPLIER;

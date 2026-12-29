@@ -671,39 +671,6 @@ void CPanelOptions::OnControlSelect(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x0056F0E0
-void CPanelOptions::OnQuitConfirmation(CGuiControl* pControl, long nParam)
-{
-    if (SettingsSerializer::GetSetting("Debug", "AutoLoad", 0, false, true))
-    {
-        CRebootInfo* pRebootInfo = new CRebootInfo(REBOOT_TYPE_AUTO_LOAD);
-        g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
-    }
-    else
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_INVALID, TRUE);
-        int nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->GetScreenIndex();
-        int nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
-        CRebootInfoEndGame* pRebootInfo = new CRebootInfoEndGame;
-        if (g_pAppBase->GetCampaign()->m_pMiniGame != NULL && g_pAppBase->GetCampaign()->m_pMiniGame->m_bFromMenu)
-        {
-            pRebootInfo->m_bFromMiniGame = TRUE;
-        }
-        if (g_pAppBase->GetCampaign()->m_pMiniGame != NULL)
-        {
-            g_pAppBase->GetCampaign()->m_pMiniGame->m_bReserved984 = TRUE;
-        }
-        pRebootInfo->SetScreenIndex(nScreenIndex);
-        pRebootInfo->SetMovieIndex(nMovieIndex);
-        g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
-    }
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
-}
-
 // PC 0x00570740
 void CPanelOptions::OnListUp(CGuiControl* pControl, long nParam)
 {
@@ -796,6 +763,39 @@ void CPanelOptions::OnYButton(CGuiControl* pControl, long nParam)
         pConfirm->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelOptions::OnQuitConfirmation);
         pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptions::OnQuitConfirmation);
     }
+}
+
+// PC 0x0056F0E0
+void CPanelOptions::OnQuitConfirmation(CGuiControl* pControl, long nParam)
+{
+    if (SettingsSerializer::GetSetting("Debug", "AutoLoad", 0, false, true))
+    {
+        CRebootInfo* pRebootInfo = new CRebootInfo(REBOOT_TYPE_AUTO_LOAD);
+        g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+    }
+    else
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_INVALID, TRUE);
+        int nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->GetScreenIndex();
+        int nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
+        CRebootInfoEndGame* pRebootInfo = new CRebootInfoEndGame;
+        if (g_pAppBase->GetCampaign()->m_pMiniGame != NULL && g_pAppBase->GetCampaign()->m_pMiniGame->m_bFromMenu)
+        {
+            pRebootInfo->m_bFromMiniGame = TRUE;
+        }
+        if (g_pAppBase->GetCampaign()->m_pMiniGame != NULL)
+        {
+            g_pAppBase->GetCampaign()->m_pMiniGame->m_bReserved984 = TRUE;
+        }
+        pRebootInfo->SetScreenIndex(nScreenIndex);
+        pRebootInfo->SetMovieIndex(nMovieIndex);
+        g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+    }
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
 }
 
 const unsigned int CPanelOptionsAudio::aButtonStrRefLabels[NUM_AUDIO_OPTIONS] =

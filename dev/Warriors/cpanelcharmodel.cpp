@@ -230,13 +230,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0053AC50
 CPanelCharacterModelSelect::CPanelCharacterModelSelect(CManagerWarriors* pManager)
@@ -389,6 +382,13 @@ void CPanelCharacterModelSelect::UnloadRIMs()
 {
 }
 
+void CPanelCharacterModelSelect::LoadRoom()
+{
+    LoadRIMs();
+    CExoString sLayout("AUI0");
+    m_cRoomView.GetScene()->LoadLayout(sLayout);
+}
+
 // PC 0x00538060
 void CPanelCharacterModelSelect::LoadRIMs()
 {
@@ -485,12 +485,12 @@ void CPanelCharacterModelSelect::OnDown(CGuiControl* pControl, long nParam)
     }
 }
 
-void CPanelCharacterModelSelect::LoadRoom()
-{
-    LoadRIMs();
-    CExoString sLayout("AUI0");
-    m_cRoomView.GetScene()->LoadLayout(sLayout);
-}
+//
+//
+//
+//
+//
+//
 
 // PC 0x0053A2B0
 void CPanelCharacterModelSelect::OnBackButton(CGuiControl* pControl, long nParam)
