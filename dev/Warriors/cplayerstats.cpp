@@ -95,22 +95,22 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+BOOL CDefeatedCreature::Load(CResGFF* pRes, CResStruct* pStruct)
+{
+    BOOL bSuccess;
+    m_nAppearance = pRes->ReadFieldINT(pStruct, "App", bSuccess, 0);
+    m_nCount = pRes->ReadFieldINT(pStruct, "Data", bSuccess, 0);
+    return TRUE;
+}
+
+BOOL CSynergyStorage::Load(CResGFF* pRes, CResStruct* pStruct)
+{
+    BOOL bSuccess;
+    m_nSynergy = pRes->ReadFieldINT(pStruct, "Syn", bSuccess, 0);
+    m_nCount = pRes->ReadFieldINT(pStruct, "Data", bSuccess, 0);
+    return TRUE;
+}
 
 // PC 0x00466480
 CPlayerStats::CPlayerStats()
@@ -168,6 +168,19 @@ void CPlayerStats::RemoveEntry(unsigned long nRef)
     }
 }
 
+int CPlayerStats::GetAdditionalRows()
+{
+    int nRows = m_lStatEntries.num;
+    for (int i = 0; i < m_lDefeated.num; i++)
+    {
+        if (m_lDefeated[i]->m_nCount > 0)
+        {
+            nRows++;
+        }
+    }
+    return nRows;
+}
+
 // PC 0x004660C0
 void CPlayerStats::IncrementDeathCounter(int nAppearance)
 {
@@ -179,6 +192,23 @@ void CPlayerStats::IncrementDeathCounter(int nAppearance)
             m_lDefeated[i]->m_nCount++;
         }
     }
+}
+
+void CPlayerStats::IncrementSynergyCounter(int nSynergy)
+{
+    for (int i = 0; i < m_lSynergies.num; i++)
+    {
+        if (m_lSynergies[i]->m_nSynergy == nSynergy)
+        {
+            m_lSynergies[i]->m_nCount++;
+            return;
+        }
+    }
+
+    CSynergyStorage* pSynergy = new CSynergyStorage;
+    pSynergy->m_nCount = 1;
+    pSynergy->m_nSynergy = nSynergy;
+    m_lSynergies.Add(pSynergy);
 }
 
 // PC 0x00466140
