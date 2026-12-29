@@ -76,7 +76,13 @@ public:
         memcpy(m_pList + m_nCount, other.m_pList, other.m_nCount * sizeof(T));
         m_nCount += other.m_nCount;
     }
-    void AddUnique(const T& item);
+    void AddUnique(const T& item)
+    {
+        if (!Contains(item))
+        {
+            Add(item);
+        }
+    }
     void Insert(const T& item, int nIndex)
     {
         EnsureCapacity(m_nCount + 1);
@@ -182,14 +188,6 @@ template <class T> void List<T>::allocate(int nAllocated)
     }
 }
 
-template <class T> void List<T>::AddUnique(const T& item)
-{
-    if (!Contains(item))
-    {
-        Add(item);
-    }
-}
-
 template <class T> void List<T>::Remove(const T& item)
 {
     DelIndex(IndexOf(item));
@@ -252,7 +250,22 @@ public:
     }
 
     void Add(const T& item);
-    void AddUnique(const T& item);
+    void AddUnique(const T& item)
+    {
+        int nFound = 0;
+        for (int i = 0; i < m_nCount; i++)
+        {
+            if (m_pList[i] == item)
+            {
+                nFound++;
+            }
+        }
+        if (nFound == 0)
+        {
+            SetSize(m_nCount + 1);
+            m_pList[m_nCount - 1] = item;
+        }
+    }
     void Remove(const T& item);
     void DelIndex(int nIndex);
 
@@ -322,23 +335,6 @@ template <class T> void TightList<T>::Add(const T& item)
 {
     SetSize(m_nCount + 1);
     m_pList[m_nCount - 1] = item;
-}
-
-template <class T> void TightList<T>::AddUnique(const T& item)
-{
-    int nFound = 0;
-    for (int i = 0; i < m_nCount; i++)
-    {
-        if (m_pList[i] == item)
-        {
-            nFound++;
-        }
-    }
-    if (nFound == 0)
-    {
-        SetSize(m_nCount + 1);
-        m_pList[m_nCount - 1] = item;
-    }
 }
 
 template <class T> void TightList<T>::Remove(const T& item)
