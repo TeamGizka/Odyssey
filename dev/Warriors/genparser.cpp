@@ -46,6 +46,28 @@ char* CGenParser::GetLine(const char* pStart, const char* pEnd, int& nLength)
     return pLine;
 }
 
+float CGenParser::ReadFloat(const char* pStart, const char* pEnd, int& nLength)
+{
+    nLength = 0;
+    if (pStart < pEnd)
+    {
+        while (pStart + nLength < pEnd)
+        {
+            char c = pStart[nLength];
+            if (c == '\t' || c == ' ' || c == '\n' || c == '\r' || c == '\0')
+            {
+                break;
+            }
+            nLength++;
+        }
+    }
+    if (pStart + nLength < pEnd)
+    {
+        return (float)atof(pStart);
+    }
+    return -1.0f;
+}
+
 // PC 0x00474E00
 unsigned char CGenParser::ReadByte(const char* pStart, const char* pEnd, int& nLength)
 {
