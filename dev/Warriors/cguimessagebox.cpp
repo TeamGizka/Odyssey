@@ -187,6 +187,15 @@ void CPanelConfirmation::HideCancelButton(BOOL bHide)
     }
 }
 
+// PC 0x005335C0
+void CPanelConfirmation::CenterPanel()
+{
+    CGuiExtent cExtent = m_cExtent;
+    cExtent.m_nLeft = (GUI_SCREEN_WIDTH - cExtent.m_nWidth) / 2;
+    cExtent.m_nTop = (GUI_SCREEN_HEIGHT - cExtent.m_nHeight) / 2;
+    SetExtent(cExtent);
+}
+
 // PC 0x00533610
 void CPanelConfirmation::DoAutoPause()
 {
@@ -215,12 +224,4 @@ void CPanelConfirmation::RecenterButtons()
     }
     m_btnYes.SetExtent(cYes);
     m_btnNo.SetExtent(cNo);
-}
-
-void CPanelConfirmation::CenterPanel()
-{
-    CGuiExtent cExtent = m_cExtent;
-    cExtent.m_nLeft = (640 - cExtent.m_nWidth) / 2;
-    cExtent.m_nTop = (480 - cExtent.m_nHeight) / 2;
-    SetExtent(cExtent);
 }

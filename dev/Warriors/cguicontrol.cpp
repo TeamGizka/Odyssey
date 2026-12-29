@@ -1626,12 +1626,12 @@ void CGuiScrollBar::SetExtent(const CGuiExtent& cExtent)
     }
     m_cThumb.SetExtent(cThumb);
 }
-
+// PC 0x0051FC40
 BOOL CGuiScrollBar::GetTopArrowOn()
 {
-    return m_nMaxValue > 0 && m_nTopValue > 0;
+    return m_nMaxValue > 0 && m_nTopValue >= 1;
 }
-
+// PC 0x0051FC60
 BOOL CGuiScrollBar::GetBottomArrowOn()
 {
     return m_nMaxValue > 0 && m_nTopValue < m_nMaxValue;
@@ -2978,7 +2978,7 @@ void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
                 nParam = pMouse->m_nWheel;
                 if (nParam > 0)
                 {
-                    if (m_bShowScrollBar && m_cScrollBar.CanScrollUp())
+                    if (m_bShowScrollBar && m_cScrollBar.GetTopArrowOn())
                     {
                         if (IsOversized())
                         {
@@ -2993,7 +2993,7 @@ void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
                 }
                 else if (nParam < 0)
                 {
-                    if (m_bShowScrollBar && m_cScrollBar.CanScrollDown())
+                    if (m_bShowScrollBar && m_cScrollBar.GetBottomArrowOn())
                     {
                         if (IsOversized())
                         {
@@ -3509,7 +3509,7 @@ void CGuiListBox::OrganizeUnequal()
         CGuiControl* pItem = m_lItems[nItem];
     }
     m_cScrollBar.SetCurValue(m_nTopVisibleItem);
-    if (m_cScrollBar.CanScrollUp() || m_cScrollBar.CanScrollDown())
+    if (m_cScrollBar.GetTopArrowOn() || m_cScrollBar.GetBottomArrowOn())
     {
         m_bShowScrollBar = TRUE;
         m_cScrollBar.SetEnabledFlag(TRUE);
@@ -3658,7 +3658,7 @@ void CGuiListBox::OrganizeControls()
     }
     m_cScrollBar.m_nTopValue = m_nTopVisibleItem;
     m_cScrollBar.SetCurValue(m_nTopVisibleItem);
-    if (m_cScrollBar.CanScrollUp() || m_cScrollBar.CanScrollDown())
+    if (m_cScrollBar.GetTopArrowOn() || m_cScrollBar.GetBottomArrowOn())
     {
         m_bShowScrollBar = TRUE;
         m_cScrollBar.SetEnabledFlag(TRUE);

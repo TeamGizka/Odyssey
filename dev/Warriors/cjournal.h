@@ -94,10 +94,10 @@ public:
     CQuest();
     ~CQuest();
 
-    void SetDescription(const CExoLocString& lsDescription)
-    {
-        m_lsDescription = lsDescription;
-    }
+    void SetDescription(const CExoLocString& lsDescription);
+
+
+
     void SetComplete()
     {
         m_bComplete = TRUE;

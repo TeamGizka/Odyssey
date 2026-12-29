@@ -652,14 +652,14 @@ public:
     virtual void Initialize(const CGuiExtent& cExtent,
                             CGuiScrollBar* pProto);
 
-    int CanScrollUp()
-    {
-        return m_nMaxValue > 0 && m_nTopValue >= 1;
-    }
-    int CanScrollDown()
-    {
-        return m_nMaxValue > 0 && m_nTopValue < m_nMaxValue;
-    }
+
+
+
+
+
+
+
+
     void SetMaxValue(int nMaxValue, unsigned char bScrollOnly = FALSE);
     void SetCurValue(int nValue);
     void SetVisibleValue(int nValue);

@@ -193,142 +193,142 @@ inline void D3DRender::SetColorMask(unsigned char bRed, unsigned char bGreen, un
     SetRenderState(D3DRS_COLORWRITEENABLE, (bRed ? D3DCOLORWRITEENABLE_RED : 0) | (bGreen ? D3DCOLORWRITEENABLE_GREEN : 0) |
                                            (bBlue ? D3DCOLORWRITEENABLE_BLUE : 0) | (bAlpha ? D3DCOLORWRITEENABLE_ALPHA : 0));
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+// PC 0x005C7810
+inline void D3DRender::Rotate(float fAngle, float fX, float fY, float fZ)
+{
+    D3DXVECTOR3 vAxis(fX, fY, fZ);
+    switch (cm_dwCurrentTransformState)
+    {
+    case 1:
+        cm_pViewStack->RotateAxisLocal(&vAxis, fAngle);
+        break;
+    case 2:
+        cm_pWorldStack->RotateAxisLocal(&vAxis, fAngle);
+        break;
+    case 3:
+        cm_pTextureStack->RotateAxisLocal(&vAxis, fAngle);
+        break;
+    }
+}
+
+// PC 0x005C7890
+inline void D3DRender::Translate(float fX, float fY, float fZ)
+{
+    switch (cm_dwCurrentTransformState)
+    {
+    case 0:
+        cm_pProjectionStack->TranslateLocal(fX, fY, fZ);
+        break;
+    case 2:
+        cm_pWorldStack->TranslateLocal(fX, fY, fZ);
+        break;
+    case 1:
+        cm_pViewStack->TranslateLocal(fX, fY, fZ);
+        break;
+    case 3:
+        cm_pTextureStack->TranslateLocal(fX, fY, fZ);
+        break;
+    }
+}
+
+// PC 0x005C7920
+inline void D3DRender::MultMatrix(const float* pMatrix)
+{
+    D3DXMATRIX mMatrix(pMatrix);
+    switch (cm_dwCurrentTransformState)
+    {
+    case 2:
+        cm_pWorldStack->MultMatrixLocal(&mMatrix);
+        break;
+    case 1:
+        cm_pViewStack->MultMatrixLocal(&mMatrix);
+        break;
+    case 3:
+        cm_pTextureStack->MultMatrixLocal(&mMatrix);
+        break;
+    case 0:
+        cm_pProjectionStack->MultMatrixLocal(&mMatrix);
+        break;
+    }
+}
+
+// PC 0x005C79B0
+inline void D3DRender::Scale(float fX, float fY, float fZ)
+{
+    if (fX != 1.0f || fY != 1.0f || fZ != 1.0f)
+    {
+        switch (cm_dwCurrentTransformState)
+        {
+        case 2:
+            cm_pWorldStack->ScaleLocal(fX, fY, fZ);
+            break;
+        case 1:
+            cm_pViewStack->ScaleLocal(fX, fY, fZ);
+            break;
+        case 3:
+            cm_pTextureStack->ScaleLocal(fX, fY, fZ);
+            break;
+        case 0:
+            cm_pProjectionStack->ScaleLocal(fX, fY, fZ);
+            break;
+        }
+    }
+}
+
+extern const DWORD blendTranslationTable[];
+
+// PC 0x005C7A80
+inline void D3DRender::SetBlendFunc(Aurora::AuroraBlendModes nSource, Aurora::AuroraBlendModes nDestination)
+{
+    if (nSource != nCurrentSrcBlendMode || nDestination != nCurrentDstBlendMode)
+    {
+        nCurrentSrcBlendMode = nSource;
+        nCurrentDstBlendMode = nDestination;
+        Dx9State::SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+        Dx9State::SetRenderState(D3DRS_SRCBLEND, blendTranslationTable[nSource]);
+        Dx9State::SetRenderState(D3DRS_DESTBLEND, blendTranslationTable[nDestination]);
+    }
+}
+
+// PC 0x005C7B50
+inline D3DXMATRIX* D3DRender::GetCurrentMatrix()
+{
+    switch (cm_dwCurrentTransformState)
+    {
+    case 0:
+        return cm_pProjectionStack->GetTop();
+    case 2:
+        return cm_pWorldStack->GetTop();
+    case 1:
+        return cm_pViewStack->GetTop();
+    case 3:
+        return cm_pTextureStack->GetTop();
+    }
+    return 0;
+}
+
+// PC 0x005C7BB0
+inline void D3DRender::LoadMatrix(const float* pMatrix)
+{
+    D3DXMATRIX mMatrix(pMatrix);
+    switch (cm_dwCurrentTransformState)
+    {
+    case 0:
+        cm_pProjectionStack->LoadMatrix(&mMatrix);
+        break;
+    case 1:
+        cm_pViewStack->LoadMatrix(&mMatrix);
+        break;
+    case 3:
+        cm_pTextureStack->LoadMatrix(&mMatrix);
+        break;
+    default:
+        cm_pWorldStack->LoadMatrix(&mMatrix);
+        break;
+    }
+}
+
 //
 //
 //

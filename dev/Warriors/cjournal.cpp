@@ -112,12 +112,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
 
 // PC 0x004599E0
 BOOL CQuest::IsActive()
@@ -127,6 +121,12 @@ BOOL CQuest::IsActive()
         return TRUE;
     }
     return FALSE;
+}
+
+// PC 0x00459A00
+void CQuest::SetDescription(const CExoLocString& lsDescription)
+{
+    m_lsDescription = lsDescription;
 }
 
 // PC 0x00459A30
