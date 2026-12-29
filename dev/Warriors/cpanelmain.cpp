@@ -2572,6 +2572,24 @@ void CManagerWarriors::SetFade(int bFadeIn, float fFadeStart, float fFadeLength,
     m_pFade->SetFade(bFadeIn, fFadeStart, fFadeLength, vColor);
 }
 
+void CManagerWarriors::FadeCycle(float fFadeStart, float fFadeLength, Vector vColor)
+{
+    if (m_pFade == NULL)
+    {
+        m_pFade = new CGuiFade(this);
+        AddPanel(m_pFade, TRUE, TRUE);
+    }
+    m_pFade->FadeOutAndIn(fFadeStart, fFadeLength, vColor);
+}
+
+void CManagerWarriors::ResetFade()
+{
+    if (m_pFade)
+    {
+        m_pFade->ResetFade();
+    }
+}
+
 // PC 0x0055D920
 int CManagerWarriors::IsFadeDone()
 {
@@ -2651,24 +2669,6 @@ void CManagerWarriors::InputEventPassThrough(int nEvent, int nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
