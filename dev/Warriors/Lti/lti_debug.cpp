@@ -167,6 +167,9 @@ void LtiDebug_Shutdown()
 }
 
 // The registers of a thread can only be read by another one, while it stands still
+// INFERRED: the body. The order of the image's imports shows three more kernel32 names in unused code from here on,
+// not which ones: SuspendThread, GetThreadContext and DuplicateHandle fit the name of this function
+// DEBT: other builds attest the name and the place, their body is empty
 DWORD WINAPI LtiContextThreadProc(void* pThread)
 {
     SuspendThread((HANDLE)pThread);
@@ -176,6 +179,9 @@ DWORD WINAPI LtiContextThreadProc(void* pThread)
     return 0;
 }
 
+// INFERRED: the body. The order of the image's imports shows FormatMessage and LocalFree first named about here
+// DEBT: other builds attest the name and the place, their body is empty. OpenThread(s_dwThreadId) in place of
+// DuplicateHandle gives the same imports, but Windows 98, which LtiDebug_Init supports, does not have it
 void LtiDebug_LogStackTrace(const char* sMessage, const char* sFile, int nLine)
 {
     char* szError;
