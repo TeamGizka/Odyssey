@@ -1488,16 +1488,6 @@ extern int enablerimlighting;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x005E5290
 static char* GetDefaultResourceImagePath()
@@ -2400,6 +2390,11 @@ float CAurRenderOptions::GetShadowLODFarDefault()
 {
     return 24.0f;
 }
+
+float CAurRenderOptions::GetShadowLODFar()
+{
+    return shadowlodfar;
+}
 // PC 0x005E57E0
 void CAurRenderOptions::SetShadowLODFar(float fDistance)
 {
@@ -2408,6 +2403,11 @@ void CAurRenderOptions::SetShadowLODFar(float fDistance)
 int CAurRenderOptions::Get2PassOceanDefault()
 {
     return FALSE;
+}
+
+int CAurRenderOptions::Get2PassOcean()
+{
+    return use2passocean;
 }
 // PC 0x005E57F0
 void CAurRenderOptions::Set2PassOcean(int bTwoPass)
@@ -2927,6 +2927,11 @@ void Scene::RenderStencilShadowsForThisLight(PartLight& light, float fOpacity, i
 float CAurRenderOptions::GetClothLODFarDefault()
 {
     return 24.0f;
+}
+
+float CAurRenderOptions::GetClothLODFar()
+{
+    return clothlodfar;
 }
 // PC 0x005E6690
 void CAurRenderOptions::SetClothLODFar(float fDistance)
@@ -4230,6 +4235,11 @@ int Gob::AttachToScene(CAurScene* pScene, int nFlags)
 float CAurRenderOptions::GetGrassBinSizeDefault()
 {
     return 12.6f;
+}
+
+float CAurRenderOptions::GetGrassBinSize()
+{
+    return Scene::binsize;
 }
 // PC 0x005E79C0
 void CAurRenderOptions::SetGrassBinSize(float fSize)
@@ -5595,4 +5605,3 @@ CAurRoom* Scene::LoadRoom(CAurRoom* pRoom)
     }
     return pRoom;
 }
-
