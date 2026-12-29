@@ -31,16 +31,16 @@
 #define CONVERSATION_LOOK_AT_RANGE      4.0f
 
 // PC 0x0044CDB0
-inline CConversationEntry::CConversationEntry()
-{
-    m_pReplies = NULL;
-    m_nReplies = 0;
-    m_bSkippable = TRUE;
-    m_nSpeakerIndex = CONVERSATION_INDEX_OWNER;
-    m_nListenerIndex = CONVERSATION_INDEX_PLAYER;
-    m_pAnimations = NULL;
-    m_nAnimations = 0;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0044D0C0
 CConversation::CConversation()

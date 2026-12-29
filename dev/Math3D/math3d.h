@@ -65,6 +65,17 @@ public:
     float m_fZ;
 };
 
+inline Vector operator/(const Vector& vector, float fScale)
+{
+    if (fScale != 0.0f)
+    {
+        float fReciprocal = 1.0f / fScale;
+        return Vector(fReciprocal * vector.m_fX, fReciprocal * vector.m_fY,
+                      fReciprocal * vector.m_fZ);
+    }
+    return vector;
+}
+
 class Matrix
 {
 public:
@@ -107,7 +118,12 @@ public:
                       2.0f * (m_fX * m_fZ - m_fW * m_fY));
     }
 
-    Vector ydir() const;
+    Vector ydir() const
+    {
+        return Vector(2.0f * (m_fX * m_fY - m_fW * m_fZ),
+                      1.0f - 2.0f * (m_fX * m_fX + m_fZ * m_fZ),
+                      2.0f * (m_fY * m_fZ + m_fX * m_fW));
+    }
     Vector zdir() const
     {
         return Vector(2.0f * (m_fX * m_fZ + m_fY * m_fW),
@@ -354,12 +370,6 @@ static inline void roundToInt(int& iResult, float fValue)
         fistp dword ptr [edx]
     }
 }
-inline Vector Quaternion::ydir() const
-{
-    return Vector(2.0f * (m_fX * m_fY - m_fW * m_fZ),
-                  1.0f - 2.0f * (m_fX * m_fX + m_fZ * m_fZ),
-                  2.0f * (m_fY * m_fZ + m_fX * m_fW));
-}
 // PC 0x00402CB0
 inline Vector operator+(const Vector& left, const Vector& right)
 {
@@ -389,16 +399,6 @@ inline Vector operator*(float fScale, const Vector& vector)
 {
     return Vector(fScale * vector.m_fX, fScale * vector.m_fY,
                   fScale * vector.m_fZ);
-}
-inline Vector operator/(const Vector& vector, float fScale)
-{
-    if (fScale != 0.0f)
-    {
-        float fReciprocal = 1.0f / fScale;
-        return Vector(fReciprocal * vector.m_fX, fReciprocal * vector.m_fY,
-                      fReciprocal * vector.m_fZ);
-    }
-    return vector;
 }
 // PC 0x00402D40
 inline float operator*(const Vector& left, const Vector& right)

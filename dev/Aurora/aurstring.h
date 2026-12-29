@@ -73,46 +73,6 @@ public:
     CFCStringInfo* m_pStringInfo;
 };
 
-class CStringItem
-{
-public:
-    CStringItem() : m_sString(0), m_pAttachedGob(0)
-    {
-        m_nLength = 0;
-        m_nVisibleLength = 0;
-        m_nState = 0;
-        m_nColor = 0;
-        m_fWidth = 0.0f;
-        m_fHeight = 0.0f;
-        m_fBaseline = 0.0f;
-    }
-    virtual ~CStringItem()
-    {
-        if (m_sString)
-        {
-            delete[] m_sString;
-        }
-    }
-    virtual void Render(CAurFont* pFont);
-    void SetString(char* sString, int nLength);
-    void AppendString(char* sString, int nLength);
-    void InsertString(char* sString, int nLength, int nPosition);
-    void DeleteChars(int nPosition, int nCount);
-    void PrependString(char* sString, int nLength);
-    int GetLength() { return m_nLength; }
-    int GetVisibleLength() { return m_nVisibleLength; }
-
-    char* m_sString;
-    int m_nLength;
-    int m_nVisibleLength;
-    short m_nState;
-    short m_nColor;
-    float m_fWidth;
-    float m_fHeight;
-    float m_fBaseline;
-    Gob* m_pAttachedGob;
-};
-
 struct CAurStringDisplayInfo
 {
     int m_nTopLine;
@@ -184,6 +144,46 @@ public:
     virtual int SuggestDeleteCurrentFont() = 0;
     virtual void** GetStringsArray() = 0;
     virtual void SetColorSelected(float fRed, float fGreen, float fBlue, float fAlpha) = 0;
+};
+
+class CStringItem
+{
+public:
+    CStringItem() : m_sString(0), m_pAttachedGob(0)
+    {
+        m_nLength = 0;
+        m_nVisibleLength = 0;
+        m_nState = 0;
+        m_nColor = 0;
+        m_fWidth = 0.0f;
+        m_fHeight = 0.0f;
+        m_fBaseline = 0.0f;
+    }
+    virtual ~CStringItem()
+    {
+        if (m_sString)
+        {
+            delete[] m_sString;
+        }
+    }
+    virtual void Render(CAurFont* pFont);
+    void SetString(char* sString, int nLength);
+    void AppendString(char* sString, int nLength);
+    void InsertString(char* sString, int nLength, int nPosition);
+    void DeleteChars(int nPosition, int nCount);
+    void PrependString(char* sString, int nLength);
+    int GetLength() { return m_nLength; }
+    int GetVisibleLength() { return m_nVisibleLength; }
+
+    char* m_sString;
+    int m_nLength;
+    int m_nVisibleLength;
+    short m_nState;
+    short m_nColor;
+    float m_fWidth;
+    float m_fHeight;
+    float m_fBaseline;
+    Gob* m_pAttachedGob;
 };
 
 class StringGob : public Gob, public CAurString

@@ -145,6 +145,13 @@ BOOL CResArea::ParseFile(void* pData)
     return TRUE;
 }
 
+// PC 0x004A6090
+CSoundEnvironment::CSoundEnvironment()
+{
+    m_pAmbientSounds = NULL;
+    m_nAmbientSounds = 0;
+}
+
 // PC 0x004A60B0
 CSoundEnvironment::~CSoundEnvironment()
 {

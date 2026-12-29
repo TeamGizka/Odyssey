@@ -4,10 +4,10 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include <math.h>
-#include "exoresman.h"
-#include "CCreature.h"
-#include "cgameeffect.h"
 #include "creplayanimstate.h"
+#include "cgameobject.h"
+#include "ccombat.h"
+#include "ctrigger.h"
 
 // how far from the camera a creature still turns its head, and how long the turn takes
 #define LOOKAT_CAMERA_DISTANCE_SQUARED  100.0f
@@ -64,11 +64,12 @@
 #define FACTION_HOSTILE         5
 #define FACTION_LAST            8
 #define FACTION_SURRENDERED     50
+#include "ccombatdamage.h"
+#include "CCreature.h"
+#include "cgameeffect.h"
 #include "canimbase.h"
 #include "ccreatureappearance.h"
 #include "ccombatai_npc.h"
-#include "ccombatdamage.h"
-#include "ctrigger.h"
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurmodel.h"
 #include "../Aurora/auremitter.h"
@@ -86,7 +87,6 @@
 #include "cstyledescriptor.h"
 #include "ccrusteffect.h"
 #include "scriptevent.h"
-#include "ccombat.h"
 #include "ccombataiqueue.h"
 #include "ccutscenemoves.h"
 #include "cpanelcombathealth.h"
@@ -546,11 +546,11 @@ void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* 
 //
 //
 
-// PC 0x004B6170
-void CCreature::PlayLoopingSound(CSoundCue* pCue, const CExoString& sCue, unsigned long nFlags)
-{
-    m_cSoundSource.PlayCue(pCue, sCue, nFlags, -1.0f, FALSE);
-}
+//
+//
+//
+//
+//
 
 // PC 0x004BF730
 void LandingEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)

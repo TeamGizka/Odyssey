@@ -89,11 +89,6 @@ __forceinline void D3DRender::Clear(unsigned long nFlags)
     RenderSystem::LogError(hResult, __FILE__, __LINE__);
 }
 //
-inline void D3DRender::SetStencilMask(unsigned int nMask)
-{
-    SetRenderState(D3DRS_STENCILWRITEMASK, nMask);
-}
-//
 // PC 0x005E4F00
 inline void D3DRender::SetAlphaFunc(Aurora::AuroraCompareFuncs nFunc, float fReference)
 {
@@ -172,6 +167,11 @@ inline void D3DRender::SetFrontFace(int nWinding)
     SetRenderState(D3DRS_CULLMODE, cullTranslationTable[nWinding]);
 }
 //
+inline void D3DRender::SetStencilMask(unsigned int nMask)
+{
+    SetRenderState(D3DRS_STENCILWRITEMASK, nMask);
+}
+
 // PC 0x005DF060
 inline void D3DRender::SetPolygonRenderMode(int nFace, Aurora::AuroraFillModes nFillMode)
 {

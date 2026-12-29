@@ -1035,9 +1035,9 @@ public:
 
     // The template values of a creature, from its static resource
     int GetAppearanceType() { if (m_nAppearance >= 0) { return m_nAppearance; } EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetAppearanceType() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nAppearance; }
-
+    static BOOL EnumWeapHooks(CAurPart* pPart) { return strncmp("WeapHook", pPart->Name(), 8) == 0; }  // PC 0x004B6140
     int GetHeadType() { if (m_nHeadType >= 0) { return m_nHeadType; } EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetHeadType() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nHeadType; }
-    void SetMinimumHealth(int nMinimumHealth) { AurPostString("Setting Min Health", 6, 6, 3.0f); m_nMinimumHealth = nMinimumHealth; }
+    void PlayLoopingSound(CSoundCue* pCue, const CExoString& sCue, unsigned long nFlags) { m_cSoundSource.PlayCue(pCue, sCue, nFlags, -1.0f, FALSE); }  // PC 0x004B6170
     const Vector& GetDecalTint() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetDecalTint() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_vDecalTint; }
     virtual unsigned char GetGender() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetGender() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nGender; }
 
@@ -1090,9 +1090,9 @@ public:
     virtual int GetIntuition() { return m_nIntuition; }
     virtual BOOL GetDead() { return m_cStatusList.HasStatus(STATUS_STUNNED); }
     virtual void UpdateIsAllowedToFade(bool bAllowed);
-    static BOOL EnumWeapHooks(CAurPart* pPart) { return strncmp("WeapHook", pPart->Name(), 8) == 0; }  // PC 0x004B6140
+
     const CResRef& GetConversation() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetConversation() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_cConversation; }
-    void PlayLoopingSound(CSoundCue* pCue, const CExoString& sCue, unsigned long nFlags);
+    void SetMinimumHealth(int nMinimumHealth) { AurPostString("Setting Min Health", 6, 6, 3.0f); m_nMinimumHealth = nMinimumHealth; }
     void SetFavoredMove(unsigned short nFavoredMove) { m_nFavoredMove = nFavoredMove; }
     CCombatAnimation* GetCombatAnimation() { return m_pCombatAnimation; }
     void SetRecoveryTime(unsigned short nRecoveryTime) { m_nRecoveryTime = nRecoveryTime; }

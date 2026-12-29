@@ -6,6 +6,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include <float.h>
+#include "cconversation.h"
 #include "cgameobject_ai.h"
 #include "cgameobject.h"
 #include "cgameobject_inventory.h"
@@ -13,7 +14,6 @@
 #include "CCreature.h"
 #include "cplayercreature.h"
 #include "artplaceable.h"
-#include "cconversation.h"
 #include "scriptevent.h"
 #include "cappbase.h"
 #include "ccampaign.h"

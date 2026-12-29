@@ -7,7 +7,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include "cobjectstorage.h"
 #include "cgameobject.h"
 #include "CCreature.h"
 #include "cplayercreature.h"
@@ -15,6 +14,7 @@
 #include "carea.h"
 #include "cprojectile.h"
 #include "artplaceable.h"
+#include "cobjectstorage.h"
 #include "cwaypoint.h"
 #include "csoundobject.h"
 #include "ccrowdobject.h"

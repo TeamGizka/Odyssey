@@ -9,22 +9,19 @@
 
 #include "exoresman.h"
 #include "vmachinecommands.h"
-
-#include <stdlib.h>
-#include <math.h>
-
 #include "exobase.h"
 #include "resgff.h"
 #include "cappbase.h"
 #include "ccampaign.h"
+#include "scriptclasses.h"
+#include "cgameobject_ai.h"
+#include "cgameeffect.h"
 #include "cgameobject.h"
+#include "carea.h"
+#include "ctrigger.h"
 #include "CCreature.h"
 #include "cplayercreature.h"
-#include "cgameeffect.h"
 #include "scriptevent.h"
-#include "scriptclasses.h"
-#include "carea.h"
-#include "artplaceable.h"
 #include "ccombatanimation.h"
 #include "canimbase.h"
 #include "cgameobject_inventory.h"
@@ -38,7 +35,6 @@
 #include "cpanelstore.h"
 #include "cjournal.h"
 #include "crules.h"
-#include "ctrigger.h"
 #include "ccombatai_npc.h"
 #include "ccreatureappearance.h"
 #include "resartplaceable.h"
@@ -69,6 +65,8 @@
 #include "ccombatcd.h"
 #include "cwaypoint.h"
 #include "cpanelplayerstatus.h"
+#include "cguimessagebox.h"
+#include "cpanelingameloop.h"
 #include "cguiareatransition.h"
 #include "csoundobject.h"
 #include "canimationsystem.h"
@@ -78,14 +76,16 @@
 #include "ccutscenemoves.h"
 #include "cpanelreward.h"
 #include "careamap.h"
-#include "cpanelingameloop.h"
 #include "cpanelmgspecialselect.h"
-#include "cguimessagebox.h"
 #include "fafinterp.h"
 #include "cpanelscoreboard.h"
+#include "cpanelsplashscreens.h"
+#include "artplaceable.h"
 #include "cpanelloadingscreen.h"
 #include "crebootinfo.h"
 #include "ctutorial.h"
+
+
 
 // The colour and the strength of the sepia view
 extern const Vector vSepiaColor(0.753f, 0.465f, 0.262f);

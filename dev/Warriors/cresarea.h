@@ -35,11 +35,7 @@ public:
 class CSoundEnvironment
 {
 public:
-    CSoundEnvironment()
-    {
-        m_pAmbientSounds = NULL;
-        m_nAmbientSounds = 0;
-    }
+    CSoundEnvironment();
     ~CSoundEnvironment();
 
     CAmbientSound* GetAmbientSound(unsigned int nSound)

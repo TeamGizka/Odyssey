@@ -6,7 +6,7 @@
 
 #include "exobase.h"
 #include "exo2da.h"
-#include "cguimanager.h"
+#include "cpanelsplashscreens.h"
 #include "cappbase.h"
 #include "crebootinfo.h"
 #include "../exosound/exosound.h"

@@ -105,19 +105,6 @@ public:
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     void LoadActionQueue(CResGFF* pRes, CResStruct* pStruct);
-    // PC 0x00479AA0
-    void SignalWait(int nSemaphoreCount)
-    {
-        if (m_nPlayerReplyAnimation > nSemaphoreCount)
-        {
-            m_nPlayerReplyAnimation -= nSemaphoreCount;
-        }
-        else
-        {
-            m_nPlayerReplyAnimation = 0;
-        }
-    }
-    void AcquireVOSoundBank(const CExoString& sConversation) { g_pExoSound->AcquireVOSoundBank(sConversation, &m_pVOSoundBank); }
     void SaveActionQueue(CResGFF* pRes, CResStruct* pStruct);
     void SetUserDefinedEventNumber(int nEventNumber) { m_nUserDefinedEventNumber = nEventNumber; }
 
@@ -172,12 +159,33 @@ public:
         }
         return CExoString("");
     }
+    CResRef GetCurrentConversationResRef()
+    {
+        if (m_pConversation)
+        {
+            return m_pConversation->m_cResRef;
+        }
+        return CResRef("");
+    }
+    // PC 0x00479AA0
+    void SignalWait(int nSemaphoreCount)
+    {
+        if (m_nPlayerReplyAnimation > nSemaphoreCount)
+        {
+            m_nPlayerReplyAnimation -= nSemaphoreCount;
+        }
+        else
+        {
+            m_nPlayerReplyAnimation = 0;
+        }
+    }
     // PC 0x00479AD0
     void SetFaction(int nFaction)
     {
         UpdateObjectState(m_nFaction, nFaction);
         m_nFaction = nFaction;
     }
+    void AcquireVOSoundBank(const CExoString& sConversation) { g_pExoSound->AcquireVOSoundBank(sConversation, &m_pVOSoundBank); }
     void SetLockOrientationToObject(unsigned long oidTarget);
     CObjectId GetLockOnTarget() const { return m_oidLockOnTarget; }
     unsigned long AIActionDoCommand(CAIActionNode* pNode);
@@ -265,14 +273,6 @@ public:
         {
             m_bInConversation = 0;
         }
-    }
-    CResRef GetCurrentConversationResRef()
-    {
-        if (m_pConversation)
-        {
-            return m_pConversation->m_cResRef;
-        }
-        return CResRef("");
     }
     BOOL UpdateConversation();
     void DisplayFloatingText(CExoLocString sText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, BOOL bQueue, float& fDuration, BOOL bShowPanel, BOOL bBark, BOOL bSkippable, BOOL bVisible, BOOL bAutoSkip);

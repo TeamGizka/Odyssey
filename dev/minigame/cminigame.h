@@ -8,7 +8,6 @@
 #include "../Aurora/aurcamera.h"
 #include "../exosound/exosound.h"
 #include "../Warriors/cguidrawable.h"
-#include "../Warriors/crebootinfo.h"
 #include "mgobject.h"
 #include "cmgmosquitoship.h"
 #include "mgobjmanager.h"
@@ -50,6 +49,8 @@ public:
     int m_nPercent;                         // +0
     STRREF m_nStrRef;                       // +4
 };
+
+#include "cminigamestats.h"
 
 #define MG_NUM_RIMS                     64
 #define MG_NUM_REMOVED_RIMS             16

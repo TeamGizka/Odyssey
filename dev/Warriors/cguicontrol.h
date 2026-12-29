@@ -165,22 +165,6 @@ public:
         return this;
     }
     virtual void HandleInputEvent(int nEvent, long nParam);
-    virtual void CaptureMouse(CGuiObject* pObject)
-    {
-        m_pMouseCapture = pObject;
-        if (m_pParent != NULL)
-        {
-            m_pParent->CaptureMouse(this);
-        }
-    }
-    virtual void ReleaseMouse(CGuiObject* pObject)
-    {
-        m_pMouseCapture = NULL;
-        if (m_pParent != NULL)
-        {
-            m_pParent->ReleaseMouse(this);
-        }
-    }
     virtual CGuiObject* HitCheckMouse(int nX, int nY);
     virtual int GetIdealHeight()
     {
@@ -240,6 +224,22 @@ public:
     virtual CGuiControl* GetNextValidControl(int nDirection)
     {
         return m_bEnabled ? this : NULL;
+    }
+    virtual void CaptureMouse(CGuiObject* pObject)
+    {
+        m_pMouseCapture = pObject;
+        if (m_pParent != NULL)
+        {
+            m_pParent->CaptureMouse(this);
+        }
+    }
+    virtual void ReleaseMouse(CGuiObject* pObject)
+    {
+        m_pMouseCapture = NULL;
+        if (m_pParent != NULL)
+        {
+            m_pParent->ReleaseMouse(this);
+        }
     }
 
     void AddEvent(int nEvent, CGuiObject* pObject, PFNGUIEVENT pHandler);

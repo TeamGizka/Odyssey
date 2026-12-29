@@ -32,24 +32,6 @@ public:
 };
 
 ///////////////////////////////////////////////////////////////////////////////
-//  CConversationTag
-//
-//  A participant of a conversation, by tag, and the object found for it.
-///////////////////////////////////////////////////////////////////////////////
-
-class CConversationTag
-{
-public:
-    CConversationTag()
-    {
-        m_oidObject = 0xFFFFFFFF;
-    }
-
-    CExoString m_sTag;                      // +0
-    unsigned long m_oidObject;              // +12
-};
-
-///////////////////////////////////////////////////////////////////////////////
 //  CConversationAnimation
 //
 //  An animation and emotion a participant plays with an entry.
@@ -57,6 +39,8 @@ public:
 
 #define CONVERSATION_ANIMATION_NONE     0xFFFF
 #define CONVERSATION_EMOTION_NONE       0xFFFF
+#define CONVERSATION_INDEX_OWNER        -1
+#define CONVERSATION_INDEX_PLAYER       -2
 
 class CConversationAnimation
 {
@@ -81,7 +65,16 @@ public:
 class CConversationEntry
 {
 public:
-    CConversationEntry();
+    CConversationEntry()
+    {
+        m_pReplies = NULL;
+        m_nReplies = 0;
+        m_bSkippable = TRUE;
+        m_nSpeakerIndex = CONVERSATION_INDEX_OWNER;
+        m_nListenerIndex = CONVERSATION_INDEX_PLAYER;
+        m_pAnimations = NULL;
+        m_nAnimations = 0;
+    }
 
     int m_nSpeakerIndex;                    // +0
     int m_nListenerIndex;                   // +4
@@ -126,13 +119,29 @@ public:
 };
 
 ///////////////////////////////////////////////////////////////////////////////
+//  CConversationTag
+//
+//  A participant of a conversation, by tag, and the object found for it.
+///////////////////////////////////////////////////////////////////////////////
+
+class CConversationTag
+{
+public:
+    CConversationTag()
+    {
+        m_oidObject = 0xFFFFFFFF;
+    }
+
+    CExoString m_sTag;                      // +0
+    unsigned long m_oidObject;              // +12
+};
+
+///////////////////////////////////////////////////////////////////////////////
 //  CConversation
 //
 //  A running conversation: its dialog file, owner and camera (124 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 
-#define CONVERSATION_INDEX_OWNER        -1
-#define CONVERSATION_INDEX_PLAYER       -2
 
 #define CONVERSATION_SECONDS_PER_CHAR   (0.15f * 0.75f)
 

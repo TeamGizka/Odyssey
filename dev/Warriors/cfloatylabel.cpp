@@ -11,6 +11,7 @@
 #include "../Aurora/aurcamera.h"
 #include "../Aurora/aurrenderdx.h"
 #include "cfloatyobjects.h"
+#include "cfloatyconfig.h"
 #include "cguimanager.h"
 #include "cappbase.h"
 #include "ccampaign.h"
@@ -20,7 +21,6 @@
 #include "artplaceablemesh.h"
 #include "canimbase.h"
 #include "worldtimer.h"
-
 #define FLOATY_MICROSECONDS_PER_SECOND  1000000.0f
 #define FLOATY_NO_END_TIME              0xFFFFFFFFFFFFFFFF
 

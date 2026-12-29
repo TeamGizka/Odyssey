@@ -11,6 +11,7 @@
 #include "../Aurora/aurcamera.h"
 #include "../Aurora/aurrenderdx.h"
 #include "cfloatyobjects.h"
+#include "cfloatyconfig.h"
 #include "cguimanager.h"
 #include "cappbase.h"
 #include "ccampaign.h"

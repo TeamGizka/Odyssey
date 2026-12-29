@@ -345,6 +345,10 @@ public:
     {
         return m_lstLineLength.m_nCount;
     }
+    virtual void Draw()
+    {
+        Draw(1.0f);
+    }
     virtual void GetPositionBoundingRect(int& nX, int& nY)
     {
         nX = m_nPositionX;
@@ -369,10 +373,6 @@ public:
     }
     virtual void GetSizeBoundingRect(float& fWidth, float& fHeight);
     virtual void SetSizeBoundingRect(float fWidth, float fHeight);
-    virtual void Draw()
-    {
-        Draw(1.0f);
-    }
     virtual void Draw(float fAlpha);
 
     static void CleanFontManager();

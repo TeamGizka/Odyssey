@@ -9,10 +9,12 @@
 #include <stdio.h>
 #include <math.h>
 #include <float.h>
+#include "cobjectid.h"
 #include "exoresman.h"
 #include "ccampaign.h"
 #include "cappbase.h"
 #include "carea.h"
+#include "ccombat.h"
 #include "CCreature.h"
 #include "cplayercreature.h"
 #include "cguimanager.h"
@@ -44,7 +46,6 @@
 #include "cengineanimation.h"
 #include "canimbase.h"
 #include "cstatuslist.h"
-#include "ccombat.h"
 #include "ccombatinput.h"
 #include "ccamerakingdom.h"
 #include "cstyleanimstorage.h"
@@ -93,7 +94,6 @@ CExoString CCampaign::mruSave("");
 // Set while the player turns into a henchman and back
 BOOL g_bInHenchmanPolymorph = FALSE;
 
-//
 //
 //
 //

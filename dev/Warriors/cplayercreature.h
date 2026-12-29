@@ -69,9 +69,9 @@ class CCutsceneCamera;
 class CHenchmanInfo
 {
 public:
-    ~CHenchmanInfo()
-    {
-    }
+
+
+
 
     CExoString m_sTag;                      // +0
     unsigned char m_pStates[4];             // +12, by henchman state type
@@ -439,15 +439,6 @@ public:
         }
         return m_nBody;
     }
-    // PC 0x00423E20
-    unsigned long GetSpirit()
-    {
-        if (m_nSpirit < 1)
-        {
-            return 1;
-        }
-        return m_nSpirit;
-    }
     // PC 0x00423E00
     unsigned long GetMind()
     {
@@ -456,6 +447,15 @@ public:
             return 1;
         }
         return m_nMind;
+    }
+    // PC 0x00423E20
+    unsigned long GetSpirit()
+    {
+        if (m_nSpirit < 1)
+        {
+            return 1;
+        }
+        return m_nSpirit;
     }
     void UpdateCheckArea();
     class CPlayerControl* GetPlayerControl() { return (CPlayerControl*)m_pReserved2028; }

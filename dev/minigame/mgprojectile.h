@@ -117,6 +117,37 @@ public:
 };
 
 ///////////////////////////////////////////////////////////////////////////////
+//  CMGWeaponStyle
+//
+//  The weapons of a style by level: one table of three columns.
+///////////////////////////////////////////////////////////////////////////////
+
+struct CMGWeaponStyleLevel
+{
+    int m_nPrimaryWeapon;                   // +0
+    int m_nSecondaryWeapon;                 // +4
+    int m_nChargedWeapon;                   // +8
+};
+
+class CMGWeaponStyle
+{
+public:
+    CMGWeaponStyle()
+    {
+        m_pLevels = NULL;
+        m_nNumLevels = 0;
+    }
+    ~CMGWeaponStyle() { delete[] m_pLevels; }
+
+    bool Load(CResRef cResRef);
+    int GetWeapon(int nLevel, int nType);
+
+    CResRef m_cResRef;                      // +0
+    CMGWeaponStyleLevel* m_pLevels;         // +16
+    int m_nNumLevels;                       // +20
+};
+
+///////////////////////////////////////////////////////////////////////////////
 //  CMGBomb (312 bytes)
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -248,37 +279,6 @@ public:
     virtual void SetOwner(CMGObject* pOwner, Part* pOwnerPart);
     virtual bool TakeDamage(int nDamage);
     virtual void FireSideCar(int nWeapon);
-};
-
-///////////////////////////////////////////////////////////////////////////////
-//  CMGWeaponStyle
-//
-//  The weapons of a style by level: one table of three columns.
-///////////////////////////////////////////////////////////////////////////////
-
-struct CMGWeaponStyleLevel
-{
-    int m_nPrimaryWeapon;                   // +0
-    int m_nSecondaryWeapon;                 // +4
-    int m_nChargedWeapon;                   // +8
-};
-
-class CMGWeaponStyle
-{
-public:
-    CMGWeaponStyle()
-    {
-        m_pLevels = NULL;
-        m_nNumLevels = 0;
-    }
-    ~CMGWeaponStyle() { delete[] m_pLevels; }
-
-    bool Load(CResRef cResRef);
-    int GetWeapon(int nLevel, int nType);
-
-    CResRef m_cResRef;                      // +0
-    CMGWeaponStyleLevel* m_pLevels;         // +16
-    int m_nNumLevels;                       // +20
 };
 
 ///////////////////////////////////////////////////////////////////////////////

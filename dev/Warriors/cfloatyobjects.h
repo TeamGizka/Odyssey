@@ -4,12 +4,14 @@
 #include "exobase.h"
 #include "cobjectid.h"
 #include "cguidrawable.h"
-#include "cfloatyconfig.h"
 #include "cpanelonelabel.h"
 #include "cpanellabelandicon.h"
 #include "cpaneloneprogressbar.h"
 
 class CGameObject;
+class CFloatyText;
+class CFloatyImage;
+class CFloatyProgressBar;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CFloatyObject

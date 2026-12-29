@@ -333,10 +333,4 @@ public:
     CRoom* m_pSavedRoom;                    // +152
 };
 
-inline void CManagerWarriors::ShowSplashScreens(const CResRef& c2DA)
-{
-    m_pSplashScreens = new CPanelSplashScreens(this, c2DA);
-    AddPanel(m_pSplashScreens, TRUE, TRUE);
-}
-
 #endif
