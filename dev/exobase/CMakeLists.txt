@@ -4,6 +4,7 @@ jade_library(exobase "..\\commoninclude" "/G7"
   resgff.cpp
   exotimers.cpp
   exostring.cpp
+  exostringlist.cpp
   exolinkedlist.cpp
   exoresman.cpp
   exo2da.cpp
