@@ -388,6 +388,7 @@ class CTriggerList
 {
 public:
     CTriggerList(CObjectId oidOwner = CObjectId()) : m_oidOwner(oidOwner) {}
+    ~CTriggerList() {}
 
     BOOL IsParticipant(BOOL bActiveOnly);
     int HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas, CExoArrayList<CObjectId>* plPrevious);

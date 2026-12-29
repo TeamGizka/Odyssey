@@ -25,6 +25,7 @@ public:
         m_nWeight = 0;
         m_bWeightOverride = FALSE;
     }
+    ~CRandomRewards() {}
 
     int GivePlayerSilver(int nWeight);
     int GivePlayerXP(int nWeight);

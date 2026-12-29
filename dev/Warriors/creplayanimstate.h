@@ -24,6 +24,8 @@ public:
 class CReplayAnimList
 {
 public:
+    CReplayAnimList() {}
+
     int m_nNumAnims;                        // +0
     CReplayAnim* m_pAnims;                  // +4
     Vector m_vPosition;                     // +8

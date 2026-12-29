@@ -143,6 +143,7 @@ class CNodeMaterial : public CBaseMaterial
 {
 public:
     CNodeMaterial();
+    ~CNodeMaterial() {}
     void ParseField(char* szField);
     void Write(char* sBuffer);
     void Write(FILE* pFile);

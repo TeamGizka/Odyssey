@@ -14,6 +14,7 @@
 class CInterpNodeBase
 {
 public:
+    CInterpNodeBase() {}
     virtual ~CInterpNodeBase() {}
     // PC 0x00467700
     virtual float Update(float fDeltaTime) { return 1.0f; }
