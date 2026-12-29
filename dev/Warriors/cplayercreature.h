@@ -410,24 +410,24 @@ public:
     void HandleInputEvent(CActionTrigger* pTrigger);
     void SetHenchmanState(int nHenchman, int nType, int nState);
     void SetHenchmanCombatMode(int, int);
-    int DoGUIEffect(int);
+    void DoGUIEffect(int);
     int GetAlignmentGuiEffect(int);
-    int GetCurrentCombatAreaCameraAngle();
+    float GetCurrentCombatAreaCameraAngle();
     int GetHenchmanDefaultCombatMode(int);
     int GetHenchmanDefaultCombatModeType(int);
     int GetHenchmanLockStrRef(int);
-    int GetHenchmanRimName(int);
-    int GetHenchmanStatMax(int);
+    CExoString GetHenchmanRimName(int);
+    float GetHenchmanStatMax(int);
     int GetHenchmanUnavailableMessage(int);
     int GetNumFollowersAttained();
-    int GetValidStyleDescriptor(int);
+    CStyleDescriptor* GetValidStyleDescriptor(int);
     // A stat log of the development builds; the body in the .cpp is compiled out.
     //
     void LogPlayerStat(const CExoString& sStat, int nValue);
-    int RecommendedLevelUp(int);
+    void RecommendedLevelUp(int);
     int RestorePrevCameraBehavior(CCameraParameters*);
     void SetExploreCombatState(int nCombatState);
-    int SetHenchmanPortrait(int, CResRef);
+    void SetHenchmanPortrait(int, CResRef);
     void SetHenchmanDead(int nHenchman) { m_aHenchmen[nHenchman].m_bDead = TRUE; }
     void SetHenchmanAppearance(int nHenchman, int nAppearance) { m_aHenchmen[nHenchman].m_nAppearance = nAppearance; }
     // PC 0x00423DE0
@@ -457,7 +457,7 @@ public:
         }
         return m_nMind;
     }
-    int UpdateCheckArea();
+    void UpdateCheckArea();
     class CPlayerControl* GetPlayerControl() { return (CPlayerControl*)m_pReserved2028; }
     void SetPlayerControl(CPlayerControl* pControl)
     {
