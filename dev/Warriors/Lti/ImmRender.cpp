@@ -266,9 +266,9 @@ void ImmRenderVTC::SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, flo
     {
         case Aurora::STREAM_TEXCOORD:
         {
-            float* pVertex = (float*)m_pVertex;
-            pVertex[4] = f0;
-            pVertex[5] = f1;
+            ((RenderVertexVTC*)m_pVertex)->SetTexCoord(f0, f1);
+//
+//
             break;
         }
         default:

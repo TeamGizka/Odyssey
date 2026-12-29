@@ -1713,28 +1713,28 @@ void MdlNodeTriMesh::CreateInterleavedData()
         m_nAlphaOffset = nStride;
         nStride += sizeof(float);
     }
-    if (pVertex->m_nTextureFlags & 1)
+    if (pVertex->HasTexture(1))
     {
         m_nTextureCount++;
         m_nVertexFormat |= VERTEX_FORMAT_TEXCOORD0;
         m_nTexCoord0Offset = nStride;
         nStride += 2 * sizeof(float);
     }
-    if (pVertex->m_nTextureFlags & 2)
+    if (pVertex->HasTexture(2))
     {
         m_nTextureCount++;
         m_nVertexFormat |= VERTEX_FORMAT_TEXCOORD1;
         m_nTexCoord1Offset = nStride;
         nStride += 2 * sizeof(float);
     }
-    if (pVertex->m_nTextureFlags & 4)
+    if (pVertex->HasTexture(4))
     {
         m_nTextureCount++;
         m_nVertexFormat |= VERTEX_FORMAT_TEXCOORD2;
         m_nTexCoord2Offset = nStride;
         nStride += 2 * sizeof(float);
     }
-    if (pVertex->m_nTextureFlags & 8)
+    if (pVertex->HasTexture(8))
     {
         m_nTextureCount++;
         m_nVertexFormat |= VERTEX_FORMAT_TEXCOORD3;
@@ -1755,7 +1755,7 @@ void MdlNodeAABB::CreateCPUData()
 {
     VertexData* pFirst = m_pPostProcess->m_lstVertices[0];
     m_lVertices.SetSize(m_nVertexCount);
-    if (pFirst->m_nTextureFlags & 2)
+    if (pFirst->HasTexture(2))
     {
         m_lTextureCoordinates.SetSize(m_nVertexCount);
     }
@@ -1763,7 +1763,7 @@ void MdlNodeAABB::CreateCPUData()
     {
         VertexData* pVertex = m_pPostProcess->m_lstVertices[i];
         m_lVertices[i] = pVertex->m_vPosition;
-        if (pFirst->m_nTextureFlags & 2)
+        if (pFirst->HasTexture(2))
         {
             RenderVertexT& cCoordinate = m_lTextureCoordinates[i];
             cCoordinate.u = pVertex->m_vTexture1.m_fX;

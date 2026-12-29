@@ -7,6 +7,7 @@
 #include "../Math3D/math3d.h"
 #include "aurlist.h"
 #include "aurvertexprog.h"
+#include "aurtypes.h"
 
 namespace Aurora
 {
@@ -170,40 +171,6 @@ enum AuroraBlendModes
 extern int rendervolumesassolids;
 extern int g_nScreenWidth;
 extern int g_nScreenHeight;
-
-struct RenderVertexN
-{
-    Vector normal;
-};
-
-struct RenderVertexT
-{
-    float u;
-    float v;
-};
-
-struct RenderVertexVT
-{
-    float position[3];
-    float u;
-    float v;
-};
-
-struct RenderVertexVC
-{
-    float position[3];
-    DWORD color;
-};
-
-struct RenderVertexVTC
-{
-    RenderVertexVTC() {}
-
-    float position[3];
-    DWORD color;
-    float u;
-    float v;
-};
 
 struct BINK;
 class CAurTexture;

@@ -161,28 +161,28 @@ void MdlNodeSkin::InternalPostProcess(int nPass, MdlNode* pRoot)
                 m_nAlphaOffset = nOffset;
                 nOffset += 4;
             }
-            if (pVertex->m_nTextureFlags & 1)
+            if (pVertex->HasTexture(1))
             {
                 m_nTextureCount++;
                 m_nVertexFormat |= VERTEX_FORMAT_TEXCOORD0;
                 m_nTexCoord0Offset = nOffset;
                 nOffset += 8;
             }
-            if (pVertex->m_nTextureFlags & 2)
+            if (pVertex->HasTexture(2))
             {
                 m_nTextureCount++;
                 m_nVertexFormat |= VERTEX_FORMAT_TEXCOORD1;
                 m_nTexCoord1Offset = nOffset;
                 nOffset += 8;
             }
-            if (pVertex->m_nTextureFlags & 4)
+            if (pVertex->HasTexture(4))
             {
                 m_nTextureCount++;
                 m_nVertexFormat |= VERTEX_FORMAT_TEXCOORD2;
                 m_nTexCoord2Offset = nOffset;
                 nOffset += 8;
             }
-            if (pVertex->m_nTextureFlags & 8)
+            if (pVertex->HasTexture(8))
             {
                 m_nTextureCount++;
                 m_nVertexFormat |= VERTEX_FORMAT_TEXCOORD3;

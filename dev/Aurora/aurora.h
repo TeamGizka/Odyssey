@@ -4,6 +4,7 @@
 extern float DeltaT;
 #include "aurpointer.h"
 #include "../Math3D/math3d.h"
+#include "aurtypes.h"
 
 void safestrcpy(char* sDest, const char* sSource, int nSize);
 void safesprintf(char* sDest, int nSize, const char* sFormat, ...);
@@ -302,25 +303,6 @@ public:
     void SetGrassNearClip(float fGrassNearClip);
 
     static float m_fAccumulationRatio;
-};
-
-class VertexData
-{
-public:
-    VertexData(const Vector& vPosition, const Vector& vNormal, const Vector* pTexture0,
-               const Vector* pTexture1, const Vector* pTexture2, const Vector* pTexture3,
-               const Vector* pColor, const float* pfAlpha);
-    bool operator==(const VertexData& other);
-
-    Vector m_vPosition;
-    Vector m_vTexture0;
-    Vector m_vTexture1;
-    Vector m_vTexture2;
-    Vector m_vTexture3;
-    Vector m_vNormal;
-    Vector m_vColor;
-    float m_fAlpha;
-    unsigned char m_nTextureFlags;
 };
 
 class PostedString
