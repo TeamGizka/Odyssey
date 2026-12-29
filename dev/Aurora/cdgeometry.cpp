@@ -349,15 +349,15 @@ int IntersectSegPlane(const Vector& vStart, const Vector& vEnd, const Vector& vP
         return 1;
     }
     float fPosition = (vPlane - vStart) * vNormal / fDenominator;
-    if (fPosition < 0.0f || fPosition > 1.0f)
+    if (fPosition >= 0.0f && fPosition <= 1.0f)
     {
-        return 0;
+        if (pIntersection != 0)
+        {
+            *pIntersection = vStart + vSegment * fPosition;
+        }
+        return 1;
     }
-    if (pIntersection != 0)
-    {
-        *pIntersection = vStart + vSegment * fPosition;
-    }
-    return 1;
+    return 0;
 }
 
 CCdParallelogram::CCdParallelogram(Vector& vCorner, Vector& vSide1, Vector& vSide2)
