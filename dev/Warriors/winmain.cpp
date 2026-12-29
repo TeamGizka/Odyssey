@@ -919,13 +919,14 @@ void EnterAurRenderLoop()
 
 void AurRenderScene()
 {
-    if (g_pAppBase->GetCampaign()->GetCamera())
+    CAurCamera* pCamera = g_pAppBase->GetCampaign()->GetCamera();
+    if (pCamera)
     {
         AurIncrementGlobalFrameCounter();
         D3DRender::BeginScene();
         D3DRender::Clear(CLEAR_ALL);
         AurStringsClearBuffer();
-        g_pAppBase->GetCampaign()->GetCamera()->RenderScene();
+        pCamera->RenderScene();
         D3DRender::EndScene(TRUE);
     }
 }
