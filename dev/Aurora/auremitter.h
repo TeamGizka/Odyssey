@@ -329,11 +329,11 @@ public:
     unsigned char IsAffectedByWind();
     unsigned char IsBouncing();
     unsigned char IsInheriting();
-    int IsNodeInheritingLocal();
-    bool IsPointToPoint();
-    bool IsPointToPointSel();
-    int IsRandomStart();
-    bool IsTinted();
+    unsigned char IsNodeInheritingLocal();
+    unsigned char IsPointToPoint();
+    unsigned char IsPointToPointSel();
+    unsigned char IsRandomStart();
+    unsigned char IsTinted();
 
     float m_fDeadSpace;
     float m_fBlastRadius;
@@ -571,7 +571,7 @@ public:
     // PC 0x00632AC0
     virtual float ISRGetDistance();
     float GetGobAlpha();
-    int IsInheritingLocal();
+    bool IsInheritingLocal();
     void MoveFunc(float fTimeStep);
     void RenderBoundingSphere();
     void chkParticleLife(float fTimeStep);

@@ -117,6 +117,59 @@ void Detonate(CAurObject* pObject, char* sEvent, void* pData, void* pUserData)
 {
     static_cast<PartEmitter*>(pData)->m_bDetonated = true;
 }
+unsigned char MdlNodeEmitter::IsPointToPoint()
+{
+    unsigned char bbPointToPoint = (unsigned char)m_EmitterFlags.m_bPointToPoint;
+    return bbPointToPoint;
+}
+
+unsigned char MdlNodeEmitter::IsPointToPointSel()
+{
+    unsigned char bbPointToPointSel = (unsigned char)m_EmitterFlags.m_bPointToPointSel;
+    return bbPointToPointSel;
+}
+
+unsigned char MdlNodeEmitter::IsAffectedByWind()
+{
+    unsigned char bbAffectedByWind = (unsigned char)m_EmitterFlags.m_bAffectedByWind;
+    return bbAffectedByWind;
+}
+
+unsigned char MdlNodeEmitter::IsTinted()
+{
+    unsigned char bbTinted = (unsigned char)m_EmitterFlags.m_bTinted;
+    return bbTinted;
+}
+
+unsigned char MdlNodeEmitter::IsBouncing()
+{
+    unsigned char bbBouncing = (unsigned char)m_EmitterFlags.m_bBouncing;
+    return bbBouncing;
+}
+
+unsigned char MdlNodeEmitter::IsRandomStart()
+{
+    unsigned char bbRandomStart = (unsigned char)m_EmitterFlags.m_bRandom;
+    return bbRandomStart;
+}
+
+unsigned char MdlNodeEmitter::IsInheriting()
+{
+    unsigned char bbInheriting = (unsigned char)m_EmitterFlags.m_bInheriting;
+    return bbInheriting;
+}
+
+unsigned char MdlNodeEmitter::IsNodeInheritingLocal()
+{
+    unsigned char bbInheritingLocal = (unsigned char)m_EmitterFlags.m_bInheritingLocal;
+    return bbInheritingLocal;
+}
+
+bool PartEmitter::IsInheritingLocal()
+{
+    return m_pAurObject != 0 && static_cast<MdlNodeEmitter*>(m_pNode)->IsNodeInheritingLocal();
+}
+
 // PC 0x0062FA50
 unsigned char MdlNodeEmitter::IsAlwaysAnimating()
 {
@@ -628,6 +681,13 @@ void PartEmitter::moveParticleInherit(Particle* pParticle)
     pParticle->m_vPosition = qRotation * (pParticle->m_vPosition - m_vLastOrigin) + m_vOrigin;
     pParticle->m_vVelocity = qRotation * pParticle->m_vVelocity;
 }
+
+void PartEmitter::moveParticleInheritLocal(Particle* pParticle)
+{
+    Vector vOffset = m_vInheritPosition - m_vLastInheritPosition;
+    pParticle->m_vPosition += vOffset;
+    pParticle->m_vOrigin += vOffset;
+}
 // PC 0x00630DA0
 void PartEmitter::moveParticleInheritPart(Particle* pParticle)
 {
@@ -704,6 +764,291 @@ void PartEmitter::moveParticleBounce(Particle* pParticle, const Vector& vStart, 
         }
     }
 }
+
+void PartEmitter::MoveFunc(float fTimeStep)
+{
+    List<int> lstDead;
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    if (pNode->IsPointToPoint())
+    {
+        if (m_pTarget == 0)
+        {
+            return;
+        }
+        if (pNode->IsPointToPointSel())
+        {
+            moveParticlesP2PBezier(fTimeStep, lstDead);
+        }
+        else
+        {
+            moveParticlesP2PGrav(fTimeStep, lstDead);
+        }
+    }
+    else
+    {
+        moveParticlesStandard(fTimeStep, lstDead);
+    }
+    for (int i = lstDead.GetSize() - 1; i >= 0; i--)
+    {
+        int nParticle = lstDead[i];
+        AddDeadParticle(m_lstActive[nParticle]);
+        m_lstActive.DelIndex(nParticle);
+    }
+}
+
+void PartEmitter::moveParticlesP2PBezier(float fTimeStep, List<int>& lstDead)
+{
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    Vector vPrevious;
+    Vector vWind(0.0f, 0.0f, 0.0f);
+    unsigned char bBouncing = pNode->IsBouncing();
+    unsigned char bAffectedByWind = pNode->IsAffectedByWind();
+    int nWindCounter = m_lstActive.GetSize();
+
+    void (PartEmitter::*pfnInherit)(Particle*);
+    if (pNode->IsInheriting())
+    {
+        pfnInherit = &PartEmitter::moveParticleInherit;
+    }
+    else if (pNode->IsNodeInheritingLocal() && m_pAurObject != 0)
+    {
+        pfnInherit = &PartEmitter::moveParticleInheritLocal;
+    }
+    else if (pNode->IsInheritingPart())
+    {
+        pfnInherit = &PartEmitter::moveParticleInheritPart;
+    }
+    else
+    {
+        pfnInherit = &PartEmitter::moveParticleInheritNone;
+    }
+
+    Vector vTarget = m_pTarget->GetPosition();
+    if (m_fTargetSize != 0.0f)
+    {
+        Vector vRandom;
+        vRandom.m_fX = ((float)rand() / 32767.0f - 0.5f) * m_fTargetSize;
+        vRandom.m_fY = ((float)rand() / 32767.0f - 0.5f) * m_fTargetSize;
+        vRandom.m_fZ = ((float)rand() / 32767.0f - 0.5f) * m_fTargetSize;
+        vTarget += vRandom;
+    }
+    Vector vTargetDirection = m_pTarget->GetOrientation().zdir();
+
+    for (int i = 0; i < m_lstActive.GetSize(); i++)
+    {
+        Particle* pParticle = m_lstActive[i];
+        bool bHidden = false;
+        vPrevious = pParticle->m_vPosition;
+        if (m_fCombineTime != 0.0f)
+        {
+            (this->*pfnInherit)(pParticle);
+            if (bAffectedByWind)
+            {
+                moveParticleWind(pParticle, nWindCounter, vWind, fTimeStep, bHidden);
+            }
+            pParticle->m_vPosition += pParticle->m_vVelocity * fTimeStep;
+            pParticle->m_vVelocity.m_fZ -= fTimeStep * m_fMass * 9.81f;
+            pParticle->m_vPosition += pParticle->m_vDrift * pParticle->m_fSpeed * fTimeStep;
+            pParticle->m_fSpeed *= 1.0f - fTimeStep;
+            pParticle->m_fSpeed = max(0.0f, pParticle->m_fSpeed);
+        }
+        float fTime = pParticle->m_fAge / m_fLifeTime;
+        fTime = min(fTime, 1.0f);
+        float fInverse = 1.0f - fTime;
+        float fInverseSquared = fInverse * fInverse;
+        float fTimeSquared = fTime * fTime;
+        float fStartWeight = fInverseSquared * fInverse;
+        float fStartControlWeight = fInverseSquared * fTime * 3.0f;
+        float fEndControlWeight = fTimeSquared * fInverse * 3.0f;
+        float fEndWeight = fTimeSquared * fTime;
+        Vector vCurve = m_vOrigin * fStartWeight +
+                        (m_vDirection * m_fPointToPointBezier2 + m_vOrigin) * fStartControlWeight +
+                        (vTargetDirection * m_fPointToPointBezier3 + vTarget) * fEndControlWeight +
+                        vTarget * fEndWeight;
+        float fCombine = (float)pow(fEndWeight, m_fCombineTime);
+        pParticle->m_vPosition = vCurve * fCombine + pParticle->m_vPosition * (1.0f - fCombine);
+        if (bBouncing)
+        {
+            moveParticleBounce(pParticle, vPrevious, fTimeStep, bHidden);
+            if (bHidden)
+            {
+                lstDead.Add(i);
+            }
+        }
+    }
+}
+
+void PartEmitter::moveParticlesP2PGrav(float fTimeStep, List<int>& lstDead)
+{
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    Vector vTarget;
+    Vector vPrevious;
+    Vector vDelta;
+    Vector vWind(0.0f, 0.0f, 0.0f);
+    unsigned char bBouncing = pNode->IsBouncing();
+    unsigned char bAffectedByWind = pNode->IsAffectedByWind();
+    int nWindCounter = m_lstActive.GetSize();
+
+    void (PartEmitter::*pfnInherit)(Particle*);
+    if (pNode->IsInheriting())
+    {
+        pfnInherit = &PartEmitter::moveParticleInherit;
+    }
+    else if (pNode->IsNodeInheritingLocal() && m_pAurObject != 0)
+    {
+        pfnInherit = &PartEmitter::moveParticleInheritLocal;
+    }
+    else if (pNode->IsInheritingPart())
+    {
+        pfnInherit = &PartEmitter::moveParticleInheritPart;
+    }
+    else
+    {
+        pfnInherit = &PartEmitter::moveParticleInheritNone;
+    }
+
+    vTarget = m_pTarget->GetPosition();
+    if (m_fTargetSize != 0.0f)
+    {
+        Vector vRandom;
+        vRandom.m_fX = ((float)rand() / 32767.0f - 0.5f) * m_fTargetSize;
+        vRandom.m_fY = ((float)rand() / 32767.0f - 0.5f) * m_fTargetSize;
+        vRandom.m_fZ = ((float)rand() / 32767.0f - 0.5f) * m_fTargetSize;
+        vTarget += vRandom;
+    }
+
+    for (int i = 0; i < m_lstActive.GetSize(); i++)
+    {
+        Particle* pParticle = m_lstActive[i];
+        bool bHidden = false;
+        vPrevious = pParticle->m_vPosition;
+        (this->*pfnInherit)(pParticle);
+        if (bAffectedByWind)
+        {
+            moveParticleWind(pParticle, nWindCounter, vWind, fTimeStep, bHidden);
+        }
+        pParticle->m_vPosition += pParticle->m_vDrift * pParticle->m_fSpeed * fTimeStep;
+        pParticle->m_fSpeed *= 1.0f - fTimeStep;
+        pParticle->m_fSpeed = max(0.0f, pParticle->m_fSpeed);
+        vDelta = vTarget - pParticle->m_vPosition;
+        float fDistance = magnitude(vDelta);
+        if (fDistance <= m_fThreshold)
+        {
+            lstDead.Add(i);
+            continue;
+        }
+        pParticle->m_vVelocity *= (float)pow(m_fDrag, fTimeStep);
+        Vector vAcceleration = vDelta / fDistance * m_fGravity * fTimeStep;
+        pParticle->m_vPosition += vAcceleration * fTimeStep;
+        pParticle->m_vVelocity += vAcceleration;
+        vDelta = pParticle->m_vPosition - vPrevious;
+        if (!vDelta.IsZero())
+        {
+            pParticle->m_vHeading = normalize(vDelta);
+        }
+        vDelta = vTarget - segmentproject(vPrevious, pParticle->m_vPosition, vTarget);
+        if (vDelta * vDelta <= m_fThreshold * m_fThreshold)
+        {
+            lstDead.Add(i);
+            continue;
+        }
+        pParticle->m_vPosition += pParticle->m_vVelocity * fTimeStep;
+        pParticle->m_vVelocity.m_fZ -= fTimeStep * m_fMass * 9.81f;
+        if (bBouncing)
+        {
+            moveParticleBounce(pParticle, vPrevious, fTimeStep, bHidden);
+            if (bHidden)
+            {
+                lstDead.Add(i);
+            }
+        }
+    }
+}
+
+void PartEmitter::moveParticlesStandard(float fTimeStep, List<int>& lstDead)
+{
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    Vector vPrevious;
+    Vector vWind(0.0f, 0.0f, 0.0f);
+    unsigned char bBouncing = pNode->IsBouncing();
+    unsigned char bAffectedByWind = pNode->IsAffectedByWind();
+    int nWindCounter = m_lstActive.GetSize();
+
+    void (PartEmitter::*pfnInherit)(Particle*);
+    if (pNode->IsInheriting())
+    {
+        pfnInherit = &PartEmitter::moveParticleInherit;
+    }
+    else if (pNode->IsNodeInheritingLocal() && m_pAurObject != 0)
+    {
+        pfnInherit = &PartEmitter::moveParticleInheritLocal;
+    }
+    else if (pNode->IsInheritingPart())
+    {
+        pfnInherit = &PartEmitter::moveParticleInheritPart;
+    }
+    else
+    {
+        pfnInherit = &PartEmitter::moveParticleInheritNone;
+    }
+
+    float fSlowDown = 1.0f - fTimeStep;
+    fSlowDown = max(0.0f, fSlowDown);
+
+    if (bBouncing || bAffectedByWind)
+    {
+        for (int i = 0; i < m_lstActive.GetSize(); i++)
+        {
+            bool bHidden = false;
+            Particle* pParticle = m_lstActive[i];
+            if (!pParticle->m_bSettled)
+            {
+                vPrevious = pParticle->m_vPosition;
+                (this->*pfnInherit)(pParticle);
+                if (bAffectedByWind)
+                {
+                    moveParticleWind(pParticle, nWindCounter, vWind, fTimeStep, bHidden);
+                }
+                pParticle->m_vPosition.m_fX +=
+                    (pParticle->m_vDrift.m_fX * pParticle->m_fSpeed + pParticle->m_vVelocity.m_fX) * fTimeStep;
+                pParticle->m_vPosition.m_fY +=
+                    (pParticle->m_vDrift.m_fY * pParticle->m_fSpeed + pParticle->m_vVelocity.m_fY) * fTimeStep;
+                pParticle->m_vPosition.m_fZ +=
+                    (pParticle->m_vDrift.m_fZ * pParticle->m_fSpeed + pParticle->m_vVelocity.m_fZ) * fTimeStep;
+                pParticle->m_vVelocity.m_fZ -= fTimeStep * m_fMass * 9.81f;
+                pParticle->m_fSpeed *= fSlowDown;
+                if (bBouncing)
+                {
+                    moveParticleBounce(pParticle, vPrevious, fTimeStep, bHidden);
+                    if (bHidden)
+                    {
+                        lstDead.Add(i);
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        for (int i = 0; i < m_lstActive.GetSize(); i++)
+        {
+            Particle* pParticle = m_lstActive[i];
+            if (!pParticle->m_bSettled)
+            {
+                vPrevious = pParticle->m_vPosition;
+                (this->*pfnInherit)(pParticle);
+                pParticle->m_vPosition.m_fX +=
+                    (pParticle->m_vDrift.m_fX * pParticle->m_fSpeed + pParticle->m_vVelocity.m_fX) * fTimeStep;
+                pParticle->m_vPosition.m_fY +=
+                    (pParticle->m_vDrift.m_fY * pParticle->m_fSpeed + pParticle->m_vVelocity.m_fY) * fTimeStep;
+                pParticle->m_vPosition.m_fZ +=
+                    (pParticle->m_vDrift.m_fZ * pParticle->m_fSpeed + pParticle->m_vVelocity.m_fZ) * fTimeStep;
+                pParticle->m_vVelocity.m_fZ -= fTimeStep * m_fMass * 9.81f;
+                pParticle->m_fSpeed *= fSlowDown;
+            }
+        }
+    }
+}
 // PC 0x00635810
 void PartEmitter::AddDeadParticle(Particle* pParticle)
 {
@@ -750,6 +1095,14 @@ void PartEmitter::CleanDeadParticles()
     for (i = 0; i < cm_lstToBeDeletedParticles.m_nCount; i++)
         delete cm_lstToBeDeletedParticles[i];
     cm_lstToBeDeletedParticles.SetSize(0);
+}
+
+float PartEmitter::GetGobAlpha()
+{
+    float fAlpha = 1.0f;
+    if (m_pAurObject)
+        fAlpha = m_pAurObject->GetTotalAlpha();
+    return fAlpha;
 }
 
 // PC 0x0063CC20
@@ -1294,6 +1647,18 @@ int PartEmitter::GetPreviousParticleFrame(int nFrame)
         }
     }
     return -1;
+}
+
+void PartEmitter::RenderBoundingSphere()
+{
+    Vector vPosition;
+    Quaternion qOrientation;
+
+    GetWorld(vPosition, qOrientation);
+
+    Vector vColor(1.0f, 0.5f, 1.0f);
+
+    D3DRender::DrawSphereBound(m_fRadius, vPosition, vColor, 1.0f, true);
 }
 // PC 0x00630FB0
 void PartEmitter::InterpolateRenderedVariables(Particle* pParticle, int nIndex, float fObjectScale, Vector& vColor,
@@ -1939,6 +2304,54 @@ void PartEmitter::RestoreRenderProperties(bool bRestore)
         D3DRender::Disable(Aurora::ENABLE_STENCIL_TEST);
     }
 }
+void PartEmitter::chkParticleLife(float fTimeStep)
+{
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    if (m_fLifeTime < 0.0f || (m_nUpdateMode == UPDATE_SINGLE && pNode->m_nLoop == 0))
+    {
+        for (int i = m_lstActive.GetSize() - 1; i >= 0; i--)
+        {
+            Particle* pParticle = m_lstActive[i];
+            pParticle->m_fAge += fTimeStep;
+            if (pParticle->m_fAge < 0.0f)
+            {
+                pParticle->m_fAge = 0.0f;
+                pParticle->m_fFrameStartAge = 0.0f;
+            }
+        }
+    }
+    else
+    {
+        bool bChunky = pNode->m_sChunkName[0] != 0;
+        for (int i = m_lstActive.GetSize() - 1; i >= 0; i--)
+        {
+            Particle* pParticle = m_lstActive[i];
+            pParticle->m_fAge += fTimeStep;
+            if (pParticle->m_fAge >= m_fLifeTime)
+            {
+                if (pNode->m_nLoop == 0)
+                {
+                    if (bChunky)
+                    {
+                        Gob* pGob = ((ChunkyParticle*)pParticle)->m_pGob;
+                        if (pGob != 0)
+                        {
+                            pGob->AttachToScene(0, 3);
+                        }
+                    }
+                    m_lstActive.m_nCount--;
+                    memmove(&m_lstActive[i], &m_lstActive[i + 1], (m_lstActive.GetSize() - i) * sizeof(Particle*));
+                    AddDeadParticle(pParticle);
+                }
+                else
+                {
+                    pParticle->m_fAge = 0.0f;
+                }
+            }
+        }
+    }
+}
+
 // PC 0x00632960
 void PartEmitter::chkRandom(Particle* pParticle)
 {
