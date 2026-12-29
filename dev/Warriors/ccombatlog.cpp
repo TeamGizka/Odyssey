@@ -9,6 +9,7 @@
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "carea.h"
+#include "cplayercreature.h"
 
 extern int memoryused;
 
@@ -48,6 +49,15 @@ void CCombatLog::LogMessage(int nType, const CExoString& sMessage, const CExoStr
     {
         g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat(sLine.CStr());
     }
+}
+
+void CCombatLog::LogSummary()
+{
+    CExoString sMessage;
+    sMessage.Format("Summary Money %d", g_pAppBase->GetCampaign()->GetPlayerCreature()->GetMoney());
+    LogMessage(0, sMessage, "", "", "");
+    sMessage.Format("Summary XP %d", g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nExperience);
+    LogMessage(0, sMessage, "", "", "");
 }
 
 // PC 0x0044AD50
