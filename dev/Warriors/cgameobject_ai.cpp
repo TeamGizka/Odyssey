@@ -212,16 +212,6 @@ const int CGameObject_AI::AI_TIME_SLICE = 1000;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004D8F70
 CAIActionNode::CAIActionNode()
@@ -679,6 +669,16 @@ void CGameObject_AI::AddAction(
     m_lActionQueue.AddTail(pNode);
 
     TestActionList();
+}
+
+unsigned short CGameObject_AI::GetNewGroupID()
+{
+    m_nCurrentGroupId = m_nNextGroupId++;
+    if (m_nNextGroupId == 0xFFFF)
+    {
+        m_nNextGroupId = 0;
+    }
+    return m_nCurrentGroupId;
 }
 
 // PC 0x004D94B0
@@ -2535,6 +2535,11 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
     return ACTION_COMPLETE;
 }
 
+unsigned long CGameObject_AI::AIActionPlayerCombat(CAIActionNode* pNode)
+{
+    return ACTION_FAILED;
+}
+
 // PC 0x004D97E0
 unsigned long CGameObject_AI::AIActionPlaySound(CAIActionNode* pNode)
 {
@@ -2930,11 +2935,6 @@ BOOL CGameObject_AI::GetConversationAlienVOSkip()
     return FALSE;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
