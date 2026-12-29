@@ -4994,7 +4994,8 @@ void RegisterStaticMaterials(PartTriMesh* pTriMesh)
 
 void RegisterStaticMaterials(CAurRoom* pRoom)
 {
-    for (int i = 0; i < pRoom->m_lstTriMeshes.GetSize(); i++)
+    int i;
+    for (i = 0; i < pRoom->m_lstTriMeshes.m_nCount; i++)
     {
         RegisterStaticMaterials(pRoom->m_lstTriMeshes[i]);
     }
@@ -6338,10 +6339,7 @@ CAurRoom* Scene::LoadRoom(CAurRoom* pRoom)
         PostProcessGob(pGob);
         pGob->SetScene(this, 0, 3);
     }
-    for (i = 0; i < pRoom->m_lstTriMeshes.m_nCount; i++)
-    {
-        RegisterStaticMaterials(pRoom->m_lstTriMeshes[i]);
-    }
+    RegisterStaticMaterials(pRoom);
     AurTextureSetModeDynamic();
     pRoom->m_nLoadState = CAurRoom::ROOM_LOADED;
     if (pRoom->m_pLoadedCallback != 0)
