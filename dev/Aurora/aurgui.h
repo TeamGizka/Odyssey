@@ -69,6 +69,52 @@ public:
     bool m_bSmooth;
 };
 
+class CAurGUIString
+{
+public:
+    CAurGUIString()
+    {
+    }
+
+    virtual ~CAurGUIString()
+    {
+    }
+
+    virtual Vector GetColor() = 0;
+    virtual void SetColor(const Vector& vColor) = 0;
+    virtual void SetScale(float fScale) = 0;
+    virtual float GetScale() = 0;
+    virtual short GetStringSize() = 0;
+    virtual void SetStringSize(short nSize) = 0;
+    virtual void SetString(char* sString) = 0;
+    virtual void SetAlignment(unsigned char nAlignment) = 0;
+    virtual unsigned char GetAlignment() = 0;
+    virtual void SetAlignmentVertical(unsigned char nAlignment) = 0;
+    virtual int GetAlignmentVertical() = 0;
+    virtual void SetAlignmentHorizontal(unsigned char nAlignment) = 0;
+    virtual int GetAlignmentHorizontal() = 0;
+    virtual void SetCursorIndex(short nIndex) = 0;
+    virtual short GetCursorIndex() = 0;
+    virtual void DisableCursor() = 0;
+    virtual char* GetFontTexture() = 0;
+    virtual void SetFontTexture(char* sFont) = 0;
+    virtual int GetFontPixelHeight() = 0;
+    virtual void WrapStrings(int nWidth) = 0;
+    virtual int GetIdealPixelHeight(int nWidth) = 0;
+    virtual int GetIdealPixelWidth(int nWidth) = 0;
+    virtual int GetNumLines() = 0;
+    virtual void GetPositionBoundingRect(int& nX, int& nY) = 0;
+    virtual void SetPositionBoundingRect(int nX, int nY) = 0;
+    virtual void GetPositionBoundingRect(float& fX, float& fY) = 0;
+    virtual void SetPositionBoundingRect(float fX, float fY) = 0;
+    virtual void GetSizeBoundingRect(int& nWidth, int& nHeight) = 0;
+    virtual void SetSizeBoundingRect(int nWidth, int nHeight) = 0;
+    virtual void GetSizeBoundingRect(float& fWidth, float& fHeight) = 0;
+    virtual void SetSizeBoundingRect(float fWidth, float fHeight) = 0;
+    virtual void Draw() = 0;
+    virtual void Draw(float fAlpha) = 0;
+};
+
 class CAurGUIImage
 {
 public:
@@ -151,6 +197,14 @@ public:
 class CAurGUIBitfield : public CAurGUIImage
 {
 public:
+    CAurGUIBitfield()
+    {
+    }
+
+    virtual ~CAurGUIBitfield()
+    {
+    }
+
     static CAurGUIBitfield* CreateInstance();
 
     virtual int GetArrayWidth() = 0;
@@ -221,52 +275,6 @@ public:
     IDirect3DTexture9* m_pTexture;
     int m_nArrayWidth;
     int m_nArrayHeight;
-};
-
-class CAurGUIString
-{
-public:
-    CAurGUIString()
-    {
-    }
-
-    virtual ~CAurGUIString()
-    {
-    }
-
-    virtual Vector GetColor() = 0;
-    virtual void SetColor(const Vector& vColor) = 0;
-    virtual void SetScale(float fScale) = 0;
-    virtual float GetScale() = 0;
-    virtual short GetStringSize() = 0;
-    virtual void SetStringSize(short nSize) = 0;
-    virtual void SetString(char* sString) = 0;
-    virtual void SetAlignment(unsigned char nAlignment) = 0;
-    virtual unsigned char GetAlignment() = 0;
-    virtual void SetAlignmentVertical(unsigned char nAlignment) = 0;
-    virtual int GetAlignmentVertical() = 0;
-    virtual void SetAlignmentHorizontal(unsigned char nAlignment) = 0;
-    virtual int GetAlignmentHorizontal() = 0;
-    virtual void SetCursorIndex(short nIndex) = 0;
-    virtual short GetCursorIndex() = 0;
-    virtual void DisableCursor() = 0;
-    virtual char* GetFontTexture() = 0;
-    virtual void SetFontTexture(char* sFont) = 0;
-    virtual int GetFontPixelHeight() = 0;
-    virtual void WrapStrings(int nWidth) = 0;
-    virtual int GetIdealPixelHeight(int nWidth) = 0;
-    virtual int GetIdealPixelWidth(int nWidth) = 0;
-    virtual int GetNumLines() = 0;
-    virtual void GetPositionBoundingRect(int& nX, int& nY) = 0;
-    virtual void SetPositionBoundingRect(int nX, int nY) = 0;
-    virtual void GetPositionBoundingRect(float& fX, float& fY) = 0;
-    virtual void SetPositionBoundingRect(float fX, float fY) = 0;
-    virtual void GetSizeBoundingRect(int& nWidth, int& nHeight) = 0;
-    virtual void SetSizeBoundingRect(int nWidth, int nHeight) = 0;
-    virtual void GetSizeBoundingRect(float& fWidth, float& fHeight) = 0;
-    virtual void SetSizeBoundingRect(float fWidth, float fHeight) = 0;
-    virtual void Draw() = 0;
-    virtual void Draw(float fAlpha) = 0;
 };
 
 class CAurGUIStringInternal : public CAurGUIString
