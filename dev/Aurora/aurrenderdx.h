@@ -569,8 +569,8 @@ public:
     static float cm_fDepthOfFieldFocusWidth;
     static int cm_nDepthOfFieldFuzzyness;
     static void AddSquareToRender(unsigned long);
-    static void CalculateCanonicalZ(float*, const Vector&, const float*, const float*);
-    static void CalculateFocusDepths(const Vector&, const Vector&, float*, float*, const float*, const float*);
+    static void CalculateCanonicalZ(float* pZ, const Vector& vPosition, const float* pView, const float* pProjection);
+    static void CalculateFocusDepths(const Vector& vPosition, const Vector& vDirection, float* pNearZ, float* pFarZ, const float* pView, const float* pProjection);
     static void ConvertHeightFieldAndLoadNormalMapTexture(unsigned char*, int, int, int, int, float, int, bool);
     static void CreateCompressedTexImage(Aurora::AuroraTexParamTargets, int, int, Aurora::AuroraTextureFormats, int, int, int, const void*);
     static void CreateMipMaps(Aurora::AuroraTexParamTargets, int, int, int, Aurora::AuroraTextureFormats, const void*);
@@ -601,7 +601,7 @@ public:
     static IDirect3DSurface9* GetXFontSurface();
     static unsigned long InsertIndexBufferIntoPool(void*, int);
     static unsigned long InsertVertexBufferIntoPool(void*, int);
-    static void LoadProgramNV(unsigned int, int, const unsigned char*, const D3DVERTEXELEMENT9*);
+    static void LoadProgramNV(unsigned int nProgram, int nSize, const unsigned char* pText, const D3DVERTEXELEMENT9* pDeclaration);
     static void MakeLookUpTexture(float);
     static void OnViewportChanged();
     static void ReadPixelsFromBuffer(int, int, int&, int&, Aurora::AuroraTextureFormats, void*);

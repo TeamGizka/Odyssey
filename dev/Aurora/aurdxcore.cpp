@@ -6790,8 +6790,8 @@ void D3DRender::PopAttrib()
 //
 //
 //
-//
 
+extern const int debugvertexshaders;
 // PC 0x005CB990
 bool D3DRender::LoadByteCodeProgramNV(unsigned int nProgram, void* pData, int nSize,
                                       const D3DVERTEXELEMENT9* pDeclaration)
@@ -6814,6 +6814,26 @@ bool D3DRender::LoadByteCodeProgramNV(unsigned int nProgram, void* pData, int nS
     }
     hResult = cm_lpd3dDevice->CreateVertexShader((DWORD*)pData, &pObject->m_pVertexShader);
     return RenderSystem::LogError(hResult, __FILE__, __LINE__) ? false : true;
+}
+
+void D3DRender::LoadProgramNV(unsigned int nProgram, int nSize, const unsigned char* pText, const D3DVERTEXELEMENT9* pDeclaration)
+{
+    ID3DXBuffer* pErrors = NULL;
+    ID3DXBuffer* pShader = NULL;
+    D3DXAssembleShader((const char*)pText, nSize, NULL, NULL, debugvertexshaders ? D3DXSHADER_DEBUG | D3DXSHADER_SKIPVALIDATION : D3DXSHADER_SKIPVALIDATION, &pShader, &pErrors);
+    if (pErrors)
+    {
+        pErrors->GetBufferPointer();
+    }
+    LoadByteCodeProgramNV(nProgram, pShader->GetBufferPointer(), pShader->GetBufferSize(), pDeclaration);
+    if (pShader)
+    {
+        pShader->Release();
+    }
+    if (pErrors)
+    {
+        pErrors->Release();
+    }
 }
 
 // PC 0x005CBA30
@@ -6839,26 +6859,6 @@ void D3DRender::DeleteProgramsNV(unsigned int nCount, unsigned int* pnPrograms)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -12255,6 +12255,30 @@ void D3DRender::RenderSaturationAdjustment(IDirect3DTexture9* pTexture)
     cm_nD3DCurrentTID[1] = 0;
 }
 
+// The depth of a point behind the view and the projection
+void D3DRender::CalculateCanonicalZ(float* pZ, const Vector& vPosition, const float* pView, const float* pProjection)
+{
+    D3DXVECTOR4 vPoint(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 1.0f);
+    D3DXVec4Transform(&vPoint, &vPoint, (const D3DXMATRIX*)pView);
+    D3DXVec4Transform(&vPoint, &vPoint, (const D3DXMATRIX*)pProjection);
+    *pZ = vPoint.z / vPoint.w;
+}
+
+// The depths between which the picture is sharp
+void D3DRender::CalculateFocusDepths(const Vector& vPosition, const Vector& vDirection, float* pNearZ, float* pFarZ, const float* pView, const float* pProjection)
+{
+    float fNear = cm_fDepthOfFieldFocusCenter - cm_fDepthOfFieldFocusWidth * 0.5f;
+    float fFar = cm_fDepthOfFieldFocusCenter + cm_fDepthOfFieldFocusWidth * 0.5f;
+    if (fNear < 0.0f)
+        fNear = 0.0f;
+    if (fFar < fNear)
+        fFar = fNear;
+    Vector vNear = vPosition + vDirection * fNear;
+    Vector vFar = vPosition + vDirection * fFar;
+    CalculateCanonicalZ(pNearZ, vNear, pView, pProjection);
+    CalculateCanonicalZ(pFarZ, vFar, pView, pProjection);
+}
+
 // PC 0x005C9850
 void D3DRender::SetDepthOfField(float fFocusCenter, float fFocusWidth)
 {
@@ -13337,30 +13361,6 @@ void D3DRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, un
     Dx9State::SetStreamSource(cm_uiCurrentStage + 3, GetPool(nPool), 0, nStride);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

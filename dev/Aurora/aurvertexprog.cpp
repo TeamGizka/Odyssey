@@ -9,7 +9,7 @@
 #include "aurscene.h"
 #include "Lti/RenderSystem.h"
 #include "Lti/SettingsSerializer.h"
-
+extern const int debugvertexshaders = 0;
 extern bool g_bUseVertexOpts;
 
 bool VertexProgram::cm_bScreenSpaceShaders = true;
