@@ -1,5 +1,32 @@
 #include "aurorainterface.h"
 
+// PC 0x00642340
+template CResHelper<CResTXI, RESTYPE_TXI>::~CResHelper();
+
+// PC 0x00642390
+template void CResHelper<CResTXI, RESTYPE_TXI>::SetResRef(const CResRef& cResRef, BOOL bRequest);
+
+// PC 0x00642550
+CAuroraTXI::CAuroraTXI(CResRef cResRef, BOOL bAutoRequest)
+{
+    m_bLoaded = FALSE;
+    SetResRef(cResRef, bAutoRequest);
+}
+
+CAuroraTXI::~CAuroraTXI()
+{
+    UnloadTXI();
+}
+
+void CAuroraTXI::UnloadTXI()
+{
+    if (m_bLoaded)
+    {
+        m_pRes->Release();
+        m_bLoaded = FALSE;
+    }
+}
+
 unsigned int CAuroraTXI::GetTXIDataSize()
 {
     if (!m_bLoaded)
@@ -31,31 +58,4 @@ BOOL CAuroraTXI::LoadTXI()
     pPrefix->nType = RESTYPE_TXI;
     m_bLoaded = TRUE;
     return TRUE;
-}
-
-void CAuroraTXI::UnloadTXI()
-{
-    if (m_bLoaded)
-    {
-        m_pRes->Release();
-        m_bLoaded = FALSE;
-    }
-}
-
-// PC 0x00642340
-template CResHelper<CResTXI, RESTYPE_TXI>::~CResHelper();
-
-// PC 0x00642390
-template void CResHelper<CResTXI, RESTYPE_TXI>::SetResRef(const CResRef& cResRef, BOOL bRequest);
-
-// PC 0x00642550
-CAuroraTXI::CAuroraTXI(CResRef cResRef, BOOL bAutoRequest)
-{
-    m_bLoaded = FALSE;
-    SetResRef(cResRef, bAutoRequest);
-}
-
-CAuroraTXI::~CAuroraTXI()
-{
-    UnloadTXI();
 }

@@ -1,5 +1,34 @@
 #include "aurorainterface.h"
 
+// PC 0x00640F00
+template CResHelper<CResTGA, RESTYPE_TGA>::~CResHelper<CResTGA, RESTYPE_TGA>();
+
+// PC 0x00640F50
+template void CResHelper<CResTGA, RESTYPE_TGA>::SetResRef(const CResRef& cResRef, BOOL bRequest);
+
+// PC 0x00641100
+CAuroraTexture::CAuroraTexture(CResRef cResRef, BOOL bAutoRequest)
+{
+    m_bLoaded = FALSE;
+    SetResRef(cResRef, bAutoRequest);
+}
+
+// PC 0x00641180
+CAuroraTexture::~CAuroraTexture()
+{
+    UnloadTexture();
+}
+
+// PC 0x00640E70
+void CAuroraTexture::UnloadTexture()
+{
+    if (m_bLoaded)
+    {
+        m_bLoaded = FALSE;
+        m_pRes->Release();
+    }
+}
+
 // PC 0x00640D50
 BOOL CAuroraTexture::GetTextureAttrib(unsigned int* pnWidth, unsigned int* pnHeight, unsigned char* pnDepth)
 {
@@ -62,16 +91,6 @@ BOOL CAuroraTexture::LoadTexture()
     return TRUE;
 }
 
-// PC 0x00640E70
-void CAuroraTexture::UnloadTexture()
-{
-    if (m_bLoaded)
-    {
-        m_bLoaded = FALSE;
-        m_pRes->Release();
-    }
-}
-
 // PC 0x00640E90
 BOOL CAuroraTexture::ReadTextureHeader(int* pnWidth, int* pnHeight, int* pnBytesPerPixel)
 {
@@ -90,23 +109,4 @@ BOOL CAuroraTexture::ReadTextureHeader(int* pnWidth, int* pnHeight, int* pnBytes
     *pnHeight = pHeader->nHeight;
     *pnBytesPerPixel = pHeader->nBitsPerPixel >> 3;
     return TRUE;
-}
-
-// PC 0x00640F00
-template CResHelper<CResTGA, RESTYPE_TGA>::~CResHelper<CResTGA, RESTYPE_TGA>();
-
-// PC 0x00640F50
-template void CResHelper<CResTGA, RESTYPE_TGA>::SetResRef(const CResRef& cResRef, BOOL bRequest);
-
-// PC 0x00641100
-CAuroraTexture::CAuroraTexture(CResRef cResRef, BOOL bAutoRequest)
-{
-    m_bLoaded = FALSE;
-    SetResRef(cResRef, bAutoRequest);
-}
-
-// PC 0x00641180
-CAuroraTexture::~CAuroraTexture()
-{
-    UnloadTexture();
 }

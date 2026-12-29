@@ -137,6 +137,27 @@ int GetPcSize(MdlNodeTriMesh* pNode, eModelStream eStream)
     return nSize;
 }
 
+// PC 0x00618CA0
+void nodeSetup(MdlNodeTriMesh* pNode, unsigned long nXbSize)
+{
+    for (int i = 0; i < MODEL_STREAM_COUNT; i++)
+    {
+        int nUsage = GetStreamUsage(pNode, (eModelStream)i);
+        unsigned int nPcSize = GetPcSize(pNode, (eModelStream)i);
+        if (nPcSize != 0)
+        {
+            unsigned int nCopied = g_modelVertexDataCopied[i][nUsage];
+            if (nCopied % nPcSize != 0)
+            {
+                unsigned int nPad = nPcSize - nCopied % nPcSize;
+                g_modelVertexDataPtr[i][nUsage] += nPad;
+                g_modelVertexDataCopied[i][nUsage] += nPad;
+            }
+        }
+    }
+    pNode->m_nVertexOffset = pNode->m_pVertexData->m_anOffset[0];
+}
+
 // PC 0x00618B40
 int GetXbSize(MdlNodeTriMesh* pNode)
 {
@@ -168,44 +189,6 @@ int GetStreamUsage(MdlNodeTriMesh* pNode, eModelStream eStream)
         return 1;
     }
     return pNode->HasUVAnimInfo() && eStream == MODEL_STREAM_2;
-}
-
-// PC 0x00618C60
-void InitVertexConv()
-{
-    if (g_bUseVertexOpts)
-    {
-        if ((RenderSystem::pCurDev->m_cCaps.DeclTypes & (D3DDTCAPS_UBYTE4 | D3DDTCAPS_SHORT2N)) != 0)
-        {
-            pcVertComponentSize[VERT_COMPONENT_BONE_INDICES] = 4;
-        }
-        if ((RenderSystem::pCurDev->m_cCaps.DeclTypes & (D3DDTCAPS_UBYTE4N | D3DDTCAPS_SHORT4N)) != 0)
-        {
-            pcVertComponentSize[VERT_COMPONENT_BONE_WEIGHTS] = 8;
-            pcVertComponentSize[VERT_COMPONENT_TANGENT_BASIS] = 24;
-        }
-    }
-}
-
-// PC 0x00618CA0
-void nodeSetup(MdlNodeTriMesh* pNode, unsigned long nXbSize)
-{
-    for (int i = 0; i < MODEL_STREAM_COUNT; i++)
-    {
-        int nUsage = GetStreamUsage(pNode, (eModelStream)i);
-        unsigned int nPcSize = GetPcSize(pNode, (eModelStream)i);
-        if (nPcSize != 0)
-        {
-            unsigned int nCopied = g_modelVertexDataCopied[i][nUsage];
-            if (nCopied % nPcSize != 0)
-            {
-                unsigned int nPad = nPcSize - nCopied % nPcSize;
-                g_modelVertexDataPtr[i][nUsage] += nPad;
-                g_modelVertexDataCopied[i][nUsage] += nPad;
-            }
-        }
-    }
-    pNode->m_nVertexOffset = pNode->m_pVertexData->m_anOffset[0];
 }
 
 // PC 0x00618D60
@@ -352,6 +335,23 @@ void GenericVertexConv(const unsigned char* pXbVertices, MdlNodeTriMesh* pNode)
         {
             g_modelVertexDataPtr[MODEL_STREAM_2][1] += anStride[i];
             g_modelVertexDataCopied[MODEL_STREAM_2][1] += anStride[i];
+        }
+    }
+}
+
+// PC 0x00618C60
+void InitVertexConv()
+{
+    if (g_bUseVertexOpts)
+    {
+        if ((RenderSystem::pCurDev->m_cCaps.DeclTypes & (D3DDTCAPS_UBYTE4 | D3DDTCAPS_SHORT2N)) != 0)
+        {
+            pcVertComponentSize[VERT_COMPONENT_BONE_INDICES] = 4;
+        }
+        if ((RenderSystem::pCurDev->m_cCaps.DeclTypes & (D3DDTCAPS_UBYTE4N | D3DDTCAPS_SHORT4N)) != 0)
+        {
+            pcVertComponentSize[VERT_COMPONENT_BONE_WEIGHTS] = 8;
+            pcVertComponentSize[VERT_COMPONENT_TANGENT_BASIS] = 24;
         }
     }
 }

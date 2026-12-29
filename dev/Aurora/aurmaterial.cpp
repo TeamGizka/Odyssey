@@ -49,6 +49,57 @@ CBaseMaterial::CBaseMaterial()
     m_nRefCount = 0;
 }
 
+// PC 0x005F4ED0
+void CBaseMaterial::Copy(CBaseMaterial* pOther)
+{
+    ClearTextures();
+    m_nRenderPathID = pOther->m_nRenderPathID;
+    m_fCubeMultiplier = pOther->m_fCubeMultiplier;
+    m_fWaterAlpha = pOther->m_fWaterAlpha;
+    m_bBumpMapIsSpecular = pOther->m_bBumpMapIsSpecular;
+    m_nSourceBlend = pOther->m_nSourceBlend;
+    m_nDestBlend = pOther->m_nDestBlend;
+    m_fFalloff = pOther->m_fFalloff;
+    m_nOpacity1 = pOther->m_nOpacity1;
+    m_nOpacity2 = pOther->m_nOpacity2;
+    m_vDecalMultiplier = pOther->m_vDecalMultiplier;
+    m_vAmbient = pOther->m_vAmbient;
+    m_fBumpCoordMultiplier = pOther->m_fBumpCoordMultiplier;
+    m_fTerrainCoordMultiplier = pOther->m_fTerrainCoordMultiplier;
+    m_bDoublesided = pOther->m_bDoublesided;
+    m_pTexture0 = LoadTexture(pOther->m_pTexture0->GetName());
+    m_pTexture1 = LoadTexture(pOther->m_pTexture1->GetName());
+    m_pTexture2 = LoadTexture(pOther->m_pTexture2->GetName());
+    m_pTexture3 = LoadTexture(pOther->m_pTexture3->GetName());
+    if (pOther->m_pBumpMap != NULL)
+    {
+        m_pBumpMap = AurTextureGet(pOther->m_pBumpMap->GetName());
+    }
+    if (pOther->m_pEnvMap != NULL)
+    {
+        m_pEnvMap = AurTextureGet(pOther->m_pEnvMap->GetName());
+        m_pEnvMap->SetBumpyShinyStyle(1);
+        m_pTexture0->SetIsEnvironmentMapped(true);
+    }
+}
+
+// PC 0x005F4EC0
+CBaseMaterial::~CBaseMaterial()
+{
+    ClearTextures();
+}
+
+// PC 0x005F50B0
+void CBaseMaterial::InitializeTextures(const char* sTexture0, const char* sTexture1,
+                                       const char* sTexture2, const char* sTexture3)
+{
+    ClearTextures();
+    m_pTexture0 = LoadTexture(sTexture0);
+    m_pTexture1 = LoadTexture(sTexture1);
+    m_pTexture2 = LoadTexture(sTexture2);
+    m_pTexture3 = LoadTexture(sTexture3);
+}
+
 // PC 0x005F4190
 void CBaseMaterial::ClearTextures()
 {
@@ -219,6 +270,24 @@ bool CBaseMaterial::HasEnvMap()
     return false;
 }
 
+// PC 0x005F51C0
+int CBaseMaterial::BindTexture0()
+{
+    CAurTexture* pTexture = m_pTexture0;
+    if (pTexture == NULL || pTexture->IsInvalid())
+    {
+        if (pTexture != NULL)
+        {
+            AurTextureRelease(pTexture);
+        }
+        pTexture = AurTextureGetNULL();
+        AurTextureAddRef(pTexture);
+        m_pTexture0 = pTexture;
+    }
+    m_pTexture0->Bind();
+    return AurTextureGetTID(m_pTexture0);
+}
+
 // PC 0x005F4900
 int CBaseMaterial::GetTextureTID()
 {
@@ -313,6 +382,18 @@ void CBaseMaterial::SetEnvMap(char* sName)
     }
 }
 
+// PC 0x005F5210
+CNodeMaterial::CNodeMaterial()
+{
+    safestrcpy(m_asTextures[0], "NULL", 32);
+    safestrcpy(m_asTextures[1], "NULL", 32);
+    safestrcpy(m_asTextures[2], "NULL", 32);
+    safestrcpy(m_asTextures[3], "NULL", 32);
+    safestrcpy(m_asTextures[4], "NULL", 32);
+    safestrcpy(m_asTextures[5], "NULL", 32);
+    m_nMaterialID = 0xFFFFFFFF;
+}
+
 // PC 0x005F4B20
 void CNodeMaterial::Write(char* sBuffer)
 {
@@ -356,83 +437,4 @@ void CNodeMaterial::InitializeTextures()
 bool IsPunchThroughBlendMode(int nSourceBlend, int nDestBlend)
 {
     return nSourceBlend == Aurora::BLEND_ONE && nDestBlend == Aurora::BLEND_ZERO;
-}
-// PC 0x005F4EC0
-CBaseMaterial::~CBaseMaterial()
-{
-    ClearTextures();
-}
-// PC 0x005F4ED0
-void CBaseMaterial::Copy(CBaseMaterial* pOther)
-{
-    ClearTextures();
-    m_nRenderPathID = pOther->m_nRenderPathID;
-    m_fCubeMultiplier = pOther->m_fCubeMultiplier;
-    m_fWaterAlpha = pOther->m_fWaterAlpha;
-    m_bBumpMapIsSpecular = pOther->m_bBumpMapIsSpecular;
-    m_nSourceBlend = pOther->m_nSourceBlend;
-    m_nDestBlend = pOther->m_nDestBlend;
-    m_fFalloff = pOther->m_fFalloff;
-    m_nOpacity1 = pOther->m_nOpacity1;
-    m_nOpacity2 = pOther->m_nOpacity2;
-    m_vDecalMultiplier = pOther->m_vDecalMultiplier;
-    m_vAmbient = pOther->m_vAmbient;
-    m_fBumpCoordMultiplier = pOther->m_fBumpCoordMultiplier;
-    m_fTerrainCoordMultiplier = pOther->m_fTerrainCoordMultiplier;
-    m_bDoublesided = pOther->m_bDoublesided;
-    m_pTexture0 = LoadTexture(pOther->m_pTexture0->GetName());
-    m_pTexture1 = LoadTexture(pOther->m_pTexture1->GetName());
-    m_pTexture2 = LoadTexture(pOther->m_pTexture2->GetName());
-    m_pTexture3 = LoadTexture(pOther->m_pTexture3->GetName());
-    if (pOther->m_pBumpMap != NULL)
-    {
-        m_pBumpMap = AurTextureGet(pOther->m_pBumpMap->GetName());
-    }
-    if (pOther->m_pEnvMap != NULL)
-    {
-        m_pEnvMap = AurTextureGet(pOther->m_pEnvMap->GetName());
-        m_pEnvMap->SetBumpyShinyStyle(1);
-        m_pTexture0->SetIsEnvironmentMapped(true);
-    }
-}
-
-// PC 0x005F50B0
-void CBaseMaterial::InitializeTextures(const char* sTexture0, const char* sTexture1,
-                                       const char* sTexture2, const char* sTexture3)
-{
-    ClearTextures();
-    m_pTexture0 = LoadTexture(sTexture0);
-    m_pTexture1 = LoadTexture(sTexture1);
-    m_pTexture2 = LoadTexture(sTexture2);
-    m_pTexture3 = LoadTexture(sTexture3);
-}
-
-// PC 0x005F51C0
-int CBaseMaterial::BindTexture0()
-{
-    CAurTexture* pTexture = m_pTexture0;
-    if (pTexture == NULL || pTexture->IsInvalid())
-    {
-        if (pTexture != NULL)
-        {
-            AurTextureRelease(pTexture);
-        }
-        pTexture = AurTextureGetNULL();
-        AurTextureAddRef(pTexture);
-        m_pTexture0 = pTexture;
-    }
-    m_pTexture0->Bind();
-    return AurTextureGetTID(m_pTexture0);
-}
-
-// PC 0x005F5210
-CNodeMaterial::CNodeMaterial()
-{
-    safestrcpy(m_asTextures[0], "NULL", 32);
-    safestrcpy(m_asTextures[1], "NULL", 32);
-    safestrcpy(m_asTextures[2], "NULL", 32);
-    safestrcpy(m_asTextures[3], "NULL", 32);
-    safestrcpy(m_asTextures[4], "NULL", 32);
-    safestrcpy(m_asTextures[5], "NULL", 32);
-    m_nMaterialID = 0xFFFFFFFF;
 }

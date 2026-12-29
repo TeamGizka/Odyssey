@@ -2424,148 +2424,33 @@ D3DVERTEXELEMENT9 cHeatDistortionDeclaration[] =
     D3DDECL_END()
 };
 
+// PC 0x0063E920
+void D3DRender::GenProgramsNV(unsigned int nCount, unsigned int* pnPrograms)
+{
+    for (unsigned int i = 0; i < nCount; i++)
+    {
+        int nProgram;
+        for (nProgram = 1; nProgram < cm_listShaderObjects.m_nCount; nProgram++)
+        {
+            if (cm_listShaderObjects[nProgram] == 0)
+            {
+                pnPrograms[i] = nProgram;
+                cm_listShaderObjects[nProgram] = new AuroraShaderObject;
+                break;
+            }
+        }
+        if (nProgram == cm_listShaderObjects.m_nCount)
+        {
+            cm_listShaderObjects.Add(new AuroraShaderObject);
+            pnPrograms[i] = nProgram;
+        }
+    }
+}
+
 // PC 0x0063E460
 void TrackMatrices()
 {
     D3DRender::BindVertexProgram(0);
-}
-
-// PC 0x0063E470
-void VertexProgram::EnableCache(bool bEnable)
-{
-    cm_bAllowVertexProgramCaching = bEnable;
-    cm_pLastProg = 0;
-}
-
-// PC 0x0063E490
-void VertexProgram::SetCacheDirty()
-{
-    cm_pLastProg = 0;
-}
-
-// PC 0x0063E4A0
-void VertexProgram::EnableNullShader()
-{
-    cm_pLastProg = 0;
-    D3DRender::BindVertexProgram(0);
-}
-
-// PC 0x0063E4C0
-int VertexProgram::GetMaxNumBonesPerSkin()
-{
-    if (cm_bScreenSpaceShaders)
-    {
-        return 48;
-    }
-    return 17;
-}
-
-// PC 0x0063E4D0
-int VertexProgram::GetStartingConstantForBone(int nBone)
-{
-    int nLastBone = GetMaxNumBonesPerSkin() - 1;
-    if (nBone < 0)
-    {
-        nBone = 0;
-    }
-    else if (nBone > nLastBone)
-    {
-        nBone = nLastBone;
-    }
-    return nBone * 3;
-}
-
-// PC 0x0063E500
-void VertexProgram::Enable()
-{
-    if (m_bLighting)
-    {
-        float afConstant[4];
-        afConstant[3] = currentscene->m_pLightManager->m_fFadeRate;
-        afConstant[0] = 0.0f;
-        afConstant[1] = 0.0f;
-        afConstant[2] = 0.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(13, afConstant, 1);
-    }
-    if (!cm_bAllowVertexProgramCaching || cm_pLastProg != this ||
-        (currentscene != 0 && currentscene->m_pLightManager->GetAndSetIsChanged()))
-    {
-        cm_pLastProg = this;
-        if (m_bLighting)
-        {
-            currentscene->m_pLightManager->SetupVertexProgramLightShaderConstants(m_nNumLights, m_bWorldSpaceLights,
-                                                                                  false);
-        }
-        D3DRender::BindVertexProgram(m_nProgram);
-    }
-}
-
-// PC 0x0063E5B0
-VertexProgram* VertexProgramManager::GetFixedFunctionShader(unsigned int nFlags, bool bAllowLit)
-{
-    if (!(nFlags & FIXED_FUNCTION_POSITION))
-    {
-        return 0;
-    }
-    if (nFlags & FIXED_FUNCTION_LIT)
-    {
-        if (bAllowLit && !(nFlags & FIXED_FUNCTION_DIFFUSE) && !(nFlags & FIXED_FUNCTION_TEXTURES))
-        {
-            return m_apPrograms[VERTEX_PROGRAM_FF_LIT];
-        }
-        return 0;
-    }
-    if (nFlags & FIXED_FUNCTION_DIFFUSE)
-    {
-        if (nFlags & FIXED_FUNCTION_TEX1)
-        {
-            return m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX1];
-        }
-        else if (nFlags & FIXED_FUNCTION_TEX2)
-        {
-            return m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX2];
-        }
-        else if (nFlags & FIXED_FUNCTION_TEX3)
-        {
-            return m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX3];
-        }
-        else if (nFlags & FIXED_FUNCTION_TEX4)
-        {
-            return m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX4];
-        }
-        return m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE];
-    }
-    if (nFlags & FIXED_FUNCTION_TEX1)
-    {
-        return m_apPrograms[VERTEX_PROGRAM_FF_TEX1];
-    }
-    else if (nFlags & FIXED_FUNCTION_TEX2)
-    {
-        return m_apPrograms[VERTEX_PROGRAM_FF_TEX2];
-    }
-    else if (nFlags & FIXED_FUNCTION_TEX3)
-    {
-        return m_apPrograms[VERTEX_PROGRAM_FF_TEX3];
-    }
-    else if (nFlags & FIXED_FUNCTION_TEX4)
-    {
-        return m_apPrograms[VERTEX_PROGRAM_FF_TEX4];
-    }
-    else
-    {
-        return m_apPrograms[VERTEX_PROGRAM_FF];
-    }
-}
-
-// PC 0x0063E660
-void VertexProgramManager::SetFFDiffuseColor(float fRed, float fGreen, float fBlue, float fAlpha)
-{
-    float afColor[4];
-    afColor[0] = fRed;
-    afColor[1] = fGreen;
-    afColor[2] = fBlue;
-    afColor[3] = fAlpha;
-    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(94, afColor, 1);
 }
 
 // PC 0x0063E6A0
@@ -2625,79 +2510,49 @@ VertexProgram::VertexProgram(char* sProgram, D3DVERTEXELEMENT9* pDeclaration, co
     m_sName[sizeof(m_sName) - 1] = 0;
 }
 
-// PC 0x0063E810
-VertexProgram* VertexProgramManager::GetFixedFunctionShader(MdlNodeTriMesh* pNode)
+// PC 0x0063E470
+void VertexProgram::EnableCache(bool bEnable)
 {
-    unsigned long& nFormat = pNode->m_nVertexFormat;
-    bool bNormals = (nFormat & VERTEX_FORMAT_NORMAL) != 0;
-    bool bColors = (nFormat & VERTEX_FORMAT_COLOR) != 0;
-    int nTextures = ((nFormat & VERTEX_FORMAT_TEXCOORD3) != 0) + ((nFormat & VERTEX_FORMAT_TEXCOORD2) != 0) +
-                    ((nFormat & VERTEX_FORMAT_TEXCOORD1) != 0) + ((nFormat & VERTEX_FORMAT_TEXCOORD0) != 0);
-    if (nFormat & VERTEX_FORMAT_TANGENT_SPACE)
-        return 0;
-    if (nFormat & 0x100)
-        return 0;
-    if (nFormat & 0x200)
-        return 0;
-    if (nFormat & 0x400)
-        return 0;
-    if (nFormat & VERTEX_FORMAT_ALPHA)
-        return 0;
-    unsigned int nFlags = 0;
-    if (pNode->m_nVertexFormat & VERTEX_FORMAT_POSITION)
-    {
-        nFlags = FIXED_FUNCTION_POSITION;
-    }
-    if (bNormals)
-    {
-        nFlags |= FIXED_FUNCTION_LIT;
-    }
-    if (bColors)
-    {
-        nFlags |= FIXED_FUNCTION_DIFFUSE;
-    }
-    switch (nTextures)
-    {
-    case 1:
-        nFlags |= FIXED_FUNCTION_TEX1;
-        break;
-    case 2:
-        nFlags |= FIXED_FUNCTION_TEX2;
-        break;
-    case 3:
-        nFlags |= FIXED_FUNCTION_TEX3;
-        break;
-    case 4:
-        nFlags |= FIXED_FUNCTION_TEX4;
-        break;
-    default:
-        nFlags |= FIXED_FUNCTION_TEX0;
-        break;
-    }
-    return GetFixedFunctionShader(nFlags, true);
+    cm_bAllowVertexProgramCaching = bEnable;
+    cm_pLastProg = 0;
 }
 
-// PC 0x0063E920
-void D3DRender::GenProgramsNV(unsigned int nCount, unsigned int* pnPrograms)
+// PC 0x0063E490
+void VertexProgram::SetCacheDirty()
 {
-    for (unsigned int i = 0; i < nCount; i++)
+    cm_pLastProg = 0;
+}
+
+// PC 0x0063E4A0
+void VertexProgram::EnableNullShader()
+{
+    cm_pLastProg = 0;
+    D3DRender::BindVertexProgram(0);
+}
+
+// PC 0x0063E4C0
+int VertexProgram::GetMaxNumBonesPerSkin()
+{
+    if (cm_bScreenSpaceShaders)
     {
-        int nProgram;
-        for (nProgram = 1; nProgram < cm_listShaderObjects.m_nCount; nProgram++)
-        {
-            if (cm_listShaderObjects[nProgram] == 0)
-            {
-                pnPrograms[i] = nProgram;
-                cm_listShaderObjects[nProgram] = new AuroraShaderObject;
-                break;
-            }
-        }
-        if (nProgram == cm_listShaderObjects.m_nCount)
-        {
-            cm_listShaderObjects.Add(new AuroraShaderObject);
-            pnPrograms[i] = nProgram;
-        }
+        return 48;
     }
+    return 17;
+}
+
+// PC 0x0063E4D0
+int VertexProgram::GetStartingConstantForBone(int nBone)
+{
+    int nLastBone = GetMaxNumBonesPerSkin() - 1;
+    if (nBone < 0)
+    {
+        nBone = 0;
+    }
+    else if (nBone > nLastBone)
+    {
+        nBone = nLastBone;
+    }
+    return nBone * 3;
 }
 
 // PC 0x0063EA50
@@ -2723,7 +2578,31 @@ bool VertexProgram::CreateDeviceShaderFromAssembled(void* pData, int nSize)
     }
     return bResult;
 }
-//
+
+// PC 0x0063E500
+void VertexProgram::Enable()
+{
+    if (m_bLighting)
+    {
+        float afConstant[4];
+        afConstant[3] = currentscene->m_pLightManager->m_fFadeRate;
+        afConstant[0] = 0.0f;
+        afConstant[1] = 0.0f;
+        afConstant[2] = 0.0f;
+        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(13, afConstant, 1);
+    }
+    if (!cm_bAllowVertexProgramCaching || cm_pLastProg != this ||
+        (currentscene != 0 && currentscene->m_pLightManager->GetAndSetIsChanged()))
+    {
+        cm_pLastProg = this;
+        if (m_bLighting)
+        {
+            currentscene->m_pLightManager->SetupVertexProgramLightShaderConstants(m_nNumLights, m_bWorldSpaceLights,
+                                                                                  false);
+        }
+        D3DRender::BindVertexProgram(m_nProgram);
+    }
+}
 
 void VertexProgram::DestroyDeviceShader()
 {
@@ -2737,6 +2616,12 @@ void VertexProgram::DestroyDeviceShader()
         m_nProgram = 0;
         m_bLoaded = false;
     }
+}
+
+// PC 0x00640410
+VertexProgramManager::~VertexProgramManager()
+{
+    DestroyShaders();
 }
 
 // PC 0x0063EAF0
@@ -2921,8 +2806,122 @@ void VertexProgramManager::Initialize()
     }
 }
 
-// PC 0x00640410
-VertexProgramManager::~VertexProgramManager()
+// PC 0x0063E810
+VertexProgram* VertexProgramManager::GetFixedFunctionShader(MdlNodeTriMesh* pNode)
 {
-    DestroyShaders();
+    unsigned long& nFormat = pNode->m_nVertexFormat;
+    bool bNormals = (nFormat & VERTEX_FORMAT_NORMAL) != 0;
+    bool bColors = (nFormat & VERTEX_FORMAT_COLOR) != 0;
+    int nTextures = ((nFormat & VERTEX_FORMAT_TEXCOORD3) != 0) + ((nFormat & VERTEX_FORMAT_TEXCOORD2) != 0) +
+                    ((nFormat & VERTEX_FORMAT_TEXCOORD1) != 0) + ((nFormat & VERTEX_FORMAT_TEXCOORD0) != 0);
+    if (nFormat & VERTEX_FORMAT_TANGENT_SPACE)
+        return 0;
+    if (nFormat & 0x100)
+        return 0;
+    if (nFormat & 0x200)
+        return 0;
+    if (nFormat & 0x400)
+        return 0;
+    if (nFormat & VERTEX_FORMAT_ALPHA)
+        return 0;
+    unsigned int nFlags = 0;
+    if (pNode->m_nVertexFormat & VERTEX_FORMAT_POSITION)
+    {
+        nFlags = FIXED_FUNCTION_POSITION;
+    }
+    if (bNormals)
+    {
+        nFlags |= FIXED_FUNCTION_LIT;
+    }
+    if (bColors)
+    {
+        nFlags |= FIXED_FUNCTION_DIFFUSE;
+    }
+    switch (nTextures)
+    {
+    case 1:
+        nFlags |= FIXED_FUNCTION_TEX1;
+        break;
+    case 2:
+        nFlags |= FIXED_FUNCTION_TEX2;
+        break;
+    case 3:
+        nFlags |= FIXED_FUNCTION_TEX3;
+        break;
+    case 4:
+        nFlags |= FIXED_FUNCTION_TEX4;
+        break;
+    default:
+        nFlags |= FIXED_FUNCTION_TEX0;
+        break;
+    }
+    return GetFixedFunctionShader(nFlags, true);
+}
+
+// PC 0x0063E5B0
+VertexProgram* VertexProgramManager::GetFixedFunctionShader(unsigned int nFlags, bool bAllowLit)
+{
+    if (!(nFlags & FIXED_FUNCTION_POSITION))
+    {
+        return 0;
+    }
+    if (nFlags & FIXED_FUNCTION_LIT)
+    {
+        if (bAllowLit && !(nFlags & FIXED_FUNCTION_DIFFUSE) && !(nFlags & FIXED_FUNCTION_TEXTURES))
+        {
+            return m_apPrograms[VERTEX_PROGRAM_FF_LIT];
+        }
+        return 0;
+    }
+    if (nFlags & FIXED_FUNCTION_DIFFUSE)
+    {
+        if (nFlags & FIXED_FUNCTION_TEX1)
+        {
+            return m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX1];
+        }
+        else if (nFlags & FIXED_FUNCTION_TEX2)
+        {
+            return m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX2];
+        }
+        else if (nFlags & FIXED_FUNCTION_TEX3)
+        {
+            return m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX3];
+        }
+        else if (nFlags & FIXED_FUNCTION_TEX4)
+        {
+            return m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX4];
+        }
+        return m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE];
+    }
+    if (nFlags & FIXED_FUNCTION_TEX1)
+    {
+        return m_apPrograms[VERTEX_PROGRAM_FF_TEX1];
+    }
+    else if (nFlags & FIXED_FUNCTION_TEX2)
+    {
+        return m_apPrograms[VERTEX_PROGRAM_FF_TEX2];
+    }
+    else if (nFlags & FIXED_FUNCTION_TEX3)
+    {
+        return m_apPrograms[VERTEX_PROGRAM_FF_TEX3];
+    }
+    else if (nFlags & FIXED_FUNCTION_TEX4)
+    {
+        return m_apPrograms[VERTEX_PROGRAM_FF_TEX4];
+    }
+    else
+    {
+        return m_apPrograms[VERTEX_PROGRAM_FF];
+    }
+}
+
+// PC 0x0063E660
+void VertexProgramManager::SetFFDiffuseColor(float fRed, float fGreen, float fBlue, float fAlpha)
+{
+    float afColor[4];
+    afColor[0] = fRed;
+    afColor[1] = fGreen;
+    afColor[2] = fBlue;
+    afColor[3] = fAlpha;
+    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(94, afColor, 1);
 }

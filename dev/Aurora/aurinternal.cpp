@@ -35,6 +35,13 @@ void AurDisableHeadLight()
 {
     CAurInternal::m_nHeadLightEnabled = 0;
 }
+
+// PC 0x005FF860
+CAurInternal* CAurInternal::NewCAuroraInstance()
+{
+    return CAurInternalDX::NewCAuroraInstance();
+}
+
 // PC 0x005FF260
 int CAurInternal::FullScreen()
 {
@@ -99,10 +106,7 @@ bool CAurInternal::GetValidMode(unsigned int* pnWidth, unsigned int* pnHeight,
            selectedMode.dmBitsPerPel == *pnBitsPerPixel &&
            selectedMode.dmDisplayFrequency == *pnRefreshRate;
 }
-//
-//
-//
-//
+
 // PC 0x005FF460
 void CAurInternal::RestoreDesktopDisplayMode()
 {
@@ -131,6 +135,18 @@ void CAurInternalDX::SwapBuffers()
 {
     m_pD3DDevice->Present(NULL, NULL, NULL, NULL);
 }
+
+// PC 0x005FF7D0
+CAurInternalDX* CAurInternalDX::NewCAuroraInstance()
+{
+    if (AuroraInstance == 0)
+    {
+        AuroraInstance = new CAurInternalDX;
+    }
+    AuroraCount++;
+    return (CAurInternalDX*)AuroraInstance;
+}
+
 // PC 0x005FF4F0
 int CAurInternalDX::Initialize(HWND hApplicationWindow, HWND hRenderWindow,
                                unsigned int nWidth, unsigned int nHeight,
@@ -187,14 +203,7 @@ void CAurInternalDX::Reshape(int nWidth, int nHeight)
         D3DRender::SetViewPort(0, 0, nWidth ? nWidth : 1, nHeight ? nHeight : 1);
     }
 }
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x005FF630
 void CAurInternalDX::ShutDown(BOOL bReleaseRenderer)
 {
@@ -250,19 +259,4 @@ int CAurInternal::ResetGammaRamp(float fGamma, BOOL bSaveGamma)
         } while (nIntensity < 256);
     }
     return SetDeviceGammaRamp(GetDC(NULL), ramp);
-}
-// PC 0x005FF7D0
-CAurInternalDX* CAurInternalDX::NewCAuroraInstance()
-{
-    if (AuroraInstance == 0)
-    {
-        AuroraInstance = new CAurInternalDX;
-    }
-    AuroraCount++;
-    return (CAurInternalDX*)AuroraInstance;
-}
-// PC 0x005FF860
-CAurInternal* CAurInternal::NewCAuroraInstance()
-{
-    return CAurInternalDX::NewCAuroraInstance();
 }

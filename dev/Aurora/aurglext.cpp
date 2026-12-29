@@ -45,27 +45,34 @@ int AurATIFragmentShaderAvailable()
     return returnval;
 }
 
-int AurMultiTextureAvailable()
+// PC 0x0061D350
+int AurBumpMapAvailable()
 {
     static int returnval = -1;
 
     if (returnval == -1)
     {
-        returnval = (ARB_MULTITEXTURE_BIT & existingextensions) ==
-                    ARB_MULTITEXTURE_BIT;
-    }
+        unsigned int nBits = EXT_BGRA_BIT | ARB_MULTITEXTURE_BIT |
+                             NV_REGISTER_COMBINERS_BIT | EXT_TEXTURE_CUBE_MAP_BIT |
+                             NV_VERTEX_PROGRAMS_BIT;
 
-    return returnval;
-}
-
-int AurVertexProgramsNVAvailable()
-{
-    static int returnval = -1;
-
-    if (returnval == -1)
-    {
-        unsigned int nBits = NV_VERTEX_PROGRAMS_BIT;
         returnval = (nBits & existingextensions) == nBits;
+
+        if (returnval == 0)
+        {
+            if (AurVertexProgramsARBAvailable())
+            {
+                returnval = 1;
+            }
+            else if (AurATIFragmentShaderAvailable())
+            {
+                returnval = 0;
+            }
+            else
+            {
+                returnval = 0;
+            }
+        }
     }
 
     return returnval;
@@ -78,6 +85,32 @@ int AurVertexProgramsARBAvailable()
     if (returnval == -1)
     {
         unsigned int nBits = GL_ARB_VERTEX_PROGRAM_BIT;
+        returnval = (nBits & existingextensions) == nBits;
+    }
+
+    return returnval;
+}
+
+// PC 0x0061D3D0
+int AurOnePassEnvMapAvailable()
+{
+    static int returnval = -1;
+
+    if (returnval == -1)
+    {
+        returnval = AurMultiTextureAvailable() & AurPixelShadersAvailable();
+    }
+
+    return returnval;
+}
+
+int AurVertexProgramsNVAvailable()
+{
+    static int returnval = -1;
+
+    if (returnval == -1)
+    {
+        unsigned int nBits = NV_VERTEX_PROGRAMS_BIT;
         returnval = (nBits & existingextensions) == nBits;
     }
 
@@ -122,46 +155,15 @@ int AurGetAvailableStencilBits()
 
     return returnval;
 }
-// PC 0x0061D350
-int AurBumpMapAvailable()
+
+int AurMultiTextureAvailable()
 {
     static int returnval = -1;
 
     if (returnval == -1)
     {
-        unsigned int nBits = EXT_BGRA_BIT | ARB_MULTITEXTURE_BIT |
-                             NV_REGISTER_COMBINERS_BIT | EXT_TEXTURE_CUBE_MAP_BIT |
-                             NV_VERTEX_PROGRAMS_BIT;
-
-        returnval = (nBits & existingextensions) == nBits;
-
-        if (returnval == 0)
-        {
-            if (AurVertexProgramsARBAvailable())
-            {
-                returnval = 1;
-            }
-            else if (AurATIFragmentShaderAvailable())
-            {
-                returnval = 0;
-            }
-            else
-            {
-                returnval = 0;
-            }
-        }
-    }
-
-    return returnval;
-}
-// PC 0x0061D3D0
-int AurOnePassEnvMapAvailable()
-{
-    static int returnval = -1;
-
-    if (returnval == -1)
-    {
-        returnval = AurMultiTextureAvailable() & AurPixelShadersAvailable();
+        returnval = (ARB_MULTITEXTURE_BIT & existingextensions) ==
+                    ARB_MULTITEXTURE_BIT;
     }
 
     return returnval;

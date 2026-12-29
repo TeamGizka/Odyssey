@@ -150,6 +150,38 @@ void CalcFPSDeltaT()
     last = current;
     GlobalTime += DeltaT;
 }
+
+// PC 0x005D97B0
+void DoBindings()
+{
+    for (int i = 0; i < bindings.GetSize(); i++)
+    {
+        GetAsyncKeyState(bindings[i]->m_cKey);
+        if (GetAsyncKeyState(bindings[i]->m_cKey))
+        {
+            if (bindings[i]->m_bRepeat || !bindings[i]->m_bDown)
+            {
+                BindingActivated = 0;
+            }
+            bindings[i]->m_bDown = 1;
+        }
+        else
+        {
+            bindings[i]->m_bDown = 0;
+        }
+    }
+}
+// PC 0x005D9830
+void DoTimeTriggers()
+{
+    while (timetriggers.m_nCount && timetriggers[0]->m_fTime < GlobalTime)
+    {
+        TimeTrigger* pTrigger = timetriggers[0];
+        delete pTrigger;
+        timetriggers.DelIndex(0);
+    }
+}
+
 // PC 0x005D9320
 LRESULT CALLBACK AurWndProc(HWND hWindow, UINT nMsg, WPARAM wParam, LPARAM lParam)
 {
@@ -321,36 +353,7 @@ HWND AurCreateWindow(char* sName, int nUnused, WNDPROC pWndProc)
     aurlite = 1;
     return hWnd;
 }
-// PC 0x005D97B0
-void DoBindings()
-{
-    for (int i = 0; i < bindings.GetSize(); i++)
-    {
-        GetAsyncKeyState(bindings[i]->m_cKey);
-        if (GetAsyncKeyState(bindings[i]->m_cKey))
-        {
-            if (bindings[i]->m_bRepeat || !bindings[i]->m_bDown)
-            {
-                BindingActivated = 0;
-            }
-            bindings[i]->m_bDown = 1;
-        }
-        else
-        {
-            bindings[i]->m_bDown = 0;
-        }
-    }
-}
-// PC 0x005D9830
-void DoTimeTriggers()
-{
-    while (timetriggers.m_nCount && timetriggers[0]->m_fTime < GlobalTime)
-    {
-        TimeTrigger* pTrigger = timetriggers[0];
-        delete pTrigger;
-        timetriggers.DelIndex(0);
-    }
-}
+
 // PC 0x005D9900
 int AurWindowUp()
 {

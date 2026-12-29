@@ -8,31 +8,15 @@ CAurObject* NewCAurObject(char* sName, char* sTexture, FILE* pModelFile,
 
 CAurShadowGraftManager* CAurShadowGraftManager::ShadowGraftManagerInstance = 0;
 
-// PC 0x0062F550
-bool CAurShadowGraftManager::VerifyCommonSupermodel(Model* pFirst, Model* pSecond)
+// PC 0x0062F8E0
+CShadowGraft::CShadowGraft(char* sName)
 {
-    bool bFound = false;
-    Model* pFirstSuper = pFirst->m_pSupermodel;
-    do
-    {
-        if (pFirstSuper == NULL)
-        {
-            break;
-        }
-        for (Model* pSecondSuper = pSecond->m_pSupermodel; !bFound && pSecondSuper != NULL;
-             pSecondSuper = pSecondSuper->m_pSupermodel)
-        {
-            if (pSecondSuper == pFirstSuper)
-            {
-                bFound = true;
-                break;
-            }
-        }
-        pFirstSuper = pFirstSuper->m_pSupermodel;
-    }
-    while (!bFound);
-    return bFound;
+    m_pObject = NewCAurObject(sName, "", 0, 0, 0);
+    m_lstShadowParts.m_nCount = 0;
+    m_nReferences = 0;
+    CreateInlineList();
 }
+
 // PC 0x0062F590
 CShadowGraft::~CShadowGraft()
 {
@@ -48,19 +32,7 @@ Part* CShadowGraft::GetShadowPart(int nNodeID)
     }
     return NULL;
 }
-// PC 0x0062F610
-int CAurShadowGraftManager::FindShadowGraft(char* sName)
-{
-    for (int i = 0; i < m_lstShadowGrafts.GetSize(); i++)
-    {
-        Gob* pGob = (Gob*)m_lstShadowGrafts[i]->m_pObject;
-        if (pGob != NULL && stricmp(sName, pGob->m_pModel->m_sName) == 0)
-        {
-            return i;
-        }
-    }
-    return -1;
-}
+
 // PC 0x0062F660
 void CShadowGraft::CreateInlineList()
 {
@@ -103,40 +75,6 @@ CAurShadowGraftManager* CAurShadowGraftManager::CreateCAurShadowGraftManager()
     return ShadowGraftManagerInstance;
 }
 
-CAurShadowGraftManager* g_pShadowGraftManager = CAurShadowGraftManager::CreateCAurShadowGraftManager();
-
-// PC 0x0062F850
-void CAurShadowGraftManager::DeleteReference(CShadowGraft* pGraft)
-{
-    if (pGraft != NULL)
-    {
-        if (--pGraft->m_nReferences == 0)
-        {
-            int i = m_lstShadowGrafts.GetSize();
-            while (i > 0)
-            {
-                i--;
-                if (pGraft == m_lstShadowGrafts[i])
-                {
-                    m_lstShadowGrafts.DelIndex(i);
-                }
-            }
-            delete pGraft;
-            if (m_lstShadowGrafts.GetSize() == 0)
-            {
-                m_lstShadowGrafts.SetSize(0);
-            }
-        }
-    }
-}
-// PC 0x0062F8E0
-CShadowGraft::CShadowGraft(char* sName)
-{
-    m_pObject = NewCAurObject(sName, "", 0, 0, 0);
-    m_lstShadowParts.m_nCount = 0;
-    m_nReferences = 0;
-    CreateInlineList();
-}
 // PC 0x0062F950
 CShadowGraft* CAurShadowGraftManager::GetShadowGraft(Gob* pGob, char* sName)
 {
@@ -175,4 +113,71 @@ CShadowGraft* CAurShadowGraftManager::GetShadowGraft(Gob* pGob, char* sName)
         }
     }
     return pGraft;
+}
+
+CAurShadowGraftManager* g_pShadowGraftManager = CAurShadowGraftManager::CreateCAurShadowGraftManager();
+
+// PC 0x0062F850
+void CAurShadowGraftManager::DeleteReference(CShadowGraft* pGraft)
+{
+    if (pGraft != NULL)
+    {
+        if (--pGraft->m_nReferences == 0)
+        {
+            int i = m_lstShadowGrafts.GetSize();
+            while (i > 0)
+            {
+                i--;
+                if (pGraft == m_lstShadowGrafts[i])
+                {
+                    m_lstShadowGrafts.DelIndex(i);
+                }
+            }
+            delete pGraft;
+            if (m_lstShadowGrafts.GetSize() == 0)
+            {
+                m_lstShadowGrafts.SetSize(0);
+            }
+        }
+    }
+}
+
+// PC 0x0062F550
+bool CAurShadowGraftManager::VerifyCommonSupermodel(Model* pFirst, Model* pSecond)
+{
+    bool bFound = false;
+    Model* pFirstSuper = pFirst->m_pSupermodel;
+    do
+    {
+        if (pFirstSuper == NULL)
+        {
+            break;
+        }
+        for (Model* pSecondSuper = pSecond->m_pSupermodel; !bFound && pSecondSuper != NULL;
+             pSecondSuper = pSecondSuper->m_pSupermodel)
+        {
+            if (pSecondSuper == pFirstSuper)
+            {
+                bFound = true;
+                break;
+            }
+        }
+        pFirstSuper = pFirstSuper->m_pSupermodel;
+    }
+    while (!bFound);
+    return bFound;
+}
+
+// PC 0x0062F610
+int CAurShadowGraftManager::FindShadowGraft(char* sName)
+{
+    for (int i = 0; i < m_lstShadowGrafts.GetSize(); i++)
+    {
+        Gob* pGob = (Gob*)m_lstShadowGrafts[i]->m_pObject;
+        if (pGob != NULL && stricmp(sName, pGob->m_pModel->m_sName) == 0)
+        {
+            return i;
+        }
+    }
+    return -1;
 }

@@ -15,38 +15,69 @@ void* (*AurGetResource)(char*, char*, int*, unsigned short*) = 0;
 void (*AurReleaseResource)(void*, int, unsigned short) = 0;
 }
 List<OpenResource*> Resources;
-// PC 0x00613900
-unsigned char* AurResGetDataBytes(unsigned int nBytes, void* pResource)
+
+// PC 0x00613BE0
+static OpenResource* GetOpenResource(char* sName, char* sExtension, int* pnSize, unsigned short* pnResType)
 {
-    OpenResource* pOpenResource = (OpenResource*)pResource;
+    int nSize;
+    unsigned short nResType;
+    void* pData = AurGetResource(sName, sExtension, &nSize, &nResType);
 
-    if (pOpenResource->m_pFile == NULL)
+    if (pData == NULL)
     {
-        char* pData = pOpenResource->m_pData;
-        pOpenResource->m_nDataLeft -= nBytes;
-        pOpenResource->m_pData += nBytes;
-        pOpenResource->m_nBytesRead += nBytes;
-        return (unsigned char*)pData;
+        return NULL;
     }
 
-    unsigned char* pData = new unsigned char[nBytes];
-    if (fread(pData, 1, nBytes, pOpenResource->m_pFile) < nBytes)
+    OpenResource* pOpenResource = new OpenResource(0x2000);
+
+    pOpenResource->m_pResource = pData;
+    pOpenResource->m_pData = (char*)pData;
+
+    if (nSize >= 0)
     {
-        delete[] pData;
-        pData = NULL;
+        pOpenResource->m_nDataLeft = nSize;
     }
-    return pData;
+    else
+    {
+        pOpenResource->m_nDataLeft = -1 - nSize;
+    }
+
+    if (pnSize != 0)
+    {
+        *pnSize = nSize;
+    }
+
+    pOpenResource->m_nResType = nResType;
+
+    if (pnResType != 0)
+    {
+        *pnResType = nResType;
+    }
+
+    Resources.Add(pOpenResource);
+    return pOpenResource;
 }
-// PC 0x00613960
-void AurResFreeDataBytes(void* pResource, unsigned char* pData)
+// PC 0x00613CD0
+void* AurResGet(char* sName, char* sExtension, int* pnSize, bool bRaw)
 {
-    OpenResource* pOpenResource = (OpenResource*)pResource;
-
-    if (pOpenResource->m_pFile != NULL && pData != NULL)
+    if (sExtension == 0)
     {
-        delete[] pData;
+        sExtension = "";
     }
+
+    if (AurGetResource != 0)
+    {
+        OpenResource* pResource = GetOpenResource(sName, sExtension, pnSize, 0);
+
+        if (pResource != NULL)
+        {
+            return pResource;
+        }
+    }
+
+    return NULL;
 }
+
 // PC 0x00613980
 OpenResource* GetResource(void* pResource)
 {
@@ -67,6 +98,75 @@ OpenResource* GetResource(void* pResource)
 
     return NULL;
 }
+
+// PC 0x00613D10
+void* AurResGet(FILE* pFile)
+{
+    OpenResource* pOpenResource = new OpenResource(500000);
+
+    pOpenResource->m_pFile = pFile;
+    pOpenResource->m_nLines = 0;
+
+    Resources.Add(pOpenResource);
+    return pOpenResource;
+}
+// PC 0x00613DA0
+void AurResRemove(void* pResource)
+{
+    for (int nIndex = 0; nIndex < Resources.GetSize(); nIndex++)
+    {
+        if (pResource == Resources.m_pList[nIndex])
+        {
+            Resources.DelIndex(nIndex);
+            if (Resources.GetSize() == 0)
+            {
+                Resources.SetSize(0);
+            }
+            return;
+        }
+    }
+}
+// PC 0x00613E20
+void AurResFree(void* pResource, int nSize)
+{
+    if (pResource != NULL)
+    {
+        OpenResource* pOpenResource = (OpenResource*)pResource;
+        if (nSize == 0)
+        {
+            nSize = pOpenResource->m_nBytesRead;
+        }
+
+        if (pOpenResource->m_pFile != NULL)
+        {
+            fclose(pOpenResource->m_pFile);
+            pOpenResource->m_pFile = NULL;
+        }
+        else
+        {
+            AurReleaseResource(pOpenResource->m_pResource, nSize, pOpenResource->m_nResType);
+            pOpenResource->m_pResource = NULL;
+        }
+
+        if (Resources.Contains(pOpenResource))
+        {
+            Resources.Remove(pOpenResource);
+            if (Resources.GetSize() == 0)
+            {
+                Resources.SetSize(0);
+            }
+        }
+
+        if (pOpenResource->m_pBuffer != NULL)
+        {
+            delete pOpenResource->m_pBuffer;
+            pOpenResource->m_pBuffer = NULL;
+        }
+
+        delete pOpenResource;
+    }
+}
+
 // PC 0x006139D0
 static char* getnextline_file(void* pResource)
 {
@@ -217,132 +317,37 @@ void* AurResGetData(int nBytes)
 
     return GetDataFromResource(nBytes);
 }
-// PC 0x00613BE0
-static OpenResource* GetOpenResource(char* sName, char* sExtension, int* pnSize, unsigned short* pnResType)
+
+// PC 0x00613900
+unsigned char* AurResGetDataBytes(unsigned int nBytes, void* pResource)
 {
-    int nSize;
-    unsigned short nResType;
-    void* pData = AurGetResource(sName, sExtension, &nSize, &nResType);
+    OpenResource* pOpenResource = (OpenResource*)pResource;
 
-    if (pData == NULL)
+    if (pOpenResource->m_pFile == NULL)
     {
-        return NULL;
+        char* pData = pOpenResource->m_pData;
+        pOpenResource->m_nDataLeft -= nBytes;
+        pOpenResource->m_pData += nBytes;
+        pOpenResource->m_nBytesRead += nBytes;
+        return (unsigned char*)pData;
     }
 
-    OpenResource* pOpenResource = new OpenResource(0x2000);
-
-    pOpenResource->m_pResource = pData;
-    pOpenResource->m_pData = (char*)pData;
-
-    if (nSize >= 0)
+    unsigned char* pData = new unsigned char[nBytes];
+    if (fread(pData, 1, nBytes, pOpenResource->m_pFile) < nBytes)
     {
-        pOpenResource->m_nDataLeft = nSize;
+        delete[] pData;
+        pData = NULL;
     }
-    else
-    {
-        pOpenResource->m_nDataLeft = -1 - nSize;
-    }
-
-    if (pnSize != 0)
-    {
-        *pnSize = nSize;
-    }
-
-    pOpenResource->m_nResType = nResType;
-
-    if (pnResType != 0)
-    {
-        *pnResType = nResType;
-    }
-
-    Resources.Add(pOpenResource);
-    return pOpenResource;
+    return pData;
 }
-// PC 0x00613CD0
-void* AurResGet(char* sName, char* sExtension, int* pnSize, bool bRaw)
+// PC 0x00613960
+void AurResFreeDataBytes(void* pResource, unsigned char* pData)
 {
-    if (sExtension == 0)
+    OpenResource* pOpenResource = (OpenResource*)pResource;
+
+    if (pOpenResource->m_pFile != NULL && pData != NULL)
     {
-        sExtension = "";
-    }
-
-    if (AurGetResource != 0)
-    {
-        OpenResource* pResource = GetOpenResource(sName, sExtension, pnSize, 0);
-
-        if (pResource != NULL)
-        {
-            return pResource;
-        }
-    }
-
-    return NULL;
-}
-// PC 0x00613D10
-void* AurResGet(FILE* pFile)
-{
-    OpenResource* pOpenResource = new OpenResource(500000);
-
-    pOpenResource->m_pFile = pFile;
-    pOpenResource->m_nLines = 0;
-
-    Resources.Add(pOpenResource);
-    return pOpenResource;
-}
-// PC 0x00613DA0
-void AurResRemove(void* pResource)
-{
-    for (int nIndex = 0; nIndex < Resources.GetSize(); nIndex++)
-    {
-        if (pResource == Resources.m_pList[nIndex])
-        {
-            Resources.DelIndex(nIndex);
-            if (Resources.GetSize() == 0)
-            {
-                Resources.SetSize(0);
-            }
-            return;
-        }
-    }
-}
-// PC 0x00613E20
-void AurResFree(void* pResource, int nSize)
-{
-    if (pResource != NULL)
-    {
-        OpenResource* pOpenResource = (OpenResource*)pResource;
-        if (nSize == 0)
-        {
-            nSize = pOpenResource->m_nBytesRead;
-        }
-
-        if (pOpenResource->m_pFile != NULL)
-        {
-            fclose(pOpenResource->m_pFile);
-            pOpenResource->m_pFile = NULL;
-        }
-        else
-        {
-            AurReleaseResource(pOpenResource->m_pResource, nSize, pOpenResource->m_nResType);
-            pOpenResource->m_pResource = NULL;
-        }
-
-        if (Resources.Contains(pOpenResource))
-        {
-            Resources.Remove(pOpenResource);
-            if (Resources.GetSize() == 0)
-            {
-                Resources.SetSize(0);
-            }
-        }
-
-        if (pOpenResource->m_pBuffer != NULL)
-        {
-            delete pOpenResource->m_pBuffer;
-            pOpenResource->m_pBuffer = NULL;
-        }
-
-        delete pOpenResource;
+        delete[] pData;
     }
 }
 //

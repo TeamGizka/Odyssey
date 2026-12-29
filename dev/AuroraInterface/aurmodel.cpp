@@ -1,5 +1,32 @@
 #include "aurorainterface.h"
 
+// PC 0x0064FDD0
+template CResHelper<CResMDL, RESTYPE_MDL>::~CResHelper();
+
+// PC 0x0064FE20
+template void CResHelper<CResMDL, RESTYPE_MDL>::SetResRef(const CResRef& cResRef, BOOL bRequest);
+
+// PC 0x0064FFE0
+CAuroraModel::CAuroraModel(const CResRef& cResRef, BOOL bAutoRequest)
+{
+    m_bLoaded = FALSE;
+    SetResRef(cResRef, bAutoRequest);
+}
+
+CAuroraModel::~CAuroraModel()
+{
+    UnloadModel();
+}
+
+void CAuroraModel::UnloadModel()
+{
+    if (m_bLoaded)
+    {
+        m_pRes->Release();
+        m_bLoaded = FALSE;
+    }
+}
+
 unsigned int CAuroraModel::GetModelDataSize()
 {
     if (!m_bLoaded)
@@ -30,31 +57,4 @@ BOOL CAuroraModel::LoadModel()
     pPrefix->nType = RESTYPE_MDL;
     m_bLoaded = TRUE;
     return TRUE;
-}
-
-// PC 0x0064FDD0
-template CResHelper<CResMDL, RESTYPE_MDL>::~CResHelper();
-
-// PC 0x0064FE20
-template void CResHelper<CResMDL, RESTYPE_MDL>::SetResRef(const CResRef& cResRef, BOOL bRequest);
-
-// PC 0x0064FFE0
-CAuroraModel::CAuroraModel(const CResRef& cResRef, BOOL bAutoRequest)
-{
-    m_bLoaded = FALSE;
-    SetResRef(cResRef, bAutoRequest);
-}
-
-CAuroraModel::~CAuroraModel()
-{
-    UnloadModel();
-}
-
-void CAuroraModel::UnloadModel()
-{
-    if (m_bLoaded)
-    {
-        m_pRes->Release();
-        m_bLoaded = FALSE;
-    }
 }

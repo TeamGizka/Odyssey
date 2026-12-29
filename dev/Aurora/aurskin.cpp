@@ -43,9 +43,52 @@ List<Quaternion> g_qbones;
 List<Vector> g_tbones;
 __m128 g_vbones[SKIN_BONE_CONSTANT_COUNT];
 
+// PC 0x00629340
+Part* MdlNodeSkin::InternalCreateInstance()
+{
+    Part* pPart = new PartSkin(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
 static unsigned long RequestSkinPool(unsigned long nSize, unsigned long* pnPool)
 {
     return D3DRender::RequestPool(0, nSize, 66, 0, pnPool);
+}
+
+template <class T> static void Copy(TightList<T>& lstTo, const List<T>& lstFrom)
+{
+    lstTo.allocate(lstFrom.m_nCount);
+    for (int i = 0; i < lstFrom.m_nCount; i++)
+    {
+        lstTo.m_pList[i] = lstFrom.m_pList[i];
+    }
+}
+
+// PC 0x00629DC0
+void GatherBones(Part* pPart, List<Vector>& tbones, List<Quaternion>& qbones,
+                 const Vector& vTranslation, const Quaternion& qRotation)
+{
+    int nIndex = tbones.m_nCount;
+    tbones.Add(vTranslation + qRotation * pPart->m_vPosition);
+    qbones.Add(qRotation * pPart->m_qOrientation);
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    {
+        GatherBones(pPart->m_lstChildren[i], tbones, qbones, tbones[nIndex], qbones[nIndex]);
+    }
+}
+// PC 0x0062AB60
+void GatherBonesFromNode(MdlNode* pNode, List<Vector>& tbones, List<Quaternion>& qbones,
+                         Vector vTranslation, Quaternion qRotation)
+{
+    vTranslation = vTranslation + qRotation * pNode->m_vPosition;
+    qRotation = qRotation * pNode->m_qOrientation;
+    tbones.Add(vTranslation);
+    qbones.Add(qRotation);
+    for (int i = 0; i < pNode->m_lChildren.m_nCount; i++)
+    {
+        GatherBonesFromNode(pNode->m_lChildren[i], tbones, qbones, vTranslation, qRotation);
+    }
 }
 
 // PC 0x0062E0E0
@@ -61,85 +104,193 @@ template <class T> void Copy(List<T>& lstTo, const TightList<T>& lstFrom)
     }
 }
 
-template <class T> static void Copy(TightList<T>& lstTo, const List<T>& lstFrom)
+// PC 0x0062C130
+int FindNodeIndexDFS(MdlNode* pNode, const char* sNodeName)
 {
-    lstTo.allocate(lstFrom.m_nCount);
-    for (int i = 0; i < lstFrom.m_nCount; i++)
+    List<MdlNode*> lstNodes;
+    int i;
+
+    if (stricmp("root", sNodeName) == 0)
     {
-        lstTo.m_pList[i] = lstFrom.m_pList[i];
+        return 0;
+    }
+
+    MakeInlineNodeList(pNode, lstNodes);
+
+    for (i = 0; i < lstNodes.m_nCount; i++)
+    {
+        if (stricmp(lstNodes[i]->TranslateNodeName(), sNodeName) == 0)
+        {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+// PC 0x0062F3A0
+void MdlNodeSkin::InternalPostProcess(int nPass, MdlNode* pRoot)
+{
+    MdlNode::InternalPostProcess(nPass, pRoot);
+    if (nPass == 0)
+    {
+        if (m_nVertexCount <= 0)
+        {
+            if (!VerifyValidTriMeshDataDispatch())
+            {
+                m_lstSkinWeights.SetSize(0);
+                RemoveTemporaryArraysDispatch();
+                return;
+            }
+            PostProcessAsciiVertices();
+            CreateProcessedVerticesDispatch();
+            BuildIndexArrays();
+            CalculatePlaneValues();
+
+            int bTangentSpace = 0;
+            VertexData* pVertex = m_pPostProcess->m_lstVertices[0];
+            m_nVertexFormat |= VERTEX_FORMAT_POSITION | VERTEX_FORMAT_NORMAL;
+            m_nPositionOffset = 0;
+            m_nNormalOffset = 12;
+            int nOffset = 24;
+            if (m_pPostProcess->m_lVertexAlphas.m_nCount > 0)
+            {
+                m_nVertexFormat |= VERTEX_FORMAT_ALPHA;
+                m_nAlphaOffset = nOffset;
+                nOffset += 4;
+            }
+            if (pVertex->m_nTextureFlags & 1)
+            {
+                m_nTextureCount++;
+                m_nVertexFormat |= VERTEX_FORMAT_TEXCOORD0;
+                m_nTexCoord0Offset = nOffset;
+                nOffset += 8;
+            }
+            if (pVertex->m_nTextureFlags & 2)
+            {
+                m_nTextureCount++;
+                m_nVertexFormat |= VERTEX_FORMAT_TEXCOORD1;
+                m_nTexCoord1Offset = nOffset;
+                nOffset += 8;
+            }
+            if (pVertex->m_nTextureFlags & 4)
+            {
+                m_nTextureCount++;
+                m_nVertexFormat |= VERTEX_FORMAT_TEXCOORD2;
+                m_nTexCoord2Offset = nOffset;
+                nOffset += 8;
+            }
+            if (pVertex->m_nTextureFlags & 8)
+            {
+                m_nTextureCount++;
+                m_nVertexFormat |= VERTEX_FORMAT_TEXCOORD3;
+                m_nTexCoord3Offset = nOffset;
+                nOffset += 8;
+            }
+            if (m_pNodeMaterial != 0 && m_pNodeMaterial->HasBumpMap())
+            {
+                m_nVertexFormat |= VERTEX_FORMAT_TANGENT_SPACE;
+                m_TangentBases = nOffset;
+                bTangentSpace = 1;
+                nOffset += 36;
+            }
+            m_nSkinWeightOffset = nOffset;
+            nOffset += 16;
+            m_nBoneIndexOffset = nOffset;
+            m_nVertexStride = nOffset + 8;
+            if (bTangentSpace)
+            {
+                CalculateTangentSpaceBasis();
+            }
+            RemoveTemporaryArraysDispatch();
+        }
+    }
+    else if (m_lstSkinWeights.m_nCount != 0)
+    {
+        PostProcessBones(pRoot);
     }
 }
 
-// PC 0x00629340
-Part* MdlNodeSkin::InternalCreateInstance()
+// PC 0x0062EE80
+void MdlNodeSkin::InternalCreateProcessedVertices()
 {
-    Part* pPart = new PartSkin(this);
-    pPart->ResetDefaultValues();
-    return pPart;
-}
-// PC 0x006293B0
-SkinVertexWeight::SkinVertexWeight()
-{
-    m_apBones[0] = 0;
-    m_apBones[1] = 0;
-    m_apBones[2] = 0;
-    m_apBones[3] = 0;
-}
-// PC 0x006293C0
-SkinVertexWeight::~SkinVertexWeight()
-{
-    delete[] m_apBones[0];
-    delete[] m_apBones[1];
-    delete[] m_apBones[2];
-    delete[] m_apBones[3];
-}
+    List<int> lstPositions;
+    int i;
 
-// A bone name of the weights, copied; a missing name becomes an empty one.
-#define COPY_BONE_NAME(sTo, sFrom) \
-    { \
-        char* sCopy; \
-        if ((sFrom) != 0) \
-        { \
-            int nSize = strlen(sFrom) + 1; \
-            sCopy = new char[nSize]; \
-            memcpy(sCopy, (sFrom), nSize); \
-        } \
-        else \
-        { \
-            int nSize = strlen("") + 1; \
-            sCopy = new char[nSize]; \
-            memcpy(sCopy, "", nSize); \
-        } \
-        (sTo) = sCopy; \
+    m_lFaces.SetSize(m_pPostProcess->m_lFaces.m_nCount);
+    for (i = 0; i < m_pPostProcess->m_lFaces.m_nCount; i++)
+    {
+        m_lFaces[i].m_nSurfaceType = m_pPostProcess->m_lFaces[i].m_nSurfaceType;
     }
 
-// PC 0x006293F0
-void SkinVertexWeight::CopyStrings(const char* sBone0, const char* sBone1, const char* sBone2, const char* sBone3)
-{
-    delete[] m_apBones[0];
-    delete[] m_apBones[1];
-    delete[] m_apBones[2];
-    delete[] m_apBones[3];
-    COPY_BONE_NAME(m_apBones[0], sBone0);
-    COPY_BONE_NAME(m_apBones[1], sBone1);
-    COPY_BONE_NAME(m_apBones[2], sBone2);
-    COPY_BONE_NAME(m_apBones[3], sBone3);
+    for (i = 0; i < m_pPostProcess->m_lFaces.m_nCount; i++)
+    {
+        for (int nCorner = 0; nCorner < 3; nCorner++)
+        {
+            int nPosition = m_pPostProcess->m_lFaces[i].m_pVertexIndices[nCorner];
+            Vector* pPosition = &m_pPostProcess->m_lPositions[nPosition];
+            Vector* pTexture0 = m_pPostProcess->HasTexIndices(0)
+                ? &m_pPostProcess->m_lTextureCoordinates0[m_pPostProcess->m_lFaces[i].m_pTexIndices0[nCorner]] : 0;
+            Vector* pTexture1 = m_pPostProcess->HasTexIndices(1)
+                ? &m_pPostProcess->m_lTextureCoordinates1[m_pPostProcess->m_lFaces[i].m_pTexIndices1[nCorner]] : 0;
+            Vector* pTexture2 = m_pPostProcess->HasTexIndices(2)
+                ? &m_pPostProcess->m_lTextureCoordinates2[m_pPostProcess->m_lFaces[i].m_pTexIndices2[nCorner]] : 0;
+            Vector* pTexture3 = m_pPostProcess->HasTexIndices(3)
+                ? &m_pPostProcess->m_lTextureCoordinates3[m_pPostProcess->m_lFaces[i].m_pTexIndices3[nCorner]] : 0;
+            Vector* pNormal = &m_pPostProcess->m_lNormals[m_pPostProcess->m_lFaces[i].m_pNormalIndices[nCorner]];
+            float* pfAlpha = 0;
+            if (m_pPostProcess->m_lVertexAlphas.m_nCount > 0)
+            {
+                pfAlpha = &m_pPostProcess->m_lVertexAlphas[nPosition];
+            }
+
+            VertexData* pVertex = new VertexData(*pPosition, *pNormal, pTexture0, pTexture1, pTexture2, pTexture3,
+                                                 0, pfAlpha);
+            int bFound = FALSE;
+            for (int nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.m_nCount; nVertex++)
+            {
+                if (*m_pPostProcess->m_lstVertices[nVertex] == *pVertex)
+                {
+                    delete pVertex;
+                    m_lFaces[i].m_anVertexIndices[nCorner] = nVertex;
+                    bFound = TRUE;
+                    break;
+                }
+            }
+            if (!bFound)
+            {
+                m_lFaces[i].m_anVertexIndices[nCorner] = m_pPostProcess->m_lstVertices.m_nCount;
+                m_pPostProcess->m_lstVertices.Add(pVertex);
+                lstPositions.Add(nPosition);
+            }
+        }
+    }
+    m_nVertexCount = m_pPostProcess->m_lstVertices.m_nCount;
+
+    List<SkinVertexWeight> lstSkinWeights(m_lstSkinWeights);
+    m_lstSkinWeights.m_nCount = 0;
+    m_lstSkinWeights.SetSize(lstPositions.m_nCount);
+    for (i = 0; i < lstPositions.m_nCount; i++)
+    {
+        m_lstSkinWeights[i] = lstSkinWeights[lstPositions[i]];
+    }
+
+    if (AsMdlNodeAABB() == 0)
+    {
+        i = m_lFaces.m_nCount;
+        while (i--)
+        {
+            MaxFace& face = m_lFaces[i];
+            if (face.m_anVertexIndices[0] == face.m_anVertexIndices[1] ||
+                face.m_anVertexIndices[0] == face.m_anVertexIndices[2] ||
+                face.m_anVertexIndices[1] == face.m_anVertexIndices[2])
+            {
+                m_lFaces.DelIndex(i);
+            }
+        }
+    }
 }
-// PC 0x00629560
-SkinVertexWeight& SkinVertexWeight::operator=(const SkinVertexWeight& other)
-{
-    delete[] m_apBones[0];
-    delete[] m_apBones[1];
-    delete[] m_apBones[2];
-    delete[] m_apBones[3];
-    memcpy(this, &other, sizeof(SkinVertexWeight));
-    m_apBones[0] = 0;
-    m_apBones[1] = 0;
-    m_apBones[2] = 0;
-    m_apBones[3] = 0;
-    CopyStrings(other.m_apBones[0], other.m_apBones[1], other.m_apBones[2], other.m_apBones[3]);
-    return *this;
-}
+
 // PC 0x006296C0
 void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones, List<Matrix>& rbones, PartSkin* pPart)
 {
@@ -261,54 +412,7 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones, List<Matrix
     }
     D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
 }
-// PC 0x00629DC0
-void GatherBones(Part* pPart, List<Vector>& tbones, List<Quaternion>& qbones,
-                 const Vector& vTranslation, const Quaternion& qRotation)
-{
-    int nIndex = tbones.m_nCount;
-    tbones.Add(vTranslation + qRotation * pPart->m_vPosition);
-    qbones.Add(qRotation * pPart->m_qOrientation);
-    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
-    {
-        GatherBones(pPart->m_lstChildren[i], tbones, qbones, tbones[nIndex], qbones[nIndex]);
-    }
-}
-// PC 0x0062AB60
-void GatherBonesFromNode(MdlNode* pNode, List<Vector>& tbones, List<Quaternion>& qbones,
-                         Vector vTranslation, Quaternion qRotation)
-{
-    vTranslation = vTranslation + qRotation * pNode->m_vPosition;
-    qRotation = qRotation * pNode->m_qOrientation;
-    tbones.Add(vTranslation);
-    qbones.Add(qRotation);
-    for (int i = 0; i < pNode->m_lChildren.m_nCount; i++)
-    {
-        GatherBonesFromNode(pNode->m_lChildren[i], tbones, qbones, vTranslation, qRotation);
-    }
-}
-// PC 0x0062C130
-int FindNodeIndexDFS(MdlNode* pNode, const char* sNodeName)
-{
-    List<MdlNode*> lstNodes;
-    int i;
 
-    if (stricmp("root", sNodeName) == 0)
-    {
-        return 0;
-    }
-
-    MakeInlineNodeList(pNode, lstNodes);
-
-    for (i = 0; i < lstNodes.m_nCount; i++)
-    {
-        if (stricmp(lstNodes[i]->TranslateNodeName(), sNodeName) == 0)
-        {
-            return i;
-        }
-    }
-
-    return -1;
-}
 // PC 0x0062C280
 void RenderSkinned(PartSkin* pPart)
 {
@@ -577,23 +681,7 @@ void RenderSkinnedVP(PartSkin* pPart)
         D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
     }
 }
-// PC 0x0062E080
-void PartSkin::Draw(bool bRenderLast)
-{
-    if (!AurVertexProgramsAvailable() || currentscene == 0)
-    {
-        RenderSkinned(this);
-        return;
-    }
-    D3DRender::EnableClientState(Aurora::CLIENT_STATE_SKIN_WEIGHT);
-    D3DRender::EnableClientState(Aurora::CLIENT_STATE_SKIN_INDEX);
-    if (!bRenderLast)
-    {
-        RenderSkinnedVP(this);
-    }
-    D3DRender::DisableClientState(Aurora::CLIENT_STATE_SKIN_WEIGHT);
-    D3DRender::DisableClientState(Aurora::CLIENT_STATE_SKIN_INDEX);
-}
+
 // PC 0x0062E120
 void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
 {
@@ -701,165 +789,87 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
         Copy(pRoot->m_lChildren, lstRootChildren);
     }
 }
-// PC 0x0062EE80
-void MdlNodeSkin::InternalCreateProcessedVertices()
+
+// PC 0x0062E080
+void PartSkin::Draw(bool bRenderLast)
 {
-    List<int> lstPositions;
-    int i;
-
-    m_lFaces.SetSize(m_pPostProcess->m_lFaces.m_nCount);
-    for (i = 0; i < m_pPostProcess->m_lFaces.m_nCount; i++)
+    if (!AurVertexProgramsAvailable() || currentscene == 0)
     {
-        m_lFaces[i].m_nSurfaceType = m_pPostProcess->m_lFaces[i].m_nSurfaceType;
+        RenderSkinned(this);
+        return;
     }
-
-    for (i = 0; i < m_pPostProcess->m_lFaces.m_nCount; i++)
+    D3DRender::EnableClientState(Aurora::CLIENT_STATE_SKIN_WEIGHT);
+    D3DRender::EnableClientState(Aurora::CLIENT_STATE_SKIN_INDEX);
+    if (!bRenderLast)
     {
-        for (int nCorner = 0; nCorner < 3; nCorner++)
-        {
-            int nPosition = m_pPostProcess->m_lFaces[i].m_pVertexIndices[nCorner];
-            Vector* pPosition = &m_pPostProcess->m_lPositions[nPosition];
-            Vector* pTexture0 = m_pPostProcess->HasTexIndices(0)
-                ? &m_pPostProcess->m_lTextureCoordinates0[m_pPostProcess->m_lFaces[i].m_pTexIndices0[nCorner]] : 0;
-            Vector* pTexture1 = m_pPostProcess->HasTexIndices(1)
-                ? &m_pPostProcess->m_lTextureCoordinates1[m_pPostProcess->m_lFaces[i].m_pTexIndices1[nCorner]] : 0;
-            Vector* pTexture2 = m_pPostProcess->HasTexIndices(2)
-                ? &m_pPostProcess->m_lTextureCoordinates2[m_pPostProcess->m_lFaces[i].m_pTexIndices2[nCorner]] : 0;
-            Vector* pTexture3 = m_pPostProcess->HasTexIndices(3)
-                ? &m_pPostProcess->m_lTextureCoordinates3[m_pPostProcess->m_lFaces[i].m_pTexIndices3[nCorner]] : 0;
-            Vector* pNormal = &m_pPostProcess->m_lNormals[m_pPostProcess->m_lFaces[i].m_pNormalIndices[nCorner]];
-            float* pfAlpha = 0;
-            if (m_pPostProcess->m_lVertexAlphas.m_nCount > 0)
-            {
-                pfAlpha = &m_pPostProcess->m_lVertexAlphas[nPosition];
-            }
-
-            VertexData* pVertex = new VertexData(*pPosition, *pNormal, pTexture0, pTexture1, pTexture2, pTexture3,
-                                                 0, pfAlpha);
-            int bFound = FALSE;
-            for (int nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.m_nCount; nVertex++)
-            {
-                if (*m_pPostProcess->m_lstVertices[nVertex] == *pVertex)
-                {
-                    delete pVertex;
-                    m_lFaces[i].m_anVertexIndices[nCorner] = nVertex;
-                    bFound = TRUE;
-                    break;
-                }
-            }
-            if (!bFound)
-            {
-                m_lFaces[i].m_anVertexIndices[nCorner] = m_pPostProcess->m_lstVertices.m_nCount;
-                m_pPostProcess->m_lstVertices.Add(pVertex);
-                lstPositions.Add(nPosition);
-            }
-        }
+        RenderSkinnedVP(this);
     }
-    m_nVertexCount = m_pPostProcess->m_lstVertices.m_nCount;
-
-    List<SkinVertexWeight> lstSkinWeights(m_lstSkinWeights);
-    m_lstSkinWeights.m_nCount = 0;
-    m_lstSkinWeights.SetSize(lstPositions.m_nCount);
-    for (i = 0; i < lstPositions.m_nCount; i++)
-    {
-        m_lstSkinWeights[i] = lstSkinWeights[lstPositions[i]];
-    }
-
-    if (AsMdlNodeAABB() == 0)
-    {
-        i = m_lFaces.m_nCount;
-        while (i--)
-        {
-            MaxFace& face = m_lFaces[i];
-            if (face.m_anVertexIndices[0] == face.m_anVertexIndices[1] ||
-                face.m_anVertexIndices[0] == face.m_anVertexIndices[2] ||
-                face.m_anVertexIndices[1] == face.m_anVertexIndices[2])
-            {
-                m_lFaces.DelIndex(i);
-            }
-        }
-    }
+    D3DRender::DisableClientState(Aurora::CLIENT_STATE_SKIN_WEIGHT);
+    D3DRender::DisableClientState(Aurora::CLIENT_STATE_SKIN_INDEX);
 }
-// PC 0x0062F3A0
-void MdlNodeSkin::InternalPostProcess(int nPass, MdlNode* pRoot)
+
+// PC 0x006293B0
+SkinVertexWeight::SkinVertexWeight()
 {
-    MdlNode::InternalPostProcess(nPass, pRoot);
-    if (nPass == 0)
-    {
-        if (m_nVertexCount <= 0)
-        {
-            if (!VerifyValidTriMeshDataDispatch())
-            {
-                m_lstSkinWeights.SetSize(0);
-                RemoveTemporaryArraysDispatch();
-                return;
-            }
-            PostProcessAsciiVertices();
-            CreateProcessedVerticesDispatch();
-            BuildIndexArrays();
-            CalculatePlaneValues();
-
-            int bTangentSpace = 0;
-            VertexData* pVertex = m_pPostProcess->m_lstVertices[0];
-            m_nVertexFormat |= VERTEX_FORMAT_POSITION | VERTEX_FORMAT_NORMAL;
-            m_nPositionOffset = 0;
-            m_nNormalOffset = 12;
-            int nOffset = 24;
-            if (m_pPostProcess->m_lVertexAlphas.m_nCount > 0)
-            {
-                m_nVertexFormat |= VERTEX_FORMAT_ALPHA;
-                m_nAlphaOffset = nOffset;
-                nOffset += 4;
-            }
-            if (pVertex->m_nTextureFlags & 1)
-            {
-                m_nTextureCount++;
-                m_nVertexFormat |= VERTEX_FORMAT_TEXCOORD0;
-                m_nTexCoord0Offset = nOffset;
-                nOffset += 8;
-            }
-            if (pVertex->m_nTextureFlags & 2)
-            {
-                m_nTextureCount++;
-                m_nVertexFormat |= VERTEX_FORMAT_TEXCOORD1;
-                m_nTexCoord1Offset = nOffset;
-                nOffset += 8;
-            }
-            if (pVertex->m_nTextureFlags & 4)
-            {
-                m_nTextureCount++;
-                m_nVertexFormat |= VERTEX_FORMAT_TEXCOORD2;
-                m_nTexCoord2Offset = nOffset;
-                nOffset += 8;
-            }
-            if (pVertex->m_nTextureFlags & 8)
-            {
-                m_nTextureCount++;
-                m_nVertexFormat |= VERTEX_FORMAT_TEXCOORD3;
-                m_nTexCoord3Offset = nOffset;
-                nOffset += 8;
-            }
-            if (m_pNodeMaterial != 0 && m_pNodeMaterial->HasBumpMap())
-            {
-                m_nVertexFormat |= VERTEX_FORMAT_TANGENT_SPACE;
-                m_TangentBases = nOffset;
-                bTangentSpace = 1;
-                nOffset += 36;
-            }
-            m_nSkinWeightOffset = nOffset;
-            nOffset += 16;
-            m_nBoneIndexOffset = nOffset;
-            m_nVertexStride = nOffset + 8;
-            if (bTangentSpace)
-            {
-                CalculateTangentSpaceBasis();
-            }
-            RemoveTemporaryArraysDispatch();
-        }
-    }
-    else if (m_lstSkinWeights.m_nCount != 0)
-    {
-        PostProcessBones(pRoot);
-    }
+    m_apBones[0] = 0;
+    m_apBones[1] = 0;
+    m_apBones[2] = 0;
+    m_apBones[3] = 0;
 }
+// PC 0x006293C0
+SkinVertexWeight::~SkinVertexWeight()
+{
+    delete[] m_apBones[0];
+    delete[] m_apBones[1];
+    delete[] m_apBones[2];
+    delete[] m_apBones[3];
+}
+
+// A bone name of the weights, copied; a missing name becomes an empty one.
+#define COPY_BONE_NAME(sTo, sFrom) \
+    { \
+        char* sCopy; \
+        if ((sFrom) != 0) \
+        { \
+            int nSize = strlen(sFrom) + 1; \
+            sCopy = new char[nSize]; \
+            memcpy(sCopy, (sFrom), nSize); \
+        } \
+        else \
+        { \
+            int nSize = strlen("") + 1; \
+            sCopy = new char[nSize]; \
+            memcpy(sCopy, "", nSize); \
+        } \
+        (sTo) = sCopy; \
+    }
+
+// PC 0x006293F0
+void SkinVertexWeight::CopyStrings(const char* sBone0, const char* sBone1, const char* sBone2, const char* sBone3)
+{
+    delete[] m_apBones[0];
+    delete[] m_apBones[1];
+    delete[] m_apBones[2];
+    delete[] m_apBones[3];
+    COPY_BONE_NAME(m_apBones[0], sBone0);
+    COPY_BONE_NAME(m_apBones[1], sBone1);
+    COPY_BONE_NAME(m_apBones[2], sBone2);
+    COPY_BONE_NAME(m_apBones[3], sBone3);
+}
+// PC 0x00629560
+SkinVertexWeight& SkinVertexWeight::operator=(const SkinVertexWeight& other)
+{
+    delete[] m_apBones[0];
+    delete[] m_apBones[1];
+    delete[] m_apBones[2];
+    delete[] m_apBones[3];
+    memcpy(this, &other, sizeof(SkinVertexWeight));
+    m_apBones[0] = 0;
+    m_apBones[1] = 0;
+    m_apBones[2] = 0;
+    m_apBones[3] = 0;
+    CopyStrings(other.m_apBones[0], other.m_apBones[1], other.m_apBones[2], other.m_apBones[3]);
+    return *this;
+}
+
 const BOOL PartSkin::RENDER_SKINS = TRUE;

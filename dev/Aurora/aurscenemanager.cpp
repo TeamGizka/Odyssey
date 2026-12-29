@@ -28,310 +28,13 @@ List<ISortedRenderable*> g_sortedrenderbuckets[AUR_NUM_SORTED_RENDER_BUCKETS];
 List<PartTrigger*> g_triggerbucket;
 List<PartTriMesh*> g_meshbuckets[AUR_MAX_MESH_BUCKETS];
 List<PartTriMesh*> g_backgroundbucket;
+int PartOutside(PartTriMesh* pTriMesh, List<Plane>& lstPlanes);
+int PartOutside(PartEmitter* pEmitter, List<Plane>& lstPlanes);
+int PartOutside(PartCloth* pCloth, List<Plane>& lstPlanes);
+int PartOutside(PartTrigger* pTrigger, List<Plane>& lstPlanes);
 // The render bucket of the particles and emitters sorted with the other renderables.
 #define AUR_SORTED_BUCKET_PARTICLES 3
 extern const int g_nRenderAABBs = 0;
-
-// PC 0x00613EF0
-void AurForceLoadedRoomsUpdate()
-{
-    nForceVGUpdate = 1;
-}
-
-// PC 0x00613F00
-void RoomSceneManager::SetupLocalParts(List<Plane>& lstPlanes)
-{
-    SetupLocalStaticParts(lstPlanes);
-    SetupLocalDynamicParts(lstPlanes);
-}
-
-// PC 0x00613F20
-void RoomSceneManager::ClearBuckets(Scene* pScene)
-{
-    g_backgroundbucket.m_nCount = 0;
-    int nMaxTexID = pScene ? AurTextureGetMaxTexID() : AUR_MAX_MESH_BUCKETS - 1;
-    for (int i = 0; i <= nMaxTexID; i++)
-    {
-        g_meshbuckets[i].m_nCount = 0;
-    }
-    g_binbucket.m_nCount = 0;
-    g_emitterbucket.m_nCount = 0;
-    g_lightbucket.m_nCount = 0;
-    g_clothbucket.m_nCount = 0;
-    for (int nBucket = 0; nBucket < AUR_NUM_SORTED_RENDER_BUCKETS; nBucket++)
-    {
-        g_sortedrenderbuckets[nBucket].m_nCount = 0;
-    }
-    g_blurbucket.m_nCount = 0;
-    g_triggerbucket.m_nCount = 0;
-}
-
-// PC 0x00613FB0
-int PartOutside(PartTriMesh* pTriMesh, List<Plane>& lstPlanes)
-{
-    static int lastClipped = 0;
-    Plane* pPlanes = lstPlanes.m_pList;
-    int nPlanes = lstPlanes.GetSize();
-
-    if (lastClipped >= nPlanes)
-    {
-        lastClipped = 0;
-    }
-    int i;
-    for (i = lastClipped; i < nPlanes; i++)
-    {
-        if (BoxAbovePlane(pTriMesh->m_vMinimum, pTriMesh->m_vMaximum, pPlanes[i]) > 0.0f)
-        {
-            lastClipped = i;
-            return 1;
-        }
-    }
-    for (i = 0; i < lastClipped; i++)
-    {
-        if (BoxAbovePlane(pTriMesh->m_vMinimum, pTriMesh->m_vMaximum, pPlanes[i]) > 0.0f)
-        {
-            lastClipped = i;
-            return 1;
-        }
-    }
-    return 0;
-}
-
-// PC 0x00614070
-int GobInViewVolume(Gob* pGob, List<Plane>& lstPlanes)
-{
-    if (pGob->GetObjectFlags(Gob::GOB_FLAG_IN_CONSERVATIVE_VIEW_VOLUME))
-    {
-        return (pGob->GetObjectFlags(Gob::GOB_FLAG_IN_VIEW_VOLUME) ? 1 : 0) + 1;
-    }
-
-    Vector vMinimum;
-    Vector vMaximum;
-    pGob->GetLooseBoundingBox(vMinimum, vMaximum);
-    for (int i = 0; i < lstPlanes.GetSize(); i++)
-    {
-        if (BoxAbovePlane(vMinimum, vMaximum, lstPlanes[i]) > 0.0f)
-        {
-            return 0;
-        }
-    }
-    return 2;
-}
-
-// PC 0x00614140
-void RoomSceneManager::SetScene(Scene* pScene)
-{
-    ClearAll();
-    m_plstRooms = &pScene->m_lstRooms;
-    m_pScene = pScene;
-    m_lstLocalRooms.m_nCount = 0;
-    m_lstVisibleRooms.m_nCount = 0;
-    m_pLocalNode = NULL;
-    for (int nList = 0; nList < Scene::NUM_OBJECT_LISTS; nList++)
-    {
-        for (int i = 0; i < pScene->m_alstObjects[nList].m_nCount; i++)
-        {
-            AddGob(pScene->m_alstObjects[nList][i]);
-        }
-    }
-}
-
-// PC 0x006141A0
-bool RoomSceneManager::ClothInLocalRoom(PartCloth* pCloth)
-{
-    if (pCloth->m_pAurObject == NULL)
-    {
-        return false;
-    }
-
-    Vector vPosition;
-    Quaternion qOrientation;
-    pCloth->GetWorld(vPosition, qOrientation);
-    for (int i = 0; i < m_lstLocalRooms.GetSize(); i++)
-    {
-        CAurRoom* pRoom = m_lstLocalRooms[i];
-        if (vPosition.m_fX >= pRoom->m_vMinimum.m_fX && vPosition.m_fY >= pRoom->m_vMinimum.m_fY &&
-            vPosition.m_fX <= pRoom->m_vMaximum.m_fX && vPosition.m_fY <= pRoom->m_vMaximum.m_fY)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-// PC 0x00614270
-bool RoomSceneManager::RoomGobInLocalRoom(Gob* pGob)
-{
-    for (int i = 0; i < m_lstLocalRooms.GetSize(); i++)
-    {
-        CAurRoom* pRoom = m_lstLocalRooms[i];
-        if (pRoom->m_lstNonShadowedGobs.Contains(pGob) || pRoom->m_lstShadowedGobs.Contains(pGob))
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-// PC 0x00614310
-bool RoomSceneManager::GobInLocalRoom(Gob* pGob)
-{
-    Vector vPosition;
-    Model* pModel = pGob->m_pModel;
-
-    if (pGob->IsAllRooms())
-    {
-        return RoomGobInLocalRoom(pGob);
-    }
-    if (pModel != NULL && ((char)pModel->m_Classification.m_bCharacter || (char)pModel->m_Classification.m_bHitFilterOverride ||
-                        (char)pModel->m_Classification.m_bNoSceneAmbient))
-    {
-        vPosition = pGob->m_vPosition;
-    }
-    else
-    {
-        vPosition = pGob->m_vPosition +
-                    pGob->m_qOrientation * ((pGob->m_vBoundingBoxMinimum + pGob->m_vBoundingBoxMaximum) / 2.0f);
-    }
-
-    for (int i = 0; i < m_lstLocalRooms.GetSize(); i++)
-    {
-        CAurRoom* pRoom = m_lstLocalRooms[i];
-        if (vPosition.m_fX >= pRoom->m_vMinimum.m_fX && vPosition.m_fY >= pRoom->m_vMinimum.m_fY &&
-            vPosition.m_fX <= pRoom->m_vMaximum.m_fX && vPosition.m_fY <= pRoom->m_vMaximum.m_fY)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-// PC 0x006145A0
-SceneNode::~SceneNode()
-{
-}
-
-// PC 0x00614650
-int HitPartOnSceneNode(SceneNode* pNode, Vector vStart, Vector vEnd, Vector& vHit, CHitInfo& hitInfo)
-{
-    hit_ground_zero = 0;
-    if (pNode->m_pWalkMesh != NULL && pNode->m_pWalkMesh->HitCheck(vStart, vEnd, &vHit, &hitInfo, 1.0f) != 0)
-    {
-        return 1;
-    }
-    if (hitInfo.m_bIgnoreCharacters)
-    {
-        return 0;
-    }
-    for (int i = 0; i < pNode->m_lstTriggers.GetSize(); i++)
-    {
-        PartTrigger* pTrigger = pNode->m_lstTriggers[i];
-        if (BoxIntersect(vStart, vEnd, pTrigger->m_vMinimum, pTrigger->m_vMaximum) &&
-            pTrigger->HitCheck(vStart, vEnd, &vHit, &hitInfo, 1.0f) != 0)
-        {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-// PC 0x00614750
-int SphereOutside(const Vector& vCenter, float fRadius, const List<Plane>& lstPlanes)
-{
-    for (int i = 0; i < lstPlanes.GetSize(); i++)
-    {
-        if (SphereAbovePlane(vCenter, fRadius, lstPlanes[i]) > 0.0f)
-        {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-// PC 0x006147B0
-int PartOutside(PartEmitter* pEmitter, List<Plane>& lstPlanes)
-{
-    Vector vPosition;
-    Quaternion qOrientation;
-
-    pEmitter->GetWorld(vPosition, qOrientation);
-
-    for (int i = 0; i < lstPlanes.GetSize(); i++)
-    {
-        if (SphereAbovePlane(vPosition, pEmitter->m_fRadius, lstPlanes[i]) > 0.0f)
-        {
-            return 1;
-        }
-    }
-
-    return 0;
-}
-
-// PC 0x00614860
-int PartOutside(PartCloth* pCloth, List<Plane>& lstPlanes)
-{
-    Vector vPosition;
-    Quaternion qOrientation;
-
-    pCloth->GetWorld(vPosition, qOrientation);
-
-    for (int i = 0; i < lstPlanes.GetSize(); i++)
-    {
-        if (SphereAbovePlane(vPosition, pCloth->m_pNode->AsMdlNodeTriMesh()->m_fSphereRadius, lstPlanes[i]) > 0.0f)
-        {
-            return 1;
-        }
-    }
-
-    return 0;
-}
-
-// PC 0x00614910
-int PartOutside(PartTrigger* pTrigger, List<Plane>& lstPlanes)
-{
-    static int lastClipped = 0;
-    for (int i = 0; i < lstPlanes.GetSize(); i++)
-    {
-        int nPlane = (i + lastClipped) % lstPlanes.GetSize();
-        if (BoxAbovePlane(pTrigger->m_vMinimum, pTrigger->m_vMaximum,
-                          lstPlanes[nPlane]) > 0.0f)
-        {
-            lastClipped = i;
-            return 1;
-        }
-    }
-    return 0;
-}
-
-// PC 0x00614980
-int BinOutside(CAurTriangleBin* pBin, List<Plane>& lstPlanes)
-{
-    for (int i = 0; i < lstPlanes.GetSize(); i++)
-    {
-        float fRadius = pBin->m_fRadius;
-        if (SphereAbovePlane(pBin->m_vCenter, fRadius,
-                             lstPlanes[i]) > 0.0f)
-        {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-// PC 0x00614A40
-RoomSceneManager::RoomSceneManager()
-{
-    m_pScene = NULL;
-    m_pLocalNode = NULL;
-    m_nLocalNodeFrames = -1;
-    m_plstRooms = &cm_lstRoomsEmpty;
-    m_bNodeCullingEnabled = true;
-}
-
-
-
-
-
 
 // PC 0x00614B50
 void RoomSceneManager::ClearAll()
@@ -371,6 +74,77 @@ void RoomSceneManager::ClearAll()
     g_tbones.SetSize(0);
 }
 
+// PC 0x00614A40
+RoomSceneManager::RoomSceneManager()
+{
+    m_pScene = NULL;
+    m_pLocalNode = NULL;
+    m_nLocalNodeFrames = -1;
+    m_plstRooms = &cm_lstRoomsEmpty;
+    m_bNodeCullingEnabled = true;
+}
+
+// PC 0x00616650
+RoomSceneManager::~RoomSceneManager()
+{
+    ClearAll();
+    m_lstDynamicLights.SetSize(0);
+    m_lstDynamicEmitters.SetSize(0);
+    m_lstDynamicCloths.SetSize(0);
+    m_lstLocalRooms.SetSize(0);
+    m_lstVisibleRooms.SetSize(0);
+    g_backgroundbucket.SetSize(0);
+    for (int i = 0; i < AUR_MAX_MESH_BUCKETS; i++)
+    {
+        g_meshbuckets[i].SetSize(0);
+    }
+    g_binbucket.SetSize(0);
+    g_emitterbucket.SetSize(0);
+    g_lightbucket.SetSize(0);
+    g_clothbucket.SetSize(0);
+    for (int nBucket = 0; nBucket < AUR_NUM_SORTED_RENDER_BUCKETS; nBucket++)
+    {
+        g_sortedrenderbuckets[nBucket].SetSize(0);
+    }
+    g_blurbucket.SetSize(0);
+}
+
+// PC 0x00614140
+void RoomSceneManager::SetScene(Scene* pScene)
+{
+    ClearAll();
+    m_plstRooms = &pScene->m_lstRooms;
+    m_pScene = pScene;
+    m_lstLocalRooms.m_nCount = 0;
+    m_lstVisibleRooms.m_nCount = 0;
+    m_pLocalNode = NULL;
+    for (int nList = 0; nList < Scene::NUM_OBJECT_LISTS; nList++)
+    {
+        for (int i = 0; i < pScene->m_alstObjects[nList].m_nCount; i++)
+        {
+            AddGob(pScene->m_alstObjects[nList][i]);
+        }
+    }
+}
+
+// PC 0x00616AF0
+void RoomSceneManager::AddGob(Gob* pGob)
+{
+    if (pGob->m_pRootPart != NULL)
+    {
+        AddSpecialDynamicPart(pGob->m_pRootPart);
+    }
+}
+
+// PC 0x00616B10
+void RoomSceneManager::RemoveGob(Gob* pGob)
+{
+    if (pGob->m_pRootPart != NULL)
+    {
+        RemoveSpecialDynamicPart(pGob->m_pRootPart);
+    }
+}
+
 // PC 0x00614FE0
 void RoomSceneManager::AddStaticPart(Part* pPart)
 {
@@ -406,57 +180,275 @@ void RoomSceneManager::RemoveStaticPart(Part* pPart)
     }
 }
 
-// PC 0x00615170
-void RoomSceneManager::AddSpecialDynamicPart(Part* pPart)
+// PC 0x00613EF0
+void AurForceLoadedRoomsUpdate()
 {
-    PartEmitter* pEmitter = pPart->AsPartEmitter();
-    PartLight* pLight = pPart->AsPartLight();
-    PartCloth* pCloth = pPart->AsPartCloth();
+    nForceVGUpdate = 1;
+}
 
-    if (pEmitter != NULL)
+static void AurProcessActiveBins()
+{
+    for (int i = 0; i < g_binbucket.GetSize(); i++)
     {
-        m_lstDynamicEmitters.Add(pEmitter);
-    }
-    else if (pLight != NULL)
-    {
-        m_lstDynamicLights.Add(pLight);
-    }
-    else if (pCloth != NULL)
-    {
-        m_lstDynamicCloths.Add(pCloth);
-    }
-    for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
-    {
-        AddSpecialDynamicPart(pPart->m_lstChildren[i]);
+        g_binbucket[i]->BuildGrassPolys();
     }
 }
 
-// PC 0x00615550
-void RoomSceneManager::RemoveSpecialDynamicPart(Part* pPart)
+// PC 0x00614980
+int BinOutside(CAurTriangleBin* pBin, List<Plane>& lstPlanes)
 {
-    PartEmitter* pEmitter = pPart->AsPartEmitter();
-    PartLight* pLight = pPart->AsPartLight();
-    PartCloth* pCloth = pPart->AsPartCloth();
-
-    if (pEmitter != NULL)
+    for (int i = 0; i < lstPlanes.GetSize(); i++)
     {
-        m_lstDynamicEmitters.RemoveAny(pEmitter);
-    }
-    else if (pLight != NULL)
-    {
-        if (m_pScene != NULL)
+        float fRadius = pBin->m_fRadius;
+        if (SphereAbovePlane(pBin->m_vCenter, fRadius,
+                             lstPlanes[i]) > 0.0f)
         {
-            m_pScene->m_pLightManager->RemoveLight(pLight, 0);
+            return 1;
         }
-        m_lstDynamicLights.RemoveAny(pLight);
     }
-    else if (pCloth != NULL)
+    return 0;
+}
+
+// Frames between two checks of the visible rooms still to load.
+#define AUR_LOCAL_NODE_FRAMES 10
+#define AUR_VISIBLE_ROOM_LOAD_FRAMES 5
+// The state AurGetResourceImageFileState gives for an image file that is ready to read.
+#define AUR_RESOURCE_IMAGE_FILE_READY 2
+
+// PC 0x00616B30
+void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
+{
+    CAurRoom* pRoom = (CAurRoom*)pNode;
+    if (pRoom == NULL || m_pLocalNode == NULL || pRoom != m_pLocalNode || !m_bNodeCullingEnabled || nForceVGUpdate != 0)
     {
-        m_lstDynamicCloths.RemoveAny(pCloth);
+        int i;
+        int j;
+        CAurRoom* pAdjacentRoom;
+        for (i = 0; i < m_plstRooms->GetSize(); i++)
+        {
+            (*m_plstRooms)[i]->m_bLocal = 0;
+        }
+        List<CAurRoom*> lstVisibleRooms;
+        List<CAurRoom*> lstLocalRooms;
+        nForceVGUpdate = 0;
+        if (pRoom != NULL &&
+            (pRoom->m_vMinimum.m_fX >= pRoom->m_vMaximum.m_fX || pRoom->m_vMinimum.m_fY >= pRoom->m_vMaximum.m_fY) &&
+            (_stricmp(pRoom->m_sName, "a300_08") == 0 || _stricmp(pRoom->m_sName, "a412_27") == 0))
+        {
+            lstLocalRooms = *m_plstRooms;
+        }
+        else if (pRoom == NULL || !m_bNodeCullingEnabled)
+        {
+            lstLocalRooms = *m_plstRooms;
+        }
+        else
+        {
+            m_nLocalNodeFrames = AUR_LOCAL_NODE_FRAMES;
+            for (i = 0; i < pRoom->m_lstVisibleRooms.GetSize(); i++)
+            {
+                lstLocalRooms.AddUnique(pRoom->m_lstVisibleRooms[i]);
+            }
+            lstLocalRooms.AddUnique(pRoom);
+            for (i = 0; i < pRoom->m_lstWalkableRooms.GetSize(); i++)
+            {
+                pAdjacentRoom = pRoom->m_lstWalkableRooms[i];
+                m_pScene->LoadRoom(pAdjacentRoom);
+            }
+            if (m_pScene->GetNeedRoomType(ROOM_ADJACENCY_WALKABLE_VISIBLE))
+            {
+                for (i = 0; i < pRoom->m_lstWalkableRooms.GetSize(); i++)
+                {
+                    CAurRoom* pWalkableRoom = pRoom->m_lstWalkableRooms[i];
+                    for (j = 0; j < pWalkableRoom->m_lstVisibleRooms.GetSize(); j++)
+                    {
+                        pAdjacentRoom = pWalkableRoom->m_lstVisibleRooms[j];
+                        if (!lstLocalRooms.Contains(pAdjacentRoom))
+                        {
+                            lstVisibleRooms.AddUnique(pAdjacentRoom);
+                        }
+                    }
+                }
+            }
+        }
+        if (m_pScene->m_bAllowRoomLoading)
+        {
+            for (i = 0; i < m_lstLocalRooms.GetSize(); i++)
+            {
+                CAurRoom* pOldRoom = m_lstLocalRooms[i];
+                if (!lstLocalRooms.Contains(pOldRoom) && !lstVisibleRooms.Contains(pOldRoom) &&
+                    pOldRoom->m_nLoadState != CAurRoom::ROOM_UNLOADED)
+                {
+                    m_pScene->UnloadRoom(m_lstLocalRooms[i]);
+                }
+            }
+        }
+        for (i = 0; i < m_lstVisibleRooms.GetSize(); i++)
+        {
+            CAurRoom* pOldRoom = m_lstVisibleRooms[i];
+            if (!lstLocalRooms.Contains(pOldRoom) && !lstVisibleRooms.Contains(pOldRoom) &&
+                pOldRoom->m_nLoadState != CAurRoom::ROOM_UNLOADED)
+            {
+                m_pScene->UnloadRoom(m_lstVisibleRooms[i]);
+            }
+        }
+        for (i = 0; i < lstLocalRooms.GetSize(); i++)
+        {
+            CAurRoom* pLocalRoom = lstLocalRooms[i];
+            if (pLocalRoom->m_nLoadState != CAurRoom::ROOM_LOADED)
+            {
+                m_pScene->LoadRoom(lstLocalRooms[i]);
+            }
+            pLocalRoom->m_bLocal = 1;
+        }
+        if (lstVisibleRooms.GetSize() > 0)
+        {
+            m_nLocalNodeFrames = 1;
+        }
+        m_lstLocalRooms = lstLocalRooms;
+        m_lstVisibleRooms = lstVisibleRooms;
+        m_pLocalNode = pNode;
+        for (i = 0; i < m_plstRooms->GetSize(); i++)
+        {
+            CAurRoom* pOtherRoom = (*m_plstRooms)[i];
+            if (!pOtherRoom->m_bLocal)
+            {
+                ProcessNonLocalBin(pOtherRoom->m_lstBins);
+            }
+        }
     }
-    for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
+    if (--m_nLocalNodeFrames == 0)
     {
-        RemoveSpecialDynamicPart(pPart->m_lstChildren[i]);
+        m_nLocalNodeFrames = AUR_VISIBLE_ROOM_LOAD_FRAMES;
+        for (int i = 0; i < m_lstVisibleRooms.GetSize(); i++)
+        {
+            CAurRoom* pVisibleRoom = m_lstVisibleRooms[i];
+            if (pVisibleRoom->m_nLoadState == CAurRoom::ROOM_LOADING)
+            {
+                char sFileName[64];
+                sprintf(sFileName, "%s-a", pVisibleRoom->m_sName);
+                if (AurGetResourceImageFileState(sFileName) != AUR_RESOURCE_IMAGE_FILE_READY)
+                {
+                    return;
+                }
+                m_pScene->LoadRoom(pVisibleRoom);
+            }
+            if (pVisibleRoom->m_nLoadState == CAurRoom::ROOM_UNLOADED)
+            {
+                m_pScene->LoadRoomAsynch(pVisibleRoom);
+                return;
+            }
+        }
+        m_nLocalNodeFrames = AUR_LOCAL_NODE_FRAMES;
+    }
+}
+
+// PC 0x00613F00
+void RoomSceneManager::SetupLocalParts(List<Plane>& lstPlanes)
+{
+    SetupLocalStaticParts(lstPlanes);
+    SetupLocalDynamicParts(lstPlanes);
+}
+
+// PC 0x00617070
+void RoomSceneManager::SetupLocalStaticParts(List<Plane>& lstPlanes)
+{
+    ClearBuckets(m_pScene);
+    float fFarRadius = (float)fastsqrt(CAurTriangleBin::m_fFarRadiusSquared);
+    for (int i = 0; i < m_lstLocalRooms.GetSize(); i++)
+    {
+        CAurRoom* pRoom = m_lstLocalRooms[i];
+        int j;
+        for (j = 0; j < pRoom->m_lstTriMeshes.GetSize(); j++)
+        {
+            ProcessLocalTriMesh(pRoom->m_lstTriMeshes[j], lstPlanes);
+        }
+        for (j = 0; j < pRoom->m_lstEmitters.GetSize(); j++)
+        {
+            ProcessLocalEmitter(pRoom->m_lstEmitters[j], lstPlanes);
+        }
+        for (j = 0; j < pRoom->m_lstLights.GetSize(); j++)
+        {
+            PartLight* pLight = pRoom->m_lstLights[j];
+            g_lightbucket.Add(pLight);
+        }
+        for (j = 0; j < pRoom->m_lstCloths.GetSize(); j++)
+        {
+            ProcessGlobalCloth(pRoom->m_lstCloths[j], lstPlanes);
+        }
+        for (j = 0; j < pRoom->m_lstTriggers.GetSize(); j++)
+        {
+            ProcessLocalTrigger(pRoom->m_lstTriggers[j], lstPlanes);
+        }
+        if (CurrentCamera != 0)
+        {
+            ProcessLocalBin(pRoom->m_lstBins, lstPlanes, CurrentCamera->m_vPosition, fFarRadius);
+        }
+    }
+    AurProcessActiveBins();
+
+    Quaternion qOrientation;
+    int i;
+    for (i = 0; i < m_lstDynamicLights.GetSize(); i++)
+    {
+        PartLight* pLight = m_lstDynamicLights[i];
+        pLight->GetWorld(pLight->m_vWorldPosition, qOrientation);
+    }
+    for (i = 0; i < m_lstDynamicLights.GetSize(); i++)
+    {
+        PartLight* pLight = m_lstDynamicLights[i];
+        if (m_pLocalNode == NULL || PartInLocalRoom(pLight))
+        {
+            g_lightbucket.Add(pLight);
+        }
+    }
+}
+
+// PC 0x006172A0
+void RoomSceneManager::SetupLocalDynamicParts(List<Plane>& lstPlanes)
+{
+    if (m_pScene == NULL)
+    {
+        return;
+    }
+
+    int nList;
+    int i;
+    for (nList = 0; nList < Scene::NUM_OBJECT_LISTS; nList++)
+    {
+        for (i = 0; i < m_pScene->m_alstObjects[nList].GetSize(); i++)
+        {
+            m_pScene->m_alstObjects[nList][i]->DisableInConservativeViewVolume();
+            m_pScene->m_alstObjects[nList][i]->DisableInViewVolume();
+        }
+    }
+    for (nList = 0; nList < Scene::NUM_OBJECT_LISTS; nList++)
+    {
+        for (i = 0; i < m_pScene->m_alstObjects[nList].GetSize(); i++)
+        {
+            Gob* pGob = m_pScene->m_alstObjects[nList][i];
+            pGob->CalculateDistance(CurrentCamera);
+            pGob->CalculateLOD();
+            if (pGob->m_pModel != NULL &&
+                (m_pLocalNode == NULL || pGob->IsAlwaysRendering() ||
+                 (char)pGob->m_pModel->m_Classification.m_bSkipVisibilityCheck || GobInLocalRoom(pGob)))
+            {
+                ProcessLocalGob(pGob, nList, lstPlanes, CurrentCamera->m_vPosition);
+            }
+        }
+    }
+    CurrentCamera->EnableInViewVolume();
+    for (i = 0; i < m_lstDynamicEmitters.GetSize(); i++)
+    {
+        PartEmitter* pEmitter = m_lstDynamicEmitters[i];
+        if (m_pLocalNode == NULL || PartInLocalRoom(pEmitter) ||
+            (pEmitter->m_pAurObject != NULL && pEmitter->m_pAurObject->IsAlwaysRendering()))
+        {
+            ProcessLocalEmitter(pEmitter, lstPlanes);
+        }
+    }
+    for (i = 0; i < m_lstDynamicCloths.GetSize(); i++)
+    {
+        ProcessGlobalCloth(m_lstDynamicCloths[i], lstPlanes);
     }
 }
 
@@ -493,6 +485,35 @@ void RoomSceneManager::GetAllLights(List<PartLight*>& lstLights)
     for (int j = 0; j < m_lstDynamicLights.m_nCount; j++)
     {
         lstLights.Add(m_lstDynamicLights[j]);
+    }
+}
+
+// PC 0x00615550
+void RoomSceneManager::RemoveSpecialDynamicPart(Part* pPart)
+{
+    PartEmitter* pEmitter = pPart->AsPartEmitter();
+    PartLight* pLight = pPart->AsPartLight();
+    PartCloth* pCloth = pPart->AsPartCloth();
+
+    if (pEmitter != NULL)
+    {
+        m_lstDynamicEmitters.RemoveAny(pEmitter);
+    }
+    else if (pLight != NULL)
+    {
+        if (m_pScene != NULL)
+        {
+            m_pScene->m_pLightManager->RemoveLight(pLight, 0);
+        }
+        m_lstDynamicLights.RemoveAny(pLight);
+    }
+    else if (pCloth != NULL)
+    {
+        m_lstDynamicCloths.RemoveAny(pCloth);
+    }
+    for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
+    {
+        RemoveSpecialDynamicPart(pPart->m_lstChildren[i]);
     }
 }
 
@@ -537,6 +558,27 @@ int RoomSceneManager::StaticGeometryHitCheck(Vector& vStart, Vector& vEnd, Scene
     return 0;
 }
 
+// PC 0x00613F20
+void RoomSceneManager::ClearBuckets(Scene* pScene)
+{
+    g_backgroundbucket.m_nCount = 0;
+    int nMaxTexID = pScene ? AurTextureGetMaxTexID() : AUR_MAX_MESH_BUCKETS - 1;
+    for (int i = 0; i <= nMaxTexID; i++)
+    {
+        g_meshbuckets[i].m_nCount = 0;
+    }
+    g_binbucket.m_nCount = 0;
+    g_emitterbucket.m_nCount = 0;
+    g_lightbucket.m_nCount = 0;
+    g_clothbucket.m_nCount = 0;
+    for (int nBucket = 0; nBucket < AUR_NUM_SORTED_RENDER_BUCKETS; nBucket++)
+    {
+        g_sortedrenderbuckets[nBucket].m_nCount = 0;
+    }
+    g_blurbucket.m_nCount = 0;
+    g_triggerbucket.m_nCount = 0;
+}
+
 // PC 0x00615D30
 bool RoomSceneManager::PartInLocalRoom(Part* pPart)
 {
@@ -554,6 +596,101 @@ bool RoomSceneManager::PartInLocalRoom(Part* pPart)
         CAurRoom* pRoom = m_lstLocalRooms[i];
         if (pGob->m_vPosition.m_fX >= pRoom->m_vMinimum.m_fX && pGob->m_vPosition.m_fY >= pRoom->m_vMinimum.m_fY &&
             pGob->m_vPosition.m_fX <= pRoom->m_vMaximum.m_fX && pGob->m_vPosition.m_fY <= pRoom->m_vMaximum.m_fY)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// PC 0x006141A0
+bool RoomSceneManager::ClothInLocalRoom(PartCloth* pCloth)
+{
+    if (pCloth->m_pAurObject == NULL)
+    {
+        return false;
+    }
+
+    Vector vPosition;
+    Quaternion qOrientation;
+    pCloth->GetWorld(vPosition, qOrientation);
+    for (int i = 0; i < m_lstLocalRooms.GetSize(); i++)
+    {
+        CAurRoom* pRoom = m_lstLocalRooms[i];
+        if (vPosition.m_fX >= pRoom->m_vMinimum.m_fX && vPosition.m_fY >= pRoom->m_vMinimum.m_fY &&
+            vPosition.m_fX <= pRoom->m_vMaximum.m_fX && vPosition.m_fY <= pRoom->m_vMaximum.m_fY)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// PC 0x00615170
+void RoomSceneManager::AddSpecialDynamicPart(Part* pPart)
+{
+    PartEmitter* pEmitter = pPart->AsPartEmitter();
+    PartLight* pLight = pPart->AsPartLight();
+    PartCloth* pCloth = pPart->AsPartCloth();
+
+    if (pEmitter != NULL)
+    {
+        m_lstDynamicEmitters.Add(pEmitter);
+    }
+    else if (pLight != NULL)
+    {
+        m_lstDynamicLights.Add(pLight);
+    }
+    else if (pCloth != NULL)
+    {
+        m_lstDynamicCloths.Add(pCloth);
+    }
+    for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
+    {
+        AddSpecialDynamicPart(pPart->m_lstChildren[i]);
+    }
+}
+
+// PC 0x00614270
+bool RoomSceneManager::RoomGobInLocalRoom(Gob* pGob)
+{
+    for (int i = 0; i < m_lstLocalRooms.GetSize(); i++)
+    {
+        CAurRoom* pRoom = m_lstLocalRooms[i];
+        if (pRoom->m_lstNonShadowedGobs.Contains(pGob) || pRoom->m_lstShadowedGobs.Contains(pGob))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// PC 0x00614310
+bool RoomSceneManager::GobInLocalRoom(Gob* pGob)
+{
+    Vector vPosition;
+    Model* pModel = pGob->m_pModel;
+
+    if (pGob->IsAllRooms())
+    {
+        return RoomGobInLocalRoom(pGob);
+    }
+    if (pModel != NULL && ((char)pModel->m_Classification.m_bCharacter || (char)pModel->m_Classification.m_bHitFilterOverride ||
+                        (char)pModel->m_Classification.m_bNoSceneAmbient))
+    {
+        vPosition = pGob->m_vPosition;
+    }
+    else
+    {
+        vPosition = pGob->m_vPosition +
+                    pGob->m_qOrientation * ((pGob->m_vBoundingBoxMinimum + pGob->m_vBoundingBoxMaximum) / 2.0f);
+    }
+
+    for (int i = 0; i < m_lstLocalRooms.GetSize(); i++)
+    {
+        CAurRoom* pRoom = m_lstLocalRooms[i];
+        if (vPosition.m_fX >= pRoom->m_vMinimum.m_fX && vPosition.m_fY >= pRoom->m_vMinimum.m_fY &&
+            vPosition.m_fX <= pRoom->m_vMaximum.m_fX && vPosition.m_fY <= pRoom->m_vMaximum.m_fY)
         {
             return true;
         }
@@ -778,6 +915,14 @@ void RoomSceneManager::ProcessLocalGob(Gob* pGob, int nList, List<Plane>& lstPla
     }
 }
 
+void RoomSceneManager::ProcessNonLocalBin(List<CAurTriangleBin*>& lstBins)
+{
+    for (int i = 0; i < lstBins.m_nCount; i++)
+    {
+        lstBins[i]->DestroyGrassPolys();
+    }
+}
+
 // PC 0x00616580
 SceneManager* CreateSceneManager()
 {
@@ -790,297 +935,151 @@ SceneNode::SceneNode()
     m_pWalkMesh = NULL;
 }
 
-// PC 0x00616650
-RoomSceneManager::~RoomSceneManager()
+// PC 0x006145A0
+SceneNode::~SceneNode()
 {
-    ClearAll();
-    m_lstDynamicLights.SetSize(0);
-    m_lstDynamicEmitters.SetSize(0);
-    m_lstDynamicCloths.SetSize(0);
-    m_lstLocalRooms.SetSize(0);
-    m_lstVisibleRooms.SetSize(0);
-    g_backgroundbucket.SetSize(0);
-    for (int i = 0; i < AUR_MAX_MESH_BUCKETS; i++)
-    {
-        g_meshbuckets[i].SetSize(0);
-    }
-    g_binbucket.SetSize(0);
-    g_emitterbucket.SetSize(0);
-    g_lightbucket.SetSize(0);
-    g_clothbucket.SetSize(0);
-    for (int nBucket = 0; nBucket < AUR_NUM_SORTED_RENDER_BUCKETS; nBucket++)
-    {
-        g_sortedrenderbuckets[nBucket].SetSize(0);
-    }
-    g_blurbucket.SetSize(0);
 }
 
-// PC 0x00616AF0
-void RoomSceneManager::AddGob(Gob* pGob)
+// PC 0x00614650
+int HitPartOnSceneNode(SceneNode* pNode, Vector vStart, Vector vEnd, Vector& vHit, CHitInfo& hitInfo)
 {
-    if (pGob->m_pRootPart != NULL)
+    hit_ground_zero = 0;
+    if (pNode->m_pWalkMesh != NULL && pNode->m_pWalkMesh->HitCheck(vStart, vEnd, &vHit, &hitInfo, 1.0f) != 0)
     {
-        AddSpecialDynamicPart(pGob->m_pRootPart);
+        return 1;
     }
+    if (hitInfo.m_bIgnoreCharacters)
+    {
+        return 0;
+    }
+    for (int i = 0; i < pNode->m_lstTriggers.GetSize(); i++)
+    {
+        PartTrigger* pTrigger = pNode->m_lstTriggers[i];
+        if (BoxIntersect(vStart, vEnd, pTrigger->m_vMinimum, pTrigger->m_vMaximum) &&
+            pTrigger->HitCheck(vStart, vEnd, &vHit, &hitInfo, 1.0f) != 0)
+        {
+            return 1;
+        }
+    }
+    return 0;
 }
 
-// PC 0x00616B10
-void RoomSceneManager::RemoveGob(Gob* pGob)
+// PC 0x00614750
+int SphereOutside(const Vector& vCenter, float fRadius, const List<Plane>& lstPlanes)
 {
-    if (pGob->m_pRootPart != NULL)
+    for (int i = 0; i < lstPlanes.GetSize(); i++)
     {
-        RemoveSpecialDynamicPart(pGob->m_pRootPart);
+        if (SphereAbovePlane(vCenter, fRadius, lstPlanes[i]) > 0.0f)
+        {
+            return 1;
+        }
     }
+    return 0;
 }
 
-// Frames between two checks of the visible rooms still to load.
-#define AUR_LOCAL_NODE_FRAMES 10
-#define AUR_VISIBLE_ROOM_LOAD_FRAMES 5
-// The state AurGetResourceImageFileState gives for an image file that is ready to read.
-#define AUR_RESOURCE_IMAGE_FILE_READY 2
-
-void RoomSceneManager::ProcessNonLocalBin(List<CAurTriangleBin*>& lstBins)
+// PC 0x006147B0
+int PartOutside(PartEmitter* pEmitter, List<Plane>& lstPlanes)
 {
-    for (int i = 0; i < lstBins.m_nCount; i++)
-    {
-        lstBins[i]->DestroyGrassPolys();
-    }
-}
-
-// PC 0x00616B30
-void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
-{
-    CAurRoom* pRoom = (CAurRoom*)pNode;
-    if (pRoom == NULL || m_pLocalNode == NULL || pRoom != m_pLocalNode || !m_bNodeCullingEnabled || nForceVGUpdate != 0)
-    {
-        int i;
-        int j;
-        CAurRoom* pAdjacentRoom;
-        for (i = 0; i < m_plstRooms->GetSize(); i++)
-        {
-            (*m_plstRooms)[i]->m_bLocal = 0;
-        }
-        List<CAurRoom*> lstVisibleRooms;
-        List<CAurRoom*> lstLocalRooms;
-        nForceVGUpdate = 0;
-        if (pRoom != NULL &&
-            (pRoom->m_vMinimum.m_fX >= pRoom->m_vMaximum.m_fX || pRoom->m_vMinimum.m_fY >= pRoom->m_vMaximum.m_fY) &&
-            (_stricmp(pRoom->m_sName, "a300_08") == 0 || _stricmp(pRoom->m_sName, "a412_27") == 0))
-        {
-            lstLocalRooms = *m_plstRooms;
-        }
-        else if (pRoom == NULL || !m_bNodeCullingEnabled)
-        {
-            lstLocalRooms = *m_plstRooms;
-        }
-        else
-        {
-            m_nLocalNodeFrames = AUR_LOCAL_NODE_FRAMES;
-            for (i = 0; i < pRoom->m_lstVisibleRooms.GetSize(); i++)
-            {
-                lstLocalRooms.AddUnique(pRoom->m_lstVisibleRooms[i]);
-            }
-            lstLocalRooms.AddUnique(pRoom);
-            for (i = 0; i < pRoom->m_lstWalkableRooms.GetSize(); i++)
-            {
-                pAdjacentRoom = pRoom->m_lstWalkableRooms[i];
-                m_pScene->LoadRoom(pAdjacentRoom);
-            }
-            if (m_pScene->GetNeedRoomType(ROOM_ADJACENCY_WALKABLE_VISIBLE))
-            {
-                for (i = 0; i < pRoom->m_lstWalkableRooms.GetSize(); i++)
-                {
-                    CAurRoom* pWalkableRoom = pRoom->m_lstWalkableRooms[i];
-                    for (j = 0; j < pWalkableRoom->m_lstVisibleRooms.GetSize(); j++)
-                    {
-                        pAdjacentRoom = pWalkableRoom->m_lstVisibleRooms[j];
-                        if (!lstLocalRooms.Contains(pAdjacentRoom))
-                        {
-                            lstVisibleRooms.AddUnique(pAdjacentRoom);
-                        }
-                    }
-                }
-            }
-        }
-        if (m_pScene->m_bAllowRoomLoading)
-        {
-            for (i = 0; i < m_lstLocalRooms.GetSize(); i++)
-            {
-                CAurRoom* pOldRoom = m_lstLocalRooms[i];
-                if (!lstLocalRooms.Contains(pOldRoom) && !lstVisibleRooms.Contains(pOldRoom) &&
-                    pOldRoom->m_nLoadState != CAurRoom::ROOM_UNLOADED)
-                {
-                    m_pScene->UnloadRoom(m_lstLocalRooms[i]);
-                }
-            }
-        }
-        for (i = 0; i < m_lstVisibleRooms.GetSize(); i++)
-        {
-            CAurRoom* pOldRoom = m_lstVisibleRooms[i];
-            if (!lstLocalRooms.Contains(pOldRoom) && !lstVisibleRooms.Contains(pOldRoom) &&
-                pOldRoom->m_nLoadState != CAurRoom::ROOM_UNLOADED)
-            {
-                m_pScene->UnloadRoom(m_lstVisibleRooms[i]);
-            }
-        }
-        for (i = 0; i < lstLocalRooms.GetSize(); i++)
-        {
-            CAurRoom* pLocalRoom = lstLocalRooms[i];
-            if (pLocalRoom->m_nLoadState != CAurRoom::ROOM_LOADED)
-            {
-                m_pScene->LoadRoom(lstLocalRooms[i]);
-            }
-            pLocalRoom->m_bLocal = 1;
-        }
-        if (lstVisibleRooms.GetSize() > 0)
-        {
-            m_nLocalNodeFrames = 1;
-        }
-        m_lstLocalRooms = lstLocalRooms;
-        m_lstVisibleRooms = lstVisibleRooms;
-        m_pLocalNode = pNode;
-        for (i = 0; i < m_plstRooms->GetSize(); i++)
-        {
-            CAurRoom* pOtherRoom = (*m_plstRooms)[i];
-            if (!pOtherRoom->m_bLocal)
-            {
-                ProcessNonLocalBin(pOtherRoom->m_lstBins);
-            }
-        }
-    }
-    if (--m_nLocalNodeFrames == 0)
-    {
-        m_nLocalNodeFrames = AUR_VISIBLE_ROOM_LOAD_FRAMES;
-        for (int i = 0; i < m_lstVisibleRooms.GetSize(); i++)
-        {
-            CAurRoom* pVisibleRoom = m_lstVisibleRooms[i];
-            if (pVisibleRoom->m_nLoadState == CAurRoom::ROOM_LOADING)
-            {
-                char sFileName[64];
-                sprintf(sFileName, "%s-a", pVisibleRoom->m_sName);
-                if (AurGetResourceImageFileState(sFileName) != AUR_RESOURCE_IMAGE_FILE_READY)
-                {
-                    return;
-                }
-                m_pScene->LoadRoom(pVisibleRoom);
-            }
-            if (pVisibleRoom->m_nLoadState == CAurRoom::ROOM_UNLOADED)
-            {
-                m_pScene->LoadRoomAsynch(pVisibleRoom);
-                return;
-            }
-        }
-        m_nLocalNodeFrames = AUR_LOCAL_NODE_FRAMES;
-    }
-}
-
-static void AurProcessActiveBins()
-{
-    for (int i = 0; i < g_binbucket.GetSize(); i++)
-    {
-        g_binbucket[i]->BuildGrassPolys();
-    }
-}
-
-// PC 0x00617070
-void RoomSceneManager::SetupLocalStaticParts(List<Plane>& lstPlanes)
-{
-    ClearBuckets(m_pScene);
-    float fFarRadius = (float)fastsqrt(CAurTriangleBin::m_fFarRadiusSquared);
-    for (int i = 0; i < m_lstLocalRooms.GetSize(); i++)
-    {
-        CAurRoom* pRoom = m_lstLocalRooms[i];
-        int j;
-        for (j = 0; j < pRoom->m_lstTriMeshes.GetSize(); j++)
-        {
-            ProcessLocalTriMesh(pRoom->m_lstTriMeshes[j], lstPlanes);
-        }
-        for (j = 0; j < pRoom->m_lstEmitters.GetSize(); j++)
-        {
-            ProcessLocalEmitter(pRoom->m_lstEmitters[j], lstPlanes);
-        }
-        for (j = 0; j < pRoom->m_lstLights.GetSize(); j++)
-        {
-            PartLight* pLight = pRoom->m_lstLights[j];
-            g_lightbucket.Add(pLight);
-        }
-        for (j = 0; j < pRoom->m_lstCloths.GetSize(); j++)
-        {
-            ProcessGlobalCloth(pRoom->m_lstCloths[j], lstPlanes);
-        }
-        for (j = 0; j < pRoom->m_lstTriggers.GetSize(); j++)
-        {
-            ProcessLocalTrigger(pRoom->m_lstTriggers[j], lstPlanes);
-        }
-        if (CurrentCamera != 0)
-        {
-            ProcessLocalBin(pRoom->m_lstBins, lstPlanes, CurrentCamera->m_vPosition, fFarRadius);
-        }
-    }
-    AurProcessActiveBins();
-
+    Vector vPosition;
     Quaternion qOrientation;
-    int i;
-    for (i = 0; i < m_lstDynamicLights.GetSize(); i++)
+
+    pEmitter->GetWorld(vPosition, qOrientation);
+
+    for (int i = 0; i < lstPlanes.GetSize(); i++)
     {
-        PartLight* pLight = m_lstDynamicLights[i];
-        pLight->GetWorld(pLight->m_vWorldPosition, qOrientation);
-    }
-    for (i = 0; i < m_lstDynamicLights.GetSize(); i++)
-    {
-        PartLight* pLight = m_lstDynamicLights[i];
-        if (m_pLocalNode == NULL || PartInLocalRoom(pLight))
+        if (SphereAbovePlane(vPosition, pEmitter->m_fRadius, lstPlanes[i]) > 0.0f)
         {
-            g_lightbucket.Add(pLight);
+            return 1;
         }
     }
+
+    return 0;
 }
 
-// PC 0x006172A0
-void RoomSceneManager::SetupLocalDynamicParts(List<Plane>& lstPlanes)
+// PC 0x00614860
+int PartOutside(PartCloth* pCloth, List<Plane>& lstPlanes)
 {
-    if (m_pScene == NULL)
+    Vector vPosition;
+    Quaternion qOrientation;
+
+    pCloth->GetWorld(vPosition, qOrientation);
+
+    for (int i = 0; i < lstPlanes.GetSize(); i++)
     {
-        return;
+        if (SphereAbovePlane(vPosition, pCloth->m_pNode->AsMdlNodeTriMesh()->m_fSphereRadius, lstPlanes[i]) > 0.0f)
+        {
+            return 1;
+        }
     }
 
-    int nList;
+    return 0;
+}
+
+// PC 0x00614910
+int PartOutside(PartTrigger* pTrigger, List<Plane>& lstPlanes)
+{
+    static int lastClipped = 0;
+    for (int i = 0; i < lstPlanes.GetSize(); i++)
+    {
+        int nPlane = (i + lastClipped) % lstPlanes.GetSize();
+        if (BoxAbovePlane(pTrigger->m_vMinimum, pTrigger->m_vMaximum,
+                          lstPlanes[nPlane]) > 0.0f)
+        {
+            lastClipped = i;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// PC 0x00614070
+int GobInViewVolume(Gob* pGob, List<Plane>& lstPlanes)
+{
+    if (pGob->GetObjectFlags(Gob::GOB_FLAG_IN_CONSERVATIVE_VIEW_VOLUME))
+    {
+        return (pGob->GetObjectFlags(Gob::GOB_FLAG_IN_VIEW_VOLUME) ? 1 : 0) + 1;
+    }
+
+    Vector vMinimum;
+    Vector vMaximum;
+    pGob->GetLooseBoundingBox(vMinimum, vMaximum);
+    for (int i = 0; i < lstPlanes.GetSize(); i++)
+    {
+        if (BoxAbovePlane(vMinimum, vMaximum, lstPlanes[i]) > 0.0f)
+        {
+            return 0;
+        }
+    }
+    return 2;
+}
+
+// PC 0x00613FB0
+int PartOutside(PartTriMesh* pTriMesh, List<Plane>& lstPlanes)
+{
+    static int lastClipped = 0;
+    Plane* pPlanes = lstPlanes.m_pList;
+    int nPlanes = lstPlanes.GetSize();
+
+    if (lastClipped >= nPlanes)
+    {
+        lastClipped = 0;
+    }
     int i;
-    for (nList = 0; nList < Scene::NUM_OBJECT_LISTS; nList++)
+    for (i = lastClipped; i < nPlanes; i++)
     {
-        for (i = 0; i < m_pScene->m_alstObjects[nList].GetSize(); i++)
+        if (BoxAbovePlane(pTriMesh->m_vMinimum, pTriMesh->m_vMaximum, pPlanes[i]) > 0.0f)
         {
-            m_pScene->m_alstObjects[nList][i]->DisableInConservativeViewVolume();
-            m_pScene->m_alstObjects[nList][i]->DisableInViewVolume();
+            lastClipped = i;
+            return 1;
         }
     }
-    for (nList = 0; nList < Scene::NUM_OBJECT_LISTS; nList++)
+    for (i = 0; i < lastClipped; i++)
     {
-        for (i = 0; i < m_pScene->m_alstObjects[nList].GetSize(); i++)
+        if (BoxAbovePlane(pTriMesh->m_vMinimum, pTriMesh->m_vMaximum, pPlanes[i]) > 0.0f)
         {
-            Gob* pGob = m_pScene->m_alstObjects[nList][i];
-            pGob->CalculateDistance(CurrentCamera);
-            pGob->CalculateLOD();
-            if (pGob->m_pModel != NULL &&
-                (m_pLocalNode == NULL || pGob->IsAlwaysRendering() ||
-                 (char)pGob->m_pModel->m_Classification.m_bSkipVisibilityCheck || GobInLocalRoom(pGob)))
-            {
-                ProcessLocalGob(pGob, nList, lstPlanes, CurrentCamera->m_vPosition);
-            }
+            lastClipped = i;
+            return 1;
         }
     }
-    CurrentCamera->EnableInViewVolume();
-    for (i = 0; i < m_lstDynamicEmitters.GetSize(); i++)
-    {
-        PartEmitter* pEmitter = m_lstDynamicEmitters[i];
-        if (m_pLocalNode == NULL || PartInLocalRoom(pEmitter) ||
-            (pEmitter->m_pAurObject != NULL && pEmitter->m_pAurObject->IsAlwaysRendering()))
-        {
-            ProcessLocalEmitter(pEmitter, lstPlanes);
-        }
-    }
-    for (i = 0; i < m_lstDynamicCloths.GetSize(); i++)
-    {
-        ProcessGlobalCloth(m_lstDynamicCloths[i], lstPlanes);
-    }
+    return 0;
 }

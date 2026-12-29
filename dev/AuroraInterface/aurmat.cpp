@@ -1,5 +1,40 @@
 #include "aurorainterface.h"
 
+// PC 0x00641C70
+template CResHelper<CResMAT, RESTYPE_MAT>::~CResHelper();
+
+// PC 0x00641CC0
+template void CResHelper<CResMAT, RESTYPE_MAT>::SetResRef(const CResRef& cResRef, BOOL bRequest);
+
+// PC 0x00641E20
+template CResHelper<CResMAB, RESTYPE_MAB>::~CResHelper();
+
+// PC 0x00641E70
+template void CResHelper<CResMAB, RESTYPE_MAB>::SetResRef(const CResRef& cResRef, BOOL bRequest);
+
+// PC 0x00642090
+CAuroraMAT::CAuroraMAT(CResRef cResRef, BOOL bAutoRequest)
+{
+    m_bLoaded = FALSE;
+    SetResRef(cResRef, bAutoRequest);
+}
+
+// PC 0x00642110
+CAuroraMAT::~CAuroraMAT()
+{
+    UnloadMAT();
+}
+
+// PC 0x00641C20
+void CAuroraMAT::UnloadMAT()
+{
+    if (m_bLoaded)
+    {
+        m_pRes->Release();
+        m_bLoaded = FALSE;
+    }
+}
+
 unsigned int CAuroraMAT::GetMATDataSize()
 {
     if (!m_bLoaded)
@@ -32,8 +67,20 @@ BOOL CAuroraMAT::LoadMAT()
     return TRUE;
 }
 
-// PC 0x00641C20
-void CAuroraMAT::UnloadMAT()
+// PC 0x006421B0
+CAuroraMAB::CAuroraMAB(CResRef cResRef, BOOL bAutoRequest)
+{
+    m_bLoaded = FALSE;
+    SetResRef(cResRef, bAutoRequest);
+}
+
+// PC 0x00642230
+CAuroraMAB::~CAuroraMAB()
+{
+    UnloadMAB();
+}
+
+void CAuroraMAB::UnloadMAB()
 {
     if (m_bLoaded)
     {
@@ -72,51 +119,4 @@ BOOL CAuroraMAB::LoadMAB()
     pPrefix->nType = RESTYPE_MAB;
     m_bLoaded = TRUE;
     return TRUE;
-}
-
-void CAuroraMAB::UnloadMAB()
-{
-    if (m_bLoaded)
-    {
-        m_pRes->Release();
-        m_bLoaded = FALSE;
-    }
-}
-
-// PC 0x00641C70
-template CResHelper<CResMAT, RESTYPE_MAT>::~CResHelper();
-
-// PC 0x00641CC0
-template void CResHelper<CResMAT, RESTYPE_MAT>::SetResRef(const CResRef& cResRef, BOOL bRequest);
-
-// PC 0x00641E20
-template CResHelper<CResMAB, RESTYPE_MAB>::~CResHelper();
-
-// PC 0x00641E70
-template void CResHelper<CResMAB, RESTYPE_MAB>::SetResRef(const CResRef& cResRef, BOOL bRequest);
-
-// PC 0x00642090
-CAuroraMAT::CAuroraMAT(CResRef cResRef, BOOL bAutoRequest)
-{
-    m_bLoaded = FALSE;
-    SetResRef(cResRef, bAutoRequest);
-}
-
-// PC 0x00642110
-CAuroraMAT::~CAuroraMAT()
-{
-    UnloadMAT();
-}
-
-// PC 0x006421B0
-CAuroraMAB::CAuroraMAB(CResRef cResRef, BOOL bAutoRequest)
-{
-    m_bLoaded = FALSE;
-    SetResRef(cResRef, bAutoRequest);
-}
-
-// PC 0x00642230
-CAuroraMAB::~CAuroraMAB()
-{
-    UnloadMAB();
 }

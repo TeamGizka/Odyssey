@@ -61,6 +61,42 @@ void ImageGammaCorrect(int nWidth, int nHeight, int nBPP, unsigned char* pImage,
         }
     }
 }
+
+// PC 0x0061A160
+void ImageWriteTGA(char* sFileName, int nWidth, int nHeight, int nBPP,
+                   unsigned char* pImage)
+{
+    TGAOutHeader header;
+    int nSize;
+    unsigned char* pBuffer;
+
+    header.nIDLength = 0;
+    header.nColorMapType = 0;
+    header.nImageType = 2;
+    header.nColorMapStartLow = 0;
+    header.nColorMapStartHigh = 0;
+    header.nColorMapLengthLow = 0;
+    header.nColorMapLengthHigh = 0;
+    header.nColorMapDepth = 0;
+    header.nXOrigin = 0;
+    header.nYOrigin = 0;
+    header.nWidth = nWidth;
+    header.nHeight = nHeight;
+    header.nBitsPerPixel = 8 * nBPP;
+    header.nDescriptor = 0;
+
+    FILE* pFile = fopen(sFileName, "wb");
+    fwrite(&header, 0x12, 1, pFile);
+    nSize = nBPP * nHeight * nWidth;
+    pBuffer = (unsigned char*)operator new(nSize);
+    memcpy(pBuffer, pImage, nSize);
+    ImageFlipY(pBuffer, nWidth, nHeight, nBPP);
+    ImageFlipRB(pBuffer, nWidth, nHeight, nBPP);
+    fwrite(pBuffer, 1, nSize, pFile);
+    operator delete(pBuffer);
+    fclose(pFile);
+}
+
 // PC 0x006195D0
 int ImageReadTGAHeader(FILE* pFile, int* pnWidth, int* pnHeight, int* pnBPP)
 {
@@ -332,38 +368,4 @@ void ImageFillAlpha(unsigned char* pImage, int nWidth, int nHeight, int nBPP,
             }
         }
     }
-}
-// PC 0x0061A160
-void ImageWriteTGA(char* sFileName, int nWidth, int nHeight, int nBPP,
-                   unsigned char* pImage)
-{
-    TGAOutHeader header;
-    int nSize;
-    unsigned char* pBuffer;
-
-    header.nIDLength = 0;
-    header.nColorMapType = 0;
-    header.nImageType = 2;
-    header.nColorMapStartLow = 0;
-    header.nColorMapStartHigh = 0;
-    header.nColorMapLengthLow = 0;
-    header.nColorMapLengthHigh = 0;
-    header.nColorMapDepth = 0;
-    header.nXOrigin = 0;
-    header.nYOrigin = 0;
-    header.nWidth = nWidth;
-    header.nHeight = nHeight;
-    header.nBitsPerPixel = 8 * nBPP;
-    header.nDescriptor = 0;
-
-    FILE* pFile = fopen(sFileName, "wb");
-    fwrite(&header, 0x12, 1, pFile);
-    nSize = nBPP * nHeight * nWidth;
-    pBuffer = (unsigned char*)operator new(nSize);
-    memcpy(pBuffer, pImage, nSize);
-    ImageFlipY(pBuffer, nWidth, nHeight, nBPP);
-    ImageFlipRB(pBuffer, nWidth, nHeight, nBPP);
-    fwrite(pBuffer, 1, nSize, pFile);
-    operator delete(pBuffer);
-    fclose(pFile);
 }

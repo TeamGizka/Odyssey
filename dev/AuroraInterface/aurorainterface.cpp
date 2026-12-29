@@ -9,10 +9,233 @@ static int g_nMaxTexMem = 64 * 1024 * 1024;
 
 CExoLinkedList CAuroraInterface::m_lstRequestedModel;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x005D6B00
 static char* GetResourceImagePath()
 {
     return g_pExoResMan->m_sResourceImagePath.CStr();
+}
+
+// PC 0x005D7E20
+CAuroraInterface::CAuroraInterface()
+{
+    AurGetResourceImagePath = GetResourceImagePath;
+    AurAddResourceImageFile = AddResourceImageFile;
+    AurRemoveResourceImageFile = RemoveResourceImageFile;
+    AurGetResourceImageFileState = GetResourceImageFileState;
+    AurResourceImageFileExists = ResourceImageFileExists;
+    AurGetResourceImageFileSize = GetResourceImageFileSize;
+    AurGetResource = GetResource;
+    AurReleaseResource = ReleaseResource;
+    AurGetRaster = GetRaster;
+    AurReleaseRaster = ReleaseRaster;
+    AurGetRasterHeader = ReadRasterHeader;
+    AurGetProcessedRaster = GetProcessedRaster;
+    AurGetProcessedRasterHeader = ReadProcessedRasterHeader;
+    AurTextureSetDim(0, 0);
+    AurTextureSetMem(g_nMaxTexMem);
 }
 
 // PC 0x005D6B10
@@ -42,229 +265,6 @@ unsigned char* CAuroraInterface::GetRaster(char* szName, int* pnWidth, int* pnHe
     return pTexture->GetTextureDataPtr();
 }
 
-// Space held by code that is not part of this build.
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x005D6BF0
 void CAuroraInterface::ReleaseRaster(void* pRaster, int nDataSize, int nTXISize, bool bProcessed, bool bCompressed,
                                      bool b16Bit)
@@ -357,6 +357,53 @@ void CAuroraInterface::ReleaseRaster(void* pRaster, int nDataSize, int nTXISize,
     }
 }
 
+static int GetHighestPriorityTextureFormat(CResRef resRef, BOOL bTGA, BOOL bTXB)
+{
+    unsigned int nTGA = CExoResMan::TABLE_NONE;
+    unsigned int nTXB = CExoResMan::TABLE_NONE;
+    if (bTXB && !g_pExoResMan->Exists(resRef, RESTYPE_TXB, &nTXB))
+    {
+        nTXB = CExoResMan::TABLE_NONE;
+    }
+    if (bTGA && !g_pExoResMan->Exists(resRef, RESTYPE_TGA, &nTGA))
+    {
+        nTGA = CExoResMan::TABLE_NONE;
+    }
+    if (bTXB && nTXB == CExoResMan::TABLE_DIRECTORY)
+    {
+        return RESTYPE_TXB;
+    }
+    if (bTGA && nTGA == CExoResMan::TABLE_DIRECTORY)
+    {
+        return RESTYPE_TGA;
+    }
+    if (bTXB && nTXB == CExoResMan::TABLE_RESOURCE_IMAGE)
+    {
+        return RESTYPE_TXB;
+    }
+    if (bTGA && nTGA == CExoResMan::TABLE_RESOURCE_IMAGE)
+    {
+        return RESTYPE_TGA;
+    }
+    if (bTXB && nTXB == CExoResMan::TABLE_ENCAPSULATED)
+    {
+        return RESTYPE_TXB;
+    }
+    if (bTGA && nTGA == CExoResMan::TABLE_ENCAPSULATED)
+    {
+        return RESTYPE_TGA;
+    }
+    if (bTXB && nTXB == CExoResMan::TABLE_KEY)
+    {
+        return RESTYPE_TXB;
+    }
+    if (bTGA && nTGA == CExoResMan::TABLE_KEY)
+    {
+        return RESTYPE_TGA;
+    }
+    return 0;
+}
+
 // PC 0x005D6C80
 int CAuroraInterface::ReadRasterHeader(char* szName, int* pnWidth, int* pnHeight, int* pnBytesPerPixel)
 {
@@ -427,52 +474,6 @@ unsigned int CAuroraInterface::GetResourceImageFileSize(char* szFileName)
     return g_pExoResMan->GetResourceImageFileSize(sFileName);
 }
 
-static int GetHighestPriorityTextureFormat(CResRef resRef, BOOL bTGA, BOOL bTXB)
-{
-    unsigned int nTGA = CExoResMan::TABLE_NONE;
-    unsigned int nTXB = CExoResMan::TABLE_NONE;
-    if (bTXB && !g_pExoResMan->Exists(resRef, RESTYPE_TXB, &nTXB))
-    {
-        nTXB = CExoResMan::TABLE_NONE;
-    }
-    if (bTGA && !g_pExoResMan->Exists(resRef, RESTYPE_TGA, &nTGA))
-    {
-        nTGA = CExoResMan::TABLE_NONE;
-    }
-    if (bTXB && nTXB == CExoResMan::TABLE_DIRECTORY)
-    {
-        return RESTYPE_TXB;
-    }
-    if (bTGA && nTGA == CExoResMan::TABLE_DIRECTORY)
-    {
-        return RESTYPE_TGA;
-    }
-    if (bTXB && nTXB == CExoResMan::TABLE_RESOURCE_IMAGE)
-    {
-        return RESTYPE_TXB;
-    }
-    if (bTGA && nTGA == CExoResMan::TABLE_RESOURCE_IMAGE)
-    {
-        return RESTYPE_TGA;
-    }
-    if (bTXB && nTXB == CExoResMan::TABLE_ENCAPSULATED)
-    {
-        return RESTYPE_TXB;
-    }
-    if (bTGA && nTGA == CExoResMan::TABLE_ENCAPSULATED)
-    {
-        return RESTYPE_TGA;
-    }
-    if (bTXB && nTXB == CExoResMan::TABLE_KEY)
-    {
-        return RESTYPE_TXB;
-    }
-    if (bTGA && nTGA == CExoResMan::TABLE_KEY)
-    {
-        return RESTYPE_TGA;
-    }
-    return 0;
-}
         // PC 0x005D71D0
         unsigned char* CAuroraInterface::GetProcessedRaster(char* szName, int* pnWidth, int* pnHeight, char* pnEncoding,
                                                     int* pnCompressedSize, int* pnDataSize, int* pnTXISize,
@@ -828,24 +829,4 @@ void CAuroraInterface::ReleaseResource(void* pResource, int nSize, unsigned shor
             delete pProcessedTexture;
         }
     }
-}
-
-// PC 0x005D7E20
-CAuroraInterface::CAuroraInterface()
-{
-    AurGetResourceImagePath = GetResourceImagePath;
-    AurAddResourceImageFile = AddResourceImageFile;
-    AurRemoveResourceImageFile = RemoveResourceImageFile;
-    AurGetResourceImageFileState = GetResourceImageFileState;
-    AurResourceImageFileExists = ResourceImageFileExists;
-    AurGetResourceImageFileSize = GetResourceImageFileSize;
-    AurGetResource = GetResource;
-    AurReleaseResource = ReleaseResource;
-    AurGetRaster = GetRaster;
-    AurReleaseRaster = ReleaseRaster;
-    AurGetRasterHeader = ReadRasterHeader;
-    AurGetProcessedRaster = GetProcessedRaster;
-    AurGetProcessedRasterHeader = ReadProcessedRasterHeader;
-    AurTextureSetDim(0, 0);
-    AurTextureSetMem(g_nMaxTexMem);
 }

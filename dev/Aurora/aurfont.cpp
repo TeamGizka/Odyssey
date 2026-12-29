@@ -51,19 +51,6 @@ void AurFreeFont()
     }
 }
 
-// PC 0x005E4540
-void SetConsoleFontColor(char* szColors)
-{
-    g_cDefCol = CStringColor();
-    g_cDefCol2 = CStringColor();
-    if (sscanf(szColors, "%f %f %f %f %f %f %f %f",
-               &g_cDefCol.m_fRed, &g_cDefCol.m_fGreen, &g_cDefCol.m_fBlue, &g_cDefCol.m_fAlpha,
-               &g_cDefCol2.m_fRed, &g_cDefCol2.m_fGreen, &g_cDefCol2.m_fBlue, &g_cDefCol2.m_fAlpha) < 5)
-    {
-        g_cDefCol2 = g_cDefCol;
-    }
-}
-
 // PC 0x005E4640
 void PrintStringScreenPos_UseCacheFont(char* szString, int nX, int nY)
 {
@@ -129,6 +116,62 @@ void AurPrintString(char* szString, int nColumn, int nRow)
                                           nRow * (g_nScreenHeight / nRows));
         D3DRender::Enable(Aurora::ENABLE_LIGHTING);
     }
+}
+
+// PC 0x005E4540
+void SetConsoleFontColor(char* szColors)
+{
+    g_cDefCol = CStringColor();
+    g_cDefCol2 = CStringColor();
+    if (sscanf(szColors, "%f %f %f %f %f %f %f %f",
+               &g_cDefCol.m_fRed, &g_cDefCol.m_fGreen, &g_cDefCol.m_fBlue, &g_cDefCol.m_fAlpha,
+               &g_cDefCol2.m_fRed, &g_cDefCol2.m_fGreen, &g_cDefCol2.m_fBlue, &g_cDefCol2.m_fAlpha) < 5)
+    {
+        g_cDefCol2 = g_cDefCol;
+    }
+}
+
+// PC 0x005E4CA0
+PostedString::PostedString(char* szString, int nColumn, int nRow,
+                           float fDuration)
+{
+    PostedString* pPostedString;
+    safestrcpy(m_szString, szString, sizeof(m_szString));
+    m_fDuration = fDuration;
+    m_fTimeRemaining = fDuration;
+    m_nColumn = nColumn;
+    m_nRow = nRow;
+    int i = posts.GetSize();
+    m_nLength = strlen(szString);
+    while (i != 0)
+    {
+        pPostedString = posts.m_pList[--i];
+        PostedString* pOther = posts.m_pList[i];
+        if ((pOther->m_nColumn <= m_nColumn &&
+             posts.m_pList[i]->m_nColumn + posts.m_pList[i]->m_nLength >= m_nColumn) ||
+            (m_nColumn <= pOther->m_nColumn &&
+             m_nColumn + m_nLength >= pOther->m_nColumn))
+        {
+            if (pOther->m_nRow == m_nRow)
+            {
+                if (pPostedString != NULL)
+                {
+                    PostedString* pRemove = pPostedString;
+                    posts.Remove(pRemove);
+                    delete pPostedString;
+                }
+            }
+        }
+    }
+    posts.Add(this);
+    m_fStartRed = g_cDefCol.m_fRed;
+    m_fStartGreen = g_cDefCol.m_fGreen;
+    m_fStartBlue = g_cDefCol.m_fBlue;
+    m_fStartAlpha = g_cDefCol.m_fAlpha;
+    m_fEndRed = g_cDefCol2.m_fRed;
+    m_fEndGreen = g_cDefCol2.m_fGreen;
+    m_fEndBlue = g_cDefCol2.m_fBlue;
+    m_fEndAlpha = g_cDefCol2.m_fAlpha;
 }
 
 // PC 0x005E4860
@@ -235,50 +278,6 @@ void AurRenderStrings()
         D3DRender::PopCurrentMatrix();
     }
 }
-
-// PC 0x005E4CA0
-PostedString::PostedString(char* szString, int nColumn, int nRow,
-                           float fDuration)
-{
-    PostedString* pPostedString;
-    safestrcpy(m_szString, szString, sizeof(m_szString));
-    m_fDuration = fDuration;
-    m_fTimeRemaining = fDuration;
-    m_nColumn = nColumn;
-    m_nRow = nRow;
-    int i = posts.GetSize();
-    m_nLength = strlen(szString);
-    while (i != 0)
-    {
-        pPostedString = posts.m_pList[--i];
-        PostedString* pOther = posts.m_pList[i];
-        if ((pOther->m_nColumn <= m_nColumn &&
-             posts.m_pList[i]->m_nColumn + posts.m_pList[i]->m_nLength >= m_nColumn) ||
-            (m_nColumn <= pOther->m_nColumn &&
-             m_nColumn + m_nLength >= pOther->m_nColumn))
-        {
-            if (pOther->m_nRow == m_nRow)
-            {
-                if (pPostedString != NULL)
-                {
-                    PostedString* pRemove = pPostedString;
-                    posts.Remove(pRemove);
-                    delete pPostedString;
-                }
-            }
-        }
-    }
-    posts.Add(this);
-    m_fStartRed = g_cDefCol.m_fRed;
-    m_fStartGreen = g_cDefCol.m_fGreen;
-    m_fStartBlue = g_cDefCol.m_fBlue;
-    m_fStartAlpha = g_cDefCol.m_fAlpha;
-    m_fEndRed = g_cDefCol2.m_fRed;
-    m_fEndGreen = g_cDefCol2.m_fGreen;
-    m_fEndBlue = g_cDefCol2.m_fBlue;
-    m_fEndAlpha = g_cDefCol2.m_fAlpha;
-}
-//
 
 // PC 0x005E4E30
 void AurPostString(char* szString, int nColumn, int nRow, float fDuration)

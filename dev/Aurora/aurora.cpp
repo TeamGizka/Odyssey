@@ -275,6 +275,64 @@ bool AurGetGobLODEnabled()
 {
     return g_bGobLODEnabled;
 }
+
+// PC 0x005D5250
+void AurIncrementGlobalFrameCounter()
+{
+    AurTextureUpdateCurrentFrame();
+    AurUpdateDelayFreedTextures();
+}
+
+// PC 0x005D50D0
+void AurAddTextureToDelayFree(CAurTexture* pTexture)
+{
+    AurTextureAddRef(pTexture);
+    s_lstDelayFreedTextures[s_nDelayFreeFrame].Add(pTexture);
+}
+// PC 0x005D5120
+void AurUpdateDelayFreedTextures()
+{
+    int nFrame = 1 - s_nDelayFreeFrame;
+    int nCount = s_lstDelayFreedTextures[nFrame].GetSize();
+    for (int i = 0; i < nCount; i++)
+    {
+        AurTextureRelease(s_lstDelayFreedTextures[nFrame][i]);
+    }
+    s_lstDelayFreedTextures[nFrame].SetSize(0);
+    s_nDelayFreeFrame = nFrame;
+}
+
+// PC 0x005D5060
+void AurDumpDelayFreedTexture(char* sName)
+{
+    for (int nFrame = 0; nFrame < AUR_DELAY_FREE_FRAMES; nFrame++)
+    {
+        for (int i = s_lstDelayFreedTextures[nFrame].GetSize() - 1; i >= 0; i--)
+        {
+            if (_stricmp(sName, s_lstDelayFreedTextures[nFrame][i]->GetName()) == 0)
+            {
+                AurTextureRelease(s_lstDelayFreedTextures[nFrame][i]);
+                s_lstDelayFreedTextures[nFrame].DelIndex(i);
+            }
+        }
+    }
+}
+
+// PC 0x005D51D0
+void AurDumpAllDelayFreedTextures()
+{
+    for (int nFrame = 0; nFrame < AUR_DELAY_FREE_FRAMES; nFrame++)
+    {
+        List<CAurTexture*>& lstTextures = s_lstDelayFreedTextures[nFrame];
+        int nCount = lstTextures.GetSize();
+        for (int i = 0; i < nCount; i++)
+        {
+            AurTextureRelease(lstTextures[i]);
+        }
+        lstTextures.SetSize(0);
+    }
+}
+
 // PC 0x005D5000
 void safestrcpy(char* sDest, const char* sSource, int nSize)
 {
@@ -294,57 +352,4 @@ void safesprintf(char* sDest, int nSize, const char* sFormat, ...)
         _vsnprintf(sDest, nSize, sFormat, args);
         sDest[nSize - 1] = 0;
     }
-}
-// PC 0x005D5060
-void AurDumpDelayFreedTexture(char* sName)
-{
-    for (int nFrame = 0; nFrame < AUR_DELAY_FREE_FRAMES; nFrame++)
-    {
-        for (int i = s_lstDelayFreedTextures[nFrame].GetSize() - 1; i >= 0; i--)
-        {
-            if (_stricmp(sName, s_lstDelayFreedTextures[nFrame][i]->GetName()) == 0)
-            {
-                AurTextureRelease(s_lstDelayFreedTextures[nFrame][i]);
-                s_lstDelayFreedTextures[nFrame].DelIndex(i);
-            }
-        }
-    }
-}
-// PC 0x005D50D0
-void AurAddTextureToDelayFree(CAurTexture* pTexture)
-{
-    AurTextureAddRef(pTexture);
-    s_lstDelayFreedTextures[s_nDelayFreeFrame].Add(pTexture);
-}
-// PC 0x005D5120
-void AurUpdateDelayFreedTextures()
-{
-    int nFrame = 1 - s_nDelayFreeFrame;
-    int nCount = s_lstDelayFreedTextures[nFrame].GetSize();
-    for (int i = 0; i < nCount; i++)
-    {
-        AurTextureRelease(s_lstDelayFreedTextures[nFrame][i]);
-    }
-    s_lstDelayFreedTextures[nFrame].SetSize(0);
-    s_nDelayFreeFrame = nFrame;
-}
-// PC 0x005D51D0
-void AurDumpAllDelayFreedTextures()
-{
-    for (int nFrame = 0; nFrame < AUR_DELAY_FREE_FRAMES; nFrame++)
-    {
-        List<CAurTexture*>& lstTextures = s_lstDelayFreedTextures[nFrame];
-        int nCount = lstTextures.GetSize();
-        for (int i = 0; i < nCount; i++)
-        {
-            AurTextureRelease(lstTextures[i]);
-        }
-        lstTextures.SetSize(0);
-    }
-}
-// PC 0x005D5250
-void AurIncrementGlobalFrameCounter()
-{
-    AurTextureUpdateCurrentFrame();
-    AurUpdateDelayFreedTextures();
 }

@@ -26,6 +26,85 @@ List<CAurFont*> CAurFont::s_LoadedFontList;
 CStringColor g_cSavedCol;
 CCacheFontManager CAurFont::m_cCacheFontManager;
 
+// PC 0x005D9E50
+void AurFinishPostStringAsynchReads()
+{
+    CAurFont::ForceAsynchReadsToFinish();
+}
+
+// PC 0x005DA020
+void AurDeleteAllFonts()
+{
+    for (int i = CAurFont::s_LoadedFontList.GetSize() - 1; i >= 0; i--)
+    {
+        if (CAurFont::s_LoadedFontList[i])
+        {
+            delete CAurFont::s_LoadedFontList[i];
+        }
+    }
+    CAurGUIStringInternal::CleanFontManager();
+    CAurFont::m_cCacheFontManager.Clean();
+    CAurFont::s_LoadedFontList.SetSize(0);
+}
+
+// PC 0x005D9EF0
+CAurFont::CAurFont(char* sFontName)
+{
+    if (sFontName == 0)
+    {
+        m_nFontID = -1;
+        memset(m_sFontName, 0, sizeof(m_sFontName));
+    }
+    else
+    {
+        m_nFontID = m_cCacheFontManager.LoadFont(sFontName);
+        strncpy(m_sFontName, sFontName, sizeof(m_sFontName));
+        m_sFontName[sizeof(m_sFontName) - 1] = 0;
+    }
+    m_nPasswordFontIndex = 0;
+    m_nRefCount = 0;
+    m_pStringInfo = NULL;
+    m_nLoadedFontIndex = s_LoadedFontList.GetSize();
+    s_LoadedFontList.Add(this);
+}
+
+// PC 0x005D9F90
+CAurFont::CAurFont(int nFont, char cPassword)
+{
+    if (nFont == -1)
+    {
+        m_nFontID = -1;
+        memset(m_sFontName, 0, sizeof(m_sFontName));
+    }
+    else
+    {
+        m_nFontID = nFont;
+        safestrcpy(m_sFontName, m_cCacheFontManager.GetFontName(nFont), sizeof(m_sFontName));
+    }
+    m_pStringInfo = NULL;
+    m_nRefCount = 0;
+    m_nLoadedFontIndex = s_LoadedFontList.GetSize();
+    s_LoadedFontList.Add(this);
+}
+
+// PC 0x005D9E60
+CAurFont::~CAurFont()
+{
+    if (m_nLoadedFontIndex >= 0)
+    {
+        for (int i = m_nLoadedFontIndex + 1; i < s_LoadedFontList.GetSize(); i++)
+        {
+            s_LoadedFontList[i]->m_nLoadedFontIndex--;
+        }
+        s_LoadedFontList.DelIndex(m_nLoadedFontIndex);
+    }
+    if (m_pStringInfo)
+    {
+        delete m_pStringInfo;
+    }
+    m_pStringInfo = NULL;
+}
+
 // PC 0x005D99C0
 void CAurFont::ForceAsynchReadsToFinish()
 {
@@ -157,82 +236,4 @@ void CAurFont::UpdateCaret(CCaret* pCaret, char* sText, float fPosition, bool bW
     }
     pCaret->m_fPosition = fCaret;
     pCaret->m_nColumnPos = nLength;
-}
-
-// PC 0x005D9E50
-void AurFinishPostStringAsynchReads()
-{
-    CAurFont::ForceAsynchReadsToFinish();
-}
-// PC 0x005D9E60
-CAurFont::~CAurFont()
-{
-    if (m_nLoadedFontIndex >= 0)
-    {
-        for (int i = m_nLoadedFontIndex + 1; i < s_LoadedFontList.GetSize(); i++)
-        {
-            s_LoadedFontList[i]->m_nLoadedFontIndex--;
-        }
-        s_LoadedFontList.DelIndex(m_nLoadedFontIndex);
-    }
-    if (m_pStringInfo)
-    {
-        delete m_pStringInfo;
-    }
-    m_pStringInfo = NULL;
-}
-
-// PC 0x005D9EF0
-CAurFont::CAurFont(char* sFontName)
-{
-    if (sFontName == 0)
-    {
-        m_nFontID = -1;
-        memset(m_sFontName, 0, sizeof(m_sFontName));
-    }
-    else
-    {
-        m_nFontID = m_cCacheFontManager.LoadFont(sFontName);
-        strncpy(m_sFontName, sFontName, sizeof(m_sFontName));
-        m_sFontName[sizeof(m_sFontName) - 1] = 0;
-    }
-    m_nPasswordFontIndex = 0;
-    m_nRefCount = 0;
-    m_pStringInfo = NULL;
-    m_nLoadedFontIndex = s_LoadedFontList.GetSize();
-    s_LoadedFontList.Add(this);
-}
-
-// PC 0x005D9F90
-CAurFont::CAurFont(int nFont, char cPassword)
-{
-    if (nFont == -1)
-    {
-        m_nFontID = -1;
-        memset(m_sFontName, 0, sizeof(m_sFontName));
-    }
-    else
-    {
-        m_nFontID = nFont;
-        safestrcpy(m_sFontName, m_cCacheFontManager.GetFontName(nFont), sizeof(m_sFontName));
-    }
-    m_pStringInfo = NULL;
-    m_nRefCount = 0;
-    m_nLoadedFontIndex = s_LoadedFontList.GetSize();
-    s_LoadedFontList.Add(this);
-}
-
-// PC 0x005DA020
-void AurDeleteAllFonts()
-{
-    for (int i = CAurFont::s_LoadedFontList.GetSize() - 1; i >= 0; i--)
-    {
-        if (CAurFont::s_LoadedFontList[i])
-        {
-            delete CAurFont::s_LoadedFontList[i];
-        }
-    }
-    CAurGUIStringInternal::CleanFontManager();
-    CAurFont::m_cCacheFontManager.Clean();
-    CAurFont::s_LoadedFontList.SetSize(0);
 }
