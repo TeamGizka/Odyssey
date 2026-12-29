@@ -14,9 +14,9 @@ class CGuiFade : public CGuiPanel
 {
 public:
     CGuiFade(CManagerWarriors* pManager);
-    virtual ~CGuiFade()
-    {
-    }
+
+
+
     virtual void Draw(float fElapsed);
     virtual void Update(float fElapsed);
 

@@ -79,11 +79,11 @@ BOOL CHexGridParser::LoadHexGrid(CGrid* pGrid, const char* pStart, const char* p
                     pLine = GetLine(pLine + nLength, pEnd, nLength);
                     if (pLine && strncmp(pLine, "GridWidth", 9) == 0)
                     {
-                        int nWidth = atol(pLine + 9);
+                        int nWidth = atoi(pLine + 9);
                         pLine = GetLine(pLine + nLength, pEnd, nLength);
                         if (pLine && strncmp(pLine, "GridHeight", 10) == 0)
                         {
-                            int nHeight = atol(pLine + 10);
+                            int nHeight = atoi(pLine + 10);
                             pLine = GetLine(pLine + nLength, pEnd, nLength);
                             if (pLine && strncmp(pLine, "Costs", 5) == 0)
                             {
@@ -275,7 +275,7 @@ BOOL CHexGridParser::GetHexGridPatches(const char* pStart, const char* pEnd)
         pLine = GetLine(pLine + nLength, pEnd, nLength);
         if (pLine && strncmp(pLine, "StateCount", 10) == 0)
         {
-            int nStates = atol(pLine + 10);
+            int nStates = atoi(pLine + 10);
             BOOL bPatches = pPlaceable ? pPlaceable->AllocPatches(nStates) : FALSE;
             int nState = 0;
             do
@@ -330,15 +330,15 @@ const char* CHexGridParser::LoadStatePatch(const char* pStart, const char* pEnd,
         pLine = GetLine(pLine + nLength, pEnd, nLength);
         if (pLine && strncmp(pLine, "GridWidth", 9) == 0)
         {
-            int nWidth = atol(pLine + 9);
+            int nWidth = atoi(pLine + 9);
             pLine = GetLine(pLine + nLength, pEnd, nLength);
             if (pLine && strncmp(pLine, "GridHeight", 10) == 0)
             {
-                int nHeight = atol(pLine + 10);
+                int nHeight = atoi(pLine + 10);
                 pLine = GetLine(pLine + nLength, pEnd, nLength);
                 if (pLine && strncmp(pLine, "StartCell", 9) == 0)
                 {
-                    int nStartCell = atol(pLine + 9);
+                    int nStartCell = atoi(pLine + 9);
                     pLine = GetLine(pLine + nLength, pEnd, nLength);
                     if (pLine && strncmp(pLine, "Costs", 5) == 0)
                     {

@@ -576,8 +576,8 @@ int CMGObject::CompAurPart(const void* pFirst, const void* pSecond)
     char* sFirst = pFirstPart->Name();
     char* sSecond = pSecondPart->Name();
     int nLength = strlen(sFirst);
-    int nFirst = atol(&sFirst[nLength - 2]);
-    int nSecond = atol(&sSecond[nLength - 2]);
+    int nFirst = atoi(&sFirst[nLength - 2]);
+    int nSecond = atoi(&sSecond[nLength - 2]);
 
     return nFirst - nSecond;
 }

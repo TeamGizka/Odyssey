@@ -12,8 +12,8 @@
 class CResWaypoint : public CResStaticFile
 {
 public:
-    CResWaypoint() {}
-    virtual ~CResWaypoint() {}
+
+
     virtual BOOL ParseFile(void* pData);
 };
 

@@ -1104,12 +1104,12 @@ void CArtPlaceable::CreateStaticCResObject()
 // PC 0x004AB450
 void CArtPlaceable::CreateStaticFSM()
 {
-    m_pResArtPlaceable = (CResArtPlaceable*)g_pExoResMan->GetResObject(m_cFSM.GetResRef(), RESTYPE_FSM);
+    m_pResArtPlaceable = (CResArtPlaceable*)g_pExoResMan->GetResObject((char*)m_cFSM.GetResRef(), RESTYPE_FSM);
     if (!m_pResArtPlaceable)
     {
         m_pResArtPlaceable = (CResArtPlaceable*)new CResFSM();
         strncpy(m_pResArtPlaceable->m_szFileType, "FSM ", 4);
-        g_pExoResMan->SetResObject(m_cFSM.GetResRef(), RESTYPE_FSM, m_pResArtPlaceable);
+        g_pExoResMan->SetResObject((char*)m_cFSM.GetResRef(), RESTYPE_FSM, m_pResArtPlaceable);
     }
     m_pResArtPlaceable->Demand();
 }

@@ -16,8 +16,8 @@
 class CResCrowdObject : public CResStaticFile
 {
 public:
-    CResCrowdObject() {}
-    virtual ~CResCrowdObject() {}
+
+
 
     virtual BOOL ParseFile(void* pData);
 

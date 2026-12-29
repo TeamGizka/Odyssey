@@ -335,7 +335,7 @@ BOOL CTrigger::Save(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004FAD30
 void CTrigger::CreateStaticCResObject()
 {
-    m_pStaticCResObject = g_pExoResMan->GetResObject(m_cResRef.GetResRef(), RESTYPE_TRG);
+    m_pStaticCResObject = g_pExoResMan->GetResObject((char*)m_cResRef.GetResRef(), RESTYPE_TRG);
     if (!m_pStaticCResObject)
     {
         m_pStaticCResObject = new CResTrigger();

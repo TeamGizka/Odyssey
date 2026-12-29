@@ -64,7 +64,7 @@ unsigned char CGenParser::ReadByte(const char* pStart, const char* pEnd, int& nL
     }
     if (pStart + nLength < pEnd)
     {
-        return (unsigned char)atol(pStart);
+        return (unsigned char)atoi(pStart);
     }
     return 0xFF;
 }

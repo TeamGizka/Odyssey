@@ -24492,7 +24492,7 @@ int CVirtualMachineCommands::ExecuteCommandStringConversions(int nCommandId, int
     }
     if (nCommandId == COMMAND_STRING_TO_INT)
     {
-        bPushed = pVirtualMachine->StackPushInteger(atol(sNumber.CStr()));
+        bPushed = pVirtualMachine->StackPushInteger(atoi(sNumber.CStr()));
     }
     else
     {

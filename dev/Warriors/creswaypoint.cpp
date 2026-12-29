@@ -9,10 +9,10 @@
 // The image folds this body with the other template resources' ParseFile.
 BOOL CResWaypoint::ParseFile(void* pData)
 {
-    CResStruct cStruct;
-    if (m_bLoaded)
-    {
-        return GetTopLevelStruct(&cStruct) != 0;
-    }
-    return FALSE;
+    CResStruct cTopLevel;
+    if (!m_bLoaded)
+        return FALSE;
+    return GetTopLevelStruct(&cTopLevel) != FALSE;
 }
+
+

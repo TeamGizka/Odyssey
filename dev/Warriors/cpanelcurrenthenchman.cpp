@@ -80,16 +80,16 @@ void CPanelCurrentSelectedHenchman::Update(float fElapsed)
 }
 
 // PC 0x00549E90
-void CPanelCurrentSelectedHenchman::SetHenchmanStatus(unsigned int nStatus, int bAdd)
+void CPanelCurrentSelectedHenchman::SetHenchmanStatus(unsigned long nStatus, int bAdd)
 {
-    CExoArrayList<unsigned int> lStatuses;
+    CExoArrayList<unsigned long> lStatuses;
     int nCount = m_lbStatus.m_lItems.num;
     lStatuses.SetSize(nCount);
     int nFound = -1;
     for (int nItem = 0; nItem < nCount; nItem++)
     {
         CGuiLabel* pLabel = m_lbStatus.GetControl(nItem)->AsLabel();
-        unsigned int nStrRef = pLabel->m_cText.m_cParams.m_nStrRef;
+        unsigned long nStrRef = pLabel->m_cText.m_cParams.m_nStrRef;
         lStatuses[nItem] = nStrRef;
         if (lStatuses[nItem] == nStatus)
         {
@@ -116,7 +116,7 @@ void CPanelCurrentSelectedHenchman::SetHenchmanStatus(unsigned int nStatus, int 
 }
 
 // PC 0x00549CF0
-void CPanelCurrentSelectedHenchman::RebuildStatusList(CExoArrayList<unsigned int>& lStatuses)
+void CPanelCurrentSelectedHenchman::RebuildStatusList(CExoArrayList<unsigned long>& lStatuses)
 {
     m_lbStatus.ClearItems();
     CGuiLabel* pProto = m_lbStatus.m_pProtoItem->AsLabel();

@@ -194,11 +194,11 @@ public:
     int GetMoneyEarned() const { return m_nMoneyEarned; }
     CExoArrayList<unsigned short> m_lAcquiredItems; // +8
     CExoArrayList<unsigned short> m_lLostItems;     // +20
-    CExoArrayList<unsigned int> m_lNewStyles;       // +32
+    CExoArrayList<unsigned long> m_lNewStyles;      // +32
 
     void GetAcquiredItem(int nIndex, unsigned short& nItem, int& nCount);
     // PC 0x004A0A30
-    void AddNewStyle(unsigned int nStyle)
+    void AddNewStyle(unsigned long nStyle)
     {
         if (!m_lNewStyles.Contains(nStyle))
         {
@@ -532,7 +532,7 @@ public:
     unsigned int m_nSelectionFloaty;    // +2568, the floaty element over the passive selection
     BOOL m_bSelectionFloaty;             // +2572
     CExoArrayList<CGem*> m_lGemRepository; // +2576
-    CExoArrayList<unsigned int> m_lKnownRecipes; // +2588
+    CExoArrayList<unsigned long> m_lKnownRecipes; // +2588
     CHenchmanInfo m_aHenchmen[PLAYER_NUM_HENCHMEN]; // +2600
     unsigned char m_nCurrentHenchman;       // +4420
     unsigned char GetCurrentHenchman() const { return m_nCurrentHenchman; }

@@ -3264,32 +3264,32 @@ BOOL CCreature::Save(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldFLOAT(&cCombatProb, m_pCombatProbabilities[COMBAT_PROBABILITY_SWITCH], "SwitchStyle", 0.05f);
     pRes->WriteFieldFLOAT(&cCombatProb, m_pCombatProbabilities[COMBAT_PROBABILITY_IDLE], "Idle", 0.05f);
 
-    pRes->WriteFieldINT(pStruct, m_cAnimationController.GetCurrentAnimation(), "AnimCurrent", -1);
+    pRes->WriteFieldDWORD(pStruct, m_cAnimationController.GetCurrentAnimation(), "AnimCurrent", (unsigned int)-1);
     if (m_pAnimBase)
     {
         m_pAnimBase->SaveModelAnimState(pRes, pStruct);
     }
 
-    pRes->WriteFieldDWORD(pStruct, m_cRandomRewards.m_nXP, "RRewardXP", 0);
-    pRes->WriteFieldDWORD(pStruct, m_cRandomRewards.m_nSilver, "RRewardSilver", 0);
-    pRes->WriteFieldDWORD(pStruct, m_cRandomRewards.m_nTreasure, "RRewardTreasure", 0);
-    pRes->WriteFieldDWORD(pStruct, m_cRandomRewards.m_nPowerUpChance, "RRewardPUpChance", 0);
+    pRes->WriteFieldINT(pStruct, m_cRandomRewards.m_nXP, "RRewardXP", 0);
+    pRes->WriteFieldINT(pStruct, m_cRandomRewards.m_nSilver, "RRewardSilver", 0);
+    pRes->WriteFieldINT(pStruct, m_cRandomRewards.m_nTreasure, "RRewardTreasure", 0);
+    pRes->WriteFieldINT(pStruct, m_cRandomRewards.m_nPowerUpChance, "RRewardPUpChance", 0);
     pRes->WriteFieldCExoString(pStruct, m_cRandomRewards.m_sPowerUpClass, "RRewardPUpClass", "");
-    pRes->WriteFieldDWORD(pStruct, m_cRandomRewards.m_nWeight, "RRewardWeight", 1);
-    pRes->WriteFieldDWORD(pStruct, m_cRandomRewards.m_nRefresh, "RRewardRefresh", 1);
-    pRes->WriteFieldDWORD(pStruct, m_cRandomRewards.m_bWeightOverride, "RRewardWOver", 0);
-    pRes->WriteFieldDWORD(pStruct, m_cRandomRewards.m_bActive, "RRewardActive", 0);
-    pRes->WriteFieldDWORD(pStruct, m_cRandomRewards.m_nVictoryAnimation, "RRewardVictoryAnimation", (unsigned int)-2);
-    pRes->WriteFieldDWORD(pStruct, m_cRandomRewards.m_nVictoryMusic, "RRewardVictoryMusic", (unsigned int)-2);
+    pRes->WriteFieldINT(pStruct, m_cRandomRewards.m_nWeight, "RRewardWeight", 1);
+    pRes->WriteFieldINT(pStruct, m_cRandomRewards.m_nRefresh, "RRewardRefresh", 1);
+    pRes->WriteFieldINT(pStruct, m_cRandomRewards.m_bWeightOverride, "RRewardWOver", 0);
+    pRes->WriteFieldINT(pStruct, m_cRandomRewards.m_bActive, "RRewardActive", 0);
+    pRes->WriteFieldINT(pStruct, m_cRandomRewards.m_nVictoryAnimation, "RRewardVictoryAnimation", -2);
+    pRes->WriteFieldINT(pStruct, m_cRandomRewards.m_nVictoryMusic, "RRewardVictoryMusic", -2);
 
-    pRes->WriteFieldINT(pStruct, m_bHealthOverride, "BHealthOver", 0);
-    pRes->WriteFieldINT(pStruct, m_nHealthOverride, "NHealthOver", 0);
-    pRes->WriteFieldINT(pStruct, m_bChiOverride, "BChiOver", 0);
-    pRes->WriteFieldINT(pStruct, m_nChiOverride, "NChiOver", 0);
-    pRes->WriteFieldINT(pStruct, m_bFocusOverride, "BFocusOver", 0);
-    pRes->WriteFieldINT(pStruct, m_nFocusOverride, "NFocusOver", 0);
-    pRes->WriteFieldINT(pStruct, m_bDrunkOverride, "BDrunkOver", 0);
-    pRes->WriteFieldINT(pStruct, m_nDrunkOverride, "NDrunkOver", 0);
+    pRes->WriteFieldDWORD(pStruct, m_bHealthOverride, "BHealthOver", 0);
+    pRes->WriteFieldDWORD(pStruct, m_nHealthOverride, "NHealthOver", 0);
+    pRes->WriteFieldDWORD(pStruct, m_bChiOverride, "BChiOver", 0);
+    pRes->WriteFieldDWORD(pStruct, m_nChiOverride, "NChiOver", 0);
+    pRes->WriteFieldDWORD(pStruct, m_bFocusOverride, "BFocusOver", 0);
+    pRes->WriteFieldDWORD(pStruct, m_nFocusOverride, "NFocusOver", 0);
+    pRes->WriteFieldDWORD(pStruct, m_bDrunkOverride, "BDrunkOver", 0);
+    pRes->WriteFieldDWORD(pStruct, m_nDrunkOverride, "NDrunkOver", 0);
     return TRUE;
 }
 
@@ -11128,8 +11128,8 @@ int CCreature::CompAurPart(const void* pFirst, const void* pSecond)
     char* szName1 = pPart1->Name();
     char* szName2 = pPart2->Name();
 
-    int nIndex1 = atol(szName1 + 8);
-    int nIndex2 = atol(szName2 + 8);
+    int nIndex1 = atoi(szName1 + 8);
+    int nIndex2 = atoi(szName2 + 8);
 
     return nIndex1 - nIndex2;
 }
@@ -16171,7 +16171,7 @@ void CCreature::ControlCreatureAlpha()
                 float fTime = 1.0f;
                 int nAnimation = ANIMATION_MAKE_WAY;
                 int bBlend = TRUE;
-                AddAction(ACTION_PLAYANIMATION, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_FLOAT, &fSpeed, ACTION_PARAMETER_TYPE_FLOAT, &fTime, ACTION_PARAMETER_TYPE_INT, &bBlend);
+                AddActionToFront(ACTION_PLAYANIMATION, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_FLOAT, &fSpeed, ACTION_PARAMETER_TYPE_FLOAT, &fTime, ACTION_PARAMETER_TYPE_INT, &bBlend);
             }
         }
     }
