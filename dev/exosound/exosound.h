@@ -48,31 +48,14 @@ class CLIP;
 class CBIP;
 class Vector;
 
-struct CSoundLimiterCategory
+class CSoundLimiter_Category
 {
-    // PC 0x00677900
-    CSoundLimiterCategory()
-    {
-        m_nHistorySize = 0;
-        m_nHistoryIndex = 0;
-        m_nCount = 0;
-        m_pnHistory = NULL;
-        m_nLimit = 10;
-    }
-    // PC 0x00677920
-    ~CSoundLimiterCategory()
-    {
-        delete[] m_pnHistory;
-        m_pnHistory = NULL;
-    }
-
-    void Init(unsigned int nHistorySize, unsigned int nLimit)
-    {
-        m_nHistorySize = nHistorySize;
-        m_pnHistory = new unsigned int[nHistorySize];
-        m_nLimit = nLimit;
-        memset(m_pnHistory, 0, nHistorySize * sizeof(unsigned int));
-    }
+public:
+    CSoundLimiter_Category();
+    ~CSoundLimiter_Category();
+    void Init(unsigned long nHistorySize, unsigned long nLimit);
+    void AdvanceFrame();
+    BOOL UnderLimit() const { return m_nCount < m_nLimit; }  // name inferred: no symbol in the Android or Mac builds
 
     unsigned int* m_pnHistory;
     unsigned int m_nHistoryIndex;
@@ -91,7 +74,7 @@ public:
     int GetTotal(unsigned long);
     BOOL UnderLimit(unsigned long);
 
-    CSoundLimiterCategory m_aCategories[SOUND_LIMITER_CATEGORIES];
+    CSoundLimiter_Category m_aCategories[SOUND_LIMITER_CATEGORIES];
 };
 
 struct _PCSoundCue;

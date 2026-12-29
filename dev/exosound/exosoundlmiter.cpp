@@ -3,6 +3,41 @@
 #include "../Warriors/ccampaign.h"
 #include "../Warriors/cplayercreature.h"
 
+// PC 0x00677900
+CSoundLimiter_Category::CSoundLimiter_Category()
+{
+    m_nHistorySize = 0;
+    m_nHistoryIndex = 0;
+    m_nCount = 0;
+    m_pnHistory = NULL;
+    m_nLimit = 10;
+}
+
+// PC 0x00677920
+CSoundLimiter_Category::~CSoundLimiter_Category()
+{
+    delete[] m_pnHistory;
+    m_pnHistory = NULL;
+}
+
+void CSoundLimiter_Category::Init(unsigned long nHistorySize, unsigned long nLimit)
+{
+    m_nHistorySize = nHistorySize;
+    m_pnHistory = new unsigned int[nHistorySize];
+    m_nLimit = nLimit;
+    memset(m_pnHistory, 0, nHistorySize * sizeof(unsigned int));
+}
+
+void CSoundLimiter_Category::AdvanceFrame()
+{
+    if (++m_nHistoryIndex == m_nHistorySize)
+    {
+        m_nHistoryIndex = 0;
+    }
+    m_nCount -= m_pnHistory[m_nHistoryIndex];
+    m_pnHistory[m_nHistoryIndex] = 0;
+}
+
 // PC 0x00677940
 CSoundLimiter::CSoundLimiter()
 {
@@ -18,13 +53,7 @@ void CSoundLimiter::Update()
 {
     for (int nCategory = 0; nCategory < SOUND_LIMITER_CATEGORIES; nCategory++)
     {
-        CSoundLimiterCategory* pCategory = &m_aCategories[nCategory];
-        if (++pCategory->m_nHistoryIndex == pCategory->m_nHistorySize)
-        {
-            pCategory->m_nHistoryIndex = 0;
-        }
-        pCategory->m_nCount -= pCategory->m_pnHistory[pCategory->m_nHistoryIndex];
-        pCategory->m_pnHistory[pCategory->m_nHistoryIndex] = 0;
+        m_aCategories[nCategory].AdvanceFrame();
     }
 }
 
@@ -44,7 +73,7 @@ BOOL CSoundLimiter::UnderLimit(unsigned long nCategory)
     {
         return TRUE;
     }
-    return m_aCategories[nCategory].m_nCount < m_aCategories[nCategory].m_nLimit;
+    return m_aCategories[nCategory].UnderLimit();
 }
 
 // PC 0x00677B10
@@ -67,7 +96,7 @@ BOOL CSoundLimiter::UnderLimit_WithCreatureCheck(unsigned long nCategory, CCreat
     {
         return TRUE;
     }
-    return m_aCategories[nCategory].m_nCount < m_aCategories[nCategory].m_nLimit;
+    return m_aCategories[nCategory].UnderLimit();
 }
 
 int CSoundLimiter::GetTotal(unsigned long nCategory)
