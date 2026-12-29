@@ -636,3 +636,17 @@ void CGameObject_SoundSource::Debug_NumberCuesPlaying(unsigned int* pPlaying, un
         }
     }
 }
+
+CSoundCue* CGameObject_SoundSource::PublicGetSoundCue(unsigned long nCue)
+{
+    if (m_lSoundCues.num > (int)nCue)
+    {
+        return m_lSoundCues[nCue];
+    }
+    return NULL;
+}
+
+int CGameObject_SoundSource::GetNumSoundCues()
+{
+    return m_lSoundCues.num;
+}
