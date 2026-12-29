@@ -13056,6 +13056,7 @@ void D3DRender::EnableSpeedBlur()
     m_bSpeedBlurEnabled = true;
 }
 
+static Vector distortionadd(0.0f, 0.0f, 0.0f);
 VertexProgramManager D3DRender::cm_VertexProgramManager;
 
 // PC 0x005CE480
@@ -13386,7 +13387,6 @@ void D3DRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, un
     Dx9State::SetStreamSource(cm_uiCurrentStage + 3, GetPool(nPool), 0, nStride);
 }
 
-//
 //
 //
 //
