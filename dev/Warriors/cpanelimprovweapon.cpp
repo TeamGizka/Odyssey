@@ -46,3 +46,8 @@ void CPanelImprovWeapon::ModValue(int nValue)
 {
     m_pbRemain.SetCurValue(m_pbRemain.m_nCurValue + nValue, 0.0f);
 }
+
+BOOL CPanelImprovWeapon::IsValid()
+{
+    return m_pbRemain.m_nCurValue > 0;
+}
