@@ -61,6 +61,7 @@
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurgui.h"
 #include "../Aurora/aurstring.h"
+#include "../Aurora/aurtexman.h"
 #include "../Aurora/aurrenderdx.h"
 
 // The version of the demo the console left for the reboot
@@ -111,6 +112,8 @@
 #define STATUS_COMBAT_INPUT         5
 void LtiDebug_CheckMemory();
 extern int WindowActive;
+extern int g_DeleteBasicTextures;
+extern bool* g_rgbFaceMaterialsTable;
 extern HWND g_hWnd;
 extern CRules* g_pRules;
 extern BOOL g_bBeginScene;
@@ -165,6 +168,11 @@ void CAppBase::SetLastWorldMapDestination(CExoString sDestination)
 const char* CAppBase::GetLastWorldMapDestination()
 {
     return m_szLastWorldMapDestination;
+}
+
+void CAppBase::GiveLastWorldMapDestination(CExoString* psDestination)
+{
+    *psDestination = m_szLastWorldMapDestination;
 }
 
 // PC 0x0040E820
@@ -239,6 +247,64 @@ CAppBase::CAppBase()
     m_bJadeMasterMode = FALSE;
     m_fReserved60460 = 30.0f;
     gUsingDVD = TRUE;
+}
+
+void CAppBase::Clean()
+{
+    if (m_pAIMaster)
+        m_pAIMaster->NoSeriously_ClearALLEvents();
+    CAmpEffect::ClearAll();
+    CHintSystem().Clean();
+    m_cInterpManager.Clean();
+    m_cDyingEffects.Unload();
+    APP_DELETE(m_pGemRepository);
+    APP_DELETE(m_pAnimationSystem);
+    APP_DELETE(m_pCombatInput);
+    APP_DELETE(m_pGameInput);
+    APP_DELETE(m_pRebootInfo);
+    CFloatyManager().PurgeAllMemory(true);
+    APP_DELETE(m_pCombatLog);
+    APP_DELETE(m_pControllerRumble);
+    APP_DELETE(m_pGameOptions);
+    APP_DELETE(m_pMoviePlayer);
+    APP_DELETE(m_pAttractMode);
+    APP_DELETE(m_pGuiManager);
+    APP_DELETE(m_pPauseTimer);
+    APP_DELETE(m_pWorldTimer);
+    APP_DELETE(m_pGameTimer);
+    APP_DELETE(m_pAIMaster);
+    APP_DELETE(m_pVirtualMachine);
+    APP_DELETE(m_pVirtualMachineCommands);
+    APP_DELETE(g_pRules);
+    APP_DELETE(m_pCombat);
+    APP_DELETE(m_pCampaign);
+    CTutorial::Clean();
+    CEffectLodManager::Clean();
+
+    APP_DELETE(g_pAuroraInterface);
+    if (g_pMaterialLibrary)
+    {
+        g_pMaterialLibrary->Clear();
+        APP_DELETE(g_pMaterialLibrary);
+    }
+    g_DeleteBasicTextures = 1;
+    AurDumpAllDelayFreedTextures();
+    AurTextureFreeAll();
+    g_DeleteBasicTextures = 0;
+    if (g_rgbFaceMaterialsTable)
+    {
+        delete[] g_rgbFaceMaterialsTable;
+        g_rgbFaceMaterialsTable = NULL;
+    }
+
+    g_pExoResMan->RemoveResourceImageFile("HD0:Data\\global-a");
+    g_pExoResMan->RemoveResourceImageFile("HD0:Data\\miniglobal-a");
+    g_pExoResMan->RemoveResourceImageFile("HD0:Data\\globalunload-a");
+    g_pExoResMan->RemoveEncapsulatedResourceFile("HD0:Data\\loadscreens");
+    g_pExoResMan->RemoveFixedKeyTableFile("HD0:CHITIN");
+    g_pExoResMan->RemoveResourceDirectory("OVERRIDE:");
+    APP_DELETE(m_pTlkTable);
+    g_pExoResMan->DumpAll();
 }
 
 // PC 0x00409010
@@ -320,72 +386,6 @@ void CAppBase::StartServices()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

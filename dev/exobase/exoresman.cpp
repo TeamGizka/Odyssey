@@ -1325,6 +1325,16 @@ void CExoResMan::AddResourceDirectory(const CExoString& sFileName)
     AddKeyTable(sFileName, TABLE_DIRECTORY, FALSE, 0, FALSE, TRUE);
 }
 
+BOOL CExoResMan::RemoveEncapsulatedResourceFile(const CExoString& sFileName)
+{
+    return RemoveKeyTable(sFileName, TABLE_ENCAPSULATED);
+}
+
+BOOL CExoResMan::RemoveFixedKeyTableFile(const CExoString& sFileName)
+{
+    return RemoveKeyTable(sFileName, TABLE_KEY);
+}
+
 // PC 0x00657AA0
 void CExoResMan::Dump(CRes* pRes, BOOL bFlag)
 {
@@ -1389,16 +1399,6 @@ BOOL CExoResMan::RemoveResourceDirectory(const CExoString& sFileName)
     return RemoveKeyTable(sFileName, TABLE_DIRECTORY);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -2694,6 +2694,49 @@ BOOL CExoResMan::Free(CRes* pRes, BOOL bFreeData)
     return FALSE;
 }
 
+void CExoResMan::DumpAll()
+{
+    DumpTable(m_lstEncapsulated);
+    DumpTable(m_lstResourceImages);
+    DumpTable(m_lstDirectories);
+    DumpTable(m_lstKeyTables);
+}
+
+void CExoResMan::DumpTable(CExoLinkedList& lstTables)
+{
+    CExoLinkedListNode* pPosition = lstTables.GetHeadPos();
+    if (pPosition != NULL)
+    {
+        CExoKeyTable* pTable = (CExoKeyTable*)lstTables.GetAtPos(pPosition);
+        while (pPosition != NULL)
+        {
+            if (pTable != NULL)
+            {
+                for (unsigned int nEntry = 0; nEntry < pTable->m_nTableEntries; ++nEntry)
+                {
+                    CKeyTableEntry* pEntry = &pTable->m_pEntries[nEntry];
+                    if (pEntry != NULL)
+                    {
+                        Dump(pEntry->m_pRes, TRUE);
+                    }
+                }
+            }
+            lstTables.GetNext(pPosition);
+        }
+    }
+
+    pPosition = lstTables.GetHeadPos();
+    while (pPosition != NULL)
+    {
+        CExoKeyTable* pTable = (CExoKeyTable*)lstTables.Remove(pPosition);
+        if (pTable != NULL)
+        {
+            delete pTable;
+        }
+        pPosition = lstTables.GetHeadPos();
+    }
+}
+
 // PC 0x00655710
 void CExoResMan::FreeResourceData(CRes* pRes)
 {
@@ -2722,49 +2765,6 @@ void CExoResMan::FreeResourceData(CRes* pRes)
 
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
 // PC 0x00655760
 BOOL CExoResMan::FreeChunk()
 {

@@ -633,30 +633,30 @@ CTlkTable::CTlkTable(CIniParser& iniFile)
     m_nLastSound = -1;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+CTlkTable::~CTlkTable()
+{
+    for (int i = 0; i < TLK_NUM_GENDERS; i++)
+    {
+        for (unsigned short nEntry = 0; nEntry < m_nCacheEntries[i]; nEntry++)
+        {
+            delete[] m_pCache[i][nEntry].pText;
+        }
+        delete[] m_pCache[i];
+        m_pCache[i] = NULL;
+    }
+    delete[] m_pTokensCustom;
+    delete[] m_pTokens;
+
+    if (m_pTlkFile[GENDER_FEMALE] != NULL && m_pTlkFile[GENDER_FEMALE] != m_pTlkFile[GENDER_MALE])
+    {
+        delete m_pTlkFile[GENDER_FEMALE];
+    }
+    if (m_pTlkFile[GENDER_MALE] != NULL)
+    {
+        delete m_pTlkFile[GENDER_MALE];
+    }
+}
+
 //
 //
 //

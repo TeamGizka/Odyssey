@@ -197,20 +197,6 @@ CExoLinkedList CAuroraInterface::m_lstRequestedModel;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x005D6B00
 static char* GetResourceImagePath()
@@ -236,6 +222,19 @@ CAuroraInterface::CAuroraInterface()
     AurGetProcessedRasterHeader = ReadProcessedRasterHeader;
     AurTextureSetDim(0, 0);
     AurTextureSetMem(g_nMaxTexMem);
+}
+
+CAuroraInterface::~CAuroraInterface()
+{
+    while (m_lstRequestedModel.GetHeadPos() != NULL)
+    {
+        CAuroraModel* pModel = (CAuroraModel*)m_lstRequestedModel.RemoveHead();
+        if (pModel != NULL)
+        {
+            pModel->UnloadModel();
+            delete pModel;
+        }
+    }
 }
 
 // PC 0x005D6B10

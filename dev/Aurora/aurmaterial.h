@@ -14,6 +14,7 @@ class CAurMaterialLibrary
 {
 public:
     CAurMaterialLibrary();
+    ~CAurMaterialLibrary() { MaterialLibraryInstance = 0; }
     static CAurMaterialLibrary* CreateCAurMaterialLibrary();
     static CAurMaterialLibrary* MaterialLibraryInstance;
     CNodeMaterial* LoadLocalASCIIMaterial(char* sName);
@@ -56,6 +57,8 @@ public:
 int DefaultCompareNodeMaterial(const CNodeMaterial* pFirst, const CNodeMaterial* pSecond);
 
 extern CAurMaterialLibrary* g_pMaterialLibrary;
+
+CAurMaterialLibrary* NewCAurMaterialLibrary();
 
 enum
 {

@@ -175,6 +175,7 @@ public:
     static void ReleaseResource(void* pResource, int nSize, unsigned short nType);
     static void RequestModel(char* szName);
     CAuroraInterface();
+    ~CAuroraInterface();
 };
 
 extern "C"

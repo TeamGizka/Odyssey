@@ -8,6 +8,15 @@
 #define AUR_MATERIAL_ID_NONE 0xFFFFFFFF
 
 CAurMaterialLibrary* CAurMaterialLibrary::MaterialLibraryInstance = 0;
+
+CAurMaterialLibrary* NewCAurMaterialLibrary()
+{
+    if (CAurMaterialLibrary::MaterialLibraryInstance == 0)
+    {
+        CAurMaterialLibrary::MaterialLibraryInstance = new CAurMaterialLibrary;
+    }
+    return CAurMaterialLibrary::MaterialLibraryInstance;
+}
 CAurMaterialLibrary* g_pMaterialLibrary = CAurMaterialLibrary::CreateCAurMaterialLibrary();
 
 #define MATERIAL_COMPARE_TOLERANCE 0.0000000025f
@@ -236,6 +245,17 @@ int CAurMaterialLibrary::FindMaterialByID(CNodeMaterial* pMaterial, bool& bFound
         bFound = true;
     }
     return nLow;
+}
+
+void CAurMaterialLibrary::Clear()
+{
+    while (m_lstMaterials.m_nCount > 0)
+    {
+        delete m_lstMaterials[m_lstMaterials.m_nCount - 1];
+        m_lstMaterials.m_nCount--;
+    }
+    m_lstMaterialsByID.allocate(0);
+    m_lstCustomMaterials.allocate(0);
 }
 
 // PC 0x005D8BC0
