@@ -5988,10 +5988,10 @@ float AurGetGlobalWindGustMax()
 
 char* setpointwind(char* sArguments)
 {
-    Vector vPosition(0.0f, 0.0f, 0.0f);
     float fRadius;
     float fDuration;
     float fIntensity;
+    Vector vPosition(0.0f, 0.0f, 0.0f);
     int nRead = sscanf(sArguments, "%f %f %f %f %f %f", &vPosition.m_fX, &vPosition.m_fY, &vPosition.m_fZ,
                        &fRadius, &fDuration, &fIntensity);
     if (nRead != 5 && nRead != 6)
