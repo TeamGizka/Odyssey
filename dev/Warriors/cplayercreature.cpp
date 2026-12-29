@@ -205,7 +205,7 @@ static int GetHenchmenINT(int nHenchman, int nColumn);
 #define INPUT_CLASS_EXPLORE         5
 
 BOOL g_ltiQuickSave = FALSE;
-
+int g_DIKF6WASUP = 1;
 // how far from the start the player may be placed
 #define PLAYER_SAFE_RANGE               1000.0f
 

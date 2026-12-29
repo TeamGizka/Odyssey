@@ -7,6 +7,7 @@ Camera* CurrentCamera = 0;
 extern const int wireframe = 0;
 
 int g_maxclipdist = 10000;
+Vector cameraposition;
 Quaternion cameraorientation;
 Camera* g_pLastCamera = 0;
 Gob* FindGob(char* sName);

@@ -83,8 +83,8 @@ bool FreeSomeSounds = false;
 // Set while the player talks
 int g_bInConversation = FALSE;
 
-//
-//
+CRITICAL_SECTION ExoSoundCriticalSection;
+
 //
 //
 //

@@ -25,6 +25,7 @@ extern const int usesupermodels;
 unsigned int g_modelVertexDataCopied[MODEL_STREAM_COUNT][MODEL_STREAM_USAGES];
 unsigned char* g_modelVertexDataPtr[MODEL_STREAM_COUNT][MODEL_STREAM_USAGES];
 unsigned int g_modelVertexDataSize[MODEL_STREAM_COUNT][MODEL_STREAM_USAGES];
+int g_nodeVertexUsage[MODEL_STREAM_COUNT];
 
 // The binary model format this engine reads, and the platform byte of its header.
 #define AURIO_BINARY_VERSION 7

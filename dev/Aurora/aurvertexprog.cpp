@@ -12,6 +12,7 @@
 extern const int debugvertexshaders = 0;
 extern bool g_bUseVertexOpts;
 
+bool g_bScreenSpaceShaders = true;
 bool VertexProgram::cm_bScreenSpaceShaders = true;
 bool VertexProgram::cm_bAllowVertexProgramCaching = false;
 VertexProgram* VertexProgram::cm_pLastProg = NULL;

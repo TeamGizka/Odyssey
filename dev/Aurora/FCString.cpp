@@ -49,9 +49,9 @@ IDirect3DPixelShader9* g_lpFontPixelShader = NULL;
 IDirect3DVertexShader9* g_lpFontVertexShader = NULL;
 IDirect3DVertexDeclaration9* g_lpFontVertexDecl = NULL;
 IDirect3DVertexBuffer9* g_lpFontVB = NULL;
-CFCStringList* CFCStringBase::ms_plstString;
+CFCStringList* CFCStringBase::ms_plstString = NULL;
 unsigned long CFCStringBase::ms_adwSavedState[FCSTRING_SAVED_STATES];
-CAurTexture* CFCStringBase::m_pPreviousTexture;
+CAurTexture* CFCStringBase::m_pPreviousTexture = NULL;
 
 // PC 0x00640470
 void FCString_Clean()

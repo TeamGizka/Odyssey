@@ -22,7 +22,8 @@ CStringColor g_cDefCol2(1.0f, 1.0f, 1.0f, 1.0f);
 static StringGob* g_pStringObj;
 int initialized = 0;
 BOOL g_bEnableAurPostString = FALSE;
-int g_nCurrentPrintLine = 0;
+int g_nPrintfIndentChars = 0;
+int g_nCurrentPrintLine;
 
 class TraceString
 {

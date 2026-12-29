@@ -45,6 +45,8 @@ DIJOYSTATE* g_JoyState = NULL;
 unsigned char g_PrevKeyState[256];
 DIMOUSESTATE g_PrevMouseState;
 DIJOYSTATE g_PrevJoyState;
+int g_CurMWheelStyle = 0;
+bool g_ChangingInputScheme = false;
 bool g_CursorShown = true;
 int g_MWheelStyles[4] = { 1, 8, 2, 4 };
 
