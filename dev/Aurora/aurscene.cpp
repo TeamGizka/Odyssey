@@ -1510,6 +1510,11 @@ extern int enablerimlighting;
 //
 //
 //
+//
+//
+//
+//
+//
 
 // PC 0x005E5290
 static char* GetDefaultResourceImagePath()
@@ -1703,11 +1708,6 @@ Scene::Scene(char* sName)
     enableemitters = SettingsSerializer::GetSetting("Debug", "EnableEmitters", 1, false, false) != 0;
     enableshadows = SettingsSerializer::GetSetting("Debug", "EnableShadows", 1, false, false) != 0;
     enable_crusteffects = SettingsSerializer::GetSetting("Debug", "EnableCrustEffects", 1, false, false) != 0;
-}
-
-// PC 0x005E7FA0
-RenderOptions::~RenderOptions()
-{
 }
 
 // PC 0x005EF710
@@ -3119,16 +3119,16 @@ const Vector& GobEmitterContainer::GetPosition() const
     return m_vPosition;
 }
 
-// PC 0x005EBF80
-void GobEmitterContainer::SortInternal()
-{
-    qsort(m_lstEmitters.m_pList, m_lstEmitters.m_nCount, sizeof(PartEmitter*), GobEmitterCompare);
-}
-
 // PC 0x005EBE90
 void GobEmitterContainer::AddEmitter(PartEmitter* pEmitter)
 {
     m_lstEmitters.Add(pEmitter);
+}
+
+// PC 0x005EBF80
+void GobEmitterContainer::SortInternal()
+{
+    qsort(m_lstEmitters.m_pList, m_lstEmitters.m_nCount, sizeof(PartEmitter*), GobEmitterCompare);
 }
 
 static Vector s_vSortCameraDirection;
@@ -5210,6 +5210,11 @@ void Scene::MultiplySceneSpeed(float fMultiplier, int nChannels, bool bAllGobs)
 float Scene::GetObjectScale(CAurObject* pObject)
 {
     return ((Gob*)pObject)->m_fScale;
+}
+
+// PC 0x005E7FA0
+RenderOptions::~RenderOptions()
+{
 }
 
 // PC 0x005E7FB0

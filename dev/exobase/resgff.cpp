@@ -2896,6 +2896,19 @@ BOOL CResGFF::CreateGFFFile(CResStruct* pStructure, const CExoString& sFileType)
     return FALSE;
 }
 
+// PC 0x00652E70
+BOOL CResGFF::WriteGFFFile(const CExoString& sFileName, unsigned short nResType)
+{
+    CExoFile file(sFileName, nResType, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
+    if (!file.FileOpened())
+    {
+        return FALSE;
+    }
+
+    Pack(0, 0);
+    return WriteGFFData(file, (unsigned int&)nResType);
+}
+
 // PC 0x006513B0
 BOOL CResGFF::WriteGFFData(CExoFile& file, unsigned int& nSize)
 {
@@ -2958,19 +2971,6 @@ BOOL CResGFF::WriteGFFData(CExoFile& file, unsigned int& nSize)
     unsigned int nListIndicesBytes = m_pHeader->m_nDataLayoutListCount;
     return file.Write(m_pDataLayoutList, nListIndicesBytes, 1) ==
            nListIndicesBytes;
-}
-
-// PC 0x00652E70
-BOOL CResGFF::WriteGFFFile(const CExoString& sFileName, unsigned short nResType)
-{
-    CExoFile file(sFileName, nResType, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
-    if (!file.FileOpened())
-    {
-        return FALSE;
-    }
-
-    Pack(0, 0);
-    return WriteGFFData(file, (unsigned int&)nResType);
 }
 
 //

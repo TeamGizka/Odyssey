@@ -792,6 +792,18 @@ CAurGUIImageInternal::CAurGUIImageInternal(char* sTexture)
     SetTexture(sTexture);
 }
 
+// PC 0x005DC580
+CAurGUIImageInternal::~CAurGUIImageInternal()
+{
+    if (cm_pMaterial == &m_cMaterial)
+    {
+        FlushBuffer(cm_fAlpha);
+        cm_nGUITID = 0;
+        cm_pMaterial = 0;
+    }
+    ClearTextures();
+}
+
 // PC 0x005DCAD0
 void CAurGUIImageInternal::SetTexture(char* sTexture)
 {
@@ -812,18 +824,6 @@ CAurGUIImageInternal::CAurGUIImageInternal()
     m_nNumX = -1;
     m_nImageWidth = -1;
     m_nImageHeight = -1;
-}
-
-// PC 0x005DC580
-CAurGUIImageInternal::~CAurGUIImageInternal()
-{
-    if (cm_pMaterial == &m_cMaterial)
-    {
-        FlushBuffer(cm_fAlpha);
-        cm_nGUITID = 0;
-        cm_pMaterial = 0;
-    }
-    ClearTextures();
 }
 
 // PC 0x005DAED0
@@ -1231,15 +1231,6 @@ void CAurGUIImageInternal::Draw(float fAlpha)
     Draw(cData);
 }
 
-// PC 0x005DBDB0
-void AurGUIDrawData::SetExtent(int nX, int nY, int nWidth, int nHeight)
-{
-    m_nX = (int)(nX * g_ScrXScale);
-    m_nY = (int)(nY * g_ScrYScale);
-    m_nWidth = (int)(nWidth * g_ScrXScale);
-    m_nHeight = (int)(nHeight * g_ScrYScale);
-}
-
 // PC 0x005DB920
 void CAurGUIImageInternal::Draw(const AurGUIDrawData& cData)
 {
@@ -1358,14 +1349,6 @@ void CAurGUIImageInternal::DrawBuffered(const AurGUIDrawData& cData)
     D3DRender::PopCurrentMatrix();
 }
 
-// PC 0x005DD770
-CAurGUIImageInternal* NewCAurGUIImage(char* sTexture)
-{
-    if (sTexture == NULL)
-        return new CAurGUIImageInternal();
-    return new CAurGUIImageInternal(sTexture);
-}
-
 // PC 0x005DBBD0
 void CAurGUIImage::FlushBuffer(float fAlpha)
 {
@@ -1451,6 +1434,14 @@ int CAurGUIImageInternal::GetImageTID()
     return m_nImageTID;
 }
 
+// PC 0x005DD770
+CAurGUIImageInternal* NewCAurGUIImage(char* sTexture)
+{
+    if (sTexture == NULL)
+        return new CAurGUIImageInternal();
+    return new CAurGUIImageInternal(sTexture);
+}
+
 // PC 0x005DCB20
 CAurGUIBitfield* NewCAurGUIBitfield()
 {
@@ -1490,6 +1481,15 @@ AurGUIDrawData::AurGUIDrawData()
     m_fTilesY = 1.0f;
     m_bBuffered = false;
     m_bSplitHalves = false;
+}
+
+// PC 0x005DBDB0
+void AurGUIDrawData::SetExtent(int nX, int nY, int nWidth, int nHeight)
+{
+    m_nX = (int)(nX * g_ScrXScale);
+    m_nY = (int)(nY * g_ScrYScale);
+    m_nWidth = (int)(nWidth * g_ScrXScale);
+    m_nHeight = (int)(nHeight * g_ScrYScale);
 }
 
 // PC 0x005DBE50

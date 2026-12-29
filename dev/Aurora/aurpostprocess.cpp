@@ -74,6 +74,11 @@ void UpdateAnimFootprint(MdlNodeAnim* pNode, int nSign)
     }
 }
 
+static float Squared(float fValue)
+{
+    return fValue * fValue;
+}
+
 // PC 0x0061E960
 int MdlNode::CreateSkinNodeList(List<MdlNodeTriMesh*>& lstNodes)
 {
@@ -378,103 +383,6 @@ void MdlNode::InternalPostProcess(int nPass, MdlNode* pRoot)
     }
 }
 
-// PC 0x0061DD70
-void MdlNodeTriMesh::CalculatePlaneValues()
-{
-    for (int i = 0; i < m_lFaces.m_nCount; i++)
-    {
-        int nVertex1 = m_lFaces[i].m_anVertexIndices[0];
-        int nVertex2 = m_lFaces[i].m_anVertexIndices[1];
-        int nVertex3 = m_lFaces[i].m_anVertexIndices[2];
-        m_lFaces[i].m_vNormal = NormalOf(m_pPostProcess->m_lstVertices[nVertex1]->m_vPosition,
-                                         m_pPostProcess->m_lstVertices[nVertex2]->m_vPosition,
-                                         m_pPostProcess->m_lstVertices[nVertex3]->m_vPosition);
-        m_lFaces[i].m_fDistance = -(m_lFaces[i].m_vNormal * m_pPostProcess->m_lstVertices[nVertex1]->m_vPosition);
-    }
-}
-
-static float Squared(float fValue)
-{
-    return fValue * fValue;
-}
-
-bool PostProcessedVertexPositionsEqual(const Vector& vFirst, const Vector& vSecond)
-{
-    Vector vDelta = vFirst - vSecond;
-    return Squared(vDelta.m_fX) + Squared(vDelta.m_fY) + Squared(vDelta.m_fZ) < 0.000001f;
-}
-
-bool PostProcessedColorsEqual(const Vector& vFirst, const Vector& vSecond)
-{
-    Vector vDelta = vFirst - vSecond;
-    return Squared(vDelta.m_fX) + Squared(vDelta.m_fY) + Squared(vDelta.m_fZ) < 0.000001f;
-}
-
-bool PostProcessedTextureCoordinatesEqual(const Vector& vFirst, const Vector& vSecond)
-{
-    Vector vDelta = vFirst - vSecond;
-    return Squared(vDelta.m_fX) + Squared(vDelta.m_fY) + Squared(vDelta.m_fZ) < 0.000001f;
-}
-
-static inline void SetNormalCalc(MdlNodeCloth::NormalCalc& calc, int nVertex, int nFirst, int nSecond)
-{
-    calc.m_nVertex = nVertex;
-    calc.m_nFirst = nFirst;
-    calc.m_nSecond = nSecond;
-}
-
-// PC 0x0061D410
-bool PostProcessedNormalsEqual(const Vector& vFirst, const Vector& vSecond)
-{
-    Vector vDelta = vFirst - vSecond;
-    return Squared(vDelta.m_fX) + Squared(vDelta.m_fY) + Squared(vDelta.m_fZ) < 0.000001f;
-}
-
-static bool BoneNamesEqual(const char* sFirst, const char* sSecond)
-{
-    return stricmp(sFirst, sSecond) == 0;
-}
-
-static int FindFaceCorner(MaxFace_PostProcess& face, int nPosition)
-{
-    int nCorner;
-    for (nCorner = 3; nCorner--;)
-    {
-        if (face.m_pVertexIndices[nCorner] == nPosition)
-        {
-            break;
-        }
-    }
-    return nCorner;
-}
-
-// PC 0x0061D460
-bool PostProcessedVertexAlphasEqual(const float& fFirst, const float& fSecond)
-{
-    float fDelta = fSecond - fFirst;
-    return fDelta * fDelta < 0.000001f;
-}
-
-// PC 0x0061D490
-bool PostProcessedSkinVertexWeightsEqual(const SkinVertexWeight& first, const SkinVertexWeight& second)
-{
-    if (first.m_nWeights != second.m_nWeights)
-        return false;
-    if (first.m_nWeights > 0 && (!BoneNamesEqual(first.m_apBones[0], second.m_apBones[0]) ||
-                                 Squared(first.m_afWeights[0] - second.m_afWeights[0]) >= 0.0001f))
-        return false;
-    if (first.m_nWeights > 1 && (!BoneNamesEqual(first.m_apBones[1], second.m_apBones[1]) ||
-                                 Squared(first.m_afWeights[1] - second.m_afWeights[1]) >= 0.0001f))
-        return false;
-    if (first.m_nWeights > 2 && (!BoneNamesEqual(first.m_apBones[2], second.m_apBones[2]) ||
-                                 Squared(first.m_afWeights[2] - second.m_afWeights[2]) >= 0.0001f))
-        return false;
-    if (first.m_nWeights > 3 && (!BoneNamesEqual(first.m_apBones[3], second.m_apBones[3]) ||
-                                 Squared(first.m_afWeights[3] - second.m_afWeights[3]) >= 0.0001f))
-        return false;
-    return true;
-}
-
 // PC 0x0061ECD0
 bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, const Vector& vPosition,
                                        const Quaternion& qOrientation, const Vector& vPoint, Vector& vNormal,
@@ -591,6 +499,91 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
     return bFound;
 }
 
+// PC 0x0061DD70
+void MdlNodeTriMesh::CalculatePlaneValues()
+{
+    for (int i = 0; i < m_lFaces.m_nCount; i++)
+    {
+        int nVertex1 = m_lFaces[i].m_anVertexIndices[0];
+        int nVertex2 = m_lFaces[i].m_anVertexIndices[1];
+        int nVertex3 = m_lFaces[i].m_anVertexIndices[2];
+        m_lFaces[i].m_vNormal = NormalOf(m_pPostProcess->m_lstVertices[nVertex1]->m_vPosition,
+                                         m_pPostProcess->m_lstVertices[nVertex2]->m_vPosition,
+                                         m_pPostProcess->m_lstVertices[nVertex3]->m_vPosition);
+        m_lFaces[i].m_fDistance = -(m_lFaces[i].m_vNormal * m_pPostProcess->m_lstVertices[nVertex1]->m_vPosition);
+    }
+}
+
+static bool BoneNamesEqual(const char* sFirst, const char* sSecond)
+{
+    return stricmp(sFirst, sSecond) == 0;
+}
+
+bool PostProcessedVertexPositionsEqual(const Vector& vFirst, const Vector& vSecond)
+{
+    Vector vDelta = vFirst - vSecond;
+    return Squared(vDelta.m_fX) + Squared(vDelta.m_fY) + Squared(vDelta.m_fZ) < 0.000001f;
+}
+
+bool PostProcessedColorsEqual(const Vector& vFirst, const Vector& vSecond)
+{
+    Vector vDelta = vFirst - vSecond;
+    return Squared(vDelta.m_fX) + Squared(vDelta.m_fY) + Squared(vDelta.m_fZ) < 0.000001f;
+}
+
+static int FindFaceCorner(MaxFace_PostProcess& face, int nPosition)
+{
+    int nCorner;
+    for (nCorner = 3; nCorner--;)
+    {
+        if (face.m_pVertexIndices[nCorner] == nPosition)
+        {
+            break;
+        }
+    }
+    return nCorner;
+}
+
+bool PostProcessedTextureCoordinatesEqual(const Vector& vFirst, const Vector& vSecond)
+{
+    Vector vDelta = vFirst - vSecond;
+    return Squared(vDelta.m_fX) + Squared(vDelta.m_fY) + Squared(vDelta.m_fZ) < 0.000001f;
+}
+
+// PC 0x0061D410
+bool PostProcessedNormalsEqual(const Vector& vFirst, const Vector& vSecond)
+{
+    Vector vDelta = vFirst - vSecond;
+    return Squared(vDelta.m_fX) + Squared(vDelta.m_fY) + Squared(vDelta.m_fZ) < 0.000001f;
+}
+
+// PC 0x0061D460
+bool PostProcessedVertexAlphasEqual(const float& fFirst, const float& fSecond)
+{
+    float fDelta = fSecond - fFirst;
+    return fDelta * fDelta < 0.000001f;
+}
+
+// PC 0x0061D490
+bool PostProcessedSkinVertexWeightsEqual(const SkinVertexWeight& first, const SkinVertexWeight& second)
+{
+    if (first.m_nWeights != second.m_nWeights)
+        return false;
+    if (first.m_nWeights > 0 && (!BoneNamesEqual(first.m_apBones[0], second.m_apBones[0]) ||
+                                 Squared(first.m_afWeights[0] - second.m_afWeights[0]) >= 0.0001f))
+        return false;
+    if (first.m_nWeights > 1 && (!BoneNamesEqual(first.m_apBones[1], second.m_apBones[1]) ||
+                                 Squared(first.m_afWeights[1] - second.m_afWeights[1]) >= 0.0001f))
+        return false;
+    if (first.m_nWeights > 2 && (!BoneNamesEqual(first.m_apBones[2], second.m_apBones[2]) ||
+                                 Squared(first.m_afWeights[2] - second.m_afWeights[2]) >= 0.0001f))
+        return false;
+    if (first.m_nWeights > 3 && (!BoneNamesEqual(first.m_apBones[3], second.m_apBones[3]) ||
+                                 Squared(first.m_afWeights[3] - second.m_afWeights[3]) >= 0.0001f))
+        return false;
+    return true;
+}
+
 // PC 0x0061FF40
 void MdlNodeTriMesh::InternalCreateProcessedVertices()
 {
@@ -662,6 +655,48 @@ void MdlNodeTriMesh::InternalCreateProcessedVertices()
     }
 }
 
+// PC 0x006257D0
+void MdlNodeTriMesh::MergeAsciiVertices()
+{
+    if (g_ModelParsingFlags.m_bMergeAsciiVertices && !g_ModelParsingFlags.m_pNode->IsMdlNodeWeaponTrail())
+    {
+        int nPositions = m_pPostProcess->m_lPositions.m_nCount;
+        if (nPositions != 0)
+        {
+            int nMerged = 0;
+            List<int> lstMerged;
+            lstMerged.SetSize(nPositions);
+            for (int i = 0; i < nPositions; i++)
+            {
+                float fClosest = 1000000.0f;
+                int nClosest = -1;
+                for (int j = 0; j < i; j++)
+                {
+                    if (AsciiPositionsEqualDispatch(i, j))
+                    {
+                        float fDistance = magnitudesqr(m_pPostProcess->m_lPositions[i] - m_pPostProcess->m_lPositions[j]);
+                        if (fDistance < fClosest)
+                        {
+                            fClosest = fDistance;
+                            nClosest = j;
+                        }
+                    }
+                }
+                if (nClosest < 0)
+                {
+                    lstMerged[i] = nMerged++;
+                }
+                else
+                {
+                    lstMerged[i] = lstMerged[nClosest];
+                }
+            }
+            CreateMergedAsciiPositionsDispatch(lstMerged);
+            UpdateIndicesForMergedAsciiPositionsDispatch(lstMerged);
+        }
+    }
+}
+
 // PC 0x00620310
 bool MdlNodeTriMesh::AsciiPositionsEqualDispatch(int nFirst, int nSecond)
 {
@@ -688,27 +723,6 @@ bool MdlNodeTriMesh::AsciiPositionsEqualDispatch(int nFirst, int nSecond)
     return false;
 }
 
-// PC 0x0061DE30
-bool MdlNodeTriMesh::InternalAsciiPositionsEqual(int nFirst, int nSecond)
-{
-    if (!PostProcessedVertexPositionsEqual(m_pPostProcess->m_lPositions[nFirst], m_pPostProcess->m_lPositions[nSecond]))
-    {
-        return false;
-    }
-    MdlNodeTriMesh_PostProcess* pPostProcess = m_pPostProcess;
-    if (pPostProcess->m_lColors.m_nCount != 0 &&
-        !PostProcessedColorsEqual(m_pPostProcess->m_lColors[nFirst], m_pPostProcess->m_lColors[nSecond]))
-    {
-        return false;
-    }
-    if (pPostProcess->m_lVertexAlphas.m_nCount != 0 &&
-        !PostProcessedVertexAlphasEqual(m_pPostProcess->m_lVertexAlphas[nFirst], m_pPostProcess->m_lVertexAlphas[nSecond]))
-    {
-        return false;
-    }
-    return true;
-}
-
 // PC 0x006203C0
 void MdlNodeTriMesh::UpdateIndicesForMergedAsciiPositionsDispatch(const List<int>& lstMerged)
 {
@@ -731,6 +745,52 @@ void MdlNodeTriMesh::UpdateIndicesForMergedAsciiPositionsDispatch(const List<int
     else if (m_nNodeType == MDLNODE_CLOTH_ID)
     {
         AsMdlNodeCloth()->InternalUpdateIndicesForMergedAsciiPositions(lstMerged);
+    }
+}
+
+// PC 0x0061DE30
+bool MdlNodeTriMesh::InternalAsciiPositionsEqual(int nFirst, int nSecond)
+{
+    if (!PostProcessedVertexPositionsEqual(m_pPostProcess->m_lPositions[nFirst], m_pPostProcess->m_lPositions[nSecond]))
+    {
+        return false;
+    }
+    MdlNodeTriMesh_PostProcess* pPostProcess = m_pPostProcess;
+    if (pPostProcess->m_lColors.m_nCount != 0 &&
+        !PostProcessedColorsEqual(m_pPostProcess->m_lColors[nFirst], m_pPostProcess->m_lColors[nSecond]))
+    {
+        return false;
+    }
+    if (pPostProcess->m_lVertexAlphas.m_nCount != 0 &&
+        !PostProcessedVertexAlphasEqual(m_pPostProcess->m_lVertexAlphas[nFirst], m_pPostProcess->m_lVertexAlphas[nSecond]))
+    {
+        return false;
+    }
+    return true;
+}
+
+// PC 0x00624710
+void MdlNodeTriMesh::CreateMergedAsciiPositionsDispatch(const List<int>& lstMerged)
+{
+    if (m_nNodeType == MDLNODE_TRIMESH_ID)
+    {
+        AsMdlNodeTriMesh()->InternalCreateMergedAsciiPositions(lstMerged);
+    }
+    else if (m_nNodeType == MDLNODE_SKIN_ID)
+    {
+        AsMdlNodeSkin()->InternalCreateMergedAsciiPositions(lstMerged);
+    }
+    else if (m_nNodeType == MDLNODE_AABB_ID)
+    {
+        AsMdlNodeAABB()->InternalCreateMergedAsciiPositions(lstMerged);
+    }
+    else if (m_nNodeType == MDLNODE_WEAPONTRAIL_ID)
+    {
+        AsMdlNodeWeaponTrail()->InternalCreateMergedAsciiPositions(lstMerged);
+    }
+    else if (m_nNodeType == MDLNODE_CLOTH_ID)
+    {
+        AsMdlNodeCloth()->InternalCreateMergedAsciiPositions(lstMerged);
     }
 }
 
@@ -796,73 +856,6 @@ void MdlNodeTriMesh::InternalCreateMergedAsciiPositions(const List<int>& lstMerg
             lstColors[i] /= (float)lstCounts[i];
         }
         m_pPostProcess->m_lColors = lstColors;
-    }
-}
-
-// PC 0x006257D0
-void MdlNodeTriMesh::MergeAsciiVertices()
-{
-    if (g_ModelParsingFlags.m_bMergeAsciiVertices && !g_ModelParsingFlags.m_pNode->IsMdlNodeWeaponTrail())
-    {
-        int nPositions = m_pPostProcess->m_lPositions.m_nCount;
-        if (nPositions != 0)
-        {
-            int nMerged = 0;
-            List<int> lstMerged;
-            lstMerged.SetSize(nPositions);
-            for (int i = 0; i < nPositions; i++)
-            {
-                float fClosest = 1000000.0f;
-                int nClosest = -1;
-                for (int j = 0; j < i; j++)
-                {
-                    if (AsciiPositionsEqualDispatch(i, j))
-                    {
-                        float fDistance = magnitudesqr(m_pPostProcess->m_lPositions[i] - m_pPostProcess->m_lPositions[j]);
-                        if (fDistance < fClosest)
-                        {
-                            fClosest = fDistance;
-                            nClosest = j;
-                        }
-                    }
-                }
-                if (nClosest < 0)
-                {
-                    lstMerged[i] = nMerged++;
-                }
-                else
-                {
-                    lstMerged[i] = lstMerged[nClosest];
-                }
-            }
-            CreateMergedAsciiPositionsDispatch(lstMerged);
-            UpdateIndicesForMergedAsciiPositionsDispatch(lstMerged);
-        }
-    }
-}
-
-// PC 0x00624710
-void MdlNodeTriMesh::CreateMergedAsciiPositionsDispatch(const List<int>& lstMerged)
-{
-    if (m_nNodeType == MDLNODE_TRIMESH_ID)
-    {
-        AsMdlNodeTriMesh()->InternalCreateMergedAsciiPositions(lstMerged);
-    }
-    else if (m_nNodeType == MDLNODE_SKIN_ID)
-    {
-        AsMdlNodeSkin()->InternalCreateMergedAsciiPositions(lstMerged);
-    }
-    else if (m_nNodeType == MDLNODE_AABB_ID)
-    {
-        AsMdlNodeAABB()->InternalCreateMergedAsciiPositions(lstMerged);
-    }
-    else if (m_nNodeType == MDLNODE_WEAPONTRAIL_ID)
-    {
-        AsMdlNodeWeaponTrail()->InternalCreateMergedAsciiPositions(lstMerged);
-    }
-    else if (m_nNodeType == MDLNODE_CLOTH_ID)
-    {
-        AsMdlNodeCloth()->InternalCreateMergedAsciiPositions(lstMerged);
     }
 }
 
@@ -957,6 +950,29 @@ void MdlNodeTriMesh::CreateProcessedVerticesDispatch()
     }
 }
 
+// PC 0x0061DFD0
+void MdlNodeCloth::InternalUpdateIndicesForMergedAsciiPositions(const List<int>& lstMerged)
+{
+    MdlNodeTriMesh::InternalUpdateIndicesForMergedAsciiPositions(lstMerged);
+    int i;
+    for (i = 0; i < m_lMovableConstraints.m_nCount; i++)
+    {
+        ClothConstraint& constraint = m_lMovableConstraints[i];
+        constraint.m_nVertex1 = lstMerged[constraint.m_nVertex1];
+        constraint.m_nVertex2 = lstMerged[constraint.m_nVertex2];
+    }
+    for (i = 0; i < m_lFixedConstraints.m_nCount; i++)
+    {
+        ClothConstraint& constraint = m_lFixedConstraints[i];
+        constraint.m_nVertex1 = lstMerged[constraint.m_nVertex1];
+        constraint.m_nVertex2 = lstMerged[constraint.m_nVertex2];
+    }
+    for (i = 0; i < m_lAttachments.m_nCount; i++)
+    {
+        m_lAttachments[i].m_nVertex = lstMerged[m_lAttachments[i].m_nVertex];
+    }
+}
+
 // PC 0x00624810
 void MdlNodeTriMesh::RemoveTemporaryArraysDispatch()
 {
@@ -988,29 +1004,6 @@ void MdlNodeTriMesh::RemoveTemporaryArraysDispatch()
     else if (m_nNodeType == MDLNODE_CLOTH_ID)
     {
         AsMdlNodeCloth()->InternalRemoveTemporaryArrays();
-    }
-}
-
-// PC 0x0061DFD0
-void MdlNodeCloth::InternalUpdateIndicesForMergedAsciiPositions(const List<int>& lstMerged)
-{
-    MdlNodeTriMesh::InternalUpdateIndicesForMergedAsciiPositions(lstMerged);
-    int i;
-    for (i = 0; i < m_lMovableConstraints.m_nCount; i++)
-    {
-        ClothConstraint& constraint = m_lMovableConstraints[i];
-        constraint.m_nVertex1 = lstMerged[constraint.m_nVertex1];
-        constraint.m_nVertex2 = lstMerged[constraint.m_nVertex2];
-    }
-    for (i = 0; i < m_lFixedConstraints.m_nCount; i++)
-    {
-        ClothConstraint& constraint = m_lFixedConstraints[i];
-        constraint.m_nVertex1 = lstMerged[constraint.m_nVertex1];
-        constraint.m_nVertex2 = lstMerged[constraint.m_nVertex2];
-    }
-    for (i = 0; i < m_lAttachments.m_nCount; i++)
-    {
-        m_lAttachments[i].m_nVertex = lstMerged[m_lAttachments[i].m_nVertex];
     }
 }
 
@@ -1174,6 +1167,13 @@ int addFaceToSimulatedCache(const MaxFace& face, int nCacheSize, CacheType nType
         }
     }
     return nMisses;
+}
+
+static inline void SetNormalCalc(MdlNodeCloth::NormalCalc& calc, int nVertex, int nFirst, int nSecond)
+{
+    calc.m_nVertex = nVertex;
+    calc.m_nFirst = nFirst;
+    calc.m_nSecond = nSecond;
 }
 
 // PC 0x00624970

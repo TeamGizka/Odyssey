@@ -3700,12 +3700,12 @@ void CExoResourceImageFile::DeleteRefCount()
     m_sFileName.CStr();
 }
 
-//
-//
-//
-//
-//
-//
+// PC 0x00661CA0
+unsigned int CExoResourceImageFile::GetResourceSize(unsigned int nID)
+{
+    return GetKeyListEntry(nID & 0x3FFF).m_nSize;
+}
+
 //
 //
 //
@@ -3788,12 +3788,6 @@ BOOL CExoResourceImageFile::Initialize()
     return TRUE;
 }
 
-// PC 0x00661CA0
-unsigned int CExoResourceImageFile::GetResourceSize(unsigned int nID)
-{
-    return GetKeyListEntry(nID & 0x3FFF).m_nSize;
-}
-
 // PC 0x00661CE0
 void* CExoResourceImageFile::GetResource(unsigned int nID)
 {
@@ -3813,6 +3807,12 @@ BOOL CExoResourceImageFile::CompleteBackgroundLoad()
     return TRUE;
 }
 
+//
+//
+//
+//
+//
+//
 //
 //
 //

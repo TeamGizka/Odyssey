@@ -1134,15 +1134,15 @@ void CMiniGame::FadeOut(float fDeltaTime)
     }
 }
 
-// PC 0x006823C0
-void CMiniGame::SetFreezeDuration(float fDuration)
-{
-    m_bFrozen = true;
-    m_fFreezeDuration = fDuration;
-    m_fFreezeTime = 0.0f;
-    m_fFreezeFactor = 1.0f;
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -1927,6 +1927,15 @@ void CMiniGame::SetCameraShake(float fDuration, float fStrength)
         g_pAppBase->m_cXbInput.SetRumble(RUMBLE_RIGHT_MOTOR, fStrength / 30.0f, (unsigned long)(fDuration * 1000.0f), m_pPlayerShips[i].m_nGamepad);
         g_pAppBase->m_cXbInput.SetRumble(RUMBLE_LEFT_MOTOR, fStrength / 30.0f, (unsigned long)(fDuration * 1000.0f), m_pPlayerShips[i].m_nGamepad);
     }
+}
+
+// PC 0x006823C0
+void CMiniGame::SetFreezeDuration(float fDuration)
+{
+    m_bFrozen = true;
+    m_fFreezeDuration = fDuration;
+    m_fFreezeTime = 0.0f;
+    m_fFreezeFactor = 1.0f;
 }
 
 // PC 0x006823F0

@@ -114,6 +114,27 @@ unsigned __int64 copyBoneData(const short* pnXbIndices, const float* pfXbWeights
     return nPacked;
 }
 
+// PC 0x00618CA0
+void nodeSetup(MdlNodeTriMesh* pNode, unsigned long nXbSize)
+{
+    for (int i = 0; i < MODEL_STREAM_COUNT; i++)
+    {
+        int nUsage = GetStreamUsage(pNode, (eModelStream)i);
+        unsigned int nPcSize = GetPcSize(pNode, (eModelStream)i);
+        if (nPcSize != 0)
+        {
+            unsigned int nCopied = g_modelVertexDataCopied[i][nUsage];
+            if (nCopied % nPcSize != 0)
+            {
+                unsigned int nPad = nPcSize - nCopied % nPcSize;
+                g_modelVertexDataPtr[i][nUsage] += nPad;
+                g_modelVertexDataCopied[i][nUsage] += nPad;
+            }
+        }
+    }
+    pNode->m_nVertexOffset = pNode->m_pVertexData->m_anOffset[0];
+}
+
 // PC 0x00618A10
 int GetPcSize(MdlNodeTriMesh* pNode, eModelStream eStream)
 {
@@ -135,27 +156,6 @@ int GetPcSize(MdlNodeTriMesh* pNode, eModelStream eStream)
         }
     }
     return nSize;
-}
-
-// PC 0x00618CA0
-void nodeSetup(MdlNodeTriMesh* pNode, unsigned long nXbSize)
-{
-    for (int i = 0; i < MODEL_STREAM_COUNT; i++)
-    {
-        int nUsage = GetStreamUsage(pNode, (eModelStream)i);
-        unsigned int nPcSize = GetPcSize(pNode, (eModelStream)i);
-        if (nPcSize != 0)
-        {
-            unsigned int nCopied = g_modelVertexDataCopied[i][nUsage];
-            if (nCopied % nPcSize != 0)
-            {
-                unsigned int nPad = nPcSize - nCopied % nPcSize;
-                g_modelVertexDataPtr[i][nUsage] += nPad;
-                g_modelVertexDataCopied[i][nUsage] += nPad;
-            }
-        }
-    }
-    pNode->m_nVertexOffset = pNode->m_pVertexData->m_anOffset[0];
 }
 
 // PC 0x00618B40

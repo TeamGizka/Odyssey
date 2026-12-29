@@ -19,16 +19,6 @@ CAuroraTexture::~CAuroraTexture()
     UnloadTexture();
 }
 
-// PC 0x00640E70
-void CAuroraTexture::UnloadTexture()
-{
-    if (m_bLoaded)
-    {
-        m_bLoaded = FALSE;
-        m_pRes->Release();
-    }
-}
-
 // PC 0x00640D50
 BOOL CAuroraTexture::GetTextureAttrib(unsigned int* pnWidth, unsigned int* pnHeight, unsigned char* pnDepth)
 {
@@ -89,6 +79,16 @@ BOOL CAuroraTexture::LoadTexture()
     pTrailer->nType = RESTYPE_TGA;
     m_bLoaded = TRUE;
     return TRUE;
+}
+
+// PC 0x00640E70
+void CAuroraTexture::UnloadTexture()
+{
+    if (m_bLoaded)
+    {
+        m_bLoaded = FALSE;
+        m_pRes->Release();
+    }
 }
 
 // PC 0x00640E90

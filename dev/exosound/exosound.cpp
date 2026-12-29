@@ -425,6 +425,29 @@ int g_bInConversation = FALSE;
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // Whether a cue has a sound that plays; the cue may be NULL
 static inline BOOL HasNotification(const _PCSoundCue* pCue)
@@ -543,29 +566,6 @@ CExoSound::CExoSound()
     ActivateWaveBank("MUSICBANK", TRUE);
     ActivateSoundBank("MUSICBANK", TRUE);
     SetEnvironment(0);
-}
-
-// PC 0x006695B0
-void CExoSound::SetListenerVolume(float fVolume)
-{
-    m_fListenerVolume = __min(__max(fVolume, 0.0f), 1.0f);
-}
-
-// PC 0x00669600
-void CExoSound::SetEnvironment(int nEnvironment)
-{
-    if (nEnvironment < m_nNumEnvironments)
-    {
-        if (nEnvironment == 0)
-        {
-            m_pEnvironment = NULL;
-        }
-        else if (EnvironmentalFXEnabled)
-        {
-            m_pEnvironment = &m_pEnvironments[nEnvironment];
-        }
-        m_nEnvironment = nEnvironment;
-    }
 }
 
 // PC 0x0066D3A0
@@ -1634,6 +1634,29 @@ void CExoSound::SetListenerPosition(Vector vPosition)
     }
 }
 
+// PC 0x006695B0
+void CExoSound::SetListenerVolume(float fVolume)
+{
+    m_fListenerVolume = __min(__max(fVolume, 0.0f), 1.0f);
+}
+
+// PC 0x00669600
+void CExoSound::SetEnvironment(int nEnvironment)
+{
+    if (nEnvironment < m_nNumEnvironments)
+    {
+        if (nEnvironment == 0)
+        {
+            m_pEnvironment = NULL;
+        }
+        else if (EnvironmentalFXEnabled)
+        {
+            m_pEnvironment = &m_pEnvironments[nEnvironment];
+        }
+        m_nEnvironment = nEnvironment;
+    }
+}
+
 // PC 0x00669650
 void CExoSound::SetMusicVolume(float fVolume)
 {
@@ -2308,29 +2331,6 @@ CSoundVoice* CExoSound::GetFreeVoice()
     return NULL;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

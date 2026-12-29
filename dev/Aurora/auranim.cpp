@@ -1113,40 +1113,6 @@ int GenericController::GetVectorValue(float fTime, MdlNodeAnim* pNode, Vector& v
     return 1;
 }
 
-// PC 0x005FFB10
-void GenericController::GetQuaternionFromIndexLocation(int nIndex, MdlNodeAnim* pNode, Quaternion& qValue)
-{
-    int nType = m_nValueFormat & VALUE_TYPE_MASK;
-    float* pData = pNode->m_lControllerData.m_pList;
-    if (nIndex < 0)
-    {
-        nIndex = 0;
-    }
-    else if (nIndex > m_nRows - 1)
-    {
-        nIndex = m_nRows - 1;
-    }
-
-    int nValues = (m_nValueFormat & INTERPOLATION_MASK) == INTERPOLATION_BEZIER ? 3 : 1;
-    if (nType == VALUE_TYPE_COMPRESSED_QUATERNION_64)
-    {
-        int nLocation = m_nColumnIndex + 2 * nIndex * nValues;
-        qValue = UncompressQuaternion64Bit(pData[nLocation], pData[nLocation + 1]);
-    }
-    else if (nType == VALUE_TYPE_COMPRESSED_QUATERNION)
-    {
-        qValue = UncompressQuaternion32Bit(pData[m_nColumnIndex + nIndex * nValues]);
-    }
-    else if (nType == VALUE_TYPE_QUATERNION)
-    {
-        int nLocation = m_nColumnIndex + 4 * nIndex * nValues;
-        qValue.m_fX = pData[nLocation++];
-        qValue.m_fY = pData[nLocation++];
-        qValue.m_fZ = pData[nLocation++];
-        qValue.m_fW = pData[nLocation];
-    }
-}
-
 // PC 0x00604280
 int GenericController::GetWeightedVectorValue(unsigned char* pnWeights, MdlNodeAnim* pNode, int nCount, int nFrame, int nBlendFrame, Vector& vValue, float fBlend)
 {
@@ -1195,6 +1161,40 @@ int GenericController::GetWeightedVectorValue(unsigned char* pnWeights, MdlNodeA
     }
     vValue = vFrame - vRest + vOffset;
     return 1;
+}
+
+// PC 0x005FFB10
+void GenericController::GetQuaternionFromIndexLocation(int nIndex, MdlNodeAnim* pNode, Quaternion& qValue)
+{
+    int nType = m_nValueFormat & VALUE_TYPE_MASK;
+    float* pData = pNode->m_lControllerData.m_pList;
+    if (nIndex < 0)
+    {
+        nIndex = 0;
+    }
+    else if (nIndex > m_nRows - 1)
+    {
+        nIndex = m_nRows - 1;
+    }
+
+    int nValues = (m_nValueFormat & INTERPOLATION_MASK) == INTERPOLATION_BEZIER ? 3 : 1;
+    if (nType == VALUE_TYPE_COMPRESSED_QUATERNION_64)
+    {
+        int nLocation = m_nColumnIndex + 2 * nIndex * nValues;
+        qValue = UncompressQuaternion64Bit(pData[nLocation], pData[nLocation + 1]);
+    }
+    else if (nType == VALUE_TYPE_COMPRESSED_QUATERNION)
+    {
+        qValue = UncompressQuaternion32Bit(pData[m_nColumnIndex + nIndex * nValues]);
+    }
+    else if (nType == VALUE_TYPE_QUATERNION)
+    {
+        int nLocation = m_nColumnIndex + 4 * nIndex * nValues;
+        qValue.m_fX = pData[nLocation++];
+        qValue.m_fY = pData[nLocation++];
+        qValue.m_fZ = pData[nLocation++];
+        qValue.m_fW = pData[nLocation];
+    }
 }
 
 // PC 0x00608500
@@ -2432,6 +2432,19 @@ void PartCloth::CalculateBounds()
     }
 }
 
+void PartDanglyBone::AnimateDanglyBones(Part* pPart, const Vector& vPosition, const Quaternion& qOrientation)
+{
+    if (currentscene != 0)
+    {
+        PartDanglyBone* pDanglyBone = pPart->AsPartDanglyBone();
+        if (pPart->m_pAurObject->GetBaseAnimationSpeed() < 0.05f)
+        {
+            return;
+        }
+        pDanglyBone->AnimateDanglyBone(vPosition, qOrientation, false);
+    }
+}
+
 // PC 0x00607190
 void PartDanglyBone::Integrate(const Vector& vPosition, const Quaternion& qOrientation, Vector& vDirection, Vector& vVelocity, float& fAngle, bool bCollide, float fTimeStep)
 {
@@ -2530,6 +2543,31 @@ void PartDanglyBone::Integrate(const Vector& vPosition, const Quaternion& qOrien
     vDirection /= magnitude(vDirection);
 }
 
+// PC 0x00600800
+Vector PartDanglyBone::CalculateForce(const Quaternion& qOrientation, float fTimeStep, const Vector& vWind)
+{
+    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
+    float fGravityMultiplier = 1.0f;
+    WindManager* pWindManager = 0;
+    if (m_pAurObject->m_pScene != 0)
+    {
+        pWindManager = m_pAurObject->m_pScene->m_pWindManager;
+    }
+    if (m_pAurObject->m_pPartGob != 0)
+    {
+        fGravityMultiplier = m_pAurObject->m_pPartGob->m_fGravityMultiplier;
+    }
+    Vector vForce;
+    Vector vLocalGravity = qOrientation * (pNode->m_qOrientation * pNode->m_vLocalGravity);
+    vForce += vLocalGravity * (fGravityMultiplier * pNode->m_fMass);
+    vForce += pNode->m_vGlobalGravity * (fGravityMultiplier * pNode->m_fMass);
+    if (pWindManager != 0)
+    {
+        vForce += pWindManager->GetGlobalWindNoPoint(vWind, fTimeStep, false) * DANGLY_BONE_WIND_SCALE;
+    }
+    return vForce;
+}
+
 // PC 0x0060E980
 void PartDanglyBone::AnimateDanglyBone(const Vector& vPosition, const Quaternion& qOrientation, bool bForce)
 {
@@ -2559,81 +2597,6 @@ void PartDanglyBone::AnimateDanglyBone(const Vector& vPosition, const Quaternion
     }
 }
 
-// PC 0x0060E1D0
-void PartDanglyBone::AnimateDanglyBonePhysical(const Vector& vPosition, const Quaternion& qOrientation, bool* pbCollided, bool* pbMoved, float fTimeStep)
-{
-    bool bCollided = *pbCollided;
-    MdlNode* pNode = m_pNode;
-    Vector vBonePosition;
-    vBonePosition = qOrientation * m_vPosition + vPosition;
-    Vector vAxis;
-    vAxis = m_vAngularAxis;
-    float fSpeed = m_fAngularSpeed;
-    Vector vDirection(0.0f, 0.0f, 0.0f);
-    vDirection = m_vBoneDirection;
-    Vector vNewDirection;
-    vNewDirection = m_vBoneDirection;
-    int nResult;
-    {
-        Vector vNormal(0.0f, 0.0f, 0.0f);
-        float fCollisionAngle;
-        nResult = CollisionConstraint(vNewDirection, vNormal, &fCollisionAngle, vBonePosition, vDirection);
-    }
-    if (nResult == 0 || nResult == 1)
-    {
-        if (nResult == 1)
-        {
-            vDirection = vNewDirection;
-        }
-        vNewDirection = vDirection;
-        Integrate(vPosition, qOrientation, vNewDirection, vAxis, fSpeed, bCollided, fTimeStep);
-        int bSatisfied = SatisfyConstraints(vPosition, qOrientation, vDirection, vNewDirection, vAxis, fSpeed, &bCollided, fTimeStep);
-        if (!bSatisfied)
-        {
-            if (fabsf(fSpeed) > 100.0f)
-            {
-                fSpeed = (fSpeed > 0.0f ? 1 : -1) * 100.0f;
-            }
-            m_qOrientation = RotationArc(xaxis, -qOrientation * vNewDirection);
-            m_qOrientation = m_qOrientation * Quaternion(xaxis, RollWithRespectTo(m_qOrientation, pNode->m_qOrientation, xaxis) * -0.017453292f);
-            m_vBoneDirection = vNewDirection;
-            m_vAngularAxis = vAxis;
-            m_fAngularSpeed = fSpeed;
-            m_vPreviousPosition = m_vLastPosition;
-            m_vLastPosition = vBonePosition;
-            m_fTimeStep = fTimeStep;
-            m_qLastOrientation = qOrientation;
-            *pbCollided = bCollided;
-            return;
-        }
-    }
-    SetupAnimationState(DANGLY_BONE_STATE_INTERPOLATE_TO_NORMAL, vPosition, qOrientation, false);
-}
-
-// PC 0x00600800
-Vector PartDanglyBone::CalculateForce(const Quaternion& qOrientation, float fTimeStep, const Vector& vWind)
-{
-    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
-    float fGravityMultiplier = 1.0f;
-    WindManager* pWindManager = 0;
-    if (m_pAurObject->m_pScene != 0)
-    {
-        pWindManager = m_pAurObject->m_pScene->m_pWindManager;
-    }
-    if (m_pAurObject->m_pPartGob != 0)
-    {
-        fGravityMultiplier = m_pAurObject->m_pPartGob->m_fGravityMultiplier;
-    }
-    Vector vForce;
-    Vector vLocalGravity = qOrientation * (pNode->m_qOrientation * pNode->m_vLocalGravity);
-    vForce += vLocalGravity * (fGravityMultiplier * pNode->m_fMass);
-    vForce += pNode->m_vGlobalGravity * (fGravityMultiplier * pNode->m_fMass);
-    if (pWindManager != 0)
-    {
-        vForce += pWindManager->GetGlobalWindNoPoint(vWind, fTimeStep, false) * DANGLY_BONE_WIND_SCALE;
-    }
-    return vForce;
-}
 // PC 0x00600B00
 void PartDanglyBone::ConeConstraint(Vector& vDirection, const Quaternion& qOrientation)
 {
@@ -2767,6 +2730,57 @@ PartCollision* PartDanglyBone::GetTopCollider(const List<PartCollision*>& lstCol
     return lstColliders[nTop];
 }
 
+// PC 0x0060E1D0
+void PartDanglyBone::AnimateDanglyBonePhysical(const Vector& vPosition, const Quaternion& qOrientation, bool* pbCollided, bool* pbMoved, float fTimeStep)
+{
+    bool bCollided = *pbCollided;
+    MdlNode* pNode = m_pNode;
+    Vector vBonePosition;
+    vBonePosition = qOrientation * m_vPosition + vPosition;
+    Vector vAxis;
+    vAxis = m_vAngularAxis;
+    float fSpeed = m_fAngularSpeed;
+    Vector vDirection(0.0f, 0.0f, 0.0f);
+    vDirection = m_vBoneDirection;
+    Vector vNewDirection;
+    vNewDirection = m_vBoneDirection;
+    int nResult;
+    {
+        Vector vNormal(0.0f, 0.0f, 0.0f);
+        float fCollisionAngle;
+        nResult = CollisionConstraint(vNewDirection, vNormal, &fCollisionAngle, vBonePosition, vDirection);
+    }
+    if (nResult == 0 || nResult == 1)
+    {
+        if (nResult == 1)
+        {
+            vDirection = vNewDirection;
+        }
+        vNewDirection = vDirection;
+        Integrate(vPosition, qOrientation, vNewDirection, vAxis, fSpeed, bCollided, fTimeStep);
+        int bSatisfied = SatisfyConstraints(vPosition, qOrientation, vDirection, vNewDirection, vAxis, fSpeed, &bCollided, fTimeStep);
+        if (!bSatisfied)
+        {
+            if (fabsf(fSpeed) > 100.0f)
+            {
+                fSpeed = (fSpeed > 0.0f ? 1 : -1) * 100.0f;
+            }
+            m_qOrientation = RotationArc(xaxis, -qOrientation * vNewDirection);
+            m_qOrientation = m_qOrientation * Quaternion(xaxis, RollWithRespectTo(m_qOrientation, pNode->m_qOrientation, xaxis) * -0.017453292f);
+            m_vBoneDirection = vNewDirection;
+            m_vAngularAxis = vAxis;
+            m_fAngularSpeed = fSpeed;
+            m_vPreviousPosition = m_vLastPosition;
+            m_vLastPosition = vBonePosition;
+            m_fTimeStep = fTimeStep;
+            m_qLastOrientation = qOrientation;
+            *pbCollided = bCollided;
+            return;
+        }
+    }
+    SetupAnimationState(DANGLY_BONE_STATE_INTERPOLATE_TO_NORMAL, vPosition, qOrientation, false);
+}
+
 // PC 0x0060CFE0
 int PartDanglyBone::SatisfyConstraints(const Vector& vPosition, const Quaternion& qOrientation, const Vector& vOrigin, Vector& vDirection, Vector& vVelocity, float& fAngle, bool* pbCollided, float fTimeStep)
 {
@@ -2788,19 +2802,6 @@ int PartDanglyBone::SatisfyConstraints(const Vector& vPosition, const Quaternion
         return 0;
     }
     return 1;
-}
-
-void PartDanglyBone::AnimateDanglyBones(Part* pPart, const Vector& vPosition, const Quaternion& qOrientation)
-{
-    if (currentscene != 0)
-    {
-        PartDanglyBone* pDanglyBone = pPart->AsPartDanglyBone();
-        if (pPart->m_pAurObject->GetBaseAnimationSpeed() < 0.05f)
-        {
-            return;
-        }
-        pDanglyBone->AnimateDanglyBone(vPosition, qOrientation, false);
-    }
 }
 
 // PC 0x00600EF0

@@ -168,6 +168,92 @@ float DistPointParallelogram(const Vector& vPoint, const CCdParallelogram& cPara
     return fPlaneSqr + fDistance;
 }
 
+// PC 0x005D67D0
+float DistSegParallelogram(const Vector& vStart, const Vector& vEnd,
+                           const CCdParallelogram& cParallelogram, const Vector& vNormal,
+                           Vector* pClosest1, Vector* pClosest2)
+{
+    Vector vSegClosest(0.0f, 0.0f, 0.0f);
+    Vector vSegment;
+    Vector vParClosest(0.0f, 0.0f, 0.0f);
+    Vector* pSegClosest = 0;
+    Vector* pParClosest = 0;
+
+    if (pClosest1 != 0)
+    {
+        pSegClosest = &vParClosest;
+    }
+    if (pClosest2 != 0)
+    {
+        pParClosest = &vSegClosest;
+    }
+
+    vSegment = vEnd - vStart;
+    float fDenominator = vSegment * vNormal;
+    if (fDenominator != 0.0f)
+    {
+        float fPlane = (vStart - cParallelogram.m_vVertices[0]) * vNormal;
+        float fT = fPlane * (-1.0f / fDenominator);
+        if (0.0f <= fT && fT <= 1.0f)
+        {
+            Vector vPoint;
+            vPoint = vStart + vSegment * fT;
+            if (cParallelogram.PointInside(vPoint))
+            {
+                if (pClosest1 != 0)
+                {
+                    *pClosest1 = vPoint;
+                }
+                if (pClosest2 != 0)
+                {
+                    *pClosest2 = vPoint;
+                }
+                return 0.0f;
+            }
+        }
+    }
+
+    float fBest = DistPointParallelogram(vStart, cParallelogram, vNormal, pParClosest);
+    Vector vBest1 = vStart;
+    Vector vBest2 = vSegClosest;
+    float fDistance = DistPointParallelogram(vEnd, cParallelogram, vNormal, pParClosest);
+    if (fDistance < fBest)
+    {
+        fBest = fDistance;
+        vBest1 = vEnd;
+        vBest2 = vSegClosest;
+    }
+    for (int i = 0; i < 4; i++)
+    {
+        fDistance = DistSegSeg(vStart, vEnd, cParallelogram.m_vVertices[i],
+                               cParallelogram.m_vVertices[(i + 1) & 3], pSegClosest, pParClosest);
+        if (fDistance < fBest)
+        {
+            fBest = fDistance;
+            vBest1 = vParClosest;
+            vBest2 = vSegClosest;
+        }
+    }
+    if (pClosest1 != 0)
+    {
+        *pClosest1 = vBest1;
+    }
+    if (pClosest2 != 0)
+    {
+        *pClosest2 = vBest2;
+    }
+    return fBest;
+}
+
+// PC 0x005D5430
+void CCdParallelogram::Init(Vector& vCorner, Vector& vSide1, Vector& vSide2)
+{
+    m_vVertices[0] = vCorner;
+    m_vVertices[1] = vSide1;
+    m_vVertices[2] = vSide2;
+    m_vVertices[3] = vCorner - vSide1 + vSide2;
+}
+
 // PC 0x005D54D0
 int CCdParallelogram::PointInside(const Vector& vPoint) const
 {
@@ -410,90 +496,4 @@ void CCdParallelogram::GetDistanceSqr(const Vector& vPoint, bool* pbInside, floa
 const Vector& CCdParallelogram::GetVertex(int nIndex) const
 {
     return m_vVertices[nIndex];
-}
-
-// PC 0x005D67D0
-float DistSegParallelogram(const Vector& vStart, const Vector& vEnd,
-                           const CCdParallelogram& cParallelogram, const Vector& vNormal,
-                           Vector* pClosest1, Vector* pClosest2)
-{
-    Vector vSegClosest(0.0f, 0.0f, 0.0f);
-    Vector vSegment;
-    Vector vParClosest(0.0f, 0.0f, 0.0f);
-    Vector* pSegClosest = 0;
-    Vector* pParClosest = 0;
-
-    if (pClosest1 != 0)
-    {
-        pSegClosest = &vParClosest;
-    }
-    if (pClosest2 != 0)
-    {
-        pParClosest = &vSegClosest;
-    }
-
-    vSegment = vEnd - vStart;
-    float fDenominator = vSegment * vNormal;
-    if (fDenominator != 0.0f)
-    {
-        float fPlane = (vStart - cParallelogram.m_vVertices[0]) * vNormal;
-        float fT = fPlane * (-1.0f / fDenominator);
-        if (0.0f <= fT && fT <= 1.0f)
-        {
-            Vector vPoint;
-            vPoint = vStart + vSegment * fT;
-            if (cParallelogram.PointInside(vPoint))
-            {
-                if (pClosest1 != 0)
-                {
-                    *pClosest1 = vPoint;
-                }
-                if (pClosest2 != 0)
-                {
-                    *pClosest2 = vPoint;
-                }
-                return 0.0f;
-            }
-        }
-    }
-
-    float fBest = DistPointParallelogram(vStart, cParallelogram, vNormal, pParClosest);
-    Vector vBest1 = vStart;
-    Vector vBest2 = vSegClosest;
-    float fDistance = DistPointParallelogram(vEnd, cParallelogram, vNormal, pParClosest);
-    if (fDistance < fBest)
-    {
-        fBest = fDistance;
-        vBest1 = vEnd;
-        vBest2 = vSegClosest;
-    }
-    for (int i = 0; i < 4; i++)
-    {
-        fDistance = DistSegSeg(vStart, vEnd, cParallelogram.m_vVertices[i],
-                               cParallelogram.m_vVertices[(i + 1) & 3], pSegClosest, pParClosest);
-        if (fDistance < fBest)
-        {
-            fBest = fDistance;
-            vBest1 = vParClosest;
-            vBest2 = vSegClosest;
-        }
-    }
-    if (pClosest1 != 0)
-    {
-        *pClosest1 = vBest1;
-    }
-    if (pClosest2 != 0)
-    {
-        *pClosest2 = vBest2;
-    }
-    return fBest;
-}
-
-// PC 0x005D5430
-void CCdParallelogram::Init(Vector& vCorner, Vector& vSide1, Vector& vSide2)
-{
-    m_vVertices[0] = vCorner;
-    m_vVertices[1] = vSide1;
-    m_vVertices[2] = vSide2;
-    m_vVertices[3] = vCorner - vSide1 + vSide2;
 }

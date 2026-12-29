@@ -25,16 +25,6 @@ CAuroraMAT::~CAuroraMAT()
     UnloadMAT();
 }
 
-// PC 0x00641C20
-void CAuroraMAT::UnloadMAT()
-{
-    if (m_bLoaded)
-    {
-        m_pRes->Release();
-        m_bLoaded = FALSE;
-    }
-}
-
 unsigned int CAuroraMAT::GetMATDataSize()
 {
     if (!m_bLoaded)
@@ -65,6 +55,16 @@ BOOL CAuroraMAT::LoadMAT()
     pPrefix->nType = RESTYPE_MAT;
     m_bLoaded = TRUE;
     return TRUE;
+}
+
+// PC 0x00641C20
+void CAuroraMAT::UnloadMAT()
+{
+    if (m_bLoaded)
+    {
+        m_pRes->Release();
+        m_bLoaded = FALSE;
+    }
 }
 
 // PC 0x006421B0

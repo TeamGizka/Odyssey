@@ -116,18 +116,6 @@ int Callback::CallbackFontInfo()
     return bQueued;
 }
 
-// PC 0x00643A10
-FontInfo* MetaFontCollection::GetFontInfo(unsigned char nFontID)
-{
-    if (ms_pmapRegisteredFonts != NULL)
-    {
-        RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->find(nFontID);
-        if (it != ms_pmapRegisteredFonts->end())
-            return &it->second;
-    }
-    return NULL;
-}
-
 // PC 0x006467A0
 CFontCache::CFontCache(unsigned int nWidth, unsigned int nHeight, unsigned int nDepth, IDirect3DDevice9* pDevice,
                        unsigned int nCellWidth, unsigned int nCellHeight)
@@ -298,14 +286,6 @@ int CFontCache::PreloadChars(wchar_t* sChars, const CMetaFont* pMetaFont)
     return bLoading;
 }
 
-// PC 0x00642FC0
-unsigned char CMetaFont::GetFontID(wchar_t wChar) const
-{
-    if (wChar < FONTCACHE_EA_CHAR_FIRST)
-        return m_nFontID;
-    return m_nEaFontID;
-}
-
 // PC 0x00642A90
 int CMetaFont::IsEaChar(wchar_t wChar) const
 {
@@ -382,10 +362,6 @@ void MetaFontCollection::UnRegisterFont(unsigned char nFontID)
     }
 }
 
-static void FontFileError(const char* sFileName)
-{
-}
-
 // PC 0x00642AA0
 char* NextLine(char* pText)
 {
@@ -420,6 +396,10 @@ CExoString FixFontFileSpecifier(const char* sFileName)
     }
     sFile = g_pExoBase->GetExoAliasList()->ResolveFileName(sFile, 0xFFFF, TRUE);
     return sFile;
+}
+
+static void FontFileError(const char* sFileName)
+{
 }
 
 // PC 0x00647140
@@ -557,6 +537,18 @@ int MetaFontCollection::Close()
     return 0;
 }
 
+// PC 0x00643A10
+FontInfo* MetaFontCollection::GetFontInfo(unsigned char nFontID)
+{
+    if (ms_pmapRegisteredFonts != NULL)
+    {
+        RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->find(nFontID);
+        if (it != ms_pmapRegisteredFonts->end())
+            return &it->second;
+    }
+    return NULL;
+}
+
 // PC 0x00643A50
 CMetaFont* MetaFontCollection::GetMetaFont(unsigned char nMetaFontID)
 {
@@ -629,12 +621,6 @@ void CResourceLoader::ResourceQueueInit()
     }
 }
 
-// PC 0x00642CA0
-VOID CALLBACK IODone(DWORD dwErrorCode, DWORD dwNumberOfBytesTransfered, LPOVERLAPPED lpOverlapped)
-{
-    lpOverlapped->hEvent = (HANDLE)1;
-}
-
 // PC 0x006462D0
 int Game_ResourceLoad(const char* sFileName, unsigned char*& pBuffer, unsigned int nSize, unsigned int nOffset,
                       Callback* pCallback)
@@ -696,6 +682,12 @@ int Game_ResourceLoad(const char* sFileName, unsigned char*& pBuffer, unsigned i
         return CloseHandle(hFile);
     }
     return nResult;
+}
+
+// PC 0x00642CA0
+VOID CALLBACK IODone(DWORD dwErrorCode, DWORD dwNumberOfBytesTransfered, LPOVERLAPPED lpOverlapped)
+{
+    lpOverlapped->hEvent = (HANDLE)1;
 }
 
 // PC 0x00645C00
@@ -797,4 +789,12 @@ void CloseOpenFileHandles()
         }
         g_mapFileNameHandle.clear();
     }
+}
+
+// PC 0x00642FC0
+unsigned char CMetaFont::GetFontID(wchar_t wChar) const
+{
+    if (wChar < FONTCACHE_EA_CHAR_FIRST)
+        return m_nFontID;
+    return m_nEaFontID;
 }

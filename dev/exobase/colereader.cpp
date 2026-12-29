@@ -47,45 +47,6 @@ void COleReader::CloseFile()
     }
 }
 
-// PC 0x00664F80
-int COleReader::CloseSubFile(COleRecord* pRecord)
-{
-    int nResult = -1;
-    if (pRecord != NULL)
-    {
-        if (pRecord->m_pBlocks != NULL)
-        {
-            free(pRecord->m_pBlocks);
-        }
-        free(pRecord);
-        nResult = 0;
-    }
-    return nResult;
-}
-
-// PC 0x00664FE0
-long COleReader::ResolveFileBlockOffset(COleRecord* pRecord, int nBlock)
-{
-    if (pRecord->m_bBigBlock)
-    {
-        return OLE_SECTOR_SIZE + pRecord->m_pBlocks[nBlock] * OLE_SECTOR_SIZE;
-    }
-    long nSBDPerSector = OLE_SECTOR_SIZE / OLE_SHORT_SECTOR_SIZE;
-    long nSBDSecNum = pRecord->m_pBlocks[nBlock] / nSBDPerSector;
-    long nSBDSecMod = pRecord->m_pBlocks[nBlock] % nSBDPerSector;
-    return OLE_SECTOR_SIZE + m_pRootEntry->m_pBlocks[nSBDSecNum] * OLE_SECTOR_SIZE + nSBDSecMod * OLE_SHORT_SECTOR_SIZE;
-}
-
-// PC 0x00665040
-long COleReader::GetLong(int nOffset, unsigned char* pBuffer)
-{
-    if (pBuffer == NULL)
-    {
-        pBuffer = m_aHeader;
-    }
-    return (long)pBuffer[nOffset] | ((long)pBuffer[nOffset + 1] << 8) | ((long)pBuffer[nOffset + 2] << 16) | ((long)pBuffer[nOffset + 3] << 24);
-}
-
 // PC 0x00665080
 COleReader::~COleReader()
 {
@@ -373,6 +334,22 @@ BOOL COleReader::EndOfSubFile(COleRecord* pRecord)
     return bResult;
 }
 
+// PC 0x00664F80
+int COleReader::CloseSubFile(COleRecord* pRecord)
+{
+    int nResult = -1;
+    if (pRecord != NULL)
+    {
+        if (pRecord->m_pBlocks != NULL)
+        {
+            free(pRecord->m_pBlocks);
+        }
+        free(pRecord);
+        nResult = 0;
+    }
+    return nResult;
+}
+
 // PC 0x00527F80
 FILE* COleReader::GetFile()
 {
@@ -390,4 +367,27 @@ int COleReader::OpenSubFile(COleRecord* pRecord)
         nResult = 0;
     }
     return nResult;
+}
+
+// PC 0x00664FE0
+long COleReader::ResolveFileBlockOffset(COleRecord* pRecord, int nBlock)
+{
+    if (pRecord->m_bBigBlock)
+    {
+        return OLE_SECTOR_SIZE + pRecord->m_pBlocks[nBlock] * OLE_SECTOR_SIZE;
+    }
+    long nSBDPerSector = OLE_SECTOR_SIZE / OLE_SHORT_SECTOR_SIZE;
+    long nSBDSecNum = pRecord->m_pBlocks[nBlock] / nSBDPerSector;
+    long nSBDSecMod = pRecord->m_pBlocks[nBlock] % nSBDPerSector;
+    return OLE_SECTOR_SIZE + m_pRootEntry->m_pBlocks[nSBDSecNum] * OLE_SECTOR_SIZE + nSBDSecMod * OLE_SHORT_SECTOR_SIZE;
+}
+
+// PC 0x00665040
+long COleReader::GetLong(int nOffset, unsigned char* pBuffer)
+{
+    if (pBuffer == NULL)
+    {
+        pBuffer = m_aHeader;
+    }
+    return (long)pBuffer[nOffset] | ((long)pBuffer[nOffset + 1] << 8) | ((long)pBuffer[nOffset + 2] << 16) | ((long)pBuffer[nOffset + 3] << 24);
 }

@@ -489,11 +489,6 @@ int CAurTextureBasic::GetCompressionFormat() const
     return Aurora::TEXTURE_FORMAT_DXT1;
 }
 
-// PC 0x0059A350
-CAurFontInfo::~CAurFontInfo()
-{
-}
-
 // PC 0x005993A0
 int CAurTextureBasic::GetTextureFormat()
 {
@@ -1147,6 +1142,11 @@ CAurFontInfo::CAurFontInfo()
     m_fSpacingB = 0.0f;
 }
 
+// PC 0x0059A350
+CAurFontInfo::~CAurFontInfo()
+{
+}
+
 // PC 0x0059B9F0
 void CAurFontInfo::ParseField(char* sField)
 {
@@ -1345,51 +1345,6 @@ bool CAurTextureBasic::VerifyTextureParameters()
     return true;
 }
 
-// PC 0x0059AA80
-void CAurTextureBasic::ConstructImage()
-{
-    ImageGammaCorrect(m_nWidth, m_nHeight, m_nBPP, m_pImage, m_fGamma);
-    if (m_bCanDownSample)
-    {
-        LoadImageA();
-    }
-    if (m_pImage == NULL)
-    {
-        if (m_nBumpType != 0)
-        {
-            m_nBPP = 1;
-        }
-        m_nWidth = m_nWidth < 2 ? 2 : m_nWidth;
-        m_nHeight = m_nHeight < 2 ? 2 : m_nHeight;
-    }
-
-    bool bDefaultImage = false;
-    if (m_pImage == NULL)
-    {
-        bDefaultImage = true;
-        if (m_pController != NULL)
-        {
-            m_nWidth = m_nDefaultWidth;
-            m_nHeight = m_nDefaultHeight;
-            m_nBPP = 4;
-            m_pImage = new unsigned char[4 * m_nWidth * m_nHeight];
-            memset(m_pImage, 0x7F, m_nBPP * m_nHeight * m_nWidth);
-        }
-        else
-        {
-            m_bInvalid = 1;
-        }
-    }
-    if (m_pImage != NULL && bDefaultImage)
-    {
-        m_fByteMean = ImageGetByteMean(m_pImage, m_nWidth, m_nHeight, m_nBPP, m_nWidth);
-    }
-    if (m_bEnvMapped && m_bLowEndEnvMapEnabled)
-    {
-        ImageFillAlpha(m_pImage, m_nWidth, m_nHeight, m_nBPP, m_vLowEndEnvMapColor);
-    }
-}
-
 // PC 0x0059BB40
 void CAurTextureBasic::BuildAndStoreTexture()
 {
@@ -1432,6 +1387,51 @@ void CAurTextureBasic::BuildAndStoreTexture()
             }
             FreeImage();
         }
+    }
+}
+
+// PC 0x0059AA80
+void CAurTextureBasic::ConstructImage()
+{
+    ImageGammaCorrect(m_nWidth, m_nHeight, m_nBPP, m_pImage, m_fGamma);
+    if (m_bCanDownSample)
+    {
+        LoadImageA();
+    }
+    if (m_pImage == NULL)
+    {
+        if (m_nBumpType != 0)
+        {
+            m_nBPP = 1;
+        }
+        m_nWidth = m_nWidth < 2 ? 2 : m_nWidth;
+        m_nHeight = m_nHeight < 2 ? 2 : m_nHeight;
+    }
+
+    bool bDefaultImage = false;
+    if (m_pImage == NULL)
+    {
+        bDefaultImage = true;
+        if (m_pController != NULL)
+        {
+            m_nWidth = m_nDefaultWidth;
+            m_nHeight = m_nDefaultHeight;
+            m_nBPP = 4;
+            m_pImage = new unsigned char[4 * m_nWidth * m_nHeight];
+            memset(m_pImage, 0x7F, m_nBPP * m_nHeight * m_nWidth);
+        }
+        else
+        {
+            m_bInvalid = 1;
+        }
+    }
+    if (m_pImage != NULL && bDefaultImage)
+    {
+        m_fByteMean = ImageGetByteMean(m_pImage, m_nWidth, m_nHeight, m_nBPP, m_nWidth);
+    }
+    if (m_bEnvMapped && m_bLowEndEnvMapEnabled)
+    {
+        ImageFillAlpha(m_pImage, m_nWidth, m_nHeight, m_nBPP, m_vLowEndEnvMapColor);
     }
 }
 

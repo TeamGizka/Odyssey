@@ -66,14 +66,6 @@ Vector NormalOf(const Vector& vFirst, const Vector& vSecond,
     return vNormal * (1.0f / fMagnitude);
 }
 
-// PC 0x005C0C00
-Vector cross(const Vector& vFirst, const Vector& vSecond)
-{
-    return Vector(vFirst.m_fY * vSecond.m_fZ - vFirst.m_fZ * vSecond.m_fY,
-                  vFirst.m_fZ * vSecond.m_fX - vFirst.m_fX * vSecond.m_fZ,
-                  vFirst.m_fX * vSecond.m_fY - vFirst.m_fY * vSecond.m_fX);
-}
-
 // PC 0x005C42B0
 Vector Orth(const Vector& vector)
 {
@@ -84,20 +76,6 @@ Vector Orth(const Vector& vector)
         return normalize(cross(vector, xaxis));
     }
     return normalize(cross(vector, yaxis));
-}
-
-// PC 0x005C0B50
-Vector normalize(const Vector& vector)
-{
-    float fMagnitude = magnitude(vector);
-    if (fMagnitude < 1e-9)
-    {
-        return Vector(1.0f, 0.0f, 0.0f);
-    }
-
-    float fReciprocal = 1.0f / fMagnitude;
-    return Vector(vector.m_fX * fReciprocal, vector.m_fY * fReciprocal,
-                  vector.m_fZ * fReciprocal);
 }
 
 // PC 0x005C0480
@@ -277,11 +255,33 @@ Vector fastnormalize(const Vector& vector)
                   vector.m_fZ * fReciprocal);
 }
 
+// PC 0x005C0B50
+Vector normalize(const Vector& vector)
+{
+    float fMagnitude = magnitude(vector);
+    if (fMagnitude < 1e-9)
+    {
+        return Vector(1.0f, 0.0f, 0.0f);
+    }
+
+    float fReciprocal = 1.0f / fMagnitude;
+    return Vector(vector.m_fX * fReciprocal, vector.m_fY * fReciprocal,
+                  vector.m_fZ * fReciprocal);
+}
+
 // PC 0x005C0BD0
 Vector cmul(const Vector& left, const Vector& right)
 {
     return Vector(left.m_fX * right.m_fX, left.m_fY * right.m_fY,
                   left.m_fZ * right.m_fZ);
+}
+
+// PC 0x005C0C00
+Vector cross(const Vector& vFirst, const Vector& vSecond)
+{
+    return Vector(vFirst.m_fY * vSecond.m_fZ - vFirst.m_fZ * vSecond.m_fY,
+                  vFirst.m_fZ * vSecond.m_fX - vFirst.m_fX * vSecond.m_fZ,
+                  vFirst.m_fX * vSecond.m_fY - vFirst.m_fY * vSecond.m_fX);
 }
 
 // PC 0x005C0C40
@@ -401,13 +401,6 @@ Vector segmentproject(const Vector& vStart, const Vector& vEnd,
         fProjection = 0.0f;
     }
     return vStart + w * fProjection;
-}
-
-// PC 0x005C2930
-int equal(const Vector& vFirst, const Vector& vSecond)
-{
-    return vFirst.m_fX == vSecond.m_fX && vFirst.m_fY == vSecond.m_fY &&
-           vFirst.m_fZ == vSecond.m_fZ;
 }
 
 // PC 0x005C0F80
@@ -951,6 +944,17 @@ int BoxIntersect(Vector const& vStart, Vector const& vEnd,
 
     return 0;
 }
+
+// PC 0x005C55C0
+int CapsuleBoxIntersect(const Vector& vStart, const Vector& vEnd,
+                        const Vector& vDirection, float fRadius,
+                        const Vector& vMinimum, const Vector& vMaximum)
+{
+    float fBoxRadius = fastmag(vMaximum - vMinimum) * 0.5f;
+    Vector vCenter = (vMinimum + vMaximum) / 2.0f;
+    return CapsuleSphereIntersect(vStart, vEnd, vDirection, fRadius, vCenter, fBoxRadius) != 0;
+}
+
 // PC 0x005C2690
 int CapsuleSphereIntersect(const Vector& vStart, const Vector& vEnd,
                            const Vector& vDirection, float fRadius,
@@ -981,16 +985,6 @@ int CapsuleSphereIntersect(const Vector& vStart, const Vector& vEnd,
     return 1;
 }
 
-// PC 0x005C55C0
-int CapsuleBoxIntersect(const Vector& vStart, const Vector& vEnd,
-                        const Vector& vDirection, float fRadius,
-                        const Vector& vMinimum, const Vector& vMaximum)
-{
-    float fBoxRadius = fastmag(vMaximum - vMinimum) * 0.5f;
-    Vector vCenter = (vMinimum + vMaximum) / 2.0f;
-    return CapsuleSphereIntersect(vStart, vEnd, vDirection, fRadius, vCenter, fBoxRadius) != 0;
-}
-
 // PC 0x005C2800
 int SphereIntersect(const Vector& vStart, const Vector& vEnd,
                     const Vector& vCenter, float fRadius)
@@ -1011,6 +1005,13 @@ int SphereIntersect(const Vector& vStart, const Vector& vEnd,
         return 1;
     }
     return 0;
+}
+
+// PC 0x005C2930
+int equal(const Vector& vFirst, const Vector& vSecond)
+{
+    return vFirst.m_fX == vSecond.m_fX && vFirst.m_fY == vSecond.m_fY &&
+           vFirst.m_fZ == vSecond.m_fZ;
 }
 
 // PC 0x005C2970

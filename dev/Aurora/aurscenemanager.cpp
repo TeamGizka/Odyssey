@@ -36,6 +36,16 @@ int PartOutside(PartTriMesh* pTriMesh, List<Plane>& lstPlanes);
 #define AUR_SORTED_BUCKET_PARTICLES 3
 extern const int g_nRenderAABBs = 0;
 
+// PC 0x00614A40
+RoomSceneManager::RoomSceneManager()
+{
+    m_pScene = NULL;
+    m_pLocalNode = NULL;
+    m_nLocalNodeFrames = -1;
+    m_plstRooms = &cm_lstRoomsEmpty;
+    m_bNodeCullingEnabled = true;
+}
+
 // PC 0x00614B50
 void RoomSceneManager::ClearAll()
 {
@@ -72,16 +82,6 @@ void RoomSceneManager::ClearAll()
     m_pScene = NULL;
     g_qbones.SetSize(0);
     g_tbones.SetSize(0);
-}
-
-// PC 0x00614A40
-RoomSceneManager::RoomSceneManager()
-{
-    m_pScene = NULL;
-    m_pLocalNode = NULL;
-    m_nLocalNodeFrames = -1;
-    m_plstRooms = &cm_lstRoomsEmpty;
-    m_bNodeCullingEnabled = true;
 }
 
 // PC 0x00616650
@@ -184,14 +184,6 @@ void RoomSceneManager::RemoveStaticPart(Part* pPart)
 void AurForceLoadedRoomsUpdate()
 {
     nForceVGUpdate = 1;
-}
-
-static void AurProcessActiveBins()
-{
-    for (int i = 0; i < g_binbucket.GetSize(); i++)
-    {
-        g_binbucket[i]->BuildGrassPolys();
-    }
 }
 
 // PC 0x00614980
@@ -349,6 +341,14 @@ void RoomSceneManager::SetupLocalParts(List<Plane>& lstPlanes)
     SetupLocalDynamicParts(lstPlanes);
 }
 
+static void AurProcessActiveBins()
+{
+    for (int i = 0; i < g_binbucket.GetSize(); i++)
+    {
+        g_binbucket[i]->BuildGrassPolys();
+    }
+}
+
 // PC 0x00617070
 void RoomSceneManager::SetupLocalStaticParts(List<Plane>& lstPlanes)
 {
@@ -488,6 +488,24 @@ void RoomSceneManager::GetAllLights(List<PartLight*>& lstLights)
     }
 }
 
+// PC 0x00615B50
+void RoomSceneManager::GetAllCloths(List<PartCloth*>& lstCloths)
+{
+    lstCloths.m_nCount = 0;
+    for (int i = 0; i < m_plstRooms->m_nCount; i++)
+    {
+        CAurRoom* pRoom = (*m_plstRooms)[i];
+        for (int j = 0; j < pRoom->m_lstCloths.m_nCount; j++)
+        {
+            lstCloths.Add(pRoom->m_lstCloths[j]);
+        }
+    }
+    for (int j = 0; j < m_lstDynamicCloths.m_nCount; j++)
+    {
+        lstCloths.Add(m_lstDynamicCloths[j]);
+    }
+}
+
 // PC 0x00615550
 void RoomSceneManager::RemoveSpecialDynamicPart(Part* pPart)
 {
@@ -514,24 +532,6 @@ void RoomSceneManager::RemoveSpecialDynamicPart(Part* pPart)
     for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
     {
         RemoveSpecialDynamicPart(pPart->m_lstChildren[i]);
-    }
-}
-
-// PC 0x00615B50
-void RoomSceneManager::GetAllCloths(List<PartCloth*>& lstCloths)
-{
-    lstCloths.m_nCount = 0;
-    for (int i = 0; i < m_plstRooms->m_nCount; i++)
-    {
-        CAurRoom* pRoom = (*m_plstRooms)[i];
-        for (int j = 0; j < pRoom->m_lstCloths.m_nCount; j++)
-        {
-            lstCloths.Add(pRoom->m_lstCloths[j]);
-        }
-    }
-    for (int j = 0; j < m_lstDynamicCloths.m_nCount; j++)
-    {
-        lstCloths.Add(m_lstDynamicCloths[j]);
     }
 }
 

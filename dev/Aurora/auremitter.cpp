@@ -610,6 +610,192 @@ void PartEmitter::Initialize()
     m_vLastOrigin = m_vOrigin;
     m_qLastOrientation = m_qOrientation;
 }
+
+// PC 0x00630880
+void PartEmitter::moveParticleInherit(Particle* pParticle)
+{
+    Quaternion qRotation = m_qOrientation * -m_qLastOrientation;
+    pParticle->m_vOrigin = qRotation * (pParticle->m_vOrigin - m_vLastOrigin) + m_vOrigin;
+    pParticle->m_vPosition = qRotation * (pParticle->m_vPosition - m_vLastOrigin) + m_vOrigin;
+    pParticle->m_vVelocity = qRotation * pParticle->m_vVelocity;
+}
+// PC 0x00630DA0
+void PartEmitter::moveParticleInheritPart(Particle* pParticle)
+{
+    Vector vOffset = m_vInheritPosition - m_vLastInheritPosition;
+    pParticle->m_vPosition += vOffset;
+    pParticle->m_vOrigin += vOffset;
+}
+int windignoresdelta = 0;
+// PC 0x00630E10
+void PartEmitter::moveParticleWind(Particle* pParticle, int& nCounter, Vector& vWind, float fTimeStep, bool& bChanged)
+{
+    nCounter += 10;
+    if (nCounter / m_lstActive.m_nCount != 0)
+    {
+        vWind = currentscene->GetWindVector(pParticle->m_vPosition, fTimeStep);
+        nCounter -= m_lstActive.m_nCount;
+    }
+    if (!windignoresdelta)
+    {
+        vWind *= fTimeStep;
+    }
+    pParticle->m_vPosition += vWind;
+}
+
+// PC 0x00635390
+void PartEmitter::moveParticleBounce(Particle* pParticle, const Vector& vStart, float fTimeStep, bool& bHidden)
+{
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    Vector vHit;
+    m_pHitInfo->ClearOutput();
+    m_pHitInfo->m_lIgnoreObjects.m_nCount = 0;
+    m_pHitInfo->ClearMaterialRequirements();
+    m_pHitInfo->SetMaterialRequirement(AURORA_FACE_MATERIAL_CAMERA, false);
+    if (pNode->m_sChunkName[0] != 0)
+    {
+        Gob* pGob = static_cast<ChunkyParticle*>(pParticle)->m_pGob;
+        if (pGob != 0)
+        {
+            m_pHitInfo->m_lIgnoreObjects.Add(pGob);
+        }
+    }
+
+    if (currentscene->HitCheck(vStart, pParticle->m_vPosition, &vHit, m_pHitInfo))
+    {
+        float fDistance = magnitude(pParticle->m_vPosition - vStart);
+        float fHitDistance = magnitude(vHit - vStart);
+        if (fDistance > 0.0f && fTimeStep > 0.0f)
+        {
+            float fFraction = fHitDistance / fDistance;
+            Vector vVelocity = (pParticle->m_vPosition - vStart) / fTimeStep;
+            pParticle->m_vVelocity = (pParticle->m_vVelocity - vVelocity) * fFraction + vVelocity;
+        }
+        pParticle->m_vPosition = vHit;
+        bool bSettle = true;
+        if (m_fBounceCoefficient != 0.0f)
+        {
+            Vector vNormal = (m_pHitInfo->m_vOutputNormal * pParticle->m_vVelocity) * m_pHitInfo->m_vOutputNormal;
+            Vector vBounce = vNormal * -m_fBounceCoefficient;
+            Vector vTangent = pParticle->m_vVelocity - vNormal;
+            pParticle->m_vVelocity = vTangent * EMITTER_BOUNCE_FRICTION + vBounce;
+            bSettle = pParticle->m_vVelocity * pParticle->m_vVelocity < EMITTER_SETTLED_SPEED_SQUARED;
+        }
+        if (bSettle)
+        {
+            pParticle->m_bSettled = 1;
+            pParticle->m_vVelocity = Vector(0.0f, 0.0f, 0.0f);
+            pParticle->m_qOrientation = RotationArc(Vector(0.0f, 0.0f, 1.0f), m_pHitInfo->m_vOutputNormal);
+            pParticle->m_vHeading = m_pHitInfo->m_vOutputNormal;
+            pParticle->m_vPosition += m_pHitInfo->m_vOutputNormal * EMITTER_SETTLED_OFFSET;
+            if (!AurGetFaceMaterialFlag(m_pHitInfo->m_nOutputMaterial, AURORA_FACE_MATERIAL_WALKABLE))
+            {
+                bHidden = true;
+            }
+        }
+    }
+}
+// PC 0x00635810
+void PartEmitter::AddDeadParticle(Particle* pParticle)
+{
+    if (pParticle == 0)
+        return;
+
+    if (pParticle->AsChunkyParticle())
+        cm_lstToBeDeletedParticles.Add(pParticle);
+    else
+        cm_lstDeadParticles.Add(pParticle);
+
+    int nMaxDead = EMITTER_DEAD_PARTICLES_PER_EMITTER * totalemitters;
+    if (nMaxDead < EMITTER_MIN_DEAD_PARTICLES)
+        nMaxDead = EMITTER_MIN_DEAD_PARTICLES;
+    else if (nMaxDead > EMITTER_MAX_DEAD_PARTICLES)
+        nMaxDead = EMITTER_MAX_DEAD_PARTICLES;
+
+    if (nMaxDead < cm_lstDeadParticles.m_nCount)
+    {
+        for (int i = nMaxDead; i < cm_lstDeadParticles.m_nCount; i++)
+            delete cm_lstDeadParticles[i];
+        cm_lstDeadParticles.m_nCount = nMaxDead;
+    }
+
+    if (cm_lstDeadParticles.m_nAllocated >= EMITTER_DEAD_POOL_SHRINK_SIZE &&
+        cm_lstDeadParticles.m_nAllocated >= 4 * cm_lstDeadParticles.m_nCount)
+    {
+        int nAllocated = 2 * cm_lstDeadParticles.m_nCount;
+        if (nAllocated < 0)
+            nAllocated = 0;
+        if (cm_lstDeadParticles.m_nCount > nAllocated)
+            cm_lstDeadParticles.m_nCount = nAllocated;
+        cm_lstDeadParticles.allocate(nAllocated);
+    }
+}
+
+// PC 0x00635950
+void PartEmitter::CleanDeadParticles()
+{
+    int i;
+    for (i = 0; i < cm_lstDeadParticles.m_nCount; i++)
+        delete cm_lstDeadParticles[i];
+    cm_lstDeadParticles.allocate(0);
+    cm_lstDeadParticles.m_nCount = 0;
+    for (i = 0; i < cm_lstToBeDeletedParticles.m_nCount; i++)
+        delete cm_lstToBeDeletedParticles[i];
+    cm_lstToBeDeletedParticles.allocate(0);
+    cm_lstToBeDeletedParticles.m_nCount = 0;
+}
+
+// PC 0x0063CC20
+void PartEmitter::RenderFunc()
+{
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    if (pNode->m_EmitterFlags.m_bPointToPoint && m_pTarget == 0)
+    {
+        return;
+    }
+
+    if (pNode->m_sChunkName[0] != 0)
+    {
+        for (int i = 0; i < m_lstActive.m_nCount; i++)
+        {
+            ChunkyParticle* pParticle = static_cast<ChunkyParticle*>(m_lstActive[i]);
+            if (pParticle->m_pGob != 0)
+            {
+                pParticle->m_pGob->SetPosition(pParticle->m_vPosition);
+                if (m_fParticleRotation != 0.0f && pParticle->m_bSettled == 0)
+                {
+                    pParticle->m_pGob->SetOrientation(Quaternion(pParticle->m_vHeading, pParticle->m_fRotation) *
+                                                      pParticle->m_qOrientation);
+                }
+            }
+        }
+    }
+    else if (m_nRenderMode == Linked)
+    {
+        LightningEmitter* pLightning = AsLightningEmitter();
+        if (pLightning != 0)
+        {
+            if (m_pTarget == 0)
+            {
+                return;
+            }
+            for (int i = 0; i < pLightning->m_nBranches; i++)
+            {
+                pLightning->m_lstBranches[i]->RenderLinked();
+            }
+        }
+        RenderLinked();
+    }
+    else if (m_nRenderMode == MotionBlurred)
+    {
+        RenderMotionBlurred();
+    }
+    else
+    {
+        RenderStandard();
+    }
+}
+
 // PC 0x0063A860
 void PartEmitter::RenderStandard()
 {
@@ -1062,37 +1248,6 @@ void PartEmitter::RenderMotionBlurred()
     }
 }
 
-// PC 0x00630880
-void PartEmitter::moveParticleInherit(Particle* pParticle)
-{
-    Quaternion qRotation = m_qOrientation * -m_qLastOrientation;
-    pParticle->m_vOrigin = qRotation * (pParticle->m_vOrigin - m_vLastOrigin) + m_vOrigin;
-    pParticle->m_vPosition = qRotation * (pParticle->m_vPosition - m_vLastOrigin) + m_vOrigin;
-    pParticle->m_vVelocity = qRotation * pParticle->m_vVelocity;
-}
-// PC 0x00630DA0
-void PartEmitter::moveParticleInheritPart(Particle* pParticle)
-{
-    Vector vOffset = m_vInheritPosition - m_vLastInheritPosition;
-    pParticle->m_vPosition += vOffset;
-    pParticle->m_vOrigin += vOffset;
-}
-int windignoresdelta = 0;
-// PC 0x00630E10
-void PartEmitter::moveParticleWind(Particle* pParticle, int& nCounter, Vector& vWind, float fTimeStep, bool& bChanged)
-{
-    nCounter += 10;
-    if (nCounter / m_lstActive.m_nCount != 0)
-    {
-        vWind = currentscene->GetWindVector(pParticle->m_vPosition, fTimeStep);
-        nCounter -= m_lstActive.m_nCount;
-    }
-    if (!windignoresdelta)
-    {
-        vWind *= fTimeStep;
-    }
-    pParticle->m_vPosition += vWind;
-}
 // PC 0x00630ED0
 int PartEmitter::GetNextParticleFrame(int nFrame)
 {
@@ -1355,94 +1510,6 @@ void PartEmitter::GetParticleAxes(Vector& vXAxis, Vector& vYAxis, const Particle
     }
 }
 
-// PC 0x00635390
-void PartEmitter::moveParticleBounce(Particle* pParticle, const Vector& vStart, float fTimeStep, bool& bHidden)
-{
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
-    Vector vHit;
-    m_pHitInfo->ClearOutput();
-    m_pHitInfo->m_lIgnoreObjects.m_nCount = 0;
-    m_pHitInfo->ClearMaterialRequirements();
-    m_pHitInfo->SetMaterialRequirement(AURORA_FACE_MATERIAL_CAMERA, false);
-    if (pNode->m_sChunkName[0] != 0)
-    {
-        Gob* pGob = static_cast<ChunkyParticle*>(pParticle)->m_pGob;
-        if (pGob != 0)
-        {
-            m_pHitInfo->m_lIgnoreObjects.Add(pGob);
-        }
-    }
-
-    if (currentscene->HitCheck(vStart, pParticle->m_vPosition, &vHit, m_pHitInfo))
-    {
-        float fDistance = magnitude(pParticle->m_vPosition - vStart);
-        float fHitDistance = magnitude(vHit - vStart);
-        if (fDistance > 0.0f && fTimeStep > 0.0f)
-        {
-            float fFraction = fHitDistance / fDistance;
-            Vector vVelocity = (pParticle->m_vPosition - vStart) / fTimeStep;
-            pParticle->m_vVelocity = (pParticle->m_vVelocity - vVelocity) * fFraction + vVelocity;
-        }
-        pParticle->m_vPosition = vHit;
-        bool bSettle = true;
-        if (m_fBounceCoefficient != 0.0f)
-        {
-            Vector vNormal = (m_pHitInfo->m_vOutputNormal * pParticle->m_vVelocity) * m_pHitInfo->m_vOutputNormal;
-            Vector vBounce = vNormal * -m_fBounceCoefficient;
-            Vector vTangent = pParticle->m_vVelocity - vNormal;
-            pParticle->m_vVelocity = vTangent * EMITTER_BOUNCE_FRICTION + vBounce;
-            bSettle = pParticle->m_vVelocity * pParticle->m_vVelocity < EMITTER_SETTLED_SPEED_SQUARED;
-        }
-        if (bSettle)
-        {
-            pParticle->m_bSettled = 1;
-            pParticle->m_vVelocity = Vector(0.0f, 0.0f, 0.0f);
-            pParticle->m_qOrientation = RotationArc(Vector(0.0f, 0.0f, 1.0f), m_pHitInfo->m_vOutputNormal);
-            pParticle->m_vHeading = m_pHitInfo->m_vOutputNormal;
-            pParticle->m_vPosition += m_pHitInfo->m_vOutputNormal * EMITTER_SETTLED_OFFSET;
-            if (!AurGetFaceMaterialFlag(m_pHitInfo->m_nOutputMaterial, AURORA_FACE_MATERIAL_WALKABLE))
-            {
-                bHidden = true;
-            }
-        }
-    }
-}
-// PC 0x00635810
-void PartEmitter::AddDeadParticle(Particle* pParticle)
-{
-    if (pParticle == 0)
-        return;
-
-    if (pParticle->AsChunkyParticle())
-        cm_lstToBeDeletedParticles.Add(pParticle);
-    else
-        cm_lstDeadParticles.Add(pParticle);
-
-    int nMaxDead = EMITTER_DEAD_PARTICLES_PER_EMITTER * totalemitters;
-    if (nMaxDead < EMITTER_MIN_DEAD_PARTICLES)
-        nMaxDead = EMITTER_MIN_DEAD_PARTICLES;
-    else if (nMaxDead > EMITTER_MAX_DEAD_PARTICLES)
-        nMaxDead = EMITTER_MAX_DEAD_PARTICLES;
-
-    if (nMaxDead < cm_lstDeadParticles.m_nCount)
-    {
-        for (int i = nMaxDead; i < cm_lstDeadParticles.m_nCount; i++)
-            delete cm_lstDeadParticles[i];
-        cm_lstDeadParticles.m_nCount = nMaxDead;
-    }
-
-    if (cm_lstDeadParticles.m_nAllocated >= EMITTER_DEAD_POOL_SHRINK_SIZE &&
-        cm_lstDeadParticles.m_nAllocated >= 4 * cm_lstDeadParticles.m_nCount)
-    {
-        int nAllocated = 2 * cm_lstDeadParticles.m_nCount;
-        if (nAllocated < 0)
-            nAllocated = 0;
-        if (cm_lstDeadParticles.m_nCount > nAllocated)
-            cm_lstDeadParticles.m_nCount = nAllocated;
-        cm_lstDeadParticles.allocate(nAllocated);
-    }
-}
-
 // PC 0x006319A0
 float PartEmitter::GetLinkedParticleAxes(Vector& vXAxis, Vector& vYAxis, const Vector& vPosition, const Vector& vNext,
                                          const Vector& vCameraX, const Vector& vCameraY, const Vector& vCameraZ, float fNearClip,
@@ -1543,71 +1610,6 @@ float PartEmitter::GetMotionBlurredParticleAxes(Vector& vXAxis, Vector& vYAxis, 
         vXAxis = vCameraX;
     }
     return fLength;
-}
-
-// PC 0x00635950
-void PartEmitter::CleanDeadParticles()
-{
-    int i;
-    for (i = 0; i < cm_lstDeadParticles.m_nCount; i++)
-        delete cm_lstDeadParticles[i];
-    cm_lstDeadParticles.allocate(0);
-    cm_lstDeadParticles.m_nCount = 0;
-    for (i = 0; i < cm_lstToBeDeletedParticles.m_nCount; i++)
-        delete cm_lstToBeDeletedParticles[i];
-    cm_lstToBeDeletedParticles.allocate(0);
-    cm_lstToBeDeletedParticles.m_nCount = 0;
-}
-
-// PC 0x0063CC20
-void PartEmitter::RenderFunc()
-{
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
-    if (pNode->m_EmitterFlags.m_bPointToPoint && m_pTarget == 0)
-    {
-        return;
-    }
-
-    if (pNode->m_sChunkName[0] != 0)
-    {
-        for (int i = 0; i < m_lstActive.m_nCount; i++)
-        {
-            ChunkyParticle* pParticle = static_cast<ChunkyParticle*>(m_lstActive[i]);
-            if (pParticle->m_pGob != 0)
-            {
-                pParticle->m_pGob->SetPosition(pParticle->m_vPosition);
-                if (m_fParticleRotation != 0.0f && pParticle->m_bSettled == 0)
-                {
-                    pParticle->m_pGob->SetOrientation(Quaternion(pParticle->m_vHeading, pParticle->m_fRotation) *
-                                                      pParticle->m_qOrientation);
-                }
-            }
-        }
-    }
-    else if (m_nRenderMode == Linked)
-    {
-        LightningEmitter* pLightning = AsLightningEmitter();
-        if (pLightning != 0)
-        {
-            if (m_pTarget == 0)
-            {
-                return;
-            }
-            for (int i = 0; i < pLightning->m_nBranches; i++)
-            {
-                pLightning->m_lstBranches[i]->RenderLinked();
-            }
-        }
-        RenderLinked();
-    }
-    else if (m_nRenderMode == MotionBlurred)
-    {
-        RenderMotionBlurred();
-    }
-    else
-    {
-        RenderStandard();
-    }
 }
 
 // PC 0x00632260

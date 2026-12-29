@@ -161,46 +161,6 @@ MaxFace_PostProcess& MaxFace_PostProcess::operator=(const MaxFace_PostProcess& o
     return *this;
 }
 
-// PC 0x005B2730
-Part* MdlNodeLight::InternalCreateInstance()
-{
-    Part* pPart = new PartLight(this);
-    pPart->ResetDefaultValues();
-    return pPart;
-}
-
-// PC 0x005B27A0
-Part* MdlNodeCamera::InternalCreateInstance()
-{
-    Part* pPart = new PartCamera(this);
-    pPart->ResetDefaultValues();
-    return pPart;
-}
-
-// PC 0x005B27E0
-Part* MdlNodeGob::InternalCreateInstance()
-{
-    Part* pPart = new PartGob(this);
-    pPart->ResetDefaultValues();
-    return pPart;
-}
-
-// PC 0x005B2820
-Part* MdlNodeReference::InternalCreateInstance()
-{
-    Part* pPart = new PartReference(this);
-    pPart->ResetDefaultValues();
-    return pPart;
-}
-
-// PC 0x005B2940
-Part* MdlNodeCloth::InternalCreateInstance()
-{
-    Part* pPart = new PartCloth(this);
-    pPart->ResetDefaultValues();
-    return pPart;
-}
-
 // PC 0x0059CEE0
 void MaxFace_PostProcess::SetTexIndices(int nChannel, const int* pIndices)
 {
@@ -221,14 +181,6 @@ void MaxFace_PostProcess::SetTexIndices(int nChannel, const int* pIndices)
         break;
     }
     memcpy(pTexIndices, pIndices, 3 * sizeof(int));
-}
-
-// PC 0x005B3460
-Part* MdlNodeDanglyBone::InternalCreateInstance()
-{
-    Part* pPart = new PartDanglyBone(this);
-    pPart->ResetDefaultValues();
-    return pPart;
 }
 
 // PC 0x0059CF20
@@ -300,6 +252,12 @@ void MaxTreeParseField(void* pTree, char* szField)
     ((MaxTree*)pTree)->InternalParseField(szField);
 }
 
+// PC 0x0059CFD0
+void* MaxTree::operator new(size_t nSize)
+{
+    return ::operator new(nSize);
+}
+
 // PC 0x005B36F0
 MaxTree::MaxTree(char* sName)
 {
@@ -312,12 +270,6 @@ MaxTree::MaxTree(char* sName)
     m_lFreeNodes.SetSize(0);
     m_pfnDestructor = MaxTreeDestructor;
     m_pfnParseField = MaxTreeParseField;
-}
-
-// PC 0x0059CFD0
-void* MaxTree::operator new(size_t nSize)
-{
-    return ::operator new(nSize);
 }
 
 // PC 0x005A2660
@@ -335,179 +287,6 @@ void MaxTree::ResetFreeLists()
 {
     m_lFreeNodes.SetSize(0);
     m_lFreeTokens.SetSize(0);
-}
-
-// PC 0x005A2720
-Model* MaxTree::AsModel()
-{
-    return (m_nType & TYPE_MASK) == MAXTREE_MODEL_ID ? (Model*)this : 0;
-}
-
-// PC 0x0059D2B0
-bool MdlNode::IsMdlNodeLight()
-{
-    return (m_nNodeType & MDLNODE_LIGHT_ID) == MDLNODE_LIGHT_ID;
-}
-
-// PC 0x0059D130
-MdlNodeLight* MdlNode::AsMdlNodeLight()
-{
-    if ((m_nNodeType & MDLNODE_LIGHT_ID) == MDLNODE_LIGHT_ID)
-        return (MdlNodeLight*)this;
-    else
-        return 0;
-}
-
-// PC 0x0059D270
-bool MdlNode::IsMdlNodeCamera()
-{
-    return (m_nNodeType & MDLNODE_CAMERA_ID) == MDLNODE_CAMERA_ID;
-}
-
-// PC 0x0059D0D0
-MdlNodeCamera* MdlNode::AsMdlNodeCamera()
-{
-    if ((m_nNodeType & MDLNODE_CAMERA_ID) == MDLNODE_CAMERA_ID)
-        return (MdlNodeCamera*)this;
-    else
-        return 0;
-}
-
-// PC 0x0059D2A0
-bool MdlNode::IsMdlNodeEmitter()
-{
-    return (m_nNodeType & MDLNODE_EMITTER_ID) == MDLNODE_EMITTER_ID;
-}
-
-// PC 0x0059D120
-MdlNodeEmitter* MdlNode::AsMdlNodeEmitter()
-{
-    if ((m_nNodeType & MDLNODE_EMITTER_ID) == MDLNODE_EMITTER_ID)
-        return (MdlNodeEmitter*)this;
-    else
-        return 0;
-}
-
-// PC 0x0059D2C0
-bool MdlNode::IsMdlNodeReference()
-{
-    return (m_nNodeType & MDLNODE_REFERENCE_ID) == MDLNODE_REFERENCE_ID;
-}
-
-// PC 0x0059D140
-MdlNodeReference* MdlNode::AsMdlNodeReference()
-{
-    if ((m_nNodeType & MDLNODE_REFERENCE_ID) == MDLNODE_REFERENCE_ID)
-        return (MdlNodeReference*)this;
-    else
-        return 0;
-}
-
-// PC 0x0059D010
-MdlNodeAABB* MdlNode::AsMdlNodeAABB()
-{
-    if ((m_nNodeType & MDLNODE_AABB_ID) == MDLNODE_AABB_ID)
-        return (MdlNodeAABB*)this;
-    else
-        return 0;
-}
-
-// PC 0x0059D2D0
-bool MdlNode::IsMdlNodeSkin()
-{
-    return (m_nNodeType & MDLNODE_SKIN_ID) == MDLNODE_SKIN_ID;
-}
-
-// PC 0x0059D150
-MdlNodeSkin* MdlNode::AsMdlNodeSkin()
-{
-    if ((m_nNodeType & MDLNODE_SKIN_ID) == MDLNODE_SKIN_ID)
-        return (MdlNodeSkin*)this;
-    else
-        return 0;
-}
-
-// PC 0x005B1FE0
-MdlNodeSkin::~MdlNodeSkin()
-{
-    if (m_nNodeType)
-    {
-        DestructorDispatch();
-    }
-    m_nNodeType = 0;
-    if (m_pnBoneMap != 0)
-    {
-        delete[] m_pnBoneMap;
-        m_pnBoneMap = 0;
-    }
-    m_lstTBoneRefInv.SetSize(0);
-    m_lstQBoneRefInv.SetSize(0);
-}
-
-// PC 0x0059D2E0
-bool MdlNode::IsMdlNodeWeaponTrail()
-{
-    return (m_nNodeType & MDLNODE_WEAPONTRAIL_ID) == MDLNODE_WEAPONTRAIL_ID;
-}
-
-// PC 0x0059D100
-MdlNodeWeaponTrail* MdlNode::AsMdlNodeWeaponTrail()
-{
-    if ((m_nNodeType & MDLNODE_WEAPONTRAIL_ID) == MDLNODE_WEAPONTRAIL_ID)
-        return (MdlNodeWeaponTrail*)this;
-    else
-        return 0;
-}
-
-// PC 0x0059D300
-bool MdlNode::IsMdlNodeTriMesh()
-{
-    return (m_nNodeType & MDLNODE_TRIMESH_ID) == MDLNODE_TRIMESH_ID;
-}
-
-// PC 0x0059D160
-MdlNodeTriMesh* MdlNode::AsMdlNodeTriMesh()
-{
-    if ((m_nNodeType & MDLNODE_TRIMESH_ID) == MDLNODE_TRIMESH_ID)
-        return (MdlNodeTriMesh*)this;
-    else
-        return 0;
-}
-
-// PC 0x0059D1B0
-bool MdlNode::IsMdlNodeGob()
-{
-    return (m_nNodeType & MDLNODE_GOB_ID) == MDLNODE_GOB_ID;
-}
-
-// PC 0x0059D030
-MdlNodeGob* MdlNode::AsMdlNodeGob()
-{
-    if ((m_nNodeType & MDLNODE_GOB_ID) == MDLNODE_GOB_ID)
-        return (MdlNodeGob*)this;
-    else
-        return 0;
-}
-
-// PC 0x0059D1F0
-bool MdlNode::IsMdlNodeCollisionSphere()
-{
-    return (m_nNodeType & MDLNODE_COLLISIONSPHERE_ID) == MDLNODE_COLLISIONSPHERE_ID;
-}
-
-// PC 0x0059D070
-MdlNodeCollisionSphere* MdlNode::AsMdlNodeCollisionSphere()
-{
-    if ((m_nNodeType & MDLNODE_COLLISIONSPHERE_ID) == MDLNODE_COLLISIONSPHERE_ID)
-        return (MdlNodeCollisionSphere*)this;
-    else
-        return 0;
-}
-
-// PC 0x0059D210
-bool MdlNode::IsMdlNodeCollisionCapsule()
-{
-    return (m_nNodeType & MDLNODE_COLLISIONCAPSULE_ID) == MDLNODE_COLLISIONCAPSULE_ID;
 }
 
 // PC 0x005B4F70
@@ -531,33 +310,33 @@ void MaxTree::operator delete(void* pMemory)
         MdlNode* pNode = pTree->m_pRootNode;
         if (pNode)
         {
-            if (pNode->AsMdlNodeLight())
+            if (pNode->IsMdlNodeLight())
                 delete pTree->m_pRootNode->AsMdlNodeLight();
-            else if (pNode->AsMdlNodeCamera())
+            else if (pNode->IsMdlNodeCamera())
                 delete pTree->m_pRootNode->AsMdlNodeCamera();
-            else if (pNode->AsMdlNodeEmitter())
+            else if (pNode->IsMdlNodeEmitter())
                 delete pTree->m_pRootNode->AsMdlNodeEmitter();
-            else if (pNode->AsMdlNodeReference())
+            else if (pNode->IsMdlNodeReference())
                 delete pTree->m_pRootNode->AsMdlNodeReference();
-            else if (pNode->AsMdlNodeAABB())
+            else if (pNode->IsMdlNodeAABB())
                 delete pTree->m_pRootNode->AsMdlNodeAABB();
-            else if (pNode->AsMdlNodeSkin())
+            else if (pNode->IsMdlNodeSkin())
                 delete pTree->m_pRootNode->AsMdlNodeSkin();
             else if (pNode->AsMdlNodeTrigger())
                 delete pTree->m_pRootNode->AsMdlNodeTrigger();
-            else if (pNode->AsMdlNodeWeaponTrail())
+            else if (pNode->IsMdlNodeWeaponTrail())
                 delete pTree->m_pRootNode->AsMdlNodeWeaponTrail();
-            else if (pNode->AsMdlNodeTriMesh())
+            else if (pNode->IsMdlNodeTriMesh())
                 delete pTree->m_pRootNode->AsMdlNodeTriMesh();
-            else if (pNode->AsMdlNodeGob())
+            else if (pNode->IsMdlNodeGob())
                 delete pTree->m_pRootNode->AsMdlNodeGob();
-            else if (pNode->AsMdlNodeCollisionSphere())
+            else if (pNode->IsMdlNodeCollisionSphere())
                 delete pTree->m_pRootNode->AsMdlNodeCollisionSphere();
-            else if (pNode->AsMdlNodeCollisionCapsule())
+            else if (pNode->IsMdlNodeCollisionCapsule())
                 delete pTree->m_pRootNode->AsMdlNodeCollisionCapsule();
-            else if (pNode->AsMdlNodeCollisionLozenge())
+            else if (pNode->IsMdlNodeCollisionLozenge())
                 delete pTree->m_pRootNode->AsMdlNodeCollisionLozenge();
-            else if (pNode->AsMdlNodeAnim())
+            else if (pNode->IsMdlNodeAnim())
                 delete pTree->m_pRootNode->AsMdlNodeAnim();
             else
                 delete pNode;
@@ -567,6 +346,56 @@ void MaxTree::operator delete(void* pMemory)
         else if (pTree->AsAnimation())
             ::delete pTree->AsAnimation();
     }
+}
+
+// PC 0x0059CFE0
+int MaxTree::GetType()
+{
+    return m_nType & TYPE_MASK;
+}
+
+// PC 0x0059D010
+MdlNodeAABB* MdlNode::AsMdlNodeAABB()
+{
+    if ((m_nNodeType & MDLNODE_AABB_ID) == MDLNODE_AABB_ID)
+        return (MdlNodeAABB*)this;
+    else
+        return 0;
+}
+
+// PC 0x005B1FE0
+MdlNodeSkin::~MdlNodeSkin()
+{
+    if (m_nNodeType)
+    {
+        DestructorDispatch();
+    }
+    m_nNodeType = 0;
+    if (m_pnBoneMap != 0)
+    {
+        delete[] m_pnBoneMap;
+        m_pnBoneMap = 0;
+    }
+    m_lstTBoneRefInv.SetSize(0);
+    m_lstQBoneRefInv.SetSize(0);
+}
+
+// PC 0x0059D030
+MdlNodeGob* MdlNode::AsMdlNodeGob()
+{
+    if ((m_nNodeType & MDLNODE_GOB_ID) == MDLNODE_GOB_ID)
+        return (MdlNodeGob*)this;
+    else
+        return 0;
+}
+
+// PC 0x0059D070
+MdlNodeCollisionSphere* MdlNode::AsMdlNodeCollisionSphere()
+{
+    if ((m_nNodeType & MDLNODE_COLLISIONSPHERE_ID) == MDLNODE_COLLISIONSPHERE_ID)
+        return (MdlNodeCollisionSphere*)this;
+    else
+        return 0;
 }
 
 // PC 0x005AB4E0
@@ -595,12 +424,6 @@ MdlNodeCollisionCapsule* MdlNode::AsMdlNodeCollisionCapsule()
         return 0;
 }
 
-// PC 0x0059D230
-bool MdlNode::IsMdlNodeCollisionLozenge()
-{
-    return (m_nNodeType & MDLNODE_COLLISIONLOZENGE_ID) == MDLNODE_COLLISIONLOZENGE_ID;
-}
-
 // PC 0x0059D0B0
 MdlNodeCollisionLozenge* MdlNode::AsMdlNodeCollisionLozenge()
 {
@@ -610,23 +433,30 @@ MdlNodeCollisionLozenge* MdlNode::AsMdlNodeCollisionLozenge()
         return 0;
 }
 
-// PC 0x0059D330
-bool MdlNode::IsMdlNodeAnim()
+// PC 0x0059D0D0
+MdlNodeCamera* MdlNode::AsMdlNodeCamera()
 {
-    return (m_nNodeType & MDLNODE_ANIM_ID) == MDLNODE_ANIM_ID;
-}
-
-// PC 0x0059D190
-MdlNodeAnim* MdlNode::AsMdlNodeAnim()
-{
-    if ((m_nNodeType & MDLNODE_ANIM_ID) == MDLNODE_ANIM_ID)
-        return (MdlNodeAnim*)this;
+    if ((m_nNodeType & MDLNODE_CAMERA_ID) == MDLNODE_CAMERA_ID)
+        return (MdlNodeCamera*)this;
     else
         return 0;
 }
 
 void ModelDestructor(void* pModel);
+
+// PC 0x005B6440
+void ModelDestructor(void* pModel)
+{
+    ((Model*)pModel)->InternalDestructor();
+}
+
 void ModelParseField(void* pModel, char* szField);
+
+// PC 0x0059CFF0
+void ModelParseField(void* pModel, char* szField)
+{
+    ((Model*)pModel)->InternalParseField(szField);
+}
 
 // PC 0x005B6450
 Model::Model(char* sName)
@@ -678,18 +508,6 @@ Model::~Model()
     }
 }
 
-// PC 0x005A2730
-Animation* MaxTree::AsAnimation()
-{
-    return (m_nType & TYPE_MASK) == MAXTREE_ANIMATION_ID ? (Animation*)this : 0;
-}
-
-// PC 0x0059CFE0
-int MaxTree::GetType()
-{
-    return m_nType & TYPE_MASK;
-}
-
 extern int animationfootprint;
 
 // PC 0x005B6330
@@ -721,17 +539,6 @@ void Model::InternalDestructor()
 
     if (m_pRootNode)
         m_pRootNode->DestructorDispatch();
-}
-// PC 0x005B6440
-void ModelDestructor(void* pModel)
-{
-    ((Model*)pModel)->InternalDestructor();
-}
-
-// PC 0x0059CFF0
-void ModelParseField(void* pModel, char* szField)
-{
-    ((Model*)pModel)->InternalParseField(szField);
 }
 
 // PC 0x005B5250
@@ -846,6 +653,60 @@ MdlNodeCloth* MdlNode::AsMdlNodeCloth()
         return 0;
 }
 
+// PC 0x0059D100
+MdlNodeWeaponTrail* MdlNode::AsMdlNodeWeaponTrail()
+{
+    if ((m_nNodeType & MDLNODE_WEAPONTRAIL_ID) == MDLNODE_WEAPONTRAIL_ID)
+        return (MdlNodeWeaponTrail*)this;
+    else
+        return 0;
+}
+
+// PC 0x0059D120
+MdlNodeEmitter* MdlNode::AsMdlNodeEmitter()
+{
+    if ((m_nNodeType & MDLNODE_EMITTER_ID) == MDLNODE_EMITTER_ID)
+        return (MdlNodeEmitter*)this;
+    else
+        return 0;
+}
+
+// PC 0x0059D130
+MdlNodeLight* MdlNode::AsMdlNodeLight()
+{
+    if ((m_nNodeType & MDLNODE_LIGHT_ID) == MDLNODE_LIGHT_ID)
+        return (MdlNodeLight*)this;
+    else
+        return 0;
+}
+
+// PC 0x0059D140
+MdlNodeReference* MdlNode::AsMdlNodeReference()
+{
+    if ((m_nNodeType & MDLNODE_REFERENCE_ID) == MDLNODE_REFERENCE_ID)
+        return (MdlNodeReference*)this;
+    else
+        return 0;
+}
+
+// PC 0x0059D150
+MdlNodeSkin* MdlNode::AsMdlNodeSkin()
+{
+    if ((m_nNodeType & MDLNODE_SKIN_ID) == MDLNODE_SKIN_ID)
+        return (MdlNodeSkin*)this;
+    else
+        return 0;
+}
+
+// PC 0x0059D160
+MdlNodeTriMesh* MdlNode::AsMdlNodeTriMesh()
+{
+    if ((m_nNodeType & MDLNODE_TRIMESH_ID) == MDLNODE_TRIMESH_ID)
+        return (MdlNodeTriMesh*)this;
+    else
+        return 0;
+}
+
 // PC 0x0059D170
 MdlNodeDanglyBone* MdlNode::AsMdlNodeDanglyBone()
 {
@@ -853,6 +714,21 @@ MdlNodeDanglyBone* MdlNode::AsMdlNodeDanglyBone()
         return (MdlNodeDanglyBone*)this;
     else
         return 0;
+}
+
+// PC 0x0059D190
+MdlNodeAnim* MdlNode::AsMdlNodeAnim()
+{
+    if ((m_nNodeType & MDLNODE_ANIM_ID) == MDLNODE_ANIM_ID)
+        return (MdlNodeAnim*)this;
+    else
+        return 0;
+}
+
+// PC 0x0059D1B0
+bool MdlNode::IsMdlNodeGob()
+{
+    return (m_nNodeType & MDLNODE_GOB_ID) == MDLNODE_GOB_ID;
 }
 
 // PC 0x005AB830
@@ -1086,16 +962,122 @@ Part* MdlNode::CreateInstanceDispatch()
     }
 }
 
+// PC 0x005B2730
+Part* MdlNodeLight::InternalCreateInstance()
+{
+    Part* pPart = new PartLight(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
+// PC 0x005B27A0
+Part* MdlNodeCamera::InternalCreateInstance()
+{
+    Part* pPart = new PartCamera(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
+// PC 0x005B27E0
+Part* MdlNodeGob::InternalCreateInstance()
+{
+    Part* pPart = new PartGob(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
+// PC 0x005B2820
+Part* MdlNodeReference::InternalCreateInstance()
+{
+    Part* pPart = new PartReference(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
+// PC 0x005B2940
+Part* MdlNodeCloth::InternalCreateInstance()
+{
+    Part* pPart = new PartCloth(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
 // PC 0x0059D1D0
 bool MdlNode::IsMdlNodeCollision()
 {
     return (m_nNodeType & MDLNODE_COLLISION_ID) == MDLNODE_COLLISION_ID;
 }
 
+// PC 0x0059D1F0
+bool MdlNode::IsMdlNodeCollisionSphere()
+{
+    return (m_nNodeType & MDLNODE_COLLISIONSPHERE_ID) == MDLNODE_COLLISIONSPHERE_ID;
+}
+
+// PC 0x0059D210
+bool MdlNode::IsMdlNodeCollisionCapsule()
+{
+    return (m_nNodeType & MDLNODE_COLLISIONCAPSULE_ID) == MDLNODE_COLLISIONCAPSULE_ID;
+}
+
+// PC 0x0059D230
+bool MdlNode::IsMdlNodeCollisionLozenge()
+{
+    return (m_nNodeType & MDLNODE_COLLISIONLOZENGE_ID) == MDLNODE_COLLISIONLOZENGE_ID;
+}
+
+// PC 0x0059D270
+bool MdlNode::IsMdlNodeCamera()
+{
+    return (m_nNodeType & MDLNODE_CAMERA_ID) == MDLNODE_CAMERA_ID;
+}
+
+// PC 0x0059D2A0
+bool MdlNode::IsMdlNodeEmitter()
+{
+    return (m_nNodeType & MDLNODE_EMITTER_ID) == MDLNODE_EMITTER_ID;
+}
+
+// PC 0x0059D2B0
+bool MdlNode::IsMdlNodeLight()
+{
+    return (m_nNodeType & MDLNODE_LIGHT_ID) == MDLNODE_LIGHT_ID;
+}
+
+// PC 0x0059D2C0
+bool MdlNode::IsMdlNodeReference()
+{
+    return (m_nNodeType & MDLNODE_REFERENCE_ID) == MDLNODE_REFERENCE_ID;
+}
+
+// PC 0x0059D2D0
+bool MdlNode::IsMdlNodeSkin()
+{
+    return (m_nNodeType & MDLNODE_SKIN_ID) == MDLNODE_SKIN_ID;
+}
+
+// PC 0x0059D2E0
+bool MdlNode::IsMdlNodeWeaponTrail()
+{
+    return (m_nNodeType & MDLNODE_WEAPONTRAIL_ID) == MDLNODE_WEAPONTRAIL_ID;
+}
+
+// PC 0x0059D300
+bool MdlNode::IsMdlNodeTriMesh()
+{
+    return (m_nNodeType & MDLNODE_TRIMESH_ID) == MDLNODE_TRIMESH_ID;
+}
+
 // PC 0x0059D310
 bool MdlNode::IsMdlNodeDanglyBone()
 {
     return (m_nNodeType & MDLNODE_DANGLYBONE_ID) == MDLNODE_DANGLYBONE_ID;
+}
+
+// PC 0x0059D330
+bool MdlNode::IsMdlNodeAnim()
+{
+    return (m_nNodeType & MDLNODE_ANIM_ID) == MDLNODE_ANIM_ID;
 }
 
 // PC 0x005A2C40
@@ -1144,6 +1126,12 @@ MdlNodeTriMesh::~MdlNodeTriMesh()
     g_pMaterialLibrary->Delete(m_pNodeMaterial);
 }
 
+// PC 0x005B1DD0
+PartCamera::PartCamera(MdlNode* pNode)
+    : Part(pNode)
+{
+}
+
 // PC 0x005A2C70
 void MdlNodeTriMesh::InternalDestructor()
 {
@@ -1155,16 +1143,6 @@ void MdlNodeTriMesh::InternalDestructor()
     g_pMaterialLibrary->Delete(m_pNodeMaterial);
     m_pNodeMaterial = 0;
     MdlNode::InternalDestructor();
-}
-
-// PC 0x005AE710
-static void findallclothparts(Part* pPart, List<PartCloth*>& lCloths)
-{
-    PartCloth* pCloth = pPart->AsPartCloth();
-    if (pCloth)
-        lCloths.Add(pCloth);
-    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
-        findallclothparts(pPart->m_lstChildren[i], lCloths);
 }
 
 // PC 0x0059D350
@@ -1413,6 +1391,19 @@ MdlNodeWeaponTrail::~MdlNodeWeaponTrail()
     m_nNodeType = 0;
 }
 
+// PC 0x005B1E30
+PartReference::PartReference(MdlNode* pNode)
+    : Part(pNode)
+{
+    m_pReferenceObject = 0;
+}
+
+// PC 0x005B1EB0
+PartReference::~PartReference()
+{
+    delete m_pReferenceObject;
+}
+
 // PC 0x005B4050
 Part* MdlNodeWeaponTrail::InternalCreateInstance()
 {
@@ -1460,6 +1451,17 @@ MdlNodeCloth::MdlNodeCloth(char* sName)
     m_fWindMultiplier = 1.0f;
 }
 
+// PC 0x005B2210
+MdlNodeCloth::~MdlNodeCloth()
+{
+    if (m_nNodeType)
+    {
+        DestructorDispatch();
+    }
+    m_nNodeType = 0;
+    delete[] m_pVertexPositions;
+}
+
 // PC 0x005A2D40
 void MdlNodeCloth::GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset)
 {
@@ -1487,16 +1489,6 @@ void MdlNodeCloth::GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset)
     }
 }
 
-// PC 0x005B2210
-MdlNodeCloth::~MdlNodeCloth()
-{
-    if (m_nNodeType)
-    {
-        DestructorDispatch();
-    }
-    m_nNodeType = 0;
-    delete[] m_pVertexPositions;
-}
 // PC 0x005B2350
 PartCloth::PartCloth(MdlNode* pNode)
     : PartTriMesh(pNode)
@@ -1577,12 +1569,6 @@ void PartCloth::MoveToWorldSpace(Vector& vPosition, Quaternion& qOrientation)
     }
 }
 
-// PC 0x005B1DD0
-PartCamera::PartCamera(MdlNode* pNode)
-    : Part(pNode)
-{
-}
-
 // PC 0x005B2650
 PartSkin::~PartSkin()
 {
@@ -1650,19 +1636,6 @@ void MdlNodeTriMesh_PostProcess::ConsolidateAsciiFaces()
 bool MdlNodeTriMesh_PostProcess::HasTexIndices(int nChannel) const
 {
     return (m_nTexIndexFlags & (1 << nChannel)) != 0;
-}
-
-// PC 0x005B1E30
-PartReference::PartReference(MdlNode* pNode)
-    : Part(pNode)
-{
-    m_pReferenceObject = 0;
-}
-
-// PC 0x005B1EB0
-PartReference::~PartReference()
-{
-    delete m_pReferenceObject;
 }
 
 // PC 0x0059DF30
@@ -1761,26 +1734,6 @@ void MdlNodeWeaponTrail::InternalDestructor()
     g_pMaterialLibrary->Delete(m_pNodeMaterial);
     m_pNodeMaterial = 0;
     MdlNode::InternalDestructor();
-}
-
-// PC 0x005AEE30
-static void findalltrimeshparts(Part* pPart, List<PartTriMesh*>& lParts)
-{
-    PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
-    if (pTriMesh)
-        lParts.Add(pTriMesh);
-    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
-        findalltrimeshparts(pPart->m_lstChildren[i], lParts);
-}
-
-// PC 0x005AEAA0
-static void findallcollisionparts(Part* pPart, List<PartCollision*>& lCollisions)
-{
-    PartCollision* pCollision = pPart->AsPartCollision();
-    if (pCollision)
-        lCollisions.Add(pCollision);
-    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
-        findallcollisionparts(pPart->m_lstChildren[i], lCollisions);
 }
 
 // PC 0x0059DED0
@@ -1882,6 +1835,14 @@ MdlNodeAnim::~MdlNodeAnim()
         DestructorDispatch();
     }
     m_nNodeType = 0;
+}
+
+// PC 0x005AC5C0
+Part* MdlNode::InternalCreateInstance()
+{
+    Part* pPart = new Part(this);
+    pPart->ResetDefaultValues();
+    return pPart;
 }
 
 // PC 0x0059DF50
@@ -2012,14 +1973,6 @@ Part* CreateInstanceTreeR(MdlNode* pNode)
         pPart->m_lstChildren[i] = CreateInstanceTreeR(pNode->m_lChildren[i]);
         pPart->m_lstChildren[i]->m_pParent = pPart;
     }
-    return pPart;
-}
-
-// PC 0x005AC5C0
-Part* MdlNode::InternalCreateInstance()
-{
-    Part* pPart = new Part(this);
-    pPart->ResetDefaultValues();
     return pPart;
 }
 
@@ -2406,16 +2359,6 @@ void MdlNodeCloth::InternalDestructor()
 void Gob::DisableAlwaysRender()
 {
     ClearObjectFlags(GOB_FLAG_ALWAYS_RENDER);
-}
-
-// PC 0x005B0DB0
-void MakeInlinePartList(Part* pPart, List<Part*>& lstParts)
-{
-    lstParts.Add(pPart);
-    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
-    {
-        MakeInlinePartList(pPart->m_lstChildren[i], lstParts);
-    }
 }
 
 // PC 0x0059EAF0
@@ -3582,50 +3525,6 @@ CAurPart* Part::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pIn
     return pHitPart;
 }
 
-// PC 0x005ADFB0
-static void findallmaterials(Part* pPart, List<CBaseMaterial*>& lMaterials)
-{
-    CBaseMaterial* pNodeMaterial = 0;
-    PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
-    if (pTriMesh)
-    {
-        CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial;
-        if (pTriMesh->m_pNode->IsMdlNodeTriMesh())
-            pNodeMaterial = ((MdlNodeTriMesh*)pTriMesh->m_pNode)->m_pNodeMaterial;
-        if (pMaterial)
-        {
-            lMaterials.AddUnique(pMaterial);
-        }
-        else if (pNodeMaterial)
-        {
-            pMaterial = new CBaseMaterial();
-            pMaterial->Copy(pNodeMaterial);
-            pTriMesh->m_pLocalMaterial = pMaterial;
-            pMaterial->m_nRefCount++;
-            lMaterials.AddUnique(pMaterial);
-        }
-    }
-    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
-        findallmaterials(pPart->m_lstChildren[i], lMaterials);
-}
-// PC 0x005AE3A0
-static void findalldanglybones(Part* pPart, List<PartDanglyBone*>& lDanglyBones, bool bAll)
-{
-    PartDanglyBone* pDanglyBone = pPart->AsPartDanglyBone();
-    if (pDanglyBone != 0)
-    {
-        if (bAll || pDanglyBone->m_pParent == 0 || pDanglyBone->m_pParent->AsPartDanglyBone() == 0)
-        {
-            lDanglyBones.Add(pDanglyBone);
-        }
-    }
-    for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
-    {
-        Part* pChild = pPart->m_lstChildren[i];
-        findalldanglybones(pChild, lDanglyBones, bAll);
-    }
-}
-
 // PC 0x0059F700
 void Gob::GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum)
 {
@@ -3935,6 +3834,50 @@ int Gob::ReplaceTexture(char* sOld, char* sNew)
     return ReplaceAllTextures(sNew);
 }
 
+// PC 0x005ADFB0
+static void findallmaterials(Part* pPart, List<CBaseMaterial*>& lMaterials)
+{
+    CBaseMaterial* pNodeMaterial = 0;
+    PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
+    if (pTriMesh)
+    {
+        CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial;
+        if (pTriMesh->m_pNode->IsMdlNodeTriMesh())
+            pNodeMaterial = ((MdlNodeTriMesh*)pTriMesh->m_pNode)->m_pNodeMaterial;
+        if (pMaterial)
+        {
+            lMaterials.AddUnique(pMaterial);
+        }
+        else if (pNodeMaterial)
+        {
+            pMaterial = new CBaseMaterial();
+            pMaterial->Copy(pNodeMaterial);
+            pTriMesh->m_pLocalMaterial = pMaterial;
+            pMaterial->m_nRefCount++;
+            lMaterials.AddUnique(pMaterial);
+        }
+    }
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        findallmaterials(pPart->m_lstChildren[i], lMaterials);
+}
+// PC 0x005AE3A0
+static void findalldanglybones(Part* pPart, List<PartDanglyBone*>& lDanglyBones, bool bAll)
+{
+    PartDanglyBone* pDanglyBone = pPart->AsPartDanglyBone();
+    if (pDanglyBone != 0)
+    {
+        if (bAll || pDanglyBone->m_pParent == 0 || pDanglyBone->m_pParent->AsPartDanglyBone() == 0)
+        {
+            lDanglyBones.Add(pDanglyBone);
+        }
+    }
+    for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
+    {
+        Part* pChild = pPart->m_lstChildren[i];
+        findalldanglybones(pChild, lDanglyBones, bAll);
+    }
+}
+
 // PC 0x005AF1C0
 int Gob::ReplaceAllTextures(char* sNew)
 {
@@ -3946,6 +3889,17 @@ int Gob::ReplaceAllTextures(char* sNew)
     }
     return 0;
 }
+
+// PC 0x005AEE30
+static void findalltrimeshparts(Part* pPart, List<PartTriMesh*>& lParts)
+{
+    PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
+    if (pTriMesh)
+        lParts.Add(pTriMesh);
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        findalltrimeshparts(pPart->m_lstChildren[i], lParts);
+}
+
 // PC 0x005AF260
 int Gob::RestoreTexture()
 {
@@ -4478,6 +4432,20 @@ char TreeSetGeometryFlags(Part* pPart)
     return pPart->m_bIncludeChildBounds;
 }
 
+// Mac 0x1001CC7A8 (expanded in its only PC caller)
+void Gob::ProcessGob()
+{
+    if (TreeHasTransparency(m_pRootPart))
+    {
+        SetObjectFlags(GOB_FLAG_TRANSPARENT);
+    }
+    else
+    {
+        ClearObjectFlags(GOB_FLAG_TRANSPARENT);
+    }
+    ClearObjectFlags(GOB_FLAG_PROCESS);
+}
+
 // PC 0x005A0C70
 void ChangePartTexturePrefix(Part* pPart, void* pData)
 {
@@ -4494,20 +4462,6 @@ void ChangePartTexturePrefix(Part* pPart, void* pData)
         }
         pTriMesh->m_pTexture1 = AurTextureGet(sTexture);
     }
-}
-
-// Mac 0x1001CC7A8 (expanded in its only PC caller)
-void Gob::ProcessGob()
-{
-    if (TreeHasTransparency(m_pRootPart))
-    {
-        SetObjectFlags(GOB_FLAG_TRANSPARENT);
-    }
-    else
-    {
-        ClearObjectFlags(GOB_FLAG_TRANSPARENT);
-    }
-    ClearObjectFlags(GOB_FLAG_PROCESS);
 }
 
 // PC 0x005AFB50
@@ -4599,6 +4553,36 @@ int Gob::Amputate(char* sPart)
     return 1;
 }
 
+// PC 0x005AE710
+static void findallclothparts(Part* pPart, List<PartCloth*>& lCloths)
+{
+    PartCloth* pCloth = pPart->AsPartCloth();
+    if (pCloth)
+        lCloths.Add(pCloth);
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        findallclothparts(pPart->m_lstChildren[i], lCloths);
+}
+
+// PC 0x005AEAA0
+static void findallcollisionparts(Part* pPart, List<PartCollision*>& lCollisions)
+{
+    PartCollision* pCollision = pPart->AsPartCollision();
+    if (pCollision)
+        lCollisions.Add(pCollision);
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        findallcollisionparts(pPart->m_lstChildren[i], lCollisions);
+}
+
+// PC 0x005B0DB0
+void MakeInlinePartList(Part* pPart, List<Part*>& lstParts)
+{
+    lstParts.Add(pPart);
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    {
+        MakeInlinePartList(pPart->m_lstChildren[i], lstParts);
+    }
+}
+
 // PC 0x005B3030
 void PostProcessPartTree(Part* pPart, Gob* pGob, bool bRoot)
 {
@@ -4681,6 +4665,14 @@ void PostProcessGob(Gob* pGob)
         pGob->m_lstCloths[k]->Part::GetWorld(vPosition, qOrientation);
         pGob->m_lstCloths[k]->Move(vPosition, qOrientation);
     }
+}
+
+// PC 0x005B3460
+Part* MdlNodeDanglyBone::InternalCreateInstance()
+{
+    Part* pPart = new PartDanglyBone(this);
+    pPart->ResetDefaultValues();
+    return pPart;
 }
 
 // PC 0x005B61B0
@@ -5634,6 +5626,18 @@ bool Gob::ISRIsTransparent()
 float Gob::ISRGetDistance()
 {
     return m_fDistance;
+}
+
+// PC 0x005A2720
+Model* MaxTree::AsModel()
+{
+    return (m_nType & TYPE_MASK) == MAXTREE_MODEL_ID ? (Model*)this : 0;
+}
+
+// PC 0x005A2730
+Animation* MaxTree::AsAnimation()
+{
+    return (m_nType & TYPE_MASK) == MAXTREE_ANIMATION_ID ? (Animation*)this : 0;
 }
 
 // PC 0x005AAF80

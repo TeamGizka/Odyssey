@@ -294,6 +294,11 @@ CLYT::~CLYT()
     ClearParsedData();
 }
 
+int CLYT::GetObstacleCount()
+{
+    return m_nObstacleCount;
+}
+
 // PC 0x0065EAD0
 void CLYT::ClearParsedData()
 {
@@ -334,11 +339,6 @@ void CLYT::ClearParsedData()
     delete[] m_pRoomPositions;
     m_pRoomPositions = NULL;
     m_nRoomCount = 0;
-}
-
-int CLYT::GetObstacleCount()
-{
-    return m_nObstacleCount;
 }
 
 // PC 0x0065E750
