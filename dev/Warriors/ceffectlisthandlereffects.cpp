@@ -90,13 +90,11 @@ int g_nFirstTransform = 0;
 #define FLOATY_COLUMN_ENDHEIGHT                 5
 #define FLOATY_COLUMN_RANDOMHEIGHT              14
 
-
 // The delayed effect that ends a transformation (2DA number)
 #define EFFECT_2DA_TRANSFORMATION               54
 
 // Columns of modstatovertime.2da
 #define MODSTATOVERTIME_COLUMN_ADDITIONALSTATUS 14
-
 
 // Columns of statmodifybase.2da
 #define STATMODIFYBASE_COLUMN_DURATION          1
@@ -147,21 +145,9 @@ int g_nFirstTransform = 0;
 
 // How likely the follower comments on the death of a boss
 #define BOSS_KILL_COMMENT_CHANCE                1.0f
-
-
 // Why a transformation ended
 #define TLK_STRREF_INSUFFICIENT_CHI             113474
 #define TLK_STRREF_OUT_OF_FOCUS                 75430
-
-
-
-
-
-
-
-
-
-
 // Columns of statmodify.2da
 #define STATMODIFY_COLUMN_SCALED                1
 #define STATMODIFY_COLUMN_DAMAGE                2
@@ -170,15 +156,29 @@ int g_nFirstTransform = 0;
 #define STATMODIFY_COLUMN_ANIMATION             8
 #define STATMODIFY_COLUMN_DAMAGEDEVENT          9
 #define STATMODIFY_NUM_STATS                    4
-
-
-
 // Columns of poison.2da
 #define POISON_COLUMN_DURATIONVFX               7
 #define POISON_COLUMN_LARGEVFX                  8
 #define POISON_COLUMN_ADDITIONALSTATUS          14
 // Why the floaties are hidden while a transformation starts
 #define TRANSFORMATION_HIDE_REASON              16
+
+int CEffectListHandler::OnApplyLink(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
+{
+    pEffect->UpdateLinked();
+    CGameEffect* pLeftEffect = pEffect->m_pLinkLeft;
+    if (pLeftEffect != NULL)
+    {
+        pObject->Effects_ApplyEffect(pLeftEffect, FALSE, FALSE);
+    }
+    CGameEffect* pRightEffect = pEffect->m_pLinkRight;
+    if (pRightEffect != NULL)
+    {
+        pObject->Effects_ApplyEffect(pRightEffect, FALSE, FALSE);
+    }
+    pEffect->SetLinked(NULL, NULL);
+    return DELETE_EFFECT;
+}
 
 // PC 0x0050CF70
 int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
@@ -2285,6 +2285,566 @@ int CEffectListHandler::OnRemoveEffectAreaEffect(CGameObject* pObject, CGameEffe
     return DELETE_EFFECT;
 }
 
+// The attribute an ability effect changes
+#define ABILITY_BODY                            0
+#define ABILITY_MIND                            1
+#define ABILITY_SPIRIT                          2
+
+// The icons of the attribute and movement effects
+#define EFFECT_ICON_ABILITY_INCREASE_BODY       1
+#define EFFECT_ICON_ABILITY_INCREASE_MIND       2
+#define EFFECT_ICON_ABILITY_INCREASE_SPIRIT     3
+#define EFFECT_ICON_ABILITY_DECREASE_BODY       4
+#define EFFECT_ICON_ABILITY_DECREASE_MIND       5
+#define EFFECT_ICON_ABILITY_DECREASE_SPIRIT     6
+#define EFFECT_ICON_MOVEMENT_SPEED_INCREASE     7
+#define EFFECT_ICON_MOVEMENT_SPEED_DECREASE     8
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+int CEffectListHandler::OnApplyAbilityIncrease(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
+{
+    if (pEffect == NULL)
+    {
+        return DELETE_EFFECT;
+    }
+
+    CPlayerCreature* pPlayer = pObject->AsCPlayerCreature();
+    if (pPlayer == NULL)
+    {
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Ability Changes can only be applied to the player creature!\n");
+        return DELETE_EFFECT;
+    }
+
+    int nAmount = pEffect->GetInteger(1);
+    if (!bLoadingGame && (pPlayer->GetStatus(STATUS_STUNNED) || pPlayer->GetStatus(STATUS_KNOCKED_DOWN)))
+    {
+        return DELETE_EFFECT;
+    }
+    if (nAmount <= 0)
+    {
+        return DELETE_EFFECT;
+    }
+
+    int nAbility = pEffect->GetInteger(0);
+    CGameEffect* pIcon = new CGameEffect(pEffect, TRUE);
+    pIcon->m_nType = EFFECT_EFFECT_ICON;
+    pIcon->SetSubType(CGameEffect::SUBTYPE_EXTRAORDINARY);
+    switch (nAbility)
+    {
+    case ABILITY_BODY:
+        pIcon->SetInteger(0, EFFECT_ICON_ABILITY_INCREASE_BODY);
+        pPlayer->m_nBody += nAmount;
+        pPlayer->SetHealthBase(pPlayer->GetHealthBase() + nAmount);
+        break;
+    case ABILITY_MIND:
+        pIcon->SetInteger(0, EFFECT_ICON_ABILITY_INCREASE_MIND);
+        pPlayer->m_nMind += nAmount;
+        pPlayer->SetFocusBase(pPlayer->GetFocusBase() + nAmount);
+        break;
+    case ABILITY_SPIRIT:
+        pIcon->SetInteger(0, EFFECT_ICON_ABILITY_INCREASE_SPIRIT);
+        pPlayer->m_nSpirit += nAmount;
+        pPlayer->SetChiBase(pPlayer->GetChiBase() + nAmount);
+        break;
+    }
+    pPlayer->ApplyEffect(pIcon, bLoadingGame, FALSE);
+    return (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_INSTANTANEOUS) ? DELETE_EFFECT : STORE_EFFECT;
+}
+
+int CEffectListHandler::OnRemoveAbilityIncrease(CGameObject* pObject, CGameEffect* pEffect)
+{
+    if (pEffect != NULL)
+    {
+        CPlayerCreature* pPlayer = pObject->AsCPlayerCreature();
+        if (pPlayer != NULL)
+        {
+            int nAmount = pEffect->GetInteger(1);
+            switch (pEffect->GetInteger(0))
+            {
+            case ABILITY_BODY:
+                pPlayer->m_nBody -= nAmount;
+                pPlayer->SetHealthBase(pPlayer->GetHealthBase() - nAmount);
+                break;
+            case ABILITY_MIND:
+                pPlayer->m_nMind -= nAmount;
+                pPlayer->SetFocusBase(pPlayer->GetFocusBase() - nAmount);
+                break;
+            case ABILITY_SPIRIT:
+                pPlayer->m_nSpirit -= nAmount;
+                pPlayer->SetChiBase(pPlayer->GetChiBase() - nAmount);
+                break;
+            }
+        }
+    }
+    return DELETE_EFFECT;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+int CEffectListHandler::OnApplyAbilityDecrease(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
+{
+    if (pEffect == NULL)
+    {
+        return DELETE_EFFECT;
+    }
+
+    CPlayerCreature* pPlayer = pObject->AsCPlayerCreature();
+    if (pPlayer == NULL)
+    {
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Ability Changes can only be applied to the player creature!\n");
+        return DELETE_EFFECT;
+    }
+
+    int nAmount = pEffect->GetInteger(1);
+    if (!bLoadingGame && (pPlayer->GetStatus(STATUS_STUNNED) || pPlayer->GetStatus(STATUS_KNOCKED_DOWN)))
+    {
+        return DELETE_EFFECT;
+    }
+    if (nAmount <= 0 || pPlayer->GetPlotFlag())
+    {
+        return DELETE_EFFECT;
+    }
+
+    int nAbility = pEffect->GetInteger(0);
+    CGameEffect* pIcon = new CGameEffect(pEffect, TRUE);
+    pIcon->m_nType = EFFECT_EFFECT_ICON;
+    pIcon->SetSubType(CGameEffect::SUBTYPE_EXTRAORDINARY);
+    switch (nAbility)
+    {
+    case ABILITY_BODY:
+        pIcon->SetInteger(0, EFFECT_ICON_ABILITY_DECREASE_BODY);
+        pPlayer->m_nBody -= nAmount;
+        pPlayer->SetHealthBase(pPlayer->GetHealthBase() - nAmount);
+        break;
+    case ABILITY_MIND:
+        pIcon->SetInteger(0, EFFECT_ICON_ABILITY_DECREASE_MIND);
+        pPlayer->m_nMind -= nAmount;
+        pPlayer->SetFocusBase(pPlayer->GetFocusBase() - nAmount);
+        break;
+    case ABILITY_SPIRIT:
+        pIcon->SetInteger(0, EFFECT_ICON_ABILITY_DECREASE_SPIRIT);
+        pPlayer->m_nSpirit -= nAmount;
+        pPlayer->SetChiBase(pPlayer->GetChiBase() - nAmount);
+        break;
+    }
+    pPlayer->ApplyEffect(pIcon, bLoadingGame, FALSE);
+    return (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_INSTANTANEOUS) ? DELETE_EFFECT : STORE_EFFECT;
+}
+
+int CEffectListHandler::OnRemoveAbilityDecrease(CGameObject* pObject, CGameEffect* pEffect)
+{
+    if (pEffect != NULL)
+    {
+        CPlayerCreature* pPlayer = pObject->AsCPlayerCreature();
+        if (pPlayer != NULL)
+        {
+            int nAmount = pEffect->GetInteger(1);
+            switch (pEffect->GetInteger(0))
+            {
+            case ABILITY_BODY:
+                pPlayer->m_nBody += nAmount;
+                pPlayer->SetHealthBase(pPlayer->GetHealthBase() + nAmount);
+                break;
+            case ABILITY_MIND:
+                pPlayer->m_nMind += nAmount;
+                pPlayer->SetFocusBase(pPlayer->GetFocusBase() + nAmount);
+                break;
+            case ABILITY_SPIRIT:
+                pPlayer->m_nSpirit += nAmount;
+                pPlayer->SetChiBase(pPlayer->GetChiBase() + nAmount);
+                break;
+            }
+        }
+    }
+    return DELETE_EFFECT;
+}
+
+int CEffectListHandler::OnApplyEffectMovementSpeedIncrease(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
+{
+    if (pObject->AsCCreature() != NULL)
+    {
+        CCreature* pCreature = pObject->AsCCreature();
+        if (pEffect->GetInteger(0) < 100)
+        {
+            pEffect->SetInteger(0, pEffect->GetInteger(0) + 100);
+        }
+        pCreature->GetAppearance()->m_fReserved56 *= pEffect->GetInteger(0) / 100.0f;
+
+        CGameEffect* pIcon = new CGameEffect(pEffect, TRUE);
+        pIcon->SetSubType(CGameEffect::SUBTYPE_EXTRAORDINARY);
+        pIcon->m_nType = EFFECT_EFFECT_ICON;
+        pIcon->SetInteger(0, EFFECT_ICON_MOVEMENT_SPEED_INCREASE);
+        pCreature->ApplyEffect(pIcon, bLoadingGame, FALSE);
+    }
+    return (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_INSTANTANEOUS) ? DELETE_EFFECT : STORE_EFFECT;
+}
+
+int CEffectListHandler::OnRemoveEffectMovementSpeedIncrease(CGameObject* pObject, CGameEffect* pEffect)
+{
+    if (pObject->AsCCreature() != NULL)
+    {
+        CCreature* pCreature = pObject->AsCCreature();
+        if (pEffect != NULL)
+        {
+            CExoArrayList<CGameEffect*>& lEffects = pCreature->GetCGameObject_Effects()->m_lEffects;
+            float fSpeed = 1.0f;
+            for (int i = 0; i < lEffects.num; i++)
+            {
+                if (lEffects[i]->GetType() > EFFECT_MOVEMENT_SPEED_DECREASE)
+                {
+                    break;
+                }
+                CGameEffect* pOther = lEffects[i];
+                if (pOther->GetID() != pEffect->GetID())
+                {
+                    if (pOther->GetType() == EFFECT_MOVEMENT_SPEED_INCREASE)
+                    {
+                        fSpeed += pOther->GetInteger(0) / 100.0f;
+                    }
+                    else if (pOther->GetType() == EFFECT_MOVEMENT_SPEED_DECREASE)
+                    {
+                        fSpeed -= pOther->GetInteger(0) / 100.0f;
+                    }
+                }
+            }
+            pCreature->GetAppearance()->m_fReserved56 = pCreature->GetAppearance()->m_fReserved60 * fSpeed;
+        }
+    }
+    return DELETE_EFFECT;
+}
+
+int CEffectListHandler::OnApplyEffectMovementSpeedDecrease(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
+{
+    if (pObject->AsCCreature() != NULL)
+    {
+        CCreature* pCreature = pObject->AsCCreature();
+        if (pEffect->GetInteger(0) >= 100 || pCreature->GetPlotFlag())
+        {
+            return DELETE_EFFECT;
+        }
+        pCreature->GetAppearance()->m_fReserved56 *= 1.0f - pEffect->GetInteger(0) / 100.0f;
+
+        CGameEffect* pIcon = new CGameEffect(pEffect, TRUE);
+        pIcon->SetSubType(CGameEffect::SUBTYPE_EXTRAORDINARY);
+        pIcon->m_nType = EFFECT_EFFECT_ICON;
+        pIcon->SetInteger(0, EFFECT_ICON_MOVEMENT_SPEED_DECREASE);
+        pCreature->ApplyEffect(pIcon, bLoadingGame, FALSE);
+    }
+    return (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_INSTANTANEOUS) ? DELETE_EFFECT : STORE_EFFECT;
+}
+
+int CEffectListHandler::OnRemoveEffectMovementSpeedDecrease(CGameObject* pObject, CGameEffect* pEffect)
+{
+    if (pObject->AsCCreature() != NULL)
+    {
+        CCreature* pCreature = pObject->AsCCreature();
+        if (pEffect != NULL)
+        {
+            CExoArrayList<CGameEffect*>& lEffects = pCreature->GetCGameObject_Effects()->m_lEffects;
+            float fSpeed = 1.0f;
+            for (int i = 0; i < lEffects.num; i++)
+            {
+                if (lEffects[i]->GetType() > EFFECT_MOVEMENT_SPEED_DECREASE)
+                {
+                    break;
+                }
+                CGameEffect* pOther = lEffects[i];
+                if (pOther->GetID() != pEffect->GetID())
+                {
+                    if (pOther->GetType() == EFFECT_MOVEMENT_SPEED_INCREASE)
+                    {
+                        fSpeed += pOther->GetInteger(0) / 100.0f;
+                    }
+                    else if (pOther->GetType() == EFFECT_MOVEMENT_SPEED_DECREASE)
+                    {
+                        fSpeed -= pOther->GetInteger(0) / 100.0f;
+                    }
+                }
+            }
+            pCreature->GetAppearance()->m_fReserved56 = pCreature->GetAppearance()->m_fReserved60 * fSpeed;
+        }
+    }
+    return DELETE_EFFECT;
+}
+
 // PC 0x0050DCC0
 int CEffectListHandler::OnApplyEffectKnockback(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
@@ -3427,587 +3987,27 @@ int CEffectListHandler::OnRemoveEffectResurrection(CGameObject* pObject, CGameEf
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+int CEffectListHandler::OnApplyEffectChiCharged(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
+{
+    if (pEffect != NULL)
+    {
+        CCreature* pCreature = pObject->AsCCreature();
+        if (pCreature == NULL && pCreature->AsCPlayerCreature() == NULL)
+        {
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "pObject MUST be the player creature!\n");
+            return DELETE_EFFECT;
+        }
+        CCrustEffect::Create(pCreature->GetChiEffectID(), pCreature->GetId(), EFFECT_LOD_ALWAYS, -2, TRUE, FALSE, TRUE);
+    }
+    return DELETE_EFFECT;
+}
+
+int CEffectListHandler::OnRemoveEffectChiCharged(CGameObject* pObject, CGameEffect* pEffect)
+{
+    return DELETE_EFFECT;
+}
+
 //
 //
 //
