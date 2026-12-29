@@ -104,6 +104,18 @@ public:
         return -1;
     }
 
+    int IndexOfAny(const T& item) const
+    {
+        for (int i = 0; i < m_nCount; i++)
+        {
+            if (m_pList[i] == item)
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     int Contains(const T& item) const
     {
         int nFound = 0;
@@ -185,7 +197,7 @@ template <class T> void List<T>::Remove(const T& item)
 
 template <class T> void List<T>::RemoveAny(const T& item)
 {
-    int nIndex = IndexOf(item);
+    int nIndex = IndexOfAny(item);
 
     if (nIndex >= 0)
     {

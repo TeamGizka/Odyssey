@@ -1373,7 +1373,7 @@ void MdlNodeTriMesh::AddShadowFins()
             edge.m_nVertex1 = face.m_pVertexIndices[nCorner];
             edge.m_nVertex2 = face.m_pVertexIndices[(nCorner + 1) % 3];
             edge.m_nFace = nFace;
-            int nEdge = lstEdges.IndexOf(edge);
+            int nEdge = lstEdges.IndexOfAny(edge);
             if (nEdge != -1)
             {
                 MaxFace_PostProcess& other = m_pPostProcess->m_lFaces[lstEdges[nEdge].m_nFace];
