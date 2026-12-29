@@ -30,7 +30,7 @@
 #include "careamap.h"
 #include "carea.h"
 #include "cpanelingameloop.h"
-#include "exomovieplayer.h"
+#include "cexomovieplayer.h"
 #include "crebootinfo.h"
 #include "cgameoptions.h"
 #include "cobjectstorage.h"

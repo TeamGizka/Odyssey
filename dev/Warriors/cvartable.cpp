@@ -7,7 +7,7 @@
 #include "exobase.h"
 #include "resgff.h"
 #include "cvartable.h"
-#include "cscriptlocation.h"
+#include "scriptclasses.h"
 
 const int CScriptVarTable::VARTYPE_INTEGER = 1;
 const int CScriptVarTable::VARTYPE_FLOAT = 2;

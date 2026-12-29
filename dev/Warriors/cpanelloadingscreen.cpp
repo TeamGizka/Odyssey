@@ -12,7 +12,7 @@
 #include "cappbase.h"
 #include "carea.h"
 #include "ccampaign.h"
-#include "exomovieplayer.h"
+#include "cexomovieplayer.h"
 #include "cgameoptions.h"
 #include "cgamepause.h"
 #include "cguimanager.h"
