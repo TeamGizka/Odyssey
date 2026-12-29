@@ -3,6 +3,7 @@
 #include <windows.h>
 #include "aurlist.h"
 #include "aurora.h"
+#include "aurdraw.h"
 #include "aurmodel.h"
 #include "aurio.h"
 #include "aurmaterial.h"
@@ -2496,7 +2497,7 @@ void PostProcessModel(Model* pModel)
             if (pModel->m_Classification.m_bAllRooms)
             {
                 PostProcessModelRecursive(pModel->m_pRootNode, 0, pModel, false);
-                for (int i = 0; i < pModel->m_pRootNode->m_lChildren.GetSize(); i++)
+                for (int i = 0; i < pModel->m_pRootNode->m_lChildren.m_nCount; i++)
                 {
                     MdlNode* pChild = pModel->m_pRootNode->m_lChildren[i];
                     if (IsNonShadowedRoomGobName(pChild->TranslateNodeName(), pModel->m_sName) ||
@@ -2538,6 +2539,8 @@ void PostProcessModel(Model* pModel)
                     char sBuffer[512];
                     sprintf(sBuffer, "Could not find transitionsnap node %s.",
                             !pFirst ? pParsed->m_sFirstNode : pParsed->m_sSecondNode);
+                    // INFERRED: the message is formatted and never read, so a print that compiles out stood here.
+                    AurPrintf("%s", sBuffer);
                 }
             }
             if (pModel->m_pSupermodel != 0)
@@ -2581,14 +2584,17 @@ void PostProcessModel(Model* pModel)
                 qFirstOrientation = Quaternion();
                 for (pNode = snap.m_pFirstNode; pNode != 0; pNode = pNode->m_pParentNode)
                 {
-                    vFirstPosition = pNode->m_qOrientation * vFirstPosition + pNode->m_vPosition;
+                    // INFERRED: vRotated. DEBT: no build names it, and the two walks add their terms in different order only
+                    // because the PC release asks for it.
+                    Vector vRotated = pNode->m_qOrientation * vFirstPosition;
+                    vFirstPosition = vRotated + pNode->m_vPosition;
                     qFirstOrientation = pNode->m_qOrientation * qFirstOrientation;
                 }
                 vSecondPosition = Vector(0.0f, 0.0f, 0.0f);
                 qSecondOrientation = Quaternion();
                 for (pNode = snap.m_pSecondNode; pNode != 0; pNode = pNode->m_pParentNode)
                 {
-                    vSecondPosition = pNode->m_qOrientation * vSecondPosition + pNode->m_vPosition;
+                    vSecondPosition = pNode->m_vPosition + pNode->m_qOrientation * vSecondPosition;
                     qSecondOrientation = pNode->m_qOrientation * qSecondOrientation;
                 }
                 snap.m_vPosition = -qSecondOrientation * (vFirstPosition - vSecondPosition);
