@@ -6891,13 +6891,13 @@ int CPlayerCreature::RestorePrevCameraBehavior(CCameraParameters* pParameters)
 
 void CPlayerCreature::RecommendedLevelUp(int nPoints)
 {
-    if (m_nBody >= m_nMind && m_nBody >= m_nSpirit)
+    if ((unsigned int)m_nBody >= (unsigned int)m_nMind && (unsigned int)m_nBody >= (unsigned int)m_nSpirit)
     {
         m_nBody += nPoints;
         SetHealthBase(GetHealthBase() + (int)(nPoints * PLAYER_STAT_POINTS));
         SetHealth((int)m_fHealth + nPoints * PLAYER_STAT_POINTS, FALSE);
     }
-    else if (m_nMind >= m_nBody && m_nMind >= m_nSpirit)
+    else if ((unsigned int)m_nMind >= (unsigned int)m_nBody && (unsigned int)m_nMind >= (unsigned int)m_nSpirit)
     {
         m_nMind += nPoints;
         SetFocus(m_cFocus.m_fStatMax + nPoints);
@@ -6991,7 +6991,7 @@ void CPlayerCreature::RecommendedLevelUp(int nPoints)
                     int nCost;
                     pLevelUp->GetINTEntry(nLevel, nChoice + 2, &nRow);
                     pLevelUpRows->GetINTEntry(nRow, 2, &nCost);
-                    if (nCost <= m_cStyleMapping.m_nCombatStylePoints)
+                    if (nCost <= (int)m_cStyleMapping.m_nCombatStylePoints)
                     {
                         ApplyStyleLevelUpChoice(pBestStyle, nLevel, nChoice, pLevelUp);
                         m_cStyleMapping.m_nCombatStylePoints -= nCost;
