@@ -6,10 +6,14 @@
 #include <string.h>
 #include <stdarg.h>
 
-
 int CExoString::m_nNumUsedChars = 0;
+int CExoString::m_nNumUsedExoStrings = 0;
 int CExoString::m_nNextUnusedExoStringIndex = -1;
 int CExoString::m_nDynamicFlag = 0;
+int CExoString::m_nNumAllocs = 0;
+int CExoString::m_nNumFrees = 0;
+int CExoString::m_nNumNews = 0;
+int CExoString::m_nNumDeletes = 0;
 
 // The strings need no setup on the PC
 void CExoString::InitExoString()

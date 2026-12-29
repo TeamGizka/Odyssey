@@ -1,7 +1,7 @@
 #include "exotlktable.h"
 #include "exoresman.h"
 #include "exo2da.h"
-#include "resgff.h"
+
 
 #include <string.h>
 

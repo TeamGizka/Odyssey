@@ -6,7 +6,7 @@
 typedef unsigned short RESTYPE;
 typedef unsigned long STRREF;
 
-extern char g_szEmptyString[];
+//
 
 class CExoDebug;
 class CExoBase;
@@ -35,6 +35,11 @@ public:
     static int m_nDynamicFlag;
     static int m_nNextUnusedExoStringIndex;
     static int m_nNumUsedChars;
+    static int m_nNumUsedExoStrings;
+    static int m_nNumAllocs;
+    static int m_nNumFrees;
+    static int m_nNumNews;
+    static int m_nNumDeletes;
 
     static void InitExoString();
     static int GetNewExoStringIndex()
@@ -107,11 +112,6 @@ public:
     CExoString UpperCase() const;
     void PrintInfo();
 };
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1058,15 +1058,15 @@ public:
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
+class CExoHash
+{
+public:
+    static void Initialize();
+    static unsigned int Hash(const char* szData, unsigned int nLength);
+
+    static unsigned int m_nCRC32[256];
+};
+
 //
 //
 //

@@ -1,5 +1,5 @@
 #include "aurorainterface.h"
-
+#include "../Math3D/math3d.h"
 #include <stdio.h>
 #include <string.h>
 
