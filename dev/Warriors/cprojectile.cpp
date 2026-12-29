@@ -16,7 +16,7 @@
 #include "../exosound/exosound.h"
 #include "../script/script.h"
 #include "cprojectile.h"
-#include "canimbase.h"
+#include "canimvisualeffect.h"
 #include "cappbase.h"
 #include "carea.h"
 #include "ccampaign.h"

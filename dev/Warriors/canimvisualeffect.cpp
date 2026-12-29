@@ -10,7 +10,7 @@
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurmodel.h"
 #include "cobjectid.h"
-#include "canimbase.h"
+#include "canimvisualeffect.h"
 
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 

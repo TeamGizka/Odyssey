@@ -14,7 +14,7 @@
 #include "../Aurora/aurmodel.h"
 #include "../exosound/exosound.h"
 #include "cvisualeffect.h"
-#include "canimbase.h"
+#include "canimvisualeffect.h"
 #include "cappbase.h"
 #include "carea.h"
 #include "cbehaviourcamera.h"

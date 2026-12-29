@@ -19,7 +19,7 @@
 #include "carea.h"
 #include "croom.h"
 #include "cengineanimation.h"
-#include "canimbase.h"
+#include "canimvisualeffect.h"
 
 // The effects of a class stand in the order of their bumped out alpha, this is none of them
 #define HARDCODED_EFFECT_NONE       255
