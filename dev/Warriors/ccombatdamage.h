@@ -102,7 +102,7 @@ public:
     int GetTargetDirection(Vector vOrientation, Vector vDirection);
     void ResolveKnockbackAnimation(int nDirection);
 
-    int ApplyKnockbackInRadius(float fRadius, int nDamage, BOOL bAllies);
+    void ApplyKnockbackInRadius(float fRadius, BOOL bSlam, BOOL bMainTarget);
     BOOL CreateKnockbackEffect(int, const CObjectId&, int);
 
     int m_nRow;                             // +0, the row of knockbackinfo.2da
