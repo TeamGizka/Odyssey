@@ -485,7 +485,7 @@ BOOL CVisualEffect::FireAndForget(CResRef& cModel, EffectLodability eLod, const 
     m_nVisualEffect = 0;
     m_bVisualEffectDone = TRUE;
     m_oidTarget = oidTarget;
-    m_oidCreator = OBJECT_INVALID;
+    m_oidCreator = CObjectId::INVALID_OID.GetId();
     CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
     if (pTarget == NULL)
     {
