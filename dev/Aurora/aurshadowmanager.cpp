@@ -6,7 +6,7 @@
 
 CAurObject* NewCAurObject(char* sName, char* sTexture, FILE* pModelFile,
                           FILE* pTextureFile, FILE* pAnimationFile);
-Gob* FindGob(char* sName);
+
 
 CAurShadowGraftManager* CAurShadowGraftManager::ShadowGraftManagerInstance = 0;
 

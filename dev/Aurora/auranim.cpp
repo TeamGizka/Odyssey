@@ -29,7 +29,7 @@ float* pdanglybonecolliderscmpDistances = 0;
 bool g_bPlayAnimationNullCalled = false;
 extern char* g_sConsoleBuffer;
 extern List<Gob*> gobs;
-Gob* FindGob(char* sName);
+
 
 const int enablegobanimations = 1;
 const float CLOTH_MINIMUM_SCALE = 0.5f;
@@ -4174,7 +4174,7 @@ void Gob::Animate(float fTimeStep)
     }
 }
 
-void MakeInlinePartList(Part* pPart, List<Part*>& lstParts);
+
 
 // A key of a weighted run turns the head about three axes and each eye about two.
 #define FACE_ANGLES 7

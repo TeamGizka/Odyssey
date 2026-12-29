@@ -452,6 +452,14 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
 void WeightedAnimateHierarchyR(Part* pPart, MdlNodeAnim* pNode, unsigned char* pnWeights, unsigned char* pnParts, float fBlend, int nCount, int nFrame, int nBlendFrame, float fTime);
 void AnimateHierarchyR(Part* pPart, MdlNodeAnim* pNode, bool bReportKeys, float fTime, float fPreviousTime, float fBlend);
 Part* FindPart(Part* pPart, char* sName);
+Gob* FindGob(char* sName);
+void CleanGobs();
+Part* CreateInstanceTree(MdlNode* pNode);
+void CreateReferenceObjects(Gob* pGob, Part* pPart);
+void GetAllNamedTextures(Part* pPart, List<CAurTexture*>& lTextures, char* sName);
+void MakeInlineNodeList(MdlNode* pNode, List<MdlNode*>& lstNodes);
+void MakeInlinePartList(Part* pPart, List<Part*>& lstParts);
+void MaxTreeDestructor(void* pTree);
 Model* FindModel(char* sName);
 Model* LoadModel(FILE* pModelFile, FILE* pVertexFile, FILE* pExtraFile);
 void InsertModel(Model* pModel);
@@ -753,6 +761,8 @@ public:
     int m_nFaceIndex;
     int m_nSplitMask;
 };
+
+int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fScale);
 
 class MdlNodeAABB : public MdlNodeTriMesh
 {

@@ -15,7 +15,7 @@
 void UpdateAnimFootprint(MdlNodeAnim* pNode, int nSign);
 Model* FindModel(char* sName);
 void InsertModel(Model* pModel);
-void MaxTreeDestructor(void* pTree);
+
 void MaxTreeParseField(void* pTree, char* szField);
 void ModelDestructor(void* pModel);
 void ModelParseField(void* pModel, char* szField);

@@ -62,7 +62,7 @@ extern int initialized;
 extern int skippauseplaneforscreenshot;
 extern int visualizepass6;
 extern int enableshadowblur;
-Gob* FindGob(char* sName);
+
 void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 float g_fDynamicMemoryRatio = 0.5f;
 int maxtexmem = 16 * 1024 * 1024;

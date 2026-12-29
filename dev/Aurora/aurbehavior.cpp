@@ -12,7 +12,7 @@ char* firstword(char* sMessage);
 int Parse(char* sText, int& nValue);
 int Parse(char* sValue, float& fValue);
 int Parse(char* sText, Vector& vValue);
-Gob* FindGob(char* sName);
+
 
 
 #define AUR_ATTACH_CALLBACK_DELAY 10.0f

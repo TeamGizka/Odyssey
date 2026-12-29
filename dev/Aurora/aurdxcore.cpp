@@ -41,7 +41,7 @@ void FloatsFromColorValue(float* pColor, unsigned long nColor);
 #define MAXIMUM_DEPTH 16777215.0f
 // The arrow that marks a missing model: its triangles, and how near its edges show, in units of its scale
 #define PLACEHOLDER_VERTICES 114
-#define PLACEHOLDER_EDGE_DISTANCE 15.0f
+const float PLACEHOLDER_EDGE_DISTANCE = 15.0f;
 // The cube and the circle of the debug drawing
 #define LOCAL_BOX_VERTICES 36
 #define LOCAL_SPHERE_VERTICES 9
@@ -5944,29 +5944,29 @@ void D3DRender::EnableClientState(Aurora::AuroraClientStates nArray)
         switch (cm_uiCurrentStage)
         {
         case 3:
-            cm_nRenderBits |= 0x40;
+            cm_nRenderBits |= D3D_TEX3_ENABLED;
             break;
         case 2:
-            cm_nRenderBits |= 0x20;
+            cm_nRenderBits |= D3D_TEX2_ENABLED;
             break;
         case 1:
-            cm_nRenderBits |= 0x10;
+            cm_nRenderBits |= D3D_TEX1_ENABLED;
             break;
         case 0:
-            cm_nRenderBits |= 8;
+            cm_nRenderBits |= D3D_TEX0_ENABLED;
             break;
         }
         break;
     case Aurora::CLIENT_STATE_VERTEX:
-        cm_nRenderBits |= 1;
+        cm_nRenderBits |= D3D_POSITION_ENABLED;
         break;
     case Aurora::CLIENT_STATE_COLOR:
-        cm_nRenderBits |= 4;
+        cm_nRenderBits |= D3D_COLOR_ENABLED;
         cm_lpd3dDevice->SetRenderState(D3DRS_COLORVERTEX, TRUE);
         cm_lpd3dDevice->SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_COLOR1);
         break;
     case Aurora::CLIENT_STATE_NORMAL:
-        cm_nRenderBits |= 2;
+        cm_nRenderBits |= D3D_NORMAL_ENABLED;
         break;
     }
 }
@@ -5979,29 +5979,29 @@ void D3DRender::DisableClientState(Aurora::AuroraClientStates nArray)
         switch (cm_uiCurrentStage)
         {
         case 0:
-            cm_nRenderBits &= ~8;
+            cm_nRenderBits &= ~D3D_TEX0_ENABLED;
             return;
         case 1:
-            cm_nRenderBits &= ~0x10;
+            cm_nRenderBits &= ~D3D_TEX1_ENABLED;
             return;
         case 2:
-            cm_nRenderBits &= ~0x20;
+            cm_nRenderBits &= ~D3D_TEX2_ENABLED;
             return;
         case 3:
-            cm_nRenderBits &= ~0x40;
+            cm_nRenderBits &= ~D3D_TEX3_ENABLED;
             return;
         }
         return;
     case Aurora::CLIENT_STATE_VERTEX:
-        cm_nRenderBits &= ~1;
+        cm_nRenderBits &= ~D3D_POSITION_ENABLED;
         return;
     case Aurora::CLIENT_STATE_COLOR:
-        cm_nRenderBits &= ~4;
+        cm_nRenderBits &= ~D3D_COLOR_ENABLED;
         cm_lpd3dDevice->SetRenderState(D3DRS_COLORVERTEX, FALSE);
         cm_lpd3dDevice->SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
         return;
     case Aurora::CLIENT_STATE_NORMAL:
-        cm_nRenderBits &= ~2;
+        cm_nRenderBits &= ~D3D_NORMAL_ENABLED;
         return;
     }
 }
@@ -13115,6 +13115,26 @@ int D3DRender::cm_nResetAliasingMode = 1;
 int D3DRender::cm_nXFontTextureWidth = 640;
 int D3DRender::cm_nXFontTextureHeight = 80;
 int D3DRender::cm_nXFontBlockingHandle = -1;
+const int D3DRender::EXT_BGRA_BIT;
+const int D3DRender::ARB_MULTITEXTURE_BIT;
+const int D3DRender::EXT_TEXTURE_ENV_COMBINE_BIT;
+const int D3DRender::NV_REGISTER_COMBINERS_BIT;
+const int D3DRender::EXT_TEXTURE_CUBE_MAP_BIT;
+const int D3DRender::EXT_SECONDARY_COLOR_BIT;
+const int D3DRender::NV_VERTEX_PROGRAMS_BIT;
+const int D3DRender::EXT_TEXTURE_FILTER_ANISOTROPIC_BIT;
+const int D3DRender::NV_PIXEL_SHADERS_BIT;
+const int D3DRender::ARB_TEXTURE_COMPRESSION_BIT;
+const int D3DRender::ATIX_PN_TRIANGLES_BIT;
+const int D3DRender::EXT_TEXTURE_COMPRESSION_S3TC_BIT;
+const unsigned short D3DRender::D3D_POSITION_ENABLED;
+const unsigned short D3DRender::D3D_NORMAL_ENABLED;
+const unsigned short D3DRender::D3D_COLOR_ENABLED;
+const unsigned short D3DRender::D3D_TEX0_ENABLED;
+const unsigned short D3DRender::D3D_TEX1_ENABLED;
+const unsigned short D3DRender::D3D_TEX2_ENABLED;
+const unsigned short D3DRender::D3D_TEX3_ENABLED;
+const unsigned short D3DRender::D3D_SKINNED_ENABLED;
 // The device state each of the renderer's own enumerations stands for
 const D3DRENDERSTATETYPE enableTranslationTable[] =
 {
@@ -13637,26 +13657,6 @@ void D3DRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, un
     Dx9State::SetStreamSource(cm_uiCurrentStage + 3, GetPool(nPool), 0, nStride);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

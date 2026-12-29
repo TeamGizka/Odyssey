@@ -30,7 +30,7 @@
 char* firstword(char* sMessage);
 int Parse(char* sValue, int& nValue);
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
-Gob* FindGob(char* sName);
+
 bool AurSetGlobalWindGustMax(float fGustMax);
 extern List<ISortedRenderable*> g_sortedrenderbuckets[Scene::NUM_RENDERABLE_BUCKETS];
 extern float DeltaT;
@@ -93,10 +93,10 @@ extern const int enablerenderdynamic = 1;
 const float BOX_ROTATION_THRESHOLD = 0.12217305f;
 extern const int allowunloadanyroom = 0;
 
-void CleanGobs();
+
 void PostProcessGob(Gob* pGob);
-Part* CreateInstanceTree(MdlNode* pNode);
-void MakeInlinePartList(Part* pPart, List<Part*>& lstParts);
+
+
 extern int enable_crusteffects;
 extern int enablerimlighting;
 

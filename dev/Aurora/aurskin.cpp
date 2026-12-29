@@ -15,8 +15,8 @@
 #pragma inline_recursion(on)
 #pragma inline_depth(10)
 
-void MakeInlineNodeList(MdlNode* pNode, List<MdlNode*>& lstNodes);
-void MakeInlinePartList(Part* pPart, List<Part*>& lstParts);
+
+
 void RenderBase(PartTriMesh* pPart);
 void RenderEnvironmentMapped(PartTriMesh* pPart, bool bFog);
 void RenderLightMapped(PartTriMesh* pPart);

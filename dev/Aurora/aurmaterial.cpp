@@ -8,7 +8,7 @@
 #include "aurscene.h"
 
 extern float alphatest;
-Gob* FindGob(char* sName);
+
 
 // PC 0x005F4090
 CAurTexture* LoadTexture(const char* sName)

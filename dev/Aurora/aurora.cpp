@@ -20,9 +20,9 @@ void AurTextureUpdateCurrentFrame();
 bool PostProcessedNormalsEqual(const Vector& vFirst, const Vector& vSecond);
 bool PostProcessedVertexAlphasEqual(const float& fFirst, const float& fSecond);
 char* GetToken(char** psLine);
-Gob* FindGob(char* sName);
+
 Model* FindModel(char* sName);
-void MakeInlineNodeList(MdlNode* pNode, List<MdlNode*>& lstNodes);
+
 
 char versionstring[32];
 float memoryfree = 0.0f;

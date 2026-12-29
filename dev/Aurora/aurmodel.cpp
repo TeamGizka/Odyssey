@@ -21,7 +21,7 @@
 #include <xmmintrin.h>
 bool TreeHasTransparency(Part* pPart);
 bool PartHasTransparency(Part* pPart, char* sReason, int nReasonSize);
-int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fScale);
+
 
 #define AURMODEL_DEBUG 0
 
@@ -237,7 +237,7 @@ void Gob::AnimateExternal(float fTimeStep)
 
 Part* FindPart(Part* pPart, char* sName);
 static int FindGobIdx(char* sName);
-Gob* FindGob(char* sName);
+
 void PartSetFog(Part* pPart, bool bFog);
 int PartSetCanDownSample(Part* pPart, char bCanDownSample);
 bool AurIsBlendModePunchThrough(Aurora::AuroraBlendModes nSourceBlend, Aurora::AuroraBlendModes nDestBlend);
@@ -254,7 +254,7 @@ Model* FindModel(char* sName);
 void ChangePartTexturePrefix(Part* pPart, void* pData);
 bool TreeHasGeometry(Part* pPart);
 char TreeSetGeometryFlags(Part* pPart);
-void CreateReferenceObjects(Gob* pGob, Part* pPart);
+
 
 char* message(char* sCommand)
 {
@@ -288,11 +288,11 @@ void UpdateAnimFootprint(MdlNodeAnim* pNode, int nSign);
 void PostProcessGob(Gob* pGob);
 void PostProcessPartTree(Part* pPart, Gob* pGob, bool bStatic);
 Part* CreateInstanceTreeR(MdlNode* pNode);
-Part* CreateInstanceTree(MdlNode* pNode);
-void MakeInlinePartList(Part* pPart, List<Part*>& lstParts);
-void GetAllNamedTextures(Part* pPart, List<CAurTexture*>& lTextures, char* sName);
-void MakeInlineNodeList(MdlNode* pNode, List<MdlNode*>& lstNodes);
-void MaxTreeDestructor(void* pTree);
+
+
+
+
+
 
 // PC 0x005B36D0
 void MaxTreeDestructor(void* pTree)

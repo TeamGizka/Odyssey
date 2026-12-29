@@ -10,7 +10,7 @@ int g_maxclipdist = 10000;
 Vector cameraposition;
 Quaternion cameraorientation;
 Camera* g_pLastCamera = 0;
-Gob* FindGob(char* sName);
+
 #define AUR_VIEW_PLANE_PIXEL_SIZE 0.01f
 
 // PC 0x005E0BA0

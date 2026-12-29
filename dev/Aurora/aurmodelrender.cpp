@@ -36,7 +36,7 @@ extern const int cachelastrenderpath = 0;
 const int usedrawelements = 1;
 static void ImmTexCoord2f(float fU, float fV);
 static void ImmVertex3f(float fX, float fY, float fZ);
-Gob* FindGob(char* sName);
+
 bool TreeHasGeometry(Part* pPart);
 char TreeSetGeometryFlags(Part* pPart);
 extern List<Gob*> gobs;
