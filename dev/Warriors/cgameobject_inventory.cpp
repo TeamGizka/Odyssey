@@ -69,6 +69,11 @@ BOOL CInventorySlot::Save(CResGFF* pRes, CResStruct* pStruct)
     return pRes->WriteFieldINT(pStruct, m_nCondVariable, "CondVariable");
 }
 
+void CInventorySlot::GetLabel(CExoString* pString) const
+{
+    g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(m_nItemId, ITEMS_COLUMN_TAG, pString);
+}
+
 // PC 0x004E1840
 int CInventorySlot::GetNameStrRef() const
 {
@@ -130,6 +135,15 @@ unsigned char CInventorySlot::GetType()
         }
     }
     return m_nType;
+}
+
+void CInventorySlot::GetCountAndLabelString(CExoString* pString) const
+{
+    CExoString sLabel;
+    char szLine[255];
+    GetLabel(&sLabel);
+    sprintf(szLine, "%-30s%3.3d", sLabel.CStr(), m_nCount);
+    pString->Format("%s", szLine);
 }
 
 // PC 0x004E2030
@@ -246,6 +260,18 @@ void CGameObject_Inventory::MoveAllTo(CGameObject_Inventory* pInventory, BOOL bP
         pInventory->AddItem(m_lSlots[i]);
     }
     m_lSlots.num = 0;
+}
+
+void CGameObject_Inventory::DisplayInventory()
+{
+}
+
+void CGameObject_Inventory::CopyAllTo(CGameObject_Inventory* pInventory, BOOL bPlotItems)
+{
+    for (int i = 0; i < m_lSlots.num; i++)
+    {
+        pInventory->AddItem(m_lSlots[i]);
+    }
 }
 
 // PC 0x004E1C30
@@ -385,6 +411,19 @@ unsigned short CGameObject_Inventory::GetItemId(const CExoString& sTag)
         }
     }
     return ITEM_NOT_FOUND;
+}
+
+int CGameObject_Inventory::GetNumOfType(unsigned char nType)
+{
+    int nCount = 0;
+    for (int i = 0; i < m_lSlots.num; i++)
+    {
+        if (m_lSlots[i].GetType() == nType)
+        {
+            nCount++;
+        }
+    }
+    return nCount;
 }
 
 // PC 0x004E1EF0
