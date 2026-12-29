@@ -749,6 +749,7 @@ public:
     static IDirect3DPixelShader9* cm_hDepthOfField64;
     static IDirect3DPixelShader9* cm_hDepthOfField256;
     static bool cm_bInitSpeedBlur;
+    static float m_fAccumulationRatio;
 
     static bool m_bSpeedBlurEnabled;
     static bool m_bSaturationEnabled;

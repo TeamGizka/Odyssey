@@ -273,7 +273,7 @@ PixelShaderLoad D3DRender::PSLoad[NUM_PIXEL_SHADER_FILES] =
     { "shaderpc\\DepthOfFieldShader256.pso", "shaderpc\\DepthOfFieldShader256.pso", &D3DRender::cm_hDepthOfField256 }
 };
 bool D3DRender::cm_bInitSpeedBlur = true;
-float CAurRenderOptions::m_fAccumulationRatio = 0.75f;
+float D3DRender::m_fAccumulationRatio = 0.75f;
 Aurora::AuroraBlendModes D3DRender::nCurrentSrcBlendMode = (Aurora::AuroraBlendModes)-1;
 Aurora::AuroraBlendModes D3DRender::nCurrentDstBlendMode = (Aurora::AuroraBlendModes)-1;
 unsigned long D3DRender::cm_dwCurrentTransformState = Aurora::TRANSFORM_MODELVIEW;
@@ -12500,7 +12500,7 @@ void D3DRender::RenderAccumulationBlur(IDirect3DTexture9* pFrame, IDirect3DTextu
 {
     SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ZERO);
     Vector vRatio;
-    vRatio.m_fZ = vRatio.m_fY = vRatio.m_fX = CAurRenderOptions::m_fAccumulationRatio;
+    vRatio.m_fZ = vRatio.m_fY = vRatio.m_fX = D3DRender::m_fAccumulationRatio;
     cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX3]->Enable();
     cm_lpd3dDevice->SetTexture(0, pAccumulation);
     cm_nD3DCurrentTID[0] = 0;

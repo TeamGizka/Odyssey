@@ -351,8 +351,6 @@ public:
     static void SetBrightenDefault(float fBrightenDefault);
     static void SetGrassFarClip(float fGrassFarClip);
     static void SetGrassNearClip(float fGrassNearClip);
-
-    static float m_fAccumulationRatio;
 };
 
 class PostedString

@@ -362,7 +362,7 @@ int AurGetDepthOfFieldFuzzyness(int nFuzzyness)
 
 void AurSetSpeedBlurRatio(float fRatio)
 {
-    CAurRenderOptions::m_fAccumulationRatio = fRatio;
+    D3DRender::m_fAccumulationRatio = fRatio;
 }
 
 void AurAddDependency(char* sFile, List<char*>& lstDependencies);
@@ -627,12 +627,12 @@ void CAurRenderOptions::GetBrightenCurves(unsigned char* pRed, unsigned char* pG
 // PC 0x005D4BF0
 void CAurRenderOptions::SetAccumulationRatio(float fRatio)
 {
-    m_fAccumulationRatio = fRatio;
+    D3DRender::m_fAccumulationRatio = fRatio;
 }
 // PC 0x005D4C00
 float CAurRenderOptions::GetAccumulationRatio()
 {
-    return m_fAccumulationRatio;
+    return D3DRender::m_fAccumulationRatio;
 }
 // PC 0x005D4C10
 void CAurRenderOptions::SetPixelFlareThreshhold(float fRed, float fGreen, float fBlue, float fAlpha)

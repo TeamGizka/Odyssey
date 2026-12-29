@@ -5403,7 +5403,7 @@ char* AlexAlias(char* sArguments)
     {
         fRatio = 0.5f;
     }
-    CAurRenderOptions::m_fAccumulationRatio = fRatio;
+    D3DRender::m_fAccumulationRatio = fRatio;
     D3DRender::EnableSpeedBlur();
     return "Blur.";
 }
