@@ -1141,6 +1141,7 @@ public:
     BOOL GetStatus(unsigned short);
     BOOL GetStatus(unsigned short, unsigned long);
     BOOL GetIsStunnedOrKnockedDown();
+    BOOL IsBlocking() { return GetStatus(STATUS_BLOCKING); }
     int GetStatusFlag(unsigned short);
     void SetAggressivenessValue(unsigned short);
     void SetWalkAnimation();
@@ -1366,7 +1367,6 @@ public:
     BOOL UpdateStatusOnEffectRemoval(CGameEffect*, unsigned short);
     void CastSpell(char*, CObjectId);
     void PlayLoopingSound(unsigned long, int);
-    BOOL PlaySoundCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nFlags) { return m_cSoundSource.PlayCue(pCue, sCue, nFlags, -1.0f, FALSE); }
     CGameObject_Positional m_cPositional; // +64
     CGameObject_Inventory m_cInventory; // +104
     CGameObject_AI m_cAI;               // +128

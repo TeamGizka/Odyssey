@@ -186,6 +186,7 @@ public:
 class CVirtualMachineFile : public CResHelper<CResNCS, RESTYPE_NCS>
 {
 public:
+    CVirtualMachineFile();
     virtual ~CVirtualMachineFile();
     BOOL LoadFile(const CExoString& sFileName);
     void UnloadFile();

@@ -1962,7 +1962,7 @@ void CCreature::Activate()
     if (g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(m_pAppearance->GetAppearance(), "DefaultSoundCue", &sSoundCue))
     {
         m_pReserved1792 = new CSoundCue;
-        PlaySoundCue(m_pReserved1792, sSoundCue, (unsigned long)-1);
+        PlayLoopingSound(m_pReserved1792, sSoundCue, (unsigned long)-1);
     }
     m_vFarPosition = m_cPositional.m_vPosition;
     SetChiMode(CHI_MODE_STRIKE);
@@ -11239,6 +11239,12 @@ int CCreature::StopLipSync()
     return FALSE;
 }
 
+// PC 0x004B81F0
+BOOL CCreature::GetStatus(unsigned short nStatus)
+{
+    return m_cStatusList.HasStatus(nStatus);
+}
+
 // PC 0x004B8200
 BOOL CCreature::GetStatus(unsigned short nStatus, unsigned long nReason)
 {
@@ -11923,7 +11929,7 @@ float CCreature::GetMaxMovementSpeed(int bRunning)
 // PC 0x004BE9A0
 void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, int bAlternate, int nUnused, int* pnType, int* pnAnimation)
 {
-    if (GetStatus(STATUS_BLOCKING) && !nDamage)
+    if (IsBlocking() && !nDamage)
     {
         BOOL bLarge = m_nBlockAnimation == 74;
         if (g_pAppBase->m_oidFocusCreature == CObjectId::INVALID_ID || GetId() == g_pAppBase->GetFocusCreature())
@@ -12012,12 +12018,6 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, int bAlterna
     }
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -14555,12 +14555,12 @@ int CCreature::GetChiModeCrustEffect()
     return CRUST_EFFECT_CHI_MODE;
 }
 
-// PC 0x004B81F0
-BOOL CCreature::GetStatus(unsigned short nStatus)
-{
-    return m_cStatusList.HasStatus(nStatus);
-}
-
+//
+//
+//
+//
+//
+//
 // PC 0x004C52D0
 void CCreature::DecrementTemporaryStyleDuration()
 {

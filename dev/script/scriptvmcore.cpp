@@ -2007,16 +2007,14 @@ BOOL CVirtualMachineStack::LoadStack(CResGFF* pGFF, CResStruct* pStruct)
                 break;
             case VM_STACK_FLOAT:
                 {
-                    float fValue = pGFF->ReadFieldFLOAT(&cElement, "Value",
-                                                        bSuccess, 0.0f);
+                    float fValue = pGFF->ReadFieldFLOAT(&cElement, "Value", bSuccess, 0.0f);
                     memcpy(&m_pValues[nLocation].m_nInteger, &fValue,
                            sizeof(fValue));
                 }
                 break;
             case VM_STACK_STRING:
                 pString = new CExoString();
-                *pString = pGFF->ReadFieldCExoString(&cElement, "Value",
-                                                     bSuccess, "");
+                *pString = pGFF->ReadFieldCExoString(&cElement, "Value", bSuccess, "");
                 m_pValues[nLocation].m_pString = pString;
                 break;
             case VM_STACK_OBJECT:
@@ -2116,12 +2114,17 @@ void CVirtualMachineStack::SetStackPointer(int nStackPointer)
     m_nStackPointer = nStackPointer;
 }
 
+CVirtualMachineFile::CVirtualMachineFile()
+{
+}
+
 // PC 0x00695470
 CVirtualMachineFile::~CVirtualMachineFile()
 {
     if (m_cResRef != "")
     {
-        UnloadFile();
+        m_pRes->Release();
+        SetResRef("", FALSE);
     }
 }
 
@@ -2204,8 +2207,7 @@ CVirtualMachine::~CVirtualMachine()
 }
 
 // PC 0x00694800
-void CVirtualMachine::InitializeScript(CVirtualMachineScript* pScript,
-                                               char* pCode, int nCodeSize)
+void CVirtualMachine::InitializeScript(CVirtualMachineScript* pScript, char* pCode, int nCodeSize)
 {
     char* pNewCode;
 
@@ -2268,8 +2270,7 @@ BOOL CVirtualMachine::PushInstructionPtr(int nInstructionPtr)
 }
 
 // PC 0x00695B70
-int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
-                                 int nCodeSize,
+int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSize,
                                  CVirtualMachineDebuggingContext* pDebuggingContext)
 {
     int i;
@@ -3027,8 +3028,7 @@ int CVirtualMachine::ReadScriptFile(CExoString* psScript)
 }
 
 // PC 0x00697840
-BOOL CVirtualMachine::RunScript(CExoString* psScript,
-                              unsigned long nObjectId,
+BOOL CVirtualMachine::RunScript(CExoString* psScript, unsigned long nObjectId,
                               BOOL bValidObjectRunScript)
 {
     int nStackPointer;

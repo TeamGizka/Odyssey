@@ -941,7 +941,7 @@ void CCrustEffect::PlaySoundA()
     case CRUST_STATE_DURATION:
         if (pTarget && pTarget->GetAnimBase() && !m_bDeletedByLod)
         {
-            pTarget->PlaySoundCue(&m_cSoundCue, m_sSound, SOUND_CUE_LOOP);
+            pTarget->PlayLoopingSound(&m_cSoundCue, m_sSound, SOUND_CUE_LOOP);
         }
         break;
     case CRUST_STATE_CESSATION:
