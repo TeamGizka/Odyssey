@@ -1,6 +1,5 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  cbehaviorcombatcamera.cpp
-//
 //  The camera of the combat mode: it keeps the two fighters in view and moves
 //  on a rectangle around them.
 ///////////////////////////////////////////////////////////////////////////////
@@ -221,6 +220,19 @@ BOOL CCameraCombat::FindIntersection(Vector vStart1, Vector vDirection1, Vector 
         return TRUE;
     }
     return FALSE;
+}
+
+void CCameraCombat::SetOrbitAngle(float fOrbitAngle)
+{
+    if (fOrbitAngle > COMBAT_CAMERA_MAX_ANGLE)
+    {
+        fOrbitAngle = COMBAT_CAMERA_MAX_ANGLE;
+    }
+    else if (fOrbitAngle < -COMBAT_CAMERA_MAX_ANGLE)
+    {
+        fOrbitAngle = -COMBAT_CAMERA_MAX_ANGLE;
+    }
+    m_fDefaultAngle = fOrbitAngle;
 }
 
 // PC 0x00417260
@@ -650,18 +662,6 @@ int CCameraCombat::Control(float fTimeStep)
     return SetCameraPosition(fTimeStep);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1758,6 +1758,83 @@ int CCameraCombat::AdjustCameraAngle(float fDistance)
     return FALSE;
 }
 
+// Widens the view while the player orbits away from the fight, and takes it back
+void CCameraCombat::AdjustViewAngle(Vector& vPosition, Vector& vTarget, float fDistance)
+{
+    CAurCamera* pCamera = g_pAppBase->GetCampaign()->GetCamera();
+    float fViewAngle = pCamera->GetViewAngle();
+    if (m_nReserved124)
+    {
+        Vector vDistance = vPosition - vTarget;
+        vDistance.m_fZ = 0.0f;
+        float fChange = fDistance - fastmag(vDistance);
+        if (m_nOrbitAngle)
+        {
+            if (fChange > 1.0f)
+            {
+                float fSlope = (60.0f - m_fViewAngle) * 0.5f;
+                float fNewAngle = min(fChange * fSlope + (m_fViewAngle - 0.5f * fSlope), 60.0f);
+                if (fNewAngle < fViewAngle)
+                {
+                    fNewAngle = fViewAngle - 0.1f;
+                }
+                else
+                {
+                    fNewAngle = min(fNewAngle, fViewAngle + 0.5f);
+                }
+                pCamera->SetViewAngle(fNewAngle);
+            }
+        }
+        else if (fChange < 0.8f && fChange > 0.0f)
+        {
+            if (fViewAngle != m_fViewAngle)
+            {
+                pCamera->SetViewAngle(max(fViewAngle - 0.05f, m_fViewAngle));
+            }
+        }
+    }
+}
+
+void CCameraCombat::AdjustDistance(const CActionTrigger* pTrigger)
+{
+}
+
+BOOL CCameraCombat::LineIntersect2D(Vector vStart1, Vector vDirection1, Vector vStart2, Vector vDirection2, Vector& vIntersection)
+{
+    float fSlope1;
+    float fOffset1;
+    float fSlope2;
+    float fOffset2;
+    if (vDirection1.m_fX != 0.0f)
+    {
+        fSlope1 = vDirection1.m_fY / vDirection1.m_fX;
+        fOffset1 = vStart1.m_fY - vStart1.m_fX * fSlope1;
+    }
+    else
+    {
+        fSlope1 = FLT_MAX;
+        fOffset1 = -FLT_MAX;
+    }
+    if (vDirection2.m_fX != 0.0f)
+    {
+        fSlope2 = vDirection2.m_fY / vDirection2.m_fX;
+        fOffset2 = vStart2.m_fY - vStart2.m_fX * fSlope2;
+    }
+    else
+    {
+        fSlope2 = FLT_MAX;
+        fOffset2 = -FLT_MAX;
+    }
+    if (fSlope1 != fSlope2)
+    {
+        float fX = (fOffset2 - fOffset1) / (fSlope1 - fSlope2);
+        vIntersection.m_fX = fX;
+        vIntersection.m_fY = fX * fSlope1 + fOffset1;
+        return TRUE;
+    }
+    return FALSE;
+}
+
 // PC 0x00413EA0
 float CCameraCombat::ConstraintAngle(int bInstant)
 {
@@ -1920,6 +1997,28 @@ Vector CCameraCombat::Rotate2D(Vector& vDirection, float fDegrees)
     vRotated.m_fZ = vDirection.m_fZ;
     vRotated.Normalize();
     return vRotated;
+}
+
+// Whether the first object stands between the two others, seen from the camera
+BOOL CCameraCombat::IsBetween(CGameObject* pObject, CGameObject* pFirst, CGameObject* pSecond)
+{
+    if (!pObject || !pFirst || !pSecond)
+    {
+        return FALSE;
+    }
+    Vector vDirection = m_pObject->GetOrientation().ydir();
+    Vector vObject = m_pMoveCamera->GetCameraHookPosition(pObject, FALSE);
+    Vector vFirst = m_pMoveCamera->GetCameraHookPosition(pFirst, FALSE);
+    Vector vSecond = m_pMoveCamera->GetCameraHookPosition(pSecond, FALSE);
+    Vector vDistance = vObject - vFirst;
+    vDistance.m_fZ = 0.0f;
+    float fFirstDistance = magnitude(vDistance);
+    int nFirstSide = FindTarget1Orientation(vDirection, vObject, vFirst, TRUE);
+    Vector vOther = vObject - vSecond;
+    vOther.m_fZ = 0.0f;
+    float fSecondDistance = magnitude(vOther);
+    int nSecondSide = FindTarget1Orientation(vDirection, vObject, vSecond, TRUE);
+    return nFirstSide != nSecondSide && (fFirstDistance > 2.5f || fSecondDistance > 2.5f);
 }
 
 // PC 0x004162F0
