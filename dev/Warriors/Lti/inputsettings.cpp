@@ -351,6 +351,11 @@ InputSettings::~InputSettings()
 {
 }
 
+void InputSettings::CopyKeyConfig(InputSettings* pSettings)
+{
+    memcpy(m_anKeys, pSettings->m_anKeys, sizeof(m_anKeys));
+}
+
 // PC 0x00594170
 void InputSettings::CopyOptions(InputSettings* pSettings)
 {
@@ -528,6 +533,16 @@ int InputSettings::GetKeySetting(int nAction, int nSetting)
     return m_anKeys[nAction][nSetting];
 }
 
+int InputSettings::GetSafeKeySetting(int nAction, int nSetting)
+{
+    return m_anKeys[nAction][nSetting];
+}
+
+int InputSettings::GetDefaultSafeKeySetting(int nAction, int nSetting)
+{
+    return s_anDefaultKeys[nAction][nSetting];
+}
+
 // PC 0x00594260
 int InputSettings::GetDefaultKeySetting(int nAction, int nSetting)
 {
@@ -540,6 +555,20 @@ int InputSettings::GetMouseSetting(int nKey, int nSetting)
     for (int i = 0; i < NUM_KEY_ACTIONS; i++)
     {
         if (nKey == m_anKeys[i][nSetting])
+        {
+            if (i >= 4 && i <= 11)
+                return i - 4;
+            return -1;
+        }
+    }
+    return -1;
+}
+
+int InputSettings::GetDefaultMouseSetting(int nKey, int nSetting)
+{
+    for (int i = 0; i < NUM_KEY_ACTIONS; i++)
+    {
+        if (nKey == s_anDefaultKeys[i][nSetting])
         {
             if (i >= 4 && i <= 11)
                 return i - 4;
