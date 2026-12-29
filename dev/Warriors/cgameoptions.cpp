@@ -341,6 +341,39 @@ BOOL CGameOptions::GetHideStats()
     return m_bHideStats;
 }
 
+void CGameOptions::SetButtonForAction(unsigned long nType, int nAction, int nButton)
+{
+    if (nButton < 0 || nButton >= GAMEOPTIONS_NUM_BUTTONS)
+    {
+        return;
+    }
+
+    if (nType == 0)
+    {
+        if (nAction < 0 || nAction >= GAMEOPTIONS_NUM_BUTTONS)
+        {
+            m_anButtonActions0[nButton] = -1;
+        }
+        else
+        {
+            m_anButtonActions0[nButton] = nAction;
+            m_anActionButtons0[nAction] = nButton;
+        }
+    }
+    else if (nType == 1)
+    {
+        if (nAction < 0 || nAction >= GAMEOPTIONS_NUM_ACTIONS)
+        {
+            m_anButtonActions1[nButton] = -1;
+        }
+        else
+        {
+            m_anButtonActions1[nButton] = nAction;
+            m_anActionButtons1[nAction] = nButton;
+        }
+    }
+}
+
 // PC 0x00456F60
 int CGameOptions::GetActionForButton(unsigned int nType, int nButton)
 {
