@@ -575,7 +575,7 @@ public:
     static void DirectCreateSubTexture(int, Aurora::AuroraTextureFormats, int, int, Aurora::AuroraTextureFormats, void*, int, int);
     static void DrawAxisAlignedFrame(const Vector&, const Vector&, const Vector&);
     static void DrawElements(void*);
-    static float DrawHex(float, const Vector&, const Vector&, float);
+    static void DrawHex(float, const Vector&, const Vector&, float);
     static void DrawPlaceHolder(float, const Vector&, const Quaternion&, const Vector&);
     static void DrawSphereBound(float, const Vector&, const Vector&, float, bool);
     static void DrawTriangles(unsigned int, List<MaxFace>&, unsigned long, int, int, unsigned short, unsigned long, int);
