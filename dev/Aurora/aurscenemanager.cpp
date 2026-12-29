@@ -53,6 +53,31 @@ RoomSceneManager::RoomSceneManager()
     m_bNodeCullingEnabled = true;
 }
 
+// PC 0x00616650
+RoomSceneManager::~RoomSceneManager()
+{
+    ClearAll();
+    m_lstDynamicLights.SetSize(0);
+    m_lstDynamicEmitters.SetSize(0);
+    m_lstDynamicCloths.SetSize(0);
+    m_lstLocalRooms.SetSize(0);
+    m_lstVisibleRooms.SetSize(0);
+    g_backgroundbucket.SetSize(0);
+    for (int i = 0; i < AUR_MAX_MESH_BUCKETS; i++)
+    {
+        g_meshbuckets[i].SetSize(0);
+    }
+    g_binbucket.SetSize(0);
+    g_emitterbucket.SetSize(0);
+    g_lightbucket.SetSize(0);
+    g_clothbucket.SetSize(0);
+    for (int nBucket = 0; nBucket < AUR_NUM_SORTED_RENDER_BUCKETS; nBucket++)
+    {
+        g_sortedrenderbuckets[nBucket].SetSize(0);
+    }
+    g_blurbucket.SetSize(0);
+}
+
 // PC 0x00614B50
 void RoomSceneManager::ClearAll()
 {
@@ -89,31 +114,6 @@ void RoomSceneManager::ClearAll()
     m_pScene = NULL;
     g_qbones.SetSize(0);
     g_tbones.SetSize(0);
-}
-
-// PC 0x00616650
-RoomSceneManager::~RoomSceneManager()
-{
-    ClearAll();
-    m_lstDynamicLights.SetSize(0);
-    m_lstDynamicEmitters.SetSize(0);
-    m_lstDynamicCloths.SetSize(0);
-    m_lstLocalRooms.SetSize(0);
-    m_lstVisibleRooms.SetSize(0);
-    g_backgroundbucket.SetSize(0);
-    for (int i = 0; i < AUR_MAX_MESH_BUCKETS; i++)
-    {
-        g_meshbuckets[i].SetSize(0);
-    }
-    g_binbucket.SetSize(0);
-    g_emitterbucket.SetSize(0);
-    g_lightbucket.SetSize(0);
-    g_clothbucket.SetSize(0);
-    for (int nBucket = 0; nBucket < AUR_NUM_SORTED_RENDER_BUCKETS; nBucket++)
-    {
-        g_sortedrenderbuckets[nBucket].SetSize(0);
-    }
-    g_blurbucket.SetSize(0);
 }
 
 // PC 0x00614140

@@ -364,12 +364,22 @@ struct CAurFontInfo;
 class CAurTexture;
 struct FontVertex
 {
+    FontVertex() {}
+
     float m_fX;
     float m_fY;
     float m_fZ;
     unsigned int m_nColor;
     float m_fU;
     float m_fV;
+};
+
+// The four corners of one character.
+struct FontQuad
+{
+    FontQuad() {}
+
+    FontVertex m_aVertices[4];
 };
 
 extern int countbinds;

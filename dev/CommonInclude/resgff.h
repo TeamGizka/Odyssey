@@ -45,6 +45,18 @@ public:
     unsigned int m_nFieldIndex;
 };
 
+#define RESGFF_MAX_STRUCT_DEPTH 16
+
+// The open structures of a file, from the top down.
+class CResStructStack
+{
+public:
+    CResStructStack() { m_nDepth = 0; }
+
+    CResStruct m_aStructs[RESGFF_MAX_STRUCT_DEPTH];
+    int m_nDepth;
+};
+
 
 
 
