@@ -10,6 +10,10 @@ class CAurTexture;
 class CNodeMaterial;
 class CBaseMaterial;
 
+#define OUTPUT_NEW_MATERIALS -1
+#define OUTPUT_ALL_MATERIALS -2
+#define OUTPUT_CUSTOM_MATERIALS -3
+
 class CAurMaterialLibrary
 {
 public:
@@ -38,7 +42,7 @@ public:
     int GetHighestUsedMaterialID(unsigned int&);
     void InternalParseField(char*);
     void LoadGlobalRepository(const char*);
-    void OutputBinaryMaterials(const char*, int);
+    void OutputBinaryMaterials(const char* sDirectory, int nMaterial);
     void OutputGlobalRepositoryFile(const char*);
     void ResortCustomList();
     int TextDump(const char*, int);
@@ -51,7 +55,7 @@ public:
     List<CNodeMaterial*> m_lstBinarizeMaterials;
     List<List<CNodeMaterial*>*> m_lstASCIILists;
     bool m_bReserved44;
-    int m_nReserved48;
+    int m_nBinarizedMaterials;
 };
 
 int DefaultCompareNodeMaterial(const CNodeMaterial* pFirst, const CNodeMaterial* pSecond);

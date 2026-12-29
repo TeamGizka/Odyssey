@@ -399,6 +399,17 @@ IODispatcher* IODispatcher::GetRef()
     return g_pIODispatcher;
 }
 
+bool IODispatcher::Write(MaxTree* pTree, FILE* pModelFile, FILE* pVertexFile)
+{
+    if (pVertexFile != NULL)
+    {
+        int nVersion = 0x70000;
+        fwrite(&nVersion, sizeof(nVersion), 1, pVertexFile);
+    }
+    pTree->AsModel();
+    return false;
+}
+
 // PC 0x006292F0
 MaxTree* IODispatcher::ReadSync(char* sFileName)
 {

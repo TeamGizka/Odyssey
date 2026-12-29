@@ -394,6 +394,35 @@ CNodeMaterial::CNodeMaterial()
     m_nMaterialID = 0xFFFFFFFF;
 }
 
+void CNodeMaterial::ExportToBinary(FILE* pFile)
+{
+    unsigned char* pBuffer = new unsigned char[sizeof(unsigned int) + sizeof(CNodeMaterial)];
+    CAurTexture* pTexture0 = m_pTexture0;
+    CAurTexture* pTexture1 = m_pTexture1;
+    CAurTexture* pTexture2 = m_pTexture2;
+    CAurTexture* pTexture3 = m_pTexture3;
+    CAurTexture* pBumpMap = m_pBumpMap;
+    CAurTexture* pEnvMap = m_pEnvMap;
+    m_pTexture0 = NULL;
+    m_pTexture1 = NULL;
+    m_pTexture2 = NULL;
+    m_pTexture3 = NULL;
+    m_pBumpMap = NULL;
+    m_pEnvMap = NULL;
+
+    *(unsigned int*)pBuffer = sizeof(CNodeMaterial);
+    memcpy(pBuffer + sizeof(unsigned int), this, sizeof(CNodeMaterial));
+    fwrite(pBuffer, 1, sizeof(unsigned int) + sizeof(CNodeMaterial), pFile);
+    delete[] pBuffer;
+
+    m_pTexture0 = pTexture0;
+    m_pTexture1 = pTexture1;
+    m_pTexture2 = pTexture2;
+    m_pTexture3 = pTexture3;
+    m_pBumpMap = pBumpMap;
+    m_pEnvMap = pEnvMap;
+}
+
 // PC 0x005F4B20
 void CNodeMaterial::Write(char* sBuffer)
 {

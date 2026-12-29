@@ -34,6 +34,7 @@ int counttrimesh = 0;
 int g_nCountOfGobs = 0;
 int g_nSpawnedGobs = 0;
 char* hitpartname = 0;
+char lastspawnedobject[64];
 List<Model*> Models;
 List<Gob*> gobs;
 
@@ -43,6 +44,7 @@ float characterfadenear = 16.0f;
 float characterfadefar = 24.0f;
 Vector defaultdiffuse(0.8f, 0.8f, 0.8f);
 Vector defaultambient(0.2f, 0.2f, 0.2f);
+Vector defaultspecular;
 
 static MdlNodeAABB* aabb_mesh;
 static CHitInfo* aabb_hitinfo;
@@ -5016,6 +5018,105 @@ void Gob::EnumParts(int (*pFilter)(CAurPart*), List<CAurPart*>* pParts)
     EnumParts(m_pRootPart, pFilter, pParts);
 }
 
+char* attach(char* sArguments)
+{
+    char sObject[64];
+    char sTarget[64];
+    char sPart[64];
+
+    sPart[0] = 0;
+    int nArguments = sscanf(sArguments, "%s%s%s", sObject, sTarget, sPart);
+    if (nArguments != 2 && nArguments != 3)
+    {
+        return "incorrect parameters  usage: attach thing object [part]";
+    }
+
+    Gob* pGob = FindGob(sObject);
+    if (pGob == NULL)
+    {
+        safesprintf(returnvalue, sizeof(returnvalue), "Object '%s' not found.", sObject);
+        return returnvalue;
+    }
+
+    if (stricmp(sTarget, "null") == 0)
+    {
+        pGob->SetBehavior(NULL, true);
+        pGob->SetScene(NULL, 1, ATTACH_NO_ORIENTATION);
+        return "unattached object from everything";
+    }
+
+    Scene* pScene = FindScene(sTarget);
+    if (pScene != NULL)
+    {
+        pGob->SetScene(pScene, 1, ATTACH_NO_ORIENTATION);
+        return "Success.  Attached to scene.";
+    }
+
+    Gob* pTarget = FindGob(sTarget);
+    if (pTarget == NULL)
+    {
+        safesprintf(returnvalue, sizeof(returnvalue), "Object '%s' not found.", sTarget);
+        return returnvalue;
+    }
+    if (pGob->AttachToObject(pTarget, sPart, ATTACH_NORMAL, 3) == NULL)
+    {
+        safesprintf(returnvalue, sizeof(returnvalue), "Invalid target for attachment: '%s %s'.", sTarget, sPart);
+        return returnvalue;
+    }
+    return "Success.  Attached to object.";
+}
+
+char* lastspawned(char* sArguments)
+{
+    return lastspawnedobject;
+}
+
+char* spawn(char* sArguments)
+{
+    char sModel[128];
+    char sName[128];
+    float fX;
+    float fY;
+    float fZ;
+
+    sModel[0] = 0;
+    sName[0] = 0;
+    int nArguments = sscanf(sArguments, "%s %s %f %f %f", sModel, sName, &fX, &fY, &fZ);
+    if (nArguments <= 0)
+    {
+        return "Bad arguments";
+    }
+
+    CAurObject* pObject = NewCAurObject(sModel, sName, 0, 0, 0);
+    if (pObject == NULL)
+    {
+        return "Could not create object.";
+    }
+    if (nArguments >= 5)
+    {
+        pObject->SetPosition(Vector(fX, fY, fZ));
+    }
+    safestrcpy(lastspawnedobject, pObject->GetName(), sizeof(lastspawnedobject));
+
+    char* sScene = "mainscene";
+    if (FindScene(sScene) == NULL)
+    {
+        sScene = "scene";
+        if (FindScene(sScene) == NULL)
+        {
+            return "Object created, but could not be attached to the scene.";
+        }
+    }
+
+    char sCommand[196];
+    safesprintf(sCommand, sizeof(sCommand), "%s %s", lastspawnedobject, sScene);
+    if (strnicmp(attach(sCommand), "success", 7) == 0)
+    {
+        return "Success.";
+    }
+    return "Object created, but could not be attached to the scene.";
+}
+
 // PC 0x005B4D40
 MdlNodeDanglyBone::MdlNodeDanglyBone(char* sName)
     : MdlNode(sName)
@@ -5717,6 +5818,89 @@ Vector* PartAABB::GetVertex(int nIndex)
 {
     return &((MdlNodeAABB*)m_pNode)->m_lVertices[nIndex];
 }
+
+char* outputmodel(char* sArguments)
+{
+    char* sName = GetToken(&sArguments);
+    Model* pModel = FindModel(sName);
+    if (pModel == NULL)
+    {
+        return "FAILURE";
+    }
+
+    char sModelFile[64];
+    char sVertexFile[64];
+    safesprintf(sModelFile, sizeof(sModelFile), "%s%s", sName, ".mdl");
+    safesprintf(sVertexFile, sizeof(sVertexFile), "%s%s", sName, ".mdx");
+    FILE* pModelFile = fopen(sModelFile, "wb");
+    FILE* pVertexFile = fopen(sVertexFile, "wb");
+    bool bWritten = IODispatcher::GetRef()->Write(pModel, pModelFile, pVertexFile);
+    fclose(pModelFile);
+    fclose(pVertexFile);
+    if (!bWritten)
+    {
+        return "FAILURE";
+    }
+    return "SUCCESS";
+}
+
+char* converttobinary(char* sArguments)
+{
+    char sModelName[MAX_PATH];
+    char sCurrentDirectory[MAX_PATH];
+    WIN32_FIND_DATA cFindData;
+    char* sPattern = GetToken(&sArguments);
+    char* sDirectory = GetToken(&sArguments);
+
+    g_pMaterialLibrary->m_bBinarize = true;
+    GetCurrentDirectory(MAX_PATH, sCurrentDirectory);
+    if (sPattern[0] == 0)
+    {
+        return "FAILURE";
+    }
+    if (sDirectory[0] == 0)
+    {
+        return "FAILURE";
+    }
+
+    memset(&cFindData, 0, sizeof(cFindData));
+    HANDLE hFind = FindFirstFile(sPattern, &cFindData);
+    char* sResult = "Finished";
+    if (hFind != INVALID_HANDLE_VALUE)
+    {
+        do
+        {
+            safestrcpy(sModelName, cFindData.cFileName, sizeof(sModelName));
+            sModelName[strlen(sModelName) - 4] = 0;
+            spawn(sModelName);
+
+            int i;
+            for (i = strlen(sModelName - 5); i > -1; i--)
+            {
+                if (sModelName[i] == '\\' || sModelName[i] == '/')
+                {
+                    break;
+                }
+            }
+
+            if (!SetCurrentDirectory(sDirectory))
+            {
+                FindClose(hFind);
+                return "FAILURE";
+            }
+            outputmodel(&sModelName[i + 1]);
+            g_pMaterialLibrary->OutputBinaryMaterials(sDirectory, OUTPUT_CUSTOM_MATERIALS);
+            SetCurrentDirectory(sCurrentDirectory);
+        } while (FindNextFile(hFind, &cFindData));
+        if (GetLastError() != ERROR_NO_MORE_FILES)
+        {
+            sResult = "FAILURE";
+        }
+    }
+    FindClose(hFind);
+    return sResult;
+}
+
 // PC 0x005AB3C0
 char* Part::Name()
 {

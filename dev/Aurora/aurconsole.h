@@ -34,7 +34,7 @@ public:
     void* m_pResource;
 };
 
-extern char returnvalue[];
+extern char returnvalue[1024];
 char* GetToken(char** psLine);
 
 class funcholderbase

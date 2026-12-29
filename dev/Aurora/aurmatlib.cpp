@@ -161,7 +161,7 @@ CAurMaterialLibrary::CAurMaterialLibrary()
 {
     m_nReserved4 = 0;
     m_bReserved44 = false;
-    m_nReserved48 = 0;
+    m_nBinarizedMaterials = 0;
     m_bBinarize = false;
     GetLocalBinarizeID = 0;
 }
@@ -627,4 +627,68 @@ CNodeMaterial* CAurMaterialLibrary::LoadLocalASCIIMaterial(char* sName)
     AurResFree(pResource, 0);
     pMaterial->InitializeTextures();
     return pMaterial;
+}
+
+void CAurMaterialLibrary::OutputBinaryMaterials(const char* sDirectory, int nMaterial)
+{
+    switch (nMaterial)
+    {
+    case OUTPUT_NEW_MATERIALS:
+        for (int i = m_nBinarizedMaterials; i < m_lstMaterialsByID.m_nCount; i++)
+        {
+            CNodeMaterial* pMaterial = m_lstMaterialsByID[i];
+            char sFileName[256];
+            safesprintf(sFileName, sizeof(sFileName), "%s%d.mab", sDirectory, pMaterial->m_nMaterialID);
+            FILE* pFile = fopen(sFileName, "wb+");
+            if (pFile != NULL)
+            {
+                pMaterial->ExportToBinary(pFile);
+                fclose(pFile);
+            }
+        }
+        break;
+    case OUTPUT_CUSTOM_MATERIALS:
+        for (int i = 0; i < m_lstCustomMaterials.m_nCount; i++)
+        {
+            CNodeMaterial* pMaterial = m_lstCustomMaterials[i];
+            char sFileName[256];
+            safesprintf(sFileName, sizeof(sFileName), "%s%d.mab", sDirectory, pMaterial->m_nMaterialID);
+            FILE* pFile = fopen(sFileName, "wb+");
+            if (pFile != NULL)
+            {
+                pMaterial->ExportToBinary(pFile);
+                fclose(pFile);
+            }
+        }
+        break;
+    case OUTPUT_ALL_MATERIALS:
+        for (int i = 0; i < m_lstMaterialsByID.m_nCount; i++)
+        {
+            CNodeMaterial* pMaterial = m_lstMaterialsByID[i];
+            char sFileName[256];
+            safesprintf(sFileName, sizeof(sFileName), "%s%d.mab", sDirectory, pMaterial->m_nMaterialID);
+            FILE* pFile = fopen(sFileName, "wb+");
+            if (pFile != NULL)
+            {
+                pMaterial->ExportToBinary(pFile);
+                fclose(pFile);
+            }
+        }
+        break;
+    default:
+    {
+        CNodeMaterial* pMaterial = m_lstMaterialsByID[nMaterial];
+        char sFileName[256];
+        safesprintf(sFileName, sizeof(sFileName), "%s%d.mab", sDirectory, pMaterial->m_nMaterialID);
+        FILE* pFile = fopen(sFileName, "wb+");
+        if (pFile != NULL)
+        {
+            pMaterial->ExportToBinary(pFile);
+            fclose(pFile);
+        }
+        break;
+    }
+    }
+    m_nBinarizedMaterials = m_lstMaterialsByID.m_nCount;
+    m_lstCustomMaterials.allocate(0);
 }

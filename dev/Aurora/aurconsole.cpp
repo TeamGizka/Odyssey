@@ -350,4 +350,23 @@ void AurResFreeDataBytes(void* pResource, unsigned char* pData)
         delete[] pData;
     }
 }
+
+char* GetToken(char** psLine)
+{
+    char* sToken = *psLine;
+    while (**psLine == ' ')
+    {
+        ++*psLine;
+    }
+    while (**psLine != 0 && **psLine != ' ')
+    {
+        ++*psLine;
+    }
+    if (**psLine == ' ')
+    {
+        **psLine = 0;
+        ++*psLine;
+    }
+    return sToken;
+}
 //
