@@ -37,25 +37,31 @@ public:
     virtual void SetVertexDataDW(Aurora::AuroraStreamMode nMode, DWORD dwValue) {}
 };
 
-class ImmRenderVT2 : public ImmRenderVT
+class ImmRenderVT2 : public ImmRender
 {
 public:
     ImmRenderVT2();
     virtual void SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1);
+    virtual void SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3);
+    virtual void SetVertexDataDW(Aurora::AuroraStreamMode nMode, DWORD dwValue) {}
 };
 
-class ImmRenderVT3 : public ImmRenderVT
+class ImmRenderVT3 : public ImmRender
 {
 public:
     ImmRenderVT3();
     virtual void SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1);
+    virtual void SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3);
+    virtual void SetVertexDataDW(Aurora::AuroraStreamMode nMode, DWORD dwValue) {}
 };
 
-class ImmRenderVT4 : public ImmRenderVT
+class ImmRenderVT4 : public ImmRender
 {
 public:
     ImmRenderVT4();
     virtual void SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1);
+    virtual void SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3);
+    virtual void SetVertexDataDW(Aurora::AuroraStreamMode nMode, DWORD dwValue) {}
 };
 
 #endif
