@@ -72,3 +72,8 @@ CInputTypeManager::~CInputTypeManager()
     }
     SetInputClass();
 }
+
+void CInputTypeManager::FinalClean()
+{
+    m_DataArray.SetSize(0);
+}
