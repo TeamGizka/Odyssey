@@ -9,7 +9,7 @@ static int g_nMaxTexMem = 64 * 1024 * 1024;
 
 CExoLinkedList CAuroraInterface::m_lstRequestedModel;
 
-//
+// Space held by code that is not part of this build.
 //
 //
 //

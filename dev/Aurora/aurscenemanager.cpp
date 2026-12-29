@@ -28,10 +28,10 @@ List<ISortedRenderable*> g_sortedrenderbuckets[AUR_NUM_SORTED_RENDER_BUCKETS];
 List<PartTrigger*> g_triggerbucket;
 List<PartTriMesh*> g_meshbuckets[AUR_MAX_MESH_BUCKETS];
 List<PartTriMesh*> g_backgroundbucket;
-int PartOutside(PartTriMesh* pTriMesh, List<Plane>& lstPlanes);
 int PartOutside(PartEmitter* pEmitter, List<Plane>& lstPlanes);
 int PartOutside(PartCloth* pCloth, List<Plane>& lstPlanes);
 int PartOutside(PartTrigger* pTrigger, List<Plane>& lstPlanes);
+int PartOutside(PartTriMesh* pTriMesh, List<Plane>& lstPlanes);
 // The render bucket of the particles and emitters sorted with the other renderables.
 #define AUR_SORTED_BUCKET_PARTICLES 3
 extern const int g_nRenderAABBs = 0;
