@@ -270,34 +270,6215 @@ List<IDirect3DBaseTexture9*> D3DRender::cm_listTextureList;
 List<TextureInfo*> D3DRender::cm_listTextureInfo;
 unsigned int D3DRender::cm_nD3DCurrentTID[8];
 bool bWrapThatGui;
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005C7720
+Vector Quaternion::axis() const
+{
+    Vector vAxis(m_fX, m_fY, m_fZ);
+    float dAngle = angle();
+    if (AbsoluteValue(dAngle) < 1e-7)
+    {
+        return Vector(1.0f, 0.0f, 0.0f);
+    }
+    float fScale = (float)(1.0 / sin(dAngle * 0.5));
+    return Vector(vAxis.m_fX * fScale, vAxis.m_fY * fScale, vAxis.m_fZ * fScale);
+}
+// PC 0x005C7810
+void D3DRender::Rotate(float fAngle, float fX, float fY, float fZ)
+{
+    D3DXVECTOR3 vAxis(fX, fY, fZ);
+    switch (cm_dwCurrentTransformState)
+    {
+    case 1:
+        cm_pViewStack->RotateAxisLocal(&vAxis, fAngle);
+        break;
+    case 2:
+        cm_pWorldStack->RotateAxisLocal(&vAxis, fAngle);
+        break;
+    case 3:
+        cm_pTextureStack->RotateAxisLocal(&vAxis, fAngle);
+        break;
+    }
+}
+// PC 0x005C7890
+void D3DRender::Translate(float fX, float fY, float fZ)
+{
+    switch (cm_dwCurrentTransformState)
+    {
+    case 0:
+        cm_pProjectionStack->TranslateLocal(fX, fY, fZ);
+        break;
+    case 2:
+        cm_pWorldStack->TranslateLocal(fX, fY, fZ);
+        break;
+    case 1:
+        cm_pViewStack->TranslateLocal(fX, fY, fZ);
+        break;
+    case 3:
+        cm_pTextureStack->TranslateLocal(fX, fY, fZ);
+        break;
+    }
+}
+// PC 0x005C7920
+void D3DRender::MultMatrix(const float* pMatrix)
+{
+    D3DXMATRIX mMatrix(pMatrix);
+    switch (cm_dwCurrentTransformState)
+    {
+    case 2:
+        cm_pWorldStack->MultMatrixLocal(&mMatrix);
+        break;
+    case 1:
+        cm_pViewStack->MultMatrixLocal(&mMatrix);
+        break;
+    case 3:
+        cm_pTextureStack->MultMatrixLocal(&mMatrix);
+        break;
+    case 0:
+        cm_pProjectionStack->MultMatrixLocal(&mMatrix);
+        break;
+    }
+}
+// PC 0x005C79B0
+void D3DRender::Scale(float fX, float fY, float fZ)
+{
+    if (fX != 1.0f || fY != 1.0f || fZ != 1.0f)
+    {
+        switch (cm_dwCurrentTransformState)
+        {
+        case 2:
+            cm_pWorldStack->ScaleLocal(fX, fY, fZ);
+            break;
+        case 1:
+            cm_pViewStack->ScaleLocal(fX, fY, fZ);
+            break;
+        case 3:
+            cm_pTextureStack->ScaleLocal(fX, fY, fZ);
+            break;
+        case 0:
+            cm_pProjectionStack->ScaleLocal(fX, fY, fZ);
+            break;
+        }
+    }
+}
+
+extern int counttrans;
+extern const DWORD blendTranslationTable[];
+
+// PC 0x005C7A80
+void D3DRender::SetBlendFunc(Aurora::AuroraBlendModes nSource, Aurora::AuroraBlendModes nDestination)
+{
+    if (nSource != cm_nPrevSrcBlendMode || nDestination != cm_nPrevDstBlendMode)
+    {
+        cm_nPrevSrcBlendMode = nSource;
+        cm_nPrevDstBlendMode = nDestination;
+        Dx9State::SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+        Dx9State::SetRenderState(D3DRS_SRCBLEND, blendTranslationTable[nSource]);
+        Dx9State::SetRenderState(D3DRS_DESTBLEND, blendTranslationTable[nDestination]);
+    }
+}
+// PC 0x005C7B50
+D3DXMATRIX* D3DRender::GetCurrentMatrix()
+{
+    switch (cm_dwCurrentTransformState)
+    {
+    case 0:
+        return cm_pProjectionStack->GetTop();
+    case 2:
+        return cm_pWorldStack->GetTop();
+    case 1:
+        return cm_pViewStack->GetTop();
+    case 3:
+        return cm_pTextureStack->GetTop();
+    }
+    return 0;
+}
+// PC 0x005C7BB0
+void D3DRender::LoadMatrix(const float* pMatrix)
+{
+    D3DXMATRIX mMatrix(pMatrix);
+    switch (cm_dwCurrentTransformState)
+    {
+    case 0:
+        cm_pProjectionStack->LoadMatrix(&mMatrix);
+        break;
+    case 1:
+        cm_pViewStack->LoadMatrix(&mMatrix);
+        break;
+    case 3:
+        cm_pTextureStack->LoadMatrix(&mMatrix);
+        break;
+    default:
+        cm_pWorldStack->LoadMatrix(&mMatrix);
+        break;
+    }
+}
+// PC 0x005C7C40
+unsigned int AurDirectX::D3DUsageConvert(unsigned int nUsage)
+{
+    unsigned int nD3DUsage = 0;
+    if (nUsage & 2)
+        nD3DUsage = D3DUSAGE_DYNAMIC;
+    if (nUsage & 8)
+        nD3DUsage |= D3DUSAGE_NPATCHES;
+    if (nUsage & AurDirectX::RequestPoolManager::POOL_COLOR)
+        nD3DUsage |= D3DUSAGE_WRITEONLY;
+    if (nUsage & AurDirectX::RequestPoolManager::POOL_NO_DEVICE_BUFFER)
+        nD3DUsage |= D3DUSAGE_DYNAMIC;
+    return nD3DUsage;
+}
+
+static void ClampLong(long& nValue, long nMinimum, long nMaximum)
+{
+    if (nValue < nMinimum)
+        nValue = nMinimum;
+    else if (nValue > nMaximum)
+        nValue = nMaximum;
+}
+
+int AurTextureSizeofDXTXImage(int nWidth, int nHeight, int nBlockSize, int nMipMaps, bool bAlign);
+extern bool g_LogRenderPaths;
+int GetPrimitiveCount(Aurora::AuroraPrimitiveTypes nPrimitive, int nVertices);
+
+// PC 0x005C7C70
+int GetPrimitiveCount(Aurora::AuroraPrimitiveTypes nPrimitive, int nVertices)
+{
+    switch (nPrimitive)
+    {
+    case Aurora::PRIMITIVE_TRIANGLE_STRIP:
+    case Aurora::PRIMITIVE_TRIANGLE_FAN:
+        if (nVertices >= 3)
+            return nVertices - 2;
+        break;
+    case Aurora::PRIMITIVE_TRIANGLES:
+        return nVertices / 3;
+    case Aurora::PRIMITIVE_POINTS:
+        return nVertices;
+    case Aurora::PRIMITIVE_LINES:
+        return nVertices / 2;
+    case Aurora::PRIMITIVE_LINE_STRIP:
+        if (nVertices >= 2)
+            return nVertices - 1;
+        break;
+    case Aurora::PRIMITIVE_QUADS:
+        return nVertices / 4;
+    }
+    return 0;
+}
+
+// PC 0x005CEB90
+void D3DRender::SetViewPort(int nX, int nY, int nWidth, int nHeight)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    if (cm_lpd3dDevice)
+    {
+        D3DVIEWPORT9 viewport;
+        memset(&viewport, 0, sizeof(viewport));
+        viewport.X = nX;
+        viewport.Y = nY;
+        viewport.Width = nWidth;
+        viewport.Height = nHeight;
+        viewport.MinZ = 0.0f;
+        viewport.MaxZ = 1.0f;
+        cm_D3DViewPort = viewport;
+        cm_lpd3dDevice->SetViewport(&viewport);
+        Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
+        Dx9State::SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+        Dx9State::SetRenderState(D3DRS_DIFFUSEMATERIALSOURCE, D3DMCS_MATERIAL);
+        Dx9State::SetRenderState(D3DRS_AMBIENTMATERIALSOURCE, D3DMCS_MATERIAL);
+        cm_listViewPortStack.SetSize(0);
+        cm_listViewPortStack.Add(viewport);
+    }
+}
+
+// PC 0x005CA3C0
+void D3DRender::SetMultiSampleType(D3DMULTISAMPLE_TYPE nType)
+{
+    if (cm_nMultiSampleType != nType)
+        cm_nMultiSampleType = nType;
+}
+
+void ViewportTransform(float& fX, float& fY, int* pGuiViewport, int* pViewport)
+{
+    float fScreenX = fX * pGuiViewport[VIEWPORT_WIDTH] + pGuiViewport[VIEWPORT_X];
+    fX = (fScreenX - pViewport[VIEWPORT_X]) / pViewport[VIEWPORT_WIDTH];
+    float fScreenY = fY * pGuiViewport[VIEWPORT_HEIGHT] + pGuiViewport[VIEWPORT_Y];
+    fY = (fScreenY - pViewport[VIEWPORT_Y]) / pViewport[VIEWPORT_HEIGHT];
+}
+
+// PC 0x005C89A0
+bool D3DRender::GetFrameBufferTexturesLoaded()
+{
+    return cm_FrameBufTargetTexture != 0;
+}
+
+// PC 0x005C7CF0
+void D3DRender::SetColor4f(float fRed, float fGreen, float fBlue, float fAlpha)
+{
+    cm_matDiffuseColor.r = fRed;
+    cm_matDiffuseColor.g = fGreen;
+    cm_matDiffuseColor.b = fBlue;
+    cm_matDiffuseColor.a = fAlpha;
+}
+// PC 0x005C7D20
+void D3DRender::SetColorv(const float* pfColor)
+{
+    SetColor4f(pfColor[0], pfColor[1], pfColor[2], pfColor[3]);
+}
+
 inline DWORD F2DW(float fValue)
 {
     return *((DWORD*)&fValue);
 }
-// PC 0x005C98F0
-void D3DRender::SetShockDistortionTexture(CAurTexture* pTexture)
+
+static unsigned long TranslatePoolFormat(unsigned long nFormat)
 {
-    if (m_pShockDistortionTexture != 0)
-        AurTextureRelease(m_pShockDistortionTexture);
-    m_pShockDistortionTexture = pTexture;
-    if (pTexture != 0)
-        AurTextureAddRef(pTexture);
+    unsigned long nFVF = 0;
+    if (nFormat & 1)
+        nFVF = D3DFVF_DIFFUSE;
+    if (nFormat & 2)
+        nFVF |= D3DFVF_NORMAL;
+    if (nFormat & 8)
+        nFVF |= D3DFVF_SPECULAR;
+    if (nFormat & 0x10)
+        nFVF |= D3DFVF_XYZ;
+    if (nFormat & 0x1000)
+        nFVF |= D3DFVF_TEX1;
+    if (nFormat & 0x2000)
+        nFVF |= D3DFVF_TEX2;
+    if (nFormat & 0x4000)
+        nFVF |= D3DFVF_TEX3;
+    return nFVF;
 }
-// PC 0x005C9920
-void D3DRender::SetAccumulationMaskTexture(CAurTexture* pTexture)
+
+// PC 0x005C7D50
+void FloatsFromColorValue(float* pColor, unsigned long nColor)
 {
-    if (m_pAccumulationMaskTexture != 0)
-        AurTextureRelease(m_pAccumulationMaskTexture);
-    m_pAccumulationMaskTexture = pTexture;
-    if (pTexture != 0)
-        AurTextureAddRef(pTexture);
+    pColor[0] = (float)((nColor >> 16) & 0xff) * (1.0f / 255.0f);
+    pColor[1] = (float)((nColor >> 8) & 0xff) * (1.0f / 255.0f);
+    pColor[2] = (float)(nColor & 0xff) * (1.0f / 255.0f);
+    pColor[3] = (float)(nColor >> 24) * (1.0f / 255.0f);
 }
-// PC 0x005C9970
-void D3DRender::EndFrameBufferModifications()
+
+// PC 0x005CED70
+void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices, CBaseMaterial* pMaterial,
+                               CAurTexture* pTexture, unsigned long nColor, IDirect3DTexture9* pD3DTexture)
 {
-    if (doframebuffer)
-        cm_nResetAliasingMode = 0;
+    int aGuiViewport[4];
+    D3DVIEWPORT9 viewport;
+    int aViewport[4];
+    HRESULT hResult = cm_lpd3dDevice->GetViewport(&viewport);
+    RenderSystem::LogError(hResult, __FILE__, __LINE__);
+    aViewport[VIEWPORT_X] = viewport.X;
+    aViewport[VIEWPORT_Y] = viewport.Y;
+    aViewport[VIEWPORT_WIDTH] = viewport.Width;
+    aViewport[VIEWPORT_HEIGHT] = viewport.Height;
+    int nScreenHeight = g_nScreenHeight;
+    aViewport[VIEWPORT_Y] = nScreenHeight - aViewport[VIEWPORT_Y] - aViewport[VIEWPORT_HEIGHT];
+    if (AurGUIGlobals::cm_nCurrentViewport >= 0)
+    {
+        short nViewport = AurGUIGlobals::cm_nCurrentViewport;
+        short* pViewport = AurGUIGlobals::cm_nViewportStack[nViewport];
+        aGuiViewport[VIEWPORT_X] = pViewport[VIEWPORT_X];
+        aGuiViewport[VIEWPORT_Y] = pViewport[VIEWPORT_Y];
+        aGuiViewport[VIEWPORT_WIDTH] = pViewport[VIEWPORT_WIDTH];
+        aGuiViewport[VIEWPORT_HEIGHT] = pViewport[VIEWPORT_HEIGHT];
+        aGuiViewport[VIEWPORT_Y] = viewport.Height - aGuiViewport[VIEWPORT_HEIGHT] - aGuiViewport[VIEWPORT_Y];
+    }
+    else
+    {
+        aGuiViewport[VIEWPORT_X] = aViewport[VIEWPORT_X];
+        aGuiViewport[VIEWPORT_Y] = aViewport[VIEWPORT_Y];
+        aGuiViewport[VIEWPORT_WIDTH] = aViewport[VIEWPORT_WIDTH];
+        aGuiViewport[VIEWPORT_HEIGHT] = aViewport[VIEWPORT_HEIGHT];
+    }
+    D3DXMATRIX* pWorld = cm_pWorldStack->GetTop();
+    PushCurrentMatrix();
+    LoadMatrixIdentity();
+    SetUpMatrixConstantsForShaders();
+    if (cm_bBrightenUseGamma)
+    {
+        // The gamma ramp brightens the whole screen: draw into a texture and undo it with the inverse curves.
+        if (cm_FrameBufTargetTexture == NULL)
+        {
+            PopCurrentMatrix();
+            return;
+        }
+        float afVertices[GUI_STACK_VERTICES * 3];
+        float* pTransformed;
+        float* pAllocated = NULL;
+        if (nVertices <= GUI_STACK_VERTICES)
+            pTransformed = afVertices;
+        else
+            pTransformed = pAllocated = new float[nVertices * sizeof(Vector) / sizeof(float)];
+        int nStride = bVertexColor ? sizeof(RenderVertexVTC) : sizeof(RenderVertexVT);
+        IDirect3DSurface9* pSurface;
+        IDirect3DSurface9* pRenderTarget;
+        IDirect3DSurface9* pDepthSurface;
+        cm_FrameBufTargetTexture->GetSurfaceLevel(0, &pSurface);
+//
+//
+//
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+        hResult = cm_lpd3dDevice->GetRenderTarget(0, &pRenderTarget);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        hResult = cm_lpd3dDevice->GetDepthStencilSurface(&pDepthSurface);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        hResult = cm_lpd3dDevice->SetRenderTarget(0, pSurface);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        pSurface->Release();
+
+//
+//
+//
+//
+//
+//
+        bool bPowerOfTwo = false;
+        int nWidth;
+        int nHeight;
+        if (pTexture == NULL && pMaterial == NULL && pD3DTexture == NULL)
+        {
+            cm_lpd3dDevice->SetTexture(0, NULL);
+            cm_nD3DCurrentTID[0] = 0;
+        }
+        else
+        {
+            if (pD3DTexture != NULL)
+            {
+                hResult = cm_lpd3dDevice->SetTexture(0, pD3DTexture);
+                RenderSystem::LogError(hResult, __FILE__, __LINE__);
+                cm_nD3DCurrentTID[0] = 0;
+            }
+            else if (pTexture != NULL)
+            {
+                nWidth = pTexture->GetWidth();
+                nHeight = pTexture->GetHeight();
+                bPowerOfTwo = ((nWidth - 1) & nWidth) == 0 && ((nHeight - 1) & nHeight) == 0;
+                pTexture->Bind();
+            }
+            else
+            {
+                pMaterial->BindTexture0();
+                nWidth = pMaterial->m_pTexture0->GetWidth();
+                nHeight = pMaterial->m_pTexture0->GetHeight();
+                bPowerOfTwo = ((nWidth - 1) & nWidth) == 0 && ((nHeight - 1) & nHeight) == 0;
+            }
+            if (bPowerOfTwo)
+            {
+                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
+                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
+            }
+            else
+            {
+                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+            }
+        }
+//
+//
+//
+//
+//
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+        hResult = cm_lpd3dDevice->SetPixelShader(NULL);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        if (bVertexColor)
+        {
+            cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX1]->Enable();
+        }
+        else
+        {
+            cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
+            float afColor[4];
+            FloatsFromColorValue(afColor, nColor);
+            cm_VertexProgramManager.SetFFDiffuseColor(afColor[0], afColor[1], afColor[2], afColor[3]);
+        }
+        Dx9State::SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+        SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ZERO);
+        char* pInput = (char*)pVertices;
+        for (int nVertex = 0; nVertex < nVertices; nVertex++)
+        {
+            float* pIn = (float*)(pInput + nVertex * nStride);
+            pTransformed[nVertex * 3] = pIn[0] * pWorld->m[0][0] + pIn[1] * pWorld->m[1][0] + pWorld->m[3][0];
+            pTransformed[nVertex * 3 + 1] = pIn[0] * pWorld->m[0][1] + pIn[1] * pWorld->m[1][1] + pWorld->m[3][1];
+            ViewportTransform(pTransformed[nVertex * 3], pTransformed[nVertex * 3 + 1], aGuiViewport, aViewport);
+//
+        }
+        OutputDebugString("LTI: D3DRender::DRawGuiElement() 1\n");
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+        hResult = cm_lpd3dDevice->SetRenderTarget(0, pRenderTarget);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        hResult = cm_lpd3dDevice->SetDepthStencilSurface(pDepthSurface);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        pRenderTarget->Release();
+        if (pDepthSurface)
+            pDepthSurface->Release();
+        Dx9State::SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
+        if (pMaterial != NULL)
+            pMaterial->SetGUIBlendingMode();
+        else
+            SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+        cm_lpd3dDevice->SetTexture(0, cm_FrameBufTargetTexture);
+        cm_lpd3dDevice->SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+        cm_lpd3dDevice->SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+        cm_lpd3dDevice->SetTexture(1, cm_pBrightenRedTexture);
+        cm_lpd3dDevice->SetSamplerState(1, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+        cm_lpd3dDevice->SetSamplerState(1, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+        cm_lpd3dDevice->SetTexture(2, cm_pBrightenGreenTexture);
+        cm_lpd3dDevice->SetSamplerState(2, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+        cm_lpd3dDevice->SetSamplerState(2, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+        cm_lpd3dDevice->SetTexture(3, cm_pBrightenBlueTexture);
+        cm_lpd3dDevice->SetSamplerState(3, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+        cm_lpd3dDevice->SetSamplerState(3, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+        cm_lpd3dDevice->SetPixelShader(g_pOverbrightenShader);
+        if (bVertexColor)
+            cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
+        cm_VertexProgramManager.SetFFDiffuseColor(1.0f, 1.0f, 1.0f, 1.0f);
+        RECT rcScissor;
+        rcScissor.left = aGuiViewport[VIEWPORT_X];
+        rcScissor.top = g_nScreenHeight - aGuiViewport[VIEWPORT_HEIGHT] - aGuiViewport[VIEWPORT_Y];
+        rcScissor.right = aGuiViewport[VIEWPORT_X] + aGuiViewport[VIEWPORT_WIDTH];
+        rcScissor.bottom = g_nScreenHeight - aGuiViewport[VIEWPORT_Y];
+        ClampLong(rcScissor.left, 0, g_nScreenWidth);
+        ClampLong(rcScissor.right, rcScissor.left, g_nScreenWidth);
+        ClampLong(rcScissor.top, 0, g_nScreenHeight);
+        ClampLong(rcScissor.bottom, rcScissor.top, g_nScreenHeight);
+        Dx9State::SetRenderState(D3DRS_SCISSORTESTENABLE, TRUE);
+        cm_lpd3dDevice->SetScissorRect(&rcScissor);
+        OutputDebugString("LTI: D3DRender::DrawGuiElement() 2\n");
+        Dx9State::SetRenderState(D3DRS_SCISSORTESTENABLE, FALSE);
+        cm_lpd3dDevice->SetPixelShader(NULL);
+        for (int nStage = 0; nStage < 4; nStage++)
+        {
+            cm_lpd3dDevice->SetTexture(nStage, NULL);
+            cm_nD3DCurrentTID[nStage] = 0;
+        }
+        if (pMaterial != NULL)
+            pMaterial->UnSetGUIBlendingMode();
+        delete[] pAllocated;
+    }
+    else
+    {
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+        bool bPowerOfTwo = false;
+        if (pTexture != NULL || pMaterial != NULL || pD3DTexture != NULL)
+        {
+            if (pD3DTexture != NULL)
+            {
+                cm_lpd3dDevice->SetTexture(0, pD3DTexture);
+                cm_nD3DCurrentTID[0] = 0;
+            }
+            else if (pTexture != NULL)
+            {
+                int nWidth = pTexture->GetWidth();
+                int nHeight = pTexture->GetHeight();
+                bPowerOfTwo = ((nWidth - 1) & nWidth) == 0 && ((nHeight - 1) & nHeight) == 0;
+                pTexture->Bind();
+            }
+            else
+            {
+                pMaterial->BindTexture0();
+                int nWidth = pMaterial->m_pTexture0->GetWidth();
+                int nHeight = pMaterial->m_pTexture0->GetHeight();
+                bPowerOfTwo = ((nWidth - 1) & nWidth) == 0 && ((nHeight - 1) & nHeight) == 0;
+            }
+            bPowerOfTwo = bPowerOfTwo && bWrapThatGui;
+            if (bPowerOfTwo)
+            {
+                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
+                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
+            }
+            else
+            {
+                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+            }
+        }
+        else
+        {
+
+            hResult = cm_lpd3dDevice->SetTexture(0, NULL);
+            RenderSystem::LogError(hResult, __FILE__, __LINE__);
+            cm_nD3DCurrentTID[0] = 0;
+        }
+        if (pMaterial != NULL)
+            pMaterial->SetGUIBlendingMode();
+        else
+            SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+        RECT rcScissor;
+        rcScissor.left = aGuiViewport[VIEWPORT_X];
+        rcScissor.top = g_nScreenHeight - aGuiViewport[VIEWPORT_HEIGHT] - aGuiViewport[VIEWPORT_Y];
+        rcScissor.right = aGuiViewport[VIEWPORT_X] + aGuiViewport[VIEWPORT_WIDTH];
+        rcScissor.bottom = g_nScreenHeight - aGuiViewport[VIEWPORT_Y];
+        ClampLong(rcScissor.left, 0, g_nScreenWidth);
+        ClampLong(rcScissor.right, rcScissor.left, g_nScreenWidth);
+        ClampLong(rcScissor.top, 0, g_nScreenHeight);
+        ClampLong(rcScissor.bottom, rcScissor.top, g_nScreenHeight);
+        Dx9State::SetRenderState(D3DRS_SCISSORTESTENABLE, TRUE);
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+        hResult = cm_lpd3dDevice->SetScissorRect(&rcScissor);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        hResult = cm_lpd3dDevice->SetPixelShader(NULL);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+
+        IDirect3DVertexBuffer9* pBuffer;
+        int nStride;
+        if (bVertexColor)
+        {
+            cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX1]->Enable();
+            pBuffer = lpVbVTC;
+            nStride = sizeof(RenderVertexVTC);
+        }
+        else
+        {
+            cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
+            float afColor[4];
+            FloatsFromColorValue(afColor, nColor);
+            cm_VertexProgramManager.SetFFDiffuseColor(afColor[0], afColor[1], afColor[2], afColor[3]);
+            pBuffer = lpVbVT;
+            nStride = sizeof(RenderVertexVT);
+        }
+        char* pBits;
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+        hResult = pBuffer->Lock(0, 0, (void**)&pBits, D3DLOCK_DISCARD);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        // Each quad becomes two triangles.
+        char* pOut = pBits;
+        int i;
+        for (i = 0; i < nVertices; i += 4)
+        {
+            memcpy(pOut, (char*)pVertices + i * nStride, 3 * nStride);
+            pOut += 3 * nStride;
+            memcpy(pOut, (char*)pVertices + i * nStride, nStride);
+            pOut += nStride;
+            memcpy(pOut, (char*)pVertices + (i + 2) * nStride, 2 * nStride);
+            pOut += 2 * nStride;
+        }
+        float* pPosition = (float*)pBits;
+//
+        for (i = 0; i < nVertices * 3 / 2; i++)
+        {
+            D3DXVECTOR2 vPosition = *(D3DXVECTOR2*)pPosition;
+            pPosition[0] = vPosition.x * pWorld->m[0][0] + vPosition.y * pWorld->m[1][0] + pWorld->m[3][0];
+            pPosition[1] = vPosition.x * pWorld->m[0][1] + vPosition.y * pWorld->m[1][1] + pWorld->m[3][1];
+            ViewportTransform(pPosition[0], pPosition[1], aGuiViewport, aViewport);
+//
+//
+            pPosition = (float*)((char*)pPosition + nStride);
+        }
+        pBuffer->Unlock();
+        Dx9State::SetStreamSource(0, pBuffer, 0, nStride);
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+        hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLELIST, 0, nVertices / 2);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        Dx9State::SetRenderState(D3DRS_SCISSORTESTENABLE, FALSE);
+        if (pMaterial != NULL)
+            pMaterial->UnSetGUIBlendingMode();
+    }
+    PopCurrentMatrix();
 }
+
+// PC 0x005C7DF0
+void D3DRender::Transform(const Vector& vPosition, const Quaternion& qOrientation)
+{
+    ++counttrans;
+    static D3DXMATRIX matMult;
+    MakeMatrix4x4((float*)&matMult, vPosition, qOrientation);
+    switch (cm_dwCurrentTransformState)
+    {
+    case 1:
+        cm_pViewStack->MultMatrixLocal(&matMult);
+        break;
+    case 2:
+        cm_pWorldStack->MultMatrixLocal(&matMult);
+        break;
+    case 3:
+        cm_pTextureStack->MultMatrixLocal(&matMult);
+        break;
+    }
+}
+
+// PC 0x005CFDA0
+void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& vEnd, const Vector& vColor,
+                             Aurora::AuroraFillModes nFillMode)
+{
+    static BOOL bCreated = FALSE;
+    static unsigned long nCylinderVertexToken = 0;
+    static RenderVertexVC* pvcCylinderRenderVerts = NULL;
+    List<Vector> lstCircle;
+    int i;
+    if (!bCreated)
+    {
+        // The wall is made once: a circle of six parts, drawn at seven heights.
+        RequestPool(0, CYLINDER_VERTICES * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nCylinderVertexToken);
+        pvcCylinderRenderVerts = (RenderVertexVC*)LockPool(nCylinderVertexToken, 0, 0, D3DLOCK_DISCARD);
+        for (i = 0; i < CYLINDER_PARTS + 1; i++)
+        {
+            Matrix mTurn(Vector(cos(((float)i / (float)CYLINDER_PARTS) * TWO_PI), -sin(((float)i / (float)CYLINDER_PARTS) * TWO_PI), 0.0f), Vector(sin(((float)i / (float)CYLINDER_PARTS) * TWO_PI), cos(((float)i / (float)CYLINDER_PARTS) * TWO_PI), 0.0f),
+                                 Vector(0.0f, 0.0f, 1.0f));
+            lstCircle.Add(mTurn * Vector(0.0f, 1.0f, 0.0f));
+        }
+        int nVertex = 0;
+        for (i = 0; i < CYLINDER_PARTS; i++)
+        {
+            int nSides = lstCircle.GetSize() - 1;
+            for (int j = 0; j < nSides; j++)
+            {
+                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j].m_fX;
+                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j].m_fY;
+                pvcCylinderRenderVerts[nVertex].position[2] = (float)i / (float)CYLINDER_PARTS;
+                nVertex++;
+                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j].m_fX;
+                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j].m_fY;
+                pvcCylinderRenderVerts[nVertex].position[2] = (float)(i + 1) / (float)CYLINDER_PARTS;
+                nVertex++;
+                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j + 1].m_fX;
+                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j + 1].m_fY;
+                pvcCylinderRenderVerts[nVertex].position[2] = (float)i / (float)CYLINDER_PARTS;
+                nVertex++;
+                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j + 1].m_fX;
+                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j + 1].m_fY;
+                pvcCylinderRenderVerts[nVertex].position[2] = (float)i / (float)CYLINDER_PARTS;
+                nVertex++;
+                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j].m_fX;
+                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j].m_fY;
+                pvcCylinderRenderVerts[nVertex].position[2] = (float)(i + 1) / (float)CYLINDER_PARTS;
+                nVertex++;
+                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j + 1].m_fX;
+                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j + 1].m_fY;
+                pvcCylinderRenderVerts[nVertex].position[2] = (float)(i + 1) / (float)CYLINDER_PARTS;
+                nVertex++;
+            }
+        }
+        UnlockPool(nCylinderVertexToken);
+        bCreated = TRUE;
+    }
+
+    DWORD nOldFillMode;
+    cm_lpd3dDevice->GetRenderState(D3DRS_FILLMODE, &nOldFillMode);
+    D3DRENDERSTATETYPE eState = D3DRS_CULLMODE;
+    DWORD nOldCullMode = Dx9State::RenderStates[eState];
+    if (nFillMode == Aurora::FILL_LINE)
+        cm_lpd3dDevice->SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
+    else
+        cm_lpd3dDevice->SetRenderState(D3DRS_FILLMODE, D3DFILL_SOLID);
+    Dx9State::SetRenderState(eState, D3DCULL_NONE);
+    cm_lpd3dDevice->SetPixelShader(NULL);
+    AurTextureGetNULL()->Bind();
+    SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+    pvcCylinderRenderVerts = (RenderVertexVC*)LockPool(nCylinderVertexToken, 0, 0, D3DLOCK_DISCARD);
+    for (i = 0; i < CYLINDER_VERTICES; i++)
+    {
+        int nColor = (((0xFFFFFF00 | (int)(vColor.m_fX * 255.0f)) << 8 | (int)(vColor.m_fY * 255.0f)) << 8) | (int)(vColor.m_fZ * 255.0f);
+        pvcCylinderRenderVerts[i].color = nColor;
+    }
+    UnlockPool(nCylinderVertexToken);
+
+    PushCurrentMatrix();
+    LoadMatrixIdentity();
+    Translate(vStart.m_fX, vStart.m_fY, vStart.m_fZ);
+    Vector vDirection = vEnd - vStart;
+    vDirection = normalize(vDirection);
+    Vector vAxis = cross(Vector(0.0f, 0.0f, 1.0f), vDirection);
+    float fCosine = vDirection * zaxis;
+    if (fabs(1.0f - fCosine) > 0.00001f)
+    {
+        // Turn the axis into the direction, then turn the seam back to where it was.
+        float fAngle = acos(fCosine);
+        Rotate(fAngle, vAxis.m_fX, vAxis.m_fY, vAxis.m_fZ);
+        Vector vSeam = Quaternion(vAxis, fAngle) * xaxis;
+        float fSeam = atan2(vSeam.m_fY, vSeam.m_fX);
+        Rotate(fSeam, 0.0f, 0.0f, 1.0f);
+    }
+    Scale(fRadius, fRadius, magnitude(vEnd - vStart));
+    RenderObjectsVC(Aurora::PRIMITIVE_TRIANGLES, nCylinderVertexToken, CYLINDER_VERTICES);
+    PopCurrentMatrix();
+    cm_lpd3dDevice->SetRenderState(D3DRS_FILLMODE, nOldFillMode);
+    Dx9State::SetRenderState(eState, nOldCullMode);
+}
+
+// PC 0x005D05F0
+void D3DRender::DrawSphere(float fRadius, const Vector& vCenter, const Vector& vColor, Aurora::AuroraFillModes nFillMode)
+{
+    static BOOL bCreated = FALSE;
+    static unsigned long nSphereVertexToken = 0;
+    static RenderVertexVC* pvcSphereRenderVerts = NULL;
+    List<Vector> lstVertices;
+    int i;
+    if (!bCreated)
+    {
+        // A cube with three by three squares on each face, blown up to a sphere.
+        RequestPool(0, SPHERE_VERTICES * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nSphereVertexToken);
+        pvcSphereRenderVerts = (RenderVertexVC*)LockPool(nSphereVertexToken, 0, 0, D3DLOCK_DISCARD);
+        for (i = 0; i < SPHERE_PARTS; i++)
+        {
+            for (int j = 0; j < SPHERE_PARTS; j++)
+            {
+                Vector vCorner((float)j / (float)SPHERE_PARTS - 0.5f, (float)i / (float)SPHERE_PARTS - 0.5f, 0.0f);
+                Vector vNext((float)(j + 1) / (float)SPHERE_PARTS - 0.5f, (float)i / (float)SPHERE_PARTS - 0.5f, 0.0f);
+                Vector vAbove((float)j / (float)SPHERE_PARTS - 0.5f, (float)(i + 1) / (float)SPHERE_PARTS - 0.5f, 0.0f);
+                Vector vOpposite((float)(j + 1) / (float)SPHERE_PARTS - 0.5f, (float)(i + 1) / (float)SPHERE_PARTS - 0.5f, 0.0f);
+                Vector vPoint;
+                vPoint = vCorner;
+                vPoint.m_fZ = 0.5f;
+                lstVertices.Add(vPoint);
+                vPoint = vAbove;
+                vPoint.m_fZ = 0.5f;
+                lstVertices.Add(vPoint);
+                vPoint = vNext;
+                vPoint.m_fZ = 0.5f;
+                lstVertices.Add(vPoint);
+                vPoint = vAbove;
+                vPoint.m_fZ = 0.5f;
+                lstVertices.Add(vPoint);
+                vPoint = vNext;
+                vPoint.m_fZ = 0.5f;
+                lstVertices.Add(vPoint);
+                vPoint = vOpposite;
+                vPoint.m_fZ = 0.5f;
+                lstVertices.Add(vPoint);
+                vPoint = vCorner;
+                vPoint.m_fZ = -0.5f;
+                lstVertices.Add(vPoint);
+                vPoint = vAbove;
+                vPoint.m_fZ = -0.5f;
+                lstVertices.Add(vPoint);
+                vPoint = vNext;
+                vPoint.m_fZ = -0.5f;
+                lstVertices.Add(vPoint);
+                vPoint = vAbove;
+                vPoint.m_fZ = -0.5f;
+                lstVertices.Add(vPoint);
+                vPoint = vNext;
+                vPoint.m_fZ = -0.5f;
+                lstVertices.Add(vPoint);
+                vPoint = vOpposite;
+                vPoint.m_fZ = -0.5f;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = 0.5f;
+                vPoint.m_fY = vCorner.m_fY;
+                vPoint.m_fZ = vCorner.m_fX;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = 0.5f;
+                vPoint.m_fY = vAbove.m_fY;
+                vPoint.m_fZ = vAbove.m_fX;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = 0.5f;
+                vPoint.m_fY = vNext.m_fY;
+                vPoint.m_fZ = vNext.m_fX;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = 0.5f;
+                vPoint.m_fY = vAbove.m_fY;
+                vPoint.m_fZ = vAbove.m_fX;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = 0.5f;
+                vPoint.m_fY = vNext.m_fY;
+                vPoint.m_fZ = vNext.m_fX;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = 0.5f;
+                vPoint.m_fY = vOpposite.m_fY;
+                vPoint.m_fZ = vOpposite.m_fX;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = -0.5f;
+                vPoint.m_fY = vCorner.m_fY;
+                vPoint.m_fZ = vCorner.m_fX;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = -0.5f;
+                vPoint.m_fY = vAbove.m_fY;
+                vPoint.m_fZ = vAbove.m_fX;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = -0.5f;
+                vPoint.m_fY = vNext.m_fY;
+                vPoint.m_fZ = vNext.m_fX;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = -0.5f;
+                vPoint.m_fY = vAbove.m_fY;
+                vPoint.m_fZ = vAbove.m_fX;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = -0.5f;
+                vPoint.m_fY = vNext.m_fY;
+                vPoint.m_fZ = vNext.m_fX;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = -0.5f;
+                vPoint.m_fY = vOpposite.m_fY;
+                vPoint.m_fZ = vOpposite.m_fX;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = vCorner.m_fX;
+                vPoint.m_fY = 0.5f;
+                vPoint.m_fZ = vCorner.m_fY;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = vAbove.m_fX;
+                vPoint.m_fY = 0.5f;
+                vPoint.m_fZ = vAbove.m_fY;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = vNext.m_fX;
+                vPoint.m_fY = 0.5f;
+                vPoint.m_fZ = vNext.m_fY;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = vAbove.m_fX;
+                vPoint.m_fY = 0.5f;
+                vPoint.m_fZ = vAbove.m_fY;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = vNext.m_fX;
+                vPoint.m_fY = 0.5f;
+                vPoint.m_fZ = vNext.m_fY;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = vOpposite.m_fX;
+                vPoint.m_fY = 0.5f;
+                vPoint.m_fZ = vOpposite.m_fY;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = vCorner.m_fX;
+                vPoint.m_fY = -0.5f;
+                vPoint.m_fZ = vCorner.m_fY;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = vAbove.m_fX;
+                vPoint.m_fY = -0.5f;
+                vPoint.m_fZ = vAbove.m_fY;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = vNext.m_fX;
+                vPoint.m_fY = -0.5f;
+                vPoint.m_fZ = vNext.m_fY;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = vAbove.m_fX;
+                vPoint.m_fY = -0.5f;
+                vPoint.m_fZ = vAbove.m_fY;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = vNext.m_fX;
+                vPoint.m_fY = -0.5f;
+                vPoint.m_fZ = vNext.m_fY;
+                lstVertices.Add(vPoint);
+                vPoint.m_fX = vOpposite.m_fX;
+                vPoint.m_fY = -0.5f;
+                vPoint.m_fZ = vOpposite.m_fY;
+                lstVertices.Add(vPoint);
+            }
+        }
+        for (i = 0; i < lstVertices.m_nCount; i++)
+        {
+            lstVertices.m_pList[i] = normalize(lstVertices.m_pList[i]);
+            pvcSphereRenderVerts[i].position[0] = lstVertices.m_pList[i].m_fX;
+            pvcSphereRenderVerts[i].position[1] = lstVertices.m_pList[i].m_fY;
+            pvcSphereRenderVerts[i].position[2] = lstVertices.m_pList[i].m_fZ;
+        }
+        UnlockPool(nSphereVertexToken);
+        bCreated = TRUE;
+    }
+
+    DWORD nOldFillMode;
+    cm_lpd3dDevice->GetRenderState(D3DRS_FILLMODE, &nOldFillMode);
+    DWORD nOldCullMode = Dx9State::RenderStates[D3DRS_CULLMODE];
+    if (nFillMode == Aurora::FILL_LINE)
+        cm_lpd3dDevice->SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
+    else
+        cm_lpd3dDevice->SetRenderState(D3DRS_FILLMODE, D3DFILL_SOLID);
+    Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+    Dx9State::SetRenderState(D3DRS_FILLMODE, fillTranslationTable[nFillMode]);
+    cm_lpd3dDevice->SetPixelShader(NULL);
+    AurTextureGetNULL()->Bind();
+    SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+    pvcSphereRenderVerts = (RenderVertexVC*)LockPool(nSphereVertexToken, 0, 0, D3DLOCK_DISCARD);
+    for (i = 0; i < SPHERE_VERTICES; i++)
+    {
+        pvcSphereRenderVerts[i].color = (((0xFFFFFF00 | (int)(vColor.m_fX * 255.0f)) << 8 | (int)(vColor.m_fY * 255.0f)) << 8) | (int)(vColor.m_fZ * 255.0f);
+    }
+    UnlockPool(nSphereVertexToken);
+
+    PushCurrentMatrix();
+    LoadMatrixIdentity();
+    Translate(vCenter.m_fX, vCenter.m_fY, vCenter.m_fZ);
+    Scale(fRadius, fRadius, fRadius);
+    RenderObjectsVC(Aurora::PRIMITIVE_TRIANGLES, nSphereVertexToken, SPHERE_VERTICES);
+    PopCurrentMatrix();
+    cm_lpd3dDevice->SetRenderState(D3DRS_FILLMODE, nOldFillMode);
+    Dx9State::SetRenderState(D3DRS_CULLMODE, nOldCullMode);
+}
+
+// PC 0x005C7E70
+unsigned long D3DRender::RequestPool(int nType, unsigned long nSize, int nUsage, int nFlags, unsigned long* pnPool)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    if (nType == Aurora::POOL_VERTEX)
+    {
+        manRef->RequestVertexPool(nSize, nUsage, TranslatePoolFormat(nFlags), (unsigned int*)pnPool,
+                                  cm_lpd3dDevice);
+    }
+    else
+    {
+        manRef->RequestIndexPool(nSize, nUsage, D3DFMT_INDEX16, (unsigned int*)pnPool, cm_lpd3dDevice);
+    }
+    return *pnPool;
+}
+// PC 0x005C7F70
+void* D3DRender::LockPool(unsigned long nPool, unsigned long nOffset, unsigned long nSize, unsigned long nFlags)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    return manRef->LockPool(nPool, nOffset, nSize, nFlags);
+}
+// PC 0x005C7FE0
+IDirect3DVertexBuffer9* D3DRender::GetPool(unsigned int nPool)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    return manRef->GetPool(nPool);
+}
+// PC 0x005C8040
+void D3DRender::UnlockPool(unsigned long nPool)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    manRef->UnlockPool(nPool);
+}
+// PC 0x005C80A0
+void D3DRender::DeletePool(unsigned int nPool)
+{
+    if (nPool != INVALID_POOL)
+    {
+        static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+        manRef->DeletePool(nPool);
+    }
+}
+
+// PC 0x005CA3E0
+void D3DRender::ShutdownPool()
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    manRef->ShutdownPool();
+    if (AurDirectX::RequestPoolManager::g_pRequestPoolManager != 0)
+    {
+        delete AurDirectX::RequestPoolManager::g_pRequestPoolManager;
+        AurDirectX::RequestPoolManager::g_pRequestPoolManager = 0;
+    }
+}
+
+// PC 0x005C8110
+void D3DRender::ResizePool(unsigned int nPool, unsigned int nSize)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    manRef->ResizePool(nPool, nSize, cm_lpd3dDevice);
+}
+// PC 0x005C8180
+HRESULT D3DRender::SetQuadIndexBuffer(int nQuads)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    int nCount = nQuads;
+    if (nCount <= MIN_QUAD_INDEX_COUNT)
+        nCount = MIN_QUAD_INDEX_COUNT;
+    unsigned int nSize = nCount * 6 * sizeof(unsigned short);
+    if (m_nQuadIndexToken == INVALID_POOL || manRef->GetPoolSize(m_nQuadIndexToken) < nSize)
+    {
+        if (m_nQuadIndexToken == INVALID_POOL)
+        {
+            manRef->RequestIndexPool(nSize, AurDirectX::RequestPoolManager::POOL_COLOR, D3DFMT_INDEX16,
+                                     &m_nQuadIndexToken, cm_lpd3dDevice);
+        }
+        else
+        {
+            manRef->ResizePool(m_nQuadIndexToken, nSize, cm_lpd3dDevice);
+        }
+        unsigned short* pIndices = (unsigned short*)manRef->LockPool(m_nQuadIndexToken, 0, 0, 0);
+        for (int i = 0; i < nCount; i++)
+        {
+            *pIndices++ = i * 4;
+            *pIndices++ = i * 4 + 1;
+            *pIndices++ = i * 4 + 2;
+            *pIndices++ = i * 4;
+            *pIndices++ = i * 4 + 2;
+            *pIndices++ = i * 4 + 3;
+        }
+        manRef->UnlockPool(m_nQuadIndexToken);
+    }
+    IDirect3DIndexBuffer9* pIndexBuffer = (IDirect3DIndexBuffer9*)manRef->GetPool(m_nQuadIndexToken);
+    return cm_lpd3dDevice->SetIndices(pIndexBuffer);
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005CA470
+void D3DRender::RenderObjectsVTCQuad(unsigned int nPool, int nVertices)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    if (nVertices != 0)
+    {
+        manRef->UnlockPool(nPool);
+        Dx9State::SetStreamSource(0, manRef->GetPool(nPool), 0, sizeof(RenderVertexVTC));
+        cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX1]->Enable();
+        SetUpMatrixConstantsForShaders();
+        if (nVertices > MAX_QUAD_VERTICES)
+            nVertices = MAX_QUAD_VERTICES;
+        if (g_LogRenderPaths)
+            RenderSystem::Log("  RenderObjectsVTCQuad()\n");
+        SetQuadIndexBuffer(nVertices / 4);
+        HRESULT hResult = cm_lpd3dDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, nVertices, 0, nVertices / 2);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005CA5A0
+void D3DRender::RenderObjectsVTCQuadUP(RenderVertexVTC* pVertices, int nVertices)
+{
+    static unsigned short qInd[MAX_QUAD_VERTICES * 6 / 4];
+    if (nVertices != 0)
+    {
+        cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX1]->Enable();
+        SetUpMatrixConstantsForShaders();
+        if (nVertices > MAX_QUAD_VERTICES)
+            nVertices = MAX_QUAD_VERTICES;
+        unsigned short nIndex = 0;
+        for (unsigned short nVertex = 0; nVertex < (unsigned short)nVertices; nVertex += 4)
+        {
+            qInd[nIndex] = nVertex;
+            qInd[nIndex + 1] = nVertex + 1;
+            qInd[nIndex + 2] = nVertex + 2;
+            qInd[nIndex + 3] = nVertex;
+            qInd[nIndex + 4] = nVertex + 2;
+            qInd[nIndex + 5] = nVertex + 3;
+            nIndex += 6;
+        }
+        HRESULT hResult = cm_lpd3dDevice->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST, 0, nVertices, nVertices / 2, qInd,
+                                                                 D3DFMT_INDEX16, pVertices, sizeof(RenderVertexVTC));
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+    }
+}
+
+// PC 0x005C82D0
+void D3DRender::CopyTextureToTextureMemory(const void* pImage, D3DLOCKED_RECT* pLock, int nWidth, int nHeight,
+                                           Aurora::AuroraTextureFormats nFormat)
+{
+    char szMessage[256];
+    const unsigned char* pSource = (const unsigned char*)pImage;
+    if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE)
+    {
+        int nBytes = 1;
+        for (int y = 0; y < nHeight; y++)
+        {
+            memcpy((unsigned char*)pLock->pBits + y * pLock->Pitch, pSource + y * nWidth * nBytes, nWidth * nBytes);
+        }
+    }
+    else if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA)
+    {
+        int nBytes = 2;
+        for (int y = 0; y < nHeight; y++)
+        {
+            memcpy((unsigned char*)pLock->pBits + y * pLock->Pitch, pSource + y * nWidth * nBytes, nWidth * nBytes);
+        }
+    }
+    else if (nFormat == Aurora::TEXTURE_FORMAT_RGBA)
+    {
+        int nBytes = 4;
+        for (int y = 0; y < nHeight; y++)
+        {
+            memcpy((unsigned char*)pLock->pBits + y * pLock->Pitch, pSource + y * nWidth * nBytes, nWidth * nBytes);
+        }
+    }
+    else if (nFormat == Aurora::TEXTURE_FORMAT_BGRA)
+    {
+        for (int y = 0; y < nHeight; y++)
+        {
+            for (int x = 0; x < nWidth; x++)
+            {
+                ((unsigned char*)pLock->pBits)[y * pLock->Pitch + x * 4] = pSource[(y * nWidth + x) * 4 + 2];
+                ((unsigned char*)pLock->pBits)[y * pLock->Pitch + x * 4 + 1] = pSource[(y * nWidth + x) * 4 + 1];
+                ((unsigned char*)pLock->pBits)[y * pLock->Pitch + x * 4 + 2] = pSource[(y * nWidth + x) * 4];
+                ((unsigned char*)pLock->pBits)[y * pLock->Pitch + x * 4 + 3] = pSource[(y * nWidth + x) * 4 + 3];
+            }
+        }
+    }
+    else if (nFormat == Aurora::TEXTURE_FORMAT_RGB)
+    {
+        for (int y = 0; y < nHeight; y++)
+        {
+            for (int x = 0; x < nWidth; x++)
+            {
+                ((unsigned char*)pLock->pBits)[y * pLock->Pitch + x * 4] = pSource[(y * nWidth + x) * 3];
+                ((unsigned char*)pLock->pBits)[y * pLock->Pitch + x * 4 + 1] = pSource[(y * nWidth + x) * 3 + 1];
+                ((unsigned char*)pLock->pBits)[y * pLock->Pitch + x * 4 + 2] = pSource[(y * nWidth + x) * 3 + 2];
+                ((unsigned char*)pLock->pBits)[y * pLock->Pitch + x * 4 + 3] = 0xFF;
+            }
+        }
+    }
+    else
+    {
+        safesprintf(szMessage, 256, "texture format: %d not implemented", nFormat);
+    }
+}
+
+// PC 0x005D1810
+void D3DRender::Create3DTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex)
+{
+    unsigned char* pImage = pTexture->GetImage();
+    int nDepth = pTexture->GetFileRange();
+    int nWidth = pTexture->GetWidth();
+    int nHeight = pTexture->GetHeight();
+    int nBPP = pTexture->GetBPP();
+    int nNumX = pTexture->GetNumX();
+    int nNumY = pTexture->GetNumY();
+    unsigned char bMipMap = pTexture->GetMipMap();
+    int nFilter = pTexture->GetFilter();
+    int nFormat = pTexture->GetTextureFormat();
+    if (nDepth == 0)
+    {
+        CreateTexture(pTexture, bMipMaps, nIndex, false);
+        return;
+    }
+    IDirect3DVolumeTexture9* pVolumeTexture;
+    cm_lpd3dDevice->CreateVolumeTexture(nWidth, nHeight, nDepth, 1, 0, texFormatTranslationTable[nFormat],
+                                        D3DPOOL_MANAGED, &pVolumeTexture, NULL);
+    IDirect3DBaseTexture9* pOldTexture = cm_listTextureList[cm_nCurrentProcessingTextureIndex];
+    cm_listTextureList[cm_nCurrentProcessingTextureIndex] = pVolumeTexture;
+    if (!bMipMaps)
+    {
+        if (cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] == 0)
+            delete cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
+        cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
+    }
+    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_bVolume = 1;
+    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nType = 0;
+    cm_pCurrentTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
+    cm_pCurrentTextureInfo->m_nWrapR = Aurora::TEXPARAM_CLAMP_TO_EDGE;
+    if (nFilter == 1)
+        cm_pCurrentTextureInfo->m_nMipFilter = Aurora::TEXPARAM_LINEAR;
+    else
+        cm_pCurrentTextureInfo->m_nMipFilter = nFilter ? Aurora::TEXPARAM_LINEAR_MIPMAP_NONE : Aurora::TEXPARAM_NEAREST;
+    cm_pCurrentTextureInfo->m_nMinFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
+    cm_pCurrentTextureInfo->m_nMagFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
+    if (pOldTexture)
+        pOldTexture->Release();
+    cm_pCurrentProcessingTexture = pVolumeTexture;
+    D3DVOLUME_DESC desc;
+    pVolumeTexture->GetLevelDesc(0, &desc);
+    D3DLOCKED_BOX lock;
+    pVolumeTexture->LockBox(0, &lock, NULL, 0);
+    unsigned char* pBuffer;
+    if (nBPP == 3)
+    {
+        int nSize = nWidth * nHeight * nDepth * 4;
+        pBuffer = new unsigned char[nSize];
+        memset(pBuffer, 0, nSize);
+        for (int y = 0; y < nHeight * nDepth; y++)
+        {
+            for (int x = 0; x < nWidth; x++)
+            {
+                pBuffer[(y * nWidth + x) * 4] = pImage[(y * nWidth + x) * 3];
+                pBuffer[(y * nWidth + x) * 4 + 1] = pImage[(y * nWidth + x) * 3 + 1];
+                pBuffer[(y * nWidth + x) * 4 + 2] = pImage[(y * nWidth + x) * 3 + 2];
+            }
+        }
+    }
+    else
+    {
+        pBuffer = new unsigned char[nWidth * nHeight * nDepth * nBPP];
+        memcpy(pBuffer, pImage, nWidth * nHeight * nDepth * nBPP);
+    }
+    pVolumeTexture->UnlockBox(0);
+    delete[] pBuffer;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005D1B00
+void D3DRender::CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, int nIndex)
+{
+    unsigned char* pImage = pTexture->GetImage();
+    int nDepth = pTexture->GetFileRange();
+    int nWidth = pTexture->GetWidth();
+    int nHeight = pTexture->GetHeight();
+    int nBPP = pTexture->GetBPP();
+    pTexture->GetNumX();
+    pTexture->GetNumY();
+    pTexture->GetMipMap();
+    int nFilter = pTexture->GetFilter();
+    int nFormat;
+    if (pTexture->GetCompressedSize() > 0)
+        nFormat = pTexture->GetCompressionFormat();
+    else if (nBPP == 4)
+        nFormat = Aurora::TEXTURE_FORMAT_RGBA;
+    else if (nBPP == 3)
+        nFormat = Aurora::TEXTURE_FORMAT_RGB;
+    else if (nBPP == 2)
+        nFormat = Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA;
+    else
+        nFormat = Aurora::TEXTURE_FORMAT_LUMINANCE;
+
+    D3DFORMAT eFormat = texFormatTranslationTable[nFormat];
+    if (pTexture->IsAlphaMap())
+        eFormat = D3DFMT_A8R8G8B8;
+    int nBytes = nWidth * nHeight * nBPP;
+    if (nFormat == Aurora::TEXTURE_FORMAT_DXT1)
+        nBytes /= 6;
+    else if (nFormat == Aurora::TEXTURE_FORMAT_DXT5)
+        nBytes /= 4;
+
+    IDirect3DVolumeTexture9* pVolumeTexture;
+    if (FAILED(cm_lpd3dDevice->CreateVolumeTexture(nWidth, nHeight, nDepth, 1, 0, eFormat, D3DPOOL_MANAGED,
+                                                   &pVolumeTexture, NULL)))
+    {
+        RenderSystem::Log("3D Texture Can't Be Created: %s [%i levels]\n", pTexture->GetName(), nDepth);
+        // The slices lie one after the other: the first one serves as a plain texture.
+        g_pProcessedTexDataOveride = pImage;
+        CreateProcessedTexture(pTexture, false, nIndex, false);
+        return;
+    }
+    cm_listTextureList[cm_nCurrentProcessingTextureIndex] = pVolumeTexture;
+
+    D3DLOCKED_BOX lock;
+    HRESULT hResult = pVolumeTexture->LockBox(0, &lock, NULL, 0);
+    RenderSystem::LogError(hResult, __FILE__, __LINE__);
+    unsigned char* pBits = (unsigned char*)lock.pBits;
+    while (nDepth-- > 0)
+    {
+        if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE || nFormat == Aurora::TEXTURE_FORMAT_ALPHA)
+        {
+            char* pUntwiddled = PVR_ConvertTwiddledToBMP8(nWidth, nHeight, (const char*)pImage, false);
+            for (int y = 0; y < nHeight; y++)
+            {
+                for (int x = 0; x < nWidth; x++)
+                {
+                    pBits[0] = pBits[1] = pBits[2] = pBits[3] = pUntwiddled[y * nWidth + x];
+                    pBits += 4;
+                }
+            }
+            delete[] pUntwiddled;
+        }
+        else if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA ||
+                 nFormat == Aurora::TEXTURE_FORMAT_ALPHA_LUMINANCE || nFormat == Aurora::TEXTURE_FORMAT_RGBA4)
+        {
+            unsigned short* pUntwiddled = PVR_ConvertTwiddledToBMP16(nWidth, nHeight, (const char*)pImage, false);
+            memcpy(pBits, pUntwiddled, nBytes);
+            delete[] pUntwiddled;
+        }
+        else if (nFormat == Aurora::TEXTURE_FORMAT_RGB)
+        {
+            memcpy(pBits, pImage, nBytes);
+        }
+        else if (nFormat == Aurora::TEXTURE_FORMAT_RGBA || nFormat == Aurora::TEXTURE_FORMAT_BGRA)
+        {
+            unsigned int* pUntwiddled = PVR_ConvertTwiddledToBMP32(nWidth, nHeight, (const char*)pImage, false);
+            memcpy(pBits, pUntwiddled, nBytes);
+            delete[] pUntwiddled;
+        }
+        else
+        {
+            memcpy(pBits, pImage, nBytes);
+        }
+        pImage += nBytes;
+        pBits += lock.SlicePitch;
+    }
+    pVolumeTexture->UnlockBox(0);
+    if (cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] == NULL)
+        cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
+    cm_pCurrentTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
+    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_bVolume = TRUE;
+    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nType = 1;
+    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nWrapR = Aurora::TEXPARAM_CLAMP_TO_EDGE;
+    if (nFilter == 1)
+        cm_pCurrentTextureInfo->m_nMipFilter = Aurora::TEXPARAM_LINEAR;
+    else
+        cm_pCurrentTextureInfo->m_nMipFilter = nFilter ? Aurora::TEXPARAM_LINEAR_MIPMAP_NONE : Aurora::TEXPARAM_NEAREST;
+    cm_pCurrentTextureInfo->m_nMinFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
+    cm_pCurrentTextureInfo->m_nMagFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
+}
+
+// PC 0x005C8650
+void D3DRender::CreateCubeTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex)
+{
+    OutputDebugString("CreateCubeTexture() Used!\n");
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005CA660
+void D3DRender::CreateProcessedCubeTexture(CAurTexture* pTexture, bool bSubImage, int nIndex)
+{
+    pTexture->GetHeight();
+    unsigned char* pImage = pTexture->GetImage();
+    int nWidth = pTexture->GetWidth();
+    int nBPP = pTexture->GetBPP();
+    pTexture->GetNumX();
+    pTexture->GetNumY();
+    int nMaxLevels = 0;
+    while (nWidth >= (1 << nMaxLevels))
+    {
+        nMaxLevels++;
+    }
+    int nLevels = pTexture->GetMipMap() ? pTexture->GetNumMipMaps() : 1;
+    int nFilter = pTexture->GetFilter();
+    int nFormat;
+    if (pTexture->GetCompressedSize() > 0)
+        nFormat = pTexture->GetCompressionFormat();
+    else if (nBPP == 4)
+        nFormat = Aurora::TEXTURE_FORMAT_RGBA;
+    else if (nBPP == 3)
+        nFormat = Aurora::TEXTURE_FORMAT_RGB;
+    else if (nBPP == 2)
+        nFormat = Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA;
+    else
+        nFormat = Aurora::TEXTURE_FORMAT_LUMINANCE;
+
+    IDirect3DBaseTexture9* pOldTexture = cm_listTextureList[cm_nCurrentProcessingTextureIndex];
+    IDirect3DCubeTexture9* pCubeTexture;
+    HRESULT hResult = D3DXCreateCubeTexture(cm_lpd3dDevice, nWidth, nLevels == 1, 0,
+                                            texFormatTranslationTable[nFormat], D3DPOOL_MANAGED, &pCubeTexture);
+    RenderSystem::LogError(hResult, __FILE__, __LINE__);
+
+    for (int nFace = 0; nFace < 6; nFace++)
+    {
+        int nFaceSize = 0;
+        for (int nLevel = 0; nLevel < nLevels; nLevel++)
+        {
+//
+//
+//
+//
+//
+//
+            int nSize = nWidth >> nLevel;
+            int nBytes = nSize * nSize * nBPP;
+            if (nFormat == Aurora::TEXTURE_FORMAT_DXT1)
+                nBytes /= 6;
+            else if (nFormat == Aurora::TEXTURE_FORMAT_DXT5)
+                nBytes /= 4;
+
+            if (nLevel < nLevels)
+            {
+                IDirect3DSurface9* pSurface;
+                D3DLOCKED_RECT lock;
+                hResult = pCubeTexture->GetCubeMapSurface((D3DCUBEMAP_FACES)nFace, nLevel, &pSurface);
+                RenderSystem::LogError(hResult, __FILE__, __LINE__);
+
+                hResult = pSurface->LockRect(&lock, NULL, 0);
+                RenderSystem::LogError(hResult, __FILE__, __LINE__);
+                unsigned char* pBits = (unsigned char*)lock.pBits;
+                if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE || nFormat == Aurora::TEXTURE_FORMAT_ALPHA)
+                {
+                    char* pUntwiddled = PVR_ConvertTwiddledToBMP8(nSize, nSize, (const char*)pImage, false);
+                    memcpy(pBits, pUntwiddled, nBytes);
+                    delete[] pUntwiddled;
+                }
+                else if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA ||
+                         nFormat == Aurora::TEXTURE_FORMAT_ALPHA_LUMINANCE || nFormat == Aurora::TEXTURE_FORMAT_RGBA4)
+                {
+                    unsigned short* pUntwiddled = PVR_ConvertTwiddledToBMP16(nSize, nSize, (const char*)pImage, false);
+                    memcpy(pBits, pUntwiddled, nBytes);
+                    delete[] pUntwiddled;
+                }
+                else if (nFormat == Aurora::TEXTURE_FORMAT_RGB)
+                {
+                    memcpy(pBits, pImage, nBytes);
+                }
+                else if (nFormat == Aurora::TEXTURE_FORMAT_RGBA || nFormat == Aurora::TEXTURE_FORMAT_BGRA)
+                {
+                    unsigned int* pUntwiddled = PVR_ConvertTwiddledToBMP32(nSize, nSize, (const char*)pImage, false);
+                    memcpy(pBits, pUntwiddled, nBytes);
+                    delete[] pUntwiddled;
+                }
+                else
+                {
+                    memcpy(pBits, pImage, nBytes);
+                }
+                pSurface->UnlockRect();
+                pSurface->Release();
+            }
+            pImage += nBytes;
+            nFaceSize += nBytes;
+        }
+        // Each face starts on a boundary of 128 bytes.
+        int nRemainder = nFaceSize % CUBE_FACE_ALIGNMENT;
+        if (nRemainder != 0)
+            pImage += CUBE_FACE_ALIGNMENT - nRemainder;
+    }
+    cm_listTextureList[cm_nCurrentProcessingTextureIndex] = pCubeTexture;
+    if (cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] == NULL)
+        cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
+    cm_pCurrentTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
+    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nTarget = Aurora::TEXPARAM_TARGET_CUBE_MAP;
+    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nWrapS = Aurora::TEXPARAM_CLAMP;
+    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nWrapT = Aurora::TEXPARAM_CLAMP;
+    if (nFilter == 1)
+        cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nMipFilter = Aurora::TEXPARAM_LINEAR;
+    else if (nFilter == 0)
+        cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nMipFilter = Aurora::TEXPARAM_NEAREST;
+    else
+        cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nMipFilter = Aurora::TEXPARAM_LINEAR_MIPMAP_NONE;
+    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nMinFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
+    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nMagFilter =
+        nLevels != 1 ? (nFilter ? Aurora::TEXPARAM_LINEAR_MIPMAP_LINEAR : Aurora::TEXPARAM_LINEAR_MIPMAP_NEAREST)
+                     : (nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST);
+    if (pOldTexture)
+        pOldTexture->Release();
+    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nType = 1;
+    cm_pCurrentProcessingTexture = pCubeTexture;
+}
+
+// PC 0x005CAAA0
+void D3DRender::InitializeTextureInfo(TextureInfo* pInfo, const CAurTexture* pTexture, bool bClamp,
+                                      Aurora::AuroraTexParamTargets nTarget)
+{
+    int nClamp = pTexture->GetClamp();
+    int nFilter = pTexture->GetFilter();
+    unsigned char bMipMap = pTexture->GetMipMap();
+    if (bClamp)
+        pInfo->m_nWrapS = Aurora::TEXPARAM_CLAMP_TO_EDGE;
+    else
+        pInfo->m_nWrapS = (nClamp & 1) ? Aurora::TEXPARAM_CLAMP_TO_EDGE : Aurora::TEXPARAM_REPEAT;
+    pInfo->m_nWrapT = pInfo->m_nWrapS;
+    if (nFilter == 1)
+        pInfo->m_nMipFilter = Aurora::TEXPARAM_LINEAR;
+    else if (nFilter == 0)
+        pInfo->m_nMipFilter = Aurora::TEXPARAM_NEAREST;
+    else
+        pInfo->m_nMipFilter = Aurora::TEXPARAM_LINEAR_MIPMAP_NONE;
+
+    if (nFilter != 0)
+    {
+        pInfo->m_nMinFilter = Aurora::TEXPARAM_LINEAR;
+        pInfo->m_nMagFilter = bMipMap ? Aurora::TEXPARAM_LINEAR_MIPMAP_LINEAR : Aurora::TEXPARAM_LINEAR;
+    }
+    else
+    {
+        pInfo->m_nMinFilter = Aurora::TEXPARAM_NEAREST;
+        pInfo->m_nMagFilter = bMipMap ? Aurora::TEXPARAM_LINEAR_MIPMAP_NEAREST : Aurora::TEXPARAM_NEAREST;
+    }
+
+    SetTextureParameteri(nTarget, Aurora::TEXPARAM_WRAP_S, pInfo->m_nWrapS);
+    SetTextureParameteri(nTarget, Aurora::TEXPARAM_WRAP_T, pInfo->m_nWrapT);
+    SetTextureParameteri(nTarget, Aurora::TEXPARAM_MIN_FILTER, pInfo->m_nMinFilter);
+    SetTextureParameteri(nTarget, Aurora::TEXPARAM_MAG_FILTER, pInfo->m_nMagFilter);
+}
+
+// PC 0x005CAB80
+void D3DRender::CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex, bool bLinear)
+{
+    unsigned char* pImage = pTexture->GetImage();
+    int nWidth = pTexture->GetWidth();
+    int nHeight = pTexture->GetHeight();
+    int nBPP = pTexture->GetBPP();
+    int nNumX = pTexture->GetNumX();
+    int nNumY = pTexture->GetNumY();
+    bool bBumpMap = pTexture->IsBumpMap() || pTexture->IsNormalMap();
+    int nLevels = pTexture->GetMipMap() ? pTexture->GetNumMipMaps() : 1;
+    bool bCompressed = pTexture->GetCompressedSize() > 0;
+    int nSheetWidth = nWidth * nNumX;
+    int nSheetHeight = nHeight * nNumY;
+
+    if (bBumpMap && !AurBumpMapAvailable())
+        return;
+
+    int nMaxLevels = 0;
+    while (nWidth >= (1 << nMaxLevels) && nHeight >= (1 << nMaxLevels))
+    {
+        nMaxLevels++;
+    }
+    nMaxLevels--;
+    if (nLevels >= nMaxLevels)
+        nLevels = nMaxLevels;
+
+    IDirect3DTexture9* pD3DTexture = NULL;
+    Aurora::AuroraTextureFormats nFormat;
+    if (bBumpMap)
+    {
+        nFormat = Aurora::TEXTURE_FORMAT_RGBA;
+    }
+    else if (bCompressed)
+    {
+        nFormat = (Aurora::AuroraTextureFormats)pTexture->GetCompressionFormat();
+    }
+    else
+    {
+        if ((nWidth & (nWidth - 1)) || (nHeight & (nHeight - 1)))
+            bLinear = true;
+        nFormat = (Aurora::AuroraTextureFormats)pTexture->GetTextureFormat();
+    }
+    if (bLinear)
+        nLevels = 1;
+
+    if (bSubImage)
+    {
+        pD3DTexture = (IDirect3DTexture9*)cm_listTextureList[cm_nCurrentProcessingTextureIndex];
+    }
+    else
+    {
+        unsigned int nTexture = cm_nCurrentProcessingTextureIndex;
+        DeleteTextures(1, &nTexture);
+        cm_lpd3dDevice->CreateTexture(nWidth, nHeight, nLevels == 1, 0, texFormatTranslationTable[nFormat],
+                                      D3DPOOL_MANAGED, &pD3DTexture, NULL);
+        cm_listTextureList[cm_nCurrentProcessingTextureIndex] = pD3DTexture;
+        cm_pCurrentProcessingTexture = pD3DTexture;
+    }
+
+    unsigned char* pSubImage;
+    if (nNumX == 1 && nNumY == 1)
+        pSubImage = pImage;
+    else
+        pSubImage = ImageGetSubImage(pImage, nSheetWidth, nSheetHeight, nBPP, nWidth * (nIndex % nNumX),
+                                     nHeight * (nIndex / nNumX), nWidth, nHeight);
+
+    if (pTexture->IsBumpMap())
+    {
+        unsigned char* pNormalMap = (unsigned char*)convertHeightFieldToNormalMap(pSubImage, nWidth, nHeight, nWidth,
+                                                                                  nHeight, pTexture->GetBumpMapScaling());
+        if (pSubImage != pImage)
+            delete[] pSubImage;
+        pSubImage = pNormalMap;
+    }
+
+    if (!bBumpMap && bCompressed)
+    {
+        IDirect3DSurface9* pSurface;
+        D3DLOCKED_RECT lock;
+        D3DSURFACE_DESC desc;
+        pD3DTexture->GetSurfaceLevel(0, &pSurface);
+        pSurface->LockRect(&lock, NULL, 0);
+        pD3DTexture->GetLevelDesc(0, &desc);
+        memcpy(lock.pBits, pSubImage, desc.Height * lock.Pitch);
+        pSurface->UnlockRect();
+        pSurface->Release();
+    }
+    else
+    {
+        IDirect3DSurface9* pSurface;
+        D3DLOCKED_RECT lock;
+        pD3DTexture->GetSurfaceLevel(0, &pSurface);
+        pSurface->LockRect(&lock, NULL, 0);
+        CopyTextureToTextureMemory(pSubImage, &lock, nWidth, nHeight, nFormat);
+        pSurface->UnlockRect();
+        pSurface->Release();
+    }
+    if (bBumpMap)
+    {
+        int nLevel = 1;
+        int nMipWidth = nWidth / 2;
+        int nMipHeight = nHeight / 2;
+        Normal* pNormals = (Normal*)new unsigned char[nWidth * nHeight * 4];
+        memcpy(pNormals, pSubImage, nWidth * nHeight * 4);
+        int nSourceWidth = nWidth;
+        int nSourceHeight = nHeight;
+        while ((nLevels == 0 || nLevel < nLevels) && (nMipWidth > 0 || nMipHeight > 0))
+        {
+            if (nMipWidth < 1)
+                nMipWidth = 1;
+            if (nMipHeight < 1)
+                nMipHeight = 1;
+            Normal* pMipNormals = downSampleNormalMap(pNormals, nSourceWidth, nSourceHeight, nMipWidth, nMipHeight);
+            IDirect3DSurface9* pMipSurface;
+            D3DLOCKED_RECT mipLock;
+            pD3DTexture->GetSurfaceLevel(nLevel, &pMipSurface);
+            pMipSurface->LockRect(&mipLock, NULL, 0);
+            CopyTextureToTextureMemory(pMipNormals, &mipLock, nMipWidth, nMipHeight, nFormat);
+            pMipSurface->UnlockRect();
+            pMipSurface->Release();
+            nLevel++;
+            nSourceWidth = nMipWidth;
+            nMipWidth /= 2;
+            pNormals = pMipNormals;
+            nSourceHeight = nMipHeight;
+            nMipHeight /= 2;
+        }
+        delete[] pNormals;
+    }
+    else
+        D3DXFilterTexture(pD3DTexture, NULL, 0, D3DX_FILTER_BOX);
+
+    if (cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] == NULL)
+        cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
+    cm_pCurrentTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
+    InitializeTextureInfo(cm_pCurrentTextureInfo, pTexture, bLinear, Aurora::TEXPARAM_TARGET_2D);
+    if (pSubImage != pImage)
+        delete[] pSubImage;
+}
+
+// PC 0x005C8660
+int GetContactSheetOffset(int nIndex, int nWidth, int nHeight, int nBytesPerPixel, int nMipMaps, bool bCompressed)
+{
+    int nSize = 0;
+    if (bCompressed)
+    {
+        nSize = AurTextureSizeofDXTXImage(nWidth, nHeight, nBytesPerPixel == 4 ? 16 : 8, nMipMaps, true);
+    }
+    else
+    {
+        if (nMipMaps == 0)
+        {
+            while (nWidth > 0 || nHeight > 0)
+            {
+                nWidth /= 2;
+                nHeight /= 2;
+                nMipMaps++;
+            }
+        }
+        for (int i = 0; i < nMipMaps; i++)
+        {
+            nSize += nWidth * nHeight * nBytesPerPixel;
+            nWidth /= 2;
+            nHeight /= 2;
+            if (nWidth < 1)
+                nWidth = 1;
+            if (nHeight < 1)
+                nHeight = 1;
+        }
+        nSize += (128 - nSize % 128) % 128;
+    }
+    return nSize * nIndex;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005CB090
+void D3DRender::CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, int nIndex, bool bLinear)
+{
+    unsigned char* pImage = pTexture->GetImage();
+    int nHeight = pTexture->GetHeight();
+    int nWidth = pTexture->GetWidth();
+    int nBPP = pTexture->GetBPP();
+    int nNumX = pTexture->GetNumX();
+    int nNumY = pTexture->GetNumY();
+    unsigned char bMipMap = pTexture->GetMipMap();
+    pTexture->GetClamp();
+    pTexture->GetFilter();
+    bool bBumpMap = pTexture->IsBumpMap() || pTexture->IsNormalMap();
+    int nLevels = bMipMap ? pTexture->GetNumMipMaps() : 1;
+    bool bCompressed = pTexture->GetCompressedSize() > 0;
+
+    if (g_pProcessedTexDataOveride != NULL)
+    {
+        pImage = g_pProcessedTexDataOveride;
+        g_pProcessedTexDataOveride = NULL;
+    }
+
+    int nMaxLevels = 0;
+    while (nWidth >= (1 << nMaxLevels) && nHeight >= (1 << nMaxLevels))
+    {
+        nMaxLevels++;
+    }
+    nMaxLevels--;
+    if (bCompressed)
+    {
+        // The two smallest levels are below the size of a block.
+        nMaxLevels = max(1, nMaxLevels - 2);
+    }
+    int nImageLevels = nLevels;
+    if (nImageLevels >= nMaxLevels)
+        nImageLevels = nMaxLevels;
+
+    if (bBumpMap && !AurBumpMapAvailable())
+        return;
+
+    {
+        unsigned int nTexture = cm_nCurrentProcessingTextureIndex;
+        DeleteTextures(1, &nTexture);
+    }
+
+    int nFormat;
+    if (bBumpMap)
+    {
+        nFormat = Aurora::TEXTURE_FORMAT_RGBA;
+    }
+    else if (bCompressed)
+    {
+        nFormat = pTexture->GetCompressionFormat();
+    }
+    else
+    {
+        bLinear = bLinear || (nWidth & (nWidth - 1)) || (nHeight & (nHeight - 1));
+        if (nBPP == 4)
+            nFormat = Aurora::TEXTURE_FORMAT_RGBA;
+        else if (nBPP == 3)
+            nFormat = Aurora::TEXTURE_FORMAT_RGB;
+        else if (nBPP == 2)
+            nFormat = Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA;
+        else
+            nFormat = Aurora::TEXTURE_FORMAT_LUMINANCE;
+    }
+    if (bLinear)
+        OutputDebugString("D3DRender::CreateProcessedTexture(): Linear texture format is used!\n");
+
+    IDirect3DTexture9* pD3DTexture = NULL;
+    unsigned char* pSubImage = pImage;
+    pTexture->GetCompressedSize();
+    if (nNumX != 1 || nNumY != 1)
+        pSubImage = pImage + GetContactSheetOffset(nIndex, nWidth, nHeight, nBPP, nLevels, bCompressed);
+
+    D3DFORMAT eFormat = texFormatTranslationTable[nFormat];
+    if (pTexture->IsAlphaMap())
+    {
+        eFormat = D3DFMT_A8R8G8B8;
+        nImageLevels = nLevels;
+    }
+    HRESULT hResult = cm_lpd3dDevice->CreateTexture(nWidth, nHeight, nLevels == 1, 0, eFormat, D3DPOOL_MANAGED,
+                                                    &pD3DTexture, NULL);
+    RenderSystem::LogError(hResult, __FILE__, __LINE__);
+    cm_listTextureList[cm_nCurrentProcessingTextureIndex] = pD3DTexture;
+    cm_pCurrentProcessingTexture = pD3DTexture;
+    DWORD nMipFilter = D3DX_FILTER_BOX;
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+    for (int nLevel = 0; nLevel < nLevels; nLevel++)
+    {
+        int nMipWidth = nWidth >> nLevel;
+        int nMipHeight = nHeight >> nLevel;
+        IDirect3DSurface9* pSurface;
+        hResult = pD3DTexture->GetSurfaceLevel(nLevel, &pSurface);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        if (nLevel < nImageLevels)
+        {
+            D3DLOCKED_RECT lock;
+            hResult = pSurface->LockRect(&lock, NULL, 0);
+            RenderSystem::LogError(hResult, __FILE__, __LINE__);
+            unsigned char* pBits = (unsigned char*)lock.pBits;
+            int nBytes = nMipWidth * nMipHeight * nBPP;
+            if (nFormat == Aurora::TEXTURE_FORMAT_DXT1)
+                nBytes /= 6;
+            else if (nFormat == Aurora::TEXTURE_FORMAT_DXT5)
+                nBytes /= 4;
+            if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE || nFormat == Aurora::TEXTURE_FORMAT_ALPHA)
+            {
+                nMipFilter = D3DX_FILTER_POINT;
+                char* pUntwiddled = PVR_ConvertTwiddledToBMP8(nMipWidth, nMipHeight, (const char*)pSubImage, false);
+                for (int y = 0; y < nMipHeight; y++)
+                {
+                    for (int x = 0; x < nMipWidth; x++)
+                    {
+                        pBits[0] = pBits[1] = pBits[2] = pBits[3] = pUntwiddled[y * nMipWidth + x];
+                        pBits += 4;
+                    }
+                }
+                delete[] pUntwiddled;
+            }
+            else if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA ||
+                     nFormat == Aurora::TEXTURE_FORMAT_ALPHA_LUMINANCE || nFormat == Aurora::TEXTURE_FORMAT_RGBA4)
+            {
+                unsigned short* pUntwiddled = PVR_ConvertTwiddledToBMP16(nMipWidth, nMipHeight, (const char*)pSubImage, false);
+                memcpy(pBits, pUntwiddled, nBytes);
+                delete[] pUntwiddled;
+            }
+            else if (nFormat == Aurora::TEXTURE_FORMAT_RGB)
+            {
+                memcpy(pBits, pSubImage, nBytes);
+            }
+            else if (nFormat == Aurora::TEXTURE_FORMAT_RGBA || nFormat == Aurora::TEXTURE_FORMAT_BGRA)
+            {
+                unsigned int* pUntwiddled = PVR_ConvertTwiddledToBMP32(nMipWidth, nMipHeight, (const char*)pSubImage, false);
+                memcpy(pBits, pUntwiddled, nBytes);
+                delete[] pUntwiddled;
+            }
+            else
+            {
+                memcpy(pBits, pSubImage, nBytes);
+            }
+            pSubImage += nBytes;
+            pSurface->UnlockRect();
+        }
+        pSurface->Release();
+    }
+    if (nLevels > nImageLevels)
+        D3DXFilterTexture(pD3DTexture, NULL, nImageLevels - 1, nMipFilter);
+    if (cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] == NULL)
+        cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
+    cm_pCurrentTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
+    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nType = 1;
+    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nComponents = 4;
+    InitializeTextureInfo(cm_pCurrentTextureInfo, pTexture, bLinear, Aurora::TEXPARAM_TARGET_2D);
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005D1F10
+void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& lstVertices)
+{
+    static AurDirectX::RequestPoolManager* pManager = AurDirectX::RequestPoolManager::GetRef();
+    static unsigned int nPool;
+    static int nRequest = pManager->RequestVertexPool(lstVertices.m_nCount * sizeof(RenderVertexVC), D3DUSAGE_DYNAMIC,
+                                                      D3DFVF_XYZ | D3DFVF_DIFFUSE, &nPool, cm_lpd3dDevice);
+    static int nPoolVertices = lstVertices.m_nCount;
+    if (lstVertices.m_nCount == 0)
+    {
+        return;
+    }
+
+    D3DCOLOR nColor = D3DCOLOR_COLORVALUE(cm_matDiffuseColor.r, cm_matDiffuseColor.g, cm_matDiffuseColor.b,
+                                          cm_matDiffuseColor.a);
+    cm_lpd3dDevice->SetTexture(cm_uiCurrentStage, NULL);
+    cm_nD3DCurrentTID[cm_uiCurrentStage] = 0;
+
+    RenderVertexVC* pVertices;
+    int i;
+    if (nMode != Aurora::PRIMITIVE_LINE_LOOP)
+    {
+        if (nPoolVertices < lstVertices.m_nCount)
+        {
+            if (!pManager->ResizePool(nPool, lstVertices.m_nCount * sizeof(RenderVertexVC), cm_lpd3dDevice))
+            {
+                return;
+            }
+            nPoolVertices = lstVertices.m_nCount;
+        }
+        pVertices = (RenderVertexVC*)pManager->LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
+        for (i = 0; i < lstVertices.m_nCount; i++)
+        {
+            pVertices[i].position[0] = lstVertices.m_pList[i].m_fX;
+            pVertices[i].position[1] = lstVertices.m_pList[i].m_fY;
+            pVertices[i].position[2] = lstVertices.m_pList[i].m_fZ;
+            pVertices[i].color = nColor;
+        }
+        pManager->UnlockPool(nPool);
+    }
+    else
+    {
+        if (nPoolVertices < lstVertices.m_nCount + 1)
+        {
+            if (!pManager->ResizePool(nPool, (lstVertices.m_nCount + 1) * sizeof(RenderVertexVC), cm_lpd3dDevice))
+            {
+                return;
+            }
+            nPoolVertices = lstVertices.m_nCount + 1;
+        }
+        pVertices = (RenderVertexVC*)pManager->LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
+        for (i = 0; i < lstVertices.m_nCount; i++)
+        {
+            pVertices[i].position[0] = lstVertices.m_pList[i].m_fX;
+            pVertices[i].position[1] = lstVertices.m_pList[i].m_fY;
+            pVertices[i].position[2] = lstVertices.m_pList[i].m_fZ;
+            pVertices[i].color = nColor;
+        }
+        pVertices[lstVertices.m_nCount].position[0] = lstVertices.m_pList[0].m_fX;
+        pVertices[lstVertices.m_nCount].position[1] = lstVertices.m_pList[0].m_fY;
+        pVertices[lstVertices.m_nCount].position[2] = lstVertices.m_pList[0].m_fZ;
+        pVertices[lstVertices.m_nCount].color = nColor;
+        pManager->UnlockPool(nPool);
+    }
+    pManager->UnlockPool(nPool);
+    IDirect3DVertexBuffer9* pBuffer = pManager->GetPool(nPool);
+    if (g_LogRenderPaths)
+        RenderSystem::Log("  DrawFromVerts()\n");
+    Dx9State::SetStreamSource(0, pBuffer, 0, sizeof(RenderVertexVC));
+    cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE]->Enable();
+    SetUpMatrixConstantsForShaders();
+    cm_lpd3dDevice->SetPixelShader(NULL);
+
+    HRESULT hResult;
+    if (nMode == Aurora::PRIMITIVE_TRIANGLE_STRIP)
+    {
+        hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLESTRIP, 0, lstVertices.m_nCount - 2);
+    }
+    else if (nMode == Aurora::PRIMITIVE_QUADS)
+    {
+        for (i = 0; i < lstVertices.m_nCount; i += 4)
+        {
+            hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, 0, 2);
+        }
+    }
+    else if (nMode == Aurora::PRIMITIVE_POLYGON)
+    {
+        hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, 0, lstVertices.m_nCount - 2);
+    }
+    else if (nMode == Aurora::PRIMITIVE_LINE_LOOP)
+    {
+        hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_LINESTRIP, 0, lstVertices.m_nCount);
+    }
+    else if (nMode == Aurora::PRIMITIVE_TRIANGLES)
+    {
+        hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLELIST, 0, lstVertices.m_nCount / 3);
+    }
+    else if (nMode == Aurora::PRIMITIVE_POINTS)
+    {
+        cm_lpd3dDevice->SetRenderState(D3DRS_POINTSIZE, F2DW(DRAW_VERTS_POINT_SIZE));
+        hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_POINTLIST, 0, lstVertices.m_nCount);
+    }
+    else if (nMode == Aurora::PRIMITIVE_LINES)
+    {
+        hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_LINELIST, 0, lstVertices.m_nCount / 2);
+    }
+    else if (nMode == Aurora::PRIMITIVE_LINE_STRIP)
+    {
+        hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_LINESTRIP, 0, lstVertices.m_nCount - 1);
+    }
+    RenderSystem::LogError(hResult, __FILE__, __LINE__);
+}
+
+extern const D3DPRIMITIVETYPE primTypeTranslationTable[];
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005CB5D0
+void D3DRender::RenderObjectsVC(Aurora::AuroraPrimitiveTypes nType, unsigned long nPool, int nCount)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    int nPrimitives = GetPrimitiveCount(nType, nCount);
+    manRef->UnlockPool(nPool);
+    IDirect3DVertexBuffer9* pVertexBuffer = manRef->GetPool(nPool);
+    if (g_LogRenderPaths)
+        RenderSystem::Log("  RenderObjectsVC()\n");
+    Dx9State::SetStreamSource(0, pVertexBuffer, 0, sizeof(RenderVertexVC));
+    cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE]->Enable();
+    SetUpMatrixConstantsForShaders();
+    HRESULT hResult = cm_lpd3dDevice->DrawPrimitive(primTypeTranslationTable[nType], 0, nPrimitives);
+    RenderSystem::LogError(hResult, __FILE__, __LINE__);
+}
+
+// PC 0x005C8740
+void D3DRender::EnableStandardVertexShader(int nPoolFormat)
+{
+    if (nPoolFormat == POOL_FORMAT_VT)
+    {
+        cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
+        cm_VertexProgramManager.SetFFDiffuseColor(1.0f, 1.0f, 1.0f, 1.0f);
+        m_pImmRender = &m_irVT;
+    }
+    else if (nPoolFormat == POOL_FORMAT_VTC)
+    {
+        cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX1]->Enable();
+        m_pImmRender = &m_irVTC;
+    }
+    else if (nPoolFormat == POOL_FORMAT_VT2)
+    {
+        m_pImmRender = &m_irVT2;
+    }
+    else if (nPoolFormat == POOL_FORMAT_VT4)
+    {
+        cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX4_PASS]->Enable();
+        m_pImmRender = &m_irVT4;
+    }
+    else if (nPoolFormat == POOL_FORMAT_VT3)
+    {
+        cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX3]->Enable();
+        m_pImmRender = &m_irVT3;
+    }
+}
+// PC 0x005C87F0
+void D3DRender::SetInterleavedBuffer(unsigned int nStride, int nFormat, unsigned long nPool, int nCount,
+                                     MdlNodeTriMesh* pNode, unsigned long nOffset, unsigned long nStream)
+{
+    Dx9State::SetStreamSource(nStream, GetPool(nPool), nOffset, nStride);
+}
+// PC 0x005C8840
+void D3DRender::EnableClientState(Aurora::AuroraClientStates nArray)
+{
+    switch (nArray)
+    {
+    case Aurora::CLIENT_STATE_TEXTURE_COORD:
+        switch (cm_uiCurrentStage)
+        {
+        case 3:
+            cm_nRenderBits |= 0x40;
+            break;
+        case 2:
+            cm_nRenderBits |= 0x20;
+            break;
+        case 1:
+            cm_nRenderBits |= 0x10;
+            break;
+        case 0:
+            cm_nRenderBits |= 8;
+            break;
+        }
+        break;
+    case Aurora::CLIENT_STATE_VERTEX:
+        cm_nRenderBits |= 1;
+        break;
+    case Aurora::CLIENT_STATE_COLOR:
+        cm_nRenderBits |= 4;
+        cm_lpd3dDevice->SetRenderState(D3DRS_COLORVERTEX, TRUE);
+        cm_lpd3dDevice->SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_COLOR1);
+        break;
+    case Aurora::CLIENT_STATE_NORMAL:
+        cm_nRenderBits |= 2;
+        break;
+    }
+}
+// PC 0x005C88F0
+void D3DRender::DisableClientState(Aurora::AuroraClientStates nArray)
+{
+    switch (nArray)
+    {
+    case Aurora::CLIENT_STATE_TEXTURE_COORD:
+        switch (cm_uiCurrentStage)
+        {
+        case 0:
+            cm_nRenderBits &= ~8;
+            return;
+        case 1:
+            cm_nRenderBits &= ~0x10;
+            return;
+        case 2:
+            cm_nRenderBits &= ~0x20;
+            return;
+        case 3:
+            cm_nRenderBits &= ~0x40;
+            return;
+        }
+        return;
+    case Aurora::CLIENT_STATE_VERTEX:
+        cm_nRenderBits &= ~1;
+        return;
+    case Aurora::CLIENT_STATE_COLOR:
+        cm_nRenderBits &= ~4;
+        cm_lpd3dDevice->SetRenderState(D3DRS_COLORVERTEX, FALSE);
+        cm_lpd3dDevice->SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
+        return;
+    case Aurora::CLIENT_STATE_NORMAL:
+        cm_nRenderBits &= ~2;
+        return;
+    }
+}
+
+int AurVertexProgramsAvailable();
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005CB6E0
+void D3DRender::DrawElements(Aurora::AuroraPrimitiveTypes nType, unsigned int nCount, unsigned int nStart,
+                             unsigned long nIndexPool)
+{
+    if (AurVertexProgramsAvailable())
+    {
+        static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+        if (cm_bEnabledVertexProgram && cm_bProgramLoaded)
+        {
+            SetUpMatrixConstantsForShaders();
+            const int& nPrimitives = GetPrimitiveCount(nType, nCount);
+            if (nIndexPool != INVALID_POOL)
+            {
+                IDirect3DIndexBuffer9* pIndexBuffer = (IDirect3DIndexBuffer9*)manRef->GetPool(nIndexPool);
+                cm_lpd3dDevice->SetIndices(pIndexBuffer);
+                unsigned int nNumVertices = manRef->m_pnNumVertices[nIndexPool];
+                unsigned int nMinIndex = manRef->m_pnMinIndex[nIndexPool];
+                HRESULT hResult = cm_lpd3dDevice->DrawIndexedPrimitive(primTypeTranslationTable[nType], 0,
+                                                                       nMinIndex, nNumVertices, nStart, nPrimitives);
+                RenderSystem::LogError(hResult, __FILE__, __LINE__);
+            }
+        }
+    }
+}
+
+// PC 0x005D2430
+void D3DRender::InitRenderSystem()
+{
+    if (SUCCEEDED(D3DXCreateMatrixStack(0, &cm_pWorldStack)) && SUCCEEDED(D3DXCreateMatrixStack(0, &cm_pViewStack)) &&
+        SUCCEEDED(D3DXCreateMatrixStack(0, &cm_pProjectionStack)) &&
+        SUCCEEDED(D3DXCreateMatrixStack(0, &cm_pTextureStack)))
+    {
+        cm_pWorldStack->LoadIdentity();
+        cm_pViewStack->LoadIdentity();
+        cm_pProjectionStack->LoadIdentity();
+        cm_pTextureStack->LoadIdentity();
+        cm_matDiffuseColor.r = 0.8f;
+        cm_matDiffuseColor.g = 0.8f;
+        cm_matDiffuseColor.b = 0.8f;
+        cm_matDiffuseColor.a = 1.0f;
+        cm_listTextureInfo.SetSize(0);
+        cm_listTextureList.SetSize(0);
+        cm_listShaderObjects.SetSize(0);
+        // The first texture names and shader objects start out empty.
+        for (int i = 0; i < 16; i++)
+        {
+            cm_listTextureList.Add(NULL);
+            cm_listTextureInfo.Add(NULL);
+            cm_listShaderObjects.Add(NULL);
+        }
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005D4890
+void D3DRender::InitRenderSystemForDevice()
+{
+    AllocateClassTextures(true);
+    LoadPixelShaders();
+    m_irVT.Destroy();
+    m_irVTC.Destroy();
+    m_irVT2.Destroy();
+    m_irVT3.Destroy();
+    m_irVT4.Destroy();
+    if (lpVbSkin)
+    {
+        lpVbSkin->Release();
+        lpVbSkin = NULL;
+    }
+    if (lpVbVTC)
+    {
+        lpVbVTC->Release();
+        lpVbVTC = NULL;
+    }
+    if (lpVbVT)
+    {
+        lpVbVT->Release();
+        lpVbVT = NULL;
+    }
+    m_irVT.Init(-1);
+    m_irVTC.Init(65536);
+    m_irVT2.Init(4);
+    m_irVT3.Init(4);
+    m_irVT4.Init(24);
+    HRESULT hResult;
+    hResult = cm_lpd3dDevice->CreateVertexBuffer(49152, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &lpVbVTC, NULL);
+    RenderSystem::LogError(hResult, __FILE__, __LINE__);
+    hResult = cm_lpd3dDevice->CreateVertexBuffer(40960, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &lpVbVT, NULL);
+    RenderSystem::LogError(hResult, __FILE__, __LINE__);
+    hResult = cm_lpd3dDevice->CreateVertexBuffer(196608, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &lpVbSkin, NULL);
+    RenderSystem::LogError(hResult, __FILE__, __LINE__);
+    if (g_bDeviceResetting)
+        RestoreGraphics();
+    cm_bPixelFlareThreshholdDirty = true;
+    cm_VertexProgramManager.Initialize();
+}
+
+// PC 0x005D2690
+void D3DRender::AllocateClassTextures(bool bLowRes)
+{
+    InitBrightenCurves(!g_bDeviceResetting);
+    ResetAntiAliasingFrameBuffer(cm_nAliasingMode);
+    cm_lpd3dDevice->CreateTexture(1, 256, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &cm_PFRedTextureF, NULL);
+    cm_lpd3dDevice->CreateTexture(256, 1, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &cm_PFGreenTextureF, NULL);
+    cm_lpd3dDevice->CreateTexture(1, 256, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &cm_PFBlueTextureF, NULL);
+    cm_lpd3dDevice->CreateTexture(80, 60, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT,
+                                  &cm_PFQuarterTarget2, NULL);
+    cm_lpd3dDevice->CreateTexture(80, 60, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT,
+                                  &cm_PFQuarterTarget1, NULL);
+    cm_lpd3dDevice->CreateTexture(160, 120, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT,
+                                  &cm_PFHalfTarget, NULL);
+    cm_lpd3dDevice->CreateTexture(320, 240, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT,
+                                  &cm_PFRenderTarget, NULL);
+}
+// PC 0x005D27A0
+void D3DRender::ShutdownForDevice()
+{
+    if (cm_lpd3dDevice)
+    {
+        cm_lpd3dDevice->SetPixelShader(NULL);
+        cm_lpd3dDevice->SetVertexShader(NULL);
+        cm_lpd3dDevice->SetVertexDeclaration(NULL);
+        Dx9State::SetStreamSource(0, NULL, 0, 0);
+        Dx9State::SetStreamSource(1, NULL, 0, 0);
+        cm_lpd3dDevice->SetIndices(NULL);
+        cm_lpd3dDevice->SetTexture(0, NULL);
+        cm_lpd3dDevice->SetTexture(1, NULL);
+        cm_lpd3dDevice->SetTexture(2, NULL);
+        cm_lpd3dDevice->SetTexture(3, NULL);
+    }
+    cm_VertexProgramManager.DestroyShaders();
+    for (unsigned int i = 0; i < NUM_PIXEL_SHADER_FILES; i++)
+    {
+        IDirect3DPixelShader9* pShader = *PSLoad[i].m_ppShader;
+        if (pShader)
+            pShader->Release();
+    }
+    m_irVT.Destroy();
+    m_irVTC.Destroy();
+    m_irVT2.Destroy();
+    m_irVT3.Destroy();
+    m_irVT4.Destroy();
+    if (lpVbSkin)
+    {
+        lpVbSkin->Release();
+        lpVbSkin = NULL;
+    }
+    if (lpVbVTC)
+    {
+        lpVbVTC->Release();
+        lpVbVTC = NULL;
+    }
+    if (lpVbVT)
+    {
+        lpVbVT->Release();
+        lpVbVT = NULL;
+    }
+    FCString_Clean();
+    if (g_bDeviceResetting)
+    {
+        BackUpGraphics();
+    }
+    else
+    {
+        cm_listTextureInfo.SetSize(0);
+        cm_listTextureList.SetSize(0);
+        cm_listShaderObjects.SetSize(0);
+        cm_listViewPortStack.SetSize(0);
+    }
+    DestroyClassTextures();
+}
+
+// PC 0x005D4A20
+void D3DRender::SetD3DDevice(IDirect3DDevice9* pDevice)
+{
+    if (cm_lpd3dDevice != 0)
+        ShutdownForDevice();
+    cm_lpd3dDevice = pDevice;
+    if (pDevice != 0)
+        InitRenderSystemForDevice();
+}
+// PC 0x005CB7E0
+void D3DRender::DestroyClassTextures()
+{
+    if (cm_FrameBufTargetTexture != 0)
+    {
+        cm_FrameBufTargetTexture->Release();
+        cm_FrameBufTargetTexture = 0;
+    }
+    if (cm_LowResFrameBufTargetTexture != 0)
+    {
+        cm_LowResFrameBufTargetTexture->Release();
+        cm_LowResFrameBufTargetTexture = 0;
+    }
+    if (cm_TextureDepthBuffer != 0)
+    {
+        cm_TextureDepthBuffer->Release();
+        cm_TextureDepthBuffer = 0;
+    }
+    ShutdownBrightenCurves();
+    if (cm_PFRedTextureF != 0)
+    {
+        cm_PFRedTextureF->Release();
+        cm_PFRedTextureF = 0;
+        cm_PFGreenTextureF->Release();
+        cm_PFGreenTextureF = 0;
+        cm_PFBlueTextureF->Release();
+        cm_PFBlueTextureF = 0;
+        cm_PFQuarterTarget2->Release();
+        cm_PFQuarterTarget2 = 0;
+        cm_PFQuarterTarget1->Release();
+        cm_PFQuarterTarget1 = 0;
+        cm_PFHalfTarget->Release();
+        cm_PFHalfTarget = 0;
+        cm_PFRenderTarget->Release();
+        cm_PFRenderTarget = 0;
+    }
+}
+
+// PC 0x005D2AB0
+void D3DRender::SetFrameBufferTexturesLoaded(bool bLoaded)
+{
+    if (bLoaded)
+    {
+        if (cm_FrameBufTargetTexture == 0)
+            AllocateClassTextures(false);
+    }
+    else if (cm_FrameBufTargetTexture != 0)
+    {
+        DestroyClassTextures();
+    }
+    cm_bPixelFlareThreshholdDirty = true;
+}
+
+// PC 0x005CB8B0
+void D3DRender::InitBrightenCurves(bool bUseGamma)
+{
+    cm_bBrightenUseGamma = false;
+    cm_fBrightenFadeTimeLeft = 0.0f;
+    if (bUseGamma)
+    {
+        for (unsigned int i = 0; i < 256; i++)
+        {
+            cm_rgRedBrightenCurve[i] = i;
+            cm_rgGreenBrightenCurve[i] = i;
+            cm_rgBlueBrightenCurve[i] = i;
+        }
+    }
+    if (cm_pBrightenRedTexture == 0)
+        cm_lpd3dDevice->CreateTexture(1, 256, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &cm_pBrightenRedTexture, NULL);
+    if (cm_pBrightenGreenTexture == 0)
+        cm_lpd3dDevice->CreateTexture(256, 1, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &cm_pBrightenGreenTexture, NULL);
+    if (cm_pBrightenBlueTexture == 0)
+        cm_lpd3dDevice->CreateTexture(1, 256, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &cm_pBrightenBlueTexture, NULL);
+    SetBrightenCurves(cm_rgRedBrightenCurve, cm_rgGreenBrightenCurve, cm_rgBlueBrightenCurve, 0.0f);
+}
+
 // PC 0x005C9990
 void D3DRender::ResetAntiAliasingFrameBuffer(int nMode)
 {
@@ -327,197 +6508,314 @@ void D3DRender::ResetAntiAliasingFrameBuffer(int nMode)
     cm_lpd3dDevice->CreateDepthStencilSurface(nWidth, nHeight, D3DFMT_D24S8, D3DMULTISAMPLE_NONE, 0,
                                               FALSE, &cm_TextureDepthBuffer, NULL);
 }
-// PC 0x005C9A60
-void D3DRender::GetStencilBits(int* pnBits)
+
+// PC 0x005C89B0
+void D3DRender::ShutdownBrightenCurves()
 {
-    IDirect3DSurface9* pSurface;
-    if (FAILED(cm_lpd3dDevice->GetDepthStencilSurface(&pSurface)))
+    if (!g_bDeviceResetting)
     {
-        *pnBits = 0;
-        return;
+        delete[] cm_pRedBrightenCurveOld;
+        delete[] cm_pGreenBrightenCurveOld;
+        delete[] cm_pBlueBrightenCurveOld;
+        cm_pRedBrightenCurveOld = 0;
+        cm_pBlueBrightenCurveOld = 0;
+        cm_pGreenBrightenCurveOld = 0;
+        delete[] cm_pInverseRedBrightenCurve;
+        delete[] cm_pInverseGreenBrightenCurve;
+        delete[] cm_pInverseBlueBrightenCurve;
+        cm_pInverseRedBrightenCurve = 0;
+        cm_pInverseGreenBrightenCurve = 0;
+        cm_pInverseBlueBrightenCurve = 0;
     }
-    D3DSURFACE_DESC desc;
-    pSurface->GetDesc(&desc);
-    if (desc.Format != D3DFMT_D24S8)
+    if (cm_pBrightenRedTexture != 0)
     {
-        pSurface->Release();
-        return;
+        cm_pBrightenRedTexture->Release();
+        cm_pBrightenRedTexture = 0;
     }
-    *pnBits = 8;
-    pSurface->Release();
-}
-// PC 0x005C9AC0
-void D3DRender::SetTransform(Aurora::AuroraTransStates nState)
-{
-    unsigned long dwPreviousState = cm_dwCurrentTransformState;
-    cm_dwCurrentTransformState = nState;
-    switch (nState)
+    if (cm_pBrightenGreenTexture != 0)
     {
-    case Aurora::TRANSFORM_MODELVIEW:
-        cm_lpd3dDevice->SetTransform(D3DTS_WORLD, cm_pWorldStack->GetTop());
-        break;
-    case Aurora::TRANSFORM_PROJECTION:
-        cm_lpd3dDevice->SetTransform(D3DTS_VIEW, cm_pViewStack->GetTop());
-        break;
-    case Aurora::TRANSFORM_TEXTURE:
-    {
-        IDirect3DBaseTexture9* pTexture0 = 0;
-        IDirect3DBaseTexture9* pTexture1 = 0;
-        IDirect3DBaseTexture9* pTexture2 = 0;
-        IDirect3DBaseTexture9* pTexture3 = 0;
-        cm_lpd3dDevice->GetTexture(0, &pTexture0);
-        cm_lpd3dDevice->GetTexture(1, &pTexture1);
-        cm_lpd3dDevice->GetTexture(2, &pTexture2);
-        cm_lpd3dDevice->GetTexture(3, &pTexture3);
-        if (pTexture0)
-        {
-            cm_lpd3dDevice->SetTransform(D3DTS_TEXTURE0, cm_pTextureStack->GetTop());
-            pTexture0->Release();
-        }
-        if (pTexture1)
-        {
-            cm_lpd3dDevice->SetTransform(D3DTS_TEXTURE1, cm_pTextureStack->GetTop());
-            pTexture1->Release();
-        }
-        if (pTexture2)
-        {
-            cm_lpd3dDevice->SetTransform(D3DTS_TEXTURE2, cm_pTextureStack->GetTop());
-            pTexture2->Release();
-        }
-        if (pTexture3)
-        {
-            cm_lpd3dDevice->SetTransform(D3DTS_TEXTURE3, cm_pTextureStack->GetTop());
-            pTexture3->Release();
-        }
-        break;
+        cm_pBrightenGreenTexture->Release();
+        cm_pBrightenGreenTexture = 0;
     }
-    case Aurora::TRANSFORM_PERSPECTIVE:
-        cm_lpd3dDevice->SetTransform(D3DTS_PROJECTION, cm_pProjectionStack->GetTop());
-        break;
-    }
-    cm_dwCurrentTransformState = dwPreviousState;
-}
-// PC 0x005C9CA0
-void D3DRender::SetFogMode(Aurora::AuroraFogModes nMode)
-{
-    cm_lpd3dDevice->SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_LINEAR);
-}
-// PC 0x005C9CC0
-void D3DRender::SetFogModef(Aurora::AuroraEnableEnums nMode, float fValue)
-{
-    cm_lpd3dDevice->SetRenderState(enableTranslationTable[nMode], F2DW(fValue));
-}
-// PC 0x005C9CF0
-void D3DRender::SetFogModev(Aurora::AuroraEnableEnums nMode, const Vector& vValue)
-{
-    cm_lpd3dDevice->SetRenderState(enableTranslationTable[nMode],
-                                   D3DCOLOR_ARGB(0, (int)(vValue.m_fX * 255.0f),
-                                                 (int)(vValue.m_fY * 255.0f),
-                                                 (int)(vValue.m_fZ * 255.0f)));
-}
-// PC 0x005C9DA0
-void D3DRender::SetTextureParameteri(Aurora::AuroraTexParamTargets nTarget,
-                                     Aurora::AuroraTexParamModes nMode, int nValue)
-{
-    DWORD nState;
-    switch (nValue)
+    if (cm_pBrightenBlueTexture != 0)
     {
-    case Aurora::TEXPARAM_CLAMP:
-    case Aurora::TEXPARAM_CLAMP_TO_EDGE:
-        nState = D3DTADDRESS_CLAMP;
-        break;
-    case Aurora::TEXPARAM_REPEAT:
-    case Aurora::TEXPARAM_NEAREST:
-        nState = D3DTADDRESS_WRAP;
-        break;
-    case Aurora::TEXPARAM_LINEAR:
-        nState = D3DTADDRESS_MIRROR;
-        break;
-    case Aurora::TEXPARAM_LINEAR_MIPMAP_LINEAR:
-        nState = D3DTEXF_LINEAR;
-        Dx9State::SetSamplerState(0, D3DSAMP_MIPFILTER, nState);
-        break;
-    case Aurora::TEXPARAM_LINEAR_MIPMAP_NEAREST:
-        nState = D3DTEXF_POINT;
-        Dx9State::SetSamplerState(0, D3DSAMP_MIPFILTER, nState);
-        break;
-    case Aurora::TEXPARAM_LINEAR_MIPMAP_NONE:
-        nState = D3DTEXF_NONE;
-        Dx9State::SetSamplerState(0, D3DSAMP_MIPFILTER, nState);
-        break;
-    default:
-        nState = 0;
-        break;
-    }
-    Dx9State::SetSamplerState(cm_uiCurrentStage, texParamTranslationTable[nMode], nState);
-}
-// PC 0x005C9E80
-void D3DRender::SetVertexBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount)
-{
-    RestoreVertexBuffer(nPool);
-    Dx9State::SetStreamSource(0, GetPool(nPool), 0, nStride);
-}
-// PC 0x005C9ED0
-void D3DRender::SetNormalBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount)
-{
-    RestoreVertexBuffer(nPool);
-    Dx9State::SetStreamSource(1, GetPool(nPool), 0, nStride);
-}
-// PC 0x005C9F20
-void D3DRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount)
-{
-    RestoreVertexBuffer(nPool);
-    Dx9State::SetStreamSource(cm_uiCurrentStage + 3, GetPool(nPool), 0, nStride);
-}
-// PC 0x005CA110
-void D3DRender::SetMipMapLODBias(int nStage, float fBias)
-{
-    Dx9State::SetSamplerState(nStage, D3DSAMP_MIPMAPLODBIAS, *((DWORD*)&fBias));
-}
-// PC 0x005CA160
-void D3DRender::SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1)
-{
-    m_pImmRender->SetVertexData2f(nMode, f0, f1);
-}
-// PC 0x005CA180
-void D3DRender::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3)
-{
-    m_pImmRender->SetVertexData4f(nMode, f0, f1, f2, f3);
-}
-// PC 0x005CA1B0
-void D3DRender::BeginImmediatePrimitive(Aurora::AuroraPrimitiveTypes nType)
-{
-    SetUpMatrixConstantsForShaders();
-    m_pImmRender->Begin(nType);
-}
-// PC 0x005CA1D0
-void D3DRender::EndImmediatePrimitive(unsigned int nFlags)
-{
-    m_pImmRender->End(nFlags);
-}
-// PC 0x005CA2D0
-void D3DRender::EndSoftwareSkinning()
-{
-    lpVbSkin->Unlock();
-    Dx9State::SetStreamSource(0, lpVbSkin, 0, 24);
-}
-// PC 0x005CA3C0
-void D3DRender::SetMultiSampleType(D3DMULTISAMPLE_TYPE nType)
-{
-    if (cm_nMultiSampleType != nType)
-        cm_nMultiSampleType = nType;
-}
-// PC 0x005CA3E0
-void D3DRender::ShutdownPool()
-{
-    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-    manRef->ShutdownPool();
-    if (AurDirectX::RequestPoolManager::g_pRequestPoolManager != 0)
-    {
-        delete AurDirectX::RequestPoolManager::g_pRequestPoolManager;
-        AurDirectX::RequestPoolManager::g_pRequestPoolManager = 0;
+        cm_pBrightenBlueTexture->Release();
+        cm_pBrightenBlueTexture = 0;
     }
 }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005C8A70
+void D3DRender::DrawLightmappedGrass(unsigned int nVertexPool, unsigned int nTexturePool, int nTextureStride,
+                                     int nQuads)
+{
+    IDirect3DVertexBuffer9* pVertexBuffer = GetPool(nVertexPool);
+    IDirect3DVertexBuffer9* pTextureBuffer = GetPool(nTexturePool);
+    if (g_LogRenderPaths)
+        RenderSystem::Log("  DrawLightmappedGrass()\n");
+    Dx9State::SetStreamSource(0, pVertexBuffer, 0, sizeof(Vector));
+    Dx9State::SetStreamSource(1, pTextureBuffer, 0, nTextureStride);
+    HRESULT hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLELIST, 0, nQuads * 2);
+    RenderSystem::LogError(hResult, __FILE__, __LINE__);
+    cm_lpd3dDevice->SetStreamSource(0, NULL, 0, 0);
+    cm_lpd3dDevice->SetStreamSource(1, NULL, 0, 0);
+}
+
+// PC 0x005C8B60
+void D3DRender::PushAttrib(unsigned int nMask)
+{
+    OutputDebugString("D3DRender::PushAttrib() is used!\n");
+}
+// PC 0x005C8B70
+void D3DRender::PopAttrib()
+{
+    OutputDebugString("D3DRender::PopAttrib() is used!\n");
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005CB990
+bool D3DRender::LoadByteCodeProgramNV(unsigned int nProgram, void* pData, int nSize,
+                                      const D3DVERTEXELEMENT9* pDeclaration)
+{
+    AuroraShaderObject* pObject = cm_listShaderObjects[nProgram];
+    if (pObject->m_pDeclaration != 0)
+    {
+        pObject->m_pDeclaration->Release();
+        pObject->m_pDeclaration = 0;
+    }
+    if (pObject->m_pVertexShader != 0)
+    {
+        pObject->m_pVertexShader->Release();
+        pObject->m_pVertexShader = 0;
+    }
+    HRESULT hResult = cm_lpd3dDevice->CreateVertexDeclaration(pDeclaration, &pObject->m_pDeclaration);
+    if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
+    {
+        return false;
+    }
+    hResult = cm_lpd3dDevice->CreateVertexShader((DWORD*)pData, &pObject->m_pVertexShader);
+    return RenderSystem::LogError(hResult, __FILE__, __LINE__) ? false : true;
+}
+
 // PC 0x005CBA30
 bool D3DRender::IsProgramNV(unsigned int nProgram)
 {
@@ -525,20 +6823,7 @@ bool D3DRender::IsProgramNV(unsigned int nProgram)
         return true;
     return false;
 }
-// PC 0x005D2AB0
-void D3DRender::SetFrameBufferTexturesLoaded(bool bLoaded)
-{
-    if (bLoaded)
-    {
-        if (cm_FrameBufTargetTexture == 0)
-            AllocateClassTextures(false);
-    }
-    else if (cm_FrameBufTargetTexture != 0)
-    {
-        DestroyClassTextures();
-    }
-    cm_bPixelFlareThreshholdDirty = true;
-}
+
 // PC 0x005D2AF0
 void D3DRender::DeleteProgramsNV(unsigned int nCount, unsigned int* pnPrograms)
 {
@@ -553,6 +6838,147 @@ void D3DRender::DeleteProgramsNV(unsigned int nCount, unsigned int* pnPrograms)
         }
     }
 }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005CBA50
+void D3DRender::BindVertexProgram(int nProgram)
+{
+    if (nProgram == 0)
+    {
+        cm_bProgramLoaded = FALSE;
+        return;
+    }
+    cm_bProgramLoaded = TRUE;
+
+    if (cm_listShaderObjects[nProgram]->m_pDeclaration != 0)
+    {
+        UINT nElements = 256;
+
+        D3DVERTEXELEMENT9 aElements[256];
+        HRESULT hResult = cm_listShaderObjects[nProgram]->m_pDeclaration->GetDeclaration(aElements, &nElements);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+
+        hResult = cm_lpd3dDevice->SetVertexDeclaration(cm_listShaderObjects[nProgram]->m_pDeclaration);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+    }
+    HRESULT hResult = cm_lpd3dDevice->SetVertexShader(cm_listShaderObjects[nProgram]->m_pVertexShader);
+    RenderSystem::LogError(hResult, __FILE__, __LINE__);
+}
+
+// PC 0x005C8B80
+void D3DRender::SetInverseModelviewMatrix(int nRegister)
+{
+    D3DXMATRIX matModelView;
+    D3DXMatrixMultiply(&matModelView, cm_pWorldStack->GetTop(), cm_pViewStack->GetTop());
+    D3DXMatrixInverse(&matModelView, NULL, &matModelView);
+    D3DXMatrixTranspose(&matModelView, &matModelView);
+    cm_lpd3dDevice->SetVertexShaderConstantF(nRegister, (float*)&matModelView, 4);
+}
+
 // PC 0x005D2B70
 void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pTexture0, CAurTexture* pTexture1,
                                    CAurTexture* pTexture2, CAurTexture* pTexture3)
@@ -1348,1991 +7774,13 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
             break;
     }
 }
-// PC 0x005D4A20
-void D3DRender::SetD3DDevice(IDirect3DDevice9* pDevice)
-{
-    if (cm_lpd3dDevice != 0)
-        ShutdownForDevice();
-    cm_lpd3dDevice = pDevice;
-    if (pDevice != 0)
-        InitRenderSystemForDevice();
-}
-// PC 0x005CB7E0
-void D3DRender::DestroyClassTextures()
-{
-    if (cm_FrameBufTargetTexture != 0)
-    {
-        cm_FrameBufTargetTexture->Release();
-        cm_FrameBufTargetTexture = 0;
-    }
-    if (cm_LowResFrameBufTargetTexture != 0)
-    {
-        cm_LowResFrameBufTargetTexture->Release();
-        cm_LowResFrameBufTargetTexture = 0;
-    }
-    if (cm_TextureDepthBuffer != 0)
-    {
-        cm_TextureDepthBuffer->Release();
-        cm_TextureDepthBuffer = 0;
-    }
-    ShutdownBrightenCurves();
-    if (cm_PFRedTextureF != 0)
-    {
-        cm_PFRedTextureF->Release();
-        cm_PFRedTextureF = 0;
-        cm_PFGreenTextureF->Release();
-        cm_PFGreenTextureF = 0;
-        cm_PFBlueTextureF->Release();
-        cm_PFBlueTextureF = 0;
-        cm_PFQuarterTarget2->Release();
-        cm_PFQuarterTarget2 = 0;
-        cm_PFQuarterTarget1->Release();
-        cm_PFQuarterTarget1 = 0;
-        cm_PFHalfTarget->Release();
-        cm_PFHalfTarget = 0;
-        cm_PFRenderTarget->Release();
-        cm_PFRenderTarget = 0;
-    }
-}
-// PC 0x005D2690
-void D3DRender::AllocateClassTextures(bool bLowRes)
-{
-    InitBrightenCurves(!g_bDeviceResetting);
-    ResetAntiAliasingFrameBuffer(cm_nAliasingMode);
-    cm_lpd3dDevice->CreateTexture(1, 256, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &cm_PFRedTextureF, NULL);
-    cm_lpd3dDevice->CreateTexture(256, 1, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &cm_PFGreenTextureF, NULL);
-    cm_lpd3dDevice->CreateTexture(1, 256, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &cm_PFBlueTextureF, NULL);
-    cm_lpd3dDevice->CreateTexture(80, 60, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT,
-                                  &cm_PFQuarterTarget2, NULL);
-    cm_lpd3dDevice->CreateTexture(80, 60, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT,
-                                  &cm_PFQuarterTarget1, NULL);
-    cm_lpd3dDevice->CreateTexture(160, 120, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT,
-                                  &cm_PFHalfTarget, NULL);
-    cm_lpd3dDevice->CreateTexture(320, 240, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT,
-                                  &cm_PFRenderTarget, NULL);
-}
-// PC 0x005D27A0
-void D3DRender::ShutdownForDevice()
-{
-    if (cm_lpd3dDevice)
-    {
-        cm_lpd3dDevice->SetPixelShader(NULL);
-        cm_lpd3dDevice->SetVertexShader(NULL);
-        cm_lpd3dDevice->SetVertexDeclaration(NULL);
-        Dx9State::SetStreamSource(0, NULL, 0, 0);
-        Dx9State::SetStreamSource(1, NULL, 0, 0);
-        cm_lpd3dDevice->SetIndices(NULL);
-        cm_lpd3dDevice->SetTexture(0, NULL);
-        cm_lpd3dDevice->SetTexture(1, NULL);
-        cm_lpd3dDevice->SetTexture(2, NULL);
-        cm_lpd3dDevice->SetTexture(3, NULL);
-    }
-    cm_VertexProgramManager.DestroyShaders();
-    for (unsigned int i = 0; i < NUM_PIXEL_SHADER_FILES; i++)
-    {
-        IDirect3DPixelShader9* pShader = *PSLoad[i].m_ppShader;
-        if (pShader)
-            pShader->Release();
-    }
-    m_irVT.Destroy();
-    m_irVTC.Destroy();
-    m_irVT2.Destroy();
-    m_irVT3.Destroy();
-    m_irVT4.Destroy();
-    if (lpVbSkin)
-    {
-        lpVbSkin->Release();
-        lpVbSkin = NULL;
-    }
-    if (lpVbVTC)
-    {
-        lpVbVTC->Release();
-        lpVbVTC = NULL;
-    }
-    if (lpVbVT)
-    {
-        lpVbVT->Release();
-        lpVbVT = NULL;
-    }
-    FCString_Clean();
-    if (g_bDeviceResetting)
-    {
-        BackUpGraphics();
-    }
-    else
-    {
-        cm_listTextureInfo.SetSize(0);
-        cm_listTextureList.SetSize(0);
-        cm_listShaderObjects.SetSize(0);
-        cm_listViewPortStack.SetSize(0);
-    }
-    DestroyClassTextures();
-}
-// PC 0x005CAAA0
-void D3DRender::InitializeTextureInfo(TextureInfo* pInfo, const CAurTexture* pTexture, bool bClamp,
-                                      Aurora::AuroraTexParamTargets nTarget)
-{
-    int nClamp = pTexture->GetClamp();
-    int nFilter = pTexture->GetFilter();
-    unsigned char bMipMap = pTexture->GetMipMap();
-    if (bClamp)
-        pInfo->m_nWrapS = Aurora::TEXPARAM_CLAMP_TO_EDGE;
-    else
-        pInfo->m_nWrapS = (nClamp & 1) ? Aurora::TEXPARAM_CLAMP_TO_EDGE : Aurora::TEXPARAM_REPEAT;
-    pInfo->m_nWrapT = pInfo->m_nWrapS;
-    if (nFilter == 1)
-        pInfo->m_nMipFilter = Aurora::TEXPARAM_LINEAR;
-    else if (nFilter == 0)
-        pInfo->m_nMipFilter = Aurora::TEXPARAM_NEAREST;
-    else
-        pInfo->m_nMipFilter = Aurora::TEXPARAM_LINEAR_MIPMAP_NONE;
 
-    if (nFilter != 0)
-    {
-        pInfo->m_nMinFilter = Aurora::TEXPARAM_LINEAR;
-        pInfo->m_nMagFilter = bMipMap ? Aurora::TEXPARAM_LINEAR_MIPMAP_LINEAR : Aurora::TEXPARAM_LINEAR;
-    }
-    else
-    {
-        pInfo->m_nMinFilter = Aurora::TEXPARAM_NEAREST;
-        pInfo->m_nMagFilter = bMipMap ? Aurora::TEXPARAM_LINEAR_MIPMAP_NEAREST : Aurora::TEXPARAM_NEAREST;
-    }
+// PC 0x005C8F80
+void D3DRender::SetCurrentStageTID(unsigned int nStage, unsigned int nTID)
+{
+    cm_nD3DCurrentTID[nStage] = nTID;
+}
 
-    SetTextureParameteri(nTarget, Aurora::TEXPARAM_WRAP_S, pInfo->m_nWrapS);
-    SetTextureParameteri(nTarget, Aurora::TEXPARAM_WRAP_T, pInfo->m_nWrapT);
-    SetTextureParameteri(nTarget, Aurora::TEXPARAM_MIN_FILTER, pInfo->m_nMinFilter);
-    SetTextureParameteri(nTarget, Aurora::TEXPARAM_MAG_FILTER, pInfo->m_nMagFilter);
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-static void ClampLong(long& nValue, long nMinimum, long nMaximum)
-{
-    if (nValue < nMinimum)
-        nValue = nMinimum;
-    else if (nValue > nMaximum)
-        nValue = nMaximum;
-}
-//
-//
-//
-//
-void ViewportTransform(float& fX, float& fY, int* pGuiViewport, int* pViewport)
-{
-    float fScreenX = fX * pGuiViewport[VIEWPORT_WIDTH] + pGuiViewport[VIEWPORT_X];
-    fX = (fScreenX - pViewport[VIEWPORT_X]) / pViewport[VIEWPORT_WIDTH];
-    float fScreenY = fY * pGuiViewport[VIEWPORT_HEIGHT] + pGuiViewport[VIEWPORT_Y];
-    fY = (fScreenY - pViewport[VIEWPORT_Y]) / pViewport[VIEWPORT_HEIGHT];
-}
-// PC 0x005CED70
-void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices, CBaseMaterial* pMaterial,
-                               CAurTexture* pTexture, unsigned long nColor, IDirect3DTexture9* pD3DTexture)
-{
-    int aGuiViewport[4];
-    D3DVIEWPORT9 viewport;
-    int aViewport[4];
-    HRESULT hResult = cm_lpd3dDevice->GetViewport(&viewport);
-    RenderSystem::LogError(hResult, __FILE__, __LINE__);
-    aViewport[VIEWPORT_X] = viewport.X;
-    aViewport[VIEWPORT_Y] = viewport.Y;
-    aViewport[VIEWPORT_WIDTH] = viewport.Width;
-    aViewport[VIEWPORT_HEIGHT] = viewport.Height;
-    int nScreenHeight = g_nScreenHeight;
-    aViewport[VIEWPORT_Y] = nScreenHeight - aViewport[VIEWPORT_Y] - aViewport[VIEWPORT_HEIGHT];
-    if (AurGUIGlobals::cm_nCurrentViewport >= 0)
-    {
-        short nViewport = AurGUIGlobals::cm_nCurrentViewport;
-        short* pViewport = AurGUIGlobals::cm_nViewportStack[nViewport];
-        aGuiViewport[VIEWPORT_X] = pViewport[VIEWPORT_X];
-        aGuiViewport[VIEWPORT_Y] = pViewport[VIEWPORT_Y];
-        aGuiViewport[VIEWPORT_WIDTH] = pViewport[VIEWPORT_WIDTH];
-        aGuiViewport[VIEWPORT_HEIGHT] = pViewport[VIEWPORT_HEIGHT];
-        aGuiViewport[VIEWPORT_Y] = viewport.Height - aGuiViewport[VIEWPORT_HEIGHT] - aGuiViewport[VIEWPORT_Y];
-    }
-    else
-    {
-        aGuiViewport[VIEWPORT_X] = aViewport[VIEWPORT_X];
-        aGuiViewport[VIEWPORT_Y] = aViewport[VIEWPORT_Y];
-        aGuiViewport[VIEWPORT_WIDTH] = aViewport[VIEWPORT_WIDTH];
-        aGuiViewport[VIEWPORT_HEIGHT] = aViewport[VIEWPORT_HEIGHT];
-    }
-    D3DXMATRIX* pWorld = cm_pWorldStack->GetTop();
-    PushCurrentMatrix();
-    LoadMatrixIdentity();
-    SetUpMatrixConstantsForShaders();
-    if (cm_bBrightenUseGamma)
-    {
-        // The gamma ramp brightens the whole screen: draw into a texture and undo it with the inverse curves.
-        if (cm_FrameBufTargetTexture == NULL)
-        {
-            PopCurrentMatrix();
-            return;
-        }
-        float afVertices[GUI_STACK_VERTICES * 3];
-        float* pTransformed;
-        float* pAllocated = NULL;
-        if (nVertices <= GUI_STACK_VERTICES)
-            pTransformed = afVertices;
-        else
-            pTransformed = pAllocated = new float[nVertices * sizeof(Vector) / sizeof(float)];
-        int nStride = bVertexColor ? sizeof(RenderVertexVTC) : sizeof(RenderVertexVT);
-        IDirect3DSurface9* pSurface;
-        IDirect3DSurface9* pRenderTarget;
-        IDirect3DSurface9* pDepthSurface;
-        cm_FrameBufTargetTexture->GetSurfaceLevel(0, &pSurface);
-//
-//
-//
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-        hResult = cm_lpd3dDevice->GetRenderTarget(0, &pRenderTarget);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        hResult = cm_lpd3dDevice->GetDepthStencilSurface(&pDepthSurface);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        hResult = cm_lpd3dDevice->SetRenderTarget(0, pSurface);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        pSurface->Release();
-
-//
-//
-//
-//
-//
-//
-        bool bPowerOfTwo = false;
-        int nWidth;
-        int nHeight;
-        if (pTexture == NULL && pMaterial == NULL && pD3DTexture == NULL)
-        {
-            cm_lpd3dDevice->SetTexture(0, NULL);
-            cm_nD3DCurrentTID[0] = 0;
-        }
-        else
-        {
-            if (pD3DTexture != NULL)
-            {
-                hResult = cm_lpd3dDevice->SetTexture(0, pD3DTexture);
-                RenderSystem::LogError(hResult, __FILE__, __LINE__);
-                cm_nD3DCurrentTID[0] = 0;
-            }
-            else if (pTexture != NULL)
-            {
-                nWidth = pTexture->GetWidth();
-                nHeight = pTexture->GetHeight();
-                bPowerOfTwo = ((nWidth - 1) & nWidth) == 0 && ((nHeight - 1) & nHeight) == 0;
-                pTexture->Bind();
-            }
-            else
-            {
-                pMaterial->BindTexture0();
-                nWidth = pMaterial->m_pTexture0->GetWidth();
-                nHeight = pMaterial->m_pTexture0->GetHeight();
-                bPowerOfTwo = ((nWidth - 1) & nWidth) == 0 && ((nHeight - 1) & nHeight) == 0;
-            }
-            if (bPowerOfTwo)
-            {
-                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
-                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
-            }
-            else
-            {
-                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-            }
-        }
-//
-//
-//
-//
-//
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-        hResult = cm_lpd3dDevice->SetPixelShader(NULL);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        if (bVertexColor)
-        {
-            cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX1]->Enable();
-        }
-        else
-        {
-            cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
-            float afColor[4];
-            FloatsFromColorValue(afColor, nColor);
-            cm_VertexProgramManager.SetFFDiffuseColor(afColor[0], afColor[1], afColor[2], afColor[3]);
-        }
-        Dx9State::SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
-        SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ZERO);
-        char* pInput = (char*)pVertices;
-        for (int nVertex = 0; nVertex < nVertices; nVertex++)
-        {
-            float* pIn = (float*)(pInput + nVertex * nStride);
-            pTransformed[nVertex * 3] = pIn[0] * pWorld->m[0][0] + pIn[1] * pWorld->m[1][0] + pWorld->m[3][0];
-            pTransformed[nVertex * 3 + 1] = pIn[0] * pWorld->m[0][1] + pIn[1] * pWorld->m[1][1] + pWorld->m[3][1];
-            ViewportTransform(pTransformed[nVertex * 3], pTransformed[nVertex * 3 + 1], aGuiViewport, aViewport);
-//
-        }
-        OutputDebugString("LTI: D3DRender::DRawGuiElement() 1\n");
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-        hResult = cm_lpd3dDevice->SetRenderTarget(0, pRenderTarget);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        hResult = cm_lpd3dDevice->SetDepthStencilSurface(pDepthSurface);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        pRenderTarget->Release();
-        if (pDepthSurface)
-            pDepthSurface->Release();
-        Dx9State::SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
-        if (pMaterial != NULL)
-            pMaterial->SetGUIBlendingMode();
-        else
-            SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
-        cm_lpd3dDevice->SetTexture(0, cm_FrameBufTargetTexture);
-        cm_lpd3dDevice->SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-        cm_lpd3dDevice->SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-        cm_lpd3dDevice->SetTexture(1, cm_pBrightenRedTexture);
-        cm_lpd3dDevice->SetSamplerState(1, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-        cm_lpd3dDevice->SetSamplerState(1, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-        cm_lpd3dDevice->SetTexture(2, cm_pBrightenGreenTexture);
-        cm_lpd3dDevice->SetSamplerState(2, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-        cm_lpd3dDevice->SetSamplerState(2, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-        cm_lpd3dDevice->SetTexture(3, cm_pBrightenBlueTexture);
-        cm_lpd3dDevice->SetSamplerState(3, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-        cm_lpd3dDevice->SetSamplerState(3, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-        cm_lpd3dDevice->SetPixelShader(g_pOverbrightenShader);
-        if (bVertexColor)
-            cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
-        cm_VertexProgramManager.SetFFDiffuseColor(1.0f, 1.0f, 1.0f, 1.0f);
-        RECT rcScissor;
-        rcScissor.left = aGuiViewport[VIEWPORT_X];
-        rcScissor.top = g_nScreenHeight - aGuiViewport[VIEWPORT_HEIGHT] - aGuiViewport[VIEWPORT_Y];
-        rcScissor.right = aGuiViewport[VIEWPORT_X] + aGuiViewport[VIEWPORT_WIDTH];
-        rcScissor.bottom = g_nScreenHeight - aGuiViewport[VIEWPORT_Y];
-        ClampLong(rcScissor.left, 0, g_nScreenWidth);
-        ClampLong(rcScissor.right, rcScissor.left, g_nScreenWidth);
-        ClampLong(rcScissor.top, 0, g_nScreenHeight);
-        ClampLong(rcScissor.bottom, rcScissor.top, g_nScreenHeight);
-        Dx9State::SetRenderState(D3DRS_SCISSORTESTENABLE, TRUE);
-        cm_lpd3dDevice->SetScissorRect(&rcScissor);
-        OutputDebugString("LTI: D3DRender::DrawGuiElement() 2\n");
-        Dx9State::SetRenderState(D3DRS_SCISSORTESTENABLE, FALSE);
-        cm_lpd3dDevice->SetPixelShader(NULL);
-        for (int nStage = 0; nStage < 4; nStage++)
-        {
-            cm_lpd3dDevice->SetTexture(nStage, NULL);
-            cm_nD3DCurrentTID[nStage] = 0;
-        }
-        if (pMaterial != NULL)
-            pMaterial->UnSetGUIBlendingMode();
-        delete[] pAllocated;
-    }
-    else
-    {
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-        bool bPowerOfTwo = false;
-        if (pTexture != NULL || pMaterial != NULL || pD3DTexture != NULL)
-        {
-            if (pD3DTexture != NULL)
-            {
-                cm_lpd3dDevice->SetTexture(0, pD3DTexture);
-                cm_nD3DCurrentTID[0] = 0;
-            }
-            else if (pTexture != NULL)
-            {
-                int nWidth = pTexture->GetWidth();
-                int nHeight = pTexture->GetHeight();
-                bPowerOfTwo = ((nWidth - 1) & nWidth) == 0 && ((nHeight - 1) & nHeight) == 0;
-                pTexture->Bind();
-            }
-            else
-            {
-                pMaterial->BindTexture0();
-                int nWidth = pMaterial->m_pTexture0->GetWidth();
-                int nHeight = pMaterial->m_pTexture0->GetHeight();
-                bPowerOfTwo = ((nWidth - 1) & nWidth) == 0 && ((nHeight - 1) & nHeight) == 0;
-            }
-            bPowerOfTwo = bPowerOfTwo && bWrapThatGui;
-            if (bPowerOfTwo)
-            {
-                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
-                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
-            }
-            else
-            {
-                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-                Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-            }
-        }
-        else
-        {
-
-            hResult = cm_lpd3dDevice->SetTexture(0, NULL);
-            RenderSystem::LogError(hResult, __FILE__, __LINE__);
-            cm_nD3DCurrentTID[0] = 0;
-        }
-        if (pMaterial != NULL)
-            pMaterial->SetGUIBlendingMode();
-        else
-            SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
-        RECT rcScissor;
-        rcScissor.left = aGuiViewport[VIEWPORT_X];
-        rcScissor.top = g_nScreenHeight - aGuiViewport[VIEWPORT_HEIGHT] - aGuiViewport[VIEWPORT_Y];
-        rcScissor.right = aGuiViewport[VIEWPORT_X] + aGuiViewport[VIEWPORT_WIDTH];
-        rcScissor.bottom = g_nScreenHeight - aGuiViewport[VIEWPORT_Y];
-        ClampLong(rcScissor.left, 0, g_nScreenWidth);
-        ClampLong(rcScissor.right, rcScissor.left, g_nScreenWidth);
-        ClampLong(rcScissor.top, 0, g_nScreenHeight);
-        ClampLong(rcScissor.bottom, rcScissor.top, g_nScreenHeight);
-        Dx9State::SetRenderState(D3DRS_SCISSORTESTENABLE, TRUE);
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-        hResult = cm_lpd3dDevice->SetScissorRect(&rcScissor);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        hResult = cm_lpd3dDevice->SetPixelShader(NULL);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-
-        IDirect3DVertexBuffer9* pBuffer;
-        int nStride;
-        if (bVertexColor)
-        {
-            cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX1]->Enable();
-            pBuffer = lpVbVTC;
-            nStride = sizeof(RenderVertexVTC);
-        }
-        else
-        {
-            cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
-            float afColor[4];
-            FloatsFromColorValue(afColor, nColor);
-            cm_VertexProgramManager.SetFFDiffuseColor(afColor[0], afColor[1], afColor[2], afColor[3]);
-            pBuffer = lpVbVT;
-            nStride = sizeof(RenderVertexVT);
-        }
-        char* pBits;
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-        hResult = pBuffer->Lock(0, 0, (void**)&pBits, D3DLOCK_DISCARD);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        // Each quad becomes two triangles.
-        char* pOut = pBits;
-        int i;
-        for (i = 0; i < nVertices; i += 4)
-        {
-            memcpy(pOut, (char*)pVertices + i * nStride, 3 * nStride);
-            pOut += 3 * nStride;
-            memcpy(pOut, (char*)pVertices + i * nStride, nStride);
-            pOut += nStride;
-            memcpy(pOut, (char*)pVertices + (i + 2) * nStride, 2 * nStride);
-            pOut += 2 * nStride;
-        }
-        float* pPosition = (float*)pBits;
-//
-        for (i = 0; i < nVertices * 3 / 2; i++)
-        {
-            D3DXVECTOR2 vPosition = *(D3DXVECTOR2*)pPosition;
-            pPosition[0] = vPosition.x * pWorld->m[0][0] + vPosition.y * pWorld->m[1][0] + pWorld->m[3][0];
-            pPosition[1] = vPosition.x * pWorld->m[0][1] + vPosition.y * pWorld->m[1][1] + pWorld->m[3][1];
-            ViewportTransform(pPosition[0], pPosition[1], aGuiViewport, aViewport);
-//
-//
-            pPosition = (float*)((char*)pPosition + nStride);
-        }
-        pBuffer->Unlock();
-        Dx9State::SetStreamSource(0, pBuffer, 0, nStride);
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-        hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLELIST, 0, nVertices / 2);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        Dx9State::SetRenderState(D3DRS_SCISSORTESTENABLE, FALSE);
-        if (pMaterial != NULL)
-            pMaterial->UnSetGUIBlendingMode();
-    }
-    PopCurrentMatrix();
-}
-// PC 0x005CAB80
-void D3DRender::CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex, bool bLinear)
-{
-    unsigned char* pImage = pTexture->GetImage();
-    int nWidth = pTexture->GetWidth();
-    int nHeight = pTexture->GetHeight();
-    int nBPP = pTexture->GetBPP();
-    int nNumX = pTexture->GetNumX();
-    int nNumY = pTexture->GetNumY();
-    bool bBumpMap = pTexture->IsBumpMap() || pTexture->IsNormalMap();
-    int nLevels = pTexture->GetMipMap() ? pTexture->GetNumMipMaps() : 1;
-    bool bCompressed = pTexture->GetCompressedSize() > 0;
-    int nSheetWidth = nWidth * nNumX;
-    int nSheetHeight = nHeight * nNumY;
-
-    if (bBumpMap && !AurBumpMapAvailable())
-        return;
-
-    int nMaxLevels = 0;
-    while (nWidth >= (1 << nMaxLevels) && nHeight >= (1 << nMaxLevels))
-    {
-        nMaxLevels++;
-    }
-    nMaxLevels--;
-    if (nLevels >= nMaxLevels)
-        nLevels = nMaxLevels;
-
-    IDirect3DTexture9* pD3DTexture = NULL;
-    Aurora::AuroraTextureFormats nFormat;
-    if (bBumpMap)
-    {
-        nFormat = Aurora::TEXTURE_FORMAT_RGBA;
-    }
-    else if (bCompressed)
-    {
-        nFormat = (Aurora::AuroraTextureFormats)pTexture->GetCompressionFormat();
-    }
-    else
-    {
-        if ((nWidth & (nWidth - 1)) || (nHeight & (nHeight - 1)))
-            bLinear = true;
-        nFormat = (Aurora::AuroraTextureFormats)pTexture->GetTextureFormat();
-    }
-    if (bLinear)
-        nLevels = 1;
-
-    if (bSubImage)
-    {
-        pD3DTexture = (IDirect3DTexture9*)cm_listTextureList[cm_nCurrentProcessingTextureIndex];
-    }
-    else
-    {
-        unsigned int nTexture = cm_nCurrentProcessingTextureIndex;
-        DeleteTextures(1, &nTexture);
-        cm_lpd3dDevice->CreateTexture(nWidth, nHeight, nLevels == 1, 0, texFormatTranslationTable[nFormat],
-                                      D3DPOOL_MANAGED, &pD3DTexture, NULL);
-        cm_listTextureList[cm_nCurrentProcessingTextureIndex] = pD3DTexture;
-        cm_pCurrentProcessingTexture = pD3DTexture;
-    }
-
-    unsigned char* pSubImage;
-    if (nNumX == 1 && nNumY == 1)
-        pSubImage = pImage;
-    else
-        pSubImage = ImageGetSubImage(pImage, nSheetWidth, nSheetHeight, nBPP, nWidth * (nIndex % nNumX),
-                                     nHeight * (nIndex / nNumX), nWidth, nHeight);
-
-    if (pTexture->IsBumpMap())
-    {
-        unsigned char* pNormalMap = (unsigned char*)convertHeightFieldToNormalMap(pSubImage, nWidth, nHeight, nWidth,
-                                                                                  nHeight, pTexture->GetBumpMapScaling());
-        if (pSubImage != pImage)
-            delete[] pSubImage;
-        pSubImage = pNormalMap;
-    }
-
-    if (!bBumpMap && bCompressed)
-    {
-        IDirect3DSurface9* pSurface;
-        D3DLOCKED_RECT lock;
-        D3DSURFACE_DESC desc;
-        pD3DTexture->GetSurfaceLevel(0, &pSurface);
-        pSurface->LockRect(&lock, NULL, 0);
-        pD3DTexture->GetLevelDesc(0, &desc);
-        memcpy(lock.pBits, pSubImage, desc.Height * lock.Pitch);
-        pSurface->UnlockRect();
-        pSurface->Release();
-    }
-    else
-    {
-        IDirect3DSurface9* pSurface;
-        D3DLOCKED_RECT lock;
-        pD3DTexture->GetSurfaceLevel(0, &pSurface);
-        pSurface->LockRect(&lock, NULL, 0);
-        CopyTextureToTextureMemory(pSubImage, &lock, nWidth, nHeight, nFormat);
-        pSurface->UnlockRect();
-        pSurface->Release();
-    }
-    if (bBumpMap)
-    {
-        int nLevel = 1;
-        int nMipWidth = nWidth / 2;
-        int nMipHeight = nHeight / 2;
-        Normal* pNormals = (Normal*)new unsigned char[nWidth * nHeight * 4];
-        memcpy(pNormals, pSubImage, nWidth * nHeight * 4);
-        int nSourceWidth = nWidth;
-        int nSourceHeight = nHeight;
-        while ((nLevels == 0 || nLevel < nLevels) && (nMipWidth > 0 || nMipHeight > 0))
-        {
-            if (nMipWidth < 1)
-                nMipWidth = 1;
-            if (nMipHeight < 1)
-                nMipHeight = 1;
-            Normal* pMipNormals = downSampleNormalMap(pNormals, nSourceWidth, nSourceHeight, nMipWidth, nMipHeight);
-            IDirect3DSurface9* pMipSurface;
-            D3DLOCKED_RECT mipLock;
-            pD3DTexture->GetSurfaceLevel(nLevel, &pMipSurface);
-            pMipSurface->LockRect(&mipLock, NULL, 0);
-            CopyTextureToTextureMemory(pMipNormals, &mipLock, nMipWidth, nMipHeight, nFormat);
-            pMipSurface->UnlockRect();
-            pMipSurface->Release();
-            nLevel++;
-            nSourceWidth = nMipWidth;
-            nMipWidth /= 2;
-            pNormals = pMipNormals;
-            nSourceHeight = nMipHeight;
-            nMipHeight /= 2;
-        }
-        delete[] pNormals;
-    }
-    else
-        D3DXFilterTexture(pD3DTexture, NULL, 0, D3DX_FILTER_BOX);
-
-    if (cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] == NULL)
-        cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
-    cm_pCurrentTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
-    InitializeTextureInfo(cm_pCurrentTextureInfo, pTexture, bLinear, Aurora::TEXPARAM_TARGET_2D);
-    if (pSubImage != pImage)
-        delete[] pSubImage;
-}
-// PC 0x005CE9F0
-void D3DRender::BindTexture(Aurora::AuroraEnableEnums nTarget, unsigned int nTexture)
-{
-    if (nTexture == 0)
-    {
-        cm_lpd3dDevice->SetTexture(cm_uiCurrentStage, 0);
-        cm_nD3DCurrentTID[cm_uiCurrentStage] = 0;
-        return;
-    }
-    cm_nCurrentProcessingTextureIndex = nTexture;
-    IDirect3DBaseTexture9* pTexture = cm_listTextureList[nTexture];
-    TextureInfo* pInfo = cm_listTextureInfo[nTexture];
-    cm_pCurrentProcessingTexture = pTexture;
-    if (pTexture == 0)
-        return;
-    Aurora::AuroraTexParamTargets nParamTarget = pInfo->m_nTarget ? Aurora::TEXPARAM_TARGET_CUBE_MAP : Aurora::TEXPARAM_TARGET_2D;
-    SetTextureParameteri(nParamTarget, Aurora::TEXPARAM_WRAP_S, pInfo->m_nWrapS);
-    SetTextureParameteri(nParamTarget, Aurora::TEXPARAM_WRAP_T, pInfo->m_nWrapT);
-    SetTextureParameteri(nParamTarget, Aurora::TEXPARAM_WRAP_R, pInfo->m_nWrapR);
-    SetTextureParameteri(nParamTarget, Aurora::TEXPARAM_MAG_FILTER, pInfo->m_nMagFilter);
-    SetTextureParameteri(nParamTarget, Aurora::TEXPARAM_MIN_FILTER, pInfo->m_nMinFilter);
-    if (pInfo->m_nMipFilter == Aurora::TEXPARAM_NEAREST)
-        Dx9State::SetSamplerState(cm_uiCurrentStage, D3DSAMP_MIPFILTER, D3DTEXF_POINT);
-    else if (pInfo->m_nMipFilter == Aurora::TEXPARAM_LINEAR)
-        Dx9State::SetSamplerState(cm_uiCurrentStage, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
-    else
-        Dx9State::SetSamplerState(cm_uiCurrentStage, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
-    cm_lpd3dDevice->SetTexture(cm_uiCurrentStage, pTexture);
-    cm_nD3DCurrentTID[cm_uiCurrentStage] = nTexture;
-    if (pInfo->m_nTarget)
-    {
-        Dx9State::SetSamplerState(cm_uiCurrentStage, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-        Dx9State::SetSamplerState(cm_uiCurrentStage, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-        Dx9State::SetSamplerState(cm_uiCurrentStage, D3DSAMP_ADDRESSW, D3DTADDRESS_CLAMP);
-    }
-}
-// PC 0x005CEB90
-void D3DRender::SetViewPort(int nX, int nY, int nWidth, int nHeight)
-{
-    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-    if (cm_lpd3dDevice)
-    {
-        D3DVIEWPORT9 viewport;
-        memset(&viewport, 0, sizeof(viewport));
-        viewport.X = nX;
-        viewport.Y = nY;
-        viewport.Width = nWidth;
-        viewport.Height = nHeight;
-        viewport.MinZ = 0.0f;
-        viewport.MaxZ = 1.0f;
-        cm_D3DViewPort = viewport;
-        cm_lpd3dDevice->SetViewport(&viewport);
-        Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
-        Dx9State::SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
-        Dx9State::SetRenderState(D3DRS_DIFFUSEMATERIALSOURCE, D3DMCS_MATERIAL);
-        Dx9State::SetRenderState(D3DRS_AMBIENTMATERIALSOURCE, D3DMCS_MATERIAL);
-        cm_listViewPortStack.SetSize(0);
-        cm_listViewPortStack.Add(viewport);
-    }
-}
-// PC 0x005CFDA0
-void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& vEnd, const Vector& vColor,
-                             Aurora::AuroraFillModes nFillMode)
-{
-    static BOOL bCreated = FALSE;
-    static unsigned long nCylinderVertexToken = 0;
-    static RenderVertexVC* pvcCylinderRenderVerts = NULL;
-    List<Vector> lstCircle;
-    int i;
-    if (!bCreated)
-    {
-        // The wall is made once: a circle of six parts, drawn at seven heights.
-        RequestPool(0, CYLINDER_VERTICES * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nCylinderVertexToken);
-        pvcCylinderRenderVerts = (RenderVertexVC*)LockPool(nCylinderVertexToken, 0, 0, D3DLOCK_DISCARD);
-        for (i = 0; i < CYLINDER_PARTS + 1; i++)
-        {
-            Matrix mTurn(Vector(cos(((float)i / (float)CYLINDER_PARTS) * TWO_PI), -sin(((float)i / (float)CYLINDER_PARTS) * TWO_PI), 0.0f), Vector(sin(((float)i / (float)CYLINDER_PARTS) * TWO_PI), cos(((float)i / (float)CYLINDER_PARTS) * TWO_PI), 0.0f),
-                                 Vector(0.0f, 0.0f, 1.0f));
-            lstCircle.Add(mTurn * Vector(0.0f, 1.0f, 0.0f));
-        }
-        int nVertex = 0;
-        for (i = 0; i < CYLINDER_PARTS; i++)
-        {
-            int nSides = lstCircle.GetSize() - 1;
-            for (int j = 0; j < nSides; j++)
-            {
-                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j].m_fX;
-                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j].m_fY;
-                pvcCylinderRenderVerts[nVertex].position[2] = (float)i / (float)CYLINDER_PARTS;
-                nVertex++;
-                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j].m_fX;
-                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j].m_fY;
-                pvcCylinderRenderVerts[nVertex].position[2] = (float)(i + 1) / (float)CYLINDER_PARTS;
-                nVertex++;
-                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j + 1].m_fX;
-                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j + 1].m_fY;
-                pvcCylinderRenderVerts[nVertex].position[2] = (float)i / (float)CYLINDER_PARTS;
-                nVertex++;
-                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j + 1].m_fX;
-                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j + 1].m_fY;
-                pvcCylinderRenderVerts[nVertex].position[2] = (float)i / (float)CYLINDER_PARTS;
-                nVertex++;
-                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j].m_fX;
-                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j].m_fY;
-                pvcCylinderRenderVerts[nVertex].position[2] = (float)(i + 1) / (float)CYLINDER_PARTS;
-                nVertex++;
-                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j + 1].m_fX;
-                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j + 1].m_fY;
-                pvcCylinderRenderVerts[nVertex].position[2] = (float)(i + 1) / (float)CYLINDER_PARTS;
-                nVertex++;
-            }
-        }
-        UnlockPool(nCylinderVertexToken);
-        bCreated = TRUE;
-    }
-
-    DWORD nOldFillMode;
-    cm_lpd3dDevice->GetRenderState(D3DRS_FILLMODE, &nOldFillMode);
-    D3DRENDERSTATETYPE eState = D3DRS_CULLMODE;
-    DWORD nOldCullMode = Dx9State::RenderStates[eState];
-    if (nFillMode == Aurora::FILL_LINE)
-        cm_lpd3dDevice->SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
-    else
-        cm_lpd3dDevice->SetRenderState(D3DRS_FILLMODE, D3DFILL_SOLID);
-    Dx9State::SetRenderState(eState, D3DCULL_NONE);
-    cm_lpd3dDevice->SetPixelShader(NULL);
-    AurTextureGetNULL()->Bind();
-    SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
-    pvcCylinderRenderVerts = (RenderVertexVC*)LockPool(nCylinderVertexToken, 0, 0, D3DLOCK_DISCARD);
-    for (i = 0; i < CYLINDER_VERTICES; i++)
-    {
-        int nColor = (((0xFFFFFF00 | (int)(vColor.m_fX * 255.0f)) << 8 | (int)(vColor.m_fY * 255.0f)) << 8) | (int)(vColor.m_fZ * 255.0f);
-        pvcCylinderRenderVerts[i].color = nColor;
-    }
-    UnlockPool(nCylinderVertexToken);
-
-    PushCurrentMatrix();
-    LoadMatrixIdentity();
-    Translate(vStart.m_fX, vStart.m_fY, vStart.m_fZ);
-    Vector vDirection = vEnd - vStart;
-    vDirection = normalize(vDirection);
-    Vector vAxis = cross(Vector(0.0f, 0.0f, 1.0f), vDirection);
-    float fCosine = vDirection * zaxis;
-    if (fabs(1.0f - fCosine) > 0.00001f)
-    {
-        // Turn the axis into the direction, then turn the seam back to where it was.
-        float fAngle = acos(fCosine);
-        Rotate(fAngle, vAxis.m_fX, vAxis.m_fY, vAxis.m_fZ);
-        Vector vSeam = Quaternion(vAxis, fAngle) * xaxis;
-        float fSeam = atan2(vSeam.m_fY, vSeam.m_fX);
-        Rotate(fSeam, 0.0f, 0.0f, 1.0f);
-    }
-    Scale(fRadius, fRadius, magnitude(vEnd - vStart));
-    RenderObjectsVC(Aurora::PRIMITIVE_TRIANGLES, nCylinderVertexToken, CYLINDER_VERTICES);
-    PopCurrentMatrix();
-    cm_lpd3dDevice->SetRenderState(D3DRS_FILLMODE, nOldFillMode);
-    Dx9State::SetRenderState(eState, nOldCullMode);
-}
-//
-// PC 0x005D05F0
-void D3DRender::DrawSphere(float fRadius, const Vector& vCenter, const Vector& vColor, Aurora::AuroraFillModes nFillMode)
-{
-    static BOOL bCreated = FALSE;
-    static unsigned long nSphereVertexToken = 0;
-    static RenderVertexVC* pvcSphereRenderVerts = NULL;
-    List<Vector> lstVertices;
-    int i;
-    if (!bCreated)
-    {
-        // A cube with three by three squares on each face, blown up to a sphere.
-        RequestPool(0, SPHERE_VERTICES * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nSphereVertexToken);
-        pvcSphereRenderVerts = (RenderVertexVC*)LockPool(nSphereVertexToken, 0, 0, D3DLOCK_DISCARD);
-        for (i = 0; i < SPHERE_PARTS; i++)
-        {
-            for (int j = 0; j < SPHERE_PARTS; j++)
-            {
-                Vector vCorner((float)j / (float)SPHERE_PARTS - 0.5f, (float)i / (float)SPHERE_PARTS - 0.5f, 0.0f);
-                Vector vNext((float)(j + 1) / (float)SPHERE_PARTS - 0.5f, (float)i / (float)SPHERE_PARTS - 0.5f, 0.0f);
-                Vector vAbove((float)j / (float)SPHERE_PARTS - 0.5f, (float)(i + 1) / (float)SPHERE_PARTS - 0.5f, 0.0f);
-                Vector vOpposite((float)(j + 1) / (float)SPHERE_PARTS - 0.5f, (float)(i + 1) / (float)SPHERE_PARTS - 0.5f, 0.0f);
-                Vector vPoint;
-                vPoint = vCorner;
-                vPoint.m_fZ = 0.5f;
-                lstVertices.Add(vPoint);
-                vPoint = vAbove;
-                vPoint.m_fZ = 0.5f;
-                lstVertices.Add(vPoint);
-                vPoint = vNext;
-                vPoint.m_fZ = 0.5f;
-                lstVertices.Add(vPoint);
-                vPoint = vAbove;
-                vPoint.m_fZ = 0.5f;
-                lstVertices.Add(vPoint);
-                vPoint = vNext;
-                vPoint.m_fZ = 0.5f;
-                lstVertices.Add(vPoint);
-                vPoint = vOpposite;
-                vPoint.m_fZ = 0.5f;
-                lstVertices.Add(vPoint);
-                vPoint = vCorner;
-                vPoint.m_fZ = -0.5f;
-                lstVertices.Add(vPoint);
-                vPoint = vAbove;
-                vPoint.m_fZ = -0.5f;
-                lstVertices.Add(vPoint);
-                vPoint = vNext;
-                vPoint.m_fZ = -0.5f;
-                lstVertices.Add(vPoint);
-                vPoint = vAbove;
-                vPoint.m_fZ = -0.5f;
-                lstVertices.Add(vPoint);
-                vPoint = vNext;
-                vPoint.m_fZ = -0.5f;
-                lstVertices.Add(vPoint);
-                vPoint = vOpposite;
-                vPoint.m_fZ = -0.5f;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = 0.5f;
-                vPoint.m_fY = vCorner.m_fY;
-                vPoint.m_fZ = vCorner.m_fX;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = 0.5f;
-                vPoint.m_fY = vAbove.m_fY;
-                vPoint.m_fZ = vAbove.m_fX;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = 0.5f;
-                vPoint.m_fY = vNext.m_fY;
-                vPoint.m_fZ = vNext.m_fX;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = 0.5f;
-                vPoint.m_fY = vAbove.m_fY;
-                vPoint.m_fZ = vAbove.m_fX;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = 0.5f;
-                vPoint.m_fY = vNext.m_fY;
-                vPoint.m_fZ = vNext.m_fX;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = 0.5f;
-                vPoint.m_fY = vOpposite.m_fY;
-                vPoint.m_fZ = vOpposite.m_fX;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = -0.5f;
-                vPoint.m_fY = vCorner.m_fY;
-                vPoint.m_fZ = vCorner.m_fX;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = -0.5f;
-                vPoint.m_fY = vAbove.m_fY;
-                vPoint.m_fZ = vAbove.m_fX;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = -0.5f;
-                vPoint.m_fY = vNext.m_fY;
-                vPoint.m_fZ = vNext.m_fX;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = -0.5f;
-                vPoint.m_fY = vAbove.m_fY;
-                vPoint.m_fZ = vAbove.m_fX;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = -0.5f;
-                vPoint.m_fY = vNext.m_fY;
-                vPoint.m_fZ = vNext.m_fX;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = -0.5f;
-                vPoint.m_fY = vOpposite.m_fY;
-                vPoint.m_fZ = vOpposite.m_fX;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = vCorner.m_fX;
-                vPoint.m_fY = 0.5f;
-                vPoint.m_fZ = vCorner.m_fY;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = vAbove.m_fX;
-                vPoint.m_fY = 0.5f;
-                vPoint.m_fZ = vAbove.m_fY;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = vNext.m_fX;
-                vPoint.m_fY = 0.5f;
-                vPoint.m_fZ = vNext.m_fY;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = vAbove.m_fX;
-                vPoint.m_fY = 0.5f;
-                vPoint.m_fZ = vAbove.m_fY;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = vNext.m_fX;
-                vPoint.m_fY = 0.5f;
-                vPoint.m_fZ = vNext.m_fY;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = vOpposite.m_fX;
-                vPoint.m_fY = 0.5f;
-                vPoint.m_fZ = vOpposite.m_fY;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = vCorner.m_fX;
-                vPoint.m_fY = -0.5f;
-                vPoint.m_fZ = vCorner.m_fY;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = vAbove.m_fX;
-                vPoint.m_fY = -0.5f;
-                vPoint.m_fZ = vAbove.m_fY;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = vNext.m_fX;
-                vPoint.m_fY = -0.5f;
-                vPoint.m_fZ = vNext.m_fY;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = vAbove.m_fX;
-                vPoint.m_fY = -0.5f;
-                vPoint.m_fZ = vAbove.m_fY;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = vNext.m_fX;
-                vPoint.m_fY = -0.5f;
-                vPoint.m_fZ = vNext.m_fY;
-                lstVertices.Add(vPoint);
-                vPoint.m_fX = vOpposite.m_fX;
-                vPoint.m_fY = -0.5f;
-                vPoint.m_fZ = vOpposite.m_fY;
-                lstVertices.Add(vPoint);
-            }
-        }
-        for (i = 0; i < lstVertices.m_nCount; i++)
-        {
-            lstVertices.m_pList[i] = normalize(lstVertices.m_pList[i]);
-            pvcSphereRenderVerts[i].position[0] = lstVertices.m_pList[i].m_fX;
-            pvcSphereRenderVerts[i].position[1] = lstVertices.m_pList[i].m_fY;
-            pvcSphereRenderVerts[i].position[2] = lstVertices.m_pList[i].m_fZ;
-        }
-        UnlockPool(nSphereVertexToken);
-        bCreated = TRUE;
-    }
-
-    DWORD nOldFillMode;
-    cm_lpd3dDevice->GetRenderState(D3DRS_FILLMODE, &nOldFillMode);
-    DWORD nOldCullMode = Dx9State::RenderStates[D3DRS_CULLMODE];
-    if (nFillMode == Aurora::FILL_LINE)
-        cm_lpd3dDevice->SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
-    else
-        cm_lpd3dDevice->SetRenderState(D3DRS_FILLMODE, D3DFILL_SOLID);
-    Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
-    Dx9State::SetRenderState(D3DRS_FILLMODE, fillTranslationTable[nFillMode]);
-    cm_lpd3dDevice->SetPixelShader(NULL);
-    AurTextureGetNULL()->Bind();
-    SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
-    pvcSphereRenderVerts = (RenderVertexVC*)LockPool(nSphereVertexToken, 0, 0, D3DLOCK_DISCARD);
-    for (i = 0; i < SPHERE_VERTICES; i++)
-    {
-        pvcSphereRenderVerts[i].color = (((0xFFFFFF00 | (int)(vColor.m_fX * 255.0f)) << 8 | (int)(vColor.m_fY * 255.0f)) << 8) | (int)(vColor.m_fZ * 255.0f);
-    }
-    UnlockPool(nSphereVertexToken);
-
-    PushCurrentMatrix();
-    LoadMatrixIdentity();
-    Translate(vCenter.m_fX, vCenter.m_fY, vCenter.m_fZ);
-    Scale(fRadius, fRadius, fRadius);
-    RenderObjectsVC(Aurora::PRIMITIVE_TRIANGLES, nSphereVertexToken, SPHERE_VERTICES);
-    PopCurrentMatrix();
-    cm_lpd3dDevice->SetRenderState(D3DRS_FILLMODE, nOldFillMode);
-    Dx9State::SetRenderState(D3DRS_CULLMODE, nOldCullMode);
-}
-// PC 0x005D1810
-void D3DRender::Create3DTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex)
-{
-    unsigned char* pImage = pTexture->GetImage();
-    int nDepth = pTexture->GetFileRange();
-    int nWidth = pTexture->GetWidth();
-    int nHeight = pTexture->GetHeight();
-    int nBPP = pTexture->GetBPP();
-    int nNumX = pTexture->GetNumX();
-    int nNumY = pTexture->GetNumY();
-    unsigned char bMipMap = pTexture->GetMipMap();
-    int nFilter = pTexture->GetFilter();
-    int nFormat = pTexture->GetTextureFormat();
-    if (nDepth == 0)
-    {
-        CreateTexture(pTexture, bMipMaps, nIndex, false);
-        return;
-    }
-    IDirect3DVolumeTexture9* pVolumeTexture;
-    cm_lpd3dDevice->CreateVolumeTexture(nWidth, nHeight, nDepth, 1, 0, texFormatTranslationTable[nFormat],
-                                        D3DPOOL_MANAGED, &pVolumeTexture, NULL);
-    IDirect3DBaseTexture9* pOldTexture = cm_listTextureList[cm_nCurrentProcessingTextureIndex];
-    cm_listTextureList[cm_nCurrentProcessingTextureIndex] = pVolumeTexture;
-    if (!bMipMaps)
-    {
-        if (cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] == 0)
-            delete cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
-        cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
-    }
-    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_bVolume = 1;
-    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nType = 0;
-    cm_pCurrentTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
-    cm_pCurrentTextureInfo->m_nWrapR = Aurora::TEXPARAM_CLAMP_TO_EDGE;
-    if (nFilter == 1)
-        cm_pCurrentTextureInfo->m_nMipFilter = Aurora::TEXPARAM_LINEAR;
-    else
-        cm_pCurrentTextureInfo->m_nMipFilter = nFilter ? Aurora::TEXPARAM_LINEAR_MIPMAP_NONE : Aurora::TEXPARAM_NEAREST;
-    cm_pCurrentTextureInfo->m_nMinFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
-    cm_pCurrentTextureInfo->m_nMagFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
-    if (pOldTexture)
-        pOldTexture->Release();
-    cm_pCurrentProcessingTexture = pVolumeTexture;
-    D3DVOLUME_DESC desc;
-    pVolumeTexture->GetLevelDesc(0, &desc);
-    D3DLOCKED_BOX lock;
-    pVolumeTexture->LockBox(0, &lock, NULL, 0);
-    unsigned char* pBuffer;
-    if (nBPP == 3)
-    {
-        int nSize = nWidth * nHeight * nDepth * 4;
-        pBuffer = new unsigned char[nSize];
-        memset(pBuffer, 0, nSize);
-        for (int y = 0; y < nHeight * nDepth; y++)
-        {
-            for (int x = 0; x < nWidth; x++)
-            {
-                pBuffer[(y * nWidth + x) * 4] = pImage[(y * nWidth + x) * 3];
-                pBuffer[(y * nWidth + x) * 4 + 1] = pImage[(y * nWidth + x) * 3 + 1];
-                pBuffer[(y * nWidth + x) * 4 + 2] = pImage[(y * nWidth + x) * 3 + 2];
-            }
-        }
-    }
-    else
-    {
-        pBuffer = new unsigned char[nWidth * nHeight * nDepth * nBPP];
-        memcpy(pBuffer, pImage, nWidth * nHeight * nDepth * nBPP);
-    }
-    pVolumeTexture->UnlockBox(0);
-    delete[] pBuffer;
-}
-extern int counttrans;
-extern const DWORD blendTranslationTable[];
-// PC 0x005C7720
-Vector Quaternion::axis() const
-{
-    Vector vAxis(m_fX, m_fY, m_fZ);
-    float dAngle = angle();
-    if (AbsoluteValue(dAngle) < 1e-7)
-    {
-        return Vector(1.0f, 0.0f, 0.0f);
-    }
-    float fScale = (float)(1.0 / sin(dAngle * 0.5));
-    return Vector(vAxis.m_fX * fScale, vAxis.m_fY * fScale, vAxis.m_fZ * fScale);
-}
-// PC 0x005C7810
-void D3DRender::Rotate(float fAngle, float fX, float fY, float fZ)
-{
-    D3DXVECTOR3 vAxis(fX, fY, fZ);
-    switch (cm_dwCurrentTransformState)
-    {
-    case 1:
-        cm_pViewStack->RotateAxisLocal(&vAxis, fAngle);
-        break;
-    case 2:
-        cm_pWorldStack->RotateAxisLocal(&vAxis, fAngle);
-        break;
-    case 3:
-        cm_pTextureStack->RotateAxisLocal(&vAxis, fAngle);
-        break;
-    }
-}
-// PC 0x005C7890
-void D3DRender::Translate(float fX, float fY, float fZ)
-{
-    switch (cm_dwCurrentTransformState)
-    {
-    case 0:
-        cm_pProjectionStack->TranslateLocal(fX, fY, fZ);
-        break;
-    case 2:
-        cm_pWorldStack->TranslateLocal(fX, fY, fZ);
-        break;
-    case 1:
-        cm_pViewStack->TranslateLocal(fX, fY, fZ);
-        break;
-    case 3:
-        cm_pTextureStack->TranslateLocal(fX, fY, fZ);
-        break;
-    }
-}
-// PC 0x005C7920
-void D3DRender::MultMatrix(const float* pMatrix)
-{
-    D3DXMATRIX mMatrix(pMatrix);
-    switch (cm_dwCurrentTransformState)
-    {
-    case 2:
-        cm_pWorldStack->MultMatrixLocal(&mMatrix);
-        break;
-    case 1:
-        cm_pViewStack->MultMatrixLocal(&mMatrix);
-        break;
-    case 3:
-        cm_pTextureStack->MultMatrixLocal(&mMatrix);
-        break;
-    case 0:
-        cm_pProjectionStack->MultMatrixLocal(&mMatrix);
-        break;
-    }
-}
-// PC 0x005C79B0
-void D3DRender::Scale(float fX, float fY, float fZ)
-{
-    if (fX != 1.0f || fY != 1.0f || fZ != 1.0f)
-    {
-        switch (cm_dwCurrentTransformState)
-        {
-        case 2:
-            cm_pWorldStack->ScaleLocal(fX, fY, fZ);
-            break;
-        case 1:
-            cm_pViewStack->ScaleLocal(fX, fY, fZ);
-            break;
-        case 3:
-            cm_pTextureStack->ScaleLocal(fX, fY, fZ);
-            break;
-        case 0:
-            cm_pProjectionStack->ScaleLocal(fX, fY, fZ);
-            break;
-        }
-    }
-}
-// PC 0x005C7A80
-void D3DRender::SetBlendFunc(Aurora::AuroraBlendModes nSource, Aurora::AuroraBlendModes nDestination)
-{
-    if (nSource != cm_nPrevSrcBlendMode || nDestination != cm_nPrevDstBlendMode)
-    {
-        cm_nPrevSrcBlendMode = nSource;
-        cm_nPrevDstBlendMode = nDestination;
-        Dx9State::SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
-        Dx9State::SetRenderState(D3DRS_SRCBLEND, blendTranslationTable[nSource]);
-        Dx9State::SetRenderState(D3DRS_DESTBLEND, blendTranslationTable[nDestination]);
-    }
-}
-// PC 0x005C7B50
-D3DXMATRIX* D3DRender::GetCurrentMatrix()
-{
-    switch (cm_dwCurrentTransformState)
-    {
-    case 0:
-        return cm_pProjectionStack->GetTop();
-    case 2:
-        return cm_pWorldStack->GetTop();
-    case 1:
-        return cm_pViewStack->GetTop();
-    case 3:
-        return cm_pTextureStack->GetTop();
-    }
-    return 0;
-}
-// PC 0x005C7BB0
-void D3DRender::LoadMatrix(const float* pMatrix)
-{
-    D3DXMATRIX mMatrix(pMatrix);
-    switch (cm_dwCurrentTransformState)
-    {
-    case 0:
-        cm_pProjectionStack->LoadMatrix(&mMatrix);
-        break;
-    case 1:
-        cm_pViewStack->LoadMatrix(&mMatrix);
-        break;
-    case 3:
-        cm_pTextureStack->LoadMatrix(&mMatrix);
-        break;
-    default:
-        cm_pWorldStack->LoadMatrix(&mMatrix);
-        break;
-    }
-}
-// PC 0x005C7C40
-unsigned int AurDirectX::D3DUsageConvert(unsigned int nUsage)
-{
-    unsigned int nD3DUsage = 0;
-    if (nUsage & 2)
-        nD3DUsage = D3DUSAGE_DYNAMIC;
-    if (nUsage & 8)
-        nD3DUsage |= D3DUSAGE_NPATCHES;
-    if (nUsage & AurDirectX::RequestPoolManager::POOL_COLOR)
-        nD3DUsage |= D3DUSAGE_WRITEONLY;
-    if (nUsage & AurDirectX::RequestPoolManager::POOL_NO_DEVICE_BUFFER)
-        nD3DUsage |= D3DUSAGE_DYNAMIC;
-    return nD3DUsage;
-}
-// PC 0x005C7CF0
-void D3DRender::SetColor4f(float fRed, float fGreen, float fBlue, float fAlpha)
-{
-    cm_matDiffuseColor.r = fRed;
-    cm_matDiffuseColor.g = fGreen;
-    cm_matDiffuseColor.b = fBlue;
-    cm_matDiffuseColor.a = fAlpha;
-}
-// PC 0x005C7D20
-void D3DRender::SetColorv(const float* pfColor)
-{
-    SetColor4f(pfColor[0], pfColor[1], pfColor[2], pfColor[3]);
-}
-// PC 0x005C7D50
-void FloatsFromColorValue(float* pColor, unsigned long nColor)
-{
-    pColor[0] = (float)((nColor >> 16) & 0xff) * (1.0f / 255.0f);
-    pColor[1] = (float)((nColor >> 8) & 0xff) * (1.0f / 255.0f);
-    pColor[2] = (float)(nColor & 0xff) * (1.0f / 255.0f);
-    pColor[3] = (float)(nColor >> 24) * (1.0f / 255.0f);
-}
-// PC 0x005C7DF0
-void D3DRender::Transform(const Vector& vPosition, const Quaternion& qOrientation)
-{
-    ++counttrans;
-    static D3DXMATRIX matMult;
-    MakeMatrix4x4((float*)&matMult, vPosition, qOrientation);
-    switch (cm_dwCurrentTransformState)
-    {
-    case 1:
-        cm_pViewStack->MultMatrixLocal(&matMult);
-        break;
-    case 2:
-        cm_pWorldStack->MultMatrixLocal(&matMult);
-        break;
-    case 3:
-        cm_pTextureStack->MultMatrixLocal(&matMult);
-        break;
-    }
-}
-static unsigned long TranslatePoolFormat(unsigned long nFormat)
-{
-    unsigned long nFVF = 0;
-    if (nFormat & 1)
-        nFVF = D3DFVF_DIFFUSE;
-    if (nFormat & 2)
-        nFVF |= D3DFVF_NORMAL;
-    if (nFormat & 8)
-        nFVF |= D3DFVF_SPECULAR;
-    if (nFormat & 0x10)
-        nFVF |= D3DFVF_XYZ;
-    if (nFormat & 0x1000)
-        nFVF |= D3DFVF_TEX1;
-    if (nFormat & 0x2000)
-        nFVF |= D3DFVF_TEX2;
-    if (nFormat & 0x4000)
-        nFVF |= D3DFVF_TEX3;
-    return nFVF;
-}
-// PC 0x005C7E70
-unsigned long D3DRender::RequestPool(int nType, unsigned long nSize, int nUsage, int nFlags, unsigned long* pnPool)
-{
-    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-    if (nType == Aurora::POOL_VERTEX)
-    {
-        manRef->RequestVertexPool(nSize, nUsage, TranslatePoolFormat(nFlags), (unsigned int*)pnPool,
-                                  cm_lpd3dDevice);
-    }
-    else
-    {
-        manRef->RequestIndexPool(nSize, nUsage, D3DFMT_INDEX16, (unsigned int*)pnPool, cm_lpd3dDevice);
-    }
-    return *pnPool;
-}
-// PC 0x005C7F70
-void* D3DRender::LockPool(unsigned long nPool, unsigned long nOffset, unsigned long nSize, unsigned long nFlags)
-{
-    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-    return manRef->LockPool(nPool, nOffset, nSize, nFlags);
-}
-// PC 0x005C7FE0
-IDirect3DVertexBuffer9* D3DRender::GetPool(unsigned int nPool)
-{
-    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-    return manRef->GetPool(nPool);
-}
-// PC 0x005C8040
-void D3DRender::UnlockPool(unsigned long nPool)
-{
-    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-    manRef->UnlockPool(nPool);
-}
-// PC 0x005C80A0
-void D3DRender::DeletePool(unsigned int nPool)
-{
-    if (nPool != INVALID_POOL)
-    {
-        static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-        manRef->DeletePool(nPool);
-    }
-}
-// PC 0x005C8110
-void D3DRender::ResizePool(unsigned int nPool, unsigned int nSize)
-{
-    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-    manRef->ResizePool(nPool, nSize, cm_lpd3dDevice);
-}
-// PC 0x005C8180
-HRESULT D3DRender::SetQuadIndexBuffer(int nQuads)
-{
-    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-    int nCount = nQuads;
-    if (nCount <= MIN_QUAD_INDEX_COUNT)
-        nCount = MIN_QUAD_INDEX_COUNT;
-    unsigned int nSize = nCount * 6 * sizeof(unsigned short);
-    if (m_nQuadIndexToken == INVALID_POOL || manRef->GetPoolSize(m_nQuadIndexToken) < nSize)
-    {
-        if (m_nQuadIndexToken == INVALID_POOL)
-        {
-            manRef->RequestIndexPool(nSize, AurDirectX::RequestPoolManager::POOL_COLOR, D3DFMT_INDEX16,
-                                     &m_nQuadIndexToken, cm_lpd3dDevice);
-        }
-        else
-        {
-            manRef->ResizePool(m_nQuadIndexToken, nSize, cm_lpd3dDevice);
-        }
-        unsigned short* pIndices = (unsigned short*)manRef->LockPool(m_nQuadIndexToken, 0, 0, 0);
-        for (int i = 0; i < nCount; i++)
-        {
-            *pIndices++ = i * 4;
-            *pIndices++ = i * 4 + 1;
-            *pIndices++ = i * 4 + 2;
-            *pIndices++ = i * 4;
-            *pIndices++ = i * 4 + 2;
-            *pIndices++ = i * 4 + 3;
-        }
-        manRef->UnlockPool(m_nQuadIndexToken);
-    }
-    IDirect3DIndexBuffer9* pIndexBuffer = (IDirect3DIndexBuffer9*)manRef->GetPool(m_nQuadIndexToken);
-    return cm_lpd3dDevice->SetIndices(pIndexBuffer);
-}
-// PC 0x005C82D0
-void D3DRender::CopyTextureToTextureMemory(const void* pImage, D3DLOCKED_RECT* pLock, int nWidth, int nHeight,
-                                           Aurora::AuroraTextureFormats nFormat)
-{
-    char szMessage[256];
-    const unsigned char* pSource = (const unsigned char*)pImage;
-    if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE)
-    {
-        int nBytes = 1;
-        for (int y = 0; y < nHeight; y++)
-        {
-            memcpy((unsigned char*)pLock->pBits + y * pLock->Pitch, pSource + y * nWidth * nBytes, nWidth * nBytes);
-        }
-    }
-    else if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA)
-    {
-        int nBytes = 2;
-        for (int y = 0; y < nHeight; y++)
-        {
-            memcpy((unsigned char*)pLock->pBits + y * pLock->Pitch, pSource + y * nWidth * nBytes, nWidth * nBytes);
-        }
-    }
-    else if (nFormat == Aurora::TEXTURE_FORMAT_RGBA)
-    {
-        int nBytes = 4;
-        for (int y = 0; y < nHeight; y++)
-        {
-            memcpy((unsigned char*)pLock->pBits + y * pLock->Pitch, pSource + y * nWidth * nBytes, nWidth * nBytes);
-        }
-    }
-    else if (nFormat == Aurora::TEXTURE_FORMAT_BGRA)
-    {
-        for (int y = 0; y < nHeight; y++)
-        {
-            for (int x = 0; x < nWidth; x++)
-            {
-                ((unsigned char*)pLock->pBits)[y * pLock->Pitch + x * 4] = pSource[(y * nWidth + x) * 4 + 2];
-                ((unsigned char*)pLock->pBits)[y * pLock->Pitch + x * 4 + 1] = pSource[(y * nWidth + x) * 4 + 1];
-                ((unsigned char*)pLock->pBits)[y * pLock->Pitch + x * 4 + 2] = pSource[(y * nWidth + x) * 4];
-                ((unsigned char*)pLock->pBits)[y * pLock->Pitch + x * 4 + 3] = pSource[(y * nWidth + x) * 4 + 3];
-            }
-        }
-    }
-    else if (nFormat == Aurora::TEXTURE_FORMAT_RGB)
-    {
-        for (int y = 0; y < nHeight; y++)
-        {
-            for (int x = 0; x < nWidth; x++)
-            {
-                ((unsigned char*)pLock->pBits)[y * pLock->Pitch + x * 4] = pSource[(y * nWidth + x) * 3];
-                ((unsigned char*)pLock->pBits)[y * pLock->Pitch + x * 4 + 1] = pSource[(y * nWidth + x) * 3 + 1];
-                ((unsigned char*)pLock->pBits)[y * pLock->Pitch + x * 4 + 2] = pSource[(y * nWidth + x) * 3 + 2];
-                ((unsigned char*)pLock->pBits)[y * pLock->Pitch + x * 4 + 3] = 0xFF;
-            }
-        }
-    }
-    else
-    {
-        safesprintf(szMessage, 256, "texture format: %d not implemented", nFormat);
-    }
-}
-// PC 0x005C8650
-void D3DRender::CreateCubeTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex)
-{
-    OutputDebugString("CreateCubeTexture() Used!\n");
-}
-int AurTextureSizeofDXTXImage(int nWidth, int nHeight, int nBlockSize, int nMipMaps, bool bAlign);
-// PC 0x005C8660
-int GetContactSheetOffset(int nIndex, int nWidth, int nHeight, int nBytesPerPixel, int nMipMaps, bool bCompressed)
-{
-    int nSize = 0;
-    if (bCompressed)
-    {
-        nSize = AurTextureSizeofDXTXImage(nWidth, nHeight, nBytesPerPixel == 4 ? 16 : 8, nMipMaps, true);
-    }
-    else
-    {
-        if (nMipMaps == 0)
-        {
-            while (nWidth > 0 || nHeight > 0)
-            {
-                nWidth /= 2;
-                nHeight /= 2;
-                nMipMaps++;
-            }
-        }
-        for (int i = 0; i < nMipMaps; i++)
-        {
-            nSize += nWidth * nHeight * nBytesPerPixel;
-            nWidth /= 2;
-            nHeight /= 2;
-            if (nWidth < 1)
-                nWidth = 1;
-            if (nHeight < 1)
-                nHeight = 1;
-        }
-        nSize += (128 - nSize % 128) % 128;
-    }
-    return nSize * nIndex;
-}
-// PC 0x005C8740
-void D3DRender::EnableStandardVertexShader(int nPoolFormat)
-{
-    if (nPoolFormat == POOL_FORMAT_VT)
-    {
-        cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
-        cm_VertexProgramManager.SetFFDiffuseColor(1.0f, 1.0f, 1.0f, 1.0f);
-        m_pImmRender = &m_irVT;
-    }
-    else if (nPoolFormat == POOL_FORMAT_VTC)
-    {
-        cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX1]->Enable();
-        m_pImmRender = &m_irVTC;
-    }
-    else if (nPoolFormat == POOL_FORMAT_VT2)
-    {
-        m_pImmRender = &m_irVT2;
-    }
-    else if (nPoolFormat == POOL_FORMAT_VT4)
-    {
-        cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX4_PASS]->Enable();
-        m_pImmRender = &m_irVT4;
-    }
-    else if (nPoolFormat == POOL_FORMAT_VT3)
-    {
-        cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX3]->Enable();
-        m_pImmRender = &m_irVT3;
-    }
-}
-// PC 0x005C87F0
-void D3DRender::SetInterleavedBuffer(unsigned int nStride, int nFormat, unsigned long nPool, int nCount,
-                                     MdlNodeTriMesh* pNode, unsigned long nOffset, unsigned long nStream)
-{
-    Dx9State::SetStreamSource(nStream, GetPool(nPool), nOffset, nStride);
-}
-// PC 0x005C8840
-void D3DRender::EnableClientState(Aurora::AuroraClientStates nArray)
-{
-    switch (nArray)
-    {
-    case Aurora::CLIENT_STATE_TEXTURE_COORD:
-        switch (cm_uiCurrentStage)
-        {
-        case 3:
-            cm_nRenderBits |= 0x40;
-            break;
-        case 2:
-            cm_nRenderBits |= 0x20;
-            break;
-        case 1:
-            cm_nRenderBits |= 0x10;
-            break;
-        case 0:
-            cm_nRenderBits |= 8;
-            break;
-        }
-        break;
-    case Aurora::CLIENT_STATE_VERTEX:
-        cm_nRenderBits |= 1;
-        break;
-    case Aurora::CLIENT_STATE_COLOR:
-        cm_nRenderBits |= 4;
-        cm_lpd3dDevice->SetRenderState(D3DRS_COLORVERTEX, TRUE);
-        cm_lpd3dDevice->SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_COLOR1);
-        break;
-    case Aurora::CLIENT_STATE_NORMAL:
-        cm_nRenderBits |= 2;
-        break;
-    }
-}
-// PC 0x005C88F0
-void D3DRender::DisableClientState(Aurora::AuroraClientStates nArray)
-{
-    switch (nArray)
-    {
-    case Aurora::CLIENT_STATE_TEXTURE_COORD:
-        switch (cm_uiCurrentStage)
-        {
-        case 0:
-            cm_nRenderBits &= ~8;
-            return;
-        case 1:
-            cm_nRenderBits &= ~0x10;
-            return;
-        case 2:
-            cm_nRenderBits &= ~0x20;
-            return;
-        case 3:
-            cm_nRenderBits &= ~0x40;
-            return;
-        }
-        return;
-    case Aurora::CLIENT_STATE_VERTEX:
-        cm_nRenderBits &= ~1;
-        return;
-    case Aurora::CLIENT_STATE_COLOR:
-        cm_nRenderBits &= ~4;
-        cm_lpd3dDevice->SetRenderState(D3DRS_COLORVERTEX, FALSE);
-        cm_lpd3dDevice->SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
-        return;
-    case Aurora::CLIENT_STATE_NORMAL:
-        cm_nRenderBits &= ~2;
-        return;
-    }
-}
-// PC 0x005C89A0
-bool D3DRender::GetFrameBufferTexturesLoaded()
-{
-    return cm_FrameBufTargetTexture != 0;
-}
-// PC 0x005C89B0
-void D3DRender::ShutdownBrightenCurves()
-{
-    if (!g_bDeviceResetting)
-    {
-        delete[] cm_pRedBrightenCurveOld;
-        delete[] cm_pGreenBrightenCurveOld;
-        delete[] cm_pBlueBrightenCurveOld;
-        cm_pRedBrightenCurveOld = 0;
-        cm_pBlueBrightenCurveOld = 0;
-        cm_pGreenBrightenCurveOld = 0;
-        delete[] cm_pInverseRedBrightenCurve;
-        delete[] cm_pInverseGreenBrightenCurve;
-        delete[] cm_pInverseBlueBrightenCurve;
-        cm_pInverseRedBrightenCurve = 0;
-        cm_pInverseGreenBrightenCurve = 0;
-        cm_pInverseBlueBrightenCurve = 0;
-    }
-    if (cm_pBrightenRedTexture != 0)
-    {
-        cm_pBrightenRedTexture->Release();
-        cm_pBrightenRedTexture = 0;
-    }
-    if (cm_pBrightenGreenTexture != 0)
-    {
-        cm_pBrightenGreenTexture->Release();
-        cm_pBrightenGreenTexture = 0;
-    }
-    if (cm_pBrightenBlueTexture != 0)
-    {
-        cm_pBrightenBlueTexture->Release();
-        cm_pBrightenBlueTexture = 0;
-    }
-}
-// PC 0x005C8B60
-void D3DRender::PushAttrib(unsigned int nMask)
-{
-    OutputDebugString("D3DRender::PushAttrib() is used!\n");
-}
-// PC 0x005C8B70
-void D3DRender::PopAttrib()
-{
-    OutputDebugString("D3DRender::PopAttrib() is used!\n");
-}
-// PC 0x005C8B80
-void D3DRender::SetInverseModelviewMatrix(int nRegister)
-{
-    D3DXMATRIX matModelView;
-    D3DXMatrixMultiply(&matModelView, cm_pWorldStack->GetTop(), cm_pViewStack->GetTop());
-    D3DXMatrixInverse(&matModelView, NULL, &matModelView);
-    D3DXMatrixTranspose(&matModelView, &matModelView);
-    cm_lpd3dDevice->SetVertexShaderConstantF(nRegister, (float*)&matModelView, 4);
-}
-// PC 0x005C8BE0
-void D3DRender::SetUpMatrixConstantsForShaders()
-{
-    D3DXMATRIX matModelView;
-    D3DXMATRIX matModelViewProjection;
-    D3DXMatrixMultiply(&matModelView, cm_pWorldStack->GetTop(), cm_pViewStack->GetTop());
-    D3DXMatrixMultiply(&matModelViewProjection, &matModelView, cm_pProjectionStack->GetTop());
-    D3DXMatrixTranspose(&matModelViewProjection, &matModelViewProjection);
-    D3DXMatrixTranspose(&matModelView, &matModelView);
-    cm_lpd3dDevice->SetVertexShaderConstantF(0, (float*)&matModelViewProjection, 4);
-    cm_lpd3dDevice->SetVertexShaderConstantF(8, (float*)&matModelView, 4);
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-extern bool g_LogRenderPaths;
-int GetPrimitiveCount(Aurora::AuroraPrimitiveTypes nPrimitive, int nVertices);
-extern const D3DPRIMITIVETYPE primTypeTranslationTable[];
-int AurVertexProgramsAvailable();
-//
-// PC 0x005CA470
-void D3DRender::RenderObjectsVTCQuad(unsigned int nPool, int nVertices)
-{
-    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-    if (nVertices != 0)
-    {
-        manRef->UnlockPool(nPool);
-        Dx9State::SetStreamSource(0, manRef->GetPool(nPool), 0, sizeof(RenderVertexVTC));
-        cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX1]->Enable();
-        SetUpMatrixConstantsForShaders();
-        if (nVertices > MAX_QUAD_VERTICES)
-            nVertices = MAX_QUAD_VERTICES;
-        if (g_LogRenderPaths)
-            RenderSystem::Log("  RenderObjectsVTCQuad()\n");
-        SetQuadIndexBuffer(nVertices / 4);
-        HRESULT hResult = cm_lpd3dDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, nVertices, 0, nVertices / 2);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-    }
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005CA5A0
-void D3DRender::RenderObjectsVTCQuadUP(RenderVertexVTC* pVertices, int nVertices)
-{
-    static unsigned short qInd[MAX_QUAD_VERTICES * 6 / 4];
-    if (nVertices != 0)
-    {
-        cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX1]->Enable();
-        SetUpMatrixConstantsForShaders();
-        if (nVertices > MAX_QUAD_VERTICES)
-            nVertices = MAX_QUAD_VERTICES;
-        unsigned short nIndex = 0;
-        for (unsigned short nVertex = 0; nVertex < (unsigned short)nVertices; nVertex += 4)
-        {
-            qInd[nIndex] = nVertex;
-            qInd[nIndex + 1] = nVertex + 1;
-            qInd[nIndex + 2] = nVertex + 2;
-            qInd[nIndex + 3] = nVertex;
-            qInd[nIndex + 4] = nVertex + 2;
-            qInd[nIndex + 5] = nVertex + 3;
-            nIndex += 6;
-        }
-        HRESULT hResult = cm_lpd3dDevice->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST, 0, nVertices, nVertices / 2, qInd,
-                                                                 D3DFMT_INDEX16, pVertices, sizeof(RenderVertexVTC));
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-    }
-}
 extern int existingextensions;
 // PC 0x005C8C80
 void D3DRender::InitExtensions()
@@ -3433,1053 +7881,7 @@ void D3DRender::PushCurrentMatrix()
         break;
     }
 }
-// PC 0x005C8F80
-void D3DRender::SetCurrentStageTID(unsigned int nStage, unsigned int nTID)
-{
-    cm_nD3DCurrentTID[nStage] = nTID;
-}
-// PC 0x005C8F90
-unsigned int D3DRender::GetCurrentTID()
-{
-    return cm_nD3DCurrentTID[cm_uiCurrentStage];
-}
-// PC 0x005C8FA0
-void D3DRender::SetOrthoTransform(double fLeft, double fRight, double fBottom, double fTop, double fNear,
-                                  double fFar)
-{
-    if (cm_lpd3dDevice)
-    {
-        D3DXMATRIX mProjection;
-        D3DXMatrixOrthoOffCenterRH(&mProjection, (float)fLeft, (float)fRight, (float)fBottom, (float)fTop,
-                                   (float)fNear, (float)fFar);
-        cm_lpd3dDevice->SetTransform(D3DTS_PROJECTION, &mProjection);
-        cm_pProjectionStack->LoadMatrix(&mProjection);
-    }
-}
-int g_bBackUpGuard;
-// PC 0x005C9010
-void D3DRender::BackUpGraphics()
-{
-    if (g_bBackUpGuard++ == 0)
-    {
-        static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-        if (cm_lpd3dDevice)
-            manRef->BackUpBuffers();
-    }
-}
-// PC 0x005C9090
-void D3DRender::RestoreGraphics()
-{
-    if (--g_bBackUpGuard == 0)
-    {
-        static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-        if (cm_lpd3dDevice)
-            manRef->RestoreBuffers();
-    }
-}
-// PC 0x005CB8B0
-void D3DRender::InitBrightenCurves(bool bUseGamma)
-{
-    cm_bBrightenUseGamma = false;
-    cm_fBrightenFadeTimeLeft = 0.0f;
-    if (bUseGamma)
-    {
-        for (unsigned int i = 0; i < 256; i++)
-        {
-            cm_rgRedBrightenCurve[i] = i;
-            cm_rgGreenBrightenCurve[i] = i;
-            cm_rgBlueBrightenCurve[i] = i;
-        }
-    }
-    if (cm_pBrightenRedTexture == 0)
-        cm_lpd3dDevice->CreateTexture(1, 256, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &cm_pBrightenRedTexture, NULL);
-    if (cm_pBrightenGreenTexture == 0)
-        cm_lpd3dDevice->CreateTexture(256, 1, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &cm_pBrightenGreenTexture, NULL);
-    if (cm_pBrightenBlueTexture == 0)
-        cm_lpd3dDevice->CreateTexture(1, 256, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &cm_pBrightenBlueTexture, NULL);
-    SetBrightenCurves(cm_rgRedBrightenCurve, cm_rgGreenBrightenCurve, cm_rgBlueBrightenCurve, 0.0f);
-}
-// PC 0x005C7C70
-int GetPrimitiveCount(Aurora::AuroraPrimitiveTypes nPrimitive, int nVertices)
-{
-    switch (nPrimitive)
-    {
-    case Aurora::PRIMITIVE_TRIANGLE_STRIP:
-    case Aurora::PRIMITIVE_TRIANGLE_FAN:
-        if (nVertices >= 3)
-            return nVertices - 2;
-        break;
-    case Aurora::PRIMITIVE_TRIANGLES:
-        return nVertices / 3;
-    case Aurora::PRIMITIVE_POINTS:
-        return nVertices;
-    case Aurora::PRIMITIVE_LINES:
-        return nVertices / 2;
-    case Aurora::PRIMITIVE_LINE_STRIP:
-        if (nVertices >= 2)
-            return nVertices - 1;
-        break;
-    case Aurora::PRIMITIVE_QUADS:
-        return nVertices / 4;
-    }
-    return 0;
-}
-// PC 0x005C9200
-void D3DRender::RestoreVertexBuffer(unsigned int nPool)
-{
-    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-    manRef->UnlockPool(nPool);
-}
-// PC 0x005C98C0
-void D3DRender::SetFilmNoiseTexture(CAurTexture* pTexture)
-{
-    if (m_pFilmNoiseTexture != 0)
-        AurTextureRelease(m_pFilmNoiseTexture);
-    m_pFilmNoiseTexture = pTexture;
-    if (pTexture != 0)
-        AurTextureAddRef(pTexture);
-}
-// PC 0x005C9260
-void D3DRender::SetPixelFlareThreshhold(float fRed, float fGreen, float fBlue, float fAlpha)
-{
-    cm_fPixelFlareThreshhold[0] = fRed;
-    cm_fPixelFlareThreshhold[1] = fGreen;
-    cm_fPixelFlareThreshhold[2] = fBlue;
-    if (1.0f > fAlpha)
-        fAlpha = 1.0f;
-    cm_fPixelFlareThreshhold[3] = fAlpha;
-    cm_bPixelFlareThreshholdDirty = true;
-}
-// PC 0x005C92B0
-void D3DRender::GetPixelFlareThreshhold(float* pfRed, float* pfGreen, float* pfBlue, float* pfAlpha)
-{
-    *pfRed = cm_fPixelFlareThreshhold[0];
-    *pfGreen = cm_fPixelFlareThreshhold[1];
-    *pfBlue = cm_fPixelFlareThreshhold[2];
-    *pfAlpha = cm_fPixelFlareThreshhold[3];
-}
-// PC 0x005C92F0
-float D3DRender::GetGamma()
-{
-    return cm_fGamma;
-}
-// PC 0x005C9300
-void D3DRender::SetBrightenCurves(const unsigned char* pRed, const unsigned char* pGreen, const unsigned char* pBlue,
-                                  float fFade)
-{
-    if (cm_pRedBrightenCurveOld == NULL)
-        cm_pRedBrightenCurveOld = new unsigned char[BRIGHTEN_CURVE_SIZE];
-    if (cm_pGreenBrightenCurveOld == NULL)
-        cm_pGreenBrightenCurveOld = new unsigned char[BRIGHTEN_CURVE_SIZE];
-    if (cm_pBlueBrightenCurveOld == NULL)
-        cm_pBlueBrightenCurveOld = new unsigned char[BRIGHTEN_CURVE_SIZE];
-    memcpy(cm_pRedBrightenCurveOld, cm_rgRedBrightenCurve, BRIGHTEN_CURVE_SIZE);
-    memcpy(cm_pGreenBrightenCurveOld, cm_rgGreenBrightenCurve, BRIGHTEN_CURVE_SIZE);
-    memcpy(cm_pBlueBrightenCurveOld, cm_rgBlueBrightenCurve, BRIGHTEN_CURVE_SIZE);
-    memcpy(cm_rgRedBrightenCurve, pRed, BRIGHTEN_CURVE_SIZE);
-    memcpy(cm_rgGreenBrightenCurve, pGreen, BRIGHTEN_CURVE_SIZE);
-    memcpy(cm_rgBlueBrightenCurve, pBlue, BRIGHTEN_CURVE_SIZE);
-    cm_fBrightenFadeTime = __max(0.0f, fFade);
-    cm_fBrightenFadeTimeLeft = fFade < 0.0f ? 0.0f : (fFade > cm_fBrightenFadeTime ? cm_fBrightenFadeTime : fFade);
-    delete[] cm_pInverseRedBrightenCurve;
-    delete[] cm_pInverseGreenBrightenCurve;
-    delete[] cm_pInverseBlueBrightenCurve;
-    cm_pInverseRedBrightenCurve = NULL;
-    cm_pInverseGreenBrightenCurve = NULL;
-    cm_pInverseBlueBrightenCurve = NULL;
-    cm_bBrightenUseGamma = false;
 
-    D3DGAMMARAMP ramp;
-    for (int i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
-    {
-        int nValue = (int)(pow((float)i * (1.0f / 255.0f), cm_fGamma) * 255.0f) & 0xff;
-        ramp.blue[i] = ramp.green[i] = ramp.red[i] = (unsigned short)((nValue << 8) | nValue);
-    }
-    if (cm_fGamma < 1.0f)
-    {
-        ramp.red[0] = ramp.red[1];
-        ramp.green[0] = ramp.green[1];
-        ramp.blue[0] = ramp.blue[1];
-    }
-    cm_lpd3dDevice->SetGammaRamp(0, D3DSGR_NO_CALIBRATION, &ramp);
-
-    // The curves can go into the gamma ramp of the device when their inverse is close enough.
-    if (g_nInverseBrightenMode != 0)
-    {
-        unsigned char rgInverseRed[BRIGHTEN_CURVE_SIZE];
-        unsigned char rgInverseGreen[BRIGHTEN_CURVE_SIZE];
-        unsigned char rgInverseBlue[BRIGHTEN_CURVE_SIZE];
-        int nLargestError = 0;
-        for (int nColor = 0; nColor < 3; nColor++)
-        {
-            const unsigned char* pCurve;
-            unsigned char* pInverse;
-            switch (nColor)
-            {
-                case 0:
-                    pCurve = pRed;
-                    pInverse = rgInverseRed;
-                    break;
-                case 1:
-                    pCurve = pGreen;
-                    pInverse = rgInverseGreen;
-                    break;
-                default:
-                    pCurve = pBlue;
-                    pInverse = rgInverseBlue;
-                    break;
-            }
-            for (int i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
-            {
-                int nValue = (int)(pow((float)i * (1.0f / 255.0f), cm_fGamma) * 255.0f) & 0xff;
-                int nBest = 0;
-                int nError = (pCurve[0] - nValue) * (pCurve[0] - nValue);
-                for (int j = 1; j < BRIGHTEN_CURVE_SIZE; j++)
-                {
-                    int nDifference = pCurve[j] - nValue;
-                    int nSquare = nDifference * nDifference;
-                    if (nSquare < nError)
-                    {
-                        nError = nSquare;
-                        nBest = j;
-                        if (nSquare == 0)
-                            break;
-                    }
-                }
-                pInverse[i] = nBest;
-                nLargestError = __max(nLargestError, nError);
-            }
-        }
-        if (g_nInverseBrightenMode != 1 || nLargestError <= g_nInverseBrightenTolerance)
-        {
-            cm_pInverseRedBrightenCurve = new unsigned char[BRIGHTEN_CURVE_SIZE];
-            cm_pInverseGreenBrightenCurve = new unsigned char[BRIGHTEN_CURVE_SIZE];
-            cm_pInverseBlueBrightenCurve = new unsigned char[BRIGHTEN_CURVE_SIZE];
-            memcpy(cm_pInverseRedBrightenCurve, rgInverseRed, BRIGHTEN_CURVE_SIZE);
-            memcpy(cm_pInverseGreenBrightenCurve, rgInverseGreen, BRIGHTEN_CURVE_SIZE);
-            memcpy(cm_pInverseBlueBrightenCurve, rgInverseBlue, BRIGHTEN_CURVE_SIZE);
-        }
-    }
-}
-// PC 0x005C9770
-void D3DRender::SetSaturationParams(const Vector& vColor, float fSaturation)
-{
-    m_vSaturation0Multiplier = vColor;
-    m_vSaturation1Multiplier = vColor;
-    m_fSaturation0 = fSaturation;
-    m_fSaturation1 = fSaturation;
-}
-// PC 0x005C97C0
-void D3DRender::GetSaturationParams(Vector* pColor, float* pfSaturation)
-{
-    if (pColor != NULL)
-        *pColor = m_vSaturation0Multiplier;
-    if (pfSaturation != NULL)
-        *pfSaturation = m_fSaturation0;
-}
-// PC 0x005C9800
-void D3DRender::SetSaturationParams(const Vector& vColor, float fSaturation, const Vector& vSecondColor,
-                                    float fSecondSaturation)
-{
-    m_vSaturation0Multiplier = vColor;
-    m_vSaturation1Multiplier = vSecondColor;
-    m_fSaturation0 = fSaturation;
-    m_fSaturation1 = fSecondSaturation;
-}
-// PC 0x005C9850
-void D3DRender::SetDepthOfField(float fFocusCenter, float fFocusWidth)
-{
-    if (0.1f > fFocusCenter)
-        fFocusCenter = 0.1f;
-    if (0.0f > fFocusWidth)
-        fFocusWidth = 0.0f;
-    cm_fDepthOfFieldFocusWidth = fFocusWidth;
-    cm_fDepthOfFieldFocusCenter = fFocusCenter;
-}
-// PC 0x005C98A0
-void D3DRender::SetDepthOfFieldFuzzyness(int nFuzzyness)
-{
-    cm_nDepthOfFieldFuzzyness = (nFuzzyness >= 3) ? 4 : 2;
-}
-// PC 0x005C9950
-void D3DRender::EnableSpeedBlur()
-{
-    if (!m_bSpeedBlurEnabled)
-        cm_bInitSpeedBlur = true;
-    m_bSpeedBlurEnabled = true;
-}
-// PC 0x005CCCD0
-void D3DRender::SetGamma(float fGamma)
-{
-    cm_fGamma = max(0.0f, fGamma);
-    SetBrightenCurves(cm_rgRedBrightenCurve, cm_rgGreenBrightenCurve, cm_rgBlueBrightenCurve, 1.0f);
-    cm_fBrightenFadeTimeLeft = 0.0f;
-}
-// PC 0x005CCD20
-void D3DRender::RenderOverlayOverbrighten(IDirect3DTexture9* pTexture)
-{
-    if (cm_pRedBrightenCurveOld != NULL)
-    {
-        cm_fBrightenFadeTimeLeft -= DeltaT;
-        float fFade;
-        if (cm_fBrightenFadeTime > 0.0f)
-        {
-            fFade = cm_fBrightenFadeTimeLeft / cm_fBrightenFadeTime;
-            if (fFade < 0.0f)
-                fFade = 0.0f;
-            else if (fFade > 1.0f)
-                fFade = 1.0f;
-        }
-        else
-        {
-            fFade = 0.0f;
-        }
-
-        DWORD* pBits;
-        unsigned int i;
-        if (cm_pInverseRedBrightenCurve == NULL)
-        {
-            D3DLOCKED_RECT lock;
-            cm_pBrightenRedTexture->LockRect(0, &lock, NULL, 0);
-            pBits = (DWORD*)lock.pBits;
-            for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
-            {
-                pBits[i * (lock.Pitch >> 2)] = (int)((float)cm_rgRedBrightenCurve[i] * (1.0f - fFade) + (float)cm_pRedBrightenCurveOld[i] * fFade) << 16;
-            }
-            memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
-            cm_pBrightenRedTexture->UnlockRect(0);
-            cm_pBrightenGreenTexture->LockRect(0, &lock, NULL, 0);
-            pBits = (DWORD*)lock.pBits;
-            for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
-            {
-                pBits[i] = (int)((float)cm_rgGreenBrightenCurve[i] * (1.0f - fFade) + (float)cm_pGreenBrightenCurveOld[i] * fFade) << 8;
-            }
-            memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
-            cm_pBrightenGreenTexture->UnlockRect(0);
-            cm_pBrightenBlueTexture->LockRect(0, &lock, NULL, 0);
-            pBits = (DWORD*)lock.pBits;
-            for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
-            {
-                pBits[i * (lock.Pitch >> 2)] = (int)((float)cm_rgBlueBrightenCurve[i] * (1.0f - fFade) + (float)cm_pBlueBrightenCurveOld[i] * fFade);
-            }
-            memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
-            cm_pBrightenBlueTexture->UnlockRect(0);
-        }
-        else
-        {
-            // The new curves are reached: from here on the gamma ramp does the work.
-            if (fFade <= 0.0f)
-            {
-                {
-                    D3DLOCKED_RECT lock;
-                    cm_pBrightenRedTexture->LockRect(0, &lock, NULL, 0);
-                    pBits = (DWORD*)lock.pBits;
-                    for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
-                    {
-                        pBits[i * (lock.Pitch >> 2)] = cm_pInverseRedBrightenCurve[i] << 16;
-                    }
-                    memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
-                    cm_pBrightenRedTexture->UnlockRect(0);
-                    cm_pBrightenGreenTexture->LockRect(0, &lock, NULL, 0);
-                    pBits = (DWORD*)lock.pBits;
-                    for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
-                    {
-                        pBits[i] = cm_pInverseGreenBrightenCurve[i] << 8;
-                    }
-                    memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
-                    cm_pBrightenGreenTexture->UnlockRect(0);
-                    cm_pBrightenBlueTexture->LockRect(0, &lock, NULL, 0);
-                    pBits = (DWORD*)lock.pBits;
-                    for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
-                    {
-                        pBits[i * (lock.Pitch >> 2)] = cm_pInverseBlueBrightenCurve[i];
-                    }
-                    memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
-                    cm_pBrightenBlueTexture->UnlockRect(0);
-                }
-
-                D3DGAMMARAMP ramp;
-                for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
-                {
-                    int nRed = (int)(pow((float)cm_rgRedBrightenCurve[i] * (1.0f / 255.0f), cm_fGamma) * 255.0f) & 0xff;
-                    int nGreen = (int)(pow((float)cm_rgGreenBrightenCurve[i] * (1.0f / 255.0f), cm_fGamma) * 255.0f) & 0xff;
-                    int nBlue = (int)(pow((float)cm_rgBlueBrightenCurve[i] * (1.0f / 255.0f), cm_fGamma) * 255.0f) & 0xff;
-                    ramp.red[i] = (unsigned short)((nRed << 8) | nRed);
-                    ramp.green[i] = (unsigned short)((nGreen << 8) | nGreen);
-                    ramp.blue[i] = (unsigned short)((nBlue << 8) | nBlue);
-                }
-                if (cm_fGamma < 1.0f)
-                {
-                    ramp.red[0] = ramp.red[1];
-                    ramp.green[0] = ramp.green[1];
-                    ramp.blue[0] = ramp.blue[1];
-                }
-                cm_lpd3dDevice->SetGammaRamp(0, D3DSGR_NO_CALIBRATION, &ramp);
-                delete[] cm_pInverseRedBrightenCurve;
-                delete[] cm_pInverseGreenBrightenCurve;
-                delete[] cm_pInverseBlueBrightenCurve;
-                cm_pInverseRedBrightenCurve = NULL;
-                cm_pInverseGreenBrightenCurve = NULL;
-                cm_pInverseBlueBrightenCurve = NULL;
-                cm_bBrightenUseGamma = true;
-            }
-        }
-        if (fFade <= 0.0f)
-        {
-            delete[] cm_pRedBrightenCurveOld;
-            delete[] cm_pGreenBrightenCurveOld;
-            delete[] cm_pBlueBrightenCurveOld;
-            cm_pRedBrightenCurveOld = NULL;
-            cm_pGreenBrightenCurveOld = NULL;
-            cm_pBlueBrightenCurveOld = NULL;
-            cm_fBrightenFadeTimeLeft = 0.0f;
-        }
-    }
-
-    if (!cm_bBrightenUseGamma)
-    {
-        SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ZERO);
-        cm_lpd3dDevice->SetTexture(0, pTexture);
-        cm_nD3DCurrentTID[0] = 0;
-        Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-        Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-        Dx9State::SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
-        cm_lpd3dDevice->SetTexture(1, cm_pBrightenRedTexture);
-        cm_nD3DCurrentTID[1] = 0;
-        Dx9State::SetSamplerState(1, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-        Dx9State::SetSamplerState(1, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-        Dx9State::SetSamplerState(1, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
-        cm_lpd3dDevice->SetTexture(2, cm_pBrightenGreenTexture);
-        cm_nD3DCurrentTID[2] = 0;
-        Dx9State::SetSamplerState(2, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-        Dx9State::SetSamplerState(2, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-        Dx9State::SetSamplerState(2, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
-        cm_lpd3dDevice->SetTexture(3, cm_pBrightenBlueTexture);
-        cm_nD3DCurrentTID[3] = 0;
-        Dx9State::SetSamplerState(3, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-        Dx9State::SetSamplerState(3, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-        Dx9State::SetSamplerState(3, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
-
-        // Half a texel, so that the corners of the quad meet the centres of the texels.
-        float fOffsetU = 0.5f / (float)g_nScreenWidth;
-        float fOffsetV = 0.5f / (float)g_nScreenHeight;
-        cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
-        cm_VertexProgramManager.SetFFDiffuseColor(1.0f, 1.0f, 1.0f, 1.0f);
-        m_pImmRender = &m_irVT;
-        cm_lpd3dDevice->SetPixelShader(g_pOverbrightenShader);
-        SetUpMatrixConstantsForShaders();
-        m_pImmRender->Begin(Aurora::PRIMITIVE_QUADS);
-        for (unsigned int nCorner = 0; nCorner < 4; nCorner++)
-        {
-            m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, (nCorner == 0 || nCorner == 1 ? 0.0f : 1.0f) + fOffsetU,
-                                          (nCorner == 0 || nCorner == 3 ? 0.0f : 1.0f) + fOffsetV);
-            m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, nCorner == 0 || nCorner == 1 ? -1.0f : 1.0f,
-                                          nCorner == 0 || nCorner == 3 ? 1.0f : -1.0f, 0.0f, 1.0f);
-        }
-        m_pImmRender->End(-1);
-        cm_lpd3dDevice->SetPixelShader(NULL);
-        for (unsigned int nStage = 0; nStage < 4; nStage++)
-        {
-            cm_lpd3dDevice->SetTexture(nStage, NULL);
-            cm_nD3DCurrentTID[nStage] = 0;
-        }
-    }
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005D1B00
-void D3DRender::CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, int nIndex)
-{
-    unsigned char* pImage = pTexture->GetImage();
-    int nDepth = pTexture->GetFileRange();
-    int nWidth = pTexture->GetWidth();
-    int nHeight = pTexture->GetHeight();
-    int nBPP = pTexture->GetBPP();
-    pTexture->GetNumX();
-    pTexture->GetNumY();
-    pTexture->GetMipMap();
-    int nFilter = pTexture->GetFilter();
-    int nFormat;
-    if (pTexture->GetCompressedSize() > 0)
-        nFormat = pTexture->GetCompressionFormat();
-    else if (nBPP == 4)
-        nFormat = Aurora::TEXTURE_FORMAT_RGBA;
-    else if (nBPP == 3)
-        nFormat = Aurora::TEXTURE_FORMAT_RGB;
-    else if (nBPP == 2)
-        nFormat = Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA;
-    else
-        nFormat = Aurora::TEXTURE_FORMAT_LUMINANCE;
-
-    D3DFORMAT eFormat = texFormatTranslationTable[nFormat];
-    if (pTexture->IsAlphaMap())
-        eFormat = D3DFMT_A8R8G8B8;
-    int nBytes = nWidth * nHeight * nBPP;
-    if (nFormat == Aurora::TEXTURE_FORMAT_DXT1)
-        nBytes /= 6;
-    else if (nFormat == Aurora::TEXTURE_FORMAT_DXT5)
-        nBytes /= 4;
-
-    IDirect3DVolumeTexture9* pVolumeTexture;
-    if (FAILED(cm_lpd3dDevice->CreateVolumeTexture(nWidth, nHeight, nDepth, 1, 0, eFormat, D3DPOOL_MANAGED,
-                                                   &pVolumeTexture, NULL)))
-    {
-        RenderSystem::Log("3D Texture Can't Be Created: %s [%i levels]\n", pTexture->GetName(), nDepth);
-        // The slices lie one after the other: the first one serves as a plain texture.
-        g_pProcessedTexDataOveride = pImage;
-        CreateProcessedTexture(pTexture, false, nIndex, false);
-        return;
-    }
-    cm_listTextureList[cm_nCurrentProcessingTextureIndex] = pVolumeTexture;
-
-    D3DLOCKED_BOX lock;
-    HRESULT hResult = pVolumeTexture->LockBox(0, &lock, NULL, 0);
-    RenderSystem::LogError(hResult, __FILE__, __LINE__);
-    unsigned char* pBits = (unsigned char*)lock.pBits;
-    while (nDepth-- > 0)
-    {
-        if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE || nFormat == Aurora::TEXTURE_FORMAT_ALPHA)
-        {
-            char* pUntwiddled = PVR_ConvertTwiddledToBMP8(nWidth, nHeight, (const char*)pImage, false);
-            for (int y = 0; y < nHeight; y++)
-            {
-                for (int x = 0; x < nWidth; x++)
-                {
-                    pBits[0] = pBits[1] = pBits[2] = pBits[3] = pUntwiddled[y * nWidth + x];
-                    pBits += 4;
-                }
-            }
-            delete[] pUntwiddled;
-        }
-        else if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA ||
-                 nFormat == Aurora::TEXTURE_FORMAT_ALPHA_LUMINANCE || nFormat == Aurora::TEXTURE_FORMAT_RGBA4)
-        {
-            unsigned short* pUntwiddled = PVR_ConvertTwiddledToBMP16(nWidth, nHeight, (const char*)pImage, false);
-            memcpy(pBits, pUntwiddled, nBytes);
-            delete[] pUntwiddled;
-        }
-        else if (nFormat == Aurora::TEXTURE_FORMAT_RGB)
-        {
-            memcpy(pBits, pImage, nBytes);
-        }
-        else if (nFormat == Aurora::TEXTURE_FORMAT_RGBA || nFormat == Aurora::TEXTURE_FORMAT_BGRA)
-        {
-            unsigned int* pUntwiddled = PVR_ConvertTwiddledToBMP32(nWidth, nHeight, (const char*)pImage, false);
-            memcpy(pBits, pUntwiddled, nBytes);
-            delete[] pUntwiddled;
-        }
-        else
-        {
-            memcpy(pBits, pImage, nBytes);
-        }
-        pImage += nBytes;
-        pBits += lock.SlicePitch;
-    }
-    pVolumeTexture->UnlockBox(0);
-    if (cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] == NULL)
-        cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
-    cm_pCurrentTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
-    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_bVolume = TRUE;
-    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nType = 1;
-    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nWrapR = Aurora::TEXPARAM_CLAMP_TO_EDGE;
-    if (nFilter == 1)
-        cm_pCurrentTextureInfo->m_nMipFilter = Aurora::TEXPARAM_LINEAR;
-    else
-        cm_pCurrentTextureInfo->m_nMipFilter = nFilter ? Aurora::TEXPARAM_LINEAR_MIPMAP_NONE : Aurora::TEXPARAM_NEAREST;
-    cm_pCurrentTextureInfo->m_nMinFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
-    cm_pCurrentTextureInfo->m_nMagFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
-}
-//
-//
-// PC 0x005CD710
-void D3DRender::RenderSaturationAdjustment(IDirect3DTexture9* pTexture)
-{
-    SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ZERO);
-    cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX2]->Enable();
-    cm_lpd3dDevice->SetTexture(0, pTexture);
-    cm_nD3DCurrentTID[0] = 0;
-    Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-    Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-
-    float afLuminance[4] = { 0.3086f, 0.6094f, 0.0820f, 0.0f };
-    float afSaturation0[4] = { m_vSaturation0Multiplier.m_fX, m_vSaturation0Multiplier.m_fY,
-                               m_vSaturation0Multiplier.m_fZ, m_fSaturation0 };
-    float afSaturation1[4] = { m_vSaturation1Multiplier.m_fX, m_vSaturation1Multiplier.m_fY,
-                               m_vSaturation1Multiplier.m_fZ, m_fSaturation1 };
-    float afDesaturation[4];
-    afDesaturation[0] = afDesaturation[1] = 0.0f;
-    afDesaturation[2] = 1.0f - m_fSaturation0;
-    afDesaturation[3] = 1.0f - m_fSaturation1;
-
-    if (equal(m_vSaturation0Multiplier, m_vSaturation1Multiplier) && m_fSaturation0 == m_fSaturation1)
-    {
-        cm_lpd3dDevice->SetPixelShader(g_pSingleSaturationShader);
-        cm_lpd3dDevice->SetPixelShaderConstantF(0, afLuminance, 1);
-        cm_lpd3dDevice->SetPixelShaderConstantF(1, afSaturation0, 1);
-    }
-    else
-    {
-        SetActiveTexture(1);
-        cm_nD3DCurrentTID[1] = 0;
-        Dx9State::SetSamplerState(1, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
-        Dx9State::SetSamplerState(1, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
-        m_pAccumulationMaskTexture->Bind();
-        SetActiveTexture(0);
-        cm_lpd3dDevice->SetPixelShader(g_pSaturationShader);
-        cm_lpd3dDevice->SetPixelShaderConstantF(0, afLuminance, 1);
-        cm_lpd3dDevice->SetPixelShaderConstantF(1, afSaturation0, 1);
-        cm_lpd3dDevice->SetPixelShaderConstantF(2, afSaturation1, 1);
-    }
-    // Half a texel, so that the corners of the quad meet the centres of the texels.
-    float fOffsetU = 0.5f / (float)g_nScreenWidth;
-    float fOffsetV = 0.5f / (float)g_nScreenHeight;
-    cm_lpd3dDevice->SetPixelShaderConstantF(3, afDesaturation, 1);
-    m_pImmRender = &m_irVT2;
-    SetUpMatrixConstantsForShaders();
-    m_pImmRender->Begin(Aurora::PRIMITIVE_QUADS);
-    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, fOffsetU, fOffsetV);
-    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD1, 0.0f, 0.0f);
-    m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, -1.0f, 1.0f, 0.0f, 1.0f);
-    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, fOffsetU, 1.0f + fOffsetV);
-    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD1, 0.0f, 1.0f);
-    m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, -1.0f, -1.0f, 0.0f, 1.0f);
-    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, 1.0f + fOffsetU, 1.0f + fOffsetV);
-    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD1, 1.0f, 1.0f);
-    m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, 1.0f, -1.0f, 0.0f, 1.0f);
-    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, 1.0f + fOffsetU, fOffsetV);
-    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD1, 1.0f, 0.0f);
-    m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, 1.0f, 1.0f, 0.0f, 1.0f);
-    m_pImmRender->End(-1);
-
-    cm_lpd3dDevice->SetPixelShader(NULL);
-    cm_lpd3dDevice->SetTexture(1, NULL);
-    cm_nD3DCurrentTID[1] = 0;
-}
-// PC 0x005CDB30
-void D3DRender::RenderDepthOfField(IDirect3DTexture9* pTexture, const float* pView, const float* pProjection)
-{
-    if (!SettingsSerializer::GetSetting("Render", "DepthOfField", 1, false, true))
-        return;
-
-    IDirect3DSurface9* pDepthSurface = NULL;
-    IDirect3DSurface9* pRenderTarget = NULL;
-    IDirect3DSurface9* pFrameSurface = NULL;
-    IDirect3DSurface9* pLowResSurface = NULL;
-    cm_lpd3dDevice->GetRenderTarget(0, &pRenderTarget);
-    cm_lpd3dDevice->GetDepthStencilSurface(&pDepthSurface);
-    pTexture->GetSurfaceLevel(0, &pFrameSurface);
-    cm_LowResFrameBufTargetTexture->GetSurfaceLevel(0, &pLowResSurface);
-
-    // The frame goes blurred into the small target.
-    Dx9State::SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
-    cm_lpd3dDevice->SetTexture(0, pTexture);
-    cm_lpd3dDevice->SetRenderTarget(0, pLowResSurface);
-    cm_lpd3dDevice->SetDepthStencilSurface(NULL);
-    cm_lpd3dDevice->SetPixelShader(NULL);
-    cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
-    Dx9State::SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
-    Dx9State::SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
-    float fOffset = 0.0f;
-    float fX;
-    float fY;
-    m_irVT.Begin(Aurora::PRIMITIVE_QUADS);
-    for (int i = 0; i < 4; i++)
-    {
-        float fU = (i == 0 || i == 1 ? 0.0f : 1.0f) + fOffset;
-        float fV = (i == 0 || i == 3 ? 0.0f : 1.0f) + fOffset;
-        fX = i == 0 || i == 1 ? -1.0f : 1.0f;
-        fY = i == 0 || i == 3 ? 1.0f : -1.0f;
-        m_irVT.SetVertexData2f(Aurora::STREAM_TEXCOORD, fU, fV);
-        m_irVT.SetVertexData4f(Aurora::STREAM_POSITION, fX, fY, 0.0f, 1.0f);
-    }
-    m_irVT.End(-1);
-
-    // The small target is blended over the frame.
-    cm_lpd3dDevice->SetRenderTarget(0, pRenderTarget);
-    cm_lpd3dDevice->SetDepthStencilSurface(pDepthSurface);
-    cm_lpd3dDevice->SetPixelShader(g_pDecalShader);
-    Dx9State::SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
-    SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
-    SetActiveTexture(0);
-    AurTextureBindTID(0, false);
-    cm_nD3DCurrentTID[0] = 0;
-    Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-    Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-    cm_lpd3dDevice->SetTexture(0, cm_LowResFrameBufTargetTexture);
-    cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX1]->Enable();
-    m_pImmRender = &m_irVTC;
-    SetUpMatrixConstantsForShaders();
-    m_pImmRender->Begin(Aurora::PRIMITIVE_QUADS);
-    for (int i = 0; i < 4; i++)
-    {
-        float fU = (i == 0 || i == 1 ? 0.0f : 1.0f) + DEPTH_OF_FIELD_TEXEL_OFFSET;
-        float fV = (i == 0 || i == 3 ? 0.0f : 1.0f) + DEPTH_OF_FIELD_TEXEL_OFFSET;
-        fX = i == 0 || i == 1 ? -1.0f : 1.0f;
-        fY = i == 0 || i == 3 ? 1.0f : -1.0f;
-        m_pImmRender->SetVertexDataDW(Aurora::STREAM_COLOR, DEPTH_OF_FIELD_COLOR);
-        m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, fU, fV);
-        m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, fX, fY, 0.0f, 1.0f);
-    }
-    m_pImmRender->End(-1);
-
-    cm_lpd3dDevice->SetTexture(0, NULL);
-    cm_lpd3dDevice->SetTexture(1, NULL);
-    cm_lpd3dDevice->SetPixelShader(NULL);
-    pFrameSurface->Release();
-    pRenderTarget->Release();
-    pDepthSurface->Release();
-    pLowResSurface->Release();
-}
-// PC 0x005CDFC0
-void D3DRender::RenderFrameToTexture(IDirect3DTexture9* pSource, IDirect3DTexture9* pTarget)
-{
-    int nWidth = g_nScreenWidth;
-    if (cm_nAliasingMode != 0)
-        nWidth *= 2;
-    RenderOverlayHelper(0, pTarget, pSource, nWidth, g_nScreenHeight);
-    IDirect3DSurface9* pBackBuffer;
-    cm_lpd3dDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
-    cm_lpd3dDevice->SetRenderTarget(0, pBackBuffer);
-    pBackBuffer->Release();
-}
-// PC 0x005CE030
-void D3DRender::RenderAccumulationBlur(IDirect3DTexture9* pFrame, IDirect3DTexture9* pAccumulation)
-{
-    SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ZERO);
-    Vector vRatio;
-    vRatio.m_fZ = vRatio.m_fY = vRatio.m_fX = CAurRenderOptions::m_fAccumulationRatio;
-    cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX3]->Enable();
-    cm_lpd3dDevice->SetTexture(0, pAccumulation);
-    cm_nD3DCurrentTID[0] = 0;
-    Dx9State::SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
-    Dx9State::SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
-    cm_lpd3dDevice->SetTexture(1, pFrame);
-    cm_nD3DCurrentTID[1] = 0;
-    Dx9State::SetSamplerState(1, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
-    Dx9State::SetSamplerState(1, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
-    Dx9State::SetSamplerState(1, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-    Dx9State::SetSamplerState(1, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-    SetActiveTexture(2);
-    m_pAccumulationMaskTexture->Bind();
-    SetActiveTexture(0);
-    cm_nD3DCurrentTID[2] = 0;
-    Dx9State::SetSamplerState(2, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
-    Dx9State::SetSamplerState(2, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
-    cm_lpd3dDevice->SetTexture(3, NULL);
-    cm_lpd3dDevice->SetPixelShader(g_pAccumulationShader);
-    cm_lpd3dDevice->SetPixelShaderConstantF(0, Homogenize(vRatio, 1.0f), 1);
-    cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX3]->Enable();
-    m_pImmRender = &m_irVT3;
-
-    // Half a texel, so that the corners of the quad meet the centres of the texels.
-    float fOffsetU = 0.5f / (float)g_nScreenWidth;
-    float fOffsetV = 0.5f / (float)g_nScreenHeight;
-    SetUpMatrixConstantsForShaders();
-    m_pImmRender->Begin(Aurora::PRIMITIVE_QUADS);
-    for (int i = 0; i < 4; i++)
-    {
-        m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, (i == 0 || i == 1 ? 0.0f : 1.0f) + fOffsetU,
-                                      (i == 0 || i == 3 ? 0.0f : 1.0f) + fOffsetV);
-        m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD1, (i == 0 || i == 1 ? 0.0f : 1.0f) + fOffsetU,
-                                      (i == 0 || i == 3 ? 0.0f : 1.0f) + fOffsetV);
-        m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD2, (i == 0 || i == 1 ? 0.0f : 1.0f) + fOffsetU,
-                                      (i == 0 || i == 3 ? 0.0f : 1.0f) + fOffsetV);
-        m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, i == 0 || i == 1 ? -1.0f : 1.0f,
-                                      i == 0 || i == 3 ? 1.0f : -1.0f, 0.0f, 1.0f);
-    }
-    m_pImmRender->End(-1);
-
-    cm_lpd3dDevice->SetPixelShader(NULL);
-    for (int nStage = 0; nStage < 4; nStage++)
-    {
-        cm_lpd3dDevice->SetTexture(nStage, NULL);
-        cm_nD3DCurrentTID[nStage] = 0;
-    }
-}
-// PC 0x005CE480
-void D3DRender::FrameBufferModifications(unsigned long nFlags)
-{
-    if (!doframebuffer || cm_FrameBufTargetTexture == NULL)
-        return;
-
-    IDirect3DSurface9* pBackBuffer;
-    IDirect3DSurface9* pRenderTarget;
-    IDirect3DSurface9* pFrameSurface;
-    D3DVIEWPORT9 viewport;
-    cm_lpd3dDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
-    cm_lpd3dDevice->GetRenderTarget(0, &pRenderTarget);
-    cm_lpd3dDevice->GetViewport(&viewport);
-    pRenderTarget->Release();
-    cm_FrameBufTargetTexture->GetSurfaceLevel(0, &pFrameSurface);
-
-    D3DXMATRIX mOrtho;
-    D3DXMatrixOrthoOffCenterRH(&mOrtho, -1.0f, 1.0f, -1.0f, 1.0f, -1.0f, 1.0f);
-    SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);
-    const float* pProjection = (const float*)GetCurrentMatrix();
-    PushCurrentMatrix();
-    LoadMatrix((const float*)&mOrtho);
-    SetMatrixMode(Aurora::TRANSFORM_PROJECTION);
-    const float* pView = (const float*)GetCurrentMatrix();
-    PushCurrentMatrix();
-    LoadMatrixIdentity();
-    SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
-    PushCurrentMatrix();
-    LoadMatrixIdentity();
-    SetUpMatrixConstantsForShaders();
-    cm_VertexProgramManager.SetFFDiffuseColor(1.0f, 1.0f, 1.0f, 1.0f);
-
-    Dx9State::SetRenderState(D3DRS_FOGENABLE, FALSE);
-    Dx9State::SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
-    Dx9State::SetRenderState(D3DRS_ZENABLE, FALSE);
-    Dx9State::SetRenderState(D3DRS_LIGHTING, FALSE);
-    D3DRender::SetDepthMask(FALSE);
-    Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-    Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-    Dx9State::SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
-    Dx9State::SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
-    Dx9State::SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
-
-    if (visualizepass6 && m_bSpeedBlurEnabled && (nFlags & FRAMEBUFFER_SPEED_BLUR))
-    {
-        if (cm_nResetAliasingMode == 0 && !cm_bInitSpeedBlur)
-        {
-            cm_lpd3dDevice->StretchRect(pBackBuffer, NULL, pFrameSurface, NULL, D3DTEXF_NONE);
-            RenderAccumulationBlur(cm_FrameBufTargetTexture, cm_LowResFrameBufTargetTexture);
-        }
-        cm_lpd3dDevice->StretchRect(pBackBuffer, NULL, pFrameSurface, NULL, D3DTEXF_NONE);
-        Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-        Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-        RenderFrameToTexture(cm_FrameBufTargetTexture, cm_LowResFrameBufTargetTexture);
-        cm_bInitSpeedBlur = false;
-    }
-    if (nFlags & FRAMEBUFFER_OVERBRIGHTEN)
-    {
-        if (!cm_bBrightenUseGamma)
-            cm_lpd3dDevice->StretchRect(pBackBuffer, NULL, pFrameSurface, NULL, D3DTEXF_NONE);
-        RenderOverlayOverbrighten(cm_FrameBufTargetTexture);
-    }
-    if ((nFlags & FRAMEBUFFER_CONVOLUTION) && RenderSystem::r_settings.m_bBloomLighting)
-    {
-        cm_lpd3dDevice->StretchRect(pBackBuffer, NULL, pFrameSurface, NULL, D3DTEXF_NONE);
-        RenderOverlayConvolution(cm_FrameBufTargetTexture);
-    }
-    if (nFlags & FRAMEBUFFER_FORCE_DISTORTION)
-    {
-        cm_lpd3dDevice->StretchRect(pBackBuffer, NULL, pFrameSurface, NULL, D3DTEXF_NONE);
-    }
-    if (m_bDepthOfFieldEnabled && (nFlags & FRAMEBUFFER_DEPTH_OF_FIELD))
-    {
-        cm_lpd3dDevice->StretchRect(pBackBuffer, NULL, pFrameSurface, NULL, D3DTEXF_NONE);
-        RenderDepthOfField(cm_FrameBufTargetTexture, pView, pProjection);
-    }
-    if (m_bSaturationEnabled && (nFlags & FRAMEBUFFER_SATURATION))
-    {
-        cm_lpd3dDevice->StretchRect(pBackBuffer, NULL, pFrameSurface, NULL, D3DTEXF_NONE);
-        RenderSaturationAdjustment(cm_FrameBufTargetTexture);
-    }
-    if (cm_bEnableFlash && (nFlags & FRAMEBUFFER_FLASH))
-    {
-        cm_bEnableFlash = false;
-        cm_lpd3dDevice->Clear(0, NULL, D3DCLEAR_TARGET, FRAMEBUFFER_FLASH_COLOR, 0.0f, 0);
-    }
-    pFrameSurface->Release();
-    pBackBuffer->Release();
-
-    SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
-    Dx9State::SetRenderState(D3DRS_COLORVERTEX, FALSE);
-    Dx9State::SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
-    Dx9State::SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
-    Dx9State::SetRenderState(D3DRS_ZENABLE, TRUE);
-    Dx9State::SetRenderState(D3DRS_LIGHTING, TRUE);
-    D3DRender::SetDepthMask(TRUE);
-    SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);
-    PopCurrentMatrix();
-    SetMatrixMode(Aurora::TRANSFORM_PROJECTION);
-    PopCurrentMatrix();
-    SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
-    PopCurrentMatrix();
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005CA660
-void D3DRender::CreateProcessedCubeTexture(CAurTexture* pTexture, bool bSubImage, int nIndex)
-{
-    pTexture->GetHeight();
-    unsigned char* pImage = pTexture->GetImage();
-    int nWidth = pTexture->GetWidth();
-    int nBPP = pTexture->GetBPP();
-    pTexture->GetNumX();
-    pTexture->GetNumY();
-    int nMaxLevels = 0;
-    while (nWidth >= (1 << nMaxLevels))
-    {
-        nMaxLevels++;
-    }
-    int nLevels = pTexture->GetMipMap() ? pTexture->GetNumMipMaps() : 1;
-    int nFilter = pTexture->GetFilter();
-    int nFormat;
-    if (pTexture->GetCompressedSize() > 0)
-        nFormat = pTexture->GetCompressionFormat();
-    else if (nBPP == 4)
-        nFormat = Aurora::TEXTURE_FORMAT_RGBA;
-    else if (nBPP == 3)
-        nFormat = Aurora::TEXTURE_FORMAT_RGB;
-    else if (nBPP == 2)
-        nFormat = Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA;
-    else
-        nFormat = Aurora::TEXTURE_FORMAT_LUMINANCE;
-
-    IDirect3DBaseTexture9* pOldTexture = cm_listTextureList[cm_nCurrentProcessingTextureIndex];
-    IDirect3DCubeTexture9* pCubeTexture;
-    HRESULT hResult = D3DXCreateCubeTexture(cm_lpd3dDevice, nWidth, nLevels == 1, 0,
-                                            texFormatTranslationTable[nFormat], D3DPOOL_MANAGED, &pCubeTexture);
-    RenderSystem::LogError(hResult, __FILE__, __LINE__);
-
-    for (int nFace = 0; nFace < 6; nFace++)
-    {
-        int nFaceSize = 0;
-        for (int nLevel = 0; nLevel < nLevels; nLevel++)
-        {
-//
-//
-//
-//
-//
-//
-            int nSize = nWidth >> nLevel;
-            int nBytes = nSize * nSize * nBPP;
-            if (nFormat == Aurora::TEXTURE_FORMAT_DXT1)
-                nBytes /= 6;
-            else if (nFormat == Aurora::TEXTURE_FORMAT_DXT5)
-                nBytes /= 4;
-
-            if (nLevel < nLevels)
-            {
-                IDirect3DSurface9* pSurface;
-                D3DLOCKED_RECT lock;
-                hResult = pCubeTexture->GetCubeMapSurface((D3DCUBEMAP_FACES)nFace, nLevel, &pSurface);
-                RenderSystem::LogError(hResult, __FILE__, __LINE__);
-
-                hResult = pSurface->LockRect(&lock, NULL, 0);
-                RenderSystem::LogError(hResult, __FILE__, __LINE__);
-                unsigned char* pBits = (unsigned char*)lock.pBits;
-                if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE || nFormat == Aurora::TEXTURE_FORMAT_ALPHA)
-                {
-                    char* pUntwiddled = PVR_ConvertTwiddledToBMP8(nSize, nSize, (const char*)pImage, false);
-                    memcpy(pBits, pUntwiddled, nBytes);
-                    delete[] pUntwiddled;
-                }
-                else if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA ||
-                         nFormat == Aurora::TEXTURE_FORMAT_ALPHA_LUMINANCE || nFormat == Aurora::TEXTURE_FORMAT_RGBA4)
-                {
-                    unsigned short* pUntwiddled = PVR_ConvertTwiddledToBMP16(nSize, nSize, (const char*)pImage, false);
-                    memcpy(pBits, pUntwiddled, nBytes);
-                    delete[] pUntwiddled;
-                }
-                else if (nFormat == Aurora::TEXTURE_FORMAT_RGB)
-                {
-                    memcpy(pBits, pImage, nBytes);
-                }
-                else if (nFormat == Aurora::TEXTURE_FORMAT_RGBA || nFormat == Aurora::TEXTURE_FORMAT_BGRA)
-                {
-                    unsigned int* pUntwiddled = PVR_ConvertTwiddledToBMP32(nSize, nSize, (const char*)pImage, false);
-                    memcpy(pBits, pUntwiddled, nBytes);
-                    delete[] pUntwiddled;
-                }
-                else
-                {
-                    memcpy(pBits, pImage, nBytes);
-                }
-                pSurface->UnlockRect();
-                pSurface->Release();
-            }
-            pImage += nBytes;
-            nFaceSize += nBytes;
-        }
-        // Each face starts on a boundary of 128 bytes.
-        int nRemainder = nFaceSize % CUBE_FACE_ALIGNMENT;
-        if (nRemainder != 0)
-            pImage += CUBE_FACE_ALIGNMENT - nRemainder;
-    }
-    cm_listTextureList[cm_nCurrentProcessingTextureIndex] = pCubeTexture;
-    if (cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] == NULL)
-        cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
-    cm_pCurrentTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
-    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nTarget = Aurora::TEXPARAM_TARGET_CUBE_MAP;
-    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nWrapS = Aurora::TEXPARAM_CLAMP;
-    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nWrapT = Aurora::TEXPARAM_CLAMP;
-    if (nFilter == 1)
-        cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nMipFilter = Aurora::TEXPARAM_LINEAR;
-    else if (nFilter == 0)
-        cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nMipFilter = Aurora::TEXPARAM_NEAREST;
-    else
-        cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nMipFilter = Aurora::TEXPARAM_LINEAR_MIPMAP_NONE;
-    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nMinFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
-    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nMagFilter =
-        nLevels != 1 ? (nFilter ? Aurora::TEXPARAM_LINEAR_MIPMAP_LINEAR : Aurora::TEXPARAM_LINEAR_MIPMAP_NEAREST)
-                     : (nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST);
-    if (pOldTexture)
-        pOldTexture->Release();
-    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nType = 1;
-    cm_pCurrentProcessingTexture = pCubeTexture;
-}
 // PC 0x005CBB20
 void D3DRender::PopCurrentMatrix()
 {
@@ -4506,6 +7908,70 @@ void D3DRender::PopCurrentMatrix()
         break;
     }
 }
+
+int g_bBackUpGuard;
+void AurGrassCleanInfo();
+
+// PC 0x005D4740
+void D3DRender::Shutdown(int bReleaseRenderer)
+{
+    if (bReleaseRenderer && hasShutdown != true)
+    {
+        hasShutdown = true;
+        AurGrassCleanInfo();
+        IODispatcher::Clean();
+        if (cm_lpd3dDevice)
+            ShutdownForDevice();
+        if (cm_pWorldStack != 0)
+        {
+            cm_pWorldStack->Release();
+            cm_pWorldStack = 0;
+        }
+        if (cm_pViewStack != 0)
+        {
+            cm_pViewStack->Release();
+            cm_pViewStack = 0;
+        }
+        if (cm_pProjectionStack != 0)
+        {
+            cm_pProjectionStack->Release();
+            cm_pProjectionStack = 0;
+        }
+        if (cm_pTextureStack != 0)
+        {
+            cm_pTextureStack->Release();
+            cm_pTextureStack = 0;
+        }
+        ShutdownPool();
+        for (int i = 0; i < cm_listTextureList.m_nCount; i++)
+        {
+            if (cm_listTextureList[i] != 0)
+            {
+                cm_listTextureList[i]->Release();
+                cm_listTextureList[i] = 0;
+            }
+            if (cm_listTextureInfo[i] != 0)
+            {
+                delete cm_listTextureInfo[i];
+                cm_listTextureInfo[i] = 0;
+            }
+        }
+        for (int j = 0; j < cm_listShaderObjects.m_nCount; j++)
+        {
+            if (cm_listShaderObjects[j] != 0)
+                delete cm_listShaderObjects[j];
+            cm_listShaderObjects[j] = 0;
+        }
+        RenderSystem::Shutdown();
+    }
+}
+
+// PC 0x005C8F90
+unsigned int D3DRender::GetCurrentTID()
+{
+    return cm_nD3DCurrentTID[cm_uiCurrentStage];
+}
+
 // PC 0x005CBBC0
 void D3DRender::MakeNormalizationCubeMap(int nSize)
 {
@@ -4590,6 +8056,3284 @@ void D3DRender::MakeNormalizationCubeMap(int nSize)
     }
     delete[] pSourceBits;
 }
+
+AuroraShaderObject::AuroraShaderObject()
+{
+    m_pDeclaration = 0;
+    m_pVertexShader = 0;
+}
+
+// PC 0x005C8FA0
+void D3DRender::SetOrthoTransform(double fLeft, double fRight, double fBottom, double fTop, double fNear,
+                                  double fFar)
+{
+    if (cm_lpd3dDevice)
+    {
+        D3DXMATRIX mProjection;
+        D3DXMatrixOrthoOffCenterRH(&mProjection, (float)fLeft, (float)fRight, (float)fBottom, (float)fTop,
+                                   (float)fNear, (float)fFar);
+        cm_lpd3dDevice->SetTransform(D3DTS_PROJECTION, &mProjection);
+        cm_pProjectionStack->LoadMatrix(&mProjection);
+    }
+}
+
+// PC 0x005C9010
+void D3DRender::BackUpGraphics()
+{
+    if (g_bBackUpGuard++ == 0)
+    {
+        static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+        if (cm_lpd3dDevice)
+            manRef->BackUpBuffers();
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005C9100
+void D3DRender::RenderObjectsV(Aurora::AuroraPrimitiveTypes nType, unsigned int nPool, int nCount, int nStart)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    int nPrimitives = GetPrimitiveCount(nType, nCount);
+    SetUpMatrixConstantsForShaders();
+    IDirect3DVertexBuffer9* pVertexBuffer = manRef->GetPool(nPool);
+    if (g_LogRenderPaths)
+        RenderSystem::Log("  RenderObjectsV()\n");
+    Dx9State::SetStreamSource(0, pVertexBuffer, 0, sizeof(Vector));
+    HRESULT hResult = cm_lpd3dDevice->DrawPrimitive(primTypeTranslationTable[nType], nStart, nPrimitives);
+    RenderSystem::LogError(hResult, __FILE__, __LINE__);
+}
+
+// PC 0x005C9090
+void D3DRender::RestoreGraphics()
+{
+    if (--g_bBackUpGuard == 0)
+    {
+        static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+        if (cm_lpd3dDevice)
+            manRef->RestoreBuffers();
+    }
+}
+
+// PC 0x005C9200
+void D3DRender::RestoreVertexBuffer(unsigned int nPool)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    manRef->UnlockPool(nPool);
+}
+
 // PC 0x005CBEF0
 void D3DRender::RenderOverlayHelper(int nPass, IDirect3DTexture9* pTarget, IDirect3DTexture9* pSource, int nWidth,
                                     int nHeight)
@@ -4621,6916 +11365,172 @@ void D3DRender::RenderOverlayHelper(int nPass, IDirect3DTexture9* pTarget, IDire
     }
     m_pImmRender->End(-1);
 }
-void AurGrassCleanInfo();
-//
-// PC 0x005D4740
-void D3DRender::Shutdown(int bReleaseRenderer)
+
+// PC 0x005CA1B0
+void D3DRender::BeginImmediatePrimitive(Aurora::AuroraPrimitiveTypes nType)
 {
-    if (bReleaseRenderer && hasShutdown != true)
-    {
-        hasShutdown = true;
-        AurGrassCleanInfo();
-        IODispatcher::Clean();
-        if (cm_lpd3dDevice)
-            ShutdownForDevice();
-        if (cm_pWorldStack != 0)
-        {
-            cm_pWorldStack->Release();
-            cm_pWorldStack = 0;
-        }
-        if (cm_pViewStack != 0)
-        {
-            cm_pViewStack->Release();
-            cm_pViewStack = 0;
-        }
-        if (cm_pProjectionStack != 0)
-        {
-            cm_pProjectionStack->Release();
-            cm_pProjectionStack = 0;
-        }
-        if (cm_pTextureStack != 0)
-        {
-            cm_pTextureStack->Release();
-            cm_pTextureStack = 0;
-        }
-        ShutdownPool();
-        for (int i = 0; i < cm_listTextureList.m_nCount; i++)
-        {
-            if (cm_listTextureList[i] != 0)
-            {
-                cm_listTextureList[i]->Release();
-                cm_listTextureList[i] = 0;
-            }
-            if (cm_listTextureInfo[i] != 0)
-            {
-                delete cm_listTextureInfo[i];
-                cm_listTextureInfo[i] = 0;
-            }
-        }
-        for (int j = 0; j < cm_listShaderObjects.m_nCount; j++)
-        {
-            if (cm_listShaderObjects[j] != 0)
-                delete cm_listShaderObjects[j];
-            cm_listShaderObjects[j] = 0;
-        }
-        RenderSystem::Shutdown();
-    }
-}
-// PC 0x005D2430
-void D3DRender::InitRenderSystem()
-{
-    if (SUCCEEDED(D3DXCreateMatrixStack(0, &cm_pWorldStack)) && SUCCEEDED(D3DXCreateMatrixStack(0, &cm_pViewStack)) &&
-        SUCCEEDED(D3DXCreateMatrixStack(0, &cm_pProjectionStack)) &&
-        SUCCEEDED(D3DXCreateMatrixStack(0, &cm_pTextureStack)))
-    {
-        cm_pWorldStack->LoadIdentity();
-        cm_pViewStack->LoadIdentity();
-        cm_pProjectionStack->LoadIdentity();
-        cm_pTextureStack->LoadIdentity();
-        cm_matDiffuseColor.r = 0.8f;
-        cm_matDiffuseColor.g = 0.8f;
-        cm_matDiffuseColor.b = 0.8f;
-        cm_matDiffuseColor.a = 1.0f;
-        cm_listTextureInfo.SetSize(0);
-        cm_listTextureList.SetSize(0);
-        cm_listShaderObjects.SetSize(0);
-        // The first texture names and shader objects start out empty.
-        for (int i = 0; i < 16; i++)
-        {
-            cm_listTextureList.Add(NULL);
-            cm_listTextureInfo.Add(NULL);
-            cm_listShaderObjects.Add(NULL);
-        }
-    }
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005CB090
-void D3DRender::CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, int nIndex, bool bLinear)
-{
-    unsigned char* pImage = pTexture->GetImage();
-    int nHeight = pTexture->GetHeight();
-    int nWidth = pTexture->GetWidth();
-    int nBPP = pTexture->GetBPP();
-    int nNumX = pTexture->GetNumX();
-    int nNumY = pTexture->GetNumY();
-    unsigned char bMipMap = pTexture->GetMipMap();
-    pTexture->GetClamp();
-    pTexture->GetFilter();
-    bool bBumpMap = pTexture->IsBumpMap() || pTexture->IsNormalMap();
-    int nLevels = bMipMap ? pTexture->GetNumMipMaps() : 1;
-    bool bCompressed = pTexture->GetCompressedSize() > 0;
-
-    if (g_pProcessedTexDataOveride != NULL)
-    {
-        pImage = g_pProcessedTexDataOveride;
-        g_pProcessedTexDataOveride = NULL;
-    }
-
-    int nMaxLevels = 0;
-    while (nWidth >= (1 << nMaxLevels) && nHeight >= (1 << nMaxLevels))
-    {
-        nMaxLevels++;
-    }
-    nMaxLevels--;
-    if (bCompressed)
-    {
-        // The two smallest levels are below the size of a block.
-        nMaxLevels = max(1, nMaxLevels - 2);
-    }
-    int nImageLevels = nLevels;
-    if (nImageLevels >= nMaxLevels)
-        nImageLevels = nMaxLevels;
-
-    if (bBumpMap && !AurBumpMapAvailable())
-        return;
-
-    {
-        unsigned int nTexture = cm_nCurrentProcessingTextureIndex;
-        DeleteTextures(1, &nTexture);
-    }
-
-    int nFormat;
-    if (bBumpMap)
-    {
-        nFormat = Aurora::TEXTURE_FORMAT_RGBA;
-    }
-    else if (bCompressed)
-    {
-        nFormat = pTexture->GetCompressionFormat();
-    }
-    else
-    {
-        bLinear = bLinear || (nWidth & (nWidth - 1)) || (nHeight & (nHeight - 1));
-        if (nBPP == 4)
-            nFormat = Aurora::TEXTURE_FORMAT_RGBA;
-        else if (nBPP == 3)
-            nFormat = Aurora::TEXTURE_FORMAT_RGB;
-        else if (nBPP == 2)
-            nFormat = Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA;
-        else
-            nFormat = Aurora::TEXTURE_FORMAT_LUMINANCE;
-    }
-    if (bLinear)
-        OutputDebugString("D3DRender::CreateProcessedTexture(): Linear texture format is used!\n");
-
-    IDirect3DTexture9* pD3DTexture = NULL;
-    unsigned char* pSubImage = pImage;
-    pTexture->GetCompressedSize();
-    if (nNumX != 1 || nNumY != 1)
-        pSubImage = pImage + GetContactSheetOffset(nIndex, nWidth, nHeight, nBPP, nLevels, bCompressed);
-
-    D3DFORMAT eFormat = texFormatTranslationTable[nFormat];
-    if (pTexture->IsAlphaMap())
-    {
-        eFormat = D3DFMT_A8R8G8B8;
-        nImageLevels = nLevels;
-    }
-    HRESULT hResult = cm_lpd3dDevice->CreateTexture(nWidth, nHeight, nLevels == 1, 0, eFormat, D3DPOOL_MANAGED,
-                                                    &pD3DTexture, NULL);
-    RenderSystem::LogError(hResult, __FILE__, __LINE__);
-    cm_listTextureList[cm_nCurrentProcessingTextureIndex] = pD3DTexture;
-    cm_pCurrentProcessingTexture = pD3DTexture;
-    DWORD nMipFilter = D3DX_FILTER_BOX;
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-    for (int nLevel = 0; nLevel < nLevels; nLevel++)
-    {
-        int nMipWidth = nWidth >> nLevel;
-        int nMipHeight = nHeight >> nLevel;
-        IDirect3DSurface9* pSurface;
-        hResult = pD3DTexture->GetSurfaceLevel(nLevel, &pSurface);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        if (nLevel < nImageLevels)
-        {
-            D3DLOCKED_RECT lock;
-            hResult = pSurface->LockRect(&lock, NULL, 0);
-            RenderSystem::LogError(hResult, __FILE__, __LINE__);
-            unsigned char* pBits = (unsigned char*)lock.pBits;
-            int nBytes = nMipWidth * nMipHeight * nBPP;
-            if (nFormat == Aurora::TEXTURE_FORMAT_DXT1)
-                nBytes /= 6;
-            else if (nFormat == Aurora::TEXTURE_FORMAT_DXT5)
-                nBytes /= 4;
-            if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE || nFormat == Aurora::TEXTURE_FORMAT_ALPHA)
-            {
-                nMipFilter = D3DX_FILTER_POINT;
-                char* pUntwiddled = PVR_ConvertTwiddledToBMP8(nMipWidth, nMipHeight, (const char*)pSubImage, false);
-                for (int y = 0; y < nMipHeight; y++)
-                {
-                    for (int x = 0; x < nMipWidth; x++)
-                    {
-                        pBits[0] = pBits[1] = pBits[2] = pBits[3] = pUntwiddled[y * nMipWidth + x];
-                        pBits += 4;
-                    }
-                }
-                delete[] pUntwiddled;
-            }
-            else if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA ||
-                     nFormat == Aurora::TEXTURE_FORMAT_ALPHA_LUMINANCE || nFormat == Aurora::TEXTURE_FORMAT_RGBA4)
-            {
-                unsigned short* pUntwiddled = PVR_ConvertTwiddledToBMP16(nMipWidth, nMipHeight, (const char*)pSubImage, false);
-                memcpy(pBits, pUntwiddled, nBytes);
-                delete[] pUntwiddled;
-            }
-            else if (nFormat == Aurora::TEXTURE_FORMAT_RGB)
-            {
-                memcpy(pBits, pSubImage, nBytes);
-            }
-            else if (nFormat == Aurora::TEXTURE_FORMAT_RGBA || nFormat == Aurora::TEXTURE_FORMAT_BGRA)
-            {
-                unsigned int* pUntwiddled = PVR_ConvertTwiddledToBMP32(nMipWidth, nMipHeight, (const char*)pSubImage, false);
-                memcpy(pBits, pUntwiddled, nBytes);
-                delete[] pUntwiddled;
-            }
-            else
-            {
-                memcpy(pBits, pSubImage, nBytes);
-            }
-            pSubImage += nBytes;
-            pSurface->UnlockRect();
-        }
-        pSurface->Release();
-    }
-    if (nLevels > nImageLevels)
-        D3DXFilterTexture(pD3DTexture, NULL, nImageLevels - 1, nMipFilter);
-    if (cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] == NULL)
-        cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
-    cm_pCurrentTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
-    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nType = 1;
-    cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nComponents = 4;
-    InitializeTextureInfo(cm_pCurrentTextureInfo, pTexture, bLinear, Aurora::TEXPARAM_TARGET_2D);
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005D1F10
-void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& lstVertices)
-{
-    static AurDirectX::RequestPoolManager* pManager = AurDirectX::RequestPoolManager::GetRef();
-    static unsigned int nPool;
-    static int nRequest = pManager->RequestVertexPool(lstVertices.m_nCount * sizeof(RenderVertexVC), D3DUSAGE_DYNAMIC,
-                                                      D3DFVF_XYZ | D3DFVF_DIFFUSE, &nPool, cm_lpd3dDevice);
-    static int nPoolVertices = lstVertices.m_nCount;
-    if (lstVertices.m_nCount == 0)
-    {
-        return;
-    }
-
-    D3DCOLOR nColor = D3DCOLOR_COLORVALUE(cm_matDiffuseColor.r, cm_matDiffuseColor.g, cm_matDiffuseColor.b,
-                                          cm_matDiffuseColor.a);
-    cm_lpd3dDevice->SetTexture(cm_uiCurrentStage, NULL);
-    cm_nD3DCurrentTID[cm_uiCurrentStage] = 0;
-
-    RenderVertexVC* pVertices;
-    int i;
-    if (nMode != Aurora::PRIMITIVE_LINE_LOOP)
-    {
-        if (nPoolVertices < lstVertices.m_nCount)
-        {
-            if (!pManager->ResizePool(nPool, lstVertices.m_nCount * sizeof(RenderVertexVC), cm_lpd3dDevice))
-            {
-                return;
-            }
-            nPoolVertices = lstVertices.m_nCount;
-        }
-        pVertices = (RenderVertexVC*)pManager->LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
-        for (i = 0; i < lstVertices.m_nCount; i++)
-        {
-            pVertices[i].position[0] = lstVertices.m_pList[i].m_fX;
-            pVertices[i].position[1] = lstVertices.m_pList[i].m_fY;
-            pVertices[i].position[2] = lstVertices.m_pList[i].m_fZ;
-            pVertices[i].color = nColor;
-        }
-        pManager->UnlockPool(nPool);
-    }
-    else
-    {
-        if (nPoolVertices < lstVertices.m_nCount + 1)
-        {
-            if (!pManager->ResizePool(nPool, (lstVertices.m_nCount + 1) * sizeof(RenderVertexVC), cm_lpd3dDevice))
-            {
-                return;
-            }
-            nPoolVertices = lstVertices.m_nCount + 1;
-        }
-        pVertices = (RenderVertexVC*)pManager->LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
-        for (i = 0; i < lstVertices.m_nCount; i++)
-        {
-            pVertices[i].position[0] = lstVertices.m_pList[i].m_fX;
-            pVertices[i].position[1] = lstVertices.m_pList[i].m_fY;
-            pVertices[i].position[2] = lstVertices.m_pList[i].m_fZ;
-            pVertices[i].color = nColor;
-        }
-        pVertices[lstVertices.m_nCount].position[0] = lstVertices.m_pList[0].m_fX;
-        pVertices[lstVertices.m_nCount].position[1] = lstVertices.m_pList[0].m_fY;
-        pVertices[lstVertices.m_nCount].position[2] = lstVertices.m_pList[0].m_fZ;
-        pVertices[lstVertices.m_nCount].color = nColor;
-        pManager->UnlockPool(nPool);
-    }
-    pManager->UnlockPool(nPool);
-    IDirect3DVertexBuffer9* pBuffer = pManager->GetPool(nPool);
-    if (g_LogRenderPaths)
-        RenderSystem::Log("  DrawFromVerts()\n");
-    Dx9State::SetStreamSource(0, pBuffer, 0, sizeof(RenderVertexVC));
-    cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE]->Enable();
     SetUpMatrixConstantsForShaders();
-    cm_lpd3dDevice->SetPixelShader(NULL);
+    m_pImmRender->Begin(nType);
+}
 
-    HRESULT hResult;
-    if (nMode == Aurora::PRIMITIVE_TRIANGLE_STRIP)
-    {
-        hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLESTRIP, 0, lstVertices.m_nCount - 2);
-    }
-    else if (nMode == Aurora::PRIMITIVE_QUADS)
-    {
-        for (i = 0; i < lstVertices.m_nCount; i += 4)
-        {
-            hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, 0, 2);
-        }
-    }
-    else if (nMode == Aurora::PRIMITIVE_POLYGON)
-    {
-        hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, 0, lstVertices.m_nCount - 2);
-    }
-    else if (nMode == Aurora::PRIMITIVE_LINE_LOOP)
-    {
-        hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_LINESTRIP, 0, lstVertices.m_nCount);
-    }
-    else if (nMode == Aurora::PRIMITIVE_TRIANGLES)
-    {
-        hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLELIST, 0, lstVertices.m_nCount / 3);
-    }
-    else if (nMode == Aurora::PRIMITIVE_POINTS)
-    {
-        cm_lpd3dDevice->SetRenderState(D3DRS_POINTSIZE, F2DW(DRAW_VERTS_POINT_SIZE));
-        hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_POINTLIST, 0, lstVertices.m_nCount);
-    }
-    else if (nMode == Aurora::PRIMITIVE_LINES)
-    {
-        hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_LINELIST, 0, lstVertices.m_nCount / 2);
-    }
-    else if (nMode == Aurora::PRIMITIVE_LINE_STRIP)
-    {
-        hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_LINESTRIP, 0, lstVertices.m_nCount - 1);
-    }
-    RenderSystem::LogError(hResult, __FILE__, __LINE__);
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005CB5D0
-void D3DRender::RenderObjectsVC(Aurora::AuroraPrimitiveTypes nType, unsigned long nPool, int nCount)
+// PC 0x005CA160
+void D3DRender::SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1)
 {
-    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-    int nPrimitives = GetPrimitiveCount(nType, nCount);
-    manRef->UnlockPool(nPool);
-    IDirect3DVertexBuffer9* pVertexBuffer = manRef->GetPool(nPool);
-    if (g_LogRenderPaths)
-        RenderSystem::Log("  RenderObjectsVC()\n");
-    Dx9State::SetStreamSource(0, pVertexBuffer, 0, sizeof(RenderVertexVC));
-    cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE]->Enable();
-    SetUpMatrixConstantsForShaders();
-    HRESULT hResult = cm_lpd3dDevice->DrawPrimitive(primTypeTranslationTable[nType], 0, nPrimitives);
-    RenderSystem::LogError(hResult, __FILE__, __LINE__);
+    m_pImmRender->SetVertexData2f(nMode, f0, f1);
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005CB6E0
-void D3DRender::DrawElements(Aurora::AuroraPrimitiveTypes nType, unsigned int nCount, unsigned int nStart,
-                             unsigned long nIndexPool)
+// PC 0x005CA180
+void D3DRender::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3)
 {
-    if (AurVertexProgramsAvailable())
-    {
-        static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-        if (cm_bEnabledVertexProgram && cm_bProgramLoaded)
-        {
-            SetUpMatrixConstantsForShaders();
-            const int& nPrimitives = GetPrimitiveCount(nType, nCount);
-            if (nIndexPool != INVALID_POOL)
-            {
-                IDirect3DIndexBuffer9* pIndexBuffer = (IDirect3DIndexBuffer9*)manRef->GetPool(nIndexPool);
-                cm_lpd3dDevice->SetIndices(pIndexBuffer);
-                unsigned int nNumVertices = manRef->m_pnNumVertices[nIndexPool];
-                unsigned int nMinIndex = manRef->m_pnMinIndex[nIndexPool];
-                HRESULT hResult = cm_lpd3dDevice->DrawIndexedPrimitive(primTypeTranslationTable[nType], 0,
-                                                                       nMinIndex, nNumVertices, nStart, nPrimitives);
-                RenderSystem::LogError(hResult, __FILE__, __LINE__);
-            }
-        }
-    }
+    m_pImmRender->SetVertexData4f(nMode, f0, f1, f2, f3);
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005D4890
-void D3DRender::InitRenderSystemForDevice()
+
+// PC 0x005C9260
+void D3DRender::SetPixelFlareThreshhold(float fRed, float fGreen, float fBlue, float fAlpha)
 {
-    AllocateClassTextures(true);
-    LoadPixelShaders();
-    m_irVT.Destroy();
-    m_irVTC.Destroy();
-    m_irVT2.Destroy();
-    m_irVT3.Destroy();
-    m_irVT4.Destroy();
-    if (lpVbSkin)
-    {
-        lpVbSkin->Release();
-        lpVbSkin = NULL;
-    }
-    if (lpVbVTC)
-    {
-        lpVbVTC->Release();
-        lpVbVTC = NULL;
-    }
-    if (lpVbVT)
-    {
-        lpVbVT->Release();
-        lpVbVT = NULL;
-    }
-    m_irVT.Init(-1);
-    m_irVTC.Init(65536);
-    m_irVT2.Init(4);
-    m_irVT3.Init(4);
-    m_irVT4.Init(24);
-    HRESULT hResult;
-    hResult = cm_lpd3dDevice->CreateVertexBuffer(49152, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &lpVbVTC, NULL);
-    RenderSystem::LogError(hResult, __FILE__, __LINE__);
-    hResult = cm_lpd3dDevice->CreateVertexBuffer(40960, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &lpVbVT, NULL);
-    RenderSystem::LogError(hResult, __FILE__, __LINE__);
-    hResult = cm_lpd3dDevice->CreateVertexBuffer(196608, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &lpVbSkin, NULL);
-    RenderSystem::LogError(hResult, __FILE__, __LINE__);
-    if (g_bDeviceResetting)
-        RestoreGraphics();
+    cm_fPixelFlareThreshhold[0] = fRed;
+    cm_fPixelFlareThreshhold[1] = fGreen;
+    cm_fPixelFlareThreshhold[2] = fBlue;
+    if (1.0f > fAlpha)
+        fAlpha = 1.0f;
+    cm_fPixelFlareThreshhold[3] = fAlpha;
     cm_bPixelFlareThreshholdDirty = true;
-    cm_VertexProgramManager.Initialize();
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005C8A70
-void D3DRender::DrawLightmappedGrass(unsigned int nVertexPool, unsigned int nTexturePool, int nTextureStride,
-                                     int nQuads)
+// PC 0x005C92B0
+void D3DRender::GetPixelFlareThreshhold(float* pfRed, float* pfGreen, float* pfBlue, float* pfAlpha)
 {
-    IDirect3DVertexBuffer9* pVertexBuffer = GetPool(nVertexPool);
-    IDirect3DVertexBuffer9* pTextureBuffer = GetPool(nTexturePool);
-    if (g_LogRenderPaths)
-        RenderSystem::Log("  DrawLightmappedGrass()\n");
-    Dx9State::SetStreamSource(0, pVertexBuffer, 0, sizeof(Vector));
-    Dx9State::SetStreamSource(1, pTextureBuffer, 0, nTextureStride);
-    HRESULT hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLELIST, 0, nQuads * 2);
-    RenderSystem::LogError(hResult, __FILE__, __LINE__);
-    cm_lpd3dDevice->SetStreamSource(0, NULL, 0, 0);
-    cm_lpd3dDevice->SetStreamSource(1, NULL, 0, 0);
+    *pfRed = cm_fPixelFlareThreshhold[0];
+    *pfGreen = cm_fPixelFlareThreshhold[1];
+    *pfBlue = cm_fPixelFlareThreshhold[2];
+    *pfAlpha = cm_fPixelFlareThreshhold[3];
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005CB990
-bool D3DRender::LoadByteCodeProgramNV(unsigned int nProgram, void* pData, int nSize,
-                                      const D3DVERTEXELEMENT9* pDeclaration)
-{
-    AuroraShaderObject* pObject = cm_listShaderObjects[nProgram];
-    if (pObject->m_pDeclaration != 0)
-    {
-        pObject->m_pDeclaration->Release();
-        pObject->m_pDeclaration = 0;
-    }
-    if (pObject->m_pVertexShader != 0)
-    {
-        pObject->m_pVertexShader->Release();
-        pObject->m_pVertexShader = 0;
-    }
-    HRESULT hResult = cm_lpd3dDevice->CreateVertexDeclaration(pDeclaration, &pObject->m_pDeclaration);
-    if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
-    {
-        return false;
-    }
-    hResult = cm_lpd3dDevice->CreateVertexShader((DWORD*)pData, &pObject->m_pVertexShader);
-    return RenderSystem::LogError(hResult, __FILE__, __LINE__) ? false : true;
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005CBA50
-void D3DRender::BindVertexProgram(int nProgram)
-{
-    if (nProgram == 0)
-    {
-        cm_bProgramLoaded = FALSE;
-        return;
-    }
-    cm_bProgramLoaded = TRUE;
 
-    if (cm_listShaderObjects[nProgram]->m_pDeclaration != 0)
-    {
-        UINT nElements = 256;
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-        D3DVERTEXELEMENT9 aElements[256];
-        HRESULT hResult = cm_listShaderObjects[nProgram]->m_pDeclaration->GetDeclaration(aElements, &nElements);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-
-        hResult = cm_lpd3dDevice->SetVertexDeclaration(cm_listShaderObjects[nProgram]->m_pDeclaration);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-    }
-    HRESULT hResult = cm_lpd3dDevice->SetVertexShader(cm_listShaderObjects[nProgram]->m_pVertexShader);
-    RenderSystem::LogError(hResult, __FILE__, __LINE__);
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005C9100
-void D3DRender::RenderObjectsV(Aurora::AuroraPrimitiveTypes nType, unsigned int nPool, int nCount, int nStart)
-{
-    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-    int nPrimitives = GetPrimitiveCount(nType, nCount);
-    SetUpMatrixConstantsForShaders();
-    IDirect3DVertexBuffer9* pVertexBuffer = manRef->GetPool(nPool);
-    if (g_LogRenderPaths)
-        RenderSystem::Log("  RenderObjectsV()\n");
-    Dx9State::SetStreamSource(0, pVertexBuffer, 0, sizeof(Vector));
-    HRESULT hResult = cm_lpd3dDevice->DrawPrimitive(primTypeTranslationTable[nType], nStart, nPrimitives);
-    RenderSystem::LogError(hResult, __FILE__, __LINE__);
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x005CC100
 void D3DRender::RenderOverlayConvolution(IDirect3DTexture9* pTexture)
 {
@@ -11880,2977 +11880,568 @@ void D3DRender::RenderOverlayConvolution(IDirect3DTexture9* pTexture)
     }
     SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005C9F80
-void D3DRender::SwapBuffers(HDC hDC)
+
+// PC 0x005CCCD0
+void D3DRender::SetGamma(float fGamma)
 {
-    HANDLE hFile = INVALID_HANDLE_VALUE;
-    cm_nLastUsedVertexBuffer = -1;
-    Dx9State::SetStreamSource(0, 0, 0, 0);
-    if (g_bDxScreenshot)
+    cm_fGamma = max(0.0f, fGamma);
+    SetBrightenCurves(cm_rgRedBrightenCurve, cm_rgGreenBrightenCurve, cm_rgBlueBrightenCurve, 1.0f);
+    cm_fBrightenFadeTimeLeft = 0.0f;
+}
+
+// PC 0x005C92F0
+float D3DRender::GetGamma()
+{
+    return cm_fGamma;
+}
+// PC 0x005C9300
+void D3DRender::SetBrightenCurves(const unsigned char* pRed, const unsigned char* pGreen, const unsigned char* pBlue,
+                                  float fFade)
+{
+    if (cm_pRedBrightenCurveOld == NULL)
+        cm_pRedBrightenCurveOld = new unsigned char[BRIGHTEN_CURVE_SIZE];
+    if (cm_pGreenBrightenCurveOld == NULL)
+        cm_pGreenBrightenCurveOld = new unsigned char[BRIGHTEN_CURVE_SIZE];
+    if (cm_pBlueBrightenCurveOld == NULL)
+        cm_pBlueBrightenCurveOld = new unsigned char[BRIGHTEN_CURVE_SIZE];
+    memcpy(cm_pRedBrightenCurveOld, cm_rgRedBrightenCurve, BRIGHTEN_CURVE_SIZE);
+    memcpy(cm_pGreenBrightenCurveOld, cm_rgGreenBrightenCurve, BRIGHTEN_CURVE_SIZE);
+    memcpy(cm_pBlueBrightenCurveOld, cm_rgBlueBrightenCurve, BRIGHTEN_CURVE_SIZE);
+    memcpy(cm_rgRedBrightenCurve, pRed, BRIGHTEN_CURVE_SIZE);
+    memcpy(cm_rgGreenBrightenCurve, pGreen, BRIGHTEN_CURVE_SIZE);
+    memcpy(cm_rgBlueBrightenCurve, pBlue, BRIGHTEN_CURVE_SIZE);
+    cm_fBrightenFadeTime = __max(0.0f, fFade);
+    cm_fBrightenFadeTimeLeft = fFade < 0.0f ? 0.0f : (fFade > cm_fBrightenFadeTime ? cm_fBrightenFadeTime : fFade);
+    delete[] cm_pInverseRedBrightenCurve;
+    delete[] cm_pInverseGreenBrightenCurve;
+    delete[] cm_pInverseBlueBrightenCurve;
+    cm_pInverseRedBrightenCurve = NULL;
+    cm_pInverseGreenBrightenCurve = NULL;
+    cm_pInverseBlueBrightenCurve = NULL;
+    cm_bBrightenUseGamma = false;
+
+    D3DGAMMARAMP ramp;
+    for (int i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
     {
-        int nScreenShot = 1;
-        IDirect3DSurface9* pBackBuffer;
-        HRESULT hResult = cm_lpd3dDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
-        if (pBackBuffer)
+        int nValue = (int)(pow((float)i * (1.0f / 255.0f), cm_fGamma) * 255.0f) & 0xff;
+        ramp.blue[i] = ramp.green[i] = ramp.red[i] = (unsigned short)((nValue << 8) | nValue);
+    }
+    if (cm_fGamma < 1.0f)
+    {
+        ramp.red[0] = ramp.red[1];
+        ramp.green[0] = ramp.green[1];
+        ramp.blue[0] = ramp.blue[1];
+    }
+    cm_lpd3dDevice->SetGammaRamp(0, D3DSGR_NO_CALIBRATION, &ramp);
+
+    // The curves can go into the gamma ramp of the device when their inverse is close enough.
+    if (g_nInverseBrightenMode != 0)
+    {
+        unsigned char rgInverseRed[BRIGHTEN_CURVE_SIZE];
+        unsigned char rgInverseGreen[BRIGHTEN_CURVE_SIZE];
+        unsigned char rgInverseBlue[BRIGHTEN_CURVE_SIZE];
+        int nLargestError = 0;
+        for (int nColor = 0; nColor < 3; nColor++)
         {
-            const char* sExtension = SettingsSerializer::GetSetting("Game", "ScreenShotJpg", 1, false, true) ? ".jpg" : ".bmp";
-            D3DXIMAGE_FILEFORMAT nFormat = sExtension == ".jpg" ? D3DXIFF_JPG : D3DXIFF_BMP;
-            char szFileName[32];
-            do
+            const unsigned char* pCurve;
+            unsigned char* pInverse;
+            switch (nColor)
             {
-                if (hFile != INVALID_HANDLE_VALUE)
-                    CloseHandle(hFile);
-                sprintf(szFileName, "Screen%04i%s", nScreenShot, sExtension);
-                nScreenShot++;
-                hFile = CreateFile(szFileName, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0,
-                                   OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
-            } while (hFile != INVALID_HANDLE_VALUE);
-            if (FAILED(D3DXSaveSurfaceToFile(szFileName, nFormat, pBackBuffer, 0, 0)))
-                RenderSystem::Log("ScreenShot: D3DXSaveSurfaceToFile() fails saving to file %s\n", szFileName);
-            else
-                RenderSystem::Log("ScreenShot: Saved to file %s\n", szFileName);
-            pBackBuffer->Release();
+                case 0:
+                    pCurve = pRed;
+                    pInverse = rgInverseRed;
+                    break;
+                case 1:
+                    pCurve = pGreen;
+                    pInverse = rgInverseGreen;
+                    break;
+                default:
+                    pCurve = pBlue;
+                    pInverse = rgInverseBlue;
+                    break;
+            }
+            for (int i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
+            {
+                int nValue = (int)(pow((float)i * (1.0f / 255.0f), cm_fGamma) * 255.0f) & 0xff;
+                int nBest = 0;
+                int nError = (pCurve[0] - nValue) * (pCurve[0] - nValue);
+                for (int j = 1; j < BRIGHTEN_CURVE_SIZE; j++)
+                {
+                    int nDifference = pCurve[j] - nValue;
+                    int nSquare = nDifference * nDifference;
+                    if (nSquare < nError)
+                    {
+                        nError = nSquare;
+                        nBest = j;
+                        if (nSquare == 0)
+                            break;
+                    }
+                }
+                pInverse[i] = nBest;
+                nLargestError = __max(nLargestError, nError);
+            }
+        }
+        if (g_nInverseBrightenMode != 1 || nLargestError <= g_nInverseBrightenTolerance)
+        {
+            cm_pInverseRedBrightenCurve = new unsigned char[BRIGHTEN_CURVE_SIZE];
+            cm_pInverseGreenBrightenCurve = new unsigned char[BRIGHTEN_CURVE_SIZE];
+            cm_pInverseBlueBrightenCurve = new unsigned char[BRIGHTEN_CURVE_SIZE];
+            memcpy(cm_pInverseRedBrightenCurve, rgInverseRed, BRIGHTEN_CURVE_SIZE);
+            memcpy(cm_pInverseGreenBrightenCurve, rgInverseGreen, BRIGHTEN_CURVE_SIZE);
+            memcpy(cm_pInverseBlueBrightenCurve, rgInverseBlue, BRIGHTEN_CURVE_SIZE);
+        }
+    }
+}
+
+// PC 0x005CCD20
+void D3DRender::RenderOverlayOverbrighten(IDirect3DTexture9* pTexture)
+{
+    if (cm_pRedBrightenCurveOld != NULL)
+    {
+        cm_fBrightenFadeTimeLeft -= DeltaT;
+        float fFade;
+        if (cm_fBrightenFadeTime > 0.0f)
+        {
+            fFade = cm_fBrightenFadeTimeLeft / cm_fBrightenFadeTime;
+            if (fFade < 0.0f)
+                fFade = 0.0f;
+            else if (fFade > 1.0f)
+                fFade = 1.0f;
         }
         else
         {
-            RenderSystem::Log("ScreenShot: GetBackBuffer() call failed!\n    ");
-            RenderSystem::LogError(hResult, __FILE__, __LINE__);
+            fFade = 0.0f;
         }
-        g_bDxScreenshot = false;
+
+        DWORD* pBits;
+        unsigned int i;
+        if (cm_pInverseRedBrightenCurve == NULL)
+        {
+            D3DLOCKED_RECT lock;
+            cm_pBrightenRedTexture->LockRect(0, &lock, NULL, 0);
+            pBits = (DWORD*)lock.pBits;
+            for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
+            {
+                pBits[i * (lock.Pitch >> 2)] = (int)((float)cm_rgRedBrightenCurve[i] * (1.0f - fFade) + (float)cm_pRedBrightenCurveOld[i] * fFade) << 16;
+            }
+            memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
+            cm_pBrightenRedTexture->UnlockRect(0);
+            cm_pBrightenGreenTexture->LockRect(0, &lock, NULL, 0);
+            pBits = (DWORD*)lock.pBits;
+            for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
+            {
+                pBits[i] = (int)((float)cm_rgGreenBrightenCurve[i] * (1.0f - fFade) + (float)cm_pGreenBrightenCurveOld[i] * fFade) << 8;
+            }
+            memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
+            cm_pBrightenGreenTexture->UnlockRect(0);
+            cm_pBrightenBlueTexture->LockRect(0, &lock, NULL, 0);
+            pBits = (DWORD*)lock.pBits;
+            for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
+            {
+                pBits[i * (lock.Pitch >> 2)] = (int)((float)cm_rgBlueBrightenCurve[i] * (1.0f - fFade) + (float)cm_pBlueBrightenCurveOld[i] * fFade);
+            }
+            memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
+            cm_pBrightenBlueTexture->UnlockRect(0);
+        }
+        else
+        {
+            // The new curves are reached: from here on the gamma ramp does the work.
+            if (fFade <= 0.0f)
+            {
+                {
+                    D3DLOCKED_RECT lock;
+                    cm_pBrightenRedTexture->LockRect(0, &lock, NULL, 0);
+                    pBits = (DWORD*)lock.pBits;
+                    for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
+                    {
+                        pBits[i * (lock.Pitch >> 2)] = cm_pInverseRedBrightenCurve[i] << 16;
+                    }
+                    memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
+                    cm_pBrightenRedTexture->UnlockRect(0);
+                    cm_pBrightenGreenTexture->LockRect(0, &lock, NULL, 0);
+                    pBits = (DWORD*)lock.pBits;
+                    for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
+                    {
+                        pBits[i] = cm_pInverseGreenBrightenCurve[i] << 8;
+                    }
+                    memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
+                    cm_pBrightenGreenTexture->UnlockRect(0);
+                    cm_pBrightenBlueTexture->LockRect(0, &lock, NULL, 0);
+                    pBits = (DWORD*)lock.pBits;
+                    for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
+                    {
+                        pBits[i * (lock.Pitch >> 2)] = cm_pInverseBlueBrightenCurve[i];
+                    }
+                    memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
+                    cm_pBrightenBlueTexture->UnlockRect(0);
+                }
+
+                D3DGAMMARAMP ramp;
+                for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
+                {
+                    int nRed = (int)(pow((float)cm_rgRedBrightenCurve[i] * (1.0f / 255.0f), cm_fGamma) * 255.0f) & 0xff;
+                    int nGreen = (int)(pow((float)cm_rgGreenBrightenCurve[i] * (1.0f / 255.0f), cm_fGamma) * 255.0f) & 0xff;
+                    int nBlue = (int)(pow((float)cm_rgBlueBrightenCurve[i] * (1.0f / 255.0f), cm_fGamma) * 255.0f) & 0xff;
+                    ramp.red[i] = (unsigned short)((nRed << 8) | nRed);
+                    ramp.green[i] = (unsigned short)((nGreen << 8) | nGreen);
+                    ramp.blue[i] = (unsigned short)((nBlue << 8) | nBlue);
+                }
+                if (cm_fGamma < 1.0f)
+                {
+                    ramp.red[0] = ramp.red[1];
+                    ramp.green[0] = ramp.green[1];
+                    ramp.blue[0] = ramp.blue[1];
+                }
+                cm_lpd3dDevice->SetGammaRamp(0, D3DSGR_NO_CALIBRATION, &ramp);
+                delete[] cm_pInverseRedBrightenCurve;
+                delete[] cm_pInverseGreenBrightenCurve;
+                delete[] cm_pInverseBlueBrightenCurve;
+                cm_pInverseRedBrightenCurve = NULL;
+                cm_pInverseGreenBrightenCurve = NULL;
+                cm_pInverseBlueBrightenCurve = NULL;
+                cm_bBrightenUseGamma = true;
+            }
+        }
+        if (fFade <= 0.0f)
+        {
+            delete[] cm_pRedBrightenCurveOld;
+            delete[] cm_pGreenBrightenCurveOld;
+            delete[] cm_pBlueBrightenCurveOld;
+            cm_pRedBrightenCurveOld = NULL;
+            cm_pGreenBrightenCurveOld = NULL;
+            cm_pBlueBrightenCurveOld = NULL;
+            cm_fBrightenFadeTimeLeft = 0.0f;
+        }
     }
-    cm_lpd3dDevice->Present(0, 0, 0, 0);
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005CA1F0
-void D3DRender::BeginScene()
-{
-    if (!bInD3dScene && cm_lpd3dDevice != 0 && RenderSystem::CheckDevice())
+
+    if (!cm_bBrightenUseGamma)
     {
-        HRESULT hResult = cm_lpd3dDevice->BeginScene();
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        bInD3dScene = true;
+        SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ZERO);
+        cm_lpd3dDevice->SetTexture(0, pTexture);
+        cm_nD3DCurrentTID[0] = 0;
+        Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+        Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+        Dx9State::SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
+        cm_lpd3dDevice->SetTexture(1, cm_pBrightenRedTexture);
+        cm_nD3DCurrentTID[1] = 0;
+        Dx9State::SetSamplerState(1, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+        Dx9State::SetSamplerState(1, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+        Dx9State::SetSamplerState(1, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
+        cm_lpd3dDevice->SetTexture(2, cm_pBrightenGreenTexture);
+        cm_nD3DCurrentTID[2] = 0;
+        Dx9State::SetSamplerState(2, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+        Dx9State::SetSamplerState(2, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+        Dx9State::SetSamplerState(2, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
+        cm_lpd3dDevice->SetTexture(3, cm_pBrightenBlueTexture);
+        cm_nD3DCurrentTID[3] = 0;
+        Dx9State::SetSamplerState(3, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+        Dx9State::SetSamplerState(3, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+        Dx9State::SetSamplerState(3, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
+
+        // Half a texel, so that the corners of the quad meet the centres of the texels.
+        float fOffsetU = 0.5f / (float)g_nScreenWidth;
+        float fOffsetV = 0.5f / (float)g_nScreenHeight;
+        cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
+        cm_VertexProgramManager.SetFFDiffuseColor(1.0f, 1.0f, 1.0f, 1.0f);
+        m_pImmRender = &m_irVT;
+        cm_lpd3dDevice->SetPixelShader(g_pOverbrightenShader);
+        SetUpMatrixConstantsForShaders();
+        m_pImmRender->Begin(Aurora::PRIMITIVE_QUADS);
+        for (unsigned int nCorner = 0; nCorner < 4; nCorner++)
+        {
+            m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, (nCorner == 0 || nCorner == 1 ? 0.0f : 1.0f) + fOffsetU,
+                                          (nCorner == 0 || nCorner == 3 ? 0.0f : 1.0f) + fOffsetV);
+            m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, nCorner == 0 || nCorner == 1 ? -1.0f : 1.0f,
+                                          nCorner == 0 || nCorner == 3 ? 1.0f : -1.0f, 0.0f, 1.0f);
+        }
+        m_pImmRender->End(-1);
+        cm_lpd3dDevice->SetPixelShader(NULL);
+        for (unsigned int nStage = 0; nStage < 4; nStage++)
+        {
+            cm_lpd3dDevice->SetTexture(nStage, NULL);
+            cm_nD3DCurrentTID[nStage] = 0;
+        }
     }
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005CA240
-void D3DRender::EndScene(int bPresent)
+
+// PC 0x005C9770
+void D3DRender::SetSaturationParams(const Vector& vColor, float fSaturation)
 {
-    if (bInD3dScene && cm_lpd3dDevice != 0)
-    {
-        HRESULT hResult = cm_lpd3dDevice->EndScene();
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        bInD3dScene = false;
-    }
+    m_vSaturation0Multiplier = vColor;
+    m_vSaturation1Multiplier = vColor;
+    m_fSaturation0 = fSaturation;
+    m_fSaturation1 = fSaturation;
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005CA280
-void* D3DRender::BeginSoftwareSkinning()
+// PC 0x005C97C0
+void D3DRender::GetSaturationParams(Vector* pColor, float* pfSaturation)
 {
-    void* pData = 0;
-    if (lpVbSkin != 0)
-    {
-        HRESULT hResult = lpVbSkin->Lock(0, 0, &pData, D3DLOCK_DISCARD);
-        if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
-            pData = 0;
-    }
-    return pData;
+    if (pColor != NULL)
+        *pColor = m_vSaturation0Multiplier;
+    if (pfSaturation != NULL)
+        *pfSaturation = m_fSaturation0;
 }
+// PC 0x005C9800
+void D3DRender::SetSaturationParams(const Vector& vColor, float fSaturation, const Vector& vSecondColor,
+                                    float fSecondSaturation)
+{
+    m_vSaturation0Multiplier = vColor;
+    m_vSaturation1Multiplier = vSecondColor;
+    m_fSaturation0 = fSaturation;
+    m_fSaturation1 = fSecondSaturation;
+}
+
+// PC 0x005CD710
+void D3DRender::RenderSaturationAdjustment(IDirect3DTexture9* pTexture)
+{
+    SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ZERO);
+    cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX2]->Enable();
+    cm_lpd3dDevice->SetTexture(0, pTexture);
+    cm_nD3DCurrentTID[0] = 0;
+    Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+    Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+
+    float afLuminance[4] = { 0.3086f, 0.6094f, 0.0820f, 0.0f };
+    float afSaturation0[4] = { m_vSaturation0Multiplier.m_fX, m_vSaturation0Multiplier.m_fY,
+                               m_vSaturation0Multiplier.m_fZ, m_fSaturation0 };
+    float afSaturation1[4] = { m_vSaturation1Multiplier.m_fX, m_vSaturation1Multiplier.m_fY,
+                               m_vSaturation1Multiplier.m_fZ, m_fSaturation1 };
+    float afDesaturation[4];
+    afDesaturation[0] = afDesaturation[1] = 0.0f;
+    afDesaturation[2] = 1.0f - m_fSaturation0;
+    afDesaturation[3] = 1.0f - m_fSaturation1;
+
+    if (equal(m_vSaturation0Multiplier, m_vSaturation1Multiplier) && m_fSaturation0 == m_fSaturation1)
+    {
+        cm_lpd3dDevice->SetPixelShader(g_pSingleSaturationShader);
+        cm_lpd3dDevice->SetPixelShaderConstantF(0, afLuminance, 1);
+        cm_lpd3dDevice->SetPixelShaderConstantF(1, afSaturation0, 1);
+    }
+    else
+    {
+        SetActiveTexture(1);
+        cm_nD3DCurrentTID[1] = 0;
+        Dx9State::SetSamplerState(1, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
+        Dx9State::SetSamplerState(1, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+        m_pAccumulationMaskTexture->Bind();
+        SetActiveTexture(0);
+        cm_lpd3dDevice->SetPixelShader(g_pSaturationShader);
+        cm_lpd3dDevice->SetPixelShaderConstantF(0, afLuminance, 1);
+        cm_lpd3dDevice->SetPixelShaderConstantF(1, afSaturation0, 1);
+        cm_lpd3dDevice->SetPixelShaderConstantF(2, afSaturation1, 1);
+    }
+    // Half a texel, so that the corners of the quad meet the centres of the texels.
+    float fOffsetU = 0.5f / (float)g_nScreenWidth;
+    float fOffsetV = 0.5f / (float)g_nScreenHeight;
+    cm_lpd3dDevice->SetPixelShaderConstantF(3, afDesaturation, 1);
+    m_pImmRender = &m_irVT2;
+    SetUpMatrixConstantsForShaders();
+    m_pImmRender->Begin(Aurora::PRIMITIVE_QUADS);
+    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, fOffsetU, fOffsetV);
+    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD1, 0.0f, 0.0f);
+    m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, -1.0f, 1.0f, 0.0f, 1.0f);
+    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, fOffsetU, 1.0f + fOffsetV);
+    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD1, 0.0f, 1.0f);
+    m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, -1.0f, -1.0f, 0.0f, 1.0f);
+    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, 1.0f + fOffsetU, 1.0f + fOffsetV);
+    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD1, 1.0f, 1.0f);
+    m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, 1.0f, -1.0f, 0.0f, 1.0f);
+    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, 1.0f + fOffsetU, fOffsetV);
+    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD1, 1.0f, 0.0f);
+    m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, 1.0f, 1.0f, 0.0f, 1.0f);
+    m_pImmRender->End(-1);
+
+    cm_lpd3dDevice->SetPixelShader(NULL);
+    cm_lpd3dDevice->SetTexture(1, NULL);
+    cm_nD3DCurrentTID[1] = 0;
+}
+
+// PC 0x005C9850
+void D3DRender::SetDepthOfField(float fFocusCenter, float fFocusWidth)
+{
+    if (0.1f > fFocusCenter)
+        fFocusCenter = 0.1f;
+    if (0.0f > fFocusWidth)
+        fFocusWidth = 0.0f;
+    cm_fDepthOfFieldFocusWidth = fFocusWidth;
+    cm_fDepthOfFieldFocusCenter = fFocusCenter;
+}
+// PC 0x005C98A0
+void D3DRender::SetDepthOfFieldFuzzyness(int nFuzzyness)
+{
+    cm_nDepthOfFieldFuzzyness = (nFuzzyness >= 3) ? 4 : 2;
+}
+
+// PC 0x005CDB30
+void D3DRender::RenderDepthOfField(IDirect3DTexture9* pTexture, const float* pView, const float* pProjection)
+{
+    if (!SettingsSerializer::GetSetting("Render", "DepthOfField", 1, false, true))
+        return;
+
+    IDirect3DSurface9* pDepthSurface = NULL;
+    IDirect3DSurface9* pRenderTarget = NULL;
+    IDirect3DSurface9* pFrameSurface = NULL;
+    IDirect3DSurface9* pLowResSurface = NULL;
+    cm_lpd3dDevice->GetRenderTarget(0, &pRenderTarget);
+    cm_lpd3dDevice->GetDepthStencilSurface(&pDepthSurface);
+    pTexture->GetSurfaceLevel(0, &pFrameSurface);
+    cm_LowResFrameBufTargetTexture->GetSurfaceLevel(0, &pLowResSurface);
+
+    // The frame goes blurred into the small target.
+    Dx9State::SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+    cm_lpd3dDevice->SetTexture(0, pTexture);
+    cm_lpd3dDevice->SetRenderTarget(0, pLowResSurface);
+    cm_lpd3dDevice->SetDepthStencilSurface(NULL);
+    cm_lpd3dDevice->SetPixelShader(NULL);
+    cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
+    Dx9State::SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+    Dx9State::SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
+    float fOffset = 0.0f;
+    float fX;
+    float fY;
+    m_irVT.Begin(Aurora::PRIMITIVE_QUADS);
+    for (int i = 0; i < 4; i++)
+    {
+        float fU = (i == 0 || i == 1 ? 0.0f : 1.0f) + fOffset;
+        float fV = (i == 0 || i == 3 ? 0.0f : 1.0f) + fOffset;
+        fX = i == 0 || i == 1 ? -1.0f : 1.0f;
+        fY = i == 0 || i == 3 ? 1.0f : -1.0f;
+        m_irVT.SetVertexData2f(Aurora::STREAM_TEXCOORD, fU, fV);
+        m_irVT.SetVertexData4f(Aurora::STREAM_POSITION, fX, fY, 0.0f, 1.0f);
+    }
+    m_irVT.End(-1);
+
+    // The small target is blended over the frame.
+    cm_lpd3dDevice->SetRenderTarget(0, pRenderTarget);
+    cm_lpd3dDevice->SetDepthStencilSurface(pDepthSurface);
+    cm_lpd3dDevice->SetPixelShader(g_pDecalShader);
+    Dx9State::SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+    SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+    SetActiveTexture(0);
+    AurTextureBindTID(0, false);
+    cm_nD3DCurrentTID[0] = 0;
+    Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+    Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+    cm_lpd3dDevice->SetTexture(0, cm_LowResFrameBufTargetTexture);
+    cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX1]->Enable();
+    m_pImmRender = &m_irVTC;
+    SetUpMatrixConstantsForShaders();
+    m_pImmRender->Begin(Aurora::PRIMITIVE_QUADS);
+    for (int i = 0; i < 4; i++)
+    {
+        float fU = (i == 0 || i == 1 ? 0.0f : 1.0f) + DEPTH_OF_FIELD_TEXEL_OFFSET;
+        float fV = (i == 0 || i == 3 ? 0.0f : 1.0f) + DEPTH_OF_FIELD_TEXEL_OFFSET;
+        fX = i == 0 || i == 1 ? -1.0f : 1.0f;
+        fY = i == 0 || i == 3 ? 1.0f : -1.0f;
+        m_pImmRender->SetVertexDataDW(Aurora::STREAM_COLOR, DEPTH_OF_FIELD_COLOR);
+        m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, fU, fV);
+        m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, fX, fY, 0.0f, 1.0f);
+    }
+    m_pImmRender->End(-1);
+
+    cm_lpd3dDevice->SetTexture(0, NULL);
+    cm_lpd3dDevice->SetTexture(1, NULL);
+    cm_lpd3dDevice->SetPixelShader(NULL);
+    pFrameSurface->Release();
+    pRenderTarget->Release();
+    pDepthSurface->Release();
+    pLowResSurface->Release();
+}
+// PC 0x005CDFC0
+void D3DRender::RenderFrameToTexture(IDirect3DTexture9* pSource, IDirect3DTexture9* pTarget)
+{
+    int nWidth = g_nScreenWidth;
+    if (cm_nAliasingMode != 0)
+        nWidth *= 2;
+    RenderOverlayHelper(0, pTarget, pSource, nWidth, g_nScreenHeight);
+    IDirect3DSurface9* pBackBuffer;
+    cm_lpd3dDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
+    cm_lpd3dDevice->SetRenderTarget(0, pBackBuffer);
+    pBackBuffer->Release();
+}
+// PC 0x005CE030
+void D3DRender::RenderAccumulationBlur(IDirect3DTexture9* pFrame, IDirect3DTexture9* pAccumulation)
+{
+    SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ZERO);
+    Vector vRatio;
+    vRatio.m_fZ = vRatio.m_fY = vRatio.m_fX = CAurRenderOptions::m_fAccumulationRatio;
+    cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX3]->Enable();
+    cm_lpd3dDevice->SetTexture(0, pAccumulation);
+    cm_nD3DCurrentTID[0] = 0;
+    Dx9State::SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
+    Dx9State::SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+    cm_lpd3dDevice->SetTexture(1, pFrame);
+    cm_nD3DCurrentTID[1] = 0;
+    Dx9State::SetSamplerState(1, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
+    Dx9State::SetSamplerState(1, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+    Dx9State::SetSamplerState(1, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+    Dx9State::SetSamplerState(1, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+    SetActiveTexture(2);
+    m_pAccumulationMaskTexture->Bind();
+    SetActiveTexture(0);
+    cm_nD3DCurrentTID[2] = 0;
+    Dx9State::SetSamplerState(2, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
+    Dx9State::SetSamplerState(2, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+    cm_lpd3dDevice->SetTexture(3, NULL);
+    cm_lpd3dDevice->SetPixelShader(g_pAccumulationShader);
+    cm_lpd3dDevice->SetPixelShaderConstantF(0, Homogenize(vRatio, 1.0f), 1);
+    cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX3]->Enable();
+    m_pImmRender = &m_irVT3;
+
+    // Half a texel, so that the corners of the quad meet the centres of the texels.
+    float fOffsetU = 0.5f / (float)g_nScreenWidth;
+    float fOffsetV = 0.5f / (float)g_nScreenHeight;
+    SetUpMatrixConstantsForShaders();
+    m_pImmRender->Begin(Aurora::PRIMITIVE_QUADS);
+    for (int i = 0; i < 4; i++)
+    {
+        m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, (i == 0 || i == 1 ? 0.0f : 1.0f) + fOffsetU,
+                                      (i == 0 || i == 3 ? 0.0f : 1.0f) + fOffsetV);
+        m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD1, (i == 0 || i == 1 ? 0.0f : 1.0f) + fOffsetU,
+                                      (i == 0 || i == 3 ? 0.0f : 1.0f) + fOffsetV);
+        m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD2, (i == 0 || i == 1 ? 0.0f : 1.0f) + fOffsetU,
+                                      (i == 0 || i == 3 ? 0.0f : 1.0f) + fOffsetV);
+        m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, i == 0 || i == 1 ? -1.0f : 1.0f,
+                                      i == 0 || i == 3 ? 1.0f : -1.0f, 0.0f, 1.0f);
+    }
+    m_pImmRender->End(-1);
+
+    cm_lpd3dDevice->SetPixelShader(NULL);
+    for (int nStage = 0; nStage < 4; nStage++)
+    {
+        cm_lpd3dDevice->SetTexture(nStage, NULL);
+        cm_nD3DCurrentTID[nStage] = 0;
+    }
+}
+
+// PC 0x005C98C0
+void D3DRender::SetFilmNoiseTexture(CAurTexture* pTexture)
+{
+    if (m_pFilmNoiseTexture != 0)
+        AurTextureRelease(m_pFilmNoiseTexture);
+    m_pFilmNoiseTexture = pTexture;
+    if (pTexture != 0)
+        AurTextureAddRef(pTexture);
+}
+
+// PC 0x005C98F0
+void D3DRender::SetShockDistortionTexture(CAurTexture* pTexture)
+{
+    if (m_pShockDistortionTexture != 0)
+        AurTextureRelease(m_pShockDistortionTexture);
+    m_pShockDistortionTexture = pTexture;
+    if (pTexture != 0)
+        AurTextureAddRef(pTexture);
+}
+// PC 0x005C9920
+void D3DRender::SetAccumulationMaskTexture(CAurTexture* pTexture)
+{
+    if (m_pAccumulationMaskTexture != 0)
+        AurTextureRelease(m_pAccumulationMaskTexture);
+    m_pAccumulationMaskTexture = pTexture;
+    if (pTexture != 0)
+        AurTextureAddRef(pTexture);
+}
+
 int totalvertexpool;
 int totalvertexpool4k;
 int totalindexpool;
@@ -15383,9 +12974,6 @@ int D3DRender::cm_nResetAliasingMode = 1;
 unsigned char D3DRender::cm_rgRedBrightenCurve[256];
 unsigned char D3DRender::cm_rgGreenBrightenCurve[256];
 unsigned char D3DRender::cm_rgBlueBrightenCurve[256];
-void D3DRender::OnViewPortChanged()
-{
-}
 // The device state each of the renderer's own enumerations stands for
 const D3DRENDERSTATETYPE enableTranslationTable[] =
 {
@@ -15429,11 +13017,1848 @@ VertexProgramManager D3DRender::cm_VertexProgramManager;
 void D3DRender::BeginFrameBufferModifications()
 {
 }
+
+// PC 0x005C9950
+void D3DRender::EnableSpeedBlur()
+{
+    if (!m_bSpeedBlurEnabled)
+        cm_bInitSpeedBlur = true;
+    m_bSpeedBlurEnabled = true;
+}
+
+// PC 0x005CE480
+void D3DRender::FrameBufferModifications(unsigned long nFlags)
+{
+    if (!doframebuffer || cm_FrameBufTargetTexture == NULL)
+        return;
+
+    IDirect3DSurface9* pBackBuffer;
+    IDirect3DSurface9* pRenderTarget;
+    IDirect3DSurface9* pFrameSurface;
+    D3DVIEWPORT9 viewport;
+    cm_lpd3dDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
+    cm_lpd3dDevice->GetRenderTarget(0, &pRenderTarget);
+    cm_lpd3dDevice->GetViewport(&viewport);
+    pRenderTarget->Release();
+    cm_FrameBufTargetTexture->GetSurfaceLevel(0, &pFrameSurface);
+
+    D3DXMATRIX mOrtho;
+    D3DXMatrixOrthoOffCenterRH(&mOrtho, -1.0f, 1.0f, -1.0f, 1.0f, -1.0f, 1.0f);
+    SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);
+    const float* pProjection = (const float*)GetCurrentMatrix();
+    PushCurrentMatrix();
+    LoadMatrix((const float*)&mOrtho);
+    SetMatrixMode(Aurora::TRANSFORM_PROJECTION);
+    const float* pView = (const float*)GetCurrentMatrix();
+    PushCurrentMatrix();
+    LoadMatrixIdentity();
+    SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
+    PushCurrentMatrix();
+    LoadMatrixIdentity();
+    SetUpMatrixConstantsForShaders();
+    cm_VertexProgramManager.SetFFDiffuseColor(1.0f, 1.0f, 1.0f, 1.0f);
+
+    Dx9State::SetRenderState(D3DRS_FOGENABLE, FALSE);
+    Dx9State::SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+    Dx9State::SetRenderState(D3DRS_ZENABLE, FALSE);
+    Dx9State::SetRenderState(D3DRS_LIGHTING, FALSE);
+    D3DRender::SetDepthMask(FALSE);
+    Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+    Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+    Dx9State::SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+    Dx9State::SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
+    Dx9State::SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
+
+    if (visualizepass6 && m_bSpeedBlurEnabled && (nFlags & FRAMEBUFFER_SPEED_BLUR))
+    {
+        if (cm_nResetAliasingMode == 0 && !cm_bInitSpeedBlur)
+        {
+            cm_lpd3dDevice->StretchRect(pBackBuffer, NULL, pFrameSurface, NULL, D3DTEXF_NONE);
+            RenderAccumulationBlur(cm_FrameBufTargetTexture, cm_LowResFrameBufTargetTexture);
+        }
+        cm_lpd3dDevice->StretchRect(pBackBuffer, NULL, pFrameSurface, NULL, D3DTEXF_NONE);
+        Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+        Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+        RenderFrameToTexture(cm_FrameBufTargetTexture, cm_LowResFrameBufTargetTexture);
+        cm_bInitSpeedBlur = false;
+    }
+    if (nFlags & FRAMEBUFFER_OVERBRIGHTEN)
+    {
+        if (!cm_bBrightenUseGamma)
+            cm_lpd3dDevice->StretchRect(pBackBuffer, NULL, pFrameSurface, NULL, D3DTEXF_NONE);
+        RenderOverlayOverbrighten(cm_FrameBufTargetTexture);
+    }
+    if ((nFlags & FRAMEBUFFER_CONVOLUTION) && RenderSystem::r_settings.m_bBloomLighting)
+    {
+        cm_lpd3dDevice->StretchRect(pBackBuffer, NULL, pFrameSurface, NULL, D3DTEXF_NONE);
+        RenderOverlayConvolution(cm_FrameBufTargetTexture);
+    }
+    if (nFlags & FRAMEBUFFER_FORCE_DISTORTION)
+    {
+        cm_lpd3dDevice->StretchRect(pBackBuffer, NULL, pFrameSurface, NULL, D3DTEXF_NONE);
+    }
+    if (m_bDepthOfFieldEnabled && (nFlags & FRAMEBUFFER_DEPTH_OF_FIELD))
+    {
+        cm_lpd3dDevice->StretchRect(pBackBuffer, NULL, pFrameSurface, NULL, D3DTEXF_NONE);
+        RenderDepthOfField(cm_FrameBufTargetTexture, pView, pProjection);
+    }
+    if (m_bSaturationEnabled && (nFlags & FRAMEBUFFER_SATURATION))
+    {
+        cm_lpd3dDevice->StretchRect(pBackBuffer, NULL, pFrameSurface, NULL, D3DTEXF_NONE);
+        RenderSaturationAdjustment(cm_FrameBufTargetTexture);
+    }
+    if (cm_bEnableFlash && (nFlags & FRAMEBUFFER_FLASH))
+    {
+        cm_bEnableFlash = false;
+        cm_lpd3dDevice->Clear(0, NULL, D3DCLEAR_TARGET, FRAMEBUFFER_FLASH_COLOR, 0.0f, 0);
+    }
+    pFrameSurface->Release();
+    pBackBuffer->Release();
+
+    SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+    Dx9State::SetRenderState(D3DRS_COLORVERTEX, FALSE);
+    Dx9State::SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
+    Dx9State::SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
+    Dx9State::SetRenderState(D3DRS_ZENABLE, TRUE);
+    Dx9State::SetRenderState(D3DRS_LIGHTING, TRUE);
+    D3DRender::SetDepthMask(TRUE);
+    SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);
+    PopCurrentMatrix();
+    SetMatrixMode(Aurora::TRANSFORM_PROJECTION);
+    PopCurrentMatrix();
+    SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
+    PopCurrentMatrix();
+}
+
+// PC 0x005C9970
+void D3DRender::EndFrameBufferModifications()
+{
+    if (doframebuffer)
+        cm_nResetAliasingMode = 0;
+}
+
+// PC 0x005C9A60
+void D3DRender::GetStencilBits(int* pnBits)
+{
+    IDirect3DSurface9* pSurface;
+    if (FAILED(cm_lpd3dDevice->GetDepthStencilSurface(&pSurface)))
+    {
+        *pnBits = 0;
+        return;
+    }
+    D3DSURFACE_DESC desc;
+    pSurface->GetDesc(&desc);
+    if (desc.Format != D3DFMT_D24S8)
+    {
+        pSurface->Release();
+        return;
+    }
+    *pnBits = 8;
+    pSurface->Release();
+}
+
+// PC 0x005CE9F0
+void D3DRender::BindTexture(Aurora::AuroraEnableEnums nTarget, unsigned int nTexture)
+{
+    if (nTexture == 0)
+    {
+        cm_lpd3dDevice->SetTexture(cm_uiCurrentStage, 0);
+        cm_nD3DCurrentTID[cm_uiCurrentStage] = 0;
+        return;
+    }
+    cm_nCurrentProcessingTextureIndex = nTexture;
+    IDirect3DBaseTexture9* pTexture = cm_listTextureList[nTexture];
+    TextureInfo* pInfo = cm_listTextureInfo[nTexture];
+    cm_pCurrentProcessingTexture = pTexture;
+    if (pTexture == 0)
+        return;
+    Aurora::AuroraTexParamTargets nParamTarget = pInfo->m_nTarget ? Aurora::TEXPARAM_TARGET_CUBE_MAP : Aurora::TEXPARAM_TARGET_2D;
+    SetTextureParameteri(nParamTarget, Aurora::TEXPARAM_WRAP_S, pInfo->m_nWrapS);
+    SetTextureParameteri(nParamTarget, Aurora::TEXPARAM_WRAP_T, pInfo->m_nWrapT);
+    SetTextureParameteri(nParamTarget, Aurora::TEXPARAM_WRAP_R, pInfo->m_nWrapR);
+    SetTextureParameteri(nParamTarget, Aurora::TEXPARAM_MAG_FILTER, pInfo->m_nMagFilter);
+    SetTextureParameteri(nParamTarget, Aurora::TEXPARAM_MIN_FILTER, pInfo->m_nMinFilter);
+    if (pInfo->m_nMipFilter == Aurora::TEXPARAM_NEAREST)
+        Dx9State::SetSamplerState(cm_uiCurrentStage, D3DSAMP_MIPFILTER, D3DTEXF_POINT);
+    else if (pInfo->m_nMipFilter == Aurora::TEXPARAM_LINEAR)
+        Dx9State::SetSamplerState(cm_uiCurrentStage, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
+    else
+        Dx9State::SetSamplerState(cm_uiCurrentStage, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
+    cm_lpd3dDevice->SetTexture(cm_uiCurrentStage, pTexture);
+    cm_nD3DCurrentTID[cm_uiCurrentStage] = nTexture;
+    if (pInfo->m_nTarget)
+    {
+        Dx9State::SetSamplerState(cm_uiCurrentStage, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+        Dx9State::SetSamplerState(cm_uiCurrentStage, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+        Dx9State::SetSamplerState(cm_uiCurrentStage, D3DSAMP_ADDRESSW, D3DTADDRESS_CLAMP);
+    }
+}
+
+// PC 0x005C9AC0
+void D3DRender::SetTransform(Aurora::AuroraTransStates nState)
+{
+    unsigned long dwPreviousState = cm_dwCurrentTransformState;
+    cm_dwCurrentTransformState = nState;
+    switch (nState)
+    {
+    case Aurora::TRANSFORM_MODELVIEW:
+        cm_lpd3dDevice->SetTransform(D3DTS_WORLD, cm_pWorldStack->GetTop());
+        break;
+    case Aurora::TRANSFORM_PROJECTION:
+        cm_lpd3dDevice->SetTransform(D3DTS_VIEW, cm_pViewStack->GetTop());
+        break;
+    case Aurora::TRANSFORM_TEXTURE:
+    {
+        IDirect3DBaseTexture9* pTexture0 = 0;
+        IDirect3DBaseTexture9* pTexture1 = 0;
+        IDirect3DBaseTexture9* pTexture2 = 0;
+        IDirect3DBaseTexture9* pTexture3 = 0;
+        cm_lpd3dDevice->GetTexture(0, &pTexture0);
+        cm_lpd3dDevice->GetTexture(1, &pTexture1);
+        cm_lpd3dDevice->GetTexture(2, &pTexture2);
+        cm_lpd3dDevice->GetTexture(3, &pTexture3);
+        if (pTexture0)
+        {
+            cm_lpd3dDevice->SetTransform(D3DTS_TEXTURE0, cm_pTextureStack->GetTop());
+            pTexture0->Release();
+        }
+        if (pTexture1)
+        {
+            cm_lpd3dDevice->SetTransform(D3DTS_TEXTURE1, cm_pTextureStack->GetTop());
+            pTexture1->Release();
+        }
+        if (pTexture2)
+        {
+            cm_lpd3dDevice->SetTransform(D3DTS_TEXTURE2, cm_pTextureStack->GetTop());
+            pTexture2->Release();
+        }
+        if (pTexture3)
+        {
+            cm_lpd3dDevice->SetTransform(D3DTS_TEXTURE3, cm_pTextureStack->GetTop());
+            pTexture3->Release();
+        }
+        break;
+    }
+    case Aurora::TRANSFORM_PERSPECTIVE:
+        cm_lpd3dDevice->SetTransform(D3DTS_PROJECTION, cm_pProjectionStack->GetTop());
+        break;
+    }
+    cm_dwCurrentTransformState = dwPreviousState;
+}
+// PC 0x005C9CA0
+void D3DRender::SetFogMode(Aurora::AuroraFogModes nMode)
+{
+    cm_lpd3dDevice->SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_LINEAR);
+}
+// PC 0x005C9CC0
+void D3DRender::SetFogModef(Aurora::AuroraEnableEnums nMode, float fValue)
+{
+    cm_lpd3dDevice->SetRenderState(enableTranslationTable[nMode], F2DW(fValue));
+}
+// PC 0x005C9CF0
+void D3DRender::SetFogModev(Aurora::AuroraEnableEnums nMode, const Vector& vValue)
+{
+    cm_lpd3dDevice->SetRenderState(enableTranslationTable[nMode],
+                                   D3DCOLOR_ARGB(0, (int)(vValue.m_fX * 255.0f),
+                                                 (int)(vValue.m_fY * 255.0f),
+                                                 (int)(vValue.m_fZ * 255.0f)));
+}
+// PC 0x005C9DA0
+void D3DRender::SetTextureParameteri(Aurora::AuroraTexParamTargets nTarget,
+                                     Aurora::AuroraTexParamModes nMode, int nValue)
+{
+    DWORD nState;
+    switch (nValue)
+    {
+    case Aurora::TEXPARAM_CLAMP:
+    case Aurora::TEXPARAM_CLAMP_TO_EDGE:
+        nState = D3DTADDRESS_CLAMP;
+        break;
+    case Aurora::TEXPARAM_REPEAT:
+    case Aurora::TEXPARAM_NEAREST:
+        nState = D3DTADDRESS_WRAP;
+        break;
+    case Aurora::TEXPARAM_LINEAR:
+        nState = D3DTADDRESS_MIRROR;
+        break;
+    case Aurora::TEXPARAM_LINEAR_MIPMAP_LINEAR:
+        nState = D3DTEXF_LINEAR;
+        Dx9State::SetSamplerState(0, D3DSAMP_MIPFILTER, nState);
+        break;
+    case Aurora::TEXPARAM_LINEAR_MIPMAP_NEAREST:
+        nState = D3DTEXF_POINT;
+        Dx9State::SetSamplerState(0, D3DSAMP_MIPFILTER, nState);
+        break;
+    case Aurora::TEXPARAM_LINEAR_MIPMAP_NONE:
+        nState = D3DTEXF_NONE;
+        Dx9State::SetSamplerState(0, D3DSAMP_MIPFILTER, nState);
+        break;
+    default:
+        nState = 0;
+        break;
+    }
+    Dx9State::SetSamplerState(cm_uiCurrentStage, texParamTranslationTable[nMode], nState);
+}
+
 void D3DRender::SetTextureCoordGenerationState(Aurora::AuroraTexCoordMappingModes nMode)
 {
 }
-AuroraShaderObject::AuroraShaderObject()
+
+// PC 0x005C9E80
+void D3DRender::SetVertexBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount)
 {
-    m_pDeclaration = 0;
-    m_pVertexShader = 0;
+    RestoreVertexBuffer(nPool);
+    Dx9State::SetStreamSource(0, GetPool(nPool), 0, nStride);
+}
+// PC 0x005C9ED0
+void D3DRender::SetNormalBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount)
+{
+    RestoreVertexBuffer(nPool);
+    Dx9State::SetStreamSource(1, GetPool(nPool), 0, nStride);
+}
+
+// PC 0x005C8BE0
+void D3DRender::SetUpMatrixConstantsForShaders()
+{
+    D3DXMATRIX matModelView;
+    D3DXMATRIX matModelViewProjection;
+    D3DXMatrixMultiply(&matModelView, cm_pWorldStack->GetTop(), cm_pViewStack->GetTop());
+    D3DXMatrixMultiply(&matModelViewProjection, &matModelView, cm_pProjectionStack->GetTop());
+    D3DXMatrixTranspose(&matModelViewProjection, &matModelViewProjection);
+    D3DXMatrixTranspose(&matModelView, &matModelView);
+    cm_lpd3dDevice->SetVertexShaderConstantF(0, (float*)&matModelViewProjection, 4);
+    cm_lpd3dDevice->SetVertexShaderConstantF(8, (float*)&matModelView, 4);
+}
+
+// PC 0x005C9F20
+void D3DRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount)
+{
+    RestoreVertexBuffer(nPool);
+    Dx9State::SetStreamSource(cm_uiCurrentStage + 3, GetPool(nPool), 0, nStride);
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005C9F80
+void D3DRender::SwapBuffers(HDC hDC)
+{
+    HANDLE hFile = INVALID_HANDLE_VALUE;
+    cm_nLastUsedVertexBuffer = -1;
+    Dx9State::SetStreamSource(0, 0, 0, 0);
+    if (g_bDxScreenshot)
+    {
+        int nScreenShot = 1;
+        IDirect3DSurface9* pBackBuffer;
+        HRESULT hResult = cm_lpd3dDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
+        if (pBackBuffer)
+        {
+            const char* sExtension = SettingsSerializer::GetSetting("Game", "ScreenShotJpg", 1, false, true) ? ".jpg" : ".bmp";
+            D3DXIMAGE_FILEFORMAT nFormat = sExtension == ".jpg" ? D3DXIFF_JPG : D3DXIFF_BMP;
+            char szFileName[32];
+            do
+            {
+                if (hFile != INVALID_HANDLE_VALUE)
+                    CloseHandle(hFile);
+                sprintf(szFileName, "Screen%04i%s", nScreenShot, sExtension);
+                nScreenShot++;
+                hFile = CreateFile(szFileName, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0,
+                                   OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+            } while (hFile != INVALID_HANDLE_VALUE);
+            if (FAILED(D3DXSaveSurfaceToFile(szFileName, nFormat, pBackBuffer, 0, 0)))
+                RenderSystem::Log("ScreenShot: D3DXSaveSurfaceToFile() fails saving to file %s\n", szFileName);
+            else
+                RenderSystem::Log("ScreenShot: Saved to file %s\n", szFileName);
+            pBackBuffer->Release();
+        }
+        else
+        {
+            RenderSystem::Log("ScreenShot: GetBackBuffer() call failed!\n    ");
+            RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        }
+        g_bDxScreenshot = false;
+    }
+    cm_lpd3dDevice->Present(0, 0, 0, 0);
+}
+
+// PC 0x005CA110
+void D3DRender::SetMipMapLODBias(int nStage, float fBias)
+{
+    Dx9State::SetSamplerState(nStage, D3DSAMP_MIPMAPLODBIAS, *((DWORD*)&fBias));
+}
+
+// PC 0x005CA1D0
+void D3DRender::EndImmediatePrimitive(unsigned int nFlags)
+{
+    m_pImmRender->End(nFlags);
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005CA1F0
+void D3DRender::BeginScene()
+{
+    if (!bInD3dScene && cm_lpd3dDevice != 0 && RenderSystem::CheckDevice())
+    {
+        HRESULT hResult = cm_lpd3dDevice->BeginScene();
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        bInD3dScene = true;
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005CA240
+void D3DRender::EndScene(int bPresent)
+{
+    if (bInD3dScene && cm_lpd3dDevice != 0)
+    {
+        HRESULT hResult = cm_lpd3dDevice->EndScene();
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        bInD3dScene = false;
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005CA280
+void* D3DRender::BeginSoftwareSkinning()
+{
+    void* pData = 0;
+    if (lpVbSkin != 0)
+    {
+        HRESULT hResult = lpVbSkin->Lock(0, 0, &pData, D3DLOCK_DISCARD);
+        if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
+            pData = 0;
+    }
+    return pData;
+}
+
+// PC 0x005CA2D0
+void D3DRender::EndSoftwareSkinning()
+{
+    lpVbSkin->Unlock();
+    Dx9State::SetStreamSource(0, lpVbSkin, 0, 24);
+}
+
+void D3DRender::OnViewPortChanged()
+{
 }
