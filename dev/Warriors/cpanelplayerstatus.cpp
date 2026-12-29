@@ -56,6 +56,10 @@ void CPanelPlayerStatus::Draw(float fElapsed)
     }
 }
 
+void CPanelPlayerStatus::CreateBlinkingEvents(int nStatus)
+{
+}
+
 // PC 0x0057EC50
 int CPanelPlayerStatus::GetIndexOfStatus(ePlayerStatus nStatus)
 {
