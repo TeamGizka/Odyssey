@@ -17,6 +17,7 @@
 #include "CCreature.h"
 #include "ccrusteffect.h"
 #include "ccutscenemoves.h"
+#include "cgameeffect.h"
 #include "cplayercontrol.h"
 #include "cplayercreature.h"
 #include "crules.h"
@@ -1142,105 +1143,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0044B940
 CCombatStyles::CCombatStyles(CCombat* pCombat)
@@ -1256,6 +1158,10 @@ CCombatStyles::CCombatStyles(CCombat* pCombat)
     {
         m_anReserved92[i] = i;
     }
+}
+
+void CCombatStyles::DumpState()
+{
 }
 
 // PC 0x0044AE60
@@ -1535,6 +1441,96 @@ int CCombatStyles::DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation,
         {
             pMove->m_nPreviousMove = nMove;
             CheckMonitoredCombo(nMove);
+            return nMove;
+        }
+    }
+    return MOVE_NONE;
+}
+
+void CCombatStyles::ChargeChi(int nAnimation, CCreature* pCreature)
+{
+    pCreature->StartCharging();
+}
+
+int CCombatStyles::DoComboMoveLookup(unsigned long nInput, int nPreviousMove, int nCharge, int bPayCosts, int* pnAnimation, CPlayerCreature* pCreature)
+{
+    unsigned int nStyle = pCreature->GetCurrentStyle();
+    pCreature->GetCurrentStyleLevel();
+    CStyleStorage* pStorage = m_cStyleTree.GetStyleStorage(nStyle);
+    if (pStorage == NULL)
+    {
+        return MOVE_NONE;
+    }
+    for (int nMove = pStorage->GetNumMoves() - 1; nMove >= 0; nMove--)
+    {
+        unsigned long nMoveInput = pStorage->GetMove(nMove)->m_nInput;
+        unsigned long nMoveFlag = pStorage->GetMove(nMove)->m_nMoveFlag;
+        unsigned long nMovesLearned = pCreature->GetCurrentStyleDescriptor()->m_cAdvanceInfo.m_nMovesLearned;
+        int nPrevious = pStorage->GetMove(nMove)->GetPreviousMove();
+        if ((nInput & nMoveInput) == nMoveInput && nPrevious == nPreviousMove &&
+            (nMoveFlag == 0 || (nMovesLearned & nMoveFlag) == nMoveFlag))
+        {
+            *pnAnimation = pStorage->GetMove(nMove)->m_nAnimation;
+            if (pStorage->m_bUseDefault)
+            {
+                *pnAnimation += m_cStyleTree.GetSharedAnimStorage()->GetNumMoves();
+            }
+            if (bPayCosts != TRUE)
+            {
+                return nMove;
+            }
+
+            CGameEffect* pHealthEffect = NULL;
+            CGameEffect* pChiEffect = NULL;
+            CGameEffect* pDrunkEffect = NULL;
+            int nChiCost = pStorage->GetMove(nMove)->m_nChiCost;
+            int nHealthCost = pStorage->GetMove(nMove)->m_nHealthCost;
+            int nDrunkCost = pStorage->GetMove(nMove)->m_nDrunkCost;
+            if (nHealthCost > 0 && (int)g_pAppBase->GetCampaign()->GetPlayerCreature()->m_fHealth < nHealthCost)
+            {
+                continue;
+            }
+            if (nHealthCost != 0)
+            {
+                pHealthEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFYHEALTH, 0);
+                pHealthEffect->SetSubType(CGameEffect::SUBTYPE_EXTRAORDINARY);
+                pHealthEffect->SetInteger(0, -nHealthCost);
+            }
+            if (nChiCost > 0 && (int)g_pAppBase->GetCampaign()->GetPlayerCreature()->m_fChi < nChiCost)
+            {
+                delete pHealthEffect;
+                continue;
+            }
+            if (nChiCost != 0)
+            {
+                pChiEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFYCHI, 0);
+                pChiEffect->SetSubType(CGameEffect::SUBTYPE_EXTRAORDINARY);
+                pChiEffect->SetInteger(0, -nChiCost);
+            }
+            if (nDrunkCost > 0 && (int)g_pAppBase->GetCampaign()->GetPlayerCreature()->m_fChi < nDrunkCost)
+            {
+                delete pChiEffect;
+                delete pHealthEffect;
+                continue;
+            }
+            if (nChiCost != 0)
+            {
+                pDrunkEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFYDRUNK, 0);
+                pDrunkEffect->SetSubType(CGameEffect::SUBTYPE_EXTRAORDINARY);
+                pDrunkEffect->SetInteger(0, -nDrunkCost);
+            }
+            if (pChiEffect != NULL)
+            {
+                g_pAppBase->GetCampaign()->GetPlayerCreature()->ApplyEffect(pChiEffect, FALSE, FALSE);
+            }
+            if (pHealthEffect != NULL)
+            {
+                g_pAppBase->GetCampaign()->GetPlayerCreature()->ApplyEffect(pHealthEffect, FALSE, FALSE);
+            }
+            if (pDrunkEffect != NULL)
+            {
+                g_pAppBase->GetCampaign()->GetPlayerCreature()->ApplyEffect(pDrunkEffect, FALSE, FALSE);
+            }
             return nMove;
         }
     }
@@ -1858,6 +1854,10 @@ void CCombatStyles::UpdateCombo(int nButton)
     }
 }
 
+void CCombatStyles::PrintLastFiveMoves()
+{
+}
+
 // PC 0x0044B660
 void CCombatStyles::ActivateBlocking(int nAnimation, CCreature* pCreature)
 {
@@ -1897,6 +1897,11 @@ void CCombatStyles::DeactivateBlocking(int nAnimation, CCreature* pCreature, int
         pCreature->GetCombatAnimation()->PlayReadyAnimation(-1.0f);
     }
     pCreature->EndBlockEffects(TRUE);
+}
+
+void CCombatStyles::StopChargingChi(int nAnimation, CCreature* pCreature)
+{
+    pCreature->StopCharging();
 }
 
 // PC 0x0044C0D0
@@ -2001,6 +2006,11 @@ void CCombatStyles::CheckMonitoredCombo(int nMove)
         break;
     }
     FireMonitoredButtonEvent(COMBAT_EVENT_WRONG_BUTTON);
+}
+
+BOOL CCombatStyles::DoPreBoundMove()
+{
+    return FALSE;
 }
 
 // PC 0x0044B7E0
