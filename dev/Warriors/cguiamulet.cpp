@@ -39,18 +39,15 @@
 
 // The places of the amulet, of its slots and of the backpack in each mode
 static int s_anAmuletExtent[4] = { 60, 108, 217, 269 };
-static int s_anSlotExtents[9][4] =
-{
-    { 160, 210, 20, 20 },
-    { 120, 125, 20, 20 },
-    { 60, 108, 20, 20 },
-    { 60, 108, 20, 20 },
-    { 60, 108, 20, 20 },
-    { 60, 108, 20, 20 },
-    { 60, 108, 20, 20 },
-    { 60, 108, 20, 20 },
-    { 60, 108, 20, 20 }
-};
+static int s_anSlot1Extent[4] = { 160, 210, 20, 20 };
+static int s_anSlot2Extent[4] = { 120, 125, 20, 20 };
+static int s_anSlot3Extent[4] = { 60, 108, 20, 20 };
+static int s_anSlot4Extent[4] = { 60, 108, 20, 20 };
+static int s_anSlot5Extent[4] = { 60, 108, 20, 20 };
+static int s_anSlot6Extent[4] = { 60, 108, 20, 20 };
+static int s_anSlot7Extent[4] = { 60, 108, 20, 20 };
+static int s_anSlot8Extent[4] = { 60, 108, 20, 20 };
+static int s_anSlot9Extent[4] = { 60, 108, 20, 20 };
 static int s_anBackpackExtents[CPanelAmulet::NUM_MODES][4] =
 {
     { -277, 108, 277, 269 },
