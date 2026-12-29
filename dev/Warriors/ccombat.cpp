@@ -1098,6 +1098,38 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
     return nBest;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+void CCombat::LoadYootles(int nYootles)
+{
+    if (nYootles == 1)
+    {
+        EXOWARNING(FALSE, "Loading Yootles! They're loading! Yootle!");
+    }
+}
+
 // PC 0x004351B0
 unsigned short CCombat::GetCombatState()
 {
