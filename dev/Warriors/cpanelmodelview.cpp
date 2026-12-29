@@ -576,6 +576,18 @@ void CPanelModelView::ShowDisable(BOOL bShow)
     m_lblDisableText.m_bEnabled = bShow;
 }
 
+void CPanelModelView::LoadModelFromAppearance(int nAppearance)
+{
+    if (nAppearance >= 0)
+    {
+        C2DA* pAppearance = g_pRules->Get2DArrays()->Get2DA(TWODA_APPEARANCE);
+        if (pAppearance != NULL)
+        {
+            int nNumRows = pAppearance->GetNumRows();
+        }
+    }
+}
+
 // PC 0x0056E280
 int CPanelModelView::FindParent(CGuiPanel* pPanel)
 {
