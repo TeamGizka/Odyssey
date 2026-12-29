@@ -96,7 +96,8 @@ public:
         m_nFadeEndTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
         m_nLastInputTime = m_nFadeEndTime;
     }
-    void ResetIdleTime() { m_nFadeEndTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer(); }
+    void ResetIdleTime() { SetFadeEndTime(g_pExoBase->GetExoTimers()->GetHighResolutionTimer()); }
+    void SetFadeEndTime(unsigned __int64 nTime) { m_nFadeEndTime = nTime; }
     void DeactivateAttractMode();
     void SetInputClass(int nInputClass);
     void SetEventDescriptions();

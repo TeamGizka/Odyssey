@@ -743,6 +743,46 @@ CExoMoviePlayer::CExoMoviePlayer()
     m_nSubtitle = 0;
 }
 
+// PC 0x00680150
+CExoMoviePlayer::~CExoMoviePlayer()
+{
+    ShutDown();
+}
+
+// PC 0x0067F280
+void CExoMoviePlayer::ShutDown()
+{
+    Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
+    Dx9State::SetRenderState(D3DRS_ZENABLE, TRUE);
+    m_nReserved44 = 0;
+    RemoveInputClass();
+}
+
+void CExoMoviePlayer::Init()
+{
+    m_nReserved44 = (int)D3DRender::cm_lpd3dDevice;
+    if (m_pInputType == NULL)
+        m_pInputType = new CInputTypeManager(INPUT_TYPE_MOVIE);
+    m_nReserved52 = 0;
+    m_afReserved56[0] = 0.0f;
+    m_afReserved56[1] = 0.0f;
+    m_fFrameTime = 0.0f;
+    m_bPlaying = FALSE;
+}
+
+void CExoMoviePlayer::StartBlockingMovie(const CResRef& cMovie)
+{
+    PlayBink(cMovie);
+}
+
+// PC 0x006801B0
+int CExoMoviePlayer::StartMovie(const CResRef& cMovie)
+{
+    if (SettingsSerializer::GetSetting("Render", "NoMovies", 0, false, true))
+        return -1;
+    return PlayBink(cMovie);
+}
+
 // PC 0x0067E590
 BOOL CExoMoviePlayer::CheckRenderSubtitle(int nFrame)
 {
@@ -772,29 +812,6 @@ int CExoMoviePlayer::MapBinkError()
     else if (sError == "Not a Bink file.")
         nResult = MOVIE_ERROR_NOT_BINK;
     return nResult;
-}
-
-// PC 0x00680150
-CExoMoviePlayer::~CExoMoviePlayer()
-{
-    ShutDown();
-}
-
-void CExoMoviePlayer::Init()
-{
-    m_nReserved44 = (int)D3DRender::cm_lpd3dDevice;
-    if (m_pInputType == NULL)
-        m_pInputType = new CInputTypeManager(INPUT_TYPE_MOVIE);
-    m_nReserved52 = 0;
-    m_afReserved56[0] = 0.0f;
-    m_afReserved56[1] = 0.0f;
-    m_fFrameTime = 0.0f;
-    m_bPlaying = FALSE;
-}
-
-void CExoMoviePlayer::StartBlockingMovie(const CResRef& cMovie)
-{
-    PlayBink(cMovie);
 }
 
 // PC 0x0067F320
@@ -962,14 +979,6 @@ BOOL CExoMoviePlayer::AdvanceFrame()
     return FALSE;
 }
 
-// PC 0x006801B0
-int CExoMoviePlayer::StartMovie(const CResRef& cMovie)
-{
-    if (SettingsSerializer::GetSetting("Render", "NoMovies", 0, false, true))
-        return -1;
-    return PlayBink(cMovie);
-}
-
 // PC 0x0067F0E0
 BOOL CExoMoviePlayer::RenderFrame(BOOL bLoop, int nLeft, int nTop, int nFrameWidth, int nFrameHeight)
 {
@@ -993,15 +1002,6 @@ void CExoMoviePlayer::RemoveInputClass()
 {
     delete m_pInputType;
     m_pInputType = NULL;
-}
-
-// PC 0x0067F280
-void CExoMoviePlayer::ShutDown()
-{
-    Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
-    Dx9State::SetRenderState(D3DRS_ZENABLE, TRUE);
-    m_nReserved44 = 0;
-    RemoveInputClass();
 }
 
 // PC 0x0067E710
