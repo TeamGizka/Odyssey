@@ -78,6 +78,20 @@ CSoundSet::~CSoundSet()
     }
 }
 
+void CSoundSet::DecrementRefCount()
+{
+    if (m_nReferences != 0)
+    {
+        m_nReferences--;
+        m_nLastUsed = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+    }
+}
+
+BOOL CSoundSet::DelayShutdownTimeExpired()
+{
+    return g_pExoBase->GetExoTimers()->GetHighResolutionTimer() - m_nLastUsed >= SOUNDSET_UNUSED_TIME;
+}
+
 // PC 0x00678620
 void CExoSound::AcquireSoundSet(const CExoString& sSoundSet, CSoundSet** ppSoundSet)
 {
