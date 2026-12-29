@@ -36,12 +36,7 @@ public:
         m_bHit = FALSE;
     }
 
-    // PC 0x004F5500
-    virtual ~CProjectileBehavior()
-    {
-        delete m_pNext;
-        m_pNext = NULL;
-    }
+    virtual ~CProjectileBehavior();
     virtual BOOL Update(float fFrameTime) = 0;
     virtual void SetCurrentPosition(const Vector& vPosition) { m_vPosition = vPosition; }  // PC 0x004F5450
     virtual const Vector& GetImpactPoint() { return m_vPosition; }
@@ -62,21 +57,9 @@ public:
 class CProjectileBehaviorBolt : public CProjectileBehavior
 {
 public:
-    // PC 0x004F5520
-    CProjectileBehaviorBolt() : m_vDirection(0.0f, 0.0f, 0.0f), m_vImpactPoint(0.0f, 0.0f, 0.0f)
-    {
-        m_fDistance = 0.0f;
-        m_pProjectile = NULL;
-        m_pCollisionTree = NULL;
-    }
+    CProjectileBehaviorBolt();
 
-    // PC 0x004F55A0
-    virtual ~CProjectileBehaviorBolt()
-    {
-        m_pProjectile = NULL;
-        delete m_pCollisionTree;
-        m_pCollisionTree = NULL;
-    }
+    virtual ~CProjectileBehaviorBolt();
     virtual BOOL Update(float fFrameTime);
     virtual const Vector& GetImpactPoint() { return m_vImpactPoint; }
     virtual const CObjectId& GetImpactTarget() { return m_oidImpactTarget; }
@@ -105,7 +88,7 @@ public:
 class CProjectileBehaviorHoming : public CProjectileBehavior
 {
 public:
-    CProjectileBehaviorHoming() { m_fImpactDistance = 0.5f; }
+    CProjectileBehaviorHoming();
 
     virtual ~CProjectileBehaviorHoming() {}
     virtual BOOL Update(float fFrameTime);
@@ -185,8 +168,7 @@ public:
     CProjectileBehavior* GetCurrentBehavior();
     float GetTimeFactor() { return m_fTimeFactor; }
     int GetBehavior() { return m_nBehavior; }
-    // PC 0x004F6A10
-    void AddBehavior(CProjectileBehavior* pBehavior) { m_lstBehaviors.Add(pBehavior); }
+    void AddBehavior(CProjectileBehavior* pBehavior);
     BOOL ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, const CObjectId& oidTarget, float fStartSpeed, float fEndSpeed);
     int ResolveBehaviorsNonCreatureOwner(int nBehavior, const CObjectId& oidOwner, Vector vStart, const CObjectId& oidTarget, float fStartSpeed, float fEndSpeed);
     void SetPosition(const Vector&);

@@ -98,6 +98,19 @@ float CRumbleMotorData::GetMagnitude(float fTime, BOOL bLooping)
            (m_pMagnitudes[m_nCurrentSample + 1] - m_pMagnitudes[m_nCurrentSample]) + m_pMagnitudes[m_nCurrentSample];
 }
 
+// PC 0x00510B40
+CRumblePattern::CRumblePattern()
+{
+    m_bLooping = FALSE;
+}
+
+// PC 0x00510B70
+CRumblePattern::~CRumblePattern()
+{
+    m_cLeftMotor.SetNumSamplePoints(0);
+    m_cRightMotor.SetNumSamplePoints(0);
+}
+
 // PC 0x00510C10
 void CRumblePattern::LoadPattern(int nRow, C2DA* p2DA)
 {

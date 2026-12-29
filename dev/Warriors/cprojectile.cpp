@@ -459,12 +459,6 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
 //
 //
 //
-//
-//
-//
-//
-//
-//
 
 // PC 0x004F67F0
 CProjectile::CProjectile()
@@ -990,6 +984,12 @@ int CProjectile::ResolveBehaviorsNonCreatureOwner(int nBehavior, const CObjectId
     return TRUE;
 }
 
+// PC 0x004F6A10
+void CProjectile::AddBehavior(CProjectileBehavior* pBehavior)
+{
+    m_lstBehaviors.Add(pBehavior);
+}
+
 // PC 0x004F5EB0
 void CProjectile::Activate()
 {
@@ -1239,6 +1239,36 @@ float CProjectileBehavior::GetCurrentSpeed(float fFrameTime)
         return fSpeed * pOwner->GetTimeFactor() * fFrameTime;
     }
     return g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetEnvironmentSpeed() * fSpeed * fFrameTime;
+}
+
+// PC 0x004F5500
+CProjectileBehavior::~CProjectileBehavior()
+{
+    delete m_pNext;
+    m_pNext = NULL;
+}
+
+// PC 0x004F5520
+CProjectileBehaviorBolt::CProjectileBehaviorBolt()
+    : m_vDirection(0.0f, 0.0f, 0.0f), m_vImpactPoint(0.0f, 0.0f, 0.0f)
+{
+    m_fDistance = 0.0f;
+    m_pProjectile = NULL;
+    m_pCollisionTree = NULL;
+}
+
+// PC 0x004F55A0
+CProjectileBehaviorBolt::~CProjectileBehaviorBolt()
+{
+    m_pProjectile = NULL;
+    delete m_pCollisionTree;
+    m_pCollisionTree = NULL;
+}
+
+// PC 0x004F5610
+CProjectileBehaviorHoming::CProjectileBehaviorHoming()
+{
+    m_fImpactDistance = 0.5f;
 }
 
 // PC 0x004F9240

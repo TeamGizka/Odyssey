@@ -60,12 +60,8 @@ public:
 class CRumblePattern
 {
 public:
-    CRumblePattern() { m_bLooping = FALSE; }
-    ~CRumblePattern()
-    {
-        m_cLeftMotor.SetNumSamplePoints(0);
-        m_cRightMotor.SetNumSamplePoints(0);
-    }
+    CRumblePattern();
+    ~CRumblePattern();
 
     void LoadPattern(int nRow, C2DA* p2DA);
     BOOL GetMagnitudes(float fTime, float& fLeft, float& fRight);
