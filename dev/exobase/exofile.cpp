@@ -106,73 +106,6 @@ public:
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // Debug output of the file layer; empty in the release build.
 static void ExoFilePrint(const char* szFormat, ...)
@@ -250,6 +183,73 @@ void CExoAliasList::Add(const CExoString& sAlias, const CExoString& sPath)
     if (pNext != NULL)
     {
         pNext->m_pPrev = pAlias;
+    }
+}
+
+void CExoAliasList::Clear()
+{
+    CExoAlias* pAlias = m_pAliases;
+    while (pAlias != NULL)
+    {
+        CExoAlias* pNext = pAlias->m_pNext;
+        delete pAlias;
+        m_pAliases = NULL;
+        pAlias = pNext;
+    }
+}
+
+void CExoAliasList::Delete(const CExoString& sAlias)
+{
+    if (sAlias == "")
+    {
+        return;
+    }
+
+    CExoString sUpperAlias = sAlias.UpperCase();
+    CExoAlias* pAlias = m_pAliases;
+    CExoAlias* pNext = pAlias->m_pNext;
+    CExoAlias* pPrev = NULL;
+
+    BOOL bFound = FALSE;
+    while (pAlias != NULL && !bFound)
+    {
+        if (pAlias->m_sAlias == sUpperAlias)
+        {
+            bFound = TRUE;
+        }
+        else
+        {
+            pPrev = pAlias;
+            pAlias = pAlias->m_pNext;
+            if (pAlias != NULL)
+            {
+                pNext = pAlias->m_pNext;
+            }
+            else
+            {
+                pNext = NULL;
+            }
+        }
+    }
+
+    if (bFound)
+    {
+        if (m_pAliases == pAlias)
+        {
+            m_pAliases = pAlias->m_pNext;
+        }
+
+        if (pPrev != NULL)
+        {
+            pPrev->m_pNext = pNext;
+        }
+
+        if (pNext != NULL)
+        {
+            pNext->m_pPrev = pPrev;
+        }
+
+        delete pAlias;
     }
 }
 
