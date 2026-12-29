@@ -2,6 +2,7 @@
 #define RENDERSYSTEM_H
 
 #include "RenderDevice.h"
+#include "Lti/RenderSettings.h"
 
 extern bool g_bDeviceResetting;
 extern int enableshadowblur;
@@ -12,33 +13,6 @@ extern int enableshadowblur;
 #define DEFAULT_WIDTH           640
 #define DEFAULT_HEIGHT          480
 #define DEFAULT_REFRESH_RATE    60
-
-// The device settings the render paths read.
-struct RenderSettings
-{
-    RenderSettings();
-    ~RenderSettings();
-
-    void Load();
-    void Save();
-    static D3DFORMAT d3dDispFmt[2];
-
-    UINT m_nAdapter;
-    UINT m_nWidth;
-    UINT m_nHeight;
-    int m_nDisplayFormat;
-    int m_nRefreshRate;
-    bool m_bWindowed;
-    bool m_bShowFPS;
-    bool m_bSoftwareSkinning;
-    bool m_bSoftShadows;
-    bool m_bWidescreen;
-    UINT m_nAntiAliasing;
-    bool m_bBloomLighting;
-    bool m_bFrameBufferEffects;
-    bool m_bMotionTrails;
-    bool m_bAllowAtiAntiAliasing;
-};
 
 class RenderSystem
 {
