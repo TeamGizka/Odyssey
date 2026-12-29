@@ -133,10 +133,7 @@ class MdlNodeTriMesh;
 class VertexProgramManager
 {
 public:
-    VertexProgramManager()
-    {
-        m_bInitialized = false;
-    }
+    VertexProgramManager();
     ~VertexProgramManager();
 
     VertexProgram* GetFixedFunctionShader(unsigned int nFlags, bool bAllowLit);

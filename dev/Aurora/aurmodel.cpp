@@ -263,9 +263,16 @@ char* message(char* sCommand)
 // PC 0x005B36D0
 void MaxTreeDestructor(void* pTree)
 {
-    MdlNode* pRootNode = ((MaxTree*)pTree)->m_pRootNode;
-    if (pRootNode != NULL)
-        pRootNode->DestructorDispatch();
+    ((MaxTree*)pTree)->InternalDestructor();
+}
+
+// Dead code: not in the PC executable
+void MaxTree::InternalDestructor()
+{
+    if (m_pRootNode != NULL)
+    {
+        m_pRootNode->DestructorDispatch();
+    }
 }
 
 void MaxTreeParseField(void* pTree, char* szField);

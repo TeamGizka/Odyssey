@@ -5386,6 +5386,12 @@ float Scene::GetObjectScale(CAurObject* pObject)
     return ((Gob*)pObject)->m_fScale;
 }
 
+RenderOptions::RenderOptions()
+{
+    m_pScene = 0;
+    m_bBrightenEnabled = false;
+}
+
 // PC 0x005E7FA0
 RenderOptions::~RenderOptions()
 {

@@ -188,11 +188,7 @@ public:
 class RenderOptions : public CAurRenderOptions
 {
 public:
-    RenderOptions()
-    {
-        m_pScene = 0;
-        m_bBrightenEnabled = false;
-    }
+    RenderOptions();
     virtual ~RenderOptions();
     virtual void SetBrightenEnabled(bool bEnabled) { m_bBrightenEnabled = bEnabled; }  // PC 0x005E7F80
     virtual bool GetBrightenEnabled() { return m_bBrightenEnabled; }  // PC 0x005E7F90

@@ -2560,13 +2560,19 @@ VertexProgram::VertexProgram(char* sProgram, D3DVERTEXELEMENT9* pDeclaration, co
     m_sProgram = sProgram;
     m_nProgram = 0;
     m_pDeclaration = pDeclaration;
-    m_nNumLights = 3;
+    FindNumberOfAllowedLights(bFixedFunction);
     m_bLoaded = false;
     m_bLighting = bLighting;
     m_bWorldSpaceLights = bWorldSpaceLights;
     m_bFixedFunction = bFixedFunction;
     strncpy(m_sName, sName, sizeof(m_sName));
     m_sName[sizeof(m_sName) - 1] = 0;
+}
+
+// Dead code: not in the PC executable
+void VertexProgram::FindNumberOfAllowedLights(bool bFixedFunction)
+{
+    m_nNumLights = 3;
 }
 
 // PC 0x0063E470
@@ -2661,6 +2667,11 @@ void VertexProgram::Enable()
         }
         D3DRender::BindVertexProgram(m_nProgram);
     }
+}
+
+VertexProgramManager::VertexProgramManager()
+{
+    m_bInitialized = false;
 }
 
 void VertexProgram::DestroyDeviceShader()
