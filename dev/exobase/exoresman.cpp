@@ -1251,6 +1251,11 @@ BOOL CRes::Request()
     }
     return g_pExoResMan->Request(this);
 }
+//
+//
+//
+//
+//
 
 void CRes::SetID(unsigned int nResId)
 {
@@ -1407,11 +1412,6 @@ BOOL CExoResMan::UpdateFixedKeyTableFile(const CExoString& sFileName)
     return UpdateKeyTable(sFileName, TABLE_KEY);
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
@@ -4779,6 +4779,21 @@ BOOL CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
 
     return FALSE;
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 BOOL CExoResMan::SetTotalResourceMemory(unsigned long nMemory)
 {
@@ -4787,6 +4802,9 @@ BOOL CExoResMan::SetTotalResourceMemory(unsigned long nMemory)
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResMan::SetTotalResourceMemory(): Not enough physical memory.");
         return FALSE;
     }
+//
+//
+//
 
     if (m_nMemoryLimit > nMemory)
     {
@@ -4812,6 +4830,36 @@ void CExoResMan::SuspendServicing()
 {
     m_bUpdateDisabled = TRUE;
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 void CExoResMan::Update(unsigned int nTime)
 {
@@ -4860,6 +4908,11 @@ void CExoResMan::Update(unsigned int nTime)
 
         if (m_pCurrentAsyncFile->ReadAsyncComplete(FALSE))
         {
+//
+//
+//
+//
+//
             if (m_pCurrentAsyncFile->ReadAsyncBytesRead() != m_pCurrentAsyncRes->m_nSize)
             {
                 g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResMan::Update(): Failed to read in entire resource.");
@@ -4908,6 +4961,13 @@ void CExoResMan::Update(unsigned int nTime)
         pTable->m_pExoPackedFile[(m_pCurrentAsyncRes->m_nResId >> 20) & 0x3FF]->DeleteRefCount();
         break;
     }
+//
+//
+//
+//
+//
+//
+//
 
     if (m_pCurrentAsyncRes->m_pResource != NULL)
     {
@@ -4932,6 +4992,8 @@ void CExoResMan::Update(unsigned int nTime)
         }
 
         m_pCurrentAsyncRes = (CRes*)m_lstRequests.GetHead();
+//
+//
 
         if (m_pCurrentAsyncRes == NULL)
         {
@@ -4941,6 +5003,9 @@ void CExoResMan::Update(unsigned int nTime)
     }
     else
     {
+//
+//
+//
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
     }
 
@@ -4960,6 +5025,7 @@ void CExoResMan::Update(unsigned int nTime)
         break;
     }
 
+//
     if (bStarted)
     {
         m_pCurrentAsyncRes->m_nFlags |= 0x10;
@@ -4971,72 +5037,6 @@ void CExoResMan::Update(unsigned int nTime)
 }
 
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
