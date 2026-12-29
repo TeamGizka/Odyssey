@@ -480,9 +480,9 @@ void CGameObject_Effects::UpdateEffectList(unsigned long nCalendarDay, unsigned 
         }
         else if (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT || pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT2)
         {
-            if (UpdateHeartbeatEffect(pEffect) && g_pAppBase->GetAIMaster()->OnEffectPulsed(GetParent(), pEffect) == CEffectListHandler::DELETE_EFFECT)
+            if (UpdateHeartbeatEffect(pEffect))
             {
-                RemoveEffect(pEffect);
+                PulseHeartbeatEffect(pEffect);
             }
         }
     }
