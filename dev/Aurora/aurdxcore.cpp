@@ -8148,6 +8148,21 @@ void D3DRender::FixDrawableSquare(unsigned long nPool, CAurTexture* pTexture)
 
 void D3DRender::RenderDrawableSquares()
 {
+    cm_lpd3dDevice->SetRenderState(D3DRS_ZENABLE, FALSE);
+    cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE]->Enable();
+    for (int nStage = 0; nStage < 4; nStage++)
+    {
+        cm_lpd3dDevice->SetTexture(nStage, NULL);
+        cm_nD3DCurrentTID[nStage] = 0;
+    }
+    SetUpMatrixConstantsForShaders();
+
+    for (int i = 0; i < cm_listSquaresToRender.m_nCount; i++)
+    {
+        RenderSquares(cm_listSquaresToRender[i]);
+    }
+
+    cm_lpd3dDevice->SetRenderState(D3DRS_ZENABLE, TRUE);
 }
 
 AuroraShaderObject::AuroraShaderObject()
@@ -8275,21 +8290,6 @@ void D3DRender::ConvertHeightFieldAndLoadNormalMapTexture(unsigned char* pHeight
     delete[] pNormalMap;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

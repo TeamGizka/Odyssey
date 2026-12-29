@@ -14,6 +14,8 @@
 #include "crules.h"
 #include "exo2da.h"
 #include "../Aurora/cdgeometry.h"
+//
+//
 
 // PC 0x0042FBE0
 CCollisionMesh::CCollisionMesh(unsigned short nTextResType, unsigned short nBinaryResType)
@@ -114,7 +116,66 @@ int CCollisionMesh::GetMeshRadius(float& fRadius)
 
 BOOL CCollisionMesh::GetMeshOutline(Vector& vFirst, Vector& vSecond, Vector& vThird, Vector& vFourth)
 {
-    return TRUE;
+    if (GetNumVertices() == 0)
+    {
+        return FALSE;
+    }
+    BOOL bFirst = FALSE;
+    Vector vMin;
+    Vector vMax;
+    for (int i = 0; i < GetNumVertices(); i++)
+    {
+        Vector vVertex;
+        GetVertexLocal(i, &vVertex);
+        if (!bFirst)
+        {
+            vMax = vVertex;
+            vMin = vVertex;
+            bFirst = TRUE;
+        }
+        else
+        {
+            if (vVertex.m_fX > vMax.m_fX)
+            {
+                vMax.m_fX = vVertex.m_fX;
+            }
+            if (vVertex.m_fX < vMin.m_fX)
+            {
+                vMin.m_fX = vVertex.m_fX;
+            }
+            if (vVertex.m_fY > vMax.m_fY)
+            {
+                vMax.m_fY = vVertex.m_fY;
+            }
+            if (vVertex.m_fY < vMin.m_fY)
+            {
+                vMin.m_fY = vVertex.m_fY;
+            }
+            if (vVertex.m_fZ > vMax.m_fZ)
+            {
+                vMax.m_fZ = vVertex.m_fZ;
+            }
+            if (vVertex.m_fZ < vMin.m_fZ)
+            {
+                vMin.m_fZ = vVertex.m_fZ;
+            }
+        }
+    }
+    vFirst = vMin;
+    vFirst.m_fY = vMax.m_fY;
+    vFirst.m_fZ = vMin.m_fZ;
+    vSecond = vMin;
+    vSecond.m_fZ = vMin.m_fZ;
+    vThird = vMax;
+    vThird.m_fY = vMin.m_fY;
+    vThird.m_fZ = vMin.m_fZ;
+    vFourth = vMax;
+    vFourth.m_fZ = vMin.m_fZ;
+    vFirst = LocalToWorld(vFirst);
+    vSecond = LocalToWorld(vSecond);
+    vThird = LocalToWorld(vThird);
+    vFourth = LocalToWorld(vFourth);
+    return bFirst;
 }
 
 // PC 0x00431540
@@ -1130,6 +1191,32 @@ Vector CCollisionMesh::NormalLocalToWorld(const Vector& vNormal)
 
 void CCollisionMesh::RenderMesh(int nFlag, unsigned long nColor, unsigned long nMask)
 {
+    GetWalkableMaterialMask();
+    for (int nFace = 0; nFace < GetNumTriangles(); nFace++)
+    {
+        int nFirst;
+        int nSecond;
+        int nThird;
+        GetTriangleVertices(nFace, &nFirst, &nSecond, &nThird);
+        if (nFirst != -1 && nSecond != -1 && nThird != -1)
+        {
+            Vector vFirst;
+            Vector vSecond;
+            Vector vThird;
+            if (nFirst < GetNumVertices())
+            {
+                GetVertex(nFirst, &vFirst);
+            }
+            if (nSecond < GetNumVertices())
+            {
+                GetVertex(nSecond, &vSecond);
+            }
+            if (nThird < GetNumVertices())
+            {
+                GetVertex(nThird, &vThird);
+            }
+        }
+    }
 }
 
 int CCollisionMesh::ConvertPlaceable(const CResRef& cPlaceable, const CExoString& sDirectory)
@@ -1155,6 +1242,38 @@ BOOL CCollisionMesh::ConvertRooms(const CResRef& cLayout, const CExoString& sDir
 {
     return FALSE;
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x004313A0
 CResRef CCollisionMesh::GetTriangleFootstepVisualEffect(int nTriangle)
@@ -1181,125 +1300,6 @@ inline int CCollisionMesh::GetNumTriangles()
     return 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
