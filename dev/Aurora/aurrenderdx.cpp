@@ -150,12 +150,6 @@ inline void D3DRender::SetVertexShaderConstant(unsigned int nRegister, float fX,
     cm_lpd3dDevice->SetVertexShaderConstantF(nRegister, afConstant, 1);
 }
 //
-// PC 0x005E5270
-inline void D3DRender::SetPixelShaderConstant(unsigned int nRegister, const float* pfConstant, unsigned int nCount)
-{
-    cm_lpd3dDevice->SetPixelShaderConstantF(nRegister, pfConstant, nCount);
-}
-//
 //
 //
 //
@@ -170,6 +164,12 @@ inline void D3DRender::SetFrontFace(int nWinding)
 inline void D3DRender::SetStencilMask(unsigned int nMask)
 {
     SetRenderState(D3DRS_STENCILWRITEMASK, nMask);
+}
+//
+// PC 0x005E5270
+inline void D3DRender::SetPixelShaderConstant(unsigned int nRegister, const float* pfConstant, unsigned int nCount)
+{
+    cm_lpd3dDevice->SetPixelShaderConstantF(nRegister, pfConstant, nCount);
 }
 
 // PC 0x005DF060

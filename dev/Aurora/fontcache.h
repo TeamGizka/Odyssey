@@ -130,24 +130,9 @@ public:
     void MoveNodeToBack(ListNode*);
     CList();
 
-    ~CList()
-    {
-        Clear();
-    }
+    ~CList();
 
-    // PC 0x00642A00
-    void Clear()
-    {
-        ListNode* pNode = m_pHead;
-        while (pNode != NULL)
-        {
-            ListNode* pDelete = pNode;
-            pNode = pNode->m_pNext;
-            free(pDelete);
-        }
-        m_pHead = NULL;
-        m_pTail = NULL;
-    }
+    void Clear();
 
     // PC 0x00642A40
     void MoveNodeToFront(ListNode* pNode);
@@ -160,26 +145,9 @@ class CMetaFont
 {
 public:
     CMetaFont(unsigned char nID, unsigned char nFontID, unsigned char nEaFontID, unsigned char nFlags, float fScale, float fEaScale);
-    CMetaFont(const CMetaFont& cMetaFont)
-    {
-        m_nFlags = cMetaFont.m_nFlags;
-        m_nEaFontID = cMetaFont.m_nEaFontID;
-        m_nFontID = cMetaFont.m_nFontID;
-        m_nID = cMetaFont.m_nID;
-        m_fScale = cMetaFont.m_fScale;
-        m_fEaScale = cMetaFont.m_fEaScale;
-    }
+    CMetaFont(const CMetaFont& cMetaFont);
     ~CMetaFont();
-    CMetaFont& operator=(const CMetaFont& cMetaFont)
-    {
-        m_nID = cMetaFont.m_nID;
-        m_nFontID = cMetaFont.m_nFontID;
-        m_nEaFontID = cMetaFont.m_nEaFontID;
-        m_nFlags = cMetaFont.m_nFlags;
-        m_fScale = cMetaFont.m_fScale;
-        m_fEaScale = cMetaFont.m_fEaScale;
-        return *this;
-    }
+    CMetaFont& operator=(const CMetaFont& cMetaFont);
 
     int IsEaChar(wchar_t wChar) const;
     unsigned char GetFontID(wchar_t wChar) const;
@@ -210,32 +178,8 @@ struct CompareBytes
     }
 };
 
-class MetaFontMap : public Game_Object, public std::map<unsigned char, CMetaFont, CompareBytes, Game_Allocator<std::pair<const unsigned char, CMetaFont> > >
-{
-};
-
 class RegisteredFontMap : public Game_Object, public std::map<int, FontInfo, std::less<int>, Game_Allocator<std::pair<const int, FontInfo> > >
 {
-};
-
-class MetaFontCollection
-{
-public:
-    static int Init(char* sFileName, int nMetaFontID);
-    static int Close();
-    static unsigned char RegisterFont(char* sFontInfoFile, char* sBitmapFile, unsigned char nHeight);
-    static void UnRegisterFont(unsigned char nFontID);
-    static FontInfo* GetFontInfo(unsigned char nFontID);
-    static CMetaFont* GetMetaFont(unsigned char nMetaFontID);
-    int GetFontHeight(const CharPair&);
-
-    static char* GetFontInfoLocation(const CharPair& cPair);
-
-    static char* GetFontBitmapLocation(const CharPair& cPair);
-
-    static MetaFontMap* ms_pmapMetaFont;
-    static RegisteredFontMap* ms_pmapRegisteredFonts;
-    static int ms_iFontRegistered;
 };
 
 typedef stdext::hash_map<CharPair, CharInfo, CompareCharPair, Game_Allocator<std::pair<const CharPair, CharInfo> > > CharInfoMap;
@@ -280,21 +224,7 @@ public:
 class Callback
 {
 public:
-    void DoCallBack()
-    {
-        if (m_nState == 1)
-        {
-            CallbackBitmap();
-        }
-        else if (CallbackFontInfo() == 1)
-        {
-            m_nState = 1;
-        }
-        else
-        {
-            free(this);
-        }
-    }
+    void DoCallBack();
 
     void CallbackBitmap();
     int CallbackFontInfo();
@@ -309,6 +239,30 @@ public:
     CFontCache* m_pFontCache;
     int m_nState;
     unsigned char m_nChannel;
+};
+
+class MetaFontMap : public Game_Object, public std::map<unsigned char, CMetaFont, CompareBytes, Game_Allocator<std::pair<const unsigned char, CMetaFont> > >
+{
+};
+
+class MetaFontCollection
+{
+public:
+    static int Init(char* sFileName, int nMetaFontID);
+    static int Close();
+    static unsigned char RegisterFont(char* sFontInfoFile, char* sBitmapFile, unsigned char nHeight);
+    static void UnRegisterFont(unsigned char nFontID);
+    static FontInfo* GetFontInfo(unsigned char nFontID);
+    static CMetaFont* GetMetaFont(unsigned char nMetaFontID);
+    int GetFontHeight(const CharPair&);
+
+    static char* GetFontInfoLocation(const CharPair& cPair);
+
+    static char* GetFontBitmapLocation(const CharPair& cPair);
+
+    static MetaFontMap* ms_pmapMetaFont;
+    static RegisteredFontMap* ms_pmapRegisteredFonts;
+    static int ms_iFontRegistered;
 };
 
 struct Resource
@@ -353,7 +307,7 @@ public:
     static void ResourceQueueInit();
     static void ResourceQueueClose();
     static void ProcessRequests();
-    void ResourceRequest(unsigned long, unsigned long, Callback*);
+    static void ResourceRequest(unsigned long, unsigned long, Callback*);
 
     static ResourceMap* m_pResourceMap;
     static int m_iMaxLoad;

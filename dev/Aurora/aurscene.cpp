@@ -3,14 +3,14 @@
 #include <string.h>
 #include <ctype.h>
 #include <math.h>
-
+#include "aurora.h"
+#include "aurwindmanager.h"
 #include "aurscene.h"
 #include "Lti/RenderSystem.h"
 #include "aurmodel.h"
 #include "aurconsole.h"
 #include "aurparse.h"
 #include "aurtexman.h"
-#include "aurwindmanager.h"
 #include "aurlightmanager.h"
 #include "aurscenemanager.h"
 #include "aurcamera.h"
@@ -2821,9 +2821,9 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
         D3DRender::EnablePixelShaders(38, true, NULL, NULL, NULL, NULL);
         D3DRender::Disable(Aurora::ENABLE_STENCIL_TEST);
         float afWeights[4] = {0.35f, 0.35f, 0.35f, 0.35f};
-        D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, afWeights, 1);
+        D3DRender::SetPixelShaderConstant(0, afWeights, 1);
         float afColor[4] = {fRed, fGreen, fBlue, 1.0f};
-        D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(1, afColor, 1);
+        D3DRender::SetPixelShaderConstant(1, afColor, 1);
         D3DRender::BeginImmediatePrimitive((Aurora::AuroraPrimitiveTypes)3);
         float fTexel = 1.0f / (float)viewport.Width;
         float fOffset = fTexel + fTexel;

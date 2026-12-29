@@ -94,11 +94,7 @@ int Callback::CallbackFontInfo()
             {
                 MetaFontCollection::GetFontInfo(m_cPair.m_nFontID);
                 m_nBitmapSize = m_pFontCache->m_nCellWidth * m_pFontCache->m_nCellHeight;
-                Resource cResource;
-                cResource.m_nOffset = *(unsigned int*)pData;
-                cResource.m_nSize = m_nBitmapSize;
-                cResource.m_pCallback = this;
-                CResourceLoader::m_pResourceMap->insert(cResource);
+                CResourceLoader::ResourceRequest(*(unsigned int*)pData, m_nBitmapSize, this);
             }
         }
         else
@@ -125,10 +121,45 @@ void CResourceLoader::ResourceRequest(unsigned long nOffset, unsigned long nSize
     m_pResourceMap->insert(cResource);
 }
 
+void Callback::DoCallBack()
+{
+    if (m_nState == 1)
+    {
+        CallbackBitmap();
+    }
+    else if (CallbackFontInfo() == 1)
+    {
+        m_nState = 1;
+    }
+    else
+    {
+        free(this);
+    }
+}
+
 CList::CList()
 {
     m_pTail = NULL;
     m_pHead = NULL;
+}
+
+CList::~CList()
+{
+    Clear();
+}
+
+// PC 0x00642A00
+void CList::Clear()
+{
+    ListNode* pNode = m_pHead;
+    while (pNode != NULL)
+    {
+        ListNode* pDelete = pNode;
+        pNode = pNode->m_pNext;
+        free(pDelete);
+    }
+    m_pHead = NULL;
+    m_pTail = NULL;
 }
 
 void CList::InsertNode(ListNode* pNode)
@@ -393,6 +424,49 @@ int CFontCache::PreloadChars(wchar_t* sChars, const CMetaFont* pMetaFont)
         }
     }
     return bLoading;
+}
+
+// PC 0x00642FC0
+unsigned char CMetaFont::GetFontID(wchar_t wChar) const
+{
+    if (!IsEaChar(wChar))
+        return m_nFontID;
+    return m_nEaFontID;
+}
+
+CMetaFont::CMetaFont(const CMetaFont& cMetaFont)
+{
+    m_nFlags = cMetaFont.m_nFlags;
+    m_nEaFontID = cMetaFont.m_nEaFontID;
+    m_nFontID = cMetaFont.m_nFontID;
+    m_nID = cMetaFont.m_nID;
+    m_fScale = cMetaFont.m_fScale;
+    m_fEaScale = cMetaFont.m_fEaScale;
+}
+
+CMetaFont& CMetaFont::operator=(const CMetaFont& cMetaFont)
+{
+    m_nID = cMetaFont.m_nID;
+    m_nFontID = cMetaFont.m_nFontID;
+    m_nEaFontID = cMetaFont.m_nEaFontID;
+    m_nFlags = cMetaFont.m_nFlags;
+    m_fScale = cMetaFont.m_fScale;
+    m_fEaScale = cMetaFont.m_fEaScale;
+    return *this;
+}
+
+CMetaFont::CMetaFont(unsigned char nID, unsigned char nFontID, unsigned char nEaFontID, unsigned char nFlags, float fScale, float fEaScale)
+{
+    m_nID = nID;
+    m_nFontID = nFontID;
+    m_nEaFontID = nEaFontID;
+    m_nFlags = nFlags;
+    m_fScale = fScale;
+    m_fEaScale = fEaScale;
+}
+
+CMetaFont::~CMetaFont()
+{
 }
 
 // PC 0x00642A90
@@ -932,24 +1006,4 @@ void CloseOpenFileHandles()
     }
 }
 
-// PC 0x00642FC0
-unsigned char CMetaFont::GetFontID(wchar_t wChar) const
-{
-    if (wChar < FONTCACHE_EA_CHAR_FIRST)
-        return m_nFontID;
-    return m_nEaFontID;
-}
 
-CMetaFont::CMetaFont(unsigned char nID, unsigned char nFontID, unsigned char nEaFontID, unsigned char nFlags, float fScale, float fEaScale)
-{
-    m_nID = nID;
-    m_nFontID = nFontID;
-    m_nEaFontID = nEaFontID;
-    m_nFlags = nFlags;
-    m_fScale = fScale;
-    m_fEaScale = fEaScale;
-}
-
-CMetaFont::~CMetaFont()
-{
-}
