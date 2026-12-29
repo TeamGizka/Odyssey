@@ -16,7 +16,7 @@
 #include "cguimanager.h"
 #include "cpanelmain.h"
 #include "cplayercreature.h"
-#include "cscriptevent.h"
+#include "scriptevent.h"
 #include "ctutorial.h"
 #include "worldtimer.h"
 #include "cplayercontrol.h"

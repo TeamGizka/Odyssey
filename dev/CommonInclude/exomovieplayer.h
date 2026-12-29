@@ -1,5 +1,5 @@
-#ifndef _CEXOMOVIEPLAYER_H_
-#define _CEXOMOVIEPLAYER_H_
+#ifndef _EXOMOVIEPLAYER_H_
+#define _EXOMOVIEPLAYER_H_
 
 #include "exobase.h"
 #include "exoresman.h"

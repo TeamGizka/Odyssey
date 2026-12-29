@@ -24,7 +24,7 @@
 #include "cgameeffect.h"
 #include "cplayercreature.h"
 #include "crules.h"
-#include "cscriptevent.h"
+#include "scriptevent.h"
 #include "cstyledescriptor.h"
 #include "ctargetingsystem.h"
 #include "../Aurora/aurcamera.h"

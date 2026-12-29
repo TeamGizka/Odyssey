@@ -24,7 +24,7 @@
 #include "../Warriors/cinputtypemanager.h"
 #include "../Warriors/controllerrumble.h"
 #include "../Warriors/cpanelloadingscreen.h"
-#include "../Warriors/cexomovieplayer.h"
+#include "exomovieplayer.h"
 
 ///////////////////////////////////////////////////////////////////////////////
 //  What the player uses of the Bink library

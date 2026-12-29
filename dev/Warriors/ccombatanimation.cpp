@@ -15,7 +15,7 @@
 #include "ccombat.h"
 #include "ccombatcd.h"
 #include "ccombatdamage.h"
-#include "ccombatai.h"
+#include "ccombatai_npc.h"
 #include "ccombatinput.h"
 #include "ccutscenemoves.h"
 #include "canimbase.h"
