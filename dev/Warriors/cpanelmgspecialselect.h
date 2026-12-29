@@ -35,7 +35,7 @@ public:
     void LoadWeapons();
     void UpdateDescription();
     void EnableSelected(int nSlot, unsigned int nStrRef, CExoString sIcon, int nWeapon);
-    int IsSpecialActive();
+    BOOL ActiveIsSelected();
 
     void OnGo(CGuiControl* pControl, long nParam);
     void OnBackButton(CGuiControl* pControl, long nParam);
@@ -45,7 +45,6 @@ public:
     void OnMoveItem(CGuiControl* pControl, long nParam);
     void OnChangeFocus(CGuiControl* pControl, long nParam);
     void OnChangeFocusSelected(CGuiControl* pControl, long nParam);
-    BOOL ActiveIsSelected();
     void OnExit(CGuiControl* pControl, long nParam);
     void OnListDown(CGuiControl* pControl, long nParam);
     void OnListUp(CGuiControl* pControl, long nParam);

@@ -252,7 +252,7 @@ void CPanelMGSpecialSelect::OnGo(CGuiControl* pControl, long nParam)
 }
 
 // PC 0x00591790
-int CPanelMGSpecialSelect::IsSpecialActive()
+BOOL CPanelMGSpecialSelect::ActiveIsSelected()
 {
     BOOL bActive = FALSE;
     for (int i = 0; i < MG_SPECIAL_SLOTS && !bActive; i++)
@@ -611,7 +611,7 @@ void CPanelMGSpecialSelect::OnMoveItem(CGuiControl* pControl, long nParam)
             }
             else
             {
-                if (IsSpecialActive())
+                if (ActiveIsSelected())
                     OnRemove(pControl, nParam);
             }
             UpdateDescription();
@@ -682,7 +682,7 @@ void CPanelMGSpecialSelect::OnChangeFocus(CGuiControl* pControl, long nParam)
 // PC 0x00592060
 void CPanelMGSpecialSelect::OnChangeFocusSelected(CGuiControl* pControl, long nParam)
 {
-    if (IsSpecialActive())
+    if (ActiveIsSelected())
     {
         int nSlot = (CGuiIconTextButton*)m_pActiveControl->AsButton() - m_btnSpecial;
         if (nParam == FOCUS_STEP_PREVIOUS)
@@ -749,6 +749,18 @@ void CPanelMGSpecialSelect::UpdateDescription()
     }
 }
 
+void CPanelMGSpecialSelect::OnExit(CGuiControl* pControl, long nParam)
+{
+}
+
+void CPanelMGSpecialSelect::OnListUp(CGuiControl* pControl, long nParam)
+{
+}
+
+void CPanelMGSpecialSelect::OnListDown(CGuiControl* pControl, long nParam)
+{
+}
+
 // PC 0x00592A90
 void CPanelMGSpecialSelect::SetMGData(int nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bUnused1, int nUnused2, bool bFromMenu)
 {
@@ -763,4 +775,22 @@ void CPanelMGSpecialSelect::SetMGData(int nMissionGroup, CExoString& sAreaTag, C
     LoadWeapons();
     SetActiveControl(&m_lbAvailable, FALSE);
     UpdateDescription();
+}
+
+void CPanelMGSpecialSelect::UpdateNextButton()
+{
+    if (++m_nNextSlot == MG_SPECIAL_SLOTS)
+        m_nNextSlot = -1;
+}
+
+void CPanelMGSpecialSelect::OnRStickUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == 3)
+        m_lbDescription.HandleInputEvent(GUIEVENT_UP, 1);
+}
+
+void CPanelMGSpecialSelect::OnRStickDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1 || nParam == -3)
+        m_lbDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
 }
