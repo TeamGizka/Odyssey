@@ -734,7 +734,7 @@ int CAurGUIStringInternal::GetIdealPixelWidth(int nLines)
 // PC 0x005DC0B0
 void CAurGUIStringInternal::Draw(float fAlpha)
 {
-    static wchar_t szTempBuffer[256];
+    static wchar_t szTempBuffer[128];
 
     if (m_nPositionX == 0 && m_nWidth == 0)
         return;

@@ -43,10 +43,6 @@ int pcVertComponentSize[VERT_COMPONENT_COUNT] = {
     12, 8, 8, 8, 8, 12, 4, 36, 12, 12, 4, 4, 16, 8, 8
 };
 
-unsigned int g_modelVertexDataCopied[MODEL_STREAM_COUNT][MODEL_STREAM_USAGES];
-unsigned char* g_modelVertexDataPtr[MODEL_STREAM_COUNT][MODEL_STREAM_USAGES];
-unsigned int g_modelVertexDataSize[MODEL_STREAM_COUNT][MODEL_STREAM_USAGES];
-
 // PC 0x006188B0
 unsigned __int64 copyBoneData(const short* pnXbIndices, const float* pfXbWeights, short* pnPcIndices,
                               float* pfPcWeights, int bDynamic)

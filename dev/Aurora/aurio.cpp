@@ -22,6 +22,9 @@ void ModelParseField(void* pModel, char* szField);
 extern int animationfootprint;
 extern int g_nModelsRead;
 extern const int usesupermodels;
+unsigned int g_modelVertexDataCopied[MODEL_STREAM_COUNT][MODEL_STREAM_USAGES];
+unsigned char* g_modelVertexDataPtr[MODEL_STREAM_COUNT][MODEL_STREAM_USAGES];
+unsigned int g_modelVertexDataSize[MODEL_STREAM_COUNT][MODEL_STREAM_USAGES];
 
 // The binary model format this engine reads, and the platform byte of its header.
 #define AURIO_BINARY_VERSION 7

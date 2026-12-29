@@ -7,7 +7,7 @@
 #include <string.h>
 
 #define INI_MAX_LINE_LENGTH    256
-#define INI_MAX_ENTRY_LENGTH   1024
+#define INI_MAX_ENTRY_LENGTH   256
 #define INI_COMMENT_CHARACTER  ';'
 #define INI_SECTION_CHARACTER  '['
 #define INI_VALUE_CHARACTER    '='
