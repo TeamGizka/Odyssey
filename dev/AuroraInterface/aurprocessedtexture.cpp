@@ -1,6 +1,10 @@
 #include "aurorainterface.h"
 #include "../Math3D/math3d.h"
 
+#define TEXTURE_FACE_ALIGNMENT      128
+
+int AurTextureSizeofMipLevel(int nWidth, int nHeight, int nBlockSize);
+
 // PC 0x006415B0
 template void CResHelper<CResTXB, RESTYPE_TXB>::SetResRef(const CResRef& cResRef, BOOL bRequest);
 
@@ -169,4 +173,58 @@ BOOL CAuroraProcessedTexture::ReadProcessedTextureHeader(int* pnWidth, int* pnHe
         *pnCompressedSize = pHeader->m_nDataSize;
     }
     return TRUE;
+}
+
+unsigned char* CAuroraProcessedTexture::GetPtrToResHelperInfo()
+{
+    if (m_pRes == NULL || m_pRes->GetDemands() < 1)
+    {
+        return NULL;
+    }
+    unsigned char* pData = GetProcessedTextureDataPtr();
+    return GetTextureSize() + GetProcessedTextureTXISize() + pData + 4;
+}
+
+int CAuroraProcessedTexture::GetTextureSize()
+{
+    int nWidth;
+    int nHeight;
+    char nEncoding;
+    int nCompressedSize;
+    int nDataSize;
+    int nTXISize;
+    int nTextureType;
+    float fAlphaBlending;
+    float fBumpMapScale;
+    char nMipMapCount;
+    int nFaces = 1;
+    int nSize;
+
+    GetProcessedTextureAttrib(&nWidth, &nHeight, &nEncoding, &nCompressedSize, &nDataSize, &nTXISize, &nTextureType,
+                              &fAlphaBlending, &fBumpMapScale, &nMipMapCount);
+    if (nCompressedSize == 0)
+    {
+        return nDataSize;
+    }
+    int nBlockSize = nEncoding == CResTPC::TPC_ENCODING_RGBA ? CResTPC::TPC_COMPRESSED_RGBA_BLOCK_SIZE : CResTPC::TPC_COMPRESSED_RGB_BLOCK_SIZE;
+    nSize = nCompressedSize;
+    int nMipWidth = nWidth;
+    int nMipHeight = nHeight;
+    if (nMipHeight / nMipWidth == CResTPC::TPC_CUBE_FACE_COUNT)
+    {
+        nFaces = CResTPC::TPC_CUBE_FACE_COUNT;
+        nMipHeight /= CResTPC::TPC_CUBE_FACE_COUNT;
+    }
+    for (int nMipMap = 0; nMipMap < nMipMapCount - 1; nMipMap++)
+    {
+        nMipWidth >>= 1;
+        nMipHeight >>= 1;
+        nSize += AurTextureSizeofMipLevel(nMipWidth, nMipHeight, nBlockSize);
+    }
+    if (nFaces == CResTPC::TPC_CUBE_FACE_COUNT)
+    {
+        nSize += (TEXTURE_FACE_ALIGNMENT - nSize % TEXTURE_FACE_ALIGNMENT) % TEXTURE_FACE_ALIGNMENT;
+        nSize *= CResTPC::TPC_CUBE_FACE_COUNT;
+    }
+    return nSize;
 }
