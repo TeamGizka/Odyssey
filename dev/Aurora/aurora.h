@@ -24,6 +24,8 @@ class IDCallBack;
 class CHitInfo;
 class Part;
 class Model;
+class CBaseMaterial;
+class CNodeMaterial;
 
 enum AuroraEvent
 {
@@ -218,6 +220,36 @@ public:
     virtual CAurObject* GetAurObject() = 0;
     virtual CAurPart* HitCheck(Vector vStart, Vector vEnd, Vector* pHit,
                                CHitInfo* pInfo, float fRadius) = 0;
+    virtual bool CreateLocalMaterial(List<CBaseMaterial*>& lstMaterials,
+                                     List<CNodeMaterial*>& lstNodeMaterials) = 0;
+    virtual bool SetLocalMaterial(CBaseMaterial* pMaterial) = 0;
+    virtual void SetMaterialDecalMultiplier(List<CBaseMaterial*>& lstMaterials,
+                                            List<CNodeMaterial*>& lstNodeMaterials,
+                                            Vector& vMultiplier) = 0;
+    virtual void SetMaterialAmbient(List<CBaseMaterial*>& lstMaterials,
+                                    List<CNodeMaterial*>& lstNodeMaterials,
+                                    Vector& vAmbient) = 0;
+    virtual void SetMaterialFresnel(List<CBaseMaterial*>& lstMaterials,
+                                    List<CNodeMaterial*>& lstNodeMaterials,
+                                    float fFresnel) = 0;
+    virtual void SetMaterialCubeMultiplier(List<CBaseMaterial*>& lstMaterials,
+                                           List<CNodeMaterial*>& lstNodeMaterials,
+                                           float fMultiplier) = 0;
+    virtual void SetMaterialBumpCoordMultiplier(List<CBaseMaterial*>& lstMaterials,
+                                                List<CNodeMaterial*>& lstNodeMaterials,
+                                                float fMultiplier) = 0;
+};
+
+class CAurPathInfo
+{
+public:
+    enum { COORDINATES_PER_POINT = 3 };
+
+    virtual ~CAurPathInfo() {}
+    CAurPathInfo();
+
+    int m_nCoordinates;
+    float* m_pfCoordinates;
 };
 
 enum AuroraFaceMaterialProperty

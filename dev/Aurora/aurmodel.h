@@ -11,18 +11,6 @@
 #include "auremitter.h"
 #include "aurmaterial.h"
 
-class CAurPathInfo
-{
-public:
-    enum { COORDINATES_PER_POINT = 3 };
-
-    virtual ~CAurPathInfo() {}
-    CAurPathInfo();
-
-    int m_nCoordinates;
-    float* m_pfCoordinates;
-};
-
 class CAurScene;
 class CAurPart;
 class CAurBehavior;
