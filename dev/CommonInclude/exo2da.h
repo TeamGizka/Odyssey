@@ -63,9 +63,9 @@ public:
     void CopyAsFixed(const I2DAProducer* pProducer);
     void Unload2DArray();
     void CopyAsMutable(const I2DAProducer*);
-    int GetVOIDEntry(int, int, void*, int);
-    BOOL IsBinaryVersion();
-    BOOL IsEqual(const C2DA&);
+    int GetVOIDEntry(int, int, void*, int) const;
+    BOOL IsBinaryVersion() const;
+    BOOL IsEqual(const C2DA&) const;
     BOOL Load2DArray(const char*);
     BOOL SaveBinary2da(char* sFileName);
     BOOL SetBlankEntry(const CExoString& sRow, const CExoString& sColumn);
