@@ -469,20 +469,20 @@ int CAurBehaviorNavigate::Control(float fTimeStep)
     if ((currentscene && !currentscene->IsAnimating()) || CAurBehavior::Control(fTimeStep))
     {
         Quaternion qOrientation = m_pObject->GetOrientation();
-        Vector vRight = qOrientation * cross(m_vForward, m_vUp);
+        Vector vRight = qOrientation * cross(m_vUp, m_vForward);
         // Level the view first when it leans to one side.
         if (fabs(vRight.m_fZ) > 0.001f)
         {
             vRight = normalize(vRight);
             Vector vForward = normalize(qOrientation * m_vForward);
-            Vector vLevel = normalize(cross(vForward, zaxis));
+            Vector vLevel = normalize(cross(zaxis, vForward));
             float fAngle = acosf(max(min(vRight * vLevel, 1.0f), -1.0f));
-            if (vForward * cross(vRight, vLevel) > 0.0f)
+            if (vForward * cross(vLevel, vRight) > 0.0f)
             {
                 fAngle = -fAngle;
             }
             qOrientation = Quaternion(vForward, fAngle) * qOrientation;
-            vRight = qOrientation * cross(m_vForward, m_vUp);
+            vRight = qOrientation * cross(m_vUp, m_vForward);
         }
         Quaternion qTurn(zaxis, m_fTurn * fTimeStep * 0.017453292f);
         m_fTurn = 0.0f;
@@ -591,11 +591,11 @@ int CAurBehaviorCameraOnAStick::Control(float fTimeStep)
             vDelta = Vector(vTarget.m_fX - vPosition.m_fX, vTarget.m_fY - vPosition.m_fY, 0.0f);
             float fDistance = magnitude(vDelta);
             vPosition = Vector(vTarget.m_fX - m_vDir.m_fX * fDistance, vTarget.m_fY - m_vDir.m_fY * fDistance, m_fHeight);
-            m_pObject->SetOrientation(YawPitchRoll(Yaw(normalize(vTarget - vPosition)), m_fPitch, 0.0f));
+            m_pObject->SetOrientation(YawPitchRoll(Yaw(normalize(m_vDir)), m_fPitch, 0.0f));
         }
         else
         {
-            m_pObject->SetOrientation(YawPitchRoll(Yaw(normalize(vTarget - vPosition)), m_fPitch, 0.0f));
+            m_pObject->SetOrientation(YawPitchRoll(Yaw(normalize(vDelta)), m_fPitch, 0.0f));
         }
         m_pObject->SetPosition(vPosition);
     }
