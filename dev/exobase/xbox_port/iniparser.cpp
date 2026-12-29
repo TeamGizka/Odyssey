@@ -177,8 +177,13 @@ char* CIniParser::LoadResource(const char* szResName, unsigned short nResType)
     return m_pBuffer;
 }
 
+char* CIniParser::GetFirstLine()
+{
+    return GetLine(m_pBuffer);
+}
+
 // PC 0x0065C260
-char* CIniParser::GetNextLine(char* szLine)
+char* CIniParser::GetLine(char* szLine)
 {
     char* pLine = szLine;
     BOOL bFound = FALSE;
@@ -208,7 +213,7 @@ char* CIniParser::GetNextLine(char* szLine)
     return pLine;
 }
 
-char* CIniParser::GetNextLineRaw(char* szLine)
+char* CIniParser::GetNextLine(char* szLine)
 {
     if (m_bNewLineOnly)
     {
@@ -220,9 +225,22 @@ char* CIniParser::GetNextLineRaw(char* szLine)
     }
     if (szLine < m_pBufferEnd)
     {
-        return GetNextLine(szLine);
+        return GetLine(szLine);
     }
     return NULL;
+}
+
+char* CIniParser::GetNextLineRaw(char* szLine)
+{
+    if (szLine != NULL)
+    {
+        szLine += strlen(szLine) + 2;
+        if (szLine >= m_pBufferEnd)
+        {
+            szLine = NULL;
+        }
+    }
+    return szLine;
 }
 
 // PC 0x0065C2D0
@@ -240,7 +258,7 @@ char* CIniParser::FindSection(const char* szSection, BOOL bIgnoreCase)
         szFind = szLowerSection;
     }
 
-    char* szLine = GetNextLine(m_pBuffer);
+    char* szLine = GetLine(m_pBuffer);
     BOOL bFound;
 
     do
@@ -252,8 +270,24 @@ char* CIniParser::FindSection(const char* szSection, BOOL bIgnoreCase)
         strcpy(szLowerLine, szLine);
         strlwr(szLowerLine);
         bFound = szLowerLine[0] == INI_SECTION_CHARACTER && strstr(szLowerLine, szFind) != NULL;
-        szLine = GetNextLineRaw(szLine);
+        szLine = GetNextLine(szLine);
     } while (!bFound);
+    return szLine;
+}
+
+char* CIniParser::FindSectionLower(const char* szSection)
+{
+    char* szLine = GetFirstLine();
+    BOOL bFound = FALSE;
+
+    while (!bFound && szLine != NULL)
+    {
+        if (*szLine == INI_SECTION_CHARACTER)
+        {
+            bFound = strncmp(szLine + 1, szSection, max((int)strlen(szLine + 1) - 1, (int)strlen(szSection))) == 0;
+        }
+        szLine = GetNextLine(szLine);
+    }
     return szLine;
 }
 
@@ -272,7 +306,7 @@ char* CIniParser::FindEntry(char* szSection, char* szEntry, BOOL bKeepCase)
 
     while (szLine != NULL && (pEntry == NULL || pEntry > pValue) && *szLine != INI_SECTION_CHARACTER)
     {
-        szLine = GetNextLineRaw(szLine);
+        szLine = GetNextLine(szLine);
         if (szLine != NULL)
         {
             if (bKeepCase == TRUE)
@@ -321,6 +355,25 @@ char* CIniParser::FindEntry(char* szSection, char* szEntry, BOOL bKeepCase)
         return szCaseValue;
     }
     return szLine;
+}
+
+char* CIniParser::FindNextEntry(const char* szEntry)
+{
+    char* szLine = GetNextLine((char*)szEntry);
+    if (szLine != NULL && *szLine != INI_SECTION_CHARACTER)
+    {
+        szLine = strchr(szLine, INI_VALUE_CHARACTER);
+        if (szLine != NULL)
+        {
+            szLine++;
+            while (*szLine == ' ')
+            {
+                szLine++;
+            }
+        }
+        return szLine;
+    }
+    return NULL;
 }
 
 // PC 0x0065C550
@@ -510,11 +563,11 @@ int CIniParser::GetNextSectionHeader(char* szHeader, char* szFile, int nStartLin
     }
     if (m_pBuffer != NULL)
     {
-        char* szLine = GetNextLine(m_pBuffer);
+        char* szLine = GetLine(m_pBuffer);
 
         for (int i = 0; szLine != NULL && i < nStartLine; i++)
         {
-            szLine = GetNextLineRaw(szLine);
+            szLine = GetNextLine(szLine);
             nLine++;
         }
         while (szLine != NULL)
@@ -530,7 +583,7 @@ int CIniParser::GetNextSectionHeader(char* szHeader, char* szFile, int nStartLin
                 }
                 return nLine + 1;
             }
-            szLine = GetNextLineRaw(szLine);
+            szLine = GetNextLine(szLine);
             nLine++;
         }
         if (bLoadFile)
@@ -556,7 +609,7 @@ int CIniParser::CountSectionHeaders(char* szFile, BOOL bLoadFile)
     }
     if (m_pBuffer != NULL)
     {
-        char* szLine = GetNextLine(m_pBuffer);
+        char* szLine = GetLine(m_pBuffer);
 
         while (szLine != NULL)
         {
@@ -564,7 +617,7 @@ int CIniParser::CountSectionHeaders(char* szFile, BOOL bLoadFile)
             {
                 nSections++;
             }
-            szLine = GetNextLineRaw(szLine);
+            szLine = GetNextLine(szLine);
         }
         if (bLoadFile)
         {

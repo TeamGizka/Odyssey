@@ -15,10 +15,14 @@ public:
 
     char* LoadFile(const char* szFileName);
     char* LoadResource(const char* szResName, unsigned short nResType);
-    char* GetNextLineRaw(char* szLine);
+    char* GetFirstLine();
+    char* GetLine(char* szLine);
     char* GetNextLine(char* szLine);
+    char* GetNextLineRaw(char* szLine);
     char* FindSection(const char* szSection, int bIgnoreCase);
+    char* FindSectionLower(const char* szSection);
     char* FindEntry(char* szSection, char* szEntry, int bKeepCase);
+    char* FindNextEntry(const char* szEntry);
     int ReadIniEntryFromSection(char* szValue, char* szSection, char* szEntry, int bKeepCase);
     int ReadIniEntry(char* szValue, char* szFile, char* szSection, char* szEntry, int bKeepCase, int bLoadFile);
     int GetNextSectionHeader(char* szHeader, char* szFile, int nStartLine, int bLoadFile);

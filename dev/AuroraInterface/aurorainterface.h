@@ -155,6 +155,10 @@ class CAuroraInterface
 public:
     static CExoLinkedList m_lstModel;
 
+    static char* GetRIMDirectory()
+    {
+        return g_pExoResMan->m_sResourceImagePath.CStr();
+    }
     static unsigned char* GetRaster(char* szName, int* pnWidth, int* pnHeight, int* pnBytesPerPixel);
     static void ReleaseRaster(void* pRaster, int nDataSize, int nTXISize, bool bProcessed, bool bCompressed,
                               bool b16Bit);
@@ -176,6 +180,7 @@ public:
     static void RequestModel(char* szName);
     CAuroraInterface();
     ~CAuroraInterface();
+    static unsigned short GetHighestPriorityTextureFormat(CResRef resRef, BOOL bTXB, BOOL bDDS, BOOL b4PC, BOOL bTGA);
 };
 
 extern "C"
