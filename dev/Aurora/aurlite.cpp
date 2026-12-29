@@ -289,7 +289,7 @@ TimeTrigger::TimeTrigger(float fTime, char* sCommand)
     safestrcpy(m_sCommand, sCommand ? sCommand : "", sizeof(m_sCommand));
     for (i = 0; i < timetriggers.m_nCount; i++)
     {
-        if (timetriggers[i]->m_fTime >= m_fTime)
+        if (!(m_fTime > timetriggers[i]->m_fTime))
         {
             break;
         }

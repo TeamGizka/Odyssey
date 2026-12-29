@@ -1774,13 +1774,13 @@ void CCameraCombat::AdjustViewAngle(Vector& vPosition, Vector& vTarget, float fD
             {
                 float fSlope = (60.0f - m_fViewAngle) * 0.5f;
                 float fNewAngle = min(fChange * fSlope + (m_fViewAngle - 0.5f * fSlope), 60.0f);
-                if (fNewAngle < fViewAngle)
+                if (fNewAngle >= fViewAngle)
                 {
-                    fNewAngle = fViewAngle - 0.1f;
+                    fNewAngle = min(fNewAngle, fViewAngle + 0.5f);
                 }
                 else
                 {
-                    fNewAngle = min(fNewAngle, fViewAngle + 0.5f);
+                    fNewAngle = fViewAngle - 0.1f;
                 }
                 pCamera->SetViewAngle(fNewAngle);
             }
