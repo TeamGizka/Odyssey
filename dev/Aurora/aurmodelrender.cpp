@@ -2437,11 +2437,11 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
                     nPoint += SEGMENT_CAPACITY;
                 }
             }
-            Vector vStartTangent(0.0f, 0.0f, 0.0f);
-            Vector vEndTangent(0.0f, 0.0f, 0.0f);
+            Vector vStartTangent;
+            Vector vEndTangent;
             Vector* pPositions = lstPositions.m_pList;
             float* pAges = lstAges.m_pList;
-            BuildCubicSpline(nSegments, pPositions, pAges, true, vStartTangent, true, vEndTangent, lstA, lstB, lstC, lstD);
+            BuildCubicSpline(lstPositions.GetSize(), pPositions, pAges, true, vStartTangent, true, vEndTangent, lstA, lstB, lstC, lstD);
         }
 
         Vector vStart = m_avSegmentPosition[nNewest];
@@ -2488,7 +2488,8 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
                 }
                 else
                 {
-                    vPosition = vStart * (1.0f - fBlend) + m_avSegmentPosition[nSegment] * fBlend;
+                    const Vector& vSegment = m_avSegmentPosition[nSegment];
+                    vPosition = Interpolate(vStart, vSegment, fBlend);
                 }
                 qOrientation = slerp(qStart, m_aqSegmentOrientation[nSegment], fBlend);
 
