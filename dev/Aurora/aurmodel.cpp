@@ -2219,7 +2219,7 @@ PartLight::~PartLight()
 {
     for (int i = m_lstSafePointers.m_nCount - 1; i >= 0; i--)
     {
-        *m_lstSafePointers[i] = 0;
+        *m_lstSafePointers.m_pList[i] = 0;
     }
     m_lstSafePointers.SetSize(0);
 }
@@ -2468,7 +2468,7 @@ bool Gob::CheckPositionInView(const Vector& vPosition, CAurCamera* pCamera)
     vMaximum += vOffset;
     for (int i = 0; i < pView->m_lstViewVolume.m_nCount; i++)
     {
-        if (BoxAbovePlane(vMinimum, vMaximum, pView->m_lstViewVolume[i]) > 0.0f)
+        if (BoxAbovePlane(vMinimum, vMaximum, pView->m_lstViewVolume.m_pList[i]) > 0.0f)
         {
             return false;
         }
@@ -3736,7 +3736,7 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
             }
             for (int nChild = 0; nChild < pPart->m_lstChildren.m_nCount; ++nChild)
             {
-                Part* pChild = pPart->m_lstChildren[nChild];
+                Part* pChild = pPart->m_lstChildren.m_pList[nChild];
                 PartTransform* pTransform = &pStack[nParts++];
                 Vector vChildPosition;
                 vChildPosition = vPosition + matrix * pChild->m_vPosition;
