@@ -155,7 +155,7 @@ unsigned char MdlNodeEmitter::IsInheriting()
 
 bool PartEmitter::IsInheritingLocal()
 {
-    return m_pAurObject != 0 && static_cast<MdlNodeEmitter*>(m_pNode)->IsInheritingLocal();
+    return m_pAurObject != 0 && static_cast<MdlNodeEmitter*>(m_pNode)->IsNodeInheritingLocal();
 }
 
 // PC 0x0062FA50
@@ -202,7 +202,7 @@ void MdlNodeEmitter::EnableBouncing()
     m_EmitterFlags.m_bBouncing = 1;
 }
 // PC 0x0062FAD0
-void MdlNodeEmitter::EnableRandom()
+void MdlNodeEmitter::EnableRandomStart()
 {
     m_EmitterFlags.m_bRandom = 1;
 }
@@ -798,7 +798,7 @@ void PartEmitter::moveParticlesP2PBezier(float fTimeStep, List<int>& lstDead)
     {
         pfnInherit = &PartEmitter::moveParticleInherit;
     }
-    else if (pNode->IsInheritingLocal() && m_pAurObject != 0)
+    else if (pNode->IsNodeInheritingLocal() && m_pAurObject != 0)
     {
         pfnInherit = &PartEmitter::moveParticleInheritLocal;
     }
@@ -882,7 +882,7 @@ void PartEmitter::moveParticlesP2PGrav(float fTimeStep, List<int>& lstDead)
     {
         pfnInherit = &PartEmitter::moveParticleInherit;
     }
-    else if (pNode->IsInheritingLocal() && m_pAurObject != 0)
+    else if (pNode->IsNodeInheritingLocal() && m_pAurObject != 0)
     {
         pfnInherit = &PartEmitter::moveParticleInheritLocal;
     }
@@ -967,7 +967,7 @@ void PartEmitter::moveParticlesStandard(float fTimeStep, List<int>& lstDead)
     {
         pfnInherit = &PartEmitter::moveParticleInherit;
     }
-    else if (pNode->IsInheritingLocal() && m_pAurObject != 0)
+    else if (pNode->IsNodeInheritingLocal() && m_pAurObject != 0)
     {
         pfnInherit = &PartEmitter::moveParticleInheritLocal;
     }
@@ -2007,7 +2007,7 @@ void PartEmitter::updateParticleFrame(float fTimeStep)
         if (nLast != nFirst)
         {
             int nRange = abs(nLast - nFirst) + 1;
-            bool bRandom = pNode->IsRandom() != 0;
+            bool bRandom = pNode->IsRandomStart() != 0;
             bool bRandomOrder = pNode->IsRandomOrder() != 0;
             for (int i = 0; i < m_lstActive.m_nCount; i++)
             {
@@ -2150,7 +2150,7 @@ void PartEmitter::AnimateParticles(float fTimeStep)
         m_vXAxis = m_qOrientation.xdir();
         m_vYAxis = m_qOrientation.ydir();
         m_vDirection = m_qOrientation.zdir();
-        if (m_pAurObject != 0 && static_cast<MdlNodeEmitter*>(m_pNode)->IsInheritingLocal())
+        if (m_pAurObject != 0 && static_cast<MdlNodeEmitter*>(m_pNode)->IsNodeInheritingLocal())
         {
             m_vInheritPosition = m_pAurObject->m_vPosition;
         }
@@ -2169,7 +2169,7 @@ void PartEmitter::AnimateParticles(float fTimeStep)
         m_bStarted = 1;
     }
 
-    if (m_pAurObject != 0 && static_cast<MdlNodeEmitter*>(m_pNode)->IsInheritingLocal())
+    if (m_pAurObject != 0 && static_cast<MdlNodeEmitter*>(m_pNode)->IsNodeInheritingLocal())
     {
         m_vLastInheritPosition = m_vInheritPosition;
         m_vInheritPosition = m_pAurObject->m_vPosition;
@@ -2181,7 +2181,7 @@ void PartEmitter::AnimateParticles(float fTimeStep)
         m_pParent->GetWorld(m_vInheritPosition, qOrientation);
     }
 
-    if ((m_pAurObject == 0 || !static_cast<MdlNodeEmitter*>(m_pNode)->IsInheritingLocal()) &&
+    if ((m_pAurObject == 0 || !static_cast<MdlNodeEmitter*>(m_pNode)->IsNodeInheritingLocal()) &&
         !pNode->IsInheritingPart())
     {
         m_vLastOrigin = m_vOrigin;
@@ -2345,7 +2345,7 @@ void PartEmitter::chkRandom(Particle* pParticle)
 {
     MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
 
-    if (pNode->IsRandom())
+    if (pNode->IsRandomStart())
     {
         int nRange = abs((int)(m_fFrameEnd - m_fFrameStart) + 1);
         if (nRange != 0)
@@ -2400,7 +2400,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
     {
         pfnInherit = &PartEmitter::moveParticleInherit;
     }
-    else if (m_pAurObject != 0 && pNode->IsInheritingLocal())
+    else if (m_pAurObject != 0 && pNode->IsNodeInheritingLocal())
     {
         pfnInherit = &PartEmitter::moveParticleInheritLocal;
     }

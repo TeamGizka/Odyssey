@@ -1078,7 +1078,7 @@ void MdlNodeEmitter::InternalParseField(char* sField)
         if (bBouncing)
             EnableBouncing();
         if (nRandom & RANDOM_ENABLED)
-            EnableRandom();
+            EnableRandomStart();
         if (nRandom & RANDOM_ORDER)
             EnableRandomOrder();
         if (bInheriting)

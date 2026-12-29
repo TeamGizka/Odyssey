@@ -301,10 +301,10 @@ public:
     unsigned char IsAlwaysAnimating();
     unsigned char IsSortedAsRenderable();
     unsigned char IsSortedAsParticle();
-    unsigned char IsRandom() { return (unsigned char)m_EmitterFlags.m_bRandom; }
+    unsigned char IsRandomStart() { return (unsigned char)m_EmitterFlags.m_bRandom; }
     unsigned char IsRandomOrder() { return (unsigned char)m_EmitterFlags.m_bRandomOrder; }
     unsigned char IsInheritingVelocity() { return (unsigned char)m_EmitterFlags.m_bInheritingVelocity; }
-    unsigned char IsInheritingLocal() { return (unsigned char)m_EmitterFlags.m_bInheritingLocal; }
+    unsigned char IsNodeInheritingLocal() { return (unsigned char)m_EmitterFlags.m_bInheritingLocal; }
     unsigned char IsInheritingPart() { return (unsigned char)m_EmitterFlags.m_bInheritingPart; }
     unsigned char IsSplat() { return (unsigned char)m_EmitterFlags.m_bSplat; }
     unsigned char IsDistortion() { return (unsigned char)m_EmitterFlags.m_bDistortion; }
@@ -314,7 +314,7 @@ public:
     void EnableAffectedByWind();
     void EnableTinted();
     void EnableBouncing();
-    void EnableRandom();
+    void EnableRandomStart();
     void EnableRandomOrder();
     void EnableInheriting();
     void EnableInheritingLocal();
@@ -325,14 +325,11 @@ public:
     void EnableAlwaysAnimating();
     void EnableSortedAsRenderable(bool bEnable);
     void EnableSortedAsParticle(bool bEnable);
-    void EnableRandomStart();
     unsigned char IsAffectedByWind();
     unsigned char IsBouncing();
     unsigned char IsInheriting();
-    unsigned char IsNodeInheritingLocal();
     unsigned char IsPointToPoint();
     unsigned char IsPointToPointSel();
-    unsigned char IsRandomStart();
     unsigned char IsTinted();
 
     float m_fDeadSpace;
