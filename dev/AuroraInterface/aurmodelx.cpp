@@ -1,5 +1,21 @@
 #include "aurorainterface.h"
 
+// PC 0x00642730
+template void CResHelper<CResMDX, RESTYPE_MDX>::SetResRef(const CResRef& cResRef, BOOL bRequest);
+
+// PC 0x006428F0
+CAuroraModelX::CAuroraModelX(CResRef cResRef, BOOL bAutoRequest)
+{
+    SetResRef(cResRef, bAutoRequest);
+}
+
+// PC 0x00642980
+template CResHelper<CResMDX, RESTYPE_MDX>::~CResHelper();
+
+CAuroraModelX::~CAuroraModelX()
+{
+}
+
 // PC 0x00642690
 unsigned int CAuroraModelX::GetModelDataSize()
 {
@@ -40,20 +56,4 @@ void CAuroraModelX::Unload()
     {
         m_pRes->Release();
     }
-}
-
-// PC 0x00642730
-template void CResHelper<CResMDX, RESTYPE_MDX>::SetResRef(const CResRef& cResRef, BOOL bRequest);
-
-// PC 0x006428F0
-CAuroraModelX::CAuroraModelX(CResRef cResRef, BOOL bAutoRequest)
-{
-    SetResRef(cResRef, bAutoRequest);
-}
-
-// PC 0x00642980
-template CResHelper<CResMDX, RESTYPE_MDX>::~CResHelper();
-
-CAuroraModelX::~CAuroraModelX()
-{
 }

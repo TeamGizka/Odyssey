@@ -600,18 +600,6 @@ int CExoResMan::m_sbSupressMissingResources = 0;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-
-// PC 0x0043F350
-unsigned char* CResRef::GetResRef() const
-{
-    return (unsigned char*)m_resRef;
-}
 
 // PC 0x00654D20
 CResRef::CResRef()
@@ -620,6 +608,18 @@ CResRef::CResRef()
     {
         m_resRef[i] = 0;
     }
+}
+
+// PC 0x00656BE0
+CResRef::CResRef(const CExoString& sString)
+{
+    *this = sString;
+}
+
+// PC 0x00656C00
+CResRef::CResRef(char* pString)
+{
+    *this = pString;
 }
 
 // PC 0x00654D40
@@ -675,6 +675,12 @@ void CResRef::CopyToString(char* pString) const
     pString[16] = 0;
 }
 
+// PC 0x0043F350
+unsigned char* CResRef::GetResRef() const
+{
+    return (unsigned char*)m_resRef;
+}
+
 // PC 0x00654EA0
 char* CResRef::GetResRefStr() const
 {
@@ -698,6 +704,12 @@ unsigned char CResRef::GetLength() const
         nLength++;
     }
     return nLength;
+}
+
+// PC 0x00656C20
+int CResRef::operator!=(const CResRef& other) const
+{
+    return !(*this == other);
 }
 
 // PC 0x00654F00
@@ -790,18 +802,6 @@ CResRef CResRef::operator=(unsigned char* pResRef)
     return *this;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -2576,23 +2576,6 @@ int CExoResMan::GetResourceImageFileState(const CExoString& sFileName)
     return -1;
 }
 
-// PC 0x00657540
-BOOL CExoResMan::Exists(const CResRef& cResRef, unsigned short nType,
-                        unsigned int* pnTableType)
-{
-    CExoKeyTable* pTable = NULL;
-    CKeyTableEntry* pEntry;
-
-    BOOL bExists = GetKeyEntry(cResRef, nType, &pTable, &pEntry);
-
-    if (bExists && pnTableType != NULL)
-    {
-        *pnTableType = pTable->m_nTableType;
-    }
-
-    return bExists;
-}
-
 // PC 0x00657520
 int CExoResMan::ResourceImageFileExists(CExoString& sFileName)
 {
@@ -2611,6 +2594,23 @@ unsigned int CExoResMan::GetResourceImageFileSize(const CExoString& sFileName)
     }
 
     return 0;
+}
+
+// PC 0x00657540
+BOOL CExoResMan::Exists(const CResRef& cResRef, unsigned short nType,
+                        unsigned int* pnTableType)
+{
+    CExoKeyTable* pTable = NULL;
+    CKeyTableEntry* pEntry;
+
+    BOOL bExists = GetKeyEntry(cResRef, nType, &pTable, &pEntry);
+
+    if (bExists && pnTableType != NULL)
+    {
+        *pnTableType = pTable->m_nTableType;
+    }
+
+    return bExists;
 }
 
 //
@@ -5451,24 +5451,24 @@ BOOL CExoResMan::ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer)
     return FALSE;
 }
 
-// PC 0x00656BE0
-CResRef::CResRef(const CExoString& sString)
-{
-    *this = sString;
-}
-
-// PC 0x00656C00
-CResRef::CResRef(char* pString)
-{
-    *this = pString;
-}
-
-// PC 0x00656C20
-int CResRef::operator!=(const CResRef& other) const
-{
-    return !(*this == other);
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

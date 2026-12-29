@@ -1,5 +1,19 @@
 #include "aurorainterface.h"
 
+// PC 0x006415B0
+template void CResHelper<CResTXB, RESTYPE_TXB>::SetResRef(const CResRef& cResRef, BOOL bRequest);
+
+// PC 0x00641770
+CAuroraProcessedTexture::CAuroraProcessedTexture(CResRef cResRef, BOOL bAutoRequest)
+{
+    SetResRef(cResRef, bAutoRequest);
+}
+
+// PC 0x00641560
+CAuroraProcessedTexture::~CAuroraProcessedTexture()
+{
+}
+
 // PC 0x00641240
 BOOL CAuroraProcessedTexture::GetProcessedTextureAttrib(int* pnWidth, int* pnHeight, char* pnEncoding,
                                                         int* pnCompressedSize, int* pnDataSize, int* pnTXISize,
@@ -154,18 +168,4 @@ BOOL CAuroraProcessedTexture::ReadProcessedTextureHeader(int* pnWidth, int* pnHe
         *pnCompressedSize = pHeader->m_nDataSize;
     }
     return TRUE;
-}
-
-// PC 0x00641560
-CAuroraProcessedTexture::~CAuroraProcessedTexture()
-{
-}
-
-// PC 0x006415B0
-template void CResHelper<CResTXB, RESTYPE_TXB>::SetResRef(const CResRef& cResRef, BOOL bRequest);
-
-// PC 0x00641770
-CAuroraProcessedTexture::CAuroraProcessedTexture(CResRef cResRef, BOOL bAutoRequest)
-{
-    SetResRef(cResRef, bAutoRequest);
 }

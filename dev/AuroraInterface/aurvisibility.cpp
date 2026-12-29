@@ -1,5 +1,34 @@
 #include "aurorainterface.h"
 
+// PC 0x00641890
+template CResHelper<CResVIS, RESTYPE_VIS>::~CResHelper();
+
+// PC 0x006418E0
+template void CResHelper<CResVIS, RESTYPE_VIS>::SetResRef(const CResRef& cResRef, BOOL bRequest);
+
+// PC 0x00641AA0
+CAuroraVisibility::CAuroraVisibility(CResRef cResRef, BOOL bAutoRequest)
+{
+    m_bLoaded = FALSE;
+    SetResRef(cResRef, bAutoRequest);
+}
+
+// PC 0x00641B20
+CAuroraVisibility::~CAuroraVisibility()
+{
+    UnloadVisibility();
+}
+
+void CAuroraVisibility::UnloadVisibility()
+{
+    if (m_bLoaded)
+    {
+        m_pRes->Release();
+        m_bLoaded = FALSE;
+        SetResRef("", TRUE);
+    }
+}
+
 // PC 0x00641820
 unsigned int CAuroraVisibility::GetVisibilityDataSize()
 {
@@ -32,33 +61,4 @@ BOOL CAuroraVisibility::LoadVisibility()
     pPrefix->nType = RESTYPE_VIS;
     m_bLoaded = TRUE;
     return TRUE;
-}
-
-// PC 0x00641890
-template CResHelper<CResVIS, RESTYPE_VIS>::~CResHelper();
-
-// PC 0x006418E0
-template void CResHelper<CResVIS, RESTYPE_VIS>::SetResRef(const CResRef& cResRef, BOOL bRequest);
-
-// PC 0x00641AA0
-CAuroraVisibility::CAuroraVisibility(CResRef cResRef, BOOL bAutoRequest)
-{
-    m_bLoaded = FALSE;
-    SetResRef(cResRef, bAutoRequest);
-}
-
-// PC 0x00641B20
-CAuroraVisibility::~CAuroraVisibility()
-{
-    UnloadVisibility();
-}
-
-void CAuroraVisibility::UnloadVisibility()
-{
-    if (m_bLoaded)
-    {
-        m_pRes->Release();
-        m_bLoaded = FALSE;
-        SetResRef("", TRUE);
-    }
 }

@@ -1,29 +1,29 @@
 #include "aurorainterface.h"
 
-// PC 0x005F52F0
-CResPVD::~CResPVD()
+//
+
+// PC 0x005F55C0
+BinaryDataResource::BinaryDataResource(const CResRef& cResRef)
 {
+    m_bLoaded = FALSE;
+    SetResRef(cResRef, FALSE);
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+// PC 0x005F5640
+BinaryDataResource::~BinaryDataResource()
+{
+    UnloadBytes();
+}
+
+void BinaryDataResource::UnloadBytes()
+{
+    if (m_bLoaded)
+    {
+        m_pRes->Release();
+        m_bLoaded = FALSE;
+    }
+}
+
 // PC 0x005F5300
 BOOL BinaryDataResource::LoadBytes()
 {
@@ -69,30 +69,13 @@ unsigned int BinaryDataResource::GetDataSize()
     return m_pRes->GetSize();
 }
 
+// PC 0x005F52F0
+CResPVD::~CResPVD()
+{
+}
+
 // PC 0x005F53B0
 template CResHelper<CResPVD, RESTYPE_PVD>::~CResHelper();
 
 // PC 0x005F5400
 template void CResHelper<CResPVD, RESTYPE_PVD>::SetResRef(const CResRef& cResRef, BOOL bRequest);
-
-// PC 0x005F55C0
-BinaryDataResource::BinaryDataResource(const CResRef& cResRef)
-{
-    m_bLoaded = FALSE;
-    SetResRef(cResRef, FALSE);
-}
-
-// PC 0x005F5640
-BinaryDataResource::~BinaryDataResource()
-{
-    UnloadBytes();
-}
-
-void BinaryDataResource::UnloadBytes()
-{
-    if (m_bLoaded)
-    {
-        m_pRes->Release();
-        m_bLoaded = FALSE;
-    }
-}
