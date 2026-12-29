@@ -1093,6 +1093,14 @@ void CPanelStore::SetMode(eStoreMode eMode, float fDelay)
     m_lbDesc.AddEventFade(0.0f, 1.0f, 0.1f, fHalfDelay + fHalfDelay, fDelay, GUI_EVENT_TYPE_APPEND);
 }
 
+void CPanelStore::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam >= 1)
+    {
+        m_pStore->CloseStore();
+    }
+}
+
 // PC 0x005852A0
 void CPanelStore::OnPurchaseConfirmation(CGuiControl* pControl, long nParam)
 {
@@ -1100,14 +1108,6 @@ void CPanelStore::OnPurchaseConfirmation(CGuiControl* pControl, long nParam)
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
