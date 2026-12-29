@@ -144,6 +144,27 @@ int AurCubeMapAvailable()
 
     return returnval;
 }
+bool CheckExtension(char* sExtension, unsigned char const* sExtensions)
+{
+    unsigned char const* pExtension = sExtensions;
+    unsigned int nExtensionLength = strlen(sExtension);
+    unsigned char const* pEnd = sExtensions + strlen((char const*)sExtensions);
+
+    while (pExtension < pEnd)
+    {
+        int nTokenLength = strcspn((char const*)pExtension, " ");
+
+        if (nExtensionLength == nTokenLength &&
+            strncmp(sExtension, (char const*)pExtension, nTokenLength) == 0)
+        {
+            return true;
+        }
+
+        pExtension += nTokenLength + 1;
+    }
+
+    return false;
+}
 // PC 0x0061D330
 int AurGetAvailableStencilBits()
 {
