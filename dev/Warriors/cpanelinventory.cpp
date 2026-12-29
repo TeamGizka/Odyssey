@@ -8,7 +8,7 @@
 #include "exoresman.h"
 #include "exo2da.h"
 #include "cguimanager.h"
-#include "cpanelinventory.h"
+#include "cguicollections.h"
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "cplayercreature.h"

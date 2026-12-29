@@ -13,7 +13,7 @@
 #include "CCreature.h"
 #include "cplayercreature.h"
 #include "artplaceable.h"
-#include "cscriptlocation.h"
+#include "scriptclasses.h"
 #include "cstatuslist.h"
 #include "worldtimer.h"
 #include "resgff.h"

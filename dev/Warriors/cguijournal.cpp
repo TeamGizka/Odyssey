@@ -8,7 +8,7 @@
 #include "cguimanager.h"
 #include "cguijournal.h"
 #include "cpanelingameloop.h"
-#include "cpanelinventory.h"
+#include "cguicollections.h"
 #include "cpanelmessage.h"
 #include "cpanelplayerstatus.h"
 #include "cappbase.h"

@@ -34,7 +34,7 @@
 #include "cfloatymanager.h"
 #include "cguimessagebox.h"
 #include "cpanelcombathealth.h"
-#include "cpanelinventory.h"
+#include "cguicollections.h"
 #include "cpanelmodelview.h"
 #include "cpanelplayerstatus.h"
 #include "cpanelpcstyles.h"

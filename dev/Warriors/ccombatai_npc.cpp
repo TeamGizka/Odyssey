@@ -8,7 +8,7 @@
 #include <time.h>
 #include <string.h>
 #include "exoresman.h"
-#include "ccombatai_npc.h"
+#include "ccombatai.h"
 #include "ccombataiqueue.h"
 #include "CCreature.h"
 #include "ccombatanimation.h"

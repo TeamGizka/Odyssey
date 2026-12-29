@@ -1,5 +1,5 @@
-#ifndef _SCRIPTEVENT_H_
-#define _SCRIPTEVENT_H_
+#ifndef _CSCRIPTEVENT_H_
+#define _CSCRIPTEVENT_H_
 
 #include "exobase.h"
 

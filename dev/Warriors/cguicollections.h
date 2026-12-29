@@ -1,5 +1,5 @@
-#ifndef _CPANELINVENTORY_H_
-#define _CPANELINVENTORY_H_
+#ifndef _CGUICOLLECTIONS_H_
+#define _CGUICOLLECTIONS_H_
 
 #include "cgui.h"
 #include "cguicontrol.h"

@@ -13,7 +13,7 @@
 #include "../Aurora/aurcamera.h"
 #include "../exoinput/inputclass.h"
 #include "Lti/RenderSystem.h"
-#include "ccameracombat.h"
+#include "cbehaviorcombatcamera.h"
 #include "artplaceable.h"
 #include "canimbase.h"
 #include "cappbase.h"

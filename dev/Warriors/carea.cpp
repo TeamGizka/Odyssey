@@ -18,7 +18,7 @@
 #include "ccreatureappearance.h"
 #include "cgroundpile.h"
 #include "careaambients.h"
-#include "scriptevent.h"
+#include "cscriptevent.h"
 #include "hexgridparser.h"
 #include "aimaster.h"
 #include "beziertrack.h"

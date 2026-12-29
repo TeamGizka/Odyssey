@@ -7,7 +7,7 @@
 #include "exobase.h"
 #include "resgff.h"
 #include "../Math3D/math3d.h"
-#include "cscriptlocation.h"
+#include "scriptclasses.h"
 
 // PC 0x004784C0
 CScriptLocation::CScriptLocation()

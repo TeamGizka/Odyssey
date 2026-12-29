@@ -14,7 +14,7 @@
 #include "cplayercreature.h"
 #include "artplaceable.h"
 #include "cconversation.h"
-#include "scriptevent.h"
+#include "cscriptevent.h"
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "carea.h"

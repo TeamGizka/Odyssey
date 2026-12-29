@@ -10,7 +10,7 @@
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "carea.h"
-#include "ccombatai_npc.h"
+#include "ccombatai.h"
 #include "ccombataiqueue.h"
 #include "CCreature.h"
 #include "cplayercreature.h"
