@@ -637,7 +637,7 @@ void CAIMaster::UpdateState()
             nSlice = nRemaining;
         }
 
-        unsigned __int64 nStart = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+        unsigned __int64 nStart = GetHighResolutionTimer();
         unsigned __int64 nNow = nStart;
         BOOL bFirst = TRUE;
         BOOL bDone = FALSE;
@@ -690,7 +690,7 @@ void CAIMaster::UpdateState()
                     pFirst = pObject;
                 }
 
-                g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+                GetHighResolutionTimer();
                 if (pObject && (pObject != pFirst || bFirst == TRUE))
                 {
                     if (pObject->GetCGameObject_AI())
@@ -708,7 +708,7 @@ void CAIMaster::UpdateState()
                 }
 
                 bFirst = FALSE;
-                nNow = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+                nNow = GetHighResolutionTimer();
             }
         }
         while (!EventPending(nCurrentCalendarDay, nCurrentTimeOfDay) && !bDone && nNow - nStart <= nSlice);

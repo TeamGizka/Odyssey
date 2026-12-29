@@ -192,6 +192,9 @@ public:
     void NoSeriously_ClearALLEvents();
     void ClearAllEvents(const CObjectId& oidObject);
     void ClearEventQueue();
+    // INFERRED: the image names the timer ahead of every function of aimaster.cpp that reads it
+    // DEBT: no build has the name of this member, its calls are expanded everywhere
+    unsigned __int64 GetHighResolutionTimer() { return g_pExoBase->GetExoTimers()->GetHighResolutionTimer(); }
     void UpdateState();
 
     CAIList m_aAILists[AIMASTER_NUM_LISTS];     // +0
