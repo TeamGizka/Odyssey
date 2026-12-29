@@ -4,6 +4,8 @@
 #include "exobase.h"
 #include "exoresman.h"
 #include "script.h"
+#include "resgff.h"
+#include "../Math3D/math3d.h"
 
 class CExoRand
 {

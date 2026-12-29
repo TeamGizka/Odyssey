@@ -2,12 +2,12 @@
 #define __SCRIPT_H__
 
 #include "exobase.h"
-#include "resgff.h"
 #include "exoresman.h"
-#include "../Math3D/math3d.h"
+
 
 class CResGFF;
 class CResStruct;
+class Vector;
 class CVirtualMachine;
 class CVirtualMachineDebuggerInstance;
 class CScriptCompilerInternal;
