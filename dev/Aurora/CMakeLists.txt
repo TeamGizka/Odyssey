@@ -47,4 +47,6 @@ jade_library(aurora "..\\commoninclude" "/G7"
 
 # aurora.lib also holds the objects of AuroraInterface and Math3D (inferred): in the executable they stand between
 # the objects of Aurora, where only the search of one common library puts them.
-target_sources(aurora PRIVATE $<TARGET_OBJECTS:aurorainterface> $<TARGET_OBJECTS:math3d>)
+# Both projects have an aurmodel.obj. A library holds one object of a name, so the one of Aurora took the place of the
+# other, and the executable gets CAuroraModel from aurorainterface.lib, behind all of aurora.lib (inferred).
+target_sources(aurora PRIVATE $<FILTER:$<TARGET_OBJECTS:aurorainterface>,EXCLUDE,/aurmodel\\.cpp> $<TARGET_OBJECTS:math3d>)

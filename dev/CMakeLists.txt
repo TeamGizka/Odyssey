@@ -5,4 +5,4 @@ foreach(project Warriors script Aurora exobase AuroraInterface Math3D exoinput e
 endforeach()
 
 jade_program(JadeEmpire Warriors Warriors.rc
-  aurora exobase exoinput exosound exomovieplayer namegen minigame script)
+  aurora aurorainterface exobase exoinput exosound exomovieplayer namegen minigame script)
