@@ -736,16 +736,6 @@ int CCombatAI::DoFavoredMoveLookup(unsigned int nFavored)
     return nResult;
 }
 
-// PC 0x00437620
-BOOL CCombatAI::ThrowCoin(float fChance)
-{
-    if (rand() * RAND_SCALE <= fChance)
-    {
-        return TRUE;
-    }
-    return FALSE;
-}
-
 // PC 0x0043A2A0
 int CCombatAI::DoAttack(int nMove)
 {
@@ -1104,6 +1094,16 @@ int CCombatAI::SelectIndexUsingCDF(float* pfCDF, int nCount)
         }
     }
     return 0;
+}
+
+// PC 0x00437620
+BOOL CCombatAI::ThrowCoin(float fChance)
+{
+    if (rand() * RAND_SCALE <= fChance)
+    {
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // PC 0x0043AD00

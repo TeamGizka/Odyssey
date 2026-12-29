@@ -153,66 +153,6 @@ void CGameOptions::SetControllerType(int nType)
     }
 }
 
-// PC 0x00456EC0
-void CGameOptions::SetActionForButton(unsigned int nType, int nButton, int nAction)
-{
-    if (nButton < 0 || nButton >= GAMEOPTIONS_NUM_BUTTONS)
-    {
-        return;
-    }
-
-    if (nType == 0)
-    {
-        if (nAction < 0 || nAction >= GAMEOPTIONS_NUM_BUTTONS)
-        {
-            m_anButtonActions0[nButton] = -1;
-        }
-        else
-        {
-            m_anButtonActions0[nButton] = nAction;
-            m_anActionButtons0[nAction] = nButton;
-        }
-    }
-    else if (nType == 1)
-    {
-        if (nAction < 0 || nAction >= GAMEOPTIONS_NUM_ACTIONS)
-        {
-            m_anButtonActions1[nButton] = -1;
-        }
-        else
-        {
-            m_anButtonActions1[nButton] = nAction;
-            m_anActionButtons1[nAction] = nButton;
-        }
-    }
-}
-
-// PC 0x00456DB0
-void CGameOptions::RestoreCombatDifficulty()
-{
-    m_nCombatDifficulty = m_nSavedCombatDifficulty;
-    m_nMinigameDifficulty = m_nSavedMinigameDifficulty;
-}
-
-// PC 0x00456DD0
-int CGameOptions::SetMinigameDifficulty(unsigned int nDifficulty)
-{
-    if (nDifficulty == GAME_DIFFICULTY_JADEMASTER)
-    {
-        if (m_nCombatDifficulty != GAME_DIFFICULTY_JADEMASTER)
-        {
-            m_nSavedMinigameDifficulty = m_nMinigameDifficulty;
-            nDifficulty = GAME_DIFFICULTY_HARD;
-        }
-    }
-    else
-    {
-        m_nSavedMinigameDifficulty = nDifficulty;
-    }
-    m_nMinigameDifficulty = nDifficulty;
-    return m_nMinigameDifficulty;
-}
-
 // PC 0x00457CE0
 CGameOptions::~CGameOptions()
 {
@@ -290,6 +230,32 @@ void CGameOptions::SetCombatDifficulty(unsigned int nDifficulty)
     m_nCombatDifficulty = nDifficulty;
 }
 
+// PC 0x00456DB0
+void CGameOptions::RestoreCombatDifficulty()
+{
+    m_nCombatDifficulty = m_nSavedCombatDifficulty;
+    m_nMinigameDifficulty = m_nSavedMinigameDifficulty;
+}
+
+// PC 0x00456DD0
+int CGameOptions::SetMinigameDifficulty(unsigned int nDifficulty)
+{
+    if (nDifficulty == GAME_DIFFICULTY_JADEMASTER)
+    {
+        if (m_nCombatDifficulty != GAME_DIFFICULTY_JADEMASTER)
+        {
+            m_nSavedMinigameDifficulty = m_nMinigameDifficulty;
+            nDifficulty = GAME_DIFFICULTY_HARD;
+        }
+    }
+    else
+    {
+        m_nSavedMinigameDifficulty = nDifficulty;
+    }
+    m_nMinigameDifficulty = nDifficulty;
+    return m_nMinigameDifficulty;
+}
+
 // PC 0x00456EA0
 char* CGameOptions::GetImageForButton(int nButton)
 {
@@ -298,6 +264,40 @@ char* CGameOptions::GetImageForButton(int nButton)
         return "";
     }
     return m_asButtonImages[nButton];
+}
+
+// PC 0x00456EC0
+void CGameOptions::SetActionForButton(unsigned int nType, int nButton, int nAction)
+{
+    if (nButton < 0 || nButton >= GAMEOPTIONS_NUM_BUTTONS)
+    {
+        return;
+    }
+
+    if (nType == 0)
+    {
+        if (nAction < 0 || nAction >= GAMEOPTIONS_NUM_BUTTONS)
+        {
+            m_anButtonActions0[nButton] = -1;
+        }
+        else
+        {
+            m_anButtonActions0[nButton] = nAction;
+            m_anActionButtons0[nAction] = nButton;
+        }
+    }
+    else if (nType == 1)
+    {
+        if (nAction < 0 || nAction >= GAMEOPTIONS_NUM_ACTIONS)
+        {
+            m_anButtonActions1[nButton] = -1;
+        }
+        else
+        {
+            m_anButtonActions1[nButton] = nAction;
+            m_anActionButtons1[nAction] = nButton;
+        }
+    }
 }
 
 // PC 0x00456F40

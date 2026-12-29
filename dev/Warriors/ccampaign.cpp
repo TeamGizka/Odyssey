@@ -655,12 +655,6 @@ int CCampaign::CopyToInProgress(const CExoString& sName, BOOL bCopy)
     return 0;
 }
 
-// PC 0x00424700
-CPlayerCreature* CCampaign::GetPlayerCreature()
-{
-    return (CPlayerCreature*)GetGameObject(0, OBJECT_TYPE_PLAYERCREATURE, 0, TRUE);
-}
-
 // PC 0x0042D250
 void CCampaign::DeactivateMiniGame()
 {
@@ -841,12 +835,6 @@ Failed:
     return FALSE;
 }
 
-// PC 0x00424A80
-unsigned __int64 CCampaign::GetPlayedTime()
-{
-    return m_nTimePlayed - m_nStartTime + g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
-}
-
 // PC 0x004273D0
 BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
 {
@@ -914,6 +902,18 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
         UpdateScreen(FALSE, bPresent); \
     }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -2127,6 +2127,12 @@ CArea* CCampaign::GetActiveArea()
     return pObject->AsCArea();
 }
 
+// PC 0x00424700
+CPlayerCreature* CCampaign::GetPlayerCreature()
+{
+    return (CPlayerCreature*)GetGameObject(0, OBJECT_TYPE_PLAYERCREATURE, 0, TRUE);
+}
+
 // PC 0x00428F00
 void CCampaign::UpdateCamera()
 {
@@ -2596,12 +2602,6 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
     }
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -5070,6 +5070,12 @@ void CCampaign::CutsceneStuntModelAnimation(CObjectId& oidTarget, CExoString& sM
     m_pStuntModelManager->AddStuntModel(oidTarget, sModel, sAnimation, m_pConversationObject, bLoopingAnimation, bMoveToOrigin, bPauseConversation, fTargetScale);
 }
 
+// PC 0x00424A80
+unsigned __int64 CCampaign::GetPlayedTime()
+{
+    return m_nTimePlayed - m_nStartTime + g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+}
+
 // PC 0x00424AB0
 void CCampaign::GetFormattedPlayedTime(unsigned int* pHours, unsigned int* pMinutes, unsigned int* pSeconds)
 {
@@ -5183,12 +5189,6 @@ CGameEffect* CCampaign::Create2DAEffect(int n2DAEffect, int nRowIndex)
 return pEffect;
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //

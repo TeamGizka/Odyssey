@@ -1605,44 +1605,6 @@ void CCreature::Transform(int nAppearance, int nHeadType)
     }
 }
 
-// PC 0x004B84A0
-void CCreature::PlayAttackSound()
-{
-    if (m_nAttackSoundDelay > 0)
-    {
-        m_nAttackSoundDelay--;
-        SoundSource_PlaySoundSet(SOUNDSET_ENTRY_ATTACK);
-    }
-    else
-    {
-        m_nAttackSoundDelay = (rand() % 5) * 2 + 15;
-        SoundSource_PlaySoundSet(SOUNDSET_ENTRY_BATTLECRY);
-    }
-}
-
-// PC 0x004B8870
-void CCreature::DeactivateNeutralBehavior()
-{
-    int nFaction = GetCGameObject_AI()->GetFaction();
-    if (nFaction == STANDARD_FACTION_NEUTRAL || nFaction < 0 || nFaction > STANDARD_FACTION_LAST)
-    {
-        if (m_pCombatAI->GetNeutralStatus(NEUTRAL_STATUS_BEHAVIOR))
-        {
-            unsigned long nEffectId = m_pCombatAI->GetNeutralStatusFlag(NEUTRAL_STATUS_BEHAVIOR);
-            m_cEffects.RemoveEffectById(nEffectId, FALSE);
-        }
-        m_pCombatAI->ClearNeutralStatus();
-        m_pCombatAnimation->m_nNeutralAnimation = -1;
-    }
-}
-
-// PC 0x004B8DD0
-void CCreature::SetPlotGiver(int bPlotGiver)
-{
-    m_bPlotGiver = bPlotGiver;
-    UpdateIsAllowedToFade(!bPlotGiver);
-}
-
 // PC 0x004B95C0
 void RunTransitionLeftEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
 {
@@ -1722,6 +1684,44 @@ void CCreature::RegisterSoundCallbacks()
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -2403,21 +2403,21 @@ BOOL CCreature::Load(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 
-// PC 0x004B8240
-void CCreature::SetAggressivenessValue(unsigned short nAggressiveness)
-{
-    if (nAggressiveness > 9)
-    {
-        m_nAggressiveness = 9;
-    }
-    else
-    {
-        m_nAggressiveness = nAggressiveness;
-    }
-
-    m_pCombatAI->m_nAggressiveness = m_nAggressiveness;
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -4003,12 +4003,6 @@ void CCreature::Update()
     }
 }
 
-// PC 0x004B8960
-BOOL CCreature::GetIsHenchman()
-{
-    return m_bIsHenchman;
-}
-
 // PC 0x004C8D30
 void CCreature::CheckScriptedAnimation()
 {
@@ -4079,20 +4073,6 @@ int CCreature::GetStatBase(int nStat)
     }
 
     return nValue;
-}
-
-// PC 0x004B8210
-int CCreature::GetStatusFlag(unsigned short nStatus)
-{
-    int nFlag = -1;
-
-    CStatus* pStatus = m_cStatusList.GetStatus(nStatus);
-    if (pStatus)
-    {
-        nFlag = pStatus->m_nFlag;
-    }
-
-    return nFlag;
 }
 
 // PC 0x004CBBE0
@@ -4983,6 +4963,26 @@ void CCreature::SlamVFXCallBack(CAurObject* pObject, char* szEvent, void* pUserD
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -11239,6 +11239,35 @@ int CCreature::StopLipSync()
     return FALSE;
 }
 
+// PC 0x004B8210
+int CCreature::GetStatusFlag(unsigned short nStatus)
+{
+    int nFlag = -1;
+
+    CStatus* pStatus = m_cStatusList.GetStatus(nStatus);
+    if (pStatus)
+    {
+        nFlag = pStatus->m_nFlag;
+    }
+
+    return nFlag;
+}
+
+// PC 0x004B8240
+void CCreature::SetAggressivenessValue(unsigned short nAggressiveness)
+{
+    if (nAggressiveness > 9)
+    {
+        m_nAggressiveness = 9;
+    }
+    else
+    {
+        m_nAggressiveness = nAggressiveness;
+    }
+
+    m_pCombatAI->m_nAggressiveness = m_nAggressiveness;
+}
+
 // PC 0x004C2970
 void CCreature::StartCharging()
 {
@@ -13489,35 +13518,6 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, int bAlterna
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004C3070
 int CCreature::DoEvasion(float fX, float fY, int nInput)
@@ -13677,6 +13677,21 @@ void CCreature::PlayHealSound()
     else
     {
         g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_HEAL_DENIED);
+    }
+}
+
+// PC 0x004B84A0
+void CCreature::PlayAttackSound()
+{
+    if (m_nAttackSoundDelay > 0)
+    {
+        m_nAttackSoundDelay--;
+        SoundSource_PlaySoundSet(SOUNDSET_ENTRY_ATTACK);
+    }
+    else
+    {
+        m_nAttackSoundDelay = (rand() % 5) * 2 + 15;
+        SoundSource_PlaySoundSet(SOUNDSET_ENTRY_BATTLECRY);
     }
 }
 
@@ -14066,6 +14081,22 @@ BOOL CCreature::GetIsNeutral()
     return bNeutral;
 }
 
+// PC 0x004B8870
+void CCreature::DeactivateNeutralBehavior()
+{
+    int nFaction = GetCGameObject_AI()->GetFaction();
+    if (nFaction == STANDARD_FACTION_NEUTRAL || nFaction < 0 || nFaction > STANDARD_FACTION_LAST)
+    {
+        if (m_pCombatAI->GetNeutralStatus(NEUTRAL_STATUS_BEHAVIOR))
+        {
+            unsigned long nEffectId = m_pCombatAI->GetNeutralStatusFlag(NEUTRAL_STATUS_BEHAVIOR);
+            m_cEffects.RemoveEffectById(nEffectId, FALSE);
+        }
+        m_pCombatAI->ClearNeutralStatus();
+        m_pCombatAnimation->m_nNeutralAnimation = -1;
+    }
+}
+
 // PC 0x004CD940
 void CCreature::SetCombatNeutralBehavior(int nBehavior)
 {
@@ -14113,6 +14144,12 @@ BOOL CCreature::GetIsSelectedHenchman()
     }
 
     return bSelected;
+}
+
+// PC 0x004B8960
+BOOL CCreature::GetIsHenchman()
+{
+    return m_bIsHenchman;
 }
 
 // PC 0x004C47D0
@@ -15100,43 +15137,6 @@ void CCreature::RemoveTemporaryStyle(int nIndex)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004C5330
 void CCreature::LoadSharedCombatStuntmodel()
@@ -15299,6 +15299,13 @@ BOOL CCreature::RemoveStyleRIM(int nStyle)
     }
 
     return FALSE;
+}
+
+// PC 0x004B8DD0
+void CCreature::SetPlotGiver(int bPlotGiver)
+{
+    m_bPlotGiver = bPlotGiver;
+    UpdateIsAllowedToFade(!bPlotGiver);
 }
 
 // PC 0x004C5580
@@ -15586,13 +15593,6 @@ void CCreature::IlluminationRestore()
     m_vIlluminationColor = Vector(0.0f, 0.0f, 0.0f);
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
