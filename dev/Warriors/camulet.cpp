@@ -138,6 +138,16 @@ int CAmulet::GetGemCount(int nGem)
     return nCount;
 }
 
+BOOL CAmulet::GetHealActive(unsigned char nHealType)
+{
+    return FALSE;
+}
+
+BOOL CAmulet::GetShieldActive(unsigned char nDamageType)
+{
+    return FALSE;
+}
+
 // PC 0x004ACA30
 int CAmulet::SetGem(CGem* pGem, int nSlot)
 {
@@ -163,6 +173,18 @@ int CAmulet::SetGem(CGem* pGem, int nSlot)
 float CAmulet::AdjustDamage(float fDamage, unsigned char nDamageType)
 {
     return fDamage;
+}
+
+void CAmulet::CrackGem(int nSlot)
+{
+    CExoString sGem;
+    CExoString sMessage;
+    CGem* pGem = m_pGems[nSlot];
+    pGem->OnUnequip(m_pPlayer, -1);
+    m_pGems[nSlot] = NULL;
+    EXOASSERT(FALSE);
+    m_pPlayer->MoveGemFromInventoryToAmulet(pGem->m_nGemId, nSlot);
+    delete pGem;
 }
 
 // PC 0x004ACA90
@@ -236,6 +258,10 @@ void CAmulet::ResolveCombatGems(int bEquip)
 
 // Empty in this build
 void CAmulet::SubtractGemEffects()
+{
+}
+
+void CAmulet::AddGemEffects()
 {
 }
 
