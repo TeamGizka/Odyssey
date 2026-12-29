@@ -31,7 +31,7 @@ public:
     CResRef GetIcon();
     int GetPercentChanceOfCombining(int, int);
     int GetRecipeName();
-    BOOL IsSimple();
+    int IsSimple();
     BOOL UseRecipeOnPlayer();
     BOOL UseUnknownRecipeOnPlayer(int);
     CGemRecipe()
@@ -64,7 +64,7 @@ public:
 
     void LoadRecipes();
     void PurgeRecipes();
-    int AddGem(int);
+    BOOL AddGem(int);
     int CheckForSpecialRecipe();
     int CheckForStandardRecipe();
     int GetResultingGem();
