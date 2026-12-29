@@ -156,48 +156,6 @@ CExoLinkedList CAuroraInterface::m_lstModel;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x005D6B00
 static char* GetResourceImagePath()
@@ -234,6 +192,48 @@ CAuroraInterface::~CAuroraInterface()
         {
             pModel->UnloadModel();
             delete pModel;
+        }
+    }
+}
+
+void CAuroraInterface::RequestModel(char* szName)
+{
+    CExoString sModelName;
+    CExoString sLowerName;
+    CExoLinkedListNode* pPosition;
+    CAuroraModel* pModel;
+
+    sLowerName = szName;
+    sLowerName = sLowerName.LowerCase();
+    pPosition = m_lstModel.GetHeadPos();
+    pModel = (CAuroraModel*)m_lstModel.GetHead();
+    while (pPosition != NULL)
+    {
+        if (pModel != NULL)
+        {
+            pModel->GetResRef().CopyToString(sModelName);
+            sModelName = sModelName.LowerCase();
+            if (sModelName == sLowerName)
+            {
+                return;
+            }
+            if (sModelName > sLowerName)
+            {
+                break;
+            }
+        }
+        pModel = (CAuroraModel*)m_lstModel.GetNext(pPosition);
+    }
+    pModel = new CAuroraModel(szName, TRUE);
+    if (pModel != NULL)
+    {
+        if (pPosition != NULL)
+        {
+            m_lstModel.AddBefore(pModel, pPosition);
+        }
+        else
+        {
+            m_lstModel.AddTail(pModel);
         }
     }
 }
