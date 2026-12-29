@@ -72,7 +72,7 @@ public:
     };
 
     PartCollision(MdlNode* pNode) : Part(pNode) { m_nState = COLLISION_STATE_NONE; }
-    virtual ~PartCollision();
+    virtual ~PartCollision() {}
 
     virtual PartCollision* AsPartCollision() { return this; }
     virtual bool IsRenderable();
@@ -81,7 +81,7 @@ public:
     virtual int GetBoundsReferenceFrame() { return 0; }
 
     virtual Vector GetCenter() const = 0;
-    virtual const Vector& GetMovementDirection() const;
+    virtual const Vector& GetMovementDirection() const { return m_vMovementDirection; }
     virtual void GetCollisionBox(Vector& vMinimum, Vector& vMaximum, float fRadius) const = 0;
     virtual bool CollideSegment(Vector& vStart, Vector& vEnd, Vector& vPushOut, bool bCharacter) const = 0;
     virtual bool CollidePoint(Vector& vPoint, Vector& vPushOut) const = 0;
@@ -114,7 +114,7 @@ public:
 class PartCollisionSphere : public PartCollision
 {
 public:
-    PartCollisionSphere(MdlNode* pNode) : PartCollision(pNode) {}
+    PartCollisionSphere(MdlNode* pNode);
 
     virtual PartCollisionSphere* AsPartCollisionSphere() { return this; }
     virtual void ResetDefaultValues();

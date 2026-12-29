@@ -3,15 +3,6 @@
 #include <math.h>
 #include <string.h>
 
-// PC 0x005E1540
-const Vector& PartCollision::GetMovementDirection() const
-{
-    return m_vMovementDirection;
-}
-// PC 0x005E2030
-PartCollision::~PartCollision()
-{
-}
 // PC 0x005E1570
 float PartCollision::GetRadius() const
 {
@@ -125,6 +116,10 @@ Part* MdlNodeCollisionSphere::InternalCreateInstance()
     Part* pPart = new PartCollisionSphere(this);
     pPart->ResetDefaultValues();
     return pPart;
+}
+
+PartCollisionSphere::PartCollisionSphere(MdlNode* pNode) : PartCollision(pNode)
+{
 }
 
 // PC 0x005E1740
