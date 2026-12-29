@@ -8,13 +8,12 @@
 #include <string.h>
 #include <dbghelp.h>
 #include "Lti/RenderSystem.h"
+#include "Lti/Lti_Debug.h"
 
 // The code of the exceptions the engine raises itself
 #define LTI_EXCEPTION_CODE      0xA00
 
 #define LTI_DEBUG_RULE          "============================================================================\n"
-
-struct LtiDebugMemDelta;
 
 static CONTEXT s_cContext;
 static HANDLE s_hProcess = NULL;

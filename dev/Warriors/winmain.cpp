@@ -34,6 +34,7 @@
 #include "../Aurora/aurrenderdx.h"
 #include "Lti/RenderSystem.h"
 #include "Lti/SettingsSerializer.h"
+#include "Lti/Lti_Debug.h"
 
 #define MILLISECONDS_PER_SECOND     1000
 
@@ -67,22 +68,6 @@
 #define SAVE_DISK_SPACE             0x3200000
 #define SAVE_SCREEN_TIME            3000        // milliseconds
 #define SAVE_SCREEN_STEPS           17
-struct LtiDebugMemDeltaEntry
-{
-    unsigned int m_nSize;
-    int m_nCount;
-    int m_nDelta;
-};
-struct LtiDebugMemDelta
-{
-    int m_nEntries;
-    LtiDebugMemDeltaEntry* m_pEntries;
-    int m_nReserved8;
-    int m_nFirstAlloc;
-    int m_nLastAlloc;
-    int m_nReserved20;
-};
-struct _EXCEPTION_POINTERS;
 void AurRenderStrings();
 void AurStringsClearBuffer();
 void AurStringsRenderBuffer();
@@ -92,12 +77,6 @@ LRESULT CALLBACK AurWndProc(HWND hWindow, UINT nMsg, WPARAM wParam, LPARAM lPara
 int AurWindowUp();
 void AllowAccessibilityShortcutKeys(bool bAllow);
 void PlayGame();
-bool LtiDebug_EnableAllocLogging(bool bEnable);
-bool LtiDebug_SetMemAllocDeltas(LtiDebugMemDelta* pDeltas);
-void LtiDebug_CheckMemory();
-void LtiDebug_Init();
-void LtiDebug_Shutdown();
-int LtiDebug_ExceptionFilter(_EXCEPTION_POINTERS* pPointers);
 extern float g_fFontScale;
 extern float FPS;
 extern float memoryfree;

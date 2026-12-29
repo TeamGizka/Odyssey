@@ -63,6 +63,7 @@
 #include "../Aurora/aurstring.h"
 #include "../Aurora/aurtexman.h"
 #include "../Aurora/aurrenderdx.h"
+#include "Lti/Lti_Debug.h"
 
 // The version of the demo the console left for the reboot
 #define DEMO_REBOOT_NONE            2
@@ -116,7 +117,6 @@
 // Deletes an object the application owns
 #define APP_DELETE(p)               if (p) { delete p; p = NULL; }
 #define STATUS_COMBAT_INPUT         5
-void LtiDebug_CheckMemory();
 extern int WindowActive;
 extern int g_DeleteBasicTextures;
 extern bool* g_rgbFaceMaterialsTable;
