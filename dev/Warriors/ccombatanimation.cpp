@@ -128,7 +128,7 @@
 
 
 #define READY_ANIMATION_BLEND_TIME      0.04f
-const float GETUP_PERSONAL_SPACE = 1.0f;
+const float DEFAULT_ANIMATION_SPEED = 1.0f;
 
 // The status of a creature whose transformation shows its own body
 #define STATUS_CHARGE_NEUTRAL           48
@@ -824,7 +824,7 @@ void CCombatAnimation::PlayNextAnimationInQueue(int bTransition, float fBlend)
 
         const char* szName = g_pAppBase->GetCombat()->GetMoveName(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle());
         sSwingSound = g_pAppBase->GetCombat()->GetMoveSwingSound(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle());
-        float fSpeed = 1.0f;
+        float fSpeed = DEFAULT_ANIMATION_SPEED;
         if (g_pAppBase->GetCombat()->GetMoveIgnoreTimeFactor(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle()))
         {
             float fFactor = m_pCreature->m_fTimeFactor;
@@ -1708,7 +1708,7 @@ void CCombatAnimation::PlayGetUpAnimation(int bInstant, int nAnimation)
     {
         cElement.m_nAnimation = rand() % 2 ? GETUP_ANIMATION_INSTANT + 1 : GETUP_ANIMATION_INSTANT;
     }
-    else if (!m_pCreature->m_pAppearance->m_nSkeletonType && !(m_pCreature->GetPersonalSpace() >= GETUP_PERSONAL_SPACE))
+    else if (!m_pCreature->m_pAppearance->m_nSkeletonType && !(m_pCreature->GetPersonalSpace() >= 1.0f))
     {
         cElement.m_nAnimation = rand() % 2 ? GETUP_ANIMATION + 1 : GETUP_ANIMATION;
     }
