@@ -4,12 +4,14 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#include <time.h>
 #include "aurora.h"
 #include "aurinternal.h"
 #include "aurmodel.h"
 #include "aurgrass.h"
 #include "aurrenderdx.h"
 #include "aurtexman.h"
+#include "aurcamera.h"
 class CAurTexture;
 void AurTextureRelease(CAurTexture* pTexture);
 void AurTextureAddRef(CAurTexture* pTexture);
@@ -17,6 +19,11 @@ void AurTextureMakeCurrent();
 void AurTextureUpdateCurrentFrame();
 bool PostProcessedNormalsEqual(const Vector& vFirst, const Vector& vSecond);
 bool PostProcessedVertexAlphasEqual(const float& fFirst, const float& fSecond);
+char* GetToken(char** psLine);
+Gob* FindGob(char* sName);
+Model* FindModel(char* sName);
+void MakeInlineNodeList(MdlNode* pNode, List<MdlNode*>& lstNodes);
+extern char returnvalue[1024];
 
 char versionstring[32];
 float memoryfree = 0.0f;
@@ -44,6 +51,13 @@ void DestroyCAurora()
     CAurInternal::DestroyCAuroraInstance();
 }
 
+void sleep(long nMilliseconds)
+{
+    clock_t nEndTime = clock() + nMilliseconds;
+    while (nEndTime > clock())
+        ;
+}
+
 // PC 0x005D4A60
 void AurMakeCurrent()
 {
@@ -52,6 +66,119 @@ void AurMakeCurrent()
     memoryfree = cStatus.dwAvailPhys / 1024.0f;
     AurTextureMakeCurrent();
 }
+
+int AurAddDrawableSquare(float* pVertices, unsigned long nColor)
+{
+    unsigned long nPool;
+    nPool = D3DRender::RequestPool(0, 5 * sizeof(RenderVertexVTC), 0, 0x1011, &nPool);
+    RenderVertexVTC* pSquare = (RenderVertexVTC*)D3DRender::LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
+
+    pSquare[0].SetTexCoord(0.0f, 0.0f);
+    pSquare[1].SetTexCoord(1.0f, 0.0f);
+    pSquare[2].SetTexCoord(1.0f, 1.0f);
+    pSquare[3].SetTexCoord(0.0f, 1.0f);
+    for (int i = 0; i < 4; i++)
+    {
+        pSquare[i].position[0] = pVertices[3 * i];
+        pSquare[i].position[1] = pVertices[3 * i + 1];
+        pSquare[i].position[2] = pVertices[3 * i + 2];
+        pSquare[i].color = nColor;
+    }
+    pSquare[4] = pSquare[0];
+
+    D3DRender::UnlockPool(nPool);
+    D3DRender::AddSquareToRender(nPool);
+    return nPool;
+}
+
+void AurRemoveDrawableSquare(unsigned long nSquare)
+{
+    if (nSquare != D3DRender::INVALID_POOL)
+    {
+        D3DRender::RemoveSquareToRender(nSquare);
+    }
+}
+
+void AurRemoveAllDrawableSquares()
+{
+    D3DRender::RemoveAllDrawableSquares();
+}
+
+char* debugsquaretexture(char* sArguments)
+{
+    if (g_pDebugSquareTexture)
+    {
+        AurTextureRelease(g_pDebugSquareTexture);
+        g_pDebugSquareTexture = NULL;
+    }
+    if (sArguments == NULL || *sArguments == 0)
+    {
+        return "Texture pointer == NULL";
+    }
+    g_pDebugSquareTexture = AurTextureGet(sArguments);
+    AurTextureMakeCurrent();
+    if (g_pDebugSquareTexture == NULL)
+    {
+        return "Texture pointer == NULL";
+    }
+    if (g_pDebugSquareTexture->IsNull())
+    {
+        return "Texture is null texture";
+    }
+    if (g_pDebugSquareTexture->IsInvalid())
+    {
+        return "Texture is null texture";
+    }
+    return "Texture pointer valid";
+}
+
+char* addsquaretorender(char* sArguments)
+{
+    float afVertices[12];
+    int nValues = sscanf(sArguments, "%g %g %g  %g %g %g  %g %g %g  %g %g %g", &afVertices[0], &afVertices[1],
+                         &afVertices[2], &afVertices[3], &afVertices[4], &afVertices[5], &afVertices[6],
+                         &afVertices[7], &afVertices[8], &afVertices[9], &afVertices[10], &afVertices[11]);
+    if (nValues < 6)
+    {
+        float fX = 0.0f;
+        float fY = 0.0f;
+        float fZ = 0.0f;
+        if (nValues >= 3)
+        {
+            fX = afVertices[0];
+            fY = afVertices[1];
+            fZ = afVertices[2];
+        }
+        afVertices[0] = fX - 10.0f;
+        afVertices[1] = fY - 10.0f;
+        afVertices[2] = fZ;
+        afVertices[3] = fX + 10.0f;
+        afVertices[4] = fY - 10.0f;
+        afVertices[5] = fZ;
+        afVertices[6] = fX + 10.0f;
+        afVertices[7] = fY + 10.0f;
+        afVertices[8] = fZ;
+        afVertices[9] = fX - 10.0f;
+        afVertices[10] = fY + 10.0f;
+        afVertices[11] = fZ;
+    }
+    unsigned long nSquare = AurAddDrawableSquare(afVertices, 0xffffffff);
+    sprintf(returnvalue, "%u", nSquare);
+    return returnvalue;
+}
+
+char* removesquaretorender(char* sArguments)
+{
+    AurRemoveDrawableSquare(atoi(GetToken(&sArguments)));
+    return "SUCKS-EGGS";
+}
+
+char* removeallsquarestorender(char* sArguments)
+{
+    AurRemoveAllDrawableSquares();
+    return "Success";
+}
+
 // PC 0x005D4AA0
 CAurPathInfo::CAurPathInfo()
 {
@@ -63,6 +190,13 @@ void AurInitExtensions()
 {
     D3DRender::InitExtensions();
 }
+
+char* AurGetVersionString(char* sArguments)
+{
+    sprintf(versionstring, "JE0031a");
+    return versionstring;
+}
+
 // PC 0x005D4AD0
 const char* AurGetVersionStringOfAurIOVersion(int nVersion)
 {
@@ -90,6 +224,45 @@ const char* AurGetVersionStringOfAurIOVersion(int nVersion)
     }
     return sVersion;
 }
+
+bool QueryPointInFrustrum(Vector& vPoint, float fRadius)
+{
+    Camera* pCamera = (Camera*)FindGob("camera");
+    for (int i = 0; i < pCamera->m_lstViewVolume.m_nCount; i++)
+    {
+        if (SphereAbovePlane(vPoint, fRadius, pCamera->m_lstViewVolume[i]) > 0.0f)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+void AurGetGLError()
+{
+}
+
+void AurSetPauseOverlayColor(float fRed, float fGreen, float fBlue, float fAlpha)
+{
+    g_rgbaPauseOverlayColor = ((unsigned int)(fAlpha * 255.0f) << 24) |
+                              ((unsigned int)(fRed * 255.0f) << 16) |
+                              ((unsigned int)(fGreen * 255.0f) << 8) |
+                              (unsigned int)(fBlue * 255.0f);
+}
+
+char* testsetpausecolor(char* sArguments)
+{
+    double fRed = atof(GetToken(&sArguments));
+    double fGreen = atof(GetToken(&sArguments));
+    double fBlue = atof(GetToken(&sArguments));
+    double fAlpha = atof(GetToken(&sArguments));
+    g_rgbaPauseOverlayColor = ((unsigned int)(fAlpha * 255.0) << 24) |
+                              ((unsigned int)(fRed * 255.0) << 16) |
+                              ((unsigned int)(fGreen * 255.0) << 8) |
+                              (unsigned int)(fBlue * 255.0);
+    return "SUCCESS";
+}
+
 // PC 0x005D4B20
 void AurEnableSpeedBlur()
 {
@@ -100,6 +273,19 @@ void AurDisableSpeedBlur()
 {
     D3DRender::m_bSpeedBlurEnabled = false;
 }
+
+char* startblur(char* sArguments)
+{
+    AurEnableSpeedBlur();
+    return "blah";
+}
+
+char* endblur(char* sArguments)
+{
+    AurDisableSpeedBlur();
+    return "blah";
+}
+
 // PC 0x005D4B40
 void AurEnableSaturation()
 {
@@ -151,11 +337,253 @@ void AurSetDepthOfField(float fNear, float fFar)
 {
     D3DRender::SetDepthOfField(fNear, fFar);
 }
+
+void AurGetDepthOfField(float* pfNear, float* pfFar)
+{
+    D3DRender::GetDepthOfField(pfNear, pfFar);
+}
+
 // PC 0x005D4BE0
 void AurSetDepthOfFieldFuzzyness(int nFuzzyness)
 {
     D3DRender::SetDepthOfFieldFuzzyness(nFuzzyness);
 }
+
+int AurGetDepthOfFieldFuzzyness(int nFuzzyness)
+{
+    return D3DRender::GetDepthOfFieldFuzzyness();
+}
+
+void AurSetSpeedBlurRatio(float fRatio)
+{
+    CAurRenderOptions::m_fAccumulationRatio = fRatio;
+}
+
+void AurAddDependency(char* sFile, List<char*>& lstDependencies);
+void AurAddNodeDependencies(MdlNode* pNode, List<char*>& lstDependencies);
+
+int AurGetModelDependencies(char* sModel, List<char*>& lstDependencies)
+{
+    char sFile[32];
+
+    disablepostprocessing = true;
+    Model* pModel = FindModel(sModel);
+    if (pModel == NULL)
+    {
+        disablepostprocessing = false;
+        return 0;
+    }
+
+    pModel->AddRef((Gob*)NULL);
+    sprintf(sFile, "%s.mdl", pModel->m_sName);
+    AurAddDependency(sFile, lstDependencies);
+    if (pModel->m_pRootNode)
+    {
+        AurAddNodeDependencies(pModel->m_pRootNode, lstDependencies);
+    }
+    Model* pSuperModel = pModel;
+    while (pSuperModel->m_pSupermodel)
+    {
+        sprintf(sFile, "%s.mdl", pSuperModel->m_pSupermodel->m_sName);
+        AurAddDependency(sFile, lstDependencies);
+        pSuperModel = pSuperModel->m_pSupermodel;
+    }
+    disablepostprocessing = false;
+    pModel->DelRef((Gob*)NULL);
+    return 1;
+}
+
+void AurAddDependency(char* sFile, List<char*>& lstDependencies)
+{
+    bool bFound = false;
+    for (int i = 0; i < lstDependencies.m_nCount; i++)
+    {
+        if (strcmp(sFile, lstDependencies[i]) == 0)
+        {
+            bFound = true;
+        }
+    }
+    if (!bFound)
+    {
+        char* sDependency = new char[strlen(sFile) + 1];
+        strcpy(sDependency, sFile);
+        lstDependencies.Add(sDependency);
+    }
+}
+
+void AurAddNodeDependencies(MdlNode* pNode, List<char*>& lstDependencies)
+{
+    char sFile[128];
+
+    if (pNode->IsMdlNodeTriMesh())
+    {
+        MdlNodeTriMesh* pMesh = (MdlNodeTriMesh*)pNode;
+        if (pMesh->m_sTexture1[0] != 0)
+        {
+            CAurTexture* pTexture = AurTextureGet(pMesh->m_sTexture1);
+            if (pTexture)
+            {
+                if (!pTexture->IsNull() && pTexture->GetName()[0] != 0)
+                {
+                    sprintf(sFile, "%s.tga", pTexture->GetName());
+                    AurAddDependency(sFile, lstDependencies);
+                    sprintf(sFile, "%s.lmi", pTexture->GetName());
+                    AurAddDependency(sFile, lstDependencies);
+                }
+                AurTextureRelease(pTexture);
+            }
+        }
+        if (pMesh->m_pNodeMaterial)
+        {
+            Model* pModel = pMesh->m_pModel->AsModel();
+            if (pModel)
+            {
+                sprintf(sFile, "%s.mat", pModel->m_sName);
+                AurAddDependency(sFile, lstDependencies);
+            }
+            if (stricmp(pMesh->m_pNodeMaterial->m_asTextures[0], "NULL") != 0)
+            {
+                sprintf(sFile, "%s.tga", pMesh->m_pNodeMaterial->m_asTextures[0]);
+                AurAddDependency(sFile, lstDependencies);
+            }
+            if (stricmp(pMesh->m_pNodeMaterial->m_asTextures[1], "NULL") != 0)
+            {
+                sprintf(sFile, "%s.tga", pMesh->m_pNodeMaterial->m_asTextures[1]);
+                AurAddDependency(sFile, lstDependencies);
+            }
+            if (stricmp(pMesh->m_pNodeMaterial->m_asTextures[2], "NULL") != 0)
+            {
+                sprintf(sFile, "%s.tga", pMesh->m_pNodeMaterial->m_asTextures[2]);
+                AurAddDependency(sFile, lstDependencies);
+            }
+            if (stricmp(pMesh->m_pNodeMaterial->m_asTextures[3], "NULL") != 0)
+            {
+                sprintf(sFile, "%s.tga", pMesh->m_pNodeMaterial->m_asTextures[3]);
+                AurAddDependency(sFile, lstDependencies);
+            }
+            pMesh->m_pNodeMaterial->InitializeTextures();
+            if (pMesh->m_pNodeMaterial->m_pTexture0 && pMesh->m_pNodeMaterial->m_pTexture0->IsTxiLoaded() != TXI_MISSING)
+            {
+                sprintf(sFile, "%s.txi", pMesh->m_pNodeMaterial->m_pTexture0->GetName());
+                AurAddDependency(sFile, lstDependencies);
+            }
+            if (pMesh->m_pNodeMaterial->m_pTexture1 && pMesh->m_pNodeMaterial->m_pTexture1->IsTxiLoaded() != TXI_MISSING)
+            {
+                sprintf(sFile, "%s.txi", pMesh->m_pNodeMaterial->m_pTexture1->GetName());
+                AurAddDependency(sFile, lstDependencies);
+            }
+            if (pMesh->m_pNodeMaterial->m_pTexture2 && pMesh->m_pNodeMaterial->m_pTexture2->IsTxiLoaded() != TXI_MISSING)
+            {
+                sprintf(sFile, "%s.txi", pMesh->m_pNodeMaterial->m_pTexture2->GetName());
+                AurAddDependency(sFile, lstDependencies);
+            }
+            if (pMesh->m_pNodeMaterial->m_pTexture3 && pMesh->m_pNodeMaterial->m_pTexture3->IsTxiLoaded() != TXI_MISSING)
+            {
+                sprintf(sFile, "%s.txi", pMesh->m_pNodeMaterial->m_pTexture3->GetName());
+                AurAddDependency(sFile, lstDependencies);
+            }
+            if (stricmp(pMesh->m_pNodeMaterial->m_asTextures[4], "NULL") != 0)
+            {
+                sprintf(sFile, "%s.tga", pMesh->m_pNodeMaterial->m_asTextures[4]);
+                AurAddDependency(sFile, lstDependencies);
+            }
+            if (pMesh->m_pNodeMaterial->m_pBumpMap && pMesh->m_pNodeMaterial->m_pBumpMap->IsTxiLoaded() != TXI_MISSING)
+            {
+                sprintf(sFile, "%s.txi", pMesh->m_pNodeMaterial->m_pBumpMap->GetName());
+                AurAddDependency(sFile, lstDependencies);
+            }
+            if (stricmp(pMesh->m_pNodeMaterial->m_asTextures[5], "NULL") != 0)
+            {
+                if (pMesh->m_pNodeMaterial->m_pEnvMap)
+                {
+                    int nFileRange = pMesh->m_pNodeMaterial->m_pEnvMap->GetFileRange();
+                    if (nFileRange != 0)
+                    {
+                        for (int i = 0; i < nFileRange; i++)
+                        {
+                            sprintf(sFile, "%s%d.tga", pMesh->m_pNodeMaterial->m_pEnvMap->GetName(), i);
+                            AurAddDependency(sFile, lstDependencies);
+                        }
+                    }
+                    else
+                    {
+                        sprintf(sFile, "%s.tga", pMesh->m_pNodeMaterial->m_pEnvMap->GetName());
+                        AurAddDependency(sFile, lstDependencies);
+                    }
+                    if (pMesh->m_pNodeMaterial->m_pEnvMap->IsTxiLoaded() != TXI_MISSING)
+                    {
+                        sprintf(sFile, "%s.txi", pMesh->m_pNodeMaterial->m_pEnvMap->GetName());
+                        AurAddDependency(sFile, lstDependencies);
+                    }
+                }
+                else
+                {
+                    sprintf(sFile, "%s_CouldBeSphereOrCube.tga", pMesh->m_pNodeMaterial->m_asTextures[5]);
+                    AurAddDependency(sFile, lstDependencies);
+                }
+            }
+        }
+    }
+    else if (pNode->IsMdlNodeEmitter())
+    {
+        MdlNodeEmitter* pEmitter = (MdlNodeEmitter*)pNode;
+        if (pEmitter->m_sTexture[0] != 0 && stricmp(pEmitter->m_sTexture, "NULL") != 0)
+        {
+            sprintf(sFile, "%s.tga", pEmitter->m_sTexture);
+            AurAddDependency(sFile, lstDependencies);
+            CAurTexture* pTexture = AurTextureGet(pEmitter->m_sTexture);
+            if (pTexture)
+            {
+                if (pTexture->IsTxiLoaded() != TXI_MISSING)
+                {
+                    sprintf(sFile, "%s.txi", pEmitter->m_sTexture);
+                    AurAddDependency(sFile, lstDependencies);
+                }
+                AurTextureRelease(pTexture);
+            }
+        }
+        if (pEmitter->m_sChunkName[0] != 0 && stricmp(sFile, "NULL") != 0)
+        {
+            sprintf(sFile, "%s.mdl", pEmitter->m_sChunkName);
+            AurAddDependency(sFile, lstDependencies);
+        }
+    }
+
+    for (int i = 0; i < pNode->m_lChildren.m_nCount; i++)
+    {
+        AurAddNodeDependencies(pNode->m_lChildren[i], lstDependencies);
+    }
+}
+
+void AurGetModelBinaryMaterialDependencies(char* sModel, List<char*>& lstDependencies)
+{
+    Model* pModel = FindModel(sModel);
+    if (pModel && (pModel->m_nType & MaxTree::BINARY_TYPE_FLAG))
+    {
+        pModel->AddRef((Gob*)NULL);
+        if (pModel->m_pRootNode)
+        {
+            List<MdlNode*> lstNodes;
+            MakeInlineNodeList(pModel->m_pRootNode, lstNodes);
+            for (int i = 0; i < lstNodes.m_nCount; i++)
+            {
+                MdlNodeTriMesh* pMesh = lstNodes[i]->AsMdlNodeTriMesh();
+                if (pMesh && pMesh->m_nMaterialID != -1)
+                {
+                    char sFile[256];
+                    sprintf(sFile, "%u.mab", pMesh->m_nMaterialID);
+                    AurAddDependency(sFile, lstDependencies);
+                }
+            }
+        }
+        pModel->DelRef((Gob*)NULL);
+    }
+}
+
+void AurPersistDisplay()
+{
+}
+
 void CAurRenderOptions::SetGrassNearClip(float fGrassNearClip)
 {
     CAurTriangleBin::m_fNearRadiusSquared = fGrassNearClip * fGrassNearClip;
@@ -210,6 +638,18 @@ void CAurRenderOptions::GetPixelFlareThreshhold(float* pfRed, float* pfGreen, fl
 {
     D3DRender::GetPixelFlareThreshhold(pfRed, pfGreen, pfBlue, pfAlpha);
 }
+
+char* CAurRoomGetName(CAurRoom* pRoom)
+{
+    return pRoom->m_sName;
+}
+
+void CAurRoomGetBBox(CAurRoom* pRoom, Vector* pMinimum, Vector* pMaximum)
+{
+    *pMinimum = pRoom->m_vMinimum;
+    *pMaximum = pRoom->m_vMaximum;
+}
+
 // PC 0x005D4C30
 VertexData::VertexData(const Vector& vPosition, const Vector& vNormal, const Vector* pTexture0,
                        const Vector* pTexture1, const Vector* pTexture2, const Vector* pTexture3,
@@ -268,6 +708,52 @@ bool VertexData::operator==(const VertexData& other)
     }
     return false;
 }
+
+enum AuroraNoiseType
+{
+    AURORA_NOISE_WHITE = 0,
+    AURORA_NOISE_HORZLINE = 1,
+    AURORA_NOISE_VERTLINE = 2,
+    AURORA_NOISE_TYPES = 3
+};
+
+void AurSetNoiseType(AuroraNoiseType nType)
+{
+    D3DRender::cm_nNoiseType = nType;
+}
+
+AuroraNoiseType AurGetNoiseType()
+{
+    return (AuroraNoiseType)D3DRender::cm_nNoiseType;
+}
+
+char* noisetype(char* sArguments)
+{
+    static char* asNoiseTypes[AURORA_NOISE_TYPES] = { "white", "horzline", "vertline" };
+    char sType[256];
+
+    if (sscanf(sArguments, "%s", sType) == 1)
+    {
+        if (stricmp(sType, "white") == 0)
+        {
+            AurSetNoiseType(AURORA_NOISE_WHITE);
+        }
+        else if (stricmp(sType, "horzline") == 0)
+        {
+            AurSetNoiseType(AURORA_NOISE_HORZLINE);
+        }
+        else if (stricmp(sType, "vertline") == 0)
+        {
+            AurSetNoiseType(AURORA_NOISE_VERTLINE);
+        }
+    }
+    if ((unsigned int)AurGetNoiseType() < AURORA_NOISE_TYPES)
+    {
+        return asNoiseTypes[AurGetNoiseType()];
+    }
+    return "unknown";
+}
+
 // PC 0x005D4E40
 void AurSetGamma(float fGamma)
 {
@@ -278,6 +764,39 @@ float AurGetGamma()
 {
     return D3DRender::GetGamma();
 }
+
+char* alwaysrender(char* sArguments)
+{
+    char sName[256];
+    int nEnable;
+
+    if (sArguments == NULL || *sArguments == 0)
+    {
+        return "Whatever.";
+    }
+    int nArguments = sscanf(sArguments, "%s %d", sName, &nEnable);
+    if (nArguments == 0)
+    {
+        return "Whatever.";
+    }
+    if (nArguments == 1)
+    {
+        nEnable = 1;
+    }
+    Gob* pGob = FindGob(sArguments);
+    if (pGob == NULL)
+    {
+        return "Couldn't find gob.";
+    }
+    if (nEnable)
+    {
+        pGob->EnableAlwaysRender();
+        return "alwaysrender on";
+    }
+    pGob->DisableAlwaysRender();
+    return "alwaysrender off";
+}
+
 // PC 0x005D4E60
 void AurSetFaceMaterials(int nCount, int nDefault, bool* pbWalkable, bool* pbHitCheck,
                          bool* pbCamera, bool* pbGrass, bool* pbFootsteps)
@@ -318,6 +837,21 @@ void AurSetGobLODEnabled(bool bEnabled)
 bool AurGetGobLODEnabled()
 {
     return g_bAurGobLODEnabled;
+}
+
+char* enablegoblod(char* sArguments)
+{
+    int nEnable;
+
+    if (sscanf(sArguments, "%d", &nEnable))
+    {
+        AurSetGobLODEnabled(nEnable != 0);
+    }
+    if (AurGetGobLODEnabled())
+    {
+        return "1";
+    }
+    return "0";
 }
 
 // PC 0x005D5250
