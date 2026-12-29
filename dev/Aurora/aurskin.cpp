@@ -882,6 +882,11 @@ void SkinVertexWeight::CopyStrings(const char* sBone0, const char* sBone1, const
     COPY_BONE_NAME(m_apBones[2], sBone2);
     COPY_BONE_NAME(m_apBones[3], sBone3);
 }
+
+void SkinVertexWeight::CopyStrings(const SkinVertexWeight& other)
+{
+    CopyStrings(other.m_apBones[0], other.m_apBones[1], other.m_apBones[2], other.m_apBones[3]);
+}
 // PC 0x00629560
 SkinVertexWeight& SkinVertexWeight::operator=(const SkinVertexWeight& other)
 {

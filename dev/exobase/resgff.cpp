@@ -3751,6 +3751,50 @@ void CResGFF::Pack(unsigned char nFlag, unsigned int nSize)
     }
 }
 
+BOOL CResGFF::WriteGFFFile(char* szFileName)
+{
+    if (m_pHeader == NULL)
+    {
+        return FALSE;
+    }
+
+    FILE* pFile = fopen(szFileName, "wb");
+    if (pFile == NULL)
+    {
+        return FALSE;
+    }
+
+    Pack(0, 0);
+
+    unsigned int nSize = sizeof(CResGFFHeader);
+    m_pHeader->m_nStructOffset = nSize;
+    nSize = 12 * m_pHeader->m_nStructCount + nSize;
+    m_pHeader->m_nFieldOffset = nSize;
+    nSize = 12 * m_pHeader->m_nFieldCount + nSize;
+    m_pHeader->m_nLabelOffset = nSize;
+    nSize = 16 * m_pHeader->m_nLabelCount + nSize;
+    m_pHeader->m_nDataFieldOffset = nSize;
+    nSize = m_pHeader->m_nDataFieldCount + nSize;
+    m_pHeader->m_nDataLayoutFieldOffset = nSize;
+    nSize = m_pHeader->m_nDataLayoutFieldCount + nSize;
+    m_pHeader->m_nDataLayoutListOffset = nSize;
+
+    if (fwrite(m_pHeader, sizeof(CResGFFHeader), 1, pFile) != 1 ||
+        fwrite(m_pStruct, 12 * m_pHeader->m_nStructCount, 1, pFile) != 1 ||
+        fwrite(m_pField, 12 * m_pHeader->m_nFieldCount, 1, pFile) != 1 ||
+        fwrite(m_pLabel, 16 * m_pHeader->m_nLabelCount, 1, pFile) != 1 ||
+        fwrite(m_pDataField, m_pHeader->m_nDataFieldCount, 1, pFile) != 1 ||
+        fwrite(m_pDataLayoutField, m_pHeader->m_nDataLayoutFieldCount, 1, pFile) != 1)
+    {
+        fclose(pFile);
+        return FALSE;
+    }
+
+    BOOL bWritten = fwrite(m_pDataLayoutList, m_pHeader->m_nDataLayoutListCount, 1, pFile) == 1;
+    fclose(pFile);
+    return bWritten;
+}
+
 // PC 0x00651520
 int CResGFF::GetTotalSize()
 {
