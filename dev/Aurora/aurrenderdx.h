@@ -431,7 +431,6 @@ public:
     static bool IsProgramNV(unsigned int nProgram);
     static HRESULT SetQuadIndexBuffer(int nQuads);
     static unsigned int m_nQuadIndexToken;
-    static void SetColorBuffer(unsigned int nStream, IDirect3DVertexBuffer9* pBuffer, unsigned long nOffset, int nStride);
     static void BindVertexProgram(int nProgram);
     static void TrackMatrix(unsigned int nAddress, Aurora::AuroraTrackMatrixModeEnum nMode, Aurora::AuroraTrackMatrixMultiplyEnum nMultiply);
     static bool LoadByteCodeProgramNV(unsigned int nProgram, void* pData, int nSize,

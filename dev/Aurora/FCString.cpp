@@ -1814,7 +1814,7 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
             }
         }
         g_lpFontVB->Unlock();
-        D3DRender::SetColorBuffer(0, g_lpFontVB, 0, sizeof(FCStringVertex));
+        Dx9State::SetStreamSource(0, g_lpFontVB, 0, sizeof(FCStringVertex));
     //
     //
     //
