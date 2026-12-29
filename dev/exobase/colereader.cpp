@@ -350,6 +350,24 @@ int COleReader::CloseSubFile(COleRecord* pRecord)
     return nResult;
 }
 
+BOOL COleReader::IsValidOleType(unsigned char* pEntry)
+{
+    switch (pEntry[0x42])
+    {
+    case 1:
+    case 2:
+    case 3:
+    case 5:
+        return TRUE;
+    }
+    return FALSE;
+}
+
+int COleReader::ResolveOleType(unsigned char* pEntry)
+{
+    return pEntry[0x42];
+}
+
 // PC 0x00527F80
 FILE* COleReader::GetFile()
 {
