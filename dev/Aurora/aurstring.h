@@ -11,6 +11,7 @@
 
 class CCacheFontManager;
 class CStringItem;
+class CCaret;
 
 struct CStringColor
 {
@@ -28,17 +29,6 @@ struct CStringColor
 };
 
 extern CStringColor g_cSavedCol;
-
-class CCaret
-{
-public:
-    CCaret() : m_sCaret("["), m_nLinePos(0), m_nColumnPos(0), m_fPosition(0.0f) {}
-
-    char* m_sCaret;
-    int m_nLinePos;
-    int m_nColumnPos;
-    float m_fPosition;
-};
 
 struct CFCStringInfo
 {
@@ -184,6 +174,17 @@ public:
     float m_fHeight;
     float m_fBaseline;
     Gob* m_pAttachedGob;
+};
+
+class CCaret
+{
+public:
+    CCaret() : m_sCaret("["), m_nLinePos(0), m_nColumnPos(0), m_fPosition(0.0f) {}
+
+    char* m_sCaret;
+    int m_nLinePos;
+    int m_nColumnPos;
+    float m_fPosition;
 };
 
 class StringGob : public Gob, public CAurString
