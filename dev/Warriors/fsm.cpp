@@ -198,23 +198,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00474730
 CFSM::CFSM()
@@ -324,6 +307,23 @@ int CFSM::Feed(int nInput)
     return -1;
 }
 
+int CFSM::GetInputForState(int nState)
+{
+    int i;
+    for (i = 0; i < m_nNumInputs * m_nNumStates; i++)
+    {
+        if (m_pTransitions[i] == nState)
+        {
+            break;
+        }
+    }
+    if (i < m_nNumInputs * m_nNumStates)
+    {
+        return i % m_nNumInputs;
+    }
+    return -1;
+}
+
 // PC 0x00474990
 int CFSM::GetPrevState(int nState, int& nInput)
 {
@@ -370,6 +370,24 @@ int CFSM::GetPrevState(int nState, int& nInput)
     }
     nInput = nPrevInput;
     return nPrevState;
+}
+
+int CFSM::GetStateForInput(int nInput)
+{
+    int nState = 0;
+    for (int i = nInput; i < m_nNumInputs * m_nNumStates; i += m_nNumInputs)
+    {
+        if (m_pTransitions[i] != -1)
+        {
+            break;
+        }
+        nState++;
+    }
+    if (nState == m_nNumStates)
+    {
+        return -1;
+    }
+    return nState;
 }
 
 // PC 0x00474AC0
