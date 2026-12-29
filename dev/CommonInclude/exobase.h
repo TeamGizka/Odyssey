@@ -719,8 +719,8 @@ public:
         m_nTlkFlags = lsOther.m_nTlkFlags;
     }
 
+    BOOL operator==(const CExoLocString& lsString) const;
     // PC 0x00423920
-    BOOL operator==(CExoLocString& cLocString);
     CExoLocString& operator=(const CExoLocString& lsOther)
     {
         m_dwStringRef = lsOther.m_dwStringRef;

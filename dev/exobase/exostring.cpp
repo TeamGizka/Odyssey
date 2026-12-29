@@ -779,6 +779,38 @@ BOOL CExoString::ComparePrefixNoCase(const CExoString& sString, int nSize) const
     return strnicmp(sString.CStr(), m_sString, nSize) == 0;
 }
 
+BOOL CExoLocString::operator==(const CExoLocString& lsString) const
+{
+    if (m_dwStringRef == lsString.m_dwStringRef)
+    {
+        if (m_dwStringRef != STRREF_INVALID)
+        {
+            return TRUE;
+        }
+        return m_sString == lsString.m_sString;
+    }
+
+    CExoString sThis;
+    CExoString sOther;
+    if (m_dwStringRef == STRREF_INVALID)
+    {
+        sThis = m_sString;
+    }
+    else
+    {
+        sThis = g_pExoBase->GetTlkTable()->GetSimpleString(m_dwStringRef, m_nTlkFlags, 0);
+    }
+    if (lsString.m_dwStringRef == STRREF_INVALID)
+    {
+        sOther = lsString.m_sString;
+    }
+    else
+    {
+        sOther = g_pExoBase->GetTlkTable()->GetSimpleString(lsString.m_dwStringRef, lsString.m_nTlkFlags, 0);
+    }
+    return sThis == sOther;
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 // CExoLocString
 ///////////////////////////////////////////////////////////////////////////////
