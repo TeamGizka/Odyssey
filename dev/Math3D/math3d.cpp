@@ -376,83 +376,6 @@ Vector lineproject(const Vector& vStart, const Vector& vEnd,
     return vStart + w * fProjection;
 }
 
-// PC 0x005C13B0
-float Pitch(const Quaternion& quaternion)
-{
-    static Vector v(0.0f, 0.0f, 0.0f);
-    v = Vector(2.0f * (quaternion.m_fY * quaternion.m_fX -
-                                quaternion.m_fZ * quaternion.m_fW),
-                        1.0f - 2.0f * (quaternion.m_fZ * quaternion.m_fZ +
-                                       quaternion.m_fX * quaternion.m_fX),
-                        2.0f * (quaternion.m_fY * quaternion.m_fZ +
-                                quaternion.m_fW * quaternion.m_fX));
-    float fX = v.m_fX;
-    float fY = v.m_fY;
-    float fZ = v.m_fZ;
-    return (float)atan2(fZ, (float)sqrt(fX * fX + fY * fY)) * RAD_TO_DEG;
-}
-
-// PC 0x005C14D0
-Quaternion RotationArc(Vector vFirst, Vector vSecond)
-{
-    static Quaternion q;
-    vFirst.Normalize();
-    vSecond.Normalize();
-    Vector vCross = cross(vFirst, vSecond);
-    float fDot = vFirst * vSecond;
-    if (fDot <= -1.0f)
-    {
-        return Quaternion(0.0f, 1.0f, 0.0f, 0.0f);
-    }
-
-    float fScale = (float)sqrt((fDot + 1.0f) * 2.0f);
-    q.m_fX = vCross.m_fX * (1.0f / fScale);
-    q.m_fY = vCross.m_fY * (1.0f / fScale);
-    q.m_fZ = (1.0f / fScale) * vCross.m_fZ;
-    q.m_fW = fScale * 0.5f;
-    return q;
-}
-// PC 0x005C1610
-int polyhit(const Vector* pVertices, int nVertices, const Vector& vNormal,
-            const float& fDistance, const Vector& vStart, const Vector& vEnd,
-            Vector* pHit)
-{
-
-    float fStart = vNormal * vStart + fDistance;
-    float fEnd = vNormal * vEnd + fDistance;
-    if (fStart < 0.0f || fEnd > 0.0f || fStart == fEnd)
-    {
-        return 0;
-    }
-
-    static Vector the_point(0.0f, 0.0f, 0.0f);
-    static Vector side(0.0f, 0.0f, 0.0f);
-    static Vector edge(0.0f, 0.0f, 0.0f);
-    float fPosition = fStart / (fStart - fEnd);
-    the_point = (1.0f - fPosition) * vStart + fPosition * vEnd;
-    int nHit = 1;
-    int nShortEdges = 0;
-    for (int i = 0; nHit && i < nVertices; i++)
-    {
-        edge = pVertices[(i + 1) % nVertices] - pVertices[i];
-        if (edge * edge < 1e-6f)
-        {
-            nShortEdges++;
-        }
-        side = cross(edge, the_point - pVertices[i]);
-        nHit = side * vNormal >= -POLYHIT_EDGE_TOLERANCE;
-    }
-    if (nShortEdges >= nVertices - 2)
-    {
-        return 0;
-    }
-    if (nHit && pHit)
-    {
-        *pHit = the_point;
-    }
-    return nHit;
-}
-
 // PC 0x005C4780
 Vector segmentproject(const Vector& vStart, const Vector& vEnd,
                       const Vector& vPoint)
@@ -612,6 +535,22 @@ float Yaw(const Quaternion& quaternion)
            RAD_TO_DEG;
 }
 
+// PC 0x005C13B0
+float Pitch(const Quaternion& quaternion)
+{
+    static Vector v(0.0f, 0.0f, 0.0f);
+    v = Vector(2.0f * (quaternion.m_fY * quaternion.m_fX -
+                                quaternion.m_fZ * quaternion.m_fW),
+                        1.0f - 2.0f * (quaternion.m_fZ * quaternion.m_fZ +
+                                       quaternion.m_fX * quaternion.m_fX),
+                        2.0f * (quaternion.m_fY * quaternion.m_fZ +
+                                quaternion.m_fW * quaternion.m_fX));
+    float fX = v.m_fX;
+    float fY = v.m_fY;
+    float fZ = v.m_fZ;
+    return (float)atan2(fZ, (float)sqrt(fX * fX + fY * fY)) * RAD_TO_DEG;
+}
+
 // PC 0x005C5130
 float Roll(Quaternion quaternion)
 {
@@ -671,6 +610,67 @@ Quaternion pointto(const Vector& vector)
         fAngle = PI - fAngle;
     }
     return Quaternion(normalize(a), fAngle);
+}
+
+// PC 0x005C14D0
+Quaternion RotationArc(Vector vFirst, Vector vSecond)
+{
+    static Quaternion q;
+    vFirst.Normalize();
+    vSecond.Normalize();
+    Vector vCross = cross(vFirst, vSecond);
+    float fDot = vFirst * vSecond;
+    if (fDot <= -1.0f)
+    {
+        return Quaternion(0.0f, 1.0f, 0.0f, 0.0f);
+    }
+
+    float fScale = (float)sqrt((fDot + 1.0f) * 2.0f);
+    q.m_fX = vCross.m_fX * (1.0f / fScale);
+    q.m_fY = vCross.m_fY * (1.0f / fScale);
+    q.m_fZ = (1.0f / fScale) * vCross.m_fZ;
+    q.m_fW = fScale * 0.5f;
+    return q;
+}
+// PC 0x005C1610
+int polyhit(const Vector* pVertices, int nVertices, const Vector& vNormal,
+            const float& fDistance, const Vector& vStart, const Vector& vEnd,
+            Vector* pHit)
+{
+
+    float fStart = vNormal * vStart + fDistance;
+    float fEnd = vNormal * vEnd + fDistance;
+    if (fStart < 0.0f || fEnd > 0.0f || fStart == fEnd)
+    {
+        return 0;
+    }
+
+    static Vector the_point(0.0f, 0.0f, 0.0f);
+    static Vector side(0.0f, 0.0f, 0.0f);
+    static Vector edge(0.0f, 0.0f, 0.0f);
+    float fPosition = fStart / (fStart - fEnd);
+    the_point = (1.0f - fPosition) * vStart + fPosition * vEnd;
+    int nHit = 1;
+    int nShortEdges = 0;
+    for (int i = 0; nHit && i < nVertices; i++)
+    {
+        edge = pVertices[(i + 1) % nVertices] - pVertices[i];
+        if (edge * edge < 1e-6f)
+        {
+            nShortEdges++;
+        }
+        side = cross(edge, the_point - pVertices[i]);
+        nHit = side * vNormal >= -POLYHIT_EDGE_TOLERANCE;
+    }
+    if (nShortEdges >= nVertices - 2)
+    {
+        return 0;
+    }
+    if (nHit && pHit)
+    {
+        *pHit = the_point;
+    }
+    return nHit;
 }
 
 // PC 0x005C1940

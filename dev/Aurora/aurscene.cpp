@@ -1430,6 +1430,87 @@ extern int enablerimlighting;
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x005E5290
 static char* GetDefaultResourceImagePath()
 {
@@ -1449,66 +1530,6 @@ static int NoAddResourceImageFile(char* sName, int nPriority)
 static unsigned int NoResourceImageFileSize(char* sName)
 {
     return 0;
-}
-
-// PC 0x005E63A0
-void Scene::RenderStencilShadowsForThisLight(PartLight& light, float fOpacity, int nStencil)
-{
-    float fRadius = light.m_fRadius;
-    if (light.m_fShadowRadius > 0.0f)
-    {
-        fRadius = light.m_fShadowRadius;
-    }
-    if (fRadius == 0.0f)
-    {
-        return;
-    }
-
-    static unsigned long nPool = D3DRender::RequestPool(Aurora::POOL_VERTEX, STENCIL_SHADOW_VERTICES * sizeof(RenderVertexVC), 66, 17, &nPool);
-    RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
-    if (fRadius > STENCIL_SHADOW_MAXIMUM_RADIUS)
-    {
-        pVertices[0].position[0] = m_vSceneFocus.m_fX;
-        pVertices[0].position[1] = m_vSceneFocus.m_fY;
-        pVertices[0].position[2] = m_vSceneFocus.m_fZ;
-        fRadius = STENCIL_SHADOW_MAXIMUM_RADIUS;
-    }
-    else
-    {
-        float fHeight = (float)fabs(light.m_vWorldPosition.m_fZ - m_vSceneFocus.m_fZ);
-        float fRadiusSquared = fRadius * fRadius - fHeight * fHeight;
-        if (fRadiusSquared < 0.0f)
-        {
-            fRadiusSquared = 0.0f;
-        }
-        pVertices[0].position[0] = light.m_vWorldPosition.m_fX;
-        pVertices[0].position[1] = light.m_vWorldPosition.m_fY;
-        pVertices[0].position[2] = m_vSceneFocus.m_fZ;
-        fRadius = (float)sqrt(fRadiusSquared);
-    }
-
-    D3DRender::SetStencilFunc(Aurora::CMP_LEQUAL, 1 << (nStencil - 1), 0xFFFFFFFF);
-    D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP);
-    D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
-    D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
-
-    float fRed = light.m_vShadowColor.m_fX;
-    float fGreen = light.m_vShadowColor.m_fY;
-    float fBlue = light.m_vShadowColor.m_fZ;
-    int nAlpha = (int)((fOpacity * STENCIL_SHADOW_OPACITY) * 255.0f);
-    pVertices[0].color = (((((nAlpha << 8) | (int)(fRed * 255.0f)) << 8) | (int)(fGreen * 255.0f)) << 8) | (int)(fBlue * 255.0f);
-    DWORD nEdgeColor = ((((int)(fRed * 255.0f) << 8) | (int)(fGreen * 255.0f)) << 8) | (int)(fBlue * 255.0f);
-    for (int i = 0; i < STENCIL_SHADOW_VERTICES - 1; i++)
-    {
-        float fAngle = i * STENCIL_SHADOW_ANGLE_STEP;
-        pVertices[i + 1].position[0] = (float)cos(fAngle) * fRadius + pVertices[0].position[0];
-        pVertices[i + 1].position[1] = (float)sin(fAngle) * fRadius + pVertices[0].position[1];
-        pVertices[i + 1].position[2] = m_vSceneFocus.m_fZ;
-        pVertices[i + 1].color = nEdgeColor;
-    }
-    D3DRender::RenderObjectsVC(Aurora::PRIMITIVE_TRIANGLE_FAN, nPool, STENCIL_SHADOW_VERTICES);
-    D3DRender::UnlockPool(nPool);
-    D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
 }
 
 Model* BinaryFindModel(char* sName);
@@ -2482,27 +2503,6 @@ void Scene::GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, 
     }
 }
 
-static Vector s_vSortCameraDirection;
-// PC 0x005E6AE0
-int ISortEmittersContainerCompare(const void* pA, const void* pB)
-{
-    ISortEmittersContainer* pContainerA = *(ISortEmittersContainer**)pA;
-    ISortEmittersContainer* pContainerB = *(ISortEmittersContainer**)pB;
-    Vector vOffsetA = pContainerA->GetPosition() - s_vSortCameraPosition;
-    Vector vOffsetB = pContainerB->GetPosition() - s_vSortCameraPosition;
-    float fDistanceA = vOffsetA * s_vSortCameraDirection;
-    float fDistanceB = vOffsetB * s_vSortCameraDirection;
-    if (fDistanceA > fDistanceB)
-    {
-        return -1;
-    }
-    if (fDistanceA < fDistanceB)
-    {
-        return 1;
-    }
-    return pContainerA->GetMemoryMarker() > pContainerB->GetMemoryMarker() ? -1 : 1;
-}
-
 // PC 0x005E88B0
 void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nStencil, List<Gob*>& lstCasters)
 {
@@ -2864,6 +2864,66 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
     D3DRender::Enable(Aurora::ENABLE_STENCIL_TEST);
 }
 
+// PC 0x005E63A0
+void Scene::RenderStencilShadowsForThisLight(PartLight& light, float fOpacity, int nStencil)
+{
+    float fRadius = light.m_fRadius;
+    if (light.m_fShadowRadius > 0.0f)
+    {
+        fRadius = light.m_fShadowRadius;
+    }
+    if (fRadius == 0.0f)
+    {
+        return;
+    }
+
+    static unsigned long nPool = D3DRender::RequestPool(Aurora::POOL_VERTEX, STENCIL_SHADOW_VERTICES * sizeof(RenderVertexVC), 66, 17, &nPool);
+    RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
+    if (fRadius > STENCIL_SHADOW_MAXIMUM_RADIUS)
+    {
+        pVertices[0].position[0] = m_vSceneFocus.m_fX;
+        pVertices[0].position[1] = m_vSceneFocus.m_fY;
+        pVertices[0].position[2] = m_vSceneFocus.m_fZ;
+        fRadius = STENCIL_SHADOW_MAXIMUM_RADIUS;
+    }
+    else
+    {
+        float fHeight = (float)fabs(light.m_vWorldPosition.m_fZ - m_vSceneFocus.m_fZ);
+        float fRadiusSquared = fRadius * fRadius - fHeight * fHeight;
+        if (fRadiusSquared < 0.0f)
+        {
+            fRadiusSquared = 0.0f;
+        }
+        pVertices[0].position[0] = light.m_vWorldPosition.m_fX;
+        pVertices[0].position[1] = light.m_vWorldPosition.m_fY;
+        pVertices[0].position[2] = m_vSceneFocus.m_fZ;
+        fRadius = (float)sqrt(fRadiusSquared);
+    }
+
+    D3DRender::SetStencilFunc(Aurora::CMP_LEQUAL, 1 << (nStencil - 1), 0xFFFFFFFF);
+    D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP);
+    D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
+    D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+
+    float fRed = light.m_vShadowColor.m_fX;
+    float fGreen = light.m_vShadowColor.m_fY;
+    float fBlue = light.m_vShadowColor.m_fZ;
+    int nAlpha = (int)((fOpacity * STENCIL_SHADOW_OPACITY) * 255.0f);
+    pVertices[0].color = (((((nAlpha << 8) | (int)(fRed * 255.0f)) << 8) | (int)(fGreen * 255.0f)) << 8) | (int)(fBlue * 255.0f);
+    DWORD nEdgeColor = ((((int)(fRed * 255.0f) << 8) | (int)(fGreen * 255.0f)) << 8) | (int)(fBlue * 255.0f);
+    for (int i = 0; i < STENCIL_SHADOW_VERTICES - 1; i++)
+    {
+        float fAngle = i * STENCIL_SHADOW_ANGLE_STEP;
+        pVertices[i + 1].position[0] = (float)cos(fAngle) * fRadius + pVertices[0].position[0];
+        pVertices[i + 1].position[1] = (float)sin(fAngle) * fRadius + pVertices[0].position[1];
+        pVertices[i + 1].position[2] = m_vSceneFocus.m_fZ;
+        pVertices[i + 1].color = nEdgeColor;
+    }
+    D3DRender::RenderObjectsVC(Aurora::PRIMITIVE_TRIANGLE_FAN, nPool, STENCIL_SHADOW_VERTICES);
+    D3DRender::UnlockPool(nPool);
+    D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
+}
+
 float CAurRenderOptions::GetClothLODFarDefault()
 {
     return 24.0f;
@@ -3059,16 +3119,37 @@ const Vector& GobEmitterContainer::GetPosition() const
     return m_vPosition;
 }
 
+// PC 0x005EBF80
+void GobEmitterContainer::SortInternal()
+{
+    qsort(m_lstEmitters.m_pList, m_lstEmitters.m_nCount, sizeof(PartEmitter*), GobEmitterCompare);
+}
+
 // PC 0x005EBE90
 void GobEmitterContainer::AddEmitter(PartEmitter* pEmitter)
 {
     m_lstEmitters.Add(pEmitter);
 }
 
-// PC 0x005EBF80
-void GobEmitterContainer::SortInternal()
+static Vector s_vSortCameraDirection;
+// PC 0x005E6AE0
+int ISortEmittersContainerCompare(const void* pA, const void* pB)
 {
-    qsort(m_lstEmitters.m_pList, m_lstEmitters.m_nCount, sizeof(PartEmitter*), GobEmitterCompare);
+    ISortEmittersContainer* pContainerA = *(ISortEmittersContainer**)pA;
+    ISortEmittersContainer* pContainerB = *(ISortEmittersContainer**)pB;
+    Vector vOffsetA = pContainerA->GetPosition() - s_vSortCameraPosition;
+    Vector vOffsetB = pContainerB->GetPosition() - s_vSortCameraPosition;
+    float fDistanceA = vOffsetA * s_vSortCameraDirection;
+    float fDistanceB = vOffsetB * s_vSortCameraDirection;
+    if (fDistanceA > fDistanceB)
+    {
+        return -1;
+    }
+    if (fDistanceA < fDistanceB)
+    {
+        return 1;
+    }
+    return pContainerA->GetMemoryMarker() > pContainerB->GetMemoryMarker() ? -1 : 1;
 }
 
 // PC 0x005E6BE0

@@ -161,10 +161,42 @@ MaxFace_PostProcess& MaxFace_PostProcess::operator=(const MaxFace_PostProcess& o
     return *this;
 }
 
+// PC 0x005B2730
+Part* MdlNodeLight::InternalCreateInstance()
+{
+    Part* pPart = new PartLight(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
+// PC 0x005B27A0
+Part* MdlNodeCamera::InternalCreateInstance()
+{
+    Part* pPart = new PartCamera(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
+// PC 0x005B27E0
+Part* MdlNodeGob::InternalCreateInstance()
+{
+    Part* pPart = new PartGob(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
 // PC 0x005B2820
 Part* MdlNodeReference::InternalCreateInstance()
 {
     Part* pPart = new PartReference(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
+// PC 0x005B2940
+Part* MdlNodeCloth::InternalCreateInstance()
+{
+    Part* pPart = new PartCloth(this);
     pPart->ResetDefaultValues();
     return pPart;
 }
@@ -190,12 +222,6 @@ void MaxFace_PostProcess::SetTexIndices(int nChannel, const int* pIndices)
     }
     memcpy(pTexIndices, pIndices, 3 * sizeof(int));
 }
-// PC 0x0059CF20
-MaxFace::MaxFace()
-{
-    countmaxfaces++;
-    m_nSurfaceType = 0;
-}
 
 // PC 0x005B3460
 Part* MdlNodeDanglyBone::InternalCreateInstance()
@@ -203,6 +229,13 @@ Part* MdlNodeDanglyBone::InternalCreateInstance()
     Part* pPart = new PartDanglyBone(this);
     pPart->ResetDefaultValues();
     return pPart;
+}
+
+// PC 0x0059CF20
+MaxFace::MaxFace()
+{
+    countmaxfaces++;
+    m_nSurfaceType = 0;
 }
 
 // PC 0x0059CF40
@@ -290,14 +323,6 @@ void* MaxTree::operator new(size_t nSize)
 // PC 0x005A2660
 MaxTree::~MaxTree()
 {
-}
-
-// PC 0x005B28D0
-Part* MdlNodeAABB::InternalCreateInstance()
-{
-    Part* pPart = new PartAABB(this);
-    pPart->ResetDefaultValues();
-    return pPart;
 }
 
 // PC 0x005AB410
@@ -707,16 +732,6 @@ void ModelDestructor(void* pModel)
 void ModelParseField(void* pModel, char* szField)
 {
     ((Model*)pModel)->InternalParseField(szField);
-}
-
-// PC 0x005AC9B0
-PartGob::PartGob(MdlNode* pNode)
-    : Part(pNode)
-{
-    m_fAccuracyMultiplier = 1.0f;
-    m_fFrictionMultiplier = 1.0f;
-    m_fGravityMultiplier = 1.0f;
-    m_bMoveGob = 1;
 }
 
 // PC 0x005B5250
@@ -1197,14 +1212,6 @@ MdlNodeCollisionLozenge::MdlNodeCollisionLozenge(char* sName)
     m_nNodeType = MDLNODE_COLLISIONLOZENGE_ID;
 }
 
-// PC 0x005B2940
-Part* MdlNodeCloth::InternalCreateInstance()
-{
-    Part* pPart = new PartCloth(this);
-    pPart->ResetDefaultValues();
-    return pPart;
-}
-
 // PC 0x005B3C30
 MdlNodeCamera::MdlNodeCamera(char* sName)
     : MdlNode(sName)
@@ -1316,14 +1323,6 @@ MdlNodeLight::MdlNodeLight(char* sName)
     m_fShadowRadius = -1.0f;
     m_fShadowFadeStart = 0.3f;
     m_fShadowAlpha = 0.65f;
-}
-
-// PC 0x005B27A0
-Part* MdlNodeCamera::InternalCreateInstance()
-{
-    Part* pPart = new PartCamera(this);
-    pPart->ResetDefaultValues();
-    return pPart;
 }
 
 // PC 0x005ABCC0
@@ -1459,6 +1458,33 @@ MdlNodeCloth::MdlNodeCloth(char* sName)
     m_bReserved1A0 = 0;
     m_nNodeType = MDLNODE_CLOTH_ID;
     m_fWindMultiplier = 1.0f;
+}
+
+// PC 0x005A2D40
+void MdlNodeCloth::GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset)
+{
+    if (m_bReserved1A0)
+    {
+        unsigned long nBuffer;
+        int nSize = m_nVertexCount * m_pVertexData->m_anStride[0];
+        nBuffer = D3DRender::RequestPool(0, nSize, 0x42, 0, &nBuffer);
+        int nSourceOffset = m_pVertexData->m_anOffset[0];
+        int nSourceSize = m_nVertexCount * m_pVertexData->m_anStride[0];
+        unsigned long nSourcePool = m_pModel->AsModel()->m_pnVertexPools[1];
+        void* pSource = D3DRender::LockPool(nSourcePool, nSourceOffset, nSourceSize, 0x10);
+        void* pDest = D3DRender::LockPool(nBuffer, 0, 0, 0);
+        memcpy(pDest, pSource, m_nVertexCount * m_pVertexData->m_anStride[0]);
+        D3DRender::UnlockPool(m_pModel->AsModel()->m_pnVertexPools[1]);
+        D3DRender::UnlockPool(nBuffer);
+        *pnBuffer = nBuffer;
+        *pnOffset = 0;
+    }
+    else
+    {
+        m_bReserved1A0 = 1;
+        *pnBuffer = m_pModel->AsModel()->m_pnVertexPools[1];
+        *pnOffset = m_pVertexData->m_anOffset[0];
+    }
 }
 
 // PC 0x005B2210
@@ -1633,6 +1659,12 @@ PartReference::PartReference(MdlNode* pNode)
     m_pReferenceObject = 0;
 }
 
+// PC 0x005B1EB0
+PartReference::~PartReference()
+{
+    delete m_pReferenceObject;
+}
+
 // PC 0x0059DF30
 void MdlNodeTriMesh::SetIsMarkedRenderable(bool bSet)
 {
@@ -1767,6 +1799,15 @@ void MdlNodeTriMesh::SetIsBackgroundGeometry(bool bSet)
     else
         m_bIsBackgroundGeometry = 0;
 }
+
+// PC 0x005B2860
+PartTriMesh* MdlNodeTriMesh::InternalCreateInstance()
+{
+    PartTriMesh* pPart = new PartTriMesh(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
 // PC 0x0059DF10
 void MdlNodeTriMesh::SetIsBeaming(bool bSet)
 {
@@ -1784,6 +1825,14 @@ MdlNodeAABB::MdlNodeAABB(char* sName)
     m_pAABBTree = 0;
     m_nShadow = 0;
     m_nNodeType = MDLNODE_AABB_ID;
+}
+
+// PC 0x005B28D0
+Part* MdlNodeAABB::InternalCreateInstance()
+{
+    Part* pPart = new PartAABB(this);
+    pPart->ResetDefaultValues();
+    return pPart;
 }
 
 // PC 0x005B2660
@@ -1868,10 +1917,14 @@ void PartLight::ResetDefaultValues()
     Part::ResetDefaultValues();
 }
 
-// PC 0x005B4C00
-CAurScene* Gob::GetScene()
+// PC 0x005AC9B0
+PartGob::PartGob(MdlNode* pNode)
+    : Part(pNode)
 {
-    return m_pScene;
+    m_fAccuracyMultiplier = 1.0f;
+    m_fFrictionMultiplier = 1.0f;
+    m_fGravityMultiplier = 1.0f;
+    m_bMoveGob = 1;
 }
 
 // PC 0x0059E0A0
@@ -2187,6 +2240,27 @@ Part* Gob::GetPart(char* sName)
     return m_pRootPart;
 }
 
+// PC 0x005ACA20
+PartLight::PartLight(MdlNode* pNode)
+    : Part(pNode)
+{
+    m_bShadow = 0;
+    m_bAmbientOnly = 0;
+    m_nAffectType = 0;
+    m_fRadius = 0.0f;
+    m_nReserved80 = 0;
+    m_fPriorityValue = 0.0f;
+    m_nReserved88 = 0;
+    m_nReserved8C = 0;
+    m_nPriority = 0;
+    m_bSceneAmbientOnly = 0;
+    m_fVerticalDisplacement = 0.0f;
+    m_fFadeAlpha = 1.0f;
+    m_fMultiplier = 1.0f;
+    m_fShadowRadius = -1.0f;
+    m_fShadowAlpha = 1.0f;
+}
+
 // PC 0x005B29F0
 PartLight::~PartLight()
 {
@@ -2334,27 +2408,6 @@ void Gob::DisableAlwaysRender()
     ClearObjectFlags(GOB_FLAG_ALWAYS_RENDER);
 }
 
-// PC 0x005ACA20
-PartLight::PartLight(MdlNode* pNode)
-    : Part(pNode)
-{
-    m_bShadow = 0;
-    m_bAmbientOnly = 0;
-    m_nAffectType = 0;
-    m_fRadius = 0.0f;
-    m_nReserved80 = 0;
-    m_fPriorityValue = 0.0f;
-    m_nReserved88 = 0;
-    m_nReserved8C = 0;
-    m_nPriority = 0;
-    m_bSceneAmbientOnly = 0;
-    m_fVerticalDisplacement = 0.0f;
-    m_fFadeAlpha = 1.0f;
-    m_fMultiplier = 1.0f;
-    m_fShadowRadius = -1.0f;
-    m_fShadowAlpha = 1.0f;
-}
-
 // PC 0x005B0DB0
 void MakeInlinePartList(Part* pPart, List<Part*>& lstParts)
 {
@@ -2440,12 +2493,6 @@ void Gob::GetBoundingBox(Vector& vMinimum, Vector& vMaximum)
 {
     vMinimum = m_vBoundingBoxMinimum;
     vMaximum = m_vBoundingBoxMaximum;
-}
-
-// PC 0x005B1EB0
-PartReference::~PartReference()
-{
-    delete m_pReferenceObject;
 }
 
 // PC 0x005A39B0
@@ -2618,6 +2665,72 @@ CAurObject* Gob::HitCheckPart(CAurPart* pPart, Vector vStart, Vector vEnd, Vecto
         }
     }
     return nHit ? this : 0;
+}
+
+// PC 0x005ACBB0
+CAurObject* Gob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pInfo)
+{
+    if (!pInfo)
+    {
+        pInfo = &DefaultHitInfo;
+        pInfo->Reset(0, 0);
+    }
+    if (!m_pModel)
+    {
+        return 0;
+    }
+    if (IsAllRooms())
+    {
+        return 0;
+    }
+    if ((pInfo->m_bUseIgnoreHitCheck && GetObjectFlags(GOB_FLAG_IGNORE_HIT_CHECK)))
+    {
+        return 0;
+    }
+    if ((pInfo->m_bIgnoreFaded && m_fAlpha <= 0.25f))
+    {
+        return 0;
+    }
+
+    int bHit = 0;
+    static Vector v0_final;
+    static Vector v1_final;
+    v0_final = -m_qOrientation * (vStart - m_vPosition);
+    v1_final = -m_qOrientation * (vEnd - m_vPosition);
+    Vector vCenter;
+    GetLooseBoundingSphere(vCenter, m_fReserved1E8);
+    vCenter = -m_qOrientation * (vCenter - m_vPosition);
+    if (!SphereIntersect(v0_final, v1_final, vCenter, m_fReserved1E8))
+    {
+        return 0;
+    }
+
+    if (pInfo->m_bReservedA9)
+    {
+        if (HitCheckCollisions(vStart, vEnd, &vEnd, true, pInfo))
+        {
+            v1_final = vEnd;
+            bHit = 1;
+        }
+    }
+    else if (m_pRootPart && m_pRootPart->HitCheck(v0_final, v1_final, &v1_final, pInfo, m_fScale))
+    {
+        bHit = 1;
+    }
+    if (bHit)
+    {
+        if (!pInfo->m_bReservedA9)
+        {
+            v1_final = m_vPosition + m_qOrientation * v1_final;
+        }
+        pInfo->SetOutputPosition(v1_final);
+        pInfo->m_vOutputNormal = m_qOrientation * pInfo->m_vOutputNormal;
+        if (pHit)
+        {
+            *pHit = v1_final;
+        }
+    }
+    return bHit ? this : 0;
 }
 
 // PC 0x005A3A10
@@ -3469,72 +3582,6 @@ CAurPart* Part::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pIn
     return pHitPart;
 }
 
-// PC 0x005ACBB0
-CAurObject* Gob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pInfo)
-{
-    if (!pInfo)
-    {
-        pInfo = &DefaultHitInfo;
-        pInfo->Reset(0, 0);
-    }
-    if (!m_pModel)
-    {
-        return 0;
-    }
-    if (IsAllRooms())
-    {
-        return 0;
-    }
-    if ((pInfo->m_bUseIgnoreHitCheck && GetObjectFlags(GOB_FLAG_IGNORE_HIT_CHECK)))
-    {
-        return 0;
-    }
-    if ((pInfo->m_bIgnoreFaded && m_fAlpha <= 0.25f))
-    {
-        return 0;
-    }
-
-    int bHit = 0;
-    static Vector v0_final;
-    static Vector v1_final;
-    v0_final = -m_qOrientation * (vStart - m_vPosition);
-    v1_final = -m_qOrientation * (vEnd - m_vPosition);
-    Vector vCenter;
-    GetLooseBoundingSphere(vCenter, m_fReserved1E8);
-    vCenter = -m_qOrientation * (vCenter - m_vPosition);
-    if (!SphereIntersect(v0_final, v1_final, vCenter, m_fReserved1E8))
-    {
-        return 0;
-    }
-
-    if (pInfo->m_bReservedA9)
-    {
-        if (HitCheckCollisions(vStart, vEnd, &vEnd, true, pInfo))
-        {
-            v1_final = vEnd;
-            bHit = 1;
-        }
-    }
-    else if (m_pRootPart && m_pRootPart->HitCheck(v0_final, v1_final, &v1_final, pInfo, m_fScale))
-    {
-        bHit = 1;
-    }
-    if (bHit)
-    {
-        if (!pInfo->m_bReservedA9)
-        {
-            v1_final = m_vPosition + m_qOrientation * v1_final;
-        }
-        pInfo->SetOutputPosition(v1_final);
-        pInfo->m_vOutputNormal = m_qOrientation * pInfo->m_vOutputNormal;
-        if (pHit)
-        {
-            *pHit = v1_final;
-        }
-    }
-    return bHit ? this : 0;
-}
-
 // PC 0x005ADFB0
 static void findallmaterials(Part* pPart, List<CBaseMaterial*>& lMaterials)
 {
@@ -3825,14 +3872,6 @@ void Gob::GetLooseBoundingSphere(Vector& vPosition, float& fRadius)
     fRadius = magnitude(m_vLooseBoundingBoxMaximum - m_vLooseBoundingBoxMinimum);
 }
 
-// PC 0x005B2860
-PartTriMesh* MdlNodeTriMesh::InternalCreateInstance()
-{
-    PartTriMesh* pPart = new PartTriMesh(this);
-    pPart->ResetDefaultValues();
-    return pPart;
-}
-
 // PC 0x005A0580
 int PartEmitter::GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius,
                                    AuroraBoundsType nType)
@@ -3922,14 +3961,6 @@ int Gob::RestoreTexture()
         }
     }
     return 1;
-}
-
-// PC 0x005B27E0
-Part* MdlNodeGob::InternalCreateInstance()
-{
-    Part* pPart = new PartGob(this);
-    pPart->ResetDefaultValues();
-    return pPart;
 }
 
 void MdlNodeLight::BinaryInternalDestructor()
@@ -4465,33 +4496,6 @@ void ChangePartTexturePrefix(Part* pPart, void* pData)
     }
 }
 
-// PC 0x005A2D40
-void MdlNodeCloth::GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset)
-{
-    if (m_bReserved1A0)
-    {
-        unsigned long nBuffer;
-        int nSize = m_nVertexCount * m_pVertexData->m_anStride[0];
-        nBuffer = D3DRender::RequestPool(0, nSize, 0x42, 0, &nBuffer);
-        int nSourceOffset = m_pVertexData->m_anOffset[0];
-        int nSourceSize = m_nVertexCount * m_pVertexData->m_anStride[0];
-        unsigned long nSourcePool = m_pModel->AsModel()->m_pnVertexPools[1];
-        void* pSource = D3DRender::LockPool(nSourcePool, nSourceOffset, nSourceSize, 0x10);
-        void* pDest = D3DRender::LockPool(nBuffer, 0, 0, 0);
-        memcpy(pDest, pSource, m_nVertexCount * m_pVertexData->m_anStride[0]);
-        D3DRender::UnlockPool(m_pModel->AsModel()->m_pnVertexPools[1]);
-        D3DRender::UnlockPool(nBuffer);
-        *pnBuffer = nBuffer;
-        *pnOffset = 0;
-    }
-    else
-    {
-        m_bReserved1A0 = 1;
-        *pnBuffer = m_pModel->AsModel()->m_pnVertexPools[1];
-        *pnOffset = m_pVertexData->m_anOffset[0];
-    }
-}
-
 // Mac 0x1001CC7A8 (expanded in its only PC caller)
 void Gob::ProcessGob()
 {
@@ -4848,6 +4852,13 @@ void Gob::ReattachReference(CAurObject* pObject, char* sPart)
         }
     }
 }
+
+// PC 0x005B4C00
+CAurScene* Gob::GetScene()
+{
+    return m_pScene;
+}
+
 // PC 0x005B0380
 void Gob::CollectLights(List<PartLight*>& lstLights)
 {
@@ -5000,14 +5011,6 @@ void Gob::EnumParts(int (*pFilter)(CAurPart*), List<CAurPart*>* pParts)
     EnumParts(m_pRootPart, pFilter, pParts);
 }
 
-// PC 0x005B2730
-Part* MdlNodeLight::InternalCreateInstance()
-{
-    Part* pPart = new PartLight(this);
-    pPart->ResetDefaultValues();
-    return pPart;
-}
-
 // PC 0x005B4D40
 MdlNodeDanglyBone::MdlNodeDanglyBone(char* sName)
     : MdlNode(sName)
@@ -5081,6 +5084,25 @@ void PartDanglyBone::Initialize()
     SetToDefaultPosition(vPosition, qOrientation);
 }
 
+// PC 0x005A9BF0
+void PartDanglyBone::SetToDefaultPosition(const Vector& vPosition, const Quaternion& qOrientation)
+{
+    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
+    m_vBoneDirection = (qOrientation * pNode->m_qOrientation).xdir();
+    m_qOrientation = pNode->m_qOrientation;
+    SetupAnimationState(DANGLY_BONE_STATE_PHYSICAL, vPosition, qOrientation, false);
+    Vector vEnd = vPosition + qOrientation * pNode->m_vPosition + m_vBoneDirection * pNode->GetLength();
+    Quaternion qWorld = qOrientation * pNode->m_qOrientation;
+    for (int nChild = 0; nChild < m_lstChildren.m_nCount; ++nChild)
+    {
+        PartDanglyBone* pChild = m_lstChildren[nChild]->AsPartDanglyBone();
+        if (pChild != 0)
+        {
+            pChild->SetToDefaultPosition(vEnd, qWorld);
+        }
+    }
+}
+
 // PC 0x005B0C50
 PartDanglyBone::~PartDanglyBone()
 {
@@ -5116,25 +5138,6 @@ void MakeInlineNodeList(MdlNode* pNode, List<MdlNode*>& lstNodes)
     for (int i = 0; i < pNode->m_lChildren.m_nCount; i++)
     {
         MakeInlineNodeList(pNode->m_lChildren[i], lstNodes);
-    }
-}
-
-// PC 0x005A9BF0
-void PartDanglyBone::SetToDefaultPosition(const Vector& vPosition, const Quaternion& qOrientation)
-{
-    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
-    m_vBoneDirection = (qOrientation * pNode->m_qOrientation).xdir();
-    m_qOrientation = pNode->m_qOrientation;
-    SetupAnimationState(DANGLY_BONE_STATE_PHYSICAL, vPosition, qOrientation, false);
-    Vector vEnd = vPosition + qOrientation * pNode->m_vPosition + m_vBoneDirection * pNode->GetLength();
-    Quaternion qWorld = qOrientation * pNode->m_qOrientation;
-    for (int nChild = 0; nChild < m_lstChildren.m_nCount; ++nChild)
-    {
-        PartDanglyBone* pChild = m_lstChildren[nChild]->AsPartDanglyBone();
-        if (pChild != 0)
-        {
-            pChild->SetToDefaultPosition(vEnd, qWorld);
-        }
     }
 }
 

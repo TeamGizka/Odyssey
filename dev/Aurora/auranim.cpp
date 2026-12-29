@@ -1342,104 +1342,6 @@ int GenericController::GetWeightedQuaternionValue(unsigned char* pnWeights, MdlN
     return 1;
 }
 
-// PC 0x00607190
-void PartDanglyBone::Integrate(const Vector& vPosition, const Quaternion& qOrientation, Vector& vDirection, Vector& vVelocity, float& fAngle, bool bCollide, float fTimeStep)
-{
-    Vector vBonePosition = qOrientation * m_vPosition + vPosition;
-    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
-    float fLength = pNode->m_fLength;
-    fAngle = m_fAngularSpeed;
-    vVelocity = m_vAngularAxis;
-    vDirection = m_vBoneDirection;
-    Vector vEnd = fLength * vDirection + vBonePosition;
-    Vector vForce = CalculateForce(qOrientation, fTimeStep, vEnd);
-    if (!bCollide && fTimeStep != 0.0f && m_fTimeStep != 0.0f)
-    {
-        Vector vPreviousVelocity = (m_vLastPosition - m_vPreviousPosition) / m_fTimeStep;
-        Vector vCurrentVelocity = (vBonePosition - m_vLastPosition) / fTimeStep;
-        Vector vAcceleration = (vCurrentVelocity - vPreviousVelocity) / ((fTimeStep + m_fTimeStep) * 0.5f);
-        if (magnitude(vAcceleration) <= 100.0f)
-        {
-            const Vector& vInertia = vAcceleration * (pNode->m_fMass * -0.2f);
-            vForce += vInertia;
-        }
-    }
-    if (fTimeStep != 0.0f)
-    {
-        Vector vLastVelocity = (vBonePosition - m_vLastPosition) / fTimeStep;
-        Vector vDrag = -vLastVelocity * 10.0f;
-
-        if (magnitude(vDrag) > 50.0f)
-        {
-            vDrag = normalize(vDrag) * 50.0f;
-        }
-        vForce += vDrag;
-    }
-    if (bCollide)
-    {
-        Vector& vTotalForce = vForce;
-        vTotalForce.m_fX = 0.0f;
-        vTotalForce.m_fY = 0.0f;
-        vTotalForce.m_fZ = 0.0f;
-    }
-
-    Vector vTangent(0.0f, 0.0f, 0.0f);
-    Vector vTorque = cross(vDirection, vForce);
-    float fTorque = magnitude(vTorque);
-    float fAcceleration = (fTorque * fLength) / (fLength * pNode->m_fMass);
-    vTorque /= fTorque;
-    fAngle *= 1.0f - fTimeStep * m_fDampening;
-    if (fAngle > 0.0f)
-    {
-        Vector vOldTangent;
-        Vector vNewTangent;
-        vOldTangent = fLength * fAngle * cross(m_vAngularAxis, vDirection);
-        vNewTangent = fAcceleration * fTimeStep * cross(vTorque, vDirection);
-        vTangent = vOldTangent + vNewTangent;
-        vVelocity = cross(vDirection, vTangent);
-        fAngle = magnitude(vVelocity) / fLength;
-        if (fAngle >= 0.000001f)
-        {
-            vVelocity /= fAngle * fLength;
-        }
-        else
-        {
-            vVelocity = xaxis;
-            fAngle = 0.0f;
-        }
-    }
-    else
-    {
-        fAngle = fAcceleration * fTimeStep;
-        if (fAngle > 0.000001f)
-        {
-            vVelocity = vTorque;
-        }
-        else
-        {
-            vVelocity = xaxis;
-            fAngle = 0.0f;
-        }
-    }
-
-    if (bCollide)
-    {
-        vVelocity = xaxis;
-        fAngle = 0.0f;
-    }
-    else if (fAngle > 0.000001f)
-    {
-        float fRotation = fTimeStep * fAngle;
-        fRotation = fRotation > 0.0f ? fRotation : 0.0f;
-        vDirection = RobustRotation(vDirection, vVelocity, fRotation);
-    }
-    if (bCollide)
-    {
-        vDirection = qOrientation * (-m_qLastOrientation * vDirection);
-    }
-    vDirection /= magnitude(vDirection);
-}
-
 // PC 0x006090A0
 void GenericController::Control(Part* pPart, MdlNodeAnim* pNode, float fTime, float fPreviousTime, float fBlend)
 {
@@ -2528,6 +2430,104 @@ void PartCloth::CalculateBounds()
             m_vMaximum.m_fZ = vPosition.m_fZ;
         }
     }
+}
+
+// PC 0x00607190
+void PartDanglyBone::Integrate(const Vector& vPosition, const Quaternion& qOrientation, Vector& vDirection, Vector& vVelocity, float& fAngle, bool bCollide, float fTimeStep)
+{
+    Vector vBonePosition = qOrientation * m_vPosition + vPosition;
+    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
+    float fLength = pNode->m_fLength;
+    fAngle = m_fAngularSpeed;
+    vVelocity = m_vAngularAxis;
+    vDirection = m_vBoneDirection;
+    Vector vEnd = fLength * vDirection + vBonePosition;
+    Vector vForce = CalculateForce(qOrientation, fTimeStep, vEnd);
+    if (!bCollide && fTimeStep != 0.0f && m_fTimeStep != 0.0f)
+    {
+        Vector vPreviousVelocity = (m_vLastPosition - m_vPreviousPosition) / m_fTimeStep;
+        Vector vCurrentVelocity = (vBonePosition - m_vLastPosition) / fTimeStep;
+        Vector vAcceleration = (vCurrentVelocity - vPreviousVelocity) / ((fTimeStep + m_fTimeStep) * 0.5f);
+        if (magnitude(vAcceleration) <= 100.0f)
+        {
+            const Vector& vInertia = vAcceleration * (pNode->m_fMass * -0.2f);
+            vForce += vInertia;
+        }
+    }
+    if (fTimeStep != 0.0f)
+    {
+        Vector vLastVelocity = (vBonePosition - m_vLastPosition) / fTimeStep;
+        Vector vDrag = -vLastVelocity * 10.0f;
+
+        if (magnitude(vDrag) > 50.0f)
+        {
+            vDrag = normalize(vDrag) * 50.0f;
+        }
+        vForce += vDrag;
+    }
+    if (bCollide)
+    {
+        Vector& vTotalForce = vForce;
+        vTotalForce.m_fX = 0.0f;
+        vTotalForce.m_fY = 0.0f;
+        vTotalForce.m_fZ = 0.0f;
+    }
+
+    Vector vTangent(0.0f, 0.0f, 0.0f);
+    Vector vTorque = cross(vDirection, vForce);
+    float fTorque = magnitude(vTorque);
+    float fAcceleration = (fTorque * fLength) / (fLength * pNode->m_fMass);
+    vTorque /= fTorque;
+    fAngle *= 1.0f - fTimeStep * m_fDampening;
+    if (fAngle > 0.0f)
+    {
+        Vector vOldTangent;
+        Vector vNewTangent;
+        vOldTangent = fLength * fAngle * cross(m_vAngularAxis, vDirection);
+        vNewTangent = fAcceleration * fTimeStep * cross(vTorque, vDirection);
+        vTangent = vOldTangent + vNewTangent;
+        vVelocity = cross(vDirection, vTangent);
+        fAngle = magnitude(vVelocity) / fLength;
+        if (fAngle >= 0.000001f)
+        {
+            vVelocity /= fAngle * fLength;
+        }
+        else
+        {
+            vVelocity = xaxis;
+            fAngle = 0.0f;
+        }
+    }
+    else
+    {
+        fAngle = fAcceleration * fTimeStep;
+        if (fAngle > 0.000001f)
+        {
+            vVelocity = vTorque;
+        }
+        else
+        {
+            vVelocity = xaxis;
+            fAngle = 0.0f;
+        }
+    }
+
+    if (bCollide)
+    {
+        vVelocity = xaxis;
+        fAngle = 0.0f;
+    }
+    else if (fAngle > 0.000001f)
+    {
+        float fRotation = fTimeStep * fAngle;
+        fRotation = fRotation > 0.0f ? fRotation : 0.0f;
+        vDirection = RobustRotation(vDirection, vVelocity, fRotation);
+    }
+    if (bCollide)
+    {
+        vDirection = qOrientation * (-m_qLastOrientation * vDirection);
+    }
+    vDirection /= magnitude(vDirection);
 }
 
 // PC 0x0060E980
