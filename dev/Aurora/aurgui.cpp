@@ -64,7 +64,7 @@ void AurGUIViewport(int nX, int nY, int nWidth, int nHeight)
     viewport.MinZ = 0.0f;
     viewport.MaxZ = 1.0f;
     D3DRender::cm_lpd3dDevice->SetViewport(&viewport);
-    D3DRender::OnViewPortChanged();
+    D3DRender::OnViewportChanged();
     D3DRender::SetMatrixMode(1);
     D3DRender::LoadMatrixIdentity();
 }

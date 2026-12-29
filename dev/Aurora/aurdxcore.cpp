@@ -1436,10 +1436,6 @@ AurDirectX::LocalDXSphere::LocalDXSphere(IDirect3DDevice9* pDevice, unsigned lon
 //
 //
 //
-//
-//
-//
-//
 
 // PC 0x005CEB90
 void D3DRender::SetViewPort(int nX, int nY, int nWidth, int nHeight)
@@ -1464,6 +1460,10 @@ void D3DRender::SetViewPort(int nX, int nY, int nWidth, int nHeight)
         cm_listViewPortStack.SetSize(0);
         cm_listViewPortStack.Add(viewport);
     }
+}
+
+void D3DRender::OnViewportChanged()
+{
 }
 
 // PC 0x005CA3C0
@@ -14857,8 +14857,4 @@ void D3DRender::EndSoftwareSkinning()
 {
     lpVbSkin->Unlock();
     Dx9State::SetStreamSource(0, lpVbSkin, 0, 24);
-}
-
-void D3DRender::OnViewPortChanged()
-{
 }

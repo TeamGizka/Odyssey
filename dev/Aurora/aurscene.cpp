@@ -2725,7 +2725,7 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
         RenderSystem::LogError(hResult, __FILE__, __LINE__);
         hResult = pDevice->SetViewport(&viewport);
         RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        D3DRender::OnViewPortChanged();
+        D3DRender::OnViewportChanged();
         hResult = pDevice->Clear(0, NULL, D3DCLEAR_TARGET, 0, 0.0f, 0);
         RenderSystem::LogError(hResult, __FILE__, __LINE__);
     }
@@ -2810,7 +2810,7 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
             RenderSystem::LogError(hResult, __FILE__, __LINE__);
         }
         pDevice->SetViewport(&viewport);
-        D3DRender::OnViewPortChanged();
+        D3DRender::OnViewportChanged();
         pDevice->SetTexture(0, D3DRender::cm_FrameBufTargetTexture);
         pDevice->SetTexture(1, D3DRender::cm_FrameBufTargetTexture);
         pDevice->SetTexture(2, D3DRender::cm_FrameBufTargetTexture);

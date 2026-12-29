@@ -2149,7 +2149,7 @@ void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare)
     D3DRender::cm_lpd3dDevice->Clear(0, NULL, D3DCLEAR_TARGET, 0, 0.0f, 0);
     D3DRender::cm_lpd3dDevice->SetRenderTarget(0, pTarget);
     D3DRender::cm_lpd3dDevice->SetDepthStencilSurface(pTargetDepth);
-    D3DRender::OnViewPortChanged();
+    D3DRender::OnViewportChanged();
 
     Scene* pScene = currentscene;
     if (pScene == NULL)
@@ -2193,7 +2193,7 @@ void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare)
     pTargetDepth->Release();
     D3DRender::cm_lpd3dDevice->SetRenderTarget(0, pBackBuffer);
     D3DRender::cm_lpd3dDevice->SetDepthStencilSurface(pDepthStencil);
-    D3DRender::OnViewPortChanged();
+    D3DRender::OnViewportChanged();
     pBackBuffer->Release();
     pDepthStencil->Release();
     pTexture->Release();

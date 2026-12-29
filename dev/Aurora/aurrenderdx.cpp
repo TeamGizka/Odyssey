@@ -639,7 +639,7 @@ inline void D3DRender::SetViewPortLight(int nX, int nY, int nWidth, int nHeight)
             cm_listViewPortStack.Add(viewport);
         }
         cm_lpd3dDevice->SetViewport(&viewport);
-        OnViewPortChanged();
+        OnViewportChanged();
     }
 }
 

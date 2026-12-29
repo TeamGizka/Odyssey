@@ -624,7 +624,7 @@ public:
     static unsigned long InsertVertexBufferIntoPool(void*, int);
     static void LoadProgramNV(unsigned int nProgram, int nSize, const unsigned char* pText, const D3DVERTEXELEMENT9* pDeclaration);
     static void MakeLookUpTexture(float);
-    static void OnViewportChanged();
+
     static void ReadPixelsFromBuffer(int, int, int&, int&, Aurora::AuroraTextureFormats, void*);
     static void RemoveAllDrawableSquares();
     static void RemoveSquareToRender(unsigned long);
@@ -758,7 +758,7 @@ public:
     static List<unsigned int> cm_D3DAttribStack;
     static float cm_fViewPortXShift;
     static float cm_fViewPortYShift;
-    static void OnViewPortChanged();
+    static void OnViewportChanged();
 };
 
 // The renderer's inline functions.
