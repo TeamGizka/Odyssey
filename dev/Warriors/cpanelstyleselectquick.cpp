@@ -151,13 +151,13 @@ void CPanelStyleSelectQuick::InitData()
                 continue;
             }
             m_lData.Add(new CQuickChangeData);
+            nNumData++;
             m_lData[nNumData]->m_nStyle = pPlayer->m_lStyles[nStyle]->m_nStyle;
             m_lData[nNumData]->m_sName = g_pAppBase->GetTlkTable()->GetSimpleString(pStyle->m_nNameStrRef, TRUE, 0);
             m_lData[nNumData]->m_sIcon = pStyle->m_sIcon;
             AddControl(&m_lData[nNumData]->m_lblReserved32);
             m_lData[nNumData]->m_lblReserved32.m_bEnabled = FALSE;
             m_lData[nNumData]->m_lblReserved32.m_cBorder.m_cParams.SetFillImage(pStyle->m_sIcon, 0);
-            nNumData++;
         }
         SortData();
     }
@@ -197,19 +197,29 @@ void CPanelStyleSelectQuick::ScrollOnePosition(BOOL bRight, BOOL bAppend)
     }
 
     int nStyle = nCenter;
-    m_lblStyles[QUICKSELECT_CENTER].m_cEventScheduler.AddEventMove(m_cStyleExtents[bRight ? 4 : 2], m_cStyleExtents[QUICKSELECT_CENTER], QUICKSELECT_MOVE_TIME, 0.0f, eType);
+    CGuiExtent cFrom = m_cStyleExtents[bRight ? 4 : 2];
+    CGuiExtent cTo = m_cStyleExtents[QUICKSELECT_CENTER];
+    m_lblStyles[QUICKSELECT_CENTER].m_cEventScheduler.AddEventMove(cFrom, cTo, QUICKSELECT_MOVE_TIME, 0.0f, eType);
     m_lblStyles[QUICKSELECT_CENTER].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
     nStyle = (nStyle + 1) % m_lData.num;
-    m_lblStyles[4].m_cEventScheduler.AddEventMove(m_cStyleExtents[bRight ? 5 : 3], m_cStyleExtents[4], QUICKSELECT_MOVE_TIME, 0.0f, eType);
+    cFrom = m_cStyleExtents[bRight ? 5 : 3];
+    cTo = m_cStyleExtents[4];
+    m_lblStyles[4].m_cEventScheduler.AddEventMove(cFrom, cTo, QUICKSELECT_MOVE_TIME, 0.0f, eType);
     m_lblStyles[4].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
     nStyle = (nCenter + 2) % m_lData.num;
-    m_lblStyles[5].m_cEventScheduler.AddEventMove(m_cStyleExtents[bRight ? 6 : 4], m_cStyleExtents[5], QUICKSELECT_MOVE_TIME, 0.0f, eType);
+    cFrom = m_cStyleExtents[bRight ? 6 : 4];
+    cTo = m_cStyleExtents[5];
+    m_lblStyles[5].m_cEventScheduler.AddEventMove(cFrom, cTo, QUICKSELECT_MOVE_TIME, 0.0f, eType);
     m_lblStyles[5].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
     nStyle = (nCenter + m_lData.num - 1) % m_lData.num;
-    m_lblStyles[2].m_cEventScheduler.AddEventMove(m_cStyleExtents[bRight ? 3 : 1], m_cStyleExtents[2], QUICKSELECT_MOVE_TIME, 0.0f, eType);
+    cFrom = m_cStyleExtents[bRight ? 3 : 1];
+    cTo = m_cStyleExtents[2];
+    m_lblStyles[2].m_cEventScheduler.AddEventMove(cFrom, cTo, QUICKSELECT_MOVE_TIME, 0.0f, eType);
     m_lblStyles[2].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
     nStyle = (nCenter + m_lData.num - 2) % m_lData.num;
-    m_lblStyles[1].m_cEventScheduler.AddEventMove(m_cStyleExtents[bRight ? 2 : 0], m_cStyleExtents[1], QUICKSELECT_MOVE_TIME, 0.0f, eType);
+    cFrom = m_cStyleExtents[bRight ? 2 : 0];
+    cTo = m_cStyleExtents[1];
+    m_lblStyles[1].m_cEventScheduler.AddEventMove(cFrom, cTo, QUICKSELECT_MOVE_TIME, 0.0f, eType);
     m_lblStyles[1].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
 
     m_nCenter = nCenter;
@@ -219,7 +229,7 @@ void CPanelStyleSelectQuick::ScrollOnePosition(BOOL bRight, BOOL bAppend)
 void CPanelStyleSelectQuick::SortData()
 {
     int nNumData = m_lData.num;
-    for (int nData = 0; nData < nNumData; nData++)
+    for (int nData = 1; nData < nNumData; nData++)
     {
         for (int nNext = nData + 1; nNext < nNumData; nNext++)
         {
@@ -262,18 +272,23 @@ void CPanelStyleSelectQuick::SetCenterIndex(int nIndex, BOOL bInstant)
     m_nCenter = nIndex;
 
     int nStyle = nIndex;
-    m_lblStyles[QUICKSELECT_CENTER].SetExtent(m_cStyleExtents[QUICKSELECT_CENTER]);
+    CGuiExtent cExtent = m_cStyleExtents[QUICKSELECT_CENTER];
+    m_lblStyles[QUICKSELECT_CENTER].SetExtent(cExtent);
     m_lblStyles[QUICKSELECT_CENTER].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
     nStyle = (nStyle + 1) % nNumData;
-    m_lblStyles[4].SetExtent(m_cStyleExtents[4]);
+    cExtent = m_cStyleExtents[4];
+    m_lblStyles[4].SetExtent(cExtent);
     m_lblStyles[4].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
     nStyle = (nStyle + 1) % nNumData;
-    m_lblStyles[5].SetExtent(m_cStyleExtents[5]);
+    cExtent = m_cStyleExtents[5];
+    m_lblStyles[5].SetExtent(cExtent);
     m_lblStyles[5].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
     nStyle = (nIndex + nNumData - 1) % nNumData;
-    m_lblStyles[2].SetExtent(m_cStyleExtents[2]);
+    cExtent = m_cStyleExtents[2];
+    m_lblStyles[2].SetExtent(cExtent);
     m_lblStyles[2].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
-    m_lblStyles[1].SetExtent(m_cStyleExtents[1]);
+    cExtent = m_cStyleExtents[1];
+    m_lblStyles[1].SetExtent(cExtent);
     m_lblStyles[1].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
 
     m_lblStyleName.m_cText.m_cParams.SetText(m_lData[m_nCenter]->m_sName);
