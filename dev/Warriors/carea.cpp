@@ -3515,6 +3515,28 @@ void CArea::SetAllFOWExplored()
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 void CArea::ClearFOWCell(int nX, int nY)
 {
@@ -3676,28 +3698,6 @@ void CArea::ChangeSoundEnvironment(int nEnvironment)
         }
         m_bMusicOverride = FALSE;
         m_pAreaAmbients->StartAmbients(nEnvironment);
-    }
-}
-
-void CArea::PCCueDeleted(void* pCue)
-{
-    if (m_pAreaAmbients)
-    {
-        unsigned int nCue;
-        for (nCue = 0; nCue < m_pAreaAmbients->m_nAreaCues; nCue++)
-        {
-            if (m_pAreaAmbients->m_pAreaCues[nCue].m_pCue == pCue)
-            {
-                m_pAreaAmbients->m_pAreaCues[nCue].m_pCue = NULL;
-            }
-        }
-        for (nCue = 0; nCue < m_pAreaAmbients->m_nRoomCues; nCue++)
-        {
-            if (m_pAreaAmbients->m_pRoomCues[nCue].m_pCue == pCue)
-            {
-                m_pAreaAmbients->m_pRoomCues[nCue].m_pCue = NULL;
-            }
-        }
     }
 }
 
