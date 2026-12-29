@@ -59,6 +59,26 @@ BOOL CVirtualMachineDebugLoader::DemandDebugInfo(CExoString* psFileName)
     return TRUE;
 }
 
+char* CVirtualMachineDebugLoader::GetDataPtr()
+{
+    if (m_bLoaded == FALSE)
+    {
+        return NULL;
+    }
+
+    return m_pRes->GetNDBDataPtr();
+}
+
+unsigned long CVirtualMachineDebugLoader::GetSize()
+{
+    if (m_bLoaded == FALSE)
+    {
+        return 0;
+    }
+
+    return m_pRes->GetNDBSize();
+}
+
 // PC 0x0069B2D0
 BOOL CVirtualMachineDebugLoader::ReleaseDebugInfo()
 {
@@ -563,8 +583,8 @@ char* CVirtualMachineDebuggerInstance::LoadDebugInfoLine(char* pResourceData, un
 // PC 0x00697E60
 BOOL CVirtualMachineDebuggerInstance::LoadDebugInfo(CVirtualMachineDebugLoader* pDebugLoader)
 {
-    char* pData = pDebugLoader->GetDebugInfoData();
-    unsigned long nResourceSize = pDebugLoader->GetDebugInfoSize();
+    char* pData = pDebugLoader->GetDataPtr();
+    unsigned long nResourceSize = pDebugLoader->GetSize();
 
     char sString1[0x400];
     char sString2[0x400];

@@ -3929,7 +3929,9 @@ DWORD WINAPI ProgressThreadProc(void* pParam)
         }
         else
         {
-            goto Finished;
+            g_pAppBase->m_bThreadedMovie = FALSE;
+            g_pAppBase->GetMoviePlayer()->StopMovie();
+            return 0;
         }
         D3DRender::SwapBuffers(NULL);
         if (!g_pAppBase->GetMoviePlayer()->ProcessInput())
@@ -3939,8 +3941,6 @@ DWORD WINAPI ProgressThreadProc(void* pParam)
         Sleep(LOAD_PROGRESS_SLEEP);
     }
     Sleep(LOAD_PROGRESS_SLEEP);
-
-Finished:
     g_pAppBase->m_bThreadedMovie = FALSE;
     g_pAppBase->GetMoviePlayer()->StopMovie();
     return 0;

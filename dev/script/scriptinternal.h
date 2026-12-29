@@ -996,23 +996,9 @@ public:
     }
     virtual ~CVirtualMachineDebugLoader() {}
     BOOL DemandDebugInfo(CExoString* psFileName);
+    char* GetDataPtr();
+    unsigned long GetSize();
     BOOL ReleaseDebugInfo();
-    char* GetDebugInfoData()
-    {
-        if (!m_bLoaded)
-        {
-            return NULL;
-        }
-        return m_pRes->GetNDBDataPtr();
-    }
-    unsigned long GetDebugInfoSize()
-    {
-        if (!m_bLoaded)
-        {
-            return 0;
-        }
-        return m_pRes->GetNDBSize();
-    }
 
     BOOL m_bLoaded;
 };

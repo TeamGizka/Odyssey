@@ -193,8 +193,9 @@ class CVirtualMachineFile : public CResHelper<CResNCS, RESTYPE_NCS>
 {
 public:
     virtual ~CVirtualMachineFile();
+    BOOL LoadFile(const CExoString& sFileName);
     void UnloadFile();
-    BOOL LoadFile(const CExoString&);
+    void GetData(char** ppData, unsigned long& nSize);
 };
 
 class CVirtualMachineCache
@@ -245,7 +246,7 @@ public:
     int ReadScriptFile(CExoString* psScript);
     int SetUpScriptSituation(CVirtualMachineScript* pScript);
     void Debugger(int* pnInstructionPtr);
-    void Test_RunAllScriptsInDirectory(CExoString& sDirectory);
+    BOOL Test_RunAllScriptsInDirectory(CExoString& sDirectory);
 
     BOOL RunScript(CExoString* psScript, unsigned int nObjectId,
                    BOOL bValidObjectRunScript);

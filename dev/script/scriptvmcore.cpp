@@ -1639,33 +1639,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00693EE0
 CVirtualMachineScript::CVirtualMachineScript()
@@ -2156,12 +2129,26 @@ CVirtualMachineFile::~CVirtualMachineFile()
         UnloadFile();
     }
 }
+
+BOOL CVirtualMachineFile::LoadFile(const CExoString& sFileName)
+{
+    SetResRef(sFileName, FALSE);
+    return m_pRes->Demand() != 0;
+}
+
 // PC 0x00695540
 void CVirtualMachineFile::UnloadFile()
 {
     m_pRes->Release();
     SetResRef("", FALSE);
 }
+
+void CVirtualMachineFile::GetData(char** ppData, unsigned long& nSize)
+{
+    *ppData = m_pRes->GetNCSDataPtr();
+    nSize = m_pRes->GetNCSSize();
+}
+
 // PC 0x00695570
 void CVirtualMachineCache::ClearAllFiles()
 {
@@ -2174,6 +2161,19 @@ void CVirtualMachineCache::ClearAllFiles()
             delete pFile;
         }
         m_lstFiles.DelIndex(m_lstFiles.num - 1);
+    }
+}
+
+void CVirtualMachineCache::PrecacheFile(const CExoString& sFileName)
+{
+    CVirtualMachineFile* pFile = new CVirtualMachineFile;
+    if (pFile->LoadFile(sFileName))
+    {
+        m_lstFiles.Add(pFile);
+    }
+    else
+    {
+        delete pFile;
     }
 }
 
@@ -3626,6 +3626,11 @@ void CVirtualMachine::DeleteScriptSituation(void* pScript)
     delete (CVirtualMachineScript*)pScript;
 }
 
+void CVirtualMachine::SetDebugGUIFlag(BOOL bValue)
+{
+    m_bDebugGUIRequired = bValue;
+}
+
 // PC 0x00694EF0
 void CVirtualMachine::SetCommandImplementer(
     CVirtualMachineCmdImplementer* pImplementer)
@@ -3635,6 +3640,118 @@ void CVirtualMachine::SetCommandImplementer(
     {
         pImplementer->InitializeCommands();
     }
+}
+
+BOOL CVirtualMachine::Test_RunAllScriptsInDirectory(CExoString& sDirectory)
+{
+    CScriptSourceFile* pSourceFile = new CScriptSourceFile;
+    CExoString sMessage;
+    CExoString sMarker = "<RunScriptTest>";
+    BOOL bSuccess = TRUE;
+    int nMarkerLength = sMarker.GetLength();
+    char* pScript;
+    unsigned int nScriptLength;
+
+    VM_DEBUG_PRINTF("\n\n%s\n", sMarker.CStr());
+    g_pExoResMan->AddResourceDirectory(sDirectory + ":");
+
+    if (pSourceFile->LoadScript("nw_ut_scripttgt", &pScript, &nScriptLength) == 0)
+    {
+        CRes* pRes = pSourceFile->m_pRes;
+        if (pRes != NULL)
+        {
+            CExoStringList* pList = g_pExoResMan->GetResOfType(RESTYPE_NSS, pRes);
+            int nCount = pList->GetCount();
+            for (int nFile = 0; nFile < nCount; ++nFile)
+            {
+                CExoString* pFileName = pList->GetString(nFile);
+                CExoString sScriptFile;
+                sScriptFile.Format("%s:%s", sDirectory.CStr(), pFileName->CStr());
+                CExoFile* pScriptFile = new CExoFile(sScriptFile, RESTYPE_NCS, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
+                if (pScriptFile->FileOpened())
+                {
+                    int nSize = pScriptFile->GetSize();
+                    char* pCode = new char[nSize];
+                    pScriptFile->Read(pCode, 1, nSize);
+
+                    m_cStack.ClearStack();
+                    m_cStack.m_pVirtualMachine = this;
+                    m_nInstructionCount = 0;
+                    m_nReturnStackPointer = 0;
+                    m_nCurrentScript = 0;
+                    InitializeScript(&m_aScripts[m_nCurrentScript], pCode + VM_NCS_CODE_START, nSize - VM_NCS_CODE_START);
+                    m_abValidObjectRunScript[m_nCurrentScript] = FALSE;
+                    m_aoidObjectRunScript[m_nCurrentScript] = OBJECT_INVALID;
+                    if (m_pCommandImplementer != NULL)
+                    {
+                        m_pCommandImplementer->RunScriptCallback(*pFileName);
+                        m_pCommandImplementer->m_bValidObjectRunScript = m_abValidObjectRunScript[m_nCurrentScript];
+                        m_pCommandImplementer->m_oidObjectRunScript = m_aoidObjectRunScript[m_nCurrentScript];
+                    }
+
+                    int nResult = RunScriptFile(0);
+                    DeleteScript(&m_aScripts[m_nCurrentScript]);
+                    m_nCurrentScript--;
+                    if (nResult < 0)
+                    {
+                        sMessage.Format("Error Running NCS file: %s\n", pFileName->CStr());
+                        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sMessage.CStr());
+                        bSuccess = FALSE;
+                    }
+                    delete[] pCode;
+                }
+                else
+                {
+                    sMessage.Format("Can't find target NCS file For: %s\n", pFileName->CStr());
+                    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sMessage.CStr());
+                    bSuccess = FALSE;
+                }
+                delete pScriptFile;
+            }
+            delete pList;
+        }
+    }
+    else
+    {
+        sMessage.Format("Can't find run directory nw_ut_scripttgt\n");
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sMessage.CStr());
+        bSuccess = FALSE;
+    }
+
+    pSourceFile->UnloadScript();
+    g_pExoResMan->RemoveResourceDirectory(sDirectory + ":");
+    VM_DEBUG_PRINTF("</RunScriptTest>\n");
+
+    // The scripts write their results into the log file: look for a failed one behind the marker
+    CExoFile* pLogFile = new CExoFile("LOGS:nwclientlog1", RESTYPE_TXT, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
+    if (pLogFile->FileOpened())
+    {
+        int nSize = pLogFile->GetSize();
+        char* pLog = new char[nSize];
+        pLogFile->Read(pLog, 1, nSize);
+
+        char* pText = pLog;
+        for (int nIndex = 0; nIndex < nSize; ++nIndex, ++pText)
+        {
+            if (nSize - nIndex >= nMarkerLength && *pText == '<' && strncmp(pText, sMarker.CStr(), nMarkerLength) == 0)
+            {
+                pText += nMarkerLength;
+                nIndex += nMarkerLength;
+                for (; nIndex < nSize - 3; ++nIndex, ++pText)
+                {
+                    if ((pText[0] == 'f' || pText[0] == 'F') && pText[1] == 'a' && pText[2] == 'i' && pText[3] == 'l')
+                    {
+                        sMessage.Format("Found a failed test, check log file\n");
+                        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sMessage.CStr());
+                        bSuccess = FALSE;
+                    }
+                }
+            }
+        }
+        delete[] pLog;
+    }
+    delete pLogFile;
+    return bSuccess;
 }
 
 // PC 0x00695A50
