@@ -217,6 +217,11 @@ void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 //
 //
 //
+//
+//
+//
+//
+//
 
 void GetClearColor(float* pfColor)
 {
@@ -538,7 +543,7 @@ void CPanelLoadingScreen::Draw(float fElapsed)
         }
         else
         {
-            UpdateThreadedMovie(fElapsed);
+            UpdateMovies(fElapsed);
         }
         AurGUIRestoreSettings();
     }
@@ -546,11 +551,6 @@ void CPanelLoadingScreen::Draw(float fElapsed)
     {
         CGuiPanel::Draw(fElapsed);
     }
-}
-
-void CPanelLoadingScreen::UpdateMovies(float fElapsed)
-{
-    m_pMoviePlayer->StartMovie(m_lMovies[0]);
 }
 
 // PC 0x0055A500
@@ -574,7 +574,7 @@ void CPanelLoadingScreen::Update(float fElapsed)
 }
 
 // PC 0x0055A5C0
-void CPanelLoadingScreen::SetSubtitle(const CExoString& sText)
+void CPanelLoadingScreen::UpdateSubtitle(const CExoString& sText)
 {
     m_lblSubtitle.SetEnabledFlag(!sText.IsEmpty() && g_pAppBase->GetGameOptions()->m_nSubtitles < 1);
     m_lblSubtitle.m_cText.m_cParams.SetText(sText);
@@ -688,7 +688,7 @@ void CPanelLoadingScreen::FinishThreadedMovie()
 
 #pragma inline_recursion(on)
 // PC 0x0055B460
-void CPanelLoadingScreen::UpdateThreadedMovie(float fElapsed)
+void CPanelLoadingScreen::UpdateMovies(float fElapsed)
 {
     if (!m_pMoviePlayer->IsMoviePlaying())
     {
@@ -710,7 +710,7 @@ void CPanelLoadingScreen::UpdateThreadedMovie(float fElapsed)
             {
                 m_lMovies.DelIndex(0);
                 m_lMovies.Add(MOVIE_FALLBACK);
-                UpdateThreadedMovie(fElapsed);
+                UpdateMovies(fElapsed);
             }
             else
             {
@@ -755,12 +755,6 @@ void CPanelLoadingScreen::UpdateThreadedMovie(float fElapsed)
             }
         }
     }
-}
-
-void CPanelLoadingScreen::UpdateSubtitle(const CExoString& sText)
-{
-    m_lblSubtitle.SetEnabledFlag(!sText.IsEmpty() && g_pAppBase->GetGameOptions()->m_nSubtitles < 1);
-    m_lblSubtitle.m_cText.m_cParams.SetText(sText);
 }
 
 void CPanelLoadingScreen::StartThreadedMovie()

@@ -36,17 +36,17 @@ public:
     void SetBackground(const CExoString& sImage);
     int GetNextLoadScreenHint(BOOL bTechnical);
     void UpdateLabel(unsigned int nStrRef, BOOL bTechnical);
-    void SetSubtitle(const CExoString& sText);
+    void UpdateSubtitle(const CExoString& sText);
+
     void InitializeThreadedMovie();
     void StartThreadedMovie();
     void SetScreenIndex(int nScreenIndex);
     void SetMovieIndex(int nMovieIndex, BOOL bThreaded);
     void SetScreenSet(int nScreenSet);
     void FinishThreadedMovie();
-    void UpdateThreadedMovie(float fElapsed);
+    void UpdateMovies(float fElapsed);
     void UpdateBackground();
-    void UpdateMovies(float);
-    void UpdateSubtitle(const CExoString&);
+
     // PC 0x004265F0
     const CResRef& GetMovie(int nMovie) { return m_lMovies[nMovie]; }
     void SetMovieName(const CExoString& sMovie)

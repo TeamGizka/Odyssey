@@ -681,12 +681,12 @@ static void DrawMovieFrame(int nLeft, HBINK pBink, int nTop, int nFrameWidth, in
         if (pPlayer->CheckRenderSubtitle(pBink->FrameNum))
         {
             pPlayer = g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_pMoviePlayer;
-            g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSubtitle(pPlayer->m_pSubtitles[pPlayer->m_nSubtitle].m_sText);
+            g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateSubtitle(pPlayer->m_pSubtitles[pPlayer->m_nSubtitle].m_sText);
         }
         else
         {
             CExoString sEmpty("");
-            g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSubtitle(sEmpty);
+            g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateSubtitle(sEmpty);
         }
     }
     Dx9State::SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
