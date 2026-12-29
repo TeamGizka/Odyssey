@@ -749,8 +749,8 @@ void AddGenericController(char* sName, char* sText,
         nValues = nColumns * nKeys;
     int nDataStart = lstControllerData.m_nCount;
     int nKeyStart = lstControllerKeys.m_nCount;
-    lstControllerKeys.SetSize(lstControllerKeys.m_nCount + nKeys);
-    lstControllerData.SetSize(lstControllerData.m_nCount + nValues);
+    lstControllerKeys.allocate(lstControllerKeys.m_nCount + nKeys);
+    lstControllerData.allocate(lstControllerData.m_nCount + nValues);
     unsigned short* pKeys = lstControllerKeys.m_pList;
     float* pData = lstControllerData.m_pList;
     controller.m_nKeyIndex = (unsigned short)nKeyStart;
@@ -809,8 +809,8 @@ void AddBezierController(char* sName, char* sText,
     controller.m_nValueFormat |= GenericController::INTERPOLATION_BEZIER;
     int nDataStart = lstControllerData.m_nCount;
     int nKeyStart = lstControllerKeys.m_nCount;
-    lstControllerKeys.SetSize(lstControllerKeys.m_nCount + nKeys);
-    lstControllerData.SetSize(lstControllerData.m_nCount + nColumns * nKeys);
+    lstControllerKeys.allocate(lstControllerKeys.m_nCount + nKeys);
+    lstControllerData.allocate(lstControllerData.m_nCount + nColumns * nKeys);
     unsigned short* pKeys = lstControllerKeys.m_pList;
     float* pData = lstControllerData.m_pList;
     bool bLongKeyTime = false;

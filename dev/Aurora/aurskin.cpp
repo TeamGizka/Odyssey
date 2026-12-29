@@ -246,7 +246,7 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
     {
         Copy(lstRootChildren, pRoot->m_lChildren);
         pRoot->m_lChildren.m_pList = 0;
-        pRoot->m_lChildren.SetSize(0);
+        pRoot->m_lChildren.allocate(0);
         pRoot->m_lChildren.Add(pAttachRoot);
     }
 
