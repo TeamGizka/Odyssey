@@ -77,6 +77,7 @@ LRESULT CALLBACK AurWndProc(HWND hWindow, UINT nMsg, WPARAM wParam, LPARAM lPara
 int AurWindowUp();
 void AllowAccessibilityShortcutKeys(bool bAllow);
 void PlayGame();
+extern const int RenderHexGrid;
 extern float g_fFontScale;
 extern float FPS;
 extern float memoryfree;
@@ -495,7 +496,7 @@ Failed:
         {
             if (bDrawScene && g_bDrawThisFrame)
                 g_pAppBase->GetCampaign()->GetCamera()->RenderSceneStage(2);
-            if (CGrid::DISPLAY_GRID == TRUE && g_bDrawThisFrame)
+            if (RenderHexGrid == TRUE && g_bDrawThisFrame)
                 g_pAppBase->GetCampaign()->GetPathEngine()->m_pGrid->DebugRender();
         }
         if (g_bDrawThisFrame && bInD3dScene)

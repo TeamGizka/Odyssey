@@ -135,8 +135,12 @@
 #define APPEARANCE_TRANSFORM_SOURCE     48
 #define APPEARANCE_TRANSFORM_TARGET     60
 
-// The rules of the moves the player asks for (CCombatStyles::QUEUE_RULES)
-#define QUEUE_RULE_LIMIT                0x02    // no more than MAX_QUEUED_MOVES
+extern const int dumpState;                     // whether the animations played are written to the log
+extern const int combatinputstyle;              // which QUEUE_RULE_ flags hold for the moves the player asks for
+extern const int combatinputstylemaxmoves;      // of the moves the player asks for
+
+// The rules of the moves the player asks for (combatinputstyle)
+#define QUEUE_RULE_LIMIT                0x02    // no more than combatinputstylemaxmoves
 #define QUEUE_RULE_REPLACE_LAST         0x04    // a new move takes the place of the last one
 #define QUEUE_RULE_KEEP_FIRST           0x10    // a different move leaves only the first one
 #define QUEUE_RULE_NO_REPEAT            0x20    // the same move is not queued twice
@@ -704,7 +708,7 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, int bTransition)
 // PC 0x004424D0
 void CCombatAnimation::PlayNextAnimationInQueue(int bTransition, float fBlend)
 {
-    if (CCombat::LOG_ANIMATIONS)
+    if (dumpState)
     {
         g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Surly programmer in PlayNextAnimationInQueue says:\n");
     }
@@ -1014,7 +1018,7 @@ int CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, in
         {
             return FALSE;
         }
-        if (cElement.m_bInputBased && (CCombatStyles::QUEUE_RULES & QUEUE_RULE_NO_REPEAT) && m_cAdvAnimQueue.GetInputOfLastInputBasedMove() == cElement.GetInput() && !cElement.m_bCombo && cElement.m_nType != COMBAT_ANIM_TYPE_BLOCK && cElement.m_nType != COMBAT_ANIM_TYPE_NEUTRAL)
+        if (cElement.m_bInputBased && (combatinputstyle & QUEUE_RULE_NO_REPEAT) && m_cAdvAnimQueue.GetInputOfLastInputBasedMove() == cElement.GetInput() && !cElement.m_bCombo && cElement.m_nType != COMBAT_ANIM_TYPE_BLOCK && cElement.m_nType != COMBAT_ANIM_TYPE_NEUTRAL)
         {
             if (m_pCreature->AsCPlayerCreature())
             {
@@ -1022,19 +1026,19 @@ int CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, in
             }
             return FALSE;
         }
-        if (cElement.m_bInputBased && m_cAdvAnimQueue.NumberOfInputBasedMovesOnQueue() >= 2 && (CCombatStyles::QUEUE_RULES & QUEUE_RULE_KEEP_FIRST) && m_cAdvAnimQueue.GetInputOfLastInputBasedMove() != cElement.GetInput() && !cElement.m_bCombo)
+        if (cElement.m_bInputBased && m_cAdvAnimQueue.NumberOfInputBasedMovesOnQueue() >= 2 && (combatinputstyle & QUEUE_RULE_KEEP_FIRST) && m_cAdvAnimQueue.GetInputOfLastInputBasedMove() != cElement.GetInput() && !cElement.m_bCombo)
         {
             m_cAdvAnimQueue.RemoveAllButFirstInputBasedMoveAndFollowUp();
         }
-        else if ((CCombatStyles::QUEUE_RULES & QUEUE_RULE_LIMIT) && m_cAdvAnimQueue.NumberOfInputBasedMovesOnQueue() >= CCombatStyles::MAX_QUEUED_MOVES && cElement.m_bInputBased)
+        else if ((combatinputstyle & QUEUE_RULE_LIMIT) && m_cAdvAnimQueue.NumberOfInputBasedMovesOnQueue() >= combatinputstylemaxmoves && cElement.m_bInputBased)
         {
-            if (!(CCombatStyles::QUEUE_RULES & QUEUE_RULE_REPLACE_LAST))
+            if (!(combatinputstyle & QUEUE_RULE_REPLACE_LAST))
             {
                 return FALSE;
             }
             RemoveLastInputBasedMoveAndFollowUp();
         }
-        if (cElement.m_bInputBased && !cElement.m_bCombo && (CCombatStyles::QUEUE_RULES & QUEUE_RULE_TRANSITIONS) && m_cAdvAnimQueue.NumberOfInputBasedMovesOnQueue() > 0)
+        if (cElement.m_bInputBased && !cElement.m_bCombo && (combatinputstyle & QUEUE_RULE_TRANSITIONS) && m_cAdvAnimQueue.NumberOfInputBasedMovesOnQueue() > 0)
         {
             m_cAdvAnimQueue.AddTransitionAnimationsToEndOfQueue(cElement.m_nStyle, cElement.m_nStyleLevel);
         }

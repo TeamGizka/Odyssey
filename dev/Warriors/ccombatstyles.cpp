@@ -2042,5 +2042,5 @@ int CCombatStyles::GetContinuingAnimation(int nAnimation, unsigned int nStyle)
     return nContinue;
 }
 
-const int CCombatStyles::QUEUE_RULES = 0x2F;
-const int CCombatStyles::MAX_QUEUED_MOVES = 3;
+extern const int combatinputstyle = 0x2F;
+extern const int combatinputstylemaxmoves = 3;

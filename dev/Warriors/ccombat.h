@@ -47,7 +47,6 @@ public:
 class CCombat
 {
 public:
-    static const int LOG_ANIMATIONS;        // whether the animations played are written to the log
     CCombat();
     ~CCombat();
 

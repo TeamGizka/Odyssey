@@ -20,6 +20,8 @@
 #define FOCUS_DRAIN_RATE            0.01f
 #define FOCUS_DRAIN_RATE_FORCED     0.2f
 
+extern const int infinitefocus = 0;
+
 // PC 0x00456650
 void CFocusInternal::SetStatMax(float fStat)
 {

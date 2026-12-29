@@ -7,6 +7,8 @@
 #include "cappbase.h"
 #include "ccampaign.h"
 
+extern const int enableeffectlod = 1;
+extern const int visualeffectlodmax = 10;
 const float LOD_EFFECT_SPARSE_PERCENT = 0.5f;
 int CEffectLodManager::cm_nVisualEffectCount = 0;
 BOOL CEffectLodManager::cm_bFreezeAdditions = FALSE;
@@ -78,14 +80,12 @@ void CEffectLodManager::Clean()
 //
 //
 //
-//
-//
 
 // PC 0x0050F3E0
 void CEffectLodManager::PruneLodEffectList()
 {
     cm_bFreezeAdditions = TRUE;
-    while (cm_nVisualEffectCount > EFFECT_LOD_MAX_EFFECTS)
+    while (cm_nVisualEffectCount > visualeffectlodmax)
     {
         if (cm_lstLodEffectData.num == 0)
         {
@@ -145,7 +145,7 @@ void CEffectLodManager::AddLodEffect(CCrustEffect* pEffect)
 BOOL CEffectLodManager::IsEffectLodEnabled()
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    return pCampaign != NULL && pCampaign->GetHexGridSize() <= 0;
+    return enableeffectlod && pCampaign != NULL && pCampaign->GetHexGridSize() <= 0;
 }
 
 // PC 0x0050F080

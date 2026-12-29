@@ -13,7 +13,6 @@ class CCrustEffect;
 //  too many play at once, and removes the oldest ones past the limit.
 ///////////////////////////////////////////////////////////////////////////////
 
-#define EFFECT_LOD_MAX_EFFECTS      10
 
 #define LOD_EFFECT_TYPE_VISUAL      0
 #define LOD_EFFECT_TYPE_CRUST       1
