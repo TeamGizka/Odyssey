@@ -62,7 +62,7 @@
 #include "cpanelcombatstyleselector.h"
 #include "../Aurora/aurmaterial.h"
 #include "cnamegen.h"
-#include "cbehaviourcamera.h"
+#include "cbehaviorcutscenecamera.h"
 #include "../Aurora/aurcamera.h"
 #include "ccombatinput.h"
 #include "ccombataiqueue.h"

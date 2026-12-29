@@ -39,7 +39,7 @@
 #include "ccombatanimation.h"
 #include "cconversation.h"
 #include "cfloatymanager.h"
-#include "cbehaviourcamera.h"
+#include "cbehaviorcutscenecamera.h"
 #include "ccutscenestuntmodel.h"
 #include "cengineanimation.h"
 #include "canimbase.h"

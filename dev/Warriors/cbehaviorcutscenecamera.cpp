@@ -16,7 +16,7 @@
 #include "../Aurora/aurscene.h"
 #include "../Aurora/partcollision.h"
 #include "../exosound/exosound.h"
-#include "cbehaviourcamera.h"
+#include "cbehaviorcutscenecamera.h"
 #include "cappbase.h"
 #include "carea.h"
 #include "ccampaign.h"
