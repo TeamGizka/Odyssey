@@ -2519,7 +2519,6 @@ void PostProcessModel(Model* pModel)
                 pModel->m_pRootNode->ProcessSkinSeams();
             }
 
-            char sBuffer[512];
             for (int i = 0; i < g_ModelParsingFlags.m_lTransitionSnaps.GetSize(); i++)
             {
                 TransitionSnap_PostProcess* pParsed = g_ModelParsingFlags.m_lTransitionSnaps[i];
@@ -2536,8 +2535,9 @@ void PostProcessModel(Model* pModel)
                 }
                 else
                 {
+                    char sBuffer[512];
                     sprintf(sBuffer, "Could not find transitionsnap node %s.",
-                            pFirst == 0 ? pParsed->m_sFirstNode : pParsed->m_sSecondNode);
+                            !pFirst ? pParsed->m_sFirstNode : pParsed->m_sSecondNode);
                 }
             }
             if (pModel->m_pSupermodel != 0)
