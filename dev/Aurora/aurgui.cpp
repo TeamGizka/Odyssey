@@ -451,6 +451,28 @@ int CAurGUIStringInternal::GetCharacterWidth(wchar_t wChar, int nFont)
     return nWidth;
 }
 
+int CAurGUIStringInternal::GetSubStringPixelWidth(wchar_t* pStart, wchar_t* pEnd)
+{
+    CMetaFont* pMetaFont = m_cCacheFontManager->GetMetaFont(m_nFont);
+    CFontCache* pFontCache = m_cCacheFontManager->GetFontCache(m_nFont);
+    const wchar_t* pChar = WordWrap_FindNonWhiteSpaceForward(pStart);
+    if (pChar == NULL)
+        pChar = pStart;
+    const wchar_t* pLast = FindNonWhiteSpaceBackward(pEnd, pStart);
+
+    float fWidth = 0.0f;
+    CharPair cPair;
+    for (; pChar <= pLast && *pChar; pChar++)
+    {
+        cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
+        cPair.m_wChar = *pChar;
+        CharInfo* pInfo = pFontCache->GetChar(cPair);
+        float fFontScale = !pMetaFont->IsEaChar(cPair.m_wChar) ? pMetaFont->m_fScale : pMetaFont->m_fEaScale;
+        fWidth += (pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * m_fFontScale * (fFontScale * (g_ScrYScale / g_ScrXScale));
+    }
+    return (int)ceil(fWidth);
+}
+
 // PC 0x005DCD10
 void CAurGUIStringInternal::WrapStrings(int nWidth)
 {
