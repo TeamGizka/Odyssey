@@ -2482,6 +2482,10 @@ void PostProcessModelRecursive(MdlNode* pNode, MdlNode* pRoot, Model* pModel, bo
     }
 }
 
+void VerifyModelValid(Model* pModel)
+{
+}
+
 // PC 0x00624B60
 void PostProcessModel(Model* pModel)
 {

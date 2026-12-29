@@ -2430,7 +2430,7 @@ char* setsupermodel(char* sArguments)
     sscanf(sArguments, "%s%s", sModel, sSuperModel);
     if (g_ModelParsingFlags.m_pModel->m_pSupermodel)
     {
-        g_ModelParsingFlags.m_pModel->m_pSupermodel->DelRef((Gob*)g_ModelParsingFlags.m_pModel);
+        g_ModelParsingFlags.m_pModel->m_pSupermodel->DelRef(g_ModelParsingFlags.m_pModel);
     }
     strcpy(g_ModelParsingFlags.m_pModel->m_sSuperModel, sSuperModel);
     Model* pSuperModel = FindModel(sSuperModel);
@@ -2450,7 +2450,7 @@ char* setsupermodel(char* sArguments)
     }
     if (g_ModelParsingFlags.m_pModel->m_pSupermodel)
     {
-        g_ModelParsingFlags.m_pModel->m_pSupermodel->AddRef((Gob*)g_ModelParsingFlags.m_pModel);
+        g_ModelParsingFlags.m_pModel->m_pSupermodel->AddRef(g_ModelParsingFlags.m_pModel);
     }
     return "done";
 }

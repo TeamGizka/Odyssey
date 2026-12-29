@@ -1345,149 +1345,6 @@ extern int enablerimlighting;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x005E5290
 static char* RIM_DIRECTORY_DEFAULT()
@@ -1523,6 +1380,33 @@ unsigned int (*AurGetResourceImageFileSize)(char*) = NoResourceImageFileSize;
 }
 int Scene::geomFadeEnabled = 1;
 static bool g_bRimLightFadeEnabled = true;
+
+char* setbackgroundcolor(char* sArguments)
+{
+    float fRed;
+    float fGreen;
+    float fBlue;
+    float fAlpha = 1.0f;
+
+    if (sscanf(sArguments, "%f%f%f%f", &fRed, &fGreen, &fBlue, &fAlpha) < 3)
+    {
+        return "FAILED:  Must provide Red Green Blue values.  Alpha is optional.\n";
+    }
+    D3DRender::cm_pfClearColor = D3DCOLOR_COLORVALUE(fRed, fGreen, fBlue, fAlpha);
+    return "Success!!\n";
+}
+
+char* getbackgroundcolor(char* sArguments)
+{
+    static char sResult[256];
+    float fRed = ((D3DRender::cm_pfClearColor >> 16) & 0xff) / 255.0f;
+    float fGreen = ((D3DRender::cm_pfClearColor >> 8) & 0xff) / 255.0f;
+    float fBlue = (D3DRender::cm_pfClearColor & 0xff) / 255.0f;
+    float fAlpha = ((D3DRender::cm_pfClearColor >> 24) & 0xff) / 255.0f;
+
+    sprintf(sResult, "%.3f %.3f %.3f %.3f\n", fRed, fGreen, fBlue, fAlpha);
+    return sResult;
+}
 
 // PC 0x005EEAC0
 Scene::Scene(char* sName)
@@ -2189,6 +2073,113 @@ int SortedRenderableCmp(const void* pA, const void* pB)
     return -1;
 }
 
+char* enabletransparentcharacters(char* sArguments)
+{
+    float fAlpha = 0.5f;
+    sscanf(sArguments, "%f", &fAlpha);
+    for (int i = 0; i < gobs.m_nCount; i++)
+    {
+        Gob* pGob = gobs[i];
+        if (pGob->m_pModel && pGob->m_pModel->m_Classification.m_bCharacter)
+        {
+            pGob->SetColorShifting(Vector(1.0f, 1.0f, 1.0f), fAlpha, 1);
+        }
+    }
+    rendertransparentcharacters = 1;
+    return "Done.";
+}
+
+char* disabletransparentcharacters(char* sArguments)
+{
+    for (int i = 0; i < gobs.m_nCount; i++)
+    {
+        Gob* pGob = gobs[i];
+        if (pGob->m_pModel && pGob->m_pModel->m_Classification.m_bCharacter)
+        {
+            pGob->SetColorShifting(Vector(1.0f, 1.0f, 1.0f), 1.0f, 1);
+        }
+    }
+    rendertransparentcharacters = 0;
+    return "Done.";
+}
+
+char* disableanimations(char* sArguments)
+{
+    Scene* pScene = FindScene("scene");
+    if (pScene == NULL)
+    {
+        pScene = FindScene("mainscene");
+        if (pScene == NULL)
+        {
+            return "Failed: couldn't find the main scene.";
+        }
+    }
+    pScene->DisableAnimations();
+    return "Success.";
+}
+
+char* mipmaplodbias(char* sArguments)
+{
+    float fBias;
+
+    Scene* pScene = currentscene;
+    if (pScene == NULL)
+    {
+        pScene = FindScene("scene");
+        if (pScene == NULL)
+        {
+            pScene = FindScene("mainscene");
+            if (pScene == NULL)
+            {
+                return "Hmmm, the scene doesn't seem to exist.";
+            }
+        }
+    }
+    if (sscanf(sArguments, "%f", &fBias) == 1)
+    {
+        pScene->m_fMipMapLODBias = fBias;
+    }
+    sprintf(g_sConsoleBuffer, "%f", pScene->m_fMipMapLODBias);
+    return g_sConsoleBuffer;
+}
+
+char* enableanimations(char* sArguments)
+{
+    Scene* pScene = FindScene("scene");
+    if (pScene == NULL)
+    {
+        pScene = FindScene("mainscene");
+        if (pScene == NULL)
+        {
+            return "Failed: couldn't find the main scene.";
+        }
+    }
+    pScene->EnableAnimations();
+    return "Success.";
+}
+
+char* enableforceanimatins(char* sArguments)
+{
+    Gob* pGob = FindGob(sArguments);
+    if (pGob == NULL)
+    {
+        return "Cannot find gob.";
+    }
+    pGob->SetForceAnimate(true);
+    return "Success.";
+}
+
+char* disableforceanimatins(char* sArguments)
+{
+    Gob* pGob = FindGob(sArguments);
+    if (pGob == NULL)
+    {
+        return "Cannot find gob.";
+    }
+    pGob->SetForceAnimate(false);
+    return "Success.";
+}
+
 // PC 0x005E86A0
 void Scene::EnableDesignerCutScene(bool bEnable)
 {
@@ -2229,6 +2220,11 @@ void Scene::DoVisibilityTests(List<ISortedRenderable*>* pRenderables, List<int>&
 void AurSetRimLightFadeEnabled(bool bEnabled)
 {
     g_bRimLightFadeEnabled = bEnabled;
+}
+
+bool AurGetRimLightFadeEnabled()
+{
+    return g_bRimLightFadeEnabled;
 }
 
 #define PCI_VENDOR_ATI 0x1002
@@ -2313,6 +2309,10 @@ void Gob::SetupRimLighting(LightManager* pLightManager)
     {
         m_vRimLightColor = Vector(0.0f, 0.0f, 0.0f);
     }
+}
+
+void UpdateVisibilityResult(int* pnResult)
+{
 }
 
 // PC 0x005E8700
@@ -3237,6 +3237,11 @@ int ISortEmittersContainerCompare(const void* pA, const void* pB)
     return pContainerA->GetMemoryMarker() > pContainerB->GetMemoryMarker() ? -1 : 1;
 }
 
+bool IsGobEmitter(PartEmitter* pEmitter)
+{
+    return pEmitter->m_pAurObject != NULL;
+}
+
 // PC 0x005E6BE0
 int SingleEmitterCompare(const void* pA, const void* pB)
 {
@@ -3526,6 +3531,100 @@ Scene* GetHighestPriorityScene()
     if (pScene == NULL && Scenes.GetSize() > 0)
         pScene = Scenes[0];
     return pScene;
+}
+
+int GetNumScenes()
+{
+    return Scenes.m_nCount;
+}
+
+Scene* GetScene(int nScene)
+{
+    return Scenes[nScene];
+}
+
+char* fogcolor(char* sArguments)
+{
+    float fRed;
+    float fGreen;
+    float fBlue;
+
+    if (sscanf(sArguments, "%f%f%f", &fRed, &fGreen, &fBlue) >= 3)
+    {
+        for (int i = 0; i < Scenes.m_nCount; i++)
+        {
+            Scenes[i]->m_vFogColor.m_fX = fRed;
+            Scenes[i]->m_vFogColor.m_fY = fGreen;
+            Scenes[i]->m_vFogColor.m_fZ = fBlue;
+        }
+    }
+    Scene* pScene = GetHighestPriorityScene();
+    if (pScene == NULL)
+    {
+        return "No current scene.";
+    }
+    sprintf(g_sConsoleBuffer, "%f %f %f", pScene->m_vFogColor.m_fX, pScene->m_vFogColor.m_fY, pScene->m_vFogColor.m_fZ);
+    return g_sConsoleBuffer;
+}
+
+char* fognear(char* sArguments)
+{
+    float fNear;
+
+    if (sscanf(sArguments, "%f", &fNear) > 0)
+    {
+        for (int i = 0; i < Scenes.m_nCount; i++)
+        {
+            Scenes[i]->m_fFogNear = fNear;
+        }
+    }
+    Scene* pScene = GetHighestPriorityScene();
+    if (pScene == NULL)
+    {
+        return "No current scene.";
+    }
+    sprintf(g_sConsoleBuffer, "%f", pScene->m_fFogNear);
+    return g_sConsoleBuffer;
+}
+
+char* fogfar(char* sArguments)
+{
+    float fFar;
+
+    if (sscanf(sArguments, "%f", &fFar) > 0)
+    {
+        for (int i = 0; i < Scenes.m_nCount; i++)
+        {
+            Scenes[i]->m_fFogFar = fFar;
+        }
+    }
+    Scene* pScene = GetHighestPriorityScene();
+    if (pScene == NULL)
+    {
+        return "No current scene.";
+    }
+    sprintf(g_sConsoleBuffer, "%f", pScene->m_fFogFar);
+    return g_sConsoleBuffer;
+}
+
+char* fogenabled(char* sArguments)
+{
+    int bEnabled;
+
+    if (sscanf(sArguments, "%d", &bEnabled) > 0)
+    {
+        for (int i = 0; i < Scenes.m_nCount; i++)
+        {
+            Scenes[i]->m_bFog = bEnabled;
+        }
+    }
+    Scene* pScene = GetHighestPriorityScene();
+    if (pScene == NULL)
+    {
+        return "No current scene.";
+    }
+    sprintf(g_sConsoleBuffer, "%d", pScene->m_bFog);
+    return g_sConsoleBuffer;
 }
 
 void Scene::SetOceanTesselation(int nHeight, int nWidth)
