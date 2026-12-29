@@ -112,6 +112,11 @@ int CCollisionMesh::GetMeshRadius(float& fRadius)
     return 0;
 }
 
+BOOL CCollisionMesh::GetMeshOutline(Vector& vFirst, Vector& vSecond, Vector& vThird, Vector& vFourth)
+{
+    return TRUE;
+}
+
 // PC 0x00431540
 void CCollisionMesh::GetTriangleVertices(int nTriangle, int* pnFirst, int* pnSecond, int* pnThird)
 {
@@ -174,6 +179,28 @@ int CCollisionMesh::LoadMeshText(unsigned char* pData, unsigned int nDataSize)
 int CCollisionMesh::SaveBinaryMesh(const CExoString& sFileName)
 {
     return 1;
+}
+
+BOOL CCollisionMesh::LoadMeshString(unsigned char** ppData, unsigned long* pnDataSize, unsigned char* pBuffer, unsigned long nBufferSize)
+{
+    unsigned long nIndex = -1;
+    if (*pnDataSize == 0)
+    {
+        return FALSE;
+    }
+    do
+    {
+        nIndex++;
+        pBuffer[nIndex] = *(*ppData)++;
+        (*pnDataSize)--;
+    }
+    while (nIndex < nBufferSize - 1 && *pnDataSize > 0 && pBuffer[nIndex] != '\n');
+    if (nIndex >= nBufferSize)
+    {
+        return FALSE;
+    }
+    pBuffer[nIndex] = '\0';
+    return TRUE;
 }
 
 // PC 0x00430100
@@ -1101,6 +1128,20 @@ Vector CCollisionMesh::NormalLocalToWorld(const Vector& vNormal)
     return m_qOrientation * vNormal;
 }
 
+void CCollisionMesh::RenderMesh(int nFlag, unsigned long nColor, unsigned long nMask)
+{
+}
+
+int CCollisionMesh::ConvertPlaceable(const CResRef& cPlaceable, const CExoString& sDirectory)
+{
+    return 0;
+}
+
+BOOL CCollisionMesh::ConvertRooms(const CResRef& cLayout, const CExoString& sDirectory)
+{
+    return FALSE;
+}
+
 // PC 0x004313A0
 CResRef CCollisionMesh::GetTriangleFootstepVisualEffect(int nTriangle)
 {
@@ -1126,47 +1167,6 @@ inline int CCollisionMesh::GetNumTriangles()
     return 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
