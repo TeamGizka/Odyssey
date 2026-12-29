@@ -2651,6 +2651,88 @@ void PartDanglyBone::AnimateDanglyBones(Part* pPart, const Vector& vPosition, co
     }
 }
 
+// PC 0x00605F80
+void PartDanglyBone::SetupAnimationState(DanglyBoneAnimationState nState, const Vector& vPosition, const Quaternion& qOrientation, bool bReset)
+{
+    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
+    Vector vBonePosition = vPosition + qOrientation * pNode->m_vPosition;
+    switch (nState)
+    {
+    case DANGLY_BONE_STATE_PHYSICAL:
+        m_fAngularSpeed = 0.0f;
+        m_vAngularAxis = Vector(1.0f, 0.0f, 0.0f);
+        m_vPreviousPosition = vBonePosition;
+        m_vLastPosition = vBonePosition;
+        m_qLastOrientation = qOrientation;
+        m_fTimeStep = 0.05f;
+        break;
+    case DANGLY_BONE_STATE_INTERPOLATE_TO_NORMAL:
+        m_vPreviousPosition = -qOrientation * m_vBoneDirection;
+        m_fTimeStep = 0.0f;
+        m_fAngularSpeed = DANGLY_BONE_INTERPOLATE_TIME;
+        break;
+    default:
+        return;
+    }
+    m_nState = nState;
+    if (bReset)
+    {
+        Vector vEnd = vBonePosition + m_vBoneDirection * pNode->GetLength();
+        Quaternion qWorld = qOrientation * m_qOrientation;
+        for (int nChild = 0; nChild < m_lstChildren.m_nCount; ++nChild)
+        {
+            PartDanglyBone* pChild = m_lstChildren[nChild]->AsPartDanglyBone();
+            if (pChild != 0)
+            {
+                pChild->SetupAnimationState(nState, vEnd, qWorld, bReset);
+            }
+        }
+    }
+}
+
+// PC 0x00606C00
+void PartDanglyBone::AnimateDanglyBoneInterpolateToNormal(const Vector& vPosition, const Quaternion& qOrientation, bool* pbCollided, bool* pbMoved, float fTimeStep)
+{
+    MdlNode* pNode = m_pNode;
+    float& fElapsed = m_fTimeStep;
+    float& fDuration = m_fAngularSpeed;
+    fElapsed += fTimeStep;
+    if (fElapsed >= fDuration)
+    {
+        Quaternion qWorld = qOrientation * pNode->m_qOrientation;
+        m_vBoneDirection = qWorld.xdir();
+        m_qOrientation = pNode->m_qOrientation;
+        SetupAnimationState(DANGLY_BONE_STATE_PHYSICAL, vPosition, qOrientation, false);
+    }
+    else
+    {
+        float fRatio = fElapsed / fDuration;
+        Vector vStart = m_vPreviousPosition;
+        Vector vAxis;
+        Vector vEnd = pNode->m_qOrientation.xdir();
+        float fCosine = vStart * vEnd;
+        if (fCosine != 0.0f)
+        {
+            float fStartSquared = vStart * vStart;
+            float fEndSquared = vEnd * vEnd;
+            fCosine /= sqrtf(fStartSquared * fEndSquared);
+            if (fCosine < -1.0f)
+            {
+                fCosine = -1.0f;
+            }
+            else if (fCosine > 1.0f)
+            {
+                fCosine = 1.0f;
+            }
+        }
+        normalizedcross(vAxis, vStart, vEnd);
+        m_vBoneDirection = qOrientation * RobustRotation(vStart, vAxis, acosf(fCosine) * fRatio);
+        Quaternion qRotation = RotationArc(xaxis, m_vBoneDirection);
+        m_qOrientation = -qOrientation * qRotation;
+        m_qOrientation = m_qOrientation * Quaternion(xaxis, RollWithRespectTo(m_qOrientation, pNode->m_qOrientation, xaxis) * -0.017453292f);
+    }
+}
+
 // PC 0x00607190
 void PartDanglyBone::Integrate(const Vector& vPosition, const Quaternion& qOrientation, Vector& vDirection, Vector& vVelocity, float& fAngle, bool bCollide, float fTimeStep)
 {
@@ -2800,92 +2882,6 @@ void PartDanglyBone::AnimateDanglyBone(const Vector& vPosition, const Quaternion
         {
             pChild->AnimateDanglyBone(vBonePosition, qWorld, bForce);
         }
-    }
-}
-
-// PC 0x00605F80
-void PartDanglyBone::SetupAnimationState(DanglyBoneAnimationState nState, const Vector& vPosition, const Quaternion& qOrientation, bool bReset)
-{
-    const float fInitialSpeed = 0.0f;
-    const float fInitialTimeStep = 0.05f;
-    const float fInterpolateStart = 0.0f;
-    const float fInterpolateTime = DANGLY_BONE_INTERPOLATE_TIME;
-    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
-    Vector vBonePosition = vPosition + qOrientation * pNode->m_vPosition;
-    switch (nState)
-    {
-    case DANGLY_BONE_STATE_PHYSICAL:
-        m_fAngularSpeed = fInitialSpeed;
-        m_vAngularAxis = Vector(1.0f, 0.0f, 0.0f);
-        m_vPreviousPosition = vBonePosition;
-        m_vLastPosition = vBonePosition;
-        m_qLastOrientation = qOrientation;
-        m_fTimeStep = fInitialTimeStep;
-        break;
-    case DANGLY_BONE_STATE_INTERPOLATE_TO_NORMAL:
-        m_vPreviousPosition = -qOrientation * m_vBoneDirection;
-        m_fTimeStep = fInterpolateStart;
-        m_fAngularSpeed = fInterpolateTime;
-        break;
-    default:
-        return;
-    }
-    m_nState = nState;
-    if (bReset)
-    {
-        Vector vEnd = vBonePosition + m_vBoneDirection * pNode->m_fLength;
-        Quaternion qWorld = qOrientation * m_qOrientation;
-        for (int nChild = 0; nChild < m_lstChildren.m_nCount; ++nChild)
-        {
-            PartDanglyBone* pChild = m_lstChildren.m_pList[nChild]->AsPartDanglyBone();
-            if (pChild != 0)
-            {
-                pChild->SetupAnimationState(nState, vEnd, qWorld, bReset);
-            }
-        }
-    }
-}
-
-// PC 0x00606C00
-void PartDanglyBone::AnimateDanglyBoneInterpolateToNormal(const Vector& vPosition, const Quaternion& qOrientation, bool* pbCollided, bool* pbMoved, float fTimeStep)
-{
-    MdlNode* pNode = m_pNode;
-    float& fElapsed = m_fTimeStep;
-    float& fDuration = m_fAngularSpeed;
-    fElapsed += fTimeStep;
-    if (fElapsed >= fDuration)
-    {
-        Quaternion qWorld = qOrientation * pNode->m_qOrientation;
-        m_vBoneDirection = qWorld.xdir();
-        m_qOrientation = pNode->m_qOrientation;
-        SetupAnimationState(DANGLY_BONE_STATE_PHYSICAL, vPosition, qOrientation, false);
-    }
-    else
-    {
-        float fRatio = fElapsed / fDuration;
-        Vector vStart = m_vPreviousPosition;
-        Vector vAxis;
-        Vector vEnd = pNode->m_qOrientation.xdir();
-        float fCosine = vStart * vEnd;
-        if (fCosine != 0.0f)
-        {
-            float fStartSquared = vStart * vStart;
-            float fEndSquared = vEnd * vEnd;
-            fCosine /= sqrtf(fStartSquared * fEndSquared);
-            if (fCosine < -1.0f)
-            {
-                fCosine = -1.0f;
-            }
-            else if (fCosine > 1.0f)
-            {
-                fCosine = 1.0f;
-            }
-        }
-        normalizedcross(vAxis, vStart, vEnd);
-        m_vBoneDirection = qOrientation * RobustRotation(vStart, vAxis, acosf(fCosine) * fRatio);
-        Quaternion qRotation = RotationArc(xaxis, m_vBoneDirection);
-        m_qOrientation = -qOrientation * qRotation;
-        m_qOrientation = m_qOrientation * Quaternion(xaxis, RollWithRespectTo(m_qOrientation, pNode->m_qOrientation, xaxis) * -0.017453292f);
     }
 }
 
