@@ -287,6 +287,39 @@ void AurTextureBindTID(unsigned int nTextureID, bool bCubeMap)
     }
 }
 
+// PC 0x0059A3B0
+inline void D3DRender::DeleteTextures(unsigned int nCount, const unsigned int* pTextures)
+{
+    for (unsigned int i = 0; i < nCount; i++)
+    {
+        IDirect3DBaseTexture9* pTexture = cm_listTextureList[pTextures[i]];
+        cm_listTextureList[pTextures[i]] = 0;
+        if (pTexture != NULL)
+        {
+            for (int nStage = 0; nStage < 4; nStage++)
+            {
+                IDirect3DBaseTexture9* pBound = 0;
+                cm_lpd3dDevice->GetTexture(nStage, &pBound);
+                if (pBound != NULL)
+                {
+                    if (pBound == pTexture)
+                    {
+                        cm_lpd3dDevice->SetTexture(nStage, 0);
+                        cm_nD3DCurrentTID[nStage] = 0;
+                    }
+                    pBound->Release();
+                }
+            }
+            pTexture->Release();
+        }
+        if (cm_listTextureInfo[pTextures[i]] != 0)
+        {
+            delete cm_listTextureInfo[pTextures[i]];
+            cm_listTextureInfo[pTextures[i]] = 0;
+        }
+    }
+}
+
 // PC 0x0059AD80
 inline void D3DRender::GenTextures(unsigned int nCount, unsigned int* pTextures)
 {
@@ -893,6 +926,17 @@ void CAurTextureBasic::AddToOrderedLists()
     }
 }
 
+// PC 0x0059AF40
+CAurFontInfo::CAurFontInfo()
+{
+    m_nNumChars = 0;
+    m_fHeight = 0.0f;
+    m_fBaselineHeight = 0.0f;
+    m_fTextureWidth = 0.0f;
+    m_fSpacingR = 0.0f;
+    m_fSpacingB = 0.0f;
+}
+
 // PC 0x0059AFB0
 void CAurTextureBasic::RemoveFromOrderedLists()
 {
@@ -1249,17 +1293,6 @@ void CAurTextureBasic::Init(char* sName)
     {
         m_bMipMap = false;
     }
-}
-
-// PC 0x0059AF40
-CAurFontInfo::CAurFontInfo()
-{
-    m_nNumChars = 0;
-    m_fHeight = 0.0f;
-    m_fBaselineHeight = 0.0f;
-    m_fTextureWidth = 0.0f;
-    m_fSpacingR = 0.0f;
-    m_fSpacingB = 0.0f;
 }
 
 // PC 0x0059B9F0
@@ -2731,39 +2764,6 @@ int AurTextureGetNumFrames(char* sName)
         return pTexture->GetNumX() * pTexture->GetNumY();
     }
     return -1;
-}
-
-// PC 0x0059A3B0
-inline void D3DRender::DeleteTextures(unsigned int nCount, const unsigned int* pTextures)
-{
-    for (unsigned int i = 0; i < nCount; i++)
-    {
-        IDirect3DBaseTexture9* pTexture = cm_listTextureList.m_pList[pTextures[i]];
-        cm_listTextureList.m_pList[pTextures[i]] = 0;
-        if (pTexture != NULL)
-        {
-            for (int nStage = 0; nStage < 4; nStage++)
-            {
-                IDirect3DBaseTexture9* pBound = 0;
-                cm_lpd3dDevice->GetTexture(nStage, &pBound);
-                if (pBound != NULL)
-                {
-                    if (pBound == pTexture)
-                    {
-                        cm_lpd3dDevice->SetTexture(nStage, 0);
-                        cm_nD3DCurrentTID[nStage] = 0;
-                    }
-                    pBound->Release();
-                }
-            }
-            pTexture->Release();
-        }
-        if (cm_listTextureInfo.m_pList[pTextures[i]] != 0)
-        {
-            delete cm_listTextureInfo.m_pList[pTextures[i]];
-            cm_listTextureInfo.m_pList[pTextures[i]] = 0;
-        }
-    }
 }
 
 // PC 0x0059AC80

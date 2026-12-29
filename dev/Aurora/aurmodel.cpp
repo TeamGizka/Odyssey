@@ -7448,10 +7448,3 @@ char* converttobinary(char* sArguments)
     return sResult;
 }
 
-// PC 0x005AB3C0
-char* Part::Name()
-{
-    if (m_pNode && m_pNode->m_pModel && m_pNode->m_pModel->AsModel())
-        return m_pNode->m_pModel->AsModel()->m_lNames[m_pNode->m_nIndex];
-    return "";
-}

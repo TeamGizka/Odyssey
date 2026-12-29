@@ -480,6 +480,14 @@ inline char* MdlNode::TranslateNodeName()
     }
 }
 
+// PC 0x005AB3C0
+inline char* Part::Name()
+{
+    if (m_pNode && m_pNode->m_pModel && m_pNode->m_pModel->AsModel())
+        return m_pNode->m_pModel->AsModel()->m_lNames[m_pNode->m_nIndex];
+    return "";
+}
+
 class MaxFace
 {
 public:
