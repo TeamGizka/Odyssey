@@ -306,7 +306,7 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
                         sTag = pHenchman->GetTag();
                         sWaypoint = sWaypoint + sTag.SubString(sTag.FindReverse('_'), -1);
                         CObjectId oidWaypoint = g_pAppBase->GetCampaign()->FindObjectInTagLookup(sWaypoint, 0, 0);
-                        if (oidWaypoint.IsValid())
+                        if (oidWaypoint != CObjectId::INVALID_OID)
                         {
                             if (g_pAppBase->GetCampaign()->GetGameObject(oidWaypoint)->AsCWaypoint() != NULL)
                             {
