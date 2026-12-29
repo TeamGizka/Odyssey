@@ -481,7 +481,7 @@ void CGuiPanel::SetExtent(const CGuiExtent& cExtent)
 {
     CGuiExtent cBorderExtent;
 
-    m_cExtent = cExtent;
+    CGuiObject::SetExtent(cExtent);
     cBorderExtent.m_nLeft = 0;
     cBorderExtent.m_nTop = 0;
     cBorderExtent.m_nWidth = cExtent.m_nWidth;

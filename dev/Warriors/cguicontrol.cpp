@@ -5111,7 +5111,7 @@ void CGuiTreeView::Load(CResGFF* pGFF, CResStruct& cStruct)
 void CGui3DSceneView::SetExtent(const CGuiExtent& cExtent)
 {
     m_pScene->SetExtent(cExtent);
-    m_cExtent = cExtent;
+    CGuiControl::SetExtent(cExtent);
 }
 
 // PC 0x005205A0
