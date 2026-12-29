@@ -83,7 +83,7 @@ void CPanelCurrentSelectedHenchman::Update(float fElapsed)
 void CPanelCurrentSelectedHenchman::SetHenchmanStatus(unsigned long nStatus, int bAdd)
 {
     CExoArrayList<unsigned long> lStatuses;
-    int nCount = m_lbStatus.m_lItems.num;
+    int nCount = m_lbStatus.GetNumItems();
     lStatuses.SetSize(nCount);
     int nFound = -1;
     for (int nItem = 0; nItem < nCount; nItem++)

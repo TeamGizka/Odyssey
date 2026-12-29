@@ -336,6 +336,128 @@ CPanelPcStyleMap::CPanelPcStyleMap(CManagerWarriors* pManager)
     SetActiveControl(&cStyleNames, FALSE);
 }
 
+// PC 0x00579570
+void CPanelPcStyleMap::OnEnter(CGuiControl* pControl, long nParam)
+{
+    if (m_bInOnEnter)
+    {
+        return;
+    }
+    m_bInOnEnter = TRUE;
+    if (pControl == &m_btnDone)
+    {
+        if (m_nSelectedStyle < 0 && m_nSelectedSlot < 0)
+        {
+            m_pManager->AsWarriorsManager()->SetHelpBarText(130059);
+        }
+        else
+        {
+            m_pManager->AsWarriorsManager()->SetHelpBarText(130060);
+        }
+        if (m_nSelectedStyle < 0)
+        {
+            m_lbStyleIcons.SetSelectedControl(-1, FALSE);
+            m_lbStyleNames.SetSelectedControl(-1, FALSE);
+        }
+        if (m_nSelectedSlot < 0)
+        {
+            m_lbQuickMaps.SetSelectedControl(-1, FALSE);
+            m_lbQuickIcons.SetSelectedControl(-1, FALSE);
+            m_lbQuickNames.SetSelectedControl(-1, FALSE);
+        }
+    }
+    else
+    {
+        CGuiListBox* pList;
+        if (pControl->AsButton())
+        {
+            pList = pControl->m_pParent->AsCGuiListBox();
+        }
+        else
+        {
+            pList = pControl->AsCGuiListBox();
+        }
+        if (pList != m_pActiveControl)
+        {
+            SetActiveControl(pList, FALSE);
+        }
+        if (pList == &m_lbStyleIcons || pList == &m_lbStyleNames)
+        {
+            CGuiListBox* pOther = &m_lbStyleIcons;
+            if (pList == &m_lbStyleIcons)
+            {
+                pOther = &m_lbStyleNames;
+            }
+            if (m_nSelectedStyle >= 0)
+            {
+                m_pManager->AsWarriorsManager()->SetHelpBarText(130061);
+                pList->SetTopVisible(pOther->m_nTopVisibleItem, false);
+                pList->SetSelectedControl(pOther->GetSelectedItem(), FALSE);
+            }
+            else
+            {
+                pOther->SetTopVisible(pList->m_nTopVisibleItem, false);
+                pOther->SetSelectedControl(pList->GetSelectedItem(), FALSE);
+                if (m_nSelectedSlot >= 0)
+                {
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(130062);
+                }
+                else
+                {
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(130063);
+                    m_lbQuickMaps.SetSelectedControl(-1, FALSE);
+                    m_lbQuickIcons.SetSelectedControl(-1, FALSE);
+                    m_lbQuickNames.SetSelectedControl(-1, FALSE);
+                }
+            }
+        }
+        else if (pList == &m_lbQuickMaps || pList == &m_lbQuickIcons || pList == &m_lbQuickNames)
+        {
+            CGuiListBox* pOther;
+            CGuiListBox* pThird;
+            if (pList == &m_lbQuickMaps)
+            {
+                pOther = &m_lbQuickIcons;
+                pThird = &m_lbQuickNames;
+            }
+            else if (pList == &m_lbQuickIcons)
+            {
+                pOther = &m_lbQuickMaps;
+                pThird = &m_lbQuickNames;
+            }
+            else
+            {
+                pOther = &m_lbQuickMaps;
+                pThird = &m_lbQuickIcons;
+            }
+            if (m_nSelectedSlot >= 0)
+            {
+                m_pManager->AsWarriorsManager()->SetHelpBarText(130064);
+                pList->SetTopVisible(pOther->m_nTopVisibleItem, false);
+                pList->SetSelectedControl(pOther->GetSelectedItem(), FALSE);
+            }
+            else
+            {
+                pOther->SetTopVisible(pList->m_nTopVisibleItem, false);
+                pOther->SetSelectedControl(pList->GetSelectedItem(), FALSE);
+                pThird->SetTopVisible(pList->m_nTopVisibleItem, false);
+                pThird->SetSelectedControl(pList->GetSelectedItem(), FALSE);
+                if (m_nSelectedStyle >= 0)
+                {
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(130065);
+                }
+                else
+                {
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(130066);
+                    m_lbStyleIcons.SetSelectedControl(-1, FALSE);
+                    m_lbStyleNames.SetSelectedControl(-1, FALSE);
+                }
+            }
+        }
+    }
+    m_bInOnEnter = FALSE;
+}
+
 // PC 0x0057A640
 void CPanelPcStyleMap::OnDoneButton(CGuiControl* pControl, long nParam)
 {
@@ -540,128 +662,6 @@ void CPanelPcStyleMap::OnListScroll(CGuiControl* pControl, long nParam)
         short nTop = pControl->AsCGuiListBox()->m_nTopVisibleItem;
         pControl->AsCGuiListBox()->SetSelectedControl(nTop, FALSE);
     }
-}
-
-// PC 0x00579570
-void CPanelPcStyleMap::OnEnter(CGuiControl* pControl, long nParam)
-{
-    if (m_bInOnEnter)
-    {
-        return;
-    }
-    m_bInOnEnter = TRUE;
-    if (pControl == &m_btnDone)
-    {
-        if (m_nSelectedStyle < 0 && m_nSelectedSlot < 0)
-        {
-            m_pManager->AsWarriorsManager()->SetHelpBarText(130059);
-        }
-        else
-        {
-            m_pManager->AsWarriorsManager()->SetHelpBarText(130060);
-        }
-        if (m_nSelectedStyle < 0)
-        {
-            m_lbStyleIcons.SetSelectedControl(-1, FALSE);
-            m_lbStyleNames.SetSelectedControl(-1, FALSE);
-        }
-        if (m_nSelectedSlot < 0)
-        {
-            m_lbQuickMaps.SetSelectedControl(-1, FALSE);
-            m_lbQuickIcons.SetSelectedControl(-1, FALSE);
-            m_lbQuickNames.SetSelectedControl(-1, FALSE);
-        }
-    }
-    else
-    {
-        CGuiListBox* pList;
-        if (pControl->AsButton())
-        {
-            pList = pControl->m_pParent->AsCGuiListBox();
-        }
-        else
-        {
-            pList = pControl->AsCGuiListBox();
-        }
-        if (pList != m_pActiveControl)
-        {
-            SetActiveControl(pList, FALSE);
-        }
-        if (pList == &m_lbStyleIcons || pList == &m_lbStyleNames)
-        {
-            CGuiListBox* pOther = &m_lbStyleIcons;
-            if (pList == &m_lbStyleIcons)
-            {
-                pOther = &m_lbStyleNames;
-            }
-            if (m_nSelectedStyle >= 0)
-            {
-                m_pManager->AsWarriorsManager()->SetHelpBarText(130061);
-                pList->SetTopVisibleItem(pOther->m_nTopVisibleItem);
-                pList->SetSelectedControl(pOther->GetSelectedItem(), FALSE);
-            }
-            else
-            {
-                pOther->SetTopVisibleItem(pList->m_nTopVisibleItem);
-                pOther->SetSelectedControl(pList->GetSelectedItem(), FALSE);
-                if (m_nSelectedSlot >= 0)
-                {
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(130062);
-                }
-                else
-                {
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(130063);
-                    m_lbQuickMaps.SetSelectedControl(-1, FALSE);
-                    m_lbQuickIcons.SetSelectedControl(-1, FALSE);
-                    m_lbQuickNames.SetSelectedControl(-1, FALSE);
-                }
-            }
-        }
-        else if (pList == &m_lbQuickMaps || pList == &m_lbQuickIcons || pList == &m_lbQuickNames)
-        {
-            CGuiListBox* pOther;
-            CGuiListBox* pThird;
-            if (pList == &m_lbQuickMaps)
-            {
-                pOther = &m_lbQuickIcons;
-                pThird = &m_lbQuickNames;
-            }
-            else if (pList == &m_lbQuickIcons)
-            {
-                pOther = &m_lbQuickMaps;
-                pThird = &m_lbQuickNames;
-            }
-            else
-            {
-                pOther = &m_lbQuickMaps;
-                pThird = &m_lbQuickIcons;
-            }
-            if (m_nSelectedSlot >= 0)
-            {
-                m_pManager->AsWarriorsManager()->SetHelpBarText(130064);
-                pList->SetTopVisibleItem(pOther->m_nTopVisibleItem);
-                pList->SetSelectedControl(pOther->GetSelectedItem(), FALSE);
-            }
-            else
-            {
-                pOther->SetTopVisibleItem(pList->m_nTopVisibleItem);
-                pOther->SetSelectedControl(pList->GetSelectedItem(), FALSE);
-                pThird->SetTopVisibleItem(pList->m_nTopVisibleItem);
-                pThird->SetSelectedControl(pList->GetSelectedItem(), FALSE);
-                if (m_nSelectedStyle >= 0)
-                {
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(130065);
-                }
-                else
-                {
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(130066);
-                    m_lbStyleIcons.SetSelectedControl(-1, FALSE);
-                    m_lbStyleNames.SetSelectedControl(-1, FALSE);
-                }
-            }
-        }
-    }
-    m_bInOnEnter = FALSE;
 }
 
 // PC 0x0057A7A0

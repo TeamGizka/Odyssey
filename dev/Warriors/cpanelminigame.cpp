@@ -233,14 +233,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0056CC20
 CPanelMinigame::CPanelMinigame(CManagerWarriors* pManager)
@@ -356,6 +348,20 @@ CPanelMinigame::CPanelMinigame(CManagerWarriors* pManager)
     }
 }
 
+// PC 0x0056C3C0
+CPanelMinigame::~CPanelMinigame()
+{
+    delete[] m_pMissions;
+    m_pMissions = NULL;
+    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+    if (pManager->GetPanel(PANEL_HELP_BAR))
+    {
+        pManager = m_pManager->AsWarriorsManager();
+        CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
+        pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    }
+}
+
 // PC 0x0056C180
 void CPanelMinigame::OnEnter(CGuiControl* pControl, long nParam)
 {
@@ -437,12 +443,6 @@ void CPanelMinigame::OnRStickDown(CGuiControl* pControl, long nParam)
 
 void CPanelMinigame::OnExit(CGuiControl* pControl, long nParam)
 {
-}
-
-// PC 0x0056C3B0
-int CPanelMinigame::CompMission(const void* pFirst, const void* pSecond)
-{
-    return ((const CMGMission*)pFirst)->m_nGUISlot - ((const CMGMission*)pSecond)->m_nGUISlot;
 }
 
 // PC 0x0056C500
@@ -534,7 +534,7 @@ void CPanelMinigame::OnChangeItem(CGuiControl* pControl, long nParam)
                 m_lbDesc.SetItemsOversized(FALSE);
             }
             CGuiListBox* pScore = &m_lbScore;
-            pScore->SetTopVisibleItem(pList->m_nTopVisibleItem);
+            pScore->SetTopVisible(pList->m_nTopVisibleItem, false);
             m_lbScore.SetSelectedControl(nMission, FALSE);
         }
     }
@@ -593,16 +593,8 @@ void CPanelMinigame::LoadMGGroupData()
     }
 }
 
-// PC 0x0056C3C0
-CPanelMinigame::~CPanelMinigame()
+// PC 0x0056C3B0
+int CPanelMinigame::CompMission(const void* pFirst, const void* pSecond)
 {
-    delete[] m_pMissions;
-    m_pMissions = NULL;
-    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-    if (pManager->GetPanel(PANEL_HELP_BAR))
-    {
-        pManager = m_pManager->AsWarriorsManager();
-        CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
-        pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-    }
+    return ((const CMGMission*)pFirst)->m_nGUISlot - ((const CMGMission*)pSecond)->m_nGUISlot;
 }

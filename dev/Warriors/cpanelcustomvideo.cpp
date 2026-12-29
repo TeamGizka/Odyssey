@@ -1990,7 +1990,7 @@ void CPanelCustomVideo::OnEnter(CGuiControl* pControl, long nParam)
         }
         if (pOther != NULL)
         {
-            pOther->SetTopVisibleItem(pListBox->m_nTopVisibleItem);
+            pOther->SetTopVisible(pListBox->m_nTopVisibleItem, false);
             pOther->SetSelectedControl(pListBox->GetSelectedItem(), FALSE);
         }
         if (nOption >= 0)

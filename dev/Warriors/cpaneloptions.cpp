@@ -3186,72 +3186,6 @@ void CPanelOptionsDifficulty::OnExitNoSave(CGuiControl* pControl, long nParam)
     pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
 }
 
-// PC 0x005722B0
-void CPanelOptionsDifficulty::OnEnter(CGuiControl* pControl, long nParam)
-{
-    CGuiListBox* pList = pControl->m_pParent->AsCGuiListBox();
-    if (pList != NULL)
-    {
-        int nSelected = pList->GetSelectedItem();
-        CGuiListBox* pOther = &m_lbLabels;
-        if (pList == &m_lbLabels)
-        {
-            pOther = &m_lbDifficulty;
-        }
-        pOther->SetTopVisibleItem(pList->m_nTopVisibleItem);
-        pOther->SetSelectedControl(nSelected, FALSE);
-        CGuiControl* pSetting = m_lbDifficulty.GetControl(nSelected);
-        unsigned int nSetting = pSetting->GetUserData();
-        m_lblDescription.m_cText.m_cParams.SetStrRef(aButtonStrRefDescriptions[nSelected * 4 + nSetting]);
-        if (nSetting == GAME_DIFFICULTY_JADEMASTER && g_pAppBase->m_bJadeMasterSaveExists)
-        {
-            if (g_pAppBase->m_bJadeMasterMode)
-            {
-                m_lblDescription.m_cText.m_cParams.SetStrRef(STRREF_JADE_MASTER_ACTIVE);
-            }
-            else
-            {
-                m_lblDescription.m_cText.m_cParams.SetStrRef(STRREF_JADE_MASTER_SAVED);
-            }
-        }
-        CGuiExtent cExtent = m_lblArrowLeft.m_cExtent;
-        CGuiExtent cSettingExtent = pSetting->m_cExtent;
-        cSettingExtent.m_nLeft += m_lbDifficulty.m_cExtent.m_nLeft;
-        cSettingExtent.m_nTop += m_lbDifficulty.m_cExtent.m_nTop;
-        cExtent.m_nTop = cSettingExtent.m_nTop;
-        cExtent.m_nLeft = cSettingExtent.m_nLeft - cExtent.m_nWidth;
-        m_lblArrowLeft.SetExtent(cExtent);
-        m_lblArrowLeft.SetEnabledFlag(TRUE);
-        cExtent.m_nLeft = cSettingExtent.m_nLeft + cSettingExtent.m_nWidth;
-        m_lblArrowRight.SetExtent(cExtent);
-        m_lblArrowRight.SetEnabledFlag(TRUE);
-        SetActiveControl(&m_lbLabels, FALSE);
-    }
-    else
-    {
-        m_lblDescription.m_cText.m_cParams.SetText("");
-        m_lblArrowLeft.m_bEnabled = FALSE;
-        m_lblArrowRight.m_bEnabled = FALSE;
-        m_lbDifficulty.SetSelectedControl(-1, FALSE);
-    }
-    if (pControl == &m_btnAccept)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130114);
-    }
-    else if (pControl == &m_btnDefault)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130094);
-    }
-    else if (pControl == &m_btnCancel)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130084);
-    }
-    else
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130116);
-    }
-}
-
 // PC 0x005719C0
 void CPanelOptionsDifficulty::AdjustSlider(int nAmount, CGuiControl* pControl)
 {
@@ -3336,6 +3270,72 @@ void CPanelOptionsDifficulty::AdjustSlider(int nAmount, CGuiControl* pControl)
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -3785,6 +3785,72 @@ void CPanelOptionsDifficulty::OnX(CGuiControl* pControl, long nParam)
                 }
             }
         }
+    }
+}
+
+// PC 0x005722B0
+void CPanelOptionsDifficulty::OnEnter(CGuiControl* pControl, long nParam)
+{
+    CGuiListBox* pList = pControl->m_pParent->AsCGuiListBox();
+    if (pList != NULL)
+    {
+        int nSelected = pList->GetSelectedItem();
+        CGuiListBox* pOther = &m_lbLabels;
+        if (pList == &m_lbLabels)
+        {
+            pOther = &m_lbDifficulty;
+        }
+        pOther->SetTopVisible(pList->m_nTopVisibleItem, false);
+        pOther->SetSelectedControl(nSelected, FALSE);
+        CGuiControl* pSetting = m_lbDifficulty.GetControl(nSelected);
+        unsigned int nSetting = pSetting->GetUserData();
+        m_lblDescription.m_cText.m_cParams.SetStrRef(aButtonStrRefDescriptions[nSelected * 4 + nSetting]);
+        if (nSetting == GAME_DIFFICULTY_JADEMASTER && g_pAppBase->m_bJadeMasterSaveExists)
+        {
+            if (g_pAppBase->m_bJadeMasterMode)
+            {
+                m_lblDescription.m_cText.m_cParams.SetStrRef(STRREF_JADE_MASTER_ACTIVE);
+            }
+            else
+            {
+                m_lblDescription.m_cText.m_cParams.SetStrRef(STRREF_JADE_MASTER_SAVED);
+            }
+        }
+        CGuiExtent cExtent = m_lblArrowLeft.m_cExtent;
+        CGuiExtent cSettingExtent = pSetting->m_cExtent;
+        cSettingExtent.m_nLeft += m_lbDifficulty.m_cExtent.m_nLeft;
+        cSettingExtent.m_nTop += m_lbDifficulty.m_cExtent.m_nTop;
+        cExtent.m_nTop = cSettingExtent.m_nTop;
+        cExtent.m_nLeft = cSettingExtent.m_nLeft - cExtent.m_nWidth;
+        m_lblArrowLeft.SetExtent(cExtent);
+        m_lblArrowLeft.SetEnabledFlag(TRUE);
+        cExtent.m_nLeft = cSettingExtent.m_nLeft + cSettingExtent.m_nWidth;
+        m_lblArrowRight.SetExtent(cExtent);
+        m_lblArrowRight.SetEnabledFlag(TRUE);
+        SetActiveControl(&m_lbLabels, FALSE);
+    }
+    else
+    {
+        m_lblDescription.m_cText.m_cParams.SetText("");
+        m_lblArrowLeft.m_bEnabled = FALSE;
+        m_lblArrowRight.m_bEnabled = FALSE;
+        m_lbDifficulty.SetSelectedControl(-1, FALSE);
+    }
+    if (pControl == &m_btnAccept)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130114);
+    }
+    else if (pControl == &m_btnDefault)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130094);
+    }
+    else if (pControl == &m_btnCancel)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130084);
+    }
+    else
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130116);
     }
 }
 
@@ -4324,72 +4390,6 @@ void CPanelOptionsFeedback::OnListDown(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -6256,6 +6256,21 @@ void CPanelOptionsControl::GetOptionText(int nOption, char* pText)
     }
 }
 
+// PC 0x0056FEB0
+void CPanelOptionsControl::OnExitNoSave(CGuiControl* pControl, long nParam)
+{
+    m_pManager->AsWarriorsManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
+    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
+    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_CONTROL);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+    }
+}
+
 // PC 0x0056FF50
 void CPanelOptionsControl::OnSaveAndExit(CGuiControl* pControl, long nParam)
 {
@@ -6506,17 +6521,3 @@ void CPanelOptionsControl::Draw(float fElapsed)
     CGuiPanel::Draw(fElapsed);
 }
 
-// PC 0x0056FEB0
-void CPanelOptionsControl::OnExitNoSave(CGuiControl* pControl, long nParam)
-{
-    m_pManager->AsWarriorsManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
-    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
-    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_CONTROL);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
-    }
-}

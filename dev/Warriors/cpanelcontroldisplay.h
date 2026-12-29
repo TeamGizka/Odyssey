@@ -43,11 +43,7 @@ public:
     virtual ~CPanelControlDisplay();
     virtual void Update(float fElapsed);
 
-    void SetWaitTimer()
-    {
-        m_nWaitTime = CONTROL_MODE_WAIT_TIME;
-        m_nWaitStart = GetTickCount();
-    }
+    void SetWaitTimer();
     void SetNextShowMode();
 
     void OnSelect(CGuiControl* pControl, long nParam);

@@ -4593,23 +4593,6 @@ void CGuiListBox::LoadProtoItem(CResGFF* pGFF, CResStruct& cStruct)
     }
 }
 
-// PC 0x00522CB0
-void CGuiListBox::SetTopVisible(short nTopItem, bool bOrganize)
-{
-    m_nTopVisibleItem = nTopItem;
-    if (bOrganize)
-    {
-        if (IsOversized())
-        {
-            OrganizeOversized();
-        }
-        else
-        {
-            OrganizeControls();
-        }
-    }
-}
-
 // PC 0x00523FD0
 void CGuiListBox::SetOrganizationInfo(COrganizationInfo cInfo)
 {

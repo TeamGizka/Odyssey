@@ -756,7 +756,7 @@ public:
     BOOL IsOversized() // PC 0x00520720
     {
         return m_nItemHeight + m_nPadding > m_cItemExtent.m_nHeight &&
-               m_lItems.num > 0 && !m_bUnequalItems;
+               m_lItems.GetSize() > 0 && !m_bUnequalItems;
     }
     void OrganizeControls();
     void OrganizeUnequal();
@@ -806,8 +806,21 @@ public:
     {
         return m_lItems.GetSize();
     }
-    void SetTopVisible(short nTopItem, bool bOrganize);
-    void SetTopVisibleItem(short nTopVisibleItem) { m_nTopVisibleItem = nTopVisibleItem; }  // name inferred: the store without SetTopVisible's clamp (K2), no Android/Mac symbol
+    void SetTopVisible(short nTopItem, bool bOrganize) // PC 0x00522CB0
+    {
+        m_nTopVisibleItem = nTopItem;
+        if (bOrganize)
+        {
+            if (IsOversized())
+            {
+                OrganizeOversized();
+            }
+            else
+            {
+                OrganizeControls();
+            }
+        }
+    }
     int GetItemWidth()
     {
         return m_cItemExtent.m_nWidth - 2 * m_nPadding;
@@ -942,19 +955,6 @@ public:
     virtual void Initialize(const CGuiExtent& cExtent, const CGuiTextParams& cText,
                             const CGuiBorderParams& cBorder, const CGuiBorderParams& cHilite)
     {
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
