@@ -3356,10 +3356,10 @@ void CArea::SetAllFOWCell()
 {
     if (m_ppFogOfWar)
     {
+        int nLongs = (int)ceil(m_nFogOfWarWidth / 32.0f);
         for (int nRow = 0; nRow < m_nFogOfWarHeight; nRow++)
-        {
-            memset(m_ppFogOfWar[nRow], 0xFF, (int)ceil(m_nFogOfWarWidth / 32.0f) * sizeof(unsigned long));
-        }
+            memset(m_ppFogOfWar[nRow], 0xFF, nLongs * sizeof(unsigned long));
+
         SetFogOfWarDirtyRectToAll();
     }
 }
