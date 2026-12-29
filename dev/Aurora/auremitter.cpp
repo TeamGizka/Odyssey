@@ -9,11 +9,11 @@
 #include "aurmaterial.h"
 #include "aurwindmanager.h"
 #include "aurdraw.h"
+#include "aurrenderdx.h"
 #include "aurvertexprog.h"
 #include "Lti\Dx9_State.h"
 #pragma inline_recursion(on)
 #pragma inline_depth(10)
-
 extern bool g_LogRenderPaths;
 extern bool g_bNeedDistortion;
 

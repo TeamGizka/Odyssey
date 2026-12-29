@@ -1039,91 +1039,6 @@ void Input::InputBinary::ResetMdlNodeParts(MdlNode* pNode,
     }
 }
 
-// PC 0x00628510
-void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,
-                                           unsigned char* pModelData,
-                                           unsigned char* pVertexData)
-{
-    ResetMdlNodeParts(pNode, pModelData, pVertexData);
-    if (pNode->m_lFaces.m_nCount != 0)
-    {
-        pNode->m_lFaces.m_pList =
-            (MaxFace*)(pModelData + (unsigned int)pNode->m_lFaces.m_pList);
-    }
-    else
-    {
-        pNode->m_lFaces.m_pList = 0;
-    }
-    if (pNode->m_nIndexCount > 0 && pNode->m_nIndexPool == D3DRender::INVALID_POOL)
-    {
-        if (pNode->m_nPushBufferSize > 0)
-        {
-            D3DRender::RequestPool(Aurora::POOL_INDEX, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
-                                   &pNode->m_nIndexPool);
-            void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, 0);
-            extractIndicesFromPushBuffer((unsigned char*)pIndices,
-                                         (const unsigned long*)(pVertexData + pNode->m_nPushBufferOffset),
-                                         pNode->m_nIndexCount);
-            D3DRender::UnlockPool(pNode->GetIndexPool());
-            pNode->AddToFreeTokenList(pNode->GetIndexPool());
-        }
-        else
-        {
-            OutputDebugString("!!!!! Invalid index token and NO push buffer either !!!!!\n");
-        }
-    }
-    else if (pNode->m_nIndexPool != D3DRender::INVALID_POOL)
-    {
-        int nOffset = pNode->m_nIndexOffset;
-        D3DRender::RequestPool(Aurora::POOL_INDEX, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
-                               &pNode->m_nIndexPool);
-        void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, 0);
-        memcpy(pIndices, pModelData + nOffset, pNode->m_nIndexCount * sizeof(unsigned short));
-        D3DRender::UnlockPool(pNode->GetIndexPool());
-        pNode->AddToFreeTokenList(pNode->GetIndexPool());
-    }
-    if (pNode->m_nMaterialID != 0xFFFFFFFF)
-    {
-        pNode->m_pNodeMaterial = g_pMaterialLibrary->AddByID(0, pNode->m_nMaterialID);
-    }
-    else
-    {
-        pNode->m_pNodeMaterial = 0;
-    }
-    pNode->m_pVertexData = 0;
-    if (pNode->m_nVertexCount > 0 && pNode->m_nVertexStride > 0)
-    {
-        pNode->m_pVertexData = new VertexStreams;
-        memset(pNode->m_pVertexData, 0, sizeof(VertexStreams));
-        for (int i = 0; i < MODEL_STREAM_COUNT; i++)
-        {
-            int nUsage = GetStreamUsage(pNode, (eModelStream)i);
-            unsigned int nSize = GetPcSize(pNode, (eModelStream)i);
-            if (nSize == 0)
-            {
-                pNode->m_pVertexData->m_anPoolIndex[i] = -1;
-            }
-            else
-            {
-                unsigned int& nStreamSize = g_modelVertexDataSize[i][nUsage];
-                if (nStreamSize % nSize != 0)
-                {
-                    nStreamSize = nStreamSize + nSize - nStreamSize % nSize;
-                }
-                pNode->m_pVertexData->m_anStride[i] = nSize;
-                pNode->m_pVertexData->m_anOffset[i] = nStreamSize;
-                pNode->m_pVertexData->m_anSize[i] = nSize * pNode->m_nVertexCount;
-                pNode->m_pVertexData->m_anPoolIndex[i] = nUsage;
-                nStreamSize += nSize * pNode->m_nVertexCount;
-                if (i == MODEL_STREAM_2 && nUsage == 1 && (pNode->m_nVertexCount & 1) != 0)
-                {
-                    g_modelVertexDataSize[MODEL_STREAM_2][1] = nStreamSize + nSize;
-                }
-            }
-        }
-    }
-}
-
 // PC 0x00627920
 void Input::InputBinary::ResetMdlNodePartsLite(MdlNode* pNode,
                                                unsigned char* pModelData,
@@ -1290,6 +1205,188 @@ void Input::InputBinary::ResetLightLite(MdlNodeLight* pNode,
     pNode->AddToFreeList(pNode);
 }
 
+// PC 0x00628010
+void Input::InputBinary::ResetCloth(MdlNodeCloth* pNode,
+                                    unsigned char* pModelData,
+                                    unsigned char* pVertexData)
+{
+    ResetTriMeshParts(pNode, pModelData, pVertexData);
+    if (pNode->m_lMovableConstraints.GetSize() != 0)
+    {
+        pNode->m_lMovableConstraints.m_pList = (MdlNodeCloth::ClothConstraint*)(pModelData +
+            (unsigned int)pNode->m_lMovableConstraints.m_pList);
+    }
+    else
+    {
+        pNode->m_lMovableConstraints.m_pList = 0;
+    }
+    if (pNode->m_lAttachments.GetSize() != 0)
+    {
+        pNode->m_lAttachments.m_pList = (MdlNodeCloth::tmpHardConstraint*)(pModelData +
+            (unsigned int)pNode->m_lAttachments.m_pList);
+    }
+    else
+    {
+        pNode->m_lAttachments.m_pList = 0;
+    }
+    if (pNode->m_lFixedConstraints.GetSize() != 0)
+    {
+        pNode->m_lFixedConstraints.m_pList = (MdlNodeCloth::ClothConstraint*)(pModelData +
+            (unsigned int)pNode->m_lFixedConstraints.m_pList);
+    }
+    else
+    {
+        pNode->m_lFixedConstraints.m_pList = 0;
+    }
+    if (pNode->m_lCollisionVolumes.GetSize() != 0)
+    {
+        pNode->m_lCollisionVolumes.m_pList =
+            (tmpCollider*)(pModelData + (unsigned int)pNode->m_lCollisionVolumes.m_pList);
+    }
+    else
+    {
+        pNode->m_lCollisionVolumes.m_pList = 0;
+    }
+    if (pNode->m_lNormalCalcs.GetSize() != 0)
+    {
+        pNode->m_lNormalCalcs.m_pList =
+            (MdlNodeCloth::NormalCalc*)(pModelData + (unsigned int)pNode->m_lNormalCalcs.m_pList);
+    }
+    else
+    {
+        pNode->m_lNormalCalcs.m_pList = 0;
+    }
+    if (pNode->m_lPreviousPositions.GetSize() != 0)
+    {
+        pNode->m_lPreviousPositions.m_pList = (Vector*)(pModelData + (unsigned int)pNode->m_lPreviousPositions.m_pList);
+    }
+    else
+    {
+        pNode->m_lPreviousPositions.m_pList = 0;
+    }
+    if (pNode->m_nVertexCount > 0)
+    {
+        pNode->m_pVertexPositions =
+            (Vector*)(pModelData + (unsigned int)pNode->m_pVertexPositions);
+    }
+    if (pNode->m_lBoundsVertices.GetSize() != 0)
+    {
+        pNode->m_lBoundsVertices.m_pList =
+            (int*)(pModelData + (unsigned int)pNode->m_lBoundsVertices.m_pList);
+    }
+    else
+    {
+        pNode->m_lBoundsVertices.m_pList = 0;
+    }
+    if (pNode->m_lVertexFaces.GetSize() != 0)
+    {
+        pNode->m_lVertexFaces.m_pList =
+            (List<int>*)(pModelData + (unsigned int)pNode->m_lVertexFaces.m_pList);
+    }
+    else
+    {
+        pNode->m_lVertexFaces.m_pList = 0;
+    }
+    for (int i = 0; i < pNode->m_lVertexFaces.m_nCount; i++)
+    {
+        List<int>& lFaces = pNode->m_lVertexFaces.m_pList[i];
+        if (lFaces.GetSize() != 0)
+        {
+            lFaces.m_pList = (int*)(pModelData + (unsigned int)lFaces.m_pList);
+        }
+        else
+        {
+            lFaces.m_pList = 0;
+        }
+    }
+    pNode->m_bReserved1A0 = 0;
+}
+
+// PC 0x00628510
+void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,
+                                           unsigned char* pModelData,
+                                           unsigned char* pVertexData)
+{
+    ResetMdlNodeParts(pNode, pModelData, pVertexData);
+    if (pNode->m_lFaces.m_nCount != 0)
+    {
+        pNode->m_lFaces.m_pList =
+            (MaxFace*)(pModelData + (unsigned int)pNode->m_lFaces.m_pList);
+    }
+    else
+    {
+        pNode->m_lFaces.m_pList = 0;
+    }
+    if (pNode->m_nIndexCount > 0 && pNode->m_nIndexPool == D3DRender::INVALID_POOL)
+    {
+        if (pNode->m_nPushBufferSize > 0)
+        {
+            D3DRender::RequestPool(Aurora::POOL_INDEX, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
+                                   &pNode->m_nIndexPool);
+            void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, 0);
+            extractIndicesFromPushBuffer((unsigned char*)pIndices,
+                                         (const unsigned long*)(pVertexData + pNode->m_nPushBufferOffset),
+                                         pNode->m_nIndexCount);
+            D3DRender::UnlockPool(pNode->GetIndexPool());
+            pNode->AddToFreeTokenList(pNode->GetIndexPool());
+        }
+        else
+        {
+            OutputDebugString("!!!!! Invalid index token and NO push buffer either !!!!!\n");
+        }
+    }
+    else if (pNode->m_nIndexPool != D3DRender::INVALID_POOL)
+    {
+        int nOffset = pNode->m_nIndexOffset;
+        D3DRender::RequestPool(Aurora::POOL_INDEX, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
+                               &pNode->m_nIndexPool);
+        void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, 0);
+        memcpy(pIndices, pModelData + nOffset, pNode->m_nIndexCount * sizeof(unsigned short));
+        D3DRender::UnlockPool(pNode->GetIndexPool());
+        pNode->AddToFreeTokenList(pNode->GetIndexPool());
+    }
+    if (pNode->m_nMaterialID != 0xFFFFFFFF)
+    {
+        pNode->m_pNodeMaterial = g_pMaterialLibrary->AddByID(0, pNode->m_nMaterialID);
+    }
+    else
+    {
+        pNode->m_pNodeMaterial = 0;
+    }
+    pNode->m_pVertexData = 0;
+    if (pNode->m_nVertexCount > 0 && pNode->m_nVertexStride > 0)
+    {
+        pNode->m_pVertexData = new VertexStreams;
+        memset(pNode->m_pVertexData, 0, sizeof(VertexStreams));
+        for (int i = 0; i < MODEL_STREAM_COUNT; i++)
+        {
+            int nUsage = GetStreamUsage(pNode, (eModelStream)i);
+            unsigned int nSize = GetPcSize(pNode, (eModelStream)i);
+            if (nSize == 0)
+            {
+                pNode->m_pVertexData->m_anPoolIndex[i] = -1;
+            }
+            else
+            {
+                unsigned int& nStreamSize = g_modelVertexDataSize[i][nUsage];
+                if (nStreamSize % nSize != 0)
+                {
+                    nStreamSize = nStreamSize + nSize - nStreamSize % nSize;
+                }
+                pNode->m_pVertexData->m_anStride[i] = nSize;
+                pNode->m_pVertexData->m_anOffset[i] = nStreamSize;
+                pNode->m_pVertexData->m_anSize[i] = nSize * pNode->m_nVertexCount;
+                pNode->m_pVertexData->m_anPoolIndex[i] = nUsage;
+                nStreamSize += nSize * pNode->m_nVertexCount;
+                if (i == MODEL_STREAM_2 && nUsage == 1 && (pNode->m_nVertexCount & 1) != 0)
+                {
+                    g_modelVertexDataSize[MODEL_STREAM_2][1] = nStreamSize + nSize;
+                }
+            }
+        }
+    }
+}
+
 // PC 0x00628750
 void Input::InputBinary::ResetTriMeshPartsLite(MdlNodeTriMesh* pNode,
                                                unsigned char* pModelData,
@@ -1327,103 +1424,6 @@ void Input::InputBinary::ResetTriMeshPartsLite(MdlNodeTriMesh* pNode,
     {
         pNode->m_pNodeMaterial = g_pMaterialLibrary->AddByID(0, pNode->m_nMaterialID);
     }
-}
-
-// PC 0x00628010
-void Input::InputBinary::ResetCloth(MdlNodeCloth* pNode,
-                                    unsigned char* pModelData,
-                                    unsigned char* pVertexData)
-{
-    ResetTriMeshParts(pNode, pModelData, pVertexData);
-    if (pNode->m_lMovableConstraints.m_nCount != 0)
-    {
-        pNode->m_lMovableConstraints.m_pList = (MdlNodeCloth::ClothConstraint*)(pModelData +
-            (unsigned int)pNode->m_lMovableConstraints.m_pList);
-    }
-    else
-    {
-        pNode->m_lMovableConstraints.m_pList = 0;
-    }
-    if (pNode->m_lAttachments.m_nCount != 0)
-    {
-        pNode->m_lAttachments.m_pList = (MdlNodeCloth::tmpHardConstraint*)(pModelData +
-            (unsigned int)pNode->m_lAttachments.m_pList);
-    }
-    else
-    {
-        pNode->m_lAttachments.m_pList = 0;
-    }
-    if (pNode->m_lFixedConstraints.m_nCount != 0)
-    {
-        pNode->m_lFixedConstraints.m_pList = (MdlNodeCloth::ClothConstraint*)(pModelData +
-            (unsigned int)pNode->m_lFixedConstraints.m_pList);
-    }
-    else
-    {
-        pNode->m_lFixedConstraints.m_pList = 0;
-    }
-    if (pNode->m_lCollisionVolumes.m_nCount != 0)
-    {
-        pNode->m_lCollisionVolumes.m_pList =
-            (tmpCollider*)(pModelData + (unsigned int)pNode->m_lCollisionVolumes.m_pList);
-    }
-    else
-    {
-        pNode->m_lCollisionVolumes.m_pList = 0;
-    }
-    if (pNode->m_lNormalCalcs.m_nCount != 0)
-    {
-        pNode->m_lNormalCalcs.m_pList =
-            (MdlNodeCloth::NormalCalc*)(pModelData + (unsigned int)pNode->m_lNormalCalcs.m_pList);
-    }
-    else
-    {
-        pNode->m_lNormalCalcs.m_pList = 0;
-    }
-    if (pNode->m_lPreviousPositions.m_nCount != 0)
-    {
-        pNode->m_lPreviousPositions.m_pList = (Vector*)(pModelData + (unsigned int)pNode->m_lPreviousPositions.m_pList);
-    }
-    else
-    {
-        pNode->m_lPreviousPositions.m_pList = 0;
-    }
-    if (pNode->m_nVertexCount > 0)
-    {
-        pNode->m_pVertexPositions =
-            (Vector*)(pModelData + (unsigned int)pNode->m_pVertexPositions);
-    }
-    if (pNode->m_lBoundsVertices.m_nCount != 0)
-    {
-        pNode->m_lBoundsVertices.m_pList =
-            (int*)(pModelData + (unsigned int)pNode->m_lBoundsVertices.m_pList);
-    }
-    else
-    {
-        pNode->m_lBoundsVertices.m_pList = 0;
-    }
-    if (pNode->m_lVertexFaces.m_nCount != 0)
-    {
-        pNode->m_lVertexFaces.m_pList =
-            (List<int>*)(pModelData + (unsigned int)pNode->m_lVertexFaces.m_pList);
-    }
-    else
-    {
-        pNode->m_lVertexFaces.m_pList = 0;
-    }
-    for (int i = 0; i < pNode->m_lVertexFaces.m_nCount; i++)
-    {
-        List<int>& lFaces = pNode->m_lVertexFaces.m_pList[i];
-        if (lFaces.m_nCount != 0)
-        {
-            lFaces.m_pList = (int*)(pModelData + (unsigned int)lFaces.m_pList);
-        }
-        else
-        {
-            lFaces.m_pList = 0;
-        }
-    }
-    pNode->m_bReserved1A0 = 0;
 }
 
 }

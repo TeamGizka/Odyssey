@@ -6,7 +6,7 @@
 #include "aurpointer.h"
 #include "aurmaterial.h"
 #include "aurora.h"
-#include "aurrenderdx.h"
+//
 
 class Gob;
 class MaxTree;

@@ -1,3 +1,4 @@
+#include "../Math3D/ssevector.h"
 #include "aurora.h"
 #include "aurtexman.h"
 #include "aurmodel.h"
@@ -16,7 +17,6 @@
 
 #include <string.h>
 #include <math.h>
-#include <xmmintrin.h>
 
 #pragma inline_recursion(on)
 const int enableenvmap = 1;
@@ -2925,9 +2925,9 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
                 Vector vBone = vTranslation + qRotation * (g_tbones.m_pList[i] + vOffset);
                 mBone = (qRotation * (g_qbones.m_pList[i] * pNode->m_lstQBoneRefInv.m_pList[i])).getmatrix();
                 nBone = VertexProgram::GetStartingConstantForBone(nBone);
-                _mm_store_ps((float*)&g_vbones[nBone++].m_vRow, _mm_set_ps(vBone.m_fX, mBone.m_vThird.m_fX, mBone.m_vSecond.m_fX, mBone.m_vFirst.m_fX));
-                _mm_store_ps((float*)&g_vbones[nBone++].m_vRow, _mm_set_ps(vBone.m_fY, mBone.m_vThird.m_fY, mBone.m_vSecond.m_fY, mBone.m_vFirst.m_fY));
-                _mm_store_ps((float*)&g_vbones[nBone].m_vRow, _mm_set_ps(vBone.m_fZ, mBone.m_vThird.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vFirst.m_fZ));
+                _mm_store_ps((float*)&g_vbones[nBone++].m_vRow, SSEVector4(mBone.m_vFirst.m_fX, mBone.m_vSecond.m_fX, mBone.m_vThird.m_fX, vBone.m_fX));
+                _mm_store_ps((float*)&g_vbones[nBone++].m_vRow, SSEVector4(mBone.m_vFirst.m_fY, mBone.m_vSecond.m_fY, mBone.m_vThird.m_fY, vBone.m_fY));
+                _mm_store_ps((float*)&g_vbones[nBone].m_vRow, SSEVector4(mBone.m_vFirst.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vThird.m_fZ, vBone.m_fZ));
             }
         }
         D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(SKIN_BONE_FIRST_REGISTER, (float*)g_vbones,

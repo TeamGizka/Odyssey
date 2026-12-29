@@ -13,6 +13,7 @@
 #include "../minigame/cminigame.h"
 #include "../Aurora/aurcamera.h"
 #include "../Warriors/cgameoptions.h"
+#include "../CommonInclude/Lti/RenderSystem.h"
 #include "../CommonInclude/Lti/SettingsSerializer.h"
 #include <windows.h>
 #include <objbase.h>
@@ -85,7 +86,6 @@ int g_bInConversation = FALSE;
 
 CRITICAL_SECTION ExoSoundCriticalSection;
 
-//
 //
 //
 //

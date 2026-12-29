@@ -8,6 +8,7 @@
 #include "aurscene.h"
 #include "Lti/RenderSystem.h"
 #include "aurmodel.h"
+#include "aurrenderdx.h"
 #include "aurconsole.h"
 #include "aurparse.h"
 #include "aurtexman.h"
@@ -26,7 +27,6 @@
 #include "partcollision.h"
 #pragma inline_recursion(on)
 #pragma inline_depth(10)
-
 char* firstword(char* sMessage);
 int Parse(char* sValue, int& nValue);
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);

@@ -8,6 +8,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <math.h>
+#include "../Aurora/aurrenderdx.h"
 #include "cobjectid.h"
 #include "resgff.h"
 #include "cgameeffect.h"
@@ -94,7 +95,6 @@ CExoString CCampaign::mruSave("");
 // Set while the player turns into a henchman and back
 BOOL g_bInHenchmanPolymorph = FALSE;
 
-//
 //
 //
 //

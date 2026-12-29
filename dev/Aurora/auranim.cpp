@@ -1,6 +1,7 @@
 #include "../Math3D/ssevector.h"
 #include "aurora.h"
 #include "aurmodel.h"
+#include "aurrenderdx.h"
 
 #include "aurscene.h"
 #include "aurparse.h"
@@ -8,7 +9,6 @@
 #include "aurbehavior.h"
 #include "aurwindmanager.h"
 #include "partcollision.h"
-
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>

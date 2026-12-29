@@ -13,9 +13,8 @@ public:
 
     // PC 0x005F5700
     SSEVector4(float f0, float f1, float f2, float f3)
+        : F32vec4(f3, f2, f1, f0)
     {
-        F32vec4 vValue(f3, f2, f1, f0);
-        *this = vValue;
     }
 
     float operator[](int nIndex) const

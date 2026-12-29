@@ -73,6 +73,7 @@
 #include "ccombatai_npc.h"
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurmodel.h"
+#include "Lti/RenderSystem.h"
 #include "../Aurora/auremitter.h"
 #include "ccombatanimation.h"
 #include "cappbase.h"
@@ -148,7 +149,6 @@ float CCREATURE_SUPERRUN_MULTIPLIER = 1.5f;
 #define STYLE_WITHOUT_REORIENT  5
 void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
 
-//
 //
 //
 //
