@@ -12,6 +12,7 @@
 #include "crules.h"
 #include "cguimanager.h"
 #include "cpanelmain.h"
+#include "careamap.h"
 #include "CCreature.h"
 #include "cplayercreature.h"
 #include "ccreatureappearance.h"
@@ -436,6 +437,22 @@ void CArea::DeactivateObjects(unsigned long nObjectType, int bKeepActive)
     }
 }
 
+void CArea::ActivateAllGroundPiles(int bActivate)
+{
+    int nGroundPiles = m_lGroundPiles.num;
+    for (int nGroundPile = 0; nGroundPile < nGroundPiles; nGroundPile++)
+    {
+        if (bActivate)
+        {
+            m_lGroundPiles[nGroundPile]->Activate();
+        }
+        else
+        {
+            m_lGroundPiles[nGroundPile]->Deactivate();
+        }
+    }
+}
+
 // PC 0x004AF980
 void CArea::ShowAllGroundPiles(int bShow)
 {
@@ -466,23 +483,6 @@ void CArea::UnloadRooms()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1222,6 +1222,36 @@ BOOL CArea::ClearLineOfSight(const Vector& vStart, const Vector& vEnd, Vector* p
     return bClear;
 }
 
+int CArea::GetSurfaceMaterial(Vector& vPosition)
+{
+    CRoom* pRoom = GetRoom(vPosition, NULL, NULL);
+    if (pRoom)
+    {
+        return pRoom->GetWalkMesh()->GetSurfaceMaterial(vPosition);
+    }
+    return 0;
+}
+
+BOOL CArea::PositionWalkable(Vector& vPosition)
+{
+    CRoom* pRoom = GetRoom(vPosition, NULL, NULL);
+    if (pRoom)
+    {
+        return (pRoom->GetWalkMesh()->GetSurfaceMaterial(vPosition) & pRoom->GetWalkMesh()->GetWalkableMaterialMask()) != 0;
+    }
+    return FALSE;
+}
+
+BOOL CArea::PositionDrivable(Vector& vPosition)
+{
+    CRoom* pRoom = GetRoom(vPosition, NULL, NULL);
+    if (pRoom)
+    {
+        return (pRoom->GetWalkMesh()->GetSurfaceMaterial(vPosition) & pRoom->GetWalkMesh()->GetDrivableMaterialMask()) != 0;
+    }
+    return FALSE;
+}
+
 // PC 0x004AD620
 int CArea::GetRoomIndex(const Vector& vPosition)
 {
@@ -1239,36 +1269,6 @@ int CArea::GetRoomIndex(const Vector& vPosition)
     return -1;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -2029,6 +2029,11 @@ int CArea::GetAllInRange(const Vector& vPosition, unsigned long nObjectType, flo
     return pCampaign->GetAllInRange(m_oidSelf.GetArea(), vPosition, nObjectType, fRange, ppList, TRUE, FALSE);
 }
 
+int CArea::GetAllInArc(const Vector& vPosition, const Vector& vOrientation, unsigned long nObjectType, float fRange, float fAngle, int bSelectable, CObjectId** ppList)
+{
+    return g_pAppBase->GetCampaign()->GetAllInArc(m_oidSelf.GetArea(), vPosition, vOrientation, nObjectType, fRange, fAngle, bSelectable, ppList);
+}
+
 // PC 0x004AD7B0
 CObjectId CArea::GetNearestSelectable(const Vector& vPosition, float fRange, int& nCount, float fAngle, CObjectId oidExclude, int bHostile)
 {
@@ -2075,6 +2080,12 @@ void CArea::OnCreate()
     }
 }
 
+int CArea::ApplyFireAndForgetVisualEffect(unsigned short nEffect, Vector vPosition)
+{
+    VisualEffect_CreateInArea(nEffect, TRUE, EFFECT_LOD_HIGH, vPosition, 0, 0);
+    return TRUE;
+}
+
 CAurCamera* CArea::RSRGetCamera()
 {
     return g_pAppBase->GetCampaign()->GetCamera();
@@ -2089,17 +2100,6 @@ CPlayerCreature* CArea::RSRGetPlayerCreature()
 #define SURFACE_MATERIAL_DIRT       1
 #define SURFACE_MATERIAL_WATER      11
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -3173,6 +3173,50 @@ void CArea::EnableHalfShadowsAllCreatures()
     }
 }
 
+void CArea::EnableFullShadowsAllCreatures()
+{
+    unsigned int nIterator;
+    for (CGameObject* pObject = g_pAppBase->GetCampaign()->m_lCreatures.GetFirst(nIterator); pObject;
+         pObject = g_pAppBase->GetCampaign()->m_lCreatures.GetNext(nIterator))
+    {
+        CCreatureAppearance* pAppearance = ((CCreature*)pObject)->GetAppearance();
+        if (pAppearance)
+        {
+            pAppearance->EnableFullShadows();
+        }
+    }
+}
+
+int CArea::EnableHalfShadows(CObjectId oidObject)
+{
+    CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidObject);
+    if (pCreature)
+    {
+        CCreatureAppearance* pAppearance = pCreature->GetAppearance();
+        if (pAppearance)
+        {
+            pAppearance->EnableHalfShadows();
+        }
+        return TRUE;
+    }
+    return FALSE;
+}
+
+int CArea::EnableFullShadows(CObjectId oidObject)
+{
+    CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidObject);
+    if (pCreature)
+    {
+        CCreatureAppearance* pAppearance = pCreature->GetAppearance();
+        if (pAppearance)
+        {
+            pAppearance->EnableFullShadows();
+        }
+        return TRUE;
+    }
+    return FALSE;
+}
+
 // PC 0x004B2120
 void CArea::InitFogOfWar()
 {
@@ -3292,50 +3336,6 @@ BOOL CArea::GetFOWCellWorldSpace(Vector& vPosition)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004ADFD0
 BOOL CArea::GetFOWCellByCellIndex(int nX, int nY)
@@ -3350,6 +3350,18 @@ BOOL CArea::GetFOWCellByCellIndex(int nX, int nY)
         return FALSE;
     }
     return m_ppFogOfWar[nY][nX >> 5] & (1 << (nX & 31));
+}
+
+void CArea::SetAllFOWCell()
+{
+    if (m_ppFogOfWar)
+    {
+        for (int nRow = 0; nRow < m_nFogOfWarHeight; nRow++)
+        {
+            memset(m_ppFogOfWar[nRow], 0xFF, (int)ceil(m_nFogOfWarWidth / 32.0f) * sizeof(unsigned long));
+        }
+        SetFogOfWarDirtyRectToAll();
+    }
 }
 
 // PC 0x004B2510
@@ -3412,6 +3424,29 @@ void CArea::SetFOWCellWorldSpace(Vector& vPosition)
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+void CArea::SetFOWCell(int nX, int nY)
+{
+    EXOASSERT(nX >= 0 && nY >= 0);
+}
+
 // PC 0x004AE050
 void CArea::GetFogOfWarDirtyRect(int& nLeft, int& nTop, int& nRight, int& nBottom)
 {
@@ -3467,6 +3502,50 @@ void CArea::SetAllFOWExplored()
     m_nFogOfWarDirtyTop = 0;
     m_nFogOfWarDirtyRight = m_nFogOfWarWidth;
     m_nFogOfWarDirtyBottom = m_nFogOfWarHeight;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+void CArea::ClearFOWCell(int nX, int nY)
+{
+    if (!m_ppFogOfWar)
+    {
+        return;
+    }
+    EXOASSERT(nX >= 0 && nY >= 0);
+    nX = nX / (int)m_fFogOfWarScaleX;
+    nY = nY / (int)m_fFogOfWarScaleY;
+    if (nY < m_nFogOfWarHeight && nX < m_nFogOfWarWidth)
+    {
+        m_ppFogOfWar[nY][nX >> 5] &= ~(1 << (nX & 31));
+        AddFogOfWarDirtyRect(nX, nY, nX, nY);
+    }
+}
+
+void CArea::ToggleMiniMap(int bShow)
+{
+    if (bShow)
+    {
+        if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_MINI_MAP, 0);
+        }
+        g_pAppBase->GetGuiManager()->GetAreaMiniMap()->SetArea(m_sTag);
+    }
+    else
+    {
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_AREA_MINI_MAP);
+    }
 }
 
 // PC 0x004B2950
@@ -3551,6 +3630,14 @@ void CArea::AllocFogOfWar()
     }
 }
 
+void CArea::SetFogOfWarDirtyRectToAll()
+{
+    m_nFogOfWarDirtyLeft = 0;
+    m_nFogOfWarDirtyTop = 0;
+    m_nFogOfWarDirtyRight = m_nFogOfWarWidth;
+    m_nFogOfWarDirtyBottom = m_nFogOfWarHeight;
+}
+
 // PC 0x004AE480
 void CArea::StopAllRoomAnimations()
 {
@@ -3589,6 +3676,28 @@ void CArea::ChangeSoundEnvironment(int nEnvironment)
         }
         m_bMusicOverride = FALSE;
         m_pAreaAmbients->StartAmbients(nEnvironment);
+    }
+}
+
+void CArea::PCCueDeleted(void* pCue)
+{
+    if (m_pAreaAmbients)
+    {
+        unsigned int nCue;
+        for (nCue = 0; nCue < m_pAreaAmbients->m_nAreaCues; nCue++)
+        {
+            if (m_pAreaAmbients->m_pAreaCues[nCue].m_pCue == pCue)
+            {
+                m_pAreaAmbients->m_pAreaCues[nCue].m_pCue = NULL;
+            }
+        }
+        for (nCue = 0; nCue < m_pAreaAmbients->m_nRoomCues; nCue++)
+        {
+            if (m_pAreaAmbients->m_pRoomCues[nCue].m_pCue == pCue)
+            {
+                m_pAreaAmbients->m_pRoomCues[nCue].m_pCue = NULL;
+            }
+        }
     }
 }
 
@@ -3660,115 +3769,6 @@ BOOL CArea::RestoreVisibilityGraph()
     return FALSE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -3875,6 +3875,16 @@ BOOL CArea::HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom)
         }
     }
     return FALSE;
+}
+
+BOOL CArea::AttachHenchmen(int nBaseCamp)
+{
+    return TRUE;
+}
+
+BOOL CArea::RemoveHenchmen(int nBaseCamp)
+{
+    return TRUE;
 }
 
 // PC 0x004AE9C0
