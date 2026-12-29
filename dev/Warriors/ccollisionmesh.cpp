@@ -694,7 +694,7 @@ float CCollisionMesh::GetTriangleDistance(int nTriangle)
     float fDistance = 0.0f;
     if (nTriangle >= 0 && nTriangle < GetNumTriangles())
     {
-        fDistance = GetWalkMeshNode()->m_lFaces.m_pList[nTriangle].m_fDistance;
+        fDistance = GetWalkMeshNode()->m_lFaces[nTriangle].m_fDistance;
     }
     return fDistance;
 }

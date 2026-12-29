@@ -4,7 +4,7 @@
 //  The borders, images, texts and scenes the interface controls draw.
 ///////////////////////////////////////////////////////////////////////////////
 
-#include "cgui.h"
+#include "cguicontrol.h"
 #include "resgff.h"
 #include "exotlktable.h"
 #include "../Aurora/aurora.h"

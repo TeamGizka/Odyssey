@@ -1,7 +1,7 @@
 #ifndef _CPANELMGSPECIALSELECT_H_
 #define _CPANELMGSPECIALSELECT_H_
 
-#include "cgui.h"
+#include "cguicontrol.h"
 #include "exo2da.h"
 
 #define MG_SPECIAL_SLOTS        3

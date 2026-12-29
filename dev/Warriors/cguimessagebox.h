@@ -1,7 +1,7 @@
 #ifndef _CGUIMESSAGEBOX_H_
 #define _CGUIMESSAGEBOX_H_
 
-#include "cgui.h"
+#include "cguicontrol.h"
 #include "cguidrawable.h"
 #include "cgamepause.h"
 

@@ -1,7 +1,7 @@
 #ifndef _MGDEATH_H_
 #define _MGDEATH_H_
 
-#include "cgui.h"
+#include "cguicontrol.h"
 #include "cgamepause.h"
 
 ///////////////////////////////////////////////////////////////////////////////

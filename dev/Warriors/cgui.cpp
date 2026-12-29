@@ -5,7 +5,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include <windows.h>
-#include "cgui.h"
+#include "cguicontrol.h"
 #include "resgff.h"
 #include "exo2da.h"
 #include "cinputtypemanager.h"

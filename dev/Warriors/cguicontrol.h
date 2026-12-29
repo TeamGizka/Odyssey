@@ -9,148 +9,148 @@
 //  scene view.
 ///////////////////////////////////////////////////////////////////////////////
 
+#include "cgui.h"
 #include "cguidrawable.h"
 
-class CGuiObject;
-class CGuiControl;
-class CGuiNavigable;
-class CGuiLabel;
-class CGuiLabelHilight;
-class CGuiButton;
-class CGuiButtonToggle;
-class CGuiSlider;
-class CGuiProgressBar;
-class CGuiScrollBar;
-class CGuiListBox;
-class CGuiLabelScrolling;
-class CGuiTreeView;
-class CGuiPanel;
-class CGuiManager;
-class CResGFF;
-class CResList;
-class CResStruct;
 
-typedef void (CGuiObject::*PFNGUIEVENT)(CGuiControl* pControl, long nParam);
 
-///////////////////////////////////////////////////////////////////////////////
-//  Input events of the interface
-///////////////////////////////////////////////////////////////////////////////
-#define GUIEVENT_NONE               0
-#define GUIEVENT_ACTIVATE           5
-#define GUIEVENT_BACK               6
-#define GUIEVENT_CANCEL             7
-#define GUIEVENT_BLACK              8
-#define GUIEVENT_MOUSE_CLICK        9
-#define GUIEVENT_WHITE              10
-#define GUIEVENT_X                  11
-#define GUIEVENT_Y                  12
-#define GUIEVENT_DOWN               13
-#define GUIEVENT_RSTICK_DOWN        14
-#define GUIEVENT_LEFT               18
-#define GUIEVENT_LTRIGGER           20
-#define GUIEVENT_RIGHT              22
-#define GUIEVENT_RTRIGGER           24
-#define GUIEVENT_UP                 25
-#define GUIEVENT_RSTICK_UP          26
-#define GUIEVENT_ACTIVE_ON          29
-#define GUIEVENT_ACTIVE_OFF         30
-#define GUIEVENT_MOUSE_ENTER        33
-#define GUIEVENT_MOUSE_WHEEL        34
-#define GUIEVENT_MOUSE_DOWN         35
-#define GUIEVENT_MOUSE_UP           36
-#define GUIEVENT_MOUSE_MOVE         37
-#define GUIEVENT_MOUSE_MIDDLE_DOWN  37
-#define GUIEVENT_MOUSE_MIDDLE_UP    38
-#define GUIEVENT_MOUSE_RIGHT_DOWN   39
-#define GUIEVENT_MOUSE_RIGHT_UP     40
-#define GUIEVENT_MOUSE_FIRST        33
-#define GUIEVENT_MOUSE_LAST         40
-#define GUIEVENT_SELECT             41
-#define GUIEVENT_SELECT_UP          42
-#define GUIEVENT_SCROLL_UP          43
-#define GUIEVENT_SCROLL_DOWN        44
-#define GUIEVENT_SLIDER_CHANGED     45
-#define GUIEVENT_PAGE_UP            46
-#define GUIEVENT_PAGE_DOWN          47
-
-#define CONTROL_NONE                0
-#define CONTROL_LABEL               4
-#define CONTROL_LABEL_HILIGHT       5
-#define CONTROL_BUTTON              6
-#define CONTROL_BUTTON_TOGGLE       7
-#define CONTROL_SLIDER              8
-
-#define GUI_NAVIGATE_UP             0
-#define GUI_NAVIGATE_LEFT           1
-#define GUI_NAVIGATE_DOWN           2
-#define GUI_NAVIGATE_RIGHT          3
-#define GUI_NAVIGATE_DIRECTIONS     4
-
-#define GUISOUND_NONE               ((char)0xff)
-
-// The control types of the layout that no list has as its item
-#define CONTROL_SCROLLBAR           9
-#define CONTROL_PROGRESSBAR         10
-#define CONTROL_LISTBOX             11
-
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiObject
-///////////////////////////////////////////////////////////////////////////////
-class CGuiObject
-{
-public:
-    CGuiObject()
-        : m_pMouseCapture(NULL), m_pMouseOver(NULL)
-    {
-    }
-    virtual ~CGuiObject()
-    {
-    }
-    virtual void SetExtent(const CGuiExtent& cExtent)
-    {
-        m_cExtent = cExtent;
-    }
-    virtual void SetActiveControl(CGuiControl* pControl, BOOL bPlaySound)
-    {
-    }
-    virtual CGuiPanel* AsCGuiPanel()
-    {
-        return NULL;
-    }
-    virtual CGuiListBox* AsCGuiListBox()
-    {
-        return NULL;
-    }
-    virtual CGuiControl* AsCGuiControl()
-    {
-        return NULL;
-    }
-    virtual void HandleInputEvent(int nEvent, long nParam)
-    {
-    }
-    virtual void CaptureMouse(CGuiObject* pObject)
-    {
-        m_pMouseCapture = pObject;
-    }
-    // PC 0x0051B5B0
-    virtual void ReleaseMouse(CGuiObject* pObject)
-    {
-        m_pMouseCapture = NULL;
-    }
-    virtual CGuiObject* HitCheckMouse(int nX, int nY);
-
-    CGuiExtent m_cExtent;
-    CGuiObject* m_pMouseCapture;
-    CGuiObject* m_pMouseOver;
-    CExoString m_sTag;
-};
-
-struct CGuiControlEvent
-{
-    CGuiObject* m_pObject;
-    PFNGUIEVENT m_pHandler;
-    int m_nEvent;
-};
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiControl

@@ -4,7 +4,7 @@
 #include "cgameobject.h"
 #include "cgameobject_ai.h"
 #include "cgameobject_visualeffects.h"
-#include "cguidrawable.h"
+//
 #include "croom.h"
 #include "cresarea.h"
 #include "pathfind.h"

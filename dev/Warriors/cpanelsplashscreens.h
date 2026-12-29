@@ -1,7 +1,7 @@
 #ifndef _CPANELSPLASHSCREENS_H_
 #define _CPANELSPLASHSCREENS_H_
 
-#include "cgui.h"
+#include "cguicontrol.h"
 #include "cguimanager.h"
 
 ///////////////////////////////////////////////////////////////////////////////

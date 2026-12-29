@@ -30,7 +30,7 @@
 #include "croom.h"
 #include "cguimanager.h"
 #include "cwaypoint.h"
-#include "cgui.h"
+#include "cguicontrol.h"
 #include "Lti/RenderSystem.h"
 
 extern int WindowActive;

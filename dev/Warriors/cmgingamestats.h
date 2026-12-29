@@ -1,7 +1,7 @@
 #ifndef _CMGINGAMESTATS_H_
 #define _CMGINGAMESTATS_H_
 
-#include "cgui.h"
+#include "cguicontrol.h"
 #include "cguimanager.h"
 
 #define MGSTATS_MAX_SHIPS       2

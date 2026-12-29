@@ -28,7 +28,7 @@
 #include "beziertrack.h"
 #include "ccampaign.h"
 #include "ccollisionmesh.h"
-#include "cgui.h"
+#include "cguicontrol.h"
 #include "cguimanager.h"
 #include "cplayercreature.h"
 #include "croom.h"
@@ -1718,6 +1718,20 @@ int CCameraTrackFollower::Control(float fTimeStep)
     return TRUE;
 }
 
+// PC 0x004211E0
+void CCameraTrackFollower::PointToTarget()
+{
+    if (m_pTarget != NULL && m_pCamera != NULL)
+    {
+        Vector vDirection = m_pCamera->GetPosition() - m_vTargetPosition;
+        vDirection.Normalize();
+        m_fYaw = Yaw(vDirection) + 180.0f;
+        m_fPitch = 90.0f - Pitch(vDirection);
+        m_pCamera->SetOrientation(YawPitchRoll(m_fYaw, m_fPitch, 0.0f));
+        m_pTarget->GetScene()->SetSceneFocus(m_pTarget->GetPosition());
+    }
+}
+
 // PC 0x0041EE90
 void CCameraTrackFollower::HandleInput(float fMoveX, float fMoveY, const CActionTrigger* pTrigger, float fTimeStep)
 {
@@ -1740,20 +1754,6 @@ CCameraFirstPerson::~CCameraFirstPerson()
     if (m_pTransitionManager != NULL)
     {
         m_pTransitionManager->CleanCameraPointer(GetType());
-    }
-}
-
-// PC 0x004211E0
-void CCameraTrackFollower::PointToTarget()
-{
-    if (m_pTarget != NULL && m_pCamera != NULL)
-    {
-        Vector vDirection = m_pCamera->GetPosition() - m_vTargetPosition;
-        vDirection.Normalize();
-        m_fYaw = Yaw(vDirection) + 180.0f;
-        m_fPitch = 90.0f - Pitch(vDirection);
-        m_pCamera->SetOrientation(YawPitchRoll(m_fYaw, m_fPitch, 0.0f));
-        m_pTarget->GetScene()->SetSceneFocus(m_pTarget->GetPosition());
     }
 }
 

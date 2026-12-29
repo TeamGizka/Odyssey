@@ -1,7 +1,7 @@
 #ifndef _CGUIJOURNAL_H_
 #define _CGUIJOURNAL_H_
 
-#include "cgui.h"
+#include "cguicontrol.h"
 #include "autorimloader.h"
 
 class CManagerWarriors;

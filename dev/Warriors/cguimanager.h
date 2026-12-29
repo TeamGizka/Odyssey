@@ -1,7 +1,7 @@
 #ifndef _CGUIMANAGER_H_
 #define _CGUIMANAGER_H_
 
-#include "cgui.h"
+#include "cguicontrol.h"
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiManager

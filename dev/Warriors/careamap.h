@@ -1,7 +1,7 @@
 #ifndef _CAREAMAP_H_
 #define _CAREAMAP_H_
 
-#include "cgui.h"
+#include "cguicontrol.h"
 #include "cobjectid.h"
 
 class CArea;

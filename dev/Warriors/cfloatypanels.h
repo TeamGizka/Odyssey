@@ -7,7 +7,7 @@
 //  The panels that float over the game: hidden under the in-game pages.
 ///////////////////////////////////////////////////////////////////////////////
 
-#include "cgui.h"
+#include "cguicontrol.h"
 
 class CManagerWarriors;
 

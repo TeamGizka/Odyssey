@@ -1,7 +1,7 @@
 #ifndef _CGUIFADE_H_
 #define _CGUIFADE_H_
 
-#include "cgui.h"
+#include "cguicontrol.h"
 
 class CManagerWarriors;
 

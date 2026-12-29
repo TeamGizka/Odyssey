@@ -1,7 +1,7 @@
 #ifndef _CWORLDMAP_H_
 #define _CWORLDMAP_H_
 
-#include "cgui.h"
+#include "cguicontrol.h"
 
 class C2DA;
 class CAurGUIBitfield;

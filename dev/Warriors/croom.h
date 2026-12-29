@@ -12,7 +12,25 @@ class CAurObject;
 class CRoomSurfaceMeshHitInfo;
 class CWalkHitInfo;
 class CCameraParameters;
-class IRoomSettingsReader;
+class CAurScene;
+class CAurCamera;
+class CPlayerCreature;
+
+///////////////////////////////////////////////////////////////////////////////
+//  IRoomSettingsReader
+//
+//  What a room's camera and fade settings are read against: the area, the
+//  minigame and the interface scenes.
+///////////////////////////////////////////////////////////////////////////////
+class IRoomSettingsReader
+{
+public:
+    virtual ~IRoomSettingsReader() {}
+    virtual CAurScene* RSRGetScene() = 0;
+    virtual CAurCamera* RSRGetCamera() = 0;
+    virtual CPlayerCreature* RSRGetPlayerCreature() = 0;
+    virtual BOOL RSRAllowFadingSettings() = 0;
+};
 
 // The most rooms GetListOfIntersectingRooms returns
 #define MAX_INTERSECTING_ROOMS 64

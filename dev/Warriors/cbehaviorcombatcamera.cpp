@@ -29,7 +29,7 @@
 #include "croom.h"
 #include "crules.h"
 #include "cguimanager.h"
-#include "cgui.h"
+#include "cguicontrol.h"
 #include "xbinput.h"
 #include "cstatuslist.h"
 #include "ctrigger.h"

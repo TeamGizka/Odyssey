@@ -11,7 +11,8 @@
 #include "exobase.h"
 #include "exoresman.h"
 #include "../Math3D/math3d.h"
-#include "cguieventscheduler.h"
+#include "croom.h"
+#include "cgui.h"
 
 class CGuiTextParams;
 class CGuiImageParams;
@@ -33,60 +34,7 @@ class CAurGUIImageInternal;
 class CPlayerCreature;
 class CRoom;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiExtent
-///////////////////////////////////////////////////////////////////////////////
-class CGuiExtent
-{
-public:
 
-    CGuiExtent()
-    {
-        m_nLeft = m_nTop = m_nWidth = m_nHeight = 0;
-    }
-
-    CGuiExtent(int nLeft, int nTop, int nWidth, int nHeight)
-    {
-        m_nLeft = nLeft;
-        m_nTop = nTop;
-        m_nWidth = nWidth;
-        m_nHeight = nHeight;
-    }
-
-    int Load(CResGFF* pGFF, CResStruct& cStruct);
-
-    static CGuiExtent Intersection(const CGuiExtent& extentFirst,
-                                   const CGuiExtent& extentSecond);
-    static CGuiExtent Union(const CGuiExtent& extentFirst,
-                            const CGuiExtent& extentSecond);
-
-    BOOL Contains(int nX, int nY) const;
-
-    int GetRight() const { return m_nLeft + m_nWidth; }
-    int GetBottom() const { return m_nTop + m_nHeight; }
-
-    int m_nLeft;
-    int m_nTop;
-    int GetTop() const { return m_nTop; }
-    int m_nWidth;
-    int m_nHeight;
-};
-
-///////////////////////////////////////////////////////////////////////////////
-//  IRoomSettingsReader
-//
-//  What a room's camera and fade settings are read against: the area, the
-//  minigame and the interface scenes.
-///////////////////////////////////////////////////////////////////////////////
-class IRoomSettingsReader
-{
-public:
-    virtual ~IRoomSettingsReader() {}
-    virtual CAurScene* RSRGetScene() = 0;
-    virtual CAurCamera* RSRGetCamera() = 0;
-    virtual CPlayerCreature* RSRGetPlayerCreature() = 0;
-    virtual BOOL RSRAllowFadingSettings() = 0;
-};
 
 #define GUI_TEXT_ALIGNMENT_DEFAULT 9
 

@@ -1,7 +1,7 @@
 #ifndef _CFLASHINGGEM_H_
 #define _CFLASHINGGEM_H_
 
-#include "cgui.h"
+#include "cguicontrol.h"
 #include "cpanelingameloop.h"
 
 ///////////////////////////////////////////////////////////////////////////////

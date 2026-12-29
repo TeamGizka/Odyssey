@@ -4,7 +4,7 @@
 //  The controls the interface panels are built of.
 ///////////////////////////////////////////////////////////////////////////////
 
-#include "cgui.h"
+#include "cguicontrol.h"
 #include "resgff.h"
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurgui.h"
