@@ -14,7 +14,7 @@
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "cplayercreature.h"
-#include "ccamerakingdom.h"
+#include "cbehaviourcamera.h"
 #include "cpanelloadingscreen.h"
 #include "crebootinfo.h"
 #include "../minigame/cminigame.h"

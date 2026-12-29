@@ -238,25 +238,25 @@ CCombat* CCombatCD::m_pCombatParent = NULL;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+CCombatCDElement::CCombatCDElement()
+{
+    Init();
+}
+
+// PC 0x00444EC0
+int CCombatCDElement::Init()
+{
+    m_oidAttacker = CObjectId::INVALID_ID;
+    m_oidTarget = CObjectId::INVALID_ID;
+    m_nAnimation = 0;
+    m_nMove = -1;
+    m_nStyle = 0;
+    m_nStyleLevel = 1;
+    m_bActive = FALSE;
+    m_bEnabled = FALSE;
+    return 0;
+}
 
 // PC 0x00445950
 CCombatCD::CCombatCD(CCombat* pCombat)

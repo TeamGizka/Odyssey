@@ -111,7 +111,7 @@ CCutsceneCamera::~CCutsceneCamera()
     }
     if (m_pTransitionManager != NULL)
     {
-        m_pTransitionManager->CleanCameraPointer(BEHAVIOUR_TYPE_CUTSCENE_CAMERA);
+        m_pTransitionManager->CleanCameraPointer(GetType());
     }
 }
 

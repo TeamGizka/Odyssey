@@ -2119,7 +2119,7 @@ CCameraCombat::~CCameraCombat()
     }
     if (m_pTransitionManager != NULL)
     {
-        m_pTransitionManager->CleanCameraPointer(BEHAVIOUR_TYPE_COMBAT_CAMERA);
+        m_pTransitionManager->CleanCameraPointer(GetType());
     }
 }
 

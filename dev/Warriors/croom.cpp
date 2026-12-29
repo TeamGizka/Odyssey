@@ -25,8 +25,8 @@
 #include "../Aurora/aurwindmanager.h"
 #include "cplayercreature.h"
 #include "ccreatureappearance.h"
-#include "ccamerakingdom.h"
 #include "cbehaviourcamera.h"
+
 
 #define ATTACH_ENVIRONMENT_MODEL    3
 

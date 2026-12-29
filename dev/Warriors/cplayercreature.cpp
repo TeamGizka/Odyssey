@@ -48,7 +48,7 @@
 #include "../Aurora/aurcamera.h"
 #include "../Aurora/aurscenemanager.h"
 #include "cbehaviorcutscenecamera.h"
-#include "ccamerakingdom.h"
+#include "cbehaviourcamera.h"
 #include "ccreatureappearance.h"
 #include "../exosound/exosound.h"
 #include "../script/script.h"

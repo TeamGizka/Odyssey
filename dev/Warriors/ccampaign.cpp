@@ -47,7 +47,7 @@
 #include "canimbase.h"
 #include "cstatuslist.h"
 #include "ccombatinput.h"
-#include "ccamerakingdom.h"
+#include "cbehaviourcamera.h"
 #include "cstyleanimstorage.h"
 #include "cgameeffect.h"
 #include "../minigame/cminigame.h"

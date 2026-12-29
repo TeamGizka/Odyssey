@@ -23,7 +23,6 @@
 #include "carea.h"
 #include "Lti/RenderSystem.h"
 #include "cbehaviourcamera.h"
-#include "ccamerakingdom.h"
 #include "ccameraonastick.h"
 #include "cameraparameters.h"
 #include "beziertrack.h"
@@ -36,6 +35,7 @@
 #include "crules.h"
 #include "cstatuslist.h"
 #include "../exoinput/inputclass.h"
+
 
 char* firstword(char* sMessage);
 
@@ -975,7 +975,7 @@ CCameraKingdom::~CCameraKingdom()
 {
     if (m_pTransitionManager != NULL)
     {
-        m_pTransitionManager->CleanCameraPointer(BEHAVIOUR_TYPE_EXPLORE_CAMERA);
+        m_pTransitionManager->CleanCameraPointer(GetType());
     }
 }
 
@@ -1614,7 +1614,7 @@ CCameraTrackFollower::~CCameraTrackFollower()
 {
     if (m_pTransitionManager != NULL)
     {
-        m_pTransitionManager->CleanCameraPointer(BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA);
+        m_pTransitionManager->CleanCameraPointer(GetType());
     }
 }
 
@@ -1739,7 +1739,7 @@ CCameraFirstPerson::~CCameraFirstPerson()
 {
     if (m_pTransitionManager != NULL)
     {
-        m_pTransitionManager->CleanCameraPointer(BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA);
+        m_pTransitionManager->CleanCameraPointer(GetType());
     }
 }
 
@@ -1929,7 +1929,7 @@ CCameraTransition::~CCameraTransition()
 {
     if (m_pTransitionManager != NULL)
     {
-        m_pTransitionManager->CleanCameraPointer(BEHAVIOUR_TYPE_ORBIT_CAMERA);
+        m_pTransitionManager->CleanCameraPointer(GetType());
     }
 }
 
@@ -2207,7 +2207,7 @@ CFlyCamera::~CFlyCamera()
 {
     if (m_pTransitionManager != NULL)
     {
-        m_pTransitionManager->CleanCameraPointer(BEHAVIOUR_TYPE_FIXED_CAMERA);
+        m_pTransitionManager->CleanCameraPointer(GetType());
     }
 }
 

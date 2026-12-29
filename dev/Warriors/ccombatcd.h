@@ -21,21 +21,9 @@ class Vector;
 class CCombatCDElement
 {
 public:
-    CCombatCDElement() { Init(); }
+    CCombatCDElement();
 
-    // PC 0x00444EC0
-    int Init()
-    {
-        m_oidAttacker = CObjectId::INVALID_ID;
-        m_oidTarget = CObjectId::INVALID_ID;
-        m_nAnimation = 0;
-        m_nMove = -1;
-        m_nStyle = 0;
-        m_nStyleLevel = 1;
-        m_bActive = FALSE;
-        m_bEnabled = FALSE;
-        return 0;
-    }
+    int Init();
 
     CObjectId m_oidAttacker;                // +0
     CObjectId m_oidTarget;                  // +4

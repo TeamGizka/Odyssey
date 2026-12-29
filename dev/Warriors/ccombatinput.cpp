@@ -21,7 +21,6 @@
 #include "worldtimer.h"
 #include "cplayercontrol.h"
 #include "cbehaviourcamera.h"
-#include "ccamerakingdom.h"
 #include "cfloatymanager.h"
 #include "cgameeffect.h"
 #include "ccrusteffect.h"
@@ -38,6 +37,7 @@
 #include "../Aurora/aurbehavior.h"
 #include "../Aurora/aurcamera.h"
 #include "../exosound/exosound.h"
+
 
 #define SCRIPTEVENT_TYPE_COMBAT         11
 

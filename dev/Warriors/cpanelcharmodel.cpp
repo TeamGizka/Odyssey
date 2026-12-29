@@ -22,7 +22,7 @@
 #include "cpanelcharmodel.h"
 #include "../Aurora/aurcamera.h"
 #include "beziertrack.h"
-#include "ccamerakingdom.h"
+#include "cbehaviourcamera.h"
 #include "croom.h"
 
 #define APPEARANCE_COLUMN_MODEL         1
