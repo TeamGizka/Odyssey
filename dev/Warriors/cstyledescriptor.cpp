@@ -1268,6 +1268,23 @@ int CStyleDescriptor::GetResistances(unsigned int nEffectType, CObjectId oidCrea
     return 0;
 }
 
+int CStyleDescriptor::GetNumOpenPips()
+{
+    int nPips = 0;
+    for (unsigned int nLevel = 1; nLevel <= STYLE_MAX_LEVELS; nLevel++)
+    {
+        int nChoices = (int)m_cLevelInfo.GetChoices(nLevel);
+        for (int nChoice = 0; nChoice < STYLE_CHOICES_PER_LEVEL; nChoice++)
+        {
+            if (nChoices & (1 << nChoice))
+            {
+                nPips++;
+            }
+        }
+    }
+    return nPips;
+}
+
 // PC 0x0046CEF0
 CStyleMapping::CStyleMapping()
 {

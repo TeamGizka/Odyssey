@@ -599,6 +599,53 @@ Vector CGrid::GetVertexOfCell(unsigned long nCell, int nVertex)
     return vVertex;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+Vector CGrid::GetVertexFromCenter(Vector vCenter, int nVertex)
+{
+    switch (nVertex)
+    {
+    case 0:
+        vCenter.m_fY += m_fCellSize;
+        break;
+    case 1:
+        vCenter.m_fX += m_fHalfCellWidth;
+        vCenter.m_fY += m_fHalfCellSize;
+        break;
+    case 2:
+        vCenter.m_fX += m_fHalfCellWidth;
+        vCenter.m_fY -= m_fHalfCellSize;
+        break;
+    case 3:
+        vCenter.m_fY -= m_fCellSize;
+        break;
+    case 4:
+        vCenter.m_fX -= m_fHalfCellWidth;
+        vCenter.m_fY -= m_fHalfCellSize;
+        break;
+    case 5:
+        vCenter.m_fX -= m_fHalfCellWidth;
+        vCenter.m_fY += m_fHalfCellSize;
+        break;
+    default:
+        EXOASSERTMSG(nVertex < 6, "Bad Vertex in GetVertexFromCenter");
+        break;
+    }
+    return vCenter;
+}
+
 // PC 0x00476160
 BOOL CGrid::CellContainsPoint(unsigned long nCell, float fX, float fY)
 {
@@ -626,6 +673,24 @@ BOOL CGrid::CellContainsPoint(unsigned long nCell, float fX, float fY)
             nNextVertex = 0;
         }
         if (PointInTriangle(vPoint, (GetVertexOfCell(nCell, nVertex)), (GetVertexOfCell(nCell, nNextVertex)), vCenter))
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+BOOL CGrid::CheckSegmentEdgeIntercept(unsigned long nCell, Vector& vStart, Vector& vEnd)
+{
+    Vector vIntersection;
+    for (int nVertex = 0; nVertex < 6; nVertex++)
+    {
+        int nNextVertex = nVertex + 1;
+        if (nNextVertex > 5)
+        {
+            nNextVertex = 0;
+        }
+        if (IntersectLineSegments2d(vStart, vEnd, (GetVertexOfCell(nCell, nVertex)), (GetVertexOfCell(nCell, nNextVertex)), vIntersection, false, false, false, false))
         {
             return TRUE;
         }
@@ -951,6 +1016,14 @@ BOOL CGridPatch::Init(int nCells, int nWidth, int nFirstCell)
     return FALSE;
 }
 
+void CGridPatch::SetCostByPatchIndex(int nIndex, unsigned char nCost)
+{
+    if (m_pCosts)
+    {
+        m_pCosts[nIndex] = nCost;
+    }
+}
+
 // PC 0x00476510
 CPathNode::CPathNode()
 {
@@ -1133,79 +1206,6 @@ CPathInfo::CPathInfo()
     m_fArriveDistanceSquared = 0.025f;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
