@@ -592,6 +592,24 @@ void CPanelStyle::SortListByMastery()
     }
 }
 
+void CPanelStyle::SetDescription(unsigned long nStrRef)
+{
+}
+
+void CPanelStyle::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_STYLE);
+    }
+}
+
+void CPanelStyle::Resort(CGuiControl* pControl, long nParam)
+{
+    g_pAppBase->m_nStyleSortMode = (g_pAppBase->m_nStyleSortMode + 1) % 4;
+    LoadPage();
+}
+
 // PC 0x0057CF80
 void CPanelStyle::MapCurrentStyle(unsigned char nSlot)
 {
