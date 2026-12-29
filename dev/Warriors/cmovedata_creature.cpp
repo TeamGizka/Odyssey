@@ -44,41 +44,41 @@ float g_fLastEightWayAngle = 0.0f;
 float g_fLastRequestedAngle = 0.0f;
 float g_fTimeUntilDirectionChangeAllowed = 0.0f;
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+#define COMBAT_JITTER_ANGLE     0.087266460f    // five degrees
+#define COMBAT_JITTER_HOLD_TIME 1.0f            // seconds
+
+// Keeps the direction of a combat move for a moment when the requested angle hardly changes
+void PreventCombatMoveJittering(const Vector& vOrientation, const Vector& vMovement, float& fAngle, int& nDirection)
+{
+    float fRequestedAngle = radiandifference_fast(vOrientation, vMovement);
+    if (fRequestedAngle < 0.0f)
+    {
+        fRequestedAngle += TWO_PI;
+    }
+    if (nDirection != g_nLastCombatMoveDirection && nDirection != -1 && g_nLastCombatMoveDirection != -1)
+    {
+        if (fabs(fRequestedAngle - g_fLastRequestedAngle) < COMBAT_JITTER_ANGLE && g_fTimeUntilDirectionChangeAllowed > 0.0f)
+        {
+            nDirection = g_nLastCombatMoveDirection;
+            fAngle = g_fLastEightWayAngle;
+            g_fTimeUntilDirectionChangeAllowed -= g_pAppBase->GetFrameTime();
+        }
+        else
+        {
+            g_fTimeUntilDirectionChangeAllowed = COMBAT_JITTER_HOLD_TIME;
+            g_fLastEightWayAngle = fAngle;
+            g_fLastRequestedAngle = fRequestedAngle;
+        }
+    }
+    else
+    {
+        if (g_fTimeUntilDirectionChangeAllowed > 0.0f)
+        {
+            g_fTimeUntilDirectionChangeAllowed -= g_pAppBase->GetFrameTime();
+        }
+        g_fLastRequestedAngle = fRequestedAngle;
+    }
+}
 //
 //
 //

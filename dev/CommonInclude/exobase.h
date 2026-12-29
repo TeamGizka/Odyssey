@@ -110,7 +110,7 @@ public:
     CExoString SubString(int nStart, int nCount) const;
     CExoString LowerCase() const;
     CExoString UpperCase() const;
-    void PrintInfo();
+    char* PrintInfo();
 };
 //
 //

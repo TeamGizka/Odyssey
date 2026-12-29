@@ -75,8 +75,8 @@ int enable_crusteffects = TRUE;
 int CCrustEffect::m_pVisualEffectColumnIndexLUT[11] = { 0 };
 int CCrustEffect::m_pAmpEffectColumnIndexLUT[2] = { 0 };
 int CCrustEffect::m_nNumActive = 0;
-CExoArrayList<CCrustEffect*> CCrustEffect::m_lstPostponedEffects;
 CExoArrayList<CCrustEffect*> CCrustEffect::m_lstPendingEffects;
+CExoArrayList<CCrustEffect*> CCrustEffect::m_lstPostponedEffects;
 CExoArrayList<CCrustEffect*> CCrustEffect::m_lstActiveEffects;// PC 0x00501970
 CCrustVisualEffect::CCrustVisualEffect()
 {

@@ -15,7 +15,7 @@ class CAurCamera;
 class CAurScene;
 class CAurPart;
 class CAurBehavior;
-class CAurString;
+class StringGob;
 class OOAnimRun;
 class StringCallBack;
 class IDCallBack;
@@ -199,7 +199,7 @@ public:
     virtual void SetOverrideAnimScale(float fScale) = 0;
     virtual Camera* AsCamera() = 0;
     virtual CAurObject* AsCAurObject() = 0;
-    virtual CAurString* AsString() = 0;
+    virtual StringGob* AsString() = 0;
 };
 
 enum AuroraFaceMaterialProperty

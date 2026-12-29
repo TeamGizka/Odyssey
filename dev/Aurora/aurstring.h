@@ -204,7 +204,7 @@ public:
     virtual CAurObject* HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pInfo);
     virtual void GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum) {}
     virtual CAurObject* AsCAurObject() { return 0; }
-    virtual CAurString* AsString() { return this; }
+    virtual StringGob* AsString() { return this; }
     virtual BOOL AttachCornersToObjects(CAurObject* pObject, char* sPart1, char* sPart2);
     virtual int SetPositionOffset(Vector vOffset);
     virtual void AttachModel(CAurObject* pModel, int nIndex);

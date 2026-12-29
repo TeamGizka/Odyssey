@@ -15,6 +15,14 @@ int CExoString::m_nNumFrees = 0;
 int CExoString::m_nNumNews = 0;
 int CExoString::m_nNumDeletes = 0;
 
+// The use of the string storage in one line of text
+char* CExoString::PrintInfo()
+{
+    static char sInfo[256];
+    sprintf(sInfo, "DanH: %d/%d - +:%d  -:%d - +%d  -%d", m_nNumUsedChars, EXOSTRING_MAX_USED_CHARS, m_nNumAllocs, m_nNumFrees, m_nNumNews, m_nNumDeletes);
+    return sInfo;
+}
+
 // The strings need no setup on the PC
 void CExoString::InitExoString()
 {

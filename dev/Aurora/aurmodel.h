@@ -1598,7 +1598,7 @@ public:
     virtual void SetOverrideAnimScale(float fScale);
     virtual Camera* AsCamera() { return 0; }
     virtual CAurObject* AsCAurObject() { return this; }
-    virtual CAurString* AsString() { return 0; }
+    virtual StringGob* AsString() { return 0; }
     // PC 0x005B4CC0
     virtual void SetBaseAnimationSpeed(float fSpeed, bool bNotify)
     {
