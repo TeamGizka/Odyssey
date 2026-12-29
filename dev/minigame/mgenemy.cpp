@@ -658,6 +658,16 @@ void CMGKamikaze::Update(float fDeltaTime)
     m_pModel->SetPosition(m_pModel->GetPosition() + vCourse * m_fSpeed * fDeltaTime);
 }
 
+BOOL CMGGroundEnemy::Spawn(int nType, Vector& vPosition, float fFrequency)
+{
+    if (CMGEnemy::Spawn(nType, vPosition, 0.0f, fFrequency, 0))
+    {
+        m_bGroundUnit = true;
+        return 1;
+    }
+    return 0;
+}
+
 // PC 0x0068B050
 void CMGGroundEnemy::Update(float fDeltaTime)
 {
@@ -1220,6 +1230,11 @@ void CMGSpiritBoss::Update(float fDeltaTime)
     }
 }
 
+BOOL CMGSpiritBossBall::CanFire()
+{
+    return m_fDistance == MGSPIRITBOSS_BALL_DISTANCE && IsAlive();
+}
+
 // PC 0x0068D610
 bool CMGSpiritBoss::TakeDamage(int nDamage)
 {
@@ -1246,6 +1261,12 @@ bool CMGSpiritBoss::TakeDamage(int nDamage)
         }
     }
     return bKilled;
+}
+
+void CMGSpiritBoss::ChildDied()
+{
+    m_nNumBalls--;
+    m_fSpawnTime = 0.0f;
 }
 
 // PC 0x0068BDB0
