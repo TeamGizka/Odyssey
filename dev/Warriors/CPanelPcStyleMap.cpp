@@ -288,10 +288,6 @@
 //
 //
 //
-//
-//
-//
-//
 
 // PC 0x0057AD60
 CPanelPcStyleMap::CPanelPcStyleMap(CManagerWarriors* pManager)
@@ -863,6 +859,10 @@ void CPanelPcStyleMap::OnQuickActivate(CGuiControl* pControl, long nParam)
             SetActiveControl(&m_lbStyleNames, FALSE);
         }
     }
+}
+
+void CPanelPcStyleMap::OnExit(CGuiControl* pControl, long nParam)
+{
 }
 
 // PC 0x00579C50
