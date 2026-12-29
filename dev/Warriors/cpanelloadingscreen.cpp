@@ -547,7 +547,7 @@ void CPanelLoadingScreen::Draw(float fElapsed)
         }
         AurGUIRestoreSettings();
     }
-    if (m_nExitState != m_nDefaultExitState)
+    if (m_nExitState != DELETE_ME)
     {
         CGuiPanel::Draw(fElapsed);
     }

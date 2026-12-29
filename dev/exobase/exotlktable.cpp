@@ -8,9 +8,9 @@
 const unsigned int CTlkFile::TLK_FILE_TYPE = 0x204B4C54;
 const char* CTlkFile::TLK_FILE_VERSION = "V4.0";
 
-const unsigned char CTlkTable::GENDER_MALE = 0;
-const unsigned char CTlkTable::GENDER_FEMALE = 1;
-const unsigned int CTlkTable::STRING_ID_MASK = 0x00FFFFFF;
+//
+//
+//
 const int CTlkTable::CUSTOMTOKEN_RESERVED_END = 9;
 int CTlkTable::STRREF_ON = FALSE;
 

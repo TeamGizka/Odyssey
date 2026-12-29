@@ -186,7 +186,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, B
 
     if (!g_boForceAllowEffects && (!GetParent()->IsActive() || bResisted || bKnockedDown))
     {
-        if (pEffect->GetType() == CEffectListHandler::EFFECT_LINKEFFECTS && bLinked == TRUE)
+        if (pEffect->GetType() == CEffectListHandler::EFFECT_LINK && bLinked == TRUE)
         {
             if (m_bUpdatingEffects == TRUE)
             {
@@ -307,7 +307,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, B
             pCreator->GetCGameObject_Effects()->AddEffectTarget(GetParent()->GetId().GetId());
         }
     }
-    else if (pEffect->GetType() == CEffectListHandler::EFFECT_LINKEFFECTS && bLinked == TRUE && m_bUpdatingEffects == TRUE)
+    else if (pEffect->GetType() == CEffectListHandler::EFFECT_LINK && bLinked == TRUE && m_bUpdatingEffects == TRUE)
     {
         RemoveEffectById(pEffect->GetID(), FALSE);
     }

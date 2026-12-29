@@ -541,7 +541,7 @@ void CPanelInGameLoop::Draw(float fElapsed)
     {
         CGuiPanel::Draw(fElapsed);
 
-        if (m_nExitState != m_nDefaultExitState)
+        if (m_nExitState != DELETE_ME)
         {
             if (m_fScrollTime >= INGAMELOOP_SCROLL_STARTED)
             {

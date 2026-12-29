@@ -13,9 +13,9 @@
 #include "resgff.h"
 
 const unsigned short CGameEffect::DURATION_TYPE_INSTANTANEOUS = 0;
+const unsigned short CGameEffect::DURATION_TYPE_EQUIPPED = 3;
 const unsigned short CGameEffect::DURATION_TYPE_TEMPORARY = 1;
 const unsigned short CGameEffect::DURATION_TYPE_PERMANENT = 2;
-const unsigned short CGameEffect::DURATION_TYPE_EQUIPPED = 3;
 const unsigned short CGameEffect::DURATION_TYPE_INNATE = 4;
 const unsigned short CGameEffect::DURATION_TYPE_HEARTBEAT = 5;
 const unsigned short CGameEffect::DURATION_TYPE_TEMPORARY2 = 6;
@@ -458,7 +458,7 @@ void CGameEffect::AddToExpiryTime(float fSeconds, BOOL bShortLimit)
     pTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
 
     unsigned long nTimeLeft = nExpiryTimeOfDay - nTimeOfDay;
-    float fDuration = (float)nTimeLeft / (float)CWorldTimer::MILLISECONDS_PER_SECOND + fSeconds;
+    float fDuration = (float)nTimeLeft / (float)CWorldTimer::MILLISECONDS_IN_SECOND + fSeconds;
     if (bShortLimit && fDuration > 5.0f)
     {
         fDuration = 5.0f;

@@ -220,6 +220,9 @@ class CPlayerCreature : public CCreature
 {
 public:
     static const float IDLE_EFFECT_DELAY;   // the seconds the player idles before the alignment idle plays
+    static const float COMBAT_RUN_OVERRIDE_MAX_DISTANCE;
+    static const float COMBAT_RUN_OVERRIDE_MIN_DISTANCE;
+    static const float COMBAT_RUN_OVERRIDE_TIME;
 
     CPlayerCreature();
     BOOL GetLevelUpDisabled() { return m_bLevelUpDisabled; }

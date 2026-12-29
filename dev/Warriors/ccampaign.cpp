@@ -886,7 +886,7 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
     }
 
     nNextNumber = nHighest + 1;
-    if (nAutoSaves >= CPanelLoad::MAX_SAVE_GAMES)
+    if (nAutoSaves >= CPanelSave::MAXAUTOSAVESLOTS)
     {
         WCHAR sWideName[MAX_PATH + 1];
         MultiByteToWideChar(CP_UTF8, 0, sOldest, -1, sWideName, MAX_PATH + 1);

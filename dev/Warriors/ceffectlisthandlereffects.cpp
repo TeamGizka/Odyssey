@@ -4589,7 +4589,7 @@ int CEffectListHandler::OnApplyEffectConfusion(CGameObject* pObject, CGameEffect
                 pTable->GetINTEntry(nRow, "DurationCrustEffect", &nCrust);
                 if (nCrust > 0)
                 {
-                    int nDuration = (int)(pEffect->GetDuration() * CWorldTimer::MILLISECONDS_PER_SECOND);
+                    int nDuration = (int)(pEffect->GetDuration() * CWorldTimer::MILLISECONDS_IN_SECOND);
                     if (nDuration <= 0)
                     {
                         nDuration = -1;
@@ -5478,11 +5478,11 @@ int CEffectListHandler::OnApplyEffectStealth(CGameObject* pObject, CGameEffect* 
             int nDuration;
             if (pEffect->m_fDuration > 0.0f)
             {
-                nDuration = (int)(CWorldTimer::MILLISECONDS_PER_SECOND * pEffect->GetDuration());
+                nDuration = (int)(CWorldTimer::MILLISECONDS_IN_SECOND * pEffect->GetDuration());
             }
             else
             {
-                nDuration = (int)(CWorldTimer::MILLISECONDS_PER_SECOND * pEffect->GetOverrideDuration());
+                nDuration = (int)(CWorldTimer::MILLISECONDS_IN_SECOND * pEffect->GetOverrideDuration());
             }
             if (nDuration <= 0)
             {
@@ -5996,7 +5996,7 @@ int CEffectListHandler::OnPulseEffectDEBUGShowDuration(CGameObject* pObject, CGa
                     unsigned long nWorldDay = 0;
                     unsigned long nWorldTime = 0;
                     pWorldTimer->GetWorldTime(&nWorldDay, &nWorldTime);
-                    float fTimeLeft = (float)(nExpiryTime - nWorldTime) / (float)CWorldTimer::MILLISECONDS_PER_SECOND;
+                    float fTimeLeft = (float)(nExpiryTime - nWorldTime) / (float)CWorldTimer::MILLISECONDS_IN_SECOND;
                     int nType = pShown->m_nType;
                     int nRow = pShown->m_nRowIndex;
                     CExoString sDuration;

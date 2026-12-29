@@ -2601,7 +2601,7 @@ int CVirtualMachineCommands::ExecuteCommandApplyEffectInRadius(int nCommandId, i
             if ((!bIgnoreCreator || oidTarget.m_nId != m_oidObjectRunScript) && (pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget)) != NULL)
             {
                 CGameEffect* pCopy = new CGameEffect(pEffect, TRUE);
-                if (pEffect->m_nType == CEffectListHandler::EFFECT_LINKEFFECTS)
+                if (pEffect->m_nType == CEffectListHandler::EFFECT_LINK)
                 {
                     pTarget->Effects_SetUpdatingEffects(TRUE);
                 }
@@ -5408,7 +5408,7 @@ int CVirtualMachineCommands::ExecuteCommandEffectAbilityDecrease(int nCommandId,
         return VM_ERROR_STACK_POP;
     }
     CGameEffect* pEffect = new CGameEffect(TRUE);
-    pEffect->m_nType = CEffectListHandler::EFFECT_ABILITYDECREASE;
+    pEffect->m_nType = CEffectListHandler::EFFECT_ABILITY_DECREASE;
     pEffect->m_nSubType |= CGameEffect::SUBTYPE_EXTRAORDINARY;
     pEffect->SetInteger(0, nAbility);
     pEffect->SetInteger(1, nModifyBy);
@@ -5441,7 +5441,7 @@ int CVirtualMachineCommands::ExecuteCommandEffectAbilityIncrease(int nCommandId,
         return VM_ERROR_STACK_POP;
     }
     CGameEffect* pEffect = new CGameEffect(TRUE);
-    pEffect->m_nType = CEffectListHandler::EFFECT_ABILITYINCREASE;
+    pEffect->m_nType = CEffectListHandler::EFFECT_ABILITY_INCREASE;
     pEffect->m_nSubType |= CGameEffect::SUBTYPE_EXTRAORDINARY;
     pEffect->SetInteger(0, nAbilityToIncrease);
     pEffect->SetInteger(1, nModifyBy);
@@ -5465,7 +5465,7 @@ int CVirtualMachineCommands::ExecuteCommandEffectLinkEffects(int nCommandId, int
     void* pParentEffect;
 
     CGameEffect* pEffect = new CGameEffect(TRUE);
-    pEffect->m_nType = CEffectListHandler::EFFECT_LINKEFFECTS;
+    pEffect->m_nType = CEffectListHandler::EFFECT_LINK;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     if (!pVirtualMachine->StackPopEngineStructure(STRUCTURE_EFFECT, &pChildEffect))
     {
@@ -5629,7 +5629,7 @@ int CVirtualMachineCommands::ExecuteCommandEffectMovementSpeedIncrease(int nComm
         return VM_ERROR_STACK_POP;
     }
     CGameEffect* pEffect = new CGameEffect(TRUE);
-    pEffect->m_nType = CEffectListHandler::EFFECT_MOVEMENTSPEEDINCREASE;
+    pEffect->m_nType = CEffectListHandler::EFFECT_MOVEMENT_SPEED_INCREASE;
     pEffect->m_nSubType |= CGameEffect::SUBTYPE_EXTRAORDINARY;
     pEffect->SetInteger(0, nParameters);
     if (g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript) != NULL)
@@ -5658,7 +5658,7 @@ int CVirtualMachineCommands::ExecuteCommandEffectMovementSpeedDecrease(int nComm
         return VM_ERROR_STACK_POP;
     }
     CGameEffect* pEffect = new CGameEffect(TRUE);
-    pEffect->m_nType = CEffectListHandler::EFFECT_MOVEMENTSPEEDDECREASE;
+    pEffect->m_nType = CEffectListHandler::EFFECT_MOVEMENT_SPEED_DECREASE;
     pEffect->m_nSubType |= CGameEffect::SUBTYPE_EXTRAORDINARY;
     pEffect->SetInteger(0, nParameters);
     if (g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript) != NULL)

@@ -19,14 +19,23 @@ const unsigned long CWorldTimer::MAX_MINUTE = 59;
 const unsigned long CWorldTimer::MIN_SECOND = 0;
 const unsigned long CWorldTimer::DEFAULT_SECOND = 0;
 const unsigned long CWorldTimer::MAX_SECOND = 59;
+const unsigned long CWorldTimer::MIN_MILLISECOND = 0;
+const unsigned long CWorldTimer::DEFAULT_MILLISECOND = 0;
+const unsigned long CWorldTimer::MAX_MILLISECOND = 999;
+const unsigned long CWorldTimer::DAWNSTART = 6;
+const unsigned long CWorldTimer::DAWNEND = 7;
+const unsigned long CWorldTimer::DUSKSTART = 17;
+const unsigned long CWorldTimer::DUSKEND = 18;
 const unsigned long CWorldTimer::MONTHS_IN_YEAR = 12;
 const unsigned long CWorldTimer::DAYS_IN_MONTH = 28;
 const unsigned long CWorldTimer::DAYS_IN_YEAR = 336;
+const unsigned long CWorldTimer::HOURS_IN_DAY = 10000;
 const unsigned long CWorldTimer::SECONDS_IN_MINUTE = 60;
 const unsigned long CWorldTimer::SECONDS_IN_HOUR = 3600;
-const unsigned long CWorldTimer::MILLISECONDS_PER_SECOND = 1000;
+const unsigned long CWorldTimer::MILLISECONDS_IN_SECOND = 1000;
 const unsigned long CWorldTimer::MILLISECONDS_IN_MINUTE = 60000;
 const unsigned long CWorldTimer::MICROSECONDS_IN_MILLISECOND = 1000;
+const unsigned long CWorldTimer::WORLD_TIME_INVALID = (unsigned long)-2;
 
 // PC 0x004A5FC0
 CWorldTimer::CWorldTimer()
@@ -37,7 +46,7 @@ CWorldTimer::CWorldTimer()
     m_nFixedSnapshotRate = FALSE;
     m_nMinutesPerHour = 60;
     m_nSecondsPerDay = (MAX_HOUR * SECONDS_IN_MINUTE) * m_nMinutesPerHour;
-    m_nMillisecondsPerDay = m_nSecondsPerDay * MILLISECONDS_PER_SECOND;
+    m_nMillisecondsPerDay = m_nSecondsPerDay * MILLISECONDS_IN_SECOND;
     m_nSnapshotTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
     m_nLastTimer = m_nSnapshotTime;
     m_nPreviousSnapshotTime = m_nSnapshotTime;
@@ -128,7 +137,7 @@ unsigned long CWorldTimer::ConvertToTimeOfDay(unsigned long nHour, unsigned long
     }
     if (nSecond <= MAX_SECOND)
     {
-        nTimeOfDay += MILLISECONDS_PER_SECOND * nSecond;
+        nTimeOfDay += MILLISECONDS_IN_SECOND * nSecond;
     }
     return nTimeOfDay + nMillisecond;
 }
@@ -275,7 +284,7 @@ unsigned long CWorldTimer::GetWorldTimeHour()
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
     GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    return nTimeOfDay / MILLISECONDS_PER_SECOND / SECONDS_IN_MINUTE / m_nMinutesPerHour;
+    return nTimeOfDay / MILLISECONDS_IN_SECOND / SECONDS_IN_MINUTE / m_nMinutesPerHour;
 }
 
 // PC 0x004A5C90
@@ -284,7 +293,7 @@ unsigned long CWorldTimer::GetWorldTimeMinute()
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
     GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    return nTimeOfDay / MILLISECONDS_PER_SECOND / SECONDS_IN_MINUTE % m_nMinutesPerHour;
+    return nTimeOfDay / MILLISECONDS_IN_SECOND / SECONDS_IN_MINUTE % m_nMinutesPerHour;
 }
 
 // PC 0x004A5CF0
@@ -293,7 +302,7 @@ unsigned long CWorldTimer::GetWorldTimeSecond()
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
     GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    return nTimeOfDay / MILLISECONDS_PER_SECOND % SECONDS_IN_MINUTE;
+    return nTimeOfDay / MILLISECONDS_IN_SECOND % SECONDS_IN_MINUTE;
 }
 
 // PC 0x004A5D40
@@ -302,7 +311,7 @@ unsigned long CWorldTimer::GetWorldTimeMillisecond()
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
     GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    return nTimeOfDay % MILLISECONDS_PER_SECOND;
+    return nTimeOfDay % MILLISECONDS_IN_SECOND;
 }
 
 // PC 0x004A5A00
@@ -349,7 +358,7 @@ void CWorldTimer::AdvanceToTime(int nHour, int nMinute, int nSecond, int nMillis
     {
         return;
     }
-    nSecond += (unsigned long)nMillisecond / MILLISECONDS_PER_SECOND;
+    nSecond += (unsigned long)nMillisecond / MILLISECONDS_IN_SECOND;
     nMillisecond %= 1000;
     nMinute += (unsigned long)nSecond / SECONDS_IN_MINUTE;
     nSecond %= 60;

@@ -22,13 +22,8 @@ unsigned char* ImageBuildPerlin(int nSize, float fScale);
 unsigned char ImageGetPerlinPixel(unsigned char** ppImages, int nRow, int nColumn,
                         int nStart, int nLevels, int nSize);
 
-const float amplitude = 0.03f;
-const float frequency1 = 60.0f;
-const float frequency2 = 25.0f;
-const float distortionspeed = 1.0f;
 const float PERLIN_SPEED = 4.0f;
-const float TEXTURE_MAX_DELTA_T = 1.0e10f;
-const float WATER_MAX_DELTA_T = 0.04f;
+#define WATER_MAX_DELTA_T       0.04f
 float TextureController::externalspeed = 1.0f;
 int enablerandomimpulses = 1;
 
@@ -45,6 +40,11 @@ struct WaterPoint
 const float WAVE_SPEED = 1.0f;
 const float ARTURO_UPDATE_TIME = 0.03f;
 const float ARTURO_DAMPING = 0.0f;
+const float amplitude = 0.03f;
+const float frequency1 = 60.0f;
+const float frequency2 = 25.0f;
+const float distortionspeed = 1.0f;
+const float TEXTURE_MAX_DELTA_T = 1.0e10f;
 unsigned char TextureController::newimage[262144];
 
 float FloatInterpolate(float* pfValues, float fX, float fY, int nWidth,
@@ -1407,7 +1407,7 @@ void RingDistortTextureController::Control()
             }
         }
         m_pTexture->glImage(true, m_pRingImage);
-        m_fAngle += min(DeltaT, TEXTURE_MAX_DELTA_T) * externalspeed;
+        m_fAngle += min(DeltaT, TEXTURE_MAX_DELTA_T) * externalspeed * distortionspeed;
         if (m_fAngle > 100.0f)
             m_fAngle = 0.0f;
         while (m_fAngle > TWO_PI)

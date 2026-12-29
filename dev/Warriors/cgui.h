@@ -94,12 +94,6 @@ public:
 class CGuiPanel : public CGuiObject
 {
 public:
-    enum
-    {
-        EXITSTATE_REMOVE = 1,
-        EXITSTATE_DELETE = 2
-    };
-
     CGuiPanel(CGuiManager* pManager);
     virtual ~CGuiPanel();
     virtual void SetExtent(const CGuiExtent& cExtent);
@@ -137,7 +131,7 @@ public:
     virtual void SetToBeDeleted(BOOL bToBeDeleted)
     {
         m_bToBeDeleted = bToBeDeleted;
-        m_nExitState = m_nDefaultExitState;
+        m_nExitState = DELETE_ME;
         StartGameDrawing();
     }
     virtual CExoString GetFullScreenBG();
@@ -218,7 +212,10 @@ public:
         m_bModal = bModal;
     }
 
-    static const unsigned char m_nDefaultExitState;
+    // What the manager does with a panel that ends (m_nExitState)
+    static const unsigned char LEAVE_ME_ALONE;
+    static const unsigned char REMOVE_ME;
+    static const unsigned char DELETE_ME;
 
     CGuiManager* m_pManager;
     CGuiControl* m_pActiveControl;
@@ -332,6 +329,10 @@ public:
     CExoArrayList<CGuiPanel*> m_lModalStack;
     CExoString* m_psGuiSounds;
     char m_nGuiSounds;
+
+    // The border of a television picture
+    static const unsigned char MARGIN_NTSC_VERTICAL;
+    static const unsigned char MARGIN_NTSC_HORIZONTAL;
 };
 
 inline CExoString CGuiPanel::GetFullScreenBG()

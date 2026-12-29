@@ -242,14 +242,14 @@ extern Vector g_vPlayerStartPosition;
 // the row of effects.2da that raises a fallen henchman
 #define EFFECT_2DA_RESURRECTION             35
 
-const float CPlayerCreature::IDLE_EFFECT_DELAY = 15.0f;
-
-// Set while the player leaves combat
 extern const int EnableDebugMenu = FALSE;
+const float CPlayerCreature::IDLE_EFFECT_DELAY = 15.0f;
+const float CPlayerCreature::COMBAT_RUN_OVERRIDE_MAX_DISTANCE = 2.5f;
+const float CPlayerCreature::COMBAT_RUN_OVERRIDE_MIN_DISTANCE = 2.0f;
+const float CPlayerCreature::COMBAT_RUN_OVERRIDE_TIME = 0.25f;
+// Set while the player leaves combat
 bool g_EndingCombat = false;
 
-//
-//
 //
 //
 //
@@ -1964,8 +1964,8 @@ void CPlayerCreature::Update()
 extern float g_fTimeInCombatDirectionForward;
 extern int g_nLastCombatMoveDirection;
 
-#define COMBAT_RUN_OVERRIDE_MIN_DISTANCE    2.0f
-#define COMBAT_RUN_OVERRIDE_MAX_DISTANCE    2.5f
+
+
 // the update counter of the main loop (WinMain.cpp)
 extern unsigned __int64 g_nCurrentUpdate;
 
@@ -7860,7 +7860,7 @@ float CPlayerCreature::GetCombatForwardRunOverrideFactor()
     {
         return 0.0f;
     }
-    if (g_fTimeInCombatDirectionForward > -0.25f)
+    if (g_fTimeInCombatDirectionForward > -COMBAT_RUN_OVERRIDE_TIME)
     {
         fFactor = -(g_fTimeInCombatDirectionForward * 4.0f);
     }

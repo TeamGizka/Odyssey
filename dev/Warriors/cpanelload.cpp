@@ -1427,7 +1427,8 @@ void CPanelLoad::LoadGames(CGuiListBox* pListBox, int nReserved)
     }
 }
 
-const int CPanelLoad::MAX_SAVE_GAMES = 100;
+const int CPanelSave::MAXSAVESLOTS = 4096;
+const int CPanelSave::MAXAUTOSAVESLOTS = 100;
 
 BOOL CPanelSave::GetSaveGameTime(CGuiFilenameButton* pButton, FILETIME& cTime)
 {

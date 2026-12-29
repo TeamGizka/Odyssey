@@ -1095,7 +1095,7 @@ void CGuiManager::AddPanel(CGuiPanel* pPanel, int nFlags, BOOL bPlaySound)
     }
     if (GetPosInPanelList(pPanel) != -1)
     {
-        if (pPanel->m_nExitState == CGuiPanel::EXITSTATE_DELETE || pPanel->m_nExitState != 0)
+        if (pPanel->m_nExitState == CGuiPanel::DELETE_ME || pPanel->m_nExitState != 0)
         {
             pPanel->m_bToBeDeleted = 0;
             pPanel->m_nExitState = 0;
@@ -1698,7 +1698,7 @@ void CGuiManager::HandleInputEvent(const CActionTrigger* pTrigger)
             }
             if (!m_lPanels[nPanel]->m_bToBeDeleted)
             {
-                if (m_lPanels[nPanel]->m_nExitState == CGuiPanel::EXITSTATE_DELETE)
+                if (m_lPanels[nPanel]->m_nExitState == CGuiPanel::DELETE_ME)
                 {
                     CGuiPanel* pPanel = m_lPanels[nPanel];
                     RemovePanel(m_lPanels[nPanel]);
@@ -2283,7 +2283,7 @@ void CGuiManager::Draw(float fElapsed)
             nPanel = m_lPanels.num - 1;
         }
         CGuiPanel* pPanel = m_lPanels[nPanel];
-        if (pPanel->m_nExitState == CGuiPanel::EXITSTATE_DELETE)
+        if (pPanel->m_nExitState == CGuiPanel::DELETE_ME)
         {
             RemovePanel(pPanel);
             delete pPanel;
@@ -2537,7 +2537,11 @@ void CGuiMouseInfo::HideMouseCursor()
 
 CGuiObject* CGuiMouseInfo::g_pMouseCapture;
 
-const unsigned char CGuiPanel::m_nDefaultExitState = CGuiPanel::EXITSTATE_DELETE;
+const unsigned char CGuiPanel::LEAVE_ME_ALONE = 0;
+const unsigned char CGuiPanel::REMOVE_ME = 1;
+const unsigned char CGuiPanel::DELETE_ME = 2;
+const unsigned char CGuiManager::MARGIN_NTSC_VERTICAL = 36;
+const unsigned char CGuiManager::MARGIN_NTSC_HORIZONTAL = 48;
 
 CExoString CGuiManager::FULLSCREEN_BGS[GUI_FULLSCREEN_BG_COUNT] =
 {

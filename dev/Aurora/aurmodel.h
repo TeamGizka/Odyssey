@@ -239,6 +239,9 @@ public:
 class Model : public MaxTree
 {
 public:
+    static const char SCALABLE_MODEL;
+    static const char NON_SCALABLE_MODEL;
+
     Model(char* sName);
     ~Model();
     void InternalParseField(char* szField);

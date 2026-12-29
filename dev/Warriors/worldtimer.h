@@ -34,14 +34,23 @@ public:
     static const unsigned long MIN_SECOND;
     static const unsigned long DEFAULT_SECOND;
     static const unsigned long MAX_SECOND;
+    static const unsigned long MIN_MILLISECOND;
+    static const unsigned long DEFAULT_MILLISECOND;
+    static const unsigned long MAX_MILLISECOND;
+    static const unsigned long DAWNSTART;
+    static const unsigned long DAWNEND;
+    static const unsigned long DUSKSTART;
+    static const unsigned long DUSKEND;
     static const unsigned long MONTHS_IN_YEAR;
     static const unsigned long DAYS_IN_MONTH;
     static const unsigned long DAYS_IN_YEAR;
+    static const unsigned long HOURS_IN_DAY;
     static const unsigned long SECONDS_IN_MINUTE;
     static const unsigned long SECONDS_IN_HOUR;
-    static const unsigned long MILLISECONDS_PER_SECOND;
+    static const unsigned long MILLISECONDS_IN_SECOND;
     static const unsigned long MILLISECONDS_IN_MINUTE;
     static const unsigned long MICROSECONDS_IN_MILLISECOND;
+    static const unsigned long WORLD_TIME_INVALID;
 
     void SetSnapshotTime(float fScale);
     unsigned __int64 GetSnapshotTime();

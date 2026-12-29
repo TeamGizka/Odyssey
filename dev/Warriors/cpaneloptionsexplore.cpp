@@ -19,6 +19,13 @@ static const unsigned long s_anControlSchemes[] =
     CONTROL_SCHEME_ALTERNATE,
 };
 
+// What the panel says about each of them.
+static const unsigned long s_anControlSchemeDescriptions[] =
+{
+    181,
+    183,
+};
+
 // PC 0x00579380
 CPanelOptionsController::~CPanelOptionsController()
 {
@@ -313,11 +320,11 @@ void CPanelOptionsController::OnControlSchemeSelect(CGuiControl* pControl, long 
         switch (((CGuiLabel*)pControl)->m_cText.m_cParams.m_nStrRef)
         {
         case CONTROL_SCHEME_DEFAULT:
-            nDescription = 181;
+            nDescription = s_anControlSchemeDescriptions[0];
             SetupDefaultControls();
             break;
         case CONTROL_SCHEME_ALTERNATE:
-            nDescription = 183;
+            nDescription = s_anControlSchemeDescriptions[1];
             SetupAlternateControls();
             break;
         case CONTROL_SCHEME_CUSTOM:

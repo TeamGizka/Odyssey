@@ -93,9 +93,9 @@ public:
         INPUT_DEVICE_GAMEPAD = 1
     };
 
-    static const unsigned char GENDER_MALE;
-    static const unsigned char GENDER_FEMALE;
-    static const unsigned int STRING_ID_MASK;
+    static const unsigned char GENDER_MALE = 0;
+    static const unsigned char GENDER_FEMALE = 1;
+    static const unsigned int STRING_ID_MASK = 0x00FFFFFF;
     static const int CUSTOMTOKEN_RESERVED_END;
     static int STRREF_ON;
 

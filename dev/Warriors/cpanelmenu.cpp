@@ -814,10 +814,10 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
                     m_bDiskSpaceChecked = TRUE;
                     return;
                 }
-                else if (!m_bDiskSpaceChecked && nFiles + CPanelLoad::MAX_SAVE_GAMES + 1 > MENU_MAX_SAVE_FILES)
+                else if (!m_bDiskSpaceChecked && nFiles + CPanelSave::MAXAUTOSAVESLOTS + 1 > MENU_MAX_SAVE_FILES)
                 {
                     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                    g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nFiles + CPanelLoad::MAX_SAVE_GAMES + 1 - MENU_MAX_SAVE_FILES));
+                    g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nFiles + CPanelSave::MAXAUTOSAVESLOTS + 1 - MENU_MAX_SAVE_FILES));
                     CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
                     pConfirmation->SetTextLabel(104773);
                     pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnDiskFullConfirm);

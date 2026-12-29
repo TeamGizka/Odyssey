@@ -41,8 +41,6 @@ int aabbhitcheckcpu = 1;
 int exportmembers = 1;
 float characterfadenear = 16.0f;
 float characterfadefar = 24.0f;
-extern const int rendercollisionvolumes = 0;
-extern const int enableselectors = 1;
 
 static MdlNodeAABB* aabb_mesh;
 static CHitInfo* aabb_hitinfo;
@@ -52,6 +50,8 @@ Vector g_HitCheckBoxExpansion;
 const char MaxTree::MAXTREE_BASE_ID = 1;
 const char MaxTree::MAXTREE_MODEL_ID = 2;
 const char MaxTree::MAXTREE_ANIMATION_ID = 5;
+const char Model::SCALABLE_MODEL = 1;
+const char Model::NON_SCALABLE_MODEL = 0;
 
 const int MdlNode::MDLNODE_BASE_ID = 0x00001;
 const int MdlNode::MDLNODE_LIGHT_ID = 0x00003;
@@ -85,6 +85,10 @@ bool MdlNode::IsMdlNodeAABB()
 const int MdlNode::MDLNODE_DANGLYBONE_ID = 0x20001;
 const int MdlNode::MDLNODE_ANIM_ID = 0x40001;
 const float MdlNodeCloth::cm_fBBoxOverflow = 0.2f;
+const float HITCHECK_FADED_ALPHA = 0.25f;
+extern const int rendercollisionvolumes = 0;
+const float LOOSE_BOX_MIN_SIZE_SQUARED = 0.04f;
+extern const int enableselectors = 1;
 
 #pragma inline_recursion(on)
 #pragma inline_depth(10)
@@ -2580,7 +2584,7 @@ CAurObject* Gob::HitCheckPart(CAurPart* pPart, Vector vStart, Vector vEnd, Vecto
     {
         return 0;
     }
-    if ((pInfo->m_bIgnoreFaded && m_fAlpha <= 0.25f))
+    if ((pInfo->m_bIgnoreFaded && m_fAlpha <= HITCHECK_FADED_ALPHA))
     {
         return 0;
     }
@@ -2630,7 +2634,7 @@ CAurObject* Gob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pI
     {
         return 0;
     }
-    if ((pInfo->m_bIgnoreFaded && m_fAlpha <= 0.25f))
+    if ((pInfo->m_bIgnoreFaded && m_fAlpha <= HITCHECK_FADED_ALPHA))
     {
         return 0;
     }
@@ -3680,7 +3684,7 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
                         float fZ = vPartMaximum.m_fZ - vPartMinimum.m_fZ;
                         Vector vSize(fX, fY, fZ);
                         float fSizeSquared = vSize.m_fX * vSize.m_fX + vSize.m_fZ * vSize.m_fZ + vSize.m_fY * vSize.m_fY;
-                        if (fSizeSquared > 0.04f)
+                        if (fSizeSquared > LOOSE_BOX_MIN_SIZE_SQUARED)
                         {
                             GetRotatedAABB(matrix, vPartMinimum, vPartMaximum, vLocalMinimum, vLocalMaximum);
                         }
