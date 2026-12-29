@@ -333,25 +333,25 @@ float g_fLJoystickScale = 1.0f;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+void CPlayerControl::Initialize()
+{
+    m_pPlayer = NULL;
+    m_pCamera = NULL;
+    m_bEnabled = FALSE;
+}
+
+CPlayerControl::CPlayerControl(CCreature* pPlayer, CAurCamera* pCamera)
+{
+    m_bEnabled = FALSE;
+    m_pPlayer = pPlayer;
+    m_pCamera = pCamera;
+}
+
+void CPlayerControl::SetCamera(CAurCamera* pCamera)
+{
+    m_pCamera = pCamera;
+}
 
 // PC 0x006767D0
 void CPlayerControl::SetEnabled(int bEnabled)
@@ -982,8 +982,23 @@ void CPlayerControlCamRelative::SetMaxSpeed(float fMaxSpeed)
     }
 }
 
+void CPlayerControlCamRelative::SetAcceleration(float fAcceleration)
+{
+    if (GetPlayer())
+    {
+        GetPlayer()->m_pAppearance->m_fRunAcceleration = fAcceleration;
+    }
+}
+
+void CPlayerControlCamRelative::ResestInput()
+{
+    m_fLeftRight = 0;
+    m_fUpDown = 0;
+    m_fReserved28 = 0.0f;
+    m_fReserved32 = 0.0f;
+}
+
 float CPlayerControlCamRelative::GetMaxAcceleration()
 {
     return GetPlayer() ? GetPlayer()->m_pAppearance->m_fRunAcceleration : DEFAULT_MAX_ACCELERATION;
 }
-

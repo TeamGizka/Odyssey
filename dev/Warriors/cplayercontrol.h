@@ -46,8 +46,8 @@ public:
     virtual int Control(float fTime) = 0;
     virtual void SetMaxSpeed(float fMaxSpeed) {}
     void SetEnabled(BOOL bEnabled);
-    int Initialize();
-    int SetCamera(CAurCamera* pCamera);
+    void Initialize();
+    void SetCamera(CAurCamera* pCamera);
 
     CCreature* m_pPlayer;                   // +4
     CAurCamera* m_pCamera;                  // +8
