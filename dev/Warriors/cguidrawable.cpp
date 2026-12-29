@@ -1826,680 +1826,680 @@ int CGuiScene::m_nActiveLayoutRefCount[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+CGuiIndicatorParams::CGuiIndicatorParams(const CResRef& cCorner, const CResRef& cEdge,
+                                         const CResRef& cTerminator, int nStart,
+                                         BOOL bStartTerminator, int nEnd,
+                                         BOOL bEndTerminator, float fAlpha)
+{
+    m_cCornerImage = cCorner;
+    m_cEdgeImage = cEdge;
+    m_cTerminatorImage = cTerminator;
+    m_nStart = nStart;
+    m_bStartTerminator = bStartTerminator;
+    m_nEnd = nEnd;
+    m_bEndTerminator = bEndTerminator;
+    m_fAlpha = fAlpha;
+    m_pIndicator = NULL;
+}
+
+CGuiIndicatorParams::CGuiIndicatorParams(const CGuiIndicatorParams& cParams)
+{
+    m_cCornerImage = cParams.m_cCornerImage;
+    m_cEdgeImage = cParams.m_cEdgeImage;
+    m_cTerminatorImage = cParams.m_cTerminatorImage;
+    m_nStart = cParams.m_nStart;
+    m_bStartTerminator = cParams.m_bStartTerminator;
+    m_nEnd = cParams.m_nEnd;
+    m_bEndTerminator = cParams.m_bEndTerminator;
+    m_fAlpha = cParams.m_fAlpha;
+    m_pIndicator = NULL;
+}
+
+CGuiIndicatorParams& CGuiIndicatorParams::operator=(const CGuiIndicatorParams& cParams)
+{
+    m_cCornerImage = cParams.m_cCornerImage;
+    m_cEdgeImage = cParams.m_cEdgeImage;
+    m_cTerminatorImage = cParams.m_cTerminatorImage;
+    m_nStart = cParams.m_nStart;
+    m_bStartTerminator = cParams.m_bStartTerminator;
+    m_nEnd = cParams.m_nEnd;
+    m_bEndTerminator = cParams.m_bEndTerminator;
+    m_fAlpha = cParams.m_fAlpha;
+    SetIndicator(m_pIndicator);
+    return *this;
+}
+
+void CGuiIndicatorParams::SetIndicator(CGuiIndicator* pIndicator)
+{
+    m_pIndicator = pIndicator;
+    if (m_pIndicator != NULL)
+    {
+        SetCornerImage(m_cCornerImage, 1);
+        SetEdgeImage(m_cEdgeImage, 1);
+        SetTerminatorImage(m_cTerminatorImage, 1);
+    }
+}
+
+void CGuiIndicatorParams::SetCornerImage(const CResRef& cImage, BOOL bForceReload)
+{
+    if (cImage != m_cCornerImage || bForceReload)
+    {
+        m_cCornerImage = cImage;
+        if (m_pIndicator != NULL)
+        {
+            if (m_pIndicator->m_pCornerImage != NULL)
+            {
+                delete m_pIndicator->m_pCornerImage;
+                m_pIndicator->m_pCornerImage = NULL;
+            }
+            if (m_cCornerImage.IsValid())
+            {
+                char szImage[17];
+
+                m_cCornerImage.CopyToString(szImage);
+                m_pIndicator->m_pCornerImage = NewCAurGUIImage(szImage);
+            }
+        }
+    }
+}
+
+void CGuiIndicatorParams::SetEdgeImage(const CResRef& cImage, BOOL bForceReload)
+{
+    if (cImage != m_cEdgeImage || bForceReload)
+    {
+        m_cEdgeImage = cImage;
+        if (m_pIndicator != NULL)
+        {
+            if (m_pIndicator->m_pEdgeImage != NULL)
+            {
+                delete m_pIndicator->m_pEdgeImage;
+                m_pIndicator->m_pEdgeImage = NULL;
+            }
+            if (m_cEdgeImage.IsValid())
+            {
+                char szImage[17];
+
+                m_cEdgeImage.CopyToString(szImage);
+                m_pIndicator->m_pEdgeImage = NewCAurGUIImage(szImage);
+            }
+        }
+    }
+}
+
+void CGuiIndicatorParams::SetTerminatorImage(const CResRef& cImage, BOOL bForceReload)
+{
+    if (cImage != m_cTerminatorImage || bForceReload)
+    {
+        m_cTerminatorImage = cImage;
+        if (m_pIndicator != NULL)
+        {
+            if (m_pIndicator->m_pTerminatorImage != NULL)
+            {
+                delete m_pIndicator->m_pTerminatorImage;
+                m_pIndicator->m_pTerminatorImage = NULL;
+            }
+            if (m_cTerminatorImage.IsValid())
+            {
+                char szImage[17];
+
+                m_cTerminatorImage.CopyToString(szImage);
+                m_pIndicator->m_pTerminatorImage = NewCAurGUIImage(szImage);
+            }
+        }
+    }
+}
+
+CGuiIndicator::CGuiIndicator()
+    : m_cParams(CResRef(), CResRef(), CResRef(), GUI_INDICATOR_TOP_LEFT, TRUE,
+                GUI_INDICATOR_TOP_LEFT, TRUE, 1.0f)
+{
+    m_pCornerImage = NULL;
+    m_pEdgeImage = NULL;
+    m_pTerminatorImage = NULL;
+    m_cParams.SetIndicator(this);
+}
+
+CGuiIndicator::~CGuiIndicator()
+{
+    if (m_pCornerImage != NULL)
+    {
+        delete m_pCornerImage;
+        m_pCornerImage = NULL;
+    }
+    if (m_pEdgeImage != NULL)
+    {
+        delete m_pEdgeImage;
+        m_pEdgeImage = NULL;
+    }
+    if (m_pTerminatorImage != NULL)
+    {
+        delete m_pTerminatorImage;
+        m_pTerminatorImage = NULL;
+    }
+}
+
+void CGuiIndicator::Initialize(const CGuiExtent& cExtent,
+                               const CGuiIndicatorParams& cParams)
+{
+    m_cExtent = cExtent;
+    m_cParams = cParams;
+}
+
+CGuiIndicator& CGuiIndicator::operator=(CGuiIndicator& cIndicator)
+{
+    m_cParams = cIndicator.m_cParams;
+    return *this;
+}
+
+void CGuiIndicator::SetExtent(const CGuiExtent& cExtent)
+{
+    m_cExtent = cExtent;
+}
+
+void CGuiIndicator::Draw(float fElapsed)
+{
+    m_cEventScheduler.Update(this, fElapsed);
+    if (m_cExtent.m_nWidth == 0 || m_cExtent.m_nHeight == 0 || m_pCornerImage == NULL || m_pEdgeImage == NULL)
+    {
+        return;
+    }
+    if (m_pEdgeImage->GetImageHeight() != m_pEdgeImage->GetImageWidth() ||
+        m_pCornerImage->GetImageHeight() != m_pCornerImage->GetImageWidth() ||
+        m_pCornerImage->GetImageWidth() != m_pEdgeImage->GetImageWidth())
+    {
+        EXOWARNING(FALSE, "CGuiIndicator::Draw - things need to be square");
+        return;
+    }
+    if (m_pTerminatorImage != NULL &&
+        (m_pTerminatorImage->GetImageHeight() != m_pTerminatorImage->GetImageWidth() ||
+         m_pTerminatorImage->GetImageWidth() != m_pCornerImage->GetImageWidth()) &&
+        (m_cParams.m_bStartTerminator || m_cParams.m_bEndTerminator))
+    {
+
+        EXOWARNING(FALSE, "CGuiIndicator::Draw - things need to be square");
+        return;
+    }
+
+    int nStart = m_cParams.m_nStart;
+    int nEnd = m_cParams.m_nEnd;
+    if (nStart == nEnd)
+    {
+        // no direction to draw in
+
+        EXOWARNING(FALSE, "CGuiIndicator::Draw - This is stupid and I'm not drawing it");
+    }
+    else if ((nStart ^ nEnd) & GUI_INDICATOR_BOTTOM)
+    {
+        if ((nStart ^ nEnd) & GUI_INDICATOR_RIGHT)
+        {
+            DrawJointedLine();
+        }
+        else
+        {
+            DrawStraightVertLine();
+        }
+    }
+    else
+    {
+        DrawStraightHorzLine();
+    }
+    CAurGUIImage::FlushBuffer(CAurGUIImage::cm_fAlpha);
+}
+
+void CGuiIndicator::DrawStraightHorzLine()
+{
+    int nFree = m_cExtent.m_nWidth;
+    int nLength = m_pEdgeImage->GetImageWidth();
+    int nThickness = m_pEdgeImage->GetImageHeight();
+    BOOL bLeft = FALSE;
+    BOOL bRight = FALSE;
+    if (m_cParams.m_nStart & GUI_INDICATOR_RIGHT)
+    {
+        if (m_pTerminatorImage != NULL)
+        {
+            bRight = m_cParams.m_bStartTerminator;
+            bLeft = m_cParams.m_bEndTerminator;
+        }
+    }
+    else if (m_pTerminatorImage != NULL)
+    {
+        bLeft = m_cParams.m_bStartTerminator;
+        bRight = m_cParams.m_bEndTerminator;
+    }
+    float fAlpha = m_cParams.m_fAlpha;
+    int nLine = m_cExtent.m_nTop;
+    if ((m_cParams.m_nStart & GUI_INDICATOR_BOTTOM) && m_cExtent.m_nTop + m_cExtent.m_nHeight - nThickness >= nLine)
+    {
+        nLine = m_cExtent.m_nTop + m_cExtent.m_nHeight - nThickness;
+    }
+    if (nThickness > m_cExtent.m_nHeight)
+    {
+        nThickness = m_cExtent.m_nHeight;
+    }
+
+    nFree -= (bLeft ? nLength : 0) + (bRight ? nLength : 0);
+    int nTiles = 0;
+    if (nFree > 0)
+    {
+        nTiles = nFree / nLength;
+        if (nTiles == 0 && nFree >= nLength / 2)
+        {
+            nTiles = 1;
+        }
+    }
+    int nHalf = m_cExtent.m_nWidth / 2;
+    AurGUIDrawData cData;
+    cData.SetColor(CGuiDrawable::NO_COLOURING, fAlpha);
+    if (nTiles != 0)
+    {
+        int nRest = nFree - nLength * nTiles;
+        int nExtra = nRest / nTiles;
+        nRest -= nTiles * nExtra;
+        if (bLeft)
+        {
+            cData.SetExtent(m_cExtent.m_nLeft, nLine, nLength, nThickness);
+            cData.SetTransforms(0, 270.0f, false);
+            m_pTerminatorImage->Draw(cData);
+        }
+        if (bRight)
+        {
+            cData.SetExtent(m_cExtent.m_nWidth + m_cExtent.m_nLeft - nLength, nLine, nLength, nThickness);
+            cData.SetTransforms(0, 90.0f, false);
+            m_pTerminatorImage->Draw(cData);
+        }
+        int nPosition = m_cExtent.m_nLeft + (bLeft ? nLength : 0);
+        cData.SetTransforms(0, 0.0f, false);
+        cData.m_bBuffered = true;
+        for (int nTile = 0; nTile < nTiles; nTile++)
+        {
+            int nTileLength = nLength + nExtra;
+            if (nRest != 0)
+            {
+                nTileLength++;
+                nRest--;
+            }
+            cData.SetExtent(nPosition, nLine, nTileLength, nThickness);
+            m_pEdgeImage->Draw(cData);
+            nPosition += nTileLength;
+        }
+    }
+    else
+    {
+        if (bLeft)
+        {
+            cData.SetExtent(m_cExtent.m_nLeft, nLine, nHalf, nThickness);
+            cData.SetTransforms(0, 270.0f, false);
+            m_pTerminatorImage->Draw(cData);
+        }
+        if (bRight)
+        {
+            cData.SetExtent(nHalf, nLine, nHalf + (m_cExtent.m_nWidth & 1), nThickness);
+            cData.SetTransforms(0, 0.0f, false);
+            m_pTerminatorImage->Draw(cData);
+        }
+    }
+}
+
+void CGuiIndicator::DrawStraightVertLine()
+{
+    int nFree = m_cExtent.m_nHeight;
+    int nThickness = m_pEdgeImage->GetImageWidth();
+    int nLength = m_pEdgeImage->GetImageHeight();
+    BOOL bTop = FALSE;
+    BOOL bBottom = FALSE;
+    if (m_cParams.m_nStart & GUI_INDICATOR_BOTTOM)
+    {
+        if (m_pTerminatorImage != NULL)
+        {
+            bBottom = m_cParams.m_bStartTerminator;
+            bTop = m_cParams.m_bEndTerminator;
+        }
+    }
+    else if (m_pTerminatorImage != NULL)
+    {
+        bTop = m_cParams.m_bStartTerminator;
+        bBottom = m_cParams.m_bEndTerminator;
+    }
+    float fAlpha = m_cParams.m_fAlpha;
+    int nLine = m_cExtent.m_nLeft;
+    if ((m_cParams.m_nStart & GUI_INDICATOR_RIGHT) && m_cExtent.m_nLeft + m_cExtent.m_nWidth - nThickness >= nLine)
+    {
+        nLine = m_cExtent.m_nLeft + m_cExtent.m_nWidth - nThickness;
+    }
+    if (nThickness > m_cExtent.m_nWidth)
+    {
+        nThickness = m_cExtent.m_nWidth;
+    }
+
+    nFree -= (bTop ? nLength : 0) + (bBottom ? nLength : 0);
+    int nTiles = 0;
+    if (nFree > 0)
+    {
+        nTiles = nFree / nLength;
+        if (nTiles == 0 && nFree >= nLength / 2)
+        {
+            nTiles = 1;
+        }
+    }
+    int nHalf = m_cExtent.m_nHeight / 2;
+    AurGUIDrawData cData;
+    cData.SetColor(CGuiDrawable::NO_COLOURING, fAlpha);
+    if (nTiles != 0)
+    {
+        int nRest = nFree - nLength * nTiles;
+        int nExtra = nRest / nTiles;
+        nRest -= nTiles * nExtra;
+        if (bTop)
+        {
+            cData.SetExtent(nLine, m_cExtent.m_nTop, nThickness, nLength);
+            cData.SetTransforms(0, 180.0f, false);
+            m_pTerminatorImage->Draw(cData);
+        }
+        if (bBottom)
+        {
+            cData.SetExtent(nLine, m_cExtent.m_nHeight + m_cExtent.m_nTop - nLength, nThickness, nLength);
+            cData.SetTransforms(0, 0.0f, false);
+            m_pTerminatorImage->Draw(cData);
+        }
+        int nPosition = m_cExtent.m_nTop + (bTop ? nLength : 0);
+        cData.m_bBuffered = true;
+        cData.SetTransforms(0, 270.0f, false);
+        for (int nTile = 0; nTile < nTiles; nTile++)
+        {
+            int nTileLength = nLength + nExtra;
+            if (nRest != 0)
+            {
+                nTileLength++;
+                nRest--;
+            }
+            cData.SetExtent(nLine, nPosition, nThickness, nTileLength);
+            m_pEdgeImage->Draw(cData);
+            nPosition += nTileLength;
+        }
+    }
+    else
+    {
+        if (bTop)
+        {
+            cData.SetExtent(nLine, m_cExtent.m_nTop, nThickness, nHalf);
+            cData.SetTransforms(0, 180.0f, false);
+            m_pTerminatorImage->Draw(cData);
+        }
+        if (bBottom)
+        {
+            cData.SetExtent(nLine, nHalf, nThickness, nHalf + (m_cExtent.m_nHeight & 1));
+            cData.SetTransforms(0, 0.0f, false);
+            m_pTerminatorImage->Draw(cData);
+        }
+    }
+}
+
+void CGuiIndicator::DrawJointedLine()
+{
+    BOOL bStart = m_pTerminatorImage != NULL && m_cParams.m_bStartTerminator;
+    BOOL bEnd = m_pTerminatorImage != NULL && m_cParams.m_bEndTerminator;
+    float fAlpha = m_cParams.m_fAlpha;
+    int nStart = m_cParams.m_nStart;
+    int nEdgeWidth = m_pEdgeImage->GetImageWidth();
+    int nEdgeHeight = m_pEdgeImage->GetImageHeight();
+    int nWidth = m_cExtent.m_nWidth;
+    int nHeight = m_cExtent.m_nHeight;
+
+    // the line leaves the start sideways and comes to the end upright
+    BOOL bColumns = FALSE;
+    int nColumns = 0;
+    int nExtraWidth = 0;
+    int nRestWidth = nWidth - nEdgeWidth - (bStart ? nEdgeWidth : 0);
+    if (nRestWidth > 0)
+    {
+        nColumns = nRestWidth / nEdgeWidth;
+        if (nColumns == 0 && nRestWidth >= nEdgeWidth / 2)
+        {
+            nColumns = 1;
+        }
+        nRestWidth = nRestWidth - nEdgeWidth * nColumns;
+        if (nColumns != 0)
+        {
+            nExtraWidth = nRestWidth / nColumns;
+            bColumns = TRUE;
+        }
+    }
+    BOOL bRows = FALSE;
+    int nRows = 0;
+    int nExtraHeight = 0;
+    int nRestHeight = nHeight - nEdgeHeight - (bEnd ? nEdgeHeight : 0);
+    if (nRestHeight > 0)
+    {
+        nRows = nRestHeight / nEdgeHeight;
+        if (nRows == 0 && nRestHeight >= nEdgeHeight / 2)
+        {
+            nRows = 1;
+        }
+        nRestHeight = nRestHeight - nEdgeHeight * nRows;
+        if (nRows != 0)
+        {
+            nExtraHeight = nRestHeight / nRows;
+            bRows = TRUE;
+        }
+    }
+
+    CGuiExtent cCorner;
+    CGuiExtent cStart;
+    CGuiExtent cEnd;
+    int nColumnX = 0;
+    int nRowY = 0;
+    float fCornerRotation = 0.0f;
+    float fColumnRotation = 0.0f;
+    float fRowRotation = 0.0f;
+    switch (nStart)
+    {
+    case GUI_INDICATOR_TOP_LEFT:
+        cStart.m_nLeft = m_cExtent.m_nLeft;
+        cCorner.m_nLeft = m_cExtent.m_nLeft;
+        cCorner.m_nWidth = nWidth;
+        if (bColumns)
+        {
+            cCorner.m_nLeft = m_cExtent.m_nLeft + nWidth - nEdgeWidth;
+            cCorner.m_nWidth = nEdgeWidth;
+            cStart.m_nWidth = nEdgeWidth;
+        }
+        else if (bStart)
+        {
+            cStart.m_nWidth = nWidth / 2;
+            cCorner.m_nWidth = nWidth - nWidth / 2;
+            cCorner.m_nLeft = m_cExtent.m_nLeft + cStart.m_nWidth;
+        }
+        cCorner.m_nTop = m_cExtent.m_nTop;
+        cCorner.m_nHeight = nHeight;
+        if (bRows)
+        {
+            cEnd.m_nTop = m_cExtent.m_nTop + nHeight - nEdgeHeight;
+            cCorner.m_nHeight = nEdgeHeight;
+            cEnd.m_nHeight = nEdgeHeight;
+        }
+        else if (bEnd)
+        {
+            cEnd.m_nHeight = nHeight / 2;
+            cCorner.m_nHeight = nHeight - nHeight / 2;
+            cEnd.m_nTop = m_cExtent.m_nTop + cCorner.m_nHeight;
+        }
+        cStart.m_nTop = m_cExtent.m_nTop;
+        cStart.m_nHeight = cCorner.m_nHeight;
+        cEnd.m_nLeft = cCorner.m_nLeft;
+        cEnd.m_nWidth = cCorner.m_nWidth;
+        nColumnX = cStart.m_nLeft + (bStart ? nEdgeWidth : 0);
+        nRowY = m_cExtent.m_nTop + nEdgeHeight;
+        fCornerRotation = 270.0f;
+        fRowRotation = 270.0f;
+        break;
+    case GUI_INDICATOR_BOTTOM_LEFT:
+        cStart.m_nLeft = m_cExtent.m_nLeft;
+        cCorner.m_nWidth = nWidth;
+        if (bColumns)
+        {
+            cCorner.m_nLeft = m_cExtent.m_nLeft + nWidth - nEdgeWidth;
+            cCorner.m_nWidth = nEdgeWidth;
+            cStart.m_nWidth = nEdgeWidth;
+        }
+        else if (bStart)
+        {
+            cStart.m_nWidth = nWidth / 2;
+            cCorner.m_nWidth = nWidth - nWidth / 2;
+            cCorner.m_nLeft = m_cExtent.m_nLeft + cStart.m_nWidth;
+        }
+        cEnd.m_nTop = m_cExtent.m_nTop;
+        cCorner.m_nTop = m_cExtent.m_nTop;
+        cCorner.m_nHeight = nHeight;
+        if (bRows)
+        {
+            cCorner.m_nTop = m_cExtent.m_nTop + nHeight - nEdgeHeight;
+            cCorner.m_nHeight = nEdgeHeight;
+            cEnd.m_nHeight = nEdgeHeight;
+        }
+        else if (bEnd)
+        {
+            cEnd.m_nHeight = nHeight / 2;
+            cCorner.m_nHeight = nHeight - nHeight / 2;
+            cCorner.m_nTop = m_cExtent.m_nTop + cEnd.m_nHeight;
+        }
+        cStart.m_nTop = cCorner.m_nTop;
+        cStart.m_nHeight = cCorner.m_nHeight;
+        cEnd.m_nLeft = cCorner.m_nLeft;
+        cEnd.m_nWidth = cCorner.m_nWidth;
+        nColumnX = cStart.m_nLeft + (bStart ? nEdgeWidth : 0);
+        nRowY = m_cExtent.m_nTop + (bEnd ? nEdgeHeight : 0);
+        fCornerRotation = 180.0f;
+        fColumnRotation = 180.0f;
+        fRowRotation = 270.0f;
+        break;
+    case GUI_INDICATOR_TOP_RIGHT:
+        cCorner.m_nLeft = m_cExtent.m_nLeft;
+        cCorner.m_nWidth = nWidth;
+        if (bColumns)
+        {
+            cStart.m_nLeft = m_cExtent.m_nLeft + nWidth - nEdgeWidth;
+            cCorner.m_nWidth = nEdgeWidth;
+            cStart.m_nWidth = nEdgeWidth;
+        }
+        else if (bStart)
+        {
+            cStart.m_nWidth = nWidth / 2;
+            cCorner.m_nWidth = nWidth - nWidth / 2;
+            cStart.m_nLeft = m_cExtent.m_nLeft + cCorner.m_nWidth;
+        }
+        cCorner.m_nTop = m_cExtent.m_nTop;
+        cCorner.m_nHeight = nHeight;
+        if (bRows)
+        {
+            cEnd.m_nTop = m_cExtent.m_nTop + nHeight - nEdgeHeight;
+            cCorner.m_nHeight = nEdgeHeight;
+            cStart.m_nHeight = nEdgeHeight;
+        }
+        else if (bEnd)
+        {
+            cCorner.m_nHeight = nHeight - nHeight / 2;
+            cEnd.m_nTop = m_cExtent.m_nTop + cCorner.m_nHeight;
+        }
+        cStart.m_nTop = m_cExtent.m_nTop;
+        cEnd.m_nLeft = cCorner.m_nLeft;
+        cEnd.m_nWidth = cCorner.m_nWidth;
+        cEnd.m_nHeight = cCorner.m_nHeight;
+        nColumnX = cCorner.m_nLeft + nEdgeWidth;
+        nRowY = m_cExtent.m_nTop + nEdgeHeight;
+        fRowRotation = 90.0f;
+        break;
+    case GUI_INDICATOR_BOTTOM_RIGHT:
+        cCorner.m_nLeft = m_cExtent.m_nLeft;
+        cCorner.m_nWidth = nWidth;
+        if (bColumns)
+        {
+            cEnd.m_nLeft = m_cExtent.m_nLeft + nWidth - nEdgeWidth;
+            cCorner.m_nWidth = nEdgeWidth;
+            cEnd.m_nWidth = nEdgeWidth;
+        }
+        else if (bEnd)
+        {
+            cEnd.m_nWidth = nWidth / 2;
+            cCorner.m_nWidth = nWidth - nWidth / 2;
+            cEnd.m_nLeft = m_cExtent.m_nLeft + cCorner.m_nWidth;
+        }
+        cStart.m_nTop = m_cExtent.m_nTop;
+        cCorner.m_nTop = m_cExtent.m_nTop;
+        cCorner.m_nHeight = nHeight;
+        if (bRows)
+        {
+            cCorner.m_nTop = m_cExtent.m_nTop + nHeight - nEdgeHeight;
+            cCorner.m_nHeight = nEdgeHeight;
+            cStart.m_nHeight = nEdgeHeight;
+        }
+        else if (bStart)
+        {
+            cStart.m_nHeight = nHeight / 2;
+            cCorner.m_nHeight = nHeight - nHeight / 2;
+            cCorner.m_nTop = m_cExtent.m_nTop + cStart.m_nHeight;
+        }
+        cStart.m_nLeft = cCorner.m_nLeft;
+        cStart.m_nWidth = cCorner.m_nWidth;
+        cEnd.m_nTop = cCorner.m_nTop;
+        cEnd.m_nHeight = cCorner.m_nHeight;
+        nColumnX = cCorner.m_nLeft + nEdgeWidth;
+        nRowY = m_cExtent.m_nTop + (bStart ? nEdgeHeight : 0);
+        fCornerRotation = 90.0f;
+        fColumnRotation = 180.0f;
+        fRowRotation = 90.0f;
+        break;
+    }
+
+    AurGUIDrawData cData;
+    cData.SetTransforms(0, 0.0f, false);
+    cData.SetColor(CGuiDrawable::NO_COLOURING, fAlpha);
+    cData.m_bBuffered = true;
+    cData.m_fRotation = fColumnRotation;
+    nRestWidth -= nColumns * nExtraWidth;
+    for (; nColumns > 0; nColumns--)
+    {
+        int nTileWidth = nEdgeWidth + nExtraWidth;
+        if (nRestWidth != 0)
+        {
+            nTileWidth++;
+            nRestWidth--;
+        }
+        cData.SetExtent(nColumnX, cCorner.m_nTop, nTileWidth, cCorner.m_nHeight);
+        m_pEdgeImage->Draw(cData);
+        nColumnX += nTileWidth;
+    }
+    cData.m_fRotation = fRowRotation;
+    nRestHeight -= nRows * nExtraHeight;
+    for (; nRows > 0; nRows--)
+    {
+        int nTileHeight = nEdgeHeight + nExtraHeight;
+        if (nRestHeight != 0)
+        {
+            nTileHeight++;
+            nRestHeight--;
+        }
+        cData.SetExtent(cCorner.m_nLeft, nRowY, cCorner.m_nWidth, nTileHeight);
+        m_pEdgeImage->Draw(cData);
+        nRowY += nTileHeight;
+    }
+    cData.SetExtent(cCorner.m_nLeft, cCorner.m_nTop, cCorner.m_nWidth, cCorner.m_nHeight);
+    cData.m_fRotation = fCornerRotation;
+    m_pCornerImage->Draw(cData);
+    if (bStart)
+    {
+        cData.SetExtent(cStart.m_nLeft, cStart.m_nTop, cStart.m_nWidth, cStart.m_nHeight);
+        cData.m_fRotation = fRowRotation;
+        m_pTerminatorImage->Draw(cData);
+    }
+    if (bEnd)
+    {
+        cData.SetExtent(cEnd.m_nLeft, cEnd.m_nTop, cEnd.m_nWidth, cEnd.m_nHeight);
+        cData.m_fRotation = fColumnRotation;
+        m_pTerminatorImage->Draw(cData);
+    }
+}
+
 //
 //
 //

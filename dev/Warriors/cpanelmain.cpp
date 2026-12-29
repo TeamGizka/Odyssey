@@ -1049,6 +1049,79 @@ void CPanelPlayerDeath::OnEnter(CGuiControl* pControl, long nParam)
     }
 }
 
+CPanelCompass::CPanelCompass(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    StartLoadFromLayout("compass");
+    InitControl(m_lblOrientation, "LabelOrientation", TRUE);
+    StopLoadFromLayout();
+    SetActiveControl(&m_lblOrientation, FALSE);
+    m_lblOrientation.m_cText.m_cParams.SetText("");
+    m_lblOrientation.m_bEnabled = TRUE;
+}
+
+void CPanelCompass::SetCurrentOrientation(Vector& vDirection)
+{
+    float fAxisX;
+    float fAxisY;
+    float fQuarter;
+
+    if (vDirection.m_fX >= 0.0f)
+    {
+        if (vDirection.m_fY >= 0.0f)
+        {
+            fAxisX = 0.0f;
+            fAxisY = 1.0f;
+            fQuarter = 0.0f;
+        }
+        else
+        {
+            fAxisX = 1.0f;
+            fAxisY = 0.0f;
+            fQuarter = 90.0f;
+        }
+    }
+    else if (vDirection.m_fY >= 0.0f)
+    {
+        fAxisX = -1.0f;
+        fAxisY = 0.0f;
+        fQuarter = 270.0f;
+    }
+    else
+    {
+        fAxisX = 0.0f;
+        fAxisY = -1.0f;
+        fQuarter = 180.0f;
+    }
+    float fAngle = (float)acos(fAxisX * vDirection.m_fX + fAxisY * vDirection.m_fY);
+    m_sOrientation.Format("%.2f", fAngle * 180.0f / 3.14159f + fQuarter);
+    m_lblOrientation.m_cText.m_cParams.SetText(m_sOrientation);
+}
+
+void CPanelCompass::SetCurrentOrientation(float fOrientation)
+{
+    m_sOrientation.Format("%.2f", fOrientation);
+    m_lblOrientation.m_cText.m_cParams.SetText(m_sOrientation);
+}
+
+void CPanelCompass::Draw(float fElapsed)
+{
+    Update();
+    CGuiPanel::Draw(fElapsed);
+}
+
+void CPanelCompass::Update()
+{
+    static Quaternion qLast(1.0f, 0.0f, 0.0f, 0.0f);
+
+    Quaternion qCamera = g_pAppBase->m_pCampaign->GetCamera()->GetOrientation();
+    if (qCamera != qLast)
+    {
+        SetCurrentOrientation(Yaw(qCamera));
+        qLast = qCamera;
+    }
+}
+
 // PC 0x0055C8D0
 CPanelCurrentSelectedObject::CPanelCurrentSelectedObject(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -2727,79 +2800,6 @@ void CManagerWarriors::InputEventPassThrough(int nEvent, int nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

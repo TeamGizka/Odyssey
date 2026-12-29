@@ -20,6 +20,7 @@ class CGuiDrawable;
 class CGuiText;
 class CGuiImage;
 class CGuiBorder;
+class CGuiIndicator;
 class CGuiObject;
 class CGuiControl;
 class CResGFF;
@@ -399,6 +400,69 @@ public:
 
     CAurGUIStringInternal* m_pString;
     CGuiTextParams m_cParams;
+};
+
+#define GUI_INDICATOR_BOTTOM        1
+#define GUI_INDICATOR_RIGHT         2
+#define GUI_INDICATOR_TOP_LEFT      0
+#define GUI_INDICATOR_BOTTOM_LEFT   GUI_INDICATOR_BOTTOM
+#define GUI_INDICATOR_TOP_RIGHT     GUI_INDICATOR_RIGHT
+#define GUI_INDICATOR_BOTTOM_RIGHT  (GUI_INDICATOR_BOTTOM | GUI_INDICATOR_RIGHT)
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiIndicatorParams
+///////////////////////////////////////////////////////////////////////////////
+class CGuiIndicatorParams
+{
+public:
+    CGuiIndicatorParams(const CResRef& cCorner, const CResRef& cEdge, const CResRef& cTerminator, int nStart,
+                        BOOL bStartTerminator, int nEnd, BOOL bEndTerminator, float fAlpha);
+    CGuiIndicatorParams(const CGuiIndicatorParams& cParams);
+    CGuiIndicatorParams& operator=(const CGuiIndicatorParams& cParams);
+    void SetIndicator(CGuiIndicator* pIndicator);
+    void SetCornerImage(const CResRef& cImage, BOOL bForceReload);
+    void SetEdgeImage(const CResRef& cImage, BOOL bForceReload);
+    void SetTerminatorImage(const CResRef& cImage, BOOL bForceReload);
+
+    unsigned long m_bStartTerminator : 1;
+    unsigned long m_bEndTerminator : 1;
+    unsigned long m_bReserved2 : 1;         // never set or read
+    unsigned long m_nStart : 6;             // the corner of the extent the line starts at
+    unsigned long m_nEnd : 6;               // the corner it ends at
+    float m_fAlpha;
+    CResRef m_cCornerImage;
+    CResRef m_cEdgeImage;
+    CResRef m_cTerminatorImage;
+    CGuiIndicator* m_pIndicator;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiIndicator
+//
+//  A line from one corner of its extent to another, straight or with a joint.
+///////////////////////////////////////////////////////////////////////////////
+class CGuiIndicator : public CGuiDrawable
+{
+public:
+    CGuiIndicator();
+    virtual ~CGuiIndicator();
+    virtual void SetExtent(const CGuiExtent& cExtent);
+    virtual void Draw(float fElapsed);
+    virtual void Load(CResGFF* pGFF, CResStruct& cStruct,
+                      const CExoString& sName)
+    {
+    }
+
+    void Initialize(const CGuiExtent& cExtent, const CGuiIndicatorParams& cParams);
+    CGuiIndicator& operator=(CGuiIndicator& cIndicator);
+    void DrawStraightHorzLine();
+    void DrawStraightVertLine();
+    void DrawJointedLine();
+
+    CGuiIndicatorParams m_cParams;
+    CAurGUIImageInternal* m_pEdgeImage;
+    CAurGUIImageInternal* m_pCornerImage;
+    CAurGUIImageInternal* m_pTerminatorImage;
 };
 
 #define GUI_SCENE_MAX_ACTIVE_LAYOUTS 8
