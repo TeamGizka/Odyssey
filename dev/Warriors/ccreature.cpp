@@ -245,14 +245,16 @@ void AnimEventDoDeath(CAurObject* pObject, char* szEvent, void* pUserData, void*
 #define ANIMATION_RUN_COMBAT            6
 //
 #define CORPSE_DEACTIVATE_DELAY         3000
-const float CREATURE_DEBUG_TEXT_TIME = 3.0f;
-const float LOCK_ON_TURN_SPEED = 1000.0f;
+const float CCreature::CREATURE_MAX_PERSONAL_SPACE = 3.0f;
+const float CCreature::STOP_TO_FULL_WALK_MILLISECONDS = 1000.0f;
 const float PLAYER_WIND_FACTOR = 0.15f;
 const float IDLE_BLEND_TIME = 0.2f;
 const float IDLE_MINIMUM_TIME = 2.0f;
 const float MIN_CREATURE_ALPHA = 0.4f;
 const float CREATURE_PERSONAL_SPACE = 0.5f;
 const float PERCENT_FACTOR = 0.01f;
+extern const int infinitehealth = 0;
+extern const int infinitechi = 0;
 const float COMBAT_RUN_SPEED_FACTOR = 1.3f;
 unsigned __int64 s_nFocusCreatureTime = 0;
 
@@ -746,8 +748,6 @@ BOOL CCreature::GetStatus(unsigned short nStatus)
     return m_cStatusList.HasStatus(nStatus);
 }
 
-//
-//
 //
 //
 //
@@ -3759,7 +3759,7 @@ void CCreature::Update()
         {
             if (GetLockOnTarget() != (unsigned long)-1)
             {
-                if (!LookAt(GetLockOnTarget(), LOCK_ON_TURN_SPEED, FALSE))
+                if (!LookAt(GetLockOnTarget(), 1000.0f, FALSE))
                 {
                     SetLockOrientationToObject(GetLockOnTarget());
                 }
@@ -10074,7 +10074,7 @@ BOOL CCreature::StartStyleSwitch(unsigned long nStyle, int bInstant, int bForce)
 {
     if (AsCPlayerCreature())
     {
-        AurPostString("StartStyleSwitch", 10, 5, CREATURE_DEBUG_TEXT_TIME);
+        AurPostString("StartStyleSwitch", 10, 5, 3.0f);
     }
     if ((m_cStatusList.HasStatus(STATUS_NO_TRANSFORMATION) && !bInstant) || m_cStatusList.HasStatus(STATUS_STAY_TRANSFORMED))
     {

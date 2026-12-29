@@ -990,9 +990,6 @@ enum ECreatureEmotions
 //
 //
 //
-//
-//
-//
 ///////////////////////////////////////////////////////////////////////////////
 //  CCreature
 ///////////////////////////////////////////////////////////////////////////////
@@ -1000,6 +997,9 @@ enum ECreatureEmotions
 class CCreature : public CGameObject
 {
 public:
+    static const float CREATURE_MAX_PERSONAL_SPACE;
+    static const float STOP_TO_FULL_WALK_MILLISECONDS;
+
     CCreature();
     virtual ~CCreature();
 
