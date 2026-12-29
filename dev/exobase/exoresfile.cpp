@@ -1,5 +1,5 @@
-#include "exoresman.h"
 #include "exobase.h"
+#include "exoresman.h"
 #include <ctype.h>
 #include <malloc.h>
 #include <stdio.h>

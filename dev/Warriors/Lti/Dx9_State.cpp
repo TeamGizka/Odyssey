@@ -5,7 +5,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include <windows.h>
-#include "Lti/Dx9_State.h"
+#include "Lti\Dx9_State.h"
 
 DWORD Dx9State::RenderStates[MAX_RENDER_STATES];
 DWORD Dx9State::TextureStates[MAX_TEXTURE_STAGES][MAX_TEXTURE_STATES];

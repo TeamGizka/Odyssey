@@ -11,7 +11,7 @@
 #include "aurvertexprog.h"
 #include "auremitter.h"
 #include "aurgrass.h"
-#include "Lti/Dx9_State.h"
+#include "Lti\Dx9_State.h"
 
 // Corners of one grass quad, before it is turned and scaled.
 #define AUR_GRASS_QUAD_HALF_WIDTH 0.5f

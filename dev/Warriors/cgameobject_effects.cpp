@@ -4,6 +4,7 @@
 //  and removing them.
 ///////////////////////////////////////////////////////////////////////////////
 
+#include "exoresman.h"
 #include "cgameobject_effects.h"
 #include "cgameobject.h"
 #include "cgameeffect.h"

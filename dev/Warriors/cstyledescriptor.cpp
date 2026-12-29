@@ -5,6 +5,7 @@
 //  they put in the hands of the creature.
 ///////////////////////////////////////////////////////////////////////////////
 
+#include "exoresman.h"
 #include "cstyledescriptor.h"
 #include "cappbase.h"
 #include "ccampaign.h"
@@ -17,7 +18,6 @@
 #define TWODA_STYLERESISTANCES      92
 #define MODEL_ALL_PARTS             255
 
-//
 //
 //
 //

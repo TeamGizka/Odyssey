@@ -4,6 +4,7 @@
 //  game object when it is applied, pulsed and removed.
 ///////////////////////////////////////////////////////////////////////////////
 
+#include "exoresman.h"
 #include "ceffectlisthandler.h"
 #include "cgameobject.h"
 #include "cgameeffect.h"
@@ -176,7 +177,6 @@ int g_nFirstTransform = 0;
 #define POISON_COLUMN_DURATIONVFX               7
 #define POISON_COLUMN_LARGEVFX                  8
 #define POISON_COLUMN_ADDITIONALSTATUS          14
-
 // Why the floaties are hidden while a transformation starts
 #define TRANSFORMATION_HIDE_REASON              16
 

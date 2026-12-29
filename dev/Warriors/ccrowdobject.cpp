@@ -7,7 +7,8 @@
 #include <float.h>
 #include <math.h>
 #include <stdlib.h>
-#include "exobase.h"
+#include "exoresman.h"
+
 #include "../Math3D/math3d.h"
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurcamera.h"
@@ -24,7 +25,6 @@
 #include "croom.h"
 #include "crules.h"
 #include "exo2da.h"
-#include "exoresman.h"
 #include "pathfind.h"
 #include "resgff.h"
 

@@ -13,7 +13,7 @@
 #include "cplayercreature.h"
 #include "worldtimer.h"
 #include "Lti/RenderSystem.h"
-#include "Lti/Dx9_State.h"
+#include "lti/dx9_state.h"
 
 #include "Lti/RenderSystem.h"
 

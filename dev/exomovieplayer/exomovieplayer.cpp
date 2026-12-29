@@ -12,7 +12,7 @@
 #include "exotlktable.h"
 #include "xbinput.h"
 #include "Lti/RenderSystem.h"
-#include "Lti/Dx9_State.h"
+#include "Lti\Dx9_State.h"
 #include "Lti/SettingsSerializer.h"
 #include "../exosound/exosound.h"
 #include "../Aurora/aurrenderdx.h"

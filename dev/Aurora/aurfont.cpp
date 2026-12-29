@@ -11,7 +11,7 @@
 #include "aurrenderdx.h"
 #include "aurstring.h"
 #include "fcstring.h"
-#include "Lti/Dx9_State.h"
+#include "Lti\Dx9_State.h"
 #include "Lti/RenderSystem.h"
 
 static unsigned int g_nFontNum = -1;

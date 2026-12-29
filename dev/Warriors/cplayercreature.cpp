@@ -5,6 +5,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include <math.h>
+#include "exoresman.h"
 #include "cplayercreature.h"
 #include "cappbase.h"
 #include "ccampaign.h"
@@ -247,7 +248,6 @@ const float CPlayerCreature::IDLE_EFFECT_DELAY = 15.0f;
 extern const int EnableDebugMenu = FALSE;
 bool g_EndingCombat = false;
 
-//
 //
 //
 //

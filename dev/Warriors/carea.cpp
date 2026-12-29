@@ -5,6 +5,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include <math.h>
+#include "exoresman.h"
 #include "carea.h"
 #include "croomsurfacemesh.h"
 #include "cappbase.h"
@@ -49,7 +50,6 @@ Vector g_vPlayerStartPosition;
 static void AreaTrace(const char* szAreaName)
 {
 }
-
 // One step of the loading screen's progress, when it is up
 #define LOADING_SCREEN_STEP() \
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN)) \

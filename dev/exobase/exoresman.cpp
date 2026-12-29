@@ -1,5 +1,5 @@
-#include "exoresman.h"
 #include "exobase.h"
+#include "exoresman.h"
 #include "resgff.h"
 #include <windows.h>
 #include <ctype.h>

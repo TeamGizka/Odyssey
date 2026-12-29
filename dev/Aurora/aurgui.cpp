@@ -10,7 +10,7 @@
 #include "fontcache.h"
 #include "exosynch.h"
 #include "Lti/RenderSystem.h"
-#include "Lti/Dx9_State.h"
+#include "Lti\Dx9_State.h"
 
 extern float g_ScrXScale;
 extern float g_ScrYScale;

@@ -7,6 +7,7 @@
 //  its result.
 ///////////////////////////////////////////////////////////////////////////////
 
+#include "exoresman.h"
 #include "vmachinecommands.h"
 
 #include <stdlib.h>
@@ -90,7 +91,6 @@
 extern const Vector vSepiaColor(0.753f, 0.465f, 0.262f);
 extern const float fSepiaDesaturation = 0.18f;
 
-//
 //
 //
 //

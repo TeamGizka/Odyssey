@@ -3,8 +3,8 @@
 //  The journal: the quests of the player and the tasks of each quest.
 ///////////////////////////////////////////////////////////////////////////////
 
-#include "exobase.h"
 #include "exoresman.h"
+
 #include "cguimanager.h"
 #include "cguijournal.h"
 #include "cpanelingameloop.h"

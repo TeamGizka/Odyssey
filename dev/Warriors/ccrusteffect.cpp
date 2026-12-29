@@ -7,7 +7,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <windows.h>
-#include "exobase.h"
+#include "exoresman.h"
 #include "../Math3D/math3d.h"
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurcamera.h"

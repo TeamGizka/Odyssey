@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include <string.h>
+#include "exoresman.h"
 #include "ccombatai.h"
 #include "ccombataiqueue.h"
 #include "CCreature.h"

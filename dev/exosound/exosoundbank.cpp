@@ -1,3 +1,4 @@
+#include "exoresman.h"
 #include "exosound.h"
 #include "Lti/RenderSystem.h"
 #include <stdio.h>
@@ -41,7 +42,6 @@ static bool g_bActivatingBanks = false;
 // Set while a bank stops its cues: they are freed by the bank
 static bool g_bShuttingDownBank = false;
 
-//
 //
 //
 //

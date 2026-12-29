@@ -7,7 +7,7 @@
 #include "fontcache.h"
 #include "fcstring.h"
 #include "Lti/RenderSystem.h"
-#include "Lti/Dx9_State.h"
+#include "Lti\Dx9_State.h"
 
 #define FCSTRING_FVF (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1)
 #define FCSTRING_MAX_QUADS 256

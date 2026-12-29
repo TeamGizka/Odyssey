@@ -7,7 +7,7 @@
 #include "aurtexman.h"
 #include "aurdxpool.h"
 #include "Lti/RenderSystem.h"
-#include "Lti/Dx9_State.h"
+#include "Lti\Dx9_State.h"
 #include "../Warriors/Lti/ImmRenderVertex.h"
 #include "Lti/SettingsSerializer.h"
 #include "aurmodel.h"

@@ -4,6 +4,7 @@
 //  The base of every object of the game world.
 ///////////////////////////////////////////////////////////////////////////////
 
+#include "exoresman.h"
 #include "cgameobject.h"
 #include "cappbase.h"
 #include "ccampaign.h"
@@ -24,7 +25,6 @@
 // The status a transformation ends with, and how long both statuses last
 #define STATUS_TRANSFORM_ENDING         74
 #define TRANSFORM_END_DURATION          2.0f
-
 // The area in which no object has a room
 #define AREA_TAG_CUTSCENE               "j00p_cutscene"
 // What an action of a creature tells the queue

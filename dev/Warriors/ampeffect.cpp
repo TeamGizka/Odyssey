@@ -2,8 +2,8 @@
 //  AmpEffect.cpp: the brighten curves of the screen, from AMP files on a stack
 ///////////////////////////////////////////////////////////////////////////////
 
-#include "exobase.h"
 #include "exoresman.h"
+
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurscene.h"
 #include "../Aurora/aurrenderdx.h"

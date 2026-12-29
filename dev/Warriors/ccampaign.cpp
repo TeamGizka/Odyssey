@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <float.h>
+#include "exoresman.h"
 #include "ccampaign.h"
 #include "cappbase.h"
 #include "carea.h"
@@ -88,7 +89,6 @@ extern unsigned __int64 g_nCurrentUpdate;
 
 // The most recent save of the player
 CExoString CCampaign::mruSave("");
-
 // Set while the player turns into a henchman and back
 BOOL g_bInHenchmanPolymorph = FALSE;
 

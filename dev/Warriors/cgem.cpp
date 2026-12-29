@@ -4,8 +4,8 @@
 //  The gems of the amulet and the repository of every gem of the game.
 ///////////////////////////////////////////////////////////////////////////////
 
-#include "cgem.h"
 #include "exo2da.h"
+#include "cgem.h"
 #include "resgff.h"
 #include "crules.h"
 #include "cappbase.h"

@@ -1,3 +1,4 @@
+#include "exoresman.h"
 #include "exosound.h"
 
 // PC 0x00677C00

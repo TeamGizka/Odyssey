@@ -5,6 +5,7 @@
 //  that show each kind.
 ///////////////////////////////////////////////////////////////////////////////
 
+#include "exoresman.h"
 #include "ctutorial.h"
 #include "cgameobject.h"
 #include "CCreature.h"

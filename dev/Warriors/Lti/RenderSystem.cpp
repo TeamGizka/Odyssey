@@ -12,7 +12,7 @@
 #include "../../Math3D/math3d.h"
 #include "../../Aurora/aurrenderdx.h"
 #include "Lti/RenderSystem.h"
-#include "Lti/Dx9_State.h"
+#include "Lti\Dx9_State.h"
 #include "Lti/DisplayMode.h"
 #include "../cappbase.h"
 #include "../cguimanager.h"

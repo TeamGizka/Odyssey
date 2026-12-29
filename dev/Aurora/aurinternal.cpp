@@ -9,7 +9,7 @@
 #include "aurglext.h"
 #include "aurvertexprog.h"
 #include "Lti/RenderSystem.h"
-#include "Lti/Dx9_State.h"
+#include "Lti\Dx9_State.h"
 
 void AurStringsFree();
 void AurFreeFont();

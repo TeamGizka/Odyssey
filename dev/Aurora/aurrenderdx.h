@@ -3,7 +3,7 @@
 
 #include <d3d9.h>
 #include <d3dx9.h>
-#include "Lti/Dx9_State.h"
+#include "Lti\Dx9_State.h"
 #include "../Math3D/math3d.h"
 #include "aurlist.h"
 #include "aurvertexprog.h"

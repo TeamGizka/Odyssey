@@ -5,6 +5,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include <stdlib.h>
+#include "exoresman.h"
 #include "ctrigger.h"
 #include "CCreature.h"
 #include "cplayercreature.h"
@@ -33,7 +34,6 @@
 CExoString g_sWorldMapArea("worldmap");
 CExoString g_sStartWaypoint("start");
 
-//
 //
 //
 //

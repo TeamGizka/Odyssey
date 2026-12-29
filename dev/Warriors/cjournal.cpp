@@ -6,8 +6,8 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "cjournal.h"
 #include "resgff.h"
+#include "cjournal.h"
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "cplayercreature.h"

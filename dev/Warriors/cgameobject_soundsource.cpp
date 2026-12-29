@@ -5,6 +5,7 @@
 //  the cues it plays in the world.
 ///////////////////////////////////////////////////////////////////////////////
 
+#include "exoresman.h"
 #include "cgameobject_soundsource.h"
 #include "cgameobject.h"
 #include "cplayercreature.h"
@@ -17,7 +18,6 @@
 
 // How far above its position the voice of an object sits
 #define SOUNDSOURCE_HEIGHT_OFFSET   0.5f
-
 // The sound set mask that allows every entry
 #define SOUNDSET_MASK_ALL           -1
 

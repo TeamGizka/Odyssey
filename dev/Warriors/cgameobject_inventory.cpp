@@ -4,6 +4,7 @@
 //  The inventory part of a game object: its item slots, sorted by item type.
 ///////////////////////////////////////////////////////////////////////////////
 
+#include "resgff.h"
 #include "cgameobject_inventory.h"
 #include "cgameobject.h"
 #include "cplayercreature.h"
@@ -11,7 +12,6 @@
 #include "ccampaign.h"
 #include "crules.h"
 #include "cvartable.h"
-#include "resgff.h"
 
 // The columns of items.2da
 #define ITEMS_COLUMN_TAG            0

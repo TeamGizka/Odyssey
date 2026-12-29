@@ -5,6 +5,7 @@
 //  time slices of the AI updates.
 ///////////////////////////////////////////////////////////////////////////////
 
+#include "exoresman.h"
 #include "aimaster.h"
 #include "cgameobject.h"
 #include "cgameobject_ai.h"
@@ -22,7 +23,6 @@ const unsigned __int64 CAIMaster::AI_UPDATE_TIME_HI_RES = 10000;
 const unsigned long CAIMaster::EVENT_TIMED_EVENT = 0;
 const unsigned long CAIMaster::EVENT_SIGNAL_EVENT = 1;
 const unsigned long CAIMaster::EVENT_FORCED_ACTION = 2;
-//
 const unsigned long CAIMaster::EVENT_DESTROY_OBJECT = 3;
 const unsigned long CAIMaster::EVENT_REMOVE_EFFECT = 4;
 const unsigned long CAIMaster::EVENT_SPAWN_BODY_BAG = 5;

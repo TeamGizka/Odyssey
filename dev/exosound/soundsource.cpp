@@ -1,10 +1,10 @@
+#include "exoresman.h"
 #include "exosound.h"
 #include "../CommonInclude/exobase.h"
 #include "../Warriors/cappbase.h"
 #include "../Warriors/cgameobject.h"
 #include "../Warriors/cgameobject_soundsource.h"
 
-//
 //
 //
 //

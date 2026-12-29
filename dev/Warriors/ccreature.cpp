@@ -4,6 +4,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include <math.h>
+#include "exoresman.h"
 #include "CCreature.h"
 #include "cgameeffect.h"
 #include "creplayanimstate.h"
@@ -120,7 +121,6 @@ extern bool g_EndingCombat;
 #define MAX_OVERRIDE_MATERIAL           5
 #define SAFE_LOCATION_RANGE             1000.0f
 #define HEIGHT_INVALID                  -9.0f
-//
 // The parts of a creature model with a material of their own
 #define LOCAL_MATERIAL_BODY             0
 #define LOCAL_MATERIAL_HEAD             1
