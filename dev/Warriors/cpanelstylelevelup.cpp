@@ -14,6 +14,7 @@
 #include "cguimessagebox.h"
 #include "cappbase.h"
 #include "ccampaign.h"
+#include "ccombat.h"
 #include "cplayercreature.h"
 #include "crules.h"
 
@@ -44,7 +45,6 @@
 static Vector s_vRed(0.78f, 0.0f, 0.0f);
 static Vector s_vGreen(0.392f, 0.749f, 0.004f);
 
-//
 //
 //
 //
@@ -1340,6 +1340,17 @@ void CPanelStyleLevelUp::OnExitConfirmationQuit(CGuiControl* pControl, long nPar
     }
 }
 
+void CPanelStyleLevelUp::OnDescriptionButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        pConfirm->SetTextLabel(g_pAppBase->GetCombat()->GetStyleGroup(m_pStyle->m_nStyle)->m_nDescriptionStrRef);
+        pConfirm->HideCancelButton(TRUE);
+    }
+}
+
 // PC 0x005879A0
 int CPanelStyleLevelUp::GetState(int nRow, int nColumn)
 {
@@ -1356,17 +1367,6 @@ int CPanelStyleLevelUp::GetState(int nRow, int nColumn)
     return 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
