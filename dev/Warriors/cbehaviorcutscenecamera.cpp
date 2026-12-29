@@ -486,6 +486,38 @@ void CCutsceneCamera::OrbitPosition(Vector vPosition, float fSpeed)
     SetState(CUTSCENE_CAMERA_ORBIT);
 }
 
+void CCutsceneCamera::SmoothPath(CObjectId oidWaypoint1, CObjectId oidWaypoint2, CObjectId oidWaypoint3, CObjectId oidWaypoint4, CObjectId oidWaypoint5, CObjectId oidWaypoint6, CObjectId oidWaypoint7, CObjectId oidWaypoint8, float fTime, int bPauseConversation)
+{
+    m_cSmoothPath.Reset();
+    m_cSmoothPath.AddPath(oidWaypoint1, oidWaypoint2, oidWaypoint3, oidWaypoint4, oidWaypoint5, oidWaypoint6, oidWaypoint7, oidWaypoint8, fTime);
+    if (bPauseConversation)
+    {
+        SetPauseConversationStateOn(CUTSCENE_CAMERA_SMOOTH_PATH);
+    }
+    SetState(CUTSCENE_CAMERA_SMOOTH_PATH);
+}
+
+void CCutsceneSmoothPath::AddPath(CObjectId oidWaypoint1, CObjectId oidWaypoint2, CObjectId oidWaypoint3, CObjectId oidWaypoint4, CObjectId oidWaypoint5, CObjectId oidWaypoint6, CObjectId oidWaypoint7, CObjectId oidWaypoint8, float fTime)
+{
+    m_oidWaypoints[0] = oidWaypoint1;
+    m_oidWaypoints[1] = oidWaypoint2;
+    m_oidWaypoints[2] = oidWaypoint3;
+    m_oidWaypoints[3] = oidWaypoint4;
+    m_oidWaypoints[4] = oidWaypoint5;
+    m_oidWaypoints[5] = oidWaypoint6;
+    m_oidWaypoints[6] = oidWaypoint7;
+    m_oidWaypoints[7] = oidWaypoint8;
+    for (int i = 0; i < MAX_SMOOTH_PATH_WAYPOINTS; i++)
+    {
+        if (m_oidWaypoints[i] != CObjectId::INVALID_OID)
+        {
+            m_nNumWaypoints++;
+        }
+    }
+    m_fElapsed = 0.0f;
+    m_fTime = fTime;
+}
+
 // PC 0x00418C00
 bool CCutsceneCamera::OrbitObject(CObjectId oidTarget, float fSpeed)
 {
@@ -903,6 +935,34 @@ float CCutsceneCamera::GetEmphasisAngle(unsigned char nEmphasis)
     return 0.0f;
 }
 
+float CCutsceneCamera::GetOffCenterAngle(unsigned char nEmphasis)
+{
+    switch (nEmphasis)
+    {
+    case 0:
+        return 0.0f;
+    case 1:
+        return m_pCamera->GetViewAngle() / 6.0f;
+    case 2:
+        return m_pCamera->GetViewAngle() / 4.0f;
+    }
+    return 0.0f;
+}
+
+float CCutsceneCamera::GetSeperationAngle(unsigned char nEmphasis)
+{
+    switch (nEmphasis)
+    {
+    case 0:
+        return 0.0f;
+    case 1:
+        return m_pCamera->GetViewAngle() / 2.0f;
+    case 2:
+        return m_pCamera->GetViewAngle() / 2.0f;
+    }
+    return 0.0f;
+}
+
 // PC 0x00419140
 float CCutsceneCamera::GetUnitPlaneLength(unsigned char nEmphasis)
 {
@@ -922,6 +982,53 @@ float CCutsceneCamera::GetUnitPlaneLength(unsigned char nEmphasis)
     }
     }
     return 1.0f;
+}
+
+float CCutsceneCamera::GetHeadBodyInterp(unsigned char nShotLength)
+{
+    switch (nShotLength)
+    {
+    case 0:
+        return 0.0f;
+    case 1:
+        return 0.0f;
+    case 2:
+        return 0.25f;
+    case 3:
+        return 0.333f;
+    case 4:
+        return 0.5f;
+    case 5:
+        return 0.75f;
+    case 6:
+        return 1.0f;
+    case 7:
+        return 1.0f;
+    }
+    return 0.25f;
+}
+
+float CCutsceneCamera::GetScreenInterp(unsigned char nShotLength)
+{
+    switch (nShotLength)
+    {
+    case 0:
+        return 1.5f;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        return 1.0f;
+    case 7:
+        return 0.5f;
+    }
+    return 1.0f;
+}
+
+void CCutsceneCamera::SetPseudoRandomParameters(unsigned char& nShotType, unsigned char& nShotLength, unsigned char& nEmphasis, float fDistance, float fHeight, CGameObject* pSpeaker, float fHeadHeight, int bNewConversation, CGameObject* pListener)
+{
 }
 
 // PC 0x004191A0
@@ -1535,6 +1642,42 @@ int CCutsceneCamera::CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit, 
     return nHit;
 }
 
+BOOL CCutsceneCamera::HitCheckCreatures(Vector& vPosition, CWalkHitInfo* pHitInfo, CGameObject* pSpeaker, CGameObject* pListener)
+{
+    float fX = vPosition.m_fX;
+    float fY = vPosition.m_fY;
+    Vector vDirection(0.0f, 0.0f, 0.0f);
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    unsigned int nIterator;
+    CObjectId oidArea = pCampaign->GetActiveArea()->m_oidSelf;
+    CCreature* pCreature = (CCreature*)pCampaign->GetFirst(oidArea.m_nId, OBJECT_TYPE_CREATURE, nIterator);
+    while (pCreature)
+    {
+        if (!pCreature->GetDead() && pCreature->IsActive() && pCreature->m_oidSelf != pSpeaker->m_oidSelf && pCreature->m_oidSelf != pListener->m_oidSelf)
+        {
+            float fPersonalSpace = pCreature->GetPersonalSpace();
+            float fRadius = fPersonalSpace + CUTSCENE_CAMERA_RADIUS;
+            vDirection.m_fX = fX - pCreature->m_cPositional.m_vPosition.m_fX;
+            vDirection.m_fY = fY - pCreature->m_cPositional.m_vPosition.m_fY;
+            vDirection.m_fZ = 0.0f;
+            float fDistance = vDirection * vDirection;
+            if (fDistance < fRadius * fRadius)
+            {
+                if (pHitInfo)
+                {
+                    Vector vCreature = pCreature->m_cPositional.m_vPosition;
+                    vDirection /= sqrtf(fDistance);
+                    pHitInfo->m_oidBlocker = pCreature->m_oidSelf.m_nId;
+                    pHitInfo->SetHitInfo(CWalkHitInfo::FAILURE_BLOCKED, vCreature + fPersonalSpace * vDirection, vDirection, vCreature, vPosition, CWalkHitInfo::INTERSECTION_LINE, vDirection);
+                }
+                return FALSE;
+            }
+        }
+        pCreature = (CCreature*)pCampaign->GetNext(oidArea.m_nId, OBJECT_TYPE_CREATURE, nIterator);
+    }
+    return TRUE;
+}
+
 // PC 0x00419260
 void CCutsceneCamera::PrintDialogShotDebug(CGameObject* pSpeaker, CGameObject* pListener, unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, int bReactive, Vector& vTarget)
 {
@@ -1940,6 +2083,14 @@ CCutsceneCommandQueue::CCutsceneCommandQueue(CCutsceneCamera* pCamera)
 
 // PC 0x004193C0
 CCutsceneCommandQueue::~CCutsceneCommandQueue()
+{
+    while (m_lCommands.GetHeadPos() != NULL)
+    {
+        delete (CCutsceneCommand*)m_lCommands.RemoveHead();
+    }
+}
+
+void CCutsceneCommandQueue::ClearCommandQueue()
 {
     while (m_lCommands.GetHeadPos() != NULL)
     {
