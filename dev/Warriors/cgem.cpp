@@ -252,47 +252,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004E4C80
 CGem::CGem()
@@ -321,6 +280,47 @@ CGem::~CGem()
 {
     m_EffectList.num = 0;
     m_EffectList.SetSize(0);
+}
+
+void CGem::CleanOutList()
+{
+    m_EffectList.num = 0;
+    m_EffectList.SetSize(0);
+}
+
+int CGem::GetEffectID(int nEffect)
+{
+    if (nEffect >= 0 && nEffect < m_EffectList.num)
+    {
+        return m_EffectList[nEffect].m_nType;
+    }
+    return -1;
+}
+
+int CGem::GetEffectValue(int nEffect)
+{
+    if (nEffect >= 0 && nEffect < m_EffectList.num)
+    {
+        return m_EffectList[nEffect].m_nValue;
+    }
+    return 0;
+}
+
+int CGem::GetEffectCurValue(int nEffect)
+{
+    if (nEffect >= 0 && nEffect < m_EffectList.num)
+    {
+        return m_EffectList[nEffect].m_nCurValue;
+    }
+    return 0;
+}
+
+void CGem::SetEffectCurValue(int nEffect, int nValue)
+{
+    if (nEffect >= 0 && nEffect < m_EffectList.num)
+    {
+        m_EffectList[nEffect].m_nCurValue = nValue;
+    }
 }
 
 // PC 0x004E47B0
@@ -524,6 +524,11 @@ BOOL CGem::CheckIsUsed()
     return FALSE;
 }
 
+BOOL CGem::DamageProtection(unsigned char nType)
+{
+    return FALSE;
+}
+
 // PC 0x004E53A0
 BOOL CGemRepository::GetGemByIndex(int nIndex, CGem* pGem)
 {
@@ -563,11 +568,6 @@ void CGemRepository::AddEffect(C2DA* p2DA, int nRow, char* szColumn)
     AddEffect(p2DA, nRow, nColumn);
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
@@ -792,6 +792,15 @@ void CGemRepository::LoadGem2DA()
             }
         }
     }
+}
+
+int CGemRepository::GetItemIdByGemId(int nGemId)
+{
+    if (nGemId >= 0 && nGemId < m_lGems.num)
+    {
+        return m_lGems[nGemId].m_nItemId;
+    }
+    return -1;
 }
 
 // PC 0x005A07E0
