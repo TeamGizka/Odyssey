@@ -266,7 +266,7 @@ char* unpost(char* sArguments)
             delete pPostedString;
         }
     }
-    posts.SetSize(0);
+    posts.m_nCount = 0;
     return "Success.\n";
 }
 
