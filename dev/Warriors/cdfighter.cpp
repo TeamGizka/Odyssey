@@ -289,6 +289,11 @@ CCdFighter::CCdFighter(CCreature* pCreature, int nSkeleton)
 //
 //
 
+void CCdFighter::Init(CCreature* pCreature)
+{
+    Build(pCreature->GetAnimBase());
+}
+
 // PC 0x00453A30
 void CCdTree::AddAppendages(CCdTree* pTrees, int nTrees)
 {
