@@ -1836,6 +1836,16 @@ CKeyTableEntry* CExoKeyTable::FindKey(const CResRef& cResRef, unsigned short nTy
     return pEntry;
 }
 
+CKeyTableEntry* CExoKeyTable::FindKey(CRes* pRes)
+{
+    if (pRes != NULL && pRes->m_pKeyEntry != NULL)
+    {
+        return FindKey(pRes->m_pKeyEntry->m_resRef, pRes->m_pKeyEntry->m_nType);
+    }
+
+    return NULL;
+}
+
 CExoStringList* CExoKeyTable::GetKeysOfType(RESTYPE nType)
 {
     if (nType == RESTYPE_INVALID)
@@ -1868,6 +1878,47 @@ CExoStringList* CExoKeyTable::GetKeysOfType(RESTYPE nType)
     }
 
     return pList;
+}
+
+CRes* CExoKeyTable::GetRes(const CResRef& cResRef, RESTYPE nType)
+{
+    CKeyTableEntry* pEntry = FindKey(cResRef, nType);
+
+    if (pEntry != NULL)
+    {
+        return pEntry->m_pRes;
+    }
+
+    return NULL;
+}
+
+unsigned int CExoKeyTable::GetResID(const CResRef& cResRef, RESTYPE nType)
+{
+    CKeyTableEntry* pEntry = FindKey(cResRef, nType);
+
+    if (pEntry != NULL)
+    {
+        return pEntry->m_nResId;
+    }
+
+    return 0xFFFFFFFF;
+}
+
+BOOL CExoKeyTable::GetTableEntry(unsigned int nIndex, CResRef& cResRef, RESTYPE& nType)
+{
+    if (m_pEntries != NULL && nIndex < m_nTableEntries)
+    {
+        CKeyTableEntry* pEntry = &m_pEntries[nIndex];
+
+        if (pEntry != NULL)
+        {
+            cResRef = pEntry->m_resRef;
+            nType = pEntry->m_nType;
+            return TRUE;
+        }
+    }
+
+    return FALSE;
 }
 
 // PC 0x00660510
@@ -1909,57 +1960,6 @@ unsigned int CExoKeyTable::Hash(const CResRef& cResRef, unsigned short nType)
     return nHash % m_nTableEntries;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
