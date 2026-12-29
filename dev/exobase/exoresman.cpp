@@ -990,7 +990,7 @@ CRes::CRes(unsigned int nResId)
     m_nSize = 0;
     m_pResource = NULL;
     m_pKeyEntry = NULL;
-    m_nRefCount = 0;
+    m_nFlags = 0;
 }
 
 //
