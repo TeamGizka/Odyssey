@@ -2165,8 +2165,8 @@ char* cutscenecam_movetopoint(char* sArguments)
 char* cutscenecam_movetoobject(char* sArguments)
 {
     char szTag[128];
-    float fOffset = 0.0f;
     float fTime = 0.0f;
+    float fOffset = 0.0f;
     if (sscanf(sArguments, "%s %f %f", szTag, &fOffset, &fTime) != 3)
     {
         return "Usage: cutscenecam_movetoobject tag offset time(sec)";
@@ -2362,8 +2362,8 @@ char* cutscenecam_stop(char* sArguments)
 
 char* cutscenecam_cameraanimation(char* sArguments)
 {
-    char szModel[128];
     char szAnimation[128];
+    char szModel[128];
     float fFOV = 0.0f;
     int nPauseConversation = 0;
     int nLooping = 0;
@@ -2380,8 +2380,8 @@ char* cutscenecam_cameraanimation(char* sArguments)
 
 char* cutscenecam_stuntanimation(char* sArguments)
 {
-    char szModel[128];
     char szAnimation[128];
+    char szModel[128];
     int nLooping = 0;
     int nPauseConversation = 0;
     int nMoveToOrigin = 0;
@@ -2401,8 +2401,8 @@ char* cutscenecam_dialogshot(char* sArguments)
     int nShotType = 0;
     int nShotLength = 0;
     int nEmphasis = 0;
-    float fHeight = 0.0f;
     int nReactive = 0;
+    float fHeight = 0.0f;
     if (sscanf(sArguments, "%d %d %d %f %d", &nShotType, &nShotLength, &nEmphasis, &fHeight, &nReactive) != 5)
     {
         return "Usage: cutscenecam_dialogshot shottype shotsize emphasis height breactive";
@@ -2431,9 +2431,9 @@ char* cutscenecam_camera(char* sArguments)
 
 char* cutscenecam_propload(char* sArguments)
 {
+    CResRef cResRef;
     char szResRef[128];
     char szTag[128];
-    CResRef cResRef;
     if (sscanf(sArguments, "%s %s", szResRef, szTag) != 2)
     {
         return "Usage: cutscenecam_propload resref tag";
