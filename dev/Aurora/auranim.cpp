@@ -136,7 +136,7 @@ void LookAtAnimation::Control()
     }
     if (m_pTarget != 0)
     {
-        Gob* pTarget = (Gob*)m_pTarget.m_pObject;
+        Gob* pTarget = (Gob*)(CAurObject*)m_pTarget;
         const Vector& vPosition = pTarget->m_vPosition;
         Vector vDistance = m_pGob->m_vPosition - vPosition;
         if (vDistance * vDistance > m_fMaxDistance * m_fMaxDistance)

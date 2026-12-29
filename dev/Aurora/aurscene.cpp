@@ -23,6 +23,7 @@
 #include "aurmaterial.h"
 #include "Lti\Dx9_State.h"
 #include "Lti/SettingsSerializer.h"
+#include "partcollision.h"
 #pragma inline_recursion(on)
 #pragma inline_depth(10)
 
@@ -1601,7 +1602,6 @@ int enableshadowblur = 1;
         vMinimum.m_fZ = vPoint.m_fZ;
 extern const int wireframe;
 #define OCEAN_VIEW_WIDTH_SCALE 2.0503042f
-//
 extern const DWORD cullTranslationTable[];
 
 // PC 0x005EEAC0
@@ -2365,7 +2365,7 @@ void Scene::DoRenderableBuckets(int nStage, List<int>& lstVisible)
     }
     for (int i = 0; i < lstBucket.m_nCount; i++)
     {
-        lstBucket[i]->ISRRender(this);
+        lstBucket.m_pList[i]->ISRRender(this);
     }
 }
 

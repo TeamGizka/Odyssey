@@ -115,11 +115,11 @@ int CAurBehavior::Control(float fTimeStep)
             m_lstDependencies.DelIndex(i);
         }
     }
-    if (!pObject.m_pObject)
+    if (!pObject)
     {
         return 0;
     }
-    if (((Gob*)pObject.m_pObject)->GetBehavior(-1) != this)
+    if (((Gob*)(CAurObject*)pObject)->GetBehavior(-1) != this)
     {
         return 0;
     }
@@ -212,7 +212,7 @@ CAurBehaviorAttach::CAurBehaviorAttach(CAurObject* pObject, CAurObject* pParent,
 // PC 0x005DECC0
 CAurBehaviorAttach::~CAurBehaviorAttach()
 {
-    Gob* pParent = (Gob*)m_pParent.m_pObject;
+    Gob* pParent = (Gob*)(CAurObject*)m_pParent;
     if (pParent)
     {
         if (m_pObject)
@@ -263,7 +263,7 @@ int CAurBehaviorAttach::Control(float fTimeStep)
             return 0;
         }
     }
-    if (((Gob*)pObject.m_pObject)->GetBehavior(-1) != this)
+    if (((Gob*)(CAurObject*)pObject)->GetBehavior(-1) != this)
     {
         return 1;
     }
@@ -491,7 +491,7 @@ int CAurBehaviorCameraFollow::Control(float fTimeStep)
     Quaternion qOrientation;
     if (CAurBehavior::Control(fTimeStep))
     {
-        Gob* pTarget = (Gob*)m_pTarget.m_pObject;
+        Gob* pTarget = (Gob*)(CAurObject*)m_pTarget;
         if (!pTarget)
         {
             Gob* pGob = (Gob*)m_pObject;

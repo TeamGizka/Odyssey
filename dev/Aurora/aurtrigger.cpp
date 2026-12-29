@@ -4,6 +4,7 @@
 #include "aurscene.h"
 #include "aurrenderdx.h"
 #include "aurdraw.h"
+#include "partcollision.h"
 
 MdlNodeTrigger global_nodetrigger("trigger");
 
