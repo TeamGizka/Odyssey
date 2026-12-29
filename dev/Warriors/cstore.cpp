@@ -347,6 +347,38 @@ int CStore::GetSellCost(int nIndex, int* pnCost)
     return nResult;
 }
 
+void CStore::GetLabelCountCostString(int nItem, CExoString* psText)
+{
+    CExoString sLabel;
+    int nCost = 0;
+    char szText[255];
+    m_cInventory.GetSlot(nItem)->GetLabel(&sLabel);
+    GetBuyCost(nItem, &nCost);
+    sprintf(szText, "%-26s%3d%3d", sLabel.CStr(), m_cInventory.GetSlot(nItem)->GetCount(), nCost);
+    psText->Format("%s", szText);
+}
+
+STRREF CStore::GetItemStrRef(int nItem)
+{
+    return m_cInventory.GetSlot(nItem)->GetNameStrRef();
+}
+
+void CStore::SetItemBuyCost(int nItem, int nCost)
+{
+    CPriceOverride cOverride;
+    cOverride.m_nItemId = m_cInventory.GetSlot(nItem)->GetItemId();
+    cOverride.m_nCost = nCost;
+    m_lBuyPriceOverrides.Add(cOverride);
+}
+
+void CStore::SetItemSellCost(int nItem, int nCost)
+{
+    CPriceOverride cOverride;
+    cOverride.m_nItemId = m_cInventory.GetSlot(nItem)->GetItemId();
+    cOverride.m_nCost = nCost;
+    m_lSellPriceOverrides.Add(cOverride);
+}
+
 // PC 0x004FA800
 void CStore::CopyStore(CStore* pStore)
 {
