@@ -79,7 +79,7 @@ public:
     ~CCrustEffect();
 
     static CCrustEffect* IsEffectActive(CObjectId oidTarget, int nEffect, BOOL bAny);
-    static BOOL IsEffectActive(CObjectId oidTarget, CCrustEffect* pEffect);
+    static CCrustEffect* IsEffectActive(CObjectId oidTarget, CCrustEffect* pEffect);
     static void FinishAllEffects(CObjectId oidTarget);
     static void Finish(CObjectId oidTarget, int nEffect, BOOL bInstant);
     static void Finish(CCrustEffect* pEffect, BOOL bInstant);
@@ -122,13 +122,13 @@ public:
     BOOL AddVisualEffectPositional(int nVisualEffect, int nMaterial, Vector& vPosition, Quaternion& qOrientation, BOOL bSound);
     void Activate(BOOL bRealTime);
     void Deactivate();
-    void ActivatePendingEffects(CObjectId oidObject);
+    static void ActivatePendingEffects(CObjectId oidObject);
     BOOL AddVisualEffectPositional(int, int, Vector&, int);
-    CCrustEffect* CreateFireAndForget(int, Vector&, EffectLodability, int);
-    CCrustEffect* CreatePositional(int, Vector&, EffectLodability, int);
-    void FinishWithAnimation(CCrustEffect*, CExoString&, int);
+    static CCrustEffect* CreateFireAndForget(int, Vector&, EffectLodability, int);
+    static CCrustEffect* CreatePositional(int, Vector&, EffectLodability, int);
+    static void FinishWithAnimation(CCrustEffect*, CExoString&, int);
     BOOL LodAllowsSound();
-    BOOL ReattachCrustEffects(CObjectId oidObject);
+    static BOOL ReattachCrustEffects(CObjectId oidObject);
     void RemoveFromLodabilityTable();
     void UpdateAnimationSpeeds();
 private:
