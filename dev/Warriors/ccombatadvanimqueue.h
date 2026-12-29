@@ -126,20 +126,21 @@ public:
     int GetValidComboValue(int);
 
     void RemoveHead() { RemoveElement(m_nHead); }
-    int GetHeadAnimation() { return m_aQueue[m_nHead].m_nAnimation; }
-    int GetHeadMove() { return m_aQueue[m_nHead].m_nReserved4; }
-    int GetHeadStyle() { return m_aQueue[m_nHead].m_nStyle; }
-    unsigned char GetHeadStyleLevel() { return m_aQueue[m_nHead].m_nStyleLevel; }
-    float GetHeadSpeed() { return m_aQueue[m_nHead].m_fSpeed; }
-    int GetHeadType() { return m_aQueue[m_nHead].m_nType; }
+    int GetHeadAnimation() { return GetHead()->m_nAnimation; }
+    int GetHeadMove() { return GetHead()->m_nReserved4; }
+    int GetHeadStyle() { return GetHead()->m_nStyle; }
+    unsigned char GetHeadStyleLevel() { return GetHead()->m_nStyleLevel; }
+    float GetHeadSpeed() { return GetHead()->m_fSpeed; }
+    int GetHeadType() { return GetHead()->m_nType; }
     int GetCurrentTransition() { return m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_bTransition; }
-    int GetHeadTransition() { return m_aQueue[m_nHead].m_bTransition; }
+    int GetHeadTransition() { return GetHead()->m_bTransition; }
     int GetHeadIndex() { return m_nHead; }
     void SetHeadAnimation(int nAnimation) { m_aQueue[GetHeadIndex()].m_nAnimation = nAnimation; }
     void SetHeadMove(int nMove) { m_aQueue[GetHeadIndex()].m_nReserved4 = nMove; }
-    int GetHeadHold() { return m_aQueue[m_nHead].m_bHold; }
-    int GetHeadFollowUp() { return m_aQueue[m_nHead].m_bFollowUp; }
+    int GetHeadHold() { return GetHead()->m_bHold; }
+    int GetHeadFollowUp() { return GetHead()->m_bFollowUp; }
     float GetHeadBlendTime() { return m_aQueue[m_nHead].m_fBlendTime; }
+    CCombatAnimationElement* GetHead() { return &m_aQueue[m_nHead]; }
 
     int GetNextIndex()
     {
