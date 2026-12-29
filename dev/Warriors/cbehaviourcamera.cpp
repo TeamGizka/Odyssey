@@ -1586,6 +1586,17 @@ CCameraTrackFollower::CCameraTrackFollower(CAurObject* pCamera, CAurObject* pTar
     m_fTargetHeight = 0.0f;
 }
 
+void CCameraTrackFollower::Reset()
+{
+    m_pTrack = NULL;
+    m_pParameters = NULL;
+    m_fDistance = 0.0f;
+    m_fTargetHeight = 0.0f;
+    m_fPitch = 0.0f;
+    m_fYaw = 0.0f;
+    m_fTimeStep = 0.0f;
+}
+
 // PC 0x00422F20
 CCameraTrackFollower::~CCameraTrackFollower()
 {
@@ -1851,6 +1862,34 @@ void CCameraFirstPerson::Deactivate()
         ((CGameObject*)g_pAppBase->GetCampaign()->GetPlayerCreature())->SetOrientation(vDirection);
     }
     m_bActive = FALSE;
+}
+
+float CCameraFirstPerson::GetPitch(float fTimeStep, float fLook, float fPitch)
+{
+    fPitch += fLook * -ON_A_STICK_CAMERA_INPUT_SCALE * fTimeStep;
+    if (fPitch < FIRST_PERSON_CAMERA_MIN_PITCH)
+    {
+        fPitch = FIRST_PERSON_CAMERA_MIN_PITCH;
+    }
+    else if (fPitch > FIRST_PERSON_CAMERA_MAX_PITCH)
+    {
+        fPitch = FIRST_PERSON_CAMERA_MAX_PITCH;
+    }
+    return fPitch;
+}
+
+float CCameraFirstPerson::GetYaw(float fTimeStep, float fTurn, float fYaw)
+{
+    fYaw += fTurn * -ON_A_STICK_CAMERA_INPUT_SCALE * fTimeStep;
+    if (fYaw >= 180.0f)
+    {
+        fYaw -= 360.0f;
+    }
+    else if (fYaw <= -180.0f)
+    {
+        fYaw += 360.0f;
+    }
+    return fYaw;
 }
 
 // PC 0x004230D0
@@ -2221,6 +2260,12 @@ void CFlyCamera::HandleInput(float fMoveForward, float fMoveSide, float fTurn, f
     m_fYaw -= fTurn * fTimeStep * 360.0f;
     m_fPitch = m_fPitch < 0.0f ? 0.0f : (m_fPitch > FIRST_PERSON_CAMERA_MAX_PITCH ? FIRST_PERSON_CAMERA_MAX_PITCH : m_fPitch);
     m_pCamera->SetOrientation(YawPitchRoll(m_fYaw, m_fPitch, 0.0f));
+}
+
+void CFlyCamera::Activate(float fYaw, float fPitch)
+{
+    m_fYaw = fYaw;
+    m_fPitch = fPitch;
 }
 
 #pragma optimize("s", on)
