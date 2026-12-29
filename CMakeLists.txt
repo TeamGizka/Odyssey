@@ -21,3 +21,5 @@ include(cmake/JadeTargets.cmake)
 include(cmake/KeeperFill.cmake)
 
 add_subdirectory(dev)
+
+include(cmake/release/Release.cmake)

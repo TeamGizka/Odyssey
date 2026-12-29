@@ -67,6 +67,12 @@ nothing references and that leave no byte in the executable, listed by size in `
 added, removed or resized needs a new solve. While `levers.json` lists no units nothing is generated;
 `-DJADE_KEEPER_FILL=OFF` leaves them out.
 
+`JadeEmpire_release` (part of the default build) writes `build/release/JadeEmpire.exe`: the linked executable with what the
+original recorded about its build and no source can produce: the build folder in the `__FILE__` texts, compile date and
+time, link time stamps, checksum and PDB record (`cmake/release`). They are written in place, so the path of `dev/` must be
+as long as the original one, 24 characters (`G:/Odyssey/wt/jade_p/dev`, for example); elsewhere this step is left out. The
+Authenticode signature of the shipped file is not reproduced.
+
 ## Source comments
 
 A comment above a function gives its address in the original executable (`// PC 0x...`).
