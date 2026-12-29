@@ -2694,7 +2694,7 @@ Gob::Gob(char* sName)
     m_fLODAlpha = 1.0f;
     m_fOverrideAnimScale = 0.0f;
     m_fPersonalSpaceRadius = 0.0f;
-    m_nReserved198 = 0;
+    m_fCreatureRadius = 0.0f;
     m_fWindX = 0.0f;
     m_fWindY = 0.0f;
     m_fWindZ = 0.0f;

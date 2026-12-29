@@ -1664,7 +1664,7 @@ public:
     List<PartCloth*> m_lstCloths;
     List<PartDanglyBone*> m_lstDanglyBones;
     float m_fPersonalSpaceRadius;
-    int m_nReserved198;
+    float m_fCreatureRadius;
     CAurPathInfo m_PathInfo;
     Vector m_vBoundingBoxMinimum;
     Vector m_vBoundingBoxMaximum;

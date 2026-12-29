@@ -3146,6 +3146,21 @@ char* setpersonalradius(char* sArguments)
     return "done";
 }
 
+char* setcreatureradius(char* sArguments)
+{
+    char sName[64];
+    float fRadius = 0.0f;
+
+    sscanf(sArguments, "%s %f", sName, &fRadius);
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "no object by that name";
+    }
+    pGob->m_fCreatureRadius = fRadius;
+    return "done";
+}
+
 char* setpath(char* sArguments)
 {
     char sName[64];
