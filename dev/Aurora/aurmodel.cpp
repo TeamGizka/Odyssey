@@ -185,6 +185,15 @@ MaxFace::~MaxFace()
 {
     --countmaxfaces;
 }
+void CAurObject::DieWithoutParent()
+{
+    Gob* pGob = (Gob*)this;
+    if (pGob->m_pBehavior)
+    {
+        pGob->m_pBehavior->Message("diewithoutparent 1");
+    }
+}
+
 // PC 0x0059CF50
 void Gob::AnimateExternal(float fTimeStep)
 {
