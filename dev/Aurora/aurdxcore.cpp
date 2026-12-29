@@ -5616,7 +5616,7 @@ void D3DRender::ReadPixelsFromBuffer(int nX, int nY, int& nWidth, int& nHeight, 
                     pTarget[(desc.Width * y + x) * 4 + 0] = ((unsigned char*)lock.pBits)[lock.Pitch * y + x * 4 + 2];
                     pTarget[(desc.Width * y + x) * 4 + 1] = ((unsigned char*)lock.pBits)[lock.Pitch * y + x * 4 + 1];
                     pTarget[(desc.Width * y + x) * 4 + 2] = ((unsigned char*)lock.pBits)[lock.Pitch * y + x * 4 + 0];
-                    pTarget[(desc.Width * y + x) * 4 + 3] = ((unsigned char*)lock.pBits)[lock.Pitch * y + x * 4 + 3];
+                    pTarget[(desc.Width * y + x) * 4 + 3] = ((unsigned char*)lock.pBits)[lock.Pitch * y + x * 4 + 4];
                 }
             }
         }
