@@ -16,13 +16,7 @@ class Vector;
 class CRumbleMotorData
 {
 public:
-    CRumbleMotorData()
-    {
-        m_pMagnitudes = NULL;
-        m_pTimes = NULL;
-        m_nNumSamplePoints = 0;
-        m_nCurrentSample = 0;
-    }
+    CRumbleMotorData();
 
     void SetNumSamplePoints(int nNumSamplePoints);
     int GetNumSamplePoints() { return m_nNumSamplePoints; }

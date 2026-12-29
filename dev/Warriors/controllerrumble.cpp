@@ -14,6 +14,14 @@
 // How long a SetRumble call holds the motors
 #define RUMBLE_DURATION             600000
 
+CRumbleMotorData::CRumbleMotorData()
+{
+    m_pMagnitudes = NULL;
+    m_pTimes = NULL;
+    m_nNumSamplePoints = 0;
+    m_nCurrentSample = 0;
+}
+
 // PC 0x00510970
 void CRumbleMotorData::SetNumSamplePoints(int nNumSamplePoints)
 {

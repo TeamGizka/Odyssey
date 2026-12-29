@@ -903,6 +903,24 @@ void CGuiImageParams::SetImage(const CResRef& cImage, BOOL bForceReload)
         }
     }
 }
+
+void CGuiImageParams::SetAlignment(int nAlignment)
+{
+    m_nAlignment = nAlignment;
+    if (m_pImage != NULL)
+    {
+        m_pImage->SetExtent(m_pImage->m_cExtent);
+    }
+}
+
+void CGuiImageParams::SetDrawStyle(int nDrawStyle)
+{
+    m_bTiled = nDrawStyle;
+    if (m_pImage != NULL)
+    {
+        m_pImage->SetExtent(m_pImage->m_cExtent);
+    }
+}
 // PC 0x00527270
 CGuiImage::CGuiImage()
     : m_cParams(CResRef(), 0, 0, 0.0f,
@@ -1359,24 +1377,6 @@ int CGuiText::GetFontHeight()
 
 int CGuiScene::m_nActiveLayoutRefCount[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

@@ -54,6 +54,13 @@ float animatehierarchylodfar = 24.0f;
 float danglybonelodfar = 24.0f;
 float windupdatelodfar = 24.0f;
 
+CustomAnimation::CustomAnimation()
+{
+    m_pTree = 0;
+    m_pOutOfOrderRun = 0;
+    m_bDeactivated = 0;
+}
+
 // PC 0x00602B30
 CustomAnimation::~CustomAnimation()
 {

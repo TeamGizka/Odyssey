@@ -1626,15 +1626,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00693EE0
 CVirtualMachineScript::CVirtualMachineScript()
 {
@@ -1646,6 +1637,15 @@ CVirtualMachineScript::CVirtualMachineScript()
     m_pCode = NULL;
     m_nCodeSize = 0;
     m_bLoaded = 0;
+}
+
+CVirtualMachineStack::CVirtualMachineStack()
+{
+    m_nStackPointer = 0;
+    m_nBasePointer = 0;
+    m_nTotalSize = 0;
+    m_pTypes = 0;
+    m_pValues = 0;
 }
 
 // PC 0x00695190

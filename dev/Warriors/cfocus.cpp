@@ -22,6 +22,14 @@
 
 extern const int infinitefocus = 0;
 
+CFocusInternal::CFocusInternal()
+{
+    m_fStatMax = 0.0f;
+    m_fStatCur = 0.0f;
+    m_fPacketsMax = 0.0f;
+    m_fStatPerPacket = 0.0f;
+}
+
 // PC 0x00456650
 void CFocusInternal::SetStatMax(float fStat)
 {

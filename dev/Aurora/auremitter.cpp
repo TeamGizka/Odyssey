@@ -3432,6 +3432,10 @@ RenderParticle::RenderParticle()
 {
     m_bBoundsValid = false;
 }
+
+RenderParticle::~RenderParticle()
+{
+}
 // PC 0x00632B50
 void RenderParticle::ISRDoPreRendering(Scene* pScene, float fDistance)
 {

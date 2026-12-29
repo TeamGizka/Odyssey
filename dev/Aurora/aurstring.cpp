@@ -1079,3 +1079,7 @@ void CAurString::DieWithoutParent()
         pGob->m_pBehavior->Message("diewithoutparent 1");
     }
 }
+
+void StringGob::GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum)
+{
+}

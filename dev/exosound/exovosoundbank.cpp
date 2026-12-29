@@ -1,6 +1,13 @@
 #include "exoresman.h"
 #include "exosound.h"
 
+CVOSoundBank::CVOSoundBank()
+{
+    m_nReferences = 0;
+    m_pWaveBank = NULL;
+    m_pSoundBank = NULL;
+}
+
 // PC 0x00677C00
 BOOL CVOSoundBank::Init(const CExoString& sConversation)
 {

@@ -17,13 +17,7 @@ class CResStruct;
 class CFocusInternal
 {
 public:
-    CFocusInternal()
-    {
-        m_fStatMax = 0.0f;
-        m_fStatCur = 0.0f;
-        m_fPacketsMax = 0.0f;
-        m_fStatPerPacket = 0.0f;
-    }
+    CFocusInternal();
 
 
     void SetStatCur(float fStat);

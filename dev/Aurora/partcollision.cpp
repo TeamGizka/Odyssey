@@ -3,6 +3,12 @@
 #include <math.h>
 #include <string.h>
 
+PartCollision::PartCollision(MdlNode* pNode)
+    : Part(pNode)
+{
+    m_nState = COLLISION_STATE_NONE;
+}
+
 // PC 0x005E1570
 float PartCollision::GetRadius() const
 {

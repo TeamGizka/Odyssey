@@ -333,24 +333,6 @@ public:
     CGuiImageParams m_cParams;
 };
 
-inline void CGuiImageParams::SetAlignment(int nAlignment)
-{
-    m_nAlignment = nAlignment;
-    if (m_pImage != NULL)
-    {
-        m_pImage->SetExtent(m_pImage->m_cExtent);
-    }
-}
-
-inline void CGuiImageParams::SetDrawStyle(int nDrawStyle)
-{
-    m_bTiled = nDrawStyle;
-    if (m_pImage != NULL)
-    {
-        m_pImage->SetExtent(m_pImage->m_cExtent);
-    }
-}
-
 inline void CGuiImageParams::SetImageObject(CGuiImage* pImage)
 {
     m_pImage = pImage;

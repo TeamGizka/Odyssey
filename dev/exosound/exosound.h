@@ -347,12 +347,7 @@ public:
 class CVOSoundBank
 {
 public:
-    CVOSoundBank()
-    {
-        m_nReferences = 0;
-        m_pWaveBank = NULL;
-        m_pSoundBank = NULL;
-    }
+    CVOSoundBank();
     ~CVOSoundBank();
 
     BOOL Init(const CExoString& sConversation);
@@ -379,12 +374,7 @@ public:
 class CSoundSet
 {
 public:
-    CSoundSet()
-    {
-        m_nReferences = 0;
-        m_pWaveBank = NULL;
-        m_pSoundBank = NULL;
-    }
+    CSoundSet();
     ~CSoundSet();
 //
 //

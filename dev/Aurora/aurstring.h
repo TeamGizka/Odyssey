@@ -199,7 +199,7 @@ public:
     virtual void* GetExternalData() { return m_pExternalData; }
     virtual void SetExternalData(void* pData) { m_pExternalData = pData; }  // PC 0x0064A460
     virtual CAurObject* HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pInfo);
-    virtual void GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum) {}
+    virtual void GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum);
     virtual CAurObject* AsCAurObject() { return 0; }
     virtual StringGob* AsString() { return this; }
     virtual BOOL AttachCornersToObjects(CAurObject* pObject, char* sPart1, char* sPart2);

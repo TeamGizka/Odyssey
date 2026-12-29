@@ -29,13 +29,7 @@ public:
     unsigned char m_nCount;
     int m_nCondVariable;
 
-    CInventorySlot()
-    {
-        m_nType = ITEM_TYPE_UNKNOWN;
-        m_nCount = 0;
-        m_nItemId = 0;
-        m_nCondVariable = -1;
-    }
+    CInventorySlot();
 
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);

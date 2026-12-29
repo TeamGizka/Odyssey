@@ -3854,6 +3854,10 @@ void CPanelOptionsDifficulty::OnEnter(CGuiControl* pControl, long nParam)
     }
 }
 
+void CPanelOptionsDifficulty::OnExit(CGuiControl* pControl, long nParam)
+{
+}
+
 // PC 0x005724D0
 void CPanelOptionsDifficulty::OnListUp(CGuiControl* pControl, long nParam)
 {
@@ -4279,6 +4283,10 @@ void CPanelOptionsFeedback::OnEnter(CGuiControl* pControl, long nParam)
     }
 }
 
+void CPanelOptionsFeedback::OnExit(CGuiControl* pControl, long nParam)
+{
+}
+
 // PC 0x0056FBF0
 void CPanelOptionsFeedback::OnLeft(CGuiControl* pControl, long nParam)
 {
@@ -4398,14 +4406,6 @@ void CPanelOptionsFeedback::OnListDown(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

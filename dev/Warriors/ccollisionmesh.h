@@ -140,7 +140,7 @@ public:
         return 0;
     }
     // PC 0x004F5440
-    virtual int LoadDefaultMesh() { return 1; }
+    virtual int LoadDefaultMesh();
     virtual int SaveBinaryMesh(const CExoString& sFileName);
     virtual void TransformToWorld(const Vector& vPosition);
     // PC 0x004031B0

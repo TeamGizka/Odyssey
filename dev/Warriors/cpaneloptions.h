@@ -170,9 +170,7 @@ public:
     void OnSaveAndExit(CGuiControl* pControl, long nParam);
     void OnExitNoSave(CGuiControl* pControl, long nParam);
     void OnEnter(CGuiControl* pControl, long nParam);
-    void OnExit(CGuiControl* pControl, long nParam)
-    {
-    }
+    void OnExit(CGuiControl* pControl, long nParam);
     void OnLeft(CGuiControl* pControl, long nParam);
     void OnRight(CGuiControl* pControl, long nParam);
     void OnMouseWheel(CGuiControl* pControl, long nParam);
@@ -219,9 +217,7 @@ public:
     void OnExitNoSave(CGuiControl* pControl, long nParam);
     void OnDefaultButton(CGuiControl* pControl, long nParam);
     void OnEnter(CGuiControl* pControl, long nParam);
-    void OnExit(CGuiControl* pControl, long nParam)
-    {
-    }
+    void OnExit(CGuiControl* pControl, long nParam);
     void OnLeft(CGuiControl* pControl, long nParam);
     void OnRight(CGuiControl* pControl, long nParam);
     void OnListUp(CGuiControl* pControl, long nParam);

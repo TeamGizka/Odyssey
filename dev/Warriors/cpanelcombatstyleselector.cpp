@@ -34,6 +34,11 @@
 int CPanelCombatStyleSelector1::m_showingCross;
 float fStyleSwitchDelay = 0.5f;
 
+CPanelCombatStyleSelector::CPanelCombatStyleSelector(CManagerWarriors* pManager)
+    : CGuiPanel((CGuiManager*)pManager)
+{
+}
+
 // PC 0x00540C20
 void CPanelCombatStyleSelector::PerformAction(unsigned char nSlot, BOOL bForce)
 {

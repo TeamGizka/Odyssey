@@ -400,12 +400,7 @@ public:
 class CustomAnimation
 {
 public:
-    CustomAnimation()
-    {
-        m_pTree = 0;
-        m_pOutOfOrderRun = 0;
-        m_bDeactivated = 0;
-    }
+    CustomAnimation();
     virtual ~CustomAnimation();
     virtual bool IsActive() = 0;
     virtual void Deactivate() = 0;

@@ -22,10 +22,7 @@ class CManagerWarriors;
 class CPanelCombatStyleSelector : public CGuiPanel
 {
 public:
-    CPanelCombatStyleSelector(CManagerWarriors* pManager)
-        : CGuiPanel((CGuiManager*)pManager)
-    {
-    }
+    CPanelCombatStyleSelector(CManagerWarriors* pManager);
     virtual void HandleInputEvent(int nEvent, long nParam);
     virtual void OnRight(CGuiControl* pControl, long nParam) = 0;
     virtual void OnLeft(CGuiControl* pControl, long nParam) = 0;

@@ -215,6 +215,11 @@ void CCollisionMesh::GetVertexLocal(int nVertex, Vector* pvVertex)
     *pvVertex = *GetWalkMesh()->GetVertex(nVertex);
 }
 
+int CCollisionMesh::LoadDefaultMesh()
+{
+    return 1;
+}
+
 // The folded twin of SaveBinaryMesh above
 int CCollisionMesh::LoadMesh(int nType)
 {
@@ -1254,11 +1259,6 @@ BOOL CCollisionMesh::ConvertRooms(const CResRef& cLayout, const CExoString& sDir
 {
     return FALSE;
 }
-//
-//
-//
-//
-//
 //
 //
 //

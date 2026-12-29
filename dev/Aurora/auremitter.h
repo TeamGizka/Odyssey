@@ -480,7 +480,7 @@ class RenderParticle : public ISortedRenderable
 {
 public:
     RenderParticle();
-    virtual ~RenderParticle() {}
+    virtual ~RenderParticle();
     virtual void ISRDoPreRendering(Scene* pScene, float fDistance);
     virtual bool ISRShouldTestVisibility();
     virtual void ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum);

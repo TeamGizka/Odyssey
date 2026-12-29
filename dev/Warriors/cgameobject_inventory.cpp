@@ -33,6 +33,14 @@ const unsigned char CGameObject_Inventory::ITEM_NOT_FOUND = 255;
 #define SCRIPTVAR_GLOBAL_OBJECT     0x80000000
 #define SCRIPTVAR_BOOLEANS_PER_INT  32
 
+CInventorySlot::CInventorySlot()
+{
+    m_nType = ITEM_TYPE_UNKNOWN;
+    m_nCount = 0;
+    m_nItemId = 0;
+    m_nCondVariable = -1;
+}
+
 // PC 0x004E1590
 BOOL CInventorySlot::Load(CResGFF* pRes, CResStruct* pStruct)
 {

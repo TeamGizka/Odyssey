@@ -367,6 +367,11 @@ void CAurTextureBasic::SetBumpyShinyStyle(int nStyle)
         m_nBumpyShinyStyle = nStyle;
     }
 }
+
+int CAurTextureBasic::GetBumpyShinyStyle() const
+{
+    return m_nBumpyShinyStyle;
+}
 // PC 0x005990B0
 bool CAurTextureBasic::IsBumpMap() const
 {
@@ -439,6 +444,11 @@ void CAurTextureBasic::SetTxiLoaded(TXILoadedState nState)
         m_nTxiLoaded = nState;
     }
 }
+
+char* CAurTextureBasic::GetTxiData()
+{
+    return m_pTxiData;
+}
 // PC 0x005991C0
 void CAurTextureBasic::SetTxiData(unsigned char* pData, int nSize)
 {
@@ -487,6 +497,16 @@ float CAurTextureBasic::GetDiffuseBumpIntensity() const
         return m_fDiffuseBumpIntensity;
     }
     return 0.0f;
+}
+
+CAurFontInfo* CAurTextureBasic::GetFontInfo()
+{
+    return m_pFontInfo;
+}
+
+char* CAurTextureBasic::GetName() const
+{
+    return (char*)m_sName;
 }
 // PC 0x005992B0
 int CAurTextureBasic::GetFileRange() const

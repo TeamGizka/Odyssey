@@ -219,21 +219,12 @@ public:
     virtual TXILoadedState IsTxiLoaded() const;
     virtual bool IsDynamic() const;
     virtual void SetIsDynamic(bool bDynamic);
-    virtual CAurFontInfo* GetFontInfo()
-    {
-        return m_pFontInfo;
-    }
+    virtual CAurFontInfo* GetFontInfo();
     virtual unsigned char* GetImage() { return m_pImage; }
-    virtual char* GetName() const
-    {
-        return (char*)m_sName;
-    }
+    virtual char* GetName() const;
     virtual float GetAlphaMean() const;
     virtual float GetByteMean() const;
-    virtual int GetBumpyShinyStyle() const
-    {
-        return m_nBumpyShinyStyle;
-    }
+    virtual int GetBumpyShinyStyle() const;
     virtual int GetWidth() const;
     virtual int GetHeight() const;
     virtual int GetBPP() const;
@@ -254,10 +245,7 @@ public:
     virtual Vector GetSpecularColor() const;
     virtual int GetCompressionFormat() const;
     virtual int GetTxiSize() const;
-    virtual char* GetTxiData()
-    {
-        return m_pTxiData;
-    }
+    virtual char* GetTxiData();
     virtual int GetTextureFormat();
     virtual void SetTextureFormat(Aurora::AuroraTextureFormats nFormat);
     virtual void SetTxiData(unsigned char* pData, int nSize);

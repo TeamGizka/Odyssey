@@ -75,7 +75,7 @@ public:
         COLLISION_STATE_ALL = 3
     };
 
-    PartCollision(MdlNode* pNode) : Part(pNode) { m_nState = COLLISION_STATE_NONE; }
+    PartCollision(MdlNode* pNode);
     virtual ~PartCollision() {}
 
     virtual PartCollision* AsPartCollision() { return this; }

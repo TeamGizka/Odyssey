@@ -10,18 +10,7 @@
 class OpenResource
 {
 public:
-    OpenResource(int nBufferSize)
-    {
-        m_pFile = 0;
-        m_nLines = -1;
-        m_nBufferSize = nBufferSize;
-        m_pBuffer = 0;
-        m_pData = 0;
-        m_nDataLeft = 0;
-        m_nResType = 0;
-        m_nBytesRead = 0;
-        m_pResource = 0;
-    }
+    OpenResource(int nBufferSize);
     ~OpenResource();
 
     FILE* m_pFile;

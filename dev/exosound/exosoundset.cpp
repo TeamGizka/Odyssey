@@ -4,6 +4,13 @@
 // A sound set nobody uses for ten seconds may be replaced
 #define SOUNDSET_UNUSED_TIME 10000
 
+CSoundSet::CSoundSet()
+{
+    m_nReferences = 0;
+    m_pWaveBank = NULL;
+    m_pSoundBank = NULL;
+}
+
 // PC 0x00678290
 BOOL CSoundSet::Init(const CExoString& sSoundSet)
 {

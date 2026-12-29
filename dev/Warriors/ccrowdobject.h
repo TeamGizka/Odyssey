@@ -42,10 +42,7 @@ public:
 class CCrowdGoal
 {
 public:
-    CCrowdGoal()
-    {
-        memset(this, 0, sizeof(CCrowdGoal));
-    }
+    CCrowdGoal();
 
     Vector GetPosition() { return m_vPosition; }
     float GetRadius() { return m_fRadius; }

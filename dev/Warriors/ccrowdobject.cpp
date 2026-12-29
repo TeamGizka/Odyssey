@@ -59,11 +59,11 @@ float CCrowdVehicle::HEIGHT = 1.0f;
 float CCrowdVehicle::RADIUS = 2.0f;
 float CCrowdVehicle::MIN_SPEED_STAND = 0.005f;
 
-//
-//
-//
-//
-//
+CCrowdGoal::CCrowdGoal()
+{
+    memset(this, 0, sizeof(CCrowdGoal));
+}
+
 //
 //
 //
