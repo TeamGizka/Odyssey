@@ -98,6 +98,9 @@ public:
 class CMGGroundRocket : public CMGProjectile
 {
 public:
+    static const float MIN_HEIGHT;
+    static const float MAX_HEIGHT;
+
     CMGGroundRocket();
 
     virtual CMGObject* GetNext() { return this + 1; }

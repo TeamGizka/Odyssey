@@ -1,6 +1,5 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  mgenemy.cpp
-//
 //  The enemies of the flying mini-game.
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -28,6 +27,7 @@
 
 #define MGENEMY_AMBIENT_SOUND_DISTANCE  200.0f
 #define MGENEMY_TURN_RATE               180.0f
+const float CMGGroundEnemy::MAX_ANGLE_SHIFT_PER_SEC = 180.0f;
 
 // How the model of an enemy turns to its course
 #define MGENEMY_ORIENTATION_NONE        0

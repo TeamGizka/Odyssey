@@ -32,8 +32,8 @@
 #define MGGROUNDROCKET_PHASE_DROP       0
 #define MGGROUNDROCKET_PHASE_RUN        1
 
-const float MGGROUNDROCKET_RUN_HEIGHT = 2.0f;
-const float MGGROUNDROCKET_MAX_HEIGHT = 40.0f;
+const float CMGGroundRocket::MIN_HEIGHT = 2.0f;
+const float CMGGroundRocket::MAX_HEIGHT = 40.0f;
 const float MGBOMB_FORWARD_SPEED = 100.0f;
 #define MGBOMB_WATER_HEIGHT             -5.0f
 #define MGBARREL_RANGE                  5.5f
@@ -596,7 +596,7 @@ void CMGGroundRocket::Update(float fDeltaTime)
             vPosition.m_fY = m_vStartPosition.m_fY + m_fTime * m_vStartVelocity.m_fY;
             vPosition.m_fZ = m_vStartPosition.m_fZ - m_fTime * m_fAcceleration * m_fTime * 0.5f;
             m_fHeight = vPosition.m_fZ - g_pMiniGame->ComputeHeight(vPosition, false);
-            if (m_fHeight < MGGROUNDROCKET_RUN_HEIGHT)
+            if (m_fHeight < MIN_HEIGHT)
             {
                 m_nPhase = MGGROUNDROCKET_PHASE_RUN;
                 m_vStartVelocity = (vPosition - m_pModel->GetPosition()) / fDeltaTime;
@@ -610,7 +610,7 @@ void CMGGroundRocket::Update(float fDeltaTime)
             vPosition.m_fX = m_vStartPosition.m_fX;
             vPosition.m_fY = m_vStartPosition.m_fY + m_fTime * m_fDuration * m_fTime * 0.5f;
             vPosition.m_fZ = g_pMiniGame->ComputeHeight(vPosition, false) + m_fHeight;
-            if (vPosition.m_fZ > MGGROUNDROCKET_MAX_HEIGHT)
+            if (vPosition.m_fZ > MAX_HEIGHT)
             {
                 TakeDamage(MG_DESTROY_DAMAGE);
             }

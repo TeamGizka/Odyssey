@@ -72,6 +72,8 @@ public:
 class CMGGroundEnemy : public CMGEnemy
 {
 public:
+    static const float MAX_ANGLE_SHIFT_PER_SEC;
+
     CMGGroundEnemy()
     {
         m_bGroundUnit = true;
