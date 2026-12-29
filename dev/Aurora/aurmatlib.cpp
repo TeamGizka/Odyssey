@@ -91,22 +91,22 @@ int DefaultCompareNodeMaterial(const CNodeMaterial* pFirst, const CNodeMaterial*
     }
     else
     {
-        int nResult = _stricmp(pFirst->m_asTextures[0], pSecond->m_asTextures[0]);
+        int nResult = stricmp(pFirst->m_asTextures[0], pSecond->m_asTextures[0]);
         if (nResult != 0)
             return nResult;
-        nResult = _stricmp(pFirst->m_asTextures[1], pSecond->m_asTextures[1]);
+        nResult = stricmp(pFirst->m_asTextures[1], pSecond->m_asTextures[1]);
         if (nResult != 0)
             return nResult;
-        nResult = _stricmp(pFirst->m_asTextures[2], pSecond->m_asTextures[2]);
+        nResult = stricmp(pFirst->m_asTextures[2], pSecond->m_asTextures[2]);
         if (nResult != 0)
             return nResult;
-        nResult = _stricmp(pFirst->m_asTextures[3], pSecond->m_asTextures[3]);
+        nResult = stricmp(pFirst->m_asTextures[3], pSecond->m_asTextures[3]);
         if (nResult != 0)
             return nResult;
-        nResult = _stricmp(pFirst->m_asTextures[4], pSecond->m_asTextures[4]);
+        nResult = stricmp(pFirst->m_asTextures[4], pSecond->m_asTextures[4]);
         if (nResult != 0)
             return nResult;
-        return _stricmp(pFirst->m_asTextures[5], pSecond->m_asTextures[5]);
+        return stricmp(pFirst->m_asTextures[5], pSecond->m_asTextures[5]);
     }
 }
 

@@ -590,7 +590,7 @@ Animation* FindRegularAnimation(Model* pModel, char* sName, bool bSearchSupermod
     int nAnimation;
     for (nAnimation = 0; nAnimation < pModel->m_lAnimations.m_nCount; ++nAnimation)
     {
-        if (_stricmp(pModel->m_lAnimations[nAnimation]->m_sName, sName) == 0)
+        if (stricmp(pModel->m_lAnimations[nAnimation]->m_sName, sName) == 0)
         {
             return pModel->m_lAnimations[nAnimation];
         }
@@ -608,7 +608,7 @@ Animation* FindRegularAnimation(Model* pModel, char* sName, bool bSearchSupermod
     char sDefault[] = "default";
     for (nAnimation = 0; nAnimation < pModel->m_lAnimations.m_nCount; ++nAnimation)
     {
-        if (_stricmp(pModel->m_lAnimations[nAnimation]->m_sName, sDefault) == 0)
+        if (stricmp(pModel->m_lAnimations[nAnimation]->m_sName, sDefault) == 0)
         {
             return pModel->m_lAnimations[nAnimation];
         }
@@ -631,7 +631,7 @@ Animation* FindAnimation(Gob* pGob, char* sName, Model** ppModel)
     int nAnimation;
     for (nAnimation = 0; nAnimation < pGob->m_pModel->m_lAnimations.GetSize(); ++nAnimation)
     {
-        if (_stricmp(pGob->m_pModel->m_lAnimations[nAnimation]->m_sName, sName) == 0)
+        if (stricmp(pGob->m_pModel->m_lAnimations[nAnimation]->m_sName, sName) == 0)
         {
             return pGob->m_pModel->m_lAnimations[nAnimation];
         }
@@ -662,7 +662,7 @@ Animation* FindAnimation(Gob* pGob, char* sName, Model** ppModel)
     char sDefault[] = "default";
     for (nAnimation = 0; nAnimation < pGob->m_pModel->m_lAnimations.GetSize(); ++nAnimation)
     {
-        if (_stricmp(pGob->m_pModel->m_lAnimations[nAnimation]->m_sName, sDefault) == 0)
+        if (stricmp(pGob->m_pModel->m_lAnimations[nAnimation]->m_sName, sDefault) == 0)
         {
             return pGob->m_pModel->m_lAnimations[nAnimation];
         }
@@ -771,7 +771,7 @@ void Gob::DoStringEvent(char* sEvent, void* pData)
         if (pCallBack->m_bPending)
         {
             pCallBack->m_bPending = false;
-            if (pCallBack->m_sEvent[0] == 0 || pCallBack->m_sEvent[0] == '*' || _stricmp(pCallBack->m_sEvent, sEvent) == 0)
+            if (pCallBack->m_sEvent[0] == 0 || pCallBack->m_sEvent[0] == '*' || stricmp(pCallBack->m_sEvent, sEvent) == 0)
             {
                 pCallBack->m_pCallBack(this, sEvent, pCallBack->m_pData, pData);
                 if (pThis == 0)
@@ -3718,7 +3718,7 @@ int Gob::GetAddInAnimationIndex(char* sName) const
 {
     for (int nIndex = 0; nIndex < m_lstAddInAnimations.GetSize(); ++nIndex)
     {
-        if (_stricmp(sName, m_lstAddInAnimations[nIndex].m_pModel->m_sName) == 0)
+        if (stricmp(sName, m_lstAddInAnimations[nIndex].m_pModel->m_sName) == 0)
         {
             return nIndex;
         }
@@ -4770,7 +4770,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
                 }
                 AnimRun* pRun = m_lstAnimRuns[nIndex];
                 if (((nFlags & ANIMATION_FLAG_STOP) || (pRun->m_nFlags & ANIMATION_FLAG_QUEUE)) &&
-                    (sName == 0 || *sName == 0 || _stricmp(pRun->m_pAnimation->m_sName, sName) == 0))
+                    (sName == 0 || *sName == 0 || stricmp(pRun->m_pAnimation->m_sName, sName) == 0))
                 {
                     AnimRun* pOldRun = m_lstAnimRuns[nIndex];
                     m_lstAnimRuns.DelIndex(nIndex);
@@ -4782,7 +4782,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
         return 1;
     }
 
-    if (sName == 0 || *sName == 0 || _stricmp("NULL", sName) == 0)
+    if (sName == 0 || *sName == 0 || stricmp("NULL", sName) == 0)
     {
         bool bNullCalled = g_bPlayAnimationNullCalled;
         g_bPlayAnimationNullCalled = true;
@@ -4808,7 +4808,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
     {
         for (int nIndex = m_lstAnimRuns.m_nCount - 1; nIndex >= 0; --nIndex)
         {
-            if (_stricmp(m_lstAnimRuns[nIndex]->m_pAnimation->m_sName, sName) == 0)
+            if (stricmp(m_lstAnimRuns[nIndex]->m_pAnimation->m_sName, sName) == 0)
             {
                 pRun = m_lstAnimRuns[nIndex];
                 if (nFlags & ANIMATION_FLAG_STOP_OUT_OF_ORDER)
@@ -4822,7 +4822,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
             }
         }
     }
-    if (pRun == 0 && _stricmp(sName, "current") == 0)
+    if (pRun == 0 && stricmp(sName, "current") == 0)
     {
         pRun = CurrentAnimation(this);
     }
@@ -4983,7 +4983,7 @@ void Gob::SetAnimationFlag(const char* sName, int nFlag, bool bSet)
         int nMask = nFlag & (ANIMATION_FLAG_NO_LOOP | ANIMATION_FLAG_OUT_OF_PLACE | ANIMATION_FLAG_FORCE_ANIMATE | ANIMATION_FLAG_SETTABLE);
         for (int nIndex = 0; nIndex < m_lstAnimRuns.GetSize(); ++nIndex)
         {
-            if (_stricmp(sName, m_lstAnimRuns[nIndex]->m_pAnimation->m_sName) == 0)
+            if (stricmp(sName, m_lstAnimRuns[nIndex]->m_pAnimation->m_sName) == 0)
             {
                 if (bSet)
                 {
@@ -5040,7 +5040,7 @@ void* Gob::GetAnimation(char* sName, float* pfTime, float* pfLength)
     AnimRun* pRun = 0;
     for (int nRun = 0; nRun < m_lstAnimRuns.GetSize(); ++nRun)
     {
-        if (_stricmp(m_lstAnimRuns[nRun]->m_pAnimation->m_sName, sName) == 0)
+        if (stricmp(m_lstAnimRuns[nRun]->m_pAnimation->m_sName, sName) == 0)
         {
             pRun = m_lstAnimRuns[nRun];
             break;

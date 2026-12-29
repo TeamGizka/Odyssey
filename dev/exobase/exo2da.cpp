@@ -344,7 +344,7 @@ void C2DA::CopyAsFixed(const I2DAProducer* pProducer)
 // PC 0x00657F90
 int C2DA::GetRowIndex(const CExoString& sRowLabel) const
 {
-    if (_stricmp(m_sLastRowLabel.CStr(), sRowLabel.CStr()) == 0)
+    if (stricmp(m_sLastRowLabel.CStr(), sRowLabel.CStr()) == 0)
     {
         return m_nLastRowIndex;
     }
@@ -355,7 +355,7 @@ int C2DA::GetRowIndex(const CExoString& sRowLabel) const
     {
         for (nRow = 0; nRow < m_nNumRows; nRow++)
         {
-            if (_stricmp(m_pRowLabelStrings[nRow], sRowLabel.CStr()) == 0)
+            if (stricmp(m_pRowLabelStrings[nRow], sRowLabel.CStr()) == 0)
             {
                 break;
             }
@@ -386,7 +386,7 @@ int C2DA::GetRowIndex(const CExoString& sRowLabel) const
 // PC 0x00658040
 int C2DA::GetColumnIndex(const CExoString& sColumnLabel) const
 {
-    if (_stricmp(m_sLastColumnLabel.CStr(), sColumnLabel.CStr()) == 0)
+    if (stricmp(m_sLastColumnLabel.CStr(), sColumnLabel.CStr()) == 0)
     {
         return m_nLastColumnIndex;
     }
@@ -397,7 +397,7 @@ int C2DA::GetColumnIndex(const CExoString& sColumnLabel) const
     {
         for (nColumn = 0; nColumn < m_nNumColumns; nColumn++)
         {
-            if (_stricmp(m_pColumnLabelStrings[nColumn], sColumnLabel.CStr()) == 0)
+            if (stricmp(m_pColumnLabelStrings[nColumn], sColumnLabel.CStr()) == 0)
             {
                 break;
             }
@@ -2131,7 +2131,7 @@ BOOL C2DA::IsEqual(const C2DA& c2DA) const
         GetRowLabel(nRow, &sEntry);
         c2DA.GetRowLabel(nRow, &sOtherEntry);
 
-        if (_stricmp(sEntry.CStr(), sOtherEntry.CStr()) != 0)
+        if (stricmp(sEntry.CStr(), sOtherEntry.CStr()) != 0)
         {
             return FALSE;
         }
@@ -2142,7 +2142,7 @@ BOOL C2DA::IsEqual(const C2DA& c2DA) const
         GetColumnLabel(nColumn, &sEntry);
         c2DA.GetColumnLabel(nColumn, &sOtherEntry);
 
-        if (_stricmp(sEntry.CStr(), sOtherEntry.CStr()) != 0)
+        if (stricmp(sEntry.CStr(), sOtherEntry.CStr()) != 0)
         {
             return FALSE;
         }

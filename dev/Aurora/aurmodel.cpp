@@ -4860,7 +4860,7 @@ char* EditCloth(char* sArguments)
         for (int i = 0; i < pRoom->m_lstTriMeshes.m_nCount && !bFound; i++)
         {
             pPart = pRoom->m_lstTriMeshes[i];
-            if (_stricmp(sPart, pPart->Name()) == 0)
+            if (stricmp(sPart, pPart->Name()) == 0)
             {
                 bFound = true;
             }
@@ -4878,7 +4878,7 @@ char* EditCloth(char* sArguments)
     }
     MdlNodeCloth* pNode = pCloth->m_pNode->AsMdlNodeCloth();
 
-    if (_stricmp(sProperty, "friction") == 0)
+    if (stricmp(sProperty, "friction") == 0)
     {
         float fFriction;
         if (sscanf(sValue1, "%f", &fFriction) == 0)
@@ -4887,7 +4887,7 @@ char* EditCloth(char* sArguments)
         }
         pNode->m_fFriction = fFriction;
     }
-    else if (_stricmp(sProperty, "accuracy") == 0)
+    else if (stricmp(sProperty, "accuracy") == 0)
     {
         int nAccuracy;
         if (sscanf(sValue1, "%d", &nAccuracy) == 0)
@@ -4896,7 +4896,7 @@ char* EditCloth(char* sArguments)
         }
         pNode->m_nAccuracy = nAccuracy;
     }
-    else if (_stricmp(sProperty, "gravity") == 0)
+    else if (stricmp(sProperty, "gravity") == 0)
     {
         float fX;
         float fY;
@@ -6928,7 +6928,7 @@ void Gob::GraftShadowModel(char* sModel)
     {
         g_pShadowGraftManager->DeleteReference(m_pShadowGraft);
     }
-    if (sModel && _stricmp(sModel, "NULL") && strlen(sModel))
+    if (sModel && stricmp(sModel, "NULL") && strlen(sModel))
     {
         m_pShadowGraft = g_pShadowGraftManager->GetShadowGraft(this, sModel);
         if (m_pShadowGraft)
@@ -6938,7 +6938,7 @@ void Gob::GraftShadowModel(char* sModel)
                 Part* pPart = lstParts[i];
                 pPart->m_pShadowPart = m_pShadowGraft->GetShadowPart(pPart->m_pNode->m_nNodeID);
                 if (pPart->m_pShadowPart &&
-                    _stricmp(pPart->m_pNode->TranslateNodeName(), pPart->m_pShadowPart->m_pNode->TranslateNodeName()))
+                    stricmp(pPart->m_pNode->TranslateNodeName(), pPart->m_pShadowPart->m_pNode->TranslateNodeName()))
                 {
                     pPart->m_pShadowPart = 0;
                 }

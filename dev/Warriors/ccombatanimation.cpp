@@ -1932,7 +1932,7 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned int nStyle, unsigned
                     CExoString sSkeleton;
                     g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(nAppearance, "Skeleton", &sSkeleton);
                     int nSwap = nPreviousAppearance;
-                    if (_stricmp(sSkeleton.CStr(), "human") == 0 && nAppearance != APPEARANCE_TRANSFORM_SOURCE && nAppearance != APPEARANCE_TRANSFORM_TARGET)
+                    if (stricmp(sSkeleton.CStr(), "human") == 0 && nAppearance != APPEARANCE_TRANSFORM_SOURCE && nAppearance != APPEARANCE_TRANSFORM_TARGET)
                     {
                         nPreviousAppearance = nAppearance;
                         nAppearance = nSwap;

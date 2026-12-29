@@ -204,7 +204,7 @@ CMGObject::~CMGObject()
 // PC 0x00685AA0
 inline int CMGObject::EnumPrimWeapHooks(CAurPart* pPart)
 {
-    return _strnicmp("WeapHook_prim", pPart->Name(), 13) == 0;
+    return strnicmp("WeapHook_prim", pPart->Name(), 13) == 0;
 }
 
 // PC 0x00685AD0

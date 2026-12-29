@@ -383,7 +383,7 @@ void RenderLightMapped(PartTriMesh* pPart)
         D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
         if (!(pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR))
         {
-            if (_stricmp(pTexture->GetName(), "L12_misc01") == 0 && pMaterial->m_vDecalMultiplier.m_fX == 0.5f)
+            if (stricmp(pTexture->GetName(), "L12_misc01") == 0 && pMaterial->m_vDecalMultiplier.m_fX == 0.5f)
             {
                 Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
             }
@@ -1356,7 +1356,7 @@ void RenderIrradianceSphereMapped(PartTriMesh* pPart, bool bLightMapped)
         }
         else
         {
-            if (_stricmp(pMaterial->m_pTexture0->GetName(), "N_Hui01") == 0)
+            if (stricmp(pMaterial->m_pTexture0->GetName(), "N_Hui01") == 0)
             {
                 bNoRimLight = true;
             }

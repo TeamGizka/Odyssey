@@ -613,7 +613,7 @@ void AnimEventDoDeath(CAurObject* pObject, char* szEvent, void* pUserData, void*
 // PC 0x004CB0F0
 void AnimEventDoDeath(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
 {
-    if (_strnicmp(szEvent, "done", 4) == 0 && strcmp(szEvent + 4, "diebck2") == 0)
+    if (strnicmp(szEvent, "done", 4) == 0 && strcmp(szEvent + 4, "diebck2") == 0)
     {
         CCreature* pCreature = (CCreature*)pUserData;
         pCreature->DoDeath();

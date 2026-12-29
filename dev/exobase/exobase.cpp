@@ -610,7 +610,7 @@ void CExoBase::AddAlias(CIniParser& iniFile, const CExoString& sAlias)
         _snprintf(szEntry, 128, ".\\");
     }
 
-    if (_strnicmp(szEntry, "d:\\", 3) != 0)
+    if (strnicmp(szEntry, "d:\\", 3) != 0)
     {
         g_pExoBase->m_pExoAliasList->Add(sAlias, szEntry);
     }

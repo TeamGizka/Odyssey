@@ -58,7 +58,7 @@ char* EditMaterial(char* sArguments)
         for (int i = 0; i < pRoom->m_lstTriMeshes.m_nCount && !bFound; i++)
         {
             pPart = pRoom->m_lstTriMeshes[i];
-            if (_stricmp(sPart, pPart->Name()) == 0)
+            if (stricmp(sPart, pPart->Name()) == 0)
             {
                 bFound = true;
             }
@@ -105,31 +105,31 @@ char* EditMaterial(char* sArguments)
         pMaterial->Copy(pNodeMaterial);
     }
 
-    if (_stricmp("Texture0", sProperty) == 0)
+    if (stricmp("Texture0", sProperty) == 0)
     {
         pMaterial->SetTexture(0, sValue1);
     }
-    else if (_stricmp("Texture1", sProperty) == 0)
+    else if (stricmp("Texture1", sProperty) == 0)
     {
         pMaterial->SetTexture(1, sValue1);
     }
-    else if (_stricmp("Texture2", sProperty) == 0)
+    else if (stricmp("Texture2", sProperty) == 0)
     {
         pMaterial->SetTexture(2, sValue1);
     }
-    else if (_stricmp("Texture3", sProperty) == 0)
+    else if (stricmp("Texture3", sProperty) == 0)
     {
         pMaterial->SetTexture(3, sValue1);
     }
-    else if (_stricmp("bumpmap", sProperty) == 0)
+    else if (stricmp("bumpmap", sProperty) == 0)
     {
         pMaterial->SetBumpMap(sValue1);
     }
-    else if (_stricmp("envmap", sProperty) == 0)
+    else if (stricmp("envmap", sProperty) == 0)
     {
         pMaterial->SetEnvMap(sValue1);
     }
-    else if (_stricmp("RenderPathID", sProperty) == 0)
+    else if (stricmp("RenderPathID", sProperty) == 0)
     {
         int nRenderPathID;
         if (sscanf(sValue1, "%d", &nRenderPathID) == 0)
@@ -141,7 +141,7 @@ char* EditMaterial(char* sArguments)
             return "Parameter out of range for property 'RenderPathID'.\n";
         }
     }
-    else if (_stricmp("Opacity1", sProperty) == 0)
+    else if (stricmp("Opacity1", sProperty) == 0)
     {
         int nOpacity;
         if (sscanf(sValue1, "%d", &nOpacity) == 0)
@@ -153,7 +153,7 @@ char* EditMaterial(char* sArguments)
             return "Parameter out of range for property 'Opacity1'.\n";
         }
     }
-    else if (_stricmp("Opacity2", sProperty) == 0)
+    else if (stricmp("Opacity2", sProperty) == 0)
     {
         int nOpacity;
         if (sscanf(sValue1, "%d", &nOpacity) == 0)
@@ -165,7 +165,7 @@ char* EditMaterial(char* sArguments)
             return "Parameter out of range for property 'Opacity2'.\n";
         }
     }
-    else if (_stricmp("Diffuse", sProperty) == 0)
+    else if (stricmp("Diffuse", sProperty) == 0)
     {
         float fRed;
         float fGreen;
@@ -188,7 +188,7 @@ char* EditMaterial(char* sArguments)
         }
         pMaterial->SetDiffuse(Vector(fRed, fGreen, fBlue));
     }
-    else if (_stricmp("Ambient", sProperty) == 0)
+    else if (stricmp("Ambient", sProperty) == 0)
     {
         float fRed;
         float fGreen;
@@ -211,7 +211,7 @@ char* EditMaterial(char* sArguments)
         }
         pMaterial->SetAmbient(Vector(fRed, fGreen, fBlue));
     }
-    else if (_stricmp("CubeMultiplier", sProperty) == 0)
+    else if (stricmp("CubeMultiplier", sProperty) == 0)
     {
         float fMultiplier;
         if (sscanf(sValue1, "%f", &fMultiplier) == 0)
@@ -220,7 +220,7 @@ char* EditMaterial(char* sArguments)
         }
         pMaterial->m_fCubeMultiplier = fMultiplier;
     }
-    else if (_stricmp("Falloff", sProperty) == 0)
+    else if (stricmp("Falloff", sProperty) == 0)
     {
         float fFalloff;
         if (sscanf(sValue1, "%f", &fFalloff) == 0)
@@ -233,7 +233,7 @@ char* EditMaterial(char* sArguments)
         }
         pMaterial->m_fFalloff = 1.0f - fFalloff / 90.0f;
     }
-    else if (_stricmp("BumpCoordMultiplier", sProperty) == 0)
+    else if (stricmp("BumpCoordMultiplier", sProperty) == 0)
     {
         float fMultiplier;
         if (sscanf(sValue1, "%f", &fMultiplier) == 0)
@@ -242,7 +242,7 @@ char* EditMaterial(char* sArguments)
         }
         pMaterial->m_fBumpCoordMultiplier = fMultiplier;
     }
-    else if (_stricmp("Doublesided", sProperty) == 0)
+    else if (stricmp("Doublesided", sProperty) == 0)
     {
         int nDoublesided;
         if (sscanf(sValue1, "%d", &nDoublesided) == 0)
@@ -694,7 +694,7 @@ void CBaseMaterial::SetBumpMap(char* sName)
         AurTextureRelease(m_pBumpMap);
         m_pBumpMap = NULL;
     }
-    if (_stricmp("NULL", sName) != 0)
+    if (stricmp("NULL", sName) != 0)
     {
         m_pBumpMap = AurTextureGet(sName);
     }
@@ -708,7 +708,7 @@ void CBaseMaterial::SetEnvMap(char* sName)
         AurTextureRelease(m_pEnvMap);
         m_pEnvMap = NULL;
     }
-    if (_stricmp("NULL", sName) != 0)
+    if (stricmp("NULL", sName) != 0)
     {
         m_pEnvMap = AurTextureGet(sName);
         m_pEnvMap->SetBumpyShinyStyle(1);

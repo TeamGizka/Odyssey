@@ -311,7 +311,7 @@ void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, int bInterr
             for (int i = 0; i < pCues->num; i++)
             {
                 _PCSoundCue* pSoundCue = (*pCues)[i];
-                if (!_stricmp(pSoundCue->m_pCueData->m_sName.CStr(), sEntry.CStr()))
+                if (!stricmp(pSoundCue->m_pCueData->m_sName.CStr(), sEntry.CStr()))
                 {
                     nCue = i;
                     break;
@@ -538,7 +538,7 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
                 for (int i = 0; i < pData->m_lCues.GetSize(); i++)
                 {
                     _PCSoundCue* pSoundCue = pData->m_lCues[i];
-                    if (!_stricmp(pSoundCue->m_pCueData->m_sName.CStr(), (sCueName + "f").CStr()))
+                    if (!stricmp(pSoundCue->m_pCueData->m_sName.CStr(), (sCueName + "f").CStr()))
                     {
                         nCue = i;
                         break;
@@ -551,7 +551,7 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
                 for (int i = 0; i < pData->m_lCues.GetSize(); i++)
                 {
                     _PCSoundCue* pSoundCue = pData->m_lCues[i];
-                    if (!_stricmp(pSoundCue->m_pCueData->m_sName.CStr(), sCueName.CStr()))
+                    if (!stricmp(pSoundCue->m_pCueData->m_sName.CStr(), sCueName.CStr()))
                     {
                         nCue = i;
                         break;

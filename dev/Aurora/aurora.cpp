@@ -893,7 +893,7 @@ void AurDumpDelayFreedTexture(char* sName)
     {
         for (int i = g_lstDelayFreeTextures[nFrame].GetSize() - 1; i >= 0; i--)
         {
-            if (_stricmp(sName, g_lstDelayFreeTextures[nFrame][i]->GetName()) == 0)
+            if (stricmp(sName, g_lstDelayFreeTextures[nFrame][i]->GetName()) == 0)
             {
                 AurTextureRelease(g_lstDelayFreeTextures[nFrame][i]);
                 g_lstDelayFreeTextures[nFrame].DelIndex(i);

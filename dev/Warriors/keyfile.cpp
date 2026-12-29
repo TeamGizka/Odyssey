@@ -160,7 +160,7 @@ int KeyFileValidate(char* szFileName, char* szName, int nVersion, KeyFileData* p
     {
         return KEYFILE_WRONG_VERSION;
     }
-    if (_stricmp(szName, pData->szName) != 0)
+    if (stricmp(szName, pData->szName) != 0)
     {
         return KEYFILE_WRONG_NAME;
     }

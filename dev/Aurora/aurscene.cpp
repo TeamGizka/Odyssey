@@ -1626,7 +1626,7 @@ Scene* FindScene(char* sName)
 {
     for (int i = 0; i < Scenes.GetSize(); i++)
     {
-        if (_stricmp(sName, Scenes[i]->m_sName) == 0)
+        if (stricmp(sName, Scenes[i]->m_sName) == 0)
         {
             return Scenes[i];
         }
@@ -1640,7 +1640,7 @@ CAurObject* Scene::GetObjectA(char* sName)
     {
         for (int j = 0; j < m_alstObjects[i].GetSize(); j++)
         {
-            if (_stricmp(sName, m_alstObjects[i][j]->m_sName) == 0)
+            if (stricmp(sName, m_alstObjects[i][j]->m_sName) == 0)
             {
                 return m_alstObjects[i][j];
             }
@@ -4597,7 +4597,7 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
 // PC 0x005EAA60
 MdlNode* findnode(MdlNode* pNode, char* sName)
 {
-    if (_stricmp(pNode->TranslateNodeName(), sName) == 0)
+    if (stricmp(pNode->TranslateNodeName(), sName) == 0)
     {
         return pNode;
     }
@@ -4653,7 +4653,7 @@ CAurRoom* Scene::FindRoom(char* sName)
 {
     for (int i = 0; i < m_lstRooms.GetSize(); i++)
     {
-        if (_stricmp(sName, m_lstRooms[i]->m_sName) == 0)
+        if (stricmp(sName, m_lstRooms[i]->m_sName) == 0)
         {
             return m_lstRooms[i];
         }
@@ -4734,7 +4734,7 @@ int Scene::LoadVisibility(char* sName)
         sRoomName[0] = 0;
         nVisibleRooms = 0;
         sscanf(sLine, "%s%d", sRoomName, &nVisibleRooms);
-        if (_stricmp(sRoomName, "[adjacent]") == 0)
+        if (stricmp(sRoomName, "[adjacent]") == 0)
         {
             bAdjacent = true;
         }
@@ -4936,7 +4936,7 @@ int Scene::SpawnRooms(char* sName)
             SpawnRoom(sObjectName, vPosition, Quaternion());
             nRoomCount--;
         }
-        if (_stricmp("roomcount", firstword(sLine)) == 0)
+        if (stricmp("roomcount", firstword(sLine)) == 0)
         {
             Parse(sLine + 9, nRoomCount);
         }
@@ -4953,7 +4953,7 @@ int Scene::SpawnRooms(char* sName)
             }
             nTrackCount--;
         }
-        if (_stricmp("trackcount", firstword(sLine)) == 0)
+        if (stricmp("trackcount", firstword(sLine)) == 0)
         {
             Parse(sLine + 10, nTrackCount);
         }
@@ -5091,7 +5091,7 @@ void Scene::LoadRoomAsynch(CAurRoom* pRoom)
         return;
     }
     char* sRoomName = pRoom->m_sName;
-    if (sRoomName != 0 && _stricmp(sRoomName, "NULL") != 0 &&
+    if (sRoomName != 0 && stricmp(sRoomName, "NULL") != 0 &&
         pRoom->m_sName[strlen(pRoom->m_sName) - 1] != '_')
     {
         sprintf(sName, "%s-a", sRoomName);

@@ -48,7 +48,7 @@ int CCacheFontManager::GetFontIndex(char* sFontName)
 {
     for (int nFont = 0; nFont < m_nNumFonts; nFont++)
     {
-        if (_stricmp(m_asFontNames[nFont], sFontName) == 0)
+        if (stricmp(m_asFontNames[nFont], sFontName) == 0)
         {
             return nFont;
         }

@@ -279,7 +279,7 @@ void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
         nForceVGUpdate = 0;
         if (pRoom != NULL &&
             (pRoom->m_vMinimum.m_fX >= pRoom->m_vMaximum.m_fX || pRoom->m_vMinimum.m_fY >= pRoom->m_vMaximum.m_fY) &&
-            (_stricmp(pRoom->m_sName, "a300_08") == 0 || _stricmp(pRoom->m_sName, "a412_27") == 0))
+            (stricmp(pRoom->m_sName, "a300_08") == 0 || stricmp(pRoom->m_sName, "a412_27") == 0))
         {
             lstLocalRooms = *m_plstRooms;
         }
@@ -895,7 +895,7 @@ void RoomSceneManager::ProcessLocalGob(Gob* pGob, int nList, List<Plane>& lstPla
                 }
                 else
                 {
-                    nBucket = _strnicmp(pGob->m_sName, "CrustEffect", 11) ? 3 : 4;
+                    nBucket = strnicmp(pGob->m_sName, "CrustEffect", 11) ? 3 : 4;
                 }
             }
             else

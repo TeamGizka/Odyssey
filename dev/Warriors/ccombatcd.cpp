@@ -781,7 +781,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
         }
 
         const char* szScript = m_pCombatParent->GetMoveImpactScript(nAnimation, nStyle);
-        if (szScript && _stricmp(szScript, "") != 0)
+        if (szScript && stricmp(szScript, "") != 0)
         {
             pTarget->SetLastHitPosition(vPosition);
             CExoString sScript(szScript);
