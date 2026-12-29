@@ -245,16 +245,6 @@ bool AurSetGlobalWindGustMax(float fGustMax);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00467800
 void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha)
@@ -339,6 +329,11 @@ CRoom::~CRoom()
     }
 }
 
+void CRoom::ClearAmpSettings()
+{
+    CAmpEffect::Remove(m_cAmpFile);
+}
+
 // PC 0x004678D0
 void CRoom::FakePreDestruct()
 {
@@ -381,6 +376,11 @@ CRoom** CRoom::GetListOfIntersectingRooms(Vector& vMin, Vector& vMax)
     }
     pTempRoomList[nCount] = NULL;
     return pTempRoomList;
+}
+
+void CRoom::LoadAmpFile(const CResRef& cResRef, int nSettings)
+{
+    CAmpEffect::Create(cResRef, 0.0f);
 }
 
 // PC 0x004685D0
@@ -524,6 +524,16 @@ BOOL CRoom::CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInf
     return bResult;
 }
 
+BOOL CRoom::ClippedLineSegmentWalkable(const Vector& vStart, const Vector& vEnd, Vector& vClippedStart, Vector& vClippedEnd, float& fStartT, float& fEndT, int& nFace)
+{
+    return m_pWalkMesh->ClippedLineSegmentWalkable(vStart, vEnd, vClippedStart, vClippedEnd, fStartT, fEndT, nFace);
+}
+
+BOOL CRoom::ComputeClippedLineSegment(Vector vStart, Vector vEnd, Vector& vClippedStart, Vector& vClippedEnd, int& nFace)
+{
+    return m_pWalkMesh->ComputeClippedLineSegment(vStart, vEnd, vClippedStart, vClippedEnd, nFace);
+}
+
 // PC 0x00467DE0
 BOOL CRoom::NoNonWalkPolysOnRoom(const Vector& vStart, const Vector& vEnd,
                                  const float& fMinHeight, const float& fMaxHeight,
@@ -536,6 +546,15 @@ BOOL CRoom::NoNonWalkPolysOnRoom(const Vector& vStart, const Vector& vEnd,
 void CRoom::TransformToWorld()
 {
     m_pWalkMesh->TransformToWorld(m_vPosition);
+}
+
+BOOL CRoom::IsUnloaded()
+{
+    if (m_pAuroraRoom != NULL)
+    {
+        return m_pAuroraRoom->m_nLoadState == CAurRoom::ROOM_UNLOADED;
+    }
+    return TRUE;
 }
 
 // PC 0x00467E20
@@ -556,6 +575,26 @@ BOOL CRoom::IsLoading()
         return m_pAuroraRoom->m_nLoadState == CAurRoom::ROOM_LOADING;
     }
     return FALSE;
+}
+
+int CRoom::GetAdjacentRoom(int nEdge)
+{
+    return m_pWalkMesh->GetAdjacentRoom(nEdge);
+}
+
+int CRoom::WeldRoom(CRoom& other, float fTolerance)
+{
+    return m_pWalkMesh->WeldEdgeVertices(other.m_pWalkMesh, fTolerance, m_vPosition, other.m_vPosition);
+}
+
+void CRoom::ComputeMeshNormals()
+{
+    m_pWalkMesh->ComputeMeshNormals();
+}
+
+int CRoom::SetRoomAdjacency(CRoom& other, int nEdge, int nOtherEdge)
+{
+    return m_pWalkMesh->SetRoomAdjacency(other.m_pWalkMesh, nEdge, nOtherEdge, m_vPosition, other.m_vPosition);
 }
 
 // PC 0x00467E60
@@ -586,6 +625,23 @@ float CRoom::ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDrivable)
         fHeight = m_pWalkMesh->ComputeHeight(vPosition, bWalkable, bDrivable);
     }
     return fHeight;
+}
+
+void CRoom::PlayAnimation(unsigned short nAnimation)
+{
+    if (IsLoaded())
+    {
+        CExoString sAnimation;
+        if (nAnimation < 10)
+        {
+            sAnimation.Format("scriptloop0%d", nAnimation);
+        }
+        else
+        {
+            sAnimation.Format("scriptloop%d", nAnimation);
+        }
+        m_pAuroraRoom->PlayAnimation(sAnimation.CStr(), 1.0f, 8, 0.0f, -1.0f);
+    }
 }
 
 // PC 0x00468820
@@ -796,4 +852,8 @@ void CRoom::CalculateBoundingBox()
             m_vBoundingBoxMax = pMesh->LocalToWorld(vMax);
         }
     }
+}
+
+void CRoom::CalculateRoomBorder()
+{
 }
