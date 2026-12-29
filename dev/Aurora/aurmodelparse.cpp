@@ -876,6 +876,13 @@ void MdlNodeCollisionSphere::InternalParseField(char* sField)
     }
     MdlNode::InternalParseField(sField);
 }
+void MdlNodeCollisionSphere::InternalParseControl(char* sField, List<GenericController>& lstControllers,
+                                      TightList<unsigned short>& lstControllerKeys,
+                                      TightList<float>& lstControllerData)
+{
+    MdlNode::InternalParseControl(sField, lstControllers, lstControllerKeys, lstControllerData);
+}
+
 // PC 0x005B86A0
 void MdlNodeCollisionCapsule::InternalParseField(char* sField)
 {
@@ -899,6 +906,13 @@ void MdlNodeCollisionCapsule::InternalParseField(char* sField)
     }
     MdlNode::InternalParseField(sField);
 }
+void MdlNodeCollisionCapsule::InternalParseControl(char* sField, List<GenericController>& lstControllers,
+                                      TightList<unsigned short>& lstControllerKeys,
+                                      TightList<float>& lstControllerData)
+{
+    MdlNode::InternalParseControl(sField, lstControllers, lstControllerKeys, lstControllerData);
+}
+
 // PC 0x005B87E0
 void MdlNodeCollisionLozenge::InternalParseField(char* sField)
 {
@@ -923,6 +937,13 @@ void MdlNodeCollisionLozenge::InternalParseField(char* sField)
             Parse(sField + 15, bBlockLensFlares);
     }
     MdlNode::InternalParseField(sField);
+}
+
+void MdlNodeCollisionLozenge::InternalParseControl(char* sField, List<GenericController>& lstControllers,
+                                      TightList<unsigned short>& lstControllerKeys,
+                                      TightList<float>& lstControllerData)
+{
+    MdlNode::InternalParseControl(sField, lstControllers, lstControllerKeys, lstControllerData);
 }
 
 // PC 0x005BA130
