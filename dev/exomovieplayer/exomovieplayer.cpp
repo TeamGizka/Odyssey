@@ -987,7 +987,7 @@ int CExoMoviePlayer::ProcessInput()
         return 2;
     }
     if ((m_bSeenBefore || pAppBase->m_bPlayingMovie) && (pInput[MOVIEACTION_START].m_nState == -1 || pInput[MOVIEACTION_START].m_nState == (int)&CGuiManager::m_MouseInfo))
-        return FALSE;
+        return FALSE;   // the state is compared with the address of the mouse state, as in every build of the game
     if (((m_bSeenBefore && !m_bCanSkip) || pAppBase->m_bPlayingMovie) && (pInput[MOVIEACTION_SKIP].m_nState == 1 || pInput[MOVIEACTION_SKIP].m_nState == (int)&CGuiManager::m_MouseInfo))
         return FALSE;
     return TRUE;
