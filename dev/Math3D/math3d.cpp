@@ -1476,6 +1476,70 @@ void BuildCubicSpline(int nPoints, const Vector* pValues, const float* pTimes,
     }
 }
 
+// The middle one of the three pieces through four points
+void BuildCubicSpline(const float* pValues, const float* pTimes, bool bNaturalStart, float fStartTangent,
+                      bool bNaturalEnd, float fEndTangent, float* pCoefficients)
+{
+    float afSecond[4];
+    float afWork[4];
+
+    if (bNaturalStart)
+    {
+        afSecond[0] = 0.0f;
+        afWork[0] = 0.0f;
+    }
+    else
+    {
+        afSecond[0] = -0.5f;
+        afWork[0] = (3.0f / (pTimes[1] - pTimes[0])) *
+                    ((pValues[1] - pValues[0]) / (pTimes[1] - pTimes[0]) - fStartTangent);
+    }
+
+    int i;
+    for (i = 1; i < 3; i++)
+    {
+        float fRatio = (pTimes[i] - pTimes[i - 1]) / (pTimes[i + 1] - pTimes[i - 1]);
+        float fPivot = fRatio * afSecond[i - 1] + 2.0f;
+
+        afSecond[i] = (fRatio - 1.0f) / fPivot;
+        afWork[i] = (pValues[i + 1] - pValues[i]) / (pTimes[i + 1] - pTimes[i]) -
+                    (pValues[i] - pValues[i - 1]) / (pTimes[i] - pTimes[i - 1]);
+        afWork[i] = (6.0f * afWork[i] / (pTimes[i + 1] - pTimes[i - 1]) - fRatio * afWork[i - 1]) / fPivot;
+    }
+
+    if (bNaturalEnd)
+    {
+        afSecond[3] = 0.0f;
+    }
+    else
+    {
+        float fEnd = (3.0f / (pTimes[3] - pTimes[2])) *
+                     (fEndTangent - (pValues[3] - pValues[2]) / (pTimes[3] - pTimes[2]));
+
+        afSecond[3] = (fEnd - 0.5f * afWork[2]) / (0.5f * afSecond[2] + 1.0f);
+    }
+
+    for (i = 2; i >= 1; i--)
+    {
+        afSecond[i] = afSecond[i] * afSecond[i + 1] + afWork[i];
+    }
+
+    float fStep = pTimes[2] - pTimes[1];
+    float fStartSquared = pTimes[1] * pTimes[1];
+    float fEndSquared = pTimes[2] * pTimes[2];
+    float fStartCubed = fStartSquared * pTimes[1];
+    float fEndCubed = fEndSquared * pTimes[2];
+
+    pCoefficients[0] = (pValues[1] * pTimes[2] - pValues[2] * pTimes[1]) / fStep +
+                       (fEndCubed / fStep - fStep * pTimes[2]) * (afSecond[1] / 6.0f) +
+                       (fStep * pTimes[1] - fStartCubed / fStep) * (afSecond[2] / 6.0f);
+    pCoefficients[1] = (pValues[2] - pValues[1]) / fStep +
+                       (fStep - 3.0f * fEndSquared / fStep) * (afSecond[1] / 6.0f) +
+                       (3.0f * fStartSquared / fStep - fStep) * (afSecond[2] / 6.0f);
+    pCoefficients[2] = 0.5f * (afSecond[1] * pTimes[2] - afSecond[2] * pTimes[1]) / fStep;
+    pCoefficients[3] = (afSecond[2] - afSecond[1]) / (6.0f * fStep);
+}
+
 // PC 0x005C30B0
 static void SwapRows(int nFirst, int nSecond, float* pMatrix, float* pVector, int nColumns, float* pWork)
 {
@@ -2325,7 +2389,7 @@ void RealSolveQuadratic(float fC0, float fC1, float fC2, float* pRoots, int* pnR
         }
         if (fC2 == 0.0f)
         {
-            pRoots[0] = -fC0 / fC1;
+            pRoots[0] = -fC2 / fC1;
             *pnRoots = 1;
             return;
         }
@@ -3044,4 +3108,11 @@ void GetRotatedAABB(const Matrix& matrix, const Vector& vMinimum,
     vNewMinimum.m_fZ = avBox[1 - nFirst].m_fX * matrix.m_vFirst.m_fZ +
                        avBox[1 - nSecond].m_fY * matrix.m_vSecond.m_fZ +
                        avBox[1 - nThird].m_fZ * matrix.m_vThird.m_fZ;
+}
+
+void GetRotatedAABB(Quaternion& qRotation, const Vector& vMinimum,
+                    const Vector& vMaximum, Vector& vNewMinimum,
+                    Vector& vNewMaximum)
+{
+    GetRotatedAABB(qRotation.getmatrix(), vMinimum, vMaximum, vNewMinimum, vNewMaximum);
 }
