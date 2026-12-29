@@ -636,12 +636,6 @@ void CGameEffect::SetLinked(CGameEffect* pLeft, CGameEffect* pRight)
     UpdateLinked();
 }
 
-// PC 0x0050FE80
-void CGameEffect::SetCreator(const CObjectId& oidCreator)
-{
-    m_oidCreator = oidCreator;
-}
-
 // PC 0x0050FF00
 void CGameEffect::UpdateLinked()
 {
@@ -674,7 +668,6 @@ void CGameEffect::UpdateLinked()
     }
 }
 
-
 // PC 0x0050FFF0
 void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -693,7 +686,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
     unsigned long nCalendarDay = pRes->ReadFieldDWORD(pStruct, "ExpireDay", bSuccess, 0);
     unsigned long nTimeOfDay = pRes->ReadFieldDWORD(pStruct, "ExpireTime", bSuccess, 0);
     SetExpiryTime(nCalendarDay, nTimeOfDay);
-    m_oidCreator = pRes->ReadFieldDWORD(pStruct, "Creator", bSuccess, 0);
+    SetCreator(pRes->ReadFieldDWORD(pStruct, "Creator", bSuccess, 0));
     m_nSpellId = pRes->ReadFieldDWORD(pStruct, "SpellId", bSuccess, 0);
     m_nEffectiveDamage = pRes->ReadFieldDWORD(pStruct, "EffectiveDamage", bSuccess, 0);
     m_bExpose = pRes->ReadFieldINT(pStruct, "Exposed", bSuccess, 0);
@@ -810,9 +803,9 @@ void CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     {
         pRes->WriteFieldFLOAT(pStruct, fValue, "Delay");
     }
-    if (m_bShowFloaties)
+    if (GetShowFloaties(NULL))
     {
-        pRes->WriteFieldINT(pStruct, TRUE, "ShowFloaties");
+        pRes->WriteFieldINT(pStruct, GetShowFloaties(NULL), "ShowFloaties");
     }
     if (m_bScripted)
     {
@@ -881,6 +874,12 @@ void CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
             pRes->WriteFieldDWORD(&cElement, oidValue, "Value");
         }
     }
+}
+
+// PC 0x0050FE80
+void CGameEffect::SetCreator(const CObjectId& oidCreator)
+{
+    m_oidCreator = oidCreator;
 }
 
 // PC 0x0050FE90

@@ -104,8 +104,7 @@ public:
     void SetDamageReaction(int nValue) { m_nDamageReaction = nValue; }
     void SetKnockback(int nValue) { m_nKnockback = nValue; }
     int GetKnockback() { return m_nKnockback; }  // name inferred: getter of SetKnockback, no symbol in the Android or Mac builds
-    // PC 0x0046A510
-    ~CAnimMoveStorage() {}
+    // PC 0x0046A510: the destructor is the compiler's own
 
     CExoString m_sAnim;                     // +0, anim
     float m_fAnimSpeed;                     // +12, animspeed

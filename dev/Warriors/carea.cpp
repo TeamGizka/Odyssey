@@ -631,19 +631,11 @@ Vector g_vPlayerStartPosition;
 //
 //
 //
-//
 
 // The trace of the area loading steps (empty in this build)
 static void AreaTrace(const char* szAreaName)
 {
 }
-// One step of the loading screen's progress, when it is up
-#define LOADING_SCREEN_STEP() \
-    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN)) \
-    { \
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep(); \
-        UpdateScreen(FALSE, TRUE); \
-    }
 
 // PC 0x004B2B20
 CArea::CArea()
@@ -684,6 +676,14 @@ void CArea::Init()
     m_bMusicOverride = FALSE;
     m_nMusicOverride = 0xFFFF;
 }
+
+// One step of the loading screen's progress, when it is up
+#define LOADING_SCREEN_STEP() \
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN)) \
+    { \
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep(); \
+        UpdateScreen(FALSE, TRUE); \
+    }
 
 // PC 0x004AF570
 void CArea::DeactivateArea()
@@ -2071,45 +2071,45 @@ void CArea::OnCreate()
     }
 }
 
-// PC 0x004ADF00
-void CArea::OnEnterNewRoom(CRoom* pPreviousRoom, CRoom* pRoom, int bFade)
-{
-    if (m_bArtSettingsLoaded == TRUE)
-    {
-        pRoom->SetRoomSettings(this, pPreviousRoom, TRUE, bFade);
-    }
-}
-
-int CArea::ApplyFireAndForgetVisualEffect(unsigned short nEffect, Vector vPosition)
-{
-    VisualEffect_CreateInArea(nEffect, TRUE, EFFECT_LOD_HIGH, vPosition, 0, 0);
-    return TRUE;
-}
-
-CAurScene* CArea::RSRGetScene()
-{
-    return m_pScene;
-}
-
-CAurCamera* CArea::RSRGetCamera()
-{
-    return g_pAppBase->GetCampaign()->GetCamera();
-}
-
-CPlayerCreature* CArea::RSRGetPlayerCreature()
-{
-    return g_pAppBase->GetCampaign()->GetPlayerCreature();
-}
-
-BOOL CArea::RSRAllowFadingSettings()
-{
-    return m_pCurrentRoom != NULL;
-}
-
 // The surface materials whose footsteps a room can replace
 #define SURFACE_MATERIAL_DIRT       1
 #define SURFACE_MATERIAL_WATER      11
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -2780,48 +2780,6 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
     }
 }
 
-CRoom* CArea::LoadRooms(CLYT* pLayout)
-{
-    int nRooms = pLayout->GetRoomCount();
-    if (nRooms == 0)
-    {
-        return NULL;
-    }
-
-    CRoom* pRooms = new CRoom[nRooms];
-    int nRoom;
-    int nOther;
-    for (nRoom = 0; nRoom < nRooms; nRoom++)
-    {
-        pRooms[nRoom].SetResRef(pLayout->GetRoomName(nRoom));
-        pRooms[nRoom].SetPosition(pLayout->GetRoomPosition(nRoom));
-        pRooms[nRoom].LoadWalkMesh();
-        pRooms[nRoom].TransformToWorld();
-    }
-
-    for (nRoom = 0; nRoom < nRooms; nRoom++)
-    {
-        for (nOther = nRoom + 1; nOther < nRooms; nOther++)
-        {
-            pRooms[nRoom].WeldRoom(pRooms[nOther], 0.01f);
-        }
-    }
-
-    for (nRoom = 0; nRoom < nRooms; nRoom++)
-    {
-        for (nOther = nRoom + 1; nOther < nRooms; nOther++)
-        {
-            pRooms[nRoom].SetRoomAdjacency(pRooms[nOther], nRoom, nOther);
-        }
-    }
-
-    for (nRoom = 0; nRoom < nRooms; nRoom++)
-    {
-        pRooms[nRoom].ComputeMeshNormals();
-    }
-    return pRooms;
-}
-
 // PC 0x004AD960
 void CArea::DotArtLoadScene(CIniParser& cParser)
 {
@@ -2943,6 +2901,83 @@ void CArea::DotArtLoadScene(CIniParser& cParser)
     }
 }
 
+// PC 0x004ADF00
+void CArea::OnEnterNewRoom(CRoom* pPreviousRoom, CRoom* pRoom, int bFade)
+{
+    if (m_bArtSettingsLoaded == TRUE)
+    {
+        pRoom->SetRoomSettings(this, pPreviousRoom, TRUE, bFade);
+    }
+}
+
+int CArea::ApplyFireAndForgetVisualEffect(unsigned short nEffect, Vector vPosition)
+{
+    VisualEffect_CreateInArea(nEffect, TRUE, EFFECT_LOD_HIGH, vPosition, 0, 0);
+    return TRUE;
+}
+
+CAurScene* CArea::RSRGetScene()
+{
+    return m_pScene;
+}
+
+CAurCamera* CArea::RSRGetCamera()
+{
+    return g_pAppBase->GetCampaign()->GetCamera();
+}
+
+CPlayerCreature* CArea::RSRGetPlayerCreature()
+{
+    return g_pAppBase->GetCampaign()->GetPlayerCreature();
+}
+
+BOOL CArea::RSRAllowFadingSettings()
+{
+    return m_pCurrentRoom != NULL;
+}
+
+CRoom* CArea::LoadRooms(CLYT* pLayout)
+{
+    int nRooms = pLayout->GetRoomCount();
+    if (nRooms == 0)
+    {
+        return NULL;
+    }
+
+    CRoom* pRooms = new CRoom[nRooms];
+    int nRoom;
+    int nOther;
+    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    {
+        pRooms[nRoom].SetResRef(pLayout->GetRoomName(nRoom));
+        pRooms[nRoom].SetPosition(pLayout->GetRoomPosition(nRoom));
+        pRooms[nRoom].LoadWalkMesh();
+        pRooms[nRoom].TransformToWorld();
+    }
+
+    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    {
+        for (nOther = nRoom + 1; nOther < nRooms; nOther++)
+        {
+            pRooms[nRoom].WeldRoom(pRooms[nOther], 0.01f);
+        }
+    }
+
+    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    {
+        for (nOther = nRoom + 1; nOther < nRooms; nOther++)
+        {
+            pRooms[nRoom].SetRoomAdjacency(pRooms[nOther], nRoom, nOther);
+        }
+    }
+
+    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    {
+        pRooms[nRoom].ComputeMeshNormals();
+    }
+    return pRooms;
+}
+
 // PC 0x004B1BB0
 BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& vEnd, float fWidth)
 {
@@ -3007,41 +3042,6 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
     return TRUE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

@@ -348,16 +348,6 @@ int CTargetingSystem::SelectCombatTarget(int bCheckArea)
     return FALSE;
 }
 
-void CTargetingSystem::SetIsPlayerTarget(BOOL bIsPlayerTarget)
-{
-    if (bIsPlayerTarget)
-    {
-        CheckForChangesInStatus();
-        m_nReserved20 = 0;
-    }
-    m_nReserved12 = bIsPlayerTarget;
-}
-
 // PC 0x0046FF70
 void CTargetingSystem::SetMainCombatTarget(CObjectId oidTarget, int bForce)
 {
@@ -409,10 +399,7 @@ void CTargetingSystem::SetMainCombatTarget(CObjectId oidTarget, int bForce)
             }
             if (pTarget->AsCCreature())
             {
-                CTargetingSystem* pTargetingSystem = pTarget->AsCCreature()->GetTargetingSystem();
-                pTargetingSystem->CheckForChangesInStatus();
-                pTargetingSystem->m_nReserved20 = 0;
-                pTargetingSystem->m_nReserved12 = 1;
+                pTarget->AsCCreature()->GetTargetingSystem()->SetIsPlayerTarget(TRUE);
             }
         }
         if (oidPrevious != CObjectId::INVALID_ID)
@@ -428,7 +415,7 @@ void CTargetingSystem::SetMainCombatTarget(CObjectId oidTarget, int bForce)
                     {
                         pPrevious->AsCCreature()->GetTargetingSystem()->SetHasCombatCookie(m_pCreature->GetId());
                     }
-                    pPrevious->AsCCreature()->m_cTargetingSystem.m_nReserved12 = 0;
+                    pPrevious->AsCCreature()->GetTargetingSystem()->SetIsPlayerTarget(FALSE);
                 }
             }
         }
@@ -462,6 +449,16 @@ void CTargetingSystem::SetMainCombatTarget(CObjectId oidTarget, int bForce)
     {
         ResolveTargettingChanges();
     }
+}
+
+void CTargetingSystem::SetIsPlayerTarget(BOOL bIsPlayerTarget)
+{
+    if (bIsPlayerTarget)
+    {
+        CheckForChangesInStatus();
+        m_nReserved20 = 0;
+    }
+    m_nReserved12 = bIsPlayerTarget;
 }
 
 // PC 0x0046F240
@@ -691,6 +688,20 @@ BOOL CTargetingSystem::IsCombatAlly(const CObjectId& oidTarget, int bCheckArea)
     return FALSE;
 }
 
+// PC 0x00470420
+int CTargetingSystem::IsValidSubAreaCombatTarget(CCreature* pTarget, int bCheckArea)
+{
+    if (!bCheckArea)
+    {
+        return GetCombatTargetValidity(pTarget, FALSE);
+    }
+    if (ShareSameCombatAreas(m_pCreature, pTarget))
+    {
+        return GetCombatTargetValidity(pTarget, FALSE);
+    }
+    return TARGET_VALIDITY_OTHER_AREA;
+}
+
 // PC 0x0046FD40
 BOOL CTargetingSystem::ShareSameCombatAreas(CCreature* pFirst, CCreature* pSecond)
 {
@@ -869,19 +880,5 @@ BOOL CTargetingSystem::IsValidTargetClass(CCreature* pTarget)
         }
     }
     return bValid;
-}
-
-// PC 0x00470420
-int CTargetingSystem::IsValidSubAreaCombatTarget(CCreature* pTarget, int bCheckArea)
-{
-    if (!bCheckArea)
-    {
-        return GetCombatTargetValidity(pTarget, FALSE);
-    }
-    if (ShareSameCombatAreas(m_pCreature, pTarget))
-    {
-        return GetCombatTargetValidity(pTarget, FALSE);
-    }
-    return TARGET_VALIDITY_OTHER_AREA;
 }
 
