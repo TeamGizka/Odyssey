@@ -1910,6 +1910,10 @@ BOOL CCampaign::Delete(const wchar_t* sName)
     return TRUE;
 }
 
+void CCampaign::Restore()
+{
+}
+
 // PC 0x004246A0
 void CCampaign::OnDifficultyChange(unsigned int nDifficulty)
 {
@@ -2113,6 +2117,75 @@ void CCampaign::CalculateRoom()
     {
         pArea->CalculateRoom();
     }
+}
+
+BOOL CCampaign::SaveCombatRetryToDisk(CExoString& sSavePath)
+{
+    CExoString sGFFName;
+    CExoString sDirectory;
+    CExoString sPath;
+    CExoString sSearch;
+    CExoString sFileName;
+
+    if (m_pCombatRetryData == NULL)
+    {
+        return FALSE;
+    }
+    sPath.Format("SCRATCH:\\%s\\", "COMBATRETRY");
+    sDirectory = sPath;
+    sPath = g_pExoBase->GetExoAliasList()->ResolveFileName(sPath, RESTYPE_INVALID, FALSE);
+    sSearch.Format("%s%s", sPath.CStr(), "*");
+
+    WIN32_FIND_DATA cFindData;
+    HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
+    if (hFind != INVALID_HANDLE_VALUE)
+    {
+        do
+        {
+            if (cFindData.cFileName[0] != '.')
+            {
+                sFileName.Format("%s%s", sPath.CStr(), cFindData.cFileName);
+                BOOL bDeleted = DeleteFile(sFileName.CStr());
+                if (!bDeleted)
+                {
+                    FindClose(hFind);
+                    return FALSE;
+                }
+            }
+        }
+        while (FindNextFile(hFind, &cFindData));
+        FindClose(hFind);
+    }
+
+    CreateDirectory(sPath.CStr(), NULL);
+    HANDLE hFile = CreateFile(sPath.CStr(), GENERIC_ALL, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    if (hFile == INVALID_HANDLE_VALUE)
+    {
+        return FALSE;
+    }
+    CloseHandle(hFile);
+
+    sGFFName.Format("%ssave", sDirectory.CStr());
+    CResGFF* pGFF = new CResGFF();
+    pGFF->GetDataFromPointer(m_pCombatRetryData->m_pCampaignData, m_pCombatRetryData->m_nCampaignDataSize);
+    BOOL bWritten = pGFF->WriteGFFFile(sGFFName, RESTYPE_SAV);
+    delete pGFF;
+    if (!bWritten)
+    {
+        return FALSE;
+    }
+
+    sGFFName.Format("%s%s", sDirectory.CStr(), g_pAppBase->GetCampaign()->GetActiveArea()->GetResRef().GetResRefStr());
+    pGFF = new CResGFF();
+    pGFF->GetDataFromPointer(m_pCombatRetryData->m_pAreaData, m_pCombatRetryData->m_nAreaDataSize);
+    bWritten = pGFF->WriteGFFFile(sGFFName, RESTYPE_SAV);
+    delete pGFF;
+    if (!bWritten)
+    {
+        return FALSE;
+    }
+    sSavePath = sPath;
+    return TRUE;
 }
 
 // PC 0x004246D0
@@ -2469,6 +2542,23 @@ void CCampaign::CreateStaticCResObjects(unsigned int nObjectType)
     }
 }
 
+void CCampaign::PrepareSavedGameImage()
+{
+}
+
+void CCampaign::DestroyStaticCResObjects(unsigned long nObjectType)
+{
+    unsigned int nIndex;
+    for (nIndex = 0; nIndex < GetListSize(m_oidActiveArea.GetIndex(), nObjectType, TRUE); nIndex++)
+    {
+        GetGameObject(m_oidActiveArea.GetIndex(), nObjectType, nIndex, TRUE)->DestroyStaticCResObject();
+    }
+    for (nIndex = 0; nIndex < GetListSize(m_oidActiveArea.GetIndex(), nObjectType, FALSE); nIndex++)
+    {
+        GetGameObject(m_oidActiveArea.GetIndex(), nObjectType, nIndex, FALSE)->DestroyStaticCResObject();
+    }
+}
+
 // PC 0x004295C0
 CCreature* CCampaign::GetTotalCreature(unsigned int nIndex)
 {
@@ -2506,6 +2596,16 @@ int CCampaign::GetAreaNumberByTag(const CExoString& sTag)
     return -1;
 }
 
+CExoString CCampaign::GetAreaTagByNumber(int nArea)
+{
+    CExoString sTag = "";
+    if (nArea > 0 && nArea < m_aAreaCache.num)
+    {
+        sTag = m_aAreaCache[nArea].m_sTag;
+    }
+    return sTag;
+}
+
 // PC 0x00429720
 unsigned short CCampaign::GetAreaStateByTag(const CExoString& sTag)
 {
@@ -2519,6 +2619,15 @@ unsigned short CCampaign::GetAreaStateByTag(const CExoString& sTag)
         {
             return m_aAreaCache[nArea].m_nState;
         }
+    }
+    return 0;
+}
+
+unsigned short CCampaign::GetAreaStateByNumber(int nArea)
+{
+    if (nArea > 0 && nArea < m_aAreaCache.num)
+    {
+        return m_aAreaCache[nArea].m_nState;
     }
     return 0;
 }
@@ -2572,6 +2681,46 @@ void CCampaign::SetAreaStateByTag(const CExoString& sTag, unsigned short nState)
     }
 }
 
+void CCampaign::SetAreaStateByNumber(int nArea, unsigned short nState)
+{
+    if (nArea > 0 && nArea < m_aAreaCache.num)
+    {
+        m_aAreaCache[nArea].m_nState = nState;
+    }
+}
+
+CExoString CCampaign::GetAreaNameByTag(CExoString& sTag)
+{
+    CExoString sName;
+    for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+    {
+        if (m_aAreaCache[nArea].m_sTag.CompareNoCase(sTag))
+        {
+            sName = m_aAreaCache[nArea].m_lsName.GetString(0);
+            break;
+        }
+    }
+    return sName;
+}
+
+CExoString CCampaign::GetAreaNameByNumber(int nArea)
+{
+    CExoString sName;
+    if (nArea >= 0 && nArea < m_aAreaCache.num)
+    {
+        sName = m_aAreaCache[nArea].m_lsName.GetString(0);
+    }
+    return sName;
+}
+
+void CCampaign::SetAreaNameByNumber(int nArea, CExoString& sName)
+{
+    if (nArea >= 0 && nArea < m_aAreaCache.num)
+    {
+        m_aAreaCache[nArea].m_lsName.SetString(sName);
+    }
+}
+
 // PC 0x00429A20
 void CCampaign::SetAreaVisitedByTag(const CExoString& sTag, unsigned long nVisits)
 {
@@ -2602,155 +2751,6 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -5843,6 +5843,11 @@ void CCampaign::CutscenePropSetPosition(CExoString& sPropTag, Vector vPosition)
     m_pStuntModelManager->SetPropPosition(sPropTag, vPosition);
 }
 
+void CCampaign::CutscenePropSetOrientation(CExoString& sPropTag, Vector vOrientation)
+{
+    m_pStuntModelManager->SetPropOrientation(sPropTag, vOrientation);
+}
+
 // PC 0x004259A0
 void CCampaign::CutscenePropSetOrientation(CExoString& sPropTag, const Quaternion& qOrientation)
 {
@@ -5907,11 +5912,6 @@ void CCampaign::SetPendingNewArea(const CExoString& sAreaTag, const CExoString& 
     }
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
