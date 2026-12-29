@@ -48,6 +48,11 @@ void CSoundObject::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAI
     cData.Free();
 }
 
+void CSoundObject::UpdateTimeOfDay()
+{
+    m_bActive = TRUE;
+}
+
 // PC 0x004F9780
 void CSoundObject::SetPosition(const Vector& vPosition)
 {
@@ -119,6 +124,20 @@ void CSoundObject::Stop()
     {
         CResRef("VCO_ATO2RED");
     }
+}
+
+void CSoundObject::EnableVisualization(BOOL bEnable)
+{
+    if (m_pDebugModel)
+    {
+        delete m_pDebugModel;
+        m_pDebugModel = NULL;
+    }
+    if (bEnable)
+    {
+        m_pDebugModel = new CArtPlaceable;
+    }
+    m_bShowDebugModel = bEnable;
 }
 
 // PC 0x004F9A40
