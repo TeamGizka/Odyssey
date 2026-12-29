@@ -19,7 +19,7 @@
 
 void FCString_Clean();
 
-extern const D3DFORMAT texFormatTranslationTable[];
+extern const D3DFORMAT textureFormatTranslationTable[];
 #define CUBE_FACE_ALIGNMENT 128
 // The blurred picture of the depth of field: the offset of its texels and its colour, half transparent
 #define DEPTH_OF_FIELD_TEXEL_OFFSET 0.0025f
@@ -3415,7 +3415,7 @@ void D3DRender::Create3DTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex
         return;
     }
     IDirect3DVolumeTexture9* pVolumeTexture;
-    cm_lpd3dDevice->CreateVolumeTexture(nWidth, nHeight, nDepth, 1, 0, texFormatTranslationTable[nFormat],
+    cm_lpd3dDevice->CreateVolumeTexture(nWidth, nHeight, nDepth, 1, 0, textureFormatTranslationTable[nFormat],
                                         D3DPOOL_MANAGED, &pVolumeTexture, NULL);
     IDirect3DBaseTexture9* pOldTexture = cm_listTextureList[cm_nCurrentProcessingTextureIndex];
     cm_listTextureList[cm_nCurrentProcessingTextureIndex] = pVolumeTexture;
@@ -3953,7 +3953,7 @@ void D3DRender::CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, 
     else
         nFormat = Aurora::TEXTURE_FORMAT_LUMINANCE;
 
-    D3DFORMAT eFormat = texFormatTranslationTable[nFormat];
+    D3DFORMAT eFormat = textureFormatTranslationTable[nFormat];
     if (pTexture->IsAlphaMap())
         eFormat = D3DFMT_A8R8G8B8;
     int nBytes = nWidth * nHeight * nBPP;
@@ -4389,7 +4389,7 @@ void D3DRender::CreateProcessedCubeTexture(CAurTexture* pTexture, bool bSubImage
     IDirect3DBaseTexture9* pOldTexture = cm_listTextureList[cm_nCurrentProcessingTextureIndex];
     IDirect3DCubeTexture9* pCubeTexture;
     HRESULT hResult = D3DXCreateCubeTexture(cm_lpd3dDevice, nWidth, nLevels == 1, 0,
-                                            texFormatTranslationTable[nFormat], D3DPOOL_MANAGED, &pCubeTexture);
+                                            textureFormatTranslationTable[nFormat], D3DPOOL_MANAGED, &pCubeTexture);
     RenderSystem::LogError(hResult, __FILE__, __LINE__);
 
     for (int nFace = 0; nFace < 6; nFace++)
@@ -4571,7 +4571,7 @@ void D3DRender::CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex,
     {
         unsigned int nTexture = cm_nCurrentProcessingTextureIndex;
         DeleteTextures(1, &nTexture);
-        cm_lpd3dDevice->CreateTexture(nWidth, nHeight, nLevels == 1, 0, texFormatTranslationTable[nFormat],
+        cm_lpd3dDevice->CreateTexture(nWidth, nHeight, nLevels == 1, 0, textureFormatTranslationTable[nFormat],
                                       D3DPOOL_MANAGED, &pD3DTexture, NULL);
         cm_listTextureList[cm_nCurrentProcessingTextureIndex] = pD3DTexture;
         cm_pCurrentProcessingTexture = pD3DTexture;
@@ -5231,7 +5231,7 @@ void D3DRender::CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, in
     if (nNumX != 1 || nNumY != 1)
         pSubImage = pImage + GetContactSheetOffset(nIndex, nWidth, nHeight, nBPP, nLevels, bCompressed);
 
-    D3DFORMAT eFormat = texFormatTranslationTable[nFormat];
+    D3DFORMAT eFormat = textureFormatTranslationTable[nFormat];
     if (pTexture->IsAlphaMap())
     {
         eFormat = D3DFMT_A8R8G8B8;
@@ -13004,18 +13004,25 @@ const D3DRENDERSTATETYPE enableTranslationTable[] =
     D3DRS_ALPHABLENDENABLE, D3DRS_ALPHATESTENABLE, D3DRS_FOGENABLE, D3DRS_FORCE_DWORD, D3DRS_FORCE_DWORD,
     D3DRS_LIGHTING, D3DRS_FORCE_DWORD, D3DRS_FORCE_DWORD, D3DRS_FORCE_DWORD, D3DRS_FORCE_DWORD,
     D3DRS_STENCILENABLE, D3DRS_ZENABLE, D3DRS_FORCE_DWORD, D3DRS_NORMALIZENORMALS, D3DRS_FOGSTART,
-    D3DRS_FOGEND, D3DRS_FOGDENSITY, D3DRS_FOGCOLOR, D3DRS_FORCE_DWORD, D3DRS_FORCE_DWORD, D3DRS_FORCE_DWORD
+    D3DRS_FOGEND, D3DRS_FOGDENSITY, D3DRS_FOGCOLOR, D3DRS_FORCE_DWORD
+};
+extern const DWORD texParamTargetTranslationTable[] =
+{
+    D3DRTYPE_FORCE_DWORD, D3DRTYPE_FORCE_DWORD, D3DCUBEMAP_FACE_POSITIVE_X, D3DCUBEMAP_FACE_NEGATIVE_X, D3DCUBEMAP_FACE_POSITIVE_Y,
+    D3DCUBEMAP_FACE_NEGATIVE_Y, D3DCUBEMAP_FACE_POSITIVE_Z, D3DCUBEMAP_FACE_NEGATIVE_Z
 };
 const DWORD blendTranslationTable[] =
 {
     D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA, D3DBLEND_ONE, D3DBLEND_ZERO,
     D3DBLEND_SRCCOLOR, D3DBLEND_DESTCOLOR, D3DBLEND_INVDESTALPHA, D3DBLEND_DESTALPHA
 };
+extern const DWORD transformTranslationTable[] = { D3DTS_VIEW, D3DTS_PROJECTION, D3DTS_WORLD };
 const DWORD cmpTranslationTable[] =
 {
     D3DCMP_NEVER, D3DCMP_LESS, D3DCMP_EQUAL, D3DCMP_LESSEQUAL,
     D3DCMP_GREATER, D3DCMP_NOTEQUAL, D3DCMP_GREATEREQUAL, D3DCMP_ALWAYS
 };
+extern const DWORD fogModeTranslationTable[] = { D3DFOG_LINEAR, D3DFOG_EXP, D3DFOG_EXP2 };
 const DWORD cullTranslationTable[] = { D3DCULL_CCW, D3DCULL_CW };
 const DWORD stencilOpTranslationTable[] =
 {
@@ -13023,6 +13030,7 @@ const DWORD stencilOpTranslationTable[] =
     D3DSTENCILOP_INVERT
 };
 const DWORD fillTranslationTable[] = { D3DFILL_POINT, D3DFILL_WIREFRAME, D3DFILL_SOLID };
+extern const DWORD facingTranslationTable[] = { D3DCULL_CW, D3DCULL_CCW, D3DCULL_NONE };
 const D3DPRIMITIVETYPE primTypeTranslationTable[] =
 {
     D3DPT_POINTLIST, D3DPT_LINELIST, D3DPT_LINESTRIP, D3DPT_TRIANGLELIST, D3DPT_TRIANGLESTRIP,
@@ -13032,11 +13040,12 @@ const D3DSAMPLERSTATETYPE texParamTranslationTable[] =
 {
     D3DSAMP_ADDRESSU, D3DSAMP_ADDRESSV, D3DSAMP_MAGFILTER, D3DSAMP_MINFILTER, D3DSAMP_ADDRESSW
 };
-const D3DFORMAT texFormatTranslationTable[] =
+const D3DFORMAT textureFormatTranslationTable[] =
 {
     D3DFMT_A8R8G8B8, D3DFMT_X8R8G8B8, D3DFMT_A8L8, D3DFMT_A8B8G8R8, D3DFMT_A8B8G8R8,
     D3DFMT_L8, D3DFMT_A8L8, D3DFMT_DXT1, D3DFMT_DXT5, D3DFMT_A4R4G4B4
 };
+extern const int multmatrix = 1;
 VertexProgramManager D3DRender::cm_VertexProgramManager;
 void D3DRender::BeginFrameBufferModifications()
 {
@@ -13361,15 +13370,6 @@ void D3DRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, un
     Dx9State::SetStreamSource(cm_uiCurrentStage + 3, GetPool(nPool), 0, nStride);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
