@@ -1123,14 +1123,14 @@ play:
     ReportEffectLodability();
 }
 
-void CCrustEffect::RemoveFromLodabilityTable()
-{
-    if (m_bInLodList)
-    {
-        CEffectLodManager::RemoveLodEffect(this);
-        m_bInLodList = FALSE;
-    }
-}
+//
+//
+//
+//
+//
+//
+//
+//
 
 BOOL CCrustEffect::ReattachCrustEffects(CObjectId oidObject)
 {
@@ -1198,7 +1198,7 @@ BOOL CCrustEffect::ReattachCrustEffects(CObjectId oidObject)
 // PC 0x00503730
 void CCrustEffect::Deactivate()
 {
-    RemoveFromLodList();
+    RemoveFromLodabilityTable();
     if (g_pAppBase->GetCampaign()->GetCreature(m_oidTarget))
     {
         if (g_pAppBase->GetCampaign()->GetCreature(m_oidTarget)->m_nReserved1644 == m_nEffect)
@@ -1902,13 +1902,9 @@ void CCrustEffect::ReportEffectLodability()
         else if (m_eLod == EFFECT_LOD_LOW)
         {
             if (m_nEffect == CRUST_EFFECT_LOW_KEPT_FIRST || m_nEffect == CRUST_EFFECT_LOW_KEPT_SECOND)
-            {
                 m_eLod = EFFECT_LOD_NEVER;
-            }
             else
-            {
                 m_eLod = EFFECT_LOD_ALWAYS;
-            }
         }
         if (m_eLod == EFFECT_LOD_ALWAYS)
         {
@@ -1916,6 +1912,16 @@ void CCrustEffect::ReportEffectLodability()
             m_bInLodList = TRUE;
             CEffectLodManager::PruneLodEffectList();
         }
+    }
+}
+
+// PC 0x00501E40
+void CCrustEffect::RemoveFromLodabilityTable()
+{
+    if (m_bInLodList)
+    {
+        CEffectLodManager::RemoveLodEffect(this);
+        m_bInLodList = FALSE;
     }
 }
 
@@ -1945,12 +1951,6 @@ void CCrustEffect::Clean()
 }
 
 //
-//
-//
-//
-//
-//
-
 // PC 0x00504C20
 CCrustEffect* CCrustEffect::Create(int nEffect, CObjectId oidTarget, EffectLodability nLod, int nDuration, BOOL bLoop, BOOL bInstant, BOOL bAttach)
 {
@@ -1974,7 +1974,7 @@ CCrustEffect* CCrustEffect::Create(int nEffect, CObjectId oidTarget, EffectLodab
         CCreature* pTarget = pEffect->GetTargetCreature();
         if (pTarget && pTarget->IsUpdateable())
         {
-            pEffect->RemoveFromLodList();
+            pEffect->RemoveFromLodabilityTable();
             pEffect->m_eLod = nLod;
             pEffect->m_nAttachFlags = nAttachFlags;
             pEffect->m_nDuration = nDuration;

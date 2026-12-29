@@ -97,14 +97,7 @@ public:
     CCreature* GetTargetCreature();
     CObjectId GetTargetId() const { return m_oidTarget; }
     void ReportEffectLodability();
-    void RemoveFromLodList()
-    {
-        if (m_bInLodList)
-        {
-            CEffectLodManager::RemoveLodEffect(this);
-            m_bInLodList = FALSE;
-        }
-    }
+    void RemoveFromLodabilityTable();
     void SetDeletedByLod();
     CCrustVisualEffect* LoadVisualEffect(int nVisualEffect, int nMaterial, BOOL bSound);
     CCrustVisualEffect* LoadVisualEffect(CResRef& cResRef, int nMaterial);
@@ -129,7 +122,6 @@ public:
     static void FinishWithAnimation(CCrustEffect*, CExoString&, int);
     BOOL LodAllowsSound();
     static BOOL ReattachCrustEffects(CObjectId oidObject);
-    void RemoveFromLodabilityTable();
     void UpdateAnimationSpeeds();
 private:
     static int m_nNumActive;
