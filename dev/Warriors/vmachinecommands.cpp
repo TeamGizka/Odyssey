@@ -25293,7 +25293,7 @@ int CVirtualMachineCommands::ExecuteCommandEndGame(int nCommandId, int nParamete
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
         CPanelLoadingScreen* pLoadingScreen = (CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN);
-        pLoadingScreen->m_lMovies.Add(sEndMovie);
+        pLoadingScreen->AddMovie(sEndMovie);
         ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
         ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
         ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
@@ -28424,22 +28424,14 @@ int CVirtualMachineCommands::ExecuteCommandGetLastDamagerStyle(int nCommandId, i
 // PC 0x0049BC00
 int CVirtualMachineCommands::ExecuteCommandDisableAllCombatButtons(int nCommandId, int nParameters)
 {
-    CCombatInput* pCombatInput = g_pAppBase->GetCombat()->m_pCombatInput;
-    for (int nButton = 0; nButton < COMBAT_BUTTON_COUNT; nButton++)
-    {
-        pCombatInput->SetButtonActiveState(nButton, FALSE);
-    }
+    g_pAppBase->GetCombat()->m_pCombatInput->ChangeAllButtonStates(FALSE);
     return 0;
 }
 
 // PC 0x0049BC30
 int CVirtualMachineCommands::ExecuteCommandEnableAllCombatButtons(int nCommandId, int nParameters)
 {
-    CCombatInput* pCombatInput = g_pAppBase->GetCombat()->m_pCombatInput;
-    for (int nButton = 0; nButton < COMBAT_BUTTON_COUNT; nButton++)
-    {
-        pCombatInput->SetButtonActiveState(nButton, TRUE);
-    }
+    g_pAppBase->GetCombat()->m_pCombatInput->ChangeAllButtonStates(TRUE);
     return 0;
 }
 
@@ -28588,6 +28580,14 @@ int CVirtualMachineCommands::ExecuteCommandStartMinigame(int nCommandId, int nPa
     return nResult;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

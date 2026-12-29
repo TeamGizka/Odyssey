@@ -5401,8 +5401,7 @@ void CAppBase::PlayBlockingMovie(const CExoString& sMovie, const CExoString& sCo
         CPanelLoadingScreen* pLoadingScreen = GetGuiManager()->GetLoadingScreen();
         pLoadingScreen->m_lCompleteScripts.Add(cCompleteScript);
         pLoadingScreen = GetGuiManager()->GetLoadingScreen();
-        CResRef cMovie(sMovie);
-        pLoadingScreen->m_lMovies.Add(cMovie);
+        pLoadingScreen->AddMovie(sMovie);
     }
     else
     {
@@ -5418,8 +5417,7 @@ void CAppBase::PlayBlockingMovie(const CExoString& sMovie, const CExoString& sCo
         CPanelLoadingScreen* pLoadingScreen = GetGuiManager()->GetLoadingScreen();
         pLoadingScreen->m_lCompleteScripts.Add(cCompleteScript);
         pLoadingScreen = GetGuiManager()->GetLoadingScreen();
-        CResRef cMovie(sMovie);
-        pLoadingScreen->m_lMovies.Add(cMovie);
+        pLoadingScreen->AddMovie(sMovie);
         UpdateScreen(FALSE, TRUE);
         GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
         g_bDrawThisFrame = FALSE;

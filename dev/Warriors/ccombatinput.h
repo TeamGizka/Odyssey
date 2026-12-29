@@ -74,7 +74,13 @@ public:
     void AddEvent(int nEvent, int nButton);
     void CheckYButtonPounding();
     void SetButtonActiveState(int nButton, BOOL bActive);
-    void ChangeAllButtonStates(BOOL bActive);
+    void ChangeAllButtonStates(BOOL bActive)
+    {
+        for (int nButton = 0; nButton < COMBAT_BUTTON_COUNT; nButton++)
+        {
+            SetButtonActiveState(nButton, bActive);
+        }
+    }
     int GetButtonActiveState(int nButton);
     BOOL IsQueueEmpty();
 
