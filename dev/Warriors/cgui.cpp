@@ -873,15 +873,6 @@ void CGuiPanel::AddControl(CGuiControl* pControl)
         m_lControls.Add(pControl);
     }
 }
-
-void CGuiMouseInfo::DrawCursor(float fElapsed)
-{
-    if (m_pCursor != NULL && m_nCursor)
-    {
-        m_pCursor->Draw(fElapsed);
-    }
-}
-
 // PC 0x0051CBD0
 void CGuiPanel::RemoveControl(CGuiControl* pControl)
 {
@@ -899,6 +890,15 @@ void CGuiPanel::ClearControls()
     m_lControls.num = 0;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -2302,26 +2302,26 @@ void CGuiManager::Draw(float fElapsed)
     AurGUIStopLayer();
 }
 
-// PC 0x0051BF30
-void CGuiManager::DrawPCBG(float fElapsed)
+void CGuiMouseInfo::DrawCursor(float fElapsed)
 {
-    AurGUIStartLayer();
-    if (AurGUISetupViewport(0, 0, m_nScreenWidth, m_nScreenHeight, Vector(0.0f, 0.0f, 0.0f), 0, 1.0f))
+    if (m_pCursor != NULL && m_nCursor)
     {
-        if (m_pFullScreenBG == NULL)
-        {
-            m_pFullScreenBG = new CGuiLabel;
-            m_pFullScreenBG->Initialize(CGuiExtent(0, 0, m_nScreenWidth, m_nScreenHeight),
-                                        CGuiTextParams(),
-                                        CGuiBorderParams(CResRef(), CResRef(), "800x600back", GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0));
-        }
-        m_pFullScreenBG->m_cBorder.m_cParams.SetFillImage(m_sFullScreenBG);
-        m_pFullScreenBG->Draw(fElapsed);
-        AurGUICloseViewport();
+        m_pCursor->Draw(fElapsed);
     }
-    AurGUIStopLayer();
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -2435,6 +2435,26 @@ void CGuiManager::GetSafeMargin(int& nX, int& nY)
 {
     nX = MARGIN_NTSC_HORIZONTAL;
     nY = MARGIN_NTSC_VERTICAL;
+}
+
+// PC 0x0051BF30
+void CGuiManager::DrawPCBG(float fElapsed)
+{
+    AurGUIStartLayer();
+    if (AurGUISetupViewport(0, 0, m_nScreenWidth, m_nScreenHeight, Vector(0.0f, 0.0f, 0.0f), 0, 1.0f))
+    {
+        if (m_pFullScreenBG == NULL)
+        {
+            m_pFullScreenBG = new CGuiLabel;
+            m_pFullScreenBG->Initialize(CGuiExtent(0, 0, m_nScreenWidth, m_nScreenHeight),
+                                        CGuiTextParams(),
+                                        CGuiBorderParams(CResRef(), CResRef(), "800x600back", GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0));
+        }
+        m_pFullScreenBG->m_cBorder.m_cParams.SetFillImage(m_sFullScreenBG);
+        m_pFullScreenBG->Draw(fElapsed);
+        AurGUICloseViewport();
+    }
+    AurGUIStopLayer();
 }
 
 BOOL CGuiManager::IsOnTop(CGuiPanel* pPanel)

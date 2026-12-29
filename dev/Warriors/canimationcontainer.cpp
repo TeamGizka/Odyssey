@@ -40,76 +40,6 @@ struct CAnimationLoadStruct
     int m_nNumModified;                     // +12
 };
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
 // PC 0x004053A0
 CAnimationContainer::CAnimationContainer()
 {
@@ -120,6 +50,76 @@ CAnimationContainer::~CAnimationContainer()
 {
     delete[] m_pAnimations;
 }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x00405430
 void CAnimationContainer::Load()
@@ -324,14 +324,34 @@ void CAnimationContainer::Load()
     delete[] pLoad;
 }
 
-int CAnimationContainer::GetFemale(int nAnimation, CCreature* pCreature)
+// PC 0x00405020
+int CAnimationContainer::ConvertAnimVersion(int nAnimation, CCreature* pCreature)
 {
-    nAnimation = ConvertAnimVersion(nAnimation, pCreature);
-    if (nAnimation >= 0 && nAnimation < m_nNumAnimations)
+    if (pCreature == NULL)
     {
-        return m_pAnimations[nAnimation].m_bFemale;
+        return nAnimation;
     }
-    return m_pAnimations[0].m_bFemale;
+    if (nAnimation < 0 || nAnimation >= m_nNumAnimations)
+    {
+        return -1;
+    }
+    if (pCreature->GetCombatState() && pCreature->GetNeutralCombatWalk())
+    {
+        int nVersion = m_pAnimations[nAnimation].m_nNeutralVersion;
+        if (nVersion != -1)
+        {
+            nAnimation = ConvertAnimVersion(nVersion, pCreature);
+        }
+    }
+    if (pCreature->IsBadlyInjured())
+    {
+        int nVersion = m_pAnimations[nAnimation].m_nInjuredVersion;
+        if (nVersion != -1)
+        {
+            nAnimation = ConvertAnimVersion(nVersion, pCreature);
+        }
+    }
+    return nAnimation;
 }
 
 // PC 0x004050B0
@@ -419,6 +439,16 @@ int CAnimationContainer::GetMale(int nAnimation, CCreature* pCreature)
         return m_pAnimations[nAnimation].m_bMale;
     }
     return m_pAnimations[0].m_bMale;
+}
+
+int CAnimationContainer::GetFemale(int nAnimation, CCreature* pCreature)
+{
+    nAnimation = ConvertAnimVersion(nAnimation, pCreature);
+    if (nAnimation >= 0 && nAnimation < m_nNumAnimations)
+    {
+        return m_pAnimations[nAnimation].m_bFemale;
+    }
+    return m_pAnimations[0].m_bFemale;
 }
 
 // PC 0x00405260
@@ -574,36 +604,6 @@ float CAnimationContainer::GetTwitchWeight(int nAnimation, CCreature* pCreature)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00404E80
 int CAnimationContainer::GetTwitchOverplayed(int nAnimation)
@@ -628,34 +628,4 @@ float CAnimationContainer::GetMoveSpeedFactor(int nAnimation, CCreature* pCreatu
         return m_pAnimations[nAnimation].m_fMoveSpeedFactor;
     }
     return m_pAnimations[0].m_fMoveSpeedFactor;
-}
-
-// PC 0x00405020
-int CAnimationContainer::ConvertAnimVersion(int nAnimation, CCreature* pCreature)
-{
-    if (pCreature == NULL)
-    {
-        return nAnimation;
-    }
-    if (nAnimation < 0 || nAnimation >= m_nNumAnimations)
-    {
-        return -1;
-    }
-    if (pCreature->GetCombatState() && pCreature->GetNeutralCombatWalk())
-    {
-        int nVersion = m_pAnimations[nAnimation].m_nNeutralVersion;
-        if (nVersion != -1)
-        {
-            nAnimation = ConvertAnimVersion(nVersion, pCreature);
-        }
-    }
-    if (pCreature->IsBadlyInjured())
-    {
-        int nVersion = m_pAnimations[nAnimation].m_nInjuredVersion;
-        if (nVersion != -1)
-        {
-            nAnimation = ConvertAnimVersion(nVersion, pCreature);
-        }
-    }
-    return nAnimation;
 }

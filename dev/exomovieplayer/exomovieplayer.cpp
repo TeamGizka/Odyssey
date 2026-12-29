@@ -388,36 +388,36 @@ RenderSettings g_rSettingsSave;
 //
 //
 //
-
-// PC 0x0067F220
-CExoMoviePlayer::CExoMoviePlayer()
-{
-    m_pInputType = NULL;
-    m_nReserved52 = 0;
-    m_fFrameTime = 0.0f;
-    m_pBink = NULL;
-    m_bPlaying = FALSE;
-    m_bSeenBefore = FALSE;
-    m_bCanSkip = FALSE;
-    m_pSubtitles = NULL;
-    m_nNumSubtitles = 0;
-    m_nSubtitle = 0;
-}
-
-// PC 0x00680150
-CExoMoviePlayer::~CExoMoviePlayer()
-{
-    ShutDown();
-}
-
-// PC 0x0067F280
-void CExoMoviePlayer::ShutDown()
-{
-    Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
-    Dx9State::SetRenderState(D3DRS_ZENABLE, TRUE);
-    m_nReserved44 = 0;
-    RemoveInputClass();
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 void DestroyMovieResources()
 {
@@ -716,6 +716,33 @@ char* movie_stop(char* sArguments)
     return "Movie Stopped";
 }
 
+// PC 0x006800F0
+void CExoMoviePlayer::StopMovie()
+{
+    CMovieBuffer* pBuffer = &m_cBuffer;
+    pBuffer->Clear();
+    if (m_bPlaying)
+        StopBink();
+    m_nReserved44 = 0;
+    RemoveInputClass();
+    g_pAppBase->ResetIdleTime();
+}
+
+// PC 0x0067F220
+CExoMoviePlayer::CExoMoviePlayer()
+{
+    m_pInputType = NULL;
+    m_nReserved52 = 0;
+    m_fFrameTime = 0.0f;
+    m_pBink = NULL;
+    m_bPlaying = FALSE;
+    m_bSeenBefore = FALSE;
+    m_bCanSkip = FALSE;
+    m_pSubtitles = NULL;
+    m_nNumSubtitles = 0;
+    m_nSubtitle = 0;
+}
+
 // PC 0x0067E590
 BOOL CExoMoviePlayer::CheckRenderSubtitle(int nFrame)
 {
@@ -733,19 +760,6 @@ BOOL CExoMoviePlayer::CheckRenderSubtitle(int nFrame)
     return FALSE;
 }
 
-void CExoMoviePlayer::StartBlockingMovie(const CResRef& cMovie)
-{
-    PlayBink(cMovie);
-}
-
-// PC 0x006801B0
-int CExoMoviePlayer::StartMovie(const CResRef& cMovie)
-{
-    if (SettingsSerializer::GetSetting("Render", "NoMovies", 0, false, true))
-        return -1;
-    return PlayBink(cMovie);
-}
-
 // PC 0x0067E5D0
 int CExoMoviePlayer::MapBinkError()
 {
@@ -758,6 +772,12 @@ int CExoMoviePlayer::MapBinkError()
     else if (sError == "Not a Bink file.")
         nResult = MOVIE_ERROR_NOT_BINK;
     return nResult;
+}
+
+// PC 0x00680150
+CExoMoviePlayer::~CExoMoviePlayer()
+{
+    ShutDown();
 }
 
 // PC 0x0067F320
@@ -900,18 +920,6 @@ BOOL CExoMoviePlayer::UpdateBink(BOOL bLoop, int nLeft, int nTop, int nWidth, in
     return TRUE;
 }
 
-// PC 0x006800F0
-void CExoMoviePlayer::StopMovie()
-{
-    CMovieBuffer* pBuffer = &m_cBuffer;
-    pBuffer->Clear();
-    if (m_bPlaying)
-        StopBink();
-    m_nReserved44 = 0;
-    RemoveInputClass();
-    g_pAppBase->ResetIdleTime();
-}
-
 // PC 0x0067E670
 int CExoMoviePlayer::StopBink()
 {
@@ -935,6 +943,14 @@ int CExoMoviePlayer::StopBink()
 BOOL CExoMoviePlayer::AdvanceFrame()
 {
     return FALSE;
+}
+
+// PC 0x006801B0
+int CExoMoviePlayer::StartMovie(const CResRef& cMovie)
+{
+    if (SettingsSerializer::GetSetting("Render", "NoMovies", 0, false, true))
+        return -1;
+    return PlayBink(cMovie);
 }
 
 // PC 0x0067F0E0
@@ -972,6 +988,20 @@ void CExoMoviePlayer::Init()
     m_afReserved56[1] = 0.0f;
     m_fFrameTime = 0.0f;
     m_bPlaying = FALSE;
+}
+
+void CExoMoviePlayer::StartBlockingMovie(const CResRef& cMovie)
+{
+    PlayBink(cMovie);
+}
+
+// PC 0x0067F280
+void CExoMoviePlayer::ShutDown()
+{
+    Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
+    Dx9State::SetRenderState(D3DRS_ZENABLE, TRUE);
+    m_nReserved44 = 0;
+    RemoveInputClass();
 }
 
 // PC 0x0067E710

@@ -465,6 +465,27 @@ float g_fWorldMapSpeedUpAmount;
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0058FFE0
 CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
@@ -587,16 +608,6 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     SetActiveControl(&m_btnBack, FALSE);
     CGuiManager::m_MouseInfo.ShowMouseCursor();
     BringControlToFront(&m_lblText);
-}
-
-// PC 0x0058C3D0
-void CPanelWorldMap::OnMouseMove(CGuiControl* pControl, long nParam)
-{
-    if (!m_bMoveCursor)
-    {
-        int* pPosition = (int*)nParam;
-        MovePlayerIcon(pPosition[0], pPosition[1], TRUE);
-    }
 }
 
 // PC 0x0058EB00
@@ -871,17 +882,6 @@ void CPanelWorldMap::DrawAfterAllControls(float fElapsed)
     }
 }
 
-// PC 0x0058BF60
-void CPanelWorldMap::OnLegend(CGuiControl* pControl, long nParam)
-{
-    if (!(m_btnLegend.m_cBorder.m_cParams.m_fHilightAlpha < 1.0f) &&
-        (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) &&
-        m_nViewMode == WORLDMAP_VIEW_AREA)
-    {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MAP_LEGEND, 0);
-    }
-}
-
 // PC 0x0058F090
 void CPanelWorldMap::AreaUpdate()
 {
@@ -1002,21 +1002,15 @@ void CPanelWorldMap::AreaUpdate()
     }
 }
 
-void CPanelWorldMap::FindArea(CGuiControl* pControl, long nParam)
+// PC 0x0058BF60
+void CPanelWorldMap::OnLegend(CGuiControl* pControl, long nParam)
 {
-    m_pManager->AsWarriorsManager()->NewPanel(PANEL_AREA_SELECT, 0);
-    CPanelAreaSelect* pPanel = (CPanelAreaSelect*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_AREA_SELECT);
-    int nAreas = m_lAreas.num;
-    for (int nArea = 0; nArea < nAreas; nArea++)
+    if (!(m_btnLegend.m_cBorder.m_cParams.m_fHilightAlpha < 1.0f) &&
+        (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) &&
+        m_nViewMode == WORLDMAP_VIEW_AREA)
     {
-        unsigned short nState = g_pAppBase->GetCampaign()->GetAreaStateByTag(m_lAreas[nArea]->m_sTag);
-        if (nState == 1 || nState == 0)
-        {
-            pPanel->AddArea(m_lAreas[nArea]->m_nNameStrRef, nArea, m_lAreas[nArea]->m_cButton.m_cBorder.m_cParams.m_cFillImage);
-        }
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MAP_LEGEND, 0);
     }
-    pPanel->RefreshList();
-    pPanel->SetDefaultArea(m_nCurrentArea);
 }
 
 // PC 0x0058EF90
@@ -1075,6 +1069,23 @@ void CPanelWorldMap::OnX(CGuiControl* pControl, long nParam)
     {
         FindArea(pControl, nParam);
     }
+}
+
+void CPanelWorldMap::FindArea(CGuiControl* pControl, long nParam)
+{
+    m_pManager->AsWarriorsManager()->NewPanel(PANEL_AREA_SELECT, 0);
+    CPanelAreaSelect* pPanel = (CPanelAreaSelect*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_AREA_SELECT);
+    int nAreas = m_lAreas.num;
+    for (int nArea = 0; nArea < nAreas; nArea++)
+    {
+        unsigned short nState = g_pAppBase->GetCampaign()->GetAreaStateByTag(m_lAreas[nArea]->m_sTag);
+        if (nState == 1 || nState == 0)
+        {
+            pPanel->AddArea(m_lAreas[nArea]->m_nNameStrRef, nArea, m_lAreas[nArea]->m_cButton.m_cBorder.m_cParams.m_cFillImage);
+        }
+    }
+    pPanel->RefreshList();
+    pPanel->SetDefaultArea(m_nCurrentArea);
 }
 
 // PC 0x0058C470
@@ -1458,6 +1469,23 @@ void CPanelWorldMap::OnEnterArea(CGuiControl* pControl, long nParam)
         m_nCurrentArea = pButton->GetUserData();
 }
 
+// PC 0x0058BFD0
+void CPanelWorldMap::MovePlayerIcon(int nX, int nY, BOOL bAbsolute)
+{
+    m_bUpdateSelection = TRUE;
+    m_nPlayerX = nX + (bAbsolute == FALSE) * m_nPlayerX;
+    m_nPlayerY = nY + (bAbsolute == FALSE) * m_nPlayerY;
+    if (m_bMoveCursor)
+    {
+        SetCursorPos((int)(g_nScreenWidth * m_nPlayerX / 640.0f), (int)(g_nScreenHeight * m_nPlayerY / 480.0f));
+    }
+    m_bMoveCursor = FALSE;
+    CGuiExtent cExtent = m_lblPlayer.m_cExtent;
+    cExtent.m_nLeft = m_nPlayerX;
+    cExtent.m_nTop = m_nPlayerY;
+    m_lblPlayer.SetExtent(cExtent);
+}
+
 void CPanelWorldMap::OnSelectButton(CGuiControl* pControl, long nParam)
 {
     if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && m_nViewMode == WORLDMAP_VIEW_WORLD)
@@ -1481,6 +1509,10 @@ void CPanelWorldMap::SnapToArea()
     int nTop = m_lblPlayer.m_cExtent.m_nTop;
     CWorldMapAreaStorage* pArea = m_lAreas[m_nCurrentArea];
     MovePlayerIcon(pArea->m_cMapExtent.m_nLeft - nLeft, pArea->m_cMapExtent.m_nTop - nTop, FALSE);
+}
+
+void CPanelWorldMap::OnBackButton(CGuiControl* pControl, long nParam)
+{
 }
 
 void CPanelWorldMap::ApplyGravity(int nArea, int nCount)
@@ -1529,10 +1561,6 @@ void CPanelWorldMap::ApplyGravity(int nArea, int nCount)
     }
 }
 
-void CPanelWorldMap::OnBackButton(CGuiControl* pControl, long nParam)
-{
-}
-
 // PC 0x0058EA20
 void CPanelWorldMap::SetToArea(CExoString sArea)
 {
@@ -1545,23 +1573,6 @@ void CPanelWorldMap::SetToArea(CExoString sArea)
                 SetCurrentArea(nArea);
         }
     }
-}
-
-// PC 0x0058BFD0
-void CPanelWorldMap::MovePlayerIcon(int nX, int nY, BOOL bAbsolute)
-{
-    m_bUpdateSelection = TRUE;
-    m_nPlayerX = nX + (bAbsolute == FALSE) * m_nPlayerX;
-    m_nPlayerY = nY + (bAbsolute == FALSE) * m_nPlayerY;
-    if (m_bMoveCursor)
-    {
-        SetCursorPos((int)(g_nScreenWidth * m_nPlayerX / 640.0f), (int)(g_nScreenHeight * m_nPlayerY / 480.0f));
-    }
-    m_bMoveCursor = FALSE;
-    CGuiExtent cExtent = m_lblPlayer.m_cExtent;
-    cExtent.m_nLeft = m_nPlayerX;
-    cExtent.m_nTop = m_nPlayerY;
-    m_lblPlayer.SetExtent(cExtent);
 }
 
 // The folded twin of CPanelConfirmation's close handler (PC 0x005562F0)
@@ -1602,6 +1613,47 @@ void CPanelWorldMap::WorldSpaceToWindowSpace(const Vector& vWorld, Vector& vWind
     vWindow.m_fY = (float)cExtent.m_nHeight * vWorld.m_fY / (float)m_nWorldHeight + (float)cExtent.m_nTop;
 }
 
+// PC 0x0058C0F0
+void CPanelWorldMap::OnPlayerMovementX(CGuiControl* pControl, long nParam)
+{
+    static float fMoveInPixels = g_fWorldMapMovePerFrame;
+    static float fMoveThisCycle = 0.0f;
+    static int nSpeedUpCount = 0;
+
+    fMoveThisCycle += fMoveInPixels;
+    if (fMoveThisCycle >= 1.0f)
+    {
+        switch (nParam)
+        {
+        case 1:
+        case 3:
+            m_bMoveCursor = TRUE;
+            MovePlayerIcon(2 * (int)fMoveThisCycle, 0, FALSE);
+            nSpeedUpCount++;
+            break;
+        case -3:
+        case -1:
+            m_bMoveCursor = TRUE;
+            MovePlayerIcon(-2 * (int)fMoveThisCycle, 0, FALSE);
+            nSpeedUpCount++;
+            break;
+        case -2:
+        case 2:
+            nSpeedUpCount = 0;
+            fMoveInPixels = g_fWorldMapMovePerFrame;
+            m_bMoveCursor = FALSE;
+            break;
+        }
+        fMoveThisCycle = 0.0f;
+    }
+    if (nSpeedUpCount >= g_fWorldMapSpeedUpCount)
+    {
+        nSpeedUpCount = 0;
+        if (fMoveInPixels < g_fWorldMapSpeedUpMax)
+            fMoveInPixels += g_fWorldMapSpeedUpAmount;
+    }
+}
+
 // PC 0x0058CFB0
 void CPanelWorldMap::TravelToArea(CGuiControl* pControl, long nParam)
 {
@@ -1615,99 +1667,47 @@ void CPanelWorldMap::TravelToArea(CGuiControl* pControl, long nParam)
     pVirtualMachine->RunScript(&sScript, g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetId(), TRUE);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x0058C260
+void CPanelWorldMap::OnPlayerMovementY(CGuiControl* pControl, long nParam)
+{
+    static float fMoveInPixels = g_fWorldMapMovePerFrame;
+    static float fMoveThisCycle = 0.0f;
+    static int nSpeedUpCount = 0;
+
+    fMoveThisCycle += fMoveInPixels;
+    if (fMoveThisCycle >= 1.0f)
+    {
+        switch (nParam)
+        {
+        case 1:
+        case 3:
+            m_bMoveCursor = TRUE;
+            MovePlayerIcon(0, -2 * (int)fMoveThisCycle, FALSE);
+            nSpeedUpCount++;
+            break;
+        case -3:
+        case -1:
+            m_bMoveCursor = TRUE;
+            MovePlayerIcon(0, 2 * (int)fMoveThisCycle, FALSE);
+            nSpeedUpCount++;
+            break;
+        case -2:
+        case 2:
+            nSpeedUpCount = 0;
+            fMoveInPixels = g_fWorldMapMovePerFrame;
+            m_bMoveCursor = FALSE;
+            break;
+        }
+        fMoveThisCycle = 0.0f;
+    }
+    if (nSpeedUpCount >= g_fWorldMapSpeedUpCount)
+    {
+        nSpeedUpCount = 0;
+        if (fMoveInPixels < g_fWorldMapSpeedUpMax)
+            fMoveInPixels += g_fWorldMapSpeedUpAmount;
+    }
+}
+
 //
 //
 //
@@ -2428,47 +2428,6 @@ void CPanelWorldMap::ShowWorldMap()
     m_bTravelFromRing = TRUE;
 }
 
-// PC 0x0058C0F0
-void CPanelWorldMap::OnPlayerMovementX(CGuiControl* pControl, long nParam)
-{
-    static float fMoveInPixels = g_fWorldMapMovePerFrame;
-    static float fMoveThisCycle = 0.0f;
-    static int nSpeedUpCount = 0;
-
-    fMoveThisCycle += fMoveInPixels;
-    if (fMoveThisCycle >= 1.0f)
-    {
-        switch (nParam)
-        {
-        case 1:
-        case 3:
-            m_bMoveCursor = TRUE;
-            MovePlayerIcon(2 * (int)fMoveThisCycle, 0, FALSE);
-            nSpeedUpCount++;
-            break;
-        case -3:
-        case -1:
-            m_bMoveCursor = TRUE;
-            MovePlayerIcon(-2 * (int)fMoveThisCycle, 0, FALSE);
-            nSpeedUpCount++;
-            break;
-        case -2:
-        case 2:
-            nSpeedUpCount = 0;
-            fMoveInPixels = g_fWorldMapMovePerFrame;
-            m_bMoveCursor = FALSE;
-            break;
-        }
-        fMoveThisCycle = 0.0f;
-    }
-    if (nSpeedUpCount >= g_fWorldMapSpeedUpCount)
-    {
-        nSpeedUpCount = 0;
-        if (fMoveInPixels < g_fWorldMapSpeedUpMax)
-            fMoveInPixels += g_fWorldMapSpeedUpAmount;
-    }
-}
-
 // PC 0x0058F7E0
 void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
 {
@@ -2540,44 +2499,13 @@ void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
         m_lMapNotes[nLabel].SetEnabledFlag(FALSE);
 }
 
-// PC 0x0058C260
-void CPanelWorldMap::OnPlayerMovementY(CGuiControl* pControl, long nParam)
+// PC 0x0058C3D0
+void CPanelWorldMap::OnMouseMove(CGuiControl* pControl, long nParam)
 {
-    static float fMoveInPixels = g_fWorldMapMovePerFrame;
-    static float fMoveThisCycle = 0.0f;
-    static int nSpeedUpCount = 0;
-
-    fMoveThisCycle += fMoveInPixels;
-    if (fMoveThisCycle >= 1.0f)
+    if (!m_bMoveCursor)
     {
-        switch (nParam)
-        {
-        case 1:
-        case 3:
-            m_bMoveCursor = TRUE;
-            MovePlayerIcon(0, -2 * (int)fMoveThisCycle, FALSE);
-            nSpeedUpCount++;
-            break;
-        case -3:
-        case -1:
-            m_bMoveCursor = TRUE;
-            MovePlayerIcon(0, 2 * (int)fMoveThisCycle, FALSE);
-            nSpeedUpCount++;
-            break;
-        case -2:
-        case 2:
-            nSpeedUpCount = 0;
-            fMoveInPixels = g_fWorldMapMovePerFrame;
-            m_bMoveCursor = FALSE;
-            break;
-        }
-        fMoveThisCycle = 0.0f;
-    }
-    if (nSpeedUpCount >= g_fWorldMapSpeedUpCount)
-    {
-        nSpeedUpCount = 0;
-        if (fMoveInPixels < g_fWorldMapSpeedUpMax)
-            fMoveInPixels += g_fWorldMapSpeedUpAmount;
+        int* pPosition = (int*)nParam;
+        MovePlayerIcon(pPosition[0], pPosition[1], TRUE);
     }
 }
 

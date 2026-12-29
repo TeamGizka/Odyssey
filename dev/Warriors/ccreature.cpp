@@ -538,7 +538,7 @@ void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* 
 //
 //
 //
-
+//
 
 // PC 0x004BF730
 void LandingEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
@@ -1604,18 +1604,6 @@ void CCreature::Transform(int nAppearance, int nHeadType)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x004CF410
 void CCreature::RegisterCombatCallbacks()
 {
@@ -1683,6 +1671,18 @@ void CCreature::RegisterSoundCallbacks()
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -2009,7 +2009,6 @@ void CCreature::Activate()
         }
     }
 }
-//
 
 // PC 0x004C7680
 void CCreature::Deactivate(int bKeepActive)
@@ -2403,6 +2402,7 @@ BOOL CCreature::Load(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 
+//
 //
 //
 //
@@ -11239,12 +11239,6 @@ int CCreature::StopLipSync()
     return FALSE;
 }
 
-// PC 0x004B81F0
-BOOL CCreature::GetStatus(unsigned short nStatus)
-{
-    return m_cStatusList.HasStatus(nStatus);
-}
-
 // PC 0x004B8210
 int CCreature::GetStatusFlag(unsigned short nStatus)
 {
@@ -12012,6 +12006,12 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, int bAlterna
     }
 }
 
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -14555,6 +14555,12 @@ int CCreature::GetChiModeCrustEffect()
     return CRUST_EFFECT_CHI_MODE;
 }
 
+// PC 0x004B81F0
+BOOL CCreature::GetStatus(unsigned short nStatus)
+{
+    return m_cStatusList.HasStatus(nStatus);
+}
+
 // PC 0x004C52D0
 void CCreature::DecrementTemporaryStyleDuration()
 {
@@ -14587,12 +14593,6 @@ void CCreature::RemoveTemporaryStyle(int nIndex)
     }
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //

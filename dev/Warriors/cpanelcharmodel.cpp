@@ -419,40 +419,6 @@ void CPanelCharacterModelSelect::SetExtent(CGuiExtent& cExtent)
     PlaceModelView();
 }
 
-// PC 0x0053A910
-void CPanelCharacterModelSelect::LoadStyles()
-{
-    int nNumStyles = m_lStyles.num;
-    if (nNumStyles > 0)
-    {
-        m_lStyles.num = 0;
-    }
-    CCombat* pCombat = g_pAppBase->GetCombat();
-    C2DA* pStyles = g_pRules->Get2DArrays()->GetStyleSuperListTable();
-    int nNumRows = pStyles->GetNumRows();
-    int nCount = 0;
-    CExoString sPath("HD0:\\Data\\");
-    CExoString sModel;
-    for (int nStyle = 0; nStyle < nNumRows; nStyle++)
-    {
-        BOOL bStarting;
-        pStyles->GetINTEntry(nStyle, "StartingStyle", &bStarting);
-        if (bStarting)
-        {
-            unsigned int nName = pCombat->GetCombatStyles()->m_cStyleTree.GetStyleGroup(nStyle) ? pCombat->GetCombatStyles()->m_cStyleTree.GetStyleGroup(nStyle)->m_nNameStrRef : 0;
-            unsigned int nDescription = pCombat->GetCombatStyles()->m_cStyleTree.GetStyleGroup(nStyle) ? pCombat->GetCombatStyles()->m_cStyleTree.GetStyleGroup(nStyle)->m_nDescriptionStrRef : 0;
-            sModel = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr();
-            m_lStyles.Add();
-            m_lStyles[nCount].m_nNameStrRef = nName;
-            m_lStyles[nCount].m_nDescriptionStrRef = nDescription;
-            m_lStyles[nCount].m_nStyle = nStyle;
-            m_lStyles[nCount].m_sModel = sModel;
-            m_lStyles[nCount].m_sRIM = sPath + sModel;
-            nCount++;
-        }
-    }
-}
-
 // PC 0x00538960
 void CPanelCharacterModelSelect::OnUp(CGuiControl* pControl, long nParam)
 {
@@ -498,120 +464,6 @@ void CPanelCharacterModelSelect::OnDown(CGuiControl* pControl, long nParam)
                 MoveStatSelectTo(m_pbBody, -1.0f);
                 break;
         }
-    }
-}
-
-// PC 0x00538AC0
-void CPanelCharacterModelSelect::SwapRIMs()
-{
-    if (m_nPreviousStyle >= 0)
-    {
-        m_nPreviousStyle = -1;
-    }
-    if (m_nCurrentStyle >= 0)
-    {
-        const CExoString& sRIM = m_lStyles[m_nCurrentStyle].m_sRIM;
-        if (g_pExoResMan->GetResourceImageFileState(sRIM) != 3)
-        {
-            g_pExoResMan->AddResourceImageFile(m_lStyles[m_nCurrentStyle].m_sRIM, FALSE, FALSE, TRUE);
-        }
-        if (m_pModel != NULL)
-        {
-            RepositionModel();
-            m_pModel->RemoveAddInAnimations(NULL);
-            m_pModel->LoadAddInAnimations(m_lStyles[m_nCurrentStyle].m_sModel.CStr(), 0);
-            m_pModel->PlayAnimation("ready", 1.0f, 0, 0.0f, 0.5f, NULL);
-        }
-    }
-}
-
-// PC 0x00538C10
-void CPanelCharacterModelSelect::SetupMode(eCustomSteps nStep, float fTime)
-{
-    if (fTime < 0.0f)
-    {
-        fTime = 0.1f;
-    }
-    switch (nStep)
-    {
-        case CUSTOM_STEP_STATS:
-            m_lblStyle.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lbStyleDesc.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblLeftArrow.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblRightArrow.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblCurrentName.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblPower.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblSpeed.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblRange.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblDefense.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblSpecial.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_pbPower.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_pbSpeed.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_pbRange.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_pbDefense.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_pbSpecial.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblStatsBG.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblPointsLeft.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblCurrentStat.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblDPad.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblDPadText.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblHealth.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblFocus.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblChi.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblHealthStat.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblFocusStat.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblChiStat.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_pbBody.m_cEventScheduler.AddEventMove(m_pbBody.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_BAR].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_BAR_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_pbMind.m_cEventScheduler.AddEventMove(m_pbMind.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_BAR].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_BAR_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_pbSpirit.m_cEventScheduler.AddEventMove(m_pbSpirit.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_BAR].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_BAR_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblBody.m_cEventScheduler.AddEventMove(m_lblBody.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblMind.m_cEventScheduler.AddEventMove(m_lblMind.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblSpirit.m_cEventScheduler.AddEventMove(m_lblSpirit.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblBodyStat.m_cEventScheduler.AddEventMove(m_lblBodyStat.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_STAT].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_STAT_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblMindStat.m_cEventScheduler.AddEventMove(m_lblMindStat.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_STAT].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_STAT_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblSpiritStat.m_cEventScheduler.AddEventMove(m_lblSpiritStat.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_STAT].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_STAT_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblDesc.m_bEnabled = TRUE;
-            break;
-        case CUSTOM_STEP_STYLE:
-            m_lblStatsBG.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblPointsLeft.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblCurrentStat.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblDPad.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblDPadText.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblHealth.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblFocus.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblChi.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblHealthStat.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblFocusStat.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblChiStat.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_pbBody.m_cEventScheduler.AddEventMove(m_pbBody.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_BAR_STYLE].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_BAR].m_fTimeAway, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_pbMind.m_cEventScheduler.AddEventMove(m_pbMind.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_BAR_STYLE].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_BAR].m_fTimeAway, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_pbSpirit.m_cEventScheduler.AddEventMove(m_pbSpirit.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_BAR_STYLE].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_BAR].m_fTimeAway, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblBody.m_cEventScheduler.AddEventMove(m_lblBody.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_STYLE].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY].m_fTimeAway, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblMind.m_cEventScheduler.AddEventMove(m_lblMind.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_STYLE].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND].m_fTimeAway, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblSpirit.m_cEventScheduler.AddEventMove(m_lblSpirit.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_STYLE].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT].m_fTimeAway, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblBodyStat.m_cEventScheduler.AddEventMove(m_lblBodyStat.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_STAT_STYLE].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_STAT].m_fTimeAway, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblMindStat.m_cEventScheduler.AddEventMove(m_lblMindStat.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_STAT_STYLE].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_STAT].m_fTimeAway, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblSpiritStat.m_cEventScheduler.AddEventMove(m_lblSpiritStat.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_STAT_STYLE].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_STAT].m_fTimeAway, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblStyle.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lbStyleDesc.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblCurrentName.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblPower.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblSpeed.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblRange.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblDefense.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblSpecial.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_pbPower.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_pbSpeed.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_pbRange.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_pbDefense.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_pbSpecial.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblLeftArrow.SetExtent(m_lMoves[CHAR_MODEL_MOVE_LEFT_ARROW_STYLE].m_cExtent);
-            m_lblRightArrow.SetExtent(m_lMoves[CHAR_MODEL_MOVE_RIGHT_ARROW_STYLE].m_cExtent);
-            m_lblLeftArrow.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblRightArrow.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblDesc.m_bEnabled = FALSE;
-            break;
     }
 }
 
@@ -778,6 +630,154 @@ void CPanelCharacterModelSelect::SetStat(unsigned int nStat, int nChange)
     }
 }
 
+// PC 0x00538AC0
+void CPanelCharacterModelSelect::SwapRIMs()
+{
+    if (m_nPreviousStyle >= 0)
+    {
+        m_nPreviousStyle = -1;
+    }
+    if (m_nCurrentStyle >= 0)
+    {
+        const CExoString& sRIM = m_lStyles[m_nCurrentStyle].m_sRIM;
+        if (g_pExoResMan->GetResourceImageFileState(sRIM) != 3)
+        {
+            g_pExoResMan->AddResourceImageFile(m_lStyles[m_nCurrentStyle].m_sRIM, FALSE, FALSE, TRUE);
+        }
+        if (m_pModel != NULL)
+        {
+            RepositionModel();
+            m_pModel->RemoveAddInAnimations(NULL);
+            m_pModel->LoadAddInAnimations(m_lStyles[m_nCurrentStyle].m_sModel.CStr(), 0);
+            m_pModel->PlayAnimation("ready", 1.0f, 0, 0.0f, 0.5f, NULL);
+        }
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -1181,6 +1181,96 @@ void CPanelCharacterModelSelect::SetCurrentModel(int nCurrentModel)
     m_pCallBack = m_pModel->RegisterStringCallBack(EndAnimationCallBack, "*", this, 10.0f, true);
 }
 
+// PC 0x00538C10
+void CPanelCharacterModelSelect::SetupMode(eCustomSteps nStep, float fTime)
+{
+    if (fTime < 0.0f)
+    {
+        fTime = 0.1f;
+    }
+    switch (nStep)
+    {
+        case CUSTOM_STEP_STATS:
+            m_lblStyle.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lbStyleDesc.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblLeftArrow.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblRightArrow.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblCurrentName.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblPower.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblSpeed.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblRange.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblDefense.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblSpecial.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_pbPower.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_pbSpeed.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_pbRange.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_pbDefense.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_pbSpecial.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblStatsBG.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblPointsLeft.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblCurrentStat.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblDPad.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblDPadText.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblHealth.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblFocus.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblChi.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblHealthStat.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblFocusStat.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblChiStat.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_pbBody.m_cEventScheduler.AddEventMove(m_pbBody.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_BAR].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_BAR_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_pbMind.m_cEventScheduler.AddEventMove(m_pbMind.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_BAR].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_BAR_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_pbSpirit.m_cEventScheduler.AddEventMove(m_pbSpirit.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_BAR].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_BAR_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblBody.m_cEventScheduler.AddEventMove(m_lblBody.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblMind.m_cEventScheduler.AddEventMove(m_lblMind.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblSpirit.m_cEventScheduler.AddEventMove(m_lblSpirit.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblBodyStat.m_cEventScheduler.AddEventMove(m_lblBodyStat.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_STAT].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_STAT_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblMindStat.m_cEventScheduler.AddEventMove(m_lblMindStat.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_STAT].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_STAT_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblSpiritStat.m_cEventScheduler.AddEventMove(m_lblSpiritStat.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_STAT].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_STAT_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblDesc.m_bEnabled = TRUE;
+            break;
+        case CUSTOM_STEP_STYLE:
+            m_lblStatsBG.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblPointsLeft.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblCurrentStat.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblDPad.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblDPadText.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblHealth.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblFocus.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblChi.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblHealthStat.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblFocusStat.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblChiStat.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_pbBody.m_cEventScheduler.AddEventMove(m_pbBody.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_BAR_STYLE].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_BAR].m_fTimeAway, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_pbMind.m_cEventScheduler.AddEventMove(m_pbMind.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_BAR_STYLE].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_BAR].m_fTimeAway, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_pbSpirit.m_cEventScheduler.AddEventMove(m_pbSpirit.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_BAR_STYLE].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_BAR].m_fTimeAway, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblBody.m_cEventScheduler.AddEventMove(m_lblBody.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_STYLE].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY].m_fTimeAway, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblMind.m_cEventScheduler.AddEventMove(m_lblMind.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_STYLE].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND].m_fTimeAway, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblSpirit.m_cEventScheduler.AddEventMove(m_lblSpirit.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_STYLE].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT].m_fTimeAway, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblBodyStat.m_cEventScheduler.AddEventMove(m_lblBodyStat.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_STAT_STYLE].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_STAT].m_fTimeAway, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblMindStat.m_cEventScheduler.AddEventMove(m_lblMindStat.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_STAT_STYLE].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_STAT].m_fTimeAway, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblSpiritStat.m_cEventScheduler.AddEventMove(m_lblSpiritStat.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_STAT_STYLE].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_STAT].m_fTimeAway, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblStyle.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lbStyleDesc.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblCurrentName.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblPower.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblSpeed.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblRange.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblDefense.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblSpecial.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_pbPower.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_pbSpeed.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_pbRange.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_pbDefense.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_pbSpecial.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblLeftArrow.SetExtent(m_lMoves[CHAR_MODEL_MOVE_LEFT_ARROW_STYLE].m_cExtent);
+            m_lblRightArrow.SetExtent(m_lMoves[CHAR_MODEL_MOVE_RIGHT_ARROW_STYLE].m_cExtent);
+            m_lblLeftArrow.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblRightArrow.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblDesc.m_bEnabled = FALSE;
+            break;
+    }
+}
+
 void CPanelCharacterModelSelect::OnRStickSideMove(CGuiControl* pControl, long nParam)
 {
     if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
@@ -1281,6 +1371,40 @@ void CPanelCharacterModelSelect::ShutdownAnimation()
     m_nPreviousStyle = m_nCurrentStyle;
     m_nCurrentStyle = -1;
     SwapRIMs();
+}
+
+// PC 0x0053A910
+void CPanelCharacterModelSelect::LoadStyles()
+{
+    int nNumStyles = m_lStyles.num;
+    if (nNumStyles > 0)
+    {
+        m_lStyles.num = 0;
+    }
+    CCombat* pCombat = g_pAppBase->GetCombat();
+    C2DA* pStyles = g_pRules->Get2DArrays()->GetStyleSuperListTable();
+    int nNumRows = pStyles->GetNumRows();
+    int nCount = 0;
+    CExoString sPath("HD0:\\Data\\");
+    CExoString sModel;
+    for (int nStyle = 0; nStyle < nNumRows; nStyle++)
+    {
+        BOOL bStarting;
+        pStyles->GetINTEntry(nStyle, "StartingStyle", &bStarting);
+        if (bStarting)
+        {
+            unsigned int nName = pCombat->GetCombatStyles()->m_cStyleTree.GetStyleGroup(nStyle) ? pCombat->GetCombatStyles()->m_cStyleTree.GetStyleGroup(nStyle)->m_nNameStrRef : 0;
+            unsigned int nDescription = pCombat->GetCombatStyles()->m_cStyleTree.GetStyleGroup(nStyle) ? pCombat->GetCombatStyles()->m_cStyleTree.GetStyleGroup(nStyle)->m_nDescriptionStrRef : 0;
+            sModel = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr();
+            m_lStyles.Add();
+            m_lStyles[nCount].m_nNameStrRef = nName;
+            m_lStyles[nCount].m_nDescriptionStrRef = nDescription;
+            m_lStyles[nCount].m_nStyle = nStyle;
+            m_lStyles[nCount].m_sModel = sModel;
+            m_lStyles[nCount].m_sRIM = sPath + sModel;
+            nCount++;
+        }
+    }
 }
 
 void CPanelCharacterModelSelect::StartupAnimation()

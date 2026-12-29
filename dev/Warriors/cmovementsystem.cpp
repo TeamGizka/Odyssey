@@ -359,12 +359,6 @@ Vector CMovementSystem::ApplySpinRate(const Vector& vCurrent, const Vector& vDes
     return vResult;
 }
 
-// PC 0x0045D640
-BOOL CMovementSystem::IsStandingStill(CMoveData& cMoveData)
-{
-    return cMoveData.GetDesiredVelocity().IsZero();
-}
-
 BOOL CMovementSystem::IsValidMove(CMoveData& cMoveData)
 {
     if (cMoveData.m_nMoveFlags & MOVE_FLAG_FORCED)
@@ -372,6 +366,12 @@ BOOL CMovementSystem::IsValidMove(CMoveData& cMoveData)
         return TRUE;
     }
     return cMoveData.m_bValid != FALSE;
+}
+
+// PC 0x0045D640
+BOOL CMovementSystem::IsStandingStill(CMoveData& cMoveData)
+{
+    return cMoveData.GetDesiredVelocity().IsZero();
 }
 
 // PC 0x0045E300

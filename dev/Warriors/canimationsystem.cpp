@@ -56,65 +56,65 @@ BOOL g_bAllowTwitchHistory = TRUE;
 // Switch: the animation a model plays is matched to ours by its name
 const int enableanimationnames = 1;
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
 static CGameObject* GetAnimatedObject(CObjectId oidObject)
 {
     return g_pAppBase->GetCampaign()->GetGameObject(oidObject);
 }
+
+// PC 0x00406420
+BOOL CAnimationSystem::LoadAnimation(CAnimation& cAnimation)
+{
+    cAnimation.m_nType = m_lTypes[Get2DAInt(cAnimation, ANIMATION_COLUMN_PRIORITY)];
+    cAnimation.m_nBlockedBy = m_lBlockedBy[Get2DAInt(cAnimation, ANIMATION_COLUMN_PRIORITY)];
+    return TRUE;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x00406560
 CAnimation::CAnimation(unsigned long nAnimation, CObjectId oidObject, eAnimationMode nMode)
@@ -393,8 +393,8 @@ void CAnimationSystem::Create2daArray()
         m_2daArray[2]->Load2DArray();
     }
 }
-
 //
+
 //
 //
 //
@@ -1317,6 +1317,22 @@ void CAnimation::Initialize()
     m_nDefaultAnimation = ANIMATION_PAUSE;
 }
 
+void CAnimationSystem::CleanOutObject(CObjectId oidObject)
+{
+    int nIndex = GetIndexOfID(oidObject);
+    if (nIndex >= 0)
+    {
+        int nAnimations = m_Animations[nIndex]->m_lAnimations.num;
+        for (int i = 0; i < nAnimations; i++)
+        {
+            delete m_Animations[nIndex]->m_lAnimations[i];
+            m_Animations[nIndex]->m_lAnimations[i] = NULL;
+        }
+        delete m_Animations[nIndex];
+        m_Animations.DelIndex(nIndex);
+    }
+}
+
 // The list of an object, a new one when it has none
 // PC 0x00406880
 int CAnimationSystem::GetIndexOfID(CObjectId oidObject)
@@ -1472,22 +1488,6 @@ BOOL CAnimationSystem::GetTransitionAnim(CAnimation& cFrom, CAnimation& cTo, CAn
     return FALSE;
 }
 
-void CAnimationSystem::CleanOutObject(CObjectId oidObject)
-{
-    int nIndex = GetIndexOfID(oidObject);
-    if (nIndex >= 0)
-    {
-        int nAnimations = m_Animations[nIndex]->m_lAnimations.num;
-        for (int i = 0; i < nAnimations; i++)
-        {
-            delete m_Animations[nIndex]->m_lAnimations[i];
-            m_Animations[nIndex]->m_lAnimations[i] = NULL;
-        }
-        delete m_Animations[nIndex];
-        m_Animations.DelIndex(nIndex);
-    }
-}
-
 // PC 0x00406C10
 BOOL CAnimationSystem::GetShouldSync(CAnimation& cFrom, CAnimation& cTo)
 {
@@ -1532,14 +1532,6 @@ BOOL CAnimationSystem::FindAlternateAnimation(CAnimation& cAnimation, int nModFl
         return TRUE;
     }
     return FALSE;
-}
-
-// PC 0x00406420
-BOOL CAnimationSystem::LoadAnimation(CAnimation& cAnimation)
-{
-    cAnimation.m_nType = m_lTypes[Get2DAInt(cAnimation, ANIMATION_COLUMN_PRIORITY)];
-    cAnimation.m_nBlockedBy = m_lBlockedBy[Get2DAInt(cAnimation, ANIMATION_COLUMN_PRIORITY)];
-    return TRUE;
 }
 
 // Draws two twitches of a group the animation has and takes the one played less
@@ -1650,6 +1642,14 @@ float CAnimationSystem::CalculateAnimationLength(CAnimation& cAnimation)
     return m_fLength;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

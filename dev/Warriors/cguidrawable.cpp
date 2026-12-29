@@ -178,6 +178,19 @@ BOOL CGuiDrawable::m_bAlphaPulsingUp;
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x005268D0
 void CGuiDrawable::UpdatePulsing(float fElapsed)
@@ -341,19 +354,6 @@ void CGuiBorderParams::SetFillImage(const CResRef& cImage, BOOL bForceReload)
                 m_pBorder->m_pFillImage = NewCAurGUIImage(szImage);
             }
         }
-    }
-}
-
-void CGuiTextParams::SetLocString(CExoLocString& lsText, int nStrRef)
-{
-    CExoString sText;
-    sText = lsText.GetString(0);
-    m_sText = sText;
-    m_nStrRef = STRREF_INVALID;
-    if (m_pText != NULL && m_pText->m_pString != NULL)
-    {
-        m_pText->m_pString->SetString(m_sText.CStr());
-        m_pText->WrapString();
     }
 }
 
@@ -1141,6 +1141,19 @@ void CGuiTextParams::SetText(const CExoString& sText)
     }
 }
 
+void CGuiTextParams::SetLocString(CExoLocString& lsText, int nStrRef)
+{
+    CExoString sText;
+    sText = lsText.GetString(0);
+    m_sText = sText;
+    m_nStrRef = STRREF_INVALID;
+    if (m_pText != NULL && m_pText->m_pString != NULL)
+    {
+        m_pText->m_pString->SetString(m_sText.CStr());
+        m_pText->WrapString();
+    }
+}
+
 // PC 0x005292F0
 void CGuiTextParams::SetStrRef(unsigned int nStrRef)
 {
@@ -1346,19 +1359,6 @@ int CGuiText::GetFontHeight()
 
 int CGuiScene::m_nActiveLayoutRefCount[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

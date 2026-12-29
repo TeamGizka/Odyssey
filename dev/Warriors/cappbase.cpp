@@ -1433,25 +1433,6 @@ void CAppBase::DeactivatePlayerCombatSystems()
     }
 }
 
-// PC 0x00409200
-void CAppBase::DeactivateCombatGUI()
-{
-    if (GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP) == NULL)
-    {
-        GetGuiManager()->NewPanel(PANEL_AREA_MINI_MAP, 0);
-        ((CPanelAreaMiniMap*)GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))->SetMapMode((CPanelAreaMiniMap::eMapMode)GetGameOptions()->m_nMiniMapMode);
-    }
-    else
-    {
-        GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP)->SetVisible(TRUE);
-    }
-    if (GetGuiManager()->GetPanel100() == NULL)
-        GetGuiManager()->NewCurrentSelectedObject();
-    if (GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN) == NULL)
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN, 0);
-    GetGuiManager()->ShowAllInGameGUIs(TRUE, HIDE_GUI_COMBAT);
-}
-
 // PC 0x0040B640
 void CAppBase::SetPlaceablesNonTransparent()
 {
@@ -1496,6 +1477,25 @@ BOOL CAppBase::AttractModePossible()
            !GetGuiManager()->GetPanel(PANEL_MG_SPECIAL_SELECT) && !GetGuiManager()->GetPanel(PANEL_MINIGAME) && GetGuiManager()->GetPanel(PANEL_MENU) &&
            GetGuiManager()->GetPanel(PANEL_MENU)->GetVisible() && !m_bGamePaused && GetCampaign()->m_pMiniGame == NULL && !IsPlayerInCombatState() &&
            GetCampaign()->GetActiveArea() == NULL;
+}
+
+// PC 0x00409200
+void CAppBase::DeactivateCombatGUI()
+{
+    if (GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP) == NULL)
+    {
+        GetGuiManager()->NewPanel(PANEL_AREA_MINI_MAP, 0);
+        ((CPanelAreaMiniMap*)GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))->SetMapMode((CPanelAreaMiniMap::eMapMode)GetGameOptions()->m_nMiniMapMode);
+    }
+    else
+    {
+        GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP)->SetVisible(TRUE);
+    }
+    if (GetGuiManager()->GetPanel100() == NULL)
+        GetGuiManager()->NewCurrentSelectedObject();
+    if (GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN) == NULL)
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN, 0);
+    GetGuiManager()->ShowAllInGameGUIs(TRUE, HIDE_GUI_COMBAT);
 }
 
 // PC 0x004092A0
