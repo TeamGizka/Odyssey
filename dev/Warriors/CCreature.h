@@ -1333,7 +1333,7 @@ public:
     void AcquireJade(int nItem, int nCount, int bSilent);
     void AcquirePlotItem(int nItem, int nCount, int bSilent);
     void AcquireSpirit(int nItem, int nCount, int bSilent);
-    int ApplyKnockbackInRadius(float, int, int);
+    void ApplyKnockbackInRadius(float, int, int);
     void ApplyStyleLevelUpChoice(CStyleDescriptorSimple*, int, int, C2DA*);
     void ClearAllStatusesWithReason(unsigned short);
     BOOL CreateKnockbackEffect(int, CObjectId const&, int);

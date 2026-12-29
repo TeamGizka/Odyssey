@@ -11848,9 +11848,9 @@ BOOL CCreature::CreateKnockbackEffect(int nRow, const CObjectId& oidSource, int 
     return m_pKnockbackInfo->CreateKnockbackEffect(nRow, oidSource, nDirection);
 }
 
-int CCreature::ApplyKnockbackInRadius(float fRadius, int nDamage, BOOL bAllies)
+void CCreature::ApplyKnockbackInRadius(float fRadius, int nDamage, BOOL bAllies)
 {
-    return m_pKnockbackInfo->ApplyKnockbackInRadius(fRadius, nDamage, bAllies);
+    m_pKnockbackInfo->ApplyKnockbackInRadius(fRadius, nDamage, bAllies);
 }
 
 // PC 0x004BE8A0
