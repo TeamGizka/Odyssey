@@ -362,6 +362,22 @@ BOOL CArea::ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPat
     return FALSE;
 }
 
+BOOL CArea::ResolveSubAreaTransitions(const Vector& vFrom, const Vector& vTo, CExoArrayList<CObjectId>* plEntered, CExoArrayList<CObjectId>* plExited, int bIgnoreFrom)
+{
+    if (vFrom != vTo || bIgnoreFrom)
+    {
+        CExoArrayList<CObjectId> lInsideFrom;
+        CExoArrayList<CObjectId> lInsideTo;
+        InSubAreas(vTo, &lInsideTo, TRUE);
+        if (!bIgnoreFrom)
+            InSubAreas(vFrom, &lInsideFrom, TRUE);
+        lInsideFrom.Difference(lInsideTo, *plExited);
+        lInsideTo.Difference(lInsideFrom, *plEntered);
+        return plEntered->num > 0 || plExited->num > 0;
+    }
+    return FALSE;
+}
+
 // PC 0x00410A70
 BOOL CArea::InSubAreas(Vector vPosition, CExoArrayList<CObjectId>* plSubAreas, int bAll)
 {
