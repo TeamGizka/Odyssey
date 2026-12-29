@@ -1,0 +1,23 @@
+# Where the third-party SDKs are: 3rdparty/<SDK>/<version>/ (see 3rdparty/README.md). An environment variable names a
+# directory outside the tree to use instead: DXSDK_DIR, BINKSDK_DIR, VORBIS_DIR.
+get_filename_component(THIRDPARTY "${CMAKE_CURRENT_LIST_DIR}/../3rdparty" ABSOLUTE)
+
+# jade_sdk_directory(<result> <environment variable> <directory in 3rdparty>)
+function(jade_sdk_directory result variable directory)
+  if("$ENV{${variable}}" STREQUAL "")
+    set(${result} "${THIRDPARTY}/${directory}" PARENT_SCOPE)
+  else()
+    file(TO_CMAKE_PATH "$ENV{${variable}}" chosen)
+    set(${result} "${chosen}" PARENT_SCOPE)
+  endif()
+endfunction()
+
+jade_sdk_directory(DIRECTX_DIR DXSDK_DIR "DirectX/9.0c-feb2006")
+jade_sdk_directory(BINK_LIB_DIR BINKSDK_DIR "Bink/1.6b/lib")
+jade_sdk_directory(VORBIS_LIB_DIR VORBIS_DIR "Vorbis/1.1/lib")
+
+# dbghelp.h and dbghelp.lib may also stand in the compiler's install, in Vc7/DbgSdk.
+set(DBGHELP_DIR "${THIRDPARTY}/DbgHelp/6.5.3.8")
+if(NOT EXISTS "${DBGHELP_DIR}/include/dbghelp.h" AND EXISTS "$ENV{VS2003_ROOT}/Vc7/DbgSdk/Include/dbghelp.h")
+  file(TO_CMAKE_PATH "$ENV{VS2003_ROOT}/Vc7/DbgSdk" DBGHELP_DIR)
+endif()

@@ -1,0 +1,19 @@
+# Ogg Vorbis 1.1
+
+`lib/vorbisfile.lib` is the import library the game links for `vorbisfile.dll`. It is made from `vorbisfile.def`, the
+names the DLL beside the game exports, with the library tool of Visual C++ 7.1:
+
+```
+lib /NOLOGO /MACHINE:X86 /DEF:vorbisfile.def /OUT:lib\vorbisfile.lib
+```
+
+The library records the time it was made, so it has no fixed SHA-256; the manifest lists the DLL the names come from
+(`redist/vorbisfile.dll`, only for reference) and `vorbisfile.def`. All six import hints of JadeEmpire.exe equal those of
+this library.
+
+The version: `vorbis.dll` beside the game carries the text `Xiph.Org libVorbis I 20050304`, which is libvorbis 1.1.1
+(2005-06-27) and 1.1.2 (2005-11-27) alike. Open: which of the two it is, and the import library the original build used.
+
+No Vorbis header is needed: `dev/exosound/SoundAPI.cpp` declares the functions it uses.
+
+With the environment variable `VORBIS_DIR` set, the build takes `vorbisfile.lib` from that directory instead.

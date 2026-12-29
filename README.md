@@ -17,6 +17,7 @@ dev/              the game
   exobase/          strings, containers, files, resource manager
   exoinput/  exosound/  exomovieplayer/  Math3D/  namegen/  script/
   CommonInclude/    headers the projects share
+3rdparty/         where the DirectX, DbgHelp, Bink and Vorbis SDKs go (not distributed, see below)
 cmake/            toolchain file, platform settings and build helpers
 ```
 
@@ -29,10 +30,10 @@ The folders and file names are those the executable records for its sources (`..
 - Visual Studio .NET 2003 (Visual C++ 7.1, `cl` 13.10.3077) with its Platform SDK. Set the environment variable
   `VS2003_ROOT` to the `Microsoft Visual Studio .NET 2003` directory of that install (the one that holds `Vc7`
   and `Common7`); the preset takes the compiler, `nmake`, headers and libraries from there.
-- DirectX SDK, February 2006 (the release whose D3DX library is `d3dx9_29`). Set the environment variable
-  `DXSDK_DIR` to its directory (the one that holds `Include` and `Lib`), as the SDK's own installer does.
-- To link the executable: the import library of Bink 1.6 (`binkw32.lib`) and of the Vorbis file library
-  (`vorbisfile.lib`). Set `BINKSDK_DIR` and `VORBIS_DIR` to the directories that hold them.
+- The third-party SDKs (DirectX SDK of February 2006, DbgHelp 6.5.3.8, the Bink and Vorbis import libraries), copied into
+  `3rdparty/` as listed in each `MANIFEST.txt` (see `3rdparty/README.md`). To use an SDK from another place, set
+  `DXSDK_DIR` to the DirectX SDK directory (the one that holds `Include` and `Lib`), `BINKSDK_DIR` to the directory
+  of `binkw32.lib` or `VORBIS_DIR` to that of `vorbisfile.lib`.
 - Python 3 and your own copy of `JadeEmpire.exe` (file version 1.0.0.0), for its icon and cursors, extracted once:
 
   ```
@@ -46,9 +47,6 @@ The folders and file names are those the executable records for its sources (`..
 
 ```
 set VS2003_ROOT=C:\path\to\Microsoft Visual Studio .NET 2003
-set DXSDK_DIR=C:\path\to\Microsoft DirectX SDK (February 2006)
-set BINKSDK_DIR=C:\path\to\Bink SDK
-set VORBIS_DIR=C:\path\to\Vorbis
 cmake --preset vc71
 cmake --build --preset vc71
 ```

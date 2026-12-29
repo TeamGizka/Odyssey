@@ -13,6 +13,7 @@ endforeach()
 set(CMAKE_EXE_LINKER_FLAGS "")
 set(CMAKE_EXE_LINKER_FLAGS_RELEASE "")
 
+include(cmake/ThirdParty.cmake)
 include(cmake/platform/pc.cmake)
 include(cmake/JadeTargets.cmake)
 

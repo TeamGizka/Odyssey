@@ -1,2 +1,10 @@
 build/
+
+# Third-party SDKs are not distributed: stage them locally (see each README.md / MANIFEST.txt)
+3rdparty/**
+!3rdparty/**/
+!3rdparty/**/README.md
+!3rdparty/**/MANIFEST.txt
+!3rdparty/Vorbis/1.1/vorbisfile.def
+
 dev/Warriors/res/

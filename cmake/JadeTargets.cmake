@@ -24,12 +24,11 @@ endfunction()
 
 # jade_program(<name> <project> <resource script> <library project>...): the executable, linked from the objects of its own
 # project and the libraries of the others, in the order the linker searched them. As in the original project it
-# is written to the project's Ship directory. It needs the extracted resources and the import libraries of Bink
-# (BINKSDK_DIR) and Vorbis (VORBIS_DIR); without them only the libraries are built.
+# is written to the project's Ship directory. It needs the extracted resources and the import libraries of Bink and Vorbis
+# (cmake/ThirdParty.cmake); without them only the libraries are built.
 function(jade_program name project resource_script)
-  file(TO_CMAKE_PATH "$ENV{BINKSDK_DIR}" BINKSDK_DIR)
-  file(TO_CMAKE_PATH "$ENV{VORBIS_DIR}" VORBIS_DIR)
-  foreach(needed "${CMAKE_CURRENT_SOURCE_DIR}/${project}/res" "${BINKSDK_DIR}/binkw32.lib" "${VORBIS_DIR}/vorbisfile.lib")
+  foreach(needed "${CMAKE_CURRENT_SOURCE_DIR}/${project}/res" "${BINK_LIB_DIR}/binkw32.lib"
+      "${VORBIS_LIB_DIR}/vorbisfile.lib")
     if(NOT EXISTS "${needed}")
       message(STATUS "${name}.exe is not linked: ${needed} does not exist (see README.md)")
       return()
@@ -40,6 +39,6 @@ function(jade_program name project resource_script)
   add_executable(${name} ${JADE_EXECUTABLE_KIND} "$<TARGET_OBJECTS:${objects}>" "${project}/${resource_script}")
   target_link_options(${name} PRIVATE ${JADE_LINK_OPTIONS})
   target_link_libraries(${name} PRIVATE ${ARGN} ${JADE_LINK_LIBRARIES})
-  target_link_directories(${name} PRIVATE "${BINKSDK_DIR}" "${VORBIS_DIR}")
+  target_link_directories(${name} PRIVATE "${DIRECTX_DIR}/Lib/x86" "${DBGHELP_DIR}/Lib" "${BINK_LIB_DIR}" "${VORBIS_LIB_DIR}")
   set_target_properties(${name} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${project}/Ship")
 endfunction()
