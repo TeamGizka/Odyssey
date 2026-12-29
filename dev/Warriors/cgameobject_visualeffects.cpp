@@ -13,6 +13,7 @@
 #include "ampeffect.h"
 #include "cappbase.h"
 #include "ccampaign.h"
+#include "ccrusteffect.h"
 #include "cgameobject.h"
 #include "crules.h"
 #include "cvisualeffect.h"
@@ -61,6 +62,12 @@ BOOL CGameObject_VisualEffects::Load(CResGFF* pRes, CResStruct* pStruct)
 BOOL CGameObject_VisualEffects::Save(CResGFF* pRes, CResStruct* pStruct)
 {
     return TRUE;
+}
+
+BOOL CGameObject_VisualEffects::FireAndForget(CResRef& cResRef, const Vector& vPosition)
+{
+    Vector vEffect = vPosition;
+    return CCrustEffect::CreateFireAndForget(cResRef, vEffect, EFFECT_LOD_HIGH, -1, Vector(0.0f, 0.0f, 0.0f)) != NULL;
 }
 
 // PC 0x004E3DB0
@@ -351,6 +358,33 @@ void CGameObject_VisualEffects::DetachVisualEffectsMatchingHardCodedClass(CVisua
         }
         pOther = (CVisualEffect*)m_lVisualEffects.GetPrev(pPosition);
     }
+}
+
+void CGameObject_VisualEffects::StopAllVisualEffects()
+{
+    CExoLinkedListNode* pPosition = m_lVisualEffects.GetHeadPos();
+    CVisualEffect* pEffect = (CVisualEffect*)m_lVisualEffects.GetHead();
+    while (pEffect)
+    {
+        pEffect->StopVisualEffect(TRUE);
+        pEffect = (CVisualEffect*)m_lVisualEffects.GetNext(pPosition);
+    }
+}
+
+BOOL CGameObject_VisualEffects::RefreshVisualEffects(BOOL bForce)
+{
+    CExoLinkedListNode* pPosition = m_lVisualEffects.GetHeadPos();
+    CVisualEffect* pEffect = (CVisualEffect*)m_lVisualEffects.GetHead();
+    while (pPosition)
+    {
+        if (!pEffect->m_bHardCodedEffectDone && pEffect->m_bVisualEffectShown)
+        {
+            pEffect->HideVisualEffect();
+            pEffect->ShowVisualEffect(FALSE);
+        }
+        pEffect = (CVisualEffect*)m_lVisualEffects.GetNext(pPosition);
+    }
+    return TRUE;
 }
 
 // PC 0x004E3D10

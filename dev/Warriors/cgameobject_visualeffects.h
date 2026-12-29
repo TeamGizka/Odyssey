@@ -53,8 +53,8 @@ public:
     BOOL CreateInArea(unsigned short nVisualEffect, BOOL bOneShot, EffectLodability eLod, const Vector& vPosition, unsigned long nDuration, int nAngle);
     BOOL Destroy(unsigned short nVisualEffect);
     void UpdateVisualEffectsList();
-    void RefreshVisualEffects(BOOL bForce);
-    void FireAndForget(CResRef& cResRef, const Vector& vPosition);
+    BOOL RefreshVisualEffects(BOOL bForce);
+    BOOL FireAndForget(CResRef& cResRef, const Vector& vPosition);
 };
 
 #endif
