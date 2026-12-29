@@ -53,3 +53,51 @@ void CPanelAreaSelect::OnB(CGuiControl* pControl, long nParam)
     pWorldMap->SetToArea(m_nPreviousArea);
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_AREA_SELECT);
 }
+
+void CPanelAreaSelect::AddArea(int nStrRef, int nArea, CResRef cAreaName)
+{
+    CGuiControl* pProto = m_lbAreas.GetProtoItem();
+    CGuiExtent cItem = pProto->m_cExtent;
+    CGuiLabelHilight* pItem = new CGuiLabelHilight;
+    pItem->Initialize(cItem, (CGuiLabelHilight*)pProto);
+    pItem->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelAreaSelect::OnEnter);
+    pItem->m_nID = nArea;
+    pItem->m_cText.m_cParams.SetStrRef(nStrRef);
+    m_lItems.Add(pItem);
+}
+
+void CPanelAreaSelect::OnEnter(CGuiControl* pControl, long nParam)
+{
+    if (pControl != NULL)
+    {
+        CPanelWorldMap* pWorldMap = (CPanelWorldMap*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_WORLD_MAP);
+        if (pWorldMap != NULL)
+        {
+            pWorldMap->SetToArea(pControl->m_nID);
+        }
+    }
+}
+
+void CPanelAreaSelect::RefreshList()
+{
+    m_lbAreas.AddControls(m_lItems, FALSE, FALSE, FALSE, TRUE);
+}
+
+void CPanelAreaSelect::SetDefaultArea(int nDefaultArea)
+{
+    int nItems = m_lItems.num;
+    for (int i = 0; i < nItems; i++)
+    {
+        if (m_lItems[i]->m_nID == nDefaultArea)
+        {
+            m_lbAreas.SetSelectedControl(i, FALSE);
+            m_nPreviousArea = i;
+            return;
+        }
+    }
+}
+
+void CPanelAreaSelect::ClosePanel()
+{
+    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_AREA_SELECT);
+}
