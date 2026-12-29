@@ -1601,7 +1601,7 @@ int enableshadowblur = 1;
         vMinimum.m_fZ = vPoint.m_fZ;
 extern const int wireframe;
 #define OCEAN_VIEW_WIDTH_SCALE 2.0503042f
-extern int g_bMiniGameRunning;
+//
 extern const DWORD cullTranslationTable[];
 
 // PC 0x005EEAC0
@@ -3272,7 +3272,7 @@ int GobEmitterCompare(const void* pA, const void* pB)
 // PC 0x005EC020
 void Scene::SortEmitters(List<PartEmitter*>& lstEmitters)
 {
-    if (g_bMiniGameRunning)
+    if (g_nEmittersOldSort)
     {
         qsort(lstEmitters.m_pList, lstEmitters.m_nCount, sizeof(PartEmitter*), EmitterOrderCmp);
         return;

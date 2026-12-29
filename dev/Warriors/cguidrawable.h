@@ -457,11 +457,11 @@ public:
         return NULL;
     }
     CRoom* GetRooms() { return m_pRooms; }  // name inferred: no symbol in the Android or Mac builds
-
+protected:
     static CExoString m_szActiveLayouts[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
     static int m_nActiveLayoutRefCount[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
     static int m_nNumActiveLayouts;
-
+public:
     CAurScene* m_pScene;
     CAurCamera* m_pCamera;
     CExoArrayList<CAurObject*> m_lModels;

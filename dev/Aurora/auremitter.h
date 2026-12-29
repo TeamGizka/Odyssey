@@ -702,7 +702,7 @@ public:
     IDCallBack* m_pEmitterTargetCallback;
     bool m_bStarted;
     List<RenderParticle> m_lstRenderParticles;
-
+protected:
     static void* cm_pvParticlePoolBuffer;
     static unsigned int cm_nPoolSize;
     static List<Particle*> cm_lstDeadParticles;

@@ -59,8 +59,8 @@
 
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
-BOOL g_bMiniGameRunning = FALSE;
-BOOL g_bMiniGameLoaded = FALSE;
+extern int g_nEmittersOldSort;
+extern int minigamefix;
 
 CMiniGame* g_pMiniGame = NULL;
 float g_fMiniGameShipSpeedBase = 0.0f;
@@ -383,7 +383,7 @@ void CMiniGame::Go(int nMission, int nMissionGroup, int nWeapon1, int nWeapon2, 
     int i;
 
     AurSetGobLODEnabled(false);
-    g_bMiniGameLoaded = TRUE;
+    minigamefix = 1;
     m_bTwoPlayers = bTwoPlayers;
 
     if (bTwoPlayers)
@@ -444,14 +444,14 @@ void CMiniGame::Go(int nMission, int nMissionGroup, int nWeapon1, int nWeapon2, 
 
     g_pAppBase->GetGuiManager()->SetFade(FALSE, 0.0f, 0.0f, Vector(0.0f, 0.0f, 0.0f));
     g_pAppBase->GetGuiManager()->SetFade(TRUE, 2.0f, 2.0f, Vector(0.0f, 0.0f, 0.0f));
-    g_bMiniGameRunning = TRUE;
+    g_nEmittersOldSort = 1;
 }
 
 // PC 0x006828A0
 void CMiniGame::Stop()
 {
     CGuiManager::m_MouseInfo.ShowMouseCursor();
-    g_bMiniGameRunning = FALSE;
+    g_nEmittersOldSort = 0;
     EndCombatMusic();
     g_pExoSound->SetMusicState(MUSIC_STATE_MINIGAME_END, FALSE, FALSE);
     g_pAppBase->GetGameOptions()->SetMGHighScore(m_nMission, m_pPlayerShips->GetScorePoints());
