@@ -192,6 +192,11 @@ BOOL CFocus::Save(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 
+void CFocus::RemoveSwingCost(int nCost)
+{
+    SetStatCur(m_fStatCur - nCost * m_fSwing);
+}
+
 // PC 0x004567C0
 void CFocus::SetStatMax(float fStat)
 {
