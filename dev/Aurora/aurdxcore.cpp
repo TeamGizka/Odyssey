@@ -270,8 +270,8 @@ unsigned int* PVR_ConvertTwiddledToBMP32(unsigned int nWidth, unsigned int nHeig
 #define POOL_FORMAT_VT3     0x7010
 #define POOL_FORMAT_VT4     0xF010
 List<IDirect3DVertexBuffer9*> D3DRender::cm_listVertexBuffers;
-ImmRenderVT D3DRender::m_irVT;
 ImmRenderVTC D3DRender::m_irVTC;
+ImmRenderVT D3DRender::m_irVT;
 ImmRenderVT2 D3DRender::m_irVT2;
 ImmRenderVT3 D3DRender::m_irVT3;
 ImmRenderVT4 D3DRender::m_irVT4;
