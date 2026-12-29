@@ -875,12 +875,7 @@ public:
 template <class T, unsigned short nResType> class CResHelper
 {
 public:
-    CResHelper()
-    {
-        m_pRes = NULL;
-        m_cResRef = "";
-        m_bRequested = FALSE;
-    }
+    CResHelper();
 
     virtual ~CResHelper()
     {
@@ -965,6 +960,15 @@ public:
     T* m_pRes;
     CResRef m_cResRef;
 };
+
+template <class T, unsigned short nResType> inline CResHelper<T, nResType>::CResHelper()
+{
+    m_pRes = NULL;
+    m_cResRef = "";
+    m_bRequested = FALSE;
+}
+
+
 
 
 

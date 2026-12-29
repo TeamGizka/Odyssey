@@ -11,24 +11,8 @@ public:
     {
     }
 
-    // Xbox 0x000B05D0
-    SafePointer(T* pObject)
-        : m_pObject(pObject)
-    {
-        if (m_pObject)
-        {
-            m_pObject->AddPointer(this);
-        }
-    }
-    // Xbox 0x002B6C10
-    SafePointer(const SafePointer& other)
-        : m_pObject(other.m_pObject)
-    {
-        if (m_pObject)
-        {
-            m_pObject->AddPointer(this);
-        }
-    }
+    SafePointer(T* pObject);
+    SafePointer(const SafePointer& other);
     // PC 0x004227D5
     ~SafePointer()
     {
@@ -88,20 +72,8 @@ template <class T> class SafePointerList
 {
 public:
     SafePointerList() {}
-    // Xbox 0x002BA530
-    void AddPointer(SafePointer<T>* pPointer)
-    {
-#ifdef _XBOX
-        if (m_lstSafePointers.m_nAllocated == 0)
-            m_lstSafePointers.allocate(2);
-#endif
-        m_lstSafePointers.Add(pPointer);
-    }
-    // Xbox 0x002BB500
-    void RemovePointer(SafePointer<T>* pPointer)
-    {
-        m_lstSafePointers.Remove(pPointer);
-    }
+    void AddPointer(SafePointer<T>* pPointer);
+    void RemovePointer(SafePointer<T>* pPointer);
     ~SafePointerList()
     {
         for (int i = m_lstSafePointers.m_nCount - 1; i >= 0; i--)
@@ -115,9 +87,45 @@ public:
 };
 
 
+// Xbox 0x000B05D0
+template <class T> SafePointer<T>::SafePointer(T* pObject)
+    : m_pObject(pObject)
+{
+    if (m_pObject)
+    {
+        m_pObject->AddPointer(this);
+    }
+}
+
+// Xbox 0x002B6C10
+template <class T> SafePointer<T>::SafePointer(const SafePointer& other)
+    : m_pObject(other.m_pObject)
+{
+    if (m_pObject)
+    {
+        m_pObject->AddPointer(this);
+    }
+}
+
 template <class T> inline void ClearSafePointer(SafePointer<T>* pPointer)
 {
     pPointer->Clear();
+}
+
+// Xbox 0x002BA530
+template <class T> void SafePointerList<T>::AddPointer(SafePointer<T>* pPointer)
+{
+#ifdef _XBOX
+    if (m_lstSafePointers.m_nAllocated == 0)
+        m_lstSafePointers.allocate(2);
+#endif
+    m_lstSafePointers.Add(pPointer);
+}
+
+// Xbox 0x002BB500
+template <class T> void SafePointerList<T>::RemovePointer(SafePointer<T>* pPointer)
+{
+    m_lstSafePointers.Remove(pPointer);
 }
 
 #endif
