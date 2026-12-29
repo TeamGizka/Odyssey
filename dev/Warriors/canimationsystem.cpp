@@ -47,8 +47,8 @@
 #define TWITCH_OVERPLAYED_STEP              4
 #define TWITCH_OVERPLAYED_DECAY             5
 
-CExoArrayList<CAnimationList*> CAnimationSystem::m_Animations;
 CExoArrayList<C2DA*> CAnimationSystem::m_2daArray;
+CExoArrayList<CAnimationList*> CAnimationSystem::m_Animations;
 
 int g_nNumAnims;
 BOOL g_bAllowTwitchHistory = TRUE;
