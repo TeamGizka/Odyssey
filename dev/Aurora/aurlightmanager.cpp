@@ -998,7 +998,9 @@ char* setheadlightproperties(char* sArguments)
 
 char* lightambientcolor(char* sArguments)
 {
-    Vector vColor;
+    float fRed;
+    float fGreen;
+    float fBlue;
     Scene* pScene = FindScene("mainscene");
 
     if (pScene == NULL)
@@ -1013,9 +1015,9 @@ char* lightambientcolor(char* sArguments)
     {
         return "No scene ambient light present.";
     }
-    if (sscanf(sArguments, "%f %f %f", &vColor.m_fX, &vColor.m_fY, &vColor.m_fZ) == 3)
+    if (sscanf(sArguments, "%f %f %f", &fRed, &fGreen, &fBlue) == 3)
     {
-        pScene->m_pLightManager->m_pSceneAmbientLight->m_vColor = vColor;
+        pScene->m_pLightManager->m_pSceneAmbientLight->m_vColor = Vector(fRed, fGreen, fBlue);
     }
     sprintf(g_sConsoleBuffer, "%f %f %f", pScene->m_pLightManager->m_pSceneAmbientLight->m_vColor.m_fX,
             pScene->m_pLightManager->m_pSceneAmbientLight->m_vColor.m_fY,
