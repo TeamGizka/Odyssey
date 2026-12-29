@@ -6,7 +6,7 @@
 #include "../Warriors/cplayercreature.h"
 #include "../Warriors/cgameobject_soundsource.h"
 #include "../Warriors/worldtimer.h"
-#include "../Warriors/carea.h"
+#include "carea.h"
 #include "../Warriors/cresarea.h"
 #include "../Warriors/cbehaviourcamera.h"
 #include "../minigame/cminigame.h"

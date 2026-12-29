@@ -13,6 +13,7 @@
 #include "cgameeffect.h"
 #include "scriptevent.h"
 #include "cforcedaction.h"
+#include "CCreature.h"
 #include "ceffectlisthandler.h"
 #include "cappbase.h"
 #include "ccampaign.h"
@@ -34,6 +35,511 @@ const unsigned long CAIMaster::EVENT_OPEN_OBJECT = 7;
 #define SCRIPTEVENT_TYPE_CLICKED_DEAD       30
 #define SCRIPTEVENT_TYPE_CONVERSATION_END   44
 #define ONCLICKDEAD_DELAY                   500
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x004017C0
 BOOL CAIList::RemoveObject(const CObjectId& oidObject)
@@ -237,6 +743,16 @@ void CAIMaster::UpdateState()
     }
 }
 
+void CAIMaster::ClearEventQueue()
+{
+    while (m_lEvents.m_pHead != NULL)
+    {
+        CAIEventNode* pNode = (CAIEventNode*)m_lEvents.RemoveHead();
+        ClearDelayedConversation(pNode, pNode->m_cData.GetAsCScriptEvent());
+        delete pNode;
+    }
+}
+
 // PC 0x00401190
 void CAIMaster::ClearDelayedConversation(CAIEventNode* pNode, CScriptEvent* pEvent)
 {
@@ -312,6 +828,24 @@ BOOL CAIMaster::SetAILevel(CGameObject* pObject, int nAILevel)
     return FALSE;
 }
 
+// PC 0x00402B20
+BOOL CAIMaster::AddEventDeltaTime(unsigned long nDaysFromNow, unsigned long nTimeFromNow, const CObjectId& oidCaller, const CObjectId& oidObject, unsigned long nEventId, CAIVariantData cData)
+{
+    unsigned long nCalendarDay;
+    unsigned long nTimeOfDay;
+    unsigned long nEventCalendarDay;
+    unsigned long nEventTimeOfDay;
+
+    g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    if (g_pAppBase->GetWorldTimer()->AddWorldTimes(nCalendarDay, nTimeOfDay, nDaysFromNow, nTimeFromNow, &nEventCalendarDay, &nEventTimeOfDay) == 0)
+    {
+        return AddEventAbsoluteTime(nEventCalendarDay, nEventTimeOfDay, oidCaller, oidObject, nEventId, cData);
+    }
+
+    cData.Free();
+    return FALSE;
+}
+
 // PC 0x004021A0
 BOOL CAIMaster::AddEventAbsoluteTime(unsigned long nCalendarDay, unsigned long nTimeOfDay, const CObjectId& oidCaller, const CObjectId& oidObject, unsigned long nEventId, CAIVariantData cData)
 {
@@ -362,24 +896,6 @@ BOOL CAIMaster::GetPendingEvent(unsigned long* pCalendarDay, unsigned long* pTim
     *pData = pNode->ReleaseVarData();
     delete pNode;
     return TRUE;
-}
-
-// PC 0x00402B20
-BOOL CAIMaster::AddEventDeltaTime(unsigned long nDaysFromNow, unsigned long nTimeFromNow, const CObjectId& oidCaller, const CObjectId& oidObject, unsigned long nEventId, CAIVariantData cData)
-{
-    unsigned long nCalendarDay;
-    unsigned long nTimeOfDay;
-    unsigned long nEventCalendarDay;
-    unsigned long nEventTimeOfDay;
-
-    g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    if (g_pAppBase->GetWorldTimer()->AddWorldTimes(nCalendarDay, nTimeOfDay, nDaysFromNow, nTimeFromNow, &nEventCalendarDay, &nEventTimeOfDay) == 0)
-    {
-        return AddEventAbsoluteTime(nEventCalendarDay, nEventTimeOfDay, oidCaller, oidObject, nEventId, cData);
-    }
-
-    cData.Free();
-    return FALSE;
 }
 
 // PC 0x004023C0
@@ -471,522 +987,6 @@ BOOL CAIMaster::LoadEventQueue(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
 // PC 0x00401C00
 void CAIVariantData::Free()
 {
@@ -1021,402 +1021,6 @@ void CAIVariantData::Free()
         break;
     }
     SetNull();
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x004013A0
-BOOL CAIEventNode::SaveNode(CResGFF* pRes, CResStruct* pStruct)
-{
-    CResStruct cEventData;
-
-    pRes->WriteFieldDWORD(pStruct, m_nCalendarDay, "Day", 0);
-    pRes->WriteFieldDWORD(pStruct, m_nTimeOfDay, "Time", 0);
-    pRes->WriteFieldDWORD(pStruct, m_oidObject.GetId(), "ObjectId", 0);
-    pRes->WriteFieldDWORD(pStruct, m_oidCaller.GetId(), "CallerId", 0);
-    pRes->WriteFieldDWORD(pStruct, m_nEventId, "EventId", 0);
-
-    if (m_cData.GetDataType() == AIVARIANT_TYPE_NULL || m_cData.GetDataType() == AIVARIANT_TYPE_FREED)
-    {
-        return TRUE;
-    }
-
-    switch (m_nEventId)
-    {
-    case CAIMaster::EVENT_REMOVE_EFFECT:
-        {
-            CGameEffect* pEffect = m_cData.GetAsCGameEffect();
-            if (pEffect)
-            {
-                pRes->AddStructToStruct(&cEventData, pStruct, "EventData", 0);
-                pEffect->SaveGameEffect(pRes, &cEventData);
-            }
-        }
-        return TRUE;
-    case CAIMaster::EVENT_SIGNAL_EVENT:
-        {
-            CScriptEvent* pEvent = m_cData.GetAsCScriptEvent();
-            if (pEvent)
-            {
-                pRes->AddStructToStruct(&cEventData, pStruct, "EventData", 0);
-                pEvent->SaveEvent(pRes, &cEventData);
-            }
-        }
-        return TRUE;
-    case CAIMaster::EVENT_FORCED_ACTION:
-        {
-            CForcedAction* pForcedAction = m_cData.GetAsCForcedAction();
-            if (pForcedAction)
-            {
-                pRes->AddStructToStruct(&cEventData, pStruct, "EventData", 0);
-                pForcedAction->SaveForcedAction(pRes, &cEventData);
-            }
-        }
-        return TRUE;
-    case CAIMaster::EVENT_SPAWN_BODY_BAG:
-        {
-            CResRef* pModel = m_cData.GetAsCResRef();
-            if (pModel)
-            {
-                pRes->AddStructToStruct(&cEventData, pStruct, "EventData", 0);
-                pRes->WriteFieldCResRef(&cEventData, *pModel, "Model");
-            }
-        }
-        return TRUE;
-    case CAIMaster::EVENT_TIMED_EVENT:
-        {
-            CVirtualMachineScript* pScript = m_cData.GetAsCVirtualMachineScript();
-            if (pScript)
-            {
-                pRes->AddStructToStruct(&cEventData, pStruct, "EventData", 0);
-                g_pAppBase->GetVirtualMachine()->SaveScriptSituation_Internal(pScript, pRes, &cEventData);
-            }
-        }
-        return TRUE;
-    case CAIMaster::EVENT_DESTROY_OBJECT:
-    case CAIMaster::EVENT_CLOSE_OBJECT:
-    case CAIMaster::EVENT_OPEN_OBJECT:
-        return TRUE;
-    default:
-        EXOWARNING(FALSE, "Unknown CAIEventNode EventId");
-        return TRUE;
-    }
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
-// PC 0x00401E70
-BOOL CAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
-{
-    m_cData.Free();
-    CResStruct cEventData;
-    BOOL bSuccess;
-    m_nCalendarDay = pRes->ReadFieldDWORD(pStruct, "Day", bSuccess, 0);
-    m_nTimeOfDay = pRes->ReadFieldDWORD(pStruct, "Time", bSuccess, 0);
-    m_oidObject = pRes->ReadFieldDWORD(pStruct, "ObjectId", bSuccess, 0);
-    m_oidCaller = pRes->ReadFieldDWORD(pStruct, "CallerId", bSuccess, 0);
-    m_nEventId = pRes->ReadFieldDWORD(pStruct, "EventId", bSuccess, 0);
-
-    switch (m_nEventId)
-    {
-    case CAIMaster::EVENT_REMOVE_EFFECT:
-        {
-            pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
-            m_cData = new CGameEffect(TRUE);
-            m_cData.GetAsCGameEffect()->LoadGameEffect(pRes, &cEventData);
-        }
-        break;
-    case CAIMaster::EVENT_SIGNAL_EVENT:
-        {
-            pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
-            m_cData = new CScriptEvent;
-            m_cData.GetAsCScriptEvent()->LoadEvent(pRes, &cEventData);
-        }
-        break;
-    case CAIMaster::EVENT_FORCED_ACTION:
-        {
-            pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
-            m_cData = new CForcedAction;
-            m_cData.GetAsCForcedAction()->LoadForcedAction(pRes, &cEventData);
-        }
-        break;
-    case CAIMaster::EVENT_SPAWN_BODY_BAG:
-        {
-            pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
-            m_cData = new CResRef(pRes->ReadFieldCResRef(&cEventData, "Model", bSuccess, ""));
-        }
-        break;
-    case CAIMaster::EVENT_TIMED_EVENT:
-        CVirtualMachineScript* pScript;
-        pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
-        g_pAppBase->GetVirtualMachine()->LoadScriptSituation_Internal(&pScript, pRes, &cEventData);
-        m_cData = pScript;
-        break;
-    case CAIMaster::EVENT_DESTROY_OBJECT:
-    case CAIMaster::EVENT_CLOSE_OBJECT:
-    case CAIMaster::EVENT_OPEN_OBJECT:
-        return TRUE;
-    default:
-        EXOWARNING(FALSE, "Unknown CAIEventNode EventId");
-        break;
-    }
-    return TRUE;
 }
 
 // PC 0x00401260
@@ -1609,4 +1213,208 @@ void CAIEventNode::SetVarData(CAIVariantData& cData)
 {
     m_cData.Free();
     m_cData = cData;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x004013A0
+BOOL CAIEventNode::SaveNode(CResGFF* pRes, CResStruct* pStruct)
+{
+    CResStruct cEventData;
+
+    pRes->WriteFieldDWORD(pStruct, m_nCalendarDay, "Day", 0);
+    pRes->WriteFieldDWORD(pStruct, m_nTimeOfDay, "Time", 0);
+    pRes->WriteFieldDWORD(pStruct, m_oidObject.GetId(), "ObjectId", 0);
+    pRes->WriteFieldDWORD(pStruct, m_oidCaller.GetId(), "CallerId", 0);
+    pRes->WriteFieldDWORD(pStruct, m_nEventId, "EventId", 0);
+
+    if (m_cData.GetDataType() == AIVARIANT_TYPE_NULL || m_cData.GetDataType() == AIVARIANT_TYPE_FREED)
+    {
+        return TRUE;
+    }
+
+    switch (m_nEventId)
+    {
+    case CAIMaster::EVENT_REMOVE_EFFECT:
+        {
+            CGameEffect* pEffect = m_cData.GetAsCGameEffect();
+            if (pEffect)
+            {
+                pRes->AddStructToStruct(&cEventData, pStruct, "EventData", 0);
+                pEffect->SaveGameEffect(pRes, &cEventData);
+            }
+        }
+        return TRUE;
+    case CAIMaster::EVENT_SIGNAL_EVENT:
+        {
+            CScriptEvent* pEvent = m_cData.GetAsCScriptEvent();
+            if (pEvent)
+            {
+                pRes->AddStructToStruct(&cEventData, pStruct, "EventData", 0);
+                pEvent->SaveEvent(pRes, &cEventData);
+            }
+        }
+        return TRUE;
+    case CAIMaster::EVENT_FORCED_ACTION:
+        {
+            CForcedAction* pForcedAction = m_cData.GetAsCForcedAction();
+            if (pForcedAction)
+            {
+                pRes->AddStructToStruct(&cEventData, pStruct, "EventData", 0);
+                pForcedAction->SaveForcedAction(pRes, &cEventData);
+            }
+        }
+        return TRUE;
+    case CAIMaster::EVENT_SPAWN_BODY_BAG:
+        {
+            CResRef* pModel = m_cData.GetAsCResRef();
+            if (pModel)
+            {
+                pRes->AddStructToStruct(&cEventData, pStruct, "EventData", 0);
+                pRes->WriteFieldCResRef(&cEventData, *pModel, "Model");
+            }
+        }
+        return TRUE;
+    case CAIMaster::EVENT_TIMED_EVENT:
+        {
+            CVirtualMachineScript* pScript = m_cData.GetAsCVirtualMachineScript();
+            if (pScript)
+            {
+                pRes->AddStructToStruct(&cEventData, pStruct, "EventData", 0);
+                g_pAppBase->GetVirtualMachine()->SaveScriptSituation_Internal(pScript, pRes, &cEventData);
+            }
+        }
+        return TRUE;
+    case CAIMaster::EVENT_DESTROY_OBJECT:
+    case CAIMaster::EVENT_CLOSE_OBJECT:
+    case CAIMaster::EVENT_OPEN_OBJECT:
+        return TRUE;
+    default:
+        EXOWARNING(FALSE, "Unknown CAIEventNode EventId");
+        return TRUE;
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00401E70
+BOOL CAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
+{
+    m_cData.Free();
+    CResStruct cEventData;
+    BOOL bSuccess;
+    m_nCalendarDay = pRes->ReadFieldDWORD(pStruct, "Day", bSuccess, 0);
+    m_nTimeOfDay = pRes->ReadFieldDWORD(pStruct, "Time", bSuccess, 0);
+    m_oidObject = pRes->ReadFieldDWORD(pStruct, "ObjectId", bSuccess, 0);
+    m_oidCaller = pRes->ReadFieldDWORD(pStruct, "CallerId", bSuccess, 0);
+    m_nEventId = pRes->ReadFieldDWORD(pStruct, "EventId", bSuccess, 0);
+
+    switch (m_nEventId)
+    {
+    case CAIMaster::EVENT_REMOVE_EFFECT:
+        {
+            pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
+            m_cData = new CGameEffect(TRUE);
+            m_cData.GetAsCGameEffect()->LoadGameEffect(pRes, &cEventData);
+        }
+        break;
+    case CAIMaster::EVENT_SIGNAL_EVENT:
+        {
+            pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
+            m_cData = new CScriptEvent;
+            m_cData.GetAsCScriptEvent()->LoadEvent(pRes, &cEventData);
+        }
+        break;
+    case CAIMaster::EVENT_FORCED_ACTION:
+        {
+            pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
+            m_cData = new CForcedAction;
+            m_cData.GetAsCForcedAction()->LoadForcedAction(pRes, &cEventData);
+        }
+        break;
+    case CAIMaster::EVENT_SPAWN_BODY_BAG:
+        {
+            pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
+            m_cData = new CResRef(pRes->ReadFieldCResRef(&cEventData, "Model", bSuccess, ""));
+        }
+        break;
+    case CAIMaster::EVENT_TIMED_EVENT:
+        CVirtualMachineScript* pScript;
+        pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
+        g_pAppBase->GetVirtualMachine()->LoadScriptSituation_Internal(&pScript, pRes, &cEventData);
+        m_cData = pScript;
+        break;
+    case CAIMaster::EVENT_DESTROY_OBJECT:
+    case CAIMaster::EVENT_CLOSE_OBJECT:
+    case CAIMaster::EVENT_OPEN_OBJECT:
+        return TRUE;
+    default:
+        EXOWARNING(FALSE, "Unknown CAIEventNode EventId");
+        break;
+    }
+    return TRUE;
 }
