@@ -2030,6 +2030,7 @@ char* JumpToPoint(char* sArguments)
     Vector vPosition(0.0f, 0.0f, 0.0f);
     int nArea;
     CArea* pArea;
+    int bRun;
     int nCount = sscanf(sArguments, "%f %f %d", &vPosition.m_fX, &vPosition.m_fY, &nArea);
     if (nCount != 2 && nCount != 3)
     {
@@ -2049,7 +2050,7 @@ char* JumpToPoint(char* sArguments)
     }
     unsigned long oidArea = pArea->GetId().GetId();
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    int bRun = TRUE;
+    bRun = TRUE;
     if (pPlayer->GetCGameObject_AI())
     {
         pPlayer->GetCGameObject_AI()->AddAction(ACTION_JUMPTOPOINT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_DWORD, &oidArea, ACTION_PARAMETER_TYPE_INT, &bRun);
