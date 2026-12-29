@@ -16,6 +16,24 @@ COleReader::COleReader()
     m_szFileName = NULL;
 }
 
+// PC 0x00665080
+COleReader::~COleReader()
+{
+    CloseFile();
+}
+
+// PC 0x00665090
+BOOL COleReader::OpenFile(char* szFileName)
+{
+    CloseFile();
+    m_pFile = fopen(szFileName, "rb");
+    if (m_pFile != NULL)
+    {
+        m_szFileName = szFileName;
+    }
+    return m_pFile != NULL;
+}
+
 // PC 0x00664ED0
 void COleReader::CloseFile()
 {
@@ -45,24 +63,6 @@ void COleReader::CloseFile()
         m_pFile = NULL;
         m_szFileName = NULL;
     }
-}
-
-// PC 0x00665080
-COleReader::~COleReader()
-{
-    CloseFile();
-}
-
-// PC 0x00665090
-BOOL COleReader::OpenFile(char* szFileName)
-{
-    CloseFile();
-    m_pFile = fopen(szFileName, "rb");
-    if (m_pFile != NULL)
-    {
-        m_szFileName = szFileName;
-    }
-    return m_pFile != NULL;
 }
 
 // PC 0x006654C0

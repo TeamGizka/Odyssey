@@ -4065,14 +4065,14 @@ unsigned int CExoResourceImageFile::ReadResource(unsigned int nID, void* pData, 
 {
     if (m_bLoaded && pData != NULL)
     {
-        CExoResourceImageFileHeader* pHeader = (CExoResourceImageFileHeader*)m_pImageFile;
+        CExoResourceImageFileHeader* pHeader = GetHeader();
         unsigned int nItemID = nID & 0x3FFF;
         if (nItemID >= pHeader->m_nEntryCount)
         {
             return 0;
         }
         CExoResourceImageFileEntry* pEntry =
-            *(CExoResourceImageFileEntry**)(m_pImageFile + ((CExoResourceImageFileHeader*)m_pImageFile)->m_nEntryOffset + nItemID * 4);
+            ((CExoResourceImageFileEntry**)GetKeyList())[nItemID];
         unsigned int nRead = (pEntry->m_nSize < nSize) ? pEntry->m_nSize : nSize;
         memcpy(pData, (unsigned char*)pHeader + pEntry->m_nOffset, nRead);
         return nRead;
@@ -4085,4 +4085,19 @@ void CExoResourceImageFile::ReadResourceAsync(unsigned int nID, void* pData, uns
                                               unsigned int nDataOffset)
 {
     ReadResource(nID, pData, nSize, nDataOffset);
+}
+
+CExoResourceImageFileHeader* CExoResourceImageFile::GetHeader()
+{
+    return (CExoResourceImageFileHeader*)m_pImageFile;
+}
+
+CExoResourceImageFileEntry* CExoResourceImageFile::GetKeyList()
+{
+    return (CExoResourceImageFileEntry*)(m_pImageFile + GetHeader()->m_nEntryOffset);
+}
+
+CExoResourceImageFileEntry CExoResourceImageFile::GetKeyListEntry(unsigned int nIndex)
+{
+    return GetKeyList()[nIndex];
 }

@@ -1403,13 +1403,13 @@ public:
     CExoResourceImageFileEntry* GetKeyList();
     CExoResourceImageFileHeader* GetHeader();
 
-    CExoResourceImageFileEntry GetKeyListEntry(unsigned int nIndex)
-    {
-        return ((CExoResourceImageFileEntry*)(m_pImageFile +
-                                              ((CExoResourceImageFileHeader*)
-                                                   m_pImageFile)
-                                                  ->m_nEntryOffset))[nIndex];
-    }
+    CExoResourceImageFileEntry GetKeyListEntry(unsigned int nIndex);
+
+
+
+
+
+
 
     int m_nFakeReferences;
     BOOL m_bBackgroundLoading;

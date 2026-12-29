@@ -148,6 +148,12 @@ int TokenizeTimeLineEntry(char* sLine, char* sTokens)
     return nNumTokens;
 }
 
+// PC 0x006924A0
+CMGTimeLine::CMGTimeLine()
+{
+    Reset();
+}
+
 // PC 0x00691890
 void CMGTimeLine::Reset()
 {
@@ -174,12 +180,6 @@ void CMGTimeLine::Reset()
             m_aEvents[nEvent].m_anPositions[nPosition] = MGPOSITION_NONE;
         }
     }
-}
-
-// PC 0x006924A0
-CMGTimeLine::CMGTimeLine()
-{
-    Reset();
 }
 
 // PC 0x00693590

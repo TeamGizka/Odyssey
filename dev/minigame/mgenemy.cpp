@@ -743,6 +743,20 @@ void CMGTurret::Update(float fDeltaTime)
     CMGGroundEnemy::Update(fDeltaTime);
 }
 
+// PC 0x0068C980
+CMGWaypointEnemy::CMGWaypointEnemy()
+{
+    m_pfTimes = NULL;
+    m_pvWaypoints = NULL;
+    ClearData();
+}
+
+// PC 0x0068C9F0
+CMGWaypointEnemy::~CMGWaypointEnemy()
+{
+    ClearData();
+}
+
 // PC 0x0068B2A0
 void CMGWaypointEnemy::ClearData()
 {
@@ -760,20 +774,6 @@ void CMGWaypointEnemy::ClearData()
     m_fRoll = 0.0f;
     m_fTargetRoll = 0.0f;
     m_fYaw = 0.0f;
-}
-
-// PC 0x0068C980
-CMGWaypointEnemy::CMGWaypointEnemy()
-{
-    m_pfTimes = NULL;
-    m_pvWaypoints = NULL;
-    ClearData();
-}
-
-// PC 0x0068C9F0
-CMGWaypointEnemy::~CMGWaypointEnemy()
-{
-    ClearData();
 }
 
 // PC 0x0068DA80
@@ -1220,12 +1220,6 @@ void CMGSpiritBoss::Update(float fDeltaTime)
     }
 }
 
-// The ball follows its boss; the image has no copy of its own (the one call is expanded)
-void CMGSpiritBossBall::SetPosition(const Vector& vPosition)
-{
-    m_pModel->SetPosition(vPosition);
-}
-
 // PC 0x0068D610
 bool CMGSpiritBoss::TakeDamage(int nDamage)
 {
@@ -1393,5 +1387,11 @@ void CMGSpiritBossBall::FireSecondary()
             }
         }
     }
+}
+
+// The ball follows its boss; the image has no copy of its own (the one call is expanded)
+void CMGSpiritBossBall::SetPosition(const Vector& vPosition)
+{
+    m_pModel->SetPosition(vPosition);
 }
 
