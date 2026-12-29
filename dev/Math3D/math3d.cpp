@@ -1,7 +1,5 @@
 #include "math3d.h"
 
-int quaternionidentityoptimization = 1;
-
 unsigned int topMask[5] = {0xffff0000, 0xff00ff00, 0xf0f0f0f0, 0xcccccccc,
                            0xaaaaaaaa};
 

@@ -49,6 +49,7 @@ int g_CurMWheelStyle = 0;
 bool g_ChangingInputScheme = false;
 bool g_CursorShown = true;
 int g_MWheelStyles[4] = { 1, 8, 2, 4 };
+int g_InputScheme = -1;
 
 // PC 0x006678A0
 void CXbGamepad::Init()

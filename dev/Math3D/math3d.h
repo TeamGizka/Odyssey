@@ -197,7 +197,6 @@ public:
 extern Vector xaxis;
 extern Vector yaxis;
 extern Vector zaxis;
-extern int quaternionidentityoptimization;
 
 double fastsqrt(double fValue);
 float fastmag(const Vector& vector);
