@@ -1475,6 +1475,22 @@ int CVirtualMachineCommands::ExecuteCommandActionExchangeItem(int nCommandId, in
     return 0;
 }
 
+int CVirtualMachineCommands::ExecuteCommandActionInteractObject(int nCommandId, int nParameters)
+{
+    unsigned int oidTarget;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidTarget))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
+    if (pObject != NULL && pObject->GetAIActive())
+    {
+        pObject->AddAction(ACTION_INTERACTOBJECT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidTarget);
+    }
+    return 0;
+}
+
 // PC 0x0047B5C0
 int CVirtualMachineCommands::ExecuteCommandActionJumpToObject(int nCommandId, int nParameters)
 {
@@ -4527,22 +4543,6 @@ int CVirtualMachineCommands::ExecuteCommandAssignCommand(int nCommandId, int nPa
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0047E160
 int CVirtualMachineCommands::ExecuteCommandAttachObjectToObject(int nCommandId, int nParameters)
@@ -5016,6 +5016,44 @@ int CVirtualMachineCommands::ExecuteCommandDelayCommand(int nCommandId, int nPar
         pScript = NULL;
     }
     VM_DEBUG_PRINTF("AtTime Denied.  Not run from object.\n");
+    return 0;
+}
+
+int CVirtualMachineCommands::ExecuteCommandDeleteVar(int nCommandId, int nParameters)
+{
+    CExoString sName;
+    CExoString sUnused;
+    CScriptVarTable* pVarTable = g_pAppBase->GetCampaign()->GetVarTable();
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+
+    if (!pVirtualMachine->StackPopString(&sName))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    int nVarNum = 0;
+    if (!g_pRules->Get2DArrays()->GetGlobalsTable()->GetINTEntry(sName, 0, &nVarNum))
+    {
+        EXOWARNING(FALSE, (CExoString("Global variable ") + sName + " not found, used in " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName).CStr());
+        return GLOBALS_ERROR_NOT_FOUND;
+    }
+    switch (nCommandId)
+    {
+    case COMMAND_DELETE_LOCAL_INT:
+        pVarTable->DestroyInt(nVarNum, 0);
+        break;
+    case COMMAND_DELETE_LOCAL_FLOAT:
+        pVarTable->DestroyFloat(nVarNum, 0);
+        break;
+    case COMMAND_DELETE_LOCAL_STRING:
+        pVarTable->DestroyString(nVarNum, 0);
+        break;
+    case COMMAND_DELETE_LOCAL_OBJECT:
+        pVarTable->DestroyObject(nVarNum, 0);
+        break;
+    case COMMAND_DELETE_LOCAL_LOCATION:
+        pVarTable->DestroyLocation(nVarNum, 0);
+        break;
+    }
     return 0;
 }
 
@@ -5692,44 +5730,6 @@ int CVirtualMachineCommands::ExecuteCommandEffectResurrection(int nCommandId, in
     return nResult;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -12082,6 +12082,15 @@ int CVirtualMachineCommands::ExecuteCommandGetMinHealth(int nCommandId, int nPar
     return g_pAppBase->GetVirtualMachine()->StackPushInteger(nMinHealth) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
+int CVirtualMachineCommands::ExecuteCommandGetModule(int nCommandId, int nParameters)
+{
+    if (!g_pAppBase->GetVirtualMachine()->StackPushObject(OBJECT_INVALID))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
 // PC 0x00485DB0
 int CVirtualMachineCommands::ExecuteCommandGetMovementRate(int nCommandId, int nParameters)
 {
@@ -12123,15 +12132,6 @@ int CVirtualMachineCommands::ExecuteCommandGetIsEncounterCreature(int nCommandId
     return pVirtualMachine->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -17191,6 +17191,12 @@ int CVirtualMachineCommands::ExecuteCommandDeactivateHenchman(int nCommandId, in
     return 0;
 }
 
+int CVirtualMachineCommands::ExecuteCommandDeactivateAllHenchmen(int nCommandId, int nParameters)
+{
+    g_pAppBase->GetCampaign()->GetPlayerCreature()->DeactivateAllHenchmen();
+    return 0;
+}
+
 // PC 0x0048DF70
 int CVirtualMachineCommands::ExecuteCommandGetHenchmanState(int nCommandId, int nParameters)
 {
@@ -17584,7 +17590,6 @@ int CVirtualMachineCommands::ExecuteCommandIsCreatureInViewVolume(int nCommandId
         {
             bInView = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->CheckPositionInView(pLocation->m_vPosition, g_pAppBase->GetCampaign()->GetCamera());
         }
-        //
         return pVirtualMachine->StackPushInteger(bInView) ? 0 : VM_ERROR_STACK_PUSH;
     }
 }
@@ -17665,11 +17670,6 @@ int CVirtualMachineCommands::ExecuteCommandLoadAMPFile(int nCommandId, int nPara
     return 0;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
@@ -29120,6 +29120,28 @@ int CVirtualMachineCommands::ExecuteCommandSetResistanceOverride(int nCommandId,
     if (pCreature != NULL)
     {
         pCreature->m_nLastDamageTaken = bResistanceOverridden;
+    }
+    return 0;
+}
+
+int CVirtualMachineCommands::ExecuteCommandGetResistanceOverride(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidCreature = OBJECT_INVALID;
+    int bResistanceOverridden = FALSE;
+
+    if (!pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidCreature);
+    if (pCreature != NULL)
+    {
+        bResistanceOverridden = pCreature->m_nLastDamageTaken;
+    }
+    if (!pVirtualMachine->StackPushInteger(bResistanceOverridden))
+    {
+        return VM_ERROR_STACK_PUSH;
     }
     return 0;
 }
