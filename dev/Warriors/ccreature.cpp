@@ -3568,6 +3568,23 @@ void CCreature::HandleFootsteps(ECreatureFootstep eFootstep, CAurObject* pObject
     CCrustEffect::CreateFireAndForget(cEffect, vPosition, EFFECT_LOD_ALWAYS, DUSTPUFF_DURATION, m_cPositional.m_vOrientation);
 }
 
+void CCreature::SetAnimModBit(int nBit, int bSet)
+{
+    if (bSet)
+    {
+        m_nAnimModFlags |= nBit;
+    }
+    else
+    {
+        m_nAnimModFlags &= ~nBit;
+    }
+}
+
+BOOL CCreature::IsDyingAnimationName(char* sName)
+{
+    return strcmp(sName, "diebck2") == 0;
+}
+
 // PC 0x004B6A00
 void CCreature::Hilite()
 {
@@ -4122,6 +4139,27 @@ int CCreature::GetStat(int nStat)
     return nValue;
 }
 
+float CCreature::GetStat_Real(int nStat)
+{
+    float fValue = 0.0f;
+    switch (nStat)
+    {
+    case STAT_HEALTH:
+        fValue = m_fHealth;
+        break;
+    case STAT_CHI:
+        fValue = m_fChi;
+        break;
+    case STAT_FOCUS:
+        fValue = m_cFocus.GetStatCur();
+        break;
+    case STAT_DRUNK:
+        fValue = m_fDrunk;
+        break;
+    }
+    return fValue;
+}
+
 // PC 0x004C8DA0
 void CCreature::SetHealth(float fHealth, int bForce)
 {
@@ -4669,6 +4707,10 @@ void CCreature::DoDying(int bScripted, int nDeathType, int bReserved)
     }
 }
 
+void CCreature::ClearAllStatusesWithReason(unsigned short nReason)
+{
+}
+
 // PC 0x004B8200
 BOOL CCreature::GetStatus(unsigned short nStatus, unsigned long nReason)
 {
@@ -4934,48 +4976,6 @@ void CCreature::SlamVFXCallBack(CAurObject* pObject, char* szEvent, void* pUserD
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -7670,6 +7670,12 @@ void CCreature::EndCombatMode(int bKeepEffects)
     }
 }
 
+void CCreature::ResetChiCharge()
+{
+    m_fChiCharge = 0.0f;
+    m_nChiChargeFrames = 0;
+}
+
 // PC 0x004C9EE0
 void CCreature::RemoveCombatStatus()
 {
@@ -7704,6 +7710,11 @@ void CCreature::RemoveCombatStatus()
         }
         m_pCombatAI->m_nTurnFrames = 0;
     }
+}
+
+BOOL CCreature::HasConversation()
+{
+    return &GetConversation() != NULL;
 }
 
 // PC 0x004CE6A0
@@ -7972,6 +7983,15 @@ int CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation,
     return bCombo;
 }
 
+int CCreature::GetChiEffectID()
+{
+    if (AsCPlayerCreature())
+    {
+        return CRUST_EFFECT_CHI_MODE;
+    }
+    return CRUST_EFFECT_CHI_MODE;
+}
+
 // PC 0x004C1CD0
 void CCreature::ResolveBlockEffects()
 {
@@ -7982,6 +8002,15 @@ void CCreature::ResolveBlockEffects()
         pStorage->GetMove(0);
         ResolveBlockVisualEffects();
     }
+}
+
+void CCreature::ResolveTransformationEffects()
+{
+}
+
+void CCreature::ResetChiMode()
+{
+    SetChiMode(m_nChiMode);
 }
 
 // PC 0x004BC540
@@ -8101,35 +8130,6 @@ void CCreature::ResolveSound(int nSound)
     SoundSource_PlaySoundSet(nEntry);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -9473,6 +9473,26 @@ float CCreature::ModifyDamageTaken(int nDamageType, float fDamage, unsigned long
     return fTaken;
 }
 
+float CCreature::ModifyHealthUsed(int nAmount)
+{
+    return nAmount * GetCurrentStyleDescriptor()->m_fHealthMod;
+}
+
+float CCreature::ModifyChiUsed(int nAmount)
+{
+    return nAmount * GetCurrentStyleDescriptor()->m_fChiMod;
+}
+
+float CCreature::ModifyFocusUsed(int nAmount)
+{
+    return nAmount * GetCurrentStyleDescriptor()->m_fFocusMod;
+}
+
+float CCreature::ModifyDrunkUsed(int nAmount)
+{
+    return nAmount * GetCurrentStyleDescriptor()->m_fDrunkMod;
+}
+
 // PC 0x004CEB00
 void CCreature::SurrenderToEnemies()
 {
@@ -9828,26 +9848,6 @@ void CCreature::SurrenderToEnemies()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004BD1C0
 int CCreature::GetCurrentStyle()
@@ -9861,11 +9861,11 @@ int CCreature::GetCurrentStyle()
     return m_lStyles[m_nCurrentStyleIndex]->m_nStyle;
 }
 
-//
-//
-//
-//
-//
+int CCreature::GetCurrentStyleAnimation()
+{
+    return m_pCombatAnimation->GetCurrentAnimationIndex() + 1 - g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetSharedAnimStorage()->GetNumMoves();
+}
+
 //
 //
 //
@@ -11417,6 +11417,25 @@ void CCreature::SetStatus(unsigned short nStatus, int bSet, unsigned int nFlag, 
     }
 }
 
+BOOL CCreature::UpdateStatusOnEffectRemoval(CGameEffect* pEffect, unsigned short nStatus)
+{
+    BOOL bFound = FALSE;
+    if (pEffect)
+    {
+        CExoArrayList<CGameEffect*>& lEffects = GetCGameObject_Effects()->m_lEffects;
+        int nEffects = lEffects.num;
+        for (int i = 0; i < nEffects; i++)
+        {
+            if (lEffects[i]->GetID() != pEffect->GetID() && lEffects[i]->GetType() == pEffect->GetType())
+            {
+                bFound = TRUE;
+            }
+        }
+        SetStatus(nStatus, bFound, (unsigned long)-1, 2.0f);
+    }
+    return bFound;
+}
+
 // PC 0x004BE360
 void CCreature::ClearEffect(int nEffectType)
 {
@@ -11432,6 +11451,18 @@ void CCreature::ClearEffect(int nEffectType)
     }
 }
 
+int CCreature::GetFocusDeathPayoff()
+{
+    int nFocus = GetFocusBase();
+    return (int)(nFocus * 0.2);
+}
+
+int CCreature::GetChiDeathPayoff()
+{
+    int nChi = GetChiBase();
+    return (int)(nChi * 0.2);
+}
+
 // PC 0x004B8280
 void CCreature::SetWalkAnimation()
 {
@@ -11439,6 +11470,15 @@ void CCreature::SetWalkAnimation()
     {
         ClearBit(GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
         m_cAnimationController.SetAnimation(0, 1.0f, FALSE, 0.0f, NULL);
+    }
+}
+
+void CCreature::SetJogAnimation()
+{
+    if (m_bEnableOrientationChange)
+    {
+        ClearBit(GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
+        m_cAnimationController.SetAnimation(ANIMATION_SLOW_RUN, 1.0f, FALSE, 0.0f, NULL);
     }
 }
 
@@ -11586,6 +11626,11 @@ void CCreature::AcquireWeapon(int nWeapon, int nCount, int bSilent)
     GetCGameObject_Inventory()->AddItem(nWeapon, nCount, FALSE);
 }
 
+float CCreature::GetFocusPacketsMax()
+{
+    return m_cFocus.GetPacketsMax();
+}
+
 // PC 0x004B8340
 int CCreature::GetFocusTimeMax()
 {
@@ -11707,6 +11752,105 @@ void CCreature::AcquireImprovement(int nItem, int nCount, int bSilent)
         }
     }
     GetCGameObject_Inventory()->AddItem(nItem, nCount, bSilent);
+}
+
+void CCreature::DestroyItem(int nItem, int nCount)
+{
+    CExoString sType;
+    g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(nItem, 1, &sType);
+    if (sType == "gems")
+    {
+        if (AsCPlayerCreature() && GetCGameObject_Inventory()->FindItem(nItem, NULL))
+        {
+            AsCPlayerCreature()->m_cRewardFeedback.m_lLostItems.Add(nItem);
+        }
+        DestroyGem(nItem, nCount);
+    }
+    else if (sType == "weapons")
+    {
+        DestroyWeapon(nItem, nCount);
+    }
+    else if (sType == "spirits")
+    {
+        DestroySpirit(nItem, nCount);
+    }
+    else if (sType == "plot_items")
+    {
+        if (AsCPlayerCreature() && GetCGameObject_Inventory()->FindItem(nItem, NULL))
+        {
+            AsCPlayerCreature()->m_cRewardFeedback.m_lLostItems.Add(nItem);
+        }
+        DestroyPlotItem(nItem, nCount);
+    }
+    else if (sType == "jades")
+    {
+        DestroyJade(nItem, nCount);
+    }
+    else if (sType == "powerups")
+    {
+        DestroyPowerUp(nItem, nCount);
+    }
+}
+
+void CCreature::DestroyGem(int nItem, int nCount)
+{
+    int nGem;
+    g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 2, &nGem);
+    if (AsCPlayerCreature())
+    {
+        CExoArrayList<CGem*>* pRepository = AsCPlayerCreature()->GetGemRepository();
+        for (int i = 0; i < nCount; i++)
+        {
+            for (int j = 0; j < pRepository->num; j++)
+            {
+                CGem* pGem = (*pRepository)[i];
+                if (pGem->m_nGemId == nGem)
+                {
+                    delete pGem;
+                    pRepository->DelIndex(j);
+                }
+            }
+        }
+    }
+    else
+    {
+        GetCGameObject_Inventory()->RemoveItem(nItem, nCount);
+    }
+}
+
+void CCreature::DestroyWeapon(int nItem, int nCount)
+{
+    GetCGameObject_Inventory()->RemoveItem(nItem, nCount);
+}
+
+void CCreature::DestroySpirit(int nItem, int nCount)
+{
+    GetCGameObject_Inventory()->RemoveItem(nItem, nCount);
+}
+
+void CCreature::DestroyPlotItem(int nItem, int nCount)
+{
+    GetCGameObject_Inventory()->RemoveItem(nItem, nCount);
+}
+
+void CCreature::DestroyJade(int nItem, int nCount)
+{
+    GetCGameObject_Inventory()->RemoveItem(nItem, nCount);
+}
+
+void CCreature::DestroyPowerUp(int nItem, int nCount)
+{
+    GetCGameObject_Inventory()->RemoveItem(nItem, nCount);
+}
+
+BOOL CCreature::CreateKnockbackEffect(int nRow, const CObjectId& oidSource, int nDirection)
+{
+    return m_pKnockbackInfo->CreateKnockbackEffect(nRow, oidSource, nDirection);
+}
+
+int CCreature::ApplyKnockbackInRadius(float fRadius, int nDamage, BOOL bAllies)
+{
+    return m_pKnockbackInfo->ApplyKnockbackInRadius(fRadius, nDamage, bAllies);
 }
 
 // PC 0x004BE8A0
@@ -11868,150 +12012,6 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, int bAlterna
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -14069,6 +14069,13 @@ void CCreature::ApplyStyleLevelUp(CStyleDescriptorSimple* pStyle, CStyleDescript
     pStyle->m_cLevelInfo = pNewStyle->m_cLevelInfo;
 }
 
+void CCreature::ApplyStyleLevelUpChoice(CStyleDescriptorSimple* pStyle, int nLevel, int nChoice, C2DA* pLevelUp)
+{
+    int nRow;
+    pLevelUp->GetINTEntry(nLevel, nChoice + STYLELEVELUP_COLUMN_CHOICES, &nRow);
+    ApplyStyleLevelUpRow(pStyle, nRow);
+}
+
 // PC 0x004B8840
 BOOL CCreature::GetIsNeutral()
 {
@@ -15130,13 +15137,6 @@ void CCreature::RemoveTemporaryStyle(int nIndex)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004C5330
 void CCreature::LoadSharedCombatStuntmodel()
@@ -15406,6 +15406,43 @@ void CCreature::UpdateFloatyIcons()
     }
 }
 
+int CCreature::DetermineRelativePlacement(const CObjectId& oidObject)
+{
+    CCreature* pCreature = g_pAppBase->GetCampaign()->GetGameObject(oidObject)->AsCCreature();
+    if (pCreature)
+    {
+        Vector vDirection = normalize(pCreature->m_cPositional.m_vPosition - m_cPositional.m_vPosition);
+        float fDot = min(1.0f, max(-1.0f, vDirection * m_cPositional.m_vOrientation));
+        if (fDot >= 0.0f && fDot < 0.7071067811865)
+        {
+            return 1;
+        }
+        if (fDot >= -1.0f && fDot < -0.7071067811865)
+        {
+            return 2;
+        }
+        Vector vLeft(-m_cPositional.m_vOrientation.m_fY, m_cPositional.m_vOrientation.m_fX, 0.0f);
+        vLeft.Normalize();
+        fDot = min(1.0f, max(-1.0f, vDirection * vLeft));
+        if (fDot >= 0.0f && fDot < 0.7071067811865)
+        {
+            return 3;
+        }
+        if (fDot >= -1.0f && fDot < -0.7071067811865)
+        {
+            return 4;
+        }
+    }
+    return 0;
+}
+
+BOOL CCreature::IsObjectInRange(const CObjectId& oidObject, float fRange)
+{
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
+    Vector vDelta = pObject->GetPosition() - m_cPositional.m_vPosition;
+    return vDelta * vDelta <= fRange * fRange;
+}
+
 // PC 0x004B8DF0
 void CCreature::UpdateIsAllowedToFade(bool bAllowed)
 {
@@ -15593,43 +15630,6 @@ void CCreature::IlluminationRestore()
     m_vIlluminationColor = Vector(0.0f, 0.0f, 0.0f);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
