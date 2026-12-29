@@ -159,7 +159,7 @@ static const int s_anJoystickSettingStrRefs[NUM_JOYSTICK_SETTINGS] =
     130636, 130637, 130638, 130639,
 };
 
-static int s_anKeyStrRefs[NUM_KEYS] =
+int DIK_to_STR[NUM_KEYS] =
 {
     130287, 130288, 130289, 130290, 130291, 130292, 130293, 130294, 130295, 130296,
     130297, 130298, 130299, 130300, 130301, 130302, 130303, 130304, 130305, 130306,
@@ -190,12 +190,12 @@ static int s_anKeyStrRefs[NUM_KEYS] =
     130547, 130548, 130549, 130550, 130551, 130552,
 };
 
-static const char* s_aszKeySections[NUM_KEY_SETTINGS] =
+const char* config_names[NUM_KEY_SETTINGS] =
 {
     "Shell", "Config1", "Config2",
 };
 
-static const char* s_aszJoystickActions[NUM_JOYSTICK_ACTIONS] =
+const char* joystick_action[NUM_JOYSTICK_ACTIONS] =
 {
     "Movement L/R", "Movement U/D", "Look L/R", "Look U/D",
     "Menu", "Combat Pause", "Fight Style 1", "Fight Style 2",
@@ -204,7 +204,7 @@ static const char* s_aszJoystickActions[NUM_JOYSTICK_ACTIONS] =
     "Target Left", "Target Right", "No Target", "Free Look",
 };
 
-static const char* s_aszJoystickSettings[NUM_JOYSTICK_SETTINGS] =
+const char* DIJ_to_STR_def[NUM_JOYSTICK_SETTINGS] =
 {
     "Left StickX", "Left StickY", "Left StickZ", "Right StickX",
     "Right StickY", "Right StickZ", "First Slider", "Second Slider",
@@ -219,7 +219,7 @@ static const char* s_aszJoystickSettings[NUM_JOYSTICK_SETTINGS] =
     "Button 29", "Button 30", "Button 31", "Button 32",
 };
 
-int g_anJoystickOffsets[NUM_JOYSTICK_SETTINGS] =
+int STR_to_DIJ[NUM_JOYSTICK_SETTINGS] =
 {
     0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44,
     48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59,
@@ -228,7 +228,7 @@ int g_anJoystickOffsets[NUM_JOYSTICK_SETTINGS] =
 };
 
 // The names on the buttons of the known controllers.
-static const char* s_aszJoystickButtonNames[NUM_JOYSTICKS][NUM_JOYSTICK_SETTINGS] =
+const char* CtrlMapEasyNames[NUM_JOYSTICKS][NUM_JOYSTICK_SETTINGS] =
 {
     {
         "", "", "", "", "", "", "", "", "", "", "", "",
@@ -328,21 +328,21 @@ static const char* s_aszJoystickButtonNames[NUM_JOYSTICKS][NUM_JOYSTICK_SETTINGS
     },
 };
 
-static int s_anButtonStrRefs[NUM_BUTTON_NAMES] =
+int joystick_button_strrefs[NUM_BUTTON_NAMES] =
 {
     130700, 130701, 130702, 130703, 130704, 130705, 130706,
     130707, 130708, 130709, 130710, 130711, 130712, 130713,
     130714, 130715, 130716, 130717, 130718, 130719, 130720,
 };
 
-static const char* s_aszButtonNames[NUM_BUTTON_NAMES] =
+const char* joystick_button_names[NUM_BUTTON_NAMES] =
 {
     "A", "B", "C", "X", "Y", "Z", "Left Button",
     "Right Button", "Left Trigger", "Right Trigger", "Left Stick", "Right Stick", "Back", "Start",
     "ESC", "MOUSE", "ENTER", "T1", "T2", "T3", "T4",
 };
 // The controller in use, a row of g_aJoysticks.
-int g_nJoystick = -1;
+int nWhichController = -1;
 // The two triggers of the controller share one axis.
 bool bIs360Controller;
 
@@ -423,7 +423,7 @@ const char* InputSettings::GetKeySettingName(int nAction, int nSetting, char* sz
         }
         STR_RES strRes;
         CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
-        pTlkTable->Fetch(s_anKeyStrRefs[nKey], strRes, 0, TRUE, TRUE);
+        pTlkTable->Fetch(DIK_to_STR[nKey], strRes, 0, TRUE, TRUE);
         strcpy(szName, strRes.m_sString.CStr());
         return strRes.m_sString.CStr();
     }
@@ -437,7 +437,7 @@ char* InputSettings::GetKeyName(int nKey, char* szName)
     {
         STR_RES strRes;
         CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
-        pTlkTable->Fetch(s_anKeyStrRefs[nKey], strRes, 0, TRUE, TRUE);
+        pTlkTable->Fetch(DIK_to_STR[nKey], strRes, 0, TRUE, TRUE);
         strcpy(szName, strRes.m_sString.CStr());
         return szName;
     }
@@ -474,11 +474,11 @@ const char* InputSettings::GetJoystickSettingName(int nAction)
 {
     if (nAction >= 0 && nAction < NUM_JOYSTICK_ACTIONS && m_anJoystick[nAction] >= 0)
     {
-        if (g_nJoystick != -1)
+        if (nWhichController != -1)
         {
             int nName = GetDIJtoSTR(m_anJoystick[nAction]);
-            if (stricmp("", s_aszJoystickButtonNames[g_nJoystick][nName]) != 0)
-                return s_aszJoystickButtonNames[g_nJoystick][nName];
+            if (stricmp("", CtrlMapEasyNames[nWhichController][nName]) != 0)
+                return CtrlMapEasyNames[nWhichController][nName];
             return m_aszButtonNames[GetDIJtoSTR(m_anJoystick[nAction])];
         }
         return m_aszButtonNames[GetDIJtoSTR(m_anJoystick[nAction])];
@@ -490,7 +490,7 @@ const char* InputSettings::GetJoystickSettingName(int nAction)
 const char* InputSettings::GetJoystickActionName(int nAction)
 {
     if (nAction >= 0 && nAction < NUM_JOYSTICK_ACTIONS)
-        return s_aszJoystickActions[nAction];
+        return joystick_action[nAction];
     return NULL;
 }
 
@@ -638,18 +638,18 @@ int InputSettings::StrToStrRef(const char* szName)
     int i;
     for (i = 0; i < NUM_JOYSTICK_SETTINGS; i++)
     {
-        if (stricmp(s_aszJoystickSettings[i], szName) == 0)
+        if (stricmp(DIJ_to_STR_def[i], szName) == 0)
             return s_anJoystickSettingStrRefs[i];
     }
     for (i = 0; i < NUM_JOYSTICK_ACTIONS; i++)
     {
-        if (stricmp(s_aszJoystickActions[i], szName) == 0)
+        if (stricmp(joystick_action[i], szName) == 0)
             return s_anJoystickActionStrRefs[i];
     }
     for (i = 0; i < NUM_BUTTON_NAMES; i++)
     {
-        if (stricmp(s_aszButtonNames[i], szName) == 0)
-            return s_anButtonStrRefs[i];
+        if (stricmp(joystick_button_names[i], szName) == 0)
+            return joystick_button_strrefs[i];
     }
     return STRREF_NO_KEY;
 }
@@ -689,14 +689,14 @@ void InputSettings::SaveJoystick()
         {
             char szAction[128];
             char szSetting[128];
-            sprintf(szAction, "%s", s_aszJoystickActions[i]);
-            sprintf(szSetting, "%s", s_aszJoystickSettings[GetDIJtoSTR(m_anJoystick[i])]);
+            sprintf(szAction, "%s", joystick_action[i]);
+            sprintf(szSetting, "%s", DIJ_to_STR_def[GetDIJtoSTR(m_anJoystick[i])]);
             SettingsSerializer::WriteSetting(m_szJoystick, szAction, szSetting, false);
         }
         else
         {
             char szAction[128];
-            sprintf(szAction, "%s", s_aszJoystickActions[i]);
+            sprintf(szAction, "%s", joystick_action[i]);
             SettingsSerializer::WriteSetting(m_szJoystick, szAction, "-", false);
         }
     }
@@ -712,21 +712,21 @@ void InputSettings::Save()
         {
             if (INPUTSETTINGS_DEBUG)
             {
-                sprintf(szBuffer, "%s: %s\n", CExoString(s_anKeyStrRefs[m_anKeys[i][1]]).CStr(), CExoString(s_anActionStrRefs[i][1]).CStr());
+                sprintf(szBuffer, "%s: %s\n", CExoString(DIK_to_STR[m_anKeys[i][1]]).CStr(), CExoString(s_anActionStrRefs[i][1]).CStr());
                 OutputDebugString(szBuffer);
             }
             STR_RES strKey;
             CTlkTable* pKeyTable = g_pExoBase->GetTlkTable();
-            pKeyTable->Fetch(s_anKeyStrRefs[m_anKeys[i][1]], strKey, 0, TRUE, TRUE);
+            pKeyTable->Fetch(DIK_to_STR[m_anKeys[i][1]], strKey, 0, TRUE, TRUE);
             STR_RES strAction;
             CTlkTable* pActionTable = g_pExoBase->GetTlkTable();
             pActionTable->Fetch(s_anActionStrRefs[i][1], strAction, 0, TRUE, TRUE);
-            SettingsSerializer::WriteSetting(s_aszKeySections[1], strAction.m_sString.CStr(), strKey.m_sString.CStr(), false);
+            SettingsSerializer::WriteSetting(config_names[1], strAction.m_sString.CStr(), strKey.m_sString.CStr(), false);
         }
         {
             if (INPUTSETTINGS_DEBUG)
             {
-                sprintf(szBuffer, "%s: %s\n", CExoString(s_anKeyStrRefs[m_anKeys[i][2]]).CStr(), CExoString(s_anActionStrRefs[i][2]).CStr());
+                sprintf(szBuffer, "%s: %s\n", CExoString(DIK_to_STR[m_anKeys[i][2]]).CStr(), CExoString(s_anActionStrRefs[i][2]).CStr());
                 OutputDebugString(szBuffer);
             }
             STR_RES strAction;
@@ -734,8 +734,8 @@ void InputSettings::Save()
             pActionTable->Fetch(s_anActionStrRefs[i][2], strAction, 0, TRUE, TRUE);
             STR_RES strKey;
             CTlkTable* pKeyTable = g_pExoBase->GetTlkTable();
-            pKeyTable->Fetch(s_anKeyStrRefs[m_anKeys[i][2]], strKey, 0, TRUE, TRUE);
-            SettingsSerializer::WriteSetting(s_aszKeySections[2], strAction.m_sString.CStr(), strKey.m_sString.CStr(), false);
+            pKeyTable->Fetch(DIK_to_STR[m_anKeys[i][2]], strKey, 0, TRUE, TRUE);
+            SettingsSerializer::WriteSetting(config_names[2], strAction.m_sString.CStr(), strKey.m_sString.CStr(), false);
         }
     }
     for (i = 0; i < NUM_INPUT_OPTIONS; i++)
@@ -754,7 +754,7 @@ void InputSettings::Load()
     int i;
     memset(m_anKeys, 0, sizeof(m_anKeys));
     for (i = 0; i < NUM_JOYSTICK_SETTINGS; i++)
-        strcpy(m_aszButtonNames[i], s_aszJoystickSettings[i]);
+        strcpy(m_aszButtonNames[i], DIJ_to_STR_def[i]);
     for (int nSetting = 1; nSetting < NUM_KEY_SETTINGS; nSetting++)
     {
         for (i = 0; i < NUM_KEY_ACTIONS; i++)
@@ -765,7 +765,7 @@ void InputSettings::Load()
             bool bShift = false;
             if (INPUTSETTINGS_DEBUG)
             {
-                sprintf(szKey, "%s: %s: %s\n", CExoString(s_anKeyStrRefs[s_anDefaultKeys[i][nSetting]]).CStr(), CExoString(s_anActionStrRefs[i][nSetting]).CStr(), CExoString(i).CStr());
+                sprintf(szKey, "%s: %s: %s\n", CExoString(DIK_to_STR[s_anDefaultKeys[i][nSetting]]).CStr(), CExoString(s_anActionStrRefs[i][nSetting]).CStr(), CExoString(i).CStr());
                 OutputDebugString(szKey);
             }
             {
@@ -775,8 +775,8 @@ void InputSettings::Load()
                 pActionTable->Fetch(s_anActionStrRefs[i][nSetting], strAction, 0, TRUE, TRUE);
                 STR_RES strKey;
                 CTlkTable* pKeyTable = g_pExoBase->GetTlkTable();
-                pKeyTable->Fetch(s_anKeyStrRefs[s_anDefaultKeys[i][nSetting]], strKey, 0, TRUE, TRUE);
-                szSetting = SettingsSerializer::GetSetting(s_aszKeySections[nSetting], strAction.m_sString.CStr(), strKey.m_sString.CStr(), false, false);
+                pKeyTable->Fetch(DIK_to_STR[s_anDefaultKeys[i][nSetting]], strKey, 0, TRUE, TRUE);
+                szSetting = SettingsSerializer::GetSetting(config_names[nSetting], strAction.m_sString.CStr(), strKey.m_sString.CStr(), false, false);
             }
             if (strnicmp("SHIFT", szSetting, 5) == 0)
             {
@@ -801,7 +801,7 @@ void InputSettings::Load()
             {
                 STR_RES strRes;
                 CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
-                pTlkTable->Fetch(s_anKeyStrRefs[nKey], strRes, 0, TRUE, TRUE);
+                pTlkTable->Fetch(DIK_to_STR[nKey], strRes, 0, TRUE, TRUE);
                 if (szSetting && stricmp(strRes.m_sString.CStr(), szSetting) == 0)
                 {
                     // a key does one thing only
@@ -840,33 +840,33 @@ KeyFound:
 // PC 0x00595340
 void InputSettings::LoadJoystick(char* szJoystick)
 {
-    g_nJoystick = 0;
+    nWhichController = 0;
     for (int i = 0; i < NUM_JOYSTICKS; i++)
     {
         if (stricmp(g_aJoysticks[i].m_szName, szJoystick) == 0)
         {
-            g_nJoystick = i;
+            nWhichController = i;
             break;
         }
     }
-    if (g_nJoystick == JOYSTICK_XBOX360 || g_nJoystick == JOYSTICK_XBOX360_B)
+    if (nWhichController == JOYSTICK_XBOX360 || nWhichController == JOYSTICK_XBOX360_B)
         bIs360Controller = true;
     strcpy(m_szJoystick, szJoystick);
     for (int nAction = 0; nAction < NUM_JOYSTICK_ACTIONS; nAction++)
     {
-        char* szSetting = SettingsSerializer::GetSetting(szJoystick, s_aszJoystickActions[nAction],
-                                                         s_aszJoystickSettings[GetDIJtoSTR(g_aJoysticks[g_nJoystick].m_anSettings[nAction])],
+        char* szSetting = SettingsSerializer::GetSetting(szJoystick, joystick_action[nAction],
+                                                         DIJ_to_STR_def[GetDIJtoSTR(g_aJoysticks[nWhichController].m_anSettings[nAction])],
                                                          false, false);
         BOOL bFound = FALSE;
         if (stricmp(szSetting, "-") != 0)
         {
-            for (int i = 0; i < sizeof(s_aszJoystickSettings) / sizeof(s_aszJoystickSettings[0]); i++)
+            for (int i = 0; i < sizeof(DIJ_to_STR_def) / sizeof(DIJ_to_STR_def[0]); i++)
             {
                 char szName[128];
-                sprintf(szName, "%s", s_aszJoystickSettings[i]);
+                sprintf(szName, "%s", DIJ_to_STR_def[i]);
                 if (stricmp(szSetting, szName) == 0)
                 {
-                    m_anJoystick[nAction] = g_anJoystickOffsets[i];
+                    m_anJoystick[nAction] = STR_to_DIJ[i];
                     bFound = TRUE;
                     break;
                 }

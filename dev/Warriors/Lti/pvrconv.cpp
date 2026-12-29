@@ -6,8 +6,8 @@
 
 #define TWIDDLE_TABLE_SIZE      1024
 
-static unsigned int s_anTwiddle[TWIDDLE_TABLE_SIZE];
-static bool s_bTwiddleTable = false;
+static unsigned int g_nTwiddleTable[TWIDDLE_TABLE_SIZE];
+static bool gTableReady = false;
 
 // PC 0x00595910
 void BuildTwiddleTable()
@@ -28,7 +28,7 @@ void BuildTwiddleTable()
         nSwap = ((nEven >> 8) ^ nOdd) & 0x00FF00FF;
         nOdd ^= nSwap;
         nEven ^= nSwap << 8;
-        s_anTwiddle[i] = (nEven & 0xFFFF) | (nOdd << 16);
+        g_nTwiddleTable[i] = (nEven & 0xFFFF) | (nOdd << 16);
     }
 }
 
@@ -44,10 +44,10 @@ int mipmapOffset(unsigned int nWidth, unsigned int nHeight, float fBytesPerPixel
 char* PVR_ConvertTwiddledToBMP8(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps)
 {
     char* pPicture = 0;
-    if (!s_bTwiddleTable)
+    if (!gTableReady)
     {
         BuildTwiddleTable();
-        s_bTwiddleTable = true;
+        gTableReady = true;
     }
     if (bMipMaps && nWidth > 1 && nHeight > 1)
         pData += mipmapOffset(nWidth >> 1, nHeight >> 1, 1.0f);
@@ -68,7 +68,7 @@ char* PVR_ConvertTwiddledToBMP8(unsigned int nWidth, unsigned int nHeight, const
     {
         for (unsigned int nX = 0; nX < nWidth; nX++)
         {
-            unsigned int nIndex = (s_anTwiddle[nY & nMask] << 1) | s_anTwiddle[nX & nMask] | (((nX | nY) & ~nMask) << nShift);
+            unsigned int nIndex = (g_nTwiddleTable[nY & nMask] << 1) | g_nTwiddleTable[nX & nMask] | (((nX | nY) & ~nMask) << nShift);
             pPicture[nY * nWidth + nX] = pSource[nIndex];
         }
     }
@@ -79,10 +79,10 @@ char* PVR_ConvertTwiddledToBMP8(unsigned int nWidth, unsigned int nHeight, const
 unsigned short* PVR_ConvertTwiddledToBMP16(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps)
 {
     unsigned short* pPicture = 0;
-    if (!s_bTwiddleTable)
+    if (!gTableReady)
     {
         BuildTwiddleTable();
-        s_bTwiddleTable = true;
+        gTableReady = true;
     }
     if (bMipMaps && nWidth > 1 && nHeight > 1)
         pData += mipmapOffset(nWidth >> 1, nHeight >> 1, 2.0f);
@@ -103,7 +103,7 @@ unsigned short* PVR_ConvertTwiddledToBMP16(unsigned int nWidth, unsigned int nHe
     {
         for (unsigned int nX = 0; nX < nWidth; nX++)
         {
-            unsigned int nIndex = (s_anTwiddle[nY & nMask] << 1) | s_anTwiddle[nX & nMask] | (((nX | nY) & ~nMask) << nShift);
+            unsigned int nIndex = (g_nTwiddleTable[nY & nMask] << 1) | g_nTwiddleTable[nX & nMask] | (((nX | nY) & ~nMask) << nShift);
             pPicture[nY * nWidth + nX] = pSource[nIndex];
         }
     }
@@ -114,10 +114,10 @@ unsigned short* PVR_ConvertTwiddledToBMP16(unsigned int nWidth, unsigned int nHe
 unsigned int* PVR_ConvertTwiddledToBMP32(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps)
 {
     unsigned int* pPicture = 0;
-    if (!s_bTwiddleTable)
+    if (!gTableReady)
     {
         BuildTwiddleTable();
-        s_bTwiddleTable = true;
+        gTableReady = true;
     }
     if (bMipMaps && nWidth > 1 && nHeight > 1)
         pData += mipmapOffset(nWidth >> 1, nHeight >> 1, 4.0f);
@@ -138,7 +138,7 @@ unsigned int* PVR_ConvertTwiddledToBMP32(unsigned int nWidth, unsigned int nHeig
     {
         for (unsigned int nX = 0; nX < nWidth; nX++)
         {
-            unsigned int nIndex = (s_anTwiddle[nY & nMask] << 1) | s_anTwiddle[nX & nMask] | (((nX | nY) & ~nMask) << nShift);
+            unsigned int nIndex = (g_nTwiddleTable[nY & nMask] << 1) | g_nTwiddleTable[nX & nMask] | (((nX | nY) & ~nMask) << nShift);
             pPicture[nY * nWidth + nX] = pSource[nIndex];
         }
     }

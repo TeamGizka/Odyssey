@@ -15,8 +15,8 @@
 #define AMP_DEFAULT_FADE            0.8f
 
 float CAmpEffect::m_fEffectStackBlendTimes[AMPEFFECT_MAX_EFFECTS];
-int CAmpEffect::m_nNumActive;
-CInterpNodeBase* CAmpEffect::m_pInterpOff;
+int CAmpEffect::m_nNumActive = 0;
+CInterpNodeBase* CAmpEffect::m_pInterpOff = NULL;
 CResRef CAmpEffect::m_rrEffectStack[AMPEFFECT_MAX_EFFECTS];
 
 // PC 0x00501620

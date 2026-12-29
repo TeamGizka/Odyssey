@@ -117,9 +117,9 @@ struct JoystickInfo
 
 extern const InputOptionInfo g_aInputOptions[NUM_INPUT_OPTIONS];
 extern const JoystickInfo g_aJoysticks[NUM_JOYSTICKS];
-extern int g_nJoystick;
+extern int nWhichController;
 extern bool bIs360Controller;
-extern int g_anJoystickOffsets[NUM_JOYSTICK_SETTINGS];
+extern int STR_to_DIJ[NUM_JOYSTICK_SETTINGS];
 
 class InputSettings
 {

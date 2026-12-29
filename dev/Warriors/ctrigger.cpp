@@ -31,8 +31,8 @@
 #define INGAMELOOP_PAGE_DEMO_END 49
 
 // The area that ends the demo, and the waypoint an area transition uses when it names none
-CExoString CTrigger::WORLDMAP_TRANSITION("worldmap");
-CExoString CTrigger::DEFAULT_DESTINATION_WAYPOINT("start");
+const CExoString CTrigger::WORLDMAP_TRANSITION("worldmap");
+const CExoString CTrigger::DEFAULT_DESTINATION_WAYPOINT("start");
 
 //
 //

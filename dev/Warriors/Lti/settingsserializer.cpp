@@ -9,30 +9,29 @@
 #include <string.h>
 #include "Lti/SettingsSerializer.h"
 
-#define SETTING_MAX_LENGTH      128
 #define SETTING_MAX_DEFAULT     256
 
 #define SETTINGS_REGISTRY_KEY   "Software\\BioWare\\JadeEmpire"
 
-static char s_szIniFile[MAX_PATH];
-
-static HKEY s_hKey = NULL;
+char SettingsSerializer::IniPath[MAX_PATH];
+char SettingsSerializer::ValueStr[SETTING_MAX_LENGTH];
+HKEY SettingsSerializer::GameRegKey = NULL;
 
 // PC 0x00597DA0
 void CloseSettingsKey()
 {
-    if (s_hKey)
+    if (SettingsSerializer::GameRegKey)
     {
-        RegCloseKey(s_hKey);
-        s_hKey = NULL;
+        RegCloseKey(SettingsSerializer::GameRegKey);
+        SettingsSerializer::GameRegKey = NULL;
     }
 }
 
 // PC 0x00597DC0
 void SettingsSerializer::GetGameDrive(char* sDrive)
 {
-    int nLength = strchr(s_szIniFile, '\\') - s_szIniFile + 1;
-    strncpy(sDrive, s_szIniFile, nLength);
+    int nLength = strchr(IniPath, '\\') - IniPath + 1;
+    strncpy(sDrive, IniPath, nLength);
     sDrive[nLength] = 0;
 }
 
@@ -43,38 +42,37 @@ void SettingsSerializer::WriteSetting(const char* sSection, const char* sName, c
     char szValue[SETTING_MAX_LENGTH];
     strcpy(szDefault, sValue);
     strcat(szDefault, "_test");
-    GetPrivateProfileStringA(sSection, sName, szDefault, szValue, SETTING_MAX_LENGTH, s_szIniFile);
+    GetPrivateProfileStringA(sSection, sName, szDefault, szValue, SETTING_MAX_LENGTH, IniPath);
     if (strcmp(szValue, sValue) != 0)
-        WritePrivateProfileStringA(sSection, sName, sValue, s_szIniFile);
+        WritePrivateProfileStringA(sSection, sName, sValue, IniPath);
 }
 
 // PC 0x00597EF0
 void SettingsSerializer::WriteSetting(const char* sSection, const char* sName, int nValue, bool bUseRegistry)
 {
     char szValue[32];
-    if (GetPrivateProfileIntA(sSection, sName, nValue + 1, s_szIniFile) != nValue)
+    if (GetPrivateProfileIntA(sSection, sName, nValue + 1, IniPath) != nValue)
     {
         sprintf(szValue, "%i", nValue);
-        WritePrivateProfileStringA(sSection, sName, szValue, s_szIniFile);
+        WritePrivateProfileStringA(sSection, sName, szValue, IniPath);
     }
 }
 
 // PC 0x00597F60
 char* SettingsSerializer::GetSetting(const char* sSection, const char* sName, const char* sDefault, bool bUseRegistry, bool bReadOnly)
 {
-    static char s_szValue[SETTING_MAX_LENGTH];
     char szDefault[32];
-    GetPrivateProfileStringA(sSection, sName, sDefault, s_szValue, SETTING_MAX_LENGTH, s_szIniFile);
+    GetPrivateProfileStringA(sSection, sName, sDefault, ValueStr, SETTING_MAX_LENGTH, IniPath);
     if (stricmp(sSection, "Debug") != 0 && !bReadOnly)
-        WriteSetting(sSection, sName, s_szValue, false);
-    return s_szValue;
+        WriteSetting(sSection, sName, ValueStr, false);
+    return ValueStr;
 }
 
 // PC 0x00597FD0
 int SettingsSerializer::GetSetting(const char* sSection, const char* sName, int nDefault, bool bUseRegistry, bool bReadOnly)
 {
     char szValue[32];
-    int nValue = GetPrivateProfileIntA(sSection, sName, nDefault, s_szIniFile);
+    int nValue = GetPrivateProfileIntA(sSection, sName, nDefault, IniPath);
     if (stricmp(sSection, "Debug") != 0 && !bReadOnly)
         WriteSetting(sSection, sName, nValue, false);
     return nValue;
@@ -83,19 +81,19 @@ int SettingsSerializer::GetSetting(const char* sSection, const char* sName, int 
 // PC 0x00598030
 void SettingsSerializer::Init(const char* sGame)
 {
-    GetModuleFileNameA(NULL, s_szIniFile, MAX_PATH);
-    char* pName = strrchr(s_szIniFile, '\\');
+    GetModuleFileNameA(NULL, IniPath, MAX_PATH);
+    char* pName = strrchr(IniPath, '\\');
     if (pName == NULL)
-        pName = strrchr(s_szIniFile, '/');
+        pName = strrchr(IniPath, '/');
     char cSeparator = *pName;
     *pName = 0;
-    SetCurrentDirectoryA(s_szIniFile);
+    SetCurrentDirectoryA(IniPath);
     *pName = cSeparator;
     sprintf(pName + 1, "%s.ini", sGame);
-    if (s_hKey == NULL && RegOpenKeyExA(HKEY_LOCAL_MACHINE, SETTINGS_REGISTRY_KEY, 0, KEY_ALL_ACCESS, &s_hKey) != ERROR_SUCCESS)
+    if (GameRegKey == NULL && RegOpenKeyExA(HKEY_LOCAL_MACHINE, SETTINGS_REGISTRY_KEY, 0, KEY_ALL_ACCESS, &GameRegKey) != ERROR_SUCCESS)
     {
         OutputDebugStringA("SettingsSerializer::Init(): Registry key not found!\r\n");
-        s_hKey = NULL;
+        GameRegKey = NULL;
     }
     // Reading a setting writes its first value into a new file
     GetSetting("Difficulty", "Combat", 1, false, false);

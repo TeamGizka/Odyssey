@@ -30,6 +30,8 @@ public:
     UINT m_nVertices;                       // +16
     UINT m_nMaxVertices;                    // +20
     Aurora::AuroraPrimitiveTypes m_nType;   // +24
+
+    static DWORD dwDefColor;                // the colour of a vertex that is sent without one
 };
 
 #endif

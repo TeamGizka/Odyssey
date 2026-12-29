@@ -17,9 +17,9 @@
 struct LtiDebugMemDelta;
 
 static CONTEXT s_cContext;
-static HANDLE s_hProcess;
-static HANDLE s_hThread;
-static DWORD s_dwThreadId;
+static HANDLE s_hProcess = NULL;
+static HANDLE s_hThread = NULL;
+static DWORD s_dwThreadId = 0;
 
 // PC 0x005954B0
 void LtiDebug_Init()
@@ -108,26 +108,26 @@ static void LtiDebug_HandleException(EXCEPTION_RECORD* pRecord)
     RenderSystem::Log(LTI_DEBUG_RULE);
 }
 
-static LtiDebugMemDelta* s_pMemDeltas = 0;
-static bool s_bAllocLogging = false;
-static int s_nAllocHooks = 0;
+static LtiDebugMemDelta* dbg_pMemDelta = 0;
+static bool dbg_bMemLog = false;
+static int dbg_iHookRefs = 0;
 
 // PC 0x00595850
 bool LtiDebug_SetMemAllocDeltas(LtiDebugMemDelta* pDeltas)
 {
-    bool bWasActive = s_pMemDeltas != NULL;
+    bool bWasActive = dbg_pMemDelta != NULL;
     bool bIsActive = pDeltas != NULL;
-    s_pMemDeltas = pDeltas;
+    dbg_pMemDelta = pDeltas;
     if (bWasActive != bIsActive)
     {
         if (bWasActive)
         {
-            if (s_nAllocHooks > 0)
-                s_nAllocHooks--;
+            if (dbg_iHookRefs > 0)
+                dbg_iHookRefs--;
         }
         else
         {
-            s_nAllocHooks++;
+            dbg_iHookRefs++;
         }
     }
     return bWasActive;
@@ -136,18 +136,18 @@ bool LtiDebug_SetMemAllocDeltas(LtiDebugMemDelta* pDeltas)
 // PC 0x00595890
 bool LtiDebug_EnableAllocLogging(bool bEnable)
 {
-    bool bWasActive = s_bAllocLogging;
-    s_bAllocLogging = bEnable;
+    bool bWasActive = dbg_bMemLog;
+    dbg_bMemLog = bEnable;
     if (bWasActive != bEnable)
     {
         if (bWasActive)
         {
-            if (s_nAllocHooks > 0)
-                s_nAllocHooks--;
+            if (dbg_iHookRefs > 0)
+                dbg_iHookRefs--;
         }
         else
         {
-            s_nAllocHooks++;
+            dbg_iHookRefs++;
         }
     }
     return bWasActive;

@@ -12,7 +12,7 @@
 #define IMMRENDER_NO_COUNT          0xFFFFFFFF
 
 // The colour of a vertex that is sent without one
-static DWORD s_dwDefaultColor = 0xFFFFFFFF;
+DWORD ImmRender::dwDefColor = 0xFFFFFFFF;
 //
 //
 //
@@ -144,7 +144,7 @@ bool ImmRender::Begin(Aurora::AuroraPrimitiveTypes nType)
     HRESULT hResult = m_pBuffer->Lock(0, 0, (void**)&m_pVertex, D3DLOCK_DISCARD);
     if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
         return false;
-    SetVertexDataDW(Aurora::STREAM_COLOR, s_dwDefaultColor);
+    SetVertexDataDW(Aurora::STREAM_COLOR, dwDefColor);
     return true;
 }
 
@@ -291,7 +291,7 @@ void ImmRenderVTC::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, flo
             m_pVertex += m_nStride;
             m_nVertices++;
             if (m_nVertices < m_nMaxVertices)
-                SetVertexDataDW(Aurora::STREAM_COLOR, s_dwDefaultColor);
+                SetVertexDataDW(Aurora::STREAM_COLOR, dwDefColor);
             break;
         }
         case Aurora::STREAM_COLOR:
@@ -432,7 +432,7 @@ void ImmRenderVT::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, floa
         m_pVertex += m_nStride;
         m_nVertices++;
         if (m_nVertices < m_nMaxVertices)
-            SetVertexDataDW(Aurora::STREAM_COLOR, s_dwDefaultColor);
+            SetVertexDataDW(Aurora::STREAM_COLOR, dwDefColor);
     }
 }
 

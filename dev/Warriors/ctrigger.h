@@ -375,8 +375,8 @@ public:
     CCombatAreaInfo* GetCombatAreaInfo() const { return m_pCombatAreaInfo; }
     int m_nRandomEncounter;                 // +444
 
-    static CExoString WORLDMAP_TRANSITION;
-    static CExoString DEFAULT_DESTINATION_WAYPOINT;
+    static const CExoString WORLDMAP_TRANSITION;
+    static const CExoString DEFAULT_DESTINATION_WAYPOINT;
 };
 
 ///////////////////////////////////////////////////////////////////////////////

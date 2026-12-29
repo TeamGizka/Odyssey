@@ -909,7 +909,7 @@ int CXbInput::OpenGamepad(int nPort)
             DIDEVICEOBJECTINSTANCE cObject;
             memset(&cObject, 0, sizeof(cObject));
             cObject.dwSize = sizeof(cObject);
-            if (m_pJoystick->GetObjectInfo(&cObject, g_anJoystickOffsets[i], DIPH_BYOFFSET) >= 0)
+            if (m_pJoystick->GetObjectInfo(&cObject, STR_to_DIJ[i], DIPH_BYOFFSET) >= 0)
                 strcpy(m_aGamepads[nPort].m_cInputSettings.m_aszButtonNames[i], cObject.tszName);
             else
                 strcpy(m_aGamepads[nPort].m_cInputSettings.m_aszButtonNames[i], "-");
