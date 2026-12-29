@@ -96,13 +96,7 @@ CPanelCharSummary::CPanelCharSummary(CGuiManager* pManager)
     cMindFill.m_bRoundTilesX = FALSE;
     cSpiritFill.m_bRoundTilesX = FALSE;
 
-    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-    if (pModelView == NULL)
-    {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
-        pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-    }
-    pModelView->AddParentPanel(this);
+    GrabModelView();
     if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
     {
         m_pManager->AsWarriorsManager()->GetModelView()->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_GREET);
@@ -116,6 +110,17 @@ CPanelCharSummary::~CPanelCharSummary()
     {
         m_pManager->AsWarriorsManager()->GetModelView()->RemoveParentPanel(this);
     }
+}
+
+void CPanelCharSummary::GrabModelView()
+{
+    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+    if (pModelView == NULL)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+    }
+    pModelView->AddParentPanel(this);
 }
 
 // PC 0x0053FEE0
@@ -324,6 +329,10 @@ void CPanelCharSummary::SetType(unsigned int nStrRef)
     m_lblType.m_cText.m_cParams.SetStrRef(nStrRef);
 }
 
+void CPanelCharSummary::OnLStick(CGuiControl* pControl, long nParam)
+{
+}
+
 // PC 0x0053FA30
 void CPanelCharSummary::OnRStick(CGuiControl* pControl, long nParam)
 {
@@ -397,6 +406,14 @@ int CPanelCharSummary::GetLoadingScreenSet()
     }
     delete p2DA;
     return nScreenSet;
+}
+
+void CPanelCharSummary::OnHelp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        SetStartingStyle(-1, -1);
+    }
 }
 
 // PC 0x0053FBD0
