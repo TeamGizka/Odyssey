@@ -6,6 +6,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "exoresman.h"
+#include "resgff.h"
 #include "aimaster.h"
 #include "cgameobject.h"
 #include "cgameobject_ai.h"
@@ -16,7 +17,6 @@
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "worldtimer.h"
-#include "resgff.h"
 #include "../script/script.h"
 
 const unsigned __int64 CAIMaster::AI_UPDATE_TIME_HI_RES = 10000;
@@ -243,24 +243,24 @@ void CAIMaster::ClearDelayedConversation(CAIEventNode* pNode, CScriptEvent* pEve
     if (pNode->m_nEventId == EVENT_SIGNAL_EVENT && pEvent && pEvent->GetType() == SCRIPTEVENT_TYPE_CONVERSATION)
     {
         CGameObject* pCaller = g_pAppBase->GetCampaign()->GetGameObject(pNode->m_oidCaller);
-        if (pCaller && pCaller->GetCGameObject_AI())
+        if (pCaller)
         {
-            pCaller->GetCGameObject_AI()->m_bLockOrientation = FALSE;
+            pCaller->SetLockOrientation(FALSE);
         }
 
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(pNode->m_oidObject);
-        if (pObject && pObject->GetCGameObject_AI())
+        if (pObject)
         {
-            pObject->GetCGameObject_AI()->m_bLockOrientation = FALSE;
+            pObject->SetLockOrientation(FALSE);
         }
     }
 
     if (pNode->m_nEventId == EVENT_SIGNAL_EVENT && pEvent && pEvent->GetType() == SCRIPTEVENT_TYPE_CONVERSATION_END)
     {
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(pNode->m_oidObject);
-        if (pObject && pObject->GetCGameObject_AI())
+        if (pObject)
         {
-            pObject->GetCGameObject_AI()->m_bLockOrientation = FALSE;
+            pObject->SetLockOrientation(FALSE);
         }
     }
 }
@@ -1247,31 +1247,31 @@ void CAIVariantData::Free()
 //
 //
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x004013A0
 BOOL CAIEventNode::SaveNode(CResGFF* pRes, CResStruct* pStruct)
 {
     CResStruct cEventData;
 
-    if (m_nCalendarDay != 0)
-    {
-        pRes->WriteFieldDWORD(pStruct, m_nCalendarDay, "Day");
-    }
-    if (m_nTimeOfDay != 0)
-    {
-        pRes->WriteFieldDWORD(pStruct, m_nTimeOfDay, "Time");
-    }
-    if (m_oidObject.GetId() != 0)
-    {
-        pRes->WriteFieldDWORD(pStruct, m_oidObject.GetId(), "ObjectId");
-    }
-    if (m_oidCaller.GetId() != 0)
-    {
-        pRes->WriteFieldDWORD(pStruct, m_oidCaller.GetId(), "CallerId");
-    }
-    if (m_nEventId != 0)
-    {
-        pRes->WriteFieldDWORD(pStruct, m_nEventId, "EventId");
-    }
+    pRes->WriteFieldDWORD(pStruct, m_nCalendarDay, "Day", 0);
+    pRes->WriteFieldDWORD(pStruct, m_nTimeOfDay, "Time", 0);
+    pRes->WriteFieldDWORD(pStruct, m_oidObject.GetId(), "ObjectId", 0);
+    pRes->WriteFieldDWORD(pStruct, m_oidCaller.GetId(), "CallerId", 0);
+    pRes->WriteFieldDWORD(pStruct, m_nEventId, "EventId", 0);
 
     if (m_cData.GetDataType() == AIVARIANT_TYPE_NULL || m_cData.GetDataType() == AIVARIANT_TYPE_FREED)
     {
