@@ -66,6 +66,12 @@
 
 // The version of the demo the console left for the reboot
 #define DEMO_REBOOT_NONE            2
+#define LAUNCH_TYPE_END_GAME        0
+#define LAUNCH_TYPE_RESTART         1
+#define LAUNCH_TYPE_NEW_GAME        2
+#define LAUNCH_TYPE_LOAD_GAME       3
+#define LAUNCH_TYPE_MINIGAME        4
+#define LAUNCH_TYPE_QUICK_START     5
 
 // The results of ReadCRCFile
 #define READ_CRC_FILE_OK            0
@@ -124,6 +130,57 @@ extern CAurScene* g_pScene;
 struct LAUNCH_DATA
 {
     unsigned char Data[3072];
+};
+// What the title that starts the game asks for (512 bytes)
+struct KINGDOM_LAUNCH_DATA
+{
+    int m_nTitle;                           // +0
+    int m_nType;                            // +4
+    CMiniGameStats m_cMiniGameStats;        // +8
+    int m_nScreenIndex;                     // +88
+    int m_nLoadMovie;                       // +92
+    unsigned int m_nMessage;                // +96
+    BOOL m_bFromMiniGame;                   // +100
+    int m_nMovieIndex;                      // +104
+    union
+    {
+        struct
+        {
+            int m_nGamepad;                 // +108
+            int m_nBuildType;               // +112
+            union
+            {
+                char m_sSaveName[MAX_PATH]; // +116
+                struct
+                {
+                    int m_nAppearance;      // +116
+                    unsigned char m_nGender; // +120
+                    int m_nBody;            // +124
+                    int m_nMind;            // +128
+                    int m_nSpirit;          // +132
+                    int m_nHealth;          // +136
+                    int m_nFocus;           // +140
+                    int m_nChi;             // +144
+                    int m_nStyle1;          // +148
+                    int m_nStyle2;          // +152
+                    char m_sName[50];       // +156
+                    char m_sDirectory[300]; // +206
+                    int m_nReserved508;     // +508, not named yet
+                };
+            };
+        };
+        struct
+        {
+            int m_nMissionGroup;            // +108
+            int m_nReserved112;             // +112, not named yet
+            int m_nReserved116;             // +116, not named yet
+            bool m_bReserved120;            // +120, not named yet
+            bool m_bFromMenu;               // +121
+            char m_sScratchPath[64];        // +122
+            int m_anWeapons[MINIGAME_NUM_WEAPONS]; // +188
+            bool m_bReturnToGame;           // +200
+        };
+    };
 };
 CExoResMan* g_pExoResMan = NULL;
 int g_nWhoLaunchedMe = 0;
@@ -386,63 +443,6 @@ void CAppBase::StartServices()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -3382,6 +3382,108 @@ void CAppBase::CheckForDemoRebootInfoFromXBox()
     g_nWhoLaunchedMe = DEMO_REBOOT_NONE;
 }
 
+// Dead on PC
+void CAppBase::CreateRebootInfoFromLaunchData(KINGDOM_LAUNCH_DATA& cLaunchData)
+{
+    CRebootInfo* pRebootInfo = NULL;
+    switch (cLaunchData.m_nType)
+    {
+        case LAUNCH_TYPE_END_GAME:
+        {
+            CRebootInfoEndGame* pEndGame = new CRebootInfoEndGame;
+            pEndGame->m_nMessage = cLaunchData.m_nMessage;
+            pEndGame->m_bFromMiniGame = cLaunchData.m_bFromMiniGame;
+            pEndGame->SetMovieIndex(cLaunchData.m_nMovieIndex);
+            pEndGame->SetScreenIndex(cLaunchData.m_nScreenIndex);
+            pRebootInfo = pEndGame;
+            break;
+        }
+        case LAUNCH_TYPE_RESTART:
+        {
+            pRebootInfo = new CRebootInfo(REBOOT_TYPE_RESTART);
+            break;
+        }
+        case LAUNCH_TYPE_NEW_GAME:
+        {
+            CRebootInfoNewGame* pNewGame = new CRebootInfoNewGame;
+            pNewGame->m_nAppearance = cLaunchData.m_nAppearance;
+            pNewGame->m_nGender = cLaunchData.m_nGender;
+            pNewGame->SetGamepad(cLaunchData.m_nGamepad);
+            pNewGame->m_nBody = cLaunchData.m_nBody;
+            pNewGame->m_nMind = cLaunchData.m_nMind;
+            pNewGame->m_nSpirit = cLaunchData.m_nSpirit;
+            pNewGame->m_nHealth = cLaunchData.m_nHealth;
+            pNewGame->m_nFocus = cLaunchData.m_nFocus;
+            pNewGame->m_nChi = cLaunchData.m_nChi;
+            pNewGame->m_nStyle1 = cLaunchData.m_nStyle1;
+            pNewGame->m_nStyle2 = cLaunchData.m_nStyle2;
+            pNewGame->SetScreenIndex(cLaunchData.m_nScreenIndex);
+            pNewGame->SetMovieIndex(cLaunchData.m_nMovieIndex);
+            pNewGame->m_nLoadMovie = cLaunchData.m_nLoadMovie;
+            pNewGame->m_sName = cLaunchData.m_sName;
+            pNewGame->m_nBuildType = cLaunchData.m_nBuildType;
+            pRebootInfo = pNewGame;
+            break;
+        }
+        case LAUNCH_TYPE_LOAD_GAME:
+        {
+            CRebootInfoLoadGame* pLoadGame = new CRebootInfoLoadGame;
+            pLoadGame->SetSaveName(cLaunchData.m_sSaveName);
+            pLoadGame->m_nBuildType = cLaunchData.m_nBuildType;
+            pLoadGame->SetGamepad(cLaunchData.m_nGamepad);
+            pLoadGame->SetScreenIndex(cLaunchData.m_nScreenIndex);
+            pLoadGame->SetMovieIndex(cLaunchData.m_nMovieIndex);
+            pLoadGame->m_nLoadMovie = cLaunchData.m_nLoadMovie;
+            pLoadGame->SetMiniGameStats(cLaunchData.m_cMiniGameStats);
+            pRebootInfo = pLoadGame;
+            break;
+        }
+        case LAUNCH_TYPE_MINIGAME:
+        {
+            CRebootInfoMiniGame* pMiniGame = new CRebootInfoMiniGame;
+            pMiniGame->SetScreenIndex(cLaunchData.m_nScreenIndex);
+            pMiniGame->m_nLoadMovie = cLaunchData.m_nLoadMovie;
+            pMiniGame->SetMovieIndex(cLaunchData.m_nMovieIndex);
+            pMiniGame->m_nMissionGroup = cLaunchData.m_nMissionGroup;
+            pMiniGame->m_nReserved104 = cLaunchData.m_nReserved112;
+            pMiniGame->m_nReserved108 = cLaunchData.m_nReserved116;
+            pMiniGame->m_bReserved112 = cLaunchData.m_bReserved120;
+            pMiniGame->m_bFromMenu = cLaunchData.m_bFromMenu;
+            _snprintf(pMiniGame->m_sScratchPath, sizeof(pMiniGame->m_sScratchPath), cLaunchData.m_sScratchPath);
+            pMiniGame->m_anWeapons[0] = cLaunchData.m_anWeapons[0];
+            pMiniGame->m_anWeapons[1] = cLaunchData.m_anWeapons[1];
+            pMiniGame->m_anWeapons[2] = cLaunchData.m_anWeapons[2];
+            pMiniGame->m_bReturnToGame = cLaunchData.m_bReturnToGame;
+            pRebootInfo = pMiniGame;
+            break;
+        }
+        case LAUNCH_TYPE_QUICK_START:
+        {
+            CRebootInfoQuickStart* pQuickStart = new CRebootInfoQuickStart;
+            pQuickStart->m_nAppearance = cLaunchData.m_nAppearance;
+            pQuickStart->m_nGender = cLaunchData.m_nGender;
+            pQuickStart->SetGamepad(cLaunchData.m_nGamepad);
+            pQuickStart->m_nBody = cLaunchData.m_nBody;
+            pQuickStart->m_nMind = cLaunchData.m_nMind;
+            pQuickStart->m_nSpirit = cLaunchData.m_nSpirit;
+            pQuickStart->m_nHealth = cLaunchData.m_nHealth;
+            pQuickStart->m_nFocus = cLaunchData.m_nFocus;
+            pQuickStart->m_nChi = cLaunchData.m_nChi;
+            pQuickStart->m_nStyle1 = cLaunchData.m_nStyle1;
+            pQuickStart->m_nStyle2 = cLaunchData.m_nStyle2;
+            pQuickStart->SetScreenIndex(cLaunchData.m_nScreenIndex);
+            pQuickStart->SetMovieIndex(cLaunchData.m_nMovieIndex);
+            pQuickStart->m_nLoadMovie = cLaunchData.m_nLoadMovie;
+            pQuickStart->m_sName = cLaunchData.m_sName;
+            pQuickStart->m_nReserved172 = cLaunchData.m_nReserved508;
+            pQuickStart->SetDirectory(cLaunchData.m_sDirectory);
+            pRebootInfo = pQuickStart;
+            break;
+        }
+    }
+    m_pRebootInfo = pRebootInfo;
+}
+
 // PC 0x00409DF0
 void CAppBase::HandlePlaceableInput(const CActionTrigger* pTrigger)
 {
@@ -3429,108 +3531,6 @@ void CAppBase::HandlePlaceableInput(const CActionTrigger* pTrigger)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -5482,7 +5482,7 @@ void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, BOOL
     if (fTimeRate != 1.0f)
         nWorldTimeChange = nWorldTimeChange * (unsigned __int64)(fTimeRate * WORLD_TIME_SCALE) / WORLD_TIME_SCALE;
     unsigned long nCalendarDay;
-    unsigned long nTimeOfDay;
+    unsigned long nTimeOfDay;
     unsigned __int64 nWorldTime = g_pAppBase->GetGameTimer()->GetSnapshotTime() + nWorldTimeChange;
     g_pAppBase->GetGameTimer()->GetWorldTimeFromSnapshotTime(nWorldTime, &nCalendarDay, &nTimeOfDay);
     g_pAppBase->GetGameTimer()->SetWorldTime(nCalendarDay, nTimeOfDay, bUnused);

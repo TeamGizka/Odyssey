@@ -84,6 +84,7 @@ public:
     void SetPlaceablesNonTransparent();
     void SetCombatPaused(BOOL bPaused, BOOL bUnpause);
     static void CheckForDemoRebootInfoFromXBox();
+    void CreateRebootInfoFromLaunchData(struct KINGDOM_LAUNCH_DATA& cLaunchData);
     void HandlePotentialReboot();
     void PreRebootCleanup();
     BOOL HandlePotentialRebootRecovery();

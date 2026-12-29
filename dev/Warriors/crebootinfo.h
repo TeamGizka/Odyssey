@@ -184,29 +184,6 @@ public:
 };
 
 ///////////////////////////////////////////////////////////////////////////////
-//  CRebootInfoQuickStart
-//
-//  A new game from a directory of the demonstration disc (176 bytes).
-///////////////////////////////////////////////////////////////////////////////
-
-class CRebootInfoQuickStart : public CRebootInfoNewGame
-{
-public:
-    // PC 0x0040ABB0
-    CRebootInfoQuickStart()
-    {
-        m_nType = REBOOT_TYPE_QUICK_START;
-    }
-    // PC 0x00408ED0
-    void SetDirectory(CExoString sDirectory) { m_sDirectory = sDirectory; }
-    // PC 0x00408EA0
-    CExoString GetDirectory() { return m_sDirectory; }
-
-    CExoString m_sDirectory;                // +160
-    int m_nReserved172;                     // +172, not named yet
-};
-
-///////////////////////////////////////////////////////////////////////////////
 //  CRebootInfoLoadGame
 //
 //  A reboot into a saved game (248 bytes).
@@ -222,14 +199,15 @@ public:
         m_nType = REBOOT_TYPE_LOAD_GAME;
     }
 
+    // PC 0x00408DE0
+    CExoString GetSaveName() { return m_sSaveName; }
+
     // PC 0x00408E10
     void SetSaveName(CExoString sSaveName)
     {
         m_sSaveName = sSaveName;
     }
 
-    // PC 0x00408DE0
-    CExoString GetSaveName() { return m_sSaveName; }
     // PC 0x00408E60
     void SetMiniGameStats(const CMiniGameStats& cStats)
     {
@@ -239,6 +217,29 @@ public:
     CExoString m_sSaveName;                 // +152
     CMiniGameStats m_cResults;              // +164, the minigame that was played
     bool m_bJadeMaster;                     // +244
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CRebootInfoQuickStart
+//
+//  A new game from a directory of the demonstration disc (176 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CRebootInfoQuickStart : public CRebootInfoNewGame
+{
+public:
+    // PC 0x0040ABB0
+    CRebootInfoQuickStart()
+    {
+        m_nType = REBOOT_TYPE_QUICK_START;
+    }
+    // PC 0x00408EA0
+    CExoString GetDirectory() { return m_sDirectory; }
+    // PC 0x00408ED0
+    void SetDirectory(CExoString sDirectory) { m_sDirectory = sDirectory; }
+
+    CExoString m_sDirectory;                // +160
+    int m_nReserved172;                     // +172, not named yet
 };
 
 ///////////////////////////////////////////////////////////////////////////////
