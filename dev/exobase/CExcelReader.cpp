@@ -613,8 +613,20 @@ char* CExcelReader::ResolveRK(int nOffset, int nFormat)
     {
         fValue *= 0.01;
     }
-    sprintf(m_szNumber, "%.10g", fValue);
-    return m_szNumber;
+    return ResolveNumberToString(fValue, nFormat);
+}
+
+// PC 0x006636A0
+char* CExcelReader::FormatDouble(int nOffset, int nFormat)
+{
+    UExcelDouble uNumber;
+    const unsigned char* pData = &m_aRecord[nOffset];
+
+    for (int i = 0; i < 8; i++)
+    {
+        uNumber.aBytes[i] = pData[i];
+    }
+    return ResolveNumberToString(uNumber.fValue, nFormat);
 }
 
 int CExcelReader::GetLong(int nOffset, const unsigned char* pBuffer) const
@@ -709,6 +721,12 @@ void CExcelReader::ParseUnicodeString(char* szOutput, int* pLength, int* pSize, 
     {
         szOutput[nOutput] = 0;
     }
+}
+
+char* CExcelReader::ResolveNumberToString(double fValue, int nFormat)
+{
+    sprintf(m_szNumber, "%.10g", fValue);
+    return m_szNumber;
 }
 
 char* CExcelReader::ConvertCharacter(int nCharacter)
@@ -818,20 +836,6 @@ void CExcelReader::GetRowLabel(int nRow, CExoString* pString) const
     {
         *pString = "";
     }
-}
-
-// PC 0x006636A0
-char* CExcelReader::FormatDouble(int nOffset, int nFormat)
-{
-    UExcelDouble uNumber;
-    const unsigned char* pData = &m_aRecord[nOffset];
-
-    for (int i = 0; i < 8; i++)
-    {
-        uNumber.aBytes[i] = pData[i];
-    }
-    sprintf(m_szNumber, "%.10g", uNumber.fValue);
-    return m_szNumber;
 }
 
 unsigned int CExcelReader::GetULong(int nOffset, const unsigned char* pBuffer) const

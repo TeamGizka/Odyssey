@@ -343,6 +343,7 @@ public:
 
     void Post();
     PostedString(char* szString, int nColumn, int nRow, float fDuration);
+    ~PostedString();
 };
 
 void AurPrintString(char* szString, int nColumn, int nRow);

@@ -157,8 +157,6 @@ PostedString::PostedString(char* szString, int nColumn, int nRow,
             {
                 if (pPostedString != NULL)
                 {
-                    PostedString* pRemove = pPostedString;
-                    posts.Remove(pRemove);
                     delete pPostedString;
                 }
             }
@@ -173,6 +171,11 @@ PostedString::PostedString(char* szString, int nColumn, int nRow,
     m_fEndGreen = g_cDefCol2.m_fGreen;
     m_fEndBlue = g_cDefCol2.m_fBlue;
     m_fEndAlpha = g_cDefCol2.m_fAlpha;
+}
+
+PostedString::~PostedString()
+{
+    posts.Remove(this);
 }
 
 // PC 0x005E4860
@@ -215,7 +218,6 @@ void PostedString::Post()
     {
         if (m_fTimeRemaining < 0.0f)
         {
-            posts.Remove(this);
             delete this;
         }
     }
@@ -234,12 +236,10 @@ void AurStringsFree()
         pPostedString = posts.m_pList[--i];
         if (pPostedString != NULL)
         {
-            posts.Remove(pPostedString);
             delete pPostedString;
         }
     }
-    posts.allocate(0);
-    posts.m_nCount = 0;
+    posts.SetSize(0);
 
     i = TraceStrings.m_nCount;
     while (i != 0)
@@ -251,8 +251,7 @@ void AurStringsFree()
             delete szTrace;
         }
     }
-    TraceStrings.allocate(0);
-    TraceStrings.m_nCount = 0;
+    TraceStrings.SetSize(0);
 }
 
 // PC 0x005E4BD0

@@ -515,18 +515,7 @@ public:
     static void MultMatrix(const float* pMatrix);
     static void LoadMatrix(const float* pMatrix);
     static void Transform(const Vector& vPosition, const Quaternion& qOrientation);
-    static void TransformTextureMatrix(float fAngle)
-    {
-        if (fAngle != 0.0f)
-        {
-            int nMode = cm_dwCurrentTransformState;
-            SetMatrixMode(3);
-            PushCurrentMatrix();
-            LoadMatrixIdentity();
-            Rotate(fAngle, 0.0f, 0.0f, 1.0f);
-            SetMatrixMode(nMode);
-        }
-    }
+    static void TransformTextureMatrix(float fAngle);
     static void RestoreTextureMatrix(float fAngle)
     {
         if (fAngle != 0.0f)

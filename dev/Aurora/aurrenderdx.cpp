@@ -668,3 +668,16 @@ inline void D3DRender::LoadMatrixIdentity()
         break;
     }
 }
+
+inline void D3DRender::TransformTextureMatrix(float fAngle)
+{
+    if (fAngle != 0.0f)
+    {
+        int nMode = cm_dwCurrentTransformState;
+        SetMatrixMode(3);
+        PushCurrentMatrix();
+        LoadMatrixIdentity();
+        Rotate(fAngle, 0.0f, 0.0f, 1.0f);
+        SetMatrixMode(nMode);
+    }
+}

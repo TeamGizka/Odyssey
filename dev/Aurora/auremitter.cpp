@@ -740,12 +740,10 @@ void PartEmitter::CleanDeadParticles()
     int i;
     for (i = 0; i < cm_lstDeadParticles.m_nCount; i++)
         delete cm_lstDeadParticles[i];
-    cm_lstDeadParticles.allocate(0);
-    cm_lstDeadParticles.m_nCount = 0;
+    cm_lstDeadParticles.SetSize(0);
     for (i = 0; i < cm_lstToBeDeletedParticles.m_nCount; i++)
         delete cm_lstToBeDeletedParticles[i];
-    cm_lstToBeDeletedParticles.allocate(0);
-    cm_lstToBeDeletedParticles.m_nCount = 0;
+    cm_lstToBeDeletedParticles.SetSize(0);
 }
 
 // PC 0x0063CC20

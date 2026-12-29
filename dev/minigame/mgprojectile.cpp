@@ -349,11 +349,6 @@ float CMGBomb::m_fReticleScale = 1.0f;
 //
 //
 //
-//
-//
-//
-//
-//
 
 // PC 0x006866A0
 CMGProjectile::CMGProjectile()
@@ -566,15 +561,20 @@ int CMGGroundRocket::Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTea
 {
     if (CMGProjectile::Spawn(pParams, vPosition, nTeam, eElement))
     {
-        m_vStartVelocity.m_fX = 0.0f;
-        m_vStartVelocity.m_fY = g_pMiniGame->m_fScrollSpeed;
-        m_vStartVelocity.m_fZ = 0.0f;
+        SetInitialVelocity(&vPosition);
         m_vStartPosition = vPosition;
         m_fTime = 0.0f;
         m_nPhase = MGGROUNDROCKET_PHASE_DROP;
         return 1;
     }
     return 0;
+}
+
+void CMGGroundRocket::SetInitialVelocity(Vector*)
+{
+    m_vStartVelocity.m_fX = 0.0f;
+    m_vStartVelocity.m_fY = g_pMiniGame->m_fScrollSpeed;
+    m_vStartVelocity.m_fZ = 0.0f;
 }
 
 // PC 0x00687260

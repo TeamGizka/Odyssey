@@ -86,6 +86,7 @@ protected:
     void AllocateSpace(int nRow, int nColumn);
     char** GetCellPointer(int nRow, int nColumn);
     char* FormatDouble(int nOffset, int nFormat);
+    char* ResolveNumberToString(double fValue, int nFormat);
     char* ResolveRK(int nOffset, int nFormat);
     int GetLong(int nOffset, const unsigned char* pBuffer = NULL) const;
     void ParseUnicodeString(char* szOutput, int* pLength, int* pSize, const unsigned char* pData);
