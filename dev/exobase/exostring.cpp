@@ -512,6 +512,21 @@ int CExoString::FindReverse(char cChar) const
     return nFound;
 }
 
+int CExoString::FindNot(char cChar) const
+{
+    if (m_sString != NULL)
+    {
+        for (int i = 0; m_sString[i] != 0; i++)
+        {
+            if (m_sString[i] != cChar)
+            {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 // CExoString::Format
 ///////////////////////////////////////////////////////////////////////////////
