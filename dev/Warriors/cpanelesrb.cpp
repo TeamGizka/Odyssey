@@ -123,10 +123,12 @@ void CPanelESRB::NextPanel()
     case ESRB_PANEL_LTI_BLANK:
         ShowLTI_BLANK();
         break;
+    case ESRB_PANEL_LTIGM:
+        ShowLTIGM();
+        break;
     case ESRB_PANEL_2KG:
         Show2KG();
         break;
-    case ESRB_PANEL_LTIGM:
     case ESRB_PANEL_LTIGM_2:
         ShowLTIGM();
         break;

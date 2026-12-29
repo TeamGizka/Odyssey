@@ -1268,7 +1268,7 @@ void CCombatAreaInfo::AddParticipant(const CObjectId& oidParticipant)
     }
     if (m_bActive && IsHostileInCombatArea(FALSE))
     {
-        m_bExitable = FALSE;
+        SetExitable(FALSE);
         if (!bQueued)
         {
             if (!pCreature || !pCreature->GetIsSelectedHenchman() || g_pAppBase->GetCampaign()->GetHexGridSize() > 0 ||
