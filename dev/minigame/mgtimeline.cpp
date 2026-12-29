@@ -726,6 +726,43 @@ Vector CMGTimeLine::GenerateTopPosition(float fFraction, float fOffset)
     return vPosition;
 }
 
+void CMGTimeLine::GoToTime(float fTime)
+{
+    int nEvent;
+    for (nEvent = 0; nEvent < MG_MAX_TIMELINE_EVENTS; nEvent++)
+    {
+        if (m_aEvents[nEvent].m_bDone && m_aEvents[nEvent].m_sType[0] != '\0')
+        {
+            m_aEvents[nEvent].m_bDone = false;
+        }
+    }
+
+    nEvent = 0;
+    while (nEvent < MG_MAX_TIMELINE_EVENTS && m_aEvents[nEvent].m_fTime < fTime && m_aEvents[nEvent].m_sType[0] != '\0')
+    {
+        m_aEvents[nEvent].m_bDone = true;
+        nEvent++;
+    }
+    m_nCurrentEvent = nEvent;
+    m_fTime = fTime;
+
+    g_pMiniGame->m_pCamera->SetPosition(g_pMiniGame->m_vCameraStart);
+    g_pMiniGame->m_vCameraPosition = g_pMiniGame->m_vCameraStart;
+
+    Vector vCamera = g_pMiniGame->m_pCamera->GetPosition();
+    vCamera.m_fY += g_pMiniGame->m_fScrollSpeed * fTime;
+    g_pMiniGame->m_pCamera->SetPosition(vCamera);
+    g_pMiniGame->m_vCameraPosition = vCamera;
+
+    for (int nPlayer = 0; nPlayer < g_pMiniGame->m_nNumPlayers; nPlayer++)
+    {
+        Vector vShip = g_pMiniGame->m_pPlayerShips[nPlayer].GetPosition();
+        vShip.m_fX = vCamera.m_fX;
+        vShip.m_fY = vCamera.m_fY;
+        g_pMiniGame->m_pPlayerShips[nPlayer].m_pModel->SetPosition(vShip);
+    }
+}
+
 // PC 0x00691D30
 Vector CMGTimeLine::GeneratePosition(int nPosition, float fOffset)
 {
