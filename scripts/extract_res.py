@@ -1,12 +1,13 @@
-"""Extract the cursors and the icon of JadeEmpire.exe into dev/Warriors/res/.
+"""Extract the cursors, the icon and the signature of JadeEmpire.exe into dev/Warriors/res/.
 
-They are compiled by dev/Warriors/Warriors.rc and are not distributed with the source. Run once, with your own copy of
-the game executable (file version 1.0.0.0):
+The cursors and the icon are compiled by dev/Warriors/Warriors.rc. JadeEmpire.cert is the certificate table (the publisher's
+Authenticode signature), which cmake/release puts back behind the linked image. None of them is distributed with the
+source. Run once, with your own copy of the game executable (file version 1.0.0.0):
 
     python scripts/extract_res.py "C:/path/to/JadeEmpire.exe"
 
 Every written file is checked against scripts/extract_res.sha256; a mismatch means the executable is not that
-release (or its resources were modified), and the build would not reproduce the original.
+release (or was modified), and the build would not reproduce the original.
 """
 import hashlib
 import os
@@ -15,6 +16,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(ROOT, 'dev', 'Warriors', 'res')
+SIGNATURE = 'JadeEmpire.cert'
 MANIFEST = os.path.join(ROOT, 'scripts', 'extract_res.sha256')
 
 RT_CURSOR, RT_ICON, RT_GROUP_CURSOR, RT_GROUP_ICON = 1, 3, 12, 14
@@ -33,6 +35,7 @@ class Image:
         if struct.unpack_from('<H', blob, optional)[0] != 0x10B:
             raise ValueError('not a 32-bit Windows executable')
         self.resource_rva = struct.unpack_from('<I', blob, optional + 96 + 2 * 8)[0]
+        self.certificates = struct.unpack_from('<II', blob, optional + 96 + 4 * 8)  # file offset and size
         if not self.resource_rva:
             raise ValueError('the executable has no resources')
         self.sections = []
@@ -47,6 +50,13 @@ class Image:
                 offset = rawptr + rva - start
                 return self.blob[offset:offset + size]
         raise ValueError('address 0x%x outside the image' % rva)
+
+    def signature(self):
+        """the certificate table, as it stands at the end of the file"""
+        offset, size = self.certificates
+        if not size or offset + size != len(self.blob):
+            raise ValueError('the executable is not signed')
+        return self.blob[offset:]
 
     def resources(self):
         """{type: {(id, lang): data}}"""
@@ -101,9 +111,11 @@ def main():
         sys.exit('usage: python scripts/extract_res.py <path to JadeEmpire.exe>')
     try:
         with open(sys.argv[1], 'rb') as handle:
-            files = build_files(Image(handle.read()))
+            image = Image(handle.read())
+        files = build_files(image)
+        files[SIGNATURE] = image.signature()
     except (OSError, ValueError, KeyError, struct.error) as error:
-        sys.exit('cannot read resources from %s: %s' % (sys.argv[1], error))
+        sys.exit('cannot read %s: %s' % (sys.argv[1], error))
     expected = {}
     with open(MANIFEST, encoding='utf-8') as handle:
         for line in handle:
@@ -112,11 +124,11 @@ def main():
                 expected[name] = digest
     missing = sorted(set(expected) - set(files))
     if missing:
-        sys.exit('the executable lacks %d expected resources (first: %s); is it JadeEmpire.exe?'
+        sys.exit('the executable lacks %d expected items (first: %s); is it JadeEmpire.exe?'
                  % (len(missing), missing[0]))
     wrong = [name for name in expected if hashlib.sha256(files[name]).hexdigest() != expected[name]]
     if wrong:
-        sys.exit('%d resources differ from the expected release (first: %s); nothing written' % (len(wrong), wrong[0]))
+        sys.exit('%d items differ from the expected release (first: %s); nothing written' % (len(wrong), wrong[0]))
     os.makedirs(OUT_DIR, exist_ok=True)
     for name in sorted(expected):
         with open(os.path.join(OUT_DIR, name), 'wb') as handle:

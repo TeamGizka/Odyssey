@@ -1,6 +1,7 @@
 # JadeEmpire_release: writes release/JadeEmpire.exe from the linked JadeEmpire.exe: the texts and fields that record where and
 # when the original was built. They are environment, not code, and are written after the link: the build folder in __FILE__,
-# __DATE__ and __TIME__ (release_strings.py), the link time stamps, the checksum and the PDB record (release_header.py).
+# __DATE__ and __TIME__ (release_strings.py), the link time stamps, the checksum, the PDB record and the publisher's signature
+# (release_header.py). The signature comes from your own copy of the shipped executable (scripts/extract_res.py).
 #
 # Each is written in place, so the build has to run in a folder of the original's length: the path of dev/ has
 # 24 characters, for example G:/Odyssey/wt/jade_p/dev, with the build directory of the preset. In another folder the target
@@ -22,7 +23,13 @@ endif()
 set_target_properties(JadeEmpire PROPERTIES PDB_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/release/pdb")
 
 set(JADE_RELEASE_EXE "${CMAKE_BINARY_DIR}/release/JadeEmpire.exe")
+set(JADE_RELEASE_SIGNATURE "${CMAKE_SOURCE_DIR}/dev/Warriors/res/JadeEmpire.cert")
 set(JADE_RELEASE_STAGE "${CMAKE_BINARY_DIR}/release/JadeEmpire.strings.exe")
+# A file that is not there yet is no dependency: release_header.py then stops and says how to extract it.
+set(signature_dependency "")
+if(EXISTS "${JADE_RELEASE_SIGNATURE}")
+  set(signature_dependency "${JADE_RELEASE_SIGNATURE}")
+endif()
 add_custom_command(OUTPUT "${JADE_RELEASE_EXE}"
   COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_BINARY_DIR}/release"
   COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_SOURCE_DIR}/cmake/release/release_strings.py"
@@ -32,9 +39,10 @@ add_custom_command(OUTPUT "${JADE_RELEASE_EXE}"
   COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_SOURCE_DIR}/cmake/release/release_header.py"
           --time-date-stamp ${JADE_RELEASE_TIME_DATE_STAMP} --checksum ${JADE_RELEASE_CHECKSUM}
           --pdb-guid ${JADE_RELEASE_PDB_GUID} --pdb-age ${JADE_RELEASE_PDB_AGE} --pdb-path "${JADE_RELEASE_PDB}"
+          --signature "${JADE_RELEASE_SIGNATURE}"
           "${JADE_RELEASE_STAGE}" "${JADE_RELEASE_EXE}"
   COMMAND "${CMAKE_COMMAND}" -E remove "${JADE_RELEASE_STAGE}"
-  DEPENDS JadeEmpire "${CMAKE_SOURCE_DIR}/cmake/release/release_strings.py"
+  DEPENDS JadeEmpire ${signature_dependency} "${CMAKE_SOURCE_DIR}/cmake/release/release_strings.py"
           "${CMAKE_SOURCE_DIR}/cmake/release/release_header.py"
   COMMENT "Writing release/JadeEmpire.exe"
   VERBATIM)

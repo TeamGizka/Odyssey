@@ -19,7 +19,7 @@ dev/              the game
   CommonInclude/    headers the projects share
 3rdparty/         where the DirectX, DbgHelp, Bink and Vorbis SDKs go (not distributed, see below)
 cmake/            toolchain file, platform settings and build helpers
-scripts/          extract_res.py: copies the icon and cursors out of your JadeEmpire.exe; keeperfill/: generated filler units
+scripts/          extract_res.py: copies the icon, cursors and signature out of your JadeEmpire.exe; keeperfill/: generated filler units
 ```
 
 The folders and file names are those the executable records for its sources (`..\commoninclude`,
@@ -35,15 +35,15 @@ The folders and file names are those the executable records for its sources (`..
   `3rdparty/` as listed in each `MANIFEST.txt` (see `3rdparty/README.md`). To use an SDK from another place, set
   `DXSDK_DIR` to the DirectX SDK directory (the one that holds `Include` and `Lib`), `BINKSDK_DIR` to the directory
   of `binkw32.lib` or `VORBIS_DIR` to that of `vorbisfile.lib`.
-- Python 3 (used by small build steps) and your own copy of `JadeEmpire.exe` (file version 1.0.0.0), for its icon and
-  cursors, extracted once:
+- Python 3 (used by small build steps) and your own copy of `JadeEmpire.exe` (file version 1.0.0.0), for its icon,
+  its cursors and its signature, extracted once:
 
   ```
   python scripts/extract_res.py "C:\path\to\JadeEmpire.exe"
   ```
 
-  This writes `dev/Warriors/res/`, which `dev/Warriors/Warriors.rc` compiles, and checks each file against
-  `scripts/extract_res.sha256`. These files are not part of the repository.
+  This writes `dev/Warriors/res/` and checks each file against `scripts/extract_res.sha256`. `dev/Warriors/Warriors.rc`
+  compiles the icon and the cursors. These files are not part of the repository.
 
 ## Build
 
@@ -71,7 +71,8 @@ added, removed or resized needs a new solve. While `levers.json` lists no units 
 original recorded about its build and no source can produce: the build folder in the `__FILE__` texts, compile date and
 time, link time stamps, checksum and PDB record (`cmake/release`). They are written in place, so the path of `dev/` must be
 as long as the original one, 24 characters (`G:/Odyssey/wt/jade_p/dev`, for example); elsewhere this step is left out. The
-Authenticode signature of the shipped file is not reproduced.
+publisher's Authenticode signature cannot be made anew: the step appends the one extracted from your own copy, so it needs
+`dev/Warriors/res/JadeEmpire.cert`.
 
 ## Source comments
 
