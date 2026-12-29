@@ -64,9 +64,7 @@ public:
     void ProcessNonLocalBin(List<CAurTriangleBin*>& lstBins);
     void ProcessLocalLight(PartLight*, List<Plane>&);
     void SetRooms(List<CAurRoom*>&);
-private:
     static List<CAurRoom*> cm_lstRoomsEmpty;
-public:
     Scene* m_pScene;
     SceneNode* m_pLocalNode;
     List<CAurRoom*>* m_plstRooms;

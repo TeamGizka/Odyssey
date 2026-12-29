@@ -12334,8 +12334,8 @@ int CVirtualMachineCommands::ExecuteCommandGetItemCount(int nCommandId, int nPar
 int CVirtualMachineCommands::ExecuteCommandGetItem(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    static unsigned int oidGameObject = OBJECT_INVALID;
     static int nItemIndex = 0;
+    static unsigned int oidGameObject = 0;
     int nItemId = 0;
     if (nCommandId == COMMAND_GET_FIRST_ITEM_IN_INVENTORY)
     {
