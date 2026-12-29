@@ -7,6 +7,7 @@
 #include "aurora.h"
 #include "aurinternal.h"
 #include "aurmodel.h"
+#include "aurgrass.h"
 #include "aurrenderdx.h"
 #include "aurtexman.h"
 class CAurTexture;
@@ -155,6 +156,40 @@ void AurSetDepthOfFieldFuzzyness(int nFuzzyness)
 {
     D3DRender::SetDepthOfFieldFuzzyness(nFuzzyness);
 }
+void CAurRenderOptions::SetGrassNearClip(float fGrassNearClip)
+{
+    CAurTriangleBin::m_fNearRadiusSquared = fGrassNearClip * fGrassNearClip;
+}
+float CAurRenderOptions::GetGrassNearClip()
+{
+    return sqrtf(CAurTriangleBin::m_fNearRadiusSquared);
+}
+void CAurRenderOptions::SetGrassFarClip(float fGrassFarClip)
+{
+    CAurTriangleBin::m_fFarRadiusSquared = fGrassFarClip * fGrassFarClip;
+}
+float CAurRenderOptions::GetGrassFarClip()
+{
+    return sqrtf(CAurTriangleBin::m_fFarRadiusSquared);
+}
+void CAurRenderOptions::SetBrightenDefault(float fBrightenDefault)
+{
+    unsigned char rgCurve[256];
+    for (int i = 0; i < 256; i++)
+    {
+        rgCurve[i] = i;
+    }
+    D3DRender::SetBrightenCurves(rgCurve, rgCurve, rgCurve, fBrightenDefault);
+}
+void CAurRenderOptions::SetBrightenCurves(const unsigned char* pRed, const unsigned char* pGreen, const unsigned char* pBlue, float fBrighten)
+{
+    D3DRender::SetBrightenCurves(pRed, pGreen, pBlue, fBrighten);
+}
+void CAurRenderOptions::GetBrightenCurves(unsigned char* pRed, unsigned char* pGreen, unsigned char* pBlue)
+{
+    D3DRender::GetBrightenCurves(pRed, pGreen, pBlue);
+}
+
 // PC 0x005D4BF0
 void CAurRenderOptions::SetAccumulationRatio(float fRatio)
 {
