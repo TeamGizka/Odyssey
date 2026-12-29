@@ -293,9 +293,9 @@ ImmRenderVT2 D3DRender::m_irVT2;
 ImmRenderVT3 D3DRender::m_irVT3;
 ImmRenderVT4 D3DRender::m_irVT4;
 List<D3DVIEWPORT9> D3DRender::cm_listViewPortStack;
-List<unsigned int> D3DRender::cm_listSquaresToRender;
+List<unsigned long> D3DRender::cm_listSquaresToRender;
 List<AuroraShaderObject*> D3DRender::cm_listShaderObjects;
-List<unsigned int> D3DRender::cm_D3DAttribStack;
+List<unsigned long> D3DRender::cm_D3DAttribStack;
 List<IDirect3DBaseTexture9*> D3DRender::cm_listTextureList;
 List<TextureInfo*> D3DRender::cm_listTextureInfo;
 const int D3DRender::EXT_BGRA_BIT = 1 << 0;
@@ -2799,6 +2799,8 @@ void D3DRender::DrawSphere(float fRadius, const Vector& vCenter, const Vector& v
     Dx9State::SetRenderState(D3DRS_CULLMODE, nOldCullMode);
 }
 
+VertexProgramManager D3DRender::cm_VertexProgramManager;
+
 // PC 0x005C7E70
 unsigned long D3DRender::RequestPool(Aurora::AuroraBufferRequestType nType, unsigned long nSize, int nUsage, int nFlags, unsigned long* pnPool)
 {
@@ -2939,8 +2941,6 @@ void D3DRender::RenderObjectsVTC(Aurora::AuroraPrimitiveTypes nType, unsigned lo
         cm_lpd3dDevice->DrawPrimitive(primTypeTranslationTable[nType], 0, nPrimitives);
 }
 
-//
-//
 //
 //
 //
@@ -13197,7 +13197,7 @@ void D3DRender::EnableSpeedBlur()
 }
 
 static Vector distortionadd(0.0f, 0.0f, 0.0f);
-VertexProgramManager D3DRender::cm_VertexProgramManager;
+//
 
 // PC 0x005CE480
 void D3DRender::FrameBufferModifications(unsigned long nFlags)

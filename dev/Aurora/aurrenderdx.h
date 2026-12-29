@@ -315,6 +315,8 @@ public:
 
 class D3DRender
 {
+    friend class AurDirectX::LocalDXBox;
+    friend class AurDirectX::LocalDXSphere;
     friend class AurDirectX::RequestPoolManager;
     friend class CAurFont;
     friend class CAurGUIBitfieldInternal;
@@ -477,17 +479,10 @@ public:
     static int cm_bProgramLoaded;
     static VertexProgramManager cm_VertexProgramManager;
     static ImmRender* m_pImmRender;
-    static ImmRenderVT m_irVT;
-    static ImmRenderVTC m_irVTC;
-    static ImmRenderVT2 m_irVT2;
-    static ImmRenderVT3 m_irVT3;
-    static ImmRenderVT4 m_irVT4;
     static IDirect3DVertexBuffer9* lpVbSkin;
     static IDirect3DVertexBuffer9* lpVbVTC;
     static IDirect3DVertexBuffer9* lpVbVT;
-    static List<IDirect3DVertexBuffer9*> cm_listVertexBuffers;
     static D3DMULTISAMPLE_TYPE cm_nMultiSampleType;
-    static List<AuroraShaderObject*> cm_listShaderObjects;
     static bool cm_bPixelFlareThreshholdDirty;
     static IDirect3DTexture9* cm_PFRedTextureF;
     static IDirect3DTexture9* cm_PFGreenTextureF;
@@ -760,6 +755,9 @@ public:
     static unsigned long cm_dwCurrentTransformState;
 private:
     static D3DVIEWPORT9 cm_D3DViewPort;
+    static List<D3DVIEWPORT9> cm_listViewPortStack;
+    static List<unsigned long> cm_listSquaresToRender;
+    static List<unsigned long> cm_D3DAttribStack;
 public:
     static int cm_nLastUsedVertexBuffer;
 private:
@@ -769,16 +767,23 @@ public:
     static ID3DXMatrixStack* cm_pWorldStack;
 private:
     static ID3DXMatrixStack* cm_pTextureStack;
+    static ImmRenderVT m_irVT;
+    static ImmRenderVTC m_irVTC;
+    static ImmRenderVT2 m_irVT2;
+    static ImmRenderVT3 m_irVT3;
+    static ImmRenderVT4 m_irVT4;
+    static List<IDirect3DVertexBuffer9*> cm_listVertexBuffers;
+    static List<AuroraShaderObject*> cm_listShaderObjects;
 public:
     static void SetTransform(Aurora::AuroraTransStates nState);
     static void SwapBuffers(HDC hDC);
-    static List<IDirect3DBaseTexture9*> cm_listTextureList;
-    static List<TextureInfo*> cm_listTextureInfo;
     static IDirect3DBaseTexture9* cm_pCurrentProcessingTexture;
     static TextureInfo* cm_pCurrentProcessingTextureInfo;
     static unsigned int cm_nCurrentProcessingTextureIndex;
 private:
     static unsigned int cm_nD3DCurrentTID[4];
+    static List<IDirect3DBaseTexture9*> cm_listTextureList;
+    static List<TextureInfo*> cm_listTextureInfo;
 public:
     static void BindTexture(Aurora::AuroraEnableEnums nTarget, unsigned int nTexture);
     static void DeleteTextures(unsigned int nCount, const unsigned int* pTextures);
@@ -795,9 +800,6 @@ public:
     static void SetPixelShaderAmbientColor(Vector& vColor, float fAlpha);
     static void InitializeTextureInfo(TextureInfo* pInfo, const CAurTexture* pTexture, bool bClamp,
                                       Aurora::AuroraTexParamTargets nTarget);
-    static List<D3DVIEWPORT9> cm_listViewPortStack;
-    static List<unsigned int> cm_listSquaresToRender;
-    static List<unsigned int> cm_D3DAttribStack;
     static float cm_fViewPortXShift;
     static float cm_fViewPortYShift;
     static void OnViewportChanged();
