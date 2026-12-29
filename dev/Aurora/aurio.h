@@ -36,6 +36,7 @@ public:
         Clear();
     }
     ModelParsingFlags(const ModelParsingFlags& other);
+    ModelParsingFlags& operator=(const ModelParsingFlags& other);
     // PC 0x005B9780
     ~ModelParsingFlags()
     {

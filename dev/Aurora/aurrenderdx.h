@@ -374,6 +374,7 @@ public:
                                      Aurora::AuroraTexParamModes nMode, int nValue);
     static void SetVertexBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool, int nCount);
     static void SetNormalBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool, int nCount);
+    static void SetColorBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool, int nCount);
     static void SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool, int nCount);
     static void SetMipMapLODBias(int nStage, float fBias);
     static void SetCurrentStageTID(unsigned int nStage, unsigned int nTID);

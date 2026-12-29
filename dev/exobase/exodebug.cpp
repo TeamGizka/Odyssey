@@ -38,6 +38,11 @@ CExoDebug::CExoDebug()
     m_bFilesOpen = FALSE;
 }
 
+CExoDebug::~CExoDebug()
+{
+    CloseLogFiles();
+}
+
 // PC 0x006531F0
 void CExoDebug::Assert(int nLine, char* sFile, const char* sMessage)
 {

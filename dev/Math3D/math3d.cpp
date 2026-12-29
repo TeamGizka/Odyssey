@@ -516,6 +516,14 @@ Quaternion operator*(const Quaternion& quaternion, float fScale)
     return Quaternion(quaternion.m_fW * fScale, quaternion.m_fX * fScale,
                       quaternion.m_fY * fScale, quaternion.m_fZ * fScale);
 }
+
+void Quaternion::operator*=(float fScale)
+{
+    m_fX *= fScale;
+    m_fY *= fScale;
+    m_fZ *= fScale;
+    m_fW *= fScale;
+}
 // PC 0x005C10D0
 Quaternion normalize(Quaternion quaternion)
 {
@@ -1164,6 +1172,18 @@ float* Homogenize(const Vector& vector, const float& fW)
     a[3] = fW;
     return a;
 }
+bool Interpolate(const bool& bFirst, const bool& bSecond, float fPosition)
+{
+    return bSecond;
+}
+
+int Interpolate(const int& nFirst, const int& nSecond, float fPosition)
+{
+    int nResult;
+    roundToInt(nResult, nFirst * (1.0f - fPosition) + nSecond * fPosition);
+    return nResult;
+}
+
 // PC 0x005C2A90
 Quaternion InterpolateBezier(const Quaternion& qStart, const Quaternion& qEnd,
                              const Quaternion& qControl1,

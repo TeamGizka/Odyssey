@@ -13650,6 +13650,12 @@ void D3DRender::SetNormalBuffer(unsigned int nStride, unsigned int nOffset, unsi
     Dx9State::SetStreamSource(1, GetPool(nPool), 0, nStride);
 }
 
+void D3DRender::SetColorBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool, int nCount)
+{
+    RestoreVertexBuffer(nPool);
+    Dx9State::SetStreamSource(2, GetPool(nPool), 0, nStride);
+}
+
 // PC 0x005C9F20
 void D3DRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool, int nCount)
 {
@@ -13657,12 +13663,6 @@ void D3DRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, un
     Dx9State::SetStreamSource(cm_uiCurrentStage + 3, GetPool(nPool), 0, nStride);
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //

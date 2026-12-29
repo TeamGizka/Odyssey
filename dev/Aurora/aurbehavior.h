@@ -23,6 +23,7 @@ public:
         TYPE_ATTACH_ROTATE = 1003,
         TYPE_NAVIGATE = 1004,
         TYPE_CAMERA_FOLLOW = 1005,
+        TYPE_CAMERA_LOOSE_FOLLOW = 1006,
         TYPE_CAMERA_ON_A_STICK = 1007,
         TYPE_ATTACH_NO_ORIENTATION = 1008
     };
@@ -190,6 +191,50 @@ public:
     float m_fHeight;
     int m_bOrientWithTarget;
     Vector m_vDir;
+};
+
+class CAurBehaviorCameraLooseFollow : public CAurBehavior
+{
+public:
+    CAurBehaviorCameraLooseFollow(CAurObject* pCamera, CAurObject* pTarget);
+    virtual ~CAurBehaviorCameraLooseFollow();
+
+    virtual int Control(float fTimeStep);
+    virtual void Message(char* sMessage);
+    virtual int GetType()
+    {
+        return TYPE_CAMERA_LOOSE_FOLLOW;
+    }
+
+    void CenterOnTarget();
+
+    SafePointer<CAurObject> m_pTarget;
+    CAurCamera* m_pCamera;
+    Vector m_vPosition;
+    Vector m_vTargetPosition;
+    Vector m_vOffset;
+    float m_fDistance;
+    float m_fSpeed;
+    float m_fSpring;
+    float m_fYaw;
+    float m_fTurn;
+    float m_fPitch;
+    float m_fTilt;
+    float m_fClampYaw;
+    float m_fMinYaw;
+    float m_fMaxYaw;
+    float m_fClampPitch;
+    float m_fMinPitch;
+    float m_fMaxPitch;
+    float m_fClampDistance;
+    float m_fMinDistance;
+    float m_fMaxDistance;
+    float m_fViewBorder;
+    float m_fReserved168;                   // 4.0, not named yet
+    float m_fReserved172;                   // 1.0, not named yet
+    BOOL m_bCenterOnTarget;
+    BOOL m_bCentering;
+    BOOL m_bTargetChanged;
 };
 
 class CAurBehaviorCameraFollow : public CAurBehavior

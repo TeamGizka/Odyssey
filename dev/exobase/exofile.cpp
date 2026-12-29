@@ -101,11 +101,6 @@ public:
 //
 //
 //
-//
-//
-//
-//
-//
 
 // Debug output of the file layer; empty in the release build.
 static void ExoFilePrint(const char* szFormat, ...)
@@ -117,6 +112,11 @@ CExoAliasList::CExoAliasList()
 {
     m_pAliases = NULL;
     m_sDefaultPath = "";
+}
+
+CExoAliasList::~CExoAliasList()
+{
+    Clear();
 }
 
 class CExoAlias

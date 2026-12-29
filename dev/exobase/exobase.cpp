@@ -110,32 +110,6 @@ public:
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0065DB00
 CExoBase::CExoBase(CTlkTable* pTlkTable)
@@ -360,6 +334,32 @@ void CExoBase::CreateResourceExtensionTable()
     m_psResTypeNames[nIndex++] = "ttc";
     m_pResourceTypes[nIndex] = 65535;
     m_psResTypeNames[nIndex] = "";
+}
+
+CExoBase::~CExoBase()
+{
+    if (m_pExoIni != NULL)
+    {
+        delete m_pExoIni;
+        m_pExoIni = NULL;
+    }
+    if (m_pExoAliasList != NULL)
+    {
+        delete m_pExoAliasList;
+        m_pExoAliasList = NULL;
+    }
+    if (m_pExoTimers != NULL)
+    {
+        delete m_pExoTimers;
+        m_pExoTimers = NULL;
+    }
+    if (m_pExoDebug != NULL)
+    {
+        delete m_pExoDebug;
+        m_pExoDebug = NULL;
+    }
+    delete[] m_pResourceTypes;
+    delete[] m_psResTypeNames;
 }
 
 // PC 0x0065DC00

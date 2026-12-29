@@ -4,6 +4,7 @@
 #include <windows.h>
 
 #include "aurbehavior.h"
+#include "aurcamera.h"
 #include "aurmodel.h"
 #include "aurscene.h"
 #include "../Math3D/math3d.h"
@@ -16,6 +17,7 @@ int Parse(char* sText, Vector& vValue);
 
 
 #define AUR_ATTACH_CALLBACK_DELAY 10.0f
+#define AUR_LOOSE_FOLLOW_TURN 30.0f          // degrees each second, back to the target
 #define GOB_OBJECT_FLAG_IN_VIEW_VOLUME 0x80000
 
 // PC 0x005DDF00
@@ -600,6 +602,158 @@ int CAurBehaviorCameraOnAStick::Control(float fTimeStep)
         m_pObject->SetPosition(vPosition);
     }
     return 1;
+}
+
+CAurBehaviorCameraLooseFollow::CAurBehaviorCameraLooseFollow(CAurObject* pCamera, CAurObject* pTarget)
+    : CAurBehavior(pCamera)
+{
+    AddDependency(pTarget);
+    m_pTarget = pTarget;
+    m_pCamera = (CAurCamera*)pCamera;
+    m_vPosition = pTarget->GetPosition();
+    m_fSpring = 750.0f;
+    m_fDistance = 8.0f;
+    m_fYaw = 0.0f;
+    m_fPitch = 70.0f;
+    m_vOffset = Vector(0.0f, 0.0f, 1.0f);
+    m_fTurn = 0.0f;
+    m_fTilt = 0.0f;
+    m_fSpeed = 0.0f;
+    m_fMinYaw = 0.0f;
+    m_fMaxYaw = 360.0f;
+    m_fClampYaw = 0.0f;
+    m_fMinPitch = 45.0f;
+    m_fMaxPitch = 70.0f;
+    m_fClampPitch = 1.0f;
+    m_fMinDistance = 6.0f;
+    m_fMaxDistance = 9.0f;
+    m_fClampDistance = 1.0f;
+    m_fViewBorder = 1.5f;
+    m_fReserved168 = 4.0f;
+    m_fReserved172 = 1.0f;
+    m_bTargetChanged = FALSE;
+    m_bCenterOnTarget = TRUE;
+    m_bCentering = FALSE;
+}
+
+CAurBehaviorCameraLooseFollow::~CAurBehaviorCameraLooseFollow()
+{
+}
+
+void CAurBehaviorCameraLooseFollow::Message(char* sMessage)
+{
+}
+
+int CAurBehaviorCameraLooseFollow::Control(float fTimeStep)
+{
+    if (currentscene)
+    {
+        currentscene->IsAnimating();
+    }
+    Quaternion qOrientation;
+    if (CAurBehavior::Control(fTimeStep))
+    {
+        if (m_pTarget == NULL)
+        {
+            m_pObject->SetBehavior(NULL, TRUE);
+            return 1;
+        }
+        if (m_pCamera == NULL)
+        {
+            AurPostString("There is no Spoon!", 0, 7, 15.0f);
+        }
+        else if (m_pCamera->ViewVolumeSet() && !m_bCenterOnTarget && !m_bCentering)
+        {
+            Vector vTarget = m_pTarget->GetPosition();
+            Vector vCamera = m_pObject->GetPosition();
+            Vector vDirection = -m_pObject->GetOrientation().zdir();
+            vTarget.m_fZ = 0.0f;
+            vCamera.m_fZ = 0.0f;
+            vDirection.m_fZ = 0.0f;
+            vDirection.Normalize();
+            Vector vToTarget = vTarget - vCamera;
+            vToTarget.Normalize();
+            float fDot = vToTarget * vDirection;
+            float fSide = cross(vDirection, vToTarget).m_fZ;
+            float fDistance = (vTarget - vCamera) * vDirection;
+            char szText[256];
+            sprintf(szText, " %f  %f ", fDot, acos(fDot) * 180.0 / 3.14159265);
+            float fAngle = (float)acos(fDot) * 180.0f / 3.14159265f;
+            AurPostString(szText, 0, 8, 15.0f);
+            if (fDistance > m_fMaxDistance || fDistance < m_fMinDistance)
+            {
+                if (fDistance > m_fMaxDistance)
+                {
+                    m_pObject->SetPosition(m_pObject->GetPosition() + vDirection * (fDistance - m_fMaxDistance));
+                }
+                else
+                {
+                    m_pObject->SetPosition(m_pObject->GetPosition() - vDirection * (m_fMinDistance - fDistance));
+                }
+                m_fTurn = fSide < 0.0f ? -fAngle : fAngle;
+            }
+            Plane cRight = m_pCamera->GetViewVolume(3);
+            if (cRight.m_vNormal * m_pTarget->GetPosition() + cRight.m_fDistance + m_fViewBorder > 0.0f)
+            {
+                m_fTurn = -AUR_LOOSE_FOLLOW_TURN;
+                AurPostString("Outside right plane!!", 0, 7, 0.2f);
+            }
+            Plane cLeft = m_pCamera->GetViewVolume(2);
+            if (cLeft.m_vNormal * m_pTarget->GetPosition() + cLeft.m_fDistance + m_fViewBorder > 0.0f)
+            {
+                m_fTurn = AUR_LOOSE_FOLLOW_TURN;
+                AurPostString("Outside left plane!!", 0, 7, 0.2f);
+            }
+        }
+        else
+        {
+            AurPostString("View volume not set! Camera can't track", 0, 7, 1.0f);
+        }
+        m_fYaw += fTimeStep * m_fTurn;
+        m_fTurn = 0.0f;
+        if (m_fClampYaw != 0.0f)
+        {
+            m_fYaw = max(m_fMinYaw, min(m_fYaw, m_fMaxYaw));
+        }
+        m_fDistance *= (float)pow(2.0f, fTimeStep * m_fSpeed * -0.5f);
+        m_fSpeed = 0.0f;
+        if (m_fClampDistance != 0.0f)
+        {
+            m_fDistance = max(m_fMinDistance, min(m_fDistance, m_fMaxDistance));
+        }
+        float fAmount = 1.0f - (float)pow(0.5f, fTimeStep * m_fSpring);
+        qOrientation = YawPitchRoll(m_fYaw, m_fPitch, 0.0f);
+        m_pObject->SetOrientation(normalize(slerp(m_pObject->GetOrientation(), qOrientation, fAmount)));
+        if (m_bTargetChanged)
+        {
+            m_bTargetChanged = FALSE;
+            m_bCentering = TRUE;
+        }
+        if (m_bCenterOnTarget)
+        {
+            m_vTargetPosition = m_pTarget->GetPosition() + m_vOffset;
+            m_bCenterOnTarget = FALSE;
+            m_bCentering = TRUE;
+        }
+        if (m_bCentering)
+        {
+            Vector vPosition = (1.0f - fAmount) * m_vPosition + fAmount * m_vTargetPosition;
+            m_pObject->SetPosition(vPosition + m_pObject->GetOrientation().zdir() * m_fDistance);
+            m_vPosition = vPosition;
+            Vector vFinal = m_vTargetPosition + m_pObject->GetOrientation().zdir() * m_fDistance;
+            if (equal(vFinal, m_pObject->GetPosition()))
+            {
+                m_bCentering = FALSE;
+                m_fSpring = 5.0f;
+            }
+        }
+    }
+    return 1;
+}
+
+void CAurBehaviorCameraLooseFollow::CenterOnTarget()
+{
+    m_bCenterOnTarget = TRUE;
 }
 
 // PC 0x005DEE50

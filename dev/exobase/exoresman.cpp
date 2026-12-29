@@ -795,6 +795,11 @@ int CResRef::operator==(char* pString) const
     return 1;
 }
 
+int CResRef::operator!()
+{
+    return m_resRef[0] == 0;
+}
+
 // PC 0x00655020
 CResRef CResRef::operator=(const CResRef& other)
 {
@@ -821,11 +826,6 @@ CResRef CResRef::operator=(unsigned char* pResRef)
     return *this;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1297,6 +1297,10 @@ CExoResMan::CExoResMan()
     m_sResourceImagePath = "HD0:\\Data\\";
 }
 
+CExoResMan::~CExoResMan()
+{
+}
+
 // PC 0x006579E0
 BOOL CExoResMan::AddEncapsulatedResourceFile(const CExoString& sFileName,
                                              unsigned long nId)
@@ -1412,10 +1416,6 @@ BOOL CExoResMan::UpdateFixedKeyTableFile(const CExoString& sFileName)
     return UpdateKeyTable(sFileName, TABLE_KEY);
 }
 
-//
-//
-//
-//
 //
 //
 //

@@ -152,6 +152,30 @@ public:
     float m_fAngle;
 };
 
+class HeatDistortTextureController : public TextureController
+{
+public:
+    HeatDistortTextureController(CAurTexture* pTexture)
+        : TextureController(pTexture)
+    {
+        m_pHeatImage = NULL;
+        m_fAngle = 0.0f;
+    }
+    virtual ~HeatDistortTextureController()
+    {
+        delete[] m_pHeatImage;
+    }
+    virtual void Control();
+    virtual void Init();
+    virtual bool IsLinear()
+    {
+        return 1;
+    }
+
+    unsigned char* m_pHeatImage;
+    float m_fAngle;
+};
+
 class WaterTextureController : public TextureController
 {
 public:

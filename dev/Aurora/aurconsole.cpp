@@ -59,6 +59,15 @@ static OpenResource* GetOpenResource(char* sName, char* sExtension, int* pnSize,
     Resources.Add(pOpenResource);
     return pOpenResource;
 }
+
+OpenResource::~OpenResource()
+{
+    if (m_pBuffer != NULL)
+    {
+        delete m_pBuffer;
+        m_pBuffer = NULL;
+    }
+}
 // PC 0x00613CD0
 void* AurResGet(char* sName, char* sExtension, int* pnSize, bool bRaw)
 {
@@ -159,14 +168,13 @@ void AurResFree(void* pResource, int nSize)
             }
         }
 
-        if (pOpenResource->m_pBuffer != NULL)
-        {
-            delete pOpenResource->m_pBuffer;
-            pOpenResource->m_pBuffer = NULL;
-        }
-
         delete pOpenResource;
     }
+}
+
+void AurResFree()
+{
+    AurResFree(Resources.m_pList[Resources.GetSize() - 1], 0);
 }
 
 // PC 0x006139D0
@@ -424,4 +432,3 @@ char* testlogbase2(char* sArguments)
     safesprintf(returnbuf, sizeof(returnbuf), "%i\n", FloorLogBase2(atoi(GetToken(&sArguments))));
     return returnbuf;
 }
-//

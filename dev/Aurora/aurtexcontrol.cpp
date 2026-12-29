@@ -1425,3 +1425,59 @@ void RingDistortTextureController::Control()
             m_fAngle -= TWO_PI;
     }
 }
+
+void HeatDistortTextureController::Init()
+{
+    int nWidth = m_pTexture->GetWidth();
+    int nHeight = m_pTexture->GetHeight();
+    int nBPP = m_pTexture->GetBPP();
+
+    m_fAngle = 0.0f;
+    m_pHeatImage = new unsigned char[nWidth * nHeight * nBPP];
+}
+
+void HeatDistortTextureController::Control()
+{
+    if (m_nLastUpdate != texcurrentframe)
+    {
+        m_nLastUpdate = texcurrentframe;
+        if (m_pHeatImage != NULL)
+        {
+            int nWidth = m_pTexture->GetWidth();
+            int nHeight = m_pTexture->GetHeight();
+            int nPixel = 0;
+            float fScale = TWO_PI / nHeight;
+            float fPhase1 = m_fAngle * 2.67f;
+            float fPhase2 = m_fAngle * 1.98f;
+            float fPhase3 = m_fAngle * 0.9f;
+            int i;
+            int j;
+
+            for (i = 0; i < nHeight; i++)
+            {
+                for (j = 0; j < nWidth; j++)
+                {
+                    float fY = ((float)i + 1.0f) * fScale;
+                    float fWave1 = sineLUT(fY * 2.0f + fPhase1) * 0.021f;
+                    float fWave2 = sineLUT(fY * 3.2f + fPhase2) * 0.0096f;
+                    float fRed = fWave1 + fWave2 + 0.5f;
+                    float fGreen = sineLUT(fY * 1.3f + fPhase3) * 0.05f + 0.5f;
+                    int nRed;
+                    int nGreen;
+
+                    fRed = max(0.0f, min(255.0f, fRed * 255.0f));
+                    fGreen = max(0.0f, min(255.0f, fGreen * 255.0f));
+                    roundToInt(nRed, fRed);
+                    roundToInt(nGreen, fGreen);
+                    m_pHeatImage[nPixel] = 255;
+                    m_pHeatImage[nPixel + 1] = (unsigned char)nGreen;
+                    m_pHeatImage[nPixel + 2] = (unsigned char)nRed;
+                    m_pHeatImage[nPixel + 3] = 255;
+                    nPixel += 4;
+                }
+            }
+            m_pTexture->glImage(true, m_pHeatImage);
+            m_fAngle += DeltaT;
+        }
+    }
+}

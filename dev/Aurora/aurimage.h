@@ -57,7 +57,9 @@ void ImageGammaCorrect(int nWidth, int nHeight, int nBPP, unsigned char* pImage,
 int ImageReadTGAHeader(FILE* pFile, int* pnWidth, int* pnHeight, int* pnBPP);
 unsigned char* ImageReadTGAImage(FILE* pFile, int nWidth, int nHeight, int nBPP);
 unsigned char* ImageReadTGA(char* sFileName, int* pnWidth, int* pnHeight, int* pnBPP);
+unsigned char* ImageReadTGA(FILE* pFile, int* pnWidth, int* pnHeight, int* pnBPP);
 unsigned char* ImageRead(char* sFileName, int* pnWidth, int* pnHeight, int* pnBPP);
+unsigned char* ImageRead(FILE* pFile, int* pnWidth, int* pnHeight, int* pnBPP);
 int ImageReadHeader(char* sFileName, int* pnWidth, int* pnHeight, int* pnBPP);
 unsigned char ImageInterpolate(unsigned char* pImage, float fX, float fY, int nWidth, int nHeight);
 unsigned char* ImageBuildPerlin(int nSize, float fScale);

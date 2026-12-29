@@ -22,6 +22,7 @@ public:
         m_nBytesRead = 0;
         m_pResource = 0;
     }
+    ~OpenResource();
 
     FILE* m_pFile;
     int m_nLines;
@@ -91,6 +92,7 @@ void* AurResGet(FILE* pFile);
 unsigned char* AurResGetDataBytes(unsigned long nBytes, void* pResource);
 void AurResFreeDataBytes(void* pResource, unsigned char* pData);
 void AurResFree(void* pResource, int nSize);
+void AurResFree();
 char* GetDataFromFile(int nBytes);
 char* AurResGetNextLine(void* pResource);
 char* AurResGetNextLine();

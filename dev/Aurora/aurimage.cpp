@@ -689,12 +689,31 @@ unsigned char* ImageReadTGA(char* sFileName, int* pnWidth, int* pnHeight,
     ImageFlipRB(pImage, *pnWidth, *pnHeight, *pnBPP);
     return pImage;
 }
+unsigned char* ImageReadTGA(FILE* pFile, int* pnWidth, int* pnHeight, int* pnBPP)
+{
+    unsigned char* pImage;
+
+    if (pFile == NULL)
+    {
+        return NULL;
+    }
+    ImageReadTGAHeader(pFile, pnWidth, pnHeight, pnBPP);
+    pImage = ImageReadTGAImage(pFile, *pnWidth, *pnHeight, *pnBPP);
+    ImageFlipRB(pImage, *pnWidth, *pnHeight, *pnBPP);
+    return pImage;
+}
+
 // PC 0x00619760
 unsigned char* ImageRead(char* sFileName, int* pnWidth, int* pnHeight,
                          int* pnBPP)
 {
     return ImageReadTGA(sFileName, pnWidth, pnHeight, pnBPP);
 }
+unsigned char* ImageRead(FILE* pFile, int* pnWidth, int* pnHeight, int* pnBPP)
+{
+    return ImageReadTGA(pFile, pnWidth, pnHeight, pnBPP);
+}
+
 // PC 0x00619770
 int ImageReadHeader(char* sFileName, int* pnWidth, int* pnHeight, int* pnBPP)
 {

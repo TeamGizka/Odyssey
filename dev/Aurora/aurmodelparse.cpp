@@ -2133,6 +2133,12 @@ void newanim(char* sArguments)
     pAnimation->SynchronizeTree(g_ModelParsingFlags.m_pModel);
 }
 
+ModelParsingFlags& ModelParsingFlags::operator=(const ModelParsingFlags& other)
+{
+    Copy(other);
+    return *this;
+}
+
 void newtransitionsnap(char* sArguments)
 {
     TransitionSnap_PostProcess* pSnap = new TransitionSnap_PostProcess;
