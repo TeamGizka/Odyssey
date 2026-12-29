@@ -20,6 +20,7 @@
 #include "carea.h"
 #include "ctrigger.h"
 #include "CCreature.h"
+#include "cbehaviorcutscenecamera.h"
 #include "cplayercreature.h"
 #include "scriptevent.h"
 #include "ccombatanimation.h"
@@ -58,7 +59,6 @@
 #include "cpanelcombatstyleselector.h"
 #include "../Aurora/aurmaterial.h"
 #include "cnamegen.h"
-#include "cbehaviorcutscenecamera.h"
 #include "../Aurora/aurcamera.h"
 #include "ccombatinput.h"
 #include "ccombataiqueue.h"
@@ -9060,16 +9060,16 @@ int CVirtualMachineCommands::ExecuteCommandGetSelectedHenchmanSubtype(int nComma
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    unsigned char nSubtype;
-    if (pPlayer->m_nCurrentHenchman != 0xFF)
-    {
-        nSubtype = pPlayer->m_aHenchmen[pPlayer->m_nCurrentHenchman].m_nSubtype;
-    }
-    else
-    {
-        nSubtype = 0;
-    }
-    int nHenchmanSubtype = nSubtype;
+    int nHenchmanSubtype = pPlayer->GetCurrentHenchmanSubtype();
+//
+//
+//
+//
+//
+//
+//
+//
+//
     if (nHenchmanSubtype == 0xFF)
     {
         nHenchmanSubtype = -1;

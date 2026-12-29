@@ -125,7 +125,15 @@ public:
         m_vBoundingBoxMin.m_fY = 0.0f;
         m_vBoundingBoxMin.m_fZ = 0.0f;
     }
-    virtual int GetNumTriangles();
+    // PC 0x004314D0
+    virtual int GetNumTriangles()
+    {
+        if (GetWalkMeshNode())
+        {
+            return GetWalkMeshNode()->m_lFaces.m_nCount;
+        }
+        return 0;
+    }
     virtual void GetTriangleVertices(int nTriangle, int* pnFirst, int* pnSecond, int* pnThird);
     virtual void GetVertex(int nVertex, float* pfX, float* pfY, float* pfZ);
     virtual void GetVertex(int nVertex, Vector* pvVertex);

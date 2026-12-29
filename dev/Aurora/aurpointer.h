@@ -13,28 +13,9 @@ public:
 
     SafePointer(T* pObject);
     SafePointer(const SafePointer& other);
-    // PC 0x004227D5
-    ~SafePointer()
-    {
-        if (m_pObject)
-        {
-            m_pObject->RemovePointer(this);
-        }
-    }
+    ~SafePointer();
 
-    SafePointer& operator=(T* pObject)
-    {
-        if (m_pObject)
-        {
-            m_pObject->RemovePointer(this);
-        }
-        m_pObject = pObject;
-        if (pObject)
-        {
-            pObject->AddPointer(this);
-        }
-        return *this;
-    }
+    SafePointer& operator=(T* pObject);
 
 
 
@@ -95,6 +76,29 @@ template <class T> SafePointer<T>::SafePointer(T* pObject)
     {
         m_pObject->AddPointer(this);
     }
+}
+
+// PC 0x004227D5
+template <class T> SafePointer<T>::~SafePointer()
+{
+    if (m_pObject)
+    {
+        m_pObject->RemovePointer(this);
+    }
+}
+
+template <class T> SafePointer<T>& SafePointer<T>::operator=(T* pObject)
+{
+    if (m_pObject)
+    {
+        m_pObject->RemovePointer(this);
+    }
+    m_pObject = pObject;
+    if (pObject)
+    {
+        pObject->AddPointer(this);
+    }
+    return *this;
 }
 
 // Xbox 0x002B6C10

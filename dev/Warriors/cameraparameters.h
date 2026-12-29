@@ -32,6 +32,9 @@ public:
         m_fMaxHeight = 3.0f;
     }
 
+    // The angle keeps between 10 and 160 degrees.
+    void SetViewAngle(float fViewAngle) { m_fViewAngle = fViewAngle > 160.0f ? 160.0f : (fViewAngle < 10.0f ? 10.0f : fViewAngle); }
+
     CBezierTrack* m_pBezierTrack;           // +0
     float m_fViewAngle;                  // +4, degrees
     float m_fDistance;                  // +8, not named yet

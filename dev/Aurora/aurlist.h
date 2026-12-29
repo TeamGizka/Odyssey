@@ -24,17 +24,7 @@ public:
     void EnsureCapacity(int nCapacity);
     void allocate(int nAllocated);
 
-    int IndexOf(const T& item) const
-    {
-        for (int i = 0; i < m_nCount; i++)
-        {
-            if (m_pList[i] == item)
-            {
-                return i;
-            }
-        }
-        return -1;
-    }
+    int IndexOf(const T& item) const;
 
     int IndexOfAny(const T& item) const
     {
@@ -238,6 +228,18 @@ template <class T> void List<T>::allocate(int nAllocated)
     }
 }
 
+template <class T> int List<T>::IndexOf(const T& item) const
+{
+    for (int i = 0; i < m_nCount; i++)
+    {
+        if (m_pList[i] == item)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
 // A list that holds no spare room: every change of size reallocates.
 template <class T> class TightList
 {
@@ -248,10 +250,7 @@ public:
         m_pList = 0;
     }
 
-    ~TightList()
-    {
-        delete[] m_pList;
-    }
+    ~TightList();
 
     void SetSize(int nCount);
 
@@ -318,6 +317,11 @@ public:
     T* m_pList;
     int m_nCount;
 };
+
+template <class T> TightList<T>::~TightList()
+{
+    delete[] m_pList;
+}
 
 template <class T> void TightList<T>::SetSize(int nCount)
 {

@@ -2742,7 +2742,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
     sEntry = "CamFOV";
     if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
     {
-        pCameraParameters->m_fViewAngle = Clamp(sValue.AsFLOAT(), 10.0f, 160.0f);
+        pCameraParameters->SetViewAngle(sValue.AsFLOAT());
     }
     pCameraParameters->SetBezierTrack(pBezierTrack);
     cRoom.SetCameraParameters(pCameraParameters);

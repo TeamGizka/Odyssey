@@ -9,9 +9,9 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include "crules.h"
 #include "ccollisionmesh.h"
 #include "reswok.h"
-#include "crules.h"
 #include "exo2da.h"
 #include "../Aurora/cdgeometry.h"
 //
@@ -1290,15 +1290,15 @@ CResRef CCollisionMesh::GetTriangleFootstepVisualEffect(int nTriangle)
     return cFootstep;
 }
 
-// PC 0x004314D0
-inline int CCollisionMesh::GetNumTriangles()
-{
-    if (m_pAurRoom && m_pAurRoom->m_pWalkMesh && m_pAurRoom->m_pWalkMesh->m_pNode)
-    {
-        return ((MdlNodeAABB*)m_pAurRoom->m_pWalkMesh->m_pNode)->m_lFaces.m_nCount;
-    }
-    return 0;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 //
 //

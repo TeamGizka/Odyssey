@@ -345,17 +345,8 @@ int CGemRecipe::IsSimple()
 //
 //
 
-// PC 0x00457DC0
-void CGemRules::PurgeRecipes()
-{
-    int nRecipes = m_lRecipes.num;
-    for (int i = 0; i < nRecipes; i++)
-    {
-        delete m_lRecipes[i];
-    }
-    m_lRecipes.num = 0;
-}
-
+//
+//
 // PC 0x004580C0
 CGemRules::CGemRules()
 {
@@ -369,6 +360,15 @@ CGemRules::CGemRules()
     if (m_nInstances <= 1)
     {
         LoadRecipes();
+    }
+}
+
+// PC 0x00457E80
+CGemRules::~CGemRules()
+{
+    if (--m_nInstances <= 0)
+    {
+        PurgeRecipes();
     }
 }
 
@@ -399,13 +399,15 @@ void CGemRules::LoadRecipes()
     }
 }
 
-// PC 0x00457E80
-CGemRules::~CGemRules()
+// PC 0x00457DC0
+void CGemRules::PurgeRecipes()
 {
-    if (--m_nInstances <= 0)
+    int nRecipes = m_lRecipes.num;
+    for (int i = 0; i < nRecipes; i++)
     {
-        PurgeRecipes();
+        delete m_lRecipes[i];
     }
+    m_lRecipes.num = 0;
 }
 
 BOOL CGemRules::AddGem(int nGem)

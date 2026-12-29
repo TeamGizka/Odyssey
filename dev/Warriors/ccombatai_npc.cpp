@@ -9,7 +9,6 @@
 #include <string.h>
 #include "exoresman.h"
 #include "ccombatai_npc.h"
-#include "ccombataiqueue.h"
 #include "cstatuslist.h"
 #include "cgameobject_ai.h"
 #include "cappbase.h"
@@ -24,6 +23,7 @@
 #include "cgameobject.h"
 #include "cstyledescriptor.h"
 #include "carea.h"
+#include "ccombataiqueue.h"
 #include "cplayercreature.h"
 #include "ccollisionmesh.h"
 #include "ccrusteffect.h"
