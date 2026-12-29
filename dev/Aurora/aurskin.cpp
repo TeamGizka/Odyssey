@@ -94,16 +94,18 @@ void GatherBonesFromNode(MdlNode* pNode, List<Vector>& tbones, List<Quaternion>&
 }
 
 // PC 0x0062E0E0
-template <class T> void Copy(List<T>& lstTo, const TightList<T>& lstFrom)
+template <class T> void Copy(List<T>& lstTo, const T* pFrom, int nCount)
 {
-    T* pFrom = lstFrom.m_pList;
-    int nCount = lstFrom.m_nCount;
-    lstTo.allocate(nCount);
-    lstTo.m_nCount = nCount;
+    lstTo.SetSize(nCount);
     for (int i = 0; i < nCount; i++)
     {
         lstTo.m_pList[i] = pFrom[i];
     }
+}
+
+template <class T> void Copy(List<T>& lstTo, const TightList<T>& lstFrom)
+{
+    Copy(lstTo, lstFrom.m_pList, lstFrom.m_nCount);
 }
 
 // PC 0x0062C130
@@ -210,6 +212,114 @@ void MdlNodeSkin::InternalPostProcess(int nPass, MdlNode* pRoot)
     else if (m_lstSkinWeights.GetSize() != 0)
     {
         PostProcessBones(pRoot);
+    }
+}
+
+// PC 0x0062E120
+void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
+{
+    List<Quaternion> qbones;
+    List<Vector> tbones;
+    MdlNode* pRoot = m_pModel->m_pRootNode;
+    List<MdlNode*> lstRootChildren;
+
+    if (pAttachRoot != 0)
+    {
+        Copy(lstRootChildren, pRoot->m_lChildren);
+        pRoot->m_lChildren.m_pList = 0;
+        pRoot->m_lChildren.SetSize(0);
+        pRoot->m_lChildren.Add(pAttachRoot);
+    }
+
+    MdlNode* pNode = this;
+    Vector vTranslation = -m_qOrientation * -m_vPosition;
+    Quaternion qRotation = -m_qOrientation;
+    while (pNode->m_pParentNode != 0)
+    {
+        pNode = pNode->m_pParentNode;
+        const Vector& vRotated = qRotation * (-pNode->m_qOrientation * -pNode->m_vPosition);
+        vTranslation = vTranslation + vRotated;
+        qRotation = qRotation * -pNode->m_qOrientation;
+    }
+    GatherBonesFromNode(pNode, tbones, qbones, vTranslation, qRotation);
+
+    int i;
+    for (i = 0; i < tbones.m_nCount; i++)
+    {
+        m_lstTBoneRefInv.Add(-qbones[i] * -tbones[i]);
+        m_lstQBoneRefInv.Add(-qbones[i]);
+    }
+    for (i = 0; i < m_lstSkinWeights.m_nCount; i++)
+    {
+        if (m_lstSkinWeights[i].m_anBoneIndices[0] == -1)
+        {
+            const char* sNodeName = m_lstSkinWeights[i].m_apBones[0];
+            m_lstSkinWeights[i].m_anBoneIndices[0] = FindNodeIndexDFS(pNode, sNodeName);
+            sNodeName = m_lstSkinWeights[i].m_apBones[1];
+            m_lstSkinWeights[i].m_anBoneIndices[1] = FindNodeIndexDFS(pNode, sNodeName);
+            sNodeName = m_lstSkinWeights[i].m_apBones[2];
+            m_lstSkinWeights[i].m_anBoneIndices[2] = FindNodeIndexDFS(pNode, sNodeName);
+            sNodeName = m_lstSkinWeights[i].m_apBones[3];
+            m_lstSkinWeights[i].m_anBoneIndices[3] = FindNodeIndexDFS(pNode, sNodeName);
+        }
+    }
+    List<MdlNode*> lstNodes;
+    MakeInlineNodeList(pRoot, lstNodes);
+    m_nBoneMap = lstNodes.m_nCount;
+    m_pnBoneMap = new short[lstNodes.GetSize()];
+    for (i = 0; i < lstNodes.m_nCount; i++)
+    {
+        m_pnBoneMap[i] = -1;
+    }
+
+    unsigned char* pPool = (unsigned char*)D3DRender::LockPool(m_pModel->AsModel()->GetVertexPool(), 0, 0, D3DLOCK_DISCARD);
+    unsigned char* pVertices = pPool + m_nVertexOffset;
+    int nBones = 0;
+    for (int nVertex = 0; nVertex < m_nVertexCount; nVertex++)
+    {
+        unsigned char* pVertex = pVertices + nVertex * m_nVertexStride;
+        SkinVertexWeight& weight = m_lstSkinWeights[nVertex];
+        for (int k = 0; k < 4; k++)
+        {
+            float fWeight = weight.m_afWeights[k];
+            int nBone = -1;
+            if (fWeight != 0.0f)
+            {
+                int nNode = weight.m_anBoneIndices[k];
+                nBone = m_pnBoneMap[nNode];
+                if (nBone == -1)
+                {
+                    m_pnBoneMap[nNode] = nBones;
+                    nBone = nBones++;
+                    if (nBone >= VertexProgram::GetMaxNumBonesPerSkin())
+                    {
+                        nBone = 0;
+                    }
+                    else
+                    {
+                        m_anBoneRemap[nBone] = nNode;
+                    }
+                }
+            }
+            if (nBone == -1)
+            {
+                ((unsigned short*)(pVertex + m_nBoneIndexOffset))[k] = VertexProgram::GetStartingConstantForBone(0);
+                ((float*)(pVertex + m_nSkinWeightOffset))[k] = 0.0f;
+            }
+            else
+            {
+                ((unsigned short*)(pVertex + m_nBoneIndexOffset))[k] = VertexProgram::GetStartingConstantForBone(nBone);
+                ((float*)(pVertex + m_nSkinWeightOffset))[k] = fWeight;
+            }
+        }
+    }
+    m_lstSkinWeights.SetSize(0);
+    D3DRender::UnlockPool(m_pModel->AsModel()->GetVertexPool());
+
+    if (pAttachRoot != 0)
+    {
+        pRoot->m_lChildren.SetSize(0);
+        Copy(pRoot->m_lChildren, lstRootChildren);
     }
 }
 
@@ -722,114 +832,6 @@ void PartSkin::Draw(bool bRenderLast)
     }
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_SKIN_WEIGHT);
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_SKIN_INDEX);
-}
-
-// PC 0x0062E120
-void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
-{
-    List<Quaternion> qbones;
-    List<Vector> tbones;
-    MdlNode* pRoot = m_pModel->m_pRootNode;
-    List<MdlNode*> lstRootChildren;
-
-    if (pAttachRoot != 0)
-    {
-        Copy(lstRootChildren, pRoot->m_lChildren);
-        pRoot->m_lChildren.m_pList = 0;
-        pRoot->m_lChildren.SetSize(0);
-        pRoot->m_lChildren.Add(pAttachRoot);
-    }
-
-    MdlNode* pNode = this;
-    Vector vTranslation = -m_qOrientation * -m_vPosition;
-    Quaternion qRotation = -m_qOrientation;
-    while (pNode->m_pParentNode != 0)
-    {
-        pNode = pNode->m_pParentNode;
-        const Vector& vRotated = qRotation * (-pNode->m_qOrientation * -pNode->m_vPosition);
-        vTranslation = vTranslation + vRotated;
-        qRotation = qRotation * -pNode->m_qOrientation;
-    }
-    GatherBonesFromNode(pNode, tbones, qbones, vTranslation, qRotation);
-
-    int i;
-    for (i = 0; i < tbones.m_nCount; i++)
-    {
-        m_lstTBoneRefInv.Add(-qbones[i] * -tbones[i]);
-        m_lstQBoneRefInv.Add(-qbones[i]);
-    }
-    for (i = 0; i < m_lstSkinWeights.m_nCount; i++)
-    {
-        if (m_lstSkinWeights[i].m_anBoneIndices[0] == -1)
-        {
-            const char* sNodeName = m_lstSkinWeights[i].m_apBones[0];
-            m_lstSkinWeights[i].m_anBoneIndices[0] = FindNodeIndexDFS(pNode, sNodeName);
-            sNodeName = m_lstSkinWeights[i].m_apBones[1];
-            m_lstSkinWeights[i].m_anBoneIndices[1] = FindNodeIndexDFS(pNode, sNodeName);
-            sNodeName = m_lstSkinWeights[i].m_apBones[2];
-            m_lstSkinWeights[i].m_anBoneIndices[2] = FindNodeIndexDFS(pNode, sNodeName);
-            sNodeName = m_lstSkinWeights[i].m_apBones[3];
-            m_lstSkinWeights[i].m_anBoneIndices[3] = FindNodeIndexDFS(pNode, sNodeName);
-        }
-    }
-    List<MdlNode*> lstNodes;
-    MakeInlineNodeList(pRoot, lstNodes);
-    m_nBoneMap = lstNodes.m_nCount;
-    m_pnBoneMap = new short[lstNodes.GetSize()];
-    for (i = 0; i < lstNodes.m_nCount; i++)
-    {
-        m_pnBoneMap[i] = -1;
-    }
-
-    unsigned char* pPool = (unsigned char*)D3DRender::LockPool(m_pModel->AsModel()->GetVertexPool(), 0, 0, D3DLOCK_DISCARD);
-    unsigned char* pVertices = pPool + m_nVertexOffset;
-    int nBones = 0;
-    for (int nVertex = 0; nVertex < m_nVertexCount; nVertex++)
-    {
-        unsigned char* pVertex = pVertices + nVertex * m_nVertexStride;
-        SkinVertexWeight& weight = m_lstSkinWeights[nVertex];
-        for (int k = 0; k < 4; k++)
-        {
-            float fWeight = weight.m_afWeights[k];
-            int nBone = -1;
-            if (fWeight != 0.0f)
-            {
-                int nNode = weight.m_anBoneIndices[k];
-                nBone = m_pnBoneMap[nNode];
-                if (nBone == -1)
-                {
-                    m_pnBoneMap[nNode] = nBones;
-                    nBone = nBones++;
-                    if (nBone >= VertexProgram::GetMaxNumBonesPerSkin())
-                    {
-                        nBone = 0;
-                    }
-                    else
-                    {
-                        m_anBoneRemap[nBone] = nNode;
-                    }
-                }
-            }
-            if (nBone == -1)
-            {
-                ((unsigned short*)(pVertex + m_nBoneIndexOffset))[k] = VertexProgram::GetStartingConstantForBone(0);
-                ((float*)(pVertex + m_nSkinWeightOffset))[k] = 0.0f;
-            }
-            else
-            {
-                ((unsigned short*)(pVertex + m_nBoneIndexOffset))[k] = VertexProgram::GetStartingConstantForBone(nBone);
-                ((float*)(pVertex + m_nSkinWeightOffset))[k] = fWeight;
-            }
-        }
-    }
-    m_lstSkinWeights.SetSize(0);
-    D3DRender::UnlockPool(m_pModel->AsModel()->GetVertexPool());
-
-    if (pAttachRoot != 0)
-    {
-        pRoot->m_lChildren.SetSize(0);
-        Copy(pRoot->m_lChildren, lstRootChildren);
-    }
 }
 
 // PC 0x006293B0

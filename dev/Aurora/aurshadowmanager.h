@@ -25,6 +25,7 @@ public:
 class CAurShadowGraftManager
 {
 public:
+    CAurShadowGraftManager() {}
     static CAurShadowGraftManager* CreateCAurShadowGraftManager();
 
     CShadowGraft* GetShadowGraft(Gob* pGob, char* sName);
