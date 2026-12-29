@@ -6,7 +6,7 @@
 
 #include "exobase.h"
 #include "exotlktable.h"
-#include "cfloatymanager.h"
+#include "cfloatyconfig.h"
 #include "cappbase.h"
 #include "cwartlktable.h"
 
