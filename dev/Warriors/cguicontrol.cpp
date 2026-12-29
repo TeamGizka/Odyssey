@@ -4341,63 +4341,7 @@ void CGuiListBox::AddControls(CExoArrayList<CGuiControl*>& lControls,
             EXOWARNING(FALSE, "CGuiListBox::AddControls - duplicate entry, pruning");
             continue;
         }
-        pControl->m_pParent = this;
-        pControl->m_nID = nID;
-        if (m_bClickSelectItems)
-        {
-            pControl->m_bIgnoreMouse = FALSE;
-            pControl->m_bMouseClicks = TRUE;
-            pControl->m_bHilightOnOver = FALSE;
-            pControl->m_bSelectable = TRUE;
-        }
-        else
-        {
-            pControl->m_bIgnoreMouse = FALSE;
-            pControl->m_bHilightOnOver = TRUE;
-            pControl->m_bSelectable = FALSE;
-        }
-        nID++;
-        m_lItems.Add(pControl);
-        m_lItemExtents.Add(pControl->m_cExtent);
-    }
-    m_bUnequalItems = bUnequalItems;
-    m_bOrganizePending = TRUE;
-    OrganizeControls();
-}
-
-// PC 0x00523DD0
-void CGuiListBox::AddControls(CGuiControl** pControls, int nCount,
-                              int bOwnsItems, int bRestoreExtents,
-                              int bUnequalItems, int bCheckDuplicates)
-{
-    int nID = 0;
-    ClearItems();
-    m_bOwnsItems = bOwnsItems;
-    m_bRestoreExtents = bRestoreExtents;
-    for (int nControl = 0; nControl < nCount; nControl++)
-    {
-        CGuiControl* pControl = pControls[nControl];
-        if (bCheckDuplicates && m_lItems.IndexOf(pControl) != -1)
-        {
-            EXOWARNING(FALSE, "CGuiListBox::AddControls - duplicate entry, pruning");
-            continue;
-        }
-        pControl->m_pParent = this;
-        pControl->m_nID = nID;
-        if (m_bClickSelectItems)
-        {
-            pControl->m_bIgnoreMouse = FALSE;
-            pControl->m_bMouseClicks = TRUE;
-            pControl->m_bHilightOnOver = FALSE;
-            pControl->m_bSelectable = TRUE;
-        }
-        else
-        {
-            pControl->m_bIgnoreMouse = FALSE;
-            pControl->m_bHilightOnOver = TRUE;
-            pControl->m_bSelectable = FALSE;
-        }
-        nID++;
+        SetupAddedControl(pControl, nID++);
         m_lItems.Add(pControl);
         m_lItemExtents.Add(pControl->m_cExtent);
     }
@@ -4419,6 +4363,32 @@ void CGuiListBox::SetupAddedControl(CGuiControl* pControl, int nID)
     {
         pControl->SetHilightOnOver(TRUE);
     }
+}
+
+// PC 0x00523DD0
+void CGuiListBox::AddControls(CGuiControl** pControls, int nCount,
+                              int bOwnsItems, int bRestoreExtents,
+                              int bUnequalItems, int bCheckDuplicates)
+{
+    int nID = 0;
+    ClearItems();
+    m_bOwnsItems = bOwnsItems;
+    m_bRestoreExtents = bRestoreExtents;
+    for (int nControl = 0; nControl < nCount; nControl++)
+    {
+        CGuiControl* pControl = pControls[nControl];
+        if (bCheckDuplicates && m_lItems.IndexOf(pControl) != -1)
+        {
+            EXOWARNING(FALSE, "CGuiListBox::AddControls - duplicate entry, pruning");
+            continue;
+        }
+        SetupAddedControl(pControl, nID++);
+        m_lItems.Add(pControl);
+        m_lItemExtents.Add(pControl->m_cExtent);
+    }
+    m_bUnequalItems = bUnequalItems;
+    m_bOrganizePending = TRUE;
+    OrganizeControls();
 }
 
 void CGuiListBox::ReplaceControl(int nIndex, CGuiControl* pControl, BOOL bOrganize)
@@ -4514,6 +4484,36 @@ CGuiListBox::COrganizationInfo CGuiListBox::GetOrganizationInfo()
     return cInfo;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
