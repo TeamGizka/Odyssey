@@ -549,7 +549,7 @@ void CPanelLoad::LoadGames(CGuiListBox* pListBox, int nReserved)
                 }
                 MultiByteToWideChar(CP_UTF8, 0, sFileName.CStr(), nLength, szWideName, MAX_PATH * 2 + 2);
                 szWideName[nLength] = 0;
-                wcscpy(pEntry->m_sFileName, szWideName);
+                pEntry->SetFileName(szWideName);
                 unsigned int nSlash = sFileName.FindReverse('\\');
                 if (nSlash < sFileName.GetLength())
                 {
@@ -1445,7 +1445,7 @@ void CPanelSave::LoadGames(CGuiListBox* pListBox)
                 }
                 MultiByteToWideChar(CP_UTF8, 0, szFileName, strlen(szFileName), szWideName, 128);
                 szWideName[strlen(szFileName)] = 0;
-                wcscpy(pEntry->m_sFileName, szWideName);
+                pEntry->SetFileName(szWideName);
                 char* pSlash = strrchr(szFileName, '\\');
                 if (pSlash != NULL)
                 {

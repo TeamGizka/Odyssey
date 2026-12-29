@@ -16,6 +16,8 @@ class CManagerWarriors;
 class CGuiFilenameButton : public CGuiButton
 {
 public:
+    void SetFileName(const wchar_t* sFileName) { wcscpy(m_sFileName, sFileName); }
+
     wchar_t m_sFileName[MAX_PATH];          // +708, the directory of the save
     CExoString m_sSaveName;                 // +1228
 };

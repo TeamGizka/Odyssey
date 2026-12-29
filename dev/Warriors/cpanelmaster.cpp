@@ -344,7 +344,7 @@ void CPanelMaster::FillGamesList()
                     }
                     MultiByteToWideChar(CP_UTF8, 0, szFileName, strlen(szFileName), szWideName, MAX_PATH * 2 + 2);
                     szWideName[strlen(szFileName)] = 0;
-                    wcscpy(pEntry->m_sFileName, szWideName);
+                    pEntry->SetFileName(szWideName);
                     char* pSlash = strrchr(szFileName, '\\');
                     if (pSlash != NULL)
                     {
