@@ -27,7 +27,7 @@
 #include "../script/script.h"
 #include "Lti/RenderSystem.h"
 #include "cprojectile.h"
-#include "cscriptevent.h"
+#include "scriptevent.h"
 #include "aimaster.h"
 #include "../exosound/exosound.h"
 #include "crules.h"

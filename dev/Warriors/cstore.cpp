@@ -9,7 +9,7 @@
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "aimaster.h"
-#include "cscriptevent.h"
+#include "scriptevent.h"
 #include "cguimanager.h"
 #include "cpanelstore.h"
 #include "cfloatymanager.h"

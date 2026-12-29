@@ -19,7 +19,7 @@
 #include "cpanelloadingscreen.h"
 #include "cpanelcutsceneskip.h"
 #include "cpanelload.h"
-#include "cexomovieplayer.h"
+#include "exomovieplayer.h"
 #include "cgameoptions.h"
 #include "crebootinfo.h"
 #include "cfactions.h"

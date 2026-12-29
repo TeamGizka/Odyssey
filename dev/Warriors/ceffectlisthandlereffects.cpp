@@ -15,7 +15,7 @@
 #include "ccrusteffect.h"
 #include "cfloatymanager.h"
 #include "cstyledescriptor.h"
-#include "cscriptevent.h"
+#include "scriptevent.h"
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "aimaster.h"

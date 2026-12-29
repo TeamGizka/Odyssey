@@ -10,7 +10,7 @@
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "aimaster.h"
-#include "cscriptevent.h"
+#include "scriptevent.h"
 #include "crules.h"
 #include "cguimanager.h"
 #include "cpanelmain.h"
