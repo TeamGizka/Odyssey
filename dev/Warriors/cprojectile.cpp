@@ -29,7 +29,7 @@
 #include "ccrusteffect.h"
 #include "cdfighter.h"
 #include "crules.h"
-#include "cscriptevent.h"
+#include "scriptevent.h"
 #include "cstatuslist.h"
 #include "cstyletreestorage.h"
 #include "exoresman.h"

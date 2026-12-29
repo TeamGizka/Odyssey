@@ -1,5 +1,5 @@
-#ifndef _CBEHAVIORCOMBATCAMERA_H_
-#define _CBEHAVIORCOMBATCAMERA_H_
+#ifndef _CCAMERACOMBAT_H_
+#define _CCAMERACOMBAT_H_
 
 #include "exobase.h"
 #include "cbehaviourcamera.h"

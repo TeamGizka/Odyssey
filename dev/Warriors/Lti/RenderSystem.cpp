@@ -17,7 +17,7 @@
 #include "../cappbase.h"
 #include "../cguimanager.h"
 #include "../cpanelloadingscreen.h"
-#include "../cexomovieplayer.h"
+#include "exomovieplayer.h"
 #include "../cinputtypemanager.h"
 #include "../autorimloader.h"
 

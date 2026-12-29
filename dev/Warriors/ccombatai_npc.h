@@ -1,5 +1,5 @@
-#ifndef _CCOMBATAI_H_
-#define _CCOMBATAI_H_
+#ifndef _CCOMBATAI_NPC_H_
+#define _CCOMBATAI_NPC_H_
 
 #include "exobase.h"
 #include "cobjectid.h"

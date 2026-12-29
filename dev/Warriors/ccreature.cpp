@@ -66,7 +66,7 @@
 #define FACTION_SURRENDERED     50
 #include "canimbase.h"
 #include "ccreatureappearance.h"
-#include "ccombatai.h"
+#include "ccombatai_npc.h"
 #include "ccombatdamage.h"
 #include "ctrigger.h"
 #include "../Aurora/aurora.h"
@@ -85,7 +85,7 @@
 #include "cgameoptions.h"
 #include "cstyledescriptor.h"
 #include "ccrusteffect.h"
-#include "cscriptevent.h"
+#include "scriptevent.h"
 #include "ccombat.h"
 #include "ccombataiqueue.h"
 #include "ccutscenemoves.h"

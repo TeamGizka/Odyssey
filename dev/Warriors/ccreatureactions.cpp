@@ -20,7 +20,7 @@
 #include "artplaceablemesh.h"
 #include "artplaceable.h"
 #include "ccollisionmesh.h"
-#include "ccombatai.h"
+#include "ccombatai_npc.h"
 #include "ccombatanimation.h"
 #include "pathfind.h"
 #include "ccrusteffect.h"

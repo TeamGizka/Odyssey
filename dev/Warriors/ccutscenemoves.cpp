@@ -10,7 +10,7 @@
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "ccombat.h"
-#include "ccombatai.h"
+#include "ccombatai_npc.h"
 #include "ccombataiqueue.h"
 #include "ccombatanimation.h"
 #include "ccombatstyles.h"
