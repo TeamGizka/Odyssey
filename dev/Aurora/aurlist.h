@@ -9,93 +9,20 @@ public:
 
     enum { INITIAL_ALLOCATION = 8 };
 
-    List(int nAllocated = 0)
-    {
-        m_nCount = 0;
-        m_nAllocated = 0;
-        m_pList = 0;
-        allocate(nAllocated);
-    }
-
-    List(const List<T>& other)
-    {
-        int nCount = other.m_nCount;
-
-        m_nCount = 0;
-        m_nAllocated = 0;
-        m_pList = 0;
-        allocate(nCount);
-        m_nCount = nCount;
-        for (int i = 0; i < nCount; i++)
-        {
-            m_pList[i] = other.m_pList[i];
-        }
-    }
-
-    ~List()
-    {
-        if (m_pList != 0)
-        {
-            delete[] m_pList;
-        }
-    }
-
+    List(int nAllocated = 0);
+    List(const List<T>& other);
+    ~List();
     void Remove(const T& item);
     void RemoveAny(const T& item);
-    void DelIndex(int nIndex);
-    void allocate(int nAllocated);
+    void SetSize(int nSize);
+    void Add(const T& item);
+    void AddList(const List<T>& other);
     List<T>& operator=(const List<T>& other);
-    void EnsureCapacity(int nCapacity)
-    {
-        if (nCapacity > m_nAllocated)
-        {
-            int nAllocated = m_nAllocated ? m_nAllocated * 2 : INITIAL_ALLOCATION;
-
-            while (nAllocated < nCapacity)
-            {
-                nAllocated *= 2;
-            }
-            allocate(nAllocated);
-        }
-    }
-
-    void SetSize(int nSize)
-    {
-        allocate(nSize);
-        m_nCount = nSize;
-    }
-
-    void Add(const T& item)
-    {
-        if (m_nCount == m_nAllocated)
-        {
-            allocate(m_nAllocated ? m_nAllocated * 2 : INITIAL_ALLOCATION);
-        }
-        m_pList[m_nCount++] = item;
-    }
-
-    void AddList(const List<T>& other)
-    {
-        EnsureCapacity(m_nCount + other.m_nCount);
-        memcpy(m_pList + m_nCount, other.m_pList, other.m_nCount * sizeof(T));
-        m_nCount += other.m_nCount;
-    }
-    void AddUnique(const T& item)
-    {
-        if (!Contains(item))
-        {
-            Add(item);
-        }
-    }
-    void Insert(const T& item, int nIndex)
-    {
-        EnsureCapacity(m_nCount + 1);
-        for (int i = m_nCount++; i > nIndex; i--)
-        {
-            m_pList[i] = m_pList[i - 1];
-        }
-        m_pList[nIndex] = item;
-    }
+    void AddUnique(const T& item);
+    void Insert(const T& item, int nIndex);
+    void DelIndex(int nIndex);
+    void EnsureCapacity(int nCapacity);
+    void allocate(int nAllocated);
 
     int IndexOf(const T& item) const
     {
@@ -154,6 +81,130 @@ public:
     int m_nAllocated;
 };
 
+template <class T> List<T>::List(int nAllocated)
+{
+    m_nCount = 0;
+    m_nAllocated = 0;
+    m_pList = 0;
+    allocate(nAllocated);
+}
+
+template <class T> List<T>::List(const List<T>& other)
+{
+    int nCount = other.m_nCount;
+
+    m_nCount = 0;
+    m_nAllocated = 0;
+    m_pList = 0;
+    allocate(nCount);
+    m_nCount = nCount;
+    for (int i = 0; i < nCount; i++)
+    {
+        m_pList[i] = other.m_pList[i];
+    }
+}
+
+template <class T> List<T>::~List()
+{
+    if (m_pList != 0)
+    {
+        delete[] m_pList;
+    }
+}
+
+template <class T> void List<T>::Remove(const T& item)
+{
+    DelIndex(IndexOf(item));
+}
+
+template <class T> void List<T>::RemoveAny(const T& item)
+{
+    int nIndex = IndexOfAny(item);
+
+    if (nIndex >= 0)
+    {
+        DelIndex(nIndex);
+    }
+}
+
+template <class T> void List<T>::SetSize(int nSize)
+{
+    allocate(nSize);
+    m_nCount = nSize;
+}
+
+template <class T> void List<T>::Add(const T& item)
+{
+    if (m_nCount == m_nAllocated)
+    {
+        allocate(m_nAllocated ? m_nAllocated * 2 : INITIAL_ALLOCATION);
+    }
+    m_pList[m_nCount++] = item;
+}
+
+template <class T> void List<T>::AddList(const List<T>& other)
+{
+    EnsureCapacity(m_nCount + other.m_nCount);
+    memcpy(m_pList + m_nCount, other.m_pList, other.m_nCount * sizeof(T));
+    m_nCount += other.m_nCount;
+}
+
+template <class T> List<T>& List<T>::operator=(const List<T>& other)
+{
+    int nCount = other.m_nCount;
+
+    m_nCount = 0;
+    allocate(nCount);
+    m_nCount = nCount;
+    for (int i = 0; i < nCount; i++)
+    {
+        m_pList[i] = other.m_pList[i];
+    }
+    return *this;
+}
+
+template <class T> void List<T>::AddUnique(const T& item)
+{
+    if (!Contains(item))
+    {
+        Add(item);
+    }
+}
+
+template <class T> void List<T>::Insert(const T& item, int nIndex)
+{
+    EnsureCapacity(m_nCount + 1);
+    for (int i = m_nCount++; i > nIndex; i--)
+    {
+        m_pList[i] = m_pList[i - 1];
+    }
+    m_pList[nIndex] = item;
+}
+
+template <class T> void List<T>::DelIndex(int nIndex)
+{
+    m_nCount--;
+    while (nIndex < m_nCount)
+    {
+        m_pList[nIndex] = m_pList[nIndex + 1];
+        nIndex++;
+    }
+}
+
+template <class T> void List<T>::EnsureCapacity(int nCapacity)
+{
+    if (nCapacity > m_nAllocated)
+    {
+        int nAllocated = m_nAllocated ? m_nAllocated * 2 : INITIAL_ALLOCATION;
+
+        while (nAllocated < nCapacity)
+        {
+            nAllocated *= 2;
+        }
+        allocate(nAllocated);
+    }
+}
+
 template <class T> void List<T>::allocate(int nAllocated)
 {
     T* pOldList = m_pList;
@@ -185,45 +236,6 @@ template <class T> void List<T>::allocate(int nAllocated)
     {
         delete[] pOldList;
     }
-}
-
-template <class T> void List<T>::Remove(const T& item)
-{
-    DelIndex(IndexOf(item));
-}
-
-template <class T> void List<T>::RemoveAny(const T& item)
-{
-    int nIndex = IndexOfAny(item);
-
-    if (nIndex >= 0)
-    {
-        DelIndex(nIndex);
-    }
-}
-
-template <class T> void List<T>::DelIndex(int nIndex)
-{
-    m_nCount--;
-    while (nIndex < m_nCount)
-    {
-        m_pList[nIndex] = m_pList[nIndex + 1];
-        nIndex++;
-    }
-}
-
-template <class T> List<T>& List<T>::operator=(const List<T>& other)
-{
-    int nCount = other.m_nCount;
-
-    m_nCount = 0;
-    allocate(nCount);
-    m_nCount = nCount;
-    for (int i = 0; i < nCount; i++)
-    {
-        m_pList[i] = other.m_pList[i];
-    }
-    return *this;
 }
 
 // A list that holds no spare room: every change of size reallocates.
