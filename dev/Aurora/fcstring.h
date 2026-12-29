@@ -12,13 +12,33 @@ class CFCStringBase;
 #define FCSTRING_SAVED_STATES 18
 
 // The strings that live, in the order they were made
-class CFCStringList : public Game_Object, public std::list<CFCStringBase*, Game_Allocator<CFCStringBase*> >
-{
-};
-
-class CFCStringBase : public Game_Object
+class CFCStringList : public std::list<CFCStringBase*, Game_Allocator<CFCStringBase*> >
 {
 public:
+    void* operator new(size_t nSize)
+    {
+        return malloc(nSize);
+    }
+
+    void operator delete(void* pMemory)
+    {
+        free(pMemory);
+    }
+};
+
+class CFCStringBase
+{
+public:
+    void* operator new(size_t nSize)
+    {
+        return malloc(nSize);
+    }
+
+    void operator delete(void* pMemory)
+    {
+        free(pMemory);
+    }
+
     CFCStringBase(CFontCache* pFontCache, unsigned long nWidth, unsigned long nHeight, BOOL bCopyText);
     virtual ~CFCStringBase();
     virtual void Set(const CMetaFont* pMetaFont, wchar_t* sText, unsigned long nColor, RECT* pRect, RECT* pClipRect);

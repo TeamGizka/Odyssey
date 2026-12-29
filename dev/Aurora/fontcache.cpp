@@ -112,15 +112,6 @@ int Callback::CallbackFontInfo()
     return bQueued;
 }
 
-void CResourceLoader::ResourceRequest(unsigned long nOffset, unsigned long nSize, Callback* pCallback)
-{
-    Resource cResource;
-    cResource.m_nOffset = nOffset;
-    cResource.m_nSize = nSize;
-    cResource.m_pCallback = pCallback;
-    m_pResourceMap->insert(cResource);
-}
-
 void Callback::DoCallBack()
 {
     if (m_nState == 1)
@@ -296,16 +287,6 @@ void CFontCache::MoveCharToBack(CharPair& cPair)
     }
 }
 
-// PC 0x00643E00
-CharInfo* CFontCache::GetChar(const CharPair& cPair)
-{
-    CharInfoMap::iterator it = m_mapChars.find(cPair);
-    if (it == m_mapChars.end())
-        return NULL;
-    m_lstCache.MoveNodeToFront(it->second.m_pListNode);
-    return &it->second;
-}
-
 // PC 0x00646E60
 CharInfo* CFontCache::PutInCache(const CharPair& cPair)
 {
@@ -347,11 +328,7 @@ CharInfo* CFontCache::PutInCache(const CharPair& cPair)
     pCallback->m_cPair = cPair;
     pCallback->m_nState = 0;
 
-    Resource cResource;
-    cResource.m_nOffset = nOffset;
-    cResource.m_nSize = 4;
-    cResource.m_pCallback = pCallback;
-    CResourceLoader::m_pResourceMap->insert(cResource);
+    CResourceLoader::ResourceRequest(nOffset, 4, pCallback);
 
     if (bNewCell == TRUE)
     {
@@ -390,6 +367,16 @@ CharInfo* CFontCache::PutInCache(const CharPair& cPair)
     if (it != m_mapChars.end())
         pInfo = &it->second;
     return pInfo;
+}
+
+// PC 0x00643E00
+CharInfo* CFontCache::GetChar(const CharPair& cPair)
+{
+    CharInfoMap::iterator it = m_mapChars.find(cPair);
+    if (it == m_mapChars.end())
+        return NULL;
+    m_lstCache.MoveNodeToFront(it->second.m_pListNode);
+    return &it->second;
 }
 
 int CFontCache::IsCharInCache(const CharPair& cPair)
@@ -436,20 +423,15 @@ unsigned char CMetaFont::GetFontID(wchar_t wChar) const
 
 CMetaFont::CMetaFont(const CMetaFont& cMetaFont)
 {
-    m_nFlags = cMetaFont.m_nFlags;
-    m_nEaFontID = cMetaFont.m_nEaFontID;
-    m_nFontID = cMetaFont.m_nFontID;
-    m_nID = cMetaFont.m_nID;
-    m_fScale = cMetaFont.m_fScale;
-    m_fEaScale = cMetaFont.m_fEaScale;
+    *this = cMetaFont;
 }
 
 CMetaFont& CMetaFont::operator=(const CMetaFont& cMetaFont)
 {
-    m_nID = cMetaFont.m_nID;
-    m_nFontID = cMetaFont.m_nFontID;
-    m_nEaFontID = cMetaFont.m_nEaFontID;
     m_nFlags = cMetaFont.m_nFlags;
+    m_nEaFontID = cMetaFont.m_nEaFontID;
+    m_nFontID = cMetaFont.m_nFontID;
+    m_nID = cMetaFont.m_nID;
     m_fScale = cMetaFont.m_fScale;
     m_fEaScale = cMetaFont.m_fEaScale;
     return *this;
@@ -573,6 +555,18 @@ char* MetaFontCollection::GetFontBitmapLocation(const CharPair& cPair)
         RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->find(cPair.m_nFontID);
         if (it != ms_pmapRegisteredFonts->end())
             return it->second.m_szBitmapFile;
+    }
+    return NULL;
+}
+
+// PC 0x00643A10
+FontInfo* MetaFontCollection::GetFontInfo(unsigned char nFontID)
+{
+    if (ms_pmapRegisteredFonts != NULL)
+    {
+        RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->find(nFontID);
+        if (it != ms_pmapRegisteredFonts->end())
+            return &it->second;
     }
     return NULL;
 }
@@ -752,18 +746,6 @@ int MetaFontCollection::Close()
     return 0;
 }
 
-// PC 0x00643A10
-FontInfo* MetaFontCollection::GetFontInfo(unsigned char nFontID)
-{
-    if (ms_pmapRegisteredFonts != NULL)
-    {
-        RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->find(nFontID);
-        if (it != ms_pmapRegisteredFonts->end())
-            return &it->second;
-    }
-    return NULL;
-}
-
 // PC 0x00643A50
 CMetaFont* MetaFontCollection::GetMetaFont(unsigned char nMetaFontID)
 {
@@ -782,6 +764,15 @@ VOID CALLBACK fnIOComplete(DWORD dwErrorCode, DWORD dwNumberOfBytesTransfered, L
     Callback* pCallback = (Callback*)lpOverlapped->hEvent;
     pCallback->DoCallBack();
     free(lpOverlapped);
+}
+
+void CResourceLoader::ResourceRequest(unsigned long nOffset, unsigned long nSize, Callback* pCallback)
+{
+    Resource cResource;
+    cResource.m_nOffset = nOffset;
+    cResource.m_nSize = nSize;
+    cResource.m_pCallback = pCallback;
+    m_pResourceMap->insert(cResource);
 }
 
 // PC 0x00646C10

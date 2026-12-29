@@ -51,7 +51,7 @@ public:
     pointer allocate(size_type nCount, const void*) { return allocate(nCount); }
     void deallocate(pointer p, size_type) { free(p); }
     void construct(pointer p, const T& val) { *p = val; }
-    void destroy(pointer p) { p->~T(); }
+    void destroy(pointer p) { p->T::~T(); }
     size_type max_size() const
     {
         size_type nCount = (size_type)(-1) / sizeof(T);
