@@ -8,7 +8,7 @@
 #include "../Math3D/math3d.h"
 #include "../Aurora/aurora.h"
 #include "cobjectid.h"
-#include "canimbase.h"
+#include "canimbasecreature.h"
 
 // PC 0x004FFF40
 int CAnimBaseCreature::SetSpeedOrAccel(int nType, float fValue)

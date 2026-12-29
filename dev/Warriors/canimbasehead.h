@@ -1,7 +1,7 @@
 #ifndef _CANIMBASEHEAD_H_
 #define _CANIMBASEHEAD_H_
 
-#include "canimbase.h"
+#include "canimbasecreature.h"
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CAnimBaseHead
