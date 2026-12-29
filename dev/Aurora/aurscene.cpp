@@ -1322,26 +1322,6 @@ extern int enablerimlighting;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x005E5290
 static char* RIM_DIRECTORY_DEFAULT()
 {
@@ -1959,7 +1939,27 @@ void ProjectDynamicShadow(Gob* pGob, PartLight* pLight)
     {
         pGob->SetObjectFlags(GOB_FLAG_GATHER_BONES);
     }
-    pGob->PartVolumeProject(pGob->m_pRootPart, pLight->m_vWorldPosition, pLight->m_fRadius, Plane());
+    // LINEAGE: K1 and K2 have this arm under !systemmemoryshadows. The switch is gpushadows here:
+    // Gob::PartVolumeProject tests it at the same two places. DEBT: compiled out, no Jade build shows it.
+    if (!gpushadows)
+    {
+        Plane* pPlane;
+        if (pLight->m_fRadius > AUR_PRIMARY_SHADOW_RADIUS)
+        {
+            pPlane = new Plane(Vector(0.0f, 0.0f, -1.0f), -0.1f);
+        }
+        else
+        {
+            Plane& planeFar = CurrentCamera->m_lstViewVolume[Camera::VIEW_PLANE_FAR];
+            pPlane = new Plane(planeFar.m_vNormal, planeFar.m_fDistance + 0.05f);
+        }
+        pGob->PartVolumeProject(pGob->m_pRootPart, pLight->m_vWorldPosition, pLight->m_fRadius, *pPlane);
+        delete pPlane;
+    }
+    else
+    {
+        pGob->PartVolumeProject(pGob->m_pRootPart, pLight->m_vWorldPosition, pLight->m_fRadius, Plane());
+    }
 }
 // PC 0x005E84A0
 void Scene::DoMeshBuckets()
