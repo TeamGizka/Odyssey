@@ -522,11 +522,6 @@ void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* 
 //
 //
 //
-//
-//
-//
-//
-//
 
 // PC 0x004BF730
 void LandingEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
@@ -619,6 +614,11 @@ void AnimEventDoDeath(CAurObject* pObject, char* szEvent, void* pUserData, void*
         pCreature->DoDeath();
         pCreature->GetAnimBase()->GetModel(255)->DeregisterStringCallback(pCreature->m_pDeathCallBack);
     }
+}
+
+BOOL CCreature::IsDyingAnimationName(char* sName)
+{
+    return strcmp(sName, "diebck2") == 0;
 }
 
 // the walk along a path, frame by frame
@@ -3568,10 +3568,10 @@ void CCreature::HandleFootsteps(ECreatureFootstep eFootstep, CAurObject* pObject
     CCrustEffect::CreateFireAndForget(cEffect, vPosition, EFFECT_LOD_ALWAYS, DUSTPUFF_DURATION, m_cPositional.m_vOrientation);
 }
 
-BOOL CCreature::IsDyingAnimationName(char* sName)
-{
-    return strcmp(sName, "diebck2") == 0;
-}
+//
+//
+//
+//
 
 // PC 0x004B6A00
 void CCreature::Hilite()

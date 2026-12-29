@@ -598,82 +598,6 @@ void CAurMaterialLibrary::AddSortedByID(CNodeMaterial* pMaterial)
     }
 }
 
-// PC 0x005D8690
-CBaseMaterial* CAurMaterialLibrary::LoadLocalMaterial(char* sName)
-{
-    CNodeMaterial* pMaterial = 0;
-    void* pResource = AurResGet(sName, ".mab", 0, true);
-    if (pResource == NULL)
-        return LoadLocalASCIIMaterial(sName);
-    unsigned char* pData = AurResGetDataBytes(sizeof(unsigned int), pResource);
-    if (pData != NULL)
-    {
-        unsigned int nSize = *(unsigned int*)pData;
-        AurResFreeDataBytes(pResource, pData);
-        if (nSize != sizeof(CNodeMaterial))
-        {
-            char sError[256];
-            safesprintf(sError, 256, "Bad binary material %s.mab.  Size is %d, but engine expects size %d",
-                        sName, nSize, sizeof(CNodeMaterial));
-            AurResFree(pResource, 0);
-            return NULL;
-        }
-        pData = AurResGetDataBytes(sizeof(CNodeMaterial), pResource);
-    }
-    if (pData == NULL)
-    {
-        AurResFree(pResource, 0);
-        return NULL;
-    }
-    unsigned char* pBuffer = new unsigned char[sizeof(CNodeMaterial)];
-    memcpy(pBuffer, pData, sizeof(CNodeMaterial));
-    pMaterial = new CNodeMaterial;
-    memcpy(pMaterial, pBuffer, sizeof(CNodeMaterial));
-    delete[] pBuffer;
-    AurResFreeDataBytes(pResource, pData);
-    AurResFree(pResource, 0);
-    pMaterial->InitializeTextures();
-    return pMaterial;
-}
-
-// PC 0x005D8270
-CNodeMaterial* CAurMaterialLibrary::LoadLocalASCIIMaterial(char* sName)
-{
-    void* pResource = AurResGet(sName, ".mat", 0, true);
-    if (pResource == NULL)
-        return NULL;
-    CNodeMaterial* pMaterial = new CNodeMaterial;
-    for (;;)
-    {
-        char* pLine = AurResGetNextLine(pResource);
-        if (pLine == NULL)
-        {
-            break;
-        }
-        while (*pLine == ' ' || *pLine == '\t')
-        {
-            ++pLine;
-        }
-        if (*pLine != 0 && *pLine != '#')
-        {
-            char* pEnd = pLine + strlen(pLine) - 1;
-            for (; (ptrdiff_t)pEnd >= (ptrdiff_t)pLine; pEnd--)
-            {
-                if (*pEnd != '\n' && *pEnd != '\r' &&
-                    *pEnd != '\t' && *pEnd != ' ')
-                {
-                    break;
-                }
-                *pEnd = 0;
-            }
-            pMaterial->ParseField(pLine);
-        }
-    }
-    AurResFree(pResource, 0);
-    pMaterial->InitializeTextures();
-    return pMaterial;
-}
-
 void CAurMaterialLibrary::OutputBinaryMaterials(const char* sDirectory, int nMaterial)
 {
     switch (nMaterial)
@@ -777,4 +701,80 @@ void CAurMaterialLibrary::LoadGlobalRepository(const char* sFileName)
 void TestExport()
 {
     g_pMaterialLibrary->OutputBinaryMaterials("c:\\test\\mat\\", OUTPUT_NEW_MATERIALS);
+}
+
+// PC 0x005D8690
+CBaseMaterial* CAurMaterialLibrary::LoadLocalMaterial(char* sName)
+{
+    CNodeMaterial* pMaterial = 0;
+    void* pResource = AurResGet(sName, ".mab", 0, true);
+    if (pResource == NULL)
+        return LoadLocalASCIIMaterial(sName);
+    unsigned char* pData = AurResGetDataBytes(sizeof(unsigned int), pResource);
+    if (pData != NULL)
+    {
+        unsigned int nSize = *(unsigned int*)pData;
+        AurResFreeDataBytes(pResource, pData);
+        if (nSize != sizeof(CNodeMaterial))
+        {
+            char sError[256];
+            safesprintf(sError, 256, "Bad binary material %s.mab.  Size is %d, but engine expects size %d",
+                        sName, nSize, sizeof(CNodeMaterial));
+            AurResFree(pResource, 0);
+            return NULL;
+        }
+        pData = AurResGetDataBytes(sizeof(CNodeMaterial), pResource);
+    }
+    if (pData == NULL)
+    {
+        AurResFree(pResource, 0);
+        return NULL;
+    }
+    unsigned char* pBuffer = new unsigned char[sizeof(CNodeMaterial)];
+    memcpy(pBuffer, pData, sizeof(CNodeMaterial));
+    pMaterial = new CNodeMaterial;
+    memcpy(pMaterial, pBuffer, sizeof(CNodeMaterial));
+    delete[] pBuffer;
+    AurResFreeDataBytes(pResource, pData);
+    AurResFree(pResource, 0);
+    pMaterial->InitializeTextures();
+    return pMaterial;
+}
+
+// PC 0x005D8270
+CNodeMaterial* CAurMaterialLibrary::LoadLocalASCIIMaterial(char* sName)
+{
+    void* pResource = AurResGet(sName, ".mat", 0, true);
+    if (pResource == NULL)
+        return NULL;
+    CNodeMaterial* pMaterial = new CNodeMaterial;
+    for (;;)
+    {
+        char* pLine = AurResGetNextLine(pResource);
+        if (pLine == NULL)
+        {
+            break;
+        }
+        while (*pLine == ' ' || *pLine == '\t')
+        {
+            ++pLine;
+        }
+        if (*pLine != 0 && *pLine != '#')
+        {
+            char* pEnd = pLine + strlen(pLine) - 1;
+            for (; (ptrdiff_t)pEnd >= (ptrdiff_t)pLine; pEnd--)
+            {
+                if (*pEnd != '\n' && *pEnd != '\r' &&
+                    *pEnd != '\t' && *pEnd != ' ')
+                {
+                    break;
+                }
+                *pEnd = 0;
+            }
+            pMaterial->ParseField(pLine);
+        }
+    }
+    AurResFree(pResource, 0);
+    pMaterial->InitializeTextures();
+    return pMaterial;
 }

@@ -62,18 +62,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 BOOL CStatEntry::Save(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -96,12 +84,24 @@ BOOL CStatEntry::Load(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 
+BOOL CDefeatedCreature::Save(CResGFF* pRes, CResStruct* pStruct)
+{
+    pRes->WriteFieldINT(pStruct, m_nAppearance, "App", 0);
+    return pRes->WriteFieldINT(pStruct, m_nCount, "Data", 0);
+}
+
 BOOL CDefeatedCreature::Load(CResGFF* pRes, CResStruct* pStruct)
 {
     BOOL bSuccess;
     m_nAppearance = pRes->ReadFieldINT(pStruct, "App", bSuccess, 0);
     m_nCount = pRes->ReadFieldINT(pStruct, "Data", bSuccess, 0);
     return TRUE;
+}
+
+BOOL CSynergyStorage::Save(CResGFF* pRes, CResStruct* pStruct)
+{
+    pRes->WriteFieldINT(pStruct, m_nSynergy, "Syn", 0);
+    return pRes->WriteFieldINT(pStruct, m_nCount, "Data", 0);
 }
 
 BOOL CSynergyStorage::Load(CResGFF* pRes, CResStruct* pStruct)

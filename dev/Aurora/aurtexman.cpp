@@ -2273,50 +2273,6 @@ int BuildTextureNormalMap(unsigned char* pHeightField, float fScale, int& nWidth
     return 1;
 }
 
-void AurSnapshot(char* sFileName)
-{
-    static int k;
-    char sBuffer[64];
-    if (sFileName == NULL || strcmp(sFileName, "NULL") == 0)
-    {
-        sprintf(sBuffer, "snap%d.tga", ++k);
-    }
-    else
-    {
-        strcpy(sBuffer, sFileName);
-        int nLen = strlen(sBuffer);
-        if (nLen <= 3 || stricmp(sBuffer + nLen - 4, ".tga") != 0)
-        {
-            strcat(sBuffer, ".tga");
-        }
-    }
-    int viewport[4];
-    D3DRender::GetViewPort(viewport);
-    int nWidth = viewport[2];
-    int nHeight = viewport[3];
-    if (nWidth % 4 != 0)
-    {
-        nWidth = nWidth - nWidth % 4 + 4;
-    }
-    D3DRender::ReadPixelsFromBuffer(0, 0, nWidth, nHeight, Aurora::TEXTURE_FORMAT_RGBA, NULL);
-    int nSize = nWidth * nHeight * 4;
-    unsigned char* pPixels = new unsigned char[nSize];
-    memset(pPixels, 0, nSize);
-    D3DRender::ReadPixelsFromBuffer(0, 0, nWidth, nHeight, Aurora::TEXTURE_FORMAT_RGBA, pPixels);
-    ImageWriteTGA(sBuffer, nWidth, nHeight, 4, pPixels);
-    delete[] pPixels;
-}
-
-char* snapshot(char* sArguments)
-{
-    char sName[64];
-    if (sscanf(sArguments, "%s", sName) == 1)
-        AurSnapshot(sName);
-    else
-        AurSnapshot(NULL);
-    return "Attempted to save file";
-}
-
 // PC 0x00599C60
 void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare)
 {
@@ -2439,6 +2395,50 @@ void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare)
     pBackBuffer->Release();
     pDepthStencil->Release();
     pTexture->Release();
+}
+
+void AurSnapshot(char* sFileName)
+{
+    static int k;
+    char sBuffer[64];
+    if (sFileName == NULL || strcmp(sFileName, "NULL") == 0)
+    {
+        sprintf(sBuffer, "snap%d.tga", ++k);
+    }
+    else
+    {
+        strcpy(sBuffer, sFileName);
+        int nLen = strlen(sBuffer);
+        if (nLen <= 3 || stricmp(sBuffer + nLen - 4, ".tga") != 0)
+        {
+            strcat(sBuffer, ".tga");
+        }
+    }
+    int viewport[4];
+    D3DRender::GetViewPort(viewport);
+    int nWidth = viewport[2];
+    int nHeight = viewport[3];
+    if (nWidth % 4 != 0)
+    {
+        nWidth = nWidth - nWidth % 4 + 4;
+    }
+    D3DRender::ReadPixelsFromBuffer(0, 0, nWidth, nHeight, Aurora::TEXTURE_FORMAT_RGBA, NULL);
+    int nSize = nWidth * nHeight * 4;
+    unsigned char* pPixels = new unsigned char[nSize];
+    memset(pPixels, 0, nSize);
+    D3DRender::ReadPixelsFromBuffer(0, 0, nWidth, nHeight, Aurora::TEXTURE_FORMAT_RGBA, pPixels);
+    ImageWriteTGA(sBuffer, nWidth, nHeight, 4, pPixels);
+    delete[] pPixels;
+}
+
+char* snapshot(char* sArguments)
+{
+    char sName[64];
+    if (sscanf(sArguments, "%s", sName) == 1)
+        AurSnapshot(sName);
+    else
+        AurSnapshot(NULL);
+    return "Attempted to save file";
 }
 
 // INFERRED: from the K2 library's text and the Android library (0x333b10, 0x333d80, 0x333da0)

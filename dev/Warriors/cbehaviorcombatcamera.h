@@ -92,7 +92,6 @@ public:
     float FindNewAngle(Vector vFirst, Vector vSecond, int nMethod, BOOL bLimit);
     void AdjustCameraFocusFactors(CPlayerCreature* pPlayer);
     float CheckHeight(Vector vPosition);
-    BOOL FindIntersection(Vector vStart1, Vector vDirection1, Vector vStart2, Vector vDirection2, Vector& vIntersection);
     Vector Rotate2D(Vector& vDirection, float fDegrees);
     int FindTarget1Orientation(Vector& vDirection, Vector& vTarget1, Vector& vTarget2, BOOL bSideOnly);
     void CleanPlaceableTransparencyFlag();
@@ -117,7 +116,7 @@ public:
     void AdjustDistance(const CActionTrigger*);
     void AdjustViewAngle(Vector&, Vector&, float);
     BOOL IsBetween(CGameObject*, CGameObject*, CGameObject*);
-    BOOL LineIntersect2D(Vector, Vector, Vector, Vector, Vector&);
+    BOOL LineIntersect2D(Vector vStart1, Vector vDirection1, Vector vStart2, Vector vDirection2, Vector& vIntersection);
     void SetOrbitAngle(float fOrbitAngle);
     float GetAngle() { return m_fAngle; }
 

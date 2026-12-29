@@ -14,11 +14,7 @@ class CDefeatedCreature
 {
 public:
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
-    BOOL Save(CResGFF* pRes, CResStruct* pStruct)
-    {
-        pRes->WriteFieldINT(pStruct, m_nAppearance, "App", 0);
-        return pRes->WriteFieldINT(pStruct, m_nCount, "Data", 0);
-    }
+    BOOL Save(CResGFF* pRes, CResStruct* pStruct);
 
     int m_nAppearance;                  // +0
     int m_nCount;                       // +4
@@ -34,11 +30,7 @@ class CSynergyStorage
 {
 public:
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
-    BOOL Save(CResGFF* pRes, CResStruct* pStruct)
-    {
-        pRes->WriteFieldINT(pStruct, m_nSynergy, "Syn", 0);
-        return pRes->WriteFieldINT(pStruct, m_nCount, "Data", 0);
-    }
+    BOOL Save(CResGFF* pRes, CResStruct* pStruct);
 
     int m_nSynergy;                     // +0
     int m_nCount;                       // +4

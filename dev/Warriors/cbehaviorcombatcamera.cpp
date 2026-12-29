@@ -185,42 +185,42 @@ float CCameraCombat::CheckHeight(Vector vPosition)
     return fResult;
 }
 
-// PC 0x004128C0
-BOOL CCameraCombat::FindIntersection(Vector vStart1, Vector vDirection1, Vector vStart2, Vector vDirection2, Vector& vIntersection)
-{
-    float fSlope1;
-    float fOffset1;
-    float fSlope2;
-    float fOffset2;
-    if (vDirection1.m_fX != 0.0f)
-    {
-        fSlope1 = vDirection1.m_fY / vDirection1.m_fX;
-        fOffset1 = vStart1.m_fY - vStart1.m_fX * fSlope1;
-    }
-    else
-    {
-        fSlope1 = FLT_MAX;
-        fOffset1 = -FLT_MAX;
-    }
-    if (vDirection2.m_fX != 0.0f)
-    {
-        fSlope2 = vDirection2.m_fY / vDirection2.m_fX;
-        fOffset2 = vStart2.m_fY - vStart2.m_fX * fSlope2;
-    }
-    else
-    {
-        fSlope2 = FLT_MAX;
-        fOffset2 = -FLT_MAX;
-    }
-    if (fSlope1 != fSlope2)
-    {
-        float fX = (fOffset2 - fOffset1) / (fSlope1 - fSlope2);
-        vIntersection.m_fX = fX;
-        vIntersection.m_fY = fX * fSlope1 + fOffset1;
-        return TRUE;
-    }
-    return FALSE;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 char* fComCamDistFactor(char* sArguments)
 {
@@ -303,18 +303,18 @@ char* ComCamOrbitAngle(char* sArguments)
     return sResult;
 }
 
-void CCameraCombat::SetOrbitAngle(float fOrbitAngle)
-{
-    if (fOrbitAngle > COMBAT_CAMERA_MAX_ANGLE)
-    {
-        fOrbitAngle = COMBAT_CAMERA_MAX_ANGLE;
-    }
-    else if (fOrbitAngle < -COMBAT_CAMERA_MAX_ANGLE)
-    {
-        fOrbitAngle = -COMBAT_CAMERA_MAX_ANGLE;
-    }
-    m_fDefaultAngle = fOrbitAngle;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 char* ComCamSpeed(char* sArguments)
 {
@@ -1799,6 +1799,20 @@ void CCameraCombat::AdjustDistance(const CActionTrigger* pTrigger)
 {
 }
 
+void CCameraCombat::SetOrbitAngle(float fOrbitAngle)
+{
+    if (fOrbitAngle > COMBAT_CAMERA_MAX_ANGLE)
+    {
+        fOrbitAngle = COMBAT_CAMERA_MAX_ANGLE;
+    }
+    else if (fOrbitAngle < -COMBAT_CAMERA_MAX_ANGLE)
+    {
+        fOrbitAngle = -COMBAT_CAMERA_MAX_ANGLE;
+    }
+    m_fDefaultAngle = fOrbitAngle;
+}
+
+// PC 0x004128C0
 BOOL CCameraCombat::LineIntersect2D(Vector vStart1, Vector vDirection1, Vector vStart2, Vector vDirection2, Vector& vIntersection)
 {
     float fSlope1;
@@ -2588,7 +2602,7 @@ void CCombatMoveCamera::RepositionEdge()
     }
     Vector vDirection = m_pCombatCamera->Rotate2D(m_vEdges[1] - m_vEdges[0], fAngle);
     Vector vCorner = m_vEdges[1];
-    if (m_pCombatCamera->FindIntersection(m_vEdges[1], -vDirection, m_vEdges[0], m_pCombatCamera->Rotate2D(vDirection, -90.0f), vCorner) == TRUE)
+    if (m_pCombatCamera->LineIntersect2D(m_vEdges[1], -vDirection, m_vEdges[0], m_pCombatCamera->Rotate2D(vDirection, -90.0f), vCorner) == TRUE)
     {
         float fHeight;
         if (fabs(m_pCombatCamera->m_fAngle) != 1.0f && m_pTarget1 && m_pTarget2 && m_pTarget1->AsCPlayerCreature())

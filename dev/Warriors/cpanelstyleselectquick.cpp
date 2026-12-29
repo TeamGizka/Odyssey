@@ -15,6 +15,9 @@
 #include "crules.h"
 #include "cwartlktable.h"
 
+// The time an icon or the background takes to its new place
+#define QUICKSELECT_MOVE_TIME       0.25f
+
 // PC 0x0058A900
 CPanelStyleSelectQuick2::CPanelStyleSelectQuick2(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -59,6 +62,238 @@ CPanelStyleSelectQuick2::CPanelStyleSelectQuick2(CManagerWarriors* pManager)
         m_bFaded = FALSE;
     }
     CGuiManager::m_MouseInfo.ShowMouseCursor();
+}
+
+CPanelStyleSelectQuick::CPanelStyleSelectQuick(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    m_nCenter = -1;
+    StartLoadFromLayout("stylequick");
+    InitControl(m_lblStyleName, "LabelStyleName", TRUE);
+    InitControl(m_lblSelect, "LabelSelect", TRUE);
+    InitControl(m_lblBackground, "LabelBackground", TRUE);
+    InitControl(m_lblTitle, "LabelTitle", TRUE);
+    InitControl(m_lblStyles[0], "LabelStyle1", TRUE);
+    InitControl(m_lblStyles[1], "LabelStyle2", TRUE);
+    InitControl(m_lblStyles[2], "LabelStyle3", TRUE);
+    InitControl(m_lblStyles[3], "LabelStyle4", TRUE);
+    InitControl(m_lblStyles[4], "LabelStyle5", TRUE);
+    InitControl(m_lblStyles[5], "LabelStyle6", TRUE);
+    InitControl(m_lblStyles[6], "LabelStyle7", TRUE);
+    AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyleSelectQuick::OnA);
+    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelStyleSelectQuick::OnB);
+    AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelStyleSelectQuick::OnLeft);
+    AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelStyleSelectQuick::OnRight);
+    StopLoadFromLayout();
+    for (int nIcon = 0; nIcon < QUICKSELECT_NUM_ICONS; nIcon++)
+    {
+        m_cStyleExtents[nIcon] = m_lblStyles[nIcon].m_cExtent;
+    }
+    m_cOriginExtent = m_lblBackground.m_cExtent;
+    m_cBackgroundExtent = m_lblBackground.m_cExtent;
+    InitData();
+}
+
+void CPanelStyleSelectQuick::OnA(CGuiControl* pControl, long nParam)
+{
+    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_STYLE_SELECT_QUICK);
+    int nStyle = m_lData[m_nCenter]->m_nStyle;
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    for (int nSlot = 0; nSlot < STYLEMAPPING_NUM_SLOTS; nSlot++)
+    {
+        if (pPlayer->m_cStyleMapping.m_anStyle[nSlot] == nStyle)
+        {
+            pPlayer->m_cStyleMapping.m_anStyle[nSlot] = -1;
+        }
+    }
+    pPlayer->m_cStyleMapping.m_anStyle[m_nSlot] = nStyle;
+    if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector() != NULL)
+    {
+        m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->SetupIcons(TRUE);
+        pPlayer->StartStyleSwitch(m_lData[m_nCenter]->m_nStyle, FALSE, TRUE);
+    }
+}
+
+void CPanelStyleSelectQuick::OnB(CGuiControl* pControl, long nParam)
+{
+    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_STYLE_SELECT_QUICK);
+}
+
+void CPanelStyleSelectQuick::OnLeft(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1)
+    {
+        ScrollOnePosition(FALSE, TRUE);
+    }
+}
+
+void CPanelStyleSelectQuick::OnRight(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1)
+    {
+        ScrollOnePosition(TRUE, TRUE);
+    }
+}
+
+void CPanelStyleSelectQuick::InitData()
+{
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pPlayer != NULL)
+    {
+        PurgeDataList();
+        int nNumStyles = pPlayer->GetStyleList().num;
+        int nNumData = 0;
+        for (int nStyle = 0; nStyle <= nNumStyles; nStyle++)
+        {
+            CStyleDescriptor* pStyle = pPlayer->m_lStyles[pPlayer->GetStyleIndexOfStyleID(pPlayer->m_lStyles[nStyle]->m_nStyle)];
+            if (pStyle != NULL && pStyle->m_nStyle < 0)
+            {
+                continue;
+            }
+            m_lData.Add(new CQuickChangeData);
+            m_lData[nNumData]->m_nStyle = pPlayer->m_lStyles[nStyle]->m_nStyle;
+            m_lData[nNumData]->m_sName = g_pAppBase->GetTlkTable()->GetSimpleString(pStyle->m_nNameStrRef, TRUE, 0);
+            m_lData[nNumData]->m_sIcon = pStyle->m_sIcon;
+            AddControl(&m_lData[nNumData]->m_lblReserved32);
+            m_lData[nNumData]->m_lblReserved32.m_bEnabled = FALSE;
+            m_lData[nNumData]->m_lblReserved32.m_cBorder.m_cParams.SetFillImage(pStyle->m_sIcon, 0);
+            nNumData++;
+        }
+        SortData();
+    }
+}
+
+CPanelStyleSelectQuick::~CPanelStyleSelectQuick()
+{
+    PurgeDataList();
+}
+
+void CPanelStyleSelectQuick::PurgeDataList()
+{
+    int nNumData = m_lData.num;
+    for (int nData = 0; nData < nNumData; nData++)
+    {
+        delete m_lData[nData];
+    }
+    m_lData.num = 0;
+}
+
+void CPanelStyleSelectQuick::ScrollOnePosition(BOOL bRight, BOOL bAppend)
+{
+    int nNumData = m_lData.num;
+    if (nNumData < 2)
+    {
+        return;
+    }
+    GuiEventType eType = bAppend ? GUI_EVENT_TYPE_APPEND : GUI_EVENT_TYPE_REPLACE;
+    int nCenter = m_nCenter + (bRight ? 1 : -1);
+    if (nCenter < 0)
+    {
+        nCenter = nNumData - 1;
+    }
+    else
+    {
+        nCenter = nCenter % nNumData;
+    }
+
+    int nStyle = nCenter;
+    m_lblStyles[QUICKSELECT_CENTER].m_cEventScheduler.AddEventMove(m_cStyleExtents[bRight ? 4 : 2], m_cStyleExtents[QUICKSELECT_CENTER], QUICKSELECT_MOVE_TIME, 0.0f, eType);
+    m_lblStyles[QUICKSELECT_CENTER].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
+    nStyle = (nStyle + 1) % m_lData.num;
+    m_lblStyles[4].m_cEventScheduler.AddEventMove(m_cStyleExtents[bRight ? 5 : 3], m_cStyleExtents[4], QUICKSELECT_MOVE_TIME, 0.0f, eType);
+    m_lblStyles[4].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
+    nStyle = (nCenter + 2) % m_lData.num;
+    m_lblStyles[5].m_cEventScheduler.AddEventMove(m_cStyleExtents[bRight ? 6 : 4], m_cStyleExtents[5], QUICKSELECT_MOVE_TIME, 0.0f, eType);
+    m_lblStyles[5].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
+    nStyle = (nCenter + m_lData.num - 1) % m_lData.num;
+    m_lblStyles[2].m_cEventScheduler.AddEventMove(m_cStyleExtents[bRight ? 3 : 1], m_cStyleExtents[2], QUICKSELECT_MOVE_TIME, 0.0f, eType);
+    m_lblStyles[2].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
+    nStyle = (nCenter + m_lData.num - 2) % m_lData.num;
+    m_lblStyles[1].m_cEventScheduler.AddEventMove(m_cStyleExtents[bRight ? 2 : 0], m_cStyleExtents[1], QUICKSELECT_MOVE_TIME, 0.0f, eType);
+    m_lblStyles[1].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
+
+    m_nCenter = nCenter;
+    m_lblStyleName.m_cText.m_cParams.SetText(m_lData[m_nCenter]->m_sName);
+}
+
+void CPanelStyleSelectQuick::SortData()
+{
+    int nNumData = m_lData.num;
+    for (int nData = 0; nData < nNumData; nData++)
+    {
+        for (int nNext = nData + 1; nNext < nNumData; nNext++)
+        {
+            if (m_lData[nData]->m_sName > m_lData[nNext]->m_sName)
+            {
+                CQuickChangeData* pTemp = m_lData[nData];
+                m_lData[nData] = m_lData[nNext];
+                m_lData[nNext] = pTemp;
+            }
+        }
+    }
+}
+
+BOOL CPanelStyleSelectQuick::SetCurrentStyleID(int nStyle)
+{
+    int nNumData = m_lData.num;
+    int nData;
+    for (nData = 0; nData < nNumData; nData++)
+    {
+        if (m_lData[nData]->m_nStyle == nStyle)
+        {
+            break;
+        }
+    }
+    if (nData == nNumData)
+    {
+        nData = 0;
+    }
+    SetCenterIndex(nData, TRUE);
+    return TRUE;
+}
+
+void CPanelStyleSelectQuick::SetCenterIndex(int nIndex, BOOL bInstant)
+{
+    int nNumData = m_lData.num;
+    if (nIndex < 0 || nIndex >= nNumData)
+    {
+        return;
+    }
+    m_nCenter = nIndex;
+
+    int nStyle = nIndex;
+    m_lblStyles[QUICKSELECT_CENTER].SetExtent(m_cStyleExtents[QUICKSELECT_CENTER]);
+    m_lblStyles[QUICKSELECT_CENTER].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
+    nStyle = (nStyle + 1) % nNumData;
+    m_lblStyles[4].SetExtent(m_cStyleExtents[4]);
+    m_lblStyles[4].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
+    nStyle = (nStyle + 1) % nNumData;
+    m_lblStyles[5].SetExtent(m_cStyleExtents[5]);
+    m_lblStyles[5].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
+    nStyle = (nIndex + nNumData - 1) % nNumData;
+    m_lblStyles[2].SetExtent(m_cStyleExtents[2]);
+    m_lblStyles[2].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
+    m_lblStyles[1].SetExtent(m_cStyleExtents[1]);
+    m_lblStyles[1].m_cBorder.m_cParams.SetFillImage(m_lData[nStyle]->m_sIcon, 0);
+
+    m_lblStyleName.m_cText.m_cParams.SetText(m_lData[m_nCenter]->m_sName);
+}
+
+void CPanelStyleSelectQuick::Open()
+{
+    m_lblBackground.m_cEventScheduler.AddEventMove(m_cOriginExtent, m_cBackgroundExtent, QUICKSELECT_MOVE_TIME, 0.0f, GUI_EVENT_TYPE_REPLACE);
+}
+
+void CPanelStyleSelectQuick::Close()
+{
+    m_lblBackground.m_cEventScheduler.AddEventMove(m_cBackgroundExtent, m_cOriginExtent, QUICKSELECT_MOVE_TIME, 0.0f, GUI_EVENT_TYPE_REPLACE);
+}
+
+void CPanelStyleSelectQuick::SetOriginExtent(CGuiExtent cExtent)
+{
+    m_cOriginExtent = cExtent;
+    m_cOriginExtent.m_nLeft -= m_cExtent.m_nLeft;
+    m_cOriginExtent.m_nTop -= m_cExtent.m_nTop;
 }
 
 // PC 0x0058A3F0
