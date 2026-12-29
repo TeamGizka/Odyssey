@@ -119,7 +119,7 @@ int FindNodeIndexDFS(MdlNode* pNode, const char* sNodeName)
 
     MakeInlineNodeList(pNode, lstNodes);
 
-    for (i = 0; i < lstNodes.m_nCount; i++)
+    for (i = 0; i < lstNodes.GetSize(); i++)
     {
         if (stricmp(lstNodes[i]->TranslateNodeName(), sNodeName) == 0)
         {
@@ -155,7 +155,7 @@ void MdlNodeSkin::InternalPostProcess(int nPass, MdlNode* pRoot)
             m_nPositionOffset = 0;
             m_nNormalOffset = 12;
             int nOffset = 24;
-            if (m_pPostProcess->m_lVertexAlphas.m_nCount > 0)
+            if (m_pPostProcess->m_lVertexAlphas.GetSize() > 0)
             {
                 m_nVertexFormat |= VERTEX_FORMAT_ALPHA;
                 m_nAlphaOffset = nOffset;
@@ -207,7 +207,7 @@ void MdlNodeSkin::InternalPostProcess(int nPass, MdlNode* pRoot)
             RemoveTemporaryArraysDispatch();
         }
     }
-    else if (m_lstSkinWeights.m_nCount != 0)
+    else if (m_lstSkinWeights.GetSize() != 0)
     {
         PostProcessBones(pRoot);
     }

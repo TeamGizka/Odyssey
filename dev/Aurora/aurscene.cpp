@@ -1849,7 +1849,7 @@ CAurObject* Scene::HitCheckGob(Vector vStart, Vector vEnd, Vector* pHit, CHitInf
                 continue;
             }
             int nFound = 0;
-            for (int k = 0; k < pHitInfo->m_lIgnoreObjects.m_nCount; k++)
+            for (int k = 0; k < pHitInfo->m_lIgnoreObjects.GetSize(); k++)
             {
                 if (pHitInfo->m_lIgnoreObjects[k] == pGob)
                 {
@@ -1897,7 +1897,7 @@ CAurObject* Scene::HitCheckVisibleGob(Vector vStart, Vector vEnd, Vector* pHit, 
                 continue;
             }
             int nFound = 0;
-            for (int k = 0; k < pHitInfo->m_lIgnoreObjects.m_nCount; k++)
+            for (int k = 0; k < pHitInfo->m_lIgnoreObjects.GetSize(); k++)
             {
                 if (pHitInfo->m_lIgnoreObjects[k] == pGob)
                 {
@@ -2478,7 +2478,7 @@ void Scene::GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, 
                     vMaximum.m_fY = (vMaximum.m_fY - light.m_vWorldPosition.m_fY) * fScale + light.m_vWorldPosition.m_fY;
                 }
                 bool bOutside = false;
-                for (int i = 0; i < CurrentCamera->m_lstViewVolume.m_nCount; i++)
+                for (int i = 0; i < CurrentCamera->m_lstViewVolume.GetSize(); i++)
                 {
                     if (BoxAbovePlane(vMinimum, vMaximum, CurrentCamera->m_lstViewVolume[i]) > 0.0f)
                     {
@@ -2525,7 +2525,7 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
     static unsigned long nVertexToken = D3DRender::RequestPool(0, 16 * sizeof(RenderVertexVC), 2, 0x11, &nVertexToken);
     float fAlpha = fOpacity * SHADOW_OPACITY_SCALE;
     float fFadePerMeter = bFade ? fAlpha / fRadius : 0.0f;
-    for (int i = 0; i < lstCasters.m_nCount; i++)
+    for (int i = 0; i < lstCasters.GetSize(); i++)
     {
         Gob* pGob = lstCasters[i];
         D3DRender::Clear(CLEAR_STENCIL);
@@ -3285,18 +3285,18 @@ void Scene::SortEmitters(List<PartEmitter*>& lstEmitters)
     int i;
     for (i = 0; i < lstEmitters.m_nCount; i++)
     {
-        PartEmitter* pEmitter = lstEmitters.m_pList[i];
+        PartEmitter* pEmitter = lstEmitters[i];
         if (pEmitter->m_pAurObject)
         {
             int j;
             for (j = 0; j < lstGobEmitters.m_nCount; j++)
             {
-                if (lstGobEmitters.m_pList[j]->GetGob() == pEmitter->m_pAurObject)
+                if (lstGobEmitters[j]->GetGob() == pEmitter->m_pAurObject)
                     break;
             }
             if (j == lstGobEmitters.m_nCount)
                 lstGobEmitters.Add(new GobEmitterContainer(pEmitter->m_pAurObject));
-            GobEmitterContainer* pContainer = lstGobEmitters.m_pList[j];
+            GobEmitterContainer* pContainer = lstGobEmitters[j];
             if (pContainer)
                 pContainer->AddEmitter(pEmitter);
         }
@@ -3314,7 +3314,7 @@ void Scene::SortEmitters(List<PartEmitter*>& lstEmitters)
     RemoveDuplicatePoints(lstPositions, EMITTER_SAME_POSITION_TOLERANCE, lstUniquePositions, lstMap);
     List<MultipleSingleEmitterContainer*> lstMultipleEmitters;
     for (i = 0; i < lstMap.m_nCount; i++)
-        lstMultipleEmitters.Add(new MultipleSingleEmitterContainer(lstUniquePositions.m_pList[lstMap.m_pList[i]]));
+        lstMultipleEmitters.Add(new MultipleSingleEmitterContainer(lstUniquePositions[lstMap[i]]));
     for (i = 0; i < lstSingleEmitters.m_nCount; i++)
     {
         lstMultipleEmitters[lstMap[i]]->AddEmitter(*lstSingleEmitters[i]->GetEmitterList());
@@ -3324,25 +3324,25 @@ void Scene::SortEmitters(List<PartEmitter*>& lstEmitters)
     lstContainers.SetSize(lstMultipleEmitters.m_nCount + lstGobEmitters.m_nCount);
     lstContainers.m_nCount = 0;
     for (i = 0; i < lstMultipleEmitters.m_nCount; i++)
-        lstContainers.Add(lstMultipleEmitters.m_pList[i]);
+        lstContainers.Add(lstMultipleEmitters[i]);
     for (i = 0; i < lstGobEmitters.m_nCount; i++)
-        lstContainers.Add(lstGobEmitters.m_pList[i]);
+        lstContainers.Add(lstGobEmitters[i]);
     if (lstContainers.m_nCount > 0)
         qsort(lstContainers.m_pList, lstContainers.m_nCount, sizeof(ISortEmittersContainer*), ISortEmittersContainerCompare);
     for (i = 0; i < lstContainers.m_nCount; i++)
-        lstContainers.m_pList[i]->SortInternal();
+        lstContainers[i]->SortInternal();
     int nEmitter = 0;
     for (i = 0; i < lstContainers.m_nCount; i++)
     {
-        PartEmitter** ppEmitters = lstContainers.m_pList[i]->GetEmitterList();
-        int nEmitters = lstContainers.m_pList[i]->GetNumEmitters();
+        PartEmitter** ppEmitters = lstContainers[i]->GetEmitterList();
+        int nEmitters = lstContainers[i]->GetNumEmitters();
         for (int j = 0; j < nEmitters; j++)
-            lstEmitters.m_pList[nEmitter++] = ppEmitters[j];
+            lstEmitters[nEmitter++] = ppEmitters[j];
     }
     for (i = 0; i < lstContainers.m_nCount; i++)
     {
-        if (lstContainers.m_pList[i] != (ISortEmittersContainer*)0xDDDDDDDD)
-            delete lstContainers.m_pList[i];
+        if (lstContainers[i] != (ISortEmittersContainer*)0xDDDDDDDD)
+            delete lstContainers[i];
     }
 }
 
@@ -3388,7 +3388,7 @@ void Scene::DoHighlightTriggers(bool bAdditive)
             i++;
     }
     i = 0;
-    while (i < lstTriggers.m_nCount)
+    while (i < lstTriggers.GetSize())
     {
         SetShadowStencilBuffer();
         D3DRender::Disable(Aurora::ENABLE_BLEND);
@@ -3399,23 +3399,23 @@ void Scene::DoHighlightTriggers(bool bAdditive)
         D3DRender::SetStencilFunc(Aurora::CMP_ALWAYS, TRIGGER_STENCIL_MASK, TRIGGER_STENCIL_MASK);
         D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_INCREMENT, Aurora::STENCIL_KEEP);
         Dx9State::SetRenderState(D3DRS_CULLMODE, cullTranslationTable[0]);
-        lstTriggers.m_pList[i]->DrawVolume();
+        lstTriggers[i]->DrawVolume();
         D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_DECREMENT, Aurora::STENCIL_KEEP);
         Dx9State::SetRenderState(D3DRS_CULLMODE, cullTranslationTable[1]);
-        lstTriggers.m_pList[i]->DrawVolume();
+        lstTriggers[i]->DrawVolume();
         Dx9State::SetRenderState(D3DRS_CULLMODE, cullTranslationTable[1]);
         D3DRender::SetColorMask(TRUE, TRUE, TRUE, TRUE);
         {
             // The whole view is filled where the stencil says that the volume is.
             List<Vector> lstVertices;
-            lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_BOTTOM].m_vNormal,
-                                            CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_LEFT].m_vNormal)));
-            lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_RIGHT].m_vNormal,
-                                            CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_BOTTOM].m_vNormal)));
-            lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_TOP].m_vNormal,
-                                            CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_RIGHT].m_vNormal)));
-            lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_LEFT].m_vNormal,
-                                            CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_TOP].m_vNormal)));
+            lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume[Camera::VIEW_PLANE_BOTTOM].m_vNormal,
+                                            CurrentCamera->m_lstViewVolume[Camera::VIEW_PLANE_LEFT].m_vNormal)));
+            lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume[Camera::VIEW_PLANE_RIGHT].m_vNormal,
+                                            CurrentCamera->m_lstViewVolume[Camera::VIEW_PLANE_BOTTOM].m_vNormal)));
+            lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume[Camera::VIEW_PLANE_TOP].m_vNormal,
+                                            CurrentCamera->m_lstViewVolume[Camera::VIEW_PLANE_RIGHT].m_vNormal)));
+            lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume[Camera::VIEW_PLANE_LEFT].m_vNormal,
+                                            CurrentCamera->m_lstViewVolume[Camera::VIEW_PLANE_TOP].m_vNormal)));
             D3DRender::PushCurrentMatrix();
             float fZ = CurrentCamera->m_vPosition.m_fZ;
             float fY = CurrentCamera->m_vPosition.m_fY;
@@ -3425,7 +3425,7 @@ void Scene::DoHighlightTriggers(bool bAdditive)
             D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
             D3DRender::SetStencilFunc(Aurora::CMP_LEQUAL, 1 << (nStencilBits - 1), 0xFFFFFFFF);
             D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP);
-            PartTrigger* pTrigger = lstTriggers.m_pList[i];
+            PartTrigger* pTrigger = lstTriggers[i];
             if (pTrigger->m_bHighlightColor)
             {
                 float fAlpha = (sinf(pTrigger->m_fHighlightBlend * m_fHighlightTime) + 1.0f) * pTrigger->m_fHighlightAlpha * 0.5f;
@@ -3532,51 +3532,51 @@ void Scene::SetupOceanVerts()
     }
     for (j = 0; j <= nColumns; j++)
     {
-        for (i = 0; i < lstProfile.m_nCount; i++)
+        for (i = 0; i < lstProfile.GetSize(); i++)
         {
-            lstColumns.m_pList[j].Add(Vector(((float)j / (float)nColumns - 0.5f) * fAspect, 0.0f, 0.0f) + lstProfile.m_pList[i]);
+            lstColumns[j].Add(Vector(((float)j / (float)nColumns - 0.5f) * fAspect, 0.0f, 0.0f) + lstProfile[i]);
         }
     }
 
     // One strip that runs to and fro over the rows.
     bool bForward = true;
-    for (i = lstProfile.m_nCount - 1; i > 0; i--)
+    for (i = lstProfile.GetSize() - 1; i > 0; i--)
     {
         if (bForward)
         {
             for (j = 0; j <= nColumns; j++)
             {
-                Vector& vFar = lstColumns.m_pList[j].m_pList[i];
+                Vector& vFar = lstColumns[j][i];
                 lstStrip.Add(vFar + Vector(0.0f, 0.0f, -OCEAN_VERTEX_DROP));
-                Vector& vNear = lstColumns.m_pList[j].m_pList[i - 1];
+                Vector& vNear = lstColumns[j][i - 1];
                 lstStrip.Add(vNear + Vector(0.0f, 0.0f, -OCEAN_VERTEX_DROP));
             }
-            Vector& vLast = lstColumns.m_pList[nColumns - 1].m_pList[i - 1];
+            Vector& vLast = lstColumns[nColumns - 1][i - 1];
             lstStrip.Add(vLast + Vector(0.0f, 0.0f, -OCEAN_VERTEX_DROP));
         }
         else
         {
             for (j = nColumns; j >= 0; j--)
             {
-                Vector& vFar = lstColumns.m_pList[j].m_pList[i];
+                Vector& vFar = lstColumns[j][i];
                 lstStrip.Add(vFar + Vector(0.0f, 0.0f, -OCEAN_VERTEX_DROP));
-                Vector& vNear = lstColumns.m_pList[j].m_pList[i - 1];
+                Vector& vNear = lstColumns[j][i - 1];
                 lstStrip.Add(vNear + Vector(0.0f, 0.0f, -OCEAN_VERTEX_DROP));
             }
-            Vector& vLast = lstColumns.m_pList[0].m_pList[i - 1];
+            Vector& vLast = lstColumns[0][i - 1];
             lstStrip.Add(vLast + Vector(0.0f, 0.0f, -OCEAN_VERTEX_DROP));
         }
         bForward = !bForward;
     }
 
-    m_nOceanVertexCount = lstStrip.m_nCount;
-    int nSize = lstStrip.m_nCount * sizeof(Vector);
+    m_nOceanVertexCount = lstStrip.GetSize();
+    int nSize = lstStrip.GetSize() * sizeof(Vector);
     m_nOceanVertexPool = D3DRender::RequestPool(0, nSize, D3DFVF_XYZ | D3DFVF_DIFFUSE, 16, (unsigned long*)&m_nOceanVertexPool);
     static Vector* pvOceanRenderVerts;
     pvOceanRenderVerts = (Vector*)D3DRender::LockPool(m_nOceanVertexPool, 0, 0, D3DLOCK_DISCARD);
-    for (i = 0; i < lstStrip.m_nCount; i++)
+    for (i = 0; i < lstStrip.GetSize(); i++)
     {
-        Vector& vVertex = lstStrip.m_pList[i];
+        Vector& vVertex = lstStrip[i];
         pvOceanRenderVerts[i].m_fX = vVertex.m_fX;
         pvOceanRenderVerts[i].m_fY = vVertex.m_fY;
         pvOceanRenderVerts[i].m_fZ = vVertex.m_fZ;
@@ -3717,7 +3717,7 @@ void Scene::RenderLensFlares()
     int bFogEnabled = false;
     for (int i = 0; i < lights.m_nCount; i++)
     {
-        PartLight* pLight = lights.m_pList[i];
+        PartLight* pLight = lights[i];
         MdlNodeLight* pNode = (MdlNodeLight*)pLight->m_pNode;
         if (pNode->m_lstTextures.m_nCount == 0)
             continue;
@@ -3786,12 +3786,12 @@ void Scene::RenderLensFlares()
         for (int j = 0; j < pNode->m_lstTextures.GetSize(); j++)
         {
             bCareAboutLum = false;
-            pNode->m_lstTextures.m_pList[j]->Bind();
+            pNode->m_lstTextures[j]->Bind();
             bCareAboutLum = true;
             Vector vPosition;
-            vPosition = pNode->m_lstFlarePositions.m_pList[j] * vDirection;
+            vPosition = pNode->m_lstFlarePositions[j] * vDirection;
             Vector vColor;
-            vColor = (pNode->m_lstFlareColorShifts.m_pList[j] + pLight->m_vColor) * pLight->m_nReserved8C * fFacing *
+            vColor = (pNode->m_lstFlareColorShifts[j] + pLight->m_vColor) * pLight->m_nReserved8C * fFacing *
                             (pNode->m_fFlareRadius - fDistance) / pNode->m_fFlareRadius;
             if (vColor.m_fX < 0.0f)
                 vColor.m_fX = 0.0f;
@@ -3805,7 +3805,7 @@ void Scene::RenderLensFlares()
                 vColor.m_fZ = 0.0f;
             else if (vColor.m_fZ > 1.0f)
                 vColor.m_fZ = 1.0f;
-            float fSize = pNode->m_lstFlareSizes.m_pList[j] / pNode->m_fFlareRadius * (pNode->m_fFlareRadius - fDistance) *
+            float fSize = pNode->m_lstFlareSizes[j] / pNode->m_fFlareRadius * (pNode->m_fFlareRadius - fDistance) *
                           LENS_FLARE_SIZE;
             D3DRender::PushCurrentMatrix();
             D3DRender::Translate(vPosition.m_fX, vPosition.m_fY, 0.0f);
@@ -3849,7 +3849,7 @@ void Scene::UpdateEmitters()
 {
     List<PartEmitter*> lstEmitters;
     m_pSceneManager->GetAllEmitters(lstEmitters);
-    for (int i = 0; i < lstEmitters.m_nCount; i++)
+    for (int i = 0; i < lstEmitters.GetSize(); i++)
     {
         PartEmitter* pEmitter = lstEmitters[i];
         for (int j = 0; j < 100; j++)
@@ -4120,7 +4120,7 @@ void Scene::RenderShadows()
             }
             D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
             for (int i = 0; i < lstCasters.m_nCount; i++)
-                ProjectDynamicShadow(lstCasters.m_pList[i], pLight);
+                ProjectDynamicShadow(lstCasters[i], pLight);
             D3DRender::EnablePixelShaders(2, false, NULL, NULL, NULL, NULL);
             D3DRender::Enable(Aurora::ENABLE_STENCIL_TEST);
             D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
@@ -4155,10 +4155,10 @@ void Scene::AnimateCameras(float fTimeStep)
 {
     m_bRendered = false;
     currentscene = this;
-    for (int i = m_lstCameras.m_nCount; i != 0;)
+    for (int i = m_lstCameras.GetSize(); i != 0;)
     {
         i--;
-        if (i < m_lstCameras.m_nCount)
+        if (i < m_lstCameras.GetSize())
         {
             m_lstCameras[i]->Animate(fTimeStep);
         }
@@ -4404,7 +4404,7 @@ CAurRoom::~CAurRoom()
 // PC 0x005EAF90
 CAurRoom* Scene::FindRoom(char* sName)
 {
-    for (int i = 0; i < m_lstRooms.m_nCount; i++)
+    for (int i = 0; i < m_lstRooms.GetSize(); i++)
     {
         if (_stricmp(sName, m_lstRooms[i]->m_sName) == 0)
         {
@@ -4434,7 +4434,7 @@ int Scene::GetIgnoreVisibilityGraph()
 // PC 0x005ED8C0
 void Scene::ClearWalkability()
 {
-    for (int i = 0; i < m_lstRooms.m_nCount; i++)
+    for (int i = 0; i < m_lstRooms.GetSize(); i++)
     {
         m_lstRooms[i]->m_lstWalkableRooms.Clear();
     }
@@ -4442,7 +4442,7 @@ void Scene::ClearWalkability()
 // PC 0x005ED950
 void Scene::ClearVisibility()
 {
-    for (int i = 0; i < m_lstRooms.m_nCount; i++)
+    for (int i = 0; i < m_lstRooms.GetSize(); i++)
     {
         m_lstRooms[i]->m_lstVisibleRooms.Clear();
     }
@@ -4542,11 +4542,11 @@ int Scene::SaveVisibility(char* sPath, char* sName)
     {
         return pFile != 0;
     }
-    for (int i = 0; i < m_lstRooms.m_nCount; i++)
+    for (int i = 0; i < m_lstRooms.GetSize(); i++)
     {
         fprintf(pFile, "%s %d\n", m_lstRooms[i]->m_sName,
-                m_lstRooms[i]->m_lstVisibleRooms.m_nCount);
-        for (int j = 0; j < m_lstRooms[i]->m_lstVisibleRooms.m_nCount; j++)
+                m_lstRooms[i]->m_lstVisibleRooms.GetSize());
+        for (int j = 0; j < m_lstRooms[i]->m_lstVisibleRooms.GetSize(); j++)
         {
             fprintf(pFile, "  %s\n", m_lstRooms[i]->m_lstVisibleRooms[j]->m_sName);
         }
@@ -4557,7 +4557,7 @@ int Scene::SaveVisibility(char* sPath, char* sName)
 // PC 0x005EB100
 CAurRoom* Scene::GetRoom(int nRoom)
 {
-    if (nRoom < 0 || nRoom >= m_lstRooms.m_nCount)
+    if (nRoom < 0 || nRoom >= m_lstRooms.GetSize())
     {
         return 0;
     }
@@ -4680,11 +4680,11 @@ int CAurRoom::RoomGobCount()
 // PC 0x005EB160
 Gob* CAurRoom::GetRoomGob(int nIndex)
 {
-    if (nIndex < m_lstNonShadowedGobs.m_nCount)
+    if (nIndex < m_lstNonShadowedGobs.GetSize())
     {
         return m_lstNonShadowedGobs[nIndex];
     }
-    return m_lstShadowedGobs[nIndex - m_lstNonShadowedGobs.m_nCount];
+    return m_lstShadowedGobs[nIndex - m_lstNonShadowedGobs.GetSize()];
 }
 
 // PC 0x005E7D00
@@ -4716,7 +4716,7 @@ void FindRoomGobNodes(MdlNode* pNode, char* sModelName, List<MdlNode*>& lstNonSh
     int nNonShadowedLength = strlen(sNonShadowed);
     int nShadowedLength = strlen(sShadowed);
     int nLength = strlen(sModelName);
-    for (int i = 0; i < pNode->m_lChildren.m_nCount; i++)
+    for (int i = 0; i < pNode->m_lChildren.GetSize(); i++)
     {
         char* sName = pNode->m_lChildren[i]->TranslateNodeName();
         if (strncmp(sModelName, sName, nLength) != 0)
@@ -4981,14 +4981,14 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
 static void DeleteRoomParts(Scene* pScene, CAurRoom* pRoom)
 {
     int i;
-    for (i = 0; i < pRoom->m_lstTriMeshes.m_nCount; i++)
+    for (i = 0; i < pRoom->m_lstTriMeshes.GetSize(); i++)
     {
         if (pRoom->m_lstTriMeshes[i]->m_pAurObject == 0)
         {
             delete pRoom->m_lstTriMeshes[i];
         }
     }
-    for (i = 0; i < pRoom->m_lstLights.m_nCount; i++)
+    for (i = 0; i < pRoom->m_lstLights.GetSize(); i++)
     {
         if (pRoom->m_lstLights[i]->m_pAurObject == 0)
         {
@@ -4996,21 +4996,21 @@ static void DeleteRoomParts(Scene* pScene, CAurRoom* pRoom)
             delete pRoom->m_lstLights[i];
         }
     }
-    for (i = 0; i < pRoom->m_lstEmitters.m_nCount; i++)
+    for (i = 0; i < pRoom->m_lstEmitters.GetSize(); i++)
     {
         if (pRoom->m_lstEmitters[i]->m_pAurObject == 0)
         {
             delete pRoom->m_lstEmitters[i];
         }
     }
-    for (i = 0; i < pRoom->m_lstCloths.m_nCount; i++)
+    for (i = 0; i < pRoom->m_lstCloths.GetSize(); i++)
     {
         if (pRoom->m_lstEmitters[i]->m_pAurObject == 0)
         {
             delete pRoom->m_lstCloths[i];
         }
     }
-    for (i = 0; i < pRoom->m_lstBins.m_nCount; i++)
+    for (i = 0; i < pRoom->m_lstBins.GetSize(); i++)
     {
         delete pRoom->m_lstBins[i];
     }
@@ -5021,17 +5021,17 @@ static void DeleteRoomParts(Scene* pScene, CAurRoom* pRoom)
     pRoom->m_lstCloths.m_nCount = 0;
     pRoom->m_lstBins.m_nCount = 0;
     pRoom->m_pWalkMesh = 0;
-    for (i = 0; i < pRoom->m_lstNonShadowedGobs.m_nCount; i++)
+    for (i = 0; i < pRoom->m_lstNonShadowedGobs.GetSize(); i++)
     {
         delete pRoom->m_lstNonShadowedGobs[i];
     }
-    for (i = 0; i < pRoom->m_lstShadowedGobs.m_nCount; i++)
+    for (i = 0; i < pRoom->m_lstShadowedGobs.GetSize(); i++)
     {
         delete pRoom->m_lstShadowedGobs[i];
     }
     pRoom->m_lstNonShadowedGobs.Clear();
     pRoom->m_lstShadowedGobs.Clear();
-    for (i = 0; i < pRoom->m_lstAnimatedObjects.m_nCount; i++)
+    for (i = 0; i < pRoom->m_lstAnimatedObjects.GetSize(); i++)
     {
         delete pRoom->m_lstAnimatedObjects[i];
     }
@@ -5060,29 +5060,29 @@ void Scene::AddFacesToBins(PartAABB* pAABB, const Vector& vOffset, List<List<Lis
     Vector vThird;
     for (int i = 0; i < pNode->m_lFaces.m_nCount; i++)
     {
-        MaxFace& face = pNode->m_lFaces.m_pList[i];
+        MaxFace& face = pNode->m_lFaces[i];
         bool bGrassInUse = AurGrassMaterialInUse(face.m_nSurfaceType);
         if (!bGrassInUse)
             continue;
-        vFirst = pNode->m_lVertices.m_pList[face.m_anVertexIndices[0]];
+        vFirst = pNode->m_lVertices[face.m_anVertexIndices[0]];
         vFirst = qOrientation * vFirst + vPosition;
-        vSecond = pNode->m_lVertices.m_pList[face.m_anVertexIndices[1]];
+        vSecond = pNode->m_lVertices[face.m_anVertexIndices[1]];
         vSecond = qOrientation * vSecond + vPosition;
-        vThird = pNode->m_lVertices.m_pList[face.m_anVertexIndices[2]];
+        vThird = pNode->m_lVertices[face.m_anVertexIndices[2]];
         vThird = qOrientation * vThird + vPosition;
         int nX;
         int nY;
         roundToInt(nX, (float)floor((vFirst.m_fX - vOffset.m_fX) / binsize));
         roundToInt(nY, (float)floor((vFirst.m_fY - vOffset.m_fY) / binsize));
         nX = __max(0, __min(nX, lstBins.m_nCount - 1));
-        nY = __max(0, __min(nY, lstBins.m_pList[nX].m_nCount - 1));
-        List<CAurTriangleBin*>& lstBin = lstBins.m_pList[nX].m_pList[nY];
+        nY = __max(0, __min(nY, lstBins[nX].m_nCount - 1));
+        List<CAurTriangleBin*>& lstBin = lstBins[nX][nY];
         CAurTriangleBin* pBin = NULL;
         for (int nBin = 0; nBin < lstBin.m_nCount; nBin++)
         {
-            if (lstBin.m_pList[nBin]->m_nGrassInfo == face.m_nSurfaceType)
+            if (lstBin[nBin]->m_nGrassInfo == face.m_nSurfaceType)
             {
-                pBin = lstBin.m_pList[nBin];
+                pBin = lstBin[nBin];
                 break;
             }
         }
@@ -5412,12 +5412,12 @@ int CAurRoom::PlayAnimation(char* sAnimation, float fSpeed, int nFlags, float fB
 {
     bool bPlayed = true;
     int i;
-    for (i = 0; i < m_lstNonShadowedGobs.m_nCount; i++)
+    for (i = 0; i < m_lstNonShadowedGobs.GetSize(); i++)
     {
         int nResult = m_lstNonShadowedGobs[i]->PlayAnimation(sAnimation, fSpeed, nFlags, fBlend, fStart, 0);
         bPlayed = bPlayed && nResult != 0;
     }
-    for (i = 0; i < m_lstShadowedGobs.m_nCount; i++)
+    for (i = 0; i < m_lstShadowedGobs.GetSize(); i++)
     {
         int nResult = m_lstShadowedGobs[i]->PlayAnimation(sAnimation, fSpeed, nFlags, fBlend, fStart, 0);
         bPlayed = bPlayed && nResult != 0;
@@ -5495,15 +5495,15 @@ CAurRoom* Scene::LoadRoom(CAurRoom* pRoom)
     int i;
     for (i = 0; i < lstNonShadowed.m_nCount; i++)
     {
-        Gob* pGob = new Gob(lstNonShadowed.m_pList[i]->TranslateNodeName());
-        pRoom->m_lstNonShadowedGobs.m_pList[i] = pGob;
+        Gob* pGob = new Gob(lstNonShadowed[i]->TranslateNodeName());
+        pRoom->m_lstNonShadowedGobs[i] = pGob;
         pGob->m_pModel = pModel;
         pModel->AddRef(pGob);
     }
     for (i = 0; i < lstShadowed.m_nCount; i++)
     {
-        Gob* pGob = new Gob(lstShadowed.m_pList[i]->TranslateNodeName());
-        pRoom->m_lstShadowedGobs.m_pList[i] = pGob;
+        Gob* pGob = new Gob(lstShadowed[i]->TranslateNodeName());
+        pRoom->m_lstShadowedGobs[i] = pGob;
         pGob->m_pModel = pModel;
         pModel->AddRef(pGob);
     }
@@ -5511,19 +5511,19 @@ CAurRoom* Scene::LoadRoom(CAurRoom* pRoom)
              lstShadowed);
     for (i = 0; i < lstNonShadowed.m_nCount; i++)
     {
-        Gob* pGob = pRoom->m_lstNonShadowedGobs.m_pList[i];
+        Gob* pGob = pRoom->m_lstNonShadowedGobs[i];
         PostProcessGob(pGob);
         pGob->SetScene(this, 1, 3);
     }
     for (i = 0; i < lstShadowed.m_nCount; i++)
     {
-        Gob* pGob = pRoom->m_lstShadowedGobs.m_pList[i];
+        Gob* pGob = pRoom->m_lstShadowedGobs[i];
         PostProcessGob(pGob);
         pGob->SetScene(this, 0, 3);
     }
     for (i = 0; i < pRoom->m_lstTriMeshes.m_nCount; i++)
     {
-        RegisterStaticMaterials(pRoom->m_lstTriMeshes.m_pList[i]);
+        RegisterStaticMaterials(pRoom->m_lstTriMeshes[i]);
     }
     AurTextureSetModeDynamic();
     pRoom->m_nLoadState = CAurRoom::ROOM_LOADED;

@@ -2170,28 +2170,28 @@ void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& 
             int nSides = lstCircle.GetSize() - 1;
             for (int j = 0; j < nSides; j++)
             {
-                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j].m_fX;
-                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j].m_fY;
+                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle[j].m_fX;
+                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle[j].m_fY;
                 pvcCylinderRenderVerts[nVertex].position[2] = (float)i / (float)CYLINDER_PARTS;
                 nVertex++;
-                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j].m_fX;
-                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j].m_fY;
+                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle[j].m_fX;
+                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle[j].m_fY;
                 pvcCylinderRenderVerts[nVertex].position[2] = (float)(i + 1) / (float)CYLINDER_PARTS;
                 nVertex++;
-                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j + 1].m_fX;
-                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j + 1].m_fY;
+                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle[j + 1].m_fX;
+                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle[j + 1].m_fY;
                 pvcCylinderRenderVerts[nVertex].position[2] = (float)i / (float)CYLINDER_PARTS;
                 nVertex++;
-                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j + 1].m_fX;
-                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j + 1].m_fY;
+                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle[j + 1].m_fX;
+                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle[j + 1].m_fY;
                 pvcCylinderRenderVerts[nVertex].position[2] = (float)i / (float)CYLINDER_PARTS;
                 nVertex++;
-                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j].m_fX;
-                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j].m_fY;
+                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle[j].m_fX;
+                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle[j].m_fY;
                 pvcCylinderRenderVerts[nVertex].position[2] = (float)(i + 1) / (float)CYLINDER_PARTS;
                 nVertex++;
-                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j + 1].m_fX;
-                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j + 1].m_fY;
+                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle[j + 1].m_fX;
+                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle[j + 1].m_fY;
                 pvcCylinderRenderVerts[nVertex].position[2] = (float)(i + 1) / (float)CYLINDER_PARTS;
                 nVertex++;
             }
@@ -2399,12 +2399,12 @@ void D3DRender::DrawSphere(float fRadius, const Vector& vCenter, const Vector& v
                 lstVertices.Add(vPoint);
             }
         }
-        for (i = 0; i < lstVertices.m_nCount; i++)
+        for (i = 0; i < lstVertices.GetSize(); i++)
         {
-            lstVertices.m_pList[i] = normalize(lstVertices.m_pList[i]);
-            pvcSphereRenderVerts[i].position[0] = lstVertices.m_pList[i].m_fX;
-            pvcSphereRenderVerts[i].position[1] = lstVertices.m_pList[i].m_fY;
-            pvcSphereRenderVerts[i].position[2] = lstVertices.m_pList[i].m_fZ;
+            lstVertices[i] = normalize(lstVertices[i]);
+            pvcSphereRenderVerts[i].position[0] = lstVertices[i].m_fX;
+            pvcSphereRenderVerts[i].position[1] = lstVertices[i].m_fY;
+            pvcSphereRenderVerts[i].position[2] = lstVertices[i].m_fZ;
         }
         UnlockPool(nSphereVertexToken);
         bCreated = TRUE;
@@ -5725,9 +5725,9 @@ void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& 
         pVertices = (RenderVertexVC*)pManager->LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
         for (i = 0; i < lstVertices.m_nCount; i++)
         {
-            pVertices[i].position[0] = lstVertices.m_pList[i].m_fX;
-            pVertices[i].position[1] = lstVertices.m_pList[i].m_fY;
-            pVertices[i].position[2] = lstVertices.m_pList[i].m_fZ;
+            pVertices[i].position[0] = lstVertices[i].m_fX;
+            pVertices[i].position[1] = lstVertices[i].m_fY;
+            pVertices[i].position[2] = lstVertices[i].m_fZ;
             pVertices[i].color = nColor;
         }
         pManager->UnlockPool(nPool);
@@ -5745,14 +5745,14 @@ void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& 
         pVertices = (RenderVertexVC*)pManager->LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
         for (i = 0; i < lstVertices.m_nCount; i++)
         {
-            pVertices[i].position[0] = lstVertices.m_pList[i].m_fX;
-            pVertices[i].position[1] = lstVertices.m_pList[i].m_fY;
-            pVertices[i].position[2] = lstVertices.m_pList[i].m_fZ;
+            pVertices[i].position[0] = lstVertices[i].m_fX;
+            pVertices[i].position[1] = lstVertices[i].m_fY;
+            pVertices[i].position[2] = lstVertices[i].m_fZ;
             pVertices[i].color = nColor;
         }
-        pVertices[lstVertices.m_nCount].position[0] = lstVertices.m_pList[0].m_fX;
-        pVertices[lstVertices.m_nCount].position[1] = lstVertices.m_pList[0].m_fY;
-        pVertices[lstVertices.m_nCount].position[2] = lstVertices.m_pList[0].m_fZ;
+        pVertices[lstVertices.m_nCount].position[0] = lstVertices[0].m_fX;
+        pVertices[lstVertices.m_nCount].position[1] = lstVertices[0].m_fY;
+        pVertices[lstVertices.m_nCount].position[2] = lstVertices[0].m_fZ;
         pVertices[lstVertices.m_nCount].color = nColor;
         pManager->UnlockPool(nPool);
     }

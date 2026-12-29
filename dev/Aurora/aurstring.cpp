@@ -169,7 +169,7 @@ void StringGob::Render()
     int nLine = m_DisplayInfo.m_nTopLine;
     for (int i = 0; i < m_DisplayInfo.m_nVisibleLines; i++)
     {
-        if (nLine >= m_lstStrings.m_nCount)
+        if (nLine >= m_lstStrings.GetSize())
         {
             break;
         }
@@ -324,7 +324,7 @@ BOOL StringGob::AttachCornersToObjects(CAurObject* pObject, char* sPart1, char* 
 // PC 0x00648940
 void StringGob::DeleteText()
 {
-    for (int nLine = m_lstStrings.m_nCount - 1; nLine >= 0; nLine--)
+    for (int nLine = m_lstStrings.GetSize() - 1; nLine >= 0; nLine--)
     {
         if (m_lstStrings[nLine])
         {
@@ -348,9 +348,9 @@ void StringGob::DeleteLine(int nLine)
     {
         m_DisplayInfo.m_nTopLine--;
     }
-    if (m_DisplayInfo.m_nTopLine + m_DisplayInfo.m_nVisibleLines > m_lstStrings.m_nCount)
+    if (m_DisplayInfo.m_nTopLine + m_DisplayInfo.m_nVisibleLines > m_lstStrings.GetSize())
     {
-        m_DisplayInfo.m_nVisibleLines = m_lstStrings.m_nCount - m_DisplayInfo.m_nTopLine;
+        m_DisplayInfo.m_nVisibleLines = m_lstStrings.GetSize() - m_DisplayInfo.m_nTopLine;
     }
 }
 
@@ -359,12 +359,12 @@ int StringGob::SetText(char* sText)
 {
     DeleteText();
     AddText(sText);
-    if (m_Caret.m_nLinePos >= m_lstStrings.m_nCount)
+    if (m_Caret.m_nLinePos >= m_lstStrings.GetSize())
     {
-        m_Caret.m_nLinePos = m_lstStrings.m_nCount > 0 ? m_lstStrings.m_nCount - 1 : 0;
+        m_Caret.m_nLinePos = m_lstStrings.GetSize() > 0 ? m_lstStrings.GetSize() - 1 : 0;
         m_Caret.m_nColumnPos = CARET_FAR_COLUMN;
     }
-    if ((unsigned int)m_Caret.m_nLinePos < (unsigned int)m_lstStrings.m_nCount)
+    if ((unsigned int)m_Caret.m_nLinePos < (unsigned int)m_lstStrings.GetSize())
     {
         char* sLine = m_lstStrings[m_Caret.m_nLinePos]->m_sString;
         if ((int)strlen(sLine) < m_Caret.m_nColumnPos)
@@ -378,7 +378,7 @@ int StringGob::SetText(char* sText)
 // PC 0x0064B430
 int StringGob::AddText(char* sText)
 {
-    int nLine = m_lstStrings.m_nCount - 1;
+    int nLine = m_lstStrings.GetSize() - 1;
     if (nLine < 0)
     {
         AddLine(sText);
@@ -428,7 +428,7 @@ void StringGob::SetColorDefault(float fRed, float fGreen, float fBlue, float fAl
 // PC 0x0064B4B0
 void StringGob::SetIndexedColor(int nIndex, float fRed, float fGreen, float fBlue, float fAlpha)
 {
-    if (nIndex >= m_lstColors.m_nCount)
+    if (nIndex >= m_lstColors.GetSize())
     {
         m_lstColors.SetSize(nIndex + 1);
     }
@@ -538,7 +538,7 @@ int StringGob::MoveCaretTo(Vector vPosition)
     float fLineTop = (m_DisplayInfo.m_fHeight - m_DisplayInfo.m_fMaxWidth) * m_fAlignmentVertical;
     while (-vLocal.m_fY >= fLineTop)
     {
-        if (nLine + 1 >= nTopLine + m_DisplayInfo.m_nVisibleLines || nLine + 1 >= m_lstStrings.m_nCount)
+        if (nLine + 1 >= nTopLine + m_DisplayInfo.m_nVisibleLines || nLine + 1 >= m_lstStrings.GetSize())
         {
             break;
         }
@@ -555,7 +555,7 @@ int StringGob::MoveCaretTo(Vector vPosition)
     }
     if (nLine >= m_DisplayInfo.m_nTopLine)
     {
-        if (nLine < m_lstStrings.m_nCount)
+        if (nLine < m_lstStrings.GetSize())
         {
             float fOffset = (m_DisplayInfo.m_fWidth - m_lstStrings[nLine]->m_fWidth) * m_fAlignment;
             m_Caret.m_nLinePos = nLine;
@@ -563,7 +563,7 @@ int StringGob::MoveCaretTo(Vector vPosition)
             m_pFont->UpdateCaret(&m_Caret, m_lstStrings[nLine]->m_sString, vLocal.m_fX - fOffset, false);
             return 1;
         }
-        nLine = m_lstStrings.m_nCount - 1;
+        nLine = m_lstStrings.GetSize() - 1;
         if (nLine >= 0)
         {
             m_Caret.m_nLinePos = nLine;
@@ -587,7 +587,7 @@ int StringGob::MoveCaretTo(Vector vPosition)
 void StringGob::RecalcDisplayData()
 {
     m_DisplayInfo.m_fDepth = 0.0f;
-    for (int nLine = 0; nLine < m_lstStrings.m_nCount; nLine++)
+    for (int nLine = 0; nLine < m_lstStrings.GetSize(); nLine++)
     {
         m_pFont->CalculateVisibleStringLengthAndWidth(m_lstStrings[nLine], m_DisplayInfo.m_fWidth, false);
         m_DisplayInfo.m_fDepth += m_lstStrings[nLine]->m_fHeight;
@@ -618,12 +618,12 @@ int StringGob::WrapLines(int nLine)
         {
             return -1;
         }
-        if (nBreak == 0 || nBreak == nLength || m_lstStrings.m_nCount == m_nMaxLength || !m_bTextWrapping)
+        if (nBreak == 0 || nBreak == nLength || m_lstStrings.GetSize() == m_nMaxLength || !m_bTextWrapping)
         {
             return 0;
         }
         int nNext = nCurrent + 1;
-        if (m_lstStrings.m_nCount <= nNext)
+        if (m_lstStrings.GetSize() <= nNext)
         {
             CStringItem* pNew = new CStringItem();
             pNew->m_nLength = m_lstStrings[nCurrent]->m_nLength;
@@ -649,7 +649,7 @@ int StringGob::UnWrapLines(int nLine)
     m_lstStrings[nLine]->m_fBaseline = 0.0f;
     m_pFont->CalculateVisibleStringLengthAndWidth(m_lstStrings[nLine], m_DisplayInfo.m_fWidth, false);
     int nNext = nLine + 1;
-    if (nNext != m_lstStrings.m_nCount &&
+    if (nNext != m_lstStrings.GetSize() &&
         m_lstStrings[nLine]->m_sString[m_lstStrings[nLine]->GetLength() + m_lstStrings[nLine]->GetVisibleLength()] != '\n')
     {
         m_lstStrings[nLine]->AppendString(m_lstStrings[nNext]->m_sString, strlen(m_lstStrings[nNext]->m_sString));
@@ -684,7 +684,7 @@ void StringGob::ShowAsManyLinesAsYouCan_Temp()
     int nLine;
     if (!m_DisplayInfo.m_bPixelScrolling)
     {
-        for (nLine = m_DisplayInfo.m_nTopLine; nLine < m_lstStrings.m_nCount && nLine >= 0; nLine++)
+        for (nLine = m_DisplayInfo.m_nTopLine; nLine < m_lstStrings.GetSize() && nLine >= 0; nLine++)
         {
             fTotal = m_lstStrings[nLine]->m_fHeight + m_DisplayInfo.m_fMaxWidth;
             if (fTotal <= fMaxHeight)
@@ -713,7 +713,7 @@ void StringGob::ShowAsManyLinesAsYouCan_Temp()
     }
     else
     {
-        for (nLine = m_DisplayInfo.m_nTopLine; nLine < m_lstStrings.m_nCount; nLine++)
+        for (nLine = m_DisplayInfo.m_nTopLine; nLine < m_lstStrings.GetSize(); nLine++)
         {
             fTotal = m_lstStrings[nLine]->m_fHeight + m_DisplayInfo.m_fMaxWidth;
             if (fTotal <= fMaxHeight + m_DisplayInfo.m_fMaxHeight)
@@ -750,14 +750,14 @@ bool StringGob::InsertTextAtCaret(char* sText)
 {
     if (m_Caret.m_nLinePos >= 0)
     {
-        if (m_Caret.m_nLinePos >= m_lstStrings.m_nCount)
+        if (m_Caret.m_nLinePos >= m_lstStrings.GetSize())
         {
             if (m_Caret.m_nLinePos >= m_nMaxLength)
             {
                 return false;
             }
             m_lstStrings.Add(new CStringItem());
-            m_Caret.m_nLinePos = m_lstStrings.m_nCount - 1;
+            m_Caret.m_nLinePos = m_lstStrings.GetSize() - 1;
             int nLength = strlen(sText);
             m_lstStrings[m_Caret.m_nLinePos]->SetString(sText, nLength);
             WrapLines(m_Caret.m_nLinePos);
@@ -791,7 +791,7 @@ bool StringGob::InsertTextAtCaret(char* sText)
 bool StringGob::DeleteTextAtCaret(int nCount)
 {
     int nLine = m_Caret.m_nLinePos;
-    if (nLine < 0 || nLine >= m_lstStrings.m_nCount)
+    if (nLine < 0 || nLine >= m_lstStrings.GetSize())
     {
         return false;
     }
@@ -817,20 +817,20 @@ bool StringGob::DeleteTextAtCaret(int nCount)
 // PC 0x00649E90
 bool StringGob::SetCaretLinePos(int nLine)
 {
-    if (nLine < 0 || nLine > m_lstStrings.m_nCount)
+    if (nLine < 0 || nLine > m_lstStrings.GetSize())
     {
         return false;
     }
-    if (nLine == m_lstStrings.m_nCount)
+    if (nLine == m_lstStrings.GetSize())
     {
-        if (m_lstStrings.m_nCount < 1)
+        if (m_lstStrings.GetSize() < 1)
         {
             m_Caret.m_nLinePos = nLine;
             m_Caret.m_nColumnPos = 0;
             m_Caret.m_fPosition = 0.0f;
             return true;
         }
-        char* sLine = m_lstStrings[m_lstStrings.m_nCount - 1]->m_sString;
+        char* sLine = m_lstStrings[m_lstStrings.GetSize() - 1]->m_sString;
         int nLength = strlen(sLine);
         if (nLength > 0 && sLine[nLength - 1] == '\n' && nLine < m_nMaxLength)
         {
@@ -842,7 +842,7 @@ bool StringGob::SetCaretLinePos(int nLine)
         return false;
     }
     float fPosition;
-    if (m_Caret.m_nLinePos >= 0 && m_Caret.m_nLinePos < m_lstStrings.m_nCount)
+    if (m_Caret.m_nLinePos >= 0 && m_Caret.m_nLinePos < m_lstStrings.GetSize())
     {
         fPosition = (m_DisplayInfo.m_fWidth - m_lstStrings[m_Caret.m_nLinePos]->m_fWidth) * m_fAlignment;
     }
@@ -905,15 +905,15 @@ bool StringGob::SetCaretColumnPos(int nColumn)
 // PC 0x0064A0C0
 int StringGob::ScrollToLine(int nLine)
 {
-    if (nLine > m_lstStrings.m_nCount)
+    if (nLine > m_lstStrings.GetSize())
     {
-        nLine = m_lstStrings.m_nCount;
+        nLine = m_lstStrings.GetSize();
     }
     else if (nLine < 0)
     {
         nLine = 0;
     }
-    if (m_DisplayInfo.m_nTopLine + m_DisplayInfo.m_nVisibleLines == m_lstStrings.m_nCount &&
+    if (m_DisplayInfo.m_nTopLine + m_DisplayInfo.m_nVisibleLines == m_lstStrings.GetSize() &&
         nLine < m_DisplayInfo.m_nTopLine)
     {
         m_DisplayInfo.m_nTopLine = nLine;
@@ -958,7 +958,7 @@ void StringGob::AddLine(char* sLine)
 {
     CStringItem* pItem = new CStringItem();
     m_lstStrings.Add(pItem);
-    int nLine = m_lstStrings.m_nCount - 1;
+    int nLine = m_lstStrings.GetSize() - 1;
     pItem->SetString(sLine, strlen(sLine));
     if (m_pFont)
     {
@@ -989,7 +989,7 @@ void StringGob::InsertLine(char* sLine, int nLine)
 void StringGob::SetLine(int nLine, char* sLine)
 {
     bool bAdded = false;
-    while (m_lstStrings.m_nCount <= nLine)
+    while (m_lstStrings.GetSize() <= nLine)
     {
         m_lstStrings.Add(new CStringItem());
         bAdded = true;
@@ -1016,13 +1016,13 @@ int StringGob::ScrollToPixel(int nPixel)
     if (fPixel >= m_DisplayInfo.m_fDepth)
     {
         m_DisplayInfo.m_fMaxHeight = 0.0f;
-        ScrollToLine(m_lstStrings.m_nCount - 1);
+        ScrollToLine(m_lstStrings.GetSize() - 1);
         return -1;
     }
     int nLine;
     float fTotal = 0.0f;
     m_DisplayInfo.m_fMaxHeight = 0.0f;
-    for (nLine = 0; nLine < m_lstStrings.m_nCount; nLine++)
+    for (nLine = 0; nLine < m_lstStrings.GetSize(); nLine++)
     {
         if (fTotal + m_lstStrings[nLine]->m_fHeight > fPixel)
         {

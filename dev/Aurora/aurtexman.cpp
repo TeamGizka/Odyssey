@@ -236,10 +236,10 @@ inline void D3DRender::GenTextures(unsigned int nCount, unsigned int* pTextures)
         int nTexture;
         for (nTexture = 1; nTexture < cm_listTextureInfo.GetSize(); nTexture++)
         {
-            if (cm_listTextureInfo.m_pList[nTexture] == NULL)
+            if (cm_listTextureInfo[nTexture] == NULL)
             {
                 pTextures[i] = nTexture;
-                cm_listTextureInfo.m_pList[nTexture] = new TextureInfo;
+                cm_listTextureInfo[nTexture] = new TextureInfo;
                 break;
             }
         }

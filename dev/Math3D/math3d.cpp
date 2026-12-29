@@ -1500,14 +1500,14 @@ void GaussianElimination(bool* pbSolved, float* pResult, List<float*>& lstNullSp
             float fFactor = pA[nColumns * nStep + j];
 
             pB[nStep] -= fFactor * pSolution[j];
-            for (i = 0; i < lstVectors.m_nCount; i++)
+            for (i = 0; i < lstVectors.GetSize(); i++)
             {
                 lstVectors[i][nStep] -= fFactor * lstVectors[i][j];
             }
         }
         pSolution[nStep] = pB[nStep] / fPivot;
         pB[nStep] = 0.0f;
-        for (i = 0; i < lstVectors.m_nCount; i++)
+        for (i = 0; i < lstVectors.GetSize(); i++)
         {
             float* pFree = lstVectors[i];
             pFree[nStep] /= fPivot;
@@ -1524,7 +1524,7 @@ void GaussianElimination(bool* pbSolved, float* pResult, List<float*>& lstNullSp
         }
     }
 
-    for (i = 0; i < lstVectors.m_nCount; i++)
+    for (i = 0; i < lstVectors.GetSize(); i++)
     {
         lstNullSpace.Add(new float[nColumns]);
     }
@@ -1535,7 +1535,7 @@ void GaussianElimination(bool* pbSolved, float* pResult, List<float*>& lstNullSp
             if (pnOrder[j] == i)
             {
                 pResult[i] = pSolution[j];
-                for (int k = 0; k < lstVectors.m_nCount; k++)
+                for (int k = 0; k < lstVectors.GetSize(); k++)
                 {
                     lstNullSpace[k][i] = lstVectors[k][j];
                 }
@@ -1546,7 +1546,7 @@ void GaussianElimination(bool* pbSolved, float* pResult, List<float*>& lstNullSp
 
     delete[] pnOrder;
     delete[] pWork;
-    for (i = 0; i < lstVectors.m_nCount; i++)
+    for (i = 0; i < lstVectors.GetSize(); i++)
     {
         delete[] lstVectors[i];
     }
@@ -1582,9 +1582,9 @@ Vector GetBarycentrics(const Vector& vPoint, const Vector* pTriangle,
     float* pResult = &vResult.m_fX;
 
     GaussianElimination(&bSolved, pResult, lstNullSpace, afMatrix, afVector, 3, 3);
-    while (lstNullSpace.m_nCount)
+    while (lstNullSpace.GetSize())
     {
-        delete[] lstNullSpace[lstNullSpace.m_nCount - 1];
+        delete[] lstNullSpace[lstNullSpace.GetSize() - 1];
         lstNullSpace.m_nCount--;
     }
     if (!bSolved)
@@ -1792,7 +1792,7 @@ void AddGroup(const List<int>& lstGroup, List<Vector> lstPoints, float fToleranc
     int i;
     int j;
     float fToleranceSquared = fTolerance * fTolerance;
-    int nCount = lstGroup.m_nCount;
+    int nCount = lstGroup.GetSize();
     List<int> lstLabels;
 
     lstLabels.SetSize(nCount);
@@ -1839,7 +1839,7 @@ void AddGroup(const List<int>& lstGroup, List<Vector> lstPoints, float fToleranc
         if (!lstDone[i])
         {
             int nLabel = lstLabels[i];
-            int nIndex = lstResult.m_nCount;
+            int nIndex = lstResult.GetSize();
             int nMembers = 0;
             Vector vSum(0.0f, 0.0f, 0.0f);
 
@@ -1862,14 +1862,14 @@ void AddGroup(const List<int>& lstGroup, List<Vector> lstPoints, float fToleranc
 void RemoveDuplicatePoints(const List<Vector>& lstPoints, float fTolerance,
                            List<Vector>& lstResult, List<int>& lstMap)
 {
-    lstMap.SetSize(lstPoints.m_nCount);
-    lstResult.EnsureCapacity(lstPoints.m_nCount);
+    lstMap.SetSize(lstPoints.GetSize());
+    lstResult.EnsureCapacity(lstPoints.GetSize());
     lstResult.m_nCount = 0;
 
     List<int> lstGroup;
 
-    lstGroup.SetSize(lstPoints.m_nCount);
-    for (int i = 0; i < lstPoints.m_nCount; i++)
+    lstGroup.SetSize(lstPoints.GetSize());
+    for (int i = 0; i < lstPoints.GetSize(); i++)
     {
         lstGroup[i] = i;
     }
@@ -2223,7 +2223,7 @@ int VectorMaxDir(List<Vector>& vectors, Vector vDirection)
     int nMaximum = 0;
     for (int i = 0; i < vectors.m_nCount; i++)
     {
-        if (vectors.m_pList[i] * vDirection > vectors.m_pList[nMaximum] * vDirection)
+        if (vectors[i] * vDirection > vectors[nMaximum] * vDirection)
         {
             nMaximum = i;
         }
@@ -2236,9 +2236,9 @@ float ComputeArea(List<Vector>& vectors)
     float fArea = 0.0f;
     for (int i = 0; i < vectors.m_nCount; i++)
     {
-        Vector vFirst = vectors.m_pList[0];
-        Vector vSecond = vectors.m_pList[(i + 1) % vectors.m_nCount];
-        Vector vThird = vectors.m_pList[(i + 2) % vectors.m_nCount];
+        Vector vFirst = vectors[0];
+        Vector vSecond = vectors[(i + 1) % vectors.m_nCount];
+        Vector vThird = vectors[(i + 2) % vectors.m_nCount];
         fArea += magnitude(cross(vSecond - vFirst, vThird - vSecond)) * 0.5f;
     }
     return fArea;

@@ -237,7 +237,7 @@ BOOL CExoKeyTable::AddDirectoryContents(BOOL bPopulateTable)
 
     g_pExoBase->GetDirectoryList(&lstFiles, m_sName, RESTYPE_INVALID, FALSE, 0);
 
-    int nFiles = lstFiles.num;
+    int nFiles = lstFiles.GetSize();
 
     EXOASSERTMSG(m_pEntries == NULL, "CExoKeyTable::AddDirectoryContents: Table already allocated!!");
 
