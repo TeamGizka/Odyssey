@@ -2046,7 +2046,7 @@ BOOL C2DA::SaveBinary2da(char* sFileName)
         fprintf(pFile, "%s\t", sLabel.CStr());
     }
 
-    fputc(0, pFile);
+    fprintf(pFile, "%c", 0);
     fwrite(&m_nNumRows, sizeof(int), 1, pFile);
 
     for (nRow = 0; nRow < m_nNumRows; nRow++)
@@ -2072,7 +2072,7 @@ BOOL C2DA::SaveBinary2da(char* sFileName)
             fprintf(pFile, "%s", pStrings[nString].CStr());
         }
 
-        fputc(0, pFile);
+        fprintf(pFile, "%c", 0);
     }
 
     fclose(pFile);
