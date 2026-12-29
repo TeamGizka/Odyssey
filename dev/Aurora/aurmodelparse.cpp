@@ -105,6 +105,23 @@ template <> void Parse<char*>(char* sText, List<char*>& lstValues)
     }
 }
 
+void Parse(char* sText, MdlNodeCloth::ClothConstraint& constraint)
+{
+    sscanf(sText, "%d %d %f", &constraint.m_nVertex1, &constraint.m_nVertex2,
+           &constraint.m_fRestLength);
+}
+
+void Parse(char* sText, tmpCollider& collider)
+{
+    sscanf(sText, "%s", collider.m_sName);
+}
+
+void Parse(char* sText, MdlNodeCloth::tmpHardConstraint& constraint)
+{
+    sscanf(sText, "%d %f %f %f %s", &constraint.m_nVertex, &constraint.m_vPosition.m_fX,
+           &constraint.m_vPosition.m_fY, &constraint.m_vPosition.m_fZ, constraint.m_sPart);
+}
+
 // PC 0x005B6650
 int Parse(char* sText, Vector& vVector)
 {
@@ -278,6 +295,14 @@ void Parse(char* sText, AurGenericKey& key)
         key.m_afValues[i + 1] = q.m_fZ;
         key.m_afValues[i + 2] = q.m_fW;
     }
+}
+
+void Parse(char* sText, MaxFace_PostProcess& face)
+{
+    sscanf(sText, "%d %d %d %d %d %d %d %d", &face.m_pVertexIndices[0],
+           &face.m_pVertexIndices[1], &face.m_pVertexIndices[2], &face.m_nSmoothingGroup,
+           &face.m_pTexIndices0[0], &face.m_pTexIndices0[1], &face.m_pTexIndices0[2],
+           &face.m_nSurfaceType);
 }
 
 void Parse(char* sText, MaxFace& face)
@@ -1459,31 +1484,6 @@ void MdlNodeEmitter::InternalParseControl(char* sField, List<GenericController>&
     MdlNode::InternalParseControl(sField, lstControllers, lstControllerKeys, lstControllerData);
 }
 
-void Parse(char* sText, tmpCollider& collider)
-{
-    sscanf(sText, "%s", collider.m_sName);
-}
-
-void Parse(char* sText, MdlNodeCloth::ClothConstraint& constraint)
-{
-    sscanf(sText, "%d %d %f", &constraint.m_nVertex1, &constraint.m_nVertex2,
-           &constraint.m_fRestLength);
-}
-
-void Parse(char* sText, MdlNodeCloth::tmpHardConstraint& constraint)
-{
-    sscanf(sText, "%d %f %f %f %s", &constraint.m_nVertex, &constraint.m_vPosition.m_fX,
-           &constraint.m_vPosition.m_fY, &constraint.m_vPosition.m_fZ, constraint.m_sPart);
-}
-
-void Parse(char* sText, MaxFace_PostProcess& face)
-{
-    sscanf(sText, "%d %d %d %d %d %d %d %d", &face.m_pVertexIndices[0],
-           &face.m_pVertexIndices[1], &face.m_pVertexIndices[2], &face.m_nSmoothingGroup,
-           &face.m_pTexIndices0[0], &face.m_pTexIndices0[1], &face.m_pTexIndices0[2],
-           &face.m_nSurfaceType);
-}
-
 #define DANGLYBONE_MINIMUM_LENGTH 0.01f
 
 // PC 0x005BD9A0
@@ -2155,18 +2155,6 @@ void newtransitionsnap(char* sArguments)
     delete pSnap;
 }
 
-void TransitionSnap_PostProcess::ParseField(char* sField)
-{
-    if (stricmp("position", firstword(sField)) == 0)
-        Parse(sField + 8, m_vPosition);
-    if (stricmp("orientation", firstword(sField)) == 0)
-        Parse(sField + 11, m_qOrientation);
-    if (stricmp("child", firstword(sField)) == 0)
-        Parse(sField + 5, m_sFirstNode);
-    if (stricmp("parent", firstword(sField)) == 0)
-        Parse(sField + 6, m_sSecondNode);
-}
-
 void newmodel(char* sArguments)
 {
     g_ModelParsingFlags.m_pModel = new Model(sArguments);
@@ -2271,6 +2259,18 @@ void secondaryclassification(char* sType)
     {
         g_ModelParsingFlags.m_pModel->m_Classification.m_bNoQuaternionCompression = 1;
     }
+}
+
+void TransitionSnap_PostProcess::ParseField(char* sField)
+{
+    if (stricmp("position", firstword(sField)) == 0)
+        Parse(sField + 8, m_vPosition);
+    if (stricmp("orientation", firstword(sField)) == 0)
+        Parse(sField + 11, m_qOrientation);
+    if (stricmp("child", firstword(sField)) == 0)
+        Parse(sField + 5, m_sFirstNode);
+    if (stricmp("parent", firstword(sField)) == 0)
+        Parse(sField + 6, m_sSecondNode);
 }
 
 void ignorefog(char* sArguments)
