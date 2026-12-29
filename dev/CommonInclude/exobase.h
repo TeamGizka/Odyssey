@@ -1995,14 +1995,14 @@ public:
 
     void RemoveAll(BOOL bReleaseStorage = TRUE)
     {
-        if (bReleaseStorage)
+        if (bReleaseStorage && element != NULL)
         {
-            SetSize(0);
+            delete[] element;
+            element = NULL;
+            array_size = 0;
         }
-        else
-        {
-            num = 0;
-        }
+
+        num = 0;
     }
 
 //

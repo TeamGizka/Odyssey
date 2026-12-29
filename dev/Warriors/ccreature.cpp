@@ -553,7 +553,7 @@ void CCreature::Clean()
     {
         delete m_lStyles[i];
     }
-    m_lStyles.RemoveAll();
+    m_lStyles.SetSize(0);
     m_bUseDefaultDeath = TRUE;
     m_bPlotGiver = FALSE;
     SetOverrideBodyMaterial(0);

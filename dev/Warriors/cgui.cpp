@@ -1024,7 +1024,7 @@ CGuiManager::~CGuiManager()
         DeletePanel(pPanel);
         delete pPanel;
     }
-    m_lPanels.RemoveAll();
+    m_lPanels.SetSize(0);
     UnloadGuiSounds();
 }
 

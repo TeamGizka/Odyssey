@@ -376,13 +376,13 @@ CQuest::~CQuest()
     {
         delete m_lstTaskGroups[nTaskGroup];
     }
-    m_lstTaskGroups.RemoveAll();
+    m_lstTaskGroups.SetSize(0);
 
     for (int nIndex = 0; nIndex < m_lstTasks.GetSize(); nIndex++)
     {
         delete m_lstTasks[nIndex];
     }
-    m_lstTasks.RemoveAll();
+    m_lstTasks.SetSize(0);
 }
 
 // PC 0x00459CF0
@@ -544,18 +544,18 @@ CTask* CQuest::AddTask(CExoLocString& lsName)
 CJournal::CJournal(CPlayerCreature* pPlayerCreature)
 {
     m_pPlayerCreature = pPlayerCreature;
-    m_lstSortedQuests.RemoveAll();
+    m_lstSortedQuests.SetSize(0);
 }
 
 // PC 0x0045BCD0
 CJournal::~CJournal()
 {
-    m_lstSortedQuests.RemoveAll();
+    m_lstSortedQuests.SetSize(0);
     for (int nIndex = 0; nIndex < m_lstQuests.num; nIndex++)
     {
         delete m_lstQuests[nIndex];
     }
-    m_lstQuests.RemoveAll();
+    m_lstQuests.SetSize(0);
 }
 
 // PC 0x0045A640
@@ -974,7 +974,7 @@ CQuest* CJournal::GetQuestByName(CExoLocString& lsName)
 // PC 0x0045ABE0
 void CJournal::Sort(int nSortType)
 {
-    m_lstSortedQuests.RemoveAll();
+    m_lstSortedQuests.SetSize(0);
     for (int nIndex = 0; nIndex < m_lstQuests.GetSize(); nIndex++)
     {
         m_lstSortedQuests.Add(m_lstQuests[nIndex]);

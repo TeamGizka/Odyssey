@@ -480,5 +480,5 @@ void CTutorial::Clean()
         m_Storage.DelIndex(nIndex);
         delete pStorage;
     }
-    m_Storage.RemoveAll();
+    m_Storage.SetSize(0);
 }

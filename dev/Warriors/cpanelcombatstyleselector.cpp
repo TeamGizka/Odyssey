@@ -154,8 +154,8 @@ CPanelCombatStyleSelector1::CPanelCombatStyleSelector1(CManagerWarriors* pManage
 // PC 0x00543250
 CPanelCombatStyleSelector1::~CPanelCombatStyleSelector1()
 {
-    m_lIcons.RemoveAll();
-    m_lHotKeys.RemoveAll();
+    m_lIcons.SetSize(0);
+    m_lHotKeys.SetSize(0);
 }
 
 // PC 0x00541F90

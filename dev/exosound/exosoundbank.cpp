@@ -1920,7 +1920,7 @@ CSoundBank::~CSoundBank()
                 m_pData->m_lOneShotCues[i] = NULL;
             }
         }
-        m_pData->m_lOneShotCues.RemoveAll();
+        m_pData->m_lOneShotCues.SetSize(0);
         for (int i = 0; i < m_pData->m_lCues.GetSize(); i++)
         {
             _PCSoundCue* pCue = m_pData->m_lCues[i];
@@ -1944,7 +1944,7 @@ CSoundBank::~CSoundBank()
                 m_pData->m_lCues[i] = NULL;
             }
         }
-        m_pData->m_lCues.RemoveAll();
+        m_pData->m_lCues.SetSize(0);
         delete m_pData;
         m_pData = NULL;
     }
@@ -2009,7 +2009,7 @@ void CSoundBank::ShutDown()
         }
         if (m_nIndex == -1)
         {
-            m_pData->m_lCues.RemoveAll();
+            m_pData->m_lCues.SetSize(0);
         }
         int nNumProperties = m_pData->m_lProperties.num;
         for (i = 0; i < nNumProperties; i++)
@@ -2026,7 +2026,7 @@ void CSoundBank::ShutDown()
                 m_pData->m_lProperties[i] = NULL;
             }
         }
-        m_pData->m_lProperties.RemoveAll();
+        m_pData->m_lProperties.SetSize(0);
     }
     if (m_bLoaded)
     {

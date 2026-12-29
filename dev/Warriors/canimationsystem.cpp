@@ -268,7 +268,7 @@ CAnimationSystem::~CAnimationSystem()
         delete m_2daArray[0];
         m_2daArray.DelIndex(0);
     }
-    m_2daArray.RemoveAll();
+    m_2daArray.SetSize(0);
 
     for (int i = 0; i < m_Animations.num; i++)
     {
@@ -280,7 +280,7 @@ CAnimationSystem::~CAnimationSystem()
         }
         delete m_Animations[i];
     }
-    m_Animations.RemoveAll();
+    m_Animations.SetSize(0);
 }
 
 // Repeats the animation when its delay is over. TRUE: no longer active.

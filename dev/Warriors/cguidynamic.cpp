@@ -69,5 +69,5 @@ CGuiDynamic::~CGuiDynamic()
             delete m_lControls[nControl];
         }
     }
-    m_lControls.RemoveAll();
+    m_lControls.SetSize(0);
 }

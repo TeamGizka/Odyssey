@@ -56,7 +56,7 @@ void CGameObject_Effects::Clean()
         m_pParent->ClearAllEffects();
     }
 
-    m_lEffectTargets.RemoveAll();
+    m_lEffectTargets.SetSize(0);
 
     while (m_lPendingEffects.num > 0)
     {
@@ -64,7 +64,7 @@ void CGameObject_Effects::Clean()
         m_lPendingEffects.DelIndex(0);
         delete pEffect;
     }
-    m_lPendingEffects.RemoveAll();
+    m_lPendingEffects.SetSize(0);
 
     while (m_lDelayedEffects.num > 0)
     {
@@ -72,7 +72,7 @@ void CGameObject_Effects::Clean()
         m_lDelayedEffects.DelIndex(0);
         delete pEffect;
     }
-    m_lDelayedEffects.RemoveAll();
+    m_lDelayedEffects.SetSize(0);
 }
 
 // PC 0x004E05B0

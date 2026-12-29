@@ -364,11 +364,11 @@ CExoSound::CExoSound()
     m_fMusicVolume = 1.0f;
     m_fSliderVolume = 1.0f;
     m_bRestartCues = true;
-    m_lInterruptedCues.RemoveAll();
-    m_lDelayedCues.RemoveAll();
-    m_lReserved560.RemoveAll();
-    m_lReserved572.RemoveAll();
-    m_lOneShotSources.RemoveAll();
+    m_lInterruptedCues.SetSize(0);
+    m_lDelayedCues.SetSize(0);
+    m_lReserved560.SetSize(0);
+    m_lReserved572.SetSize(0);
+    m_lOneShotSources.SetSize(0);
     m_cMusicCue.Init();
     m_cCutsceneCue.Init();
     m_nFadeOutSound = SOUND_INVALID;
@@ -482,7 +482,7 @@ CExoSound::~CExoSound()
             m_lOneShotSources[i] = NULL;
         }
     }
-    m_lOneShotSources.RemoveAll();
+    m_lOneShotSources.SetSize(0);
 
     for (i = 0; i < SOUND_NUM_VOICES; i++)
     {
@@ -501,8 +501,8 @@ CExoSound::~CExoSound()
         }
         m_lReserved560[i] = NULL;
     }
-    m_lReserved560.RemoveAll();
-    m_lReserved572.RemoveAll();
+    m_lReserved560.SetSize(0);
+    m_lReserved572.SetSize(0);
 
     if (m_pSoundBanks != NULL)
     {
@@ -520,31 +520,31 @@ CExoSound::~CExoSound()
         delete m_lMutedLoopingSources[i];
         m_lMutedLoopingSources[i] = NULL;
     }
-    m_lMutedLoopingSources.RemoveAll();
+    m_lMutedLoopingSources.SetSize(0);
     for (i = 0; i < m_lSoundSets.GetSize(); i++)
     {
         delete m_lSoundSets[i];
         m_lSoundSets[i] = NULL;
     }
-    m_lSoundSets.RemoveAll();
+    m_lSoundSets.SetSize(0);
     for (i = 0; i < m_lVOSoundBanks.GetSize(); i++)
     {
         delete m_lVOSoundBanks[i];
         m_lVOSoundBanks[i] = NULL;
     }
-    m_lVOSoundBanks.RemoveAll();
+    m_lVOSoundBanks.SetSize(0);
     for (i = 0; i < m_lDelayedCues.GetSize(); i++)
     {
         delete m_lDelayedCues[i];
         m_lDelayedCues[i] = NULL;
     }
-    m_lDelayedCues.RemoveAll();
+    m_lDelayedCues.SetSize(0);
     for (i = 0; i < m_lInterruptedCues.GetSize(); i++)
     {
         delete m_lInterruptedCues[i];
         m_lInterruptedCues[i] = NULL;
     }
-    m_lInterruptedCues.RemoveAll();
+    m_lInterruptedCues.SetSize(0);
 
     if (m_pBlankWaveBank != NULL)
     {
@@ -618,7 +618,7 @@ void CExoSound::StartAudio()
                 delete m_lInterruptedCues[i];
                 m_lInterruptedCues[i] = NULL;
             }
-            m_lInterruptedCues.RemoveAll();
+            m_lInterruptedCues.SetSize(0);
         }
     }
 }
@@ -642,7 +642,7 @@ void CExoSound::PartialShutdown()
             m_lOneShotSources[i] = NULL;
         }
     }
-    m_lOneShotSources.RemoveAll();
+    m_lOneShotSources.SetSize(0);
 
     for (i = 0; i < SOUND_NUM_VOICES; i++)
     {
@@ -664,8 +664,8 @@ void CExoSound::PartialShutdown()
         }
         m_lReserved560[j] = NULL;
     }
-    m_lReserved560.RemoveAll();
-    m_lReserved572.RemoveAll();
+    m_lReserved560.SetSize(0);
+    m_lReserved572.SetSize(0);
 
     if (m_pSoundBanks != NULL)
     {
@@ -683,31 +683,31 @@ void CExoSound::PartialShutdown()
         delete m_lMutedLoopingSources[i];
         m_lMutedLoopingSources[i] = NULL;
     }
-    m_lMutedLoopingSources.RemoveAll();
+    m_lMutedLoopingSources.SetSize(0);
     for (i = 0; i < m_lSoundSets.GetSize(); i++)
     {
         delete m_lSoundSets[i];
         m_lSoundSets[i] = NULL;
     }
-    m_lSoundSets.RemoveAll();
+    m_lSoundSets.SetSize(0);
     for (i = 0; i < m_lVOSoundBanks.GetSize(); i++)
     {
         delete m_lVOSoundBanks[i];
         m_lVOSoundBanks[i] = NULL;
     }
-    m_lVOSoundBanks.RemoveAll();
+    m_lVOSoundBanks.SetSize(0);
     for (i = 0; i < m_lDelayedCues.GetSize(); i++)
     {
         delete m_lDelayedCues[i];
         m_lDelayedCues[i] = NULL;
     }
-    m_lDelayedCues.RemoveAll();
+    m_lDelayedCues.SetSize(0);
     for (i = 0; i < m_lInterruptedCues.GetSize(); i++)
     {
         delete m_lInterruptedCues[i];
         m_lInterruptedCues[i] = NULL;
     }
-    m_lInterruptedCues.RemoveAll();
+    m_lInterruptedCues.SetSize(0);
 
     if (m_pBlankWaveBank != NULL)
     {
@@ -996,7 +996,7 @@ void CExoSound::InitMusic(int bMiniGame)
                 delete m_lInterruptedCues[i];
                 m_lInterruptedCues[i] = NULL;
             }
-            m_lInterruptedCues.RemoveAll();
+            m_lInterruptedCues.SetSize(0);
         }
     }
 }

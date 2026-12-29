@@ -33,7 +33,7 @@ void CEffectLodManager::Clean()
     {
         RemoveEffectImpl(cm_lstLodEffectData[0].m_pEffect);
     }
-    cm_lstLodEffectData.RemoveAll();
+    cm_lstLodEffectData.SetSize(0);
 }
 
 //
