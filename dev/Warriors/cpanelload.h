@@ -112,8 +112,8 @@ public:
     void OnListDown(CGuiControl* pControl, long nParam);
     void OnLeft(CGuiControl* pControl, long nParam);
     void OnRight(CGuiControl* pControl, long nParam);
-    void OnConfirmation(CGuiControl* pControl, long nParam);
-    void OnNoConfirmation(CGuiControl* pControl, long nParam);
+    void OnErrorMessageConfirmation(CGuiControl* pControl, long nParam);
+    void OnDiskFullConfirm(CGuiControl* pControl, long nParam);
     void OnSaveGameConfirmation(CGuiControl* pControl, long nParam);
     void OnSelectButton(CGuiControl* pControl, long nParam);
     void OnDeleteGameConfirmation(CGuiControl* pControl, long nParam);
@@ -121,14 +121,14 @@ public:
     void OnEnterButton(CGuiControl* pControl, long nParam);
     void OnDeleteButton(CGuiControl* pControl, long nParam);
     void OnBackButton(CGuiControl* pControl, long nParam);
+
     void CreateNewSaveName();
     void LoadGames(CGuiListBox* pListBox);
+
     static int ValidateFile(const CExoString& sFileName, BOOL bWriteImage);
     static short CompareSaveGames(CGuiFilenameButton* pFirst, CGuiFilenameButton* pSecond);
     static BOOL GetSaveGameTime(CGuiFilenameButton* pButton, FILETIME& cTime);
     void LoadGamesFake(CGuiListBox*);
-    void OnDiskFullConfirm(CGuiControl* pControl, long nParam);
-    void OnErrorMessageConfirmation(CGuiControl* pControl, long nParam);
     static void SortGames(CExoArrayList<CGuiControl*>& lSaves, BOOL bSkipFirst, BOOL bAscending);
 
     CGuiButton m_btnSave;                   // +212

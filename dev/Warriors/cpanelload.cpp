@@ -301,8 +301,8 @@ void CPanelLoad::OnSelectButton(CGuiControl* pControl, long nParam)
                 CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
                 pPanel->SetTextLabel(STRREF_MASTER_SAVE);
                 pPanel->HideCancelButton(TRUE);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnConfirmation);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnConfirmation);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnErrorMessageConfirmation);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelLoad::OnErrorMessageConfirmation);
                 return;
             }
             CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
@@ -376,6 +376,14 @@ void CPanelLoad::OnLoadGameConfirmation(CGuiControl* pControl, long nParam)
             DisplayErrorMessage(nError, m_sDisplayName);
         }
         g_pExoSound->DeactivateUpdateThread();
+    }
+}
+
+void CPanelLoad::OnErrorMessageConfirmation(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
     }
 }
 
@@ -786,7 +794,7 @@ CPanelSave::~CPanelSave()
 }
 
 // PC 0x005562F0
-void CPanelSave::OnConfirmation(CGuiControl* pControl, long nParam)
+void CPanelSave::OnErrorMessageConfirmation(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
@@ -815,9 +823,9 @@ void CPanelSave::OnSelectButton(CGuiControl* pControl, long nParam)
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
                 CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
                 pPanel->SetTextLabel(STRREF_NO_SAVE_IN_COMBAT);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnConfirmation);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelSave::OnConfirmation);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnConfirmation);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnErrorMessageConfirmation);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelSave::OnErrorMessageConfirmation);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnErrorMessageConfirmation);
                 pPanel->HideCancelButton(TRUE);
                 return;
             }
@@ -863,8 +871,8 @@ void CPanelSave::OnSelectButton(CGuiControl* pControl, long nParam)
                 g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nNeeded));
                 CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
                 pPanel->SetTextLabel(STRREF_DISK_FULL);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnNoConfirmation);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnNoConfirmation);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnDiskFullConfirm);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnDiskFullConfirm);
                 return;
             }
             else if (nNumFiles + SAVE_FILES_NEEDED > SAVE_MAX_GAMES)
@@ -873,8 +881,8 @@ void CPanelSave::OnSelectButton(CGuiControl* pControl, long nParam)
                 g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nNumFiles + SAVE_FILES_NEEDED - SAVE_MAX_GAMES));
                 CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
                 pPanel->SetTextLabel(STRREF_TOO_MANY_FILES);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnNoConfirmation);
-                pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnNoConfirmation);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnDiskFullConfirm);
+                pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnDiskFullConfirm);
                 return;
             }
             else if (nStrRef > 0)
@@ -895,7 +903,7 @@ void CPanelSave::OnSelectButton(CGuiControl* pControl, long nParam)
 }
 
 // The panel closes on its own, the handler has nothing left to do.
-void CPanelSave::OnNoConfirmation(CGuiControl* pControl, long nParam)
+void CPanelSave::OnDiskFullConfirm(CGuiControl* pControl, long nParam)
 {
 }
 
