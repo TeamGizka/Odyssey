@@ -408,6 +408,19 @@ __forceinline Vector& Vector::operator+=(const Vector& other)
     return *this;
 }
 
+// PC 0x005C7720
+inline Vector Quaternion::axis() const
+{
+    Vector vAxis(m_fX, m_fY, m_fZ);
+    float dAngle = angle();
+    if (AbsoluteValue(dAngle) < 1e-7)
+    {
+        return Vector(1.0f, 0.0f, 0.0f);
+    }
+    float fScale = (float)(1.0 / sin(dAngle * 0.5));
+    return Vector(vAxis.m_fX * fScale, vAxis.m_fY * fScale, vAxis.m_fZ * fScale);
+}
+
 inline Matrix Quaternion::getmatrix() const
 {
     return Matrix(1.0f - 2.0f * (m_fY * m_fY + m_fZ * m_fZ), 2.0f * (m_fX * m_fY + m_fW * m_fZ), 2.0f * (m_fX * m_fZ - m_fW * m_fY),

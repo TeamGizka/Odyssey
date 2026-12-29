@@ -3,6 +3,7 @@
 #include <new>
 #include <d3d9.h>
 #include <d3dx9.h>
+#include "../Math3D/math3d.h"
 #include "aurrenderdx.h"
 #include "aurtexman.h"
 #include "aurdxpool.h"
@@ -726,19 +727,18 @@ extern const int multmatrix = 1;
 //
 //
 
-// PC 0x005C7720
-Vector Quaternion::axis() const
-{
-    Vector vAxis(m_fX, m_fY, m_fZ);
-    float dAngle = angle();
-    if (AbsoluteValue(dAngle) < 1e-7)
-    {
-        return Vector(1.0f, 0.0f, 0.0f);
-    }
-    float fScale = (float)(1.0 / sin(dAngle * 0.5));
-    return Vector(vAxis.m_fX * fScale, vAxis.m_fY * fScale, vAxis.m_fZ * fScale);
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x005C7C40
 unsigned int AurDirectX::D3DUsageConvert(unsigned long nUsage)
 {
@@ -7873,11 +7873,21 @@ void D3DRender::SetViewTransform(const Vector& vPosition, const Quaternion& qOri
 {
     SetMatrixMode(1);
     LoadMatrixIdentity();
-    Vector vOrigin;
-    float fMatrix[16];
-    MakeMatrix4x4(fMatrix, vOrigin, -qOrientation);
-    MultMatrix(fMatrix);
-    Translate(-vPosition.m_fX, -vPosition.m_fY, -vPosition.m_fZ);
+    if (multmatrix != 0)
+    {
+        Vector vOrigin;
+        float fMatrix[16];
+        MakeMatrix4x4(fMatrix, vOrigin, -qOrientation);
+        MultMatrix(fMatrix);
+        Translate(-vPosition.m_fX, -vPosition.m_fY, -vPosition.m_fZ);
+    }
+    else
+    {
+        Vector vAxis = qOrientation.axis();
+        float fAngle = -qOrientation.angle();
+        Rotate(fAngle, vAxis.m_fX, vAxis.m_fY, vAxis.m_fZ);
+        Translate(-vPosition.m_fX, -vPosition.m_fY, -vPosition.m_fZ);
+    }
 }
 
 // PC 0x005C8F20
@@ -8290,16 +8300,6 @@ void D3DRender::ConvertHeightFieldAndLoadNormalMapTexture(unsigned char* pHeight
     delete[] pNormalMap;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
