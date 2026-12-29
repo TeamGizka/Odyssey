@@ -1133,6 +1133,23 @@ BOOL CVisualEffect::LoadBeam()
     return TRUE;
 }
 
+void CVisualEffect::RestoreObjectPosition()
+{
+    CGameObject* pTarget = GetTargetGameObject();
+    if (pTarget)
+    {
+        pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetPartLocalPosition("root", Vector(0.0f, 0.0f, 0.0f), Quaternion());
+    }
+}
+
+void CVisualEffect::EnableHardCodedEffectShadow(int bEnable)
+{
+    if (m_pEffectModel)
+    {
+        m_nReserved128 = bEnable != 0;
+    }
+}
+
 // PC 0x00511D20
 void CVisualEffect::UnloadHardCodedVisualEffect()
 {
@@ -1166,23 +1183,6 @@ void CVisualEffect::DetachVisualEffect()
         m_pModel->AttachToScene(NULL, ATTACH_FLAGS);
     }
     RemoveBeam();
-}
-
-void CVisualEffect::RestoreObjectPosition()
-{
-    CGameObject* pTarget = GetTargetGameObject();
-    if (pTarget)
-    {
-        pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetPartLocalPosition("root", Vector(0.0f, 0.0f, 0.0f), Quaternion());
-    }
-}
-
-void CVisualEffect::EnableHardCodedEffectShadow(int bEnable)
-{
-    if (m_pEffectModel)
-    {
-        m_nReserved128 = bEnable != 0;
-    }
 }
 
 // PC 0x00513140

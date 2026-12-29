@@ -220,7 +220,7 @@ char* EditMaterial(char* sArguments)
         {
             return "Invalid parameter for property 'CubeMultiplier'.\n";
         }
-        pMaterial->m_fCubeMultiplier = fCubeMultiplier;
+        pMaterial->SetCubeMultiplier(fCubeMultiplier);
     }
     else if (stricmp("Falloff", sProperty) == 0)
     {
@@ -232,7 +232,7 @@ char* EditMaterial(char* sArguments)
         {
             return "Invalid range for property 'Falloff'.  Value should be between 0 and 90.\n";
         }
-        pMaterial->m_fFalloff = 1.0f - fFalloff / 90.0f;
+        pMaterial->SetFalloff(fFalloff);
     }
     else if (stricmp("BumpCoordMultiplier", sProperty) == 0)
     {
@@ -240,7 +240,7 @@ char* EditMaterial(char* sArguments)
         {
             return "Invalid parameter for property 'BumpCoordMultiplier'.\n";
         }
-        pMaterial->m_fBumpCoordMultiplier = fBumpCoordMultiplier;
+        pMaterial->SetBumpCoordMultiplier(fBumpCoordMultiplier);
     }
     else if (stricmp("Doublesided", sProperty) == 0)
     {
@@ -730,6 +730,21 @@ void CBaseMaterial::SetDiffuse(Vector vDiffuse)
 void CBaseMaterial::SetAmbient(Vector vAmbient)
 {
     m_vAmbient = vAmbient;
+}
+
+void CBaseMaterial::SetCubeMultiplier(float fMultiplier)
+{
+    m_fCubeMultiplier = fMultiplier;
+}
+
+void CBaseMaterial::SetFalloff(float fFalloff)
+{
+    m_fFalloff = 1.0f - fFalloff / 90.0f;
+}
+
+void CBaseMaterial::SetBumpCoordMultiplier(float fMultiplier)
+{
+    m_fBumpCoordMultiplier = fMultiplier;
 }
 
 void CBaseMaterial::SetDoublesided(int bDoublesided)

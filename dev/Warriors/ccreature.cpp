@@ -4467,21 +4467,21 @@ void CCreature::CombatAnimationCallBack(CAurObject* pObject, char* szEvent, void
     }
 }
 
-void CCreature::PlayLoopingSound(unsigned long nSound, int bPlay)
-{
-    EXOASSERT(nSound < sizeof(m_aSoundCues) / sizeof(m_aSoundCues[0]));
-    if (bPlay)
-    {
-        if (!m_aSoundCues[nSound].m_bPlaying)
-        {
-            PlayLoopingSound(&m_aSoundCues[nSound], g_pCreatureSounds[nSound], 0xFFFFFFFF);
-        }
-    }
-    else
-    {
-        m_aSoundCues[nSound].Stop(TRUE);
-    }
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x004C05C0
 void CCreature::SetAlignment(int nAlignment)
@@ -11445,17 +11445,17 @@ void CCreature::ClearEffect(int nEffectType)
     }
 }
 
-int CCreature::GetFocusDeathPayoff()
-{
-    int nFocus = GetFocusBase();
-    return (int)(nFocus * 0.2);
-}
+//
+//
+//
+//
+//
 
-int CCreature::GetChiDeathPayoff()
-{
-    int nChi = GetChiBase();
-    return (int)(nChi * 0.2);
-}
+//
+//
+//
+//
+//
 
 // PC 0x004B8280
 void CCreature::SetWalkAnimation()
@@ -12077,34 +12077,34 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, int bAlterna
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+void CCreature::PlayLoopingSound(unsigned long nSound, int bPlay)
+{
+    EXOASSERT(nSound < sizeof(m_aSoundCues) / sizeof(m_aSoundCues[0]));
+    if (bPlay)
+    {
+        if (!m_aSoundCues[nSound].m_bPlaying)
+        {
+            PlayLoopingSound(&m_aSoundCues[nSound], g_pCreatureSounds[nSound], 0xFFFFFFFF);
+        }
+    }
+    else
+    {
+        m_aSoundCues[nSound].Stop(TRUE);
+    }
+}
+
+int CCreature::GetFocusDeathPayoff()
+{
+    int nFocus = GetFocusBase();
+    return (int)(nFocus * 0.2);
+}
+
+int CCreature::GetChiDeathPayoff()
+{
+    int nChi = GetChiBase();
+    return (int)(nChi * 0.2);
+}
+
 //
 //
 //

@@ -681,9 +681,9 @@ bool CAurMaterialLibrary::TextDump(const char* sFileName, int nList)
         return false;
     fprintf(pFile, "#MAXMAT  ASCII\n");
     fprintf(pFile, "beginmodelmat\n");
-    for (int i = 0; i < pList->GetSize(); i++)
+    for (int i = 0; i < pList->m_nCount; i++)
     {
-        (*pList)[i]->Write(pFile);
+        pList->m_pList[i]->Write(pFile);
     }
     fprintf(pFile, "donemodelmat\n");
     fclose(pFile);

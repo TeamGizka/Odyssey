@@ -97,23 +97,9 @@ public:
     bool HasBumpMap();
     bool HasEnvMap();
 
-    void SetCubeMultiplier(float fMultiplier)
-    {
-        if (fMultiplier >= 0.0f && fMultiplier <= 1.0f)
-            m_fCubeMultiplier = fMultiplier;
-    }
-
-    void SetBumpCoordMultiplier(float fMultiplier)
-    {
-        if (fMultiplier >= 0.0f)
-            m_fBumpCoordMultiplier = fMultiplier;
-    }
-
-    void SetFalloff(float fFalloff)
-    {
-        if (fFalloff * fFalloff <= 1.0f)
-            m_fFalloff = fFalloff;
-    }
+    void SetCubeMultiplier(float fMultiplier);
+    void SetFalloff(float fFalloff);
+    void SetBumpCoordMultiplier(float fMultiplier);
 
     void ParseField(char* szField);
     int BindBumpMap();

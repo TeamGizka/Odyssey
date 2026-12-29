@@ -3277,12 +3277,14 @@ void PartTriMesh::SetMaterialCubeMultiplier(List<CBaseMaterial*>& lstMaterials,
     {
         if (CreateLocalMaterial(lstMaterials, lstNodeMaterials))
         {
-            m_pLocalMaterial->SetCubeMultiplier(fMultiplier);
+            if (fMultiplier >= 0.0f && fMultiplier <= 1.0f)
+                m_pLocalMaterial->m_fCubeMultiplier = fMultiplier;
         }
     }
     else
     {
-        m_pLocalMaterial->SetCubeMultiplier(fMultiplier);
+        if (fMultiplier >= 0.0f && fMultiplier <= 1.0f)
+            m_pLocalMaterial->m_fCubeMultiplier = fMultiplier;
     }
 }
 // PC 0x0059F450
@@ -3311,12 +3313,14 @@ void PartTriMesh::SetMaterialFresnel(List<CBaseMaterial*>& lstMaterials,
     {
         if (CreateLocalMaterial(lstMaterials, lstNodeMaterials))
         {
-            m_pLocalMaterial->SetFalloff(fFresnel);
+            if (fFresnel * fFresnel <= 1.0f)
+                m_pLocalMaterial->m_fFalloff = fFresnel;
         }
     }
     else
     {
-        m_pLocalMaterial->SetFalloff(fFresnel);
+        if (fFresnel * fFresnel <= 1.0f)
+            m_pLocalMaterial->m_fFalloff = fFresnel;
     }
 }
 // PC 0x0059F520
@@ -3328,12 +3332,14 @@ void PartTriMesh::SetMaterialBumpCoordMultiplier(List<CBaseMaterial*>& lstMateri
     {
         if (CreateLocalMaterial(lstMaterials, lstNodeMaterials))
         {
-            m_pLocalMaterial->SetBumpCoordMultiplier(fMultiplier);
+            if (fMultiplier >= 0.0f)
+                m_pLocalMaterial->m_fBumpCoordMultiplier = fMultiplier;
         }
     }
     else
     {
-        m_pLocalMaterial->SetBumpCoordMultiplier(fMultiplier);
+        if (fMultiplier >= 0.0f)
+            m_pLocalMaterial->m_fBumpCoordMultiplier = fMultiplier;
     }
 }
 
