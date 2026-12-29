@@ -155,7 +155,7 @@ float DistPointSeg(const Vector& vPoint, const Vector& vStart, const Vector& vEn
 float DistPointParallelogram(const Vector& vPoint, const CCdParallelogram& cParallelogram,
                              const Vector& vNormal, Vector* pClosest)
 {
-    float fPlane = (vPoint - cParallelogram.m_vVertices[0]) * vNormal;
+    float fPlane = (vPoint - cParallelogram.GetVertex(0)) * vNormal;
     float fPlaneSqr = fPlane * fPlane / (vNormal * vNormal);
     bool bInside;
     float fDistance;

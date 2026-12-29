@@ -1966,10 +1966,9 @@ void CCreature::Activate()
     }
     m_vFarPosition = m_cPositional.m_vPosition;
     SetChiMode(CHI_MODE_STRIKE);
-    if (m_nReserved1848 != 0xFFFF && m_bEnableOrientationChange)
+    if (m_nReserved1848 != 0xFFFF)
     {
-        m_aBitArray[0] &= ~(1 << GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
-        m_cAnimationController.SetAnimation(m_nReserved1848, 1.0f, 2050, 0.0f, NULL);
+        SetAnimation(m_nReserved1848, 1.0f, 2050, 0.0f, NULL);
     }
 
     float fBodyScale = GetArea()->m_pScene->GetObjectScale(GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY));
@@ -2010,6 +2009,7 @@ void CCreature::Activate()
         }
     }
 }
+//
 
 // PC 0x004C7680
 void CCreature::Deactivate(int bKeepActive)
@@ -3967,7 +3967,7 @@ void CCreature::Update()
         SetEmotion((ECreatureEmotions)m_nReserved1840, m_bEmotionHeld, 0.0f);
         m_nEmotionTime = 0;
     }
-    if (m_bIsHenchman)
+    if (GetIsHenchman())
     {
         ControlCreatureAlpha();
     }

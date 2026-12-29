@@ -1580,7 +1580,7 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
     if (cm_bBrightenUseGamma)
     {
         // The gamma ramp brightens the whole screen: draw into a texture and undo it with the inverse curves.
-        if (cm_FrameBufTargetTexture == NULL)
+        if (!GetFrameBufferTexturesLoaded())
         {
             PopCurrentMatrix();
             return;
