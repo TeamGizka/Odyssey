@@ -433,6 +433,24 @@ bool CAurGUIStringInternal::ForceLoad()
     return bLoaded;
 }
 
+int CAurGUIStringInternal::GetCharacterWidth(wchar_t wChar, int nFont)
+{
+    CMetaFont* pMetaFont = m_cCacheFontManager->GetMetaFont(nFont);
+    CFontCache* pFontCache = m_cCacheFontManager->GetFontCache(nFont);
+    int nWidth = (int)(pMetaFont->GetHeight() * 0.5f);
+    CharPair cPair;
+    cPair.m_nFontID = pMetaFont->GetFontID(wChar);
+    cPair.m_wChar = wChar;
+    CharInfo* pInfo = pFontCache->GetChar(cPair);
+    if (pInfo && pInfo->m_nCacheState != 0xFF)
+    {
+        nWidth = pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC;
+        if (nWidth == 0)
+            nWidth = (int)(pMetaFont->GetHeight() * 0.5f);
+    }
+    return nWidth;
+}
+
 // PC 0x005DCD10
 void CAurGUIStringInternal::WrapStrings(int nWidth)
 {
@@ -922,6 +940,12 @@ void CAurGUIImageInternal::SetupDrawingTransforms(int* pnCorners, float fX, floa
     D3DRender::Rotate(fRotation * 0.017453292f, 0.0f, 0.0f, 1.0f);
     D3DRender::Scale(fScaleX, fScaleY, 1.0f);
     D3DRender::Translate(-fCenterX, -fCenterY, 0.0f);
+}
+
+void CAurGUIImageInternal::FinishDrawingTransforms()
+{
+    D3DRender::SetMatrixMode(2);
+    D3DRender::PopCurrentMatrix();
 }
 
 // PC 0x005DB170
