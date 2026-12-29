@@ -1963,6 +1963,12 @@ void CCutsceneCommandQueue::Update()
     }
 }
 
+// PC 0x0041BBD0
+CCutsceneSmoothPath::CCutsceneSmoothPath()
+{
+    Reset();
+}
+
 // PC 0x00419430
 void CCutsceneSmoothPath::Reset()
 {

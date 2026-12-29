@@ -165,7 +165,7 @@ const CExoString CTrigger::DEFAULT_DESTINATION_WAYPOINT("start");
 //
 
 // PC 0x004FBF10
-CCombatAreaInfo::CCombatAreaInfo(CObjectId oidTrigger)
+inline CCombatAreaInfo::CCombatAreaInfo(CObjectId oidTrigger)
     : m_bActive(FALSE),
       m_bSubCombatActive(FALSE),
       m_bEnterable(TRUE),

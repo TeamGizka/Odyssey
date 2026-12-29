@@ -26,13 +26,6 @@ static const unsigned long s_anControlSchemeDescriptions[] =
     183,
 };
 
-// PC 0x00579380
-CPanelOptionsController::~CPanelOptionsController()
-{
-    m_pNewButton->SetToBeDeleted(FALSE);
-    m_pNewButton = NULL;
-}
-
 // PC 0x005778E0
 CPanelNewButton::CPanelNewButton(CManagerWarriors* pManager)
     : CGuiPanel(pManager)

@@ -325,7 +325,7 @@ void CPanelMappingCross::OnMappingReplaceConfirmation(CGuiControl* pControl, lon
 }
 
 // PC 0x00532180
-CStyleMapInfo::CStyleMapInfo()
+inline CStyleMapInfo::CStyleMapInfo()
 {
     m_nStyle = -1;
     m_nNameStrRef = 0;

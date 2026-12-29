@@ -26,7 +26,12 @@ class CManagerWarriors;
 class CQuickChangeData
 {
 public:
-    CQuickChangeData();
+    // PC 0x00589C30
+    CQuickChangeData()
+    {
+        m_nStyle = -1;
+        m_nLevel = -1;
+    }
 
     CExoString m_sName;                     // +0
     CExoString m_sIcon;                     // +12

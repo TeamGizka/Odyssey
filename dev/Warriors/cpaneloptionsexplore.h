@@ -71,7 +71,12 @@ class CPanelOptionsController : public CGuiPanel
 {
 public:
     CPanelOptionsController(CManagerWarriors* pManager);
-    virtual ~CPanelOptionsController();
+    // PC 0x00579380
+    virtual ~CPanelOptionsController()
+    {
+        m_pNewButton->SetToBeDeleted(FALSE);
+        m_pNewButton = NULL;
+    }
     virtual void Draw(float fElapsed)
     {
         CGuiPanel::Draw(fElapsed);

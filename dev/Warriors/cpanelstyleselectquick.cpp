@@ -15,13 +15,6 @@
 #include "crules.h"
 #include "cwartlktable.h"
 
-// PC 0x00589C30
-CQuickChangeData::CQuickChangeData()
-{
-    m_nStyle = -1;
-    m_nLevel = -1;
-}
-
 // PC 0x0058A900
 CPanelStyleSelectQuick2::CPanelStyleSelectQuick2(CManagerWarriors* pManager)
     : CGuiPanel(pManager)

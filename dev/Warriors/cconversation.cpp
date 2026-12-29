@@ -31,7 +31,7 @@
 #define CONVERSATION_LOOK_AT_RANGE      4.0f
 
 // PC 0x0044CDB0
-CConversationEntry::CConversationEntry()
+inline CConversationEntry::CConversationEntry()
 {
     m_pReplies = NULL;
     m_nReplies = 0;

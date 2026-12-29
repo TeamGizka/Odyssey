@@ -330,7 +330,7 @@ struct CCutsceneTurn
 class CCutsceneSmoothPath
 {
 public:
-    CCutsceneSmoothPath() { Reset(); }
+    CCutsceneSmoothPath();
 
     void Reset();
     Vector Update(float fTimeStep);
