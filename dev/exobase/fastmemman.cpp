@@ -96,6 +96,17 @@ CFastMemoryManager::~CFastMemoryManager()
     Clear();
 }
 
+void* CFastMemoryManager::Realloc(void* pMemory, int nSize)
+{
+    void* pNewMemory = Malloc(nSize);
+
+    if (pNewMemory != NULL)
+    {
+        memcpy(pNewMemory, pMemory, nSize);
+    }
+    return pNewMemory;
+}
+
 void CFastMemoryManager::Free(void* pMemory)
 {
 }
