@@ -291,26 +291,6 @@ public:
 
 
 
-class CRes2DA : public CRes
-{
-public:
-    CRes2DA();
-    virtual ~CRes2DA();
-    unsigned int* Get2DAHeaderPtr();
-
-    virtual BOOL OnResourceFreed();
-    virtual BOOL OnResourceServiced();
-
-    void* Get2DADataPtr();
-    unsigned int Get2DASize();
-    BOOL IsLoaded();
-
-    BOOL m_bLoaded;
-    unsigned int m_n2DASize;
-    void* m_p2DAData;
-    unsigned int m_p2DAHeader;
-    BOOL m_bPacked;
-};
 
 
 
@@ -413,49 +393,6 @@ public:
     unsigned int m_nBIPSize;
     char* m_pBIPData;
 };
-
-#pragma pack(push, 1)
-
-struct LTRHeader
-{
-    unsigned int m_nFileType;
-    unsigned int m_nVersion;
-    unsigned char m_nLetterCount;
-};
-
-#pragma pack(pop)
-
-class CResLTR : public CRes
-{
-public:
-    CResLTR();
-    virtual ~CResLTR();
-
-    virtual BOOL OnResourceFreed();
-    virtual BOOL OnResourceServiced();
-
-    LTRHeader* GetLTRHeaderPtr() { return m_pLTRData; }
-    float*** GetStartTripleLetterProb() { return m_pppnLetterTable; }
-    float*** GetMiddleTripleLetterProb() { return m_pppnLetterTable2; }
-    float*** GetEndTripleLetterProb() { return m_pppnLetterTable3; }
-    float** GetStartDoubleLetterProb() { return m_ppnLetterTable; }
-    float* GetStartSingleLetterProb() { return m_pnLetterTable; }
-
-    float*** m_pppnLetterTable;
-    float*** m_pppnLetterTable2;
-    float*** m_pppnLetterTable3;
-    float** m_ppnLetterTable;
-    float** m_ppnLetterTable2;
-    float** m_ppnLetterTable3;
-    float* m_pnLetterTable;
-    float* m_pnLetterTable2;
-    float* m_pnLetterTable3;
-    LTRHeader* m_pLTRData;
-    unsigned char* m_pData;
-    unsigned int m_nDataSize;
-    BOOL m_bServiced;
-};
-
 
 #define RES_TYPE_LYT 3000
 
@@ -1035,47 +972,6 @@ template <class T, unsigned short nResType> inline void CResHelper<T, nResType>:
 
 
 
-
-class CLIP : public CResHelper<CResLIP, RESTYPE_LIP>
-{
-public:
-    CLIP();
-    virtual ~CLIP();
-    BOOL LoadLip(const CExoString& sLip);
-    void UnloadLip();
-    int GetNumVisemes();
-    unsigned char* GetVisemeIndex(unsigned int nIndex);
-    float GetAnimLength();
-    float* GetTimeIndex(unsigned int nIndex);
-
-    char* m_pLipData;
-    BOOL m_bLipLoaded;
-    int m_nNumVisemes;
-    float m_AnimLength;
-    unsigned char* m_pVisemes;
-    float* m_pHeadMoves;
-};
-
-// The packed form of the same lip data.
-class CBIP : public CResHelper<CResBIP, RESTYPE_BIP>
-{
-public:
-    CBIP();
-    virtual ~CBIP();
-    BOOL LoadLip(CExoString sLip);
-    void UnloadLip();
-    int GetNumVisemes();
-    unsigned char* GetVisemeIndex(unsigned int nIndex);
-    float GetAnimLength();
-    float* GetTimeIndex(unsigned int nIndex);
-
-    char* m_pLipData;
-    BOOL m_bLipLoaded;
-    int m_nEntryCount;
-    float m_AnimLength;
-    unsigned char* m_pVisemes;
-    float* m_pHeadMoves;
-};
 
 class CExoString;
 class Vector;

@@ -1,6 +1,7 @@
 #include "exosound.h"
 #include "../CommonInclude/exoresman.h"
 #include "../CommonInclude/exo2da.h"
+#include "../CommonInclude/lip.h"
 #include "../Warriors/cappbase.h"
 #include "../Warriors/ccampaign.h"
 #include "../Warriors/cplayercreature.h"
@@ -66,7 +67,6 @@ extern int WindowActive;
 
 // Starts the sound output
 void SOUNDAPI_Init(HWND hWindow, bool bPriority);
-
 
 // How long the window has been active again
 int WindowPaused = 0;

@@ -4,6 +4,7 @@
 class CRes;
 #include "exobase.h"
 #include "exoresman.h"
+#include "res2da.h"
 
 class CRes2DA;
 

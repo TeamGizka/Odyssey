@@ -1,4 +1,4 @@
-#include "exoresman.h"
+#include "res2da.h"
 
 // PC 0x0065E5C0
 CRes2DA::CRes2DA()

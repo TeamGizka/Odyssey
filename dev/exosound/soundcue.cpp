@@ -1,9 +1,9 @@
 #include "exosound.h"
 #include "../CommonInclude/exoresman.h"
+#include "../CommonInclude/lip.h"
 #include "../Warriors/cappbase.h"
 #include "../Warriors/ccampaign.h"
 #include "../Warriors/CCreature.h"
-
 // The memory manager's mark of a freed block
 #define FREED_MEMORY 0xFEEEFEEE
 

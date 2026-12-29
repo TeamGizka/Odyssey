@@ -1,5 +1,5 @@
 #include <string.h>
-#include "exoresman.h"
+#include "resltr.h"
 // PC 0x00680D70
 CResLTR::CResLTR()
 {

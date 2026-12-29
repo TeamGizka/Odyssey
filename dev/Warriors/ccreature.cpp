@@ -92,6 +92,7 @@
 #include "cpanelcombathealth.h"
 #include "ceffectlisthandler.h"
 #include "../CommonInclude/exotlktable.h"
+#include "lip.h"
 #include "artplaceable.h"
 #include "cdfighter.h"
 #include "canimbasehead.h"
@@ -243,7 +244,6 @@ void AnimEventDoDeath(CAurObject* pObject, char* szEvent, void* pUserData, void*
 #define HENCHMAN_GONE                   3
 #define PLAYER_WIND_FACTOR              0.15f
 #define ANIMATION_RUN_COMBAT            6
-//
 //
 #define CORPSE_DEACTIVATE_DELAY         3000
 unsigned __int64 s_nFocusCreatureTime = 0;
