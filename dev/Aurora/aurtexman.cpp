@@ -111,9 +111,9 @@ int texturecount = 0;
 int g_DeleteBasicTextures = 0;
 int currentoverflow = 0;
 bool bCareAboutLum = true;
-
+TEXTUREMEMORYSTATS g_staticTMS;
+TEXTUREMEMORYSTATS g_dynamicTMS;
 int maxtexid;
-
 static void SwapTextures(CAurTextureBasic*& pFirst, CAurTextureBasic*& pSecond)
 {
     CAurTextureBasic* pTemp = pFirst;

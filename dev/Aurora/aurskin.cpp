@@ -37,6 +37,8 @@ void RenderFabricLightMapped(PartTriMesh* pPart);
 extern const int cachelastrenderpath;
 extern const int forcedoublesided;
 extern const int enabledoublesided;
+int usebumpdiffuse = 1;
+int usebumpspecular = 1;
 
 // The bones of the skin being drawn, shared with the shadow projection.
 List<Quaternion> g_qbones;
@@ -447,6 +449,28 @@ void RenderSkinned(PartSkin* pPart)
     static Vector coord;
     static Vector normal;
     ExecuteSkinTransforms(pNode, tbones, rbones, pPart);
+}
+
+// INFERRED: from the K2 library's text; the Android library has the three (0x31f8e0, 0x31f920, 0x31f960)
+char* usebumpdiffuseonly(char* sArguments)
+{
+    usebumpdiffuse = 1;
+    usebumpspecular = 0;
+    return "Displaying only diffuse highlights on bumpmapped objects.";
+}
+
+char* usebumpspecularonly(char* sArguments)
+{
+    usebumpdiffuse = 0;
+    usebumpspecular = 1;
+    return "Displaying only specular highlights on bumpmapped objects.";
+}
+
+char* usebumpspecularanddiffuse(char* sArguments)
+{
+    usebumpdiffuse = 1;
+    usebumpspecular = 1;
+    return "Displaying both specular and diffuse highlights on bumpmapped objects.";
 }
 
 // PC 0x0062CB90

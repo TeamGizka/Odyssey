@@ -8,6 +8,8 @@ public:
 };
 
 int existingextensions = 0;
+unsigned int lookup = 0;
+int lookupsize = 0;
 
 unsigned int EXT_BGRA_BIT = (1u << 0);
 unsigned int ARB_MULTITEXTURE_BIT = (1u << 1);
