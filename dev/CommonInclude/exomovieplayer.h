@@ -27,17 +27,19 @@ struct CMovieBuffer
         m_nUsed = 0;
         m_nSize = 0;
         m_pData = NULL;
-        Allocate(nSize);
+        EnsureCapacity(nSize);
     }
-    void Clear() { m_nUsed = 0; }
     ~CMovieBuffer() { if (m_pData) delete[] m_pData; }
-    void Allocate(int nSize)
+    void Clear() { m_nUsed = 0; }
+    void EnsureCapacity(int nSize)
     {
         if (nSize > m_nSize)
-        {
-            m_pData = new unsigned char[nSize];
-            m_nSize = nSize;
-        }
+            Allocate(nSize);
+    }
+    void Allocate(int nSize)
+    {
+        m_pData = new unsigned char[nSize];
+        m_nSize = nSize;
     }
 
     int m_nUsed;
