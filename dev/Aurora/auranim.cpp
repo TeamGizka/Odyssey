@@ -3967,13 +3967,13 @@ void Gob::UpdateWind()
 
 float GetDeltaBlendAlpha(AnimRun* pRun, float fTimeStep)
 {
-    float fAlpha = 1.0f;
-
-    if (pRun->m_fTransitionTime > 0.0f && pRun->m_fFadeTime + fTimeStep < pRun->m_fTransitionTime)
+    float fTransitionTime = pRun->m_fTransitionTime;
+    if (fTransitionTime <= 0.0f || pRun->m_fFadeTime + fTimeStep >= fTransitionTime)
     {
-        fAlpha = fTimeStep / pRun->m_fTransitionTime;
+        return 1.0f;
     }
-    return fAlpha;
+
+    return fTimeStep / fTransitionTime;
 }
 
 // PC 0x00602A20
