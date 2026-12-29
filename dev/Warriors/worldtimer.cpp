@@ -74,6 +74,14 @@ void CWorldTimer::SetMinutesPerHour(unsigned char nMinutesPerHour)
     m_nMillisecondsPerDay = m_nSecondsPerDay * MILLISECONDS_IN_SECOND;
 }
 
+void CWorldTimer::SetWorldTime(unsigned long nYear, unsigned long nMonth, unsigned long nDay, unsigned long nHour,
+                               unsigned long nMinute, unsigned long nSecond, unsigned long nMillisecond, BOOL bUpdateSnapshot)
+{
+    unsigned long nCalendarDay = ConvertToCalendarDay(nYear, nMonth, nDay);
+    unsigned long nTimeOfDay = ConvertToTimeOfDay(nHour, nMinute, nSecond, nMillisecond);
+    SetWorldTime(nCalendarDay, nTimeOfDay, bUpdateSnapshot);
+}
+
 CWorldTimer::~CWorldTimer()
 {
 }
