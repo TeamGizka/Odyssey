@@ -99,6 +99,10 @@ void CPanelReward::OnDone(CGuiControl* pControl, long nParam)
     }
 }
 
+void CPanelReward::AddIconLabel(CExoString sIcon)
+{
+}
+
 // PC 0x00580840
 void CPanelReward::AddDescLabel(CExoString sText, CExoString sIcon)
 {
@@ -157,6 +161,22 @@ void CPanelReward::ResizeForCurrentControls()
     cPanelExtent.m_nLeft = (GUI_SCREEN_WIDTH - cPanelExtent.m_nWidth) / 2;
     cPanelExtent.m_nHeight = nTop;
     SetExtent(cPanelExtent);
+}
+
+void CPanelReward::AddRewards(int nXP, int nSilver, int nItem)
+{
+    if (nXP)
+    {
+        AddRewardXP(nXP);
+    }
+    if (nSilver)
+    {
+        AddRewardSilver(nSilver);
+    }
+    if (nItem >= 0)
+    {
+        AddRewardItem(nItem);
+    }
 }
 
 // PC 0x005808E0
