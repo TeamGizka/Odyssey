@@ -1041,6 +1041,14 @@ int CapsuleSphereIntersect(const Vector& vStart, const Vector& vEnd,
     return 1;
 }
 
+int SphereSphereIntersect(const Vector& vFirst, float fFirstRadius, const Vector& vSecond,
+                          float fSecondRadius)
+{
+    Vector vDifference = vFirst - vSecond;
+    float fRadius = fFirstRadius + fSecondRadius;
+    return vDifference * vDifference <= fRadius * fRadius;
+}
+
 // PC 0x005C2800
 int SphereIntersect(const Vector& vStart, const Vector& vEnd,
                     const Vector& vCenter, float fRadius)
@@ -1096,6 +1104,37 @@ void MakeMatrix4x4(float* pMatrix, const Vector& vTranslation,
     pMatrix[8] = 2.0f * (fYW + fXZ);
     pMatrix[9] = 2.0f * (fYZ - fXW);
     pMatrix[10] = 1.0f - 2.0f * (fYY + fXX);
+    pMatrix[12] = vTranslation.m_fX;
+    pMatrix[13] = vTranslation.m_fY;
+    pMatrix[14] = vTranslation.m_fZ;
+    pMatrix[15] = 1.0f;
+}
+
+void MakeMatrix4x4Transpose(float* pMatrix, const Vector& vTranslation,
+                            const Quaternion& qRotation)
+{
+    float fXX = qRotation.m_fX * qRotation.m_fX;
+    float fXY = qRotation.m_fX * qRotation.m_fY;
+    float fXZ = qRotation.m_fX * qRotation.m_fZ;
+    float fXW = qRotation.m_fX * qRotation.m_fW;
+    float fYY = qRotation.m_fY * qRotation.m_fY;
+    float fYZ = qRotation.m_fY * qRotation.m_fZ;
+    float fYW = qRotation.m_fY * qRotation.m_fW;
+    float fZZ = qRotation.m_fZ * qRotation.m_fZ;
+    float fZW = qRotation.m_fZ * qRotation.m_fW;
+
+    pMatrix[0] = -(1.0f - 2.0f * (fYY + fZZ));
+    pMatrix[1] = -2.0f * (fXY + fZW);
+    pMatrix[2] = -2.0f * (fXZ - fYW);
+    pMatrix[3] = 0.0f;
+    pMatrix[4] = 2.0f * (fXY - fZW);
+    pMatrix[5] = 1.0f - 2.0f * (fXX + fZZ);
+    pMatrix[6] = 2.0f * (fYZ + fXW);
+    pMatrix[7] = 0.0f;
+    pMatrix[8] = 2.0f * (fXZ + fYW);
+    pMatrix[9] = 2.0f * (fYZ - fXW);
+    pMatrix[10] = 1.0f - 2.0f * (fXX + fYY);
+    pMatrix[11] = 0.0f;
     pMatrix[12] = vTranslation.m_fX;
     pMatrix[13] = vTranslation.m_fY;
     pMatrix[14] = vTranslation.m_fZ;
@@ -1197,6 +1236,21 @@ static double IntersectLineSegments2d_NumericAdd(double* pValues, int nCount)
     }
     return fSum;
 }
+int descendingdoubles(const void* pFirst, const void* pSecond)
+{
+    double fFirst = fabs(*(const double*)pFirst);
+    double fSecond = fabs(*(const double*)pSecond);
+    if (fSecond > fFirst)
+    {
+        return 1;
+    }
+    if (fSecond < fFirst)
+    {
+        return -1;
+    }
+    return 0;
+}
+
 // PC 0x005C2E10
 int IntersectLineSegments2d(const Vector& vStart, const Vector& vEnd,
                             const Vector& vSideStart, const Vector& vSideEnd,
@@ -1784,6 +1838,523 @@ float radiandifference_fast(const Vector& vFirst, const Vector& vSecond)
     float fCosine = (vFirst * vSecond) / (fFirst * fSecond);
     return (float)acos(fCosine < -1.0f ? -1.0f : fCosine > 1.0f ? 1.0f : fCosine);
 }
+
+// The roots of fC0 + fC1 x + fC2 x^2 + x^3, each made better by Newton's method
+void SolveCubic(float fC0, float fC1, float fC2, float* pReal, float* pImaginary, int* pnRoots)
+{
+    float fP = fC1 - fC2 * fC2 / 3.0f;
+    float fQ = fC1 * fC2 / 3.0f - fC0 - 2.0f * fC2 * fC2 * fC2 / 27.0f;
+    float fP3 = fP * fP * fP;
+    float fDiscriminant = fP3 / 27.0f + fQ * fQ * 0.25f;
+
+    if (fDiscriminant < 0.0f)
+    {
+        if (pnRoots)
+        {
+            *pnRoots = 3;
+        }
+        float fRadius = sqrtf(fP3 / -27.0f);
+        float fCosine = fQ / (2.0f * fRadius);
+        if (fCosine < -1.0f)
+        {
+            fCosine = -1.0f;
+        }
+        else if (fCosine > 1.0f)
+        {
+            fCosine = 1.0f;
+        }
+        float fAngle = acosf(fCosine);
+        fRadius = 2.0f * sqrtf(-fP / 3.0f);
+        pReal[0] = fRadius * cosf(fAngle / 3.0f);
+        pImaginary[0] = 0.0f;
+        pReal[1] = fRadius * cosf(fAngle / 3.0f + 2.0f * PI / 3.0f);
+        pImaginary[1] = 0.0f;
+        pReal[2] = fRadius * cosf(fAngle / 3.0f + 4.0f * PI / 3.0f);
+        pImaginary[2] = 0.0f;
+
+        float fShift = -fC2 / 3.0f;
+        pReal[0] += fShift;
+        pReal[1] += fShift;
+        pReal[2] += fShift;
+        for (int i = 0; i < 3; i++)
+        {
+            float fRoot = pReal[i];
+            float fValue = ((fRoot + fC2) * fRoot + fC1) * fRoot + fC0;
+            float fOldRoot;
+            float fOldValue;
+            do
+            {
+                fOldRoot = fRoot;
+                fOldValue = fValue;
+                float fSlope = (3.0f * fRoot + 2.0f * fC2) * fRoot + fC1;
+                if (fSlope == 0.0f)
+                {
+                    break;
+                }
+                fRoot -= fValue / fSlope;
+                fValue = ((fRoot + fC2) * fRoot + fC1) * fRoot + fC0;
+            } while (fabsf(fValue) < 0.5f * fabsf(fOldValue));
+            pReal[i] = fabsf(fValue) < fabsf(fOldValue) ? fRoot : fOldRoot;
+        }
+        return;
+    }
+
+    if (pnRoots)
+    {
+        *pnRoots = 3;
+    }
+    float fHalf = fQ * 0.5f;
+    float fSquareRoot = sqrtf(fDiscriminant);
+    float fFirst = fHalf + fSquareRoot;
+    float fSecond = fHalf - fSquareRoot;
+    fFirst = fFirst < 0.0f ? -powf(-fFirst, 1.0f / 3.0f) : powf(fFirst, 1.0f / 3.0f);
+    fSecond = fSecond < 0.0f ? -powf(-fSecond, 1.0f / 3.0f) : powf(fSecond, 1.0f / 3.0f);
+
+    float fSum = fFirst + fSecond;
+    float fThird = fC2 / 3.0f;
+    float fStart = fSum - fThird;
+    float fRoot = fStart;
+    float fValue = ((fRoot + fC2) * fRoot + fC1) * fRoot + fC0;
+    float fOldRoot;
+    float fOldValue;
+    do
+    {
+        fOldRoot = fRoot;
+        fOldValue = fValue;
+        float fSlope = (3.0f * fRoot + 2.0f * fC2) * fRoot + fC1;
+        if (fSlope == 0.0f)
+        {
+            break;
+        }
+        fRoot -= fValue / fSlope;
+        fValue = ((fRoot + fC2) * fRoot + fC1) * fRoot + fC0;
+    } while (fabsf(fValue) < 0.5f * fabsf(fOldValue));
+    fRoot = fabsf(fValue) < fabsf(fOldValue) ? fRoot : fOldRoot;
+
+    // The pair of complex roots
+    float fReal;
+    float fImaginary;
+    float fSquare = fP + (fThird + fRoot) * (fThird + fRoot) * 0.75f;
+    if (fSquare < 0.0f)
+    {
+        fRoot = fStart;
+        fReal = fSum * -0.5f - fThird;
+        fImaginary = (fFirst - fSecond) * 0.8660254f;
+    }
+    else
+    {
+        fReal = (fC2 + fRoot) * -0.5f;
+        fImaginary = sqrtf(fSquare);
+    }
+    pReal[0] = fRoot;
+    pImaginary[0] = 0.0f;
+    pReal[1] = fReal;
+    pImaginary[1] = fImaginary;
+    pReal[2] = fReal;
+    pImaginary[2] = -fImaginary;
+    if ((pReal[0] > 0.0f) == (fC0 > 0.0f))
+    {
+        pReal[0] = -fC0 / (pReal[1] * pReal[2] - pImaginary[1] * pImaginary[2]);
+    }
+}
+
+void EvalCubic(float fC0, float fC1, float fC2, float fReal, float fImaginary, float* pReal,
+               float* pImaginary)
+{
+    if (fImaginary == 0.0f)
+    {
+        float fSquare = fReal * fReal;
+        *pReal = fC0 + fC1 * fReal + fSquare * fC2 + fSquare * fReal;
+        *pImaginary = 0.0f;
+    }
+    else if (fReal == 0.0f)
+    {
+        float fSquare = fImaginary * fImaginary;
+        *pReal = fC0 - fSquare * fC2;
+        *pImaginary = fC1 * fImaginary - fSquare * fImaginary;
+    }
+    else
+    {
+        float fSquare = fReal * fReal + fImaginary * fImaginary;
+        float fCube = sqrtf(fSquare) * fSquare;
+        float fAngle = atan2f(fImaginary, fReal);
+        fSquare *= fC2;
+        *pReal = fC0 + fReal * fC1 + cosf(2.0f * fAngle) * fSquare + cosf(3.0f * fAngle) * fCube;
+        *pImaginary = fC1 * fImaginary + fSquare * sinf(2.0f * fAngle) + fCube * sinf(3.0f * fAngle);
+    }
+}
+
+void EvalQuartic(float fC0, float fC1, float fC2, float fC3, float fReal, float fImaginary,
+                 float* pReal, float* pImaginary)
+{
+    if (fImaginary == 0.0f)
+    {
+        float fSquare = fReal * fReal;
+        *pReal = fC0 + fC1 * fReal + fSquare * fC2 + fSquare * fReal * fC3 + fSquare * fSquare;
+        *pImaginary = 0.0f;
+    }
+    else if (fReal == 0.0f)
+    {
+        float fSquare = fImaginary * fImaginary;
+        *pReal = fC0 - fSquare * fC2 + fSquare * fSquare;
+        *pImaginary = fC1 * fImaginary - fSquare * fImaginary * fC3;
+    }
+    else
+    {
+        float fSquare = fReal * fReal + fImaginary * fImaginary;
+        float fFourth = fSquare * fSquare;
+        float fCube = sqrtf(fSquare) * fSquare * fC3;
+        float fAngle = atan2f(fImaginary, fReal);
+        fSquare *= fC2;
+        *pReal = fC0 + fReal * fC1 + cosf(2.0f * fAngle) * fSquare + cosf(3.0f * fAngle) * fCube +
+                 cosf(4.0f * fAngle) * fFourth;
+        *pImaginary = fC1 * fImaginary + fSquare * sinf(2.0f * fAngle) +
+                      fCube * sinf(3.0f * fAngle) + fFourth * sinf(4.0f * fAngle);
+    }
+}
+
+// The roots of fC0 + fC1 x + fC2 x^2 + fC3 x^3 + x^4
+void SolveQuartic(float fC0, float fC1, float fC2, float fC3, float* pReal, float* pImaginary,
+                  int* pnRoots)
+{
+    float afExtraReal[3];
+    float afExtraImaginary[3];
+    float fA = -0.375f * fC3 * fC3 + fC2;
+    float fB = 0.125f * fC3 * fC3 * fC3 + (-0.5f * fC2 * fC3 + fC1);
+    float fC = -0.01171875f * fC3 * fC3 * fC3 * fC3 + (0.0625f * fC2 * fC3 * fC3 + (-0.25f * fC1 * fC3 + fC0));
+    float fLinear = fB * fB * 0.015625f;
+    int nRoots = 0;
+    int nExtra = 0;
+    int i;
+
+    if (fLinear < 0.000001f)
+    {
+        // A quadratic in the square of x
+        float fSquare = fA * fA * 0.25f;
+        float fDiscriminant = fSquare - fC;
+        float fCenter = fA * -0.5f;
+        if (fDiscriminant > 0.0f)
+        {
+            float afSquare[2];
+            float fOffset = sqrtf(fDiscriminant);
+            afSquare[0] = fCenter + fOffset;
+            afSquare[1] = fCenter - fOffset;
+            for (i = 0; i < 2; i++)
+            {
+                if (afSquare[i] > 0.0f)
+                {
+                    float fRoot = sqrtf(afSquare[i]);
+                    pReal[nRoots] = fRoot;
+                    pImaginary[nRoots] = 0.0f;
+                    pReal[nRoots + 1] = -fRoot;
+                    pImaginary[nRoots + 1] = 0.0f;
+                    nRoots += 2;
+                }
+                else if (afSquare[i] < 0.0f)
+                {
+                    float fRoot = sqrtf(-afSquare[i]);
+                    pReal[nRoots] = 0.0f;
+                    pImaginary[nRoots] = fRoot;
+                    pReal[nRoots + 1] = 0.0f;
+                    pImaginary[nRoots + 1] = -fRoot;
+                    nRoots += 2;
+                }
+                else
+                {
+                    pReal[nRoots] = 0.0f;
+                    pImaginary[nRoots] = 0.0f;
+                    afExtraReal[nExtra] = pReal[nRoots];
+                    afExtraImaginary[nExtra] = 0.0f;
+                    nExtra++;
+                    nRoots++;
+                }
+            }
+        }
+        else if (fDiscriminant < 0.0f)
+        {
+            float fRadius = sqrtf(sqrtf(fSquare - fDiscriminant));
+            float fAngle = atan2f(sqrtf(-fDiscriminant), fCenter);
+            pReal[0] = fRadius * cosf(0.5f * fAngle);
+            pImaginary[0] = fRadius * sinf(0.5f * fAngle);
+            pReal[1] = fRadius * cosf(-0.5f * fAngle);
+            pImaginary[1] = fRadius * sinf(-0.5f * fAngle);
+            pReal[2] = fRadius * cosf(PI - 0.5f * fAngle);
+            pImaginary[2] = fRadius * sinf(PI - 0.5f * fAngle);
+            pReal[3] = fRadius * cosf(0.5f * fAngle + PI);
+            pImaginary[3] = fRadius * sinf(0.5f * fAngle + PI);
+            nRoots = 4;
+        }
+        else
+        {
+            if (fCenter > 0.0f)
+            {
+                float fRoot = sqrtf(fCenter);
+                pReal[0] = fRoot;
+                pImaginary[0] = 0.0f;
+                pReal[1] = -fRoot;
+                pImaginary[1] = 0.0f;
+                nRoots = 2;
+            }
+            else if (fCenter < 0.0f)
+            {
+                float fRoot = sqrtf(-fCenter);
+                pReal[0] = 0.0f;
+                pImaginary[0] = fRoot;
+                pReal[1] = 0.0f;
+                pImaginary[1] = -fRoot;
+                nRoots = 2;
+            }
+            else
+            {
+                pReal[0] = 0.0f;
+                pImaginary[0] = 0.0f;
+                nRoots = 1;
+            }
+            for (i = nRoots; i < 4; i++)
+            {
+                afExtraReal[i - nRoots] = pReal[0];
+                afExtraImaginary[i - nRoots] = pImaginary[nRoots - 1];
+            }
+        }
+    }
+    else if (fC == 0.0f)
+    {
+        // One root is zero
+        float afReal[3];
+        float afImaginary[3];
+        int nCubic;
+        pReal[0] = 0.0f;
+        pImaginary[0] = 0.0f;
+        nRoots = 1;
+        SolveCubic(fB, fA, 0.0f, afReal, afImaginary, &nCubic);
+        for (i = 0; i < nCubic; i++)
+        {
+            pReal[nRoots] = afReal[i];
+            pImaginary[nRoots] = afImaginary[i];
+            nRoots++;
+        }
+        for (; i < 3; i++)
+        {
+            afExtraReal[nExtra] = afReal[i];
+            afExtraImaginary[nExtra] = afImaginary[i];
+            nExtra++;
+        }
+    }
+    else
+    {
+        // The roots of the cubic resolvent, and the square root of each
+        float afReal[3];
+        float afImaginary[3];
+        float afRadius[3];
+        float afAngle[3];
+        SolveCubic(-fLinear, (-4.0f * fC + fA * fA) * 0.0625f, 0.5f * fA, afReal, afImaginary, NULL);
+        for (i = 0; i < 3; i++)
+        {
+            afRadius[i] = sqrtf(afReal[i] * afReal[i] + afImaginary[i] * afImaginary[i]);
+            afAngle[i] = atan2f(afImaginary[i], afReal[i]);
+        }
+        afAngle[0] *= 0.5f;
+        afAngle[1] *= 0.5f;
+        afAngle[2] *= 0.5f;
+
+        // The three angles together have to give the sign of the linear part
+        float fDifference = (fB > 0.0f ? PI : TWO_PI) - (afAngle[0] + afAngle[1] + afAngle[2]);
+        fDifference -= (int)(fDifference / TWO_PI) * TWO_PI;
+        if (fabsf(fDifference) > HALF_PI)
+        {
+            afAngle[2] += PI;
+        }
+        for (i = 0; i < 3; i++)
+        {
+            afRadius[i] = sqrtf(afRadius[i]);
+            afReal[i] = afRadius[i] * cosf(afAngle[i]);
+            afImaginary[i] = afRadius[i] * sinf(afAngle[i]);
+        }
+        pReal[0] = afReal[0] + afReal[1] + afReal[2];
+        pImaginary[0] = afImaginary[0] + afImaginary[1] + afImaginary[2];
+        pReal[1] = afReal[0] - afReal[1] - afReal[2];
+        pImaginary[1] = afImaginary[0] - afImaginary[1] - afImaginary[2];
+        pReal[2] = afReal[1] - afReal[0] - afReal[2];
+        pImaginary[2] = afImaginary[1] - afImaginary[0] - afImaginary[2];
+        pReal[3] = -afReal[0] - afReal[1] + afReal[2];
+        pImaginary[3] = -afImaginary[0] - afImaginary[1] + afImaginary[2];
+        nRoots = 4;
+    }
+
+    float fShift = 0.25f * fC3;
+    for (i = 0; i < nRoots; i++)
+    {
+        pReal[i] -= fShift;
+    }
+
+    // Each root made better
+    for (i = 0; i < nRoots; i++)
+    {
+        float fX = pReal[i];
+        float fY = pImaginary[i];
+        if (fabsf(fY) < 0.000001f)
+        {
+            float fSquare = fX * fX;
+            float fCube = fX * fSquare;
+            float fValue = fCube * fC3 + (fSquare * fC2 + (fX * fC1 + fC0)) + fSquare * fSquare;
+            float fSlope = 4.0f * fCube + (2.0f * fC2 * fX + fC1 + 3.0f * fC3 * fSquare);
+            float fOldX = fX + (fSlope == 0.0f ? 0.001f : fValue / fSlope);
+            float fOldSlope = 4.0f * (fOldX * fOldX * fOldX) + (3.0f * fC3 * (fOldX * fOldX) + (2.0f * fC2 * fOldX + fC1));
+            while (fX != fOldX)
+            {
+                float fNewX;
+                float fOldValue = fValue;
+                float fCurve = (fSlope - fOldSlope) / (2.0f * (fX - fOldX));
+                float fSlopeSquare = fSlope * fSlope;
+                if (fabsf(fValue * fCurve) < 0.005f * fSlopeSquare)
+                {
+                    fNewX = fX - fValue / fSlope - fValue * fValue * fCurve / (fSlopeSquare * fSlope);
+                }
+                else if (fValue == 0.0f)
+                {
+                    break;
+                }
+                else
+                {
+                    float fDiscriminant = -4.0f * fValue * fCurve + fSlopeSquare;
+                    if (fDiscriminant < 0.0f)
+                    {
+                        fNewX = fX - fValue / fSlope;
+                    }
+                    else if (fSlope < 0.0f)
+                    {
+                        fNewX = (-fSlope - sqrtf(fDiscriminant)) / (2.0f * fValue) + fX;
+                    }
+                    else
+                    {
+                        fNewX = (sqrtf(fDiscriminant) - fSlope) / (2.0f * fValue) + fX;
+                    }
+                }
+                fOldX = fX;
+                fOldSlope = fSlope;
+                fX = fNewX;
+                fSquare = fX * fX;
+                fCube = fX * fSquare;
+                fValue = fCube * fC3 + (fSquare * fC2 + (fX * fC1 + fC0)) + fSquare * fSquare;
+                if (fabsf(fValue) >= 0.5f * fabsf(fOldValue))
+                {
+                    if (fabsf(fValue) > fabsf(fOldValue))
+                    {
+                        fX = fOldX;
+                    }
+                    break;
+                }
+                fSlope = 4.0f * fCube + (fSquare * (3.0f * fC3) + (2.0f * fC2 * fX + fC1));
+            }
+            pReal[i] = fX;
+            pImaginary[i] = 0.0f;
+        }
+        else
+        {
+            float fSquareX = fX * fX - fY * fY;
+            float fSquareY = 2.0f * (fY * fX);
+            float fCubeX = fX * fSquareX - fY * fSquareY;
+            float fCubeY = fX * fSquareY + fY * fSquareX;
+            float fValueX = fCubeX * fC3 + (fSquareX * fC2 + (fX * fC1 + fC0)) + (fX * fCubeX - fY * fCubeY);
+            float fValueY = fCubeY * fC3 + (fSquareY * fC2 + fY * fC1) + (fX * fCubeY + fY * fCubeX);
+            float fError = fValueY * fValueY + fValueX * fValueX;
+            float fOldX;
+            float fOldY;
+            float fOldError;
+            do
+            {
+                fOldX = fX;
+                fOldY = fY;
+                fOldError = fError;
+                float fSlopeY = 4.0f * fCubeY + (fSquareY * (3.0f * fC3) + 2.0f * fC2 * fY);
+                float fSlopeX = 4.0f * fCubeX + (fSquareX * (3.0f * fC3) + (2.0f * fC2 * fX + fC1));
+                float fSlope = fSlopeY * fSlopeY + fSlopeX * fSlopeX;
+                if (fSlope == 0.0f)
+                {
+                    break;
+                }
+                fX = fOldX - (fValueY * fSlopeY + fValueX * fSlopeX) / fSlope;
+                fY = (fValueX * fSlopeY - fValueY * fSlopeX) / fSlope + fOldY;
+                fSquareX = fX * fX - fY * fY;
+                fSquareY = 2.0f * (fX * fY);
+                fCubeX = fX * fSquareX - fY * fSquareY;
+                fCubeY = fX * fSquareY + fY * fSquareX;
+                fValueX = fCubeX * fC3 + (fSquareX * fC2 + (fX * fC1 + fC0)) + (fX * fCubeX - fY * fCubeY);
+                fValueY = fCubeY * fC3 + (fSquareY * fC2 + fY * fC1) + (fX * fCubeY + fY * fCubeX);
+                fError = fValueY * fValueY + fValueX * fValueX;
+            } while (0.25f * fOldError > fError);
+            if (fOldError <= fError)
+            {
+                fX = fOldX;
+                fY = fOldY;
+            }
+            pReal[i] = fX;
+            pImaginary[i] = fY;
+        }
+    }
+
+    // The roots that stand more than once
+    for (i = 0; i < 4 - nRoots; i++)
+    {
+        pReal[nRoots + i] = afExtraReal[i];
+        pImaginary[nRoots + i] = afExtraImaginary[i];
+    }
+    if (pnRoots)
+    {
+        *pnRoots = nRoots;
+    }
+}
+
+// The real roots of fC0 + fC1 x + fC2 x^2
+void RealSolveQuadratic(float fC0, float fC1, float fC2, float* pRoots, int* pnRoots)
+{
+    float fSquare = fC1 * fC1;
+    float fDiscriminant = -4.0f * fC0 * fC2 + fSquare;
+    if (fDiscriminant < 0.0f)
+    {
+        *pnRoots = 0;
+        return;
+    }
+    if (fabsf(fC2) * (fC0 * fC0) < 0.000001f * fSquare)
+    {
+        // Nearly a line
+        if (fC1 == 0.0f)
+        {
+            *pnRoots = 0;
+            return;
+        }
+        if (fC2 == 0.0f)
+        {
+            pRoots[0] = -fC0 / fC1;
+            *pnRoots = 1;
+            return;
+        }
+        pRoots[0] = -fC0 / fC1;
+        pRoots[1] = -fC1 / fC2 - pRoots[0];
+        *pnRoots = 2;
+        return;
+    }
+    if (fSquare < fC2 * fC2 * (fC0 * fC0 * 0.000064f))
+    {
+        // Nearly without a linear part
+        float fOffset = (fSquare / (-8.0f * fC0 * fC2) + 1.0f) * sqrtf(-fC0 / fC2);
+        float fCenter = fC1 / (-2.0f * fC2);
+        pRoots[0] = fCenter + fOffset;
+        pRoots[1] = fCenter - fOffset;
+        *pnRoots = 2;
+        return;
+    }
+    if (fDiscriminant < 0.0000005f * fC1)
+    {
+        pRoots[0] = fC1 / (-2.0f * fC2);
+        *pnRoots = 1;
+        return;
+    }
+    float fSquareRoot = sqrtf(fDiscriminant);
+    pRoots[0] = (fSquareRoot - fC1) / (2.0f * fC2);
+    pRoots[1] = (-fC1 - fSquareRoot) / (2.0f * fC2);
+    *pnRoots = 2;
+}
 // PC 0x005C3BA0
 bool IsNan(float fValue)
 {
@@ -1805,6 +2376,23 @@ float RollWithRespectTo(Quaternion& qFirst, Quaternion& qSecond, Vector& vAxis)
 
     float fAngle = (float)atan2(vUp * vRolled, vRight * vRolled);
     return fAngle * RAD_TO_DEG;
+}
+
+Vector FastRotation(const Vector& vPoint, const Vector& vAxis, float fAngle)
+{
+    float fSine = sinf(fAngle);
+    float fCosine = cosf(fAngle);
+    float fRest = 1.0f - fCosine;
+    float fXY = fRest * vAxis.m_fX * vAxis.m_fY;
+    float fXZ = fRest * vAxis.m_fX * vAxis.m_fZ;
+    float fYZ = fRest * vAxis.m_fY * vAxis.m_fZ;
+    float fX = fSine * vAxis.m_fX;
+    float fY = fSine * vAxis.m_fY;
+    float fZ = fSine * vAxis.m_fZ;
+    return Vector(
+        ((vAxis.m_fX * vAxis.m_fX - 1.0f) * fRest + 1.0f) * vPoint.m_fX + (fXY - fZ) * vPoint.m_fY + (fXZ + fY) * vPoint.m_fZ,
+        (fZ + fXY) * vPoint.m_fX + ((vAxis.m_fY * vAxis.m_fY - 1.0f) * fRest + 1.0f) * vPoint.m_fY + (fYZ - fX) * vPoint.m_fZ,
+        (fXZ - fY) * vPoint.m_fX + (fX + fYZ) * vPoint.m_fY + ((vAxis.m_fZ * vAxis.m_fZ - 1.0f) * fRest + 1.0f) * vPoint.m_fZ);
 }
 
 // PC 0x005C3C40
@@ -1834,6 +2422,59 @@ int IsCounterClockwise(const Vector& vFirst, const Vector& vSecond,
         return -1;
     }
     return 0;
+}
+
+// The polynomial of nCount coefficients through the points (pX, pY); pWork holds nCount values or is NULL
+void SolveVandermonde(float* pCoefficients, float* pX, float* pY, int nCount, float* pWork)
+{
+    if (nCount <= 0)
+    {
+        return;
+    }
+    if (nCount == 1)
+    {
+        pCoefficients[0] = pY[0];
+        return;
+    }
+    float* pAllocated = NULL;
+    if (pWork == NULL)
+    {
+        pAllocated = new float[nCount];
+        pWork = pAllocated;
+    }
+
+    // The product of (x - pX[i])
+    int i;
+    int j;
+    pWork[0] = -pX[0];
+    for (i = 1; i < nCount; i++)
+    {
+        float fRoot = -pX[i];
+        pWork[i] = pWork[i - 1] + fRoot;
+        for (j = i - 1; j >= 1; j--)
+        {
+            pWork[j] = fRoot * pWork[j] + pWork[j - 1];
+        }
+        pWork[0] = fRoot * pWork[0] + 0.0f;
+    }
+
+    memset(pCoefficients, 0, nCount * sizeof(float));
+    for (i = 0; i < nCount; i++)
+    {
+        float fSlope = (float)nCount;
+        for (j = nCount - 1; j >= 1; j--)
+        {
+            fSlope = (float)j * pWork[j] + fSlope * pX[i];
+        }
+        float fScale = pY[i] / fSlope;
+        float fTerm = 1.0f;
+        for (j = nCount - 1; j >= 0; j--)
+        {
+            pCoefficients[j] += fScale * fTerm;
+            fTerm = fTerm * pX[i] + pWork[j];
+        }
+    }
+    delete[] pAllocated;
 }
 
 // PC 0x005C7230
