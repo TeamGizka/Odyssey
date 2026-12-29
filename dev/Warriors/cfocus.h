@@ -29,18 +29,8 @@ public:
     void SetStatCur(float fStat);
     virtual void SetStatMax(float fStat);
     void SetPacketsMax(int nPackets);
-    void RemovePackets(float fPackets) { SetStatCur(m_fStatCur - fPackets * m_fStatPerPacket); }
-    void Resync()
-    {
-        if (m_fPacketsMax != 0.0f)
-        {
-            m_fStatPerPacket = m_fStatMax / m_fPacketsMax;
-        }
-        else
-        {
-            m_fStatPerPacket = 0.0f;
-        }
-    }
+    void RemovePackets(float fPackets);
+    void Resync();
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
 

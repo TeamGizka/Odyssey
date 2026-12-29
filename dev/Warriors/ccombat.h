@@ -6,6 +6,7 @@
 #include "cstylestorage.h"
 #include "cstyleanimstorage.h"
 #include "ccombatcd.h"
+#include "crules.h"
 
 class CCombatInput;
 class CCombatStyles;
@@ -28,7 +29,7 @@ class CPlayerCreature;
 class CProbabilityModifiers
 {
 public:
-    ~CProbabilityModifiers() { m_lModifiers.SetSize(0); }
+    ~CProbabilityModifiers();
 
     void LoadProbabilityModifiers();
     int GetModifierPriority(int nState, int nRow);
@@ -107,7 +108,23 @@ public:
 
     // PC 0x0043F620
     void CollisionCheckAllInRange(CObjectId oidAttacker, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel) { m_pCombatCD->CollisionCheckAllInRange(oidAttacker, nAnimation, nMove, nStyle, nStyleLevel); }
-    void GetReadyAnimInfo(int nRow, CExoString& sAnimation, float* pfSpeed, float* pfBlendTime, int* pnTransition);
+    // PC 0x0043F650
+    void GetReadyAnimInfo(int nRow, CExoString& sAnimation, float* pfSpeed, float* pfBlendTime, int* pnTransition)
+    {
+        g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetCExoStringEntry(nRow, 0, &sAnimation);
+        if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetFLOATEntry(nRow, 1, pfSpeed))
+        {
+            *pfSpeed = 1.0f;
+        }
+        if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetFLOATEntry(nRow, 2, pfBlendTime))
+        {
+            *pfBlendTime = -1.0f;
+        }
+        if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetINTEntry(nRow, 3, pnTransition))
+        {
+            *pnTransition = -1;
+        }
+    }
     // PC 0x0043F560
     int GetMoveUninterruptible(int nAnimation, unsigned int nStyle)
     {

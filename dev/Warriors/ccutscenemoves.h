@@ -8,6 +8,8 @@ class CCreature;
 
 // The reaction animation of a move that the target blocks
 #define CUTSCENE_REACTION_BLOCK     -10
+// The room the queue starts with
+#define CUTSCENE_MOVE_LIST_SIZE     5
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CCutsceneStyleMove
@@ -44,7 +46,8 @@ public:
 class CCutsceneMoveSystem
 {
 public:
-    CCutsceneMoveSystem();
+    // PC 0x004353F0
+    CCutsceneMoveSystem() { m_lMoves.Allocate(CUTSCENE_MOVE_LIST_SIZE); }
 
     void AddNewCutsceneMove(CCreature* pPerformer, CCreature* pTarget, int nMove, int nReactionAnim, int nEffect, int nEffectParam, float fEffectDuration, BOOL bInterruptible, BOOL bInterrupts);
     CCutsceneStyleMove* GetCutsceneMove(int nIndex);

@@ -139,6 +139,18 @@ extern const int EnableDebugMenu;
 #define Y_POUNDING_TIME                 5000000
 #define Y_POUNDING_COUNT                3
 
+// PC 0x0044A940
+CCombatInput::CCombatInput(CCombat* pCombat)
+{
+    m_bReleasePending = FALSE;
+    Reset();
+    m_pCombat = pCombat;
+    for (int i = 0; i < COMBAT_BUTTON_COUNT; i++)
+    {
+        SetButtonActiveState(i, TRUE);
+    }
+}
+
 // PC 0x00448F40
 void CCombatInput::Reset()
 {
@@ -153,6 +165,31 @@ void CCombatInput::Reset()
         g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_HEALING, FALSE, 0xFFFFFFFF, 2.0f);
         g_pAppBase->GetCampaign()->GetPlayerCreature()->StopCharging();
     }
+}
+
+// PC 0x00448B30
+void CCombatInput::SoftReset()
+{
+    m_nReserved4 = 0;
+    m_nButtons = 0;
+    for (int i = 0; i < COMBATINPUT_EVENT_COUNT; i++)
+    {
+        m_aPressEvents[i].Reset();
+        m_aReleaseEvents[i].Reset();
+    }
+    if (m_bReleasePending)
+    {
+        m_pCombat->m_pCombatStyles->ReleaseMove(COMBAT_BUTTON_BLOCK, NULL);
+        m_bReleasePending = FALSE;
+    }
+    m_nReserved24 = 1;
+}
+
+// No code of its own in the executable: every call is expanded
+void CCombatInputEventStorage::Reset()
+{
+    m_nEvent = COMBATINPUT_NO_EVENT;
+    m_nButton = COMBATINPUT_NO_EVENT;
 }
 
 // PC 0x00448FC0
@@ -757,18 +794,14 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
 // PC 0x0044A8D0
 void CCombatInput::Update()
 {
-    for (int i = 0; i < COMBATINPUT_EVENT_COUNT; i++)
+    if (!IsQueueEmpty())
     {
-        if (m_aReleaseEvents[i].m_nButton != COMBATINPUT_NO_EVENT || m_aPressEvents[i].m_nButton != COMBATINPUT_NO_EVENT)
+        if (m_nFlushDelay > 1)
         {
-            if (m_nFlushDelay > 1)
-            {
-                m_nFlushDelay = 0;
-                FlushInput();
-            }
-            m_nFlushDelay++;
-            break;
+            m_nFlushDelay = 0;
+            FlushInput();
         }
+        m_nFlushDelay++;
     }
     if (m_nInputDelay)
     {
@@ -785,14 +818,14 @@ void CCombatInput::FlushInput()
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     int nAnimation = pPlayer->GetCurrentAnimation();
     bool bEvading = pPlayer->GetCurrentStyle() == STYLE_FREE_EVASION && (nAnimation == ANIMATION_EVADE_FIRST || nAnimation == ANIMATION_EVADE_SECOND || nAnimation == ANIMATION_EVADE_THIRD);
-    while (HasPendingEvents())
+    while (!IsQueueEmpty())
     {
         int i;
         if (bPaused)
         {
             for (i = 0; i < COMBATINPUT_EVENT_COUNT; i++)
             {
-                m_aPressEvents[i].Clear();
+                m_aPressEvents[i].Reset();
             }
         }
         else
@@ -833,7 +866,7 @@ void CCombatInput::FlushInput()
                         }
                     }
                 }
-                cEvent.Clear();
+                cEvent.Reset();
             }
         }
         m_nButtons |= nMoves;
@@ -884,8 +917,7 @@ void CCombatInput::FlushInput()
                 }
             }
             m_pCombat->m_pCombatStyles->UpdateCombo(m_aReleaseEvents[i].m_nButton);
-            m_aReleaseEvents[i].m_nEvent = COMBATINPUT_NO_EVENT;
-            m_aReleaseEvents[i].m_nButton = COMBATINPUT_NO_EVENT;
+            m_aReleaseEvents[i].Reset();
         }
         if (nMoves)
         {
@@ -893,6 +925,19 @@ void CCombatInput::FlushInput()
         }
         m_nReserved4 = nMoves = 0;
     }
+}
+
+// No code of its own in the executable: every call is expanded
+BOOL CCombatInput::IsQueueEmpty()
+{
+    for (int i = 0; i < COMBATINPUT_EVENT_COUNT; i++)
+    {
+        if (m_aReleaseEvents[i].m_nButton != COMBATINPUT_NO_EVENT || m_aPressEvents[i].m_nButton != COMBATINPUT_NO_EVENT)
+        {
+            return FALSE;
+        }
+    }
+    return TRUE;
 }
 
 // PC 0x00448900
@@ -977,26 +1022,6 @@ void CCombatInput::FireMonitoredButtonEvent(int nEvent, int nMove)
     }
 }
 
-// PC 0x00448B30
-void CCombatInput::SoftReset()
-{
-    m_nReserved4 = 0;
-    m_nButtons = 0;
-    for (int i = 0; i < COMBATINPUT_EVENT_COUNT; i++)
-    {
-        m_aPressEvents[i].m_nEvent = COMBATINPUT_NO_EVENT;
-        m_aPressEvents[i].m_nButton = COMBATINPUT_NO_EVENT;
-        m_aReleaseEvents[i].m_nEvent = COMBATINPUT_NO_EVENT;
-        m_aReleaseEvents[i].m_nButton = COMBATINPUT_NO_EVENT;
-    }
-    if (m_bReleasePending)
-    {
-        m_pCombat->m_pCombatStyles->ReleaseMove(COMBAT_BUTTON_BLOCK, NULL);
-        m_bReleasePending = FALSE;
-    }
-    m_nReserved24 = 1;
-}
-
 // PC 0x00448E40
 void CCombatInput::CheckYButtonPounding()
 {
@@ -1023,14 +1048,7 @@ void CCombatInput::CheckYButtonPounding()
     }
 }
 
-// PC 0x0044A940
-CCombatInput::CCombatInput(CCombat* pCombat)
+CCombatInputEventStorage::CCombatInputEventStorage()
 {
-    m_bReleasePending = FALSE;
     Reset();
-    m_pCombat = pCombat;
-    for (int i = 0; i < COMBAT_BUTTON_COUNT; i++)
-    {
-        SetButtonActiveState(i, TRUE);
-    }
 }

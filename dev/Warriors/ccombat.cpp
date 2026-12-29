@@ -38,7 +38,7 @@
 #define ARTPLACEABLE_STATE_DESTROYED    2
 
 // The animations a style stands ready with
-#define TWODA_READYANIMATIONS       138
+//
 
 // The choice of the next target: how many are compared, how far they may be, and the angle that counts as the same direction
 extern int WindowActive;
@@ -68,6 +68,338 @@ public:
     Vector m_vPosition;                     // +4
 };
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x004358C0
 CCombat::CCombat()
 {
@@ -80,6 +412,31 @@ CCombat::CCombat()
     m_pCutsceneMoveSystem = new CCutsceneMoveSystem();
     m_nReserved36 = 0;
     m_cProbabilityModifiers.LoadProbabilityModifiers();
+}
+
+// PC 0x004359E0
+CCombat::~CCombat()
+{
+    if (m_pCutsceneMoveSystem)
+    {
+        delete m_pCutsceneMoveSystem;
+        m_pCutsceneMoveSystem = NULL;
+    }
+    if (m_pCombatCD)
+    {
+        delete m_pCombatCD;
+        m_pCombatCD = NULL;
+    }
+    if (m_pCombatStyles)
+    {
+        delete m_pCombatStyles;
+        m_pCombatStyles = NULL;
+    }
+    if (m_pCombatInput)
+    {
+        delete m_pCombatInput;
+        m_pCombatInput = NULL;
+    }
 }
 
 // PC 0x004336C0
@@ -253,363 +610,6 @@ void CCombat::CombatCameraUpdate()
         }
     }
 }
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00434B90
 void CCombat::SelectNextCombatTarget(int bLeft)
@@ -1206,6 +1206,12 @@ BOOL CCombat::CheckSelectNewTarget()
     return FALSE;
 }
 
+// PC 0x00435570
+CProbabilityModifiers::~CProbabilityModifiers()
+{
+    m_lModifiers.SetSize(0);
+}
+
 // PC 0x004352E0
 int CProbabilityModifiers::GetModifierPriority(int nState, int nRow)
 {
@@ -1281,47 +1287,3 @@ void CProbabilityModifiers::LoadProbabilityModifiers()
     }
     delete p2DA;
 }
-
-// PC 0x004359E0
-CCombat::~CCombat()
-{
-    if (m_pCutsceneMoveSystem)
-    {
-        delete m_pCutsceneMoveSystem;
-        m_pCutsceneMoveSystem = NULL;
-    }
-    if (m_pCombatCD)
-    {
-        delete m_pCombatCD;
-        m_pCombatCD = NULL;
-    }
-    if (m_pCombatStyles)
-    {
-        delete m_pCombatStyles;
-        m_pCombatStyles = NULL;
-    }
-    if (m_pCombatInput)
-    {
-        delete m_pCombatInput;
-        m_pCombatInput = NULL;
-    }
-}
-
-// PC 0x0043F650
-void CCombat::GetReadyAnimInfo(int nRow, CExoString& sAnimation, float* pfSpeed, float* pfBlendTime, int* pnTransition)
-{
-    g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetCExoStringEntry(nRow, 0, &sAnimation);
-    if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetFLOATEntry(nRow, 1, pfSpeed))
-    {
-        *pfSpeed = 1.0f;
-    }
-    if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetFLOATEntry(nRow, 2, pfBlendTime))
-    {
-        *pfBlendTime = -1.0f;
-    }
-    if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetINTEntry(nRow, 3, pnTransition))
-    {
-        *pnTransition = -1;
-    }
-}
-

@@ -83,13 +83,7 @@ public:
     void Config(CFloatyText& cConfig);
     void Config(CFloatyImage& cConfig);
     void SetText(const CExoString& sText, Vector vColor);
-    void SetImage(CResRef cImage, int nWidth, int nHeight)
-    {
-        if (m_pOneLabel)
-        {
-            m_pOneLabel->SetImage(cImage, nWidth, nHeight);
-        }
-    }
+    void SetImage(CResRef cImage, int nWidth, int nHeight);
 
     CPanelOneLabel* m_pOneLabel;            // +40
     CPanelLabelAndIcon* m_pLabelAndIcon;    // +44

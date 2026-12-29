@@ -34,16 +34,7 @@ class CCombatInputEventStorage
 {
 public:
     void Reset();
-    void Clear()
-    {
-        m_nEvent = COMBATINPUT_NO_EVENT;
-        m_nButton = COMBATINPUT_NO_EVENT;
-    }
-    CCombatInputEventStorage()
-    {
-        m_nEvent = COMBATINPUT_NO_EVENT;
-        m_nButton = COMBATINPUT_NO_EVENT;
-    }
+    CCombatInputEventStorage();
 
     int m_nEvent;                           // +0
     int m_nButton;                          // +4
@@ -59,17 +50,6 @@ public:
     void SoftReset();
     void HandleInputEvent(CActionTrigger* pTrigger);
     void Update();
-    BOOL HasPendingEvents()
-    {
-        for (int i = 0; i < COMBATINPUT_EVENT_COUNT; i++)
-        {
-            if (m_aReleaseEvents[i].m_nButton != COMBATINPUT_NO_EVENT || m_aPressEvents[i].m_nButton != COMBATINPUT_NO_EVENT)
-            {
-                return TRUE;
-            }
-        }
-        return FALSE;
-    }
     void FlushInput();
     void AddEvent(int nEvent, int nButton);
     void CheckYButtonPounding();

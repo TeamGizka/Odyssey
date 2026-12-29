@@ -45,6 +45,25 @@ void CFocusInternal::SetPacketsMax(int nPackets)
     Resync();
 }
 
+// No code of its own in the executable: every call is expanded
+void CFocusInternal::Resync()
+{
+    if (m_fPacketsMax != 0.0f)
+    {
+        m_fStatPerPacket = m_fStatMax / m_fPacketsMax;
+    }
+    else
+    {
+        m_fStatPerPacket = 0.0f;
+    }
+}
+
+// No code of its own in the executable: every call is expanded
+void CFocusInternal::RemovePackets(float fPackets)
+{
+    SetStatCur(m_fStatCur - fPackets * m_fStatPerPacket);
+}
+
 // PC 0x004562D0
 BOOL CFocusInternal::Load(CResGFF* pRes, CResStruct* pStruct)
 {

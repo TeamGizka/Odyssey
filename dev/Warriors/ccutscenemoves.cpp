@@ -22,24 +22,6 @@
 #define MOVE_STATE_CIRCLE_LEFT              2
 #define MOVE_STATE_CIRCLE_RIGHT             3
 #define COMBAT_ANIMATION_CUTSCENE_BLOCK     74
-#define CUTSCENE_MOVE_LIST_SIZE             5
-
-// PC 0x004353F0
-CCutsceneMoveSystem::CCutsceneMoveSystem()
-{
-    m_lMoves.Allocate(CUTSCENE_MOVE_LIST_SIZE);
-}
-
-// [INFERRED] The bounds check through the list's own operator that RemoveCutsceneMove and SelectNextMove hold
-static CCutsceneStyleMove* FindCutsceneMove(CExoArrayList<CCutsceneStyleMove>& lMoves, int nIndex)
-{
-    CCutsceneStyleMove* pMove = NULL;
-    if (nIndex >= 0 && lMoves.num > nIndex)
-    {
-        pMove = &lMoves[nIndex];
-    }
-    return pMove;
-}
 
 // PC 0x00451CE0
 void CCutsceneMoveSystem::ExecuteNextCutsceneMove(int nIndex, int bInterruptible)
@@ -94,17 +76,6 @@ void CCutsceneMoveSystem::ExecuteNextCutsceneMove(int nIndex, int bInterruptible
     }
 }
 
-// PC 0x00451AD0
-CCutsceneStyleMove* CCutsceneMoveSystem::GetCutsceneMove(int nIndex)
-{
-    CCutsceneStyleMove* pMove = NULL;
-    if (nIndex >= 0 && nIndex < m_lMoves.num)
-    {
-        pMove = &m_lMoves.element[nIndex];
-    }
-    return pMove;
-}
-
 // PC 0x00451A50
 void CCutsceneMoveSystem::AddNewCutsceneMove(CCreature* pPerformer, CCreature* pTarget, int nMove, int nReactionAnim, int nEffect, int nEffectParam, float fEffectDuration, int bInterruptible, int bInterrupts)
 {
@@ -129,7 +100,7 @@ void CCutsceneMoveSystem::AddNewCutsceneMove(CCreature* pPerformer, CCreature* p
 // PC 0x00451BF0
 void CCutsceneMoveSystem::RemoveCutsceneMove(int nIndex, int bResetCreatures, int bSelectNext)
 {
-    CCutsceneStyleMove* pMove = FindCutsceneMove(m_lMoves, nIndex);
+    CCutsceneStyleMove* pMove = GetCutsceneMove(nIndex);
     if (pMove)
     {
         if (!bResetCreatures)
@@ -169,6 +140,17 @@ void CCutsceneMoveSystem::RemoveCutsceneMove(int nIndex, int bResetCreatures, in
     }
 }
 
+// PC 0x00451AD0
+CCutsceneStyleMove* CCutsceneMoveSystem::GetCutsceneMove(int nIndex)
+{
+    CCutsceneStyleMove* pMove = NULL;
+    if (nIndex >= 0 && nIndex < m_lMoves.GetSize())
+    {
+        pMove = &m_lMoves[nIndex];
+    }
+    return pMove;
+}
+
 // PC 0x00451710
 void CCutsceneMoveSystem::ExecuteReactionParameters(CCutsceneStyleMove* pMove)
 {
@@ -198,7 +180,7 @@ void CCutsceneMoveSystem::SelectNextMove()
     {
         return;
     }
-    if (FindCutsceneMove(m_lMoves, 0) && FindCutsceneMove(m_lMoves, 0)->m_bStarted)
+    if (GetCutsceneMove(0) && GetCutsceneMove(0)->m_bStarted)
     {
         return;
     }
@@ -208,7 +190,7 @@ void CCutsceneMoveSystem::SelectNextMove()
     BOOL bContinue = TRUE;
     for (int i = 0; bContinue; i++)
     {
-        CCutsceneStyleMove* pMove = FindCutsceneMove(m_lMoves, i);
+        CCutsceneStyleMove* pMove = GetCutsceneMove(i);
         if (pMove == NULL)
         {
             break;
