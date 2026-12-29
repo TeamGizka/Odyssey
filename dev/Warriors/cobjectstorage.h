@@ -34,7 +34,15 @@ public:
         m_fAngle = FLT_MAX;
         m_fDistance = FLT_MAX;
     }
-    static int Compare(const void* pFirst, const void* pSecond);
+    // PC 0x0045EBB0
+    static int Compare(const void* pFirst, const void* pSecond)
+    {
+        if (((COIdAngle*)pFirst)->m_fAngle < ((COIdAngle*)pSecond)->m_fAngle)
+        {
+            return -1;
+        }
+        return 1;
+    }
 
     CObjectId m_oid;                        // +0
     float m_fAngle;                         // +4

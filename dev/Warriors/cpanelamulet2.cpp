@@ -585,6 +585,20 @@ CExoArrayList<CGuiControl*> g_guiDeleteList;
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // The user data of a gem in the list: over zero the slot of the amulet and
 // one, else the index in the player's collection with its sign turned.
@@ -943,20 +957,6 @@ void CPanelAmulet2::OnPageDown(CGuiControl* pControl, long nParam)
     m_lbDescription.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
 }
 
-// PC 0x00534680
-void CGuiEquipableGemButton::SetExtent(const CGuiExtent& cExtent)
-{
-    CGuiExtent cButton = cExtent;
-    int nLeft = cExtent.m_nLeft;
-    CGuiExtent cIcon = m_cAmuletIcon.m_cExtent;
-    cButton.m_nLeft += cIcon.m_nWidth;
-    cButton.m_nWidth -= cIcon.m_nWidth;
-    CGuiIconTextButton::SetExtent(cButton);
-    cIcon = m_cIcon.m_cExtent;
-    cIcon.m_nLeft = nLeft;
-    m_cAmuletIcon.SetExtent(cIcon);
-}
-
 // PC 0x00536A90
 void CPanelAmuletBase::LoadGemList()
 {
@@ -1042,13 +1042,6 @@ CGuiEquipableGemButton::CGuiEquipableGemButton()
 {
 }
 
-// PC 0x00534650
-void CGuiEquipableGemButton::Draw(float fElapsed)
-{
-    CGuiIconTextButton::Draw(fElapsed);
-    m_cAmuletIcon.Draw(fElapsed);
-}
-
 void CPanelAmulet2::OnListUp(CGuiControl* pControl, long nParam)
 {
     if (m_pActiveControl != &m_lbGems)
@@ -1057,6 +1050,13 @@ void CPanelAmulet2::OnListUp(CGuiControl* pControl, long nParam)
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

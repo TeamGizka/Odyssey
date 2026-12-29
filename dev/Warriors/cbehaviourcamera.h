@@ -16,7 +16,14 @@ class CCameraParameters;
 class CCamTransitionManager;
 class CWalkHitInfo;
 
-#define BEHAVIOUR_TYPE_CAMERA          4200
+#define BEHAVIOUR_TYPE_CAMERA                   4200
+#define BEHAVIOUR_TYPE_DIALOG_CAMERA            4205
+#define BEHAVIOUR_TYPE_EXPLORE_CAMERA           4206
+#define BEHAVIOUR_TYPE_COMBAT_CAMERA            4207
+#define BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA    4209
+#define BEHAVIOUR_TYPE_ORBIT_CAMERA             4210
+#define BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA      4211
+#define BEHAVIOUR_TYPE_FIXED_CAMERA             4212
 
 // What the shake of a camera is made of
 #define CAMERA_SHAKE_PERIOD             0.20943952f     // radians of the shake for each millisecond left
@@ -102,7 +109,11 @@ public:
     virtual ~CCameraFirstPerson();
 
     virtual int Control(float fTimeStep);
-    virtual int GetType();
+    // PC 0x0041E810
+    virtual int GetType()
+    {
+        return BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA;
+    }
 
     void HandleInput(float fMoveX, float fMoveY, float fTurn, float fLook, float fTimeStep);
     void Activate(float fYaw, float fPitch);
@@ -138,7 +149,11 @@ public:
     virtual ~CFlyCamera();
 
     virtual int Control(float fTime) { return TRUE; }
-    virtual int GetType();
+    // PC 0x0041E820
+    virtual int GetType()
+    {
+        return BEHAVIOUR_TYPE_FIXED_CAMERA;
+    }
 
     void HandleInput(float fMoveForward, float fMoveSide, float fTurn, float fLook, float fTimeStep);
     void Activate(float, float);
@@ -168,7 +183,11 @@ public:
     virtual ~CCameraTrackFollower();
 
     virtual int Control(float fTimeStep);
-    virtual int GetType();
+    // PC 0x0041E840
+    virtual int GetType()
+    {
+        return BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA;
+    }
 
     void GetCameraPointOnTrack(Vector* pPosition);
     void HandleInput(float fMoveX, float fMoveY, const CActionTrigger* pTrigger, float fTimeStep);
@@ -210,7 +229,11 @@ public:
     virtual ~CCameraTransition();
 
     virtual int Control(float fTimeStep);
-    virtual int GetType();
+    // PC 0x0041E850
+    virtual int GetType()
+    {
+        return BEHAVIOUR_TYPE_ORBIT_CAMERA;
+    }
 
     void Deactivate();
     float GetBlendFactor(float fTimeStep);

@@ -94,11 +94,6 @@ static int RandomInt(int nRange)
 {
     return rand() % nRange;
 }
-// PC 0x004D77A0
-float CCrowdObject::GetPersonalSpace()
-{
-    return m_fPersonalSpace;
-}
 
 void CCrowdGoal::SetPosition(Vector vPosition)
 {
@@ -723,6 +718,11 @@ void CCrowdObject::Init()
 
 int CCrowdObject::GetAppearanceType() { return ((CResCrowdObject*)m_pStaticCResObject)->m_nAppearance; }  // name inferred: no symbol in the Android or Mac builds
 
+//
+//
+//
+//
+//
 //
 //
 //

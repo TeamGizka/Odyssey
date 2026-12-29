@@ -76,8 +76,16 @@ public:
     virtual ~CCameraCombat();
 
     virtual int Control(float fTimeStep);
-    virtual int GetType();
-    virtual void ResetPosition();
+    // PC 0x004124F0
+    virtual int GetType()
+    {
+        return BEHAVIOUR_TYPE_COMBAT_CAMERA;
+    }
+    // PC 0x00417770
+    virtual void ResetPosition()
+    {
+        Activate(TRUE);
+    }
 
     BOOL IsOrbiting();
     BOOL IsPlayerDoingCombatMove(CPlayerCreature* pPlayer);

@@ -81,6 +81,7 @@
 #include "cguimanager.h"
 #include "worldtimer.h"
 #include "cplayercreature.h"
+#include "cbehaviourcamera.h"
 #include "cgameoptions.h"
 #include "cstyledescriptor.h"
 #include "ccrusteffect.h"
@@ -146,7 +147,7 @@ float CCREATURE_SUPERRUN_MULTIPLIER = 1.5f;
 void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
 
 // PC 0x004B6140
-BOOL CCreature::EnumWeapHooks(CAurPart* pPart)
+inline BOOL CCreature::EnumWeapHooks(CAurPart* pPart)
 {
     return strncmp("WeapHook", pPart->Name(), 8) == 0;
 }
@@ -738,7 +739,6 @@ BOOL CCreature::GetStatus(unsigned short nStatus)
     return m_cStatusList.HasStatus(nStatus);
 }
 
-//
 //
 //
 //
@@ -10772,7 +10772,7 @@ void CCreature::SetCurrentStyleLevel(unsigned char nLevel)
 //
 
 // PC 0x004C6820
-CStyleDescriptor* CCreature::GetCurrentStyleDescriptor()
+inline CStyleDescriptor* CCreature::GetCurrentStyleDescriptor()
 {
     EXOASSERTMSG(m_lStyles.num > 0, "This creature knows no styles.");
     return m_lStyles[m_nCurrentStyleIndex];

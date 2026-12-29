@@ -364,12 +364,6 @@ void CPanelCombatStyleSelector1::OnStyleKey(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00543010
-void CPanelCombatStyleSelector1::ShowStyleName(BOOL bShow)
-{
-    m_lblStyleName.m_bEnabled = bShow;
-}
-
 // PC 0x00542380
 void CPanelCombatStyleSelector1::SetupIcons(BOOL bForce)
 {
@@ -446,12 +440,6 @@ void CPanelCombatStyleSelector1::Draw(float fElapsed)
     }
 }
 
-// PC 0x00543000
-CGuiExtent* CPanelCombatStyleSelector1::GetStyleNameExtent()
-{
-    return &m_lblStyleName.m_cExtent;
-}
-
 // PC 0x00540F70
 void CPanelCombatStyleSelector1::SetName(int nStyleId)
 {
@@ -522,7 +510,7 @@ int CPanelCombatStyleSelector1::DirectionOfStyle(unsigned int nStyleId)
 }
 
 // PC 0x00543030
-void CPanelCombatStyleSelector1::SetToStyleId(unsigned int nStyleId, BOOL bInstant)
+inline void CPanelCombatStyleSelector1::SetToStyleId(unsigned int nStyleId, BOOL bInstant)
 {
     BOOL bFlash = bInstant;
     BOOL bSameStyle = !m_bIconsChanged && m_nCurrentStyle == nStyleId;
@@ -573,12 +561,6 @@ void CPanelCombatStyleSelector1::SetToStyleId(unsigned int nStyleId, BOOL bInsta
             pPlayer->SoundSource_SetSoundSet(sSoundSet);
         }
     }
-}
-
-// PC 0x00542FF0
-void CPanelCombatStyleSelector1::SetActiveToFirst()
-{
-    OnLeft(NULL, 1);
 }
 
 // PC 0x00541130

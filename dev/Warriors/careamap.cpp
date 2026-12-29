@@ -1279,10 +1279,3 @@ void CPanelAreaMiniMap::SetExtent(const CGuiExtent& cExtent)
     cNorth.m_nLeft = cExtent.m_nWidth / 2 - cNorth.m_nWidth / 2;
     m_lblNorth.SetExtent(cNorth);
 }
-
-// PC 0x00516860
-void CPanelAreaMap::OnBackButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam > 0 && !m_bMiniMap)
-        SetMiniMapMode(TRUE);
-}

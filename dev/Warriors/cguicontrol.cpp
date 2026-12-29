@@ -4715,17 +4715,6 @@ void CGuiLabelScrolling::SetString(const CExoString& sString)
     m_nLines = m_cExtent.m_nHeight / m_nLineHeight;
 }
 
-// PC 0x005240B0
-void CGuiLabelScrolling::SetViewPort(CGuiExtent& cViewPort)
-{
-    m_cViewPort = cViewPort;
-}
-// PC 0x005240E0
-CGuiExtent* CGuiLabelScrolling::GetViewPort()
-{
-    return &m_cViewPort;
-}
-
 // no PC address: expanded in its callers (Mac 0x10048001E)
 void CGuiLabelScrolling::OnDoneScroll()
 {

@@ -77,12 +77,6 @@ extern int WindowActive;
 // What the camera stick gave the last time
 //
 
-// PC 0x004124F0
-int CCameraCombat::GetType()
-{
-    return BEHAVIOUR_TYPE_COMBAT_CAMERA;
-}
-
 // PC 0x00412500
 BOOL CCameraCombat::IsOrbiting()
 {
@@ -656,6 +650,12 @@ int CCameraCombat::Control(float fTimeStep)
     return SetCameraPosition(fTimeStep);
 }
 
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -2188,12 +2188,6 @@ Vector* CCombatMoveCamera::GetCameraRectangle(CObjectId oidTarget1, CObjectId oi
         oidTarget1 = m_oidTarget2;
     }
     return OneTargetRect(oidTarget1);
-}
-
-// PC 0x00417770
-void CCameraCombat::ResetPosition()
-{
-    Activate(TRUE);
 }
 
 // PC 0x00416450

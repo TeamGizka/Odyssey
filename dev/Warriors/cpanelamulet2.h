@@ -29,8 +29,25 @@ class CGuiEquipableGemButton : public CGuiIconTextButton
 {
 public:
     CGuiEquipableGemButton();
-    virtual void SetExtent(const CGuiExtent& cExtent);
-    virtual void Draw(float fElapsed);
+    // PC 0x00534680
+    virtual void SetExtent(const CGuiExtent& cExtent)
+    {
+        CGuiExtent cButton = cExtent;
+        int nLeft = cExtent.m_nLeft;
+        CGuiExtent cIcon = m_cAmuletIcon.m_cExtent;
+        cButton.m_nLeft += cIcon.m_nWidth;
+        cButton.m_nWidth -= cIcon.m_nWidth;
+        CGuiIconTextButton::SetExtent(cButton);
+        cIcon = m_cIcon.m_cExtent;
+        cIcon.m_nLeft = nLeft;
+        m_cAmuletIcon.SetExtent(cIcon);
+    }
+    // PC 0x00534650
+    virtual void Draw(float fElapsed)
+    {
+        CGuiIconTextButton::Draw(fElapsed);
+        m_cAmuletIcon.Draw(fElapsed);
+    }
 
     CGuiBorder m_cAmuletIcon;               // +1300
 };

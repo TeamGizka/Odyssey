@@ -527,16 +527,16 @@ int g_bAreaOverride = FALSE;
 //
 //
 //
-
-// PC 0x0045EBB0
-int COIdAngle::Compare(const void* pFirst, const void* pSecond)
-{
-    if (((COIdAngle*)pFirst)->m_fAngle < ((COIdAngle*)pSecond)->m_fAngle)
-    {
-        return -1;
-    }
-    return 1;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0045EC30
 void CObjectStorageLists::Init(unsigned int nArea, unsigned int nObjectType, unsigned int nStaticListSize, unsigned int nDynamicListSize)

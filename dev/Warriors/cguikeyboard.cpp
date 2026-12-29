@@ -13,12 +13,6 @@
 #include "cappbase.h"
 #include "crules.h"
 
-// PC 0x0052F6B0
-void CGuiKeyBoard::OnSymbolsCancel(const CExoString& sText)
-{
-    SetVisible(TRUE);
-}
-
 // PC 0x0052F6C0
 void CGuiKeyBoardSymbols::SetOriginalText(CExoString sText)
 {
@@ -679,7 +673,7 @@ void CGuiKeyBoardSymbols::SetDefaultText(const CExoString& sText)
 }
 
 // PC 0x005304B0
-void CGuiKeyBoard::OnSymbolsDone(const CExoString& sText)
+inline void CGuiKeyBoard::OnSymbolsDone(const CExoString& sText)
 {
     SetVisible(TRUE);
     SetDefaultText(sText);

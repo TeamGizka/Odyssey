@@ -76,10 +76,22 @@ public:
     virtual void OnStyleKey(CGuiControl* pControl, long nParam);
     virtual void SetupIcons(BOOL bForce);
     virtual void SetToStyleId(unsigned int nStyleId, BOOL bInstant);
-    virtual void SetActiveToFirst();
+    // PC 0x00542FF0
+    virtual void SetActiveToFirst()
+    {
+        OnLeft(NULL, 1);
+    }
     virtual void PerformAction(unsigned char nSlot, BOOL bForce);
-    virtual CGuiExtent* GetStyleNameExtent();
-    virtual void ShowStyleName(BOOL bShow);
+    // PC 0x00543000
+    virtual CGuiExtent* GetStyleNameExtent()
+    {
+        return &m_lblStyleName.m_cExtent;
+    }
+    // PC 0x00543010
+    virtual void ShowStyleName(BOOL bShow)
+    {
+        m_lblStyleName.m_bEnabled = bShow;
+    }
     virtual int GetTopOfStyleName();
     virtual void ResyncToPlayer();
     virtual void SetToImprovWeaponMode(BOOL bImprovWeapon);

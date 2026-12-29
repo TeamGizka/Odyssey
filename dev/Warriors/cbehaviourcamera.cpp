@@ -77,42 +77,6 @@ float CameraLookDown = 30.0f;
 float CameraRotate = 90.0f;
 int CameraStyle = -1;
 
-// PC 0x0041E810
-int CCameraFirstPerson::GetType()
-{
-    return BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA;
-}
-
-// PC 0x0041E820
-int CFlyCamera::GetType()
-{
-    return BEHAVIOUR_TYPE_FIXED_CAMERA;
-}
-
-// PC 0x0041E830
-int CCameraKingdom::GetType()
-{
-    return BEHAVIOUR_TYPE_EXPLORE_CAMERA;
-}
-
-// PC 0x0041E840
-int CCameraTrackFollower::GetType()
-{
-    return BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA;
-}
-
-// PC 0x00422AD0
-void CCameraKingdom::ResetPosition()
-{
-    SetDefaultCamPosition(FALSE);
-}
-
-// PC 0x0041E850
-int CCameraTransition::GetType()
-{
-    return BEHAVIOUR_TYPE_ORBIT_CAMERA;
-}
-
 // PC 0x0041E860
 CBehaviourCamera::~CBehaviourCamera()
 {

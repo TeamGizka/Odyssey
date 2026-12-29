@@ -132,7 +132,11 @@ public:
     {
         m_pMouseCapture = pObject;
     }
-    virtual void ReleaseMouse(CGuiObject* pObject);
+    // PC 0x0051B5B0
+    virtual void ReleaseMouse(CGuiObject* pObject)
+    {
+        m_pMouseCapture = NULL;
+    }
     virtual CGuiObject* HitCheckMouse(int nX, int nY);
 
     CGuiExtent m_cExtent;
@@ -893,8 +897,16 @@ public:
     }
     virtual void SetStrRef(unsigned int nStrRef);
     virtual void SetString(const CExoString& sString);
-    virtual void SetViewPort(CGuiExtent& cViewPort);
-    virtual CGuiExtent* GetViewPort();
+    // PC 0x005240B0
+    virtual void SetViewPort(CGuiExtent& cViewPort)
+    {
+        m_cViewPort = cViewPort;
+    }
+    // PC 0x005240E0
+    virtual CGuiExtent* GetViewPort()
+    {
+        return &m_cViewPort;
+    }
 
     void AddEventDONESCROLL(CGuiObject* pObject, PFNGUIEVENT pHandler);
     void OnDoneScroll();
@@ -938,18 +950,6 @@ public:
     virtual void Initialize(const CGuiExtent& cExtent, const CGuiTextParams& cText,
                             const CGuiBorderParams& cBorder, const CGuiBorderParams& cHilite)
     {
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

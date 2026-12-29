@@ -19,8 +19,16 @@ public:
     virtual ~CCameraKingdom();
 
     virtual int Control(float fTimeStep);
-    virtual int GetType();
-    virtual void ResetPosition();
+    // PC 0x0041E830
+    virtual int GetType()
+    {
+        return BEHAVIOUR_TYPE_EXPLORE_CAMERA;
+    }
+    // PC 0x00422AD0
+    virtual void ResetPosition()
+    {
+        SetDefaultCamPosition(FALSE);
+    }
 
     float GetCameraGroundHeight(Vector& vPosition);
     void Reset();

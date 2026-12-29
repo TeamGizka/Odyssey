@@ -161,7 +161,11 @@ public:
     virtual void EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay);
     virtual void Activate();
     virtual void Deactivate(BOOL bKeepActive);
-    virtual float GetPersonalSpace();
+    // PC 0x004D77A0
+    virtual float GetPersonalSpace()
+    {
+        return m_fPersonalSpace;
+    }
 
     int GetAppearanceType();
     void LoadAppearance();

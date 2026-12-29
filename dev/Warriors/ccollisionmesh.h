@@ -170,7 +170,11 @@ public:
     virtual int TriangleIsDrivable(int nTriangle);
     virtual float GetTriangleDistance(int nTriangle);
     virtual float GetWaterPlaneHeight(int nTriangle);
-    virtual Vector GetTriangleNormal(int nTriangle);
+    // PC 0x004314F0
+    virtual Vector GetTriangleNormal(int nTriangle)
+    {
+        return GetWalkMeshNode()->m_lFaces[nTriangle].m_vNormal;
+    }
     virtual Vector WorldToLocal(const Vector& vPosition);
     virtual Vector LocalToWorld(const Vector& vPosition);
     virtual Vector NormalWorldToLocal(const Vector& vNormal);

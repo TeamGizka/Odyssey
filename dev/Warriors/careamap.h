@@ -37,7 +37,12 @@ public:
     void OnEnterWaypoint(CGuiControl* pControl, long nParam);
     void OnExitWaypoint(CGuiControl* pControl, long nParam);
     void SelectClosestWaypoint();
-    void OnBackButton(CGuiControl* pControl, long nParam);
+    // PC 0x00516860
+    void OnBackButton(CGuiControl* pControl, long nParam)
+    {
+        if (nParam > 0 && !m_bMiniMap)
+            SetMiniMapMode(TRUE);
+    }
     void ClearFOWCell(int, int);
     void DrawFogOfWar();
     void LoadFogOfWar(CResStruct* pStruct, CResGFF* pRes);

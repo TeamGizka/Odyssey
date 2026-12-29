@@ -55,15 +55,6 @@ class CCutsceneCamera;
 #define HENCHMAN_STORE_TAG          "j00h_henchstore"
 #define HENCHMAN_STORE_COPY_TAG     "j00h_henchstorea"
 
-// the camera behaviours the transition manager keeps
-#define BEHAVIOUR_TYPE_DIALOG_CAMERA            4205
-#define BEHAVIOUR_TYPE_EXPLORE_CAMERA           4206
-#define BEHAVIOUR_TYPE_COMBAT_CAMERA            4207
-#define BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA    4209
-#define BEHAVIOUR_TYPE_ORBIT_CAMERA             4210
-#define BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA      4211
-#define BEHAVIOUR_TYPE_FIXED_CAMERA             4212
-
 // the combat log line of experience a script gives
 #define COMBATLOG_MESSAGE_KILL_EXPERIENCE 13
 #define COMBATLOG_MESSAGE_SCRIPT_EXPERIENCE 14

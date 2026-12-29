@@ -106,9 +106,3 @@ BOOL CResCreature::ParseFile(void* pData)
     bSuccess = m_aScripts.SetScript(SCRIPT_CREATURE_ON_DEAD, this, &cScripts, "OnDead");
     return TRUE;
 }
-
-// PC 0x004A6F50
-const CExoString& CResCreature::GetSoundSet()
-{
-    return m_sSoundSet;
-}

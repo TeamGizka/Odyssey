@@ -42,7 +42,11 @@ public:
     CResCreature();
 
     virtual BOOL ParseFile(void* pData);
-    virtual const CExoString& GetSoundSet();
+    // PC 0x004A6F50
+    virtual const CExoString& GetSoundSet()
+    {
+        return m_sSoundSet;
+    }
 
     int GetTrainingBonus(int nStat);
 

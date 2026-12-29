@@ -30,7 +30,11 @@ class CGuiKeyBoard : public CGuiPanel
 public:
     CGuiKeyBoard(CManagerWarriors* pManager, unsigned int nTitleStrRef);
 
-    void OnSymbolsCancel(const CExoString& sText);
+    // PC 0x0052F6B0
+    void OnSymbolsCancel(const CExoString& sText)
+    {
+        SetVisible(TRUE);
+    }
     void OnEnter(CGuiControl* pControl, long nParam);
     void OnExit(CGuiControl* pControl, long nParam);
     CExoString GetRandomName();

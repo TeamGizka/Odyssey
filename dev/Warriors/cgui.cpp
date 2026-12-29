@@ -297,12 +297,12 @@ extern int g_ltiShowHud;
 //
 //
 //
-
-// PC 0x0051B5B0
-void CGuiObject::ReleaseMouse(CGuiObject* pObject)
-{
-    m_pMouseCapture = NULL;
-}
+//
+//
+//
+//
+//
+//
 
 static void ReinitializeButton(CGuiControl* pControl, CGuiControl* pOld, CGuiControl* pProto)
 {

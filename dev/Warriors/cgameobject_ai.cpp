@@ -3289,12 +3289,6 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     return bResult;
 }
 
-// PC 0x004DA1D0
-void CGameObject_AI::SetConversationOwner(unsigned long oidOwner)
-{
-    m_oidConversationOwner = oidOwner;
-}
-
 // PC 0x004DEC10
 BOOL CGameObject_AI::RunConversationOneLiner(const CExoString& sConversation, unsigned long oidListener, int bVisible)
 {
@@ -3390,6 +3384,12 @@ BOOL CGameObject_AI::RunConversationOneLiner(const CExoString& sConversation, un
     return FALSE;
 }
 
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -3574,7 +3574,7 @@ BOOL CGameObject_AI::StopConversation()
         if (pOwner)
         {
             pOwner->AI_RemoveObjectFromConversation(m_pParent->m_oidSelf.m_nId);
-            m_oidConversationOwner = OBJECT_INVALID;
+            SetConversationOwner(OBJECT_INVALID);
         }
         return TRUE;
     }
@@ -3591,6 +3591,12 @@ BOOL CGameObject_AI::StopConversation()
     delete m_pConversation;
     m_pConversation = NULL;
     return TRUE;
+}
+
+// PC 0x004DA1D0
+void CGameObject_AI::SetConversationOwner(unsigned long oidOwner)
+{
+    m_oidConversationOwner = oidOwner;
 }
 
 // PC 0x004DD080

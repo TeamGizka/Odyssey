@@ -15,12 +15,6 @@
 #include "exo2da.h"
 #include "../Aurora/cdgeometry.h"
 
-// PC 0x004314F0
-Vector CCollisionMesh::GetTriangleNormal(int nTriangle)
-{
-    return GetWalkMeshNode()->m_lFaces[nTriangle].m_vNormal;
-}
-
 // PC 0x0042FBE0
 CCollisionMesh::CCollisionMesh(unsigned short nTextResType, unsigned short nBinaryResType)
 {
@@ -1123,7 +1117,7 @@ CResRef CCollisionMesh::GetTriangleFootstepVisualEffect(int nTriangle)
 }
 
 // PC 0x004314D0
-int CCollisionMesh::GetNumTriangles()
+inline int CCollisionMesh::GetNumTriangles()
 {
     if (m_pAurRoom && m_pAurRoom->m_pWalkMesh && m_pAurRoom->m_pWalkMesh->m_pNode)
     {
@@ -1132,6 +1126,12 @@ int CCollisionMesh::GetNumTriangles()
     return 0;
 }
 
+//
+//
+//
+//
+//
+//
 //
 //
 //
