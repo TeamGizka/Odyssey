@@ -823,7 +823,7 @@ void CPanelCombatStyleSelector1::ResyncToPlayer()
 }
 
 // PC 0x00540EF0
-void CPanelCombatStyleSelector1::SetExploreDirection(int nDirection)
+void CPanelCombatStyleSelector1::SetExploreCursor(int nDirection)
 {
     if (m_showingCross)
     {
@@ -862,7 +862,7 @@ void CPanelCombatStyleSelector1::SetToImprovWeaponMode(BOOL bImprovWeapon)
 }
 
 // PC 0x005414D0
-CGuiLabel* CPanelCombatStyleSelector1::GetDirectionLabel(int nDirection)
+CGuiLabel* CPanelCombatStyleSelector1::GetDirectionalIconLabel(int nDirection)
 {
     if (!m_showingCross)
     {
@@ -954,7 +954,7 @@ void CPanelCombatStyleSelector1::ActivateDirectionExplore(int nDirection)
     {
         m_lblCross.m_bEnabled = TRUE;
     }
-    SetExploreDirection(nDirection);
+    SetExploreCursor(nDirection);
     if (nDirection >= 0)
     {
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
@@ -1016,7 +1016,7 @@ void CPanelCombatStyleSelector1::ShowCross(BOOL bShow)
 // PC 0x00541BA0
 void CPanelCombatStyleSelector1::SetupDirection(int nDirection)
 {
-    CGuiLabel* pLabel = GetDirectionLabel(nDirection);
+    CGuiLabel* pLabel = GetDirectionalIconLabel(nDirection);
     if (pLabel == NULL)
     {
         return;

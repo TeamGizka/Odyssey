@@ -98,12 +98,12 @@ public:
 
     int DirectionOfStyle(unsigned int nStyleId);
     BOOL IsIconDisabled(int nStyleId);
-    void SetExploreDirection(int nDirection);
+    void SetExploreCursor(int nDirection);
     void SetName(int nStyleId);
     void DoTimer(int nParam);
     void ShowFlash(int nDirection);
-    CGuiLabel* GetDirectionLabel(int nDirection);
     CGuiLabel* GetDirectionalIconLabel(int nDirection);
+
     void ActivateDirectionCombat(int nDirection);
     void ActivateDirectionExplore(int nDirection);
     void ShowCross(BOOL bShow);
@@ -114,7 +114,7 @@ public:
     void OnLeftWork(CGuiControl* pControl, long nParam, BOOL bForce);
     int GetStyleType(int);
     BOOL IsAcceptingInput();
-    void SetExploreCursor(int nExploreCursor);
+
 
     CGuiLabel m_lblStyleName;               // +212
     CGuiLabel m_lblFlash;                   // +708
