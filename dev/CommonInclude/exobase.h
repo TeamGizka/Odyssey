@@ -419,9 +419,9 @@ public:
     void Remove(int nIndex);
     CExoStringList* Merge(CExoStringList* pList, int nSortMode,
                           int nDuplicateMode);
-
+    CExoStringList& operator=(CExoStringList& cList);
     int GetCount() { return m_nCount; }
-    CExoString* operator[](int nIndex) { return GetString(nIndex); }
+    CExoString* operator[](int nIndex);
 
 private:
     void Introduce(CExoString* pString, int nPosition);

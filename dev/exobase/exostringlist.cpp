@@ -190,6 +190,13 @@ CExoStringList::CExoStringList(CExoStringList* pList)
     }
 }
 
+CExoString* CExoStringList::operator[](int nIndex)
+{
+    EXOASSERT(nIndex < m_nCount);
+
+    return m_pStrings[nIndex];
+}
+
 CExoStringList::~CExoStringList()
 {
     if (m_pStrings)
@@ -350,4 +357,34 @@ void CExoStringList::Remove(int nIndex)
     }
 
     m_nCount--;
+}
+
+CExoStringList& CExoStringList::operator=(CExoStringList& cList)
+{
+    int i;
+
+    if (this != NULL)
+    {
+        for (i = 0; i < m_nCount; i++)
+        {
+            if (m_pStrings[i])
+            {
+                delete m_pStrings[i];
+            }
+        }
+        free(m_pStrings);
+
+        m_nCount = cList.m_nCount;
+        m_nSize = cList.m_nSize;
+        m_nSorted = cList.m_nSorted;
+        m_nDuplicateMode = cList.m_nDuplicateMode;
+
+        m_pStrings = (CExoString**)calloc(m_nSize, sizeof(CExoString*));
+        for (i = 0; i < m_nCount; i++)
+        {
+            m_pStrings[i] = new CExoString(cList[i]->CStr());
+        }
+    }
+
+    return *this;
 }
