@@ -74,27 +74,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 BOOL CDefeatedCreature::Load(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -109,6 +88,27 @@ BOOL CSynergyStorage::Load(CResGFF* pRes, CResStruct* pStruct)
     BOOL bSuccess;
     m_nSynergy = pRes->ReadFieldINT(pStruct, "Syn", bSuccess, 0);
     m_nCount = pRes->ReadFieldINT(pStruct, "Data", bSuccess, 0);
+    return TRUE;
+}
+
+BOOL CStatEntry::Save(CResGFF* pRes, CResStruct* pStruct)
+{
+    if (m_nRef != 0)
+    {
+        pRes->WriteFieldINT(pStruct, m_nRef, "Ref", 0);
+    }
+    if (m_nValue != 0)
+    {
+        return pRes->WriteFieldINT(pStruct, m_nValue, "Data", 0);
+    }
+    return TRUE;
+}
+
+BOOL CStatEntry::Load(CResGFF* pRes, CResStruct* pStruct)
+{
+    BOOL bSuccess;
+    m_nRef = pRes->ReadFieldINT(pStruct, "Ref", bSuccess, 0);
+    m_nValue = pRes->ReadFieldINT(pStruct, "Data", bSuccess, 0);
     return TRUE;
 }
 

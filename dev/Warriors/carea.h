@@ -122,6 +122,7 @@ public:
     BOOL ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& vEnd, float fWidth);
     void EnableHalfShadowsAllCreatures();
     void AllocFogOfWar();
+    BOOL GetFOWCell(int nX, int nY);
     BOOL GetFOWCellByCellIndex(int nX, int nY);
     BOOL GetFOWCellWorldSpace(Vector& vPosition);
     void ClearFOWCellWorldSpace(Vector& vPosition);
@@ -129,7 +130,6 @@ public:
     void SetFOWCellWorldSpace(Vector& vPosition);
     void GetFogOfWarDirtyRect(int& nLeft, int& nTop, int& nRight, int& nBottom);
     void ClearFogOfWarDirtyRect();
-//
 //
 //
 //

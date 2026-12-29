@@ -611,7 +611,9 @@ public:
     void SetIsBeaming(bool bSet);
     void SetIsMarkedRenderable(bool bSet);
     void InternalDestructor();
+    MdlNodeBinarySize InternalGetBinarySize();
     PartTriMesh* InternalCreateInstance();
+    MdlNodeBinarySize SizeTriMeshParts();
     void InternalParseField(char* szField);
     static void InternalParseControl(char* szField, List<GenericController>& lstControllers,
                                      TightList<unsigned short>& lstControllerKeys,
@@ -727,9 +729,11 @@ public:
     void PostProcessBones(MdlNode* pAttachRoot);
     bool InternalAsciiPositionsEqual(int nFirst, int nSecond);
     bool InternalVerifyValidTriMeshData();
+    void InternalRemoveTemporaryArrays();
     void InternalCreateMergedAsciiPositions(const List<int>& lstMerged);
     void InternalCreateProcessedVertices();
     void InternalDestructor();
+    MdlNodeBinarySize InternalGetBinarySize();
     void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
     List<SkinVertexWeight> m_lstSkinWeights;
@@ -787,6 +791,7 @@ public:
     void InternalParseField(char* szField);
     void CreateCPUData();
     void InternalDestructor();
+    MdlNodeBinarySize InternalGetBinarySize();
     void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
     AABB* m_pAABBTree;
@@ -841,9 +846,12 @@ public:
     void InternalParseField(char* szField);
     void InternalUpdateIndicesForMergedAsciiPositions(const List<int>& lstMerged);
     void InternalCreateProcessedVertices();
+    void InternalRemoveTemporaryArrays();
+    bool InternalVerifyValidTriMeshData();
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     void GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset);
     void InternalDestructor();
+    MdlNodeBinarySize InternalGetBinarySize();
     void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
     void ReleaseVertexBuffer(unsigned long);
 
@@ -884,6 +892,7 @@ public:
     bool IsAdditiveBlend();
     bool IsSplines();
     void InternalDestructor();
+    MdlNodeBinarySize InternalGetBinarySize();
     void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
     Vector* m_pVertexPositions;
@@ -902,6 +911,7 @@ public:
     MdlNodeDanglyBone(char* sName);
     ~MdlNodeDanglyBone();
     void InternalDestructor() {}
+    MdlNodeBinarySize InternalGetBinarySize();
     void InternalParseField(char* szField);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     Part* InternalCreateInstance();
@@ -933,6 +943,7 @@ public:
                                      TightList<float>& lstControllerData);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     void InternalDestructor();
+    MdlNodeBinarySize InternalGetBinarySize();
     void BinaryInternalDestructor();
 
     float m_fFlareRadius;
@@ -966,6 +977,7 @@ public:
     MdlNodeCamera(char* sName);
     void InternalParseField(char* szField);
     Part* InternalCreateInstance();
+    MdlNodeBinarySize InternalGetBinarySize();
     void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
 };
@@ -976,6 +988,7 @@ public:
     MdlNodeReference(char* sName);
     void InternalParseField(char* szField);
     Part* InternalCreateInstance();
+    MdlNodeBinarySize InternalGetBinarySize();
     static Gob* CreateReferenceObject(MdlNode* pNode);
     void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
@@ -993,6 +1006,7 @@ class MdlNodeGob : public MdlNode
 public:
     MdlNodeGob(char* sName);
     Part* InternalCreateInstance();
+    MdlNodeBinarySize InternalGetBinarySize();
     void InternalParseField(char* szField);
     static void InternalParseControl(char* szField, List<GenericController>& lstControllers,
                                      TightList<unsigned short>& lstControllerKeys,
@@ -1018,6 +1032,7 @@ public:
     void Control(Part* pPart, bool bReportKeys, float fTime, float fPreviousTime, float fBlend);
     void ControlMdlNodeEmitter(Part*, float, float, float);
     void InternalDestructor();
+    MdlNodeBinarySize InternalGetBinarySize();
 
     int m_nAnimatedNodeType;
     List<GenericController> m_lControllers;

@@ -216,3 +216,11 @@ void CPanelConfirmation::RecenterButtons()
     m_btnYes.SetExtent(cYes);
     m_btnNo.SetExtent(cNo);
 }
+
+void CPanelConfirmation::CenterPanel()
+{
+    CGuiExtent cExtent = m_cExtent;
+    cExtent.m_nLeft = (640 - cExtent.m_nWidth) / 2;
+    cExtent.m_nTop = (480 - cExtent.m_nHeight) / 2;
+    SetExtent(cExtent);
+}

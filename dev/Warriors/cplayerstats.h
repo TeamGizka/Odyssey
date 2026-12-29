@@ -53,6 +53,9 @@ public:
 class CStatEntry
 {
 public:
+    BOOL Save(CResGFF* pRes, CResStruct* pStruct);
+    BOOL Load(CResGFF* pRes, CResStruct* pStruct);
+
     unsigned long m_nRef;               // +0
     int m_nValue;                       // +4
 };

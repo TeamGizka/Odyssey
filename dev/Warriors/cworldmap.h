@@ -56,6 +56,7 @@ public:
     void OnPlayerMovementX(CGuiControl* pControl, long nParam);
     void OnPlayerMovementY(CGuiControl* pControl, long nParam);
     void AreaUpdate();
+    void Update();
     CGuiExtent GetMaxScreenSize(int nArea);
     void GetAreaMapNotes(CExoString sArea);
     void DisplayAreaMap(BOOL bShow, BOOL bAnimate, int nArea);

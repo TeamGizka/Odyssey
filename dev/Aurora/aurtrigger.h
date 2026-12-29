@@ -19,6 +19,7 @@ class MdlNodeTrigger : public MdlNode
 public:
     MdlNodeTrigger(char* sName);
     Part* InternalCreateInstance();
+    MdlNodeBinarySize InternalGetBinarySize();
     void InternalParseField(char* szField);
 };
 

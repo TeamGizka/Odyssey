@@ -404,11 +404,6 @@ float g_fWorldMapSpeedUpAmount;
 //
 //
 //
-//
-//
-//
-//
-//
 
 // PC 0x0058FFE0
 CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
@@ -811,6 +806,11 @@ void CPanelWorldMap::OnSetPrevArea(CGuiControl* pControl, long nParam)
             }
         }
     }
+}
+
+void CPanelWorldMap::Update()
+{
+    AreaUpdate();
 }
 
 // PC 0x0058DC20

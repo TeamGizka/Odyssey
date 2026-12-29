@@ -150,6 +150,8 @@ public:
 class CAurGUIBitfield : public CAurGUIImage
 {
 public:
+    static CAurGUIBitfield* CreateInstance();
+
     virtual int GetArrayWidth() = 0;
     virtual int GetArrayHeight() = 0;
     virtual void GetBits(int* pBits) = 0;

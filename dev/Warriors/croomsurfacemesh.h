@@ -68,6 +68,7 @@ public:
 
     BOOL CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo);
     BOOL CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo);
+    void GetTriangleVertices(int nLevel, int nTriangle, int* pnFirst, int* pnSecond, int* pnThird);
     int GetSurfaceMaterial(Vector vPosition);
     int FindTriangle(const Vector& vPosition, BOOL bWalkable, BOOL bDrivable, Vector vDirection,
                      CCollisionMesh** ppMesh, RequirementListCombinationType nCombination);

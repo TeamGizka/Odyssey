@@ -40,7 +40,9 @@ public:
     int CloseSubFile(COleRecord* pRecord);
     int OpenSubFile(COleRecord* pRecord);
     long ResolveFileBlockOffset(COleRecord* pRecord, int nBlock);
+    unsigned long GetULong(int nOffset, unsigned char* pBuffer = NULL);
     long GetLong(int nOffset, unsigned char* pBuffer = NULL);
+    int GetShort(int nOffset, unsigned char* pBuffer = NULL);
     BOOL OpenFile(char* szFileName);
     COleRecord* ReadDirectory();
     int Read(void* pData, int nSize, int nCount, COleRecord* pRecord);

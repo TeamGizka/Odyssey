@@ -381,6 +381,192 @@ int CAurBehaviorAttachNoOrientation::Control(float fTimeStep)
     return nResult;
 }
 
+CAurBehaviorNavigate::CAurBehaviorNavigate(CAurObject* pObject)
+    : CAurBehavior(pObject)
+{
+    m_fTurn = 0.0f;
+    m_fTilt = 0.0f;
+    m_fSpeed = 0.0f;
+    m_fRaise = 0.0f;
+    m_fStrafe = 0.0f;
+    m_vForward = xaxis;
+    m_vUp = zaxis;
+}
+
+CAurBehaviorNavigate::CAurBehaviorNavigate(CAurObject* pObject, Vector& vForward, Vector& vUp)
+    : CAurBehavior(pObject)
+{
+    m_fTurn = 0.0f;
+    m_fTilt = 0.0f;
+    m_fSpeed = 0.0f;
+    m_fRaise = 0.0f;
+    m_fStrafe = 0.0f;
+    m_vForward = vForward;
+    m_vUp = vUp;
+}
+
+void CAurBehaviorNavigate::Message(char* sMessage)
+{
+    if (stricmp("turn", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 4, m_fTurn);
+    }
+    if (stricmp("tilt", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 4, m_fTilt);
+    }
+    if (stricmp("speed", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 5, m_fSpeed);
+    }
+    if (stricmp("raise", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 5, m_fRaise);
+    }
+    if (stricmp("strafe", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 6, m_fStrafe);
+    }
+}
+
+int CAurBehaviorNavigate::Control(float fTimeStep)
+{
+    if ((currentscene && !currentscene->IsAnimating()) || CAurBehavior::Control(fTimeStep))
+    {
+        Quaternion qOrientation = m_pObject->GetOrientation();
+        Vector vRight = qOrientation * cross(m_vForward, m_vUp);
+        // Level the view first when it leans to one side.
+        if (fabs(vRight.m_fZ) > 0.001f)
+        {
+            vRight = normalize(vRight);
+            Vector vForward = normalize(qOrientation * m_vForward);
+            Vector vLevel = normalize(cross(vForward, zaxis));
+            float fAngle = acosf(max(min(vRight * vLevel, 1.0f), -1.0f));
+            if (vForward * cross(vRight, vLevel) > 0.0f)
+            {
+                fAngle = -fAngle;
+            }
+            qOrientation = Quaternion(vForward, fAngle) * qOrientation;
+            vRight = qOrientation * cross(m_vForward, m_vUp);
+        }
+        Quaternion qTurn(zaxis, m_fTurn * fTimeStep * 0.017453292f);
+        m_fTurn = 0.0f;
+        vRight.m_fZ = 0.0f;
+        vRight = normalize(vRight);
+        Quaternion qTilt(vRight, m_fTilt * fTimeStep * 0.017453292f);
+        m_fTilt = 0.0f;
+        if (m_fSpeed != 0.0f)
+        {
+            Vector vForward = qOrientation * m_vForward;
+            m_pObject->SetPosition(m_pObject->GetPosition() + vForward * m_fSpeed * fTimeStep);
+        }
+        m_fSpeed = 0.0f;
+        if (m_fStrafe != 0.0f)
+        {
+            Vector vSide = qOrientation * cross(m_vForward, m_vUp);
+            m_pObject->SetPosition(m_pObject->GetPosition() + vSide * m_fStrafe * fTimeStep);
+        }
+        m_fStrafe = 0.0f;
+        Vector vPosition = m_pObject->GetPosition();
+        vPosition.m_fZ += fTimeStep * m_fRaise;
+        m_pObject->SetPosition(vPosition);
+        m_fRaise = 0.0f;
+        m_pObject->SetOrientation(qTilt * qTurn * qOrientation);
+        return 1;
+    }
+    return 0;
+}
+
+CAurBehaviorCameraOnAStick::CAurBehaviorCameraOnAStick(CAurObject* pCamera, CAurObject* pTarget)
+    : CAurBehavior(pCamera)
+{
+    AddDependency(pTarget);
+    m_pTarget = pTarget;
+    m_fDist = 2.5f;
+    m_fSpeed = 20.0f;
+    m_fPitch = 70.0f;
+    m_fHeight = 4.0f;
+    m_bOrientWithTarget = 0;
+    m_vDir = Vector(0.0f, 0.0f, 0.0f);
+    m_fReserved52 = 100.0f;
+    Quaternion qOrientation = YawPitchRoll(0.0f, 70.0f, 0.0f);
+    m_fYaw = 0.0f;
+    m_pObject->SetOrientation(qOrientation);
+    Vector vPosition = m_pTarget->GetPosition() + qOrientation.zdir() * m_fDist;
+    vPosition.m_fZ = m_fHeight;
+    m_pObject->SetPosition(vPosition);
+    m_vPosition = vPosition;
+}
+
+CAurBehaviorCameraOnAStick::~CAurBehaviorCameraOnAStick()
+{
+}
+
+void CAurBehaviorCameraOnAStick::Message(char* sMessage)
+{
+    if (stricmp("m_fDist", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 7, m_fDist);
+    }
+    if (stricmp("m_fSpeed", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 8, m_fSpeed);
+    }
+    if (stricmp("m_fPitch", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 8, m_fPitch);
+    }
+    if (stricmp("m_fHeight", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 9, m_fHeight);
+    }
+    if (stricmp("m_bOrientWithTarget", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 19, m_bOrientWithTarget);
+    }
+    if (stricmp("m_vDir", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 6, m_vDir);
+    }
+}
+
+int CAurBehaviorCameraOnAStick::Control(float fTimeStep)
+{
+    if (currentscene)
+    {
+        currentscene->IsAnimating();
+    }
+    if (CAurBehavior::Control(fTimeStep))
+    {
+        if (!m_pTarget)
+        {
+            m_pObject->SetBehavior(0, true);
+            return 1;
+        }
+        Vector vPosition = m_pObject->GetPosition();
+        Vector vTarget = m_pTarget->GetPosition();
+        Vector vDelta(vTarget.m_fX - vPosition.m_fX, vTarget.m_fY - vPosition.m_fY, 0.0f);
+        float fLength = (float)sqrt(magnitude(vDelta));
+        float fMove = (fLength - m_fDist) / m_fDist * fTimeStep * m_fSpeed;
+        vPosition.m_fX += vDelta.m_fX / fLength * fMove;
+        vPosition.m_fY += vDelta.m_fY / fLength * fMove;
+        vPosition.m_fZ = m_fHeight;
+        if (m_bOrientWithTarget && magnitude(m_vDir) > 0.0f)
+        {
+            vDelta = Vector(vTarget.m_fX - vPosition.m_fX, vTarget.m_fY - vPosition.m_fY, 0.0f);
+            float fDistance = magnitude(vDelta);
+            vPosition = Vector(vTarget.m_fX - m_vDir.m_fX * fDistance, vTarget.m_fY - m_vDir.m_fY * fDistance, m_fHeight);
+            m_pObject->SetOrientation(YawPitchRoll(Yaw(normalize(vTarget - vPosition)), m_fPitch, 0.0f));
+        }
+        else
+        {
+            m_pObject->SetOrientation(YawPitchRoll(Yaw(normalize(vTarget - vPosition)), m_fPitch, 0.0f));
+        }
+        m_pObject->SetPosition(vPosition);
+    }
+    return 1;
+}
+
 // PC 0x005DEE50
 CAurBehaviorCameraFollow::CAurBehaviorCameraFollow(CAurObject* pCamera,
                                                    CAurObject* pTarget)

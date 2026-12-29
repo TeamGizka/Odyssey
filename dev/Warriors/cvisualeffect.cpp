@@ -478,6 +478,59 @@ BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot
     return TRUE;
 }
 
+BOOL CVisualEffect::FireAndForget(CResRef& cModel, EffectLodability eLod, const Vector& vPosition, unsigned long oidTarget)
+{
+    CExoString sModel;
+    m_eLod = eLod;
+    m_nVisualEffect = 0;
+    m_bVisualEffectDone = TRUE;
+    m_oidTarget = oidTarget;
+    m_oidCreator = OBJECT_INVALID;
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    if (pTarget == NULL)
+    {
+        return FALSE;
+    }
+    CExoString sVisualEffect(m_nVisualEffect);
+    m_nShakeType = 0;
+    m_nShakeDelay = 0;
+    m_nShakeDuration = 0;
+    m_nRumblePattern = RUMBLE_PATTERN_NONE;
+    m_fRumbleCutOff = 0.0f;
+    m_fRumbleRadius = 0.0f;
+    m_nHardCodedEffectClass = HARDCODED_EFFECT_NONE;
+    m_bHasDuration = FALSE;
+    m_pArea = NULL;
+    if (pTarget->GetAnimBase())
+    {
+        CAurObject* pModel = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+        if (pModel && !pModel->GetPart(m_sTargetNode.CStr()))
+        {
+            m_sTargetNode = "root";
+        }
+    }
+    cModel.CopyToString(sModel);
+    if (sModel.GetLength() > 0)
+    {
+        m_pModel = NewCAurObject(sModel.CStr(), "fxnode", NULL, NULL, NULL);
+        if (m_pModel == NULL)
+        {
+            EXOWARNING(FALSE, "CVisualEffect::LoadVisualEffect: Failed to load visual effect.");
+            return FALSE;
+        }
+        m_bVisualEffectDone = FALSE;
+        m_pModel->SetLightPriority(3);
+        m_pModel->DisableFog();
+    }
+    m_vOffset = Vector(0.0f, 0.0f, 0.0f);
+    m_nDuration = 0;
+    m_nHardCodedEffectTime = HARDCODED_CESSATION_TIME;
+    m_bVisualEffectStopped = TRUE;
+    m_bRumblePerformed = FALSE;
+    ReportEffectLodability();
+    return TRUE;
+}
+
 // PC 0x00512AD0
 void CVisualEffect::UnloadVisualEffect()
 {
@@ -1231,59 +1284,6 @@ void CVisualEffect::ApplyMotionBlur()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

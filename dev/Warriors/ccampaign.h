@@ -34,6 +34,7 @@ class CPathEngine;
 
 class CGameEffect;
 class CCreature;
+class CCrowdObject;
 class CAurCamera;
 class CAurObject;
 class Part;
@@ -176,6 +177,7 @@ public:
     void CreateStaticCResObjects(unsigned int nObjectType);
     void SetAreaVisitedByTag(const CExoString& sTag, unsigned long nVisits);
     CCreature* GetTotalCreature(unsigned int nIndex);
+    CCrowdObject* GetCrowd(unsigned long nIndex);
     CArea* GetArea(unsigned int nIndex);
     unsigned short GetAreaStateByTag(const CExoString& sTag);
     unsigned long GetAreaVisitedByTag(const CExoString& sTag);

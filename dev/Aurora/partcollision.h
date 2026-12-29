@@ -19,6 +19,7 @@ class MdlNodeCollision : public MdlNode
 public:
     MdlNodeCollision(char* sName);
     void InternalParseField(char* szField) {}
+    MdlNodeBinarySize InternalGetBinarySize();
     Vector m_vPointA;
     float m_fRadius;
     float m_fClothRadius;
@@ -32,6 +33,7 @@ public:
     MdlNodeCollisionSphere(char* sName);
     void InternalParseField(char* szField);
     Part* InternalCreateInstance();
+    MdlNodeBinarySize InternalGetBinarySize();
     static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 };
 
@@ -41,6 +43,7 @@ public:
     MdlNodeCollisionCapsule(char* sName);
     void InternalParseField(char* szField);
     Part* InternalCreateInstance();
+    MdlNodeBinarySize InternalGetBinarySize();
     static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
     Vector m_vPointB;
@@ -52,6 +55,7 @@ public:
     MdlNodeCollisionLozenge(char* sName);
     void InternalParseField(char* szField);
     Part* InternalCreateInstance();
+    MdlNodeBinarySize InternalGetBinarySize();
     static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
     Vector m_vPointB;

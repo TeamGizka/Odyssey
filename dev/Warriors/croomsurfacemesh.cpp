@@ -280,6 +280,14 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable, int b
     return nFace;
 }
 
+void CRoomSurfaceMesh::GetTriangleVertices(int nLevel, int nTriangle, int* pnFirst, int* pnSecond, int* pnThird)
+{
+    if (nTriangle < GetNumTriangles())
+    {
+        CCollisionMesh::GetTriangleVertices(nTriangle, pnFirst, pnSecond, pnThird);
+    }
+}
+
 void CRoomSurfaceMesh::GetTriangleAdjacency(int nLevel, int nTriangle, int* pnFirst, int* pnSecond, int* pnThird)
 {
 }

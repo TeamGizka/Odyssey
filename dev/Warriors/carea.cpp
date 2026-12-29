@@ -3331,11 +3331,11 @@ BOOL CArea::GetFOWCellWorldSpace(Vector& vPosition)
 //
 //
 //
-//
-//
-//
-//
-//
+
+BOOL CArea::GetFOWCell(int nX, int nY)
+{
+    return GetFOWCellByCellIndex(nX / (int)m_fFogOfWarScaleX, nY / (int)m_fFogOfWarScaleY);
+}
 
 // PC 0x004ADFD0
 BOOL CArea::GetFOWCellByCellIndex(int nX, int nY)

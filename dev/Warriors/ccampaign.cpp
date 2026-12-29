@@ -2559,6 +2559,15 @@ void CCampaign::DestroyStaticCResObjects(unsigned long nObjectType)
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x004295C0
 CCreature* CCampaign::GetTotalCreature(unsigned int nIndex)
 {
@@ -2567,6 +2576,15 @@ CCreature* CCampaign::GetTotalCreature(unsigned int nIndex)
         return NULL;
     }
     return (CCreature*)GetTotalGameObject(m_oidActiveArea.GetIndex(), OBJECT_TYPE_CREATURE, nIndex);
+}
+
+CCrowdObject* CCampaign::GetCrowd(unsigned long nIndex)
+{
+    if (m_oidActiveArea.GetId() == CObjectId::INVALID_ID)
+    {
+        return NULL;
+    }
+    return (CCrowdObject*)GetGameObject(m_oidActiveArea.GetIndex(), OBJECT_TYPE_CROWD, nIndex, TRUE);
 }
 
 // PC 0x00429630
@@ -2751,24 +2769,6 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

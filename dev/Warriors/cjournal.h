@@ -7,6 +7,11 @@
 class CResStruct;
 class CResGFF;
 class CPlayerCreature;
+enum EJournalQuestType
+{
+    JOURNAL_QUEST_TYPE_SIDE = 0,
+    JOURNAL_QUEST_TYPE_MAIN = 1
+};
 class CQuest;
 class CTaskGroup;
 
@@ -63,6 +68,7 @@ public:
 
     void SetComplete(BOOL bComplete);
     CTask* GetTask(int nTask);
+    CTask* GetTaskByIdentifier(int nTaskIdentifier);
     void SetActive(BOOL bActive);
     BOOL IsComplete();
     BOOL AddTask(int);
@@ -159,6 +165,8 @@ public:
     static int QuestCompTimestamp(const void* pElem1, const void* pElem2);
     static int QuestCompImportance(const void* pElem1, const void* pElem2);
     CTask* AddTask(int, CExoLocString&);
+    int GetNumQuestsCompleted(EJournalQuestType nType);
+    int GetNumTasksCompleted(EJournalQuestType nType, int nQuest);
     BOOL GetQuestComplete(CResRef&);
     CTask* GetTaskByName(CExoLocString&);
     void SetQuestComplete(CResRef&);

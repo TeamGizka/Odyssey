@@ -52,6 +52,7 @@ public:
     virtual ~CExcelReader();
 
     BOOL FileIsOpen();
+    FILE* GetFile();
     void CloseFile();
     void ParseFile(char* szSheetName, C2DA* p2DA);
     void Read(int, int, COleRecord*, unsigned char*);

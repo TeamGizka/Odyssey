@@ -62,6 +62,7 @@ public:
     void ReportEffectLodability();
     void SetDeletedByLod();
     BOOL LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot, unsigned int nDuration, EffectLodability eLod, unsigned int oidTarget, unsigned int oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, Vector vOffset, Vector vPosition);
+    BOOL FireAndForget(CResRef& cModel, EffectLodability eLod, const Vector& vPosition, unsigned long oidTarget);
     void UnloadVisualEffect();
     void ApplyTextureReplace();
     void ApplyEnvironmentMap();

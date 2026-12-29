@@ -2069,6 +2069,11 @@ bool MdlNodeWeaponTrail::InternalVerifyValidTriMeshData()
     return true;
 }
 
+bool MdlNodeCloth::InternalVerifyValidTriMeshData()
+{
+    return MdlNodeTriMesh::InternalVerifyValidTriMeshData();
+}
+
 // PC 0x00626090
 void MdlNodeWeaponTrail::InternalPostProcess(int nPass, MdlNode* pRoot)
 {
@@ -2446,6 +2451,16 @@ void MdlNodeTriMesh::InternalRemoveTemporaryArrays()
     }
     delete m_pPostProcess;
     m_pPostProcess = 0;
+}
+
+void MdlNodeSkin::InternalRemoveTemporaryArrays()
+{
+    MdlNodeTriMesh::InternalRemoveTemporaryArrays();
+}
+
+void MdlNodeCloth::InternalRemoveTemporaryArrays()
+{
+    MdlNodeTriMesh::InternalRemoveTemporaryArrays();
 }
 
 // PC 0x0061E610

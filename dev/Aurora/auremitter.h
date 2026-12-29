@@ -182,6 +182,46 @@ enum MdlNodeType
     MDL_NODE_ANIM = 0x40000
 };
 
+// The bytes a node takes in the binary model file, by kind.
+struct MdlNodeBinarySize
+{
+    MdlNodeBinarySize()
+    {
+        m_nTotal = 0;
+        m_nNode = 0;
+        m_nLists = 0;
+        m_nStrings = 0;
+        m_nVertices = 0;
+        m_nArrays = 0;
+        m_nFaces = 0;
+        m_nControllers = 0;
+    }
+    MdlNodeBinarySize& operator+=(const MdlNodeBinarySize& other)
+    {
+        m_nNode += other.m_nNode;
+        m_nLists += other.m_nLists;
+        m_nStrings += other.m_nStrings;
+        m_nVertices += other.m_nVertices;
+        m_nArrays += other.m_nArrays;
+        m_nFaces += other.m_nFaces;
+        m_nControllers += other.m_nControllers;
+        return *this;
+    }
+    void Sum()
+    {
+        m_nTotal = m_nNode + m_nLists + m_nStrings + m_nVertices + m_nArrays + m_nFaces + m_nControllers;
+    }
+
+    int m_nTotal;
+    int m_nNode;
+    int m_nLists;
+    int m_nStrings;
+    int m_nVertices;
+    int m_nArrays;
+    int m_nFaces;
+    int m_nControllers;
+};
+
 // Two vertices of different meshes closer than this on every axis share one normal.
 #define MDL_SKIN_SEAM_TOLERANCE 0.001f
 
@@ -267,6 +307,8 @@ public:
                                      TightList<float>& lstControllerData);
     void InternalDestructor();
     void DestructorDispatch();
+    MdlNodeBinarySize GetBinarySizeDispatch();
+    MdlNodeBinarySize InternalGetBinarySize();
     void AddToFreeList(MdlNode* pNode);
     void AddToFreeTokenList(unsigned long nPool);
     void ReorderChildren();
@@ -297,6 +339,7 @@ public:
                                      TightList<float>& lstControllerData);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     Part* InternalCreateInstance();
+    MdlNodeBinarySize InternalGetBinarySize();
 
     unsigned char IsAlwaysAnimating();
     unsigned char IsSortedAsRenderable();

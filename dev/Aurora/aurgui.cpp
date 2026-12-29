@@ -1095,6 +1095,11 @@ int CAurGUIBitfieldInternal::GetArrayHeight()
     return m_nArrayHeight;
 }
 
+CAurGUIBitfield* CAurGUIBitfield::CreateInstance()
+{
+    return new CAurGUIBitfieldInternal();
+}
+
 // PC 0x005DC6C0
 CAurGUIBitfieldInternal::~CAurGUIBitfieldInternal()
 {

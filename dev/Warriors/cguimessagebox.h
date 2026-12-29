@@ -28,6 +28,7 @@ public:
     void OnBackButton(CGuiControl* pControl, long nParam);
     void InitSize();
     void RecenterButtons();
+    void CenterPanel();
     void HideCancelButton(BOOL bHide);
     void DoAutoPause();
     void SetTextLabel(unsigned int nStrRef);

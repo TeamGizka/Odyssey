@@ -118,11 +118,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
 
 // PC 0x004599E0
 BOOL CQuest::IsActive()
@@ -269,6 +264,11 @@ void CTaskGroup::SetComplete(BOOL bComplete)
             g_pAppBase->GetVirtualMachine()->RunScript(&sScript, pPlayer->GetId().GetId(), TRUE);
         }
     }
+}
+
+CTask* CTaskGroup::GetTaskByIdentifier(int nTaskIdentifier)
+{
+    return m_pQuest->GetTaskByIdentifier(nTaskIdentifier);
 }
 
 // PC 0x0045A390
@@ -1055,6 +1055,16 @@ void CJournal::Sort(int nSortType)
     {
         qsort(&m_lstSortedQuests[0], m_lstQuests.GetSize(), sizeof(CQuest*), QuestCompTimestamp);
     }
+}
+
+int CJournal::GetNumQuestsCompleted(EJournalQuestType nType)
+{
+    return 0;
+}
+
+int CJournal::GetNumTasksCompleted(EJournalQuestType nType, int nQuest)
+{
+    return 0;
 }
 
 // PC 0x0045A1D0

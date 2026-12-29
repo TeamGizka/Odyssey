@@ -21,7 +21,9 @@ public:
         TYPE_ATTACH = 1001,
         TYPE_ATTACH_TRANSLATE = 1002,
         TYPE_ATTACH_ROTATE = 1003,
+        TYPE_NAVIGATE = 1004,
         TYPE_CAMERA_FOLLOW = 1005,
+        TYPE_CAMERA_ON_A_STICK = 1007,
         TYPE_ATTACH_NO_ORIENTATION = 1008
     };
 
@@ -137,6 +139,57 @@ public:
     {
         return TYPE_ATTACH_NO_ORIENTATION;
     }
+};
+
+class CAurBehaviorNavigate : public CAurBehavior
+{
+public:
+    CAurBehaviorNavigate(CAurObject* pObject);
+    CAurBehaviorNavigate(CAurObject* pObject, Vector& vForward, Vector& vUp);
+
+    virtual int Control(float fTimeStep);
+    virtual void Message(char* sMessage);
+    virtual int GetType()
+    {
+        return TYPE_NAVIGATE;
+    }
+    virtual CAurBehaviorNavigate* AsBehaviorNavigate()
+    {
+        return this;
+    }
+
+    float m_fTurn;
+    float m_fTilt;
+    float m_fSpeed;
+    float m_fRaise;
+    float m_fStrafe;
+    Vector m_vForward;
+    Vector m_vUp;
+};
+
+class CAurBehaviorCameraOnAStick : public CAurBehavior
+{
+public:
+    CAurBehaviorCameraOnAStick(CAurObject* pCamera, CAurObject* pTarget);
+    virtual ~CAurBehaviorCameraOnAStick();
+
+    virtual int Control(float fTimeStep);
+    virtual void Message(char* sMessage);
+    virtual int GetType()
+    {
+        return TYPE_CAMERA_ON_A_STICK;
+    }
+
+    SafePointer<CAurObject> m_pTarget;
+    Vector m_vPosition;
+    float m_fYaw;
+    float m_fDist;
+    float m_fSpeed;
+    float m_fReserved52;                    // not named yet
+    float m_fPitch;
+    float m_fHeight;
+    int m_bOrientWithTarget;
+    Vector m_vDir;
 };
 
 class CAurBehaviorCameraFollow : public CAurBehavior

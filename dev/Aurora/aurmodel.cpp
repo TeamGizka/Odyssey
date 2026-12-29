@@ -693,6 +693,262 @@ void MdlNode::DestructorDispatch()
     }
 }
 
+MdlNodeBinarySize MdlNode::GetBinarySizeDispatch()
+{
+    switch (m_nNodeType)
+    {
+    case MDLNODE_BASE_ID:
+        return InternalGetBinarySize();
+    case MDLNODE_LIGHT_ID:
+        return AsMdlNodeLight()->InternalGetBinarySize();
+    case MDLNODE_EMITTER_ID:
+        return AsMdlNodeEmitter()->InternalGetBinarySize();
+    case MDLNODE_CAMERA_ID:
+        return AsMdlNodeCamera()->InternalGetBinarySize();
+    case MDLNODE_REFERENCE_ID:
+        return AsMdlNodeReference()->InternalGetBinarySize();
+    case MDLNODE_TRIMESH_ID:
+        return AsMdlNodeTriMesh()->InternalGetBinarySize();
+    case MDLNODE_SKIN_ID:
+        return AsMdlNodeSkin()->InternalGetBinarySize();
+    case MDLNODE_AABB_ID:
+        return AsMdlNodeAABB()->InternalGetBinarySize();
+    case MDLNODE_TRIGGER_ID:
+        return AsMdlNodeTrigger()->InternalGetBinarySize();
+    case MDLNODE_WEAPONTRAIL_ID:
+        return AsMdlNodeWeaponTrail()->InternalGetBinarySize();
+    case MDLNODE_GOB_ID:
+        return AsMdlNodeGob()->InternalGetBinarySize();
+    case MDLNODE_COLLISION_ID:
+        return AsMdlNodeCollision()->InternalGetBinarySize();
+    case MDLNODE_CLOTH_ID:
+        return AsMdlNodeCloth()->InternalGetBinarySize();
+    case MDLNODE_COLLISIONSPHERE_ID:
+        return AsMdlNodeCollisionSphere()->InternalGetBinarySize();
+    case MDLNODE_COLLISIONCAPSULE_ID:
+        return AsMdlNodeCollisionCapsule()->InternalGetBinarySize();
+    case MDLNODE_DANGLYBONE_ID:
+        return AsMdlNodeDanglyBone()->InternalGetBinarySize();
+    case MDLNODE_COLLISIONLOZENGE_ID:
+        return AsMdlNodeCollisionLozenge()->InternalGetBinarySize();
+    case MDLNODE_ANIM_ID:
+        return AsMdlNodeAnim()->InternalGetBinarySize();
+    }
+    return MdlNodeBinarySize();
+}
+
+MdlNodeBinarySize MdlNode::InternalGetBinarySize()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nNode = sizeof(MdlNode);
+    cSize.Sum();
+    return cSize;
+}
+
+MdlNodeBinarySize MdlNodeLight::InternalGetBinarySize()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nNode = sizeof(MdlNodeLight);
+    cSize.m_nLists = m_lstTextureNames.m_nCount * sizeof(char*);
+    for (int i = 0; i < m_lstTextureNames.m_nCount; i++)
+    {
+        cSize.m_nStrings += strlen(m_lstTextureNames[i]) + 1;
+    }
+    cSize.m_nLists += m_lstTextures.m_nCount * sizeof(CAurTexture*);
+    cSize.m_nLists += m_lstFlareSizes.m_nCount * sizeof(float);
+    cSize.m_nLists += m_lstFlarePositions.m_nCount * sizeof(float);
+    cSize.m_nLists += m_lstFlareColorShifts.m_nCount * sizeof(Vector);
+    cSize.Sum();
+    return cSize;
+}
+
+MdlNodeBinarySize MdlNodeEmitter::InternalGetBinarySize()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nNode = sizeof(MdlNodeEmitter);
+    cSize.m_nLists += m_lstBatchPositions.m_nCount * sizeof(Vector);
+    cSize.Sum();
+    return cSize;
+}
+
+MdlNodeBinarySize MdlNodeCamera::InternalGetBinarySize()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nNode = sizeof(MdlNodeCamera);
+    cSize.Sum();
+    return cSize;
+}
+
+MdlNodeBinarySize MdlNodeReference::InternalGetBinarySize()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nNode = sizeof(MdlNodeReference);
+    cSize.Sum();
+    return cSize;
+}
+
+MdlNodeBinarySize MdlNodeTriMesh::InternalGetBinarySize()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nNode = sizeof(MdlNodeTriMesh);
+    cSize += SizeTriMeshParts();
+    cSize.Sum();
+    return cSize;
+}
+
+MdlNodeBinarySize MdlNodeSkin::InternalGetBinarySize()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nNode = sizeof(MdlNodeSkin);
+    cSize.m_nLists += m_nBoneMap * sizeof(short);
+    cSize.m_nLists += m_lstQBoneRefInv.m_nCount * sizeof(Quaternion);
+    cSize.m_nLists += m_lstTBoneRefInv.m_nCount * sizeof(Vector);
+    cSize.m_nLists += m_lstBoneConstantIndices.m_nCount * sizeof(int);
+    cSize += SizeTriMeshParts();
+    cSize.Sum();
+    return cSize;
+}
+
+MdlNodeBinarySize MdlNodeAABB::InternalGetBinarySize()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nNode = sizeof(MdlNodeAABB);
+    List<AABB*> lstNodes;
+    List<AABB*> lstChildren;
+    List<AABB*>* pNodes = &lstNodes;
+    List<AABB*>* pChildren = &lstChildren;
+    int nNodes = 0;
+    pNodes->Add(m_pAABBTree);
+    while (pNodes->m_nCount > 0)
+    {
+        for (int i = 0; i < pNodes->m_nCount; i++)
+        {
+            if ((*pNodes)[i]->m_pLeftChild)
+            {
+                pChildren->Add((*pNodes)[i]->m_pLeftChild);
+            }
+            if ((*pNodes)[i]->m_pRightChild)
+            {
+                pChildren->Add((*pNodes)[i]->m_pRightChild);
+            }
+            nNodes++;
+        }
+        pNodes->m_nCount = 0;
+        List<AABB*>* pSwap = pNodes;
+        pNodes = pChildren;
+        pChildren = pSwap;
+    }
+    cSize.m_nLists += nNodes * sizeof(AABB);
+    cSize.m_nArrays += m_lVertices.m_nCount * sizeof(Vector);
+    cSize.m_nArrays += m_lTextureCoordinates.m_nCount * sizeof(RenderVertexT);
+    cSize.m_nArrays += m_lPuddleFaces.m_nCount * sizeof(float);
+    cSize += SizeTriMeshParts();
+    cSize.Sum();
+    return cSize;
+}
+
+MdlNodeBinarySize MdlNodeTrigger::InternalGetBinarySize()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nNode = sizeof(MdlNodeTrigger);
+    cSize.Sum();
+    return cSize;
+}
+
+MdlNodeBinarySize MdlNodeWeaponTrail::InternalGetBinarySize()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nNode = sizeof(MdlNodeWeaponTrail);
+    cSize.m_nArrays += m_nVertexCount * sizeof(Vector);
+    cSize.m_nArrays += m_nVertexCount * 2 * sizeof(float);
+    cSize.m_nArrays += m_nVertexCount * sizeof(Vector);
+    cSize += SizeTriMeshParts();
+    cSize.Sum();
+    return cSize;
+}
+
+MdlNodeBinarySize MdlNodeGob::InternalGetBinarySize()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nNode = sizeof(MdlNodeGob);
+    cSize.Sum();
+    return cSize;
+}
+
+MdlNodeBinarySize MdlNodeCollision::InternalGetBinarySize()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nNode = sizeof(MdlNodeCollision);
+    cSize.Sum();
+    return cSize;
+}
+
+MdlNodeBinarySize MdlNodeCollisionSphere::InternalGetBinarySize()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nNode = sizeof(MdlNodeCollisionSphere);
+    cSize.Sum();
+    return cSize;
+}
+
+MdlNodeBinarySize MdlNodeCollisionCapsule::InternalGetBinarySize()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nNode = sizeof(MdlNodeCollisionCapsule);
+    cSize.Sum();
+    return cSize;
+}
+
+MdlNodeBinarySize MdlNodeCollisionLozenge::InternalGetBinarySize()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nNode = sizeof(MdlNodeCollisionLozenge);
+    cSize.Sum();
+    return cSize;
+}
+
+MdlNodeBinarySize MdlNodeCloth::InternalGetBinarySize()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nNode = sizeof(MdlNodeCloth);
+    cSize.m_nLists += m_lMovableConstraints.m_nCount * sizeof(ClothConstraint);
+    cSize.m_nLists += m_lAttachments.m_nCount * sizeof(tmpHardConstraint);
+    cSize.m_nLists += m_lFixedConstraints.m_nCount * sizeof(ClothConstraint);
+    cSize.m_nLists += m_lCollisionVolumes.m_nCount * sizeof(tmpCollider);
+    cSize.m_nLists += m_lNormalCalcs.m_nCount * sizeof(NormalCalc);
+    cSize.m_nLists += m_lPreviousPositions.m_nCount * sizeof(Vector);
+    cSize.m_nLists += m_lVertexFaces.m_nCount * sizeof(List<int>);
+    for (int i = 0; i < m_lVertexFaces.m_nCount; i++)
+    {
+        cSize.m_nLists += m_lVertexFaces[i].m_nCount * sizeof(int);
+    }
+    cSize.m_nArrays += AsMdlNodeTriMesh()->m_nVertexCount * sizeof(Vector);
+    cSize.m_nArrays += m_lBoundsVertices.m_nCount * sizeof(int);
+    cSize += SizeTriMeshParts();
+    cSize.Sum();
+    return cSize;
+}
+
+MdlNodeBinarySize MdlNodeDanglyBone::InternalGetBinarySize()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nNode = sizeof(MdlNodeDanglyBone);
+    cSize.m_nLists += m_lCollisionVolumes.m_nCount * sizeof(tmpCollider);
+    cSize.Sum();
+    return cSize;
+}
+
+MdlNodeBinarySize MdlNodeAnim::InternalGetBinarySize()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nNode = sizeof(MdlNodeAnim);
+    cSize.m_nLists += m_lControllers.m_nCount * sizeof(GenericController);
+    cSize.m_nLists += m_lControllerKeys.m_nCount * sizeof(unsigned short);
+    cSize.m_nLists += m_lControllerData.m_nCount * sizeof(float);
+    cSize.Sum();
+    return cSize;
+}
+
 // PC 0x005A27E0
 void MdlNode::ParseFieldDispatch(char* szField)
 {
@@ -5239,6 +5495,18 @@ Part* MdlNodeDanglyBone::InternalCreateInstance()
     Part* pPart = new PartDanglyBone(this);
     pPart->ResetDefaultValues();
     return pPart;
+}
+
+MdlNodeBinarySize MdlNodeTriMesh::SizeTriMeshParts()
+{
+    MdlNodeBinarySize cSize;
+    cSize.m_nFaces += m_lFaces.m_nCount * sizeof(MaxFace);
+    if (m_nIndexPool != D3DRender::INVALID_POOL)
+    {
+        cSize.m_nFaces += D3DRender::GetPoolSize(m_nIndexPool);
+    }
+    cSize.m_nVertices += m_nVertexStride * m_nVertexCount;
+    return cSize;
 }
 
 // PC 0x005B09F0

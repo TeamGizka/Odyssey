@@ -89,6 +89,11 @@ BOOL CExcelReader::FileIsOpen()
 {
     return m_pFile != NULL;
 }
+
+FILE* CExcelReader::GetFile()
+{
+    return m_pFile;
+}
 // PC 0x00663480
 void CExcelReader::CloseFile()
 {
@@ -238,11 +243,6 @@ BOOL CExcelReader::EndOfFile(COleRecord* pRecord)
     return m_cOleReader.EndOfSubFile(pRecord);
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
