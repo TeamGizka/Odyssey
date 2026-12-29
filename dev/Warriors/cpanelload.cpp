@@ -829,7 +829,7 @@ void CPanelSave::OnRight(CGuiControl* pControl, long nParam)
 CPanelSave::CPanelSave(CManagerWarriors* pManager)
     : CGuiPanel((CGuiManager*)pManager)
 {
-    CExoArrayList<int> lReserved;
+    CExoArrayList<CExoString> lReserved;
     CExoString sText;
 
     StartLoadFromLayout("lti_save");
