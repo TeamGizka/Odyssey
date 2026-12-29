@@ -400,20 +400,6 @@ const unsigned long CGuiJournal::m_aStrRefBottomLabel[2] = { 372, 374 };
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0052EF90
 CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
@@ -733,6 +719,12 @@ void CGuiJournal::OnListDown(CGuiControl* pControl, long nParam)
     }
 }
 
+void CGuiJournal::SetLastBottomButton()
+{
+    m_btnFilter.SetActive(TRUE);
+    SetActiveControl(&m_btnFilter, TRUE);
+}
+
 // PC 0x0052DD00
 CGuiJournal::~CGuiJournal()
 {
@@ -803,6 +795,14 @@ void CGuiJournal::Update(float fElapsed)
     {
         m_bTasksChanged = FALSE;
         m_lbQuests.GetSelectedControl();
+    }
+}
+
+void CGuiJournal::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam < -1 || nParam > 1 || nParam > 0)
+    {
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_JOURNAL);
     }
 }
 
@@ -1266,6 +1266,35 @@ void CGuiJournal::FlagCurrentQuestAsViewed()
                 if (pQuest != NULL)
                 {
                     pQuest->m_bUpdated = FALSE;
+                }
+            }
+        }
+    }
+}
+
+void CGuiJournal::OnSort(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1)
+    {
+        m_bLoaded = !m_bLoaded;
+        LoadJournal();
+    }
+}
+
+void CGuiJournal::SortUpdatedControlsToTop(CExoArrayList<CGuiControl*>& lControls)
+{
+    int nControls = lControls.num;
+    for (int i = 0; i < nControls; i++)
+    {
+        if (!lControls[i]->AsLabelHilight()->m_cText.m_cParams.m_bHilightText)
+        {
+            for (int j = i + 1; j < nControls; j++)
+            {
+                if (lControls[j]->AsLabelHilight()->m_cText.m_cParams.m_bHilightText)
+                {
+                    CGuiControl* pControl = lControls[i];
+                    lControls[i] = lControls[j];
+                    lControls[j] = pControl;
                 }
             }
         }
