@@ -45,12 +45,92 @@ int minigamefix = 0;
 int g_nRenderDanglyBones = 0;
 int rendermaxdepth = 999999;
 unsigned long g_CurVertToken[4] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
+static float walkmeshcolors[18][4] =
+{
+    { 0.8f, 0.8f, 0.8f, 1.0f },
+    { 0.580392f, 0.486275f, 0.313726f, 1.0f },
+    { 0.8f, 0.8f, 0.0f, 1.0f },
+    { 0.243137f, 0.588235f, 0.12549f, 1.0f },
+    { 0.4f, 0.4f, 0.4f, 1.0f },
+    { 0.596078f, 0.34902f, 0.184314f, 1.0f },
+    { 0.0f, 0.745098f, 0.694118f, 1.0f },
+    { 0.8f, 0.0f, 0.0f, 1.0f },
+    { 0.996078f, 0.8f, 0.745098f, 1.0f },
+    { 0.509804f, 0.0f, 0.501961f, 1.0f },
+    { 0.623529f, 0.72549f, 0.72549f, 1.0f },
+    { 0.501961f, 0.996078f, 0.8f, 1.0f },
+    { 0.537255f, 0.615686f, 0.0f, 1.0f },
+    { 0.286275f, 0.113725f, 0.0f, 1.0f },
+    { 0.278431f, 0.356863f, 0.137255f, 1.0f },
+    { 0.8f, 0.388235f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0941177f, 0.8f, 1.0f },
+};
+static float walkmeshcolors_nolensflare[46][4] =
+{
+    { 0.8f, 0.8f, 0.8f, 1.0f },
+    { 0.580392f, 0.486275f, 0.313726f, 1.0f },
+    { 0.8f, 0.8f, 0.0f, 0.0f },
+    { 0.243137f, 0.588235f, 0.12549f, 1.0f },
+    { 0.4f, 0.4f, 0.4f, 1.0f },
+    { 0.596078f, 0.34902f, 0.184314f, 1.0f },
+    { 0.0f, 0.745098f, 0.694118f, 1.0f },
+    { 0.8f, 0.0f, 0.0f, 1.0f },
+    { 0.996078f, 0.8f, 0.745098f, 1.0f },
+    { 0.509804f, 0.0f, 0.501961f, 1.0f },
+    { 0.623529f, 0.72549f, 0.72549f, 1.0f },
+    { 0.501961f, 0.996078f, 0.8f, 1.0f },
+    { 0.537255f, 0.615686f, 0.0f, 1.0f },
+    { 0.286275f, 0.113725f, 0.0f, 1.0f },
+    { 0.278431f, 0.356863f, 0.137255f, 1.0f },
+    { 0.8f, 0.388235f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0941177f, 0.8f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+};
+static float walkmeshcolor_default[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+static float walkmeshcolor_both[4] = { 0.0f, 0.8f, 0.8f, 1.0f };
+static float walkmeshcolor_hitcheck[4] = { 0.0f, 0.0f, 0.8f, 1.0f };
+static float walkmeshcolor_walkable[4] = { 0.0f, 0.8f, 0.0f, 1.0f };
+static float walkmeshcolor_neither[4] = { 0.8f, 0.0f, 0.0f, 1.0f };
+static char* aabbcolornames[] = { "normal", "passable", "nolensflare" };
+// Index of the name; the colors are made again when it changes
+static int aabbcolormode = 1;
+int rendervolumesassolids = 1;
 static float testpath[12] = { 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, 2.0f, 0.0f, 2.0f, 0.0f, 0.0f };
 Vector g_vOne(1.0f, 1.0f, 1.0f);
 static const Vector projectioncolor(1.0f, 1.0f, 1.0f);
 static const float projectionalpha = 0.2f;
 Vector g_vZero;
 extern float fShadowRadiusHack;
+extern int g_nFaceMaterialsNum;
 float alphatest;
 // Depth offsets of the front and back passes of a skin shadow volume.
 #define SKIN_SHADOW_FRONT_OFFSET 0.002f
@@ -1959,6 +2039,137 @@ void SetBeaming()
 int PartTriMesh::WithinRange(Vector vPosition, float fRange)
 {
     return magnitude(m_vPosition - vPosition) < fRange + 2.0f;
+}
+
+#define AABB_COLOR_NORMAL 0
+#define AABB_COLOR_PASSABLE 1
+#define AABB_COLOR_NOLENSFLARE 2
+#define MIN_WALKMESH_COLORS 64
+
+static bool walkmeshcolorsinitialized = false;
+static unsigned long walkmeshcolorpool = 0;
+static unsigned long walkmeshinversecolorpool = 0;
+
+// Makes the colors of the face materials for the drawing of a walkmesh, and the ones of its edges
+void InitWalkmeshcolors()
+{
+    if (walkmeshcolorsinitialized)
+    {
+        return;
+    }
+    walkmeshcolorsinitialized = true;
+
+    int nCount = g_nFaceMaterialsNum < MIN_WALKMESH_COLORS ? MIN_WALKMESH_COLORS : g_nFaceMaterialsNum;
+    float (*pColors)[4] = new float[nCount * 2][4];
+    float (*pInverse)[4] = pColors + nCount;
+    int i;
+    if (aabbcolormode == AABB_COLOR_PASSABLE)
+    {
+        for (i = 0; i < nCount; i++)
+        {
+            float* pColor = walkmeshcolor_neither;
+            if (AurGetFaceMaterialFlag(i, AURORA_FACE_MATERIAL_HITCHECK) &&
+                AurGetFaceMaterialFlag(i, AURORA_FACE_MATERIAL_WALKABLE))
+            {
+                pColor = walkmeshcolor_both;
+            }
+            else if (AurGetFaceMaterialFlag(i, AURORA_FACE_MATERIAL_HITCHECK))
+            {
+                pColor = walkmeshcolor_hitcheck;
+            }
+            else if (AurGetFaceMaterialFlag(i, AURORA_FACE_MATERIAL_WALKABLE))
+            {
+                pColor = walkmeshcolor_walkable;
+            }
+            memcpy(pColors[i], pColor, sizeof(pColors[i]));
+        }
+        for (i = 0; i < nCount; i++)
+        {
+            pInverse[i][0] = pColors[i][0] * 0.5f;
+            pInverse[i][1] = pColors[i][1] * 0.5f;
+            pInverse[i][2] = pColors[i][2] * 0.5f;
+            pInverse[i][3] = pColors[i][3];
+        }
+    }
+    else
+    {
+        if (aabbcolormode == AABB_COLOR_NOLENSFLARE)
+        {
+            memcpy(pColors, walkmeshcolors_nolensflare, sizeof(walkmeshcolors_nolensflare));
+            i = sizeof(walkmeshcolors_nolensflare) / sizeof(walkmeshcolors_nolensflare[0]);
+        }
+        else
+        {
+            memcpy(pColors, walkmeshcolors, sizeof(walkmeshcolors));
+            i = sizeof(walkmeshcolors) / sizeof(walkmeshcolors[0]);
+        }
+        for (; i < nCount; i++)
+        {
+            memcpy(pColors[i], walkmeshcolor_default, sizeof(pColors[i]));
+        }
+        for (i = 0; i < nCount; i++)
+        {
+            pInverse[i][0] = 1.0f - pColors[i][0];
+            pInverse[i][1] = 1.0f - pColors[i][1];
+            pInverse[i][2] = 1.0f - pColors[i][2];
+            pInverse[i][3] = pColors[i][3];
+        }
+    }
+
+    if (walkmeshcolorpool == 0)
+    {
+        D3DRender::RequestPool(0, nCount * sizeof(unsigned long), 0, 0, &walkmeshcolorpool);
+    }
+    if (walkmeshinversecolorpool == 0)
+    {
+        D3DRender::RequestPool(0, nCount * sizeof(unsigned long), 0, 0, &walkmeshinversecolorpool);
+    }
+
+    unsigned long* pData;
+    int nRed;
+    int nGreen;
+    int nBlue;
+    int nAlpha;
+    pData = (unsigned long*)D3DRender::LockPool(walkmeshcolorpool, 0, 0, D3DLOCK_DISCARD);
+    for (i = 0; i < nCount; i++)
+    {
+        roundToInt(nRed, pColors[i][0] * 255.0f);
+        roundToInt(nGreen, pColors[i][1] * 255.0f);
+        roundToInt(nBlue, pColors[i][2] * 255.0f);
+        roundToInt(nAlpha, pColors[i][3] * 255.0f);
+        pData[i] = D3DCOLOR_ARGB(nAlpha, nRed, nGreen, nBlue);
+    }
+    D3DRender::UnlockPool(walkmeshcolorpool);
+
+    pData = (unsigned long*)D3DRender::LockPool(walkmeshinversecolorpool, 0, 0, D3DLOCK_DISCARD);
+    for (i = 0; i < nCount; i++)
+    {
+        roundToInt(nRed, pInverse[i][0] * 255.0f);
+        roundToInt(nGreen, pInverse[i][1] * 255.0f);
+        roundToInt(nBlue, pInverse[i][2] * 255.0f);
+        roundToInt(nAlpha, pInverse[i][3] * 255.0f);
+        pData[i] = D3DCOLOR_ARGB(nAlpha, nRed, nGreen, nBlue);
+    }
+    D3DRender::UnlockPool(walkmeshinversecolorpool);
+    delete[] pColors;
+}
+
+// Console command: the colors a walkmesh is drawn with
+char* aabbcolor(char* sParameters)
+{
+    if (sParameters)
+    {
+        for (int i = 0; i < sizeof(aabbcolornames) / sizeof(aabbcolornames[0]); i++)
+        {
+            if (stricmp(sParameters, aabbcolornames[i]) == 0)
+            {
+                aabbcolormode = i;
+                walkmeshcolorsinitialized = false;
+                break;
+            }
+        }
+    }
+    return aabbcolornames[aabbcolormode];
 }
 
 // PC 0x005FCEF0

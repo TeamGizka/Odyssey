@@ -33,7 +33,7 @@
 
 #define MG2DA_COLUMN_SCALE              1
 
-static char* s_asElementNames[] = {"BODY", "MIND", "SPIRIT"};
+static char* s_asElementNames[] = {"NONE", "BODY", "MIND", "SPIRIT"};
 
 float CMGEnemy::m_MinSkill;
 
@@ -347,15 +347,15 @@ int CMGObjManager::LoadEnemyParams(C2DA* pModels)
 
                     bResult = bResult && pEnemies->GetCExoStringEntry(nRow, MGENEMIES_COLUMN_ELEMENT, &sElement);
 
-                    if (sElement == s_asElementNames[0])
+                    if (sElement == s_asElementNames[1])
                     {
                         pParams->m_eElement = MG_ELEMENT_BODY;
                     }
-                    else if (sElement == s_asElementNames[1])
+                    else if (sElement == s_asElementNames[2])
                     {
                         pParams->m_eElement = MG_ELEMENT_MIND;
                     }
-                    else if (sElement == s_asElementNames[2])
+                    else if (sElement == s_asElementNames[3])
                     {
                         pParams->m_eElement = MG_ELEMENT_SPIRIT;
                     }

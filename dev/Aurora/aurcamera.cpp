@@ -5,7 +5,7 @@
 
 Camera* CurrentCamera = 0;
 extern const int wireframe = 0;
-int rendervolumesassolids = 1;
+
 Camera* g_pLastCamera = 0;
 #define AUR_VIEW_PLANE_PIXEL_SIZE 0.01f
 
