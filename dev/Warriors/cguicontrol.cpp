@@ -742,7 +742,7 @@ void CGuiControl::HandleInputEvent(int nEvent, long nParam)
 // PC 0x0051E8E0
 CGuiObject* CGuiControl::HitCheckMouse(int nX, int nY)
 {
-    if (g_psDebugHitNames)
+    if (CGuiManager::m_MouseInfo.m_psTags)
     {
         return CGuiObject::HitCheckMouse(nX, nY);
     }

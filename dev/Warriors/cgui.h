@@ -42,7 +42,6 @@ public:
     void SetMouseCursorImage(CExoString, int, int);
 
     static CGuiObject* g_pMouseCapture;
-    static CGuiBorder* g_pCursor;
 
     int m_nX;
     int m_nY;
@@ -54,7 +53,7 @@ public:
     int m_nDeltaY;
     int m_nCursor;
     int GetCursor() const { return m_nCursor; }
-    int m_nLastCursor;
+    CGuiBorder* m_pCursor;
     CGuiObject* m_pMouseOver;
     union
     {
@@ -84,9 +83,9 @@ public:
     int m_nButtons;
     int m_nWheel;
     int m_nButtonEvent;
-    int m_nTagCount;
-    int m_nTagIndex;
-    int m_nTagLast;
+    CExoString* m_psTags;
+    int m_nTags;
+    int m_nMaxTags;
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -317,7 +316,6 @@ public:
 
     static CExoString FULLSCREEN_BGS[GUI_FULLSCREEN_BG_COUNT];
     static CGuiMouseInfo m_MouseInfo;
-    static CGuiPanel* m_pMousePanel;
 
     int m_nUnused4;
     BOOL m_bNeedToDraw;

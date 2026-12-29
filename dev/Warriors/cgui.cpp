@@ -39,9 +39,9 @@ extern int g_ltiShowHud;
 #define CURSOR_600                  130
 #define CURSOR_480                  131
 
-CExoString* g_psDebugHitNames;
-int g_nDebugHitNames;
-int g_nMaxDebugHitNames;
+//
+//
+//
 
 //
 //
@@ -373,29 +373,29 @@ CGuiObject* CGuiObject::HitCheckMouse(int nX, int nY)
     {
         return NULL;
     }
-    if (g_psDebugHitNames != NULL && g_nDebugHitNames < g_nMaxDebugHitNames)
+    if (CGuiManager::m_MouseInfo.m_psTags != NULL && CGuiManager::m_MouseInfo.m_nTags < CGuiManager::m_MouseInfo.m_nMaxTags)
     {
         if (!m_sTag.IsEmpty())
         {
-            g_psDebugHitNames[g_nDebugHitNames] = m_sTag;
+            CGuiManager::m_MouseInfo.m_psTags[CGuiManager::m_MouseInfo.m_nTags] = m_sTag;
         }
         else if (AsCGuiControl() == NULL)
         {
-            g_psDebugHitNames[g_nDebugHitNames] = "???";
+            CGuiManager::m_MouseInfo.m_psTags[CGuiManager::m_MouseInfo.m_nTags] = "???";
         }
         else if (AsCGuiControl()->AsButton() != NULL)
         {
-            g_psDebugHitNames[g_nDebugHitNames] = AsCGuiControl()->AsButton()->m_cText.m_cParams.m_sText;
+            CGuiManager::m_MouseInfo.m_psTags[CGuiManager::m_MouseInfo.m_nTags] = AsCGuiControl()->AsButton()->m_cText.m_cParams.m_sText;
         }
         else if (AsCGuiControl()->AsLabel() != NULL)
         {
-            g_psDebugHitNames[g_nDebugHitNames] = AsCGuiControl()->AsLabel()->m_cText.m_cParams.m_sText;
+            CGuiManager::m_MouseInfo.m_psTags[CGuiManager::m_MouseInfo.m_nTags] = AsCGuiControl()->AsLabel()->m_cText.m_cParams.m_sText;
         }
         else
         {
-            g_psDebugHitNames[g_nDebugHitNames] = "???";
+            CGuiManager::m_MouseInfo.m_psTags[CGuiManager::m_MouseInfo.m_nTags] = "???";
         }
-        g_nDebugHitNames++;
+        CGuiManager::m_MouseInfo.m_nTags++;
     }
     return this;
 }
@@ -441,9 +441,9 @@ CGuiPanel::~CGuiPanel()
         delete m_pLayout;
     }
     m_pLayout = NULL;
-    if (m_pManager != NULL && CGuiManager::m_pMousePanel == this)
+    if (m_pManager != NULL && CGuiManager::m_MouseInfo.m_pMouseOver == this)
     {
-        CGuiManager::m_pMousePanel = NULL;
+        CGuiManager::m_MouseInfo.m_pMouseOver = NULL;
     }
     if (m_pManager != NULL && m_pManager->GetPosInPanelList(this) != -1)
     {
@@ -1001,10 +1001,10 @@ CGuiManager::CGuiManager()
 // PC 0x0051E5D0
 CGuiManager::~CGuiManager()
 {
-    if (CGuiMouseInfo::g_pCursor != NULL)
+    if (m_MouseInfo.m_pCursor != NULL)
     {
-        delete CGuiMouseInfo::g_pCursor;
-        CGuiMouseInfo::g_pCursor = NULL;
+        delete m_MouseInfo.m_pCursor;
+        m_MouseInfo.m_pCursor = NULL;
     }
     if (m_pControl44 != NULL)
     {
@@ -2295,9 +2295,9 @@ void CGuiManager::Draw(float fElapsed)
         }
     }
 
-    if (CGuiMouseInfo::g_pCursor != NULL && m_MouseInfo.GetCursor())
+    if (m_MouseInfo.m_pCursor != NULL && m_MouseInfo.GetCursor())
     {
-        CGuiMouseInfo::g_pCursor->Draw(fElapsed);
+        m_MouseInfo.m_pCursor->Draw(fElapsed);
     }
     AurGUIStopLayer();
 }
@@ -2536,7 +2536,6 @@ void CGuiMouseInfo::HideMouseCursor()
 }
 
 CGuiObject* CGuiMouseInfo::g_pMouseCapture;
-CGuiBorder* CGuiMouseInfo::g_pCursor;
 
 const unsigned char CGuiPanel::m_nDefaultExitState = CGuiPanel::EXITSTATE_DELETE;
 
@@ -2549,6 +2548,5 @@ CExoString CGuiManager::FULLSCREEN_BGS[GUI_FULLSCREEN_BG_COUNT] =
     "800x600comp"
 };
 CGuiMouseInfo CGuiManager::m_MouseInfo;
-CGuiPanel* CGuiManager::m_pMousePanel;
 
 int g_ltiShowHud = 1;

@@ -88,10 +88,10 @@ typedef void (CGuiObject::*PFNGUIEVENT)(CGuiControl* pControl, long nParam);
 
 #define GUISOUND_NONE               ((char)0xff)
 
-// The tags of the objects under the mouse, kept while the debug view is on.
-extern CExoString* g_psDebugHitNames;
-extern int g_nDebugHitNames;
-extern int g_nMaxDebugHitNames;
+//
+//
+//
+//
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiObject
