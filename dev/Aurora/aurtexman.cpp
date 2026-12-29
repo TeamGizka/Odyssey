@@ -678,11 +678,6 @@ BOOL TexturesMatch(const char* sFirst, const char* sSecond)
     return stricmp(sFirst, sSecond) == 0;
 }
 
-// PC 0x0059A350
-CAurFontInfo::~CAurFontInfo()
-{
-}
-
 // PC 0x0059A480
 CAurTextureBasic* BinaryFindTexture(const char* sName)
 {

@@ -122,7 +122,7 @@ public:
 
     virtual PartCollisionSphere* AsPartCollisionSphere() { return this; }
     virtual void ResetDefaultValues();
-    virtual Vector GetCenter() const;
+    virtual Vector GetCenter() const { return m_vCenter; }
     virtual void GetCollisionBox(Vector& vMinimum, Vector& vMaximum, float fRadius) const;
     virtual bool CollideSegment(Vector& vStart, Vector& vEnd, Vector& vPushOut, bool bCharacter) const;
     virtual bool CollidePoint(Vector& vPoint, Vector& vPushOut) const;

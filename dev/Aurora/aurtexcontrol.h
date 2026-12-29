@@ -276,7 +276,7 @@ public:
     {
     }
     virtual void Control();
-    virtual void Init();
+    virtual void Init() {}
     virtual bool IsLinear()
     {
         return 0;

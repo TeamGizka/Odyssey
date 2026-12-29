@@ -128,11 +128,6 @@ PartCollisionSphere::PartCollisionSphere(MdlNode* pNode) : PartCollision(pNode)
 {
 }
 
-// PC 0x005E1740
-Vector PartCollisionSphere::GetCenter() const
-{
-    return m_vCenter;
-}
 // PC 0x005E1760
 void PartCollisionSphere::ResetDefaultValues()
 {

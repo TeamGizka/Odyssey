@@ -832,10 +832,6 @@ void WaveTextureController::ParseField(char* sField)
 {
     TextureController::ParseField(sField);
 }
-void CycleTIDTextureController::Init()
-{
-}
-
 // PC 0x0061BD70
 void WaveTextureController::Control()
 {

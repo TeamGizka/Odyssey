@@ -84,7 +84,7 @@ int AurTextureReplaceTileReferences(CAurScene* pScene, const Vector& vPosition, 
 struct CAurFontInfo
 {
     CAurFontInfo();
-    ~CAurFontInfo();
+    ~CAurFontInfo() {}
     void ParseField(char* sField);
 
     int m_nNumChars;

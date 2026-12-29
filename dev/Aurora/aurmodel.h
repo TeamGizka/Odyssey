@@ -1239,7 +1239,7 @@ class PartReference : public Part
 {
 public:
     PartReference(MdlNode* pNode);
-    virtual ~PartReference();
+    virtual ~PartReference() { delete m_pReferenceObject; }
     virtual PartReference* AsPartReference() { return this; }
 
     CAurObject* m_pReferenceObject;

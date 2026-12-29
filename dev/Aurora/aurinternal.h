@@ -11,6 +11,7 @@ class CAurInternalDX;
 class CAurora
 {
 public:
+    CAurora() {}
     virtual ~CAurora() {}
     virtual int FullScreen() = 0;
     virtual int Initialize(HWND hApplicationWindow, HWND hRenderWindow,

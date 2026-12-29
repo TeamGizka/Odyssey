@@ -1543,12 +1543,6 @@ PartReference::PartReference(MdlNode* pNode)
     m_pReferenceObject = 0;
 }
 
-// PC 0x005B1EB0
-PartReference::~PartReference()
-{
-    delete m_pReferenceObject;
-}
-
 // PC 0x005B1F10
 MdlNodeTriMesh::~MdlNodeTriMesh()
 {
