@@ -1498,33 +1498,6 @@ extern int enablerimlighting;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x005E5290
 static char* GetDefaultResourceImagePath()
@@ -1961,6 +1934,33 @@ void CHitInfo::SetMaterialRequirement(AuroraFaceMaterialProperty nProperty, bool
         m_anExcludedProperties[m_nExcludedProperties] = nProperty;
         m_nExcludedProperties++;
     }
+}
+
+bool CHitInfo::GetMaterialRequirement(AuroraFaceMaterialProperty nProperty, bool bRequired)
+{
+    int i;
+
+    if (bRequired)
+    {
+        for (i = 0; i < m_nRequiredProperties; i++)
+        {
+            if (m_anRequiredProperties[i] == nProperty)
+            {
+                return true;
+            }
+        }
+    }
+    else
+    {
+        for (i = 0; i < m_nExcludedProperties; i++)
+        {
+            if (m_anExcludedProperties[i] == nProperty)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 // PC 0x005E5310
 bool CHitInfo::MatchesMaterialRequirements(int nMaterial)
@@ -3513,6 +3513,18 @@ void Scene::DoFog()
     }
 }
 
+void Scene::SetOceanTesselation(int nHeight, int nWidth)
+{
+    m_nOceanGridHeight = nHeight;
+    m_nOceanGridWidth = nWidth;
+    if (m_nOceanVertexPool)
+    {
+        D3DRender::DeletePool(m_nOceanVertexPool);
+        m_nOceanVertexPool = 0;
+    }
+    m_bOceanVertsValid = true;
+}
+
 // PC 0x005EFDA0
 void Scene::SetupOceanVerts()
 {
@@ -3846,6 +3858,10 @@ void Scene::RenderLensFlares()
         D3DRender::PopCurrentMatrix();
         D3DRender::EnablePixelShaders(33, false, NULL, NULL, NULL, NULL);
     }
+}
+
+void Scene::RenderRoomBBoxes()
+{
 }
 
 // PC 0x005ECEB0
@@ -4558,6 +4574,11 @@ int Scene::SaveVisibility(char* sPath, char* sName)
     fclose(pFile);
     return 1;
 }
+
+int Scene::QueryVisibility(CAurRoom* pRoom, CAurRoom* pVisibleRoom)
+{
+    return pRoom->m_lstVisibleRooms.Contains(pVisibleRoom);
+}
 // PC 0x005EB100
 CAurRoom* Scene::GetRoom(int nRoom)
 {
@@ -5124,6 +5145,11 @@ void Scene::AddFacesToBins(PartAABB* pAABB, const Vector& vOffset, List<List<Lis
         pBin->AddTriangle(face, vFirst, vSecond, vThird);
         m_bBinsPopulated = true;
     }
+}
+
+void CAurScene::SetAmbient(Vector vAmbient)
+{
+    static_cast<Scene*>(this)->m_vAmbient = vAmbient;
 }
 
 char* addtrigger(char* sArguments)

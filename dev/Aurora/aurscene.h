@@ -52,7 +52,7 @@ public:
     void ClearMaterialRequirements();
     void SetMaterialRequirement(AuroraFaceMaterialProperty nProperty, bool bRequired);
     bool MatchesMaterialRequirements(int nMaterial);
-    int GetMaterialRequirement(AuroraFaceMaterialProperty, bool);
+    bool GetMaterialRequirement(AuroraFaceMaterialProperty, bool);
 
     int m_nType;
     AuroraFaceMaterialProperty m_anRequiredProperties[MAX_MATERIAL_REQUIREMENTS];
