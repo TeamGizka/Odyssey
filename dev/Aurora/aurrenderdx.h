@@ -270,6 +270,31 @@ struct PixelShaderLoad
 namespace AurDirectX
 {
 class RequestPoolManager;
+
+// The cube of the debug drawing
+class LocalDXBox
+{
+public:
+    LocalDXBox(IDirect3DDevice9* pDevice);
+    ~LocalDXBox()
+    {
+        m_pVertexBuffer->Release();
+    }
+    void Render(IDirect3DDevice9* pDevice, const Vector& vColor, float fAlpha);
+
+    IDirect3DVertexBuffer9* m_pVertexBuffer;
+};
+
+// The circle of the debug drawing
+class LocalDXSphere
+{
+public:
+    LocalDXSphere(IDirect3DDevice9* pDevice, unsigned long nColor);
+    ~LocalDXSphere();
+    void Render(IDirect3DDevice9* pDevice);
+
+    IDirect3DVertexBuffer9* m_pVertexBuffer;
+};
 }
 
 class D3DRender
