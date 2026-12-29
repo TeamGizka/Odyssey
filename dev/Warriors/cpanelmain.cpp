@@ -1011,6 +1011,27 @@ void CPanelPlayerDeath::OnConfirmTitle(CGuiControl* pControl, long nParam)
     g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
 }
 
+void CPanelPlayerDeath::OnRespawnButton(CGuiControl* pControl, long nParam)
+{
+    CExoString sSavePath;
+    g_pAppBase->GetCampaign()->SaveCombatRetryToDisk(sSavePath);
+    CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame;
+    pRebootInfo->SetSaveName(sSavePath);
+    pRebootInfo->m_nBuildType = E3;
+    pRebootInfo->SetGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState);
+    int nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(-1, TRUE);
+    pRebootInfo->SetScreenIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex);
+    pRebootInfo->SetMovieIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex);
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetMovieIndex(nLoadMovie, FALSE);
+    pRebootInfo->m_nLoadMovie = nLoadMovie;
+    g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+}
+
 // PC 0x00560BC0
 void CPanelPlayerDeath::OnEnter(CGuiControl* pControl, long nParam)
 {
@@ -2706,27 +2727,6 @@ void CManagerWarriors::InputEventPassThrough(int nEvent, int nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
