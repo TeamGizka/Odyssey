@@ -100,7 +100,7 @@
 #define COMBATAI_MOVE_ROTATE_LEFT       2
 #define COMBATAI_MOVE_ROTATE_RIGHT      3
 #define COMBATAI_CAMERA_DISTANCE        3.0f
-
+const float READY_ANIMATION_DEFAULT_BLEND = -1.0f;
 #define COMBATAI_NUM_AVOID_STATES       6
 #define COMBATAI_NUM_STATES             6
 #define COMBATAI_NUM_DAMAGE_RANGES      4
@@ -2398,7 +2398,7 @@ void CCombatAI::HandleReflexiveNonTargetCombat()
                 }
                 else
                 {
-                    m_pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+                    m_pCreature->m_pCombatAnimation->PlayReadyAnimation(READY_ANIMATION_DEFAULT_BLEND);
                 }
             }
         }
@@ -2701,7 +2701,7 @@ BOOL CCombatAI::UpdateCombatPosition(float fDeltaTime)
     {
         if (!bMoveAction)
         {
-            m_pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+            m_pCreature->m_pCombatAnimation->PlayReadyAnimation(READY_ANIMATION_DEFAULT_BLEND);
         }
         bReady = TRUE;
     }
@@ -2830,7 +2830,7 @@ void CCombatAI::AvoidObstacle()
     else
     {
         CleanMovementVariables();
-        m_pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+        m_pCreature->m_pCombatAnimation->PlayReadyAnimation(READY_ANIMATION_DEFAULT_BLEND);
     }
 }
 
@@ -3049,7 +3049,7 @@ void CCombatAI::OpponentChanged()
             m_pCreature->m_nCombatModeState = TRUE;
             if (!m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
             {
-                m_pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+                m_pCreature->m_pCombatAnimation->PlayReadyAnimation(READY_ANIMATION_DEFAULT_BLEND);
             }
         }
 
@@ -3058,7 +3058,7 @@ void CCombatAI::OpponentChanged()
             m_pCreature->m_nCombatModeTimer = TRUE;
             if (!m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
             {
-                m_pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+                m_pCreature->m_pCombatAnimation->PlayReadyAnimation(READY_ANIMATION_DEFAULT_BLEND);
             }
         }
         else if (m_pCreature->GetStatus(STATUS_HEALING))
@@ -3112,7 +3112,7 @@ void CCombatAI::CleanMovementVariables()
     if (m_pCreature->m_bCombatAITargetted)
     {
         m_pCreature->m_bCombatAITargetted = FALSE;
-        m_pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+        m_pCreature->m_pCombatAnimation->PlayReadyAnimation(READY_ANIMATION_DEFAULT_BLEND);
     }
 }
 
@@ -3159,7 +3159,7 @@ void CCombatAI::ResetCombatAnimation()
 {
     if (!m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
     {
-        m_pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+        m_pCreature->m_pCombatAnimation->PlayReadyAnimation(READY_ANIMATION_DEFAULT_BLEND);
     }
 }
 
@@ -3331,7 +3331,7 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
     }
     if (pCreature->GetStatus(STATUS_CAMERA_TRANSITION))
     {
-        pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+        pCreature->m_pCombatAnimation->PlayReadyAnimation(READY_ANIMATION_DEFAULT_BLEND);
         return;
     }
     if (m_bClearEvasion)
@@ -3403,7 +3403,7 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
             pCreature->m_nCombatModeTimer = (int)fTime;
             if (nAnimation == ANIMATION_IDLE_READY)
             {
-                pCombatAnimation->PlayReadyAnimation(-1.0f);
+                pCombatAnimation->PlayReadyAnimation(READY_ANIMATION_DEFAULT_BLEND);
             }
             else
             {

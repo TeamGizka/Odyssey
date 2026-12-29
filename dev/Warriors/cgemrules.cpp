@@ -22,7 +22,7 @@
 // How many gems of a recipe are the same (CGemRecipe::IsSimple)
 #define GEM_RECIPE_TWO_SAME         2
 #define GEM_RECIPE_ALL_SAME         3
-
+const float GEM_RECIPE_COST_FACTOR = 0.5f;
 int CGemRules::m_nInstances = 0;
 
 int CGemRecipe::GetRecipeName()
@@ -510,6 +510,6 @@ CGemRecipe CGemRules::GetRecipeByIngredients(int* pnGems)
         pRepository->GetGemByIndex(pnGems[nGem], &cGem);
         cRecipe.m_nCost += cGem.m_nPrice;
     }
-    cRecipe.m_nCost = (int)(cRecipe.m_nCost * 0.5f);
+    cRecipe.m_nCost = (int)(cRecipe.m_nCost * GEM_RECIPE_COST_FACTOR);
     return cRecipe;
 }

@@ -979,7 +979,7 @@ const float CCreature::STOP_TO_FULL_WALK_MILLISECONDS = 1000.0f;
 const float PLAYER_WIND_FACTOR = 0.15f;
 const float IDLE_BLEND_TIME = 0.2f;
 const float IDLE_MINIMUM_TIME = 2.0f;
-#define MIN_CREATURE_ALPHA              0.4f
+const float MIN_CREATURE_ALPHA = 0.4f;
 const float CREATURE_PERSONAL_SPACE = 0.5f;
 
 // PC 0x004B64E0

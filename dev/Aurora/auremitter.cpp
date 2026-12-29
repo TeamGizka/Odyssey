@@ -54,7 +54,7 @@ const float EMITTER_SETTLED_SPEED_SQUARED = 0.5f;
 #define LIGHTNING_MOVE_TOLERANCE 0.1
 extern int countfaces;
 extern int enableshadows;
-const float MIN_BIRTH_DISTANCE_SQUARED = 2.25f;
+#define MIN_BIRTH_DISTANCE_SQUARED 2.25f
 
 static const float g_fColorScale = 255.0f;
 

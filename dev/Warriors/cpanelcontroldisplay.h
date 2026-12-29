@@ -39,6 +39,12 @@ enum
 class CPanelControlDisplay : public CGuiPanel
 {
 public:
+    static const STRREF STRREF_SELECT_ACTION;
+    static const STRREF STRREF_PRESS_KEY_OR_MOUSE;
+    static const STRREF STRREF_PRESS_KEY;
+    static const STRREF STRREF_NOT_BOUND;
+    static const STRREF STRREF_BOUND;
+
     CPanelControlDisplay(CManagerWarriors* pManager);
     virtual ~CPanelControlDisplay();
     virtual void Update(float fElapsed);
@@ -106,6 +112,12 @@ public:
 class CPanelControllerDisplay : public CGuiPanel
 {
 public:
+    static const STRREF STRREF_SELECT_ACTION;
+    static const STRREF STRREF_PRESS_KEY_OR_MOUSE;
+    static const STRREF STRREF_PRESS_KEY;
+    static const STRREF STRREF_NOT_BOUND;
+    static const STRREF STRREF_BOUND;
+
     CPanelControllerDisplay(CManagerWarriors* pManager);
     virtual ~CPanelControllerDisplay();
     virtual void Update(float fElapsed);

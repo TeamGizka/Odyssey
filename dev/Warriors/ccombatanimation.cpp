@@ -127,7 +127,7 @@
 
 
 #define READY_ANIMATION_BLEND_TIME      0.04f
-#define GETUP_PERSONAL_SPACE            1.0f
+const float GETUP_PERSONAL_SPACE = 1.0f;
 
 // The status of a creature whose transformation shows its own body
 #define STATUS_CHARGE_NEUTRAL           48

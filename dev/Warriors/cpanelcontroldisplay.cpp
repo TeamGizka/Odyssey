@@ -17,11 +17,6 @@
 #define STRREF_YES                  35200
 #define STRREF_NO                   35201
 #define STRREF_CONFIRM_SAVE         106991
-#define STRREF_SELECT_ACTION        130649
-#define STRREF_PRESS_KEY_OR_MOUSE   130650
-#define STRREF_PRESS_KEY            130651
-#define STRREF_NOT_BOUND            130652
-#define STRREF_BOUND                130653
 #define STRREF_ALREADY_BOUND        130654
 #define STRREF_UNKNOWN_BUTTON       130658
 #define STRREF_STYLES               130694
@@ -32,6 +27,17 @@
 #define STRREF_BUTTON_OR_TRIGGERS   130690
 #define STRREF_DPAD                 130695
 #define STRREF_CANNOT_CHANGE        130696
+
+const STRREF CPanelControlDisplay::STRREF_SELECT_ACTION = 130649;
+const STRREF CPanelControlDisplay::STRREF_PRESS_KEY_OR_MOUSE = 130650;
+const STRREF CPanelControlDisplay::STRREF_PRESS_KEY = 130651;
+const STRREF CPanelControlDisplay::STRREF_NOT_BOUND = 130652;
+const STRREF CPanelControlDisplay::STRREF_BOUND = 130653;
+const STRREF CPanelControllerDisplay::STRREF_SELECT_ACTION = 130649;
+const STRREF CPanelControllerDisplay::STRREF_PRESS_KEY_OR_MOUSE = 130656;
+const STRREF CPanelControllerDisplay::STRREF_PRESS_KEY = 130657;
+const STRREF CPanelControllerDisplay::STRREF_NOT_BOUND = 130652;
+const STRREF CPanelControllerDisplay::STRREF_BOUND = 130653;
 
 // The actions whose keys stay as they are.
 #define ACTION_FIXED_1              13
@@ -62,12 +68,6 @@
 // The size of the panels on the screen, 1 as built.
 extern float g_ScrYScale;
 
-//
-//
-//
-//
-//
-//
 //
 //
 //
