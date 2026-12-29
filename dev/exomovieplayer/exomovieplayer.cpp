@@ -93,9 +93,9 @@ struct MovieVertex
     D3DXVECTOR2 m_vTexture;
 };
 
-static DWORD s_nMovieVertexFormat = MOVIE_VERTEX_FORMAT;
-static DWORD s_nTextVertexFormat = D3DFVF_XYZRHW | D3DFVF_DIFFUSE;
-static DWORD s_nSceneVertexFormat = MOVIE_VERTEX_FORMAT;
+DWORD g_dwShowFrameShader1 = MOVIE_VERTEX_FORMAT;
+DWORD g_dwShowFrameShader2 = D3DFVF_XYZRHW | D3DFVF_DIFFUSE;
+DWORD CExoMoviePlayer::cm_dwRenderFrameVertexShader = MOVIE_VERTEX_FORMAT;
 static D3DFORMAT s_eMovieFormat = D3DFMT_YUY2;
 
 int g_FlagsOverride = 0;
@@ -453,7 +453,7 @@ void CreateMovieResources(unsigned int nMovieWidth, unsigned int nMovieHeight)
 {
     if (g_BinkVB1 == NULL)
     {
-        HRESULT hResult = D3DRender::cm_lpd3dDevice->CreateVertexBuffer(NUM_MOVIE_VERTICES * sizeof(MovieVertex), D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, s_nMovieVertexFormat, D3DPOOL_DEFAULT, &g_BinkVB1, NULL);
+        HRESULT hResult = D3DRender::cm_lpd3dDevice->CreateVertexBuffer(NUM_MOVIE_VERTICES * sizeof(MovieVertex), D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, g_dwShowFrameShader1, D3DPOOL_DEFAULT, &g_BinkVB1, NULL);
         RenderSystem::LogError(hResult, __FILE__, __LINE__);
     }
 
@@ -657,7 +657,7 @@ static void DrawMovieFrame(int nLeft, HBINK pBink, int nTop, int nFrameWidth, in
         pVertex->m_vTexture = D3DXVECTOR2(1.0f - 1.0f / pBink->Width, 1.0f - 1.0f / pBink->Height);
         g_BinkVB1->Unlock();
 
-        D3DRender::cm_lpd3dDevice->SetFVF(s_nMovieVertexFormat);
+        D3DRender::cm_lpd3dDevice->SetFVF(g_dwShowFrameShader1);
         Dx9State::SetStreamSource(0, g_BinkVB1, 0, sizeof(MovieVertex));
 
 
@@ -669,7 +669,7 @@ static void DrawMovieFrame(int nLeft, HBINK pBink, int nTop, int nFrameWidth, in
     }
 
     // The subtitles
-    D3DRender::cm_lpd3dDevice->SetFVF(s_nTextVertexFormat);
+    D3DRender::cm_lpd3dDevice->SetFVF(g_dwShowFrameShader2);
     Dx9State::SetRenderState(D3DRS_ZENABLE, FALSE);
     Dx9State::SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
     Dx9State::SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);

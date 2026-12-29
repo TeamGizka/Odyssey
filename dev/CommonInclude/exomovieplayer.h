@@ -73,6 +73,7 @@ public:
     void UnMute(float);
 
     static BOOL m_bRenderedFrame;
+    static unsigned long cm_dwRenderFrameVertexShader;
 
     BOOL m_bSeenBefore;                      // +0, the player has seen the movie
     BOOL m_bCanSkip;                         // +4
