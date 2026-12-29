@@ -695,6 +695,55 @@ float g_fWorldMapSpeedUpAmount;
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0058FFE0
 CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
@@ -819,67 +868,18 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     BringControlToFront(&m_lblText);
 }
 
-// PC 0x0058BBA0
-void CPanelWorldMap::OnEnter(CGuiControl* pControl, long nParam)
+// PC 0x0058EB00
+CPanelWorldMap::~CPanelWorldMap()
 {
-    if (pControl == &m_btnBack || pControl == &m_btnToggle || pControl == &m_btnLegend)
+    CExoArrayList<CWorldMapAreaStorage*>& lAreas = m_lAreas;
+    int nAreas = lAreas.num;
+    for (int nArea = 0; nArea < nAreas; nArea++)
     {
-        m_lblMapImage.AsLabel()->SetEdgeImage("UI_EX_BORDER2");
-        m_lblMapImage.AsLabel()->SetCornerImage("UI_EX_BORDER1");
-        m_lblAreaMap.AsLabel()->SetEdgeImage("UI_EX_BORDER2");
-        m_lblAreaMap.AsLabel()->SetCornerImage("UI_EX_BORDER1");
+        delete lAreas[nArea];
     }
-    else
-    {
-        m_lblMapImage.AsLabel()->SetEdgeImage("MAINSELECT");
-        m_lblMapImage.AsLabel()->SetCornerImage("MAINSELECT");
-        m_lblAreaMap.AsLabel()->SetEdgeImage("MAINSELECT");
-        m_lblAreaMap.AsLabel()->SetCornerImage("MAINSELECT");
-    }
-    if (pControl == &m_btnLegend)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130041);
-    }
-    else if (pControl == &m_btnToggle)
-    {
-        if (m_nViewMode == WORLDMAP_VIEW_WORLD)
-            m_pManager->AsWarriorsManager()->SetHelpBarText(130042);
-        else
-            m_pManager->AsWarriorsManager()->SetHelpBarText(130043);
-    }
-    else if (pControl == &m_btnBack)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(88618);
-    }
-    else
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130276);
-    }
-}
-
-// PC 0x0058E950
-void CPanelWorldMap::OnSwapViewButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        switch (m_nViewMode)
-        {
-        case WORLDMAP_VIEW_WORLD:
-            DisplayAreaMap(TRUE, TRUE, m_nPlayerArea);
-            DisplayWorldMap(FALSE, TRUE);
-            m_nViewMode = WORLDMAP_VIEW_AREA;
-            m_btnToggle.m_cText.m_cParams.SetStrRef(130053);
-            m_pManager->AsWarriorsManager()->SetHelpBarText(130043);
-            break;
-        case WORLDMAP_VIEW_AREA:
-            DisplayAreaMap(FALSE, TRUE, m_nPlayerArea);
-            DisplayWorldMap(TRUE, TRUE);
-            m_nViewMode = WORLDMAP_VIEW_WORLD;
-            m_btnToggle.m_cText.m_cParams.SetStrRef(130054);
-            m_pManager->AsWarriorsManager()->SetHelpBarText(130042);
-            break;
-        }
-    }
+    lAreas.num = 0;
+    delete m_pFogOfWar;
+    m_pFogOfWar = NULL;
 }
 
 // PC 0x0058F090
@@ -1002,60 +1002,6 @@ void CPanelWorldMap::AreaUpdate()
     }
 }
 
-// PC 0x0058EB00
-CPanelWorldMap::~CPanelWorldMap()
-{
-    CExoArrayList<CWorldMapAreaStorage*>& lAreas = m_lAreas;
-    int nAreas = lAreas.num;
-    for (int nArea = 0; nArea < nAreas; nArea++)
-    {
-        delete lAreas[nArea];
-    }
-    lAreas.num = 0;
-    delete m_pFogOfWar;
-    m_pFogOfWar = NULL;
-}
-
-// PC 0x0058BDA0
-void CPanelWorldMap::OnSetDefaultButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == -1)
-    {
-        SetActiveControl(&m_btnToggle, FALSE);
-    }
-}
-
-// PC 0x0058BDD0
-void CPanelWorldMap::SetActiveControl(CGuiControl* pControl, BOOL bPlaySound)
-{
-    if (pControl == &m_btnBack || pControl == &m_btnToggle || pControl == &m_btnLegend)
-    {
-        m_lblMapImage.AsLabel()->SetEdgeImage("UI_EX_BORDER2");
-        m_lblMapImage.AsLabel()->SetCornerImage("UI_EX_BORDER1");
-        m_lblAreaMap.AsLabel()->SetEdgeImage("UI_EX_BORDER2");
-        m_lblAreaMap.AsLabel()->SetCornerImage("UI_EX_BORDER1");
-    }
-    else
-    {
-        m_lblMapImage.AsLabel()->SetEdgeImage("MAINSELECT");
-        m_lblMapImage.AsLabel()->SetCornerImage("MAINSELECT");
-        m_lblAreaMap.AsLabel()->SetEdgeImage("MAINSELECT");
-        m_lblAreaMap.AsLabel()->SetCornerImage("MAINSELECT");
-    }
-    CGuiPanel::SetActiveControl(pControl, bPlaySound);
-}
-
-// PC 0x0058BF60
-void CPanelWorldMap::OnLegend(CGuiControl* pControl, long nParam)
-{
-    if (!(m_btnLegend.m_cBorder.m_cParams.m_fHilightAlpha < 1.0f) &&
-        (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) &&
-        m_nViewMode == WORLDMAP_VIEW_AREA)
-    {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MAP_LEGEND, 0);
-    }
-}
-
 // PC 0x0058D760
 void CPanelWorldMap::OnSetDefaultArea(CGuiControl* pControl, long nParam)
 {
@@ -1097,194 +1043,6 @@ void CPanelWorldMap::OnSetDefaultArea(CGuiControl* pControl, long nParam)
             }
         }
     }
-}
-
-// PC 0x0058C0F0
-void CPanelWorldMap::OnPlayerMovementX(CGuiControl* pControl, long nParam)
-{
-    static float fMoveInPixels = g_fWorldMapMovePerFrame;
-    static float fMoveThisCycle = 0.0f;
-    static int nSpeedUpCount = 0;
-
-    fMoveThisCycle += fMoveInPixels;
-    if (fMoveThisCycle >= 1.0f)
-    {
-        switch (nParam)
-        {
-        case 1:
-        case 3:
-            m_bMoveCursor = TRUE;
-            MovePlayerIcon(2 * (int)fMoveThisCycle, 0, FALSE);
-            nSpeedUpCount++;
-            break;
-        case -3:
-        case -1:
-            m_bMoveCursor = TRUE;
-            MovePlayerIcon(-2 * (int)fMoveThisCycle, 0, FALSE);
-            nSpeedUpCount++;
-            break;
-        case -2:
-        case 2:
-            nSpeedUpCount = 0;
-            fMoveInPixels = g_fWorldMapMovePerFrame;
-            m_bMoveCursor = FALSE;
-            break;
-        }
-        fMoveThisCycle = 0.0f;
-    }
-    if (nSpeedUpCount >= g_fWorldMapSpeedUpCount)
-    {
-        nSpeedUpCount = 0;
-        if (fMoveInPixels < g_fWorldMapSpeedUpMax)
-            fMoveInPixels += g_fWorldMapSpeedUpAmount;
-    }
-}
-
-// PC 0x0058C260
-void CPanelWorldMap::OnPlayerMovementY(CGuiControl* pControl, long nParam)
-{
-    static float fMoveInPixels = g_fWorldMapMovePerFrame;
-    static float fMoveThisCycle = 0.0f;
-    static int nSpeedUpCount = 0;
-
-    fMoveThisCycle += fMoveInPixels;
-    if (fMoveThisCycle >= 1.0f)
-    {
-        switch (nParam)
-        {
-        case 1:
-        case 3:
-            m_bMoveCursor = TRUE;
-            MovePlayerIcon(0, -2 * (int)fMoveThisCycle, FALSE);
-            nSpeedUpCount++;
-            break;
-        case -3:
-        case -1:
-            m_bMoveCursor = TRUE;
-            MovePlayerIcon(0, 2 * (int)fMoveThisCycle, FALSE);
-            nSpeedUpCount++;
-            break;
-        case -2:
-        case 2:
-            nSpeedUpCount = 0;
-            fMoveInPixels = g_fWorldMapMovePerFrame;
-            m_bMoveCursor = FALSE;
-            break;
-        }
-        fMoveThisCycle = 0.0f;
-    }
-    if (nSpeedUpCount >= g_fWorldMapSpeedUpCount)
-    {
-        nSpeedUpCount = 0;
-        if (fMoveInPixels < g_fWorldMapSpeedUpMax)
-            fMoveInPixels += g_fWorldMapSpeedUpAmount;
-    }
-}
-
-// PC 0x0058C3D0
-void CPanelWorldMap::OnMouseMove(CGuiControl* pControl, long nParam)
-{
-    if (!m_bMoveCursor)
-    {
-        int* pPosition = (int*)nParam;
-        MovePlayerIcon(pPosition[0], pPosition[1], TRUE);
-    }
-}
-
-// PC 0x0058F7E0
-void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
-{
-    CExoArrayList<int> lWaypoints;
-    unsigned int nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag(sArea);
-    unsigned int nCount = g_pAppBase->GetCampaign()->GetListSize(nArea, OBJECT_TYPE_WAYPOINT, TRUE);
-    unsigned int nIndex;
-    for (nIndex = 0; nIndex < nCount; nIndex++)
-    {
-        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, nIndex, TRUE);
-        if (pObject->AsCWaypoint() && pObject->AsCWaypoint()->GetMapNoteEnabled() &&
-            pObject->AsCWaypoint()->GetMapNoteDisplay())
-        {
-            lWaypoints.Add(nIndex);
-        }
-    }
-    CExoArrayList<int> lCreatures;
-    nCount = g_pAppBase->GetCampaign()->GetListSize(nArea, OBJECT_TYPE_CREATURE, TRUE);
-    for (nIndex = 0; nIndex < nCount; nIndex++)
-    {
-        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_CREATURE, nIndex, TRUE);
-        if (pObject->AsCCreature() && pObject->AsCCreature()->m_bPlotGiver && pObject->IsActive())
-        {
-            if (!pObject->AsCCreature()->GetIsStunnedOrKnockedDown())
-                lCreatures.Add(nIndex);
-        }
-    }
-    m_bFlipped = m_lAreas[m_nPlayerArea]->m_bFlipped;
-    int nNumNotes = lWaypoints.GetSize() + lCreatures.GetSize();
-    m_nNumWaypointNotes = lWaypoints.GetSize();
-    m_lMapNotes.SetSize(nNumNotes);
-    unsigned int nNote;
-    for (nNote = 0; nNote < (unsigned int)lWaypoints.GetSize(); nNote++)
-    {
-        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, lWaypoints[nNote], TRUE);
-        if (!pObject->AsCWaypoint()->GetMapNoteDisplay())
-        {
-            continue;
-        }
-        m_lMapNotes[nNote].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
-        m_lMapNotes[nNote].SetUserData(lWaypoints[nNote]);
-        CGuiExtent cExtent = m_lblMapNote.m_cExtent;
-        cExtent.m_nLeft = (int)pObject->AsCWaypoint()->m_cPositional.m_vPosition.m_fX;
-        cExtent.m_nTop = (int)pObject->AsCWaypoint()->m_cPositional.m_vPosition.m_fY;
-        cExtent = ConvertAreaToScreen(cExtent);
-        m_lMapNotes[nNote].SetExtent(cExtent);
-        CResRef cIcon = pObject->AsCWaypoint()->GetMapNoteIcon();
-        if (cIcon.GetLength() <= 0)
-            cIcon = "ui_mp_reg";
-        m_lMapNotes[nNote].m_cBorder.GetParams().SetFillImage(cIcon);
-        AddControl(&m_lMapNotes[nNote]);
-    }
-    for (nNote = 0; nNote < (unsigned int)lCreatures.GetSize(); nNote++)
-    {
-        int nLabel = lWaypoints.GetSize() + nNote;
-        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_CREATURE, lCreatures[nNote], TRUE);
-        m_lMapNotes[nLabel].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
-        m_lMapNotes[nLabel].SetUserData(lCreatures[nNote]);
-        CGuiExtent cExtent = m_lblMapNote.m_cExtent;
-        cExtent.m_nLeft = (int)pObject->AsCCreature()->m_cPositional.m_vPosition.m_fX;
-        cExtent.m_nTop = (int)pObject->AsCCreature()->m_cPositional.m_vPosition.m_fY;
-        cExtent = ConvertAreaToScreen(cExtent);
-        m_lMapNotes[nLabel].SetExtent(cExtent);
-        m_lMapNotes[nLabel].m_cBorder.GetParams().SetFillImage("ui_mp_plot");
-        AddControl(&m_lMapNotes[nLabel]);
-    }
-    unsigned int nNotes = m_lMapNotes.GetSize();
-    for (unsigned int nLabel = 0; nLabel < nNotes; nLabel++)
-        m_lMapNotes[nLabel].SetEnabledFlag(FALSE);
-}
-
-// PC 0x0058BFB0
-void CPanelWorldMap::OnEnterArea(CGuiControl* pControl, long nParam)
-{
-    CGuiButton* pButton = pControl->AsButton();
-    if (pButton)
-        m_nCurrentArea = pButton->GetUserData();
-}
-
-// PC 0x0058BFD0
-void CPanelWorldMap::MovePlayerIcon(int nX, int nY, BOOL bAbsolute)
-{
-    m_bUpdateSelection = TRUE;
-    m_nPlayerX = nX + (bAbsolute == FALSE) * m_nPlayerX;
-    m_nPlayerY = nY + (bAbsolute == FALSE) * m_nPlayerY;
-    if (m_bMoveCursor)
-    {
-        SetCursorPos((int)(g_nScreenWidth * m_nPlayerX / 640.0f), (int)(g_nScreenHeight * m_nPlayerY / 480.0f));
-    }
-    m_bMoveCursor = FALSE;
-    CGuiExtent cExtent = m_lblPlayer.m_cExtent;
-    cExtent.m_nLeft = m_nPlayerX;
-    cExtent.m_nTop = m_nPlayerY;
-    m_lblPlayer.SetExtent(cExtent);
 }
 
 // PC 0x0058D930
@@ -1361,15 +1119,14 @@ void CPanelWorldMap::OnSetPrevArea(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x0058C470
-void CPanelWorldMap::DisplayErrorMessage(unsigned int nStrRef)
+// PC 0x0058C3D0
+void CPanelWorldMap::OnMouseMove(CGuiControl* pControl, long nParam)
 {
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-    CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-    pConfirmation->SetTextLabel(8080);
-    pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelWorldMap::OnErrorMessageConfirmation);
-    pConfirmation->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelWorldMap::OnErrorMessageConfirmation);
-    pConfirmation->HideCancelButton(TRUE);
+    if (!m_bMoveCursor)
+    {
+        int* pPosition = (int*)nParam;
+        MovePlayerIcon(pPosition[0], pPosition[1], TRUE);
+    }
 }
 
 // PC 0x0058DC20
@@ -1401,6 +1158,293 @@ void CPanelWorldMap::Draw(float fElapsed)
         }
     }
     CGuiPanel::Draw(fElapsed);
+}
+
+// PC 0x0058DCD0
+void CPanelWorldMap::DrawBeforeAllControls(float fElapsed)
+{
+    m_lblPlayer.SetEnabledFlag(FALSE);
+    int nNotes = m_lMapNotes.num;
+    m_lMapNoteDrawn.SetSize(nNotes);
+    for (int nNote = 0; nNote < nNotes; nNote++)
+    {
+        m_lMapNoteDrawn[nNote] = m_lMapNotes[nNote].GetEnabled();
+        m_lMapNotes[nNote].SetEnabledFlag(FALSE);
+    }
+    m_bDrawText = m_lblText.GetEnabled();
+    m_lblText.SetEnabledFlag(FALSE);
+}
+
+// PC 0x0058C470
+void CPanelWorldMap::DisplayErrorMessage(unsigned int nStrRef)
+{
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+    pConfirmation->SetTextLabel(8080);
+    pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelWorldMap::OnErrorMessageConfirmation);
+    pConfirmation->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelWorldMap::OnErrorMessageConfirmation);
+    pConfirmation->HideCancelButton(TRUE);
+}
+
+// PC 0x0058DDD0
+void CPanelWorldMap::DrawAfterAllControls(float fElapsed)
+{
+    DrawFogOfWar();
+    int nNotes = m_lMapNotes.num;
+    for (int nNote = 0; nNote < nNotes; nNote++)
+    {
+        if (m_lMapNoteDrawn[nNote])
+        {
+            m_lMapNotes[nNote].SetEnabledFlag(TRUE);
+            m_lMapNotes[nNote].Draw(fElapsed);
+        }
+    }
+    m_lblPlayerArea.Draw(fElapsed);
+    if (m_bDrawText)
+    {
+        m_lblText.SetEnabledFlag(TRUE);
+        m_lblText.Draw(fElapsed);
+    }
+}
+
+// PC 0x0058EF90
+void CPanelWorldMap::OnA(CGuiControl* pControl, long nParam)
+{
+    if (m_nViewMode != WORLDMAP_VIEW_AREA && (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo))
+    {
+        CArea* pArea = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetArea();
+        if (m_lAreas[m_nCurrentArea]->m_sTag == pArea->GetTag())
+        {
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            CPanelConfirmation* pConfirmation = m_pManager->AsWarriorsManager()->GetConfirmation();
+            pConfirmation->SetTextLabel(123921);
+            pConfirmation->HideCancelButton(TRUE);
+        }
+        else
+        {
+            DisplayConfirmationGui(pControl, nParam);
+        }
+    }
+}
+
+// PC 0x0058F7E0
+void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
+{
+    CExoArrayList<int> lWaypoints;
+    unsigned int nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag(sArea);
+    unsigned int nCount = g_pAppBase->GetCampaign()->GetListSize(nArea, OBJECT_TYPE_WAYPOINT, TRUE);
+    unsigned int nIndex;
+    for (nIndex = 0; nIndex < nCount; nIndex++)
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, nIndex, TRUE);
+        if (pObject->AsCWaypoint() && pObject->AsCWaypoint()->GetMapNoteEnabled() &&
+            pObject->AsCWaypoint()->GetMapNoteDisplay())
+        {
+            lWaypoints.Add(nIndex);
+        }
+    }
+    CExoArrayList<int> lCreatures;
+    nCount = g_pAppBase->GetCampaign()->GetListSize(nArea, OBJECT_TYPE_CREATURE, TRUE);
+    for (nIndex = 0; nIndex < nCount; nIndex++)
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_CREATURE, nIndex, TRUE);
+        if (pObject->AsCCreature() && pObject->AsCCreature()->m_bPlotGiver && pObject->IsActive())
+        {
+            if (!pObject->AsCCreature()->GetIsStunnedOrKnockedDown())
+                lCreatures.Add(nIndex);
+        }
+    }
+    m_bFlipped = m_lAreas[m_nPlayerArea]->m_bFlipped;
+    int nNumNotes = lWaypoints.GetSize() + lCreatures.GetSize();
+    m_nNumWaypointNotes = lWaypoints.GetSize();
+    m_lMapNotes.SetSize(nNumNotes);
+    unsigned int nNote;
+    for (nNote = 0; nNote < (unsigned int)lWaypoints.GetSize(); nNote++)
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, lWaypoints[nNote], TRUE);
+        if (!pObject->AsCWaypoint()->GetMapNoteDisplay())
+        {
+            continue;
+        }
+        m_lMapNotes[nNote].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
+        m_lMapNotes[nNote].SetUserData(lWaypoints[nNote]);
+        CGuiExtent cExtent = m_lblMapNote.m_cExtent;
+        cExtent.m_nLeft = (int)pObject->AsCWaypoint()->m_cPositional.m_vPosition.m_fX;
+        cExtent.m_nTop = (int)pObject->AsCWaypoint()->m_cPositional.m_vPosition.m_fY;
+        cExtent = ConvertAreaToScreen(cExtent);
+        m_lMapNotes[nNote].SetExtent(cExtent);
+        CResRef cIcon = pObject->AsCWaypoint()->GetMapNoteIcon();
+        if (cIcon.GetLength() <= 0)
+            cIcon = "ui_mp_reg";
+        m_lMapNotes[nNote].m_cBorder.GetParams().SetFillImage(cIcon);
+        AddControl(&m_lMapNotes[nNote]);
+    }
+    for (nNote = 0; nNote < (unsigned int)lCreatures.GetSize(); nNote++)
+    {
+        int nLabel = lWaypoints.GetSize() + nNote;
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_CREATURE, lCreatures[nNote], TRUE);
+        m_lMapNotes[nLabel].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
+        m_lMapNotes[nLabel].SetUserData(lCreatures[nNote]);
+        CGuiExtent cExtent = m_lblMapNote.m_cExtent;
+        cExtent.m_nLeft = (int)pObject->AsCCreature()->m_cPositional.m_vPosition.m_fX;
+        cExtent.m_nTop = (int)pObject->AsCCreature()->m_cPositional.m_vPosition.m_fY;
+        cExtent = ConvertAreaToScreen(cExtent);
+        m_lMapNotes[nLabel].SetExtent(cExtent);
+        m_lMapNotes[nLabel].m_cBorder.GetParams().SetFillImage("ui_mp_plot");
+        AddControl(&m_lMapNotes[nLabel]);
+    }
+    unsigned int nNotes = m_lMapNotes.GetSize();
+    for (unsigned int nLabel = 0; nLabel < nNotes; nLabel++)
+        m_lMapNotes[nLabel].SetEnabledFlag(FALSE);
+}
+
+// PC 0x0058BBA0
+void CPanelWorldMap::OnEnter(CGuiControl* pControl, long nParam)
+{
+    if (pControl == &m_btnBack || pControl == &m_btnToggle || pControl == &m_btnLegend)
+    {
+        m_lblMapImage.AsLabel()->SetEdgeImage("UI_EX_BORDER2");
+        m_lblMapImage.AsLabel()->SetCornerImage("UI_EX_BORDER1");
+        m_lblAreaMap.AsLabel()->SetEdgeImage("UI_EX_BORDER2");
+        m_lblAreaMap.AsLabel()->SetCornerImage("UI_EX_BORDER1");
+    }
+    else
+    {
+        m_lblMapImage.AsLabel()->SetEdgeImage("MAINSELECT");
+        m_lblMapImage.AsLabel()->SetCornerImage("MAINSELECT");
+        m_lblAreaMap.AsLabel()->SetEdgeImage("MAINSELECT");
+        m_lblAreaMap.AsLabel()->SetCornerImage("MAINSELECT");
+    }
+    if (pControl == &m_btnLegend)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130041);
+    }
+    else if (pControl == &m_btnToggle)
+    {
+        if (m_nViewMode == WORLDMAP_VIEW_WORLD)
+            m_pManager->AsWarriorsManager()->SetHelpBarText(130042);
+        else
+            m_pManager->AsWarriorsManager()->SetHelpBarText(130043);
+    }
+    else if (pControl == &m_btnBack)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(88618);
+    }
+    else
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130276);
+    }
+}
+
+// PC 0x0058BDA0
+void CPanelWorldMap::OnSetDefaultButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == -1)
+    {
+        SetActiveControl(&m_btnToggle, FALSE);
+    }
+}
+
+// PC 0x0058DEE0
+void CPanelWorldMap::DisplayConfirmationGui(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (!m_bTravelFromRing)
+        {
+            DisplayErrorMessage(0);
+            return;
+        }
+        int nState = g_pAppBase->GetCampaign()->GetAreaStateByTag(m_lAreas[m_nCurrentArea]->m_sTag);
+        if (nState == 1 || nState == 0)
+        {
+            CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_CONFIRM_TRAVEL, TRUE, 0);
+            CExoString sName = g_pAppBase->GetTlkTable()->GetSimpleString(m_lAreas[m_nCurrentArea]->m_nNameStrRef, TRUE, 0);
+            CExoString sText;
+            sText.Format(sFormat.CStr(), sName.CStr());
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            CPanelConfirmation* pConfirmation = m_pManager->AsWarriorsManager()->GetConfirmation();
+            pConfirmation->SetTextLabel(sText);
+            pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelWorldMap::TravelToArea);
+            pConfirmation->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelWorldMap::TravelToArea);
+        }
+        else
+        {
+            DisplayErrorMessage(0);
+        }
+    }
+}
+
+// PC 0x0058E0E0
+void CPanelWorldMap::DisplayAreaMap(BOOL bShow, BOOL bAnimate, int nArea)
+{
+    if (nArea >= 0 && nArea < m_lAreas.num)
+    {
+        float fDuration = 0.25f;
+        if (!bAnimate)
+            fDuration = 0.0f;
+        CGuiExtent cExtent = m_lAreas[nArea]->m_cButton.m_cExtent;
+        int nNotes = m_lMapNotes.num;
+        if (bShow)
+        {
+            m_lblAreaMap.m_cBorder.SetFillImage(m_lAreas[nArea]->m_cAreaMap);
+            if (m_lAreas[nArea]->m_bFlipped)
+                m_lblAreaMap.m_cBorder.m_cParams.m_fRotation = 180.0f;
+            m_lblAreaMap.m_cBorder.m_bShrinkFill = TRUE;
+            m_lblTextNA.SetEnabledFlag(!m_lAreas[nArea]->m_cAreaMap.IsValid());
+            m_lblTitleArea.m_cText.m_cParams.SetStrRef(m_lAreas[nArea]->m_nNameStrRef);
+            m_lblAreaMap.m_cEventScheduler.AddEventMove(m_lblAreaMap.m_cExtent, cExtent, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_lblAreaMap.m_cEventScheduler.AddEventMove(cExtent, m_cAreaMapExtent, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_lblAreaMap.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_lblTitleArea.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
+
+            CExoString sActiveArea;
+            CExoString sTag;
+            sActiveArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetTag();
+            m_pWorldMapTable->GetCExoStringEntry(nArea + 1, "Tag", &sTag);
+            m_nAreaMapShown = sTag.CompareNoCase(sActiveArea) ? 1 : 2;
+            if (m_nPlayerArea == nArea)
+                PlacePlayerInArea();
+            m_bUpdateSelection = TRUE;
+            m_lblPlayerArea.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 1.0f, 0.0f, fDuration, GUI_EVENT_TYPE_REPLACE);
+            BOOL bExplored = !m_lAreas[m_nPlayerArea]->IsExplored();
+            if (!m_lblTextNA.GetEnabled())
+            {
+                for (int nNote = 0; nNote < nNotes; nNote++)
+                {
+                    if (bExplored || IsMapNoteExploredTo(nNote))
+                            m_lMapNotes[nNote].AddEventFade(0.0f, 1.0f, 1.0f, 0.0f, fDuration, GUI_EVENT_TYPE_REPLACE);
+                }
+            }
+            m_btnLegend.m_cEventScheduler.AddEventFade(0.3f, 1.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_btnLegend.SetHilightOnOver(TRUE);
+            m_btnLegend.SetMouseClicks(TRUE);
+            m_btnBack.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnToggle);
+            m_btnBack.SetMoveToControl(GUI_NAVIGATE_RIGHT, &m_btnLegend);
+            m_btnToggle.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnLegend);
+            m_btnToggle.SetMoveToControl(GUI_NAVIGATE_RIGHT, &m_btnBack);
+            m_btnLegend.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnBack);
+            m_btnLegend.SetMoveToControl(GUI_NAVIGATE_RIGHT, &m_btnToggle);
+            for (int nLabel = 0; nLabel < m_lMapNotes.num; nLabel++)
+            {
+                m_lMapNotes[nLabel].AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetDefaultButton);
+                m_lMapNotes[nLabel].AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetDefaultButton);
+                m_lMapNotes[nLabel].AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetNextArea);
+                m_lMapNotes[nLabel].AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetPrevArea);
+                m_lMapNotes[nLabel].AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelWorldMap::OnEnter);
+            }
+        }
+        else
+        {
+            m_lblTextNA.SetEnabledFlag(FALSE);
+            m_lblAreaMap.m_cEventScheduler.AddEventMove(s_cMapCoords, m_lAreas[nArea]->m_cMapExtent, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_lblAreaMap.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_lblTitleArea.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_lblPlayerArea.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            for (int nNote = 0; nNote < nNotes; nNote++)
+                m_lMapNotes[nNote].m_cEventScheduler.AddEventFade(1.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+        }
+    }
 }
 
 // PC 0x0058C4E0
@@ -1482,6 +1526,70 @@ void CPanelWorldMap::DisplayWorldMap(BOOL bShow, BOOL bAnimate)
     }
 }
 
+// PC 0x0058E950
+void CPanelWorldMap::OnSwapViewButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        switch (m_nViewMode)
+        {
+        case WORLDMAP_VIEW_WORLD:
+            DisplayAreaMap(TRUE, TRUE, m_nPlayerArea);
+            DisplayWorldMap(FALSE, TRUE);
+            m_nViewMode = WORLDMAP_VIEW_AREA;
+            m_btnToggle.m_cText.m_cParams.SetStrRef(130053);
+            m_pManager->AsWarriorsManager()->SetHelpBarText(130043);
+            break;
+        case WORLDMAP_VIEW_AREA:
+            DisplayAreaMap(FALSE, TRUE, m_nPlayerArea);
+            DisplayWorldMap(TRUE, TRUE);
+            m_nViewMode = WORLDMAP_VIEW_WORLD;
+            m_btnToggle.m_cText.m_cParams.SetStrRef(130054);
+            m_pManager->AsWarriorsManager()->SetHelpBarText(130042);
+            break;
+        }
+    }
+}
+
+// PC 0x0058BDD0
+void CPanelWorldMap::SetActiveControl(CGuiControl* pControl, BOOL bPlaySound)
+{
+    if (pControl == &m_btnBack || pControl == &m_btnToggle || pControl == &m_btnLegend)
+    {
+        m_lblMapImage.AsLabel()->SetEdgeImage("UI_EX_BORDER2");
+        m_lblMapImage.AsLabel()->SetCornerImage("UI_EX_BORDER1");
+        m_lblAreaMap.AsLabel()->SetEdgeImage("UI_EX_BORDER2");
+        m_lblAreaMap.AsLabel()->SetCornerImage("UI_EX_BORDER1");
+    }
+    else
+    {
+        m_lblMapImage.AsLabel()->SetEdgeImage("MAINSELECT");
+        m_lblMapImage.AsLabel()->SetCornerImage("MAINSELECT");
+        m_lblAreaMap.AsLabel()->SetEdgeImage("MAINSELECT");
+        m_lblAreaMap.AsLabel()->SetCornerImage("MAINSELECT");
+    }
+    CGuiPanel::SetActiveControl(pControl, bPlaySound);
+}
+
+// PC 0x0058BF60
+void CPanelWorldMap::OnLegend(CGuiControl* pControl, long nParam)
+{
+    if (!(m_btnLegend.m_cBorder.m_cParams.m_fHilightAlpha < 1.0f) &&
+        (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) &&
+        m_nViewMode == WORLDMAP_VIEW_AREA)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MAP_LEGEND, 0);
+    }
+}
+
+// PC 0x0058BFB0
+void CPanelWorldMap::OnEnterArea(CGuiControl* pControl, long nParam)
+{
+    CGuiButton* pButton = pControl->AsButton();
+    if (pButton)
+        m_nCurrentArea = pButton->GetUserData();
+}
+
 // PC 0x0058C660
 void CPanelWorldMap::FadeWorldMapAreas(BOOL bShow, float fDelay)
 {
@@ -1502,6 +1610,23 @@ void CPanelWorldMap::FadeWorldMapAreas(BOOL bShow, float fDelay)
     {
         m_lAreas[nArea]->m_cButton.m_cEventScheduler.AddEventFade(fFrom, fTo, 0.1f, fDelay, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
+}
+
+// PC 0x0058BFD0
+void CPanelWorldMap::MovePlayerIcon(int nX, int nY, BOOL bAbsolute)
+{
+    m_bUpdateSelection = TRUE;
+    m_nPlayerX = nX + (bAbsolute == FALSE) * m_nPlayerX;
+    m_nPlayerY = nY + (bAbsolute == FALSE) * m_nPlayerY;
+    if (m_bMoveCursor)
+    {
+        SetCursorPos((int)(g_nScreenWidth * m_nPlayerX / 640.0f), (int)(g_nScreenHeight * m_nPlayerY / 480.0f));
+    }
+    m_bMoveCursor = FALSE;
+    CGuiExtent cExtent = m_lblPlayer.m_cExtent;
+    cExtent.m_nLeft = m_nPlayerX;
+    cExtent.m_nTop = m_nPlayerY;
+    m_lblPlayer.SetExtent(cExtent);
 }
 
 // PC 0x0058C700
@@ -1668,164 +1793,6 @@ void CPanelWorldMap::SetCurrentMapNote(int nMapNote)
     }
 }
 
-// PC 0x0058DCD0
-void CPanelWorldMap::DrawBeforeAllControls(float fElapsed)
-{
-    m_lblPlayer.SetEnabledFlag(FALSE);
-    int nNotes = m_lMapNotes.num;
-    m_lMapNoteDrawn.SetSize(nNotes);
-    for (int nNote = 0; nNote < nNotes; nNote++)
-    {
-        m_lMapNoteDrawn[nNote] = m_lMapNotes[nNote].GetEnabled();
-        m_lMapNotes[nNote].SetEnabledFlag(FALSE);
-    }
-    m_bDrawText = m_lblText.GetEnabled();
-    m_lblText.SetEnabledFlag(FALSE);
-}
-
-// PC 0x0058DDD0
-void CPanelWorldMap::DrawAfterAllControls(float fElapsed)
-{
-    DrawFogOfWar();
-    int nNotes = m_lMapNotes.num;
-    for (int nNote = 0; nNote < nNotes; nNote++)
-    {
-        if (m_lMapNoteDrawn[nNote])
-        {
-            m_lMapNotes[nNote].SetEnabledFlag(TRUE);
-            m_lMapNotes[nNote].Draw(fElapsed);
-        }
-    }
-    m_lblPlayerArea.Draw(fElapsed);
-    if (m_bDrawText)
-    {
-        m_lblText.SetEnabledFlag(TRUE);
-        m_lblText.Draw(fElapsed);
-    }
-}
-
-// PC 0x0058EF90
-void CPanelWorldMap::OnA(CGuiControl* pControl, long nParam)
-{
-    if (m_nViewMode != WORLDMAP_VIEW_AREA && (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo))
-    {
-        CArea* pArea = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetArea();
-        if (m_lAreas[m_nCurrentArea]->m_sTag == pArea->GetTag())
-        {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-            CPanelConfirmation* pConfirmation = m_pManager->AsWarriorsManager()->GetConfirmation();
-            pConfirmation->SetTextLabel(123921);
-            pConfirmation->HideCancelButton(TRUE);
-        }
-        else
-        {
-            DisplayConfirmationGui(pControl, nParam);
-        }
-    }
-}
-
-// PC 0x0058DEE0
-void CPanelWorldMap::DisplayConfirmationGui(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (!m_bTravelFromRing)
-        {
-            DisplayErrorMessage(0);
-            return;
-        }
-        int nState = g_pAppBase->GetCampaign()->GetAreaStateByTag(m_lAreas[m_nCurrentArea]->m_sTag);
-        if (nState == 1 || nState == 0)
-        {
-            CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_CONFIRM_TRAVEL, TRUE, 0);
-            CExoString sName = g_pAppBase->GetTlkTable()->GetSimpleString(m_lAreas[m_nCurrentArea]->m_nNameStrRef, TRUE, 0);
-            CExoString sText;
-            sText.Format(sFormat.CStr(), sName.CStr());
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-            CPanelConfirmation* pConfirmation = m_pManager->AsWarriorsManager()->GetConfirmation();
-            pConfirmation->SetTextLabel(sText);
-            pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelWorldMap::TravelToArea);
-            pConfirmation->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelWorldMap::TravelToArea);
-        }
-        else
-        {
-            DisplayErrorMessage(0);
-        }
-    }
-}
-
-// PC 0x0058E0E0
-void CPanelWorldMap::DisplayAreaMap(BOOL bShow, BOOL bAnimate, int nArea)
-{
-    if (nArea >= 0 && nArea < m_lAreas.num)
-    {
-        float fDuration = 0.25f;
-        if (!bAnimate)
-            fDuration = 0.0f;
-        CGuiExtent cExtent = m_lAreas[nArea]->m_cButton.m_cExtent;
-        int nNotes = m_lMapNotes.num;
-        if (bShow)
-        {
-            m_lblAreaMap.m_cBorder.SetFillImage(m_lAreas[nArea]->m_cAreaMap);
-            if (m_lAreas[nArea]->m_bFlipped)
-                m_lblAreaMap.m_cBorder.m_cParams.m_fRotation = 180.0f;
-            m_lblAreaMap.m_cBorder.m_bShrinkFill = TRUE;
-            m_lblTextNA.SetEnabledFlag(!m_lAreas[nArea]->m_cAreaMap.IsValid());
-            m_lblTitleArea.m_cText.m_cParams.SetStrRef(m_lAreas[nArea]->m_nNameStrRef);
-            m_lblAreaMap.m_cEventScheduler.AddEventMove(m_lblAreaMap.m_cExtent, cExtent, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_lblAreaMap.m_cEventScheduler.AddEventMove(cExtent, m_cAreaMapExtent, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_lblAreaMap.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_lblTitleArea.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
-
-            CExoString sActiveArea;
-            CExoString sTag;
-            sActiveArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetTag();
-            m_pWorldMapTable->GetCExoStringEntry(nArea + 1, "Tag", &sTag);
-            m_nAreaMapShown = sTag.CompareNoCase(sActiveArea) ? 1 : 2;
-            if (m_nPlayerArea == nArea)
-                PlacePlayerInArea();
-            m_bUpdateSelection = TRUE;
-            m_lblPlayerArea.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 1.0f, 0.0f, fDuration, GUI_EVENT_TYPE_REPLACE);
-            BOOL bExplored = !m_lAreas[m_nPlayerArea]->IsExplored();
-            if (!m_lblTextNA.GetEnabled())
-            {
-                for (int nNote = 0; nNote < nNotes; nNote++)
-                {
-                    if (bExplored || IsMapNoteExploredTo(nNote))
-                            m_lMapNotes[nNote].AddEventFade(0.0f, 1.0f, 1.0f, 0.0f, fDuration, GUI_EVENT_TYPE_REPLACE);
-                }
-            }
-            m_btnLegend.m_cEventScheduler.AddEventFade(0.3f, 1.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_btnLegend.SetHilightOnOver(TRUE);
-            m_btnLegend.SetMouseClicks(TRUE);
-            m_btnBack.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnToggle);
-            m_btnBack.SetMoveToControl(GUI_NAVIGATE_RIGHT, &m_btnLegend);
-            m_btnToggle.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnLegend);
-            m_btnToggle.SetMoveToControl(GUI_NAVIGATE_RIGHT, &m_btnBack);
-            m_btnLegend.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnBack);
-            m_btnLegend.SetMoveToControl(GUI_NAVIGATE_RIGHT, &m_btnToggle);
-            for (int nLabel = 0; nLabel < m_lMapNotes.num; nLabel++)
-            {
-                m_lMapNotes[nLabel].AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetDefaultButton);
-                m_lMapNotes[nLabel].AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetDefaultButton);
-                m_lMapNotes[nLabel].AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetNextArea);
-                m_lMapNotes[nLabel].AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetPrevArea);
-                m_lMapNotes[nLabel].AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelWorldMap::OnEnter);
-            }
-        }
-        else
-        {
-            m_lblTextNA.SetEnabledFlag(FALSE);
-            m_lblAreaMap.m_cEventScheduler.AddEventMove(s_cMapCoords, m_lAreas[nArea]->m_cMapExtent, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_lblAreaMap.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_lblTitleArea.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_lblPlayerArea.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            for (int nNote = 0; nNote < nNotes; nNote++)
-                m_lMapNotes[nNote].m_cEventScheduler.AddEventFade(1.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-        }
-    }
-}
-
 // PC 0x0058EA20
 void CPanelWorldMap::SetToArea(CExoString sArea)
 {
@@ -1838,6 +1805,54 @@ void CPanelWorldMap::SetToArea(CExoString sArea)
                 SetCurrentArea(nArea);
         }
     }
+}
+
+// PC 0x0058C0F0
+void CPanelWorldMap::OnPlayerMovementX(CGuiControl* pControl, long nParam)
+{
+    static float fMoveInPixels = g_fWorldMapMovePerFrame;
+    static float fMoveThisCycle = 0.0f;
+    static int nSpeedUpCount = 0;
+
+    fMoveThisCycle += fMoveInPixels;
+    if (fMoveThisCycle >= 1.0f)
+    {
+        switch (nParam)
+        {
+        case 1:
+        case 3:
+            m_bMoveCursor = TRUE;
+            MovePlayerIcon(2 * (int)fMoveThisCycle, 0, FALSE);
+            nSpeedUpCount++;
+            break;
+        case -3:
+        case -1:
+            m_bMoveCursor = TRUE;
+            MovePlayerIcon(-2 * (int)fMoveThisCycle, 0, FALSE);
+            nSpeedUpCount++;
+            break;
+        case -2:
+        case 2:
+            nSpeedUpCount = 0;
+            fMoveInPixels = g_fWorldMapMovePerFrame;
+            m_bMoveCursor = FALSE;
+            break;
+        }
+        fMoveThisCycle = 0.0f;
+    }
+    if (nSpeedUpCount >= g_fWorldMapSpeedUpCount)
+    {
+        nSpeedUpCount = 0;
+        if (fMoveInPixels < g_fWorldMapSpeedUpMax)
+            fMoveInPixels += g_fWorldMapSpeedUpAmount;
+    }
+}
+
+// The folded twin of CPanelConfirmation's close handler (PC 0x005562F0)
+void CPanelWorldMap::OnErrorMessageConfirmation(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
 }
 
 // PC 0x0058CE70
@@ -1877,21 +1892,6 @@ void CPanelWorldMap::TravelToArea(CGuiControl* pControl, long nParam)
     pVirtualMachine->RunScript(&sScript, g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetId(), TRUE);
 }
 
-// The folded twin of CPanelConfirmation's close handler (PC 0x005562F0)
-void CPanelWorldMap::OnErrorMessageConfirmation(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -2421,13 +2421,6 @@ void CPanelWorldMap::PlacePlayerInArea()
     m_lblPlayerArea.m_cBorder.m_cParams.m_fRotation = fYaw;
 }
 
-// PC 0x0058EAE0
-void CPanelWorldMap::ShowWorldMap()
-{
-    OnSwapViewButton(NULL, 1);
-    m_bTravelFromRing = TRUE;
-}
-
 // PC 0x0058D470
 void CPanelWorldMap::GetAreaCoords(int nArea, int* pX, int* pY)
 {
@@ -2438,6 +2431,47 @@ void CPanelWorldMap::GetAreaCoords(int nArea, int* pX, int* pY)
             *pX = cExtent.m_nLeft + (cExtent.m_nWidth >> 1);
         if (pY)
             *pY = cExtent.m_nTop + (cExtent.m_nHeight >> 1);
+    }
+}
+
+// PC 0x0058C260
+void CPanelWorldMap::OnPlayerMovementY(CGuiControl* pControl, long nParam)
+{
+    static float fMoveInPixels = g_fWorldMapMovePerFrame;
+    static float fMoveThisCycle = 0.0f;
+    static int nSpeedUpCount = 0;
+
+    fMoveThisCycle += fMoveInPixels;
+    if (fMoveThisCycle >= 1.0f)
+    {
+        switch (nParam)
+        {
+        case 1:
+        case 3:
+            m_bMoveCursor = TRUE;
+            MovePlayerIcon(0, -2 * (int)fMoveThisCycle, FALSE);
+            nSpeedUpCount++;
+            break;
+        case -3:
+        case -1:
+            m_bMoveCursor = TRUE;
+            MovePlayerIcon(0, 2 * (int)fMoveThisCycle, FALSE);
+            nSpeedUpCount++;
+            break;
+        case -2:
+        case 2:
+            nSpeedUpCount = 0;
+            fMoveInPixels = g_fWorldMapMovePerFrame;
+            m_bMoveCursor = FALSE;
+            break;
+        }
+        fMoveThisCycle = 0.0f;
+    }
+    if (nSpeedUpCount >= g_fWorldMapSpeedUpCount)
+    {
+        nSpeedUpCount = 0;
+        if (fMoveInPixels < g_fWorldMapSpeedUpMax)
+            fMoveInPixels += g_fWorldMapSpeedUpAmount;
     }
 }
 
@@ -2472,4 +2506,11 @@ CGuiExtent CPanelWorldMap::GetMaxScreenSize(int nArea)
     cExtent.m_nLeft = s_cMapCoords.m_nLeft + (s_cMapCoords.m_nWidth >> 1) - (cExtent.m_nWidth >> 1);
     cExtent.m_nTop = s_cMapCoords.m_nTop + (s_cMapCoords.m_nHeight >> 1) - (cExtent.m_nHeight >> 1);
     return cExtent;
+}
+
+// PC 0x0058EAE0
+void CPanelWorldMap::ShowWorldMap()
+{
+    OnSwapViewButton(NULL, 1);
+    m_bTravelFromRing = TRUE;
 }

@@ -6,22 +6,14 @@
 
 #include "ctransformationlist.h"
 
-// PC 0x00470E10
-void CTemporaryStyle::GetInfo(int& nStyle, unsigned __int64& nEffectId, int& nAppearance, int& nLevel)
+// PC 0x00470F20
+void CTransformationList::AddTransformation(CTemporaryStyle* pStyle, BOOL bKeepStyle)
 {
-    nStyle = m_nStyle;
-    nEffectId = m_nEffectId;
-    nAppearance = -1;
-    nLevel = -1;
-}
-
-// PC 0x00470E40
-void CTransformation::GetInfo(int& nStyle, unsigned __int64& nEffectId, int& nAppearance, int& nLevel)
-{
-    nStyle = m_nStyle;
-    nEffectId = m_nEffectId;
-    nAppearance = m_nPreviousAppearance;
-    nLevel = m_nPreviousLevel;
+    if (bKeepStyle && m_lTransformations.num > 0)
+    {
+        pStyle->m_nStyle = GetCurrentTransformation()->m_nStyle;
+    }
+    m_lTransformations.Add(pStyle);
 }
 
 // PC 0x00470E70
@@ -54,12 +46,20 @@ void CTransformationList::ClearAllTransformations(BOOL bKeepFirst)
     }
 }
 
-// PC 0x00470F20
-void CTransformationList::AddTransformation(CTemporaryStyle* pStyle, BOOL bKeepStyle)
+// PC 0x00470E10
+void CTemporaryStyle::GetInfo(int& nStyle, unsigned __int64& nEffectId, int& nAppearance, int& nLevel)
 {
-    if (bKeepStyle && m_lTransformations.num > 0)
-    {
-        pStyle->m_nStyle = GetCurrentTransformation()->m_nStyle;
-    }
-    m_lTransformations.Add(pStyle);
+    nStyle = m_nStyle;
+    nEffectId = m_nEffectId;
+    nAppearance = -1;
+    nLevel = -1;
+}
+
+// PC 0x00470E40
+void CTransformation::GetInfo(int& nStyle, unsigned __int64& nEffectId, int& nAppearance, int& nLevel)
+{
+    nStyle = m_nStyle;
+    nEffectId = m_nEffectId;
+    nAppearance = m_nPreviousAppearance;
+    nLevel = m_nPreviousLevel;
 }

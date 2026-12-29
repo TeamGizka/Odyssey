@@ -675,107 +675,27 @@ extern int Preorder;
 //
 //
 
-// PC 0x0053C380
-void CPanelCharacterSelect::OnBackButton(CGuiControl* pControl, long nParam)
+// PC 0x0053D2E0
+CPanelCharacterSelect::~CPanelCharacterSelect()
 {
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    for (int nPlayer = 0; nPlayer < m_lPlayers.GetSize(); nPlayer++)
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
-        CPanelHelpBar* pHelpBar = m_pManager->AsWarriorsManager()->GetHelpBar();
-        pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CHARACTER_SELECT);
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU, 0);
-        g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU)->SetVisible(TRUE);
-        ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ReloadRoomParameters();
-        if (E3 != BUILDTYPE_NORMAL)
-        {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_E3_START, 0);
-            ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowTitleControls(FALSE);
-        }
-        else
-        {
-            ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowMenu(TRUE, 0.0f);
-        }
+        delete m_lPlayers[nPlayer];
+    }
+    m_lPlayers.SetSize(0);
+    g_pAppBase->m_bInMainMenu = TRUE;
+    if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
+    {
+        m_pManager->AsWarriorsManager()->GetModelView()->RemoveParentPanel(this);
+        m_pManager->AsWarriorsManager()->DeletePanel(PANEL_MODEL_VIEW);
     }
 }
 
-// PC 0x0053C4A0
-void CPanelCharacterSelect::OnMouseWheel(CGuiControl* pControl, long nParam)
+// PC 0x0053C8A0
+void CPanelCharacterSelect::SetExtent(const CGuiExtent& cExtent)
 {
-    if (((CGuiMouseInfo*)nParam)->m_nWheel > 0)
-    {
-        m_lbDescription.HandleInputEvent(GUIEVENT_UP, 1);
-    }
-    else
-    {
-        m_lbDescription.HandleInputEvent(GUIEVENT_DOWN, -1);
-    }
-}
-
-// PC 0x0053C4E0
-void CPanelCharacterSelect::OnMaster(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (g_pAppBase->m_bJadeMasterSaveExists)
-        {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_MASTER, 0);
-        }
-        else
-        {
-            m_pManager->PlayGuiSound(GUI_SOUND_B_BUTTON);
-        }
-    }
-}
-
-// PC 0x0053C520
-void CPanelCharacterSelect::OnEnter(CGuiControl* pControl, long nParam)
-{
-    if (pControl == &m_btnName)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_CHARACTER);
-        m_lblArrowLeft.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, FALSE, TRUE);
-        m_lblArrowRight.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, FALSE, TRUE);
-    }
-    else if (pControl == &m_btnAccept)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_ACCEPT);
-    }
-    else if (pControl == &m_btnBack)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_MAIN_MENU);
-    }
-    else if (pControl == &m_btnTechnique)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_CUSTOMIZE);
-    }
-    else if (pControl == &m_btnHelp)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_HELP);
-    }
-    else if (pControl == &m_btnMaster)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_MASTER);
-    }
-}
-
-// PC 0x0053C610
-void CPanelCharacterSelect::OnExit(CGuiControl* pControl, long nParam)
-{
-    if (pControl == &m_btnName)
-    {
-        m_lblArrowLeft.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, FALSE, FALSE);
-        m_lblArrowLeft.m_cBorder.m_cParams.SetAlpha(1.0f);
-        m_lblArrowRight.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, FALSE, FALSE);
-        m_lblArrowRight.m_cBorder.m_cParams.SetAlpha(1.0f);
-    }
-}
-
-// PC 0x0053C660
-void CPanelCharacterSelect::OnPageUp(CGuiControl* pControl, long nParam)
-{
-    m_bPassInputToControl = FALSE;
-    m_lbDescription.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
+    CGuiPanel::SetExtent(cExtent);
+    PlaceModelView();
 }
 
 // PC 0x0053E560
@@ -883,6 +803,122 @@ CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
     ClearCustomData();
 }
 
+// PC 0x0053D950
+void CPanelCharacterSelect::Draw(float fElapsed)
+{
+    if (m_pModel != NULL && m_pModel->GetNumberAnimations() <= 1)
+    {
+        m_pModel->PlayAnimation(GetRandomAnimation().CStr(), 1.0f, 'a', 0.0f, 0.5f, NULL);
+    }
+    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_CHARACTER_MODEL_SELECT) == NULL && m_pManager->AsWarriorsManager()->GetPanel(PANEL_CHAR_SUMMARY) == NULL)
+    {
+        CGuiPanel::Draw(fElapsed);
+    }
+}
+
+// PC 0x0053C380
+void CPanelCharacterSelect::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
+        CPanelHelpBar* pHelpBar = m_pManager->AsWarriorsManager()->GetHelpBar();
+        pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CHARACTER_SELECT);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU, 0);
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU)->SetVisible(TRUE);
+        ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ReloadRoomParameters();
+        if (E3 != BUILDTYPE_NORMAL)
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_E3_START, 0);
+            ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowTitleControls(FALSE);
+        }
+        else
+        {
+            ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowMenu(TRUE, 0.0f);
+        }
+    }
+}
+
+// PC 0x0053C4A0
+void CPanelCharacterSelect::OnMouseWheel(CGuiControl* pControl, long nParam)
+{
+    if (((CGuiMouseInfo*)nParam)->m_nWheel > 0)
+    {
+        m_lbDescription.HandleInputEvent(GUIEVENT_UP, 1);
+    }
+    else
+    {
+        m_lbDescription.HandleInputEvent(GUIEVENT_DOWN, -1);
+    }
+}
+
+// PC 0x0053C4E0
+void CPanelCharacterSelect::OnMaster(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (g_pAppBase->m_bJadeMasterSaveExists)
+        {
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_MASTER, 0);
+        }
+        else
+        {
+            m_pManager->PlayGuiSound(GUI_SOUND_B_BUTTON);
+        }
+    }
+}
+
+// PC 0x0053C520
+void CPanelCharacterSelect::OnEnter(CGuiControl* pControl, long nParam)
+{
+    if (pControl == &m_btnName)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_CHARACTER);
+        m_lblArrowLeft.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, FALSE, TRUE);
+        m_lblArrowRight.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, FALSE, TRUE);
+    }
+    else if (pControl == &m_btnAccept)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_ACCEPT);
+    }
+    else if (pControl == &m_btnBack)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_MAIN_MENU);
+    }
+    else if (pControl == &m_btnTechnique)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_CUSTOMIZE);
+    }
+    else if (pControl == &m_btnHelp)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_HELP);
+    }
+    else if (pControl == &m_btnMaster)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_MASTER);
+    }
+}
+
+// PC 0x0053C610
+void CPanelCharacterSelect::OnExit(CGuiControl* pControl, long nParam)
+{
+    if (pControl == &m_btnName)
+    {
+        m_lblArrowLeft.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, FALSE, FALSE);
+        m_lblArrowLeft.m_cBorder.m_cParams.SetAlpha(1.0f);
+        m_lblArrowRight.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, FALSE, FALSE);
+        m_lblArrowRight.m_cBorder.m_cParams.SetAlpha(1.0f);
+    }
+}
+
+// PC 0x0053C660
+void CPanelCharacterSelect::OnPageUp(CGuiControl* pControl, long nParam)
+{
+    m_bPassInputToControl = FALSE;
+    m_lbDescription.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
+}
+
 // PC 0x0053C680
 void CPanelCharacterSelect::OnPageDown(CGuiControl* pControl, long nParam)
 {
@@ -896,115 +932,6 @@ void CPanelCharacterSelect::OnRStickUp(CGuiControl* pControl, long nParam)
     if (nParam == 1 || nParam == 3)
     {
         m_lbDescription.HandleInputEvent(GUIEVENT_UP, 1);
-    }
-}
-
-// PC 0x0053C6D0
-void CPanelCharacterSelect::OnRStickDown(CGuiControl* pControl, long nParam)
-{
-    if (nParam == -1 || nParam == -3)
-    {
-        m_lbDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
-    }
-}
-
-// PC 0x0053C760
-void CPanelCharacterSelect::OnKeyboardCancel(const CExoString& sText)
-{
-    if (m_pCustomData != NULL)
-    {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STYLE, 0);
-        m_pManager->AsWarriorsManager()->GetCustomStyle()->SetCustomData(m_pCustomData);
-    }
-}
-
-// PC 0x0053C8A0
-void CPanelCharacterSelect::SetExtent(const CGuiExtent& cExtent)
-{
-    CGuiPanel::SetExtent(cExtent);
-    PlaceModelView();
-}
-
-// PC 0x0053C7B0
-void CPanelCharacterSelect::ClearCustomData()
-{
-    delete m_pCustomData;
-    m_pCustomData = NULL;
-}
-
-// PC 0x0053E470
-void CPanelCharacterSelect::OnRight(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
-        UpdateStats(1);
-    }
-}
-
-// PC 0x0053E4A0
-void CPanelCharacterSelect::OnLeftTrigger(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
-        UpdateStats(-1);
-    }
-}
-
-// PC 0x0053C8C0
-void CPanelCharacterSelect::OnKeyboardOK(const CExoString& sText)
-{
-    g_pAppBase->GetGuiManager()->DeleteKeyBoard();
-    m_sName = sText;
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHAR_SUMMARY, 0);
-    CPanelCharSummary* pSummary = (CPanelCharSummary*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CHAR_SUMMARY);
-    if (pSummary != NULL)
-    {
-        pSummary->SetName(m_sName);
-        int nBody = m_pCustomData != NULL ? m_pCustomData->m_nBody : m_lPlayers[m_nCurrentPlayer]->m_nBody;
-        int nMind = m_pCustomData != NULL ? m_pCustomData->m_nMind : m_lPlayers[m_nCurrentPlayer]->m_nMind;
-        int nSpirit = m_pCustomData != NULL ? m_pCustomData->m_nSpirit : m_lPlayers[m_nCurrentPlayer]->m_nSpirit;
-        int nStyle1 = m_pCustomData != NULL ? m_pCustomData->m_nStyle2 : m_lPlayers[m_nCurrentPlayer]->m_nStyle1;
-        int nStyle2 = m_pCustomData != NULL ? m_pCustomData->m_nStyle1 : m_lPlayers[m_nCurrentPlayer]->m_nStyle2;
-        pSummary->m_nAppearance = m_lPlayers[m_nCurrentPlayer]->m_nAppearance;
-        pSummary->m_nGender = m_lPlayers[m_nCurrentPlayer]->m_nGender;
-        pSummary->SetBody(nBody);
-        pSummary->SetMind(nMind);
-        pSummary->SetSpirit(nSpirit);
-        pSummary->SetStartingStyle(nStyle1, nStyle2);
-        pSummary->SetType(m_lblType.m_cText.m_cParams.m_nStrRef);
-        pSummary->m_bCustomCharacter = m_pCustomData != NULL;
-        pSummary->Run();
-    }
-}
-
-// PC 0x0053D2E0
-CPanelCharacterSelect::~CPanelCharacterSelect()
-{
-    for (int nPlayer = 0; nPlayer < m_lPlayers.GetSize(); nPlayer++)
-    {
-        delete m_lPlayers[nPlayer];
-    }
-    m_lPlayers.SetSize(0);
-    g_pAppBase->m_bInMainMenu = TRUE;
-    if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
-    {
-        m_pManager->AsWarriorsManager()->GetModelView()->RemoveParentPanel(this);
-        m_pManager->AsWarriorsManager()->DeletePanel(PANEL_MODEL_VIEW);
-    }
-}
-
-// PC 0x0053D950
-void CPanelCharacterSelect::Draw(float fElapsed)
-{
-    if (m_pModel != NULL && m_pModel->GetNumberAnimations() <= 1)
-    {
-        m_pModel->PlayAnimation(GetRandomAnimation().CStr(), 1.0f, 'a', 0.0f, 0.5f, NULL);
-    }
-    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_CHARACTER_MODEL_SELECT) == NULL && m_pManager->AsWarriorsManager()->GetPanel(PANEL_CHAR_SUMMARY) == NULL)
-    {
-        CGuiPanel::Draw(fElapsed);
     }
 }
 
@@ -1056,6 +983,78 @@ void CPanelCharacterSelect::OnCustomizeButton(CGuiControl* pControl, long nParam
     }
 }
 
+// PC 0x0053DC20
+void CPanelCharacterSelect::OnHelp(CGuiControl* pControl, long nParam)
+{
+    SetDescription(PLAYER_HELP);
+}
+
+// PC 0x0053C6D0
+void CPanelCharacterSelect::OnRStickDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1 || nParam == -3)
+    {
+        m_lbDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+    }
+}
+
+// PC 0x0053E440
+void CPanelCharacterSelect::OnLeft(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1)
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
+        UpdateStats(-1);
+    }
+}
+
+// PC 0x0053C8C0
+void CPanelCharacterSelect::OnKeyboardOK(const CExoString& sText)
+{
+    g_pAppBase->GetGuiManager()->DeleteKeyBoard();
+    m_sName = sText;
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHAR_SUMMARY, 0);
+    CPanelCharSummary* pSummary = (CPanelCharSummary*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CHAR_SUMMARY);
+    if (pSummary != NULL)
+    {
+        pSummary->SetName(m_sName);
+        int nBody = m_pCustomData != NULL ? m_pCustomData->m_nBody : m_lPlayers[m_nCurrentPlayer]->m_nBody;
+        int nMind = m_pCustomData != NULL ? m_pCustomData->m_nMind : m_lPlayers[m_nCurrentPlayer]->m_nMind;
+        int nSpirit = m_pCustomData != NULL ? m_pCustomData->m_nSpirit : m_lPlayers[m_nCurrentPlayer]->m_nSpirit;
+        int nStyle1 = m_pCustomData != NULL ? m_pCustomData->m_nStyle2 : m_lPlayers[m_nCurrentPlayer]->m_nStyle1;
+        int nStyle2 = m_pCustomData != NULL ? m_pCustomData->m_nStyle1 : m_lPlayers[m_nCurrentPlayer]->m_nStyle2;
+        pSummary->m_nAppearance = m_lPlayers[m_nCurrentPlayer]->m_nAppearance;
+        pSummary->m_nGender = m_lPlayers[m_nCurrentPlayer]->m_nGender;
+        pSummary->SetBody(nBody);
+        pSummary->SetMind(nMind);
+        pSummary->SetSpirit(nSpirit);
+        pSummary->SetStartingStyle(nStyle1, nStyle2);
+        pSummary->SetType(m_lblType.m_cText.m_cParams.m_nStrRef);
+        pSummary->m_bCustomCharacter = m_pCustomData != NULL;
+        pSummary->Run();
+    }
+}
+
+// PC 0x0053E470
+void CPanelCharacterSelect::OnRight(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1)
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
+        UpdateStats(1);
+    }
+}
+
+// PC 0x0053E4A0
+void CPanelCharacterSelect::OnLeftTrigger(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1)
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
+        UpdateStats(-1);
+    }
+}
+
 // PC 0x0053E4D0
 void CPanelCharacterSelect::OnNameClick(CGuiControl* pControl, long nParam)
 {
@@ -1073,12 +1072,6 @@ void CPanelCharacterSelect::OnNameClick(CGuiControl* pControl, long nParam)
         g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
         UpdateStats(1);
     }
-}
-
-// PC 0x0053DC20
-void CPanelCharacterSelect::OnHelp(CGuiControl* pControl, long nParam)
-{
-    SetDescription(PLAYER_HELP);
 }
 
 // PC 0x0053E3C0
@@ -1099,16 +1092,6 @@ void CPanelCharacterSelect::UpdateStats(int nDirection)
         }
     }
     SetToPlayer(nPlayer);
-}
-
-// PC 0x0053E440
-void CPanelCharacterSelect::OnLeft(CGuiControl* pControl, long nParam)
-{
-    if (nParam == -1)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
-        UpdateStats(-1);
-    }
 }
 
 // PC 0x0053DC30
@@ -1181,6 +1164,16 @@ void CPanelCharacterSelect::CreatePlayersFrom2DA()
     }
     p2DA->Unload2DArray();
     delete p2DA;
+}
+
+// PC 0x0053C760
+void CPanelCharacterSelect::OnKeyboardCancel(const CExoString& sText)
+{
+    if (m_pCustomData != NULL)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STYLE, 0);
+        m_pManager->AsWarriorsManager()->GetCustomStyle()->SetCustomData(m_pCustomData);
+    }
 }
 
 // PC 0x0053E030
@@ -1307,6 +1300,13 @@ void CPanelCharacterSelect::SetDescription(int nPlayer)
     {
         m_lbDescription.SetItemsOversized(FALSE);
     }
+}
+
+// PC 0x0053C7B0
+void CPanelCharacterSelect::ClearCustomData()
+{
+    delete m_pCustomData;
+    m_pCustomData = NULL;
 }
 
 // PC 0x0053D060

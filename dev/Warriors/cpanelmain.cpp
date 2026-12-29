@@ -383,13 +383,6 @@ CPanelConversationReply::CPanelConversationReply(CManagerWarriors* pManager)
     m_lbReplies.m_bMouseScrolling = TRUE;
 }
 
-// PC 0x0055C010
-CGuiObject* CPanelConversationReply::HitCheckMouse(int nX, int nY)
-{
-    CGuiPanel::HitCheckMouse(nX, nY);
-    return this;
-}
-
 // PC 0x0055E4C0
 void CPanelConversationReply::HandleInputEvent(int nEvent, long nParam)
 {
@@ -412,6 +405,13 @@ void CPanelConversationReply::HandleInputEvent(int nEvent, long nParam)
         CGuiManager::m_MouseInfo.ShowMouseCursor();
     }
     CGuiPanel::HandleInputEvent(nEvent, nParam);
+}
+
+// PC 0x0055C010
+CGuiObject* CPanelConversationReply::HitCheckMouse(int nX, int nY)
+{
+    CGuiPanel::HitCheckMouse(nX, nY);
+    return this;
 }
 
 // PC 0x00567700
@@ -472,24 +472,13 @@ void CPanelConversationReply::Draw(float fElapsed)
 void CPanelConversationReply::SetExtent(const CGuiExtent& cExtent)
 {
     CGuiPanel::SetExtent(cExtent);
-    CGuiPanel* pPanel = m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CUTSCENE_SKIP];
+    CGuiPanel* pPanel = m_pManager->AsWarriorsManager()->GetPanel(PANEL_CUTSCENE_SKIP);
     if (pPanel)
     {
         CGuiExtent cPanelExtent = pPanel->m_cExtent;
         cPanelExtent.m_nTop = m_cExtent.m_nTop - cPanelExtent.m_nHeight;
         pPanel->SetExtent(cPanelExtent);
     }
-}
-
-// PC 0x0055D9F0
-CGuiPanel* CManagerWarriors::GetPanel(ePanelTypes nPanel)
-{
-    CGuiPanel* pPanel = NULL;
-    if (nPanel != NUM_PANEL_TYPES)
-    {
-        pPanel = m_pPanels[nPanel];
-    }
-    return pPanel;
 }
 
 // PC 0x00560950
@@ -891,16 +880,6 @@ void CPanelPlayerDeath::OnLoadMR(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00560520
-void CManagerWarriors::SetHelpBarText(unsigned int nStrRef)
-{
-    CPanelHelpBar* pHelpBar = GetHelpBar();
-    if (pHelpBar)
-    {
-        pHelpBar->SetHelpText(nStrRef);
-    }
-}
-
 // PC 0x00560BC0
 void CPanelPlayerDeath::OnEnter(CGuiControl* pControl, long nParam)
 {
@@ -916,46 +895,6 @@ void CPanelPlayerDeath::OnEnter(CGuiControl* pControl, long nParam)
     {
         m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_QUIT);
     }
-}
-
-// PC 0x00560C70
-void CPanelCharacterRecord::OnX(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        ShowInventory();
-    }
-}
-
-// PC 0x00560CD0
-void CPanelCharacterRecord::OnEnter(CGuiControl* pControl, long nParam)
-{
-    if (pControl == &m_btnBack)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BACK);
-    }
-    else if (pControl == &m_btnConversation)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_CONVERSATIONS);
-    }
-    else if (pControl == &m_btnTechniques)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_TECHNIQUES);
-    }
-    else if (pControl == &m_btnStats)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_STATS);
-    }
-    else if (pControl == &m_btnLevelUp)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_LEVEL_UP);
-    }
-}
-
-// PC 0x00560DC0
-void CPanelCharacterRecord::OnExit(CGuiControl* pControl, long nParam)
-{
-    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_RECORD);
 }
 
 // PC 0x0055C8D0
@@ -1057,6 +996,76 @@ void CPanelCurrentSelectedObject::SetExtent(const CGuiExtent& cExtent)
     m_lblName.SetExtent(CGuiExtent(0, 0, cExtent.m_nWidth, cExtent.m_nHeight));
 }
 
+// PC 0x0055EC80
+void CPanelCurrentSelectedObject::Draw(float fElapsed)
+{
+    if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_FLOATING_TEXT] == NULL)
+    {
+        CGuiPanel::Draw(fElapsed);
+    }
+}
+
+// PC 0x00561C10
+void CPanelSaveInProgress::Draw(float fElapsed)
+{
+    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    CGuiPanel::Draw(fElapsed);
+    if (!m_bSaved && m_nFrames > 1)
+    {
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
+        AurGUIStopLayer();
+        pCampaign->Save(m_sSaveName, 0);
+        AurGUIStartLayer();
+        m_bSaved = true;
+    }
+    if (m_bSaved && m_nFrames > 15 && m_fTimeLeft < 0.0f)
+    {
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_SAVE_IN_PROGRESS);
+    }
+    m_nFrames++;
+    m_fTimeLeft -= fElapsed;
+}
+
+// PC 0x00560C70
+void CPanelCharacterRecord::OnX(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        ShowInventory();
+    }
+}
+
+// PC 0x00560CD0
+void CPanelCharacterRecord::OnEnter(CGuiControl* pControl, long nParam)
+{
+    if (pControl == &m_btnBack)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BACK);
+    }
+    else if (pControl == &m_btnConversation)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_CONVERSATIONS);
+    }
+    else if (pControl == &m_btnTechniques)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_TECHNIQUES);
+    }
+    else if (pControl == &m_btnStats)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_STATS);
+    }
+    else if (pControl == &m_btnLevelUp)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_LEVEL_UP);
+    }
+}
+
+// PC 0x00560DC0
+void CPanelCharacterRecord::OnExit(CGuiControl* pControl, long nParam)
+{
+    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_RECORD);
+}
+
 // PC 0x0055CD50
 CPanelSaveInProgress::CPanelSaveInProgress(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -1114,6 +1123,36 @@ void CPanelCharacterRecord::OnY(CGuiControl* pControl, long nParam)
     {
         m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONVERSATION_STATS, 0);
     }
+}
+
+// PC 0x00563100
+CPanelCharacterRecord::~CPanelCharacterRecord()
+{
+    if (m_pManager->AsWarriorsManager()->GetModelViewPanel())
+    {
+        m_pManager->AsWarriorsManager()->GetModelViewPanel()->RemoveParentPanel(this);
+        m_pManager->AsWarriorsManager()->DeletePanel(PANEL_MODEL_VIEW);
+    }
+}
+
+// PC 0x0055EEF0
+void CPanelCharacterRecord::Draw(float fElapsed)
+{
+    CGuiPanel::Draw(fElapsed);
+    if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_MODEL_VIEW] != NULL)
+    {
+        m_pManager->AsWarriorsManager()->m_pPanels[PANEL_MODEL_VIEW]->SetVisible(TRUE);
+        m_pManager->AsWarriorsManager()->m_pPanels[PANEL_MODEL_VIEW]->Draw(fElapsed);
+        m_pManager->AsWarriorsManager()->m_pPanels[PANEL_MODEL_VIEW]->SetVisible(FALSE);
+        m_btnLevelUp.Draw(fElapsed);
+    }
+}
+
+// PC 0x00560C50
+void CPanelCharacterRecord::SetExtent(const CGuiExtent& cExtent)
+{
+    CGuiPanel::SetExtent(cExtent);
+    PlaceModelView();
 }
 
 // PC 0x00560E30
@@ -1224,6 +1263,97 @@ void CPanelCharacterLevelUp::SetupMindDisplay()
     m_lblMindR.SetEnabledFlag(bCanAdd);
 }
 
+// PC 0x0055F7D0
+void CPanelCharacterLevelUp::AdjustCurrent(int nChange)
+{
+    if (m_pCurrentControl == &m_lblBodyDisplay)
+    {
+        m_nBodyAdded += nChange;
+        if (m_nBodyAdded < 0)
+        {
+            m_nBodyAdded = 0;
+        }
+        else
+        {
+            m_nPointsRemaining -= nChange;
+            SetupBodyDisplay();
+        }
+    }
+    if (m_pCurrentControl == &m_lblMindDisplay)
+    {
+        m_nMindAdded += nChange;
+        if (m_nMindAdded < 0)
+        {
+            m_nMindAdded = 0;
+        }
+        else
+        {
+            m_nPointsRemaining -= nChange;
+            SetupMindDisplay();
+        }
+    }
+    if (m_pCurrentControl == &m_lblSpiritDisplay)
+    {
+        m_nSpiritAdded += nChange;
+        if (m_nSpiritAdded < 0)
+        {
+            m_nSpiritAdded = 0;
+        }
+        else
+        {
+            m_nPointsRemaining -= nChange;
+            SetupSpiritDisplay();
+        }
+    }
+    m_lblPointsDisplay.m_cText.m_cParams.SetText(CExoString(m_nPointsRemaining));
+}
+
+// PC 0x0055F660
+void CPanelCharacterLevelUp::DoRecommended()
+{
+    m_nPointsRemaining += m_nBodyAdded + m_nMindAdded + m_nSpiritAdded;
+    int nBody = m_nBody;
+    int nMind = m_nMind;
+    int nSpirit = m_nSpirit;
+    m_nBodyAdded = 0;
+    m_nMindAdded = 0;
+    m_nSpiritAdded = 0;
+    while (m_nPointsRemaining > 0)
+    {
+        int nChange;
+        if (nBody <= nMind && nBody <= nSpirit)
+        {
+            nChange = min(nMind, nSpirit) - nBody;
+            nChange = max(1, nChange);
+            nChange = min(nChange, m_nPointsRemaining);
+            m_nBodyAdded += nChange;
+            nBody += nChange;
+        }
+        else if (nMind <= nBody && nMind <= nSpirit)
+        {
+            nChange = min(nBody, nSpirit) - nMind;
+            nChange = max(1, nChange);
+            nChange = min(nChange, m_nPointsRemaining);
+            m_nMindAdded += nChange;
+            nMind += nChange;
+        }
+        else
+        {
+            nChange = nSpirit - nMind;
+            nChange = max(1, nChange);
+            nChange = min(nChange, m_nPointsRemaining);
+            m_nSpiritAdded += nChange;
+            nSpirit += nChange;
+        }
+        m_nPointsRemaining -= nChange;
+    }
+    SetupBodyDisplay();
+    SetupMindDisplay();
+    SetupSpiritDisplay();
+    m_lblPointsDisplay.m_cText.m_cParams.SetText(CExoString(m_nPointsRemaining));
+    m_btnDone.m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
+}
+
 // PC 0x0055D270
 void CPanelCharacterLevelUp::SetupSpiritDisplay()
 {
@@ -1256,63 +1386,6 @@ void CPanelCharacterLevelUp::SetupSpiritDisplay()
     }
     m_lblSpiritL.SetEnabledFlag(bCanRemove);
     m_lblSpiritR.SetEnabledFlag(bCanAdd);
-}
-
-// PC 0x0055D3D0
-void CPanelCharacterLevelUp::ApplyAdvancement()
-{
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (pPlayer)
-    {
-        pPlayer->m_nBody = m_nBody + m_nBodyAdded;
-        pPlayer->m_nMind = m_nMind + m_nMindAdded;
-        pPlayer->m_nSpirit = m_nSpirit + m_nSpiritAdded;
-        pPlayer->SetHealthBase(m_nHealth - (int)(m_nBodyAdded * -LEVELUP_STAT_PER_POINT));
-        pPlayer->SetChiBase(m_nChi - (int)(m_nSpiritAdded * -LEVELUP_STAT_PER_POINT));
-        unsigned long nHealth = pPlayer->GetHealthBase();
-        pPlayer->SetHealth((float)nHealth, FALSE);
-        unsigned long nChi = pPlayer->GetChiBase();
-        pPlayer->SetChi((float)nChi, FALSE);
-        pPlayer->m_cFocus.SetStat(pPlayer->m_cFocus.m_fStatMax + m_nMindAdded * LEVELUP_STAT_PER_POINT, TRUE);
-        pPlayer->m_cFocus.SetStatCur(pPlayer->m_cFocus.m_fStatMax);
-        pPlayer->m_nUnspentStylePoints = m_nPointsRemaining;
-    }
-}
-
-// PC 0x0055D540
-void CPanelCharacterProgress::OnUp(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == 3)
-    {
-        m_lbMain.HandleInputEvent(GUIEVENT_SCROLL_UP, nParam);
-    }
-}
-
-// PC 0x0055D570
-void CPanelCharacterProgress::OnDown(CGuiControl* pControl, long nParam)
-{
-    if (nParam == -1 || nParam == -3)
-    {
-        m_lbMain.HandleInputEvent(GUIEVENT_SCROLL_DOWN, nParam);
-    }
-}
-
-// PC 0x0055D5A0
-void CPanelCharacterProgress::OnPageUp(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == 3)
-    {
-        m_lbMain.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
-    }
-}
-
-// PC 0x0055D5D0
-void CPanelCharacterProgress::OnPageDown(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == 3)
-    {
-        m_lbMain.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
-    }
 }
 
 // PC 0x00561CD0
@@ -1492,48 +1565,6 @@ CPanelCharacterRecord::CPanelCharacterRecord(CManagerWarriors* pManager)
     }
 }
 
-// PC 0x0055EDC0
-void CPanelCharacterRecord::AddPlayerModel(int nAppearance)
-{
-    CExoString sModel;
-    int nSpawnCrust;
-    g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(nAppearance, "MODELA", &sModel);
-    g_pRules->Get2DArrays()->GetAppearanceTable()->GetINTEntry(nAppearance, "SpawnCrust", &nSpawnCrust);
-    AddPlayerModel(sModel);
-}
-
-// PC 0x0055D6C0
-void CPanelPaused::ResizeHorizontally()
-{
-    CGuiExtent cExtent = m_cExtent;
-    cExtent.m_nWidth = m_lblPaused.m_cText.GetIdealWidth(1) + 50;
-    cExtent.m_nHeight = m_lblPaused.m_cText.GetIdealHeight(-1) + 14;
-    cExtent.m_nLeft = (640 - cExtent.m_nWidth) / 2;
-    SetExtent(cExtent);
-
-    CGuiExtent cLabelExtent = m_lblPaused.m_cExtent;
-    cLabelExtent.m_nLeft = 0;
-    cLabelExtent.m_nTop = 0;
-    cLabelExtent.m_nWidth = cExtent.m_nWidth;
-    cLabelExtent.m_nHeight = cExtent.m_nHeight;
-    m_lblPaused.SetExtent(cLabelExtent);
-}
-
-// PC 0x0055D840
-void CManagerWarriors::SetFade(int bFadeIn, float fFadeStart, float fFadeLength, Vector vColor)
-{
-    if (m_pFade == NULL)
-    {
-        m_pFade = new CGuiFade(this);
-        AddPanel(m_pFade, TRUE, TRUE);
-        if (m_pInputTypeManager == NULL)
-        {
-            m_pInputTypeManager = new CInputTypeManager(INPUT_TYPE_GUI);
-        }
-    }
-    m_pFade->SetFade(bFadeIn, fFadeStart, fFadeLength, vColor);
-}
-
 // PC 0x0055E260
 void CPanelConversationEntry::ResizePanel(float fDuration)
 {
@@ -1600,18 +1631,18 @@ void CPanelConversationReply::ResizePanel(float fDuration)
 // PC 0x0055E770
 void CPanelConversationReply::OnRStickUp(CGuiControl* pControl, long nParam)
 {
-    if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CONVERSATION_ENTRY])
+    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONVERSATION_ENTRY))
     {
-        m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CONVERSATION_ENTRY]->HandleInputEvent(GUIEVENT_RSTICK_UP, nParam);
+        m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONVERSATION_ENTRY)->HandleInputEvent(GUIEVENT_RSTICK_UP, nParam);
     }
 }
 
 // PC 0x0055E7B0
 void CPanelConversationReply::OnRStickDown(CGuiControl* pControl, long nParam)
 {
-    if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CONVERSATION_ENTRY])
+    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONVERSATION_ENTRY))
     {
-        m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CONVERSATION_ENTRY]->HandleInputEvent(GUIEVENT_RSTICK_DOWN, nParam);
+        m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONVERSATION_ENTRY)->HandleInputEvent(GUIEVENT_RSTICK_DOWN, nParam);
     }
 }
 
@@ -1629,22 +1660,23 @@ void CPanelPlayerDeath::OnConfirmTitle(CGuiControl* pControl, long nParam)
     g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
 }
 
-// PC 0x0055EC80
-void CPanelCurrentSelectedObject::Draw(float fElapsed)
-{
-    if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_FLOATING_TEXT] == NULL)
-    {
-        CGuiPanel::Draw(fElapsed);
-    }
-}
-
 // PC 0x0055ED30
 void CPanelCharacterRecord::AddPlayerModel(CExoString sModel)
 {
-    if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_MODEL_VIEW] != NULL)
+    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_MODEL_VIEW) != NULL)
     {
         m_pManager->AsWarriorsManager()->GetModelViewPanel()->SetModel(sModel);
     }
+}
+
+// PC 0x0055EDC0
+void CPanelCharacterRecord::AddPlayerModel(int nAppearance)
+{
+    CExoString sModel;
+    int nSpawnCrust;
+    g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(nAppearance, "MODELA", &sModel);
+    g_pRules->Get2DArrays()->GetAppearanceTable()->GetINTEntry(nAppearance, "SpawnCrust", &nSpawnCrust);
+    AddPlayerModel(sModel);
 }
 
 // PC 0x0055EF80
@@ -1660,31 +1692,10 @@ void CPanelCharacterRecord::GrabModelView()
     pModelView->AddParentPanel(this);
 }
 
-// PC 0x00561C10
-void CPanelSaveInProgress::Draw(float fElapsed)
-{
-    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
-    CGuiPanel::Draw(fElapsed);
-    if (!m_bSaved && m_nFrames > 1)
-    {
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
-        AurGUIStopLayer();
-        pCampaign->Save(m_sSaveName, 0);
-        AurGUIStartLayer();
-        m_bSaved = true;
-    }
-    if (m_bSaved && m_nFrames > 15 && m_fTimeLeft < 0.0f)
-    {
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_SAVE_IN_PROGRESS);
-    }
-    m_nFrames++;
-    m_fTimeLeft -= fElapsed;
-}
-
 // PC 0x0055EFE0
 void CPanelCharacterRecord::PlaceModelView()
 {
-    CPanelModelView* pModelView = (CPanelModelView*)m_pManager->AsWarriorsManager()->m_pPanels[PANEL_MODEL_VIEW];
+    CPanelModelView* pModelView = (CPanelModelView*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_MODEL_VIEW);
     if (pModelView->GetCurrentParent() == this)
     {
         CGuiExtent cExtent = m_lblModelBorder.m_cExtent;
@@ -1718,43 +1729,6 @@ void CPanelCharacterRecord::PlaceModelView()
             pModelView->m_lblLevelUp.SetEnabledFlag(TRUE);
         }
     }
-}
-
-void CPanelCharacterRecord::ShowInventory()
-{
-    m_pManager->AsWarriorsManager()->NewPanel(PANEL_INVENTORY, 0);
-    m_pManager->AsWarriorsManager()->GetInventoryPanel()->AddFilter(CPanelInventory::FILTER_TECHNIQUES);
-    m_pManager->AsWarriorsManager()->GetInventoryPanel()->AddFilter(CPanelInventory::FILTER_FLYER);
-}
-
-// PC 0x00563100
-CPanelCharacterRecord::~CPanelCharacterRecord()
-{
-    if (m_pManager->AsWarriorsManager()->GetModelViewPanel())
-    {
-        m_pManager->AsWarriorsManager()->GetModelViewPanel()->RemoveParentPanel(this);
-        m_pManager->AsWarriorsManager()->DeletePanel(PANEL_MODEL_VIEW);
-    }
-}
-
-// PC 0x0055EEF0
-void CPanelCharacterRecord::Draw(float fElapsed)
-{
-    CGuiPanel::Draw(fElapsed);
-    if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_MODEL_VIEW] != NULL)
-    {
-        m_pManager->AsWarriorsManager()->m_pPanels[PANEL_MODEL_VIEW]->SetVisible(TRUE);
-        m_pManager->AsWarriorsManager()->m_pPanels[PANEL_MODEL_VIEW]->Draw(fElapsed);
-        m_pManager->AsWarriorsManager()->m_pPanels[PANEL_MODEL_VIEW]->SetVisible(FALSE);
-        m_btnLevelUp.Draw(fElapsed);
-    }
-}
-
-// PC 0x00560C50
-void CPanelCharacterRecord::SetExtent(const CGuiExtent& cExtent)
-{
-    CGuiPanel::SetExtent(cExtent);
-    PlaceModelView();
 }
 
 // PC 0x00564580
@@ -1895,11 +1869,11 @@ CPanelCharacterLevelUp::~CPanelCharacterLevelUp()
 void CPanelCharacterLevelUp::Draw(float fElapsed)
 {
     CGuiPanel::Draw(fElapsed);
-    if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_MODEL_VIEW] != NULL)
+    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_MODEL_VIEW) != NULL)
     {
-        m_pManager->AsWarriorsManager()->m_pPanels[PANEL_MODEL_VIEW]->SetVisible(TRUE);
-        m_pManager->AsWarriorsManager()->m_pPanels[PANEL_MODEL_VIEW]->Draw(fElapsed);
-        m_pManager->AsWarriorsManager()->m_pPanels[PANEL_MODEL_VIEW]->SetVisible(FALSE);
+        m_pManager->AsWarriorsManager()->GetPanel(PANEL_MODEL_VIEW)->SetVisible(TRUE);
+        m_pManager->AsWarriorsManager()->GetPanel(PANEL_MODEL_VIEW)->Draw(fElapsed);
+        m_pManager->AsWarriorsManager()->GetPanel(PANEL_MODEL_VIEW)->SetVisible(FALSE);
     }
 }
 
@@ -1908,6 +1882,96 @@ void CPanelCharacterLevelUp::SetExtent(const CGuiExtent& cExtent)
 {
     CGuiPanel::SetExtent(cExtent);
     PlaceModelView();
+}
+
+// PC 0x00563410
+void CPanelCharacterLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CHARACTER_LEVEL_UP);
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        if (pPlayer && pPlayer->m_cStyleMapping.m_nCombatStylePoints > 0)
+        {
+            if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_IN_GAME_LOOP] == NULL)
+            {
+                m_pManager->AsWarriorsManager()->NewPanel(PANEL_IN_GAME_LOOP, 0);
+            }
+            else
+            {
+                m_pManager->AsWarriorsManager()->m_pPanels[PANEL_IN_GAME_LOOP]->SetVisible(TRUE);
+            }
+            m_pManager->AsWarriorsManager()->GetInGameLoopPanel()->SetActivePage(PANEL_STYLE);
+            if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_STYLE] != NULL)
+            {
+                m_pManager->AsWarriorsManager()->GetStylePanel()->ReportStylePoints();
+            }
+        }
+    }
+}
+
+// PC 0x0055D3D0
+void CPanelCharacterLevelUp::ApplyAdvancement()
+{
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pPlayer)
+    {
+        pPlayer->m_nBody = m_nBody + m_nBodyAdded;
+        pPlayer->m_nMind = m_nMind + m_nMindAdded;
+        pPlayer->m_nSpirit = m_nSpirit + m_nSpiritAdded;
+        pPlayer->SetHealthBase(m_nHealth - (int)(m_nBodyAdded * -LEVELUP_STAT_PER_POINT));
+        pPlayer->SetChiBase(m_nChi - (int)(m_nSpiritAdded * -LEVELUP_STAT_PER_POINT));
+        unsigned long nHealth = pPlayer->GetHealthBase();
+        pPlayer->SetHealth((float)nHealth, FALSE);
+        unsigned long nChi = pPlayer->GetChiBase();
+        pPlayer->SetChi((float)nChi, FALSE);
+        pPlayer->m_cFocus.SetStat(pPlayer->m_cFocus.m_fStatMax + m_nMindAdded * LEVELUP_STAT_PER_POINT, TRUE);
+        pPlayer->m_cFocus.SetStatCur(pPlayer->m_cFocus.m_fStatMax);
+        pPlayer->m_nUnspentStylePoints = m_nPointsRemaining;
+    }
+}
+
+// PC 0x0055D540
+void CPanelCharacterProgress::OnUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == 3)
+    {
+        m_lbMain.HandleInputEvent(GUIEVENT_SCROLL_UP, nParam);
+    }
+}
+
+// PC 0x0055D570
+void CPanelCharacterProgress::OnDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1 || nParam == -3)
+    {
+        m_lbMain.HandleInputEvent(GUIEVENT_SCROLL_DOWN, nParam);
+    }
+}
+
+// PC 0x0055D5A0
+void CPanelCharacterProgress::OnPageUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == 3)
+    {
+        m_lbMain.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
+    }
+}
+
+// PC 0x0055D5D0
+void CPanelCharacterProgress::OnPageDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == 3)
+    {
+        m_lbMain.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
+    }
+}
+
+void CPanelCharacterRecord::ShowInventory()
+{
+    m_pManager->AsWarriorsManager()->NewPanel(PANEL_INVENTORY, 0);
+    m_pManager->AsWarriorsManager()->GetInventoryPanel()->AddFilter(CPanelInventory::FILTER_TECHNIQUES);
+    m_pManager->AsWarriorsManager()->GetInventoryPanel()->AddFilter(CPanelInventory::FILTER_FLYER);
 }
 
 // PC 0x00563550
@@ -1988,32 +2052,6 @@ void CPanelCharacterLevelUp::OnUpControl(CGuiControl* pControl, long nParam)
             m_pCurrentControl = &m_lblMindDisplay;
         }
         SetActiveControl(m_pCurrentControl, FALSE);
-    }
-}
-
-// PC 0x00563410
-void CPanelCharacterLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CHARACTER_LEVEL_UP);
-        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if (pPlayer && pPlayer->m_cStyleMapping.m_nCombatStylePoints > 0)
-        {
-            if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_IN_GAME_LOOP] == NULL)
-            {
-                m_pManager->AsWarriorsManager()->NewPanel(PANEL_IN_GAME_LOOP, 0);
-            }
-            else
-            {
-                m_pManager->AsWarriorsManager()->m_pPanels[PANEL_IN_GAME_LOOP]->SetVisible(TRUE);
-            }
-            m_pManager->AsWarriorsManager()->GetInGameLoopPanel()->SetActivePage(PANEL_STYLE);
-            if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_STYLE] != NULL)
-            {
-                m_pManager->AsWarriorsManager()->GetStylePanel()->ReportStylePoints();
-            }
-        }
     }
 }
 
@@ -2115,101 +2153,10 @@ void CPanelCharacterLevelUp::AcceptChanges(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x0055F660
-void CPanelCharacterLevelUp::DoRecommended()
-{
-    m_nPointsRemaining += m_nBodyAdded + m_nMindAdded + m_nSpiritAdded;
-    int nBody = m_nBody;
-    int nMind = m_nMind;
-    int nSpirit = m_nSpirit;
-    m_nBodyAdded = 0;
-    m_nMindAdded = 0;
-    m_nSpiritAdded = 0;
-    while (m_nPointsRemaining > 0)
-    {
-        int nChange;
-        if (nBody <= nMind && nBody <= nSpirit)
-        {
-            nChange = min(nMind, nSpirit) - nBody;
-            nChange = max(1, nChange);
-            nChange = min(nChange, m_nPointsRemaining);
-            m_nBodyAdded += nChange;
-            nBody += nChange;
-        }
-        else if (nMind <= nBody && nMind <= nSpirit)
-        {
-            nChange = min(nBody, nSpirit) - nMind;
-            nChange = max(1, nChange);
-            nChange = min(nChange, m_nPointsRemaining);
-            m_nMindAdded += nChange;
-            nMind += nChange;
-        }
-        else
-        {
-            nChange = nSpirit - nMind;
-            nChange = max(1, nChange);
-            nChange = min(nChange, m_nPointsRemaining);
-            m_nSpiritAdded += nChange;
-            nSpirit += nChange;
-        }
-        m_nPointsRemaining -= nChange;
-    }
-    SetupBodyDisplay();
-    SetupMindDisplay();
-    SetupSpiritDisplay();
-    m_lblPointsDisplay.m_cText.m_cParams.SetText(CExoString(m_nPointsRemaining));
-    m_btnDone.m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
-}
-
-// PC 0x0055F7D0
-void CPanelCharacterLevelUp::AdjustCurrent(int nChange)
-{
-    if (m_pCurrentControl == &m_lblBodyDisplay)
-    {
-        m_nBodyAdded += nChange;
-        if (m_nBodyAdded < 0)
-        {
-            m_nBodyAdded = 0;
-        }
-        else
-        {
-            m_nPointsRemaining -= nChange;
-            SetupBodyDisplay();
-        }
-    }
-    if (m_pCurrentControl == &m_lblMindDisplay)
-    {
-        m_nMindAdded += nChange;
-        if (m_nMindAdded < 0)
-        {
-            m_nMindAdded = 0;
-        }
-        else
-        {
-            m_nPointsRemaining -= nChange;
-            SetupMindDisplay();
-        }
-    }
-    if (m_pCurrentControl == &m_lblSpiritDisplay)
-    {
-        m_nSpiritAdded += nChange;
-        if (m_nSpiritAdded < 0)
-        {
-            m_nSpiritAdded = 0;
-        }
-        else
-        {
-            m_nPointsRemaining -= nChange;
-            SetupSpiritDisplay();
-        }
-    }
-    m_lblPointsDisplay.m_cText.m_cParams.SetText(CExoString(m_nPointsRemaining));
-}
-
 // PC 0x0055F8C0
 void CPanelCharacterLevelUp::PlaceModelView()
 {
-    CPanelModelView* pModelView = (CPanelModelView*)m_pManager->AsWarriorsManager()->m_pPanels[PANEL_MODEL_VIEW];
+    CPanelModelView* pModelView = (CPanelModelView*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_MODEL_VIEW);
     if (pModelView->GetCurrentParent() == this)
     {
         CGuiExtent cExtent = m_lblBorder.m_cExtent;
@@ -2425,6 +2372,23 @@ CPanelPaused::CPanelPaused(CManagerWarriors* pManager)
     ResizeHorizontally();
 }
 
+// PC 0x0055D6C0
+void CPanelPaused::ResizeHorizontally()
+{
+    CGuiExtent cExtent = m_cExtent;
+    cExtent.m_nWidth = m_lblPaused.m_cText.GetIdealWidth(1) + 50;
+    cExtent.m_nHeight = m_lblPaused.m_cText.GetIdealHeight(-1) + 14;
+    cExtent.m_nLeft = (640 - cExtent.m_nWidth) / 2;
+    SetExtent(cExtent);
+
+    CGuiExtent cLabelExtent = m_lblPaused.m_cExtent;
+    cLabelExtent.m_nLeft = 0;
+    cLabelExtent.m_nTop = 0;
+    cLabelExtent.m_nWidth = cExtent.m_nWidth;
+    cLabelExtent.m_nHeight = cExtent.m_nHeight;
+    m_lblPaused.SetExtent(cLabelExtent);
+}
+
 void CPanelPaused::ShowController()
 {
 }
@@ -2569,6 +2533,21 @@ void CManagerWarriors::ClearPanelsTransition()
     }
 }
 
+// PC 0x0055D840
+void CManagerWarriors::SetFade(int bFadeIn, float fFadeStart, float fFadeLength, Vector vColor)
+{
+    if (m_pFade == NULL)
+    {
+        m_pFade = new CGuiFade(this);
+        AddPanel(m_pFade, TRUE, TRUE);
+        if (m_pInputTypeManager == NULL)
+        {
+            m_pInputTypeManager = new CInputTypeManager(INPUT_TYPE_GUI);
+        }
+    }
+    m_pFade->SetFade(bFadeIn, fFadeStart, fFadeLength, vColor);
+}
+
 // PC 0x0055D920
 int CManagerWarriors::IsFadeDone()
 {
@@ -2648,6 +2627,27 @@ void CManagerWarriors::InputEventPassThrough(int nEvent, int nParam)
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -6717,9 +6717,9 @@ void CManagerWarriors::ShowAllInGameGUIs(int bShow, int nReason)
     {
         m_cHiddenInGameGUIs.m_nReasons &= ~nReason;
     }
-    if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_COMBAT_HEALTH])
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))
     {
-        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_COMBAT_HEALTH]->SetVisible(!AreInGameGUIsHidden());
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH)->SetVisible(!AreInGameGUIsHidden());
     }
     if (g_pAppBase->GetGuiManager()->m_pPanel108)
     {
@@ -6734,38 +6734,49 @@ void CManagerWarriors::ShowAllInGameGUIs(int bShow, int nReason)
     {
         g_pAppBase->GetGuiManager()->m_pPanel108->SetVisible(m_cHiddenInGameGUIs.IsHidden(HIDE_GUI_COMBAT));
     }
-    if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_AREA_TRANSITION])
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION))
     {
-        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_AREA_TRANSITION]->SetVisible(!m_cHiddenInGameGUIs.IsHidden());
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION)->SetVisible(!m_cHiddenInGameGUIs.IsHidden());
     }
     if (g_pAppBase->GetGuiManager()->m_pPanel100)
     {
         g_pAppBase->GetGuiManager()->m_pPanel100->SetVisible(!AreInGameGUIsHidden());
     }
-    if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_AREA_MINI_MAP])
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))
     {
-        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_AREA_MINI_MAP]->SetVisible(!m_cHiddenInGameGUIs.IsHidden());
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP)->SetVisible(!m_cHiddenInGameGUIs.IsHidden());
     }
-    if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_CURRENT_SELECTED_HENCHMAN])
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
     {
-        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_CURRENT_SELECTED_HENCHMAN]->SetVisible(!AreInGameGUIsHidden());
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN)->SetVisible(!AreInGameGUIsHidden());
     }
-    if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_IMPROV_WEAPON])
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_IMPROV_WEAPON))
     {
-        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_IMPROV_WEAPON]->SetVisible(!AreInGameGUIsHidden());
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_IMPROV_WEAPON)->SetVisible(!AreInGameGUIsHidden());
     }
-    if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_PLAYER_STATUS])
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
     {
-        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_PLAYER_STATUS]->SetVisible(!AreInGameGUIsHidden());
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS)->SetVisible(!AreInGameGUIsHidden());
     }
-    if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_TEXT_AND_IMAGES])
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_TEXT_AND_IMAGES))
     {
-        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_TEXT_AND_IMAGES]->SetVisible(!AreInGameGUIsHidden());
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_TEXT_AND_IMAGES)->SetVisible(!AreInGameGUIsHidden());
     }
-    if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_TUTORIAL])
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_TUTORIAL))
     {
-        g_pAppBase->GetGuiManager()->m_pPanels[PANEL_TUTORIAL]->SetVisible(!AreInGameGUIsHidden());
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_TUTORIAL)->SetVisible(!AreInGameGUIsHidden());
     }
+}
+
+// PC 0x0055D9F0
+CGuiPanel* CManagerWarriors::GetPanel(ePanelTypes nPanel)
+{
+    CGuiPanel* pPanel = NULL;
+    if (nPanel != NUM_PANEL_TYPES)
+    {
+        pPanel = m_pPanels[nPanel];
+    }
+    return pPanel;
 }
 
 // PC 0x0055DA10
@@ -6827,10 +6838,20 @@ void CManagerWarriors::SaveGameScene()
 // PC 0x00560500
 void CManagerWarriors::SetHelpBarText(const CExoString& sText)
 {
-    CPanelHelpBar* pHelpBar = (CPanelHelpBar*)m_pPanels[PANEL_HELP_BAR];
+    CPanelHelpBar* pHelpBar = GetHelpBar();
     if (pHelpBar)
     {
         pHelpBar->SetHelpText(sText);
+    }
+}
+
+// PC 0x00560520
+void CManagerWarriors::SetHelpBarText(unsigned int nStrRef)
+{
+    CPanelHelpBar* pHelpBar = GetHelpBar();
+    if (pHelpBar)
+    {
+        pHelpBar->SetHelpText(nStrRef);
     }
 }
 

@@ -474,73 +474,6 @@
 //
 //
 
-// PC 0x0054A020
-void CPanelCustomStats::OnA(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (m_nAvailablePoints <= 0)
-        {
-            if (m_pCustomData != NULL)
-            {
-                m_pCustomData->m_nBody = m_pbBody.m_nCurValue;
-                m_pCustomData->m_nMind = m_pbMind.m_nCurValue;
-                m_pCustomData->m_nSpirit = m_pbSpirit.m_nCurValue;
-            }
-            m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CUSTOM_STATS);
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STYLE, 0);
-            m_pManager->AsWarriorsManager()->GetCustomStyle()->SetCustomData(m_pCustomData);
-        }
-        else
-        {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-            CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
-            pPanel->HideCancelButton(TRUE);
-            pPanel->SetTextLabel(STRREF_SPEND_POINTS);
-        }
-    }
-}
-
-// PC 0x0054A100
-void CPanelCustomStats::PlaceSelectButtons()
-{
-    CGuiExtent cExtent = m_pbBody.m_cExtent;
-    int nBorder = m_btnBody.m_cHilite.m_cParams.GetBorderDim();
-    cExtent.m_nLeft -= nBorder;
-    cExtent.m_nTop -= nBorder;
-    cExtent.m_nWidth += nBorder * 2;
-    cExtent.m_nHeight += nBorder * 2;
-    m_btnBody.SetExtent(cExtent);
-    cExtent = m_pbMind.m_cExtent;
-    nBorder = m_btnMind.m_cHilite.m_cParams.GetBorderDim();
-    cExtent.m_nLeft -= nBorder;
-    cExtent.m_nTop -= nBorder;
-    cExtent.m_nWidth += nBorder * 2;
-    cExtent.m_nHeight += nBorder * 2;
-    m_btnMind.SetExtent(cExtent);
-    cExtent = m_pbSpirit.m_cExtent;
-    nBorder = m_btnSpirit.m_cHilite.m_cParams.GetBorderDim();
-    cExtent.m_nLeft -= nBorder;
-    cExtent.m_nTop -= nBorder;
-    cExtent.m_nWidth += nBorder * 2;
-    cExtent.m_nHeight += nBorder * 2;
-    m_btnSpirit.SetExtent(cExtent);
-}
-
-// PC 0x0054A210
-void CPanelCustomStats::OnPageUp(CGuiControl* pControl, long nParam)
-{
-    m_bPassInputToControl = FALSE;
-    m_lbStatDesc.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
-}
-
-// PC 0x0054A230
-void CPanelCustomStats::OnPageDown(CGuiControl* pControl, long nParam)
-{
-    m_bPassInputToControl = FALSE;
-    m_lbStatDesc.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
-}
-
 // PC 0x0054AEE0
 CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
     : CGuiPanel(pManager), m_nReserved212(0), m_nAvailablePoints(ABILITY_TOTAL - 3 * ABILITY_MIN)
@@ -645,6 +578,73 @@ CPanelCustomStats::~CPanelCustomStats()
     {
         m_pManager->AsWarriorsManager()->GetModelView()->RemoveParentPanel(this);
     }
+}
+
+// PC 0x0054A020
+void CPanelCustomStats::OnA(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (m_nAvailablePoints <= 0)
+        {
+            if (m_pCustomData != NULL)
+            {
+                m_pCustomData->m_nBody = m_pbBody.m_nCurValue;
+                m_pCustomData->m_nMind = m_pbMind.m_nCurValue;
+                m_pCustomData->m_nSpirit = m_pbSpirit.m_nCurValue;
+            }
+            m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CUSTOM_STATS);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STYLE, 0);
+            m_pManager->AsWarriorsManager()->GetCustomStyle()->SetCustomData(m_pCustomData);
+        }
+        else
+        {
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
+            pPanel->HideCancelButton(TRUE);
+            pPanel->SetTextLabel(STRREF_SPEND_POINTS);
+        }
+    }
+}
+
+// PC 0x0054A100
+void CPanelCustomStats::PlaceSelectButtons()
+{
+    CGuiExtent cExtent = m_pbBody.m_cExtent;
+    int nBorder = m_btnBody.m_cHilite.m_cParams.GetBorderDim();
+    cExtent.m_nLeft -= nBorder;
+    cExtent.m_nTop -= nBorder;
+    cExtent.m_nWidth += nBorder * 2;
+    cExtent.m_nHeight += nBorder * 2;
+    m_btnBody.SetExtent(cExtent);
+    cExtent = m_pbMind.m_cExtent;
+    nBorder = m_btnMind.m_cHilite.m_cParams.GetBorderDim();
+    cExtent.m_nLeft -= nBorder;
+    cExtent.m_nTop -= nBorder;
+    cExtent.m_nWidth += nBorder * 2;
+    cExtent.m_nHeight += nBorder * 2;
+    m_btnMind.SetExtent(cExtent);
+    cExtent = m_pbSpirit.m_cExtent;
+    nBorder = m_btnSpirit.m_cHilite.m_cParams.GetBorderDim();
+    cExtent.m_nLeft -= nBorder;
+    cExtent.m_nTop -= nBorder;
+    cExtent.m_nWidth += nBorder * 2;
+    cExtent.m_nHeight += nBorder * 2;
+    m_btnSpirit.SetExtent(cExtent);
+}
+
+// PC 0x0054A210
+void CPanelCustomStats::OnPageUp(CGuiControl* pControl, long nParam)
+{
+    m_bPassInputToControl = FALSE;
+    m_lbStatDesc.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
+}
+
+// PC 0x0054A230
+void CPanelCustomStats::OnPageDown(CGuiControl* pControl, long nParam)
+{
+    m_bPassInputToControl = FALSE;
+    m_lbStatDesc.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
 }
 
 // PC 0x0054A250
