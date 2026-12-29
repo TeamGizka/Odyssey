@@ -151,6 +151,7 @@ jade_library(warriors "../commoninclude" "/G7"
   cfloatystorageelement.cpp
   cgui.cpp
   cguiamulet.cpp
+  cguicollections.cpp
   cguicontrol.cpp
   cguicontrol_2.cpp
   cguidebugpanel.cpp
@@ -214,6 +215,7 @@ jade_library(warriors "../commoninclude" "/G7"
   CPanelPcStyles.cpp
   cpanelplayerhealth.cpp
   cpanelplayerstatus.cpp
+  cpanelrecipelist.cpp
   cpanelreward.cpp
   cpanelringscrolling.cpp
   cpanelscoreboard.cpp
