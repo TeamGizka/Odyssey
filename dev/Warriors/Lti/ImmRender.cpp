@@ -92,14 +92,14 @@ void ImmRender::Destroy()
         m_pBuffer = NULL;
     }
 }
-//
-//
-//
-//
-//
-//
-//
-//
+
+void ImmRender::advanceVertex()
+{
+    m_pVertex += m_nStride;
+    m_nVertices++;
+    if (m_nVertices < m_nMaxVertices)
+        SetVertexDataDW((Aurora::AuroraStreamMode)2, dwDefColor);
+}
 //
 //
 //
