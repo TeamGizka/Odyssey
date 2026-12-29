@@ -760,6 +760,10 @@ void CPanelOptions::OnListDown(CGuiControl* pControl, long nParam)
     }
 }
 
+void CPanelOptions::OnEnter(CGuiControl* pControl, long nParam)
+{
+}
+
 // PC 0x00570840
 CPanelOptions::~CPanelOptions()
 {
@@ -773,6 +777,25 @@ CPanelOptions::~CPanelOptions()
             pManager = m_pManager->AsWarriorsManager();
             pPanel = pManager->GetPanel(PANEL_HELP_BAR);
         pPanel->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND); } }
+}
+
+void CPanelOptions::OnYButton(CGuiControl* pControl, long nParam)
+{
+    if (E3)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_E3_QUIT_GAME, 0);
+        m_pManager->AsWarriorsManager()->GetPanel(PANEL_E3_QUIT_GAME)->AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptions::OnQuitConfirmation);
+    }
+    else
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        EXOASSERT(pConfirm);
+        pConfirm->SetTextLabel(42620);
+        pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptions::OnQuitConfirmation);
+        pConfirm->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelOptions::OnQuitConfirmation);
+        pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptions::OnQuitConfirmation);
+    }
 }
 
 const unsigned int CPanelOptionsAudio::aButtonStrRefLabels[NUM_AUDIO_OPTIONS] =
@@ -1043,29 +1066,6 @@ void CPanelOptionsAudio::OnListDown(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -2638,14 +2638,14 @@ void CPanelOptionsVideo::WriteOptions()
     SettingsSerializer::WriteSetting("Render", "Brightness", (int)(fMax - fValue), false);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
+void CPanelOptionsVideo::OnOkButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_A_BUTTON);
+    }
+}
+
 //
 //
 //
@@ -2963,6 +2963,13 @@ void CPanelOptionsVideo::CheckScreenScroll()
     }
 }
 
+void CPanelOptionsVideo::OnResetSlider(CGuiControl* pControl, long nParam)
+{
+    float fMax = (float)m_sldBright.GetMaxValue();
+    m_sldBright.SetCurValue((int)(fMax * 0.5f));
+    AurSetGamma(1.0f);
+}
+
 const unsigned int CPanelOptionsDifficulty::aStrRefDifficulty[NUM_DIFFICULTY_SETTINGS] =
 {
     160, 161, 162, 130201
@@ -3270,13 +3277,6 @@ void CPanelOptionsDifficulty::OnOkButton(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -4115,6 +4115,10 @@ void CPanelOptionsFeedback::OnBackButton(CGuiControl* pControl, long nParam)
     }
 }
 
+void CPanelOptionsFeedback::OnResetSlider(CGuiControl* pControl, long nParam)
+{
+}
+
 // PC 0x0056FAA0
 void CPanelOptionsFeedback::ModSubtitleText(int nAmount)
 {
@@ -4155,6 +4159,10 @@ void CPanelOptionsFeedback::ModSubtitleText(int nAmount)
             m_lblDescription.m_cText.m_cParams.SetStrRef(nDescription);
         }
     }
+}
+
+void CPanelOptionsFeedback::ModDamageText(int nAmount)
+{
 }
 
 // PC 0x0056FB70
@@ -5018,14 +5026,6 @@ void CPanelOptionsFeedback::OnListDown(CGuiControl* pControl, long nParam)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x005729F0
 void CPanelOptionsFeedback::ConfirmSaveChanges()
@@ -5191,6 +5191,31 @@ void CPanelOptionsFeedback::WriteOptions()
     }
     g_pAppBase->GetGameOptions()->m_nSubtitles = m_lblSubtitle.GetUserData();
 }
+
+void CPanelOptionsFeedback::OnOkButton(CGuiControl* pControl, long nParam)
+{
+}
+
+void CPanelOptionsFeedback::OnControlSelect(CGuiControl* pControl, long nParam)
+{
+    if (nParam > 0 && pControl->AsLabelHilight() != NULL)
+    {
+        int nSelected = m_lbLabels.GetSelectedItem();
+        if (nSelected != 0)
+        {
+            m_lblDescription.m_cText.m_cParams.SetStrRef(aButtonStrRefDescriptions[nSelected]);
+        }
+        else
+        {
+            ModSubtitleText(0);
+        }
+    }
+}
+
+void CPanelOptionsFeedback::AdjustSlider(int nAmount, CGuiSlider* pSlider)
+{
+    pSlider->SetCurValue(pSlider->GetCurValue() + nAmount);
+}
 const unsigned int CPanelOptionsControl::aButtonStrRefLabels[NUM_CONTROL_OPTIONS] =
 {
     130147, 130148, 130149, 130150, 130151
@@ -5307,31 +5332,6 @@ void CPanelOptionsControl::Draw(float fElapsed)
     CGuiPanel::Draw(fElapsed);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -6324,6 +6324,23 @@ void CPanelOptionsControl::OnKBMSScreen(CGuiControl* pControl, long nParam)
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
         m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONTROL_DISPLAY, 0);
+    }
+}
+
+void CPanelOptionsControl::WriteOptions()
+{
+    for (int nIndex = 0; nIndex < m_lbToggle.GetNumItems(); nIndex++)
+    {
+        BOOL bToggled = m_lbToggle.GetControl(nIndex)->AsButtonToggle()->m_bIsSelected;
+        switch (nIndex)
+        {
+            case 0:
+                g_pAppBase->GetGameOptions()->m_nReserved224 = bToggled;
+                break;
+            case 1:
+                g_pAppBase->GetGameOptions()->m_nReserved228 = bToggled;
+                break;
+        }
     }
 }
 
