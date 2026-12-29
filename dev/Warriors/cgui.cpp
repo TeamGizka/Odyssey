@@ -281,32 +281,6 @@ extern int g_ltiShowHud;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 static void ReinitializeButton(CGuiControl* pControl, CGuiControl* pOld, CGuiControl* pProto)
 {
@@ -353,6 +327,32 @@ CGuiExtent CGuiExtent::Intersection(const CGuiExtent& extentFirst,
         extentResult.m_nLeft;
     extentResult.m_nHeight =
         ((extentFirst.m_nTop + extentFirst.m_nHeight <
+          extentSecond.m_nTop + extentSecond.m_nHeight)
+             ? extentFirst.m_nTop + extentFirst.m_nHeight
+             : extentSecond.m_nTop + extentSecond.m_nHeight) -
+        extentResult.m_nTop;
+    return extentResult;
+}
+
+CGuiExtent CGuiExtent::Union(const CGuiExtent& extentFirst,
+                             const CGuiExtent& extentSecond)
+{
+    CGuiExtent extentResult;
+
+    extentResult.m_nLeft = (extentFirst.m_nLeft < extentSecond.m_nLeft)
+                               ? extentFirst.m_nLeft
+                               : extentSecond.m_nLeft;
+    extentResult.m_nTop = (extentFirst.m_nTop < extentSecond.m_nTop)
+                              ? extentFirst.m_nTop
+                              : extentSecond.m_nTop;
+    extentResult.m_nWidth =
+        ((extentFirst.m_nLeft + extentFirst.m_nWidth >
+          extentSecond.m_nLeft + extentSecond.m_nWidth)
+             ? extentFirst.m_nLeft + extentFirst.m_nWidth
+             : extentSecond.m_nLeft + extentSecond.m_nWidth) -
+        extentResult.m_nLeft;
+    extentResult.m_nHeight =
+        ((extentFirst.m_nTop + extentFirst.m_nHeight >
           extentSecond.m_nTop + extentSecond.m_nHeight)
              ? extentFirst.m_nTop + extentFirst.m_nHeight
              : extentSecond.m_nTop + extentSecond.m_nHeight) -
