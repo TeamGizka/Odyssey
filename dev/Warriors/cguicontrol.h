@@ -929,14 +929,64 @@ public:
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiTreeView
-//  Only the members the event scheduler reaches are declared yet.
+//
+//  A label that opens and closes, with up to eight branches of its own kind.
 ///////////////////////////////////////////////////////////////////////////////
+#define GUI_TREEVIEW_MAX_BRANCHES 8
+#define GUI_TREEVIEW_BRANCH_HEIGHT 20
+#define GUI_TREEVIEW_IMAGE_SIZE 8
+#define GUIEVENT_TREE_EXPAND 31
+#define GUIEVENT_TREE_COLLAPSE 32
+
 class CGuiTreeView : public CGuiNavigable
 {
 public:
-    CGuiBorder* GetBorder() { return &m_cBorder; }
-    unsigned char m_pReserved168[204];      // +168, not declared yet
-    CGuiBorder m_cBorder;                   // +372
+    CGuiTreeView();
+    virtual ~CGuiTreeView();
+    virtual void HandleInputEvent(int nEvent, long nParam);
+    virtual void Draw(float fElapsed);
+    virtual void SetActive(BOOL bActive);
+    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual CGuiTreeView* AsTreeView()
+    {
+        return this;
+    }
+    virtual void InitializeRoot(CGuiLabelHilight* pProto);
+    virtual void Initialize(const CGuiExtent& cExtent,
+                            const CGuiTextParams& cText,
+                            const CGuiBorderParams& cBorder);
+    virtual void Initialize(const CGuiExtent& cExtent,
+                            CGuiLabelHilight* pProto);
+
+    CGuiTreeView* GetTreeRoot();
+    void FinalizeTree();
+    void OrganizeTree();
+    int OrganizeTree(int nTop, int nDepth);
+    BOOL AddBranch(CGuiTreeView* pBranch, unsigned long nStrRef);
+    BOOL AddBranch(CGuiTreeView* pBranch, CExoLocString& lsText);
+    void SetCollapsed(BOOL bCollapsed);
+    CGuiTreeView* GetBranch(int nBranch);
+    int GetDepth();
+    void SetNextActiveBranch(int nDirection);
+    CGuiTreeView* GetActiveBranch();
+    CGuiLabelHilight* GetLabel() { return &m_cLabel; }
+    CGuiBorder* GetBorder() { return m_cLabel.GetBorder(); }
+
+    int m_nNumBranches;
+    int m_nBranchIndex;
+    unsigned int m_nSeparatorStrRef;
+    CGuiTreeView* m_pBranches[GUI_TREEVIEW_MAX_BRANCHES];
+    CGuiTreeView* m_pParentBranch;
+    CGuiLabelHilight* m_pProto;
+    CGuiLabelHilight m_cLabel;
+    CResRef m_cCollapsedImage;
+    CResRef m_cExpandedImage;
+    CGuiImage m_cCollapsed;
+    CGuiImage m_cExpanded;
+    BOOL m_bCollapsed;
+    BOOL m_bCanCollapse;
+    BOOL m_bHideRoot;
+    CGuiExtent m_cViewPort;
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -955,56 +1005,6 @@ public:
     virtual void Initialize(const CGuiExtent& cExtent, const CGuiTextParams& cText,
                             const CGuiBorderParams& cBorder, const CGuiBorderParams& cHilite)
     {
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

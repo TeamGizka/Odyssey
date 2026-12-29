@@ -4714,6 +4714,399 @@ void CGuiLabelScrolling::AddEventDONESCROLL(CGuiObject* pObject, PFNGUIEVENT pHa
     m_pDoneHandler = pHandler;
     m_pDoneObject = pObject;
 }
+
+CGuiTreeView::CGuiTreeView()
+{
+    m_nNumBranches = 0;
+    m_nBranchIndex = 0;
+    m_nSeparatorStrRef = 0;
+    m_bCollapsed = TRUE;
+    m_bCanCollapse = TRUE;
+    m_bHideRoot = TRUE;
+    m_bActive = FALSE;
+    for (int i = 0; i < GUI_TREEVIEW_MAX_BRANCHES; i++)
+    {
+        m_pBranches[i] = NULL;
+    }
+    m_pParentBranch = NULL;
+}
+
+CGuiTreeView::~CGuiTreeView()
+{
+    for (int i = 0; i < m_nNumBranches; i++)
+    {
+        if (m_pBranches[i])
+        {
+            delete m_pBranches[i];
+        }
+    }
+}
+
+void CGuiTreeView::InitializeRoot(CGuiLabelHilight* pProto)
+{
+    if (m_pParentBranch == NULL)
+    {
+        m_pProto = pProto;
+        m_cViewPort = pProto->m_cExtent;
+        m_cExtent = pProto->m_cExtent;
+        GetLabel()->Initialize(CGuiExtent(0, 0, m_cExtent.m_nWidth, GUI_TREEVIEW_BRANCH_HEIGHT),
+                               pProto->m_cText.m_cParams, pProto->m_cBorder.m_cParams,
+                               pProto->m_cHilite.m_cParams);
+        CGuiExtent cImage(0, 0, GUI_TREEVIEW_IMAGE_SIZE, GUI_TREEVIEW_IMAGE_SIZE);
+        CGuiImageParams cCollapsed(m_cCollapsedImage);
+        CGuiImageParams cExpanded(m_cExpandedImage);
+        m_cExpanded.Initialize(cImage, cExpanded);
+        m_cCollapsed.Initialize(cImage, cCollapsed);
+    }
+}
+
+void CGuiTreeView::Initialize(const CGuiExtent& cExtent,
+                              const CGuiTextParams& cText,
+                              const CGuiBorderParams& cBorder)
+{
+    m_cExpandedImage = m_pParentBranch->m_cExpandedImage;
+    m_cCollapsedImage = m_pParentBranch->m_cCollapsedImage;
+    m_cExpanded = m_pParentBranch->m_cExpanded;
+    m_cCollapsed = m_pParentBranch->m_cCollapsed;
+    m_cViewPort = m_pParentBranch->m_cViewPort;
+    m_cExtent = cExtent;
+    GetLabel()->Initialize(cExtent, m_pProto->m_cText.m_cParams,
+                           m_pProto->m_cBorder.m_cParams, m_pProto->m_cHilite.m_cParams);
+}
+
+void CGuiTreeView::Initialize(const CGuiExtent& cExtent, CGuiLabelHilight* pProto)
+{
+    m_pProto = pProto;
+    Initialize(cExtent, pProto->m_cText.m_cParams, pProto->m_cBorder.m_cParams);
+}
+
+void CGuiTreeView::SetActive(BOOL bActive)
+{
+    CGuiTreeView* pRoot = GetTreeRoot();
+    int nEventCount = pRoot->m_lEvents.GetSize();
+    m_bActive = bActive;
+    GetLabel()->SetActive(bActive);
+    int nEvent = bActive ? GUIEVENT_ACTIVE_ON : GUIEVENT_ACTIVE_OFF;
+    for (int i = 0; i < nEventCount; i++)
+    {
+        CGuiControlEvent* pEvent = &pRoot->m_lEvents[i];
+        if (pEvent->m_nEvent == nEvent)
+        {
+            m_nEvent = nEvent;
+            m_nEventParam = TRUE;
+            (pEvent->m_pObject->*pEvent->m_pHandler)(this, TRUE);
+            return;
+        }
+    }
+}
+
+CGuiTreeView* CGuiTreeView::GetTreeRoot()
+{
+    CGuiTreeView* pRoot = this;
+    while (pRoot->m_pParentBranch)
+    {
+        pRoot = pRoot->m_pParentBranch;
+    }
+    return pRoot;
+}
+
+void CGuiTreeView::FinalizeTree()
+{
+    if (m_pParentBranch == NULL)
+    {
+        SetActive(TRUE);
+        if (m_bHideRoot && m_nNumBranches > 0)
+        {
+            m_pBranches[0]->SetActive(TRUE);
+        }
+        m_bCollapsed = FALSE;
+        m_bCanCollapse = !m_bHideRoot;
+        OrganizeTree();
+    }
+}
+
+void CGuiTreeView::OrganizeTree()
+{
+    GetTreeRoot()->OrganizeTree(m_bHideRoot ? -GUI_TREEVIEW_BRANCH_HEIGHT : 0, 0);
+}
+
+BOOL CGuiTreeView::AddBranch(CGuiTreeView* pBranch, unsigned long nStrRef)
+{
+    if (pBranch == NULL || m_nNumBranches >= GUI_TREEVIEW_MAX_BRANCHES)
+    {
+        return FALSE;
+    }
+    pBranch->m_pParentBranch = this;
+    CGuiExtent cExtent = m_cLabel.m_cExtent;
+    cExtent.m_nLeft += GUI_TREEVIEW_IMAGE_SIZE;
+    cExtent.m_nTop += GUI_TREEVIEW_BRANCH_HEIGHT;
+    cExtent.m_nWidth = m_cViewPort.m_nWidth - cExtent.m_nLeft;
+    cExtent.m_nHeight = GUI_TREEVIEW_BRANCH_HEIGHT;
+    pBranch->Initialize(cExtent, m_pProto);
+    pBranch->m_nBranchIndex = m_nNumBranches;
+    pBranch->m_bHideRoot = m_bHideRoot;
+    pBranch->SetActive(FALSE);
+    pBranch->m_nSeparatorStrRef = m_nSeparatorStrRef;
+    if (nStrRef != 0)
+    {
+        pBranch->m_cLabel.m_cText.m_cParams.SetStrRef(nStrRef);
+    }
+    m_pBranches[m_nNumBranches++] = pBranch;
+    return TRUE;
+}
+
+BOOL CGuiTreeView::AddBranch(CGuiTreeView* pBranch, CExoLocString& lsText)
+{
+    if (pBranch == NULL || m_nNumBranches >= GUI_TREEVIEW_MAX_BRANCHES)
+    {
+        return FALSE;
+    }
+    pBranch->m_pParentBranch = this;
+    CGuiExtent cExtent = m_cLabel.m_cExtent;
+    cExtent.m_nLeft += GUI_TREEVIEW_IMAGE_SIZE;
+    cExtent.m_nTop += GUI_TREEVIEW_BRANCH_HEIGHT;
+    cExtent.m_nWidth = m_cViewPort.m_nWidth - cExtent.m_nLeft;
+    cExtent.m_nHeight = GUI_TREEVIEW_BRANCH_HEIGHT;
+    pBranch->Initialize(cExtent, m_pProto);
+    pBranch->m_nBranchIndex = m_nNumBranches;
+    pBranch->m_bHideRoot = m_bHideRoot;
+    pBranch->SetActive(FALSE);
+    pBranch->m_nSeparatorStrRef = m_nSeparatorStrRef;
+    m_pBranches[m_nNumBranches++] = pBranch;
+    pBranch->m_cLabel.m_cText.m_cParams.SetText(lsText.GetString(0));
+    return TRUE;
+}
+
+void CGuiTreeView::SetCollapsed(BOOL bCollapsed)
+{
+    CGuiTreeView* pRoot = GetTreeRoot();
+    if (m_bCanCollapse && m_nNumBranches > 0)
+    {
+        int nEventCount = pRoot->m_lEvents.GetSize();
+        m_bCollapsed = bCollapsed;
+        OrganizeTree();
+        int nEvent = bCollapsed ? GUIEVENT_TREE_COLLAPSE : GUIEVENT_TREE_EXPAND;
+        for (int i = 0; i < nEventCount; i++)
+        {
+            CGuiControlEvent* pEvent = &pRoot->m_lEvents[i];
+            if (pEvent->m_nEvent == nEvent)
+            {
+                m_nEvent = nEvent;
+                m_nEventParam = TRUE;
+                (pEvent->m_pObject->*pEvent->m_pHandler)(this, TRUE);
+                return;
+            }
+        }
+    }
+}
+
+int CGuiTreeView::OrganizeTree(int nTop, int nDepth)
+{
+    CGuiExtent cImage = m_cExpanded.m_cExtent;
+    cImage.m_nWidth = GUI_TREEVIEW_IMAGE_SIZE;
+    cImage.m_nHeight = GUI_TREEVIEW_IMAGE_SIZE;
+    int nLeft;
+    if (m_bHideRoot)
+    {
+        nLeft = nDepth ? (nDepth - 1) * GUI_TREEVIEW_IMAGE_SIZE : 0;
+    }
+    else
+    {
+        nLeft = nDepth * GUI_TREEVIEW_IMAGE_SIZE;
+    }
+    int nHeight = m_cLabel.GetIdealHeight();
+    m_cLabel.SetExtent(CGuiExtent(nLeft + GUI_TREEVIEW_IMAGE_SIZE, nTop,
+                                  m_cViewPort.m_nWidth - (nLeft + GUI_TREEVIEW_IMAGE_SIZE),
+                                  nHeight));
+    cImage.m_nLeft = nLeft;
+    cImage.m_nTop = nTop + ((nHeight - GUI_TREEVIEW_IMAGE_SIZE) >> 1);
+    m_cExpanded.SetExtent(cImage);
+    m_cCollapsed.SetExtent(cImage);
+    if (!m_bCollapsed)
+    {
+        for (int i = 0; i < m_nNumBranches; i++)
+        {
+            nTop = m_pBranches[i]->OrganizeTree(nTop + nHeight, nDepth + 1);
+        }
+    }
+    return nTop;
+}
+
+CGuiTreeView* CGuiTreeView::GetBranch(int nBranch)
+{
+    if (nBranch >= 0 && nBranch < GUI_TREEVIEW_MAX_BRANCHES)
+    {
+        return m_pBranches[nBranch];
+    }
+    return NULL;
+}
+
+int CGuiTreeView::GetDepth()
+{
+    int nDepth = -1;
+    CGuiTreeView* pBranch = this;
+    while (pBranch != NULL)
+    {
+        pBranch = pBranch->m_pParentBranch;
+        nDepth++;
+    }
+    return nDepth;
+}
+
+void CGuiTreeView::Draw(float fElapsed)
+{
+    Update(fElapsed);
+    if (m_pParentBranch == NULL)
+    {
+        if (!AurGUISetupViewport(m_cViewPort.m_nLeft, m_cViewPort.m_nTop,
+                                 m_cViewPort.m_nWidth, m_cViewPort.m_nHeight,
+                                 Vector(-1.0f, -1.0f, -1.0f), FALSE, 1.0f))
+        {
+            return;
+        }
+    }
+    if (m_pParentBranch != NULL || !m_bHideRoot)
+    {
+        m_cLabel.Draw(fElapsed);
+        if (m_nNumBranches > 0)
+        {
+            if (m_bCollapsed)
+            {
+                m_cCollapsed.Draw(fElapsed);
+            }
+            else
+            {
+                m_cExpanded.Draw(fElapsed);
+            }
+        }
+    }
+    if (!m_bCollapsed)
+    {
+        for (int i = 0; i < m_nNumBranches; i++)
+        {
+            m_pBranches[i]->Draw(fElapsed);
+        }
+    }
+    if (m_pParentBranch == NULL)
+    {
+        AurGUICloseViewport();
+    }
+}
+
+void CGuiTreeView::SetNextActiveBranch(int nDirection)
+{
+    if (nDirection == -1 && m_pParentBranch != NULL)
+    {
+        if (m_nBranchIndex != 0)
+        {
+            CGuiTreeView* pBranch = m_pParentBranch->GetBranch(m_nBranchIndex - 1);
+            BOOL bCollapsed = pBranch->m_bCollapsed;
+            SetActive(FALSE);
+            pBranch->SetActive(TRUE);
+            if (!bCollapsed)
+            {
+                pBranch->m_pBranches[pBranch->m_nNumBranches - 1]->SetActive(TRUE);
+            }
+        }
+        else if (m_pParentBranch->m_pParentBranch != NULL || !m_bHideRoot)
+        {
+            m_pParentBranch->SetActive(TRUE);
+            SetActive(FALSE);
+        }
+    }
+    else if (nDirection == 1)
+    {
+        if (!m_bCollapsed)
+        {
+            m_pBranches[0]->SetActive(TRUE);
+        }
+        else if (m_pParentBranch != NULL)
+        {
+            if (m_nBranchIndex != m_pParentBranch->m_nNumBranches - 1)
+            {
+                SetActive(FALSE);
+                m_pParentBranch->m_pBranches[m_nBranchIndex + 1]->SetActive(TRUE);
+                return;
+            }
+            CGuiTreeView* pBranch = this;
+            while (pBranch->m_pParentBranch != NULL)
+            {
+                if (pBranch->m_nBranchIndex != pBranch->m_pParentBranch->m_nNumBranches - 1)
+                {
+                    pBranch->m_pParentBranch->m_pBranches[pBranch->m_nBranchIndex]->SetActive(FALSE);
+                    pBranch->m_pParentBranch->m_pBranches[pBranch->m_nBranchIndex + 1]->SetActive(TRUE);
+                    return;
+                }
+                pBranch->SetActive(FALSE);
+                pBranch = pBranch->m_pParentBranch;
+            }
+            pBranch = this;
+            while (pBranch->m_pParentBranch != NULL)
+            {
+                pBranch->SetActive(TRUE);
+                pBranch = pBranch->m_pParentBranch;
+            }
+            SetActive(TRUE);
+        }
+    }
+}
+
+CGuiTreeView* CGuiTreeView::GetActiveBranch()
+{
+    for (int i = 0; i < m_nNumBranches; i++)
+    {
+        if (m_pBranches[i]->GetActive())
+        {
+            return m_pBranches[i]->GetActiveBranch();
+        }
+    }
+    return this;
+}
+
+void CGuiTreeView::HandleInputEvent(int nEvent, long nParam)
+{
+    if (!m_bActive)
+    {
+        return;
+    }
+    CGuiTreeView* pBranch = GetActiveBranch();
+    do
+    {
+        if (nParam == -1 || nParam == 1)
+        {
+            switch (nEvent)
+            {
+            case GUIEVENT_ACTIVATE:
+            case GUIEVENT_MOUSE_CLICK:
+                pBranch->SetCollapsed(!pBranch->m_bCollapsed);
+                break;
+            case GUIEVENT_DOWN:
+                pBranch->SetNextActiveBranch(1);
+                break;
+            case GUIEVENT_UP:
+                pBranch->SetNextActiveBranch(-1);
+                break;
+            }
+        }
+        pBranch = GetActiveBranch();
+    } while (pBranch->m_cLabel.m_cText.m_cParams.m_nStrRef == pBranch->m_nSeparatorStrRef);
+    int nEventCount = m_lEvents.GetSize();
+    for (int i = 0; i < nEventCount; i++)
+    {
+        CGuiControlEvent* pEvent = &m_lEvents[i];
+        if (pEvent->m_nEvent == nEvent)
+        {
+            m_nEvent = nEvent;
+            m_nEventParam = TRUE;
+            (pEvent->m_pObject->*pEvent->m_pHandler)(pBranch, TRUE);
+            return;
+        }
+    }
+}
+
+void CGuiTreeView::Load(CResGFF* pGFF, CResStruct& cStruct)
+{
+}
 // PC 0x00520560
 void CGui3DSceneView::SetExtent(const CGuiExtent& cExtent)
 {
