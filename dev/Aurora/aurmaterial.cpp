@@ -36,6 +36,19 @@ char* EditMaterial(char* sArguments)
     char sValue2[64];
     char sValue3[64];
     Part* pPart = NULL;
+    int nRenderPathID;
+    int nOpacity1;
+    int nOpacity2;
+    float fDiffuseRed;
+    float fDiffuseGreen;
+    float fDiffuseBlue;
+    float fAmbientRed;
+    float fAmbientGreen;
+    float fAmbientBlue;
+    float fCubeMultiplier;
+    float fFalloff;
+    float fBumpCoordMultiplier;
+    int nDoublesided;
 
     int nCount = sscanf(sArguments, "%d%s%s%s%s%s%s", &nModelType, sObject, sPart, sProperty, sValue1, sValue2, sValue3);
     if (nCount < 5)
@@ -131,7 +144,6 @@ char* EditMaterial(char* sArguments)
     }
     else if (stricmp("RenderPathID", sProperty) == 0)
     {
-        int nRenderPathID;
         if (sscanf(sValue1, "%d", &nRenderPathID) == 0)
         {
             return "Invalid parameter for property 'RenderPathID'.\n";
@@ -143,86 +155,76 @@ char* EditMaterial(char* sArguments)
     }
     else if (stricmp("Opacity1", sProperty) == 0)
     {
-        int nOpacity;
-        if (sscanf(sValue1, "%d", &nOpacity) == 0)
+        if (sscanf(sValue1, "%d", &nOpacity1) == 0)
         {
             return "Invalid parameter for property 'Opacity1'.\n";
         }
-        if (!pMaterial->SetOpacity1(nOpacity))
+        if (!pMaterial->SetOpacity1(nOpacity1))
         {
             return "Parameter out of range for property 'Opacity1'.\n";
         }
     }
     else if (stricmp("Opacity2", sProperty) == 0)
     {
-        int nOpacity;
-        if (sscanf(sValue1, "%d", &nOpacity) == 0)
+        if (sscanf(sValue1, "%d", &nOpacity2) == 0)
         {
             return "Invalid parameter for property 'Opacity2'.\n";
         }
-        if (!pMaterial->SetOpacity2(nOpacity))
+        if (!pMaterial->SetOpacity2(nOpacity2))
         {
             return "Parameter out of range for property 'Opacity2'.\n";
         }
     }
     else if (stricmp("Diffuse", sProperty) == 0)
     {
-        float fRed;
-        float fGreen;
-        float fBlue;
         if (nCount < 6)
         {
             return "incorrect parameters  usage: EditMaterial GobName PartName PropertyName R G B\n";
         }
-        if (sscanf(sValue1, "%f", &fRed) == 0)
+        if (sscanf(sValue1, "%f", &fDiffuseRed) == 0)
         {
             return "Invalid parameter for property 'Diffuse' (Red).\n";
         }
-        if (sscanf(sValue2, "%f", &fGreen) == 0)
+        if (sscanf(sValue2, "%f", &fDiffuseGreen) == 0)
         {
             return "Invalid parameter for property 'Diffuse' (Green).\n";
         }
-        if (sscanf(sValue3, "%f", &fBlue) == 0)
+        if (sscanf(sValue3, "%f", &fDiffuseBlue) == 0)
         {
             return "Invalid parameter for property 'Diffuse' (Blue).\n";
         }
-        pMaterial->SetDiffuse(Vector(fRed, fGreen, fBlue));
+        pMaterial->SetDiffuse(Vector(fDiffuseRed, fDiffuseGreen, fDiffuseBlue));
     }
     else if (stricmp("Ambient", sProperty) == 0)
     {
-        float fRed;
-        float fGreen;
-        float fBlue;
         if (nCount < 6)
         {
             return "incorrect parameters  usage: EditMaterial GobName PartName PropertyName R G B\n";
         }
-        if (sscanf(sValue1, "%f", &fRed) == 0)
+        if (sscanf(sValue1, "%f", &fAmbientRed) == 0)
         {
             return "Invalid parameter for property 'Ambient' (Red).\n";
         }
-        if (sscanf(sValue2, "%f", &fGreen) == 0)
+        if (sscanf(sValue2, "%f", &fAmbientGreen) == 0)
         {
             return "Invalid parameter for property 'Ambient' (Green).\n";
         }
-        if (sscanf(sValue3, "%f", &fBlue) == 0)
+        if (sscanf(sValue3, "%f", &fAmbientBlue) == 0)
         {
             return "Invalid parameter for property 'Ambient' (Blue).\n";
         }
-        pMaterial->SetAmbient(Vector(fRed, fGreen, fBlue));
+        pMaterial->SetAmbient(Vector(fAmbientRed, fAmbientGreen, fAmbientBlue));
     }
     else if (stricmp("CubeMultiplier", sProperty) == 0)
     {
-        float fMultiplier;
-        if (sscanf(sValue1, "%f", &fMultiplier) == 0)
+        if (sscanf(sValue1, "%f", &fCubeMultiplier) == 0)
         {
             return "Invalid parameter for property 'CubeMultiplier'.\n";
         }
-        pMaterial->m_fCubeMultiplier = fMultiplier;
+        pMaterial->m_fCubeMultiplier = fCubeMultiplier;
     }
     else if (stricmp("Falloff", sProperty) == 0)
     {
-        float fFalloff;
         if (sscanf(sValue1, "%f", &fFalloff) == 0)
         {
             return "Invalid parameter for property 'Falloff'.\n";
@@ -235,16 +237,14 @@ char* EditMaterial(char* sArguments)
     }
     else if (stricmp("BumpCoordMultiplier", sProperty) == 0)
     {
-        float fMultiplier;
-        if (sscanf(sValue1, "%f", &fMultiplier) == 0)
+        if (sscanf(sValue1, "%f", &fBumpCoordMultiplier) == 0)
         {
             return "Invalid parameter for property 'BumpCoordMultiplier'.\n";
         }
-        pMaterial->m_fBumpCoordMultiplier = fMultiplier;
+        pMaterial->m_fBumpCoordMultiplier = fBumpCoordMultiplier;
     }
     else if (stricmp("Doublesided", sProperty) == 0)
     {
-        int nDoublesided;
         if (sscanf(sValue1, "%d", &nDoublesided) == 0)
         {
             return "Invalid parameter for property 'Doublesided'.\n";
