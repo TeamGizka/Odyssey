@@ -481,6 +481,37 @@ inline Vector Interpolate(const Vector& vFirst, const Vector& vSecond, float fPo
 #include "../Aurora/aurlist.h"
 #include "math3d.h"
 
+class AABB
+{
+public:
+    enum
+    {
+        INTERNAL_NODE = -1,
+        POSITIVE_X = 0, POSITIVE_Y = 1, POSITIVE_Z = 2,
+        NEGATIVE_X = 3, NEGATIVE_Y = 4, NEGATIVE_Z = 5
+    };
+
+    AABB()
+    {
+        m_pRightChild = 0;
+        m_pLeftChild = 0;
+        m_nFaceIndex = INTERNAL_NODE;
+        m_nSplitMask = 0;
+    }
+    ~AABB()
+    {
+        delete m_pLeftChild;
+        delete m_pRightChild;
+    }
+
+    Vector m_vMinimum;
+    Vector m_vMaximum;
+    AABB* m_pLeftChild;
+    AABB* m_pRightChild;
+    int m_nFaceIndex;
+    int m_nSplitMask;
+};
+
 class nodedata;
 
 class BSPNode

@@ -739,37 +739,6 @@ extern List<Vector> g_tbones;
 
 #define AABB_BOUNDING_TOLERANCE 0.01f
 
-class AABB
-{
-public:
-    enum
-    {
-        INTERNAL_NODE = -1,
-        POSITIVE_X = 0, POSITIVE_Y = 1, POSITIVE_Z = 2,
-        NEGATIVE_X = 3, NEGATIVE_Y = 4, NEGATIVE_Z = 5
-    };
-
-    AABB()
-    {
-        m_pRightChild = 0;
-        m_pLeftChild = 0;
-        m_nFaceIndex = INTERNAL_NODE;
-        m_nSplitMask = 0;
-    }
-    ~AABB()
-    {
-        delete m_pLeftChild;
-        delete m_pRightChild;
-    }
-
-    Vector m_vMinimum;
-    Vector m_vMaximum;
-    AABB* m_pLeftChild;
-    AABB* m_pRightChild;
-    int m_nFaceIndex;
-    int m_nSplitMask;
-};
-
 int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fScale);
 
 class MdlNodeCloth : public MdlNodeTriMesh
