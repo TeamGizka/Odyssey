@@ -440,6 +440,24 @@ void CGameObject_Effects::RemoveEffectByCreator(unsigned long oidCreator)
     }
 }
 
+void CGameObject_Effects::RemoveSomeEffectsOfDurationType(unsigned short nDurationType)
+{
+    unsigned long nRemoved = 0;
+
+    for (unsigned long i = 0; i < m_lEffects.num; i++)
+    {
+        if (m_lEffects[i]->GetDurationType() == nDurationType)
+        {
+            RemoveEffectById(m_lEffects[i]->GetID(), FALSE);
+            i = 0;
+            if (++nRemoved > 20)
+            {
+                break;
+            }
+        }
+    }
+}
+
 // PC 0x004E13E0
 void CGameObject_Effects::UpdateEffectList(unsigned long nCalendarDay, unsigned long nTimeOfDay)
 {
@@ -487,6 +505,14 @@ void CGameObject_Effects::UpdateEffectList(unsigned long nCalendarDay, unsigned 
             pEffect->m_fDelay = 0.0f;
             ApplyEffect(pEffect, FALSE, FALSE);
         }
+    }
+}
+
+void CGameObject_Effects::PulseHeartbeatEffect(CGameEffect* pEffect)
+{
+    if (g_pAppBase->GetAIMaster()->OnEffectPulsed(GetParent(), pEffect) == CEffectListHandler::DELETE_EFFECT)
+    {
+        RemoveEffect(pEffect);
     }
 }
 
@@ -571,6 +597,35 @@ void CGameObject_Effects::RemoveEffectTarget(unsigned long oidTarget)
     }
 }
 
+void CGameObject_Effects::RemoveDelayedEffect(int nIndex)
+{
+    if (nIndex >= 0 && nIndex < m_lDelayedEffects.num)
+    {
+        m_lDelayedEffects.DelIndex(nIndex);
+    }
+}
+
+void CGameObject_Effects::ClearSpellEffectsOnOthers()
+{
+    for (int i = m_lEffectTargets.num - 1; i >= 0; i--)
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(m_lEffectTargets[i]));
+        if (pObject != NULL && pObject->GetCGameObject_Effects() != NULL)
+        {
+            CGameObject_Effects* pTarget = pObject->GetCGameObject_Effects();
+            for (int j = 0; j < pTarget->m_lEffects.num; j++)
+            {
+                if (pTarget->m_lEffects[j]->GetCreator() == GetParent()->GetId())
+                {
+                    pObject->GetCGameObject_Effects()->RemoveEffectById(pTarget->m_lEffects[j]->GetID(), FALSE);
+                    j = 0;
+                }
+            }
+        }
+    }
+    m_lEffectTargets.RemoveAll();
+}
+
 // PC 0x004E0130
 BOOL CGameObject_Effects::HasSpellEffectApplied(unsigned long nSpellId)
 {
@@ -596,6 +651,11 @@ CGameEffect* CGameObject_Effects::GetEffect(int nIndex)
         pEffect = m_lEffects[nIndex];
     }
     return pEffect;
+}
+
+CGameEffect* CGameObject_Effects::GetEffectByID(unsigned __int64 nID)
+{
+    return NULL;
 }
 
 // PC 0x004E01B0
