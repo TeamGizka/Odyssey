@@ -12,7 +12,7 @@
 #include "aurrenderdx.h"
 #include "aurcamera.h"
 #include "aurscene.h"
-
+#include "aurinternal.h"
 char* firstword(char* sMessage);
 int Parse(char* sText, int& nValue);
 int Parse(char* sValue, float& fValue);
@@ -119,6 +119,12 @@ static void SwapTextures(CAurTextureBasic*& pFirst, CAurTextureBasic*& pSecond)
     CAurTextureBasic* pTemp = pFirst;
     pFirst = pSecond;
     pSecond = pTemp;
+}
+
+// INFERRED: from the K2 library's text and the Android library (0x32d1f0)
+void AurTextureSetDynamicMemoryRatio(float fRatio)
+{
+    g_fDynamicMemoryRatio = fRatio;
 }
 
 // PC 0x00598D90
@@ -747,6 +753,12 @@ CAurTextureBasic::CAurTextureBasic(const char* sName, bool bNullTexture)
     }
 }
 
+// INFERRED: from the K2 library's text and the Android library (0x32ea90)
+void CAurTextureBasic::CalculateHashID()
+{
+    m_nHashID = AurTextureCalculateHashID(m_sName);
+}
+
 // PC 0x0059B820
 CAurTextureBasic::~CAurTextureBasic()
 {
@@ -868,6 +880,12 @@ void AurTextureFreeImage(unsigned char* pImage, int nSize, int nTxiSize, bool bP
     {
         delete[] pImage;
     }
+}
+
+// INFERRED: from the K2 library's text and the Android library (0x32d790)
+TextureController* AurTextureGetController(CAurTexture* pTexture)
+{
+    return ((CAurTextureBasic*)pTexture)->GetController();
 }
 
 // PC 0x0059C070
@@ -1356,6 +1374,71 @@ bool CAurTextureBasic::VerifyTextureParameters()
     return true;
 }
 
+// INFERRED: from the K2 library's text and the Android library (0x330990, 0x3309a0)
+void CAurTextureBasic::DownSample()
+{
+}
+
+void CAurTextureBasic::GetMemoryUsage(TEXTUREMEMORYSTATS* pStats)
+{
+    if (!m_bMemoryDirty)
+    {
+        memset(pStats, 0, sizeof(TEXTUREMEMORYSTATS));
+        pStats->m_nTotal = m_nMemorySize;
+    }
+    else
+    {
+        if (!m_bFullyLoaded || IsNull())
+        {
+            memset(pStats, 0, sizeof(TEXTUREMEMORYSTATS));
+            return;
+        }
+        int nShift = m_nLevel - m_nUploadedLevels;
+        if (m_bCompressed)
+        {
+            m_nMemorySize = ImageGetS3TCSize(m_nWidth >> nShift, m_nHeight >> nShift, m_nBPP);
+        }
+        else
+        {
+            int nWidth = max(2, m_nWidth >> nShift);
+            int nHeight = max(2, m_nHeight >> nShift);
+            int nBPP = m_nBPP;
+            if (CAurInternal::m_nColorDepth == 16 && nBPP > 2)
+            {
+                nBPP = 2;
+            }
+            else if (nBPP == 3)
+            {
+                nBPP = 4;
+            }
+            m_nMemorySize = nWidth * nHeight * nBPP;
+            if (m_bMipMap)
+            {
+                m_nMemorySize = (4 * m_nMemorySize) / 3;
+            }
+        }
+        m_bMemoryDirty = false;
+        memset(pStats, 0, sizeof(TEXTUREMEMORYSTATS));
+        pStats->m_nTotal = m_nMemorySize;
+    }
+    if (strstr(m_sName, "_a01") != NULL || strstr(m_sName, "_a00") != NULL || strstr(m_sName, "_l00") != NULL)
+    {
+        pStats->m_nInterface = m_nMemorySize;
+    }
+    else if (m_bCubeMap)
+    {
+        pStats->m_nCubeMap = m_nMemorySize;
+    }
+    else if (IsBumpMap() || IsNormalMap())
+    {
+        pStats->m_nBumpMap = m_nMemorySize;
+    }
+    else if (m_bCompressed)
+    {
+        pStats->m_nStatic = m_nMemorySize;
+    }
+}
+
 // PC 0x0059BB40
 void CAurTextureBasic::BuildAndStoreTexture()
 {
@@ -1446,6 +1529,20 @@ void CAurTextureBasic::ConstructImage()
     }
 }
 
+// INFERRED: from the K2 library's text and the Android library (0x331060)
+void CAurTextureBasic::CheckAttributes()
+{
+    if (m_pImage == NULL)
+    {
+        if (m_nBumpType != 0)
+        {
+            m_nBPP = 1;
+        }
+        m_nWidth = max(2, m_nWidth);
+        m_nHeight = max(2, m_nHeight);
+    }
+}
+
 // PC 0x0059B030
 int CAurTextureBasic::glImage(bool bMipMaps, unsigned char* pImage)
 {
@@ -1525,6 +1622,30 @@ int CAurTextureBasic::glImage(bool bMipMaps, unsigned char* pImage)
     return m_nTextureID;
 }
 
+// INFERRED: from the K2 library's text and the Android library (0x331520, 0x331570)
+int CAurTextureBasic::CanDownSampleFurther()
+{
+    int nShift = m_nLevel - m_nUploadedLevels;
+    if (m_nLevel < m_nDownsampleMax && (m_nWidth >> nShift) > 2 && (m_nHeight >> nShift) > 2)
+    {
+        return 1;
+    }
+    return 0;
+}
+
+void CAurTextureBasic::SetNewDownSampleLevel(int nLevels)
+{
+    if (!IsNull())
+    {
+        m_nLevel = min(m_nLevel + nLevels, m_nDownsampleMax);
+        if (m_nLevel != m_nUploadedLevels)
+        {
+            m_bMemoryDirty = true;
+            RefreshTextures.AddUnique(this);
+        }
+    }
+}
+
 // PC 0x00599660
 unsigned int AurTextureGetTID(CAurTexture* pTexture)
 {
@@ -1561,6 +1682,11 @@ void CAurTextureBasic::AsNormalizeVectorCubeMap()
     D3DRender::Disable(Aurora::ENABLE_TEXTURE_CUBE_MAP);
     D3DRender::Disable(Aurora::ENABLE_NORMALIZE);
     D3DRender::SetActiveTexture(0);
+}
+
+// INFERRED: from the K2 library's text and the Android library (0x330ee0)
+void CAurTextureBasic::AsShadowMap()
+{
 }
 
 // PC 0x0059CB10
@@ -1729,6 +1855,31 @@ int AurTextureGetMaxTexID()
     return maxtexid;
 }
 
+// INFERRED: from the K2 library's text and the Android library (0x332140)
+void AurTextureCalculateNewTexMem(List<CAurTextureBasic*>& lstTextures, TEXTUREMEMORYSTATS* pStats)
+{
+    pStats->m_nInterface = 0;
+    pStats->m_nTotal = 0;
+    pStats->m_nCubeMap = 0;
+    pStats->m_nStatic = 0;
+    pStats->m_nBumpMap = 0;
+    for (int i = 0; i < lstTextures.m_nCount; i++)
+    {
+        CAurTextureBasic* pTexture = lstTextures[i];
+        pTexture->BuildAndStoreTexture();
+        if (!pTexture->m_bTemporary)
+        {
+            TEXTUREMEMORYSTATS stats;
+            pTexture->GetMemoryUsage(&stats);
+            pStats->m_nBumpMap += stats.m_nBumpMap;
+            pStats->m_nStatic += stats.m_nStatic;
+            pStats->m_nCubeMap += stats.m_nCubeMap;
+            pStats->m_nInterface += stats.m_nInterface;
+            pStats->m_nTotal += stats.m_nTotal;
+        }
+    }
+}
+
 void AurTextureClearAll()
 {
 }
@@ -1769,6 +1920,17 @@ void AurTextureFreeAll()
             pTexture->m_nTextureID = 0;
         }
     }
+}
+
+// INFERRED: from the K2 library's text and the Android library (0x332500, 0x332530)
+void AurTextureMemCheck(List<CAurTextureBasic*>& lstTextures, int nBudget, TEXTUREMEMORYSTATS* pStats, float fRatio)
+{
+    AurTextureCalculateNewTexMem(lstTextures, pStats);
+}
+
+int AurTextureGetMem()
+{
+    return maxtexmem;
 }
 
 // PC 0x0059BE10
@@ -2036,6 +2198,29 @@ void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare)
     pDepthStencil->Release();
     pTexture->Release();
 }
+
+// INFERRED: from the K2 library's text and the Android library (0x333b10, 0x333d80, 0x333da0)
+char* savegamesnapshot(char* sArguments)
+{
+    char sName[64];
+    int nSize = 0;
+    if (sscanf(sArguments, "%s %d", sName, &nSize) != 2)
+    {
+        return "Usage: savegamesnapshot imagename dimension";
+    }
+    AurSaveGameSnapshot(sName, nSize, true);
+    return "Attempted to save save game file";
+}
+
+void AurTextureSuspendUpdates()
+{
+    g_bIsSuspended = true;
+}
+
+void AurTextureResumeUpdates()
+{
+    g_bIsSuspended = false;
+}
 // PC 0x0059A0F0
 void AurTextureSetModeStatic()
 {
@@ -2046,10 +2231,138 @@ void AurTextureSetModeDynamic()
 {
     g_bModeIsDynamic = true;
 }
+
+// INFERRED: from the K2 library's text and the Android library (0x333e00, 0x333ee0)
+void AurTextureEnableLowEndEnvMapping(Vector vColor)
+{
+    CAurTextureBasic::m_vLowEndEnvMapColor = vColor;
+    CAurTextureBasic::m_bLowEndEnvMapEnabled = true;
+    int i;
+    for (i = 0; i < CAurTextureBasic::m_StaticTextureList.m_nCount; i++)
+    {
+        if (CAurTextureBasic::m_StaticTextureList[i]->m_bEnvMapped)
+        {
+            CAurTextureBasic::m_StaticTextureList[i]->Reset();
+            RefreshTextures.Add(CAurTextureBasic::m_StaticTextureList[i]);
+        }
+    }
+    for (i = 0; i < CAurTextureBasic::m_DynamicTextureList.m_nCount; i++)
+    {
+        if (CAurTextureBasic::m_DynamicTextureList[i]->m_bEnvMapped)
+        {
+            CAurTextureBasic::m_DynamicTextureList[i]->Reset();
+            RefreshTextures.Add(CAurTextureBasic::m_DynamicTextureList[i]);
+        }
+    }
+}
+
+void AurTextureDisableLowEndEnvMapping()
+{
+    CAurTextureBasic::m_bLowEndEnvMapEnabled = false;
+    int i;
+    for (i = 0; i < CAurTextureBasic::m_StaticTextureList.m_nCount; i++)
+    {
+        if (CAurTextureBasic::m_StaticTextureList[i]->m_bEnvMapped)
+        {
+            CAurTextureBasic::m_StaticTextureList[i]->Reset();
+            RefreshTextures.Add(CAurTextureBasic::m_StaticTextureList[i]);
+        }
+    }
+    for (i = 0; i < CAurTextureBasic::m_DynamicTextureList.m_nCount; i++)
+    {
+        if (CAurTextureBasic::m_DynamicTextureList[i]->m_bEnvMapped)
+        {
+            CAurTextureBasic::m_DynamicTextureList[i]->Reset();
+            RefreshTextures.Add(CAurTextureBasic::m_DynamicTextureList[i]);
+        }
+    }
+}
 // PC 0x0059A110
 bool AurTextureEnvMapDisabled()
 {
     return CAurTextureBasic::m_bLowEndEnvMapEnabled;
+}
+
+// INFERRED: from the K2 library's text and the Android library (0x333fd0..0x3344f7)
+char* enablelowendenvmapping(char* sArguments)
+{
+    Vector vColor;
+
+    if (sscanf(sArguments, "%f %f %f", &vColor.m_fX, &vColor.m_fY, &vColor.m_fZ) != 3)
+    {
+        return "Usage: enablelowendenvmapping red green blue";
+    }
+    AurTextureEnableLowEndEnvMapping(vColor);
+    return "Success.";
+}
+
+char* disablelowendenvmapping(char* sArguments)
+{
+    AurTextureDisableLowEndEnvMapping();
+    return "Success.";
+}
+
+int sorttexturelist(const void* pFirstName, const void* pSecondName)
+{
+    return strcmp((const char*)pFirstName, (const char*)pSecondName);
+}
+
+char* listalltextures(char* sArguments)
+{
+    char sLines[1000][50];
+    char sSpaces[33];
+    TEXTUREMEMORYSTATS stats;
+    int nCount = 0;
+    int nTotal = 0;
+    int i, j;
+
+    strcpy(sSpaces, "                                ");
+    FILE* pFile = fopen("texturelist.txt", "wa");
+    if (pFile == NULL)
+    {
+        return "Failure.";
+    }
+    for (i = 0; i < CAurTextureBasic::m_OrderedTextureList.m_nCount; i++)
+    {
+        CAurTextureBasic* pTexture = CAurTextureBasic::m_OrderedTextureList[i];
+        if (strstr(pTexture->m_sName, "_a01") == NULL && strstr(pTexture->m_sName, "_a00") == NULL &&
+            strstr(pTexture->m_sName, "_l00") == NULL)
+        {
+            pTexture->GetMemoryUsage(&stats);
+            if (pTexture->GetCompressedSize() != 0)
+            {
+                sprintf(sLines[nCount], "%s.dds - %d\n", pTexture->m_sName, stats.m_nTotal);
+            }
+            else
+            {
+                sprintf(sLines[nCount], "%s.tga - %d\n", pTexture->m_sName, stats.m_nTotal);
+            }
+            nCount++;
+            nTotal += stats.m_nTotal;
+        }
+    }
+    qsort(sLines, nCount, 50, sorttexturelist);
+    for (i = 0; i < nCount; i++)
+    {
+        for (j = 0; j < strlen(sLines[i]); j++)
+        {
+            if (sLines[i][j] == '.' && (sLines[i][j + 1] == 'd' || sLines[i][j + 1] == 't'))
+            {
+                break;
+            }
+        }
+        fwrite(sSpaces, 1, 32 - j, pFile);
+        fwrite(sLines[i], 1, strlen(sLines[i]), pFile);
+    }
+    sprintf(sLines[0], "\n\n                                %d - %d\n", nCount, nTotal);
+    fwrite(sLines[0], 1, strlen(sLines[0]), pFile);
+    fclose(pFile);
+    return "Success.";
+}
+
+int AurTextureSizeofMipLevel(int nWidth, int nHeight, int nBlockSize)
+{
+    return nBlockSize * ((nHeight + 3) / 4) * ((nWidth + 3) / 4);
 }
 // PC 0x0059A120
 int AurTextureSizeofDXTXImage(int nWidth, int nHeight, int nBlockSize, int nMipMaps, bool bAlign)
@@ -2103,6 +2416,27 @@ void AurTextureSetFrame(char* sName, int nFrame, int nMode)
         }
         pTexture->SetTIDIndex(nFrame);
     }
+}
+
+// INFERRED: from the K2 library's text and the Android library (0x334580, 0x3345c0)
+int AurTextureGetFrame(char* sName)
+{
+    CAurTextureBasic* pTexture = BinaryFindTexture(sName);
+    if (pTexture != NULL)
+    {
+        return pTexture->GetTIDIndex();
+    }
+    return -1;
+}
+
+int AurTextureGetNumFrames(char* sName)
+{
+    CAurTextureBasic* pTexture = BinaryFindTexture(sName);
+    if (pTexture != NULL)
+    {
+        return pTexture->GetNumX() * pTexture->GetNumY();
+    }
+    return -1;
 }
 
 // PC 0x0059A3B0
