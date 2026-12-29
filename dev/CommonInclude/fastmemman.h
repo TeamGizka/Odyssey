@@ -21,20 +21,7 @@ public:
     CFastMemoryManager();
     ~CFastMemoryManager();
 
-    void* Malloc(int nSize)
-    {
-        if (m_pCurrentPage == NULL || m_pCurrentPage->m_nUsed + nSize > m_pCurrentPage->m_nSize)
-        {
-            if (!AllocatePage(nSize))
-            {
-                return NULL;
-            }
-        }
-
-        char* pMemory = m_pCurrentPage->m_pData + m_pCurrentPage->m_nUsed;
-        m_pCurrentPage->m_nUsed += nSize;
-        return pMemory;
-    }
+    void* Malloc(int nSize);
 
     void Free(void* pMemory);
     void Clear();

@@ -2249,6 +2249,12 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
     }
 }
 
+CExoPackedFile::CExoPackedFile()
+{
+    m_bLoaded = 0;
+    m_bHeaderLoaded = 0;
+}
+
 // PC 0x00660620
 CExoPackedFile::~CExoPackedFile()
 {
@@ -2284,12 +2290,6 @@ void CExoResFile::AddRefCount()
     m_nRefCount++;
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //

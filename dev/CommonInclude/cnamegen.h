@@ -23,14 +23,7 @@ public:
     CNameGen();
     virtual ~CNameGen();
 
-    void UnloadNameTable()
-    {
-        if (m_bNameTableLoaded)
-        {
-            m_bNameTableLoaded = FALSE;
-            m_pRes->Release();
-        }
-    }
+    void UnloadNameTable();
     BOOL LoadNameTable(CExoString sNameTable);
     CExoString GetRandomName();
     CExoString GetRandomName(unsigned short nRace, unsigned char nGender);

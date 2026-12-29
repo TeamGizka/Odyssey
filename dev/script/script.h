@@ -202,10 +202,7 @@ public:
 class CVirtualMachineCache
 {
 public:
-    ~CVirtualMachineCache()
-    {
-        ClearAllFiles();
-    }
+    ~CVirtualMachineCache();
 
     void ClearAllFiles();
     void PrecacheFile(const CExoString& sFileName);

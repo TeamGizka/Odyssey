@@ -302,13 +302,6 @@ static int s_bFirstInput = 1;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-
 // PC 0x00666850
 BOOL CALLBACK cbCtrlEnum(LPCDIDEVICEINSTANCE pInstance, LPVOID pContext)
 {
@@ -431,6 +424,13 @@ CXbInput::~CXbInput()
         m_pDirectInput->Release();
         m_pDirectInput = NULL;
     }
+}
+
+void CXbInput::CloseGamepad(int nPort)
+{
+    m_aGamepads[nPort].Init();
+    m_nNumGamepads--;
+    m_nOpenGamepads ^= 1 << nPort;
 }
 
 void CXbInput::MapControl(int nInputClass, int nControl, int nAction, int nMode)

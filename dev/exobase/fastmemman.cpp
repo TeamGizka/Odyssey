@@ -28,6 +28,21 @@ void CFastMemoryManager::Clear()
     }
 }
 
+void* CFastMemoryManager::Malloc(int nSize)
+{
+    if (m_pCurrentPage == NULL || m_pCurrentPage->m_nUsed + nSize > m_pCurrentPage->m_nSize)
+    {
+        if (!AllocatePage(nSize))
+        {
+            return NULL;
+        }
+    }
+
+    char* pMemory = m_pCurrentPage->m_pData + m_pCurrentPage->m_nUsed;
+    m_pCurrentPage->m_nUsed += nSize;
+    return pMemory;
+}
+
 // PC 0x00665970
 bool CFastMemoryManager::AllocatePage(int nSize)
 {

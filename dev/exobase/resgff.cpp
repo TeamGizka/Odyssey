@@ -286,6 +286,16 @@ BOOL CResGFF::OnResourceFreed()
     return TRUE;
 }
 
+CResGFFStruct* CResGFF::GetStruct(CResStruct* pStructure)
+{
+    if (pStructure != NULL && m_pHeader != NULL && m_pStruct != NULL &&
+        pStructure->m_nStructIndex < m_pHeader->m_nStructCount)
+    {
+        return &m_pStruct[pStructure->m_nStructIndex];
+    }
+    return NULL;
+}
+
 // PC 0x006504C0
 void CResGFF::ReleaseResource()
 {
@@ -863,16 +873,6 @@ unsigned char* CResGFF::AddDataLayoutList(unsigned long nOldOffset,
     return NULL;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

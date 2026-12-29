@@ -135,15 +135,7 @@ public:
     virtual BOOL OnResourceServiced();
 
     void ReleaseResource();
-    CResGFFStruct* GetStruct(CResStruct* pStructure)
-    {
-        if (pStructure != NULL && m_pHeader != NULL && m_pStruct != NULL &&
-            pStructure->m_nStructIndex < m_pHeader->m_nStructCount)
-        {
-            return &m_pStruct[pStructure->m_nStructIndex];
-        }
-        return NULL;
-    }
+    CResGFFStruct* GetStruct(CResStruct* pStructure);
 
     CResGFFField* GetField(CResGFFStruct* pStruct, unsigned long nIndex);
     CResGFFField* GetField(CResStruct* pStructure, unsigned long nIndex);

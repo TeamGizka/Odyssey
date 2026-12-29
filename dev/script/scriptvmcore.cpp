@@ -1635,11 +1635,6 @@
 //
 //
 //
-//
-//
-//
-//
-
 // PC 0x00693EE0
 CVirtualMachineScript::CVirtualMachineScript()
 {
@@ -2147,6 +2142,11 @@ void CVirtualMachineFile::GetData(char** ppData, unsigned long& nSize)
 {
     *ppData = m_pRes->GetNCSDataPtr();
     nSize = m_pRes->GetNCSSize();
+}
+
+CVirtualMachineCache::~CVirtualMachineCache()
+{
+    ClearAllFiles();
 }
 
 // PC 0x00695570

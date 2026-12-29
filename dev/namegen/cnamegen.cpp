@@ -15,6 +15,15 @@ CNameGen::CNameGen()
     m_nGender = 0;
 }
 
+void CNameGen::UnloadNameTable()
+{
+    if (m_bNameTableLoaded)
+    {
+        m_bNameTableLoaded = FALSE;
+        m_pRes->Release();
+    }
+}
+
 // PC 0x006809A0
 CNameGen::~CNameGen()
 {

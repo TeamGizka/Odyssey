@@ -145,12 +145,7 @@ public:
     ~CXbInput();
 
     int OpenGamepad(int nPort);
-    void CloseGamepad(int nPort)
-    {
-        m_aGamepads[nPort].Init();
-        m_nNumGamepads--;
-        m_nOpenGamepads ^= 1 << nPort;
-    }
+    void CloseGamepad(int nPort);
     void SetActiveGamepad(int nGamepad, int nPlayer);
     int GetActiveGamepad(int nPlayer) { return m_anActiveGamepads[nPlayer]; }  // name inferred: the getter beside SetActiveGamepad
     int UpdateGamepads();

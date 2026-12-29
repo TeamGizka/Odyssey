@@ -6,11 +6,7 @@
 class CExoPackedFile
 {
 public:
-    CExoPackedFile()
-    {
-        m_bLoaded = 0;
-        m_bHeaderLoaded = 0;
-    }
+    CExoPackedFile();
 
     virtual ~CExoPackedFile();
 
