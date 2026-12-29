@@ -4694,7 +4694,8 @@ char* usevisibilitygraph(char* sArguments)
     Scene* pScene = GetHighestPriorityScene();
     if (pScene == NULL)
         return "No current scene.";
-    sprintf(g_sConsoleBuffer, "%d", !pScene->GetIgnoreVisibilityGraph());
+    BOOL bEnabled = !pScene->GetIgnoreVisibilityGraph();
+    sprintf(g_sConsoleBuffer, "%d", bEnabled);
     return g_sConsoleBuffer;
 }
 
