@@ -80,6 +80,149 @@ const int CGameObject_AI::AI_UPDATE_FREQUENCY = 6000;
 const int CGameObject_AI::AI_UPDATE_STAGGER = 2000;
 const int CGameObject_AI::AI_TIME_SLICE = 1000;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x004D8F70
 CAIActionNode::CAIActionNode()
 {
@@ -302,103 +445,6 @@ void CGameObject_AI::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
     }
 }
 
-// PC 0x004DA480
-void CGameObject_AI::AddAction(
-    unsigned long nActionType, unsigned short nGroupId,
-    unsigned long nParamType1, void* pParameter1, unsigned long nParamType2,
-    void* pParameter2, unsigned long nParamType3, void* pParameter3,
-    unsigned long nParamType4, void* pParameter4, unsigned long nParamType5,
-    void* pParameter5, unsigned long nParamType6, void* pParameter6,
-    unsigned long nParamType7, void* pParameter7, unsigned long nParamType8,
-    void* pParameter8, unsigned long nParamType9, void* pParameter9,
-    unsigned long nParamType10, void* pParameter10, unsigned long nParamType11,
-    void* pParameter11, unsigned long nParamType12, void* pParameter12)
-{
-    if (m_bAIActive != TRUE)
-    {
-        return;
-    }
-
-    CAIActionNode* pNode = new CAIActionNode;
-    unsigned short nNewGroupId;
-
-    pNode->m_nActionId = nActionType;
-    nNewGroupId = nGroupId;
-    pNode->m_bInterruptable = TRUE;
-    if (nGroupId == ACTION_GROUP_NEW)
-    {
-        nNewGroupId = m_nNextGroupId;
-        m_nNextGroupId = nNewGroupId + 1;
-        if (m_nNextGroupId == ACTION_GROUP_NEW)
-        {
-            m_nNextGroupId = 0;
-        }
-        m_nCurrentGroupId = nNewGroupId;
-        pNode->m_nGroupId = nNewGroupId;
-    }
-    else if (nGroupId == ACTION_GROUP_LAST)
-    {
-        nNewGroupId = m_nCurrentGroupId;
-        pNode->m_nGroupId = nNewGroupId;
-    }
-    else
-    {
-        pNode->m_nGroupId = nNewGroupId;
-    }
-
-    if (nParamType1 != 0)
-    {
-        AddActionNodeParameter(pNode, 0, nParamType1, pParameter1);
-        if (nParamType2 != 0)
-        {
-            AddActionNodeParameter(pNode, 1, nParamType2, pParameter2);
-            if (nParamType3 != 0)
-            {
-                AddActionNodeParameter(pNode, 2, nParamType3, pParameter3);
-                if (nParamType4 != 0)
-                {
-                    AddActionNodeParameter(pNode, 3, nParamType4, pParameter4);
-                    if (nParamType5 != 0)
-                    {
-                        AddActionNodeParameter(pNode, 4, nParamType5, pParameter5);
-                        if (nParamType6 != 0)
-                        {
-                            AddActionNodeParameter(pNode, 5, nParamType6, pParameter6);
-                            if (nParamType7 != 0)
-                            {
-                                AddActionNodeParameter(pNode, 6, nParamType7, pParameter7);
-                                if (nParamType8 != 0)
-                                {
-                                    AddActionNodeParameter(pNode, 7, nParamType8, pParameter8);
-                                    if (nParamType9 != 0)
-                                    {
-                                        AddActionNodeParameter(pNode, 8, nParamType9, pParameter9);
-                                        if (nParamType10 != 0)
-                                        {
-                                            AddActionNodeParameter(pNode, 9, nParamType10, pParameter10);
-                                            if (nParamType11 != 0)
-                                            {
-                                                AddActionNodeParameter(pNode, 10, nParamType11, pParameter11);
-                                                if (nParamType12 != 0)
-                                                {
-                                                    AddActionNodeParameter(pNode, 11, nParamType12, pParameter12);
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    m_lActionQueue.AddTail(pNode);
-
-    TestActionList();
-}
-
 // PC 0x004D90A0
 void CGameObject_AI::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -536,6 +582,103 @@ BOOL CGameObject_AI::Save(CResGFF* pRes, CResStruct* pStruct)
 
     SaveActionQueue(pRes, &cAIStruct);
     return TRUE;
+}
+
+// PC 0x004DA480
+void CGameObject_AI::AddAction(
+    unsigned long nActionType, unsigned short nGroupId,
+    unsigned long nParamType1, void* pParameter1, unsigned long nParamType2,
+    void* pParameter2, unsigned long nParamType3, void* pParameter3,
+    unsigned long nParamType4, void* pParameter4, unsigned long nParamType5,
+    void* pParameter5, unsigned long nParamType6, void* pParameter6,
+    unsigned long nParamType7, void* pParameter7, unsigned long nParamType8,
+    void* pParameter8, unsigned long nParamType9, void* pParameter9,
+    unsigned long nParamType10, void* pParameter10, unsigned long nParamType11,
+    void* pParameter11, unsigned long nParamType12, void* pParameter12)
+{
+    if (m_bAIActive != TRUE)
+    {
+        return;
+    }
+
+    CAIActionNode* pNode = new CAIActionNode;
+    unsigned short nNewGroupId;
+
+    pNode->m_nActionId = nActionType;
+    nNewGroupId = nGroupId;
+    pNode->m_bInterruptable = TRUE;
+    if (nGroupId == ACTION_GROUP_NEW)
+    {
+        nNewGroupId = m_nNextGroupId;
+        m_nNextGroupId = nNewGroupId + 1;
+        if (m_nNextGroupId == ACTION_GROUP_NEW)
+        {
+            m_nNextGroupId = 0;
+        }
+        m_nCurrentGroupId = nNewGroupId;
+        pNode->m_nGroupId = nNewGroupId;
+    }
+    else if (nGroupId == ACTION_GROUP_LAST)
+    {
+        nNewGroupId = m_nCurrentGroupId;
+        pNode->m_nGroupId = nNewGroupId;
+    }
+    else
+    {
+        pNode->m_nGroupId = nNewGroupId;
+    }
+
+    if (nParamType1 != 0)
+    {
+        AddActionNodeParameter(pNode, 0, nParamType1, pParameter1);
+        if (nParamType2 != 0)
+        {
+            AddActionNodeParameter(pNode, 1, nParamType2, pParameter2);
+            if (nParamType3 != 0)
+            {
+                AddActionNodeParameter(pNode, 2, nParamType3, pParameter3);
+                if (nParamType4 != 0)
+                {
+                    AddActionNodeParameter(pNode, 3, nParamType4, pParameter4);
+                    if (nParamType5 != 0)
+                    {
+                        AddActionNodeParameter(pNode, 4, nParamType5, pParameter5);
+                        if (nParamType6 != 0)
+                        {
+                            AddActionNodeParameter(pNode, 5, nParamType6, pParameter6);
+                            if (nParamType7 != 0)
+                            {
+                                AddActionNodeParameter(pNode, 6, nParamType7, pParameter7);
+                                if (nParamType8 != 0)
+                                {
+                                    AddActionNodeParameter(pNode, 7, nParamType8, pParameter8);
+                                    if (nParamType9 != 0)
+                                    {
+                                        AddActionNodeParameter(pNode, 8, nParamType9, pParameter9);
+                                        if (nParamType10 != 0)
+                                        {
+                                            AddActionNodeParameter(pNode, 9, nParamType10, pParameter10);
+                                            if (nParamType11 != 0)
+                                            {
+                                                AddActionNodeParameter(pNode, 10, nParamType11, pParameter11);
+                                                if (nParamType12 != 0)
+                                                {
+                                                    AddActionNodeParameter(pNode, 11, nParamType12, pParameter12);
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    m_lActionQueue.AddTail(pNode);
+
+    TestActionList();
 }
 
 // PC 0x004D94B0
@@ -700,149 +843,6 @@ int CGameObject_AI::TerminateAISliceAfterAction(unsigned long nAction)
     }
     return FALSE;
 }
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004DF450
 void CGameObject_AI::RunActions(unsigned long nCalendarDay, unsigned long nTimeOfDay, unsigned __int64 nTimeAvailable)
@@ -3265,7 +3265,7 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     m_pConversation->SetOwnerForCamera(m_oidOwnerForCamera);
     m_oidOwnerForCamera = OBJECT_INVALID;
     pTarget->SetConversationOwner(GetParent()->m_oidSelf.m_nId);
-    m_oidConversationOwner = GetParent()->m_oidSelf.m_nId;
+    SetConversationOwner(GetParent()->m_oidSelf.m_nId);
     if (pTarget->AsCPlayerCreature())
     {
         pTarget->AsCCreature()->SetAnimation(ANIMATION_CONVERSATION_LISTEN, 1.0f, 0, 0.0f, NULL);
