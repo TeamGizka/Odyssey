@@ -9,6 +9,12 @@
 #include "cvartable.h"
 #include "cscriptlocation.h"
 
+const int CScriptVarTable::VARTYPE_INTEGER = 1;
+const int CScriptVarTable::VARTYPE_FLOAT = 2;
+const int CScriptVarTable::VARTYPE_STRING = 3;
+const int CScriptVarTable::VARTYPE_OBJECT = 4;
+const int CScriptVarTable::VARTYPE_LOCATION = 5;
+
 // PC 0x00472810
 CScriptVar* CScriptVarTable::MatchIndex(unsigned long oidObject, unsigned short nIndex, unsigned short nType, BOOL bCreate)
 {

@@ -18,12 +18,6 @@ class CCrowdObject;
 #define CROWDGOAL_TYPE_SPAWN        2
 #define CROWDGOAL_TYPE_KILL         3
 
-// What a member of the crowd does (CCrowdVehicle::m_nState)
-#define CROWDVEHICLE_STATE_NEEDS_GOAL   1
-#define CROWDVEHICLE_STATE_SEEK         2
-#define CROWDVEHICLE_STATE_AT_GOAL      3
-#define CROWDVEHICLE_STATE_STOPPED      6
-
 ///////////////////////////////////////////////////////////////////////////////
 //  CCrowdAttribute
 //
@@ -113,6 +107,14 @@ public:
     Vector SteerRandom(Vector);
     Vector SteerWander();
 
+    // What a member of the crowd does (m_nState)
+    static const unsigned char STATE_NONE;
+    static const unsigned char STATE_SEEK;
+    static const unsigned char STATE_WAIT;
+    static const unsigned char STATE_ACTION;
+    static const unsigned char STATE_DIE;
+    static const unsigned char STATE_STOP;
+
     static float MASS;
     static float MAX_FORCE;
     static float MAX_SPEED;
@@ -127,7 +129,7 @@ public:
     Vector m_vSide;                         // +48
     Vector m_vOrientation;                  // +60
     unsigned char m_nActivity;              // +72
-    unsigned char m_nState;                 // +73, CROWDVEHICLE_STATE_
+    unsigned char m_nState;                 // +73, STATE_
     float m_fStateTime;                     // +76, the seconds left in the state
     BOOL m_bNearPlayer;                      // +80
     unsigned char m_nActivityLevel;         // +84
@@ -199,6 +201,9 @@ public:
     float m_fMaxX;                          // +8016
     float m_fMaxY;                          // +8020
     BOOL m_bFlat;                            // +8024, on flat ground: no height tests
+
+    static const __int64 DEFAULT_FREQUENCY;
+    static const float DEFAULT_RADIUS;
 };
 
 #endif

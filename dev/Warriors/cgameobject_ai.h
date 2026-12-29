@@ -323,6 +323,13 @@ public:
     double m_fTimeFactor;                   // +272
     CVOSoundBank* m_pVOSoundBank;           // +280
     unsigned char m_pReserved284[4];        // +284, not named yet
+
+    static const int ACTION_IN_PROGRESS;
+    static const int ACTION_COMPLETE;
+    static const int ACTION_FAILED;
+    static const int AI_UPDATE_FREQUENCY;     // between two heartbeats of an object, in milliseconds
+    static const int AI_UPDATE_STAGGER;
+    static const int AI_TIME_SLICE;           // what one update may spend running actions, in milliseconds
 };
 
 #endif

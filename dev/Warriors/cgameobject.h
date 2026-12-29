@@ -69,17 +69,17 @@ class CAnimBase;
 //
 //
 //
-//
 
 class CGameObject
 {
 public:
-    enum
-    {
-        ACTION_IN_PROGRESS = 1,
-        ACTION_COMPLETE = 2,
-        ACTION_FAILED = 3
-    };
+    // What an action tells the queue that runs it:
+    // it goes on, it is done, or it is given up
+    //
+    static const int ACTION_IN_PROGRESS;
+    static const int ACTION_COMPLETE;
+    static const int ACTION_FAILED;
+
 
     static CExoLocString BLANKNAME;
     static Vector HILITE_RED, HILITE_GREEN, HILITE_BLUE, HILITE_CYAN;

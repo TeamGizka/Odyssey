@@ -37,11 +37,8 @@
 #define SOUNDSET_ENTRY_CONVERSATION     6
 #define VOCUE_RESULT_NOT_FOUND          300
 
-// The time between two heartbeats of an object, in milliseconds
-#define AI_HEARTBEAT_INTERVAL           6000
 
-// The time one AI update may spend running actions (ms), and the queue lengths that are cut back
-#define AI_TIME_SLICE                   1000
+// The queue lengths that are cut back
 #define ACTION_QUEUE_WARNING_LIMIT      75
 #define ACTION_QUEUE_CLEAR_LIMIT        500
 #define ACTION_QUEUE_DELETE_LIMIT       1000
@@ -67,18 +64,21 @@
 // A played animation this long or longer loops, and the flag of an animation a script plays
 #define ANIMATION_DURATION_LOOPING      30.0
 #define ANIMATION_FLAG_SCRIPTED         0x800
-
 // The sound set entry a refused conversation plays, and the animation of the player who listens
 #define SOUNDSET_HELLO                  6
 #define ANIMATION_CONVERSATION_LISTEN   8
-
 // The drive states of a player
 #define PLAYER_DRIVE_NONE               0
 #define PLAYER_DRIVE_DRIVING            1
 #define PLAYER_DRIVE_STOPPED            2
-
 // The fade of the voice over a conversation stops
 #define CONVERSATION_VO_FADE_TIME       331
+const int CGameObject_AI::ACTION_IN_PROGRESS = 1;
+const int CGameObject_AI::ACTION_COMPLETE = 2;
+const int CGameObject_AI::ACTION_FAILED = 3;
+const int CGameObject_AI::AI_UPDATE_FREQUENCY = 6000;
+const int CGameObject_AI::AI_UPDATE_STAGGER = 2000;
+const int CGameObject_AI::AI_TIME_SLICE = 1000;
 
 // PC 0x004D8F70
 CAIActionNode::CAIActionNode()
@@ -170,7 +170,7 @@ BOOL CGameObject_AI::Load(CResGFF* pRes, CResStruct* pStruct)
     unsigned long nStagger = 0;
     for (int i = 1; i < 9; i++)
     {
-        nStagger += ((nIndex & 1) * AI_HEARTBEAT_INTERVAL) >> i;
+        nStagger += ((nIndex & 1) * AI_UPDATE_FREQUENCY) >> i;
         nIndex >>= 1;
     }
     m_nLastUpdateTimeOfDay += nStagger;
@@ -848,7 +848,7 @@ int CGameObject_AI::TerminateAISliceAfterAction(unsigned long nAction)
 void CGameObject_AI::RunActions(unsigned long nCalendarDay, unsigned long nTimeOfDay, unsigned __int64 nTimeAvailable)
 {
     int bDone = FALSE;
-    int nResult = CGameObject::ACTION_FAILED;
+    int nResult = ACTION_FAILED;
     int nAction = 0;
     unsigned long nObjectType = m_pParent->m_oidSelf.GetObjectType();
 
@@ -869,7 +869,7 @@ void CGameObject_AI::RunActions(unsigned long nCalendarDay, unsigned long nTimeO
             }
             m_pCurrentActionNode = pNode;
             nAction = pNode->m_nActionId;
-            nResult = CGameObject::ACTION_FAILED;
+            nResult = ACTION_FAILED;
             pNode->m_bInterruptable = FALSE;
 
             switch (nAction)
@@ -956,7 +956,7 @@ void CGameObject_AI::RunActions(unsigned long nCalendarDay, unsigned long nTimeO
                     {
                         SetLockOrientationToObject(CObjectId::INVALID_ID);
                     }
-                    nResult = CGameObject::ACTION_IN_PROGRESS;
+                    nResult = ACTION_IN_PROGRESS;
                 }
                 else
                 {
@@ -1038,7 +1038,7 @@ void CGameObject_AI::RunActions(unsigned long nCalendarDay, unsigned long nTimeO
                 break;
 
             case ACTION_PLAYERCOMBAT:
-                nResult = CGameObject::ACTION_FAILED;
+                nResult = ACTION_FAILED;
                 break;
 
             case ACTION_PLAYSOUND:
@@ -1107,7 +1107,7 @@ void CGameObject_AI::RunActions(unsigned long nCalendarDay, unsigned long nTimeO
 
             m_pCurrentActionNode = NULL;
             g_pAppBase->GetAIMaster()->m_nLastActionId = nAction;
-            if (nResult == CGameObject::ACTION_IN_PROGRESS)
+            if (nResult == ACTION_IN_PROGRESS)
             {
                 m_lActionQueue.AddHead(pNode);
             }
@@ -1123,7 +1123,7 @@ void CGameObject_AI::RunActions(unsigned long nCalendarDay, unsigned long nTimeO
                 m_nStartActionTimeOfDay = 0;
             }
         }
-        if (nResult == CGameObject::ACTION_IN_PROGRESS ||
+        if (nResult == ACTION_IN_PROGRESS ||
             g_pExoBase->GetExoTimers()->GetHighResolutionTimer() - nTimeAvailable > AI_TIME_SLICE ||
             TerminateAISliceAfterAction(nAction) == TRUE)
         {
@@ -1341,7 +1341,7 @@ BOOL CGameObject_AI::AIUpdate()
 
     if (!GetParent()->m_oidSelf.GetDeleted())
     {
-        if (nElapsed >= AI_HEARTBEAT_INTERVAL)
+        if (nElapsed >= AI_UPDATE_FREQUENCY)
         {
             if (!GetParent()->GetDead())
             {
@@ -1351,7 +1351,7 @@ BOOL CGameObject_AI::AIUpdate()
                     g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetParent()->m_oidSelf.GetId(), 1);
                 }
             }
-            pWorldTimer->AddWorldTimes(0, AI_HEARTBEAT_INTERVAL * (nElapsed / AI_HEARTBEAT_INTERVAL), m_nLastUpdateCalendarDay, m_nLastUpdateTimeOfDay, &m_nLastUpdateCalendarDay, &m_nLastUpdateTimeOfDay);
+            pWorldTimer->AddWorldTimes(0, AI_UPDATE_FREQUENCY * (nElapsed / AI_UPDATE_FREQUENCY), m_nLastUpdateCalendarDay, m_nLastUpdateTimeOfDay, &m_nLastUpdateCalendarDay, &m_nLastUpdateTimeOfDay);
         }
         RunActions(nCalendarDay, nTimeOfDay, nStartTime);
     }
@@ -1363,7 +1363,7 @@ unsigned long CGameObject_AI::AIActionCloseDoor(CAIActionNode* pNode)
 {
     if (GetParent()->GetDead() == TRUE)
     {
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
 
     VM_DEBUG_PRINTF("Close Object\n");
@@ -1374,7 +1374,7 @@ unsigned long CGameObject_AI::AIActionCloseDoor(CAIActionNode* pNode)
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidDoor);
     if (pObject == NULL || pObject->AsCDoor() == NULL)
     {
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
 
     if (GetParent()->AsCCreature())
@@ -1385,7 +1385,7 @@ unsigned long CGameObject_AI::AIActionCloseDoor(CAIActionNode* pNode)
         {
             AddActionToFront(ACTION_CLOSEDOOR, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidDoor);
             GetParent()->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, OBJECT_INVALID, 0, fRange, 0, -1, -1);
-            return CGameObject::ACTION_COMPLETE;
+            return ACTION_COMPLETE;
         }
     }
 
@@ -1394,7 +1394,7 @@ unsigned long CGameObject_AI::AIActionCloseDoor(CAIActionNode* pNode)
     float fDelay = 0.5f;
     int nSemaphores = 0x7FFFFFFF;
     AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
-    return CGameObject::ACTION_COMPLETE;
+    return ACTION_COMPLETE;
 }
 
 // PC 0x004D96F0
@@ -1403,12 +1403,12 @@ unsigned long CGameObject_AI::AIActionDoCommand(CAIActionNode* pNode)
     CVirtualMachine* pVirtualMachine = g_pAppBase->m_pVirtualMachine;
     if (m_pParent->GetDead() == TRUE)
     {
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
 
     pVirtualMachine->RunScriptSituation((CVirtualMachineScript*)pNode->m_apParam[0], m_pParent->m_oidSelf.m_nId, 1);
     pNode->m_apParam[0] = NULL;
-    return CGameObject::ACTION_COMPLETE;
+    return ACTION_COMPLETE;
 }
 
 // PC 0x004DAE40
@@ -1418,7 +1418,7 @@ unsigned long CGameObject_AI::AIActionGiveItem(CAIActionNode* pNode)
     if (pNode->m_nNumParams < 2)
     {
         VM_DEBUG_PRINTF("Give Item failed\n");
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
 
     sItem = *(CExoString*)pNode->m_apParam[0];
@@ -1429,7 +1429,7 @@ unsigned long CGameObject_AI::AIActionGiveItem(CAIActionNode* pNode)
         CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
         if (pTarget == NULL)
         {
-            return CGameObject::ACTION_FAILED;
+            return ACTION_FAILED;
         }
         unsigned short nItemId = CGameObject_Inventory::GetItemId(sItem);
         m_pParent->GetCGameObject_Inventory()->RemoveItem(nItemId, 1);
@@ -1452,7 +1452,7 @@ unsigned long CGameObject_AI::AIActionGiveItem(CAIActionNode* pNode)
         AddActionToFront(ACTION_CHECKMOVETOOBJECTRADIUS, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &bUseRange);
         m_pParent->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, bRun, fRange, 0, -1, -1);
     }
-    return CGameObject::ACTION_COMPLETE;
+    return ACTION_COMPLETE;
 }
 
 // PC 0x004DDC30
@@ -1460,14 +1460,14 @@ unsigned long CGameObject_AI::AIActionInteractObject(CAIActionNode* pNode)
 {
     if (m_pParent->GetDead() == TRUE)
     {
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
 
     unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject == NULL || pObject->AsCArtPlaceable() == NULL || pObject->GetDead() == TRUE)
     {
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
 
     if (pObject->GetArea() && m_pParent->AsCCreature())
@@ -1490,7 +1490,7 @@ unsigned long CGameObject_AI::AIActionInteractObject(CAIActionNode* pNode)
                 AddActionToFront(ACTION_CHECKMOVETOOBJECTRADIUS, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &bUseRange);
                 pCreature->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidObject, bRun, fRange, 0, -1, -1);
             }
-            return CGameObject::ACTION_COMPLETE;
+            return ACTION_COMPLETE;
         }
     }
 
@@ -1502,7 +1502,7 @@ unsigned long CGameObject_AI::AIActionInteractObject(CAIActionNode* pNode)
     CScriptEvent* pScriptEvent = new CScriptEvent;
     pScriptEvent->m_nType = SCRIPTEVENT_TYPE_USED;
     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->GetId(), oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
-    return CGameObject::ACTION_COMPLETE;
+    return ACTION_COMPLETE;
 }
 
 // PC 0x004DB360
@@ -1511,7 +1511,7 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
     CGameObject* pParent = m_pParent;
     if (pParent && pParent->GetDead() == TRUE && pNode)
     {
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
 
     unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
@@ -1519,7 +1519,7 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject == NULL)
     {
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
 
     if (pParent->AsCCreature())
@@ -1543,7 +1543,7 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
                 AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
             }
             pCreature->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidObject, TRUE, fRange, 0, -1, -1);
-            return CGameObject::ACTION_COMPLETE;
+            return ACTION_COMPLETE;
         }
 
         if (bPlayAnimation == TRUE)
@@ -1555,7 +1555,7 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
             float fDuration = 1.0f;
             AddActionToFront(ACTION_LOCK, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
             AddActionToFront(ACTION_PLAYANIMATION, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_FLOAT, &fSpeed, ACTION_PARAMETER_TYPE_FLOAT, &fDuration, ACTION_PARAMETER_TYPE_INT, &bStart);
-            return CGameObject::ACTION_COMPLETE;
+            return ACTION_COMPLETE;
         }
     }
 
@@ -1563,7 +1563,7 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
     {
         if (pObject->AsCArtPlaceable()->EvaluateLock(m_pParent->m_oidSelf) == TRUE)
         {
-            return CGameObject::ACTION_COMPLETE;
+            return ACTION_COMPLETE;
         }
     }
 
@@ -1571,25 +1571,25 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
     {
         if (!pParent->AsCCreature() || pParent->AsCCreature()->GetIsInUseRange(oidObject, 0.0f, 0, 0) != TRUE)
         {
-            return CGameObject::ACTION_COMPLETE;
+            return ACTION_COMPLETE;
         }
     }
 
     if (!pObject->AsCArtPlaceable())
     {
-        return CGameObject::ACTION_COMPLETE;
+        return ACTION_COMPLETE;
     }
 
     if (pObject->AsCArtPlaceable()->m_bLocked)
     {
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
     if (pObject->AsCArtPlaceable()->m_nKeyItemId)
     {
         CScriptEvent* pScriptEvent = new CScriptEvent;
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_FAILTOOPEN;
         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->GetId(), oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
     if (pObject->m_oidSelf == m_pParent->m_oidSelf)
     {
@@ -1598,7 +1598,7 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_LOCKED;
         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->GetId(), pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
     }
-    return CGameObject::ACTION_COMPLETE;
+    return ACTION_COMPLETE;
 }
 
 // PC 0x004DBAE0
@@ -1606,7 +1606,7 @@ unsigned long CGameObject_AI::AIActionOpenDoor(CAIActionNode* pNode)
 {
     if (m_pParent->GetDead() == TRUE)
     {
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
 
     VM_DEBUG_PRINTF("Open Object\n");
@@ -1618,7 +1618,7 @@ unsigned long CGameObject_AI::AIActionOpenDoor(CAIActionNode* pNode)
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidDoor);
     if (pObject == NULL || pObject->AsCArtPlaceable() == NULL)
     {
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
 
     if (m_pParent->AsCCreature())
@@ -1629,7 +1629,7 @@ unsigned long CGameObject_AI::AIActionOpenDoor(CAIActionNode* pNode)
         {
             AddActionToFront(ACTION_OPENDOOR, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidDoor, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
             m_pParent->AsCCreature()->AddMoveToPointActionToFront(ACTION_GROUP_LAST, vPosition, OBJECT_INVALID, 0, fRange, 0, -1, -1);
-            return CGameObject::ACTION_COMPLETE;
+            return ACTION_COMPLETE;
         }
 
         if (pObject->AsCArtPlaceable()->m_bLocked)
@@ -1647,7 +1647,7 @@ unsigned long CGameObject_AI::AIActionOpenDoor(CAIActionNode* pNode)
             bPlayAnimation = FALSE;
             AddActionToFront(ACTION_OPENDOOR, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidDoor, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
             AddActionToFront(ACTION_PLAYANIMATION, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_FLOAT, &fSpeed, ACTION_PARAMETER_TYPE_FLOAT, &fDuration, ACTION_PARAMETER_TYPE_INT, &bStart);
-            return CGameObject::ACTION_COMPLETE;
+            return ACTION_COMPLETE;
         }
     }
 
@@ -1657,14 +1657,14 @@ unsigned long CGameObject_AI::AIActionOpenDoor(CAIActionNode* pNode)
         CScriptEvent* pScriptEvent = new CScriptEvent;
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_TRAPTRIGGERED;
         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->GetId(), oidDoor, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
 
     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, GetParent()->m_oidSelf, oidDoor, CAIMaster::EVENT_OPEN_OBJECT, CAIVariantData());
     float fDelay = 0.5f;
     int nSemaphores = 0x7FFFFFFF;
     AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
-    return CGameObject::ACTION_COMPLETE;
+    return ACTION_COMPLETE;
 }
 
 // PC 0x004DC0C0
@@ -1672,14 +1672,14 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
 {
     if (m_pParent->GetDead() == TRUE)
     {
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
     unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
     int bPlayAnimation = (int)pNode->m_apParam[1];
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject == NULL)
     {
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
     if (m_pParent->AsCCreature())
     {
@@ -1701,7 +1701,7 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
                 AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
             }
             m_pParent->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidObject, TRUE, fRange, 0, -1, -1);
-            return CGameObject::ACTION_COMPLETE;
+            return ACTION_COMPLETE;
         }
     }
     if (m_pParent->AsCCreature() && bPlayAnimation)
@@ -1714,25 +1714,25 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
         float fDuration = 1.0f;
         AddActionToFront(ACTION_OPENLOCK, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
         AddActionToFront(ACTION_PLAYANIMATION, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_FLOAT, &fSpeed, ACTION_PARAMETER_TYPE_FLOAT, &fDuration, ACTION_PARAMETER_TYPE_INT, &bStart);
-        return CGameObject::ACTION_COMPLETE;
+        return ACTION_COMPLETE;
     }
     if (pObject->AsCArtPlaceable())
     {
         if (pObject->AsCArtPlaceable()->EvaluateLock(m_pParent->m_oidSelf) == TRUE)
         {
-            return CGameObject::ACTION_COMPLETE;
+            return ACTION_COMPLETE;
         }
     }
     if (m_pParent->AsCCreature())
     {
         if (!m_pParent->AsCCreature()->GetIsInUseRange(oidObject, 0.0f, 0, 0))
         {
-            return CGameObject::ACTION_COMPLETE;
+            return ACTION_COMPLETE;
         }
     }
     if (!pObject->AsCArtPlaceable())
     {
-        return CGameObject::ACTION_COMPLETE;
+        return ACTION_COMPLETE;
     }
     if (!pObject->AsCArtPlaceable()->m_bLocked)
     {
@@ -1740,7 +1740,7 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
         {
             // A creature gets no feedback about the lock
         }
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
     if (pObject->AsCArtPlaceable()->m_nKeyItemId)
     {
@@ -1751,7 +1751,7 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
         {
             // A creature gets no feedback about the lock
         }
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
     CGameObject* pParent = m_pParent;
     if (pObject->m_oidSelf == pParent->m_oidSelf)
@@ -1762,7 +1762,7 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_UNLOCKED;
         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->GetId(), pObject->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
     }
-    return CGameObject::ACTION_COMPLETE;
+    return ACTION_COMPLETE;
 }
 
 // PC 0x004D9750
@@ -1771,14 +1771,14 @@ unsigned long CGameObject_AI::AIActionPauseConversation(CAIActionNode* pNode)
     if (m_pParent->GetDead() == TRUE)
     {
         SetLockOrientationToObject(CObjectId::INVALID_ID);
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
 
     int nPauses = (int)pNode->m_apParam[0];
     if (m_oidConversationOwner == m_pParent->m_oidSelf.m_nId)
     {
         m_bInConversation = nPauses <= 0 ? 0 : nPauses;
-        return CGameObject::ACTION_COMPLETE;
+        return ACTION_COMPLETE;
     }
 
     CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner);
@@ -1786,7 +1786,7 @@ unsigned long CGameObject_AI::AIActionPauseConversation(CAIActionNode* pNode)
     {
         pOwner->SetConversationResumeCount(nPauses);
     }
-    return CGameObject::ACTION_COMPLETE;
+    return ACTION_COMPLETE;
 }
 
 //
@@ -2429,7 +2429,7 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
     int nFlags = 0;
     if (m_pParent->GetDead() == TRUE)
     {
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
     int nAnimation = (int)pNode->m_apParam[0];
     float fSpeed;
@@ -2514,11 +2514,11 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
             {
                 m_pParent->AsCCreature()->SetAnimationSpeed(fSpeed, 0.0f);
                 m_pParent->AsCCreature()->SetAnimation(nAnimation, fSpeed, nFlags | ANIMATION_FLAG_SCRIPTED, fBlendTime, NULL);
-                return CGameObject::ACTION_IN_PROGRESS;
+                return ACTION_IN_PROGRESS;
             }
             EXOWARNING(FALSE, "Setting animation for gameobjects not implemented");
         }
-        return CGameObject::ACTION_IN_PROGRESS;
+        return ACTION_IN_PROGRESS;
     }
     if (m_pParent->AsCCreature())
     {
@@ -2532,7 +2532,7 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
             m_pParent->AsCCreature()->SetBit(GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
         }
     }
-    return CGameObject::ACTION_COMPLETE;
+    return ACTION_COMPLETE;
 }
 
 // PC 0x004D97E0
@@ -2541,7 +2541,7 @@ unsigned long CGameObject_AI::AIActionPlaySound(CAIActionNode* pNode)
     CExoString sSound;
     if (pNode->m_apParam[0] == NULL)
     {
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
     sSound = *(CExoString*)pNode->m_apParam[0];
     if (pNode->GetNumParams() == 1)
@@ -2566,9 +2566,9 @@ unsigned long CGameObject_AI::AIActionPlaySound(CAIActionNode* pNode)
     }
     else
     {
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
-    return CGameObject::ACTION_COMPLETE;
+    return ACTION_COMPLETE;
 }
 
 // PC 0x004D9910
@@ -2577,7 +2577,7 @@ unsigned long CGameObject_AI::AIActionResumeConversation(CAIActionNode* pNode)
     if (m_pParent->GetDead() == TRUE)
     {
         SetLockOrientationToObject(CObjectId::INVALID_ID);
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
     int nResumes = (int)pNode->m_apParam[0];
     if (m_oidConversationOwner == m_pParent->m_oidSelf.m_nId)
@@ -2595,7 +2595,7 @@ unsigned long CGameObject_AI::AIActionResumeConversation(CAIActionNode* pNode)
             pOwner->AI_ResumeConversation(nResumes);
         }
     }
-    return CGameObject::ACTION_COMPLETE;
+    return ACTION_COMPLETE;
 }
 
 // PC 0x004DE150
@@ -2612,7 +2612,7 @@ unsigned long CGameObject_AI::AIActionSpeakStrRef(CAIActionNode* pNode)
         float fDuration;
         DisplayFloatingText(lsText, pPlayer->m_oidSelf.GetId(), pPlayer->GetGender(), "", FALSE, fDuration, TRUE, TRUE, TRUE, TRUE, FALSE);
     }
-    return CGameObject::ACTION_COMPLETE;
+    return ACTION_COMPLETE;
 }
 
 // PC 0x004DE260
@@ -2622,7 +2622,7 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
     if (GetParent()->GetDead() || !GetParent()->IsActive())
     {
         SetLockOrientationToObject(CObjectId::INVALID_ID);
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
 
     unsigned long oidTarget = (unsigned long)pNode->m_apParam[0];
@@ -2646,12 +2646,12 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
     if (!pTarget || !pTarget->GetCGameObject_AI())
     {
         SetLockOrientationToObject(CObjectId::INVALID_ID);
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
     if (pTarget->GetDead() || !pTarget->IsActive())
     {
         SetLockOrientationToObject(CObjectId::INVALID_ID);
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
 
     GetParent()->StopConversation();
@@ -2704,7 +2704,7 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
                                  ACTION_PARAMETER_TYPE_INT, &bZoom, ACTION_PARAMETER_TYPE_INT, &nFlags);
                 GetParent()->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, TRUE, fUseRange, 0.0f, -1, -1);
             }
-            return CGameObject::ACTION_COMPLETE;
+            return ACTION_COMPLETE;
         }
     }
 
@@ -2715,13 +2715,13 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
             (pOwner->HasConversationPlayer() || !pOwner->GetConversationInterruptable() || !pTarget->GetConversationInterruptable()))
         {
             GetParent()->AsCPlayerCreature();
-            return CGameObject::ACTION_FAILED;
+            return ACTION_FAILED;
         }
         pTarget->StopConversation();
     }
     if (m_bLockOrientation || pTarget->GetLockOrientation())
     {
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
 
     m_bLockOrientation = TRUE;
@@ -2758,7 +2758,7 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
     pEvent->SetString(0, sDialog);
     pEvent->SetInteger(1, bPrivate);
     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, nDelay, GetParent()->GetId(), oidTarget, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-    return CGameObject::ACTION_COMPLETE;
+    return ACTION_COMPLETE;
 }
 
 // PC 0x004D99A0
@@ -2768,18 +2768,18 @@ unsigned long CGameObject_AI::AIActionTakeItem(CAIActionNode* pNode)
     if (pNode->m_nNumParams < 2)
     {
         VM_DEBUG_PRINTF("Take Item failed\n");
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
     sItem = *(CExoString*)pNode->m_apParam[0];
     CGameObject* pFrom = g_pAppBase->GetCampaign()->GetGameObject((unsigned long)pNode->m_apParam[1]);
     if (pFrom == NULL)
     {
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
     unsigned short nItemId = CGameObject_Inventory::GetItemId(sItem);
     pFrom->GetCGameObject_Inventory()->RemoveItem(nItemId, 1);
     m_pParent->GetCGameObject_Inventory()->AddItem(nItemId, 1, FALSE);
-    return CGameObject::ACTION_COMPLETE;
+    return ACTION_COMPLETE;
 }
 
 // PC 0x004D9AB0
@@ -2787,7 +2787,7 @@ unsigned long CGameObject_AI::AIActionWait(CAIActionNode* pNode)
 {
     if (m_pParent->GetDead())
     {
-        return CGameObject::ACTION_FAILED;
+        return ACTION_FAILED;
     }
     float fWaitDuration;
     memcpy(&fWaitDuration, &pNode->m_apParam[0], sizeof(float));
@@ -2806,10 +2806,10 @@ unsigned long CGameObject_AI::AIActionWait(CAIActionNode* pNode)
     g_pAppBase->GetWorldTimer()->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nStartActionCalendarDay, m_nStartActionTimeOfDay, &nElapsedDays, &nElapsedTime);
     if (m_nPlayerReplyAnimation > 0 && nElapsedTime < nWait)
     {
-        return CGameObject::ACTION_IN_PROGRESS;
+        return ACTION_IN_PROGRESS;
     }
     m_nPlayerReplyAnimation = 0;
-    return CGameObject::ACTION_COMPLETE;
+    return ACTION_COMPLETE;
 }
 
 // PC 0x004D9BA0

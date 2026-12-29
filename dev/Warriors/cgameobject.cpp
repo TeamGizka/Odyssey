@@ -27,10 +27,10 @@
 #define TRANSFORM_END_DURATION          2.0f
 // The area in which no object has a room
 #define AREA_TAG_CUTSCENE               "j00p_cutscene"
-// What an action of a creature tells the queue
-const int CCreature::ACTION_IN_PROGRESS = 1;
-const int CCreature::ACTION_COMPLETE = 2;
-const int CCreature::ACTION_FAILED = 3;
+// What an action tells the queue
+const int CGameObject::ACTION_IN_PROGRESS = 1;
+const int CGameObject::ACTION_COMPLETE = 2;
+const int CGameObject::ACTION_FAILED = 3;
 CExoLocString CGameObject::BLANKNAME;
 Vector CGameObject::HILITE_RED(1.0f, 0.0f, 0.0f);
 Vector CGameObject::HILITE_GREEN(0.0f, 1.0f, 0.0f);

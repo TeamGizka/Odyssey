@@ -33,7 +33,6 @@
 
 #define ACTIVITY_LEVEL_DEFAULT          5
 #define NUM_ACTIVITY_LEVELS             10
-#define CROWD_THINK_INTERVAL            5
 #define SPAWN_POINT_TRIES               20
 
 #define CROWD_ANIMATION_STAND           8
@@ -43,16 +42,22 @@
 // The costs of the cells nobody walks on
 #define GRID_COST_NOT_WALKABLE          254
 #define GRID_COST_BLOCKED               255
-
 extern unsigned __int64 g_nCurrentUpdate;
 int g_CrowdVisualize = FALSE;
+const unsigned char CCrowdVehicle::STATE_NONE = 1;
+const unsigned char CCrowdVehicle::STATE_SEEK = 2;
+const unsigned char CCrowdVehicle::STATE_WAIT = 3;
+const unsigned char CCrowdVehicle::STATE_ACTION = 4;
+const unsigned char CCrowdVehicle::STATE_DIE = 5;
+const unsigned char CCrowdVehicle::STATE_STOP = 6;
+const __int64 CCrowdObject::DEFAULT_FREQUENCY = 5;
+const float CCrowdObject::DEFAULT_RADIUS = 0.5f;
 float CCrowdVehicle::MASS = 10.0f;
 float CCrowdVehicle::MAX_FORCE = 10.0f;
 float CCrowdVehicle::MAX_SPEED = 0.06f;
 float CCrowdVehicle::HEIGHT = 1.0f;
 float CCrowdVehicle::RADIUS = 2.0f;
 float CCrowdVehicle::MIN_SPEED_STAND = 0.005f;
-
 // A field is written only when it does not hold its default.
 static BOOL WriteOptionalBYTE(CResGFF* pRes, CResStruct* pStruct, unsigned char nValue, char* szLabel, unsigned char nDefault)
 {
@@ -62,7 +67,6 @@ static BOOL WriteOptionalBYTE(CResGFF* pRes, CResStruct* pStruct, unsigned char 
     }
     return pRes->WriteFieldBYTE(pStruct, nValue, szLabel);
 }
-
 static BOOL WriteOptionalDWORD(CResGFF* pRes, CResStruct* pStruct, unsigned long nValue, char* szLabel, unsigned long nDefault)
 {
     if (nValue == nDefault)
@@ -71,7 +75,6 @@ static BOOL WriteOptionalDWORD(CResGFF* pRes, CResStruct* pStruct, unsigned long
     }
     return pRes->WriteFieldDWORD(pStruct, nValue, szLabel);
 }
-
 static BOOL WriteOptionalFLOAT(CResGFF* pRes, CResStruct* pStruct, float fValue, char* szLabel, float fDefault)
 {
     if (fValue == fDefault)
@@ -80,7 +83,6 @@ static BOOL WriteOptionalFLOAT(CResGFF* pRes, CResStruct* pStruct, float fValue,
     }
     return pRes->WriteFieldFLOAT(pStruct, fValue, szLabel);
 }
-
 static BOOL WriteOptionalVector(CResGFF* pRes, CResStruct* pStruct, const Vector& vValue, char* szLabel, const Vector& vDefault)
 {
     if (equal(vValue, vDefault))
@@ -89,12 +91,10 @@ static BOOL WriteOptionalVector(CResGFF* pRes, CResStruct* pStruct, const Vector
     }
     return pRes->WriteFieldVector(pStruct, vValue, szLabel);
 }
-
 static int RandomInt(int nRange)
 {
     return rand() % nRange;
 }
-
 void CCrowdGoal::SetPosition(Vector vPosition)
 {
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
@@ -180,7 +180,7 @@ CCrowdVehicle::CCrowdVehicle()
     m_pAppearance = NULL;
     m_nReserved104 = 0;
     m_nReserved108 = 0;
-    m_nState = CROWDVEHICLE_STATE_SEEK;
+    m_nState = STATE_SEEK;
     m_bNearPlayer = FALSE;
     m_nActivityLevel = 0;
     m_nAnimation = -1;
@@ -241,10 +241,10 @@ Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrow
 
     switch (m_nState)
     {
-        case CROWDVEHICLE_STATE_SEEK:
+        case STATE_SEEK:
             if (bThink)
             {
-                if (rand() % 10000 < 25 && m_nState != CROWDVEHICLE_STATE_STOPPED)
+                if (rand() % 10000 < 25 && m_nState != STATE_STOP)
                 {
                     m_vSteer = SteerStop(0);
                 }
@@ -272,7 +272,7 @@ Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrow
             }
             break;
 
-        case CROWDVEHICLE_STATE_AT_GOAL:
+        case STATE_WAIT:
             if (bThink)
             {
                 m_vSteer = SteerSeek() * 0.6f;
@@ -280,7 +280,7 @@ Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrow
             }
             break;
 
-        case CROWDVEHICLE_STATE_STOPPED:
+        case STATE_STOP:
             if (bThink)
             {
                 m_vSteer = SteerStop(0);
@@ -350,7 +350,7 @@ void CCrowdVehicle::UpdateModel(CResCrowdObject* pRes, BOOL bFlat)
         return;
     }
 
-    if (m_nState == CROWDVEHICLE_STATE_AT_GOAL)
+    if (m_nState == STATE_WAIT)
     {
         m_nActivity = m_pGoal->m_nActions[0];
         switch (m_nActivity)
@@ -366,7 +366,7 @@ void CCrowdVehicle::UpdateModel(CResCrowdObject* pRes, BOOL bFlat)
                 break;
         }
     }
-    else if (m_nState == CROWDVEHICLE_STATE_STOPPED)
+    else if (m_nState == STATE_STOP)
     {
         nAnimation = CROWD_ANIMATION_STAND;
     }
@@ -412,7 +412,7 @@ void CCrowdVehicle::UpdateModel(CResCrowdObject* pRes, BOOL bFlat)
     }
     m_pAnimBase->SetPosition(m_vPosition, TRUE);
 
-    if (m_nState == CROWDVEHICLE_STATE_STOPPED &&
+    if (m_nState == STATE_STOP &&
         m_nAnimation >= CROWD_ANIMATION_STAND && m_nAnimation <= CROWD_ANIMATION_LAST_STAND &&
         nAnimation >= CROWD_ANIMATION_STAND && nAnimation <= CROWD_ANIMATION_LAST_STAND)
     {
@@ -599,14 +599,14 @@ Vector CCrowdVehicle::SteerSeperation(CCrowdVehicle* pVehicles, int nVehicles)
 // PC 0x004D4D20
 Vector CCrowdVehicle::SteerStop(int nReason)
 {
-    if (m_nState != CROWDVEHICLE_STATE_AT_GOAL && m_nState != CROWDVEHICLE_STATE_STOPPED)
+    if (m_nState != STATE_WAIT && m_nState != STATE_STOP)
     {
-        m_nState = CROWDVEHICLE_STATE_STOPPED;
+        m_nState = STATE_STOP;
         m_fStateTime = (float)(rand() % 5);
     }
-    else if (m_nState == CROWDVEHICLE_STATE_STOPPED && m_fStateTime <= 0.0f)
+    else if (m_nState == STATE_STOP && m_fStateTime <= 0.0f)
     {
-        m_nState = CROWDVEHICLE_STATE_NEEDS_GOAL;
+        m_nState = STATE_NONE;
         m_fStateTime = 0.0f;
     }
     if (m_fStateTime > 0.0f)
@@ -631,14 +631,14 @@ Vector CCrowdVehicle::SteerSeek()
     Vector vOffset;
     vOffset = m_vGoalPosition - m_vPosition;
     float fDistance = magnitude(vOffset);
-    if (fDistance < m_pGoal->GetRadius() && m_nState != CROWDVEHICLE_STATE_AT_GOAL)
+    if (fDistance < m_pGoal->GetRadius() && m_nState != STATE_WAIT)
     {
-        m_nState = CROWDVEHICLE_STATE_AT_GOAL;
+        m_nState = STATE_WAIT;
         m_fStateTime = 1.0f;
     }
-    else if (m_nState == CROWDVEHICLE_STATE_AT_GOAL && m_fStateTime <= 0.0f)
+    else if (m_nState == STATE_WAIT && m_fStateTime <= 0.0f)
     {
-        m_nState = CROWDVEHICLE_STATE_NEEDS_GOAL;
+        m_nState = STATE_NONE;
         m_fStateTime = 0.0f;
     }
     if (m_fStateTime > 0.0f)
@@ -648,7 +648,7 @@ Vector CCrowdVehicle::SteerSeek()
 
     if (magnitude(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition - m_vPosition) < RADIUS)
     {
-        m_nState = CROWDVEHICLE_STATE_NEEDS_GOAL;
+        m_nState = STATE_NONE;
     }
 
     if (fDistance > m_pGoal->GetRadius())
@@ -704,10 +704,10 @@ void CCrowdObject::Init()
     m_vCentre = Vector(0.0f, 0.0f, 0.0f);
     m_fRadius = 0.0f;
     m_vPlayerPosition = Vector(0.0f, 0.0f, 0.0f);
-    m_fReserved168 = 0.5f;
+    m_fReserved168 = DEFAULT_RADIUS;
     m_nGoals = 0;
     m_nVehicles = 0;
-    m_nThinkInterval = CROWD_THINK_INTERVAL;
+    m_nThinkInterval = DEFAULT_FREQUENCY;
     m_nLastThinkUpdate = g_nCurrentUpdate;
     ClearBit(GAMEOBJECT_BIT_ACTIVE);
     m_nSelectedVehicle = -1;
@@ -2140,7 +2140,7 @@ void CCrowdObject::SetRandomSpawnPoint()
             m_cVehicles[i].m_pAnimBase->SetOrientation(m_cVehicles[i].GetOrientation());
         }
         m_cVehicles[i].SetOrientation(vForward);
-        m_cVehicles[i].m_nState = CROWDVEHICLE_STATE_SEEK;
+        m_cVehicles[i].m_nState = CCrowdVehicle::STATE_SEEK;
         m_cVehicles[i].m_nActivity = 5;
     }
 
@@ -2268,7 +2268,7 @@ void CCrowdObject::SpawnAndKill()
                     {
                         m_cVehicles[i].SetPosition(m_cGoals[nGoal].m_vPosition);
                         m_cVehicles[i].SetOrientation(Vector(1.0f, 0.0f, 0.0f));
-                        m_cVehicles[i].m_nState = CROWDVEHICLE_STATE_SEEK;
+                        m_cVehicles[i].m_nState = CCrowdVehicle::STATE_SEEK;
                         int nNewGoal = nGoal;
                         while (m_cGoals[nNewGoal].m_nType != CROWDGOAL_TYPE_SPAWN)
                         {
@@ -2295,9 +2295,9 @@ void CCrowdObject::UpdateVehicles(bool bThink)
     {
         m_cVehicles[i].Steer(m_vCentre, m_fRadius, m_vPlayerPosition, m_cVehicles, m_nVehicles, bThink,
                              (CResCrowdObject*)m_pStaticCResObject, this, pFollower ? pFollower->m_cPositional.m_vPosition : m_vPlayerPosition);
-        if (m_cVehicles[i].m_nState == CROWDVEHICLE_STATE_NEEDS_GOAL)
+        if (m_cVehicles[i].m_nState == CCrowdVehicle::STATE_NONE)
         {
-            m_cVehicles[i].m_nState = CROWDVEHICLE_STATE_SEEK;
+            m_cVehicles[i].m_nState = CCrowdVehicle::STATE_SEEK;
             m_cVehicles[i].SetGoal(&m_cGoals[g_pExoBase->Random() % m_nGoals]);
         }
     }

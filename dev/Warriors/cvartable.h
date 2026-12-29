@@ -61,6 +61,12 @@ public:
     void LoadVarTable(CResGFF* pRes, CResStruct* pStruct);
     void SaveVarTable(CResGFF* pRes, CResStruct* pStruct);
     void SetObject(unsigned long, unsigned short, CObjectId&);
+
+    static const int VARTYPE_INTEGER;
+    static const int VARTYPE_FLOAT;
+    static const int VARTYPE_STRING;
+    static const int VARTYPE_OBJECT;
+    static const int VARTYPE_LOCATION;
 };
 
 #endif
