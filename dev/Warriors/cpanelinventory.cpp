@@ -30,6 +30,56 @@
 
 #define STRREF_HELP_INVENTORY       130072
 
+// PC 0x00555250
+CPanelInventory::CPanelInventory(CManagerWarriors* pManager)
+    : CGuiPanel(pManager), m_nFilter((eFilter)0)
+{
+    StartLoadFromLayout("lti_coll_plot");
+    InitControl(m_btnFilter, "ButtonFilter", TRUE);
+    InitControl(m_btnBack, "ButtonBack", TRUE);
+    m_btnFilter.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelInventory::OnA);
+    m_btnFilter.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelInventory::OnA);
+    m_btnFilter.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelInventory::OnEnter);
+    m_btnFilter.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelInventory::OnExit);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelInventory::OnB);
+    m_btnBack.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelInventory::OnB);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelInventory::OnEnter);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelInventory::OnExit);
+    CGuiListBox* pList = &m_lbItems;
+    pList->SetClickSelectItems(TRUE);
+    pList->SetActivateSelection(TRUE);
+    AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelInventory::OnListUp);
+    AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelInventory::OnListDown);
+    CManagerWarriors* pWarriorsManager = pManager->AsWarriorsManager();
+    pWarriorsManager->GetPanel(PANEL_HELP_BAR)->SetVisible(TRUE);
+    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelInventory::OnB);
+    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelInventory::OnB);
+    AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CPanelInventory::OnRStick);
+    AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelInventory::OnRStick);
+    AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelInventory::OnPageUp);
+    AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelInventory::OnPageDown);
+    InitControl(m_lblTitle, "LabelTitle", TRUE);
+    InitControl(m_lbDesc, "LBDesc", TRUE);
+    InitControl(m_lbItems, "ListBoxTitle", TRUE);
+    InitControl(m_lblA, "LabelA", TRUE);
+    InitControl(m_lblAText, "LabelAText", TRUE);
+    InitControl(m_lblB, "LabelB", TRUE);
+    InitControl(m_lblBText, "LabelBText", TRUE);
+    InitControl(m_lblFilter, "LabelFilter", TRUE);
+    InitControl(m_lblFilterBack, "Lfilterback", TRUE);
+    StopLoadFromLayout();
+
+    ApplyFilter(FALSE);
+    SetActiveControl(&m_btnBack, FALSE);
+    CheckFilterButton();
+}
+
+// PC 0x0055D6B0
+void CPanelInventory::Draw(float fElapsed)
+{
+    CGuiPanel::Draw(fElapsed);
+}
+
 // PC 0x00554880
 void CPanelInventory::OnListUp(CGuiControl* pControl, long nParam)
 {
@@ -60,6 +110,15 @@ void CPanelInventory::OnPageDown(CGuiControl* pControl, long nParam)
     m_lbDesc.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
 }
 
+// PC 0x005551D0
+void CPanelInventory::OnA(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        ApplyFilter(TRUE);
+    }
+}
+
 // PC 0x00554900
 void CPanelInventory::OnB(CGuiControl* pControl, long nParam)
 {
@@ -79,6 +138,46 @@ void CPanelInventory::OnRStick(CGuiControl* pControl, long nParam)
     else if (nParam == 1 || nParam == 3)
     {
         m_lbDesc.HandleInputEvent(GUIEVENT_UP, 1);
+    }
+}
+
+// PC 0x00554C20
+void CPanelInventory::OnEnter(CGuiControl* pControl, long nParam)
+{
+    if (pControl == &m_btnFilter)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(71768);
+    }
+    else if (pControl == &m_btnBack)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130071);
+    }
+    else if (pControl->AsButton() != NULL)
+    {
+        int nItemId = pControl->GetUserData();
+        int nDescStrRef;
+        C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
+        pItems->GetINTEntry(nItemId, ITEMS_COLUMN_DESCRIPTION, &nDescStrRef);
+        SetDescription(nDescStrRef);
+    }
+}
+
+void CPanelInventory::OnExit(CGuiControl* pControl, long nParam)
+{
+    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_INVENTORY);
+}
+
+// PC 0x005551F0
+void CPanelInventory::AddFilter(eFilter nFilter)
+{
+    if (m_lFilters.IndexOf(nFilter) < 0)
+    {
+        m_lFilters.Add(nFilter);
+        if (m_lFilters.num == 1)
+        {
+            ApplyFilter(TRUE);
+        }
+        CheckFilterButton();
     }
 }
 
@@ -148,27 +247,6 @@ void CPanelInventory::CheckFilterButton()
     m_lbDesc.SetExtent(cDesc);
 }
 
-// PC 0x00554C20
-void CPanelInventory::OnEnter(CGuiControl* pControl, long nParam)
-{
-    if (pControl == &m_btnFilter)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(71768);
-    }
-    else if (pControl == &m_btnBack)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130071);
-    }
-    else if (pControl->AsButton() != NULL)
-    {
-        int nItemId = pControl->GetUserData();
-        int nDescStrRef;
-        C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
-        pItems->GetINTEntry(nItemId, ITEMS_COLUMN_DESCRIPTION, &nDescStrRef);
-        SetDescription(nDescStrRef);
-    }
-}
-
 // PC 0x00554CB0
 CGuiControl* CPanelInventory::CreateListControl(CInventorySlot* pSlot)
 {
@@ -192,6 +270,49 @@ CGuiControl* CPanelInventory::CreateListControl(CInventorySlot* pSlot)
     pButton->InitializeIcon(sIcon, sIconHilite, FALSE);
     pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelInventory::OnEnter);
     return pButton;
+}
+
+// PC 0x005550E0
+void CPanelInventory::ApplyFilter(BOOL bNext)
+{
+    eFilter nOldFilter = m_nFilter;
+    if (m_lFilters.num == 0)
+    {
+        m_nFilter = FILTER_ALL;
+    }
+    else if (bNext)
+    {
+        int nIndex = (m_lFilters.IndexOf(m_nFilter) + 1) % m_lFilters.num;
+        m_nFilter = nIndex < m_lFilters.num ? m_lFilters[nIndex] : FILTER_ALL;
+    }
+    if (nOldFilter != m_nFilter)
+    {
+        unsigned int nFilterStrRef = 0;
+        unsigned int nButtonStrRef = 0;
+        switch (m_nFilter)
+        {
+            case FILTER_ALL:
+                nFilterStrRef = 128066;
+                break;
+            case FILTER_PLOT:
+                nFilterStrRef = 128067;
+                break;
+            case FILTER_TECHNIQUES:
+                nFilterStrRef = 128068;
+                nButtonStrRef = 77647;
+                break;
+            case FILTER_FLYER:
+                nFilterStrRef = 118965;
+                nButtonStrRef = 98207;
+                break;
+        }
+        m_lblFilter.m_cText.m_cParams.SetStrRef(nFilterStrRef);
+        if (nButtonStrRef != 0)
+        {
+            m_btnFilter.m_cText.m_cParams.SetStrRef(nButtonStrRef);
+        }
+        BuildItemList();
+    }
 }
 
 // PC 0x00554EA0
@@ -248,125 +369,4 @@ void CPanelInventory::BuildItemList()
     m_lbItems.SetSelectedControl(0, FALSE);
     AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CPanelInventory::OnRStick);
     AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelInventory::OnRStick);
-}
-
-// PC 0x005550E0
-void CPanelInventory::ApplyFilter(BOOL bNext)
-{
-    eFilter nOldFilter = m_nFilter;
-    if (m_lFilters.num == 0)
-    {
-        m_nFilter = FILTER_ALL;
-    }
-    else if (bNext)
-    {
-        int nIndex = (m_lFilters.IndexOf(m_nFilter) + 1) % m_lFilters.num;
-        m_nFilter = nIndex < m_lFilters.num ? m_lFilters[nIndex] : FILTER_ALL;
-    }
-    if (nOldFilter != m_nFilter)
-    {
-        unsigned int nFilterStrRef = 0;
-        unsigned int nButtonStrRef = 0;
-        switch (m_nFilter)
-        {
-            case FILTER_ALL:
-                nFilterStrRef = 128066;
-                break;
-            case FILTER_PLOT:
-                nFilterStrRef = 128067;
-                break;
-            case FILTER_TECHNIQUES:
-                nFilterStrRef = 128068;
-                nButtonStrRef = 77647;
-                break;
-            case FILTER_FLYER:
-                nFilterStrRef = 118965;
-                nButtonStrRef = 98207;
-                break;
-        }
-        m_lblFilter.m_cText.m_cParams.SetStrRef(nFilterStrRef);
-        if (nButtonStrRef != 0)
-        {
-            m_btnFilter.m_cText.m_cParams.SetStrRef(nButtonStrRef);
-        }
-        BuildItemList();
-    }
-}
-
-// PC 0x005551D0
-void CPanelInventory::OnA(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        ApplyFilter(TRUE);
-    }
-}
-
-// PC 0x005551F0
-void CPanelInventory::AddFilter(eFilter nFilter)
-{
-    if (m_lFilters.IndexOf(nFilter) < 0)
-    {
-        m_lFilters.Add(nFilter);
-        if (m_lFilters.num == 1)
-        {
-            ApplyFilter(TRUE);
-        }
-        CheckFilterButton();
-    }
-}
-
-// PC 0x00555250
-CPanelInventory::CPanelInventory(CManagerWarriors* pManager)
-    : CGuiPanel(pManager), m_nFilter((eFilter)0)
-{
-    StartLoadFromLayout("lti_coll_plot");
-    InitControl(m_btnFilter, "ButtonFilter", TRUE);
-    InitControl(m_btnBack, "ButtonBack", TRUE);
-    m_btnFilter.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelInventory::OnA);
-    m_btnFilter.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelInventory::OnA);
-    m_btnFilter.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelInventory::OnEnter);
-    m_btnFilter.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelInventory::OnExit);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelInventory::OnB);
-    m_btnBack.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelInventory::OnB);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelInventory::OnEnter);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelInventory::OnExit);
-    CGuiListBox* pList = &m_lbItems;
-    pList->SetClickSelectItems(TRUE);
-    pList->SetActivateSelection(TRUE);
-    AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelInventory::OnListUp);
-    AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelInventory::OnListDown);
-    CManagerWarriors* pWarriorsManager = pManager->AsWarriorsManager();
-    pWarriorsManager->GetPanel(PANEL_HELP_BAR)->SetVisible(TRUE);
-    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelInventory::OnB);
-    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelInventory::OnB);
-    AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CPanelInventory::OnRStick);
-    AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelInventory::OnRStick);
-    AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelInventory::OnPageUp);
-    AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelInventory::OnPageDown);
-    InitControl(m_lblTitle, "LabelTitle", TRUE);
-    InitControl(m_lbDesc, "LBDesc", TRUE);
-    InitControl(m_lbItems, "ListBoxTitle", TRUE);
-    InitControl(m_lblA, "LabelA", TRUE);
-    InitControl(m_lblAText, "LabelAText", TRUE);
-    InitControl(m_lblB, "LabelB", TRUE);
-    InitControl(m_lblBText, "LabelBText", TRUE);
-    InitControl(m_lblFilter, "LabelFilter", TRUE);
-    InitControl(m_lblFilterBack, "Lfilterback", TRUE);
-    StopLoadFromLayout();
-
-    ApplyFilter(FALSE);
-    SetActiveControl(&m_btnBack, FALSE);
-    CheckFilterButton();
-}
-
-void CPanelInventory::OnExit(CGuiControl* pControl, long nParam)
-{
-    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_INVENTORY);
-}
-
-// PC 0x0055D6B0
-void CPanelInventory::Draw(float fElapsed)
-{
-    CGuiPanel::Draw(fElapsed);
 }

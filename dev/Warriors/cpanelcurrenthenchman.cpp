@@ -13,6 +13,28 @@
 
 #define HENCHMAN_NONE   255
 
+// PC 0x005499E0
+CPanelCurrentSelectedHenchman::CPanelCurrentSelectedHenchman(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    StartLoadFromLayout("lti_curselhench");
+    InitControl(m_lblCurSelHench, "LabelCurSelHench", TRUE);
+    InitControl(m_lblBack, "LabelBack", TRUE);
+    InitControl(m_pbHealth, "PBHealth", TRUE);
+    m_pbHealth.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
+    InitControl(m_lblDead, "lDead", TRUE);
+    m_lblDead.SetExtent(m_lblCurSelHench.m_cExtent);
+    InitControl(m_lbStatus, "lbStatus", TRUE);
+    StopLoadFromLayout();
+    {
+        CExoString sText("");
+        CGuiLabel* pLabel = m_lblCurSelHench.AsLabel();
+        pLabel->m_cText.m_cParams.SetText(sText);
+    }
+    m_cEventScheduler.AddEventFade(1.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_lblDead.SetEnabledFlag(FALSE);
+}
+
 // PC 0x00549760
 void CPanelCurrentSelectedHenchman::SetCurrentSelectedHenchman(unsigned char nHenchman, unsigned char nSubtype)
 {
@@ -57,49 +79,6 @@ void CPanelCurrentSelectedHenchman::Update(float fElapsed)
     }
 }
 
-// PC 0x005499E0
-CPanelCurrentSelectedHenchman::CPanelCurrentSelectedHenchman(CManagerWarriors* pManager)
-    : CGuiPanel(pManager)
-{
-    StartLoadFromLayout("lti_curselhench");
-    InitControl(m_lblCurSelHench, "LabelCurSelHench", TRUE);
-    InitControl(m_lblBack, "LabelBack", TRUE);
-    InitControl(m_pbHealth, "PBHealth", TRUE);
-    m_pbHealth.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
-    InitControl(m_lblDead, "lDead", TRUE);
-    m_lblDead.SetExtent(m_lblCurSelHench.m_cExtent);
-    InitControl(m_lbStatus, "lbStatus", TRUE);
-    StopLoadFromLayout();
-    {
-        CExoString sText("");
-        CGuiLabel* pLabel = m_lblCurSelHench.AsLabel();
-        pLabel->m_cText.m_cParams.SetText(sText);
-    }
-    m_cEventScheduler.AddEventFade(1.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    m_lblDead.SetEnabledFlag(FALSE);
-}
-
-// PC 0x00549CF0
-void CPanelCurrentSelectedHenchman::RebuildStatusList(CExoArrayList<unsigned int>& lStatuses)
-{
-    m_lbStatus.ClearItems();
-    CGuiLabel* pProto = m_lbStatus.m_pProtoItem->AsLabel();
-    CExoArrayList<CGuiControl*> lControls;
-    lControls.SetSize(lStatuses.GetSize());
-    int nCount = lStatuses.GetSize();
-    for (int nStatus = 0; nStatus < nCount; nStatus++)
-    {
-        CGuiLabel* pLabel = new CGuiLabel;
-        pLabel->Initialize(pProto->m_cExtent, pProto);
-        pLabel->m_cText.m_cParams.SetStrRef(lStatuses[nStatus]);
-        lControls[nStatus] = pLabel;
-        CGuiExtent cExtent = pLabel->m_cExtent;
-        cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
-        pLabel->SetExtent(cExtent);
-    }
-    m_lbStatus.AddControls(lControls, TRUE, FALSE, FALSE, TRUE);
-}
-
 // PC 0x00549E90
 void CPanelCurrentSelectedHenchman::SetHenchmanStatus(unsigned int nStatus, int bAdd)
 {
@@ -134,4 +113,25 @@ void CPanelCurrentSelectedHenchman::SetHenchmanStatus(unsigned int nStatus, int 
         lStatuses.DelIndex(nFound);
     }
     RebuildStatusList(lStatuses);
+}
+
+// PC 0x00549CF0
+void CPanelCurrentSelectedHenchman::RebuildStatusList(CExoArrayList<unsigned int>& lStatuses)
+{
+    m_lbStatus.ClearItems();
+    CGuiLabel* pProto = m_lbStatus.m_pProtoItem->AsLabel();
+    CExoArrayList<CGuiControl*> lControls;
+    lControls.SetSize(lStatuses.GetSize());
+    int nCount = lStatuses.GetSize();
+    for (int nStatus = 0; nStatus < nCount; nStatus++)
+    {
+        CGuiLabel* pLabel = new CGuiLabel;
+        pLabel->Initialize(pProto->m_cExtent, pProto);
+        pLabel->m_cText.m_cParams.SetStrRef(lStatuses[nStatus]);
+        lControls[nStatus] = pLabel;
+        CGuiExtent cExtent = pLabel->m_cExtent;
+        cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+        pLabel->SetExtent(cExtent);
+    }
+    m_lbStatus.AddControls(lControls, TRUE, FALSE, FALSE, TRUE);
 }

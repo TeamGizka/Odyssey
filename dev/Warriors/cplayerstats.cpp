@@ -11,6 +11,149 @@
 
 #define TWODA_DEFEATEDCREATURES     53
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00466480
+CPlayerStats::CPlayerStats()
+{
+    m_nKills = 0;
+    m_nRomance = 0;
+
+    C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_DEFEATEDCREATURES);
+    EXOASSERT(p2DA != NULL);
+    for (int i = 0; i < p2DA->GetNumRows(); i++)
+    {
+        CDefeatedCreature* pDefeated = new CDefeatedCreature;
+        int nAppearance;
+        pDefeated->m_nAppearance = p2DA->GetINTEntry(i, 0, &nAppearance) ? nAppearance : 0;
+        pDefeated->m_nCount = 0;
+        m_lDefeated.Add(pDefeated);
+    }
+
+    m_nHits = 0;
+    m_nHitChances = 0;
+    m_nSuccess = 0;
+    m_nSuccessChances = 0;
+    m_nHighScore = 0;
+}
+
+// PC 0x004665D0
+void CPlayerStats::AddEntry(unsigned long nRef, int nValue)
+{
+    for (int i = 0; i < m_lStatEntries.num; i++)
+    {
+        if (m_lStatEntries[i]->m_nRef == nRef)
+        {
+            m_lStatEntries[i]->m_nValue = nValue;
+            return;
+        }
+    }
+
+    CStatEntry* pEntry = new CStatEntry;
+    pEntry->m_nValue = nValue;
+    pEntry->m_nRef = nRef;
+    m_lStatEntries.Add(pEntry);
+}
+
 // PC 0x00466030
 void CPlayerStats::RemoveEntry(unsigned long nRef)
 {
@@ -38,28 +181,6 @@ void CPlayerStats::IncrementDeathCounter(int nAppearance)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00466140
 BOOL CPlayerStats::Save(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -110,48 +231,6 @@ BOOL CPlayerStats::Save(CResGFF* pRes, CResStruct* pStruct)
     }
 
     return bResult;
-}
-
-// PC 0x00466480
-CPlayerStats::CPlayerStats()
-{
-    m_nKills = 0;
-    m_nRomance = 0;
-
-    C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_DEFEATEDCREATURES);
-    EXOASSERT(p2DA != NULL);
-    for (int i = 0; i < p2DA->GetNumRows(); i++)
-    {
-        CDefeatedCreature* pDefeated = new CDefeatedCreature;
-        int nAppearance;
-        pDefeated->m_nAppearance = p2DA->GetINTEntry(i, 0, &nAppearance) ? nAppearance : 0;
-        pDefeated->m_nCount = 0;
-        m_lDefeated.Add(pDefeated);
-    }
-
-    m_nHits = 0;
-    m_nHitChances = 0;
-    m_nSuccess = 0;
-    m_nSuccessChances = 0;
-    m_nHighScore = 0;
-}
-
-// PC 0x004665D0
-void CPlayerStats::AddEntry(unsigned long nRef, int nValue)
-{
-    for (int i = 0; i < m_lStatEntries.num; i++)
-    {
-        if (m_lStatEntries[i]->m_nRef == nRef)
-        {
-            m_lStatEntries[i]->m_nValue = nValue;
-            return;
-        }
-    }
-
-    CStatEntry* pEntry = new CStatEntry;
-    pEntry->m_nValue = nValue;
-    pEntry->m_nRef = nRef;
-    m_lStatEntries.Add(pEntry);
 }
 
 // PC 0x004666B0

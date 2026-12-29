@@ -16,73 +16,6 @@
 #define MGDEATH_PANEL_WIDTH     628
 #define MGDEATH_BUTTON_MARGIN   14
 #define MGDEATH_BUTTON_SPACE    12
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
-// PC 0x00590A10
-void CPanelMGDeath::OnRetry(CGuiControl* pControl, long nParam)
-{
-    if (g_pAppBase->GetCampaign()->m_pMiniGame)
-        g_pAppBase->GetCampaign()->m_pMiniGame->Restart();
-    else
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CPanelMGDeath::OnRetry(): There's no active minigame.");
-}
 
 //
 //
@@ -92,14 +25,25 @@ void CPanelMGDeath::OnRetry(CGuiControl* pControl, long nParam)
 //
 //
 //
-// PC 0x00590A50
-void CPanelMGDeath::OnReturn(CGuiControl* pControl, long nParam)
-{
-    if (g_pAppBase->GetCampaign()->m_pMiniGame)
-        g_pAppBase->GetCampaign()->m_pMiniGame->Stop();
-    else
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CPanelMGDeath::OnReturn(): There's no active minigame.");
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x00590A90
 CPanelMGDeath::CPanelMGDeath(CManagerWarriors* pManager)
@@ -129,4 +73,30 @@ CPanelMGDeath::CPanelMGDeath(CManagerWarriors* pManager)
     SetActiveControl(&m_btnRetry, FALSE);
     AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelMGDeath::OnReturn);
     StopLoadFromLayout();
+}
+
+// PC 0x00590A10
+void CPanelMGDeath::OnRetry(CGuiControl* pControl, long nParam)
+{
+    if (g_pAppBase->GetCampaign()->m_pMiniGame)
+        g_pAppBase->GetCampaign()->m_pMiniGame->Restart();
+    else
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CPanelMGDeath::OnRetry(): There's no active minigame.");
+}
+
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00590A50
+void CPanelMGDeath::OnReturn(CGuiControl* pControl, long nParam)
+{
+    if (g_pAppBase->GetCampaign()->m_pMiniGame)
+        g_pAppBase->GetCampaign()->m_pMiniGame->Stop();
+    else
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CPanelMGDeath::OnReturn(): There's no active minigame.");
 }

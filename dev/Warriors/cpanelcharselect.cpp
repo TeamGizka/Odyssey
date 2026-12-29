@@ -675,22 +675,6 @@ extern int Preorder;
 //
 //
 
-// PC 0x0053D2E0
-CPanelCharacterSelect::~CPanelCharacterSelect()
-{
-    for (int nPlayer = 0; nPlayer < m_lPlayers.GetSize(); nPlayer++)
-    {
-        delete m_lPlayers[nPlayer];
-    }
-    m_lPlayers.SetSize(0);
-    g_pAppBase->m_bInMainMenu = TRUE;
-    if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
-    {
-        m_pManager->AsWarriorsManager()->GetModelView()->RemoveParentPanel(this);
-        m_pManager->AsWarriorsManager()->DeletePanel(PANEL_MODEL_VIEW);
-    }
-}
-
 // PC 0x0053C8A0
 void CPanelCharacterSelect::SetExtent(const CGuiExtent& cExtent)
 {
@@ -801,6 +785,22 @@ CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
     g_pAppBase->m_bInMainMenu = FALSE;
     m_lblDescription.SetEnabledFlag(FALSE);
     ClearCustomData();
+}
+
+// PC 0x0053D2E0
+CPanelCharacterSelect::~CPanelCharacterSelect()
+{
+    for (int nPlayer = 0; nPlayer < m_lPlayers.GetSize(); nPlayer++)
+    {
+        delete m_lPlayers[nPlayer];
+    }
+    m_lPlayers.SetSize(0);
+    g_pAppBase->m_bInMainMenu = TRUE;
+    if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
+    {
+        m_pManager->AsWarriorsManager()->GetModelView()->RemoveParentPanel(this);
+        m_pManager->AsWarriorsManager()->DeletePanel(PANEL_MODEL_VIEW);
+    }
 }
 
 // PC 0x0053D950
@@ -1074,6 +1074,16 @@ void CPanelCharacterSelect::OnNameClick(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x0053C760
+void CPanelCharacterSelect::OnKeyboardCancel(const CExoString& sText)
+{
+    if (m_pCustomData != NULL)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STYLE, 0);
+        m_pManager->AsWarriorsManager()->GetCustomStyle()->SetCustomData(m_pCustomData);
+    }
+}
+
 // PC 0x0053E3C0
 void CPanelCharacterSelect::UpdateStats(int nDirection)
 {
@@ -1164,16 +1174,6 @@ void CPanelCharacterSelect::CreatePlayersFrom2DA()
     }
     p2DA->Unload2DArray();
     delete p2DA;
-}
-
-// PC 0x0053C760
-void CPanelCharacterSelect::OnKeyboardCancel(const CExoString& sText)
-{
-    if (m_pCustomData != NULL)
-    {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STYLE, 0);
-        m_pManager->AsWarriorsManager()->GetCustomStyle()->SetCustomData(m_pCustomData);
-    }
 }
 
 // PC 0x0053E030

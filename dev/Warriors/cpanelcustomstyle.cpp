@@ -40,6 +40,400 @@
 // The room for the model above the panel.
 #define MODELVIEW_TOP               -16
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x0054CF40
+CPanelCustomStyle::CPanelCustomStyle(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    m_pCustomData = NULL;
+    Load2DAInfo();
+    StartLoadFromLayout("lti_char_style");
+    InitControl(m_btnDone, "ButtonDone", TRUE);
+    InitControl(m_btnBack, "ButtonBack", TRUE);
+    InitControl(m_btnHelp, "ButtonHelp", TRUE);
+    m_btnDone.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStyle::OnA);
+    m_btnDone.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnA);
+    m_btnDone.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStyle::OnEnter);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStyle::OnB);
+    m_btnBack.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnB);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStyle::OnEnter);
+    m_btnHelp.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStyle::OnHelp);
+    m_btnHelp.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnHelp);
+    m_btnHelp.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStyle::OnEnter);
+    InitControl(m_lblTitle, "lTitle", TRUE);
+    InitControl(m_lbDesc, "lbDesc", TRUE);
+    AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelCustomStyle::OnRStickUp);
+    AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CPanelCustomStyle::OnRStickDown);
+    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelCustomStyle::OnB);
+    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelCustomStyle::OnB);
+    AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelCustomStyle::OnPageUp);
+    AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelCustomStyle::OnPageDown);
+    FillStyles();
+    PreselectLockedStyles();
+    StopLoadFromLayout();
+    SetActiveControl(&m_lButtons[0], FALSE);
+    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+    if (pModelView == NULL)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+    }
+    pModelView->AddParentPanel(this);
+}
+
+// PC 0x0054C5D0
+CPanelCustomStyle::~CPanelCustomStyle()
+{
+    if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
+    {
+        m_pManager->AsWarriorsManager()->GetModelView()->RemoveParentPanel(this);
+    }
+    ClearStyleDataArray();
+}
+
+// PC 0x0054BD50
+void CPanelCustomStyle::SetExtent(const CGuiExtent& cExtent)
+{
+    CGuiPanel::SetExtent(m_cExtent);
+    PlaceModelView();
+}
+
 // PC 0x0054B9C0
 void CPanelCustomStyle::OnStyleSelect(CGuiControl* pControl, long nParam)
 {
@@ -60,6 +454,39 @@ void CPanelCustomStyle::OnPageDown(CGuiControl* pControl, long nParam)
     m_lbDesc.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
 }
 
+// PC 0x0054CB30
+void CPanelCustomStyle::FillStyles()
+{
+    CExoString sButton("bStyle");
+    CExoString sIcon("lStyleIcon");
+    int nCount = m_lStyleData.num;
+    m_lButtons.SetSize(nCount);
+    m_lIcons.SetSize(nCount);
+    for (int nStyle = 0; nStyle < nCount; nStyle++)
+    {
+        CustomStyleData* pStyle = m_lStyleData[nStyle];
+        CExoString sButtonName = sButton + CExoString(nStyle + 1);
+        CExoString sIconName = sIcon + CExoString(nStyle + 1);
+        InitControl(m_lButtons[nStyle], sButtonName, TRUE);
+        InitControl(m_lIcons[nStyle], sIconName, TRUE);
+        m_lButtons[nStyle].AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStyle::OnEnter);
+        m_lButtons[nStyle].AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelCustomStyle::OnExit);
+        m_lButtons[nStyle].AddEvent(GUIEVENT_SELECT_UP, this, (PFNGUIEVENT)&CPanelCustomStyle::OnX);
+        m_lButtons[nStyle].AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStyle::OnX);
+        m_lButtons[nStyle].AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnStyleSelect);
+        CGuiButton& cButton = m_lButtons[nStyle];
+        cButton.SetMouseClicks(TRUE);
+        cButton.SetSelectable(TRUE);
+        m_lButtons[nStyle].m_cText.m_cParams.SetStrRef(pStyle->m_nNameStrRef);
+        CGuiControl& cControl = m_lButtons[nStyle];
+        cControl.SetUserData((long)pStyle);
+        CGuiLabel& cIcon = m_lIcons[nStyle];
+        cIcon.SetMouseClicks(TRUE);
+        m_lIcons[nStyle].AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnX);
+    }
+    SyncControls();
+}
+
 // PC 0x0054BA10
 void CPanelCustomStyle::ShowMessage(unsigned int nStrRef)
 {
@@ -68,433 +495,6 @@ void CPanelCustomStyle::ShowMessage(unsigned int nStrRef)
     pPanel->SetTextLabel(nStrRef);
     pPanel->HideCancelButton(TRUE);
 }
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0054BA50
 void CPanelCustomStyle::SetDescription(unsigned int nStrRef)
@@ -544,6 +544,16 @@ void CPanelCustomStyle::OnRStickDown(CGuiControl* pControl, long nParam)
     }
 }
 
+// The body is the one of the character summary.
+void CPanelCustomStyle::PlaceModelView()
+{
+    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+    if (pModelView->GetCurrentParent() == this)
+    {
+        pModelView->SetExtent(CGuiExtent(0, MODELVIEW_TOP, m_cExtent.m_nLeft, m_cExtent.m_nHeight));
+    }
+}
+
 // PC 0x0054BC00
 void CPanelCustomStyle::OnAcceptChar(CGuiControl* pControl, long nParam)
 {
@@ -561,23 +571,6 @@ void CPanelCustomStyle::OnAcceptChar(CGuiControl* pControl, long nParam)
             m_pManager->AsWarriorsManager()->GetCharacterSelect()->StartKeyboard();
         }
     }
-}
-
-// The body is the one of the character summary.
-void CPanelCustomStyle::PlaceModelView()
-{
-    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-    if (pModelView->GetCurrentParent() == this)
-    {
-        pModelView->SetExtent(CGuiExtent(0, MODELVIEW_TOP, m_cExtent.m_nLeft, m_cExtent.m_nHeight));
-    }
-}
-
-// PC 0x0054BD50
-void CPanelCustomStyle::SetExtent(const CGuiExtent& cExtent)
-{
-    CGuiPanel::SetExtent(m_cExtent);
-    PlaceModelView();
 }
 
 // PC 0x0054BD70
@@ -690,6 +683,34 @@ void CPanelCustomStyle::OnEnter(CGuiControl* pControl, long nParam)
             SetDescription(g_pRules->Get2DArrays()->GetStyleSuperListTable()->GetINTEntry(pStyle->m_nStyle, STYLES_DESCRIPTION));
         }
     }
+}
+
+// PC 0x0054C710
+void CPanelCustomStyle::Load2DAInfo()
+{
+    ClearStyleDataArray();
+    CExoString sIcon;
+    C2DA* pStyleTable = g_pRules->Get2DArrays()->GetStyleSuperListTable();
+    int nRows = pStyleTable->GetNumRows();
+    for (int nRow = 0; nRow < nRows; nRow++)
+    {
+        int nCustom;
+        pStyleTable->GetINTEntry(nRow, STYLES_CUSTOM, &nCustom);
+        if (nCustom != STYLE_CUSTOM_NONE)
+        {
+            int nValue;
+            int nNameStrRef = pStyleTable->GetINTEntry(nRow, STYLES_NAME, &nValue) ? nValue : 0;
+            pStyleTable->GetCExoStringEntry(nRow, STYLES_ICON, &sIcon);
+            CustomStyleData* pStyle = new CustomStyleData;
+            pStyle->m_nStyle = nRow;
+            pStyle->m_sSelectedIcon = sIcon + "c";
+            pStyle->m_sIcon = sIcon + "d";
+            pStyle->m_bLocked = nCustom == STYLE_CUSTOM_LOCKED;
+            pStyle->m_nNameStrRef = nNameStrRef;
+            m_lStyleData.Add(pStyle);
+        }
+    }
+    Sort2DAInfo();
 }
 
 // PC 0x0054C070
@@ -828,115 +849,4 @@ void CPanelCustomStyle::ClearStyleDataArray()
         delete m_lStyleData[nStyle];
     }
     m_lStyleData.num = 0;
-}
-
-// PC 0x0054C5D0
-CPanelCustomStyle::~CPanelCustomStyle()
-{
-    if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
-    {
-        m_pManager->AsWarriorsManager()->GetModelView()->RemoveParentPanel(this);
-    }
-    ClearStyleDataArray();
-}
-
-// PC 0x0054C710
-void CPanelCustomStyle::Load2DAInfo()
-{
-    ClearStyleDataArray();
-    CExoString sIcon;
-    C2DA* pStyleTable = g_pRules->Get2DArrays()->GetStyleSuperListTable();
-    int nRows = pStyleTable->GetNumRows();
-    for (int nRow = 0; nRow < nRows; nRow++)
-    {
-        int nCustom;
-        pStyleTable->GetINTEntry(nRow, STYLES_CUSTOM, &nCustom);
-        if (nCustom != STYLE_CUSTOM_NONE)
-        {
-            int nValue;
-            int nNameStrRef = pStyleTable->GetINTEntry(nRow, STYLES_NAME, &nValue) ? nValue : 0;
-            pStyleTable->GetCExoStringEntry(nRow, STYLES_ICON, &sIcon);
-            CustomStyleData* pStyle = new CustomStyleData;
-            pStyle->m_nStyle = nRow;
-            pStyle->m_sSelectedIcon = sIcon + "c";
-            pStyle->m_sIcon = sIcon + "d";
-            pStyle->m_bLocked = nCustom == STYLE_CUSTOM_LOCKED;
-            pStyle->m_nNameStrRef = nNameStrRef;
-            m_lStyleData.Add(pStyle);
-        }
-    }
-    Sort2DAInfo();
-}
-
-// PC 0x0054CB30
-void CPanelCustomStyle::FillStyles()
-{
-    CExoString sButton("bStyle");
-    CExoString sIcon("lStyleIcon");
-    int nCount = m_lStyleData.num;
-    m_lButtons.SetSize(nCount);
-    m_lIcons.SetSize(nCount);
-    for (int nStyle = 0; nStyle < nCount; nStyle++)
-    {
-        CustomStyleData* pStyle = m_lStyleData[nStyle];
-        CExoString sButtonName = sButton + CExoString(nStyle + 1);
-        CExoString sIconName = sIcon + CExoString(nStyle + 1);
-        InitControl(m_lButtons[nStyle], sButtonName, TRUE);
-        InitControl(m_lIcons[nStyle], sIconName, TRUE);
-        m_lButtons[nStyle].AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStyle::OnEnter);
-        m_lButtons[nStyle].AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelCustomStyle::OnExit);
-        m_lButtons[nStyle].AddEvent(GUIEVENT_SELECT_UP, this, (PFNGUIEVENT)&CPanelCustomStyle::OnX);
-        m_lButtons[nStyle].AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStyle::OnX);
-        m_lButtons[nStyle].AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnStyleSelect);
-        CGuiButton& cButton = m_lButtons[nStyle];
-        cButton.SetMouseClicks(TRUE);
-        cButton.SetSelectable(TRUE);
-        m_lButtons[nStyle].m_cText.m_cParams.SetStrRef(pStyle->m_nNameStrRef);
-        CGuiControl& cControl = m_lButtons[nStyle];
-        cControl.SetUserData((long)pStyle);
-        CGuiLabel& cIcon = m_lIcons[nStyle];
-        cIcon.SetMouseClicks(TRUE);
-        m_lIcons[nStyle].AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnX);
-    }
-    SyncControls();
-}
-
-// PC 0x0054CF40
-CPanelCustomStyle::CPanelCustomStyle(CManagerWarriors* pManager)
-    : CGuiPanel(pManager)
-{
-    m_pCustomData = NULL;
-    Load2DAInfo();
-    StartLoadFromLayout("lti_char_style");
-    InitControl(m_btnDone, "ButtonDone", TRUE);
-    InitControl(m_btnBack, "ButtonBack", TRUE);
-    InitControl(m_btnHelp, "ButtonHelp", TRUE);
-    m_btnDone.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStyle::OnA);
-    m_btnDone.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnA);
-    m_btnDone.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStyle::OnEnter);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStyle::OnB);
-    m_btnBack.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnB);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStyle::OnEnter);
-    m_btnHelp.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStyle::OnHelp);
-    m_btnHelp.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnHelp);
-    m_btnHelp.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStyle::OnEnter);
-    InitControl(m_lblTitle, "lTitle", TRUE);
-    InitControl(m_lbDesc, "lbDesc", TRUE);
-    AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelCustomStyle::OnRStickUp);
-    AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CPanelCustomStyle::OnRStickDown);
-    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelCustomStyle::OnB);
-    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelCustomStyle::OnB);
-    AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelCustomStyle::OnPageUp);
-    AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelCustomStyle::OnPageDown);
-    FillStyles();
-    PreselectLockedStyles();
-    StopLoadFromLayout();
-    SetActiveControl(&m_lButtons[0], FALSE);
-    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-    if (pModelView == NULL)
-    {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
-        pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-    }
-    pModelView->AddParentPanel(this);
 }

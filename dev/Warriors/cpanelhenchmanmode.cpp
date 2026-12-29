@@ -8,12 +8,6 @@
 #include "cguimanager.h"
 #include "cpanelhenchmanmode.h"
 
-// PC 0x00552400
-void CPanelHenchmanMode::OnCancel(CGuiControl* pControl, long nParam)
-{
-    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_HENCHMAN_MODE);
-}
-
 // PC 0x00552420
 CPanelHenchmanMode::CPanelHenchmanMode(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -31,4 +25,10 @@ CPanelHenchmanMode::CPanelHenchmanMode(CManagerWarriors* pManager)
     AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelHenchmanMode::OnCancel);
     StopLoadFromLayout();
     SetActiveControl(&m_lbModes, FALSE);
+}
+
+// PC 0x00552400
+void CPanelHenchmanMode::OnCancel(CGuiControl* pControl, long nParam)
+{
+    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_HENCHMAN_MODE);
 }

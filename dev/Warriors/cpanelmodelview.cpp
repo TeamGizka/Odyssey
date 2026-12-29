@@ -48,6 +48,62 @@
 // How far along the camera track of the room the model is seen from
 float g_fModelViewTrackPosition = 0.75f;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x0056E330
 CPanelModelView::CPanelModelView(CManagerWarriors* pManager)
     : CGuiPanel(pManager),
@@ -85,9 +141,6 @@ CPanelModelView::CPanelModelView(CManagerWarriors* pManager)
     g_pAppBase->GetGuiManager()->SaveGameScene();
 }
 
-
-
-
 // PC 0x0056E6A0
 CPanelModelView::~CPanelModelView()
 {
@@ -100,59 +153,6 @@ CPanelModelView::~CPanelModelView()
     m_pModelData = NULL;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0056DD60
 void CPanelModelView::Draw(float fElapsed)
 {
@@ -236,30 +236,20 @@ void CPanelModelView::Draw(float fElapsed)
     CGuiPanel::Draw(fElapsed);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x0056D6A0
+void CPanelModelView::SetExtent(const CGuiExtent& cExtent)
+{
+    CGuiPanel::SetExtent(cExtent);
+
+    CGuiExtent cLocal = cExtent;
+    cLocal.m_nLeft = 0;
+    cLocal.m_nTop = 0;
+    m_cSceneView.SetExtent(cLocal);
+    m_lblBorder.SetExtent(cLocal);
+    m_lblDisable.SetExtent(cLocal);
+    m_lblDelayCover.SetExtent(cLocal);
+}
+
 // PC 0x0056D730
 void CPanelModelView::LoadRoom()
 {
@@ -273,7 +263,17 @@ void CPanelModelView::LoadRoom()
     m_cSceneView.GetScene()->LoadLayout(sRoom);
     m_sRoom = sRoom;
 }
+
 //
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x0056D7E0
 void CPanelModelView::SetupModelInRoom(CExoString sModel)
 {
@@ -303,6 +303,101 @@ void CPanelModelView::SetupModelInRoom(CExoString sModel)
         vPosition = pScene->GetModelAttachPoint(m_pRoom);
     }
     m_pModel->SetPositionFar(vPosition);
+}
+
+// PC 0x0056E7E0
+void CPanelModelView::SetModel(int nModel)
+{
+    m_nModelType = 0;
+    GetModelData(nModel);
+    SetOffsetOfModel();
+    if (m_pModelData->m_bValid)
+    {
+        m_bModelChanged = TRUE;
+    }
+}
+
+// PC 0x0056DFF0
+void CPanelModelView::SetModel(CExoString sModel)
+{
+    m_nModelType = 1;
+    m_pModelData->m_sModel = sModel;
+    SetOffsetOfModel();
+    m_bModelChanged = TRUE;
+}
+
+// PC 0x0056E070
+void CPanelModelView::GetModelData(int nModel)
+{
+    if (m_pModelData != NULL)
+    {
+        delete m_pModelData;
+    }
+    m_pModelData = new CModelViewData;
+
+    if (nModel < 0)
+    {
+        return;
+    }
+
+    C2DA* pPlayers;
+    if (Kiosk)
+    {
+        pPlayers = new C2DA("jdk_players", FALSE);
+    }
+    else
+    {
+        pPlayers = new C2DA("players", FALSE);
+    }
+
+    if (!pPlayers->Load2DArray())
+    {
+        delete pPlayers;
+        return;
+    }
+    if (nModel >= pPlayers->GetNumRows())
+    {
+        delete pPlayers;
+        return;
+    }
+
+    CExoString sModel;
+    int nAppearance = pPlayers->GetINTEntry(nModel, PLAYERS_COLUMN_APPEARANCE);
+    g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(nAppearance, APPEARANCE_COLUMN_MODEL, &sModel);
+    m_pModelData->m_nRow = nModel;
+    m_pModelData->m_bFemale = pPlayers->GetINTEntry(nModel, PLAYERS_COLUMN_FEMALE);
+    m_pModelData->m_sModel = sModel;
+    m_pModelData->m_bValid = TRUE;
+    SetOffsetOfModel();
+    delete pPlayers;
+}
+
+// PC 0x0056E820
+void CPanelModelView::AddParentPanel(CGuiPanel* pPanel)
+{
+    if (pPanel != NULL)
+    {
+        if (FindParent(pPanel) < 0)
+        {
+            m_lParents.Add(pPanel);
+        }
+        pPanel->SetExtent(pPanel->m_cExtent);
+    }
+}
+
+// PC 0x0056E860
+void CPanelModelView::RemoveParentPanel(CGuiPanel* pPanel)
+{
+    int nParent = FindParent(pPanel);
+    if (nParent >= 0)
+    {
+        m_lParents.DelIndex(nParent);
+        CGuiPanel* pParent = GetCurrentParent();
+        if (pParent != NULL)
+        {
+            pParent->SetExtent(pParent->m_cExtent);
+        }
+    }
 }
 
 // PC 0x0056D950
@@ -418,102 +513,7 @@ void CPanelModelView::SetBorder(CExoString sBorder)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x0056DB20
 void CPanelModelView::SetOffsetOfModel()
 {
@@ -576,61 +576,6 @@ void CPanelModelView::ShowDisable(BOOL bShow)
     m_lblDisableText.m_bEnabled = bShow;
 }
 
-// PC 0x0056DFF0
-void CPanelModelView::SetModel(CExoString sModel)
-{
-    m_nModelType = 1;
-    m_pModelData->m_sModel = sModel;
-    SetOffsetOfModel();
-    m_bModelChanged = TRUE;
-}
-
-// PC 0x0056E070
-void CPanelModelView::GetModelData(int nModel)
-{
-    if (m_pModelData != NULL)
-    {
-        delete m_pModelData;
-    }
-    m_pModelData = new CModelViewData;
-
-    if (nModel < 0)
-    {
-        return;
-    }
-
-    C2DA* pPlayers;
-    if (Kiosk)
-    {
-        pPlayers = new C2DA("jdk_players", FALSE);
-    }
-    else
-    {
-        pPlayers = new C2DA("players", FALSE);
-    }
-
-    if (!pPlayers->Load2DArray())
-    {
-        delete pPlayers;
-        return;
-    }
-    if (nModel >= pPlayers->GetNumRows())
-    {
-        delete pPlayers;
-        return;
-    }
-
-    CExoString sModel;
-    int nAppearance = pPlayers->GetINTEntry(nModel, PLAYERS_COLUMN_APPEARANCE);
-    g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(nAppearance, APPEARANCE_COLUMN_MODEL, &sModel);
-    m_pModelData->m_nRow = nModel;
-    m_pModelData->m_bFemale = pPlayers->GetINTEntry(nModel, PLAYERS_COLUMN_FEMALE);
-    m_pModelData->m_sModel = sModel;
-    m_pModelData->m_bValid = TRUE;
-    SetOffsetOfModel();
-    delete pPlayers;
-}
-
 // PC 0x0056E280
 int CPanelModelView::FindParent(CGuiPanel* pPanel)
 {
@@ -657,58 +602,4 @@ CGuiPanel* CPanelModelView::GetCurrentParent()
         pParent = m_lParents[nParent];
     }
     return pParent;
-}
-
-// PC 0x0056E7E0
-void CPanelModelView::SetModel(int nModel)
-{
-    m_nModelType = 0;
-    GetModelData(nModel);
-    SetOffsetOfModel();
-    if (m_pModelData->m_bValid)
-    {
-        m_bModelChanged = TRUE;
-    }
-}
-
-// PC 0x0056E820
-void CPanelModelView::AddParentPanel(CGuiPanel* pPanel)
-{
-    if (pPanel != NULL)
-    {
-        if (FindParent(pPanel) < 0)
-        {
-            m_lParents.Add(pPanel);
-        }
-        pPanel->SetExtent(pPanel->m_cExtent);
-    }
-}
-
-// PC 0x0056E860
-void CPanelModelView::RemoveParentPanel(CGuiPanel* pPanel)
-{
-    int nParent = FindParent(pPanel);
-    if (nParent >= 0)
-    {
-        m_lParents.DelIndex(nParent);
-        CGuiPanel* pParent = GetCurrentParent();
-        if (pParent != NULL)
-        {
-            pParent->SetExtent(pParent->m_cExtent);
-        }
-    }
-}
-
-// PC 0x0056D6A0
-void CPanelModelView::SetExtent(const CGuiExtent& cExtent)
-{
-    CGuiPanel::SetExtent(cExtent);
-
-    CGuiExtent cLocal = cExtent;
-    cLocal.m_nLeft = 0;
-    cLocal.m_nTop = 0;
-    m_cSceneView.SetExtent(cLocal);
-    m_lblBorder.SetExtent(cLocal);
-    m_lblDisable.SetExtent(cLocal);
-    m_lblDelayCover.SetExtent(cLocal);
 }

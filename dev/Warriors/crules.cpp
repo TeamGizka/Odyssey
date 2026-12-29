@@ -8,6 +8,128 @@
 #include "exobase.h"
 #include "crules.h"
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x0046A440
+CRules::CRules()
+{
+    m_p2DArrays = new CTwoDimArrays;
+    m_p2DArrays->Load2DArrays();
+    Create2DACaches();
+    m_cAnimations.Load();
+}
+
+// PC 0x00469FA0
+CRules::~CRules()
+{
+    if (m_p2DArrays)
+    {
+        m_p2DArrays->Unload2DArrays();
+        delete m_p2DArrays;
+        m_p2DArrays = NULL;
+    }
+    m_cFocusRules.Clean();
+}
+
 // PC 0x00469EF0
 int CRules::RollDice(unsigned char nNumDice, unsigned char nDieSize)
 {
@@ -29,18 +151,6 @@ unsigned long CRules::GetXpNeededForLevel(unsigned char nLevel)
 
     C2DA* pXPTable = g_pRules->Get2DArrays()->Get2DA(TWODA_XPTABLE);
     return pXPTable->GetINTEntry(nLevel, 0);
-}
-
-// PC 0x00469FA0
-CRules::~CRules()
-{
-    if (m_p2DArrays)
-    {
-        m_p2DArrays->Unload2DArrays();
-        delete m_p2DArrays;
-        m_p2DArrays = NULL;
-    }
-    m_cFocusRules.Clean();
 }
 
 // PC 0x0046A050
@@ -68,116 +178,6 @@ int CRules::GetVisualEffectRowIndex(int nEffectId)
     return -1;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0046A1D0
 void CRules::Create2DACaches()
 {
@@ -235,13 +235,4 @@ void CRules::Create2DACaches()
             m_lVisualEffects.Add(VisualEffectPair(nEffectId, nRow));
         }
     }
-}
-
-// PC 0x0046A440
-CRules::CRules()
-{
-    m_p2DArrays = new CTwoDimArrays;
-    m_p2DArrays->Load2DArrays();
-    Create2DACaches();
-    m_cAnimations.Load();
 }

@@ -202,15 +202,6 @@ int CScoreList::GetPosition(int nScore)
     return -1;
 }
 
-// PC 0x00581000
-void CPanelScoreBoard::OnBackButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam > 0)
-    {
-        g_pAppBase->GetGuiManager()->HideScoreBoard();
-    }
-}
-
 // PC 0x005817B0
 CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
     : CGuiPanel(pManager)
@@ -425,5 +416,14 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
     if (bBackground)
     {
         SetBackground(sBackground);
+    }
+}
+
+// PC 0x00581000
+void CPanelScoreBoard::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam > 0)
+    {
+        g_pAppBase->GetGuiManager()->HideScoreBoard();
     }
 }

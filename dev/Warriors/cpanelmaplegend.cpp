@@ -14,15 +14,6 @@
 #define MAPPINS_COLUMN_ICON         1
 #define MAPPINS_COLUMN_NAME         2
 
-// PC 0x00567A00
-void CPanelMapLegend::OnBackButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam < -1 || nParam > 1 || nParam > 0)
-    {
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MAP_LEGEND);
-    }
-}
-
 // PC 0x00567A30
 CPanelMapLegend::CPanelMapLegend(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -63,5 +54,14 @@ CPanelMapLegend::CPanelMapLegend(CManagerWarriors* pManager)
         int nStrRef;
         p2DA->GetINTEntry(i, MAPPINS_COLUMN_NAME, &nStrRef);
         m_lblNames[i].m_cText.m_cParams.SetStrRef(nStrRef);
+    }
+}
+
+// PC 0x00567A00
+void CPanelMapLegend::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam < -1 || nParam > 1 || nParam > 0)
+    {
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MAP_LEGEND);
     }
 }

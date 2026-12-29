@@ -11,6 +11,17 @@
 #include "../Aurora/aurcamera.h"
 #include "../Aurora/aurscene.h"
 
+// PC 0x00583070
+CPanelStartScene::CPanelStartScene(CManagerWarriors* pManager)
+    : CGuiPanel(pManager), m_nReserved368(0)
+{
+    StartLoadFromLayout("startscene");
+    InitControl(m_cSceneView, "LabelScene", TRUE);
+    m_cSceneView.SetExtent(CGuiExtent(0, 0, GUI_SCREEN_WIDTH, GUI_SCREEN_HEIGHT));
+    StopLoadFromLayout();
+    LoadRoom();
+}
+
 // PC 0x00582F40
 void CPanelStartScene::LoadRoom()
 {
@@ -36,15 +47,4 @@ void CPanelStartScene::LoadRoom()
         CAurScene* pAurScene = pScene->m_pScene;
         pAurScene->SetSceneFocus(pCamera->GetPosition());
     }
-}
-
-// PC 0x00583070
-CPanelStartScene::CPanelStartScene(CManagerWarriors* pManager)
-    : CGuiPanel(pManager), m_nReserved368(0)
-{
-    StartLoadFromLayout("startscene");
-    InitControl(m_cSceneView, "LabelScene", TRUE);
-    m_cSceneView.SetExtent(CGuiExtent(0, 0, GUI_SCREEN_WIDTH, GUI_SCREEN_HEIGHT));
-    StopLoadFromLayout();
-    LoadRoom();
 }

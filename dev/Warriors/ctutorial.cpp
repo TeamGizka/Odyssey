@@ -34,35 +34,6 @@ CTutorial::CTutorial()
 {
 }
 
-// PC 0x00470F70
-void CTutorial::ShowTutorial_Image(CExoString sImage)
-{
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_TUTORIAL, 0);
-    CPanelTutorial* pPanel = (CPanelTutorial*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_TUTORIAL);
-    pPanel->SetImage(sImage);
-}
-
-// PC 0x004714F0
-int CTutorial::BinarySearch(unsigned int nID, int nLow, int nHigh)
-{
-    if (nLow > nHigh)
-    {
-        return -1;
-    }
-
-    int nMiddle = nLow + (nHigh - nLow) / 2;
-    if (nID == m_Storage[nMiddle]->m_nID)
-    {
-        return nMiddle;
-    }
-
-    if (nID < m_Storage[nMiddle]->m_nID)
-    {
-        return BinarySearch(nID, nLow, nMiddle - 1);
-    }
-    return BinarySearch(nID, nMiddle + 1, nHigh);
-}
-
 // PC 0x00472060
 BOOL CTutorial::ShowTutorial(eTutorial nType, unsigned int nID, const CExoString& sConversation, const CObjectId& oidSpeaker)
 {
@@ -144,6 +115,35 @@ BOOL CTutorial::ShowTutorial(eTutorial nType, unsigned int nID, const CExoString
 void CTutorial::ShowTutorialForce(eTutorial nType, unsigned int nID)
 {
     ShowByType(nType | nID);
+}
+
+// PC 0x00470F70
+void CTutorial::ShowTutorial_Image(CExoString sImage)
+{
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_TUTORIAL, 0);
+    CPanelTutorial* pPanel = (CPanelTutorial*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_TUTORIAL);
+    pPanel->SetImage(sImage);
+}
+
+// PC 0x004714F0
+int CTutorial::BinarySearch(unsigned int nID, int nLow, int nHigh)
+{
+    if (nLow > nHigh)
+    {
+        return -1;
+    }
+
+    int nMiddle = nLow + (nHigh - nLow) / 2;
+    if (nID == m_Storage[nMiddle]->m_nID)
+    {
+        return nMiddle;
+    }
+
+    if (nID < m_Storage[nMiddle]->m_nID)
+    {
+        return BinarySearch(nID, nLow, nMiddle - 1);
+    }
+    return BinarySearch(nID, nMiddle + 1, nHigh);
 }
 
 // PC 0x00471B00

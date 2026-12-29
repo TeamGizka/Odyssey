@@ -352,286 +352,6 @@ float g_fLJoystickScale = 1.0f;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x006767D0
 void CPlayerControl::SetEnabled(int bEnabled)
@@ -689,268 +409,6 @@ CPlayerControlCamRelative::CPlayerControlCamRelative(const CObjectId& oidPlayer,
     Clean();
     m_pCamera = pCamera;
     m_oidPlayer = oidPlayer;
-}
-
-// PC 0x004634B0
-Vector CPlayerControlCamRelative::GetAcceleration(const Vector& vVelocity, const Vector& vDirection)
-{
-    Vector vDrag = vVelocity * (GetMaxAcceleration() / GetMaxSpeed());
-    return vDirection * GetMaxAcceleration() - vDrag;
-}
-
-// PC 0x00463210
-void CPlayerControlCamRelative::Clean()
-{
-    m_fUpDown = 0;
-    m_fLeftRight = 0;
-    m_vDirection = Vector(0.0f, 0.0f, 0.0f);
-    m_vLastInput = Vector(0.0f, 0.0f, 0.0f);
-    m_fTurnSpeed = PLAYER_TURN_SPEED;
-    m_vLastFacing = Vector(0.0f, 0.0f, 0.0f);
-    m_bKeepFacing = FALSE;
-    m_bCameraTransition = FALSE;
-    m_fReserved28 = 0.0f;
-    m_fReserved32 = 0.0f;
-}
-
-// PC 0x00463570
-int CPlayerControlCamRelative::ControlExplore(float fTime)
-{
-    m_pPlayer = (CCreature*)g_pAppBase->GetCampaign()->GetGameObject(m_oidPlayer);
-    EXOASSERT(m_pPlayer);
-    CPlayerCreature* pPlayerCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
-
-    // the input is turned from the view of the player into the world
-    Vector vFacing(0.0f, 0.0f, 0.0f);
-    vFacing = m_pPlayer->m_cPositional.m_vOrientation;
-    vFacing.m_fZ = 0.0f;
-    if (!vFacing.IsZero())
-    {
-        vFacing.Normalize();
-    }
-    Vector vInput(m_fLeftRight, -m_fUpDown, 0.0f);
-    Quaternion qFacing = YawPitchRoll(Yaw(vFacing), 0.0f, 0.0f);
-    if (m_fLeftRight != 0.0f || m_fUpDown != 0.0f)
-    {
-        vInput.Normalize();
-    }
-    if (!g_pAppBase->GetXbInput()->m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_RESERVED6] && !m_pPlayer->GetCombatState() && vInput.m_fY < 0.0f)
-    {
-        vInput.m_fX = 0.0f;
-    }
-    {
-        CMoveDataCreature cMoveData(m_pPlayer);
-        cMoveData.m_fTime = fTime;
-        float fScale = g_fLJoystickScale;
-        float fAmount = (fabsf(m_fLeftRight) + fabsf(m_fUpDown)) * fScale;
-        if (1.0f < fAmount)
-        {
-            fAmount = 1.0f;
-        }
-        if (m_pPlayer->GetStatus(STATUS_NO_COMBAT_WALK))
-        {
-            fAmount = 1.0f;
-        }
-        Vector vOrientation(0.0f, 0.0f, 0.0f);
-        Vector vVelocity(0.0f, 0.0f, 0.0f);
-        if (m_pPlayer->GetMainCombatTarget() != CObjectId::INVALID_OID)
-        {
-            // the player looks at the one he fights
-            CCreature* pTarget = (CCreature*)g_pAppBase->GetCampaign()->GetGameObject(m_pPlayer->GetMainCombatTarget());
-            vOrientation = pTarget->m_cPositional.m_vPosition - m_pPlayer->m_cPositional.m_vPosition;
-            if (m_pPlayer->GetStatus(STATUS_FORWARD_RUN))
-            {
-                Vector vHeading;
-                vHeading = qFacing * vInput;
-                float fAngle = QuaternionAngle(RotationArc(vHeading, vOrientation));
-                float fDifference = fabsf(fAngle);
-                if (fDifference < COMBAT_FORWARD_ANGLE)
-                {
-                    vOrientation = vHeading;
-                }
-                else
-                {
-                    float fDelay = g_fCombatRunDelay;
-                    g_fTimeInCombatDirectionForward = fDelay;
-                }
-            }
-            vOrientation.m_fZ = 0.0f;
-            vOrientation.Normalize();
-            if (g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_CUTSCENE_CAMERA)
-            {
-                int nArea = g_pAppBase->GetCampaign()->GetActiveAreaIndex();
-                if (nArea == AREA_INDEX_TURNED_CAMERA)
-                {
-                    // the input keeps its sense while the player passes under the camera
-                    float fYaw = Yaw(vOrientation);
-                    float fLimit = 90.0f;
-                    if (fYaw >= -fLimit && fYaw <= fLimit)
-                    {
-                        m_nReserved24 = TRUE;
-                        m_fReserved32 = m_fLeftRight;
-                        if (!(m_fReserved28 < 0.0f && m_fLeftRight < 0.0f) && !(m_fReserved28 > 0.0f && m_fLeftRight > 0.0f))
-                        {
-                            m_fReserved28 = 0.0f;
-                            vInput = -vInput;
-                        }
-                    }
-                    else
-                    {
-                        m_fReserved28 = m_fLeftRight;
-                        m_nReserved24 = FALSE;
-                        if ((m_fReserved32 < 0.0f && m_fLeftRight < 0.0f) || (m_fReserved32 > 0.0f && m_fLeftRight > 0.0f))
-                        {
-                            vInput = -vInput;
-                        }
-                        else
-                        {
-                            m_fReserved32 = 0.0f;
-                        }
-                    }
-                }
-            }
-            vVelocity = (qFacing * vInput) * (cMoveData.m_fMaxVelocity * fAmount);
-        }
-        else
-        {
-            Vector vForward(0.0f, 1.0f, 0.0f);
-            vOrientation = vFacing;
-            if (pPlayerCreature && m_bEnabled)
-            {
-                // the camera input turns the player
-                float fAverage = (pPlayerCreature->m_fPreviousTurnInput + pPlayerCreature->m_fTurnInput) * 0.5f;
-                float fTurn = fAverage * 0.5f;
-                float fMaxTurn = 89.5f;
-                if (fTurn < -fMaxTurn)
-                {
-                    fTurn = -fMaxTurn;
-                }
-                else if (fTurn > fMaxTurn)
-                {
-                    fTurn = fMaxTurn;
-                }
-                Vector vCurrent;
-                vCurrent = cMoveData.m_vOrientation;
-                float fCurrent = Yaw(vCurrent);
-                float fYaw = fCurrent - fTurn;
-                Quaternion qTurn;
-                qTurn = YawPitchRoll(fYaw, 0.0f, 0.0f);
-                vForward = qTurn * vForward;
-                vOrientation = vForward;
-            }
-            Quaternion qOrientation = YawPitchRoll(Yaw(vOrientation), 0.0f, 0.0f);
-            if (g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_CUTSCENE_CAMERA)
-            {
-                int nArea = g_pAppBase->GetCampaign()->GetActiveAreaIndex();
-                if (nArea == AREA_INDEX_TURNED_CAMERA)
-                {
-                    float fYaw = Yaw(vOrientation);
-                    Quaternion qRoll = YawPitchRoll(0.0f, 0.0f, fYaw);
-                    vInput = qRoll * vInput;
-                    vInput.m_fX = -vInput.m_fX;
-                    float fLimit = 90.0f;
-                    if (fYaw >= -fLimit && fYaw <= fLimit)
-                    {
-                        m_nReserved24 = TRUE;
-                        vInput.m_fY = -vInput.m_fY;
-                    }
-                    else
-                    {
-                        m_nReserved24 = FALSE;
-                    }
-                }
-            }
-            Vector vWorld = qOrientation * vInput;
-            vWorld.Normalize();
-            BOOL bWalking = pPlayerCreature->m_nReserved2428;
-            cMoveData.m_vInputDirection = vInput;
-            if (bWalking && !pPlayerCreature->GetCombatState())
-            {
-                vVelocity = vWorld * (cMoveData.m_fMaxVelocity * fAmount * WALK_SPEED_FACTOR);
-            }
-            else
-            {
-                vVelocity = vWorld * (cMoveData.m_fMaxVelocity * fAmount);
-            }
-            if (g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_CUTSCENE_CAMERA)
-            {
-                int nArea = g_pAppBase->GetCampaign()->GetActiveAreaIndex();
-                if (nArea == AREA_INDEX_TURNED_CAMERA)
-                {
-                    float fYaw = Yaw(vOrientation);
-                    float fTurned = fabsf(fYaw);
-                    Vector vAlong(m_fLeftRight, -m_fUpDown, 0.0f);
-                    Vector vAcross(-m_fUpDown, m_fLeftRight, 0.0f);
-                    Quaternion qYaw;
-                    qYaw = YawPitchRoll(fYaw, 0.0f, 0.0f);
-                    float fFront = 45.0f;
-                    float fBack = 135.0f;
-                    if (!(fTurned <= fFront || fTurned >= fBack))
-                    {
-                        if (fYaw > 0.0f)
-                        {
-                            vAcross.m_fY = -vAcross.m_fY;
-                            vAcross = -vAcross;
-                        }
-                        else
-                        {
-                            vAcross.m_fY = -vAcross.m_fY;
-                        }
-                        vVelocity = qYaw * vAcross;
-                    }
-                    else if (fTurned <= fFront)
-                    {
-                        vVelocity = qYaw * -vAlong;
-                    }
-                    else
-                    {
-                        vVelocity = qYaw * vAlong;
-                    }
-                    vVelocity.Normalize();
-                    vVelocity = vVelocity * (cMoveData.m_fMaxVelocity * fAmount);
-                }
-            }
-        }
-        if (IsNan(vVelocity))
-        {
-            SetVector(vVelocity, 0.0f, 0.0f, 0.0f);
-        }
-
-        // the first frame of an evasion pushes the player off
-        static int bEvading = FALSE;
-        if (pPlayerCreature->GetStatus(STATUS_EVASION))
-        {
-            if (!bEvading)
-            {
-                bEvading = TRUE;
-                vVelocity.m_fY += 1.0f;
-            }
-        }
-        else
-        {
-            bEvading = FALSE;
-        }
-        cMoveData.m_vDesiredOrientation = vOrientation;
-        cMoveData.SetDesiredVelocity(vVelocity);
-        cMoveData.SetTestTriggers(TRUE);
-        BOOL bValid = cMoveData.m_bValid;
-        if (bValid)
-        {
-            int nMoved = CMovementSystem().Move(cMoveData);
-            BOOL bStuck = nMoved == 0;
-            if (m_pPlayer->AsCPlayerCreature())
-            {
-                CPlayerCreature* pMoved = m_pPlayer->AsCPlayerCreature();
-                pMoved->SetStuckThisFrame(bStuck);
-            }
-        }
-    }
-    if (m_fLeftRight == 0.0f && m_fUpDown == 0.0f)
-    {
-        m_pPlayer->SetAnimationSpeed(0.0f, 0.0f);
-        m_pPlayer->PlayAnimationBySpeed(0, FALSE);
-    }
-    return TRUE;
 }
 
 // PC 0x00464AA0
@@ -1231,6 +689,268 @@ int CPlayerControlCamRelative::Control(float fTime)
         return TRUE;
     }
     return FALSE;
+}
+
+// PC 0x004634B0
+Vector CPlayerControlCamRelative::GetAcceleration(const Vector& vVelocity, const Vector& vDirection)
+{
+    Vector vDrag = vVelocity * (GetMaxAcceleration() / GetMaxSpeed());
+    return vDirection * GetMaxAcceleration() - vDrag;
+}
+
+// PC 0x00463210
+void CPlayerControlCamRelative::Clean()
+{
+    m_fUpDown = 0;
+    m_fLeftRight = 0;
+    m_vDirection = Vector(0.0f, 0.0f, 0.0f);
+    m_vLastInput = Vector(0.0f, 0.0f, 0.0f);
+    m_fTurnSpeed = PLAYER_TURN_SPEED;
+    m_vLastFacing = Vector(0.0f, 0.0f, 0.0f);
+    m_bKeepFacing = FALSE;
+    m_bCameraTransition = FALSE;
+    m_fReserved28 = 0.0f;
+    m_fReserved32 = 0.0f;
+}
+
+// PC 0x00463570
+int CPlayerControlCamRelative::ControlExplore(float fTime)
+{
+    m_pPlayer = (CCreature*)g_pAppBase->GetCampaign()->GetGameObject(m_oidPlayer);
+    EXOASSERT(m_pPlayer);
+    CPlayerCreature* pPlayerCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
+
+    // the input is turned from the view of the player into the world
+    Vector vFacing(0.0f, 0.0f, 0.0f);
+    vFacing = m_pPlayer->m_cPositional.m_vOrientation;
+    vFacing.m_fZ = 0.0f;
+    if (!vFacing.IsZero())
+    {
+        vFacing.Normalize();
+    }
+    Vector vInput(m_fLeftRight, -m_fUpDown, 0.0f);
+    Quaternion qFacing = YawPitchRoll(Yaw(vFacing), 0.0f, 0.0f);
+    if (m_fLeftRight != 0.0f || m_fUpDown != 0.0f)
+    {
+        vInput.Normalize();
+    }
+    if (!g_pAppBase->GetXbInput()->m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_RESERVED6] && !m_pPlayer->GetCombatState() && vInput.m_fY < 0.0f)
+    {
+        vInput.m_fX = 0.0f;
+    }
+    {
+        CMoveDataCreature cMoveData(m_pPlayer);
+        cMoveData.m_fTime = fTime;
+        float fScale = g_fLJoystickScale;
+        float fAmount = (fabsf(m_fLeftRight) + fabsf(m_fUpDown)) * fScale;
+        if (1.0f < fAmount)
+        {
+            fAmount = 1.0f;
+        }
+        if (m_pPlayer->GetStatus(STATUS_NO_COMBAT_WALK))
+        {
+            fAmount = 1.0f;
+        }
+        Vector vOrientation(0.0f, 0.0f, 0.0f);
+        Vector vVelocity(0.0f, 0.0f, 0.0f);
+        if (m_pPlayer->GetMainCombatTarget() != CObjectId::INVALID_OID)
+        {
+            // the player looks at the one he fights
+            CCreature* pTarget = (CCreature*)g_pAppBase->GetCampaign()->GetGameObject(m_pPlayer->GetMainCombatTarget());
+            vOrientation = pTarget->m_cPositional.m_vPosition - m_pPlayer->m_cPositional.m_vPosition;
+            if (m_pPlayer->GetStatus(STATUS_FORWARD_RUN))
+            {
+                Vector vHeading;
+                vHeading = qFacing * vInput;
+                float fAngle = QuaternionAngle(RotationArc(vHeading, vOrientation));
+                float fDifference = fabsf(fAngle);
+                if (fDifference < COMBAT_FORWARD_ANGLE)
+                {
+                    vOrientation = vHeading;
+                }
+                else
+                {
+                    float fDelay = g_fCombatRunDelay;
+                    g_fTimeInCombatDirectionForward = fDelay;
+                }
+            }
+            vOrientation.m_fZ = 0.0f;
+            vOrientation.Normalize();
+            if (g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_CUTSCENE_CAMERA)
+            {
+                int nArea = g_pAppBase->GetCampaign()->GetActiveAreaIndex();
+                if (nArea == AREA_INDEX_TURNED_CAMERA)
+                {
+                    // the input keeps its sense while the player passes under the camera
+                    float fYaw = Yaw(vOrientation);
+                    float fLimit = 90.0f;
+                    if (fYaw >= -fLimit && fYaw <= fLimit)
+                    {
+                        m_nReserved24 = TRUE;
+                        m_fReserved32 = m_fLeftRight;
+                        if (!(m_fReserved28 < 0.0f && m_fLeftRight < 0.0f) && !(m_fReserved28 > 0.0f && m_fLeftRight > 0.0f))
+                        {
+                            m_fReserved28 = 0.0f;
+                            vInput = -vInput;
+                        }
+                    }
+                    else
+                    {
+                        m_fReserved28 = m_fLeftRight;
+                        m_nReserved24 = FALSE;
+                        if ((m_fReserved32 < 0.0f && m_fLeftRight < 0.0f) || (m_fReserved32 > 0.0f && m_fLeftRight > 0.0f))
+                        {
+                            vInput = -vInput;
+                        }
+                        else
+                        {
+                            m_fReserved32 = 0.0f;
+                        }
+                    }
+                }
+            }
+            vVelocity = (qFacing * vInput) * (cMoveData.m_fMaxVelocity * fAmount);
+        }
+        else
+        {
+            Vector vForward(0.0f, 1.0f, 0.0f);
+            vOrientation = vFacing;
+            if (pPlayerCreature && m_bEnabled)
+            {
+                // the camera input turns the player
+                float fAverage = (pPlayerCreature->m_fPreviousTurnInput + pPlayerCreature->m_fTurnInput) * 0.5f;
+                float fTurn = fAverage * 0.5f;
+                float fMaxTurn = 89.5f;
+                if (fTurn < -fMaxTurn)
+                {
+                    fTurn = -fMaxTurn;
+                }
+                else if (fTurn > fMaxTurn)
+                {
+                    fTurn = fMaxTurn;
+                }
+                Vector vCurrent;
+                vCurrent = cMoveData.m_vOrientation;
+                float fCurrent = Yaw(vCurrent);
+                float fYaw = fCurrent - fTurn;
+                Quaternion qTurn;
+                qTurn = YawPitchRoll(fYaw, 0.0f, 0.0f);
+                vForward = qTurn * vForward;
+                vOrientation = vForward;
+            }
+            Quaternion qOrientation = YawPitchRoll(Yaw(vOrientation), 0.0f, 0.0f);
+            if (g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_CUTSCENE_CAMERA)
+            {
+                int nArea = g_pAppBase->GetCampaign()->GetActiveAreaIndex();
+                if (nArea == AREA_INDEX_TURNED_CAMERA)
+                {
+                    float fYaw = Yaw(vOrientation);
+                    Quaternion qRoll = YawPitchRoll(0.0f, 0.0f, fYaw);
+                    vInput = qRoll * vInput;
+                    vInput.m_fX = -vInput.m_fX;
+                    float fLimit = 90.0f;
+                    if (fYaw >= -fLimit && fYaw <= fLimit)
+                    {
+                        m_nReserved24 = TRUE;
+                        vInput.m_fY = -vInput.m_fY;
+                    }
+                    else
+                    {
+                        m_nReserved24 = FALSE;
+                    }
+                }
+            }
+            Vector vWorld = qOrientation * vInput;
+            vWorld.Normalize();
+            BOOL bWalking = pPlayerCreature->m_nReserved2428;
+            cMoveData.m_vInputDirection = vInput;
+            if (bWalking && !pPlayerCreature->GetCombatState())
+            {
+                vVelocity = vWorld * (cMoveData.m_fMaxVelocity * fAmount * WALK_SPEED_FACTOR);
+            }
+            else
+            {
+                vVelocity = vWorld * (cMoveData.m_fMaxVelocity * fAmount);
+            }
+            if (g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_CUTSCENE_CAMERA)
+            {
+                int nArea = g_pAppBase->GetCampaign()->GetActiveAreaIndex();
+                if (nArea == AREA_INDEX_TURNED_CAMERA)
+                {
+                    float fYaw = Yaw(vOrientation);
+                    float fTurned = fabsf(fYaw);
+                    Vector vAlong(m_fLeftRight, -m_fUpDown, 0.0f);
+                    Vector vAcross(-m_fUpDown, m_fLeftRight, 0.0f);
+                    Quaternion qYaw;
+                    qYaw = YawPitchRoll(fYaw, 0.0f, 0.0f);
+                    float fFront = 45.0f;
+                    float fBack = 135.0f;
+                    if (!(fTurned <= fFront || fTurned >= fBack))
+                    {
+                        if (fYaw > 0.0f)
+                        {
+                            vAcross.m_fY = -vAcross.m_fY;
+                            vAcross = -vAcross;
+                        }
+                        else
+                        {
+                            vAcross.m_fY = -vAcross.m_fY;
+                        }
+                        vVelocity = qYaw * vAcross;
+                    }
+                    else if (fTurned <= fFront)
+                    {
+                        vVelocity = qYaw * -vAlong;
+                    }
+                    else
+                    {
+                        vVelocity = qYaw * vAlong;
+                    }
+                    vVelocity.Normalize();
+                    vVelocity = vVelocity * (cMoveData.m_fMaxVelocity * fAmount);
+                }
+            }
+        }
+        if (IsNan(vVelocity))
+        {
+            SetVector(vVelocity, 0.0f, 0.0f, 0.0f);
+        }
+
+        // the first frame of an evasion pushes the player off
+        static int bEvading = FALSE;
+        if (pPlayerCreature->GetStatus(STATUS_EVASION))
+        {
+            if (!bEvading)
+            {
+                bEvading = TRUE;
+                vVelocity.m_fY += 1.0f;
+            }
+        }
+        else
+        {
+            bEvading = FALSE;
+        }
+        cMoveData.m_vDesiredOrientation = vOrientation;
+        cMoveData.SetDesiredVelocity(vVelocity);
+        cMoveData.SetTestTriggers(TRUE);
+        BOOL bValid = cMoveData.m_bValid;
+        if (bValid)
+        {
+            int nMoved = CMovementSystem().Move(cMoveData);
+            BOOL bStuck = nMoved == 0;
+            if (m_pPlayer->AsCPlayerCreature())
+            {
+                CPlayerCreature* pMoved = m_pPlayer->AsCPlayerCreature();
+                pMoved->SetStuckThisFrame(bStuck);
+            }
+        }
+    }
+    if (m_fLeftRight == 0.0f && m_fUpDown == 0.0f)
+    {
+        m_pPlayer->SetAnimationSpeed(0.0f, 0.0f);
+        m_pPlayer->PlayAnimationBySpeed(0, FALSE);
+    }
+    return TRUE;
 }
 
 // PC 0x00463290

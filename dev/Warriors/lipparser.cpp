@@ -47,35 +47,6 @@ int CLipParser::LoadBinaryLipFile(char* pData)
     return TRUE;
 }
 
-// PC 0x004756E0
-void CLipParser::GetTopWeights(float* pfWeights, unsigned char* pnTop)
-{
-    float pfSorted[LIP_NUM_VISEMES];
-    unsigned char pnOrder[LIP_NUM_VISEMES];
-
-    for (int i = 0; i < LIP_NUM_VISEMES; i++)
-    {
-        pfSorted[i] = pfWeights[i];
-        pnOrder[i] = i;
-    }
-    for (int i = LIP_NUM_VISEMES - 1; i >= 0; i--)
-    {
-        for (int j = 0; j < i; j++)
-        {
-            if (pfSorted[j] < pfSorted[j + 1])
-            {
-                float fTemp = pfSorted[j];
-                pfSorted[j] = pfSorted[j + 1];
-                pfSorted[j + 1] = fTemp;
-                unsigned char nTemp = pnOrder[j];
-                pnOrder[j] = pnOrder[j + 1];
-                pnOrder[j + 1] = nTemp;
-            }
-        }
-    }
-    memcpy(pnTop, pnOrder, LIP_NUM_TOP_WEIGHTS);
-}
-
 // PC 0x004758C0
 int CLipParser::LoadRawLipFile(char* pStart, char* pEnd)
 {
@@ -137,4 +108,33 @@ int CLipParser::LoadRawLipFile(char* pStart, char* pEnd)
         }
     }
     return TRUE;
+}
+
+// PC 0x004756E0
+void CLipParser::GetTopWeights(float* pfWeights, unsigned char* pnTop)
+{
+    float pfSorted[LIP_NUM_VISEMES];
+    unsigned char pnOrder[LIP_NUM_VISEMES];
+
+    for (int i = 0; i < LIP_NUM_VISEMES; i++)
+    {
+        pfSorted[i] = pfWeights[i];
+        pnOrder[i] = i;
+    }
+    for (int i = LIP_NUM_VISEMES - 1; i >= 0; i--)
+    {
+        for (int j = 0; j < i; j++)
+        {
+            if (pfSorted[j] < pfSorted[j + 1])
+            {
+                float fTemp = pfSorted[j];
+                pfSorted[j] = pfSorted[j + 1];
+                pfSorted[j + 1] = fTemp;
+                unsigned char nTemp = pnOrder[j];
+                pnOrder[j] = pnOrder[j + 1];
+                pnOrder[j + 1] = nTemp;
+            }
+        }
+    }
+    memcpy(pnTop, pnOrder, LIP_NUM_TOP_WEIGHTS);
 }

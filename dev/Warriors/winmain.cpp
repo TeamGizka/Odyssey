@@ -140,6 +140,23 @@ STICKYKEYS g_StartupStickyKeys = { sizeof(STICKYKEYS), 0 };
 TOGGLEKEYS g_StartupToggleKeys = { sizeof(TOGGLEKEYS), 0 };
 FILTERKEYS g_StartupFilterKeys = { sizeof(FILTERKEYS), 0 };
 
+// PC 0x004A3450
+int GetPerfTime()
+{
+    static bool init = false;
+    static LARGE_INTEGER appStartTime;
+    LARGE_INTEGER nFrequency;
+    LARGE_INTEGER nNow;
+    if (!init)
+    {
+        QueryPerformanceCounter(&appStartTime);
+        init = true;
+    }
+    if (QueryPerformanceFrequency(&nFrequency) && QueryPerformanceCounter(&nNow))
+        return (int)((nNow.QuadPart - appStartTime.QuadPart) * MILLISECONDS_PER_SECOND / nFrequency.QuadPart);
+    return GetTickCount();
+}
+
 // PC 0x004A3750
 void SetAurora2daData()
 {
@@ -180,23 +197,6 @@ void SetAurora2daData()
     }
     AurSetFaceMaterials(nCount, nDefault, pbWalkable, pbDrivable, pbTrigger, pbFlareBlock, NULL);
     delete[] pbWalkable;
-}
-
-// PC 0x004A3450
-int GetPerfTime()
-{
-    static bool init = false;
-    static LARGE_INTEGER appStartTime;
-    LARGE_INTEGER nFrequency;
-    LARGE_INTEGER nNow;
-    if (!init)
-    {
-        QueryPerformanceCounter(&appStartTime);
-        init = true;
-    }
-    if (QueryPerformanceFrequency(&nFrequency) && QueryPerformanceCounter(&nNow))
-        return (int)((nNow.QuadPart - appStartTime.QuadPart) * MILLISECONDS_PER_SECOND / nFrequency.QuadPart);
-    return GetTickCount();
 }
 
 // PC 0x004A3A40

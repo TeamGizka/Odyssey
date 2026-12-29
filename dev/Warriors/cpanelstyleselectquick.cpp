@@ -68,6 +68,21 @@ CPanelStyleSelectQuick2::CPanelStyleSelectQuick2(CManagerWarriors* pManager)
     CGuiManager::m_MouseInfo.ShowMouseCursor();
 }
 
+// PC 0x0058A3F0
+CPanelStyleSelectQuick2::~CPanelStyleSelectQuick2()
+{
+    PurgeDataList();
+    CPanelCombatStyleSelector1* pSelector = m_pManager->AsWarriorsManager()->GetCombatStyleSelector();
+    if (pSelector != NULL)
+    {
+        pSelector->ShowStyleName(TRUE);
+        if (m_bFaded)
+        {
+            pSelector->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 5.0f, GUI_EVENT_TYPE_REPLACE);
+        }
+    }
+}
+
 // PC 0x00589CF0
 void CPanelStyleSelectQuick2::OnEnter(CGuiControl* pControl, long nParam)
 {
@@ -82,32 +97,6 @@ void CPanelStyleSelectQuick2::OnEnter(CGuiControl* pControl, long nParam)
 void CPanelStyleSelectQuick2::OnB(CGuiControl* pControl, long nParam)
 {
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_STYLE_SELECT_QUICK);
-}
-
-// PC 0x00589F10
-void CPanelStyleSelectQuick2::PurgeDataList()
-{
-    int nNumData = m_lData.num;
-    for (int nData = 0; nData < nNumData; nData++)
-    {
-        delete m_lData[nData];
-    }
-    m_lData.num = 0;
-}
-
-// PC 0x0058A3F0
-CPanelStyleSelectQuick2::~CPanelStyleSelectQuick2()
-{
-    PurgeDataList();
-    CPanelCombatStyleSelector1* pSelector = m_pManager->AsWarriorsManager()->GetCombatStyleSelector();
-    if (pSelector != NULL)
-    {
-        pSelector->ShowStyleName(TRUE);
-        if (m_bFaded)
-        {
-            pSelector->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 5.0f, GUI_EVENT_TYPE_REPLACE);
-        }
-    }
 }
 
 // PC 0x0058A520
@@ -320,4 +309,15 @@ void CPanelStyleSelectQuick2::SetOriginExtent(CGuiExtent cExtent)
     cNewExtent.m_nLeft = cExtent.m_nLeft - 2;
     cNewExtent.m_nTop = cExtent.m_nHeight - cNewExtent.m_nHeight + cExtent.m_nTop + 2;
     SetExtent(cNewExtent);
+}
+
+// PC 0x00589F10
+void CPanelStyleSelectQuick2::PurgeDataList()
+{
+    int nNumData = m_lData.num;
+    for (int nData = 0; nData < nNumData; nData++)
+    {
+        delete m_lData[nData];
+    }
+    m_lData.num = 0;
 }

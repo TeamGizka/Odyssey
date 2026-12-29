@@ -8,12 +8,6 @@
 #include "cguimanager.h"
 #include "cpanele3quitgame.h"
 
-// PC 0x0054FBA0
-void CPanelE3QuitGame::OnPress(CGuiControl* pControl, long nParam)
-{
-    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_E3_QUIT_GAME);
-}
-
 // PC 0x0054FBC0
 CPanelE3QuitGame::CPanelE3QuitGame(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -27,4 +21,10 @@ CPanelE3QuitGame::CPanelE3QuitGame(CManagerWarriors* pManager)
     AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelE3QuitGame::OnPress);
     AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelE3QuitGame::OnPress);
     StopLoadFromLayout();
+}
+
+// PC 0x0054FBA0
+void CPanelE3QuitGame::OnPress(CGuiControl* pControl, long nParam)
+{
+    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_E3_QUIT_GAME);
 }

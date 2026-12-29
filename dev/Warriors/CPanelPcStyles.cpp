@@ -20,6 +20,52 @@
 
 int CPanelStyle::m_nNumReminderCountdown = 4;
 int CPanelStyle::cm_nStyleRowHeight = 25;
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x0057D070
 CPanelStyle::CPanelStyle(CManagerWarriors* pManager, BOOL bInGame)
     : CGuiPanel(pManager)
@@ -87,20 +133,24 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, BOOL bInGame)
         SetActiveControl(&m_btnInfo, FALSE);
     LoadPage();
 }
-// PC 0x0057B670
-void CPanelStyle::OnActionButton(CGuiControl* pControl, long nParam)
+
+// PC 0x0057B810
+CPanelStyle::~CPanelStyle()
 {
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    m_lStyles.SetSize(0);
+}
+// PC 0x0057B4D0
+void CPanelStyle::PostCreation()
+{
+    CGuiPanel::PostCreation();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pPlayer && pPlayer->m_cStyleMapping.m_nCombatStylePoints > 0 && !pPlayer->GetLevelUpDisabled())
     {
-        int nIndex = m_lbStances[STYLE_LIST_NAMES].GetSelectedItem();
-        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        CStyleDescriptor* pStyle = m_lStyles[nIndex];
-        if (pPlayer && pStyle)
-        {
-            g_pAppBase->GetGuiManager()->NewStyleLevelUp(pStyle);
-        }
+        if (--m_nNumReminderCountdown <= 0)
+            ReportStylePoints();
     }
 }
+
 // PC 0x0057B520
 void CPanelStyle::OnControlSelect(CGuiControl* pControl, long nParam)
 {
@@ -136,6 +186,22 @@ void CPanelStyle::OnControlSelect(CGuiControl* pControl, long nParam)
         bSyncing = FALSE;
     }
 }
+
+// PC 0x0057B670
+void CPanelStyle::OnActionButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        int nIndex = m_lbStances[STYLE_LIST_NAMES].GetSelectedItem();
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        CStyleDescriptor* pStyle = m_lStyles[nIndex];
+        if (pPlayer && pStyle)
+        {
+            g_pAppBase->GetGuiManager()->NewStyleLevelUp(pStyle);
+        }
+    }
+}
+
 // PC 0x0057B6F0
 void CPanelStyle::OnMapStyles(CGuiControl* pControl, long nParam)
 {
@@ -248,22 +314,7 @@ int CPanelStyle::LoadPage()
     }
     return nNumStyles;
 }
-// PC 0x0057B810
-CPanelStyle::~CPanelStyle()
-{
-    m_lStyles.SetSize(0);
-}
-// PC 0x0057B4D0
-void CPanelStyle::PostCreation()
-{
-    CGuiPanel::PostCreation();
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (pPlayer && pPlayer->m_cStyleMapping.m_nCombatStylePoints > 0 && !pPlayer->GetLevelUpDisabled())
-    {
-        if (--m_nNumReminderCountdown <= 0)
-            ReportStylePoints();
-    }
-}
+
 // PC 0x0057B330
 void CPanelStyle::ReportStylePoints()
 {
@@ -345,58 +396,7 @@ void CPanelStyle::SortListByName()
         SortListsByFirstList(lNames, m_lStyles);
     }
 }
-// PC 0x0057C880
-void CPanelStyle::SortListBySchool()
-{
-    int nNumStyles = m_lStyles.num;
-    if (nNumStyles > 0)
-    {
-        SortListByName();
-        CExoArrayList<CExoString> lSchools;
-        lSchools.SetSize(nNumStyles);
-        C2DA* pStyleTypes = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES);
-        CTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
-        for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
-        {
-            CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(m_lStyles[nStyle]->m_nStyle);
-            int nType = 0;
-            if (pGroup)
-            {
-                nType = pGroup->GetType();
-            }
-            int nNameStrRef;
-            unsigned int nStrRef = pStyleTypes->GetINTEntry(nType, STYLETYPES_COLUMN_NAME, &nNameStrRef) ? nNameStrRef : 0;
-            lSchools[nStyle] = pTlkTable->GetSimpleString(nStrRef, TRUE, 0);
-        }
-        SortListsByFirstList(lSchools, m_lStyles);
-    }
-}
-// PC 0x0057CA50
-void CPanelStyle::SortListByMastery()
-{
-    int nNumStyles = m_lStyles.num;
-    if (nNumStyles > 0)
-    {
-        SortListByName();
-        for (int nStart = 0; nStart < nNumStyles; nStart++)
-        {
-            int nBest = nStart;
-            for (int nNext = nStart + 1; nNext < nNumStyles; nNext++)
-            {
-                if (m_lStyles[nBest]->m_nLevel < m_lStyles[nNext]->m_nLevel)
-                {
-                    nBest = nNext;
-                }
-            }
-            if (nBest > nStart)
-            {
-                CStyleDescriptor* pStyle = m_lStyles[nBest];
-                m_lStyles.DelIndex(nBest);
-                m_lStyles.Insert(pStyle, nStart);
-            }
-        }
-    }
-}
+
 // PC 0x0057BAC0
 void CPanelStyle::CreateStyleRow(int nIndex, CExoArrayList<CGuiControl*>* plControls)
 {
@@ -511,6 +511,33 @@ void CPanelStyle::CreateStyleRow(int nIndex, CExoArrayList<CGuiControl*>* plCont
     }
 }
 
+// PC 0x0057C880
+void CPanelStyle::SortListBySchool()
+{
+    int nNumStyles = m_lStyles.num;
+    if (nNumStyles > 0)
+    {
+        SortListByName();
+        CExoArrayList<CExoString> lSchools;
+        lSchools.SetSize(nNumStyles);
+        C2DA* pStyleTypes = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES);
+        CTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
+        for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
+        {
+            CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(m_lStyles[nStyle]->m_nStyle);
+            int nType = 0;
+            if (pGroup)
+            {
+                nType = pGroup->GetType();
+            }
+            int nNameStrRef;
+            unsigned int nStrRef = pStyleTypes->GetINTEntry(nType, STYLETYPES_COLUMN_NAME, &nNameStrRef) ? nNameStrRef : 0;
+            lSchools[nStyle] = pTlkTable->GetSimpleString(nStrRef, TRUE, 0);
+        }
+        SortListsByFirstList(lSchools, m_lStyles);
+    }
+}
+
 // PC 0x0057C530
 void CPanelStyle::SortListsByFirstList(CExoArrayList<CExoString>& lKeys,
                                        CExoArrayList<CStyleDescriptor*>& lStyles)
@@ -534,6 +561,33 @@ void CPanelStyle::SortListsByFirstList(CExoArrayList<CExoString>& lKeys,
             CStyleDescriptor* pStyle = lStyles[nBest];
             lStyles.DelIndex(nBest);
             lStyles.Insert(pStyle, nStart);
+        }
+    }
+}
+
+// PC 0x0057CA50
+void CPanelStyle::SortListByMastery()
+{
+    int nNumStyles = m_lStyles.num;
+    if (nNumStyles > 0)
+    {
+        SortListByName();
+        for (int nStart = 0; nStart < nNumStyles; nStart++)
+        {
+            int nBest = nStart;
+            for (int nNext = nStart + 1; nNext < nNumStyles; nNext++)
+            {
+                if (m_lStyles[nBest]->m_nLevel < m_lStyles[nNext]->m_nLevel)
+                {
+                    nBest = nNext;
+                }
+            }
+            if (nBest > nStart)
+            {
+                CStyleDescriptor* pStyle = m_lStyles[nBest];
+                m_lStyles.DelIndex(nBest);
+                m_lStyles.Insert(pStyle, nStart);
+            }
         }
     }
 }

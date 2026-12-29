@@ -63,6 +63,27 @@ CPanelReward::~CPanelReward()
     m_lRemoved.SetSize(0);
 }
 
+// PC 0x005807C0
+void CPanelReward::Draw(float fElapsed)
+{
+    BOOL bResize = FALSE;
+    if (m_lRewards.num != m_lbText.GetNumItems())
+    {
+        m_lbText.AddControls(m_lRewards, FALSE, FALSE, TRUE, TRUE);
+        bResize = TRUE;
+    }
+    if (m_lRemoved.num != m_lbRemoved.GetNumItems())
+    {
+        m_lbRemoved.AddControls(m_lRemoved, FALSE, FALSE, TRUE, TRUE);
+        bResize = TRUE;
+    }
+    if (bResize)
+    {
+        ResizeForCurrentControls();
+    }
+    CGuiPanel::Draw(fElapsed);
+}
+
 // PC 0x0057FB80
 void CPanelReward::OnDone(CGuiControl* pControl, long nParam)
 {
@@ -130,55 +151,6 @@ void CPanelReward::ResizeForCurrentControls()
     cPanelExtent.m_nLeft = (GUI_SCREEN_WIDTH - cPanelExtent.m_nWidth) / 2;
     cPanelExtent.m_nHeight = nTop;
     SetExtent(cPanelExtent);
-}
-
-// PC 0x00580610
-void CPanelReward::AddButtonToArray(CExoString sText, CExoString sIcon, CExoArrayList<CGuiControl*>* plControls)
-{
-    if (plControls)
-    {
-        CGuiButton* pProto = (CGuiButton*)m_lbText.GetProtoItem();
-        if (!pProto)
-        {
-            return;
-        }
-        CGuiExtent cProtoExtent = pProto->m_cExtent;
-        CGuiIconTextButton* pButton = new CGuiIconTextButton;
-        pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cProtoExtent.m_nWidth, REWARD_ROW_HEIGHT, 0);
-        pButton->InitializeIcon(sIcon, sIcon, "", FALSE, TRUE);
-        pButton->m_bFixedIconSize = TRUE;
-        pButton->m_cText.m_cParams.SetText(sText);
-        CGuiExtent cExtent = pButton->m_cExtent;
-        int nIdealHeight = pButton->m_cText.GetIdealHeight(-1);
-        cExtent.m_nHeight = REWARD_ROW_HEIGHT;
-        if (nIdealHeight >= REWARD_ROW_HEIGHT)
-        {
-            cExtent.m_nHeight = nIdealHeight;
-        }
-        pButton->SetExtent(cExtent);
-        plControls->Add(pButton);
-    }
-}
-
-// PC 0x005807C0
-void CPanelReward::Draw(float fElapsed)
-{
-    BOOL bResize = FALSE;
-    if (m_lRewards.num != m_lbText.GetNumItems())
-    {
-        m_lbText.AddControls(m_lRewards, FALSE, FALSE, TRUE, TRUE);
-        bResize = TRUE;
-    }
-    if (m_lRemoved.num != m_lbRemoved.GetNumItems())
-    {
-        m_lbRemoved.AddControls(m_lRemoved, FALSE, FALSE, TRUE, TRUE);
-        bResize = TRUE;
-    }
-    if (bResize)
-    {
-        ResizeForCurrentControls();
-    }
-    CGuiPanel::Draw(fElapsed);
 }
 
 // PC 0x00580840
@@ -297,4 +269,32 @@ int CPanelReward::GetIdealHeightForListbox(CGuiListBox& lbList)
         }
     }
     return nHeight;
+}
+
+// PC 0x00580610
+void CPanelReward::AddButtonToArray(CExoString sText, CExoString sIcon, CExoArrayList<CGuiControl*>* plControls)
+{
+    if (plControls)
+    {
+        CGuiButton* pProto = (CGuiButton*)m_lbText.GetProtoItem();
+        if (!pProto)
+        {
+            return;
+        }
+        CGuiExtent cProtoExtent = pProto->m_cExtent;
+        CGuiIconTextButton* pButton = new CGuiIconTextButton;
+        pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cProtoExtent.m_nWidth, REWARD_ROW_HEIGHT, 0);
+        pButton->InitializeIcon(sIcon, sIcon, "", FALSE, TRUE);
+        pButton->m_bFixedIconSize = TRUE;
+        pButton->m_cText.m_cParams.SetText(sText);
+        CGuiExtent cExtent = pButton->m_cExtent;
+        int nIdealHeight = pButton->m_cText.GetIdealHeight(-1);
+        cExtent.m_nHeight = REWARD_ROW_HEIGHT;
+        if (nIdealHeight >= REWARD_ROW_HEIGHT)
+        {
+            cExtent.m_nHeight = nIdealHeight;
+        }
+        pButton->SetExtent(cExtent);
+        plControls->Add(pButton);
+    }
 }

@@ -734,34 +734,6 @@ static Vector s_vGreen(0.392f, 0.749f, 0.004f);
 //
 //
 
-// PC 0x005887F0
-void CPanelStyleLevelUp::OnEnter(CGuiControl* pControl, long nParam)
-{
-    if (pControl == &m_btnBack)
-    {
-        m_nRow = STYLELEVELUP_ROW_BACK;
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130059);
-    }
-    else
-    {
-        int nGem;
-        for (nGem = 0; nGem < m_lGems.num; nGem++)
-        {
-            if (m_lGems[nGem].m_cExtent.m_nLeft == pControl->m_cExtent.m_nLeft &&
-                m_lGems[nGem].m_cExtent.m_nTop == pControl->m_cExtent.m_nTop)
-            {
-                break;
-            }
-        }
-        if (nGem < m_lGems.num)
-        {
-            m_nColumn = nGem % STYLE_CHOICES_PER_LEVEL;
-            m_nRow = nGem / STYLE_CHOICES_PER_LEVEL + m_nTopRow;
-        }
-    }
-    UpdateList(0, 0);
-}
-
 // PC 0x00588AF0
 CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescriptorSimple* pStyle)
     : CGuiPanel(pManager)
@@ -908,6 +880,34 @@ CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescrip
     SetActiveControl(&m_lGems[0], FALSE);
     SetupListFromCurrentRow();
     SetupDescription();
+}
+
+// PC 0x005887F0
+void CPanelStyleLevelUp::OnEnter(CGuiControl* pControl, long nParam)
+{
+    if (pControl == &m_btnBack)
+    {
+        m_nRow = STYLELEVELUP_ROW_BACK;
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130059);
+    }
+    else
+    {
+        int nGem;
+        for (nGem = 0; nGem < m_lGems.num; nGem++)
+        {
+            if (m_lGems[nGem].m_cExtent.m_nLeft == pControl->m_cExtent.m_nLeft &&
+                m_lGems[nGem].m_cExtent.m_nTop == pControl->m_cExtent.m_nTop)
+            {
+                break;
+            }
+        }
+        if (nGem < m_lGems.num)
+        {
+            m_nColumn = nGem % STYLE_CHOICES_PER_LEVEL;
+            m_nRow = nGem / STYLE_CHOICES_PER_LEVEL + m_nTopRow;
+        }
+    }
+    UpdateList(0, 0);
 }
 
 // PC 0x00588900
@@ -1304,6 +1304,12 @@ void CPanelStyleLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x00587F80
+void CPanelStyleLevelUp::PulseSelection(int nColumn, int nRow)
+{
+    m_lGems[nColumn + nRow * STYLE_CHOICES_PER_LEVEL].m_fFlashTime = FLASHING_GEM_FLASH_TIME;
+}
+
 // PC 0x005878E0
 void CPanelStyleLevelUp::OnExitConfirmationQuit(CGuiControl* pControl, long nParam)
 {
@@ -1332,12 +1338,6 @@ void CPanelStyleLevelUp::OnExitConfirmationQuit(CGuiControl* pControl, long nPar
             ((CPanelStyle*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE))->LoadPage();
         }
     }
-}
-
-// PC 0x00587F80
-void CPanelStyleLevelUp::PulseSelection(int nColumn, int nRow)
-{
-    m_lGems[nColumn + nRow * STYLE_CHOICES_PER_LEVEL].m_fFlashTime = FLASHING_GEM_FLASH_TIME;
 }
 
 // PC 0x005879A0

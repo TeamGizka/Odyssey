@@ -8,13 +8,6 @@
 #include "cresarea.h"
 #include "carea.h"
 
-// PC 0x004A60B0
-CSoundEnvironment::~CSoundEnvironment()
-{
-    delete[] m_pAmbientSounds;
-    m_pAmbientSounds = NULL;
-}
-
 // PC 0x004A67E0
 CResArea::~CResArea()
 {
@@ -150,4 +143,11 @@ BOOL CResArea::ParseFile(void* pData)
     m_nAreaMapHeight = ReadFieldINT(&cTopLevel, "AreaMapHeight", bSuccess, 256);
     m_cAreaMap = ReadFieldCResRef(&cTopLevel, "AreaMap", bSuccess, "");
     return TRUE;
+}
+
+// PC 0x004A60B0
+CSoundEnvironment::~CSoundEnvironment()
+{
+    delete[] m_pAmbientSounds;
+    m_pAmbientSounds = NULL;
 }

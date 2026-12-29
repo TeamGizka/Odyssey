@@ -20,6 +20,152 @@
 // Why the in-game panels and floaty texts are hidden while a store is open.
 #define STORE_HIDE_REASON           4
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x004FA500
+CStore::CStore()
+{
+    SetParents();
+    m_fMarkUp = 1.0f;
+    m_fMarkDown = 1.0f;
+}
+
+// PC 0x004F9FA0
+CStore::~CStore()
+{
+}
+
 // PC 0x004F9B80
 BOOL CStore::Load(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -45,6 +191,19 @@ BOOL CStore::Save(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldFLOAT(pStruct, m_fMarkUp, "BuyMultiplier", 1.0f);
     pRes->WriteFieldFLOAT(pStruct, m_fMarkDown, "SellMultiplier", 1.0f);
     return TRUE;
+}
+
+// PC 0x004FA5B0
+void CStore::CreateStaticCResObject()
+{
+    m_pStaticCResObject = g_pExoResMan->GetResObject(m_cResRef, RESTYPE_STO);
+    if (!m_pStaticCResObject)
+    {
+        m_pStaticCResObject = new CResStore();
+        strncpy(((CResStore*)m_pStaticCResObject)->m_szFileType, "STO ", 4);
+        g_pExoResMan->SetResObject(m_cResRef, RESTYPE_STO, m_pStaticCResObject);
+    }
+    m_pStaticCResObject->Demand();
 }
 
 // PC 0x004F9C70
@@ -90,165 +249,6 @@ void CStore::CloseStore()
     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
 }
 
-// PC 0x004F9FA0
-CStore::~CStore()
-{
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x004FA150
 void CStore::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay)
 {
@@ -345,27 +345,6 @@ int CStore::GetSellCost(int nIndex, int* pnCost)
         }
     }
     return nResult;
-}
-
-// PC 0x004FA500
-CStore::CStore()
-{
-    SetParents();
-    m_fMarkUp = 1.0f;
-    m_fMarkDown = 1.0f;
-}
-
-// PC 0x004FA5B0
-void CStore::CreateStaticCResObject()
-{
-    m_pStaticCResObject = g_pExoResMan->GetResObject(m_cResRef, RESTYPE_STO);
-    if (!m_pStaticCResObject)
-    {
-        m_pStaticCResObject = new CResStore();
-        strncpy(((CResStore*)m_pStaticCResObject)->m_szFileType, "STO ", 4);
-        g_pExoResMan->SetResObject(m_cResRef, RESTYPE_STO, m_pStaticCResObject);
-    }
-    m_pStaticCResObject->Demand();
 }
 
 // PC 0x004FA800

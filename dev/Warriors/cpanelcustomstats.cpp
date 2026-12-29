@@ -473,6 +473,7 @@
 //
 //
 //
+//
 
 // PC 0x0054AEE0
 CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
@@ -607,6 +608,22 @@ void CPanelCustomStats::OnA(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x0054ACF0
+void CPanelCustomStats::OnB(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        OnBackAccept(NULL, 1);
+    }
+}
+
+// The body is the one of the character summary.
+void CPanelCustomStats::SetExtent(const CGuiExtent& cExtent)
+{
+    CGuiPanel::SetExtent(cExtent);
+    PlaceModelView();
+}
+
 // PC 0x0054A100
 void CPanelCustomStats::PlaceSelectButtons()
 {
@@ -683,23 +700,6 @@ void CPanelCustomStats::AddAvailablePoints(int nPoints)
             m_btnAccept.SetAlpha(1.0f);
         }
     }
-}
-
-// The body is the one of the character summary.
-void CPanelCustomStats::PlaceModelView()
-{
-    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-    if (pModelView->GetCurrentParent() == this)
-    {
-        pModelView->SetExtent(CGuiExtent(0, MODELVIEW_TOP, m_cExtent.m_nLeft, m_cExtent.m_nHeight));
-    }
-}
-
-// The body is the one of the character summary.
-void CPanelCustomStats::SetExtent(const CGuiExtent& cExtent)
-{
-    CGuiPanel::SetExtent(cExtent);
-    PlaceModelView();
 }
 
 // PC 0x0054A4D0
@@ -844,6 +844,42 @@ void CPanelCustomStats::OnHelp(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x0054AD20
+void CPanelCustomStats::OnLeft(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1)
+    {
+        MoveStat(-1);
+    }
+}
+
+// PC 0x0054AD40
+void CPanelCustomStats::OnRight(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1)
+    {
+        if (MoveStat(1))
+        {
+            CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+            if (pModelView != NULL)
+            {
+                if (m_pActiveControl == &m_btnBody)
+                {
+                    pModelView->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_BODY);
+                }
+                else if (m_pActiveControl == &m_btnMind)
+                {
+                    pModelView->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_MIND);
+                }
+                else if (m_pActiveControl == &m_btnSpirit)
+                {
+                    pModelView->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_SPIRIT);
+                }
+            }
+        }
+    }
+}
+
 // PC 0x0054AB40
 void CPanelCustomStats::SetupProgressBars()
 {
@@ -914,24 +950,6 @@ void CPanelCustomStats::OnBackAccept(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x0054ACF0
-void CPanelCustomStats::OnB(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        OnBackAccept(NULL, 1);
-    }
-}
-
-// PC 0x0054AD20
-void CPanelCustomStats::OnLeft(CGuiControl* pControl, long nParam)
-{
-    if (nParam == -1)
-    {
-        MoveStat(-1);
-    }
-}
-
 // PC 0x0054AE60
 void CPanelCustomStats::OnMouseWheel(CGuiControl* pControl, long nParam)
 {
@@ -961,29 +979,12 @@ void CPanelCustomStats::OnArrowClick(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x0054AD40
-void CPanelCustomStats::OnRight(CGuiControl* pControl, long nParam)
+// The body is the one of the character summary.
+void CPanelCustomStats::PlaceModelView()
 {
-    if (nParam == 1)
+    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+    if (pModelView->GetCurrentParent() == this)
     {
-        if (MoveStat(1))
-        {
-            CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-            if (pModelView != NULL)
-            {
-                if (m_pActiveControl == &m_btnBody)
-                {
-                    pModelView->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_BODY);
-                }
-                else if (m_pActiveControl == &m_btnMind)
-                {
-                    pModelView->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_MIND);
-                }
-                else if (m_pActiveControl == &m_btnSpirit)
-                {
-                    pModelView->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_SPIRIT);
-                }
-            }
-        }
+        pModelView->SetExtent(CGuiExtent(0, MODELVIEW_TOP, m_cExtent.m_nLeft, m_cExtent.m_nHeight));
     }
 }
