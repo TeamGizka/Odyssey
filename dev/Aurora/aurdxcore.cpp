@@ -59,6 +59,8 @@ struct ConvolutionVertex
     D3DXVECTOR2 texcoord3;
 };
 extern float DeltaT;
+extern char returnvalue[1024];
+extern char* g_sConsoleBuffer;
 extern bool g_LogRenderPaths;
 extern unsigned int g_rgbaPauseOverlayColor;
 IDirect3D9* D3DRender::cm_lpd3d;
@@ -527,8 +529,6 @@ int GetPrimitiveCount(Aurora::AuroraPrimitiveTypes nPrimitive, int nVertices)
     return 0;
 }
 
-//
-//
 //
 //
 //
@@ -4517,6 +4517,41 @@ void D3DRender::InitializeTextureInfo(TextureInfo* pInfo, const CAurTexture* pTe
     SetTextureParameteri(nTarget, Aurora::TEXPARAM_MAG_FILTER, pInfo->m_nMagFilter);
 }
 
+int GetSwizzledContactSheetOffset(int nFrame, int nColumns, int nRows, int nTileSize, int nBPP, int nOffset)
+{
+    int nRow = nFrame / nColumns;
+    int nColumn = nFrame % nColumns;
+    int nHalfColumns = nColumns > 1 ? nColumns / 2 : 1;
+    int nHalfRows = nRows > 1 ? nRows / 2 : 1;
+    int nQuadrant = 0;
+
+    if (nColumns > 1)
+    {
+        if (nRow >= nHalfRows)
+        {
+            nQuadrant = 2;
+            nFrame -= nColumns * nHalfRows;
+            nRow -= nHalfRows;
+        }
+        nFrame -= nHalfColumns * nRow;
+        if (nColumn >= nHalfColumns)
+        {
+            nQuadrant |= 1;
+            nFrame -= nHalfColumns;
+        }
+    }
+    if (nColumns == 1 && nRows > 1)
+    {
+        nQuadrant = 1;
+    }
+    nOffset += nQuadrant * nHalfColumns * nHalfRows * nBPP * nTileSize * nTileSize;
+    if (nHalfRows > 1 || nHalfColumns > 1)
+    {
+        return GetSwizzledContactSheetOffset(nFrame, nHalfColumns, nHalfRows, nTileSize, nBPP, nOffset);
+    }
+    return nOffset;
+}
+
 // PC 0x005CAB80
 void D3DRender::CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex, bool bLinear)
 {
@@ -4741,41 +4776,6 @@ void D3DRender::MakeLookUpTexture(float fGamma)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -6463,6 +6463,21 @@ void D3DRender::SetFrameBufferTexturesLoaded(bool bLoaded)
     cm_bPixelFlareThreshholdDirty = true;
 }
 
+char* framebuffertexturesloaded(char* sArguments)
+{
+    int nLoaded;
+
+    if (sscanf(sArguments, "%d", &nLoaded) == 1)
+    {
+        D3DRender::SetFrameBufferTexturesLoaded(nLoaded != 0);
+    }
+    if (D3DRender::GetFrameBufferTexturesLoaded())
+    {
+        return "1";
+    }
+    return "0";
+}
+
 // PC 0x005CB8B0
 void D3DRender::InitBrightenCurves(bool bUseGamma)
 {
@@ -6521,21 +6536,6 @@ void D3DRender::ShutdownBrightenCurves()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -11414,22 +11414,22 @@ void D3DRender::GetPixelFlareThreshhold(float* pfRed, float* pfGreen, float* pfB
     *pfAlpha = cm_fPixelFlareThreshhold[3];
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+char* pixelflarethreshhold(char* sArguments)
+{
+    float fRed;
+    float fGreen;
+    float fBlue;
+    float fAlpha;
+
+    if (sscanf(sArguments, "%f %f %f %f", &fRed, &fGreen, &fBlue, &fAlpha) == 4)
+    {
+        D3DRender::SetPixelFlareThreshhold(fRed, fGreen, fBlue, fAlpha);
+    }
+    D3DRender::GetPixelFlareThreshhold(&fRed, &fGreen, &fBlue, &fAlpha);
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "%f %f %f %f", fRed, fGreen, fBlue, fAlpha);
+    return g_sConsoleBuffer;
+}
+
 //
 //
 //
@@ -12290,6 +12290,30 @@ void D3DRender::RenderSaturationAdjustment(IDirect3DTexture9* pTexture)
     cm_nD3DCurrentTID[1] = 0;
 }
 
+void CalculateDepthofFieldFunction(float fNear, float fFar, float* pfHighStart, float* pfHighScale,
+                                   float* pfLowStart, float* pfLowScale)
+{
+    int nNear = (int)(fNear * 16777216.0f) >> 8;
+    int nFar = (int)(fFar * 16777216.0f) >> 8;
+
+    nNear = nNear < 0 ? 0 : (nNear > 0xFFFF ? 0xFFFF : nNear);
+    nFar = nFar < 0 ? 0 : (nFar > 0xFFFF ? 0xFFFF : nFar);
+
+    int nStart = nFar < nNear ? nFar : nNear;
+    int nEnd = nFar < nNear ? nNear : nFar;
+    int nRange = nEnd - nStart > 0 ? nEnd - nStart : 1;
+
+    if (0xFF00 / nRange > 256)
+    {
+        nStart = (nStart + nEnd) / 2 - 127;
+        nRange = 255;
+    }
+    *pfHighStart = ((nStart >> 8) & 0xFF) / 255.0f;
+    *pfLowStart = (nStart & 0xFF) / 255.0f;
+    *pfHighScale = 65280.0f / nRange;
+    *pfLowScale = 255.0f / nRange;
+}
+
 // The depth of a point behind the view and the projection
 void D3DRender::CalculateCanonicalZ(float* pZ, const Vector& vPosition, const float* pView, const float* pProjection)
 {
@@ -12312,6 +12336,21 @@ void D3DRender::CalculateFocusDepths(const Vector& vPosition, const Vector& vDir
     Vector vFar = vPosition + vDirection * fFar;
     CalculateCanonicalZ(pNearZ, vNear, pView, pProjection);
     CalculateCanonicalZ(pFarZ, vFar, pView, pProjection);
+}
+
+char* depthoffield(char* sArguments)
+{
+    float fFocusCenter;
+    float fFocusWidth;
+
+    if (sArguments != NULL && sscanf(sArguments, "%f %f", &fFocusCenter, &fFocusWidth) == 2)
+    {
+        D3DRender::SetDepthOfField(fFocusCenter, fFocusWidth);
+    }
+    D3DRender::cm_bDepthOfFieldEnabled = true;
+    D3DRender::GetDepthOfField(&fFocusCenter, &fFocusWidth);
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "center = %f, width = %f", fFocusCenter, fFocusWidth);
+    return g_sConsoleBuffer;
 }
 
 // PC 0x005C9850
@@ -12340,6 +12379,18 @@ void D3DRender::SetDepthOfFieldFuzzyness(int nFuzzyness)
 int D3DRender::GetDepthOfFieldFuzzyness()
 {
     return cm_nDepthOfFieldFuzzyness;
+}
+
+char* depthoffieldfuzzyness(char* sArguments)
+{
+    int nFuzzyness;
+
+    if (sscanf(sArguments, "%d", &nFuzzyness) == 1)
+    {
+        D3DRender::SetDepthOfFieldFuzzyness(nFuzzyness);
+    }
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "%d", D3DRender::GetDepthOfFieldFuzzyness());
+    return g_sConsoleBuffer;
 }
 
 // PC 0x005CDB30
@@ -13586,57 +13637,6 @@ void D3DRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, un
     Dx9State::SetStreamSource(cm_uiCurrentStage + 3, GetPool(nPool), 0, nStride);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

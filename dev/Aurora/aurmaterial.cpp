@@ -4,8 +4,11 @@
 #include "aurrenderdx.h"
 #include "aurtexman.h"
 #include "aurmaterial.h"
+#include "aurmodel.h"
+#include "aurscene.h"
 
 extern float alphatest;
+Gob* FindGob(char* sName);
 
 // PC 0x005F4090
 CAurTexture* LoadTexture(const char* sName)
@@ -21,6 +24,254 @@ CAurTexture* LoadTexture(const char* sName)
         AurTextureAddRef(pTexture);
     }
     return pTexture;
+}
+
+char* EditMaterial(char* sArguments)
+{
+    int nModelType;
+    char sObject[64];
+    char sPart[64];
+    char sProperty[64];
+    char sValue1[64];
+    char sValue2[64];
+    char sValue3[64];
+    Part* pPart = NULL;
+
+    int nCount = sscanf(sArguments, "%d%s%s%s%s%s%s", &nModelType, sObject, sPart, sProperty, sValue1, sValue2, sValue3);
+    if (nCount < 5)
+    {
+        return "incorrect parameters  usage: EditMaterial ModelType GobName PartName PropertyName Value\n";
+    }
+    if (nModelType == 1)
+    {
+        Scene* pScene = FindScene("mainscene");
+        if (pScene == NULL)
+        {
+            pScene = FindScene("scene");
+        }
+        CAurRoom* pRoom = pScene->FindRoom(sObject);
+        if (pRoom == NULL)
+        {
+            return "Object not found.\n";
+        }
+        bool bFound = false;
+        for (int i = 0; i < pRoom->m_lstTriMeshes.m_nCount && !bFound; i++)
+        {
+            pPart = pRoom->m_lstTriMeshes[i];
+            if (_stricmp(sPart, pPart->Name()) == 0)
+            {
+                bFound = true;
+            }
+        }
+        if (!bFound)
+        {
+            return "Part not found in room.\n";
+        }
+    }
+    else if (nModelType == 0)
+    {
+        Gob* pGob = FindGob(sObject);
+        if (pGob == NULL)
+        {
+            return "Object not found.\n";
+        }
+        pPart = pGob->GetPart(sPart);
+        if (pPart == NULL)
+        {
+            return "Part not found on object.\n";
+        }
+    }
+    else
+    {
+        return "Invalid ModelType!  Use 0 for Gob, and 1 for Room.\n";
+    }
+
+    PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
+    if (pTriMesh == NULL)
+    {
+        return "Part is not a trimesh.\n";
+    }
+
+    CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial;
+    CNodeMaterial* pNodeMaterial = pTriMesh->m_pNode->AsMdlNodeTriMesh()->m_pNodeMaterial;
+    if (pMaterial == NULL && pNodeMaterial == NULL)
+    {
+        return "Part and node do not have a material.\n";
+    }
+    if (pMaterial == NULL)
+    {
+        pMaterial = new CBaseMaterial;
+        pTriMesh->m_pLocalMaterial = pMaterial;
+        pMaterial->Copy(pNodeMaterial);
+    }
+
+    if (_stricmp("Texture0", sProperty) == 0)
+    {
+        pMaterial->SetTexture(0, sValue1);
+    }
+    else if (_stricmp("Texture1", sProperty) == 0)
+    {
+        pMaterial->SetTexture(1, sValue1);
+    }
+    else if (_stricmp("Texture2", sProperty) == 0)
+    {
+        pMaterial->SetTexture(2, sValue1);
+    }
+    else if (_stricmp("Texture3", sProperty) == 0)
+    {
+        pMaterial->SetTexture(3, sValue1);
+    }
+    else if (_stricmp("bumpmap", sProperty) == 0)
+    {
+        pMaterial->SetBumpMap(sValue1);
+    }
+    else if (_stricmp("envmap", sProperty) == 0)
+    {
+        pMaterial->SetEnvMap(sValue1);
+    }
+    else if (_stricmp("RenderPathID", sProperty) == 0)
+    {
+        int nRenderPathID;
+        if (sscanf(sValue1, "%d", &nRenderPathID) == 0)
+        {
+            return "Invalid parameter for property 'RenderPathID'.\n";
+        }
+        if (!pMaterial->SetRenderPathID(nRenderPathID))
+        {
+            return "Parameter out of range for property 'RenderPathID'.\n";
+        }
+    }
+    else if (_stricmp("Opacity1", sProperty) == 0)
+    {
+        int nOpacity;
+        if (sscanf(sValue1, "%d", &nOpacity) == 0)
+        {
+            return "Invalid parameter for property 'Opacity1'.\n";
+        }
+        if (!pMaterial->SetOpacity1(nOpacity))
+        {
+            return "Parameter out of range for property 'Opacity1'.\n";
+        }
+    }
+    else if (_stricmp("Opacity2", sProperty) == 0)
+    {
+        int nOpacity;
+        if (sscanf(sValue1, "%d", &nOpacity) == 0)
+        {
+            return "Invalid parameter for property 'Opacity2'.\n";
+        }
+        if (!pMaterial->SetOpacity2(nOpacity))
+        {
+            return "Parameter out of range for property 'Opacity2'.\n";
+        }
+    }
+    else if (_stricmp("Diffuse", sProperty) == 0)
+    {
+        float fRed;
+        float fGreen;
+        float fBlue;
+        if (nCount < 6)
+        {
+            return "incorrect parameters  usage: EditMaterial GobName PartName PropertyName R G B\n";
+        }
+        if (sscanf(sValue1, "%f", &fRed) == 0)
+        {
+            return "Invalid parameter for property 'Diffuse' (Red).\n";
+        }
+        if (sscanf(sValue2, "%f", &fGreen) == 0)
+        {
+            return "Invalid parameter for property 'Diffuse' (Green).\n";
+        }
+        if (sscanf(sValue3, "%f", &fBlue) == 0)
+        {
+            return "Invalid parameter for property 'Diffuse' (Blue).\n";
+        }
+        pMaterial->SetDiffuse(Vector(fRed, fGreen, fBlue));
+    }
+    else if (_stricmp("Ambient", sProperty) == 0)
+    {
+        float fRed;
+        float fGreen;
+        float fBlue;
+        if (nCount < 6)
+        {
+            return "incorrect parameters  usage: EditMaterial GobName PartName PropertyName R G B\n";
+        }
+        if (sscanf(sValue1, "%f", &fRed) == 0)
+        {
+            return "Invalid parameter for property 'Ambient' (Red).\n";
+        }
+        if (sscanf(sValue2, "%f", &fGreen) == 0)
+        {
+            return "Invalid parameter for property 'Ambient' (Green).\n";
+        }
+        if (sscanf(sValue3, "%f", &fBlue) == 0)
+        {
+            return "Invalid parameter for property 'Ambient' (Blue).\n";
+        }
+        pMaterial->SetAmbient(Vector(fRed, fGreen, fBlue));
+    }
+    else if (_stricmp("CubeMultiplier", sProperty) == 0)
+    {
+        float fMultiplier;
+        if (sscanf(sValue1, "%f", &fMultiplier) == 0)
+        {
+            return "Invalid parameter for property 'CubeMultiplier'.\n";
+        }
+        pMaterial->m_fCubeMultiplier = fMultiplier;
+    }
+    else if (_stricmp("Falloff", sProperty) == 0)
+    {
+        float fFalloff;
+        if (sscanf(sValue1, "%f", &fFalloff) == 0)
+        {
+            return "Invalid parameter for property 'Falloff'.\n";
+        }
+        if (fFalloff < 0.0f || fFalloff > 180.0f)
+        {
+            return "Invalid range for property 'Falloff'.  Value should be between 0 and 90.\n";
+        }
+        pMaterial->m_fFalloff = 1.0f - fFalloff / 90.0f;
+    }
+    else if (_stricmp("BumpCoordMultiplier", sProperty) == 0)
+    {
+        float fMultiplier;
+        if (sscanf(sValue1, "%f", &fMultiplier) == 0)
+        {
+            return "Invalid parameter for property 'BumpCoordMultiplier'.\n";
+        }
+        pMaterial->m_fBumpCoordMultiplier = fMultiplier;
+    }
+    else if (_stricmp("Doublesided", sProperty) == 0)
+    {
+        int nDoublesided;
+        if (sscanf(sValue1, "%d", &nDoublesided) == 0)
+        {
+            return "Invalid parameter for property 'Doublesided'.\n";
+        }
+        pMaterial->SetDoublesided(nDoublesided);
+    }
+    else
+    {
+        return "Unable to find that property.\n;";
+    }
+    return "SUCCESS\n";
+}
+
+char* EditGobMaterial(char* sArguments)
+{
+    char sCommand[256];
+
+    safesprintf(sCommand, 256, "%d %s", 0, sArguments);
+    return EditMaterial(sCommand);
+}
+
+char* EditRoomMaterial(char* sArguments)
+{
+    char sCommand[256];
+
+    safesprintf(sCommand, 256, "%d %s", 1, sArguments);
+    return EditMaterial(sCommand);
 }
 
 // PC 0x005F40D0
@@ -582,7 +833,7 @@ void CNodeMaterial::InitializeTextures()
 }
 
 // PC 0x005F4EA0
-bool IsPunchThroughBlendMode(int nSourceBlend, int nDestBlend)
+bool AurIsBlendModePunchThrough(Aurora::AuroraBlendModes nSourceBlend, Aurora::AuroraBlendModes nDestBlend)
 {
     return nSourceBlend == Aurora::BLEND_ONE && nDestBlend == Aurora::BLEND_ZERO;
 }

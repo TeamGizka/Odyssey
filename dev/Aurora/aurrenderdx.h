@@ -331,11 +331,11 @@ class D3DRender
     friend void AurGUIViewport(int nX, int nY, int nWidth, int nHeight);
     friend void AurRenderStrings();
     friend void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare);
+    friend void AurSwapBuffers();
     friend void CreateMovieResources(unsigned int nMovieWidth, unsigned int nMovieHeight);
     friend void DrawMovieFrame(int nLeft, BINK* pBink, int nTop, int nFrameWidth, int nFrameHeight);
     friend void RenderBumpedIrradiance(PartTriMesh* pPart);
     friend void RenderSkinnedVP(PartSkin* pPart);
-
 public:
     enum { INVALID_POOL = 0xFFFFFFFF };
     // Fewest quads the shared quad index buffer is built for.

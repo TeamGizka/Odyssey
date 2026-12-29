@@ -26,8 +26,8 @@ public:
     char m_szTextureName[32];
     float m_fDensity;
     float m_fQuadSize;
-    Vector m_vAmbient;
     Vector m_vDiffuse;
+    Vector m_vAmbient;
     float m_afProbability[NUM_GRASS_PROBABILITIES];
     float m_fNearRadiusSquared;
     float m_fFarRadiusSquared;

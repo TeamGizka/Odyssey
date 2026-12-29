@@ -139,6 +139,11 @@ void AurGUIRestoreSettings()
     D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
 }
 
+float GetFontUnstretchWidth()
+{
+    return g_ScrYScale / g_ScrXScale;
+}
+
 // PC 0x005DA590
 int AurGUISetupViewport(int nX, int nY, int nWidth, int nHeight,
                         const Vector& vColor, bool bScissor, float fAlpha)
@@ -239,6 +244,12 @@ void AurGUICloseRenderViewport()
     g_bGUIRenderViewportSet = false;
     AurGUIViewport(g_rgnGUIRenderOldViewport[0], g_rgnGUIRenderOldViewport[1],
                    g_rgnGUIRenderOldViewport[2], g_rgnGUIRenderOldViewport[3]);
+}
+
+void AurGUIGetScreenSize(int& nWidth, int& nHeight)
+{
+    nWidth = AurGUIGlobals::cm_nViewportStack[0][VIEWPORT_WIDTH];
+    nHeight = AurGUIGlobals::cm_nViewportStack[0][VIEWPORT_HEIGHT];
 }
 
 // PC 0x005DA9F0

@@ -2831,9 +2831,9 @@ void CArea::DotArtLoadScene(CIniParser& cParser)
             {
                 if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
                 {
-                    cGrassInfo.m_vAmbient.m_fX = fX;
-                    cGrassInfo.m_vAmbient.m_fY = fY;
-                    cGrassInfo.m_vAmbient.m_fZ = fZ;
+                    cGrassInfo.m_vDiffuse.m_fX = fX;
+                    cGrassInfo.m_vDiffuse.m_fY = fY;
+                    cGrassInfo.m_vDiffuse.m_fZ = fZ;
                 }
             }
             sEntry = "grassambient";
@@ -2841,9 +2841,9 @@ void CArea::DotArtLoadScene(CIniParser& cParser)
             {
                 if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
                 {
-                    cGrassInfo.m_vDiffuse.m_fX = fX;
-                    cGrassInfo.m_vDiffuse.m_fY = fY;
-                    cGrassInfo.m_vDiffuse.m_fZ = fZ;
+                    cGrassInfo.m_vAmbient.m_fX = fX;
+                    cGrassInfo.m_vAmbient.m_fY = fY;
+                    cGrassInfo.m_vAmbient.m_fZ = fZ;
                 }
             }
             sEntry = "grasssize";

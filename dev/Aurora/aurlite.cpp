@@ -5,6 +5,8 @@
 
 #include "aurora.h"
 #include "aurlist.h"
+#include "aurrenderdx.h"
+#include "Lti/RenderSystem.h"
 
 class CAurInternal
 {
@@ -29,26 +31,10 @@ public:
     virtual void ShutDown(BOOL bReleaseRenderer) = 0;
 };
 
-struct RenderSettings
-{
-    int m_nAdapter;
-    int m_nWidth;
-    int m_nHeight;
-    int m_nRefreshRate;
-    int m_nMultiSample;
-    bool m_bWindowed;
-};
-
-class RenderSystem
-{
-public:
-    static void Log(const char* sFormat, ...);
-    static RenderSettings r_settings;
-};
-
 CAurInternal* NewCAurora(); void DestroyCAurora();
 void AurTextureRefreshAll(); void AurStringsFree(); void AurFreeFont();
 void SetJadeCursor();
+void AurRenderStrings();
 int GetPerfTime();
 
 extern bool bInD3dScene;
@@ -58,6 +44,8 @@ extern int g_nScreenHeight;
 float DeltaT = 0.1f;
 float FPS = 30.0f;
 float ViewAngle = 45.0f;
+const float clipnear = 0.1f;
+const float clipfar = 50.0f;
 int WindowActive = 1;
 
 char* g_pWindowTitle;
@@ -87,6 +75,9 @@ public:
     char m_sCommand[256];
     BOOL m_bRepeat;
     BOOL m_bDown;
+
+    Binding();
+    ~Binding();
 };
 
 class TimeTrigger;
@@ -97,6 +88,7 @@ List<TimeTrigger*> timetriggers;
 class TimeTrigger
 {
 public:
+    TimeTrigger(float fTime, char* sCommand);
     ~TimeTrigger()
     {
         timetriggers.Remove(this);
@@ -153,6 +145,109 @@ void CalcFPSDeltaT()
     GlobalTime += DeltaT;
 }
 
+void ComputeMouseVector(int nX, int nY)
+{
+}
+
+void Reshape(int nWidth, int nHeight)
+{
+    g_nScreenWidth = nWidth;
+    g_nScreenHeight = nHeight;
+    if (nWidth < 1)
+    {
+        nWidth = 1;
+    }
+    if (nHeight < 1)
+    {
+        nHeight = 1;
+    }
+    if (nWidth != 1 && nHeight != 1)
+    {
+        D3DRender::SetViewPort(0, 0, nWidth, nHeight);
+        D3DRender::SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);
+        D3DRender::LoadMatrixIdentity();
+        D3DRender::SetPerspectiveTransform(ViewAngle, (float)nWidth / nHeight, clipnear, clipfar);
+        D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
+        D3DRender::LoadMatrixIdentity();
+    }
+}
+
+char* reshape(char* sArguments)
+{
+    static char sResult[256];
+
+    Reshape(g_nScreenWidth, g_nScreenHeight);
+    safesprintf(sResult, 256, "win=%dx%d fov=%2.0f clip=%4.3f,%4.1f", g_nScreenWidth, g_nScreenHeight,
+                ViewAngle, clipnear, clipfar);
+    return sResult;
+}
+
+void doconsole(char cKey)
+{
+    char sLine[1024];
+
+    switch (cKey)
+    {
+    case '`':
+        entertext = 0;
+        comstring[0] = 0;
+        AurPostString("", 0, 0, 5.0f);
+        break;
+    case '\b':
+        if (comstring[0] != 0)
+        {
+            comstring[strlen(comstring) - 1] = 0;
+        }
+        break;
+    case '\t':
+        // The console that completed the line is not in the shipped game.
+        safestrcpy(comstring, NULL, sizeof(comstring));
+        AurPostString(NULL, 0, 1, 1.0f);
+        break;
+    case '\n':
+    case '\r':
+        entertext = 0;
+        safesprintf(sLine, 1024, "* %s", comstring);
+        AurPostString(sLine, 0, 0, 5.0f);
+        // AurPostString(FuncInterp(comstring), 0, 1, 5.0f);
+        AurPostString(NULL, 0, 1, 5.0f);
+        break;
+    default:
+        {
+            int nLength = min((int)strlen(comstring), 500);
+            comstring[nLength] = cKey;
+            comstring[nLength + 1] = 0;
+        }
+        break;
+    }
+}
+
+Binding::Binding()
+{
+    m_cKey = 0;
+    m_sCommand[0] = 0;
+    bindings.Add(this);
+    m_bRepeat = FALSE;
+    m_bDown = FALSE;
+}
+
+Binding::~Binding()
+{
+    bindings.Remove(this);
+}
+
+Binding* FindBinding(char cKey)
+{
+    for (int i = 0; i < bindings.m_nCount; i++)
+    {
+        if (bindings[i]->m_cKey == cKey)
+        {
+            return bindings[i];
+        }
+    }
+    return NULL;
+}
+
 // PC 0x005D97B0
 void DoBindings()
 {
@@ -172,6 +267,34 @@ void DoBindings()
             bindings[i]->m_bDown = 0;
         }
     }
+}
+
+void unbindall()
+{
+    while (bindings.m_nCount)
+    {
+        Binding* pBinding = bindings[bindings.m_nCount - 1];
+        if (pBinding)
+        {
+            delete pBinding;
+        }
+    }
+}
+
+TimeTrigger::TimeTrigger(float fTime, char* sCommand)
+{
+    int i;
+
+    m_fTime = fTime;
+    safestrcpy(m_sCommand, sCommand ? sCommand : "", sizeof(m_sCommand));
+    for (i = 0; i < timetriggers.m_nCount; i++)
+    {
+        if (timetriggers[i]->m_fTime >= m_fTime)
+        {
+            break;
+        }
+    }
+    timetriggers.Insert(this, i);
 }
 // PC 0x005D9830
 void DoTimeTriggers()
@@ -356,6 +479,17 @@ HWND AurCreateWindow(char* sName, int nUnused, WNDPROC pWndProc)
     return hWnd;
 }
 
+void AurPrintStats()
+{
+    char sLine[1024];
+
+    if (entertext)
+    {
+        safesprintf(sLine, 1024, "> %s", comstring);
+        AurPostString(sLine, 0, 0, -5.0f);
+    }
+}
+
 // PC 0x005D9900
 int AurWindowUp()
 {
@@ -389,7 +523,6 @@ void AurCloseWindow()
         Binding* pBinding = bindings[bindings.m_nCount - 1];
         if (pBinding)
         {
-            bindings.Remove(pBinding);
             delete pBinding;
         }
     }
@@ -400,4 +533,11 @@ void AurCloseWindow()
     g_pLiteAurora = NULL;
     ReleaseDC(hWnd, hDC);
     DestroyWindow(hWnd);
+}
+
+void AurSwapBuffers()
+{
+    AurPrintStats();
+    AurRenderStrings();
+    D3DRender::cm_lpd3dDevice->Present(NULL, NULL, NULL, NULL);
 }

@@ -23,11 +23,37 @@ static StringGob* g_pStringObj;
 int initialized = 0;
 BOOL g_bEnableAurPostString = FALSE;
 int g_nCurrentPrintLine = 0;
+
+class TraceString
+{
+public:
+    char m_szCommand[256];
+
+    TraceString(char* szCommand);
+    ~TraceString();
+};
+
 List<PostedString*> posts;
-List<char*> TraceStrings;
+List<TraceString*> TraceStrings;
 
 extern int g_ltiShowHud;
 int countreset();
+void AurInitFont();
+
+int SetConsoleFont(char* szFontName)
+{
+    if (initialized == 0)
+    {
+        AurInitFont();
+    }
+    g_bUseTexturedFont = true;
+    if (g_pStringObj == NULL)
+    {
+        g_pStringObj = new StringGob(1);
+    }
+    g_nFontNum = g_pStringObj->SetFont(szFontName);
+    return g_nFontNum;
+}
 
 // PC 0x005E4480
 void AurInitFont()
@@ -50,6 +76,10 @@ void AurFreeFont()
         }
         g_pStringObj = NULL;
     }
+}
+
+void PrintStringScreenPos(char* szString, float fX, float fY)
+{
 }
 
 // PC 0x005E4640
@@ -223,12 +253,40 @@ void PostedString::Post()
     }
 }
 
+char* unpost(char* sArguments)
+{
+    PostedString* pPostedString;
+    int i = posts.m_nCount;
+
+    while (i != 0)
+    {
+        pPostedString = posts.m_pList[--i];
+        if (pPostedString != NULL)
+        {
+            delete pPostedString;
+        }
+    }
+    posts.SetSize(0);
+    return "Success.\n";
+}
+
+TraceString::TraceString(char* szCommand)
+{
+    safestrcpy(m_szCommand, szCommand, sizeof(m_szCommand));
+    TraceStrings.Add(this);
+}
+
+TraceString::~TraceString()
+{
+    TraceStrings.Remove(this);
+}
+
 // PC 0x005E4A40
 void AurStringsFree()
 {
     int i;
     PostedString* pPostedString;
-    char* szTrace;
+    TraceString* pTraceString;
 
     i = posts.m_nCount;
     while (i != 0)
@@ -244,14 +302,17 @@ void AurStringsFree()
     i = TraceStrings.m_nCount;
     while (i != 0)
     {
-        szTrace = TraceStrings.m_pList[--i];
-        if (szTrace != NULL)
+        pTraceString = TraceStrings.m_pList[--i];
+        if (pTraceString != NULL)
         {
-            TraceStrings.Remove(szTrace);
-            delete szTrace;
+            delete pTraceString;
         }
     }
     TraceStrings.SetSize(0);
+}
+
+void PostTraceStrings()
+{
 }
 
 // PC 0x005E4BD0

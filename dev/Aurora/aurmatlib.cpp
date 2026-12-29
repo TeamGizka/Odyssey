@@ -122,6 +122,20 @@ int CompareNodeMaterialID(const CNodeMaterial* pFirst, const CNodeMaterial* pSec
     return pFirst->m_nMaterialID - pSecond->m_nMaterialID;
 }
 
+void GetMaterialIDDependancies(List<int>* plstMaterialIDs, MdlNode* pNode)
+{
+    MdlNodeTriMesh* pTriMesh = pNode->AsMdlNodeTriMesh();
+
+    if (pTriMesh != NULL && pTriMesh->m_pNodeMaterial != NULL)
+    {
+        plstMaterialIDs->AddUnique(pTriMesh->m_pNodeMaterial->m_nMaterialID);
+    }
+    for (int i = 0; i < pNode->m_lChildren.m_nCount; i++)
+    {
+        GetMaterialIDDependancies(plstMaterialIDs, pNode->m_lChildren[i]);
+    }
+}
+
 // PC 0x005D8990
 CAurMaterialLibrary* CAurMaterialLibrary::CreateCAurMaterialLibrary()
 {
@@ -757,4 +771,9 @@ void CAurMaterialLibrary::LoadGlobalRepository(const char* sFileName)
     Clear();
     m_bReserved44 = false;
     m_nBinarizedMaterials = m_lstMaterialsByID.GetSize();
+}
+
+void TestExport()
+{
+    g_pMaterialLibrary->OutputBinaryMaterials("c:\\test\\mat\\", OUTPUT_NEW_MATERIALS);
 }

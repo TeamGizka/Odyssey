@@ -200,6 +200,14 @@ int CAurInternalDX::InitEditor(HWND hApplicationWindow, HWND hRenderWindow,
 {
     return FALSE;
 }
+void SetAntiAliasing(int nAntiAliasing)
+{
+}
+
+void SetVSync(int nVSync)
+{
+}
+
 // PC 0x005FF5E0
 void CAurInternalDX::Reshape(int nWidth, int nHeight)
 {

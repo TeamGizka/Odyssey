@@ -24,6 +24,9 @@ float CAurTriangleBin::m_fNearRadiusSquared = 225.0f;
 float CAurTriangleBin::m_fFarRadiusSquared = 900.0f;
 
 extern const int enablelightmap;
+extern List<CAurTriangleBin*> g_binbucket;
+extern char returnvalue[1024];
+extern char* g_sConsoleBuffer;
 
 const int enablegrasswind = 1;
 
@@ -73,8 +76,8 @@ void AurGrassAddInfo(int nMaterial, const CAurGrassInfo& info)
     CAurGrassInfo& grass = g_GrassInfo[nMaterial];
     grass.m_fDensity = info.m_fDensity;
     grass.m_fQuadSize = info.m_fQuadSize;
-    grass.m_vDiffuse = info.m_vDiffuse;
     grass.m_vAmbient = info.m_vAmbient;
+    grass.m_vDiffuse = info.m_vDiffuse;
     grass.m_fNearRadiusSquared = info.m_fNearRadiusSquared;
     grass.m_fFarRadiusSquared = info.m_fFarRadiusSquared;
     grass.m_fSizeVariation = info.m_fSizeVariation;
@@ -652,6 +655,150 @@ void CAurTriangleBin::UpdateGrassForWind(Scene* pScene)
 void CAurTriangleBin::SetMinDistanceSquared(float fDistanceSquared)
 {
     m_fMinDistanceSquared = fDistanceSquared;
+}
+
+char* grassnear(char* sArguments)
+{
+    float fDistance;
+
+    if (sscanf(sArguments, "%f", &fDistance) > 0)
+    {
+        CAurTriangleBin::m_fNearRadiusSquared = fDistance * fDistance;
+    }
+    sprintf(g_sConsoleBuffer, "%f", sqrt(CAurTriangleBin::m_fNearRadiusSquared));
+    return g_sConsoleBuffer;
+}
+
+char* grassfar(char* sArguments)
+{
+    float fDistance;
+
+    if (sscanf(sArguments, "%f", &fDistance) > 0)
+    {
+        CAurTriangleBin::m_fFarRadiusSquared = fDistance * fDistance;
+    }
+    sprintf(g_sConsoleBuffer, "%f", sqrt(CAurTriangleBin::m_fFarRadiusSquared));
+    return g_sConsoleBuffer;
+}
+
+char* grassambient(char* sArguments)
+{
+    Vector vAmbient;
+    int i;
+
+    if (sscanf(sArguments, "%f%f%f", &vAmbient.m_fX, &vAmbient.m_fY, &vAmbient.m_fZ) >= 3)
+    {
+        for (i = 0; i < g_GrassInfo.m_nCount; i++)
+        {
+            g_GrassInfo[i].m_vAmbient = vAmbient;
+        }
+    }
+    safestrcpy(g_sConsoleBuffer, "No grass in use.", sizeof(returnvalue));
+    for (i = 0; i < g_GrassInfo.m_nCount; i++)
+    {
+        if (g_GrassInfo[i].m_bInUse)
+        {
+            sprintf(g_sConsoleBuffer, "%f %f %f", g_GrassInfo[i].m_vAmbient.m_fX,
+                    g_GrassInfo[i].m_vAmbient.m_fY, g_GrassInfo[i].m_vAmbient.m_fZ);
+            break;
+        }
+    }
+    return g_sConsoleBuffer;
+}
+
+char* grassdiffuse(char* sArguments)
+{
+    Vector vDiffuse;
+    int i;
+
+    if (sscanf(sArguments, "%f%f%f", &vDiffuse.m_fX, &vDiffuse.m_fY, &vDiffuse.m_fZ) >= 3)
+    {
+        for (i = 0; i < g_GrassInfo.m_nCount; i++)
+        {
+            g_GrassInfo[i].m_vDiffuse = vDiffuse;
+        }
+    }
+    safestrcpy(g_sConsoleBuffer, "No grass in use.", sizeof(returnvalue));
+    for (i = 0; i < g_GrassInfo.m_nCount; i++)
+    {
+        if (g_GrassInfo[i].m_bInUse)
+        {
+            sprintf(g_sConsoleBuffer, "%f %f %f", g_GrassInfo[i].m_vDiffuse.m_fX,
+                    g_GrassInfo[i].m_vDiffuse.m_fY, g_GrassInfo[i].m_vDiffuse.m_fZ);
+            break;
+        }
+    }
+    return g_sConsoleBuffer;
+}
+
+char* grassquadsize(char* sArguments)
+{
+    float fQuadSize;
+    int i;
+
+    if (sscanf(sArguments, "%f", &fQuadSize) > 0)
+    {
+        for (i = 0; i < g_GrassInfo.m_nCount; i++)
+        {
+            g_GrassInfo[i].m_fQuadSize = fQuadSize;
+        }
+        for (i = 0; i < g_binbucket.m_nCount; i++)
+        {
+            g_binbucket[i]->DestroyGrassPolys();
+            g_binbucket[i]->BuildGrassPolys();
+        }
+    }
+    safestrcpy(g_sConsoleBuffer, "No grass in use.", sizeof(returnvalue));
+    for (i = 0; i < g_GrassInfo.m_nCount; i++)
+    {
+        if (g_GrassInfo[i].m_bInUse)
+        {
+            sprintf(g_sConsoleBuffer, "%f", g_GrassInfo[i].m_fQuadSize);
+            break;
+        }
+    }
+    return g_sConsoleBuffer;
+}
+
+char* grassprobability(char* sArguments)
+{
+    float fUpperLeft;
+    float fUpperRight;
+    float fLowerLeft;
+    float fLowerRight;
+    int i;
+
+    if (sscanf(sArguments, "%f %f %f %f", &fUpperLeft, &fUpperRight, &fLowerLeft, &fLowerRight) >= 4)
+    {
+        fUpperLeft = max(fUpperLeft, 0.0f);
+        fUpperRight = max(fUpperRight, 0.0f);
+        fLowerLeft = max(fLowerLeft, 0.0f);
+        fLowerRight = max(fLowerRight, 0.0f);
+        for (i = 0; i < g_GrassInfo.m_nCount; i++)
+        {
+            g_GrassInfo[i].m_afProbability[0] = fUpperLeft;
+            g_GrassInfo[i].m_afProbability[1] = fUpperRight;
+            g_GrassInfo[i].m_afProbability[2] = fLowerLeft;
+            g_GrassInfo[i].m_afProbability[3] = fLowerRight;
+        }
+        for (i = 0; i < g_binbucket.m_nCount; i++)
+        {
+            g_binbucket[i]->DestroyGrassPolys();
+            g_binbucket[i]->BuildGrassPolys();
+        }
+    }
+    safestrcpy(g_sConsoleBuffer, "No grass in use.", sizeof(returnvalue));
+    for (i = 0; i < g_GrassInfo.m_nCount; i++)
+    {
+        if (g_GrassInfo[i].m_bInUse)
+        {
+            sprintf(g_sConsoleBuffer, "%f %f %f %f", g_GrassInfo[i].m_afProbability[0],
+                    g_GrassInfo[i].m_afProbability[1], g_GrassInfo[i].m_afProbability[2],
+                    g_GrassInfo[i].m_afProbability[3]);
+            break;
+        }
+    }
+    return g_sConsoleBuffer;
 }
 
 // PC 0x00611420

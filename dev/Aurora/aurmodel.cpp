@@ -235,7 +235,7 @@ static int FindGobIdx(char* sName);
 Gob* FindGob(char* sName);
 void PartSetFog(Part* pPart, bool bFog);
 int PartSetCanDownSample(Part* pPart, char bCanDownSample);
-bool IsPunchThroughBlendMode(int nSourceBlend, int nDestBlend);
+bool AurIsBlendModePunchThrough(Aurora::AuroraBlendModes nSourceBlend, Aurora::AuroraBlendModes nDestBlend);
 
 enum
 {
@@ -4741,7 +4741,8 @@ bool PartHasTransparency(Part* pPart, char* sReason, int nReasonSize)
         bool bBlended = false;
         if (pMaterial)
         {
-            bBlended = !IsPunchThroughBlendMode(pMaterial->m_nSourceBlend, pMaterial->m_nDestBlend);
+            bBlended = !AurIsBlendModePunchThrough((Aurora::AuroraBlendModes)pMaterial->m_nSourceBlend,
+                                                   (Aurora::AuroraBlendModes)pMaterial->m_nDestBlend);
         }
         if (bBlended)
         {

@@ -25,6 +25,7 @@ extern Scene* currentscene;
 
 int enablerimlighting = 1;
 extern const int enablelighting;
+extern char* g_sConsoleBuffer;
 
 // [INFERRED] K2 closes its light loops by switching the unused slots off (aurlightmanager.cpp GetNearestLights,
 // EnableHighestPriorityLights: for (j = nLights; j < MAX_ENABLED_LIGHTS; j++) GLRender_DisableLight(j + 1)).
@@ -102,6 +103,13 @@ int rimlightcmp(const void* pFirst, const void* pSecond)
     if (pLight2 < pLight1)
         return 1;
     return -1;
+}
+
+void SetRenderInterfaceLight(int nLight, const Vector& vDiffuse, const Vector& vAmbient, const float& fRange,
+                             const int& nType)
+{
+    Homogenize(vAmbient, 1.0f);
+    Homogenize(vDiffuse, 1.0f);
 }
 
 // PC 0x0064CAB0
@@ -954,4 +962,63 @@ List<float> LightManager::GetRenderAlphas()
         }
     }
     return lstAlphas;
+}
+
+void AurSetHeadLightProperties(Vector vDiffuse, Vector vAmbient)
+{
+    headlightdiffuse = vDiffuse;
+    headlightambient = vAmbient;
+}
+
+char* enableheadlight(char* sArguments)
+{
+    AurEnableHeadLight();
+    return "Success";
+}
+
+char* disableheadlight(char* sArguments)
+{
+    AurDisableHeadLight();
+    return "Success";
+}
+
+char* setheadlightproperties(char* sArguments)
+{
+    Vector vDiffuse(0.0f, 0.0f, 0.0f);
+    Vector vAmbient(0.0f, 0.0f, 0.0f);
+
+    if (sscanf(sArguments, "%f %f %f %f %f %f", &vDiffuse.m_fX, &vDiffuse.m_fY, &vDiffuse.m_fZ,
+               &vAmbient.m_fX, &vAmbient.m_fY, &vAmbient.m_fZ) != 6)
+    {
+        return "Usage: setheadlightproperties <diffuse rgb> <ambient rgb>";
+    }
+    AurSetHeadLightProperties(vDiffuse, vAmbient);
+    return "Success";
+}
+
+char* lightambientcolor(char* sArguments)
+{
+    Vector vColor;
+    Scene* pScene = FindScene("mainscene");
+
+    if (pScene == NULL)
+    {
+        pScene = FindScene("scene");
+    }
+    if (pScene == NULL || pScene->m_pLightManager == NULL)
+    {
+        return "No lightmanager present.";
+    }
+    if (pScene->m_pLightManager->m_pSceneAmbientLight == NULL)
+    {
+        return "No scene ambient light present.";
+    }
+    if (sscanf(sArguments, "%f %f %f", &vColor.m_fX, &vColor.m_fY, &vColor.m_fZ) == 3)
+    {
+        pScene->m_pLightManager->m_pSceneAmbientLight->m_vColor = vColor;
+    }
+    sprintf(g_sConsoleBuffer, "%f %f %f", pScene->m_pLightManager->m_pSceneAmbientLight->m_vColor.m_fX,
+            pScene->m_pLightManager->m_pSceneAmbientLight->m_vColor.m_fY,
+            pScene->m_pLightManager->m_pSceneAmbientLight->m_vColor.m_fZ);
+    return g_sConsoleBuffer;
 }
