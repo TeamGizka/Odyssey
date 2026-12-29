@@ -1379,7 +1379,7 @@ int CAnimationSystem::InsertObjectID(CObjectId oidObject)
     int i;
     for (i = 0; i < nNumObjects; i++)
     {
-        if (oidObject.GetId() < m_Animations[i]->m_oidObject.GetId())
+        if ((int)oidObject.GetId() < (int)m_Animations[i]->m_oidObject.GetId())
         {
             break;
         }
