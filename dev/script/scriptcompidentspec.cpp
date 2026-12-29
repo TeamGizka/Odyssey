@@ -4,6 +4,7 @@
 //  The script compiler: the list of the names the game defines.
 ///////////////////////////////////////////////////////////////////////////////
 
+#include "script.h"
 #include "scriptinternal.h"
 #include "exotlktable.h"
 

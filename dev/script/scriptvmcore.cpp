@@ -1,5 +1,5 @@
-#include "resgff.h"
 #include "script.h"
+#include "scriptinternal.h"
 #include <string.h>
 
 

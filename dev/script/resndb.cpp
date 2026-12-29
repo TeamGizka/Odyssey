@@ -1,4 +1,5 @@
-#include "script.h"
+#include "exoresman.h"
+#include "scriptinternal.h"
 
 // PC 0x0069C500
 CResNDB::CResNDB()

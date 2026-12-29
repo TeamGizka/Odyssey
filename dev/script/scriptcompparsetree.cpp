@@ -5,6 +5,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include <string.h>
+#include "script.h"
 #include "scriptinternal.h"
 #include "exotlktable.h"
 
