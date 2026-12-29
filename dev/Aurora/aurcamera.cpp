@@ -9,6 +9,7 @@ extern const int wireframe = 0;
 int g_maxclipdist = 10000;
 Quaternion cameraorientation;
 Camera* g_pLastCamera = 0;
+Gob* FindGob(char* sName);
 #define AUR_VIEW_PLANE_PIXEL_SIZE 0.01f
 
 // PC 0x005E0BA0
@@ -45,6 +46,18 @@ void Camera::Render()
         Gob::Render();
     }
 }
+
+void maxclipdist(int nDistance)
+{
+    g_maxclipdist = (int)(float)nDistance;
+    if (CurrentCamera != NULL)
+    {
+        float fNear;
+        float fFar;
+        CurrentCamera->GetClipDist(fNear, fFar);
+        CurrentCamera->SetClipDist(fNear, fFar);
+    }
+}
 // PC 0x005DF0C0
 void Camera::SetClipDist(float fNear, float fFar)
 {
@@ -55,6 +68,28 @@ void Camera::SetClipDist(float fNear, float fFar)
 void Camera::SetViewAngle(float fViewAngle)
 {
     m_fViewAngle = fViewAngle;
+}
+
+char* beginviewangleanim(char* sArguments)
+{
+    float fAngle;
+    float fLength;
+    int nInterpType;
+
+    if (sscanf(sArguments, "%f%f%d", &fAngle, &fLength, &nInterpType) != 3)
+    {
+        return "beginviewangleanim [angle] [length] [interpType]";
+    }
+    Camera* pCamera = (Camera*)FindGob("camera");
+    pCamera->BeginViewAngleAnimation(fAngle, fLength, nInterpType);
+    return "success";
+}
+
+char* endviewangleanim(char* sArguments)
+{
+    Camera* pCamera = (Camera*)FindGob("camera");
+    pCamera->EndViewAngleAnimation(true);
+    return "success";
 }
 // PC 0x005DF0F0
 void Camera::BeginViewAngleAnimation(float fTarget, float fDuration, int nType)

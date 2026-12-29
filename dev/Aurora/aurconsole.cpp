@@ -6,6 +6,7 @@
 #include "aurconsole.h"
 
 const int MAX_CONSOLE_LINE = 16384;
+int FloorLogBase2(unsigned long nValue);
 
 char returnvalue[1024];
 char* g_sConsoleBuffer = returnvalue;
@@ -352,12 +353,57 @@ void AurResFreeDataBytes(void* pResource, unsigned char* pData)
     }
 }
 
+char* dofilefrommem(const char* sMemory)
+{
+    if (sMemory == NULL)
+    {
+        return "memblock == NULL";
+    }
+
+    char* sText = new char[strlen(sMemory) + 1];
+    memcpy(sText, sMemory, strlen(sMemory) + 1);
+    char* sNext = strchr(sText, '\n');
+    while (sNext != NULL)
+    {
+        char* sLine = sNext;
+        sNext++;
+        while (*sLine == ' ' || *sLine == '\t')
+        {
+            sLine++;
+        }
+        if (*sLine != 0 && *sLine != '#')
+        {
+            char* sEnd = sLine + strlen(sLine) - 1;
+            for (; (ptrdiff_t)sEnd >= (ptrdiff_t)sLine; sEnd--)
+            {
+                if (*sEnd != '\n' && *sEnd != '\r' && *sEnd != '\t' && *sEnd != ' ')
+                {
+                    break;
+                }
+                *sEnd = 0;
+            }
+        }
+        sNext = strchr(sNext, '\n');
+    }
+    delete[] sText;
+    return "success";
+}
+
+char* doresource(void* pResource, int nSize)
+{
+    return NULL;
+}
+
 char* GetToken(char** psLine)
 {
     char* sToken = *psLine;
     while (**psLine == ' ')
     {
         ++*psLine;
+    }
+    if (**psLine == 0)
+    {
+        return NULL;
     }
     while (**psLine != 0 && **psLine != ' ')
     {
@@ -366,8 +412,16 @@ char* GetToken(char** psLine)
     if (**psLine == ' ')
     {
         **psLine = 0;
-        ++*psLine;
     }
+    ++*psLine;
     return sToken;
+}
+
+char* testlogbase2(char* sArguments)
+{
+    static char returnbuf[32];
+
+    safesprintf(returnbuf, sizeof(returnbuf), "%i\n", FloorLogBase2(atoi(GetToken(&sArguments))));
+    return returnbuf;
 }
 //

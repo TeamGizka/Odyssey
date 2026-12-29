@@ -27,6 +27,9 @@ AnimRun* AnimRun::m_pTraceRun = 0;
 float AnimRun::m_AnimLength = 0;
 float* pdanglybonecolliderscmpDistances = 0;
 bool g_bPlayAnimationNullCalled = false;
+extern char* g_sConsoleBuffer;
+extern List<Gob*> gobs;
+Gob* FindGob(char* sName);
 
 const int enablegobanimations = 1;
 const float CLOTH_MINIMUM_SCALE = 0.5f;
@@ -321,6 +324,24 @@ void Gob::PlayWeightedOutOfOrderAnimation(char* sName, float* pfWeights, unsigne
     m_lstAnimRuns.Insert(pRun, 0);
 }
 
+char* setgobemotionalstate(char* sArguments)
+{
+    char sName[64];
+    int nState;
+
+    if (sscanf(sArguments, "%s%d", sName, &nState) < 2)
+    {
+        return "incorrect parameters  usage: setgobemotionalstate GobName State\n";
+    }
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "could not find gob";
+    }
+    pGob->SetEmotionalState(nState);
+    return "Success";
+}
+
 // PC 0x0060DB00
 void Gob::BeginLookAtAnimate(CAurObject* pTarget, char* sTargetPart, char* sHeadPart, float fHorizontalLimit,
                              float fVerticalLimit, float fDuration, float fMaxDelta)
@@ -372,6 +393,57 @@ void Gob::EndLookAtAnimate()
     {
         m_pLookAtAnimation->Deactivate();
     }
+}
+
+char* beginlookatanimate(char* sArguments)
+{
+    char sLookingGob[32];
+    char sLookingPart[32];
+    char sLookAtGob[32];
+    char sLookAtPart[32];
+
+    if (sscanf(sArguments, "%s %s %s %s", sLookingGob, sLookingPart, sLookAtGob, sLookAtPart) != 4)
+    {
+        return "Usage: beginlookatanimate lookinggob lookingpart lookatgob lookatpart";
+    }
+    Gob* pLooking = FindGob(sLookingGob);
+    if (pLooking == NULL)
+    {
+        return "Cannot find looking gob.";
+    }
+    Gob* pLookAt = FindGob(sLookAtGob);
+    if (pLookAt == NULL)
+    {
+        return "Cannot find lookat gob.";
+    }
+    pLooking->BeginLookAtAnimate(pLookAt, sLookAtPart, sLookingPart, 60.0f, 45.0f, 0.25f, 10.0f);
+    return "success";
+}
+
+char* endlookatanimate(char* sArguments)
+{
+    Gob* pGob = FindGob(sArguments);
+    if (pGob == NULL)
+    {
+        return "Cannot find gob.";
+    }
+    pGob->EndLookAtAnimate();
+    return "success";
+}
+
+int animnoloop(char* sArguments)
+{
+    return Gob::ANIMATION_FLAG_NO_LOOP;
+}
+
+int animqueue(char* sArguments)
+{
+    return Gob::ANIMATION_FLAG_QUEUE;
+}
+
+int animremove(char* sArguments)
+{
+    return Gob::ANIMATION_FLAG_STOP;
 }
 
 bool Gob::CheckEvent(float fTime, bool bForce)
@@ -684,6 +756,29 @@ void Gob::DoIDEvent(AuroraEvent nEvent, void* pData)
             pCallBack->m_pCallBack(this, nEvent, pCallBack->m_pData, pData);
         }
     }
+}
+
+char* dostringevent(const char* sArguments)
+{
+    char sName[256];
+    char sEvent[256];
+
+    int nArguments = sscanf(sArguments, "%s %s", sName, sEvent);
+    if (nArguments < 0)
+    {
+        return "usage: dostringevent <gobname> <event>";
+    }
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "Could not find gob.";
+    }
+    if (nArguments > 0)
+    {
+        pGob->DoStringEvent(sEvent, NULL);
+        return "Done.";
+    }
+    return "usage: dostringevent <gobname> <event>";
 }
 
 // PC 0x00603700
@@ -1684,6 +1779,34 @@ void MdlNodeAnim::ControlWeighted(Part* pPart, unsigned char* pnWeights, unsigne
     {
         m_lControllers[nController].ControlWeighted(pPart, this, pnWeights, pnParts, fBlend, nCount, nFrame, nBlendFrame, fTime);
     }
+}
+
+char* isgobanimating(char* sArguments)
+{
+    Gob* pGob = FindGob(sArguments);
+    if (pGob == NULL)
+    {
+        return "Could not find gob";
+    }
+
+    bool bAnimateRuns;
+    bool bAnimatePhysics;
+    bool bBehavior;
+    bool bAnimateHierarchy;
+    Scene* pScene = (Scene*)pGob->GetScene();
+    int nOldFrame = pGob->m_nAnimationFrame;
+    if (pScene != NULL)
+    {
+        pGob->m_nAnimationFrame = pScene->m_nFrameCount - 1;
+    }
+    bool bAnimate = pGob->NeedToAnimate(0.0f, bAnimateRuns, bAnimatePhysics, bBehavior, bAnimateHierarchy);
+    pGob->m_nAnimationFrame = nOldFrame;
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue),
+                "AtAll: %s, Hierarchy: %s, Events: %s, Behavior: %s, Collisions: %s, HasAnimruns: %s",
+                bAnimate ? "Yes" : "No", bAnimateRuns ? "Yes" : "No", bAnimatePhysics ? "Yes" : "No",
+                bBehavior ? "Yes" : "No", bAnimateHierarchy ? "Yes" : "No",
+                pGob->m_lstAnimRuns.GetSize() ? "Yes" : "No");
+    return g_sConsoleBuffer;
 }
 
 // PC 0x0060CBE0
@@ -3488,6 +3611,66 @@ void Gob::ResetPhysicalStates()
     }
 }
 
+char* resetphysicalstates(char* sArguments)
+{
+    if (sArguments == NULL)
+    {
+        return "resetphysicalstates <gobname>";
+    }
+    Gob* pGob = FindGob(sArguments);
+    if (pGob == NULL)
+    {
+        return "Could not find gob";
+    }
+    pGob->ResetPhysicalStates();
+    return "Success";
+}
+
+char* loadaddin(char* sArguments)
+{
+    char sName[64];
+    char sModel[64];
+
+    if (sscanf(sArguments, "%s %s", sName, sModel) != 2)
+    {
+        return "Incorrect number of params";
+    }
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "Couldn't find Gob";
+    }
+    pGob->LoadAddInAnimations(sModel, 0);
+    return "SUCCESS";
+}
+
+char* removeaddin(char* sArguments)
+{
+    char sName[64];
+    char sModel[64];
+
+    int nArguments = sscanf(sArguments, "%s%s", sName, sModel);
+    if (nArguments <= 0)
+    {
+        return "Incorrect number of params";
+    }
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "Couldn't find Gob";
+    }
+    pGob->PlayAnimation("NULL", 1.0f, 0, 0.0f, -1.0f, 0);
+    if (nArguments == 2)
+    {
+        pGob->RemoveAddInAnimations(sModel);
+    }
+    else
+    {
+        pGob->RemoveAddInAnimations(NULL);
+    }
+    return "Removed add-in anims";
+}
+
 // PC 0x00607D70
 int Gob::GetAddInAnimationIndex(char* sName) const
 {
@@ -3738,6 +3921,17 @@ void Gob::UpdateWind()
             m_pScene->m_pWindManager->AddPointSourceWind(m_vPosition, fRadius, fSpeed, m_fWindY);
         }
     }
+}
+
+float GetDeltaBlendAlpha(AnimRun* pRun, float fTimeStep)
+{
+    float fAlpha = 1.0f;
+
+    if (pRun->m_fTransitionTime > 0.0f && pRun->m_fFadeTime + fTimeStep < pRun->m_fTransitionTime)
+    {
+        fAlpha = fTimeStep / pRun->m_fTransitionTime;
+    }
+    return fAlpha;
 }
 
 // PC 0x00602A20
@@ -4363,6 +4557,24 @@ void Gob::SetNeedsSpecialAnimReset()
     SetObjectFlags(GOB_FLAG_SPECIAL_ANIM_RESET);
 }
 
+char* addflag(char* sArguments)
+{
+    char sName[64];
+    int nFlag;
+
+    if (sscanf(sArguments, "%s %d", sName, &nFlag) != 2)
+    {
+        return "Usage: addflag <gobname> <flag>";
+    }
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "Failure - could not find gob with that name.";
+    }
+    pGob->AddAnimationFlag(nFlag);
+    return "Success";
+}
+
 // PC 0x00607E90
 AnimRun* CurrentAnimation(Gob* pGob)
 {
@@ -4877,6 +5089,114 @@ int Gob::GetCurrentAnimationState(char** psName, float* pfTime, float* pfLength,
     return (int)pRun;
 }
 
+char* animadvance(char* sArguments)
+{
+    float fAdvance = 0.0f;
+    char sName[64];
+
+    sName[0] = 0;
+    sscanf(sArguments, "%s %f", sName, &fAdvance);
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "No Object with that name";
+    }
+    AnimRun* pRun = CurrentAnimation(pGob);
+    if (pRun == NULL)
+    {
+        return "No Current Animation";
+    }
+    pRun->m_fTime += fAdvance;
+    if (pRun->m_nFlags & Gob::ANIMATION_FLAG_NO_LOOP)
+    {
+        if (pRun->m_fTime > pRun->m_pAnimation->m_fLength)
+        {
+            pRun->m_fTime = pRun->m_pAnimation->m_fLength;
+        }
+        if (pRun->m_fTime < 0.0f)
+        {
+            pRun->m_fTime = 0.0f;
+        }
+    }
+    else
+    {
+        if (pRun->m_fTime > pRun->m_pAnimation->m_fLength)
+        {
+            pRun->m_fTime -= pRun->m_pAnimation->m_fLength;
+        }
+        if (pRun->m_fTime < 0.0f)
+        {
+            pRun->m_fTime += pRun->m_pAnimation->m_fLength;
+        }
+    }
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "%s %s %f", sName, pRun->m_pAnimation->m_sName, pRun->m_fTime);
+    return g_sConsoleBuffer;
+}
+
+char* play(char* sArguments)
+{
+    char sObject[64];
+    char sAnimation[64];
+    float fSpeed = 1.0f;
+    int nFlags = 0;
+    float fStartTime = 0.0f;
+    float fTransitionTime = -1.0f;
+
+    if (sscanf(sArguments, "%s %s %f %d %f %f %s", sObject, sAnimation, &fSpeed, &nFlags, &fStartTime, &fTransitionTime) <= 0)
+    {
+        return "usage:  play object anim [speed] [flags] [starttime] [transtime]";
+    }
+    Gob* pGob = FindGob(sObject);
+    if (pGob == NULL)
+    {
+        return "unable to find object by that name";
+    }
+    if (pGob->PlayAnimation(sAnimation, fSpeed, nFlags, fStartTime, fTransitionTime, 0) == 0)
+    {
+        return "didn't find animation by that name";
+    }
+    return "success";
+}
+
+char* getanim(char* sArguments)
+{
+    char sObject[64];
+    char sAnimation[64];
+    float fTime;
+    float fLength;
+
+    if (sscanf(sArguments, "%s %s", sObject, sAnimation) != 2)
+    {
+        return "usage:  getanim object anim";
+    }
+    Gob* pGob = FindGob(sObject);
+    if (pGob == NULL)
+    {
+        return "unable to find object by that name";
+    }
+    if (pGob->GetAnimation(sAnimation, &fTime, &fLength) == NULL)
+    {
+        return "animation not found on that gob";
+    }
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "animation found: time=%.2f, length=%.2f", fTime, fLength);
+    return g_sConsoleBuffer;
+}
+
+char* resetgob(char* sArguments)
+{
+    char sName[64];
+
+    sName[0] = 0;
+    sscanf(sArguments, "%s", sName);
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "No Object with that name";
+    }
+    pGob->Reset();
+    return "Gob has been reset";
+}
+
 // PC 0x006081F0
 bool Gob::IsPlayingAnimatedGob()
 {
@@ -4890,4 +5210,103 @@ bool Gob::IsPlayingAnimatedGob()
         }
     }
     return false;
+}
+
+char* setoverridemaxanimdistance(char* sArguments)
+{
+    float fDistance;
+
+    if (sArguments != NULL && sscanf(sArguments, "%f", &fDistance) == 1)
+    {
+        List<Part*> lstParts;
+        for (int nGob = 0; nGob < gobs.GetSize(); nGob++)
+        {
+            lstParts.m_nCount = 0;
+            if (gobs[nGob]->m_pRootPart != NULL)
+            {
+                MakeInlinePartList(gobs[nGob]->m_pRootPart, lstParts);
+                for (int nPart = 0; nPart < lstParts.GetSize(); nPart++)
+                {
+                    lstParts[nPart]->m_pNode->m_fMaxAnimDistance = fDistance;
+                }
+            }
+        }
+    }
+
+    fDistance = 0.0f;
+    for (int nGob = 0; nGob < gobs.GetSize(); nGob++)
+    {
+        if (gobs[nGob]->m_pRootPart != NULL)
+        {
+            fDistance = gobs[nGob]->m_pRootPart->m_pNode->m_fMaxAnimDistance;
+            break;
+        }
+    }
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "%f", fDistance);
+    return g_sConsoleBuffer;
+}
+
+char* setlocalmaxanimdistance(char* sArguments)
+{
+    char sGob[256];
+    char sPart[256];
+    float fDistance;
+
+    if (sArguments == NULL || strlen(sArguments) >= sizeof(sGob))
+    {
+        return "setlocalmaxanimdistance <gobname> <partname> [<maxanimdistance>]";
+    }
+    int nArguments = sscanf(sArguments, "%s %s %f", sGob, sPart, &fDistance);
+    if (nArguments < 2)
+    {
+        return "setlocalmaxanimdistance <gobname> <partname> [<maxanimdistance>]";
+    }
+    Gob* pGob = FindGob(sGob);
+    if (pGob == NULL)
+    {
+        return "could not find gob";
+    }
+    Part* pPart = pGob->GetPart(sPart);
+    if (pPart == NULL)
+    {
+        return "could not find part";
+    }
+    if (nArguments == 3)
+    {
+        pPart->m_pNode->m_fMaxAnimDistance = fDistance;
+    }
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "%f", pPart->m_pNode->m_fMaxAnimDistance);
+    return g_sConsoleBuffer;
+}
+
+char* setgobmaxanimdistance(char* sArguments)
+{
+    char sGob[256];
+    float fDistance;
+
+    if (sArguments == NULL || strlen(sArguments) >= sizeof(sGob))
+    {
+        return "setlocalmaxanimdistance <gobname> [<maxanimdistance>]";
+    }
+    if (sscanf(sArguments, "%s %f", sGob, &fDistance) < 2)
+    {
+        return "setlocalmaxanimdistance <gobname> [<maxanimdistance>]";
+    }
+    Gob* pGob = FindGob(sGob);
+    if (pGob == NULL)
+    {
+        return "could not find gob";
+    }
+    if (pGob->m_pRootPart == NULL)
+    {
+        return "no parts on this gob";
+    }
+    List<Part*> lstParts;
+    MakeInlinePartList(pGob->m_pRootPart, lstParts);
+    for (int nPart = 0; nPart < lstParts.GetSize(); nPart++)
+    {
+        lstParts[nPart]->m_pNode->m_fMaxAnimDistance = fDistance;
+    }
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "%f", lstParts[0]->m_pNode->m_fMaxAnimDistance);
+    return g_sConsoleBuffer;
 }

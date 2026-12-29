@@ -12,6 +12,7 @@ char* firstword(char* sMessage);
 int Parse(char* sText, int& nValue);
 int Parse(char* sValue, float& fValue);
 int Parse(char* sText, Vector& vValue);
+Gob* FindGob(char* sName);
 
 
 #define AUR_ATTACH_CALLBACK_DELAY 10.0f
@@ -290,6 +291,40 @@ void CAurBehaviorAttach::SetScene(int nFlags)
         Gob* pGob = (Gob*)m_pObject;
         pGob->SetScene(pParent->m_pScene, pParent->GetSceneBucket(), nFlags);
     }
+}
+
+char* nullscene(char* sArguments)
+{
+    Gob* pGob = FindGob(sArguments);
+    if (pGob == NULL)
+    {
+        return "hey, no Gob by that name";
+    }
+    pGob->SetScene(NULL, 1, 3);
+    return "OK";
+}
+
+char* setscene(char* sArguments)
+{
+    char sGob[64];
+    char sScene[64];
+
+    if (sscanf(sArguments, "%s %s", sGob, sScene) != 2)
+    {
+        return "Must specify gobname and scenename!";
+    }
+    Gob* pGob = FindGob(sGob);
+    if (pGob == NULL)
+    {
+        return "hey, no Gob by that name";
+    }
+    Scene* pScene = FindScene(sScene);
+    if (pScene == NULL)
+    {
+        return "hey, no Scene by that name";
+    }
+    pGob->SetScene(pScene, 1, 3);
+    return "OK";
 }
 
 // PC 0x005DED70
@@ -720,4 +755,33 @@ int CAurBehaviorCameraFollow::Control(float fTimeStep)
 Vector CAurBehaviorCameraFollow::GetTargetWorldPosition()
 {
     return ((Gob*)(CAurObject*)m_pTarget)->m_vPosition;
+}
+
+char* navigate(char* sArguments)
+{
+    char sGob[256];
+    char sMode[256];
+
+    int nArguments = sscanf(sArguments, "%s %s", sGob, sMode);
+    if (nArguments < 1)
+    {
+        return "hey, no Gob by that name";
+    }
+    Gob* pGob = FindGob(sGob);
+    bool bAsCamera = nArguments >= 2 && strnicmp(sMode, "ascamera", 8) == 0;
+    if (pGob == NULL)
+    {
+        return "hey, no Gob by that name";
+    }
+    Vector vForward = xaxis;
+    Vector vUp = zaxis;
+    if (bAsCamera)
+    {
+        vForward = -zaxis;
+        vUp = yaxis;
+    }
+    Scene* pScene = pGob->m_pScene;
+    pGob->SetBehavior(new CAurBehaviorNavigate(pGob, vForward, vUp), true);
+    pGob->SetScene(pScene, 1, 3);
+    return "OK";
 }
