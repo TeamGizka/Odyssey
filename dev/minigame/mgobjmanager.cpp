@@ -821,6 +821,11 @@ CMGProjectile* CMGObjManager::AddDamageOverTime(int nWeapon, Vector& vPosition, 
     return NULL;
 }
 
+BOOL CMGObjManager::AddInvisibility(int nWeapon, Vector& vPosition, int nTeam, CMGElement eElement)
+{
+    return FALSE;
+}
+
 // PC 0x0068E320
 CMGProjectile* CMGObjManager::AddFreeze(int nWeapon, Vector& vPosition, int nTeam, CMGElement eElement)
 {
@@ -881,11 +886,6 @@ int CMGObjManager::UpdateArray(CMGObject* pFirst, int nCount, float fDeltaTime)
     return nNumAlive;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1685,6 +1685,10 @@ void CMGObjManager::CollideEnemies(CMGObject* pObject, bool bAllies)
     }
 }
 
+void CMGObjManager::CollidePowerUps(CMGObject* pObject)
+{
+}
+
 // PC 0x00690880
 void CMGObjManager::CollidePlayers(CMGObject* pObject)
 {
@@ -1751,6 +1755,41 @@ bool CMGObjManager::DoDamage(CMGObject* pAttacker, CMGObject* pTarget)
     }
 
     return bDestroyed;
+}
+
+void CMGObjManager::CollideList(CMGObject* pObject, CMGObject* pFirst, int nCount)
+{
+    CMGObject* pOther = pFirst;
+
+    for (int nObject = 0; pObject->IsAlive() && nObject < nCount; nObject++)
+    {
+        if (pOther->IsAlive() && pObject->InRange(pOther) && pObject->Collides(pOther))
+        {
+            DoDamage(pObject, pOther);
+            DoDamage(pOther, pObject);
+        }
+
+        pOther = pOther->GetNext();
+    }
+}
+
+int CMGObjManager::GetCorrectedDamage(CMGElement eAttacker, int nDamage, CMGElement eTarget)
+{
+    if (eTarget != MG_ELEMENT_NONE && eAttacker != MG_ELEMENT_NONE)
+    {
+        switch (eTarget - eAttacker)
+        {
+            case 0:
+                break;
+            case 1:
+            case -2:
+                return (int)(nDamage * g_pMiniGame->m_pfElementDamageFactors[0] + 0.5f);
+            default:
+                return (int)(nDamage * g_pMiniGame->m_pfElementDamageFactors[1] + 0.5f);
+        }
+    }
+
+    return nDamage;
 }
 
 // PC 0x0068E4C0

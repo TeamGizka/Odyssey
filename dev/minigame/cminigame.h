@@ -166,7 +166,7 @@ public:
     CExoString m_sAmbientSound;             // +174820
     CSoundCue m_cAmbientSound;              // +174832
     CSoundCue m_cReserved174924;            // +174924, not named yet
-    unsigned char m_pReserved175016[8];     // +175016, not named yet
+    float m_pfElementDamageFactors[2];      // +175016, name inferred: damage to the element after and before the own
     CMiniGameStats m_cStats;                // +175024
     CResRef m_cEndMovie;                    // +175104
     BOOL m_bEndMovieStarted;                 // +175120
