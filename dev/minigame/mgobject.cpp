@@ -562,6 +562,11 @@ void CMGObject::DoneDie(CAurObject* pObject, char* sEvent, void* pData, void* pU
     }
 }
 
+void CMGObject::DoneExplode(CAurObject* pObject, char* sEvent, void* pData, void* pUserData)
+{
+    pObject->ClearObjectFlags(Gob::GOB_FLAG_TEST_VISIBILITY);
+}
+
 // PC 0x00685CF0
 bool CMGObject::IsOnScreen()
 {
