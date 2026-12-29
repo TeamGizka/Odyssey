@@ -3,13 +3,13 @@
 #include <math.h>
 #include "aurora.h"
 #include "aurmodel.h"
+#include "aurio.h"
 #include "aurtrigger.h"
 #include "aurmaterial.h"
 #include "aurlightmanager.h"
 #include "aurconsole.h"
 #include "aurparse.h"
 #include "partcollision.h"
-
 #define AURMODELPARSE_DEBUG 0
 
 #define CULL_KEY_TOLERANCE 0.0001f
@@ -1980,22 +1980,10 @@ Finished:
     return pModel;
 }
 
-// PC 0x005B9730
-ModelParsingFlags::ModelParsingFlags()
-{
-    Clear();
-}
-
 // PC 0x005BFF70
 ModelParsingFlags::ModelParsingFlags(const ModelParsingFlags& other)
 {
     Copy(other);
-}
-
-// PC 0x005B9780
-ModelParsingFlags::~ModelParsingFlags()
-{
-    Clear();
 }
 
 // PC 0x005BEDF0

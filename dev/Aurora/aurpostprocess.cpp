@@ -4,12 +4,12 @@
 #include "aurlist.h"
 #include "aurora.h"
 #include "aurmodel.h"
+#include "aurio.h"
 #include "aurmaterial.h"
 #include "aurtexman.h"
 #include "aurrenderdx.h"
 #include "aurscene.h"
 #include <list>
-
 #pragma inline_recursion(on)
 #pragma inline_depth(10)
 

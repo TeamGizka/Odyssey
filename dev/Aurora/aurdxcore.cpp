@@ -11,6 +11,7 @@
 #include "../Warriors/Lti/ImmRenderVertex.h"
 #include "Lti/SettingsSerializer.h"
 #include "aurmodel.h"
+#include "aurio.h"
 #include "aurglext.h"
 #include "aurimage.h"
 #include "aurscene.h"
@@ -284,7 +285,6 @@ List<unsigned int> D3DRender::cm_D3DAttribStack;
 List<IDirect3DBaseTexture9*> D3DRender::cm_listTextureList;
 List<TextureInfo*> D3DRender::cm_listTextureInfo;
 
-//
 //
 //
 //

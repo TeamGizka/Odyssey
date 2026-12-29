@@ -4,6 +4,7 @@
 #include "aurlist.h"
 #include "aurora.h"
 #include "aurmodel.h"
+#include "aurio.h"
 #include "aurmaterial.h"
 #include "aurtexman.h"
 #include "aurrenderdx.h"
@@ -11,7 +12,6 @@
 #include "vertconv.h"
 #pragma inline_recursion(on)
 #pragma inline_depth(3)
-
 void UpdateAnimFootprint(MdlNodeAnim* pNode, int nSign);
 Model* FindModel(char* sName);
 void InsertModel(Model* pModel);

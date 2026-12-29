@@ -1,6 +1,7 @@
 #include "aurora.h"
 #include "aurtexman.h"
 #include "aurmodel.h"
+#include "aurio.h"
 
 #include "aurscene.h"
 #include "aurparse.h"
@@ -18,7 +19,6 @@
 #include <stdlib.h>
 #include <math.h>
 #include <xmmintrin.h>
-
 bool TreeHasTransparency(Part* pPart);
 bool PartHasTransparency(Part* pPart, char* sReason, int nReasonSize);
 int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fScale);
