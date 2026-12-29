@@ -55,6 +55,25 @@ CWorldTimer::CWorldTimer()
     m_bPaused = FALSE;
 }
 
+void CWorldTimer::SetFixedSnapshotRate(BOOL bFixed, int nRate)
+{
+    m_nSnapshotTime = 0;
+    m_nPreviousSnapshotTime = 0;
+    m_bFixedSnapshotRate = bFixed;
+    m_nFixedSnapshotRate = nRate;
+}
+
+void CWorldTimer::SetMinutesPerHour(unsigned char nMinutesPerHour)
+{
+    m_nMinutesPerHour = nMinutesPerHour;
+    if (nMinutesPerHour == 0)
+    {
+        m_nMinutesPerHour = 1;
+    }
+    m_nSecondsPerDay = (MAX_HOUR * SECONDS_IN_MINUTE) * m_nMinutesPerHour;
+    m_nMillisecondsPerDay = m_nSecondsPerDay * MILLISECONDS_IN_SECOND;
+}
+
 CWorldTimer::~CWorldTimer()
 {
 }
@@ -142,6 +161,23 @@ unsigned long CWorldTimer::ConvertToTimeOfDay(unsigned long nHour, unsigned long
     return nTimeOfDay + nMillisecond;
 }
 
+void CWorldTimer::ConvertFromCalendarDay(unsigned long nCalendarDay, unsigned long* pnYear, unsigned long* pnMonth, unsigned long* pnDay)
+{
+    *pnDay = nCalendarDay % DAYS_IN_MONTH;
+    *pnMonth = nCalendarDay / DAYS_IN_MONTH % MONTHS_IN_YEAR;
+    *pnYear = nCalendarDay / DAYS_IN_MONTH / MONTHS_IN_YEAR;
+}
+
+void CWorldTimer::ConvertFromTimeOfDay(unsigned long nTimeOfDay, unsigned long* pnHour, unsigned long* pnMinute, unsigned long* pnSecond, unsigned long* pnMillisecond)
+{
+    *pnMillisecond = nTimeOfDay % MILLISECONDS_IN_SECOND;
+    nTimeOfDay /= MILLISECONDS_IN_SECOND;
+    *pnSecond = nTimeOfDay % SECONDS_IN_MINUTE;
+    nTimeOfDay /= SECONDS_IN_MINUTE;
+    *pnMinute = nTimeOfDay % m_nMinutesPerHour;
+    *pnHour = nTimeOfDay / m_nMinutesPerHour;
+}
+
 // PC 0x004A5820
 void CWorldTimer::SetWorldTime(unsigned long nCalendarDay, unsigned long nTimeOfDay, BOOL bUpdateSnapshot)
 {
@@ -152,6 +188,21 @@ void CWorldTimer::SetWorldTime(unsigned long nCalendarDay, unsigned long nTimeOf
     unsigned __int64 nMilliseconds = GetSnapshotTime() / MICROSECONDS_IN_MILLISECOND;
     m_nCalendarDayAdjustment = nCalendarDay - nMilliseconds / m_nMillisecondsPerDay;
     m_nTimeOfDayAdjustment = nTimeOfDay - nMilliseconds % m_nMillisecondsPerDay;
+}
+
+unsigned long CWorldTimer::GetTimeDifferenceFromWorldTime(unsigned long nCalendarDay, unsigned long nTimeOfDay)
+{
+    unsigned long nCurrentCalendarDay;
+    unsigned long nCurrentTimeOfDay;
+    GetWorldTime(&nCurrentCalendarDay, &nCurrentTimeOfDay);
+    unsigned long nCalendarDayRes;
+    unsigned long nTimeOfDayRes;
+    if (SubtractWorldTimes(nCurrentCalendarDay, nCurrentTimeOfDay, nCalendarDay, nTimeOfDay, &nCalendarDayRes,
+                           &nTimeOfDayRes) == WORLD_TIME_INVALID)
+    {
+        return 0;
+    }
+    return nTimeOfDayRes;
 }
 
 // PC 0x004A5B40
@@ -206,6 +257,22 @@ int CWorldTimer::SubtractWorldTimes(unsigned long nCalendarDay1, unsigned long n
         *pTimeOfDay += m_nMillisecondsPerDay;
     }
     return 0;
+}
+
+void CWorldTimer::ResetTimer(CWorldTimer* pTimer)
+{
+    m_bFixedSnapshotRate = pTimer->m_bFixedSnapshotRate;
+    m_nFixedSnapshotRate = pTimer->m_nFixedSnapshotRate;
+    m_nSnapshotTime = pTimer->m_nSnapshotTime;
+    m_nPreviousSnapshotTime = pTimer->m_nPreviousSnapshotTime;
+    m_bPaused = pTimer->m_bPaused;
+    m_nPausedCalendarDay = pTimer->m_nPausedCalendarDay;
+    m_nPausedTimeOfDay = pTimer->m_nPausedTimeOfDay;
+    m_nCalendarDayAdjustment = pTimer->m_nCalendarDayAdjustment;
+    m_nTimeOfDayAdjustment = pTimer->m_nTimeOfDayAdjustment;
+    m_nMinutesPerHour = pTimer->m_nMinutesPerHour;
+    m_nMillisecondsPerDay = pTimer->m_nMillisecondsPerDay;
+    m_nSecondsPerDay = pTimer->m_nSecondsPerDay;
 }
 
 // PC 0x004A58F0
@@ -276,6 +343,88 @@ void CWorldTimer::UnpauseWorldTimer()
         m_nLastTimer = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
         m_bPaused = FALSE;
     }
+}
+
+unsigned long CWorldTimer::GetWorldTimeCalendarDay()
+{
+    unsigned long nCalendarDay;
+    unsigned long nTimeOfDay;
+    GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    return nCalendarDay;
+}
+
+CExoString CWorldTimer::GetWorldTimeCalendarDayString()
+{
+    CExoString sDate;
+    unsigned long nYear;
+    unsigned long nMonth;
+    unsigned long nDay;
+    ConvertFromCalendarDay(GetWorldTimeCalendarDay(), &nYear, &nMonth, &nDay);
+    sDate.Format("%02d/%02d/%04d", nDay, nMonth, nYear);
+    return sDate;
+}
+
+unsigned long CWorldTimer::GetWorldTimeTimeOfDay()
+{
+    unsigned long nCalendarDay;
+    unsigned long nTimeOfDay;
+    GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    return nTimeOfDay;
+}
+
+CExoString CWorldTimer::GetWorldTimeTimeOfDayString()
+{
+    CExoString sTime;
+    unsigned long nHour;
+    unsigned long nMinute;
+    unsigned long nSecond;
+    unsigned long nMillisecond;
+    ConvertFromTimeOfDay(GetWorldTimeTimeOfDay(), &nHour, &nMinute, &nSecond, &nMillisecond);
+    sTime.Format("%02d:%02d:%02d.%03d", nHour, nMinute, nSecond, nMillisecond);
+    return sTime;
+}
+
+CExoString CWorldTimer::TranslateWorldTimeToString(unsigned long nCalendarDay, unsigned long nTimeOfDay)
+{
+    CExoString sResult;
+    unsigned long nYear;
+    unsigned long nMonth;
+    unsigned long nDay;
+    unsigned long nHour;
+    unsigned long nMinute;
+    unsigned long nSecond;
+    unsigned long nMillisecond;
+    ConvertFromCalendarDay(nCalendarDay, &nYear, &nMonth, &nDay);
+    ConvertFromTimeOfDay(nTimeOfDay, &nHour, &nMinute, &nSecond, &nMillisecond);
+    sResult.Format("Day %02d of Month %02d, %04d  [%02d:%02d]", nDay, nMonth, nYear, nHour, nMinute);
+    return sResult;
+}
+
+unsigned long CWorldTimer::GetWorldTimeYear()
+{
+    unsigned long nYear;
+    unsigned long nMonth;
+    unsigned long nDay;
+    ConvertFromCalendarDay(GetWorldTimeCalendarDay(), &nYear, &nMonth, &nDay);
+    return nYear;
+}
+
+unsigned long CWorldTimer::GetWorldTimeMonth()
+{
+    unsigned long nYear;
+    unsigned long nMonth;
+    unsigned long nDay;
+    ConvertFromCalendarDay(GetWorldTimeCalendarDay(), &nYear, &nMonth, &nDay);
+    return nMonth;
+}
+
+unsigned long CWorldTimer::GetWorldTimeDay()
+{
+    unsigned long nYear;
+    unsigned long nMonth;
+    unsigned long nDay;
+    ConvertFromCalendarDay(GetWorldTimeCalendarDay(), &nYear, &nMonth, &nDay);
+    return nDay;
 }
 
 // PC 0x004A5C30

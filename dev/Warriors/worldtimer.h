@@ -78,8 +78,8 @@ public:
     BOOL IsDawn();
     BOOL IsDusk();
     BOOL IsNight();
-    unsigned long ConvertFromCalendarDay(unsigned long nCalendarDay, unsigned long* pnYear, unsigned long* pnMonth, unsigned long* pnDay);
-    unsigned long ConvertFromTimeOfDay(unsigned long nTimeOfDay, unsigned long* pnHour, unsigned long* pnMinute, unsigned long* pnSecond, unsigned long* pnMillisecond);
+    void ConvertFromCalendarDay(unsigned long nCalendarDay, unsigned long* pnYear, unsigned long* pnMonth, unsigned long* pnDay);
+    void ConvertFromTimeOfDay(unsigned long nTimeOfDay, unsigned long* pnHour, unsigned long* pnMinute, unsigned long* pnSecond, unsigned long* pnMillisecond);
     unsigned long GetTimeDifferenceFromWorldTime(unsigned long nDay, unsigned long nTime);
     unsigned long GetWorldTimeCalendarDay();
     CExoString GetWorldTimeCalendarDayString();
