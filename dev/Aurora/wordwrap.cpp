@@ -17,10 +17,10 @@
 unsigned int (*GetWidthW)(wchar_t, int);
 unsigned int (*Reserved)();
 unsigned int g_uCP = CODEPAGE_LATIN1;
-unsigned int g_uOption;
-BOOL g_bIsNT;
-wchar_t g_szUniErrChar[2];
-char g_szMBErrChar[3];
+unsigned int g_uOption = 0;
+BOOL g_bIsNT = FALSE;
+wchar_t g_szUniErrChar[2] = { 0 };
+char g_szMBErrChar[3] = { 0 };
 
 // PC 0x00647B50
 static bool IsNonBeginningChar(wchar_t wChar)

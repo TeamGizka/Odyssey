@@ -40,6 +40,7 @@ public:
     static int m_nNumFrees;
     static int m_nNumNews;
     static int m_nNumDeletes;
+    static CRITICAL_SECTION ExoStringCriticalSection;
 
     static void InitExoString();
     static int GetNewExoStringIndex()
@@ -60,7 +61,6 @@ public:
     CExoString(float fValue, int nDecimals);
     // PC 0x005A1A50
     ~CExoString();
-
 
 
 

@@ -6,6 +6,8 @@
 #include <string.h>
 #include <stdarg.h>
 
+char* CExoStringFormatBuffer = NULL;
+int CExoStringFormatBufferSize = 0;
 int CExoString::m_nNumUsedChars = 0;
 int CExoString::m_nNumUsedExoStrings = 0;
 int CExoString::m_nNextUnusedExoStringIndex = -1;
@@ -14,6 +16,8 @@ int CExoString::m_nNumAllocs = 0;
 int CExoString::m_nNumFrees = 0;
 int CExoString::m_nNumNews = 0;
 int CExoString::m_nNumDeletes = 0;
+CRITICAL_SECTION CExoString::ExoStringCriticalSection;
+BOOL bCriticalSectionInitialized = FALSE;
 
 // The use of the string storage in one line of text
 char* CExoString::PrintInfo()
