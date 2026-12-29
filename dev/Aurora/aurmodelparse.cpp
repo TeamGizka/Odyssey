@@ -2197,7 +2197,7 @@ void classification(char* sType)
     {
         g_ModelParsingFlags.m_pModel->m_Classification.m_bSceneHitDisabled = 1;
     }
-    else if (stricmp(sType, "heatdistortion") == 0)
+    if (stricmp(sType, "heatdistortion") == 0)
     {
         g_ModelParsingFlags.m_pModel->m_Classification.m_bSceneHitExcluded = 1;
     }
