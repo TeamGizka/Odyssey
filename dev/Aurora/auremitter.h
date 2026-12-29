@@ -285,7 +285,7 @@ public:
     void AddToFreeList(MdlNode* pNode);
     void AddToFreeTokenList(unsigned long nPool);
     void ReorderChildren();
-    int IsMdlNodeTrigger();
+    bool IsMdlNodeTrigger();
 
     unsigned int m_nNodeType;
     short m_nNodeID;

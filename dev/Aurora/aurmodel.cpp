@@ -89,6 +89,19 @@ extern const int enableselectors = 1;
 #pragma inline_recursion(on)
 #pragma inline_depth(10)
 
+// Dead code: not in the PC executable
+bool CanCreatePushBuffer(MdlNodeTriMesh* pTriMesh)
+{
+    if (pTriMesh->IsMdlNodeCloth() || pTriMesh->IsMdlNodeAABB() || pTriMesh->IsMdlNodeTrigger())
+        return false;
+    return pTriMesh->m_nIndexCount >= 500;
+}
+
+// Dead code: not in the PC executable
+void RecordPushBuffer(MdlNodeTriMesh* pTriMesh)
+{
+}
+
 // PC 0x0059CE30
 MaxFace_PostProcess::MaxFace_PostProcess()
 {
@@ -223,6 +236,29 @@ void MakeInlinePartList(Part* pPart, List<Part*>& lstParts);
 void GetAllNamedTextures(Part* pPart, List<CAurTexture*>& lTextures, char* sName);
 void MakeInlineNodeList(MdlNode* pNode, List<MdlNode*>& lstNodes);
 void MaxTreeDestructor(void* pTree);
+
+char* message(char* sCommand)
+{
+    char sName[64];
+    int nLength;
+
+    sName[0] = 0;
+    nLength = 0;
+    sscanf(sCommand, "%s%n", sName, &nLength);
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "no object by that name";
+    }
+
+    char* sMessage = skipspace(sCommand + nLength);
+    if (pGob->m_pBehavior == NULL)
+    {
+        return "object doesn't even have a behavior associated with it";
+    }
+    pGob->m_pBehavior->Message(sMessage);
+    return "OK";
+}
 
 // PC 0x005B36D0
 void MaxTreeDestructor(void* pTree)
@@ -1005,6 +1041,11 @@ bool MdlNode::IsMdlNodeReference()
     return (m_nNodeType & MDLNODE_REFERENCE_ID) == MDLNODE_REFERENCE_ID;
 }
 
+bool MdlNode::IsMdlNodeTrigger()
+{
+    return (m_nNodeType & MDLNODE_TRIGGER_ID) == MDLNODE_TRIGGER_ID;
+}
+
 // PC 0x0059D2D0
 bool MdlNode::IsMdlNodeSkin()
 {
@@ -1656,41 +1697,42 @@ MdlNodeTriMesh::MdlNodeTriMesh(char* sName)
     m_nNodeType = MDLNODE_TRIMESH_ID;
     m_nPrimitiveType = 3;
     m_fAlpha = 1.0f;
-    m_nFlags = MDLNODE_TRIMESH_FLAGS_DEFAULT;
+    m_nFlags = 0;
+    SetIsMarkedRenderable(true);
 }
 
 // PC 0x0059DE60
 char MdlNodeTriMesh::HasUVAnimInfo()
 {
-    return m_bHasUVAnimInfo;
+    return (m_nFlags & MDLNODE_TRIMESH_HAS_UV_ANIM_INFO) ? true : false;
 }
 // PC 0x0059DE70
 bool MdlNodeTriMesh::IsLightMapped()
 {
-    return m_bLightMapped;
+    return (m_nFlags & MDLNODE_TRIMESH_LIGHTMAPPED) ? true : false;
 }
 // PC 0x0059DE80
 bool MdlNodeTriMesh::IsBackgroundGeometry()
 {
-    return m_bIsBackgroundGeometry;
+    return (m_nFlags & MDLNODE_TRIMESH_BACKGROUND_GEOMETRY) ? true : false;
 }
 // PC 0x0059DE90
 bool MdlNodeTriMesh::IsBeaming()
 {
-    return m_bBeaming;
+    return (m_nFlags & MDLNODE_TRIMESH_BEAMING) ? true : false;
 }
 // PC 0x0059DEA0
 bool MdlNodeTriMesh::IsMarkedRenderable()
 {
-    return m_bRender;
+    return (m_nFlags & MDLNODE_TRIMESH_MARKED_RENDERABLE) ? true : false;
 }
 // PC 0x0059DEB0
 void MdlNodeTriMesh::SetHasUVAnimInfo(bool bSet)
 {
     if (bSet)
-        m_bHasUVAnimInfo = 1;
+        m_nFlags |= MDLNODE_TRIMESH_HAS_UV_ANIM_INFO;
     else
-        m_bHasUVAnimInfo = 0;
+        m_nFlags &= ~MDLNODE_TRIMESH_HAS_UV_ANIM_INFO;
 }
 
 // The folded twin of MdlNodeTriMesh::InternalDestructor above
@@ -1710,42 +1752,42 @@ void MdlNodeWeaponTrail::InternalDestructor()
 void MdlNodeTriMesh::SetIsLightMapped(bool bSet)
 {
     if (bSet)
-        m_bLightMapped = 1;
+        m_nFlags |= MDLNODE_TRIMESH_LIGHTMAPPED;
     else
-        m_bLightMapped = 0;
+        m_nFlags &= ~MDLNODE_TRIMESH_LIGHTMAPPED;
 }
 // PC 0x0059DEF0
 void MdlNodeTriMesh::SetIsBackgroundGeometry(bool bSet)
 {
     if (bSet)
-        m_bIsBackgroundGeometry = 1;
+        m_nFlags |= MDLNODE_TRIMESH_BACKGROUND_GEOMETRY;
     else
-        m_bIsBackgroundGeometry = 0;
+        m_nFlags &= ~MDLNODE_TRIMESH_BACKGROUND_GEOMETRY;
 }
 
 // PC 0x0059DF10
 void MdlNodeTriMesh::SetIsBeaming(bool bSet)
 {
     if (bSet)
-        m_bBeaming = 1;
+        m_nFlags |= MDLNODE_TRIMESH_BEAMING;
     else
-        m_bBeaming = 0;
+        m_nFlags &= ~MDLNODE_TRIMESH_BEAMING;
 }
 
 // PC 0x0059DF30
 void MdlNodeTriMesh::SetIsMarkedRenderable(bool bSet)
 {
     if (bSet)
-        m_bRender = 1;
+        m_nFlags |= MDLNODE_TRIMESH_MARKED_RENDERABLE;
     else
-        m_bRender = 0;
+        m_nFlags &= ~MDLNODE_TRIMESH_MARKED_RENDERABLE;
 }
 
 // PC 0x005B4260
 MdlNodeAABB::MdlNodeAABB(char* sName)
     : MdlNodeTriMesh(sName)
 {
-    m_bRender = 0;
+    SetIsMarkedRenderable(false);
     m_pAABBTree = 0;
     m_nShadow = 0;
     m_nNodeType = MDLNODE_AABB_ID;
