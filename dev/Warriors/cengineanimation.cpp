@@ -737,10 +737,10 @@ void CAnimateVector::Update()
 char* AnimateVector(char* sArguments)
 {
     static bool bFogStarted = false;
-    int nType;
     Vector vNewValue(0.0f, 0.0f, 0.0f);
-    float fTime;
+    int nType;
     int nBlendType;
+    float fTime;
 
     if (!bFogStarted)
     {
@@ -766,10 +766,10 @@ char* AnimateVector(char* sArguments)
 
 char* AnimateFloat(char* sArguments)
 {
-    int nType;
     float fNewValue;
-    float fTime;
+    int nType;
     int nBlendType;
+    float fTime;
 
     int nCount = sscanf(sArguments, "%d %f %f %d", &nType, &fNewValue, &fTime, &nBlendType);
     if (nCount != 3 && nCount != 4)
