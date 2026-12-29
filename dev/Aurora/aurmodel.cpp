@@ -4830,6 +4830,10 @@ char* EditCloth(char* sArguments)
     char sValue2[64];
     char sValue3[64];
     Part* pPart = NULL;
+    float fX;
+    float fY;
+    float fZ;
+    int nAccuracy;
 
     if (sscanf(sArguments, "%s%s%s%s%s%s", sObject, sPart, sProperty, sValue1, sValue2, sValue3) < 4)
     {
@@ -4880,16 +4884,14 @@ char* EditCloth(char* sArguments)
 
     if (stricmp(sProperty, "friction") == 0)
     {
-        float fFriction;
-        if (sscanf(sValue1, "%f", &fFriction) == 0)
+        if (sscanf(sValue1, "%f", &fX) == 0)
         {
             return "Invalid parameter for property 'friction'.\n";
         }
-        pNode->m_fFriction = fFriction;
+        pNode->m_fFriction = fX;
     }
     else if (stricmp(sProperty, "accuracy") == 0)
     {
-        int nAccuracy;
         if (sscanf(sValue1, "%d", &nAccuracy) == 0)
         {
             return "Invalid parameter for property 'accuracy'.\n";
@@ -4898,9 +4900,6 @@ char* EditCloth(char* sArguments)
     }
     else if (stricmp(sProperty, "gravity") == 0)
     {
-        float fX;
-        float fY;
-        float fZ;
         if (sscanf(sValue1, "%f", &fX) == 0)
         {
             return "Invalid parameter for property 'gravity' (x).\n";
@@ -5256,8 +5255,8 @@ int Gob::Append(char* sModel, char* sPart)
 char* append(char* sArguments)
 {
     char sName[64];
-    char sPart[64];
     char sModel[64];
+    char sPart[64];
 
     sPart[0] = 0;
     sModel[0] = 0;
