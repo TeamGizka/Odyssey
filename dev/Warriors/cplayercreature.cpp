@@ -8726,7 +8726,7 @@ void CPlayerCreature::DoGUIEffect(int nAnimation)
     m_nIdleEffect = nGuiEffect;
     if (!bActive)
     {
-        CCrustEffect::Create(nGuiEffect, m_oidSelf, EFFECT_LOD_ALWAYS, -2, TRUE, FALSE, TRUE);
+        CCrustEffect::Create(nGuiEffect, m_oidSelf, EFFECT_LOD_NEVER, -2, TRUE, FALSE, TRUE);
     }
 }
 
