@@ -677,7 +677,7 @@ void CPanelCustomStats::RefreshStatText()
 }
 
 // PC 0x0054A470
-void CPanelCustomStats::AddAvailablePoints(int nPoints)
+void CPanelCustomStats::ModifyAvailable(int nPoints)
 {
     if (m_nAvailablePoints + nPoints >= 0)
     {
@@ -719,7 +719,7 @@ void CPanelCustomStats::SetCustomData(CCustomizeData* pCustomData)
     m_pbMind.SetCurValue(nMind, 0.0f);
     m_pbSpirit.SetCurValue(nSpirit, 0.0f);
     m_nAvailablePoints = ABILITY_TOTAL - nBody - nMind - nSpirit;
-    AddAvailablePoints(0);
+    ModifyAvailable(0);
     RefreshStatText();
 }
 
@@ -930,7 +930,7 @@ BOOL CPanelCustomStats::MoveStat(int nPoints)
     {
         return FALSE;
     }
-    AddAvailablePoints(-nPoints);
+    ModifyAvailable(-nPoints);
     RefreshStatText();
     return TRUE;
 }

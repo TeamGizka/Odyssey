@@ -35,15 +35,15 @@ public:
     void OnArrowClick(CGuiControl* pControl, long nParam);
     void PlaceSelectButtons();
     void RefreshStatText();
-    void AddAvailablePoints(int nPoints);
+    void ModifyAvailable(int nPoints);
     void SetCustomData(CCustomizeData* pCustomData);
     void SetDescription(unsigned int nStrRef);
     void SetupProgressBars();
     BOOL MoveStat(int nPoints);
     void PlaceModelView();
     void GrabModelView();
-    void ModifyAvailable(int);
     BOOL ProgressBarsAreModified();
+
 
     int m_nReserved212;                     // +212, not named yet
     CGuiLabel m_lblTitle;                   // +216
