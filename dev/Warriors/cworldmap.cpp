@@ -25,8 +25,8 @@ float g_fWorldMapMovePerFrame = 2.25f;
 float g_fWorldMapSpeedUpCount = 15.0f;
 float g_fWorldMapSpeedUpMax = 2.25f;
 static CGuiExtent s_cMapCoords(63, 129, 512, 256);
-static int s_nLastMapNote = -2;
-static int s_nLastArea = -2;
+//
+//
 float g_fWorldMapSpeedUpAmount;
 
 //
@@ -1132,29 +1132,31 @@ void CPanelWorldMap::OnMouseMove(CGuiControl* pControl, long nParam)
 // PC 0x0058DC20
 void CPanelWorldMap::Draw(float fElapsed)
 {
+    static int nLastAreaIndex = -2;
+    static int nLastMapIndex = -2;
     if (m_bUpdateSelection)
     {
         if (m_nViewMode == WORLDMAP_VIEW_WORLD)
         {
             m_bUpdateSelection = FALSE;
             int nArea = FindClosestArea();
-            if (s_nLastArea != nArea)
+            if (nLastAreaIndex != nArea)
             {
                 SetCurrentArea(nArea);
-                s_nLastArea = nArea;
+                nLastAreaIndex = nArea;
             }
-            s_nLastMapNote = -2;
+            nLastMapIndex = -2;
         }
         else if (m_nViewMode == WORLDMAP_VIEW_AREA)
         {
             m_bUpdateSelection = FALSE;
             int nMapNote = FindClosestMapNote();
-            if (s_nLastMapNote != nMapNote)
+            if (nLastMapIndex != nMapNote)
             {
                 SetCurrentMapNote(nMapNote);
-                s_nLastMapNote = nMapNote;
+                nLastMapIndex = nMapNote;
             }
-            s_nLastArea = -2;
+            nLastAreaIndex = -2;
         }
     }
     CGuiPanel::Draw(fElapsed);
@@ -1892,8 +1894,6 @@ void CPanelWorldMap::TravelToArea(CGuiControl* pControl, long nParam)
     pVirtualMachine->RunScript(&sScript, g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetId(), TRUE);
 }
 
-//
-//
 //
 //
 //

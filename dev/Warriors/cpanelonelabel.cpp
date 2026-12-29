@@ -10,7 +10,7 @@
 #include "cpanelonelabel.h"
 
 // The colour of the shadow under the text.
-static Vector s_vShadowColor;
+static Vector dropshadowcolor;
 
 // The room the shadow takes beside the text.
 #define ONELABEL_SHADOW_OFFSET  2
@@ -52,7 +52,7 @@ void CPanelOneLabel::SetText(const CExoString& sText, Vector vColor, BOOL bResiz
     m_lblText.m_cText.m_cParams.SetText(sText);
     m_lblText.m_cText.m_cParams.SetColor(vColor);
     m_lblShadow.m_cText.m_cParams.SetText(sText);
-    m_lblShadow.m_cText.m_cParams.SetColor(s_vShadowColor);
+    m_lblShadow.m_cText.m_cParams.SetColor(dropshadowcolor);
     m_lblShadow.m_cText.m_cParams.m_fAlpha = 0.8f;
     if (bResize)
     {

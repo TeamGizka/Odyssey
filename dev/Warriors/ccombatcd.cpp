@@ -85,7 +85,7 @@
 #define DAMAGEARMOR_COLUMN_HEALTH       2
 #define DAMAGEARMOR_NUM_TYPES           4
 
-static int s_bPlayerCollisionPending;
+int bEvadeDebug;
 static CCombat* s_pCombat;
 
 // PC 0x00445950
@@ -382,7 +382,7 @@ void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned int nTargets, C
                         m_aPlayerElements[nElement].m_nMove = nMove;
                         m_aPlayerElements[nElement].m_nStyle = nStyle;
                         m_aPlayerElements[nElement].m_nStyleLevel = nStyleLevel;
-                        s_bPlayerCollisionPending = TRUE;
+                        bEvadeDebug = TRUE;
                         bAdded = TRUE;
                         break;
                     }
@@ -450,7 +450,7 @@ void CCombatCD::StopCollisionCheck(CObjectId oidAttacker)
         {
             m_aPlayerElements[i].Init();
         }
-        s_bPlayerCollisionPending = FALSE;
+        bEvadeDebug = FALSE;
     }
     else
     {
@@ -461,7 +461,7 @@ void CCombatCD::StopCollisionCheck(CObjectId oidAttacker)
                 m_aOtherElements[i].Init();
             }
         }
-        s_bPlayerCollisionPending = FALSE;
+        bEvadeDebug = FALSE;
     }
 }
 

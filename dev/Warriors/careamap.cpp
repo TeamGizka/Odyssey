@@ -29,9 +29,9 @@
 
 #define AREAMAP_EXPLORE_RADIUS  23.0f
 
-static CGuiExtent s_cMapExtentOff(-1, -1, 1, 1);
-static CGuiExtent s_cMapExtentSmall(512, 8, 120, 120);
-static CGuiExtent s_cMapExtentLarge(432, 8, 200, 200);
+static CGuiExtent g_cOffExtent(-1, -1, 1, 1);
+static CGuiExtent g_cSmallExtent(512, 8, 120, 120);
+static CGuiExtent g_cLargeExtent(432, 8, 200, 200);
 CPanelAreaMiniMap::eMapMode CPanelAreaMiniMap::m_eMode;
 
 static int GetMapInfoINT(C2DA* pMapInfo, int nRow, int nColumn)
@@ -999,16 +999,16 @@ void CPanelAreaMiniMap::SetMapMode(eMapMode eMode)
     switch (eMode)
     {
     case MAP_MODE_OFF:
-        cTo = s_cMapExtentOff;
+        cTo = g_cOffExtent;
         fDelay = 0.0f;
         break;
     case MAP_MODE_SMALL:
-        cTo = s_cMapExtentSmall;
+        cTo = g_cSmallExtent;
         fDelay = 0.0f;
         break;
     case MAP_MODE_LARGE:
-        cFrom = s_cMapExtentSmall;
-        cTo = s_cMapExtentLarge;
+        cFrom = g_cSmallExtent;
+        cTo = g_cLargeExtent;
         fDelay = 0.25f;
         break;
     }

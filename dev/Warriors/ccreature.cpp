@@ -138,8 +138,8 @@ extern bool g_bLeavingCombat;
 #define CRUST_TRAVEL_GIVER              179
 
 void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled);
-static float s_fForwardRunDelay = 0.2f;
-static float s_fForwardRunTimer = 0.2f;
+extern float g_fCombatRunDelay;
+extern float g_fTimeInCombatDirectionForward;
 float CCREATURE_SUPERRUN_MULTIPLIER = 1.5f;
 // The style whose moves 200 to 202 keep the direction of the creature
 #define STYLE_WITHOUT_REORIENT  5
@@ -3531,7 +3531,7 @@ void CCreature::HandleLandingEvent()
 #define STRREF_OUT_OF_CHI               113474
 
 // The sound cues a creature keeps, by index in m_aSoundCues
-static char* g_aSoundCueNames[] = { "Heal" };
+char* g_pCreatureSounds[] = { "Heal" };
 
 // PC 0x004BB480
 void CCreature::HandleFootsteps(ECreatureFootstep eFootstep, CAurObject* pObject)
@@ -4406,7 +4406,7 @@ void CCreature::UpdateState()
         }
         if (!m_aSoundCues[0].m_bPlaying)
         {
-            m_cSoundSource.PlayCue(&m_aSoundCues[0], g_aSoundCueNames[0], 0xFFFFFFFF, -1.0f, FALSE);
+            m_cSoundSource.PlayCue(&m_aSoundCues[0], g_pCreatureSounds[0], 0xFFFFFFFF, -1.0f, FALSE);
         }
     }
     else if (m_nReserved1304)
@@ -11158,7 +11158,7 @@ void CCreature::ReorientToCombatTarget(CGameObject* pTarget, int bSetOrientation
         {
             return;
         }
-        s_fForwardRunTimer = s_fForwardRunDelay;
+        g_fTimeInCombatDirectionForward = g_fCombatRunDelay;
     }
     if (!pTarget)
     {

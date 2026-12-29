@@ -133,12 +133,12 @@
 int g_bArtistOverride = FALSE;
 CResRef g_cOverrideLayout;
 
-static float g_fProgressColor[3] = { 0.75f, 0.55f, 0.01f };
+static Vector vYellow(0.75f, 0.55f, 0.01f);
 #define PROGRESS_ROW_HEIGHT         22
 #define STRREF_STYLE_TRAINING_OPTION 6621
 #define STRREF_PROGRESS_KILLS       5304
 #define STRREF_PROGRESS_FAVORITE_STYLE 44905
-static float g_fTextColor[3] = { 0.91f, 0.91f, 0.91f };
+static Vector vWhite(0.91f, 0.91f, 0.91f);
 
 // The animation of the player while a line is spoken or answered
 #define ANIMATION_CONVERSATION      331
@@ -1205,8 +1205,8 @@ void CPanelCharacterLevelUp::SetupBodyDisplay()
     }
     else
     {
-        m_lblBodyDisplay.m_cText.m_cParams.SetColor(*(const Vector*)g_fTextColor);
-        m_lblHealthDisplay.m_cText.m_cParams.SetColor(*(const Vector*)g_fTextColor);
+        m_lblBodyDisplay.m_cText.m_cParams.SetColor(vWhite);
+        m_lblHealthDisplay.m_cText.m_cParams.SetColor(vWhite);
     }
     m_lblBodyDisplay.m_cText.m_cParams.SetText(CExoString(m_nBody + m_nBodyAdded));
     int nTotal = m_nHealth;
@@ -1239,8 +1239,8 @@ void CPanelCharacterLevelUp::SetupMindDisplay()
     }
     else
     {
-        m_lblMindDisplay.m_cText.m_cParams.SetColor(*(const Vector*)g_fTextColor);
-        m_lblFocusDisplay.m_cText.m_cParams.SetColor(*(const Vector*)g_fTextColor);
+        m_lblMindDisplay.m_cText.m_cParams.SetColor(vWhite);
+        m_lblFocusDisplay.m_cText.m_cParams.SetColor(vWhite);
     }
     m_lblMindDisplay.m_cText.m_cParams.SetText(CExoString(m_nMind + m_nMindAdded));
     int nTotal = m_nFocus;
@@ -1364,8 +1364,8 @@ void CPanelCharacterLevelUp::SetupSpiritDisplay()
     }
     else
     {
-        m_lblSpiritDisplay.m_cText.m_cParams.SetColor(*(const Vector*)g_fTextColor);
-        m_lblChiDisplay.m_cText.m_cParams.SetColor(*(const Vector*)g_fTextColor);
+        m_lblSpiritDisplay.m_cText.m_cParams.SetColor(vWhite);
+        m_lblChiDisplay.m_cText.m_cParams.SetColor(vWhite);
     }
     m_lblSpiritDisplay.m_cText.m_cParams.SetText(CExoString(m_nSpirit + m_nSpiritAdded));
     int nTotal = m_nChi;
@@ -2282,7 +2282,7 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
             CGuiTextParams& cText = pStyleButton->m_cText.m_cParams;
             int nStyleStrRef = pStyle->m_nNameStrRef;
             cText.SetStrRef(nStyleStrRef);
-            cText.SetColor(*(const Vector*)g_fProgressColor);
+            cText.SetColor(vYellow);
             cText.SetAlignment(CGuiTextParams::ALIGNMENT_CENTER);
             cExtent.m_nHeight = PROGRESS_ROW_HEIGHT;
             pStyleButton->SetExtent(cExtent);

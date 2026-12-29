@@ -71,7 +71,7 @@ extern BOOL g_bNoMipMaps;
 void AurDumpDelayFreedTexture(char* sName);
 
 // The order the saves are sorted in, by their time.
-static int s_bSortAscending = TRUE;
+int g_bTimeCompareAscending = TRUE;
 
 // PC 0x00555C70
 unsigned int packFileTime(FILETIME cFileTime)
@@ -1046,11 +1046,11 @@ int CompareSaves(const void* pFirst, const void* pSecond)
     unsigned int nSecond = (*(CGuiControl**)pSecond)->GetUserData();
     if (nFirst < nSecond)
     {
-        return s_bSortAscending ? -1 : 1;
+        return g_bTimeCompareAscending ? -1 : 1;
     }
     if (nFirst > nSecond)
     {
-        return s_bSortAscending ? 1 : -1;
+        return g_bTimeCompareAscending ? 1 : -1;
     }
     return 0;
 }
@@ -1099,7 +1099,7 @@ int CPanelSave::ValidateFile(const CExoString& sFileName, BOOL bWriteImage)
 // PC 0x005579A0
 void SortSaves(CExoArrayList<CGuiControl*>& lSaves, BOOL bSkipFirst, BOOL bAscending)
 {
-    s_bSortAscending = bAscending;
+    g_bTimeCompareAscending = bAscending;
     if (bSkipFirst)
     {
         qsort(lSaves.element + 1, lSaves.GetSize() - 1, sizeof(CGuiControl*), CompareSaves);

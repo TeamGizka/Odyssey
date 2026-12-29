@@ -49,8 +49,8 @@ const unsigned char CObjectStorage::RC_AREAMISMATCH = 9;
 
 const int CObjectStorageLists::USE_DEFAULT_DYNAMIC_LIST_SIZE = -1;
 const int CObjectStorageLists::MINIMUM_DYNAMIC_LIST_SIZE = 8;
+int g_bAreaOverride = FALSE;
 
-//
 //
 //
 //

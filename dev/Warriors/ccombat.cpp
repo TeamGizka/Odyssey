@@ -42,7 +42,8 @@
 
 // The choice of the next target: how many are compared, how far they may be, and the angle that counts as the same direction
 extern int WindowActive;
-
+int g_bDisplaySoundSet = FALSE;
+int g_bDisplayProbabilities = FALSE;
 #define MAX_COMBAT_TARGETS          30
 #define MIN_CLOSE_TARGETS           3
 #define TARGET_CHANGE_DELAY         30
@@ -52,7 +53,6 @@ extern int WindowActive;
 #define TARGET_ANGLE_LIMIT          (359.0f * DEG_TO_RAD)
 ///////////////////////////////////////////////////////////////////////////////
 //  CCombatTargetInfo
-//
 //  A target the player can change to and where it stands (16 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 

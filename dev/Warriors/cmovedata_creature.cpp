@@ -40,10 +40,10 @@
 float g_fCombatRunDelay = 0.2f;
 int g_nLastCombatMoveDirection = -1;
 float g_fTimeInCombatDirectionForward = 0.2f;
-float g_fLastEightWayAngle;
+float g_fLastEightWayAngle = 0.0f;
+float g_fLastRequestedAngle = 0.0f;
+float g_fTimeUntilDirectionChangeAllowed = 0.0f;
 
-//
-//
 //
 //
 //

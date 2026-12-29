@@ -45,7 +45,7 @@
 #define GRID_COST_BLOCKED               255
 
 extern unsigned __int64 g_nCurrentUpdate;
-
+int g_CrowdVisualize = FALSE;
 float CCrowdVehicle::MASS = 10.0f;
 float CCrowdVehicle::MAX_FORCE = 10.0f;
 float CCrowdVehicle::MAX_SPEED = 0.06f;

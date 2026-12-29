@@ -91,9 +91,9 @@ CInputTypeManager* CArtPlaceable::m_pInputType = NULL;
 static CExoString s_sTag;
 
 // How a placeable in use range pulses
-static float s_fGlowStep = 0.015f;
-static float s_fGlowMin = 0.2f;
-static float s_fGlowMax = 0.5f;
+float fColorInc = 0.015f;
+float fColorShiftMin = 0.2f;
+float fColorShiftMax = 0.5f;
 
 // PC 0x004A7E90
 BOOL CArtPlaceable::Load(CResGFF* pRes, CResStruct* pStruct)
@@ -1533,17 +1533,17 @@ void CArtPlaceable::Update()
     if (m_bInUseRange && m_bFlashOnSelected && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0
         && !(m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)) && !g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState)
     {
-        m_vGlowColor.m_fY = m_vGlowColor.m_fZ = m_vGlowColor.m_fX += m_nGlowDirection * s_fGlowStep;
+        m_vGlowColor.m_fY = m_vGlowColor.m_fZ = m_vGlowColor.m_fX += m_nGlowDirection * fColorInc;
         m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->SetColorShifting(m_vGlowColor, m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetModAlpha(), TRUE);
-        if (m_vGlowColor.m_fX >= s_fGlowMax)
+        if (m_vGlowColor.m_fX >= fColorShiftMax)
             m_nGlowDirection = -1;
-        else if (m_vGlowColor.m_fX <= s_fGlowMin)
+        else if (m_vGlowColor.m_fX <= fColorShiftMin)
             m_nGlowDirection = 1;
     }
     else if (m_vGlowColor.m_fX > 0.0f)
     {
         Vector& vGlowColor = m_vGlowColor;
-        vGlowColor.m_fY = vGlowColor.m_fZ = vGlowColor.m_fX -= s_fGlowStep;
+        vGlowColor.m_fY = vGlowColor.m_fZ = vGlowColor.m_fX -= fColorInc;
         if (m_vGlowColor.m_fX >= 0.0f)
         {
             m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->SetColorShifting(m_vGlowColor, m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetModAlpha(), TRUE);

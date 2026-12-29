@@ -73,17 +73,17 @@
 #define AREAEFFECT_DISABLE_EFFECT               14
 #define AREAEFFECT_STATMODIFY_EFFECT            5
 
-
 // The columns of poison.2da
 #define POISON_COLUMN_PERIOD                    2
 #define POISON_COLUMN_DAMAGE                    3
 #define POISON_COLUMN_CRUST                     7
+int g_nShowFloaties = 0;
+int g_nFirstTransform = 0;
 #define POISON_COLUMN_CRUST_LARGE               8
 #define POISON_COLUMN_SOUND                     13
 #define POISON_COLUMN_FLOATY                    15
 #define STATUS_POISON_DRUNK                     14
 #define FLOATY_TYPE_POISON                      12
-
 // The columns of floaty.2da
 #define FLOATY_COLUMN_STARTHEIGHT               4
 #define FLOATY_COLUMN_ENDHEIGHT                 5

@@ -40,8 +40,8 @@ CExoArrayList<CPanelMenu::CMenuItem> CPanelMenu::aButtonStrRefPreGame;
 int CPanelMenu::m_nLastUsedButtonIndex = 0;
 
 // The place of the title when the menu is shown and when it is hidden
-static int s_anTitleExtentShown[4] = { 54, 158, 256, 64 };
-static int s_anTitleExtentHidden[4] = { 134, 159, 372, 93 };
+static CGuiExtent s_cShowMenuTitle(54, 158, 256, 64);
+static CGuiExtent s_cHideMenuTitle(134, 159, 372, 93);
 
 //
 //
@@ -981,7 +981,7 @@ void CPanelMenu::ShowMenu(BOOL bShow, float fDelay)
         float fListAlpha = m_lbButtons.m_cBorder.m_cParams.m_fHilightAlpha;
         if (bShow)
         {
-            cTitleExtent = *(CGuiExtent*)s_anTitleExtentShown;
+            cTitleExtent = s_cShowMenuTitle;
             cTitleExtent.m_nTop = m_lbButtons.m_cExtent.m_nTop - cTitleExtent.m_nHeight;
             fListTo = 1.0f;
             SetActiveControl(&m_lbButtons, FALSE);
@@ -989,7 +989,7 @@ void CPanelMenu::ShowMenu(BOOL bShow, float fDelay)
         }
         else
         {
-            cTitleExtent = *(CGuiExtent*)s_anTitleExtentHidden;
+            cTitleExtent = s_cHideMenuTitle;
             fListTo = 0.0f;
             SetActiveControl(&m_lblTitle, FALSE);
             fListDelay = 0.0f;

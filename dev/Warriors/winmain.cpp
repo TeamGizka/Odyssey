@@ -67,10 +67,22 @@
 #define SAVE_DISK_SPACE             0x3200000
 #define SAVE_SCREEN_TIME            3000        // milliseconds
 #define SAVE_SCREEN_STEPS           17
-
-struct LtiDebugMemDelta;
+struct LtiDebugMemDeltaEntry
+{
+    unsigned int m_nSize;
+    int m_nCount;
+    int m_nDelta;
+};
+struct LtiDebugMemDelta
+{
+    int m_nEntries;
+    LtiDebugMemDeltaEntry* m_pEntries;
+    int m_nReserved8;
+    int m_nFirstAlloc;
+    int m_nLastAlloc;
+    int m_nReserved20;
+};
 struct _EXCEPTION_POINTERS;
-
 void AurRenderStrings();
 void AurStringsClearBuffer();
 void AurStringsRenderBuffer();
@@ -87,7 +99,6 @@ void LtiDebug_Init();
 void LtiDebug_Shutdown();
 int LtiDebug_ExceptionFilter(_EXCEPTION_POINTERS* pPointers);
 void CloseSettingsKey();
-
 extern float g_fFontScale;
 extern float FPS;
 extern float memoryfree;
@@ -99,8 +110,8 @@ extern int memoryused;
 extern int maxmemoryused;
 extern BOOL g_ltiQuickSave;
 extern bool g_LogRenderPaths;
-
 HWND g_hWnd = NULL;
+void* g_pAurora = NULL;
 CAurScene* g_pScene = NULL;
 HANDLE hMutex = NULL;
 HINSTANCE g_hInst = NULL;
@@ -109,15 +120,22 @@ int g_nScreenWidth = GUI_SCREEN_WIDTH;
 int g_nScreenHeight = GUI_SCREEN_HEIGHT;
 float g_ScrXScale = 1.0f;
 float g_ScrYScale = 1.0f;
+int g_nBitsPerPixel = 32;
 bool g_LogRenderPathsNextFrame = false;
 int g_bDrawThisFrame = 1;
+int g_MemWarningThreshold = 9999;
+LtiDebugMemDeltaEntry g_DbgDeltaEntries[2] = { { 704, -1, 0 }, { 192, 1, 0 } };
+LtiDebugMemDelta g_DbgDelta = { 2, g_DbgDeltaEntries, 0, 240000, 260000, 0 };
 bool g_ShuttingDown = false;
 CAppBase* g_pAppBase = NULL;
 CRules* g_pRules = NULL;
 CExoString g_strArtOverrideINI("HD0:art");
 CExoSound* g_pExoSound = NULL;
+HHOOK g_hKeyboardHook = NULL;
 int g_bBeginScene = 0;
-
+int g_nUseBigMusicPackets = FALSE;
+static SafePointer<CAurObject> character;
+static SafePointer<CAurObject> selected;
 STICKYKEYS g_StartupStickyKeys = { sizeof(STICKYKEYS), 0 };
 TOGGLEKEYS g_StartupToggleKeys = { sizeof(TOGGLEKEYS), 0 };
 FILTERKEYS g_StartupFilterKeys = { sizeof(FILTERKEYS), 0 };
@@ -167,17 +185,17 @@ void SetAurora2daData()
 // PC 0x004A3450
 int GetPerfTime()
 {
-    static bool s_bStarted = false;
-    static LARGE_INTEGER s_nStart;
+    static bool init = false;
+    static LARGE_INTEGER appStartTime;
     LARGE_INTEGER nFrequency;
     LARGE_INTEGER nNow;
-    if (!s_bStarted)
+    if (!init)
     {
-        QueryPerformanceCounter(&s_nStart);
-        s_bStarted = true;
+        QueryPerformanceCounter(&appStartTime);
+        init = true;
     }
     if (QueryPerformanceFrequency(&nFrequency) && QueryPerformanceCounter(&nNow))
-        return (int)((nNow.QuadPart - s_nStart.QuadPart) * MILLISECONDS_PER_SECOND / nFrequency.QuadPart);
+        return (int)((nNow.QuadPart - appStartTime.QuadPart) * MILLISECONDS_PER_SECOND / nFrequency.QuadPart);
     return GetTickCount();
 }
 

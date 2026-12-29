@@ -98,25 +98,18 @@
 #define TLK_STRREF_MINIGAME_NO      35201
 
 #define RESOURCE_IMAGE_FILE_LOADED  3
-
 // What the reboot into the menu tells the player
 #define TLK_STRREF_NEW_GAME_FAILED  43781
 #define TLK_STRREF_LOAD_GAME_FAILED 46952
-
 #define REBOOT_WAIT_TIME            100
 #define REBOOT_WAIT_LOOPS           100
-
 // The number of a save stands behind its prefix
 #define SAVE_NUMBER_POSITION        5
-
 #define BUILD_NUMBER                173741
-
 // Deletes an object the application owns
 #define APP_DELETE(p)               if (p) { delete p; p = NULL; }
 #define STATUS_COMBAT_INPUT         5
-
 void LtiDebug_CheckMemory();
-
 extern int WindowActive;
 extern HWND g_hWnd;
 extern CRules* g_pRules;
@@ -124,31 +117,38 @@ extern BOOL g_bBeginScene;
 extern BOOL g_bDrawThisFrame;
 extern bool g_ShuttingDown;
 extern CAurScene* g_pScene;
-
+// The page a reboot hands on to the next title
+struct LAUNCH_DATA
+{
+    unsigned char Data[3072];
+};
 CExoResMan* g_pExoResMan = NULL;
-static int s_nDemoReboot = 0;
-int E3 = BUILDTYPE_NORMAL;
+int g_nWhoLaunchedMe = 0;
 CAuroraInterface* g_pAuroraInterface = NULL;
+LAUNCH_DATA g_CDXLaunchData = { 0 };
+LAUNCH_DATA g_LaunchData = { 0 };
 CExoBase* g_pExoBase = NULL;
+int E3 = BUILDTYPE_NORMAL;
 int Kiosk = 0;
 int CoverMount = 0;
 int CAppBase::DISPLAY_FPSMEM = 1;
-char g_szRootPath[MAX_PATH];
+char g_sLaunchDir[MAX_PATH];
 int Preorder = 0;
 
 int gUsingDVD = 0;
+int gUseVince = 0;
 
-static float s_fSepiaSaturation = 0.18f;
-static Vector s_vSepiaColor(0.753f, 0.465f, 0.262f);
+extern int g_bAreaOverride;
+extern const float fSepiaDesaturation;
+extern const Vector vSepiaColor;
 const Vector focusmodesatcolor1(1.0f, 1.0f, 1.0f);
 const Vector focusmodesatcolor2(1.0f, 1.0f, 1.0f);
 const float focusmodesat1 = 0.0f;
 const float focusmodesat2 = 0.4f;
 extern const int focusmodefuzzyness = 4;
-bool g_bRebootRecovery = false;
+bool g_bLaunchedByJade = false;
 bool g_PrevJadeTimeout = false;
 static float s_fHenchmenRimTime = 0.0f;
-BOOL g_bUseStartWaypoint = FALSE;
 
 static BOOL IsPreorder(const CExoString& sFileName)
 {
@@ -257,7 +257,7 @@ void CAppBase::StartServices()
     CIniParser cAliasFile;
     CIniParser cDebugFile;
     char szFileName[MAX_PATH];
-    sprintf(szFileName, "%sdebug.ini", g_szRootPath);
+    sprintf(szFileName, "%sdebug.ini", g_sLaunchDir);
     cDebugFile.LoadFile(szFileName);
     m_pTlkTable = new CWarTlkTable(cDebugFile);
     g_pExoBase = new CExoBase(m_pTlkTable);
@@ -265,13 +265,13 @@ void CAppBase::StartServices()
 
     // The folders of the language stand beside the ones of the game
     sLanguage = "English";
-    sPath.Format("%s%s", g_szRootPath, sLanguage.CStr());
+    sPath.Format("%s%s", g_sLaunchDir, sLanguage.CStr());
     g_pExoBase->GetExoAliasList()->Add("LOCALIZEDROOT", sPath);
-    sPath.Format("%s%s\\Fonts", g_szRootPath, sLanguage.CStr());
+    sPath.Format("%s%s\\Fonts", g_sLaunchDir, sLanguage.CStr());
     g_pExoBase->GetExoAliasList()->Add("LOCALIZEDFONTS", sPath);
-    sPath.Format("%s%s\\Movies", g_szRootPath, sLanguage.CStr());
+    sPath.Format("%s%s\\Movies", g_sLaunchDir, sLanguage.CStr());
     g_pExoBase->GetExoAliasList()->Add("LOCALIZEDMOVIES", sPath);
-    sPath.Format("%s%s\\Override", g_szRootPath, sLanguage.CStr());
+    sPath.Format("%s%s\\Override", g_sLaunchDir, sLanguage.CStr());
     g_pExoBase->GetExoAliasList()->Add("LOCALIZEDOVERRIDE", sPath);
     g_pExoBase->GetExoDebug()->WriteToLogFile("Jade", 1);
 
@@ -2897,7 +2897,7 @@ void CAppBase::UpdateGlobalSaturationSetting()
     if (m_bSepiaEffect)
     {
         AurEnableSaturation();
-        AurSetSaturationParams(s_vSepiaColor, s_fSepiaSaturation);
+        AurSetSaturationParams(vSepiaColor, fSepiaDesaturation);
     }
     else if (m_oidFocusCreature != CObjectId::INVALID_ID)
     {
@@ -3379,7 +3379,7 @@ void CAppBase::CheckForRebootInfoFromXBox()
 // PC 0x00409DE0
 void CAppBase::CheckForDemoRebootInfoFromXBox()
 {
-    s_nDemoReboot = DEMO_REBOOT_NONE;
+    g_nWhoLaunchedMe = DEMO_REBOOT_NONE;
 }
 
 // PC 0x00409DF0
@@ -4238,7 +4238,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
     if (!m_pRebootInfo)
         return FALSE;
 
-    g_bRebootRecovery = true;
+    g_bLaunchedByJade = true;
     if (m_pRebootInfo->GetType() != REBOOT_TYPE_AUTO_LOAD)
     {
         PostRebootInitialize();
@@ -4473,7 +4473,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
             }
             else
             {
-                if (g_bUseStartWaypoint && sWaypoint.IsEmpty())
+                if (g_bAreaOverride && sWaypoint.IsEmpty())
                     sWaypoint = "start";
                 pCampaign->SetActiveArea(pPlayer->GetId().GetArea(), sWaypoint.LowerCase(), pStartGame->GetMovieIndex());
             }

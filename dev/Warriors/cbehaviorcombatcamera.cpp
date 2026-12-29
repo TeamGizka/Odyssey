@@ -75,7 +75,7 @@
 extern int WindowActive;
 
 // What the camera stick gave the last time
-static float s_fLastOrbitInput = 0.0f;
+//
 
 // PC 0x004124F0
 int CCameraCombat::GetType()
@@ -1802,10 +1802,11 @@ float CCameraCombat::ConstraintAngle(int bInstant)
 // PC 0x00415BF0
 int CCameraCombat::AdjustOrbitAngle(const CActionTrigger* pTrigger)
 {
+    static float fLastYaw = 0.0f;
     Quaternion qRotation;
     float fInput = pTrigger[ACTION_COMBAT_CAMERA].m_fValue;
     g_pAppBase->GetCampaign()->GetPlayerCreature();
-    float fAngle = (s_fLastOrbitInput + fInput) / 2.0f;
+    float fAngle = (fLastYaw + fInput) / 2.0f;
     fAngle *= 0.1f;
     if (fAngle < -89.5f)
     {
@@ -1839,7 +1840,7 @@ int CCameraCombat::AdjustOrbitAngle(const CActionTrigger* pTrigger)
             m_fReserved224 = max(1.0f, m_fReserved224 - 1.0f);
         }
         fAngle = fAngle * m_fReserved224 * -COMBAT_CAMERA_TIME_STEP;
-        s_fLastOrbitInput = fInput;
+        fLastYaw = fInput;
         qRotation = Quaternion(zaxis, fAngle);
         m_fReserved224 += 1.0f;
         if (m_fReserved224 > COMBAT_CAMERA_MAX_ORBIT_SPEED)
@@ -1861,7 +1862,7 @@ int CCameraCombat::AdjustOrbitAngle(const CActionTrigger* pTrigger)
         m_nReserved200 = 0;
         if (m_fReserved224 > 1.0f)
         {
-            fAngle = s_fLastOrbitInput * m_fReserved224 * -COMBAT_CAMERA_TIME_STEP;
+            fAngle = fLastYaw * m_fReserved224 * -COMBAT_CAMERA_TIME_STEP;
             qRotation = Quaternion(zaxis, fAngle);
             m_fReserved224 -= 1.0f;
             if (m_fReserved224 < 1.0f)

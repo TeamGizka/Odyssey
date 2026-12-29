@@ -31,7 +31,7 @@
 #define PCI_VENDOR_ATI              0x1002
 
 // The names of the options, in the order of the rows.
-static unsigned int s_anVideoOptions[NUM_CUSTOM_VIDEO_OPTIONS] =
+static unsigned int g_acVideoOptions[NUM_CUSTOM_VIDEO_OPTIONS] =
 {
     0x1FC9C, 0x1FAD2, 0x1FE89, 0x1FAD4, 0x1FAD6, 0x1FAD7, 0x1FAD8, 0x1FAD9, 0x1FAD5
 };
@@ -1382,7 +1382,7 @@ CPanelCustomVideo::CPanelCustomVideo(CManagerWarriors* pManager)
         }
         CGuiButton* pOption = new CGuiButton();
         pOption->Initialize(cOptionExtent, pOptionProto);
-        pOption->m_cText.m_cParams.SetStrRef(s_anVideoOptions[nOption]);
+        pOption->m_cText.m_cParams.SetStrRef(g_acVideoOptions[nOption]);
         pOption->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomVideo::OnEnter);
         pOption->AddEvent(GUIEVENT_MOUSE_WHEEL, this, (PFNGUIEVENT)&CPanelCustomVideo::OnMouseWheel);
         if (nOption == VIDEO_OPTION_BRIGHTNESS)
@@ -1485,7 +1485,7 @@ int CPanelCustomVideo::GetVideoButtonValue(CGuiButton* pButton)
     {
         for (int nOption = 0; nOption < NUM_CUSTOM_VIDEO_OPTIONS; nOption++)
         {
-            if (pButton->m_cText.m_cParams.m_nStrRef == s_anVideoOptions[nOption])
+            if (pButton->m_cText.m_cParams.m_nStrRef == g_acVideoOptions[nOption])
             {
                 return nOption;
             }
@@ -1501,7 +1501,7 @@ CGuiButton* CPanelCustomVideo::GetVideoValueButton(int nOption)
     for (int nRow = 0; nRow < pListBox->GetNumItems(); nRow++)
     {
         CGuiButton* pButton = pListBox->GetControl(nRow)->AsButton();
-        if (pButton != NULL && pButton->m_cText.m_cParams.m_nStrRef == s_anVideoOptions[nOption])
+        if (pButton != NULL && pButton->m_cText.m_cParams.m_nStrRef == g_acVideoOptions[nOption])
         {
             return m_lbValues.GetControl(nRow)->AsButton();
         }

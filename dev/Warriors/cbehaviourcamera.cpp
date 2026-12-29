@@ -50,7 +50,6 @@
 #define FIRST_PERSON_CAMERA_OFFSET      0.25f
 
 #define FLY_CAMERA_SPEED                15.0f
-
 #define KINGDOM_CAMERA_MAX_ORBIT_SPEED  15.0f
 #define KINGDOM_CAMERA_FOLLOW_DELAY     11.0f
 #define KINGDOM_CAMERA_PAUSED_TURN      0.325f          // the turn counts less while the game is paused
@@ -62,20 +61,21 @@
 #define KINGDOM_CAMERA_MIN_DISTANCE     3.0f
 #define KINGDOM_CAMERA_CLIP_DISTANCE    0.1f
 #define KINGDOM_CAMERA_MAX_CLIMB        3.0f
-
 #define CAMERA_TRANSITION_TIME          0.3f
 #define CAMERA_COMBAT_TRANSITION_TIME   1.0f
 #define CAMERA_TRANSITION_MAX_DISTANCE  4.0f            // from the player
 #define STATUS_NEAR_WALL                60
-
 #define ACTION_CAMERA_TURN              2
 #define ACTION_CAMERA_LOOK              3
-
 extern int WindowActive;
 extern unsigned char* g_KeyState;
 extern CAurScene* g_pScene;
 
-static int g_bCameraLook = FALSE;       // PC 0x0076C5B0, the look input counts this frame
+static int KingdomHandleInputWasCalled = FALSE;       // PC 0x0076C5B0, the look input counts this frame
+float CameraLookUp = 30.0f;
+float CameraLookDown = 30.0f;
+float CameraRotate = 90.0f;
+int CameraStyle = -1;
 
 // PC 0x0041E810
 int CCameraFirstPerson::GetType()
@@ -333,7 +333,7 @@ void CCameraKingdom::HandleInput(float fMoveX, float fMoveY, const CActionTrigge
     m_fLastLook = m_fLook;
     m_fTurn = fTurn;
     m_fLook = fLook;
-    g_bCameraLook = TRUE;
+    KingdomHandleInputWasCalled = TRUE;
     if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))
     {
         if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION) &&
@@ -492,7 +492,7 @@ void CCameraKingdom::PointToTarget(float fTimeStep)
                 }
             }
         }
-        else if (g_bCameraLook)
+        else if (KingdomHandleInputWasCalled)
         {
             m_nReserved164 = 0;
             m_fPitch -= fTilt;
@@ -505,7 +505,7 @@ void CCameraKingdom::PointToTarget(float fTimeStep)
         {
             m_fPitch = KINGDOM_CAMERA_MAX_PITCH;
         }
-        g_bCameraLook = FALSE;
+        KingdomHandleInputWasCalled = FALSE;
         Quaternion qCamera = YawPitchRoll(m_fYaw, m_fPitch, 0.0f);
         m_pCamera->SetOrientation(qCamera);
         m_pTarget->GetScene()->SetSceneFocus(m_pTarget->GetPosition());

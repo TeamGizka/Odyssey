@@ -18,8 +18,8 @@
 
 #define ANIM_IMAGE_TEXT_LENGTH          2048
 
-static BOOL s_bInvalidMoveReported = FALSE;
-static CAnimMoveStorage s_cInvalidMove;
+static BOOL g_bGetMoveByIndexDefaultModeInitialized = FALSE;
+static CAnimMoveStorage g_GetMoveByIndexDefaultMove;
 
 //
 //
@@ -547,11 +547,11 @@ CAnimMoveStorage* CStyleAnimStorage::GetMoveByIndex(int nIndex)
 
     if (nIndex < 0 || nIndex >= m_nNumMoves)
     {
-        if (!s_bInvalidMoveReported)
+        if (!g_bGetMoveByIndexDefaultModeInitialized)
         {
-            s_bInvalidMoveReported = TRUE;
+            g_bGetMoveByIndexDefaultModeInitialized = TRUE;
         }
-        return &s_cInvalidMove;
+        return &g_GetMoveByIndexDefaultMove;
     }
     return &m_pMoves[nIndex];
 }

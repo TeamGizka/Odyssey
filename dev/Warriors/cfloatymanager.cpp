@@ -25,8 +25,8 @@ CFloatyStorage* CFloatyManager::m_FireAndForget;
 int CFloatyManager::m_cHideAllElementsReasons;
 unsigned int CFloatyManager::m_nNextAvailableID = FLOATY_FIRST_AVAILABLE_ID;
 
-// IMAGE 0x0076CAD4
-int g_nShowFloaties;
+//
+//
 
 // PC 0x00519A20
 void CFloatyManager::PurgeAllMemory(bool bFinal)
