@@ -2441,3 +2441,59 @@ Vector CCrowdVehicle::SteerRandom(Vector vSteer)
     vRandom.m_fZ = m_vOrientation.m_fZ;
     return vRandom + vSteer;
 }
+
+char* CrowdSelect(char* sArguments)
+{
+    int nIndex = -1;
+    int nCrowd = 0;
+    if (sscanf(sArguments, "%d%d", &nCrowd, &nIndex) != 2)
+    {
+        return "Usage: CrowdSelect <crowd index> <index> ( -1 to disable printing ) ";
+    }
+    g_pAppBase->GetCampaign()->GetCrowd(nCrowd)->m_nSelectedVehicle = nIndex;
+    return "ok";
+}
+
+char* CrowdMass(char* sArguments)
+{
+    float fMass = 0.0f;
+    if (sscanf(sArguments, "%f", &fMass) != 1)
+    {
+        return "Usage: CrowdMass mass";
+    }
+    CCrowdVehicle::MASS = fMass;
+    return "ok";
+}
+
+char* CrowdMaxForce(char* sArguments)
+{
+    float fMaxForce = 0.0f;
+    if (sscanf(sArguments, "%f", &fMaxForce) != 1)
+    {
+        return "Usage: CrowdMaxForce max_force";
+    }
+    CCrowdVehicle::MAX_FORCE = fMaxForce;
+    return "ok";
+}
+
+char* CrowdMaxSpeed(char* sArguments)
+{
+    float fMaxSpeed = 0.0f;
+    if (sscanf(sArguments, "%f", &fMaxSpeed) != 1)
+    {
+        return "Usage: CrowdMass max_speed";
+    }
+    CCrowdVehicle::MAX_SPEED = fMaxSpeed;
+    return "ok";
+}
+
+char* CrowdRadius(char* sArguments)
+{
+    float fRadius = 0.0f;
+    if (sscanf(sArguments, "%f", &fRadius) != 1)
+    {
+        return "Usage: CrowdMass radius";
+    }
+    CCrowdVehicle::RADIUS = fRadius;
+    return "ok";
+}

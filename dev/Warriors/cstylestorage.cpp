@@ -20,11 +20,11 @@
 // The text that joins the moves before (token 0) and the move itself (token 1)
 #define STRREF_COMBO_AFTER              4191
 
+// The number of the shared animations among the styles
+#define STYLE_SHARED_ANIMATIONS         33
 //
 //
-//
-//
-//
+
 //
 //
 //
@@ -113,174 +113,6 @@ BOOL CStyleStorage::DumpMoveArrayImage(const char* szFile)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0046DEF0
 int CStyleStorage::LoadMoveArrayImage(unsigned char* pImage)
@@ -294,6 +126,174 @@ int CStyleStorage::LoadMoveArrayImage(unsigned char* pImage)
     }
     return TRUE;
 }
+
+BOOL GetStyleStorageFileName(int nStyle, CExoString& sFileName)
+{
+    BOOL bUseExcel = FALSE;
+    C2DA* pStyles = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEDATA);
+    pStyles->GetINTEntry(nStyle, "UseExcel", &bUseExcel);
+    if (g_pRules->Get2DArrays()->GetUseExcel() && bUseExcel)
+    {
+        pStyles->GetCExoStringEntry(nStyle, "Workbook", &sFileName);
+        return FALSE;
+    }
+    pStyles->GetCExoStringEntry(nStyle, "Move2DA", &sFileName);
+    return TRUE;
+}
+
+char* DumpStyleArrayImages(char* sArguments)
+{
+    static char sResult[256];
+    char szDirectory[256];
+    char szFile[256];
+    char szLine[256];
+    if (sscanf(sArguments, "%s\n", szDirectory) == 1)
+    {
+        CExoString sName;
+        unsigned int nNumStyles = g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->m_nNumStyleGroups;
+        sprintf(szFile, "%s\\MoveAndAnimArrayDumpSummary.txt", szDirectory);
+        FILE* pFile = fopen(szFile, "wb+");
+        EXOASSERTMSG(pFile, "DumpStyleArrayImages : fopen error\n");
+
+        //
+        // Every style: its moves, its animations and a line of the summary
+        //
+        for (unsigned int i = 0; i < nNumStyles; i++)
+        {
+            CStyleStorage* pStorage = g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetStyleStorage(i);
+            CStyleAnimStorage* pAnimStorage = pStorage->m_pAnimStorage;
+            int nStyle = pStorage->m_nStyle;
+            BOOL b2DA = GetStyleStorageFileName(nStyle, sName);
+
+            // The moves of the style
+            sprintf(szFile, "%s\\MAI_%d.pvd", szDirectory, nStyle);
+            pStorage->DumpMoveArrayImage(szFile);
+
+            // The animations of the style
+            sprintf(szFile, "%s\\AAI_%d.pvd", szDirectory, nStyle);
+            pAnimStorage->DumpAnimArrayImage(szFile);
+
+            // The table or the workbook they come from
+            if (b2DA)
+            {
+                sprintf(szLine, "%s.2da", sName.CStr());
+            }
+            else
+            {
+                sprintf(szLine, "%s.xlc", sName.CStr());
+            }
+
+            // The name of the file
+            if (fwrite(szLine, strlen(szLine), 1, pFile) != 1)
+            {
+                EXOASSERTMSG(FALSE, "DumpStyleArrayImages : fwrite error\n");
+            }
+
+            // The end of the line
+            szLine[0] = '\r';
+            szLine[1] = '\n';
+            fwrite(szLine, 2, 1, pFile);
+        }
+
+        //
+        // The animations all styles share: one image, under the number of the shared style
+        // (it is not one of the groups above)
+        //
+        CStyleAnimStorage* pSharedStorage = g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->m_pSharedAnimStorage;
+        sprintf(szFile, "%s\\AAI_%d.pvd", szDirectory, STYLE_SHARED_ANIMATIONS);
+        pSharedStorage->DumpAnimArrayImage(szFile);
+        if (fclose(pFile) != 0)
+        {
+            EXOASSERTMSG(FALSE, "DumpStyleArrayImages : fclose error\n");
+        }
+        sprintf(sResult, "Created all distinct MoveArray and AnimArray images in %s\n", szDirectory);
+    }
+    else
+    {
+        strcpy(sResult, "Invalid arguments\n");
+    }
+    return sResult;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0046DFB0
 CStyleStorage::CStyleStorage(int nStyle, BOOL bUseDefault, const CExoString& sSoundSet)

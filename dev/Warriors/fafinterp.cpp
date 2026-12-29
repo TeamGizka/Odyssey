@@ -8,9 +8,13 @@
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurscene.h"
 #include "../Aurora/aurcamera.h"
+#include "../Aurora/aurmodel.h"
 #include "../Aurora/aurrenderdx.h"
 #include "fafinterp.h"
+#include "ampeffect.h"
 #include "cappbase.h"
+#include "carea.h"
+#include "ccampaign.h"
 void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 
 // PC 0x00474390
@@ -36,6 +40,11 @@ void FadeFogColor(Vector vColor, CAurScene* pScene)
 {
     pScene->SetFogColor(vColor);
     SetClearColor(vColor.m_fX, vColor.m_fY, vColor.m_fZ, 1.0f);
+}
+
+void FadeGOBAlpha(float fAlpha, Gob* pObject)
+{
+    pObject->SetModAlpha(fAlpha);
 }
 
 // PC 0x00474420
@@ -84,6 +93,18 @@ void FadeSaturation(float fSaturation, void* pData)
     }
 }
 
+void DisableBrightening(float fValue, void* pData)
+{
+    if (fValue == 1.0f)
+    {
+        if (g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetActiveArea())
+        {
+            g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->SetBrightenEnabled(false);
+        }
+        CAmpEffect::m_pInterpOff = NULL;
+    }
+}
+
 // PC 0x00474580
 void CInterpManager::Update(float fDeltaTime)
 {
@@ -98,27 +119,6 @@ void CInterpManager::Update(float fDeltaTime)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

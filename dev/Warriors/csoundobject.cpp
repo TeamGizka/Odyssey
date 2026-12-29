@@ -8,6 +8,9 @@
 #include "cressoundobject.h"
 #include "artplaceable.h"
 #include "aimaster.h"
+#include "cappbase.h"
+#include "carea.h"
+#include "ccampaign.h"
 
 // PC 0x004F95D0
 CSoundObject::CSoundObject()
@@ -162,4 +165,25 @@ void CSoundObject::CreateStaticCResObject()
         g_pExoResMan->SetResObject(m_cResRef, RESTYPE_SND, m_pStaticCResObject);
     }
     m_pStaticCResObject->Demand();
+}
+
+char* VisibleSoundObjects(char* sArguments)
+{
+    int bEnable = atoi(sArguments);
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+    if (!pArea)
+    {
+        return "Could not get area for VisibleSoundObjects";
+    }
+    if (!bEnable)
+    {
+        return "System Disabled";
+    }
+    AurPostString("Sound Object Visualization System", 24, 3, 12.2f);
+    AurPostString("Color Code", 35, 5, 9.0f);
+    AurPostString("Yellow = Deactivated", 27, 7, 9.2f);
+    AurPostString("Red    = Active not playing", 27, 8, 9.4f);
+    AurPostString("Blue   = Active playing", 27, 9, 9.6f);
+    AurPostString("Purple = Active looping", 27, 10, 9.8f);
+    return "System Enabled";
 }

@@ -1370,6 +1370,49 @@ void CAppBase::GrassInit()
 {
 }
 
+char* SwitchArea(char* sArguments)
+{
+    char szArea[32];
+    char szWaypoint[32];
+    CExoString sArea;
+    CExoString sWaypoint;
+    CExoString sScript("j00_a_setcheat");
+    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, CObjectId::INVALID_ID, TRUE);
+    memset(szArea, 0, sizeof(szArea));
+    memset(szWaypoint, 0, sizeof(szWaypoint));
+    sscanf(sArguments, "%32s %32s", szArea, szWaypoint);
+    sArea = szArea;
+    sWaypoint = szWaypoint;
+    if (sArea.IsEmpty())
+    {
+        return "Usage: SwitchArea <AreaTag> <WaypointTag>";
+    }
+    if (sWaypoint.IsEmpty())
+    {
+        sWaypoint = "worldmap";
+    }
+    g_pAppBase->GetCampaign()->SetPendingNewArea(sArea.LowerCase(), sWaypoint.LowerCase());
+    return "ok";
+}
+
+char* SwitchToMinigame(char* sArguments)
+{
+    int nIndex = 0;
+    if (sscanf(sArguments, "%d", &nIndex) != 1)
+    {
+        return "Usage: SwitchToMinigame <Index>";
+    }
+    return "Ernesto, 9/July/2004: This command is no longer supported.";
+}
+
+char* SetDefaultGameOptions(char* sArguments)
+{
+    g_pAppBase->GetGameOptions()->SetDefaults();
+    g_pAppBase->GetGameOptions()->SaveToDisk();
+    g_pAppBase->SetEventDescriptions();
+    return "Defaults Set";
+}
+
 void CAppBase::DeactivatePlayerCombatSystems()
 {
     CCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
@@ -1482,49 +1525,6 @@ void CAppBase::DeactivateAttractMode()
     ResetIdleTime();
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -3500,6 +3500,16 @@ void CAppBase::CreateRebootInfoFromLaunchData(KINGDOM_LAUNCH_DATA& cLaunchData)
     m_pRebootInfo = pRebootInfo;
 }
 
+char* GetPlayerModelName(char* sArguments)
+{
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pPlayer)
+    {
+        return pPlayer->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetName();
+    }
+    return "";
+}
+
 void CAppBase::CreateFakeRebootInfo(int bForce)
 {
     if (bForce || m_pRebootInfo == NULL)
@@ -3588,16 +3598,6 @@ void CAppBase::HandlePlaceableInput(const CActionTrigger* pTrigger)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -5390,6 +5390,22 @@ BOOL CAppBase::TestAndSetCutscene(const CExoString& sCutscene)
     SettingsSerializer::WriteSetting("Cutscene", "Count", nCount, false);
     SettingsSerializer::WriteSetting("Cutscene", szKey, sCutscene.CStr(), false);
     return FALSE;
+}
+
+char* AlexAlias(char* sArguments)
+{
+    float fRatio;
+    if (sArguments)
+    {
+        fRatio = (float)atof(sArguments);
+    }
+    else
+    {
+        fRatio = 0.5f;
+    }
+    CAurRenderOptions::m_fAccumulationRatio = fRatio;
+    D3DRender::EnableSpeedBlur();
+    return "Blur.";
 }
 
 // PC 0x0040E6C0

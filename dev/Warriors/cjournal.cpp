@@ -105,13 +105,13 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
+
+char* LoadQuest(char* sArguments)
+{
+    CResRef cResRef(sArguments);
+    g_pAppBase->GetCampaign()->GetPlayerCreature()->GetJournal()->AddQuest(cResRef);
+    return "yay";
+}
 
 // PC 0x004599E0
 BOOL CQuest::IsActive()

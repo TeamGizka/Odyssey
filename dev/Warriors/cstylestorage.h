@@ -602,8 +602,8 @@ public:
     BOOL m_bUseDefault;                      // +28
 };
 
-void GetStyleStorageFileName(int nStyle, CExoString& sFileName);
-void DumpStyleArrayImages(char* sArguments);
+BOOL GetStyleStorageFileName(int nStyle, CExoString& sFileName);
+char* DumpStyleArrayImages(char* sArguments);
 
 // Columns of a style's move table (*mv.2da)
 #define STYLEMOVE_COLUMN_NAME_REF               1

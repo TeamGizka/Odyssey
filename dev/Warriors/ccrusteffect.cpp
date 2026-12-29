@@ -2111,3 +2111,55 @@ CCrustEffect* CCrustEffect::Create(int nEffect, CObjectId oidTarget, EffectLodab
     pEffect->Activate(bAttach);
     return pEffect;
 }
+
+char* ApplyPlayerCrustEffect(char* sArguments)
+{
+    int nEffect;
+    if (!sArguments)
+    {
+        return "Need to specify EffectID and Duration (ms)";
+    }
+    int nDuration = -1;
+    if (sscanf(sArguments, "%d %d", &nEffect, &nDuration) > 0 && CCrustEffect::Create(nEffect, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId(), EFFECT_LOD_NEVER, nDuration, TRUE, FALSE, TRUE))
+    {
+        return "Crusty Player.";
+    }
+    return "Could not Create Effect.";
+}
+
+char* CCRUSTEFFECT_Reload2DAs(char* sArguments)
+{
+    g_pRules->Get2DArrays()->GetVisualEffectTable()->Unload2DArray();
+    g_pRules->Get2DArrays()->GetVisualEffectTable()->Load2DArray();
+    g_pRules->Get2DArrays()->GetCrustEffectsTable()->Unload2DArray();
+    g_pRules->Get2DArrays()->GetCrustEffectsTable()->Load2DArray();
+    g_pRules->Get2DArrays()->GetEffectsMaterialsTable()->Unload2DArray();
+    g_pRules->Get2DArrays()->GetEffectsMaterialsTable()->Load2DArray();
+    g_pRules->Get2DArrays()->GetSkeletonTable()->Unload2DArray();
+    g_pRules->Get2DArrays()->GetSkeletonTable()->Load2DArray();
+    return "Reloaded.";
+}
+
+char* CCRUSTEFFECT_CancelEffect(char* sArguments)
+{
+    CCrustEffect::FinishAllEffects(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId());
+    return "Effects Finished.";
+}
+
+char* CCRUSTEFFECT_ViewEffect(char* sArguments)
+{
+    int nEffect;
+    int nDuration;
+    CCRUSTEFFECT_Reload2DAs(sArguments);
+    if (sscanf(sArguments, "%d %d", &nEffect, &nDuration) == 1)
+    {
+        nDuration = -1;
+    }
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    CCrustEffect::FinishAllEffects(pPlayer->GetId());
+    if (!CCrustEffect::Create(nEffect, pPlayer->GetId(), EFFECT_LOD_NEVER, nDuration, TRUE, FALSE, TRUE))
+    {
+        return "Could not Create Effect.";
+    }
+    return "Crusty Player.";
+}

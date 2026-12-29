@@ -17191,6 +17191,21 @@ int CVirtualMachineCommands::ExecuteCommandDeactivateHenchman(int nCommandId, in
     return 0;
 }
 
+void runscript(char* sArguments)
+{
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pPlayer)
+    {
+        CExoString sScript;
+        char szScript[256];
+        if (sscanf(sArguments, "%255s %d", szScript, &g_nRunScriptVar) > 0)
+        {
+            sScript = szScript;
+            g_pAppBase->GetVirtualMachine()->RunScript(&sScript, pPlayer->GetId().GetId(), TRUE);
+        }
+    }
+}
+
 int CVirtualMachineCommands::ExecuteCommandDeactivateAllHenchmen(int nCommandId, int nParameters)
 {
     g_pAppBase->GetCampaign()->GetPlayerCreature()->DeactivateAllHenchmen();
@@ -17670,21 +17685,6 @@ int CVirtualMachineCommands::ExecuteCommandLoadAMPFile(int nCommandId, int nPara
     return 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -29251,4 +29251,15 @@ int CVirtualMachineCommands::ExecuteCommandCreateJadeMasterSave(int nCommandId, 
 {
     g_pAppBase->GetCampaign()->SaveJadeMaster();
     return 0;
+}
+
+// The player creature: area 0, the first persistent object
+#define OBJECT_PLAYERCREATURE           0x28020000
+
+char* script(char* sArguments)
+{
+    CExoString sScript;
+    sScript.Format(sArguments);
+    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, OBJECT_PLAYERCREATURE, TRUE);
+    return "Ok";
 }

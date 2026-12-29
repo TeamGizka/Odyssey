@@ -163,8 +163,8 @@ public:
     BOOL m_bDeletedByLod;                    // +196
 };
 
-void CCRUSTEFFECT_Reload2DAs(char* sArguments);
-void CCRUSTEFFECT_CancelEffect(char* sArguments);
-void CCRUSTEFFECT_ViewEffect(char* sArguments);
+char* CCRUSTEFFECT_Reload2DAs(char* sArguments);
+char* CCRUSTEFFECT_CancelEffect(char* sArguments);
+char* CCRUSTEFFECT_ViewEffect(char* sArguments);
 
 #endif

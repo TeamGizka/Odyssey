@@ -89,6 +89,12 @@ unsigned int packFileTime(FILETIME cFileTime)
     return nTime;
 }
 
+BOOL RemoveGame(CExoString& sSaveName)
+{
+    sSaveName.Format("SAVE:%s", sSaveName.CStr());
+    return g_pExoResMan->NukeDirectory(sSaveName, TRUE, TRUE) != FALSE;
+}
+
 // PC 0x00559630
 CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
     : CGuiPanel((CGuiManager*)pManager)

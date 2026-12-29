@@ -1241,6 +1241,29 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
     SoundSource_SetSoundSet(sSoundSet);
 }
 
+char* SetPlayerTrail(char* sArguments)
+{
+    BOOL bEnable = atoi(sArguments) != 0;
+    if (!g_pAppBase->GetCampaign())
+    {
+        return "No Campaign!";
+    }
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (!pPlayer)
+    {
+        return "No Player!";
+    }
+    if (pPlayer->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+    {
+        pPlayer->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetMotionTrail(bEnable);
+    }
+    if (pPlayer->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+    {
+        pPlayer->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetMotionTrail(bEnable);
+    }
+    return "Success!";
+}
+
 // PC 0x004EA470
 void CPlayerCreature::Deactivate(int bKeepActive)
 {
@@ -1423,29 +1446,6 @@ void CPlayerCreature::OnExploreButtonAction()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -8874,6 +8874,14 @@ void CPlayerCreature::SetTargetLock(int bLock)
     }
 }
 
+char* PlayerLocation(char* sArguments)
+{
+    static char sResult[256];
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    sprintf(sResult, "P: %f %f %f  O: %f %f %f ", pPlayer->m_cPositional.m_vPosition.m_fX, pPlayer->m_cPositional.m_vPosition.m_fY, pPlayer->m_cPositional.m_vPosition.m_fZ, pPlayer->m_cPositional.m_vOrientation.m_fX, pPlayer->m_cPositional.m_vOrientation.m_fY, pPlayer->m_cPositional.m_vOrientation.m_fZ);
+    return sResult;
+}
+
 // PC 0x004ED1E0
 CCamTransitionManager::CCamTransitionManager(CPlayerCreature* pPlayer)
 {
@@ -8908,14 +8916,6 @@ CCamTransitionManager::CCamTransitionManager(CPlayerCreature* pPlayer)
 // Deletes a camera of the transition manager, which has to be its owner
 #define DELETE_CAMERA(p) if (p) { EXOASSERT(p->m_pTransitionManager == this); if (p) { delete p; p = NULL; } }
 
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
