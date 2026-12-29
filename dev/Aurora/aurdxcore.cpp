@@ -5664,8 +5664,8 @@ void D3DRender::DrawTriangles(unsigned int nFaces, List<MaxFace>& lFaces, unsign
     static int nPoolVertices = lFaces.m_nCount * 3;
     if (lFaces.m_nCount * 3 > nPoolVertices)
     {
-        ResizePool(nPool, lFaces.m_nCount * 3 * sizeof(RenderVertexVC));
-        nPoolVertices = lFaces.m_nCount * 3;
+        if (ResizePool(nPool, lFaces.m_nCount * 3 * sizeof(RenderVertexVC)))
+            nPoolVertices = lFaces.m_nCount * 3;
     }
     RenderVertexVC* pTriangles = (RenderVertexVC*)manRef->LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
     unsigned long* pColors = (unsigned long*)manRef->LockPool(nColorPool, 0, 0, D3DLOCK_READONLY);
