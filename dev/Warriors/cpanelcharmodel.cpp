@@ -20,22 +20,18 @@
 #include "cpanelcharselect.h"
 #include "cpanelmodelview.h"
 #include "cpanelcharmodel.h"
+#include "../Aurora/aurcamera.h"
+#include "beziertrack.h"
+#include "ccamerakingdom.h"
+#include "croom.h"
 
+#define APPEARANCE_COLUMN_MODEL         1
+#define APPEARANCE_COLUMN_SHADOW_MODEL  25
 #define STRREF_AVAILABLE_POINTS     2343
 #define STRREF_SET_ABILITIES        43908
 #define STRREF_SET_STYLE            43911
 #define STRREF_SPEND_POINTS         66885
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -389,6 +385,10 @@ CPanelCharacterModelSelect::~CPanelCharacterModelSelect()
     }
 }
 
+void CPanelCharacterModelSelect::UnloadRIMs()
+{
+}
+
 // PC 0x00538060
 void CPanelCharacterModelSelect::LoadRIMs()
 {
@@ -647,6 +647,13 @@ void CPanelCharacterModelSelect::SetStyle(int nChange, BOOL bForce)
             SwapRIMs();
         }
     }
+}
+
+void CPanelCharacterModelSelect::LoadRoom()
+{
+    LoadRIMs();
+    CExoString sLayout("AUI0");
+    m_cRoomView.GetScene()->LoadLayout(sLayout);
 }
 
 // PC 0x0053A2B0
@@ -1075,13 +1082,6 @@ void CPanelCharacterModelSelect::SetStat(unsigned int nStat, int nChange)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00538480
 void CPanelCharacterModelSelect::RepositionModel()
@@ -1131,6 +1131,74 @@ void CPanelCharacterModelSelect::OnLeft(CGuiControl* pControl, long nParam)
                 break;
         }
     }
+}
+
+void CPanelCharacterModelSelect::EndAnimationCallBack(CAurObject* pObject, char* sEvent, void* pData, void* pReserved)
+{
+    if (strcmp(sEvent, "doneexit") == 0)
+    {
+        ((CPanelCharacterModelSelect*)pData)->SwapRIMs();
+    }
+    else if (strncmp(sEvent, "done", 4) == 0)
+    {
+        ((CPanelCharacterModelSelect*)pData)->RepositionModel();
+    }
+}
+
+void CPanelCharacterModelSelect::SetCurrentModel(int nCurrentModel)
+{
+    CExoString sModel;
+    CExoString sShadowModel;
+    C2DA* pAppearance = g_pRules->Get2DArrays()->GetAppearanceTable();
+    pAppearance->GetCExoStringEntry(nCurrentModel, APPEARANCE_COLUMN_MODEL, &sModel);
+    pAppearance->GetCExoStringEntry(nCurrentModel, APPEARANCE_COLUMN_SHADOW_MODEL, &sShadowModel);
+    if (m_pModel != NULL && m_pCallBack != NULL)
+    {
+        m_pModel->DeregisterStringCallback(m_pCallBack);
+    }
+    CGuiScene* pScene = m_cRoomView.GetScene();
+    pScene->RemoveModel(0, TRUE);
+    m_pModel = pScene->AddModel(sModel, 0);
+    m_pModel->GraftShadowModel(sShadowModel.CStr());
+    m_pModel->PlayAnimation("pause", 1.0f, 97, 0.0f, 0.01f, NULL);
+    CRoom* pRoom = pScene->GetRooms();
+    EXOASSERT(pRoom);
+    m_pModel->SetPositionFar(pScene->GetModelAttachPoint(pRoom));
+    m_pModel->SetOrientationFar(pScene->GetModelOrientation(pRoom));
+    CRoom* pCameraRoom = m_cRoomView.GetScene()->ActivateCameraParms();
+    m_nReserved23552 = (int)pCameraRoom;
+    CAurCamera* pCamera = pScene->m_pCamera;
+    Vector vCamera(0.0f, 0.0f, 0.0f);
+    if (pCameraRoom != NULL && pCameraRoom->m_pCameraParameters != NULL)
+    {
+        pCameraRoom->m_pCameraParameters->m_pBezierTrack->BezierGetPointOnCurve(0, 1.0f, &vCamera);
+    }
+    else
+    {
+        vCamera = pCamera->GetPosition();
+    }
+    m_cRoomView.GetScene()->PointCameraAtObject(m_pModel, 0.75f, &vCamera);
+    m_pCallBack = m_pModel->RegisterStringCallBack(EndAnimationCallBack, "*", this, 10.0f, true);
+}
+
+void CPanelCharacterModelSelect::OnRStickSideMove(CGuiControl* pControl, long nParam)
+{
+    if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
+    {
+        if (nParam == 1)
+        {
+            m_pManager->AsWarriorsManager()->GetModelView()->SetAnimation((CPanelModelView::eCustomModelAnimation)5);
+        }
+        else if (nParam == -1)
+        {
+            m_pManager->AsWarriorsManager()->GetModelView()->SetAnimation((CPanelModelView::eCustomModelAnimation)4);
+        }
+    }
+}
+
+void CPanelCharacterModelSelect::SetCurrentName(CExoString& sCurrentName)
+{
+    m_lblCurrentName.m_cText.m_cParams.SetText(sCurrentName);
 }
 
 // PC 0x0053A700
@@ -1205,5 +1273,37 @@ void CPanelCharacterModelSelect::PlaceModelView()
     if (pView->GetCurrentParent() == this)
     {
         pView->SetExtent(CGuiExtent(0, m_cExtent.m_nTop, m_cExtent.m_nLeft, m_cExtent.m_nHeight));
+    }
+}
+
+void CPanelCharacterModelSelect::ShutdownAnimation()
+{
+    m_nPreviousStyle = m_nCurrentStyle;
+    m_nCurrentStyle = -1;
+    SwapRIMs();
+}
+
+void CPanelCharacterModelSelect::StartupAnimation()
+{
+    m_nPreviousStyle = -1;
+    m_nCurrentStyle = 0;
+    SwapRIMs();
+}
+
+void CPanelCharacterModelSelect::OnLeftTrigger(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1)
+    {
+        switch (m_nStep)
+        {
+            case CUSTOM_STEP_STATS:
+                g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
+                SetStat(m_nCurrentStat, -1);
+                break;
+            case CUSTOM_STEP_STYLE:
+                g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
+                SetStyle(-1, FALSE);
+                break;
+        }
     }
 }
