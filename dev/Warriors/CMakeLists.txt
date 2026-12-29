@@ -242,3 +242,6 @@ jade_library(warriors "../commoninclude" "/G7"
   Lti/rendersettings.cpp
   Lti/RenderSystem.cpp
   Lti/settingsserializer.cpp)
+
+# Generated units between the objects of the project (scripts/keeperfill).
+jade_keeper_fill(warriors)

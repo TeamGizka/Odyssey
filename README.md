@@ -19,6 +19,7 @@ dev/              the game
   CommonInclude/    headers the projects share
 3rdparty/         where the DirectX, DbgHelp, Bink and Vorbis SDKs go (not distributed, see below)
 cmake/            toolchain file, platform settings and build helpers
+scripts/          extract_res.py: copies the icon and cursors out of your JadeEmpire.exe; keeperfill/: generated filler units
 ```
 
 The folders and file names are those the executable records for its sources (`..\commoninclude`,
@@ -34,7 +35,8 @@ The folders and file names are those the executable records for its sources (`..
   `3rdparty/` as listed in each `MANIFEST.txt` (see `3rdparty/README.md`). To use an SDK from another place, set
   `DXSDK_DIR` to the DirectX SDK directory (the one that holds `Include` and `Lib`), `BINKSDK_DIR` to the directory
   of `binkw32.lib` or `VORBIS_DIR` to that of `vorbisfile.lib`.
-- Python 3 and your own copy of `JadeEmpire.exe` (file version 1.0.0.0), for its icon and cursors, extracted once:
+- Python 3 (used by small build steps) and your own copy of `JadeEmpire.exe` (file version 1.0.0.0), for its icon and
+  cursors, extracted once:
 
   ```
   python scripts/extract_res.py "C:\path\to\JadeEmpire.exe"
@@ -56,6 +58,14 @@ extracted resources or one of the two import libraries the build ends with the l
 
 Each source is compiled in its own directory as `.\file.cpp`, the way the original project build named it, with
 `/O2 /GS /EHsc /ML`; projects built for the Pentium 4 add `/G7`.
+
+The linker folds identical functions into one copy and keeps one of them. Which copy it keeps depends on every function
+in the link, including unreferenced ones that it discards afterwards; those of the original build are not known.
+`scripts/keeperfill/generate.py` therefore writes filler units into the build tree when CMake configures: functions that
+nothing references and that leave no byte in the executable, listed by size in `scripts/keeperfill/levers.json` (debt
+`keeper-election-dead-filler`). They are not game code. The list is solved for one state of the tree: any function
+added, removed or resized needs a new solve. While `levers.json` lists no units nothing is generated;
+`-DJADE_KEEPER_FILL=OFF` leaves them out.
 
 ## Source comments
 
