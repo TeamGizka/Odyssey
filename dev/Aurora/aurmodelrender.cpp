@@ -2239,6 +2239,10 @@ char* aabbcolor(char* sParameters)
     return aabbcolornames[aabbcolormode];
 }
 
+void PartAABB::Draw(bool bRenderChildren)
+{
+}
+
 // PC 0x005FCEF0
 void PartWeaponTrail::Draw(bool bRenderChildren)
 {
@@ -2540,6 +2544,10 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
         D3DRender::SetDepthMask(1);
         D3DRender::SetStencilMask(255);
     }
+}
+
+void PartCloth::Draw(bool bRenderChildren)
+{
 }
 
 // PC 0x005FC260

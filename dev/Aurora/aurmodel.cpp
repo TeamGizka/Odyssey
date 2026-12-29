@@ -7241,6 +7241,10 @@ PartAABB* GetFirstAABB(CAurObject* pObject)
     return GetFirstAABBRecursive(pGob->m_pRootPart);
 }
 
+PartAABB::PartAABB(MdlNode* pNode) : PartTriMesh(pNode)
+{
+}
+
 void PartAABB::BeginVertexAccess()
 {
 }

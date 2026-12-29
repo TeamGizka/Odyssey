@@ -1096,12 +1096,12 @@ public:
 class PartAABB : public PartTriMesh
 {
 public:
-    PartAABB(MdlNode* pNode) : PartTriMesh(pNode) {}
+    PartAABB(MdlNode* pNode);
     virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pHitInfo, float fRadius);
     virtual PartAABB* AsPartAABB() { return this; }
     Vector* GetVertex(int nIndex);
     virtual bool IsRenderable();
-    virtual void Draw(bool bRenderChildren) {}
+    virtual void Draw(bool bRenderChildren);
     virtual void GetTrianglesInCapsule(const Vector& vStart, const Vector& vEnd, float fRadius, List<int>& lstTriangles);
     void BeginVertexAccess();
     void EndVertexAccess();
@@ -1115,7 +1115,7 @@ public:
     virtual ~PartCloth();
     virtual void GetWorld(Vector& vPosition, Quaternion& qOrientation);
     virtual PartCloth* AsPartCloth() { return this; }
-    virtual void Draw(bool bRenderChildren) {}
+    virtual void Draw(bool bRenderChildren);
     virtual void PostProcess(Part* pPart);
     virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius, AuroraBoundsType nType);
     virtual int GetBoundsReferenceFrame() { return 1; }

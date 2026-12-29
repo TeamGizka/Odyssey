@@ -7,7 +7,6 @@
 //  The interface manager, the panels it keeps and the mouse.
 ///////////////////////////////////////////////////////////////////////////////
 
-#include "cpreventgamefromdrawing.h"
 #include "cguicontrol.h"
 #include "resgff.h"
 #include "cinputtypemanager.h"
@@ -18,6 +17,7 @@ class CGuiLayoutLoader;
 class CInputTypeManager;
 class CActionTrigger;
 class CManagerWarriors;
+class CPreventGameFromDrawing;
 
 // The size of the screen the layouts are made for.
 #define GUI_SCREEN_WIDTH            640
