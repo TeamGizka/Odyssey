@@ -5,6 +5,9 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "exobase.h"
+#include "../Math3D/math3d.h"
+#include "../Aurora/aurora.h"
+#include "../Aurora/aurrenderdx.h"
 #include "cpaneltextandimages.h"
 #include "cguimanager.h"
 
@@ -20,6 +23,17 @@ CPanelTextAndImages::CPanelTextAndImages(CManagerWarriors* pManager)
     StopLoadFromLayout();
     m_lblImage1.SetEnabledFlag(FALSE);
     m_lblImage2.SetEnabledFlag(FALSE);
+}
+
+void CPanelTextAndImages::SetImage1(CResRef cImage, BOOL bResize)
+{
+    m_lblImage1.SetEnabledFlag(TRUE);
+    m_lblImage1.m_cBorder.m_cParams.SetFillImage(cImage, FALSE);
+    m_bTextSet = TRUE;
+    if (bResize)
+    {
+        MakeHeightOptimal();
+    }
 }
 
 // PC 0x0058AF10
@@ -65,6 +79,17 @@ void CPanelTextAndImages::MakeHeightOptimal()
     m_lblText.SetExtent(cTextExtent);
 }
 
+void CPanelTextAndImages::SetImage2(CResRef cImage, BOOL bResize)
+{
+    m_lblImage2.SetEnabledFlag(TRUE);
+    m_lblImage2.m_cBorder.m_cParams.SetFillImage(cImage, FALSE);
+    m_bTextSet = TRUE;
+    if (bResize)
+    {
+        MakeHeightOptimal();
+    }
+}
+
 // PC 0x0058B120
 void CPanelTextAndImages::SetText(CExoString sText, BOOL bResize)
 {
@@ -74,6 +99,49 @@ void CPanelTextAndImages::SetText(CExoString sText, BOOL bResize)
     {
         MakeHeightOptimal();
     }
+}
+
+void CPanelTextAndImages::SetText(unsigned long nStrRef)
+{
+    m_lblText.m_cText.m_cParams.SetStrRef(nStrRef);
+    m_bTextSet = TRUE;
+}
+
+void CPanelTextAndImages::OnA(CGuiControl* pControl, long nParam)
+{
+    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_TEXT_AND_IMAGES);
+}
+
+void CPanelTextAndImages::Reorganize()
+{
+    CGuiExtent cExtent = m_cExtent;
+    CGuiExtent cTextExtent = m_lblText.m_cExtent;
+    CGuiExtent cPromptExtent = m_lblReserved1700.m_cExtent;
+    int nRight = cExtent.m_nWidth - cTextExtent.m_nLeft - cTextExtent.m_nWidth;
+    int nBottom = cExtent.m_nHeight - cTextExtent.m_nTop - cTextExtent.m_nHeight;
+    int nPrompt = cPromptExtent.m_nTop - cTextExtent.m_nTop - cTextExtent.m_nHeight;
+
+    int nLines = 1;
+    int nWidth = m_lblText.m_cText.GetIdealWidth(nLines);
+    while (nWidth > 2 * g_nScreenWidth / 3)
+    {
+        nLines++;
+        nWidth = m_lblText.m_cText.GetIdealWidth(nLines);
+    }
+    cTextExtent.m_nWidth = nWidth;
+    m_lblText.SetExtent(cTextExtent);
+    cTextExtent.m_nHeight = m_lblText.m_cText.GetIdealHeight(-1);
+    cTextExtent.m_nWidth = nWidth;
+
+    cExtent.m_nHeight = cTextExtent.m_nTop + cTextExtent.m_nHeight + nBottom;
+    cExtent.m_nWidth = cTextExtent.m_nLeft + cTextExtent.m_nWidth + nRight;
+    cPromptExtent.m_nTop = cTextExtent.m_nTop + cTextExtent.m_nHeight + nPrompt;
+    cPromptExtent.m_nLeft = (cExtent.m_nWidth >> 1) - (cPromptExtent.m_nWidth >> 1);
+    cExtent.m_nTop = GUI_SCREEN_HEIGHT / 2 - (cExtent.m_nHeight >> 1);
+    cExtent.m_nLeft = GUI_SCREEN_WIDTH / 2 - (cExtent.m_nWidth >> 1);
+    SetExtent(cExtent);
+    m_lblText.SetExtent(cTextExtent);
+    m_lblReserved1700.SetExtent(cPromptExtent);
 }
 
 // PC 0x0058AEB0
