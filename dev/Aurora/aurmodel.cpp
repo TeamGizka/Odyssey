@@ -5987,7 +5987,8 @@ char* spawnatcamera(char* sArguments)
     }
 
     Camera* pCamera = (Camera*)FindGob("camera");
-    pObject->SetPositionFar(pCamera->GetPosition() - pCamera->GetOrientation().zdir() * 2.0f);
+    Vector vPosition = pCamera->GetPosition() - pCamera->GetOrientation().zdir() * 2.0f;
+    pObject->SetPositionFar(vPosition);
     if (bFailed)
     {
         return "Object created and positioned, but could not be attached to the scene.";
