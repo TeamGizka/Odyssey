@@ -42,7 +42,7 @@ extern int g_ltiShowHud;
 //
 //
 //
-
+//
 //
 //
 //
@@ -794,6 +794,15 @@ void CGuiPanel::GrabInput()
     }
 }
 
+void CGuiPanel::ReleaseInput()
+{
+    if (m_pInputTypeManager != NULL)
+    {
+        delete m_pInputTypeManager;
+        m_pInputTypeManager = NULL;
+    }
+}
+
 // PC 0x0051CAD0
 void CGuiPanel::ConnectControlMoves()
 {
@@ -906,15 +915,6 @@ void CGuiPanel::RemoveControl(CGuiControl* pControl)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0051D4C0
 void CGuiPanel::BringControlToFront(CGuiControl* pControl)
@@ -973,11 +973,7 @@ void CGuiPanel::SetVisible(BOOL bVisible)
     }
     else if (!m_bWantsInput)
     {
-        if (m_pInputTypeManager != NULL)
-        {
-            delete m_pInputTypeManager;
-            m_pInputTypeManager = NULL;
-        }
+        ReleaseInput();
     }
 }
 
@@ -1230,6 +1226,10 @@ BOOL CGuiManager::HitCheckMouse(int nX, int nY, CGuiPanel** ppPanel)
     return pPanel != NULL;
 }
 
+//
+//
+//
+//
 //
 //
 //

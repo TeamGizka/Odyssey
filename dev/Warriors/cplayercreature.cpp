@@ -504,6 +504,21 @@ bool g_EndingCombat = false;
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x004F0390
 CPlayerCreature::CPlayerCreature() : m_nTargetFloaty((unsigned int)-1), m_nRepeatedMoves(0), m_nLastInput(0)
@@ -511,7 +526,7 @@ CPlayerCreature::CPlayerCreature() : m_nTargetFloaty((unsigned int)-1), m_nRepea
     SetParents();
     m_pReserved2028 = NULL;
     m_pJournal = NULL;
-    m_nReserved2416 = 0;
+    m_nExploreCombatState = 0;
     m_sMiniGameAreaTag = "";
     m_sMiniGameWaypoint = "";
     m_oidSelectedObject = CObjectId::INVALID_OID;
@@ -602,7 +617,7 @@ void CPlayerCreature::Clean()
     m_pReserved2028 = NULL;
     delete m_pJournal;
     m_pJournal = NULL;
-    m_nReserved2416 = 0;
+    m_nExploreCombatState = 0;
     m_nTargetFloaty = (unsigned int)-1;
     m_nReserved4480 = 0;
     m_nReserved4832 = 0;
@@ -1093,11 +1108,7 @@ void CPlayerCreature::Transform(int nAppearance, int bInstant)
         }
         if (g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
         {
-            if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
-            {
-                m_nReserved4480 = TRUE;
-                m_pCamTransitionManager->InitiateTransition(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
-            }
+            SetCameraBehavior(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
         }
         else if (g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_COMBAT_CAMERA)
         {
@@ -1106,17 +1117,6 @@ void CPlayerCreature::Transform(int nAppearance, int bInstant)
         CObjectId oidTarget = m_cTargetingSystem.GetMainCombatTarget();
         m_pCamTransitionManager->m_pCombatCamera->SetTargets(m_oidSelf, oidTarget, TRUE);
     }
-}
-
-// PC 0x004F1B40
-int CPlayerCreature::SetCameraBehavior(int nType, CCameraParameters* pParameters)
-{
-    if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 || nType == BEHAVIOUR_TYPE_CUTSCENE_CAMERA || nType == BEHAVIOUR_TYPE_DIALOG_CAMERA)
-    {
-        m_nReserved4480 = TRUE;
-        m_pCamTransitionManager->InitiateTransition(nType, pParameters);
-    }
-    return 0;
 }
 
 // PC 0x004F20D0
@@ -1964,8 +1964,6 @@ void CPlayerCreature::Update()
 extern float g_fTimeInCombatDirectionForward;
 extern int g_nLastCombatMoveDirection;
 
-
-
 // the update counter of the main loop (WinMain.cpp)
 extern unsigned __int64 g_nCurrentUpdate;
 
@@ -2051,6 +2049,8 @@ void CPlayerCreature::UpdateHenchman()
     m_nLastHenchmanUpdate = g_nCurrentUpdate;
 }
 
+//
+//
 //
 //
 //
@@ -2444,11 +2444,7 @@ void CPlayerCreature::SetCombatState(int nCombatState)
         CleanHenchmenCombatMode(m_nCurrentHenchman, FALSE);
         g_pAppBase->GetCampaign()->GetActiveArea()->StartAllRoomAnimations();
         m_nReserved4832 = 0;
-        CCamTransitionManager* pManager = m_pCamTransitionManager;
-        if (pManager->GetCombatCamera())
-        {
-            pManager->GetCombatCamera()->Shake(0, 0, 0);
-        }
+        m_pCamTransitionManager->CleanCombatCameraShake();
         m_pCamTransitionManager->m_nReserved92 = 0;
         DeactivateProjectiles();
         if (m_pCamTransitionManager->m_bInvulnerable)
@@ -2456,6 +2452,14 @@ void CPlayerCreature::SetCombatState(int nCombatState)
             m_pCamTransitionManager->CleanTransitionInput();
             m_pCamTransitionManager->m_bInvulnerable = FALSE;
         }
+    }
+}
+
+void CCamTransitionManager::CleanCombatCameraShake()
+{
+    if (GetCombatCamera())
+    {
+        GetCombatCamera()->Shake(0, 0, 0);
     }
 }
 
@@ -2473,6 +2477,26 @@ void CPlayerCreature::DeactivateProjectiles()
             ((CProjectile*)pObject)->EndCurrentBehavior();
             pObject->Deactivate(FALSE);
         }
+    }
+}
+
+void CPlayerCreature::SetExploreCombatState(int nCombatState)
+{
+    static CInputTypeManager* pInput = NULL;
+    m_nExploreCombatState = nCombatState;
+    if (nCombatState == TRUE)
+    {
+        g_pAppBase->ActivateCombatGUI();
+        if (pInput == NULL)
+        {
+            pInput = new CInputTypeManager((eInputType)2);
+        }
+    }
+    else
+    {
+        g_pAppBase->DeactivateCombatGUI();
+        delete pInput;
+        pInput = NULL;
     }
 }
 
@@ -2509,11 +2533,7 @@ void CPlayerCreature::MovePlayer(float fMoveX, float fMoveY, CActionTrigger cons
                     }
                     if (!m_pCamTransitionManager->m_bLockCamera && bAllowed && !g_pAppBase->GetPauseRequested())
                     {
-                        if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
-                        {
-                            m_nReserved4480 = TRUE;
-                            m_pCamTransitionManager->InitiateTransition(BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA, pParameters);
-                        }
+                        SetCameraBehavior(BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA, pParameters);
                     }
                     else
                     {
@@ -2534,11 +2554,7 @@ void CPlayerCreature::MovePlayer(float fMoveX, float fMoveY, CActionTrigger cons
             if (bResetCamera && !m_bRestoreCameraPending)
             {
                 m_pCamTransitionManager->m_bReserved13 = true;
-                if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
-                {
-                    m_nReserved4480 = TRUE;
-                    m_pCamTransitionManager->InitiateTransition(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
-                }
+                SetCameraBehavior(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
             }
             GetPlayerControl()->SetEnabled(TRUE);
         }
@@ -3572,22 +3588,6 @@ int CPlayerCreature::GetIndexOfFirstGemFromRepository(int nGemId)
     return -1;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -6800,17 +6800,17 @@ BOOL CPlayerCreature::SetCombatCameraBehavior(int nBehavior)
     return FALSE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x004F1B40
+int CPlayerCreature::SetCameraBehavior(int nType, CCameraParameters* pParameters)
+{
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 || nType == BEHAVIOUR_TYPE_CUTSCENE_CAMERA || nType == BEHAVIOUR_TYPE_DIALOG_CAMERA)
+    {
+        m_nReserved4480 = TRUE;
+        m_pCamTransitionManager->InitiateTransition(nType, pParameters);
+    }
+    return 0;
+}
+
 //
 //
 //

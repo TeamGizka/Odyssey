@@ -426,7 +426,7 @@ public:
     void LogPlayerStat(const CExoString& sStat, int nValue);
     int RecommendedLevelUp(int);
     int RestorePrevCameraBehavior(CCameraParameters*);
-    int SetExploreCombatState(int);
+    void SetExploreCombatState(int nCombatState);
     int SetHenchmanPortrait(int, CResRef);
     void SetHenchmanDead(int nHenchman) { m_aHenchmen[nHenchman].m_bDead = TRUE; }
     void SetHenchmanAppearance(int nHenchman, int nAppearance) { m_aHenchmen[nHenchman].m_nAppearance = nAppearance; }
@@ -514,7 +514,7 @@ public:
     unsigned char m_nGender;            // +2396
     int m_nMoney;                       // +2400
     CExoString m_sSoundSet;             // +2404
-    int m_nReserved2416;                // +2416, not named yet
+    int m_nExploreCombatState;          // +2416
     BOOL m_bTargetLock;                      // +2420
     int GetTargetLock() const { return m_bTargetLock; }
     unsigned int m_nTargetFloaty;           // +2424

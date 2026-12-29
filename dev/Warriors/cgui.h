@@ -148,14 +148,7 @@ public:
     void StartGameDrawing();
     void StopGameDrawing();
     void GrabInput();
-    void ReleaseInput()
-    {
-        if (m_pInputTypeManager != NULL)
-        {
-            delete m_pInputTypeManager;
-            m_pInputTypeManager = NULL;
-        }
-    }
+    void ReleaseInput();
     void ResChangeUpdate();
     CGuiControl* GetControl(int nIndex) { return m_lControls[nIndex]; }
     void ConnectControlMoves();
