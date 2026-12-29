@@ -364,3 +364,15 @@ void CPanelCombatHealth::ResizeProgressBars()
     cExtent.m_nWidth = (int)fFocusWidth;
     m_pbFocus.SetExtent(cExtent);
 }
+
+void CPanelCombatHealth::AllowFadeAway(BOOL bAllow)
+{
+    if (bAllow)
+    {
+        m_cEventScheduler.AddEventFade(m_fAlpha, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    }
+    else if (m_fAlpha < 1.0f)
+    {
+        m_cEventScheduler.AddEventFade(m_fAlpha, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    }
+}
