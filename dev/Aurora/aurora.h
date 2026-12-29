@@ -274,6 +274,7 @@ void AurIncrementGlobalFrameCounter();
 class CAurRenderOptions
 {
 public:
+    CAurRenderOptions() {}
     virtual ~CAurRenderOptions() {}
     virtual void SetBrightenEnabled(bool bEnabled) = 0;
     virtual bool GetBrightenEnabled() = 0;

@@ -2737,9 +2737,9 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
             int nBone = pNode->m_pnBoneMap[i];
             if (nBone != -1)
             {
-                const Vector& vOffset = g_qbones[i] * pNode->m_lstTBoneRefInv[i];
-                Vector vBone = vTranslation + qRotation * (g_tbones[i] + vOffset);
-                mBone = (qRotation * (g_qbones[i] * pNode->m_lstQBoneRefInv[i])).getmatrix();
+                const Vector& vOffset = g_qbones.m_pList[i] * pNode->m_lstTBoneRefInv.m_pList[i];
+                Vector vBone = vTranslation + qRotation * (g_tbones.m_pList[i] + vOffset);
+                mBone = (qRotation * (g_qbones.m_pList[i] * pNode->m_lstQBoneRefInv.m_pList[i])).getmatrix();
                 nBone = VertexProgram::GetStartingConstantForBone(nBone);
                 _mm_store_ps((float*)&g_vbones[nBone++].m_vRow, _mm_set_ps(vBone.m_fX, mBone.m_vThird.m_fX, mBone.m_vSecond.m_fX, mBone.m_vFirst.m_fX));
                 _mm_store_ps((float*)&g_vbones[nBone++].m_vRow, _mm_set_ps(vBone.m_fY, mBone.m_vThird.m_fY, mBone.m_vSecond.m_fY, mBone.m_vFirst.m_fY));

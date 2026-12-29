@@ -112,6 +112,7 @@ public:
 class CAurScene : public SafePointerList<CAurScene>
 {
 public:
+    CAurScene() {}
     void SetAmbient(Vector vAmbient);
     static const int ENABLE_FADE;
     static const int DISABLE_FADE;

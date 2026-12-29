@@ -4977,6 +4977,32 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
     }
 }
 
+static void DeleteRoomParts(Scene* pScene, CAurRoom* pRoom);
+
+// PC 0x005EF650
+void Scene::UnloadRoom(CAurRoom* pRoom)
+{
+    if (pRoom->m_nLoadState == CAurRoom::ROOM_UNLOADED || pRoom->m_bReservedF2)
+    {
+        return;
+    }
+
+    pRoom->m_nLoadState = CAurRoom::ROOM_UNLOADED;
+    if (pRoom->m_pLoadedCallback != 0)
+    {
+        (pRoom->*pRoom->m_pLoadedCallback)(pRoom);
+    }
+    DeleteRoomParts(this, pRoom);
+
+    Model* pModel = BinaryFindModel(pRoom->m_sName);
+    if (pModel == 0 || pModel->DelRef(0) == 0)
+    {
+        char sName[64];
+        sprintf(sName, "%s-a", pRoom->m_sName);
+        AurRemoveResourceImageFile(sName);
+    }
+}
+
 // PC 0x005EDBC0
 static void DeleteRoomParts(Scene* pScene, CAurRoom* pRoom)
 {
@@ -5540,26 +5566,3 @@ CAurRoom* Scene::LoadRoom(CAurRoom* pRoom)
     return pRoom;
 }
 
-// PC 0x005EF650
-void Scene::UnloadRoom(CAurRoom* pRoom)
-{
-    if (pRoom->m_nLoadState == CAurRoom::ROOM_UNLOADED || pRoom->m_bReservedF2)
-    {
-        return;
-    }
-
-    pRoom->m_nLoadState = CAurRoom::ROOM_UNLOADED;
-    if (pRoom->m_pLoadedCallback != 0)
-    {
-        (pRoom->*pRoom->m_pLoadedCallback)(pRoom);
-    }
-    DeleteRoomParts(this, pRoom);
-
-    Model* pModel = BinaryFindModel(pRoom->m_sName);
-    if (pModel == 0 || pModel->DelRef(0) == 0)
-    {
-        char sName[64];
-        sprintf(sName, "%s-a", pRoom->m_sName);
-        AurRemoveResourceImageFile(sName);
-    }
-}
