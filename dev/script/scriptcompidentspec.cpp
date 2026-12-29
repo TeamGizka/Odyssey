@@ -651,7 +651,7 @@ int CScriptCompiler::PrintParseIdentifierFileError(int nParseError)
 int CScriptCompiler::ParseIdentifierFile()
 {
     char* pScript;
-    unsigned int nScriptLength;
+    unsigned long nScriptLength;
     unsigned int i;
     int ch;
     int chNext;

@@ -600,7 +600,7 @@ void CExoSound::StartAudio()
                 _PCSoundWait* pInterrupted = g_pExoSound->m_lInterruptedCues[i];
                 if (pInterrupted != NULL)
                 {
-                    unsigned int nResult = 0;
+                    unsigned long nResult = 0;
                     _PCSoundCue* pCue = pInterrupted->m_pCue;
                     if (pCue != NULL)
                     {
@@ -978,7 +978,7 @@ void CExoSound::InitMusic(int bMiniGame)
                 _PCSoundWait* pInterrupted = g_pExoSound->m_lInterruptedCues[i];
                 if (pInterrupted != NULL)
                 {
-                    unsigned int nResult = 0;
+                    unsigned long nResult = 0;
                     _PCSoundCue* pCue = pInterrupted->m_pCue;
                     if (pCue != NULL)
                     {
@@ -1857,7 +1857,7 @@ void CExoSound::DoXACTWork()
                 _PCSoundDelay* pDelay = g_pExoSound->m_lDelayedCues[i];
                 if (pDelay != NULL && pDelay->m_nStart + pDelay->m_nDelay < nNow)
                 {
-                    unsigned int nResult = 0;
+                    unsigned long nResult = 0;
                     _PCSoundCue* pDelayedCue = pDelay->m_pCue;
                     if (pDelayedCue != NULL)
                     {
@@ -2305,7 +2305,7 @@ void CExoSound::SetSliderVolume(float fVolume)
 // PC 0x0066F2F0
 BOOL CExoSound::Play2DOneShotCue(const CExoString& sCue, unsigned long nVariation)
 {
-    unsigned int nResult = 0;
+    unsigned long nResult = 0;
     if (sCue.IsEmpty())
     {
         return FALSE;
@@ -2359,9 +2359,9 @@ void CExoSound::Play3DOneShotCue(const CExoString& sCue, Vector vPosition, unsig
 }
 
 // PC 0x0066CB10
-BOOL CExoSound::Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned int nVariation, int bPaused, int bCutscene)
+BOOL CExoSound::Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nVariation, int bPaused, int bCutscene)
 {
-    unsigned int nResult = 0;
+    unsigned long nResult = 0;
     _PCSoundCue* pPCCue;
     if (sCue.IsEmpty())
     {
@@ -2441,7 +2441,7 @@ BOOL CExoSound::Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned int 
 }
 
 // PC 0x0066CD70
-BOOL CExoSound::Play3DCue(CSoundCue* pCue, const CExoString& sCue, Vector vPosition, unsigned int nVariation)
+BOOL CExoSound::Play3DCue(CSoundCue* pCue, const CExoString& sCue, Vector vPosition, unsigned long nVariation)
 {
     if (sCue.IsEmpty())
     {
@@ -2474,7 +2474,7 @@ BOOL CExoSound::Play3DCue(CSoundCue* pCue, const CExoString& sCue, Vector vPosit
 BOOL CExoSound::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* pCue, const CExoString& sVoiceOver)
 {
     CExoString sName;
-    unsigned int nResult = 0;
+    unsigned long nResult = 0;
     int nCue;
     _PCSoundCue* pPCCue;
     if (sVoiceOver.IsEmpty())
@@ -5714,7 +5714,7 @@ BOOL CExoSound::ActivateWaveBank(const CExoString& sBank, int bActivate)
 //
 
 // PC 0x00669A90
-CSoundBank* CExoSound::GetSoundBank(unsigned int nSoundBank)
+CSoundBank* CExoSound::GetSoundBank(unsigned long nSoundBank)
 {
     if (!m_bAudioStarted)
     {
@@ -5734,7 +5734,7 @@ CSoundBank* CExoSound::GetSoundBank(unsigned int nSoundBank)
 //
 
 // PC 0x00669AE0
-CWaveBank* CExoSound::GetWaveBank(unsigned int nWaveBank)
+CWaveBank* CExoSound::GetWaveBank(unsigned long nWaveBank)
 {
     if (!m_bAudioStarted)
     {
@@ -6515,7 +6515,7 @@ void CExoSound::Stop2DCue(CSoundCue* pCue, int bImmediate)
 }
 
 // PC 0x0066BF20
-void CExoSound::Remove2DSoundCue(unsigned int nCue)
+void CExoSound::Remove2DSoundCue(unsigned long nCue)
 {
     if (nCue != -1 && m_l2DSoundCues.num > (int)nCue)
     {
@@ -6673,7 +6673,7 @@ BOOL CExoSound::LoadLip(const CExoString& sLip, int nLanguage, CLIP** ppLip, CBI
 }
 
 // PC 0x0066A7A0
-void CExoSound::GetCutsceneLip(unsigned int nLip, CLIP** ppLip, CBIP** ppBip, CExoString* pSpeaker)
+void CExoSound::GetCutsceneLip(unsigned long nLip, CLIP** ppLip, CBIP** ppBip, CExoString* pSpeaker)
 {
     *ppLip = NULL;
     *ppBip = NULL;
@@ -6705,7 +6705,7 @@ void CExoSound::Add2DSoundCue(CSoundCue* pCue)
 }
 
 // PC 0x0066CFA0
-void CExoSound::SetInteractiveAudioVariable(unsigned int nVariable, unsigned short nValue)
+void CExoSound::SetInteractiveAudioVariable(unsigned long nVariable, unsigned short nValue)
 {
     if (!IsAudioStarted() || nVariable > 0xFFFE)
         return;
@@ -6900,7 +6900,7 @@ void CExoSound::Debug_NumberCuesPlaying(unsigned long* pn2DPlaying, unsigned lon
     *pn3DPlaying = 0;
     *pn2DStopped = 0;
     *pn2DPlaying = m_cMusicCue.IsPlaying() != FALSE;
-    unsigned int i;
+    unsigned long i;
     for (i = 0; i < m_l2DSoundCues.GetSize(); i++)
     {
         CSoundCue* pCue = m_l2DSoundCues[i];
@@ -6915,7 +6915,7 @@ void CExoSound::Debug_NumberCuesPlaying(unsigned long* pn2DPlaying, unsigned lon
     for (i = 0; i < SOUND_NUM_VOICES; i++)
     {
         if (m_aVoices[i].m_pSoundSource != NULL)
-            m_aVoices[i].m_pSoundSource->Debug_NumberCuesPlaying((unsigned int*)pn3DPlaying, (unsigned int*)pn3DStopped);
+            m_aVoices[i].m_pSoundSource->Debug_NumberCuesPlaying((unsigned long*)pn3DPlaying, (unsigned long*)pn3DStopped);
     }
 }
 

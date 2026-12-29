@@ -2713,17 +2713,17 @@ BOOL CSoundBank::RegisterNotification()
 }
 
 // PC 0x006793C0
-BOOL CSoundBank::RegisterCutsceneNotification(unsigned int nCue)
+BOOL CSoundBank::RegisterCutsceneNotification(unsigned long nCue)
 {
     return g_pExoSound->m_bAudioStarted != FALSE;
 }
 
-void CSoundBank::UnRegisterCutsceneNotification(unsigned int nCue)
+void CSoundBank::UnRegisterCutsceneNotification(unsigned long nCue)
 {
 }
 
 // PC 0x00679990
-BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue** ppCue, int bMusic, int bSlowMode, unsigned int& nResult)
+BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue** ppCue, int bMusic, int bSlowMode, unsigned long& nResult)
 {
     nResult = 0;
     if (!g_pExoSound->m_bAudioStarted)
@@ -4182,7 +4182,7 @@ SecondCueFailed:
 // NOTE: DEBT: which cleanup each failure uses is read from the code; the two labels, their
 // names (as in PlayCue) and their place at the end are inferred.
 // PC 0x0067AB50
-BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned int nCue, unsigned int nVariation, int bSlowMode, unsigned int& nResult)
+BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsigned long nVariation, int bSlowMode, unsigned long& nResult)
 {
     if (m_pData == NULL)
         return FALSE;
@@ -5320,7 +5320,7 @@ SecondCueFailed:
 }
 
 // PC 0x006794F0
-BOOL CSoundBank::SelectSoundVariation(unsigned int nCue, unsigned int nVariation)
+BOOL CSoundBank::SelectSoundVariation(unsigned long nCue, unsigned long nVariation)
 {
     if (m_pData != NULL)
     {

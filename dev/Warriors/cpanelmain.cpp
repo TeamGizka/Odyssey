@@ -2536,7 +2536,7 @@ CManagerWarriors::~CManagerWarriors()
     delete m_pSavedRoom;
     m_pSavedRoom = NULL;
 
-    if (g_pExoResMan->Exists("SAVEIMAGE", RESTYPE_TGA, (unsigned int*)NULL))
+    if (g_pExoResMan->Exists("SAVEIMAGE", RESTYPE_TGA, (unsigned long*)NULL))
     {
         g_pExoResMan->RemoveResourceDirectory("SCRATCH:");
     }

@@ -1191,7 +1191,7 @@ BOOL CTlkTable::FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, 
 }
 
 // PC 0x0065B310
-CExoString CTlkTable::GetSimpleString(unsigned int strId, BOOL bCache, unsigned char nGender)
+CExoString CTlkTable::GetSimpleString(unsigned long strId, BOOL bCache, unsigned char nGender)
 {
     STR_RES strRes;
     Fetch(strId, strRes, nGender, FALSE, bCache);

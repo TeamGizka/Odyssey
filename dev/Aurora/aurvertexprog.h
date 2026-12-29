@@ -146,7 +146,7 @@ public:
     VertexProgramManager();
     ~VertexProgramManager();
 
-    VertexProgram* GetFixedFunctionShader(unsigned int nFlags, bool bAllowLit);
+    VertexProgram* GetFixedFunctionShader(unsigned long nFlags, bool bAllowLit);
     void SetFFDiffuseColor(float fRed, float fGreen, float fBlue, float fAlpha);
     VertexProgram* GetFixedFunctionShader(MdlNodeTriMesh* pNode);
     void DestroyShaders();

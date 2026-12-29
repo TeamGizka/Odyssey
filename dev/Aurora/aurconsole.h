@@ -88,7 +88,7 @@ char* FuncInterp(char* sLine);
 char* dofile(char* sFileName);
 void* AurResGet(char* sName, char* sExtension, int* pnSize, bool bRaw);
 void* AurResGet(FILE* pFile);
-unsigned char* AurResGetDataBytes(unsigned int nBytes, void* pResource);
+unsigned char* AurResGetDataBytes(unsigned long nBytes, void* pResource);
 void AurResFreeDataBytes(void* pResource, unsigned char* pData);
 void AurResFree(void* pResource, int nSize);
 char* GetDataFromFile(int nBytes);

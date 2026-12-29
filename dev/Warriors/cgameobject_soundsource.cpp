@@ -300,7 +300,7 @@ void CGameObject_SoundSource::PlaySoundSet(int nEntry)
 // PC 0x004E2CD0
 void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, int bInterrupt, int nPriority)
 {
-    unsigned int nResult = 0;
+    unsigned long nResult = 0;
     if (g_pExoSound->m_bAudioStarted && (!bInterrupt || (m_nSoundSetMask & 0x80000000)))
     {
         if (sEntry.GetLength() && m_pSoundSet && m_pSoundSet->m_pSoundBank &&
@@ -501,7 +501,7 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
 {
     *pOutOfRange = FALSE;
     CExoString sCueName;
-    unsigned int nResult = 0;
+    unsigned long nResult = 0;
     int nCue;
     int bOutOfRange;
     _PCSoundCue* pPCCue;

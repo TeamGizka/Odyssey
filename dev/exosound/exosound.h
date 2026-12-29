@@ -86,8 +86,8 @@ class CSoundLimiter
 public:
     CSoundLimiter();
     void Update();
-    void Increment(unsigned int nCategory);
-    BOOL UnderLimit_WithCreatureCheck(unsigned int nCategory, CCreature* pCreature);
+    void Increment(unsigned long nCategory);
+    BOOL UnderLimit_WithCreatureCheck(unsigned long nCategory, CCreature* pCreature);
     int GetTotal(unsigned long);
     BOOL UnderLimit(unsigned long);
 
@@ -332,12 +332,12 @@ public:
     void AddCue(CSoundCueBank* pCueBank);
 
     BOOL ActivateSoundAndWaveBanks();
-    BOOL SelectSoundVariation(unsigned int nCue, unsigned int nVariation);
-    BOOL PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue** ppCue, BOOL bMusic, BOOL bSlowMode, unsigned int& nResult);
-    BOOL PlayOneShotCue(CSoundSource* pSource, unsigned int nCue, unsigned int nVariation, BOOL bSlowMode, unsigned int& nResult);
+    BOOL SelectSoundVariation(unsigned long nCue, unsigned long nVariation);
+    BOOL PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue** ppCue, BOOL bMusic, BOOL bSlowMode, unsigned long& nResult);
+    BOOL PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsigned long nVariation, BOOL bSlowMode, unsigned long& nResult);
     void StopCue(_PCSoundCue* pCue);
-    BOOL RegisterCutsceneNotification(unsigned int nCue);
-    void UnRegisterCutsceneNotification(unsigned int nCue);
+    BOOL RegisterCutsceneNotification(unsigned long nCue);
+    void UnRegisterCutsceneNotification(unsigned long nCue);
     BOOL RegisterNotification();
 
     // The index of the cue of this name, -1 when the bank has none
@@ -565,10 +565,10 @@ public:
     void SetListenerVolume(float fVolume);
     CSoundCueBank* GetSoundCueBank(const CExoString& sCue);
     void SetParameter(CSoundCue* pCue, CExoString sParameter, float fValue, unsigned short nTime);
-    CSoundBank* GetSoundBank(unsigned int nSoundBank);
+    CSoundBank* GetSoundBank(unsigned long nSoundBank);
     void InitMusic(BOOL bMiniGame);
-    BOOL Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned int nFlags, BOOL bPaused, BOOL bLooping);
-    BOOL Play3DCue(CSoundCue* pCue, const CExoString& sCue, Vector vPosition, unsigned int nFlags);
+    BOOL Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nFlags, BOOL bPaused, BOOL bLooping);
+    BOOL Play3DCue(CSoundCue* pCue, const CExoString& sCue, Vector vPosition, unsigned long nFlags);
     void LoadCutsceneLipList(const CExoString& sArea);
     void ActivateSlowMode(float fPitch, BOOL bFade, BOOL bImmediate);
     BOOL ActivateSoundBank(const CExoString& sBank, BOOL bActivate);
@@ -596,19 +596,19 @@ public:
     BOOL IsAudioStarted() { return m_bAudioStarted; }
     BOOL GetSlowMode() { return m_bSlowMode; } // name inferred
     BOOL LoadLip(const CExoString& sLip, int nLanguage, CLIP** ppLip, CBIP** ppBip);
-    void GetCutsceneLip(unsigned int nLip, CLIP** ppLip, CBIP** ppBip, CExoString* pSpeaker);
+    void GetCutsceneLip(unsigned long nLip, CLIP** ppLip, CBIP** ppBip, CExoString* pSpeaker);
     void Stop2DCue(CSoundCue* pCue, BOOL bImmediate);
     void RemoveFromMutedLoopingList(CSoundSource* pSource);
     void AddToMutedLoopingList(CSoundSource* pSource);
     CSoundVoice* GetFreeVoice();
-    CWaveBank* GetWaveBank(unsigned int nWaveBank);
+    CWaveBank* GetWaveBank(unsigned long nWaveBank);
     void Add2DSoundCue(CSoundCue* pCue);
     // PC 0x0066BF20
-    void Remove2DSoundCue(unsigned int nCue);
+    void Remove2DSoundCue(unsigned long nCue);
     void PauseAmbient_Combat();
     void ResumeAmbient_Combat();
     void StopCombatMusic(BOOL bVictory);
-    void SetInteractiveAudioVariable(unsigned int nVariable, unsigned short nValue);
+    void SetInteractiveAudioVariable(unsigned long nVariable, unsigned short nValue);
     void Debug_NumberCuesPlaying(unsigned long*, unsigned long*, unsigned long*, unsigned long*);
     void Stats();
     // PC 0x004E5FC0
@@ -726,7 +726,7 @@ public:
     virtual BOOL GetCuesOutOfRangeMuted();
     virtual BOOL IsGameObject() { return FALSE; }
     virtual void SlowModePitchShift();
-    virtual void Debug_NumberCuesPlaying(unsigned int* pPlaying, unsigned int* pTotal);
+    virtual void Debug_NumberCuesPlaying(unsigned long* pPlaying, unsigned long* pTotal);
 
     void ClearVoice(BOOL bStop);
     BOOL GetWithinRangeOfListener();

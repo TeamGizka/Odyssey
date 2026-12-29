@@ -517,8 +517,8 @@ BOOL CVirtualMachineDebuggerInstance::ParseAndExecuteMessage(int* pnSize)
     return TRUE;
 }
 
-unsigned char* CVirtualMachineDebuggerInstance::LoadScriptLine(unsigned char* pResourceData, unsigned int nResourceSize,
-                                                               unsigned int nOffsetStart, unsigned int* pnOffsetEnd,
+unsigned char* CVirtualMachineDebuggerInstance::LoadScriptLine(unsigned char* pResourceData, unsigned long nResourceSize,
+                                                               unsigned long nOffsetStart, unsigned long* pnOffsetEnd,
                                                       BOOL bIncludeReturns)
 {
     unsigned char* pChar = pResourceData + nOffsetStart;
@@ -1006,14 +1006,14 @@ void CVirtualMachineDebuggerInstance::SendCodeWindowUpdateCommands(CExoString sD
                                                                   m_nDebugOutputMessageSize);
 
         char* pScriptSource;
-        unsigned int nScriptSourceSize;
+        unsigned long nScriptSourceSize;
         m_cCurrentSourceFile.LoadScript(sDebugFileName, &pScriptSource, &nScriptSourceSize);
 
         int nLine = 0;
-        unsigned int nOffset = 0;
+        unsigned long nOffset = 0;
         while (nOffset < nScriptSourceSize)
         {
-            unsigned int nOffsetEnd;
+            unsigned long nOffsetEnd;
             LoadScriptLine((unsigned char*)pScriptSource, nScriptSourceSize, nOffset, &nOffsetEnd, FALSE);
             unsigned long nLength = nOffsetEnd - nOffset;
             char* pLine = &pScriptSource[nOffset];

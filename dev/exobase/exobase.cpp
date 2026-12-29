@@ -665,7 +665,7 @@ void CExoHash::Initialize()
 }
 
 // PC 0x0065DAC0
-unsigned int CExoHash::Hash(const char* szData, unsigned int nLength)
+unsigned int CExoHash::Hash(const char* szData, unsigned long nLength)
 {
     unsigned int nHash = 0;
     unsigned int i = 0;

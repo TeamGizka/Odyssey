@@ -21,7 +21,7 @@ CResTGA::~CResTGA()
 }
 
 // PC 0x0065FC80
-BOOL CResTGA::GetTGAAttrib(unsigned int* pnWidth, unsigned int* pnHeight, unsigned char* pnDepth)
+BOOL CResTGA::GetTGAAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnDepth)
 {
     if (m_pHeader == NULL)
     {

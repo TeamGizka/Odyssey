@@ -163,8 +163,8 @@ void CList::MoveNodeToBack(ListNode* pNode)
 }
 
 // PC 0x006467A0
-CFontCache::CFontCache(unsigned int nWidth, unsigned int nHeight, unsigned int nDepth, IDirect3DDevice9* pDevice,
-                       unsigned int nCellWidth, unsigned int nCellHeight)
+CFontCache::CFontCache(unsigned long nWidth, unsigned long nHeight, unsigned long nDepth, IDirect3DDevice9* pDevice,
+                       unsigned long nCellWidth, unsigned long nCellHeight)
 {
     m_nWidth = nWidth;
     m_nHeight = nHeight;
@@ -219,8 +219,8 @@ void CFontCache::Release()
 }
 
 // PC 0x006468B0
-CFontCache* CFontCache::CreateInstance(unsigned int nWidth, unsigned int nHeight, unsigned int nDepth,
-                                       IDirect3DDevice9* pDevice, unsigned int nCellWidth, unsigned int nCellHeight)
+CFontCache* CFontCache::CreateInstance(unsigned long nWidth, unsigned long nHeight, unsigned long nDepth,
+                                       IDirect3DDevice9* pDevice, unsigned long nCellWidth, unsigned long nCellHeight)
 {
     return new CFontCache(nWidth, nHeight, nDepth, pDevice, nCellWidth, nCellHeight);
 }
@@ -715,7 +715,7 @@ void CResourceLoader::ResourceQueueInit()
 }
 
 // PC 0x006462D0
-int Game_ResourceLoad(const char* sFileName, unsigned char*& pBuffer, unsigned int nSize, unsigned int nOffset,
+int Game_ResourceLoad(const char* sFileName, unsigned char*& pBuffer, unsigned long nSize, unsigned long nOffset,
                       Callback* pCallback)
 {
     unsigned int nReadSize = nSize;

@@ -213,7 +213,7 @@ CScriptSourceFile::CScriptSourceFile()
 }
 
 // PC 0x0069C450
-int CScriptSourceFile::LoadScript(const CExoString& sFileName, char** ppScript, unsigned int* pnScriptLength)
+int CScriptSourceFile::LoadScript(const CExoString& sFileName, char** ppScript, unsigned long* pnScriptLength)
 {
     SetResRef(sFileName, FALSE);
 
@@ -912,7 +912,7 @@ void CScriptCompiler::ClearCompiledScriptCode()
 int CScriptCompiler::CompileFile(const CExoString& sFileName)
 {
     char* pScript;
-    unsigned int nScriptLength;
+    unsigned long nScriptLength;
 
     if (m_nCompileFileLevel == 0)
     {
@@ -1195,7 +1195,7 @@ BOOL CScriptCompiler::Test_CompareDirectoryContents(CExoString& sBaseAlias, CExo
     CExoString sMessage;
     BOOL bSame = TRUE;
     char* pScript;
-    unsigned int nScriptLength;
+    unsigned long nScriptLength;
 
     g_pExoResMan->AddResourceDirectory(sBaseAlias + ":");
     g_pExoResMan->AddResourceDirectory(sTargetAlias + ":");

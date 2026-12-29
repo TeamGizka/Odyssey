@@ -23,7 +23,7 @@ int Parse(char* sText, Vector& vValue);
 int AurCubeMapAvailable();
 void* AurResGet(char* sName, char* sType, int* pnSize, bool bCopy);
 void AurResFree(void* pRes, int nSize);
-unsigned char* AurResGetDataBytes(unsigned int nSize, void* pRes);
+unsigned char* AurResGetDataBytes(unsigned long nSize, void* pRes);
 void AurResFreeDataBytes(void* pRes, unsigned char* pData);
 void AurUpdateDelayFreedTextures();
 void AurFreeFont();

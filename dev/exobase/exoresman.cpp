@@ -1257,7 +1257,7 @@ BOOL CRes::Request()
 //
 //
 
-void CRes::SetID(unsigned int nResId)
+void CRes::SetID(unsigned long nResId)
 {
     if (g_pExoResMan == NULL)
     {
@@ -1299,7 +1299,7 @@ CExoResMan::CExoResMan()
 
 // PC 0x006579E0
 BOOL CExoResMan::AddEncapsulatedResourceFile(const CExoString& sFileName,
-                                             unsigned int nId)
+                                             unsigned long nId)
 {
     return AddKeyTable(sFileName, TABLE_ENCAPSULATED, FALSE, nId, FALSE, TRUE);
 }
@@ -1774,8 +1774,8 @@ BOOL CExoResMan::UpdateFixedKeyTableFile(const CExoString& sFileName)
 //
 
 // PC 0x00656D00
-BOOL CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned int nType,
-                             BOOL bBackgroundLoad, unsigned int nPriority,
+BOOL CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned long nType,
+                             BOOL bBackgroundLoad, unsigned long nPriority,
                              BOOL bAutoRemove, BOOL bReserved)
 {
     CExoLinkedList* pList;
@@ -2632,7 +2632,7 @@ BOOL CExoResMan::GetNewResRef(const CResRef& cResRef, RESTYPE nType, CResRef& cN
 
 // PC 0x00657540
 BOOL CExoResMan::Exists(const CResRef& cResRef, unsigned short nType,
-                        unsigned int* pnTableType)
+                        unsigned long* pnTableType)
 {
     CExoKeyTable* pTable = NULL;
     CKeyTableEntry* pEntry;
@@ -2815,7 +2815,7 @@ BOOL CExoResMan::FreeChunk()
 BOOL CExoResMan::GetKeyEntryFromTable(CExoLinkedList& lstTables,
                                       const CResRef& cResRef, unsigned short nType,
                                       CExoKeyTable** ppTable, CKeyTableEntry** ppEntry,
-                                      unsigned int nPriority)
+                                      unsigned long nPriority)
 {
     CExoKeyTable* pTable;
     CExoLinkedListNode* pPos = lstTables.GetHeadPos();
@@ -4120,7 +4120,7 @@ int CExoResMan::Release(CRes* pRes)
 //
 
 // PC 0x00655D80
-BOOL CExoResMan::RemoveKeyTable(const CExoString& sFileName, unsigned int nType)
+BOOL CExoResMan::RemoveKeyTable(const CExoString& sFileName, unsigned long nType)
 {
     CExoLinkedList* pList;
 
@@ -4861,7 +4861,7 @@ void CExoResMan::SuspendServicing()
 //
 //
 
-void CExoResMan::Update(unsigned int nTime)
+void CExoResMan::Update(unsigned long nTime)
 {
     BOOL bStarted;
 
@@ -5057,7 +5057,7 @@ void CExoResMan::Update(unsigned int nTime)
 //
 //
 
-BOOL CExoResMan::UpdateKeyTable(const CExoString& sFileName, unsigned int nType)
+BOOL CExoResMan::UpdateKeyTable(const CExoString& sFileName, unsigned long nType)
 {
     CExoLinkedList* pList;
 

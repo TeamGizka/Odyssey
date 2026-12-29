@@ -23,7 +23,7 @@ CAuroraTexture::~CAuroraTexture()
 }
 
 // PC 0x00640D50
-BOOL CAuroraTexture::GetTextureAttrib(unsigned int* pnWidth, unsigned int* pnHeight, unsigned char* pnDepth)
+BOOL CAuroraTexture::GetTextureAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnDepth)
 {
     if (!m_bLoaded)
     {
@@ -64,8 +64,8 @@ unsigned int CAuroraTexture::GetTextureDataSize()
 // PC 0x00640DB0
 BOOL CAuroraTexture::LoadTexture()
 {
-    unsigned int nWidth;
-    unsigned int nHeight;
+    unsigned long nWidth;
+    unsigned long nHeight;
     unsigned char nDepth;
 
     if (!m_pRes->Demand())
@@ -97,8 +97,8 @@ void CAuroraTexture::PackAndSave(char* sFileName)
 {
     if (m_pRes->Demand())
     {
-        unsigned int nWidth;
-        unsigned int nHeight;
+        unsigned long nWidth;
+        unsigned long nHeight;
         unsigned char nDepth;
 
         m_pRes->GetTGAAttrib(&nWidth, &nHeight, &nDepth);

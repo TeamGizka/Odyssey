@@ -321,7 +321,7 @@ void* AurResGetData(int nBytes)
 }
 
 // PC 0x00613900
-unsigned char* AurResGetDataBytes(unsigned int nBytes, void* pResource)
+unsigned char* AurResGetDataBytes(unsigned long nBytes, void* pResource)
 {
     OpenResource* pOpenResource = (OpenResource*)pResource;
 

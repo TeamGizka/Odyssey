@@ -740,7 +740,7 @@ Vector Quaternion::axis() const
 }
 
 // PC 0x005C7C40
-unsigned int AurDirectX::D3DUsageConvert(unsigned int nUsage)
+unsigned int AurDirectX::D3DUsageConvert(unsigned long nUsage)
 {
     unsigned int nD3DUsage = 0;
     if (nUsage & 2)
@@ -2200,7 +2200,7 @@ void D3DRender::DrawSphereBound(float fRadius, const Vector& vCenter, const Vect
 void D3DRender::DrawPlaceHolder(float fScale, const Vector& vPosition, const Quaternion& qOrientation,
                                 const Vector& vColor)
 {
-    static unsigned int nPool = AUR_POOL_NONE;
+    static unsigned long nPool = AUR_POOL_NONE;
     AurDirectX::RequestPoolManager* pPoolManager = AurDirectX::RequestPoolManager::GetRef();
     int i;
     if (nPool == AUR_POOL_NONE)
@@ -2805,7 +2805,7 @@ unsigned long D3DRender::RequestPool(Aurora::AuroraBufferRequestType nType, unsi
     static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
     if (nType == Aurora::POOL_VERTEX)
     {
-        manRef->RequestVertexPool(nSize, nUsage, TranslatePoolFormat(nFlags), (unsigned int*)pnPool,
+        manRef->RequestVertexPool(nSize, nUsage, TranslatePoolFormat(nFlags), pnPool,
                                   cm_lpd3dDevice);
     }
     else
@@ -2832,7 +2832,7 @@ unsigned long D3DRender::InsertIndexBufferIntoPool(void* pBuffer, int nSize)
 }
 
 // PC 0x005C7FE0
-IDirect3DVertexBuffer9* D3DRender::GetPool(unsigned int nPool)
+IDirect3DVertexBuffer9* D3DRender::GetPool(unsigned long nPool)
 {
     static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
     return manRef->GetPool(nPool);
@@ -2844,7 +2844,7 @@ void D3DRender::UnlockPool(unsigned long nPool)
     manRef->UnlockPool(nPool);
 }
 // PC 0x005C80A0
-void D3DRender::DeletePool(unsigned int nPool)
+void D3DRender::DeletePool(unsigned long nPool)
 {
     if (nPool != INVALID_POOL)
     {
@@ -2866,7 +2866,7 @@ void D3DRender::ShutdownPool()
 }
 
 // PC 0x005C8110
-bool D3DRender::ResizePool(unsigned int nPool, unsigned int nSize)
+bool D3DRender::ResizePool(unsigned long nPool, unsigned long nSize)
 {
     static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
     return manRef->ResizePool(nPool, nSize, cm_lpd3dDevice);
@@ -2878,7 +2878,7 @@ HRESULT D3DRender::SetQuadIndexBuffer(int nQuads)
     int nCount = nQuads;
     if (nCount <= MIN_QUAD_INDEX_COUNT)
         nCount = MIN_QUAD_INDEX_COUNT;
-    unsigned int nSize = nCount * 6 * sizeof(unsigned short);
+    unsigned long nSize = nCount * 6 * sizeof(unsigned short);
     if (m_nQuadIndexToken == INVALID_POOL || manRef->GetPoolSize(m_nQuadIndexToken) < nSize)
     {
         if (m_nQuadIndexToken == INVALID_POOL)
@@ -3279,7 +3279,7 @@ void D3DRender::RenderObjectsVTCQuadOffset(unsigned long nPool, int nVertices, u
 //
 
 // PC 0x005CA470
-void D3DRender::RenderObjectsVTCQuad(unsigned int nPool, int nVertices)
+void D3DRender::RenderObjectsVTCQuad(unsigned long nPool, int nVertices)
 {
     static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
     if (nVertices != 0)
@@ -5697,7 +5697,7 @@ void D3DRender::DrawTriangles(unsigned int nFaces, List<MaxFace>& lFaces, unsign
 void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& lstVertices)
 {
     static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-    static unsigned int vertexToken;
+    static unsigned long vertexToken;
     static int garbage = manRef->RequestVertexPool(lstVertices.m_nCount * sizeof(RenderVertexVC), D3DUSAGE_DYNAMIC,
                                                       D3DFVF_XYZ | D3DFVF_DIFFUSE, &vertexToken, cm_lpd3dDevice);
     static int currSize = lstVertices.m_nCount;
@@ -6705,7 +6705,7 @@ void D3DRender::DrawLightmappedGrass(unsigned int nVertexPool, unsigned int nTex
 }
 
 // PC 0x005C8B60
-void D3DRender::PushAttrib(unsigned int nMask)
+void D3DRender::PushAttrib(unsigned long nMask)
 {
     OutputDebugString("D3DRender::PushAttrib() is used!\n");
 }
@@ -11303,7 +11303,7 @@ void D3DRender::RenderPausePlane()
 //
 
 // PC 0x005C9100
-void D3DRender::RenderObjectsV(Aurora::AuroraPrimitiveTypes nType, unsigned int nPool, int nCount, int nStart)
+void D3DRender::RenderObjectsV(Aurora::AuroraPrimitiveTypes nType, unsigned long nPool, int nCount, int nStart)
 {
     static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
     int nPrimitives = GetPrimitiveCount(nType, nCount);
@@ -11317,7 +11317,7 @@ void D3DRender::RenderObjectsV(Aurora::AuroraPrimitiveTypes nType, unsigned int 
 }
 
 // PC 0x005C9200
-void D3DRender::RestoreVertexBuffer(unsigned int nPool)
+void D3DRender::RestoreVertexBuffer(unsigned long nPool)
 {
     static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
     manRef->UnlockPool(nPool);
@@ -13638,20 +13638,20 @@ void D3DRender::GetTexLevelParameter(int nLevel, Aurora::AuroraCompressionQuerie
 }
 
 // PC 0x005C9E80
-void D3DRender::SetVertexBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount)
+void D3DRender::SetVertexBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool, int nCount)
 {
     RestoreVertexBuffer(nPool);
     Dx9State::SetStreamSource(0, GetPool(nPool), 0, nStride);
 }
 // PC 0x005C9ED0
-void D3DRender::SetNormalBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount)
+void D3DRender::SetNormalBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool, int nCount)
 {
     RestoreVertexBuffer(nPool);
     Dx9State::SetStreamSource(1, GetPool(nPool), 0, nStride);
 }
 
 // PC 0x005C9F20
-void D3DRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount)
+void D3DRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool, int nCount)
 {
     RestoreVertexBuffer(nPool);
     Dx9State::SetStreamSource(cm_uiCurrentStage + 3, GetPool(nPool), 0, nStride);
@@ -14741,7 +14741,7 @@ void D3DRender::BeginImmediatePrimitive(Aurora::AuroraPrimitiveTypes nType)
 }
 
 // PC 0x005CA1D0
-void D3DRender::EndImmediatePrimitive(unsigned int nFlags)
+void D3DRender::EndImmediatePrimitive(unsigned long nFlags)
 {
     m_pImmRender->End(nFlags);
 }

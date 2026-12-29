@@ -29,7 +29,7 @@ void CSoundLimiter::Update()
 }
 
 // PC 0x00677AE0
-void CSoundLimiter::Increment(unsigned int nCategory)
+void CSoundLimiter::Increment(unsigned long nCategory)
 {
     if (nCategory < SOUND_LIMITER_CATEGORIES)
     {
@@ -48,7 +48,7 @@ BOOL CSoundLimiter::UnderLimit(unsigned long nCategory)
 }
 
 // PC 0x00677B10
-BOOL CSoundLimiter::UnderLimit_WithCreatureCheck(unsigned int nCategory, CCreature* pCreature)
+BOOL CSoundLimiter::UnderLimit_WithCreatureCheck(unsigned long nCategory, CCreature* pCreature)
 {
     if (pCreature != NULL)
     {

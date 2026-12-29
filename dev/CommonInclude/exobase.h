@@ -608,21 +608,21 @@ class CExoFile
 {
 public:
     CExoFile(const CExoString& sFileName, unsigned short nResourceType,
-             unsigned int nAccess, BOOL bSequential, BOOL bAsync);
+             unsigned long nAccess, BOOL bSequential, BOOL bAsync);
     ~CExoFile();
     BOOL FileOpened() { return m_hFile != INVALID_HANDLE_VALUE; }
     BOOL Flush();
     unsigned long GetOffset();
     int GetSize();
     int GetSizeSectorAligned();
-    unsigned int Read(void* pData, unsigned int nSize, unsigned int nCount);
+    unsigned int Read(void* pData, unsigned long nSize, unsigned long nCount);
     unsigned long Read(CExoString& sText, unsigned long nCount);
     void ReadAsync(void* pData);
-    void ReadAsync(void* pData, unsigned int nSize, unsigned int nCount);
+    void ReadAsync(void* pData, unsigned long nSize, unsigned long nCount);
     BOOL ReadAsyncComplete(BOOL bWait);
     unsigned long ReadAsyncBytesRead();
     int CloseAsync();
-    unsigned int Write(const void* pData, unsigned int nSize, unsigned int nCount);
+    unsigned int Write(const void* pData, unsigned long nSize, unsigned long nCount);
     unsigned long Write(const char* szText);
     unsigned long Write(const CExoString& sText);
     BOOL Seek(__int64 nOffset, int nOrigin);
@@ -1062,7 +1062,7 @@ class CExoHash
 {
 public:
     static void Initialize();
-    static unsigned int Hash(const char* szData, unsigned int nLength);
+    static unsigned int Hash(const char* szData, unsigned long nLength);
 
     static unsigned int m_nCRC32[256];
 };

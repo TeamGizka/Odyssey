@@ -134,7 +134,7 @@ public:
     void SetDevice(eInputDevice nDevice);
     void ResetCache();
     void ParseStrInternal(CExoString& sText);
-    CExoString GetSimpleString(unsigned int strId, BOOL bCache, unsigned char nGender);
+    CExoString GetSimpleString(unsigned long strId, BOOL bCache, unsigned char nGender);
 
     BOOL Fetch(unsigned int strId, STR_RES& strRes, unsigned char nGender, BOOL bParse, BOOL bCache)
     {

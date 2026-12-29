@@ -108,7 +108,7 @@ static void writePcModelVertexData(MdlNode* pNode, const unsigned char* pVertexD
 
 }
 
-void extractIndicesFromPushBuffer(unsigned char* pIndices, const unsigned int* pPushBuffer, int nMaxIndices);
+void extractIndicesFromPushBuffer(unsigned char* pIndices, const unsigned long* pPushBuffer, int nMaxIndices);
 
 namespace
 {
@@ -476,7 +476,7 @@ void IODispatcher::Clean()
 }
 
 // PC 0x00627A20
-void extractIndicesFromPushBuffer(unsigned char* pIndices, const unsigned int* pPushBuffer, int nMaxIndices)
+void extractIndicesFromPushBuffer(unsigned char* pIndices, const unsigned long* pPushBuffer, int nMaxIndices)
 {
     unsigned int nEnd = *pPushBuffer;
     pPushBuffer += 2;
@@ -1062,7 +1062,7 @@ void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,
                                    &pNode->m_nIndexPool);
             void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, 0);
             extractIndicesFromPushBuffer((unsigned char*)pIndices,
-                                         (const unsigned int*)(pVertexData + pNode->m_nPushBufferOffset),
+                                         (const unsigned long*)(pVertexData + pNode->m_nPushBufferOffset),
                                          pNode->m_nIndexCount);
             D3DRender::UnlockPool(pNode->GetIndexPool());
             pNode->AddToFreeTokenList(pNode->GetIndexPool());
@@ -1304,7 +1304,7 @@ void Input::InputBinary::ResetTriMeshPartsLite(MdlNodeTriMesh* pNode,
                                    &pNode->m_nIndexPool);
             void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, 0x2000);
             extractIndicesFromPushBuffer((unsigned char*)pIndices,
-                                         (const unsigned int*)(pVertexData + pNode->m_nPushBufferOffset),
+                                         (const unsigned long*)(pVertexData + pNode->m_nPushBufferOffset),
                                          pNode->m_nIndexCount);
             pNode->AddToFreeTokenList(pNode->GetIndexPool());
         }

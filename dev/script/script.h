@@ -248,10 +248,10 @@ public:
     void Debugger(int* pnInstructionPtr);
     BOOL Test_RunAllScriptsInDirectory(CExoString& sDirectory);
 
-    BOOL RunScript(CExoString* psScript, unsigned int nObjectId,
+    BOOL RunScript(CExoString* psScript, unsigned long nObjectId,
                    BOOL bValidObjectRunScript);
     BOOL RunScriptSituation(CVirtualMachineScript* pScript,
-                            unsigned int nObjectId, BOOL bOneInstruction);
+                            unsigned long nObjectId, BOOL bOneInstruction);
     BOOL GetRunScriptReturnValue(int* pnType, void** ppValue);
     void SetDebugGUIFlag(BOOL bValue);
     void SetCommandImplementer(CVirtualMachineCmdImplementer* pImplementer);
@@ -265,8 +265,8 @@ public:
     BOOL StackPushString(const CExoString& sValue);
     BOOL StackPopEngineStructure(int nType, void** ppValue);
     BOOL StackPushEngineStructure(int nType, void* pValue);
-    BOOL StackPopObject(unsigned int* pnValue);
-    BOOL StackPushObject(unsigned int nValue);
+    BOOL StackPopObject(unsigned long* pnValue);
+    BOOL StackPushObject(unsigned long nValue);
     BOOL StackPopCommand_Internal(CVirtualMachineScript** ppCommand);
     BOOL StackPopCommand(void** ppCommand)
     {

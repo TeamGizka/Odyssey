@@ -3028,7 +3028,7 @@ int CVirtualMachine::ReadScriptFile(CExoString* psScript)
 
 // PC 0x00697840
 BOOL CVirtualMachine::RunScript(CExoString* psScript,
-                              unsigned int nObjectId,
+                              unsigned long nObjectId,
                               BOOL bValidObjectRunScript)
 {
     int nStackPointer;
@@ -3128,7 +3128,7 @@ BOOL CVirtualMachine::RunScript(CExoString* psScript,
 
 // PC 0x00697A60
 BOOL CVirtualMachine::RunScriptSituation(
-    CVirtualMachineScript* pScript, unsigned int nObjectId,
+    CVirtualMachineScript* pScript, unsigned long nObjectId,
     BOOL bOneInstruction)
 {
     int nResult;
@@ -3462,7 +3462,7 @@ BOOL CVirtualMachine::StackPushEngineStructure(int nType, void* pValue)
     return TRUE;
 }
 // PC 0x00694CA0
-BOOL CVirtualMachine::StackPopObject(unsigned int* pnValue)
+BOOL CVirtualMachine::StackPopObject(unsigned long* pnValue)
 {
     int nStackPointer;
 
@@ -3483,7 +3483,7 @@ BOOL CVirtualMachine::StackPopObject(unsigned int* pnValue)
     return TRUE;
 }
 // PC 0x00694CF0
-BOOL CVirtualMachine::StackPushObject(unsigned int nValue)
+BOOL CVirtualMachine::StackPushObject(unsigned long nValue)
 {
     CVirtualMachineStack* pStack;
 
@@ -3650,7 +3650,7 @@ BOOL CVirtualMachine::Test_RunAllScriptsInDirectory(CExoString& sDirectory)
     BOOL bSuccess = TRUE;
     int nMarkerLength = sMarker.GetLength();
     char* pScript;
-    unsigned int nScriptLength;
+    unsigned long nScriptLength;
 
     VM_DEBUG_PRINTF("\n\n%s\n", sMarker.CStr());
     g_pExoResMan->AddResourceDirectory(sDirectory + ":");

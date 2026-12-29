@@ -318,7 +318,7 @@ void CResGFF::ReleaseResource()
 }
 
 // PC 0x00650530
-CResGFFField* CResGFF::GetField(CResGFFStruct* pStruct, unsigned int nIndex)
+CResGFFField* CResGFF::GetField(CResGFFStruct* pStruct, unsigned long nIndex)
 {
     if (pStruct != NULL)
     {
@@ -356,7 +356,7 @@ CResGFFField* CResGFF::GetField(CResGFFStruct* pStruct, unsigned int nIndex)
 }
 
 // PC 0x006505A0
-CResGFFField* CResGFF::GetField(CResStruct* pStructure, unsigned int nIndex)
+CResGFFField* CResGFF::GetField(CResStruct* pStructure, unsigned long nIndex)
 {
     CResGFFStruct* pStruct = GetStruct(pStructure);
     if (pStruct != NULL)
@@ -396,7 +396,7 @@ CResGFFField* CResGFF::GetField(CResStruct* pStructure, unsigned int nIndex)
     return NULL;
 }
 
-char* CResGFF::GetLabel(CResStruct* pStructure, unsigned int nIndex)
+char* CResGFF::GetLabel(CResStruct* pStructure, unsigned long nIndex)
 {
     CResGFFField* pField = GetField(pStructure, nIndex);
     if (pField == NULL || m_pLabel == NULL)
@@ -412,7 +412,7 @@ char* CResGFF::GetLabel(CResStruct* pStructure, unsigned int nIndex)
 
 // PC 0x00650630
 unsigned char* CResGFF::GetDataField(CResGFFField* pField,
-                                     unsigned int& nSize)
+                                     unsigned long& nSize)
 {
     if (pField == NULL)
     {
@@ -433,7 +433,7 @@ unsigned char* CResGFF::GetDataField(CResGFFField* pField,
     return NULL;
 }
 
-void* CResGFF::GetDataLayoutField(CResGFFField* pField, unsigned int& nSize)
+void* CResGFF::GetDataLayoutField(CResGFFField* pField, unsigned long& nSize)
 {
     if (pField == NULL)
     {
@@ -456,7 +456,7 @@ void* CResGFF::GetDataLayoutField(CResGFFField* pField, unsigned int& nSize)
 
 // PC 0x00650670
 unsigned char* CResGFF::GetDataLayoutList(CResGFFField* pField,
-                                          unsigned int& nSize)
+                                          unsigned long& nSize)
 {
     if (pField == NULL)
     {
@@ -624,7 +624,7 @@ int CResGFF::InitializeForWriting()
 }
 
 // PC 0x00650960
-int CResGFF::AddStruct(unsigned int nStructType)
+int CResGFF::AddStruct(unsigned long nStructType)
 {
     if (m_pHeader != NULL && m_pStruct != NULL)
     {
@@ -651,7 +651,7 @@ int CResGFF::AddStruct(unsigned int nStructType)
 
 // PC 0x00651720
 CResGFFField* CResGFF::AddField(CResStruct* pStructure, char* szLabel,
-                                unsigned int nFieldType)
+                                unsigned long nFieldType)
 {
     if (szLabel == NULL)
     {
@@ -757,9 +757,9 @@ int CResGFF::AddLabel(char* szLabel)
 }
 
 // PC 0x00650B80
-unsigned char* CResGFF::AddDataField(unsigned int nOldOffset,
-                                     unsigned int nOldSize,
-                                     unsigned int nSize)
+unsigned char* CResGFF::AddDataField(unsigned long nOldOffset,
+                                     unsigned long nOldSize,
+                                     unsigned long nSize)
 {
     if (m_pHeader != NULL && m_pDataField != NULL)
     {
@@ -792,9 +792,9 @@ unsigned char* CResGFF::AddDataField(unsigned int nOldOffset,
 }
 
 // PC 0x00650C50
-unsigned char* CResGFF::AddDataLayoutField(unsigned int nOldOffset,
-                                           unsigned int nOldSize,
-                                           unsigned int nSize)
+unsigned char* CResGFF::AddDataLayoutField(unsigned long nOldOffset,
+                                           unsigned long nOldSize,
+                                           unsigned long nSize)
 {
     if (m_pHeader != NULL && m_pDataLayoutField != NULL)
     {
@@ -828,9 +828,9 @@ unsigned char* CResGFF::AddDataLayoutField(unsigned int nOldOffset,
 }
 
 // PC 0x00650D20
-unsigned char* CResGFF::AddDataLayoutList(unsigned int nOldOffset,
-                                          unsigned int nOldSize,
-                                          unsigned int nSize)
+unsigned char* CResGFF::AddDataLayoutList(unsigned long nOldOffset,
+                                          unsigned long nOldSize,
+                                          unsigned long nSize)
 {
     if (m_pHeader != NULL && m_pDataLayoutList != NULL)
     {
@@ -1242,7 +1242,7 @@ unsigned int CResGFF::GetFieldCount(CResStruct* pStructure)
 
 // PC 0x00651870
 int CResGFF::GetFieldType(CResStruct* pStructure, char* szLabel,
-                          unsigned int nIndex)
+                          unsigned long nIndex)
 {
     unsigned int nField;
     if (szLabel != NULL)
@@ -1346,7 +1346,7 @@ int CResGFF::GetFieldType(CResStruct* pStructure, char* szLabel,
 //
 //
 
-char* CResGFF::GetFieldLabel(CResStruct* pStructure, unsigned int nIndex)
+char* CResGFF::GetFieldLabel(CResStruct* pStructure, unsigned long nIndex)
 {
     CResGFFField* pField = GetField(pStructure, nIndex);
     if (pField == NULL || m_pLabel == NULL)
@@ -1360,7 +1360,7 @@ char* CResGFF::GetFieldLabel(CResStruct* pStructure, unsigned int nIndex)
     return (char*)m_pLabel[pField->m_nLabelIndex].m_anName;
 }
 
-char* CResGFF::GetFieldStringID(CResStruct* pStructure, unsigned int nIndex)
+char* CResGFF::GetFieldStringID(CResStruct* pStructure, unsigned long nIndex)
 {
     char* szLabel = GetFieldLabel(pStructure, nIndex);
     if (szLabel == NULL)
@@ -1372,7 +1372,7 @@ char* CResGFF::GetFieldStringID(CResStruct* pStructure, unsigned int nIndex)
 }
 
 unsigned int CResGFF::GetFieldSize(CResStruct* pStructure, char* szLabel,
-                                   unsigned int nIndex)
+                                   unsigned long nIndex)
 {
     unsigned int nField;
     if (szLabel != NULL)
@@ -1390,7 +1390,7 @@ unsigned int CResGFF::GetFieldSize(CResStruct* pStructure, char* szLabel,
         return 0;
     }
 
-    unsigned int nSize;
+    unsigned long nSize;
     unsigned char* pData;
     switch (pField->m_nType)
     {
@@ -1464,7 +1464,7 @@ BOOL CResGFF::GetList(CResList* pList, CResStruct* pStructure, char* szLabel)
     {
         if (pField->m_nType == 15)
         {
-            unsigned int nSize;
+            unsigned long nSize;
             if (GetDataLayoutList(pField, nSize) != NULL && nSize >= 4)
             {
                 pList->m_nStructIndex = pStructure->m_nStructIndex;
@@ -1497,7 +1497,7 @@ BOOL CResGFF::GetList(CResList* pList, CResStruct* pStructure, char* szLabel)
 // PC 0x00651030
 unsigned int CResGFF::GetListCount(CResList* pList)
 {
-    unsigned int nSize;
+    unsigned long nSize;
     if (pList != NULL)
     {
         CResGFFField* pField = GetField((CResStruct*)pList, pList->m_nFieldIndex);
@@ -1534,7 +1534,7 @@ unsigned int CResGFF::GetListCount(CResList* pList)
 
 // PC 0x00651090
 BOOL CResGFF::GetListElement(CResStruct* pStructure, CResList* pList,
-                             unsigned int nIndex)
+                             unsigned long nIndex)
 {
     if (pStructure != NULL)
     {
@@ -1546,7 +1546,7 @@ BOOL CResGFF::GetListElement(CResStruct* pStructure, CResList* pList,
             {
                 if (pField->m_nType == 15)
                 {
-                    unsigned int nSize;
+                    unsigned long nSize;
                     unsigned int* pIndices = (unsigned int*)GetDataLayoutList(pField, nSize);
                     if (pIndices != NULL && nSize >= 4 * nIndex + 8)
                     {
@@ -1794,7 +1794,7 @@ short CResGFF::ReadFieldSHORT(CResStruct* pStructure, char* szLabel,
 
 // PC 0x00651B70
 unsigned int CResGFF::ReadFieldDWORD(CResStruct* pStructure, char* szLabel,
-                                      int& bSuccess, unsigned int nDefault)
+                                      int& bSuccess, unsigned long nDefault)
 {
     if (pStructure != NULL && szLabel != NULL)
     {
@@ -1903,7 +1903,7 @@ unsigned __int64 CResGFF::ReadFieldDWORD64(CResStruct* pStructure,
         {
             if (pField->m_nType == 6)
             {
-                unsigned int nSize;
+                unsigned long nSize;
                 unsigned __int64* pData =
                     (unsigned __int64*)GetDataField(pField, nSize);
                 if (pData != NULL && nSize >= 8)
@@ -1950,7 +1950,7 @@ __int64 CResGFF::ReadFieldINT64(CResStruct* pStructure, char* szLabel,
         {
             if (pField->m_nType == 7)
             {
-                unsigned int nSize;
+                unsigned long nSize;
                 __int64* pData = (__int64*)GetDataField(pField, nSize);
                 if (pData != NULL && nSize >= 8)
                 {
@@ -1994,7 +1994,7 @@ double CResGFF::ReadFieldDOUBLE(CResStruct* pStructure, char* szLabel,
         {
             if (pField->m_nType == 9)
             {
-                unsigned int nSize;
+                unsigned long nSize;
                 double* pData = (double*)GetDataField(pField, nSize);
                 if (pData != NULL && nSize >= 8)
                 {
@@ -2032,7 +2032,7 @@ CResRef CResGFF::ReadFieldCResRef(CResStruct* pStructure, char* szLabel,
         {
             if (pField->m_nType == 11)
             {
-                unsigned int nSize;
+                unsigned long nSize;
                 unsigned char* pData = GetDataField(pField, nSize);
                 if (pData != NULL && nSize >= 1)
                 {
@@ -2081,7 +2081,7 @@ CExoString CResGFF::ReadFieldCExoString(CResStruct* pStructure, char* szLabel,
     {
         if (pField->m_nType == 10)
         {
-            unsigned int nSize;
+            unsigned long nSize;
             unsigned int* pData = (unsigned int*)GetDataField(pField, nSize);
             if (pData != NULL && nSize >= 4)
             {
@@ -2117,7 +2117,7 @@ CExoLocString CResGFF::ReadFieldCExoLocString(CResStruct* pStructure, char* szLa
     {
         if (pField->m_nType == 18)
         {
-            unsigned int nSize;
+            unsigned long nSize;
             unsigned int* pData = (unsigned int*)GetDataField(pField, nSize);
             if (pData == NULL || nSize < 4)
             {
@@ -2214,7 +2214,7 @@ Quaternion CResGFF::ReadFieldQuaternion(CResStruct* pStructure, char* szLabel,
         {
             if (pField->m_nType == 16)
             {
-                unsigned int nSize;
+                unsigned long nSize;
                 Quaternion* pData = (Quaternion*)GetDataField(pField, nSize);
                 if (pData != NULL && nSize >= 16)
                 {
@@ -2267,7 +2267,7 @@ Vector CResGFF::ReadFieldVector(CResStruct* pStructure, char* szLabel,
         {
             if (pField->m_nType == 17)
             {
-                unsigned int nSize;
+                unsigned long nSize;
                 Vector* pData = (Vector*)GetDataField(pField, nSize);
                 if (pData != NULL && nSize >= 12)
                 {
@@ -2298,7 +2298,7 @@ Vector CResGFF::ReadFieldVector(CResStruct* pStructure, char* szLabel,
 
 // PC 0x00652300
 void* CResGFF::ReadFieldVOID(CResStruct* pStructure, void* pBuffer,
-                             unsigned int nSize, char* szLabel, int& bSuccess,
+                             unsigned long nSize, char* szLabel, int& bSuccess,
                              void* pDefault)
 {
     if (pStructure != NULL && szLabel != NULL && pBuffer != NULL)
@@ -2310,7 +2310,7 @@ void* CResGFF::ReadFieldVOID(CResStruct* pStructure, void* pBuffer,
             if (pField->m_nType == 13)
             {
 
-        unsigned int nDataSize;
+        unsigned long nDataSize;
         unsigned int* pData = (unsigned int*)GetDataField(pField, nDataSize);
         if (pData != NULL && nDataSize >= 4)
         {
@@ -2383,7 +2383,7 @@ BOOL CResGFF::AddList(CResList* pList, CResStruct* pStructure, char* szLabel)
 
 // PC 0x00651140
 BOOL CResGFF::AddListElement(CResStruct* pStructure, CResList* pList,
-                             unsigned int nStructType)
+                             unsigned long nStructType)
 {
     if (pStructure == NULL)
     {
@@ -2402,7 +2402,7 @@ BOOL CResGFF::AddListElement(CResStruct* pStructure, CResList* pList,
     }
 
     CResGFFField* pField = GetField((CResStruct*)pList, pList->m_nFieldIndex);
-    unsigned int nSize;
+    unsigned long nSize;
     unsigned int* pIndices;
     if (pField == NULL || pField->m_nType != 15 ||
         (pIndices = (unsigned int*)GetDataLayoutList(pField, nSize)) == NULL ||
@@ -2439,7 +2439,7 @@ BOOL CResGFF::AddListElement(CResStruct* pStructure, CResList* pList,
 
 // PC 0x00652490
 BOOL CResGFF::AddStructToStruct(CResStruct* pNewStruct, CResStruct* pParent,
-                                char* szLabel, unsigned int nStructType)
+                                char* szLabel, unsigned long nStructType)
 {
     if (pNewStruct == NULL)
     {
@@ -2564,7 +2564,7 @@ BOOL CResGFF::WriteFieldSHORT(CResStruct* pStructure, short nValue,
 }
 
 // PC 0x00652600
-BOOL CResGFF::WriteFieldDWORD(CResStruct* pStructure, unsigned int lValue,
+BOOL CResGFF::WriteFieldDWORD(CResStruct* pStructure, unsigned long lValue,
                               char* szLabel)
 {
     if (pStructure == NULL || szLabel == NULL)
@@ -2912,7 +2912,7 @@ BOOL CResGFF::WriteFieldVector(CResStruct* pStructure, const Vector& vValue,
 
 // PC 0x00652B20
 BOOL CResGFF::WriteFieldVOID(CResStruct* pStructure, const void* pData,
-                             unsigned int nSize, char* szLabel)
+                             unsigned long nSize, char* szLabel)
 {
     if (pStructure == NULL || szLabel == NULL)
     {
@@ -2988,11 +2988,11 @@ BOOL CResGFF::WriteGFFFile(const CExoString& sFileName, unsigned short nResType)
     }
 
     Pack(0, 0);
-    return WriteGFFData(file, (unsigned int&)nResType);
+    return WriteGFFData(file, (unsigned long&)nResType);
 }
 
 // PC 0x006513B0
-BOOL CResGFF::WriteGFFData(CExoFile& file, unsigned int& nSize)
+BOOL CResGFF::WriteGFFData(CExoFile& file, unsigned long& nSize)
 {
     if (m_pHeader == NULL)
     {
@@ -3641,7 +3641,7 @@ BOOL CResGFF::WriteGFFToPointer(void** ppData, int& nSize)
 //
 
 // PC 0x00652BA0
-void CResGFF::Pack(unsigned char nFlag, unsigned int nSize)
+void CResGFF::Pack(unsigned char nFlag, unsigned long nSize)
 {
     if (m_nDataLayoutFieldWasted == 0 && m_nDataLayoutListWasted == 0)
     {

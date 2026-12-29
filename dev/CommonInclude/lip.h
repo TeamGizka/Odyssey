@@ -12,9 +12,9 @@ public:
     BOOL LoadLip(const CExoString& sLip);
     void UnloadLip();
     int GetNumVisemes();
-    unsigned char* GetVisemeIndex(unsigned int nIndex);
+    unsigned char* GetVisemeIndex(unsigned long nIndex);
     float GetAnimLength();
-    float* GetTimeIndex(unsigned int nIndex);
+    float* GetTimeIndex(unsigned long nIndex);
 
     char* m_pLipData;
     BOOL m_bLipLoaded;
@@ -33,9 +33,9 @@ public:
     BOOL LoadLip(CExoString sLip);
     void UnloadLip();
     int GetNumVisemes();
-    unsigned char* GetVisemeIndex(unsigned int nIndex);
+    unsigned char* GetVisemeIndex(unsigned long nIndex);
     float GetAnimLength();
-    float* GetTimeIndex(unsigned int nIndex);
+    float* GetTimeIndex(unsigned long nIndex);
 
     char* m_pLipData;
     BOOL m_bLipLoaded;

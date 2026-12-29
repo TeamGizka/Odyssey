@@ -48,9 +48,9 @@ int CAurInternal::FullScreen()
     return m_bFullScreen;
 }
 // PC 0x005FF270
-bool CAurInternal::GetValidMode(unsigned int* pnWidth, unsigned int* pnHeight,
+bool CAurInternal::GetValidMode(unsigned long* pnWidth, unsigned long* pnHeight,
                                unsigned char* pnBitsPerPixel,
-                               unsigned int* pnRefreshRate, bool bSetMode)
+                               unsigned long* pnRefreshRate, bool bSetMode)
 {
     bool bFoundMode;
     DWORD nModeNumber;
@@ -159,8 +159,8 @@ CAurInternalDX* CAurInternalDX::NewCAuroraInstance()
 
 // PC 0x005FF4F0
 int CAurInternalDX::Initialize(HWND hApplicationWindow, HWND hRenderWindow,
-                               unsigned int nWidth, unsigned int nHeight,
-                               unsigned char nBitsPerPixel, unsigned int nRefreshRate,
+                               unsigned long nWidth, unsigned long nHeight,
+                               unsigned char nBitsPerPixel, unsigned long nRefreshRate,
                                BOOL bFullScreen, int nColorDepth, int nDepthBits)
 {
     static int notinitialized = 1;
@@ -194,8 +194,8 @@ int CAurInternalDX::Initialize(HWND hApplicationWindow, HWND hRenderWindow,
 
 // PC 0x005FF5D0
 int CAurInternalDX::InitEditor(HWND hApplicationWindow, HWND hRenderWindow,
-                               unsigned int nWidth, unsigned int nHeight,
-                               unsigned char nBitsPerPixel, unsigned int nRefreshRate,
+                               unsigned long nWidth, unsigned long nHeight,
+                               unsigned char nBitsPerPixel, unsigned long nRefreshRate,
                                BOOL bFullScreen)
 {
     return FALSE;

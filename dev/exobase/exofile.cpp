@@ -382,7 +382,7 @@ const int CExoFile::ACCESSMODE_READWRITE = GENERIC_READ | GENERIC_WRITE;
 
 // PC 0x0065BBD0
 CExoFile::CExoFile(const CExoString& sFileName, unsigned short nResourceType,
-                   unsigned int nAccess, BOOL bSequential, BOOL bAsync)
+                   unsigned long nAccess, BOOL bSequential, BOOL bAsync)
 {
     m_bReadOnly = FALSE;
     BOOL bAppend = FALSE;
@@ -682,7 +682,7 @@ int CExoFile::GetSizeSectorAligned()
 //
 
 // PC 0x0065B750
-unsigned int CExoFile::Read(void* pData, unsigned int nSize, unsigned int nCount)
+unsigned int CExoFile::Read(void* pData, unsigned long nSize, unsigned long nCount)
 {
     if (m_hFile == INVALID_HANDLE_VALUE)
     {
@@ -853,7 +853,7 @@ void CExoFile::ReadAsync(void* pData)
     }
 }
 
-void CExoFile::ReadAsync(void* pData, unsigned int nSize, unsigned int nCount)
+void CExoFile::ReadAsync(void* pData, unsigned long nSize, unsigned long nCount)
 {
 }
 
@@ -937,7 +937,7 @@ unsigned long CExoFile::ReadAsyncBytesRead()
 //
 
 // PC 0x0065B9C0
-unsigned int CExoFile::Write(const void* pData, unsigned int nSize, unsigned int nCount)
+unsigned int CExoFile::Write(const void* pData, unsigned long nSize, unsigned long nCount)
 {
     if (m_hFile == INVALID_HANDLE_VALUE)
     {

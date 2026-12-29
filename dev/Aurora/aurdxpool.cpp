@@ -115,8 +115,8 @@ AurDirectX::RequestPoolManager* AurDirectX::RequestPoolManager::GetRef()
 }
 
 // PC 0x0063DC40
-int AurDirectX::RequestPoolManager::RequestVertexPool(unsigned int nSize, unsigned int nUsage, unsigned int nFVF,
-                                                      unsigned int* pnPool, IDirect3DDevice9* pDevice)
+int AurDirectX::RequestPoolManager::RequestVertexPool(unsigned long nSize, unsigned long nUsage, unsigned long nFVF,
+                                                      unsigned long* pnPool, IDirect3DDevice9* pDevice)
 {
     if (nSize == 0)
     {
@@ -265,7 +265,7 @@ int AurDirectX::RequestPoolManager::RequestIndexPool(unsigned int nSize, unsigne
 }
 
 // PC 0x0063E1B0
-void* AurDirectX::RequestPoolManager::LockPool(unsigned int nPool, unsigned int nOffset, unsigned int nSize, unsigned int nFlags)
+void* AurDirectX::RequestPoolManager::LockPool(unsigned long nPool, unsigned long nOffset, unsigned long nSize, unsigned long nFlags)
 {
     if (nPool == AUR_POOL_NONE)
     {
@@ -312,7 +312,7 @@ void* AurDirectX::RequestPoolManager::LockPool(unsigned int nPool, unsigned int 
 }
 
 // PC 0x0063CEC0
-IDirect3DVertexBuffer9* AurDirectX::RequestPoolManager::GetPool(unsigned int nPool)
+IDirect3DVertexBuffer9* AurDirectX::RequestPoolManager::GetPool(unsigned long nPool)
 {
     if (nPool == AUR_POOL_NONE)
     {
@@ -326,7 +326,7 @@ IDirect3DVertexBuffer9* AurDirectX::RequestPoolManager::GetPool(unsigned int nPo
 }
 
 // PC 0x0063E280
-void AurDirectX::RequestPoolManager::DeletePool(unsigned int nPool)
+void AurDirectX::RequestPoolManager::DeletePool(unsigned long nPool)
 {
     if (nPool == AUR_POOL_NONE)
     {
@@ -389,7 +389,7 @@ void AurDirectX::RequestPoolManager::DeletePool(unsigned int nPool)
 }
 
 // PC 0x0063D620
-void AurDirectX::RequestPoolManager::UnlockPool(unsigned int nPool)
+void AurDirectX::RequestPoolManager::UnlockPool(unsigned long nPool)
 {
     int nLock = FindPoolLock(nPool);
     if (nPool != AUR_POOL_NONE && nLock >= 0)
@@ -419,7 +419,7 @@ void AurDirectX::RequestPoolManager::UnlockPool(unsigned int nPool)
 }
 
 // PC 0x0063CEF0
-bool AurDirectX::RequestPoolManager::ResizePool(unsigned int nPool, unsigned int nSize, IDirect3DDevice9* pDevice)
+bool AurDirectX::RequestPoolManager::ResizePool(unsigned long nPool, unsigned long nSize, IDirect3DDevice9* pDevice)
 {
     if (nPool == AUR_POOL_NONE)
     {
@@ -513,7 +513,7 @@ void AurDirectX::RequestPoolManager::ShutdownPool()
 }
 
 // PC 0x0063D200
-unsigned int AurDirectX::RequestPoolManager::GetPoolSize(unsigned int nPool)
+unsigned int AurDirectX::RequestPoolManager::GetPoolSize(unsigned long nPool)
 {
     if (nPool == AUR_POOL_NONE)
     {
@@ -606,7 +606,7 @@ void AurDirectX::RequestPoolManager::RestoreBuffers()
 }
 
 // PC 0x0063D4D0
-void AurDirectX::RequestPoolManager::FindMinMaxIndex(unsigned int nPool)
+void AurDirectX::RequestPoolManager::FindMinMaxIndex(unsigned long nPool)
 {
     unsigned short* pIndices = m_ppIndexPoolData[nPool];
     unsigned short nMaxIndex = 0;

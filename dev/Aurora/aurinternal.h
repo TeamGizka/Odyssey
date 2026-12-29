@@ -14,17 +14,17 @@ public:
     virtual ~CAurora() {}
     virtual int FullScreen() = 0;
     virtual int Initialize(HWND hApplicationWindow, HWND hRenderWindow,
-                           unsigned int nWidth, unsigned int nHeight,
+                           unsigned long nWidth, unsigned long nHeight,
                            unsigned char nBitsPerPixel,
-                           unsigned int nRefreshRate, BOOL bFullScreen,
+                           unsigned long nRefreshRate, BOOL bFullScreen,
                            int nColorDepth, int nDepthBits) = 0;
-    virtual bool GetValidMode(unsigned int* pnWidth, unsigned int* pnHeight,
+    virtual bool GetValidMode(unsigned long* pnWidth, unsigned long* pnHeight,
                               unsigned char* pnBitsPerPixel,
-                              unsigned int* pnRefreshRate, bool bSetMode) = 0;
+                              unsigned long* pnRefreshRate, bool bSetMode) = 0;
     virtual int InitEditor(HWND hApplicationWindow, HWND hRenderWindow,
-                           unsigned int nWidth, unsigned int nHeight,
+                           unsigned long nWidth, unsigned long nHeight,
                            unsigned char nBitsPerPixel,
-                           unsigned int nRefreshRate, BOOL bFullScreen) = 0;
+                           unsigned long nRefreshRate, BOOL bFullScreen) = 0;
     virtual void Reshape(int nWidth, int nHeight) = 0;
     virtual void RestoreDesktopDisplayMode() = 0;
     virtual void RestoreAuroraDisplayMode() = 0;
@@ -46,9 +46,9 @@ public:
     virtual ~CAurInternal() {}
 
     virtual int FullScreen();
-    virtual bool GetValidMode(unsigned int* pnWidth, unsigned int* pnHeight,
+    virtual bool GetValidMode(unsigned long* pnWidth, unsigned long* pnHeight,
                               unsigned char* pnBitsPerPixel,
-                              unsigned int* pnRefreshRate, bool bSetMode);
+                              unsigned long* pnRefreshRate, bool bSetMode);
     virtual void RestoreDesktopDisplayMode();
     virtual void RestoreAuroraDisplayMode();
     virtual int ResetGammaRamp(float fGamma, BOOL bSaveGamma);
@@ -84,12 +84,12 @@ public:
     static CAurInternalDX* NewCAuroraInstance();
 
     virtual int Initialize(HWND hApplicationWindow, HWND hRenderWindow,
-                           unsigned int nWidth, unsigned int nHeight,
-                           unsigned char nBitsPerPixel, unsigned int nRefreshRate,
+                           unsigned long nWidth, unsigned long nHeight,
+                           unsigned char nBitsPerPixel, unsigned long nRefreshRate,
                            BOOL bFullScreen, int nColorDepth, int nDepthBits);
     virtual int InitEditor(HWND hApplicationWindow, HWND hRenderWindow,
-                           unsigned int nWidth, unsigned int nHeight,
-                           unsigned char nBitsPerPixel, unsigned int nRefreshRate,
+                           unsigned long nWidth, unsigned long nHeight,
+                           unsigned char nBitsPerPixel, unsigned long nRefreshRate,
                            BOOL bFullScreen);
     virtual void Reshape(int nWidth, int nHeight);
     virtual void ShutDown(BOOL bReleaseRenderer);

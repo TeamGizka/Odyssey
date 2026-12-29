@@ -65,7 +65,7 @@ int CLIP::GetNumVisemes()
     return m_nNumVisemes;
 }
 
-unsigned char* CLIP::GetVisemeIndex(unsigned int nIndex)
+unsigned char* CLIP::GetVisemeIndex(unsigned long nIndex)
 {
     return nIndex < (unsigned int)m_nNumVisemes ? &m_pVisemes[nIndex * LIP_FRAME_BYTES] : NULL;
 }
@@ -75,7 +75,7 @@ float CLIP::GetAnimLength()
     return m_AnimLength;
 }
 
-float* CLIP::GetTimeIndex(unsigned int nIndex)
+float* CLIP::GetTimeIndex(unsigned long nIndex)
 {
     return nIndex < (unsigned int)m_nNumVisemes ? &m_pHeadMoves[nIndex * LIP_FRAME_FLOATS] : NULL;
 }
@@ -136,7 +136,7 @@ int CBIP::GetNumVisemes()
     return m_nEntryCount;
 }
 
-unsigned char* CBIP::GetVisemeIndex(unsigned int nIndex)
+unsigned char* CBIP::GetVisemeIndex(unsigned long nIndex)
 {
     return nIndex < (unsigned int)m_nEntryCount ? &m_pVisemes[nIndex * LIP_FRAME_BYTES] : NULL;
 }
@@ -146,7 +146,7 @@ float CBIP::GetAnimLength()
     return m_AnimLength;
 }
 
-float* CBIP::GetTimeIndex(unsigned int nIndex)
+float* CBIP::GetTimeIndex(unsigned long nIndex)
 {
     return nIndex < (unsigned int)m_nEntryCount ? &m_pHeadMoves[nIndex * LIP_FRAME_FLOATS] : NULL;
 }

@@ -291,12 +291,12 @@ typedef stdext::hash_map<CharPair, CharInfo, CompareCharPair, Game_Allocator<std
 class CFontCache : public Game_Object
 {
 public:
-    CFontCache(unsigned int nWidth, unsigned int nHeight, unsigned int nDepth, IDirect3DDevice9* pDevice,
-               unsigned int nCellWidth, unsigned int nCellHeight);
+    CFontCache(unsigned long nWidth, unsigned long nHeight, unsigned long nDepth, IDirect3DDevice9* pDevice,
+               unsigned long nCellWidth, unsigned long nCellHeight);
     ~CFontCache();
 
-    static CFontCache* CreateInstance(unsigned int nWidth, unsigned int nHeight, unsigned int nDepth,
-                                      IDirect3DDevice9* pDevice, unsigned int nCellWidth, unsigned int nCellHeight);
+    static CFontCache* CreateInstance(unsigned long nWidth, unsigned long nHeight, unsigned long nDepth,
+                                      IDirect3DDevice9* pDevice, unsigned long nCellWidth, unsigned long nCellHeight);
     void Release();
 
     void ClearCache();
@@ -410,7 +410,7 @@ public:
 CExoString FixFontFileSpecifier(const char* sFileName);
 void CloseOpenFileHandles();
 void OptimizeFileAccessByKeepingFileHandle();
-int Game_ResourceLoad(const char* sFileName, unsigned char*& pBuffer, unsigned int nSize, unsigned int nOffset,
+int Game_ResourceLoad(const char* sFileName, unsigned char*& pBuffer, unsigned long nSize, unsigned long nOffset,
                       Callback* pCallback);
 void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCache,
                                   const CMetaFont* pMetaFont, wchar_t* sText, unsigned int nColor,

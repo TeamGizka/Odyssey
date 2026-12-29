@@ -42,7 +42,7 @@ public:
 
     CAuroraTexture(CResRef cResRef, BOOL bAutoRequest);
     virtual ~CAuroraTexture();
-    BOOL GetTextureAttrib(unsigned int* pnWidth, unsigned int* pnHeight, unsigned char* pnDepth);
+    BOOL GetTextureAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnDepth);
     unsigned char* GetTextureDataPtr();
     unsigned int GetTextureDataSize();
     BOOL CopyTextureData(unsigned char* pData);

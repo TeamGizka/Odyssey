@@ -62,7 +62,7 @@ public:
 
     BOOL Load2DArray();
     BOOL Load2DArray(const CExoString& sFileName, const CExoString& sSheetName);
-    BOOL Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked);
+    BOOL Load2DArrayDataBytes(char* pData, unsigned long nSize, BOOL bPacked);
     void CopyAsFixed(const I2DAProducer* pProducer);
     void Unload2DArray();
     void CopyAsMutable(const I2DAProducer*);
@@ -100,10 +100,10 @@ protected:
     BOOL AllocateMutableData();
     BOOL GetCExoStringEntryImpl(int nRow, int nColumn, CExoString* pString) const;
     const char* GetCharStarEntryImpl(int nRow, int nColumn) const;
-    unsigned int GetNextLineLength(char* pBuffer, unsigned int nBufferSize);
-    BOOL GetNextToken(char** pBuffer, unsigned int* pBufferSize, char* pToken,
-                      unsigned int* pLeadingWhiteSpaceSize);
-    BOOL SkipNewLines(char** pBuffer, unsigned int* pBufferSize);
+    unsigned int GetNextLineLength(char* pBuffer, unsigned long nBufferSize);
+    BOOL GetNextToken(char** pBuffer, unsigned long* pBufferSize, char* pToken,
+                      unsigned long* pLeadingWhiteSpaceSize);
+    BOOL SkipNewLines(char** pBuffer, unsigned long* pBufferSize);
 
 public:
     CExoString m_sDefaultValue;

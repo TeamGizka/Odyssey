@@ -372,9 +372,9 @@ public:
     static void SetFogModev(Aurora::AuroraEnableEnums nMode, const Vector& vValue);
     static void SetTextureParameteri(Aurora::AuroraTexParamTargets nTarget,
                                      Aurora::AuroraTexParamModes nMode, int nValue);
-    static void SetVertexBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount);
-    static void SetNormalBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount);
-    static void SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount);
+    static void SetVertexBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool, int nCount);
+    static void SetNormalBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool, int nCount);
+    static void SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool, int nCount);
     static void SetMipMapLODBias(int nStage, float fBias);
     static void SetCurrentStageTID(unsigned int nStage, unsigned int nTID);
     static void SetActiveTexture(unsigned int nStage) { cm_uiCurrentStage = nStage; }
@@ -398,13 +398,13 @@ public:
     static void SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1);
     static void SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3);
     static void BeginImmediatePrimitive(Aurora::AuroraPrimitiveTypes nType);
-    static void EndImmediatePrimitive(unsigned int nFlags);
+    static void EndImmediatePrimitive(unsigned long nFlags);
     static void BeginScene();
     static void EndScene(BOOL bPresent);
     static void* BeginSoftwareSkinning();
     static void EndSoftwareSkinning();
     static void SetMultiSampleType(D3DMULTISAMPLE_TYPE nType);
-    static void RenderObjectsVTCQuad(unsigned int nPool, int nVertices);
+    static void RenderObjectsVTCQuad(unsigned long nPool, int nVertices);
     static void RenderObjectsVTCQuadUP(RenderVertexVTC* pVertices, int nVertices);
     static void ShutdownPool();
     static void SetD3DDevice(IDirect3DDevice9* pDevice);
@@ -419,11 +419,11 @@ public:
     static void CopyTextureToTextureMemory(const void* pImage, D3DLOCKED_RECT* pLock, int nWidth, int nHeight,
                                            Aurora::AuroraTextureFormats nFormat);
     static void SetUpMatrixConstantsForShaders();
-    static void RestoreVertexBuffer(unsigned int nPool);
+    static void RestoreVertexBuffer(unsigned long nPool);
     static void BackUpGraphics();
     static void RestoreGraphics();
-    static void RenderObjectsV(Aurora::AuroraPrimitiveTypes nType, unsigned int nPool, int nCount, int nStart);
-    static IDirect3DVertexBuffer9* GetPool(unsigned int nPool);
+    static void RenderObjectsV(Aurora::AuroraPrimitiveTypes nType, unsigned long nPool, int nCount, int nStart);
+    static IDirect3DVertexBuffer9* GetPool(unsigned long nPool);
     static void DeleteProgramsNV(unsigned int nCount, unsigned int* pnPrograms);
     static bool IsProgramNV(unsigned int nProgram);
     static HRESULT SetQuadIndexBuffer(int nQuads);
@@ -497,8 +497,8 @@ public:
     static IDirect3DTexture9* cm_PFQuarterTarget2;
 
     static unsigned long RequestPool(Aurora::AuroraBufferRequestType nType, unsigned long nSize, int nUsage, int nFlags, unsigned long* pnPool);
-    static void DeletePool(unsigned int nPool);
-    static bool ResizePool(unsigned int nPool, unsigned int nSize);
+    static void DeletePool(unsigned long nPool);
+    static bool ResizePool(unsigned long nPool, unsigned long nSize);
     static void SetVertexShaderConstant(unsigned int nRegister, float fX, float fY, float fZ, float fW);
     static void SetPixelShaderConstant(unsigned int nRegister, const float* pfConstant, unsigned int nCount);
     static void ResetTextureStages();
@@ -559,7 +559,7 @@ public:
 private:
     static D3DCOLORVALUE cm_matDiffuseColor;
 public:
-    static void PushAttrib(unsigned int nMask);
+    static void PushAttrib(unsigned long nMask);
     static void PushAttribA();
     static void PopAttrib();
     static void SetBlendFunc(Aurora::AuroraBlendModes nSource, Aurora::AuroraBlendModes nDestination);

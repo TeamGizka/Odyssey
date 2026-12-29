@@ -633,7 +633,7 @@ void CSoundSource::UpdatePosition(Vector vPosition)
 // PC 0x00676F70
 BOOL CSoundSource::PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nVariation, float fVolume, int bLoop)
 {
-    unsigned int nResult = 0;
+    unsigned long nResult = 0;
     if (!g_pExoSound->m_bAudioStarted)
     {
         return FALSE;
@@ -764,7 +764,7 @@ BOOL CSoundSource::PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned lon
 // PC 0x006772C0
 void CSoundSource::PlayOneShotCue(const CExoString& sCue, unsigned long nVariation)
 {
-    unsigned int nResult = 0;
+    unsigned long nResult = 0;
     if (g_pExoSound->m_bAudioStarted)
     {
         CSoundCueBank* pCueBank = g_pExoSound->GetSoundCueBank(sCue);
@@ -1055,7 +1055,7 @@ void CSoundSource::HandleMute(int bUnmute)
 // PC 0x00677520
 void CSoundSource::UnMuteSoundCue(CSoundCue* pCue)
 {
-    unsigned int nResult = 0;
+    unsigned long nResult = 0;
     if (pCue->m_bMuted)
     {
         if (pCue->m_pSoundBank != NULL)
@@ -1515,7 +1515,7 @@ void CSoundSource::RemoveSoundCue(unsigned long nCue)
 }
 
 // PC 0x00676E50
-void CSoundSource::Debug_NumberCuesPlaying(unsigned int* pPlaying, unsigned int* pTotal)
+void CSoundSource::Debug_NumberCuesPlaying(unsigned long* pPlaying, unsigned long* pTotal)
 {
     if (m_pSoundCue != NULL && m_pSoundCue->m_bPlaying)
     {

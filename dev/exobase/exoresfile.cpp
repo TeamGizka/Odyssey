@@ -680,7 +680,7 @@ BOOL CExoKeyTable::AddResourceImageContents(BOOL bPopulateTable, BOOL bAutoRemov
 
 // PC 0x00661530
 CKeyTableEntry* CExoKeyTable::AddKey(const CResRef& cNewResRef, unsigned short nType,
-                                     unsigned int nNewResID, BOOL bPopulateEntry)
+                                     unsigned long nNewResID, BOOL bPopulateEntry)
 {
     int nCollisions = 0;
     CKeyTableEntry* pKeyEntry = NULL;
@@ -1588,7 +1588,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
 }
 
 // PC 0x00661820
-CKeyTableEntry* CExoKeyTable::AllocateTable(unsigned int nTableEntries)
+CKeyTableEntry* CExoKeyTable::AllocateTable(unsigned long nTableEntries)
 {
     if (nTableEntries == 0)
     {
@@ -1672,8 +1672,8 @@ CKeyTableEntry* CExoKeyTable::AllocateTable(unsigned int nTableEntries)
 //
 
 // PC 0x00662F20
-BOOL CExoKeyTable::BuildNewTable(unsigned int nTableType, const CExoString& sName,
-                                 unsigned int nTableID, BOOL bPopulateTable,
+BOOL CExoKeyTable::BuildNewTable(unsigned long nTableType, const CExoString& sName,
+                                 unsigned long nTableID, BOOL bPopulateTable,
                                  BOOL bBackgroundLoad, BOOL bAutoRemove, BOOL bReserved)
 {
     if (sName == "")
@@ -1904,7 +1904,7 @@ unsigned int CExoKeyTable::GetResID(const CResRef& cResRef, RESTYPE nType)
     return 0xFFFFFFFF;
 }
 
-BOOL CExoKeyTable::GetTableEntry(unsigned int nIndex, CResRef& cResRef, RESTYPE& nType)
+BOOL CExoKeyTable::GetTableEntry(unsigned long nIndex, CResRef& cResRef, RESTYPE& nType)
 {
     if (m_pEntries != NULL && nIndex < m_nTableEntries)
     {
@@ -1922,7 +1922,7 @@ BOOL CExoKeyTable::GetTableEntry(unsigned int nIndex, CResRef& cResRef, RESTYPE&
 }
 
 // PC 0x00660510
-BOOL CExoKeyTable::GetTableIndex(unsigned int& nIndex, const CResRef& cResRef,
+BOOL CExoKeyTable::GetTableIndex(unsigned long& nIndex, const CResRef& cResRef,
                                  unsigned short nType)
 {
     if (m_pEntries == NULL)
@@ -2123,7 +2123,7 @@ unsigned int CExoKeyTable::Hash(const CResRef& cResRef, unsigned short nType)
 // PC 0x006630C0
 void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
 {
-    unsigned int nIndex = 0;
+    unsigned long nIndex = 0;
     CKeyTableEntry* pKeyEntry = NULL;
     CExoKeyTable* pKeyTable = NULL;
     CKeyTableEntry* pOldEntries = m_pEntries;
@@ -2464,7 +2464,7 @@ void CExoResFile::DeleteRefCount()
 }
 
 // PC 0x00660710
-unsigned int CExoResFile::GetResourceSize(unsigned int nID)
+unsigned int CExoResFile::GetResourceSize(unsigned long nID)
 {
     return m_pBiffVarResEntry[nID & 0x3FFF].nSize;
 }
@@ -2725,8 +2725,8 @@ BOOL CExoResFile::LoadHeader()
 }
 
 // PC 0x006609F0
-unsigned int CExoResFile::ReadResource(unsigned int nID, void* pData, unsigned int nSize,
-                                       unsigned int nDataOffset)
+unsigned int CExoResFile::ReadResource(unsigned long nID, void* pData, unsigned long nSize,
+                                       unsigned long nDataOffset)
 {
     if (!m_bLoaded || pData == NULL)
     {
@@ -2751,8 +2751,8 @@ unsigned int CExoResFile::ReadResource(unsigned int nID, void* pData, unsigned i
 }
 
 // PC 0x00660A70
-void CExoResFile::ReadResourceAsync(unsigned int nID, void* pData, unsigned int nSize,
-                                    unsigned int nDataOffset)
+void CExoResFile::ReadResourceAsync(unsigned long nID, void* pData, unsigned long nSize,
+                                    unsigned long nDataOffset)
 {
     if (!m_bLoaded || pData == NULL)
     {
@@ -2968,7 +2968,7 @@ void CExoEncapsulatedFile::DeleteRefCount()
 }
 
 // PC 0x00660BB0
-unsigned int CExoEncapsulatedFile::GetResourceSize(unsigned int nID)
+unsigned int CExoEncapsulatedFile::GetResourceSize(unsigned long nID)
 {
     return m_pResListEntry[nID & 0x3FFF].nSize;
 }
@@ -3384,8 +3384,8 @@ BOOL CExoEncapsulatedFile::LoadHeader()
 //
 
 // PC 0x00661000
-unsigned int CExoEncapsulatedFile::ReadResource(unsigned int nID, void* pData, unsigned int nSize,
-                                                unsigned int nDataOffset)
+unsigned int CExoEncapsulatedFile::ReadResource(unsigned long nID, void* pData, unsigned long nSize,
+                                                unsigned long nDataOffset)
 {
     if (!m_bLoaded || pData == NULL)
     {
@@ -3422,8 +3422,8 @@ unsigned int CExoEncapsulatedFile::ReadResource(unsigned int nID, void* pData, u
 }
 
 // PC 0x006610D0
-void CExoEncapsulatedFile::ReadResourceAsync(unsigned int nID, void* pData, unsigned int nSize,
-                                             unsigned int nDataOffset)
+void CExoEncapsulatedFile::ReadResourceAsync(unsigned long nID, void* pData, unsigned long nSize,
+                                             unsigned long nDataOffset)
 {
     if (!m_bLoaded || pData == NULL)
     {
@@ -3701,7 +3701,7 @@ void CExoResourceImageFile::DeleteRefCount()
 }
 
 // PC 0x00661CA0
-unsigned int CExoResourceImageFile::GetResourceSize(unsigned int nID)
+unsigned int CExoResourceImageFile::GetResourceSize(unsigned long nID)
 {
     return GetKeyListEntry(nID & 0x3FFF).m_nSize;
 }
@@ -3789,7 +3789,7 @@ BOOL CExoResourceImageFile::Initialize()
 }
 
 // PC 0x00661CE0
-void* CExoResourceImageFile::GetResource(unsigned int nID)
+void* CExoResourceImageFile::GetResource(unsigned long nID)
 {
     return m_pImageFile + GetKeyListEntry(nID & 0x3FFF).m_nOffset;
 }
@@ -4060,8 +4060,8 @@ BOOL CExoResourceImageFile::LoadHeader()
 }
 
 // PC 0x00661D20
-unsigned int CExoResourceImageFile::ReadResource(unsigned int nID, void* pData, unsigned int nSize,
-                                                 unsigned int nDataOffset)
+unsigned int CExoResourceImageFile::ReadResource(unsigned long nID, void* pData, unsigned long nSize,
+                                                 unsigned long nDataOffset)
 {
     if (m_bLoaded && pData != NULL)
     {
@@ -4081,8 +4081,8 @@ unsigned int CExoResourceImageFile::ReadResource(unsigned int nID, void* pData, 
 }
 
 // PC 0x00661520
-void CExoResourceImageFile::ReadResourceAsync(unsigned int nID, void* pData, unsigned int nSize,
-                                              unsigned int nDataOffset)
+void CExoResourceImageFile::ReadResourceAsync(unsigned long nID, void* pData, unsigned long nSize,
+                                              unsigned long nDataOffset)
 {
     ReadResource(nID, pData, nSize, nDataOffset);
 }
@@ -4097,7 +4097,7 @@ CExoResourceImageFileEntry* CExoResourceImageFile::GetKeyList()
     return (CExoResourceImageFileEntry*)(m_pImageFile + GetHeader()->m_nEntryOffset);
 }
 
-CExoResourceImageFileEntry CExoResourceImageFile::GetKeyListEntry(unsigned int nIndex)
+CExoResourceImageFileEntry CExoResourceImageFile::GetKeyListEntry(unsigned long nIndex)
 {
     return GetKeyList()[nIndex];
 }

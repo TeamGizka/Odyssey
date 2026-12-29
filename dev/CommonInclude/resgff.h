@@ -133,51 +133,51 @@ public:
         return NULL;
     }
 
-    CResGFFField* GetField(CResGFFStruct* pStruct, unsigned int nIndex);
-    CResGFFField* GetField(CResStruct* pStructure, unsigned int nIndex);
-    unsigned char* GetDataField(CResGFFField* pField, unsigned int& nSize);
+    CResGFFField* GetField(CResGFFStruct* pStruct, unsigned long nIndex);
+    CResGFFField* GetField(CResStruct* pStructure, unsigned long nIndex);
+    unsigned char* GetDataField(CResGFFField* pField, unsigned long& nSize);
     unsigned char* GetDataLayoutList(CResGFFField* pField,
-                                     unsigned int& nSize);
+                                     unsigned long& nSize);
 
     int InitializeForWriting();
-    int AddStruct(unsigned int nStructType);
+    int AddStruct(unsigned long nStructType);
     int AddLabel(char* szLabel);
-    unsigned char* AddDataField(unsigned int nOldOffset,
-                                unsigned int nOldSize, unsigned int nSize);
-    unsigned char* AddDataLayoutField(unsigned int nOldOffset,
-                                      unsigned int nOldSize,
-                                      unsigned int nSize);
-    unsigned char* AddDataLayoutList(unsigned int nOldOffset,
-                                     unsigned int nOldSize,
-                                     unsigned int nSize);
+    unsigned char* AddDataField(unsigned long nOldOffset,
+                                unsigned long nOldSize, unsigned long nSize);
+    unsigned char* AddDataLayoutField(unsigned long nOldOffset,
+                                      unsigned long nOldSize,
+                                      unsigned long nSize);
+    unsigned char* AddDataLayoutList(unsigned long nOldOffset,
+                                     unsigned long nOldSize,
+                                     unsigned long nSize);
     int GetFileData(char* szFileName);
     int GetElementType(CResStruct* pStructure);
     unsigned int GetFieldCount(CResStruct* pStructure);
     BOOL GetTopLevelStruct(CResStruct* pStructure);
     BOOL CreateGFFFile(CResStruct* pStructure, const CExoString& sFileType);
-    BOOL WriteGFFData(CExoFile& file, unsigned int& nSize);
+    BOOL WriteGFFData(CExoFile& file, unsigned long& nSize);
     BOOL WriteGFFFile(char* szFileName);
     BOOL WriteGFFToPointer(void** ppData, int& nSize);
     int GetTotalSize();
     unsigned int GetFieldByLabel(CResStruct* pStructure, char* szLabel);
     CResGFFField* AddField(CResStruct* pStructure, char* szLabel,
-                           unsigned int nFieldType);
+                           unsigned long nFieldType);
     int GetFieldType(CResStruct* pStructure, char* szLabel,
-                     unsigned int nIndex);
+                     unsigned long nIndex);
     unsigned int GetFieldSize(CResStruct* pStructure, char* szLabel,
-                               unsigned int nIndex);
+                               unsigned long nIndex);
 
     BOOL GetList(CResList* pList, CResStruct* pStructure, char* szLabel);
     unsigned int GetListCount(CResList* pList);
     BOOL GetListElement(CResStruct* pStructure, CResList* pList,
-                        unsigned int nIndex);
+                        unsigned long nIndex);
     BOOL GetStructFromStruct(CResStruct* pNewStruct, CResStruct* pParent,
                              char* szLabel);
     BOOL AddStructToStruct(CResStruct* pNewStruct, CResStruct* pParent,
-                           char* szLabel, unsigned int nStructType);
+                           char* szLabel, unsigned long nStructType);
     BOOL AddList(CResList* pList, CResStruct* pStructure, char* szLabel);
     BOOL AddListElement(CResStruct* pStructure, CResList* pList,
-                        unsigned int nStructType);
+                        unsigned long nStructType);
 
     unsigned char ReadFieldBYTE(CResStruct* pStructure, char* szLabel,
                                 int& bSuccess, unsigned char nDefault);
@@ -188,7 +188,7 @@ public:
     short ReadFieldSHORT(CResStruct* pStructure, char* szLabel, int& bSuccess,
                          short nDefault);
     unsigned int ReadFieldDWORD(CResStruct* pStructure, char* szLabel,
-                                 int& bSuccess, unsigned int nDefault);
+                                 int& bSuccess, unsigned long nDefault);
     int ReadFieldINT(CResStruct* pStructure, char* szLabel, int& bSuccess,
                      int nDefault);
     float ReadFieldFLOAT(CResStruct* pStructure, char* szLabel, int& bSuccess,
@@ -207,7 +207,7 @@ public:
     Vector ReadFieldVector(CResStruct* pStructure, char* szLabel,
                            int& bSuccess, const Vector& vDefault);
     void* ReadFieldVOID(CResStruct* pStructure, void* pBuffer,
-                        unsigned int nSize, char* szLabel, int& bSuccess,
+                        unsigned long nSize, char* szLabel, int& bSuccess,
                         void* pDefault);
 
     BOOL WriteFieldBYTE(CResStruct* pStructure, unsigned char nValue,
@@ -216,7 +216,7 @@ public:
     BOOL WriteFieldWORD(CResStruct* pStructure, unsigned short wValue,
                         char* szLabel);
     BOOL WriteFieldSHORT(CResStruct* pStructure, short nValue, char* szLabel);
-    BOOL WriteFieldDWORD(CResStruct* pStructure, unsigned int lValue,
+    BOOL WriteFieldDWORD(CResStruct* pStructure, unsigned long lValue,
                          char* szLabel);
     BOOL WriteFieldINT(CResStruct* pStructure, int nValue, char* szLabel);
     BOOL WriteFieldDWORD64(CResStruct* pStructure, unsigned __int64 nValue,
@@ -249,7 +249,7 @@ public:
             return TRUE;
         return WriteFieldWORD(pStructure, wValue, szLabel);
     }
-    BOOL WriteFieldDWORD(CResStruct* pStructure, unsigned int lValue,
+    BOOL WriteFieldDWORD(CResStruct* pStructure, unsigned long lValue,
                          char* szLabel, unsigned int lDefault)
     {
         if (lValue == lDefault)
@@ -293,7 +293,7 @@ public:
         return WriteFieldCExoLocString(pStructure, lsValue, szLabel);
     }
     BOOL WriteFieldVOID(CResStruct* pStructure, const void* pData,
-                        unsigned int nSize, char* szLabel);
+                        unsigned long nSize, char* szLabel);
     BOOL WriteFieldQuaternion(CResStruct* pStructure, const Quaternion& qValue,
                               char* szLabel);
     BOOL WriteFieldVector(CResStruct* pStructure, const Vector& vValue,
@@ -314,19 +314,19 @@ public:
         return WriteFieldVector(pStructure, vValue, szLabel);
     }
 
-    void Pack(unsigned char nFlag, unsigned int nSize);
+    void Pack(unsigned char nFlag, unsigned long nSize);
     BOOL WriteGFFFile(const CExoString& sFileName, RESTYPE nResType);
     unsigned int ByteSwap(unsigned int nValue);
     unsigned __int64 ByteSwap64(unsigned __int64 nValue);
-    char* GetLabel(CResStruct* pStructure, unsigned int nIndex);
-    void* GetDataLayoutField(CResGFFField* pField, unsigned int& nSize);
+    char* GetLabel(CResStruct* pStructure, unsigned long nIndex);
+    void* GetDataLayoutField(CResGFFField* pField, unsigned long& nSize);
     unsigned int GetFieldCount(CResGFFStruct* pStruct);
     BOOL IsDataInPlace(unsigned int nType);
     void GetGFFFileInfo(CExoString* psFileType, CExoString* psFileVersion);
     BOOL GetDataFromPointer(void* pData, int nDataSize);
     void SetFileType(char* szFileType);
-    char* GetFieldLabel(CResStruct* pStructure, unsigned int nIndex);
-    char* GetFieldStringID(CResStruct* pStructure, unsigned int nIndex);
+    char* GetFieldLabel(CResStruct* pStructure, unsigned long nIndex);
+    char* GetFieldStringID(CResStruct* pStructure, unsigned long nIndex);
     __int64 ReadFieldINT64(CResStruct* pStructure, char* szLabel, int& bSuccess, __int64 nDefault);
     int SetFieldINT(CResStruct* pStructure, char* szLabel, int& bSuccess, int nValue);
     double ReadFieldDOUBLE(CResStruct* pStructure, char* szLabel, int& bSuccess, double fDefault);

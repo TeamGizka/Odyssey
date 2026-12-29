@@ -26,7 +26,7 @@ extern List<sPoolLock> g_listPoolLock;
 
 namespace AurDirectX
 {
-unsigned int D3DUsageConvert(unsigned int nUsage);
+unsigned int D3DUsageConvert(unsigned long nUsage);
 unsigned int D3DFormatConvert(unsigned long nFormat);
 unsigned int D3DLockModeConvert(unsigned long nLockMode);
 
@@ -52,20 +52,20 @@ public:
 
     static RequestPoolManager* GetRef();
 
-    IDirect3DVertexBuffer9* GetPool(unsigned int nPool);
-    bool ResizePool(unsigned int nPool, unsigned int nSize, IDirect3DDevice9* pDevice);
+    IDirect3DVertexBuffer9* GetPool(unsigned long nPool);
+    bool ResizePool(unsigned long nPool, unsigned long nSize, IDirect3DDevice9* pDevice);
     void ShutdownPool();
-    unsigned int GetPoolSize(unsigned int nPool);
+    unsigned int GetPoolSize(unsigned long nPool);
     void BackUpBuffers();
     void RestoreBuffers();
-    void FindMinMaxIndex(unsigned int nPool);
-    void UnlockPool(unsigned int nPool);
-    int RequestVertexPool(unsigned int nSize, unsigned int nUsage, unsigned int nFVF,
-                          unsigned int* pnPool, IDirect3DDevice9* pDevice);
+    void FindMinMaxIndex(unsigned long nPool);
+    void UnlockPool(unsigned long nPool);
+    int RequestVertexPool(unsigned long nSize, unsigned long nUsage, unsigned long nFVF,
+                          unsigned long* pnPool, IDirect3DDevice9* pDevice);
     int RequestIndexPool(unsigned int nSize, unsigned int nUsage, D3DFORMAT nFormat,
                          unsigned int* pnPool, IDirect3DDevice9* pDevice);
-    void* LockPool(unsigned int nPool, unsigned int nOffset, unsigned int nSize, unsigned int nFlags);
-    void DeletePool(unsigned int nPool);
+    void* LockPool(unsigned long nPool, unsigned long nOffset, unsigned long nSize, unsigned long nFlags);
+    void DeletePool(unsigned long nPool);
 
     static RequestPoolManager* g_pRequestPoolManager;
 

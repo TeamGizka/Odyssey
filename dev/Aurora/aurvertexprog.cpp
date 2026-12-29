@@ -2978,7 +2978,7 @@ VertexProgram* VertexProgramManager::GetFixedFunctionShader(MdlNodeTriMesh* pNod
 }
 
 // PC 0x0063E5B0
-VertexProgram* VertexProgramManager::GetFixedFunctionShader(unsigned int nFlags, bool bAllowLit)
+VertexProgram* VertexProgramManager::GetFixedFunctionShader(unsigned long nFlags, bool bAllowLit)
 {
     if (!(nFlags & FIXED_FUNCTION_POSITION))
     {

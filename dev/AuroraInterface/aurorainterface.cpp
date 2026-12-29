@@ -193,8 +193,8 @@ CAuroraInterface::~CAuroraInterface()
 unsigned short CAuroraInterface::GetHighestPriorityTextureFormat(CResRef resRef, BOOL bTXB, BOOL bDDS, BOOL b4PC,
                                                       BOOL bTGA)
 {
-    unsigned int nTGA = CExoResMan::TABLE_NONE;
-    unsigned int nTXB = CExoResMan::TABLE_NONE;
+    unsigned long nTGA = CExoResMan::TABLE_NONE;
+    unsigned long nTXB = CExoResMan::TABLE_NONE;
     if (bTXB && !g_pExoResMan->Exists(resRef, RESTYPE_TXB, &nTXB))
     {
         nTXB = CExoResMan::TABLE_NONE;
@@ -284,8 +284,8 @@ void CAuroraInterface::RequestModel(char* szName)
 unsigned char* CAuroraInterface::GetRaster(char* szName, int* pnWidth, int* pnHeight, int* pnBytesPerPixel)
 {
     CAuroraTexture* pTexture;
-    unsigned int nWidth;
-    unsigned int nHeight;
+    unsigned long nWidth;
+    unsigned long nHeight;
     unsigned char nBitsPerPixel;
     unsigned int nBpp;
 
@@ -593,7 +593,7 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
     }
     else if (strcmp(szBuffer, "TXI") == 0)
     {
-        if (g_pExoResMan->Exists(szName, RESTYPE_TXB, (unsigned int*)NULL))
+        if (g_pExoResMan->Exists(szName, RESTYPE_TXB, (unsigned long*)NULL))
         {
             CAuroraProcessedTexture* pProcessedTexture = new CAuroraProcessedTexture(szName, FALSE);
             if (pProcessedTexture == NULL)

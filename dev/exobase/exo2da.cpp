@@ -1105,7 +1105,7 @@ BOOL C2DA::SetBlankEntry(const CExoString& sRowLabel, int nColumn)
     return FALSE;
 }
 
-unsigned int C2DA::GetNextLineLength(char* pBuffer, unsigned int nBufferSize)
+unsigned int C2DA::GetNextLineLength(char* pBuffer, unsigned long nBufferSize)
 {
     unsigned int nLength;
 
@@ -1121,8 +1121,8 @@ unsigned int C2DA::GetNextLineLength(char* pBuffer, unsigned int nBufferSize)
 }
 
 // PC 0x00658720
-BOOL C2DA::GetNextToken(char** ppData, unsigned int* pnSize, char* szToken,
-                        unsigned int* pnSkipped)
+BOOL C2DA::GetNextToken(char** ppData, unsigned long* pnSize, char* szToken,
+                        unsigned long* pnSkipped)
 {
     if (*pnSize == 0)
     {
@@ -1548,14 +1548,14 @@ BOOL C2DA::Load2DArray(const char* sFileName)
 //
 
 // PC 0x00659180
-BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked)
+BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned long nSize, BOOL bPacked)
 {
     int nColumns = 0;
     CExoString sDefault("");
     char szToken[256];
-    unsigned int nSkipped;
+    unsigned long nSkipped;
     char* pLine;
-    unsigned int nLineSize;
+    unsigned long nLineSize;
     CExoString* pColumnLabels = NULL;
 
     SkipNewLines(&pData, &nSize);
@@ -1832,7 +1832,7 @@ void C2DA::Unload2DArray()
 }
 
 // PC 0x00658950
-BOOL C2DA::SkipNewLines(char** ppData, unsigned int* pnSize)
+BOOL C2DA::SkipNewLines(char** ppData, unsigned long* pnSize)
 {
     unsigned int nSize = *pnSize;
     unsigned int nSkipped = 0;

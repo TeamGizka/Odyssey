@@ -18,15 +18,15 @@ public:
     virtual BOOL CloseFile() = 0;
     virtual void DeleteRefCount() = 0;
     virtual CExoFile* GetFile();
-    virtual unsigned int GetResourceSize(unsigned int nId) = 0;
+    virtual unsigned int GetResourceSize(unsigned long nId) = 0;
     virtual BOOL Initialize() = 0;
     virtual BOOL OpenFile() = 0;
-    virtual unsigned int ReadResource(unsigned int nId, void* pBuffer,
-                                      unsigned int nSize,
-                                      unsigned int nOffset) = 0;
-    virtual void ReadResourceAsync(unsigned int nId, void* pBuffer,
-                                   unsigned int nSize,
-                                   unsigned int nOffset) = 0;
+    virtual unsigned int ReadResource(unsigned long nId, void* pBuffer,
+                                      unsigned long nSize,
+                                      unsigned long nOffset) = 0;
+    virtual void ReadResourceAsync(unsigned long nId, void* pBuffer,
+                                   unsigned long nSize,
+                                   unsigned long nOffset) = 0;
     virtual BOOL LoadHeader() = 0;
     virtual BOOL UnloadHeader() = 0;
 
@@ -66,14 +66,14 @@ public:
     virtual void AddRefCount();
     virtual BOOL CloseFile();
     virtual void DeleteRefCount();
-    virtual unsigned int GetResourceSize(unsigned int nId);
+    virtual unsigned int GetResourceSize(unsigned long nId);
     virtual BOOL Initialize();
     virtual BOOL OpenFile();
-    virtual unsigned int ReadResource(unsigned int nId, void* pBuffer,
-                                      unsigned int nSize,
-                                      unsigned int nOffset);
-    virtual void ReadResourceAsync(unsigned int nId, void* pBuffer,
-                                   unsigned int nSize, unsigned int nOffset);
+    virtual unsigned int ReadResource(unsigned long nId, void* pBuffer,
+                                      unsigned long nSize,
+                                      unsigned long nOffset);
+    virtual void ReadResourceAsync(unsigned long nId, void* pBuffer,
+                                   unsigned long nSize, unsigned long nOffset);
     virtual BOOL LoadHeader();
     virtual BOOL UnloadHeader();
 

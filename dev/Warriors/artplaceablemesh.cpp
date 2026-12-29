@@ -161,7 +161,7 @@ int CArtPlaceableMesh::LoadMesh()
 {
     CArtPlaceableMeshParser cParser;
     BOOL bLoaded = FALSE;
-    if (!g_pExoResMan->Exists(m_cResRef, RESTYPE_PWK, (unsigned int*)NULL))
+    if (!g_pExoResMan->Exists(m_cResRef, RESTYPE_PWK, (unsigned long*)NULL))
     {
         return 0;
     }
