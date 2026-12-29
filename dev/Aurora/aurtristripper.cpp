@@ -62,6 +62,7 @@ public:
     }
     ~StripList();
 
+    void DeleteStrip(unsigned int nStrip) { delete m_pStrips[nStrip]; }
     void Add(StripInfo* pStrip) { m_pStrips[m_nCount++] = pStrip; }
     void Remove(StripInfo** ppStrip);
     StripInfo** GetFirst() { return m_nCount ? m_pStrips : NULL; }
@@ -73,7 +74,8 @@ public:
 class StripVertexCache
 {
 public:
-    StripVertexCache()
+    StripVertexCache() { Reset(); }
+    void Reset()
     {
         m_nNextEntry = 0;
         m_nHits = 0;
@@ -117,7 +119,7 @@ void StripList::Remove(StripInfo** ppStrip)
     {
         if (&m_pStrips[i] == ppStrip)
         {
-            delete m_pStrips[i];
+            DeleteStrip(i);
             m_nCount--;
             for (; i < m_nCount; i++)
             {
@@ -132,7 +134,7 @@ StripList::~StripList()
 {
     for (unsigned int i = 0; i < m_nCount; i++)
     {
-        delete m_pStrips[i];
+        DeleteStrip(i);
     }
     delete[] m_pStrips;
 }
