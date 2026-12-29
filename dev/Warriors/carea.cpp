@@ -1986,10 +1986,7 @@ void CArea::Update()
         {
             if (pRoom != m_pCurrentRoom)
             {
-                if (m_bArtSettingsLoaded == TRUE)
-                {
-                    pRoom->SetRoomSettings(this, m_pCurrentRoom, TRUE, FALSE);
-                }
+                OnEnterNewRoom(m_pCurrentRoom, pRoom, FALSE);
                 m_pCurrentRoom = pRoom;
             }
             if (m_pCurrentRoom->GetEnvironmentModel())
@@ -2092,6 +2089,9 @@ CPlayerCreature* CArea::RSRGetPlayerCreature()
 #define SURFACE_MATERIAL_DIRT       1
 #define SURFACE_MATERIAL_WATER      11
 
+//
+//
+//
 //
 //
 //

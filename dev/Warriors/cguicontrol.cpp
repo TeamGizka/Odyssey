@@ -2048,8 +2048,7 @@ CGuiListBox::CGuiListBox()
     m_fAutoScrollRepeat = 0.2f;
     m_fAutoScrollTime = -1.0f;
     m_fAutoScrollDelay = 0.2f;
-    m_fAutoScrollStartSpeed = 1.0f;
-    m_fAutoScrollSpeed = 1.0f;
+    SetAutoScrollSpeed(1.0f, 1.0f);
     m_fAutoScrollMaxSpeed = 1.0f;
     m_cHilite.m_cParams.SetFillImage("ui_button_ra", FALSE);
     m_bItemsOversized = FALSE;
@@ -2127,6 +2126,7 @@ void CGuiListBox::Initialize(const CGuiExtent& cExtent, CGuiListBox* pProto)
     m_cScrollBar.Initialize(pScrollBar->m_cExtent, pScrollBar);
 }
 
+//
 //
 //
 //

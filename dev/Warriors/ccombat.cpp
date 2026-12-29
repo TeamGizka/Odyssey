@@ -149,7 +149,7 @@ void CCombat::CombatCameraUpdate()
         if (bFound == TRUE)
         {
             CObjectId oidNearest = pNearest->m_oidSelf;
-            pPlayer->m_cTargetingSystem.SetMainCombatTarget(oidNearest, FALSE);
+            pPlayer->SetMainCombatTarget(oidNearest, FALSE);
             ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->GetPanel100())->SetCurrentSelectedObject(pNearest);
             if (!g_pAppBase->m_bCombatPaused)
             {
@@ -215,7 +215,7 @@ void CCombat::CombatCameraUpdate()
         if (oidTarget != CObjectId::INVALID_OID)
         {
             oidTarget = CObjectId::INVALID_OID;
-            pPlayer->m_cTargetingSystem.SetMainCombatTarget(oidTarget, FALSE);
+            pPlayer->SetMainCombatTarget(oidTarget, FALSE);
         }
     }
     if (!g_pAppBase->m_bCombatPaused)

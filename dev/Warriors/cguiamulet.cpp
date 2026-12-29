@@ -395,15 +395,15 @@ void CPanelAmulet::SetAmuletType(int nType)
         m_pOpenButtons[2].AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelAmulet::OnSelectOpenButton);
         if (nType == 3)
         {
-            m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_3");
+            m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_3");
         }
         else if (nType == 2)
         {
-            m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_2");
+            m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_2");
         }
         else if (nType == 1)
         {
-            m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_1");
+            m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_1");
         }
         break;
     }

@@ -104,10 +104,8 @@ BOOL CTutorial::ShowTutorial(eTutorial nType, unsigned int nID, const CExoString
     CExoLocString lsSpeaker;
     CExoLocString lsLine;
     CResRef cConversation;
-    lsLine.m_dwStringRef = nID;
-    lsLine.m_sString = "";
-    lsSpeaker.m_dwStringRef = TUTORIAL_SPEAKER_STRREF;
-    lsSpeaker.m_sString = "";
+    lsLine.SetStringRef(nID);
+    lsSpeaker.SetStringRef(TUTORIAL_SPEAKER_STRREF);
     g_pAppBase->GetCampaign()->AddConversationString(lsSpeaker, lsLine, cConversation);
     return TRUE;
 }
@@ -346,8 +344,7 @@ void CTutorial::ShowTutorial_Move(unsigned int nStrRef)
     CFloatyText cFloaty;
 
     CExoLocString lsText;
-    lsText.m_dwStringRef = nStrRef;
-    lsText.m_sString = "";
+    lsText.SetStringRef(nStrRef);
     lsText.SetTlkFlags(0);
     cFloaty.m_sText = lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender());
     cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
@@ -368,8 +365,7 @@ void CTutorial::ShowTutorial_GUI(unsigned int nStrRef)
     pPanel->DoAutoPause();
 
     CExoLocString lsText;
-    lsText.m_dwStringRef = nStrRef;
-    lsText.m_sString = "";
+    lsText.SetStringRef(nStrRef);
     lsText.SetTlkFlags(0);
     pPanel->SetTextLabel(lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender()));
 }
@@ -382,8 +378,7 @@ void CTutorial::ShowTutorial_General_Text(unsigned int nStrRef)
     float fDuration = TUTORIAL_TEXT_DURATION;
 
     CExoLocString lsText;
-    lsText.m_dwStringRef = nStrRef;
-    lsText.m_sString = "";
+    lsText.SetStringRef(nStrRef);
     lsText.SetTlkFlags(0);
     CExoString sSound("");
     g_pAppBase->GetCampaign()->GetPlayerCreature()->DisplayFloatingText(lsText, oidPlayer, nGender, sSound, FALSE, fDuration, TRUE, FALSE, TRUE, TRUE, FALSE);
@@ -396,8 +391,7 @@ void CTutorial::ShowTutorial_ImageText(CExoString sImage, unsigned int nStrRef)
     CPanelTextAndImages* pPanel = (CPanelTextAndImages*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_TEXT_AND_IMAGES);
 
     CExoLocString lsText;
-    lsText.m_dwStringRef = nStrRef;
-    lsText.m_sString = "";
+    lsText.SetStringRef(nStrRef);
     lsText.SetTlkFlags(0);
     pPanel->SetText(lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender()), TRUE);
 
@@ -417,8 +411,7 @@ void CTutorial::ShowTutorial_TwoImageText(CExoString sImage1, CExoString sImage2
     CPanelTextAndImages* pPanel = (CPanelTextAndImages*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_TEXT_AND_IMAGES);
 
     CExoLocString lsText;
-    lsText.m_dwStringRef = nStrRef;
-    lsText.m_sString = "";
+    lsText.SetStringRef(nStrRef);
     lsText.SetTlkFlags(0);
     pPanel->SetText(lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender()), TRUE);
 

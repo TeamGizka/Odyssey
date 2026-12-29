@@ -56,15 +56,15 @@ CPanelCombatHealth::CPanelCombatHealth(CManagerWarriors* pManager)
     InitControl(m_lblHealthFlash, "LabelHealthFlash", TRUE);
     InitControl(m_lblChiFlash, "LabelChiFlash", TRUE);
     InitControl(m_lblFocusFlash, "LabelFocusFlash", TRUE);
-    m_lblHealthFlash.m_cEventScheduler.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_lblHealthFlash.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
     m_lblHealthFlash.SetExtent(m_pbHealth.m_cExtent);
-    m_lblChiFlash.m_cEventScheduler.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_lblChiFlash.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
     m_lblChiFlash.SetExtent(m_pbChi.m_cExtent);
-    m_lblFocusFlash.m_cEventScheduler.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_lblFocusFlash.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
     m_lblFocusFlash.SetExtent(m_pbFocus.m_cExtent);
-    m_lblLowHealth.m_cEventScheduler.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_lblLowHealth.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
     m_lblLowHealth.SetExtent(m_pbHealth.m_cExtent);
-    m_lblLowChi.m_cEventScheduler.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_lblLowChi.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
     m_lblLowChi.SetExtent(m_pbChi.m_cExtent);
     m_pbHealth.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
     m_pbChi.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
@@ -106,8 +106,8 @@ void CPanelCombatHealth::Update(float fElapsed)
             int nRight = m_pbHealth.m_cFill.m_cExtent.GetRight();
             cExtent.m_nWidth = nHealthWidth;
             cExtent.m_nLeft = min(nRight + nHealthWidth, m_pbHealth.m_cExtent.GetRight()) - nHealthWidth;
-            m_lblHealthFlash.m_cEventScheduler.AddEventFade(0.05f, 0.5f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblHealthFlash.m_cEventScheduler.AddEventFade(0.5f, 0.0f, 0.05f, 0.5f, 0.5f, GUI_EVENT_TYPE_APPEND);
+            m_lblHealthFlash.AddEventFade(0.05f, 0.5f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblHealthFlash.AddEventFade(0.5f, 0.0f, 0.05f, 0.5f, 0.5f, GUI_EVENT_TYPE_APPEND);
             int nBorderDim = m_pbHealth.m_cFill.m_cParams.GetBorderDim();
             if (nBorderDim > 0)
             {
@@ -133,8 +133,8 @@ void CPanelCombatHealth::Update(float fElapsed)
             int nRight = m_pbFocus.m_cFill.m_cExtent.GetRight();
             cExtent.m_nWidth = nFocusWidth;
             cExtent.m_nLeft = min(nRight + nFocusWidth, m_pbFocus.m_cExtent.GetRight()) - nFocusWidth;
-            m_lblFocusFlash.m_cEventScheduler.AddEventFade(0.05f, 0.5f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblFocusFlash.m_cEventScheduler.AddEventFade(0.5f, 0.0f, 0.05f, 0.5f, 0.5f, GUI_EVENT_TYPE_APPEND);
+            m_lblFocusFlash.AddEventFade(0.05f, 0.5f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblFocusFlash.AddEventFade(0.5f, 0.0f, 0.05f, 0.5f, 0.5f, GUI_EVENT_TYPE_APPEND);
             m_lblFocusFlash.SetExtent(cExtent);
         }
         if (nOldFocus > 0 && nCurValue == 0 && !pPlayer->m_bLevelUpDisabled)
@@ -158,8 +158,8 @@ void CPanelCombatHealth::Update(float fElapsed)
             int nRight = m_pbChi.m_cFill.m_cExtent.GetRight();
             cExtent.m_nWidth = nChiWidth;
             cExtent.m_nLeft = min(nRight + nChiWidth, m_pbChi.m_cExtent.GetRight()) - nChiWidth;
-            m_lblChiFlash.m_cEventScheduler.AddEventFade(0.05f, 0.5f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblChiFlash.m_cEventScheduler.AddEventFade(0.5f, 0.0f, 0.05f, 0.5f, 0.5f, GUI_EVENT_TYPE_APPEND);
+            m_lblChiFlash.AddEventFade(0.05f, 0.5f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblChiFlash.AddEventFade(0.5f, 0.0f, 0.05f, 0.5f, 0.5f, GUI_EVENT_TYPE_APPEND);
             m_lblChiFlash.SetExtent(cExtent);
         }
         if (nOldChi > 0 && nCurValue == 0)
@@ -177,8 +177,8 @@ void CPanelCombatHealth::Update(float fElapsed)
         float fHealth = pPlayer->m_fHealth;
         if (fHealth / pPlayer->GetHealthBase() < COMBAT_LOW_HEALTH && m_lblLowHealth.m_cBorder.m_cParams.m_fHilightAlpha == 0.0f)
         {
-            m_lblLowHealth.m_cEventScheduler.AddEventFade(0.05f, 0.5f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblLowHealth.m_cEventScheduler.AddEventFade(0.5f, 0.0f, 0.05f, 0.5f, 0.5f, GUI_EVENT_TYPE_APPEND);
+            m_lblLowHealth.AddEventFade(0.05f, 0.5f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblLowHealth.AddEventFade(0.5f, 0.0f, 0.05f, 0.5f, 0.5f, GUI_EVENT_TYPE_APPEND);
             m_lblLowHealth.SetExtent(m_pbHealth.m_cExtent);
         }
         unsigned long nChiMax = pPlayer->GetChiBase();

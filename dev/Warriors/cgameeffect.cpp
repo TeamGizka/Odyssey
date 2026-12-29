@@ -475,8 +475,7 @@ void CGameEffect::AddToExpiryTime(float fSeconds, BOOL bShortLimit)
     pTimer->AddWorldTimes(nCalendarDay, nTimeOfDay, nAddCalendarDay, nAddTimeOfDay, &nNewCalendarDay, &nNewTimeOfDay);
 
     m_fDuration = fDuration;
-    m_nExpiryCalendarDay = nNewCalendarDay;
-    m_nExpiryTimeOfDay = nNewTimeOfDay;
+    SetExpiryTime(nNewCalendarDay, nNewTimeOfDay);
 }
 
 // PC 0x0050FBE0

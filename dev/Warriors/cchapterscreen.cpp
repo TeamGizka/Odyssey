@@ -179,11 +179,11 @@ void CGuiChapterScreen::Display(unsigned int nTitle, unsigned int nText, const C
     }
     if (bCenter)
     {
-        m_lblText.m_cText.m_cParams.SetAlignment(CHAPTER_TEXT_ALIGNMENT_TOP_CENTER);
+        m_lblText.m_cText.SetAlignment(CHAPTER_TEXT_ALIGNMENT_TOP_CENTER);
     }
     else
     {
-        m_lblText.m_cText.m_cParams.SetAlignment(CHAPTER_TEXT_ALIGNMENT_TOP_LEFT);
+        m_lblText.m_cText.SetAlignment(CHAPTER_TEXT_ALIGNMENT_TOP_LEFT);
     }
     m_btnDone.SetEnabledFlag(m_bSkippable);
     if (cBackground.IsValid())

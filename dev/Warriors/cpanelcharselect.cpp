@@ -674,6 +674,7 @@ extern int Preorder;
 //
 //
 //
+//
 
 // PC 0x0053C8A0
 void CPanelCharacterSelect::SetExtent(const CGuiExtent& cExtent)
@@ -726,7 +727,7 @@ CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
     BOOL bSaveExists = g_pAppBase->m_bJadeMasterSaveExists;
     if (!bSaveExists)
     {
-        m_btnMaster.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnMaster.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
     m_btnName.AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnLeft);
     m_btnName.AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnRight);
@@ -763,8 +764,7 @@ CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
     SetActiveControl(&m_btnName, FALSE);
     CreatePlayersFrom2DA();
     CGuiExtent cExtent = m_cExtent;
-    CGuiPanel::SetExtent(cExtent);
-    PlaceModelView();
+    SetExtent(cExtent);
     SetValidRangesOnProgressBars();
     int nCount = m_lPlayers.num;
     int nStart = rand() % nCount;

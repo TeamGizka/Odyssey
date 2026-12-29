@@ -204,8 +204,8 @@ void CPanelDebug::LoadPanel(char* szFile, char* szTitle)
     {
         CGuiButton* pButton = new CGuiButton;
         pButton->Initialize(cExtent, pProto);
-        pButton->m_cHilite.m_cParams.SetCornerImage("ui_reddrk", 0);
-        pButton->m_cHilite.m_cParams.SetEdgeImage("ui_reddrk", 0);
+        pButton->m_cHilite.m_cParams.SetCornerImage("ui_reddrk");
+        pButton->m_cHilite.m_cParams.SetEdgeImage("ui_reddrk");
         pButton->m_cHilite.m_cParams.m_nBorderDim = 4;
         nPosition = cParser.GetNextSectionHeader(szSection, NULL, nPosition, FALSE);
         if (szSection[0] != '\0')

@@ -957,47 +957,47 @@ int CPanelStyleLevelUp::SetupRow(unsigned char nLevel, CGuiLabel& lblOption,
 
     if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 5))
     {
-        btnChoice5.m_cBorder.m_cParams.SetFillImage("select");
+        btnChoice5.m_cBorder.SetFillImage("select");
     }
     else
     {
-        btnChoice5.m_cBorder.m_cParams.SetFillImage("unselect");
+        btnChoice5.m_cBorder.SetFillImage("unselect");
     }
     if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 4))
     {
-        btnChoice4.m_cBorder.m_cParams.SetFillImage("select");
+        btnChoice4.m_cBorder.SetFillImage("select");
     }
     else
     {
-        btnChoice4.m_cBorder.m_cParams.SetFillImage("unselect");
-        btnChoice5.m_cBorder.m_cParams.SetFillImage("unselectd");
+        btnChoice4.m_cBorder.SetFillImage("unselect");
+        btnChoice5.m_cBorder.SetFillImage("unselectd");
     }
     if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 3))
     {
-        btnChoice3.m_cBorder.m_cParams.SetFillImage("select");
+        btnChoice3.m_cBorder.SetFillImage("select");
     }
     else
     {
-        btnChoice3.m_cBorder.m_cParams.SetFillImage("unselect");
-        btnChoice4.m_cBorder.m_cParams.SetFillImage("unselectd");
+        btnChoice3.m_cBorder.SetFillImage("unselect");
+        btnChoice4.m_cBorder.SetFillImage("unselectd");
     }
     if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 2))
     {
-        btnChoice2.m_cBorder.m_cParams.SetFillImage("select");
+        btnChoice2.m_cBorder.SetFillImage("select");
     }
     else
     {
-        btnChoice2.m_cBorder.m_cParams.SetFillImage("unselect");
-        btnChoice3.m_cBorder.m_cParams.SetFillImage("unselectd");
+        btnChoice2.m_cBorder.SetFillImage("unselect");
+        btnChoice3.m_cBorder.SetFillImage("unselectd");
     }
     if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 1))
     {
-        btnChoice1.m_cBorder.m_cParams.SetFillImage("select");
+        btnChoice1.m_cBorder.SetFillImage("select");
     }
     else
     {
-        btnChoice1.m_cBorder.m_cParams.SetFillImage("unselect");
-        btnChoice2.m_cBorder.m_cParams.SetFillImage("unselectd");
+        btnChoice1.m_cBorder.SetFillImage("unselect");
+        btnChoice2.m_cBorder.SetFillImage("unselectd");
     }
 
     if (nLevel - 1 == m_nRow && m_pActiveControl != &m_btnBack)
@@ -1007,51 +1007,51 @@ int CPanelStyleLevelUp::SetupRow(unsigned char nLevel, CGuiLabel& lblOption,
         case 0:
             if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 1))
             {
-                btnChoice1.m_cBorder.m_cParams.SetFillImage("selecth");
+                btnChoice1.m_cBorder.SetFillImage("selecth");
             }
             else
             {
-                btnChoice1.m_cBorder.m_cParams.SetFillImage("unselecth");
+                btnChoice1.m_cBorder.SetFillImage("unselecth");
             }
             break;
         case 1:
             if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 2))
             {
-                btnChoice2.m_cBorder.m_cParams.SetFillImage("selecth");
+                btnChoice2.m_cBorder.SetFillImage("selecth");
             }
             else
             {
-                btnChoice2.m_cBorder.m_cParams.SetFillImage("unselecth");
+                btnChoice2.m_cBorder.SetFillImage("unselecth");
             }
             break;
         case 2:
             if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 3))
             {
-                btnChoice3.m_cBorder.m_cParams.SetFillImage("selecth");
+                btnChoice3.m_cBorder.SetFillImage("selecth");
             }
             else
             {
-                btnChoice3.m_cBorder.m_cParams.SetFillImage("unselecth");
+                btnChoice3.m_cBorder.SetFillImage("unselecth");
             }
             break;
         case 3:
             if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 4))
             {
-                btnChoice4.m_cBorder.m_cParams.SetFillImage("selecth");
+                btnChoice4.m_cBorder.SetFillImage("selecth");
             }
             else
             {
-                btnChoice4.m_cBorder.m_cParams.SetFillImage("unselecth");
+                btnChoice4.m_cBorder.SetFillImage("unselecth");
             }
             break;
         case 4:
             if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, 5))
             {
-                btnChoice5.m_cBorder.m_cParams.SetFillImage("selecth");
+                btnChoice5.m_cBorder.SetFillImage("selecth");
             }
             else
             {
-                btnChoice5.m_cBorder.m_cParams.SetFillImage("unselecth");
+                btnChoice5.m_cBorder.SetFillImage("unselecth");
             }
             break;
         }

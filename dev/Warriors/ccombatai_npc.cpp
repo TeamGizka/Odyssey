@@ -291,10 +291,7 @@ CCombatAI::CCombatAI()
     m_nIntelligence = COMBATAI_INTELLIGENCE_LOW;
     m_nSlamChance = 100;
     m_nAAABlockChance = 100;
-    for (int nState = 0; nState < COMBATAI_NUM_AVOID_STATES; nState++)
-    {
-        m_abAvoidCombatState[nState] = FALSE;
-    }
+    CleanAvoidStates();
 }
 
 // PC 0x00439670

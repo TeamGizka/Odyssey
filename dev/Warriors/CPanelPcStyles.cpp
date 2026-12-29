@@ -87,8 +87,8 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, BOOL bInGame)
     }
     else
     {
-        m_btnInfo.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnRemap.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnInfo.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnRemap.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnInfo.SetIgnoreMouse(TRUE);
         m_btnRemap.SetIgnoreMouse(TRUE);
     }

@@ -1059,7 +1059,7 @@ void CPanelInGameLoop::SetUpJournalPulse()
         {
             CGuiExtent cExtent = g_TabButtons[nTab].m_pLabel->m_cExtent;
             m_btnJournalPulse.SetExtent(cExtent);
-            m_btnJournalPulse.m_cBorder.m_cParams.SetFillImage("ui_tab_jou3");
+            m_btnJournalPulse.m_cBorder.SetFillImage("ui_tab_jou3");
             m_btnJournalPulse.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, TRUE, TRUE);
             CGuiButton* pPulse = &m_btnJournalPulse;
             pPulse->SetIgnoreMouse(TRUE);
@@ -1075,8 +1075,7 @@ void CPanelInGameLoop::Update(float fElapsed)
     {
         m_cRimLoader.CompleteLoad();
         m_pManager->AsWarriorsManager()->SetFade(TRUE, 0.5f, 0.5f, Vector(0.0f, 0.0f, 0.0f));
-        m_bStopsGameDrawing = TRUE;
-        SetVisible(m_bVisible);
+        SetStopsGameDrawing(TRUE);
         CreatePanel();
         CreateCurrentPage();
 

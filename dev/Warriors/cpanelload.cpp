@@ -176,9 +176,9 @@ CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
     }
     if (m_lbGames.GetNumItems() <= 0)
     {
-        m_btnDelete.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 1.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnDelete.AddEventFade(1.0f, 0.3f, 0.05f, 1.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnDelete.SetIgnoreMouse(TRUE);
-        m_btnLoad.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 1.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnLoad.AddEventFade(1.0f, 0.3f, 0.05f, 1.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnLoad.SetIgnoreMouse(TRUE);
         SetActiveControl(&m_btnBack, FALSE);
     }
@@ -454,7 +454,7 @@ void CPanelLoad::SetPanelMode()
     OnEnterButton(pSelected, 0);
     if (m_bPlotMode)
     {
-        m_btnDelete.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnDelete.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
         if (Kiosk)
         {
             m_lblNoGames.m_bEnabled = FALSE;
@@ -468,7 +468,7 @@ void CPanelLoad::SetPanelMode()
     {
         if (m_lbGames.GetNumItems() <= 0)
         {
-            m_btnDelete.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_btnDelete.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
         }
         if (Kiosk)
         {
@@ -541,8 +541,8 @@ void CPanelLoad::Update(float fElapsed)
             m_fPictureDelay = 0.0f;
             CGuiControl* pSelected = m_lbGames.GetSelectedControl();
             OnEnterButton(pSelected, 0);
-            m_lblPicture.m_cEventScheduler.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_lblPicture.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.4f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_lblPicture.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_lblPicture.AddEventFade(0.0f, 1.0f, 0.05f, 0.4f, 0.0f, GUI_EVENT_TYPE_APPEND);
         }
     }
     CGuiPanel::Update(fElapsed);
@@ -1351,7 +1351,7 @@ void CPanelLoad::OnDeleteGameConfirmation(CGuiControl* pControl, long nParam)
         }
         if (m_lbGames.GetNumItems() <= 0)
         {
-            m_btnDelete.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_btnDelete.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
             m_lblPicture.m_cBorder.m_cParams.SetFillImage("jadelogo", FALSE);
         }
     }

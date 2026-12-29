@@ -25,10 +25,7 @@ CPanelPlayerStatus::CPanelPlayerStatus(CManagerWarriors* pManager)
     {
         CGuiExtent cExtent = m_lblMoneyText.m_cExtent;
         cExtent = CGuiExtent(PLAYER_STATUS_ICON_SIZE, cExtent.m_nTop, cExtent.m_nWidth, PLAYER_STATUS_ICON_SIZE);
-        m_lblMoneyText.SetExtent(cExtent);
-        cExtent.m_nLeft += 2;
-        cExtent.m_nTop += 2;
-        m_lblMoneyTextB.SetExtent(cExtent);
+        SetMoneyTextExtent(cExtent);
     }
     StopLoadFromLayout();
 }
@@ -140,7 +137,7 @@ void CPanelPlayerStatus::AddFarRightStatus(ePlayerStatus nStatus)
         CPlayerStatusData* pData = new CPlayerStatusData;
         pData->m_nStatus = nStatus;
         m_lStatus.Add(pData);
-        pData->m_lblIcon.m_cBorder.m_cParams.SetFillImage(m_asIcons[nStatus].CStr(), 0);
+        pData->m_lblIcon.m_cBorder.m_cParams.SetFillImage(m_asIcons[nStatus].CStr());
         CGuiLabel* pLabel = &pData->m_lblIcon;
         AddControl(pLabel);
         CGuiExtent cPanelExtent = m_cExtent;

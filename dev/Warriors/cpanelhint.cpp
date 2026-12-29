@@ -41,8 +41,8 @@ void CPanelHint::Fade(BOOL bFadeIn, float fDelay)
         fFrom = 1.0f;
         fTo = 0.0f;
     }
-    m_lblIcon.m_cEventScheduler.AddEventFade(fFrom, fTo, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_APPEND);
-    m_lblHint.m_cEventScheduler.AddEventFade(fFrom, fTo, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_APPEND);
-    m_lblText.m_cEventScheduler.AddEventFade(fFrom, fTo, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_APPEND);
-    m_lblBack.m_cEventScheduler.AddEventFade(fFrom, fTo, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_APPEND);
+    m_lblIcon.AddEventFade(fFrom, fTo, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_APPEND);
+    m_lblHint.AddEventFade(fFrom, fTo, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_APPEND);
+    m_lblText.AddEventFade(fFrom, fTo, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_APPEND);
+    m_lblBack.AddEventFade(fFrom, fTo, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_APPEND);
 }

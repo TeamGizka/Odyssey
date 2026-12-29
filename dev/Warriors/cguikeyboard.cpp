@@ -129,8 +129,7 @@ CExoString CGuiKeyBoard::GetRandomName()
                 break;
             }
         }
-        sName.m_dwStringRef = nStrRef;
-        sName.m_sString = "";
+        sName.SetStringRef(nStrRef);
     }
     return sName.GetString(m_bFemale != 0);
 }

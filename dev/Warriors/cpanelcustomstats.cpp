@@ -474,6 +474,7 @@
 //
 //
 //
+//
 
 // PC 0x0054AEE0
 CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
@@ -568,8 +569,7 @@ CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
     }
     pModelView->AddParentPanel(this);
     CGuiExtent cExtent = m_cExtent;
-    CGuiPanel::SetExtent(cExtent);
-    PlaceModelView();
+    SetExtent(cExtent);
 }
 
 // PC 0x0054A720

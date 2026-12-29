@@ -833,8 +833,7 @@ void CCombatInput::FlushInput()
                         }
                     }
                 }
-                cEvent.m_nEvent = COMBATINPUT_NO_EVENT;
-                cEvent.m_nButton = COMBATINPUT_NO_EVENT;
+                cEvent.Clear();
             }
         }
         m_nButtons |= nMoves;

@@ -1463,8 +1463,8 @@ void CPanelWorldMap::DisplayAreaMap(BOOL bShow, BOOL bAnimate, int nArea)
             m_lblTitleArea.m_cText.m_cParams.SetStrRef(m_lAreas[nArea]->m_nNameStrRef);
             m_lblAreaMap.m_cEventScheduler.AddEventMove(m_lblAreaMap.m_cExtent, cExtent, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
             m_lblAreaMap.m_cEventScheduler.AddEventMove(cExtent, m_cAreaMapExtent, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_lblAreaMap.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_lblTitleArea.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_lblAreaMap.AddEventFade(0.0f, 1.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_lblTitleArea.AddEventFade(0.0f, 1.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
 
             CExoString sActiveArea;
             CExoString sTag;
@@ -1474,7 +1474,7 @@ void CPanelWorldMap::DisplayAreaMap(BOOL bShow, BOOL bAnimate, int nArea)
             if (m_nPlayerArea == nArea)
                 PlacePlayerInArea();
             m_bUpdateSelection = TRUE;
-            m_lblPlayerArea.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 1.0f, 0.0f, fDuration, GUI_EVENT_TYPE_REPLACE);
+            m_lblPlayerArea.AddEventFade(0.0f, 1.0f, 1.0f, 0.0f, fDuration, GUI_EVENT_TYPE_REPLACE);
             BOOL bExplored = !m_lAreas[m_nPlayerArea]->IsExplored();
             if (!m_lblTextNA.GetEnabled())
             {
@@ -1484,7 +1484,7 @@ void CPanelWorldMap::DisplayAreaMap(BOOL bShow, BOOL bAnimate, int nArea)
                             m_lMapNotes[nNote].AddEventFade(0.0f, 1.0f, 1.0f, 0.0f, fDuration, GUI_EVENT_TYPE_REPLACE);
                 }
             }
-            m_btnLegend.m_cEventScheduler.AddEventFade(0.3f, 1.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_btnLegend.AddEventFade(0.3f, 1.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
             m_btnLegend.SetHilightOnOver(TRUE);
             m_btnLegend.SetMouseClicks(TRUE);
             m_btnBack.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnToggle);
@@ -1506,9 +1506,9 @@ void CPanelWorldMap::DisplayAreaMap(BOOL bShow, BOOL bAnimate, int nArea)
         {
             m_lblTextNA.SetEnabledFlag(FALSE);
             m_lblAreaMap.m_cEventScheduler.AddEventMove(s_cMapCoords, m_lAreas[nArea]->m_cMapExtent, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_lblAreaMap.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_lblTitleArea.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_lblPlayerArea.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblAreaMap.AddEventFade(1.0f, 0.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_lblTitleArea.AddEventFade(1.0f, 0.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_lblPlayerArea.AddEventFade(1.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
             for (int nNote = 0; nNote < nNotes; nNote++)
                 m_lMapNotes[nNote].m_cEventScheduler.AddEventFade(1.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
         }
@@ -1572,9 +1572,9 @@ void CPanelWorldMap::DisplayWorldMap(BOOL bShow, BOOL bAnimate)
     CGuiExtent cExtent = m_lblMapImage.m_cExtent;
     if (bShow)
     {
-        m_lblMapImage.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_lblBackground.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_lblSelect.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_lblMapImage.AddEventFade(0.0f, 1.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_lblBackground.AddEventFade(0.0f, 1.0f, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_lblSelect.AddEventFade(0.0f, 1.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
         FadeWorldMapAreas(TRUE, fDuration);
         m_lblMapImage.m_cEventScheduler.AddEventMove(cExtent, s_cMapCoords, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_nAreaMapShown = 0;
@@ -1588,7 +1588,7 @@ void CPanelWorldMap::DisplayWorldMap(BOOL bShow, BOOL bAnimate)
         m_nPlayerX = nX;
         m_nPlayerY = nY;
         m_bUpdateSelection = TRUE;
-        m_btnLegend.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnLegend.AddEventFade(1.0f, 0.3f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnLegend.SetIgnoreMouse(TRUE);
         m_btnToggle.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnBack);
         m_btnToggle.SetMoveToControl(GUI_NAVIGATE_RIGHT, &m_btnBack);
@@ -1597,9 +1597,9 @@ void CPanelWorldMap::DisplayWorldMap(BOOL bShow, BOOL bAnimate)
     }
     else
     {
-        m_lblMapImage.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_lblBackground.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_lblSelect.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_lblMapImage.AddEventFade(1.0f, 0.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_lblBackground.AddEventFade(1.0f, 0.0f, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_lblSelect.AddEventFade(1.0f, 0.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
         FadeWorldMapAreas(FALSE, fDelay);
         m_lblMapImage.m_cEventScheduler.AddEventMove(cExtent, CGuiExtent(-640, -480, 1920, 1440), fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
     }

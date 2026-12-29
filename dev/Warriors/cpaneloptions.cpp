@@ -455,7 +455,7 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
             {
                 if (aButtonStrRefOptions[nOption] != 26580)
                 {
-                    pButton->m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+                    pButton->AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
                 }
                 else
                 {
@@ -882,7 +882,7 @@ CPanelOptionsAudio::CPanelOptionsAudio(CManagerWarriors* pManager)
             pToggle->Initialize(cToggleExtent, CGuiTextParams(),
                                 CGuiBorderParams(CResRef(), CResRef(), CResRef(), GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0));
             pToggle->m_cText.m_cParams.SetStrRef(EnvironmentalFXEnabled ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
-            pToggle->m_cText.m_cParams.SetAlignment(CGuiTextParams::ALIGNMENT_CENTER);
+            pToggle->m_cText.SetAlignment(CGuiTextParams::ALIGNMENT_CENTER);
             pToggle->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnEnter);
             lSliders[nIndex] = pToggle;
         }

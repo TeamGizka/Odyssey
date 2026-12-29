@@ -40,8 +40,7 @@ void CAnimationController::Init(CCreature* pCreature)
 // PC 0x004061F0
 CAnimationController::CAnimationController()
 {
-    m_nCurrentAnimation = -1;
-    m_pCreature = NULL;
+    Init(NULL);
 }
 
 // PC 0x00405B30
@@ -55,6 +54,7 @@ int CAnimationController::PlayAnimationControlled(const CExoString& sAnimation, 
     return nResult;
 }
 
+//
 //
 //
 //

@@ -289,7 +289,7 @@ CPanelLoadingScreen::CPanelLoadingScreen(CManagerWarriors* pManager, unsigned in
     CGuiExtent cExtent = m_lblShade.m_cExtent;
     cExtent.m_nTop += 2;
     m_lblShade.SetExtent(cExtent);
-    m_pbProgress.SetCurValue(0, 0.0f);
+    SetCurrentStep(0);
     m_pMoviePlayer = new CExoMoviePlayer;
     m_bThreadedMovie = TRUE;
     m_pbProgress.m_cFill.GetParams().m_bRoundTilesX = FALSE;
@@ -320,7 +320,7 @@ void CPanelLoadingScreen::IncrementStep()
 {
     if (this != NULL)
     {
-        m_pbProgress.SetCurValue(m_pbProgress.m_nCurValue + 1, 0.0f);
+        SetCurrentStep(m_pbProgress.m_nCurValue + 1);
     }
 }
 
@@ -390,7 +390,7 @@ void CPanelLoadingScreen::SetScreenSet(int nScreenSet)
             pLoading->GetCExoStringEntry(nScreenIndex, LOADSCREEN_IMAGE, &sImage);
             if (m_hMovieDone == INVALID_HANDLE_VALUE)
             {
-                m_pBackground->SetFillImage(sImage);
+                SetBackground(sImage);
             }
             m_nScreenIndex = nScreenIndex;
         }
@@ -593,7 +593,7 @@ void CPanelLoadingScreen::InitializeThreadedMovie()
         m_lblShade.m_bEnabled = FALSE;
         m_pbProgress.m_bEnabled = FALSE;
         CExoString sImage;
-        m_pBackground->SetFillImage(sImage);
+        SetBackground(sImage);
         m_hMovieThread = (HANDLE)1;
         m_hMovieDone = (HANDLE)1;
     }
@@ -769,7 +769,7 @@ void CPanelLoadingScreen::SetScreenIndex(int nScreenIndex)
     {
         CExoString sImage;
         pLoading->GetCExoStringEntry(nScreenIndex, LOADSCREEN_IMAGE, &sImage);
-        m_pBackground->SetFillImage(sImage);
+        SetBackground(sImage);
         m_nScreenIndex = nScreenIndex;
         delete pLoading;
     }

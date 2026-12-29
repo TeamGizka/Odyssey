@@ -252,6 +252,8 @@ bool AurSetGlobalWindGustMax(float fGustMax);
 //
 //
 //
+//
+//
 
 // PC 0x00467800
 void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha)
@@ -268,9 +270,7 @@ CRoom::CRoom()
 
     m_fFogNear = 100.0f;
     m_fFogFar = 500.0f;
-    m_vFogColour.m_fX = 255.0f;
-    m_vFogColour.m_fY = 255.0f;
-    m_vFogColour.m_fZ = 255.0f;
+    SetFogColour(255.0f, 255.0f, 255.0f);
 
     m_vWindDirection.m_fX = 1.0f;
     m_vWindDirection.m_fY = 0.0f;

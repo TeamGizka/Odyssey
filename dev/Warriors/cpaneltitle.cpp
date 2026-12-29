@@ -33,8 +33,8 @@ CPanelTitle::CPanelTitle(CManagerWarriors* pManager)
     InitControl(m_lblTitle, "TitleLabel", TRUE);
     StopLoadFromLayout();
     m_nLogoBottom = m_lblTitle.m_cExtent.m_nTop + m_lblTitle.m_cExtent.m_nHeight;
-    m_lblTitle.m_cEventScheduler.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-    m_lblLegend.m_cEventScheduler.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    m_lblTitle.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    m_lblLegend.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
 }
 
 void CPanelTitle::OnStartButton(CGuiControl* pControl, long nParam)
@@ -59,8 +59,8 @@ void CPanelTitle::Draw(float fElapsed)
     CGuiPanel::Draw(fElapsed);
     if (m_lblTitle.m_cBorder.m_cParams.m_fHilightAlpha == 0.0f)
     {
-        m_lblTitle.m_cEventScheduler.AddEventFade(TITLE_FADE_ALPHA, 1.0f, TITLE_FADE_STEP, TITLE_FADE_TIME, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_lblLegend.m_cEventScheduler.AddEventFade(TITLE_FADE_ALPHA, 1.0f, TITLE_FADE_STEP, TITLE_FADE_TIME, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_lblTitle.AddEventFade(TITLE_FADE_ALPHA, 1.0f, TITLE_FADE_STEP, TITLE_FADE_TIME, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_lblLegend.AddEventFade(TITLE_FADE_ALPHA, 1.0f, TITLE_FADE_STEP, TITLE_FADE_TIME, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
     if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_MENU) == NULL)
     {

@@ -4596,8 +4596,7 @@ int CVirtualMachineCommands::ExecuteCommandBarkString(int nCommandId, int nParam
     {
         return VM_ERROR_STACK_POP;
     }
-    sText.m_dwStringRef = nStrRef;
-    sText.m_sString = "";
+    sText.SetStringRef(nStrRef);
     sText.m_nTlkFlags = 0;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCreature);
     if (pObject == NULL)
@@ -4642,6 +4641,7 @@ int CVirtualMachineCommands::ExecuteCommandBarkStringPlaying(int nCommandId, int
     return 0;
 }
 
+//
 //
 //
 //
@@ -5359,8 +5359,7 @@ int CVirtualMachineCommands::ExecuteCommandDoAutoSavePlotPoint(int nCommandId, i
                 {
                     return VM_ERROR_STACK_POP;
                 }
-                lsName.m_dwStringRef = nStrRef;
-                lsName.m_sString = "";
+                lsName.SetStringRef(nStrRef);
                 break;
             }
 
@@ -5374,12 +5373,10 @@ int CVirtualMachineCommands::ExecuteCommandDoAutoSavePlotPoint(int nCommandId, i
                 {
                     return VM_ERROR_STACK_POP;
                 }
-                lsName.m_dwStringRef = nStrRef;
-                lsName.m_sString = "";
+                lsName.SetStringRef(nStrRef);
                 break;
             }
-            lsName.m_dwStringRef = STRREF_INVALID;
-            lsName.m_sString = sPlotPointName;
+            lsName.SetString(sPlotPointName);
         } while (0);
         g_pAppBase->GetCampaign()->m_bAutoSavePlotPoint = TRUE;
         g_pAppBase->GetCampaign()->m_lsAutoSavePlotPointName = lsName;
@@ -5695,6 +5692,9 @@ int CVirtualMachineCommands::ExecuteCommandEffectResurrection(int nCommandId, in
     return nResult;
 }
 
+//
+//
+//
 //
 //
 //
@@ -17307,7 +17307,7 @@ int CVirtualMachineCommands::ExecuteCommandSetHealth(int nCommandId, int nParame
     if (pCreature != NULL)
     {
         pCreature->SetHealthBase(nHealth);
-        pCreature->SetHealth((float)nHealth, TRUE);
+        pCreature->SetHealth(nHealth, TRUE);
     }
     return 0;
 }
@@ -17331,7 +17331,7 @@ int CVirtualMachineCommands::ExecuteCommandSetChi(int nCommandId, int nParameter
     if (pCreature != NULL)
     {
         pCreature->SetChiBase(nChi);
-        pCreature->SetChi((float)nChi, TRUE);
+        pCreature->SetChi(nChi, TRUE);
     }
     return 0;
 }
@@ -24158,8 +24158,7 @@ int CVirtualMachineCommands::ExecuteCommandShowAreaTransGui(int nCommandId, int 
     {
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_AREA_TRANSITION);
     }
-    lsText.m_dwStringRef = nStrRef;
-    lsText.m_sString = "";
+    lsText.SetStringRef(nStrRef);
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION) == NULL)
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_TRANSITION, 0);
@@ -24957,6 +24956,7 @@ int CVirtualMachineCommands::ExecuteCommandTimeConversions(int nCommandId, int n
 //
 //
 //
+//
 
 // PC 0x004978C0
 int CVirtualMachineCommands::ExecuteCommandToggleDistortion(int nCommandId, int nParameters)
@@ -25199,8 +25199,7 @@ int CVirtualMachineCommands::ExecuteCommandWriteToScoreBoard(int nCommandId, int
     cScoreList.Load(sFile, TRUE);
     CScoreEntry* pEntry = new CScoreEntry;
     pEntry->m_nScore = nScore;
-    pEntry->m_sName.m_dwStringRef = STRREF_INVALID;
-    pEntry->m_sName.m_sString = sName;
+    pEntry->m_sName.SetString(sName);
     cScoreList.m_lEntries.Add(pEntry);
     cScoreList.Save(sFile);
     return 0;
@@ -25822,6 +25821,7 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneGetSpeakerListener(int nComma
     return pVirtualMachine->StackPushObject(oidResult.m_nId) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
+//
 //
 //
 //

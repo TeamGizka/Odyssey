@@ -173,16 +173,16 @@ void CPanelMappingCross::Hilight(int nDirection, BOOL bShowReplace)
         nLevel = 1;
     }
     CExoString sLevelIcon = CExoString("ui_spoints_") + CExoString(nLevel - 1);
-    m_lblReplaceLevel.m_cBorder.m_cParams.SetFillImage(sLevelIcon, 0);
+    m_lblReplaceLevel.m_cBorder.m_cParams.SetFillImage(sLevelIcon);
     CExoString sCross;
     if (nDirection == MAPPINGCROSS_UP)
     {
         sCross = "ui_ex_cbaseu";
         if (bReplace)
         {
-            m_lblUp.m_cBorder.m_cParams.SetFillImage(m_cCurrent.m_sIcon, 0);
+            m_lblUp.m_cBorder.m_cParams.SetFillImage(m_cCurrent.m_sIcon);
             m_lblNameUp.m_cText.m_cParams.SetStrRef(m_cCurrent.m_nNameStrRef);
-            m_lblStyleLvlT.m_cBorder.m_cParams.SetFillImage(m_cCurrent.m_sLevelIcon, 0);
+            m_lblStyleLvlT.m_cBorder.m_cParams.SetFillImage(m_cCurrent.m_sLevelIcon);
         }
     }
     else if (nDirection == MAPPINGCROSS_DOWN)
@@ -190,9 +190,9 @@ void CPanelMappingCross::Hilight(int nDirection, BOOL bShowReplace)
         sCross = "ui_ex_cbased";
         if (bReplace)
         {
-            m_lblDown.m_cBorder.m_cParams.SetFillImage(m_cCurrent.m_sIcon, 0);
+            m_lblDown.m_cBorder.m_cParams.SetFillImage(m_cCurrent.m_sIcon);
             m_lblNameDown.m_cText.m_cParams.SetStrRef(m_cCurrent.m_nNameStrRef);
-            m_lblStyleLvlB.m_cBorder.m_cParams.SetFillImage(m_cCurrent.m_sLevelIcon, 0);
+            m_lblStyleLvlB.m_cBorder.m_cParams.SetFillImage(m_cCurrent.m_sLevelIcon);
         }
     }
     else if (nDirection == MAPPINGCROSS_LEFT)
@@ -200,9 +200,9 @@ void CPanelMappingCross::Hilight(int nDirection, BOOL bShowReplace)
         sCross = "ui_ex_cbasel";
         if (bReplace)
         {
-            m_lblLeft.m_cBorder.m_cParams.SetFillImage(m_cCurrent.m_sIcon, 0);
+            m_lblLeft.m_cBorder.m_cParams.SetFillImage(m_cCurrent.m_sIcon);
             m_lblNameLeft.m_cText.m_cParams.SetStrRef(m_cCurrent.m_nNameStrRef);
-            m_lblStyleLvlL.m_cBorder.m_cParams.SetFillImage(m_cCurrent.m_sLevelIcon, 0);
+            m_lblStyleLvlL.m_cBorder.m_cParams.SetFillImage(m_cCurrent.m_sLevelIcon);
         }
     }
     else if (nDirection == MAPPINGCROSS_RIGHT)
@@ -210,33 +210,33 @@ void CPanelMappingCross::Hilight(int nDirection, BOOL bShowReplace)
         sCross = "ui_ex_cbaser";
         if (bReplace)
         {
-            m_lblRight.m_cBorder.m_cParams.SetFillImage(m_cCurrent.m_sIcon, 0);
+            m_lblRight.m_cBorder.m_cParams.SetFillImage(m_cCurrent.m_sIcon);
             m_lblNameRight.m_cText.m_cParams.SetStrRef(m_cCurrent.m_nNameStrRef);
-            m_lblStyleLvlR.m_cBorder.m_cParams.SetFillImage(m_cCurrent.m_sLevelIcon, 0);
+            m_lblStyleLvlR.m_cBorder.m_cParams.SetFillImage(m_cCurrent.m_sLevelIcon);
         }
     }
     else
     {
         sCross = "ui_ex_cbase";
     }
-    m_lblCross.m_cBorder.m_cParams.SetFillImage(sCross, 0);
+    m_lblCross.m_cBorder.m_cParams.SetFillImage(sCross);
 }
 
 // PC 0x00531FC0
 void CPanelMappingCross::SetDefaultData()
 {
-    m_lblUp.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_UP].m_sIcon, 0);
+    m_lblUp.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_UP].m_sIcon);
     m_lblNameUp.m_cText.m_cParams.SetStrRef(m_aInfo[MAPPINGCROSS_UP].m_nNameStrRef);
-    m_lblStyleLvlT.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_UP].m_sLevelIcon, 0);
-    m_lblDown.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_DOWN].m_sIcon, 0);
+    m_lblStyleLvlT.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_UP].m_sLevelIcon);
+    m_lblDown.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_DOWN].m_sIcon);
     m_lblNameDown.m_cText.m_cParams.SetStrRef(m_aInfo[MAPPINGCROSS_DOWN].m_nNameStrRef);
-    m_lblStyleLvlB.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_DOWN].m_sLevelIcon, 0);
-    m_lblLeft.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_LEFT].m_sIcon, 0);
+    m_lblStyleLvlB.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_DOWN].m_sLevelIcon);
+    m_lblLeft.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_LEFT].m_sIcon);
     m_lblNameLeft.m_cText.m_cParams.SetStrRef(m_aInfo[MAPPINGCROSS_LEFT].m_nNameStrRef);
-    m_lblStyleLvlL.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_LEFT].m_sLevelIcon, 0);
-    m_lblRight.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_RIGHT].m_sIcon, 0);
+    m_lblStyleLvlL.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_LEFT].m_sLevelIcon);
+    m_lblRight.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_RIGHT].m_sIcon);
     m_lblNameRight.m_cText.m_cParams.SetStrRef(m_aInfo[MAPPINGCROSS_RIGHT].m_nNameStrRef);
-    m_lblStyleLvlR.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_RIGHT].m_sLevelIcon, 0);
+    m_lblStyleLvlR.m_cBorder.m_cParams.SetFillImage(m_aInfo[MAPPINGCROSS_RIGHT].m_sLevelIcon);
 }
 
 // PC 0x00532130

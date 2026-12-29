@@ -853,7 +853,7 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
                 unsigned short nItem = pRes->ReadFieldWORD(&cFeedbackStruct, "FBPlotItemID", bSuccess, 0);
                 if (nItem && pRes->ReadFieldINT(&cFeedbackStruct, "FBPlotItemCount", bSuccess, 0) > 0)
                 {
-                    m_cRewardFeedback.m_lAcquiredItems.Add(nItem);
+                    AddAcquiredItem(nItem);
                 }
             }
         }
@@ -3301,9 +3301,9 @@ BOOL CPlayerCreature::AdvanceLevelIfPossible()
     m_nMind++;
     m_nSpirit++;
     SetHealthBase(GetHealthBase() + PLAYER_LEVEL_STAT_BONUS);
-    SetHealth((float)((int)m_fHealth + PLAYER_LEVEL_STAT_BONUS), FALSE);
+    SetHealth((int)m_fHealth + PLAYER_LEVEL_STAT_BONUS, FALSE);
     SetChiBase(GetChiBase() + PLAYER_LEVEL_STAT_BONUS);
-    SetChi((float)((int)m_fChi + PLAYER_LEVEL_STAT_BONUS), FALSE);
+    SetChi((int)m_fChi + PLAYER_LEVEL_STAT_BONUS, FALSE);
     m_cFocus.SetStat(m_cFocus.m_fStatMax + 10.0f, TRUE);
     m_nUnspentStylePoints += PLAYER_LEVEL_STYLE_POINTS;
     int nLevel = m_nLevel;

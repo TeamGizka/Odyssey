@@ -35,8 +35,8 @@ void CGuiIconTextButton::Initialize(CGuiText& cText, CGuiBorder& cBorder, CGuiBo
 // PC 0x00525650
 void CGuiIconTextButton::InitializeIcon(CExoString sIcon, CExoString sIconHilite, BOOL bPulsing)
 {
-    m_cIcon.m_cParams.SetFillImage(sIcon);
-    m_cIconHilite.m_cParams.SetFillImage(sIconHilite);
+    m_cIcon.SetFillImage(sIcon);
+    m_cIconHilite.SetFillImage(sIconHilite);
     m_cIconHilite.m_cParams.SetPulsingAlpha(bPulsing, FALSE, TRUE);
 }
 
@@ -46,9 +46,9 @@ void CGuiIconTextButton::InitializeIcon(CResRef cIconImage, CResRef cIconHilite,
     m_cIconImage.m_cParams.SetFillMode(nFillMode);
     m_cIcon.m_cParams.SetFillMode(nFillMode);
     m_cIconHilite.m_cParams.SetFillMode(nFillMode);
-    m_cIconImage.m_cParams.SetFillImage(cIconImage);
-    m_cIconHilite.m_cParams.SetFillImage(cIconHilite);
-    m_cIcon.m_cParams.SetFillImage(cIcon);
+    m_cIconImage.SetFillImage(cIconImage);
+    m_cIconHilite.SetFillImage(cIconHilite);
+    m_cIcon.SetFillImage(cIcon);
     m_cIconHilite.m_cParams.SetPulsingAlpha(bPulsing, FALSE, TRUE);
 }
 

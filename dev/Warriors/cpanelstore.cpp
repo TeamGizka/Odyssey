@@ -1084,13 +1084,13 @@ void CPanelStore::SetMode(eStoreMode eMode, float fDelay)
         }
         break;
     }
-    m_lbPlayerInventory.m_cEventScheduler.AddEventFade(fInvAlpha, fInvTarget, 0.05f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    m_lblPlayerInv.m_cEventScheduler.AddEventFade(fInvAlpha, fInvTarget, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    m_lbStoreItems.m_cEventScheduler.AddEventFade(fStoreAlpha, fStoreTarget, 0.05f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    m_lblStoreInv.m_cEventScheduler.AddEventFade(fStoreAlpha, fStoreTarget, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    m_lbDesc.m_cEventScheduler.AddEventFade(m_lbDesc.m_cBorder.m_cParams.m_fHilightAlpha, 0.0f, 0.1f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_lbPlayerInventory.AddEventFade(fInvAlpha, fInvTarget, 0.05f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_lblPlayerInv.AddEventFade(fInvAlpha, fInvTarget, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_lbStoreItems.AddEventFade(fStoreAlpha, fStoreTarget, 0.05f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_lblStoreInv.AddEventFade(fStoreAlpha, fStoreTarget, 0.05f, fDelay, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_lbDesc.AddEventFade(m_lbDesc.m_cBorder.m_cParams.m_fHilightAlpha, 0.0f, 0.1f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
     float fHalfDelay = fDelay * 0.5f;
-    m_lbDesc.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.1f, fHalfDelay + fHalfDelay, fDelay, GUI_EVENT_TYPE_APPEND);
+    m_lbDesc.AddEventFade(0.0f, 1.0f, 0.1f, fHalfDelay + fHalfDelay, fDelay, GUI_EVENT_TYPE_APPEND);
 }
 
 // PC 0x005852A0

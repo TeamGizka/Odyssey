@@ -126,7 +126,7 @@ CPanelCombatStyleSelector1::CPanelCombatStyleSelector1(CManagerWarriors* pManage
     m_lblCrossDown.m_bEnabled = FALSE;
     m_lblCross.m_bEnabled = FALSE;
     SetActiveControl(&m_lblStyleName, FALSE);
-    m_lblFlash.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    m_lblFlash.AddEventFade(1.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
     SetupIcons(TRUE);
 
     BOOL bFound = FALSE;
@@ -446,7 +446,7 @@ void CPanelCombatStyleSelector1::SetName(int nStyleId)
     m_lblStyleName.m_cText.m_cParams.SetText("");
     if (nStyleId == -1)
     {
-        m_lblStyleName.m_cEventScheduler.AddEventFade(m_lblStyleName.m_cBorder.m_cParams.m_fHilightAlpha, 0.0f, 0.05f, 0.25f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+        m_lblStyleName.AddEventFade(m_lblStyleName.m_cBorder.m_cParams.m_fHilightAlpha, 0.0f, 0.05f, 0.25f, 0.0f, GUI_EVENT_TYPE_REPLACE);
         return;
     }
     BOOL bChanged = nStyleId != m_nCurrentStyle;
@@ -471,8 +471,8 @@ void CPanelCombatStyleSelector1::SetName(int nStyleId)
     m_lblStyleName.SetExtent(cExtent);
     if (bChanged)
     {
-        m_lblStyleName.m_cEventScheduler.AddEventFade(m_lblStyleName.m_cBorder.m_cParams.m_fHilightAlpha, 1.0f, 0.05f, 0.15f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-        m_lblStyleName.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.25f, 5.0f, GUI_EVENT_TYPE_APPEND);
+        m_lblStyleName.AddEventFade(m_lblStyleName.m_cBorder.m_cParams.m_fHilightAlpha, 1.0f, 0.05f, 0.15f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+        m_lblStyleName.AddEventFade(1.0f, 0.0f, 0.05f, 0.25f, 5.0f, GUI_EVENT_TYPE_APPEND);
     }
 }
 
@@ -719,7 +719,7 @@ void CPanelCombatStyleSelector1::ShowFlash(int nDirection)
         cTo.m_nWidth += 2 * STYLE_FLASH_BORDER;
         cTo.m_nHeight += 2 * STYLE_FLASH_BORDER;
         m_lblFlash.m_cEventScheduler.AddEventMove(m_lblFlash.m_cExtent, cTo, 0.75f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-        m_lblFlash.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.75f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+        m_lblFlash.AddEventFade(1.0f, 0.0f, 0.05f, 0.75f, 0.0f, GUI_EVENT_TYPE_REPLACE);
         if (g_pAppBase->GetCampaign()->GetChapter() <= 1 && g_pAppBase->GetGameOptions()->m_nReserved188 > 0)
         {
             CGuiExtent cScreen(cTo.m_nLeft + m_cExtent.m_nLeft, cTo.m_nTop + m_cExtent.m_nTop, cTo.m_nWidth, cTo.m_nHeight);
@@ -818,7 +818,7 @@ void CPanelCombatStyleSelector1::SetToImprovWeaponMode(BOOL bImprovWeapon)
     if (bImprovWeapon)
     {
         SetAllControlsAlpha(0.5f);
-        m_lblStyleName.m_cEventScheduler.AddEventFade(1.0f, 1.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_lblStyleName.AddEventFade(1.0f, 1.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
     else
     {
@@ -1063,7 +1063,7 @@ void CPanelCombatStyleSelector1::SetupDirection(int nDirection)
     else
     {
         pLabel->m_bEnabled = FALSE;
-        pLabel->m_cBorder.m_cParams.SetFillImage("");
+        pLabel->m_cBorder.SetFillImage("");
         //
         if (!m_showingCross)
         {
@@ -1100,7 +1100,7 @@ void CPanelCombatStyleSelector1::SetAllControlsAlpha(float fAlpha)
         m_lblUp.m_cBorder.m_cParams.SetAlpha(fAlpha);
         m_lblDown.m_cBorder.m_cParams.SetAlpha(fAlpha);
     }
-    m_lblStyleName.m_cEventScheduler.AddEventFade(fAlpha, fAlpha, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    m_lblStyleName.AddEventFade(fAlpha, fAlpha, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
     int nDirection = DirectionOfStyle(m_nCurrentStyle);
     ActivateDirection(nDirection);
 }

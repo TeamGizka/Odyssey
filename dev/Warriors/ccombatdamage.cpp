@@ -388,7 +388,7 @@ void CRingOutInfo::ControlRingOut()
             m_pCreature->VisualEffect_Destroy(m_nVisualEffect);
             g_pAppBase->GetCampaign()->GetPlayerCreature()->SetCombatCameraBehavior(0);
             m_pCreature->SetStatus(STATUS_NO_POSITION_CHECK, FALSE, (unsigned long)-1, 2.0f);
-            m_pCreature->SetHealth((float)(m_pCreature->GetHealth() * -2), FALSE);
+            m_pCreature->SetHealth(m_pCreature->GetHealth() * -2, FALSE);
             m_nSteps = 0;
         }
     }

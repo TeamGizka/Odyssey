@@ -97,9 +97,9 @@ CPanelHenchmen::CPanelHenchmen(CManagerWarriors* pManager)
     if (nCurrentHenchman > PLAYER_NUM_HENCHMEN)
     {
         nCurrentHenchman = 0;
-        m_btnAttack.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.1f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnAttack.AddEventFade(1.0f, 0.3f, 0.1f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnAttack.SetIgnoreMouse(TRUE);
-        m_btnSupport.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.1f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnSupport.AddEventFade(1.0f, 0.3f, 0.1f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnSupport.SetIgnoreMouse(TRUE);
     }
     int nIndex = -1;
@@ -136,9 +136,9 @@ CPanelHenchmen::CPanelHenchmen(CManagerWarriors* pManager)
     UpdateSelectedLabel();
     if (pPlayer->GetLevelUpDisabled())
     {
-        m_btnAttack.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.1f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnAttack.AddEventFade(1.0f, 0.3f, 0.1f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnAttack.SetIgnoreMouse(TRUE);
-        m_btnSupport.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.1f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnSupport.AddEventFade(1.0f, 0.3f, 0.1f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnSupport.SetIgnoreMouse(TRUE);
         for (int nButton = 0; nButton < PLAYER_NUM_HENCHMEN; nButton++)
         {
@@ -403,12 +403,12 @@ void CPanelHenchmen::UpdateCombatModeLabel(int nPanelHenchman)
             if (pPlayer->GetHenchmanCombatModeType(nHenchman) != HENCHMAN_MODE_TYPE_ATTACK &&
                 pPlayer->GetHenchmanCombatModeType(nHenchman) != HENCHMAN_MODE_TYPE_BOTH)
             {
-                m_btnAttack.m_cEventScheduler.AddEventFade(m_btnAttack.GetAlpha(), 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+                m_btnAttack.AddEventFade(m_btnAttack.GetAlpha(), 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
                 m_btnAttack.SetIgnoreMouse(TRUE);
             }
             else
             {
-                m_btnAttack.m_cEventScheduler.AddEventFade(m_btnAttack.GetAlpha(), 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+                m_btnAttack.AddEventFade(m_btnAttack.GetAlpha(), 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
                 m_btnAttack.SetIgnoreMouse(FALSE);
                 m_btnAttack.SetHilightOnOver(TRUE);
                 m_btnAttack.SetMouseClicks(TRUE);
@@ -416,12 +416,12 @@ void CPanelHenchmen::UpdateCombatModeLabel(int nPanelHenchman)
             if (pPlayer->GetHenchmanCombatModeType(nHenchman) != HENCHMAN_MODE_TYPE_SUPPORT &&
                 pPlayer->GetHenchmanCombatModeType(nHenchman) != HENCHMAN_MODE_TYPE_BOTH)
             {
-                m_btnSupport.m_cEventScheduler.AddEventFade(m_btnSupport.GetAlpha(), 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+                m_btnSupport.AddEventFade(m_btnSupport.GetAlpha(), 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
                 m_btnSupport.SetIgnoreMouse(TRUE);
             }
             else
             {
-                m_btnSupport.m_cEventScheduler.AddEventFade(m_btnSupport.GetAlpha(), 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+                m_btnSupport.AddEventFade(m_btnSupport.GetAlpha(), 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
                 m_btnSupport.SetIgnoreMouse(FALSE);
                 m_btnSupport.SetHilightOnOver(TRUE);
                 m_btnSupport.SetMouseClicks(TRUE);
@@ -429,9 +429,9 @@ void CPanelHenchmen::UpdateCombatModeLabel(int nPanelHenchman)
         }
         else
         {
-            m_btnAttack.m_cEventScheduler.AddEventFade(m_btnAttack.GetAlpha(), 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_btnAttack.AddEventFade(m_btnAttack.GetAlpha(), 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
             m_btnAttack.SetIgnoreMouse(TRUE);
-            m_btnSupport.m_cEventScheduler.AddEventFade(m_btnSupport.GetAlpha(), 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_btnSupport.AddEventFade(m_btnSupport.GetAlpha(), 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
             m_btnSupport.SetIgnoreMouse(TRUE);
         }
         if (bAvailable)

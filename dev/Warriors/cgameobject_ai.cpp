@@ -2602,8 +2602,7 @@ unsigned long CGameObject_AI::AIActionResumeConversation(CAIActionNode* pNode)
 unsigned long CGameObject_AI::AIActionSpeakStrRef(CAIActionNode* pNode)
 {
     CExoLocString lsText;
-    lsText.m_dwStringRef = (unsigned long)pNode->m_apParam[0];
-    lsText.m_sString = "";
+    lsText.SetStringRef((unsigned long)pNode->m_apParam[0]);
     lsText.m_nTlkFlags = 0;
 
     CGameObject* pPlayer = g_pAppBase->GetCampaign()->GetGameObject(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId());
@@ -2931,6 +2930,7 @@ BOOL CGameObject_AI::GetConversationAlienVOSkip()
     return FALSE;
 }
 
+//
 //
 //
 //

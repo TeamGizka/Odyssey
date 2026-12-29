@@ -328,7 +328,7 @@ CPanelMinigame::CPanelMinigame(CManagerWarriors* pManager)
         else
         {
             pTitle->m_cText.m_cParams.SetStrRef(STRREF_MISSION_LOCKED);
-            pTitle->m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            pTitle->AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
             pScore->m_cText.m_cParams.SetText(sNoScore);
         }
         cTitleExtent.m_nHeight = MINIGAME_ROW_HEIGHT;

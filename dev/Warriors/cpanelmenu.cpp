@@ -996,10 +996,10 @@ void CPanelMenu::ShowMenu(BOOL bShow, float fDelay)
         }
 
         float fHalfDelay = fDelay * 0.5f;
-        m_lblTitle.m_cEventScheduler.AddEventFade(m_lblTitle.m_cBorder.m_cParams.m_fHilightAlpha, 0.0f, 0.05f, fHalfDelay, 0.0f, GUI_EVENT_TYPE_REPLACE);
+        m_lblTitle.AddEventFade(m_lblTitle.m_cBorder.m_cParams.m_fHilightAlpha, 0.0f, 0.05f, fHalfDelay, 0.0f, GUI_EVENT_TYPE_REPLACE);
         m_lblTitle.m_cEventScheduler.AddEventMove(m_lblTitle.m_cExtent, cTitleExtent, 0.0f, fHalfDelay, GUI_EVENT_TYPE_REPLACE);
-        m_lblTitle.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, fHalfDelay, fHalfDelay, GUI_EVENT_TYPE_APPEND);
-        m_lbButtons.m_cEventScheduler.AddEventFade(fListAlpha, fListTo, 0.01f, fDelay, fListDelay, GUI_EVENT_TYPE_REPLACE);
+        m_lblTitle.AddEventFade(0.0f, 1.0f, 0.05f, fHalfDelay, fHalfDelay, GUI_EVENT_TYPE_APPEND);
+        m_lbButtons.AddEventFade(fListAlpha, fListTo, 0.01f, fDelay, fListDelay, GUI_EVENT_TYPE_REPLACE);
 
         if (!bShow)
         {
@@ -1118,11 +1118,11 @@ CExoString CPanelMenu::GetRoomToLoad()
 
     if (p2DA->GetINTEntry(nChapter, 2))
     {
-        m_lbButtons.m_cBorder.m_cParams.SetFillImage(m_cListBackground);
+        m_lbButtons.m_cBorder.SetFillImage(m_cListBackground);
     }
     else
     {
-        m_lbButtons.m_cBorder.m_cParams.SetFillImage("");
+        m_lbButtons.m_cBorder.SetFillImage("");
     }
 
     if (Kiosk)

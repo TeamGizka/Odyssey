@@ -34,5 +34,5 @@ void CPanelOneProgressBar::SetCurValue(int nValue, float fTime)
 // PC 0x0056ED10
 void CPanelOneProgressBar::SetHealthBarImage(CExoString sImage)
 {
-    m_pbHealth.m_cFill.m_cParams.SetFillImage(sImage);
+    m_pbHealth.m_cFill.SetFillImage(sImage);
 }

@@ -593,8 +593,7 @@ void CCreature::Init()
     m_fIlluminationDuration = 0.0f;
     m_vIlluminationColor = Vector(0.0f, 0.0f, 0.0f);
 
-    AurPostString("Setting Min Health", 6, 6, 3.0f);
-    m_nMinimumHealth = 0;
+    SetMinimumHealth(0);
 
     m_nAppearance = -1;
     m_nHeadType = -1;
@@ -739,6 +738,7 @@ BOOL CCreature::GetStatus(unsigned short nStatus)
     return m_cStatusList.HasStatus(nStatus);
 }
 
+//
 //
 //
 //
@@ -1560,8 +1560,7 @@ void CCreature::Transform(int nAppearance, int nHeadType)
     }
 
     // The new model runs at the speed of the old one
-    m_fTimeFactor = fTimeFactor;
-    m_cAI.m_fTimeFactor = fTimeFactor;
+    SetTimeFactor(fTimeFactor);
     GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetBaseAnimationSpeed(fBodySpeed, true);
     if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
     {
@@ -1684,6 +1683,7 @@ void CCreature::RegisterSoundCallbacks()
     }
 }
 
+//
 //
 //
 //

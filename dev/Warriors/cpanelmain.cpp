@@ -442,7 +442,7 @@ void CPanelConversationReply::Draw(float fElapsed)
         if (!pPanel->m_cEventScheduler.GetNumPendingEvents())
         {
             pPanel->SetDeleteTimer(0.0f);
-            pPanel->m_lblXButton.m_cBorder.m_cParams.SetFillImage("");
+            pPanel->m_lblXButton.m_cBorder.SetFillImage("");
             pPanel->m_lblXText.m_cText.m_cParams.SetStrRef(STRREF_SKIP_ALIEN_VO);
         }
         CGuiExtent cExtent = pPanel->m_cExtent;
@@ -456,7 +456,7 @@ void CPanelConversationReply::Draw(float fElapsed)
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUTSCENE_SKIP, 0);
             pPanel = (CPanelCutsceneSkip*)m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CUTSCENE_SKIP];
         }
-        pPanel->m_lblXButton.m_cBorder.m_cParams.SetFillImage("");
+        pPanel->m_lblXButton.m_cBorder.SetFillImage("");
         pPanel->m_lblXText.m_cText.m_cParams.SetStrRef(STRREF_SKIP_CUTSCENE);
         CGuiExtent cExtent = pPanel->m_cExtent;
         cExtent.m_nTop = m_cExtent.m_nTop - cExtent.m_nHeight;
@@ -833,8 +833,8 @@ CPanelPlayerDeath::CPanelPlayerDeath(CManagerWarriors* pManager)
     g_pAppBase->GetCampaign()->SetMostRecentSavegame(NULL);
     if (g_pAppBase->GetCampaign()->m_sMostRecentSavePath == "")
     {
-        m_btnLoad.m_cEventScheduler.AddEventFade(1.0f, 0.4f, -0.1f, 2.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnReload.m_cEventScheduler.AddEventFade(1.0f, 0.4f, -0.1f, 2.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnLoad.AddEventFade(1.0f, 0.4f, -0.1f, 2.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnReload.AddEventFade(1.0f, 0.4f, -0.1f, 2.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
     StopLoadFromLayout();
     if (g_pAppBase->GetCampaign()->m_nDeathHintOverride != -1)
@@ -981,7 +981,7 @@ void CPanelCurrentSelectedObject::SetCurrentSelectedObject(CGameObject* pObject)
             m_lblName.SetEnabledFlag(TRUE);
             float fAlpha = m_lblName.m_cBorder.m_cParams.m_fHilightAlpha;
             float fDuration = (1.0f - fAlpha) * 0.125f;
-            m_lblName.m_cEventScheduler.AddEventFade(fAlpha, 1.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lblName.AddEventFade(fAlpha, 1.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
 
             CGuiExtent cExtent = m_cExtent;
             int nBottom = cExtent.GetBottom();
@@ -996,7 +996,7 @@ void CPanelCurrentSelectedObject::SetCurrentSelectedObject(CGameObject* pObject)
             if (sOldName.GetLength() > 0)
             {
                 float fAlpha = m_lblName.m_cBorder.m_cParams.m_fHilightAlpha;
-                m_lblName.m_cEventScheduler.AddEventFade(fAlpha, 0.0f, 0.1f, 0.125f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+                m_lblName.AddEventFade(fAlpha, 0.0f, 0.1f, 0.125f, 0.0f, GUI_EVENT_TYPE_REPLACE);
             }
             bFadeIn = FALSE;
         }
@@ -1024,10 +1024,10 @@ void CPanelCurrentSelectedObject::Pulse()
         if (fAlpha < 1.0f)
         {
             float fDelay = (1.0f - fAlpha) * 0.125f;
-            m_lblName.m_cEventScheduler.AddEventFade(fAlpha, 1.0f, 0.1f, fDelay, 0.0f, nType);
+            m_lblName.AddEventFade(fAlpha, 1.0f, 0.1f, fDelay, 0.0f, nType);
             nType = GUI_EVENT_TYPE_APPEND;
         }
-        m_lblName.m_cEventScheduler.AddEventFade(1.0f, 0.7f, 0.1f, 0.125f, 5.0f, nType);
+        m_lblName.AddEventFade(1.0f, 0.7f, 0.1f, 0.125f, 5.0f, nType);
     }
 }
 
@@ -2578,7 +2578,7 @@ void CManagerWarriors::EndFade()
         delete m_pInputTypeManager;
         m_pInputTypeManager = NULL;
         CAppBase* pAppBase = g_pAppBase;
-        pAppBase->m_nFadeEndTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+        pAppBase->ResetIdleTime();
     }
 }
 

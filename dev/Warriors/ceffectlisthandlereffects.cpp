@@ -5773,8 +5773,7 @@ int CEffectListHandler::OnApplyEffectHarmonicStart(CGameObject* pObject, CGameEf
                 unsigned long oidCreature = pCreature->GetId().m_nId;
                 unsigned char nGender = pCreature->GetGender();
                 CExoLocString lsText;
-                lsText.m_dwStringRef = 117112;
-                lsText.m_sString = "";
+                lsText.SetStringRef(117112);
                 g_pAppBase->GetCampaign()->GetPlayerCreature()->DisplayFloatingText(lsText, oidCreature, nGender, "", FALSE, fDuration, TRUE, FALSE, TRUE, TRUE, FALSE);
             }
         }

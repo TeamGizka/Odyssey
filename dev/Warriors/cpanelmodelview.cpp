@@ -174,8 +174,8 @@ void CPanelModelView::Draw(float fElapsed)
         {
             LoadRoom();
             SetOffsetOfModel();
-            m_lblDelayCover.m_cEventScheduler.AddEventFade(1.0f, 1.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_lblDelayCover.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_lblDelayCover.AddEventFade(1.0f, 1.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_lblDelayCover.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
         }
 
         if (m_bModelChanged)
@@ -439,7 +439,7 @@ void CPanelModelView::SetAnimation(eCustomModelAnimation nAnimation)
 // PC 0x0056DAB0
 void CPanelModelView::SetBorder(CExoString sBorder)
 {
-    m_lblBorder.m_cBorder.m_cParams.SetFillImage(sBorder);
+    m_lblBorder.m_cBorder.SetFillImage(sBorder);
 }
 
 //

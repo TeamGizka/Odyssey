@@ -67,8 +67,7 @@ void CGuiFade::SetFade(BOOL bFadeIn, float fFadeStart, float fFadeLength, Vector
         {
             g_pAppBase->GetCampaign()->GetPlayerCreature()->UpdateHeartbeatFeedback();
         }
-        m_bWantsInput = FALSE;
-        SetVisible(m_bVisible);
+        SetWantsInput(FALSE);
     }
     else
     {
@@ -76,8 +75,7 @@ void CGuiFade::SetFade(BOOL bFadeIn, float fFadeStart, float fFadeLength, Vector
         {
             g_pAppBase->GetCampaign()->GetPlayerCreature()->StopHeartbeatFeedback();
         }
-        m_bWantsInput = TRUE;
-        SetVisible(m_bVisible);
+        SetWantsInput(TRUE);
     }
 
     m_fFadeStart = fFadeStart;

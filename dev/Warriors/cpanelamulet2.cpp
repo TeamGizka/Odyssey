@@ -811,16 +811,16 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
     switch (m_pAmulet->GetState())
     {
     case 1:
-        m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_1");
+        m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_1");
         break;
     case 2:
-        m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_2");
+        m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_2");
         break;
     case 3:
-        m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_3");
+        m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_3");
         break;
     case 4:
-        m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_4");
+        m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_4");
         break;
     }
     StopLoadFromLayout();
@@ -831,25 +831,25 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
     Refresh(FALSE);
     if (Kiosk == 1)
     {
-        m_lblSelectText.m_cEventScheduler.AddEventFade(1.0f, 0.5f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_lblStatsText.m_cEventScheduler.AddEventFade(1.0f, 0.5f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_lblSelectText.AddEventFade(1.0f, 0.5f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_lblStatsText.AddEventFade(1.0f, 0.5f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
     if (!m_pAmulet->GetState() || g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
     {
-        m_lblStats.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_lblStatsText.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_lblSelect.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_lblSelectText.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_lblStats.AddEventFade(1.0f, 0.3f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_lblStatsText.AddEventFade(1.0f, 0.3f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_lblSelect.AddEventFade(1.0f, 0.3f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_lblSelectText.AddEventFade(1.0f, 0.3f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
     int nNumGems = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_lGemRepository.num;
     if (nNumGems + m_pAmulet->GetMaxNumOpenSlots() <= 0)
     {
         m_btnSelect.SetIgnoreMouse(TRUE);
-        m_btnSelect.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnSelect.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnStats.SetIgnoreMouse(TRUE);
-        m_btnStats.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnStats.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnOrganize.SetIgnoreMouse(TRUE);
-        m_btnOrganize.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnOrganize.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
         SetActiveControl(&m_btnBack, FALSE);
     }
     else
@@ -1028,7 +1028,7 @@ CGuiEquipableGemButton* CPanelAmuletBase::CreateGemControl(CGem* pGem, BOOL bEqu
     }
     if (bEquipped)
     {
-        pButton->m_cAmuletIcon.m_cParams.SetFillImage("ui_amuicon");
+        pButton->m_cAmuletIcon.SetFillImage("ui_amuicon");
         pButton->m_cAmuletIcon.SetExtent(pButton->m_cIcon.m_cExtent);
     }
     pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelAmuletBase::OnSelectGem);
@@ -1175,7 +1175,7 @@ void CPanelAmuletBase::LoadAmulet()
         CFlashingGem* pSlot = &m_pGemSlots[i];
         if (pSlot != NULL)
         {
-            pSlot->m_cBorder.m_cParams.SetFillImage(cIcon);
+            pSlot->m_cBorder.SetFillImage(cIcon);
         }
     }
 }
@@ -1345,7 +1345,7 @@ void CPanelAmuletBase::Refresh(BOOL bSelectNext)
         m_lbGems.SetSelectedControl(0, FALSE);
     }
     float fAlpha = !g_pAppBase->GetCampaign()->GetPlayerCreature()->IsGemRepositorySortedByPrice() && m_lbGems.GetNumItems() != 0 ? 1.0f : 0.5f;
-    m_lblOrganizeText.m_cEventScheduler.AddEventFade(0.0f, fAlpha, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    m_lblOrganizeText.AddEventFade(0.0f, fAlpha, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
 }
 
 // PC 0x00535A60
@@ -1380,16 +1380,16 @@ CPanelAmuletStats::CPanelAmuletStats(CManagerWarriors* pManager)
     switch (m_pAmulet->GetState())
     {
     case 1:
-        m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_1");
+        m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_1");
         break;
     case 2:
-        m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_2");
+        m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_2");
         break;
     case 3:
-        m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_3");
+        m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_3");
         break;
     case 4:
-        m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_4");
+        m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_4");
         break;
     }
     InitControl(m_lblBaseScores, "LabelBaseScores", TRUE);
