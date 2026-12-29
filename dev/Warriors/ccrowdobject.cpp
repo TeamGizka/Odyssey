@@ -935,40 +935,6 @@ float CCrowdVehicle::MIN_SPEED_STAND = 0.005f;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // A field is written only when it does not hold its default.
 static BOOL WriteOptionalBYTE(CResGFF* pRes, CResStruct* pStruct, unsigned char nValue, char* szLabel, unsigned char nDefault)
@@ -1007,6 +973,18 @@ static int RandomInt(int nRange)
 {
     return rand() % nRange;
 }
+void CCrowdGoal::Init()
+{
+}
+
+void CCrowdGoal::Clean()
+{
+}
+
+void CCrowdGoal::CleanVisualize()
+{
+}
+
 void CCrowdGoal::SetPosition(Vector vPosition)
 {
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
@@ -1015,6 +993,11 @@ void CCrowdGoal::SetPosition(Vector vPosition)
     {
         m_vPosition.m_fZ = pArea->ComputeHeight(m_vPosition, FALSE, FALSE);
     }
+}
+
+void CCrowdGoal::SetRadius(float fRadius)
+{
+    m_fRadius = fRadius;
 }
 
 // PC 0x004D42E0
@@ -1096,6 +1079,14 @@ CCrowdVehicle::CCrowdVehicle()
     m_bNearPlayer = FALSE;
     m_nActivityLevel = 0;
     m_nAnimation = -1;
+}
+
+void CCrowdVehicle::Init()
+{
+}
+
+void CCrowdVehicle::CleanVisualize()
+{
 }
 
 // PC 0x004D6DF0
@@ -1575,6 +1566,11 @@ Vector CCrowdVehicle::SteerSeek()
     return vSteer;
 }
 
+Vector CCrowdVehicle::SteerWander()
+{
+    return m_vOrientation;
+}
+
 // PC 0x004D7660
 CCrowdObject::CCrowdObject()
 {
@@ -1602,6 +1598,10 @@ void CCrowdObject::Clean()
         delete pVehicle->m_pAppearance;
         pVehicle->m_pAppearance = NULL;
     }
+}
+
+void CCrowdObject::CleanVisualize()
+{
 }
 
 // PC 0x004D4FE0
@@ -2402,4 +2402,42 @@ void CCrowdObject::AssignVehicleActivityLevels()
             m_cVehicles[i].m_nActivityLevel = nLevel;
         }
     }
+}
+
+Vector CCrowdVehicle::SteerConstrain(Vector vSteer)
+{
+    const float fMaxTurn = 45.0f;
+    Vector vResult(0.0f, 0.0f, 0.0f);
+    float fAngle = (float)acos((double)(normalize(vSteer) * normalize(m_vOrientation))) * RAD_TO_DEG;
+
+    if (fAngle > fMaxTurn)
+    {
+        double fTurn = fMaxTurn * DEG_TO_RAD;
+        vResult.m_fX = (float)(m_vOrientation.m_fX * cos(fTurn) - m_vOrientation.m_fY * sin(fTurn));
+        vResult.m_fY = (float)(m_vOrientation.m_fY * cos(fTurn) - m_vOrientation.m_fX * sin(fTurn));
+        vResult.m_fZ = m_vOrientation.m_fZ;
+    }
+    else if (fAngle < -fMaxTurn)
+    {
+        double fTurn = fMaxTurn * DEG_TO_RAD;
+        vResult.m_fX = -(float)(m_vOrientation.m_fX * cos(fTurn) - m_vOrientation.m_fY * sin(fTurn));
+        vResult.m_fY = -(float)(m_vOrientation.m_fY * cos(fTurn) - m_vOrientation.m_fX * sin(fTurn));
+        vResult.m_fZ = -m_vOrientation.m_fZ;
+    }
+    else
+    {
+        vResult = vSteer;
+    }
+    return vResult;
+}
+
+Vector CCrowdVehicle::SteerRandom(Vector vSteer)
+{
+    double fTurn = (rand() % 30 - 15.0f) * DEG_TO_RAD;
+    Vector vRandom;
+
+    vRandom.m_fX = (float)(m_vOrientation.m_fX * cos(fTurn) - m_vOrientation.m_fY * sin(fTurn));
+    vRandom.m_fY = (float)(m_vOrientation.m_fY * cos(fTurn) - m_vOrientation.m_fX * sin(fTurn));
+    vRandom.m_fZ = m_vOrientation.m_fZ;
+    return vRandom + vSteer;
 }
