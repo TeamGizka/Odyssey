@@ -327,7 +327,7 @@ BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot
     m_sCreatorNode = sCreatorNode;
     m_sTargetNode = sTargetNode;
 
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    CGameObject* pTarget = GetTargetObject();
     if (pTarget == NULL)
     {
         return FALSE;
@@ -494,7 +494,7 @@ BOOL CVisualEffect::ShowVisualEffect(BOOL bForce)
     }
     else
     {
-        CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+        CGameObject* pTarget = GetTargetObject();
         if (pTarget && pTarget->GetAnimBase())
         {
             CAurObject* pTargetModel = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
@@ -799,7 +799,7 @@ void CVisualEffect::KillVisualEffect()
 void CVisualEffect::ApplyTextureReplace()
 {
     CExoString sTexture;
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    CGameObject* pTarget = GetTargetObject();
     if (pTarget)
     {
         CAnimBase* pAnimBase = pTarget->GetAnimBase();
@@ -814,7 +814,7 @@ void CVisualEffect::ApplyTextureReplace()
 // PC 0x00512C20
 void CVisualEffect::ApplyEnvironmentMap()
 {
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    CGameObject* pTarget = GetTargetObject();
     if (pTarget)
     {
         CAnimBase* pAnimBase = pTarget->GetAnimBase();
@@ -843,7 +843,7 @@ void CVisualEffect::Update()
     {
         return;
     }
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    CGameObject* pTarget = GetTargetObject();
     if (pTarget == NULL)
     {
         return;
@@ -1028,7 +1028,7 @@ void CVisualEffect::DetachVisualEffect()
 void CVisualEffect::ReAttachVisualEffect()
 {
     CExoString sNode;
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    CGameObject* pTarget = GetTargetObject();
     if (pTarget == NULL)
     {
         return;
@@ -1070,7 +1070,7 @@ void CVisualEffect::ReAttachVisualEffect()
 // PC 0x00511DF0
 void CVisualEffect::AttachBeam()
 {
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    CGameObject* pTarget = GetTargetObject();
     CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(m_oidCreator);
     if (pTarget && pCreator && m_pEffectModel)
     {
@@ -1083,7 +1083,7 @@ void CVisualEffect::AttachBeam()
 void CVisualEffect::ApplyBumpedOutShell()
 {
     m_nBumpedOutAlpha = BUMPED_OUT_ALPHA;
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    CGameObject* pTarget = GetTargetObject();
     if (pTarget)
     {
         CAnimBase* pAnimBase = pTarget->GetAnimBase();
@@ -1110,7 +1110,7 @@ void CVisualEffect::RemoveBumpedOutShell()
 // PC 0x00511F80
 void CVisualEffect::ApplyMotionBlur()
 {
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    CGameObject* pTarget = GetTargetObject();
     if (pTarget)
     {
         m_nMotionBlurVFXCount++;
@@ -2171,7 +2171,7 @@ void CVisualEffect::SetDeletedByLod()
 // PC 0x00512D20
 void CVisualEffect::RemoveEnvironmentMap()
 {
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    CGameObject* pTarget = GetTargetObject();
     if (pTarget)
     {
         CAnimBase* pAnimBase = pTarget->GetAnimBase();
@@ -2186,7 +2186,7 @@ void CVisualEffect::RemoveEnvironmentMap()
 // PC 0x00512CE0
 void CVisualEffect::RemoveTextureReplace()
 {
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    CGameObject* pTarget = GetTargetObject();
     if (pTarget)
     {
         CAnimBase* pAnimBase = pTarget->GetAnimBase();
@@ -2203,7 +2203,7 @@ void CVisualEffect::UpdateMotionBlur()
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer)
     {
-        CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+        CGameObject* pTarget = GetTargetObject();
         if (pTarget)
         {
             BOOL bNotControlled = FALSE;

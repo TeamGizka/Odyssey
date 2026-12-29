@@ -67,12 +67,7 @@ void CFloatyManager::ShowAllElements(BOOL bShow, int nReason)
 // PC 0x005198F0
 void CFloatyManager::AddElementFireAndForget(CFloatyConfigBase& cConfig)
 {
-    unsigned int nID = cConfig.m_nID;
-    if (nID == 0)
-    {
-        nID = m_nNextAvailableID++;
-    }
-    m_FireAndForget->Add(cConfig, nID);
+    m_FireAndForget->Add(cConfig, GetNewID(cConfig));
 }
 
 // PC 0x00519920
@@ -83,10 +78,19 @@ unsigned int CFloatyManager::AddElementManaged(CFloatyConfigBase& cConfig)
         cConfig.m_fDuration = -1.0f;
         cConfig.m_nReserved20 = 0;
     }
-    unsigned int nID = cConfig.m_nID != 0 ? cConfig.m_nID : m_nNextAvailableID++;
+    unsigned int nID = GetNewID(cConfig);
     m_Managed->Add(cConfig, nID);
     cConfig.m_nElement = nID;
     return nID;
+}
+
+unsigned int CFloatyManager::GetNewID(CFloatyConfigBase& cConfig)
+{
+    if (cConfig.m_nID == 0)
+    {
+        return m_nNextAvailableID++;
+    }
+    return cConfig.m_nID;
 }
 
 // PC 0x00519700

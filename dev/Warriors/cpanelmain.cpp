@@ -329,6 +329,61 @@ void CPanelConversationEntry::SetEntry(const CExoLocString& lsText, unsigned lon
     ResizePanel(0.0f);
 }
 
+// PC 0x0055E260
+void CPanelConversationEntry::ResizePanel(float fDuration)
+{
+    CGuiControl* pControl = m_lbEntry.GetControl(0);
+    if (pControl != NULL)
+    {
+        int nIdealHeight = ((CGuiLabel*)pControl)->m_cText.GetIdealHeight(-1);
+        int nHeight = m_lbEntry.m_bEnabled ? nIdealHeight : 0;
+        if (nHeight > 0)
+        {
+            nHeight += m_nListTop + m_nListBottomMargin;
+        }
+        int nPanelHeight = GetIdealHeight();
+        CGuiExtent cPanelExtent = m_cExtent;
+        CGuiExtent cListExtent = m_lbEntry.m_cExtent;
+        cPanelExtent.m_nHeight = nHeight > nPanelHeight && nHeight < nPanelHeight + (nPanelHeight >> 2) ? nHeight : GetIdealHeight();
+        cListExtent.m_nHeight = cPanelExtent.m_nHeight - m_nListBottomMargin - m_nListTop;
+        int nItemHeight = max(cListExtent.m_nHeight, nIdealHeight);
+        CGuiExtent cItemExtent = pControl->m_cExtent;
+        cItemExtent.m_nHeight = nItemHeight;
+        pControl->SetExtent(cItemExtent);
+        m_lbEntry.SetItemsOversized(nItemHeight > cListExtent.m_nHeight);
+
+        m_cEventScheduler.AddEventMove(m_cExtent, cPanelExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
+        m_lbEntry.m_cEventScheduler.AddEventMove(m_lbEntry.m_cExtent, cListExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    }
+    else
+    {
+        CGuiExtent cPanelExtent = m_cExtent;
+        CGuiExtent cListExtent = m_lbEntry.m_cExtent;
+        cPanelExtent.m_nHeight = GetIdealHeight();
+        cListExtent.m_nHeight = cPanelExtent.m_nHeight - cListExtent.m_nTop;
+        m_cEventScheduler.AddEventMove(m_cExtent, cPanelExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
+        m_lbEntry.m_cEventScheduler.AddEventMove(m_lbEntry.m_cExtent, cListExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    }
+}
+
+int CPanelConversationEntry::GetIdealHeight()
+{
+    int nHeight = 0;
+    switch (m_nPanelSize)
+    {
+    case PANEL_SIZE_SMALL:
+        nHeight = 0;
+        break;
+    case PANEL_SIZE_MEDIUM:
+        nHeight = 81;
+        break;
+    case PANEL_SIZE_LARGE:
+        nHeight = 121;
+        break;
+    }
+    return nHeight;
+}
+
 // PC 0x0055E4A0
 void CPanelConversationEntry::SetPanelSize(ePanelSize nPanelSize, float fScale)
 {
@@ -586,6 +641,60 @@ void CPanelConversationReply::SetReplies(const CExoLocString* pReplies, const un
     m_lbReplies.SetEnabledFlag(TRUE);
 }
 
+// PC 0x00560B90
+void CPanelConversationReply::SetPanelSize(ePanelSize nPanelSize, float fScale)
+{
+    if (nPanelSize != m_nPanelSize)
+    {
+        m_nPanelSize = nPanelSize;
+        ResizePanel(fScale);
+    }
+}
+
+// PC 0x0055E5D0
+void CPanelConversationReply::ResizePanel(float fDuration)
+{
+    int nHeight = 0;
+    CGuiControl* pControl = m_lbReplies.GetControl(0);
+    if (pControl && pControl->AsLabelHilight())
+    {
+        CGuiLabelHilight* pLabel = pControl->AsLabelHilight();
+        nHeight = pLabel->m_cText.GetIdealHeight(-1);
+        if (nHeight > 0)
+        {
+            nHeight += m_nListTop + m_nListBottomMargin;
+        }
+    }
+    int nMaxHeight = GetIdealHeight() + (GetIdealHeight() >> 2);
+    CGuiExtent cPanelExtent = m_cExtent;
+    CGuiExtent cListExtent = m_lbReplies.m_cExtent;
+    int nPanelHeight = nHeight > GetIdealHeight() && nHeight < nMaxHeight ? nHeight : GetIdealHeight();
+    cPanelExtent.m_nTop = 480 - nPanelHeight;
+    cPanelExtent.m_nHeight = nPanelHeight;
+    cPanelExtent.m_nTop++;
+    cListExtent.m_nHeight = nPanelHeight - m_nListBottomMargin;
+    m_cEventScheduler.AddEventMove(m_cExtent, cPanelExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_lbReplies.m_cEventScheduler.AddEventMove(m_lbReplies.m_cExtent, cListExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
+}
+
+int CPanelConversationReply::GetIdealHeight()
+{
+    int nHeight = 0;
+    switch (m_nPanelSize)
+    {
+    case PANEL_SIZE_SMALL:
+        nHeight = 0;
+        break;
+    case PANEL_SIZE_MEDIUM:
+        nHeight = 81;
+        break;
+    case PANEL_SIZE_LARGE:
+        nHeight = 121;
+        break;
+    }
+    return nHeight;
+}
+
 // PC 0x0055C030
 void CPanelConversationReply::OnSelectButton(CGuiControl* pControl, long nParam)
 {
@@ -671,16 +780,6 @@ void CPanelConversationReply::OnRStickDown(CGuiControl* pControl, long nParam)
     if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONVERSATION_ENTRY))
     {
         m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONVERSATION_ENTRY)->HandleInputEvent(GUIEVENT_RSTICK_DOWN, nParam);
-    }
-}
-
-// PC 0x00560B90
-void CPanelConversationReply::SetPanelSize(ePanelSize nPanelSize, float fScale)
-{
-    if (nPanelSize != m_nPanelSize)
-    {
-        m_nPanelSize = nPanelSize;
-        ResizePanel(fScale);
     }
 }
 
@@ -1235,69 +1334,6 @@ void CPanelCharacterLevelUp::OnLeftControl(CGuiControl* pControl, long nParam)
         AdjustCurrent(-1);
         m_btnDone.m_cBorder.m_cParams.m_fHilightAlpha = 0.3f;
     }
-}
-
-// PC 0x0055E260
-void CPanelConversationEntry::ResizePanel(float fDuration)
-{
-    CGuiControl* pControl = m_lbEntry.GetControl(0);
-    if (pControl != NULL)
-    {
-        int nIdealHeight = ((CGuiLabel*)pControl)->m_cText.GetIdealHeight(-1);
-        int nHeight = m_lbEntry.m_bEnabled ? nIdealHeight : 0;
-        if (nHeight > 0)
-        {
-            nHeight += m_nListTop + m_nListBottomMargin;
-        }
-        int nPanelHeight = GetPanelSizeHeight();
-        CGuiExtent cPanelExtent = m_cExtent;
-        CGuiExtent cListExtent = m_lbEntry.m_cExtent;
-        cPanelExtent.m_nHeight = nHeight > nPanelHeight && nHeight < nPanelHeight + (nPanelHeight >> 2) ? nHeight : GetPanelSizeHeight();
-        cListExtent.m_nHeight = cPanelExtent.m_nHeight - m_nListBottomMargin - m_nListTop;
-        int nItemHeight = max(cListExtent.m_nHeight, nIdealHeight);
-        CGuiExtent cItemExtent = pControl->m_cExtent;
-        cItemExtent.m_nHeight = nItemHeight;
-        pControl->SetExtent(cItemExtent);
-        m_lbEntry.SetItemsOversized(nItemHeight > cListExtent.m_nHeight);
-
-        m_cEventScheduler.AddEventMove(m_cExtent, cPanelExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
-        m_lbEntry.m_cEventScheduler.AddEventMove(m_lbEntry.m_cExtent, cListExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    }
-    else
-    {
-        CGuiExtent cPanelExtent = m_cExtent;
-        CGuiExtent cListExtent = m_lbEntry.m_cExtent;
-        cPanelExtent.m_nHeight = GetPanelSizeHeight();
-        cListExtent.m_nHeight = cPanelExtent.m_nHeight - cListExtent.m_nTop;
-        m_cEventScheduler.AddEventMove(m_cExtent, cPanelExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
-        m_lbEntry.m_cEventScheduler.AddEventMove(m_lbEntry.m_cExtent, cListExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    }
-}
-
-// PC 0x0055E5D0
-void CPanelConversationReply::ResizePanel(float fDuration)
-{
-    int nHeight = 0;
-    CGuiControl* pControl = m_lbReplies.GetControl(0);
-    if (pControl && pControl->AsLabelHilight())
-    {
-        CGuiLabelHilight* pLabel = pControl->AsLabelHilight();
-        nHeight = pLabel->m_cText.GetIdealHeight(-1);
-        if (nHeight > 0)
-        {
-            nHeight += m_nListTop + m_nListBottomMargin;
-        }
-    }
-    int nMaxHeight = GetPanelSizeHeight() + (GetPanelSizeHeight() >> 2);
-    CGuiExtent cPanelExtent = m_cExtent;
-    CGuiExtent cListExtent = m_lbReplies.m_cExtent;
-    int nPanelHeight = nHeight > GetPanelSizeHeight() && nHeight < nMaxHeight ? nHeight : GetPanelSizeHeight();
-    cPanelExtent.m_nTop = 480 - nPanelHeight;
-    cPanelExtent.m_nHeight = nPanelHeight;
-    cPanelExtent.m_nTop++;
-    cListExtent.m_nHeight = nPanelHeight - m_nListBottomMargin;
-    m_cEventScheduler.AddEventMove(m_cExtent, cPanelExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    m_lbReplies.m_cEventScheduler.AddEventMove(m_lbReplies.m_cExtent, cListExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
 }
 
 // PC 0x0055ED30
@@ -2637,42 +2673,6 @@ void CManagerWarriors::InputEventPassThrough(int nEvent, int nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

@@ -134,6 +134,7 @@ public:
     void Update();
     void ShowAllElements(BOOL bShow, int nReason);
     void AddElementFireAndForget(CFloatyConfigBase& cConfig);
+    unsigned int GetNewID(CFloatyConfigBase& cConfig);
     unsigned int AddElementManaged(CFloatyConfigBase& cConfig);
     void PurgeAllMemory(bool bFinal);
     BOOL AddElementManaged(CGameObject*, CExoString&, float, float);

@@ -76,23 +76,7 @@ public:
     void ResizePanel(float fScale);
     void SetPanelSize(ePanelSize nPanelSize, float fScale);
     CExoString GetEntryText();
-    int GetPanelSizeHeight()
-    {
-        int nHeight = 0;
-        switch (m_nPanelSize)
-        {
-        case PANEL_SIZE_SMALL:
-            nHeight = 0;
-            break;
-        case PANEL_SIZE_MEDIUM:
-            nHeight = 81;
-            break;
-        case PANEL_SIZE_LARGE:
-            nHeight = 121;
-            break;
-        }
-        return nHeight;
-    }
+    int GetIdealHeight();
 
     CGuiListBox m_lbEntry;
     int m_nListTop;                         // +1568
@@ -141,23 +125,7 @@ public:
     void SetPanelSize(ePanelSize nPanelSize, float fScale);
     void OnSelectReply(CGuiControl* pControl, long nParam);
     void SetRepliesVisible(BOOL bVisible);
-    int GetPanelSizeHeight()
-    {
-        int nHeight = 0;
-        switch (m_nPanelSize)
-        {
-        case PANEL_SIZE_SMALL:
-            nHeight = 0;
-            break;
-        case PANEL_SIZE_MEDIUM:
-            nHeight = 81;
-            break;
-        case PANEL_SIZE_LARGE:
-            nHeight = 121;
-            break;
-        }
-        return nHeight;
-    }
+    int GetIdealHeight();
 
     CGuiListBox m_lbReplies;
     CGuiLabel m_lblArrowLeft;               // +1568

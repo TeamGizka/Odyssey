@@ -3441,7 +3441,7 @@ void CCombatAI::SetNeutralStatus(unsigned short nStatus, int bSet, unsigned int 
 
     if (bSet)
     {
-        if (!m_cNeutralStatusList.HasStatus(nStatus) || (bFlag && !m_cNeutralStatusList.HasStatus(nStatus, nFlag)))
+        if (!GetNeutralStatus(nStatus) || (bFlag && !m_cNeutralStatusList.HasStatus(nStatus, nFlag)))
         {
             m_cNeutralStatusList.AddStatus(nStatus, (unsigned long)-1, nFlag, FALSE);
         }
