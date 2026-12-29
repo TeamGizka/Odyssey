@@ -150,7 +150,6 @@
 //
 //
 //
-//
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiControl
@@ -300,6 +299,7 @@ public:
     void AddEventFade(float fFrom, float fTo, float fStep, float fDuration, float fDelay, GuiEventType nType) { m_cEventScheduler.AddEventFade(fFrom, fTo, fStep, fDuration, fDelay, nType); }
     int GetID() const { return m_nID; }
     CGuiObject* GetParent() { return m_pParent; }
+    void SetEvents(const CExoArrayList<CGuiControlEvent>& lEvents) { m_lEvents = lEvents; } // name inferred: nothing calls it; the order of the list assignments shows it
     int GetActive() { return m_bActive; } // name inferred: getter of SetActive
     char GetFocusSound() { return m_nFocusSound; } // name inferred
 
