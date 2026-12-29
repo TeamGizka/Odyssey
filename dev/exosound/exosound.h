@@ -548,6 +548,7 @@ class CExoSound
 {
 public:
     CExoSound();
+    ~CExoSound();
     BOOL LoadSoundCueList();
     BOOL AcquireVOSoundBank(const CExoString& sConversation, CVOSoundBank** ppVOSoundBank);
     void UnacquireVOSoundBank(CVOSoundBank** ppVOSoundBank);

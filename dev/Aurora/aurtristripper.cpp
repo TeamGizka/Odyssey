@@ -110,6 +110,33 @@ public:
     int* m_pnUsed;
 };
 
+// PC 0x0064EC00
+void StripList::Remove(StripInfo** ppStrip)
+{
+    for (unsigned int i = 0; i < m_nCount; i++)
+    {
+        if (&m_pStrips[i] == ppStrip)
+        {
+            delete m_pStrips[i];
+            m_nCount--;
+            for (; i < m_nCount; i++)
+            {
+                m_pStrips[i] = m_pStrips[i + 1];
+            }
+            return;
+        }
+    }
+}
+// PC 0x0064EC70
+StripList::~StripList()
+{
+    for (unsigned int i = 0; i < m_nCount; i++)
+    {
+        delete m_pStrips[i];
+    }
+    delete[] m_pStrips;
+}
+
 // PC 0x0064E090
 int TriStripper::GetNeighborCount(int nTriangle)
 {
@@ -284,243 +311,7 @@ int TriStripper::GetStripIndices(BOOL bStartCW, int nStripTriangles, const int* 
     }
     return nIndices;
 }
-// PC 0x0064E5B0
-void TriStripper::BuildStrips(StripList* pList, int nMaxLength, BOOL bLookAhead, BOOL bAllowSwaps, BOOL bKeepWinding)
-{
-    int anTriangles[MAX_STRIP_TRIANGLES + 1];
-    unsigned short anIndices[MAX_STRIP_TRIANGLES + 2];
 
-    memset(m_pnUsed, 0, sizeof(m_pnUsed[0]) * m_nTriangles);
-
-    BOOL bStartCW = TRUE;
-    for (;;)
-    {
-        int nBestTriangle = 0;
-        int nBestVertex = 0;
-        float fBestRatio = 2.0f;
-        int nBestNeighborCount = INT_MAX;
-
-        for (int nTriangle = 0; nTriangle < m_nTriangles; nTriangle++)
-        {
-            if (m_pnUsed[nTriangle])
-            {
-                continue;
-            }
-
-            int nNeighborCount = GetNeighborCount(nTriangle);
-            if (!nNeighborCount)
-            {
-                nNeighborCount = ISOLATED_NEIGHBOR_COUNT;
-            }
-            if (nNeighborCount > nBestNeighborCount)
-            {
-                continue;
-            }
-
-            for (int nVertex = 0; nVertex < 3; nVertex++)
-            {
-                int nSwaps;
-                int nCount = CreateStrip(nTriangle, nVertex, nMaxLength, &nSwaps, bLookAhead, bAllowSwaps, bStartCW,
-                                         anTriangles);
-                int nLength = nCount + nSwaps + 2;
-                float fRatio = nLength == 3 ? 1.0f : (float)nSwaps / nLength;
-                if (nNeighborCount < nBestNeighborCount ||
-                    (nNeighborCount == nBestNeighborCount && fRatio < fBestRatio))
-                {
-                    fBestRatio = fRatio;
-                    nBestNeighborCount = nNeighborCount;
-                    nBestTriangle = nTriangle;
-                    nBestVertex = nVertex;
-                }
-            }
-        }
-
-        if (nBestNeighborCount == INT_MAX)
-        {
-            break;
-        }
-
-        int nSwaps;
-        int nStripTriangles = CreateStrip(nBestTriangle, nBestVertex, nMaxLength, &nSwaps, bLookAhead, bAllowSwaps,
-                                          bStartCW, anTriangles);
-        int i;
-        for (i = 0; i < nStripTriangles; i++)
-        {
-            m_pnUsed[anTriangles[i]] = 1;
-        }
-
-        int nIndices = GetStripIndices(bStartCW, nStripTriangles, anTriangles, anIndices);
-        StripInfo* pStrip = new StripInfo(nStripTriangles, nIndices);
-        pStrip->m_bStartCW = bStartCW;
-        for (i = 0; i < nStripTriangles; i++)
-        {
-            pStrip->m_pTriangles[i] = anTriangles[i];
-        }
-        for (i = 0; i < nIndices; i++)
-        {
-            pStrip->m_pIndices[i] = anIndices[i];
-        }
-        pList->Add(pStrip);
-
-        if (bKeepWinding && (nIndices & 1))
-        {
-            bStartCW = !bStartCW;
-        }
-    }
-}
-// PC 0x0064E8D0
-void TriStripper::InitTriangleInfo(int nTriangle, int nVertex)
-{
-    const StripTriangle* pTriangle = &m_pTriangles[nTriangle + 1];
-    int nVertex1 = m_pTriangles[nTriangle][(nVertex + 1) % 3];
-    int nVertex2 = m_pTriangles[nTriangle][nVertex];
-
-    for (int i = nTriangle + 1; i < m_nTriangles; i++, pTriangle++)
-    {
-        if (m_pnUsed[i] == 7)
-        {
-            continue;
-        }
-        for (int j = 0; j < 3; j++)
-        {
-            if ((*pTriangle)[j] == nVertex1 && (*pTriangle)[(j + 1) % 3] == nVertex2)
-            {
-                m_pTriangleInfo[nTriangle].m_anNeighborTriangle[nVertex] = i;
-                m_pTriangleInfo[nTriangle].m_anNeighborEdge[nVertex] = j;
-                m_pnUsed[nTriangle] |= 1 << nVertex;
-
-                m_pTriangleInfo[i].m_anNeighborTriangle[j] = nTriangle;
-                m_pTriangleInfo[i].m_anNeighborEdge[j] = nVertex;
-                m_pnUsed[i] |= 1 << j;
-                return;
-            }
-        }
-    }
-}
-// PC 0x0064E9F0
-TriStripper::TriStripper(int nTriangles, const StripTriangle* pTriangles)
-{
-    m_nTriangles = nTriangles;
-    m_pTriangles = pTriangles;
-    m_pnUsed = new int[nTriangles];
-    m_pTriangleInfo = new StripTriangleInfo[nTriangles];
-
-    int i;
-    for (i = 0; i < nTriangles; i++)
-    {
-        m_pTriangleInfo[i].m_anNeighborTriangle[0] = NO_NEIGHBOR;
-        m_pTriangleInfo[i].m_anNeighborTriangle[1] = NO_NEIGHBOR;
-        m_pTriangleInfo[i].m_anNeighborTriangle[2] = NO_NEIGHBOR;
-    }
-
-    // While the neighbors are collected the used flags hold the edges already matched
-    memset(m_pnUsed, 0, sizeof(m_pnUsed[0]) * m_nTriangles);
-    for (i = 0; i < nTriangles; i++)
-    {
-        for (int nVertex = 0; nVertex < 3; nVertex++)
-        {
-            if (!(m_pnUsed[i] & (1 << nVertex)))
-            {
-                InitTriangleInfo(i, nVertex);
-            }
-        }
-    }
-    memset(m_pnUsed, 0, sizeof(m_pnUsed[0]) * m_nTriangles);
-}
-// PC 0x0064EAC0
-TriStripper::~TriStripper()
-{
-    delete[] m_pnUsed;
-    m_pnUsed = NULL;
-    delete[] m_pTriangleInfo;
-    m_pTriangleInfo = NULL;
-}
-// PC 0x0064EAF0
-int StripVertexCache::AddEntry(int nStrip, int nVertex)
-{
-    for (int i = 0; i < STRIP_CACHE_SIZE; i++)
-    {
-        if (nVertex == m_anEntries[i])
-        {
-            if (nStrip != m_anStrips[i])
-            {
-                m_nHits++;
-                m_anStrips[i] = nStrip;
-                m_abHit[i] = true;
-            }
-            return 0;
-        }
-    }
-
-    int nResult = 1;
-    if (m_anEntries[m_nNextEntry] != NO_CACHE_ENTRY && m_anStrips[m_nNextEntry] == nStrip && !m_abHit[m_nNextEntry])
-    {
-        nResult = 2;
-    }
-    m_anEntries[m_nNextEntry] = nVertex;
-    m_anStrips[m_nNextEntry] = nStrip;
-    m_abHit[m_nNextEntry] = false;
-    m_nNextEntry = (m_nNextEntry + 1) % STRIP_CACHE_SIZE;
-    return nResult;
-}
-// PC 0x0064EB90
-int CreateTriangleListFromStrip(unsigned int nStripIndices, const unsigned short* pStripIndices,
-                                unsigned short* pListIndices)
-{
-    unsigned int i;
-    int nIndices = 0;
-    unsigned short nVertex0;
-    unsigned short nVertex1 = pStripIndices[0];
-    unsigned short nVertex2 = pStripIndices[1];
-    for (i = 2; i < nStripIndices; i++)
-    {
-        nVertex0 = nVertex1;
-        nVertex1 = nVertex2;
-        nVertex2 = pStripIndices[i];
-        if (nVertex0 != nVertex1 && nVertex1 != nVertex2 && nVertex2 != nVertex0)
-        {
-            if (i & 1)
-            {
-                pListIndices[nIndices++] = nVertex1;
-                pListIndices[nIndices++] = nVertex0;
-                pListIndices[nIndices++] = nVertex2;
-            }
-            else
-            {
-                pListIndices[nIndices++] = nVertex0;
-                pListIndices[nIndices++] = nVertex1;
-                pListIndices[nIndices++] = nVertex2;
-            }
-        }
-    }
-    return nIndices;
-}
-// PC 0x0064EC00
-void StripList::Remove(StripInfo** ppStrip)
-{
-    for (unsigned int i = 0; i < m_nCount; i++)
-    {
-        if (&m_pStrips[i] == ppStrip)
-        {
-            delete m_pStrips[i];
-            m_nCount--;
-            for (; i < m_nCount; i++)
-            {
-                m_pStrips[i] = m_pStrips[i + 1];
-            }
-            return;
-        }
-    }
-}
-// PC 0x0064EC70
-StripList::~StripList()
-{
-    for (unsigned int i = 0; i < m_nCount; i++)
-    {
-        delete m_pStrips[i];
-    }
-    delete[] m_pStrips;
-}
 // PC 0x0064ECC0
 StripInfo** FindBestCachedStrip(StripList* pList, const StripVertexCache& cCache)
 {
@@ -715,17 +506,7 @@ int TriStripper::CreateManyStrips(StripList* pList, unsigned short** ppIndices)
     *ppIndices = pIndices;
     return nIndices;
 }
-// PC 0x0064F2E0
-int GetStripCacheMisses(unsigned int nIndices, const unsigned short* pIndices)
-{
-    StripVertexCache cCache;
-    int nMisses = 0;
-    for (unsigned int i = 0; i < nIndices; i++)
-    {
-        nMisses += cCache.AddEntry(1, pIndices[i]) ? 1 : 0;
-    }
-    return nMisses;
-}
+
 // PC 0x0064F380
 int TriStripper::CreateLongStrip(StripList* pList, unsigned short** ppIndices)
 {
@@ -815,6 +596,232 @@ int TriStripper::CreateLongStrip(StripList* pList, unsigned short** ppIndices)
     *ppIndices = pIndices;
     return nIndices;
 }
+
+// PC 0x0064E5B0
+void TriStripper::BuildStrips(StripList* pList, int nMaxLength, BOOL bLookAhead, BOOL bAllowSwaps, BOOL bKeepWinding)
+{
+    int anTriangles[MAX_STRIP_TRIANGLES + 1];
+    unsigned short anIndices[MAX_STRIP_TRIANGLES + 2];
+
+    memset(m_pnUsed, 0, sizeof(m_pnUsed[0]) * m_nTriangles);
+
+    BOOL bStartCW = TRUE;
+    for (;;)
+    {
+        int nBestTriangle = 0;
+        int nBestVertex = 0;
+        float fBestRatio = 2.0f;
+        int nBestNeighborCount = INT_MAX;
+
+        for (int nTriangle = 0; nTriangle < m_nTriangles; nTriangle++)
+        {
+            if (m_pnUsed[nTriangle])
+            {
+                continue;
+            }
+
+            int nNeighborCount = GetNeighborCount(nTriangle);
+            if (!nNeighborCount)
+            {
+                nNeighborCount = ISOLATED_NEIGHBOR_COUNT;
+            }
+            if (nNeighborCount > nBestNeighborCount)
+            {
+                continue;
+            }
+
+            for (int nVertex = 0; nVertex < 3; nVertex++)
+            {
+                int nSwaps;
+                int nCount = CreateStrip(nTriangle, nVertex, nMaxLength, &nSwaps, bLookAhead, bAllowSwaps, bStartCW,
+                                         anTriangles);
+                int nLength = nCount + nSwaps + 2;
+                float fRatio = nLength == 3 ? 1.0f : (float)nSwaps / nLength;
+                if (nNeighborCount < nBestNeighborCount ||
+                    (nNeighborCount == nBestNeighborCount && fRatio < fBestRatio))
+                {
+                    fBestRatio = fRatio;
+                    nBestNeighborCount = nNeighborCount;
+                    nBestTriangle = nTriangle;
+                    nBestVertex = nVertex;
+                }
+            }
+        }
+
+        if (nBestNeighborCount == INT_MAX)
+        {
+            break;
+        }
+
+        int nSwaps;
+        int nStripTriangles = CreateStrip(nBestTriangle, nBestVertex, nMaxLength, &nSwaps, bLookAhead, bAllowSwaps,
+                                          bStartCW, anTriangles);
+        int i;
+        for (i = 0; i < nStripTriangles; i++)
+        {
+            m_pnUsed[anTriangles[i]] = 1;
+        }
+
+        int nIndices = GetStripIndices(bStartCW, nStripTriangles, anTriangles, anIndices);
+        StripInfo* pStrip = new StripInfo(nStripTriangles, nIndices);
+        pStrip->m_bStartCW = bStartCW;
+        for (i = 0; i < nStripTriangles; i++)
+        {
+            pStrip->m_pTriangles[i] = anTriangles[i];
+        }
+        for (i = 0; i < nIndices; i++)
+        {
+            pStrip->m_pIndices[i] = anIndices[i];
+        }
+        pList->Add(pStrip);
+
+        if (bKeepWinding && (nIndices & 1))
+        {
+            bStartCW = !bStartCW;
+        }
+    }
+}
+// PC 0x0064E8D0
+void TriStripper::InitTriangleInfo(int nTriangle, int nVertex)
+{
+    const StripTriangle* pTriangle = &m_pTriangles[nTriangle + 1];
+    int nVertex1 = m_pTriangles[nTriangle][(nVertex + 1) % 3];
+    int nVertex2 = m_pTriangles[nTriangle][nVertex];
+
+    for (int i = nTriangle + 1; i < m_nTriangles; i++, pTriangle++)
+    {
+        if (m_pnUsed[i] == 7)
+        {
+            continue;
+        }
+        for (int j = 0; j < 3; j++)
+        {
+            if ((*pTriangle)[j] == nVertex1 && (*pTriangle)[(j + 1) % 3] == nVertex2)
+            {
+                m_pTriangleInfo[nTriangle].m_anNeighborTriangle[nVertex] = i;
+                m_pTriangleInfo[nTriangle].m_anNeighborEdge[nVertex] = j;
+                m_pnUsed[nTriangle] |= 1 << nVertex;
+
+                m_pTriangleInfo[i].m_anNeighborTriangle[j] = nTriangle;
+                m_pTriangleInfo[i].m_anNeighborEdge[j] = nVertex;
+                m_pnUsed[i] |= 1 << j;
+                return;
+            }
+        }
+    }
+}
+// PC 0x0064E9F0
+TriStripper::TriStripper(int nTriangles, const StripTriangle* pTriangles)
+{
+    m_nTriangles = nTriangles;
+    m_pTriangles = pTriangles;
+    m_pnUsed = new int[nTriangles];
+    m_pTriangleInfo = new StripTriangleInfo[nTriangles];
+
+    int i;
+    for (i = 0; i < nTriangles; i++)
+    {
+        m_pTriangleInfo[i].m_anNeighborTriangle[0] = NO_NEIGHBOR;
+        m_pTriangleInfo[i].m_anNeighborTriangle[1] = NO_NEIGHBOR;
+        m_pTriangleInfo[i].m_anNeighborTriangle[2] = NO_NEIGHBOR;
+    }
+
+    // While the neighbors are collected the used flags hold the edges already matched
+    memset(m_pnUsed, 0, sizeof(m_pnUsed[0]) * m_nTriangles);
+    for (i = 0; i < nTriangles; i++)
+    {
+        for (int nVertex = 0; nVertex < 3; nVertex++)
+        {
+            if (!(m_pnUsed[i] & (1 << nVertex)))
+            {
+                InitTriangleInfo(i, nVertex);
+            }
+        }
+    }
+    memset(m_pnUsed, 0, sizeof(m_pnUsed[0]) * m_nTriangles);
+}
+// PC 0x0064EAC0
+TriStripper::~TriStripper()
+{
+    delete[] m_pnUsed;
+    m_pnUsed = NULL;
+    delete[] m_pTriangleInfo;
+    m_pTriangleInfo = NULL;
+}
+// PC 0x0064EAF0
+int StripVertexCache::AddEntry(int nStrip, int nVertex)
+{
+    for (int i = 0; i < STRIP_CACHE_SIZE; i++)
+    {
+        if (nVertex == m_anEntries[i])
+        {
+            if (nStrip != m_anStrips[i])
+            {
+                m_nHits++;
+                m_anStrips[i] = nStrip;
+                m_abHit[i] = true;
+            }
+            return 0;
+        }
+    }
+
+    int nResult = 1;
+    if (m_anEntries[m_nNextEntry] != NO_CACHE_ENTRY && m_anStrips[m_nNextEntry] == nStrip && !m_abHit[m_nNextEntry])
+    {
+        nResult = 2;
+    }
+    m_anEntries[m_nNextEntry] = nVertex;
+    m_anStrips[m_nNextEntry] = nStrip;
+    m_abHit[m_nNextEntry] = false;
+    m_nNextEntry = (m_nNextEntry + 1) % STRIP_CACHE_SIZE;
+    return nResult;
+}
+
+// PC 0x0064F2E0
+int GetStripCacheMisses(unsigned int nIndices, const unsigned short* pIndices)
+{
+    StripVertexCache cCache;
+    int nMisses = 0;
+    for (unsigned int i = 0; i < nIndices; i++)
+    {
+        nMisses += cCache.AddEntry(1, pIndices[i]) ? 1 : 0;
+    }
+    return nMisses;
+}
+
+// PC 0x0064EB90
+int CreateTriangleListFromStrip(unsigned int nStripIndices, const unsigned short* pStripIndices,
+                                unsigned short* pListIndices)
+{
+    unsigned int i;
+    int nIndices = 0;
+    unsigned short nVertex0;
+    unsigned short nVertex1 = pStripIndices[0];
+    unsigned short nVertex2 = pStripIndices[1];
+    for (i = 2; i < nStripIndices; i++)
+    {
+        nVertex0 = nVertex1;
+        nVertex1 = nVertex2;
+        nVertex2 = pStripIndices[i];
+        if (nVertex0 != nVertex1 && nVertex1 != nVertex2 && nVertex2 != nVertex0)
+        {
+            if (i & 1)
+            {
+                pListIndices[nIndices++] = nVertex1;
+                pListIndices[nIndices++] = nVertex0;
+                pListIndices[nIndices++] = nVertex2;
+            }
+            else
+            {
+                pListIndices[nIndices++] = nVertex0;
+                pListIndices[nIndices++] = nVertex1;
+                pListIndices[nIndices++] = nVertex2;
+            }
+        }
+    }
+    return nIndices;
+}
+
 // PC 0x0064F740
 unsigned int AurStripifyIndices(int nFaces, const unsigned short* pIndices, unsigned int* pnStripIndices,
                                 unsigned short** ppStripIndices, int nFlags)
