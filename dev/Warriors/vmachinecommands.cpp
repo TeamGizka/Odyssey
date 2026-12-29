@@ -55,7 +55,7 @@
 #include "../Aurora/aurscene.h"
 #include "cengineanimation.h"
 #include "ceffectlisthandler.h"
-#include "cexomovieplayer.h"
+#include "exomovieplayer.h"
 #include "ccameracombat.h"
 #include "cstore.h"
 #include "ccheckarea.h"

@@ -7,7 +7,7 @@
 #include "cpanele3start.h"
 
 #include "cappbase.h"
-#include "cexomovieplayer.h"
+#include "exomovieplayer.h"
 #include "cguimanager.h"
 #include "cpanelcharselect.h"
 #include "cpanelload.h"

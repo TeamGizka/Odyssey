@@ -16,7 +16,7 @@
 #include "../Warriors/cbehaviourcamera.h"
 #include "../Warriors/ccampaign.h"
 #include "../Warriors/cdtree.h"
-#include "../Warriors/cexomovieplayer.h"
+#include "exomovieplayer.h"
 #include "../Warriors/cgameoptions.h"
 #include "../Warriors/cgui.h"
 #include "../Warriors/cguimanager.h"
