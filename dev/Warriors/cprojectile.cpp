@@ -1409,66 +1409,6 @@ CObjectId CProjectileBehaviorBolt::CheckCollisions(unsigned int& nParts)
     return oidHit;
 }
 
-// PC 0x004F8ED0
-BOOL CProjectileBehaviorChain::Update(float fFrameTime)
-{
-    Vector vStart = m_vPosition;
-    Vector vEnd = m_vPosition + GetCurrentSpeed(fFrameTime) * m_vDirection;
-    SetCurrentPosition(vEnd);
-    m_fDistance = GetDistance() + GetCurrentSpeed(fFrameTime);
-
-    CCdTree* pCollisionTree = m_pCollisionTree;
-    MdlNodeCollisionCapsule* pNode = NULL;
-    if (pCollisionTree && pCollisionTree->GetPartList())
-    {
-        m_pCollisionTree = new CCdTree();
-        pNode = new MdlNodeCollisionCapsule("Projectile");
-        pNode->m_fRadius = pCollisionTree->GetPartList()[0]->AsPartCollision()->GetRadius();
-        pNode->m_fClothRadius = pCollisionTree->GetPartList()[0]->AsPartCollision()->GetRadius();
-        pNode->m_vPointA = vStart;
-        pNode->m_vPointB = vEnd;
-        PartCollision* pPart = new PartCollisionCapsule(pNode);
-        pPart->ResetDefaultValues();
-        m_pCollisionTree->BuildUnknown(pPart);
-        m_pCollisionTree->m_bOwnPart = true;
-    }
-
-    unsigned int nParts = 0;
-    CObjectId oidImpact = CheckCollisions(nParts);
-    BOOL bImpact = FALSE;
-    if (nParts)
-    {
-        m_oidImpactTarget = oidImpact;
-        bImpact = TRUE;
-    }
-    else
-    {
-        CCreature* pCreator = g_pAppBase->m_pCampaign->GetCreature(m_pProjectile->m_oidCreator);
-        if (pCreator && pCreator->GetAnimBase() && pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
-        {
-            CHitInfo cHitInfo(0, 0);
-            cHitInfo.m_nType = CHitInfo::HIT_STATIC;
-            cHitInfo.m_bIgnoreCutSceneObjects = TRUE;
-            Vector vHit(0.0f, 0.0f, 0.0f);
-            if (pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetScene()->HitCheck(vStart, vEnd, &vHit, &cHitInfo))
-            {
-                m_bHit = TRUE;
-            }
-        }
-    }
-    if (m_fDistance >= m_fEndSpeed)
-    {
-        m_bHit = TRUE;
-    }
-    if (pCollisionTree != m_pCollisionTree)
-    {
-        delete m_pCollisionTree;
-        m_pCollisionTree = pCollisionTree;
-        delete pNode;
-    }
-    return bImpact;
-}
-
 // PC 0x004F71B0
 BOOL CProjectileBehaviorHoming::Update(float fFrameTime)
 {
@@ -1529,6 +1469,66 @@ BOOL CProjectileBehaviorHoming::IsAtTarget(Vector& vTarget)
         bAtTarget = TRUE;
     }
     return bAtTarget;
+}
+
+// PC 0x004F8ED0
+BOOL CProjectileBehaviorChain::Update(float fFrameTime)
+{
+    Vector vStart = m_vPosition;
+    Vector vEnd = m_vPosition + GetCurrentSpeed(fFrameTime) * m_vDirection;
+    SetCurrentPosition(vEnd);
+    m_fDistance = GetDistance() + GetCurrentSpeed(fFrameTime);
+
+    CCdTree* pCollisionTree = m_pCollisionTree;
+    MdlNodeCollisionCapsule* pNode = NULL;
+    if (pCollisionTree && pCollisionTree->GetPartList())
+    {
+        m_pCollisionTree = new CCdTree();
+        pNode = new MdlNodeCollisionCapsule("Projectile");
+        pNode->m_fRadius = pCollisionTree->GetPartList()[0]->AsPartCollision()->GetRadius();
+        pNode->m_fClothRadius = pCollisionTree->GetPartList()[0]->AsPartCollision()->GetRadius();
+        pNode->m_vPointA = vStart;
+        pNode->m_vPointB = vEnd;
+        PartCollision* pPart = new PartCollisionCapsule(pNode);
+        pPart->ResetDefaultValues();
+        m_pCollisionTree->BuildUnknown(pPart);
+        m_pCollisionTree->m_bOwnPart = true;
+    }
+
+    unsigned int nParts = 0;
+    CObjectId oidImpact = CheckCollisions(nParts);
+    BOOL bImpact = FALSE;
+    if (nParts)
+    {
+        m_oidImpactTarget = oidImpact;
+        bImpact = TRUE;
+    }
+    else
+    {
+        CCreature* pCreator = g_pAppBase->m_pCampaign->GetCreature(m_pProjectile->m_oidCreator);
+        if (pCreator && pCreator->GetAnimBase() && pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+        {
+            CHitInfo cHitInfo(0, 0);
+            cHitInfo.m_nType = CHitInfo::HIT_STATIC;
+            cHitInfo.m_bIgnoreCutSceneObjects = TRUE;
+            Vector vHit(0.0f, 0.0f, 0.0f);
+            if (pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetScene()->HitCheck(vStart, vEnd, &vHit, &cHitInfo))
+            {
+                m_bHit = TRUE;
+            }
+        }
+    }
+    if (m_fDistance >= m_fEndSpeed)
+    {
+        m_bHit = TRUE;
+    }
+    if (pCollisionTree != m_pCollisionTree)
+    {
+        delete m_pCollisionTree;
+        m_pCollisionTree = pCollisionTree;
+        delete pNode;
+    }
+    return bImpact;
 }
 
 // PC 0x004F6680
