@@ -32,6 +32,59 @@ BOOL CStyleLevelInfo::IsChoiceMade(unsigned int nLevel, int nChoice)
     return (GetChoices(nLevel) & (1i64 << (nChoice - 1))) != 0;
 }
 
+// PC 0x0046B510
+void CStyleDescriptorSimple::Init(unsigned int nStyle, unsigned char nLevel, unsigned char nType)
+{
+    m_nStyle = nStyle;
+    m_nType = nType;
+    m_nLevel = 1;
+    memset(&m_cAdvanceInfo, 0, sizeof(CStyleAdvanceInfo));
+    CStyleLevelInfo& cLevelInfo = m_cLevelInfo;
+    cLevelInfo.Clear();
+    CStyleAdvanceInfo& cAdvanceInfo = m_cAdvanceInfo;
+    cAdvanceInfo.Clear();
+    m_fHealthMod = 1.0f;
+    m_fChiMod = 1.0f;
+    m_fFocusMod = 1.0f;
+    m_fDrunkMod = 1.0f;
+    m_fHealthDamageModifier = 1.0f;
+    m_fChiDamageModifier = 1.0f;
+    m_fFocusDamageModifier = 1.0f;
+    m_fDrunkDamageModifier = 1.0f;
+    m_fEffectDamageModifier = 1.0f;
+    m_fHealthBlockModifier = 1.0f;
+    m_fChiBlockModifier = 1.0f;
+    m_fFocusBlockModifier = 1.0f;
+    m_fDrunkBlockModifier = 1.0f;
+    m_fEffectBlockModifier = 1.0f;
+    m_nVisualEffect = -1;
+    m_sVisualEffectNode = "";
+    m_nImpactEffect = -1;
+    m_nNameStrRef = STRREF_INVALID;
+    m_nDescriptionStrRef = STRREF_INVALID;
+    m_fSpeedMod = 1.0f;
+    m_fHealSpeed = 1.0f;
+    m_fChiHealCost = 1.0f;
+    m_fChiChargeMod = 1.0f;
+    m_fUsage = 0.0f;
+    m_sIcon = "";
+    m_nDuration = 0;
+    m_nWeaponCount = 0;
+    m_sWeapon = "";
+    m_fDurationMod = 1.0f;
+    m_fRangeMod = 1.0f;
+    m_fAreaMod = 1.0f;
+    m_bFirstLoad = TRUE;
+    m_nNameStrRef = g_pAppBase->GetCombat()->GetStyleNameStrRef(nStyle);
+    m_nDescriptionStrRef = g_pAppBase->GetCombat()->GetStyleDescriptionStrRef(nStyle);
+    m_sIcon = g_pAppBase->GetCombat()->GetStyleIcon(nStyle).GetResRefStr();
+    m_nDuration = g_pAppBase->GetCombat()->GetStyleDuration(nStyle);
+    m_fHealSpeed = g_pAppBase->GetCombat()->GetStyleHealRate(nStyle);
+    m_fChiHealCost = g_pAppBase->GetCombat()->GetStyleChiHealCost(nStyle);
+    m_nWeaponCount = g_pAppBase->GetCombat()->GetStyleWeaponCount(nStyle);
+    m_sWeapon = g_pAppBase->GetCombat()->GetStyleWeapon(nStyle).GetResRefStr();
+}
+
 // PC 0x0046B820
 CStyleDescriptorSimple::CStyleDescriptorSimple()
 {
@@ -893,59 +946,6 @@ BOOL CStyleDescriptor::LoadWeapon()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CStyleDescriptor::LoadWeapon(): Couldn't load model");
         Release();
         m_pWeapons = NULL;
@@ -970,59 +970,6 @@ BOOL CStyleDescriptor::FreeWeapon()
     m_pSecondaryWeapons = NULL;
     m_pSecondaryWeaponTrees = NULL;
     return TRUE;
-}
-
-// PC 0x0046B510
-void CStyleDescriptorSimple::Init(unsigned int nStyle, unsigned char nLevel, unsigned char nType)
-{
-    m_nStyle = nStyle;
-    m_nType = nType;
-    m_nLevel = 1;
-    memset(&m_cAdvanceInfo, 0, sizeof(CStyleAdvanceInfo));
-    CStyleLevelInfo& cLevelInfo = m_cLevelInfo;
-    cLevelInfo.Clear();
-    CStyleAdvanceInfo& cAdvanceInfo = m_cAdvanceInfo;
-    cAdvanceInfo.Clear();
-    m_fHealthMod = 1.0f;
-    m_fChiMod = 1.0f;
-    m_fFocusMod = 1.0f;
-    m_fDrunkMod = 1.0f;
-    m_fHealthDamageModifier = 1.0f;
-    m_fChiDamageModifier = 1.0f;
-    m_fFocusDamageModifier = 1.0f;
-    m_fDrunkDamageModifier = 1.0f;
-    m_fEffectDamageModifier = 1.0f;
-    m_fHealthBlockModifier = 1.0f;
-    m_fChiBlockModifier = 1.0f;
-    m_fFocusBlockModifier = 1.0f;
-    m_fDrunkBlockModifier = 1.0f;
-    m_fEffectBlockModifier = 1.0f;
-    m_nVisualEffect = -1;
-    m_sVisualEffectNode = "";
-    m_nImpactEffect = -1;
-    m_nNameStrRef = STRREF_INVALID;
-    m_nDescriptionStrRef = STRREF_INVALID;
-    m_fSpeedMod = 1.0f;
-    m_fHealSpeed = 1.0f;
-    m_fChiHealCost = 1.0f;
-    m_fChiChargeMod = 1.0f;
-    m_fUsage = 0.0f;
-    m_sIcon = "";
-    m_nDuration = 0;
-    m_nWeaponCount = 0;
-    m_sWeapon = "";
-    m_fDurationMod = 1.0f;
-    m_fRangeMod = 1.0f;
-    m_fAreaMod = 1.0f;
-    m_bFirstLoad = TRUE;
-    m_nNameStrRef = g_pAppBase->GetCombat()->GetStyleNameStrRef(nStyle);
-    m_nDescriptionStrRef = g_pAppBase->GetCombat()->GetStyleDescriptionStrRef(nStyle);
-    m_sIcon = g_pAppBase->GetCombat()->GetStyleIcon(nStyle).GetResRefStr();
-    m_nDuration = g_pAppBase->GetCombat()->GetStyleDuration(nStyle);
-    m_fHealSpeed = g_pAppBase->GetCombat()->GetStyleHealRate(nStyle);
-    m_fChiHealCost = g_pAppBase->GetCombat()->GetStyleChiHealCost(nStyle);
-    m_nWeaponCount = g_pAppBase->GetCombat()->GetStyleWeaponCount(nStyle);
-    m_sWeapon = g_pAppBase->GetCombat()->GetStyleWeapon(nStyle).GetResRefStr();
 }
 
 // PC 0x0046D5E0
