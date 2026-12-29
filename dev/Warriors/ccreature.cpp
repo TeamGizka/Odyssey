@@ -11042,9 +11042,9 @@ BOOL CCreature::SameCombatArea(CCreature* pCreature)
 {
     if (pCreature != NULL)
     {
-        for (int i = 0; i < m_pTriggerList->m_lTriggers.num; i++)
+        for (int i = 0; i < m_pTriggerList->m_lTriggers.GetSize(); i++)
         {
-            for (int j = 0; j < pCreature->m_pTriggerList->m_lTriggers.num; j++)
+            for (int j = 0; j < pCreature->m_pTriggerList->m_lTriggers.GetSize(); j++)
             {
                 CObjectId oidTrigger = m_pTriggerList->GetTriggerAtIndex(i);
                 CObjectId oidOther = pCreature->m_pTriggerList->GetTriggerAtIndex(j);
@@ -15512,9 +15512,9 @@ int CCreature::IlluminationCountR(Part* pPart)
         nCount = 1;
     }
 
-    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
     {
-        nCount += IlluminationCountR(pPart->m_lstChildren.m_pList[i]);
+        nCount += IlluminationCountR(pPart->m_lstChildren[i]);
     }
 
     return nCount;
@@ -15531,9 +15531,9 @@ void CCreature::IlluminationRestoreR(Part* pPart, Vector* pColors, unsigned int&
             nIndex++;
         }
 
-        for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
         {
-            IlluminationRestoreR(pPart->m_lstChildren.m_pList[i], pColors, nIndex);
+            IlluminationRestoreR(pPart->m_lstChildren[i], pColors, nIndex);
         }
     }
 }
@@ -15550,9 +15550,9 @@ void CCreature::IlluminationSetR(Part* pPart, Vector* pColor, Vector* pSaved, un
             ((PartTriMesh*)pPart)->m_vReserved5C = *pColor;
         }
 
-        for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
         {
-            IlluminationSetR(pPart->m_lstChildren.m_pList[i], pColor, pSaved, nIndex);
+            IlluminationSetR(pPart->m_lstChildren[i], pColor, pSaved, nIndex);
         }
     }
 }

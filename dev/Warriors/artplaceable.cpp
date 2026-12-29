@@ -1029,14 +1029,6 @@ void CArtPlaceable::AnimateCreature(CCreature* pCreature, int nUse)
     }
 }
 
-// PC 0x004A8E00
-CGridPatch* CArtPlaceable::GetPatch(int nPatch)
-{
-    if (nPatch < 0 || nPatch >= m_nPatches)
-        return NULL;
-    return &m_pPatches[nPatch];
-}
-
 // PC 0x004AB200
 void CArtPlaceable::HandleOnUse()
 {
@@ -1302,6 +1294,14 @@ void CArtPlaceable::CreateStaticFSM()
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x004A8D20
 BOOL CArtPlaceable::AllocPatches(int nPatches)
@@ -1313,14 +1313,14 @@ BOOL CArtPlaceable::AllocPatches(int nPatches)
     return (BOOL)m_pPatches;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x004A8E00
+CGridPatch* CArtPlaceable::GetPatch(int nPatch)
+{
+    if (nPatch < 0 || nPatch >= m_nPatches)
+        return NULL;
+    return &m_pPatches[nPatch];
+}
+
 //
 //
 //
@@ -2470,9 +2470,9 @@ BOOL CArtPlaceable::SameCombatArea(CArtPlaceable* pPlaceable)
 {
     if (pPlaceable)
     {
-        for (int i = 0; i < m_pTriggerList->m_lTriggers.num; i++)
+        for (int i = 0; i < m_pTriggerList->m_lTriggers.GetSize(); i++)
         {
-            for (int j = 0; j < pPlaceable->m_pTriggerList->m_lTriggers.num; j++)
+            for (int j = 0; j < pPlaceable->m_pTriggerList->m_lTriggers.GetSize(); j++)
             {
                 CTriggerList* pTriggerList = m_pTriggerList;
                 if (pTriggerList->GetTriggerAtIndex(i) == pPlaceable->m_pTriggerList->GetTriggerAtIndex(j))

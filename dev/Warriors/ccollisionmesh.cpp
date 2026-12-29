@@ -18,7 +18,7 @@
 // PC 0x004314F0
 Vector CCollisionMesh::GetTriangleNormal(int nTriangle)
 {
-    return GetWalkMeshNode()->m_lFaces.m_pList[nTriangle].m_vNormal;
+    return GetWalkMeshNode()->m_lFaces[nTriangle].m_vNormal;
 }
 
 // PC 0x0042FBE0
@@ -123,7 +123,7 @@ void CCollisionMesh::GetTriangleVertices(int nTriangle, int* pnFirst, int* pnSec
 {
     if (nTriangle < GetNumTriangles())
     {
-        MaxFace* pFace = &GetWalkMeshNode()->m_lFaces.m_pList[nTriangle];
+        MaxFace* pFace = &GetWalkMeshNode()->m_lFaces[nTriangle];
         *pnFirst = pFace->m_anVertexIndices[0];
         *pnSecond = pFace->m_anVertexIndices[1];
         *pnThird = pFace->m_anVertexIndices[2];
@@ -592,7 +592,7 @@ float CCollisionMesh::GetWaterPlaneHeight(int nTriangle)
     float fHeight = -1.0f;
     if (nTriangle >= 0 && nTriangle < GetNumTriangles() && GetWalkMeshNode()->m_lPuddleFaces.m_nCount > 0)
     {
-        fHeight = GetWalkMeshNode()->m_lPuddleFaces.m_pList[nTriangle];
+        fHeight = GetWalkMeshNode()->m_lPuddleFaces[nTriangle];
     }
     return fHeight;
 }
