@@ -441,24 +441,6 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004F67F0
 CProjectile::CProjectile()
@@ -514,6 +496,15 @@ void CProjectile::Init()
     CGameObject::Init();
     m_nStyle = STYLE_NONE;
     m_bFakeResource = FALSE;
+}
+
+void CProjectile::SetPosition(const Vector& vPosition)
+{
+    m_cPositional.SetPosition(vPosition);
+    if (m_pAnimBase)
+    {
+        m_pAnimBase->SetPosition(m_cPositional.m_vPosition, TRUE);
+    }
 }
 
 // PC 0x004F5150
@@ -1031,6 +1022,15 @@ void CProjectile::Deactivate(BOOL bKeepActive)
         g_pExoResMan->RemoveFakeResourceReference(sFileName);
     }
     m_bFakeResource = FALSE;
+}
+
+CProjectileBehavior* CProjectile::GetCurrentBehavior()
+{
+    if (m_lstBehaviors.num > 0)
+    {
+        return m_lstBehaviors[0];
+    }
+    return NULL;
 }
 
 // PC 0x004F6C10
