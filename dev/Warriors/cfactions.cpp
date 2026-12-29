@@ -149,6 +149,18 @@ void CFactions::SetReputation(int nFaction, int nOtherFaction, unsigned char nRe
     m_lOverrides.AddTail(pOverride);
 }
 
+int CFactions::GetFirstHostileFaction(int nFaction)
+{
+    for (int i = 1; i < m_nNumFactions; i++)
+    {
+        if (i != nFaction && m_pReputations[i * m_nNumFactions + nFaction - 1] == 0)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
 // PC 0x00456030
 void CFactions::LoadOverrideList(CResGFF* pGFF)
 {
