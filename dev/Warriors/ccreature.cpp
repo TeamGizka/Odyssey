@@ -968,18 +968,18 @@ void CCreature::DeleteReplayModelAnimState()
     }
 }
 
-// the update of a creature
 #define HENCHMAN_SELECTED               1
 #define HENCHMAN_LEAVING                2
 #define HENCHMAN_GONE                   3
 #define ANIMATION_RUN_COMBAT            6
 #define CORPSE_DEACTIVATE_DELAY         3000
+#define MIN_CREATURE_ALPHA              0.4f
 const float CCreature::CREATURE_MAX_PERSONAL_SPACE = 3.0f;
 const float CCreature::STOP_TO_FULL_WALK_MILLISECONDS = 1000.0f;
 const float PLAYER_WIND_FACTOR = 0.15f;
 const float IDLE_BLEND_TIME = 0.2f;
 const float IDLE_MINIMUM_TIME = 2.0f;
-const float MIN_CREATURE_ALPHA = 0.4f;
+const float IDLE_MINIMUM_TIME_PLAYER = 0.4f;
 const float CREATURE_PERSONAL_SPACE = 0.5f;
 
 // PC 0x004B64E0
@@ -2219,7 +2219,7 @@ unsigned long CCreature::GetAnimModFlags()
     {
         nFlags |= ANIMMOD_FLAG_DRUNK;
     }
-    if (m_fAnimModTimer < IDLE_BLEND_TIME && (m_fAnimModTime > IDLE_MINIMUM_TIME || (m_fAnimModTime > 0.4f && AsCPlayerCreature())))
+    if (m_fAnimModTimer < IDLE_BLEND_TIME && (m_fAnimModTime > IDLE_MINIMUM_TIME || (m_fAnimModTime > IDLE_MINIMUM_TIME_PLAYER && AsCPlayerCreature())))
     {
         nFlags |= ANIMMOD_FLAG_IDLE;
     }
