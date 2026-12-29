@@ -8,6 +8,7 @@ extern float DeltaT;
 
 void safestrcpy(char* sDest, const char* sSource, int nSize);
 void safesprintf(char* sDest, int nSize, const char* sFormat, ...);
+void safestrcat(char* sDest, const char* sSource, int nSize);
 
 class Vector;
 class Quaternion;

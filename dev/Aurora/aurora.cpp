@@ -397,3 +397,13 @@ void safesprintf(char* sDest, int nSize, const char* sFormat, ...)
         sDest[nSize - 1] = 0;
     }
 }
+
+void safestrcat(char* sDest, const char* sSource, int nSize)
+{
+    int nLength = strlen(sDest);
+    if (nLength < nSize - 1 && nSize - nLength > 0)
+    {
+        strncpy(sDest + nLength, sSource, nSize - nLength);
+        sDest[nSize - 1] = 0;
+    }
+}
