@@ -56,6 +56,16 @@ CResBIP::~CResBIP()
 {
 }
 
+void* CResBIP::GetLIPDataPtr()
+{
+    return m_pBIPData;
+}
+
+unsigned long CResBIP::GetLIPSize()
+{
+    return m_nBIPSize;
+}
+
 BOOL CResBIP::OnResourceFreed()
 {
     m_bServiced = 0;
