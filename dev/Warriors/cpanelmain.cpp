@@ -1375,6 +1375,10 @@ void CPanelCharacterRecord::AddPlayerModel(int nAppearance)
     AddPlayerModel(sModel);
 }
 
+void CPanelCharacterRecord::LoadRoom()
+{
+}
+
 // PC 0x0055EEF0
 void CPanelCharacterRecord::Draw(float fElapsed)
 {
@@ -1445,6 +1449,10 @@ void CPanelCharacterRecord::PlaceModelView()
             pModelView->m_lblLevelUp.SetEnabledFlag(TRUE);
         }
     }
+}
+
+void CPanelCharacterRecord::OnBlack(CGuiControl* pControl, long nParam)
+{
 }
 
 // PC 0x0055CE30
@@ -1655,6 +1663,21 @@ CPanelCharacterLevelUp::CPanelCharacterLevelUp(CManagerWarriors* pManager)
     pModelView->AddParentPanel(this);
 }
 
+void CPanelCharacterLevelUp::LoadRoom()
+{
+}
+
+void CPanelCharacterLevelUp::GrabModelView()
+{
+    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelViewPanel();
+    if (pModelView == NULL)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        pModelView = m_pManager->AsWarriorsManager()->GetModelViewPanel();
+    }
+    pModelView->AddParentPanel(this);
+}
+
 // PC 0x0055F190
 CPanelCharacterLevelUp::~CPanelCharacterLevelUp()
 {
@@ -1841,6 +1864,20 @@ void CPanelCharacterLevelUp::OnRemovePoint(CGuiControl* pControl, long nParam)
 void CPanelCharacterLevelUp::OnRecommendedConfirmed(CGuiControl* pControl, long nParam)
 {
     DoRecommended();
+}
+
+void CPanelCharacterLevelUp::OnRecommendPoint(CGuiControl* pControl, long nParam)
+{
+    if (m_nPointsRemaining > 0 && g_pAppBase->GetCampaign()->GetPlayerCreature())
+    {
+        m_pCurrentControl = &m_lblBody;
+        SetActiveControl(m_pCurrentControl, FALSE);
+        OnAddPoint(pControl, nParam);
+    }
+}
+
+void CPanelCharacterLevelUp::OnRecommended(CGuiControl* pControl, long nParam)
+{
 }
 
 // PC 0x0055F660
@@ -2669,43 +2706,6 @@ void CManagerWarriors::InputEventPassThrough(int nEvent, int nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -6853,6 +6853,36 @@ void CManagerWarriors::SetHelpBarText(unsigned int nStrRef)
     {
         pHelpBar->SetHelpText(nStrRef);
     }
+}
+
+void CPanelStatic::SetRandomImage(int nSet)
+{
+    C2DA* p2DA = new C2DA(CResRef("loadscreen"), FALSE);
+    CExoString sImage;
+    p2DA->Load2DArray();
+    int nRow;
+    if (nSet)
+    {
+        CExoArrayList<int> lRows;
+        int nNumRows = p2DA->GetNumRows();
+        for (int i = 0; i < nNumRows; i++)
+        {
+            int nRowSet;
+            p2DA->GetINTEntry(i, CExoString("Set"), &nRowSet);
+            if (nRowSet == nSet)
+            {
+                lRows.Add(i);
+            }
+        }
+        nRow = lRows[rand() % lRows.num];
+    }
+    else
+    {
+        nRow = rand() % p2DA->GetNumRows();
+    }
+    p2DA->GetCExoStringEntry(nRow, CExoString("ResRef"), &sImage);
+    delete p2DA;
+    SetBackground(CResRef(sImage));
 }
 
 // PC 0x0055DF00
