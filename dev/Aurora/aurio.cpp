@@ -428,6 +428,23 @@ MaxTree* IODispatcher::ReadSync(FILE* pModelFile, FILE* pVertexFile, FILE* pMate
     return input.Read(pModelFile, pVertexFile, pMaterialFile);
 }
 
+void* IODispatcher::PreSpawnAsync(char* sFileName)
+{
+    Input* pInput = new Input;
+    pInput->m_pResource = 0;
+    m_lDispatchEntries.Add(pInput);
+    return pInput;
+}
+
+MaxTree* IODispatcher::RetreiveAsync(void* pRequest)
+{
+    if (m_lDispatchEntries.Contains(pRequest))
+    {
+        delete (Input*)pRequest;
+    }
+    return NULL;
+}
+
 // PC 0x00628860
 void IODispatcher::Clean()
 {
