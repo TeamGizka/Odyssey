@@ -38,6 +38,15 @@ void CSoundLimiter::Increment(unsigned int nCategory)
     }
 }
 
+BOOL CSoundLimiter::UnderLimit(unsigned long nCategory)
+{
+    if (nCategory >= SOUND_LIMITER_CATEGORIES)
+    {
+        return TRUE;
+    }
+    return m_aCategories[nCategory].m_nCount < m_aCategories[nCategory].m_nLimit;
+}
+
 // PC 0x00677B10
 BOOL CSoundLimiter::UnderLimit_WithCreatureCheck(unsigned int nCategory, CCreature* pCreature)
 {
@@ -59,4 +68,13 @@ BOOL CSoundLimiter::UnderLimit_WithCreatureCheck(unsigned int nCategory, CCreatu
         return TRUE;
     }
     return m_aCategories[nCategory].m_nCount < m_aCategories[nCategory].m_nLimit;
+}
+
+int CSoundLimiter::GetTotal(unsigned long nCategory)
+{
+    if (nCategory >= SOUND_LIMITER_CATEGORIES)
+    {
+        return 0;
+    }
+    return m_aCategories[nCategory].m_nCount;
 }
