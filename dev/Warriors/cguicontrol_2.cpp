@@ -91,3 +91,18 @@ void CGuiIconTextButton::Draw(float fElapsed)
     }
     m_cText.Draw(fElapsed);
 }
+
+// Halves the icon and text colours, or doubles them back
+void CGuiIconTextButton::SetDimmed(BOOL bDimmed)
+{
+    float fFactor = bDimmed ? 0.5f : 2.0f;
+    m_cIconImage.m_cParams.SetAlpha(m_cIconImage.m_cParams.m_fHilightAlpha * fFactor);
+    m_cIconImage.m_cParams.SetColor(m_cIconImage.m_cParams.m_vColor * fFactor);
+    m_cText.m_cParams.SetColor(m_cText.m_cParams.m_vColor * fFactor);
+    m_cText.m_cParams.m_fAlpha *= fFactor;
+}
+
+BOOL CGuiIconTextButton::IsDimmed()
+{
+    return m_cIconImage.m_cParams.m_fHilightAlpha <= 0.5001f;
+}
