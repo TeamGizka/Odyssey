@@ -175,7 +175,7 @@ public:
     virtual float ZLocalToZWorld(float fZ);
     virtual void SetTriangleCount(int nCount);
     virtual int LoadMeshBinary(CResWOK* pMesh);
-    virtual int LoadMeshText(unsigned char* pData, unsigned int nDataSize);
+    virtual int LoadMeshText(unsigned char* pData, unsigned long nDataSize);
     virtual void SetWaterPlaneHeightCount(int nCount) {}
     virtual void SetVertexCount(int nCount) {}
 

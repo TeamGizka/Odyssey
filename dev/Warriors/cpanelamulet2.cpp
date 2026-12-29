@@ -626,7 +626,7 @@ CPanelAmuletBase::~CPanelAmuletBase()
 }
 
 // PC 0x00534DB0
-void CPanelAmuletBase::SetDescription(unsigned int nStrRef)
+void CPanelAmuletBase::SetDescription(unsigned long nStrRef)
 {
     CGuiListBox* pList = &m_lbDescription;
     CGuiLabel* pLabel = &m_lblDescription;

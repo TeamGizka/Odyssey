@@ -1060,7 +1060,7 @@ int CPanelStyleLevelUp::SetupRow(unsigned char nLevel, CGuiLabel& lblOption,
 }
 
 // PC 0x00587540
-BOOL CPanelStyleLevelUp::CanToggleState(unsigned int& nStrRef)
+BOOL CPanelStyleLevelUp::CanToggleState(unsigned long& nStrRef)
 {
     int nColumn = m_nColumn;
     int nLevel = m_nRow + 1;
@@ -1103,7 +1103,7 @@ void CPanelStyleLevelUp::OnActionButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        unsigned int nStrRef;
+        unsigned long nStrRef;
         if (CanToggleState(nStrRef))
         {
             BOOL bChosen = FALSE;
@@ -1215,7 +1215,7 @@ void CPanelStyleLevelUp::OnDown(CGuiControl* pControl, long nParam)
 }
 
 // PC 0x00587D90
-void CPanelStyleLevelUp::DisplayErrorMessage(unsigned int nStrRef)
+void CPanelStyleLevelUp::DisplayErrorMessage(unsigned long nStrRef)
 {
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
     CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);

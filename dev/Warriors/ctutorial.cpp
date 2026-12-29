@@ -36,7 +36,7 @@ CTutorial::CTutorial()
 }
 
 // PC 0x00472060
-BOOL CTutorial::ShowTutorial(eTutorial nType, unsigned int nID, const CExoString& sConversation, const CObjectId& oidSpeaker)
+BOOL CTutorial::ShowTutorial(eTutorial nType, unsigned long nID, const CExoString& sConversation, const CObjectId& oidSpeaker)
 {
     CExoString sVoiceOver;
     if (!sConversation.IsEmpty())
@@ -111,13 +111,13 @@ BOOL CTutorial::ShowTutorial(eTutorial nType, unsigned int nID, const CExoString
 }
 
 // PC 0x004724D0
-void CTutorial::ShowTutorialForce(eTutorial nType, unsigned int nID)
+void CTutorial::ShowTutorialForce(eTutorial nType, unsigned long nID)
 {
     ShowByType(nType | nID);
 }
 
 // PC 0x00471B00
-void CTutorial::ShowByType(unsigned int nTutorial)
+void CTutorial::ShowByType(unsigned long nTutorial)
 {
     switch ((int)(nTutorial & TUTORIAL_TYPE_MASK))
     {
@@ -196,7 +196,7 @@ void CTutorial::ShowTutorial_Image(CExoString sImage)
 }
 
 // PC 0x00471ED0
-int CTutorial::GetNumberTimesShown(unsigned int nTutorial, int* pnIndex)
+int CTutorial::GetNumberTimesShown(unsigned long nTutorial, int* pnIndex)
 {
     int nShown = 0;
     int nIndex = GetIndexOfTutorial(nTutorial);
@@ -217,7 +217,7 @@ int CTutorial::GetIndexOfTutorial(unsigned long nTutorial)
 }
 
 // PC 0x004714F0
-int CTutorial::BinarySearch(unsigned int nID, int nLow, int nHigh)
+int CTutorial::BinarySearch(unsigned long nID, int nLow, int nHigh)
 {
     if (nLow > nHigh)
     {
@@ -238,7 +238,7 @@ int CTutorial::BinarySearch(unsigned int nID, int nLow, int nHigh)
 }
 
 // PC 0x00471F30
-BOOL CTutorial::ShouldShowTutorial(unsigned int nTutorial, int* pnIndex)
+BOOL CTutorial::ShouldShowTutorial(unsigned long nTutorial, int* pnIndex)
 {
     BOOL bShow = FALSE;
     int nShown = GetNumberTimesShown(nTutorial, pnIndex);
@@ -317,7 +317,7 @@ BOOL CTutorial::ShouldShowTutorial(unsigned int nTutorial, int* pnIndex)
 }
 
 // PC 0x00471790
-int CTutorial::AddToList(unsigned int nID, bool bSorted)
+int CTutorial::AddToList(unsigned long nID, bool bSorted)
 {
     int nCount = m_Storage.num;
     int nIndex;
@@ -344,7 +344,7 @@ int CTutorial::AddToList(unsigned int nID, bool bSorted)
 }
 
 // PC 0x00471830
-void CTutorial::ShowTutorial_Move(unsigned int nStrRef)
+void CTutorial::ShowTutorial_Move(unsigned long nStrRef)
 {
     CFloatyText cFloaty;
 
@@ -362,7 +362,7 @@ void CTutorial::ShowTutorial_Move(unsigned int nStrRef)
 }
 
 // PC 0x00471000
-void CTutorial::ShowTutorial_GUI(unsigned int nStrRef)
+void CTutorial::ShowTutorial_GUI(unsigned long nStrRef)
 {
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
     CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
@@ -376,7 +376,7 @@ void CTutorial::ShowTutorial_GUI(unsigned int nStrRef)
 }
 
 // PC 0x004710F0
-void CTutorial::ShowTutorial_General_Text(unsigned int nStrRef)
+void CTutorial::ShowTutorial_General_Text(unsigned long nStrRef)
 {
     unsigned long oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId();
     unsigned char nGender = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender();
@@ -390,7 +390,7 @@ void CTutorial::ShowTutorial_General_Text(unsigned int nStrRef)
 }
 
 // PC 0x00471200
-void CTutorial::ShowTutorial_ImageText(CExoString sImage, unsigned int nStrRef)
+void CTutorial::ShowTutorial_ImageText(CExoString sImage, unsigned long nStrRef)
 {
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_TEXT_AND_IMAGES, 0);
     CPanelTextAndImages* pPanel = (CPanelTextAndImages*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_TEXT_AND_IMAGES);
@@ -410,7 +410,7 @@ void CTutorial::ShowTutorial_ImageText(CExoString sImage, unsigned int nStrRef)
 }
 
 // PC 0x00471340
-void CTutorial::ShowTutorial_TwoImageText(CExoString sImage1, CExoString sImage2, unsigned int nStrRef)
+void CTutorial::ShowTutorial_TwoImageText(CExoString sImage1, CExoString sImage2, unsigned long nStrRef)
 {
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_TEXT_AND_IMAGES, 0);
     CPanelTextAndImages* pPanel = (CPanelTextAndImages*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_TEXT_AND_IMAGES);

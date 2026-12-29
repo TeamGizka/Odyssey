@@ -344,19 +344,19 @@ public:
     CResRef& GetStyleWeapon(unsigned int nStyle) { return m_cStyleTree.GetStyleGroup(nStyle) ? m_cStyleTree.GetStyleGroup(nStyle)->m_cWeapon : m_cDefaultResRef; }
     int GetStyleSecondaryWeaponCount(unsigned int nStyle) { return m_cStyleTree.GetStyleGroup(nStyle) ? m_cStyleTree.GetStyleGroup(nStyle)->m_nSecondaryWeaponCount : 0; }
     CResRef& GetStyleSecondaryWeapon(unsigned int nStyle) { return m_cStyleTree.GetStyleGroup(nStyle) ? m_cStyleTree.GetStyleGroup(nStyle)->m_cSecondaryWeaponModel : m_cDefaultResRef; }
-    int DoMoveLookup(unsigned int nInput, int nPreviousMove, int nCharge, BOOL bRelease, int* pnAnimation, CPlayerCreature* pCreature);
+    int DoMoveLookup(unsigned long nInput, int nPreviousMove, int nCharge, BOOL bRelease, int* pnAnimation, CPlayerCreature* pCreature);
     void UpdateCombo(int nButton);
     void ActivateBlocking(int nAnimation, CCreature* pCreature);
     void DeactivateBlocking(int nAnimation, CCreature* pCreature, BOOL bInstant);
     void FireMonitoredButtonEvent(int nEvent);
-    int GetContinuingAnimation(int nAnimation, unsigned int nStyle);
+    int GetContinuingAnimation(int nAnimation, unsigned long nStyle);
     void ExecuteMovement(float fSideways, float fForward, CPlayerCreature* pCreature);
     int DoMoveReleaseResolution(CSimpleMoveStorage* pMove, CPlayerCreature* pCreature);
     int GetLastMoveAnimation(int nAnimation, CCreature* pCreature);
     void CheckMonitoredCombo(int nMove);
-    void ReleaseMove(unsigned int nInput, CPlayerCreature* pCreature);
+    void ReleaseMove(unsigned long nInput, CPlayerCreature* pCreature);
     int DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation, CPlayerCreature* pCreature, BOOL bUnused);
-    void ExecuteMove(unsigned int nInput, CPlayerCreature* pCreature);
+    void ExecuteMove(unsigned long nInput, CPlayerCreature* pCreature);
     void ChargeChi(int, CCreature*);
     int DoComboMoveLookup(unsigned long, int, int, int, int*, CPlayerCreature*);
     BOOL DoPreBoundMove();

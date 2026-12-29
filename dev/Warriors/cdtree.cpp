@@ -218,7 +218,7 @@ int CCdTree::BuildUnknown(CAnimBase* pAnimBase, BOOL bSort)
 }
 
 // PC 0x00453E50
-int CCdTree::Attack(CCdTree& cOther, unsigned int nParts, float fRange)
+int CCdTree::Attack(CCdTree& cOther, unsigned long nParts, float fRange)
 {
     int nHits = 0;
     if (nParts & CDTREE_CHILD_MASK)

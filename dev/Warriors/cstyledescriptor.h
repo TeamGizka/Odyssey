@@ -134,7 +134,7 @@ class CStyleDescriptorSimple
 public:
     CStyleDescriptorSimple();
 
-    void Init(unsigned int nStyle, unsigned char nLevel, unsigned char nType);
+    void Init(unsigned long nStyle, unsigned char nLevel, unsigned char nType);
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
 
@@ -238,7 +238,7 @@ public:
     CStyleDescriptor();
     ~CStyleDescriptor();
 
-    BOOL Init(unsigned int nStyle, unsigned char nLevel, unsigned char nType, int nAppearance);
+    BOOL Init(unsigned long nStyle, unsigned char nLevel, unsigned char nType, int nAppearance);
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     int AddRef();
@@ -248,7 +248,7 @@ public:
     float* GetStatRef(int nStat);
     void ModStat(int nStat, float fAmount, BOOL bBase);
     void ModifyResistanceBasedOnAppearance(int nAppearance);
-    int GetResistances(unsigned int nEffectType, CObjectId oidCreator);
+    int GetResistances(unsigned long nEffectType, CObjectId oidCreator);
     BOOL LoadWeaponDefinition();
     int GetNumOpenPips();
     CCdTree* GetWeaponTrees() { return m_pWeaponTrees; }

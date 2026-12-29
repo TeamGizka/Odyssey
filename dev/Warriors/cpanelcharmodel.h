@@ -105,9 +105,9 @@ public:
     void LoadRIMs();
     void LoadStyles();
     void SwapRIMs();
-    void SetStat(unsigned int nStat, int nChange);
+    void SetStat(unsigned long nStat, int nChange);
     void SetStyle(int nChange, BOOL bForce);
-    void SetDescription(unsigned int nStrRef);
+    void SetDescription(unsigned long nStrRef);
     void SetupMode(eCustomSteps nStep, float fTime);
     void RepositionModel();
     void PlaceModelView();

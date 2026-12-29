@@ -20,7 +20,7 @@ class CManagerWarriors;
 class CPanelLoadingScreen : public CGuiPanel
 {
 public:
-    CPanelLoadingScreen(CManagerWarriors* pManager, unsigned int bAutoSave);
+    CPanelLoadingScreen(CManagerWarriors* pManager, unsigned long bAutoSave);
     virtual ~CPanelLoadingScreen();
     virtual void Update(float fElapsed);
     virtual void Draw(float fElapsed);
@@ -35,7 +35,7 @@ public:
     C2DA* GetMovie2DA();
     void SetBackground(CExoString& sImage);
     int GetNextLoadScreenHint(BOOL bTechnical);
-    void UpdateLabel(unsigned int nStrRef, BOOL bTechnical);
+    void UpdateLabel(unsigned long nStrRef, BOOL bTechnical);
     void UpdateSubtitle(const CExoString& sText);
 
     void InitializeThreadedMovie();

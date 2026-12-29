@@ -221,7 +221,7 @@ void CGameOptions::LoadFromDisk()
 }
 
 // PC 0x00456D80
-void CGameOptions::SetCombatDifficulty(unsigned int nDifficulty)
+void CGameOptions::SetCombatDifficulty(unsigned long nDifficulty)
 {
     if (nDifficulty == GAME_DIFFICULTY_JADEMASTER)
     {
@@ -245,7 +245,7 @@ void CGameOptions::RestoreCombatDifficulty()
 }
 
 // PC 0x00456DD0
-int CGameOptions::SetMinigameDifficulty(unsigned int nDifficulty)
+int CGameOptions::SetMinigameDifficulty(unsigned long nDifficulty)
 {
     if (nDifficulty == GAME_DIFFICULTY_JADEMASTER)
     {
@@ -298,7 +298,7 @@ char* CGameOptions::GetImageForButton(int nButton)
 }
 
 // PC 0x00456EC0
-void CGameOptions::SetActionForButton(unsigned int nType, int nButton, int nAction)
+void CGameOptions::SetActionForButton(unsigned long nType, int nButton, int nAction)
 {
     if (nButton < 0 || nButton >= GAMEOPTIONS_NUM_BUTTONS)
     {
@@ -375,7 +375,7 @@ void CGameOptions::SetButtonForAction(unsigned long nType, int nAction, int nBut
 }
 
 // PC 0x00456F60
-int CGameOptions::GetActionForButton(unsigned int nType, int nButton)
+int CGameOptions::GetActionForButton(unsigned long nType, int nButton)
 {
     if (nButton < 0 || nButton >= GAMEOPTIONS_NUM_BUTTONS)
     {
@@ -394,7 +394,7 @@ int CGameOptions::GetActionForButton(unsigned int nType, int nButton)
 }
 
 // PC 0x00456FA0
-int CGameOptions::GetInputIDForButton(unsigned int nType, int nButton)
+int CGameOptions::GetInputIDForButton(unsigned long nType, int nButton)
 {
     int nInputID;
     switch (nButton)
@@ -457,7 +457,7 @@ void CGameOptions::LoadDamageModifiers()
 }
 
 // PC 0x00457AB0
-int CGameOptions::GetInputIDForAction(unsigned int nType, int nAction)
+int CGameOptions::GetInputIDForAction(unsigned long nType, int nAction)
 {
     return GetInputIDForButton(nType, GetButtonForAction(nType, nAction));
 }

@@ -309,7 +309,7 @@ void CVisualEffect::RemoveFromLodabilityTable()
 }
 
 // PC 0x00512310
-BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot, unsigned int nDuration, EffectLodability eLod, unsigned int oidTarget, unsigned int oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, Vector vOffset, Vector vPosition)
+BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot, unsigned long nDuration, EffectLodability eLod, unsigned long oidTarget, unsigned long oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, Vector vOffset, Vector vPosition)
 {
     CExoString sType;
     CExoString sModel;
@@ -2080,7 +2080,7 @@ void CVisualEffect::AttachVFXModelToTargetModel(CAurObject* pModel, CAurObject* 
 }
 
 // PC 0x00512060
-BOOL CVisualEffect::Reapply_IncrementReferenceCount(unsigned int nDuration)
+BOOL CVisualEffect::Reapply_IncrementReferenceCount(unsigned long nDuration)
 {
     if (nDuration == 0)
     {

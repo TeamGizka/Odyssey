@@ -946,7 +946,7 @@ void CCombatAI::CleanReflexMovementVariables()
 }
 
 // PC 0x00437110
-int CCombatAI::DoFavoredMoveLookup(unsigned int nFavored)
+int CCombatAI::DoFavoredMoveLookup(unsigned long nFavored)
 {
     if (nFavored <= 0 || nFavored > COMBATAI_MAX_FAVORED_MOVES)
     {
@@ -2485,7 +2485,7 @@ CCreature* CCombatAI::GetClosestCreature(float fDistance)
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
     unsigned int nArea = pCampaign->GetActiveArea()->m_oidSelf.GetIndex();
     Vector vPosition = m_pCreature->m_cPositional.m_vPosition;
-    unsigned int nIterator;
+    unsigned long nIterator;
     CCreature* pCreature;
     for (pCreature = (CCreature*)pCampaign->GetFirst(nArea, OBJECT_TYPE_CREATURE, nIterator);
          pCreature != NULL;
@@ -3830,7 +3830,7 @@ int CCombatAIQueue::CalculateDesiredPosition(CCreature* pCreature)
 }
 
 // PC 0x00439580
-void CCombatAI::SetNeutralStatus(unsigned short nStatus, int bSet, unsigned int nFlag)
+void CCombatAI::SetNeutralStatus(unsigned short nStatus, int bSet, unsigned long nFlag)
 {
     BOOL bFlag = FALSE;
     if (nFlag != (unsigned int)-1)

@@ -33,7 +33,7 @@ public:
     virtual void OnDown(CGuiControl* pControl, long nParam) = 0;
     virtual void OnStyleKey(CGuiControl* pControl, long nParam) = 0;
     virtual void SetupIcons(BOOL bForce) = 0;
-    virtual void SetToStyleId(unsigned int nStyleId, BOOL bInstant) = 0;
+    virtual void SetToStyleId(unsigned long nStyleId, BOOL bInstant) = 0;
     virtual void SetActiveToFirst() = 0;
     virtual void PerformAction(unsigned char nSlot, BOOL bForce);
     virtual CGuiExtent* GetStyleNameExtent() = 0;
@@ -75,7 +75,7 @@ public:
     virtual void OnDown(CGuiControl* pControl, long nParam);
     virtual void OnStyleKey(CGuiControl* pControl, long nParam);
     virtual void SetupIcons(BOOL bForce);
-    virtual void SetToStyleId(unsigned int nStyleId, BOOL bInstant);
+    virtual void SetToStyleId(unsigned long nStyleId, BOOL bInstant);
     // PC 0x00542FF0
     virtual void SetActiveToFirst()
     {
@@ -96,7 +96,7 @@ public:
     virtual void ResyncToPlayer();
     virtual void SetToImprovWeaponMode(BOOL bImprovWeapon);
 
-    int DirectionOfStyle(unsigned int nStyleId);
+    int DirectionOfStyle(unsigned long nStyleId);
     BOOL IsIconDisabled(int nStyleId);
     void SetExploreCursor(int nDirection);
     void SetName(int nStyleId);

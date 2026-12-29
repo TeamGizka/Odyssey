@@ -43,7 +43,7 @@ public:
         }
     }
     void AddAppendages(CCdTree* pTrees, int nTrees);
-    int Attack(CCdTree& cOther, unsigned int nParts, float fRange);
+    int Attack(CCdTree& cOther, unsigned long nParts, float fRange);
     int AttackViciously(CCdTree& cOther, float fRange);
     PartCollision* FindCollider(Gob* pModel, char* szName);
     static int CompPartCollision(const void* pFirst, const void* pSecond);

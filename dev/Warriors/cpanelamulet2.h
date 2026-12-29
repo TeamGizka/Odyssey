@@ -67,7 +67,7 @@ public:
     void LoadAmulet();
     CGuiEquipableGemButton* CreateGemControl(CGem* pGem, BOOL bEquipped);
     CGem* GetGemFromListboxControl(CGuiControl* pControl, int* pbEquipped);
-    void SetDescription(unsigned int nStrRef);
+    void SetDescription(unsigned long nStrRef);
     void SetTotalGemsText();
     void SetUsedSlotsText();
 

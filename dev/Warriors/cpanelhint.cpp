@@ -21,7 +21,7 @@ CPanelHint::CPanelHint(CManagerWarriors* pManager)
 }
 
 // PC 0x00554500
-void CPanelHint::SetHintText(unsigned int nStrRef)
+void CPanelHint::SetHintText(unsigned long nStrRef)
 {
     m_lblText.m_cText.m_cParams.SetStrRef(nStrRef);
 }

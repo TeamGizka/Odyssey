@@ -179,7 +179,7 @@ public:
                                              int* pnEntries,
                                              CExoString** ppNames,
                                              CExoString** ppValues) = 0;
-    virtual void GetObjectWatchView(unsigned int oidObject, int* pnEntries,
+    virtual void GetObjectWatchView(unsigned long oidObject, int* pnEntries,
                                     CExoString** ppNames,
                                     CExoString** ppValues) = 0;
     virtual int DebugGUIStart() = 0;

@@ -248,7 +248,7 @@ BOOL CGroundPile::Init(CGameObject_Inventory* pInventory, const Vector& vPositio
 }
 
 // PC 0x00458A00
-BOOL CGroundPile::Init(int nItem, int nCount, const Vector& vPosition, const Vector& vOrientation, unsigned char nDurationType, unsigned int nDuration)
+BOOL CGroundPile::Init(int nItem, int nCount, const Vector& vPosition, const Vector& vOrientation, unsigned char nDurationType, unsigned long nDuration)
 {
     CExoString sValue;
     m_nDurationType = nDurationType;

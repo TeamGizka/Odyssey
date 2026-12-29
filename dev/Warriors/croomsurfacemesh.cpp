@@ -12,13 +12,13 @@
 #include "cobjectid.h"
 
 // PC 0x004693B0
-CRoomSurfaceMeshHitInfo::CRoomSurfaceMeshHitInfo(unsigned int nMask, RequirementListCombinationType nCombination)
+CRoomSurfaceMeshHitInfo::CRoomSurfaceMeshHitInfo(unsigned long nMask, RequirementListCombinationType nCombination)
 {
     ClearAll(nMask, nCombination);
 }
 
 // PC 0x004691F0
-void CRoomSurfaceMeshHitInfo::ClearAll(unsigned int nMask, RequirementListCombinationType nCombination)
+void CRoomSurfaceMeshHitInfo::ClearAll(unsigned long nMask, RequirementListCombinationType nCombination)
 {
     m_nHitFace = -1;
     m_nMaterialMask = nMask & 0xF;
@@ -66,7 +66,7 @@ int CRoomSurfaceMesh::SaveBinaryMesh(const CExoString& sFileName)
 }
 
 // PC 0x00469390
-BOOL CRoomSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned int nDataSize)
+BOOL CRoomSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned long nDataSize)
 {
     return TRUE;
 }

@@ -76,7 +76,7 @@ public:
     void PlayBlockingMovie(const CExoString& sMovie, const CExoString& sCompleteScript);
     void SetRebootInfo(CRebootInfo* pRebootInfo, BOOL bImmediate);
     BOOL IsJadeMasterSave(const CExoString& sSaveName);
-    int ReadCRCFile(const CExoString& sFileName, unsigned char** ppData, unsigned int& nSize, unsigned int nFlags);
+    int ReadCRCFile(const CExoString& sFileName, unsigned char** ppData, unsigned long& nSize, unsigned long nFlags);
     void SetGamePaused(BOOL bPaused, BOOL bCombatPause);
     void ActivateAttractMode();
     BOOL AttractModePossible();

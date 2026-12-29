@@ -1050,10 +1050,10 @@ public:
 
 
 
-    virtual void SetHealthBase(unsigned int nHealth) { m_bHealthOverride = TRUE; m_nHealthOverride = nHealth; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetHealthBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nHealth = nHealth; }
-    virtual void SetChiBase(unsigned int nChi) { m_bChiOverride = TRUE; m_nChiOverride = nChi; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetChiBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nChi = nChi; }
-    virtual void SetFocusBase(unsigned int nFocus) { m_bFocusOverride = TRUE; m_nFocusOverride = nFocus; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetFocusBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nFocus = nFocus; }
-    virtual void SetDrunkBase(unsigned int nDrunk) { m_bDrunkOverride = TRUE; m_nDrunkOverride = nDrunk; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetDrunkBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nDrunk = nDrunk; }
+    virtual void SetHealthBase(unsigned long nHealth) { m_bHealthOverride = TRUE; m_nHealthOverride = nHealth; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetHealthBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nHealth = nHealth; }
+    virtual void SetChiBase(unsigned long nChi) { m_bChiOverride = TRUE; m_nChiOverride = nChi; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetChiBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nChi = nChi; }
+    virtual void SetFocusBase(unsigned long nFocus) { m_bFocusOverride = TRUE; m_nFocusOverride = nFocus; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetFocusBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nFocus = nFocus; }
+    virtual void SetDrunkBase(unsigned long nDrunk) { m_bDrunkOverride = TRUE; m_nDrunkOverride = nDrunk; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetDrunkBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nDrunk = nDrunk; }
     // PC 0x004C6670
     virtual const CExoLocString& GetFullName() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetFullName() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_lsFullName; }
     virtual CResRef* GetScript(int nScript) { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetScript() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_aScripts.m_apScripts[nScript]; }
@@ -1221,7 +1221,7 @@ public:
     BOOL UpdateCombatPosition(float);
     BOOL SameCombatArea(CCreature* pCreature);
     BOOL SameCombatArea(CObjectId oidObject);
-    void SetStatus(unsigned short, int, unsigned int, float);
+    void SetStatus(unsigned short, int, unsigned long, float);
     void ClearEffect(int);
     void SetPauseAnimation(int);
     void AcquireMGWeapon(int, int, int);
@@ -1235,8 +1235,8 @@ public:
     int SetCombatForceAnimate(CCreature*, CCreature*);
     int SwitchToPreviousStyle();
     int IlluminationCountR(Part*);
-    void IlluminationRestoreR(Part*, Vector*, unsigned int&);
-    void IlluminationSetR(Part*, Vector*, Vector*, unsigned int&);
+    void IlluminationRestoreR(Part*, Vector*, unsigned long&);
+    void IlluminationSetR(Part*, Vector*, Vector*, unsigned long&);
     void IlluminationRestore();
     void IlluminationSet(Vector, float);
     void NormalizeHeight(float fHeight);

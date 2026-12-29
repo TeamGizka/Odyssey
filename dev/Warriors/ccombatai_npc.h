@@ -65,7 +65,7 @@ public:
     BOOL GetNeutralStatus(unsigned short nStatus, unsigned long nFlags);
     unsigned long GetNeutralStatusFlag(unsigned short nStatus);
     void ClearNeutralStatus();
-    void SetNeutralStatus(unsigned short nStatus, BOOL bSet, unsigned int nFlag);
+    void SetNeutralStatus(unsigned short nStatus, BOOL bSet, unsigned long nFlag);
     void CalculateCDF(float* pfProbabilities, float* pfCDF, int nCount);
     int SelectIndexUsingCDF(float* pfCDF, int nCount);
     BOOL DoFastAttack();
@@ -77,7 +77,7 @@ public:
     void Init();
     void NormalizeProbabilities(int nCount, float* pfProbabilities);
     void NormalizeModifiers(int nCount, float* pfModifiers);
-    int DoFavoredMoveLookup(unsigned int nFavored);
+    int DoFavoredMoveLookup(unsigned long nFavored);
     BOOL UseSlamAttack();
     BOOL CheckOrientation();
     int SelectState();

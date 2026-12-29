@@ -207,7 +207,7 @@ void CPanelReward::AddRewardItem(int nItem)
 }
 
 // PC 0x00580B50
-void CPanelReward::AddRewardStyle(unsigned int nStyle)
+void CPanelReward::AddRewardStyle(unsigned long nStyle)
 {
     CCombat* pCombat = g_pAppBase->GetCombat();
     int nDuration = pCombat->GetStyleDuration(nStyle);

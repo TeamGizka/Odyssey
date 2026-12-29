@@ -232,7 +232,7 @@ void GetClearColor(float* pfColor)
 }
 
 // PC 0x0055ABA0
-CPanelLoadingScreen::CPanelLoadingScreen(CManagerWarriors* pManager, unsigned int bAutoSave)
+CPanelLoadingScreen::CPanelLoadingScreen(CManagerWarriors* pManager, unsigned long bAutoSave)
     : CGuiPanel(pManager)
 {
     m_pGamePause = NULL;
@@ -507,7 +507,7 @@ int CPanelLoadingScreen::GetNextLoadScreenHint(int bTechnical)
 }
 
 // PC 0x0055A490
-void CPanelLoadingScreen::UpdateLabel(unsigned int nStrRef, int bTechnical)
+void CPanelLoadingScreen::UpdateLabel(unsigned long nStrRef, int bTechnical)
 {
     m_lblLoading.m_bEnabled = FALSE;
     if (nStrRef == (unsigned int)-1)

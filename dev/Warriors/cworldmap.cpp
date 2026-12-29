@@ -1089,7 +1089,7 @@ void CPanelWorldMap::FindArea(CGuiControl* pControl, long nParam)
 }
 
 // PC 0x0058C470
-void CPanelWorldMap::DisplayErrorMessage(unsigned int nStrRef)
+void CPanelWorldMap::DisplayErrorMessage(unsigned long nStrRef)
 {
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
     CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);

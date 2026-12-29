@@ -73,7 +73,7 @@ public:
     void OnA(CGuiControl* pControl, long nParam);
     void OnEnterArea(CGuiControl* pControl, long nParam);
     void DisplayConfirmationGui(CGuiControl* pControl, long nParam);
-    void DisplayErrorMessage(unsigned int nStrRef);
+    void DisplayErrorMessage(unsigned long nStrRef);
     void TravelToArea(CGuiControl* pControl, long nParam);
     void OnErrorMessageConfirmation(CGuiControl* pControl, long nParam);
     void PlacePlayerInArea();

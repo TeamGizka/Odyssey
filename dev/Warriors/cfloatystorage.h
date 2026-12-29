@@ -25,10 +25,10 @@ public:
 
     void Update();
     void SetVisible(BOOL bVisible);
-    void Remove(unsigned int nID, CObjectId oidObject);
-    CFloatyStorageElement* Get(unsigned int nID, CObjectId oidObject);
+    void Remove(unsigned long nID, CObjectId oidObject);
+    CFloatyStorageElement* Get(unsigned long nID, CObjectId oidObject);
     BOOL IsDuplicate(CFloatyConfigBase& cConfig);
-    void Add(CFloatyConfigBase& cConfig, unsigned int nID);
+    void Add(CFloatyConfigBase& cConfig, unsigned long nID);
 
     CExoArrayList<CFloatyStorageElement*> m_lElements; // +4
     BOOL m_bVisible;                         // +16

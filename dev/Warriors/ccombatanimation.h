@@ -41,14 +41,14 @@ public:
     BOOL RemoveLastInputBasedMoveAndFollowUp();
     void CancelPendingStyleSwitches();
     int PlayAnimationSafe(char* szAnimation, float fSpeed, int nFlags, float fBlend, float fDelay);
-    void AddFollowUpAnimationsToQueue(int nAnimation, unsigned int nStyle, unsigned char nStyleLevel, int nType, BOOL bShared, int nMove);
+    void AddFollowUpAnimationsToQueue(int nAnimation, unsigned long nStyle, unsigned char nStyleLevel, int nType, BOOL bShared, int nMove);
     void AddFakeTransitionAnimationsToQueue(int nAnimation, unsigned long nStyle, unsigned char nStyleLevel);
     int GetMoveType(int nMove, int nAnimation, int nStyle);
     void GetReadyAnimInfo(CExoString& sAnimation, float* pfSpeed, float* pfBlendTime);
     void HandleLastAnimationOnQueue(int nAnimation, BOOL bTransition, BOOL bBlend);
     void FinishCurrentCrustEffects();
     void PlayDeadAnimation();
-    void FinishStyleSwitchAnimations(unsigned int nStyle, unsigned char nStyleLevel);
+    void FinishStyleSwitchAnimations(unsigned long nStyle, unsigned char nStyleLevel);
     void FinishKnockdownAnimation();
     void PlayMetaAnimation();
     void Update();

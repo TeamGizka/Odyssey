@@ -45,7 +45,7 @@ void CFloatyStorage::SetVisible(BOOL bVisible)
 }
 
 // PC 0x0051AE50
-void CFloatyStorage::Add(CFloatyConfigBase& cConfig, unsigned int nID)
+void CFloatyStorage::Add(CFloatyConfigBase& cConfig, unsigned long nID)
 {
     if (IsDuplicate(cConfig))
     {
@@ -93,7 +93,7 @@ void CFloatyStorage::Add(CFloatyConfigBase& cConfig, unsigned int nID)
 }
 
 // PC 0x0051ABE0
-void CFloatyStorage::Remove(unsigned int nID, CObjectId oidObject)
+void CFloatyStorage::Remove(unsigned long nID, CObjectId oidObject)
 {
     int nCount = m_lElements.num;
     for (int nElement = 0; nElement < nCount; nElement++)
@@ -114,7 +114,7 @@ void CFloatyStorage::Remove(unsigned int nID, CObjectId oidObject)
 }
 
 // PC 0x0051ACE0
-CFloatyStorageElement* CFloatyStorage::Get(unsigned int nID, CObjectId oidObject)
+CFloatyStorageElement* CFloatyStorage::Get(unsigned long nID, CObjectId oidObject)
 {
     int nCount = m_lElements.num;
     for (int nElement = 0; nElement < nCount; nElement++)

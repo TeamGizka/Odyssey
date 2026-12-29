@@ -497,7 +497,7 @@ void CTargetingSystem::SetHasCombatCookie(CObjectId oidTarget)
 }
 
 // PC 0x0046F2E0
-void CTargetingSystem::SetFavoredTargetClass(unsigned int nTargetClass)
+void CTargetingSystem::SetFavoredTargetClass(unsigned long nTargetClass)
 {
     if (m_nFavoredTargetClass != nTargetClass)
     {

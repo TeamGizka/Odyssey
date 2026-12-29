@@ -2035,14 +2035,14 @@ CObjectId CArea::GetNearestSelectable(const Vector& vPosition, float fRange, int
 CGameObject* CArea::GetFirstObject(unsigned long nObjectFilter, unsigned long& nIterator)
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    return pCampaign->GetFirst(m_oidSelf.GetArea(), nObjectFilter, (unsigned int&)nIterator);
+    return pCampaign->GetFirst(m_oidSelf.GetArea(), nObjectFilter, nIterator);
 }
 
 // PC 0x004AD850
 CGameObject* CArea::GetNextObject(unsigned long nObjectFilter, unsigned long& nIterator)
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    return pCampaign->GetNext(m_oidSelf.GetArea(), nObjectFilter, (unsigned int&)nIterator);
+    return pCampaign->GetNext(m_oidSelf.GetArea(), nObjectFilter, nIterator);
 }
 
 // PC 0x004B4B90
@@ -2953,7 +2953,7 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
     if (g_pAppBase->GetCampaign()->GetHexGridSize() > 0)
         return FALSE;
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
-    unsigned int nIterator;
+    unsigned long nIterator;
     CGameObject* pObject = pCampaign->GetFirst(g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex(), OBJECT_TYPE_CREATURE, nIterator);
     if (pObject)
     {
@@ -3161,7 +3161,7 @@ void CArea::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariant
 // PC 0x004ADF80
 void CArea::EnableHalfShadowsAllCreatures()
 {
-    unsigned int nIterator;
+    unsigned long nIterator;
     for (CGameObject* pObject = g_pAppBase->GetCampaign()->m_lCreatures.GetFirst(nIterator); pObject;
          pObject = g_pAppBase->GetCampaign()->m_lCreatures.GetNext(nIterator))
     {
@@ -3175,7 +3175,7 @@ void CArea::EnableHalfShadowsAllCreatures()
 
 void CArea::EnableFullShadowsAllCreatures()
 {
-    unsigned int nIterator;
+    unsigned long nIterator;
     for (CGameObject* pObject = g_pAppBase->GetCampaign()->m_lCreatures.GetFirst(nIterator); pObject;
          pObject = g_pAppBase->GetCampaign()->m_lCreatures.GetNext(nIterator))
     {

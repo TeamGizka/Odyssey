@@ -49,7 +49,7 @@ public:
     void SetMainCombatTarget(CObjectId oidTarget, BOOL bForce);
     void SetBackgroundCombatTarget(CObjectId oidTarget);
     void SetHasCombatCookie(CObjectId oidTarget);
-    void SetFavoredTargetClass(unsigned int nTargetClass);
+    void SetFavoredTargetClass(unsigned long nTargetClass);
     void VerifyTargetClass(BOOL bClearTarget);
     void CheckForChangesInStatus();
     void CheckCombatCookie();

@@ -1810,7 +1810,7 @@ BOOL CCombatAnimation::StartStyleSwitchAnimations(unsigned int nStyle, unsigned 
 }
 
 // PC 0x00441050
-void CCombatAnimation::FinishStyleSwitchAnimations(unsigned int nStyle, unsigned char nStyleLevel)
+void CCombatAnimation::FinishStyleSwitchAnimations(unsigned long nStyle, unsigned char nStyleLevel)
 {
     CExoString sStuntModel(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr());
     CExoString sRim(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cModelRims.GetResRefStr());
@@ -2123,7 +2123,7 @@ int CCombatAnimation::PlayAnimationSafe(char* szAnimation, float fSpeed, int nFl
 }
 
 // PC 0x00440060
-void CCombatAnimation::AddFollowUpAnimationsToQueue(int nAnimation, unsigned int nStyle, unsigned char nStyleLevel, int nType, int bShared, int nMove)
+void CCombatAnimation::AddFollowUpAnimationsToQueue(int nAnimation, unsigned long nStyle, unsigned char nStyleLevel, int nType, int bShared, int nMove)
 {
     if (nType != COMBAT_ANIM_TYPE_TRANSITION)
     {

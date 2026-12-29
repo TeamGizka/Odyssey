@@ -126,8 +126,8 @@ public:
     virtual int Control(float fTimeStep);
     virtual int GetType() { return BEHAVIOUR_TYPE_CUTSCENE_CAMERA; }  // PC 0x00418700
 
-    void SetPauseConversationStateOff(unsigned int nState);
-    void SetPauseConversationStateOn(unsigned int nState);
+    void SetPauseConversationStateOff(unsigned long nState);
+    void SetPauseConversationStateOn(unsigned long nState);
     void SetDesiredTargetOrientation(Vector vTarget, int nTrackStyle);
     Vector GetIdealTargetPosition(CGameObject* pTarget, CGameObject* pTarget2, float fOffset);
     float GetHeadRadius(CGameObject* pObject);

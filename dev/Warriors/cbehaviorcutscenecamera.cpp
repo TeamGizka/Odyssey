@@ -160,7 +160,7 @@ void CCutsceneCamera::Reset(CAurObject* pCamera, CObjectId oidOwner)
 }
 
 // PC 0x00419990
-void CCutsceneCamera::SetPauseConversationStateOn(unsigned int nState)
+void CCutsceneCamera::SetPauseConversationStateOn(unsigned long nState)
 {
     if (m_pOwner != NULL)
     {
@@ -188,7 +188,7 @@ void CCutsceneCamera::SetPauseConversationStateOn(unsigned int nState)
 }
 
 // PC 0x00418710
-void CCutsceneCamera::SetPauseConversationStateOff(unsigned int nState)
+void CCutsceneCamera::SetPauseConversationStateOff(unsigned long nState)
 {
     if (m_pOwner != NULL && (m_nPauseState & nState))
     {
@@ -1661,7 +1661,7 @@ BOOL CCutsceneCamera::HitCheckCreatures(Vector& vPosition, CWalkHitInfo* pHitInf
     float fY = vPosition.m_fY;
     Vector vDirection(0.0f, 0.0f, 0.0f);
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    unsigned int nIterator;
+    unsigned long nIterator;
     CObjectId oidArea = pCampaign->GetActiveArea()->m_oidSelf;
     CCreature* pCreature = (CCreature*)pCampaign->GetFirst(oidArea.m_nId, OBJECT_TYPE_CREATURE, nIterator);
     while (pCreature)

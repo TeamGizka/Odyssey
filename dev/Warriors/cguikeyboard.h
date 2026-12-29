@@ -28,7 +28,7 @@ typedef void (CGuiObject::*PFNKEYBOARDEVENT)(const CExoString& sText);
 class CGuiKeyBoard : public CGuiPanel
 {
 public:
-    CGuiKeyBoard(CManagerWarriors* pManager, unsigned int nTitleStrRef);
+    CGuiKeyBoard(CManagerWarriors* pManager, unsigned long nTitleStrRef);
 
     // PC 0x0052F6B0
     void OnSymbolsCancel(const CExoString& sText)

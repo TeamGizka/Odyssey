@@ -478,7 +478,7 @@ int g_bAreaOverride = FALSE;
 //
 //
 
-CObjectStorageLists::CObjectStorageLists(unsigned int nArea, unsigned int nObjectType, unsigned int nStaticListSize, unsigned int nDynamicListSize)
+CObjectStorageLists::CObjectStorageLists(unsigned long nArea, unsigned long nObjectType, unsigned long nStaticListSize, unsigned long nDynamicListSize)
 {
     m_nStaticList = 0;
     m_nDynamicList = 0;
@@ -514,7 +514,7 @@ CObjectStorageLists::~CObjectStorageLists()
 }
 
 // PC 0x0045EC30
-void CObjectStorageLists::Init(unsigned int nArea, unsigned int nObjectType, unsigned int nStaticListSize, unsigned int nDynamicListSize)
+void CObjectStorageLists::Init(unsigned long nArea, unsigned long nObjectType, unsigned long nStaticListSize, unsigned long nDynamicListSize)
 {
     if (nDynamicListSize == USE_DEFAULT_DYNAMIC_LIST_SIZE)
     {
@@ -698,7 +698,7 @@ CGameObject* CObjectStorageLists::GetGameObject(unsigned int nIndex, BOOL bPersi
 }
 
 // PC 0x0045F1E0
-CGameObject* CObjectStorageLists::GetTotalGameObject(unsigned int nIndex)
+CGameObject* CObjectStorageLists::GetTotalGameObject(unsigned long nIndex)
 {
     if (nIndex < m_nStaticList + m_nDynamicList)
     {
@@ -1086,14 +1086,14 @@ unsigned char CObjectStorageLists::DeleteGameObject(const CObjectId& oid)
 }
 
 // PC 0x00461090
-CGameObject* CObjectStorageLists::GetFirst(unsigned int& nIterator)
+CGameObject* CObjectStorageLists::GetFirst(unsigned long& nIterator)
 {
     nIterator = 0;
     return GetNext(nIterator);
 }
 
 // PC 0x0045FAF0
-CGameObject* CObjectStorageLists::GetNext(unsigned int& nIterator)
+CGameObject* CObjectStorageLists::GetNext(unsigned long& nIterator)
 {
     CGameObject* pObject = NULL;
     while (nIterator < m_nStaticList + m_nDynamicList && m_pObjects[nIterator])
@@ -1108,13 +1108,13 @@ CGameObject* CObjectStorageLists::GetNext(unsigned int& nIterator)
     return pObject;
 }
 
-CGameObject* CObjectStorageLists::GetLast(unsigned int& nIterator)
+CGameObject* CObjectStorageLists::GetLast(unsigned long& nIterator)
 {
     nIterator = m_nStaticList + m_nDynamicList - 1;
     return GetPrev(nIterator);
 }
 
-CGameObject* CObjectStorageLists::GetPrev(unsigned int& nIterator)
+CGameObject* CObjectStorageLists::GetPrev(unsigned long& nIterator)
 {
     CGameObject* pObject = NULL;
     while ((int)nIterator >= 0 && m_pObjects[nIterator])
@@ -1130,7 +1130,7 @@ CGameObject* CObjectStorageLists::GetPrev(unsigned int& nIterator)
 }
 
 // PC 0x0045FB40
-CGameObject* CObjectStorageLists::GetElementAt(unsigned int nIndex)
+CGameObject* CObjectStorageLists::GetElementAt(unsigned long nIndex)
 {
     CGameObject* pObject = NULL;
     if (nIndex >= m_nStaticList + m_nDynamicList)
@@ -1652,7 +1652,7 @@ CGameObject* CObjectStorage::GetGameObject(const CObjectId& oid)
 }
 
 // PC 0x004601B0
-CGameObject* CObjectStorage::GetGameObject(unsigned int nArea, unsigned int nObjectType, unsigned int nIndex, BOOL bPersistant)
+CGameObject* CObjectStorage::GetGameObject(unsigned long nArea, unsigned long nObjectType, unsigned long nIndex, BOOL bPersistant)
 {
     switch (nObjectType)
     {
@@ -1714,7 +1714,7 @@ unsigned char CObjectStorage::GetGameObject(const CObjectId& oid, CGameObject** 
 }
 
 // PC 0x00460300
-CGameObject* CObjectStorage::GetTotalGameObject(unsigned int nArea, unsigned int nObjectType, unsigned int nIndex)
+CGameObject* CObjectStorage::GetTotalGameObject(unsigned long nArea, unsigned long nObjectType, unsigned long nIndex)
 {
     switch (nObjectType)
     {
@@ -1768,7 +1768,7 @@ CProjectile* CObjectStorage::GetProjectile(const CObjectId& oid)
 }
 
 // PC 0x00461200
-CGameObject* CObjectStorage::GetFirst(unsigned int nArea, unsigned int nObjectType, unsigned int& nIterator)
+CGameObject* CObjectStorage::GetFirst(unsigned long nArea, unsigned long nObjectType, unsigned long& nIterator)
 {
     switch (nObjectType)
     {
@@ -1799,7 +1799,7 @@ CGameObject* CObjectStorage::GetFirst(unsigned int nArea, unsigned int nObjectTy
 }
 
 // PC 0x00460410
-CGameObject* CObjectStorage::GetNext(unsigned int nArea, unsigned int nObjectType, unsigned int& nIterator)
+CGameObject* CObjectStorage::GetNext(unsigned long nArea, unsigned long nObjectType, unsigned long& nIterator)
 {
     switch (nObjectType)
     {
@@ -1829,7 +1829,7 @@ CGameObject* CObjectStorage::GetNext(unsigned int nArea, unsigned int nObjectTyp
     return NULL;
 }
 
-CGameObject* CObjectStorage::GetLast(unsigned int nArea, unsigned int nObjectType, unsigned int& nIterator)
+CGameObject* CObjectStorage::GetLast(unsigned long nArea, unsigned long nObjectType, unsigned long& nIterator)
 {
     switch (nObjectType)
     {
@@ -1859,7 +1859,7 @@ CGameObject* CObjectStorage::GetLast(unsigned int nArea, unsigned int nObjectTyp
     return NULL;
 }
 
-CGameObject* CObjectStorage::GetPrev(unsigned int nArea, unsigned int nObjectType, unsigned int& nIterator)
+CGameObject* CObjectStorage::GetPrev(unsigned long nArea, unsigned long nObjectType, unsigned long& nIterator)
 {
     switch (nObjectType)
     {
@@ -1890,7 +1890,7 @@ CGameObject* CObjectStorage::GetPrev(unsigned int nArea, unsigned int nObjectTyp
 }
 
 // PC 0x00460520
-CGameObject* CObjectStorage::GetElementAt(unsigned int nArea, unsigned int nObjectType, unsigned int nIndex)
+CGameObject* CObjectStorage::GetElementAt(unsigned long nArea, unsigned long nObjectType, unsigned long nIndex)
 {
     switch (nObjectType)
     {
@@ -1921,7 +1921,7 @@ CGameObject* CObjectStorage::GetElementAt(unsigned int nArea, unsigned int nObje
 }
 
 // PC 0x00461360
-CGameObject* CObjectStorage::GetObjectByTag(char* sTag, unsigned int nArea, unsigned int nObjectType)
+CGameObject* CObjectStorage::GetObjectByTag(char* sTag, unsigned long nArea, unsigned long nObjectType)
 {
     if (nArea == 0xFFFFFFFF)
     {
@@ -1931,7 +1931,7 @@ CGameObject* CObjectStorage::GetObjectByTag(char* sTag, unsigned int nArea, unsi
     if (nObjectType != 0xFFFFFFFF)
     {
         BOOL bFound = FALSE;
-        unsigned int nIterator;
+        unsigned long nIterator;
         pObject = GetFirst(nArea, nObjectType, nIterator);
         while (pObject && !bFound)
         {
@@ -1953,11 +1953,11 @@ CGameObject* CObjectStorage::GetObjectByTag(char* sTag, unsigned int nArea, unsi
 }
 
 // PC 0x00461440
-CArtPlaceable* CObjectStorage::GetPlaceableByUniqueId(unsigned int nUniqueId)
+CArtPlaceable* CObjectStorage::GetPlaceableByUniqueId(unsigned long nUniqueId)
 {
     CArtPlaceable* pPlaceable = NULL;
     bool bFound = false;
-    unsigned int nIterator;
+    unsigned long nIterator;
     CGameObject* pObject = m_lPlaceables.GetFirst(nIterator);
     while (pObject && !bFound)
     {
@@ -1974,7 +1974,7 @@ CArtPlaceable* CObjectStorage::GetPlaceableByUniqueId(unsigned int nUniqueId)
 }
 
 // PC 0x00460630
-unsigned int CObjectStorage::GetListSize(unsigned int nArea, unsigned int nObjectType, BOOL bPersistant)
+unsigned int CObjectStorage::GetListSize(unsigned long nArea, unsigned long nObjectType, BOOL bPersistant)
 {
     switch (nObjectType)
     {
@@ -2005,7 +2005,7 @@ unsigned int CObjectStorage::GetListSize(unsigned int nArea, unsigned int nObjec
 }
 
 // PC 0x00460780
-unsigned int CObjectStorage::GetTotalListSize(unsigned int nArea, unsigned int nObjectType)
+unsigned int CObjectStorage::GetTotalListSize(unsigned long nArea, unsigned long nObjectType)
 {
     switch (nObjectType)
     {
@@ -2064,7 +2064,7 @@ void CObjectStorage::CalculateRoom(unsigned int nArea)
 }
 
 // PC 0x004614B0
-CObjectId CObjectStorage::GetNearest(unsigned int nArea, const Vector& vPosition, unsigned int nObjectType, float fRange, unsigned char nNth)
+CObjectId CObjectStorage::GetNearest(unsigned long nArea, const Vector& vPosition, unsigned long nObjectType, float fRange, unsigned char nNth)
 {
     switch (nObjectType)
     {
@@ -2428,7 +2428,7 @@ CObjectId CObjectStorage::GetNearest(unsigned int nArea, const Vector& vPosition
 //
 
 // PC 0x00461970
-CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const Vector& vPosition, float fRange, int& nCurrent, float fHeight, CObjectId oidExclude, int bPrevious)
+CObjectId CObjectStorage::GetNearestSelectable(unsigned long nObjectType, const Vector& vPosition, float fRange, int& nCurrent, float fHeight, CObjectId oidExclude, int bPrevious)
 {
     Vector vObject;
     Vector vTemp;
@@ -2696,7 +2696,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
 }
 
 // PC 0x00460920
-int CObjectStorage::GetAllInRange(unsigned int nArea, const Vector& vPosition, unsigned int nObjectType, float fRange, CObjectId** ppList, int bUpdateable, int bFlat)
+int CObjectStorage::GetAllInRange(unsigned long nArea, const Vector& vPosition, unsigned long nObjectType, float fRange, CObjectId** ppList, int bUpdateable, int bFlat)
 {
     switch (nObjectType)
     {
@@ -2758,7 +2758,7 @@ int CObjectStorage::GetAllInArc(unsigned long nArea, const Vector& vPosition, co
 }
 
 // PC 0x00460AF0
-void CObjectStorage::InitStorageList(unsigned int nArea, unsigned int nObjectType, unsigned int nStaticListSize, unsigned int nDynamicListSize)
+void CObjectStorage::InitStorageList(unsigned long nArea, unsigned long nObjectType, unsigned long nStaticListSize, unsigned long nDynamicListSize)
 {
     switch (nObjectType)
     {
@@ -2809,7 +2809,7 @@ void CObjectStorage::DestroyStorageLists()
 }
 
 // PC 0x00461670
-CGameObject* CObjectStorage::GetNextAvailGameObject(unsigned int nArea, unsigned int nObjectType)
+CGameObject* CObjectStorage::GetNextAvailGameObject(unsigned long nArea, unsigned long nObjectType)
 {
     switch (nObjectType)
     {
@@ -2863,7 +2863,7 @@ unsigned char CObjectStorage::DeleteGameObject(const CObjectId& oid)
 }
 
 // PC 0x00461830
-CGameObject* CObjectStorage::CreateDynamicGameObject(CResRef cResRef, unsigned int nObjectType)
+CGameObject* CObjectStorage::CreateDynamicGameObject(CResRef cResRef, unsigned long nObjectType)
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     CGameObject* pObject = pCampaign->GetNextAvailGameObject(pCampaign->m_oidActiveArea.GetIndex(), nObjectType);

@@ -1148,8 +1148,8 @@ unsigned short CCombat::GetCombatState()
         CCampaign* pCampaign = g_pAppBase->GetCampaign();
         if (pCampaign->GetActiveArea())
         {
-            unsigned int nIterator;
-            unsigned int nArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetIndex();
+            unsigned long nIterator;
+            unsigned long nArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetIndex();
             for (CTrigger* pTrigger = (CTrigger*)pCampaign->GetFirst(nArea, OBJECT_TYPE_TRIGGER, nIterator); pTrigger; pTrigger = (CTrigger*)pCampaign->GetNext(nArea, OBJECT_TYPE_TRIGGER, nIterator))
             {
                 if (pTrigger->m_pCombatAreaInfo)
@@ -1185,8 +1185,8 @@ void CCombat::DeactivatePlayerCombatAreas(int bStopFight)
 void CCombat::DisableCombatAI(int bDisable)
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    unsigned int nIterator;
-    unsigned int nArea = pCampaign->GetActiveArea()->GetId().GetIndex();
+    unsigned long nIterator;
+    unsigned long nArea = pCampaign->GetActiveArea()->GetId().GetIndex();
     for (CCreature* pCreature = (CCreature*)pCampaign->GetFirst(nArea, OBJECT_TYPE_CREATURE, nIterator); pCreature; pCreature = (CCreature*)pCampaign->GetNext(nArea, OBJECT_TYPE_CREATURE, nIterator))
     {
         pCreature->DisableCreatureCombatAI(bDisable);

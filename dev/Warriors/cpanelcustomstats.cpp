@@ -730,7 +730,7 @@ BOOL CPanelCustomStats::ProgressBarsAreModified()
 }
 
 // PC 0x0054A570
-void CPanelCustomStats::SetDescription(unsigned int nStrRef)
+void CPanelCustomStats::SetDescription(unsigned long nStrRef)
 {
     m_lbStatDesc.ClearItems();
     CGuiLabel* pProto = m_lbStatDesc.GetProtoItem()->AsLabel();

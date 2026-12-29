@@ -50,7 +50,7 @@ public:
     void OnDeleteButton(CGuiControl* pControl, long nParam);
     void SetPanelMode();
     void LoadGames(CGuiListBox* pListBox, int nReserved);
-    static void DisplayErrorMessage(unsigned int nError, const CExoString& sSaveName);
+    static void DisplayErrorMessage(unsigned long nError, const CExoString& sSaveName);
     void LoadGamesFake(CGuiListBox*);
     void OnErrorMessageConfirmation(CGuiControl* pControl, long nParam);
     void OnPlotButton(CGuiControl* pControl, long nParam);

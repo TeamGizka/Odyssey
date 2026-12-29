@@ -618,7 +618,7 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
 }
 
 // PC 0x004E3490
-void CGameObject_SoundSource::Debug_NumberCuesPlaying(unsigned int* pPlaying, unsigned int* pTotal)
+void CGameObject_SoundSource::Debug_NumberCuesPlaying(unsigned long* pPlaying, unsigned long* pTotal)
 {
     for (int i = 0; i < m_lSoundCues.num; i++)
     {

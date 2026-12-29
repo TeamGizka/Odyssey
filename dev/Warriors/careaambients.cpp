@@ -181,7 +181,7 @@ CAreaAmbients::~CAreaAmbients()
 //
 //
 // PC 0x004B5A40
-void CAreaAmbients::StartAmbients(unsigned int nEnvironment)
+void CAreaAmbients::StartAmbients(unsigned long nEnvironment)
 {
     CSoundEnvironment* pRoomEnvironment = NULL;
     if (nEnvironment)

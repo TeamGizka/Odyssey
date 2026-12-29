@@ -47,8 +47,8 @@ public:
     void OnEnter(CGuiControl* pControl, long nParam);
     void OnX(CGuiControl* pControl, long nParam);
     void OnExit(CGuiControl* pControl, long nParam) {}
-    void ShowMessage(unsigned int nStrRef);
-    void SetDescription(unsigned int nStrRef);
+    void ShowMessage(unsigned long nStrRef);
+    void SetDescription(unsigned long nStrRef);
     void PlaceModelView();
     void Sort2DAInfo();
     void SyncControls();

@@ -1155,7 +1155,7 @@ void CGuiTextParams::SetLocString(CExoLocString& lsText, int nStrRef)
 }
 
 // PC 0x005292F0
-void CGuiTextParams::SetStrRef(unsigned int nStrRef)
+void CGuiTextParams::SetStrRef(unsigned long nStrRef)
 {
     m_nStrRef = nStrRef;
     if (m_nStrRef != STRREF_INVALID)

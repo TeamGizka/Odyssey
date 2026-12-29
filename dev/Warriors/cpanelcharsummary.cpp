@@ -324,7 +324,7 @@ void CPanelCharSummary::SetStartingStyle(int nStyle1, int nStyle2)
 }
 
 // PC 0x0053FA20
-void CPanelCharSummary::SetType(unsigned int nStrRef)
+void CPanelCharSummary::SetType(unsigned long nStrRef)
 {
     m_lblType.m_cText.m_cParams.SetStrRef(nStrRef);
 }

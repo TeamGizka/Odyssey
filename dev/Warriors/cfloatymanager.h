@@ -40,8 +40,8 @@ public:
     CFloatyText CreateFloatyText(CGameObject* pObject, int nType, const CExoString& sText);
     unsigned int CreateFloatyTextManaged(CGameObject* pObject, int nType, const CExoString& sText);
     unsigned int CreateFloatyTextManaged(CGameObject* pObject, int nType, int nStrRef);
-    void KillElementManaged(unsigned int nElement, CObjectId oidObject);
-    CFloatyStorageElement* GetElementManaged(unsigned int nElement, CObjectId oidObject);
+    void KillElementManaged(unsigned long nElement, CObjectId oidObject);
+    CFloatyStorageElement* GetElementManaged(unsigned long nElement, CObjectId oidObject);
     void CreateFloatyTextFireAndForget(CGameObject* pObject, int nType, const CExoString& sText);
     void CreateFloatyTextFireAndForget(CGameObject* pObject, int nType, int nStrRef);
     BOOL ResolveFloatyDisplayed(const CObjectId& oidSource, const CObjectId& oidTarget);

@@ -20,9 +20,9 @@ enum RequirementListCombinationType
 class CRoomSurfaceMeshHitInfo
 {
 public:
-    CRoomSurfaceMeshHitInfo(unsigned int nMask, RequirementListCombinationType nCombination);
+    CRoomSurfaceMeshHitInfo(unsigned long nMask, RequirementListCombinationType nCombination);
 
-    void ClearAll(unsigned int nMask, RequirementListCombinationType nCombination);
+    void ClearAll(unsigned long nMask, RequirementListCombinationType nCombination);
     void ClearOutput();
     int GetMaterialMask() { return m_nMaterialMask; } // inferred: the mask is read ahead of each mask getter
 
@@ -50,7 +50,7 @@ public:
     virtual int SaveBinaryMesh(const CExoString& sFileName);
     virtual void TransformToWorld(const Vector& vPosition);
     virtual int LoadMeshBinary(CResWOK* pMesh);
-    virtual BOOL LoadMeshText(unsigned char* pData, unsigned int nDataSize);
+    virtual BOOL LoadMeshText(unsigned char* pData, unsigned long nDataSize);
     // PC 0x00469290
     virtual Vector GetBoundBoxMin()
     {

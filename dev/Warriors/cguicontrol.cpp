@@ -4676,7 +4676,7 @@ void CGuiLabelScrolling::Draw(float fElapsed)
 }
 
 // PC 0x00520480
-void CGuiLabelScrolling::SetStrRef(unsigned int nStrRef)
+void CGuiLabelScrolling::SetStrRef(unsigned long nStrRef)
 {
     m_cText.m_cParams.SetStrRef(nStrRef);
     m_cExtent.m_nHeight = m_cText.GetIdealHeight(-1);

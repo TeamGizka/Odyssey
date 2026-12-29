@@ -599,7 +599,7 @@ void CPanelCharacterModelSelect::OnSelectButton(CGuiControl* pControl, long nPar
 }
 
 // PC 0x005381F0
-void CPanelCharacterModelSelect::SetStat(unsigned int nStat, int nChange)
+void CPanelCharacterModelSelect::SetStat(unsigned long nStat, int nChange)
 {
     if (m_nPointsLeft - nChange >= 0)
     {
@@ -1324,7 +1324,7 @@ void CPanelCharacterModelSelect::OnRStickVertMove(CGuiControl* pControl, long nP
 }
 
 // PC 0x00538660
-void CPanelCharacterModelSelect::SetDescription(unsigned int nStrRef)
+void CPanelCharacterModelSelect::SetDescription(unsigned long nStrRef)
 {
     m_lbStyleDesc.ClearItems();
     CGuiExtent cExtent = m_lbStyleDesc.m_cExtent;

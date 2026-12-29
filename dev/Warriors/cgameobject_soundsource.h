@@ -60,7 +60,7 @@ public:
     virtual void HandleMute(BOOL bUnmute);
     virtual BOOL GetCuesOutOfRangeMuted();
     virtual void SlowModePitchShift();
-    virtual void Debug_NumberCuesPlaying(unsigned int* pPlaying, unsigned int* pTotal);
+    virtual void Debug_NumberCuesPlaying(unsigned long* pPlaying, unsigned long* pTotal);
 
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);

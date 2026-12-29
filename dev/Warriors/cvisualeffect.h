@@ -57,11 +57,11 @@ public:
     void RemoveBumpedOutShell();
     void ApplyMotionBlur();
     void RemoveMotionBlur();
-    BOOL Reapply_IncrementReferenceCount(unsigned int nDuration);
+    BOOL Reapply_IncrementReferenceCount(unsigned long nDuration);
     Vector GetPosition();
     void ReportEffectLodability();
     void SetDeletedByLod();
-    BOOL LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot, unsigned int nDuration, EffectLodability eLod, unsigned int oidTarget, unsigned int oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, Vector vOffset, Vector vPosition);
+    BOOL LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot, unsigned long nDuration, EffectLodability eLod, unsigned long oidTarget, unsigned long oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, Vector vOffset, Vector vPosition);
     BOOL FireAndForget(CResRef& cModel, EffectLodability eLod, const Vector& vPosition, unsigned long oidTarget);
     void UnloadVisualEffect();
     void ApplyTextureReplace();

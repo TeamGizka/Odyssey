@@ -586,7 +586,7 @@ BOOL CPanelMGSpecialSelect::ActiveIsSelected()
 }
 
 // PC 0x005917C0
-void CPanelMGSpecialSelect::EnableSelected(int nSlot, unsigned int nStrRef, CExoString sIcon, int nWeapon)
+void CPanelMGSpecialSelect::EnableSelected(int nSlot, unsigned long nStrRef, CExoString sIcon, int nWeapon)
 {
     m_btnSpecial[nSlot].m_cText.SetStrRef(nStrRef);
     m_btnSpecial[nSlot].SetUserData(nWeapon);

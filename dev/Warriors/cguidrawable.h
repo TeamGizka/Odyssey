@@ -105,7 +105,7 @@ public:
     CGuiTextParams(const CGuiTextParams& cParams);
     CGuiTextParams& operator=(const CGuiTextParams& cParams);
     void SetFont(const CResRef& cFont);
-    void SetStrRef(unsigned int nStrRef);
+    void SetStrRef(unsigned long nStrRef);
     void SetTextObject(CGuiText* pText);
     void SetText(const CExoString& sText);
     void SetAlignment(int nAlignment);

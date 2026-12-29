@@ -27,7 +27,7 @@ public:
     ~CGroundPile();
 
     BOOL Init(CGameObject_Inventory* pInventory, const Vector& vPosition, const Vector& vOrientation);
-    BOOL Init(int nItem, int nCount, const Vector& vPosition, const Vector& vOrientation, unsigned char nDurationType, unsigned int nDuration);
+    BOOL Init(int nItem, int nCount, const Vector& vPosition, const Vector& vOrientation, unsigned char nDurationType, unsigned long nDuration);
     BOOL Activate();
     void Update();
     CAnimBase* GetAnimBase() { return m_pAnimBase; }

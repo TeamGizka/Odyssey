@@ -37,7 +37,7 @@ public:
     void RefreshStatText();
     void ModifyAvailable(int nPoints);
     void SetCustomData(CCustomizeData* pCustomData);
-    void SetDescription(unsigned int nStrRef);
+    void SetDescription(unsigned long nStrRef);
     void SetupProgressBars();
     BOOL MoveStat(int nPoints);
     void PlaceModelView();

@@ -19,7 +19,7 @@ public:
     CAreaAmbients(CArea* pArea);
     ~CAreaAmbients();
 
-    void StartAmbients(unsigned int nEnvironment);
+    void StartAmbients(unsigned long nEnvironment);
 
     CArea* m_pArea;                         // +0
     CSoundCue* m_pAreaCues;                 // +4

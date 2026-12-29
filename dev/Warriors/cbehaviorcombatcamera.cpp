@@ -446,8 +446,8 @@ int CCameraCombat::PlaceableHitCheck(Vector vPosition, CWalkHitInfo* pHitInfo)
 void CCameraCombat::CleanPlaceableTransparencyFlag()
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    unsigned int nArea = pCampaign->GetActiveArea()->m_oidSelf.GetIndex();
-    unsigned int nIterator;
+    unsigned long nArea = pCampaign->GetActiveArea()->m_oidSelf.GetIndex();
+    unsigned long nIterator;
     for (CGameObject* pObject = pCampaign->GetFirst(nArea, OBJECT_TYPE_PLACEABLE, nIterator); pObject != NULL; pObject = pCampaign->GetNext(nArea, OBJECT_TYPE_PLACEABLE, nIterator))
     {
         if (pObject->AsCArtPlaceable())
@@ -461,9 +461,9 @@ void CCameraCombat::CleanPlaceableTransparencyFlag()
 int CCameraCombat::SetPlaceableTransparency()
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    unsigned int nArea = pCampaign->GetActiveArea()->m_oidSelf.GetIndex();
+    unsigned long nArea = pCampaign->GetActiveArea()->m_oidSelf.GetIndex();
     int nTransparent = FALSE;
-    unsigned int nIterator;
+    unsigned long nIterator;
     float fAlpha;
     float fNewAlpha;
     for (CGameObject* pObject = pCampaign->GetFirst(nArea, OBJECT_TYPE_PLACEABLE, nIterator); pObject != NULL; pObject = pCampaign->GetNext(nArea, OBJECT_TYPE_PLACEABLE, nIterator))
@@ -567,8 +567,8 @@ int CCameraCombat::CreatureHitCheck(Vector vPosition)
 void CCameraCombat::ResetAlpha()
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    unsigned int nArea = pCampaign->GetActiveArea()->m_oidSelf.GetIndex();
-    unsigned int nIterator = 0;
+    unsigned long nArea = pCampaign->GetActiveArea()->m_oidSelf.GetIndex();
+    unsigned long nIterator = 0;
     CleanPlaceableTransparencyFlag();
     for (CGameObject* pObject = pCampaign->GetFirst(nArea, OBJECT_TYPE_PLACEABLE, nIterator); pObject != NULL; pObject = pCampaign->GetNext(nArea, OBJECT_TYPE_PLACEABLE, nIterator))
     {
@@ -690,9 +690,9 @@ void CCameraCombat::Activate(int bInstant)
     m_fViewAngle = g_pAppBase->GetCampaign()->GetCamera()->GetViewAngle();
     m_nReserved256 = 0;
     m_nReserved260 = 0;
-    unsigned int nIterator = 0;
+    unsigned long nIterator = 0;
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    unsigned int nArea = pCampaign->GetActiveArea()->m_oidSelf.GetIndex();
+    unsigned long nArea = pCampaign->GetActiveArea()->m_oidSelf.GetIndex();
     for (CGameObject* pObject = pCampaign->GetFirst(nArea, OBJECT_TYPE_PLACEABLE, nIterator); pObject != NULL; pObject = pCampaign->GetNext(nArea, OBJECT_TYPE_PLACEABLE, nIterator))
     {
         pObject->AsCArtPlaceable()->StoreAlpha();

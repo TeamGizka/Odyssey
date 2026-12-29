@@ -60,9 +60,9 @@ public:
 
     void Update();
     void StopCollisionCheck(CObjectId oidAttacker);
-    void CollisionCheckAllInRange(CObjectId oidAttacker, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel);
-    void AddPlayerCreatureToList(CObjectId oidAttacker, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel);
-    void AddTargetsToList(CObjectId oidAttacker, unsigned int nTargets, CObjectId* pTargets, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel);
+    void CollisionCheckAllInRange(CObjectId oidAttacker, int nAnimation, int nMove, unsigned long nStyle, unsigned char nStyleLevel);
+    void AddPlayerCreatureToList(CObjectId oidAttacker, int nAnimation, int nMove, unsigned long nStyle, unsigned char nStyleLevel);
+    void AddTargetsToList(CObjectId oidAttacker, unsigned long nTargets, CObjectId* pTargets, int nAnimation, int nMove, unsigned long nStyle, unsigned char nStyleLevel);
     void ResolvePendingPlayerCollisions();
     void ResolvePendingCreatureCollisions();
     void DoImpact(int nIndex, int nPart, CCombatCDElement* pElements);
@@ -71,8 +71,8 @@ public:
     static void ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CObjectId& oidTarget, int nAnimation, int nStyle, int nMove, BOOL bDamage, const Vector& vPosition, BOOL bFacing, int nPart, int nDamageReaction, int nUnused, BOOL bNoArmor);
     static BOOL CheckFactionValidity(CCreature* pAttacker, CCreature* pTarget, int nAnimation, int nStyle, int nMove);
     static void ResolveKnockbackEffect(CCreature* pAttacker, CCreature* pTarget, int nAnimation, int nStyle);
-    static void PlayBlockOrHitSound(CCreature* pTarget, CCreature* pAttacker, int nAnimation, unsigned int nStyle, BOOL bUnblockable);
-    static void PlayPlaceableHitSound(CCreature* pAttacker, CArtPlaceable* pPlaceable, int nAnimation, unsigned int nStyle);
+    static void PlayBlockOrHitSound(CCreature* pTarget, CCreature* pAttacker, int nAnimation, unsigned long nStyle, BOOL bUnblockable);
+    static void PlayPlaceableHitSound(CCreature* pAttacker, CArtPlaceable* pPlaceable, int nAnimation, unsigned long nStyle);
     void OutOfCombatCollisionCheck(CObjectId oidObject);
 
     CCombatCDElement m_aPlayerElements[COMBATCD_PLAYER_ENTRIES]; // +0

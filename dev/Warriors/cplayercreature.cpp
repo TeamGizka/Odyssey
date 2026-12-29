@@ -6772,7 +6772,7 @@ BOOL CPlayerCreature::SaveHenchmanStore(CResGFF* pRes, CResStruct* pStruct)
 BOOL CPlayerCreature::LoadHenchmanStore(CResGFF* pRes, CResStruct* pStruct)
 {
     BOOL bResult = FALSE;
-    unsigned int nIterator;
+    unsigned long nIterator;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetFirst(0, OBJECT_TYPE_STORE, nIterator);
     while (pObject)
     {
@@ -10195,7 +10195,7 @@ void CPlayerCreature::StopHeartbeatFeedback()
 }
 
 // PC 0x004E9650
-void CPlayerCreature::SetHealthBase(unsigned int nHealth)
+void CPlayerCreature::SetHealthBase(unsigned long nHealth)
 {
     m_nHealthBase = nHealth;
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))
@@ -10205,7 +10205,7 @@ void CPlayerCreature::SetHealthBase(unsigned int nHealth)
 }
 
 // PC 0x004E96A0
-void CPlayerCreature::SetChiBase(unsigned int nChi)
+void CPlayerCreature::SetChiBase(unsigned long nChi)
 {
     m_nChiBase = nChi;
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))

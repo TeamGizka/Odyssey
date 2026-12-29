@@ -161,8 +161,8 @@ public:
     BOOL Save(const CExoString& sName, int nSaveType);
     BOOL SaveGameExists(const wchar_t* sName);
     BOOL Delete(const wchar_t* sName);
-    void GetFormattedPlayedTime(unsigned int* pHours, unsigned int* pMinutes, unsigned int* pSeconds);
-    void OnDifficultyChange(unsigned int nDifficulty);
+    void GetFormattedPlayedTime(unsigned long* pHours, unsigned long* pMinutes, unsigned long* pSeconds);
+    void OnDifficultyChange(unsigned long nDifficulty);
     BOOL SaveJadeMaster();
     void RunRegisteredScript();
     void CalculateRoom();
@@ -172,13 +172,13 @@ public:
     void CutsceneWaitOnSoundReady(BOOL bWait);
     int GetAreaNumberByTag(const CExoString& sTag);
     void EndCutscene(BOOL bClearActions, BOOL bConversation, BOOL bKeepCamera);
-    void SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, unsigned int nStrRef);
+    void SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, unsigned long nStrRef);
     unsigned long GetHintsUsedByTag(const CExoString& sTag);
-    void CreateStaticCResObjects(unsigned int nObjectType);
+    void CreateStaticCResObjects(unsigned long nObjectType);
     void SetAreaVisitedByTag(const CExoString& sTag, unsigned long nVisits);
-    CCreature* GetTotalCreature(unsigned int nIndex);
+    CCreature* GetTotalCreature(unsigned long nIndex);
     CCrowdObject* GetCrowd(unsigned long nIndex);
-    CArea* GetArea(unsigned int nIndex);
+    CArea* GetArea(unsigned long nIndex);
     unsigned short GetAreaStateByTag(const CExoString& sTag);
     unsigned long GetAreaVisitedByTag(const CExoString& sTag);
     void SetAreaStateByTag(const CExoString& sTag, unsigned short nState);
@@ -187,7 +187,7 @@ public:
     void ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3);
     int GetLoadMovieID();
     void GetSavedGameImage(BOOL bFullScreen, BOOL bNow);
-    void ActivateMiniGame(unsigned int nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bReserved, int nReserved, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3);
+    void ActivateMiniGame(unsigned long nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bReserved, int nReserved, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3);
     void DeleteMiniGame();
     void AddObjectToTagLookup(const CExoString& sTag, unsigned long oidObject, unsigned long nGrowBy);
     void ClearTagLookup();

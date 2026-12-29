@@ -62,7 +62,7 @@ class CFloatyText : public CFloatyConfigBase
 public:
     CFloatyText();
 
-    void SetText(unsigned int nStrRef);
+    void SetText(unsigned long nStrRef);
     CExoString GetText()
     {
         return m_sText;

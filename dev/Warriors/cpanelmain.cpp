@@ -6003,7 +6003,7 @@ void CManagerWarriors::InputEventPassThrough(int nEvent, int nParam)
 //
 
 // PC 0x005653B0
-void CManagerWarriors::NewPanel(ePanelTypes nPanel, unsigned int nParam)
+void CManagerWarriors::NewPanel(ePanelTypes nPanel, unsigned long nParam)
 {
     if (m_pPanels[nPanel] != NULL)
     {

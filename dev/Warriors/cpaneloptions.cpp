@@ -3921,7 +3921,7 @@ void CPanelOptionsDifficulty::OnListDown(CGuiControl* pControl, long nParam)
 }
 
 // PC 0x0056FA60
-void CPanelOptionsDifficulty::ShowMessage(unsigned int nStrRef)
+void CPanelOptionsDifficulty::ShowMessage(unsigned long nStrRef)
 {
     m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
     CPanelConfirmation* pConfirm = m_pManager->AsWarriorsManager()->GetConfirmation();

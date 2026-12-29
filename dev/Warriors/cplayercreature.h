@@ -237,11 +237,11 @@ public:
     virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     virtual void Deactivate(BOOL bKeepActive);
-    virtual void SetDrunkBase(unsigned int nDrunk) { m_nDrunkBase = nDrunk; }  // PC 0x004EDAD0
+    virtual void SetDrunkBase(unsigned long nDrunk) { m_nDrunkBase = nDrunk; }  // PC 0x004EDAD0
     virtual unsigned long GetHealthBase() { return m_nHealthBase; }  // PC 0x004EDAE0
     virtual unsigned long GetChiBase() { return m_nChiBase; }  // PC 0x004EDAF0
-    virtual void SetHealthBase(unsigned int nHealth);
-    virtual void SetChiBase(unsigned int nChi);
+    virtual void SetHealthBase(unsigned long nHealth);
+    virtual void SetChiBase(unsigned long nChi);
     virtual int GetCharm() { return m_nCharm + (int)ceil((GetBody() + GetMind()) * 0.5f); }  // PC 0x004EDB00
     // PC 0x004EDB80
     virtual int GetIntimidate()

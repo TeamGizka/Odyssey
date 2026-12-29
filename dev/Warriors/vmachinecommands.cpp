@@ -1242,7 +1242,7 @@ void CVirtualMachineCommands::GetEngineStructureWatchView(int nEngineStructure, 
 }
 
 // PC 0x0047AD90
-void CVirtualMachineCommands::GetObjectWatchView(unsigned int oidObject, int* pnEntries, CExoString** ppNames, CExoString** ppValues)
+void CVirtualMachineCommands::GetObjectWatchView(unsigned long oidObject, int* pnEntries, CExoString** ppNames, CExoString** ppValues)
 {
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject == NULL)

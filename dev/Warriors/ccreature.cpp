@@ -6581,8 +6581,8 @@ BOOL CCreature::SafePoint(const Vector& vPoint, int bIgnoreActions, unsigned lon
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     int nRoom = 0;
-    unsigned int nArea = pCampaign->GetActiveAreaIndex();
-    unsigned int nIterator;
+    unsigned long nArea = pCampaign->GetActiveAreaIndex();
+    unsigned long nIterator;
     CGameObject* pObject = pCampaign->GetFirst(nArea, OBJECT_TYPE_CREATURE, nIterator);
     BOOL bSafe = TRUE;
     Vector vDistance;
@@ -11320,7 +11320,7 @@ int CCreature::GetEffectResistance(unsigned long nEffectType, int bIgnoreBlock, 
 }
 
 // PC 0x004BE030
-void CCreature::SetStatus(unsigned short nStatus, int bSet, unsigned int nFlag, float fDuration)
+void CCreature::SetStatus(unsigned short nStatus, int bSet, unsigned long nFlag, float fDuration)
 {
     unsigned int nFloatyElement = (unsigned int)-1;
     BOOL bFlag = FALSE;
@@ -15565,7 +15565,7 @@ int CCreature::IlluminationCountR(Part* pPart)
 }
 
 // PC 0x004BF020
-void CCreature::IlluminationRestoreR(Part* pPart, Vector* pColors, unsigned int& nIndex)
+void CCreature::IlluminationRestoreR(Part* pPart, Vector* pColors, unsigned long& nIndex)
 {
     if (pPart)
     {
@@ -15583,7 +15583,7 @@ void CCreature::IlluminationRestoreR(Part* pPart, Vector* pColors, unsigned int&
 }
 
 // PC 0x004BF0A0
-void CCreature::IlluminationSetR(Part* pPart, Vector* pColor, Vector* pSaved, unsigned int& nIndex)
+void CCreature::IlluminationSetR(Part* pPart, Vector* pColor, Vector* pSaved, unsigned long& nIndex)
 {
     if (pPart)
     {
@@ -15611,7 +15611,7 @@ void CCreature::IlluminationRestore()
 
         if (pHeadModel && m_pHeadModelPartIllumination)
         {
-            unsigned int nIndex = 0;
+            unsigned long nIndex = 0;
             IlluminationRestoreR(pHeadModel->m_pRootPart, m_pHeadModelPartIllumination, nIndex);
             free(m_pHeadModelPartIllumination);
             m_pHeadModelPartIllumination = NULL;
@@ -15619,7 +15619,7 @@ void CCreature::IlluminationRestore()
 
         if (pBodyModel && m_pBodyModelPartIllumination)
         {
-            unsigned int nIndex = 0;
+            unsigned long nIndex = 0;
             IlluminationRestoreR(pBodyModel->m_pRootPart, m_pBodyModelPartIllumination, nIndex);
             free(m_pBodyModelPartIllumination);
             m_pBodyModelPartIllumination = NULL;
@@ -16010,7 +16010,7 @@ void CCreature::IlluminationSet(Vector vColor, float fDuration)
                 {
                     m_pHeadModelPartIllumination = (Vector*)malloc(nParts * sizeof(Vector));
                     EXOASSERTMSG(m_pHeadModelPartIllumination, "CCreature::IlluminationSet : failed to allocate memory for m_pHeadModelPartIllumination");
-                    unsigned int nIndex = 0;
+                    unsigned long nIndex = 0;
                     IlluminationSetR(pHeadModel->m_pRootPart, &vColor, m_pHeadModelPartIllumination, nIndex);
                 }
             }
@@ -16023,7 +16023,7 @@ void CCreature::IlluminationSet(Vector vColor, float fDuration)
                 {
                     m_pBodyModelPartIllumination = (Vector*)malloc(nParts * sizeof(Vector));
                     EXOASSERTMSG(m_pBodyModelPartIllumination, "CCreature::IlluminationSet : failed to allocate memory for m_pBodyModelPartIllumination");
-                    unsigned int nIndex = 0;
+                    unsigned long nIndex = 0;
                     IlluminationSetR(pBodyModel->m_pRootPart, &vColor, m_pBodyModelPartIllumination, nIndex);
                 }
             }

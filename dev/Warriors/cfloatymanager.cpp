@@ -104,13 +104,13 @@ unsigned int CFloatyManager::GetNewID(CFloatyConfigBase& cConfig)
 }
 
 // PC 0x00519700
-void CFloatyManager::KillElementManaged(unsigned int nElement, CObjectId oidObject)
+void CFloatyManager::KillElementManaged(unsigned long nElement, CObjectId oidObject)
 {
     m_Managed->Remove(nElement, oidObject);
 }
 
 // PC 0x00519730
-CFloatyStorageElement* CFloatyManager::GetElementManaged(unsigned int nElement, CObjectId oidObject)
+CFloatyStorageElement* CFloatyManager::GetElementManaged(unsigned long nElement, CObjectId oidObject)
 {
     return m_Managed->Get(nElement, oidObject);
 }

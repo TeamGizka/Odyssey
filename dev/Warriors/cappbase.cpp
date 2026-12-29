@@ -1436,7 +1436,7 @@ void CAppBase::DeactivatePlayerCombatSystems()
 // PC 0x0040B640
 void CAppBase::SetPlaceablesNonTransparent()
 {
-    unsigned int nIterator;
+    unsigned long nIterator;
     CCampaign* pCampaign = GetCampaign();
     unsigned long nArea = pCampaign->GetActiveArea()->GetId().GetIndex();
     for (CArtPlaceable* pPlaceable = (CArtPlaceable*)pCampaign->GetFirst(nArea, OBJECT_TYPE_PLACEABLE, nIterator); pPlaceable;
@@ -5441,7 +5441,7 @@ void CAppBase::PlayBlockingMovie(const CExoString& sMovie, const CExoString& sCo
 }
 
 // PC 0x0040A680
-int CAppBase::ReadCRCFile(const CExoString& sFileName, unsigned char** ppData, unsigned int& nSize, unsigned int nFlags)
+int CAppBase::ReadCRCFile(const CExoString& sFileName, unsigned char** ppData, unsigned long& nSize, unsigned long nFlags)
 {
     *ppData = NULL;
     nSize = 0;

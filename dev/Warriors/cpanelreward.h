@@ -37,7 +37,7 @@ public:
     void AddRewardXP(int nXP);
     void AddRewardSilver(int nSilver);
     void AddRewardItem(int nItem);
-    void AddRewardStyle(unsigned int nStyle);
+    void AddRewardStyle(unsigned long nStyle);
     void RemoveItem(int nItem);
     void AddText(int nStrRef, CExoString sText);
     void AddIconLabel(CExoString);

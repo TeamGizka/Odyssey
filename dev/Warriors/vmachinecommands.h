@@ -1143,7 +1143,7 @@ public:
     virtual CExoString GetGameDefinedStructureName(int nEngineStructure);
     virtual CExoString GetDebuggerLabelName(int nDebuggerLabel);
     virtual void GetEngineStructureWatchView(int nEngineStructure, void* pStructure, int* pnEntries, CExoString** ppNames, CExoString** ppValues);
-    virtual void GetObjectWatchView(unsigned int oidObject, int* pnEntries, CExoString** ppNames, CExoString** ppValues);
+    virtual void GetObjectWatchView(unsigned long oidObject, int* pnEntries, CExoString** ppNames, CExoString** ppValues);
     virtual int DebugGUIStart() { return 0; }
     virtual void DebugGUIStop() {}
     virtual void DebugGUISendMessageTo(char* pMessage, int nSize) {}

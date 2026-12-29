@@ -186,7 +186,7 @@ public:
     }
     virtual ~CManagerWarriors();
 
-    void NewPanel(ePanelTypes nPanel, unsigned int nParam);
+    void NewPanel(ePanelTypes nPanel, unsigned long nParam);
     void OpenDebugPanel(char* szFile);
     CGuiPanel* GetPanel(ePanelTypes nPanel);
     void DeletePanel(ePanelTypes nPanel);

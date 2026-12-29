@@ -1305,7 +1305,7 @@ BOOL CProjectileBehaviorBolt::Update(float fFrameTime)
         m_pCollisionTree->m_bOwnPart = true;
     }
 
-    unsigned int nParts = 0;
+    unsigned long nParts = 0;
     CObjectId oidImpact = CheckCollisions(nParts);
     BOOL bImpact = FALSE;
     if (nParts)
@@ -1347,7 +1347,7 @@ BOOL CProjectileBehaviorBolt::Update(float fFrameTime)
 }
 
 // PC 0x004F6290
-CObjectId CProjectileBehaviorBolt::CheckCollisions(unsigned int& nParts)
+CObjectId CProjectileBehaviorBolt::CheckCollisions(unsigned long& nParts)
 {
     CObjectId oidObject;
     CObjectId oidHit;
@@ -1513,7 +1513,7 @@ BOOL CProjectileBehaviorChain::Update(float fFrameTime)
         m_pCollisionTree->m_bOwnPart = true;
     }
 
-    unsigned int nParts = 0;
+    unsigned long nParts = 0;
     CObjectId oidImpact = CheckCollisions(nParts);
     BOOL bImpact = FALSE;
     if (nParts)

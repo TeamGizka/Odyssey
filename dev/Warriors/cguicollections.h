@@ -36,8 +36,8 @@ public:
     void OnRStick(CGuiControl* pControl, long nParam);
     void OnEnter(CGuiControl* pControl, long nParam);
     void OnExit(CGuiControl* pControl, long nParam);
-    void SetTitle(unsigned int nStrRef);
-    void SetDescription(unsigned int nStrRef);
+    void SetTitle(unsigned long nStrRef);
+    void SetDescription(unsigned long nStrRef);
     void CheckFilterButton();
     CGuiControl* CreateListControl(CInventorySlot* pSlot);
     void BuildItemList();

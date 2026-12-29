@@ -900,7 +900,7 @@ public:
     {
         return this;
     }
-    virtual void SetStrRef(unsigned int nStrRef);
+    virtual void SetStrRef(unsigned long nStrRef);
     virtual void SetString(const CExoString& sString);
     // PC 0x005240B0
     virtual void SetViewPort(CGuiExtent& cViewPort)

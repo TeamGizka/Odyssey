@@ -43,15 +43,15 @@ public:
     CGameOptions();
     ~CGameOptions();
 
-    void SetCombatDifficulty(unsigned int nDifficulty);
+    void SetCombatDifficulty(unsigned long nDifficulty);
     void RestoreCombatDifficulty();
-    int SetMinigameDifficulty(unsigned int nDifficulty);
+    int SetMinigameDifficulty(unsigned long nDifficulty);
     void SetControllerType(int nType);
     char* GetImageForButton(int nButton);
-    void SetActionForButton(unsigned int nType, int nButton, int nAction);
+    void SetActionForButton(unsigned long nType, int nButton, int nAction);
     BOOL GetHideStats();
-    int GetActionForButton(unsigned int nType, int nButton);
-    int GetInputIDForButton(unsigned int nType, int nButton);
+    int GetActionForButton(unsigned long nType, int nButton);
+    int GetInputIDForButton(unsigned long nType, int nButton);
     void LoadDamageModifiers();
     void AddMGWeapon(int nWeapon);
     BOOL GetMGUnlocked(int nMission);
@@ -63,7 +63,7 @@ public:
     int GetHeadphones() { return m_nReserved160; }
     void SaveToDisk();
     void LoadFromDisk();
-    int GetInputIDForAction(unsigned int nType, int nAction);
+    int GetInputIDForAction(unsigned long nType, int nAction);
     BOOL SetMGHighScore(int nMinigame, int nScore);
     int GetMGHighScore(int nMinigame);
     BOOL SetMGLastMission(int nMission);

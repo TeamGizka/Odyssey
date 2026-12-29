@@ -20,7 +20,7 @@ void CGuiKeyBoardSymbols::SetOriginalText(CExoString sText)
 }
 
 // PC 0x00530D00
-CGuiKeyBoard::CGuiKeyBoard(CManagerWarriors* pManager, unsigned int nTitleStrRef)
+CGuiKeyBoard::CGuiKeyBoard(CManagerWarriors* pManager, unsigned long nTitleStrRef)
     : CGuiPanel(pManager)
 {
     CExoString sUnused;

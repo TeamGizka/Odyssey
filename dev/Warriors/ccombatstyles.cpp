@@ -1231,7 +1231,7 @@ void CCombatStyles::ExecuteMovement(float fSideways, float fForward, CPlayerCrea
 }
 
 // PC 0x0044C3C0
-void CCombatStyles::ReleaseMove(unsigned int nInput, CPlayerCreature* pCreature)
+void CCombatStyles::ReleaseMove(unsigned long nInput, CPlayerCreature* pCreature)
 {
     if (pCreature == NULL)
     {
@@ -1248,7 +1248,7 @@ void CCombatStyles::ReleaseMove(unsigned int nInput, CPlayerCreature* pCreature)
 }
 
 // PC 0x0044CB00
-void CCombatStyles::ExecuteMove(unsigned int nInput, CPlayerCreature* pCreature)
+void CCombatStyles::ExecuteMove(unsigned long nInput, CPlayerCreature* pCreature)
 {
     if (pCreature == NULL)
     {
@@ -1533,7 +1533,7 @@ int CCombatStyles::DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation,
 }
 
 // PC 0x0044AE80
-int CCombatStyles::DoMoveLookup(unsigned int nInput, int nPreviousMove, int nCharge, int bRelease, int* pnAnimation, CPlayerCreature* pCreature)
+int CCombatStyles::DoMoveLookup(unsigned long nInput, int nPreviousMove, int nCharge, int bRelease, int* pnAnimation, CPlayerCreature* pCreature)
 {
     unsigned int nStyle = pCreature->GetCurrentStyle();
     pCreature->GetCurrentStyleLevel();
@@ -2013,7 +2013,7 @@ void CCombatStyles::FireMonitoredButtonEvent(int nEvent)
 }
 
 // PC 0x0044B8C0
-int CCombatStyles::GetContinuingAnimation(int nAnimation, unsigned int nStyle)
+int CCombatStyles::GetContinuingAnimation(int nAnimation, unsigned long nStyle)
 {
     if (m_cStyleTree.GetStyleStorage(nStyle) == NULL)
     {

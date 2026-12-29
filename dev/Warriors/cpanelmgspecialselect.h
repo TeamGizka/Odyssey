@@ -34,7 +34,7 @@ public:
     void SetMGData(int nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bUnused1, int nUnused2, bool bFromMenu);
     void LoadWeapons();
     void UpdateDescription();
-    void EnableSelected(int nSlot, unsigned int nStrRef, CExoString sIcon, int nWeapon);
+    void EnableSelected(int nSlot, unsigned long nStrRef, CExoString sIcon, int nWeapon);
     BOOL ActiveIsSelected();
 
     void OnGo(CGuiControl* pControl, long nParam);

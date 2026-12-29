@@ -248,13 +248,13 @@ void CPanelInventory::RemoveFilter(eFilter nFilter)
 }
 
 // PC 0x00554990
-void CPanelInventory::SetTitle(unsigned int nStrRef)
+void CPanelInventory::SetTitle(unsigned long nStrRef)
 {
     m_lblTitle.m_cText.m_cParams.SetStrRef(nStrRef);
 }
 
 // PC 0x005549A0
-void CPanelInventory::SetDescription(unsigned int nStrRef)
+void CPanelInventory::SetDescription(unsigned long nStrRef)
 {
     CGuiListBox* pList = &m_lbDesc;
     pList->ClearItems();

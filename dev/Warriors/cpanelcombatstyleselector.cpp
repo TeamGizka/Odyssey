@@ -467,7 +467,7 @@ void CPanelCombatStyleSelector1::SetName(int nStyleId)
 }
 
 // PC 0x00540CB0
-int CPanelCombatStyleSelector1::DirectionOfStyle(unsigned int nStyleId)
+int CPanelCombatStyleSelector1::DirectionOfStyle(unsigned long nStyleId)
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (!m_showingCross)
@@ -500,7 +500,7 @@ int CPanelCombatStyleSelector1::DirectionOfStyle(unsigned int nStyleId)
 }
 
 // PC 0x00543030
-inline void CPanelCombatStyleSelector1::SetToStyleId(unsigned int nStyleId, BOOL bInstant)
+inline void CPanelCombatStyleSelector1::SetToStyleId(unsigned long nStyleId, BOOL bInstant)
 {
     BOOL bFlash = bInstant;
     BOOL bSameStyle = !m_bIconsChanged && m_nCurrentStyle == nStyleId;

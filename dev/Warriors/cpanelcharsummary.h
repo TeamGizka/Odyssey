@@ -33,7 +33,7 @@ public:
     void SetSpirit(int nSpirit);
     void SetName(CExoString& sName);
     void SetStartingStyle(int nStyle1, int nStyle2);
-    void SetType(unsigned int nStrRef);
+    void SetType(unsigned long nStrRef);
     void PlaceModelView();
     int GetLoadingScreenSet();
     void SetupReboot();

@@ -315,8 +315,8 @@ void CPanelAreaMap::WayPointUpdate(int bFillList)
     CGuiLabelHilight* pProto = NULL;
     Vector vMap;
     CExoArrayList<CGuiControl*> lItems;
-    unsigned int nArea = g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex();
-    unsigned int nIterator;
+    unsigned long nArea = g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex();
+    unsigned long nIterator;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetFirst(nArea, OBJECT_TYPE_WAYPOINT, nIterator);
     m_nNumPoints = 0;
     if (bFillList == TRUE)

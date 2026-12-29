@@ -1769,9 +1769,9 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
         DeleteOldestAutoSave(nNumber);
         sAutoSaveName = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_AUTO_SAVE, TRUE, 0);
         sSaveName = sAutoSaveName + " " + nNumber;
-        unsigned int nHours;
-        unsigned int nMinutes;
-        unsigned int nSeconds;
+        unsigned long nHours;
+        unsigned long nMinutes;
+        unsigned long nSeconds;
         g_pAppBase->GetCampaign()->GetFormattedPlayedTime(&nHours, &nMinutes, &nSeconds);
         g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nHours));
         g_pExoBase->GetTlkTable()->SetCustomToken(1, CExoString(nMinutes));
@@ -1915,7 +1915,7 @@ void CCampaign::Restore()
 }
 
 // PC 0x004246A0
-void CCampaign::OnDifficultyChange(unsigned int nDifficulty)
+void CCampaign::OnDifficultyChange(unsigned long nDifficulty)
 {
     if (nDifficulty < m_nMinCombatDifficulty)
     {
@@ -1942,9 +1942,9 @@ BOOL CCampaign::SaveJadeMaster()
     DeleteOldestAutoSave(nNumber);
     sSaveName = CExoString("Msav ") + nNumber;
     STR_RES strRes;
-    unsigned int nHours;
-    unsigned int nMinutes;
-    unsigned int nSeconds;
+    unsigned long nHours;
+    unsigned long nMinutes;
+    unsigned long nSeconds;
     g_pAppBase->GetCampaign()->GetFormattedPlayedTime(&nHours, &nMinutes, &nSeconds);
     g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nHours));
     g_pExoBase->GetTlkTable()->SetCustomToken(1, CExoString(nMinutes));
@@ -2221,7 +2221,7 @@ void CCampaign::Update()
 }
 
 // PC 0x0042E8A0
-void CCampaign::SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, unsigned int nStrRef)
+void CCampaign::SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, unsigned long nStrRef)
 {
     CObjectId oidArea;
     CGameObject* pObject = NULL;
@@ -2452,7 +2452,7 @@ CPlayerCreature* CCampaign::GetPlayerCreature()
 }
 
 // PC 0x00429470
-void CCampaign::CreateStaticCResObjects(unsigned int nObjectType)
+void CCampaign::CreateStaticCResObjects(unsigned long nObjectType)
 {
     unsigned int nIndex;
     for (nIndex = 0; nIndex < GetListSize(m_oidActiveArea.GetIndex(), nObjectType, TRUE); nIndex++)
@@ -2491,7 +2491,7 @@ void CCampaign::DestroyStaticCResObjects(unsigned long nObjectType)
 }
 
 // PC 0x004295C0
-CCreature* CCampaign::GetTotalCreature(unsigned int nIndex)
+CCreature* CCampaign::GetTotalCreature(unsigned long nIndex)
 {
     if (m_oidActiveArea.GetId() == CObjectId::INVALID_ID)
     {
@@ -2510,7 +2510,7 @@ CCrowdObject* CCampaign::GetCrowd(unsigned long nIndex)
 }
 
 // PC 0x00429630
-CArea* CCampaign::GetArea(unsigned int nIndex)
+CArea* CCampaign::GetArea(unsigned long nIndex)
 {
     if (m_oidActiveArea.GetId() == CObjectId::INVALID_ID)
     {
@@ -3834,7 +3834,7 @@ void CCampaign::ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1
 }
 
 // PC 0x00429DE0
-void CCampaign::ActivateMiniGame(unsigned int nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bReserved, int nReserved, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3)
+void CCampaign::ActivateMiniGame(unsigned long nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bReserved, int nReserved, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3)
 {
     if (g_pAppBase->IsPlayerInCombatState())
     {
@@ -5077,7 +5077,7 @@ unsigned __int64 CCampaign::GetPlayedTime()
 }
 
 // PC 0x00424AB0
-void CCampaign::GetFormattedPlayedTime(unsigned int* pHours, unsigned int* pMinutes, unsigned int* pSeconds)
+void CCampaign::GetFormattedPlayedTime(unsigned long* pHours, unsigned long* pMinutes, unsigned long* pSeconds)
 {
     unsigned int nSeconds = (unsigned int)(GetPlayedTime() / 1000000);
     unsigned int nHours = nSeconds / CWorldTimer::SECONDS_IN_HOUR;
@@ -5878,7 +5878,7 @@ void CCampaign::CutsceneEnableAllTriggers(BOOL bEnable)
         return;
     }
 
-    unsigned int nIterator = 0;
+    unsigned long nIterator = 0;
     CGameObject* pTrigger = GetFirst(m_oidActiveArea.GetIndex(), OBJECT_TYPE_TRIGGER, nIterator);
     if (pTrigger && pTrigger->IsActive())
     {

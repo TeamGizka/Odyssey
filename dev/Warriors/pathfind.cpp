@@ -2793,7 +2793,7 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
             AddObjectToCosts(nCell, PATH_COST_CREATURE, PATH_COST_PLAYER_NEIGHBOUR);
         }
     }
-    unsigned int nIterator = 0;
+    unsigned long nIterator = 0;
     CObjectStorageLists* pCreatures = &g_pAppBase->GetCampaign()->m_lCreatures;
     CGameObject* pObject = pCreatures->GetFirst(nIterator);
     if (pObject)
@@ -2838,7 +2838,7 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
         unsigned long nColumns = m_pGrid->m_nColumns;
         unsigned long nCell;
         int nArea;
-        unsigned int nTrigger;
+        unsigned long nTrigger;
 
         for (nArea = 0; nArea < pCreature->GetTriggerList()->m_lTriggers.num; nArea++)
         {

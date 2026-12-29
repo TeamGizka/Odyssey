@@ -56,7 +56,7 @@ void CFloatyStorageElement::Add(CObjectId oidObject, CFloatyObject* pObject)
 }
 
 // PC 0x0051B1B0
-int CFloatyStorageElement::Remove(unsigned int nID)
+int CFloatyStorageElement::Remove(unsigned long nID)
 {
     BOOL bRemoved = FALSE;
     int nCount = m_lObjects.num;

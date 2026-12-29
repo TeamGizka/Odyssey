@@ -26,7 +26,7 @@ public:
     static void PerformVisible(CFloatyObject* pObject);
     static void PerformInvisible(CFloatyObject* pObject);
 
-    int Remove(unsigned int nID);
+    int Remove(unsigned long nID);
     void CycleFunction(void (*pfnFunction)(CFloatyObject*));
     void SetVisible(BOOL bVisible);
     void CleanseList();

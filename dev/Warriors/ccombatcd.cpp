@@ -265,7 +265,7 @@ CCombatCD::CCombatCD(CCombat* pCombat)
 }
 
 // PC 0x00445A10
-void CCombatCD::CollisionCheckAllInRange(CObjectId oidAttacker, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel)
+void CCombatCD::CollisionCheckAllInRange(CObjectId oidAttacker, int nAnimation, int nMove, unsigned long nStyle, unsigned char nStyleLevel)
 {
     if (g_pAppBase->GetCombat()->GetMoveActiveParts(nAnimation, nStyle) == 0)
     {
@@ -337,7 +337,7 @@ void CCombatCD::CollisionCheckAllInRange(CObjectId oidAttacker, int nAnimation, 
 }
 
 // PC 0x00444EF0
-void CCombatCD::AddPlayerCreatureToList(CObjectId oidAttacker, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel)
+void CCombatCD::AddPlayerCreatureToList(CObjectId oidAttacker, int nAnimation, int nMove, unsigned long nStyle, unsigned char nStyleLevel)
 {
     if (!g_pAppBase->GetCampaign()->GetGameObject(oidAttacker)->AsCPlayerCreature())
     {
@@ -361,7 +361,7 @@ void CCombatCD::AddPlayerCreatureToList(CObjectId oidAttacker, int nAnimation, i
 }
 
 // PC 0x00444FF0
-void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned int nTargets, CObjectId* pTargets, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel)
+void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned long nTargets, CObjectId* pTargets, int nAnimation, int nMove, unsigned long nStyle, unsigned char nStyleLevel)
 {
     CObjectId oidTarget;
     if (g_pAppBase->GetCampaign()->GetGameObject(oidAttacker)->AsCPlayerCreature())
@@ -1113,7 +1113,7 @@ void CCombatCD::OutOfCombatCollisionCheck(CObjectId oidObject)
 }
 
 // PC 0x00445490
-void CCombatCD::PlayBlockOrHitSound(CCreature* pTarget, CCreature* pAttacker, int nAnimation, unsigned int nStyle, int bUnblockable)
+void CCombatCD::PlayBlockOrHitSound(CCreature* pTarget, CCreature* pAttacker, int nAnimation, unsigned long nStyle, int bUnblockable)
 {
     CExoString sSound;
     int nHitSoundType = 0;
@@ -1178,7 +1178,7 @@ void CCombatCD::PlayBlockOrHitSound(CCreature* pTarget, CCreature* pAttacker, in
 }
 
 // PC 0x00445780
-void CCombatCD::PlayPlaceableHitSound(CCreature* pAttacker, CArtPlaceable* pPlaceable, int nAnimation, unsigned int nStyle)
+void CCombatCD::PlayPlaceableHitSound(CCreature* pAttacker, CArtPlaceable* pPlaceable, int nAnimation, unsigned long nStyle)
 {
     CExoString sSound;
     CExoString sWeaponSound;

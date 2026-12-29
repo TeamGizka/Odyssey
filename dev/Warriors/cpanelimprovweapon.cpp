@@ -34,7 +34,7 @@ CPanelImprovWeapon::~CPanelImprovWeapon()
 }
 
 // PC 0x005546E0
-void CPanelImprovWeapon::InitWeapon(CResRef cIcon, unsigned int nWeapon, int nDuration)
+void CPanelImprovWeapon::InitWeapon(CResRef cIcon, unsigned long nWeapon, int nDuration)
 {
     m_lblIcon.m_cBorder.m_cParams.SetFillImage(cIcon, FALSE);
     m_pbRemain.SetMaxValue(nDuration);

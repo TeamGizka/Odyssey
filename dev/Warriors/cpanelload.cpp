@@ -394,7 +394,7 @@ void CPanelLoad::OnErrorMessageConfirmation(CGuiControl* pControl, long nParam)
 }
 
 // PC 0x00556D50
-void CPanelLoad::DisplayErrorMessage(unsigned int nError, const CExoString& sSaveName)
+void CPanelLoad::DisplayErrorMessage(unsigned long nError, const CExoString& sSaveName)
 {
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION) != NULL)
     {
@@ -1273,9 +1273,9 @@ void CPanelSave::CreateNewSaveName()
     }
     nHighest++;
     m_sNewSaveName = m_sNewSaveName + " " + nHighest;
-    unsigned int nHours;
-    unsigned int nMinutes;
-    unsigned int nSeconds;
+    unsigned long nHours;
+    unsigned long nMinutes;
+    unsigned long nSeconds;
     g_pAppBase->GetCampaign()->GetFormattedPlayedTime(&nHours, &nMinutes, &nSeconds);
     g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nHours));
     g_pExoBase->GetTlkTable()->SetCustomToken(1, CExoString(nMinutes));
@@ -1304,7 +1304,7 @@ int ltiTimeCompare(const void* pFirst, const void* pSecond)
 int CPanelSave::ValidateFile(const CExoString& sFileName, BOOL bWriteImage)
 {
     unsigned char* pData = NULL;
-    unsigned int nSize;
+    unsigned long nSize;
     int nError = g_pAppBase->ReadCRCFile(sFileName, &pData, nSize, 0);
     if (nError != SAVE_ERROR_NONE)
     {

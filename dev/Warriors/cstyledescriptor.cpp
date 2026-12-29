@@ -33,7 +33,7 @@ BOOL CStyleLevelInfo::IsChoiceMade(unsigned int nLevel, int nChoice)
 }
 
 // PC 0x0046B510
-void CStyleDescriptorSimple::Init(unsigned int nStyle, unsigned char nLevel, unsigned char nType)
+void CStyleDescriptorSimple::Init(unsigned long nStyle, unsigned char nLevel, unsigned char nType)
 {
     m_nStyle = nStyle;
     m_nType = nType;
@@ -291,7 +291,7 @@ void CStyleDescriptor::Release()
 }
 
 // PC 0x0046DAA0
-BOOL CStyleDescriptor::Init(unsigned int nStyle, unsigned char nLevel, unsigned char nType, int nAppearance)
+BOOL CStyleDescriptor::Init(unsigned long nStyle, unsigned char nLevel, unsigned char nType, int nAppearance)
 {
     CStyleDescriptorSimple::Init(nStyle, nLevel, nType);
     C2DA* pResistances = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLERESISTANCES);
@@ -1152,7 +1152,7 @@ void CStyleDescriptor::ModStat(int nStat, float fAmount, BOOL bBase)
 }
 
 // PC 0x0046D320
-int CStyleDescriptor::GetResistances(unsigned int nEffectType, CObjectId oidCreator)
+int CStyleDescriptor::GetResistances(unsigned long nEffectType, CObjectId oidCreator)
 {
     if (nEffectType == -1)
     {

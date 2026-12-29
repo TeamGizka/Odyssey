@@ -230,7 +230,7 @@ int CCollisionMesh::LoadMeshBinary(CResWOK* pMesh)
 }
 
 // PC 0x004300F0
-int CCollisionMesh::LoadMeshText(unsigned char* pData, unsigned int nDataSize)
+int CCollisionMesh::LoadMeshText(unsigned char* pData, unsigned long nDataSize)
 {
     m_bBinary = FALSE;
     return 1;

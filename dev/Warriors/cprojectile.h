@@ -56,7 +56,7 @@ public:
     virtual BOOL Update(float fFrameTime);
     virtual const Vector& GetImpactPoint() { return m_vImpactPoint; }
     virtual const CObjectId& GetImpactTarget() { return m_oidImpactTarget; }
-    virtual CObjectId CheckCollisions(unsigned int& nParts);
+    virtual CObjectId CheckCollisions(unsigned long& nParts);
     float GetDistance() { return m_fDistance; }
 
     CCdTree* m_pCollisionTree;              // +40
