@@ -43,13 +43,13 @@ CExcelReader::~CExcelReader()
         delete[] m_lSheetNames[i];
 }
 
-void CExcelReader::FreeSheet()
-{
-    m_lRows.m_nCount = 0;
-    m_lFormats.m_nCount = 0;
-    m_cMemory.Clear();
-}
-
+//
+//
+//
+//
+//
+//
+//
 // PC 0x006633B0
 void CExcelReader::Initialize()
 {
@@ -120,6 +120,13 @@ void CExcelReader::ParseFile(char* szSheetName, C2DA* p2DA)
     }
 }
 
+void CExcelReader::FreeSheet()
+{
+    m_lRows.m_nCount = 0;
+    m_lFormats.m_nCount = 0;
+    m_cMemory.Clear();
+}
+
 // PC 0x006634A0
 void CExcelReader::FreeSST()
 {
@@ -136,7 +143,6 @@ void CExcelReader::FreeSST()
         m_pSSTText = NULL;
     }
 }
-
 // PC 0x00664B70
 void CExcelReader::ParseTable(COleRecord* pRecord, char* szSheetName, C2DA* p2DA)
 {
@@ -212,7 +218,6 @@ int CExcelReader::GetShort(int nOffset, const unsigned char* pBuffer) const
         pBuffer = m_aRecord;
     return (pBuffer[nOffset + 1] << 8) | pBuffer[nOffset];
 }
-
 // PC 0x00663510
 BOOL CExcelReader::GetRecord(COleRecord* pRecord, int& nType, int& nSize)
 {
@@ -243,11 +248,6 @@ BOOL CExcelReader::EndOfFile(COleRecord* pRecord)
     return m_cOleReader.EndOfSubFile(pRecord);
 }
 
-//
-//
-//
-//
-//
 
 // PC 0x00664840
 void CExcelReader::ParseGlobalRecord(int nType, int nSize)

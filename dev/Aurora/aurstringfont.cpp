@@ -32,6 +32,30 @@ void AurFinishPostStringAsynchReads()
     CAurFont::ForceAsynchReadsToFinish();
 }
 
+// PC 0x005D99C0
+void CAurFont::ForceAsynchReadsToFinish()
+{
+    CreateCriticalSection(&g_csForceLoad);
+    LockCriticalSection(&g_csForceLoad);
+
+    for (int i = 0; i < m_cCacheFontManager.m_nNumFonts; i++)
+    {
+        m_cCacheFontManager.CreateInstance(i);
+        if (m_cCacheFontManager.GetFontCache(i))
+        {
+            m_cCacheFontManager.GetMetaFont(i);
+            m_cCacheFontManager.GetFontCache(i);
+            while (CFontCache::m_iOutstandingResourceRequests > 0)
+            {
+                CResourceLoader::ProcessRequests();
+                SleepEx(1, TRUE);
+            }
+        }
+    }
+
+    UnlockCriticalSection(&g_csForceLoad);
+}
+
 // PC 0x005DA020
 void AurDeleteAllFonts()
 {
@@ -108,30 +132,6 @@ CAurFont::~CAurFont()
         delete m_pStringInfo;
     }
     m_pStringInfo = NULL;
-}
-
-// PC 0x005D99C0
-void CAurFont::ForceAsynchReadsToFinish()
-{
-    CreateCriticalSection(&g_csForceLoad);
-    LockCriticalSection(&g_csForceLoad);
-
-    for (int i = 0; i < m_cCacheFontManager.m_nNumFonts; i++)
-    {
-        m_cCacheFontManager.CreateInstance(i);
-        if (m_cCacheFontManager.GetFontCache(i))
-        {
-            m_cCacheFontManager.GetMetaFont(i);
-            m_cCacheFontManager.GetFontCache(i);
-            while (CFontCache::m_iOutstandingResourceRequests > 0)
-            {
-                CResourceLoader::ProcessRequests();
-                SleepEx(1, TRUE);
-            }
-        }
-    }
-
-    UnlockCriticalSection(&g_csForceLoad);
 }
 
 // PC 0x005D9A60
