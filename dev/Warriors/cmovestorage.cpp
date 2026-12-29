@@ -6,22 +6,204 @@
 
 #include "cmovestorage.h"
 #include "../Math3D/math3d.h"
+#include "cappbase.h"
+#include "ccombat.h"
+#include "exotlktable.h"
 
-#define MOVESTORAGE_DEFAULT_RESERVED8       200
+
+// The text that joins the part before (token 0) and the part behind (token 1)
+#define STRREF_COMBO_THEN                   4190
 
 // PC 0x0045EAF0
 CMoveStorage::CMoveStorage()
 {
     m_nReserved4 = 0;
-    m_nReserved8 = MOVESTORAGE_DEFAULT_RESERVED8;
-    m_nReserved16 = 0;
-    m_nReserved20 = 0;
+    m_nPreviousMove = MOVE_ANY;
+    m_nInput = 0;
+    m_nAnimation = 0;
     m_nReserved0 = 0;
-    m_nReserved12 = 0;
-    m_nReserved28 = 0;
-    m_nReserved24 = 0;
+    m_nMoveFlag = 0;
+    m_nChiCost = 0;
+    m_nHealthCost = 0;
     m_nReserved32 = 0;
-    m_nReserved36 = 0;
-    m_nReserved44 = 0;
+    m_nDrunkCost = 0;
+    m_nUnlockLevel = 0;
     m_nReserved40 = -1;
+}
+
+int CMoveStorage::CalculateDescCombo()
+{
+    CExoString sResult("");
+    CExoString sPart("");
+    STR_RES strRes;
+    BOOL bFound = FALSE;
+
+    unsigned int nPart = m_nInput & 0xF;
+    if (nPart)
+    {
+        sPart = "P";
+        while (nPart >>= 1)
+        {
+            sPart = sPart + "-";
+        }
+        sResult = sPart;
+        bFound = TRUE;
+    }
+
+    nPart = (m_nInput >> 4) & 0xF;
+    if (nPart)
+    {
+        sPart = "B";
+        while (nPart >>= 1)
+        {
+            sPart = sPart + "-";
+        }
+        if (bFound)
+        {
+            g_pExoBase->GetTlkTable()->SetCustomToken(0, sResult);
+            g_pExoBase->GetTlkTable()->SetCustomToken(1, sPart);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, 0, TRUE, TRUE);
+            sResult = strRes.m_sString;
+        }
+        else
+        {
+            bFound = TRUE;
+            sResult = sPart;
+        }
+    }
+
+    nPart = (m_nInput >> 8) & 0xF;
+    if (nPart)
+    {
+        sPart = "K";
+        while (nPart >>= 1)
+        {
+            sPart = sPart + "-";
+        }
+        if (bFound)
+        {
+            g_pExoBase->GetTlkTable()->SetCustomToken(0, sResult);
+            g_pExoBase->GetTlkTable()->SetCustomToken(1, sPart);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, 0, TRUE, TRUE);
+            sResult = strRes.m_sString;
+        }
+        else
+        {
+            bFound = TRUE;
+            sResult = sPart;
+        }
+    }
+
+    nPart = (m_nInput >> 12) & 0xF;
+    if (nPart)
+    {
+        sPart = "S";
+        while (nPart >>= 1)
+        {
+            sPart = sPart + "-";
+        }
+        if (bFound)
+        {
+            g_pExoBase->GetTlkTable()->SetCustomToken(0, sResult);
+            g_pExoBase->GetTlkTable()->SetCustomToken(1, sPart);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, 0, TRUE, TRUE);
+            sResult = strRes.m_sString;
+        }
+        else
+        {
+            bFound = TRUE;
+            sResult = sPart;
+        }
+    }
+
+    nPart = (m_nInput >> 16) & 0xF;
+    if (nPart)
+    {
+        sPart = "L";
+        while (nPart >>= 1)
+        {
+            sPart = sPart + "-";
+        }
+        if (bFound)
+        {
+            g_pExoBase->GetTlkTable()->SetCustomToken(0, sResult);
+            g_pExoBase->GetTlkTable()->SetCustomToken(1, sPart);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, 0, TRUE, TRUE);
+            sResult = strRes.m_sString;
+        }
+        else
+        {
+            bFound = TRUE;
+            sResult = sPart;
+        }
+    }
+
+    nPart = (m_nInput >> 20) & 0xF;
+    if (nPart)
+    {
+        sPart = "R";
+        while (nPart >>= 1)
+        {
+            sPart = sPart + "-";
+        }
+        if (bFound)
+        {
+            g_pExoBase->GetTlkTable()->SetCustomToken(0, sResult);
+            g_pExoBase->GetTlkTable()->SetCustomToken(1, sPart);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, 0, TRUE, TRUE);
+            sResult = strRes.m_sString;
+        }
+        else
+        {
+            bFound = TRUE;
+            sResult = sPart;
+        }
+    }
+
+    nPart = (m_nInput >> 24) & 0xF;
+    if (nPart)
+    {
+        sPart = "U";
+        while (nPart >>= 1)
+        {
+            sPart = sPart + "-";
+        }
+        if (bFound)
+        {
+            g_pExoBase->GetTlkTable()->SetCustomToken(0, sResult);
+            g_pExoBase->GetTlkTable()->SetCustomToken(1, sPart);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, 0, TRUE, TRUE);
+            sResult = strRes.m_sString;
+        }
+        else
+        {
+            bFound = TRUE;
+            sResult = sPart;
+        }
+    }
+
+    nPart = (m_nInput >> 28) & 0xF;
+    if (nPart)
+    {
+        sPart = "D";
+        while (nPart >>= 1)
+        {
+            sPart = sPart + "-";
+        }
+        if (bFound)
+        {
+            g_pExoBase->GetTlkTable()->SetCustomToken(0, sResult);
+            g_pExoBase->GetTlkTable()->SetCustomToken(1, sPart);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, 0, TRUE, TRUE);
+            sResult = strRes.m_sString;
+        }
+        else
+        {
+            bFound = TRUE;
+            sResult = sPart;
+        }
+    }
+
+    g_pAppBase->GetCombat()->m_sReserved24 = sResult;
+    return TRUE;
 }

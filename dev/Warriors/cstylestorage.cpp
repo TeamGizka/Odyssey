@@ -11,15 +11,15 @@
 #include "crules.h"
 #include "../AuroraInterface/aurorainterface.h"
 #include "../Math3D/math3d.h"
+#include "cappbase.h"
+#include "ccombat.h"
+#include "exotlktable.h"
 
-//
-//
-//
-//
-//
-//
-//
-//
+#define MOVE_NONE                       -1
+
+// The text that joins the moves before (token 0) and the move itself (token 1)
+#define STRREF_COMBO_AFTER              4191
+
 //
 //
 //
@@ -460,4 +460,52 @@ BOOL CStyleStorage::GetMoveExists(int nMove)
         return TRUE;
     }
     return FALSE;
+}
+
+BOOL CStyleStorage::CalculateExistentComboDescriptionWithPrerequisites(int nIndex)
+{
+    STR_RES strRes;
+    CMoveStorage* pMove = GetMoveByExistentIndex(nIndex);
+    if (pMove != NULL)
+    {
+        int nPreviousMove = pMove->GetPreviousMove();
+        if (nPreviousMove == MOVE_NONE || nPreviousMove == MOVE_ANY)
+        {
+            pMove->CalculateDescCombo();
+        }
+        else
+        {
+            CalculateComboDescriptionWithPrerequisites(nPreviousMove);
+            g_pExoBase->GetTlkTable()->SetCustomToken(0, g_pAppBase->GetCombat()->m_sReserved24);
+            pMove->CalculateDescCombo();
+            g_pExoBase->GetTlkTable()->SetCustomToken(1, g_pAppBase->GetCombat()->m_sReserved24);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_AFTER, strRes, 0, TRUE, TRUE);
+            g_pAppBase->GetCombat()->m_sReserved24 = strRes.m_sString;
+        }
+    }
+    return TRUE;
+}
+
+BOOL CStyleStorage::CalculateComboDescriptionWithPrerequisites(int nMove)
+{
+    STR_RES strRes;
+    CMoveStorage* pMove = GetMove(nMove);
+    if (pMove != NULL)
+    {
+        int nPreviousMove = pMove->GetPreviousMove();
+        if (nPreviousMove == MOVE_NONE || nPreviousMove == MOVE_ANY)
+        {
+            pMove->CalculateDescCombo();
+        }
+        else
+        {
+            CalculateComboDescriptionWithPrerequisites(nPreviousMove);
+            g_pExoBase->GetTlkTable()->SetCustomToken(0, g_pAppBase->GetCombat()->m_sReserved24);
+            pMove->CalculateDescCombo();
+            g_pExoBase->GetTlkTable()->SetCustomToken(1, g_pAppBase->GetCombat()->m_sReserved24);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_AFTER, strRes, 0, TRUE, TRUE);
+            g_pAppBase->GetCombat()->m_sReserved24 = strRes.m_sString;
+        }
+    }
+    return TRUE;
 }
