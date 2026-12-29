@@ -28,6 +28,7 @@ jade_library(warriors "../commoninclude" "/G7"
   ccombatinput.cpp
   ccombatlog.cpp
   ccombatstyles.cpp
+  ccontentdownload.cpp
   cconversation.cpp
   ccreatureappearance.cpp
   ccutscenemoves.cpp
@@ -227,6 +228,7 @@ jade_library(warriors "../commoninclude" "/G7"
   cpaneltextandimages.cpp
   cpaneltitle.cpp
   cpaneltutorial.cpp
+  cspirit.cpp
   cstatuslist.cpp
   cworldmap.cpp
   mgdeath.cpp

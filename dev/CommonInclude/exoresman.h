@@ -707,38 +707,38 @@ class CResWave : public CRes
 {
 public:
     CResWave();
+    CResWave(unsigned long nResId);
     virtual ~CResWave();
+    virtual BOOL OnResourceFreed();
+    virtual BOOL OnResourceServiced();
+
+    static unsigned int GetWaveDataCount();
+    BOOL CopyWaveData(unsigned char* pWaveData);
+    unsigned char* GetWaveDataPtr();
+    unsigned char* GetWaveFormatPtr();
     unsigned int GetWaveSize();
     BOOL IsLoaded();
     BOOL IsCompressed();
-    BOOL IsModifiedWav();
 
-    virtual BOOL OnResourceFreed();
-    virtual BOOL OnResourceServiced();
-    BOOL CopyWaveData(unsigned char*);
-
-#ifdef _XBOX
-
-    void* GetData();
-#else
-
-    virtual void* GetData();
-#endif
-
-#ifdef _XBOX
+    static unsigned int m_snWaveDataCount;
+    static float m_sfFudgeFactor;
 
     BOOL m_bCompressed;
     BOOL m_bLoaded;
-    BOOL m_bModifiedWav;
     unsigned int m_nWaveSize;
-#else
-    BOOL m_bCompressed;
-    BOOL m_bModifiedWav;
-    BOOL m_bLoaded;
-    unsigned int m_nWaveSize;
-    int m_nUnknown38;
-#endif
+    unsigned int m_nCompressedSize;
+    unsigned char* m_pWaveData;
+    unsigned char* m_pWaveFormat;
 };
+
+
+
+
+
+
+
+
+
 
 class CResMDL : public CRes
 {

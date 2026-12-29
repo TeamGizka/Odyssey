@@ -20,6 +20,8 @@ jade_library(exobase "..\\commoninclude" "/G7"
   lip.cpp
   exosynch.cpp
   restga.cpp
+  reswave.cpp
+  talktablecacheresource.cpp
   exoresfile.cpp
   CExcelReader.cpp
   reslyt.cpp
