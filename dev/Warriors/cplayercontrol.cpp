@@ -26,7 +26,6 @@
 
 // In combat the player runs this much faster than the style walks
 #define COMBAT_RUN_SPEED_FACTOR         1.333f
-
 #define PLAYER_TURN_SPEED               540.0f
 
 const int CPlayerControl::WARDRIVE_FORWARD = 0x0001;
@@ -39,6 +38,7 @@ const int CPlayerControl::WARDRIVE_DOWN = 0x2000;
 
 // Within this angle, in degrees, a run is one towards the combat target
 const float COMBAT_FORWARD_ANGLE = 60.0f;
+extern const float COMBAT_FACING_ANGLE = 15.0f;    // nothing in the program reads it any more
 
 static int playerIsEvading = FALSE;
 #define INPUT_CLASS_EXPLORE             5

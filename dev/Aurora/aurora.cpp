@@ -25,6 +25,7 @@ Model* FindModel(char* sName);
 
 
 char versionstring[32];
+const float sleepseconds = 0.0f;
 float memoryfree = 0.0f;
 CAurTexture* g_pDebugSquareTexture = NULL;
 extern const int debugsquareblend = 0;
@@ -62,6 +63,10 @@ void sleep(long nMilliseconds)
 // PC 0x005D4A60
 void AurMakeCurrent()
 {
+    if (sleepseconds != 0.0f)
+    {
+        sleep((long)(sleepseconds * 1000.0f));
+    }
     MEMORYSTATUS cStatus;
     GlobalMemoryStatus(&cStatus);
     memoryfree = cStatus.dwAvailPhys / 1024.0f;
