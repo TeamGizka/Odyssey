@@ -33,6 +33,9 @@ bool g_bTrimeshPerformancePostProcess = true;
 // The vertex cache simulated when the faces of a mesh are ordered.
 #define MDL_VERTEX_CACHE_SIZE 15
 
+// A strip replaces the list of a mesh when it has fewer indices than this part of them.
+const float MDL_STRIP_INDEX_RATIO = 0.95f;
+
 // The radius of a model with an emitter does not fall below this.
 #define MDL_EMITTER_MINIMUM_RADIUS 40.0f
 
@@ -1439,7 +1442,7 @@ void MdlNodeTriMesh::BuildIndexArrays()
         if (calculateVertexCacheMisses(pStripIndices, nStripIndices, Aurora::PRIMITIVE_TRIANGLE_STRIP,
                                        MDL_VERTEX_CACHE_SIZE, CACHE_FIFO) <= nListMisses + 3)
         {
-            unsigned int nLimit = (int)(nIndices * 0.95f);
+            unsigned int nLimit = (int)(nIndices * MDL_STRIP_INDEX_RATIO);
             if (nStripIndices < nLimit)
             {
                 nPrimitiveType = Aurora::PRIMITIVE_TRIANGLE_STRIP;

@@ -29,7 +29,19 @@ float* pdanglybonecolliderscmpDistances = 0;
 bool g_bPlayAnimationNullCalled = false;
 
 const int enablegobanimations = 1;
+const float CLOTH_MINIMUM_SCALE = 0.5f;
 extern const int clothdynamicbbox = 1;
+const float CLOTH_WIND_SCALE = 3.5f;
+const float CLOTH_MAXIMUM_TIME_STEP = 0.04f;
+const float DANGLY_BONE_DRAG = 10.0f;
+const float DANGLY_BONE_MAXIMUM_DRAG = 50.0f;
+const float DANGLY_BONE_COLLISION_PUSH = 0.5f;
+const float DANGLY_BONE_SLIDE_PUSH = 0.2f;
+const float DANGLY_BONE_INTERPOLATE_TIME = 0.3f;
+const float DANGLY_BONE_MAXIMUM_SPEED = 100.0f;
+const float DANGLY_BONE_MAXIMUM_ACCELERATION = 100.0f;
+const float DANGLY_BONE_INERTIA = 0.2f;
+const float DANGLY_BONE_SLIDE_FRICTION = 0.9f;
 float position_scale_factor = 1.0f;
 float animatehierarchylodfar = 24.0f;
 float danglybonelodfar = 24.0f;
@@ -2002,7 +2014,7 @@ void PartWeaponTrail::Animate(float fTimeStep)
     }
     m_nSegments -= nRemoved;
 
-    if (m_fScale >= 0.5f)
+    if (m_fScale >= CLOTH_MINIMUM_SCALE)
     {
         Vector vPosition;
         Quaternion qOrientation;
@@ -2139,7 +2151,7 @@ void PartCloth::AccumulateForces()
     Vector vPosition;
     Quaternion qOrientation;
     GetWorld(vPosition, qOrientation);
-    Vector vWind = pScene->m_pWindManager->GetGlobalWindNoPoint(vPosition, fTimeStep, false) / fTimeStep * 3.5f;
+    Vector vWind = pScene->m_pWindManager->GetGlobalWindNoPoint(vPosition, fTimeStep, false) / fTimeStep * CLOTH_WIND_SCALE;
     float fWind = magnitude(vWind);
     if (fWind != 0.0f)
     {
@@ -2229,7 +2241,7 @@ void PartCloth::SatisfyConstraints()
     {
         fIterations = 4.0f;
     }
-    if (DeltaT > 0.04f)
+    if (DeltaT > CLOTH_MAXIMUM_TIME_STEP)
     {
         fIterations = 1.0f;
     }
@@ -2463,20 +2475,20 @@ void PartDanglyBone::Integrate(const Vector& vPosition, const Quaternion& qOrien
         Vector vPreviousVelocity = (m_vLastPosition - m_vPreviousPosition) / m_fTimeStep;
         Vector vCurrentVelocity = (vBonePosition - m_vLastPosition) / fTimeStep;
         Vector vAcceleration = (vCurrentVelocity - vPreviousVelocity) / ((fTimeStep + m_fTimeStep) * 0.5f);
-        if (magnitude(vAcceleration) <= 100.0f)
+        if (magnitude(vAcceleration) <= DANGLY_BONE_MAXIMUM_ACCELERATION)
         {
-            const Vector& vInertia = vAcceleration * (pNode->m_fMass * -0.2f);
+            const Vector& vInertia = vAcceleration * (pNode->m_fMass * -DANGLY_BONE_INERTIA);
             vForce += vInertia;
         }
     }
     if (fTimeStep != 0.0f)
     {
         Vector vLastVelocity = (vBonePosition - m_vLastPosition) / fTimeStep;
-        Vector vDrag = -vLastVelocity * 10.0f;
+        Vector vDrag = -vLastVelocity * DANGLY_BONE_DRAG;
 
-        if (magnitude(vDrag) > 50.0f)
+        if (magnitude(vDrag) > DANGLY_BONE_MAXIMUM_DRAG)
         {
-            vDrag = normalize(vDrag) * 50.0f;
+            vDrag = normalize(vDrag) * DANGLY_BONE_MAXIMUM_DRAG;
         }
         vForce += vDrag;
     }
@@ -2629,7 +2641,7 @@ void PartDanglyBone::SetupAnimationState(DanglyBoneAnimationState nState, const 
     const float fInitialSpeed = 0.0f;
     const float fInitialTimeStep = 0.05f;
     const float fInterpolateStart = 0.0f;
-    const float fInterpolateTime = 0.3f;
+    const float fInterpolateTime = DANGLY_BONE_INTERPOLATE_TIME;
     MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
     Vector vBonePosition = vPosition + qOrientation * pNode->m_vPosition;
     switch (nState)
@@ -2763,9 +2775,9 @@ void PartDanglyBone::AnimateDanglyBonePhysical(const Vector& vPosition, const Qu
         int bSatisfied = SatisfyConstraints(vPosition, qOrientation, vDirection, vNewDirection, vAxis, fSpeed, &bCollided, fTimeStep);
         if (!bSatisfied)
         {
-            if (fabsf(fSpeed) > 100.0f)
+            if (fabsf(fSpeed) > DANGLY_BONE_MAXIMUM_SPEED)
             {
-                fSpeed = (fSpeed > 0.0f ? 1 : -1) * 100.0f;
+                fSpeed = (fSpeed > 0.0f ? 1 : -1) * DANGLY_BONE_MAXIMUM_SPEED;
             }
             m_qOrientation = RotationArc(xaxis, -qOrientation * vNewDirection);
             m_qOrientation = m_qOrientation * Quaternion(xaxis, RollWithRespectTo(m_qOrientation, pNode->m_qOrientation, xaxis) * -0.017453292f);
@@ -2926,7 +2938,7 @@ void PartDanglyBone::RotateInPlaneOfCollision(Vector& vDirection, Vector& vVeloc
     if (!(magnitude(vTangent) <= 0.000001f))
     {
         float fSpeed = magnitude(vTangent);
-        Vector vNewTangent = vTangent + magnitude(vTangent) * vNormal * 0.2f;
+        Vector vNewTangent = vTangent + magnitude(vTangent) * vNormal * DANGLY_BONE_SLIDE_PUSH;
         vNewTangent *= fSpeed / magnitude(vNewTangent);
         vAxis = cross(vDirection, vNewTangent) / fLength;
         fNewAngle = magnitude(vAxis);
@@ -2943,12 +2955,12 @@ void PartDanglyBone::RotateInPlaneOfCollision(Vector& vDirection, Vector& vVeloc
     }
     else
     {
-        fNewAngle *= 0.9f;
+        fNewAngle *= DANGLY_BONE_SLIDE_FRICTION;
         Vector vNewDirection = RobustRotation(vDirection, vAxis, fNewAngle * fTimeStep);
         if (CollisionOccurs(vNewDirection, vPosition, 0.0f))
         {
             float fSpeed = magnitude(vTangent);
-            Vector vNewTangent = vTangent + magnitude(vTangent) * vNormal * 0.5f;
+            Vector vNewTangent = vTangent + magnitude(vTangent) * vNormal * DANGLY_BONE_COLLISION_PUSH;
             vNewTangent *= fSpeed / magnitude(vNewTangent);
             vVelocity = cross(vDirection, vNewTangent) / fLength;
             fAngle = magnitude(vVelocity);

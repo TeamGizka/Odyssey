@@ -12,7 +12,8 @@
 #include "partcollision.h"
 #define AURMODELPARSE_DEBUG 0
 
-#define CULL_KEY_TOLERANCE 0.0001f
+const float CULL_KEY_TOLERANCE = 0.0001f;
+const float CULL_VECTOR_KEY_TOLERANCE = 0.0001f;
 
 MdlNode* ParseNode(char* sField, MaxTree* pTree);
 ModelParsingFlags g_ModelParsingFlags;
@@ -532,8 +533,8 @@ void CullUnnecessaryVectorKeys(List<AurGenericKey>& keys)
                         keys[i].m_afValues[2]);
         Vector vNext(keys[i + 1].m_afValues[0], keys[i + 1].m_afValues[1],
                      keys[i + 1].m_afValues[2]);
-        if (magnitude(vCurrent - vPrevious) < CULL_KEY_TOLERANCE &&
-            magnitude(vNext - vCurrent) < CULL_KEY_TOLERANCE)
+        if (magnitude(vCurrent - vPrevious) < CULL_VECTOR_KEY_TOLERANCE &&
+            magnitude(vNext - vCurrent) < CULL_VECTOR_KEY_TOLERANCE)
             keys.DelIndex(i);
     }
 }

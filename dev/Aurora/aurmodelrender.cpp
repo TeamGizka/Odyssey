@@ -128,6 +128,10 @@ static float testpath[12] = { 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, 2.0f, 0.
 Vector g_vOne(1.0f, 1.0f, 1.0f);
 static const Vector projectioncolor(1.0f, 1.0f, 1.0f);
 static const float projectionalpha = 0.2f;
+// The ghosts of a motion trail: their distance, and the alpha of the last and the first
+const float MOTION_TRAIL_FRAME_DISTANCE = 0.25f;
+const float MOTION_TRAIL_MINIMUM_ALPHA = 0.01f;
+const float MOTION_TRAIL_MAXIMUM_ALPHA = 0.4f;
 Vector g_vZero;
 extern float fShadowRadiusHack;
 extern int g_nFaceMaterialsNum;
@@ -2898,7 +2902,7 @@ void Gob::Render()
             int nFrame = 0;
             do
             {
-                m_vMotionTrailPosition[nFrame] = vDirection * ((float)nFrame * 0.25f) + m_vPosition;
+                m_vMotionTrailPosition[nFrame] = vDirection * ((float)nFrame * MOTION_TRAIL_FRAME_DISTANCE) + m_vPosition;
                 m_qMotionTrailOrientation[nFrame] = m_qOrientation;
                 nFrame++;
             } while (nFrame < 4);
@@ -2925,7 +2929,7 @@ void Gob::Render()
             D3DRender::SetDepthMask(FALSE);
             for (int nFrame = m_nMotionTrailFrame; nFrame >= 0; nFrame--)
             {
-                SetModAlpha(((float)(4 - nFrame) * 0.13f + 0.01f) * fModAlpha);
+                SetModAlpha(((float)(4 - nFrame) * ((MOTION_TRAIL_MAXIMUM_ALPHA - MOTION_TRAIL_MINIMUM_ALPHA) / 3.0f) + MOTION_TRAIL_MINIMUM_ALPHA) * fModAlpha);
                 D3DRender::PushCurrentMatrix();
                 D3DRender::Transform(m_vMotionTrailPosition[nFrame], m_qMotionTrailOrientation[nFrame]);
                 if (m_fScale != 1.0f)
