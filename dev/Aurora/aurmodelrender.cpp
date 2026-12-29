@@ -21,7 +21,9 @@
 #pragma inline_recursion(on)
 const int enableenvmap = 1;
 extern const int enablerender;
-extern const int g_nRenderAABBs;
+extern const int renderaabb;
+extern const float g_fTransparentLastMax;
+extern const int renderskin;
 extern const int gpushadows;
 extern const int wireframe;
 const int enablerenderenv = 1;
@@ -128,6 +130,7 @@ static float testpath[12] = { 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, 2.0f, 0.
 Vector g_vOne(1.0f, 1.0f, 1.0f);
 static const Vector projectioncolor(1.0f, 1.0f, 1.0f);
 static const float projectionalpha = 0.2f;
+extern const int enableplaceholders = 0;
 // The ghosts of a motion trail: their distance, and the alpha of the last and the first
 const float MOTION_TRAIL_FRAME_DISTANCE = 0.25f;
 const float MOTION_TRAIL_MINIMUM_ALPHA = 0.01f;
@@ -1065,7 +1068,7 @@ void RenderBumpedIrradiance(PartTriMesh* pPart)
         float fObjectAlpha = ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
         fAlpha *= fObjectAlpha;
     }
-    if (fAlpha < 0.7f)
+    if (fAlpha < g_fTransparentLastMax)
     {
         RenderBumpedDecal(pPart);
         return;
@@ -2878,12 +2881,12 @@ bool PartCollision::IsRenderable()
 // PC 0x005FB290
 bool PartAABB::IsRenderable()
 {
-    return g_nRenderAABBs != 0 && m_pNode->AsMdlNodeAABB()->m_lVertices.m_nCount != 0 && m_fAlpha > 0.001f;
+    return renderaabb != 0 && m_pNode->AsMdlNodeAABB()->m_lVertices.m_nCount != 0 && m_fAlpha > 0.001f;
 }
 // PC 0x005FB2D0
 bool PartSkin::IsRenderable()
 {
-    return RENDER_SKINS && PartTriMesh::IsRenderable();
+    return renderskin && PartTriMesh::IsRenderable();
 }
 // PC 0x005FB310
 bool PartDanglyBone::IsRenderable()

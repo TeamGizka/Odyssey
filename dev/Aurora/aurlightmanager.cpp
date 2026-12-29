@@ -15,8 +15,8 @@
 
 #define AUR_RIM_LIGHT_MAXIMUM_PRIORITY 0.5625
 #define AUR_MAX_ILLUMINATION_LIGHTS 3
+extern const float lightfadespeed = 3.0f;
 const float AUR_AMBIENT_FADE_RATE = 3.0f;
-const float AUR_ILLUMINATION_FADE_RATE = 3.0f;
 #define AUR_DEBUG_LIGHT_HEIGHT 1.75f
 
 Vector headlightdiffuse(0.8f, 0.8f, 0.8f);
@@ -471,7 +471,7 @@ void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, 
     {
         if (((MdlNodeLight*)apLights[i]->m_pNode)->m_bFadingLight)
         {
-            float fAlpha = afAlphas[i] + fTimeStep * AUR_ILLUMINATION_FADE_RATE;
+            float fAlpha = afAlphas[i] + fTimeStep * lightfadespeed;
             afAlphas[i] = 1.0f < fAlpha ? 1.0f : fAlpha;
         }
         else
@@ -482,7 +482,7 @@ void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, 
     for (i = 0; i < lstFadingLights.m_nCount; i++)
     {
         if (((MdlNodeLight*)lstFadingLights[i]->m_pNode)->m_bFadingLight)
-            lstFadingAlphas[i] -= fTimeStep * AUR_ILLUMINATION_FADE_RATE;
+            lstFadingAlphas[i] -= fTimeStep * lightfadespeed;
         else
             lstFadingAlphas[i] = 0.0f;
     }

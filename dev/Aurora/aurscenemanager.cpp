@@ -36,7 +36,10 @@ int PartOutside(PartTriMesh* pTriMesh, List<Plane>& lstPlanes);
 int BinOutside(CAurTriangleBin* pBin, List<Plane>& lstPlanes);
 // The render bucket of the particles and emitters sorted with the other renderables.
 #define AUR_SORTED_BUCKET_PARTICLES 3
-extern const int g_nRenderAABBs = 0;
+extern const int renderaabb = 0;
+// The grass of a triangle bin is given up past this part of the squared range.
+const float GRASS_DESTROY_RANGE_SQUARED = 2.25f;
+extern const float g_fTransparentLastMax = 0.7f;
 
 // PC 0x00614A40
 RoomSceneManager::RoomSceneManager()
@@ -815,7 +818,7 @@ void RoomSceneManager::ProcessLocalBin(List<CAurTriangleBin*>& lstBins, List<Pla
         float fRange = fRadius + pBin->m_fRadius;
         if (fDistanceSquared > fRange * fRange)
         {
-            if (fDistanceSquared > 2.25f * (fRange * fRange))
+            if (fDistanceSquared > GRASS_DESTROY_RANGE_SQUARED * (fRange * fRange))
             {
                 pBin->DestroyGrassPolys();
             }
@@ -871,7 +874,7 @@ void RoomSceneManager::ProcessLocalGob(Gob* pGob, int nList, List<Plane>& lstPla
             if (pGob->ISRIsTransparent())
             {
                 char bTransparentLast = pGob->m_pModel->m_Classification.m_bTransparentLast;
-                if (pGob->m_fModAlpha < 0.7f || bTransparentLast)
+                if (pGob->m_fModAlpha < g_fTransparentLastMax || bTransparentLast)
                 {
                     nBucket = 4;
                 }

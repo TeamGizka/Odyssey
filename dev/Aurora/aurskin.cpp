@@ -896,4 +896,4 @@ SkinVertexWeight& SkinVertexWeight::operator=(const SkinVertexWeight& other)
     return *this;
 }
 
-const BOOL PartSkin::RENDER_SKINS = TRUE;
+extern const int renderskin = 1;

@@ -1083,7 +1083,6 @@ public:
     virtual void Draw(bool bRenderChildren);
     virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius, AuroraBoundsType nType);
     virtual void DrawNormals() {}
-    static const BOOL RENDER_SKINS;
 };
 
 class PartAABB : public PartTriMesh
