@@ -147,27 +147,15 @@ unsigned char MdlNodeEmitter::IsBouncing()
     return bbBouncing;
 }
 
-unsigned char MdlNodeEmitter::IsRandomStart()
-{
-    unsigned char bbRandomStart = (unsigned char)m_EmitterFlags.m_bRandom;
-    return bbRandomStart;
-}
-
 unsigned char MdlNodeEmitter::IsInheriting()
 {
     unsigned char bbInheriting = (unsigned char)m_EmitterFlags.m_bInheriting;
     return bbInheriting;
 }
 
-unsigned char MdlNodeEmitter::IsNodeInheritingLocal()
-{
-    unsigned char bbInheritingLocal = (unsigned char)m_EmitterFlags.m_bInheritingLocal;
-    return bbInheritingLocal;
-}
-
 bool PartEmitter::IsInheritingLocal()
 {
-    return m_pAurObject != 0 && static_cast<MdlNodeEmitter*>(m_pNode)->IsNodeInheritingLocal();
+    return m_pAurObject != 0 && static_cast<MdlNodeEmitter*>(m_pNode)->IsInheritingLocal();
 }
 
 // PC 0x0062FA50
@@ -810,7 +798,7 @@ void PartEmitter::moveParticlesP2PBezier(float fTimeStep, List<int>& lstDead)
     {
         pfnInherit = &PartEmitter::moveParticleInherit;
     }
-    else if (pNode->IsNodeInheritingLocal() && m_pAurObject != 0)
+    else if (pNode->IsInheritingLocal() && m_pAurObject != 0)
     {
         pfnInherit = &PartEmitter::moveParticleInheritLocal;
     }
@@ -894,7 +882,7 @@ void PartEmitter::moveParticlesP2PGrav(float fTimeStep, List<int>& lstDead)
     {
         pfnInherit = &PartEmitter::moveParticleInherit;
     }
-    else if (pNode->IsNodeInheritingLocal() && m_pAurObject != 0)
+    else if (pNode->IsInheritingLocal() && m_pAurObject != 0)
     {
         pfnInherit = &PartEmitter::moveParticleInheritLocal;
     }
@@ -979,7 +967,7 @@ void PartEmitter::moveParticlesStandard(float fTimeStep, List<int>& lstDead)
     {
         pfnInherit = &PartEmitter::moveParticleInherit;
     }
-    else if (pNode->IsNodeInheritingLocal() && m_pAurObject != 0)
+    else if (pNode->IsInheritingLocal() && m_pAurObject != 0)
     {
         pfnInherit = &PartEmitter::moveParticleInheritLocal;
     }
