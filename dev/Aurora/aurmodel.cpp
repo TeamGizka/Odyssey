@@ -3484,7 +3484,6 @@ float Gob::GetMaximumLightRadius()
 char* getmaximumlightradius(char* sArguments)
 {
     char sName[64];
-
     if (sscanf(sArguments, "%s", sName) != 1)
     {
         return "Failure: getmaximumlightradius requires a gob name";
@@ -3494,7 +3493,8 @@ char* getmaximumlightradius(char* sArguments)
     {
         return "That gob cannot be found!";
     }
-    safesprintf(g_sConsoleBuffer, 1024, "Maximum light radius for %s is %.2f", sName, pGob->GetMaximumLightRadius());
+    float fRadius = pGob->GetMaximumLightRadius();
+    safesprintf(g_sConsoleBuffer, 1024, "Maximum light radius for %s is %.2f", sName, fRadius);
     return g_sConsoleBuffer;
 }
 
