@@ -1056,7 +1056,11 @@ int SphereSphereIntersect(const Vector& vFirst, float fFirstRadius, const Vector
 {
     Vector vDifference = vFirst - vSecond;
     float fRadius = fFirstRadius + fSecondRadius;
-    return vDifference * vDifference <= fRadius * fRadius;
+    if (vDifference * vDifference > fRadius * fRadius)
+    {
+        return 0;
+    }
+    return 1;
 }
 
 // PC 0x005C2800
@@ -1981,7 +1985,7 @@ void SolveCubic(float fC0, float fC1, float fC2, float* pReal, float* pImaginary
     float fSquareRoot = sqrtf(fDiscriminant);
     float fFirst = fHalf + fSquareRoot;
     float fSecond = fHalf - fSquareRoot;
-    fFirst = fFirst < 0.0f ? -powf(-fFirst, 1.0f / 3.0f) : powf(fFirst, 1.0f / 3.0f);
+    fFirst = fFirst >= 0.0f ? powf(fFirst, 1.0f / 3.0f) : -powf(-fFirst, 1.0f / 3.0f);
     fSecond = fSecond < 0.0f ? -powf(-fSecond, 1.0f / 3.0f) : powf(fSecond, 1.0f / 3.0f);
 
     float fSum = fFirst + fSecond;
@@ -2009,16 +2013,16 @@ void SolveCubic(float fC0, float fC1, float fC2, float* pReal, float* pImaginary
     float fReal;
     float fImaginary;
     float fSquare = fP + (fThird + fRoot) * (fThird + fRoot) * 0.75f;
-    if (fSquare < 0.0f)
+    if (fSquare >= 0.0f)
+    {
+        fReal = (fC2 + fRoot) * -0.5f;
+        fImaginary = sqrtf(fSquare);
+    }
+    else
     {
         fRoot = fStart;
         fReal = fSum * -0.5f - fThird;
         fImaginary = (fFirst - fSecond) * 0.8660254f;
-    }
-    else
-    {
-        fReal = (fC2 + fRoot) * -0.5f;
-        fImaginary = sqrtf(fSquare);
     }
     pReal[0] = fRoot;
     pImaginary[0] = 0.0f;
@@ -2291,17 +2295,20 @@ void SolveQuartic(float fC0, float fC1, float fC2, float fC3, float* pReal, floa
                 else
                 {
                     float fDiscriminant = -4.0f * fValue * fCurve + fSlopeSquare;
-                    if (fDiscriminant < 0.0f)
+                    if (fDiscriminant >= 0.0f)
                     {
-                        fNewX = fX - fValue / fSlope;
-                    }
-                    else if (fSlope < 0.0f)
-                    {
-                        fNewX = (-fSlope - sqrtf(fDiscriminant)) / (2.0f * fValue) + fX;
+                        if (fSlope >= 0.0f)
+                        {
+                            fNewX = (sqrtf(fDiscriminant) - fSlope) / (2.0f * fValue) + fX;
+                        }
+                        else
+                        {
+                            fNewX = (-fSlope - sqrtf(fDiscriminant)) / (2.0f * fValue) + fX;
+                        }
                     }
                     else
                     {
-                        fNewX = (sqrtf(fDiscriminant) - fSlope) / (2.0f * fValue) + fX;
+                        fNewX = fX - fValue / fSlope;
                     }
                 }
                 fOldX = fX;
@@ -2357,13 +2364,16 @@ void SolveQuartic(float fC0, float fC1, float fC2, float fC3, float* pReal, floa
                 fValueY = fCubeY * fC3 + (fSquareY * fC2 + fY * fC1) + (fX * fCubeY + fY * fCubeX);
                 fError = fValueY * fValueY + fValueX * fValueX;
             } while (0.25f * fOldError > fError);
-            if (fOldError <= fError)
+            if (fError < fOldError)
             {
-                fX = fOldX;
-                fY = fOldY;
+                pReal[i] = fX;
+                pImaginary[i] = fY;
             }
-            pReal[i] = fX;
-            pImaginary[i] = fY;
+            else
+            {
+                pReal[i] = fOldX;
+                pImaginary[i] = fOldY;
+            }
         }
     }
 
@@ -2384,50 +2394,56 @@ void RealSolveQuadratic(float fC0, float fC1, float fC2, float* pRoots, int* pnR
 {
     float fSquare = fC1 * fC1;
     float fDiscriminant = -4.0f * fC0 * fC2 + fSquare;
-    if (fDiscriminant < 0.0f)
+    if (fDiscriminant >= 0.0f)
     {
-        *pnRoots = 0;
-        return;
-    }
-    if (fabsf(fC2) * (fC0 * fC0) < 0.000001f * fSquare)
-    {
-        // Nearly a line
-        if (fC1 == 0.0f)
+        if (fabsf(fC2) * (fC0 * fC0) >= 0.000001f * fSquare)
+        {
+            if (fSquare >= fC2 * fC2 * (fC0 * fC0 * 0.000064f))
+            {
+                if (fDiscriminant >= 0.0000005f * fC1)
+                {
+                    float fSquareRoot = sqrtf(fDiscriminant);
+                    pRoots[0] = (fSquareRoot - fC1) / (2.0f * fC2);
+                    pRoots[1] = (-fC1 - fSquareRoot) / (2.0f * fC2);
+                    *pnRoots = 2;
+                }
+                else
+                {
+                    pRoots[0] = fC1 / (-2.0f * fC2);
+                    *pnRoots = 1;
+                }
+            }
+            else
+            {
+                // Nearly without a linear part
+                float fOffset = (fSquare / (-8.0f * fC0 * fC2) + 1.0f) * sqrtf(-fC0 / fC2);
+                float fCenter = fC1 / (-2.0f * fC2);
+                pRoots[0] = fCenter + fOffset;
+                pRoots[1] = fCenter - fOffset;
+                *pnRoots = 2;
+            }
+        }
+        else if (fC1 == 0.0f)
         {
             *pnRoots = 0;
-            return;
         }
-        if (fC2 == 0.0f)
+        else if (fC2 == 0.0f)
         {
             pRoots[0] = -fC2 / fC1;
             *pnRoots = 1;
-            return;
         }
-        pRoots[0] = -fC0 / fC1;
-        pRoots[1] = -fC1 / fC2 - pRoots[0];
-        *pnRoots = 2;
-        return;
+        else
+        {
+            // Nearly a line
+            pRoots[0] = -fC0 / fC1;
+            pRoots[1] = -fC1 / fC2 - pRoots[0];
+            *pnRoots = 2;
+        }
     }
-    if (fSquare < fC2 * fC2 * (fC0 * fC0 * 0.000064f))
+    else
     {
-        // Nearly without a linear part
-        float fOffset = (fSquare / (-8.0f * fC0 * fC2) + 1.0f) * sqrtf(-fC0 / fC2);
-        float fCenter = fC1 / (-2.0f * fC2);
-        pRoots[0] = fCenter + fOffset;
-        pRoots[1] = fCenter - fOffset;
-        *pnRoots = 2;
-        return;
+        *pnRoots = 0;
     }
-    if (fDiscriminant < 0.0000005f * fC1)
-    {
-        pRoots[0] = fC1 / (-2.0f * fC2);
-        *pnRoots = 1;
-        return;
-    }
-    float fSquareRoot = sqrtf(fDiscriminant);
-    pRoots[0] = (fSquareRoot - fC1) / (2.0f * fC2);
-    pRoots[1] = (-fC1 - fSquareRoot) / (2.0f * fC2);
-    *pnRoots = 2;
 }
 // PC 0x005C3BA0
 bool IsNan(float fValue)
