@@ -68,10 +68,10 @@ class CCutsceneSmoothPath
 public:
     CCutsceneSmoothPath();
 
-    void Reset();
+    void Clear();
     Vector Update(float fTimeStep);
     void AddPath(CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, float);
-    void Clear();
+
     BOOL IsFinished() { return m_fElapsed >= m_fTime; }
 
     CObjectId m_oidWaypoints[MAX_SMOOTH_PATH_WAYPOINTS]; // +0
@@ -99,11 +99,11 @@ public:
     CCutsceneCommandQueue(CCutsceneCamera* pCamera);
     ~CCutsceneCommandQueue();
 
-    void AddWaypoint(CObjectId oidWaypoint, float fTime);
+    void AddWaypointCommand(CObjectId oidWaypoint, float fTime);
     void Update();
     void ClearCommandQueue();
-    void AddWaypointCommand(CObjectId, float);
 
+    // The camera of the queue and its commands
     CCutsceneCamera* m_pCamera;             // +0
     unsigned __int64 m_nStartTime;          // +8
     unsigned __int64 m_nNextTime;           // +16

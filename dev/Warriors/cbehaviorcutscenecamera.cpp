@@ -488,7 +488,7 @@ void CCutsceneCamera::OrbitPosition(Vector vPosition, float fSpeed)
 
 void CCutsceneCamera::SmoothPath(CObjectId oidWaypoint1, CObjectId oidWaypoint2, CObjectId oidWaypoint3, CObjectId oidWaypoint4, CObjectId oidWaypoint5, CObjectId oidWaypoint6, CObjectId oidWaypoint7, CObjectId oidWaypoint8, float fTime, int bPauseConversation)
 {
-    m_cSmoothPath.Reset();
+    m_cSmoothPath.Clear();
     m_cSmoothPath.AddPath(oidWaypoint1, oidWaypoint2, oidWaypoint3, oidWaypoint4, oidWaypoint5, oidWaypoint6, oidWaypoint7, oidWaypoint8, fTime);
     if (bPauseConversation)
     {
@@ -814,7 +814,7 @@ void CCutsceneCamera::LoadCameraWaypoint(CObjectId oidCameraWaypoint, float fTim
     }
     if (bQueued)
     {
-        m_pCommandQueue->AddWaypoint(oidCameraWaypoint, fTime);
+        m_pCommandQueue->AddWaypointCommand(oidCameraWaypoint, fTime);
         return;
     }
     CGameObject* pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(oidCameraWaypoint);
@@ -1858,7 +1858,7 @@ int CCutsceneCamera::Control(float fTimeStep)
         }
         else
         {
-            m_cSmoothPath.Reset();
+            m_cSmoothPath.Clear();
             ClearState(CUTSCENE_CAMERA_SMOOTH_PATH);
         }
     }
@@ -2117,11 +2117,11 @@ void CCutsceneCommandQueue::Update()
 // PC 0x0041BBD0
 CCutsceneSmoothPath::CCutsceneSmoothPath()
 {
-    Reset();
+    Clear();
 }
 
 // PC 0x00419430
-void CCutsceneSmoothPath::Reset()
+void CCutsceneSmoothPath::Clear()
 {
     m_oidWaypoints[0] = CObjectId::INVALID_OID;
     m_oidWaypoints[1] = CObjectId::INVALID_OID;
@@ -2214,7 +2214,7 @@ Vector CCutsceneSmoothPath::Update(float fTimeStep)
 }
 
 // PC 0x0041BB90
-void CCutsceneCommandQueue::AddWaypoint(CObjectId oidWaypoint, float fTime)
+void CCutsceneCommandQueue::AddWaypointCommand(CObjectId oidWaypoint, float fTime)
 {
     CCutsceneCommand* pCommand = new CCutsceneCommand;
     pCommand->m_nType = 0;
