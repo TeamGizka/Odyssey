@@ -487,3 +487,36 @@ void Dx9State::ApplyDefaults()
         }
     }
 }
+
+void Dx9State::DumpRenderStates(FILE* pFile)
+{
+    for (DWORD nState = 0; nState < MAX_RENDER_STATES; nState++)
+    {
+        if (RenderStateNames[nState] != NULL)
+        {
+            fprintf(pFile, "%s = %u [%08x]\n", RenderStateNames[nState], RenderStates[nState], RenderStates[nState]);
+        }
+    }
+}
+
+void Dx9State::DumpTextureStates(FILE* pFile, unsigned long nStage)
+{
+    for (DWORD nState = 0; nState < MAX_TEXTURE_STATES; nState++)
+    {
+        if (TextureStateNames[nState] != NULL)
+        {
+            fprintf(pFile, "%s = %u [%08x]\n", TextureStateNames[nState], TextureStates[nStage][nState], TextureStates[nStage][nState]);
+        }
+    }
+}
+
+void Dx9State::DumpSamplerStates(FILE* pFile, unsigned long nSampler)
+{
+    for (DWORD nState = 0; nState < MAX_SAMPLER_STATES; nState++)
+    {
+        if (SamplerStateNames[nState] != NULL)
+        {
+            fprintf(pFile, "%s = %u [%08x]\n", SamplerStateNames[nState], SamplerStates[nSampler][nState], SamplerStates[nSampler][nState]);
+        }
+    }
+}
