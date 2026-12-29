@@ -74,6 +74,7 @@ jade_library(warriors "../commoninclude" "/G7"
   fsm.cpp
   genparser.cpp
   hexgridparser.cpp
+  keyfile.cpp
   lipparser.cpp
   pathfind.cpp
   resfsm.cpp
