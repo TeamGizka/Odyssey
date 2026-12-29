@@ -69,8 +69,7 @@ public:
     void SetSaveName(CExoString sSaveName) { m_sSaveName = sSaveName; }
     virtual ~CMiniGame();
 
-    // PC 0x006822B0
-    virtual CAurScene* RSRGetScene() { return g_pScene; }
+    virtual CAurScene* RSRGetScene();
     virtual CAurCamera* RSRGetCamera() { return NULL; }
     virtual CPlayerCreature* RSRGetPlayerCreature() { return NULL; }
     virtual BOOL RSRAllowFadingSettings() { return TRUE; }
@@ -91,16 +90,7 @@ public:
     void SetCameraShake(float fDuration, float fStrength);
     void SetClipDist(float fNear, float fFar);
     void PlayVO(const CExoString& sSound);
-    // PC 0x00681DE0
-    void SetFadeOutTime(float fTime)
-    {
-        m_fFadeOutTime = fTime;
-
-        if (fTime < 3.0f)
-        {
-            m_fFadeOutTime = 3.0f;
-        }
-    }
+    void SetFadeOutTime(float fTime);
     bool InScreen(const Vector& vPosition, float fRadius);
     bool FullyInScreen(const Vector& vPosition, float fRadius);
     BOOL CollidePlayer(CMGObject* pObject, int nPlayer);
@@ -116,19 +106,8 @@ public:
     int GetMissionGroup(int);
     void LoadResources();
     void Resume();
-    // PC 0x00681A80
-    void SetCameraAngle(float fAngle)
-    {
-        m_fCameraAngle = fAngle;
-        m_vCameraOrientation = Vector(0.0f, fAngle, 0.0f);
-        m_pCamera->SetOrientation(YawPitchRoll(m_vCameraOrientation.m_fX, m_vCameraOrientation.m_fY, m_vCameraOrientation.m_fZ));
-    }
-    // PC 0x00681B20
-    void SetCameraPosition(Vector vPosition)
-    {
-        m_vCameraStart = vPosition;
-        m_pCamera->SetPosition(vPosition);
-    }
+    void SetCameraAngle(float fAngle);
+    void SetCameraPosition(Vector vPosition);
     // PC 0x006818F0
     Vector GetCameraPosition() { return m_pCamera->GetPosition(); }
 

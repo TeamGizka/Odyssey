@@ -1299,6 +1299,21 @@ void CMiniGame::SetClipDist(float fNear, float fFar)
     }
 }
 
+// PC 0x00681A80
+void CMiniGame::SetCameraAngle(float fAngle)
+{
+    m_fCameraAngle = fAngle;
+    m_vCameraOrientation = Vector(0.0f, fAngle, 0.0f);
+    m_pCamera->SetOrientation(YawPitchRoll(m_vCameraOrientation.m_fX, m_vCameraOrientation.m_fY, m_vCameraOrientation.m_fZ));
+}
+
+// PC 0x00681B20
+void CMiniGame::SetCameraPosition(Vector vPosition)
+{
+    m_vCameraStart = vPosition;
+    m_pCamera->SetPosition(vPosition);
+}
+
 // PC 0x00681B70
 void CMiniGame::UnloadResources()
 {
@@ -1335,21 +1350,6 @@ void CMiniGame::UnloadResources()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1764,6 +1764,17 @@ void CMiniGame::PlayVO(const CExoString& sSound)
     g_pExoSound->PlayVOCue(m_pVOSoundBank, &m_cVOCue, sSound);
 }
 
+// PC 0x00681DE0
+void CMiniGame::SetFadeOutTime(float fTime)
+{
+    m_fFadeOutTime = fTime;
+
+    if (fTime < 3.0f)
+    {
+        m_fFadeOutTime = 3.0f;
+    }
+}
+
 // PC 0x00681E10
 bool CMiniGame::InScreen(const Vector& vPosition, float fRadius)
 {
@@ -1896,6 +1907,12 @@ float CMiniGame::ComputeHeight(Vector vPosition, bool bWalkable)
 CMGProjectile* CMiniGame::SpawnWeapon(CMGWeaponDef nWeapon, Vector& vPosition, int nTeam, CMGElement eElement)
 {
     return m_cObjManager.AddWeapon(nWeapon, vPosition, nTeam, eElement);
+}
+
+// PC 0x006822B0
+CAurScene* CMiniGame::RSRGetScene()
+{
+    return g_pScene;
 }
 
 // PC 0x006822C0

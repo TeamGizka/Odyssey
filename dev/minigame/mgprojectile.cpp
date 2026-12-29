@@ -354,14 +354,6 @@ float CMGBomb::m_fReticleScale = 1.0f;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x006866A0
 CMGProjectile::CMGProjectile()
@@ -445,6 +437,12 @@ void CMGAirRocket::Update(float fDeltaTime)
             m_pModel->SetPosition(m_pModel->GetPosition() + m_vVelocity * fDeltaTime * m_fSpeed);
         }
     }
+}
+
+// PC 0x00686AE0
+void CMGHomingProjectile::Activate()
+{
+    CMGProjectile::Activate();
 }
 
 // PC 0x00686AF0
@@ -548,6 +546,7 @@ void CMGHomingProjectile::Update(float fDeltaTime)
         }
     }
 }
+
 // PC 0x006871B0
 CMGGroundRocket::CMGGroundRocket()
 {
@@ -561,6 +560,7 @@ CMGGroundRocket::CMGGroundRocket()
     m_nPhase = MGGROUNDROCKET_PHASE_DROP;
     m_fHeight = 0.0f;
 }
+
 // PC 0x006881D0
 int CMGGroundRocket::Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam, CMGElement eElement)
 {
@@ -796,6 +796,12 @@ void CMGMine::Update(float fDeltaTime)
         vPosition.m_fY += fDeltaTime * g_pMiniGame->m_fScrollSpeed * 0.5f;
         m_pModel->SetPosition(vPosition);
     }
+}
+
+// PC 0x00687B10
+bool CMGMine::TakeDamage(int nDamage)
+{
+    return CMGProjectile::TakeDamage(nDamage);
 }
 
 // PC 0x006885C0

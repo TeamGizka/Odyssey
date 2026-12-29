@@ -80,7 +80,7 @@ public:
     }
 
     virtual CMGObject* GetNext() { return this + 1; }
-    virtual void Activate() { CMGProjectile::Activate(); }
+    virtual void Activate();
     virtual void Update(float fDeltaTime);
     virtual void FindTarget();
 
@@ -174,7 +174,7 @@ public:
 
     virtual CMGObject* GetNext() { return this + 1; }
     virtual void Update(float fDeltaTime);
-    virtual bool TakeDamage(int nDamage) { return CMGProjectile::TakeDamage(nDamage); }
+    virtual bool TakeDamage(int nDamage);
 };
 
 ///////////////////////////////////////////////////////////////////////////////
