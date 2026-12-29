@@ -23,7 +23,6 @@ char* GetToken(char** psLine);
 Gob* FindGob(char* sName);
 Model* FindModel(char* sName);
 void MakeInlineNodeList(MdlNode* pNode, List<MdlNode*>& lstNodes);
-extern char returnvalue[1024];
 
 char versionstring[32];
 float memoryfree = 0.0f;
@@ -134,6 +133,7 @@ char* debugsquaretexture(char* sArguments)
 
 char* addsquaretorender(char* sArguments)
 {
+    static char sResult[12];
     float afVertices[12];
     int nValues = sscanf(sArguments, "%g %g %g  %g %g %g  %g %g %g  %g %g %g", &afVertices[0], &afVertices[1],
                          &afVertices[2], &afVertices[3], &afVertices[4], &afVertices[5], &afVertices[6],
@@ -163,8 +163,8 @@ char* addsquaretorender(char* sArguments)
         afVertices[11] = fZ;
     }
     unsigned long nSquare = AurAddDrawableSquare(afVertices, 0xffffffff);
-    sprintf(returnvalue, "%u", nSquare);
-    return returnvalue;
+    sprintf(sResult, "%u", nSquare);
+    return sResult;
 }
 
 char* removesquaretorender(char* sArguments)
