@@ -608,9 +608,8 @@ void AddGenericControllerSingle(char* sName, char* sText,
     float* pFields = (float*)&key;
     for (int i = key.m_nValues - 1; i >= 0; i--)
         key.m_afValues[i] = pFields[i];
-    key.m_nValues++;
     key.m_fTime = 0.0f;
-
+    key.m_nValues++;
     switch (key.m_nValues - 1)
     {
     case 1:
@@ -621,18 +620,19 @@ void AddGenericControllerSingle(char* sName, char* sText,
         break;
     case 4:
         {
+            controller.m_nValueFormat = GenericController::VALUE_TYPE_QUATERNION;
             List<AurGenericKey> keys;
             keys.Add(key);
             CompressQuaternionKey64Bit(keys);
             controller.m_nValueFormat = GenericController::VALUE_TYPE_COMPRESSED_QUATERNION_64;
             key = keys[0];
         }
-        if (key.m_fTime >= ANIMATION_KEY_TIME_LIMIT)
-        {
-            char sBuffer[256];
-            KEY_TIME_WARNING(sName);
-        }
         break;
+    }
+    if (key.m_fTime >= ANIMATION_KEY_TIME_LIMIT)
+    {
+        char sBuffer[256];
+        KEY_TIME_WARNING(sName);
     }
 
     controller.m_nKeyIndex = (unsigned short)lstControllerKeys.m_nCount;
