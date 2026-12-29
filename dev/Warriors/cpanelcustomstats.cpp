@@ -458,8 +458,6 @@
 //
 //
 //
-//
-//
 
 // PC 0x0054AEE0
 CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
@@ -637,11 +635,13 @@ void CPanelCustomStats::PlaceSelectButtons()
 
 void CPanelCustomStats::GrabModelView()
 {
-    if (!m_pManager->AsWarriorsManager()->GetModelView())
+    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+    if (pModelView == NULL)
     {
         m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        pModelView = m_pManager->AsWarriorsManager()->GetModelView();
     }
-    m_pManager->AsWarriorsManager()->GetModelView()->AddParentPanel(this);
+    pModelView->AddParentPanel(this);
 }
 
 // PC 0x0054A210
