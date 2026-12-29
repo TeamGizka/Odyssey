@@ -111,14 +111,14 @@ public:
     virtual PartCollisionSphere* AsPartCollisionSphere() { return 0; }
     virtual PartCollisionCapsule* AsPartCollisionCapsule() { return 0; }
     virtual PartCollisionLozenge* AsPartCollisionLozenge() { return 0; }
-    virtual bool IsRenderable() { return false; }
+    virtual bool IsRenderable();
     virtual void Project(const Vector& vPoint, float fDistance,
                          const Plane& cPlane, CAurShadowData* pShadowData) {}
     virtual void TransformModelviewMatrix();
-    virtual void Mat() {}
-    virtual void UnMat() {}
-    virtual void Draw(bool bRenderChildren) {}
-    virtual void Animate(float fTimeStep) {}
+    virtual void Mat();
+    virtual void UnMat();
+    virtual void Draw(bool bRenderChildren);
+    virtual void Animate(float fTimeStep);
     virtual void PostProcess(Part* pPart);
     virtual void GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum,
                                        float fScale);
@@ -265,13 +265,7 @@ public:
     MdlNodeTriMesh* AsMdlNodeTriMesh();
     MdlNodeDanglyBone* AsMdlNodeDanglyBone();
     MdlNodeAnim* AsMdlNodeAnim();
-    MdlNodeTrigger* AsMdlNodeTrigger()
-    {
-        if ((m_nNodeType & (MDL_NODE_HEADER | MDL_NODE_TRIGGER)) ==
-            (MDL_NODE_HEADER | MDL_NODE_TRIGGER))
-            return (MdlNodeTrigger*)this;
-        return 0;
-    }
+    MdlNodeTrigger* AsMdlNodeTrigger();
     bool IsMdlNodeGob();
     bool IsMdlNodeCollision();
     bool IsMdlNodeCollisionSphere();
@@ -488,12 +482,12 @@ public:
     RenderParticle();
     virtual ~RenderParticle() {}
     virtual void ISRDoPreRendering(Scene* pScene, float fDistance);
-    virtual bool ISRShouldTestVisibility() { return false; }
+    virtual bool ISRShouldTestVisibility();
     virtual void ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum);
     virtual void ISRRender(Scene* pScene);
-    virtual void ISRDoPostRendering() {}
-    virtual bool ISRIsEffect() { return false; }
-    virtual bool ISRIsTransparent() { return true; }
+    virtual void ISRDoPostRendering();
+    virtual bool ISRIsEffect();
+    virtual bool ISRIsTransparent();
     virtual float ISRGetDistance();
     void GetSphere(Vector& vCenter, float& fRadius) const;
 
@@ -550,7 +544,7 @@ public:
     PartEmitter(MdlNode* pNode);
     virtual ~PartEmitter();
     virtual PartEmitter* AsPartEmitter() { return this; }
-    virtual bool IsRenderable() { return true; }
+    virtual bool IsRenderable();
     virtual void OnGobCreated();
     virtual void OnStaticPartCreated();
     virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum,
@@ -571,7 +565,7 @@ public:
     void AddDeadParticle(Particle* pParticle);
     void moveParticleInherit(Particle* pParticle);
     void moveParticleInheritPart(Particle* pParticle);
-    void moveParticleInheritNone(Particle* pParticle) {}
+    void moveParticleInheritNone(Particle* pParticle);
     void moveParticleBounce(Particle* pParticle, const Vector& vStart, float fTimeStep, bool& bHidden);
     void InterpolateRenderedVariables(Particle* pParticle, int nIndex, float fObjectScale, Vector& vColor,
                                       float& fAlpha, float& fXSize, float& fYSize, bool bSplat);
@@ -601,13 +595,13 @@ public:
     static void CleanDeadParticles();
 
     virtual void ISRDoPreRendering(Scene* pScene, float fDistance);
-    virtual bool ISRShouldTestVisibility() { return false; }
+    virtual bool ISRShouldTestVisibility();
     virtual void ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum);
     virtual void ISRRender(Scene* pScene);
-    virtual void ISRDoPostRendering() {}
+    virtual void ISRDoPostRendering();
     // PC 0x00632AB0
     virtual bool ISRIsEffect();
-    virtual bool ISRIsTransparent() { return true; }
+    virtual bool ISRIsTransparent();
     // PC 0x00632AC0
     virtual float ISRGetDistance();
     float GetGobAlpha();
@@ -728,11 +722,7 @@ protected:
 class FountainEmitter : public PartEmitter
 {
 public:
-    FountainEmitter(MdlNode* pNode)
-        : PartEmitter(pNode)
-    {
-        m_nUpdateMode = UPDATE_FOUNTAIN;
-    }
+    FountainEmitter(MdlNode* pNode);
     virtual void Update(float fTimeStep);
 };
 

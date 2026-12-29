@@ -110,6 +110,11 @@ float GetAdjustedBirthRate(float fBirthRate, float fCameraDistanceSquared)
     return fBirthRate;
 }
 
+bool PartEmitter::IsRenderable()
+{
+    return true;
+}
+
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
 // PC 0x0063A0E0
@@ -699,6 +704,10 @@ void PartEmitter::moveParticleInheritPart(Particle* pParticle)
     Vector vOffset = m_vInheritPosition - m_vLastInheritPosition;
     pParticle->m_vPosition += vOffset;
     pParticle->m_vOrigin += vOffset;
+}
+
+void PartEmitter::moveParticleInheritNone(Particle* pParticle)
+{
 }
 extern const int oldwind;
 // PC 0x00630E10
@@ -2640,6 +2649,12 @@ void PartEmitter::UpdateParticleOldPositions(float fTimeStep)
     }
 }
 
+FountainEmitter::FountainEmitter(MdlNode* pNode)
+    : PartEmitter(pNode)
+{
+    m_nUpdateMode = UPDATE_FOUNTAIN;
+}
+
 // PC 0x006368A0
 void FountainEmitter::Update(float fTimeStep)
 {
@@ -3365,6 +3380,11 @@ void PartEmitter::ISRDoPreRendering(Scene* pScene, float fDistance)
     DoPreRendering(pScene, fDistance);
 }
 
+bool PartEmitter::ISRShouldTestVisibility()
+{
+    return false;
+}
+
 // PC 0x006329F0
 void PartEmitter::ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum)
 {
@@ -3385,10 +3405,19 @@ void PartEmitter::ISRRender(Scene* pScene)
     }
 }
 
+void PartEmitter::ISRDoPostRendering()
+{
+}
+
 // PC 0x00632AB0
 bool PartEmitter::ISRIsEffect()
 {
     return ((Model*)m_pNode->m_pModel)->m_Classification.m_bEmitterBounds != 0;
+}
+
+bool PartEmitter::ISRIsTransparent()
+{
+    return true;
 }
 // PC 0x00632AC0
 float PartEmitter::ISRGetDistance()
@@ -3450,6 +3479,11 @@ void RenderParticle::ISRDoPreRendering(Scene* pScene, float fDistance)
         m_bBoundsValid = true;
     }
 }
+
+bool RenderParticle::ISRShouldTestVisibility()
+{
+    return false;
+}
 // PC 0x00632E80
 void RenderParticle::ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum)
 {
@@ -3467,6 +3501,20 @@ void RenderParticle::ISRRender(Scene* pScene)
     PartEmitter::StopEmitterLayer();
     ++totalrenderedparticles;
     ++countfaces;
+}
+
+void RenderParticle::ISRDoPostRendering()
+{
+}
+
+bool RenderParticle::ISRIsEffect()
+{
+    return false;
+}
+
+bool RenderParticle::ISRIsTransparent()
+{
+    return true;
 }
 // PC 0x00632F10
 float RenderParticle::ISRGetDistance()

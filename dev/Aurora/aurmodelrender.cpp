@@ -299,6 +299,10 @@ void PartCloth::SetupVertexArrays()
         }
     }
 }
+
+void PartCloth::UnSetupVertexArrays()
+{
+}
 // PC 0x005F5C20
 void RenderBase(PartTriMesh* pPart)
 {
@@ -2108,6 +2112,10 @@ int PartTriMesh::WithinRange(Vector vPosition, float fRange)
     return magnitude(m_vPosition - vPosition) < fRange + 2.0f;
 }
 
+void Part::Draw(bool bRenderChildren)
+{
+}
+
 #define AABB_COLOR_NORMAL 0
 #define AABB_COLOR_PASSABLE 1
 #define AABB_COLOR_NOLENSFLARE 2
@@ -2667,6 +2675,18 @@ char* turnonshadows(char* sArguments)
     return "Success, shadowing turned on for specified gob.";
 }
 
+void Part::Mat()
+{
+}
+
+void Part::UnMat()
+{
+}
+
+void PartLight::Draw(bool bRenderChildren)
+{
+}
+
 // PC 0x005F9CF0
 void PartLight::Mat()
 {
@@ -3032,6 +3052,11 @@ void RenderBoundingBox(const Vector& vMinimum, const Vector& vMaximum, const Vec
     D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
 }
 
+bool Part::IsRenderable()
+{
+    return false;
+}
+
 // PC 0x005FB250
 bool PartTriMesh::IsRenderable()
 {
@@ -3059,6 +3084,11 @@ bool PartCollision::IsRenderable()
 bool PartAABB::IsRenderable()
 {
     return renderaabb != 0 && m_pNode->AsMdlNodeAABB()->m_lVertices.m_nCount != 0 && m_fAlpha > 0.001f;
+}
+
+bool PartLight::IsRenderable()
+{
+    return false;
 }
 // PC 0x005FB2D0
 bool PartSkin::IsRenderable()
@@ -3156,6 +3186,10 @@ void PartTriMesh::SetupVertexArrays()
                                             pNode->m_pVertexData->m_anOffset[nStream], nStream);
         }
     }
+}
+
+void PartTriMesh::UnSetupVertexArrays()
+{
 }
 
 char* setpersonalradius(char* sArguments)

@@ -1126,6 +1126,11 @@ CAurGUIBitfieldInternal::CAurGUIBitfieldInternal()
     m_nArrayHeight = 0;
 }
 
+int CAurGUIBitfieldInternal::GetArrayWidth()
+{
+    return m_nArrayWidth;
+}
+
 // PC 0x005DB380
 int CAurGUIBitfieldInternal::GetArrayHeight()
 {

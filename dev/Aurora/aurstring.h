@@ -195,11 +195,7 @@ public:
     virtual void Render();
     virtual CAurBehavior* AttachToObject(CAurObject* pObject, char* sPart, int nFlags);
     virtual CAurBehavior* AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags);
-    virtual Vector SetPosition(Vector vPosition)
-    {
-        m_vPosition = vPosition;
-        return vPosition;
-    }
+    virtual Vector SetPosition(Vector vPosition);
     virtual void* GetExternalData() { return m_pExternalData; }
     virtual void SetExternalData(void* pData) { m_pExternalData = pData; }  // PC 0x0064A460
     virtual CAurObject* HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pInfo);

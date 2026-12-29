@@ -78,7 +78,7 @@ protected:
 class CAurInternalDX : public CAurInternal
 {
 public:
-    CAurInternalDX() {}
+    CAurInternalDX();
     virtual ~CAurInternalDX();
 
     static CAurInternalDX* NewCAuroraInstance();

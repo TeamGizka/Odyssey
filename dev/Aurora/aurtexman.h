@@ -228,10 +228,7 @@ public:
     {
         return (char*)m_sName;
     }
-    virtual float GetAlphaMean() const
-    {
-        return m_fAlphaMean;
-    }
+    virtual float GetAlphaMean() const;
     virtual float GetByteMean() const;
     virtual int GetBumpyShinyStyle() const
     {

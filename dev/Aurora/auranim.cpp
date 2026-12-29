@@ -2165,6 +2165,10 @@ void WeightedAnimateHierarchyR(Part* pPart, MdlNodeAnim* pNode, unsigned char* p
     }
 }
 
+void Part::Animate(float fTimeStep)
+{
+}
+
 // PC 0x005FFC00
 void PartWeaponTrail::Animate(float fTimeStep)
 {

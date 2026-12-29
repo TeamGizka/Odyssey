@@ -839,6 +839,10 @@ void RenderSkinnedVP(PartSkin* pPart)
     }
 }
 
+void PartSkin::DrawNormals()
+{
+}
+
 // PC 0x0062E080
 void PartSkin::Draw(bool bRenderLast)
 {

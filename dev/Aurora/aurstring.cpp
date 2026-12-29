@@ -940,6 +940,12 @@ int StringGob::ScrollToLine(int nLine)
     return nLine;
 }
 
+Vector StringGob::SetPosition(Vector vPosition)
+{
+    m_vPosition = vPosition;
+    return vPosition;
+}
+
 // PC 0x006482F0
 int StringGob::SetPositionOffset(Vector vOffset)
 {

@@ -101,6 +101,10 @@ void CAurBehavior::RemoveDependency(CAurObject* pObject)
         }
     }
 }
+
+void CAurBehavior::Message(char* sMessage)
+{
+}
 // PC 0x005DE060
 int CAurBehavior::Control(float fTimeStep)
 {

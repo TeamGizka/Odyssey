@@ -894,7 +894,7 @@ class MdlNodeDanglyBone : public MdlNode
 public:
     MdlNodeDanglyBone(char* sName);
     ~MdlNodeDanglyBone();
-    void InternalDestructor() {}
+    void InternalDestructor();
     MdlNodeBinarySize InternalGetBinarySize();
     void InternalParseField(char* szField);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
@@ -1055,7 +1055,7 @@ public:
     virtual void RestoreTextureMatrix();
     virtual void SetupVertexArrays();
     virtual void PushPrimitives();
-    virtual void UnSetupVertexArrays() {}
+    virtual void UnSetupVertexArrays();
 
     Vector m_vMinimum;
     Vector m_vMaximum;
@@ -1084,13 +1084,13 @@ class PartSkin : public PartTriMesh
 public:
     PartSkin(MdlNode* pNode) : PartTriMesh(pNode) {}
     virtual ~PartSkin();
-    virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pHitInfo, float fRadius) { return 0; }
+    virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pHitInfo, float fRadius);
     virtual PartSkin* AsPartSkin() { return this; }
     virtual bool IsRenderable();
     virtual void Project(const Vector& vPoint, float fDistance, const Plane& cPlane, CAurShadowData* pShadowData);
     virtual void Draw(bool bRenderChildren);
     virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius, AuroraBoundsType nType);
-    virtual void DrawNormals() {}
+    virtual void DrawNormals();
 };
 
 class PartAABB : public PartTriMesh
@@ -1118,10 +1118,10 @@ public:
     virtual void Draw(bool bRenderChildren);
     virtual void PostProcess(Part* pPart);
     virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius, AuroraBoundsType nType);
-    virtual int GetBoundsReferenceFrame() { return 1; }
+    virtual int GetBoundsReferenceFrame();
     virtual void SetupVertexArrays();
     virtual void PushPrimitives();
-    virtual void UnSetupVertexArrays() {}
+    virtual void UnSetupVertexArrays();
     void SetNewAnimationSpeed(float fNewSpeed, float fOldSpeed);
     void AccumulateForces();
     void MoveVerts();
@@ -1165,9 +1165,9 @@ public:
     virtual ~PartLight();
     virtual void OnGobCreated();
     virtual PartLight* AsPartLight() { return this; }
-    virtual bool IsRenderable() { return false; }
+    virtual bool IsRenderable();
     virtual void Mat();
-    virtual void Draw(bool bRenderChildren) {}
+    virtual void Draw(bool bRenderChildren);
     virtual void ResetDefaultValues();
     void AddPointer(SafePointer<PartLight>* pPointer) { m_lstSafePointers.Add(pPointer); }
     void RemovePointer(SafePointer<PartLight>* pPointer) { m_lstSafePointers.Remove(pPointer); }
@@ -1480,7 +1480,7 @@ public:
     virtual float GetMaximumLightRadius();
     virtual bool SetObjectScale(float fScale, bool bBaseScale);
     virtual void EnableRenderGobBBox(const Vector& vBoundingBox);
-    virtual void DisableRenderGobBBox() {}
+    virtual void DisableRenderGobBBox();
     virtual void SetWind(bool bWind, float fWindY, float fWindX, float fWindZ);
     virtual void DisableFog();
     virtual void EnableFog();
@@ -1524,8 +1524,8 @@ public:
     virtual void RenderBlur();
     void PartDraw(Part* pPart, bool bRenderLast, bool bPartGob);
     void PartVolumeProject(Part* pPart, Vector vPoint, float fDistance, Plane cPlane);
-    virtual void EnableRenderBumpedOut(char* sTexture, float fHeight) {}
-    virtual void DisableRenderBumpedOut() {}
+    virtual void EnableRenderBumpedOut(char* sTexture, float fHeight);
+    virtual void DisableRenderBumpedOut();
     virtual void DisableDistortion() { ClearObjectFlags(GOB_FLAG_DISTORTION); }  // PC 0x005B4C20
     virtual float GetAnimationSpeed() { return m_fAnimationSpeed; }  // PC 0x005B4C30
     virtual float GetBaseAnimationSpeed() { return m_fBaseAnimationSpeed; }  // PC 0x005B4C40
@@ -1574,7 +1574,7 @@ public:
     virtual void EnableInConservativeViewVolume();
     virtual void DisableInViewVolume();
     virtual void DisableInConservativeViewVolume();
-    virtual void OnAddedToRenderBucket() {}
+    virtual void OnAddedToRenderBucket();
     virtual void GetLooseBoundingSphere(Vector& vPosition, float& fRadius);
     virtual void GetMinimumBoundingBox();
     virtual void GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum);
@@ -1588,7 +1588,7 @@ public:
     virtual bool ISRShouldTestVisibility();
     virtual void ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum);
     virtual void ISRRender(Scene* pScene);
-    virtual void ISRDoPostRendering() {}
+    virtual void ISRDoPostRendering();
     virtual bool ISRIsEffect();
     virtual bool ISRIsTransparent();
     virtual float ISRGetDistance();

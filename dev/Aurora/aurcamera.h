@@ -186,9 +186,7 @@ public:
     {
         return m_bViewVolumeSet;
     }
-    virtual void GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum)
-    {
-    }
+    virtual void GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum);
     virtual Vector MapToScreen(Vector vPoint, bool bNormalize);
     virtual Vector GetLookDir();
     virtual Vector GetUpDir();

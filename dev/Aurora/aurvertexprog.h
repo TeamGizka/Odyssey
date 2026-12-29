@@ -11,10 +11,7 @@ class VertexProgram
 public:
     VertexProgram(char* sProgram, D3DVERTEXELEMENT9* pDeclaration, const char* sName, bool bLighting,
                   bool bWorldSpaceLights, bool bFixedFunction);
-    ~VertexProgram()
-    {
-        DestroyDeviceShader();
-    }
+    ~VertexProgram();
 
     static void SetCacheDirty();
     static void EnableCache(bool bEnable);

@@ -1361,6 +1361,14 @@ MdlNodeSkin* MdlNode::AsMdlNodeSkin()
         return 0;
 }
 
+MdlNodeTrigger* MdlNode::AsMdlNodeTrigger()
+{
+    if ((m_nNodeType & (MDL_NODE_HEADER | MDL_NODE_TRIGGER)) ==
+        (MDL_NODE_HEADER | MDL_NODE_TRIGGER))
+        return (MdlNodeTrigger*)this;
+    return 0;
+}
+
 // PC 0x0059D160
 MdlNodeTriMesh* MdlNode::AsMdlNodeTriMesh()
 {
@@ -1377,6 +1385,10 @@ MdlNodeDanglyBone* MdlNode::AsMdlNodeDanglyBone()
         return (MdlNodeDanglyBone*)this;
     else
         return 0;
+}
+
+void MdlNodeDanglyBone::InternalDestructor()
+{
 }
 
 // PC 0x0059D190
@@ -3239,6 +3251,10 @@ void Gob::EnableRenderGobBBox(const Vector& vBoundingBox)
 {
 }
 
+void Gob::DisableRenderGobBBox()
+{
+}
+
 // PC 0x005AD430
 static void findalllightparts(Part* pPart, List<PartLight*>& lLights)
 {
@@ -3537,6 +3553,14 @@ void Gob::DeleteLocalMaterial()
         delete lstMaterials[i];
     }
 }
+
+void Gob::EnableRenderBumpedOut(char* sTexture, float fHeight)
+{
+}
+
+void Gob::DisableRenderBumpedOut()
+{
+}
 // PC 0x005ADE30
 void Gob::SetLightPriority(int nPriority)
 {
@@ -3728,6 +3752,11 @@ char* lasthitpart(char* sArguments)
 // PC 0x0059F6F0
 int Part::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit,
                        CHitInfo* pHitInfo, float fRadius)
+{
+    return 0;
+}
+
+int PartSkin::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pHitInfo, float fRadius)
 {
     return 0;
 }
@@ -4482,6 +4511,11 @@ int PartSkin::GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadi
     fRadius = fLength * 1.15f;
     return 3;
 }
+
+int PartCloth::GetBoundsReferenceFrame()
+{
+    return 1;
+}
 extern const int clothdynamicbbox;
 // PC 0x005A0720
 int PartCloth::GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius,
@@ -4502,6 +4536,11 @@ int PartCloth::GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRad
     GetWorld(vMinimum, qOrientation);
     fRadius = pNode->m_fSphereRadius;
     return 3;
+}
+
+int PartCollision::GetBoundsReferenceFrame()
+{
+    return 0;
 }
 // PC 0x005A07F0
 int Gob::ReplaceTexture(char* sOld, char* sNew)
@@ -7138,6 +7177,10 @@ void Gob::BillBoard(Camera* pCamera)
     m_qOrientation = qRotation * m_qOrientation;
     m_qOrientation = YawPitchRoll(Yaw(m_qOrientation), Pitch(m_qOrientation), fRoll);
 }
+
+void Gob::OnAddedToRenderBucket()
+{
+}
 // PC 0x005A1810
 bool Gob::IsSelector()
 {
@@ -7202,6 +7245,10 @@ void Gob::ISRRender(Scene* pScene)
         D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
     }
     m_vPreviousPosition = m_vPosition;
+}
+
+void Gob::ISRDoPostRendering()
+{
 }
 // PC 0x005A19C0
 bool Gob::ISRIsEffect()

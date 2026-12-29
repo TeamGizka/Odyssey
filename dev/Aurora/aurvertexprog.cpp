@@ -2573,6 +2573,11 @@ VertexProgram::VertexProgram(char* sProgram, D3DVERTEXELEMENT9* pDeclaration, co
     m_sName[sizeof(m_sName) - 1] = 0;
 }
 
+VertexProgram::~VertexProgram()
+{
+    DestroyDeviceShader();
+}
+
 void VertexProgram::DestroyDeviceShader()
 {
     if (m_bLoaded)

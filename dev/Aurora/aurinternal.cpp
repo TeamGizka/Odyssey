@@ -208,6 +208,10 @@ void SetVSync(int nVSync)
 {
 }
 
+CAurInternalDX::CAurInternalDX()
+{
+}
+
 // PC 0x005FF5E0
 void CAurInternalDX::Reshape(int nWidth, int nHeight)
 {

@@ -125,6 +125,12 @@ void CResourceLoader::ResourceRequest(unsigned long nOffset, unsigned long nSize
     m_pResourceMap->insert(cResource);
 }
 
+CList::CList()
+{
+    m_pTail = NULL;
+    m_pHead = NULL;
+}
+
 void CList::InsertNode(ListNode* pNode)
 {
     pNode->m_pPrev = NULL;
@@ -139,6 +145,26 @@ void CList::InsertNode(ListNode* pNode)
         pNode->m_pNext = NULL;
         m_pHead = pNode;
         m_pTail = pNode;
+    }
+}
+
+void CList::MoveNodeToFront(ListNode* pNode)
+{
+    if (m_pHead != m_pTail && pNode != NULL && pNode != m_pHead)
+    {
+        pNode->m_pPrev->m_pNext = pNode->m_pNext;
+        if (pNode == m_pTail)
+        {
+            m_pTail = m_pTail->m_pPrev;
+        }
+        else
+        {
+            pNode->m_pNext->m_pPrev = pNode->m_pPrev;
+        }
+        pNode->m_pPrev = NULL;
+        pNode->m_pNext = m_pHead;
+        m_pHead->m_pPrev = pNode;
+        m_pHead = pNode;
     }
 }
 
@@ -453,6 +479,28 @@ void MetaFontCollection::UnRegisterFont(unsigned char nFontID)
         delete ms_pmapRegisteredFonts;
         ms_pmapRegisteredFonts = NULL;
     }
+}
+
+char* MetaFontCollection::GetFontInfoLocation(const CharPair& cPair)
+{
+    if (ms_pmapRegisteredFonts != NULL)
+    {
+        RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->find(cPair.m_nFontID);
+        if (it != ms_pmapRegisteredFonts->end())
+            return it->second.m_szFontInfoFile;
+    }
+    return NULL;
+}
+
+char* MetaFontCollection::GetFontBitmapLocation(const CharPair& cPair)
+{
+    if (ms_pmapRegisteredFonts != NULL)
+    {
+        RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->find(cPair.m_nFontID);
+        if (it != ms_pmapRegisteredFonts->end())
+            return it->second.m_szBitmapFile;
+    }
+    return NULL;
 }
 
 // PC 0x00642AA0
@@ -890,4 +938,18 @@ unsigned char CMetaFont::GetFontID(wchar_t wChar) const
     if (wChar < FONTCACHE_EA_CHAR_FIRST)
         return m_nFontID;
     return m_nEaFontID;
+}
+
+CMetaFont::CMetaFont(unsigned char nID, unsigned char nFontID, unsigned char nEaFontID, unsigned char nFlags, float fScale, float fEaScale)
+{
+    m_nID = nID;
+    m_nFontID = nFontID;
+    m_nEaFontID = nEaFontID;
+    m_nFlags = nFlags;
+    m_fScale = fScale;
+    m_fEaScale = fEaScale;
+}
+
+CMetaFont::~CMetaFont()
+{
 }

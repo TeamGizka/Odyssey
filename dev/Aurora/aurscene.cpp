@@ -1342,10 +1342,6 @@ extern int enablerimlighting;
 //
 //
 //
-//
-//
-//
-
 // PC 0x005E5290
 static char* RIM_DIRECTORY_DEFAULT()
 {
@@ -2178,6 +2174,10 @@ char* disableforceanimatins(char* sArguments)
     }
     pGob->SetForceAnimate(false);
     return "Success.";
+}
+
+void Scene::DoDistortionBuckets()
+{
 }
 
 // PC 0x005E86A0
@@ -6208,6 +6208,11 @@ RenderOptions::RenderOptions()
 // PC 0x005E7FA0
 RenderOptions::~RenderOptions()
 {
+}
+
+Scene* RenderOptions::GetScene()
+{
+    return m_pScene;
 }
 
 // PC 0x005E7FB0

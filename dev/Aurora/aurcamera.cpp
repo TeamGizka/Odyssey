@@ -735,3 +735,7 @@ CAurCamera* NewCAurCamera(char* sName)
 {
     return new Camera(sName);
 }
+
+void Camera::GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum)
+{
+}

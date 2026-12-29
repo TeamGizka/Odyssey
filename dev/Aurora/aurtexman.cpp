@@ -341,6 +341,11 @@ void CAurTextureBasic::SetAlphaMean(float fMean)
         m_fAlphaMean = fMean;
     }
 }
+
+float CAurTextureBasic::GetAlphaMean() const
+{
+    return m_fAlphaMean;
+}
 // PC 0x00599060
 void CAurTextureBasic::SetByteMean(float fMean)
 {

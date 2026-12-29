@@ -89,10 +89,7 @@ class TimeTrigger
 {
 public:
     TimeTrigger(float fTime, char* sCommand);
-    ~TimeTrigger()
-    {
-        timetriggers.Remove(this);
-    }
+    ~TimeTrigger();
 
     float m_fTime;
     char m_sCommand[256];
@@ -295,6 +292,11 @@ TimeTrigger::TimeTrigger(float fTime, char* sCommand)
         }
     }
     timetriggers.Insert(this, i);
+}
+
+TimeTrigger::~TimeTrigger()
+{
+    timetriggers.Remove(this);
 }
 // PC 0x005D9830
 void DoTimeTriggers()

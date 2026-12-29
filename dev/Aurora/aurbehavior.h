@@ -33,7 +33,7 @@ public:
 
     virtual void SetScene(int nFlags) {}
     virtual int Control(float fTimeStep);
-    virtual void Message(char* sMessage) {}
+    virtual void Message(char* sMessage);
     virtual int GetType() { return 0; }
     virtual CAurBehaviorAttach* AsBehaviorAttach()
     {

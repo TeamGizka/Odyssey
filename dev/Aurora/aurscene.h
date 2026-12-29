@@ -195,7 +195,7 @@ public:
     virtual bool GetBrightenEnabled() { return m_bBrightenEnabled; }  // PC 0x005E7F90
     virtual void SetFilmNoiseTexture(const char* sTexture);
     virtual const char* GetFilmNoiseTexture() const;
-    virtual Scene* GetScene() { return m_pScene; }
+    virtual Scene* GetScene();
     virtual void SetScene(CAurScene* pScene) { m_pScene = (Scene*)pScene; }
 
     Scene* m_pScene;
@@ -403,7 +403,7 @@ public:
     virtual void DoPreRendering(List<int>* pVisible);
     virtual void DoPostRendering();
     virtual void DoRenderableBuckets(int nStage, List<int>& lstVisible);
-    virtual void DoDistortionBuckets() {}
+    virtual void DoDistortionBuckets();
     virtual void DoBinBucket();
     virtual void GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, List<Gob*>& lstReceivers);
     virtual void ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nStencil, List<Gob*>& lstCasters);

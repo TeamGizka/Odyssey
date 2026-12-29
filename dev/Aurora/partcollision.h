@@ -82,7 +82,7 @@ public:
     virtual bool IsRenderable();
     virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum,
                                    float& fRadius, AuroraBoundsType nType) { return 0; }
-    virtual int GetBoundsReferenceFrame() { return 0; }
+    virtual int GetBoundsReferenceFrame();
 
     virtual Vector GetCenter() const = 0;
     virtual const Vector& GetMovementDirection() const { return m_vMovementDirection; }

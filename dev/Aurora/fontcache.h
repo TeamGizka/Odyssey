@@ -128,11 +128,7 @@ class CList
 public:
     void InsertNode(ListNode*);
     void MoveNodeToBack(ListNode*);
-    CList()
-    {
-        m_pTail = NULL;
-        m_pHead = NULL;
-    }
+    CList();
 
     ~CList()
     {
@@ -154,25 +150,7 @@ public:
     }
 
     // PC 0x00642A40
-    void MoveNodeToFront(ListNode* pNode)
-    {
-        if (m_pHead != m_pTail && pNode != NULL && pNode != m_pHead)
-        {
-            pNode->m_pPrev->m_pNext = pNode->m_pNext;
-            if (pNode == m_pTail)
-            {
-                m_pTail = m_pTail->m_pPrev;
-            }
-            else
-            {
-                pNode->m_pNext->m_pPrev = pNode->m_pPrev;
-            }
-            pNode->m_pPrev = NULL;
-            pNode->m_pNext = m_pHead;
-            m_pHead->m_pPrev = pNode;
-            m_pHead = pNode;
-        }
-    }
+    void MoveNodeToFront(ListNode* pNode);
 
     ListNode* m_pHead;
     ListNode* m_pTail;
@@ -181,15 +159,7 @@ public:
 class CMetaFont
 {
 public:
-    CMetaFont(unsigned char nID, unsigned char nFontID, unsigned char nEaFontID, unsigned char nFlags, float fScale, float fEaScale)
-    {
-        m_nID = nID;
-        m_nFontID = nFontID;
-        m_nEaFontID = nEaFontID;
-        m_nFlags = nFlags;
-        m_fScale = fScale;
-        m_fEaScale = fEaScale;
-    }
+    CMetaFont(unsigned char nID, unsigned char nFontID, unsigned char nEaFontID, unsigned char nFlags, float fScale, float fEaScale);
     CMetaFont(const CMetaFont& cMetaFont)
     {
         m_nFlags = cMetaFont.m_nFlags;
@@ -199,7 +169,7 @@ public:
         m_fScale = cMetaFont.m_fScale;
         m_fEaScale = cMetaFont.m_fEaScale;
     }
-    ~CMetaFont() {}
+    ~CMetaFont();
     CMetaFont& operator=(const CMetaFont& cMetaFont)
     {
         m_nID = cMetaFont.m_nID;
@@ -259,27 +229,9 @@ public:
     static CMetaFont* GetMetaFont(unsigned char nMetaFontID);
     int GetFontHeight(const CharPair&);
 
-    static char* GetFontInfoLocation(const CharPair& cPair)
-    {
-        if (ms_pmapRegisteredFonts != NULL)
-        {
-            RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->find(cPair.m_nFontID);
-            if (it != ms_pmapRegisteredFonts->end())
-                return it->second.m_szFontInfoFile;
-        }
-        return NULL;
-    }
+    static char* GetFontInfoLocation(const CharPair& cPair);
 
-    static char* GetFontBitmapLocation(const CharPair& cPair)
-    {
-        if (ms_pmapRegisteredFonts != NULL)
-        {
-            RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->find(cPair.m_nFontID);
-            if (it != ms_pmapRegisteredFonts->end())
-                return it->second.m_szBitmapFile;
-        }
-        return NULL;
-    }
+    static char* GetFontBitmapLocation(const CharPair& cPair);
 
     static MetaFontMap* ms_pmapMetaFont;
     static RegisteredFontMap* ms_pmapRegisteredFonts;
