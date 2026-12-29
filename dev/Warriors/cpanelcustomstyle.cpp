@@ -371,11 +371,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
 
 // PC 0x0054CF40
 CPanelCustomStyle::CPanelCustomStyle(CManagerWarriors* pManager)
@@ -408,13 +403,7 @@ CPanelCustomStyle::CPanelCustomStyle(CManagerWarriors* pManager)
     PreselectLockedStyles();
     StopLoadFromLayout();
     SetActiveControl(&m_lButtons[0], FALSE);
-    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-    if (pModelView == NULL)
-    {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
-        pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-    }
-    pModelView->AddParentPanel(this);
+    GrabModelView();
 }
 
 // PC 0x0054C5D0
@@ -425,6 +414,17 @@ CPanelCustomStyle::~CPanelCustomStyle()
         m_pManager->AsWarriorsManager()->GetModelView()->RemoveParentPanel(this);
     }
     ClearStyleDataArray();
+}
+
+void CPanelCustomStyle::GrabModelView()
+{
+    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+    if (pModelView == NULL)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+    }
+    pModelView->AddParentPanel(this);
 }
 
 // PC 0x0054BD50
@@ -571,6 +571,55 @@ void CPanelCustomStyle::OnAcceptChar(CGuiControl* pControl, long nParam)
             m_pManager->AsWarriorsManager()->GetCharacterSelect()->StartKeyboard();
         }
     }
+}
+
+void CPanelCustomStyle::CloseDown()
+{
+    if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
+    {
+        m_pManager->AsWarriorsManager()->GetModelView()->RemoveParentPanel(this);
+    }
+    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CUSTOM_STYLE);
+}
+
+void CPanelCustomStyle::OnY(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (m_pCustomData != NULL)
+        {
+            if (m_pCustomData->m_nStyle2 >= 0)
+            {
+                m_pCustomData->m_nStyle2 = -1;
+            }
+            else if (m_pCustomData->m_nStyle1 >= 0)
+            {
+                m_pCustomData->m_nStyle1 = -1;
+            }
+            SyncControls();
+        }
+    }
+}
+
+void CPanelCustomStyle::OnEnterStyle(CGuiControl* pControl, long nParam)
+{
+    CGuiLabelHilight* pLabel;
+    if (pControl != NULL && (pLabel = pControl->AsLabelHilight()) != NULL)
+    {
+        SetDescription(g_pRules->Get2DArrays()->GetStyleSuperListTable()->GetINTEntry(pLabel->GetUserData(), STYLES_DESCRIPTION));
+    }
+}
+
+void CPanelCustomStyle::UpdateAText()
+{
+}
+
+void CPanelCustomStyle::UpdateYText()
+{
+}
+
+void CPanelCustomStyle::UpdateXText()
+{
 }
 
 // PC 0x0054BD70
