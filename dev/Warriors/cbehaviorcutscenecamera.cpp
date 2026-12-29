@@ -29,6 +29,7 @@
 #include "cplayercreature.h"
 #include "croom.h"
 #include "cguimanager.h"
+#include "cwaypoint.h"
 #include "cgui.h"
 #include "Lti/RenderSystem.h"
 
@@ -452,6 +453,18 @@ bool CCutsceneCamera::MoveToObject(CObjectId oidTarget, float fOffset, float fTi
         return true;
     }
     return false;
+}
+
+void CCutsceneCamera::SetOrientation(Vector vOrientation, float fTime, int bPauseConversation)
+{
+    float fPitch = Pitch(vOrientation) + 90.0f;
+    float fYaw = Yaw(vOrientation);
+    SetOrientation(YawPitchRoll(fYaw, fPitch, 0.0f), fTime, bPauseConversation);
+    if (bPauseConversation)
+    {
+        SetPauseConversationStateOn(CUTSCENE_CAMERA_ORIENTATION);
+    }
+    SetState(CUTSCENE_CAMERA_ORIENTATION);
 }
 
 // PC 0x0041A260
@@ -2221,4 +2234,520 @@ void CCutsceneCommandQueue::AddWaypointCommand(CObjectId oidWaypoint, float fTim
     pCommand->m_oidWaypoint = oidWaypoint;
     pCommand->m_fTime = fTime;
     m_lCommands.AddTail(pCommand);
+}
+
+char* cutscenecam(char* sArguments)
+{
+    if (strcmp(sArguments, "1") == 0)
+    {
+        g_pAppBase->GetCampaign()->StartCutscene(CObjectId::INVALID_OID, FALSE, FALSE, -1.0f, -1.0f, FALSE);
+        return "Cutscene Started.";
+    }
+    g_pAppBase->GetCampaign()->EndCutscene(TRUE, FALSE, TRUE);
+    return "Cutscene Done.";
+}
+
+char* cutscenecam_movetopoint(char* sArguments)
+{
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    float fOffset = 0.0f;
+    float fTime = 0.0f;
+    if (sscanf(sArguments, "%f %f %f %f %f", &vPosition.m_fX, &vPosition.m_fY, &vPosition.m_fZ, &fOffset, &fTime) != 5)
+    {
+        return "Usage: cutscenecam_movetopoint posx posy posz offset time(sec) smooth";
+    }
+
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->MoveToPosition(vPosition, fOffset, fTime, FALSE, TRUE);
+    return "ok";
+}
+
+char* cutscenecam_movetoobject(char* sArguments)
+{
+    char szTag[128];
+    float fOffset = 0.0f;
+    float fTime = 0.0f;
+    if (sscanf(sArguments, "%s %f %f", szTag, &fOffset, &fTime) != 3)
+    {
+        return "Usage: cutscenecam_movetoobject tag offset time(sec)";
+    }
+
+    CObjectId oidTarget = g_pAppBase->GetCampaign()->FindObjectInTagLookup(szTag, 0, 0);
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->MoveToObject(oidTarget, fOffset, fTime, FALSE, TRUE);
+    return "ok";
+}
+
+char* cutscenecam_orbitpoint(char* sArguments)
+{
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    float fSpeed = 0.0f;
+    if (sscanf(sArguments, "%f %f %f %f", &vPosition.m_fX, &vPosition.m_fY, &vPosition.m_fZ, &fSpeed) != 4)
+    {
+        return "Usage: cutscenecam_orbitpoint posx posy posz speed(m/sec)";
+    }
+
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->OrbitPosition(vPosition, fSpeed);
+    return "ok";
+}
+
+char* cutscenecam_orbitobject(char* sArguments)
+{
+    float fSpeed = 0.0f;
+    if (sscanf(sArguments, "%f", &fSpeed) != 1)
+    {
+        return "Usage: cutscenecam_orbitobject speed(m/sec)";
+    }
+
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->OrbitObject(pPlayer->GetId(), fSpeed);
+    return "ok";
+}
+
+char* cutscenecam_targetpoint(char* sArguments)
+{
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    float fTime = 0.0f;
+    if (sscanf(sArguments, "%f %f %f %f", &vPosition.m_fX, &vPosition.m_fY, &vPosition.m_fZ, &fTime) != 4)
+    {
+        return "Usage: cutscenecam_targetpoint posx posy posz time(sec)";
+    }
+
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->TargetPosition(vPosition, fTime, FALSE);
+    return "ok";
+}
+
+char* cutscenecam_targetobject(char* sArguments)
+{
+    float fTime = 0.0f;
+    float fOffset = 0.0f;
+    int nTrackStyle = 0;
+    if (sscanf(sArguments, "%f %f %d", &fTime, &fOffset, &nTrackStyle) != 3)
+    {
+        return "Usage: cutscenecam_targetobject time(sec) offset trackstyle(0,1,2)";
+    }
+
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->TargetObject(pPlayer->GetId(), fTime, fOffset, nTrackStyle, FALSE);
+    return "ok";
+}
+
+char* cutscenecam_orient(char* sArguments)
+{
+    Vector vOrientation(0.0f, 0.0f, 0.0f);
+    float fTime = 0.0f;
+    if (sscanf(sArguments, "%f %f %f %f", &vOrientation.m_fX, &vOrientation.m_fY, &vOrientation.m_fZ, &fTime) != 4)
+    {
+        return "Usage: cutscenecam_movetopoint yaw pitch roll time(sec)";
+    }
+
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->SetOrientation(vOrientation, fTime, FALSE);
+    return "ok";
+}
+
+char* cutscenecam_truck(char* sArguments)
+{
+    float fDistance = 0.0f;
+    float fTime = 0.0f;
+    if (sscanf(sArguments, "%f %f", &fDistance, &fTime) != 2)
+    {
+        return "Usage: cutscenecam_truck distance time(sec)";
+    }
+
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->Truck(fDistance, fTime, FALSE, TRUE);
+    return "ok";
+}
+
+char* cutscenecam_dolly(char* sArguments)
+{
+    float fDistance = 0.0f;
+    float fTime = 0.0f;
+    if (sscanf(sArguments, "%f %f", &fDistance, &fTime) != 2)
+    {
+        return "Usage: cutscenecam_dolly distance time(sec)";
+    }
+
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->Dolly(fDistance, fTime, FALSE, TRUE);
+    return "ok";
+}
+
+char* cutscenecam_boom(char* sArguments)
+{
+    float fDistance = 0.0f;
+    float fTime = 0.0f;
+    if (sscanf(sArguments, "%f %f", &fDistance, &fTime) != 2)
+    {
+        return "Usage: cutscenecam_boom distance time(sec)";
+    }
+
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->Boom(fDistance, fTime, FALSE, TRUE);
+    return "ok";
+}
+
+char* cutscenecam_pan(char* sArguments)
+{
+    float fDegrees = 0.0f;
+    float fTime = 0.0f;
+    if (sscanf(sArguments, "%f %f", &fDegrees, &fTime) != 2)
+    {
+        return "Usage: cutscenecam_pan degrees time(sec)";
+    }
+
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->Pan(fDegrees, fTime, FALSE, FALSE, TRUE);
+    return "ok";
+}
+
+char* cutscenecam_tilt(char* sArguments)
+{
+    float fDegrees = 0.0f;
+    float fTime = 0.0f;
+    if (sscanf(sArguments, "%f %f", &fDegrees, &fTime) != 2)
+    {
+        return "Usage: cutscenecam_tilt degrees time(sec)";
+    }
+
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->Tilt(fDegrees, fTime, FALSE, TRUE);
+    return "ok";
+}
+
+char* cutscenecam_roll(char* sArguments)
+{
+    float fDegrees = 0.0f;
+    float fTime = 0.0f;
+    if (sscanf(sArguments, "%f %f", &fDegrees, &fTime) != 2)
+    {
+        return "Usage: cutscenecam_roll degrees time(sec)";
+    }
+
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->Bank(fDegrees, fTime, FALSE, TRUE);
+    return "ok";
+}
+
+char* cutscenecam_cleartarget(char* sArguments)
+{
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->ClearTarget(FALSE);
+    return "ok";
+}
+
+char* cutscenecam_zoom(char* sArguments)
+{
+    float fAmount = 0.0f;
+    float fTime = 0.0f;
+    if (sscanf(sArguments, "%f %f", &fAmount, &fTime) != 2)
+    {
+        return "Usage: cutscenecam_zoom amount(degrees) time(sec)";
+    }
+
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->Zoom(fAmount, fTime, FALSE, TRUE);
+    return "ok";
+}
+
+char* cutscenecam_setzoom(char* sArguments)
+{
+    float fValue = 0.0f;
+    float fTime = 0.0f;
+    if (sscanf(sArguments, "%f %f", &fValue, &fTime) != 2)
+    {
+        return "Usage: cutscenecam_zoom targetvalue(degrees) time(sec)";
+    }
+
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->SetZoom(fValue, fTime, FALSE, TRUE);
+    return "ok";
+}
+
+char* cutscenecam_stop(char* sArguments)
+{
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->Stop();
+    return "ok";
+}
+
+char* cutscenecam_cameraanimation(char* sArguments)
+{
+    char szModel[128];
+    char szAnimation[128];
+    float fFOV = 0.0f;
+    int nPauseConversation = 0;
+    int nLooping = 0;
+    if (sscanf(sArguments, "%s %s %f %d %d", szModel, szAnimation, &fFOV, &nLooping, &nPauseConversation) != 5)
+    {
+        return "Usage: cutscenecam_cameraanimation model animation FOV bLooping bPauseConversation";
+    }
+
+    CExoString sModel(szModel);
+    CExoString sAnimation(szAnimation);
+    g_pAppBase->GetCampaign()->CutsceneCameraAnimation(sModel, sAnimation, fFOV, nLooping != 0, nPauseConversation != 0);
+    return "ok";
+}
+
+char* cutscenecam_stuntanimation(char* sArguments)
+{
+    char szModel[128];
+    char szAnimation[128];
+    int nLooping = 0;
+    int nPauseConversation = 0;
+    int nMoveToOrigin = 0;
+    if (sscanf(sArguments, "%s %s %d %d %d", szModel, szAnimation, &nLooping, &nMoveToOrigin, &nPauseConversation) != 5)
+    {
+        return "Usage: cutscenecam_stuntanimation model animation bLooping bMoveToOrigin nPauseConvo NOTE* Target must be player!";
+    }
+
+    CExoString sModel(szModel);
+    CExoString sAnimation(szAnimation);
+    g_pAppBase->GetCampaign()->CutsceneStuntModelAnimation(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf, sModel, sAnimation, nLooping != 0, nMoveToOrigin != 0, nPauseConversation != 0, 1.0f);
+    return "ok";
+}
+
+char* cutscenecam_dialogshot(char* sArguments)
+{
+    int nShotType = 0;
+    int nShotLength = 0;
+    int nEmphasis = 0;
+    float fHeight = 0.0f;
+    int nReactive = 0;
+    if (sscanf(sArguments, "%d %d %d %f %d", &nShotType, &nShotLength, &nEmphasis, &fHeight, &nReactive) != 5)
+    {
+        return "Usage: cutscenecam_dialogshot shottype shotsize emphasis height breactive";
+    }
+
+    CObjectId oidSpeaker = CObjectId::INVALID_OID;
+    CObjectId oidListener = CObjectId::INVALID_OID;
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->DialogShotCamera(nShotType, nShotLength, nEmphasis, fHeight, nReactive, oidSpeaker, oidListener, 0, 0);
+    return "ok";
+}
+
+char* cutscenecam_camera(char* sArguments)
+{
+    char szTag[255];
+    float fTime;
+    int nQueued = 0;
+    if (sscanf(sArguments, "%s %f %d", szTag, &fTime, &nQueued) != 3)
+    {
+        return "Usage: cutscenecam_camera tag time queued";
+    }
+
+    CGameObject* pWaypoint = g_pAppBase->GetCampaign()->GetObjectByTag(szTag, g_pAppBase->GetCampaign()->GetActiveAreaIndex(), OBJECT_TYPE_CAMERAWAYPOINT);
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->LoadCameraWaypoint(pWaypoint->GetId(), fTime, nQueued != 0, FALSE);
+    return "ok";
+}
+
+char* cutscenecam_propload(char* sArguments)
+{
+    char szResRef[128];
+    char szTag[128];
+    CResRef cResRef;
+    if (sscanf(sArguments, "%s %s", szResRef, szTag) != 2)
+    {
+        return "Usage: cutscenecam_propload resref tag";
+    }
+
+    cResRef = szResRef;
+    CExoString sTag(szTag);
+    g_pAppBase->GetCampaign()->CutscenePropLoad(cResRef, sTag);
+    return "ok";
+}
+
+char* cutscenecam_propunload(char* sArguments)
+{
+    char szTag[128];
+    if (sscanf(sArguments, "%s", szTag) != 1)
+    {
+        return "Usage: cutscenecam_propunload tag";
+    }
+
+    CExoString sTag(szTag);
+    g_pAppBase->GetCampaign()->CutscenePropUnload(sTag);
+    return "ok";
+}
+
+char* cutscenecam_propattach(char* sArguments)
+{
+    char szTag[128];
+    char szAttachTo[128];
+    char szPart[128];
+    if (sscanf(sArguments, "%s %s %s", szTag, szAttachTo, szPart) != 3)
+    {
+        return "Usage: cutscenecam_propattach tag attachtotag partname";
+    }
+
+    CExoString sTag(szTag);
+    CExoString sAttachTo(szAttachTo);
+    CExoString sPart(szPart);
+    g_pAppBase->GetCampaign()->CutscenePropAttach(sTag, sAttachTo, sPart);
+    return "ok";
+}
+
+char* cutscenecam_propdetach(char* sArguments)
+{
+    char szTag[128];
+    if (sscanf(sArguments, "%s", szTag) != 1)
+    {
+        return "Usage: cutscenecam_propattach tag";
+    }
+
+    CExoString sTag(szTag);
+    g_pAppBase->GetCampaign()->CutscenePropDetach(sTag);
+    return "ok";
+}
+
+char* cutscenecam_propsetposition(char* sArguments)
+{
+    char szTag[128];
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    if (sscanf(sArguments, "%s %f %f %f", szTag, &vPosition.m_fX, &vPosition.m_fY, &vPosition.m_fZ) != 4)
+    {
+        return "Usage: cutscenecam_propsetposition proptag posx posy posz";
+    }
+
+    CExoString sTag(szTag);
+    g_pAppBase->GetCampaign()->CutscenePropSetPosition(sTag, vPosition);
+    return "ok";
+}
+
+char* cutscenecam_propsetorientation(char* sArguments)
+{
+    char szTag[128];
+    Vector vOrientation(0.0f, 0.0f, 0.0f);
+    if (sscanf(sArguments, "%s %f %f %f", szTag, &vOrientation.m_fX, &vOrientation.m_fY, &vOrientation.m_fZ) != 4)
+    {
+        return "Usage: cutscenecam_propsetposition proptag orientx orienty orientz";
+    }
+
+    CExoString sTag(szTag);
+    g_pAppBase->GetCampaign()->CutscenePropSetOrientation(sTag, vOrientation);
+    return "ok";
+}
+
+char* cutscenecam_propplayanimation(char* sArguments)
+{
+    char szTag[128];
+    char szAnimation[128];
+    int nLooping = 0;
+    if (sscanf(sArguments, "%s %s %d", szTag, szAnimation, &nLooping) != 3)
+    {
+        return "Usage: cutscenecam_propplayanimation proptag animation blooping";
+    }
+
+    CExoString sTag(szTag);
+    CExoString sAnimation(szAnimation);
+    g_pAppBase->GetCampaign()->CutscenePropPlayAnimation(sTag, sAnimation, nLooping != 0);
+    return "ok";
+}
+
+char* setcamera(char* sArguments)
+{
+    char szTag[128];
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    Vector vOrientation(0.0f, 0.0f, 0.0f);
+    float fFieldOfView;
+    float fMicDistance;
+    CObjectId oidCamera;
+    if (sscanf(sArguments, "%s %f %f %f %f %f %f %f %f", szTag, &vPosition.m_fX, &vPosition.m_fY, &vPosition.m_fZ, &vOrientation.m_fX, &vOrientation.m_fY, &vOrientation.m_fZ, &fFieldOfView, &fMicDistance) != 9)
+    {
+        return "Usage: setcamera cameratag pos.x pos.y pos.z dir.x dir.y dir.z fov micdistance";
+    }
+
+    CExoString sTag(szTag);
+    oidCamera = g_pAppBase->GetCampaign()->FindObjectInTagLookup(sTag.LowerCase(), 0, OBJECT_TYPE_CAMERAWAYPOINT);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCamera);
+    if (pObject)
+    {
+        pObject->AsCCameraWaypoint()->m_cPositional.SetPosition(vPosition);
+        pObject->AsCCameraWaypoint()->m_cPositional.SetOrientation(vOrientation);
+        pObject->AsCCameraWaypoint()->m_fFieldOfView = fFieldOfView;
+        pObject->AsCCameraWaypoint()->m_fMicDistance = fMicDistance;
+    }
+    else
+    {
+        pObject = g_pAppBase->GetCampaign()->CreateDynamicGameObject(CResRef(""), OBJECT_TYPE_CAMERAWAYPOINT);
+        if (pObject)
+        {
+            pObject->AsCCameraWaypoint()->m_sTag = sTag;
+            pObject->AsCCameraWaypoint()->m_cPositional.SetPosition(vPosition);
+            pObject->AsCCameraWaypoint()->m_cPositional.SetOrientation(vOrientation);
+            pObject->AsCCameraWaypoint()->m_fFieldOfView = fFieldOfView;
+            pObject->AsCCameraWaypoint()->m_fMicDistance = fMicDistance;
+            pObject->AsCCameraWaypoint()->Activate();
+            g_pAppBase->GetCampaign()->AddObjectToTagLookup(pObject->GetTag(), pObject->GetId().GetId(), 1);
+        }
+    }
+    return "ok";
+}
+
+char* setwaypoint(char* sArguments)
+{
+    char szTag[128];
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    Vector vOrientation(0.0f, 0.0f, 0.0f);
+    if (sscanf(sArguments, "%s %f %f %f %f %f %f", szTag, &vPosition.m_fX, &vPosition.m_fY, &vPosition.m_fZ, &vOrientation.m_fX, &vOrientation.m_fY, &vOrientation.m_fZ) != 7)
+    {
+        return "Usage: setwaypoint waypointtag pos.x pos.y pos.z dir.x dir.y dir.z";
+    }
+
+    CExoString sTag(szTag);
+    CObjectId oidWaypoint = g_pAppBase->GetCampaign()->FindObjectInTagLookup(sTag.LowerCase(), 0, OBJECT_TYPE_WAYPOINT);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidWaypoint);
+    if (pObject)
+    {
+        CWaypoint* pWaypoint = pObject->AsCWaypoint();
+        pWaypoint->m_cPositional.SetPositionWithHeightCheck(vPosition, pWaypoint->GetArea());
+        pObject->AsCWaypoint()->m_cPositional.SetOrientation(vOrientation);
+    }
+    else
+    {
+        pObject = g_pAppBase->GetCampaign()->CreateDynamicGameObject(CResRef(""), OBJECT_TYPE_WAYPOINT);
+        if (pObject)
+        {
+            pObject->AsCWaypoint()->m_sTag = sTag;
+            pObject->AsCWaypoint()->SetPosition(vPosition);
+            pObject->AsCWaypoint()->m_cPositional.SetOrientation(vOrientation);
+            pObject->AsCWaypoint()->Activate();
+            g_pAppBase->GetCampaign()->AddObjectToTagLookup(pObject->GetTag(), pObject->GetId().GetId(), 1);
+        }
+    }
+    return "ok";
+}
+
+char* cutscenecam_enablecameradebugmode(char* sArguments)
+{
+    return "CameraDebugMode Enabled: Push Y to ACTIVATE the debug camera.";
+}
+
+char* cutscenecam_disablecameradebugmode(char* sArguments)
+{
+    return "ok";
+}
+
+char* cutscenecam_targetmidpoint(char* sArguments)
+{
+    char szTag1[128];
+    char szTag2[128];
+    float fTime = 0.0f;
+    if (sscanf(sArguments, "%s %s %f", szTag1, szTag2, &fTime) != 3)
+    {
+        return "Usage: cutscenecam_midpoint tag1 tag2 time(sec)";
+    }
+
+    CExoString sTag1(szTag1);
+    CExoString sTag2(szTag2);
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->TargetMidpoint(g_pAppBase->GetCampaign()->FindObjectInTagLookup(sTag1.LowerCase(), 0, 0), g_pAppBase->GetCampaign()->FindObjectInTagLookup(sTag2.LowerCase(), 0, 0), 0.0f, FALSE);
+    return "ok";
+}
+
+char* cutscenecam_smooth(char* sArguments)
+{
+    float fTime = 0.0f;
+    if (sscanf(sArguments, "%f ", &fTime) != 1)
+    {
+        return "Usage: cutscenecam_smooth fTime";
+    }
+
+    g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->SmoothPath(
+        g_pAppBase->GetCampaign()->FindObjectInTagLookup("c1", 0, 0),
+        g_pAppBase->GetCampaign()->FindObjectInTagLookup("c2", 0, 0),
+        g_pAppBase->GetCampaign()->FindObjectInTagLookup("c3", 0, 0),
+        g_pAppBase->GetCampaign()->FindObjectInTagLookup("c4", 0, 0),
+        g_pAppBase->GetCampaign()->FindObjectInTagLookup("c5", 0, 0),
+        g_pAppBase->GetCampaign()->FindObjectInTagLookup("c6", 0, 0),
+        g_pAppBase->GetCampaign()->FindObjectInTagLookup("c7", 0, 0),
+        g_pAppBase->GetCampaign()->FindObjectInTagLookup("c8", 0, 0),
+        fTime, FALSE);
+    return "ok";
 }
