@@ -180,6 +180,66 @@ void RoomSceneManager::RemoveStaticPart(Part* pPart)
     }
 }
 
+// PC 0x00615170
+void RoomSceneManager::AddSpecialDynamicPart(Part* pPart)
+{
+    PartEmitter* pEmitter = pPart->AsPartEmitter();
+    PartLight* pLight = pPart->AsPartLight();
+    PartCloth* pCloth = pPart->AsPartCloth();
+
+    if (pEmitter != NULL)
+    {
+        m_lstDynamicEmitters.Add(pEmitter);
+    }
+    else if (pLight != NULL)
+    {
+        m_lstDynamicLights.Add(pLight);
+    }
+    else if (pCloth != NULL)
+    {
+        m_lstDynamicCloths.Add(pCloth);
+    }
+    for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
+    {
+        AddSpecialDynamicPart(pPart->m_lstChildren[i]);
+    }
+}
+
+// PC 0x00615550
+void RoomSceneManager::RemoveSpecialDynamicPart(Part* pPart)
+{
+    PartEmitter* pEmitter = pPart->AsPartEmitter();
+    PartLight* pLight = pPart->AsPartLight();
+    PartCloth* pCloth = pPart->AsPartCloth();
+
+    if (pEmitter != NULL)
+    {
+        m_lstDynamicEmitters.RemoveAny(pEmitter);
+    }
+    else if (pLight != NULL)
+    {
+        if (m_pScene != NULL)
+        {
+            m_pScene->m_pLightManager->RemoveLight(pLight, 0);
+        }
+        m_lstDynamicLights.RemoveAny(pLight);
+    }
+    else if (pCloth != NULL)
+    {
+        m_lstDynamicCloths.RemoveAny(pCloth);
+    }
+    for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
+    {
+        RemoveSpecialDynamicPart(pPart->m_lstChildren[i]);
+    }
+}
+
+// Frames between two checks of the visible rooms still to load.
+#define AUR_LOCAL_NODE_FRAMES 10
+#define AUR_VISIBLE_ROOM_LOAD_FRAMES 5
+// The state AurGetResourceImageFileState gives for an image file that is ready to read.
+#define AUR_RESOURCE_IMAGE_FILE_READY 2
+
 // PC 0x00613EF0
 void AurForceLoadedRoomsUpdate()
 {
@@ -200,12 +260,6 @@ int BinOutside(CAurTriangleBin* pBin, List<Plane>& lstPlanes)
     }
     return 0;
 }
-
-// Frames between two checks of the visible rooms still to load.
-#define AUR_LOCAL_NODE_FRAMES 10
-#define AUR_VISIBLE_ROOM_LOAD_FRAMES 5
-// The state AurGetResourceImageFileState gives for an image file that is ready to read.
-#define AUR_RESOURCE_IMAGE_FILE_READY 2
 
 // PC 0x00616B30
 void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
@@ -506,35 +560,6 @@ void RoomSceneManager::GetAllCloths(List<PartCloth*>& lstCloths)
     }
 }
 
-// PC 0x00615550
-void RoomSceneManager::RemoveSpecialDynamicPart(Part* pPart)
-{
-    PartEmitter* pEmitter = pPart->AsPartEmitter();
-    PartLight* pLight = pPart->AsPartLight();
-    PartCloth* pCloth = pPart->AsPartCloth();
-
-    if (pEmitter != NULL)
-    {
-        m_lstDynamicEmitters.RemoveAny(pEmitter);
-    }
-    else if (pLight != NULL)
-    {
-        if (m_pScene != NULL)
-        {
-            m_pScene->m_pLightManager->RemoveLight(pLight, 0);
-        }
-        m_lstDynamicLights.RemoveAny(pLight);
-    }
-    else if (pCloth != NULL)
-    {
-        m_lstDynamicCloths.RemoveAny(pCloth);
-    }
-    for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
-    {
-        RemoveSpecialDynamicPart(pPart->m_lstChildren[i]);
-    }
-}
-
 // PC 0x00615C30
 int RoomSceneManager::StaticGeometryHitCheck(Vector& vStart, Vector& vEnd, SceneNode** ppNode, Vector* pHit, CHitInfo& hitInfo)
 {
@@ -624,31 +649,6 @@ bool RoomSceneManager::ClothInLocalRoom(PartCloth* pCloth)
         }
     }
     return false;
-}
-
-// PC 0x00615170
-void RoomSceneManager::AddSpecialDynamicPart(Part* pPart)
-{
-    PartEmitter* pEmitter = pPart->AsPartEmitter();
-    PartLight* pLight = pPart->AsPartLight();
-    PartCloth* pCloth = pPart->AsPartCloth();
-
-    if (pEmitter != NULL)
-    {
-        m_lstDynamicEmitters.Add(pEmitter);
-    }
-    else if (pLight != NULL)
-    {
-        m_lstDynamicLights.Add(pLight);
-    }
-    else if (pCloth != NULL)
-    {
-        m_lstDynamicCloths.Add(pCloth);
-    }
-    for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
-    {
-        AddSpecialDynamicPart(pPart->m_lstChildren[i]);
-    }
 }
 
 // PC 0x00614270

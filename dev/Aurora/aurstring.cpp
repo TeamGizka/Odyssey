@@ -583,6 +583,18 @@ int StringGob::MoveCaretTo(Vector vPosition)
     return 0;
 }
 
+// PC 0x0064A5F0
+void StringGob::RecalcDisplayData()
+{
+    m_DisplayInfo.m_fDepth = 0.0f;
+    for (int nLine = 0; nLine < m_lstStrings.m_nCount; nLine++)
+    {
+        m_pFont->CalculateVisibleStringLengthAndWidth(m_lstStrings[nLine], m_DisplayInfo.m_fWidth, false);
+        m_DisplayInfo.m_fDepth += m_lstStrings[nLine]->m_fHeight;
+    }
+    ShowAsManyLinesAsYouCan_Temp();
+}
+
 // PC 0x0064A660
 int StringGob::WrapLines(int nLine)
 {
@@ -939,18 +951,6 @@ CAurObject* StringGob::GetAttachedModel(int nIndex)
         return pGob->AsCAurObject();
     }
     return 0;
-}
-
-// PC 0x0064A5F0
-void StringGob::RecalcDisplayData()
-{
-    m_DisplayInfo.m_fDepth = 0.0f;
-    for (int nLine = 0; nLine < m_lstStrings.m_nCount; nLine++)
-    {
-        m_pFont->CalculateVisibleStringLengthAndWidth(m_lstStrings[nLine], m_DisplayInfo.m_fWidth, false);
-        m_DisplayInfo.m_fDepth += m_lstStrings[nLine]->m_fHeight;
-    }
-    ShowAsManyLinesAsYouCan_Temp();
 }
 
 // PC 0x0064ABC0

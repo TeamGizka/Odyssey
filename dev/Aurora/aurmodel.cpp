@@ -26,7 +26,6 @@ int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fSca
 #define AURMODEL_DEBUG 0
 
 int countmaxfaces = 0;
-static int aabb_direction_heuristic = 0;
 int countboxes = 0;
 int countnode = 0;
 int countmodelnodes = 0;
@@ -47,10 +46,7 @@ extern const int enableselectors = 1;
 
 static MdlNodeAABB* aabb_mesh;
 static CHitInfo* aabb_hitinfo;
-char lastspawnedobject[64];
-Vector defaultdiffuse(0.8f, 0.8f, 0.8f);
-Vector defaultambient(0.2f, 0.2f, 0.2f);
-Vector defaultspecular(0.0f, 0.0f, 0.0f);
+static int aabb_direction_heuristic = 0;
 Vector g_HitCheckBoxExpansion;
 
 const char MaxTree::MAXTREE_BASE_ID = 1;
@@ -358,15 +354,6 @@ int MaxTree::GetType()
     return m_nType & TYPE_MASK;
 }
 
-// PC 0x0059D010
-MdlNodeAABB* MdlNode::AsMdlNodeAABB()
-{
-    if ((m_nNodeType & MDLNODE_AABB_ID) == MDLNODE_AABB_ID)
-        return (MdlNodeAABB*)this;
-    else
-        return 0;
-}
-
 // PC 0x005B1FE0
 MdlNodeSkin::~MdlNodeSkin()
 {
@@ -384,24 +371,6 @@ MdlNodeSkin::~MdlNodeSkin()
     m_lstQBoneRefInv.SetSize(0);
 }
 
-// PC 0x0059D030
-MdlNodeGob* MdlNode::AsMdlNodeGob()
-{
-    if ((m_nNodeType & MDLNODE_GOB_ID) == MDLNODE_GOB_ID)
-        return (MdlNodeGob*)this;
-    else
-        return 0;
-}
-
-// PC 0x0059D070
-MdlNodeCollisionSphere* MdlNode::AsMdlNodeCollisionSphere()
-{
-    if ((m_nNodeType & MDLNODE_COLLISIONSPHERE_ID) == MDLNODE_COLLISIONSPHERE_ID)
-        return (MdlNodeCollisionSphere*)this;
-    else
-        return 0;
-}
-
 // PC 0x005AB4E0
 void MaxTree::FreeTheFreeList()
 {
@@ -417,33 +386,6 @@ void MaxTree::FreeTheFreeList()
         m_lFreeTokens[j] = D3DRender::INVALID_POOL;
     }
     m_lFreeTokens.SetSize(0);
-}
-
-// PC 0x0059D090
-MdlNodeCollisionCapsule* MdlNode::AsMdlNodeCollisionCapsule()
-{
-    if ((m_nNodeType & MDLNODE_COLLISIONCAPSULE_ID) == MDLNODE_COLLISIONCAPSULE_ID)
-        return (MdlNodeCollisionCapsule*)this;
-    else
-        return 0;
-}
-
-// PC 0x0059D0B0
-MdlNodeCollisionLozenge* MdlNode::AsMdlNodeCollisionLozenge()
-{
-    if ((m_nNodeType & MDLNODE_COLLISIONLOZENGE_ID) == MDLNODE_COLLISIONLOZENGE_ID)
-        return (MdlNodeCollisionLozenge*)this;
-    else
-        return 0;
-}
-
-// PC 0x0059D0D0
-MdlNodeCamera* MdlNode::AsMdlNodeCamera()
-{
-    if ((m_nNodeType & MDLNODE_CAMERA_ID) == MDLNODE_CAMERA_ID)
-        return (MdlNodeCamera*)this;
-    else
-        return 0;
 }
 
 void ModelDestructor(void* pModel);
@@ -639,11 +581,65 @@ MdlNode::~MdlNode()
     countmodelnodes--;
 }
 
+// PC 0x0059D010
+MdlNodeAABB* MdlNode::AsMdlNodeAABB()
+{
+    if ((m_nNodeType & MDLNODE_AABB_ID) == MDLNODE_AABB_ID)
+        return (MdlNodeAABB*)this;
+    else
+        return 0;
+}
+
+// PC 0x0059D030
+MdlNodeGob* MdlNode::AsMdlNodeGob()
+{
+    if ((m_nNodeType & MDLNODE_GOB_ID) == MDLNODE_GOB_ID)
+        return (MdlNodeGob*)this;
+    else
+        return 0;
+}
+
 // PC 0x0059D050
 MdlNodeCollision* MdlNode::AsMdlNodeCollision()
 {
     if ((m_nNodeType & MDLNODE_COLLISION_ID) == MDLNODE_COLLISION_ID)
         return (MdlNodeCollision*)this;
+    else
+        return 0;
+}
+
+// PC 0x0059D070
+MdlNodeCollisionSphere* MdlNode::AsMdlNodeCollisionSphere()
+{
+    if ((m_nNodeType & MDLNODE_COLLISIONSPHERE_ID) == MDLNODE_COLLISIONSPHERE_ID)
+        return (MdlNodeCollisionSphere*)this;
+    else
+        return 0;
+}
+
+// PC 0x0059D090
+MdlNodeCollisionCapsule* MdlNode::AsMdlNodeCollisionCapsule()
+{
+    if ((m_nNodeType & MDLNODE_COLLISIONCAPSULE_ID) == MDLNODE_COLLISIONCAPSULE_ID)
+        return (MdlNodeCollisionCapsule*)this;
+    else
+        return 0;
+}
+
+// PC 0x0059D0B0
+MdlNodeCollisionLozenge* MdlNode::AsMdlNodeCollisionLozenge()
+{
+    if ((m_nNodeType & MDLNODE_COLLISIONLOZENGE_ID) == MDLNODE_COLLISIONLOZENGE_ID)
+        return (MdlNodeCollisionLozenge*)this;
+    else
+        return 0;
+}
+
+// PC 0x0059D0D0
+MdlNodeCamera* MdlNode::AsMdlNodeCamera()
+{
+    if ((m_nNodeType & MDLNODE_CAMERA_ID) == MDLNODE_CAMERA_ID)
+        return (MdlNodeCamera*)this;
     else
         return 0;
 }
@@ -964,38 +960,6 @@ Part* MdlNode::CreateInstanceDispatch()
     default:
         return 0;
     }
-}
-
-// PC 0x005B2730
-Part* MdlNodeLight::InternalCreateInstance()
-{
-    Part* pPart = new PartLight(this);
-    pPart->ResetDefaultValues();
-    return pPart;
-}
-
-// PC 0x005B27A0
-Part* MdlNodeCamera::InternalCreateInstance()
-{
-    Part* pPart = new PartCamera(this);
-    pPart->ResetDefaultValues();
-    return pPart;
-}
-
-// PC 0x005B27E0
-Part* MdlNodeGob::InternalCreateInstance()
-{
-    Part* pPart = new PartGob(this);
-    pPart->ResetDefaultValues();
-    return pPart;
-}
-
-// PC 0x005B2820
-Part* MdlNodeReference::InternalCreateInstance()
-{
-    Part* pPart = new PartReference(this);
-    pPart->ResetDefaultValues();
-    return pPart;
 }
 
 // PC 0x005B2940
@@ -1757,14 +1721,6 @@ void MdlNodeTriMesh::SetIsBackgroundGeometry(bool bSet)
         m_bIsBackgroundGeometry = 0;
 }
 
-// PC 0x005B2860
-PartTriMesh* MdlNodeTriMesh::InternalCreateInstance()
-{
-    PartTriMesh* pPart = new PartTriMesh(this);
-    pPart->ResetDefaultValues();
-    return pPart;
-}
-
 // PC 0x0059DF10
 void MdlNodeTriMesh::SetIsBeaming(bool bSet)
 {
@@ -1784,14 +1740,6 @@ MdlNodeAABB::MdlNodeAABB(char* sName)
     m_nNodeType = MDLNODE_AABB_ID;
 }
 
-// PC 0x005B28D0
-Part* MdlNodeAABB::InternalCreateInstance()
-{
-    Part* pPart = new PartAABB(this);
-    pPart->ResetDefaultValues();
-    return pPart;
-}
-
 // PC 0x005B2660
 MdlNodeAABB::~MdlNodeAABB()
 {
@@ -1801,6 +1749,54 @@ MdlNodeAABB::~MdlNodeAABB()
     }
     m_nNodeType = 0;
     delete m_pAABBTree;
+}
+
+// PC 0x005B2730
+Part* MdlNodeLight::InternalCreateInstance()
+{
+    Part* pPart = new PartLight(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
+// PC 0x005B27A0
+Part* MdlNodeCamera::InternalCreateInstance()
+{
+    Part* pPart = new PartCamera(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
+// PC 0x005B27E0
+Part* MdlNodeGob::InternalCreateInstance()
+{
+    Part* pPart = new PartGob(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
+// PC 0x005B2820
+Part* MdlNodeReference::InternalCreateInstance()
+{
+    Part* pPart = new PartReference(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
+// PC 0x005B2860
+PartTriMesh* MdlNodeTriMesh::InternalCreateInstance()
+{
+    PartTriMesh* pPart = new PartTriMesh(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
+// PC 0x005B28D0
+Part* MdlNodeAABB::InternalCreateInstance()
+{
+    Part* pPart = new PartAABB(this);
+    pPart->ResetDefaultValues();
+    return pPart;
 }
 
 // PC 0x005AC160
@@ -4577,16 +4573,6 @@ static void findallcollisionparts(Part* pPart, List<PartCollision*>& lCollisions
         findallcollisionparts(pPart->m_lstChildren[i], lCollisions);
 }
 
-// PC 0x005B0DB0
-void MakeInlinePartList(Part* pPart, List<Part*>& lstParts)
-{
-    lstParts.Add(pPart);
-    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
-    {
-        MakeInlinePartList(pPart->m_lstChildren[i], lstParts);
-    }
-}
-
 // PC 0x005B3030
 void PostProcessPartTree(Part* pPart, Gob* pGob, bool bRoot)
 {
@@ -5063,6 +5049,11 @@ PartDanglyBone::PartDanglyBone(MdlNode* pNode)
     m_nState = DANGLY_BONE_STATE_PHYSICAL;
 }
 
+// PC 0x005B0C50
+PartDanglyBone::~PartDanglyBone()
+{
+}
+
 // PC 0x005B0CB0
 void PartDanglyBone::Initialize()
 {
@@ -5078,6 +5069,16 @@ void PartDanglyBone::Initialize()
         qOrientation = Quaternion();
     }
     SetToDefaultPosition(vPosition, qOrientation);
+}
+
+// PC 0x005B0DB0
+void MakeInlinePartList(Part* pPart, List<Part*>& lstParts)
+{
+    lstParts.Add(pPart);
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    {
+        MakeInlinePartList(pPart->m_lstChildren[i], lstParts);
+    }
 }
 
 // PC 0x005A9BF0
@@ -5097,11 +5098,6 @@ void PartDanglyBone::SetToDefaultPosition(const Vector& vPosition, const Quatern
             pChild->SetToDefaultPosition(vEnd, qWorld);
         }
     }
-}
-
-// PC 0x005B0C50
-PartDanglyBone::~PartDanglyBone()
-{
 }
 
 // PC 0x005A1250

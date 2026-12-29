@@ -64,27 +64,11 @@ extern int visualizepass6;
 extern int enableshadowblur;
 Gob* FindGob(char* sName);
 void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
-float g_fDynamicMemoryRatio = 0.5f;
 int maxtexmem = 16 * 1024 * 1024;
-float memcheckratio = 0.8f;
-float maxtimeformemoryoverflow = 50.0f;
 DWORD nDepthBias = 0;
 bool g_bModeIsDynamic = true;
 DWORD nScaledDepthBias = 0;
-static TEXTUREMEMORYSTATS g_staticTMS = { 0 };
-int maxtexid = 0;
-static TEXTUREMEMORYSTATS g_dynamicTMS = { 0 };
-CAurTextureBasic* CAurTextureBasic::m_pNullTexture = NULL;
-bool CAurTextureBasic::m_bLowEndEnvMapEnabled = false;
 bool g_bIsSuspended = 0;
-int usedtexturememory = 0;
-int useddynamictexturememory = 0;
-int usedstatictexturememory = 0;
-int usedlightmapmemory = 0;
-int usedcomptexmemory = 0;
-int usedcubemapmemory = 0;
-int usedbumpmapmemory = 0;
-int texcurrentframe = 0;
 
 static unsigned char* NoProcessedRaster(char* sName, int* pnWidth, int* pnHeight, char* pnEncoding, int* pnCompressedSize,
                                         int* pnDataSize, int* pnTXISize, int* pnTextureType, float* pfAlphaBlending,
@@ -107,15 +91,17 @@ void (*AurReleaseRaster)(void*, int, int, bool, bool, bool) = 0;
 unsigned char* (*AurGetProcessedRaster)(char*, int*, int*, char*, int*, int*, int*, int*, float*, float*, char*) = NoProcessedRaster;
 int (*AurGetProcessedRasterHeader)(char*, int*, int*, char*, int*, int*, float*, float*, char*) = NoProcessedRasterHeader;
 }
+int texcurrentframe = 0;
 int countbinds = 0;
 int countbasictextures = 0;
 BOOL g_bNoMipMaps = FALSE;
 int basictexturecount = 0;
 int g_DeleteBasicTextures = 0;
-float currentoverflow = 0.0f;
 bool bCareAboutLum = true;
 
+int maxtexid;
 
+CAurTextureBasic* CAurTextureBasic::m_pNullTexture;
 
 static void SwapTextures(CAurTextureBasic*& pFirst, CAurTextureBasic*& pSecond)
 {
@@ -252,6 +238,7 @@ inline void D3DRender::GenTextures(unsigned int nCount, unsigned int* pTextures)
 List<CAurTextureBasic*> CAurTextureBasic::m_OrderedTextureList;
 List<CAurTextureBasic*> CAurTextureBasic::m_StaticTextureList;
 List<CAurTextureBasic*> CAurTextureBasic::m_DynamicTextureList;
+bool CAurTextureBasic::m_bLowEndEnvMapEnabled;
 Vector CAurTextureBasic::m_vLowEndEnvMapColor;
 List<CAurTextureBasic*> RefreshTextures;
 
@@ -581,6 +568,11 @@ short AurTextureCalculateHashID(const char* sName)
         nHash = nHash * tolower(sName[i]) % TEXTURE_HASH_PRIME;
     }
     return (short)nHash;
+}
+
+// PC 0x0059A350
+CAurFontInfo::~CAurFontInfo()
+{
 }
 
 // PC 0x0059A480
@@ -1153,11 +1145,6 @@ CAurFontInfo::CAurFontInfo()
     m_fTextureWidth = 0.0f;
     m_fSpacingR = 0.0f;
     m_fSpacingB = 0.0f;
-}
-
-// PC 0x0059A350
-CAurFontInfo::~CAurFontInfo()
-{
 }
 
 // PC 0x0059B9F0
