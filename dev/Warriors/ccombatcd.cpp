@@ -88,6 +88,12 @@
 static int s_bPlayerCollisionPending;
 static CCombat* s_pCombat;
 
+// PC 0x00445950
+CCombatCD::CCombatCD(CCombat* pCombat)
+{
+    s_pCombat = pCombat;
+}
+
 // PC 0x00445A10
 void CCombatCD::CollisionCheckAllInRange(CObjectId oidAttacker, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel)
 {
@@ -353,12 +359,6 @@ void CCombatCD::AddPlayerCreatureToList(CObjectId oidAttacker, int nAnimation, i
 //
 //
 //
-//
-//
-//
-//
-//
-//
 
 // PC 0x00444FF0
 void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned int nTargets, CObjectId* pTargets, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel)
@@ -428,12 +428,6 @@ void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned int nTargets, C
             }
         }
     }
-}
-
-// PC 0x00445950
-CCombatCD::CCombatCD(CCombat* pCombat)
-{
-    s_pCombat = pCombat;
 }
 
 // PC 0x004478B0

@@ -61,14 +61,14 @@ static CGameObject* GetAnimatedObject(CObjectId oidObject)
     return g_pAppBase->GetCampaign()->GetGameObject(oidObject);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00406420
+BOOL CAnimationSystem::LoadAnimation(CAnimation& cAnimation)
+{
+    cAnimation.m_nType = m_lTypes[GetAnimationEntry(cAnimation, ANIMATION_COLUMN_PRIORITY)];
+    cAnimation.m_nBlockedBy = m_lBlockedBy[GetAnimationEntry(cAnimation, ANIMATION_COLUMN_PRIORITY)];
+    return TRUE;
+}
+
 //
 //
 //
@@ -379,27 +379,6 @@ CExoString CAnimationSystem::GetAnimationName(unsigned long nAnimation, eAnimati
     return sName;
 }
 
-// PC 0x004063C0
-int CAnimationSystem::GetAnimationEntry(CAnimation& cAnimation, int nColumn)
-{
-    int nValue;
-    int nMode = cAnimation.m_nMode;
-    if (nMode == ANIMATION_MODE_CONVERSATION)
-    {
-        nMode = ANIMATION_MODE_NORMAL;
-    }
-    m_2daArray[nMode]->GetINTEntry(cAnimation.m_nAnimation, nColumn, &nValue);
-    return nValue;
-}
-
-// PC 0x00406420
-BOOL CAnimationSystem::LoadAnimation(CAnimation& cAnimation)
-{
-    cAnimation.m_nType = m_lTypes[GetAnimationEntry(cAnimation, ANIMATION_COLUMN_PRIORITY)];
-    cAnimation.m_nBlockedBy = m_lBlockedBy[GetAnimationEntry(cAnimation, ANIMATION_COLUMN_PRIORITY)];
-    return TRUE;
-}
-
 // PC 0x00406640
 void CAnimationSystem::Create2daArray()
 {
@@ -416,6 +395,27 @@ void CAnimationSystem::Create2daArray()
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -1447,6 +1447,19 @@ BOOL CAnimationSystem::GetShouldSync(CAnimation& cFrom, CAnimation& cTo)
     return (nGroups & nSyncGroups) != 0;
 }
 
+// PC 0x004063C0
+int CAnimationSystem::GetAnimationEntry(CAnimation& cAnimation, int nColumn)
+{
+    int nValue;
+    int nMode = cAnimation.m_nMode;
+    if (nMode == ANIMATION_MODE_CONVERSATION)
+    {
+        nMode = ANIMATION_MODE_NORMAL;
+    }
+    m_2daArray[nMode]->GetINTEntry(cAnimation.m_nAnimation, nColumn, &nValue);
+    return nValue;
+}
+
 // PC 0x00406C40
 BOOL CAnimationSystem::FindAlternateAnimation(CAnimation& cAnimation, int nModFlags)
 {
@@ -1580,19 +1593,6 @@ float CAnimationSystem::CalculateAnimationLength(CAnimation& cAnimation)
     return m_fLength;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

@@ -429,6 +429,21 @@ void CArtPlaceable::Activate()
     m_cSoundSource.PlayCue(&m_cStateSound, m_sSoundCue, nState, -1.0f, TRUE);
 }
 
+// PC 0x004AB050
+CArtPlaceable::~CArtPlaceable()
+{
+    m_cStateSound.Stop(TRUE);
+    delete m_pPlaceableMesh;
+    delete[] m_pPatches;
+    if (m_pCdTree)
+    {
+        delete m_pCdTree;
+        m_pCdTree = NULL;
+    }
+    delete m_pTriggerList;
+    m_pTriggerList = NULL;
+}
+
 // PC 0x004A8880
 void CArtPlaceable::Deactivate(int bKeepActive)
 {
@@ -503,56 +518,41 @@ CWalkToPoint* CArtPlaceable::GetNearestWalkTo(Vector vPosition)
     return pNearest;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x004AB840
+BOOL CArtPlaceable::UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersect)
+{
+    BOOL bResult = FALSE;
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+    if (pArea != NULL)
+    {
+        CExoArrayList<CObjectId> lEntered;
+        CExoArrayList<CObjectId> lExited;
+        lExited = m_pTriggerList->m_lTriggers;
+        BOOL bAllowed = TRUE;
+        BOOL bTransition = pArea->ResolveSubAreaTransitions(vTo, &lExited, &lEntered);
+        if (bTransition)
+        {
+            int i;
+            for (i = 0; i < lExited.num; i++)
+            {
+                CTrigger* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(lExited[i])->AsCTrigger();
+                if (!pTrigger->IsExitable(GetId()))
+                    bAllowed = FALSE;
+            }
+            for (i = 0; i < lEntered.num; i++)
+            {
+                CTrigger* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(lEntered[i])->AsCTrigger();
+                if (!pTrigger->IsEnterable(GetId()))
+                    bAllowed = FALSE;
+            }
+            if (bAllowed)
+                m_pTriggerList->HandleSubAreaStateChanges(&lEntered, &lExited);
+        }
+        bResult = bAllowed;
+    }
+    return bResult;
+}
+
 //
 //
 //
@@ -1803,56 +1803,6 @@ BOOL CArtPlaceable::GetDisableAutoUse()
     return m_pStaticCResObject ? ((CResArtPlaceable*)m_pStaticCResObject)->m_bDisableAutoUse : FALSE;
 }
 
-// PC 0x004AB050
-CArtPlaceable::~CArtPlaceable()
-{
-    m_cStateSound.Stop(TRUE);
-    delete m_pPlaceableMesh;
-    delete[] m_pPatches;
-    if (m_pCdTree)
-    {
-        delete m_pCdTree;
-        m_pCdTree = NULL;
-    }
-    delete m_pTriggerList;
-    m_pTriggerList = NULL;
-}
-
-// PC 0x004AB840
-BOOL CArtPlaceable::UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersect)
-{
-    BOOL bResult = FALSE;
-    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-    if (pArea != NULL)
-    {
-        CExoArrayList<CObjectId> lEntered;
-        CExoArrayList<CObjectId> lExited;
-        lExited = m_pTriggerList->m_lTriggers;
-        BOOL bAllowed = TRUE;
-        BOOL bTransition = pArea->ResolveSubAreaTransitions(vTo, &lExited, &lEntered);
-        if (bTransition)
-        {
-            int i;
-            for (i = 0; i < lExited.num; i++)
-            {
-                CTrigger* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(lExited[i])->AsCTrigger();
-                if (!pTrigger->IsExitable(GetId()))
-                    bAllowed = FALSE;
-            }
-            for (i = 0; i < lEntered.num; i++)
-            {
-                CTrigger* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(lEntered[i])->AsCTrigger();
-                if (!pTrigger->IsEnterable(GetId()))
-                    bAllowed = FALSE;
-            }
-            if (bAllowed)
-                m_pTriggerList->HandleSubAreaStateChanges(&lEntered, &lExited);
-        }
-        bResult = bAllowed;
-    }
-    return bResult;
-}
-
 // PC 0x004AA580
 void CArtPlaceable::CastSpell(int nSpellId, Vector vSourcePosition, CObjectId oidTarget, int nEffect, int nEffectParameter)
 {
@@ -1940,6 +1890,56 @@ CArtPlaceable::CArtPlaceable()
     m_nCanActivate = FALSE;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

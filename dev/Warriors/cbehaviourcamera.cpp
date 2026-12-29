@@ -1064,6 +1064,15 @@ CCameraTransition::CCameraTransition(CAurObject* pCamera, CAurObject* pTarget)
     m_vPosition = Vector(0.0f, 0.0f, 0.0f);
 }
 
+// PC 0x00423240
+CCameraTransition::~CCameraTransition()
+{
+    if (m_pTransitionManager != NULL)
+    {
+        m_pTransitionManager->CleanCameraPointer(BEHAVIOUR_TYPE_ORBIT_CAMERA);
+    }
+}
+
 // PC 0x004232F0
 void CCameraTransition::Activate(Vector vPosition, CCameraParameters* pParameters, Vector& vTargetPosition, CAurObject* pCamera, CAurObject* pTarget)
 {
@@ -1484,15 +1493,6 @@ void CCameraKingdom::SetDefaultCamPosition(int bInstant)
         Vector vPosition = GetCameraPosition(m_pCamera->GetPosition(), TRUE);
         m_pCamera->SetPosition(vPosition);
         PointToTarget(0.0f);
-    }
-}
-
-// PC 0x00423240
-CCameraTransition::~CCameraTransition()
-{
-    if (m_pTransitionManager != NULL)
-    {
-        m_pTransitionManager->CleanCameraPointer(BEHAVIOUR_TYPE_ORBIT_CAMERA);
     }
 }
 

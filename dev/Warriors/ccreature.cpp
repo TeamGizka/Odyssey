@@ -9380,59 +9380,6 @@ int CCreature::ModifyDamageEffectGiven(int nDamage)
     return nModified;
 }
 
-// PC 0x004C24D0
-void CCreature::AddStyle(int nStyle, unsigned char nLevel)
-{
-    for (int i = 0; i < m_lStyles.GetSize(); i++)
-    {
-        if ((m_lStyles[i]->IsValid() ? m_lStyles[i]->m_nStyle : m_lStyles[i]->m_nStyle & ~STYLE_FLAG_INVALID) == nStyle)
-        {
-            if (!m_lStyles[i]->IsValid())
-            {
-                m_lStyles[i]->Init(nStyle, nLevel, 0, GetAppearanceType());
-            }
-            return;
-        }
-    }
-    m_lStyles.Add(new CStyleDescriptor);
-    m_lStyles[m_lStyles.num - 1]->Init(nStyle, nLevel, 0, GetAppearanceType());
-}
-
-// PC 0x004C2BE0
-void CCreature::AcquireGem(int nItem, int nCount, int bSilent)
-{
-    if (AsCPlayerCreature())
-    {
-        CExoArrayList<CGem*>* pRepository = AsCPlayerCreature()->GetGemRepository();
-        CExoString sName;
-        STR_RES cStrRes;
-        int nGem;
-        g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 2, &nGem);
-        for (int i = 0; i < nCount; i++)
-        {
-            CGem* pGem = new CGem(nGem);
-            if (pGem->GetIsPermanent() == TRUE)
-            {
-                AsCPlayerCreature()->GetAmulet().AddPermanentGem(pGem);
-                break;
-            }
-            pRepository->Add(pGem);
-        }
-        if (!bSilent)
-        {
-            CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_ACQUIRE, TLK_STRREF_GEM_ACQUIRED);
-            CExoLocString lsText;
-
-            lsText.SetStringRef(g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 6));
-            g_pAppBase->GetCampaign()->AddConversationString(CExoLocString(), lsText, CResRef());
-        }
-    }
-    else
-    {
-        GetCGameObject_Inventory()->AddItem(nItem, nCount, FALSE);
-    }
-}
-
 // PC 0x004BCD90
 float CCreature::ModifyDamageTaken(int nDamageType, float fDamage, unsigned long nEffectType, CObjectId oidCreator, int bResist, int bIgnoreBlock, int& bBlocked)
 {
@@ -9542,6 +9489,59 @@ void CCreature::SurrenderToEnemies()
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -10260,6 +10260,24 @@ BOOL CCreature::IsStuntModelValid(const CExoString& sStuntModel, CAurObject* pOb
     return FALSE;
 }
 
+// PC 0x004C24D0
+void CCreature::AddStyle(int nStyle, unsigned char nLevel)
+{
+    for (int i = 0; i < m_lStyles.GetSize(); i++)
+    {
+        if ((m_lStyles[i]->IsValid() ? m_lStyles[i]->m_nStyle : m_lStyles[i]->m_nStyle & ~STYLE_FLAG_INVALID) == nStyle)
+        {
+            if (!m_lStyles[i]->IsValid())
+            {
+                m_lStyles[i]->Init(nStyle, nLevel, 0, GetAppearanceType());
+            }
+            return;
+        }
+    }
+    m_lStyles.Add(new CStyleDescriptor);
+    m_lStyles[m_lStyles.num - 1]->Init(nStyle, nLevel, 0, GetAppearanceType());
+}
+
 // PC 0x004BD8E0
 void CCreature::RemoveStyle(int nStyle)
 {
@@ -10300,24 +10318,6 @@ void CCreature::RemoveStyle(int nStyle)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -11446,6 +11446,41 @@ void CCreature::SetPauseAnimation(int bCheckAnimation)
     }
 }
 
+// PC 0x004C2BE0
+void CCreature::AcquireGem(int nItem, int nCount, int bSilent)
+{
+    if (AsCPlayerCreature())
+    {
+        CExoArrayList<CGem*>* pRepository = AsCPlayerCreature()->GetGemRepository();
+        CExoString sName;
+        STR_RES cStrRes;
+        int nGem;
+        g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 2, &nGem);
+        for (int i = 0; i < nCount; i++)
+        {
+            CGem* pGem = new CGem(nGem);
+            if (pGem->GetIsPermanent() == TRUE)
+            {
+                AsCPlayerCreature()->GetAmulet().AddPermanentGem(pGem);
+                break;
+            }
+            pRepository->Add(pGem);
+        }
+        if (!bSilent)
+        {
+            CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_ACQUIRE, TLK_STRREF_GEM_ACQUIRED);
+            CExoLocString lsText;
+
+            lsText.SetStringRef(g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 6));
+            g_pAppBase->GetCampaign()->AddConversationString(CExoLocString(), lsText, CResRef());
+        }
+    }
+    else
+    {
+        GetCGameObject_Inventory()->AddItem(nItem, nCount, FALSE);
+    }
+}
+
 // PC 0x004CD630
 void CCreature::AcquireItem(int nItem, int nCount, int bSilent)
 {
@@ -11798,41 +11833,6 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, int bAlterna
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
