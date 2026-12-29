@@ -63,6 +63,37 @@ CPanelMappingCross::~CPanelMappingCross()
     g_pAppBase->GetGuiManager()->GetCombatStyleSelector()->SetupIcons(TRUE);
 }
 
+void CPanelMappingCross::LoadStyle(int nSlot)
+{
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pPlayer != NULL)
+    {
+        int nStyle = pPlayer->m_cStyleMapping.m_anStyle[nSlot];
+        if (nStyle != -1)
+        {
+            SetData(&m_aInfo[nSlot], nStyle);
+        }
+    }
+}
+
+void CPanelMappingCross::PerformAction(unsigned char nSlot)
+{
+    CResRef cIcon;
+    if (nSlot < STYLEMAPPING_NUM_SLOTS)
+    {
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        if (pPlayer != NULL)
+        {
+            int nStyle = pPlayer->m_cStyleMapping.m_anStyle[nSlot];
+            if (nStyle != -1)
+            {
+                pPlayer->StartStyleSwitch(nStyle, 0, TRUE);
+            }
+            SetupIcons();
+        }
+    }
+}
+
 // PC 0x00532760
 void CPanelMappingCross::OnMappingReplaceConfirmation(CGuiControl* pControl, long nParam)
 {
@@ -87,6 +118,51 @@ void CPanelMappingCross::OnMappingReplaceConfirmation(CGuiControl* pControl, lon
         {
             pSelector->SetupIcons(TRUE);
         }
+    }
+}
+
+void CPanelMappingCross::OnDelete(CGuiControl* pControl, long nParam)
+{
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+    pConfirmation->SetTextLabel(122);
+    pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMappingCross::OnMappingRemoveConfirmation);
+    pConfirmation->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMappingCross::OnMappingRemoveConfirmation);
+}
+
+void CPanelMappingCross::OnMappingRemoveConfirmation(CGuiControl* pControl, long nParam)
+{
+    if (nParam > 0 || abs(nParam) > 256)
+    {
+        if (m_nSlot != MAPPINGCROSS_NO_SLOT)
+        {
+            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            if (pPlayer != NULL)
+            {
+                pPlayer->m_cStyleMapping.m_anStyle[m_nSlot] = -1;
+            }
+            SetupIcons();
+        }
+    }
+}
+
+void CPanelMappingCross::OnEnter(CGuiControl* pControl, long nParam)
+{
+    if (pControl == &m_lblUp)
+    {
+        m_nSlot = MAPPINGCROSS_UP;
+    }
+    else if (pControl == &m_lblDown)
+    {
+        m_nSlot = MAPPINGCROSS_DOWN;
+    }
+    else if (pControl == &m_lblLeft)
+    {
+        m_nSlot = MAPPINGCROSS_LEFT;
+    }
+    else if (pControl == &m_lblRight)
+    {
+        m_nSlot = MAPPINGCROSS_RIGHT;
     }
 }
 
@@ -127,6 +203,47 @@ void CPanelMappingCross::OnDown(CGuiControl* pControl, long nParam)
     {
         m_nSlot = MAPPINGCROSS_DOWN;
         Hilight(MAPPINGCROSS_DOWN, TRUE);
+    }
+}
+
+void CPanelMappingCross::SetTempStyle(int nTempStyle)
+{
+    SetData(&m_cCurrent, nTempStyle);
+    for (int nSlot = 0; nSlot < MAPPINGCROSS_NUM_INFOS; nSlot++)
+    {
+        if (m_aInfo[nSlot].m_nStyle == nTempStyle)
+        {
+            m_aInfo[nSlot].m_nStyle = -1;
+            m_aInfo[nSlot].m_nNameStrRef = 0;
+            m_aInfo[nSlot].m_sIcon = "";
+            m_aInfo[nSlot].m_nLevel = 0;
+            m_aInfo[nSlot].m_sLevelIcon = "";
+            SetDefaultData();
+            break;
+        }
+    }
+    m_lblToName.m_cText.m_cParams.SetStrRef(m_cCurrent.m_nNameStrRef);
+    CExoString sLevelIcon = CExoString("ui_spoints_") + CExoString(m_cCurrent.m_nLevel - 1);
+    m_lblToLevel.m_cBorder.m_cParams.SetFillImage(sLevelIcon);
+    if (m_lblNameLeft.m_cText.m_cParams.m_sText.GetLength() <= 0)
+    {
+        OnLeft(NULL, 1);
+    }
+    else if (m_lblNameUp.m_cText.m_cParams.m_sText.GetLength() <= 0)
+    {
+        OnUp(NULL, 1);
+    }
+    else if (m_lblNameRight.m_cText.m_cParams.m_sText.GetLength() <= 0)
+    {
+        OnRight(NULL, 1);
+    }
+    else if (m_lblNameDown.m_cText.m_cParams.m_sText.GetLength() <= 0)
+    {
+        OnDown(NULL, 1);
+    }
+    else
+    {
+        OnLeft(NULL, 1);
     }
 }
 
