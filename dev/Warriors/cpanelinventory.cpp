@@ -237,6 +237,16 @@ void CPanelInventory::AddFilter(eFilter nFilter)
     }
 }
 
+void CPanelInventory::RemoveFilter(eFilter nFilter)
+{
+    if (m_lFilters.IndexOf(nFilter) < 0)
+    {
+        m_lFilters.Remove(nFilter);
+        ApplyFilter(FALSE);
+        CheckFilterButton();
+    }
+}
+
 // PC 0x00554990
 void CPanelInventory::SetTitle(unsigned int nStrRef)
 {
