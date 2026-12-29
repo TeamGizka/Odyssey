@@ -44,10 +44,13 @@ int minigamefix = 0;
 int g_nRenderDanglyBones = 0;
 int rendermaxdepth = 999999;
 unsigned long g_CurVertToken[4] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
+static float testpath[12] = { 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, 2.0f, 0.0f, 2.0f, 0.0f, 0.0f };
+Vector g_vOne(1.0f, 1.0f, 1.0f);
 static const Vector projectioncolor(1.0f, 1.0f, 1.0f);
 static const float projectionalpha = 0.2f;
 Vector g_vZero;
-float fShadowRadiusHack;
+extern float fShadowRadiusHack;
+float alphatest;
 // Depth offsets of the front and back passes of a skin shadow volume.
 #define SKIN_SHADOW_FRONT_OFFSET 0.002f
 #define SKIN_SHADOW_BACK_OFFSET 0.004f

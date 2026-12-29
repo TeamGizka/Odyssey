@@ -21,7 +21,9 @@ public:
     void Show();
     void UpdateString(const wchar_t*);
 
+    static CFCStringBase* ms_plstString;
     static unsigned long ms_adwSavedState[FCSTRING_SAVED_STATES];
+    static class CAurTexture* m_pPreviousTexture;
 };
 
 #endif

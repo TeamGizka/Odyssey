@@ -64,19 +64,21 @@ char* g_pWindowTitle;
 int BindingActivated;
 HWND aurlitehwnd;
 static CAurInternal* g_pLiteAurora;
-float GlobalTime;
-int MouseXold;
-int MouseYold;
-int MouseLeft;
-int MouseRight;
-static HWND hWnd;
-HDC hDC;
-HINSTANCE g_hInstance;
-bool g_bReInitializing;
-int entertext;
+char comstring[512];
+HGLRC hRC = NULL;
+HDC hDC = NULL;
+float GlobalTime = 0.0f;
+int MouseXold = 0;
+int MouseYold = 0;
+int MouseLeft = 0;
+int MouseRight = 0;
+HWND hWnd = NULL;
+HINSTANCE g_hInstance = NULL;
+bool g_bReInitializing = false;
+int entertext = 0;
+int aurlite = 0;
 int MouseX = g_nScreenWidth >> 1;
 int MouseY = g_nScreenHeight >> 1;
-int aurlite;
 
 class Binding
 {
@@ -89,8 +91,8 @@ public:
 
 class TimeTrigger;
 
-List<TimeTrigger*> timetriggers;
 List<Binding*> bindings;
+List<TimeTrigger*> timetriggers;
 
 class TimeTrigger
 {

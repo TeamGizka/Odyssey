@@ -16,11 +16,11 @@
 
 MdlNode* ParseNode(char* sField, MaxTree* pTree);
 ModelParsingFlags g_ModelParsingFlags;
-bool disablepostprocessing = false;
-int countnewcontrollers = 0;
+int countcontrollers = 0;
 extern List<Model*> Models;
 
-int g_nModelsRead = 0;
+int uselastsupermodelname = 0;
+char* lastsupermodelname = 0;
 // Binary models name their supermodel; 0 loads them without it.
 extern const int usesupermodels = 1;
 
@@ -497,7 +497,7 @@ void AddGenericControllerSingle(char* sName, char* sText,
     for (int j = 1; j < key.m_nValues; j++)
         lstControllerData.Add(pFields[j]);
     lstControllers.Add(controller);
-    countnewcontrollers++;
+    countcontrollers++;
 }
 
 // PC 0x005B7A30
@@ -604,7 +604,7 @@ void AddGenericController(char* sName, char* sText,
         memcpy(&pData[nDataStart], keys[i].m_afValues, nColumns * sizeof(float));
         nDataStart += nColumns;
     }
-    countnewcontrollers += nKeys;
+    countcontrollers += nKeys;
     lstControllers.Add(controller);
 }
 // PC 0x005B9AA0
@@ -664,7 +664,7 @@ void AddBezierController(char* sName, char* sText,
         memcpy(&pData[nDataStart], keys[i].m_afValues, nColumns * sizeof(float));
         nDataStart += nColumns;
     }
-    countnewcontrollers += nKeys;
+    countcontrollers += nKeys;
     lstControllers.Add(controller);
 }
 
@@ -1326,11 +1326,10 @@ void MdlNodeTrigger::InternalParseField(char* szField)
 {
 }
 
-static char s_sLightMapName[32];
-
 // PC 0x005BF330
 void MdlNodeTriMesh::InternalParseField(char* sField)
 {
+    static char texname[32];
     if (stricmp("materialID", firstword(sField)) == 0)
     {
         int nMaterialID;
@@ -1394,14 +1393,14 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
             Parse(sField + 8, sTexture);
         if (sTexture[0] != 0)
         {
-            strcpy(s_sLightMapName, sTexture);
+            strcpy(texname, sTexture);
             strcpy(m_sTexture1, sTexture);
         }
 
         if (strlen(m_sTexture1) != 0 && lstTextureCoordinates1.m_nCount > 0)
         {
             char* sPreviousField = sField;
-            void* pLightMap = AurResGet(s_sLightMapName, ".lmt", 0, true);
+            void* pLightMap = AurResGet(texname, ".lmt", 0, true);
             if (pLightMap != NULL)
             {
                 List<int> lstOffsets;

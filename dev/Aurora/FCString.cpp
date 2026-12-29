@@ -23,7 +23,6 @@ struct FCStringVertex
 
 extern float g_ScrXScale;
 extern float g_ScrYScale;
-
 enum
 {
     FCSTRING_SAVED_ALPHABLENDENABLE = 0,
@@ -38,13 +37,14 @@ enum
     FCSTRING_SAVED_STENCILENABLE = 9,
     FCSTRING_SAVED_LIGHTING = 11
 };
-
+unsigned long g_pFontPalette[256];
 IDirect3DPixelShader9* g_lpFontPixelShader = NULL;
 IDirect3DVertexShader9* g_lpFontVertexShader = NULL;
 IDirect3DVertexDeclaration9* g_lpFontVertexDecl = NULL;
 IDirect3DVertexBuffer9* g_lpFontVB = NULL;
-
+CFCStringBase* CFCStringBase::ms_plstString;
 unsigned long CFCStringBase::ms_adwSavedState[FCSTRING_SAVED_STATES];
+CAurTexture* CFCStringBase::m_pPreviousTexture;
 
 // PC 0x00640470
 void FCString_Clean()

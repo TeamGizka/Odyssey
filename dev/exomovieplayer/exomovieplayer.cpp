@@ -98,12 +98,12 @@ static DWORD s_nTextVertexFormat = D3DFVF_XYZRHW | D3DFVF_DIFFUSE;
 static DWORD s_nSceneVertexFormat = MOVIE_VERTEX_FORMAT;
 static D3DFORMAT s_eMovieFormat = D3DFMT_YUY2;
 
-static int s_nSurfaceType;
-static IDirect3DVertexBuffer9* s_pMovieVertices;
-static IDirect3DTexture9* s_pMovieTexture;
-BOOL CExoMoviePlayer::m_bRenderedFrame;
+int g_FlagsOverride = 0;
+IDirect3DVertexBuffer9* g_BinkVB1 = NULL;
+IDirect3DTexture9* g_BinkTex = NULL;
+BOOL CExoMoviePlayer::m_bRenderedFrame = FALSE;
+RenderSettings g_rSettingsSave;
 
-//
 //
 //
 //
@@ -421,47 +421,47 @@ BOOL CExoMoviePlayer::m_bRenderedFrame;
 
 void DestroyMovieResources()
 {
-    if (s_pMovieVertices)
+    if (g_BinkVB1)
     {
-        s_pMovieVertices->Release();
-        s_pMovieVertices = NULL;
+        g_BinkVB1->Release();
+        g_BinkVB1 = NULL;
     }
-    if (s_pMovieTexture)
+    if (g_BinkTex)
     {
-        s_pMovieTexture->Release();
-        s_pMovieTexture = NULL;
+        g_BinkTex->Release();
+        g_BinkTex = NULL;
     }
 }
 
 // PC 0x0067E420
 static int CopyMovieFrame(HBINK pBink, unsigned long nSurfaceType)
 {
-    if (s_nSurfaceType)
-        nSurfaceType = s_nSurfaceType;
+    if (g_FlagsOverride)
+        nSurfaceType = g_FlagsOverride;
     BinkDoFrame(pBink);
-    if (s_pMovieTexture == NULL)
+    if (g_BinkTex == NULL)
         return 0;
     D3DLOCKED_RECT cLocked;
-    s_pMovieTexture->LockRect(0, &cLocked, NULL, 0);
+    g_BinkTex->LockRect(0, &cLocked, NULL, 0);
     int nSkipped = BinkCopyToBuffer(pBink, cLocked.pBits, cLocked.Pitch, pBink->Height, 0, 0, nSurfaceType);
-    s_pMovieTexture->UnlockRect(0);
+    g_BinkTex->UnlockRect(0);
     return nSkipped;
 }
 
 // PC 0x0067E490
 void CreateMovieResources(unsigned int nMovieWidth, unsigned int nMovieHeight)
 {
-    if (s_pMovieVertices == NULL)
+    if (g_BinkVB1 == NULL)
     {
-        HRESULT hResult = D3DRender::cm_lpd3dDevice->CreateVertexBuffer(NUM_MOVIE_VERTICES * sizeof(MovieVertex), D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, s_nMovieVertexFormat, D3DPOOL_DEFAULT, &s_pMovieVertices, NULL);
+        HRESULT hResult = D3DRender::cm_lpd3dDevice->CreateVertexBuffer(NUM_MOVIE_VERTICES * sizeof(MovieVertex), D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, s_nMovieVertexFormat, D3DPOOL_DEFAULT, &g_BinkVB1, NULL);
         RenderSystem::LogError(hResult, __FILE__, __LINE__);
     }
 
     // The frames
 
-    if (s_pMovieTexture == NULL)
+    if (g_BinkTex == NULL)
     {
-        HRESULT hResult = D3DRender::cm_lpd3dDevice->CreateTexture(nMovieWidth, nMovieHeight, 1, 0, s_eMovieFormat, D3DPOOL_MANAGED, &s_pMovieTexture, NULL);
+        HRESULT hResult = D3DRender::cm_lpd3dDevice->CreateTexture(nMovieWidth, nMovieHeight, 1, 0, s_eMovieFormat, D3DPOOL_MANAGED, &g_BinkTex, NULL);
         if (FAILED(hResult))
         {
             // The card may not know the packed colors
@@ -469,14 +469,14 @@ void CreateMovieResources(unsigned int nMovieWidth, unsigned int nMovieHeight)
             {
                 s_eMovieFormat = D3DFMT_R5G6B5;
                 hResult = D3DRender::cm_lpd3dDevice->CreateTexture(nMovieWidth, nMovieHeight, 1, 0, s_eMovieFormat,
-                                                                   D3DPOOL_MANAGED, &s_pMovieTexture, NULL);
+                                                                   D3DPOOL_MANAGED, &g_BinkTex, NULL);
 
                 RenderSystem::LogError(hResult, __FILE__, __LINE__);
-                if (s_pMovieTexture)
+                if (g_BinkTex)
                 {
                     IDirect3DSurface9* pSurface = NULL;
-                    if (s_pMovieTexture->GetSurfaceLevel(0, &pSurface) == D3D_OK)
-                        s_nSurfaceType = BinkDX9SurfaceType(pSurface);
+                    if (g_BinkTex->GetSurfaceLevel(0, &pSurface) == D3D_OK)
+                        g_FlagsOverride = BinkDX9SurfaceType(pSurface);
                     pSurface->Release();
                 }
             }
@@ -630,14 +630,14 @@ static void DrawMovieFrame(int nLeft, HBINK pBink, int nTop, int nFrameWidth, in
     DWORD nDepthTest = Dx9State::RenderStates[D3DRS_ZENABLE];
     Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
     Dx9State::SetRenderState(D3DRS_ZENABLE, FALSE);
-    D3DRender::cm_lpd3dDevice->SetTexture(0, s_pMovieTexture);
+    D3DRender::cm_lpd3dDevice->SetTexture(0, g_BinkTex);
     Dx9State::SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
     Dx9State::SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
     Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
     Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
 
     MovieVertex* pVertex;
-    HRESULT hResult = s_pMovieVertices->Lock(0, 0, (void**)&pVertex, D3DLOCK_DISCARD);
+    HRESULT hResult = g_BinkVB1->Lock(0, 0, (void**)&pVertex, D3DLOCK_DISCARD);
     if (!RenderSystem::LogError(hResult, __FILE__, __LINE__))
     {
         pVertex->m_vPosition = D3DXVECTOR4(cScreen.left - 0.5f, cScreen.top - 0.5f, 0.0f, 1.0f);
@@ -655,10 +655,10 @@ static void DrawMovieFrame(int nLeft, HBINK pBink, int nTop, int nFrameWidth, in
         pVertex->m_vPosition = D3DXVECTOR4(cScreen.right + 0.5f, cScreen.bottom + 0.5f, 0.0f, 1.0f);
         pVertex->m_nColor = 0xFFFFFFFF;
         pVertex->m_vTexture = D3DXVECTOR2(1.0f - 1.0f / pBink->Width, 1.0f - 1.0f / pBink->Height);
-        s_pMovieVertices->Unlock();
+        g_BinkVB1->Unlock();
 
         D3DRender::cm_lpd3dDevice->SetFVF(s_nMovieVertexFormat);
-        Dx9State::SetStreamSource(0, s_pMovieVertices, 0, sizeof(MovieVertex));
+        Dx9State::SetStreamSource(0, g_BinkVB1, 0, sizeof(MovieVertex));
 
 
 
@@ -869,7 +869,7 @@ int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
         BinkSetVolume(m_pBink, 0, nVolume);
         m_nFrameParity = 0;
         CreateMovieResources(m_pBink->Width, m_pBink->Height);
-        if (s_pMovieTexture)
+        if (g_BinkTex)
         {
             g_pAppBase->GetControllerRumble()->PlayMovieRumblePatterns(cMovie.GetResRefStr());
             return -1;

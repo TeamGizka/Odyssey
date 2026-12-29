@@ -32,13 +32,12 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
 Gob* FindGob(char* sName);
 extern List<ISortedRenderable*> g_sortedrenderbuckets[Scene::NUM_RENDERABLE_BUCKETS];
 extern float DeltaT;
-extern int enableemitters;
+int enableemitters = 1;
 void AurTextureRelease(CAurTexture* pTexture);
 CAurTexture* AurTextureGet(const char* sName);
 extern List<PartEmitter*> g_emitterbucket;
 extern List<Gob*> gobs;
 extern List<Gob*> g_blurbucket;
-int numgobs;
 int GobEmitterCompare(const void* pFirst, const void* pSecond);
 int SingleEmitterCompare(const void* pA, const void* pB);
 extern int g_nRenderedTriangles;
@@ -49,19 +48,31 @@ extern int g_nRenderedVertices;
 extern bool g_LogRenderPaths;
 const int hitcheckflare = 1;
 Scene* currentscene = 0;
-float alphatest;
+int g_bInScreenshotMode = 0;
+bool g_bNeedDistortion = false;
+bool g_SaveShadowStencil = false;
+int g_FocusModelCount = 0;
+int numgobs = 0;
+int rendertransparentcharacters = 0;
+bool g_bShadowBlurThisFrame = false;
+int g_nEmittersOldSort = 0;
+int partcheckplanes = 0;
+int passes = 0;
+int g_nModelsRead = 0;
+int g_nImagesDownSampled = 0;
+int g_nImagesDecoded = 0;
+int skippauseplaneforscreenshot = 0;
+float fShadowRadiusHack;
+extern float alphatest;
 List<Scene*> Scenes;
 CHitInfo DefaultHitInfo(0, 0);
-float g_fShadowLODFar = CAurRenderOptions::GetShadowLODFarDefault();
-int g_b2PassOcean = CAurRenderOptions::Get2PassOceanDefault();
-float g_fClothLODFar = CAurRenderOptions::GetClothLODFarDefault();
+float shadowlodfar = CAurRenderOptions::GetShadowLODFarDefault();
+int use2passocean = CAurRenderOptions::Get2PassOceanDefault();
+float clothlodfar = CAurRenderOptions::GetClothLODFarDefault();
 float Scene::binsize = CAurRenderOptions::GetGrassBinSizeDefault();
-int g_FocusModelCount = 0;
 int enableshadows = 1;
 extern const int gpushadows = 1;
 extern const int enablerender = 1;
-bool g_bNeedDistortion;
-int skippauseplaneforscreenshot = 0;
 
 void CleanGobs();
 void PostProcessGob(Gob* pGob);
@@ -85,14 +96,6 @@ extern int enablerimlighting;
 
 #define AURORA_DEFAULT_RESOURCE_IMAGE_PATH "HD0:\\Data\\"
 
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1595,10 +1598,7 @@ int enableshadowblur = 1;
     } \
     else \
         vMinimum.m_fZ = vPoint.m_fZ;
-static bool g_bShadowBlurThisFrame;
-static bool g_SaveShadowStencil;
 extern const int wireframe;
-extern float fShadowRadiusHack;
 #define OCEAN_VIEW_WIDTH_SCALE 2.0503042f
 extern int g_bMiniGameRunning;
 extern const DWORD cullTranslationTable[];
@@ -2403,7 +2403,7 @@ float CAurRenderOptions::GetShadowLODFarDefault()
 // PC 0x005E57E0
 void CAurRenderOptions::SetShadowLODFar(float fDistance)
 {
-    g_fShadowLODFar = fDistance;
+    shadowlodfar = fDistance;
 }
 int CAurRenderOptions::Get2PassOceanDefault()
 {
@@ -2412,7 +2412,7 @@ int CAurRenderOptions::Get2PassOceanDefault()
 // PC 0x005E57F0
 void CAurRenderOptions::Set2PassOcean(int bTwoPass)
 {
-    g_b2PassOcean = bTwoPass;
+    use2passocean = bTwoPass;
 }
 
 // PC 0x005EB9C0
@@ -2437,7 +2437,7 @@ void Scene::GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, 
             {
                 continue;
             }
-            if (!pGob->IsInCutscene() && (pGob->m_fLODDistance > g_fShadowLODFar || pGob->m_fLODAlpha <= 0.000001f))
+            if (!pGob->IsInCutscene() && (pGob->m_fLODDistance > shadowlodfar || pGob->m_fLODAlpha <= 0.000001f))
             {
                 continue;
             }
@@ -2931,7 +2931,7 @@ float CAurRenderOptions::GetClothLODFarDefault()
 // PC 0x005E6690
 void CAurRenderOptions::SetClothLODFar(float fDistance)
 {
-    g_fClothLODFar = fDistance;
+    clothlodfar = fDistance;
 }
 
 // PC 0x005E9950
@@ -2942,7 +2942,7 @@ void Scene::DoClothBucket()
     {
         if (bAnimating && !m_bRendered)
         {
-            if (g_clothbucket[i]->m_pAurObject->m_fLODDistance < g_fClothLODFar)
+            if (g_clothbucket[i]->m_pAurObject->m_fLODDistance < clothlodfar)
             {
                 g_clothbucket[i]->AnimateFromBucket(DeltaT);
             }
@@ -3550,7 +3550,7 @@ void Scene::RenderOceanPlane()
     D3DRender::Disable(Aurora::ENABLE_TEXTURE_2D);
     D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
     D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
-    if (!g_b2PassOcean)
+    if (!use2passocean)
         D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_OCEAN_PLANE]->Enable();
     else
         D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_OCEAN_PLANE_2PASS]->Enable();
@@ -3566,8 +3566,8 @@ void Scene::RenderOceanPlane()
     }
     float fHeading = atan2f(-vLookDir.m_fX, vLookDir.m_fY);
     Matrix heading(Vector(cosf(fHeading), sinf(fHeading), 0.0f), Vector(-sinf(fHeading), cosf(fHeading), 0.0f), Vector(0.0f, 0.0f, 1.0f));
-    static float fOceanTime = 0.0f;
-    fOceanTime += DeltaT * m_fEnvironmentSpeed;
+    static float fTimeElapsed = 0.0f;
+    fTimeElapsed += DeltaT * m_fEnvironmentSpeed;
     D3DRender::SetVertexShaderConstant(20, CurrentCamera->m_vPosition.m_fX, CurrentCamera->m_vPosition.m_fY, CurrentCamera->m_vPosition.m_fZ, 1.0f);
     D3DRender::SetVertexShaderConstant(22, 0.0f, 0.0f, 1.0f, -m_fOceanPlaneHeight);
     D3DRender::SetVertexShaderConstant(15, 1.0f, 1.0f, 0.0f, m_fOceanTiling);
@@ -3586,7 +3586,7 @@ void Scene::RenderOceanPlane()
     D3DRender::SetVertexShaderConstant(32, m_afOceanWaveFreqs[0], m_afOceanWaveFreqs[1], m_afOceanWaveFreqs[2], m_afOceanWaveFreqs[3]);
     D3DRender::SetVertexShaderConstant(33, m_afOceanWaveDirX[0], m_afOceanWaveDirX[1], m_afOceanWaveDirX[2], m_afOceanWaveDirX[3]);
     D3DRender::SetVertexShaderConstant(34, m_afOceanWaveDirY[0], m_afOceanWaveDirY[1], m_afOceanWaveDirY[2], m_afOceanWaveDirY[3]);
-    D3DRender::SetVertexShaderConstant(35, fOceanTime, fSide, m_fOceanUVSpeed, m_fOceanFresnel);
+    D3DRender::SetVertexShaderConstant(35, fTimeElapsed, fSide, m_fOceanUVSpeed, m_fOceanFresnel);
     D3DRender::SetVertexShaderConstant(36, heading.m_vFirst.m_fX, heading.m_vSecond.m_fX, heading.m_vThird.m_fX, 1.0f);
     D3DRender::SetVertexShaderConstant(37, heading.m_vFirst.m_fY, heading.m_vSecond.m_fY, heading.m_vThird.m_fY, 1.0f);
     D3DRender::SetVertexShaderConstant(38, heading.m_vFirst.m_fZ, heading.m_vSecond.m_fZ, heading.m_vThird.m_fZ, 1.0f);
@@ -3808,7 +3808,7 @@ void Scene::RenderPreAnimation()
 {
     VertexProgram::EnableCache(true);
     RenderStaticGeometry();
-    if (g_b2PassOcean)
+    if (use2passocean)
     {
         D3DRender::SetDepthMask(FALSE);
         RenderOceanPlane();
@@ -3832,7 +3832,7 @@ void Scene::RenderPostAnimation()
     DoRenderableBuckets(1, m_alstVisible[1]);
     DoRenderableBuckets(2, m_alstVisible[2]);
     DoClothBucket();
-    if (!g_b2PassOcean)
+    if (!use2passocean)
     {
         RenderOceanPlane();
     }
@@ -3848,7 +3848,7 @@ void Scene::RenderPostAnimation()
     VertexProgram::EnableCache(true);
     DoRenderableBuckets(4, m_alstVisible[4]);
     VertexProgram::EnableCache(false);
-    if (g_b2PassOcean)
+    if (use2passocean)
     {
         RenderOceanPlane();
     }

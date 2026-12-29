@@ -20,6 +20,8 @@ unsigned int AurStripifyIndices(int nFaces, const unsigned short* pIndices, unsi
                                 unsigned short** ppStripIndices, int nFlags);
 
 int animationfootprint = 0;
+int countanimnodes = 0;
+int countprunedanimnodes = 0;
 
 // An AABB keeps its interleaved vertices for rendering as well as its CPU copy.
 int aabbhaveinterleaveddata = 0;

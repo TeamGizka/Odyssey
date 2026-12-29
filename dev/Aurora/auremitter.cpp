@@ -22,12 +22,15 @@ int totalanimatedparticles = 0;
 int totalrenderedparticles = 0;
 int totalemitters = 0;
 int totaldeferedparticles = 0;
-int enableemitters = 1;
+int totalfountainemitters = 0;
+int totalexplosionemitters = 0;
+int totalsingleemitters = 0;
+int totallightningemitters = 0;
 
 void* PartEmitter::cm_pvParticlePoolBuffer = 0;
 unsigned int PartEmitter::cm_nPoolSize = 1000;
-List<Particle*> PartEmitter::cm_lstDeadParticles;
 List<Particle*> PartEmitter::cm_lstToBeDeletedParticles;
+List<Particle*> PartEmitter::cm_lstDeadParticles;
 
 #define EMITTER_UNSET_COLOR_KEY_TIME 255.0f
 #define EMITTER_INITIAL_ELAPSED_TIME 10000.0f

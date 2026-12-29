@@ -17,17 +17,20 @@ void AurTextureUpdateCurrentFrame();
 bool PostProcessedNormalsEqual(const Vector& vFirst, const Vector& vSecond);
 bool PostProcessedVertexAlphasEqual(const float& fFirst, const float& fSecond);
 
+char versionstring[32];
 float memoryfree = 0.0f;
+CAurTexture* g_pDebugSquareTexture = NULL;
+bool disablepostprocessing = false;
 
 
 bool* g_rgbFaceMaterialsTable = 0;
-static int s_nFaceMaterials = 0;
+int g_nFaceMaterialsNum = 0;
 int g_nDefaultFaceMaterial = 0x40000000;
 bool g_bGobLODEnabled = true;
 
 enum { AUR_DELAY_FREE_FRAMES = 2 };
-static int s_nDelayFreeFrame;
-static List<CAurTexture*> s_lstDelayFreedTextures[AUR_DELAY_FREE_FRAMES];
+int g_nDelayFreeTexturesThisFrame = 0;
+List<CAurTexture*> g_lstDelayFreeTextures[AUR_DELAY_FREE_FRAMES];
 
 // PC 0x005D4A50
 CAurInternal* NewCAurora()
@@ -240,7 +243,7 @@ void AurSetFaceMaterials(int nCount, int nDefault, bool* pbWalkable, bool* pbHit
 {
     delete[] g_rgbFaceMaterialsTable;
     g_rgbFaceMaterialsTable = new bool[nCount * AURORA_FACE_MATERIAL_PROPERTIES];
-    s_nFaceMaterials = nCount;
+    g_nFaceMaterialsNum = nCount;
     for (int i = 0; i < nCount; i++)
     {
         bool bWalkable = pbWalkable ? pbWalkable[i] : true;
@@ -259,7 +262,7 @@ void AurSetFaceMaterials(int nCount, int nDefault, bool* pbWalkable, bool* pbHit
 // PC 0x005D4FB0
 bool AurGetFaceMaterialFlag(int nMaterial, AuroraFaceMaterialProperty nProperty)
 {
-    if (g_rgbFaceMaterialsTable != 0 && nMaterial >= 0 && s_nFaceMaterials > nMaterial)
+    if (g_rgbFaceMaterialsTable != 0 && nMaterial >= 0 && g_nFaceMaterialsNum > nMaterial)
     {
         return g_rgbFaceMaterialsTable[nMaterial * AURORA_FACE_MATERIAL_PROPERTIES + nProperty];
     }
@@ -287,19 +290,19 @@ void AurIncrementGlobalFrameCounter()
 void AurAddTextureToDelayFree(CAurTexture* pTexture)
 {
     AurTextureAddRef(pTexture);
-    s_lstDelayFreedTextures[s_nDelayFreeFrame].Add(pTexture);
+    g_lstDelayFreeTextures[g_nDelayFreeTexturesThisFrame].Add(pTexture);
 }
 // PC 0x005D5120
 void AurUpdateDelayFreedTextures()
 {
-    int nFrame = 1 - s_nDelayFreeFrame;
-    int nCount = s_lstDelayFreedTextures[nFrame].GetSize();
+    int nFrame = 1 - g_nDelayFreeTexturesThisFrame;
+    int nCount = g_lstDelayFreeTextures[nFrame].GetSize();
     for (int i = 0; i < nCount; i++)
     {
-        AurTextureRelease(s_lstDelayFreedTextures[nFrame][i]);
+        AurTextureRelease(g_lstDelayFreeTextures[nFrame][i]);
     }
-    s_lstDelayFreedTextures[nFrame].SetSize(0);
-    s_nDelayFreeFrame = nFrame;
+    g_lstDelayFreeTextures[nFrame].SetSize(0);
+    g_nDelayFreeTexturesThisFrame = nFrame;
 }
 
 // PC 0x005D5060
@@ -307,12 +310,12 @@ void AurDumpDelayFreedTexture(char* sName)
 {
     for (int nFrame = 0; nFrame < AUR_DELAY_FREE_FRAMES; nFrame++)
     {
-        for (int i = s_lstDelayFreedTextures[nFrame].GetSize() - 1; i >= 0; i--)
+        for (int i = g_lstDelayFreeTextures[nFrame].GetSize() - 1; i >= 0; i--)
         {
-            if (_stricmp(sName, s_lstDelayFreedTextures[nFrame][i]->GetName()) == 0)
+            if (_stricmp(sName, g_lstDelayFreeTextures[nFrame][i]->GetName()) == 0)
             {
-                AurTextureRelease(s_lstDelayFreedTextures[nFrame][i]);
-                s_lstDelayFreedTextures[nFrame].DelIndex(i);
+                AurTextureRelease(g_lstDelayFreeTextures[nFrame][i]);
+                g_lstDelayFreeTextures[nFrame].DelIndex(i);
             }
         }
     }
@@ -323,7 +326,7 @@ void AurDumpAllDelayFreedTextures()
 {
     for (int nFrame = 0; nFrame < AUR_DELAY_FREE_FRAMES; nFrame++)
     {
-        List<CAurTexture*>& lstTextures = s_lstDelayFreedTextures[nFrame];
+        List<CAurTexture*>& lstTextures = g_lstDelayFreeTextures[nFrame];
         int nCount = lstTextures.GetSize();
         for (int i = 0; i < nCount; i++)
         {

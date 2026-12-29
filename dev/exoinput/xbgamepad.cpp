@@ -39,14 +39,14 @@ extern bool g_bDxScreenshot;
 extern bool g_ShuttingDown;
 extern int entertext;
 
-unsigned char* g_KeyState;
-DIMOUSESTATE* g_MouseState;
-DIJOYSTATE* g_JoyState;
+DIMOUSESTATE* g_MouseState = NULL;
+unsigned char* g_KeyState = NULL;
+DIJOYSTATE* g_JoyState = NULL;
 unsigned char g_PrevKeyState[256];
 DIMOUSESTATE g_PrevMouseState;
 DIJOYSTATE g_PrevJoyState;
 bool g_CursorShown = true;
-static unsigned char s_anTypedKeys[256];
+int g_MWheelStyles[4] = { 1, 8, 2, 4 };
 
 // PC 0x006678A0
 void CXbGamepad::Init()
@@ -121,7 +121,7 @@ int CXbGamepad::GetState(int nPort, bool bGUI)
                 acSpecial[DIK_BACKSLASH][LANGUAGE_SPANISH][1] = (char)0xC7;
                 acSpecial[DIK_SEMICOLON][LANGUAGE_FRENCH][0] = 'm';
                 acSpecial[DIK_SEMICOLON][LANGUAGE_FRENCH][1] = 'M';
-
+                static unsigned char lastKeyState[256];
                 int nLanguage;
                 CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
                 if (pTlkTable->m_pTlkFile[0])
@@ -130,7 +130,7 @@ int CXbGamepad::GetState(int nPort, bool bGUI)
                     nLanguage = -1;
                 for (int i = 0; i < 256; i++)
                 {
-                    if (!GetKeyDown(i) || (s_anTypedKeys[i] & 0x80))
+                    if (!GetKeyDown(i) || (lastKeyState[i] & 0x80))
                         continue;
                     BOOL bSpecial = FALSE;
                     char szText[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
@@ -292,7 +292,7 @@ int CXbGamepad::GetState(int nPort, bool bGUI)
                     if (szText[0] != 0)
                         ((CGuiKeyBoard*)g_pAppBase->m_pGuiManager->m_pKeyBoard)->AddCharacter(szText);
                 }
-                memcpy(s_anTypedKeys, g_KeyState, sizeof(s_anTypedKeys));
+                memcpy(lastKeyState, g_KeyState, sizeof(lastKeyState));
             }
             else
             {
