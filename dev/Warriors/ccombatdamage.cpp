@@ -12,6 +12,7 @@
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "cgameobject_ai.h"
+#include "cgameeffect.h"
 #include "cplayercreature.h"
 #include "ctargetingsystem.h"
 #include "cstatuslist.h"
@@ -33,6 +34,11 @@
 #define PUSHBACK_CRUST_EFFECT               78
 #define SHORT_KNOCKBACK_DISTANCE            1.0f
 #define HEIGHT_INVALID                      -9.0f
+#define EFFECT_2DA_KNOCKBACK                5
+
+// What a knockback effect does
+#define KNOCKBACK_EFFECT_PUSH               1
+#define KNOCKBACK_EFFECT_SLAM               2
 
 #define KNOCKBACK_ANIMATION_DEFAULT         32
 #define KNOCKBACK_ANIMATION_BACK            34
@@ -255,7 +261,7 @@ void CKnockbackInfo::ResolveKnockbackDirection(int nDirection)
         }
         m_vDirection.m_fZ = 0.0f;
         m_vDirection.Normalize();
-        m_nDirection = GetKnockbackDirection(vOrientation, m_vDirection);
+        m_nDirection = GetTargetDirection(vOrientation, m_vDirection);
     }
 }
 
@@ -325,8 +331,29 @@ float CKnockbackInfo::GetTotalAnimLength()
     return fTotalLength;
 }
 
+BOOL CKnockbackInfo::CreateKnockbackEffect(int nAnimation, const CObjectId& oidCreator, int nType)
+{
+    if (nType == KNOCKBACK_EFFECT_SLAM)
+    {
+        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_KNOCKBACK, 0);
+        pEffect->SetCreator(oidCreator);
+        pEffect->SetInteger(0, KNOCKBACK_EFFECT_SLAM);
+        m_pCreature->ApplyEffect(pEffect, FALSE, FALSE);
+        return TRUE;
+    }
+    if (nType == KNOCKBACK_EFFECT_PUSH)
+    {
+        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_KNOCKBACK, 0);
+        pEffect->SetCreator(oidCreator);
+        pEffect->SetInteger(0, KNOCKBACK_EFFECT_PUSH);
+        m_pCreature->ApplyEffect(pEffect, FALSE, FALSE);
+        return TRUE;
+    }
+    return FALSE;
+}
+
 // PC 0x00447C50
-int CKnockbackInfo::GetKnockbackDirection(Vector vOrientation, Vector vDirection)
+int CKnockbackInfo::GetTargetDirection(Vector vOrientation, Vector vDirection)
 {
     float fDot = vOrientation * vDirection;
     if (fDot >= 0.0f && fDot < KNOCKBACK_SIDE_LIMIT)

@@ -99,11 +99,11 @@ public:
     BOOL UseShortKnockback();
     void SetMoving(BOOL bMoving);
     void ResolveKnockbackDirection(int nDirection);
-    int GetKnockbackDirection(Vector vOrientation, Vector vDirection);
+    int GetTargetDirection(Vector vOrientation, Vector vDirection);
     void ResolveKnockbackAnimation(int nDirection);
+
     int ApplyKnockbackInRadius(float fRadius, int nDamage, BOOL bAllies);
     BOOL CreateKnockbackEffect(int, const CObjectId&, int);
-    int GetTargetDirection(Vector, Vector);
 
     int m_nRow;                             // +0, the row of knockbackinfo.2da
     int m_nReserved4;                       // +4, not named yet
