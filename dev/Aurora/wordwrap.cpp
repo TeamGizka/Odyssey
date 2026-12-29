@@ -244,7 +244,7 @@ wchar_t* WordWrap_FindNonWhiteSpaceForward(wchar_t* pText, int* pCount)
     return pText && *pText ? pText : NULL;
 }
 
-static const wchar_t* FindNonWhiteSpaceBackward(const wchar_t* pText, const wchar_t* pLineStart)
+const wchar_t* FindNonWhiteSpaceBackward(const wchar_t* pText, const wchar_t* pLineStart)
 {
     while (pText >= pLineStart && (IsWhiteSpace(*pText) || *pText == L'\n'))
     {

@@ -412,10 +412,10 @@ void CloseOpenFileHandles();
 void OptimizeFileAccessByKeepingFileHandle();
 int Game_ResourceLoad(const char* sFileName, unsigned char*& pBuffer, unsigned int nSize, unsigned int nOffset,
                       Callback* pCallback);
-
 void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCache,
                                   const CMetaFont* pMetaFont, wchar_t* sText, unsigned int nColor,
                                   float fX, float fY, float fScaleX, float fScaleY);
 bool WordWrap_CanBreakLineAt(const wchar_t* pChar, const wchar_t* pLineStart);
-
+const wchar_t* WordWrap_FindNonWhiteSpaceForward(const wchar_t* pText);
+const wchar_t* FindNonWhiteSpaceBackward(const wchar_t* pText, const wchar_t* pLineStart);
 #endif
