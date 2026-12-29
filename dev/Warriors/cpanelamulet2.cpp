@@ -588,17 +588,6 @@ CExoArrayList<CGuiControl*> g_guiDeleteList;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // The user data of a gem in the list: over zero the slot of the amulet and
 // one, else the index in the player's collection with its sign turned.
@@ -698,6 +687,17 @@ void CPanelAmuletBase::OnGoToCharStats(CGuiControl* pControl, long nParam)
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_AMULET_STATS, 0);
+    }
+}
+
+void CPanelAmuletBase::SetAsStandAloneGUI()
+{
+    if (m_pInputTypeManager == NULL)
+    {
+        m_pManager->PushModalPanel(this);
+        EXOASSERT(m_pInputTypeManager == NULL);
+        m_pInputTypeManager = new CInputTypeManager(INPUT_TYPE_GUI);
+        m_lblButtonB.m_cBorder.m_cParams.SetFillImage("UI_BUTTON_B", 0);
     }
 }
 
@@ -1473,6 +1473,14 @@ void CPanelAmuletStats::DisplayStats()
     m_lblNumCharm.m_cText.m_cParams.SetText(CExoString(pPlayer->GetCharm()));
     m_lblNumIntui.m_cText.m_cParams.SetText(CExoString(pPlayer->GetIntuition()));
     m_lblNumIntimi.m_cText.m_cParams.SetText(CExoString(pPlayer->GetIntimidate()));
+}
+
+void CPanelAmuletStats::OnListUp(CGuiControl* pControl, long nParam)
+{
+}
+
+void CPanelAmuletStats::OnListDown(CGuiControl* pControl, long nParam)
+{
 }
 
 void CPanelAmuletStats::OnExit(CGuiControl* pControl, long nParam)
