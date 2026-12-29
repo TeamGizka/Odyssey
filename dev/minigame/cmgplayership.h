@@ -59,6 +59,8 @@ public:
     int GetScorePoints() { return m_nScorePoints; }
     void SetGamepad(int nGamepad) { m_nGamepad = nGamepad; }
     int GetLives() { return m_nLives; }
+    // PC 0x00681650
+    void SetPosition(Vector& vPosition) { m_pModel->SetPosition(vPosition); }
     void SetModelScale(float fScale);
     void Scroll(float fDistance);
     void SpiralDown(float fDeltaTime);

@@ -86,8 +86,6 @@ public:
         return m_nState == MGOBJECT_STATE_SPAWNING || m_nState == MGOBJECT_STATE_ACTIVE ||
                m_nState == MGOBJECT_STATE_INVULNERABLE;
     }
-    // PC 0x00681650
-    void SetPosition(Vector& vPosition) { m_pModel->SetPosition(vPosition); }
 
     static int EnumPrimWeapHooks(CAurPart* pPart);
     static int EnumSecWeapHooks(CAurPart* pPart);

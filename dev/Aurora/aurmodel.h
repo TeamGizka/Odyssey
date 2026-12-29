@@ -8,8 +8,9 @@
 #include "aurlist.h"
 #include "aurpointer.h"
 #include "aurora.h"
-#include "auremitter.h"
-#include "aurmaterial.h"
+class Model;
+class MdlNode;
+class Gob;
 
 class CAurScene;
 class CAurPart;
@@ -283,6 +284,9 @@ public:
     List<EventKey> m_lEvents;
     unsigned char* m_pBinaryData;
 };
+
+#include "auremitter.h"
+#include "aurmaterial.h"
 
 #define ANIMATION_TRANSITION_TIME_LIMIT (-95.0f)
 #define ANIMATION_TRANSITION_TIME_ORIGIN (-100.0f)
@@ -689,8 +693,6 @@ public:
 void GatherBones(Part* pPart, List<Vector>& tbones, List<Quaternion>& qbones,
                  const Vector& vTranslation, const Quaternion& qRotation);
 
-extern List<Quaternion> g_qbones;
-extern List<Vector> g_tbones;
 
 #define MDL_MAX_SKIN_BONES 48
 
@@ -732,6 +734,9 @@ public:
     short m_anBoneRemap[MDL_MAX_SKIN_BONES];
 };
 
+extern List<Quaternion> g_qbones;
+extern List<Vector> g_tbones;
+
 #define AABB_BOUNDING_TOLERANCE 0.01f
 
 class AABB
@@ -766,26 +771,6 @@ public:
 };
 
 int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fScale);
-
-class MdlNodeAABB : public MdlNodeTriMesh
-{
-public:
-    MdlNodeAABB(char* sName);
-    Part* InternalCreateInstance();
-    ~MdlNodeAABB();
-    int GetTrianglesInCapsule(AABB* pNode, const Vector& vStart, const Vector& vEnd, const Vector& vDirection,
-                               float fRadius, List<int>& lstTriangles);
-    void InternalParseField(char* szField);
-    void CreateCPUData();
-    void InternalDestructor();
-    MdlNodeBinarySize InternalGetBinarySize();
-    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
-
-    AABB* m_pAABBTree;
-    List<Vector> m_lVertices;
-    List<RenderVertexT> m_lTextureCoordinates;
-    List<float> m_lPuddleFaces;
-};
 
 class MdlNodeCloth : public MdlNodeTriMesh
 {
@@ -862,6 +847,26 @@ public:
     char m_bReserved1A1;
     short m_nReserved1A2;
     int m_nReserved1A4;
+};
+
+class MdlNodeAABB : public MdlNodeTriMesh
+{
+public:
+    MdlNodeAABB(char* sName);
+    Part* InternalCreateInstance();
+    ~MdlNodeAABB();
+    int GetTrianglesInCapsule(AABB* pNode, const Vector& vStart, const Vector& vEnd, const Vector& vDirection,
+                               float fRadius, List<int>& lstTriangles);
+    void InternalParseField(char* szField);
+    void CreateCPUData();
+    void InternalDestructor();
+    MdlNodeBinarySize InternalGetBinarySize();
+    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
+
+    AABB* m_pAABBTree;
+    List<Vector> m_lVertices;
+    List<RenderVertexT> m_lTextureCoordinates;
+    List<float> m_lPuddleFaces;
 };
 
 class MdlNodeWeaponTrail : public MdlNodeTriMesh
@@ -1236,17 +1241,11 @@ public:
     short m_nReserved52;
 };
 
-class PartCamera : public Part
-{
-public:
-    PartCamera(MdlNode* pNode);
-    virtual PartCamera* AsPartCamera() { return this; }
-};
-
 class PartReference : public Part
 {
 public:
-    PartReference(MdlNode* pNode);
+    // PC 0x005B1E30
+    PartReference(MdlNode* pNode) : Part(pNode) { m_pReferenceObject = 0; }
     virtual ~PartReference() { delete m_pReferenceObject; }
     virtual PartReference* AsPartReference() { return this; }
 

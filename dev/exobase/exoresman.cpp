@@ -718,20 +718,6 @@ int CResRef::operator!=(const CResRef& other) const
     return !(*this == other);
 }
 
-// PC 0x00654F80
-int CResRef::operator==(const CExoString& sString) const
-{
-    const char* pString = sString.CStr();
-    unsigned int nLength = sString.GetLength() + 1;
-
-    if (nLength > 16)
-    {
-        nLength = 16;
-    }
-
-    return memcmp(pString, m_resRef, nLength) == 0;
-}
-
 int CResRef::operator!=(const CExoString& sString) const
 {
     const char* pString = sString.CStr();
@@ -771,6 +757,20 @@ int CResRef::operator!=(char* pString) const
 int CResRef::operator==(const CResRef& other) const
 {
     return memcmp(other.m_resRef, m_resRef, 16) == 0;
+}
+
+// PC 0x00654F80
+int CResRef::operator==(const CExoString& sString) const
+{
+    const char* pString = sString.CStr();
+    unsigned int nLength = sString.GetLength() + 1;
+
+    if (nLength > 16)
+    {
+        nLength = 16;
+    }
+
+    return memcmp(pString, m_resRef, nLength) == 0;
 }
 
 // PC 0x00654FC0

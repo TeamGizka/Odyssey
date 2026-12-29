@@ -310,12 +310,6 @@ void MaxTreeParseField(void* pTree, char* szField)
     ((MaxTree*)pTree)->InternalParseField(szField);
 }
 
-// PC 0x0059CFD0
-void* MaxTree::operator new(size_t nSize)
-{
-    return ::operator new(nSize);
-}
-
 // PC 0x005B36F0
 MaxTree::MaxTree(char* sName)
 {
@@ -409,6 +403,12 @@ void MaxTree::operator delete(void* pMemory)
         else if (pTree->AsAnimation())
             ::delete pTree->AsAnimation();
     }
+}
+
+// PC 0x0059CFD0
+void* MaxTree::operator new(size_t nSize)
+{
+    return ::operator new(nSize);
 }
 
 // PC 0x005AB4E0
@@ -1528,19 +1528,6 @@ MdlNodeTriMesh_PostProcess::~MdlNodeTriMesh_PostProcess()
         delete m_lstVertices[i];
     }
     m_lstVertices.SetSize(0);
-}
-
-// PC 0x005B1DD0
-PartCamera::PartCamera(MdlNode* pNode)
-    : Part(pNode)
-{
-}
-
-// PC 0x005B1E30
-PartReference::PartReference(MdlNode* pNode)
-    : Part(pNode)
-{
-    m_pReferenceObject = 0;
 }
 
 // PC 0x005B1F10

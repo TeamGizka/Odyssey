@@ -37,23 +37,7 @@ public:
                                    int nMaxLights, int nAffectType,
                                    CAurObjectLightContainer* pContainer);
     virtual PartLight* DetermineRimLightForThisPosition(const Vector& vPosition);
-    // PC 0x0064CFB0
-    virtual void SetupVolumeAffectingLights(const Vector& vPosition, float fRadius)
-    {
-        m_lstVolumeLights.m_nCount = 0;
-        for (int i = 0; i < m_lstSceneLocalLights.m_nCount; i++)
-        {
-            PartLight* pLight = m_lstSceneLocalLights[i];
-            float fDistanceX = AbsoluteValue(pLight->m_vWorldPosition.m_fX - vPosition.m_fX);
-            float fDistanceY = AbsoluteValue(pLight->m_vWorldPosition.m_fY - vPosition.m_fY);
-            if (fDistanceX - pLight->m_fRadius > fRadius + fRadius || fDistanceY - pLight->m_fRadius > fRadius + fRadius)
-            {
-                continue;
-            }
-            m_lstVolumeLights.Add(pLight);
-            pLight->m_fPriorityValue = (fDistanceY * fDistanceY + fDistanceX * fDistanceX) / pLight->m_fRadius;
-        }
-    }
+    virtual void SetupVolumeAffectingLights(const Vector& vPosition, float fRadius);
     virtual void SortAndPrioritizeLights(const Vector& vPosition);
     virtual void FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, int nAffectType,
                                              CAurObjectLightContainer* pContainer);

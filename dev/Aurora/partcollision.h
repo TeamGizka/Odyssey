@@ -139,6 +139,7 @@ class PartCollisionCapsule : public PartCollision
 {
 public:
     PartCollisionCapsule(MdlNode* pNode);
+    virtual ~PartCollisionCapsule() {}
 
     virtual PartCollisionCapsule* AsPartCollisionCapsule() { return this; }
     virtual void ResetDefaultValues();

@@ -928,6 +928,10 @@ void RoomSceneManager::ProcessNonLocalBin(List<CAurTriangleBin*>& lstBins)
     }
 }
 
+SceneManager::SceneManager()
+{
+}
+
 // PC 0x00613FA0
 SceneManager::~SceneManager()
 {

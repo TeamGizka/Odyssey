@@ -142,6 +142,14 @@ public:
     Part* m_pShadowPart;
 };
 
+class PartCamera : public Part
+{
+public:
+    // PC 0x005B1DD0
+    PartCamera(MdlNode* pNode) : Part(pNode) {}
+    virtual PartCamera* AsPartCamera() { return this; }
+};
+
 class MdlNodeEmitter;
 class GenericController;
 class MdlNodeLight;

@@ -87,6 +87,7 @@ public:
 class SceneManager
 {
 public:
+    SceneManager();
     virtual ~SceneManager();
     virtual void SetScene(Scene* pScene) = 0;
     virtual void ClearAll() = 0;
