@@ -10,6 +10,8 @@
 #include "Lti/RenderSystem.h"
 #include "Lti/Lti_Debug.h"
 
+#pragma comment(lib, "dbghelp.lib")
+
 // The code of the exceptions the engine raises itself
 #define LTI_EXCEPTION_CODE      0xA00
 
