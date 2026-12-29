@@ -5792,6 +5792,49 @@ void Gob::EnumParts(int (*pFilter)(CAurPart*), List<CAurPart*>* pParts)
     EnumParts(m_pRootPart, pFilter, pParts);
 }
 
+// PC 0x005B4D40
+MdlNodeDanglyBone::MdlNodeDanglyBone(char* sName)
+    : MdlNode(sName)
+{
+    m_fLength = 1.0f;
+    m_fMass = 1.0f;
+    m_fInverseMass = 1.0f;
+    m_fRadius = 1.0f;
+    m_fDampening = 0.0f;
+    m_fDampeningVariance = 0.0f;
+    m_fConstraintRadius = 0.0f;
+    m_bLocalCollisions = 0;
+    m_nNodeType = MDLNODE_DANGLYBONE_ID;
+    m_fConstraintAngle = 180.0f;
+}
+
+// PC 0x005A11F0
+void MdlNodeDanglyBone::InternalPostProcess(int nPass, MdlNode* pRoot)
+{
+    MdlNode::InternalPostProcess(nPass, pRoot);
+    if (nPass == 0)
+    {
+        float fMass = m_fMass;
+        m_fInverseMass = fMass == 0.0f ? 0.0f : 1.0f / fMass;
+        float fAngle = m_fConstraintAngle * 0.017453292f;
+        m_fConstraintAngle = (float)cos(fAngle);
+        m_fConstraintRadius = (float)sin(fAngle) * m_fLength;
+    }
+}
+
+// PC 0x005B4DD0
+MdlNodeDanglyBone::~MdlNodeDanglyBone()
+{
+}
+
+// PC 0x005B3460
+Part* MdlNodeDanglyBone::InternalCreateInstance()
+{
+    Part* pPart = new PartDanglyBone(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}
+
 char* controlpart(char* sArguments)
 {
     char sGob[64];
@@ -6136,49 +6179,6 @@ char* setgobwind(char* sArguments)
     }
     pGob->SetWind(true, fIntensity, 0.0f, 0.0f);
     return "Success.";
-}
-
-// PC 0x005B4D40
-MdlNodeDanglyBone::MdlNodeDanglyBone(char* sName)
-    : MdlNode(sName)
-{
-    m_fLength = 1.0f;
-    m_fMass = 1.0f;
-    m_fInverseMass = 1.0f;
-    m_fRadius = 1.0f;
-    m_fDampening = 0.0f;
-    m_fDampeningVariance = 0.0f;
-    m_fConstraintRadius = 0.0f;
-    m_bLocalCollisions = 0;
-    m_nNodeType = MDLNODE_DANGLYBONE_ID;
-    m_fConstraintAngle = 180.0f;
-}
-
-// PC 0x005A11F0
-void MdlNodeDanglyBone::InternalPostProcess(int nPass, MdlNode* pRoot)
-{
-    MdlNode::InternalPostProcess(nPass, pRoot);
-    if (nPass == 0)
-    {
-        float fMass = m_fMass;
-        m_fInverseMass = fMass == 0.0f ? 0.0f : 1.0f / fMass;
-        float fAngle = m_fConstraintAngle * 0.017453292f;
-        m_fConstraintAngle = (float)cos(fAngle);
-        m_fConstraintRadius = (float)sin(fAngle) * m_fLength;
-    }
-}
-
-// PC 0x005B4DD0
-MdlNodeDanglyBone::~MdlNodeDanglyBone()
-{
-}
-
-// PC 0x005B3460
-Part* MdlNodeDanglyBone::InternalCreateInstance()
-{
-    Part* pPart = new PartDanglyBone(this);
-    pPart->ResetDefaultValues();
-    return pPart;
 }
 
 MdlNodeBinarySize MdlNodeTriMesh::SizeTriMeshParts()
