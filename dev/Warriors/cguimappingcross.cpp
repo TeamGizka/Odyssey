@@ -132,7 +132,7 @@ void CPanelMappingCross::OnDelete(CGuiControl* pControl, long nParam)
 
 void CPanelMappingCross::OnMappingRemoveConfirmation(CGuiControl* pControl, long nParam)
 {
-    if (nParam > 0 || abs(nParam) > 256)
+    if (nParam > 0)
     {
         if (m_nSlot != MAPPINGCROSS_NO_SLOT)
         {
