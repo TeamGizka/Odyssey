@@ -69,6 +69,7 @@
 #define SAVE_DISK_SPACE             0x3200000
 #define SAVE_SCREEN_TIME            3000        // milliseconds
 #define SAVE_SCREEN_STEPS           17
+char* AurGetVersionString(char* sArguments);
 void AurRenderStrings();
 void AurStringsClearBuffer();
 void AurStringsRenderBuffer();
@@ -135,6 +136,96 @@ int GetPerfTime()
     if (QueryPerformanceFrequency(&nFrequency) && QueryPerformanceCounter(&nNow))
         return (int)((nNow.QuadPart - appStartTime.QuadPart) * MILLISECONDS_PER_SECOND / nFrequency.QuadPart);
     return GetTickCount();
+}
+
+char* loadvis(char* sArguments)
+{
+    char szName[32];
+    sscanf(sArguments, "%s", szName);
+    if (g_pScene->LoadVisibility(szName))
+    {
+        return "ok";
+    }
+    return "nope";
+}
+
+char* DisplayVersion(char* sArguments)
+{
+    if (g_pAppBase->m_bThreadedMovie)
+    {
+        return "No text display during load movie";
+    }
+    CExoFile cFile("SCRATCH:\\Version", RESTYPE_TXT, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
+    CExoString sText;
+    sText.Format("Version: %d S\n", g_pAppBase->m_nBuildNumber);
+    sText.Format("Version: %d R\n", g_pAppBase->m_nBuildNumber);
+    AurPostString(sText.CStr(), 4, 9, 12.2f);
+    AurPostString(sText.CStr(), 40, 9, 12.2f);
+    cFile.Write(sText);
+    sText.Format("\"%s\"\n", g_pAppBase->m_sBuildName.CStr());
+    AurPostString(sText.CStr(), 4, 11, 12.2f);
+    AurPostString(sText.CStr(), 40, 11, 12.2f);
+    cFile.Write(sText);
+    sText.Format("\"%s\"\n", g_pAppBase->m_sBuildDate.CStr());
+    AurPostString(sText.CStr(), 4, 13, 12.2f);
+    AurPostString(sText.CStr(), 40, 13, 12.2f);
+    cFile.Write(sText);
+    sText.Format("Aurora Version: %s\n", AurGetVersionString(""));
+    AurPostString(sText.CStr(), 4, 15, 12.2f);
+    AurPostString(sText.CStr(), 40, 15, 12.2f);
+    cFile.Write(sText);
+    return "";
+}
+
+void UpdateCPUTime()
+{
+    if (g_pAppBase->GetPauseTimer())
+    {
+        DeltaT = (__int64)g_pAppBase->GetPauseTimer()->GetSnapshotTimeDifference() * 0.000001f;
+        if (DeltaT > MAX_FRAME_TIME)
+            DeltaT = MAX_FRAME_TIME;
+        else if (DeltaT <= 0.0f)
+            DeltaT = MIN_FRAME_TIME;
+        g_pAppBase->m_fFrameTime = DeltaT;
+        g_pAppBase->GetPauseTimer()->SetSnapshotTime(1.0f);
+    }
+}
+
+void UpdateExecutionTime()
+{
+    if (g_pAppBase->GetWorldTimer() && !g_pAppBase->GetWorldTimer()->m_bPaused)
+    {
+        g_pAppBase->m_fElapsed = (__int64)g_pAppBase->GetWorldTimer()->GetSnapshotTimeDifference() * 0.000001f;
+        g_pAppBase->GetWorldTimer()->SetSnapshotTime(1.0f);
+    }
+    else
+    {
+        g_pAppBase->m_fElapsed = 0.0f;
+    }
+}
+
+void UpdateGameTime()
+{
+    static float fTimeRate;
+    if (g_pAppBase->GetGameTimer() && !g_pAppBase->GetGameTimer()->m_bPaused)
+    {
+        fTimeRate = 1.0f;
+        if (g_pAppBase->m_oidFocusCreature != CObjectId::INVALID_ID)
+            fTimeRate = g_pAppBase->GetCampaign()->GetGameObject(g_pAppBase->GetFocusCreature())->AsCCreature()->m_cFocus.m_fTimeFactor;
+        g_pAppBase->m_fRealFrameTime = (__int64)g_pAppBase->GetGameTimer()->GetSnapshotTimeDifference() * 0.000001f;
+        g_pAppBase->GetGameTimer()->SetSnapshotTime(fTimeRate);
+    }
+    else
+    {
+        g_pAppBase->m_fRealFrameTime = 0.0f;
+    }
+}
+
+void UpdateTimeSnapshots()
+{
+    UpdateCPUTime();
+    UpdateExecutionTime();
+    UpdateGameTime();
 }
 
 // PC 0x004A3750
@@ -819,5 +910,22 @@ void AllowAccessibilityShortcutKeys(bool bAllow)
             cFilterKeys.dwFlags &= ~FKF_CONFIRMHOTKEY;
             SystemParametersInfo(SPI_SETFILTERKEYS, sizeof(FILTERKEYS), &cFilterKeys, 0);
         }
+    }
+}
+
+void EnterAurRenderLoop()
+{
+}
+
+void AurRenderScene()
+{
+    if (g_pAppBase->GetCampaign()->GetCamera())
+    {
+        AurIncrementGlobalFrameCounter();
+        D3DRender::BeginScene();
+        D3DRender::Clear(CLEAR_ALL);
+        AurStringsClearBuffer();
+        g_pAppBase->GetCampaign()->GetCamera()->RenderScene();
+        D3DRender::EndScene(TRUE);
     }
 }
