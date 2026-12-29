@@ -98,7 +98,6 @@ void LtiDebug_CheckMemory();
 void LtiDebug_Init();
 void LtiDebug_Shutdown();
 int LtiDebug_ExceptionFilter(_EXCEPTION_POINTERS* pPointers);
-void CloseSettingsKey();
 extern float g_fFontScale;
 extern float FPS;
 extern float memoryfree;
@@ -784,7 +783,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                 ;
             if (hMutex)
                 ReleaseMutex(hMutex);
-            CloseSettingsKey();
+            SettingsSerializer::Shutdown();
         }
         else
         {

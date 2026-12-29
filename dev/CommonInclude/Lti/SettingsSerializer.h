@@ -12,11 +12,11 @@ public:
     static void WriteSetting(const char* sSection, const char* sName, const char* sValue, bool bUseRegistry);
     static void WriteSetting(const char* sSection, const char* sName, int nValue, bool bUseRegistry);
     static void GetGameDrive(char* sDrive);
-    void Shutdown();
-    int getRegistryInt(const char*, int);
-    void getRegistryString(const char*, char*, int, const char*);
-    void setRegistryInt(const char*, int);
-    void setRegistryString(const char*, const char*);
+    static void Shutdown();
+    static int getRegistryInt(const char* sName, int nDefault);
+    static void getRegistryString(const char* sName, char* sValue, int nSize, const char* sDefault);
+    static void setRegistryInt(const char* sName, int nValue);
+    static void setRegistryString(const char* sName, const char* sValue);
 
     static char IniPath[MAX_PATH];
     static char ValueStr[SETTING_MAX_LENGTH];

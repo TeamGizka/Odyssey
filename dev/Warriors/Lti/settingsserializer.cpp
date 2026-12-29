@@ -20,12 +20,12 @@ DWORD nScaledDepthBias;
 HKEY SettingsSerializer::GameRegKey = NULL;
 
 // PC 0x00597DA0
-void CloseSettingsKey()
+void SettingsSerializer::Shutdown()
 {
-    if (SettingsSerializer::GameRegKey)
+    if (GameRegKey)
     {
-        RegCloseKey(SettingsSerializer::GameRegKey);
-        SettingsSerializer::GameRegKey = NULL;
+        RegCloseKey(GameRegKey);
+        GameRegKey = NULL;
     }
 }
 
@@ -49,6 +49,12 @@ void SettingsSerializer::WriteSetting(const char* sSection, const char* sName, c
         WritePrivateProfileStringA(sSection, sName, sValue, IniPath);
 }
 
+void SettingsSerializer::setRegistryString(const char* sName, const char* sValue)
+{
+    if (GameRegKey)
+        RegSetValueExA(GameRegKey, sName, 0, REG_SZ, (const BYTE*)sValue, strlen(sValue));
+}
+
 // PC 0x00597EF0
 void SettingsSerializer::WriteSetting(const char* sSection, const char* sName, int nValue, bool bUseRegistry)
 {
@@ -58,6 +64,12 @@ void SettingsSerializer::WriteSetting(const char* sSection, const char* sName, i
         sprintf(szValue, "%i", nValue);
         WritePrivateProfileStringA(sSection, sName, szValue, IniPath);
     }
+}
+
+void SettingsSerializer::setRegistryInt(const char* sName, int nValue)
+{
+    if (GameRegKey)
+        RegSetValueExA(GameRegKey, sName, 0, REG_DWORD, (const BYTE*)&nValue, sizeof(nValue));
 }
 
 // PC 0x00597F60
@@ -70,6 +82,14 @@ char* SettingsSerializer::GetSetting(const char* sSection, const char* sName, co
     return ValueStr;
 }
 
+void SettingsSerializer::getRegistryString(const char* sName, char* sValue, int nSize, const char* sDefault)
+{
+    if (GameRegKey == NULL)
+        strcpy(sValue, sDefault);
+    else if (RegQueryValueExA(GameRegKey, sName, NULL, NULL, (BYTE*)sValue, (DWORD*)&nSize) != ERROR_SUCCESS)
+        strcpy(sValue, sDefault);
+}
+
 // PC 0x00597FD0
 int SettingsSerializer::GetSetting(const char* sSection, const char* sName, int nDefault, bool bUseRegistry, bool bReadOnly)
 {
@@ -77,6 +97,17 @@ int SettingsSerializer::GetSetting(const char* sSection, const char* sName, int 
     int nValue = GetPrivateProfileIntA(sSection, sName, nDefault, IniPath);
     if (stricmp(sSection, "Debug") != 0 && !bReadOnly)
         WriteSetting(sSection, sName, nValue, false);
+    return nValue;
+}
+
+int SettingsSerializer::getRegistryInt(const char* sName, int nDefault)
+{
+    if (GameRegKey == NULL)
+        return nDefault;
+    int nValue;
+    DWORD nLength = sizeof(nValue);
+    if (RegQueryValueExA(GameRegKey, sName, NULL, NULL, (BYTE*)&nValue, &nLength) != ERROR_SUCCESS)
+        nValue = nDefault;
     return nValue;
 }
 
