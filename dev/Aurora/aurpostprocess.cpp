@@ -10,7 +10,6 @@
 #include "aurtexman.h"
 #include "aurrenderdx.h"
 #include "aurscene.h"
-#include <list>
 #pragma inline_recursion(on)
 #pragma inline_depth(10)
 
@@ -1382,6 +1381,8 @@ bool IsFaceInCache(const MaxFace& face, const List<int>& lstCache)
     }
     return true;
 }
+
+#include <list>
 
 // PC 0x006266E0
 void MdlNodeTriMesh::OptimizeFacesForTriLists()

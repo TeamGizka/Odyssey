@@ -344,6 +344,29 @@ CRITICAL_SECTION ExoSoundCriticalSection;
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // Whether a cue has a sound that plays; the cue may be NULL
 static inline BOOL HasNotification(const _PCSoundCue* pCue)
@@ -998,29 +1021,6 @@ void CExoSound::InitMusic(int bMiniGame)
             }
             m_lInterruptedCues.SetSize(0);
         }
-    }
-}
-
-// PC 0x00668C10
-CSoundCueBank::~CSoundCueBank()
-{
-    if (m_nNumVariations != 0)
-    {
-        if (m_pVariations != NULL)
-        {
-            delete[] m_pVariations;
-            m_pVariations = NULL;
-        }
-        m_nNumVariations = 0;
-    }
-    if (m_nNumTransitions != 0)
-    {
-        if (m_pTransitions != NULL)
-        {
-            delete[] (char*)m_pTransitions;
-            m_pTransitions = NULL;
-        }
-        m_nNumTransitions = 0;
     }
 }
 

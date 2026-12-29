@@ -169,7 +169,28 @@ public:
         m_nNumTransitions = 0;
         m_pTransitions = NULL;
     }
-    ~CSoundCueBank();
+    // PC 0x00668C10
+    ~CSoundCueBank()
+    {
+        if (m_nNumVariations != 0)
+        {
+            if (m_pVariations != NULL)
+            {
+                delete[] m_pVariations;
+                m_pVariations = NULL;
+            }
+            m_nNumVariations = 0;
+        }
+        if (m_nNumTransitions != 0)
+        {
+            if (m_pTransitions != NULL)
+            {
+                delete[] (char*)m_pTransitions;
+                m_pTransitions = NULL;
+            }
+            m_nNumTransitions = 0;
+        }
+    }
 
     unsigned int m_nVariation;              // +0, the variation selected
     unsigned int m_nCue;                    // +4
