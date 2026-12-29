@@ -1379,7 +1379,7 @@ int (*AurResourceImageFileExists)(char*) = INT_NOP_CHAR;
 unsigned int (*AurGetResourceImageFileSize)(char*) = NoResourceImageFileSize;
 }
 int Scene::geomFadeEnabled = 1;
-static bool g_bRimLightFadeEnabled = true;
+bool g_bRimLightFadeEnabled = true;
 
 char* setbackgroundcolor(char* sArguments)
 {

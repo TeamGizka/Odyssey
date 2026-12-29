@@ -37,10 +37,10 @@
 #define SOUND_TRANSITION_SOUND      2
 
 // Set while the sound and the wave bank of a cue are loaded together
-static bool g_bActivatingBanks = false;
+static bool LoadingAdditionalSoundBanks = false;
 
 // Set while a bank stops its cues: they are freed by the bank
-static bool g_bShuttingDownBank = false;
+static bool bDontFreePCSoundCue = false;
 
 //
 //
@@ -1942,7 +1942,7 @@ void CSoundBank::ShutDown()
     if (m_pData != NULL)
     {
         int i;
-        g_bShuttingDownBank = true;
+        bDontFreePCSoundCue = true;
         for (i = 0; i < m_pData->m_lOneShotCues.num; i++)
         {
             if (m_pData->m_lOneShotCues[i] != NULL)
@@ -1957,7 +1957,7 @@ void CSoundBank::ShutDown()
                 StopCue(m_pData->m_lCues[i]);
             }
         }
-        g_bShuttingDownBank = false;
+        bDontFreePCSoundCue = false;
         m_pData->m_bReserved80 = false;
         if (m_bVoiceOver != 0)
         {
@@ -2688,7 +2688,7 @@ void CSoundBank::StopCue(_PCSoundCue* pCue)
         }
     }
     pCue->m_nNotification = -1;
-    if (pCue->m_bOneShot && !pCue->m_bDelayed && !g_bShuttingDownBank && m_pData != NULL && m_pData->m_lOneShotCues.Contains(pCue))
+    if (pCue->m_bOneShot && !pCue->m_bDelayed && !bDontFreePCSoundCue && m_pData != NULL && m_pData->m_lOneShotCues.Contains(pCue))
     {
         m_pData->m_lOneShotCues.Remove(pCue);
         if (!g_pExoSound->m_lReserved560.Contains(pCue))
@@ -5345,9 +5345,9 @@ BOOL CSoundBank::ActivateSoundAndWaveBanks()
             ShutDown();
             return FALSE;
         }
-        g_bActivatingBanks = true;
+        LoadingAdditionalSoundBanks = true;
         Activate("", FALSE);
-        g_bActivatingBanks = false;
+        LoadingAdditionalSoundBanks = false;
         if (m_pData->m_lProperties.num == 0)
         {
             RenderSystem::Log("ActivateSoundAndWaveBanks(): ActivateWaveBank call fails! SOUND(%s)\n", m_sName.CStr());

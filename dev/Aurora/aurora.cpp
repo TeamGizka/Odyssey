@@ -27,6 +27,8 @@ Model* FindModel(char* sName);
 char versionstring[32];
 float memoryfree = 0.0f;
 CAurTexture* g_pDebugSquareTexture = NULL;
+extern const int debugsquareblend = 0;
+extern const int debugsquareframe = -1;
 bool disablepostprocessing = false;
 
 
