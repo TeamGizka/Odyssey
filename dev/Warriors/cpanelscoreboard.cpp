@@ -427,3 +427,19 @@ void CPanelScoreBoard::OnBackButton(CGuiControl* pControl, long nParam)
         g_pAppBase->GetGuiManager()->HideScoreBoard();
     }
 }
+
+void CPanelScoreBoard::OnActionButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam > 0)
+    {
+        g_pAppBase->GetGuiManager()->HideScoreBoard();
+    }
+}
+
+void CPanelScoreBoard::OnControlSelect(CGuiControl* pControl, long nParam)
+{
+    if (nParam > 0)
+    {
+        pControl->AsButton();
+    }
+}
