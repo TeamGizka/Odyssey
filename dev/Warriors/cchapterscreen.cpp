@@ -193,3 +193,17 @@ void CGuiChapterScreen::Display(unsigned int nTitle, unsigned int nText, const C
     SetActiveControl(&m_btnDone, FALSE);
     CGuiManager::m_MouseInfo.ShowMouseCursor();
 }
+
+void CGuiChapterScreen::OnScrollDone(CGuiControl* pControl, long nParam)
+{
+    m_bSkippable = TRUE;
+    m_btnDone.SetEnabledFlag(TRUE);
+}
+
+void CGuiChapterScreen::OnMouseWheelUp(CGuiControl* pControl, long nParam)
+{
+}
+
+void CGuiChapterScreen::OnMouseWheelDown(CGuiControl* pControl, long nParam)
+{
+}
