@@ -632,7 +632,7 @@ PartLight* LightManager::DetermineRimLightForThisPosition(const Vector& vPositio
         return 0;
     for (int i = 0; i < m_lstIlluminationLights.m_nCount; i++)
     {
-        PartLight* pLight = m_lstIlluminationLights[i];
+        PartLight* pLight = m_lstIlluminationLights.m_pList[i];
         if ((pLight->m_vRimLightColor.m_fX != 0.0f || pLight->m_vRimLightColor.m_fY != 0.0f || pLight->m_vRimLightColor.m_fZ != 0.0f) &&
             (pLight->m_nAffectType & 2) &&
             pLight->m_fPriorityValue < AUR_RIM_LIGHT_MAXIMUM_PRIORITY &&

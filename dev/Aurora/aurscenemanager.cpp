@@ -1058,7 +1058,7 @@ int PartOutside(PartTriMesh* pTriMesh, List<Plane>& lstPlanes)
 {
     static int lastClipped = 0;
     Plane* pPlanes = lstPlanes.m_pList;
-    int nPlanes = lstPlanes.GetSize();
+    int nPlanes = lstPlanes.m_nCount;
 
     if (lastClipped >= nPlanes)
     {

@@ -1666,42 +1666,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00693EE0
 CVirtualMachineScript::CVirtualMachineScript()
@@ -2256,19 +2220,6 @@ void CVirtualMachine::InitializeScript(CVirtualMachineScript* pScript,
     memcpy(pNewCode, pCode, nCodeSize);
 }
 
-// PC 0x00694850
-BOOL CVirtualMachine::PopInstructionPtr(int* pnInstructionPtr)
-{
-    if (--m_nReturnStackPointer < 0)
-    {
-        m_nReturnStackPointer = 0;
-        return FALSE;
-    }
-
-    *pnInstructionPtr = m_anReturnStack[m_nReturnStackPointer];
-    return TRUE;
-}
-
 // PC 0x00695B20
 BOOL CVirtualMachine::DeleteScript(CVirtualMachineScript* pScript)
 {
@@ -2293,6 +2244,27 @@ BOOL CVirtualMachine::DeleteScript(CVirtualMachineScript* pScript)
     pScript->m_nCodeSize = 0;
 
     return TRUE;
+}
+
+// PC 0x00694850
+BOOL CVirtualMachine::PopInstructionPtr(int* pnInstructionPtr)
+{
+    if (--m_nReturnStackPointer < 0)
+    {
+        m_nReturnStackPointer = 0;
+        return FALSE;
+    }
+
+    *pnInstructionPtr = m_anReturnStack[m_nReturnStackPointer];
+    return TRUE;
+}
+
+// PC 0x00694890
+BOOL CVirtualMachine::PushInstructionPtr(int nInstructionPtr)
+{
+    m_anReturnStack[m_nReturnStackPointer] = nInstructionPtr;
+    m_nReturnStackPointer++;
+    return m_nReturnStackPointer < VM_MAX_INSTRUCTION_PTR_LEVEL;
 }
 
 // PC 0x00695B70
@@ -2984,14 +2956,6 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
     return 0;
 }
 
-// PC 0x00694890
-BOOL CVirtualMachine::PushInstructionPtr(int nInstructionPtr)
-{
-    m_anReturnStack[m_nReturnStackPointer] = nInstructionPtr;
-    m_nReturnStackPointer++;
-    return m_nReturnStackPointer < VM_MAX_INSTRUCTION_PTR_LEVEL;
-}
-
 // PC 0x00695600
 int CVirtualMachine::ReadScriptFile(CExoString* psScript)
 {
@@ -3369,6 +3333,42 @@ BOOL CVirtualMachine::StackPushFloat(float fValue)
     return TRUE;
 }
 
+// PC 0x006949F0
+BOOL CVirtualMachine::StackPopVector(Vector* pvValue)
+{
+    float fValue;
+    int nResult;
+    int nStackPointer;
+
+    nStackPointer = m_cStack.m_nStackPointer;
+    if (nStackPointer <= 0)
+    {
+        return FALSE;
+    }
+
+    nStackPointer--;
+    if (m_cStack.m_pTypes[nStackPointer] != VM_STACK_FLOAT)
+    {
+        return FALSE;
+    }
+
+    fValue = m_cStack.m_pValues[nStackPointer].m_fFloat;
+    m_cStack.SetStackPointer(nStackPointer);
+    pvValue->m_fZ = fValue;
+    nResult = StackPopFloat(&fValue);
+    if (nResult == 1)
+    {
+        pvValue->m_fY = fValue;
+        nResult = StackPopFloat(&fValue);
+        if (nResult == 1)
+        {
+            pvValue->m_fX = fValue;
+        }
+    }
+
+    return nResult;
+}
+
 // PC 0x00694A70
 BOOL CVirtualMachine::StackPushVector(Vector vValue)
 {
@@ -3653,40 +3653,4 @@ void CVirtualMachine::Debugger(int* pnInstructionPtr)
     pDebugger->m_pnInstructionPointer = 0;
     pDebugger->m_pVMachine = NULL;
     delete pDebugger;
-}
-
-// PC 0x006949F0
-BOOL CVirtualMachine::StackPopVector(Vector* pvValue)
-{
-    float fValue;
-    int nResult;
-    int nStackPointer;
-
-    nStackPointer = m_cStack.m_nStackPointer;
-    if (nStackPointer <= 0)
-    {
-        return FALSE;
-    }
-
-    nStackPointer--;
-    if (m_cStack.m_pTypes[nStackPointer] != VM_STACK_FLOAT)
-    {
-        return FALSE;
-    }
-
-    fValue = m_cStack.m_pValues[nStackPointer].m_fFloat;
-    m_cStack.SetStackPointer(nStackPointer);
-    pvValue->m_fZ = fValue;
-    nResult = StackPopFloat(&fValue);
-    if (nResult == 1)
-    {
-        pvValue->m_fY = fValue;
-        nResult = StackPopFloat(&fValue);
-        if (nResult == 1)
-        {
-            pvValue->m_fX = fValue;
-        }
-    }
-
-    return nResult;
 }

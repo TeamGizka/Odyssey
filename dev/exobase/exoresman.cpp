@@ -712,6 +712,26 @@ int CResRef::operator!=(const CResRef& other) const
     return !(*this == other);
 }
 
+// PC 0x00654F60
+int CResRef::operator==(const CResRef& other) const
+{
+    return memcmp(other.m_resRef, m_resRef, 16) == 0;
+}
+
+// PC 0x00654F80
+int CResRef::operator==(const CExoString& sString) const
+{
+    const char* pString = sString.CStr();
+    unsigned int nLength = sString.GetLength() + 1;
+
+    if (nLength > 16)
+    {
+        nLength = 16;
+    }
+
+    return memcmp(pString, m_resRef, nLength) == 0;
+}
+
 // PC 0x00654F00
 int CResRef::operator!=(char* pString) const
 {
@@ -732,26 +752,6 @@ int CResRef::operator!=(char* pString) const
     }
 
     return 0;
-}
-
-// PC 0x00654F60
-int CResRef::operator==(const CResRef& other) const
-{
-    return memcmp(other.m_resRef, m_resRef, 16) == 0;
-}
-
-// PC 0x00654F80
-int CResRef::operator==(const CExoString& sString) const
-{
-    const char* pString = sString.CStr();
-    unsigned int nLength = sString.GetLength() + 1;
-
-    if (nLength > 16)
-    {
-        nLength = 16;
-    }
-
-    return memcmp(pString, m_resRef, nLength) == 0;
 }
 
 // PC 0x00654FC0
@@ -1362,12 +1362,12 @@ BOOL CExoResMan::RemoveResourceDirectory(const CExoString& sFileName)
     return RemoveKeyTable(sFileName, TABLE_DIRECTORY);
 }
 
-
 BOOL CExoResMan::UpdateResourceDirectory(const CExoString& sFileName)
 {
     return UpdateKeyTable(sFileName, TABLE_DIRECTORY);
 }
 
+//
 //
 //
 //
@@ -5451,7 +5451,6 @@ BOOL CExoResMan::ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer)
     return FALSE;
 }
 
-
 BOOL CExoResMan::WipeDirectory(const CExoString& sPath, BOOL bDeleteFiles,
                                BOOL bRemoveDirectory, BOOL bRecurseClean,
                                BOOL bRecurse)
@@ -5578,6 +5577,7 @@ BOOL CExoResMan::CleanDirectory(const CExoString& sPath, BOOL bRecurse,
     return WipeDirectory(sPath, TRUE, FALSE, bRecurseClean, bRecurse);
 }
 
+//
 //
 //
 //
