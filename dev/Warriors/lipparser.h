@@ -20,6 +20,7 @@ class CLipParser : public CGenParser
 public:
     int LoadBinaryLipFile(char* pData);
     int LoadRawLipFile(char* pStart, char* pEnd);
+    char* GetLine(const char* pStart, const char* pEnd, int& nLength);
     void GetTopWeights(float* pfWeights, unsigned char* pnTop);
 
     float m_fLength;                        // +0

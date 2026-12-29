@@ -21,6 +21,7 @@ public:
     static bool LogError(HRESULT hResult, const char* sFile, int nLine);
     static void Log(const char* sFormat, ...);
     static int Shutdown();
+    static int ShutdownDevice();
     static HRESULT Init(HWND hWindow);
     static HRESULT InitDevice(UINT nAdapter);
     static HRESULT ApplySettings(RenderSettings* pSettings);

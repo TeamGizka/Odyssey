@@ -162,12 +162,6 @@ extern float g_ScrYScale;
 //
 //
 //
-//
-//
-//
-//
-//
-//
 
 // PC 0x00596C60
 BYTE DisplayMode::bpp(D3DFORMAT eFormat)
@@ -201,12 +195,7 @@ HRESULT RenderSystem::Init(HWND hWindow)
 // PC 0x00597600
 int RenderSystem::Shutdown()
 {
-    if (pCurDev)
-    {
-        pCurDev->Shutdown(true);
-        pCurDev = NULL;
-        iCurDev = NO_ADAPTER;
-    }
+    ShutdownDevice();
     while (devices)
         delete devices;
     device_count = 0;
@@ -214,6 +203,17 @@ int RenderSystem::Shutdown()
     {
         lpD3D->Release();
         lpD3D = NULL;
+    }
+    return 0;
+}
+
+int RenderSystem::ShutdownDevice()
+{
+    if (pCurDev)
+    {
+        pCurDev->Shutdown(true);
+        pCurDev = NULL;
+        iCurDev = NO_ADAPTER;
     }
     return 0;
 }

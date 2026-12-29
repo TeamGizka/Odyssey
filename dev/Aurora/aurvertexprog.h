@@ -25,6 +25,7 @@ public:
     bool CreateDeviceShaderFromAssembled(void* pData, int nSize);
     void DestroyDeviceShader();
     void CreateDeviceShaderFromAscii();
+    char* GetAsciiShader();
     void FindNumberOfAllowedLights(bool);
     int GetBoneNumberForStartingConstant(int);
     void SetScreenSpaceTransformConstants(const float*, const float*);
@@ -133,6 +134,15 @@ class MdlNodeTriMesh;
 class VertexProgramManager
 {
 public:
+    // One shader in a file of assembled shaders; the header of the file is a list of them.
+    struct FileShaderData
+    {
+        int m_nSize;
+        int m_nOffset;
+        int m_anChecksums[10];
+        int m_nNumChecksums;
+    };
+
     VertexProgramManager();
     ~VertexProgramManager();
 
@@ -145,6 +155,8 @@ public:
     int GetVersionNumber();
     void ResetShaders();
     bool VersionNumberMatches(int);
+    bool ReadFileHeader(void* pFile, int nSize, TightList<FileShaderData>& lstShaders);
+    void WriteFileHeader(FILE* pFile, List<List<int> >& lstChecksums, List<int>& lstSizes);
     int WriteShaders(const char*);
 
     VertexProgram* m_apPrograms[NUM_VERTEX_PROGRAMS];

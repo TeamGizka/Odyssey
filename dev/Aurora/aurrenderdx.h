@@ -108,6 +108,22 @@ enum AuroraTransStates
 
 enum AuroraTextureFormats;
 
+enum AuroraCompressionQueries
+{
+    COMPRESSION_QUERY_COMPRESSED = 0,
+    COMPRESSION_QUERY_IMAGE_SIZE = 1
+};
+
+enum AuroraTrackMatrixModeEnum
+{
+    TRACK_MATRIX_NONE = 0
+};
+
+enum AuroraTrackMatrixMultiplyEnum
+{
+    TRACK_MATRIX_IDENTITY = 0
+};
+
 enum AuroraClientStates
 {
     CLIENT_STATE_TEXTURE_COORD = 0,
@@ -414,6 +430,7 @@ public:
     static unsigned int m_nQuadIndexToken;
     static void SetColorBuffer(unsigned int nStream, IDirect3DVertexBuffer9* pBuffer, unsigned long nOffset, int nStride);
     static void BindVertexProgram(int nProgram);
+    static void TrackMatrix(unsigned int nAddress, Aurora::AuroraTrackMatrixModeEnum nMode, Aurora::AuroraTrackMatrixMultiplyEnum nMultiply);
     static bool LoadByteCodeProgramNV(unsigned int nProgram, void* pData, int nSize,
                                       const D3DVERTEXELEMENT9* pDeclaration);
     static void GenProgramsNV(unsigned int nCount, unsigned int* pnPrograms);
@@ -543,6 +560,7 @@ private:
     static D3DCOLORVALUE cm_matDiffuseColor;
 public:
     static void PushAttrib(unsigned int nMask);
+    static void PushAttribA();
     static void PopAttrib();
     static void SetBlendFunc(Aurora::AuroraBlendModes nSource, Aurora::AuroraBlendModes nDestination);
     static Aurora::AuroraBlendModes nCurrentSrcBlendMode;
@@ -597,6 +615,7 @@ public:
     static void CreateMipMaps(Aurora::AuroraTexParamTargets, int, int, int, Aurora::AuroraTextureFormats, const void*);
     static void CreateMipMapsWithCubeTexResource(IDirect3DCubeTexture9*, D3DCUBEMAP_FACES, unsigned char*);
     static void CreateTextureImageRaw(Aurora::AuroraTexParamTargets, int, int, int, int, int, Aurora::AuroraTextureFormats, const void*);
+    static void DirectCreateTexture(int nLevel, Aurora::AuroraTextureFormats nFormat, int nWidth, int nHeight, Aurora::AuroraTextureFormats nSourceFormat, void* pImage);
     static void DirectCreateSubTexture(int, Aurora::AuroraTextureFormats, int, int, Aurora::AuroraTextureFormats, void*, int, int);
     static void DrawAxisAlignedFrame(const Vector&, const Vector&, const Vector&);
     static void DrawElements(void*);
@@ -750,6 +769,7 @@ public:
     static void Create3DTexture(CAurTexture* pTexture, bool bSubImage, int nIndex);
     static void CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, int nIndex);
     static void SetTextureCoordGenerationState(Aurora::AuroraTexCoordMappingModes nMode);
+    static void GetTexLevelParameter(int nLevel, Aurora::AuroraCompressionQueries nQuery, int* pnValue);
     static void SetPixelShaderAmbientColor(Vector& vColor, float fAlpha);
     static void InitializeTextureInfo(TextureInfo* pInfo, const CAurTexture* pTexture, bool bClamp,
                                       Aurora::AuroraTexParamTargets nTarget);

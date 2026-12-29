@@ -455,6 +455,40 @@ unsigned int AurDirectX::D3DUsageConvert(unsigned int nUsage)
     return nD3DUsage;
 }
 
+unsigned int AurDirectX::D3DFormatConvert(unsigned long nFormat)
+{
+    unsigned int nFVF = 0;
+    if (nFormat & 0x10)
+        nFVF |= D3DFVF_XYZ;
+    if (nFormat & 2)
+        nFVF |= D3DFVF_NORMAL;
+    if (nFormat & 1)
+        nFVF |= D3DFVF_DIFFUSE;
+    if (nFormat & 8)
+        nFVF |= D3DFVF_SPECULAR;
+    if (nFormat & 0x1000)
+        nFVF |= D3DFVF_TEX1;
+    if (nFormat & 0x2000)
+        nFVF |= D3DFVF_TEX2;
+    if (nFormat & 0x4000)
+        nFVF |= D3DFVF_TEX3;
+    return nFVF;
+}
+
+unsigned int AurDirectX::D3DLockModeConvert(unsigned long nLockMode)
+{
+    unsigned int nFlags = 0;
+    if (nLockMode & D3DLOCK_READONLY)
+        nFlags |= D3DLOCK_READONLY;
+    if (nLockMode & D3DLOCK_NOSYSLOCK)
+        nFlags |= D3DLOCK_NOSYSLOCK;
+    if (nLockMode & D3DLOCK_NOOVERWRITE)
+        nFlags |= D3DLOCK_NOOVERWRITE;
+    if (nLockMode & D3DLOCK_DISCARD)
+        nFlags |= D3DLOCK_DISCARD;
+    return nFlags;
+}
+
 static void ClampLong(long& nValue, long nMinimum, long nMaximum)
 {
     if (nValue < nMinimum)
@@ -493,40 +527,6 @@ int GetPrimitiveCount(Aurora::AuroraPrimitiveTypes nPrimitive, int nVertices)
     return 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -6709,6 +6709,11 @@ void D3DRender::PushAttrib(unsigned int nMask)
 {
     OutputDebugString("D3DRender::PushAttrib() is used!\n");
 }
+
+void D3DRender::PushAttribA()
+{
+    OutputDebugString("D3DRender::PushAttribA() is used!\n");
+}
 // PC 0x005C8B70
 void D3DRender::PopAttrib()
 {
@@ -6719,11 +6724,6 @@ void D3DRender::SetUpTextFormat()
 {
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
@@ -6967,6 +6967,10 @@ void D3DRender::BindVertexProgram(int nProgram)
     }
     HRESULT hResult = cm_lpd3dDevice->SetVertexShader(cm_listShaderObjects[nProgram]->m_pVertexShader);
     RenderSystem::LogError(hResult, __FILE__, __LINE__);
+}
+
+void D3DRender::TrackMatrix(unsigned int nAddress, Aurora::AuroraTrackMatrixModeEnum nMode, Aurora::AuroraTrackMatrixMultiplyEnum nMultiply)
+{
 }
 
 void D3DRender::SetUpMatrixConstantsForShadows()
@@ -11169,10 +11173,6 @@ void D3DRender::RestoreGraphics()
 //
 //
 //
-//
-//
-//
-//
 
 void D3DRender::ConvertHeightFieldAndLoadNormalMapTexture(unsigned char* pHeightField, int nWidth, int nHeight,
                                                           int nRowWidth, int nRowCount, float fScale, int bUpdate,
@@ -11323,6 +11323,28 @@ void D3DRender::RestoreVertexBuffer(unsigned int nPool)
     manRef->UnlockPool(nPool);
 }
 
+void D3DRender::DirectCreateTexture(int nLevel, Aurora::AuroraTextureFormats nFormat, int nWidth, int nHeight,
+                                    Aurora::AuroraTextureFormats nSourceFormat, void* pImage)
+{
+    IDirect3DTexture9* pTexture;
+    cm_lpd3dDevice->CreateTexture(nWidth, nHeight, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &pTexture, NULL);
+    cm_listTextureList[cm_nCurrentProcessingTextureIndex] = pTexture;
+    cm_pCurrentProcessingTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
+    cm_pCurrentProcessingTexture = pTexture;
+    cm_pCurrentProcessingTextureInfo->m_nComponents = 4;
+    IDirect3DSurface9* pSurface;
+    pTexture->GetSurfaceLevel(0, &pSurface);
+    D3DLOCKED_RECT lock;
+    pSurface->LockRect(&lock, NULL, 0);
+    CopyTextureToTextureMemory(pImage, &lock, nWidth, nHeight, nFormat);
+    pSurface->UnlockRect();
+    pSurface->Release();
+    cm_lpd3dDevice->SetTexture(0, cm_pCurrentProcessingTexture);
+    IDirect3DSurface9* pCurrentSurface;
+    ((IDirect3DTexture9*)cm_pCurrentProcessingTexture)->GetSurfaceLevel(0, &pCurrentSurface);
+    cm_nD3DCurrentTID[0] = 0;
+}
+
 void D3DRender::DirectCreateSubTexture(int nLevel, Aurora::AuroraTextureFormats nFormat, int nWidth, int nHeight,
                                        Aurora::AuroraTextureFormats nSourceFormat, void* pImage, int nX, int nY)
 {
@@ -11392,28 +11414,6 @@ void D3DRender::GetPixelFlareThreshhold(float* pfRed, float* pfGreen, float* pfB
     *pfAlpha = cm_fPixelFlareThreshhold[3];
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -13547,6 +13547,22 @@ void D3DRender::SetTextureCoordGenerationState(Aurora::AuroraTexCoordMappingMode
 {
 }
 
+void D3DRender::GetTexLevelParameter(int nLevel, Aurora::AuroraCompressionQueries nQuery, int* pnValue)
+{
+    D3DSURFACE_DESC cDesc;
+    ((IDirect3DTexture9*)cm_pCurrentProcessingTexture)->GetLevelDesc(nLevel, &cDesc);
+    switch (nQuery)
+    {
+    case Aurora::COMPRESSION_QUERY_COMPRESSED:
+        *pnValue = cDesc.Format == D3DFMT_DXT1 || cDesc.Format == D3DFMT_DXT5;
+        break;
+    case Aurora::COMPRESSION_QUERY_IMAGE_SIZE:
+        OutputDebugString("Need to fix IMAGE_SIZE query for textures.\n");
+        *pnValue = cDesc.Width * cDesc.Height;
+        break;
+    }
+}
+
 // PC 0x005C9E80
 void D3DRender::SetVertexBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount)
 {
@@ -13567,22 +13583,6 @@ void D3DRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, un
     Dx9State::SetStreamSource(cm_uiCurrentStage + 3, GetPool(nPool), 0, nStride);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

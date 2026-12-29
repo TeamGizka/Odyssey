@@ -27,6 +27,8 @@ extern List<sPoolLock> g_listPoolLock;
 namespace AurDirectX
 {
 unsigned int D3DUsageConvert(unsigned int nUsage);
+unsigned int D3DFormatConvert(unsigned long nFormat);
+unsigned int D3DLockModeConvert(unsigned long nLockMode);
 
 class RequestPoolManager
 {

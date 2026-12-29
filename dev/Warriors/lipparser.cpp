@@ -110,6 +110,44 @@ int CLipParser::LoadRawLipFile(char* pStart, char* pEnd)
     return TRUE;
 }
 
+char* CLipParser::GetLine(const char* pStart, const char* pEnd, int& nLength)
+{
+    int nCount = 0;
+    char* pLine = (char*)pStart;
+    if (pLine >= pEnd)
+    {
+        return NULL;
+    }
+    while (*pLine == '\t' || *pLine == ' ' || *pLine == '\n' || *pLine == '\r' || *pLine == '\0')
+    {
+        pLine++;
+        if (pLine >= pEnd)
+        {
+            return NULL;
+        }
+    }
+    if (pLine >= pEnd)
+    {
+        return NULL;
+    }
+    char* pChar = pLine;
+    do
+    {
+        if (*pChar == '\r' || *pChar == '\n' || *pChar == '\0')
+        {
+            break;
+        }
+        pChar++;
+        nCount++;
+    } while (pChar < pEnd);
+    if (&pLine[nCount] < pEnd)
+    {
+        pLine[nCount] = '\0';
+    }
+    nLength = nCount;
+    return pLine;
+}
+
 // PC 0x004756E0
 void CLipParser::GetTopWeights(float* pfWeights, unsigned char* pnTop)
 {

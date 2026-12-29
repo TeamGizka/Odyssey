@@ -2623,6 +2623,13 @@ void VertexProgram::CreateDeviceShaderFromAscii()
     }
 }
 
+char* VertexProgram::GetAsciiShader()
+{
+    char* sProgram = new char[8192];
+    strcpy(sProgram, m_sProgram);
+    return sProgram;
+}
+
 void VertexProgram::SetScreenSpaceTransformConstants(const float* pfScale, const float* pfOffset)
 {
 }
@@ -3062,6 +3069,53 @@ void VertexProgramManager::CalculateChecksums(const char* sProgram, List<int>& l
     lstChecksums[0] = nLength;
     lstChecksums[1] = nSum;
     lstChecksums[2] = nWeightedSum;
+}
+
+bool VertexProgramManager::ReadFileHeader(void* pFile, int nSize, TightList<FileShaderData>& lstShaders)
+{
+    if ((int)(sizeof(int) * 2 + m_lPrograms.m_nCount * sizeof(FileShaderData)) > nSize)
+    {
+        return false;
+    }
+    int* pHeader = (int*)pFile;
+    if (!VersionNumberMatches(pHeader[0]))
+    {
+        return false;
+    }
+    int nShaders = pHeader[1];
+    lstShaders.SetSize(nShaders);
+    memcpy(lstShaders.m_pList, pHeader + 2, nShaders * sizeof(FileShaderData));
+    for (int i = 0; i < nShaders; i++)
+    {
+        if (lstShaders[i].m_nOffset + lstShaders[i].m_nSize > nSize)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+void VertexProgramManager::WriteFileHeader(FILE* pFile, List<List<int> >& lstChecksums, List<int>& lstSizes)
+{
+    int nOffset = sizeof(int) * 2 + m_lPrograms.m_nCount * sizeof(FileShaderData);
+    int nVersion = GetVersionNumber();
+    fwrite(&nVersion, sizeof(int), 1, pFile);
+    int nShaders = m_lPrograms.m_nCount;
+    fwrite(&nShaders, sizeof(int), 1, pFile);
+    if (nShaders > 0)
+    {
+        FileShaderData* pShaders = new FileShaderData[nShaders];
+        for (int i = 0; i < nShaders; i++)
+        {
+            pShaders[i].m_nSize = lstSizes[i];
+            pShaders[i].m_nOffset = nOffset;
+            pShaders[i].m_nNumChecksums = lstChecksums[i].m_nCount;
+            memcpy(pShaders[i].m_anChecksums, lstChecksums[i].m_pList, lstChecksums[i].m_nCount * sizeof(int));
+            nOffset += lstSizes[i];
+        }
+        fwrite(pShaders, sizeof(FileShaderData), nShaders, pFile);
+        delete[] pShaders;
+    }
 }
 
 int VertexProgramManager::WriteShaders(const char* sFileName)
