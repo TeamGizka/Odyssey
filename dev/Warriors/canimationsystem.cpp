@@ -61,13 +61,13 @@ static CGameObject* GetAnimatedObject(CObjectId oidObject)
     return g_pAppBase->GetCampaign()->GetGameObject(oidObject);
 }
 
-// PC 0x00406420
-BOOL CAnimationSystem::LoadAnimation(CAnimation& cAnimation)
-{
-    cAnimation.m_nType = m_lTypes[Get2DAInt(cAnimation, ANIMATION_COLUMN_PRIORITY)];
-    cAnimation.m_nBlockedBy = m_lBlockedBy[Get2DAInt(cAnimation, ANIMATION_COLUMN_PRIORITY)];
-    return TRUE;
-}
+//
+//
+//
+//
+//
+//
+//
 
 //
 //
@@ -260,28 +260,28 @@ void CAnimation::RemoveFromActiveAnims()
 //
 //
 
-// PC 0x00407850
-CAnimationSystem::~CAnimationSystem()
-{
-    while (m_2daArray.num > 0)
-    {
-        delete m_2daArray[0];
-        m_2daArray.DelIndex(0);
-    }
-    m_2daArray.SetSize(0);
-
-    for (int i = 0; i < m_Animations.num; i++)
-    {
-        int nAnimations = m_Animations[i]->m_lAnimations.num;
-        for (int j = 0; j < nAnimations; j++)
-        {
-            delete m_Animations[i]->m_lAnimations[j];
-            m_Animations[i]->m_lAnimations[j] = NULL;
-        }
-        delete m_Animations[i];
-    }
-    m_Animations.SetSize(0);
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // Repeats the animation when its delay is over. TRUE: no longer active.
 // PC 0x00408470
@@ -393,30 +393,30 @@ void CAnimationSystem::Create2daArray()
         m_2daArray[2]->Load2DArray();
     }
 }
-//
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00407850
+CAnimationSystem::~CAnimationSystem()
+{
+    while (m_2daArray.num > 0)
+    {
+        delete m_2daArray[0];
+        m_2daArray.DelIndex(0);
+    }
+    m_2daArray.SetSize(0);
+
+    for (int i = 0; i < m_Animations.num; i++)
+    {
+        int nAnimations = m_Animations[i]->m_lAnimations.num;
+        for (int j = 0; j < nAnimations; j++)
+        {
+            delete m_Animations[i]->m_lAnimations[j];
+            m_Animations[i]->m_lAnimations[j] = NULL;
+        }
+        delete m_Animations[i];
+    }
+    m_Animations.SetSize(0);
+}
+
 //
 //
 //
@@ -1633,6 +1633,14 @@ BOOL CAnimationSystem::FindRandomTwitchAnimation(CAnimation& cAnimation, int nGr
     return bFound;
 }
 
+// PC 0x00406420
+BOOL CAnimationSystem::LoadAnimation(CAnimation& cAnimation)
+{
+    cAnimation.m_nType = m_lTypes[Get2DAInt(cAnimation, ANIMATION_COLUMN_PRIORITY)];
+    cAnimation.m_nBlockedBy = m_lBlockedBy[Get2DAInt(cAnimation, ANIMATION_COLUMN_PRIORITY)];
+    return TRUE;
+}
+
 // PC 0x00408440
 float CAnimationSystem::CalculateAnimationLength(CAnimation& cAnimation)
 {
@@ -1642,14 +1650,6 @@ float CAnimationSystem::CalculateAnimationLength(CAnimation& cAnimation)
     return m_fLength;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

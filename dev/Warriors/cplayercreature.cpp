@@ -6,7 +6,6 @@
 
 #include <math.h>
 #include "exoresman.h"
-#include "cplayercreature.h"
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "aimaster.h"
@@ -29,6 +28,7 @@
 #include "cprojectile.h"
 #include "canimationcontroller.h"
 #include "cgameeffect.h"
+#include "cplayercreature.h"
 #include "exotlktable.h"
 #include "artplaceable.h"
 #include "ccombat.h"
@@ -520,6 +520,25 @@ bool g_EndingCombat = false;
 //
 //
 
+// PC 0x004E9700
+C2DA* CTwoDimArrays::GetHenchStatesTable()
+{
+    return m_l2DAs[TWODA_HENCHSTATES];
+}
+
+// PC 0x004E9740
+void CRewardFeedback::GetAcquiredItem(int nIndex, unsigned short& nItem, int& nCount)
+{
+    nItem = m_lAcquiredItems[nIndex];
+    nCount = 1;
+}
+
+// PC 0x004E9790
+unsigned int CRewardFeedback::GetNewStyle(int nIndex)
+{
+    return m_lNewStyles[nIndex];
+}
+
 // PC 0x004F0390
 CPlayerCreature::CPlayerCreature() : m_nTargetFloaty((unsigned int)-1), m_nRepeatedMoves(0), m_nLastInput(0)
 {
@@ -873,33 +892,14 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
             }
         }
         int nExperience = pRes->ReadFieldINT(pStruct, "FeedbackXP", bSuccess, 0);
-        if (m_cRewardFeedback.m_nExperienceEarned >= 0)
+        if (m_cRewardFeedback.m_cExperienceEarned.m_nAmount >= 0)
         {
-            nExperience += m_cRewardFeedback.m_nExperienceEarned;
+            nExperience += m_cRewardFeedback.m_cExperienceEarned.m_nAmount;
         }
-        m_cRewardFeedback.m_nExperienceEarned = nExperience;
+        m_cRewardFeedback.m_cExperienceEarned.m_nAmount = nExperience;
         m_cRewardFeedback.m_nMoneyEarned += pRes->ReadFieldINT(pStruct, "FeedbackSilver", bSuccess, 0);
     }
     return TRUE;
-}
-
-// PC 0x004E9700
-C2DA* CTwoDimArrays::GetHenchStatesTable()
-{
-    return m_l2DAs[TWODA_HENCHSTATES];
-}
-
-// PC 0x004E9740
-void CRewardFeedback::GetAcquiredItem(int nIndex, unsigned short& nItem, int& nCount)
-{
-    nItem = m_lAcquiredItems[nIndex];
-    nCount = 1;
-}
-
-// PC 0x004E9790
-unsigned int CRewardFeedback::GetNewStyle(int nIndex)
-{
-    return m_lNewStyles[nIndex];
 }
 
 // PC 0x004E98D0
@@ -1079,9 +1079,9 @@ BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
             }
         }
     }
-    if (m_cRewardFeedback.m_nExperienceEarned > 0)
+    if (m_cRewardFeedback.m_cExperienceEarned.m_nAmount > 0)
     {
-        bSuccess = pRes->WriteFieldINT(pStruct, m_cRewardFeedback.m_nExperienceEarned, "FeedbackXP", 0);
+        bSuccess = pRes->WriteFieldINT(pStruct, m_cRewardFeedback.m_cExperienceEarned.m_nAmount, "FeedbackXP", 0);
     }
     if (m_cRewardFeedback.m_nMoneyEarned > 0)
     {
@@ -1898,13 +1898,13 @@ void CPlayerCreature::Update()
             }
         }
     }
-    if (m_cRewardFeedback.m_nExperienceEarned > 0 || m_cRewardFeedback.m_nMoneyEarned != 0 ||
+    if (m_cRewardFeedback.m_cExperienceEarned.m_nAmount > 0 || m_cRewardFeedback.m_nMoneyEarned != 0 ||
         m_cRewardFeedback.m_lAcquiredItems.num > 0 || m_cRewardFeedback.m_lNewStyles.num > 0 || m_cRewardFeedback.m_lLostItems.num > 0 ||
         GetStatus(STATUS_ALIGNMENT_LOWERED) || GetStatus(STATUS_ALIGNMENT_RAISED))
     {
         DisplayRewards();
     }
-    if (m_cRewardFeedback.m_nExperienceEarned <= 0 && m_cRewardFeedback.m_nMoneyEarned == 0 &&
+    if (m_cRewardFeedback.m_cExperienceEarned.m_nAmount <= 0 && m_cRewardFeedback.m_nMoneyEarned == 0 &&
         m_cRewardFeedback.m_lAcquiredItems.num <= 0 && m_cRewardFeedback.m_lNewStyles.num <= 0 && m_cRewardFeedback.m_lLostItems.num <= 0 &&
         GetStatus(STATUS_RESERVED81) && GetStatus(STATUS_ALIGNMENT_CHANGED))
     {
@@ -3293,13 +3293,13 @@ void CPlayerCreature::AddCurrentExperience(unsigned long nExperience, int nLogTy
         {
             m_cExperienceFeedback.m_nAmount += nExperience;
         }
-        if (m_cRewardFeedback.m_nExperienceEarned < 0)
+        if (m_cRewardFeedback.m_cExperienceEarned.m_nAmount < 0)
         {
-            m_cRewardFeedback.m_nExperienceEarned = nExperience;
+            m_cRewardFeedback.m_cExperienceEarned.m_nAmount = nExperience;
         }
         else
         {
-            m_cRewardFeedback.m_nExperienceEarned += nExperience;
+            m_cRewardFeedback.m_cExperienceEarned.m_nAmount += nExperience;
         }
         SetStatus(STATUS_ALIGNMENT_CHANGED, 1, (unsigned int)-1, 2.0f);
     }
@@ -10138,7 +10138,7 @@ void CPlayerCreature::EnableCamAutoOrbit(int nOrbitTarget)
 // PC 0x004ED6D0
 void CPlayerCreature::PlaySoundSetOnHenchman(int nEntry)
 {
-    CCreature* pHenchman = GetHenchmanObject(m_nCurrentHenchman);
+    CCreature* pHenchman = GetCurrentHenchmanObject();
     if (pHenchman && !pHenchman->GetIsStunnedOrKnockedDown() && pHenchman->IsActive())
     {
         pHenchman->GetCGameObject_SoundSource()->PlaySoundSet(nEntry);

@@ -48,7 +48,7 @@ public:
     // PC 0x0045BF00
     virtual int GetNonBlockingMaterialMask() { return m_nNonBlockingMaterialMask; }
     // PC 0x0045BF70
-    virtual void ApplyNewValuesToObject(const Vector& vPosition, const Vector& vOrientation, const Vector& vVelocity) { m_vPosition = vPosition; }
+    virtual void ApplyNewValuesToObject(const Vector& vPosition, const Vector& vOrientation, const Vector& vVelocity) { SetPosition(vPosition); }
     virtual BOOL UseOwnRules() { return FALSE; }
     // PC 0x0045BF10
     virtual int GetTestTriggers() { return m_bTestTriggers; }
@@ -67,6 +67,7 @@ public:
     Vector GetOrientation() { return m_vOrientation; }
     Vector GetDesiredOrientation() { return m_vDesiredOrientation; }
     Vector GetPosition() { return m_vPosition; }
+    void SetPosition(const Vector& vPosition) { m_vPosition = vPosition; }
     Vector GetDesiredPosition() { return m_vDesiredPosition; }
     Vector GetVelocity() { return m_vVelocity; }
     Vector GetDesiredVelocity() { return m_vDesiredVelocity; }

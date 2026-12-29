@@ -13,6 +13,7 @@
 #include "ccombatanimqueue.h"
 #include "cappbase.h"
 #include "ccampaign.h"
+#include "CCreature.h"
 #include "ccombat.h"
 #include "ccombatcd.h"
 #include "ccombatdamage.h"
@@ -23,7 +24,6 @@
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurmodel.h"
 #include "ccombatstyles.h"
-#include "CCreature.h"
 #include "ccreatureappearance.h"
 #include "ccrusteffect.h"
 #include "cplayercreature.h"
@@ -167,21 +167,6 @@ int g_nOverrideFocusCost = 0;
 
 // Set while the player leaves combat, no creature goes back to its ready animation then
 extern bool g_EndingCombat;
-
-// PC 0x0043F860
-BOOL CCombatAnimation::RemoveMetaAnimation(int nAnimation)
-{
-    BOOL bRemoved = FALSE;
-    for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE; i++)
-    {
-        if (m_cAdvAnimQueue.m_aQueue[i].m_nAnimation == nAnimation)
-        {
-            m_cAdvAnimQueue.m_aQueue[i].m_nAnimation = COMBAT_ANIM_REMOVED;
-            bRemoved = TRUE;
-        }
-    }
-    return bRemoved;
-}
 
 // PC 0x00441870
 CCombatAnimation::CCombatAnimation(CCreature* pCreature)
@@ -945,6 +930,21 @@ void CCombatAnimation::PlayNextAnimationInQueue(int bTransition, float fBlend)
     {
         m_cAdvAnimQueue.AdvanceQueue();
     }
+}
+
+// PC 0x0043F860
+BOOL CCombatAnimation::RemoveMetaAnimation(int nAnimation)
+{
+    BOOL bRemoved = FALSE;
+    for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE; i++)
+    {
+        if (m_cAdvAnimQueue.m_aQueue[i].m_nAnimation == nAnimation)
+        {
+            m_cAdvAnimQueue.m_aQueue[i].m_nAnimation = COMBAT_ANIM_REMOVED;
+            bRemoved = TRUE;
+        }
+    }
+    return bRemoved;
 }
 
 // PC 0x0043F930

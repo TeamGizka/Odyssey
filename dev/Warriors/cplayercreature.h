@@ -187,9 +187,8 @@ public:
 class CRewardFeedback
 {
 public:
-    CRewardFeedback() : m_nExperienceEarned(0) {}
-    int m_nExperienceEarned;                // +0
-    int GetExperienceEarned() const { return m_nExperienceEarned; }
+    CFeedbackAccumulator m_cExperienceEarned;   // +0
+    int GetExperienceEarned() const { return m_cExperienceEarned.m_nAmount; }
     int m_nMoneyEarned;                     // +4, the money gained outside the stores
     int GetMoneyEarned() const { return m_nMoneyEarned; }
     CExoArrayList<unsigned short> m_lAcquiredItems; // +8
@@ -208,7 +207,7 @@ public:
     unsigned int GetNewStyle(int nIndex);
     void Clear()
     {
-        m_nExperienceEarned = 0;
+        m_cExperienceEarned.m_nAmount = 0;
         m_nMoneyEarned = 0;
         m_lAcquiredItems.RemoveAll(FALSE);
         m_lNewStyles.RemoveAll(FALSE);
@@ -242,6 +241,33 @@ public:
     virtual unsigned long GetChiBase() { return m_nChiBase; }  // PC 0x004EDAF0
     virtual void SetHealthBase(unsigned long nHealth);
     virtual void SetChiBase(unsigned long nChi);
+    // PC 0x00423DE0
+    unsigned long GetBody()
+    {
+        if (m_nBody < 1)
+        {
+            return 1;
+        }
+        return m_nBody;
+    }
+    // PC 0x00423E00
+    unsigned long GetMind()
+    {
+        if (m_nMind < 1)
+        {
+            return 1;
+        }
+        return m_nMind;
+    }
+    // PC 0x00423E20
+    unsigned long GetSpirit()
+    {
+        if (m_nSpirit < 1)
+        {
+            return 1;
+        }
+        return m_nSpirit;
+    }
     virtual int GetCharm() { return m_nCharm + (int)ceil((GetBody() + GetMind()) * 0.5f); }  // PC 0x004EDB00
     // PC 0x004EDB80
     virtual int GetIntimidate()
@@ -331,6 +357,7 @@ public:
     int GetHenchmanIndex(CExoString& sResRef);
     float GetCombatForwardRunOverrideFactor();
     CCreature* GetHenchmanObject(int nHenchman);
+    CCreature* GetCurrentHenchmanObject() { return GetHenchmanObject(m_nCurrentHenchman); }
     void ControlPlayerAlpha();
     int GetAlignmentIdleEffect(int);
     CResRef GetAlignmentGuiRoom(int nAlignment);
@@ -430,33 +457,6 @@ public:
     void SetHenchmanPortrait(int, CResRef);
     void SetHenchmanDead(int nHenchman) { m_aHenchmen[nHenchman].m_bDead = TRUE; }
     void SetHenchmanAppearance(int nHenchman, int nAppearance) { m_aHenchmen[nHenchman].m_nAppearance = nAppearance; }
-    // PC 0x00423DE0
-    unsigned long GetBody()
-    {
-        if (m_nBody < 1)
-        {
-            return 1;
-        }
-        return m_nBody;
-    }
-    // PC 0x00423E00
-    unsigned long GetMind()
-    {
-        if (m_nMind < 1)
-        {
-            return 1;
-        }
-        return m_nMind;
-    }
-    // PC 0x00423E20
-    unsigned long GetSpirit()
-    {
-        if (m_nSpirit < 1)
-        {
-            return 1;
-        }
-        return m_nSpirit;
-    }
     void UpdateCheckArea();
     class CPlayerControl* GetPlayerControl() { return (CPlayerControl*)m_pReserved2028; }
     void SetPlayerControl(CPlayerControl* pControl)
