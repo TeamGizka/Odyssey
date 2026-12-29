@@ -20,9 +20,9 @@
 #include "cplayercreature.h"
 #include "crules.h"
 
-CFloatyStorage* CFloatyManager::m_Managed;
-CFloatyStorage* CFloatyManager::m_FireAndForget;
-int CFloatyManager::m_cHideAllElementsReasons;
+CFloatyStorage* CFloatyManager::m_FireAndForget = NULL;
+CFloatyStorage* CFloatyManager::m_Managed = NULL;
+int CFloatyManager::m_cHideAllElementsReasons = 0;
 unsigned int CFloatyManager::m_nNextAvailableID = FLOATY_FIRST_AVAILABLE_ID;
 
 //

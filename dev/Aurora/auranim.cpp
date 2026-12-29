@@ -25,6 +25,7 @@ unsigned char* g_pAnimTexData = 0;
 int AnimRun::m_AnimFlags = 0;
 AnimRun* AnimRun::m_pTraceRun = 0;
 float AnimRun::m_AnimLength = 0;
+float* pdanglybonecolliderscmpDistances = 0;
 bool g_bPlayAnimationNullCalled = false;
 
 const int enablegobanimations = 1;
@@ -2873,6 +2874,42 @@ void PartDanglyBone::FilterColliders(List<PartCollision*>& lstFiltered, const Li
         {
             lstFiltered.Add(pCollider);
         }
+    }
+}
+
+int danglybonecolliderscmp(const void* pFirst, const void* pSecond)
+{
+    float fFirst = pdanglybonecolliderscmpDistances[*(const int*)pFirst];
+    float fSecond = pdanglybonecolliderscmpDistances[*(const int*)pSecond];
+    if (fFirst < fSecond)
+        return -1;
+    if (fFirst > fSecond)
+        return 1;
+    return 0;
+}
+
+void PartDanglyBone::SortColliders(List<PartCollision*>& lstColliders, const Vector& vPosition)
+{
+    List<float> lstDistances;
+    lstDistances.SetSize(lstColliders.m_nCount);
+    for (int i = 0; i < lstColliders.m_nCount; i++)
+    {
+        lstDistances[i] = lstColliders[i]->DistanceToPoint(vPosition, lstColliders[i]->GetClothRadius());
+    }
+
+    List<int> lstOrder;
+    lstOrder.SetSize(lstColliders.m_nCount);
+    for (int i = 0; i < lstOrder.m_nCount; i++)
+    {
+        lstOrder[i] = i;
+    }
+    pdanglybonecolliderscmpDistances = lstDistances.m_pList;
+    qsort(lstOrder.m_pList, lstOrder.m_nCount, sizeof(int), danglybonecolliderscmp);
+
+    List<PartCollision*> lstUnsorted(lstColliders);
+    for (int i = 0; i < lstColliders.m_nCount; i++)
+    {
+        lstColliders[i] = lstUnsorted[lstOrder[i]];
     }
 }
 

@@ -97,6 +97,11 @@ PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
     return pTrigger;
 }
 
+void AurPartTriggerSetColor(PartTrigger* pTrigger, float* pfColor)
+{
+    memcpy(&pTrigger->m_fColorRed, pfColor, 4 * sizeof(float));
+}
+
 // PC 0x006174A0
 void AurPartTriggerDelete(CAurScene* pScene, PartTrigger* pTrigger)
 {

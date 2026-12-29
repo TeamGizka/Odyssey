@@ -68,6 +68,7 @@ public:
 
 extern MdlNodeTrigger global_nodetrigger;
 
+void AurPartTriggerSetColor(PartTrigger* pTrigger, float* pfColor);
 void AurPartTriggerDelete(CAurScene* pScene, PartTrigger* pTrigger);
 PartTrigger* AurPartTriggerSetHighlightParams(PartTrigger* pTrigger,
                                               const Vector& vColor,

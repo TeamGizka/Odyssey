@@ -85,8 +85,8 @@
 #define DAMAGEARMOR_COLUMN_HEALTH       2
 #define DAMAGEARMOR_NUM_TYPES           4
 
-int bEvadeDebug;
-CCombat* CCombatCD::m_pCombatParent;
+int bEvadeDebug = 0;
+CCombat* CCombatCD::m_pCombatParent = NULL;
 
 // PC 0x00445950
 CCombatCD::CCombatCD(CCombat* pCombat)

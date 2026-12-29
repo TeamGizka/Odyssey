@@ -18,6 +18,8 @@
 
 extern float g_fFontScale;
 
+const D3DFORMAT RenderSettings::d3dDispFmt[2] = { D3DFMT_R5G6B5, D3DFMT_X8R8G8B8 };
+
 // PC 0x00596800
 RenderSettings::RenderSettings()
 {

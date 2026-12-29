@@ -22,6 +22,7 @@ CStringColor g_cDefCol2(1.0f, 1.0f, 1.0f, 1.0f);
 static StringGob* g_pStringObj;
 int initialized = 0;
 BOOL g_bEnableAurPostString = FALSE;
+int g_nCurrentPrintLine = 0;
 List<PostedString*> posts;
 List<char*> TraceStrings;
 

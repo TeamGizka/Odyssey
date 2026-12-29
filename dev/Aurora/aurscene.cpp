@@ -63,10 +63,10 @@ int g_nModelsRead = 0;
 int g_nImagesDownSampled = 0;
 int g_nImagesDecoded = 0;
 int skippauseplaneforscreenshot = 0;
+PartTrigger* parttrigger = 0;
 float fShadowRadiusHack;
 extern float alphatest;
 Vector Scene::m_vLastCameraPosition(0.0f, 0.0f, 0.0f);
-//
 //
 List<Scene*> Scenes;
 CHitInfo DefaultHitInfo(0, 0);
@@ -5094,6 +5094,99 @@ void Scene::AddFacesToBins(PartAABB* pAABB, const Vector& vOffset, List<List<Lis
         pBin->AddTriangle(face, vFirst, vSecond, vThird);
         m_bBinsPopulated = true;
     }
+}
+
+char* addtrigger(char* sArguments)
+{
+    if (parttrigger)
+        return "Test trigger already exists";
+    Scene* pScene = Scenes[0];
+    int bHitCheck = 1;
+    if (sscanf(sArguments, "%d", &bHitCheck) > 1)
+        return "Usage: addtrigger [geometry is 3d]";
+    List<Vector> lstVertices;
+    float afColor[4] = { 0.0f, 1.0f, 0.0f, 0.25f };
+    lstVertices.Add(Vector(9.5f, 11.0f, 1.0f));
+    lstVertices.Add(Vector(5.0f, 11.0f, 1.0f));
+    lstVertices.Add(Vector(8.0f, 14.0f, 1.0f));
+    lstVertices.Add(Vector(0.0f, 10.0f, 1.0f));
+    lstVertices.Add(Vector(8.0f, 6.0f, 1.0f));
+    lstVertices.Add(Vector(8.2f, 6.2f, 1.0f));
+    lstVertices.Add(Vector(4.9f, 9.0f, 1.0f));
+    lstVertices.Add(Vector(9.5f, 9.0f, 1.0f));
+    parttrigger = AurPartTriggerCreate(pScene, lstVertices.m_pList, lstVertices.m_nCount, bHitCheck, afColor, 0);
+    lstVertices.m_nCount = 0;
+    lstVertices.Add(Vector(0.0f, 0.0f, 1.0f));
+    lstVertices.Add(Vector(1.0f, 0.0f, 4.0f));
+    lstVertices.Add(Vector(6.0f, 7.0f, 5.0f));
+    lstVertices.Add(Vector(0.0f, 1.0f, 10.0f));
+    parttrigger = AurPartTriggerCreate(pScene, lstVertices.m_pList, lstVertices.m_nCount, bHitCheck, afColor, 0);
+    return "OK, added the trigger to the scene";
+}
+
+char* highlighttrigger(char* sArguments)
+{
+    if (!parttrigger)
+        return "Trigger does not exist";
+    int bAffectDynamic = 0;
+    float fHeight = 10.0f;
+    int bHighlight;
+    int nRead = sscanf(sArguments, "%d %f %d", &bHighlight, &fHeight, &bAffectDynamic);
+    if (nRead != 1 && nRead != 2 && nRead != 3)
+        return "Usage: highlighttrigger [0-1] [height] [affect dynamic]";
+    AurPartTriggerSetHighlight(parttrigger, bHighlight != 0, fHeight, bAffectDynamic != 0);
+    return "Success.";
+}
+
+char* highlightparams(char* sArguments)
+{
+    if (!parttrigger)
+        return "Trigger does not exist";
+    float fFrequency;
+    int bPulse;
+    float fAlpha;
+    Vector vColor(0.0f, 0.0f, 0.0f);
+    if (sscanf(sArguments, "%f%f%f %f %d %f", &vColor.m_fX, &vColor.m_fY, &vColor.m_fZ, &fAlpha, &bPulse,
+               &fFrequency) != 6)
+        return "Usage: highlightparams color alpha pulse frequency";
+    AurPartTriggerSetHighlightParams(parttrigger, vColor, fAlpha, bPulse != 0, fFrequency, false);
+    return "Success.";
+}
+
+char* modifytrigger(char* sArguments)
+{
+    if (!parttrigger)
+        return "Trigger does not exist";
+    float pfColor[4];
+    if (sscanf(sArguments, "%f %f %f %f", &pfColor[0], &pfColor[1], &pfColor[2], &pfColor[3]) != 4)
+        return "Usage: modifytrigger r g b a";
+    AurPartTriggerSetColor(parttrigger, pfColor);
+    return "OK, set the trigger's color";
+}
+
+char* deletetrigger(char* sArguments)
+{
+    if (!parttrigger)
+        return "Trigger does not exist";
+    AurPartTriggerDelete(Scenes[0], parttrigger);
+    parttrigger = 0;
+    return "OK, deleted the trigger from the scene";
+}
+
+char* hittrigger(char* sArguments)
+{
+    static char sResult[128];
+    Scene* pScene = Scenes[0];
+    CHitInfo* pHitInfo = new CHitInfo(0, 0);
+    pHitInfo->SetMaterialRequirement(AURORA_FACE_MATERIAL_CAMERA, true);
+    Vector vStart(0.5f, 0.5f, 60.0f);
+    Vector vHit(0.5f, 0.5f, -10.0f);
+    if (pScene->HitCheck(vStart, vHit, &vHit, pHitInfo) && pHitInfo->MatchesMaterialRequirements(pHitInfo->m_nOutputMaterial))
+    {
+        sprintf(sResult, "OK, hit the trigger at (%.2f, %.2f, %.2f)", vHit.m_fX, vHit.m_fY, vHit.m_fZ);
+        return sResult;
+    }
+    return "No hit on a trigger!";
 }
 
 // PC 0x005EB190
