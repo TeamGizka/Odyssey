@@ -1490,17 +1490,17 @@ extern int enablerimlighting;
 //
 
 // PC 0x005E5290
-static char* GetDefaultResourceImagePath()
+static char* RIM_DIRECTORY_DEFAULT()
 {
     return AURORA_DEFAULT_RESOURCE_IMAGE_PATH;
 }
 
-static int NoResourceImageFile(char* sName)
+static int INT_NOP_CHAR(char* sName)
 {
     return 0;
 }
 
-static int NoAddResourceImageFile(char* sName, int nPriority)
+static int INT_NOP_CHAR_INT(char* sName, int nPriority)
 {
     return 0;
 }
@@ -1514,11 +1514,11 @@ Model* BinaryFindModel(char* sName);
 
 extern "C"
 {
-char* (*AurGetResourceImagePath)() = GetDefaultResourceImagePath;
-int (*AurAddResourceImageFile)(char*, int) = NoAddResourceImageFile;
-int (*AurRemoveResourceImageFile)(char*) = NoResourceImageFile;
-int (*AurResourceImageFileState)(char*) = NoResourceImageFile;
-int (*AurResourceImageFileExists)(char*) = NoResourceImageFile;
+char* (*AurGetResourceImagePath)() = RIM_DIRECTORY_DEFAULT;
+int (*AurAddResourceImageFile)(char*, int) = INT_NOP_CHAR_INT;
+int (*AurRemoveResourceImageFile)(char*) = INT_NOP_CHAR;
+int (*AurResourceImageFileState)(char*) = INT_NOP_CHAR;
+int (*AurResourceImageFileExists)(char*) = INT_NOP_CHAR;
 unsigned int (*AurGetResourceImageFileSize)(char*) = NoResourceImageFileSize;
 }
 int Scene::geomFadeEnabled = 1;
