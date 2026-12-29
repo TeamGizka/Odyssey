@@ -282,15 +282,7 @@ public:
     int PushModalPanel(CGuiPanel* pPanel);
     CGuiPanel* PopModalPanel();
     BOOL RemovePanel(CGuiPanel* pPanel);
-    void UnloadGuiSounds()
-    {
-        if (m_psGuiSounds != NULL)
-        {
-            delete[] m_psGuiSounds;
-            m_psGuiSounds = NULL;
-        }
-        m_nGuiSounds = 0;
-    }
+    void UnloadGuiSounds();
     void HandleInputEvent(const CActionTrigger* pTrigger);
     void Draw(float fElapsed);
     void BringPanelForward(CGuiPanel* pPanel);

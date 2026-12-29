@@ -77,10 +77,7 @@ public:
         m_pNewButton->SetToBeDeleted(FALSE);
         m_pNewButton = NULL;
     }
-    virtual void Draw(float fElapsed)
-    {
-        CGuiPanel::Draw(fElapsed);
-    }
+    virtual void Draw(float fElapsed);
 
     STRREF GetStringForCustomAction(int nAction, int nMode);
     int GetCustomActionForString(STRREF nStrRef, int nMode);

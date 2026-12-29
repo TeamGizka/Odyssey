@@ -48,9 +48,7 @@ public:
 
     virtual void HandleInputEvent(int nEvent, long nParam);
     virtual CGuiObject* HitCheckMouse(int nX, int nY);
-    virtual void PostCreation()
-    {
-    }
+    virtual void PostCreation();
     virtual void Draw(float fElapsed);
     virtual void Update(float fElapsed);
 
@@ -74,15 +72,7 @@ public:
     int GetCurrentPanelType();
     void ScrollPages(int, int, int);
 
-    void CheckJournalTab()
-    {
-        CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-        if (pManager->GetPanel(PANEL_PLAYER_STATUS) != NULL)
-        {
-            pManager = m_pManager->AsWarriorsManager();
-            m_btnJournalPulse.m_bEnabled = ((CPanelPlayerStatus*)pManager->GetPanel(PANEL_PLAYER_STATUS))->IsStatusActive(PLAYER_STATUS_JOURNAL_UPDATED);
-        }
-    }
+    void CheckJournalTab();
     void SetExitScript(CExoString sExitScript)
     {
         m_sExitScript = sExitScript;

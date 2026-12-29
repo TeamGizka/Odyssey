@@ -424,12 +424,12 @@ CTaskGroup* CQuest::GetTaskGroup(int nTaskGroup)
     return NULL;
 }
 
-//
-//
-//
-//
-//
-//
+CTaskGroup::CTaskGroup()
+{
+    m_bComplete = FALSE;
+    m_pQuest = NULL;
+}
+
 //
 //
 //

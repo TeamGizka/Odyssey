@@ -1157,6 +1157,14 @@ void* CVirtualMachineCommands::CreateGameDefinedStructure(int nEngineStructure)
     return NULL;
 }
 
+void CVirtualMachineCommands::ReportError(CExoString& sFileName, int nError)
+{
+}
+
+void CVirtualMachineCommands::RunScriptCallback(CExoString& sScript)
+{
+}
+
 // PC 0x0049C9F0
 CExoString CVirtualMachineCommands::GetDebuggerLabelName(int nDebuggerLabel)
 {
@@ -1294,6 +1302,19 @@ void CVirtualMachineCommands::GetObjectWatchView(unsigned long oidObject, int* p
     ppValues[0] = pTypeValue;
     ppNames[1] = pTagName;
     ppValues[1] = pTagValue;
+}
+
+int CVirtualMachineCommands::DebugGUIStart()
+{
+    return 0;
+}
+
+void CVirtualMachineCommands::DebugGUIStop()
+{
+}
+
+void CVirtualMachineCommands::DebugGUISendMessageTo(char* pMessage, int nSize)
+{
 }
 
 // PC 0x0047AF80
@@ -3000,27 +3021,6 @@ int CVirtualMachineCommands::ExecuteCommandAssignCommand(int nCommandId, int nPa
     return 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -15199,6 +15199,15 @@ int CVirtualMachineCommands::ExecuteCommandSetFogFar(int nCommandId, int nParame
     return 0;
 }
 
+int CVirtualMachineCommands::DebugGUIGetMessageFrom(char** ppMessage, int* pnSize)
+{
+    return 0;
+}
+
+void CVirtualMachineCommands::DebugGUIUpdate()
+{
+}
+
 // PC 0x0048AA30
 int CVirtualMachineCommands::ExecuteCommandSetMusicState(int nCommandId, int nParameters)
 {
@@ -15313,15 +15322,6 @@ int CVirtualMachineCommands::ExecuteCommandSetOceanWaveClip(int nCommandId, int 
     return 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

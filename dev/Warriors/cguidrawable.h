@@ -210,16 +210,7 @@ public:
         SetFillImage(cImage, 0);
     }
     void SetPulsingAlpha(BOOL bPulsing, BOOL bLowAlpha, BOOL bHighAlpha);
-    void SetBorder(CGuiBorder* pBorder)
-    {
-        m_pBorder = pBorder;
-        if (pBorder != NULL)
-        {
-            SetCornerImage(m_cCornerImage, 1);
-            SetEdgeImage(m_cEdgeImage, 1);
-            SetFillImage(m_cFillImage, 1);
-        }
-    }
+    void SetBorder(CGuiBorder* pBorder);
 
     int GetInnerOffset() const { return m_nInnerOffset; }
     void SetColor(const Vector& vColor) { m_vColor = vColor; }
@@ -480,22 +471,13 @@ public:
                       const CExoString& sName)
     {
     }
-    virtual CAurCamera* RSRGetCamera()
-    {
-        return NULL;
-    }
-    virtual CPlayerCreature* RSRGetPlayerCreature()
-    {
-        return NULL;
-    }
+    virtual CAurCamera* RSRGetCamera();
+    virtual CPlayerCreature* RSRGetPlayerCreature();
     virtual CAurScene* RSRGetScene()
     {
         return m_pScene;
     }
-    virtual BOOL RSRAllowFadingSettings()
-    {
-        return FALSE;
-    }
+    virtual BOOL RSRAllowFadingSettings();
 
     void DereferenceLayout(CExoString& sLayout);
     CAurObject* AddModel(const CExoString& sModel, int nModel);

@@ -2602,6 +2602,10 @@ void CPanelOptionsVideo::OnDown(CGuiControl* pControl, long nParam)
     }
 }
 
+void CPanelOptionsVideo::OnSelectButton(CGuiControl* pControl, long nParam)
+{
+}
+
 // PC 0x005714B0
 void CPanelOptionsVideo::WriteOptions()
 {
@@ -2646,10 +2650,6 @@ void CPanelOptionsVideo::OnOkButton(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
-//
 //
 //
 //

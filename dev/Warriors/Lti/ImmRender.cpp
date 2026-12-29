@@ -351,6 +351,10 @@ void ImmRenderVT::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, floa
     }
 }
 
+void ImmRenderVT::SetVertexDataDW(Aurora::AuroraStreamMode nMode, DWORD dwValue)
+{
+}
+
 // PC 0x00594110
 ImmRenderVT2::ImmRenderVT2()
 {
@@ -395,6 +399,10 @@ void ImmRenderVT2::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, flo
         if (m_nVertices < m_nMaxVertices)
             SetVertexDataDW(Aurora::STREAM_COLOR, dwDefColor);
     }
+}
+
+void ImmRenderVT2::SetVertexDataDW(Aurora::AuroraStreamMode nMode, DWORD dwValue)
+{
 }
 
 // PC 0x00594130
@@ -448,6 +456,10 @@ void ImmRenderVT3::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, flo
         if (m_nVertices < m_nMaxVertices)
             SetVertexDataDW(Aurora::STREAM_COLOR, dwDefColor);
     }
+}
+
+void ImmRenderVT3::SetVertexDataDW(Aurora::AuroraStreamMode nMode, DWORD dwValue)
+{
 }
 
 // PC 0x00594150

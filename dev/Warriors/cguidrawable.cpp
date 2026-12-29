@@ -181,17 +181,6 @@ BOOL CGuiDrawable::m_bAlphaPulsingUp;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
 // PC 0x005268D0
 void CGuiDrawable::UpdatePulsing(float fElapsed)
 {
@@ -372,6 +361,17 @@ int CGuiBorderParams::GetBorderDim() const
         nBorderDim = m_pBorder->m_pCornerImage->GetImageHeight();
     }
     return nBorderDim;
+}
+
+void CGuiBorderParams::SetBorder(CGuiBorder* pBorder)
+{
+    m_pBorder = pBorder;
+    if (pBorder != NULL)
+    {
+        SetCornerImage(m_cCornerImage, 1);
+        SetEdgeImage(m_cEdgeImage, 1);
+        SetFillImage(m_cFillImage, 1);
+    }
 }
 
 // PC 0x00526C50
@@ -3229,6 +3229,21 @@ BOOL CGuiScene::ActivateCameraParms(CRoom* pRoom)
             return TRUE;
         }
     }
+    return FALSE;
+}
+
+CAurCamera* CGuiScene::RSRGetCamera()
+{
+    return NULL;
+}
+
+CPlayerCreature* CGuiScene::RSRGetPlayerCreature()
+{
+    return NULL;
+}
+
+BOOL CGuiScene::RSRAllowFadingSettings()
+{
     return FALSE;
 }
 

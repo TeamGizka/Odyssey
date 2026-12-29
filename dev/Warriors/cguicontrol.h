@@ -598,14 +598,7 @@ public:
     void SetMaxValue(int nMaxValue);
     void SetCurValue(int nValue, float fTime);
 
-    void SetStartFromLeft(BOOL bStartFromLeft)
-    {
-        if (m_bStartFromLeft != bStartFromLeft)
-        {
-            m_bStartFromLeft = bStartFromLeft;
-            SetExtent(m_cExtent);
-        }
-    }
+    void SetStartFromLeft(BOOL bStartFromLeft);
 
     int m_nMaxValue;
     int m_nCurValue;
@@ -719,10 +712,7 @@ public:
     CGuiListBox();
     virtual ~CGuiListBox();
     virtual void SetExtent(const CGuiExtent& cExtent);
-    virtual void SetActiveControl(CGuiControl* pControl, BOOL bPlaySound)
-    {
-        SetSelectedControl(pControl, bPlaySound);
-    }
+    virtual void SetActiveControl(CGuiControl* pControl, BOOL bPlaySound);
     virtual CGuiListBox* AsCGuiListBox()
     {
         return this;
@@ -750,14 +740,24 @@ public:
 
     static void UpdateArrowPulsing(float fElapsed);
     void SetScrollBarExtent(int nWidth, BOOL bUpdate);
-    void SetScrollBarOnLeft(BOOL bLeft)
-    {
-        if (m_bScrollBarOnLeft != bLeft)
-        {
-            m_bScrollBarOnLeft = bLeft;
-            SetScrollBarExtent(m_cScrollBar.m_cExtent.m_nWidth, TRUE);
-        }
-    }
+    void SetScrollBarOnLeft(BOOL bLeft);
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
     int GetNumSegments() // PC 0x0051E7C0
     {
         if (m_cItemExtent.m_nHeight != 0)

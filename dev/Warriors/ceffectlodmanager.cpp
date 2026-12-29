@@ -148,6 +148,12 @@ BOOL CEffectLodManager::IsEffectLodEnabled()
     return enableeffectlod && pCampaign != NULL && pCampaign->GetHexGridSize() <= 0;
 }
 
+float CEffectLodManager::GetPercentPopulated()
+{
+    float fPercent = cm_nVisualEffectCount * 0.1f;
+    return 1.0f < fPercent ? 1.0f : fPercent;
+}
+
 // PC 0x0050F080
 BOOL CEffectLodManager::AllowDustpuffs()
 {

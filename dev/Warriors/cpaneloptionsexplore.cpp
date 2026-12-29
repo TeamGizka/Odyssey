@@ -117,6 +117,11 @@ CPanelOptionsController::CPanelOptionsController(CManagerWarriors* pManager)
     m_lbModes.SetSelectedControl(m_nMode == CONTROL_MODE_COMBAT ? pOptions->m_nCombatControlScheme : pOptions->m_nExploreControlScheme, FALSE);
 }
 
+void CPanelOptionsController::Draw(float fElapsed)
+{
+    CGuiPanel::Draw(fElapsed);
+}
+
 // PC 0x00578100
 void CPanelOptionsController::SetupDefaultControls()
 {

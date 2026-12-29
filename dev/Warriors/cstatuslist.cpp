@@ -71,6 +71,16 @@ CStatus* CStatusList::GetStatus(unsigned short nStatus)
     return pStatus;
 }
 
+CStatus* CStatusList::GetStatusByIndex(int nIndex)
+{
+    CStatus* pStatus = NULL;
+    if (nIndex < m_lStatuses.num)
+    {
+        pStatus = m_lStatuses[nIndex];
+    }
+    return pStatus;
+}
+
 // PC 0x0058B950
 void CStatusList::AddStatus(unsigned short nStatus, unsigned long nFloatyElement, unsigned long nFlag, BOOL bUnique)
 {
@@ -134,6 +144,15 @@ void CStatusList::ClearAllStatuses(BOOL bNotify)
     {
         ClearStatus(i, bNotify);
     }
+}
+
+CDurationStatus::CDurationStatus(unsigned short nStatus, float fDuration, unsigned long nFloatyElement, unsigned long nFlag)
+{
+    m_nStatus = nStatus;
+    m_fDuration = fDuration;
+    m_nFloatyElement = nFloatyElement;
+    m_nFlag = nFlag;
+    ResolveExpiry();
 }
 
 // PC 0x0058B4C0

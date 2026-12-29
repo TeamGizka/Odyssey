@@ -322,11 +322,6 @@ float g_fLJoystickScale = 1.0f;
 //
 //
 //
-//
-//
-//
-//
-
 void CPlayerControl::Initialize()
 {
     m_pPlayer = NULL;
@@ -350,6 +345,11 @@ void CPlayerControl::SetCamera(CAurCamera* pCamera)
 void CPlayerControl::SetEnabled(int bEnabled)
 {
     m_bEnabled = bEnabled;
+}
+
+void CPlayerControl::SetPlayer(CCreature* pPlayer)
+{
+    m_pPlayer = pPlayer;
 }
 
 // PC 0x00462F50

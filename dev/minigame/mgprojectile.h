@@ -23,7 +23,7 @@ public:
     virtual bool IsProjectile() { return true; }
     // PC 0x006866E0
     virtual CMGObject* GetNext() { return this + 1; }
-    virtual void Activate() { CMGObject::Activate(); }
+    virtual void Activate();
     virtual void Deactivate();
     virtual bool TakeDamage(int nDamage);
     // PC 0x006866F0

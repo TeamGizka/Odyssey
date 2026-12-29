@@ -1084,6 +1084,16 @@ CGuiManager::~CGuiManager()
     UnloadGuiSounds();
 }
 
+void CGuiManager::UnloadGuiSounds()
+{
+    if (m_psGuiSounds != NULL)
+    {
+        delete[] m_psGuiSounds;
+        m_psGuiSounds = NULL;
+    }
+    m_nGuiSounds = 0;
+}
+
 // PC 0x0051D6E0
 void CGuiManager::AddPanel(CGuiPanel* pPanel, int nFlags, BOOL bPlaySound)
 {
@@ -1236,16 +1246,6 @@ void CGuiManager::ClearPanels()
     m_lPanels.SetSize(0);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

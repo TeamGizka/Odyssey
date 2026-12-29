@@ -243,16 +243,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
 // PC 0x004E4C80
 CGem::CGem()
 {
@@ -280,8 +270,6 @@ CGem::~CGem()
 {
     CleanOutList();
 }
-//
-
 void CGem::CleanOutList()
 {
     m_EffectList.num = 0;
@@ -428,6 +416,18 @@ BOOL CGem::Load(CResGFF* pRes, CResStruct* pStruct)
     }
 
     return TRUE;
+}
+
+void CGem::SetModel(CExoString& sModel)
+{
+    if (sModel == "")
+    {
+        m_sModel = "IW_groundpile";
+    }
+    else
+    {
+        m_sModel = sModel;
+    }
 }
 
 // PC 0x004E52E0

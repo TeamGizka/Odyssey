@@ -149,7 +149,7 @@ public:
     CFlyCamera(CAurObject* pCamera, CAurObject* pTarget);
     virtual ~CFlyCamera();
 
-    virtual int Control(float fTime) { return TRUE; }
+    virtual int Control(float fTime);
     // PC 0x0041E820
     virtual int GetType()
     {

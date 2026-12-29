@@ -63,6 +63,11 @@ CPanelMappingCross::~CPanelMappingCross()
     g_pAppBase->GetGuiManager()->GetCombatStyleSelector()->SetupIcons(TRUE);
 }
 
+void CPanelMappingCross::Draw(float fElapsed)
+{
+    CGuiPanel::Draw(fElapsed);
+}
+
 void CPanelMappingCross::LoadStyle(int nSlot)
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();

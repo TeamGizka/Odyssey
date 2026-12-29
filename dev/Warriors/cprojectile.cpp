@@ -438,10 +438,6 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
 //
 //
 //
-//
-//
-//
-
 // PC 0x004F67F0
 CProjectile::CProjectile()
     : m_vDesiredPosition(0.0f, 0.0f, 0.0f)
@@ -558,6 +554,10 @@ BOOL CProjectile::Save(CResGFF* pRes, CResStruct* pStruct)
         }
     }
     return bResult;
+}
+
+void CProjectile::CreateStaticCResObject()
+{
 }
 
 // PC 0x004F5330
@@ -1216,6 +1216,11 @@ void CProjectile::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIV
     cData.Free();
 }
 
+BOOL CProjectile::AIUpdate()
+{
+    return TRUE;
+}
+
 // PC 0x004F6200
 void CProjectile::EndCurrentBehavior()
 {
@@ -1563,6 +1568,10 @@ CProjectileBehaviorHomingZot::CProjectileBehaviorHomingZot()
     {
         m_fAngle *= -1.0f;
     }
+}
+
+CProjectileBehaviorHomingZot::~CProjectileBehaviorHomingZot()
+{
 }
 
 // PC 0x004F6780

@@ -2477,6 +2477,11 @@ CPanelStyleTraining::CPanelStyleTraining(CManagerWarriors* pManager)
     StopLoadFromLayout();
 }
 
+void CPanelStyleTraining::Draw(float fElapsed)
+{
+    CGuiPanel::Draw(fElapsed);
+}
+
 // PC 0x00560FF0
 CPanelStyleTrainingPopup::CPanelStyleTrainingPopup(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -2514,6 +2519,11 @@ CPanelStyleTrainingPopup::CPanelStyleTrainingPopup(CManagerWarriors* pManager)
     SetActiveControl(&m_lbOptions, FALSE);
 }
 
+void CPanelStyleTrainingPopup::Draw(float fElapsed)
+{
+    CGuiPanel::Draw(fElapsed);
+}
+
 // PC 0x0055F9A0
 CPanelPaused::CPanelPaused(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -2542,6 +2552,11 @@ void CPanelPaused::ResizeHorizontally()
     cLabelExtent.m_nWidth = cExtent.m_nWidth;
     cLabelExtent.m_nHeight = cExtent.m_nHeight;
     m_lblPaused.SetExtent(cLabelExtent);
+}
+
+void CPanelPaused::Draw(float fElapsed)
+{
+    CGuiPanel::Draw(fElapsed);
 }
 
 void CPanelPaused::ShowController()
@@ -2688,6 +2703,24 @@ void CManagerWarriors::ClearPanelsTransition()
     }
 }
 
+ePanelTypes CManagerWarriors::GetPanelType(CGuiPanel* pPanel)
+{
+    if (pPanel == NULL)
+    {
+        return PANEL_NONE;
+    }
+    int nType = PANEL_NONE;
+    for (int nPanel = 1; nPanel != NUM_PANEL_TYPES; nPanel++)
+    {
+        if (m_pPanels[nPanel] == pPanel)
+        {
+            nType = nPanel;
+            break;
+        }
+    }
+    return (ePanelTypes)nType;
+}
+
 // PC 0x0055D840
 void CManagerWarriors::SetFade(int bFadeIn, float fFadeStart, float fFadeLength, Vector vColor)
 {
@@ -2787,6 +2820,10 @@ void CManagerWarriors::ShowWorldMap(CExoString sArea)
     }
 }
 
+void CManagerWarriors::ClearSelfDestroyingPanels()
+{
+}
+
 // PC 0x0055D9A0
 void CManagerWarriors::InputEventPassThrough(int nEvent, int nParam)
 {
@@ -2800,43 +2837,6 @@ void CManagerWarriors::InputEventPassThrough(int nEvent, int nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

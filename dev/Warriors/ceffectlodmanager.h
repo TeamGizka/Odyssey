@@ -30,11 +30,7 @@ public:
     static BOOL IsEffectLodEnabled();
     static BOOL AllowDustpuffs();
     static BOOL AllowFootsteps();
-    static float GetPercentPopulated()
-    {
-        float fPercent = cm_nVisualEffectCount * 0.1f;
-        return 1.0f < fPercent ? 1.0f : fPercent;
-    }
+    static float GetPercentPopulated();
 
     static void Clean();
     static void AddLodEffect(CVisualEffect* pEffect);

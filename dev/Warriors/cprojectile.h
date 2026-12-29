@@ -101,7 +101,7 @@ class CProjectileBehaviorHomingZot : public CProjectileBehaviorHoming
 public:
     CProjectileBehaviorHomingZot();
 
-    virtual ~CProjectileBehaviorHomingZot() {}
+    virtual ~CProjectileBehaviorHomingZot();
     // PC 0x004F6740
     virtual void SetCurrentPosition(const Vector& vPosition)
     {
@@ -140,14 +140,14 @@ public:
     virtual void Clean();
     virtual void Init();
     virtual void Update();
-    virtual BOOL AIUpdate() { return TRUE; }
+    virtual BOOL AIUpdate();
     virtual CProjectile* AsCProjectile() { return this; }
     virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     virtual CGameObject_Positional* GetCGameObject_Positional() { return &m_cPositional; }
     virtual CGameObject_AI* GetCGameObject_AI() { return &m_cAI; }  // PC 0x004F6910
     virtual CGameObject_SoundSource* GetCGameObject_SoundSource() { return &m_cSoundSource; }  // PC 0x004F6920
-    virtual void CreateStaticCResObject() {}
+    virtual void CreateStaticCResObject();
     virtual void EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay);
     virtual void Activate();
     virtual void Deactivate(BOOL bKeepActive);

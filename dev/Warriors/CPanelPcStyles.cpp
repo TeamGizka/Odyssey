@@ -50,22 +50,6 @@ int CPanelStyle::cm_nStyleRowHeight = 25;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0057D070
 CPanelStyle::CPanelStyle(CManagerWarriors* pManager, BOOL bInGame)
     : CGuiPanel(pManager)
@@ -213,6 +197,22 @@ void CPanelStyle::OnMapStyles(CGuiControl* pControl, long nParam)
             CStyleDescriptor* pStyle = m_lStyles[nIndex];
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_PC_STYLE_MAP, 0);
         }
+    }
+}
+
+void CPanelStyle::OnRStickUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam)
+    {
+        m_lbStances[STYLE_LIST_ICONS].HandleInputEvent(GUIEVENT_UP, nParam);
+    }
+}
+
+void CPanelStyle::OnPageDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam)
+    {
+        m_lbStances[STYLE_LIST_ICONS].HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
     }
 }
 // PC 0x0057CC40

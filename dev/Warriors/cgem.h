@@ -75,17 +75,7 @@ public:
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
 
-    void SetModel(CExoString& sModel)
-    {
-        if (sModel == "")
-        {
-            m_sModel = "IW_groundpile";
-        }
-        else
-        {
-            m_sModel = sModel;
-        }
-    }
+    void SetModel(CExoString& sModel);
 
     // the 2DA setters of LoadGem2DA, K2 CSWBaseItem form (names inferred: no symbol in the Android or Mac builds)
     void SetItemId(int nItemId) { m_nItemId = nItemId; }

@@ -99,14 +99,7 @@ public:
 class CDurationStatus : public CStatus
 {
 public:
-    CDurationStatus(unsigned short nStatus, float fDuration, unsigned long nFloatyElement, unsigned long nFlag)
-    {
-        m_nStatus = nStatus;
-        m_fDuration = fDuration;
-        m_nFloatyElement = nFloatyElement;
-        m_nFlag = nFlag;
-        ResolveExpiry();
-    }
+    CDurationStatus(unsigned short nStatus, float fDuration, unsigned long nFloatyElement, unsigned long nFlag);
 
     void ResolveExpiry();
 
@@ -126,15 +119,7 @@ public:
     int FindStatus(unsigned short nStatus);
     int FindStatus(unsigned short nStatus, unsigned long nFlag);
     CStatus* GetStatus(unsigned short nStatus);
-    CStatus* GetStatusByIndex(int nIndex)
-    {
-        CStatus* pStatus = NULL;
-        if (nIndex < m_lStatuses.num)
-        {
-            pStatus = m_lStatuses[nIndex];
-        }
-        return pStatus;
-    }
+    CStatus* GetStatusByIndex(int nIndex);
     void ClearStatus(int nIndex, BOOL bNotify);
     void ClearAllStatuses(BOOL bNotify);
     void AddStatus(CStatus* pStatus, BOOL bUnique)

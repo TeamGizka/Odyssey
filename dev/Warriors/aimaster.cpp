@@ -529,18 +529,6 @@ const unsigned long CAIMaster::EVENT_OPEN_OBJECT = 7;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
 // PC 0x004017C0
 BOOL CAIList::RemoveObject(const CObjectId& oidObject)
 {
@@ -896,6 +884,18 @@ BOOL CAIMaster::GetPendingEvent(unsigned long* pCalendarDay, unsigned long* pTim
     *pData = pNode->ReleaseVarData();
     delete pNode;
     return TRUE;
+}
+
+CScriptEvent* CAIVariantData::GetAsCScriptEvent()
+{
+    if (m_nDataType == AIVARIANT_TYPE_SCRIPTEVENT)
+    {
+        return (CScriptEvent*)m_pData;
+    }
+    else
+    {
+        return NULL;
+    }
 }
 
 // PC 0x004023C0

@@ -60,11 +60,7 @@ public:
 class CTaskGroup
 {
 public:
-    CTaskGroup()
-    {
-        m_bComplete = FALSE;
-        m_pQuest = NULL;
-    }
+    CTaskGroup();
 
     void SetComplete(BOOL bComplete);
     CTask* GetTask(int nTask);

@@ -62,3 +62,7 @@ BOOL CCameraWaypoint::Save(CResGFF* pRes, CResStruct* pStruct)
     }
     return pRes->WriteFieldFLOAT(pStruct, fMicDistance, "MicDistance");
 }
+
+void CCameraWaypoint::CreateStaticCResObject()
+{
+}

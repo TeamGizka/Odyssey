@@ -110,7 +110,7 @@ public:
 
     // PC 0x00403180
     virtual void SetAurRoom(CAurRoom* pAurRoom) { m_pAurRoom = pAurRoom; }
-    virtual void ComputeMeshNormals() {}
+    virtual void ComputeMeshNormals();
     virtual int GetMeshBoundingBox(Vector& vMin, Vector& vMax);
     virtual int GetMeshLocalCenter(Vector& vCenter);
     virtual int GetMeshRadius(float& fRadius);
@@ -176,8 +176,8 @@ public:
     virtual void SetTriangleCount(int nCount);
     virtual int LoadMeshBinary(CResWOK* pMesh);
     virtual int LoadMeshText(unsigned char* pData, unsigned long nDataSize);
-    virtual void SetWaterPlaneHeightCount(int nCount) {}
-    virtual void SetVertexCount(int nCount) {}
+    virtual void SetWaterPlaneHeightCount(int nCount);
+    virtual void SetVertexCount(int nCount);
 
     BOOL TriangleInAxisCube(Vector* pTriangle, const Vector& vMin, const Vector& vMax);
     BOOL TriangleInAxisRect(Vector* pTriangle, const Vector& vMin, const Vector& vMax);

@@ -364,10 +364,6 @@ int CPanelInGameLoop::m_iCurrentTab;
 //
 //
 //
-//
-//
-//
-
 // PC 0x0052CBA0
 CPanelInGameLoop::CPanelInGameLoop(CManagerWarriors* pManager)
     : CGuiPanel(pManager),
@@ -485,6 +481,10 @@ void CPanelInGameLoop::FreeFrameBufferTextures()
         g_bDrawThisFrame = FALSE;
     }
     D3DRender::SetFrameBufferTexturesLoaded(false);
+}
+
+void CPanelInGameLoop::PostCreation()
+{
 }
 
 // PC 0x0052C610
@@ -1065,6 +1065,16 @@ void CPanelInGameLoop::SetUpJournalPulse()
             pPulse->SetIgnoreMouse(TRUE);
             AddControl(pPulse);
         }
+    }
+}
+
+void CPanelInGameLoop::CheckJournalTab()
+{
+    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+    if (pManager->GetPanel(PANEL_PLAYER_STATUS) != NULL)
+    {
+        pManager = m_pManager->AsWarriorsManager();
+        m_btnJournalPulse.m_bEnabled = ((CPanelPlayerStatus*)pManager->GetPanel(PANEL_PLAYER_STATUS))->IsStatusActive(PLAYER_STATUS_JOURNAL_UPDATED);
     }
 }
 

@@ -117,9 +117,7 @@ public:
     void OnSaveAndExit(CGuiControl* pControl, long nParam);
     void OnExitNoSave(CGuiControl* pControl, long nParam);
     void OnControlSelect(CGuiControl* pControl, long nParam);
-    void OnSelectButton(CGuiControl* pControl, long nParam)
-    {
-    }
+    void OnSelectButton(CGuiControl* pControl, long nParam);
     void OnDefault(CGuiControl* pControl, long nParam);
     void OnLeft(CGuiControl* pControl, long nParam);
     void OnRight(CGuiControl* pControl, long nParam);

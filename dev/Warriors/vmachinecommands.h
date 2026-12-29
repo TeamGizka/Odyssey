@@ -1132,8 +1132,8 @@ public:
     virtual ~CVirtualMachineCommands();
     virtual void InitializeCommands();
     virtual int ExecuteCommand(int nCommandId, int nParameters);
-    virtual void RunScriptCallback(CExoString& sScript) {}
-    virtual void ReportError(CExoString& sFileName, int nError) {}
+    virtual void RunScriptCallback(CExoString& sScript);
+    virtual void ReportError(CExoString& sFileName, int nError);
     virtual void* CreateGameDefinedStructure(int nEngineStructure);
     virtual void DestroyGameDefinedStructure(int nEngineStructure, void* pStructure);
     virtual int GetEqualGameDefinedStructure(int nEngineStructure, void* pStructure1, void* pStructure2);
@@ -1144,11 +1144,11 @@ public:
     virtual CExoString GetDebuggerLabelName(int nDebuggerLabel);
     virtual void GetEngineStructureWatchView(int nEngineStructure, void* pStructure, int* pnEntries, CExoString** ppNames, CExoString** ppValues);
     virtual void GetObjectWatchView(unsigned long oidObject, int* pnEntries, CExoString** ppNames, CExoString** ppValues);
-    virtual int DebugGUIStart() { return 0; }
-    virtual void DebugGUIStop() {}
-    virtual void DebugGUISendMessageTo(char* pMessage, int nSize) {}
-    virtual int DebugGUIGetMessageFrom(char** ppMessage, int* pnSize) { return 0; }
-    virtual void DebugGUIUpdate() {}
+    virtual int DebugGUIStart();
+    virtual void DebugGUIStop();
+    virtual void DebugGUISendMessageTo(char* pMessage, int nSize);
+    virtual int DebugGUIGetMessageFrom(char** ppMessage, int* pnSize);
+    virtual void DebugGUIUpdate();
 
     int ExecuteCommandAcquireHenchmanStore(int nCommandId, int nParameters);
     int ExecuteCommandActionCastSpell(int nCommandId, int nParameters);

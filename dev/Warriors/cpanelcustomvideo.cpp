@@ -817,10 +817,6 @@ static unsigned int g_acVideoOptions[NUM_CUSTOM_VIDEO_OPTIONS] =
 //
 //
 //
-//
-//
-//
-
 // PC 0x0054D2B0
 static void setFSAAValue(CGuiButton* pButton, unsigned int nType)
 {
@@ -1522,6 +1518,10 @@ void CPanelCustomVideo::OnDefaults(CGuiControl* pControl, long nParam)
     {
         SetDefaults(FALSE);
     }
+}
+
+void CPanelCustomVideo::OnMouseWheel(CGuiControl* pControl, long nParam)
+{
 }
 
 // PC 0x0054E670

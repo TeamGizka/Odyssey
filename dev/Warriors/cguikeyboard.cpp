@@ -717,6 +717,24 @@ void CGuiKeyBoardSymbols::SetDefaultText(const CExoString& sText)
     m_lblText.m_cText.m_cParams.SetText(sDisplay);
 }
 
+void CGuiKeyBoardSymbols::AddEventBACK(CGuiObject* pObject, PFNKEYBOARDEVENT pfnEvent)
+{
+    m_pBackObject = pObject;
+    m_pfnBack = pfnEvent;
+}
+
+void CGuiKeyBoardSymbols::AddEventDONE(CGuiObject* pObject, PFNKEYBOARDEVENT pfnEvent)
+{
+    m_pDoneObject = pObject;
+    m_pfnDone = pfnEvent;
+}
+
+void CGuiKeyBoardSymbols::AddEventCANCEL(CGuiObject* pObject, PFNKEYBOARDEVENT pfnEvent)
+{
+    m_pCancelObject = pObject;
+    m_pfnCancel = pfnEvent;
+}
+
 // PC 0x005304B0
 inline void CGuiKeyBoard::OnSymbolsDone(const CExoString& sText)
 {
@@ -741,6 +759,10 @@ void CGuiKeyBoard::OnSymbols(CGuiControl* pControl, long nParam)
         SetVisible(FALSE);
         m_bTriggerPressed = FALSE;
     }
+}
+
+void CGuiKeyBoard::OnCapsTrigger(CGuiControl* pControl, long nParam)
+{
 }
 
 // PC 0x00530600

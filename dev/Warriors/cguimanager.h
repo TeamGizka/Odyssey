@@ -181,9 +181,7 @@ public:
     }
     virtual void DeletePanel(CGuiPanel* pPanel);
     virtual void InputEventPassThrough(int nEvent, int nParam);
-    virtual void ClearSelfDestroyingPanels()
-    {
-    }
+    virtual void ClearSelfDestroyingPanels();
     virtual ~CManagerWarriors();
 
     void NewPanel(ePanelTypes nPanel, unsigned long nParam);
@@ -208,23 +206,7 @@ public:
     CPanelConversationReply* GetConversationReply() { return (CPanelConversationReply*)GetPanel(PANEL_CONVERSATION_REPLY); }
     CPanelReward* GetReward() { return (CPanelReward*)GetPanel(PANEL_REWARD); }
     CGuiKeyBoardSymbols* GetKeyBoardSymbols() { return (CGuiKeyBoardSymbols*)GetPanel(PANEL_KEYBOARD_SYMBOLS); }
-    ePanelTypes GetPanelType(CGuiPanel* pPanel)
-    {
-        if (pPanel == NULL)
-        {
-            return PANEL_NONE;
-        }
-        int nType = PANEL_NONE;
-        for (int nPanel = 1; nPanel != NUM_PANEL_TYPES; nPanel++)
-        {
-            if (m_pPanels[nPanel] == pPanel)
-            {
-                nType = nPanel;
-                break;
-            }
-        }
-        return (ePanelTypes)nType;
-    }
+    ePanelTypes GetPanelType(CGuiPanel* pPanel);
     void ClearPanelsTransition();
     void SetFade(BOOL bFadeIn, float fFadeStart, float fFadeLength, Vector vColor);
     int IsFadeDone();

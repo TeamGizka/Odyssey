@@ -931,11 +931,6 @@ float CCrowdVehicle::MIN_SPEED_STAND = 0.005f;
 //
 //
 //
-//
-//
-//
-//
-
 // A field is written only when it does not hold its default.
 static BOOL WriteOptionalBYTE(CResGFF* pRes, CResStruct* pStruct, unsigned char nValue, char* szLabel, unsigned char nDefault)
 {
@@ -1079,6 +1074,11 @@ CCrowdVehicle::CCrowdVehicle()
     m_bNearPlayer = FALSE;
     m_nActivityLevel = 0;
     m_nAnimation = -1;
+}
+
+CCrowdVehicle::~CCrowdVehicle()
+{
+    Clean();
 }
 
 void CCrowdVehicle::Init()

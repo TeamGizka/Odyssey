@@ -56,9 +56,7 @@ public:
     void OnDefaults(CGuiControl* pControl, long nParam);
     void OnButtonClick(CGuiControl* pControl, long nParam);
     void OnCancel(CGuiControl* pControl, long nParam);
-    void OnMouseWheel(CGuiControl* pControl, long nParam)
-    {
-    }
+    void OnMouseWheel(CGuiControl* pControl, long nParam);
 
     CGamePause m_cGamePause;                // +212
     BOOL m_bBothAspectRatios;                // +216

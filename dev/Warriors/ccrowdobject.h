@@ -74,7 +74,7 @@ class CCrowdVehicle
 {
 public:
     CCrowdVehicle();
-    ~CCrowdVehicle() { Clean(); }
+    ~CCrowdVehicle();
 
     Vector GetPosition() { return m_vPosition; }
     Vector GetOrientation() { return m_vOrientation; }

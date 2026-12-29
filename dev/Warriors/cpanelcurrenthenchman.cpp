@@ -79,6 +79,11 @@ void CPanelCurrentSelectedHenchman::Update(float fElapsed)
     }
 }
 
+void CPanelCurrentSelectedHenchman::Draw(float fElapsed)
+{
+    CGuiPanel::Draw(fElapsed);
+}
+
 // PC 0x00549E90
 void CPanelCurrentSelectedHenchman::SetHenchmanStatus(unsigned long nStatus, int bAdd)
 {

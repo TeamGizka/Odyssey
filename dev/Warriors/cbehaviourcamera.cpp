@@ -2274,6 +2274,11 @@ void CFlyCamera::HandleInput(float fMoveForward, float fMoveSide, float fTurn, f
     m_pCamera->SetOrientation(YawPitchRoll(m_fYaw, m_fPitch, 0.0f));
 }
 
+int CFlyCamera::Control(float fTime)
+{
+    return TRUE;
+}
+
 void CFlyCamera::Activate(float fYaw, float fPitch)
 {
     m_fYaw = fYaw;

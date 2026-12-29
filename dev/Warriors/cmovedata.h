@@ -142,8 +142,8 @@ public:
     CMoveDataGroundPile(CGroundPile* pGroundPile);
 
     virtual BOOL CheckPositionOnly() { return FALSE; }
-    virtual int GetBlockingMaterialMask() { return 1; }
-    virtual int GetNonBlockingMaterialMask() { return 0; }
+    virtual int GetBlockingMaterialMask();
+    virtual int GetNonBlockingMaterialMask();
     virtual void ApplyNewValuesToObject(const Vector& vPosition, const Vector& vOrientation, const Vector& vVelocity);
     virtual void SetBlockingMaterialMask(int nMask) {}
     virtual void SetNonBlockingMaterialMask() {}

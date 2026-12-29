@@ -54,17 +54,7 @@ public:
     int GetDataType() const { return m_nDataType; }
     BOOL IsNull() const { return m_nDataType == AIVARIANT_TYPE_NULL; }
 
-    CScriptEvent* GetAsCScriptEvent()
-    {
-        if (m_nDataType == AIVARIANT_TYPE_SCRIPTEVENT)
-        {
-            return (CScriptEvent*)m_pData;
-        }
-        else
-        {
-            return NULL;
-        }
-    }
+    CScriptEvent* GetAsCScriptEvent();
     CResRef* GetAsCResRef()
     {
         if (m_nDataType == AIVARIANT_TYPE_RESREF)

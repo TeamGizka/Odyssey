@@ -4,6 +4,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include <math.h>
+#include "exoresman.h"
 #include "creplayanimstate.h"
 #include "cgameobject.h"
 #include "ccombat.h"
@@ -147,7 +148,6 @@ float CCREATURE_SUPERRUN_MULTIPLIER = 1.5f;
 #define STYLE_WITHOUT_REORIENT  5
 void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
 
-//
 //
 //
 //

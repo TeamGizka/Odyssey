@@ -34,7 +34,7 @@ public:
     CPlayerControl(CCreature* pPlayer, CAurCamera* pCamera);
 
     // PC 0x00611410
-    virtual void SetPlayer(CCreature* pPlayer) { m_pPlayer = pPlayer; }
+    virtual void SetPlayer(CCreature* pPlayer);
     // PC 0x00527F80
     virtual CCreature* GetPlayer() { return m_pPlayer; }
     virtual CPlayerControlCamRelative* AsCPlayerControlCamRelative() { return NULL; }

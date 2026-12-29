@@ -331,11 +331,6 @@ float CMGBomb::m_fReticleScale = 1.0f;
 //
 //
 //
-//
-//
-//
-//
-
 // PC 0x006866A0
 CMGProjectile::CMGProjectile()
 {
@@ -369,6 +364,11 @@ int CMGProjectile::Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam,
     delete m_pTrail;
     m_pTrail = NULL;
     return nResult;
+}
+
+void CMGProjectile::Activate()
+{
+    CMGObject::Activate();
 }
 
 // PC 0x00686830

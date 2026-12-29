@@ -55,6 +55,10 @@ CCollisionMesh::~CCollisionMesh()
     }
 }
 
+void CCollisionMesh::ComputeMeshNormals()
+{
+}
+
 // PC 0x0042FCF0
 int CCollisionMesh::GetMeshBoundingBoxLocal(Vector& vMin, Vector& vMax)
 {
@@ -1076,6 +1080,10 @@ void CCollisionMesh::TransformToWorld(const Vector& vPosition)
 {
 }
 
+void CCollisionMesh::SetWaterPlaneHeightCount(int nCount)
+{
+}
+
 // PC 0x00430900
 void CCollisionMesh::SetTriangleCount(int nCount)
 {
@@ -1086,6 +1094,10 @@ void CCollisionMesh::SetTriangleCount(int nCount)
     }
     m_pFaceMaterials = new int[nCount];
     memset(m_pFaceMaterials, 0, nCount * sizeof(int));
+}
+
+void CCollisionMesh::SetVertexCount(int nCount)
+{
 }
 
 // PC 0x00430950
@@ -1242,18 +1254,6 @@ BOOL CCollisionMesh::ConvertRooms(const CResRef& cLayout, const CExoString& sDir
 {
     return FALSE;
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

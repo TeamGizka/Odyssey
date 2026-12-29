@@ -434,10 +434,7 @@ class CPanelStyleTraining : public CGuiPanel
 {
 public:
     CPanelStyleTraining(CManagerWarriors* pManager);
-    virtual void Draw(float fElapsed)
-    {
-        CGuiPanel::Draw(fElapsed);
-    }
+    virtual void Draw(float fElapsed);
 
     CGuiLabel m_lblText;                    // +212
 };
@@ -451,10 +448,7 @@ class CPanelStyleTrainingPopup : public CGuiPanel
 {
 public:
     CPanelStyleTrainingPopup(CManagerWarriors* pManager);
-    virtual void Draw(float fElapsed)
-    {
-        CGuiPanel::Draw(fElapsed);
-    }
+    virtual void Draw(float fElapsed);
 
     CGuiLabel m_lblReturn;                  // +212
     CGuiListBox m_lbOptions;                // +708
@@ -467,10 +461,7 @@ class CPanelPaused : public CGuiPanel
 {
 public:
     CPanelPaused(CManagerWarriors* pManager);
-    virtual void Draw(float fElapsed)
-    {
-        CGuiPanel::Draw(fElapsed);
-    }
+    virtual void Draw(float fElapsed);
 
     void ResizeHorizontally();
     void ShowController();

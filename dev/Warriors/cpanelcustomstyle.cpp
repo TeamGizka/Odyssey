@@ -554,6 +554,10 @@ void CPanelCustomStyle::PlaceModelView()
     }
 }
 
+void CPanelCustomStyle::OnExit(CGuiControl* pControl, long nParam)
+{
+}
+
 // PC 0x0054BC00
 void CPanelCustomStyle::OnAcceptChar(CGuiControl* pControl, long nParam)
 {

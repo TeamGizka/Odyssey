@@ -28,14 +28,7 @@ public:
     int GetNumSamplePoints() { return m_nNumSamplePoints; }
     float GetMagnitude(float fTime, BOOL bLooping);
 
-    void SetSamplePoint(int nSample, float fMagnitude, float fTime)
-    {
-        if (nSample >= 0 && nSample < m_nNumSamplePoints && m_pTimes && m_pMagnitudes)
-        {
-            m_pMagnitudes[nSample] = fMagnitude;
-            m_pTimes[nSample] = fTime;
-        }
-    }
+    void SetSamplePoint(int nSample, float fMagnitude, float fTime);
     float GetSampleTime(int nSample)
     {
         if (nSample < 0 || nSample >= m_nNumSamplePoints)

@@ -23,7 +23,7 @@ public:
     virtual void Clean();
     virtual void Init();
     virtual void Update();
-    virtual BOOL AIUpdate() { return TRUE; }
+    virtual BOOL AIUpdate();
     virtual CSoundObject* AsCSoundObject() { return this; }
     virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);

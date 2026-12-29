@@ -1518,6 +1518,15 @@ void CGuiProgressBar::SetCurValue(int nValue, float fTime)
     }
 }
 
+void CGuiProgressBar::SetStartFromLeft(BOOL bStartFromLeft)
+{
+    if (m_bStartFromLeft != bStartFromLeft)
+    {
+        m_bStartFromLeft = bStartFromLeft;
+        SetExtent(m_cExtent);
+    }
+}
+
 void CGuiProgressBarReveal::SetExtent(const CGuiExtent& cExtent)
 {
     CGuiExtent cFill = cExtent;
@@ -1928,8 +1937,6 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
         {
             pMouse->GetGUILocalCoords(GetParent(), nX, nY);
         }
-        //
-        //
 
         CGuiObject* pCapture = GetParent()->m_pMouseCapture;
         if (pCapture && pCapture->AsCGuiControl() && m_nDragOffset >= 0)
@@ -2829,13 +2836,6 @@ void CGuiListBox::Initialize(const CGuiExtent& cExtent, CGuiListBox* pProto)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00520FB0
 void CGuiListBox::InitializeScrollBar(CGuiExtent& cExtent,
@@ -2950,6 +2950,15 @@ void CGuiListBox::SetScrollBarExtent(int nWidth, int bUpdate)
         {
             SetExtent(m_cExtent);
         }
+    }
+}
+
+void CGuiListBox::SetScrollBarOnLeft(BOOL bLeft)
+{
+    if (m_bScrollBarOnLeft != bLeft)
+    {
+        m_bScrollBarOnLeft = bLeft;
+        SetScrollBarExtent(m_cScrollBar.m_cExtent.m_nWidth, TRUE);
     }
 }
 
@@ -3516,15 +3525,6 @@ void CGuiListBox::OrganizeUnequal()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -4406,6 +4406,11 @@ void CGuiListBox::ReplaceControl(int nIndex, CGuiControl* pControl, BOOL bOrgani
     }
 }
 
+void CGuiListBox::SetActiveControl(CGuiControl* pControl, BOOL bPlaySound)
+{
+    SetSelectedControl(pControl, bPlaySound);
+}
+
 // PC 0x00523F40
 void CGuiListBox::SetActive(int bActive)
 {
@@ -4484,11 +4489,6 @@ CGuiListBox::COrganizationInfo CGuiListBox::GetOrganizationInfo()
     return cInfo;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //

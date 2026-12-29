@@ -59,7 +59,7 @@ public:
     void OnSpaceBar(CGuiControl* pControl, long nParam);
     void SetAlphaLabels();
     void SetMoveTo();
-    void OnCapsTrigger(CGuiControl* pControl, long nParam) {}
+    void OnCapsTrigger(CGuiControl* pControl, long nParam);
     void OnTextClicked(CGuiControl* pControl, long nParam) {}
 
     CGuiLabel m_lblLegend;                  // +212
@@ -110,21 +110,9 @@ class CGuiKeyBoardSymbols : public CGuiPanel
 public:
     CGuiKeyBoardSymbols(CManagerWarriors* pManager);
 
-    void AddEventBACK(CGuiObject* pObject, PFNKEYBOARDEVENT pfnEvent)
-    {
-        m_pBackObject = pObject;
-        m_pfnBack = pfnEvent;
-    }
-    void AddEventDONE(CGuiObject* pObject, PFNKEYBOARDEVENT pfnEvent)
-    {
-        m_pDoneObject = pObject;
-        m_pfnDone = pfnEvent;
-    }
-    void AddEventCANCEL(CGuiObject* pObject, PFNKEYBOARDEVENT pfnEvent)
-    {
-        m_pCancelObject = pObject;
-        m_pfnCancel = pfnEvent;
-    }
+    void AddEventBACK(CGuiObject* pObject, PFNKEYBOARDEVENT pfnEvent);
+    void AddEventDONE(CGuiObject* pObject, PFNKEYBOARDEVENT pfnEvent);
+    void AddEventCANCEL(CGuiObject* pObject, PFNKEYBOARDEVENT pfnEvent);
 
     void SetOriginalText(CExoString sText);
     void OnEnter(CGuiControl* pControl, long nParam);

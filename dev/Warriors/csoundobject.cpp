@@ -51,6 +51,11 @@ void CSoundObject::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAI
     cData.Free();
 }
 
+BOOL CSoundObject::AIUpdate()
+{
+    return TRUE;
+}
+
 void CSoundObject::UpdateTimeOfDay()
 {
     m_bActive = TRUE;

@@ -51,10 +51,7 @@ class CPanelMappingCross : public CGuiPanel
 public:
     CPanelMappingCross(CManagerWarriors* pManager);
     virtual ~CPanelMappingCross();
-    virtual void Draw(float fElapsed)
-    {
-        CGuiPanel::Draw(fElapsed);
-    }
+    virtual void Draw(float fElapsed);
     virtual void OnLeft(CGuiControl* pControl, long nParam);
     virtual void OnRight(CGuiControl* pControl, long nParam);
     virtual void OnUp(CGuiControl* pControl, long nParam);

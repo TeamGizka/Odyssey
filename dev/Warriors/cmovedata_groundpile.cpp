@@ -43,3 +43,13 @@ void CMoveDataGroundPile::ApplyNewValuesToObject(const Vector& vPosition, const 
 {
     m_pGroundPile->SetPositionFar(vPosition);
 }
+
+int CMoveDataGroundPile::GetBlockingMaterialMask()
+{
+    return 1;
+}
+
+int CMoveDataGroundPile::GetNonBlockingMaterialMask()
+{
+    return 0;
+}

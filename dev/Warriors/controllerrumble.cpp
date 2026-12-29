@@ -44,6 +44,15 @@ void CRumbleMotorData::SetNumSamplePoints(int nNumSamplePoints)
     }
 }
 
+void CRumbleMotorData::SetSamplePoint(int nSample, float fMagnitude, float fTime)
+{
+    if (nSample >= 0 && nSample < m_nNumSamplePoints && m_pTimes && m_pMagnitudes)
+    {
+        m_pMagnitudes[nSample] = fMagnitude;
+        m_pTimes[nSample] = fTime;
+    }
+}
+
 // PC 0x00510A00
 float CRumbleMotorData::GetMagnitude(float fTime, BOOL bLooping)
 {

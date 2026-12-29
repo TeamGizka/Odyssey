@@ -80,6 +80,11 @@ CPanelCombatHealth::CPanelCombatHealth(CManagerWarriors* pManager)
     m_nBarWidth = m_pbHealth.m_cExtent.m_nWidth;
 }
 
+void CPanelCombatHealth::Draw(float fElapsed)
+{
+    CGuiPanel::Draw(fElapsed);
+}
+
 // PC 0x0057E0F0
 void CPanelCombatHealth::Update(float fElapsed)
 {
