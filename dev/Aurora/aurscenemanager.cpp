@@ -1107,3 +1107,113 @@ int GobInViewVolume(Gob* pGob, List<Plane>& lstPlanes)
     return 2;
 }
 
+char* ForceVGUpdate(char* sArguments)
+{
+    nForceVGUpdate = 1;
+    return "Forcing VG Update....";
+}
+
+char* VG_AddRoomToRoom(Scene* pScene, CAurRoom* pSourceRoom, CAurRoom* pRoom)
+{
+    if (!pSourceRoom->m_lstVisibleRooms.Contains(pRoom))
+        pSourceRoom->m_lstVisibleRooms.Add(pRoom);
+    return "Room Added to Visibility.";
+}
+
+char* AG_AddRoomToRoom(Scene* pScene, CAurRoom* pSourceRoom, CAurRoom* pRoom)
+{
+    if (!pSourceRoom->m_lstWalkableRooms.Contains(pRoom))
+        pSourceRoom->m_lstWalkableRooms.Add(pRoom);
+    return "Room Added to Adjacency.";
+}
+
+char* VG_RemoveRoomFromRoom(char* sArguments)
+{
+    char* sRoom = strtok(sArguments, " ");
+    if (sRoom == NULL)
+        return "Usage: VG_RemoveRoomFromRoom <room to remove> [source room (CurrentRoom default)]";
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "Cannot Find the Scene.";
+    char* sSourceRoom = strtok(NULL, " ");
+    CAurRoom* pSourceRoom = sSourceRoom != NULL ? pScene->FindRoom(sSourceRoom) : pScene->m_pCurrentRoom;
+    if (pSourceRoom == NULL)
+        return "Cannot Find source room!";
+    CAurRoom* pRoom = pScene->FindRoom(sRoom);
+    if (pRoom == NULL)
+        return "Cannot Find Room to remove!";
+    if (pSourceRoom->m_lstVisibleRooms.Contains(pRoom))
+    {
+        pScene->UnloadRoom(pRoom);
+        pSourceRoom->m_lstVisibleRooms.Remove(pRoom);
+    }
+    return "Room Removed from Visibility.";
+}
+
+char* VG_AddRoomToRoom(char* sArguments)
+{
+    char* sRoom = strtok(sArguments, " ");
+    if (sRoom == NULL)
+        return "Usage: VG_AddRoomToRoom <room to add> [source room (CurrentRoom default)]";
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "Cannot Find the Scene.";
+    char* sSourceRoom = strtok(NULL, " ");
+    CAurRoom* pSourceRoom = sSourceRoom != NULL ? pScene->FindRoom(sSourceRoom) : pScene->m_pCurrentRoom;
+    if (pSourceRoom == NULL)
+        return "Cannot Find source room!";
+    CAurRoom* pRoom = pScene->FindRoom(sRoom);
+    if (pRoom == NULL)
+        return "Cannot Find Room to Add!";
+    return VG_AddRoomToRoom(pScene, pSourceRoom, pRoom);
+}
+
+char* AG_RemoveRoomFromRoom(char* sArguments)
+{
+    char* sRoom = strtok(sArguments, " ");
+    if (sRoom == NULL)
+        return "Usage: AG_RemoveRoomFromRoom <room to remove> [source room (CurrentRoom default)]";
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "Cannot Find the Scene.";
+    char* sSourceRoom = strtok(NULL, " ");
+    CAurRoom* pSourceRoom = sSourceRoom != NULL ? pScene->FindRoom(sSourceRoom) : pScene->m_pCurrentRoom;
+    if (pSourceRoom == NULL)
+        return "Cannot Find source room!";
+    CAurRoom* pRoom = pScene->FindRoom(sRoom);
+    if (pRoom == NULL)
+        return "Cannot Find Room to remove!";
+    if (pSourceRoom->m_lstWalkableRooms.Contains(pRoom))
+    {
+        pScene->UnloadRoom(pRoom);
+        pSourceRoom->m_lstWalkableRooms.Remove(pRoom);
+    }
+    return "Room Removed from Adjacency.";
+}
+
+char* AG_AddRoomToRoom(char* sArguments)
+{
+    char* sRoom = strtok(sArguments, " ");
+    if (sRoom == NULL)
+        return "Usage: AG_AddRoomToRoom <room to add> [source room (CurrentRoom default)]";
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "Cannot Find the Scene.";
+    char* sSourceRoom = strtok(NULL, " ");
+    CAurRoom* pSourceRoom = sSourceRoom != NULL ? pScene->FindRoom(sSourceRoom) : pScene->m_pCurrentRoom;
+    if (pSourceRoom == NULL)
+        return "Cannot Find source room!";
+    CAurRoom* pRoom = pScene->FindRoom(sRoom);
+    if (pRoom == NULL)
+        return "Cannot Find Room to Add!";
+    return AG_AddRoomToRoom(pScene, pSourceRoom, pRoom);
+}
+

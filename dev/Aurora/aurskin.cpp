@@ -16,6 +16,7 @@
 #pragma inline_depth(10)
 
 void MakeInlineNodeList(MdlNode* pNode, List<MdlNode*>& lstNodes);
+void MakeInlinePartList(Part* pPart, List<Part*>& lstParts);
 void RenderBase(PartTriMesh* pPart);
 void RenderEnvironmentMapped(PartTriMesh* pPart, bool bFog);
 void RenderLightMapped(PartTriMesh* pPart);
@@ -106,6 +107,24 @@ template <class T> void Copy(List<T>& lstTo, const T* pFrom, int nCount)
 template <class T> void Copy(List<T>& lstTo, const TightList<T>& lstFrom)
 {
     Copy(lstTo, lstFrom.m_pList, lstFrom.m_nCount);
+}
+
+int FindPartIndexDFS(Part* pPart, char* sPartName)
+{
+    List<Part*> lstParts;
+    if (stricmp("root", sPartName) == 0)
+    {
+        return 0;
+    }
+    MakeInlinePartList(pPart, lstParts);
+    for (int i = 0; i < lstParts.GetSize(); i++)
+    {
+        if (stricmp(lstParts[i]->Name(), sPartName) == 0)
+        {
+            return i;
+        }
+    }
+    return -1;
 }
 
 // PC 0x0062C130
@@ -401,6 +420,10 @@ void MdlNodeSkin::InternalCreateProcessedVertices()
             }
         }
     }
+}
+
+void RenderSoftwareSkin(PartSkin* pPart)
+{
 }
 
 // PC 0x006296C0

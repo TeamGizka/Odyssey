@@ -19,6 +19,17 @@
 char g_szNextStringName[256] = "string0";
 int g_nStringCount;
 
+BOOL HasSuffixNoCase(char* sText, char* sSuffix)
+{
+    if (sText == NULL || sSuffix == NULL)
+        return FALSE;
+    int nSuffixLength = strlen(sSuffix);
+    int nLength = strlen(sText);
+    if (nSuffixLength != 0 && nLength >= nSuffixLength)
+        return stricmp(sText + nLength - nSuffixLength, sSuffix) == 0;
+    return FALSE;
+}
+
 // PC 0x00648080
 void CStringItem::SetString(char* sString, int nLength)
 {
@@ -319,6 +330,11 @@ BOOL StringGob::AttachCornersToObjects(CAurObject* pObject, char* sPart1, char* 
         RecalcDisplayData();
     }
     return Gob::AttachToObject(pObject, sPart1, 0, 3) != 0;
+}
+
+CAurString* NewCAurString(int nMaxLength)
+{
+    return new StringGob(nMaxLength);
 }
 
 // PC 0x00648940
@@ -940,6 +956,19 @@ int StringGob::SetPositionOffset(Vector vOffset)
 void StringGob::AttachModel(CAurObject* pModel, int nIndex)
 {
     m_lstStrings[nIndex]->m_pAttachedGob = (Gob*)pModel;
+}
+
+void AttachString(CAurString* pString, CAurString* pAttached, int nIndex)
+{
+    ((StringGob*)pString)->m_lstStrings[nIndex]->m_pAttachedGob = (StringGob*)pAttached;
+}
+
+CAurString* GetAttachedAsString(CAurString* pString, int nIndex)
+{
+    Gob* pGob = ((StringGob*)pString)->m_lstStrings[nIndex]->m_pAttachedGob;
+    if (pGob != NULL)
+        return pGob->AsString();
+    return NULL;
 }
 
 // PC 0x0064A130

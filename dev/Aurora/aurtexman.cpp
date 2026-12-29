@@ -127,6 +127,48 @@ void AurTextureSetDynamicMemoryRatio(float fRatio)
     g_fDynamicMemoryRatio = fRatio;
 }
 
+void AurDebugPrintTextures()
+{
+    char sLine[128];
+    OutputDebugStringA("\n*** New Texture List ***");
+    OutputDebugStringA("\n--- Ordered Textures ---");
+    for (int i = 0; i < CAurTextureBasic::m_OrderedTextureList.GetSize(); i++)
+    {
+        sprintf(sLine, "\nIndex:%d  Name:%s", i, CAurTextureBasic::m_OrderedTextureList[i]->GetName());
+        OutputDebugStringA(sLine);
+    }
+    OutputDebugStringA("\n*** End of Texture List ***");
+}
+
+int texturecmp(const void* pFirst, const void* pSecond)
+{
+    if ((*(CAurTextureBasic**)pSecond)->m_fAlphaMean > (*(CAurTextureBasic**)pFirst)->m_fAlphaMean)
+        return 1;
+    return -1;
+}
+
+void SwapTex(void* pFirst, void* pSecond)
+{
+    CAurTextureBasic* pTemp = *(CAurTextureBasic**)pFirst;
+    *(CAurTextureBasic**)pFirst = *(CAurTextureBasic**)pSecond;
+    *(CAurTextureBasic**)pSecond = pTemp;
+}
+
+void InsertionSort(void* pBase, unsigned int nCount, unsigned int nSize, int (*pfnCompare)(const void*, const void*))
+{
+    char* pLast = (char*)pBase;
+    for (int i = 1; i < (int)nCount; i++, pLast += nSize)
+    {
+        char* pItem = pLast;
+        for (int j = i; j > 0; j--)
+        {
+            if (pfnCompare(pItem + nSize, pItem) < 0)
+                SwapTex(pItem + nSize, pItem);
+            pItem -= nSize;
+        }
+    }
+}
+
 // PC 0x00598D90
 void InsertionSortTexture(CAurTextureBasic** ppTextures, int nCount)
 {
@@ -209,6 +251,22 @@ unsigned char* AurGetImageWrapper(char* sFileName, int* pnWidth, int* pnHeight, 
         *pnDataSize = *pnBPP * *pnHeight * *pnWidth;
     }
     return pImage;
+}
+
+int AurGetImageHeaderWrapper(char* sFileName, int* pnWidth, int* pnHeight, int* pnBPP, int* pnCompressedSize,
+                             Aurora::AuroraTextureFormats* pFormat, float* pfAlphaMean, float* pfByteMean,
+                             BOOL bAllowCompression)
+{
+    char nBPP;
+    char nNumMipMaps;
+    int nTxiSize;
+    *pnCompressedSize = 0;
+    int nResult = AurGetProcessedRasterHeader(sFileName, pnWidth, pnHeight, &nBPP, pnCompressedSize,
+                                              &nTxiSize, pfAlphaMean, pfByteMean, &nNumMipMaps);
+    *pnBPP = nBPP;
+    if (nResult == 0)
+        nResult = AurGetRasterHeader(sFileName, pnWidth, pnHeight, pnBPP);
+    return nResult;
 }
 
 // PC 0x00598F70
@@ -585,6 +643,11 @@ short AurTextureCalculateHashID(const char* sName)
         nHash = nHash * tolower(sName[i]) % TEXTURE_HASH_PRIME;
     }
     return (short)nHash;
+}
+
+BOOL TexturesMatch(const char* sFirst, const char* sSecond)
+{
+    return stricmp(sFirst, sSecond) == 0;
 }
 
 // PC 0x0059A350
@@ -1543,6 +1606,34 @@ void CAurTextureBasic::CheckAttributes()
     }
 }
 
+unsigned char* ImageQuarterRotated(unsigned char* pImage, int nWidth, int nHeight, int nBPP, int nRotation)
+{
+    nRotation %= 4;
+    if (nRotation < 0)
+    {
+        nRotation += 4;
+    }
+    unsigned char* pDest = new unsigned char[nWidth * nHeight * nBPP];
+    for (int y = 0; y < nHeight; y++)
+    {
+        for (int x = 0; x < nWidth; x++)
+        {
+            int anY[4];
+            int anX[4];
+            anX[0] = x;
+            anY[0] = y;
+            anX[1] = nHeight - 1 - y;
+            anY[1] = x;
+            anX[2] = nWidth - 1 - x;
+            anY[2] = nHeight - 1 - y;
+            anX[3] = y;
+            anY[3] = nWidth - 1 - x;
+            memcpy(pDest + (anY[nRotation] * nWidth + anX[nRotation]) * nBPP, pImage + (y * nWidth + x) * nBPP, nBPP);
+        }
+    }
+    return pDest;
+}
+
 // PC 0x0059B030
 int CAurTextureBasic::glImage(bool bMipMaps, unsigned char* pImage)
 {
@@ -1644,6 +1735,11 @@ void CAurTextureBasic::SetNewDownSampleLevel(int nLevels)
             RefreshTextures.AddUnique(this);
         }
     }
+}
+
+CAurTexture* AurTextureFind(const char* sName)
+{
+    return BinaryFindTexture(sName);
 }
 
 // PC 0x00599660
@@ -1814,6 +1910,12 @@ CAurTexture* AurTextureGetImpl(const char* sName, bool bSpecial)
     pTexture->m_nRefCount++;
     return pTexture;
 }
+
+CAurTexture* AurTextureGetShadowMap()
+{
+    return AurTextureGetImpl("ShadowMap", true);
+}
+
 // PC 0x0059CC80
 int AurTextureSetAttributes(CAurTexture* pTexture, char* sField)
 {
@@ -1884,6 +1986,16 @@ void AurTextureClearAll()
 {
 }
 
+int AurTextureFree(CAurTextureBasic* pTexture)
+{
+    for (int i = 0; i < CAurTextureBasic::m_OrderedTextureList.GetSize(); i++)
+    {
+        if (CAurTextureBasic::m_OrderedTextureList[i] == NULL)
+            return 1;
+    }
+    return 0;
+}
+
 // PC 0x0059B390
 void AurTextureFreeAll()
 {
@@ -1920,6 +2032,15 @@ void AurTextureFreeAll()
             pTexture->m_nTextureID = 0;
         }
     }
+}
+
+int AurTextureGetAvailableTextureMemory()
+{
+    AurTextureFreeAll();
+    int nMemory = D3DRender::GetAvailableTextureMemory();
+    RefreshTextures = CAurTextureBasic::m_OrderedTextureList;
+    AurTextureBuildAndStoreAll();
+    return nMemory;
 }
 
 // INFERRED: from the K2 library's text and the Android library (0x332500, 0x332530)
@@ -1960,6 +2081,41 @@ void AurTextureForceControllerUpdate()
             pTexture->m_bControllerDirty = 0;
         }
     }
+}
+
+int AuroraQueryTextureMemoryInUse()
+{
+    int nMemory = 0;
+    for (int i = 0; i < CAurTextureBasic::m_StaticTextureList.GetSize(); i++)
+    {
+        CAurTextureBasic* pTexture = CAurTextureBasic::m_StaticTextureList[i];
+        int nWidth = pTexture->m_nWidth << pTexture->m_nUploadedLevels;
+        int nHeight = pTexture->m_nHeight << pTexture->m_nUploadedLevels;
+        int nBPP = pTexture->m_nBPP;
+        int nNumMipMaps = 1;
+        if (pTexture->m_bMipMap)
+            nNumMipMaps = pTexture->m_nNumMipMaps;
+        if (pTexture->m_bCompressed)
+        {
+            nMemory += AurTextureSizeofDXTXImage(nWidth, nHeight, nBPP == 4 ? 16 : 8, nNumMipMaps, false);
+        }
+        else
+        {
+            if (nBPP == 3)
+                nBPP = 4;
+            for (int j = 0; (nNumMipMaps == 0 || j < nNumMipMaps) && (nHeight > 0 || nWidth > 0); j++)
+            {
+                if (nWidth <= 0)
+                    nWidth = 1;
+                if (nHeight <= 0)
+                    nHeight = 1;
+                nMemory += nBPP * nHeight * nWidth;
+                nWidth >>= 1;
+                nHeight >>= 1;
+            }
+        }
+    }
+    return nMemory;
 }
 
 // PC 0x005996E0
@@ -2073,6 +2229,89 @@ Normal* downSampleNormalMap(Normal* pNormalMap, int nWidth, int nHeight,
     }
     delete[] pNormalMap;
     return pDest;
+}
+
+int BuildTextureNormalMap(unsigned char* pHeightField, float fScale, int& nWidth, int& nHeight, int nBPP, int bUpdate,
+                          bool bNormalMap)
+{
+    int bBadWidth = 0;
+    int nOrigWidth = -1;
+    if (nWidth & (nWidth - 1))
+    {
+        if ((nWidth - 1) & (nWidth - 2))
+        {
+            bBadWidth = 1;
+        }
+        else
+        {
+            nOrigWidth = nWidth;
+            nWidth--;
+        }
+    }
+    else
+    {
+        nOrigWidth = nWidth;
+    }
+    int nOrigHeight = nHeight;
+    if (nHeight & (nHeight - 1))
+    {
+        if ((nHeight - 1) & (nHeight - 2))
+        {
+            return 0;
+        }
+        nHeight--;
+    }
+    if (bBadWidth)
+    {
+        return 0;
+    }
+    D3DRender::ConvertHeightFieldAndLoadNormalMapTexture(pHeightField, nWidth, nHeight, nOrigWidth, nOrigHeight,
+                                                         fScale, bUpdate, bNormalMap);
+    return 1;
+}
+
+void AurSnapshot(char* sFileName)
+{
+    static int k;
+    char sBuffer[64];
+    if (sFileName == NULL || strcmp(sFileName, "NULL") == 0)
+    {
+        sprintf(sBuffer, "snap%d.tga", ++k);
+    }
+    else
+    {
+        strcpy(sBuffer, sFileName);
+        int nLen = strlen(sBuffer);
+        if (nLen <= 3 || stricmp(sBuffer + nLen - 4, ".tga") != 0)
+        {
+            strcat(sBuffer, ".tga");
+        }
+    }
+    int viewport[4];
+    D3DRender::GetViewPort(viewport);
+    int nWidth = viewport[2];
+    int nHeight = viewport[3];
+    if (nWidth % 4 != 0)
+    {
+        nWidth = nWidth - nWidth % 4 + 4;
+    }
+    D3DRender::ReadPixelsFromBuffer(0, 0, nWidth, nHeight, Aurora::TEXTURE_FORMAT_RGBA, NULL);
+    int nSize = nWidth * nHeight * 4;
+    unsigned char* pPixels = new unsigned char[nSize];
+    memset(pPixels, 0, nSize);
+    D3DRender::ReadPixelsFromBuffer(0, 0, nWidth, nHeight, Aurora::TEXTURE_FORMAT_RGBA, pPixels);
+    ImageWriteTGA(sBuffer, nWidth, nHeight, 4, pPixels);
+    delete[] pPixels;
+}
+
+char* snapshot(char* sArguments)
+{
+    char sName[64];
+    if (sscanf(sArguments, "%s", sName) == 1)
+        AurSnapshot(sName);
+    else
+        AurSnapshot(NULL);
+    return "Attempted to save file";
 }
 
 // PC 0x00599C60
@@ -2210,6 +2449,26 @@ char* savegamesnapshot(char* sArguments)
     }
     AurSaveGameSnapshot(sName, nSize, true);
     return "Attempted to save save game file";
+}
+
+char* settexturemem(char* sArguments)
+{
+    int nMemory;
+    AurTextureSetMem(nMemory);
+    return "Success";
+}
+
+char* texmessage(char* sArguments)
+{
+    char sName[64];
+    int nRead = 0;
+    sName[0] = 0;
+    sscanf(sArguments, "%s%n", sName, &nRead);
+    CAurTexture* pTexture = AurTextureFind(sName);
+    if (pTexture == NULL)
+        return "no texture by that name";
+    AurTextureMessage(pTexture, skipspace(sArguments + nRead));
+    return "OK";
 }
 
 void AurTextureSuspendUpdates()
@@ -2358,6 +2617,18 @@ char* listalltextures(char* sArguments)
     fwrite(sLines[0], 1, strlen(sLines[0]), pFile);
     fclose(pFile);
     return "Success.";
+}
+
+int AurMVRefreshSingleTexture(const char* sName)
+{
+    char sTexture[255];
+    sprintf(sTexture, sName);
+    CAurTextureBasic* pTexture = BinaryFindTexture(sTexture);
+    if (pTexture == NULL)
+        return 0;
+    pTexture->Reset();
+    pTexture->BuildAndStoreTexture();
+    return 1;
 }
 
 int AurTextureSizeofMipLevel(int nWidth, int nHeight, int nBlockSize)

@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <string.h>
 
 #include "aurshadowmanager.h"
@@ -5,8 +6,14 @@
 
 CAurObject* NewCAurObject(char* sName, char* sTexture, FILE* pModelFile,
                           FILE* pTextureFile, FILE* pAnimationFile);
+Gob* FindGob(char* sName);
 
 CAurShadowGraftManager* CAurShadowGraftManager::ShadowGraftManagerInstance = 0;
+
+CAurShadowGraftManager* NewCAurShadowGraftManager()
+{
+    return CAurShadowGraftManager::CreateCAurShadowGraftManager();
+}
 
 // PC 0x0062F8E0
 CShadowGraft::CShadowGraft(char* sName)
@@ -140,6 +147,45 @@ void CAurShadowGraftManager::DeleteReference(CShadowGraft* pGraft)
             }
         }
     }
+}
+
+char* setshadowscale(char* sArguments)
+{
+    float fScale = 1.0f;
+    char sName[64];
+    if (sscanf(sArguments, "%s%f", sName, &fScale) < 2)
+        return "Usage: setshadowscale <gobname> <scale>\n";
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+        return "Gob not found!!\n";
+    pGob->SetShadowScale(fScale);
+    return "SUCCESS!\n";
+}
+
+char* graftshadow(char* sArguments)
+{
+    char sName[64];
+    char sShadowName[64];
+    if (sscanf(sArguments, "%s%s", sName, sShadowName) < 2)
+        return "Usage: graftshadow <gobname> <shadowgobname>\n";
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+        return "Gob not found!!\n";
+    pGob->GraftShadowModel(sShadowName);
+    return "SUCCESS!\n";
+}
+
+char* editshadowtechnique(char* sArguments)
+{
+    int nTechnique;
+    char sName[64];
+    if (sscanf(sArguments, "%s%d", sName, &nTechnique) < 2)
+        return "Usage: editshadowtechnique <gobname> <technique>\n";
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+        return "Gob not found!!\n";
+    pGob->m_nShadowMode = nTechnique;
+    return "SUCCESS!\n";
 }
 
 // PC 0x0062F550
