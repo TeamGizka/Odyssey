@@ -175,52 +175,11 @@
 // Set while a script holds every creature in its style
 int bLockStyle;
 
-// PC 0x00436B50
-void CCombatAI::UpdateCreatureRankVariables()
+// PC 0x00439620
+CCombatAIQueue::CCombatAIQueue()
 {
-    if (m_pCreature != NULL)
-    {
-        C2DA* pRank = g_pRules->Get2DArrays()->Get2DA(TWODA_RANK);
-        int nRank = m_pCreature->GetRank();
-        pRank->GetINTEntry(nRank, RANK_COLUMN_BOSS, &m_bBoss);
-        pRank->GetINTEntry(nRank, RANK_COLUMN_FOCUSMODE, &m_bFocusMode);
-        pRank->GetINTEntry(nRank, RANK_COLUMN_EVASION, &m_nEvasion);
-        pRank->GetINTEntry(nRank, RANK_COLUMN_BOSSEFFECTS, &m_bBossEffects);
-        pRank->GetINTEntry(nRank, RANK_COLUMN_INTELLIGENCE, &m_nIntelligence);
-        pRank->GetINTEntry(nRank, RANK_COLUMN_SLAMCHANCE, &m_nSlamChance);
-        pRank->GetINTEntry(nRank, RANK_COLUMN_USEADVANCEDEVASION, &m_nAdvancedEvasionChance);
-        pRank->GetINTEntry(nRank, RANK_COLUMN_AAABLOCKCHANCE, &m_nAAABlockChance);
-    }
-}
-
-// PC 0x00436C30
-void CCombatAI::NormalizeProbabilities(int nCount, float* pfProbabilities)
-{
-    float fTotal = 0.0f;
-    int nIndex;
-    for (nIndex = 0; nIndex < nCount; nIndex++)
-    {
-        fTotal += pfProbabilities[nIndex];
-    }
-
-    if (fTotal < 0.999f || fTotal > 1.001f)
-    {
-        if (fTotal <= 0.0001f)
-        {
-            for (nIndex = 0; nIndex < nCount; nIndex++)
-            {
-                pfProbabilities[nIndex] = 1.0f / nCount;
-            }
-        }
-        else
-        {
-
-            for (nIndex = 0; nIndex < nCount; nIndex++)
-            {
-                pfProbabilities[nIndex] *= (1.0f / fTotal);
-            }
-        }
-    }
+    m_lElements.Allocate(COMBATAI_QUEUE_ALLOCATE);
+    m_bClearEvasion = FALSE;
 }
 
 // PC 0x004385B0
@@ -294,6 +253,16 @@ CCombatAI::CCombatAI()
     CleanAvoidStates();
 }
 
+// PC 0x0043C570
+CCombatAI::~CCombatAI()
+{
+    if (m_pCombatQueue != NULL)
+    {
+        delete m_pCombatQueue;
+        m_pCombatQueue = NULL;
+    }
+}
+
 // PC 0x00439670
 void CCombatAI::Init()
 {
@@ -326,14 +295,8 @@ void CCombatAI::Init()
     m_nCombatSpeed = -1;
     if (m_pCombatQueue != NULL)
     {
-        m_pCombatQueue->m_lElements.num = 0;
+        m_pCombatQueue->RemoveAll();
     }
-}
-
-// PC 0x00439080
-void CCombatAIQueue::RemoveAll()
-{
-    m_lElements.num = 0;
 }
 
 // PC 0x0043DD90
@@ -380,6 +343,54 @@ int CCombatAI::SetCreatureVariables(CObjectId oidCreature, CObjectId oidTarget, 
         }
     }
     return FALSE;
+}
+
+// PC 0x00436B50
+void CCombatAI::UpdateCreatureRankVariables()
+{
+    if (m_pCreature != NULL)
+    {
+        C2DA* pRank = g_pRules->Get2DArrays()->Get2DA(TWODA_RANK);
+        int nRank = m_pCreature->GetRank();
+        pRank->GetINTEntry(nRank, RANK_COLUMN_BOSS, &m_bBoss);
+        pRank->GetINTEntry(nRank, RANK_COLUMN_FOCUSMODE, &m_bFocusMode);
+        pRank->GetINTEntry(nRank, RANK_COLUMN_EVASION, &m_nEvasion);
+        pRank->GetINTEntry(nRank, RANK_COLUMN_BOSSEFFECTS, &m_bBossEffects);
+        pRank->GetINTEntry(nRank, RANK_COLUMN_INTELLIGENCE, &m_nIntelligence);
+        pRank->GetINTEntry(nRank, RANK_COLUMN_SLAMCHANCE, &m_nSlamChance);
+        pRank->GetINTEntry(nRank, RANK_COLUMN_USEADVANCEDEVASION, &m_nAdvancedEvasionChance);
+        pRank->GetINTEntry(nRank, RANK_COLUMN_AAABLOCKCHANCE, &m_nAAABlockChance);
+    }
+}
+
+// PC 0x00436C30
+void CCombatAI::NormalizeProbabilities(int nCount, float* pfProbabilities)
+{
+    float fTotal = 0.0f;
+    int nIndex;
+    for (nIndex = 0; nIndex < nCount; nIndex++)
+    {
+        fTotal += pfProbabilities[nIndex];
+    }
+
+    if (fTotal < 0.999f || fTotal > 1.001f)
+    {
+        if (fTotal <= 0.0001f)
+        {
+            for (nIndex = 0; nIndex < nCount; nIndex++)
+            {
+                pfProbabilities[nIndex] = 1.0f / nCount;
+            }
+        }
+        else
+        {
+
+            for (nIndex = 0; nIndex < nCount; nIndex++)
+            {
+                pfProbabilities[nIndex] *= (1.0f / fTotal);
+            }
+        }
+    }
 }
 
 // PC 0x004397A0
@@ -554,7 +565,7 @@ void CCombatAI::SetInitialProbabilities()
         m_nReserved120 = m_pCreature->GetRecoveryTime();
     }
     NormalizeProbabilities(6, m_afBaseProbabilities);
-    GetCombatQueue()->m_lElements.num = 0;
+    GetCombatQueue()->RemoveAll();
 
     int nDifficulty = g_pAppBase->GetGameOptions()->m_nCombatDifficulty;
     int nModifier = 0;
@@ -657,6 +668,271 @@ void CCombatAI::TakeCombatDecision()
             break;
         }
     }
+}
+
+// PC 0x0043DA20
+int CCombatAI::SelectState()
+{
+    float afCDF[COMBATAI_NUM_STATES];
+    GetStateProbabilities(m_afStateProbabilities);
+    CalculateCDF(m_afStateProbabilities, afCDF, COMBATAI_NUM_STATES);
+    return SelectIndexUsingCDF(afCDF, COMBATAI_NUM_STATES);
+}
+
+// PC 0x0043C680
+void CCombatAI::GetStateProbabilities(float* pfProbabilities)
+{
+    int nState;
+    for (nState = 0; nState < COMBATAI_NUM_STATES; nState++)
+    {
+        pfProbabilities[nState] = m_afBaseProbabilities[nState];
+    }
+    UpdateProbabilities(pfProbabilities);
+
+    if (m_pCreature->GetNumValidStyles() < 2 && pfProbabilities[4] > 0.0)
+    {
+        if (pfProbabilities[0] <= 0.0f)
+        {
+            pfProbabilities[3] += pfProbabilities[4];
+        }
+        else
+        {
+            pfProbabilities[0] += pfProbabilities[4];
+        }
+        pfProbabilities[4] = 0.0f;
+    }
+
+    if (!m_bBoss)
+    {
+        if (pfProbabilities[0] <= 0.0f)
+        {
+            pfProbabilities[3] += pfProbabilities[2];
+        }
+        else
+        {
+            pfProbabilities[0] += pfProbabilities[2];
+        }
+        pfProbabilities[2] = 0.0f;
+    }
+
+    if (!m_bInitial && !m_pCreature->GetIsSelectedHenchman() && !m_bBoss &&
+        (m_pTarget->AsCPlayerCreature() == NULL || m_pTarget->AsCPlayerCreature()->GetTargetLock() == TRUE))
+    {
+        pfProbabilities[3] += pfProbabilities[2] + pfProbabilities[4];
+        pfProbabilities[2] = 0.0f;
+        pfProbabilities[4] = 0.0f;
+        float fIdle = pfProbabilities[0] * 0.6f;
+        pfProbabilities[5] += fIdle;
+        pfProbabilities[0] -= fIdle;
+    }
+
+    int nAvoided = 0;
+    for (nState = 0; nState < COMBATAI_NUM_AVOID_STATES; nState++)
+    {
+        if (m_abAvoidCombatState[nState] == TRUE)
+        {
+            nAvoided++;
+        }
+    }
+    if (nAvoided > 0)
+    {
+        for (nState = 0; nState < COMBATAI_NUM_AVOID_STATES; nState++)
+        {
+            if (m_abAvoidCombatState[nState] == TRUE && pfProbabilities[nState] > 0.0f)
+            {
+                float fShare = pfProbabilities[nState] / (COMBATAI_NUM_AVOID_STATES - nAvoided);
+                pfProbabilities[nState] = 0.0f;
+                for (int nOther = 0; nOther < COMBATAI_NUM_AVOID_STATES; nOther++)
+                {
+                    if (m_abAvoidCombatState[nOther] == FALSE)
+                    {
+                        pfProbabilities[nOther] += fShare;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// PC 0x00439D90
+void CCombatAI::UpdateProbabilities(float* pfProbabilities)
+{
+    float afModifiers[COMBATAI_NUM_STATES] = { 0.0f };
+    CProbabilityModifiers* pModifiers = &g_pAppBase->GetCombat()->m_cProbabilityModifiers;
+    float fHealth = (float)(int)m_pCreature->m_fHealth / (float)(unsigned int)m_pCreature->GetHealthBase();
+    int nTargetStyle = m_pTarget->GetCurrentStyle();
+    for (int nState = 0; nState <= PROBABILITY_MODIFIER_STATES - 1; nState++)
+    {
+        int nRows = (pModifiers->m_lModifiers[nState].num + 1) / 7;
+        for (int nRow = 0; nRow < nRows; nRow++)
+        {
+            BOOL bApplies = FALSE;
+            switch (nState)
+            {
+                case 0:
+                    if (m_pCreature->GetStatus((unsigned short)nRow) == TRUE)
+                    {
+                        bApplies = TRUE;
+                    }
+                    break;
+                case 1:
+                    if (m_pTarget->GetStatus((unsigned short)nRow) == TRUE)
+                    {
+                        bApplies = TRUE;
+                    }
+                    break;
+                case 2:
+                    if (m_nAggressiveness == nRow)
+                    {
+                        bApplies = TRUE;
+                    }
+                    break;
+                case 3:
+                {
+                    float fUpper = (nRow + 1) * 20.0f;
+                    fUpper *= 0.01f;
+                    if (fUpper - 0.2f < fHealth && fHealth <= fUpper)
+                    {
+                        bApplies = TRUE;
+                    }
+                    break;
+                }
+                case 4:
+                    if (nRow == 0)
+                    {
+                        if (m_fTargetDistance <= 0.5f)
+                        {
+                            bApplies = TRUE;
+                        }
+                    }
+                    else if (nRow == 1)
+                    {
+                        if (m_fTargetDistance <= 1.0f && m_fTargetDistance > 0.5f)
+                        {
+                            bApplies = TRUE;
+                        }
+                    }
+                    else if (nRow == 2)
+                    {
+                        if (m_fTargetDistance <= 2.0f && m_fTargetDistance > 1.0f)
+                        {
+                            bApplies = TRUE;
+                        }
+                    }
+                    else if (nRow == 3)
+                    {
+                        if (m_fTargetDistance <= 3.0f && m_fTargetDistance > 2.0f)
+                        {
+                            bApplies = TRUE;
+                        }
+                    }
+                    break;
+                case 5:
+                    if (nTargetStyle == (unsigned short)nRow)
+                    {
+                        bApplies = TRUE;
+                    }
+                    break;
+            }
+            if (bApplies)
+            {
+                int nPriority = pModifiers->GetModifierPriority(nState, nRow);
+                for (int nTarget = 0; nTarget < COMBATAI_NUM_STATES; nTarget++)
+                {
+                    int nProbability = pModifiers->GetModifierProbability(nState, nTarget, nRow);
+                    if (nPriority)
+                    {
+                        afModifiers[nTarget] += (float)nProbability;
+                    }
+                    else
+                    {
+                        afModifiers[nTarget] = (float)nProbability;
+                    }
+                }
+                if (nPriority == 0)
+                {
+                    if (m_bStatusChanged)
+                    {
+                        m_bMovingToPosition = FALSE;
+                        m_nMoveDirection = 0;
+                        m_nRotateDirection = 0;
+                        m_nMoveTime = 0;
+                        m_pCombatQueue->RemoveAll();
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    NormalizeModifiers(COMBATAI_NUM_STATES, afModifiers);
+    float fTaken = 0.0f;
+    if (afModifiers[0] < 0.0f)
+    {
+        float fTake = pfProbabilities[0] * (afModifiers[0] * -0.01f);
+        fTake = min(pfProbabilities[0], fTake);
+        pfProbabilities[0] -= fTake;
+        fTaken += fTake;
+    }
+    if (afModifiers[1] < 0.0f)
+    {
+        float fTake = pfProbabilities[1] * (afModifiers[1] * -0.01f);
+        fTake = min(pfProbabilities[1], fTake);
+        pfProbabilities[1] -= fTake;
+        fTaken += fTake;
+    }
+    if (afModifiers[2] < 0.0f)
+    {
+        float fTake = pfProbabilities[2] * (afModifiers[2] * -0.01f);
+        fTake = min(pfProbabilities[2], fTake);
+        pfProbabilities[2] -= fTake;
+        fTaken += fTake;
+    }
+    if (afModifiers[3] < 0.0f)
+    {
+        float fTake = pfProbabilities[3] * (afModifiers[3] * -0.01f);
+        fTake = min(pfProbabilities[3], fTake);
+        pfProbabilities[3] -= fTake;
+        fTaken += fTake;
+    }
+    if (afModifiers[4] < 0.0f)
+    {
+        float fTake = pfProbabilities[4] * (afModifiers[4] * -0.01f);
+        fTake = min(pfProbabilities[4], fTake);
+        pfProbabilities[4] -= fTake;
+        fTaken += fTake;
+    }
+    if (afModifiers[5] < 0.0f)
+    {
+        float fTake = pfProbabilities[5] * (afModifiers[5] * -0.01f);
+        fTake = min(pfProbabilities[5], fTake);
+        pfProbabilities[5] -= fTake;
+        fTaken += fTake;
+    }
+    if (afModifiers[0] > 0.0f)
+    {
+        pfProbabilities[0] += fTaken * (afModifiers[0] * 0.01f);
+    }
+    if (afModifiers[1] > 0.0f)
+    {
+        pfProbabilities[1] += fTaken * (afModifiers[1] * 0.01f);
+    }
+    if (afModifiers[2] > 0.0f)
+    {
+        pfProbabilities[2] += fTaken * (afModifiers[2] * 0.01f);
+    }
+    if (afModifiers[3] > 0.0f)
+    {
+        pfProbabilities[3] += fTaken * (afModifiers[3] * 0.01f);
+    }
+    if (afModifiers[4] > 0.0f)
+    {
+        pfProbabilities[4] += fTaken * (afModifiers[4] * 0.01f);
+    }
+    if (afModifiers[5] > 0.0f)
+    {
+        pfProbabilities[5] += fTaken * (afModifiers[5] * 0.01f);
+    }
+    NormalizeProbabilities(COMBATAI_NUM_STATES, pfProbabilities);
 }
 
 // PC 0x00437110
@@ -796,7 +1072,7 @@ int CCombatAI::DoAttack(int nMove)
                 }
                 afCDF[nIndex] = 0.0f;
             }
-            BuildCDF(afProbabilities, afCDF, COMBATAI_NUM_DAMAGE_RANGES);
+            CalculateCDF(afProbabilities, afCDF, COMBATAI_NUM_DAMAGE_RANGES);
             int nMoves = 0;
             int nRangeTries = COMBATAI_NUM_DAMAGE_RANGES;
             do
@@ -1045,7 +1321,7 @@ void CCombatAI::QueueEvasion(int nDirection)
 }
 
 // PC 0x00437510
-void CCombatAI::BuildCDF(float* pfProbabilities, float* pfCDF, int nCount)
+void CCombatAI::CalculateCDF(float* pfProbabilities, float* pfCDF, int nCount)
 {
     pfCDF[0] = pfProbabilities[0];
     for (int nIndex = 1; nIndex < nCount; nIndex++)
@@ -1227,7 +1503,7 @@ int CCombatAI::DoSwitchStyle()
                         g_pAppBase->ActivateFocusMode(m_pCreature->m_oidSelf);
                     }
                 }
-                m_pCombatQueue->m_lElements.num = 0;
+                m_pCombatQueue->RemoveAll();
                 m_pCreature->StartStyleSwitch(nNewStyle, FALSE, TRUE);
             }
         }
@@ -1606,7 +1882,7 @@ BOOL CCombatAI::ReactToTargetCombo()
         {
             m_pCreature->SetStatus(STATUS_SCRIPTED_MOVE_HOLD, FALSE, (unsigned long)-1, 2.0f);
             StopBlocking();
-            m_pCombatQueue->m_lElements.num = 0;
+            m_pCombatQueue->RemoveAll();
             DoAttack(1);
             m_bFastBlockDisabled = TRUE;
             m_pCombatQueue->SendNextElementToCombatAnimationSystem(m_pCreature);
@@ -1623,7 +1899,7 @@ BOOL CCombatAI::ReactToTargetCombo()
                 m_pCreature->m_nCombatModeTimer = 0;
                 CleanMovementVariables();
                 m_pCreature->SetStatus(STATUS_SCRIPTED_MOVE_HOLD, FALSE, (unsigned long)-1, 2.0f);
-                m_pCombatQueue->m_lElements.num = 0;
+                m_pCombatQueue->RemoveAll();
                 DoBlock(FALSE);
                 m_bFastAttackDisabled = TRUE;
             }
@@ -1631,7 +1907,7 @@ BOOL CCombatAI::ReactToTargetCombo()
             {
                 m_pCreature->SetStatus(STATUS_SCRIPTED_MOVE_HOLD, FALSE, (unsigned long)-1, 2.0f);
                 StopBlocking();
-                m_pCombatQueue->m_lElements.num = 0;
+                m_pCombatQueue->RemoveAll();
                 DoAttack(1);
                 m_bFastBlockDisabled = TRUE;
             }
@@ -1647,7 +1923,7 @@ BOOL CCombatAI::ReactToTargetCombo()
             {
                 m_pCreature->m_nCombatModeTimer = 0;
                 CleanMovementVariables();
-                m_pCombatQueue->m_lElements.num = 0;
+                m_pCombatQueue->RemoveAll();
                 DoBlock(FALSE);
                 m_pCombatQueue->SendNextElementToCombatAnimationSystem(m_pCreature);
             }
@@ -1655,7 +1931,7 @@ BOOL CCombatAI::ReactToTargetCombo()
             {
                 m_pCreature->m_nCombatModeTimer = 0;
                 CleanMovementVariables();
-                m_pCombatQueue->m_lElements.num = 0;
+                m_pCombatQueue->RemoveAll();
                 if (ThrowCoin(0.5f))
                 {
                     DoEvasion(COMBATAI_EVADE_LEFT);
@@ -1740,7 +2016,7 @@ BOOL CCombatAI::CheckAdvancedEvasionRules()
             int nChance = m_nAdvancedEvasionChance;
             if (ThrowCoin(nChance * 0.01f))
             {
-                m_pCombatQueue->m_lElements.num = 0;
+                m_pCombatQueue->RemoveAll();
                 m_pCreature->SetStatus(STATUS_KNOCKED_BACK, FALSE, (unsigned int)-1, 2.0f);
                 m_pCreature->m_pCombatAnimation->Reset(FALSE, FALSE);
                 if (ThrowCoin(0.5f))
@@ -1775,18 +2051,18 @@ BOOL CCombatAI::CheckAdvancedEvasionRules()
                     {
                         if (!m_pCreature->GetStatus(STATUS_EVASION) && ThrowCoin(fChance))
                         {
-                            m_pCombatQueue->m_lElements.num = 0;
+                            m_pCombatQueue->RemoveAll();
                             DoEvasion(COMBATAI_EVADE_BACK);
                         }
                     }
                     else if (m_fTargetDistance < 7.0f)
                     {
-                        m_pCombatQueue->m_lElements.num = 0;
+                        m_pCombatQueue->RemoveAll();
                         MoveAway(3.0f);
                     }
                     else if (m_nCombatAIState != COMBATAI_STATE_IDLE)
                     {
-                        m_pCombatQueue->m_lElements.num = 0;
+                        m_pCombatQueue->RemoveAll();
                         DoIdle();
                     }
                     bResult = TRUE;
@@ -1796,8 +2072,6 @@ BOOL CCombatAI::CheckAdvancedEvasionRules()
     }
     return bResult;
 }
-
-// TODO 0x0043BA20 CCombatAI::ShouldMoveToPowerUp()
 
 // PC 0x0043BA20
 BOOL CCombatAI::ShouldMoveToPowerUp()
@@ -2021,7 +2295,7 @@ void CCombatAI::HandleReflexiveNonTargetCombat()
                     {
                         m_bRotating = TRUE;
                     }
-                    m_pCombatQueue->m_lElements.num = 0;
+                    m_pCombatQueue->RemoveAll();
                 }
                 else
                 {
@@ -2669,7 +2943,7 @@ void CCombatAI::OpponentChanged()
     CCreature* pCreature = m_pCreature;
     if (pCreature != NULL && !pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
     {
-        m_pCombatQueue->m_lElements.num = 0;
+        m_pCombatQueue->RemoveAll();
         if (GetIsMoving(TRUE) && !m_pCreature->m_bCombatAITargetted)
         {
             CleanMovementVariables();
@@ -2857,6 +3131,12 @@ void CCombatAIQueue::AddElement(int nMove, int nType, float fDistance, Vector vP
     cElement.m_fDistance = fDistance;
     cElement.m_vPosition = vPosition;
     m_lElements.Add(cElement);
+}
+
+// PC 0x00439080
+void CCombatAIQueue::RemoveAll()
+{
+    m_lElements.RemoveAll(FALSE);
 }
 
 // PC 0x00437FC0
@@ -3472,286 +3752,4 @@ unsigned long CCombatAI::GetNeutralStatusFlag(unsigned short nStatus)
 void CCombatAI::ClearNeutralStatus()
 {
     m_cNeutralStatusList.ClearAllStatuses(FALSE);
-}
-
-// PC 0x00439620
-CCombatAIQueue::CCombatAIQueue()
-{
-    m_lElements.Allocate(COMBATAI_QUEUE_ALLOCATE);
-    m_bClearEvasion = FALSE;
-}
-
-// PC 0x0043C570
-CCombatAI::~CCombatAI()
-{
-    if (m_pCombatQueue != NULL)
-    {
-        delete m_pCombatQueue;
-        m_pCombatQueue = NULL;
-    }
-}
-
-// PC 0x0043C680
-void CCombatAI::GetStateProbabilities(float* pfProbabilities)
-{
-    int nState;
-    for (nState = 0; nState < COMBATAI_NUM_STATES; nState++)
-    {
-        pfProbabilities[nState] = m_afBaseProbabilities[nState];
-    }
-    UpdateProbabilities(pfProbabilities);
-
-    if (m_pCreature->GetNumValidStyles() < 2 && pfProbabilities[4] > 0.0)
-    {
-        if (pfProbabilities[0] <= 0.0f)
-        {
-            pfProbabilities[3] += pfProbabilities[4];
-        }
-        else
-        {
-            pfProbabilities[0] += pfProbabilities[4];
-        }
-        pfProbabilities[4] = 0.0f;
-    }
-
-    if (!m_bBoss)
-    {
-        if (pfProbabilities[0] <= 0.0f)
-        {
-            pfProbabilities[3] += pfProbabilities[2];
-        }
-        else
-        {
-            pfProbabilities[0] += pfProbabilities[2];
-        }
-        pfProbabilities[2] = 0.0f;
-    }
-
-    if (!m_bInitial && !m_pCreature->GetIsSelectedHenchman() && !m_bBoss &&
-        (m_pTarget->AsCPlayerCreature() == NULL || m_pTarget->AsCPlayerCreature()->GetTargetLock() == TRUE))
-    {
-        pfProbabilities[3] += pfProbabilities[2] + pfProbabilities[4];
-        pfProbabilities[2] = 0.0f;
-        pfProbabilities[4] = 0.0f;
-        float fIdle = pfProbabilities[0] * 0.6f;
-        pfProbabilities[5] += fIdle;
-        pfProbabilities[0] -= fIdle;
-    }
-
-    int nAvoided = 0;
-    for (nState = 0; nState < COMBATAI_NUM_AVOID_STATES; nState++)
-    {
-        if (m_abAvoidCombatState[nState] == TRUE)
-        {
-            nAvoided++;
-        }
-    }
-    if (nAvoided > 0)
-    {
-        for (nState = 0; nState < COMBATAI_NUM_AVOID_STATES; nState++)
-        {
-            if (m_abAvoidCombatState[nState] == TRUE && pfProbabilities[nState] > 0.0f)
-            {
-                float fShare = pfProbabilities[nState] / (COMBATAI_NUM_AVOID_STATES - nAvoided);
-                pfProbabilities[nState] = 0.0f;
-                for (int nOther = 0; nOther < COMBATAI_NUM_AVOID_STATES; nOther++)
-                {
-                    if (m_abAvoidCombatState[nOther] == FALSE)
-                    {
-                        pfProbabilities[nOther] += fShare;
-                    }
-                }
-            }
-        }
-    }
-}
-
-// PC 0x00439D90
-void CCombatAI::UpdateProbabilities(float* pfProbabilities)
-{
-    float afModifiers[COMBATAI_NUM_STATES] = { 0.0f };
-    CProbabilityModifiers* pModifiers = &g_pAppBase->GetCombat()->m_cProbabilityModifiers;
-    float fHealth = (float)(int)m_pCreature->m_fHealth / (float)(unsigned int)m_pCreature->GetHealthBase();
-    int nTargetStyle = m_pTarget->GetCurrentStyle();
-    for (int nState = 0; nState <= PROBABILITY_MODIFIER_STATES - 1; nState++)
-    {
-        int nRows = (pModifiers->m_lModifiers[nState].num + 1) / 7;
-        for (int nRow = 0; nRow < nRows; nRow++)
-        {
-            BOOL bApplies = FALSE;
-            switch (nState)
-            {
-                case 0:
-                    if (m_pCreature->GetStatus((unsigned short)nRow) == TRUE)
-                    {
-                        bApplies = TRUE;
-                    }
-                    break;
-                case 1:
-                    if (m_pTarget->GetStatus((unsigned short)nRow) == TRUE)
-                    {
-                        bApplies = TRUE;
-                    }
-                    break;
-                case 2:
-                    if (m_nAggressiveness == nRow)
-                    {
-                        bApplies = TRUE;
-                    }
-                    break;
-                case 3:
-                {
-                    float fUpper = (nRow + 1) * 20.0f;
-                    fUpper *= 0.01f;
-                    if (fUpper - 0.2f < fHealth && fHealth <= fUpper)
-                    {
-                        bApplies = TRUE;
-                    }
-                    break;
-                }
-                case 4:
-                    if (nRow == 0)
-                    {
-                        if (m_fTargetDistance <= 0.5f)
-                        {
-                            bApplies = TRUE;
-                        }
-                    }
-                    else if (nRow == 1)
-                    {
-                        if (m_fTargetDistance <= 1.0f && m_fTargetDistance > 0.5f)
-                        {
-                            bApplies = TRUE;
-                        }
-                    }
-                    else if (nRow == 2)
-                    {
-                        if (m_fTargetDistance <= 2.0f && m_fTargetDistance > 1.0f)
-                        {
-                            bApplies = TRUE;
-                        }
-                    }
-                    else if (nRow == 3)
-                    {
-                        if (m_fTargetDistance <= 3.0f && m_fTargetDistance > 2.0f)
-                        {
-                            bApplies = TRUE;
-                        }
-                    }
-                    break;
-                case 5:
-                    if (nTargetStyle == (unsigned short)nRow)
-                    {
-                        bApplies = TRUE;
-                    }
-                    break;
-            }
-            if (bApplies)
-            {
-                int nPriority = pModifiers->GetModifierPriority(nState, nRow);
-                for (int nTarget = 0; nTarget < COMBATAI_NUM_STATES; nTarget++)
-                {
-                    int nProbability = pModifiers->GetModifierProbability(nState, nTarget, nRow);
-                    if (nPriority)
-                    {
-                        afModifiers[nTarget] += (float)nProbability;
-                    }
-                    else
-                    {
-                        afModifiers[nTarget] = (float)nProbability;
-                    }
-                }
-                if (nPriority == 0)
-                {
-                    if (m_bStatusChanged)
-                    {
-                        m_bMovingToPosition = FALSE;
-                        m_nMoveDirection = 0;
-                        m_nRotateDirection = 0;
-                        m_nMoveTime = 0;
-                        m_pCombatQueue->m_lElements.num = 0;
-                    }
-                    break;
-                }
-            }
-        }
-    }
-    NormalizeModifiers(COMBATAI_NUM_STATES, afModifiers);
-    float fTaken = 0.0f;
-    if (afModifiers[0] < 0.0f)
-    {
-        float fTake = pfProbabilities[0] * (afModifiers[0] * -0.01f);
-        fTake = min(pfProbabilities[0], fTake);
-        pfProbabilities[0] -= fTake;
-        fTaken += fTake;
-    }
-    if (afModifiers[1] < 0.0f)
-    {
-        float fTake = pfProbabilities[1] * (afModifiers[1] * -0.01f);
-        fTake = min(pfProbabilities[1], fTake);
-        pfProbabilities[1] -= fTake;
-        fTaken += fTake;
-    }
-    if (afModifiers[2] < 0.0f)
-    {
-        float fTake = pfProbabilities[2] * (afModifiers[2] * -0.01f);
-        fTake = min(pfProbabilities[2], fTake);
-        pfProbabilities[2] -= fTake;
-        fTaken += fTake;
-    }
-    if (afModifiers[3] < 0.0f)
-    {
-        float fTake = pfProbabilities[3] * (afModifiers[3] * -0.01f);
-        fTake = min(pfProbabilities[3], fTake);
-        pfProbabilities[3] -= fTake;
-        fTaken += fTake;
-    }
-    if (afModifiers[4] < 0.0f)
-    {
-        float fTake = pfProbabilities[4] * (afModifiers[4] * -0.01f);
-        fTake = min(pfProbabilities[4], fTake);
-        pfProbabilities[4] -= fTake;
-        fTaken += fTake;
-    }
-    if (afModifiers[5] < 0.0f)
-    {
-        float fTake = pfProbabilities[5] * (afModifiers[5] * -0.01f);
-        fTake = min(pfProbabilities[5], fTake);
-        pfProbabilities[5] -= fTake;
-        fTaken += fTake;
-    }
-    if (afModifiers[0] > 0.0f)
-    {
-        pfProbabilities[0] += fTaken * (afModifiers[0] * 0.01f);
-    }
-    if (afModifiers[1] > 0.0f)
-    {
-        pfProbabilities[1] += fTaken * (afModifiers[1] * 0.01f);
-    }
-    if (afModifiers[2] > 0.0f)
-    {
-        pfProbabilities[2] += fTaken * (afModifiers[2] * 0.01f);
-    }
-    if (afModifiers[3] > 0.0f)
-    {
-        pfProbabilities[3] += fTaken * (afModifiers[3] * 0.01f);
-    }
-    if (afModifiers[4] > 0.0f)
-    {
-        pfProbabilities[4] += fTaken * (afModifiers[4] * 0.01f);
-    }
-    if (afModifiers[5] > 0.0f)
-    {
-        pfProbabilities[5] += fTaken * (afModifiers[5] * 0.01f);
-    }
-    NormalizeProbabilities(COMBATAI_NUM_STATES, pfProbabilities);
-}
-
-// PC 0x0043DA20
-int CCombatAI::SelectState()
-{
-    float afCDF[COMBATAI_NUM_STATES];
-    GetStateProbabilities(m_afStateProbabilities);
-    BuildCDF(m_afStateProbabilities, afCDF, COMBATAI_NUM_STATES);
-    return SelectIndexUsingCDF(afCDF, COMBATAI_NUM_STATES);
 }

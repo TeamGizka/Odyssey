@@ -66,7 +66,7 @@ public:
     unsigned long GetNeutralStatusFlag(unsigned short nStatus);
     void ClearNeutralStatus();
     void SetNeutralStatus(unsigned short nStatus, BOOL bSet, unsigned int nFlag);
-    void BuildCDF(float* pfProbabilities, float* pfCDF, int nCount);
+    void CalculateCDF(float* pfProbabilities, float* pfCDF, int nCount);
     int SelectIndexUsingCDF(float* pfCDF, int nCount);
     BOOL DoFastAttack();
     BOOL ReactToTargetCombo();
@@ -121,7 +121,6 @@ public:
     int InsertPatternIdle(int nDuration);
     int DoHeal();
     int DoSwitchStyle();
-    void CalculateCDF(float*, float*, int);
     void CalculateCenter(Vector&, Vector&, Vector&);
     void CleanReflexMovementVariables();
     BOOL FindInitialPosition(Vector&, Vector&, Vector&);
