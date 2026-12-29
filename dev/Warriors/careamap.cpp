@@ -1321,7 +1321,7 @@ void CPanelAreaMiniMap::SetMapMode(eMapMode eMode)
     cFrom.m_nLeft = 0;
     cFrom.m_nTop = 0;
     m_lblCompass.m_cEventScheduler.AddEventMove(cFrom, cTo, fDelay, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    m_fAlpha = 1.0f;
+    SetAlpha(1.0f);
     m_bMoving = TRUE;
     g_pAppBase->GetGameOptions()->m_nMiniMapMode = m_eMode;
 }

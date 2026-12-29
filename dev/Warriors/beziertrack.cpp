@@ -17,15 +17,15 @@ void CBezierTrack::ComputeTrackDirection()
 // PC 0x00404D30
 CBezierTrack::CBezierTrack()
 {
-    m_fCurvePosition = 0.0f;
-    m_fCurveLength = 0.0f;
-    m_nNumCurves = 0;
-    m_nCurrentCurve = 0;
-    m_bStationary = TRUE;
-    m_nTargetType = 0;
-    m_fTargetDistance = 4.0f;
-    m_fTargetDistanceMin = 0.5f;
+    Clean();
 }
+//
+//
+//
+//
+//
+//
+//
 
 void CBezierTrack::Clean()
 {

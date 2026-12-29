@@ -87,21 +87,9 @@ BOOL CFocusInternal::Load(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x00456360
 BOOL CFocusInternal::Save(CResGFF* pRes, CResStruct* pStruct)
 {
-    float fStatMax = m_fStatMax;
-    if (fStatMax)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fStatMax, "STAT_MAX");
-    }
-    float fStatCur = m_fStatCur;
-    if (fStatCur)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fStatCur, "STAT_CUR");
-    }
-    float fPacketsMax = m_fPacketsMax;
-    if (fPacketsMax)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fPacketsMax, "PACKETS");
-    }
+    pRes->WriteFieldFLOAT(pStruct, m_fStatMax, "STAT_MAX", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_fStatCur, "STAT_CUR", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_fPacketsMax, "PACKETS", 0.0f);
     return TRUE;
 }
 
@@ -169,34 +157,12 @@ BOOL CFocus::Load(CResGFF* pRes, CResStruct* pStruct)
 BOOL CFocus::Save(CResGFF* pRes, CResStruct* pStruct)
 {
     CFocusInternal::Save(pRes, pStruct);
-    float fTimeFactor = m_fTimeFactor;
-    if (fTimeFactor)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fTimeFactor, "TIMEFACTOR");
-    }
-    float fDamage = m_fDamage;
-    if (fDamage)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fDamage, "DAMAGE");
-    }
-    float fSwing = m_fSwing;
-    if (fSwing)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fSwing, "SWING");
-    }
-    float fDazed = m_fDazed;
-    if (fDazed)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fDazed, "DAZED");
-    }
-    if (m_bInvulnerable)
-    {
-        pRes->WriteFieldINT(pStruct, m_bInvulnerable, "INVUL");
-    }
-    if (m_bVulnerable)
-    {
-        pRes->WriteFieldINT(pStruct, m_bVulnerable, "VUL");
-    }
+    pRes->WriteFieldFLOAT(pStruct, m_fTimeFactor, "TIMEFACTOR", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_fDamage, "DAMAGE", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_fSwing, "SWING", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_fDazed, "DAZED", 0.0f);
+    pRes->WriteFieldINT(pStruct, m_bInvulnerable, "INVUL", 0);
+    pRes->WriteFieldINT(pStruct, m_bVulnerable, "VUL", 0);
     return TRUE;
 }
 

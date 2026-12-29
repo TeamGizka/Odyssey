@@ -30,17 +30,17 @@ extern float CCREATURE_SUPERRUN_MULTIPLIER;
 
 float g_fCurSpeed;
 
+// PC 0x004061F0
+CAnimationController::CAnimationController()
+{
+    Init(NULL);
+}
+
 // PC 0x00405B20
 void CAnimationController::Init(CCreature* pCreature)
 {
     m_nCurrentAnimation = -1;
     m_pCreature = pCreature;
-}
-
-// PC 0x004061F0
-CAnimationController::CAnimationController()
-{
-    Init(NULL);
 }
 
 // PC 0x00405B30

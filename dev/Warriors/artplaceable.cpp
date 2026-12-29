@@ -1514,7 +1514,7 @@ void CArtPlaceable::AutoTransition(CAurObject* pObject, char* sEvent, void* pPla
 // PC 0x004A9D40
 void CArtPlaceable::Update()
 {
-    CGameObject::DefaultUpdate();
+    CGameObject::Update();
     if (m_bAutoUsePending)
     {
         if (m_fAutoUseTime > 1.0f)

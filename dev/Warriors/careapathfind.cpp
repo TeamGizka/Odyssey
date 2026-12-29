@@ -8,17 +8,17 @@
 #include <float.h>
 #include "exobase.h"
 #include "../Math3D/math3d.h"
+#include "artplaceable.h"
 #include "WalkMeshHitTest.h"
+#include "ctrigger.h"
+#include "CCreature.h"
 #include "croom.h"
 #include "croomsurfacemesh.h"
 #include "cappbase.h"
 #include "ccampaign.h"
-#include "CCreature.h"
 #include "cplayercreature.h"
 #include "cstatuslist.h"
-#include "ctrigger.h"
 #include "carea.h"
-#include "artplaceable.h"
 #include "pathfind.h"
 #include "../Aurora/aurora.h"
 
@@ -812,10 +812,12 @@ BOOL CArea::NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalk
                 if (fA != 0.0f ? fB * fB >= fC * fA : fC <= 0.0f)
                 {
                     pPlaceable->GetSurfaceMesh()->SetWorldPosition(pPlaceable->m_cPositional.m_vPosition);
-                    pPlaceable->GetSurfaceMesh()->SetOrientation(pPlaceable->GetAuroraOrientation());
+                    Quaternion qOrientation = pPlaceable->m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetOrientation();
+                    pPlaceable->GetSurfaceMesh()->SetOrientation(qOrientation);
                     if (pPlaceable->GetSurfaceMesh()->GetMeshBoundingBoxLocal(vLocalMin, vLocalMax))
                     {
-                        Matrix mRotation = pPlaceable->GetAuroraOrientation().getmatrix();
+                        Quaternion qRotation = pPlaceable->m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetOrientation();
+                        Matrix mRotation = qRotation.getmatrix();
                         GetRotatedAABB(mRotation, vLocalMin, vLocalMax, vMin, vMax);
                         vMin += pPlaceable->m_cPositional.m_vPosition;
                         vMax += pPlaceable->m_cPositional.m_vPosition;

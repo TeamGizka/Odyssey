@@ -55,6 +55,21 @@ CExoArrayList<LodEffectDatum> CEffectLodManager::cm_lstLodEffectData;
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0050F280
 void CEffectLodManager::Clean()
@@ -64,21 +79,6 @@ void CEffectLodManager::Clean()
         RemoveEffectImpl(cm_lstLodEffectData[0].m_pEffect);
     }
     cm_lstLodEffectData.SetSize(0);
-}
-
-// PC 0x0050F160
-void CEffectLodManager::RemoveEffectImpl(void* pEffect)
-{
-    int nSize = cm_lstLodEffectData.num;
-    for (int nIndex = 0; nIndex < nSize; nIndex++)
-    {
-        if (cm_lstLodEffectData[nIndex].m_pEffect == pEffect)
-        {
-            cm_nVisualEffectCount -= cm_lstLodEffectData[nIndex].m_nWeight;
-            cm_lstLodEffectData.DelIndex(nIndex);
-            return;
-        }
-    }
 }
 
 // PC 0x0050F3E0
@@ -96,27 +96,16 @@ void CEffectLodManager::PruneLodEffectList()
         void* pEffect = cDatum.m_pEffect;
         if (cDatum.m_nType == LOD_EFFECT_TYPE_VISUAL)
         {
-            RemoveEffectImpl(pEffect);
+            RemoveLodEffect((CVisualEffect*)pEffect);
             ((CVisualEffect*)pEffect)->SetDeletedByLod();
         }
         else
         {
-            RemoveEffectImpl(pEffect);
+            RemoveLodEffect((CCrustEffect*)pEffect);
             ((CCrustEffect*)pEffect)->SetDeletedByLod();
         }
     }
     cm_bFreezeAdditions = FALSE;
-}
-
-// PC 0x0050F3D0
-void CEffectLodManager::RemoveLodEffect(CVisualEffect* pEffect)
-{
-    RemoveEffectImpl(pEffect);
-}
-
-void CEffectLodManager::RemoveLodEffect(CCrustEffect* pEffect)
-{
-    RemoveEffectImpl(pEffect);
 }
 
 // PC 0x0050F2D0
@@ -138,6 +127,32 @@ void CEffectLodManager::AddLodEffect(CCrustEffect* pEffect)
         LodEffectDatum cDatum = { LOD_EFFECT_TYPE_CRUST, pEffect, 1 };
         cm_lstLodEffectData.Add(cDatum);
         cm_nVisualEffectCount += cm_lstLodEffectData[cm_lstLodEffectData.num - 1].m_nWeight;
+    }
+}
+
+// PC 0x0050F3D0
+void CEffectLodManager::RemoveLodEffect(CVisualEffect* pEffect)
+{
+    RemoveEffectImpl(pEffect);
+}
+
+void CEffectLodManager::RemoveLodEffect(CCrustEffect* pEffect)
+{
+    RemoveEffectImpl(pEffect);
+}
+
+// PC 0x0050F160
+void CEffectLodManager::RemoveEffectImpl(void* pEffect)
+{
+    int nSize = cm_lstLodEffectData.num;
+    for (int nIndex = 0; nIndex < nSize; nIndex++)
+    {
+        if (cm_lstLodEffectData[nIndex].m_pEffect == pEffect)
+        {
+            cm_nVisualEffectCount -= cm_lstLodEffectData[nIndex].m_nWeight;
+            cm_lstLodEffectData.DelIndex(nIndex);
+            return;
+        }
     }
 }
 
