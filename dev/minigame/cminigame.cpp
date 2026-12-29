@@ -16,6 +16,7 @@
 #include "../Warriors/cbehaviourcamera.h"
 #include "../Warriors/ccampaign.h"
 #include "../Warriors/cdtree.h"
+#include "exo2da.h"
 #include "exomovieplayer.h"
 #include "../Warriors/cgameoptions.h"
 #include "../Warriors/cgui.h"
@@ -25,7 +26,6 @@
 #include "../Warriors/croom.h"
 #include "../Warriors/croomsurfacemesh.h"
 #include "../Warriors/mgspecials.h"
-//
 //
 //
 //
@@ -747,10 +747,10 @@ void CMiniGame::Stop()
 //
 //
 //
-//
-//
-//
-//
+
+void CMiniGame::Resume()
+{
+}
 
 // PC 0x006835D0
 BOOL CMiniGame::LoadLayoutInfo(CResRef& cLayout, CLYT* pLayout)
@@ -1259,18 +1259,18 @@ void CMiniGame::FadeOut(float fDeltaTime)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+void CMiniGame::GetClipDist(float* pfNear, float* pfFar)
+{
+    if (pfNear != NULL)
+    {
+        *pfNear = m_fNearClip;
+    }
+    if (pfFar != NULL)
+    {
+        *pfFar = m_fFarClip;
+    }
+}
 
 // PC 0x006819D0
 void CMiniGame::SetClipDist(float fNear, float fFar)
@@ -1314,6 +1314,15 @@ void CMiniGame::SetCameraPosition(Vector vPosition)
     m_pCamera->SetPosition(vPosition);
 }
 
+void CMiniGame::LoadResources()
+{
+    CExoString sImage("HD0:\\Data\\");
+    sImage = sImage + CExoString(m_cResRef.GetResRefStr());
+    g_pExoResMan->AddResourceImageFile(sImage, FALSE, FALSE, TRUE);
+    sImage = sImage + "-a";
+    g_pExoResMan->AddResourceImageFile(sImage, FALSE, FALSE, TRUE);
+}
+
 // PC 0x00681B70
 void CMiniGame::UnloadResources()
 {
@@ -1350,15 +1359,6 @@ void CMiniGame::UnloadResources()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1955,6 +1955,29 @@ void CMiniGame::SetFreezeDuration(float fDuration)
     m_fFreezeFactor = 1.0f;
 }
 
+int CMiniGame::GetMissionGroup(int nMission)
+{
+    int nMissionGroup;
+    C2DA* p2DA = new C2DA("mggroups", FALSE);
+
+    if (p2DA->Load2DArray())
+    {
+        if (!p2DA->GetINTEntry(nMission, 0, &nMissionGroup))
+        {
+            EXOWARNING(FALSE, "CMiniGame::GetMissionGroup(): Couldn't read INT entry");
+            nMissionGroup = -1;
+        }
+    }
+    else
+    {
+        EXOWARNING(FALSE, "CMiniGame::GetMissionGroup(): Couldn't load mggroups.2da");
+        nMissionGroup = -1;
+    }
+
+    delete p2DA;
+    return nMissionGroup;
+}
+
 // PC 0x006823F0
 void CMiniGame::StopGracefully()
 {
@@ -1968,6 +1991,18 @@ void CMiniGame::StopGracefully()
     {
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
     }
+}
+
+void CMiniGame::ConfirmExit(void* pControl, int nParam)
+{
+    g_pAppBase->GetCampaign()->m_pMiniGame->StopGracefully();
+}
+
+void CMiniGame::CancelExit(void* pControl, int nParam)
+{
+    g_pAppBase->m_bPauseRequested = FALSE;
+    g_pAppBase->m_bUnpauseRequested = FALSE;
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
 }
 
 // PC 0x00682430
