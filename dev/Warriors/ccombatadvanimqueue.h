@@ -105,6 +105,7 @@ public:
 class CCombatAdvAnimQueue
 {
 public:
+    CCombatAdvAnimQueue() {}
     void RemoveElement(int nIndex);
     int NumberOfAnimsPlaying();
     int NumberOfInputBasedMovesOnQueue();
