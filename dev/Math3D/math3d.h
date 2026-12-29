@@ -135,12 +135,7 @@ public:
     {
         return (float)(2.0 * atan2(sqrt(m_fX * m_fX + m_fY * m_fY + m_fZ * m_fZ), m_fW));
     }
-    Matrix getmatrix() const
-    {
-        return Matrix(1.0f - 2.0f * (m_fY * m_fY + m_fZ * m_fZ), 2.0f * (m_fX * m_fY + m_fW * m_fZ), 2.0f * (m_fX * m_fZ - m_fW * m_fY),
-                      2.0f * (m_fX * m_fY - m_fW * m_fZ), 1.0f - 2.0f * (m_fX * m_fX + m_fZ * m_fZ), 2.0f * (m_fY * m_fZ + m_fW * m_fX),
-                      2.0f * (m_fX * m_fZ + m_fW * m_fY), 2.0f * (m_fY * m_fZ - m_fW * m_fX), 1.0f - 2.0f * (m_fX * m_fX + m_fY * m_fY));
-    }
+    Matrix getmatrix() const;
 
     Quaternion(float fW, float fX, float fY, float fZ)
         : m_fW(fW),
@@ -387,18 +382,18 @@ inline Vector operator*(const Vector& vector, float fScale)
     return Vector(fScale * vector.m_fX, fScale * vector.m_fY,
                   fScale * vector.m_fZ);
 }
-// PC 0x0040EB80
-inline int operator!=(const Vector& vFirst, const Vector& vSecond)
-{
-    return !equal(vFirst, vSecond);
-}
-
 // PC 0x0040EB50
 inline Vector operator*(float fScale, const Vector& vector)
 {
     return Vector(fScale * vector.m_fX, fScale * vector.m_fY,
                   fScale * vector.m_fZ);
 }
+// PC 0x0040EB80
+inline int operator!=(const Vector& vFirst, const Vector& vSecond)
+{
+    return !equal(vFirst, vSecond);
+}
+
 // PC 0x00402D40
 inline float operator*(const Vector& left, const Vector& right)
 {
@@ -413,6 +408,12 @@ __forceinline Vector& Vector::operator+=(const Vector& other)
     return *this;
 }
 
+inline Matrix Quaternion::getmatrix() const
+{
+    return Matrix(1.0f - 2.0f * (m_fY * m_fY + m_fZ * m_fZ), 2.0f * (m_fX * m_fY + m_fW * m_fZ), 2.0f * (m_fX * m_fZ - m_fW * m_fY),
+                  2.0f * (m_fX * m_fY - m_fW * m_fZ), 1.0f - 2.0f * (m_fX * m_fX + m_fZ * m_fZ), 2.0f * (m_fY * m_fZ + m_fW * m_fX),
+                  2.0f * (m_fX * m_fZ + m_fW * m_fY), 2.0f * (m_fY * m_fZ - m_fW * m_fX), 1.0f - 2.0f * (m_fX * m_fX + m_fY * m_fY));
+}
 __forceinline Quaternion operator*(const Quaternion& left, const Quaternion& right)
 {
     return Quaternion(left.m_fW * right.m_fW - left.m_fX * right.m_fX -

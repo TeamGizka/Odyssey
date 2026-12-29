@@ -10,8 +10,8 @@
 #include "exoresman.h"
 #include "exo2da.h"
 #include "../Math3D/math3d.h"
-#include "canimationcontainer.h"
 #include "CCreature.h"
+#include "canimationcontainer.h"
 
 // Columns of animations.2da
 #define ANIMATIONS_COL_NAME             1

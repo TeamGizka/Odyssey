@@ -347,7 +347,8 @@ void CCombatAdvAnimQueue::AddTransitionAnimationsToEndOfQueue(unsigned long nSty
             !m_aQueue[(m_nHead + i) % COMBAT_ANIM_QUEUE_SIZE].m_bTransition &&
             !m_aQueue[(m_nHead + i) % COMBAT_ANIM_QUEUE_SIZE].m_bRemoved)
         {
-            CCombatAnimationElement cElement = m_aQueue[(m_nHead + i) % COMBAT_ANIM_QUEUE_SIZE];
+            CCombatAnimationElement cElement;
+            cElement = m_aQueue[(m_nHead + i) % COMBAT_ANIM_QUEUE_SIZE];
             cElement.m_bHold = TRUE;
             cElement.m_nType = 0;
             cElement.m_bInputBased = FALSE;

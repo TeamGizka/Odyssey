@@ -1167,6 +1167,7 @@ public:
     void ApplyPauseType();
     BOOL IsMoving();
     CTriggerList* GetTriggerList() { return m_pTriggerList; }
+    BOOL IsBadlyInjured() { return (float)GetHealth() / GetHealthBase() < 0.3f; }  // PC 0x00404FB0
     int GetHealth() { return (int)m_fHealth; }  // PC 0x00404E40
     int GetChi() { return (int)m_fChi; }  // PC 0x00423D40
     int GetDrunk() { return (int)m_fDrunk; }
@@ -1261,7 +1262,6 @@ public:
     void StopCharging();
     void AcquireGem(int, int, int);
     float GetMaxMovementSpeed(BOOL bRunning);
-    BOOL IsBadlyInjured() { return (float)GetHealth() / GetHealthBase() < 0.3f; }  // PC 0x00404FB0
     int DoEvasion(float, float, int);
     void AddStyleFrom2DA(int, C2DA*);
     BOOL IsPointInActiveCombatAreas(Vector vPoint);
