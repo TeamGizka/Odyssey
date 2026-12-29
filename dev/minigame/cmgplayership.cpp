@@ -504,6 +504,14 @@ bool CMGPlayerShip::TakeDamage(int nDamage)
     return bDestroyed;
 }
 
+void CMGPlayerShip::HideReticle()
+{
+    if (m_pReticle != NULL)
+    {
+        m_pReticle->AttachToScene(NULL, 3);
+    }
+}
+
 // PC 0x00688FB0
 void CMGPlayerShip::PlayDamageAnimation()
 {
@@ -664,6 +672,22 @@ void CMGPlayerShip::AddScorePoints(int nPoints)
     {
         m_nChi += nPoints;
     }
+}
+
+void CMGPlayerShip::SwitchElement(int nDirection)
+{
+    int nElement = m_eElement + nDirection;
+
+    if (nElement == MG_ELEMENT_SPIRIT + 1)
+    {
+        nElement = MG_ELEMENT_BODY;
+    }
+    else if (nElement == MG_ELEMENT_NONE)
+    {
+        nElement = MG_ELEMENT_SPIRIT;
+    }
+
+    m_eElement = (CMGElement)nElement;
 }
 
 // PC 0x00689400
