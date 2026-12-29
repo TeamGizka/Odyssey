@@ -530,3 +530,8 @@ int CAurBehaviorCameraFollow::Control(float fTimeStep)
     }
     return 1;
 }
+
+Vector CAurBehaviorCameraFollow::GetTargetWorldPosition()
+{
+    return ((Gob*)(CAurObject*)m_pTarget)->m_vPosition;
+}
