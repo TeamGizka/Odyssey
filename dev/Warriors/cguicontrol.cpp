@@ -1626,6 +1626,16 @@ void CGuiScrollBar::SetExtent(const CGuiExtent& cExtent)
     }
     m_cThumb.SetExtent(cThumb);
 }
+
+BOOL CGuiScrollBar::GetTopArrowOn()
+{
+    return m_nMaxValue > 0 && m_nTopValue > 0;
+}
+
+BOOL CGuiScrollBar::GetBottomArrowOn()
+{
+    return m_nMaxValue > 0 && m_nTopValue < m_nMaxValue;
+}
 // PC 0x0051FC80
 void CGuiScrollBar::Draw(float fElapsed)
 {
@@ -2126,16 +2136,6 @@ void CGuiListBox::Initialize(const CGuiExtent& cExtent, CGuiListBox* pProto)
     m_cScrollBar.Initialize(pScrollBar->m_cExtent, pScrollBar);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -4406,6 +4406,36 @@ void CGuiListBox::AddControls(CGuiControl** pControls, int nCount,
     OrganizeControls();
 }
 
+void CGuiListBox::SetupAddedControl(CGuiControl* pControl, int nID)
+{
+    pControl->m_pParent = this;
+    pControl->m_nID = nID;
+    if (m_bClickSelectItems)
+    {
+        pControl->SetMouseClicks(TRUE);
+        pControl->SetSelectable(TRUE);
+    }
+    else
+    {
+        pControl->SetHilightOnOver(TRUE);
+    }
+}
+
+void CGuiListBox::ReplaceControl(int nIndex, CGuiControl* pControl, BOOL bOrganize)
+{
+    if (nIndex >= 0 && nIndex < m_lItems.num)
+    {
+        ClearItem(nIndex);
+        SetupAddedControl(pControl, nIndex);
+        m_lItems[nIndex] = pControl;
+        m_lItemExtents[nIndex] = pControl->m_cExtent;
+        if (bOrganize)
+        {
+            OrganizeControls();
+        }
+    }
+}
+
 // PC 0x00523F40
 void CGuiListBox::SetActive(int bActive)
 {
@@ -4484,36 +4514,6 @@ CGuiListBox::COrganizationInfo CGuiListBox::GetOrganizationInfo()
     return cInfo;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
