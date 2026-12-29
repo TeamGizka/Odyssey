@@ -131,6 +131,25 @@ CExoString::CExoString(int nValue)
     }
 }
 
+CExoString::CExoString(float fValue, int nDecimals)
+{
+    char szBuffer[33];
+
+    m_nExoStringIndex = GetNewExoStringIndex();
+
+    m_nBufferLength = sprintf(szBuffer, "%f", fValue) + 1;
+    if (EXOSTRING_MAX_USED_CHARS - m_nNumUsedChars >= (int)m_nBufferLength)
+    {
+        m_sString = new char[m_nBufferLength];
+        memcpy(m_sString, szBuffer, m_nBufferLength);
+    }
+    else
+    {
+        m_nBufferLength = 0;
+        m_sString = NULL;
+    }
+}
+
 // PC 0x005A1A50
 CExoString::~CExoString()
 {
