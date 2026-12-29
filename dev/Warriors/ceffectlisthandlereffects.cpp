@@ -2300,11 +2300,11 @@ int CEffectListHandler::OnRemoveEffectAreaEffect(CGameObject* pObject, CGameEffe
 #define EFFECT_ICON_MOVEMENT_SPEED_INCREASE     7
 #define EFFECT_ICON_MOVEMENT_SPEED_DECREASE     8
 
-//
-//
-//
-//
-//
+// The effect icons of the player (CPlayerCreature::m_aEffectIcons)
+#define EFFECT_ICONS                            30
+#define EFFECT_ICON_FLAGS                       0
+#define EFFECT_ICON_COUNT                       1
+
 //
 //
 //
@@ -2732,6 +2732,42 @@ int CEffectListHandler::OnRemoveAbilityDecrease(CGameObject* pObject, CGameEffec
                 pPlayer->SetChiBase(pPlayer->GetChiBase() + nAmount);
                 break;
             }
+        }
+    }
+    return DELETE_EFFECT;
+}
+
+int CEffectListHandler::OnApplyEffectIcon(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
+{
+    if (pObject == NULL || !pObject->AsCPlayerCreature())
+    {
+        return DELETE_EFFECT;
+    }
+    if (pEffect->GetDurationType() != CGameEffect::DURATION_TYPE_EQUIPPED && !pEffect->m_bShowIcon)
+    {
+        return DELETE_EFFECT;
+    }
+    CPlayerCreature* pPlayer = pObject->AsCPlayerCreature();
+    int nFlags = pEffect->GetInteger(1);
+    unsigned int nIcon = pEffect->GetInteger(0);
+    if (nIcon < EFFECT_ICONS)
+    {
+        pPlayer->m_aEffectIcons[nIcon][EFFECT_ICON_COUNT]++;
+        pPlayer->m_aEffectIcons[nIcon][EFFECT_ICON_FLAGS] |= nFlags;
+    }
+    return (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_INSTANTANEOUS) ? DELETE_EFFECT : STORE_EFFECT;
+}
+
+int CEffectListHandler::OnRemoveEffectIcon(CGameObject* pObject, CGameEffect* pEffect)
+{
+    if (pObject != NULL && pObject->AsCPlayerCreature() &&
+        (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_EQUIPPED || pEffect->m_bShowIcon))
+    {
+        CPlayerCreature* pPlayer = pObject->AsCPlayerCreature();
+        unsigned int nIcon = pEffect->GetInteger(0);
+        if (nIcon < EFFECT_ICONS)
+        {
+            pPlayer->m_aEffectIcons[nIcon][EFFECT_ICON_COUNT]--;
         }
     }
     return DELETE_EFFECT;
@@ -3451,42 +3487,6 @@ int CEffectListHandler::OnRemoveEffectResurrection(CGameObject* pObject, CGameEf
     return DELETE_EFFECT;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

@@ -502,7 +502,7 @@ public:
     unsigned char GetLevel() const { return m_nLevel; }
     unsigned char m_nClass;             // +2119
     unsigned char m_nDriveState;        // +2120
-    unsigned char m_pReserved2121[243]; // +2121, not named yet
+    int m_aEffectIcons[30][2];          // +2124, the flags and the count of each effect icon
     int m_nBody;                        // +2364
     int m_nMind;                        // +2368
     int m_nSpirit;                      // +2372
