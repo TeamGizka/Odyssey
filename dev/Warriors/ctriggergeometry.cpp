@@ -95,6 +95,21 @@ BOOL CTriggerGeometry::Save(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 
+void CTriggerGeometry::ReverseOrder()
+{
+    Vector* pVertices = new Vector[m_nVertices];
+    int i;
+    for (i = 0; i < m_nVertices; i++)
+    {
+        pVertices[m_nVertices - i - 1] = m_pVertices[i];
+    }
+    for (i = 0; i < m_nVertices; i++)
+    {
+        m_pVertices[i] = pVertices[i];
+    }
+    delete[] pVertices;
+}
+
 // PC 0x004FE440
 BOOL CTriggerGeometry::InTrigger(const Vector& vPosition)
 {
