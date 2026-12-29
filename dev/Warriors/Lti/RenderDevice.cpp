@@ -386,6 +386,42 @@ DisplayMode* RenderDevice::GetDisplayMode(int nMode)
     return pMode;
 }
 
+void RenderDevice::DumpHardwareInfo()
+{
+    RenderSystem::Log("Adapter: %s\r\n", m_cIdentifier.Description);
+    RenderSystem::Log("Found %u display modes:\r\n", m_nModes);
+    for (DisplayMode* pMode = m_pModes; pMode; pMode = pMode->m_pNext)
+    {
+        RenderSystem::Log("  %u x %u x %u x %uHz ( %s )\r\n", pMode->GetWidth(), pMode->GetHeight(), pMode->GetBitsPerPixel(), pMode->GetRefreshRate(), RenderSystem::FormatName(pMode->m_eFormat));
+        RenderSystem::Log("    [ %u Texture Formats ]\r\n", pMode->m_nTextureFormats);
+        for (PixelFormat* pTexture = pMode->GetWorstTexFormat(); pTexture; pTexture = pMode->GetNextTexFormat(pTexture, false))
+        {
+            RenderSystem::Log("      %s\r\n", RenderSystem::FormatName(pTexture->m_eFormat));
+        }
+        RenderSystem::Log("    [ %u Depth Texture Formats ]\r\n", pMode->GetDepthTextureCount());
+        for (PixelFormat* pDepthTexture = pMode->GetWorstDepthFormat(); pDepthTexture; pDepthTexture = pMode->GetNextDepthTexture(pDepthTexture, false))
+        {
+            RenderSystem::Log("      %s\r\n", RenderSystem::FormatName(pDepthTexture->m_eFormat));
+        }
+        RenderSystem::Log("    [ %u Renderable Texture Formats ]\r\n", pMode->GetTexRenderCount());
+        for (PixelFormat* pTexRender = pMode->GetWorstTexRender(); pTexRender; pTexRender = pMode->GetNextTexRender(pTexRender, false))
+        {
+            RenderSystem::Log("      %s\r\n", RenderSystem::FormatName(pTexRender->m_eFormat));
+        }
+        RenderSystem::Log("    [ %u Depth Formats ]\r\n", pMode->m_nDepthFormats);
+        for (PixelFormat* pDepth = pMode->GetWorstDepthFormat(); pDepth; pDepth = pMode->GetNextDepthFormat(pDepth, false))
+        {
+            RenderSystem::Log("      %s\r\n", RenderSystem::FormatName(pDepth->m_eFormat));
+        }
+    }
+}
+
+float RenderDevice::GetMaxDepthValue()
+{
+    BYTE nBits = DisplayMode::depth_bpp(m_cPresent.AutoDepthStencilFormat);
+    return (float)(unsigned long)((1i64 << nBits) - 1);
+}
+
 // PC 0x005962D0
 UINT RenderDevice::countRefreshRates(UINT nWidth, UINT nHeight, UINT nBitsPerPixel)
 {
