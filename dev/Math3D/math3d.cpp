@@ -86,7 +86,17 @@ Vector RandomOrth(const Vector& vector)
     {
         vDirection = vector * (1.0f / fMagnitude);
     }
-    Vector vFirst = Orth(vDirection);
+    float fX = xaxis * vDirection;
+    float fY = yaxis * vDirection;
+    Vector vFirst;
+    if (fX * fX <= fY * fY)
+    {
+        vFirst = normalize(cross(vDirection, xaxis));
+    }
+    else
+    {
+        vFirst = normalize(cross(vector, yaxis));
+    }
     Vector vSecond = cross(vDirection, vFirst);
     float fAngle = (float)rand() * (1.0f / 32768.0f) * 2.0f * PI;
     float fCosine = (float)cos(fAngle);
