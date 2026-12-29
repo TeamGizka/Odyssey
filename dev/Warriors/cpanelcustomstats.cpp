@@ -460,21 +460,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0054AEE0
 CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
@@ -650,6 +635,15 @@ void CPanelCustomStats::PlaceSelectButtons()
     m_btnSpirit.SetExtent(cExtent);
 }
 
+void CPanelCustomStats::GrabModelView()
+{
+    if (!m_pManager->AsWarriorsManager()->GetModelView())
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+    }
+    m_pManager->AsWarriorsManager()->GetModelView()->AddParentPanel(this);
+}
+
 // PC 0x0054A210
 void CPanelCustomStats::OnPageUp(CGuiControl* pControl, long nParam)
 {
@@ -727,6 +721,12 @@ void CPanelCustomStats::SetCustomData(CCustomizeData* pCustomData)
     m_nAvailablePoints = ABILITY_TOTAL - nBody - nMind - nSpirit;
     AddAvailablePoints(0);
     RefreshStatText();
+}
+
+BOOL CPanelCustomStats::ProgressBarsAreModified()
+{
+    return m_pbBody.m_nCurValue != ABILITY_MIN || m_pbMind.m_nCurValue != ABILITY_MIN ||
+           m_pbSpirit.m_nCurValue != ABILITY_MIN;
 }
 
 // PC 0x0054A570
