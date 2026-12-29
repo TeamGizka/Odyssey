@@ -2539,7 +2539,7 @@ void PostProcessModel(Model* pModel)
                     char sBuffer[512];
                     sprintf(sBuffer, "Could not find transitionsnap node %s.",
                             !pFirst ? pParsed->m_sFirstNode : pParsed->m_sSecondNode);
-                    // INFERRED: the message is formatted and never read, so a print that compiles out stood here.
+                    // INFERRED: nothing reads the message, so a print that compiles out stood here. DEBT: which print, no build has it.
                     AurPrintf("%s", sBuffer);
                 }
             }
@@ -2584,8 +2584,8 @@ void PostProcessModel(Model* pModel)
                 qFirstOrientation = Quaternion();
                 for (pNode = snap.m_pFirstNode; pNode != 0; pNode = pNode->m_pParentNode)
                 {
-                    // INFERRED: vRotated. DEBT: no build names it, and the two walks add their terms in different order only
-                    // because the PC release asks for it.
+                    // INFERRED: vRotated and the order of the terms in the two walks. DEBT: found by search; the Mac body accepts
+                    // them and does not single them out.
                     Vector vRotated = pNode->m_qOrientation * vFirstPosition;
                     vFirstPosition = vRotated + pNode->m_vPosition;
                     qFirstOrientation = pNode->m_qOrientation * qFirstOrientation;
