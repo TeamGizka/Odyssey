@@ -75,7 +75,7 @@ static void LtiDebug_DumpStack()
 }
 
 // PC 0x00595730
-static void LtiDebug_HandleException(EXCEPTION_RECORD* pRecord)
+static void LtiDebug_DumpException(EXCEPTION_RECORD* pRecord)
 {
     RenderSystem::Log("\n\n");
     RenderSystem::Log(LTI_DEBUG_RULE);
@@ -153,9 +153,9 @@ bool LtiDebug_EnableAllocLogging(bool bEnable)
 }
 
 // PC 0x005958C0
-int LtiDebug_ExceptionFilter(_EXCEPTION_POINTERS* pPointers)
+int LtiDebug_HandleException(_EXCEPTION_POINTERS* pPointers)
 {
-    LtiDebug_HandleException(pPointers->ExceptionRecord);
+    LtiDebug_DumpException(pPointers->ExceptionRecord);
     s_cContext = *pPointers->ContextRecord;
     RenderSystem::Log("Stack Dump:\n");
     LtiDebug_DumpStack();
@@ -164,6 +164,19 @@ int LtiDebug_ExceptionFilter(_EXCEPTION_POINTERS* pPointers)
 
 void LtiDebug_Shutdown()
 {
+}
+
+void LtiDebug_LogStackTrace(const char* sMessage, const char* sFile, int nLine)
+{
+    char* szError;
+    RenderSystem::Log("%s(%i): %s\n", sFile, nLine, sMessage);
+    if (FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, GetLastError(),
+                      MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPSTR)&szError, 0, NULL) != 0)
+    {
+        RenderSystem::Log("%s\n", szError);
+        LocalFree(szError);
+    }
+    LtiDebug_DumpStack();
 }
 
 // A check of the debug build: nothing is left of it here

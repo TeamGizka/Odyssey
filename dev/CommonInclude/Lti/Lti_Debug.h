@@ -31,6 +31,7 @@ bool LtiDebug_SetMemAllocDeltas(LtiDebugMemDelta* pDeltas);
 void LtiDebug_CheckMemory();
 void LtiDebug_Init();
 void LtiDebug_Shutdown();
-int LtiDebug_ExceptionFilter(_EXCEPTION_POINTERS* pPointers);
+void LtiDebug_LogStackTrace(const char* sMessage, const char* sFile, int nLine);
+int LtiDebug_HandleException(_EXCEPTION_POINTERS* pPointers);
 
 #endif

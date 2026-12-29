@@ -764,7 +764,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             {
                 PlayGame();
             }
-            __except (LtiDebug_ExceptionFilter(GetExceptionInformation()))
+            __except (LtiDebug_HandleException(GetExceptionInformation()))
             {
             }
             LtiDebug_Shutdown();
