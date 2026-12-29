@@ -488,55 +488,6 @@ int g_bAreaOverride = FALSE;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0045EC30
 void CObjectStorageLists::Init(unsigned int nArea, unsigned int nObjectType, unsigned int nStaticListSize, unsigned int nDynamicListSize)
@@ -980,6 +931,55 @@ int CObjectStorageLists::GetAllInRange(const Vector& vPosition, float fRange, CO
     return nCount;
 }
 
+// The objects within the range whose direction from the position lies in the arc
+int CObjectStorageLists::GetAllInArc(const Vector& vPosition, const Vector& vDirection, float fRange, float fCosArc, CObjectId** ppList)
+{
+    int nCount = 0;
+    float fRangeSquared = fRange * fRange;
+
+    if (!ppList)
+    {
+        return 0;
+    }
+
+    *ppList = m_pObjectIdList;
+
+    Vector vNormal = vDirection;
+    vNormal.Normalize();
+    Vector vArc;    // never filled in: the arc is always measured against the null vector
+
+    for (unsigned int nObject = 0; nObject < m_nStaticList + m_nDynamicList; nObject++)
+    {
+        CGameObject* pObject = m_pObjects[nObject];
+        if (pObject->GetId().m_nId & CObjectId::MASK_DELETED)
+        {
+            continue;
+        }
+
+        if (!pObject->GetPositional())
+        {
+            return 0;
+        }
+
+        Vector vObject = pObject->GetPosition();
+        float fDistance = (vPosition.m_fX - vObject.m_fX) * (vPosition.m_fX - vObject.m_fX) +
+                          (vPosition.m_fY - vObject.m_fY) * (vPosition.m_fY - vObject.m_fY) +
+                          (vPosition.m_fZ - vObject.m_fZ) * (vPosition.m_fZ - vObject.m_fZ);
+
+        if (fDistance < fRangeSquared)
+        {
+            Vector vOffset = vObject - vPosition;
+            vOffset.Normalize();
+            if (vOffset * vArc >= fCosArc)
+            {
+                m_pObjectIdList[nCount++] = pObject->GetId();
+            }
+        }
+    }
+
+    return nCount;
+}
+
 // PC 0x00460DF0
 CGameObject* CObjectStorageLists::GetNextAvailGameObject()
 {
@@ -1108,6 +1108,27 @@ CGameObject* CObjectStorageLists::GetNext(unsigned int& nIterator)
     return pObject;
 }
 
+CGameObject* CObjectStorageLists::GetLast(unsigned int& nIterator)
+{
+    nIterator = m_nStaticList + m_nDynamicList - 1;
+    return GetPrev(nIterator);
+}
+
+CGameObject* CObjectStorageLists::GetPrev(unsigned int& nIterator)
+{
+    CGameObject* pObject = NULL;
+    while ((int)nIterator >= 0 && m_pObjects[nIterator])
+    {
+        if (!(m_pObjects[nIterator]->GetId().m_nId & CObjectId::MASK_DELETED))
+        {
+            pObject = m_pObjects[nIterator--];
+            break;
+        }
+        nIterator--;
+    }
+    return pObject;
+}
+
 // PC 0x0045FB40
 CGameObject* CObjectStorageLists::GetElementAt(unsigned int nIndex)
 {
@@ -1148,27 +1169,6 @@ void CObjectStorage::Clean()
     m_lPlayerCreatures.Clean();
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1756,6 +1756,17 @@ CCreature* CObjectStorage::GetCreature(const CObjectId& oid)
     return pCreature;
 }
 
+CProjectile* CObjectStorage::GetProjectile(const CObjectId& oid)
+{
+    CProjectile* pProjectile = NULL;
+    CGameObject* pObject = NULL;
+    if (GetGameObject(oid, &pObject) == RC_SUCCESS && pObject != NULL && pObject->AsCProjectile() != NULL)
+    {
+        pProjectile = pObject->AsCProjectile();
+    }
+    return pProjectile;
+}
+
 // PC 0x00461200
 CGameObject* CObjectStorage::GetFirst(unsigned int nArea, unsigned int nObjectType, unsigned int& nIterator)
 {
@@ -1814,6 +1825,66 @@ CGameObject* CObjectStorage::GetNext(unsigned int nArea, unsigned int nObjectTyp
         return m_lStores.GetNext(nIterator);
     case OBJECT_TYPE_CAMERAWAYPOINT:
         return m_lCameraWaypoints.GetNext(nIterator);
+    }
+    return NULL;
+}
+
+CGameObject* CObjectStorage::GetLast(unsigned int nArea, unsigned int nObjectType, unsigned int& nIterator)
+{
+    switch (nObjectType)
+    {
+    case OBJECT_TYPE_CREATURE:
+        return m_lCreatures.GetLast(nIterator);
+    case OBJECT_TYPE_TRIGGER:
+        return m_lTriggers.GetLast(nIterator);
+    case OBJECT_TYPE_PLACEABLE:
+        return m_lPlaceables.GetLast(nIterator);
+    case OBJECT_TYPE_WAYPOINT:
+        return m_lWaypoints.GetLast(nIterator);
+    case OBJECT_TYPE_SOUND:
+        return m_lSoundObjects.GetLast(nIterator);
+    case OBJECT_TYPE_CROWD:
+        return m_lCrowdObjects.GetLast(nIterator);
+    case OBJECT_TYPE_PLAYERCREATURE:
+        return m_lPlayerCreatures.GetLast(nIterator);
+    case OBJECT_TYPE_AREA:
+        return m_lAreas.GetLast(nIterator);
+    case OBJECT_TYPE_PROJECTILE:
+        return m_lProjectiles.GetLast(nIterator);
+    case OBJECT_TYPE_STORE:
+        return m_lStores.GetLast(nIterator);
+    case OBJECT_TYPE_CAMERAWAYPOINT:
+        return m_lCameraWaypoints.GetLast(nIterator);
+    }
+    return NULL;
+}
+
+CGameObject* CObjectStorage::GetPrev(unsigned int nArea, unsigned int nObjectType, unsigned int& nIterator)
+{
+    switch (nObjectType)
+    {
+    case OBJECT_TYPE_CREATURE:
+        return m_lCreatures.GetPrev(nIterator);
+    case OBJECT_TYPE_TRIGGER:
+        return m_lTriggers.GetPrev(nIterator);
+    case OBJECT_TYPE_PLACEABLE:
+        return m_lPlaceables.GetPrev(nIterator);
+    case OBJECT_TYPE_WAYPOINT:
+        return m_lWaypoints.GetPrev(nIterator);
+    case OBJECT_TYPE_SOUND:
+        return m_lSoundObjects.GetPrev(nIterator);
+    case OBJECT_TYPE_CROWD:
+        return m_lCrowdObjects.GetPrev(nIterator);
+    case OBJECT_TYPE_PLAYERCREATURE:
+        return m_lPlayerCreatures.GetPrev(nIterator);
+    case OBJECT_TYPE_AREA:
+        return m_lAreas.GetPrev(nIterator);
+    case OBJECT_TYPE_PROJECTILE:
+        return m_lProjectiles.GetPrev(nIterator);
+    case OBJECT_TYPE_STORE:
+        return m_lStores.GetPrev(nIterator);
+    case OBJECT_TYPE_CAMERAWAYPOINT:
+        return m_lCameraWaypoints.GetPrev(nIterator);
     }
     return NULL;
 }
@@ -2019,77 +2090,6 @@ CObjectId CObjectStorage::GetNearest(unsigned int nArea, const Vector& vPosition
     return CObjectId::INVALID_OID;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -2720,6 +2720,39 @@ int CObjectStorage::GetAllInRange(unsigned int nArea, const Vector& vPosition, u
         return m_lCameraWaypoints.GetAllInRange(vPosition, fRange, ppList, bUpdateable, bFlat);    case OBJECT_TYPE_PLAYERCREATURE:
         return m_lPlayerCreatures.GetAllInRange(vPosition, fRange, ppList, bUpdateable, bFlat);
 
+    }
+    return 0;
+}
+
+int CObjectStorage::GetAllInArc(unsigned long nArea, const Vector& vPosition, const Vector& vDirection, unsigned long nObjectType, float fRange, float fArc, int bRadians, CObjectId** ppList)
+{
+    fArc *= 0.5f;
+    if (!bRadians)
+    {
+        fArc = fArc * 0.5f * DEG_TO_RAD;
+    }
+    float fCosArc = (float)cos(fArc);
+
+    switch (nObjectType)
+    {
+    case OBJECT_TYPE_CREATURE:
+        return m_lCreatures.GetAllInArc(vPosition, vDirection, fRange, fCosArc, ppList);
+    case OBJECT_TYPE_TRIGGER:
+        return m_lTriggers.GetAllInArc(vPosition, vDirection, fRange, fCosArc, ppList);
+    case OBJECT_TYPE_PLACEABLE:
+        return m_lPlaceables.GetAllInArc(vPosition, vDirection, fRange, fCosArc, ppList);
+    case OBJECT_TYPE_WAYPOINT:
+        return m_lWaypoints.GetAllInArc(vPosition, vDirection, fRange, fCosArc, ppList);
+    case OBJECT_TYPE_SOUND:
+        return m_lSoundObjects.GetAllInArc(vPosition, vDirection, fRange, fCosArc, ppList);
+    case OBJECT_TYPE_CROWD:
+        return m_lCrowdObjects.GetAllInArc(vPosition, vDirection, fRange, fCosArc, ppList);
+    case OBJECT_TYPE_PROJECTILE:
+        return m_lProjectiles.GetAllInArc(vPosition, vDirection, fRange, fCosArc, ppList);
+    case OBJECT_TYPE_STORE:
+        return m_lStores.GetAllInArc(vPosition, vDirection, fRange, fCosArc, ppList);
+    case OBJECT_TYPE_CAMERAWAYPOINT:
+        return m_lCameraWaypoints.GetAllInArc(vPosition, vDirection, fRange, fCosArc, ppList);
     }
     return 0;
 }
