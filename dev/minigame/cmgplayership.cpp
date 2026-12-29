@@ -348,7 +348,7 @@ void CMGPlayerShip::Update(float fDeltaTime)
         break;
     }
 
-    UpdateHealth();
+    UpdateArmor();
     m_fAirTimer += fDeltaTime;
     m_fGroundTimer += fDeltaTime;
 }
@@ -500,7 +500,7 @@ bool CMGPlayerShip::TakeDamage(int nDamage)
         bDestroyed = false;
     }
 
-    UpdateHealth();
+    UpdateArmor();
 
     return bDestroyed;
 }
@@ -527,6 +527,13 @@ void CMGPlayerShip::PlayDamageAnimation()
         m_pModel->PlayAnimation(sAnimation, 1.0f, 0, 0.0f, -1.0f, NULL);
         m_nDamageLevel = nLevel;
     }
+}
+
+void CMGPlayerShip::UpdateArmor()
+{
+    m_fHealth = (float)m_nMaxDamage - (float)m_nDamage;
+    m_fMaxHealth = (float)m_nMaxDamage;
+    UpdateStats();
 }
 
 // PC 0x006890A0
@@ -636,7 +643,7 @@ void CMGPlayerShip::PowerUp(unsigned int nType)
     }
 
     g_pExoSound->Play3DOneShotCue("mg_pickup1", m_pModel->GetPosition(), SOUND_CUE_DEFAULT_FLAGS);
-    UpdateHealth();
+    UpdateArmor();
 }
 
 // PC 0x006893A0

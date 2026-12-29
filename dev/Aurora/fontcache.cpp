@@ -196,6 +196,14 @@ CFontCache::~CFontCache()
     ClearCache();
 }
 
+void CFontCache::ClearCache()
+{
+    m_nUsedCells = 0;
+    m_lstCache.Clear();
+    m_mapChars.clear();
+    m_iOutstandingResourceRequests = 0;
+}
+
 void CFontCache::AddRef()
 {
     m_nRefCount++;

@@ -116,14 +116,19 @@ PartTrigger* AurPartTriggerSetHighlightParams(PartTrigger* pTrigger,
                                               float fAlpha, bool bColor,
                                               float fBlend, bool bAdditive)
 {
-    pTrigger->m_fHighlightColorRed = vColor.m_fX;
-    pTrigger->m_fHighlightColorGreen = vColor.m_fY;
-    pTrigger->m_fHighlightColorBlue = vColor.m_fZ;
-    pTrigger->m_fHighlightAlpha = fAlpha;
+    pTrigger->SetHighlightColor(vColor, fAlpha);
     pTrigger->m_bHighlightColor = bColor;
     pTrigger->m_fHighlightBlend = fBlend;
     pTrigger->m_bAdditiveBlend = bAdditive;
     return pTrigger;
+}
+
+void PartTrigger::SetHighlightColor(const Vector& vColor, float fAlpha)
+{
+    m_fHighlightColorRed = vColor.m_fX;
+    m_fHighlightColorGreen = vColor.m_fY;
+    m_fHighlightColorBlue = vColor.m_fZ;
+    m_fHighlightAlpha = fAlpha;
 }
 
 // PC 0x006174C0

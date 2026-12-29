@@ -63,12 +63,6 @@ public:
     void Scroll(float fDistance);
     void SpiralDown(float fDeltaTime);
     void UpdateStats();
-    void UpdateHealth()
-    {
-        m_fHealth = (float)m_nMaxDamage - (float)m_nDamage;
-        m_fMaxHealth = (float)m_nMaxDamage;
-        UpdateStats();
-    }
     void ShowReticle();
     void AddScorePoints(int nPoints);
     void SwitchSpecial(int nDirection);

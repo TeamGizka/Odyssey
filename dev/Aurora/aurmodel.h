@@ -182,6 +182,7 @@ public:
 class IODispatcher
 {
 public:
+    IODispatcher();
     ~IODispatcher();
     static IODispatcher* GetRef();
     static void Clean();

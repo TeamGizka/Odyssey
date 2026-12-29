@@ -131,13 +131,7 @@ public:
         return &m_cMaterial;
     }
 
-    void ClearTextures()
-    {
-        if (m_cMaterial.m_pTexture0)
-            AurAddTextureToDelayFree(m_cMaterial.m_pTexture0);
-        m_cMaterial.ClearTextures();
-    }
-
+    void ClearTextures();
     void SetupDrawingTransforms(int* pnCorners, float fX, float fY, float fWidth, float fHeight,
                                 int nMapping, float fRotation, bool bRotateCentered);
     void SetupDrawingVertices(RenderVertexVT* pVertices, int& nVertices, int* pnCorners,
@@ -170,12 +164,7 @@ public:
 class CAurGUIBitfieldInternal : public CAurGUIImageInternal, public CAurGUIBitfield
 {
 public:
-    CAurGUIBitfieldInternal()
-    {
-        m_pTexture = NULL;
-        m_nArrayWidth = 0;
-        m_nArrayHeight = 0;
-    }
+    CAurGUIBitfieldInternal();
     // PC 0x005DC6C0
     virtual ~CAurGUIBitfieldInternal()
     {

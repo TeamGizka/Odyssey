@@ -285,7 +285,7 @@ int CBaseMaterial::BindTexture0()
         m_pTexture0 = pTexture;
     }
     m_pTexture0->Bind();
-    return AurTextureGetTID(m_pTexture0);
+    return GetTextureTID();
 }
 
 // PC 0x005F4900

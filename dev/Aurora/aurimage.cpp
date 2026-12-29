@@ -79,6 +79,31 @@ void ImageFlipRB(unsigned char* pImage, int nWidth, int nHeight, int nBPP)
         }
     }
 }
+
+int AurTextureSizeofDXTXImage(int nWidth, int nHeight, int nBlockSize, int nMipMaps, bool bAlign);
+
+unsigned char* ImageDup(unsigned char* pImage, int nWidth, int nHeight, int nBPP, int bCompressed)
+{
+    int nSize;
+
+    if (bCompressed)
+    {
+        nSize = ImageGetS3TCSize(nWidth, nHeight, nBPP);
+    }
+    else
+    {
+        nSize = nWidth * nHeight * nBPP;
+    }
+
+    unsigned char* pCopy = (unsigned char*)operator new(nSize);
+    memcpy(pCopy, pImage, nSize);
+    return pCopy;
+}
+
+int ImageGetS3TCSize(int nWidth, int nHeight, int nBPP)
+{
+    return AurTextureSizeofDXTXImage(nWidth, nHeight, nBPP == 4 ? 16 : 8, 0, false);
+}
 // PC 0x00619550
 void ImageGammaCorrect(int nWidth, int nHeight, int nBPP, unsigned char* pImage,
                        float fGamma)
@@ -125,8 +150,7 @@ void ImageWriteTGA(char* sFileName, int nWidth, int nHeight, int nBPP,
     FILE* pFile = fopen(sFileName, "wb");
     fwrite(&header, 0x12, 1, pFile);
     nSize = nBPP * nHeight * nWidth;
-    pBuffer = (unsigned char*)operator new(nSize);
-    memcpy(pBuffer, pImage, nSize);
+    pBuffer = ImageDup(pImage, nWidth, nHeight, nBPP, 0);
     ImageFlipY(pBuffer, nWidth, nHeight, nBPP);
     ImageFlipRB(pBuffer, nWidth, nHeight, nBPP);
     fwrite(pBuffer, 1, nSize, pFile);

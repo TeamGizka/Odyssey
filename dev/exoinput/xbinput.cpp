@@ -11,6 +11,8 @@
 #include "../Warriors/cappbase.h"
 #include "../Warriors/cgameoptions.h"
 
+BOOL CALLBACK cbCtrlAxisSetup(LPCDIDEVICEOBJECTINSTANCE pObject, LPVOID pContext);
+
 extern HWND g_hWnd;
 extern int WindowActive;
 extern float FPS;
@@ -393,23 +395,6 @@ static int s_bFirstInput = 1;
 //
 //
 //
-//
-//
-
-// PC 0x00665BF0
-BOOL CALLBACK cbCtrlAxisSetup(LPCDIDEVICEOBJECTINSTANCE pObject, LPVOID pContext)
-{
-    IDirectInputDevice8* pDevice = (IDirectInputDevice8*)pContext;
-    DIPROPRANGE cRange;
-    cRange.diph.dwSize = sizeof(DIPROPRANGE);
-    cRange.diph.dwHeaderSize = sizeof(DIPROPHEADER);
-    cRange.diph.dwHow = DIPH_BYID;
-    cRange.diph.dwObj = pObject->dwType;
-    cRange.lMin = -32767;
-    cRange.lMax = 32767;
-    pDevice->SetProperty(DIPROP_RANGE, &cRange.diph);
-    return DIENUM_CONTINUE;
-}
 
 // PC 0x00666850
 BOOL CALLBACK cbCtrlEnum(LPCDIDEVICEINSTANCE pInstance, LPVOID pContext)
@@ -528,6 +513,21 @@ CXbInput::~CXbInput()
         m_pDirectInput->Release();
         m_pDirectInput = NULL;
     }
+}
+
+// PC 0x00665BF0
+BOOL CALLBACK cbCtrlAxisSetup(LPCDIDEVICEOBJECTINSTANCE pObject, LPVOID pContext)
+{
+    IDirectInputDevice8* pDevice = (IDirectInputDevice8*)pContext;
+    DIPROPRANGE cRange;
+    cRange.diph.dwSize = sizeof(DIPROPRANGE);
+    cRange.diph.dwHeaderSize = sizeof(DIPROPHEADER);
+    cRange.diph.dwHow = DIPH_BYID;
+    cRange.diph.dwObj = pObject->dwType;
+    cRange.lMin = -32767;
+    cRange.lMax = 32767;
+    pDevice->SetProperty(DIPROP_RANGE, &cRange.diph);
+    return DIENUM_CONTINUE;
 }
 
 // PC 0x00665C70

@@ -299,14 +299,7 @@ public:
                                       IDirect3DDevice9* pDevice, unsigned int nCellWidth, unsigned int nCellHeight);
     void Release();
 
-    void ClearCache()
-    {
-        m_nUsedCells = 0;
-        m_lstCache.Clear();
-        m_mapChars.clear();
-        m_iOutstandingResourceRequests = 0;
-    }
-
+    void ClearCache();
     CharInfo* GetChar(const CharPair& cPair);
     CharInfo* PutInCache(const CharPair& cPair);
     int PreloadChars(wchar_t* sChars, const CMetaFont* pMetaFont);

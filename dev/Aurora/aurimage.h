@@ -51,6 +51,8 @@ struct TGAOutHeader
 
 void ImageFlipY(unsigned char* pImage, int nWidth, int nHeight, int nBPP);
 void ImageFlipRB(unsigned char* pImage, int nWidth, int nHeight, int nBPP);
+unsigned char* ImageDup(unsigned char* pImage, int nWidth, int nHeight, int nBPP, int bCompressed);
+int ImageGetS3TCSize(int nWidth, int nHeight, int nBPP);
 void ImageGammaCorrect(int nWidth, int nHeight, int nBPP, unsigned char* pImage, float fGamma);
 int ImageReadTGAHeader(FILE* pFile, int* pnWidth, int* pnHeight, int* pnBPP);
 unsigned char* ImageReadTGAImage(FILE* pFile, int nWidth, int nHeight, int nBPP);

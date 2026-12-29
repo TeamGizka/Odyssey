@@ -786,6 +786,16 @@ void CAurGUIStringInternal::Draw(float fAlpha)
     D3DRender::cm_lpd3dDevice->SetViewport(&oldViewport);
 }
 
+// PC 0x005DAE70
+CAurGUIImageInternal::CAurGUIImageInternal()
+{
+    m_nImageTID = -1;
+    m_nNumY = -1;
+    m_nNumX = -1;
+    m_nImageWidth = -1;
+    m_nImageHeight = -1;
+}
+
 // PC 0x005DD6C0
 CAurGUIImageInternal::CAurGUIImageInternal(char* sTexture)
 {
@@ -802,28 +812,6 @@ CAurGUIImageInternal::~CAurGUIImageInternal()
         cm_pMaterial = 0;
     }
     ClearTextures();
-}
-
-// PC 0x005DCAD0
-void CAurGUIImageInternal::SetTexture(char* sTexture)
-{
-    ClearTextures();
-    m_cMaterial.InitializeTextures(sTexture, NULL, NULL, NULL);
-    m_nImageTID = -1;
-    m_nNumY = -1;
-    m_nNumX = -1;
-    m_nImageWidth = -1;
-    m_nImageHeight = -1;
-}
-
-// PC 0x005DAE70
-CAurGUIImageInternal::CAurGUIImageInternal()
-{
-    m_nImageTID = -1;
-    m_nNumY = -1;
-    m_nNumX = -1;
-    m_nImageWidth = -1;
-    m_nImageHeight = -1;
 }
 
 // PC 0x005DAED0
@@ -1046,6 +1034,13 @@ void CAurGUIImageInternal::SetupDrawingVertices(RenderVertexVT* pVertices, int& 
         pVertex->position[1] = fTop;
         pVertex->position[2] = 0.0f;
     }
+}
+
+CAurGUIBitfieldInternal::CAurGUIBitfieldInternal()
+{
+    m_pTexture = NULL;
+    m_nArrayWidth = 0;
+    m_nArrayHeight = 0;
 }
 
 // PC 0x005DB380
@@ -1349,6 +1344,18 @@ void CAurGUIImageInternal::DrawBuffered(const AurGUIDrawData& cData)
     D3DRender::PopCurrentMatrix();
 }
 
+// PC 0x005DCAD0
+void CAurGUIImageInternal::SetTexture(char* sTexture)
+{
+    ClearTextures();
+    m_cMaterial.InitializeTextures(sTexture, NULL, NULL, NULL);
+    m_nImageTID = -1;
+    m_nNumY = -1;
+    m_nNumX = -1;
+    m_nImageWidth = -1;
+    m_nImageHeight = -1;
+}
+
 // PC 0x005DBBD0
 void CAurGUIImage::FlushBuffer(float fAlpha)
 {
@@ -1426,6 +1433,13 @@ int CAurGUIImageInternal::GetNumY()
         return m_nNumY;
     }
     return m_cMaterial.m_pTexture0->GetNumY();
+}
+
+void CAurGUIImageInternal::ClearTextures()
+{
+    if (m_cMaterial.m_pTexture0)
+        AurAddTextureToDelayFree(m_cMaterial.m_pTexture0);
+    m_cMaterial.ClearTextures();
 }
 
 // PC 0x005DBD50
