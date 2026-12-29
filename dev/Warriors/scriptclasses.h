@@ -1,5 +1,5 @@
-#ifndef _CSCRIPTLOCATION_H_
-#define _CSCRIPTLOCATION_H_
+#ifndef _SCRIPTCLASSES_H_
+#define _SCRIPTCLASSES_H_
 
 #include "exobase.h"
 #include "../Math3D/math3d.h"

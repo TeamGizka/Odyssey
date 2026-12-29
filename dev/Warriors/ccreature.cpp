@@ -85,7 +85,7 @@
 #include "cgameoptions.h"
 #include "cstyledescriptor.h"
 #include "ccrusteffect.h"
-#include "scriptevent.h"
+#include "cscriptevent.h"
 #include "ccombat.h"
 #include "ccombataiqueue.h"
 #include "ccutscenemoves.h"

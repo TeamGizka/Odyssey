@@ -23,7 +23,7 @@
 #include "cguimanager.h"
 #include "cpanelmain.h"
 #include "ccombatadvanimqueue.h"
-#include "ccameracombat.h"
+#include "cbehaviorcombatcamera.h"
 #include "ccollisionmesh.h"
 #include "ccreatureappearance.h"
 #include "../Aurora/aurora.h"

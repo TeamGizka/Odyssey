@@ -11,7 +11,7 @@
 #include "cgameobject.h"
 #include "cgameobject_ai.h"
 #include "cgameeffect.h"
-#include "scriptevent.h"
+#include "cscriptevent.h"
 #include "cforcedaction.h"
 #include "ceffectlisthandler.h"
 #include "cappbase.h"

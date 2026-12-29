@@ -6,7 +6,7 @@
 
 #include "exobase.h"
 #include "resgff.h"
-#include "scriptevent.h"
+#include "cscriptevent.h"
 #include "../script/script.h"
 
 // PC 0x00478F90

@@ -14,7 +14,7 @@
 #include "carea.h"
 #include "aimaster.h"
 #include "../script/script.h"
-#include "scriptevent.h"
+#include "cscriptevent.h"
 #include "crules.h"
 #include "cguimanager.h"
 #include "cguiareatransition.h"

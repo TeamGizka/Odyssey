@@ -23,7 +23,7 @@
 #include "carea.h"
 #include "exotlktable.h"
 #include "worldtimer.h"
-#include "exomovieplayer.h"
+#include "cexomovieplayer.h"
 #include "../exosound/exosound.h"
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurcamera.h"

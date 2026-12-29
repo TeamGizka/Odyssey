@@ -30,7 +30,7 @@
 #include "../Aurora/aurbehavior.h"
 #include "../Aurora/aurcamera.h"
 #include "cbehaviourcamera.h"
-#include "ccameracombat.h"
+#include "cbehaviorcombatcamera.h"
 #include "cgameeffect.h"
 #include "Lti/RenderSystem.h"
 #include "../CommonInclude/exoresman.h"
