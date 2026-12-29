@@ -5,15 +5,15 @@
 #include "cguicontrol.h"
 
 class CManagerWarriors;
-class CGuiFilenameButton;
+
 
 ///////////////////////////////////////////////////////////////////////////////
-//  CSaveGameButton
+//  CGuiFilenameButton
 //
 //  A saved game in the lists of the load and save panels (1240 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 
-class CSaveGameButton : public CGuiButton
+class CGuiFilenameButton : public CGuiButton
 {
 public:
     wchar_t m_sFileName[MAX_PATH];          // +708, the directory of the save
@@ -122,12 +122,12 @@ public:
     void CreateNewSaveName();
     void LoadGames(CGuiListBox* pListBox);
     static int ValidateFile(const CExoString& sFileName, BOOL bWriteImage);
-    int CompareSaveGames(CGuiFilenameButton*, CGuiFilenameButton*);
-    BOOL GetSaveGameTime(CGuiFilenameButton*, FILETIME&);
+    static short CompareSaveGames(CGuiFilenameButton* pFirst, CGuiFilenameButton* pSecond);
+    static BOOL GetSaveGameTime(CGuiFilenameButton* pButton, FILETIME& cTime);
     void LoadGamesFake(CGuiListBox*);
     void OnDiskFullConfirm(CGuiControl* pControl, long nParam);
     void OnErrorMessageConfirmation(CGuiControl* pControl, long nParam);
-    void SortGames(CExoArrayList<CGuiControl*>&, int, int);
+    static void SortGames(CExoArrayList<CGuiControl*>& lSaves, BOOL bSkipFirst, BOOL bAscending);
 
     CGuiButton m_btnSave;                   // +212
     CGuiButton m_btnDelete;                 // +920

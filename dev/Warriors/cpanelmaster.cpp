@@ -18,7 +18,6 @@
 #include "crebootinfo.h"
 #include "cpanelcharselect.h"
 
-void SortSaves(CExoArrayList<CGuiControl*>& lSaves, int bSkipFirst, int bAscending);
 
 #define STRREF_HELP_ACCEPT          130256
 #define STRREF_HELP_CANCEL          130257
@@ -153,7 +152,7 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
     {
         return;
     }
-    CSaveGameButton* pButton = (CSaveGameButton*)pControl;
+    CGuiFilenameButton* pButton = (CGuiFilenameButton*)pControl;
     CResStruct cTop;
     CResStruct cPlayer;
     CResStruct cStats;
@@ -266,7 +265,7 @@ void CPanelMaster::OnAcceptConfirm(CGuiControl* pControl, long nParam)
         if (pControl && pControl->AsButton())
         {
             m_pManager->PlayGuiSound(0);
-            CSaveGameButton* pButton = (CSaveGameButton*)pControl;
+            CGuiFilenameButton* pButton = (CGuiFilenameButton*)pControl;
             if (CCampaign::CopyToInProgress(pButton->m_sSaveName, TRUE))
             {
                 ShowError(STRREF_MASTER_DAMAGED);
@@ -332,7 +331,7 @@ void CPanelMaster::FillGamesList()
                 int nLength = strlen(szFileName);
                 if (g_pAppBase->IsJadeMasterSave(szFileName))
                 {
-                    CSaveGameButton* pEntry = new CSaveGameButton;
+                    CGuiFilenameButton* pEntry = new CGuiFilenameButton;
                     pEntry->Initialize(cExtent, pProto);
                     CGuiText* pText = &pEntry->m_cText;
                     if (pText != NULL)
@@ -367,7 +366,7 @@ void CPanelMaster::FillGamesList()
         }
         FindClose(hFind);
     }
-    SortSaves(lSaves, FALSE, FALSE);
+    CPanelSave::SortGames(lSaves, FALSE, FALSE);
     m_lbGames.AddControls(lSaves, TRUE, FALSE, FALSE, TRUE);
     m_lbGames.SetSelectedControl(0, FALSE);
 }

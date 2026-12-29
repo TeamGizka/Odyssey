@@ -271,7 +271,7 @@ void CPanelLoad::OnMasterButton(CGuiControl* pControl, long nParam)
         pControl = m_lbGames.GetSelectedControl();
         if (pControl->AsButton() != NULL)
         {
-            CSaveGameButton* pButton = (CSaveGameButton*)pControl;
+            CGuiFilenameButton* pButton = (CGuiFilenameButton*)pControl;
             m_sSaveName = pButton->m_sSaveName;
             m_sDisplayName = pButton->m_cText.m_cParams.m_sText;
             m_bJadeMaster = true;
@@ -292,7 +292,7 @@ void CPanelLoad::OnSelectButton(CGuiControl* pControl, long nParam)
         }
         if (pControl != NULL && pControl->AsButton() != NULL)
         {
-            CSaveGameButton* pButton = (CSaveGameButton*)pControl;
+            CGuiFilenameButton* pButton = (CGuiFilenameButton*)pControl;
             m_sSaveName = pButton->m_sSaveName;
             m_sDisplayName = pButton->m_cText.m_cParams.m_sText;
             if (g_pAppBase->IsJadeMasterSave(m_sDisplayName))
@@ -493,7 +493,7 @@ void CPanelLoad::OnEnterButton(CGuiControl* pControl, long nParam)
         m_lblPicture.m_cBorder.m_cParams.SetFillImage("jadelogo", FALSE);
         return;
     }
-    CExoString sSaveName = ((CSaveGameButton*)pControl->AsButton())->m_sSaveName;
+    CExoString sSaveName = ((CGuiFilenameButton*)pControl->AsButton())->m_sSaveName;
     CExoString sImage;
     sImage.Format("SAVE:%s\\SaveImage", sSaveName.CStr());
     sImage = g_pExoBase->GetExoAliasList()->ResolveFileName(sImage, RESTYPE_TGA, FALSE);
@@ -790,7 +790,7 @@ void CPanelSave::OnSelectButton(CGuiControl* pControl, long nParam)
                 pPanel->HideCancelButton(TRUE);
                 return;
             }
-            CSaveGameButton* pButton = (CSaveGameButton*)pControl;
+            CGuiFilenameButton* pButton = (CGuiFilenameButton*)pControl;
             m_sOldSaveName = pButton->m_sSaveName;
             m_sFileName = pButton->m_sFileName;
             CreateNewSaveName();
@@ -975,7 +975,7 @@ void CPanelSave::OnEnterButton(CGuiControl* pControl, long nParam)
 {
     if (pControl != NULL)
     {
-        CSaveGameButton* pButton = (CSaveGameButton*)pControl->AsButton();
+        CGuiFilenameButton* pButton = (CGuiFilenameButton*)pControl->AsButton();
         CExoString sSaveName = pButton->m_sSaveName;
         if (sSaveName.GetLength() > 0)
         {
@@ -1072,7 +1072,7 @@ void CPanelSave::CreateNewSaveName()
 }
 
 // PC 0x00556B50
-int CompareSaves(const void* pFirst, const void* pSecond)
+int ltiTimeCompare(const void* pFirst, const void* pSecond)
 {
     unsigned int nFirst = (*(CGuiControl**)pFirst)->GetUserData();
     unsigned int nSecond = (*(CGuiControl**)pSecond)->GetUserData();
@@ -1129,16 +1129,16 @@ int CPanelSave::ValidateFile(const CExoString& sFileName, BOOL bWriteImage)
 }
 
 // PC 0x005579A0
-void SortSaves(CExoArrayList<CGuiControl*>& lSaves, BOOL bSkipFirst, BOOL bAscending)
+void CPanelSave::SortGames(CExoArrayList<CGuiControl*>& lSaves, BOOL bSkipFirst, BOOL bAscending)
 {
     g_bTimeCompareAscending = bAscending;
     if (bSkipFirst)
     {
-        qsort(lSaves.element + 1, lSaves.GetSize() - 1, sizeof(CGuiControl*), CompareSaves);
+        qsort(lSaves.element + 1, lSaves.GetSize() - 1, sizeof(CGuiControl*), ltiTimeCompare);
     }
     else
     {
-        qsort(lSaves.element, lSaves.GetSize(), sizeof(CGuiControl*), CompareSaves);
+        qsort(lSaves.element, lSaves.GetSize(), sizeof(CGuiControl*), ltiTimeCompare);
     }
 }
 
@@ -1179,7 +1179,7 @@ void CPanelSave::LoadGames(CGuiListBox* pListBox)
                     continue;
                 }
                 nNumSaves++;
-                CSaveGameButton* pEntry = new CSaveGameButton;
+                CGuiFilenameButton* pEntry = new CGuiFilenameButton;
                 pEntry->Initialize(cExtent, pProto);
                 strcpy(szFileName, cFindData.cFileName);
                 int nLength = strlen(szFileName);
@@ -1222,7 +1222,7 @@ void CPanelSave::LoadGames(CGuiListBox* pListBox)
         if (nNumSaves < SAVE_MAX_GAMES)
         {
             m_lblFeedback.m_bEnabled = FALSE;
-            CSaveGameButton* pEntry = new CSaveGameButton;
+            CGuiFilenameButton* pEntry = new CGuiFilenameButton;
             pEntry->Initialize(cExtent, pProto);
             pEntry->m_cText.m_cParams.SetStrRef(STRREF_EMPTY_SLOT);
             cExtent.m_nHeight = pEntry->m_cText.GetIdealHeight(-1) + 2 * pEntry->m_cBorder.m_cParams.GetBorderDim();
@@ -1247,7 +1247,7 @@ void CPanelSave::LoadGames(CGuiListBox* pListBox)
                 pPanel->SetTextLabel(STRREF_SAVES_FULL);
             }
         }
-        SortSaves(lSaves, nNumSaves < SAVE_MAX_GAMES, m_bSortAscending);
+        CPanelSave::SortGames(lSaves, nNumSaves < SAVE_MAX_GAMES, m_bSortAscending);
         m_lbGames.AddControls(lSaves, TRUE, FALSE, FALSE, TRUE);
         m_lbGames.SetSelectedControl(0, FALSE);
         CGuiControl* pSelected = m_lbGames.GetSelectedControl();
@@ -1272,7 +1272,7 @@ void CPanelSave::OnDeleteButton(CGuiControl* pControl, long nParam)
             {
                 pControl = m_lbGames.GetSelectedControl();
             }
-            CSaveGameButton* pButton = (CSaveGameButton*)pControl;
+            CGuiFilenameButton* pButton = (CGuiFilenameButton*)pControl;
             m_sOldSaveName = pButton->m_sSaveName;
             m_sFileName = pButton->m_sFileName;
             if (!m_sOldSaveName.IsEmpty())
@@ -1307,7 +1307,7 @@ void CPanelLoad::OnDeleteButton(CGuiControl* pControl, long nParam)
             }
             if (pControl != NULL)
             {
-                CSaveGameButton* pButton = (CSaveGameButton*)pControl;
+                CGuiFilenameButton* pButton = (CGuiFilenameButton*)pControl;
                 m_sFileName = pButton->m_sFileName;
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
                 CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
@@ -1381,7 +1381,7 @@ void CPanelLoad::LoadGames(CGuiListBox* pListBox, int nReserved)
                     bFound = FindNextFile(hFind, &cFindData);
                     continue;
                 }
-                CSaveGameButton* pEntry = new CSaveGameButton;
+                CGuiFilenameButton* pEntry = new CGuiFilenameButton;
                 pEntry->Initialize(cExtent, pProto);
                 sFileName = CExoString(cFindData.cFileName);
                 int nLength = strlen(cFindData.cFileName);
@@ -1421,10 +1421,42 @@ void CPanelLoad::LoadGames(CGuiListBox* pListBox, int nReserved)
             }
             FindClose(hFind);
         }
-        SortSaves(lSaves, FALSE, m_bSortAscending);
+        CPanelSave::SortGames(lSaves, FALSE, m_bSortAscending);
         pListBox->AddControls(lSaves, TRUE, FALSE, FALSE, TRUE);
         pListBox->SetSelectedControl(0, FALSE);
     }
 }
 
 const int CPanelLoad::MAX_SAVE_GAMES = 100;
+
+BOOL CPanelSave::GetSaveGameTime(CGuiFilenameButton* pButton, FILETIME& cTime)
+{
+    FILETIME cAccessTime;
+    FILETIME cWriteTime;
+    CExoString sFileName;
+    sFileName.Format("SAVE:%s", pButton->m_sSaveName.CStr());
+    sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_INVALID, FALSE);
+    HANDLE hFile = CreateFileA(sFileName.CStr(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    if (hFile == INVALID_HANDLE_VALUE)
+    {
+        return FALSE;
+    }
+    GetFileTime(hFile, &cTime, &cAccessTime, &cWriteTime);
+    CloseHandle(hFile);
+    return TRUE;
+}
+
+short CPanelSave::CompareSaveGames(CGuiFilenameButton* pFirst, CGuiFilenameButton* pSecond)
+{
+    FILETIME cFirstTime;
+    FILETIME cSecondTime;
+    if (!GetSaveGameTime(pFirst, cFirstTime))
+    {
+        return -1;
+    }
+    if (!GetSaveGameTime(pSecond, cSecondTime))
+    {
+        return 1;
+    }
+    return CompareFileTime(&cFirstTime, &cSecondTime);
+}
