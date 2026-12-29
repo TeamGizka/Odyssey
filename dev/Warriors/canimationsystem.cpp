@@ -64,8 +64,8 @@ static CGameObject* GetAnimatedObject(CObjectId oidObject)
 // PC 0x00406420
 BOOL CAnimationSystem::LoadAnimation(CAnimation& cAnimation)
 {
-    cAnimation.m_nType = m_lTypes[GetAnimationEntry(cAnimation, ANIMATION_COLUMN_PRIORITY)];
-    cAnimation.m_nBlockedBy = m_lBlockedBy[GetAnimationEntry(cAnimation, ANIMATION_COLUMN_PRIORITY)];
+    cAnimation.m_nType = m_lTypes[Get2DAInt(cAnimation, ANIMATION_COLUMN_PRIORITY)];
+    cAnimation.m_nBlockedBy = m_lBlockedBy[Get2DAInt(cAnimation, ANIMATION_COLUMN_PRIORITY)];
     return TRUE;
 }
 
@@ -320,7 +320,7 @@ int CAnimation::Update(float fFrameTime)
                 CAurObject* pModel = pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
                 pModel->PlayAnimation(pSystem->GetAnimationName(m_nAnimation, m_nMode).CStr(), 1.0f, ANIMATION_PLAY_REPLACE, 0.0f, -1.0f, NULL);
                 m_nPlayFlags |= ANIMATION_PLAY_RESTART;
-                m_fRepeatDelay = pSystem->GetAnimationEntry(*this, ANIMATION_COLUMN_REPEAT_DELAY);
+                m_fRepeatDelay = pSystem->Get2DAInt(*this, ANIMATION_COLUMN_REPEAT_DELAY);
                 m_fRepeatDelay *= (rand() / 16383.0f - 1.0f) * ANIMATION_REPEAT_VARIATION + 1.0f;
 
                 float fTime = 0.0f;
@@ -1069,7 +1069,7 @@ int CAnimationSystem::PlayAnimation(CAnimation& cAnimation)
         cAnimation.m_fStart = fPosition * fNewLength;
     }
 
-    cAnimation.m_nPlayFlags |= GetAnimationEntry(cAnimation, ANIMATION_COLUMN_PLAYFLAGS);
+    cAnimation.m_nPlayFlags |= Get2DAInt(cAnimation, ANIMATION_COLUMN_PLAYFLAGS);
     if (cAnimation.m_nFlags & ANIMATION_FLAG_LENGTH)
     {
         float fTime = 0.0f;
@@ -1108,7 +1108,7 @@ int CAnimationSystem::PlayAnimation(CAnimation& cAnimation)
         }
         if (pStored)
         {
-            float fRepeatDelay = GetAnimationEntry(cAnimation, ANIMATION_COLUMN_REPEAT_DELAY);
+            float fRepeatDelay = Get2DAInt(cAnimation, ANIMATION_COLUMN_REPEAT_DELAY);
             if (fRepeatDelay > 0.0f)
             {
                 if (pStored->m_fRepeatDelay <= 0.0f)
@@ -1407,11 +1407,11 @@ CAnimation* CAnimationSystem::StoreAnimation(CAnimation& cAnimation)
 BOOL CAnimationSystem::GetTransitionAnim(CAnimation& cFrom, CAnimation& cTo, CAnimation* pTransition)
 {
     int nTransition;
-    int nGroups = GetAnimationEntry(cFrom, ANIMATION_COLUMN_GROUPS);
-    int nTransitionGroups = GetAnimationEntry(cTo, ANIMATION_COLUMN_TRANSITION_FROM);
+    int nGroups = Get2DAInt(cFrom, ANIMATION_COLUMN_GROUPS);
+    int nTransitionGroups = Get2DAInt(cTo, ANIMATION_COLUMN_TRANSITION_FROM);
     if (nGroups & nTransitionGroups)
     {
-        nTransition = GetAnimationEntry(cTo, ANIMATION_COLUMN_TRANSITION_IN);
+        nTransition = Get2DAInt(cTo, ANIMATION_COLUMN_TRANSITION_IN);
         if (nTransition > 0)
         {
             pTransition->m_nAnimation = nTransition;
@@ -1421,11 +1421,11 @@ BOOL CAnimationSystem::GetTransitionAnim(CAnimation& cFrom, CAnimation& cTo, CAn
             return TRUE;
         }
     }
-    nGroups = GetAnimationEntry(cTo, ANIMATION_COLUMN_GROUPS);
-    nTransitionGroups = GetAnimationEntry(cFrom, ANIMATION_COLUMN_TRANSITION_TO);
+    nGroups = Get2DAInt(cTo, ANIMATION_COLUMN_GROUPS);
+    nTransitionGroups = Get2DAInt(cFrom, ANIMATION_COLUMN_TRANSITION_TO);
     if (nGroups & nTransitionGroups)
     {
-        nTransition = GetAnimationEntry(cFrom, ANIMATION_COLUMN_TRANSITION_OUT);
+        nTransition = Get2DAInt(cFrom, ANIMATION_COLUMN_TRANSITION_OUT);
         if (nTransition > 0)
         {
             pTransition->m_nAnimation = nTransition;
@@ -1442,13 +1442,13 @@ BOOL CAnimationSystem::GetTransitionAnim(CAnimation& cFrom, CAnimation& cTo, CAn
 // PC 0x00406C10
 BOOL CAnimationSystem::GetShouldSync(CAnimation& cFrom, CAnimation& cTo)
 {
-    int nGroups = GetAnimationEntry(cFrom, ANIMATION_COLUMN_GROUPS);
-    int nSyncGroups = GetAnimationEntry(cTo, ANIMATION_COLUMN_SYNC_GROUPS);
+    int nGroups = Get2DAInt(cFrom, ANIMATION_COLUMN_GROUPS);
+    int nSyncGroups = Get2DAInt(cTo, ANIMATION_COLUMN_SYNC_GROUPS);
     return (nGroups & nSyncGroups) != 0;
 }
 
 // PC 0x004063C0
-int CAnimationSystem::GetAnimationEntry(CAnimation& cAnimation, int nColumn)
+int CAnimationSystem::Get2DAInt(CAnimation& cAnimation, int nColumn)
 {
     int nValue;
     int nMode = cAnimation.m_nMode;
@@ -1496,7 +1496,7 @@ BOOL CAnimationSystem::FindRandomTwitchAnimation(CAnimation& cAnimation, int nGr
     int i;
     for (i = 0; i < lTwitchGroups.num; i++)
     {
-        if (lTwitchGroups[i].m_nGroup & GetAnimationEntry(cAnimation, ANIMATION_COLUMN_GROUPS))
+        if (lTwitchGroups[i].m_nGroup & Get2DAInt(cAnimation, ANIMATION_COLUMN_GROUPS))
         {
             if (!(lTwitchGroups[i].m_nGroup & nGroupsBlocked))
             {

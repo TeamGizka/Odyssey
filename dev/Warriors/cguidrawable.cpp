@@ -2921,7 +2921,7 @@ void CGuiScene::Draw(float fElapsed)
 }
 
 // PC 0x00527980
-int CGuiScene::FindLayout(CExoString& sLayout)
+int CGuiScene::IsLayoutLoaded(CExoString& sLayout)
 {
     int nFound = -1;
     for (int nLayout = 0; nLayout < GUI_SCENE_MAX_ACTIVE_LAYOUTS; ++nLayout)
@@ -3046,7 +3046,7 @@ int CGuiScene::GetFreeLayoutIndex()
 // PC 0x005279C0
 void CGuiScene::ReferenceLayout(CExoString& sLayout)
 {
-    int nLayout = FindLayout(sLayout);
+    int nLayout = IsLayoutLoaded(sLayout);
     if (nLayout < 0)
     {
         EXOASSERT(m_nNumActiveLayouts < GUI_SCENE_MAX_ACTIVE_LAYOUTS);
@@ -3073,7 +3073,7 @@ void CGuiScene::ReferenceLayout(CExoString& sLayout)
 // PC 0x00527BD0
 void CGuiScene::DereferenceLayout(CExoString& sLayout)
 {
-    int nLayout = FindLayout(sLayout);
+    int nLayout = IsLayoutLoaded(sLayout);
     if (nLayout >= 0 && --m_nActiveLayoutRefCount[nLayout] <= 0)
     {
         CExoString sPath("HD0:\\Data\\");

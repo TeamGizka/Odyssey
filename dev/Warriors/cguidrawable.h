@@ -434,7 +434,7 @@ public:
     CAurObject* AddModel(const CExoString& sModel, int nModel);
     BOOL AddModel(CAurObject* pModel, int nModel, BOOL bAttach);
     int RemoveModel(int nModel, BOOL bDestroy);
-    int FindLayout(CExoString& sLayout);
+    int IsLayoutLoaded(CExoString& sLayout);
     int GetFreeLayoutIndex();
     void ReferenceLayout(CExoString& sLayout);
     int LoadLayout(CExoString& sLayout);
@@ -444,7 +444,6 @@ public:
     Quaternion GetModelOrientation(CRoom* pRoom);
     void PointCameraAtPosition(Vector vPosition, float fHeight,
                                Vector* pCameraPosition);
-    int IsLayoutLoaded(CExoString&);
     void PointCameraAtObject(CAurObject*, float, Vector*);
 
     int GetNumModels() { return m_lModels.num; }

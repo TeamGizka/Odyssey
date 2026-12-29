@@ -132,7 +132,7 @@ public:
     CAnimation* GetCurrentAnimation(CGameObject* pObject);
     float CalculateAnimationLength(CAnimation& cAnimation);
     CExoString GetAnimationName(unsigned long nAnimation, eAnimationMode nMode);
-    int GetAnimationEntry(CAnimation& cAnimation, int nColumn);
+    int Get2DAInt(CAnimation& cAnimation, int nColumn);
     BOOL LoadAnimation(CAnimation& cAnimation);
     void RemoveAllQueuedAnims(CAurObject* pModel);
     void Create2daArray();
@@ -145,7 +145,6 @@ public:
     int CleanAnimList(CGameObject* pObject, CExoArrayList<CAnimation*>& lAnimations);
     CAnimation* StoreAnimation(CAnimation& cAnimation);
     void CleanOutObject(CObjectId oidObject);
-    int Get2DAInt(CAnimation&, int);
     CGameObject* GetObject(CObjectId oidObject);
     int InsertObjectID(CObjectId oidObject);
 

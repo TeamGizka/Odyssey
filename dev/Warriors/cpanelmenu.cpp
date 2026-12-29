@@ -754,7 +754,7 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
                     g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
                     {
                         CExoString sMovie("creditmovie");
-                        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->AddMovie(sMovie);
+                        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetMovieName(sMovie);
                     }
                     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_bThreadedMovie = FALSE;
                     g_pAppBase->m_bPlayingMovie = TRUE;

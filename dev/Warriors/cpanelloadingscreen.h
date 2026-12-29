@@ -49,7 +49,7 @@ public:
     void UpdateSubtitle(const CExoString&);
     // PC 0x004265F0
     const CResRef& GetMovie(int nMovie) { return m_lMovies[nMovie]; }
-    void AddMovie(const CExoString& sMovie)
+    void SetMovieName(const CExoString& sMovie)
     {
         m_lMovies.Add(sMovie);
     }
