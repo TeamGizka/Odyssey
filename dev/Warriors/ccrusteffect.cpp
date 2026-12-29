@@ -533,141 +533,58 @@ CExoArrayList<CCrustEffect*> CCrustEffect::m_lstActiveEffects;// PC 0x00501970
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+char* ApplyPlayerCrustEffect(char* sArguments)
+{
+    int nEffect;
+    if (!sArguments)
+    {
+        return "Need to specify EffectID and Duration (ms)";
+    }
+    int nDuration = -1;
+    if (sscanf(sArguments, "%d %d", &nEffect, &nDuration) > 0 && CCrustEffect::Create(nEffect, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId(), EFFECT_LOD_NEVER, nDuration, TRUE, FALSE, TRUE))
+    {
+        return "Crusty Player.";
+    }
+    return "Could not Create Effect.";
+}
+
+char* CCRUSTEFFECT_Reload2DAs(char* sArguments)
+{
+    g_pRules->Get2DArrays()->GetVisualEffectTable()->Unload2DArray();
+    g_pRules->Get2DArrays()->GetVisualEffectTable()->Load2DArray();
+    g_pRules->Get2DArrays()->GetCrustEffectsTable()->Unload2DArray();
+    g_pRules->Get2DArrays()->GetCrustEffectsTable()->Load2DArray();
+    g_pRules->Get2DArrays()->GetEffectsMaterialsTable()->Unload2DArray();
+    g_pRules->Get2DArrays()->GetEffectsMaterialsTable()->Load2DArray();
+    g_pRules->Get2DArrays()->GetSkeletonTable()->Unload2DArray();
+    g_pRules->Get2DArrays()->GetSkeletonTable()->Load2DArray();
+    return "Reloaded.";
+}
+
+char* CCRUSTEFFECT_CancelEffect(char* sArguments)
+{
+    CCrustEffect::FinishAllEffects(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId());
+    return "Effects Finished.";
+}
+
+char* CCRUSTEFFECT_ViewEffect(char* sArguments)
+{
+    int nEffect;
+    int nDuration;
+    CCRUSTEFFECT_Reload2DAs(sArguments);
+    if (sscanf(sArguments, "%d %d", &nEffect, &nDuration) == 1)
+    {
+        nDuration = -1;
+    }
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    CCrustEffect::FinishAllEffects(pPlayer->GetId());
+    if (!CCrustEffect::Create(nEffect, pPlayer->GetId(), EFFECT_LOD_NEVER, nDuration, TRUE, FALSE, TRUE))
+    {
+        return "Could not Create Effect.";
+    }
+    return "Crusty Player.";
+}
 
 CCrustVisualEffect::CCrustVisualEffect()
 {
@@ -1132,117 +1049,6 @@ BOOL CCrustEffect::AnimationDone()
     return bDone;
 }
 
-BOOL CCrustEffect::ReattachCrustEffects(CObjectId oidObject)
-{
-    C2DA* pMaterials = g_pRules->Get2DArrays()->GetEffectsMaterialsTable();
-    if (pMaterials)
-    {
-        CExoString sMaterial;
-        for (int i = 0; i < m_lstActiveEffects.num; i++)
-        {
-            CCrustEffect* pEffect = m_lstActiveEffects[i];
-            if (pEffect->GetTargetId() == oidObject)
-            {
-                CCreature* pTarget = pEffect->GetTargetCreature();
-                if (!pTarget)
-                {
-                    DestroyAllEffects(oidObject);
-                    return FALSE;
-                }
-                CAurObject* pModel = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
-                if (!pModel)
-                {
-                    DestroyAllEffects(oidObject);
-                    return FALSE;
-                }
-                int j = 0;
-                while (j < pEffect->m_lstVisualEffects.num)
-                {
-                    CCrustVisualEffect* pVisualEffect = pEffect->m_lstVisualEffects[j];
-                    pVisualEffect->m_pModel = NewCAurObject(pVisualEffect->m_cModel.GetResRefStr(), "CrustEffect", NULL, NULL, NULL);
-                    if (pVisualEffect->m_pModel && pVisualEffect->m_nMaterial >= 0 && pMaterials->GetCExoStringEntry(pVisualEffect->m_nMaterial, MATERIAL_COLUMN, &sMaterial))
-                    {
-                        pVisualEffect->m_pModel->SetLocalMaterial(sMaterial.CStr());
-                    }
-                    CAurPart* pPart = (CAurPart*)pModel->GetPart(pVisualEffect->m_sNode.CStr());
-                    if (!pPart)
-                    {
-                        pEffect->m_lstVisualEffects.DelIndex(j);
-                        delete pVisualEffect;
-                        continue;
-                    }
-                    if (!(pEffect->m_nAttachFlags & ATTACH_FLAG_REFERENCE))
-                    {
-                        pVisualEffect->m_pModel->AttachToScene(pModel->GetScene(), ATTACH_FLAGS);
-                    }
-                    if (!pVisualEffect->m_pModel->AttachToPart(pModel, pPart, 0, pEffect->m_nAttachFlags))
-                    {
-                        pEffect->m_lstVisualEffects.DelIndex(j);
-                        delete pVisualEffect;
-                        continue;
-                    }
-                    pVisualEffect->m_pModel->SetObjectScale(pTarget->GetAppearance()->m_fVisualEffectScale, true);
-                    j++;
-                }
-            }
-        }
-        return TRUE;
-    }
-    else
-    {
-        EXOWARNING(FALSE, "CCrustEffect::RenewCrustEffects(): Could Not load effectsmat.2da");
-        return FALSE;
-    }
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
 // PC 0x00502890
 int CCrustEffect::GetLongestAnimation()
 {
@@ -1315,6 +1121,78 @@ play:
     m_bDurationFromAnimation = m_nDuration == CRUST_DURATION_ANIMATION;
     SetState(CRUST_STATE_START);
     ReportEffectLodability();
+}
+
+void CCrustEffect::RemoveFromLodabilityTable()
+{
+    if (m_bInLodList)
+    {
+        CEffectLodManager::RemoveLodEffect(this);
+        m_bInLodList = FALSE;
+    }
+}
+
+BOOL CCrustEffect::ReattachCrustEffects(CObjectId oidObject)
+{
+    C2DA* pMaterials = g_pRules->Get2DArrays()->GetEffectsMaterialsTable();
+    if (pMaterials)
+    {
+        CExoString sMaterial;
+        for (int i = 0; i < m_lstActiveEffects.num; i++)
+        {
+            CCrustEffect* pEffect = m_lstActiveEffects[i];
+            if (pEffect->GetTargetId() == oidObject)
+            {
+                CCreature* pTarget = pEffect->GetTargetCreature();
+                if (!pTarget)
+                {
+                    DestroyAllEffects(oidObject);
+                    return FALSE;
+                }
+                CAurObject* pModel = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+                if (!pModel)
+                {
+                    DestroyAllEffects(oidObject);
+                    return FALSE;
+                }
+                int j = 0;
+                while (j < pEffect->m_lstVisualEffects.num)
+                {
+                    CCrustVisualEffect* pVisualEffect = pEffect->m_lstVisualEffects[j];
+                    pVisualEffect->m_pModel = NewCAurObject(pVisualEffect->m_cModel.GetResRefStr(), "CrustEffect", NULL, NULL, NULL);
+                    if (pVisualEffect->m_pModel && pVisualEffect->m_nMaterial >= 0 && pMaterials->GetCExoStringEntry(pVisualEffect->m_nMaterial, MATERIAL_COLUMN, &sMaterial))
+                    {
+                        pVisualEffect->m_pModel->SetLocalMaterial(sMaterial.CStr());
+                    }
+                    CAurPart* pPart = (CAurPart*)pModel->GetPart(pVisualEffect->m_sNode.CStr());
+                    if (!pPart)
+                    {
+                        pEffect->m_lstVisualEffects.DelIndex(j);
+                        delete pVisualEffect;
+                        continue;
+                    }
+                    if (!(pEffect->m_nAttachFlags & ATTACH_FLAG_REFERENCE))
+                    {
+                        pVisualEffect->m_pModel->AttachToScene(pModel->GetScene(), ATTACH_FLAGS);
+                    }
+                    if (!pVisualEffect->m_pModel->AttachToPart(pModel, pPart, 0, pEffect->m_nAttachFlags))
+                    {
+                        pEffect->m_lstVisualEffects.DelIndex(j);
+                        delete pVisualEffect;
+                        continue;
+                    }
+                    pVisualEffect->m_pModel->SetObjectScale(pTarget->GetAppearance()->m_fVisualEffectScale, true);
+                    j++;
+                }
+            }
+        }
+        return TRUE;
+    }
+    else
+    {
+        EXOWARNING(FALSE, "CCrustEffect::RenewCrustEffects(): Could Not load effectsmat.2da");
+        return FALSE;
+    }
 }
 
 // PC 0x00503730
@@ -1617,15 +1495,6 @@ void CCrustEffect::Finish(CObjectId oidTarget, int nEffect, BOOL bInstant)
     }
 }
 
-void CCrustEffect::RemoveFromLodabilityTable()
-{
-    if (m_bInLodList)
-    {
-        CEffectLodManager::RemoveLodEffect(this);
-        m_bInLodList = FALSE;
-    }
-}
-
 // PC 0x00503B30
 void CCrustEffect::DestroyAllEffects(CObjectId oidTarget)
 {
@@ -1663,6 +1532,137 @@ void CCrustEffect::ActivatePendingEffects(CObjectId oidObject)
         }
     }
 }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 CCrustEffect* CCrustEffect::CreatePositional(int nEffect, Vector& vPosition, EffectLodability nLod, int nDuration)
 {
@@ -2110,56 +2110,4 @@ CCrustEffect* CCrustEffect::Create(int nEffect, CObjectId oidTarget, EffectLodab
     }
     pEffect->Activate(bAttach);
     return pEffect;
-}
-
-char* ApplyPlayerCrustEffect(char* sArguments)
-{
-    int nEffect;
-    if (!sArguments)
-    {
-        return "Need to specify EffectID and Duration (ms)";
-    }
-    int nDuration = -1;
-    if (sscanf(sArguments, "%d %d", &nEffect, &nDuration) > 0 && CCrustEffect::Create(nEffect, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId(), EFFECT_LOD_NEVER, nDuration, TRUE, FALSE, TRUE))
-    {
-        return "Crusty Player.";
-    }
-    return "Could not Create Effect.";
-}
-
-char* CCRUSTEFFECT_Reload2DAs(char* sArguments)
-{
-    g_pRules->Get2DArrays()->GetVisualEffectTable()->Unload2DArray();
-    g_pRules->Get2DArrays()->GetVisualEffectTable()->Load2DArray();
-    g_pRules->Get2DArrays()->GetCrustEffectsTable()->Unload2DArray();
-    g_pRules->Get2DArrays()->GetCrustEffectsTable()->Load2DArray();
-    g_pRules->Get2DArrays()->GetEffectsMaterialsTable()->Unload2DArray();
-    g_pRules->Get2DArrays()->GetEffectsMaterialsTable()->Load2DArray();
-    g_pRules->Get2DArrays()->GetSkeletonTable()->Unload2DArray();
-    g_pRules->Get2DArrays()->GetSkeletonTable()->Load2DArray();
-    return "Reloaded.";
-}
-
-char* CCRUSTEFFECT_CancelEffect(char* sArguments)
-{
-    CCrustEffect::FinishAllEffects(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId());
-    return "Effects Finished.";
-}
-
-char* CCRUSTEFFECT_ViewEffect(char* sArguments)
-{
-    int nEffect;
-    int nDuration;
-    CCRUSTEFFECT_Reload2DAs(sArguments);
-    if (sscanf(sArguments, "%d %d", &nEffect, &nDuration) == 1)
-    {
-        nDuration = -1;
-    }
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    CCrustEffect::FinishAllEffects(pPlayer->GetId());
-    if (!CCrustEffect::Create(nEffect, pPlayer->GetId(), EFFECT_LOD_NEVER, nDuration, TRUE, FALSE, TRUE))
-    {
-        return "Could not Create Effect.";
-    }
-    return "Crusty Player.";
 }

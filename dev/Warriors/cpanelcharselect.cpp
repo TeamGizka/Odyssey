@@ -1046,26 +1046,6 @@ void CPanelCharacterSelect::OnKeyboardCancel(const CExoString& sText)
     }
 }
 
-CExoString CPanelCharacterSelect::GetAnimName(int nAnimation)
-{
-    return "";
-}
-
-void CPanelCharacterSelect::OnRStickSideMove(CGuiControl* pControl, long nParam)
-{
-    if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
-    {
-        if (nParam == 1)
-        {
-            m_pManager->AsWarriorsManager()->GetModelView()->SetAnimation((CPanelModelView::eCustomModelAnimation)5);
-        }
-        else if (nParam == -1)
-        {
-            m_pManager->AsWarriorsManager()->GetModelView()->SetAnimation((CPanelModelView::eCustomModelAnimation)4);
-        }
-    }
-}
-
 // PC 0x0053E3C0
 void CPanelCharacterSelect::UpdateStats(int nDirection)
 {
@@ -1363,6 +1343,26 @@ void CPanelCharacterSelect::SetToPlayerIndex(int nAppearance, BOOL bForce)
                 SetToPlayer(nPlayer);
             }
             break;
+        }
+    }
+}
+
+CExoString CPanelCharacterSelect::GetAnimName(int nAnimation)
+{
+    return "";
+}
+
+void CPanelCharacterSelect::OnRStickSideMove(CGuiControl* pControl, long nParam)
+{
+    if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
+    {
+        if (nParam == 1)
+        {
+            m_pManager->AsWarriorsManager()->GetModelView()->SetAnimation((CPanelModelView::eCustomModelAnimation)5);
+        }
+        else if (nParam == -1)
+        {
+            m_pManager->AsWarriorsManager()->GetModelView()->SetAnimation((CPanelModelView::eCustomModelAnimation)4);
         }
     }
 }

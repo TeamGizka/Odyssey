@@ -1137,12 +1137,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
 
 // PC 0x0044B940
 CCombatStyles::CCombatStyles(CCombat* pCombat)
@@ -1155,10 +1149,6 @@ CCombatStyles::CCombatStyles(CCombat* pCombat)
         m_anReserved92[i] = i;
     }
 }
-//
-//
-//
-//
 
 void CCombatStyles::DumpState()
 {
@@ -1365,88 +1355,6 @@ void CCombatStyles::ExecuteMove(unsigned int nInput, CPlayerCreature* pCreature)
     }
 }
 
-// PC 0x0044BF40
-int CCombatStyles::DoMoveReleaseResolution(CSimpleMoveStorage* pMove, CPlayerCreature* pCreature)
-{
-    int nAnimation = 0;
-    unsigned int nInput = pMove->m_nInput;
-    if (nInput != 0)
-    {
-        int nMove;
-        int nPreviousMove = pMove->m_nPreviousMove;
-        if (pCreature->GetStatus(STATUS_BLOCKING) && (pMove->m_nInput & MOVE_INPUT_BLOCK))
-        {
-            nAnimation = pCreature->m_nBlockAnimation;
-            nMove = MOVE_BLOCK;
-        }
-        else if ((pMove->m_nInput & MOVE_INPUT_ALL) == MOVE_INPUT_BLOCK)
-        {
-            nAnimation = pCreature->m_nBlockAnimation;
-            nMove = MOVE_BLOCK;
-        }
-        else if ((pMove->m_nInput & MOVE_INPUT_ALL) == MOVE_INPUT_CHARGE)
-        {
-            nMove = MOVE_CHARGE;
-        }
-        else
-        {
-            nMove = DoMoveLookup(nInput, nPreviousMove, pMove->m_nCharge, TRUE, &nAnimation, pCreature);
-        }
-
-        if (nMove == MOVE_BLOCK)
-        {
-            DeactivateBlocking(nAnimation, pCreature, FALSE);
-            if (m_pCombat->m_bSignalBlockBroken && m_pCombat->m_nMonitoredButton != MONITORED_NONE)
-            {
-                if (m_pCombat->m_nMonitoredButton == COMBAT_BUTTON_BLOCK)
-                {
-                    FireMonitoredButtonEvent(COMBAT_EVENT_BLOCK_RELEASED);
-                }
-                else
-                {
-                    FireMonitoredButtonEvent(COMBAT_EVENT_WRONG_BUTTON);
-                }
-            }
-        }
-        else if (nMove == MOVE_CHARGE)
-        {
-            pCreature->StopCharging();
-        }
-        return nMove;
-    }
-    return MOVE_ANY;
-}
-
-// PC 0x0044C420
-int CCombatStyles::DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation, CPlayerCreature* pCreature, int bUnused)
-{
-    unsigned int nInput = pMove->m_nInput;
-    if (nInput != 0)
-    {
-        int nPreviousMove = pMove->m_nPreviousMove;
-        int nMove;
-        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pCombatAnimation->IsAnimationPlaying() == TRUE)
-        {
-            nMove = DoMoveLookup(nInput, nPreviousMove, pMove->m_nCharge, FALSE, pnAnimation, pCreature);
-            if (nMove == MOVE_NONE)
-            {
-                return MOVE_NONE;
-            }
-        }
-        else
-        {
-            nMove = DoMoveLookup(nInput, nPreviousMove, pMove->m_nCharge, FALSE, pnAnimation, pCreature);
-        }
-        if (nMove != MOVE_NONE)
-        {
-            pMove->m_nPreviousMove = nMove;
-            CheckMonitoredCombo(nMove);
-            return nMove;
-        }
-    }
-    return MOVE_NONE;
-}
-
 void CCombatStyles::ChargeChi(int nAnimation, CCreature* pCreature)
 {
     pCreature->StartCharging();
@@ -1537,6 +1445,93 @@ int CCombatStyles::DoComboMoveLookup(unsigned long nInput, int nPreviousMove, in
     return MOVE_NONE;
 }
 
+// PC 0x0044BF40
+int CCombatStyles::DoMoveReleaseResolution(CSimpleMoveStorage* pMove, CPlayerCreature* pCreature)
+{
+    int nAnimation = 0;
+    unsigned int nInput = pMove->m_nInput;
+    if (nInput != 0)
+    {
+        int nMove;
+        int nPreviousMove = pMove->m_nPreviousMove;
+        if (pCreature->GetStatus(STATUS_BLOCKING) && (pMove->m_nInput & MOVE_INPUT_BLOCK))
+        {
+            nAnimation = pCreature->m_nBlockAnimation;
+            nMove = MOVE_BLOCK;
+        }
+        else if ((pMove->m_nInput & MOVE_INPUT_ALL) == MOVE_INPUT_BLOCK)
+        {
+            nAnimation = pCreature->m_nBlockAnimation;
+            nMove = MOVE_BLOCK;
+        }
+        else if ((pMove->m_nInput & MOVE_INPUT_ALL) == MOVE_INPUT_CHARGE)
+        {
+            nMove = MOVE_CHARGE;
+        }
+        else
+        {
+            nMove = DoMoveLookup(nInput, nPreviousMove, pMove->m_nCharge, TRUE, &nAnimation, pCreature);
+        }
+
+        if (nMove == MOVE_BLOCK)
+        {
+            DeactivateBlocking(nAnimation, pCreature, FALSE);
+            if (m_pCombat->m_bSignalBlockBroken && m_pCombat->m_nMonitoredButton != MONITORED_NONE)
+            {
+                if (m_pCombat->m_nMonitoredButton == COMBAT_BUTTON_BLOCK)
+                {
+                    FireMonitoredButtonEvent(COMBAT_EVENT_BLOCK_RELEASED);
+                }
+                else
+                {
+                    FireMonitoredButtonEvent(COMBAT_EVENT_WRONG_BUTTON);
+                }
+            }
+        }
+        else if (nMove == MOVE_CHARGE)
+        {
+            pCreature->StopCharging();
+        }
+        return nMove;
+    }
+    return MOVE_ANY;
+}
+
+void CCombatStyles::StopChargingChi(int nAnimation, CCreature* pCreature)
+{
+    pCreature->StopCharging();
+}
+
+// PC 0x0044C420
+int CCombatStyles::DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation, CPlayerCreature* pCreature, int bUnused)
+{
+    unsigned int nInput = pMove->m_nInput;
+    if (nInput != 0)
+    {
+        int nPreviousMove = pMove->m_nPreviousMove;
+        int nMove;
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pCombatAnimation->IsAnimationPlaying() == TRUE)
+        {
+            nMove = DoMoveLookup(nInput, nPreviousMove, pMove->m_nCharge, FALSE, pnAnimation, pCreature);
+            if (nMove == MOVE_NONE)
+            {
+                return MOVE_NONE;
+            }
+        }
+        else
+        {
+            nMove = DoMoveLookup(nInput, nPreviousMove, pMove->m_nCharge, FALSE, pnAnimation, pCreature);
+        }
+        if (nMove != MOVE_NONE)
+        {
+            pMove->m_nPreviousMove = nMove;
+            CheckMonitoredCombo(nMove);
+            return nMove;
+        }
+    }
+    return MOVE_NONE;
+}
+
 // PC 0x0044AE80
 int CCombatStyles::DoMoveLookup(unsigned int nInput, int nPreviousMove, int nCharge, int bRelease, int* pnAnimation, CPlayerCreature* pCreature)
 {
@@ -1619,6 +1614,11 @@ int CCombatStyles::DoMoveLookup(unsigned int nInput, int nPreviousMove, int nCha
         }
     }
     return MOVE_NONE;
+}
+
+BOOL CCombatStyles::DoPreBoundMove()
+{
+    return FALSE;
 }
 
 // PC 0x0044B3B0
@@ -1899,11 +1899,6 @@ void CCombatStyles::DeactivateBlocking(int nAnimation, CCreature* pCreature, int
     pCreature->EndBlockEffects(TRUE);
 }
 
-void CCombatStyles::StopChargingChi(int nAnimation, CCreature* pCreature)
-{
-    pCreature->StopCharging();
-}
-
 // PC 0x0044C0D0
 void CCombatStyles::CheckMonitoredCombo(int nMove)
 {
@@ -2008,11 +2003,6 @@ void CCombatStyles::CheckMonitoredCombo(int nMove)
     FireMonitoredButtonEvent(COMBAT_EVENT_WRONG_BUTTON);
 }
 
-BOOL CCombatStyles::DoPreBoundMove()
-{
-    return FALSE;
-}
-
 // PC 0x0044B7E0
 void CCombatStyles::FireMonitoredButtonEvent(int nEvent)
 {
@@ -2052,6 +2042,16 @@ int CCombatStyles::GetContinuingAnimation(int nAnimation, unsigned int nStyle)
     return nContinue;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

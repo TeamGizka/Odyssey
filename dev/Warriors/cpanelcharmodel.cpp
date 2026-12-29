@@ -254,8 +254,8 @@ CPanelCharacterModelSelect::CPanelCharacterModelSelect(CManagerWarriors* pManage
     m_nReserved23552 = 0;
     C2DA* pMoves = new C2DA("gui_char_model", FALSE);
     pMoves->Load2DArray();
-    m_lMoves.Allocate(NUM_CHAR_MODEL_MOVES);
-    m_lMoves.num = NUM_CHAR_MODEL_MOVES;
+    m_lMoves.SetSize(NUM_CHAR_MODEL_MOVES);
+
     for (int nMove = 0; nMove < NUM_CHAR_MODEL_MOVES; nMove++)
     {
         pMoves->GetINTEntry(nMove, 1, &m_lMoves[nMove].m_cExtent.m_nLeft);
@@ -417,6 +417,24 @@ void CPanelCharacterModelSelect::SetExtent(CGuiExtent& cExtent)
 {
     CGuiPanel::SetExtent(cExtent);
     PlaceModelView();
+}
+
+void CPanelCharacterModelSelect::OnLeftTrigger(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1)
+    {
+        switch (m_nStep)
+        {
+            case CUSTOM_STEP_STATS:
+                g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
+                SetStat(m_nCurrentStat, -1);
+                break;
+            case CUSTOM_STEP_STYLE:
+                g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
+                SetStyle(-1, FALSE);
+                break;
+        }
+    }
 }
 
 // PC 0x00538960
@@ -654,24 +672,6 @@ void CPanelCharacterModelSelect::SwapRIMs()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1412,22 +1412,4 @@ void CPanelCharacterModelSelect::StartupAnimation()
     m_nPreviousStyle = -1;
     m_nCurrentStyle = 0;
     SwapRIMs();
-}
-
-void CPanelCharacterModelSelect::OnLeftTrigger(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1)
-    {
-        switch (m_nStep)
-        {
-            case CUSTOM_STEP_STATS:
-                g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
-                SetStat(m_nCurrentStat, -1);
-                break;
-            case CUSTOM_STEP_STYLE:
-                g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
-                SetStyle(-1, FALSE);
-                break;
-        }
-    }
 }

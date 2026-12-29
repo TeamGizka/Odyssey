@@ -113,7 +113,7 @@ int currentoverflow = 0;
 bool bCareAboutLum = true;
 TEXTUREMEMORYSTATS g_staticTMS;
 TEXTUREMEMORYSTATS g_dynamicTMS;
-int maxtexid;
+
 static void SwapTextures(CAurTextureBasic*& pFirst, CAurTextureBasic*& pSecond)
 {
     CAurTextureBasic* pTemp = pFirst;
@@ -310,6 +310,8 @@ inline void D3DRender::GenTextures(unsigned int nCount, unsigned int* pTextures)
         }
     }
 }
+
+int maxtexid;
 
 List<CAurTextureBasic*> CAurTextureBasic::m_OrderedTextureList;
 List<CAurTextureBasic*> CAurTextureBasic::m_StaticTextureList;
@@ -1807,6 +1809,11 @@ CAurTexture* AurTextureGetNormalizationCubeMap()
     return AurTextureGetImpl("NormCubeMap", true);
 }
 
+CAurTexture* AurTextureGetShadowMap()
+{
+    return AurTextureGetImpl("ShadowMap", true);
+}
+
 // PC 0x0059CB30
 CAurTexture* AurTextureGetNULL()
 {
@@ -1910,11 +1917,6 @@ CAurTexture* AurTextureGetImpl(const char* sName, bool bSpecial)
     RefreshTextures.Add(pTexture);
     pTexture->m_nRefCount++;
     return pTexture;
-}
-
-CAurTexture* AurTextureGetShadowMap()
-{
-    return AurTextureGetImpl("ShadowMap", true);
 }
 
 // PC 0x0059CC80

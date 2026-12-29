@@ -34,12 +34,6 @@ void CMovementSystem::GetResultingPositionAndVelocity(const Vector& vAcceleratio
     *pvPosition += *pvVelocity * fTime;
 }
 
-void CMovementSystem::ApplyAcceleration_Standard(const Vector& vAcceleration, const Vector& vVelocity, Vector* pvPosition, Vector* pvVelocity, float fMaxVelocity, float fTime)
-{
-    *pvVelocity = vAcceleration * fTime + vVelocity;
-    *pvPosition += *pvVelocity * fTime;
-}
-
 // PC 0x0045CFC0
 void CMovementSystem::ApplyAcceleration_RK4(const Vector& vAcceleration, Vector* pvPosition, Vector* pvVelocity, float fMaxVelocity, float fTime)
 {
@@ -107,6 +101,11 @@ int CMovementSystem::Move(CMoveData& cMoveData)
         }
         return FALSE;
     }
+}
+
+BOOL CMovementSystem::ShouldNotMoveYet(CMoveData& cMoveData)
+{
+    return cMoveData.m_vDesiredVelocity.IsZero();
 }
 
 // PC 0x0045D6B0
@@ -338,6 +337,12 @@ Vector CMovementSystem::ModifyVelocity(CMoveData& cMoveData)
     return vVelocity;
 }
 
+void CMovementSystem::ApplyAcceleration_Standard(const Vector& vAcceleration, const Vector& vVelocity, Vector* pvPosition, Vector* pvVelocity, float fMaxVelocity, float fTime)
+{
+    *pvVelocity = vAcceleration * fTime + vVelocity;
+    *pvPosition += *pvVelocity * fTime;
+}
+
 // PC 0x0045D480
 Vector CMovementSystem::ApplySpinRate(const Vector& vCurrent, const Vector& vDesired, float fDegrees)
 {
@@ -469,9 +474,4 @@ int CMovementSystem::MoveExplore(CMoveData& cMoveData)
         }
     }
     return bReached;
-}
-
-BOOL CMovementSystem::ShouldNotMoveYet(CMoveData& cMoveData)
-{
-    return cMoveData.m_vDesiredVelocity.IsZero();
 }

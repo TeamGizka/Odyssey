@@ -527,18 +527,6 @@ void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* 
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004BF730
 void LandingEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
@@ -563,6 +551,18 @@ void FootstepEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pE
 void SetFootstepL(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
 {
     ((CCreature*)pUserData)->m_nAnimModFlags |= ANIMMOD_FLAG_RUN_TRANSITION;
+}
+
+void CCreature::SetAnimModBit(int nBit, int bSet)
+{
+    if (bSet)
+    {
+        m_nAnimModFlags |= nBit;
+    }
+    else
+    {
+        m_nAnimModFlags &= ~nBit;
+    }
 }
 
 // PC 0x004B95D0
@@ -3568,18 +3568,6 @@ void CCreature::HandleFootsteps(ECreatureFootstep eFootstep, CAurObject* pObject
     CCrustEffect::CreateFireAndForget(cEffect, vPosition, EFFECT_LOD_ALWAYS, DUSTPUFF_DURATION, m_cPositional.m_vOrientation);
 }
 
-void CCreature::SetAnimModBit(int nBit, int bSet)
-{
-    if (bSet)
-    {
-        m_nAnimModFlags |= nBit;
-    }
-    else
-    {
-        m_nAnimModFlags &= ~nBit;
-    }
-}
-
 BOOL CCreature::IsDyingAnimationName(char* sName)
 {
     return strcmp(sName, "diebck2") == 0;
@@ -4976,6 +4964,18 @@ void CCreature::SlamVFXCallBack(CAurObject* pObject, char* szEvent, void* pUserD
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -11620,11 +11620,6 @@ void CCreature::AcquireWeapon(int nWeapon, int nCount, int bSilent)
     GetCGameObject_Inventory()->AddItem(nWeapon, nCount, FALSE);
 }
 
-float CCreature::GetFocusPacketsMax()
-{
-    return m_cFocus.GetPacketsMax();
-}
-
 // PC 0x004B8340
 int CCreature::GetFocusTimeMax()
 {
@@ -11845,6 +11840,11 @@ BOOL CCreature::CreateKnockbackEffect(int nRow, const CObjectId& oidSource, int 
 void CCreature::ApplyKnockbackInRadius(float fRadius, int nDamage, BOOL bAllies)
 {
     m_pKnockbackInfo->ApplyKnockbackInRadius(fRadius, nDamage, bAllies);
+}
+
+float CCreature::GetFocusPacketsMax()
+{
+    return m_cFocus.GetPacketsMax();
 }
 
 // PC 0x004BE8A0
@@ -14076,6 +14076,26 @@ void CCreature::ApplyStyleLevelUpChoice(CStyleDescriptorSimple* pStyle, int nLev
     ApplyStyleLevelUpRow(pStyle, nRow);
 }
 
+char* BodyOverMat(char* sArguments)
+{
+    int nMaterial = atoi(sArguments);
+    if (g_pAppBase->GetCampaign()->GetPlayerCreature()->SetOverrideBodyMaterial(nMaterial))
+    {
+        return "Yay!";
+    }
+    return "Neg.";
+}
+
+char* HeadOverMat(char* sArguments)
+{
+    int nMaterial = atoi(sArguments);
+    if (g_pAppBase->GetCampaign()->GetPlayerCreature()->SetOverrideHeadMaterial(nMaterial))
+    {
+        return "Yay!";
+    }
+    return "Neg.";
+}
+
 // PC 0x004B8840
 BOOL CCreature::GetIsNeutral()
 {
@@ -14336,26 +14356,6 @@ void CCreature::ApplyStyleLevelUpRow(CStyleDescriptorSimple* pStyle, int nRow)
         }
         ApplyEffect(pEffect, FALSE, FALSE);
     }
-}
-
-char* BodyOverMat(char* sArguments)
-{
-    int nMaterial = atoi(sArguments);
-    if (g_pAppBase->GetCampaign()->GetPlayerCreature()->SetOverrideBodyMaterial(nMaterial))
-    {
-        return "Yay!";
-    }
-    return "Neg.";
-}
-
-char* HeadOverMat(char* sArguments)
-{
-    int nMaterial = atoi(sArguments);
-    if (g_pAppBase->GetCampaign()->GetPlayerCreature()->SetOverrideHeadMaterial(nMaterial))
-    {
-        return "Yay!";
-    }
-    return "Neg.";
 }
 
 // PC 0x004CAF70

@@ -446,11 +446,6 @@ int animremove(char* sArguments)
     return Gob::ANIMATION_FLAG_STOP;
 }
 
-bool Gob::CheckEvent(float fTime, bool bForce)
-{
-    return true;
-}
-
 // PC 0x005FF9C0
 void AnimationParseField(void* pAnimation, char* sField)
 {
@@ -614,6 +609,11 @@ Animation* FindRegularAnimation(Model* pModel, char* sName, bool bSearchSupermod
         }
     }
     return 0;
+}
+
+bool Gob::CheckEvent(float fTime, bool bForce)
+{
+    return true;
 }
 
 // PC 0x00603470
@@ -4173,8 +4173,6 @@ void Gob::Animate(float fTimeStep)
         }
     }
 }
-
-
 
 // A key of a weighted run turns the head about three axes and each eye about two.
 #define FACE_ANGLES 7

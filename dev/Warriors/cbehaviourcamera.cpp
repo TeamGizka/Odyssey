@@ -1273,6 +1273,11 @@ void CCameraKingdom::SetDefaultCamPosition(int bInstant)
     }
 }
 
+BOOL CCameraKingdom::HitCheckCreatures(Vector& vPosition, CWalkHitInfo* pHitInfo)
+{
+    return TRUE;
+}
+
 // PC 0x00420330
 int CCameraKingdom::CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit)
 {
@@ -1479,11 +1484,6 @@ Vector CCameraKingdom::GetCameraPosition(Vector vPosition, int bInstant)
     vCamera = ClipCamera(vCamera);
     m_fHeight = m_fGroundHeight - vCamera.m_fZ;
     return vCamera;
-}
-
-BOOL CCameraKingdom::HitCheckCreatures(Vector& vPosition, CWalkHitInfo* pHitInfo)
-{
-    return TRUE;
 }
 
 // PC 0x00420F60

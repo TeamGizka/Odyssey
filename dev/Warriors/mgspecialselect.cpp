@@ -152,9 +152,6 @@
 //
 //
 //
-//
-//
-//
 
 // PC 0x00592B10
 CPanelMGSpecialSelect::CPanelMGSpecialSelect(CGuiManager* pManager)
@@ -230,6 +227,18 @@ void CPanelMGSpecialSelect::OnEnter(CGuiControl* pControl, long nParam)
     UpdateDescription();
 }
 
+void CPanelMGSpecialSelect::OnExit(CGuiControl* pControl, long nParam)
+{
+}
+
+void CPanelMGSpecialSelect::OnListUp(CGuiControl* pControl, long nParam)
+{
+}
+
+void CPanelMGSpecialSelect::OnListDown(CGuiControl* pControl, long nParam)
+{
+}
+
 // PC 0x00591B80
 CPanelMGSpecialSelect::~CPanelMGSpecialSelect()
 {
@@ -249,15 +258,6 @@ void CPanelMGSpecialSelect::OnGo(CGuiControl* pControl, long nParam)
         pOptions->m_anMGSpecial[j] = anWeapons[j];
     g_pAppBase->GetGameOptions()->SaveToDisk();
     g_pAppBase->GetCampaign()->ActivateMiniGame(m_nMissionGroup, m_sAreaTag, m_sWaypoint, m_bReserved10992, m_nReserved10996, m_bFromMenu, anWeapons[0], anWeapons[1], anWeapons[2]);
-}
-
-// PC 0x00591790
-BOOL CPanelMGSpecialSelect::ActiveIsSelected()
-{
-    BOOL bActive = FALSE;
-    for (int i = 0; i < MG_SPECIAL_SLOTS && !bActive; i++)
-        bActive = m_pActiveControl == &m_btnSpecial[i];
-    return bActive;
 }
 
 // PC 0x00592190
@@ -576,6 +576,15 @@ void CPanelMGSpecialSelect::OnAdd(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x00591790
+BOOL CPanelMGSpecialSelect::ActiveIsSelected()
+{
+    BOOL bActive = FALSE;
+    for (int i = 0; i < MG_SPECIAL_SLOTS && !bActive; i++)
+        bActive = m_pActiveControl == &m_btnSpecial[i];
+    return bActive;
+}
+
 // PC 0x005917C0
 void CPanelMGSpecialSelect::EnableSelected(int nSlot, unsigned int nStrRef, CExoString sIcon, int nWeapon)
 {
@@ -752,18 +761,6 @@ void CPanelMGSpecialSelect::UpdateDescription()
         else
             m_lbDescription.SetItemsOversized(FALSE);
     }
-}
-
-void CPanelMGSpecialSelect::OnExit(CGuiControl* pControl, long nParam)
-{
-}
-
-void CPanelMGSpecialSelect::OnListUp(CGuiControl* pControl, long nParam)
-{
-}
-
-void CPanelMGSpecialSelect::OnListDown(CGuiControl* pControl, long nParam)
-{
 }
 
 // PC 0x00592A90

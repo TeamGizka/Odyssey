@@ -381,6 +381,15 @@ CNodeMaterial* CAurMaterialLibrary::AddByID(CNodeMaterial* pMaterial, unsigned i
     }
 }
 
+bool CAurMaterialLibrary::GetHighestUsedMaterialID(unsigned int& nID)
+{
+    int nCount = m_lstMaterialsByID.GetSize();
+    if (nCount == 0)
+        return false;
+    nID = m_lstMaterialsByID[nCount - 1]->m_nMaterialID;
+    return true;
+}
+
 // PC 0x005D8FF0
 CNodeMaterial* CAurMaterialLibrary::AddNewMaterialToBinarize(CNodeMaterial* pMaterial)
 {
@@ -563,14 +572,6 @@ void CAurMaterialLibrary::AddSorted(CNodeMaterial* pMaterial)
     }
 }
 
-bool CAurMaterialLibrary::GetHighestUsedMaterialID(unsigned int& nID)
-{
-    int nCount = m_lstMaterialsByID.GetSize();
-    if (nCount == 0)
-        return false;
-    nID = m_lstMaterialsByID[nCount - 1]->m_nMaterialID;
-    return true;
-}
 // PC 0x005D8B00
 void CAurMaterialLibrary::AddSortedByID(CNodeMaterial* pMaterial)
 {

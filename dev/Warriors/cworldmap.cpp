@@ -479,13 +479,6 @@ float g_fWorldMapSpeedUpAmount;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0058FFE0
 CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
@@ -880,6 +873,13 @@ void CPanelWorldMap::DrawAfterAllControls(float fElapsed)
         m_lblText.SetEnabledFlag(TRUE);
         m_lblText.Draw(fElapsed);
     }
+}
+
+void CPanelWorldMap::WorldSpaceToWindowSpace(const Vector& vWorld, Vector& vWindow)
+{
+    CGuiExtent& cExtent = m_lblMapImage.m_cExtent;
+    vWindow.m_fX = (float)cExtent.m_nWidth * vWorld.m_fX / (float)m_nWorldWidth + (float)cExtent.m_nLeft;
+    vWindow.m_fY = (float)cExtent.m_nHeight * vWorld.m_fY / (float)m_nWorldHeight + (float)cExtent.m_nTop;
 }
 
 // PC 0x0058F090
@@ -1606,13 +1606,6 @@ void CPanelWorldMap::DrawFogOfWar()
     }
 }
 
-void CPanelWorldMap::WorldSpaceToWindowSpace(const Vector& vWorld, Vector& vWindow)
-{
-    CGuiExtent& cExtent = m_lblMapImage.m_cExtent;
-    vWindow.m_fX = (float)cExtent.m_nWidth * vWorld.m_fX / (float)m_nWorldWidth + (float)cExtent.m_nLeft;
-    vWindow.m_fY = (float)cExtent.m_nHeight * vWorld.m_fY / (float)m_nWorldHeight + (float)cExtent.m_nTop;
-}
-
 // PC 0x0058C0F0
 void CPanelWorldMap::OnPlayerMovementX(CGuiControl* pControl, long nParam)
 {
@@ -1708,6 +1701,13 @@ void CPanelWorldMap::OnPlayerMovementY(CGuiControl* pControl, long nParam)
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

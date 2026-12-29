@@ -780,6 +780,23 @@ CExoMoviePlayer::~CExoMoviePlayer()
     ShutDown();
 }
 
+void CExoMoviePlayer::Init()
+{
+    m_nReserved44 = (int)D3DRender::cm_lpd3dDevice;
+    if (m_pInputType == NULL)
+        m_pInputType = new CInputTypeManager(INPUT_TYPE_MOVIE);
+    m_nReserved52 = 0;
+    m_afReserved56[0] = 0.0f;
+    m_afReserved56[1] = 0.0f;
+    m_fFrameTime = 0.0f;
+    m_bPlaying = FALSE;
+}
+
+void CExoMoviePlayer::StartBlockingMovie(const CResRef& cMovie)
+{
+    PlayBink(cMovie);
+}
+
 // PC 0x0067F320
 int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
 {
@@ -976,23 +993,6 @@ void CExoMoviePlayer::RemoveInputClass()
 {
     delete m_pInputType;
     m_pInputType = NULL;
-}
-
-void CExoMoviePlayer::Init()
-{
-    m_nReserved44 = (int)D3DRender::cm_lpd3dDevice;
-    if (m_pInputType == NULL)
-        m_pInputType = new CInputTypeManager(INPUT_TYPE_MOVIE);
-    m_nReserved52 = 0;
-    m_afReserved56[0] = 0.0f;
-    m_afReserved56[1] = 0.0f;
-    m_fFrameTime = 0.0f;
-    m_bPlaying = FALSE;
-}
-
-void CExoMoviePlayer::StartBlockingMovie(const CResRef& cMovie)
-{
-    PlayBink(cMovie);
 }
 
 // PC 0x0067F280

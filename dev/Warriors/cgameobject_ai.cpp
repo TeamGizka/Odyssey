@@ -574,6 +574,16 @@ BOOL CGameObject_AI::Save(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 
+unsigned short CGameObject_AI::GetNewGroupID()
+{
+    m_nCurrentGroupId = m_nNextGroupId++;
+    if (m_nNextGroupId == 0xFFFF)
+    {
+        m_nNextGroupId = 0;
+    }
+    return m_nCurrentGroupId;
+}
+
 // PC 0x004DA480
 void CGameObject_AI::AddAction(
     unsigned long nActionType, unsigned short nGroupId,
@@ -669,16 +679,6 @@ void CGameObject_AI::AddAction(
     m_lActionQueue.AddTail(pNode);
 
     TestActionList();
-}
-
-unsigned short CGameObject_AI::GetNewGroupID()
-{
-    m_nCurrentGroupId = m_nNextGroupId++;
-    if (m_nNextGroupId == 0xFFFF)
-    {
-        m_nNextGroupId = 0;
-    }
-    return m_nCurrentGroupId;
 }
 
 // PC 0x004D94B0

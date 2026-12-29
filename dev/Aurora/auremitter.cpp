@@ -56,7 +56,6 @@ extern int countfaces;
 extern int enableshadows;
 #define MIN_BIRTH_DISTANCE_SQUARED 2.25f
 
-
 // Packs four floats from 0 to 1 into a vertex color
 static DWORD PackColor(float fRed, float fGreen, float fBlue, float fAlpha)
 {
@@ -96,6 +95,21 @@ static float GetObjectAlpha(CAurObject* pObject)
     return fAlpha;
 }
 
+float GetAdjustedBirthRate(float fBirthRate, float fCameraDistanceSquared)
+{
+    float fAdjustedRate = 0.0f;
+
+    if (fCameraDistanceSquared >= MIN_BIRTH_DISTANCE_SQUARED)
+    {
+        fAdjustedRate = fBirthRate;
+        if (enableshadows == 0)
+        {
+            fAdjustedRate *= 0.5f;
+        }
+    }
+    return fAdjustedRate;
+}
+
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
 // PC 0x0063A0E0
@@ -118,20 +132,6 @@ void SetEmitterTarget(CAurObject* pObject, AuroraEvent nEvent, void* pData, void
 void Detonate(CAurObject* pObject, char* sEvent, void* pData, void* pUserData)
 {
     static_cast<PartEmitter*>(pData)->m_bDetonated = true;
-}
-float GetAdjustedBirthRate(float fBirthRate, float fCameraDistanceSquared)
-{
-    float fAdjustedRate = 0.0f;
-
-    if (fCameraDistanceSquared >= MIN_BIRTH_DISTANCE_SQUARED)
-    {
-        fAdjustedRate = fBirthRate;
-        if (enableshadows == 0)
-        {
-            fAdjustedRate *= 0.5f;
-        }
-    }
-    return fAdjustedRate;
 }
 
 unsigned char MdlNodeEmitter::IsPointToPoint()

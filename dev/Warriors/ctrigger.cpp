@@ -647,6 +647,11 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
     cData.Free();
 }
 
+void CCombatAreaInfo::ActivateSubCombatEndForTransformation()
+{
+    RunCombatAreaScript(COMBATAREA_SCRIPT_SUBCOMBATEND);
+}
+
 void CCombatAreaInfo::OnEnter(const CObjectId& oidObject)
 {
     AddParticipant(oidObject);
@@ -675,11 +680,6 @@ void CCombatAreaInfo::OnExit(const CObjectId& oidObject)
     RemoveParticipant(oidObject);
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1640,11 +1640,6 @@ void CCombatAreaInfo::ActivateSubCombatEnd()
             }
         }
     }
-}
-
-void CCombatAreaInfo::ActivateSubCombatEndForTransformation()
-{
-    RunCombatAreaScript(COMBATAREA_SCRIPT_SUBCOMBATEND);
 }
 
 // No PC copy: inlined into its callers

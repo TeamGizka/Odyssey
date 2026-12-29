@@ -1210,6 +1210,16 @@ int CCombatAI::DoAttack(int nMove)
     return TRUE;
 }
 
+void CCombatAIQueue::AddToQueue(int nMove, int nType, float fDistance, Vector vPosition)
+{
+    CCombatAIElement cElement;
+    cElement.m_nMove = nMove;
+    cElement.m_nType = nType;
+    cElement.m_fDistance = fDistance;
+    cElement.m_vPosition = vPosition;
+    m_lElements.Add(cElement);
+}
+
 // PC 0x0043C870
 int CCombatAI::DoBlock(int bMoveAway)
 {
@@ -3226,6 +3236,11 @@ void CCombatAI::VerifyFocusMode()
     }
 }
 
+void CCombatAIQueue::RemoveElement(int nIndex)
+{
+    m_lElements.DelIndex(nIndex);
+}
+
 // PC 0x00439030
 void CCombatAIQueue::AddElement(int nMove, int nType, float fDistance, Vector vPosition)
 {
@@ -3255,16 +3270,6 @@ float CCombatAI::GetMoveMinRange(int nAnimation, int nStyle)
         return fRange + fPadding;
     }
     return 0.0f;
-}
-
-void CCombatAIQueue::AddToQueue(int nMove, int nType, float fDistance, Vector vPosition)
-{
-    CCombatAIElement cElement;
-    cElement.m_nMove = nMove;
-    cElement.m_nType = nType;
-    cElement.m_fDistance = fDistance;
-    cElement.m_vPosition = vPosition;
-    m_lElements.Add(cElement);
 }
 
 // PC 0x00438040
@@ -3590,11 +3595,6 @@ void CCombatAIQueue::CleanCombatQueue()
     {
         m_lElements.DelIndex(0);
     }
-}
-
-void CCombatAIQueue::RemoveElement(int nIndex)
-{
-    m_lElements.DelIndex(nIndex);
 }
 
 // PC 0x0043DF70

@@ -348,6 +348,16 @@ int CTargetingSystem::SelectCombatTarget(int bCheckArea)
     return FALSE;
 }
 
+void CTargetingSystem::SetIsPlayerTarget(BOOL bIsPlayerTarget)
+{
+    if (bIsPlayerTarget)
+    {
+        CheckForChangesInStatus();
+        m_nReserved20 = 0;
+    }
+    m_nReserved12 = bIsPlayerTarget;
+}
+
 // PC 0x0046FF70
 void CTargetingSystem::SetMainCombatTarget(CObjectId oidTarget, int bForce)
 {
@@ -514,16 +524,6 @@ void CTargetingSystem::SetBackgroundCombatTarget(CObjectId oidTarget)
     m_pCreature->ReorientToCombatTarget(NULL, TRUE, FALSE);
 }
 
-void CTargetingSystem::SetIsPlayerTarget(BOOL bIsPlayerTarget)
-{
-    if (bIsPlayerTarget)
-    {
-        CheckForChangesInStatus();
-        m_nReserved20 = 0;
-    }
-    m_nReserved12 = bIsPlayerTarget;
-}
-
 // PC 0x0046F370
 CObjectId CTargetingSystem::GetBackgroundCombatTarget()
 {
@@ -680,6 +680,17 @@ void CTargetingSystem::FindNewTargetForPlayer(CPlayerCreature* pPlayer)
     }
 }
 
+BOOL CTargetingSystem::IsCombatAlly(const CObjectId& oidTarget, int bCheckArea)
+{
+    CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
+    if (pTarget)
+    {
+        int nValidity = GetCombatTargetValidity(pTarget, bCheckArea);
+        return nValidity == TARGET_VALIDITY_FRIENDLY || nValidity == TARGET_VALIDITY_NEUTRAL;
+    }
+    return FALSE;
+}
+
 // PC 0x0046FD40
 BOOL CTargetingSystem::ShareSameCombatAreas(CCreature* pFirst, CCreature* pSecond)
 {
@@ -793,17 +804,6 @@ BOOL CTargetingSystem::HasLockedPlayer()
     if (m_oidLastTarget != CObjectId::INVALID_OID && m_oidLastTarget == g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId())
     {
         return TRUE;
-    }
-    return FALSE;
-}
-
-BOOL CTargetingSystem::IsCombatAlly(const CObjectId& oidTarget, int bCheckArea)
-{
-    CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
-    if (pTarget)
-    {
-        int nValidity = GetCombatTargetValidity(pTarget, bCheckArea);
-        return nValidity == TARGET_VALIDITY_FRIENDLY || nValidity == TARGET_VALIDITY_NEUTRAL;
     }
     return FALSE;
 }

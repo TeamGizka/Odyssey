@@ -9,7 +9,6 @@
 
 extern float alphatest;
 
-
 // PC 0x005F4090
 CAurTexture* LoadTexture(const char* sName)
 {
@@ -258,6 +257,14 @@ char* EditMaterial(char* sArguments)
     return "SUCCESS\n";
 }
 
+char* EditGobMaterial(char* sArguments)
+{
+    char sCommand[256];
+
+    safesprintf(sCommand, 256, "%d %s", 0, sArguments);
+    return EditMaterial(sCommand);
+}
+
 char* EditRoomMaterial(char* sArguments)
 {
     char sCommand[256];
@@ -270,14 +277,6 @@ char* EditRoomMaterial(char* sArguments)
 CBaseMaterial::~CBaseMaterial()
 {
     ClearTextures();
-}
-
-char* EditGobMaterial(char* sArguments)
-{
-    char sCommand[256];
-
-    safesprintf(sCommand, 256, "%d %s", 0, sArguments);
-    return EditMaterial(sCommand);
 }
 
 // PC 0x005F40D0

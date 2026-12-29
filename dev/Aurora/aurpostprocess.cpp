@@ -1842,6 +1842,31 @@ void MdlNodeTriMesh::InternalPostProcess(int nPass, MdlNode* pRoot)
     }
 }
 
+void MdlNodeTriMesh::ComputeLocalSurfaceArea(List<MaxFace>& lFaces, float& fArea)
+{
+    fArea = 0.0f;
+    unsigned long nPool = m_pModel->AsModel()->m_nVertexPool;
+    unsigned char* pData = (unsigned char*)D3DRender::LockPool(nPool, 0, 0, D3DLOCK_READONLY);
+    unsigned int nOffset = m_nVertexOffset;
+    for (int i = 0; i < lFaces.m_nCount; i++)
+    {
+        float* pVertex0 = (float*)(pData + nOffset + m_nVertexStride * lFaces[i].m_anVertexIndices[0]);
+        Vector vVertex0(pVertex0[0], pVertex0[1], pVertex0[2]);
+        float* pVertex1 = (float*)(pData + nOffset + m_nVertexStride * lFaces[i].m_anVertexIndices[1]);
+        Vector vVertex1(pVertex1[0], pVertex1[1], pVertex1[2]);
+        float* pVertex2 = (float*)(pData + nOffset + m_nVertexStride * lFaces[i].m_anVertexIndices[2]);
+        Vector vVertex2(pVertex2[0], pVertex2[1], pVertex2[2]);
+        Vector vEdge1 = vVertex1 - vVertex0;
+        Vector vEdge2 = vVertex2 - vVertex0;
+        Vector vNormal = cross(vEdge2, vEdge1);
+        float fFaceArea = magnitude(vNormal);
+        fFaceArea *= 0.5f;
+        fArea += fFaceArea;
+    }
+    nPool = m_pModel->AsModel()->m_nVertexPool;
+    D3DRender::UnlockPool(nPool);
+}
+
 // PC 0x0061E0F0
 void MdlNodeTriMesh::CreateInterleavedData()
 {
@@ -1945,31 +1970,6 @@ bool MdlNodeTriMesh::VerifyValidTriMeshDataDispatch()
         return AsMdlNodeCloth()->InternalVerifyValidTriMeshData() ? true : false;
     }
     return false;
-}
-
-void MdlNodeTriMesh::ComputeLocalSurfaceArea(List<MaxFace>& lFaces, float& fArea)
-{
-    fArea = 0.0f;
-    unsigned long nPool = m_pModel->AsModel()->m_nVertexPool;
-    unsigned char* pData = (unsigned char*)D3DRender::LockPool(nPool, 0, 0, D3DLOCK_READONLY);
-    unsigned int nOffset = m_nVertexOffset;
-    for (int i = 0; i < lFaces.m_nCount; i++)
-    {
-        float* pVertex0 = (float*)(pData + nOffset + m_nVertexStride * lFaces[i].m_anVertexIndices[0]);
-        Vector vVertex0(pVertex0[0], pVertex0[1], pVertex0[2]);
-        float* pVertex1 = (float*)(pData + nOffset + m_nVertexStride * lFaces[i].m_anVertexIndices[1]);
-        Vector vVertex1(pVertex1[0], pVertex1[1], pVertex1[2]);
-        float* pVertex2 = (float*)(pData + nOffset + m_nVertexStride * lFaces[i].m_anVertexIndices[2]);
-        Vector vVertex2(pVertex2[0], pVertex2[1], pVertex2[2]);
-        Vector vEdge1 = vVertex1 - vVertex0;
-        Vector vEdge2 = vVertex2 - vVertex0;
-        Vector vNormal = cross(vEdge2, vEdge1);
-        float fFaceArea = magnitude(vNormal);
-        fFaceArea *= 0.5f;
-        fArea += fFaceArea;
-    }
-    nPool = m_pModel->AsModel()->m_nVertexPool;
-    D3DRender::UnlockPool(nPool);
 }
 
 // PC 0x0061E200

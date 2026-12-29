@@ -843,75 +843,6 @@ BOOL g_bInHenchmanPolymorph = FALSE;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // The storage's Clean; the image has no copy of its own (every call is expanded)
 void CCampaign::Clean()
@@ -1476,6 +1407,83 @@ int CCampaign::CopyToInProgress(const CExoString& sName, BOOL bCopy)
     return 0;
 }
 
+// The steps of a save in progress on the loading screen
+#define SAVE_LOADING_SCREEN_STEP(bPresent) \
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN)) \
+    { \
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep(); \
+        UpdateScreen(FALSE, bPresent); \
+    }
+
+BOOL CCampaign::SaveCombatRetryToDisk(CExoString& sSavePath)
+{
+    CExoString sGFFName;
+    CExoString sDirectory;
+    CExoString sPath;
+    CExoString sSearch;
+    CExoString sFileName;
+
+    if (m_pCombatRetryData == NULL)
+    {
+        return FALSE;
+    }
+    sPath.Format("SCRATCH:\\%s\\", "COMBATRETRY");
+    sDirectory = sPath;
+    sPath = g_pExoBase->GetExoAliasList()->ResolveFileName(sPath, RESTYPE_INVALID, FALSE);
+    sSearch.Format("%s%s", sPath.CStr(), "*");
+
+    WIN32_FIND_DATA cFindData;
+    HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
+    if (hFind != INVALID_HANDLE_VALUE)
+    {
+        do
+        {
+            if (cFindData.cFileName[0] != '.')
+            {
+                sFileName.Format("%s%s", sPath.CStr(), cFindData.cFileName);
+                BOOL bDeleted = DeleteFile(sFileName.CStr());
+                if (!bDeleted)
+                {
+                    FindClose(hFind);
+                    return FALSE;
+                }
+            }
+        }
+        while (FindNextFile(hFind, &cFindData));
+        FindClose(hFind);
+    }
+
+    CreateDirectory(sPath.CStr(), NULL);
+    HANDLE hFile = CreateFile(sPath.CStr(), GENERIC_ALL, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    if (hFile == INVALID_HANDLE_VALUE)
+    {
+        return FALSE;
+    }
+    CloseHandle(hFile);
+
+    sGFFName.Format("%ssave", sDirectory.CStr());
+    CResGFF* pGFF = new CResGFF();
+    pGFF->GetDataFromPointer(m_pCombatRetryData->m_pCampaignData, m_pCombatRetryData->m_nCampaignDataSize);
+    BOOL bWritten = pGFF->WriteGFFFile(sGFFName, RESTYPE_SAV);
+    delete pGFF;
+    if (!bWritten)
+    {
+        return FALSE;
+    }
+
+    sGFFName.Format("%s%s", sDirectory.CStr(), g_pAppBase->GetCampaign()->GetActiveArea()->GetResRef().GetResRefStr());
+    pGFF = new CResGFF();
+    pGFF->GetDataFromPointer(m_pCombatRetryData->m_pAreaData, m_pCombatRetryData->m_nAreaDataSize);
+    bWritten = pGFF->WriteGFFFile(sGFFName, RESTYPE_SAV);
+    delete pGFF;
+    if (!bWritten)
+    {
+        return FALSE;
+    }
+    sSavePath = sPath;
+    return TRUE;
+}
+
 // PC 0x00426640
 BOOL CCampaign::SaveInProgress(int nSaveType)
 {
@@ -1704,14 +1712,6 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
     }
     return TRUE;
 }
-
-// The steps of a save in progress on the loading screen
-#define SAVE_LOADING_SCREEN_STEP(bPresent) \
-    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN)) \
-    { \
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep(); \
-        UpdateScreen(FALSE, bPresent); \
-    }
 
 // PC 0x00427720
 BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
@@ -2119,75 +2119,6 @@ void CCampaign::CalculateRoom()
     }
 }
 
-BOOL CCampaign::SaveCombatRetryToDisk(CExoString& sSavePath)
-{
-    CExoString sGFFName;
-    CExoString sDirectory;
-    CExoString sPath;
-    CExoString sSearch;
-    CExoString sFileName;
-
-    if (m_pCombatRetryData == NULL)
-    {
-        return FALSE;
-    }
-    sPath.Format("SCRATCH:\\%s\\", "COMBATRETRY");
-    sDirectory = sPath;
-    sPath = g_pExoBase->GetExoAliasList()->ResolveFileName(sPath, RESTYPE_INVALID, FALSE);
-    sSearch.Format("%s%s", sPath.CStr(), "*");
-
-    WIN32_FIND_DATA cFindData;
-    HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
-    if (hFind != INVALID_HANDLE_VALUE)
-    {
-        do
-        {
-            if (cFindData.cFileName[0] != '.')
-            {
-                sFileName.Format("%s%s", sPath.CStr(), cFindData.cFileName);
-                BOOL bDeleted = DeleteFile(sFileName.CStr());
-                if (!bDeleted)
-                {
-                    FindClose(hFind);
-                    return FALSE;
-                }
-            }
-        }
-        while (FindNextFile(hFind, &cFindData));
-        FindClose(hFind);
-    }
-
-    CreateDirectory(sPath.CStr(), NULL);
-    HANDLE hFile = CreateFile(sPath.CStr(), GENERIC_ALL, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_BACKUP_SEMANTICS, NULL);
-    if (hFile == INVALID_HANDLE_VALUE)
-    {
-        return FALSE;
-    }
-    CloseHandle(hFile);
-
-    sGFFName.Format("%ssave", sDirectory.CStr());
-    CResGFF* pGFF = new CResGFF();
-    pGFF->GetDataFromPointer(m_pCombatRetryData->m_pCampaignData, m_pCombatRetryData->m_nCampaignDataSize);
-    BOOL bWritten = pGFF->WriteGFFFile(sGFFName, RESTYPE_SAV);
-    delete pGFF;
-    if (!bWritten)
-    {
-        return FALSE;
-    }
-
-    sGFFName.Format("%s%s", sDirectory.CStr(), g_pAppBase->GetCampaign()->GetActiveArea()->GetResRef().GetResRefStr());
-    pGFF = new CResGFF();
-    pGFF->GetDataFromPointer(m_pCombatRetryData->m_pAreaData, m_pCombatRetryData->m_nAreaDataSize);
-    bWritten = pGFF->WriteGFFFile(sGFFName, RESTYPE_SAV);
-    delete pGFF;
-    if (!bWritten)
-    {
-        return FALSE;
-    }
-    sSavePath = sPath;
-    return TRUE;
-}
-
 // PC 0x004246D0
 CArea* CCampaign::GetActiveArea()
 {
@@ -2559,15 +2490,6 @@ void CCampaign::DestroyStaticCResObjects(unsigned long nObjectType)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-
 // PC 0x004295C0
 CCreature* CCampaign::GetTotalCreature(unsigned int nIndex)
 {
@@ -2641,15 +2563,6 @@ unsigned short CCampaign::GetAreaStateByTag(const CExoString& sTag)
     return 0;
 }
 
-unsigned short CCampaign::GetAreaStateByNumber(int nArea)
-{
-    if (nArea > 0 && nArea < m_aAreaCache.num)
-    {
-        return m_aAreaCache[nArea].m_nState;
-    }
-    return 0;
-}
-
 // PC 0x004297E0
 unsigned long CCampaign::GetAreaVisitedByTag(const CExoString& sTag)
 {
@@ -2663,6 +2576,15 @@ unsigned long CCampaign::GetAreaVisitedByTag(const CExoString& sTag)
         {
             return m_aAreaCache[nArea].m_nVisits;
         }
+    }
+    return 0;
+}
+
+unsigned short CCampaign::GetAreaStateByNumber(int nArea)
+{
+    if (nArea > 0 && nArea < m_aAreaCache.num)
+    {
+        return m_aAreaCache[nArea].m_nState;
     }
     return 0;
 }
@@ -2769,6 +2691,84 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

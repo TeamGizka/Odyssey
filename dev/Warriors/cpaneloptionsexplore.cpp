@@ -227,32 +227,6 @@ void CPanelOptionsController::SetupDefaultControls()
     DrawButtons();
 }
 
-// PC 0x00577A90
-int CPanelOptionsController::GetCustomActionForString(STRREF nStrRef, int nMode)
-{
-    if (nMode == CONTROL_MODE_COMBAT)
-    {
-        for (int nAction = 0; nAction < CONTROL_NUM_COMBAT_ACTIONS; nAction++)
-        {
-            if (GetStringForCustomAction(nAction, nMode) == nStrRef)
-            {
-                return nAction;
-            }
-        }
-    }
-    else if (nMode == CONTROL_MODE_EXPLORE)
-    {
-        for (int nAction = 0; nAction < CONTROL_NUM_EXPLORE_ACTIONS; nAction++)
-        {
-            if (GetStringForCustomAction(nAction, nMode) == nStrRef)
-            {
-                return nAction;
-            }
-        }
-    }
-    return -1;
-}
-
 // PC 0x005782E0
 void CPanelOptionsController::SetupAlternateControls()
 {
@@ -318,6 +292,32 @@ STRREF CPanelOptionsController::GetStringForCustomButton(int nButton, int nMode)
         }
     }
     return CONTROL_STRREF_UNASSIGNED;
+}
+
+// PC 0x00577A90
+int CPanelOptionsController::GetCustomActionForString(STRREF nStrRef, int nMode)
+{
+    if (nMode == CONTROL_MODE_COMBAT)
+    {
+        for (int nAction = 0; nAction < CONTROL_NUM_COMBAT_ACTIONS; nAction++)
+        {
+            if (GetStringForCustomAction(nAction, nMode) == nStrRef)
+            {
+                return nAction;
+            }
+        }
+    }
+    else if (nMode == CONTROL_MODE_EXPLORE)
+    {
+        for (int nAction = 0; nAction < CONTROL_NUM_EXPLORE_ACTIONS; nAction++)
+        {
+            if (GetStringForCustomAction(nAction, nMode) == nStrRef)
+            {
+                return nAction;
+            }
+        }
+    }
+    return -1;
 }
 
 void CPanelOptionsController::CustomDone(CGuiControl* pControl, long nParam)

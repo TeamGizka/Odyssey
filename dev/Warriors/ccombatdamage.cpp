@@ -189,6 +189,127 @@ void CKnockbackInfo::SetMoving(BOOL bMoving)
     }
 }
 
+BOOL CKnockbackInfo::CreateKnockbackEffect(int nAnimation, const CObjectId& oidCreator, int nType)
+{
+    if (nType == KNOCKBACK_EFFECT_SLAM)
+    {
+        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_KNOCKBACK, 0);
+        pEffect->SetCreator(oidCreator);
+        pEffect->SetInteger(0, KNOCKBACK_EFFECT_SLAM);
+        m_pCreature->ApplyEffect(pEffect, FALSE, FALSE);
+        return TRUE;
+    }
+    if (nType == KNOCKBACK_EFFECT_PUSH)
+    {
+        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_KNOCKBACK, 0);
+        pEffect->SetCreator(oidCreator);
+        pEffect->SetInteger(0, KNOCKBACK_EFFECT_PUSH);
+        m_pCreature->ApplyEffect(pEffect, FALSE, FALSE);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+void CKnockbackInfo::ApplyKnockbackInRadius(float fRadius, BOOL bSlam, BOOL bMainTarget)
+{
+    CObjectId aoidCreatures[KNOCKBACK_MAX_IN_RADIUS];
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    CObjectId* pList = NULL;
+    int nCount = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(m_pCreature->m_cPositional.m_vPosition, OBJECT_TYPE_CREATURE, fRadius, &pList, TRUE);
+    if (nCount > 0)
+    {
+        int i;
+        for (i = 0; i < nCount && i < KNOCKBACK_MAX_IN_RADIUS; i++)
+        {
+            aoidCreatures[i] = pList[i];
+        }
+        delete[] pList;
+        pList = NULL;
+
+        for (i = 0; i < nCount; i++)
+        {
+            if (pCampaign->GetGameObject(aoidCreatures[i]))
+            {
+                CCreature* pCreature = pCampaign->GetGameObject(aoidCreatures[i])->AsCCreature();
+                if (!pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN) && !pCreature->GetStatus(STATUS_KNOCKED_BACK) && !pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
+                {
+                    CObjectId oidMainTarget = m_pCreature->GetTargetingSystem()->GetMainCombatTarget();
+                    BOOL bReactOnly = !bMainTarget && pCreature->GetId() == oidMainTarget;
+                    CCombatAnimationElement cElement;
+                    CKnockbackInfo* pInfo = pCreature->GetKnockbackInfo();
+                    pInfo->m_vEndPosition = pCreature->m_cPositional.m_vPosition + (pCreature->m_cPositional.m_vPosition - m_pCreature->m_cPositional.m_vPosition) * KNOCKBACK_RADIUS_FACTOR;
+                    float fFacing = (m_pCreature->m_cPositional.m_vPosition - pCreature->m_cPositional.m_vPosition) * pCreature->m_cPositional.m_vOrientation;
+                    if (fFacing >= 0.0f)
+                    {
+                        if (bReactOnly)
+                        {
+                            if (pCreature->GetStatus(STATUS_BLOCKING))
+                            {
+                                cElement.m_nAnimation = DAMAGE_ANIMATION_BLOCK_LARGE_FOCUS;
+                            }
+                            else
+                            {
+                                cElement.m_nAnimation = DAMAGE_ANIMATION_KNOCKDOWN + DAMAGE_ANIMATION_HEAVY;
+                            }
+                        }
+                        else
+                        {
+                            pCreature->GetKnockbackInfo()->m_nDirection = KNOCKBACK_DIRECTION_BACK;
+                        }
+                    }
+                    else if (fFacing <= 0.0f)
+                    {
+                        if (bReactOnly)
+                        {
+                            if (pCreature->GetStatus(STATUS_BLOCKING))
+                            {
+                                cElement.m_nAnimation = DAMAGE_ANIMATION_BLOCK_LARGE_FOCUS;
+                            }
+                            else
+                            {
+                                cElement.m_nAnimation = DAMAGE_ANIMATION_KNOCKDOWN_BACK + DAMAGE_ANIMATION_HEAVY;
+                            }
+                        }
+                        else
+                        {
+                            pCreature->GetKnockbackInfo()->m_nDirection = KNOCKBACK_DIRECTION_FRONT;
+                        }
+                    }
+                    else
+                    {
+                        pCreature->GetKnockbackInfo()->m_nDirection = KNOCKBACK_DIRECTION_BACK;
+                    }
+
+                    if (bReactOnly)
+                    {
+                        pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement, FALSE);
+                    }
+                    else if (bSlam)
+                    {
+                        if (pCreature->GetKnockbackInfo()->m_nDirection == KNOCKBACK_DIRECTION_FRONT)
+                        {
+                            pCreature->GetKnockbackInfo()->m_nGetUpAnimation = KNOCKBACK_ANIMATION_SLAM_FRONT;
+                        }
+                        else
+                        {
+                            pCreature->GetKnockbackInfo()->m_nGetUpAnimation = KNOCKBACK_ANIMATION_SLAM;
+                        }
+                        pCreature->GetKnockbackInfo()->CreateKnockbackEffect(0, m_pCreature->GetId(), KNOCKBACK_EFFECT_SLAM);
+                    }
+                    else
+                    {
+                        pCreature->GetKnockbackInfo()->CreateKnockbackEffect(0, m_pCreature->GetId(), KNOCKBACK_EFFECT_PUSH);
+                    }
+                }
+            }
+        }
+    }
+    if (pList)
+    {
+        delete[] pList;
+    }
+}
+
 // PC 0x004487B0
 void CKnockbackInfo::ResolveKnockbackAnimation(int nDirection)
 {
@@ -332,127 +453,6 @@ float CKnockbackInfo::GetTotalAnimLength()
         return MIN_ANIMATION_LENGTH;
     }
     return fTotalLength;
-}
-
-BOOL CKnockbackInfo::CreateKnockbackEffect(int nAnimation, const CObjectId& oidCreator, int nType)
-{
-    if (nType == KNOCKBACK_EFFECT_SLAM)
-    {
-        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_KNOCKBACK, 0);
-        pEffect->SetCreator(oidCreator);
-        pEffect->SetInteger(0, KNOCKBACK_EFFECT_SLAM);
-        m_pCreature->ApplyEffect(pEffect, FALSE, FALSE);
-        return TRUE;
-    }
-    if (nType == KNOCKBACK_EFFECT_PUSH)
-    {
-        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_KNOCKBACK, 0);
-        pEffect->SetCreator(oidCreator);
-        pEffect->SetInteger(0, KNOCKBACK_EFFECT_PUSH);
-        m_pCreature->ApplyEffect(pEffect, FALSE, FALSE);
-        return TRUE;
-    }
-    return FALSE;
-}
-
-void CKnockbackInfo::ApplyKnockbackInRadius(float fRadius, BOOL bSlam, BOOL bMainTarget)
-{
-    CObjectId aoidCreatures[KNOCKBACK_MAX_IN_RADIUS];
-    CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    CObjectId* pList = NULL;
-    int nCount = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(m_pCreature->m_cPositional.m_vPosition, OBJECT_TYPE_CREATURE, fRadius, &pList, TRUE);
-    if (nCount > 0)
-    {
-        int i;
-        for (i = 0; i < nCount && i < KNOCKBACK_MAX_IN_RADIUS; i++)
-        {
-            aoidCreatures[i] = pList[i];
-        }
-        delete[] pList;
-        pList = NULL;
-
-        for (i = 0; i < nCount; i++)
-        {
-            if (pCampaign->GetGameObject(aoidCreatures[i]))
-            {
-                CCreature* pCreature = pCampaign->GetGameObject(aoidCreatures[i])->AsCCreature();
-                if (!pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN) && !pCreature->GetStatus(STATUS_KNOCKED_BACK) && !pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
-                {
-                    CObjectId oidMainTarget = m_pCreature->GetTargetingSystem()->GetMainCombatTarget();
-                    BOOL bReactOnly = !bMainTarget && pCreature->GetId() == oidMainTarget;
-                    CCombatAnimationElement cElement;
-                    CKnockbackInfo* pInfo = pCreature->GetKnockbackInfo();
-                    pInfo->m_vEndPosition = pCreature->m_cPositional.m_vPosition + (pCreature->m_cPositional.m_vPosition - m_pCreature->m_cPositional.m_vPosition) * KNOCKBACK_RADIUS_FACTOR;
-                    float fFacing = (m_pCreature->m_cPositional.m_vPosition - pCreature->m_cPositional.m_vPosition) * pCreature->m_cPositional.m_vOrientation;
-                    if (fFacing >= 0.0f)
-                    {
-                        if (bReactOnly)
-                        {
-                            if (pCreature->GetStatus(STATUS_BLOCKING))
-                            {
-                                cElement.m_nAnimation = DAMAGE_ANIMATION_BLOCK_LARGE_FOCUS;
-                            }
-                            else
-                            {
-                                cElement.m_nAnimation = DAMAGE_ANIMATION_KNOCKDOWN + DAMAGE_ANIMATION_HEAVY;
-                            }
-                        }
-                        else
-                        {
-                            pCreature->GetKnockbackInfo()->m_nDirection = KNOCKBACK_DIRECTION_BACK;
-                        }
-                    }
-                    else if (fFacing <= 0.0f)
-                    {
-                        if (bReactOnly)
-                        {
-                            if (pCreature->GetStatus(STATUS_BLOCKING))
-                            {
-                                cElement.m_nAnimation = DAMAGE_ANIMATION_BLOCK_LARGE_FOCUS;
-                            }
-                            else
-                            {
-                                cElement.m_nAnimation = DAMAGE_ANIMATION_KNOCKDOWN_BACK + DAMAGE_ANIMATION_HEAVY;
-                            }
-                        }
-                        else
-                        {
-                            pCreature->GetKnockbackInfo()->m_nDirection = KNOCKBACK_DIRECTION_FRONT;
-                        }
-                    }
-                    else
-                    {
-                        pCreature->GetKnockbackInfo()->m_nDirection = KNOCKBACK_DIRECTION_BACK;
-                    }
-
-                    if (bReactOnly)
-                    {
-                        pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement, FALSE);
-                    }
-                    else if (bSlam)
-                    {
-                        if (pCreature->GetKnockbackInfo()->m_nDirection == KNOCKBACK_DIRECTION_FRONT)
-                        {
-                            pCreature->GetKnockbackInfo()->m_nGetUpAnimation = KNOCKBACK_ANIMATION_SLAM_FRONT;
-                        }
-                        else
-                        {
-                            pCreature->GetKnockbackInfo()->m_nGetUpAnimation = KNOCKBACK_ANIMATION_SLAM;
-                        }
-                        pCreature->GetKnockbackInfo()->CreateKnockbackEffect(0, m_pCreature->GetId(), KNOCKBACK_EFFECT_SLAM);
-                    }
-                    else
-                    {
-                        pCreature->GetKnockbackInfo()->CreateKnockbackEffect(0, m_pCreature->GetId(), KNOCKBACK_EFFECT_PUSH);
-                    }
-                }
-            }
-        }
-    }
-    if (pList)
-    {
-        delete[] pList;
-    }
 }
 
 // PC 0x00447C50

@@ -928,6 +928,20 @@ void CPanelControlDisplay::Update(float fElapsed)
     CGuiPanel::Update(fElapsed);
 }
 
+void CPanelControlDisplay::OnChangeItem(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == -1)
+    {
+        int nSelected = pControl->AsCGuiListBox()->GetSelectedItem();
+        if (nSelected >= 0 && nSelected < m_nNumActions && nSelected != m_lbKeys[m_nColumn].GetSelectedItem())
+        {
+            CGuiButton* pButton = pControl->AsCGuiListBox()->GetSelectedControl()->AsButton();
+            m_lbKeys[m_nColumn].SetTopVisible(pControl->AsCGuiListBox()->m_nTopVisibleItem, false);
+            m_lbKeys[m_nColumn].SetSelectedControl(nSelected, FALSE);
+        }
+    }
+}
+
 // PC 0x00544520
 void CPanelControlDisplay::OnUp(CGuiControl* pControl, long nParam)
 {
@@ -1333,20 +1347,6 @@ void CPanelControlDisplay::OnLeft(CGuiControl* pControl, long nParam)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00544A00
 void CPanelControlDisplay::ConfirmSaveChanges(CGuiControl* pControl, long nParam)
@@ -1490,20 +1490,6 @@ void CPanelControlDisplay::OnReboundConfirmYes(CGuiControl* pControl, long nPara
         OnReboundConfirmNo(pControl, nParam);
         m_nShowMode = CONTROL_MODE_NOT_BOUND;
         SetNextShowMode();
-    }
-}
-
-void CPanelControlDisplay::OnChangeItem(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == -1)
-    {
-        int nSelected = pControl->AsCGuiListBox()->GetSelectedItem();
-        if (nSelected >= 0 && nSelected < m_nNumActions && nSelected != m_lbKeys[m_nColumn].GetSelectedItem())
-        {
-            CGuiButton* pButton = pControl->AsCGuiListBox()->GetSelectedControl()->AsButton();
-            m_lbKeys[m_nColumn].SetTopVisible(pControl->AsCGuiListBox()->m_nTopVisibleItem, false);
-            m_lbKeys[m_nColumn].SetSelectedControl(nSelected, FALSE);
-        }
     }
 }
 
@@ -1728,6 +1714,20 @@ CPanelControllerDisplay::~CPanelControllerDisplay()
 {
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

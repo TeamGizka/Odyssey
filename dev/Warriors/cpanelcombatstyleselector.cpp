@@ -777,6 +777,32 @@ int CPanelCombatStyleSelector1::GetTopOfStyleName()
     return nTop;
 }
 
+// PC 0x005414D0
+CGuiLabel* CPanelCombatStyleSelector1::GetDirectionalIconLabel(int nDirection)
+{
+    if (!m_showingCross)
+    {
+        return &m_lIcons[nDirection];
+    }
+    CGuiLabel* pLabel = NULL;
+    switch (nDirection)
+    {
+        case STYLE_DIRECTION_LEFT:
+            pLabel = &m_lblLeft;
+            break;
+        case STYLE_DIRECTION_RIGHT:
+            pLabel = &m_lblRight;
+            break;
+        case STYLE_DIRECTION_UP:
+            pLabel = &m_lblUp;
+            break;
+        case STYLE_DIRECTION_DOWN:
+            pLabel = &m_lblDown;
+            break;
+    }
+    return pLabel;
+}
+
 // PC 0x00540E10
 void CPanelCombatStyleSelector1::ResyncToPlayer()
 {
@@ -822,6 +848,20 @@ void CPanelCombatStyleSelector1::ResyncToPlayer()
     }
 }
 
+// PC 0x00542520
+void CPanelCombatStyleSelector1::SetToImprovWeaponMode(BOOL bImprovWeapon)
+{
+    if (bImprovWeapon)
+    {
+        SetAllControlsAlpha(0.5f);
+        m_lblStyleName.AddEventFade(1.0f, 1.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    }
+    else
+    {
+        SetAllControlsAlpha(1.0f);
+    }
+}
+
 // PC 0x00540EF0
 void CPanelCombatStyleSelector1::SetExploreCursor(int nDirection)
 {
@@ -845,46 +885,6 @@ void CPanelCombatStyleSelector1::SetExploreCursor(int nDirection)
         }
         m_lblExploreDir.m_cBorder.m_cParams.m_fRotation = fRotation;
     }
-}
-
-// PC 0x00542520
-void CPanelCombatStyleSelector1::SetToImprovWeaponMode(BOOL bImprovWeapon)
-{
-    if (bImprovWeapon)
-    {
-        SetAllControlsAlpha(0.5f);
-        m_lblStyleName.AddEventFade(1.0f, 1.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-    }
-    else
-    {
-        SetAllControlsAlpha(1.0f);
-    }
-}
-
-// PC 0x005414D0
-CGuiLabel* CPanelCombatStyleSelector1::GetDirectionalIconLabel(int nDirection)
-{
-    if (!m_showingCross)
-    {
-        return &m_lIcons[nDirection];
-    }
-    CGuiLabel* pLabel = NULL;
-    switch (nDirection)
-    {
-        case STYLE_DIRECTION_LEFT:
-            pLabel = &m_lblLeft;
-            break;
-        case STYLE_DIRECTION_RIGHT:
-            pLabel = &m_lblRight;
-            break;
-        case STYLE_DIRECTION_UP:
-            pLabel = &m_lblUp;
-            break;
-        case STYLE_DIRECTION_DOWN:
-            pLabel = &m_lblDown;
-            break;
-    }
-    return pLabel;
 }
 
 // PC 0x00541570

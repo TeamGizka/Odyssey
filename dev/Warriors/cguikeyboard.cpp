@@ -79,6 +79,23 @@ CGuiKeyBoard::CGuiKeyBoard(CManagerWarriors* pManager, unsigned int nTitleStrRef
     SetActiveControl(&m_btnDone, FALSE);
 }
 
+void CGuiKeyBoard::SetAlphaLabels()
+{
+}
+
+void CGuiKeyBoard::SetMoveTo()
+{
+}
+
+void CGuiKeyBoard::ClearTriggerPressed()
+{
+    m_bTriggerPressed = FALSE;
+}
+
+void CGuiKeyBoard::OnCaps(CGuiControl* pControl, long nParam)
+{
+}
+
 // PC 0x0052F710
 void CGuiKeyBoard::OnEnter(CGuiControl* pControl, long nParam)
 {
@@ -281,19 +298,6 @@ void CGuiKeyBoard::OnDefault(CGuiControl* pControl, long nParam)
     SetDefaultText(m_sOriginalText);
 }
 
-void CGuiKeyBoard::SetAlphaLabels()
-{
-}
-
-void CGuiKeyBoard::SetMoveTo()
-{
-}
-
-void CGuiKeyBoard::ClearTriggerPressed()
-{
-    m_bTriggerPressed = FALSE;
-}
-
 // PC 0x0052FB50
 void CGuiKeyBoard::SetDefaultText(const CExoString& sText)
 {
@@ -305,10 +309,6 @@ void CGuiKeyBoard::SetDefaultText(const CExoString& sText)
         sDisplay = sDisplay + sCursor;
     }
     m_lblText.m_cText.m_cParams.SetText(sDisplay);
-}
-
-void CGuiKeyBoard::OnCaps(CGuiControl* pControl, long nParam)
-{
 }
 
 // PC 0x0052FC30

@@ -46,6 +46,16 @@ void CInputTypeManager::SetInputClass()
     }
 }
 
+const char* iTypeToString(eInputType nInputType)
+{
+    static const char* asNames[] = { "GUI", "COMBAT", "PC", "MINI", "MOVIE", "PLACE", "NONE" };
+    if (nInputType >= INPUT_TYPE_GUI && nInputType <= INPUT_TYPE_NONE)
+    {
+        return asNames[nInputType];
+    }
+    return "???";
+}
+
 // PC 0x00459930
 CInputTypeManager::CInputTypeManager(eInputType nInputType)
 {
@@ -76,14 +86,4 @@ CInputTypeManager::~CInputTypeManager()
 void CInputTypeManager::FinalClean()
 {
     m_DataArray.SetSize(0);
-}
-
-const char* iTypeToString(eInputType nInputType)
-{
-    static const char* asNames[] = { "GUI", "COMBAT", "PC", "MINI", "MOVIE", "PLACE", "NONE" };
-    if (nInputType >= INPUT_TYPE_GUI && nInputType <= INPUT_TYPE_NONE)
-    {
-        return asNames[nInputType];
-    }
-    return "???";
 }

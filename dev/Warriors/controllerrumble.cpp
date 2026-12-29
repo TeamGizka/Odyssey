@@ -232,23 +232,6 @@ BOOL CControllerRumble::PlayRumblePattern(int nPattern, BOOL bRealTime, BOOL bFo
     return TRUE;
 }
 
-void CControllerRumble::PerformRumbleWithCutOff(int nPattern, float fCutOff, const Vector& vPosition, int bRealTime)
-{
-    if (m_bEnabled && !m_bMovieRumble && nPattern < m_nNumGamePatterns)
-    {
-        CExoString sMessage;
-        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if (pPlayer)
-        {
-            Vector vDistance = pPlayer->m_cPositional.m_vPosition - vPosition;
-            if (vDistance * vDistance <= fCutOff * fCutOff)
-            {
-                PlayRumblePattern(nPattern, bRealTime, FALSE);
-            }
-        }
-    }
-}
-
 // PC 0x005110F0
 BOOL CControllerRumble::StopRumblePattern(int nPattern)
 {
@@ -328,6 +311,23 @@ void CControllerRumble::Disable(bool bKeepRumble)
         g_pAppBase->m_cXbInput.SetRumble(RUMBLE_RIGHT_MOTOR, 0.0f, RUMBLE_DURATION, -1);
     }
     m_bEnabled = FALSE;
+}
+
+void CControllerRumble::PerformRumbleWithCutOff(int nPattern, float fCutOff, const Vector& vPosition, int bRealTime)
+{
+    if (m_bEnabled && !m_bMovieRumble && nPattern < m_nNumGamePatterns)
+    {
+        CExoString sMessage;
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        if (pPlayer)
+        {
+            Vector vDistance = pPlayer->m_cPositional.m_vPosition - vPosition;
+            if (vDistance * vDistance <= fCutOff * fCutOff)
+            {
+                PlayRumblePattern(nPattern, bRealTime, FALSE);
+            }
+        }
+    }
 }
 
 // PC 0x00511780

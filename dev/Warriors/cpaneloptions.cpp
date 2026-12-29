@@ -2058,6 +2058,13 @@ void CPanelOptionsVideo::Draw(float fElapsed)
     CheckScreenScroll();
 }
 
+void CPanelOptionsVideo::OnResetSlider(CGuiControl* pControl, long nParam)
+{
+    float fMax = (float)m_sldBright.GetMaxValue();
+    m_sldBright.SetCurValue((int)(fMax * 0.5f));
+    AurSetGamma(1.0f);
+}
+
 // PC 0x00571340
 void CPanelOptionsVideo::OnDefault(CGuiControl* pControl, long nParam)
 {
@@ -2082,13 +2089,6 @@ void CPanelOptionsVideo::OnBackButton(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -2963,13 +2963,6 @@ void CPanelOptionsVideo::CheckScreenScroll()
     }
 }
 
-void CPanelOptionsVideo::OnResetSlider(CGuiControl* pControl, long nParam)
-{
-    float fMax = (float)m_sldBright.GetMaxValue();
-    m_sldBright.SetCurValue((int)(fMax * 0.5f));
-    AurSetGamma(1.0f);
-}
-
 const unsigned int CPanelOptionsDifficulty::aStrRefDifficulty[NUM_DIFFICULTY_SETTINGS] =
 {
     160, 161, 162, 130201
@@ -3277,6 +3270,13 @@ void CPanelOptionsDifficulty::OnOkButton(CGuiControl* pControl, long nParam)
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -4095,6 +4095,10 @@ CPanelOptionsFeedback::CPanelOptionsFeedback(CManagerWarriors* pManager)
     m_lbLabels.SetSelectedControl(0, FALSE);
 }
 
+void CPanelOptionsFeedback::ModDamageText(int nAmount)
+{
+}
+
 // PC 0x00575620
 void CPanelOptionsFeedback::OnSelectButton(CGuiControl* pControl, long nParam)
 {
@@ -4159,10 +4163,6 @@ void CPanelOptionsFeedback::ModSubtitleText(int nAmount)
             m_lblDescription.m_cText.m_cParams.SetStrRef(nDescription);
         }
     }
-}
-
-void CPanelOptionsFeedback::ModDamageText(int nAmount)
-{
 }
 
 // PC 0x0056FB70

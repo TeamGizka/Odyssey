@@ -555,6 +555,17 @@ CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
     SetExtent(cExtent);
 }
 
+void CPanelCustomStats::GrabModelView()
+{
+    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+    if (pModelView == NULL)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+    }
+    pModelView->AddParentPanel(this);
+}
+
 // PC 0x0054A720
 CPanelCustomStats::~CPanelCustomStats()
 {
@@ -631,17 +642,6 @@ void CPanelCustomStats::PlaceSelectButtons()
     cExtent.m_nWidth += nBorder * 2;
     cExtent.m_nHeight += nBorder * 2;
     m_btnSpirit.SetExtent(cExtent);
-}
-
-void CPanelCustomStats::GrabModelView()
-{
-    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-    if (pModelView == NULL)
-    {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
-        pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-    }
-    pModelView->AddParentPanel(this);
 }
 
 // PC 0x0054A210
