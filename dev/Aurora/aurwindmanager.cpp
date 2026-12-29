@@ -245,6 +245,11 @@ void WindManager::AddPointSourceWind(const Vector& vPosition, float fParameter0,
 {
     m_lstPointSourceWinds.Add(PointSourceWind(vPosition, fParameter0, fParameter1, fParameter2));
 }
+
+void WindManager::RegisterWindyEmitter(PartEmitter* pEmitter)
+{
+    m_lstWindyEmitters.AddUnique(pEmitter);
+}
 // PC 0x005F3DE0
 void WindManager::DeregisterWindyEmitter(PartEmitter* pEmitter)
 {
