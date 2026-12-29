@@ -420,8 +420,8 @@ void CArtPlaceable::Activate()
         m_pCdTree->BuildUnknown(GetAnimBase(), FALSE);
         m_nNearestWalkTo = 1;
         SetPosition(m_cPositional.m_vPosition);
-        m_cPositional.SetOrientation(m_cPositional.m_vOrientation);
-        m_cAnimBase.SetOrientation(m_cPositional.m_vOrientation);
+        SetOrientation(m_cPositional.m_vOrientation);
+        //
         m_pTransitionCallBack = m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->RegisterStringCallBack(AutoTransition, "*", this, 10.0f, true);
         m_bSignalStateChange = false;
     }
@@ -1590,8 +1590,8 @@ void CArtPlaceable::Update()
     // The eye of the statue follows the player
     if (m_bStatueEye)
     {
-        m_cPositional.SetOrientation(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition - m_cPositional.m_vPosition);
-        m_cAnimBase.SetOrientation(m_cPositional.m_vOrientation);
+        SetOrientation(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition - m_cPositional.m_vPosition);
+        //
     }
     if (m_bPowerUpsSpawned && m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetModAlpha() == 0.0f)
     {
@@ -2518,4 +2518,10 @@ void CArtPlaceable::SetPosition(const Vector& vPosition)
     m_cPositional.SetPositionWithHeightCheck(vPosition, g_pAppBase->GetCampaign()->GetActiveArea());
     m_cAnimBase.SetPosition(m_cPositional.m_vPosition, TRUE);
     UpdateSubareasOnMoveTo(m_cPositional.m_vPosition, m_cPositional.m_vPosition, FALSE);
+}
+
+void CArtPlaceable::SetOrientation(const Vector& vOrientation)
+{
+    m_cPositional.SetOrientation(vOrientation);
+    m_cAnimBase.SetOrientation(m_cPositional.m_vOrientation);
 }
