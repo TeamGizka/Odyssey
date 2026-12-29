@@ -204,7 +204,7 @@ void CGuiInputPanic::OnButton(CGuiControl* pControl, long nParam)
 {
     if (nParam > 0)
     {
-        g_pAppBase->m_cXbInput.SetActiveGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState, 0);
+        g_pAppBase->m_cXbInput.SetActiveGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState, 0);
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_INPUT_PANIC);
         g_pAppBase->SetGamePaused(m_bWasPaused, FALSE);
         g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%s:%d: Input panic panel dismissed.", __FILE__, __LINE__);
@@ -979,7 +979,7 @@ void CPanelPlayerDeath::OnLoadMR(CGuiControl* pControl, long nParam)
         CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame;
         pRebootInfo->SetSaveName(g_pAppBase->GetCampaign()->m_sMostRecentSavePath);
         pRebootInfo->m_nBuildType = E3;
-        pRebootInfo->SetGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState);
+        pRebootInfo->SetGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState);
         int nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
         ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
@@ -1018,7 +1018,7 @@ void CPanelPlayerDeath::OnRespawnButton(CGuiControl* pControl, long nParam)
     CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame;
     pRebootInfo->SetSaveName(sSavePath);
     pRebootInfo->m_nBuildType = E3;
-    pRebootInfo->SetGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState);
+    pRebootInfo->SetGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState);
     int nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);

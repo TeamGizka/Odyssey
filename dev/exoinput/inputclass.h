@@ -269,6 +269,8 @@ public:
         return nMode;
     }
 
+    CActionTrigger* GetActions() { return m_aActions; }
+
     CActionTrigger m_aActions[NUM_ACTIONS];
     CActionTrigger* m_pActionsSec;
     int m_anActions[NUM_CONTROLS];          // the action of each control, or -1

@@ -223,13 +223,13 @@ void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 //
 //
 
-void GetClearColor(float* pfColor)
-{
-    pfColor[0] = (D3DRender::cm_pfClearColor & 0xFF) / 255.0f;
-    pfColor[1] = ((D3DRender::cm_pfClearColor >> 8) & 0xFF) / 255.0f;
-    pfColor[2] = ((D3DRender::cm_pfClearColor >> 16) & 0xFF) / 255.0f;
-    pfColor[3] = ((D3DRender::cm_pfClearColor >> 24) & 0xFF) / 255.0f;
-}
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0055ABA0
 CPanelLoadingScreen::CPanelLoadingScreen(CManagerWarriors* pManager, unsigned long bAutoSave)

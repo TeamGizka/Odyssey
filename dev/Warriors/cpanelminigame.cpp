@@ -459,7 +459,7 @@ void CPanelMinigame::OnSelectButton(CGuiControl* pControl, long nParam)
         if (g_pAppBase->GetGameOptions()->GetMGUnlocked(cMission.m_nGroup))
         {
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MINIGAME);
-            g_pAppBase->m_cXbInput.SetActiveGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState, 0);
+            g_pAppBase->m_cXbInput.SetActiveGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState, 0);
             CGameOptions* pGameOptions = g_pAppBase->GetGameOptions();
             int* pnWeapons = pGameOptions->m_anMGUnlocked;
             int nWeapons = 0;

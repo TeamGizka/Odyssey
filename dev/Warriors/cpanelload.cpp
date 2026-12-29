@@ -362,7 +362,7 @@ void CPanelLoad::OnLoadGameConfirmation(CGuiControl* pControl, long nParam)
             CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame;
             pRebootInfo->SetSaveName(m_sSaveName);
             pRebootInfo->m_nBuildType = E3;
-            pRebootInfo->SetGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState);
+            pRebootInfo->SetGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState);
             bool bJadeMaster = m_bJadeMaster;
             pRebootInfo->m_bJadeMaster = bJadeMaster;
             pRebootInfo->m_nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
@@ -485,6 +485,54 @@ void CPanelLoad::OnDeleteButton(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x00557D10
+void CPanelLoad::SetPanelMode()
+{
+    m_lbPlots.SetEnabledFlag(m_bPlotMode);
+    m_lbGames.SetEnabledFlag(!m_bPlotMode);
+    m_lblReserved4908.SetEnabledFlag(m_bPlotMode);
+    m_lblReserved4412.SetEnabledFlag(!m_bPlotMode);
+    m_lblReserved2924.SetEnabledFlag(!m_bPlotMode);
+    m_lblReserved3420.SetEnabledFlag(m_bPlotMode);
+    CGuiControl* pList = m_bPlotMode ? &m_lbPlots : &m_lbGames;
+    CGuiControl* pSelected = pList->AsListBox()->GetSelectedControl();
+    OnEnterButton(pSelected, 0);
+    if (m_bPlotMode)
+    {
+        m_btnDelete.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        if (Kiosk)
+        {
+            m_lblNoGames.m_bEnabled = FALSE;
+        }
+        else
+        {
+            m_lblNoGames.SetEnabledFlag(m_lbPlots.GetNumItems() <= 0);
+        }
+    }
+    else
+    {
+        if (m_lbGames.GetNumItems() <= 0)
+        {
+            m_btnDelete.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        }
+        if (Kiosk)
+        {
+            m_lblNoGames.m_bEnabled = FALSE;
+        }
+        else
+        {
+            m_lblNoGames.SetEnabledFlag(m_lbGames.GetNumItems() <= 0);
+        }
+    }
+}
+
+void CPanelLoad::OnPlotButton(CGuiControl* pControl, long nParam)
+{
+    g_pExoSound->Play2DOneShotCue("gui_button_a", (unsigned long)-1);
+    m_bPlotMode = !m_bPlotMode;
+    SetPanelMode();
+}
+
 // PC 0x005589C0
 void CPanelLoad::LoadGames(CGuiListBox* pListBox, int nReserved)
 {
@@ -553,54 +601,6 @@ void CPanelLoad::LoadGames(CGuiListBox* pListBox, int nReserved)
         pListBox->AddControls(lSaves, TRUE, FALSE, FALSE, TRUE);
         pListBox->SetSelectedControl(0, FALSE);
     }
-}
-
-// PC 0x00557D10
-void CPanelLoad::SetPanelMode()
-{
-    m_lbPlots.SetEnabledFlag(m_bPlotMode);
-    m_lbGames.SetEnabledFlag(!m_bPlotMode);
-    m_lblReserved4908.SetEnabledFlag(m_bPlotMode);
-    m_lblReserved4412.SetEnabledFlag(!m_bPlotMode);
-    m_lblReserved2924.SetEnabledFlag(!m_bPlotMode);
-    m_lblReserved3420.SetEnabledFlag(m_bPlotMode);
-    CGuiControl* pList = m_bPlotMode ? &m_lbPlots : &m_lbGames;
-    CGuiControl* pSelected = pList->AsListBox()->GetSelectedControl();
-    OnEnterButton(pSelected, 0);
-    if (m_bPlotMode)
-    {
-        m_btnDelete.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        if (Kiosk)
-        {
-            m_lblNoGames.m_bEnabled = FALSE;
-        }
-        else
-        {
-            m_lblNoGames.SetEnabledFlag(m_lbPlots.GetNumItems() <= 0);
-        }
-    }
-    else
-    {
-        if (m_lbGames.GetNumItems() <= 0)
-        {
-            m_btnDelete.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        }
-        if (Kiosk)
-        {
-            m_lblNoGames.m_bEnabled = FALSE;
-        }
-        else
-        {
-            m_lblNoGames.SetEnabledFlag(m_lbGames.GetNumItems() <= 0);
-        }
-    }
-}
-
-void CPanelLoad::OnPlotButton(CGuiControl* pControl, long nParam)
-{
-    g_pExoSound->Play2DOneShotCue("gui_button_a", (unsigned long)-1);
-    m_bPlotMode = !m_bPlotMode;
-    SetPanelMode();
 }
 
 // PC 0x00556EC0

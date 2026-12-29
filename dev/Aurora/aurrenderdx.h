@@ -804,6 +804,15 @@ public:
     static void OnViewportChanged();
 };
 
+// PC 0x00559F10
+inline void GetClearColor(float* pfColor)
+{
+    pfColor[0] = (D3DRender::cm_pfClearColor & 0xFF) / 255.0f;
+    pfColor[1] = ((D3DRender::cm_pfClearColor >> 8) & 0xFF) / 255.0f;
+    pfColor[2] = ((D3DRender::cm_pfClearColor >> 16) & 0xFF) / 255.0f;
+    pfColor[3] = ((D3DRender::cm_pfClearColor >> 24) & 0xFF) / 255.0f;
+}
+
 // The renderer's inline functions.
 #include "aurrenderdx.cpp"
 
