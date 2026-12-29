@@ -33,6 +33,7 @@ int PartOutside(PartEmitter* pEmitter, List<Plane>& lstPlanes);
 int PartOutside(PartCloth* pCloth, List<Plane>& lstPlanes);
 int PartOutside(PartTrigger* pTrigger, List<Plane>& lstPlanes);
 int PartOutside(PartTriMesh* pTriMesh, List<Plane>& lstPlanes);
+int BinOutside(CAurTriangleBin* pBin, List<Plane>& lstPlanes);
 // The render bucket of the particles and emitters sorted with the other renderables.
 #define AUR_SORTED_BUCKET_PARTICLES 3
 extern const int g_nRenderAABBs = 0;
@@ -245,21 +246,6 @@ void RoomSceneManager::RemoveSpecialDynamicPart(Part* pPart)
 void AurForceLoadedRoomsUpdate()
 {
     nForceVGUpdate = 1;
-}
-
-// PC 0x00614980
-int BinOutside(CAurTriangleBin* pBin, List<Plane>& lstPlanes)
-{
-    for (int i = 0; i < lstPlanes.GetSize(); i++)
-    {
-        float fRadius = pBin->m_fRadius;
-        if (SphereAbovePlane(pBin->m_vCenter, fRadius,
-                             lstPlanes[i]) > 0.0f)
-        {
-            return 1;
-        }
-    }
-    return 0;
 }
 
 // PC 0x00616B30
@@ -965,6 +951,37 @@ int HitPartOnSceneNode(SceneNode* pNode, Vector vStart, Vector vEnd, Vector& vHi
     return 0;
 }
 
+// PC 0x00613FB0
+int PartOutside(PartTriMesh* pTriMesh, List<Plane>& lstPlanes)
+{
+    static int lastClipped = 0;
+    Plane* pPlanes = lstPlanes.m_pList;
+    int nPlanes = lstPlanes.m_nCount;
+
+    if (lastClipped >= nPlanes)
+    {
+        lastClipped = 0;
+    }
+    int i;
+    for (i = lastClipped; i < nPlanes; i++)
+    {
+        if (BoxAbovePlane(pTriMesh->m_vMinimum, pTriMesh->m_vMaximum, pPlanes[i]) > 0.0f)
+        {
+            lastClipped = i;
+            return 1;
+        }
+    }
+    for (i = 0; i < lastClipped; i++)
+    {
+        if (BoxAbovePlane(pTriMesh->m_vMinimum, pTriMesh->m_vMaximum, pPlanes[i]) > 0.0f)
+        {
+            lastClipped = i;
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // PC 0x00614750
 int SphereOutside(const Vector& vCenter, float fRadius, const List<Plane>& lstPlanes)
 {
@@ -1033,6 +1050,21 @@ int PartOutside(PartTrigger* pTrigger, List<Plane>& lstPlanes)
     return 0;
 }
 
+// PC 0x00614980
+int BinOutside(CAurTriangleBin* pBin, List<Plane>& lstPlanes)
+{
+    for (int i = 0; i < lstPlanes.GetSize(); i++)
+    {
+        float fRadius = pBin->m_fRadius;
+        if (SphereAbovePlane(pBin->m_vCenter, fRadius,
+                             lstPlanes[i]) > 0.0f)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // PC 0x00614070
 int GobInViewVolume(Gob* pGob, List<Plane>& lstPlanes)
 {
@@ -1044,9 +1076,9 @@ int GobInViewVolume(Gob* pGob, List<Plane>& lstPlanes)
     Vector vMinimum;
     Vector vMaximum;
     pGob->GetLooseBoundingBox(vMinimum, vMaximum);
-    for (int i = 0; i < lstPlanes.GetSize(); i++)
+    for (int i = 0; i < lstPlanes.m_nCount; i++)
     {
-        if (BoxAbovePlane(vMinimum, vMaximum, lstPlanes[i]) > 0.0f)
+        if (BoxAbovePlane(vMinimum, vMaximum, lstPlanes.m_pList[i]) > 0.0f)
         {
             return 0;
         }
@@ -1054,33 +1086,3 @@ int GobInViewVolume(Gob* pGob, List<Plane>& lstPlanes)
     return 2;
 }
 
-// PC 0x00613FB0
-int PartOutside(PartTriMesh* pTriMesh, List<Plane>& lstPlanes)
-{
-    static int lastClipped = 0;
-    Plane* pPlanes = lstPlanes.m_pList;
-    int nPlanes = lstPlanes.m_nCount;
-
-    if (lastClipped >= nPlanes)
-    {
-        lastClipped = 0;
-    }
-    int i;
-    for (i = lastClipped; i < nPlanes; i++)
-    {
-        if (BoxAbovePlane(pTriMesh->m_vMinimum, pTriMesh->m_vMaximum, pPlanes[i]) > 0.0f)
-        {
-            lastClipped = i;
-            return 1;
-        }
-    }
-    for (i = 0; i < lastClipped; i++)
-    {
-        if (BoxAbovePlane(pTriMesh->m_vMinimum, pTriMesh->m_vMaximum, pPlanes[i]) > 0.0f)
-        {
-            lastClipped = i;
-            return 1;
-        }
-    }
-    return 0;
-}

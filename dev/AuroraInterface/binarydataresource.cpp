@@ -69,11 +69,6 @@ unsigned int BinaryDataResource::GetDataSize()
     return m_pRes->GetSize();
 }
 
-// PC 0x005F52F0
-CResPVD::~CResPVD()
-{
-}
-
 // PC 0x005F53B0
 template CResHelper<CResPVD, RESTYPE_PVD>::~CResHelper();
 

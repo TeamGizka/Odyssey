@@ -949,6 +949,13 @@ BOOL CExoMoviePlayer::RenderFrame(BOOL bLoop, int nLeft, int nTop, int nFrameWid
     return FALSE;
 }
 
+// PC 0x0067F130
+void CExoMoviePlayer::RemoveInputClass()
+{
+    delete m_pInputType;
+    m_pInputType = NULL;
+}
+
 // PC 0x0067F280
 void CExoMoviePlayer::ShutDown()
 {
@@ -956,13 +963,6 @@ void CExoMoviePlayer::ShutDown()
     Dx9State::SetRenderState(D3DRS_ZENABLE, TRUE);
     m_nReserved44 = 0;
     RemoveInputClass();
-}
-
-// PC 0x0067F130
-void CExoMoviePlayer::RemoveInputClass()
-{
-    delete m_pInputType;
-    m_pInputType = NULL;
 }
 
 // PC 0x0067E710

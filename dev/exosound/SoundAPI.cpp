@@ -6866,95 +6866,95 @@ void SOUNDAPI_SetReverb(unsigned long nSound, DSFXI3DL2Reverb* pReverb)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00675EE0
+void SOUNDAPI_UpdateAllStreams()
+{
+    DWORD nStatus;
+    if (g_bNoSound == TRUE || s_pDirectSound == NULL)
+        return;
+    EnterCriticalSection(&s_cCriticalSection);
+    for (int i = 0; i < MAX_SOUNDS; i++)
+    {
+        HStream* pSample = &s_aStreams[i];
+        if (pSample->m_nNumBuffers != 0 && pSample->m_ppBuffers != NULL)
+        {
+            for (int j = 0; j < pSample->m_nNumBuffers; j++)
+            {
+                if ((pSample->m_nFlags & SOUNDFLAG_STEREO_PAIR) == 0 || j == 0)
+                {
+                    if (pSample->m_ppBuffers[j] != NULL)
+                    {
+                        pSample->m_ppBuffers[j]->GetStatus(&nStatus);
+                        int nFlags = SOUNDFLAG_STREAM;
+                        if (pSample->m_nFlags & SOUNDFLAG_DUPLICATE)
+                            nFlags |= SOUNDFLAG_DUPLICATE;
+                        if (pSample->m_nFlags & SOUNDFLAG_STEREO_PAIR)
+                            nFlags |= SOUNDFLAG_STEREO_PAIR;
+                        UpdateStream(MAKE_SOUND(i, nFlags, j));
+                    }
+                }
+            }
+        }
+    }
+    LeaveCriticalSection(&s_cCriticalSection);
+}
+
+// PC 0x00675FC0
+void SOUNDAPI_UpdateAllSamples()
+{
+    DWORD nStatus;
+    if (g_bNoSound == TRUE || s_pDirectSound == NULL)
+        return;
+    int j;
+    int i;
+    EnterCriticalSection(&s_cCriticalSection);
+    for (i = 0; i < MAX_SOUNDS; i++)
+    {
+        HSample* pSample = &s_aSamples[i];
+        if (pSample->m_nNumBuffers != 0 && pSample->m_ppBuffers != NULL && pSample->m_pStreamBuffer != NULL)
+        {
+            for (j = 0; j < pSample->m_nNumBuffers; j++)
+            {
+                if ((pSample->m_nFlags & SOUNDFLAG_STEREO_PAIR) == 0 || j == 0)
+                {
+                    if (pSample->m_ppBuffers[j] != NULL)
+                    {
+                        pSample->m_ppBuffers[j]->GetStatus(&nStatus);
+                        UpdateSample(MAKE_SOUND(i, SOUNDFLAG_STATIC, j));
+                    }
+                }
+            }
+        }
+    }
+    for (i = 0; i < MAX_SOUNDS; i++)
+    {
+        HSample* pSample = &s_aDuplicates[i];
+        if (pSample->m_nNumBuffers != 0 && pSample->m_ppBuffers != NULL && pSample->m_pStreamBuffer != NULL)
+        {
+            for (j = 0; j < pSample->m_nNumBuffers; j++)
+            {
+                if ((pSample->m_nFlags & SOUNDFLAG_STEREO_PAIR) == 0 || j == 0)
+                {
+                    if (pSample->m_ppBuffers[j] != NULL)
+                    {
+                        pSample->m_ppBuffers[j]->GetStatus(&nStatus);
+                        int nFlags = SOUNDFLAG_DUPLICATE;
+                        if (pSample->m_nFlags & SOUNDFLAG_STEREO_PAIR)
+                            nFlags |= SOUNDFLAG_STEREO_PAIR;
+                        UpdateSample(MAKE_SOUND(i, nFlags, j));
+                    }
+                }
+            }
+        }
+    }
+    LeaveCriticalSection(&s_cCriticalSection);
+}
+
+// Nothing is deferred on this platform
+void SOUNDAPI_CommitDeferred3D()
+{
+}
+
 //
 //
 //
@@ -7909,93 +7909,4 @@ void UpdateSample(unsigned long nSound)
             }
         }
     }
-}
-
-// PC 0x00675EE0
-void SOUNDAPI_UpdateAllStreams()
-{
-    DWORD nStatus;
-    if (g_bNoSound == TRUE || s_pDirectSound == NULL)
-        return;
-    EnterCriticalSection(&s_cCriticalSection);
-    for (int i = 0; i < MAX_SOUNDS; i++)
-    {
-        HStream* pSample = &s_aStreams[i];
-        if (pSample->m_nNumBuffers != 0 && pSample->m_ppBuffers != NULL)
-        {
-            for (int j = 0; j < pSample->m_nNumBuffers; j++)
-            {
-                if ((pSample->m_nFlags & SOUNDFLAG_STEREO_PAIR) == 0 || j == 0)
-                {
-                    if (pSample->m_ppBuffers[j] != NULL)
-                    {
-                        pSample->m_ppBuffers[j]->GetStatus(&nStatus);
-                        int nFlags = SOUNDFLAG_STREAM;
-                        if (pSample->m_nFlags & SOUNDFLAG_DUPLICATE)
-                            nFlags |= SOUNDFLAG_DUPLICATE;
-                        if (pSample->m_nFlags & SOUNDFLAG_STEREO_PAIR)
-                            nFlags |= SOUNDFLAG_STEREO_PAIR;
-                        UpdateStream(MAKE_SOUND(i, nFlags, j));
-                    }
-                }
-            }
-        }
-    }
-    LeaveCriticalSection(&s_cCriticalSection);
-}
-
-// PC 0x00675FC0
-void SOUNDAPI_UpdateAllSamples()
-{
-    DWORD nStatus;
-    if (g_bNoSound == TRUE || s_pDirectSound == NULL)
-        return;
-    int j;
-    int i;
-    EnterCriticalSection(&s_cCriticalSection);
-    for (i = 0; i < MAX_SOUNDS; i++)
-    {
-        HSample* pSample = &s_aSamples[i];
-        if (pSample->m_nNumBuffers != 0 && pSample->m_ppBuffers != NULL && pSample->m_pStreamBuffer != NULL)
-        {
-            for (j = 0; j < pSample->m_nNumBuffers; j++)
-            {
-                if ((pSample->m_nFlags & SOUNDFLAG_STEREO_PAIR) == 0 || j == 0)
-                {
-                    if (pSample->m_ppBuffers[j] != NULL)
-                    {
-                        pSample->m_ppBuffers[j]->GetStatus(&nStatus);
-                        UpdateSample(MAKE_SOUND(i, SOUNDFLAG_STATIC, j));
-                    }
-                }
-            }
-        }
-    }
-    for (i = 0; i < MAX_SOUNDS; i++)
-    {
-        HSample* pSample = &s_aDuplicates[i];
-        if (pSample->m_nNumBuffers != 0 && pSample->m_ppBuffers != NULL && pSample->m_pStreamBuffer != NULL)
-        {
-            for (j = 0; j < pSample->m_nNumBuffers; j++)
-            {
-                if ((pSample->m_nFlags & SOUNDFLAG_STEREO_PAIR) == 0 || j == 0)
-                {
-                    if (pSample->m_ppBuffers[j] != NULL)
-                    {
-                        pSample->m_ppBuffers[j]->GetStatus(&nStatus);
-                        int nFlags = SOUNDFLAG_DUPLICATE;
-                        if (pSample->m_nFlags & SOUNDFLAG_STEREO_PAIR)
-                            nFlags |= SOUNDFLAG_STEREO_PAIR;
-                        UpdateSample(MAKE_SOUND(i, nFlags, j));
-                    }
-                }
-            }
-        }
-    }
-    LeaveCriticalSection(&s_cCriticalSection);
-}
-
-// Nothing is deferred on this platform
-void SOUNDAPI_CommitDeferred3D()
-{
 }

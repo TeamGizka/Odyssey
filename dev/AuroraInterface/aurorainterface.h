@@ -19,7 +19,7 @@ public:
     {
         m_bAllocPrefix = TRUE;
     }
-    virtual ~CResPVD();
+    virtual ~CResPVD() {}
 };
 
 class BinaryDataResource : public CResHelper<CResPVD, RESTYPE_PVD>
