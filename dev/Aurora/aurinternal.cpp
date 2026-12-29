@@ -42,11 +42,30 @@ CAurInternal* CAurInternal::NewCAuroraInstance()
     return CAurInternalDX::NewCAuroraInstance();
 }
 
+CAurInternal::CAurInternal()
+{
+    m_fGamma = 1.0f;
+    m_bDisplayModeChanged = 0;
+    m_bFullScreen = 0;
+    m_nColorDepth = 0;
+}
+
+// PC 0x005FF250
+CAurInternal::~CAurInternal()
+{
+}
+
 // PC 0x005FF260
 int CAurInternal::FullScreen()
 {
     return m_bFullScreen;
 }
+
+int CAurInternal::GetGLContext()
+{
+    return 0;
+}
+
 // PC 0x005FF270
 bool CAurInternal::GetValidMode(unsigned long* pnWidth, unsigned long* pnHeight,
                                unsigned char* pnBitsPerPixel,

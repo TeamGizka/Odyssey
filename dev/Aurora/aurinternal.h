@@ -37,14 +37,8 @@ class CAurInternal : public CAurora
 {
 public:
     static CAurInternal* NewCAuroraInstance();
-    CAurInternal()
-    {
-        m_fGamma = 1.0f;
-        m_bDisplayModeChanged = 0;
-        m_bFullScreen = 0;
-        m_nColorDepth = 0;
-    }
-    virtual ~CAurInternal() {}
+    CAurInternal();
+    virtual ~CAurInternal();
 
     virtual int FullScreen();
     virtual bool GetValidMode(unsigned long* pnWidth, unsigned long* pnHeight,
@@ -54,10 +48,7 @@ public:
     virtual void RestoreAuroraDisplayMode();
     virtual int ResetGammaRamp(float fGamma, BOOL bSaveGamma);
     static void DestroyCAuroraInstance();
-    virtual int GetGLContext()
-    {
-        return 0;
-    }
+    virtual int GetGLContext();
     virtual void MakeCurrentGLContext(HDC hDeviceContext, HGLRC hRenderContext) = 0;
     virtual void SwapBuffers() = 0;
 
