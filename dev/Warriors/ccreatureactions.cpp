@@ -59,8 +59,8 @@
 #define JUMP_VISUAL_EFFECT                  8020
 #define RANDOM_WALK_SHORTEN                 0.75f
 #define RANDOM_WALK_MIN_DISTANCE            0.5f
-//
-//
+#define CONSOLE_BUFFER_SIZE                 1024
+extern char* g_sConsoleBuffer;
 #define PATH_MAX_NODES_HENCHMAN             200
 #define MOVE_TO_POINT_JUMP_RANGE            1000.0f
 #define MOVE_TO_POINT_NEIGHBOUR_RANGE       0.25f
@@ -1794,6 +1794,130 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
     return nResult;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+char* gotopc(char* sArguments)
+{
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetObjectByTag(sArguments, (unsigned int)-1, OBJECT_TYPE_CREATURE);
+    if (pObject)
+    {
+        CCreature* pCreature = pObject->AsCCreature();
+        if (pCreature)
+        {
+            vPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition;
+            if (pCreature->GetCGameObject_AI())
+            {
+                pCreature->GetCGameObject_AI()->AddAction(ACTION_MOVETOPOINT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ);
+            }
+            safesprintf(g_sConsoleBuffer, CONSOLE_BUFFER_SIZE, "Success.");
+        }
+        else
+        {
+            safesprintf(g_sConsoleBuffer, CONSOLE_BUFFER_SIZE, "%s:%d: Object \"%s\" is not a creature.", __FILE__, __LINE__, sArguments);
+        }
+    }
+    else
+    {
+        safesprintf(g_sConsoleBuffer, CONSOLE_BUFFER_SIZE, "%s:%d: Could not find object \"%s\".", __FILE__, __LINE__, sArguments);
+    }
+    return g_sConsoleBuffer;
+}
+
+//
+//
+//
+//
+//
+//
+
+char* gototag(char* sArguments)
+{
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetObjectByTag(sArguments, (unsigned int)-1, OBJECT_TYPE_CREATURE);
+    if (pObject)
+    {
+        CCreature* pCreature = pObject->AsCCreature();
+        if (pCreature)
+        {
+            vPosition = pCreature->m_cPositional.m_vPosition;
+            CCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            if (pPlayer->GetCGameObject_AI())
+            {
+                pPlayer->GetCGameObject_AI()->AddAction(ACTION_MOVETOPOINT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ);
+            }
+            safesprintf(g_sConsoleBuffer, CONSOLE_BUFFER_SIZE, "Success.");
+        }
+        else
+        {
+            safesprintf(g_sConsoleBuffer, CONSOLE_BUFFER_SIZE, "%s:%d: Object \"%s\" is not a creature.", __FILE__, __LINE__, sArguments);
+        }
+    }
+    else
+    {
+        safesprintf(g_sConsoleBuffer, CONSOLE_BUFFER_SIZE, "%s:%d: Could not find object \"%s\".", __FILE__, __LINE__, sArguments);
+    }
+    return g_sConsoleBuffer;
+}
+
 // PC 0x004D3E10
 int CCreature::AIActionRandomWalk(CAIActionNode* pNode)
 {
@@ -1899,4 +2023,36 @@ int CCreature::AIActionCheckFollowCreature(CAIActionNode* pNode)
     AddActionToFront(ACTION_CHECKFOLLOWCREATURE, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &nPosition, ACTION_PARAMETER_TYPE_FLOAT, &fDistance, ACTION_PARAMETER_TYPE_INT, &bRun);
     AddActionToFront(ACTION_FOLLOWCREATURE, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &nPosition, ACTION_PARAMETER_TYPE_FLOAT, &fDistance, ACTION_PARAMETER_TYPE_INT, &bRun);
     return ACTION_COMPLETE;
+}
+
+char* JumpToPoint(char* sArguments)
+{
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    int nArea;
+    CArea* pArea;
+    int nCount = sscanf(sArguments, "%f %f %d", &vPosition.m_fX, &vPosition.m_fY, &nArea);
+    if (nCount != 2 && nCount != 3)
+    {
+        return "Usage: JumpToPoint x y nArea   (nArea is optional)";
+    }
+    if (nCount == 2)
+    {
+        pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+    }
+    else
+    {
+        pArea = g_pAppBase->GetCampaign()->GetArea(nArea);
+    }
+    if (!pArea)
+    {
+        return "Area not active";
+    }
+    unsigned long oidArea = pArea->GetId().GetId();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    int bRun = TRUE;
+    if (pPlayer->GetCGameObject_AI())
+    {
+        pPlayer->GetCGameObject_AI()->AddAction(ACTION_JUMPTOPOINT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_DWORD, &oidArea, ACTION_PARAMETER_TYPE_INT, &bRun);
+    }
+    return "ok";
 }

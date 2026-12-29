@@ -1605,13 +1605,13 @@ void CCreature::Transform(int nAppearance, int nHeadType)
 }
 
 // PC 0x004B95C0
-void RunTransitionLeftEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
+void SetFootstepL(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
 {
     ((CCreature*)pUserData)->m_nAnimModFlags |= ANIMMOD_FLAG_RUN_TRANSITION;
 }
 
 // PC 0x004B95D0
-void RunTransitionRightEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
+void SetFootstepR(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
 {
     ((CCreature*)pUserData)->m_nAnimModFlags &= ~ANIMMOD_FLAG_RUN_TRANSITION;
 }
@@ -1678,8 +1678,8 @@ void CCreature::RegisterSoundCallbacks()
         pModel->RegisterStringCallBack(SoundSetEvent, "snd_soundset", this, 10.0f, true);
         pModel->RegisterStringCallBack(WeaponHitGroundEvent, "snd_wpn_gnd", this, 10.0f, true);
         pModel->RegisterStringCallBack(AmbientSoundEvent, "snd_ambient", this, 10.0f, true);
-        pModel->RegisterStringCallBack(RunTransitionLeftEvent, "runtranl", this, 10.0f, true);
-        pModel->RegisterStringCallBack(RunTransitionRightEvent, "runtranr", this, 10.0f, true);
+        pModel->RegisterStringCallBack(SetFootstepL, "runtranl", this, 10.0f, true);
+        pModel->RegisterStringCallBack(SetFootstepR, "runtranr", this, 10.0f, true);
     }
 }
 
@@ -7484,6 +7484,17 @@ BOOL CCreature::ForceMoveToPoint(CForcedAction* pAction)
     return TRUE;
 }
 
+#define SCRIPTEVENT_TYPE_SPECIALMOVE    38
+
+char* FireSpecialMove(char* sArguments)
+{
+    CScriptEvent* pScriptEvent = new CScriptEvent();
+    pScriptEvent->m_nType = SCRIPTEVENT_TYPE_SPECIALMOVE;
+    pScriptEvent->SetString(0, "crap");
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId(), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+    return "ok";
+}
+
 // PC 0x004D0430
 void CCreature::StartCombatMode()
 {
@@ -8130,17 +8141,6 @@ void CCreature::ResolveSound(int nSound)
     SoundSource_PlaySoundSet(nEntry);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -14338,6 +14338,26 @@ void CCreature::ApplyStyleLevelUpRow(CStyleDescriptorSimple* pStyle, int nRow)
     }
 }
 
+char* BodyOverMat(char* sArguments)
+{
+    int nMaterial = atoi(sArguments);
+    if (g_pAppBase->GetCampaign()->GetPlayerCreature()->SetOverrideBodyMaterial(nMaterial))
+    {
+        return "Yay!";
+    }
+    return "Neg.";
+}
+
+char* HeadOverMat(char* sArguments)
+{
+    int nMaterial = atoi(sArguments);
+    if (g_pAppBase->GetCampaign()->GetPlayerCreature()->SetOverrideHeadMaterial(nMaterial))
+    {
+        return "Yay!";
+    }
+    return "Neg.";
+}
+
 // PC 0x004CAF70
 void CCreature::ActivateNeutralBehavior()
 {
@@ -14567,26 +14587,6 @@ void CCreature::RemoveTemporaryStyle(int nIndex)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -16234,4 +16234,224 @@ void CCreature::ResetHeight()
             GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetObjectScale(1.0f, true);
         }
     }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+char* SetCreatureIllumination(char* sArguments)
+{
+    static char sResult[256];
+    unsigned long oidCreature;
+    Vector vColor(0.0f, 0.0f, 0.0f);
+    float fTime;
+    if (sscanf(sArguments, "%d (%f,%f,%f) %f", &oidCreature, &vColor.m_fX, &vColor.m_fY, &vColor.m_fZ, &fTime) != 5)
+    {
+        strcpy(sResult, "SetCreatureIllumination : invalid arguments\n");
+        return sResult;
+    }
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    EXOASSERTMSG(pCampaign, "SetCreatureIllumination : g_pAppBase->GetCampaign() returns NULL");
+    CCreature* pCreature = pCampaign->GetCreature(CObjectId(oidCreature));
+    if (!pCreature && pCampaign->GetPlayerCreature()->GetId() == oidCreature)
+    {
+        pCreature = pCampaign->GetPlayerCreature();
+    }
+    if (!pCreature)
+    {
+        strcpy(sResult, "SetCreatureIllumination : invalid CreatureID\n");
+        return sResult;
+    }
+    pCreature->IlluminationSet(vColor, fTime);
+    strcpy(sResult, "SetCreatureIllumination : success\n");
+    return sResult;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+char* RestoreCreatureIllumination(char* sArguments)
+{
+    static char sResult[256];
+    unsigned long oidCreature;
+    if (sscanf(sArguments, "%d", &oidCreature) != 1)
+    {
+        strcpy(sResult, "RestoreCreatureIllumination : invalid argument\n");
+        return sResult;
+    }
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    EXOASSERTMSG(pCampaign, "RestoreCreatureIllumination : g_pAppBase->GetCampaign() returns NULL");
+    CCreature* pCreature = pCampaign->GetCreature(CObjectId(oidCreature));
+    if (!pCreature && pCampaign->GetPlayerCreature()->GetId() == oidCreature)
+    {
+        pCreature = pCampaign->GetPlayerCreature();
+    }
+    if (!pCreature)
+    {
+        strcpy(sResult, "ResetCreatureIllumination : invalid CreatureID\n");
+        return sResult;
+    }
+    pCreature->IlluminationRestore();
+    strcpy(sResult, "RestoreCreatureIllumination : success\n");
+    return sResult;
 }

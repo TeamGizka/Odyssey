@@ -375,6 +375,6 @@ public:
     CResRef m_cDefaultResRef;               // +124, for a style without a group
 };
 
-void PlayMoveByLineNumber(char* sArguments);
+char* PlayMoveByLineNumber(char* sArguments);
 
 #endif

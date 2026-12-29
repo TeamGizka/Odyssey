@@ -733,3 +733,54 @@ void CAnimateVector::Update()
 {
     DoInterpolation();
 }
+
+char* AnimateVector(char* sArguments)
+{
+    static bool bFogStarted = false;
+    int nType;
+    Vector vNewValue(0.0f, 0.0f, 0.0f);
+    float fTime;
+    int nBlendType;
+
+    if (!bFogStarted)
+    {
+        bFogStarted = true;
+        Vector vFogColor(0.2f, 0.2f, 0.2f);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetFogColor(vFogColor);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetFog(TRUE);
+    }
+
+    int nCount = sscanf(sArguments, "%d %f %f %f %f %d", &nType, &vNewValue.m_fX, &vNewValue.m_fY, &vNewValue.m_fZ, &fTime, &nBlendType);
+    if (nCount != 5 && nCount != 6)
+    {
+        return "Usage: AnimateVector <whichone> <x> <y> <z> <time> [blendtype]";
+    }
+    if (nCount == 5)
+    {
+        nBlendType = ENGINEANIMATION_BLEND_LINEAR;
+    }
+    CAnimateVector* pAnimation = new CAnimateVector(nType, vNewValue, fTime, nBlendType);
+    pAnimation->AddToCurrentArea();
+    return "ok";
+}
+
+char* AnimateFloat(char* sArguments)
+{
+    int nType;
+    float fNewValue;
+    float fTime;
+    int nBlendType;
+
+    int nCount = sscanf(sArguments, "%d %f %f %d", &nType, &fNewValue, &fTime, &nBlendType);
+    if (nCount != 3 && nCount != 4)
+    {
+        return "Usage: AnimateFloat <whichone> <x> <time> [blendtype]";
+    }
+    if (nCount == 3)
+    {
+        nBlendType = ENGINEANIMATION_BLEND_LINEAR;
+    }
+    CAnimateFloat* pAnimation = new CAnimateFloat(nType, fNewValue, fTime, nBlendType);
+    pAnimation->AddToCurrentArea();
+    return "ok";
+}

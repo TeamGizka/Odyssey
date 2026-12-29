@@ -222,6 +222,87 @@ BOOL CCameraCombat::FindIntersection(Vector vStart1, Vector vDirection1, Vector 
     return FALSE;
 }
 
+char* fComCamDistFactor(char* sArguments)
+{
+    static char sResult[64];
+    float fFactor;
+    CCameraCombat* pCamera = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCamTransitionManager()->GetCombatCamera();
+    if (sscanf(sArguments, "%f", &fFactor) > 0)
+    {
+        pCamera->m_fDesiredFocus[0] = fFactor;
+        _snprintf(sResult, sizeof(sResult), "Sussess!");
+    }
+    else
+    {
+        _snprintf(sResult, sizeof(sResult), "CCameraCombat::InvalidParameter");
+    }
+    sResult[sizeof(sResult) - 1] = 0;
+    return sResult;
+}
+
+char* fComCamHeightFactor(char* sArguments)
+{
+    static char sResult[64];
+    float fFactor;
+    CCameraCombat* pCamera = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCamTransitionManager()->GetCombatCamera();
+    if (sscanf(sArguments, "%f", &fFactor) > 0)
+    {
+        pCamera->m_fDesiredFocus[1] = fFactor;
+        _snprintf(sResult, sizeof(sResult), "Sussess!");
+    }
+    else
+    {
+        _snprintf(sResult, sizeof(sResult), "CCameraCombat::InvalidParameter");
+    }
+    sResult[sizeof(sResult) - 1] = 0;
+    return sResult;
+}
+
+char* fComCamViewHeightFactor(char* sArguments)
+{
+    static char sResult[64];
+    float fFactor;
+    CCameraCombat* pCamera = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCamTransitionManager()->GetCombatCamera();
+    if (sscanf(sArguments, "%f", &fFactor) > 0)
+    {
+        pCamera->m_fDesiredFocus[2] = fFactor;
+        _snprintf(sResult, sizeof(sResult), "Sussess!");
+    }
+    else
+    {
+        _snprintf(sResult, sizeof(sResult), "CCameraCombat::InvalidParameter");
+    }
+    sResult[sizeof(sResult) - 1] = 0;
+    return sResult;
+}
+
+char* ComCamOrbitAngle(char* sArguments)
+{
+    static char sResult[64];
+    float fAngle;
+    int bForce = FALSE;
+    CCameraCombat* pCamera = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCamTransitionManager()->GetCombatCamera();
+    if (sscanf(sArguments, "%f %d", &fAngle, &bForce) > 0)
+    {
+        if (bForce || (fAngle >= -COMBAT_CAMERA_MAX_ANGLE && fAngle <= COMBAT_CAMERA_MAX_ANGLE))
+        {
+            pCamera->SetOrbitAngle(fAngle);
+            pCamera->m_fMaxAngle = fAngle;
+            _snprintf(sResult, sizeof(sResult), "Sussess!");
+        }
+        else
+        {
+            _snprintf(sResult, sizeof(sResult), "ERROR: Angle must be in the range [%.2f, %.2f]", -COMBAT_CAMERA_MAX_ANGLE, COMBAT_CAMERA_MAX_ANGLE);
+        }
+    }
+    else
+    {
+        _snprintf(sResult, sizeof(sResult), "CCameraCombat::m_fOrbitAngle == %.2f", pCamera->m_fDefaultAngle);
+    }
+    sResult[sizeof(sResult) - 1] = 0;
+    return sResult;
+}
+
 void CCameraCombat::SetOrbitAngle(float fOrbitAngle)
 {
     if (fOrbitAngle > COMBAT_CAMERA_MAX_ANGLE)
@@ -233,6 +314,31 @@ void CCameraCombat::SetOrbitAngle(float fOrbitAngle)
         fOrbitAngle = -COMBAT_CAMERA_MAX_ANGLE;
     }
     m_fDefaultAngle = fOrbitAngle;
+}
+
+char* ComCamSpeed(char* sArguments)
+{
+    static char sResult[64];
+    float fSpeed;
+    CCameraCombat* pCamera = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCamTransitionManager()->GetCombatCamera();
+    if (sscanf(sArguments, "%f", &fSpeed) == 1)
+    {
+        if (fSpeed >= 0.0f && fSpeed <= 1.0f)
+        {
+            pCamera->m_fFocusSpeed = fSpeed;
+            _snprintf(sResult, sizeof(sResult), "Sussess!");
+        }
+        else
+        {
+            _snprintf(sResult, sizeof(sResult), "ERROR: Speed must be in the range [0, 1]");
+        }
+    }
+    else
+    {
+        _snprintf(sResult, sizeof(sResult), "CCameraCombat::m_fMoveSpeed == %.2f", pCamera->m_fFocusSpeed);
+    }
+    sResult[sizeof(sResult) - 1] = 0;
+    return sResult;
 }
 
 // PC 0x00417260
@@ -662,112 +768,6 @@ int CCameraCombat::Control(float fTimeStep)
     return SetCameraPosition(fTimeStep);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

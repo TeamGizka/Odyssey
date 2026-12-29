@@ -2077,6 +2077,12 @@ void CCombatAnimation::GetBackupAnim(int nRow, int* pnTransition)
     }
 }
 
+char* ClearAnimQueue(char* sArguments)
+{
+    g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatAnimation()->Reset(FALSE, FALSE);
+    return "Success";
+}
+
 // PC 0x0043FEC0
 int CCombatAnimation::PlayAnimationSafe(char* szAnimation, float fSpeed, int nFlags, float fBlend, float fDelay)
 {

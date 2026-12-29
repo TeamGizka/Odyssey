@@ -139,6 +139,24 @@ extern const int EnableDebugMenu;
 #define Y_POUNDING_TIME                 5000000
 #define Y_POUNDING_COUNT                3
 
+char* ToggleFlyCamInput(char* sArguments)
+{
+    static char sResult[64];
+    int nToggle;
+    CCombat* pCombat = g_pAppBase->GetCombat();
+    int nCount = sscanf(sArguments, "%d", &nToggle);
+    if (pCombat && nCount > 0)
+    {
+        pCombat->m_pCombatInput->m_nReserved152 = nToggle;
+        _snprintf(sResult, sizeof(sResult), "Sussess!");
+    }
+    else
+    {
+        _snprintf(sResult, sizeof(sResult), "CCombatInput :: Toggle failed");
+    }
+    return sResult;
+}
+
 // PC 0x0044A940
 CCombatInput::CCombatInput(CCombat* pCombat)
 {
