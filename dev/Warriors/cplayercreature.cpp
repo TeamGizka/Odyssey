@@ -2865,7 +2865,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                     }
                     else if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))
                     {
-                        ((CPanelAreaMiniMap*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))->NextMapMode();
+                        ((CPanelAreaMiniMap*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))->CycleMode();
                     }
                 }
                 break;
@@ -2909,7 +2909,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                     }
                     else if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))
                     {
-                        ((CPanelAreaMiniMap*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))->NextMapMode();
+                        ((CPanelAreaMiniMap*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))->CycleMode();
                     }
                 }
                 break;

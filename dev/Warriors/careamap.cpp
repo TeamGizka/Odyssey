@@ -986,30 +986,30 @@ void CPanelAreaMiniMap::SetImage(CResRef& cImage)
         m_lblMapImage.m_cBorder.m_cParams.m_fRotation = 180.0f;
 }
 
-// PC 0x00516500
-void CPanelAreaMiniMap::NextMapMode()
-{
-    if (!m_lblMapImage.m_cBorder.m_cParams.m_cFillImage.IsValid())
-    {
-        SetMapMode(MAP_MODE_OFF);
-    }
-    else
-    {
-        switch (m_eMode)
-        {
-        case MAP_MODE_OFF:
-            SetMapMode(MAP_MODE_SMALL);
-            break;
-        case MAP_MODE_SMALL:
-            SetMapMode(MAP_MODE_LARGE);
-            break;
-        case MAP_MODE_LARGE:
-            SetMapMode(MAP_MODE_OFF);
-            break;
-        }
-    }
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -1245,6 +1245,30 @@ void CPanelAreaMiniMap::SetArea(CExoString sAreaTag)
         {
             SetArea(nRow);
             return;
+        }
+    }
+}
+
+// PC 0x00516500
+void CPanelAreaMiniMap::CycleMode()
+{
+    if (!m_lblMapImage.m_cBorder.m_cParams.m_cFillImage.IsValid())
+    {
+        SetMapMode(MAP_MODE_OFF);
+    }
+    else
+    {
+        switch (m_eMode)
+        {
+        case MAP_MODE_OFF:
+            SetMapMode(MAP_MODE_SMALL);
+            break;
+        case MAP_MODE_SMALL:
+            SetMapMode(MAP_MODE_LARGE);
+            break;
+        case MAP_MODE_LARGE:
+            SetMapMode(MAP_MODE_OFF);
+            break;
         }
     }
 }

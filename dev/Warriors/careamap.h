@@ -112,7 +112,7 @@ public:
 
     void SetMapMode(eMapMode eMode);
     eMapMode GetMapMode() { return m_eMode; }
-    void NextMapMode();
+    void CycleMode();
     void CleanMapNotes();
     void Update();
     void RepositionMapNotes(CGuiExtent cExtent, float fDelay);
@@ -121,7 +121,7 @@ public:
     void SetArea(CExoString sAreaTag);
     void LoadMapNotes(CExoString sAreaTag);
     void HideMapNotes(BOOL bShow, float fDelay);
-    void CycleMode();
+
     BOOL IsOn();
 
     static eMapMode m_eMode;
