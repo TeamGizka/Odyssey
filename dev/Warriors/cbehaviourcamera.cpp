@@ -55,18 +55,21 @@ char* firstword(char* sMessage);
 #define FIRST_PERSON_CAMERA_MAX_TURN    89.5f           // in one frame
 #define FIRST_PERSON_CAMERA_OFFSET      0.25f
 
-#define LOOSE_FOLLOW_CAMERA_TURN        30.0f           // degrees each second, back to the target
 #define CAMERA_STYLE_TABLE              2               // of the game's tables
 #define ON_A_STICK_CAMERA_START_HEIGHT  1.5f
 #define ON_A_STICK_CAMERA_INPUT_SCALE   75.0f
 #define ON_A_STICK_CAMERA_MAX_CHECKS    2
 #define ON_A_STICK_CAMERA_SPEED         7.0f
 #define ON_A_STICK_CAMERA_BLOCKED_SCALE 5.0f
-#define CAMERA_PERSONAL_SPACE           0.35f
 #define CAMERA_COLLISION_LIFT_CLEARANCE 0.15f
 #define STATIC_TRACKER_CAMERA_VIEW_ANGLE 45.0f
-#define FLY_CAMERA_SPEED                15.0f
-#define KINGDOM_CAMERA_MAX_ORBIT_SPEED  15.0f
+const float LOOSE_FOLLOW_CAMERA_TURN = 30.0f;       // degrees each second, back to the target
+const float ON_A_STICK_CAMERA_FOLLOW_SPEED = 20.0f;
+const float CAMERA_PERSONAL_SPACE = 0.35f;
+const float KINGDOM_CAMERA_MIN_ORBIT_SPEED = 1.0f;
+const float KINGDOM_CAMERA_MAX_ORBIT_SPEED = 15.0f;
+const float KINGDOM_CAMERA_ORBIT_STEP = 1.0f;
+const float FLY_CAMERA_SPEED = 15.0f;
 #define KINGDOM_CAMERA_FOLLOW_DELAY     11.0f
 #define KINGDOM_CAMERA_PAUSED_TURN      0.325f          // the turn counts less while the game is paused
 #define KINGDOM_CAMERA_COMBAT_DISTANCE  5.0f
@@ -937,7 +940,7 @@ void CCameraKingdom::Reset()
     m_nReserved248 = 0;
     m_fClipDistance = KINGDOM_CAMERA_CLIP_DISTANCE;
     m_nReserved240 = 1;
-    m_fOrbitSpeed = 1.0f;
+    m_fOrbitSpeed = KINGDOM_CAMERA_MIN_ORBIT_SPEED;
     m_vOrbitPosition = Vector(0.0f, 0.0f, 0.0f);
 }
 
@@ -959,7 +962,7 @@ CCameraKingdom::CCameraKingdom(CAurObject* pCamera, CAurObject* pTarget, float f
     m_fClipDistance = KINGDOM_CAMERA_CLIP_DISTANCE;
     m_bClipped = FALSE;
     m_nReserved240 = 0;
-    m_fOrbitSpeed = 1.0f;
+    m_fOrbitSpeed = KINGDOM_CAMERA_MIN_ORBIT_SPEED;
     m_fOrbitDirection = 0.0f;
     m_nReserved248 = 0;
     m_vOrbitPosition = Vector(0.0f, 0.0f, 0.0f);
@@ -1425,11 +1428,11 @@ int CCameraKingdom::Control(float fTimeStep)
             BOOL bFocusMode = pPlayer->GetStatus(STATUS_FOCUS_MODE);
             if (bFocusMode == TRUE || bFocusMode)
             {
-                vPosition = InterpolatePosition(fTimeStep, vDesired, 400.0f, 20.0f);
+                vPosition = InterpolatePosition(fTimeStep, vDesired, 400.0f, ON_A_STICK_CAMERA_FOLLOW_SPEED);
             }
             else
             {
-                vPosition = InterpolatePosition(fTimeStep, vDesired, 400.0f, 20.0f);
+                vPosition = InterpolatePosition(fTimeStep, vDesired, 400.0f, ON_A_STICK_CAMERA_FOLLOW_SPEED);
             }
         }
         m_pCamera->SetPosition(vPosition);
@@ -2150,7 +2153,7 @@ void CCameraKingdom::OrbitCam(float fTurn, float fLook)
          g_pAppBase->GetGuiManager()->AsWarriorsManager()->IsPanelOpen(PANEL_CONFIRMATION));
     if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bRestoreCameraPending && (!g_pAppBase->GetGamePaused() || bPanelOpen))
     {
-        if (m_fOrbitSpeed > 1.0f)
+        if (m_fOrbitSpeed > KINGDOM_CAMERA_MIN_ORBIT_SPEED)
         {
             m_bOrbiting = TRUE;
             Quaternion qOrientation = YawPitchRoll(m_fOrbitDirection, 0.0f, 0.0f);
@@ -2159,10 +2162,10 @@ void CCameraKingdom::OrbitCam(float fTurn, float fLook)
             float fHeight = GetCameraGroundHeight(m_pTarget->GetPosition());
             vPosition.m_fZ = fHeight + KINGDOM_CAMERA_MAX_HEIGHT;
             m_vOrbitPosition = vPosition;
-            m_fOrbitSpeed -= 1.0f;
-            if (m_fOrbitSpeed < 1.0f)
+            m_fOrbitSpeed -= KINGDOM_CAMERA_ORBIT_STEP;
+            if (m_fOrbitSpeed < KINGDOM_CAMERA_MIN_ORBIT_SPEED)
             {
-                m_fOrbitSpeed = 1.0f;
+                m_fOrbitSpeed = KINGDOM_CAMERA_MIN_ORBIT_SPEED;
             }
         }
         else
@@ -2188,7 +2191,7 @@ void CCameraKingdom::OrbitCam(float fTurn, float fLook)
         float fHeight = GetCameraGroundHeight(m_pTarget->GetPosition());
         vPosition.m_fZ = fHeight + KINGDOM_CAMERA_MAX_HEIGHT;
         m_vOrbitPosition = vPosition;
-        m_fOrbitSpeed += 1.0f;
+        m_fOrbitSpeed += KINGDOM_CAMERA_ORBIT_STEP;
         if (m_fOrbitSpeed > KINGDOM_CAMERA_MAX_ORBIT_SPEED)
         {
             m_fOrbitSpeed = KINGDOM_CAMERA_MAX_ORBIT_SPEED;
@@ -2207,7 +2210,7 @@ void CCameraKingdom::FinishOrbitCam(float fDegrees)
     float fHeight = GetCameraGroundHeight(m_pTarget->GetPosition());
     vPosition.m_fZ = fHeight + KINGDOM_CAMERA_MAX_HEIGHT;
     m_vOrbitPosition = vPosition;
-    m_fOrbitSpeed = 1.0f;
+    m_fOrbitSpeed = KINGDOM_CAMERA_MIN_ORBIT_SPEED;
     m_fOrbitDirection = 0.0f;
 }
 

@@ -242,10 +242,18 @@ void AnimEventDoDeath(CAurObject* pObject, char* szEvent, void* pUserData, void*
 #define HENCHMAN_SELECTED               1
 #define HENCHMAN_LEAVING                2
 #define HENCHMAN_GONE                   3
-#define PLAYER_WIND_FACTOR              0.15f
 #define ANIMATION_RUN_COMBAT            6
 //
 #define CORPSE_DEACTIVATE_DELAY         3000
+const float CREATURE_DEBUG_TEXT_TIME = 3.0f;
+const float LOCK_ON_TURN_SPEED = 1000.0f;
+const float PLAYER_WIND_FACTOR = 0.15f;
+const float IDLE_BLEND_TIME = 0.2f;
+const float IDLE_MINIMUM_TIME = 2.0f;
+const float MIN_CREATURE_ALPHA = 0.4f;
+const float CREATURE_PERSONAL_SPACE = 0.5f;
+const float PERCENT_FACTOR = 0.01f;
+const float COMBAT_RUN_SPEED_FACTOR = 1.3f;
 unsigned __int64 s_nFocusCreatureTime = 0;
 
 // PC 0x004B95E0
@@ -633,7 +641,7 @@ void CCreature::Init()
     m_bCombatCallbacks = FALSE;
     m_nCombatState = 0;
     m_nCombatRound = 0;
-    m_fPersonalSpace = 0.5f;
+    m_fPersonalSpace = CREATURE_PERSONAL_SPACE;
     m_nPowerUpCount = 0;
     m_bCombatRemoved = FALSE;
 
@@ -738,14 +746,6 @@ BOOL CCreature::GetStatus(unsigned short nStatus)
     return m_cStatusList.HasStatus(nStatus);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1907,7 +1907,7 @@ void CCreature::Activate()
     }
     if (!g_pRules->Get2DArrays()->GetAppearanceTable()->GetFLOATEntry(m_pAppearance->GetAppearance(), "PERSPACE", &m_fPersonalSpace))
     {
-        m_fPersonalSpace = 0.5f;
+        m_fPersonalSpace = CREATURE_PERSONAL_SPACE;
     }
     CCreatureAppearance* pAppearance = GetAppearance();
     float fPersonalSpace = m_fPersonalSpace;
@@ -2220,7 +2220,7 @@ unsigned long CCreature::GetAnimModFlags()
     {
         nFlags |= ANIMMOD_FLAG_DRUNK;
     }
-    if (m_fAnimModTimer < 0.2f && (m_fAnimModTime > 2.0f || (m_fAnimModTime > 0.4f && AsCPlayerCreature())))
+    if (m_fAnimModTimer < IDLE_BLEND_TIME && (m_fAnimModTime > IDLE_MINIMUM_TIME || (m_fAnimModTime > 0.4f && AsCPlayerCreature())))
     {
         nFlags |= ANIMMOD_FLAG_IDLE;
     }
@@ -3491,7 +3491,7 @@ void CCreature::HandleLandingEvent()
 #include "../script/script.h"
 #define LOOKAT_OBJECT_RANGE             4.0f
 #define LOOKAT_OBJECT_DISTANCE_SQUARED  16.0f
-#define MIN_CREATURE_ALPHA              0.4f
+//
 #define ANIMATION_MAKE_WAY              353
 #define SOUND_LIMITER_FOOTSTEP          0
 #define DUSTPUFF_RANGE_SQUARED          225.0f
@@ -3759,7 +3759,7 @@ void CCreature::Update()
         {
             if (GetLockOnTarget() != (unsigned long)-1)
             {
-                if (!LookAt(GetLockOnTarget(), 1000.0f, FALSE))
+                if (!LookAt(GetLockOnTarget(), LOCK_ON_TURN_SPEED, FALSE))
                 {
                     SetLockOrientationToObject(GetLockOnTarget());
                 }
@@ -3878,7 +3878,7 @@ void CCreature::Update()
     int nAnimation = m_cAnimationController.m_nCurrentAnimation;
     if (nAnimation != ANIMATION_RUN && nAnimation != ANIMATION_SUPERRUN && nAnimation != ANIMATION_EXPLORE_EVADE && nAnimation != ANIMATION_RUN_COMBAT)
     {
-        if (m_fAnimModTime != 0.0f && m_fAnimModTimer > 0.2f)
+        if (m_fAnimModTime != 0.0f && m_fAnimModTimer > IDLE_BLEND_TIME)
         {
             m_fAnimModTime = 0.0f;
             if (AsCPlayerCreature() && m_nCombatState)
@@ -4330,7 +4330,7 @@ void CCreature::UpdateState()
     if (m_cStatusList.HasStatus(STATUS_HEALING))
     {
         float fHealSpeed = GetCurrentStyleDescriptor()->m_fHealSpeed;
-        float fRate = GetHealthBase() * (fHealSpeed * 0.01f);
+        float fRate = GetHealthBase() * (fHealSpeed * PERCENT_FACTOR);
         float fHeal = g_pAppBase->GetFrameTime() * fRate;
         float fChiHealCost = GetCurrentStyleDescriptor()->m_fChiHealCost;
         float fCost = fChiHealCost * fHeal;
@@ -9388,7 +9388,7 @@ float CCreature::ModifyDamageTaken(int nDamageType, float fDamage, unsigned long
     {
         CStyleDescriptor* pStyle = m_lStyles[m_nCurrentStyleIndex];
         int nResistance = pStyle ? pStyle->GetResistances(nEffectType, oidCreator) : 0;
-        fDamage = fDamage - nResistance * fDamage * 0.01f;
+        fDamage = fDamage - nResistance * fDamage * PERCENT_FACTOR;
     }
     if (m_cStatusList.HasStatus(STATUS_BLOCKING))
     {
@@ -10074,7 +10074,7 @@ BOOL CCreature::StartStyleSwitch(unsigned long nStyle, int bInstant, int bForce)
 {
     if (AsCPlayerCreature())
     {
-        AurPostString("StartStyleSwitch", 10, 5, 3.0f);
+        AurPostString("StartStyleSwitch", 10, 5, CREATURE_DEBUG_TEXT_TIME);
     }
     if ((m_cStatusList.HasStatus(STATUS_NO_TRANSFORMATION) && !bInstant) || m_cStatusList.HasStatus(STATUS_STAY_TRANSFORMED))
     {
@@ -11734,7 +11734,7 @@ float CCreature::GetMaxMovementSpeed(int bRunning)
     {
         CStyleTreeStorage* pStyleTree = &g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree;
         float fWalkSpeed = pStyleTree->GetStyleGroup(GetCurrentStyle())->m_fCombatWalkSpeed;
-        fSpeed = fWalkSpeed * 1.3f;
+        fSpeed = fWalkSpeed * COMBAT_RUN_SPEED_FACTOR;
         if (AsCPlayerCreature())
         {
             float fFactor = AsCPlayerCreature()->GetCombatForwardRunOverrideFactor();

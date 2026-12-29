@@ -56,6 +56,7 @@
 #define COMBAT_CAMERA_EDGE_DISTANCE         0.5625f
 #define COMBAT_CAMERA_ORBIT_EDGE_DISTANCE   0.0625f
 
+const float COMBAT_CAMERA_TURN_RATE = 100.0f;
 #define COMBAT_CAMERA_WIDTH                 0.35f
 #define COMBAT_CAMERA_HIT_NONE              0
 #define COMBAT_CAMERA_HIT_WALL              1
@@ -75,7 +76,6 @@
 extern int WindowActive;
 
 // What the camera stick gave the last time
-//
 
 // PC 0x00412500
 BOOL CCameraCombat::IsOrbiting()
@@ -1496,7 +1496,7 @@ void CCameraCombat::SetCameraOrientation(Vector vPosition, Vector vTarget, float
     m_vReserved108 = m_vReserved232;
     vDirection = vTarget - vPosition;
     vDirection.Normalize();
-    float fBlend = 1.0f - powf(0.5f, fTimeStep * 100.0f);
+    float fBlend = 1.0f - powf(0.5f, fTimeStep * COMBAT_CAMERA_TURN_RATE);
 
     if (pPlayer)
     {

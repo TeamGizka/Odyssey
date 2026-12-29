@@ -7,6 +7,7 @@
 #include "cappbase.h"
 #include "ccampaign.h"
 
+const float LOD_EFFECT_SPARSE_PERCENT = 0.5f;
 int CEffectLodManager::cm_nVisualEffectCount = 0;
 BOOL CEffectLodManager::cm_bFreezeAdditions = FALSE;
 CExoArrayList<LodEffectDatum> CEffectLodManager::cm_lstLodEffectData;
@@ -36,7 +37,6 @@ void CEffectLodManager::Clean()
     cm_lstLodEffectData.SetSize(0);
 }
 
-//
 //
 //
 //
@@ -153,7 +153,7 @@ BOOL CEffectLodManager::AllowDustpuffs()
 {
     if (IsEffectLodEnabled())
     {
-        return GetPercentPopulated() <= 0.5f;
+        return GetPercentPopulated() <= LOD_EFFECT_SPARSE_PERCENT;
     }
     return TRUE;
 }
@@ -162,7 +162,7 @@ BOOL CEffectLodManager::AllowFootsteps()
 {
     if (IsEffectLodEnabled())
     {
-        return GetPercentPopulated() <= 0.5f;
+        return GetPercentPopulated() <= LOD_EFFECT_SPARSE_PERCENT;
     }
     return TRUE;
 }

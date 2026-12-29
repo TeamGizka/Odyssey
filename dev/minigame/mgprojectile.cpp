@@ -32,8 +32,9 @@
 #define MGGROUNDROCKET_PHASE_DROP       0
 #define MGGROUNDROCKET_PHASE_RUN        1
 
-#define MGGROUNDROCKET_RUN_HEIGHT       2.0f
-#define MGGROUNDROCKET_MAX_HEIGHT       40.0f
+const float MGGROUNDROCKET_RUN_HEIGHT = 2.0f;
+const float MGGROUNDROCKET_MAX_HEIGHT = 40.0f;
+const float MGBOMB_FORWARD_SPEED = 100.0f;
 #define MGBOMB_WATER_HEIGHT             -5.0f
 #define MGBARREL_RANGE                  5.5f
 #define MGSHOCKWAVE_MAX_SCALE           15.0f
@@ -44,7 +45,6 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
 CResRef CMGBomb::m_ReticleResRef;
 float CMGBomb::m_fReticleScale = 1.0f;
 
-//
 //
 //
 //
@@ -642,7 +642,7 @@ int CMGBomb::Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam, CMGEl
     if (CMGProjectile::Spawn(pParams, vPosition, nTeam, eElement))
     {
         m_vStartVelocity.m_fX = 0.0f;
-        m_vStartVelocity.m_fY = 100.0f;
+        m_vStartVelocity.m_fY = MGBOMB_FORWARD_SPEED;
         m_vStartVelocity.m_fZ = 0.0f;
         m_vStartPosition = vPosition;
         m_vCameraPosition = g_pMiniGame->m_pCamera->GetPosition();

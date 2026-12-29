@@ -40,7 +40,7 @@
 
 // The listener stands at the head of the player
 #define LISTENER_HEIGHT             1.8f
-#define MINIGAME_LISTENER_DISTANCE  30.0f
+const float MINIGAME_LISTENER_DISTANCE = 30.0f;
 
 // The times of the update, in milliseconds
 #define SOUND_UNUSED_TIME           10000
