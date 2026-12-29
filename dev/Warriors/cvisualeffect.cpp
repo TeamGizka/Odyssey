@@ -327,7 +327,7 @@ BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot
     m_sCreatorNode = sCreatorNode;
     m_sTargetNode = sTargetNode;
 
-    CGameObject* pTarget = GetTargetObject();
+    CGameObject* pTarget = GetTargetGameObject();
     if (pTarget == NULL)
     {
         return FALSE;
@@ -511,7 +511,7 @@ BOOL CVisualEffect::ShowVisualEffect(BOOL bForce)
     }
     else
     {
-        CGameObject* pTarget = GetTargetObject();
+        CGameObject* pTarget = GetTargetGameObject();
         if (pTarget && pTarget->GetAnimBase())
         {
             CAurObject* pTargetModel = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
@@ -634,7 +634,7 @@ void CVisualEffect::StartVisualEffect()
         {
             BOOL bPlayer = FALSE;
             float fRadius = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPersonalSpace() + m_fRumbleRadius;
-            if (GetTargetObject() && GetTargetObject()->AsCPlayerCreature())
+            if (GetTargetGameObject() && GetTargetGameObject()->AsCPlayerCreature())
             {
                 bPlayer = TRUE;
             }
@@ -838,7 +838,7 @@ void CVisualEffect::RemoveHardCodedVisualEffect()
 void CVisualEffect::ApplyTextureReplace()
 {
     CExoString sTexture;
-    CGameObject* pTarget = GetTargetObject();
+    CGameObject* pTarget = GetTargetGameObject();
     if (pTarget)
     {
         CAnimBase* pAnimBase = pTarget->GetAnimBase();
@@ -853,7 +853,7 @@ void CVisualEffect::ApplyTextureReplace()
 // PC 0x00512C20
 void CVisualEffect::ApplyEnvironmentMap()
 {
-    CGameObject* pTarget = GetTargetObject();
+    CGameObject* pTarget = GetTargetGameObject();
     if (pTarget)
     {
         CAnimBase* pAnimBase = pTarget->GetAnimBase();
@@ -875,7 +875,7 @@ void CVisualEffect::ApplyBeam()
 // PC 0x00512CE0
 void CVisualEffect::RemoveTextureReplace()
 {
-    CGameObject* pTarget = GetTargetObject();
+    CGameObject* pTarget = GetTargetGameObject();
     if (pTarget)
     {
         CAnimBase* pAnimBase = pTarget->GetAnimBase();
@@ -889,7 +889,7 @@ void CVisualEffect::RemoveTextureReplace()
 // PC 0x00512D20
 void CVisualEffect::RemoveEnvironmentMap()
 {
-    CGameObject* pTarget = GetTargetObject();
+    CGameObject* pTarget = GetTargetGameObject();
     if (pTarget)
     {
         CAnimBase* pAnimBase = pTarget->GetAnimBase();
@@ -911,7 +911,7 @@ void CVisualEffect::Update()
     {
         return;
     }
-    CGameObject* pTarget = GetTargetObject();
+    CGameObject* pTarget = GetTargetGameObject();
     if (pTarget == NULL)
     {
         return;
@@ -1093,7 +1093,7 @@ void CVisualEffect::UnloadHardCodedVisualEffect()
 }
 
 // PC 0x00511D60
-CGameObject* CVisualEffect::GetTargetObject()
+CGameObject* CVisualEffect::GetTargetGameObject()
 {
     return g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
 }
@@ -1117,7 +1117,7 @@ void CVisualEffect::DetachVisualEffect()
 
 void CVisualEffect::RestoreObjectPosition()
 {
-    CGameObject* pTarget = GetTargetObject();
+    CGameObject* pTarget = GetTargetGameObject();
     if (pTarget)
     {
         pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetPartLocalPosition("root", Vector(0.0f, 0.0f, 0.0f), Quaternion());
@@ -1136,7 +1136,7 @@ void CVisualEffect::EnableHardCodedEffectShadow(int bEnable)
 void CVisualEffect::ReAttachVisualEffect()
 {
     CExoString sNode;
-    CGameObject* pTarget = GetTargetObject();
+    CGameObject* pTarget = GetTargetGameObject();
     if (pTarget == NULL)
     {
         return;
@@ -1178,7 +1178,7 @@ void CVisualEffect::ReAttachVisualEffect()
 // PC 0x00511DF0
 void CVisualEffect::AttachBeam()
 {
-    CGameObject* pTarget = GetTargetObject();
+    CGameObject* pTarget = GetTargetGameObject();
     CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(m_oidCreator);
     if (pTarget && pCreator && m_pEffectModel)
     {
@@ -1191,7 +1191,7 @@ void CVisualEffect::AttachBeam()
 void CVisualEffect::ApplyBumpedOutShell()
 {
     m_nBumpedOutAlpha = BUMPED_OUT_ALPHA;
-    CGameObject* pTarget = GetTargetObject();
+    CGameObject* pTarget = GetTargetGameObject();
     if (pTarget)
     {
         CAnimBase* pAnimBase = pTarget->GetAnimBase();
@@ -1218,7 +1218,7 @@ void CVisualEffect::RemoveBumpedOutShell()
 // PC 0x00511F80
 void CVisualEffect::ApplyMotionBlur()
 {
-    CGameObject* pTarget = GetTargetObject();
+    CGameObject* pTarget = GetTargetGameObject();
     if (pTarget)
     {
         m_nMotionBlurVFXCount++;
@@ -2174,7 +2174,7 @@ void CVisualEffect::UpdateMotionBlur()
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer)
     {
-        CGameObject* pTarget = GetTargetObject();
+        CGameObject* pTarget = GetTargetGameObject();
         if (pTarget)
         {
             BOOL bNotControlled = FALSE;

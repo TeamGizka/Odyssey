@@ -50,7 +50,7 @@ public:
     void RemoveBeam();
     BOOL LoadBeam();
     void UnloadHardCodedVisualEffect();
-    CGameObject* GetTargetObject();
+    CGameObject* GetTargetGameObject();
     void DetachVisualEffect();
     void AttachBeam();
     void ApplyBumpedOutShell();
@@ -82,7 +82,7 @@ public:
     int GetHardCodedCessationLength();
     int GetHardCodedImpactLength();
     CGameObject* GetSourceGameObject();
-    CGameObject* GetTargetGameObject();
+
     void HideVisualEffect();
     BOOL LoadHardCodedVisualEffect();
     BOOL LodAllowsSound();
