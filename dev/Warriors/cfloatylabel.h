@@ -19,6 +19,7 @@ public:
     CFloatyLabel(CFloatyImage& cConfig);
     virtual ~CFloatyLabel();
     virtual void Update(unsigned __int64 nTime);
+    void MoveZ(Vector* pvPosition, unsigned __int64 nTime);
     virtual void SetVisible(BOOL bVisible);
     virtual CGuiExtent& GetExtent();
     virtual void SetExtent(CGuiExtent& cExtent);

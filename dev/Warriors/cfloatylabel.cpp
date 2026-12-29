@@ -320,7 +320,7 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
     {
         vPosition = m_pObject->GetCGameObject_Positional()->GetPosition();
     }
-    vPosition.m_fZ += m_fHeight - (GetEndTime() - nTime) * m_fClimbSpeed;
+    MoveZ(&vPosition, nTime);
 
     Vector vScreen;
     CGuiExtent cExtent = m_pOneLabel ? m_pOneLabel->m_cExtent : m_pLabelAndIcon->m_cExtent;
@@ -372,6 +372,11 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
     {
         m_pLabelAndIcon->Move((int)(vScreen.m_fX - cExtent.m_nWidth / 2), (int)(vScreen.m_fY - cExtent.m_nHeight / 2), -1, -1);
     }
+}
+
+void CFloatyLabel::MoveZ(Vector* pvPosition, unsigned __int64 nTime)
+{
+    pvPosition->m_fZ += m_fHeight - (GetEndTime() - nTime) * m_fClimbSpeed;
 }
 
 // PC 0x00518AA0

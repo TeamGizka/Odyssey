@@ -445,7 +445,7 @@ CGuiPanel::~CGuiPanel()
     {
         CGuiManager::m_MouseInfo.m_pMouseOver = NULL;
     }
-    if (m_pManager != NULL && m_pManager->GetPosInPanelList(this) != -1)
+    if (m_pManager != NULL && m_pManager->PanelExists(this))
     {
         m_pManager->RemovePanel(this);
     }
@@ -1124,6 +1124,11 @@ void CGuiManager::AddPanel(CGuiPanel* pPanel, int nFlags, BOOL bPlaySound)
     }
 }
 
+BOOL CGuiManager::PanelExists(CGuiPanel* pPanel)
+{
+    return GetPosInPanelList(pPanel) != -1;
+}
+
 // PC 0x0051DA10
 BOOL CGuiManager::RemovePanel(CGuiPanel* pPanel)
 {
@@ -1225,11 +1230,6 @@ BOOL CGuiManager::HitCheckMouse(int nX, int nY, CGuiPanel** ppPanel)
     return pPanel != NULL;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //

@@ -27,6 +27,16 @@ CTemporaryStyle* CTransformationList::GetCurrentTransformation()
     return pStyle;
 }
 
+void CTransformationList::ClearCurrentTransformation()
+{
+    if (m_lTransformations.num > 0)
+    {
+        int nLast = m_lTransformations.num - 1;
+        delete m_lTransformations[nLast];
+        m_lTransformations.DelIndex(nLast);
+    }
+}
+
 // PC 0x00470EB0
 void CTransformationList::ClearAllTransformations(BOOL bKeepFirst)
 {
@@ -37,12 +47,7 @@ void CTransformationList::ClearAllTransformations(BOOL bKeepFirst)
     }
     for (int i = nCount; i >= 0; i--)
     {
-        if (m_lTransformations.num > 0)
-        {
-            int nLast = m_lTransformations.num - 1;
-            delete m_lTransformations[nLast];
-            m_lTransformations.DelIndex(nLast);
-        }
+        ClearCurrentTransformation();
     }
 }
 

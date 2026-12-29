@@ -3030,18 +3030,18 @@ int CGuiScene::FindLayout(CExoString& sLayout)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+int CGuiScene::GetFreeLayoutIndex()
+{
+    for (int nLayout = 0; nLayout < GUI_SCENE_MAX_ACTIVE_LAYOUTS; ++nLayout)
+    {
+        if (m_szActiveLayouts[nLayout].IsEmpty())
+        {
+            return nLayout;
+        }
+    }
+    return -1;
+}
 
 // PC 0x005279C0
 void CGuiScene::ReferenceLayout(CExoString& sLayout)
@@ -3050,20 +3050,7 @@ void CGuiScene::ReferenceLayout(CExoString& sLayout)
     if (nLayout < 0)
     {
         EXOASSERT(m_nNumActiveLayouts < GUI_SCENE_MAX_ACTIVE_LAYOUTS);
-        int nFree;
-        for (int i = 0; ; )
-        {
-            if (m_szActiveLayouts[i].IsEmpty())
-            {
-                nFree = i;
-                break;
-            }
-            if (++i >= GUI_SCENE_MAX_ACTIVE_LAYOUTS)
-            {
-                nFree = -1;
-                break;
-            }
-        }
+        int nFree = GetFreeLayoutIndex();
         CExoString sPath("HD0:\\Data\\");
         sPath = sPath + sLayout;
         CExoString sImage(sPath);
@@ -3100,6 +3087,19 @@ void CGuiScene::DereferenceLayout(CExoString& sLayout)
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

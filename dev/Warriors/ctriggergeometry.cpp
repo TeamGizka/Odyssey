@@ -37,6 +37,11 @@ CTriggerGeometry::CTriggerGeometry()
 // PC 0x004FE880
 CTriggerGeometry::~CTriggerGeometry()
 {
+    Clean();
+}
+
+void CTriggerGeometry::Clean()
+{
     RemoveFromRender();
     delete[] m_pVertices;
     m_pVertices = NULL;

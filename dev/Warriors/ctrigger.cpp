@@ -204,7 +204,7 @@ CTrigger::~CTrigger()
 void CTrigger::Clean()
 {
     CGameObject::Clean();
-    m_cGeometry.~CTriggerGeometry();
+    m_cGeometry.Clean();
     if (m_pCombatAreaInfo)
     {
         delete m_pCombatAreaInfo;
