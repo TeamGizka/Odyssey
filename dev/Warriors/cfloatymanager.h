@@ -6,6 +6,7 @@
 #include "cobjectid.h"
 #include "exoresman.h"
 #include "cfloatyconfig.h"
+#include "cguihidereasons.h"
 
 class CGameObject;
 
@@ -57,7 +58,7 @@ public:
 
     static CFloatyStorage* m_Managed;
     static CFloatyStorage* m_FireAndForget;
-    static int m_cHideAllElementsReasons;
+    static CGuiHideReasons m_cHideAllElementsReasons;
     static unsigned int m_nNextAvailableID;
 };
 

@@ -2,6 +2,7 @@
 #define _CGUIMANAGER_H_
 
 #include "cguicontrol.h"
+#include "cguihidereasons.h"
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiManager
@@ -161,13 +162,12 @@ class CPanelCombatStyleSelector1;
 
 class C2DA;
 
-class CGuiHideReasons
-{
-public:
-    CGuiHideReasons() { m_nReasons = 0; }
-    BOOL IsHidden(unsigned int nReason = 0) { return nReason ? m_nReasons == nReason : m_nReasons != 0; }
-    unsigned int m_nReasons;
-};
+//
+//
+//
+//
+//
+//
 class CPanelInventory;
 class CPanelSplashScreens;
 

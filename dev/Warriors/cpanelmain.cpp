@@ -2564,7 +2564,7 @@ void CPanelPaused::ShowController()
 }
 
 // PC 0x0055D780
-CManagerWarriors::CManagerWarriors()
+CManagerWarriors::CManagerWarriors() : m_cHiddenInGameGUIs()
 {
     m_nScreenWidth = 640;
     m_nScreenHeight = 480;

@@ -22,7 +22,7 @@
 
 CFloatyStorage* CFloatyManager::m_FireAndForget = NULL;
 CFloatyStorage* CFloatyManager::m_Managed = NULL;
-int CFloatyManager::m_cHideAllElementsReasons = 0;
+CGuiHideReasons CFloatyManager::m_cHideAllElementsReasons;
 unsigned int CFloatyManager::m_nNextAvailableID = FLOATY_FIRST_AVAILABLE_ID;
 
 //
@@ -53,13 +53,13 @@ void CFloatyManager::ShowAllElements(BOOL bShow, int nReason)
 {
     if (!bShow)
     {
-        m_cHideAllElementsReasons |= nReason;
+        m_cHideAllElementsReasons.m_nReasons |= nReason;
     }
     else
     {
-        m_cHideAllElementsReasons &= ~nReason;
+        m_cHideAllElementsReasons.m_nReasons &= ~nReason;
     }
-    BOOL bVisible = m_cHideAllElementsReasons == 0;
+    BOOL bVisible = !m_cHideAllElementsReasons.IsHidden();
     m_FireAndForget->SetVisible(bVisible);
     m_Managed->SetVisible(bVisible);
 }
