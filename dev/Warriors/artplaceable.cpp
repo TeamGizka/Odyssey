@@ -36,9 +36,9 @@
 #include "cinputtypemanager.h"
 #include "cguiareatransition.h"
 #include "cfloatystorageelement.h"
+#include "cfloatyobjects.h"
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurmodel.h"
-
 
 // The slot that means the whole model
 #define ANIMBASE_SLOT_MODEL         255

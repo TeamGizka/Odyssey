@@ -5,6 +5,7 @@
 
 #include "exobase.h"
 #include "cfloatystorageelement.h"
+#include "cfloatyobjects.h"
 #include "cappbase.h"
 #include "worldtimer.h"
 

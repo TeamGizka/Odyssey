@@ -10,7 +10,7 @@
 #include "../Aurora/aurscene.h"
 #include "../Aurora/aurcamera.h"
 #include "../Aurora/aurrenderdx.h"
-#include "cfloatylabel.h"
+#include "cfloatyobjects.h"
 #include "cguimanager.h"
 #include "cappbase.h"
 #include "ccampaign.h"

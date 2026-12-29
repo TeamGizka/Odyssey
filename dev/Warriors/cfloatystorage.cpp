@@ -7,8 +7,8 @@
 #include "cfloatystorage.h"
 #include "cfloatystorageelement.h"
 #include "cfloatymanager.h"
-#include "cfloatylabel.h"
-#include "cfloatyprogressbar.h"
+#include "cfloatyobjects.h"
+
 #include "cgameobject.h"
 
 // PC 0x0051AA60
