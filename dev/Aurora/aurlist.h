@@ -41,9 +41,35 @@ public:
     }
 
     void allocate(int nAllocated);
-    void EnsureCapacity(int nCapacity);
-    void SetSize(int nSize);
-    void Add(const T& item);
+    void EnsureCapacity(int nCapacity)
+    {
+        if (nCapacity > m_nAllocated)
+        {
+            int nAllocated = m_nAllocated ? m_nAllocated * 2 : INITIAL_ALLOCATION;
+
+            while (nAllocated < nCapacity)
+            {
+                nAllocated *= 2;
+            }
+            allocate(nAllocated);
+        }
+    }
+
+    void SetSize(int nSize)
+    {
+        allocate(nSize);
+        m_nCount = nSize;
+    }
+
+    void Add(const T& item)
+    {
+        if (m_nCount == m_nAllocated)
+        {
+            allocate(m_nAllocated ? m_nAllocated * 2 : INITIAL_ALLOCATION);
+        }
+        m_pList[m_nCount++] = item;
+    }
+
     void AddList(const List<T>& other)
     {
         EnsureCapacity(m_nCount + other.m_nCount);
@@ -51,7 +77,16 @@ public:
         m_nCount += other.m_nCount;
     }
     void AddUnique(const T& item);
-    void Insert(const T& item, int nIndex);
+    void Insert(const T& item, int nIndex)
+    {
+        EnsureCapacity(m_nCount + 1);
+        for (int i = m_nCount++; i > nIndex; i--)
+        {
+            m_pList[i] = m_pList[i - 1];
+        }
+        m_pList[nIndex] = item;
+    }
+
     void Remove(const T& item);
     void RemoveAny(const T& item);
     void DelIndex(int nIndex);
@@ -135,51 +170,12 @@ template <class T> void List<T>::allocate(int nAllocated)
     }
 }
 
-template <class T> void List<T>::EnsureCapacity(int nCapacity)
-{
-    if (nCapacity > m_nAllocated)
-    {
-        int nAllocated = m_nAllocated ? m_nAllocated * 2 : INITIAL_ALLOCATION;
-
-        while (nAllocated < nCapacity)
-        {
-            nAllocated *= 2;
-        }
-        allocate(nAllocated);
-    }
-}
-
-template <class T> void List<T>::SetSize(int nSize)
-{
-    allocate(nSize);
-    m_nCount = nSize;
-}
-
-template <class T> void List<T>::Add(const T& item)
-{
-    if (m_nCount == m_nAllocated)
-    {
-        allocate(m_nAllocated ? m_nAllocated * 2 : INITIAL_ALLOCATION);
-    }
-    m_pList[m_nCount++] = item;
-}
-
 template <class T> void List<T>::AddUnique(const T& item)
 {
     if (!Contains(item))
     {
         Add(item);
     }
-}
-
-template <class T> void List<T>::Insert(const T& item, int nIndex)
-{
-    EnsureCapacity(m_nCount + 1);
-    for (int i = m_nCount++; i > nIndex; i--)
-    {
-        m_pList[i] = m_pList[i - 1];
-    }
-    m_pList[nIndex] = item;
 }
 
 template <class T> void List<T>::Remove(const T& item)
