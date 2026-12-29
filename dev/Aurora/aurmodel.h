@@ -1622,7 +1622,7 @@ public:
     float SetAnimationPercentage(char* sName, float fPercentage);
     float SetAnimationTime(char* sName, float fTime);
     void SetProcessFlag();
-    int UpdateAnimationCaches(bool, bool);
+    void UpdateAnimationCaches(bool, bool);
 
     unsigned int m_nObjectFlags;
     float m_fDistance;

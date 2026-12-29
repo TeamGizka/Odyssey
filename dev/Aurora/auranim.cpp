@@ -3706,6 +3706,18 @@ bool Gob::NeedToAnimate(float fTimeStep, bool& bAnimateRuns, bool& bAnimatePhysi
     return true;
 }
 
+void Gob::UpdateAnimationCaches(bool bAnimated, bool bUpdated)
+{
+    if ((bAnimated || bUpdated) && m_pScene != 0)
+    {
+        m_nAnimationFrame = m_pScene->m_nFrameCount;
+    }
+    if (bAnimated)
+    {
+        SetObjectFlags(GOB_FLAG_LOOSE_BOUNDING_BOX);
+    }
+}
+
 // PC 0x00602930
 void Gob::UpdateWind()
 {
