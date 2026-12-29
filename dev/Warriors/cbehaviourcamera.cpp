@@ -906,6 +906,32 @@ int CBehaviourCameraFollow::Control(float fTimeStep)
     return 1;
 }
 
+// PC 0x004228A0
+CCameraKingdom::CCameraKingdom(CAurObject* pCamera, CAurObject* pTarget, float fDistance, float fHeight)
+    : CBehaviourCamera(pCamera)
+{
+    m_pCamera = pCamera;
+    m_pTarget = pTarget;
+    AddDependency(pTarget);
+    m_pObject = pCamera;
+    m_fDesiredDistance = fDistance;
+    m_fDesiredHeight = fHeight;
+    m_fDesiredHeight = m_fDesiredHeight < KINGDOM_CAMERA_MAX_HEIGHT ? m_fDesiredHeight : KINGDOM_CAMERA_MAX_HEIGHT;
+    m_vReserved96 = Vector(0.0f, 0.0f, 0.0f);
+    m_fMinDistance = KINGDOM_CAMERA_MIN_DISTANCE;
+    m_bOrbiting = FALSE;
+    m_bTargetMoving = FALSE;
+    m_fClipDistance = KINGDOM_CAMERA_CLIP_DISTANCE;
+    m_bClipped = FALSE;
+    m_nReserved240 = 0;
+    m_fOrbitSpeed = KINGDOM_CAMERA_MIN_ORBIT_SPEED;
+    m_fOrbitDirection = 0.0f;
+    m_nReserved248 = 0;
+    m_vOrbitPosition = Vector(0.0f, 0.0f, 0.0f);
+    m_nOrbitTarget = 0;
+    Reset();
+}
+
 // PC 0x0041FF70
 void CCameraKingdom::Reset()
 {
@@ -944,73 +970,13 @@ void CCameraKingdom::Reset()
     m_vOrbitPosition = Vector(0.0f, 0.0f, 0.0f);
 }
 
-// PC 0x004228A0
-CCameraKingdom::CCameraKingdom(CAurObject* pCamera, CAurObject* pTarget, float fDistance, float fHeight)
-    : CBehaviourCamera(pCamera)
+// PC 0x00422AE0
+CCameraKingdom::~CCameraKingdom()
 {
-    m_pCamera = pCamera;
-    m_pTarget = pTarget;
-    AddDependency(pTarget);
-    m_pObject = pCamera;
-    m_fDesiredDistance = fDistance;
-    m_fDesiredHeight = fHeight;
-    m_fDesiredHeight = m_fDesiredHeight < KINGDOM_CAMERA_MAX_HEIGHT ? m_fDesiredHeight : KINGDOM_CAMERA_MAX_HEIGHT;
-    m_vReserved96 = Vector(0.0f, 0.0f, 0.0f);
-    m_fMinDistance = KINGDOM_CAMERA_MIN_DISTANCE;
-    m_bOrbiting = FALSE;
-    m_bTargetMoving = FALSE;
-    m_fClipDistance = KINGDOM_CAMERA_CLIP_DISTANCE;
-    m_bClipped = FALSE;
-    m_nReserved240 = 0;
-    m_fOrbitSpeed = KINGDOM_CAMERA_MIN_ORBIT_SPEED;
-    m_fOrbitDirection = 0.0f;
-    m_nReserved248 = 0;
-    m_vOrbitPosition = Vector(0.0f, 0.0f, 0.0f);
-    m_nOrbitTarget = 0;
-    Reset();
-}
-
-// PC 0x0041EAE0
-float CCameraKingdom::GetCameraGroundHeight(Vector& vPosition)
-{
-    if (m_pCamera == NULL)
+    if (m_pTransitionManager != NULL)
     {
-        return 0.0f;
+        m_pTransitionManager->CleanCameraPointer(BEHAVIOUR_TYPE_EXPLORE_CAMERA);
     }
-    if (g_pAppBase->GetCampaign() == NULL || g_pAppBase->GetCampaign()->GetActiveArea() == NULL)
-    {
-        return m_fGroundHeight;
-    }
-    float fHeight = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vPosition, TRUE, FALSE);
-    float fTargetHeight = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(m_vTargetPosition, TRUE, FALSE);
-    m_fCameraGroundHeight = fHeight;
-    if (m_bFixedHeight == TRUE)
-    {
-        if (fHeight != CAMERA_GROUND_HEIGHT_INVALID)
-        {
-            if (fHeight < fTargetHeight)
-            {
-                fHeight = (fTargetHeight - fHeight) * 0.5f + fHeight;
-            }
-            fTargetHeight = fHeight;
-        }
-        else if (!(m_vTargetPosition.m_fZ - m_fTargetHeight - m_fHeightOffset - m_fDesiredDistance > m_fGroundHeight))
-        {
-            fTargetHeight = m_fGroundHeight;
-        }
-    }
-    else if (fHeight != CAMERA_GROUND_HEIGHT_INVALID)
-    {
-        if (fHeight - fTargetHeight > 1.0f)
-        {
-            fTargetHeight = fHeight;
-        }
-    }
-    else if (fTargetHeight < m_fGroundHeight)
-    {
-        fTargetHeight = m_fGroundHeight;
-    }
-    return fTargetHeight;
 }
 
 // PC 0x004223B0
@@ -1125,6 +1091,117 @@ void CCameraKingdom::HandleInput(float fMoveX, float fMoveY, const CActionTrigge
     }
 }
 
+// PC 0x004215A0
+void CCameraKingdom::OrbitCam(float fTurn, float fLook)
+{
+    int bPanelOpen = g_pAppBase && g_pAppBase->GetGuiManager() && g_pAppBase->GetGuiManager()->AsWarriorsManager() &&
+        (g_pAppBase->GetGuiManager()->AsWarriorsManager()->IsPanelOpen(PANEL_STYLE_SELECT_QUICK) ||
+         g_pAppBase->GetGuiManager()->AsWarriorsManager()->IsPanelOpen(PANEL_HIDE_LOAD) ||
+         g_pAppBase->GetGuiManager()->AsWarriorsManager()->IsPanelOpen(PANEL_HINT) ||
+         g_pAppBase->GetGuiManager()->AsWarriorsManager()->IsPanelOpen(PANEL_CONFIRMATION));
+    if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bRestoreCameraPending && (!g_pAppBase->GetGamePaused() || bPanelOpen))
+    {
+        if (m_fOrbitSpeed > KINGDOM_CAMERA_MIN_ORBIT_SPEED)
+        {
+            m_bOrbiting = TRUE;
+            Quaternion qOrientation = YawPitchRoll(m_fOrbitDirection, 0.0f, 0.0f);
+            Vector vOffset = qOrientation * yaxis * m_fDesiredDistance;
+            Vector vPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition - vOffset;
+            vPosition.m_fZ = GetDesiredCameraHeight(vPosition, FALSE);
+            m_vOrbitPosition = vPosition;
+            m_fOrbitSpeed -= KINGDOM_CAMERA_ORBIT_STEP;
+            if (m_fOrbitSpeed < KINGDOM_CAMERA_MIN_ORBIT_SPEED)
+            {
+                m_fOrbitSpeed = KINGDOM_CAMERA_MIN_ORBIT_SPEED;
+            }
+        }
+        else
+        {
+            m_bOrbiting = FALSE;
+        }
+    }
+    else
+    {
+        m_bOrbiting = TRUE;
+        m_fOrbitDirection -= fTurn;
+        if (m_fOrbitDirection > 180.0f)
+        {
+            m_fOrbitDirection -= 360.0f;
+        }
+        else if (m_fOrbitDirection < -180.0f)
+        {
+            m_fOrbitDirection += 360.0f;
+        }
+        Quaternion qOrientation = YawPitchRoll(m_fOrbitDirection, 0.0f, 0.0f);
+        Vector vOffset = qOrientation * yaxis * m_fDesiredDistance;
+        Vector vPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition - vOffset;
+        vPosition.m_fZ = GetDesiredCameraHeight(vPosition, FALSE);
+        m_vOrbitPosition = vPosition;
+        m_fOrbitSpeed += KINGDOM_CAMERA_ORBIT_STEP;
+        if (m_fOrbitSpeed > KINGDOM_CAMERA_MAX_ORBIT_SPEED)
+        {
+            m_fOrbitSpeed = KINGDOM_CAMERA_MAX_ORBIT_SPEED;
+        }
+    }
+}
+
+// PC 0x00421AD0
+void CCameraKingdom::FinishOrbitCam(float fDegrees)
+{
+    m_bOrbiting = TRUE;
+    const Vector& vAxis = zaxis;
+    Quaternion qTurn(vAxis, fDegrees);
+    CAurObject* pCamera = m_pCamera;
+    Vector vPosition = qTurn * (pCamera->GetPosition() - m_vTargetPosition) + m_vTargetPosition;
+    vPosition.m_fZ = GetDesiredCameraHeight(vPosition, FALSE);
+    m_vOrbitPosition = vPosition;
+    m_fOrbitSpeed = KINGDOM_CAMERA_MIN_ORBIT_SPEED;
+    m_fOrbitDirection = 0.0f;
+}
+
+// PC 0x0041EAE0
+float CCameraKingdom::GetCameraGroundHeight(Vector& vPosition)
+{
+    if (m_pCamera == NULL)
+    {
+        return 0.0f;
+    }
+    if (g_pAppBase->GetCampaign() == NULL || g_pAppBase->GetCampaign()->GetActiveArea() == NULL)
+    {
+        return m_fGroundHeight;
+    }
+    float fHeight = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vPosition, TRUE, FALSE);
+    float fTargetHeight = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(m_vTargetPosition, TRUE, FALSE);
+    m_fCameraGroundHeight = fHeight;
+    if (m_bFixedHeight == TRUE)
+    {
+        if (fHeight != CAMERA_GROUND_HEIGHT_INVALID)
+        {
+            if (fHeight < fTargetHeight)
+            {
+                fHeight = (fTargetHeight - fHeight) * 0.5f + fHeight;
+            }
+            fTargetHeight = fHeight;
+        }
+        else if (!(m_vTargetPosition.m_fZ - m_fTargetHeight - m_fHeightOffset - m_fDesiredDistance > m_fGroundHeight))
+        {
+            fTargetHeight = m_fGroundHeight;
+        }
+    }
+    else if (fHeight != CAMERA_GROUND_HEIGHT_INVALID)
+    {
+        if (fHeight - fTargetHeight > 1.0f)
+        {
+            fTargetHeight = fHeight;
+        }
+    }
+    else if (fTargetHeight < m_fGroundHeight)
+    {
+        fTargetHeight = m_fGroundHeight;
+    }
+    return fTargetHeight;
+}
+
 // PC 0x004200E0
 void CCameraKingdom::PointToTarget(float fTimeStep)
 {
@@ -1175,6 +1252,17 @@ void CCameraKingdom::PointToTarget(float fTimeStep)
         Quaternion qCamera = YawPitchRoll(m_fYaw, m_fPitch, 0.0f);
         m_pCamera->SetOrientation(qCamera);
         m_pTarget->GetScene()->SetSceneFocus(m_pTarget->GetPosition());
+    }
+}
+
+// PC 0x00421CB0
+void CCameraKingdom::SetDefaultCamPosition(int bInstant)
+{
+    if (m_pTarget != NULL && m_pCamera != NULL)
+    {
+        Vector vPosition = GetCameraPosition(m_pCamera->GetPosition(), TRUE);
+        m_pCamera->SetPosition(vPosition);
+        PointToTarget(0.0f);
     }
 }
 
@@ -1293,7 +1381,8 @@ float CCameraKingdom::GetDesiredCameraHeight(Vector vPosition, int bFollow)
 {
     if (!bFollow || m_bFixedHeight)
     {
-        return GetCameraGroundHeight(m_pTarget->GetPosition()) + KINGDOM_CAMERA_MAX_HEIGHT;
+        float fHeight = GetCameraGroundHeight(m_pTarget->GetPosition());
+        return fHeight + KINGDOM_CAMERA_MAX_HEIGHT;
     }
     float fGroundHeight = m_fGroundHeight;
     float fDistance = 1.0f > m_fDesiredDistance - 0.05f ? 1.0f : m_fDesiredDistance - 0.05f;
@@ -1439,15 +1528,6 @@ int CCameraKingdom::Control(float fTimeStep)
         PointToTarget(fTimeStep);
     }
     return 1;
-}
-
-// PC 0x00422AE0
-CCameraKingdom::~CCameraKingdom()
-{
-    if (m_pTransitionManager != NULL)
-    {
-        m_pTransitionManager->CleanCameraPointer(BEHAVIOUR_TYPE_EXPLORE_CAMERA);
-    }
 }
 
 // PC 0x00422B90
@@ -2141,88 +2221,6 @@ void CFlyCamera::HandleInput(float fMoveForward, float fMoveSide, float fTurn, f
     m_fYaw -= fTurn * fTimeStep * 360.0f;
     m_fPitch = m_fPitch < 0.0f ? 0.0f : (m_fPitch > FIRST_PERSON_CAMERA_MAX_PITCH ? FIRST_PERSON_CAMERA_MAX_PITCH : m_fPitch);
     m_pCamera->SetOrientation(YawPitchRoll(m_fYaw, m_fPitch, 0.0f));
-}
-
-// PC 0x004215A0
-void CCameraKingdom::OrbitCam(float fTurn, float fLook)
-{
-    int bPanelOpen = g_pAppBase && g_pAppBase->GetGuiManager() && g_pAppBase->GetGuiManager()->AsWarriorsManager() &&
-        (g_pAppBase->GetGuiManager()->AsWarriorsManager()->IsPanelOpen(PANEL_STYLE_SELECT_QUICK) ||
-         g_pAppBase->GetGuiManager()->AsWarriorsManager()->IsPanelOpen(PANEL_HIDE_LOAD) ||
-         g_pAppBase->GetGuiManager()->AsWarriorsManager()->IsPanelOpen(PANEL_HINT) ||
-         g_pAppBase->GetGuiManager()->AsWarriorsManager()->IsPanelOpen(PANEL_CONFIRMATION));
-    if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bRestoreCameraPending && (!g_pAppBase->GetGamePaused() || bPanelOpen))
-    {
-        if (m_fOrbitSpeed > KINGDOM_CAMERA_MIN_ORBIT_SPEED)
-        {
-            m_bOrbiting = TRUE;
-            Quaternion qOrientation = YawPitchRoll(m_fOrbitDirection, 0.0f, 0.0f);
-            Vector vOffset = qOrientation * yaxis * m_fDesiredDistance;
-            Vector vPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition - vOffset;
-            float fHeight = GetCameraGroundHeight(m_pTarget->GetPosition());
-            vPosition.m_fZ = fHeight + KINGDOM_CAMERA_MAX_HEIGHT;
-            m_vOrbitPosition = vPosition;
-            m_fOrbitSpeed -= KINGDOM_CAMERA_ORBIT_STEP;
-            if (m_fOrbitSpeed < KINGDOM_CAMERA_MIN_ORBIT_SPEED)
-            {
-                m_fOrbitSpeed = KINGDOM_CAMERA_MIN_ORBIT_SPEED;
-            }
-        }
-        else
-        {
-            m_bOrbiting = FALSE;
-        }
-    }
-    else
-    {
-        m_bOrbiting = TRUE;
-        m_fOrbitDirection -= fTurn;
-        if (m_fOrbitDirection > 180.0f)
-        {
-            m_fOrbitDirection -= 360.0f;
-        }
-        else if (m_fOrbitDirection < -180.0f)
-        {
-            m_fOrbitDirection += 360.0f;
-        }
-        Quaternion qOrientation = YawPitchRoll(m_fOrbitDirection, 0.0f, 0.0f);
-        Vector vOffset = qOrientation * yaxis * m_fDesiredDistance;
-        Vector vPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition - vOffset;
-        float fHeight = GetCameraGroundHeight(m_pTarget->GetPosition());
-        vPosition.m_fZ = fHeight + KINGDOM_CAMERA_MAX_HEIGHT;
-        m_vOrbitPosition = vPosition;
-        m_fOrbitSpeed += KINGDOM_CAMERA_ORBIT_STEP;
-        if (m_fOrbitSpeed > KINGDOM_CAMERA_MAX_ORBIT_SPEED)
-        {
-            m_fOrbitSpeed = KINGDOM_CAMERA_MAX_ORBIT_SPEED;
-        }
-    }
-}
-
-// PC 0x00421AD0
-void CCameraKingdom::FinishOrbitCam(float fDegrees)
-{
-    m_bOrbiting = TRUE;
-    const Vector& vAxis = zaxis;
-    Quaternion qTurn(vAxis, fDegrees);
-    CAurObject* pCamera = m_pCamera;
-    Vector vPosition = qTurn * (pCamera->GetPosition() - m_vTargetPosition) + m_vTargetPosition;
-    float fHeight = GetCameraGroundHeight(m_pTarget->GetPosition());
-    vPosition.m_fZ = fHeight + KINGDOM_CAMERA_MAX_HEIGHT;
-    m_vOrbitPosition = vPosition;
-    m_fOrbitSpeed = KINGDOM_CAMERA_MIN_ORBIT_SPEED;
-    m_fOrbitDirection = 0.0f;
-}
-
-// PC 0x00421CB0
-void CCameraKingdom::SetDefaultCamPosition(int bInstant)
-{
-    if (m_pTarget != NULL && m_pCamera != NULL)
-    {
-        Vector vPosition = GetCameraPosition(m_pCamera->GetPosition(), TRUE);
-        m_pCamera->SetPosition(vPosition);
-        PointToTarget(0.0f);
-    }
 }
 
 #pragma optimize("s", on)

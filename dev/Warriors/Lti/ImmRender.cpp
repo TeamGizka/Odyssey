@@ -259,6 +259,12 @@ void ImmRender::End(unsigned long nVertices)
     }
 }
 
+// PC 0x005940D0
+ImmRenderVTC::ImmRenderVTC()
+{
+    m_nStride = IMMRENDER_STRIDE_VTC;
+}
+
 // PC 0x00593DC0
 void ImmRenderVTC::SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1)
 {
@@ -306,6 +312,12 @@ void ImmRenderVTC::SetVertexDataDW(Aurora::AuroraStreamMode nMode, DWORD dwValue
     ((DWORD*)m_pVertex)[3] = dwValue;
 }
 
+// PC 0x005940F0
+ImmRenderVT::ImmRenderVT()
+{
+    m_nStride = IMMRENDER_STRIDE_VT;
+}
+
 // PC 0x00593F20
 void ImmRenderVT::SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1)
 {
@@ -322,6 +334,27 @@ void ImmRenderVT::SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, floa
             RenderSystem::Log("SetVertexData2f(): Unexpected stream mode!\n");
             break;
     }
+}
+
+void ImmRenderVT::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3)
+{
+    if (nMode == Aurora::STREAM_POSITION)
+    {
+        float* pVertex = (float*)m_pVertex;
+        pVertex[0] = f0;
+        pVertex[1] = f1;
+        pVertex[2] = f2;
+        m_pVertex += m_nStride;
+        m_nVertices++;
+        if (m_nVertices < m_nMaxVertices)
+            SetVertexDataDW(Aurora::STREAM_COLOR, dwDefColor);
+    }
+}
+
+// PC 0x00594110
+ImmRenderVT2::ImmRenderVT2()
+{
+    m_nStride = IMMRENDER_STRIDE_VT2;
 }
 
 // PC 0x00593F50
@@ -347,6 +380,27 @@ void ImmRenderVT2::SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, flo
             RenderSystem::Log("SetVertexData2f(): Unexpected stream mode!\n");
             break;
     }
+}
+
+void ImmRenderVT2::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3)
+{
+    if (nMode == Aurora::STREAM_POSITION)
+    {
+        float* pVertex = (float*)m_pVertex;
+        pVertex[0] = f0;
+        pVertex[1] = f1;
+        pVertex[2] = f2;
+        m_pVertex += m_nStride;
+        m_nVertices++;
+        if (m_nVertices < m_nMaxVertices)
+            SetVertexDataDW(Aurora::STREAM_COLOR, dwDefColor);
+    }
+}
+
+// PC 0x00594130
+ImmRenderVT3::ImmRenderVT3()
+{
+    m_nStride = IMMRENDER_STRIDE_VT3;
 }
 
 // PC 0x00593FA0
@@ -379,6 +433,27 @@ void ImmRenderVT3::SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, flo
             RenderSystem::Log("SetVertexData2f(): Unexpected stream mode!\n");
             break;
     }
+}
+
+void ImmRenderVT3::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3)
+{
+    if (nMode == Aurora::STREAM_POSITION)
+    {
+        float* pVertex = (float*)m_pVertex;
+        pVertex[0] = f0;
+        pVertex[1] = f1;
+        pVertex[2] = f2;
+        m_pVertex += m_nStride;
+        m_nVertices++;
+        if (m_nVertices < m_nMaxVertices)
+            SetVertexDataDW(Aurora::STREAM_COLOR, dwDefColor);
+    }
+}
+
+// PC 0x00594150
+ImmRenderVT4::ImmRenderVT4()
+{
+    m_nStride = IMMRENDER_STRIDE_VT4;
 }
 
 // PC 0x00594000
@@ -421,51 +496,6 @@ void ImmRenderVT4::SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, flo
 }
 
 // PC 0x00594090
-void ImmRenderVT::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3)
-{
-    if (nMode == Aurora::STREAM_POSITION)
-    {
-        float* pVertex = (float*)m_pVertex;
-        pVertex[0] = f0;
-        pVertex[1] = f1;
-        pVertex[2] = f2;
-        m_pVertex += m_nStride;
-        m_nVertices++;
-        if (m_nVertices < m_nMaxVertices)
-            SetVertexDataDW(Aurora::STREAM_COLOR, dwDefColor);
-    }
-}
-
-void ImmRenderVT2::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3)
-{
-    if (nMode == Aurora::STREAM_POSITION)
-    {
-        float* pVertex = (float*)m_pVertex;
-        pVertex[0] = f0;
-        pVertex[1] = f1;
-        pVertex[2] = f2;
-        m_pVertex += m_nStride;
-        m_nVertices++;
-        if (m_nVertices < m_nMaxVertices)
-            SetVertexDataDW(Aurora::STREAM_COLOR, dwDefColor);
-    }
-}
-
-void ImmRenderVT3::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3)
-{
-    if (nMode == Aurora::STREAM_POSITION)
-    {
-        float* pVertex = (float*)m_pVertex;
-        pVertex[0] = f0;
-        pVertex[1] = f1;
-        pVertex[2] = f2;
-        m_pVertex += m_nStride;
-        m_nVertices++;
-        if (m_nVertices < m_nMaxVertices)
-            SetVertexDataDW(Aurora::STREAM_COLOR, dwDefColor);
-    }
-}
-
 void ImmRenderVT4::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3)
 {
     if (nMode == Aurora::STREAM_POSITION)
@@ -479,34 +509,4 @@ void ImmRenderVT4::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, flo
         if (m_nVertices < m_nMaxVertices)
             SetVertexDataDW(Aurora::STREAM_COLOR, dwDefColor);
     }
-}
-
-// PC 0x005940D0
-ImmRenderVTC::ImmRenderVTC()
-{
-    m_nStride = IMMRENDER_STRIDE_VTC;
-}
-
-// PC 0x005940F0
-ImmRenderVT::ImmRenderVT()
-{
-    m_nStride = IMMRENDER_STRIDE_VT;
-}
-
-// PC 0x00594110
-ImmRenderVT2::ImmRenderVT2()
-{
-    m_nStride = IMMRENDER_STRIDE_VT2;
-}
-
-// PC 0x00594130
-ImmRenderVT3::ImmRenderVT3()
-{
-    m_nStride = IMMRENDER_STRIDE_VT3;
-}
-
-// PC 0x00594150
-ImmRenderVT4::ImmRenderVT4()
-{
-    m_nStride = IMMRENDER_STRIDE_VT4;
 }
