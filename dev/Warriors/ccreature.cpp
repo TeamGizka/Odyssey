@@ -3298,36 +3298,7 @@ BOOL CCreature::SaveStyles(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList cStyles;
     CResStruct cStyle;
-    if (m_nTemporaryStyleDuration > 0)
-    {
-        if (m_nCombatState)
-        {
-            SetStatus(STATUS_TEMPORARY_STYLE_EXPIRED, TRUE, (unsigned long)-1, 2.0f);
-            SwitchToPreviousStyle();
-        }
-        else
-        {
-            RemoveTemporaryStyle(m_nCurrentStyleIndex);
-            int nIndex;
-            nIndex = 0;
-            while (nIndex < m_lStyles.num)
-            {
-                if (m_lStyles[nIndex]->m_nStyle == m_nPreviousStyle)
-                {
-                    break;
-                }
-                nIndex++;
-            }
-            if (nIndex != m_lStyles.num && m_lStyles[nIndex]->IsValid())
-            {
-                m_nCurrentStyleIndex = nIndex;
-            }
-            else
-            {
-                m_nCurrentStyleIndex = 0;
-            }
-        }
-    }
+    CleanTemporaryStyle(FALSE);
 
     pRes->WriteFieldDWORD(pStruct, m_nPreviousStyle, "PreviousStyleId");
     BOOL bResult;
@@ -4963,6 +4934,35 @@ void CCreature::SlamVFXCallBack(CAurObject* pObject, char* szEvent, void* pUserD
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
