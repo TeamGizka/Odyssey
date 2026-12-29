@@ -9,6 +9,10 @@
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
 #include "exobase.h"
+#include "../Math3D/math3d.h"
+#include "../Aurora/aurora.h"
+#include "../Aurora/aurcamera.h"
+#include "../Aurora/aurrenderdx.h"
 #include "cguimanager.h"
 #include "cpanelingameloop.h"
 #include "cpanele3disabled.h"
@@ -80,28 +84,6 @@ static CInGameLoopTab g_TabButtons[INGAMELOOP_NUM_TABS] =
 
 int CPanelInGameLoop::m_iCurrentTab;
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -487,6 +469,24 @@ void CPanelInGameLoop::CreatePanel()
     m_pManager->AsWarriorsManager()->NewPanel(PANEL_HELP_BAR, 0);
 }
 
+void CPanelInGameLoop::FreeFrameBufferTextures()
+{
+    extern BOOL g_bBeginScene;
+    extern BOOL g_bDrawThisFrame;
+
+    if (g_pAppBase && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetCamera())
+    {
+        g_pAppBase->GetCampaign()->GetCamera()->FinishMultistageRender();
+        if (g_bBeginScene)
+        {
+            D3DRender::EndScene(TRUE);
+            g_bBeginScene = FALSE;
+        }
+        g_bDrawThisFrame = FALSE;
+    }
+    D3DRender::SetFrameBufferTexturesLoaded(false);
+}
+
 // PC 0x0052C610
 CGuiObject* CPanelInGameLoop::HitCheckMouse(int nX, int nY)
 {
@@ -708,52 +708,52 @@ void CPanelInGameLoop::CreateCurrentPage()
     SetActiveControl(g_TabButtons[m_iCurrentTab].m_pLabel, FALSE);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+int CPanelInGameLoop::GetCurrentPanelType()
+{
+    int nPanel = PANEL_NONE;
+    switch (g_TabButtons[m_iCurrentTab].m_nStrRef)
+    {
+    case INGAMELOOP_TAB_LOAD:
+        nPanel = PANEL_LOAD;
+        break;
+    case INGAMELOOP_TAB_SAVE:
+        nPanel = PANEL_SAVE;
+        break;
+    case INGAMELOOP_TAB_OPTIONS:
+        nPanel = PANEL_OPTIONS;
+        break;
+    case INGAMELOOP_TAB_JOURNAL:
+        nPanel = PANEL_JOURNAL;
+        break;
+    case INGAMELOOP_TAB_MODULE_LOAD:
+        nPanel = PANEL_MODULE_LOAD;
+        break;
+    case INGAMELOOP_TAB_LEVEL_UP:
+        nPanel = PANEL_CHARACTER_LEVEL_UP;
+        break;
+    case INGAMELOOP_TAB_HENCHMEN:
+        nPanel = PANEL_HENCHMEN;
+        break;
+    case INGAMELOOP_TAB_STYLE:
+        nPanel = PANEL_STYLE;
+        break;
+    case INGAMELOOP_TAB_AMULET:
+        nPanel = PANEL_AMULET;
+        break;
+    case INGAMELOOP_TAB_MAP:
+        nPanel = PANEL_WORLD_MAP;
+        break;
+    }
+    return nPanel;
+}
+
+void CPanelInGameLoop::ScrollPages(int nOldTab, int nNewTab, int nDirection)
+{
+    DestroyPage(m_iCurrentTab);
+    m_iCurrentTab = nNewTab;
+    CreateCurrentPage();
+}
+
 //
 //
 //
