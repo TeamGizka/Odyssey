@@ -5325,9 +5325,9 @@ Vector AurGetGlobalWindVariation()
 }
 
 // PC 0x005E7F20
-void Scene::SetObjectScale(CAurObject* pObject, float fScale)
+bool Scene::SetObjectScale(CAurObject* pObject, float fScale)
 {
-    pObject->SetObjectScale(fScale, true);
+    return pObject->SetObjectScale(fScale, true);
 }
 // PC 0x005E7F40
 unsigned char Scene::SetGeomFadeProperties(int nFade)
@@ -5341,7 +5341,7 @@ unsigned char Scene::SetGeomFadeProperties(int nFade)
 }
 
 // PC 0x005EB320
-bool AurSetGlobalWindNoiseInterval(float fInterval)
+bool AurSetGlobalWindUpdate(float fInterval)
 {
     Scene* pScene = currentscene;
     if (pScene == 0)

@@ -124,7 +124,7 @@ public:
     virtual Vector GetFogColor() = 0;
     virtual void SetFogColor(const Vector& vColor) = 0;
     virtual CAurObject* GetObjectA(char* sName) = 0;
-    virtual void SetObjectScale(CAurObject* pObject, float fScale) = 0;
+    virtual bool SetObjectScale(CAurObject* pObject, float fScale) = 0;
     virtual float GetObjectScale(CAurObject* pObject) = 0;
     virtual void Render() = 0;
     virtual void RenderStage(int nStage) = 0;
@@ -214,7 +214,7 @@ public:
     virtual Vector GetFogColor() { return m_vFogColor; }  // PC 0x005EF120
     virtual void SetFogColor(const Vector& vColor) { m_vFogColor = vColor; }  // PC 0x005EF150
     virtual CAurObject* GetObjectA(char* sName);
-    virtual void SetObjectScale(CAurObject* pObject, float fScale);
+    virtual bool SetObjectScale(CAurObject* pObject, float fScale);
     virtual float GetObjectScale(CAurObject* pObject);
     virtual void Render();
     virtual void RenderStage(int nStage);
@@ -588,7 +588,7 @@ bool AurSetGlobalWind(Vector vWind);
 Vector AurGetGlobalWind();
 bool AurSetGlobalWindVariation(float fMaximumDeviation, float fVariation);
 Vector AurGetGlobalWindVariation();
-bool AurSetGlobalWindNoiseInterval(float fInterval);
+bool AurSetGlobalWindUpdate(float fInterval);
 void AurSetRimLightFadeEnabled(bool bEnabled);
 
 #endif

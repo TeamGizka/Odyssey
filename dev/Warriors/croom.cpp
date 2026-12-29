@@ -778,7 +778,7 @@ void CRoom::SetRoomSettings(IRoomSettingsReader* pReader, const CRoom* pPrevious
     pScene->m_pWindManager->SetGlobalWind(m_vWindDirection);
     AurSetGlobalWindVariation(GetWindMaximumDeviation(), GetWindVariation());
     AurSetGlobalWindGustMax(m_fWindGustMax);
-    AurSetGlobalWindNoiseInterval(GetWindUpdate());
+    AurSetGlobalWindUpdate(GetWindUpdate());
 
     // The environment model goes with the player from room to room
     if (m_cEnvironmentModel.IsValid() && !bFade)
