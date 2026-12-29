@@ -2402,7 +2402,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
     }
     else if (m_pAurObject != 0 && pNode->IsInheritingLocal())
     {
-        pfnInherit = &PartEmitter::moveParticleInheritPart;
+        pfnInherit = &PartEmitter::moveParticleInheritLocal;
     }
     else if (static_cast<MdlNodeEmitter*>(m_pNode)->IsInheritingPart())
     {
