@@ -6,6 +6,8 @@
 Camera* CurrentCamera = 0;
 extern const int wireframe = 0;
 
+int g_maxclipdist = 10000;
+Quaternion cameraorientation;
 Camera* g_pLastCamera = 0;
 #define AUR_VIEW_PLANE_PIXEL_SIZE 0.01f
 

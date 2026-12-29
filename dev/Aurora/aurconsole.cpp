@@ -8,6 +8,7 @@
 const int MAX_CONSOLE_LINE = 16384;
 
 char returnvalue[1024];
+char* g_sConsoleBuffer = returnvalue;
 bool g_bKeepHistory = false;
 extern "C"
 {

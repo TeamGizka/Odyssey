@@ -21,7 +21,7 @@ struct RenderSettings
 
     void Load();
     void Save();
-    static const D3DFORMAT d3dDispFmt[2];
+    static D3DFORMAT d3dDispFmt[2];
 
     UINT m_nAdapter;
     UINT m_nWidth;
