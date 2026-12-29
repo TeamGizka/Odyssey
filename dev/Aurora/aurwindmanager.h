@@ -68,10 +68,11 @@ public:
     Vector GetGlobalPointWind(const Vector& vPosition, float fTime);
 
 private:
-
     friend class CAurTriangleBin;
     friend Vector AurGetGlobalWindVariation();
     friend bool AurSetGlobalWindUpdate(float fInterval);
+    friend float AurGetGlobalWindUpdate();
+    friend float AurGetGlobalWindGustMax();
     List<PointSourceWind> m_lstPointSourceWinds;
     Vector m_vGlobalWind;
     Vector m_vWindVelocity;

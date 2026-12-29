@@ -31,6 +31,7 @@ char* firstword(char* sMessage);
 int Parse(char* sValue, int& nValue);
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 Gob* FindGob(char* sName);
+bool AurSetGlobalWindGustMax(float fGustMax);
 extern List<ISortedRenderable*> g_sortedrenderbuckets[Scene::NUM_RENDERABLE_BUCKETS];
 extern float DeltaT;
 int enableemitters = 1;
@@ -44,8 +45,7 @@ int SingleEmitterCompare(const void* pA, const void* pB);
 extern int g_nRenderedTriangles;
 extern int g_nRenderedParts;
 extern int g_nRenderedVertices;
-
-
+extern char* g_sConsoleBuffer;
 extern bool g_LogRenderPaths;
 const int hitcheckflare = 1;
 Scene* currentscene = 0;
@@ -3518,6 +3518,16 @@ void Scene::DoFog()
     }
 }
 
+Scene* GetHighestPriorityScene()
+{
+    Scene* pScene = FindScene("scene");
+    if (pScene == NULL)
+        pScene = FindScene("mainscene");
+    if (pScene == NULL && Scenes.GetSize() > 0)
+        pScene = Scenes[0];
+    return pScene;
+}
+
 void Scene::SetOceanTesselation(int nHeight, int nWidth)
 {
     m_nOceanGridHeight = nHeight;
@@ -3614,6 +3624,24 @@ void Scene::SetupOceanVerts()
     }
     m_bOceanVertsValid = false;
 }
+
+char* oceanbounds(char* sArguments)
+{
+    Vector vMinimum(0.0f, 0.0f, 0.0f);
+    Vector vMaximum(0.0f, 0.0f, 0.0f);
+    if (sscanf(sArguments, "%f %f %f %f", &vMinimum.m_fX, &vMinimum.m_fY, &vMaximum.m_fX, &vMaximum.m_fY) == 4)
+    {
+        for (int i = 0; i < Scenes.GetSize(); i++)
+            Scenes[i]->SetOceanBounds(vMinimum, vMaximum);
+    }
+    Scene* pScene = GetHighestPriorityScene();
+    if (pScene == NULL)
+        return "no scene";
+    pScene->GetOceanBounds(&vMinimum, &vMaximum);
+    sprintf(g_sConsoleBuffer, "%f, %f, %f, %f", vMinimum.m_fX, vMinimum.m_fY, vMaximum.m_fX, vMaximum.m_fY);
+    return g_sConsoleBuffer;
+}
+
 // PC 0x005F0540
 void Scene::RenderOceanPlane()
 {
@@ -3865,6 +3893,39 @@ void Scene::RenderLensFlares()
     }
 }
 
+#define GOB_FLAG_RENDER_PERSONAL_SPACE 0x04000000
+#define AUR_PERSONAL_SPACE_ORIGIN_RADIUS 0.001f
+
+void RenderPersonalSpace(Scene* pScene)
+{
+    D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
+    for (int i = 0; i < Scene::NUM_OBJECT_LISTS; i++)
+    {
+        for (int j = 0; j < pScene->m_alstObjects[i].GetSize(); j++)
+        {
+            Gob* pGob = pScene->m_alstObjects[i][j];
+            if (pGob->GetObjectFlags(GOB_FLAG_RENDER_PERSONAL_SPACE) && pGob->m_fPersonalSpaceRadius > 0.0f)
+            {
+                pGob->DoStringEvent("GetPersonalRadius", &pGob->m_fPersonalSpaceRadius);
+                Vector vPosition = pGob->m_vPosition;
+                Vector vColor(1.0f, 0.6f, 1.0f);
+                D3DRender::DrawSphereBound(AUR_PERSONAL_SPACE_ORIGIN_RADIUS, vPosition, vColor, 1.0f, false);
+                D3DRender::DrawSphereBound(pGob->m_fPersonalSpaceRadius, vPosition, vColor, 1.0f, false);
+            }
+        }
+    }
+    D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
+}
+
+void RenderDrawableSquares()
+{
+    D3DRender::RenderDrawableSquares();
+}
+
+void RenderPaths(Scene* pScene)
+{
+}
+
 void Scene::RenderRoomBBoxes()
 {
 }
@@ -4099,6 +4160,18 @@ void Scene::UnSetupRenderInvariants()
     PartEmitter::ClearDeadPool();
 }
 
+char* enablesaturation(char* sArguments)
+{
+    AurEnableSaturation();
+    return "SUCCESS";
+}
+
+char* disablesaturation(char* sArguments)
+{
+    AurDisableSaturation();
+    return "SUCCESS";
+}
+
 // PC 0x005ECF70
 void Scene::RenderShadows()
 {
@@ -4175,6 +4248,10 @@ void Scene::RenderShadows()
     D3DRender::SetStencilOp(Aurora::STENCIL_ZERO, Aurora::STENCIL_ZERO, Aurora::STENCIL_ZERO);
 }
 
+void CheckForDeletedModels()
+{
+}
+
 // PC 0x005E9D80
 void Scene::AnimateCameras(float fTimeStep)
 {
@@ -4231,6 +4308,34 @@ int Gob::AttachToScene(CAurScene* pScene, int nFlags)
     SetScene((Scene*)pScene, 1, nFlags);
     return 1;
 }
+
+void SetShadows(Part* pPart, int bShadow)
+{
+    PartLight* pLight = pPart->AsPartLight();
+    if (pLight != NULL)
+        pLight->m_bShadow = bShadow;
+    for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
+        SetShadows(pPart->m_lstChildren[i], bShadow);
+}
+
+char* SetShadowing(char* sArguments, int bShadow)
+{
+    Gob* pGob = FindGob(sArguments);
+    if (pGob == NULL)
+        return "no gob by that name";
+    if (!pGob->m_bHasLights)
+        return "no dynamic lights on that gob - nothing done";
+    SetShadows(pGob->m_pRootPart, bShadow);
+    return "success";
+}
+
+Vector CubePoint(Vector& vMinimum, Vector& vMaximum, int nCorner)
+{
+    return Vector(nCorner % 2 ? vMaximum.m_fX : vMinimum.m_fX,
+                  (nCorner / 2) % 2 ? vMaximum.m_fY : vMinimum.m_fY,
+                  nCorner / 4 ? vMaximum.m_fZ : vMinimum.m_fZ);
+}
+
 // PC 0x005E79B0
 float CAurRenderOptions::GetGrassBinSizeDefault()
 {
@@ -4461,6 +4566,26 @@ int Scene::GetIgnoreVisibilityGraph()
     return !m_pSceneManager->GetNodeCullingEnabled();
 }
 
+char* usevisibilitygraph(char* sArguments)
+{
+    int bEnable;
+    if (sscanf(sArguments, "%d", &bEnable) == 1)
+    {
+        for (int i = 0; i < Scenes.GetSize(); i++)
+        {
+            if (bEnable)
+                Scenes[i]->EnableVisibilityGraph();
+            else
+                Scenes[i]->DisableVisibilityGraph();
+        }
+    }
+    Scene* pScene = GetHighestPriorityScene();
+    if (pScene == NULL)
+        return "No current scene.";
+    sprintf(g_sConsoleBuffer, "%d", !pScene->GetIgnoreVisibilityGraph());
+    return g_sConsoleBuffer;
+}
+
 // PC 0x005ED8C0
 void Scene::ClearWalkability()
 {
@@ -4604,6 +4729,18 @@ int Scene::GetNumRooms()
 {
     return m_lstRooms.m_nCount;
 }
+
+char* setcurrentroom(char* sArguments)
+{
+    int nRoom;
+    sscanf(sArguments, "%d", &nRoom);
+    if (nRoom >= Scenes[0]->GetNumRooms())
+        return "eh? That room doesn't exist.";
+    Scene* pScene = Scenes[0];
+    pScene->SetCurrentRoom(pScene->GetRoom(nRoom));
+    return "Done.";
+}
+
 // PC 0x005E7A30
 void Scene::SetCurrentRoom(CAurRoom* pRoom)
 {
@@ -4621,6 +4758,42 @@ void Scene::SetCurrentRoom(int nRoom)
     {
         m_pCurrentRoom = m_lstRooms[nRoom];
     }
+}
+
+char* visibilityload(char* sArguments)
+{
+    char sName[16];
+    sscanf(sArguments, "%s", sName);
+    if (Scenes[0]->LoadVisibility(sName))
+        return "ok";
+    return "nope";
+}
+
+char* visibilitysave(char* sArguments)
+{
+    char sName[16];
+    sscanf(sArguments, "%s", sName);
+    if (Scenes[0]->SaveVisibility("", sName))
+        return "ok";
+    return "nope";
+}
+
+char* visibilityset(char* sArguments)
+{
+    int bVisible = 1;
+    char sRoom[64];
+    char sVisibleRoom[64];
+    sVisibleRoom[0] = 0;
+    sRoom[0] = 0;
+    sscanf(sArguments, "%s %s %d", sRoom, sVisibleRoom, &bVisible);
+    CAurRoom* pRoom = Scenes[0]->FindRoom(sRoom);
+    CAurRoom* pVisibleRoom = Scenes[0]->FindRoom(sVisibleRoom);
+    if (!pRoom || !pVisibleRoom)
+        return " unable to find room by that name";
+    Scenes[0]->SetVisibility(pRoom, pVisibleRoom, bVisible);
+    if (bVisible)
+        return "ok set visibility";
+    return "ok, cleared visibility";
 }
 
 // PC 0x005E7A40
@@ -5162,6 +5335,50 @@ void CAurScene::SetAmbient(Vector vAmbient)
     static_cast<Scene*>(this)->m_vAmbient = vAmbient;
 }
 
+char* enableshadowing(char* sArguments)
+{
+    return SetShadowing(sArguments, TRUE);
+}
+
+char* disableshadowing(char* sArguments)
+{
+    return SetShadowing(sArguments, FALSE);
+}
+
+char* spawnrooms(char* sArguments)
+{
+    char sName[128];
+    if (sscanf(sArguments, "%s", sName) != 1)
+        return "USAGE: spawnrooms <layout filename>";
+    if (!Scenes[0]->SpawnRooms(sName))
+        return "Could not open layout file...";
+    return "Success, attempted to spawn the rooms";
+}
+
+char* spawnroom(char* sArguments)
+{
+    char sName[128];
+    float fX;
+    float fY;
+    float fZ;
+    int nRead = sscanf(sArguments, "%s %f %f %f", sName, &fX, &fY, &fZ);
+    if (nRead <= 0)
+        return "USAGE: spawnroom <room filename> pos.x pos.y pos.z";
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    if (nRead >= 4)
+    {
+        vPosition.m_fX = fX;
+        vPosition.m_fY = fY;
+        vPosition.m_fZ = fZ;
+    }
+    CAurRoom* pRoom = Scenes[0]->SpawnRoom(sName, vPosition, Quaternion(1.0f, 0.0f, 0.0f, 0.0f));
+    if (pRoom == NULL)
+        return "Could not spawn room.";
+    if (!Scenes[0]->LoadRoom(pRoom))
+        return "Could not load room.";
+    return "Success.";
+}
+
 char* addtrigger(char* sArguments)
 {
     if (parttrigger)
@@ -5255,6 +5472,304 @@ char* hittrigger(char* sArguments)
     return "No hit on a trigger!";
 }
 
+char* disableocean(char* sArguments)
+{
+    return "Deprecated.  Use enableocean 0";
+}
+
+char* enableocean(char* sArguments)
+{
+    int bEnable = 0;
+    if (sArguments != NULL && sscanf(sArguments, "%d", &bEnable) == 1)
+    {
+        for (int i = 0; i < Scenes.GetSize(); i++)
+            Scenes[i]->m_bOceanEnabled = bEnable != 0;
+    }
+    Scene* pScene = GetHighestPriorityScene();
+    if (pScene == NULL)
+        return "No current scene.";
+    sprintf(g_sConsoleBuffer, "%d", pScene->m_bOceanEnabled);
+    return g_sConsoleBuffer;
+}
+
+char* setoceanplaneheight(char* sArguments)
+{
+    float fHeight;
+    if (sscanf(sArguments, "%f", &fHeight) != 1)
+        return "eh? Need 1 float as input....";
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "eh? Couldn't find scene...";
+    pScene->SetOceanPlaneHeight(fHeight);
+    return "Done.";
+}
+
+char* oceanplaneheight(char* sArguments)
+{
+    float fHeight;
+    if (sscanf(sArguments, "%f", &fHeight) == 1)
+    {
+        for (int i = 0; i < Scenes.GetSize(); i++)
+            Scenes[i]->SetOceanPlaneHeight(fHeight);
+    }
+    Scene* pScene = GetHighestPriorityScene();
+    if (pScene == NULL)
+        return "no scene";
+    sprintf(g_sConsoleBuffer, "%f", pScene->GetOceanPlaneHeight());
+    return g_sConsoleBuffer;
+}
+
+char* setoceanfresnel(char* sArguments)
+{
+    float fFresnel;
+    if (sscanf(sArguments, "%f", &fFresnel) != 1)
+        return "eh? Need 1 float as input....";
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "eh? Couldn't find scene...";
+    pScene->SetOceanFresnel(fFresnel);
+    return "Done.";
+}
+
+char* setoceantiling(char* sArguments)
+{
+    float fTiling;
+    if (sscanf(sArguments, "%f", &fTiling) != 1)
+        return "eh? Need 1 float as input....";
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "eh? Couldn't find scene...";
+    pScene->SetOceanTiling(fTiling);
+    return "Done.";
+}
+
+char* setoceanres(char* sArguments)
+{
+    int nHeight;
+    int nWidth;
+    if (sscanf(sArguments, "%d %d", &nHeight, &nWidth) != 2)
+        return "eh? Need 2 ints as input....";
+    Scene* pScene = currentscene;
+    if (pScene == NULL)
+        pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "eh? Couldn't find scene...";
+    pScene->SetOceanTesselation(nHeight, nWidth);
+    return "Done.";
+}
+
+char* setoceanmaterial(char* sArguments)
+{
+    char sBumpMap[64];
+    char sEnvMap[64];
+    sBumpMap[0] = 0;
+    sEnvMap[0] = 0;
+    if (sscanf(sArguments, "%s %s", sBumpMap, sEnvMap) != 2)
+        return "Usage: setoceanmaterial [bumpmapname] [cubemapname]";
+    Scene* pScene = currentscene;
+    if (pScene == NULL)
+        pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "eh? Couldn't find scene...";
+    CBaseMaterial* pMaterial = new CBaseMaterial;
+    pMaterial->SetBumpMap(sBumpMap);
+    pMaterial->SetEnvMap(sEnvMap);
+    pScene->SetOceanMaterial(pMaterial);
+    return "Done.";
+}
+
+char* setoceanwaveclip(char* sArguments)
+{
+    float fNear;
+    float fFar;
+    if (sscanf(sArguments, "%f %f", &fNear, &fFar) != 2)
+        return "eh? Need 2 floats as input....";
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "eh? Couldn't find scene...";
+    pScene->SetOceanClip(fNear, fFar);
+    return "Done.";
+}
+
+char* setoceanwaveheights(char* sArguments)
+{
+    float f0;
+    float f1;
+    float f2;
+    float f3;
+    if (sscanf(sArguments, "%f %f %f %f", &f0, &f1, &f2, &f3) != 4)
+        return "eh? Need 4 floats as input....";
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "eh? Couldn't find scene...";
+    pScene->SetOceanWaveHeights(f0, f1, f2, f3);
+    return "Done.";
+}
+
+char* setoceanwaveoffsets(char* sArguments)
+{
+    float f0;
+    float f1;
+    float f2;
+    float f3;
+    if (sscanf(sArguments, "%f %f %f %f", &f0, &f1, &f2, &f3) != 4)
+        return "eh? Need 4 floats as input....";
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "eh? Couldn't find scene...";
+    pScene->SetOceanWaveOffsets(f0, f1, f2, f3);
+    return "Done.";
+}
+
+char* setoceanwavefreqs(char* sArguments)
+{
+    float f0;
+    float f1;
+    float f2;
+    float f3;
+    if (sscanf(sArguments, "%f %f %f %f", &f0, &f1, &f2, &f3) != 4)
+        return "eh? Need 4 floats as input....";
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "eh? Couldn't find scene...";
+    pScene->SetOceanWaveFreqs(f0, f1, f2, f3);
+    return "Done.";
+}
+
+char* setoceanwavedirx(char* sArguments)
+{
+    float f0;
+    float f1;
+    float f2;
+    float f3;
+    if (sscanf(sArguments, "%f %f %f %f", &f0, &f1, &f2, &f3) != 4)
+        return "eh? Need 4 floats as input....";
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "eh? Couldn't find scene...";
+    pScene->SetOceanWaveDirX(f0, f1, f2, f3);
+    return "Done.";
+}
+
+char* setoceanwavediry(char* sArguments)
+{
+    float f0;
+    float f1;
+    float f2;
+    float f3;
+    if (sscanf(sArguments, "%f %f %f %f", &f0, &f1, &f2, &f3) != 4)
+        return "eh? Need 4 floats as input....";
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "eh? Couldn't find scene...";
+    pScene->SetOceanWaveDirY(f0, f1, f2, f3);
+    return "Done.";
+}
+
+char* setoceanuvdir(char* sArguments)
+{
+    float fDirX;
+    float fDirY;
+    if (sscanf(sArguments, "%f %f", &fDirX, &fDirY) != 2)
+        return "eh? Need 2 floats as input....";
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "eh? Couldn't find scene...";
+    pScene->SetOceanUVDir(fDirX, fDirY);
+    return "Done.";
+}
+
+char* setoceanuvspeed(char* sArguments)
+{
+    float fSpeed;
+    if (sscanf(sArguments, "%f", &fSpeed) != 1)
+        return "eh? Need 1 float as input....";
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "eh? Couldn't find scene...";
+    pScene->m_fOceanUVSpeed = fSpeed;
+    return "Done.";
+}
+
+char* setglobalwind(char* sArguments)
+{
+    float fX;
+    float fY;
+    float fZ;
+    if (sscanf(sArguments, "%f %f %f", &fX, &fY, &fZ) != 3)
+        return "eh? Need 3 floats as input....";
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "eh? Couldn't find scene...";
+    Vector vGlobalWind(fX, fY, fZ);
+    pScene->m_pWindManager->SetGlobalWind(vGlobalWind);
+    return "Done.";
+}
+
+char* setwindupdate(char* sArguments)
+{
+    float fInterval;
+    if (sscanf(sArguments, "%f", &fInterval) != 1)
+        return "eh? Need 1 float as input....";
+    if (AurSetGlobalWindUpdate(fInterval))
+        return "Success!";
+    return "Couldn't find scene";
+}
+
+char* setglobalwindvariation(char* sArguments)
+{
+    float fMaximumDeviation = 0.0f;
+    float fVariation = 0.0f;
+    int nRead = sscanf(sArguments, "%f %f", &fMaximumDeviation, &fVariation);
+    if (nRead != 1 && nRead != 2)
+        return "eh? Need 1 or 2 floats as input...";
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "eh? Couldn't find scene...";
+    pScene->m_pWindManager->SetMaximumDeviation(fMaximumDeviation * 0.017453292f, fVariation * 0.017453292f);
+    return "Done.";
+}
+
+char* setwindmaxgust(char* sArguments)
+{
+    float fGustMax;
+    if (sscanf(sArguments, "%f", &fGustMax) != 1)
+        return "eh? Need 1 float as input....";
+    if (AurSetGlobalWindGustMax(fGustMax))
+        return "Success!";
+    return "Couldn't find scene";
+}
+
 // PC 0x005EB190
 bool AurSetGlobalWind(Vector vWind)
 {
@@ -5322,6 +5837,59 @@ Vector AurGetGlobalWindVariation()
                       pScene->m_pWindManager->m_fMaximumDeviationVariation, 0.0f);
     }
     return Vector(-1.0f, -1.0f, -1.0f);
+}
+
+float AurGetGlobalWindUpdate()
+{
+    Scene* pScene = currentscene;
+    if (pScene == NULL)
+        pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene != NULL)
+        return pScene->m_pWindManager->m_fNoiseInterval;
+    return -1.0f;
+}
+
+float AurGetGlobalWindGustMax()
+{
+    Scene* pScene = currentscene;
+    if (pScene == NULL)
+        pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene != NULL)
+        return pScene->m_pWindManager->m_fGustInterval;
+    return -1.0f;
+}
+
+char* setpointwind(char* sArguments)
+{
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    float fRadius;
+    float fDuration;
+    float fIntensity;
+    int nRead = sscanf(sArguments, "%f %f %f %f %f %f", &vPosition.m_fX, &vPosition.m_fY, &vPosition.m_fZ,
+                       &fRadius, &fDuration, &fIntensity);
+    if (nRead != 5 && nRead != 6)
+        return "Usage: setpointwind position radius duration intensity";
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "eh? Couldn't find scene...";
+    pScene->m_pWindManager->AddPointSourceWind(vPosition, fRadius, fDuration, fIntensity);
+    return "Done.";
+}
+
+char* getgobpos(char* sArguments)
+{
+    Gob* pGob = FindGob(sArguments);
+    if (pGob == NULL)
+        return "NULL";
+    char* sResult = new char[64];
+    sprintf(sResult, "x %f y %f z %f", pGob->m_vPosition.m_fX, pGob->m_vPosition.m_fY, pGob->m_vPosition.m_fZ);
+    return sResult;
 }
 
 // PC 0x005E7F20
@@ -5446,10 +6014,66 @@ void Scene::MultiplySceneSpeed(float fMultiplier, int nChannels, bool bAllGobs)
     }
 }
 
+char* setscenespeed(char* sArguments)
+{
+    float fSpeed;
+    if (sscanf(sArguments, "%f", &fSpeed) == 1)
+    {
+        for (int i = 0; i < Scenes.GetSize(); i++)
+            Scenes[i]->SetSceneSpeed(fSpeed, Scene::SCENE_SPEED_OBJECTS | Scene::SCENE_SPEED_ENVIRONMENT, true);
+    }
+    Scene* pScene = GetHighestPriorityScene();
+    if (pScene == NULL)
+        return "no scene";
+    fSpeed = pScene->GetSceneSpeed();
+    sprintf(g_sConsoleBuffer, "%f", fSpeed);
+    return g_sConsoleBuffer;
+}
+
+char* setgobspeed(char* sArguments)
+{
+    char sGob[64];
+    float fSpeed;
+    if (sscanf(sArguments, "%s%f", sGob, &fSpeed) < 2)
+        return "incorrect parameters  usage: setgobspeed GobName Speed\n";
+    Gob* pGob = FindGob(sGob);
+    if (pGob == NULL)
+        return "could not find gob";
+    pGob->SetAnimationSpeed(fSpeed);
+    return "Success";
+}
+
+char* setscale(char* sArguments)
+{
+    char* sGob = GetToken(&sArguments);
+    if (sGob == NULL)
+        return "usage: setscale <objectname> <scale>";
+    Gob* pGob = FindGob(sGob);
+    if (pGob == NULL)
+        return "Could not find object";
+    float fScale = (float)atof(GetToken(&sArguments));
+    if (pGob->m_pScene != NULL && !pGob->m_pScene->SetObjectScale(pGob, fScale))
+        return "NULL";
+    return "SUCCESS";
+}
+
 // PC 0x005E7F70
 float Scene::GetObjectScale(CAurObject* pObject)
 {
     return ((Gob*)pObject)->m_fScale;
+}
+
+char* setgeomfade(char* sArguments)
+{
+    int nFade = atoi(GetToken(&sArguments));
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+        pScene = FindScene("scene");
+    if (pScene == NULL)
+        return "NULL";
+    if (!pScene->SetGeomFadeProperties(nFade))
+        return "NULL";
+    return "SUCCESS";
 }
 
 RenderOptions::RenderOptions()
