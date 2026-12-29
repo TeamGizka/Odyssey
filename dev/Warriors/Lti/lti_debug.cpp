@@ -110,6 +110,9 @@ static void LtiDebug_DumpException(EXCEPTION_RECORD* pRecord)
 static LtiDebugMemDelta* dbg_pMemDelta = 0;
 static bool dbg_bMemLog = false;
 static int dbg_iHookRefs = 0;
+// INFERRED: an unread 1 in the executable, between the input settings and the render device.
+// DEBT: the name, the type and the file.
+static int dbg_iLogLevel = 1;
 
 // PC 0x00595850
 bool LtiDebug_SetMemAllocDeltas(LtiDebugMemDelta* pDeltas)

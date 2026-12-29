@@ -16,6 +16,9 @@ bool g_bScreenSpaceShaders = true;
 bool VertexProgram::cm_bScreenSpaceShaders = true;
 bool VertexProgram::cm_bAllowVertexProgramCaching = false;
 VertexProgram* VertexProgram::cm_pLastProg = NULL;
+// INFERRED: unread in the executable; the Xbox build loads these four into constant 17 of its fixed function
+// declarations, the c[17] of the shader text. DEBT: the name.
+static float cFFVPConstants[4] = { 0.0f, 1.0f, 0.5f, 2.0f };
 
 D3DVERTEXELEMENT9 cStandardVPDeclaration[] =
 {

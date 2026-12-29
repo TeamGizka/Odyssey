@@ -78,10 +78,10 @@
 #define RARE_ANIMATION_CHANCE       50
 
 extern int Preorder;
+// INFERRED: an unread rectangle in the executable, stored as the other panels store theirs.
+// DEBT: the name, and which of the panels from the amulet to this one it belongs to.
+static CGuiExtent s_cDescriptionExtent(215, 130, 365, 260);
 
-//
-//
-//
 //
 //
 //

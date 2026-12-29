@@ -51,16 +51,16 @@
 
 #define MAX_OF(a, b)                (((a) < (b)) ? (b) : (a))
 
+// INFERRED: an unread list of ten in the executable; the values are rows of gems.2da.
+// DEBT: the name and the meaning.
+static int g_pnAmuletGems[10] = { 3, 7, 66, 0, 0, 0, 0, 0, 0, 0 };
+
 // How strongly the amulet and its slots light up
 // The amulet itself, then its slots
 static float g_pfAmuletAlphas[AMULET_NUM_OPEN_SLOTS + 1] = { 0.23f, 0.23f, 0.25f, 0.25f, 0.28f, 0.28f, 0.28f, 0.28f };
 
 CExoArrayList<CGuiControl*> g_guiDeleteList;
 
-//
-//
-//
-//
 //
 //
 //
