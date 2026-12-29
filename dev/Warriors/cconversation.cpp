@@ -276,7 +276,7 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, int bLoadReplies)
         {
             if (m_pEntries[i].m_nReplies)
             {
-                m_pEntries[i].m_pReplies = new CConversationLink[m_pEntries[i].m_nReplies];
+                m_pEntries[i].m_pReplies = new CConversationLinkReply[m_pEntries[i].m_nReplies];
             }
             for (j = 0; j < m_pEntries[i].m_nReplies; j++)
             {

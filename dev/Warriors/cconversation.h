@@ -32,6 +32,33 @@ public:
 };
 
 ///////////////////////////////////////////////////////////////////////////////
+//  CConversationLinkReply
+//
+//  A link from an entry to one of its replies, with the script that makes it
+//  active.
+//
+//  [INFERRED] A class of its own beside CConversationLink, as the two link
+//  classes of the lineage's dialog: the image lists the link destructor behind
+//  the entry's, though Cleanup frees an entry's reply links first.
+///////////////////////////////////////////////////////////////////////////////
+
+class CConversationLinkReply
+{
+public:
+    CConversationLinkReply()
+    {
+        m_bReverseCond = FALSE;
+        m_nDesignerNumber = 0;
+        m_nIndex = 0xFFFFFFFF;
+    }
+
+    CExoString m_sActive;                   // +0
+    BOOL m_bReverseCond;                    // +12
+    int m_nDesignerNumber;                  // +16
+    unsigned long m_nIndex;                 // +20
+};
+
+///////////////////////////////////////////////////////////////////////////////
 //  CConversationAnimation
 //
 //  An animation and emotion a participant plays with an entry.
@@ -79,7 +106,7 @@ public:
     int m_nSpeakerIndex;                    // +0
     int m_nListenerIndex;                   // +4
     CExoLocString m_lsText;                 // +8
-    CConversationLink* m_pReplies;          // +28
+    CConversationLinkReply* m_pReplies;     // +28
     unsigned long m_nReplies;               // +32
     CExoString m_sScriptEntry;              // +36
     CExoString m_sScriptCamEntry;           // +48
