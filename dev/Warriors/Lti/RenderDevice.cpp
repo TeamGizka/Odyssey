@@ -63,17 +63,17 @@ static void LogMode(const char* sFormat, UINT nWidth, UINT nHeight, D3DFORMAT eF
     RenderSystem::Log(sFormat, nWidth, nHeight, RenderSystem::FormatName(eFormat), RenderSystem::FormatName(eDepthFormat), nRefreshRate);
 }
 
-// PC 0x00596260
-DisplayMode* RenderDevice::GetDisplayMode(UINT nWidth, UINT nHeight, UINT nBitsPerPixel, UINT nRefreshRate)
-{
-    DisplayMode* pMode = m_pModes;
-    for (; pMode; pMode = pMode->m_pNext)
-    {
-        if (pMode->GetWidth() == nWidth && pMode->GetHeight() == nHeight && pMode->GetBitsPerPixel() == nBitsPerPixel && pMode->GetRefreshRate() == nRefreshRate)
-            return pMode;
-    }
-    return pMode;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x005964D0
 RenderDevice::RenderDevice(UINT nAdapter)
@@ -373,6 +373,18 @@ void RenderDevice::SetAntiAliasing(UINT nType)
     m_cPresent.MultiSampleType = D3DMULTISAMPLE_NONE;
 }
 
+// PC 0x00596260
+DisplayMode* RenderDevice::GetDisplayMode(UINT nWidth, UINT nHeight, UINT nBitsPerPixel, UINT nRefreshRate)
+{
+    DisplayMode* pMode = m_pModes;
+    for (; pMode; pMode = pMode->GetNext())
+    {
+        if (pMode->GetWidth() == nWidth && pMode->GetHeight() == nHeight && pMode->GetBitsPerPixel() == nBitsPerPixel && pMode->GetRefreshRate() == nRefreshRate)
+            return pMode;
+    }
+    return pMode;
+}
+
 // PC 0x005962A0
 DisplayMode* RenderDevice::GetDisplayMode(int nMode)
 {
@@ -381,7 +393,7 @@ DisplayMode* RenderDevice::GetDisplayMode(int nMode)
     DisplayMode* pMode = m_pModes;
     for (int i = 0; i < nMode; i++)
     {
-        pMode = pMode->m_pNext;
+        pMode = pMode->GetNext();
     }
     return pMode;
 }
@@ -426,7 +438,7 @@ float RenderDevice::GetMaxDepthValue()
 UINT RenderDevice::countRefreshRates(UINT nWidth, UINT nHeight, UINT nBitsPerPixel)
 {
     UINT nRates = 0;
-    for (DisplayMode* pMode = m_pModes; pMode; pMode = pMode->m_pNext)
+    for (DisplayMode* pMode = m_pModes; pMode; pMode = pMode->GetNext())
     {
         if (pMode->m_nWidth == nWidth && pMode->m_nHeight == nHeight && pMode->m_nBitsPerPixel == nBitsPerPixel)
             nRates++;

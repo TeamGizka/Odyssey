@@ -359,6 +359,21 @@ BOOL CALLBACK cbCtrlFFEnum(LPCDIDEVICEINSTANCE pInstance, LPVOID pContext)
     return DIENUM_STOP;
 }
 
+// PC 0x00665BF0
+BOOL CALLBACK cbCtrlAxisSetup(LPCDIDEVICEOBJECTINSTANCE pObject, LPVOID pContext)
+{
+    IDirectInputDevice8* pDevice = (IDirectInputDevice8*)pContext;
+    DIPROPRANGE cRange;
+    cRange.diph.dwSize = sizeof(DIPROPRANGE);
+    cRange.diph.dwHeaderSize = sizeof(DIPROPHEADER);
+    cRange.diph.dwHow = DIPH_BYID;
+    cRange.diph.dwObj = pObject->dwType;
+    cRange.lMin = -32767;
+    cRange.lMax = 32767;
+    pDevice->SetProperty(DIPROP_RANGE, &cRange.diph);
+    return DIENUM_CONTINUE;
+}
+
 BOOL CALLBACK EnumDevicesProcCB(LPCDIDEVICEINSTANCE pInstance, LPVOID pContext)
 {
     return DIENUM_CONTINUE;
@@ -513,21 +528,6 @@ int CXbInput::GetMappedAction(int nInputClass, int nControl)
             break;
     }
     return nAction;
-}
-
-// PC 0x00665BF0
-BOOL CALLBACK cbCtrlAxisSetup(LPCDIDEVICEOBJECTINSTANCE pObject, LPVOID pContext)
-{
-    IDirectInputDevice8* pDevice = (IDirectInputDevice8*)pContext;
-    DIPROPRANGE cRange;
-    cRange.diph.dwSize = sizeof(DIPROPRANGE);
-    cRange.diph.dwHeaderSize = sizeof(DIPROPHEADER);
-    cRange.diph.dwHow = DIPH_BYID;
-    cRange.diph.dwObj = pObject->dwType;
-    cRange.lMin = -32767;
-    cRange.lMax = 32767;
-    pDevice->SetProperty(DIPROP_RANGE, &cRange.diph);
-    return DIENUM_CONTINUE;
 }
 
 // PC 0x00665C70

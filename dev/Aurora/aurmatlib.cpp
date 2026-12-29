@@ -269,8 +269,8 @@ void CAurMaterialLibrary::Clear()
         delete m_lstMaterials[m_lstMaterials.m_nCount - 1];
         m_lstMaterials.m_nCount--;
     }
-    m_lstMaterialsByID.allocate(0);
-    m_lstCustomMaterials.allocate(0);
+    m_lstMaterialsByID.SetSize(0);
+    m_lstCustomMaterials.SetSize(0);
 }
 
 // PC 0x005D8BC0
@@ -659,7 +659,7 @@ void CAurMaterialLibrary::OutputBinaryMaterials(const char* sDirectory, int nMat
     }
     }
     m_nBinarizedMaterials = m_lstMaterialsByID.m_nCount;
-    m_lstCustomMaterials.allocate(0);
+    m_lstCustomMaterials.SetSize(0);
 }
 
 void CAurMaterialLibrary::OutputGlobalRepositoryFile(const char* sFileName)

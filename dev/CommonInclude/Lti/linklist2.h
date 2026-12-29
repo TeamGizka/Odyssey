@@ -41,6 +41,8 @@ public:
         m_ppHead = NULL;
     }
 
+    T* GetNext() { return m_pNext; }
+
     T* GetTail()
     {
         if (m_ppHead == NULL)

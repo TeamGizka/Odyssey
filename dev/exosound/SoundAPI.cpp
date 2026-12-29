@@ -986,8 +986,8 @@ void SOUNDAPI_SetNoSound(int bNoSound)
 // PC 0x006759D0
 void SOUNDAPI_Init(HWND hWindow, bool bPriority)
 {
-    s_nLoadSoundFlags = 0;
-    s_nLoadSoundDelay = 0;
+    SOUNDAPI_LoadSoundFlags(0);
+    SOUNDAPI_LoadSoundDelay(0);
     if (g_bNoSound != TRUE)
     {
         CHECK_DSOUND(DirectSoundCreate8(&DSDEVID_DefaultPlayback, &s_pDirectSound, NULL));
