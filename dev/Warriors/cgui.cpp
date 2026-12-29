@@ -303,6 +303,10 @@ extern int g_ltiShowHud;
 //
 //
 //
+//
+//
+//
+//
 
 static void ReinitializeButton(CGuiControl* pControl, CGuiControl* pOld, CGuiControl* pProto)
 {
@@ -449,11 +453,7 @@ CGuiPanel::~CGuiPanel()
     {
         m_pManager->RemovePanel(this);
     }
-    if (m_pGameDrawBlock != NULL)
-    {
-        delete m_pGameDrawBlock;
-        m_pGameDrawBlock = NULL;
-    }
+    StartGameDrawing();
     ReleaseInput();
 }
 

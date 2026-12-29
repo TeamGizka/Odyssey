@@ -503,6 +503,7 @@ bool g_EndingCombat = false;
 //
 //
 //
+//
 
 // PC 0x004F0390
 CPlayerCreature::CPlayerCreature() : m_nTargetFloaty((unsigned int)-1), m_nRepeatedMoves(0), m_nLastInput(0)
@@ -626,8 +627,7 @@ void CPlayerCreature::Init()
     m_fPreviousTurnInput = 0.0f;
     m_fLookInput = 0.0f;
     m_fTurnInput = 0.0f;
-    m_nBonusStyleType = -1;
-    m_fBonusStyleDamageModifier = -1.0f;
+    SetBonusStyle(-1, -1.0f);
     m_nIdleEffect = -1;
     m_nIdleAnimation = ANIMATION_PAUSE;
 }
@@ -714,7 +714,7 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
     m_oidSelf.SetArea(nArea);
     if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_NEW)
     {
-        m_lsFullName.SetString(pRes->ReadFieldCExoString(pStruct, "FirstName", bSuccess, ""));
+        SetFullName(pRes->ReadFieldCExoString(pStruct, "FirstName", bSuccess, ""));
         m_nClass = pRes->ReadFieldBYTE(pStruct, "Class", bSuccess, 0);
         m_nSkinColor = pRes->ReadFieldBYTE(pStruct, "SkinColor", bSuccess, 0);
         m_nHairColor = pRes->ReadFieldBYTE(pStruct, "HairColor", bSuccess, 0);

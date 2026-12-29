@@ -1017,11 +1017,7 @@ void CVisualEffect::DetachVisualEffect()
         m_pModel->AttachToObject(NULL, NULL, 0, ATTACH_FLAGS);
         m_pModel->AttachToScene(NULL, ATTACH_FLAGS);
     }
-    if (m_pEffectModel)
-    {
-        m_pEffectModel->AttachToObject(NULL, NULL, 0, ATTACH_FLAGS);
-        m_pEffectModel->AttachToScene(NULL, ATTACH_FLAGS);
-    }
+    RemoveBeam();
 }
 
 // PC 0x00513140
@@ -1123,6 +1119,10 @@ void CVisualEffect::ApplyMotionBlur()
     }
 }
 
+//
+//
+//
+//
 //
 //
 //

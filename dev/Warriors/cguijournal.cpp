@@ -410,6 +410,10 @@
 //
 //
 //
+//
+//
+//
+//
 
 // PC 0x0052EF90
 CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
@@ -489,14 +493,14 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
     InitControl(m_lblJournal, "Ljou", TRUE);
     if (Kiosk)
     {
-        m_btnFilter.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnReview.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnPlot.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnFilter.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnReview.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnPlot.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
     else if (pPlayer->GetLevelUpDisabled())
     {
-        m_btnReview.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnPlot.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnReview.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnPlot.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
     StopLoadFromLayout();
 
@@ -896,8 +900,7 @@ void CGuiJournal::OnLeftRightButton(CGuiControl* pControl, long nParam)
                 break;
             default:
                 m_nActiveButton = JOURNAL_BUTTON_FILTER;
-                m_btnFilter.SetActive(TRUE);
-                SetActiveControl(&m_btnFilter, TRUE);
+                SelectFilterButton();
                 break;
         }
     }
@@ -964,10 +967,8 @@ void CGuiJournal::OnTaskSelect(CGuiControl* pControl, long nParam)
         CExoLocString lsSeparator;
         CGuiLabel* pLabel = (CGuiLabel*)m_lbTasks.GetSelectedControl();
         int nSelected = m_lbTasks.GetSelectedItem();
-        lsTask.m_dwStringRef = STRREF_INVALID;
-        lsTask.m_sString = pLabel->m_cText.m_cParams.m_sText;
-        lsSeparator.m_dwStringRef = 2090;
-        lsSeparator.m_sString = "";
+        lsTask.SetString(pLabel->m_cText.m_cParams.m_sText);
+        lsSeparator.SetStringRef(2090);
         if (lsTask.GetString(m_nGender) == lsSeparator.GetString(0))
         {
             if (m_nSelectedTask > nSelected)
@@ -985,8 +986,7 @@ void CGuiJournal::OnTaskSelect(CGuiControl* pControl, long nParam)
         if (m_lbQuests.GetSelectedControl() != NULL)
         {
             CGuiLabel* pQuestLabel = (CGuiLabel*)m_lbQuests.GetSelectedControl();
-            lsQuest.m_dwStringRef = STRREF_INVALID;
-            lsQuest.m_sString = pQuestLabel->m_cText.m_cParams.m_sText;
+            lsQuest.SetString(pQuestLabel->m_cText.m_cParams.m_sText);
         }
         CQuest* pQuest = m_pJournal->GetQuestByName(lsQuest);
         if (pQuest != NULL)
@@ -1026,8 +1026,8 @@ void CGuiJournal::OnQuestSelect(CGuiControl* pControl, long nParam)
         }
 
         CGuiLabel* pQuestLabel = (CGuiLabel*)m_lbQuests.GetSelectedControl();
-        lsQuest.m_dwStringRef = STRREF_INVALID;
-        lsQuest.m_sString = pQuestLabel->m_cText.m_cParams.m_sText;
+        lsQuest.SetString(pQuestLabel->m_cText.m_cParams.m_sText);
+
         CQuest* pQuest = m_pJournal->GetQuestByName(lsQuest);
         if (pQuest == NULL)
         {
@@ -1089,7 +1089,7 @@ void CGuiJournal::OnQuestSelect(CGuiControl* pControl, long nParam)
                                     CGuiLabelHilight* pSeparator = new CGuiLabelHilight();
                                     pSeparator->Initialize(cExtent, pProto);
                                     pSeparator->m_cText.m_cParams.SetStrRef(2090);
-                                    pSeparator->m_cText.m_cParams.SetAlignment(CGuiTextParams::ALIGNMENT_CENTER);
+                                    pSeparator->m_cText.SetAlignment(CGuiTextParams::ALIGNMENT_CENTER);
                                     cExtent.m_nHeight = pSeparator->m_cText.GetIdealHeight(-1);
                                     pSeparator->SetExtent(cExtent);
                                     pSeparator->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiJournal::OnTaskSelect);

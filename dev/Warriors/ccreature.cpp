@@ -4377,7 +4377,7 @@ void CCreature::UpdateState()
         }
         if (!m_aSoundCues[0].m_bPlaying)
         {
-            m_cSoundSource.PlayCue(&m_aSoundCues[0], g_pCreatureSounds[0], 0xFFFFFFFF, -1.0f, FALSE);
+            PlayLoopingSound(&m_aSoundCues[0], g_pCreatureSounds[0], 0xFFFFFFFF);
         }
     }
     else if (m_nReserved1304)
