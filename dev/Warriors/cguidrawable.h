@@ -333,17 +333,6 @@ public:
     CGuiImageParams m_cParams;
 };
 
-inline void CGuiImageParams::SetImageObject(CGuiImage* pImage)
-{
-    m_pImage = pImage;
-    if (m_pImage != NULL)
-    {
-        SetImage(m_cImage, 1);
-        SetAlignment(m_nAlignment);
-        SetDrawStyle(m_bTiled);
-    }
-}
-
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiText
 ///////////////////////////////////////////////////////////////////////////////
@@ -455,10 +444,7 @@ public:
     }
     virtual CAurCamera* RSRGetCamera();
     virtual CPlayerCreature* RSRGetPlayerCreature();
-    virtual CAurScene* RSRGetScene()
-    {
-        return m_pScene;
-    }
+    virtual CAurScene* RSRGetScene();
     virtual BOOL RSRAllowFadingSettings();
 
     void DereferenceLayout(CExoString& sLayout);

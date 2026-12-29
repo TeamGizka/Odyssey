@@ -326,17 +326,6 @@ CPanelStyleSelectQuick2::~CPanelStyleSelectQuick2()
     }
 }
 
-// PC 0x00589F10
-void CPanelStyleSelectQuick2::PurgeDataList()
-{
-    int nNumData = m_lData.num;
-    for (int nData = 0; nData < nNumData; nData++)
-    {
-        delete m_lData[nData];
-    }
-    m_lData.num = 0;
-}
-
 // PC 0x00589CF0
 void CPanelStyleSelectQuick2::OnEnter(CGuiControl* pControl, long nParam)
 {
@@ -424,6 +413,17 @@ void CPanelStyleSelectQuick2::SortData()
             }
         }
     }
+}
+
+// PC 0x00589F10
+void CPanelStyleSelectQuick2::PurgeDataList()
+{
+    int nNumData = m_lData.num;
+    for (int nData = 0; nData < nNumData; nData++)
+    {
+        delete m_lData[nData];
+    }
+    m_lData.num = 0;
 }
 
 // PC 0x00589F90

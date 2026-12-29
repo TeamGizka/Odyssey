@@ -226,17 +226,17 @@
 //
 //
 //
-
-// PC 0x00537F70
-void CGui3DSceneView::ResetScene()
-{
-    if (m_pScene != NULL)
-    {
-        delete m_pScene;
-    }
-    m_pScene = NULL;
-    m_pScene = new CGuiScene();
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0053AC50
 CPanelCharacterModelSelect::CPanelCharacterModelSelect(CManagerWarriors* pManager)
@@ -485,6 +485,119 @@ void CPanelCharacterModelSelect::OnDown(CGuiControl* pControl, long nParam)
     }
 }
 
+void CPanelCharacterModelSelect::LoadRoom()
+{
+    LoadRIMs();
+    CExoString sLayout("AUI0");
+    m_cRoomView.GetScene()->LoadLayout(sLayout);
+}
+
+// PC 0x0053A2B0
+void CPanelCharacterModelSelect::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam > 0)
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
+        switch (m_nStep)
+        {
+            case CUSTOM_STEP_STATS:
+                m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CHARACTER_MODEL_SELECT);
+                if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_CHARACTER_SELECT) != NULL && m_pCustomData != NULL && !m_pCustomData->HasAbilities())
+                {
+                    m_pManager->AsWarriorsManager()->GetCharacterSelect()->ClearCustomData();
+                }
+                break;
+            case CUSTOM_STEP_STYLE:
+                SetupMode(CUSTOM_STEP_STATS, -1.0f);
+                ShutdownAnimation();
+                RepositionModel();
+                m_lblTitle.m_cText.m_cParams.SetStrRef(STRREF_SET_ABILITIES);
+                m_nStep = CUSTOM_STEP_STATS;
+                break;
+        }
+    }
+}
+
+// PC 0x0053A390
+void CPanelCharacterModelSelect::OnSelectButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam > 0)
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_A_BUTTON);
+        switch (m_nStep)
+        {
+            case CUSTOM_STEP_STATS:
+                if (m_nPointsLeft > 0)
+                {
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                    CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
+                    pConfirm->HideCancelButton(TRUE);
+                    pConfirm->SetTextLabel(STRREF_SPEND_POINTS);
+                }
+                else
+                {
+                    SetupMode(CUSTOM_STEP_STYLE, -1.0f);
+                    StartupAnimation();
+                    m_lblTitle.m_cText.m_cParams.SetStrRef(STRREF_SET_STYLE);
+                    m_nStep = CUSTOM_STEP_STYLE;
+                }
+                break;
+            case CUSTOM_STEP_STYLE:
+                if (m_pCustomData != NULL)
+                {
+                    m_pCustomData->m_nBody = m_nBody;
+                    m_pCustomData->m_nMind = m_nMind;
+                    m_pCustomData->m_nSpirit = m_nSpirit;
+                    m_pCustomData->m_nStyle1 = m_lStyles[m_nCurrentStyle].m_nStyle;
+                }
+                m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CHARACTER_MODEL_SELECT);
+                if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_CHARACTER_SELECT) != NULL)
+                {
+                    m_pManager->AsWarriorsManager()->GetCharacterSelect()->UseCustomData();
+                }
+                break;
+        }
+    }
+}
+
+// PC 0x0053A4F0
+void CPanelCharacterModelSelect::OnLeft(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1)
+    {
+        switch (m_nStep)
+        {
+            case CUSTOM_STEP_STATS:
+                g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
+                SetStat(m_nCurrentStat, -1);
+                break;
+            case CUSTOM_STEP_STYLE:
+                g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
+                SetStyle(-1, FALSE);
+                break;
+        }
+    }
+}
+
+// PC 0x0053A700
+void CPanelCharacterModelSelect::OnRight(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1)
+    {
+        switch (m_nStep)
+        {
+            case CUSTOM_STEP_STATS:
+                g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
+                SetStat(m_nCurrentStat, 1);
+                break;
+            case CUSTOM_STEP_STYLE:
+                g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
+                SetStyle(1, FALSE);
+                break;
+        }
+    }
+}
+
 // PC 0x00539CC0
 void CPanelCharacterModelSelect::SetStyle(int nChange, BOOL bForce)
 {
@@ -519,83 +632,18 @@ void CPanelCharacterModelSelect::SetStyle(int nChange, BOOL bForce)
     }
 }
 
-void CPanelCharacterModelSelect::LoadRoom()
+void CPanelCharacterModelSelect::ShutdownAnimation()
 {
-    LoadRIMs();
-    CExoString sLayout("AUI0");
-    m_cRoomView.GetScene()->LoadLayout(sLayout);
+    m_nPreviousStyle = m_nCurrentStyle;
+    m_nCurrentStyle = -1;
+    SwapRIMs();
 }
 
-// PC 0x0053A2B0
-void CPanelCharacterModelSelect::OnBackButton(CGuiControl* pControl, long nParam)
+void CPanelCharacterModelSelect::StartupAnimation()
 {
-    if (nParam > 0)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
-        switch (m_nStep)
-        {
-            case CUSTOM_STEP_STATS:
-                m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CHARACTER_MODEL_SELECT);
-                if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_CHARACTER_SELECT) != NULL && m_pCustomData != NULL && !m_pCustomData->HasAbilities())
-                {
-                    m_pManager->AsWarriorsManager()->GetCharacterSelect()->ClearCustomData();
-                }
-                break;
-            case CUSTOM_STEP_STYLE:
-                SetupMode(CUSTOM_STEP_STATS, -1.0f);
-                m_nPreviousStyle = m_nCurrentStyle;
-                m_nCurrentStyle = -1;
-                SwapRIMs();
-                RepositionModel();
-                m_lblTitle.m_cText.m_cParams.SetStrRef(STRREF_SET_ABILITIES);
-                m_nStep = CUSTOM_STEP_STATS;
-                break;
-        }
-    }
-}
-
-// PC 0x0053A390
-void CPanelCharacterModelSelect::OnSelectButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam > 0)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_A_BUTTON);
-        switch (m_nStep)
-        {
-            case CUSTOM_STEP_STATS:
-                if (m_nPointsLeft > 0)
-                {
-                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                    CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
-                    pConfirm->HideCancelButton(TRUE);
-                    pConfirm->SetTextLabel(STRREF_SPEND_POINTS);
-                }
-                else
-                {
-                    SetupMode(CUSTOM_STEP_STYLE, -1.0f);
-                    m_nPreviousStyle = -1;
-                    m_nCurrentStyle = 0;
-                    SwapRIMs();
-                    m_lblTitle.m_cText.m_cParams.SetStrRef(STRREF_SET_STYLE);
-                    m_nStep = CUSTOM_STEP_STYLE;
-                }
-                break;
-            case CUSTOM_STEP_STYLE:
-                if (m_pCustomData != NULL)
-                {
-                    m_pCustomData->m_nBody = m_nBody;
-                    m_pCustomData->m_nMind = m_nMind;
-                    m_pCustomData->m_nSpirit = m_nSpirit;
-                    m_pCustomData->m_nStyle1 = m_lStyles[m_nCurrentStyle].m_nStyle;
-                }
-                m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CHARACTER_MODEL_SELECT);
-                if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_CHARACTER_SELECT) != NULL)
-                {
-                    m_pManager->AsWarriorsManager()->GetCharacterSelect()->UseCustomData();
-                }
-                break;
-        }
-    }
+    m_nPreviousStyle = -1;
+    m_nCurrentStyle = 0;
+    SwapRIMs();
 }
 
 // PC 0x005381F0
@@ -1034,54 +1082,6 @@ void CPanelCharacterModelSelect::SwapRIMs()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00538480
 void CPanelCharacterModelSelect::RepositionModel()
@@ -1112,25 +1112,6 @@ void CPanelCharacterModelSelect::MoveStatSelectTo(CGuiProgressBar& pbStat, float
     cTo.m_nHeight += 2 * nBorder;
     m_lblCurrentStat.m_cEventScheduler.AddEventMove(cFrom, cTo, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
     SetStat(m_nCurrentStat, 0);
-}
-
-// PC 0x0053A4F0
-void CPanelCharacterModelSelect::OnLeft(CGuiControl* pControl, long nParam)
-{
-    if (nParam == -1)
-    {
-        switch (m_nStep)
-        {
-            case CUSTOM_STEP_STATS:
-                g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
-                SetStat(m_nCurrentStat, -1);
-                break;
-            case CUSTOM_STEP_STYLE:
-                g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
-                SetStyle(-1, FALSE);
-                break;
-        }
-    }
 }
 
 void CPanelCharacterModelSelect::EndAnimationCallBack(CAurObject* pObject, char* sEvent, void* pData, void* pReserved)
@@ -1291,25 +1272,6 @@ void CPanelCharacterModelSelect::SetCurrentName(CExoString& sCurrentName)
     m_lblCurrentName.m_cText.m_cParams.SetText(sCurrentName);
 }
 
-// PC 0x0053A700
-void CPanelCharacterModelSelect::OnRight(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1)
-    {
-        switch (m_nStep)
-        {
-            case CUSTOM_STEP_STATS:
-                g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
-                SetStat(m_nCurrentStat, 1);
-                break;
-            case CUSTOM_STEP_STYLE:
-                g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
-                SetStyle(1, FALSE);
-                break;
-        }
-    }
-}
-
 // PC 0x00538600
 void CPanelCharacterModelSelect::OnRStickVertMove(CGuiControl* pControl, long nParam)
 {
@@ -1366,13 +1328,6 @@ void CPanelCharacterModelSelect::PlaceModelView()
     }
 }
 
-void CPanelCharacterModelSelect::ShutdownAnimation()
-{
-    m_nPreviousStyle = m_nCurrentStyle;
-    m_nCurrentStyle = -1;
-    SwapRIMs();
-}
-
 // PC 0x0053A910
 void CPanelCharacterModelSelect::LoadStyles()
 {
@@ -1407,9 +1362,3 @@ void CPanelCharacterModelSelect::LoadStyles()
     }
 }
 
-void CPanelCharacterModelSelect::StartupAnimation()
-{
-    m_nPreviousStyle = -1;
-    m_nCurrentStyle = 0;
-    SwapRIMs();
-}

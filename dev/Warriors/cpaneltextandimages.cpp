@@ -36,49 +36,6 @@ void CPanelTextAndImages::SetImage1(CResRef cImage, BOOL bResize)
     }
 }
 
-// PC 0x0058AF10
-void CPanelTextAndImages::MakeHeightOptimal()
-{
-    int nHeight = GetOptimalHeight();
-    CGuiExtent cExtent = m_cExtent;
-    int nBottom;
-    if (m_pManager->AsWarriorsManager()->m_pPanel100)
-    {
-        int nPanelTop = m_pManager->AsWarriorsManager()->m_pPanel100->m_cExtent.m_nTop;
-        nBottom = min(GUI_SCREEN_HEIGHT, nPanelTop);
-    }
-    else if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector())
-    {
-        int nPanelTop = m_pManager->AsWarriorsManager()->m_pPanel100->m_cExtent.m_nTop;
-        nBottom = min(GUI_SCREEN_HEIGHT, nPanelTop);
-    }
-    else
-    {
-        nBottom = cExtent.m_nHeight + cExtent.m_nTop;
-    }
-    cExtent.m_nTop = nBottom - nHeight;
-    cExtent.m_nHeight = nHeight;
-    SetExtent(cExtent);
-
-    int nTop = m_pBackground->GetBorderDim();
-    if (m_lblImage1.GetEnabled())
-    {
-        CGuiExtent cImageExtent = m_lblImage1.m_cExtent;
-        cImageExtent.m_nTop = nTop;
-        m_lblImage1.SetExtent(cImageExtent);
-        nTop += cImageExtent.m_nHeight;
-    }
-    if (m_lblImage2.GetEnabled())
-    {
-        CGuiExtent cImageExtent = m_lblImage2.m_cExtent;
-        cImageExtent.m_nTop = nTop;
-        m_lblImage2.SetExtent(cImageExtent);
-    }
-    CGuiExtent cTextExtent = m_lblText.m_cExtent;
-    cTextExtent.m_nHeight = cExtent.m_nHeight - 2 * m_pBackground->GetBorderDim();
-    m_lblText.SetExtent(cTextExtent);
-}
-
 void CPanelTextAndImages::SetImage2(CResRef cImage, BOOL bResize)
 {
     m_lblImage2.SetEnabledFlag(TRUE);
@@ -164,4 +121,47 @@ int CPanelTextAndImages::GetOptimalHeight()
         return nImages + nBorders;
     }
     return nText + nBorders;
+}
+
+// PC 0x0058AF10
+void CPanelTextAndImages::MakeHeightOptimal()
+{
+    int nHeight = GetOptimalHeight();
+    CGuiExtent cExtent = m_cExtent;
+    int nBottom;
+    if (m_pManager->AsWarriorsManager()->m_pPanel100)
+    {
+        int nPanelTop = m_pManager->AsWarriorsManager()->m_pPanel100->m_cExtent.m_nTop;
+        nBottom = min(GUI_SCREEN_HEIGHT, nPanelTop);
+    }
+    else if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector())
+    {
+        int nPanelTop = m_pManager->AsWarriorsManager()->m_pPanel100->m_cExtent.m_nTop;
+        nBottom = min(GUI_SCREEN_HEIGHT, nPanelTop);
+    }
+    else
+    {
+        nBottom = cExtent.m_nHeight + cExtent.m_nTop;
+    }
+    cExtent.m_nTop = nBottom - nHeight;
+    cExtent.m_nHeight = nHeight;
+    SetExtent(cExtent);
+
+    int nTop = m_pBackground->GetBorderDim();
+    if (m_lblImage1.GetEnabled())
+    {
+        CGuiExtent cImageExtent = m_lblImage1.m_cExtent;
+        cImageExtent.m_nTop = nTop;
+        m_lblImage1.SetExtent(cImageExtent);
+        nTop += cImageExtent.m_nHeight;
+    }
+    if (m_lblImage2.GetEnabled())
+    {
+        CGuiExtent cImageExtent = m_lblImage2.m_cExtent;
+        cImageExtent.m_nTop = nTop;
+        m_lblImage2.SetExtent(cImageExtent);
+    }
+    CGuiExtent cTextExtent = m_lblText.m_cExtent;
+    cTextExtent.m_nHeight = cExtent.m_nHeight - 2 * m_pBackground->GetBorderDim();
+    m_lblText.SetExtent(cTextExtent);
 }

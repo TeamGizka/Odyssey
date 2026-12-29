@@ -160,6 +160,10 @@ class CGuiControl : public CGuiObject
 public:
     CGuiControl();
     virtual ~CGuiControl();
+    virtual void SetExtent(const CGuiExtent& cExtent)
+    {
+        m_cExtent = cExtent;
+    }
     virtual CGuiControl* AsCGuiControl()
     {
         return this;
@@ -251,22 +255,12 @@ public:
     int GetEnabled() { return m_bEnabled; }
     void SetEnabledFlag(BOOL bEnabled) { m_bEnabled = bEnabled; }
     // Setters of the mouse flags, names inferred from the members
-    void SetIgnoreMouse(BOOL bIgnoreMouse)
-    {
-        m_bIgnoreMouse = bIgnoreMouse;
-        if (bIgnoreMouse)
-        {
-            m_bMouseClicks = FALSE;
-            m_bHilightOnOver = FALSE;
-            m_bSelectable = FALSE;
-        }
-    }
     void SetMouseClicks(BOOL bMouseClicks)
     {
         m_bMouseClicks = bMouseClicks;
         if (bMouseClicks)
         {
-            m_bIgnoreMouse = FALSE;
+            SetIgnoreMouse(FALSE);
         }
     }
     void SetHilightOnOver(BOOL bHilightOnOver)
@@ -274,8 +268,8 @@ public:
         m_bHilightOnOver = bHilightOnOver;
         if (bHilightOnOver)
         {
-            m_bSelectable = FALSE;
-            m_bIgnoreMouse = FALSE;
+            SetSelectable(FALSE);
+            SetIgnoreMouse(FALSE);
         }
     }
     void SetSelectable(BOOL bSelectable)
@@ -284,7 +278,17 @@ public:
         if (bSelectable)
         {
             m_bHilightOnOver = FALSE;
-            m_bIgnoreMouse = FALSE;
+            SetIgnoreMouse(FALSE);
+        }
+    }
+    void SetIgnoreMouse(BOOL bIgnoreMouse)
+    {
+        m_bIgnoreMouse = bIgnoreMouse;
+        if (bIgnoreMouse)
+        {
+            m_bMouseClicks = FALSE;
+            m_bHilightOnOver = FALSE;
+            m_bSelectable = FALSE;
         }
     }
 
@@ -340,7 +344,16 @@ public:
     }
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
-    void ResetScene();
+    // PC 0x00537F70
+    void ResetScene()
+    {
+        if (m_pScene != NULL)
+        {
+            delete m_pScene;
+        }
+        m_pScene = NULL;
+        m_pScene = new CGuiScene();
+    }
     CGuiScene* GetScene() { return m_pScene; }
     CGuiScene* m_pScene;
 };
@@ -459,19 +472,6 @@ public:
     CGuiText m_cText;
 };
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

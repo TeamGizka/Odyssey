@@ -921,6 +921,17 @@ void CGuiImageParams::SetDrawStyle(int nDrawStyle)
         m_pImage->SetExtent(m_pImage->m_cExtent);
     }
 }
+
+void CGuiImageParams::SetImageObject(CGuiImage* pImage)
+{
+    m_pImage = pImage;
+    if (m_pImage != NULL)
+    {
+        SetImage(m_cImage, 1);
+        SetAlignment(m_nAlignment);
+        SetDrawStyle(m_bTiled);
+    }
+}
 // PC 0x00527270
 CGuiImage::CGuiImage()
     : m_cParams(CResRef(), 0, 0, 0.0f,
@@ -1377,17 +1388,6 @@ int CGuiText::GetFontHeight()
 
 int CGuiScene::m_nActiveLayoutRefCount[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -3187,6 +3187,11 @@ CRoom* CGuiScene::ActivateCameraParms()
         }
     }
     return NULL;
+}
+
+CAurScene* CGuiScene::RSRGetScene()
+{
+    return m_pScene;
 }
 
 // PC 0x00527F90

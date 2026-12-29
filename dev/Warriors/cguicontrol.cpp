@@ -493,22 +493,6 @@ void CGuiNavigable::Load(CResGFF* pGFF, CResStruct& cStruct)
     CGuiControl::Load(pGFF, cStruct);
 }
 
-// PC 0x00520810
-CGuiControl::~CGuiControl()
-{
-    if (m_pParent)
-    {
-        if (m_pParent->m_pMouseCapture == this)
-        {
-            m_pParent->ReleaseMouse(this);
-        }
-        if (m_pParent->m_pMouseOver == this)
-        {
-            m_pParent->m_pMouseOver = NULL;
-        }
-    }
-}
-
 // PC 0x00521E70
 CGuiControl::CGuiControl()
 {
@@ -527,6 +511,22 @@ CGuiControl::CGuiControl()
     if (m_pParent)
     {
         m_pParent->ReleaseMouse(this);
+    }
+}
+
+// PC 0x00520810
+CGuiControl::~CGuiControl()
+{
+    if (m_pParent)
+    {
+        if (m_pParent->m_pMouseCapture == this)
+        {
+            m_pParent->ReleaseMouse(this);
+        }
+        if (m_pParent->m_pMouseOver == this)
+        {
+            m_pParent->m_pMouseOver = NULL;
+        }
     }
 }
 
@@ -850,10 +850,10 @@ void CGuiLabelHilight::Initialize(const CGuiExtent& cExtent,
     CGuiExtent cInner = CGuiExtent::Intersection(m_cBorder.GetInnerExtent(),
                                                  m_cHilite.GetInnerExtent());
     m_cText.Initialize(cInner, cText);
-    m_bIgnoreMouse = FALSE;
-    m_bMouseClicks = TRUE;
-    m_bHilightOnOver = TRUE;
-    m_bSelectable = FALSE;
+    SetMouseClicks(TRUE);
+    SetHilightOnOver(TRUE);
+    //
+    //
 }
 // PC 0x0051ECC0
 void CGuiLabelHilight::Initialize(const CGuiExtent& cExtent,
@@ -3043,7 +3043,7 @@ void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
             short nTop = max(m_nTopVisibleItem - m_nVisibleItems, 0);
             short nSelected = m_nSelectedItem - m_nTopVisibleItem + nTop;
             bChanged = m_nTopVisibleItem != 0;
-            m_nTopVisibleItem = nTop;
+            SetTopVisible(nTop, false);
             SetSelectedControl(nSelected, FALSE);
         }
     }
@@ -3060,7 +3060,7 @@ void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
             short nTop = min(m_nVisibleItems + m_nTopVisibleItem, max(m_lItems.GetSize() - m_nVisibleItems, 0));
             short nSelected = min(m_nSelectedItem - m_nTopVisibleItem + nTop, m_lItems.GetSize() - 1);
             bChanged = nTop != m_nTopVisibleItem;
-            m_nTopVisibleItem = nTop;
+            SetTopVisible(nTop, false);
             SetSelectedControl(nSelected, FALSE);
         }
     }
@@ -3077,7 +3077,7 @@ void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
         {
             short nTop = min(nParam, max(m_lItems.GetSize() - m_nVisibleItems, 0));
             short nSelected = m_nSelectedItem - m_nTopVisibleItem + nTop;
-            m_nTopVisibleItem = nTop;
+            SetTopVisible(nTop, false);
             SetSelectedControl(nSelected, FALSE);
         }
         nParam = 0;
@@ -3310,22 +3310,22 @@ void CGuiListBox::SetClickSelectItems(int bClickSelect)
             if (bClickSelect)
             {
                 CGuiControl* pItem = m_lItems[i];
-                pItem->m_bIgnoreMouse = FALSE;
-                pItem->m_bMouseClicks = TRUE;
-                pItem->m_bHilightOnOver = FALSE;
-                pItem->m_bSelectable = TRUE;
+                pItem->SetMouseClicks(TRUE);
+                pItem->SetSelectable(TRUE);
             }
             else
             {
                 CGuiControl* pItem = m_lItems[i];
-                pItem->m_bIgnoreMouse = FALSE;
-                pItem->m_bHilightOnOver = TRUE;
-                pItem->m_bSelectable = FALSE;
+                pItem->SetHilightOnOver(TRUE);
             }
         }
         m_bClickSelectItems = bClickSelect;
     }
 }
+//
+//
+//
+//
 
 // PC 0x00522580
 int CGuiListBox::IsControlFullyInView(CGuiControl* pControl)
@@ -4350,18 +4350,18 @@ void CGuiListBox::AddControls(CExoArrayList<CGuiControl*>& lControls,
     OrganizeControls();
 }
 
-void CGuiListBox::SetupAddedControl(CGuiControl* pControl, int nID)
+void CGuiListBox::ReplaceControl(int nIndex, CGuiControl* pControl, BOOL bOrganize)
 {
-    pControl->m_pParent = this;
-    pControl->m_nID = nID;
-    if (m_bClickSelectItems)
+    if (nIndex >= 0 && nIndex < m_lItems.num)
     {
-        pControl->SetMouseClicks(TRUE);
-        pControl->SetSelectable(TRUE);
-    }
-    else
-    {
-        pControl->SetHilightOnOver(TRUE);
+        ClearItem(nIndex);
+        SetupAddedControl(pControl, nIndex);
+        m_lItems[nIndex] = pControl;
+        m_lItemExtents[nIndex] = pControl->m_cExtent;
+        if (bOrganize)
+        {
+            OrganizeControls();
+        }
     }
 }
 
@@ -4391,18 +4391,18 @@ void CGuiListBox::AddControls(CGuiControl** pControls, int nCount,
     OrganizeControls();
 }
 
-void CGuiListBox::ReplaceControl(int nIndex, CGuiControl* pControl, BOOL bOrganize)
+void CGuiListBox::SetupAddedControl(CGuiControl* pControl, int nID)
 {
-    if (nIndex >= 0 && nIndex < m_lItems.num)
+    pControl->m_pParent = this;
+    pControl->m_nID = nID;
+    if (m_bClickSelectItems)
     {
-        ClearItem(nIndex);
-        SetupAddedControl(pControl, nIndex);
-        m_lItems[nIndex] = pControl;
-        m_lItemExtents[nIndex] = pControl->m_cExtent;
-        if (bOrganize)
-        {
-            OrganizeControls();
-        }
+        pControl->SetMouseClicks(TRUE);
+        pControl->SetSelectable(TRUE);
+    }
+    else
+    {
+        pControl->SetHilightOnOver(TRUE);
     }
 }
 
