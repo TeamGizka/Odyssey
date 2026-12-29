@@ -39,13 +39,13 @@ public:
     CNodeMaterial* AddByID(CNodeMaterial* pMaterial, unsigned int nID);
     void AddTempASCIIMaterial(CNodeMaterial*);
     void Clear();
-    int GetHighestUsedMaterialID(unsigned int&);
+    bool GetHighestUsedMaterialID(unsigned int&);
     void InternalParseField(char*);
     void LoadGlobalRepository(const char*);
     void OutputBinaryMaterials(const char* sDirectory, int nMaterial);
     void OutputGlobalRepositoryFile(const char*);
     void ResortCustomList();
-    int TextDump(const char*, int);
+    bool TextDump(const char*, int);
 
     bool m_bBinarize;
     int m_nReserved4;
@@ -116,18 +116,18 @@ public:
     }
 
     void ParseField(char* szField);
-    void BindBumpMap();
-    void BindEnvMap();
-    void BindTexture1();
-    void BindTexture2();
-    void BindTexture3();
+    int BindBumpMap();
+    int BindEnvMap();
+    int BindTexture1();
+    int BindTexture2();
+    int BindTexture3();
     void PurgeBadTexture(CAurTexture**);
     void SetAmbient(Vector);
     void SetDiffuse(Vector);
     void SetDoublesided(int bDoublesided);
-    int SetOpacity1(int nOpacity1);
-    int SetOpacity2(int nOpacity2);
-    int SetRenderPathID(int nRenderPathID);
+    bool SetOpacity1(int nOpacity1);
+    bool SetOpacity2(int nOpacity2);
+    bool SetRenderPathID(int nRenderPathID);
 
     int m_nRenderPathID;
     int m_nOpacity1;

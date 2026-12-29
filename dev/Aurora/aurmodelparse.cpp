@@ -750,6 +750,29 @@ void CNodeMaterial::ParseField(char* sField)
         Parse(sField + 6, sEnvironmentMap);
 }
 
+void CAurMaterialLibrary::InternalParseField(char* sField)
+{
+    CNodeMaterial* pMaterial = new CNodeMaterial;
+    if (strncmp(sField, "beginmaterial", 13) == 0)
+    {
+        while (true)
+        {
+            char* sLine = AurResGetNextLine();
+            if (sLine == NULL)
+                break;
+            while (*sLine == '\t' || *sLine == ' ')
+                sLine++;
+            if (sLine == NULL || strncmp(sLine, "endmaterial", 11) == 0)
+                break;
+            pMaterial->ParseField(sLine);
+        }
+    }
+    if (m_bReserved44)
+        AddByID(pMaterial, pMaterial->m_nMaterialID);
+    else
+        AddTempASCIIMaterial(pMaterial);
+}
+
 // PC 0x005B82D0
 void MdlNode::InternalParseField(char* sField)
 {

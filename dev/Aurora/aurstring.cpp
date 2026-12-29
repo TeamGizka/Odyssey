@@ -1035,3 +1035,12 @@ int StringGob::ScrollToPixel(int nPixel)
     ScrollToLine(nLine);
     return -1;
 }
+
+void CAurString::DieWithoutParent()
+{
+    StringGob* pGob = (StringGob*)this;
+    if (pGob->m_pBehavior)
+    {
+        pGob->m_pBehavior->Message("diewithoutparent 1");
+    }
+}

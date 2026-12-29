@@ -47,6 +47,11 @@ void AurDeleteAllFonts()
     CAurFont::s_LoadedFontList.SetSize(0);
 }
 
+void CAurFont::CleanFontManager()
+{
+    m_cCacheFontManager.Clean();
+}
+
 // PC 0x005D9EF0
 CAurFont::CAurFont(char* sFontName)
 {

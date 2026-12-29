@@ -435,6 +435,20 @@ void CAurMaterialLibrary::ClearTempASCIIMaterials()
     pList->SetSize(0);
 }
 
+void CAurMaterialLibrary::AddTempASCIIMaterial(CNodeMaterial* pMaterial)
+{
+    if (pMaterial == NULL)
+        return;
+    CNodeMaterial* pNew = new CNodeMaterial;
+    *pNew = *pMaterial;
+    GetLocalMaterialList()->Add(pNew);
+}
+
+List<CNodeMaterial*>* CAurMaterialLibrary::GetLocalMaterialList()
+{
+    return m_lstASCIILists[m_lstASCIILists.GetSize() - 1];
+}
+
 // PC 0x005D8500
 CNodeMaterial* CAurMaterialLibrary::Exists(CNodeMaterial* pMaterial)
 {
@@ -500,6 +514,12 @@ void CAurMaterialLibrary::Delete(CNodeMaterial* pMaterial)
     delete pFound;
 }
 
+void CAurMaterialLibrary::ResortCustomList()
+{
+    qsort(m_lstCustomMaterials.m_pList, m_lstCustomMaterials.GetSize(), sizeof(CNodeMaterial*),
+          (int (*)(const void*, const void*))m_nReserved4);
+}
+
 // PC 0x005D8A60
 void CAurMaterialLibrary::AddSorted(CNodeMaterial* pMaterial)
 {
@@ -526,6 +546,15 @@ void CAurMaterialLibrary::AddSorted(CNodeMaterial* pMaterial)
     {
         m_lstMaterials.Insert(pMaterial, nLow);
     }
+}
+
+bool CAurMaterialLibrary::GetHighestUsedMaterialID(unsigned int& nID)
+{
+    int nCount = m_lstMaterialsByID.GetSize();
+    if (nCount == 0)
+        return false;
+    nID = m_lstMaterialsByID[nCount - 1]->m_nMaterialID;
+    return true;
 }
 // PC 0x005D8B00
 void CAurMaterialLibrary::AddSortedByID(CNodeMaterial* pMaterial)
@@ -691,4 +720,40 @@ void CAurMaterialLibrary::OutputBinaryMaterials(const char* sDirectory, int nMat
     }
     m_nBinarizedMaterials = m_lstMaterialsByID.m_nCount;
     m_lstCustomMaterials.allocate(0);
+}
+
+void CAurMaterialLibrary::OutputGlobalRepositoryFile(const char* sFileName)
+{
+    TextDump(sFileName, 1);
+}
+
+bool CAurMaterialLibrary::TextDump(const char* sFileName, int nList)
+{
+    FILE* pFile = fopen(sFileName, "w");
+    List<CNodeMaterial*>* pList;
+    if (nList == 1)
+        pList = &m_lstMaterialsByID;
+    else if (nList == 2)
+        pList = &m_lstCustomMaterials;
+    else
+        pList = &m_lstMaterials;
+    if (pFile == NULL)
+        return false;
+    fprintf(pFile, "#MAXMAT  ASCII\n");
+    fprintf(pFile, "beginmodelmat\n");
+    for (int i = 0; i < pList->GetSize(); i++)
+    {
+        (*pList)[i]->Write(pFile);
+    }
+    fprintf(pFile, "donemodelmat\n");
+    fclose(pFile);
+    return true;
+}
+
+void CAurMaterialLibrary::LoadGlobalRepository(const char* sFileName)
+{
+    m_bReserved44 = true;
+    Clear();
+    m_bReserved44 = false;
+    m_nBinarizedMaterials = m_lstMaterialsByID.GetSize();
 }

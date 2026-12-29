@@ -135,6 +135,33 @@ void CBaseMaterial::ClearTextures()
     }
 }
 
+void CBaseMaterial::Write(FILE* pFile)
+{
+    fprintf(pFile, "    RenderPathID %d\n", m_nRenderPathID);
+    fprintf(pFile, "    CubeMultiplier %f\n", m_fCubeMultiplier);
+    fprintf(pFile, "    Opacity1 %d\n", m_nOpacity1);
+    fprintf(pFile, "    Opacity2 %d\n", m_nOpacity2);
+    fprintf(pFile, "    BumpCoordMultiplier %f\n", m_fBumpCoordMultiplier);
+    fprintf(pFile, "    TerrainCoordMultiplier  %f\n", m_fTerrainCoordMultiplier);
+    fprintf(pFile, "    Falloff %f\n", m_fFalloff);
+    fprintf(pFile, "    WaterAlpha %f\n", m_fWaterAlpha);
+    fprintf(pFile, "    Diffuse %f %f %f\n", m_vDecalMultiplier.m_fX, m_vDecalMultiplier.m_fY, m_vDecalMultiplier.m_fZ);
+    fprintf(pFile, "    Ambient %f %f %f\n", m_vAmbient.m_fX, m_vAmbient.m_fY, m_vAmbient.m_fZ);
+    fprintf(pFile, "    BumpMapIsSpecular %d\n", m_bBumpMapIsSpecular);
+    fprintf(pFile, "    DoubleSided %d\n", m_bDoublesided);
+
+    int nBlending = MATERIAL_BLENDING_NORMAL;
+    if (m_nSourceBlend == Aurora::BLEND_SRC_ALPHA && m_nDestBlend == Aurora::BLEND_ONE)
+    {
+        nBlending = MATERIAL_BLENDING_ADDITIVE;
+    }
+    else if (m_nSourceBlend == Aurora::BLEND_ONE && m_nDestBlend == Aurora::BLEND_ZERO)
+    {
+        nBlending = MATERIAL_BLENDING_PUNCHTHROUGH;
+    }
+    fprintf(pFile, "    blending %d\n", nBlending);
+}
+
 // PC 0x005F4210
 void CBaseMaterial::Write(char* sBuffer)
 {
@@ -288,10 +315,59 @@ int CBaseMaterial::BindTexture0()
     return GetTextureTID();
 }
 
+void CBaseMaterial::PurgeBadTexture(CAurTexture** ppTexture)
+{
+    CAurTexture* pTexture = *ppTexture;
+    if (pTexture == NULL || pTexture->IsInvalid())
+    {
+        if (pTexture != NULL)
+        {
+            AurTextureRelease(pTexture);
+        }
+        pTexture = AurTextureGetNULL();
+        AurTextureAddRef(pTexture);
+        *ppTexture = pTexture;
+    }
+}
+
+int CBaseMaterial::BindTexture1()
+{
+    PurgeBadTexture(&m_pTexture1);
+    m_pTexture1->Bind();
+    return AurTextureGetTID(m_pTexture1);
+}
+
+int CBaseMaterial::BindTexture2()
+{
+    PurgeBadTexture(&m_pTexture2);
+    m_pTexture2->Bind();
+    return AurTextureGetTID(m_pTexture2);
+}
+
+int CBaseMaterial::BindTexture3()
+{
+    PurgeBadTexture(&m_pTexture3);
+    m_pTexture3->Bind();
+    return AurTextureGetTID(m_pTexture3);
+}
+
 // PC 0x005F4900
 int CBaseMaterial::GetTextureTID()
 {
     return AurTextureGetTID(m_pTexture0);
+}
+
+int CBaseMaterial::BindBumpMap()
+{
+    m_pBumpMap->Bind();
+    return AurTextureGetTID(m_pBumpMap);
+}
+
+int CBaseMaterial::BindEnvMap()
+{
+    PurgeBadTexture(&m_pEnvMap);
+    m_pEnvMap->Bind();
+    return AurTextureGetTID(m_pEnvMap);
 }
 
 // PC 0x005F4910
@@ -382,6 +458,45 @@ void CBaseMaterial::SetEnvMap(char* sName)
     }
 }
 
+bool CBaseMaterial::SetRenderPathID(int nRenderPathID)
+{
+    if (nRenderPathID < 0 || nRenderPathID > 20)
+        return false;
+    m_nRenderPathID = nRenderPathID;
+    return true;
+}
+
+bool CBaseMaterial::SetOpacity1(int nOpacity1)
+{
+    if (nOpacity1 < 0 || nOpacity1 > 1)
+        return false;
+    m_nOpacity1 = nOpacity1;
+    return true;
+}
+
+bool CBaseMaterial::SetOpacity2(int nOpacity2)
+{
+    if (nOpacity2 < 0 || nOpacity2 > 1)
+        return false;
+    m_nOpacity2 = nOpacity2;
+    return true;
+}
+
+void CBaseMaterial::SetDiffuse(Vector vDiffuse)
+{
+    m_vDecalMultiplier = vDiffuse;
+}
+
+void CBaseMaterial::SetAmbient(Vector vAmbient)
+{
+    m_vAmbient = vAmbient;
+}
+
+void CBaseMaterial::SetDoublesided(int bDoublesided)
+{
+    m_bDoublesided = bDoublesided != 0;
+}
+
 // PC 0x005F5210
 CNodeMaterial::CNodeMaterial()
 {
@@ -421,6 +536,20 @@ void CNodeMaterial::ExportToBinary(FILE* pFile)
     m_pTexture3 = pTexture3;
     m_pBumpMap = pBumpMap;
     m_pEnvMap = pEnvMap;
+}
+
+void CNodeMaterial::Write(FILE* pFile)
+{
+    fprintf(pFile, "  beginmaterial\n");
+    fprintf(pFile, "    ID %d\n", m_nMaterialID);
+    fprintf(pFile, "    Texture0 %s\n", m_asTextures[0]);
+    fprintf(pFile, "    Texture1 %s\n", m_asTextures[1]);
+    fprintf(pFile, "    Texture2 %s\n", m_asTextures[2]);
+    fprintf(pFile, "    Texture3 %s\n", m_asTextures[3]);
+    fprintf(pFile, "    bumpmap %s\n", m_asTextures[4]);
+    fprintf(pFile, "    envmap %s\n", m_asTextures[5]);
+    CBaseMaterial::Write(pFile);
+    fprintf(pFile, "  endmaterial\n");
 }
 
 // PC 0x005F4B20
