@@ -19,6 +19,7 @@
 #include "cpanelloadingscreen.h"
 #include "cpanelcutsceneskip.h"
 #include "cpanelload.h"
+#include "cexomovieplayer.h"
 #include "cgameoptions.h"
 #include "crebootinfo.h"
 #include "cfactions.h"
@@ -107,8 +108,8 @@ CCampaign::CCampaign()
     m_pTagLookup = NULL;
     m_nTagLookupSize = 0;
     m_nTagLookupAllocated = 0;
-    m_nLoadStep = -1;
-    m_nLoadSteps = -1;
+    m_hProgressEvent = INVALID_HANDLE_VALUE;
+    m_hProgressThread = INVALID_HANDLE_VALUE;
     m_nReserved460 = 0;
     m_nReserved464 = 0;
     m_nReserved468 = 0;
@@ -902,7 +903,6 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
         UpdateScreen(FALSE, bPresent); \
     }
 
-//
 //
 //
 //
@@ -3899,6 +3899,89 @@ void CCampaign::DeleteMiniGame()
     g_pScene = NULL;
 }
 
+// The loading thread: the pause between two frames and its stack
+#define LOAD_PROGRESS_SLEEP         30
+#define LOAD_PROGRESS_STACK_SIZE    0x8000
+
+// Draws the movie of the loading screen while the campaign loads
+DWORD WINAPI ProgressThreadProc(void* pParam)
+{
+    CResRef cMovie = CCampaign::GetLoadMovie();
+    CPanelLoadingScreen* pLoadingScreen = g_pAppBase->GetGuiManager()->GetLoadingScreen();
+    g_pAppBase->m_bThreadedMovie = TRUE;
+    if (pLoadingScreen == NULL)
+    {
+        g_pAppBase->GetMoviePlayer()->RenderFrame(FALSE, -1, -1, -1, -1);
+    }
+
+    while (g_pAppBase->GetMoviePlayer()->IsMoviePlaying())
+    {
+        CPanelLoadingScreen* pPanel = g_pAppBase->GetGuiManager()->GetLoadingScreen();
+        if (pLoadingScreen == NULL && pPanel == NULL)
+        {
+            g_pAppBase->GetMoviePlayer()->RenderFrame(FALSE, -1, -1, -1, -1);
+        }
+        else if (pPanel)
+        {
+            CGuiExtent cExtent = pPanel->m_lblShade.m_cExtent;
+            g_pAppBase->GetMoviePlayer()->RenderFrame(FALSE, cExtent.m_nLeft, cExtent.m_nTop, cExtent.m_nWidth, cExtent.m_nHeight);
+            UpdateScreen(FALSE, TRUE);
+        }
+        else
+        {
+            goto Finished;
+        }
+        D3DRender::SwapBuffers(NULL);
+        if (!g_pAppBase->GetMoviePlayer()->ProcessInput())
+        {
+            break;
+        }
+        Sleep(LOAD_PROGRESS_SLEEP);
+    }
+    Sleep(LOAD_PROGRESS_SLEEP);
+
+Finished:
+    g_pAppBase->m_bThreadedMovie = FALSE;
+    g_pAppBase->GetMoviePlayer()->StopMovie();
+    return 0;
+}
+
+CExoString CCampaign::GetLoadMovie()
+{
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
+    {
+        return ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->GetMovie(0).GetResRefStr();
+    }
+    return "";
+}
+
+void CCampaign::BeginLoadProgress()
+{
+    m_hProgressEvent = CreateEventA(NULL, TRUE, FALSE, NULL);
+    m_hProgressThread = CreateThread(NULL, LOAD_PROGRESS_STACK_SIZE, ProgressThreadProc, this, CREATE_SUSPENDED, NULL);
+    SetThreadPriority(m_hProgressThread, THREAD_PRIORITY_NORMAL);
+    ResumeThread(m_hProgressThread);
+}
+
+void CCampaign::FinishedLoadProgress()
+{
+    if (m_hProgressEvent != INVALID_HANDLE_VALUE)
+    {
+        SetEvent(m_hProgressEvent);
+    }
+    if (m_hProgressThread != INVALID_HANDLE_VALUE)
+    {
+        WaitForSingleObject(m_hProgressThread, INFINITE);
+        CloseHandle(m_hProgressThread);
+        m_hProgressThread = INVALID_HANDLE_VALUE;
+    }
+    if (m_hProgressEvent != INVALID_HANDLE_VALUE)
+    {
+        CloseHandle(m_hProgressEvent);
+        m_hProgressEvent = INVALID_HANDLE_VALUE;
+    }
+}
+
 // PC 0x0042A1B0
 void CCampaign::AddObjectToTagLookup(const CExoString& sTag, unsigned long oidObject, unsigned long nGrowBy)
 {
@@ -4051,89 +4134,6 @@ unsigned long CCampaign::FindObjectInTagLookup(const CExoString& sTag, unsigned 
     return OBJECT_INVALID;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

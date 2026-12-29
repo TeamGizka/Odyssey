@@ -220,7 +220,7 @@ public:
     void Clean();
     void CutscenePropSetOrientation(CExoString&, Vector);
     void DestroyStaticCResObjects(unsigned long);
-    void FinishedLoadProgress();
+    void FinishedLoadProgress(); static CExoString GetLoadMovie();
     CExoString GetAreaNameByNumber(int);
     CExoString GetAreaNameByTag(CExoString&);
     unsigned short GetAreaStateByNumber(int);
@@ -272,8 +272,8 @@ public:
     CExoString m_sPendingAreaTag;           // +424
     CExoString m_sPendingWayPoint;          // +436
     BOOL m_bLoadedFromAreaTransition;        // +448
-    int m_nLoadSteps;                       // +452
-    int m_nLoadStep;                        // +456
+    HANDLE m_hProgressThread;               // +452
+    HANDLE m_hProgressEvent;                // +456
     int m_nReserved460;                     // +460, not named yet
     int m_nReserved464;                     // +464, not named yet
     int m_nReserved468;                     // +468, not named yet
