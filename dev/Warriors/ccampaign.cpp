@@ -1674,7 +1674,7 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
             int nNumber = 0;
             if (!_strnicmp(cFindData.cFileName, sAutoSave.CStr(), strlen(sAutoSave.CStr())))
             {
-                nNumber = atol(&cFindData.cFileName[strlen(sAutoSave.CStr())]);
+                nNumber = atoi(&cFindData.cFileName[strlen(sAutoSave.CStr())]);
                 if (CompareFileTime(&cFindData.ftCreationTime, &cOldest) < 0)
                 {
                     cOldest = cFindData.ftCreationTime;
@@ -1684,7 +1684,7 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
             }
             else if (!_strnicmp(cFindData.cFileName, sQuickSave.CStr(), strlen(sQuickSave.CStr())))
             {
-                nNumber = atol(&cFindData.cFileName[strlen(sQuickSave.CStr())]);
+                nNumber = atoi(&cFindData.cFileName[strlen(sQuickSave.CStr())]);
             }
             if (nNumber > nHighest)
             {

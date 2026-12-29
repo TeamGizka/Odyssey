@@ -5,6 +5,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include <windows.h>
+#include <new>
 #include "exobase.h"
 #include "../Math3D/math3d.h"
 #include "cappbase.h"

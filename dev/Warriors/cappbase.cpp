@@ -3346,7 +3346,7 @@ void CAppBase::CheckForRebootInfoFromXBox()
             }
             if (nSave != nAutoLoad)
             {
-                nSave = atol(&cFindData.cFileName[SAVE_NUMBER_POSITION]);
+                nSave = atoi(&cFindData.cFileName[SAVE_NUMBER_POSITION]);
                 if (nSave == nAutoLoad)
                 {
                     sSaveName = sFile;
