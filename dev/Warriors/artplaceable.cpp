@@ -12,7 +12,7 @@
 #include "artplaceable.h"
 #include "artplaceablemesh.h"
 #include "resartplaceable.h"
-#include "cresfsm.h"
+#include "resfsm.h"
 #include "exoresman.h"
 #include "pathfind.h"
 #include "cappbase.h"

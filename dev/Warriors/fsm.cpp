@@ -7,7 +7,7 @@
 
 #include <string.h>
 #include "exobase.h"
-#include "cresfsm.h"
+#include "fsm.h"
 
 //
 //

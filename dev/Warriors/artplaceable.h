@@ -4,7 +4,7 @@
 #include "cgameobject.h"
 #include "canimbase.h"
 #include "resartplaceable.h"
-#include "cresfsm.h"
+#include "resfsm.h"
 #include "artplaceablemesh.h"
 
 class CTriggerList;

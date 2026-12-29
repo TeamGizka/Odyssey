@@ -6,7 +6,7 @@
 
 #include <stdio.h>
 #include "exobase.h"
-#include "cresfsm.h"
+#include "resfsm.h"
 
 #define FSM_LABEL_LENGTH        16
 

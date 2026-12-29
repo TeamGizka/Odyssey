@@ -1,8 +1,7 @@
-#ifndef _CRESFSM_H_
-#define _CRESFSM_H_
+#ifndef _FSM_H_
+#define _FSM_H_
 
 #include "exobase.h"
-#include "cresstaticfile.h"
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CFSM
@@ -88,20 +87,6 @@ public:
     int m_nInputUp;                         // +48
     int m_nInputDown;                       // +52
     int m_nPrevStateDepth;                  // +56
-};
-
-///////////////////////////////////////////////////////////////////////////////
-//  CResFSM
-//
-//  The state machine resource of a placeable.
-///////////////////////////////////////////////////////////////////////////////
-
-class CResFSM : public CResStaticFile
-{
-public:
-    virtual BOOL ParseFile(void* pData);
-
-    CFSM m_cFSM;                            // +160
 };
 
 #endif
