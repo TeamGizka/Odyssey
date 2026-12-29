@@ -22,7 +22,7 @@
 #define CHANNEL_MAX                 8
 #define CHANNEL_ALL                 15
 
-// The bit of s_nSoundFlags that keeps the 3D sounds in software
+// The bit of s_nLoadSoundFlags that keeps the 3D sounds in software
 #define SOUNDSYSTEM_SOFTWARE_3D     0x0004
 // The bit that reads only the first second of a sample when it is loaded
 #define SOUNDSYSTEM_LOAD_PART       0x0008
@@ -162,9 +162,29 @@ struct HSample
     OggVorbis_File m_cOggFile;              // +88
 };
 
-// 832 bytes
-struct HStream : public HSample
+// 832 bytes; the front is a HSample
+struct HStream
 {
+    IDirectSoundBuffer8** m_ppBuffers;
+    unsigned long m_nFlags;
+    int m_nNumBuffers;
+    unsigned int m_nFrequency;
+    unsigned int m_nBytesPerSecond;
+    int m_nVolume;
+    unsigned int m_nLength;
+    unsigned int m_nStartTime;
+    IDirectSoundBuffer8** m_ppDuplicates;
+    short m_nNumDuplicates;
+    unsigned short m_nDuplicatesUsed;
+    HSample* m_pSource;
+    HMMIO m_hWaveFile;
+    int m_nDataOffset;
+    unsigned int m_nStreamBufferSize;
+    unsigned int m_nStreamPosition;
+    unsigned int m_nStreamChunkSize;
+    unsigned char* m_pStreamBuffer;
+    OggDataSource m_cOggSource;
+    OggVorbis_File m_cOggFile;
     unsigned long m_nNotifySound;           // +808
     bool m_bNotify;                         // +812
     int m_nReserved816;                     // +816, not named yet
@@ -192,25 +212,26 @@ void UpdateStream(unsigned long nSound);
 void UpdateSample(unsigned long nSound);
 void SOUNDAPI_Stop(unsigned long nSound);
 
-static DSCAPS s_cCaps;
-static HSample s_aSamples[MAX_SOUNDS];
-static DS3DLISTENER s_cListener;
-static SoundNotification* s_pWatches;
-static SoundNotification* s_pNotifications;
-static HSample s_aDuplicates[MAX_SOUNDS];
-static HStream s_aStreams[MAX_SOUNDS];
-static IDirectSoundBuffer* s_pPrimaryBuffer;
-int g_bNoSound;
-static IDirectSound8* s_pDirectSound;
-static DWORD s_nSpeakerConfig;
-static unsigned long s_nSoundFlags;
-static int s_nLoadSoundDelay;
-static long s_nOggStart;
-static long s_nOggEnd;
-static int s_nOggReserved;
-static bool s_bStereoPair;
-static IDirectSound3DListener8* s_pListener;
-static CRITICAL_SECTION s_cCriticalSection;
+static CRITICAL_SECTION s_cCriticalSection = { 0 };
+static DSCAPS s_cCaps = { 0 };
+static HSample s_aSamples[MAX_SOUNDS] = { 0 };
+static DS3DLISTENER s_cListener = { 0 };
+static SoundNotification* s_pWatches = NULL;
+static SoundNotification* s_pNotifications = NULL;
+static HSample s_aDuplicates[MAX_SOUNDS] = { 0 };
+static HStream s_aStreams[MAX_SOUNDS] = { 0 };
+static IDirectSoundBuffer* s_pPrimaryBuffer = NULL;
+int g_bNoSound = FALSE;
+static IDirectSound8* s_pDirectSound = NULL;
+static DWORD s_nSpeakerConfig = 0;
+static unsigned long s_nLoadSoundFlags = 0;
+static int s_nLoadSoundDelay = 0;
+static int s_bPaused = FALSE;
+static long s_nOggStart = 0;
+static long s_nOggEnd = 0;
+static int s_nOggReserved = 0;
+static bool s_bStereoPair = false;
+static IDirectSound3DListener8* s_pListener = NULL;
 
 // PC 0x006704F0
 size_t OggReadPart(void* pData, size_t nSize, size_t nCount, void* pDataSource)
@@ -404,7 +425,7 @@ static HSample* GetStreamingOrStaticHSample(unsigned long nSound, int* pnIndex, 
     if ((*pnFlags & SOUNDFLAG_STATIC) && *pnIndex < MAX_SOUNDS)
         return &s_aSamples[*pnIndex];
     if ((*pnFlags & SOUNDFLAG_STREAM) && *pnIndex < MAX_SOUNDS)
-        return &s_aStreams[*pnIndex];
+        return (HSample*)&s_aStreams[*pnIndex];
     if ((*pnFlags & SOUNDFLAG_DUPLICATE) && *pnIndex < MAX_SOUNDS)
         return &s_aDuplicates[*pnIndex];
     return NULL;
@@ -462,27 +483,6 @@ static unsigned long GetFreeSound(int nFlags, int* pnMax)
     return (nIndex & 0xFFFF) | ((nFlags & 0xFFF) << 16);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -986,7 +986,7 @@ void SOUNDAPI_SetNoSound(int bNoSound)
 // PC 0x006759D0
 void SOUNDAPI_Init(HWND hWindow, bool bPriority)
 {
-    s_nSoundFlags = 0;
+    s_nLoadSoundFlags = 0;
     s_nLoadSoundDelay = 0;
     if (g_bNoSound != TRUE)
     {
@@ -1204,9 +1204,9 @@ unsigned long SOUNDAPI_GetDirectSound()
 void SOUNDAPI_LoadSoundFlags(unsigned long nFlags)
 {
     if (nFlags == 0)
-        s_nSoundFlags = 0;
+        s_nLoadSoundFlags = 0;
     else
-        s_nSoundFlags |= nFlags;
+        s_nLoadSoundFlags |= nFlags;
 }
 
 // PC 0x00670F40
@@ -2376,7 +2376,7 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
     DSBUFFERDESC cDesc;
     if (g_bNoSound == TRUE)
     {
-        s_nSoundFlags &= ~SOUNDSYSTEM_LOAD_PART;
+        s_nLoadSoundFlags &= ~SOUNDSYSTEM_LOAD_PART;
         nFlags &= ~SOUNDFLAG_OGG;
         if (nFlags == 0)
             nFlags = SOUNDFLAG_STATIC;
@@ -2420,7 +2420,7 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
     {
         HStream* pStream = (HStream*)pSample;
         pStream->m_nLeadTime = s_nLoadSoundDelay;
-        if (nDuplicates != SOUNDFLAG_SINGLE && (!(s_nSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) || !(nFlags & SOUNDFLAG_DUPLICATE)))
+        if (nDuplicates != SOUNDFLAG_SINGLE && (!(s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) || !(nFlags & SOUNDFLAG_DUPLICATE)))
         {
             if (g_bNoSound != TRUE)
                 delete pSample->m_ppBuffers;
@@ -2615,7 +2615,7 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
     else
     {
         char cLast = szFile[strlen(szFile) - 1];
-        if (s_nSoundFlags & SOUNDSYSTEM_LOAD_PART)
+        if (s_nLoadSoundFlags & SOUNDSYSTEM_LOAD_PART)
         {
             bool bOgg = false;
             if (cLast != 'g' && cLast != 'G')
@@ -2799,13 +2799,13 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
     pSample->m_nLength = (unsigned int)((nTotal * 1000.0f) / cFormat.nAvgBytesPerSec);
     if (pSample->m_nLength < SOUND_MIN_3D_LENGTH)
     {
-        s_nSoundFlags &= ~SOUNDSYSTEM_SOFTWARE_3D;
+        s_nLoadSoundFlags &= ~SOUNDSYSTEM_SOFTWARE_3D;
         nFlags &= ~SOUNDFLAG_STEREO_PAIR;
     }
     memset(&cDesc, 0, sizeof(cDesc));
     cDesc.dwSize = sizeof(cDesc);
     int nStream = nFlags & SOUNDFLAG_STREAM;
-    if (nStream || (s_nSoundFlags & SOUNDSYSTEM_LOAD_PART) || ((s_nSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nFlags & SOUNDFLAG_DUPLICATE)))
+    if (nStream || (s_nLoadSoundFlags & SOUNDSYSTEM_LOAD_PART) || ((s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nFlags & SOUNDFLAG_DUPLICATE)))
         cDesc.dwFlags = DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLFREQUENCY | DSBCAPS_LOCSOFTWARE;
     else
         cDesc.dwFlags = DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLFREQUENCY | DSBCAPS_LOCDEFER;
@@ -2852,7 +2852,7 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
                 memset(pSample->m_ppDuplicates, 0, pSample->m_nNumDuplicates * sizeof(IDirectSoundBuffer8*));
         }
     }
-    if ((s_nSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nFlags & SOUNDFLAG_DUPLICATE) && nDuplicates == SOUNDFLAG_SINGLE)
+    if ((s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nFlags & SOUNDFLAG_DUPLICATE) && nDuplicates == SOUNDFLAG_SINGLE)
     {
         nDuplicates = SOUNDFLAG_SHARED;
         nPriority = 2;
@@ -2951,7 +2951,7 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
             else
                 pSample->m_nFlags |= SOUNDFLAG_DUPLICATE;
             cDesc.dwFlags &= ~DSBCAPS_LOCSOFTWARE;
-            if ((s_nSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nFlags & SOUNDFLAG_DUPLICATE))
+            if ((s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nFlags & SOUNDFLAG_DUPLICATE))
                 cDesc.dwFlags |= DSBCAPS_LOCSOFTWARE;
             else
                 cDesc.dwFlags |= DSBCAPS_LOCDEFER;
@@ -2967,7 +2967,7 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
     {
         for (int i = 0; i < pSample->m_nNumBuffers; i++)
         {
-            if (i == 1 && pSample->m_nNumBuffers == 2 && (s_nSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nFlags & SOUNDFLAG_DUPLICATE))
+            if (i == 1 && pSample->m_nNumBuffers == 2 && (s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nFlags & SOUNDFLAG_DUPLICATE))
                 cDesc.dwFlags |= DSBCAPS_CTRLFX;
             HRESULT hResult = s_pDirectSound->CreateSoundBuffer(&cDesc, &pBuffer, NULL);
             if (hResult == DSERR_BUFFERTOOSMALL)
@@ -3017,7 +3017,7 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
                 }
                 memset(pSample->m_pStreamBuffer, 0, pSample->m_nStreamChunkSize);
             }
-            else if (s_nSoundFlags & SOUNDSYSTEM_LOAD_PART)
+            else if (s_nLoadSoundFlags & SOUNDSYSTEM_LOAD_PART)
             {
                 pSample->m_nStreamPosition = (int)(float)cFormat.nAvgBytesPerSec;
                 pSample->m_nStreamChunkSize = (int)(cFormat.nAvgBytesPerSec * 0.5f);
@@ -3374,7 +3374,7 @@ unsigned long SOUNDAPI_Duplicate(unsigned long nSound, int nNewFlags, int nDupli
             DSBUFFERDESC cDescription;
             memset(&cDescription, 0, sizeof(cDescription));
             cDescription.dwSize = sizeof(cDescription);
-            if ((s_nSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nNewFlags & SOUNDFLAG_DUPLICATE))
+            if ((s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nNewFlags & SOUNDFLAG_DUPLICATE))
                 cDescription.dwFlags = DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLFREQUENCY | DSBCAPS_LOCSOFTWARE;
             else
                 cDescription.dwFlags = DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLFREQUENCY | DSBCAPS_LOCDEFER;
@@ -7010,7 +7010,7 @@ void UpdateStream(unsigned long nSound)
                 SoundNotification* pNotification = AddNotification(pSample->m_nNotifySound);
                 if (pNotification != NULL)
                 {
-                    pNotification->m_pSample = pSample;
+                    pNotification->m_pSample = (HSample*)pSample;
                     pNotification->m_pCue = pSample->m_pCue;
                     pNotification->m_pUserData = pSample->m_pUserData;
                     pNotification->m_nType = -1;
