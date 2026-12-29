@@ -300,17 +300,7 @@ bool CBaseMaterial::HasEnvMap()
 // PC 0x005F51C0
 int CBaseMaterial::BindTexture0()
 {
-    CAurTexture* pTexture = m_pTexture0;
-    if (pTexture == NULL || pTexture->IsInvalid())
-    {
-        if (pTexture != NULL)
-        {
-            AurTextureRelease(pTexture);
-        }
-        pTexture = AurTextureGetNULL();
-        AurTextureAddRef(pTexture);
-        m_pTexture0 = pTexture;
-    }
+    PurgeBadTexture(&m_pTexture0);
     m_pTexture0->Bind();
     return GetTextureTID();
 }
