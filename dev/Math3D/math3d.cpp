@@ -189,7 +189,10 @@ Vector VectorMin(List<Vector>& vectors)
 // PC 0x005C0960
 float fastmag(const Vector& vector)
 {
-    return (float)fastsqrt(magnitudesqr(vector));
+    float fX = vector.m_fX;
+    float fY = vector.m_fY;
+    float fZ = vector.m_fZ;
+    return (float)fastsqrt(fX * fX + fY * fY + fZ * fZ);
 }
 // PC 0x005C09A0
 float magnitude(const Vector& vector)
@@ -950,7 +953,9 @@ int CapsuleBoxIntersect(const Vector& vStart, const Vector& vEnd,
                         const Vector& vDirection, float fRadius,
                         const Vector& vMinimum, const Vector& vMaximum)
 {
-    float fBoxRadius = fastmag(vMaximum - vMinimum) * 0.5f;
+    Vector vSize(vMaximum.m_fX - vMinimum.m_fX, vMaximum.m_fY - vMinimum.m_fY,
+                 vMaximum.m_fZ - vMinimum.m_fZ);
+    float fBoxRadius = (float)fastsqrt(vSize * vSize) * 0.5f;
     Vector vCenter = (vMinimum + vMaximum) / 2.0f;
     return CapsuleSphereIntersect(vStart, vEnd, vDirection, fRadius, vCenter, fBoxRadius) != 0;
 }
