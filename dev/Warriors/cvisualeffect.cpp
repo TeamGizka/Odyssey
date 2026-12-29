@@ -518,6 +518,22 @@ BOOL CVisualEffect::ShowVisualEffect(BOOL bForce)
     return TRUE;
 }
 
+void CVisualEffect::HideVisualEffect()
+{
+    if (m_bVisualEffectShown)
+    {
+        if (m_pModel)
+        {
+            m_pModel->AttachToObject(NULL, NULL, 0, ATTACH_FLAGS);
+            m_pModel->AttachToScene(NULL, ATTACH_FLAGS);
+        }
+        RemoveBeam();
+        RemoveHardCodedVisualEffect();
+        m_bVisualEffectShown = FALSE;
+        m_bAttached = FALSE;
+    }
+}
+
 // PC 0x00512AD0
 void CVisualEffect::UnloadVisualEffect()
 {
@@ -533,36 +549,6 @@ void CVisualEffect::UnloadVisualEffect()
         delete m_pModel;
         m_pModel = NULL;
     }
-}
-
-// PC 0x005130A0
-void CVisualEffect::RemoveHardCodedVisualEffect()
-{
-    if (!m_bVisualEffectShown || !m_bHardCodedEffectApplied)
-    {
-        return;
-    }
-    switch (m_nHardCodedEffectClass)
-    {
-    case HARDCODED_EFFECT_ENVIRONMENT_MAP:
-        RemoveEnvironmentMap();
-        break;
-    case HARDCODED_EFFECT_BEAM:
-        RemoveBeam();
-        break;
-    case HARDCODED_EFFECT_TEXTURE:
-        RemoveTextureReplace();
-        break;
-    case HARDCODED_EFFECT_BUMPED_OUT_SHELL:
-        RemoveBumpedOutShell();
-        break;
-    case HARDCODED_EFFECT_MOTION_BLUR:
-        RemoveMotionBlur();
-        break;
-    default:
-        return;
-    }
-    m_bHardCodedEffectApplied = FALSE;
 }
 
 // PC 0x00511C70
@@ -795,6 +781,36 @@ void CVisualEffect::KillVisualEffect()
     m_cSoundCue.Stop(TRUE);
 }
 
+// PC 0x005130A0
+void CVisualEffect::RemoveHardCodedVisualEffect()
+{
+    if (!m_bVisualEffectShown || !m_bHardCodedEffectApplied)
+    {
+        return;
+    }
+    switch (m_nHardCodedEffectClass)
+    {
+    case HARDCODED_EFFECT_ENVIRONMENT_MAP:
+        RemoveEnvironmentMap();
+        break;
+    case HARDCODED_EFFECT_BEAM:
+        RemoveBeam();
+        break;
+    case HARDCODED_EFFECT_TEXTURE:
+        RemoveTextureReplace();
+        break;
+    case HARDCODED_EFFECT_BUMPED_OUT_SHELL:
+        RemoveBumpedOutShell();
+        break;
+    case HARDCODED_EFFECT_MOTION_BLUR:
+        RemoveMotionBlur();
+        break;
+    default:
+        return;
+    }
+    m_bHardCodedEffectApplied = FALSE;
+}
+
 // PC 0x00512B60
 void CVisualEffect::ApplyTextureReplace()
 {
@@ -831,6 +847,35 @@ void CVisualEffect::ApplyBeam()
 {
     AttachBeam();
     m_pEffectModel->PlayAnimation("cast01", 1.0f, 0, 0.0f, -1.0f, NULL);
+}
+
+// PC 0x00512CE0
+void CVisualEffect::RemoveTextureReplace()
+{
+    CGameObject* pTarget = GetTargetObject();
+    if (pTarget)
+    {
+        CAnimBase* pAnimBase = pTarget->GetAnimBase();
+        if (pAnimBase)
+        {
+            pAnimBase->RestoreTexture();
+        }
+    }
+}
+
+// PC 0x00512D20
+void CVisualEffect::RemoveEnvironmentMap()
+{
+    CGameObject* pTarget = GetTargetObject();
+    if (pTarget)
+    {
+        CAnimBase* pAnimBase = pTarget->GetAnimBase();
+        if (pAnimBase)
+        {
+            pAnimBase->RestoreEnvMap();
+            pAnimBase->RestoreTexture();
+        }
+    }
 }
 
 // PC 0x00513900
@@ -1988,51 +2033,6 @@ void CVisualEffect::ApplyMotionBlur()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00511FF0
 void CVisualEffect::RemoveMotionBlur()
@@ -2164,35 +2164,6 @@ void CVisualEffect::SetDeletedByLod()
         {
             m_bDeletedByLod = TRUE;
             m_pVisualEffects->Destroy(m_nVisualEffect);
-        }
-    }
-}
-
-// PC 0x00512D20
-void CVisualEffect::RemoveEnvironmentMap()
-{
-    CGameObject* pTarget = GetTargetObject();
-    if (pTarget)
-    {
-        CAnimBase* pAnimBase = pTarget->GetAnimBase();
-        if (pAnimBase)
-        {
-            pAnimBase->RestoreEnvMap();
-            pAnimBase->RestoreTexture();
-        }
-    }
-}
-
-// PC 0x00512CE0
-void CVisualEffect::RemoveTextureReplace()
-{
-    CGameObject* pTarget = GetTargetObject();
-    if (pTarget)
-    {
-        CAnimBase* pAnimBase = pTarget->GetAnimBase();
-        if (pAnimBase)
-        {
-            pAnimBase->RestoreTexture();
         }
     }
 }
