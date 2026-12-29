@@ -34,6 +34,12 @@ void CMovementSystem::GetResultingPositionAndVelocity(const Vector& vAcceleratio
     *pvPosition += *pvVelocity * fTime;
 }
 
+void CMovementSystem::ApplyAcceleration_Standard(const Vector& vAcceleration, const Vector& vVelocity, Vector* pvPosition, Vector* pvVelocity, float fMaxVelocity, float fTime)
+{
+    *pvVelocity = vAcceleration * fTime + vVelocity;
+    *pvPosition += *pvVelocity * fTime;
+}
+
 // PC 0x0045CFC0
 void CMovementSystem::ApplyAcceleration_RK4(const Vector& vAcceleration, Vector* pvPosition, Vector* pvVelocity, float fMaxVelocity, float fTime)
 {
@@ -359,6 +365,15 @@ Vector CMovementSystem::ModifyVelocity(CMoveData& cMoveData)
     return vVelocity;
 }
 
+BOOL CMovementSystem::IsValidMove(CMoveData& cMoveData)
+{
+    if (cMoveData.m_nMoveFlags & MOVE_FLAG_FORCED)
+    {
+        return TRUE;
+    }
+    return cMoveData.m_bValid != FALSE;
+}
+
 // PC 0x0045E300
 int CMovementSystem::MoveExplore(CMoveData& cMoveData)
 {
@@ -454,4 +469,9 @@ int CMovementSystem::MoveExplore(CMoveData& cMoveData)
         }
     }
     return bReached;
+}
+
+BOOL CMovementSystem::ShouldNotMoveYet(CMoveData& cMoveData)
+{
+    return cMoveData.m_vDesiredVelocity.IsZero();
 }
