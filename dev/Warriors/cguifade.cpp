@@ -85,6 +85,12 @@ void CGuiFade::SetFade(BOOL bFadeIn, float fFadeStart, float fFadeLength, Vector
     m_nFadeTime = (unsigned long)(g_pAppBase->GetPauseTimer()->GetSnapshotTime() / 1000);
 }
 
+void CGuiFade::FadeOutAndIn(float fFadeStart, float fFadeLength, Vector vColor)
+{
+    m_bFadeOutAndIn = TRUE;
+    SetFade(FALSE, fFadeStart, fFadeLength, vColor);
+}
+
 // PC 0x0052B560
 BOOL CGuiFade::IsFadeDone()
 {
