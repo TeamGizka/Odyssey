@@ -374,6 +374,11 @@ void Gob::EndLookAtAnimate()
     }
 }
 
+bool Gob::CheckEvent(float fTime, bool bForce)
+{
+    return true;
+}
+
 // PC 0x005FF9C0
 void AnimationParseField(void* pAnimation, char* sField)
 {
@@ -1715,6 +1720,13 @@ void MdlNodeAnim::ControlMdlNodeGob(Part* pPart, bool bReportKeys, float fTime, 
         Vector vDelta = pPart->m_vPosition - vPartPosition;
         pPart->m_pAurObject->SetPosition(vGobPosition + pPart->m_pAurObject->m_qOrientation * vDelta);
     }
+}
+
+void MdlNodeAnim::ControlMdlNodeEmitter(Part* pPart, float fTime, float fPreviousTime, float fBlend)
+{
+    PartEmitter* pEmitter = pPart->AsPartEmitter();
+    ControlBase(pPart, fTime, fPreviousTime, fBlend);
+    pEmitter->CalculateRadius();
 }
 
 // PC 0x0060A0B0
@@ -4289,6 +4301,11 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
     }
 }
 
+void Gob::DoFirstAnimation()
+{
+    SetObjectFlags(GOB_FLAG_SPECIAL_ANIM_RESET);
+}
+
 // PC 0x00607E40
 void Gob::AddAnimationFlag(int nFlag)
 {
@@ -4362,6 +4379,96 @@ float FindAnimScale(Gob* pGob, Model* pModel, Animation* pAnimation, Model* pAni
         return 1.0f;
     }
     return fScale;
+}
+
+void Gob::Reset()
+{
+    for (int i = 0; i < m_lstAnimRuns.m_nCount; i++)
+    {
+        AnimRun* pRun = m_lstAnimRuns[i];
+        Model* pModel;
+        Animation* pAnimation = FindAnimation(this, pRun->m_pAnimation->m_sName, &pModel);
+        pRun->m_fScale = FindAnimScale(this, m_pModel, pAnimation, pModel);
+    }
+    position_scale_factor = 1.0f;
+    List<Part*> lstParts;
+    MakeInlinePartList(m_pRootPart, lstParts);
+    for (int nPart = 0; nPart < lstParts.m_nCount; nPart++)
+    {
+        lstParts[nPart]->ResetDefaultValues();
+    }
+}
+
+float Gob::SetAnimationTime(char* sName, float fTime)
+{
+    if (sName == 0 || sName[0] == 0)
+    {
+        return ANIMATION_TIME_UNAVAILABLE;
+    }
+
+    AnimRun* pRun = 0;
+    for (int nRun = m_lstAnimRuns.m_nCount - 1; nRun >= 0; nRun--)
+    {
+        if (stricmp(m_lstAnimRuns[nRun]->m_pAnimation->m_sName, sName) == 0)
+        {
+            pRun = m_lstAnimRuns[nRun];
+            break;
+        }
+    }
+    if (pRun == 0)
+    {
+        return ANIMATION_TIME_UNAVAILABLE;
+    }
+
+    if (fTime < 0.0f)
+    {
+        pRun->m_fTime = 0.0f;
+        return 0.0f;
+    }
+    if (fTime > pRun->m_pAnimation->m_fLength)
+    {
+        pRun->m_fTime = pRun->m_pAnimation->m_fLength;
+        return pRun->m_fTime;
+    }
+    pRun->m_fTime = fTime;
+    return fTime;
+}
+
+float Gob::SetAnimationPercentage(char* sName, float fPercentage)
+{
+    if (sName == 0 || sName[0] == 0)
+    {
+        return ANIMATION_TIME_UNAVAILABLE;
+    }
+
+    AnimRun* pRun = 0;
+    for (int nRun = m_lstAnimRuns.m_nCount - 1; nRun >= 0; nRun--)
+    {
+        if (stricmp(m_lstAnimRuns[nRun]->m_pAnimation->m_sName, sName) == 0)
+        {
+            pRun = m_lstAnimRuns[nRun];
+            break;
+        }
+    }
+    if (pRun == 0)
+    {
+        return ANIMATION_TIME_UNAVAILABLE;
+    }
+
+    if (fPercentage <= 0.0f)
+    {
+        pRun->m_fTime = 0.0f;
+        return 0.0f;
+    }
+    if (fPercentage >= 1.0f)
+    {
+        pRun->m_fTime = pRun->m_pAnimation->m_fLength;
+    }
+    else
+    {
+        pRun->m_fTime = pRun->m_pAnimation->m_fLength * fPercentage;
+    }
+    return pRun->m_fTime;
 }
 
 // PC 0x0060D2F0
