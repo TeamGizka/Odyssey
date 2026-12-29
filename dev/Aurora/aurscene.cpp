@@ -66,8 +66,8 @@ int skippauseplaneforscreenshot = 0;
 float fShadowRadiusHack;
 extern float alphatest;
 Vector Scene::m_vLastCameraPosition(0.0f, 0.0f, 0.0f);
-Vector ISortEmittersContainer::cm_vCameraPosition(0.0f, 0.0f, 0.0f);
-Vector ISortEmittersContainer::cm_vCameraLook(1.0f, 0.0f, 0.0f);
+//
+//
 List<Scene*> Scenes;
 CHitInfo DefaultHitInfo(0, 0);
 float shadowlodfar = CAurRenderOptions::GetShadowLODFarDefault();
@@ -3085,51 +3085,128 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
         return pEmitter1 > pEmitter2 ? -1 : 1;
     }
 }
-// PC 0x005E69E0
-SingleEmitterContainer::SingleEmitterContainer(PartEmitter* pEmitter)
-{
-    m_pEmitter = pEmitter;
-    if (pEmitter->m_pAurObject == 0)
-    {
-        m_vPosition = pEmitter->m_vPosition;
-    }
-    else
-    {
-        Quaternion qOrientation;
-        pEmitter->GetWorld(m_vPosition, qOrientation);
-    }
-}
-// PC 0x005E6AA0
-PartEmitter** SingleEmitterContainer::GetEmitterList()
-{
-    return &m_pEmitter;
-}
 
-// PC 0x005EBED0
-const Vector& GobEmitterContainer::GetPosition() const
+class ISortEmittersContainer
 {
-    if (!m_bPositionValid)
+public:
+    // PC 0x005E6AD0
+    virtual ~ISortEmittersContainer() {}
+    virtual const Vector& GetPosition() const = 0;
+    virtual PartEmitter** GetEmitterList() = 0;
+    virtual int GetNumEmitters() const = 0;
+    virtual void SortInternal() = 0;
+    virtual unsigned int GetMemoryMarker() = 0;
+
+    static Vector cm_vCameraPosition;
+    static Vector cm_vCameraLook;
+};
+
+class MultipleSingleEmitterContainer : public ISortEmittersContainer
+{
+public:
+    MultipleSingleEmitterContainer(const Vector& vPosition) : m_vPosition(vPosition) {}
+    virtual ~MultipleSingleEmitterContainer() {}
+    virtual const Vector& GetPosition() const { return m_vPosition; }
+    virtual PartEmitter** GetEmitterList() { return m_lstEmitters.m_pList; }
+    virtual int GetNumEmitters() const { return m_lstEmitters.m_nCount; }
+    // PC 0x005EBDC0
+    virtual void SortInternal()
     {
-        Vector vMinimum;
-        Vector vMaximum;
-        m_pGob->GetLooseBoundingBox(vMinimum, vMaximum);
-        ((GobEmitterContainer*)this)->m_vPosition = (vMinimum + vMaximum) / 2.0f;
-        ((GobEmitterContainer*)this)->m_bPositionValid = true;
+        qsort(m_lstEmitters.m_pList, m_lstEmitters.m_nCount, sizeof(PartEmitter*), SingleEmitterCompare);
     }
-    return m_vPosition;
-}
+    // PC 0x005EBDE0
+    virtual unsigned int GetMemoryMarker()
+    {
+        unsigned int nMarker = 0;
+        for (int i = 0; i < m_lstEmitters.m_nCount; i++)
+        {
+            if ((unsigned int)m_lstEmitters[i] > nMarker)
+            {
+                nMarker = (unsigned int)m_lstEmitters[i];
+            }
+        }
+        return nMarker;
+    }
+    virtual void AddEmitter(PartEmitter* pEmitter) { m_lstEmitters.Add(pEmitter); }
 
-// PC 0x005EBE90
-void GobEmitterContainer::AddEmitter(PartEmitter* pEmitter)
-{
-    m_lstEmitters.Add(pEmitter);
-}
+    List<PartEmitter*> m_lstEmitters;
+    Vector m_vPosition;
+};
 
-// PC 0x005EBF80
-void GobEmitterContainer::SortInternal()
+class GobEmitterContainer : public ISortEmittersContainer
 {
-    qsort(m_lstEmitters.m_pList, m_lstEmitters.m_nCount, sizeof(PartEmitter*), GobEmitterCompare);
-}
+public:
+    GobEmitterContainer(Gob* pGob) : m_pGob(pGob) { m_bPositionValid = false; }
+    virtual ~GobEmitterContainer() {}
+    // PC 0x005EBED0
+    virtual const Vector& GetPosition() const
+    {
+        if (!m_bPositionValid)
+        {
+            Vector vMinimum;
+            Vector vMaximum;
+            m_pGob->GetLooseBoundingBox(vMinimum, vMaximum);
+            ((GobEmitterContainer*)this)->m_vPosition = (vMinimum + vMaximum) / 2.0f;
+            ((GobEmitterContainer*)this)->m_bPositionValid = true;
+        }
+        return m_vPosition;
+    }
+    virtual PartEmitter** GetEmitterList() { return m_lstEmitters.m_pList; }
+    virtual int GetNumEmitters() const { return m_lstEmitters.m_nCount; }
+    // PC 0x005EBF80
+    virtual void SortInternal()
+    {
+        qsort(m_lstEmitters.m_pList, m_lstEmitters.m_nCount, sizeof(PartEmitter*), GobEmitterCompare);
+    }
+    virtual unsigned int GetMemoryMarker() { return (unsigned int)m_pGob; }
+    // PC 0x005EBE90
+    virtual void AddEmitter(PartEmitter* pEmitter)
+    {
+        m_lstEmitters.Add(pEmitter);
+    }
+    virtual Gob* GetGob() { return m_pGob; }
+
+    List<PartEmitter*> m_lstEmitters;
+    Gob* m_pGob;
+    Vector m_vPosition;
+    bool m_bPositionValid;
+};
+
+class SingleEmitterContainer : public ISortEmittersContainer
+{
+public:
+    // PC 0x005E69E0
+    SingleEmitterContainer(PartEmitter* pEmitter)
+    {
+        m_pEmitter = pEmitter;
+        if (pEmitter->m_pAurObject == 0)
+        {
+            m_vPosition = pEmitter->m_vPosition;
+        }
+        else
+        {
+            Quaternion qOrientation;
+            pEmitter->GetWorld(m_vPosition, qOrientation);
+        }
+    }
+    virtual ~SingleEmitterContainer() {}
+    // PC 0x005E6A90
+    virtual const Vector& GetPosition() const { return m_vPosition; }
+    // PC 0x005E6AA0
+    virtual PartEmitter** GetEmitterList()
+    {
+        return &m_pEmitter;
+    }
+    virtual int GetNumEmitters() const { return 1; }
+    virtual void SortInternal() {}
+    virtual unsigned int GetMemoryMarker() { return (unsigned int)m_pEmitter; }
+
+    PartEmitter* m_pEmitter;
+    Vector m_vPosition;
+};
+
+Vector ISortEmittersContainer::cm_vCameraPosition(0.0f, 0.0f, 0.0f);
+Vector ISortEmittersContainer::cm_vCameraLook(1.0f, 0.0f, 0.0f);
 
 // PC 0x005E6AE0
 int ISortEmittersContainerCompare(const void* pA, const void* pB)
@@ -4584,25 +4661,6 @@ Gob* CAurRoom::GetRoomGob(int nIndex)
         return m_lstNonShadowedGobs[nIndex];
     }
     return m_lstShadowedGobs[nIndex - m_lstNonShadowedGobs.m_nCount];
-}
-
-// PC 0x005EBDC0
-void MultipleSingleEmitterContainer::SortInternal()
-{
-    qsort(m_lstEmitters.m_pList, m_lstEmitters.m_nCount, sizeof(PartEmitter*), SingleEmitterCompare);
-}
-// PC 0x005EBDE0
-unsigned int MultipleSingleEmitterContainer::GetMemoryMarker()
-{
-    unsigned int nMarker = 0;
-    for (int i = 0; i < m_lstEmitters.m_nCount; i++)
-    {
-        if ((unsigned int)m_lstEmitters[i] > nMarker)
-        {
-            nMarker = (unsigned int)m_lstEmitters[i];
-        }
-    }
-    return nMarker;
 }
 
 // PC 0x005E7D00
