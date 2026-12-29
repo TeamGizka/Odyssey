@@ -243,17 +243,6 @@ int CCombatAIQueue::GetType(int nIndex)
     return -1;
 }
 
-// PC 0x00439030
-void CCombatAIQueue::AddElement(int nMove, int nType, float fDistance, Vector vPosition)
-{
-    CCombatAIElement cElement;
-    cElement.m_nMove = nMove;
-    cElement.m_nType = nType;
-    cElement.m_fDistance = fDistance;
-    cElement.m_vPosition = vPosition;
-    m_lElements.Add(cElement);
-}
-
 // PC 0x0043D7B0
 CCombatAI::CCombatAI()
 {
@@ -1015,12 +1004,7 @@ void CCombatAI::DoEvasion(int nDirection)
                 nDirection = (rand() * RAND_SCALE <= 0.5f) ? COMBATAI_EVADE_LEFT : COMBATAI_EVADE_RIGHT;
             }
         }
-        CCombatAIElement cElement;
-        cElement.m_nMove = nDirection;
-        cElement.m_nType = 1;
-        cElement.m_fDistance = 0.0f;
-        cElement.m_vPosition = Vector(0.0f, 0.0f, 0.0f);
-        m_pCombatQueue->m_lElements.Add(cElement);
+        m_pCombatQueue->AddElement(nDirection, 1, 0.0f, Vector(0.0f, 0.0f, 0.0f));
     }
 }
 
@@ -1257,34 +1241,21 @@ int CCombatAI::DoSwitchStyle()
 // PC 0x0043B0A0
 int CCombatAI::InsertPatternIdle(int nDuration)
 {
-    CCombatAIElement cElement;
-    cElement.m_nMove = m_lIdleAnimations[0];
-    cElement.m_nType = COMBATAI_ELEMENT_IDLE;
-    cElement.m_fDistance = (float)nDuration;
-    cElement.m_vPosition = Vector(0.0f, 0.0f, 0.0f);
-    m_pCombatQueue->m_lElements.Add(cElement);
+    int nMove = m_lIdleAnimations[0];
+    m_pCombatQueue->AddElement(nMove, COMBATAI_ELEMENT_IDLE, (float)nDuration, Vector(0.0f, 0.0f, 0.0f));
     return 0;
 }
 
 // PC 0x0043B130
 void CCombatAI::MoveToPosition(Vector vPosition, int nMove)
 {
-    CCombatAIElement cElement;
     if (nMove == -1)
     {
-        cElement.m_nMove = -1;
-        cElement.m_nType = 0;
-        cElement.m_fDistance = 0.0f;
-        cElement.m_vPosition = vPosition;
-        m_pCombatQueue->m_lElements.Add(cElement);
+        m_pCombatQueue->AddElement(-1, 0, 0.0f, vPosition);
     }
     else
     {
-        cElement.m_nMove = nMove;
-        cElement.m_nType = 0;
-        cElement.m_fDistance = 0.0f;
-        cElement.m_vPosition = vPosition;
-        m_pCombatQueue->m_lElements.Add(cElement);
+        m_pCombatQueue->AddElement(nMove, 0, 0.0f, vPosition);
     }
 }
 
@@ -1330,12 +1301,7 @@ void CCombatAI::MoveAway(float fDistance)
 {
     if (m_pCreature->m_pAppearance != NULL && !(m_pCreature->m_pAppearance->m_fWalkSpeed * g_pAppBase->m_fFrameTime > fDistance))
     {
-        CCombatAIElement cElement;
-        cElement.m_nMove = COMBATAI_MOVE_AWAY;
-        cElement.m_nType = 0;
-        cElement.m_fDistance = fDistance;
-        cElement.m_vPosition = Vector(0.0f, 0.0f, 0.0f);
-        m_pCombatQueue->m_lElements.Add(cElement);
+        m_pCombatQueue->AddElement(COMBATAI_MOVE_AWAY, 0, fDistance, Vector(0.0f, 0.0f, 0.0f));
     }
 }
 
@@ -1418,12 +1384,7 @@ void CCombatAI::FleeFromClosestCreature()
             m_pCreature->SetOrientation(vOrientation, FALSE, FALSE, 360.0f);
         }
         m_bScriptedMove = TRUE;
-        CCombatAIElement cElement;
-        cElement.m_nMove = -1;
-        cElement.m_nType = COMBATAI_ELEMENT_MOVE;
-        cElement.m_fDistance = 0.0f;
-        cElement.m_vPosition = vPosition;
-        m_pCombatQueue->m_lElements.Add(cElement);
+        m_pCombatQueue->AddElement(-1, COMBATAI_ELEMENT_MOVE, 0.0f, vPosition);
         m_nMoveDirection = 1;
     }
 }
@@ -2888,6 +2849,17 @@ void CCombatAI::VerifyFocusMode()
             }
         }
     }
+}
+
+// PC 0x00439030
+void CCombatAIQueue::AddElement(int nMove, int nType, float fDistance, Vector vPosition)
+{
+    CCombatAIElement cElement;
+    cElement.m_nMove = nMove;
+    cElement.m_nType = nType;
+    cElement.m_fDistance = fDistance;
+    cElement.m_vPosition = vPosition;
+    m_lElements.Add(cElement);
 }
 
 // PC 0x00437FC0
