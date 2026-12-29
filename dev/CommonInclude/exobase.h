@@ -1766,32 +1766,6 @@ public:
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 ///////////////////////////////////////////////////////////////////////////////
 //  CExoArrayList
 ///////////////////////////////////////////////////////////////////////////////
@@ -1802,240 +1776,150 @@ public:
 template <class T> class CExoArrayList
 {
 public:
-    CExoArrayList(int nSize = 0)
+    CExoArrayList(int nSize = 0);
+    ~CExoArrayList();
+    CExoArrayList(const CExoArrayList<T>& list);
+    T& operator[](int nIndex);
+    const T& operator[](int nIndex) const;
+    CExoArrayList<T>& operator=(const CExoArrayList<T>& list);
+    void Allocate(int nSize);
+    void SetSize(int nSize);
+    void Pack();
+    void Add(const T& value);
+    void Add();
+    void AddUnique(const T& value);
+    int Contains(const T& value) const;
+    int IndexOf(const T& value) const;
+    int Difference(CExoArrayList<T>& lOther, CExoArrayList<T>& lResult);
+    void RemoveAll(BOOL bReleaseStorage = TRUE);
+    void DelIndex(int nIndex);
+    void Remove(const T& value);
+    void Insert(const T& value, int nIndex);
+    int GetSize() const;
+
+    int num;
+    int array_size;
+    T* element;
+};
+
+template <class T> CExoArrayList<T>::CExoArrayList(int nSize)
+{
+    num = 0;
+    array_size = 0;
+    element = NULL;
+    if (nSize != 0)
     {
-        num = 0;
-        array_size = 0;
-        element = NULL;
-        if (nSize != 0)
-        {
-            Allocate(nSize);
-        }
+        Allocate(nSize);
+    }
+}
+
+template <class T> CExoArrayList<T>::~CExoArrayList()
+{
+    if (element != NULL)
+        delete[] element;
+}
+
+template <class T> CExoArrayList<T>::CExoArrayList(const CExoArrayList<T>& list)
+{
+    num = 0;
+    array_size = 0;
+    element = NULL;
+    for (int i = 0; i < list.num; i++)
+    {
+        Add(list[i]);
+    }
+}
+
+template <class T> T& CExoArrayList<T>::operator[](int nIndex)
+{
+    EXOASSERT(nIndex >= 0 && nIndex < num);
+    return element[nIndex];
+}
+
+template <class T> const T& CExoArrayList<T>::operator[](int nIndex) const
+{
+    EXOASSERT(nIndex >= 0 && nIndex < num);
+    return element[nIndex];
+}
+
+template <class T> CExoArrayList<T>& CExoArrayList<T>::operator=(const CExoArrayList<T>& list)
+{
+    num = 0;
+    for (int i = 0; i < list.num; i++)
+    {
+        Add(list[i]);
+    }
+    return *this;
+}
+
+//
+template <class T> void CExoArrayList<T>::Allocate(int nSize)
+{
+    EXOASSERT(nSize > 0);
+    T* pOld = element;
+
+    array_size = nSize;
+    element = new T[nSize];
+    EXOASSERT(element != NULL);
+
+    int nCount = (array_size < num) ? array_size : num;
+    for (int i = 0; i < nCount; i++)
+    {
+        element[i] = pOld[i];
     }
 
-    ~CExoArrayList()
+    if (pOld != NULL)
+    {
+        delete[] pOld;
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+template <class T> void CExoArrayList<T>::SetSize(int nSize)
+{
+    EXOASSERT(nSize >= 0);
+    if (nSize == 0)
     {
         if (element != NULL)
-            delete[] element;
-    }
-
-    CExoArrayList(const CExoArrayList<T>& list)
-    {
-        num = 0;
-        array_size = 0;
-        element = NULL;
-        for (int i = 0; i < list.num; i++)
-        {
-            Add(list[i]);
-        }
-    }
-
-    T& operator[](int nIndex)
-    {
-        EXOASSERT(nIndex >= 0 && nIndex < num);
-        return element[nIndex];
-    }
-
-    const T& operator[](int nIndex) const
-    {
-        EXOASSERT(nIndex >= 0 && nIndex < num);
-        return element[nIndex];
-    }
-
-    CExoArrayList<T>& operator=(const CExoArrayList<T>& list)
-    {
-        num = 0;
-        for (int i = 0; i < list.num; i++)
-        {
-            Add(list[i]);
-        }
-        return *this;
-    }
-
-//
-    void Allocate(int nSize)
-    {
-        EXOASSERT(nSize > 0);
-        T* pOld = element;
-
-        array_size = nSize;
-        element = new T[nSize];
-        EXOASSERT(element != NULL);
-
-        int nCount = (array_size < num) ? array_size : num;
-        for (int i = 0; i < nCount; i++)
-        {
-            element[i] = pOld[i];
-        }
-
-        if (pOld != NULL)
-        {
-            delete[] pOld;
-        }
-    }
-
-//
-//
-//
-//
-//
-//
-//
-//
-    void SetSize(int nSize)
-    {
-        EXOASSERT(nSize >= 0);
-        if (nSize == 0)
-        {
-            if (element != NULL)
-            {
-                delete[] element;
-                element = NULL;
-                array_size = 0;
-            }
-        }
-        else
-        {
-            Allocate(nSize);
-        }
-
-        num = nSize;
-    }
-
-    void Pack()
-    {
-        Allocate(num);
-    }
-
-//
-//
-//
-//
-    void Add(const T& value)
-    {
-        EXOASSERT(num <= array_size);
-        if (num == array_size)
-        {
-            Allocate(array_size != 0 ? array_size * 2 : EXOARRAYLIST_INITIAL_ALLOCATION);
-        }
-        element[num++] = value;
-    }
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-    void Add()
-    {
-        EXOASSERT(num <= array_size);
-        if (num == array_size)
-        {
-            Allocate(array_size > 0 ? array_size * 2 : EXOARRAYLIST_INITIAL_ALLOCATION);
-        }
-        num++;
-    }
-
-    void AddUnique(const T& value)
-    {
-        if (!Contains(value))
-        {
-            Add(value);
-        }
-    }
-
-    int Contains(const T& value) const
-    {
-        int nCount = 0;
-        for (int i = 0; i < num; i++)
-        {
-            if (element[i] == value)
-                nCount++;
-        }
-        return nCount;
-    }
-
-    int IndexOf(const T& value) const
-    {
-        for (int i = 0; i < num; i++)
-        {
-            if (element[i] == value)
-            {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    int Difference(CExoArrayList<T>& lOther, CExoArrayList<T>& lResult)
-    {
-        for (int i = 0; i < num; i++)
-        {
-            if (!lOther.Contains(element[i]))
-            {
-                lResult.Add(element[i]);
-            }
-        }
-        return lResult.num > 0;
-    }
-//
-
-    void RemoveAll(BOOL bReleaseStorage = TRUE)
-    {
-        if (bReleaseStorage && element != NULL)
         {
             delete[] element;
             element = NULL;
             array_size = 0;
         }
-
-        num = 0;
+    }
+    else
+    {
+        Allocate(nSize);
     }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-    void DelIndex(int nIndex)
-    {
-        EXOASSERT(nIndex >= 0 && nIndex < num);
-        num--;
-        for (; nIndex < num; nIndex++)
-        {
-            element[nIndex] = element[nIndex + 1];
-        }
+    num = nSize;
+}
 
-        EXOASSERT(num >= 0);
+template <class T> void CExoArrayList<T>::Pack()
+{
+    Allocate(num);
+}
+
+//
+//
+//
+//
+template <class T> void CExoArrayList<T>::Add(const T& value)
+{
+    EXOASSERT(num <= array_size);
+    if (num == array_size)
+    {
+        Allocate(array_size != 0 ? array_size * 2 : EXOARRAYLIST_INITIAL_ALLOCATION);
     }
+    element[num++] = value;
+}
 
 //
 //
@@ -2050,73 +1934,189 @@ public:
 //
 //
 //
-    void Remove(const T& value)
+//
+//
+//
+//
+//
+template <class T> void CExoArrayList<T>::Add()
+{
+    EXOASSERT(num <= array_size);
+    if (num == array_size)
     {
-        int nIndex;
-        for (nIndex = 0; nIndex < GetSize(); nIndex++)
-        {
-            if (element[nIndex] == value)
-                break;
-        }
-        EXOASSERT(nIndex < num);
-        DelIndex(nIndex);
-        for (int i = 0; i < num; i++)
-        {
-            EXOASSERT(!(element[i] == value));
-        }
+        Allocate(array_size > 0 ? array_size * 2 : EXOARRAYLIST_INITIAL_ALLOCATION);
     }
+    num++;
+}
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-    void Insert(const T& value, int nIndex)
+template <class T> void CExoArrayList<T>::AddUnique(const T& value)
+{
+    if (!Contains(value))
     {
-        EXOASSERT(nIndex >= 0 && nIndex < num + 1);
-        int nCount = num;
         Add(value);
-        for (; nCount > nIndex; nCount--)
-        {
-            element[nCount] = element[nCount - 1];
-        }
-
-        EXOASSERT(nCount == nIndex);
-        element[nIndex] = value;
     }
-    int GetSize() const { return num; }
-    int num;
-    int array_size;
-    T* element;
-};
+}
+
+template <class T> int CExoArrayList<T>::Contains(const T& value) const
+{
+    int nCount = 0;
+    for (int i = 0; i < num; i++)
+    {
+        if (element[i] == value)
+            nCount++;
+    }
+    return nCount;
+}
+
+template <class T> int CExoArrayList<T>::IndexOf(const T& value) const
+{
+    for (int i = 0; i < num; i++)
+    {
+        if (element[i] == value)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+template <class T> int CExoArrayList<T>::Difference(CExoArrayList<T>& lOther, CExoArrayList<T>& lResult)
+{
+    for (int i = 0; i < num; i++)
+    {
+        if (!lOther.Contains(element[i]))
+        {
+            lResult.Add(element[i]);
+        }
+    }
+    return lResult.num > 0;
+}
+//
+
+template <class T> void CExoArrayList<T>::RemoveAll(BOOL bReleaseStorage)
+{
+    if (bReleaseStorage && element != NULL)
+    {
+        delete[] element;
+        element = NULL;
+        array_size = 0;
+    }
+
+    num = 0;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+template <class T> void CExoArrayList<T>::DelIndex(int nIndex)
+{
+    EXOASSERT(nIndex >= 0 && nIndex < num);
+    num--;
+    for (; nIndex < num; nIndex++)
+    {
+        element[nIndex] = element[nIndex + 1];
+    }
+
+    EXOASSERT(num >= 0);
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+template <class T> void CExoArrayList<T>::Remove(const T& value)
+{
+    int nIndex;
+    for (nIndex = 0; nIndex < GetSize(); nIndex++)
+    {
+        if (element[nIndex] == value)
+            break;
+    }
+    EXOASSERT(nIndex < num);
+    DelIndex(nIndex);
+    for (int i = 0; i < num; i++)
+    {
+        EXOASSERT(!(element[i] == value));
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+template <class T> void CExoArrayList<T>::Insert(const T& value, int nIndex)
+{
+    EXOASSERT(nIndex >= 0 && nIndex < num + 1);
+    int nCount = num;
+    Add(value);
+    for (; nCount > nIndex; nCount--)
+    {
+        element[nCount] = element[nCount - 1];
+    }
+
+    EXOASSERT(nCount == nIndex);
+    element[nIndex] = value;
+}
+template <class T> int CExoArrayList<T>::GetSize() const { return num; }
+//
+//
+//
+//
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CExoDebug

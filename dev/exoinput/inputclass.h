@@ -193,81 +193,7 @@ public:
 
     //
     //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    // PC 0x0040A920
-    int GetDefaultMode(int nControl)
-    {
-        int nMode;
-        switch (nControl)
-        {
-            case CONTROL_DPAD_UP:
-            case CONTROL_DPAD_DOWN:
-            case CONTROL_DPAD_LEFT:
-            case CONTROL_DPAD_RIGHT:
-                nMode = INPUT_MODE_PRESSED;
-                break;
-            case CONTROL_A:
-            case CONTROL_B:
-            case CONTROL_X:
-            case CONTROL_Y:
-            case CONTROL_BLACK:
-            case CONTROL_WHITE:
-            case CONTROL_START:
-            case CONTROL_BACK:
-            case CONTROL_RIGHT_THUMB:
-            case CONTROL_LEFT_THUMB:
-            case CONTROL_QUICK_1:
-            case CONTROL_QUICK_2:
-            case CONTROL_QUICK_3:
-            case CONTROL_QUICK_4:
-            case CONTROL_MOUSE_LEFT:
-            case CONTROL_MOUSE_MIDDLE:
-            case CONTROL_MOUSE_RIGHT:
-            case CONTROL_WHEEL_UP:
-            case CONTROL_WHEEL_DOWN:
-            case CONTROL_KEY_1:
-            case CONTROL_KEY_2:
-            case CONTROL_KEY_3:
-            case CONTROL_KEY_4:
-            case CONTROL_KEY_5:
-            case CONTROL_KEY_6:
-            case CONTROL_KEY_7:
-            case CONTROL_KEY_8:
-            case CONTROL_KEY_9:
-            case CONTROL_KEY_10:
-            case CONTROL_KEY_11:
-            case CONTROL_KEY_12:
-            case CONTROL_KEY_13:
-            case CONTROL_KEY_14:
-            case CONTROL_KEY_15:
-                nMode = INPUT_MODE_BUTTON;
-                break;
-            case CONTROL_LEFT_TRIGGER:
-            case CONTROL_RIGHT_TRIGGER:
-                nMode = INPUT_MODE_TRIGGER;
-                break;
-            case CONTROL_THUMB_LX:
-            case CONTROL_THUMB_LY:
-            case CONTROL_THUMB_RX:
-            case CONTROL_THUMB_RY:
-                nMode = INPUT_MODE_ANALOG;
-                break;
-            default:
-                nMode = -1;
-                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Unrecognized control_id");
-                break;
-        }
-        return nMode;
-    }
+    int GetDefaultMode(int nControl);
 
     CActionTrigger* GetActions() { return m_aActions; }
 
@@ -276,5 +202,79 @@ public:
     int m_anActions[NUM_CONTROLS];          // the action of each control, or -1
     int m_anModes[NUM_CONTROLS];            // INPUT_MODE_*
 };
+
+// PC 0x0040A920
+template <int NUM_ACTIONS> int CInputClass<NUM_ACTIONS>::GetDefaultMode(int nControl)
+{
+    int nMode;
+    switch (nControl)
+    {
+        case CONTROL_DPAD_UP:
+        case CONTROL_DPAD_DOWN:
+        case CONTROL_DPAD_LEFT:
+        case CONTROL_DPAD_RIGHT:
+            nMode = INPUT_MODE_PRESSED;
+            break;
+        case CONTROL_A:
+        case CONTROL_B:
+        case CONTROL_X:
+        case CONTROL_Y:
+        case CONTROL_BLACK:
+        case CONTROL_WHITE:
+        case CONTROL_START:
+        case CONTROL_BACK:
+        case CONTROL_RIGHT_THUMB:
+        case CONTROL_LEFT_THUMB:
+        case CONTROL_QUICK_1:
+        case CONTROL_QUICK_2:
+        case CONTROL_QUICK_3:
+        case CONTROL_QUICK_4:
+        case CONTROL_MOUSE_LEFT:
+        case CONTROL_MOUSE_MIDDLE:
+        case CONTROL_MOUSE_RIGHT:
+        case CONTROL_WHEEL_UP:
+        case CONTROL_WHEEL_DOWN:
+        case CONTROL_KEY_1:
+        case CONTROL_KEY_2:
+        case CONTROL_KEY_3:
+        case CONTROL_KEY_4:
+        case CONTROL_KEY_5:
+        case CONTROL_KEY_6:
+        case CONTROL_KEY_7:
+        case CONTROL_KEY_8:
+        case CONTROL_KEY_9:
+        case CONTROL_KEY_10:
+        case CONTROL_KEY_11:
+        case CONTROL_KEY_12:
+        case CONTROL_KEY_13:
+        case CONTROL_KEY_14:
+        case CONTROL_KEY_15:
+            nMode = INPUT_MODE_BUTTON;
+            break;
+        case CONTROL_LEFT_TRIGGER:
+        case CONTROL_RIGHT_TRIGGER:
+            nMode = INPUT_MODE_TRIGGER;
+            break;
+        case CONTROL_THUMB_LX:
+        case CONTROL_THUMB_LY:
+        case CONTROL_THUMB_RX:
+        case CONTROL_THUMB_RY:
+            nMode = INPUT_MODE_ANALOG;
+            break;
+        default:
+            nMode = -1;
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Unrecognized control_id");
+            break;
+    }
+    return nMode;
+}
+//
+//
+//
+//
+//
+//
+//
+//
 
 #endif

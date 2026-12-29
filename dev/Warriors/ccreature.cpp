@@ -5,6 +5,8 @@
 
 #include <math.h>
 #include "exoresman.h"
+#include "../Aurora/aurora.h"
+#include "../Aurora/aurmodel.h"
 #include "creplayanimstate.h"
 #include "cgameobject.h"
 #include "ccombat.h"
@@ -71,8 +73,6 @@
 #include "canimbase.h"
 #include "ccreatureappearance.h"
 #include "ccombatai_npc.h"
-#include "../Aurora/aurora.h"
-#include "../Aurora/aurmodel.h"
 #include "Lti/RenderSystem.h"
 #include "../Aurora/auremitter.h"
 #include "ccombatanimation.h"
