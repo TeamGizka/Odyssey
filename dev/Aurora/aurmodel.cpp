@@ -142,6 +142,15 @@ MaxFace_PostProcess& MaxFace_PostProcess::operator=(const MaxFace_PostProcess& o
     return *this;
 }
 
+void MaxFace_PostProcess::SetTexIndices(int nChannel, const Vector& vIndices)
+{
+    int anIndices[3];
+    anIndices[0] = (int)vIndices.m_fX;
+    anIndices[1] = (int)vIndices.m_fY;
+    anIndices[2] = (int)vIndices.m_fZ;
+    SetTexIndices(nChannel, anIndices);
+}
+
 // PC 0x0059CEE0
 void MaxFace_PostProcess::SetTexIndices(int nChannel, const int* pIndices)
 {
@@ -292,6 +301,11 @@ MaxTree::MaxTree(char* sName)
 // PC 0x005A2660
 MaxTree::~MaxTree()
 {
+}
+
+void MaxTree::AddToFreeList(MdlNode* pNode)
+{
+    m_lFreeNodes.Add(pNode);
 }
 
 // PC 0x005AB410
@@ -1514,11 +1528,10 @@ PartCloth::~PartCloth()
     delete[] m_pPositions;
     delete[] m_pNormals;
     delete[] m_pOldPositions;
-    MdlNodeCloth* pCloth = (MdlNodeCloth*)m_pNode;
-    if (m_nVertexPool == pCloth->m_pModel->AsModel()->m_pnVertexPools[1])
-        pCloth->m_bReserved1A0 = 0;
-    else
-        D3DRender::DeletePool(m_nVertexPool);
+//
+//
+//
+    ((MdlNodeCloth*)m_pNode)->ReleaseVertexBuffer(m_nVertexPool);
 }
 
 // PC 0x0059D3C0
@@ -1857,6 +1870,18 @@ void MdlNodeCloth::GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset)
         m_bReserved1A0 = 1;
         *pnBuffer = m_pModel->AsModel()->m_pnVertexPools[1];
         *pnOffset = m_pVertexData->m_anOffset[0];
+    }
+}
+
+void MdlNodeCloth::ReleaseVertexBuffer(unsigned long nBuffer)
+{
+    if (nBuffer == m_pModel->AsModel()->m_pnVertexPools[1])
+    {
+        m_bReserved1A0 = 0;
+    }
+    else
+    {
+        D3DRender::DeletePool(nBuffer);
     }
 }
 
@@ -4547,6 +4572,11 @@ void Gob::ProcessGob()
     ClearObjectFlags(GOB_FLAG_PROCESS);
 }
 
+void Gob::SetProcessFlag()
+{
+    SetObjectFlags(GOB_FLAG_PROCESS);
+}
+
 // PC 0x005A0C70
 void ChangePartTexturePrefix(Part* pPart, void* pData)
 {
@@ -5513,6 +5543,27 @@ bool Gob::SetPartLocalMaterial(char* sPart, char* sMaterial)
     return true;
 }
 
+int Gob::MaterialInUse(Part* pExclude, CBaseMaterial* pMaterial)
+{
+    List<Part*> lstParts;
+    lstParts.Add(m_pRootPart);
+    while (lstParts.m_nCount)
+    {
+        Part* pPart = lstParts[0];
+        lstParts.DelIndex(0);
+        for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        {
+            lstParts.Add(pPart->m_lstChildren[i]);
+        }
+        PartTriMesh* pMesh = pPart->AsPartTriMesh();
+        if (pMesh && pPart != pExclude && pMesh->m_pLocalMaterial == pMaterial)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 // PC 0x005A13E0
 void PartCloth::GetWorld(Vector& vPosition, Quaternion& qOrientation)
 {
@@ -5862,6 +5913,14 @@ void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled)
         if (pTrail)
             pTrail->m_fScale = fScale;
     }
+}
+
+void PartAABB::BeginVertexAccess()
+{
+}
+
+void PartAABB::EndVertexAccess()
+{
 }
 // PC 0x005AB0D0
 Vector* PartAABB::GetVertex(int nIndex)
