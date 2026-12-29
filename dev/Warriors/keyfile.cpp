@@ -134,6 +134,8 @@ void KeyFileGetCurrentTime(int* pMonth, int* pDay, int* pYear)
     *pYear = cTime.wYear;
 }
 
+// INFERRED: strcmpi. The image was linked with this old C name, no unit of ours spelled it
+// DEBT: no build shows which function spells it so
 int KeyFileValidate(char* szFileName, char* szName, int nVersion, KeyFileData* pData)
 {
     int nMonth;
@@ -160,7 +162,7 @@ int KeyFileValidate(char* szFileName, char* szName, int nVersion, KeyFileData* p
     {
         return KEYFILE_WRONG_VERSION;
     }
-    if (stricmp(szName, pData->szName) != 0)
+    if (strcmpi(szName, pData->szName) != 0)
     {
         return KEYFILE_WRONG_NAME;
     }
