@@ -29,12 +29,12 @@
 
 // The in game loop page that ends the demo
 #define INGAMELOOP_PAGE_DEMO_END 49
+#define EFFECT_2DA_TIME_STOP 108
 
 // The area that ends the demo, and the waypoint an area transition uses when it names none
 const CExoString CTrigger::WORLDMAP_TRANSITION("worldmap");
 const CExoString CTrigger::DEFAULT_DESTINATION_WAYPOINT("start");
 
-//
 //
 //
 //
@@ -647,6 +647,11 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
     cData.Free();
 }
 
+void CCombatAreaInfo::OnEnter(const CObjectId& oidObject)
+{
+    AddParticipant(oidObject);
+}
+
 // PC 0x004FAE20
 void CTrigger::OnEnterTrap(int bForce)
 {
@@ -660,21 +665,16 @@ void CTrigger::OnEnterTrap(int bForce)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+BOOL CTrigger::GetCanFireTrapOnObject(CObjectId oidCreatureEntered, BOOL bForceSet)
+{
+    return TRUE;
+}
+
+void CCombatAreaInfo::OnExit(const CObjectId& oidObject)
+{
+    RemoveParticipant(oidObject);
+}
+
 //
 //
 //
@@ -873,6 +873,16 @@ void CTrigger::Unhilite()
     }
 }
 
+void CTrigger::SetPosition(const Vector& vPosition)
+{
+    m_cPositional.SetPositionWithHeightCheck(vPosition, GetArea());
+}
+
+void CTrigger::SetOrientation(const Vector& vOrientation)
+{
+    m_cPositional.SetOrientation(vOrientation);
+}
+
 // PC 0x004FC280
 BOOL CTrigger::IsExitable(const CObjectId& oidObject)
 {
@@ -933,16 +943,6 @@ Vector CTrigger::GetHenchmanTriggerLocation(CObjectId oidHenchman)
     return vLocation;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1642,6 +1642,11 @@ void CCombatAreaInfo::ActivateSubCombatEnd()
     }
 }
 
+void CCombatAreaInfo::ActivateSubCombatEndForTransformation()
+{
+    RunCombatAreaScript(COMBATAREA_SCRIPT_SUBCOMBATEND);
+}
+
 // No PC copy: inlined into its callers
 BOOL CCombatAreaInfo::HasScript(int nScript)
 {
@@ -1671,6 +1676,12 @@ BOOL CCombatAreaInfo::HasScript(int nScript)
         break;
     }
     return FALSE;
+}
+
+BOOL CCombatAreaInfo::IsPlayerInCombatArea(const CObjectId& oidObject)
+{
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
+    return pObject && pObject->AsCPlayerCreature();
 }
 
 // PC 0x004FCDB0
@@ -1713,6 +1724,26 @@ void CCombatAreaInfo::DeactivateParticipantsCombat()
             pCreature->UpdateIsAllowedToFade(true);
         }
     }
+}
+
+void CCombatAreaInfo::TimeStop(CObjectId& oidCreator, float fDuration)
+{
+    for (int i = 0; i < m_lParticipants.num; i++)
+    {
+        CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(GetParticipant(i));
+        if (pCreature && !pCreature->GetStatus(STATUS_TIME_STOPPED))
+        {
+            CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_TIME_STOP, 0);
+            pEffect->SetCreator(oidCreator);
+            pEffect->SetDuration(fDuration);
+            pEffect->m_bShowFloaties = FALSE;
+            pCreature->ApplyEffect(pEffect, FALSE, FALSE);
+        }
+    }
+}
+
+void CCombatAreaInfo::IterateOverParticipants()
+{
 }
 
 // PC 0x004FCAF0
@@ -1952,6 +1983,19 @@ BOOL CTriggerList::IsInCombatArea(int bActiveOnly)
     return bResult;
 }
 
+BOOL CTriggerList::IsInCombatArea(const CObjectId& oidObject)
+{
+    for (int i = 0; i < m_lTriggers.num; i++)
+    {
+        CTrigger* pTrigger = GetCombatArea(i, FALSE);
+        if (pTrigger && pTrigger->GetId() == oidObject)
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 // PC 0x004FC790
 BOOL CTriggerList::IsParticipant(int bActiveOnly)
 {
@@ -1987,6 +2031,19 @@ BOOL CTriggerList::IsInCombatAreaCutsceneMode(int bCheckAll)
         }
     }
     return bCutsceneMode;
+}
+
+BOOL CTriggerList::IsInCombatAreaSuspended()
+{
+    for (int i = 0; i < m_lTriggers.num; i++)
+    {
+        CTrigger* pTrigger = GetCombatArea(i, FALSE);
+        if (pTrigger && pTrigger->GetCombatAreaInfo()->GetSubCombat())
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
 }
 
 // PC 0x004FC8B0
@@ -2036,9 +2093,6 @@ void CTriggerList::TimeStopAllCombatAreas(int bStop)
         pCreature->m_cAI.m_fTimeFactor = pCreature->m_fTimeFactor;
     }
     g_pAppBase->GetCampaign()->GetPlayerCreature()->SetTimeFactor(fFactor * g_pAppBase->GetCampaign()->GetPlayerCreature()->GetTimeFactor());
-    //
-    //
-    //
     if (bStop)
     {
         g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_TIME_STOPPED, TRUE, (unsigned int)-1, 2.0f);
