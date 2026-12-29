@@ -130,9 +130,9 @@ void CInterpManager::Update(float fDeltaTime)
 // PC 0x004745F0
 void CInterpManager::AddOrReplace(CInterpNodeBase* pNode)
 {
-    void* pData = pNode->GetDataPointer();
     void* pSetFunction = pNode->GetSetFunction();
-    if (!pData)
+    void* pData = pNode->GetDataPointer();
+    if (!pSetFunction)
     {
         EXOASSERT(FALSE);
     }
@@ -142,7 +142,7 @@ void CInterpManager::AddOrReplace(CInterpNodeBase* pNode)
         while (i >= 0)
         {
             CInterpNodeBase* pOldNode = m_lNodes[i];
-            if (pOldNode->GetDataPointer() == pData && pOldNode->GetSetFunction() == pSetFunction)
+            if (pOldNode->GetSetFunction() == pSetFunction && pOldNode->GetDataPointer() == pData)
             {
                 m_lNodes.DelIndex(i);
                 delete pOldNode;

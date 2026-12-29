@@ -1261,7 +1261,7 @@ public:
     void StopCharging();
     void AcquireGem(int, int, int);
     float GetMaxMovementSpeed(BOOL bRunning);
-    BOOL IsBadlyInjured() { return (float)(int)m_fHealth / GetHealthBase() < 0.3f; }  // PC 0x00404FB0
+    BOOL IsBadlyInjured() { return (float)GetHealth() / GetHealthBase() < 0.3f; }  // PC 0x00404FB0
     int DoEvasion(float, float, int);
     void AddStyleFrom2DA(int, C2DA*);
     BOOL IsPointInActiveCombatAreas(Vector vPoint);

@@ -41,7 +41,7 @@ class CMoveData
 public:
     CMoveData(CArea* pArea);
 
-    virtual BOOL CheckPositionOnly() { return FALSE; }
+    virtual BOOL CheckPositionOnly() { return TRUE; }
     virtual CMoveDataCreature* IsCMoveDataCreature() { return NULL; }
     virtual void SetDesiredVelocity(const Vector& vVelocity) { m_vDesiredVelocity = vVelocity; }
     virtual int GetBlockingMaterialMask() { return m_nBlockingMaterialMask; }

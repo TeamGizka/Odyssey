@@ -18,8 +18,8 @@ public:
     virtual ~CInterpNodeBase() {}
     // PC 0x00467700
     virtual float Update(float fDeltaTime) { return 1.0f; }
-    virtual void* GetDataPointer() { return NULL; }
     virtual void* GetSetFunction() { return NULL; }
+    virtual void* GetDataPointer() { return NULL; }
     // PC 0x00467710
     virtual int Interp(int& nStart, int& nEnd, float fT) { return nStart + (int)((nEnd - nStart) * fT); }
     // PC 0x00467750
@@ -82,8 +82,8 @@ public:
         }
         return fT;
     }
-    virtual void* GetDataPointer() { return m_pObject; }
     virtual void* GetSetFunction() { return m_pSetFunction; }
+    virtual void* GetDataPointer() { return m_pObject; }
 
     T m_tStart;                             // +4
     T m_tEnd;                               // +8
@@ -147,8 +147,8 @@ public:
         }
         return fT;
     }
-    virtual void* GetDataPointer() { return m_pObject; }
     virtual void* GetSetFunction() { return m_pSetFunction; }
+    virtual void* GetDataPointer() { return m_pObject; }
 
     T m_tStart;                             // +4
     T m_tEnd;                               // +8
