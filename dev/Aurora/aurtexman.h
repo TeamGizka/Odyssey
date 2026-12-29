@@ -293,7 +293,7 @@ public:
     static List<CAurTextureBasic*> m_OrderedTextureList;
     static List<CAurTextureBasic*> m_StaticTextureList;
     static List<CAurTextureBasic*> m_DynamicTextureList;
-    static CAurTextureBasic* m_pNullTexture;
+    static CAurTextureBasic* cm_pNullTexture;
     static bool m_bLowEndEnvMapEnabled;
     static Vector m_vLowEndEnvMapColor;
 

@@ -15,6 +15,8 @@
 
 char SettingsSerializer::IniPath[MAX_PATH];
 char SettingsSerializer::ValueStr[SETTING_MAX_LENGTH];
+DWORD nDepthBias;
+DWORD nScaledDepthBias;
 HKEY SettingsSerializer::GameRegKey = NULL;
 
 // PC 0x00597DA0

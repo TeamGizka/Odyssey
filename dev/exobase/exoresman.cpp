@@ -9,10 +9,10 @@
 #include <string.h>
 #include <sys/stat.h>
 
+
 char CResRef::RETURN_BUFFER[17];
 
-int g_nResRefUnused = 0;
-FILE* g_pResourceLoadLog = NULL;
+FILE* g_fpNRL = NULL;
 
 int CExoResMan::m_sbSupressMissingResources = 0;
 
@@ -2242,7 +2242,7 @@ void* CExoResMan::Demand(CRes* pRes)
         return NULL;
     }
 
-    if (g_pResourceLoadLog != NULL)
+    if (g_fpNRL != NULL)
     {
         CResRef cResRef;
         unsigned short nType;
@@ -2250,7 +2250,7 @@ void* CExoResMan::Demand(CRes* pRes)
 
         pRes->GetResRef(cResRef, nType);
         cResRef.CopyToString(szResRef);
-        fprintf(g_pResourceLoadLog, "%s.%s\n", szResRef,
+        fprintf(g_fpNRL, "%s.%s\n", szResRef,
                 g_pExoBase->GetResourceExtension(nType).CStr());
     }
     else

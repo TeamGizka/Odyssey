@@ -67,7 +67,7 @@
 #define STRREF_TOO_MANY_FILES       122691
 #define STRREF_MASTER_SAVE          130660
 
-extern BOOL g_bNoMipMaps;
+extern BOOL disablemipmapsonincomingtextures;
 void AurDumpDelayFreedTexture(char* sName);
 
 // The order the saves are sorted in, by their time.
@@ -500,10 +500,10 @@ void CPanelLoad::OnEnterButton(CGuiControl* pControl, long nParam)
     if (CPanelSave::ValidateFile(sImage, TRUE) == SAVE_ERROR_NONE)
     {
         m_lblPicture.m_cBorder.m_cParams.SetFillImage("", FALSE);
-        g_bNoMipMaps = TRUE;
+        disablemipmapsonincomingtextures = TRUE;
         AurDumpDelayFreedTexture("SaveImage");
         m_lblPicture.m_cBorder.m_cParams.SetFillImage("SaveImage", FALSE);
-        g_bNoMipMaps = FALSE;
+        disablemipmapsonincomingtextures = FALSE;
     }
     else
     {
@@ -985,10 +985,10 @@ void CPanelSave::OnEnterButton(CGuiControl* pControl, long nParam)
             if (ValidateFile(sImage, TRUE) == SAVE_ERROR_NONE)
             {
                 m_lblPicture.m_cBorder.m_cParams.SetFillImage("", FALSE);
-                g_bNoMipMaps = TRUE;
+                disablemipmapsonincomingtextures = TRUE;
                 AurDumpDelayFreedTexture("SaveImage");
                 m_lblPicture.m_cBorder.m_cParams.SetFillImage("SaveImage", FALSE);
-                g_bNoMipMaps = FALSE;
+                disablemipmapsonincomingtextures = FALSE;
                 return;
             }
         }

@@ -65,10 +65,10 @@ extern int enableshadowblur;
 Gob* FindGob(char* sName);
 void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 int maxtexmem = 16 * 1024 * 1024;
-DWORD nDepthBias = 0;
 bool g_bModeIsDynamic = true;
-DWORD nScaledDepthBias = 0;
-bool g_bIsSuspended = 0;
+CAurTextureBasic* CAurTextureBasic::cm_pNullTexture = NULL;
+bool CAurTextureBasic::m_bLowEndEnvMapEnabled = false;
+bool g_bIsSuspended = false;
 
 static unsigned char* NoProcessedRaster(char* sName, int* pnWidth, int* pnHeight, char* pnEncoding, int* pnCompressedSize,
                                         int* pnDataSize, int* pnTXISize, int* pnTextureType, float* pfAlphaBlending,
@@ -83,25 +83,25 @@ static int NoProcessedRasterHeader(char* sName, int* pnWidth, int* pnHeight, cha
     return 0;
 }
 
+// The readers of a texture, set by the game
 extern "C"
 {
 unsigned char* (*AurGetRaster)(char*, int*, int*, int*) = ImageRead;
 int (*AurGetRasterHeader)(char*, int*, int*, int*) = ImageReadHeader;
-void (*AurReleaseRaster)(void*, int, int, bool, bool, bool) = 0;
 unsigned char* (*AurGetProcessedRaster)(char*, int*, int*, char*, int*, int*, int*, int*, float*, float*, char*) = NoProcessedRaster;
 int (*AurGetProcessedRasterHeader)(char*, int*, int*, char*, int*, int*, float*, float*, char*) = NoProcessedRasterHeader;
 }
+
 int texcurrentframe = 0;
+extern "C" void (*AurReleaseRaster)(void*, int, int, bool, bool, bool) = 0;
 int countbinds = 0;
 int countbasictextures = 0;
-BOOL g_bNoMipMaps = FALSE;
-int basictexturecount = 0;
+BOOL disablemipmapsonincomingtextures = FALSE;
+int texturecount = 0;
 int g_DeleteBasicTextures = 0;
 bool bCareAboutLum = true;
 
 int maxtexid;
-
-CAurTextureBasic* CAurTextureBasic::m_pNullTexture;
 
 static void SwapTextures(CAurTextureBasic*& pFirst, CAurTextureBasic*& pSecond)
 {
@@ -238,8 +238,8 @@ inline void D3DRender::GenTextures(unsigned int nCount, unsigned int* pTextures)
 List<CAurTextureBasic*> CAurTextureBasic::m_OrderedTextureList;
 List<CAurTextureBasic*> CAurTextureBasic::m_StaticTextureList;
 List<CAurTextureBasic*> CAurTextureBasic::m_DynamicTextureList;
-bool CAurTextureBasic::m_bLowEndEnvMapEnabled;
 Vector CAurTextureBasic::m_vLowEndEnvMapColor;
+
 List<CAurTextureBasic*> RefreshTextures;
 
 // PC 0x0059AF00
@@ -326,7 +326,7 @@ bool CAurTextureBasic::IsNormalMap() const
 // PC 0x00599140
 bool CAurTextureBasic::IsNull() const
 {
-    return this == m_pNullTexture;
+    return this == cm_pNullTexture;
 }
 // PC 0x00599150
 bool CAurTextureBasic::IsProcessed() const
@@ -760,7 +760,7 @@ CAurTextureBasic::~CAurTextureBasic()
         m_pTxiData = NULL;
     }
     FreeImage();
-    if (this != m_pNullTexture)
+    if (this != cm_pNullTexture)
     {
         countbasictextures--;
         RemoveFromOrderedLists();
@@ -1130,7 +1130,7 @@ void CAurTextureBasic::Init(char* sName)
             }
         }
     }
-    if (g_bNoMipMaps)
+    if (disablemipmapsonincomingtextures)
     {
         m_bMipMap = false;
     }
@@ -1576,12 +1576,12 @@ CAurTexture* AurTextureGetNormalizationCubeMap()
 // PC 0x0059CB30
 CAurTexture* AurTextureGetNULL()
 {
-    if (CAurTextureBasic::m_pNullTexture == NULL)
+    if (CAurTextureBasic::cm_pNullTexture == NULL)
     {
-        CAurTextureBasic::m_pNullTexture = new CAurTextureBasic("", true);
-        CAurTextureBasic::m_pNullTexture->m_nRefCount++;
+        CAurTextureBasic::cm_pNullTexture = new CAurTextureBasic("", true);
+        CAurTextureBasic::cm_pNullTexture->m_nRefCount++;
     }
-    return CAurTextureBasic::m_pNullTexture;
+    return CAurTextureBasic::cm_pNullTexture;
 }
 
 // PC 0x00599680
@@ -1619,7 +1619,7 @@ void AurTextureBuildAndStoreAll()
         }
         InsertionSortTexture(CAurTextureBasic::m_StaticTextureList.m_pList,
                              CAurTextureBasic::m_StaticTextureList.m_nCount);
-        basictexturecount = CAurTextureBasic::m_OrderedTextureList.m_nCount;
+        texturecount = CAurTextureBasic::m_OrderedTextureList.m_nCount;
         TextureIndices.m_nCount = 0;
         maxtexid = 0;
         for (int i = 0; i < CAurTextureBasic::m_StaticTextureList.m_nCount; i++)
@@ -1733,10 +1733,10 @@ void AurTextureFreeAll()
         {
             delete CAurTextureBasic::m_OrderedTextureList[0];
         }
-        if (CAurTextureBasic::m_pNullTexture != NULL)
+        if (CAurTextureBasic::cm_pNullTexture != NULL)
         {
-            delete CAurTextureBasic::m_pNullTexture;
-            CAurTextureBasic::m_pNullTexture = NULL;
+            delete CAurTextureBasic::cm_pNullTexture;
+            CAurTextureBasic::cm_pNullTexture = NULL;
         }
         CAurTextureBasic::m_OrderedTextureList.SetSize(0);
         CAurTextureBasic::m_StaticTextureList.SetSize(0);

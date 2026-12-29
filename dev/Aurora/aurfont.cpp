@@ -21,9 +21,9 @@ CStringColor g_cDefCol(1.0f, 1.0f, 1.0f, 1.0f);
 CStringColor g_cDefCol2(1.0f, 1.0f, 1.0f, 1.0f);
 static StringGob* g_pStringObj;
 int initialized = 0;
-BOOL g_bEnableAurPostString;
-List<char*> TraceStrings;
+BOOL g_bEnableAurPostString = FALSE;
 List<PostedString*> posts;
+List<char*> TraceStrings;
 
 extern int g_ltiShowHud;
 int countreset();
