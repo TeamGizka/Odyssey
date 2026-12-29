@@ -82,8 +82,8 @@ public:
     };
 
     static CExoLocString BLANKNAME;
+    static Vector HILITE_RED, HILITE_GREEN, HILITE_BLUE, HILITE_CYAN;
 
-    //
     // PC 0x0040ECA0
     BOOL GetBit(unsigned long nBit) const
     {

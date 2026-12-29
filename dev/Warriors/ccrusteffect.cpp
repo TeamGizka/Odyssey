@@ -58,26 +58,26 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
 
 int enable_crusteffects = TRUE;
 
-static int s_nModelColumn;
-static int s_nRumblePatternColumn;
-static int s_nRumbleCutOffColumn;
-static int s_nRumbleRadiusColumn;
-static int s_nShakeTypeColumn;
-static int s_nShakeDelayColumn;
-static int s_nShakeDurationColumn;
-static int s_nSoundColumn;
-static int s_nAmpEffectColumn;
-static int s_nOrientWithGroundColumn;
-static int s_nLowGoreModelColumn;
-static int s_nAmpEffectFileColumn;
-static int s_nAmpEffectBlendTimeColumn;
+#define VISUALEFFECTS_COLUMN_MODEL                0
+#define VISUALEFFECTS_COLUMN_RUMBLE_PATTERN       1
+#define VISUALEFFECTS_COLUMN_RUMBLE_CUT_OFF       2
+#define VISUALEFFECTS_COLUMN_RUMBLE_RADIUS        3
+#define VISUALEFFECTS_COLUMN_SHAKE_TYPE           4
+#define VISUALEFFECTS_COLUMN_SHAKE_DELAY          5
+#define VISUALEFFECTS_COLUMN_SHAKE_DURATION       6
+#define VISUALEFFECTS_COLUMN_SOUND                7
+#define VISUALEFFECTS_COLUMN_AMP_EFFECT           8
+#define VISUALEFFECTS_COLUMN_ORIENT_WITH_GROUND   9
+#define VISUALEFFECTS_COLUMN_LOW_GORE_MODEL       10
+#define AMPEFFECTS_COLUMN_FILE                    0
+#define AMPEFFECTS_COLUMN_BLEND_TIME              1
 
-int CCrustEffect::m_nNumActive;
+int CCrustEffect::m_pVisualEffectColumnIndexLUT[11] = { 0 };
+int CCrustEffect::m_pAmpEffectColumnIndexLUT[2] = { 0 };
+int CCrustEffect::m_nNumActive = 0;
 CExoArrayList<CCrustEffect*> CCrustEffect::m_lstPostponedEffects;
 CExoArrayList<CCrustEffect*> CCrustEffect::m_lstPendingEffects;
-CExoArrayList<CCrustEffect*> CCrustEffect::m_lstActiveEffects;
-
-// PC 0x00501970
+CExoArrayList<CCrustEffect*> CCrustEffect::m_lstActiveEffects;// PC 0x00501970
 CCrustVisualEffect::CCrustVisualEffect()
 {
     m_pModel = NULL;
@@ -147,21 +147,21 @@ CCrustEffect::~CCrustEffect()
 void CCrustEffect::InitializeColumnIndexLUTs()
 {
     C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_VISUALEFFECTS);
-    s_nModelColumn = p2DA->GetColumnIndex("Model");
-    s_nRumblePatternColumn = p2DA->GetColumnIndex("RumblePattern");
-    s_nRumbleCutOffColumn = p2DA->GetColumnIndex("RumbleCutOff");
-    s_nRumbleRadiusColumn = p2DA->GetColumnIndex("RumbleRadius");
-    s_nShakeTypeColumn = p2DA->GetColumnIndex("ShakeType");
-    s_nShakeDelayColumn = p2DA->GetColumnIndex("ShakeDelay");
-    s_nShakeDurationColumn = p2DA->GetColumnIndex("ShakeDuration");
-    s_nSoundColumn = p2DA->GetColumnIndex("Sound");
-    s_nAmpEffectColumn = p2DA->GetColumnIndex("AmpEffect");
-    s_nOrientWithGroundColumn = p2DA->GetColumnIndex("OrientWithGround");
-    s_nLowGoreModelColumn = p2DA->GetColumnIndex("LowGoreModel");
+    m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_MODEL] = p2DA->GetColumnIndex("Model");
+    m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_RUMBLE_PATTERN] = p2DA->GetColumnIndex("RumblePattern");
+    m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_RUMBLE_CUT_OFF] = p2DA->GetColumnIndex("RumbleCutOff");
+    m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_RUMBLE_RADIUS] = p2DA->GetColumnIndex("RumbleRadius");
+    m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_SHAKE_TYPE] = p2DA->GetColumnIndex("ShakeType");
+    m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_SHAKE_DELAY] = p2DA->GetColumnIndex("ShakeDelay");
+    m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_SHAKE_DURATION] = p2DA->GetColumnIndex("ShakeDuration");
+    m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_SOUND] = p2DA->GetColumnIndex("Sound");
+    m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_AMP_EFFECT] = p2DA->GetColumnIndex("AmpEffect");
+    m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_ORIENT_WITH_GROUND] = p2DA->GetColumnIndex("OrientWithGround");
+    m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_LOW_GORE_MODEL] = p2DA->GetColumnIndex("LowGoreModel");
 
     p2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_AMPEFFECTS);
-    s_nAmpEffectFileColumn = p2DA->GetColumnIndex("File");
-    s_nAmpEffectBlendTimeColumn = p2DA->GetColumnIndex("BlendTime");
+    m_pAmpEffectColumnIndexLUT[AMPEFFECTS_COLUMN_FILE] = p2DA->GetColumnIndex("File");
+    m_pAmpEffectColumnIndexLUT[AMPEFFECTS_COLUMN_BLEND_TIME] = p2DA->GetColumnIndex("BlendTime");
 }
 
 // PC 0x00501F30
@@ -173,8 +173,8 @@ CCrustVisualEffect* CCrustEffect::LoadVisualEffect(int nVisualEffect, int nMater
     C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_VISUALEFFECTS);
     int nRow = g_pRules->GetVisualEffectRowIndex(nVisualEffect);
 
-    p2DA->GetCExoStringEntry(nRow, s_nLowGoreModelColumn, &sLowGoreModel);
-    p2DA->GetCExoStringEntry(nRow, s_nModelColumn, &sModel);
+    p2DA->GetCExoStringEntry(nRow, m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_LOW_GORE_MODEL], &sLowGoreModel);
+    p2DA->GetCExoStringEntry(nRow, m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_MODEL], &sModel);
     if (!g_pAppBase->GetGameOptions()->m_bGore && !sLowGoreModel.IsEmpty())
     {
         sModel = sLowGoreModel;
@@ -186,34 +186,34 @@ CCrustVisualEffect* CCrustEffect::LoadVisualEffect(int nVisualEffect, int nMater
     }
 
     pEffect = new CCrustVisualEffect();
-    if (!p2DA->GetINTEntry(nRow, s_nRumblePatternColumn, &pEffect->m_nRumblePattern))
+    if (!p2DA->GetINTEntry(nRow, m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_RUMBLE_PATTERN], &pEffect->m_nRumblePattern))
     {
         pEffect->m_nRumblePattern = RUMBLE_PATTERN_NONE;
     }
-    if (!p2DA->GetFLOATEntry(nRow, s_nRumbleCutOffColumn, &pEffect->m_fRumbleCutOff))
+    if (!p2DA->GetFLOATEntry(nRow, m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_RUMBLE_CUT_OFF], &pEffect->m_fRumbleCutOff))
     {
         pEffect->m_fRumbleCutOff = 0.0f;
     }
-    if (!p2DA->GetFLOATEntry(nRow, s_nRumbleRadiusColumn, &pEffect->m_fRumbleRadius))
+    if (!p2DA->GetFLOATEntry(nRow, m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_RUMBLE_RADIUS], &pEffect->m_fRumbleRadius))
     {
         pEffect->m_fRumbleRadius = 0.0f;
     }
-    if (!p2DA->GetINTEntry(nRow, s_nShakeTypeColumn, &pEffect->m_nShakeType))
+    if (!p2DA->GetINTEntry(nRow, m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_SHAKE_TYPE], &pEffect->m_nShakeType))
     {
         pEffect->m_nShakeType = 0;
     }
-    if (!p2DA->GetINTEntry(nRow, s_nShakeDelayColumn, &pEffect->m_nShakeDelay))
+    if (!p2DA->GetINTEntry(nRow, m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_SHAKE_DELAY], &pEffect->m_nShakeDelay))
     {
         pEffect->m_nShakeDelay = 0;
     }
-    if (!p2DA->GetINTEntry(nRow, s_nShakeDurationColumn, &pEffect->m_nShakeDuration))
+    if (!p2DA->GetINTEntry(nRow, m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_SHAKE_DURATION], &pEffect->m_nShakeDuration))
     {
         pEffect->m_nShakeDuration = 0;
     }
-    p2DA->GetINTEntry(nRow, s_nOrientWithGroundColumn, &pEffect->m_bOrientWithGround);
+    p2DA->GetINTEntry(nRow, m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_ORIENT_WITH_GROUND], &pEffect->m_bOrientWithGround);
     if (bSound)
     {
-        p2DA->GetCExoStringEntry(nRow, s_nSoundColumn, &pEffect->m_sSound);
+        p2DA->GetCExoStringEntry(nRow, m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_SOUND], &pEffect->m_sSound);
         pEffect->m_bHasSound = TRUE;
     }
 
@@ -225,16 +225,16 @@ CCrustVisualEffect* CCrustEffect::LoadVisualEffect(int nVisualEffect, int nMater
     }
 
     int nAmpEffect = 0;
-    p2DA->GetINTEntry(nRow, s_nAmpEffectColumn, &nAmpEffect);
+    p2DA->GetINTEntry(nRow, m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_AMP_EFFECT], &nAmpEffect);
     if (nAmpEffect > 0)
     {
         C2DA* pAmpEffects = g_pRules->Get2DArrays()->Get2DA(TWODA_AMPEFFECTS);
         CExoString sFile;
-        pAmpEffects->GetCExoStringEntry(nAmpEffect, s_nAmpEffectFileColumn, &sFile);
+        pAmpEffects->GetCExoStringEntry(nAmpEffect, m_pAmpEffectColumnIndexLUT[AMPEFFECTS_COLUMN_FILE], &sFile);
         if (!sFile.IsEmpty())
         {
             float fBlendTime = 0.0f;
-            pAmpEffects->GetFLOATEntry(nAmpEffect, s_nAmpEffectBlendTimeColumn, &fBlendTime);
+            pAmpEffects->GetFLOATEntry(nAmpEffect, m_pAmpEffectColumnIndexLUT[AMPEFFECTS_COLUMN_BLEND_TIME], &fBlendTime);
             pEffect->m_cAmpEffect = sFile;
             CAmpEffect::Create(pEffect->m_cAmpEffect, fBlendTime);
         }
@@ -2091,7 +2091,7 @@ CCrustEffect* CCrustEffect::Create(int nEffect, CObjectId oidTarget, EffectLodab
                     CExoString sLowGoreModel;
                     C2DA* pVisualEffects = g_pRules->Get2DArrays()->Get2DA(TWODA_VISUALEFFECTS);
                     int nRow = g_pRules->GetVisualEffectRowIndex(nVisualEffect);
-                    pVisualEffects->GetCExoStringEntry(nRow, s_nLowGoreModelColumn, &sLowGoreModel);
+                    pVisualEffects->GetCExoStringEntry(nRow, m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_LOW_GORE_MODEL], &sLowGoreModel);
                     if (!g_pAppBase->GetGameOptions()->m_bGore && !sLowGoreModel.IsEmpty())
                     {
                         pEffect->m_bPositional = TRUE;

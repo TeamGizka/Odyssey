@@ -39,8 +39,6 @@
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurmodel.h"
 
-//
-//
 
 // The slot that means the whole model
 #define ANIMBASE_SLOT_MODEL         255
@@ -86,9 +84,11 @@
 #define LOCK_EVENT_DELAY            500
 #define STATE_TAG_OFFSET            4
 
+CAurObject* CArtPlaceable::m_pReticleGob = NULL;
+CGameObject* CArtPlaceable::m_pReticleOwner = NULL;
 CArtPlaceable* CArtPlaceable::m_pInputPlaceable = NULL;
 CInputTypeManager* CArtPlaceable::m_pInputType = NULL;
-static CExoString s_sTag;
+CExoString CArtPlaceable::m_StringRv;
 
 // How a placeable in use range pulses
 float fColorInc = 0.015f;
@@ -1744,28 +1744,28 @@ const CExoString& CArtPlaceable::GetUse(int bFirst)
     int nInput = GetFSM().GetUse(m_nState, m_nNextUse);
     if (nInput != -1)
     {
-        s_sTag = GetFSM().GetInputTag(nInput);
+        m_StringRv = GetFSM().GetInputTag(nInput);
         m_nNextUse++;
     }
     else
     {
-        s_sTag = "DUMBASS";
+        m_StringRv = "DUMBASS";
     }
-    return s_sTag;
+    return m_StringRv;
 }
 
 // PC 0x004A9090
 const CExoString& CArtPlaceable::GetState()
 {
-    s_sTag = GetFSM().GetStateTag(m_nState);
-    return s_sTag;
+    m_StringRv = GetFSM().GetStateTag(m_nState);
+    return m_StringRv;
 }
 
 // PC 0x004A90C0
 const CExoString& CArtPlaceable::GetPreviousState()
 {
-    s_sTag = GetFSM().GetStateTag(m_nPreviousState);
-    return s_sTag;
+    m_StringRv = GetFSM().GetStateTag(m_nPreviousState);
+    return m_StringRv;
 }
 
 // PC 0x004A90F0

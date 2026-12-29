@@ -86,12 +86,12 @@
 #define DAMAGEARMOR_NUM_TYPES           4
 
 int bEvadeDebug;
-static CCombat* s_pCombat;
+CCombat* CCombatCD::m_pCombatParent;
 
 // PC 0x00445950
 CCombatCD::CCombatCD(CCombat* pCombat)
 {
-    s_pCombat = pCombat;
+    m_pCombatParent = pCombat;
 }
 
 // PC 0x00445A10
@@ -780,7 +780,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
             CCrustEffect::Create(nImpactCrust, pTarget->GetId(), (EffectLodability)1, -1, TRUE, FALSE, FALSE);
         }
 
-        const char* szScript = s_pCombat->GetMoveImpactScript(nAnimation, nStyle);
+        const char* szScript = m_pCombatParent->GetMoveImpactScript(nAnimation, nStyle);
         if (szScript && _stricmp(szScript, "") != 0)
         {
             pTarget->SetLastHitPosition(vPosition);
@@ -788,7 +788,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
             g_pAppBase->GetVirtualMachine()->RunScript(&sScript, pTarget->GetId().GetId(), TRUE);
         }
 
-        int nEffect = s_pCombat->GetMove2DAEffect(nAnimation, nStyle);
+        int nEffect = m_pCombatParent->GetMove2DAEffect(nAnimation, nStyle);
         int nEffectParam = 0;
         BOOL bCutscene = FALSE;
         if (pAttacker->m_nCutsceneMove != -1)
@@ -1063,7 +1063,7 @@ BOOL CCombatCD::CheckFactionValidity(CCreature* pAttacker, CCreature* pTarget, i
 // PC 0x00445390
 void CCombatCD::ResolveKnockbackEffect(CCreature* pAttacker, CCreature* pTarget, int nAnimation, int nStyle)
 {
-    int nKnockback = s_pCombat->GetMoveKnockback(nAnimation, nStyle);
+    int nKnockback = m_pCombatParent->GetMoveKnockback(nAnimation, nStyle);
     if (nKnockback > 0)
     {
         BOOL bUnblockable = g_pAppBase->GetCombat()->GetMoveBreaksSlam(nAnimation, nStyle) || pAttacker->GetStatus(STATUS_UNBLOCKABLE);

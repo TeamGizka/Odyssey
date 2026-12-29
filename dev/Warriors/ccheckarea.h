@@ -23,6 +23,8 @@ public:
     static float m_nTimerDuration;                  // seconds at one position
     static unsigned long m_nTimerDurationCalendar;
     static unsigned long m_nTimerDurationTimeOfDay;
+    static float m_fFacingGranularity;              // degrees between two views
+    static float m_fWalkMeshGranularity;            // metres between two positions
 };
 
 #endif

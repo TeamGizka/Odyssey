@@ -116,6 +116,7 @@ public:
     static float MASS;
     static float MAX_FORCE;
     static float MAX_SPEED;
+    static float HEIGHT;
     static float RADIUS;
     static float MIN_SPEED_STAND;
 

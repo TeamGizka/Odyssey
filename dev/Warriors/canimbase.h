@@ -40,6 +40,8 @@ struct CAnimBaseEnvMap
 class CAnimBase
 {
 public:
+    static char* ANIMATION_NAME_DEFAULT;
+
     CAnimBase();
 
     virtual BOOL SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, BOOL bLoop);

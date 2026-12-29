@@ -133,6 +133,8 @@ public:
     void UpdateAnimationSpeeds();
 
     static int m_nNumActive;
+    static int m_pVisualEffectColumnIndexLUT[11];
+    static int m_pAmpEffectColumnIndexLUT[2];
     static CExoArrayList<CCrustEffect*> m_lstPostponedEffects;
     static CExoArrayList<CCrustEffect*> m_lstPendingEffects;
     static CExoArrayList<CCrustEffect*> m_lstActiveEffects;

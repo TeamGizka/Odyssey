@@ -13,13 +13,14 @@
 #include "../Aurora/aurtrigger.h"
 
 // How a trigger shows
-#define TRIGGER_COLOR_ALPHA_DETECTABLE  0.25f
-#define TRIGGER_COLOR_ALPHA_HIDDEN      0.01f
-#define TRIGGER_COLOR_BLEND             0.4f
 
-static Vector s_vTrapColor(1.0f, 0.0f, 0.0f);
-static Vector s_vTransitionColor(0.0f, 0.0f, 1.0f);
-static Vector s_vTriggerColor(1.0f, 0.0f, 1.0f);
+const Vector CTriggerGeometry::COLOR_TRAP(1.0f, 0.0f, 0.0f);
+const Vector CTriggerGeometry::COLOR_AREATRANSITION(0.0f, 0.0f, 1.0f);
+const Vector CTriggerGeometry::COLOR_GENERIC(1.0f, 0.0f, 1.0f);
+const Vector CTriggerGeometry::COLOR_SELECT(0.0f, 1.0f, 0.0f);
+const float CTriggerGeometry::COLOR_ALPHA = 0.25f;
+const float CTriggerGeometry::PULSE_FREQUENCY = 0.4f;
+const float CTriggerGeometry::COLOR_UNDETECTABLE = 0.01f;
 
 // PC 0x004FE180
 CTriggerGeometry::CTriggerGeometry()
@@ -212,13 +213,13 @@ void CTriggerGeometry::UpdateTriggerColor(int bHilited, int bDetectable, int bTr
         if (!bHilited)
         {
             if (!bDetectable)
-                AurPartTriggerSetHighlightParams(m_pPartTrigger, s_vTrapColor, TRIGGER_COLOR_ALPHA_HIDDEN, false, TRIGGER_COLOR_BLEND, true);
+                AurPartTriggerSetHighlightParams(m_pPartTrigger, COLOR_TRAP, COLOR_UNDETECTABLE, false, PULSE_FREQUENCY, true);
             else if (bTrap)
-                AurPartTriggerSetHighlightParams(m_pPartTrigger, s_vTrapColor, TRIGGER_COLOR_ALPHA_DETECTABLE, true, TRIGGER_COLOR_BLEND, true);
+                AurPartTriggerSetHighlightParams(m_pPartTrigger, COLOR_TRAP, COLOR_ALPHA, true, PULSE_FREQUENCY, true);
             else if (bAreaTransition)
-                AurPartTriggerSetHighlightParams(m_pPartTrigger, s_vTransitionColor, TRIGGER_COLOR_ALPHA_DETECTABLE, true, TRIGGER_COLOR_BLEND, true);
+                AurPartTriggerSetHighlightParams(m_pPartTrigger, COLOR_AREATRANSITION, COLOR_ALPHA, true, PULSE_FREQUENCY, true);
             else
-                AurPartTriggerSetHighlightParams(m_pPartTrigger, s_vTriggerColor, TRIGGER_COLOR_ALPHA_DETECTABLE, true, TRIGGER_COLOR_BLEND, true);
+                AurPartTriggerSetHighlightParams(m_pPartTrigger, COLOR_GENERIC, COLOR_ALPHA, true, PULSE_FREQUENCY, true);
         }
         AurPartTriggerSetHighlight(m_pPartTrigger, false, 0.0f, false);
     }

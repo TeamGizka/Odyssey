@@ -32,6 +32,14 @@ public:
     void Clean();
     void ReverseOrder();
 
+    static const Vector COLOR_TRAP;
+    static const Vector COLOR_AREATRANSITION;
+    static const Vector COLOR_GENERIC;
+    static const Vector COLOR_SELECT;
+    static const float COLOR_ALPHA;
+    static const float PULSE_FREQUENCY;
+    static const float COLOR_UNDETECTABLE;
+
     PartTrigger* m_pPartTrigger;            // +0
     Vector* m_pVertices;                    // +4
     int m_nVertices;                        // +8

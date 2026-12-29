@@ -16,6 +16,8 @@ BOOL CCheckArea::m_bInitPosition = FALSE;
 Vector CCheckArea::m_vCurrentCheckPosition;
 float CCheckArea::m_fCurrentFacing = 0.0f;
 float CCheckArea::m_nTimerDuration = 0.0f;
+float CCheckArea::m_fFacingGranularity = 45.0f;
+float CCheckArea::m_fWalkMeshGranularity = 0.1f;
 unsigned long CCheckArea::m_nTimerDurationCalendar = 0;
 unsigned long CCheckArea::m_nTimerDurationTimeOfDay = 0;
 

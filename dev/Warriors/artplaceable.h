@@ -127,9 +127,6 @@ class CAurObject;
 //
 //
 //
-//
-//
-//
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CArtPlaceable
@@ -166,6 +163,9 @@ public:
     virtual void CreateStaticFSM();
 
     static void RelinquishInput();
+    static CAurObject* m_pReticleGob;
+    static CGameObject* m_pReticleOwner;
+    static CExoString m_StringRv;
     static CArtPlaceable* m_pInputPlaceable;
     static class CInputTypeManager* m_pInputType;
     void SetPosition(const Vector& vPosition);

@@ -49,6 +49,7 @@ int g_CrowdVisualize = FALSE;
 float CCrowdVehicle::MASS = 10.0f;
 float CCrowdVehicle::MAX_FORCE = 10.0f;
 float CCrowdVehicle::MAX_SPEED = 0.06f;
+float CCrowdVehicle::HEIGHT = 1.0f;
 float CCrowdVehicle::RADIUS = 2.0f;
 float CCrowdVehicle::MIN_SPEED_STAND = 0.005f;
 
@@ -93,7 +94,6 @@ static int RandomInt(int nRange)
 {
     return rand() % nRange;
 }
-
 // PC 0x004D77A0
 float CCrowdObject::GetPersonalSpace()
 {

@@ -23,6 +23,8 @@
 #define ANIMATION_FLAGS_VISEMES     6
 #define MATERIAL_PROPERTY_TINT      1
 
+char* CAnimBase::ANIMATION_NAME_DEFAULT = "pause1";
+
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
 // PC 0x004FEDE0
