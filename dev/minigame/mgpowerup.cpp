@@ -80,3 +80,7 @@ void CMGPowerUp::Update(float fDeltaTime)
         m_pModel->SetPosition(vPosition);
     }
 }
+
+void CMGPowerUp::Cycle()
+{
+}
