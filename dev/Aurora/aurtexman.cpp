@@ -162,8 +162,9 @@ void InsertionSort(void* pBase, unsigned int nCount, unsigned int nSize, int (*p
         char* pItem = pLast;
         for (int j = i; j > 0; j--)
         {
-            if (pfnCompare(pItem + nSize, pItem) < 0)
-                SwapTex(pItem + nSize, pItem);
+            if (pfnCompare(pItem + nSize, pItem) >= 0)
+                break;
+            SwapTex(pItem + nSize, pItem);
             pItem -= nSize;
         }
     }
@@ -2086,9 +2087,9 @@ void AurTextureForceControllerUpdate()
 int AuroraQueryTextureMemoryInUse()
 {
     int nMemory = 0;
-    for (int i = 0; i < CAurTextureBasic::m_StaticTextureList.GetSize(); i++)
+    for (int i = 0; i < CAurTextureBasic::m_DynamicTextureList.GetSize(); i++)
     {
-        CAurTextureBasic* pTexture = CAurTextureBasic::m_StaticTextureList[i];
+        CAurTextureBasic* pTexture = CAurTextureBasic::m_DynamicTextureList[i];
         int nWidth = pTexture->m_nWidth << pTexture->m_nUploadedLevels;
         int nHeight = pTexture->m_nHeight << pTexture->m_nUploadedLevels;
         int nBPP = pTexture->m_nBPP;
