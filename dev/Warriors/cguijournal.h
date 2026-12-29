@@ -55,10 +55,10 @@ public:
     void SetText(CExoString sText);
     void FlagCurrentQuestAsViewed();
     void LoadJournal();
-    void SelectFilterButton();
+    void SetLastBottomButton();
     void OnBackButton(CGuiControl* pControl, long nParam);
     void OnSort(CGuiControl* pControl, long nParam);
-    void SetLastBottomButton();
+
     void SortUpdatedControlsToTop(CExoArrayList<CGuiControl*>&);
 
     CGuiButton m_btnFilter;                 // +212

@@ -583,7 +583,7 @@ void CGuiJournal::OnListUp(CGuiControl* pControl, long nParam)
         }
         else
         {
-            SelectFilterButton();
+            SetLastBottomButton();
         }
     }
     else if (nFocus == 0)
@@ -596,7 +596,7 @@ void CGuiJournal::OnListUp(CGuiControl* pControl, long nParam)
         }
         else
         {
-            SelectFilterButton();
+            SetLastBottomButton();
         }
     }
     else if (nFocus == JOURNAL_BUTTON_FILTER || nFocus == JOURNAL_BUTTON_REVIEW)
@@ -674,7 +674,7 @@ void CGuiJournal::OnListDown(CGuiControl* pControl, long nParam)
         }
         else
         {
-            SelectFilterButton();
+            SetLastBottomButton();
         }
     }
     else if (nFocus == 0)
@@ -687,7 +687,7 @@ void CGuiJournal::OnListDown(CGuiControl* pControl, long nParam)
         }
         else
         {
-            SelectFilterButton();
+            SetLastBottomButton();
         }
     }
     else if (nFocus == JOURNAL_BUTTON_FILTER || nFocus == JOURNAL_BUTTON_REVIEW)
@@ -719,12 +719,6 @@ void CGuiJournal::OnListDown(CGuiControl* pControl, long nParam)
     }
 }
 
-void CGuiJournal::SetLastBottomButton()
-{
-    m_btnFilter.SetActive(TRUE);
-    SetActiveControl(&m_btnFilter, TRUE);
-}
-
 // PC 0x0052DD00
 CGuiJournal::~CGuiJournal()
 {
@@ -743,12 +737,18 @@ CGuiJournal::~CGuiJournal()
 }
 
 // PC 0x0052D600
-void CGuiJournal::SelectFilterButton()
+void CGuiJournal::SetLastBottomButton()
 {
     m_btnFilter.SetActive(TRUE);
     SetActiveControl(&m_btnFilter, TRUE);
 }
 
+//
+//
+//
+//
+//
+//
 // PC 0x0052D630
 void CGuiJournal::OnPageUp(CGuiControl* pControl, long nParam)
 {
@@ -900,7 +900,7 @@ void CGuiJournal::OnLeftRightButton(CGuiControl* pControl, long nParam)
                 break;
             default:
                 m_nActiveButton = JOURNAL_BUTTON_FILTER;
-                SelectFilterButton();
+                SetLastBottomButton();
                 break;
         }
     }
