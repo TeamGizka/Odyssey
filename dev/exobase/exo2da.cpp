@@ -174,12 +174,12 @@ void C2DA::Destruct()
 
 //
 //
-//
-//
-//
-//
-//
-//
+
+C2DA::C2DA(const C2DA& c2DA)
+{
+    Construct();
+    CopyAsMutable(&c2DA);
+}
 
 void C2DA::CopyAsMutable(const I2DAProducer* pProducer)
 {
@@ -703,6 +703,33 @@ BOOL C2DA::GetFLOATEntry(int nRow, int nColumn, float* pFloat) const
     return TRUE;
 }
 
+BOOL C2DA::GetFLOATEntry(const CExoString& sRowLabel, const CExoString& sColumnLabel, float* pFloat) const
+{
+    int nRow = GetRowIndex(sRowLabel);
+    int nColumn = GetColumnIndex(sColumnLabel);
+
+    if (nRow == -1 || nColumn == -1)
+    {
+        *pFloat = m_sDefaultValue.AsFLOAT();
+        return FALSE;
+    }
+
+    const char* szEntry = GetCharStarEntryImpl(nRow, nColumn);
+
+    if (*szEntry == 0)
+    {
+        *pFloat = 0.0f;
+        return FALSE;
+    }
+
+    if (sscanf(szEntry, "%f", pFloat) != 1)
+    {
+        *pFloat = 0.0f;
+    }
+
+    return TRUE;
+}
+
 // PC 0x00658480
 BOOL C2DA::GetFLOATEntry(int nRow, const CExoString& sColumnLabel, float* pFloat) const
 {
@@ -730,59 +757,32 @@ BOOL C2DA::GetFLOATEntry(int nRow, const CExoString& sColumnLabel, float* pFloat
     return TRUE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+BOOL C2DA::GetFLOATEntry(const CExoString& sRowLabel, int nColumn, float* pFloat) const
+{
+    int nRow = GetRowIndex(sRowLabel);
+
+    if (nRow == -1 || nColumn < 0 || nColumn >= m_nNumColumns)
+    {
+        *pFloat = m_sDefaultValue.AsFLOAT();
+        return FALSE;
+    }
+
+    const char* szEntry = GetCharStarEntryImpl(nRow, nColumn);
+
+    if (*szEntry == 0)
+    {
+        *pFloat = 0.0f;
+        return FALSE;
+    }
+
+    if (sscanf(szEntry, "%f", pFloat) != 1)
+    {
+        *pFloat = 0.0f;
+    }
+
+    return TRUE;
+}
+
 //
 
 BOOL C2DA::SetFLOATEntry(int nRow, int nColumn, float fValue)

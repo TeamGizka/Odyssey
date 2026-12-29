@@ -847,6 +847,18 @@ CGuiImageParams::CGuiImageParams(const CResRef& cImage, BOOL bTiled,
     m_vColor = vColor;
     m_pImage = NULL;
 }
+CGuiImageParams::CGuiImageParams(const CGuiImageParams& cParams)
+{
+    m_cImage = cParams.m_cImage;
+    m_bTiled = cParams.m_bTiled;
+    m_nFlipStyle = cParams.m_nFlipStyle;
+    m_fRotation = cParams.m_fRotation;
+    m_nAlignment = cParams.m_nAlignment;
+    m_fAlpha = cParams.m_fAlpha;
+    m_bPulsing = cParams.m_bPulsing;
+    m_vColor = cParams.m_vColor;
+    m_pImage = NULL;
+}
 // PC 0x00528F90
 CGuiImageParams& CGuiImageParams::operator=(const CGuiImageParams& cParams)
 {
@@ -1044,6 +1056,29 @@ CGuiTextParams::CGuiTextParams()
     m_bHilightText = 0;
     m_nStrRef = STRREF_INVALID;
     m_fAlpha = 1.0f;
+}
+
+CGuiTextParams::CGuiTextParams(const CExoString& sText, const CResRef& cFont, const Vector& vColor, int nAlignment, float fAlpha)
+{
+    m_pText = NULL;
+    m_sText = sText;
+    m_nStrRef = STRREF_INVALID;
+    SetFont(cFont);
+    m_vColor = vColor;
+    m_nAlignment = nAlignment;
+    m_bHilightText = 0;
+    m_fAlpha = fAlpha;
+}
+
+CGuiTextParams::CGuiTextParams(unsigned int nStrRef, const CResRef& cFont, const Vector& vColor, int nAlignment, float fAlpha)
+{
+    m_pText = NULL;
+    SetStrRef(nStrRef);
+    SetFont(cFont);
+    m_vColor = vColor;
+    m_nAlignment = nAlignment;
+    m_bHilightText = 0;
+    m_fAlpha = fAlpha;
 }
 
 // PC 0x00529AD0
@@ -1323,41 +1358,6 @@ int CGuiText::GetFontHeight()
 
 int CGuiScene::m_nActiveLayoutRefCount[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

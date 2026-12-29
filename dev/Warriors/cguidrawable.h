@@ -100,6 +100,8 @@ public:
            ALIGNMENT_ITEM_COUNT = 0x22 };
 
     CGuiTextParams();
+    CGuiTextParams(const CExoString& sText, const CResRef& cFont, const Vector& vColor, int nAlignment, float fAlpha);
+    CGuiTextParams(unsigned int nStrRef, const CResRef& cFont, const Vector& vColor, int nAlignment, float fAlpha);
     CGuiTextParams(const CGuiTextParams& cParams);
     CGuiTextParams& operator=(const CGuiTextParams& cParams);
     void SetFont(const CResRef& cFont);
@@ -149,6 +151,7 @@ public:
     CGuiImageParams(const CResRef& cImage, BOOL bTiled = FALSE, int nFlipStyle = 0,
                     float fRotation = 0.0f, int nAlignment = ALIGNMENT_DEFAULT, float fAlpha = 1.0f,
                     const Vector& vColor = Vector(1.0f, 1.0f, 1.0f));
+    CGuiImageParams(const CGuiImageParams& cParams);
     CGuiImageParams& operator=(const CGuiImageParams& cParams);
     void SetImage(const CResRef& cImage, BOOL bForceReload);
     // PC 0x00513D10

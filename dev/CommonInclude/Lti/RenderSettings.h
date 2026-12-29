@@ -7,6 +7,7 @@
 struct RenderSettings
 {
     RenderSettings();
+    RenderSettings(const RenderSettings& cSettings);
     ~RenderSettings();
 
     void Load();

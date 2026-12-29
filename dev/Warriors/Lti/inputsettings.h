@@ -125,6 +125,7 @@ class InputSettings
 {
 public:
     InputSettings();
+    InputSettings(const InputSettings& cSettings);
     ~InputSettings();
 
     void CopyOptions(InputSettings* pSettings);

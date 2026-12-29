@@ -218,14 +218,14 @@ char* CCdFighter::m_PartNamesAuxDweller[] =
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
+
+CCdFighter::CCdFighter()
+{
+    m_ppParts = m_apFighterParts;
+    m_nParts = 11;
+    m_ppNames = m_PartNamesAux;
+    memset(m_apFighterParts, 0, sizeof(m_apFighterParts));
+}
 
 // PC 0x00453850
 CCdFighter::CCdFighter(CCreature* pCreature, int nSkeleton)

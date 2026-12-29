@@ -840,6 +840,27 @@ InputSettings::InputSettings()
     memset(&m_cLastJoyState, 0, sizeof(m_cLastJoyState));
 }
 
+InputSettings::InputSettings(const InputSettings& cSettings)
+{
+    for (int i = 0; i < NUM_KEY_ACTIONS; i++)
+    {
+        m_anKeys[i][0] = cSettings.m_anKeys[i][0];
+        m_anKeys[i][1] = cSettings.m_anKeys[i][1];
+        m_anKeys[i][2] = cSettings.m_anKeys[i][2];
+    }
+    memcpy(m_anOptions, cSettings.m_anOptions, sizeof(m_anOptions));
+    m_bJoystickLoaded = cSettings.m_bJoystickLoaded;
+    memcpy(m_szJoystick, cSettings.m_szJoystick, sizeof(m_szJoystick));
+    memcpy(m_anJoystick, cSettings.m_anJoystick, sizeof(m_anJoystick));
+    memcpy(m_anLastKeyState, cSettings.m_anLastKeyState, sizeof(m_anLastKeyState));
+    memcpy(m_anKeyState, cSettings.m_anKeyState, sizeof(m_anKeyState));
+    memcpy(m_aszButtonNames, cSettings.m_aszButtonNames, sizeof(m_aszButtonNames));
+    m_cJoyState = cSettings.m_cJoyState;
+    m_cLastJoyState = cSettings.m_cLastJoyState;
+    m_cLastMouseState = cSettings.m_cLastMouseState;
+    m_cMouseState = cSettings.m_cMouseState;
+}
+
 // PC 0x00594C50
 void InputSettings::SaveJoystick()
 {

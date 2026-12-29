@@ -137,6 +137,27 @@ CAurTriangleBin::CAurTriangleBin(PartAABB* pAABB)
     }
 }
 
+CAurTriangleBin::CAurTriangleBin(PartAABB* pAABB, const Vector& vMinimum, const Vector& vMaximum)
+{
+    m_nTriangles = 0;
+    m_nFlags = 0;
+    m_pTexture = 0;
+    m_vBoundingBoxMinimum = vMinimum;
+    m_vBoundingBoxMaximum = vMaximum;
+    m_nGrassInfo = -1;
+    m_pAABB = pAABB;
+    m_nVertexPool = (unsigned long)-1;
+    m_nTexturePool = (unsigned long)-1;
+    m_pVertices = 0;
+    if (pAABB != 0)
+    {
+        if (((MdlNodeTriMesh*)pAABB->m_pNode)->IsLightMapped() && enablelightmap)
+        {
+            m_nFlags |= MULTI_TEXTURE;
+        }
+    }
+}
+
 // PC 0x00613380
 CAurTriangleBin::~CAurTriangleBin()
 {

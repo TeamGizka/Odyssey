@@ -178,6 +178,7 @@ public:
     CResRef operator+=(const CExoString& sString);
     int operator!=(const CResRef& other) const;
     int operator==(const CExoString& sString) const;
+    int operator!=(const CExoString& sString) const;
     int operator!();
 
     unsigned char m_resRef[16];
@@ -235,6 +236,7 @@ public:
     };
 
     CRes();
+    CRes(unsigned int nResId);
     virtual ~CRes();
     virtual void* Demand();
 

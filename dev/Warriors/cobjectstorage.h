@@ -72,6 +72,7 @@ public:
         m_nUseStamp = 0;
         m_pObjectIdList = NULL;
     }
+    CObjectStorageLists(unsigned int nArea, unsigned int nObjectType, unsigned int nStaticListSize, unsigned int nDynamicListSize);
     ~CObjectStorageLists();
 
     void Init(unsigned int nArea, unsigned int nObjectType, unsigned int nStaticListSize, unsigned int nDynamicListSize);

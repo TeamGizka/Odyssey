@@ -477,17 +477,17 @@ int g_bAreaOverride = FALSE;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+CObjectStorageLists::CObjectStorageLists(unsigned int nArea, unsigned int nObjectType, unsigned int nStaticListSize, unsigned int nDynamicListSize)
+{
+    m_nStaticList = 0;
+    m_nDynamicList = 0;
+    m_pObjects = NULL;
+    m_pnUseStamp = NULL;
+    m_nUseStamp = 0;
+    m_pObjectIdList = NULL;
+    Init(nArea, nObjectType, nStaticListSize, nDynamicListSize);
+}
 
 // PC 0x0045EC30
 void CObjectStorageLists::Init(unsigned int nArea, unsigned int nObjectType, unsigned int nStaticListSize, unsigned int nDynamicListSize)

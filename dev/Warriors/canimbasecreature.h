@@ -10,6 +10,10 @@
 class CAnimBaseCreature : public CAnimBase
 {
 public:
+    virtual BOOL LoadModel(CResRef cResRef, unsigned char nType)
+    {
+        return CAnimBase::LoadModel(cResRef, nType);
+    }
     virtual BOOL ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel);
     // PC 0x00500010
     virtual BOOL Wield(const CObjectId* pOid, CExoString sNode, unsigned char nSlot)

@@ -16,6 +16,7 @@ class CCreature;
 class CCdFighter : public CCdTree
 {
 public:
+    CCdFighter();
     CCdFighter(CCreature* pCreature, int nSkeleton);
     // PC 0x00453840
     virtual ~CCdFighter() {}

@@ -88,6 +88,7 @@ public:
     static float m_fFarRadiusSquared;
 
     CAurTriangleBin(PartAABB* pAABB);
+    CAurTriangleBin(PartAABB* pAABB, const Vector& vMinimum, const Vector& vMaximum);
     ~CAurTriangleBin();
     void FinishGeometry();
     void DestroyGrassPolys();

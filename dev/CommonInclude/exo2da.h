@@ -26,6 +26,7 @@ class C2DA : public CResHelper<CRes2DA, RESTYPE_2DA>, public I2DAProducer
 public:
     C2DA(CResRef cResRef, BOOL bSetAutoRequest);
     C2DA();
+    C2DA(const C2DA& c2DA);
     ~C2DA();
 
     int GetNumColumns() const { return m_nNumColumns; }  // PC 0x00658B70
@@ -39,7 +40,9 @@ public:
     BOOL GetCExoStringEntry(int nRow, const CExoString& sColumnLabel, CExoString* pString) const;
     BOOL GetCExoStringEntry(const CExoString& sRowLabel, int nColumn, CExoString* pString) const;
     BOOL GetFLOATEntry(int nRow, int nColumn, float* pFloat) const;
+    BOOL GetFLOATEntry(const CExoString& sRowLabel, const CExoString& sColumnLabel, float* pFloat) const;
     BOOL GetFLOATEntry(int nRow, const CExoString& sColumnLabel, float* pFloat) const;
+    BOOL GetFLOATEntry(const CExoString& sRowLabel, int nColumn, float* pFloat) const;
     BOOL GetINTEntry(int nRow, int nColumn, int* pInt) const;
     BOOL GetINTEntry(const CExoString& sRowLabel, const CExoString& sColumnLabel, int* pInt) const;
     BOOL GetINTEntry(int nRow, const CExoString& sColumnLabel, int* pInt) const;

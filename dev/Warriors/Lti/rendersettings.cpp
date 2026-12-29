@@ -40,6 +40,25 @@ RenderSettings::RenderSettings()
     m_bAllowAtiAntiAliasing = false;
 }
 
+RenderSettings::RenderSettings(const RenderSettings& cSettings)
+{
+    m_nAdapter = cSettings.m_nAdapter;
+    m_nWidth = cSettings.m_nWidth;
+    m_nHeight = cSettings.m_nHeight;
+    m_nDisplayFormat = cSettings.m_nDisplayFormat;
+    m_nRefreshRate = cSettings.m_nRefreshRate;
+    m_bWindowed = cSettings.m_bWindowed;
+    m_bShowFPS = cSettings.m_bShowFPS;
+    m_bSoftwareSkinning = cSettings.m_bSoftwareSkinning;
+    m_bSoftShadows = cSettings.m_bSoftShadows;
+    m_bWidescreen = cSettings.m_bWidescreen;
+    m_nAntiAliasing = cSettings.m_nAntiAliasing;
+    m_bBloomLighting = cSettings.m_bBloomLighting;
+    m_bFrameBufferEffects = cSettings.m_bFrameBufferEffects;
+    m_bMotionTrails = cSettings.m_bMotionTrails;
+    m_bAllowAtiAntiAliasing = cSettings.m_bAllowAtiAntiAliasing;
+}
+
 RenderSettings::~RenderSettings()
 {
 }

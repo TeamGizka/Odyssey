@@ -751,6 +751,19 @@ int CResRef::operator==(const CExoString& sString) const
     return memcmp(pString, m_resRef, nLength) == 0;
 }
 
+int CResRef::operator!=(const CExoString& sString) const
+{
+    const char* pString = sString.CStr();
+    unsigned int nLength = sString.GetLength() + 1;
+
+    if (nLength > 16)
+    {
+        nLength = 16;
+    }
+
+    return memcmp(pString, m_resRef, nLength) != 0;
+}
+
 // PC 0x00654F00
 int CResRef::operator!=(char* pString) const
 {
@@ -808,19 +821,6 @@ CResRef CResRef::operator=(const CResRef& other)
     return *this;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -982,17 +982,17 @@ CRes::CRes()
     m_nFlags = 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+CRes::CRes(unsigned int nResId)
+{
+    m_nDemands = 0;
+    m_nResId = nResId;
+    m_nRequestCount = 0;
+    m_nSize = 0;
+    m_pResource = NULL;
+    m_pKeyEntry = NULL;
+    m_nRefCount = 0;
+}
+
 //
 //
 //
