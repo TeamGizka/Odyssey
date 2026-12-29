@@ -35,7 +35,7 @@ public:
     void PointToTarget(float fTimeStep);
     int CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit);
     BOOL HitCheckCreatures(Vector& vPosition, CWalkHitInfo* pHitInfo);
-    float Get2DDistance(Vector& vFrom, Vector& vTo);
+    void Get2DDistance(Vector& vFrom, Vector& vTo);
     Vector ClipCamera(Vector& vPosition);
     float GetDesiredCameraHeight(Vector vPosition, BOOL bFollow);
     Vector GetCameraPosition(Vector vPosition, BOOL bInstant);

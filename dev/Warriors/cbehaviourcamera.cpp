@@ -1202,6 +1202,13 @@ float CCameraKingdom::GetCameraGroundHeight(Vector& vPosition)
     return fTargetHeight;
 }
 
+void CCameraKingdom::Get2DDistance(Vector& vFrom, Vector& vTo)
+{
+    Vector vDifference = vFrom - vTo;
+    vDifference.m_fZ = 0.0f;
+    fastmag(vDifference);
+}
+
 // PC 0x004200E0
 void CCameraKingdom::PointToTarget(float fTimeStep)
 {
@@ -1472,6 +1479,11 @@ Vector CCameraKingdom::GetCameraPosition(Vector vPosition, int bInstant)
     vCamera = ClipCamera(vCamera);
     m_fHeight = m_fGroundHeight - vCamera.m_fZ;
     return vCamera;
+}
+
+BOOL CCameraKingdom::HitCheckCreatures(Vector& vPosition, CWalkHitInfo* pHitInfo)
+{
+    return TRUE;
 }
 
 // PC 0x00420F60
