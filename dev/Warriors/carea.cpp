@@ -3444,7 +3444,7 @@ void CArea::SetFOWCellWorldSpace(Vector& vPosition)
 
 void CArea::SetFOWCell(int nX, int nY)
 {
-    EXOASSERT(nX >= 0 && nY >= 0);
+    EXOASSERT(nX < 0 || nY < 0);
 }
 
 // PC 0x004AE050
