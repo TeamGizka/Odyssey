@@ -196,7 +196,6 @@ public:
     int GetAllInArc(const Vector&, const Vector&, unsigned long, float, float, int, CObjectId**);
     int GetSurfaceMaterial(Vector& vPosition);
     static CRoom* LoadRooms(CLYT* pLayout);
-    void PCCueDeleted(void*);
     BOOL PositionDrivable(Vector&);
     BOOL PositionWalkable(Vector& vPosition);
     BOOL RemoveHenchmen(int);
@@ -243,6 +242,7 @@ public:
     BOOL m_bMusicOverride;                   // +592
     unsigned short m_nMusicOverride;        // +596
 };
+//
 //
 //
 //
