@@ -88,10 +88,10 @@ typedef void (CGuiObject::*PFNGUIEVENT)(CGuiControl* pControl, long nParam);
 
 #define GUISOUND_NONE               ((char)0xff)
 
-//
-//
-//
-//
+// The control types of the layout that no list has as its item
+#define CONTROL_SCROLLBAR           9
+#define CONTROL_PROGRESSBAR         10
+#define CONTROL_LISTBOX             11
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiObject

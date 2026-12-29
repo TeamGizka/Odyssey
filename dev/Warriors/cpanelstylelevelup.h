@@ -98,9 +98,9 @@ public:
 // PC 0x00533C80
 inline void CManagerWarriors::NewStyleLevelUp(CStyleDescriptorSimple* pStyle)
 {
-    m_pPanel112 = new CPanelStyleLevelUp(this, pStyle);
-    AddPanel(m_pPanel112, TRUE, TRUE);
-    CGuiPanel* pPanel = m_pPanel112;
+    m_pStyleLevelUp = new CPanelStyleLevelUp(this, pStyle);
+    AddPanel(m_pStyleLevelUp, TRUE, TRUE);
+    CGuiPanel* pPanel = m_pStyleLevelUp;
     pPanel->m_bWantsInput = TRUE;
     pPanel->SetVisible(pPanel->m_bVisible);
 }

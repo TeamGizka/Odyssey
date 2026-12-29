@@ -279,10 +279,10 @@ public:
     }
     void HideStyleInfoPanel()
     {
-        if (m_pPanel96)
+        if (m_pStyleChoices)
         {
-            m_pPanel96->SetToBeDeleted(FALSE);
-            m_pPanel96 = NULL;
+            m_pStyleChoices->SetToBeDeleted(FALSE);
+            m_pStyleChoices = NULL;
         }
     }
     void HideDebugPanel()
@@ -308,17 +308,17 @@ public:
     CGuiPanel* m_pKeyBoard;                 // +84
     CGuiPanel* m_pChapterScreen;            // +88
     CPanelSplashScreens* m_pSplashScreens;  // +92
-    CGuiPanel* m_pPanel96;                  // +96, not named yet
+    CGuiPanel* m_pStyleChoices;             // +96, a CPanelStyleChoices
     CGuiPanel* m_pPanel100;                 // +100, not named yet
     CGuiPanel* GetPanel100() const { return m_pPanel100; }
     CGuiPanel* m_pPanel104;                 // +104, not named yet
     CPanelCombatStyleSelector1* GetCombatStyleSelector() { return m_pPanel108; }
     CPanelCombatStyleSelector1* m_pPanel108; // +108, the combat style selector
-    CGuiPanel* m_pPanel112;                 // +112, not named yet
+    CGuiPanel* m_pStyleLevelUp;             // +112, a CPanelStyleLevelUp
     CGuiPanel* m_pPanel116;                 // +116, not named yet
     CGuiPanel* m_pPanel120;                 // +120, not named yet
     CGuiPanel* m_pPanel124;                 // +124, not named yet
-    CGuiPanel* m_pPanel128;                 // +128, not named yet
+    CGuiPanel* m_pMGMultiplayer;            // +128, a CPanelMGMultiplayer
     CGuiPanel* m_pPanel132;                 // +132, not named yet
     int IsGameSceneSaved() { return m_bGameSceneSaved; }
     CPanelModelView* GetModelViewPanel() { return (CPanelModelView*)m_pPanels[PANEL_MODEL_VIEW]; }

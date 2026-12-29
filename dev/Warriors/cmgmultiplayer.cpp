@@ -37,10 +37,10 @@ void CPanelMGMultiplayer::OnStartButton(CGuiControl* pControl, long nParam)
         CExoString sNone;
         pSelect->SetMGData(0, sNone, sNone, false, -1, true);
         CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
-        if (pManager->m_pPanel128 != NULL)
+        if (pManager->m_pMGMultiplayer != NULL)
         {
-            pManager->m_pPanel128->SetToBeDeleted(FALSE);
-            pManager->m_pPanel128 = NULL;
+            pManager->m_pMGMultiplayer->SetToBeDeleted(FALSE);
+            pManager->m_pMGMultiplayer = NULL;
         }
     }
 }

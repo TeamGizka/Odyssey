@@ -2414,11 +2414,11 @@ CManagerWarriors::CManagerWarriors()
     m_pPanel120 = NULL;
     m_pPanel104 = NULL;
     m_pChapterScreen = NULL;
-    m_pPanel96 = NULL;
+    m_pStyleChoices = NULL;
     m_pPanel108 = NULL;
-    m_pPanel128 = NULL;
+    m_pMGMultiplayer = NULL;
     m_pPanel132 = NULL;
-    m_pPanel112 = NULL;
+    m_pStyleLevelUp = NULL;
     m_pPanel116 = NULL;
     m_pPanel124 = NULL;
     m_bGameSceneSaved = FALSE;
@@ -2443,12 +2443,12 @@ CManagerWarriors::~CManagerWarriors()
     m_pPanel120 = NULL;
     delete m_pChapterScreen;
     m_pChapterScreen = NULL;
-    delete m_pPanel96;
-    m_pPanel96 = NULL;
+    delete m_pStyleChoices;
+    m_pStyleChoices = NULL;
     delete m_pPanel108;
     m_pPanel108 = NULL;
-    delete m_pPanel128;
-    m_pPanel128 = NULL;
+    delete m_pMGMultiplayer;
+    m_pMGMultiplayer = NULL;
     delete m_pPanel132;
     m_pPanel132 = NULL;
 
@@ -2485,20 +2485,20 @@ void CManagerWarriors::ClearPanelsTransition()
         delete m_pPanel100;
         m_pPanel100 = NULL;
     }
-    if (m_pPanel96)
+    if (m_pStyleChoices)
     {
-        delete m_pPanel96;
-        m_pPanel96 = NULL;
+        delete m_pStyleChoices;
+        m_pStyleChoices = NULL;
     }
     if (m_pPanel108)
     {
         delete m_pPanel108;
         m_pPanel108 = NULL;
     }
-    if (m_pPanel112)
+    if (m_pStyleLevelUp)
     {
-        delete m_pPanel112;
-        m_pPanel112 = NULL;
+        delete m_pStyleLevelUp;
+        m_pStyleLevelUp = NULL;
     }
     if (m_pPanel116)
     {
@@ -2515,10 +2515,10 @@ void CManagerWarriors::ClearPanelsTransition()
         delete m_pPanel124;
         m_pPanel124 = NULL;
     }
-    if (m_pPanel128)
+    if (m_pMGMultiplayer)
     {
-        delete m_pPanel128;
-        m_pPanel128 = NULL;
+        delete m_pMGMultiplayer;
+        m_pMGMultiplayer = NULL;
     }
     if (m_pPanel132)
     {

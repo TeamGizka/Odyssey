@@ -1406,7 +1406,7 @@ CPanelCustomVideo::CPanelCustomVideo(CManagerWarriors* pManager)
                 break;
             case VIDEO_OPTION_ASPECT_RATIO:
             {
-                RenderDevice* pDevice = &RenderSystem::pDevices[m_cSettings.m_nAdapter];
+                RenderDevice* pDevice = &RenderSystem::devices[m_cSettings.m_nAdapter];
                 BOOL bWidescreen = FALSE;
                 BOOL bNormal = FALSE;
                 for (unsigned int nMode = 0; nMode < pDevice->GetNumModes(); nMode++)
@@ -1712,7 +1712,7 @@ void CPanelCustomVideo::OnLeft(CGuiControl* pControl, long nParam)
     if (pListBox != NULL && pListBox->GetSelectedItem() >= 0 && nParam == -1)
     {
         int nOption = GetVideoButtonValue(m_lbOptions.GetControl(pListBox->GetSelectedItem())->AsButton());
-        RenderDevice* pDevice = &RenderSystem::pDevices[m_cSettings.m_nAdapter];
+        RenderDevice* pDevice = &RenderSystem::devices[m_cSettings.m_nAdapter];
         BOOL bAspectChanged = FALSE;
         unsigned int nTried = 0;
         CGuiButton* pButton;
@@ -1831,7 +1831,7 @@ void CPanelCustomVideo::OnRight(CGuiControl* pControl, long nParam)
     if (pListBox != NULL && pListBox->GetSelectedItem() >= 0 && nParam == 1)
     {
         int nOption = GetVideoButtonValue(m_lbOptions.GetControl(pListBox->GetSelectedItem())->AsButton());
-        RenderDevice* pDevice = &RenderSystem::pDevices[m_cSettings.m_nAdapter];
+        RenderDevice* pDevice = &RenderSystem::devices[m_cSettings.m_nAdapter];
         BOOL bAspectChanged = FALSE;
         unsigned int nTried = 0;
         CGuiButton* pButton;

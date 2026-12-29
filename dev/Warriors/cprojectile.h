@@ -91,13 +91,13 @@ public:
 };
 
 // A bolt that draws a beam from its owner
-class CProjectileBehaviorBeam : public CProjectileBehaviorBolt
+class CProjectileBehaviorChain : public CProjectileBehaviorBolt
 {
 public:
     // PC 0x004F5790
-    CProjectileBehaviorBeam() {}
+    CProjectileBehaviorChain() {}
     // PC 0x004F57F0
-    virtual ~CProjectileBehaviorBeam() {}
+    virtual ~CProjectileBehaviorChain() {}
 
     virtual BOOL Update(float fFrameTime);
 };

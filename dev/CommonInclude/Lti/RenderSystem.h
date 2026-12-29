@@ -54,10 +54,10 @@ public:
     static int DestroyDeviceResources();
     static const char* FormatName(D3DFORMAT eFormat);
 
-    static IDirect3D9* pD3D;
-    static RenderDevice* pDevices;
-    static UINT nDevices;
-    static UINT nCurAdapter;
+    static IDirect3D9* lpD3D;
+    static RenderDevice* devices;
+    static UINT device_count;
+    static UINT iCurDev;
     static RenderDevice* pCurDev;
     static RenderSettings r_settings;
 };

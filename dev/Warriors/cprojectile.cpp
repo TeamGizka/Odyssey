@@ -862,7 +862,7 @@ BOOL CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, con
     }
     else if (nType == PROJECTILE_BEHAVIOR_TYPE_BEAM)
     {
-        CProjectileBehaviorBeam* pBehavior = new CProjectileBehaviorBeam();
+        CProjectileBehaviorChain* pBehavior = new CProjectileBehaviorChain();
         pBehavior->m_oidOwner = oidOwner;
         if (pOwner)
         {
@@ -1380,7 +1380,7 @@ CObjectId CProjectileBehaviorBolt::CheckCollisions(unsigned int& nParts)
 }
 
 // PC 0x004F8ED0
-BOOL CProjectileBehaviorBeam::Update(float fFrameTime)
+BOOL CProjectileBehaviorChain::Update(float fFrameTime)
 {
     Vector vStart = m_vPosition;
     Vector vEnd = m_vPosition + GetCurrentSpeed(fFrameTime) * m_vDirection;

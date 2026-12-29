@@ -111,10 +111,10 @@ void CPanelMappingCross::OnBackButton(CGuiControl* pControl, long nParam)
         CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
         pManager->DeletePanel(GetPanelEnum());
         pManager = g_pAppBase->GetGuiManager();
-        if (pManager->m_pPanel96 != NULL)
+        if (pManager->m_pStyleChoices != NULL)
         {
-            pManager->m_pPanel96->SetToBeDeleted(FALSE);
-            pManager->m_pPanel96 = NULL;
+            pManager->m_pStyleChoices->SetToBeDeleted(FALSE);
+            pManager->m_pStyleChoices = NULL;
         }
     }
 }
@@ -143,10 +143,10 @@ void CPanelMappingCross::OnAction(CGuiControl* pControl, long nParam)
                 CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
                 pManager->DeletePanel(GetPanelEnum());
                 pManager = g_pAppBase->GetGuiManager();
-                if (pManager->m_pPanel96 != NULL)
+                if (pManager->m_pStyleChoices != NULL)
                 {
-                    pManager->m_pPanel96->SetToBeDeleted(FALSE);
-                    pManager->m_pPanel96 = NULL;
+                    pManager->m_pStyleChoices->SetToBeDeleted(FALSE);
+                    pManager->m_pStyleChoices = NULL;
                 }
                 SetupIcons();
             }
@@ -310,10 +310,10 @@ void CPanelMappingCross::OnMappingReplaceConfirmation(CGuiControl* pControl, lon
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_PC_STYLE_MAP);
         CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
-        if (pManager->m_pPanel96 != NULL)
+        if (pManager->m_pStyleChoices != NULL)
         {
-            pManager->m_pPanel96->SetToBeDeleted(FALSE);
-            pManager->m_pPanel96 = NULL;
+            pManager->m_pStyleChoices->SetToBeDeleted(FALSE);
+            pManager->m_pStyleChoices = NULL;
         }
         SetupIcons();
         CPanelCombatStyleSelector1* pSelector = (CPanelCombatStyleSelector1*)g_pAppBase->GetGuiManager()->GetCombatStyleSelector();

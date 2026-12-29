@@ -94,14 +94,14 @@ RenderDevice::RenderDevice(UINT nAdapter)
 
     D3DFORMAT aFormats[] = { D3DFMT_X8R8G8B8, D3DFMT_R5G6B5 };
     UINT anBits[] = { 32, 16 };
-    HRESULT hResult = RenderSystem::pD3D->GetAdapterIdentifier(m_nAdapter, 0, &m_cIdentifier);
+    HRESULT hResult = RenderSystem::lpD3D->GetAdapterIdentifier(m_nAdapter, 0, &m_cIdentifier);
     if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
         RenderSystem::Log("  GetAdapterIdentifier() fails!\n");
-    hResult = RenderSystem::pD3D->GetDeviceCaps(m_nAdapter, D3DDEVTYPE_HAL, &m_cCaps);
+    hResult = RenderSystem::lpD3D->GetDeviceCaps(m_nAdapter, D3DDEVTYPE_HAL, &m_cCaps);
     if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
         RenderSystem::Log("  GetDeviceCaps() fails!\n");
 
-    hResult = RenderSystem::pD3D->GetAdapterDisplayMode(m_nAdapter, &m_cDesktopMode);
+    hResult = RenderSystem::lpD3D->GetAdapterDisplayMode(m_nAdapter, &m_cDesktopMode);
     if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
         RenderSystem::Log("  GetAdapterDisplayMode() fails!\n");
     m_pWindowedMode = new DisplayMode(m_cDesktopMode.Width, m_cDesktopMode.Height, m_cDesktopMode.Format, m_cDesktopMode.RefreshRate, 0, m_nAdapter, true);
@@ -111,12 +111,12 @@ RenderDevice::RenderDevice(UINT nAdapter)
     for (UINT i = 0; i < 2; i++)
     {
         D3DFORMAT eFormat = aFormats[i];
-        UINT nCount = RenderSystem::pD3D->GetAdapterModeCount(m_nAdapter, eFormat);
+        UINT nCount = RenderSystem::lpD3D->GetAdapterModeCount(m_nAdapter, eFormat);
         for (UINT nMode = 0; nMode < nCount; nMode++)
         {
             D3DDISPLAYMODE cMode;
             //
-            hResult = RenderSystem::pD3D->EnumAdapterModes(m_nAdapter, eFormat, nMode, &cMode);
+            hResult = RenderSystem::lpD3D->EnumAdapterModes(m_nAdapter, eFormat, nMode, &cMode);
             if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
                 continue;
             if (cMode.Width < DEFAULT_WIDTH || cMode.Height < DEFAULT_HEIGHT)
@@ -216,7 +216,7 @@ HRESULT RenderDevice::Init()
         return Reset();
     DWORD dwBehavior = m_bSoftwareVertices ? D3DCREATE_SOFTWARE_VERTEXPROCESSING | D3DCREATE_MULTITHREADED
                                                                         : D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_MULTITHREADED;
-    HRESULT hResult = RenderSystem::pD3D->CreateDevice(m_nAdapter, D3DDEVTYPE_HAL, ApplicationWindow, dwBehavior, &m_cPresent, &m_pD3DDevice);
+    HRESULT hResult = RenderSystem::lpD3D->CreateDevice(m_nAdapter, D3DDEVTYPE_HAL, ApplicationWindow, dwBehavior, &m_cPresent, &m_pD3DDevice);
     if (hResult != D3D_OK)
     {
         RenderSystem::LogError(hResult, __FILE__, __LINE__);

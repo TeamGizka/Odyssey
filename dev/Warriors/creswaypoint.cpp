@@ -10,7 +10,7 @@
 BOOL CResWaypoint::ParseFile(void* pData)
 {
     CResStruct cStruct;
-    if (m_pResource)
+    if (m_bLoaded)
     {
         return GetTopLevelStruct(&cStruct) != 0;
     }

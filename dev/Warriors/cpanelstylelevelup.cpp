@@ -1241,16 +1241,16 @@ void CPanelStyleLevelUp::OnExitConfirmationSave(CGuiControl* pControl, long nPar
         }
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
         CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
-        if (pManager->m_pPanel96 != NULL)
+        if (pManager->m_pStyleChoices != NULL)
         {
-            pManager->m_pPanel96->SetToBeDeleted(FALSE);
-            pManager->m_pPanel96 = NULL;
+            pManager->m_pStyleChoices->SetToBeDeleted(FALSE);
+            pManager->m_pStyleChoices = NULL;
         }
         pManager = g_pAppBase->GetGuiManager();
-        if (pManager->m_pPanel112 != NULL)
+        if (pManager->m_pStyleLevelUp != NULL)
         {
-            pManager->m_pPanel112->SetToBeDeleted(FALSE);
-            pManager->m_pPanel112 = NULL;
+            pManager->m_pStyleLevelUp->SetToBeDeleted(FALSE);
+            pManager->m_pStyleLevelUp = NULL;
         }
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE) != NULL)
         {
@@ -1285,16 +1285,16 @@ void CPanelStyleLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
                 m_pLevelUp2DA = NULL;
             }
             CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
-            if (pManager->m_pPanel96 != NULL)
+            if (pManager->m_pStyleChoices != NULL)
             {
-                pManager->m_pPanel96->SetToBeDeleted(FALSE);
-                pManager->m_pPanel96 = NULL;
+                pManager->m_pStyleChoices->SetToBeDeleted(FALSE);
+                pManager->m_pStyleChoices = NULL;
             }
             pManager = g_pAppBase->GetGuiManager();
-            if (pManager->m_pPanel112 != NULL)
+            if (pManager->m_pStyleLevelUp != NULL)
             {
-                pManager->m_pPanel112->SetToBeDeleted(FALSE);
-                pManager->m_pPanel112 = NULL;
+                pManager->m_pStyleLevelUp->SetToBeDeleted(FALSE);
+                pManager->m_pStyleLevelUp = NULL;
             }
             if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE) != NULL)
             {
@@ -1322,16 +1322,16 @@ void CPanelStyleLevelUp::OnExitConfirmationQuit(CGuiControl* pControl, long nPar
         }
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
         CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
-        if (pManager->m_pPanel96 != NULL)
+        if (pManager->m_pStyleChoices != NULL)
         {
-            pManager->m_pPanel96->SetToBeDeleted(FALSE);
-            pManager->m_pPanel96 = NULL;
+            pManager->m_pStyleChoices->SetToBeDeleted(FALSE);
+            pManager->m_pStyleChoices = NULL;
         }
         pManager = g_pAppBase->GetGuiManager();
-        if (pManager->m_pPanel112 != NULL)
+        if (pManager->m_pStyleLevelUp != NULL)
         {
-            pManager->m_pPanel112->SetToBeDeleted(FALSE);
-            pManager->m_pPanel112 = NULL;
+            pManager->m_pStyleLevelUp->SetToBeDeleted(FALSE);
+            pManager->m_pStyleLevelUp = NULL;
         }
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE) != NULL)
         {

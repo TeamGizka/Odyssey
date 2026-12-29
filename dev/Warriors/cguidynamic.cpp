@@ -9,11 +9,6 @@
 #include "resgff.h"
 #include "cguidynamic.h"
 
-// The control types of the layout that no list has as its item, behind those of cguicontrol.h
-#define CONTROL_SCROLLBAR           9
-#define CONTROL_PROGRESSBAR         10
-#define CONTROL_LISTBOX             11
-
 CGuiDynamic::CGuiDynamic(CGuiManager* pManager, const CResRef& cLayout)
     : CGuiPanel(pManager)
 {

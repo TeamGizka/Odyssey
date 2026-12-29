@@ -21,10 +21,10 @@
 #include "../cinputtypemanager.h"
 #include "../autorimloader.h"
 
-RenderDevice* RenderSystem::pDevices = NULL;
-UINT RenderSystem::nDevices = 0;
-IDirect3D9* RenderSystem::pD3D = NULL;
-UINT RenderSystem::nCurAdapter = NO_ADAPTER;
+RenderDevice* RenderSystem::devices = NULL;
+UINT RenderSystem::device_count = 0;
+IDirect3D9* RenderSystem::lpD3D = NULL;
+UINT RenderSystem::iCurDev = NO_ADAPTER;
 RenderDevice* RenderSystem::pCurDev = NULL;
 RenderSettings RenderSystem::r_settings;
 
@@ -46,17 +46,17 @@ BYTE DisplayMode::bpp(D3DFORMAT eFormat)
 HRESULT RenderSystem::InitDevice(UINT nAdapter)
 {
     HRESULT hResult = D3D_OK;
-    if (nCurAdapter != nAdapter)
+    if (iCurDev != nAdapter)
     {
         if (pCurDev)
         {
             pCurDev->Shutdown(true);
             pCurDev = NULL;
         }
-        nCurAdapter = nAdapter;
+        iCurDev = nAdapter;
         if (nAdapter != NO_ADAPTER)
         {
-            pCurDev = &pDevices[nAdapter];
+            pCurDev = &devices[nAdapter];
             hResult = pCurDev->Init();
             if (FAILED(hResult))
                 return hResult;
@@ -164,15 +164,15 @@ int RenderSystem::Shutdown()
     {
         pCurDev->Shutdown(true);
         pCurDev = NULL;
-        nCurAdapter = NO_ADAPTER;
+        iCurDev = NO_ADAPTER;
     }
-    while (pDevices)
-        delete pDevices;
-    nDevices = 0;
-    if (pD3D)
+    while (devices)
+        delete devices;
+    device_count = 0;
+    if (lpD3D)
     {
-        pD3D->Release();
-        pD3D = NULL;
+        lpD3D->Release();
+        lpD3D = NULL;
     }
     return 0;
 }
@@ -185,16 +185,16 @@ HRESULT RenderSystem::ApplySettings(RenderSettings* pSettings)
         pSettings = &r_settings;
     else
         r_settings = *pSettings;
-    if (pSettings->m_nAdapter >= nDevices)
+    if (pSettings->m_nAdapter >= device_count)
     {
         Log("RenderSystem.ApplySettings: Adapter from settings not found, using default!\n");
         pSettings->m_nAdapter = 0;
     }
-    if (pDevices[pSettings->m_nAdapter].m_cCaps.MaxVertexShaderConst < MIN_SKINNING_CONSTANTS)
+    if (devices[pSettings->m_nAdapter].m_cCaps.MaxVertexShaderConst < MIN_SKINNING_CONSTANTS)
         pSettings->m_bSoftwareSkinning = true;
     if (pCurDev)
     {
-        if (pSettings->m_nAdapter != nCurAdapter || pSettings->m_nWidth != pCurDev->m_cPresent.BackBufferWidth || pSettings->m_nHeight != pCurDev->m_cPresent.BackBufferHeight
+        if (pSettings->m_nAdapter != iCurDev || pSettings->m_nWidth != pCurDev->m_cPresent.BackBufferWidth || pSettings->m_nHeight != pCurDev->m_cPresent.BackBufferHeight
             || pCurDev->m_pCurMode->GetMultiSampleType(pSettings->m_nAntiAliasing)->m_eType != pCurDev->m_cPresent.MultiSampleType
             || (pSettings->m_nDisplayFormat + 1) * 16 != DisplayMode::bpp(pCurDev->m_cPresent.BackBufferFormat) || pSettings->m_nRefreshRate != pCurDev->m_cPresent.FullScreen_RefreshRateInHz)
         {
@@ -207,11 +207,11 @@ HRESULT RenderSystem::ApplySettings(RenderSettings* pSettings)
     {
         if (pSettings->m_bWindowed)
         {
-            pDevices[pSettings->m_nAdapter].SetWindowedMode(pSettings->m_nWidth, pSettings->m_nHeight);
+            devices[pSettings->m_nAdapter].SetWindowedMode(pSettings->m_nWidth, pSettings->m_nHeight);
         }
         else
         {
-            DisplayMode* pMode = pDevices[pSettings->m_nAdapter].GetDisplayMode(pSettings->m_nWidth, pSettings->m_nHeight, (pSettings->m_nDisplayFormat + 1) * 16, pSettings->m_nRefreshRate);
+            DisplayMode* pMode = devices[pSettings->m_nAdapter].GetDisplayMode(pSettings->m_nWidth, pSettings->m_nHeight, (pSettings->m_nDisplayFormat + 1) * 16, pSettings->m_nRefreshRate);
             if (pMode == NULL)
             {
                 Log("RenderSystem.ApplySettings: Display mode from settings not found, using default!\n");
@@ -219,16 +219,16 @@ HRESULT RenderSystem::ApplySettings(RenderSettings* pSettings)
                 pSettings->m_nHeight = DEFAULT_HEIGHT;
                 pSettings->m_nDisplayFormat = 1;
                 pSettings->m_nRefreshRate = DEFAULT_REFRESH_RATE;
-                pMode = pDevices[pSettings->m_nAdapter].GetDisplayMode(DEFAULT_WIDTH, DEFAULT_HEIGHT, 32, DEFAULT_REFRESH_RATE);
+                pMode = devices[pSettings->m_nAdapter].GetDisplayMode(DEFAULT_WIDTH, DEFAULT_HEIGHT, 32, DEFAULT_REFRESH_RATE);
                 if (pMode == NULL)
                 {
                     Log("RenderSystem.ApplySettings: ERROR: Device does not support the default display mode, can't run the game!\n");
                     return D3DERR_NOTAVAILABLE;
                 }
             }
-            pDevices[pSettings->m_nAdapter].SetFullscreenMode(pMode);
+            devices[pSettings->m_nAdapter].SetFullscreenMode(pMode);
         }
-        pDevices[pSettings->m_nAdapter].SetAntiAliasing(pSettings->m_nAntiAliasing);
+        devices[pSettings->m_nAdapter].SetAntiAliasing(pSettings->m_nAntiAliasing);
     }
     enableshadowblur = pSettings->m_bSoftShadows != 0;
     doframebuffer = pSettings->m_bFrameBufferEffects != 0;
@@ -241,7 +241,7 @@ HRESULT RenderSystem::ApplySettings(RenderSettings* pSettings)
         s_bDeviceLost = TRUE;
         g_bDeviceResetting = true;
     }
-    nCurAdapter = pSettings->m_nAdapter;
+    iCurDev = pSettings->m_nAdapter;
     return D3D_OK;
 }
 
@@ -291,17 +291,17 @@ int RenderSystem::CreateDeviceResources()
 HRESULT RenderSystem::Init(HWND hWindow)
 {
     ApplicationWindow = hWindow;
-    if (pD3D == NULL)
+    if (lpD3D == NULL)
     {
-        pD3D = Direct3DCreate9(D3D_SDK_VERSION);
-        if (pD3D == NULL)
+        lpD3D = Direct3DCreate9(D3D_SDK_VERSION);
+        if (lpD3D == NULL)
             return E_FAIL;
     }
-    nDevices = pD3D->GetAdapterCount();
-    for (UINT i = 0; i < nDevices; i++)
+    device_count = lpD3D->GetAdapterCount();
+    for (UINT i = 0; i < device_count; i++)
     {
         RenderDevice* pDevice = new RenderDevice(i);
-        pDevice->InsertTail(&pDevices);
+        pDevice->InsertTail(&devices);
     }
     r_settings.Load();
     ApplySettings(NULL);
@@ -326,7 +326,7 @@ bool RenderSystem::CheckDevice()
         g_bDeviceResetting = true;
     }
     DestroyDeviceResources();
-    if (pCurDev->m_nAdapter == nCurAdapter)
+    if (pCurDev->m_nAdapter == iCurDev)
     {
         HRESULT hResult = pCurDev->Reset();
         if (LogError(hResult, __FILE__, __LINE__))
@@ -336,8 +336,8 @@ bool RenderSystem::CheckDevice()
     {
         pCurDev->Shutdown(true);
         pCurDev = NULL;
-        nCurAdapter = NO_ADAPTER;
-        HRESULT hResult = InitDevice(nCurAdapter);
+        iCurDev = NO_ADAPTER;
+        HRESULT hResult = InitDevice(iCurDev);
         if (LogError(hResult, __FILE__, __LINE__))
             return false;
     }

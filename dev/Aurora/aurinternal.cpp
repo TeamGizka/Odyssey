@@ -166,7 +166,7 @@ int CAurInternalDX::Initialize(HWND hApplicationWindow, HWND hRenderWindow,
         RenderSystem::Shutdown();
         return FALSE;
     }
-    g_pD3D = RenderSystem::pD3D;
+    g_pD3D = RenderSystem::lpD3D;
     D3DRender::SetD3DDevice(RenderSystem::pCurDev->m_pD3DDevice);
     D3DRender::SetMultiSampleType(D3DMULTISAMPLE_NONE);
     ShowWindow(hApplicationWindow, SW_SHOWNORMAL);

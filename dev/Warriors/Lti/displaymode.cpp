@@ -184,9 +184,9 @@ void DisplayMode::computeTextureFormats(int nAdapter)
     UINT nDevice = nAdapter < 0 && RenderSystem::pCurDev ? RenderSystem::pCurDev->m_nAdapter : 0;
     for (UINT i = 0; i < COLOR_FORMATS; i++)
     {
-        if (RenderSystem::pD3D->CheckDeviceFormat(nDevice, D3DDEVTYPE_HAL, m_eFormat, 0, D3DRTYPE_TEXTURE, s_aeColorFormats[i]) == D3D_OK)
+        if (RenderSystem::lpD3D->CheckDeviceFormat(nDevice, D3DDEVTYPE_HAL, m_eFormat, 0, D3DRTYPE_TEXTURE, s_aeColorFormats[i]) == D3D_OK)
         {
-            bool bTarget = RenderSystem::pD3D->CheckDeviceFormat(nDevice, D3DDEVTYPE_HAL, m_eFormat, D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE,
+            bool bTarget = RenderSystem::lpD3D->CheckDeviceFormat(nDevice, D3DDEVTYPE_HAL, m_eFormat, D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE,
                                                                  s_aeColorFormats[i]) == D3D_OK;
             PixelFormat* pFormat = new PixelFormat;
             pFormat->m_eFormat = s_aeColorFormats[i];
@@ -211,10 +211,10 @@ void DisplayMode::computeDepthFormats(int nAdapter)
     UINT nDevice = nAdapter < 0 && RenderSystem::pCurDev ? RenderSystem::pCurDev->m_nAdapter : 0;
     for (UINT i = 0; i < DEPTH_FORMATS; i++)
     {
-        if (RenderSystem::pD3D->CheckDeviceFormat(nDevice, D3DDEVTYPE_HAL, m_eFormat, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, s_aeDepthFormats[i]) == D3D_OK &&
-            RenderSystem::pD3D->CheckDepthStencilMatch(nDevice, D3DDEVTYPE_HAL, m_eFormat, m_eFormat, s_aeDepthFormats[i]) == D3D_OK)
+        if (RenderSystem::lpD3D->CheckDeviceFormat(nDevice, D3DDEVTYPE_HAL, m_eFormat, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, s_aeDepthFormats[i]) == D3D_OK &&
+            RenderSystem::lpD3D->CheckDepthStencilMatch(nDevice, D3DDEVTYPE_HAL, m_eFormat, m_eFormat, s_aeDepthFormats[i]) == D3D_OK)
         {
-            bool bTexture = RenderSystem::pD3D->CheckDeviceFormat(nDevice, D3DDEVTYPE_HAL, m_eFormat, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_TEXTURE,
+            bool bTexture = RenderSystem::lpD3D->CheckDeviceFormat(nDevice, D3DDEVTYPE_HAL, m_eFormat, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_TEXTURE,
                                                                   s_aeDepthFormats[i]) == D3D_OK;
             PixelFormat* pFormat = new PixelFormat;
             pFormat->m_nRgbBits = 0;
@@ -242,8 +242,8 @@ void DisplayMode::computeMultiSamples(int nAdapter, bool bWindowed)
     MultiSampleType* pType;
     for (UINT i = 0; i < MULTISAMPLE_TYPES; i++)
     {
-        if (RenderSystem::pD3D->CheckDeviceMultiSampleType(nDevice, D3DDEVTYPE_HAL, m_eFormat, bWindowed, s_aeMultiSampleTypes[i], NULL) == D3D_OK &&
-            RenderSystem::pD3D->CheckDeviceMultiSampleType(nDevice, D3DDEVTYPE_HAL, m_eFormat, bWindowed, s_aeMultiSampleTypes[i], NULL) == D3D_OK)
+        if (RenderSystem::lpD3D->CheckDeviceMultiSampleType(nDevice, D3DDEVTYPE_HAL, m_eFormat, bWindowed, s_aeMultiSampleTypes[i], NULL) == D3D_OK &&
+            RenderSystem::lpD3D->CheckDeviceMultiSampleType(nDevice, D3DDEVTYPE_HAL, m_eFormat, bWindowed, s_aeMultiSampleTypes[i], NULL) == D3D_OK)
         {
             pType = new MultiSampleType;
             pType->m_eType = s_aeMultiSampleTypes[i];
