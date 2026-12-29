@@ -36,6 +36,11 @@ extern const int cachelastrenderpath = 0;
 const int usedrawelements = 1;
 static void ImmTexCoord2f(float fU, float fV);
 static void ImmVertex3f(float fX, float fY, float fZ);
+Gob* FindGob(char* sName);
+bool TreeHasGeometry(Part* pPart);
+char TreeSetGeometryFlags(Part* pPart);
+extern List<Gob*> gobs;
+extern char* g_sConsoleBuffer;
 const int weapontrailrender = 1;
 int counttrans = 0;
 int countgobs = 0;
@@ -163,6 +168,12 @@ int countreset()
     counttrans = 0;
     return 0;
 }
+
+void DrawFrame(const Vector& vMinimum, const Vector& vMaximum, const Vector& vColor)
+{
+    D3DRender::DrawAxisAlignedFrame(vMinimum, vMaximum, vColor);
+}
+
 // PC 0x005F5820
 void PartTriMesh::TransformTextureMatrix()
 {
@@ -827,6 +838,11 @@ void RenderGlaze(PartTriMesh* pPart, bool bLightMapped)
     D3DRender::EnablePixelShaders(28, false, 0, 0, 0, 0);
     bCareAboutLum = true;
 }
+
+void RenderGlazeFog(PartTriMesh* pPart)
+{
+}
+
 // PC 0x005F6900
 void RenderGlazeLightMappedEnvPass(PartTriMesh* pPart, bool bLightMapped)
 {
@@ -1852,6 +1868,50 @@ void PartTriMesh::DrawNormals()
     D3DRender::RenderObjectsVC(Aurora::PRIMITIVE_LINES, nPool, 2 * pNode->m_nVertexCount);
     D3DRender::DeletePool(nPool);
 }
+
+char* renderdanglybones(char* sArguments)
+{
+    int nRender;
+
+    if (sscanf(sArguments, "%d", &nRender) == 1)
+    {
+        if (nRender)
+        {
+            nRender = 1;
+        }
+        g_nRenderDanglyBones = nRender;
+
+        Scene* pScene = currentscene;
+        if (pScene == NULL)
+        {
+            pScene = FindScene("scene");
+            if (pScene == NULL)
+            {
+                pScene = FindScene("mainscene");
+            }
+        }
+
+        for (int i = 0; i < gobs.m_nCount; i++)
+        {
+            Gob* pGob = gobs[i];
+            if (pGob->m_pRootPart)
+            {
+                if (TreeHasGeometry(pGob->m_pRootPart))
+                {
+                    pGob->SetObjectFlags(Gob::GOB_FLAG_TEST_VISIBILITY);
+                }
+                else
+                {
+                    pGob->ClearObjectFlags(Gob::GOB_FLAG_TEST_VISIBILITY);
+                }
+                TreeSetGeometryFlags(pGob->m_pRootPart);
+            }
+        }
+    }
+    sprintf(g_sConsoleBuffer, "%d", g_nRenderDanglyBones);
+    return g_sConsoleBuffer;
+}
+
 // PC 0x005F9A90
 void PartDanglyBone::Draw(bool bRenderChildren)
 {
@@ -2522,6 +2582,83 @@ void PartCloth::DrawFromBucket(bool bRenderChildren)
     }
 }
 
+char* setenvironmentmap(char* sArguments)
+{
+    static char sResult[256];
+    char sTexture[64];
+    char sName[64];
+
+    sTexture[0] = 0;
+    sName[0] = 0;
+    sscanf(sArguments, "%s %s", sName, sTexture);
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        sprintf(sResult, "couldn't find object %s", sName);
+        return sResult;
+    }
+    if (stricmp("NULL", sTexture) == 0 || stricmp("0", sTexture) == 0)
+    {
+        pGob->SetEnvironmentMap(NULL);
+        sprintf(sResult, "Setting object %s environmentmap to 0", sName);
+        return sResult;
+    }
+    if (!pGob->SetEnvironmentMap(sTexture))
+    {
+        return "Bad texture!  Environment map not changed.";
+    }
+    sprintf(sResult, "bitmap %s  %s", sArguments, pGob->m_pEnvironmentMap ? "found" : "not found");
+    return sResult;
+}
+
+char* turnoffshadows(char* sArguments)
+{
+    static char sResult[256];
+    char sName[64];
+
+    sName[0] = 0;
+    if (sscanf(sArguments, "%s", sName) != 1)
+    {
+        return "Usage: turnoffshadowing <gobname>";
+    }
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        sprintf(sResult, "couldn't find object %s", sName);
+        return sResult;
+    }
+    pGob->TurnOffShadows();
+    return "Success, shadowing turned off for specified gob.";
+}
+
+char* turnonshadows(char* sArguments)
+{
+    static char sResult[256];
+    char sName[64];
+    int nShadowType = 0;
+
+    sName[0] = 0;
+    if (sscanf(sArguments, "%s%d", sName, &nShadowType) != 2)
+    {
+        return "Usage: turnonshadowing <gobname> <Shadow Type>";
+    }
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        sprintf(sResult, "couldn't find object %s", sName);
+        return sResult;
+    }
+    if (nShadowType == 1)
+    {
+        pGob->TurnOnFullShadows();
+    }
+    else
+    {
+        pGob->TurnOnHalfShadows();
+    }
+    return "Success, shadowing turned on for specified gob.";
+}
+
 // PC 0x005F9CF0
 void PartLight::Mat()
 {
@@ -2855,6 +2992,19 @@ void Gob::RenderBlur()
     m_qPreviousOrientation = m_qOrientation;
     D3DRender::PopCurrentMatrix();
 }
+
+void RenderBoundingBox(const Vector& vMinimum, const Vector& vMaximum, const Vector& vColor)
+{
+    D3DRender::Disable(Aurora::ENABLE_CULL_FACE);
+    Vector vUpper = vMaximum;
+    if (vUpper.m_fZ <= 0.1f)
+    {
+        vUpper.m_fZ = 0.1f;
+    }
+    D3DRender::DrawAxisAlignedFrame(vMinimum, vUpper, vColor);
+    D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
+}
+
 // PC 0x005FB250
 bool PartTriMesh::IsRenderable()
 {
@@ -2979,4 +3129,98 @@ void PartTriMesh::SetupVertexArrays()
                                             pNode->m_pVertexData->m_anOffset[nStream], nStream);
         }
     }
+}
+
+char* setpersonalradius(char* sArguments)
+{
+    char sName[64];
+    float fRadius = 0.0f;
+
+    sscanf(sArguments, "%s %f", sName, &fRadius);
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "no object by that name";
+    }
+    pGob->m_fPersonalSpaceRadius = fRadius;
+    return "done";
+}
+
+char* setpath(char* sArguments)
+{
+    char sName[64];
+
+    sscanf(sArguments, "%s", sName);
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "no object by that name";
+    }
+    pGob->m_PathInfo.m_nCoordinates = 12;
+    pGob->m_PathInfo.m_pfCoordinates = testpath;
+    return "done";
+}
+
+static void SetPartAlpha(Part* pPart, float fAlpha)
+{
+    if (pPart->AsPartTriMesh())
+    {
+        pPart->AsPartTriMesh()->m_fAlpha = fAlpha;
+    }
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    {
+        SetPartAlpha(pPart->m_lstChildren[i], fAlpha);
+    }
+}
+
+char* setalpha(char* sArguments)
+{
+    char sName[64];
+    float fAlpha = 1.0f;
+
+    sscanf(sArguments, "%s %f", sName, &fAlpha);
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "no object by that name";
+    }
+    SetPartAlpha(pGob->m_pRootPart, fAlpha);
+    return "done";
+}
+
+char* setseparatespecular(char* sArguments)
+{
+    return "Success";
+}
+
+void setalpha(CAurObject* pObject, float fAlpha)
+{
+    SetPartAlpha(((Gob*)pObject)->m_pRootPart, fAlpha);
+}
+
+char* modalpha(char* sArguments)
+{
+    char sName[128];
+    float fAlpha;
+
+    if (sArguments == NULL || *sArguments == 0)
+    {
+        return "modalpha <gobname> <alpha>";
+    }
+    int nArguments = sscanf(sArguments, "%s %f", sName, &fAlpha);
+    if (nArguments == 0)
+    {
+        return "modalpha <gobname> <alpha>";
+    }
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "could not find gob";
+    }
+    if (nArguments == 2)
+    {
+        pGob->SetModAlpha(fAlpha);
+    }
+    sprintf(g_sConsoleBuffer, "%f", pGob->GetModAlpha());
+    return g_sConsoleBuffer;
 }
