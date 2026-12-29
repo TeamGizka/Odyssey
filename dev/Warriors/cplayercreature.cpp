@@ -1197,11 +1197,11 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
     }
     GetCamTransitionManager()->m_bReserved13 = true;
     GetCamTransitionManager()->m_bReserved14 = true;
-    if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
-    {
-        m_nReserved4480 = TRUE;
-        GetCamTransitionManager()->InitiateTransition(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
-    }
+    SetCameraBehavior(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
+
+    // the rooms are drawn by the visibility list of the layout, if it has one
+
+
     BOOL bVisibility = FALSE;
     m_nRoom = -1;
     if (pArea->m_nRooms > 0)
