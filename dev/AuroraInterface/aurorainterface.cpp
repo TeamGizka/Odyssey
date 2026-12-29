@@ -197,6 +197,7 @@ CExoLinkedList CAuroraInterface::m_lstRequestedModel;
 //
 //
 //
+//
 
 // PC 0x005D6B00
 static char* GetResourceImagePath()
