@@ -31,8 +31,8 @@
 #define INGAMELOOP_PAGE_DEMO_END 49
 
 // The area that ends the demo, and the waypoint an area transition uses when it names none
-CExoString g_sWorldMapArea("worldmap");
-CExoString g_sStartWaypoint("start");
+CExoString CTrigger::WORLDMAP_TRANSITION("worldmap");
+CExoString CTrigger::DEFAULT_DESTINATION_WAYPOINT("start");
 
 //
 //
@@ -806,7 +806,7 @@ void CTrigger::OnEnterAreaTransition()
     {
         return;
     }
-    if (GetLinkedToArea() == g_sWorldMapArea)
+    if (GetLinkedToArea() == WORLDMAP_TRANSITION)
     {
         if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))
         {
@@ -819,7 +819,7 @@ void CTrigger::OnEnterAreaTransition()
     CExoString sWaypoint(GetLinkedToTag());
     if (sWaypoint == "")
     {
-        sWaypoint = g_sStartWaypoint;
+        sWaypoint = DEFAULT_DESTINATION_WAYPOINT;
     }
     if (m_nRandomEncounter)
     {

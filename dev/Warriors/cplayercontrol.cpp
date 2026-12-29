@@ -32,6 +32,8 @@
 
 // 60 degrees; within them a run is one towards the combat target
 #define COMBAT_FORWARD_ANGLE            (PI / 3.0f)
+
+static int playerIsEvading = FALSE;
 #define INPUT_CLASS_EXPLORE             5
 #define SAME_INPUT_COSINE               0.985f
 #define STAND_STILL_SPEED               0.25
@@ -53,8 +55,6 @@ extern float g_fCombatRunDelay;
 extern float g_fTimeInCombatDirectionForward;
 float g_fLJoystickScale = 1.0f;
 
-//
-//
 //
 //
 //
@@ -916,19 +916,19 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
             SetVector(vVelocity, 0.0f, 0.0f, 0.0f);
         }
 
-        // the first frame of an evasion pushes the player off
-        static int bEvading = FALSE;
+        // the first frame of an evasion
+        // pushes the player off
         if (pPlayerCreature->GetStatus(STATUS_EVASION))
         {
-            if (!bEvading)
+            if (!playerIsEvading)
             {
-                bEvading = TRUE;
+                playerIsEvading = TRUE;
                 vVelocity.m_fY += 1.0f;
             }
         }
         else
         {
-            bEvading = FALSE;
+            playerIsEvading = FALSE;
         }
         cMoveData.m_vDesiredOrientation = vOrientation;
         cMoveData.SetDesiredVelocity(vVelocity);

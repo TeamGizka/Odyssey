@@ -149,7 +149,7 @@ public:
     CGameObject* GetObject(CObjectId oidObject);
     int InsertObjectID(CObjectId oidObject);
 
-    static CExoArrayList<CAnimationList*> m_lAnimationLists;
+    static CExoArrayList<CAnimationList*> m_Animations;
     static CExoArrayList<C2DA*> m_2daArray;
 
     BOOL m_bUpdating;                        // +4

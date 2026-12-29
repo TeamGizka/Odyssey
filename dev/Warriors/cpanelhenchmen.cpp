@@ -19,7 +19,7 @@
 #include "../exosound/exosound.h"
 
 extern int Kiosk;
-static CSoundCue s_cHenchmanCue;
+CSoundCue CPanelHenchmen::m_cQuoteCue;
 
 // The henchmen as the panel numbers them: the two forms of the last one are henchmen of their own here
 #define HENCHMAN_KANG               1
@@ -322,8 +322,8 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
                     UpdateCombatModeLabel(pControl->GetUserData());
                     g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearPassiveSelection(TRUE);
                 }
-                s_cHenchmanCue.Stop(TRUE);
-                g_pExoSound->Play2DCue(&s_cHenchmanCue, pPlayer->GetHenchmanQuote(nHenchman, nSubtype), (unsigned int)-1, FALSE, FALSE);
+                m_cQuoteCue.Stop(TRUE);
+                g_pExoSound->Play2DCue(&m_cQuoteCue, pPlayer->GetHenchmanQuote(nHenchman, nSubtype), (unsigned int)-1, FALSE, FALSE);
             }
             else
             {

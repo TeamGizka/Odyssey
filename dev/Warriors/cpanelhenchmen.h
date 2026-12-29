@@ -44,6 +44,8 @@ public:
     CGuiListBox m_lbDesc;                   // +13736
     CGuiLabel m_lblLegend;                  // +15092
     CGuiLabel m_lblHen;                     // +15588
+
+    static CSoundCue m_cQuoteCue;
 };
 
 #endif

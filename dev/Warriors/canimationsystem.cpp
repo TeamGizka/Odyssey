@@ -47,11 +47,11 @@
 #define TWITCH_OVERPLAYED_STEP              4
 #define TWITCH_OVERPLAYED_DECAY             5
 
-CExoArrayList<CAnimationList*> CAnimationSystem::m_lAnimationLists;
+CExoArrayList<CAnimationList*> CAnimationSystem::m_Animations;
 CExoArrayList<C2DA*> CAnimationSystem::m_2daArray;
 
 int g_nNumAnims;
-BOOL g_bBalanceTwitches = TRUE;
+BOOL g_bAllowTwitchHistory = TRUE;
 
 // Switch: the animation a model plays is matched to ours by its name
 const int enableanimationnames = 1;
@@ -270,17 +270,17 @@ CAnimationSystem::~CAnimationSystem()
     }
     m_2daArray.RemoveAll();
 
-    for (int i = 0; i < m_lAnimationLists.num; i++)
+    for (int i = 0; i < m_Animations.num; i++)
     {
-        int nAnimations = m_lAnimationLists[i]->m_lAnimations.num;
+        int nAnimations = m_Animations[i]->m_lAnimations.num;
         for (int j = 0; j < nAnimations; j++)
         {
-            delete m_lAnimationLists[i]->m_lAnimations[j];
-            m_lAnimationLists[i]->m_lAnimations[j] = NULL;
+            delete m_Animations[i]->m_lAnimations[j];
+            m_Animations[i]->m_lAnimations[j] = NULL;
         }
-        delete m_lAnimationLists[i];
+        delete m_Animations[i];
     }
-    m_lAnimationLists.RemoveAll();
+    m_Animations.RemoveAll();
 }
 
 // Repeats the animation when its delay is over. TRUE: no longer active.
@@ -1305,12 +1305,12 @@ CAnimation::CAnimation()
 // PC 0x00406880
 int CAnimationSystem::GetIndexOfID(CObjectId oidObject)
 {
-    int nIndex = BinarySearchForID(oidObject, 0, m_lAnimationLists.num - 1);
-    if (nIndex >= m_lAnimationLists.num || m_lAnimationLists[nIndex]->m_oidObject != oidObject)
+    int nIndex = BinarySearchForID(oidObject, 0, m_Animations.num - 1);
+    if (nIndex >= m_Animations.num || m_Animations[nIndex]->m_oidObject != oidObject)
     {
         CAnimationList* pList = new CAnimationList;
         pList->m_oidObject = oidObject;
-        m_lAnimationLists.Insert(pList, nIndex);
+        m_Animations.Insert(pList, nIndex);
     }
     return nIndex;
 }
@@ -1323,7 +1323,7 @@ int CAnimationSystem::BinarySearchForID(CObjectId oidObject, int nFirst, int nLa
     while (nFirst < nLast)
     {
         nIndex = (nFirst + nLast) / 2;
-        unsigned long nId = m_lAnimationLists[nIndex]->m_oidObject.GetId();
+        unsigned long nId = m_Animations[nIndex]->m_oidObject.GetId();
         if (oidObject.GetId() < nId)
         {
             nLast = nIndex;
@@ -1359,7 +1359,7 @@ CAnimation* CAnimationSystem::GetCurrentAnimation(CGameObject* pObject)
     {
         return NULL;
     }
-    CExoArrayList<CAnimation*>& lAnimations = m_lAnimationLists[nIndex]->m_lAnimations;
+    CExoArrayList<CAnimation*>& lAnimations = m_Animations[nIndex]->m_lAnimations;
 
     char* sName;
     float fTime;
@@ -1391,7 +1391,7 @@ CAnimation* CAnimationSystem::StoreAnimation(CAnimation& cAnimation)
     {
         return NULL;
     }
-    CExoArrayList<CAnimation*>& lAnimations = m_lAnimationLists[nIndex]->m_lAnimations;
+    CExoArrayList<CAnimation*>& lAnimations = m_Animations[nIndex]->m_lAnimations;
     if (lAnimations.num >= ANIMATION_MAX_STORED && !(cAnimation.m_nFlags & ANIMATION_FLAG_NO_CLEANUP))
     {
         CleanAnimList(GetAnimatedObject(cAnimation.GetObjectId()), lAnimations);
@@ -1551,7 +1551,7 @@ BOOL CAnimationSystem::FindRandomTwitchAnimation(CAnimation& cAnimation, int nGr
             bFound = TRUE;
             int nFirstOverplayed = g_pRules->m_cAnimations.GetTwitchOverplayed(nFirstAnim);
             int nSecondOverplayed = g_pRules->m_cAnimations.GetTwitchOverplayed(nAnimation);
-            if (nFirstOverplayed > nSecondOverplayed && g_bBalanceTwitches)
+            if (nFirstOverplayed > nSecondOverplayed && g_bAllowTwitchHistory)
             {
                 cAnimation.m_nAnimation = nAnimation;
                 nSecondOverplayed += TWITCH_OVERPLAYED_STEP;
@@ -1571,7 +1571,7 @@ BOOL CAnimationSystem::FindRandomTwitchAnimation(CAnimation& cAnimation, int nGr
             }
             nFirstOverplayed = max(nFirstOverplayed, 0);
             nSecondOverplayed = max(nSecondOverplayed, 0);
-            if (!g_bBalanceTwitches)
+            if (!g_bAllowTwitchHistory)
             {
                 nSecondOverplayed = 0;
                 nFirstOverplayed = 0;

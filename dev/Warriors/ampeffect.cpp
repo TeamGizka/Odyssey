@@ -14,10 +14,10 @@
 
 #define AMP_DEFAULT_FADE            0.8f
 
-float CAmpEffect::m_fBlendTimes[AMPEFFECT_MAX_EFFECTS];
-int CAmpEffect::m_nNumEffects;
-CInterpNodeBase* CAmpEffect::m_pInterpNode;
-CResRef CAmpEffect::m_cResRefs[AMPEFFECT_MAX_EFFECTS];
+float CAmpEffect::m_fEffectStackBlendTimes[AMPEFFECT_MAX_EFFECTS];
+int CAmpEffect::m_nNumActive;
+CInterpNodeBase* CAmpEffect::m_pInterpOff;
+CResRef CAmpEffect::m_rrEffectStack[AMPEFFECT_MAX_EFFECTS];
 
 // PC 0x00501620
 int CAmpEffect::Create(const CResRef& cResRef, float fBlendTime)
@@ -34,7 +34,7 @@ int CAmpEffect::Create(const CResRef& cResRef, float fBlendTime)
     {
         return FALSE;
     }
-    if (m_nNumEffects >= AMPEFFECT_MAX_EFFECTS - 1)
+    if (m_nNumActive >= AMPEFFECT_MAX_EFFECTS - 1)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CAmpEffect::Create(): Stack Overflow");
         return FALSE;
@@ -43,15 +43,15 @@ int CAmpEffect::Create(const CResRef& cResRef, float fBlendTime)
     BOOL bLoaded = LoadAmpFileToArrays(cResRef, nRed, nGreen, nBlue);
     if (bLoaded)
     {
-        m_fBlendTimes[m_nNumEffects] = fBlendTime;
-        m_cResRefs[m_nNumEffects++] = cResRef;
+        m_fEffectStackBlendTimes[m_nNumActive] = fBlendTime;
+        m_rrEffectStack[m_nNumActive++] = cResRef;
         g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->SetBrightenEnabled(true);
         D3DRender::SetBrightenCurves(nRed, nGreen, nBlue, fBlendTime);
-        if (m_pInterpNode)
+        if (m_pInterpOff)
         {
-            g_pAppBase->m_cInterpManager.Remove(m_pInterpNode);
-            delete m_pInterpNode;
-            m_pInterpNode = NULL;
+            g_pAppBase->m_cInterpManager.Remove(m_pInterpOff);
+            delete m_pInterpOff;
+            m_pInterpOff = NULL;
         }
     }
     return bLoaded;
@@ -62,30 +62,30 @@ void CAmpEffect::ClearAll()
 {
     unsigned char nLinear[AMP_CURVE_SIZE];
 
-    m_nNumEffects = 0;
+    m_nNumActive = 0;
     for (int i = 0; i < AMP_CURVE_SIZE; i++)
     {
         nLinear[i] = i;
     }
     D3DRender::SetBrightenCurves(nLinear, nLinear, nLinear, AMP_DEFAULT_FADE);
-    if (m_pInterpNode)
+    if (m_pInterpOff)
     {
-        g_pAppBase->m_cInterpManager.Remove(m_pInterpNode);
-        delete m_pInterpNode;
-        m_pInterpNode = NULL;
+        g_pAppBase->m_cInterpManager.Remove(m_pInterpOff);
+        delete m_pInterpOff;
+        m_pInterpOff = NULL;
     }
 }
 
 // PC 0x00501930
 void CAmpEffect::RemoveTop()
 {
-    if (m_nNumEffects == 0)
+    if (m_nNumActive == 0)
     {
         ClearAll();
     }
     else
     {
-        Remove(m_cResRefs[m_nNumEffects - 1]);
+        Remove(m_rrEffectStack[m_nNumActive - 1]);
     }
 }
 
@@ -98,31 +98,31 @@ void CAmpEffect::Remove(CResRef& cResRef)
     }
 
     BOOL bTop = FALSE;
-    for (int i = 0; i < m_nNumEffects; i++)
+    for (int i = 0; i < m_nNumActive; i++)
     {
-        if (m_cResRefs[i] == cResRef)
+        if (m_rrEffectStack[i] == cResRef)
         {
-            if (i == m_nNumEffects - 1)
+            if (i == m_nNumActive - 1)
             {
                 bTop = TRUE;
             }
-            for (int j = i; j < m_nNumEffects - 1; j++)
+            for (int j = i; j < m_nNumActive - 1; j++)
             {
-                m_cResRefs[j] = m_cResRefs[j + 1];
-                m_fBlendTimes[j] = m_fBlendTimes[j + 1];
+                m_rrEffectStack[j] = m_rrEffectStack[j + 1];
+                m_fEffectStackBlendTimes[j] = m_fEffectStackBlendTimes[j + 1];
             }
-            m_nNumEffects--;
+            m_nNumActive--;
             break;
         }
     }
 
-    if (m_nNumEffects == 0)
+    if (m_nNumActive == 0)
     {
         ClearAll();
     }
     else if (bTop)
     {
-        Create(m_cResRefs[m_nNumEffects - 1], m_fBlendTimes[m_nNumEffects - 1]);
+        Create(m_rrEffectStack[m_nNumActive - 1], m_fEffectStackBlendTimes[m_nNumActive - 1]);
     }
 }
 

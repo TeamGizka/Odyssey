@@ -24,6 +24,16 @@ public:
     void Init(CCreature* pCreature);
 
     PartCollision* m_apFighterParts[CDFIGHTER_MAX_PARTS]; // +44
+
+    static char* m_PartNamesAux[];
+    static char* m_PartNamesAuxGolem[];
+    static char* m_PartNamesAuxRat[];
+    static char* m_PartNamesAuxToad[];
+    static char* m_PartNamesAuxElephant[];
+    static char* m_PartNamesAuxBull[];
+    static char* m_PartNamesAuxHorse[];
+    static char* m_PartNamesAuxFox[];
+    static char* m_PartNamesAuxDweller[];
 };
 
 #endif

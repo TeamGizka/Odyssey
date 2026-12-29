@@ -52,10 +52,10 @@
 #define MAX_OF(a, b)                (((a) < (b)) ? (b) : (a))
 
 // How strongly the amulet and its slots light up
-static float g_fAmuletAlpha = 0.23f;
-static float g_afSlotAlpha[AMULET_NUM_OPEN_SLOTS] = { 0.23f, 0.25f, 0.25f, 0.28f, 0.28f, 0.28f, 0.28f };
+// The amulet itself, then its slots
+static float g_pfAmuletAlphas[AMULET_NUM_OPEN_SLOTS + 1] = { 0.23f, 0.23f, 0.25f, 0.25f, 0.28f, 0.28f, 0.28f, 0.28f };
 
-CExoArrayList<CGuiControl*> g_lControlsToDelete;
+CExoArrayList<CGuiControl*> g_guiDeleteList;
 
 //
 //
@@ -782,9 +782,9 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
         InitControl(m_pGemSlots[nSlot], sTag, TRUE);
         m_pGemSlots[nSlot].m_cFlash.SetExtent(m_pGemSlots[nSlot].m_cBorder.m_cExtent);
         m_pGemSlots[nSlot].m_cFlash.m_cParams.SetFillImage("ui_impact");
-        m_pGemSlots[nSlot].m_cBorder.m_cParams.SetAlpha(g_afSlotAlpha[nSlot]);
+        m_pGemSlots[nSlot].m_cBorder.m_cParams.SetAlpha(g_pfAmuletAlphas[nSlot + 1]);
     }
-    m_lblAmulet.m_cBorder.m_cParams.SetAlpha(g_fAmuletAlpha);
+    m_lblAmulet.m_cBorder.m_cParams.SetAlpha(g_pfAmuletAlphas[0]);
     if (!bNoGems && Kiosk != 1)
     {
         m_btnSelect.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelAmuletBase::OnEquipButtonPress);
@@ -984,7 +984,7 @@ void CPanelAmuletBase::LoadGemList()
     }
     for (i = 0; i < m_lbGems.GetNumItems(); i++)
     {
-        g_lControlsToDelete.Add(m_lbGems.GetControl(i));
+        g_guiDeleteList.Add(m_lbGems.GetControl(i));
     }
     m_lbGems.AddControls(lControls, FALSE, FALSE, TRUE, TRUE);
 }

@@ -32,6 +32,8 @@ public:
     void SetRandomImage(int);
 
     int m_abImageShown[NUM_STATIC_IMAGES];  // +212
+
+    static const char* m_pSplashScreens[NUM_STATIC_IMAGES];
 };
 
 ///////////////////////////////////////////////////////////////////////////////

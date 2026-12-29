@@ -145,7 +145,7 @@ static Vector vWhite(0.91f, 0.91f, 0.91f);
 
 
 
-static const char* g_aszStaticImages[NUM_STATIC_IMAGES] =
+const char* CPanelStatic::m_pSplashScreens[NUM_STATIC_IMAGES] =
 {
     "ui_ls_tiger", "ui_ls_furious", "ui_ls_lu", "ui_ls_monk", "ui_ls_scholar", "ui_ls_wu", "ui_ls_radient"
 };
@@ -6879,6 +6879,6 @@ void CPanelStatic::SetRandomStaticImage()
         nImage = g_pExoBase->Random() % NUM_STATIC_IMAGES;
     }
     m_abImageShown[nImage] = TRUE;
-    CExoString sImage(g_aszStaticImages[nImage]);
+    CExoString sImage(m_pSplashScreens[nImage]);
     SetBackground(CResRef(sImage));
 }

@@ -3109,10 +3109,10 @@ void CAppBase::UpdateGamePaused()
         CAurCamera* pCamera = GetCampaign()->GetCamera();
         HandleInputPanic();
         ProcessInput();
-        while (g_lControlsToDelete.num)
+        while (g_guiDeleteList.num)
         {
-            delete g_lControlsToDelete[0];
-            g_lControlsToDelete.DelIndex(0);
+            delete g_guiDeleteList[0];
+            g_guiDeleteList.DelIndex(0);
         }
         UpdateCombatPaused();
         if (g_pExoSound)
@@ -3175,7 +3175,7 @@ void CAppBase::PreRebootCleanup()
     AurDisableScanNoise();
     AurSetSaturationParams(Vector(1.0f, 1.0f, 1.0f), 0.0f, Vector(1.0f, 1.0f, 1.0f), 0.0f);
     SOUNDAPI_StopAll();
-    CAmpEffect::m_pInterpNode = NULL;
+    CAmpEffect::m_pInterpOff = NULL;
     if (m_pGameOptions && m_pRebootInfo && m_pRebootInfo->GetType() != REBOOT_TYPE_MINIGAME)
         m_pGameOptions->RestoreCombatDifficulty();
     if (m_pAIMaster)

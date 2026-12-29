@@ -18,7 +18,7 @@ class CGem;
 class CManagerWarriors;
 
 // The controls taken out of a list, deleted after the input of the frame
-extern CExoArrayList<CGuiControl*> g_lControlsToDelete;
+extern CExoArrayList<CGuiControl*> g_guiDeleteList;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiEquipableGemButton

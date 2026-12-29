@@ -24,10 +24,10 @@ public:
     static void Remove(CResRef& cResRef);
     static void RemoveTop();
 
-    static float m_fBlendTimes[AMPEFFECT_MAX_EFFECTS];
-    static int m_nNumEffects;
-    static CInterpNodeBase* m_pInterpNode;
-    static CResRef m_cResRefs[AMPEFFECT_MAX_EFFECTS];
+    static float m_fEffectStackBlendTimes[AMPEFFECT_MAX_EFFECTS];
+    static int m_nNumActive;
+    static CInterpNodeBase* m_pInterpOff;
+    static CResRef m_rrEffectStack[AMPEFFECT_MAX_EFFECTS];
 };
 
 #endif

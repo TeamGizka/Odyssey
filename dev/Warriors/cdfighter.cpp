@@ -9,7 +9,7 @@
 #include "CCreature.h"
 
 // The parts of the nine kinds of skeleton
-static char* s_apszSkeletonParts0[] =
+char* CCdFighter::m_PartNamesAux[] =
 {
     "BLArmUppeL01_Collision",
     "UlnaL01_Collision",
@@ -24,7 +24,7 @@ static char* s_apszSkeletonParts0[] =
     "HeadBone_Collision"
 };
 
-static char* s_apszSkeletonParts1[] =
+char* CCdFighter::m_PartNamesAuxGolem[] =
 {
     "ArmUppeL_Collision",
     "ArmLoweL_Collision",
@@ -41,7 +41,7 @@ static char* s_apszSkeletonParts1[] =
     "HandR_Collision"
 };
 
-static char* s_apszSkeletonParts2[] =
+char* CCdFighter::m_PartNamesAuxRat[] =
 {
     "BLArmUppeL01_Collision",
     "UlnaL01_Collision",
@@ -56,7 +56,7 @@ static char* s_apszSkeletonParts2[] =
     "HeadBone_Collision"
 };
 
-static char* s_apszSkeletonParts3[] =
+char* CCdFighter::m_PartNamesAuxToad[] =
 {
     "BLArmUppeL01_Collision",
     "UlnaL01_Collision",
@@ -74,7 +74,7 @@ static char* s_apszSkeletonParts3[] =
     "Tong3_Collision"
 };
 
-static char* s_apszSkeletonParts4[] =
+char* CCdFighter::m_PartNamesAuxElephant[] =
 {
     "BLArmUppeL01_Collision",
     "UlnaL01_Collision",
@@ -90,7 +90,7 @@ static char* s_apszSkeletonParts4[] =
     "FaceTrun0_Collision"
 };
 
-static char* s_apszSkeletonParts5[] =
+char* CCdFighter::m_PartNamesAuxBull[] =
 {
     "BLArmUppeL01_Collision",
     "UlnaL01_Collision",
@@ -105,7 +105,7 @@ static char* s_apszSkeletonParts5[] =
     "HeadBone_Collision"
 };
 
-static char* s_apszSkeletonParts6[] =
+char* CCdFighter::m_PartNamesAuxHorse[] =
 {
     "BLArmUppeL01_Collision",
     "UlnaL01_Collision",
@@ -120,7 +120,7 @@ static char* s_apszSkeletonParts6[] =
     "HeadBone_Collision"
 };
 
-static char* s_apszSkeletonParts7[] =
+char* CCdFighter::m_PartNamesAuxFox[] =
 {
     "BLArmUppeL01_Collision",
     "UlnaL01_Collision",
@@ -137,7 +137,7 @@ static char* s_apszSkeletonParts7[] =
     "LegLoweR_Collision"
 };
 
-static char* s_apszSkeletonParts8[] =
+char* CCdFighter::m_PartNamesAuxDweller[] =
 {
     "BLArmUppeL01_Collision",
     "UlnaL01_Collision",
@@ -236,39 +236,39 @@ CCdFighter::CCdFighter(CCreature* pCreature, int nSkeleton)
     {
         case 0:
             m_nParts = 11;
-            m_ppNames = s_apszSkeletonParts0;
+            m_ppNames = m_PartNamesAux;
             break;
         case 1:
             m_nParts = 13;
-            m_ppNames = s_apszSkeletonParts1;
+            m_ppNames = m_PartNamesAuxGolem;
             break;
         case 2:
             m_nParts = 11;
-            m_ppNames = s_apszSkeletonParts2;
+            m_ppNames = m_PartNamesAuxRat;
             break;
         case 3:
             m_nParts = 14;
-            m_ppNames = s_apszSkeletonParts3;
+            m_ppNames = m_PartNamesAuxToad;
             break;
         case 4:
             m_nParts = 12;
-            m_ppNames = s_apszSkeletonParts4;
+            m_ppNames = m_PartNamesAuxElephant;
             break;
         case 5:
             m_nParts = 11;
-            m_ppNames = s_apszSkeletonParts5;
+            m_ppNames = m_PartNamesAuxBull;
             break;
         case 6:
             m_nParts = 11;
-            m_ppNames = s_apszSkeletonParts6;
+            m_ppNames = m_PartNamesAuxHorse;
             break;
         case 7:
             m_nParts = 13;
-            m_ppNames = s_apszSkeletonParts7;
+            m_ppNames = m_PartNamesAuxFox;
             break;
         case 8:
             m_nParts = 10;
-            m_ppNames = s_apszSkeletonParts8;
+            m_ppNames = m_PartNamesAuxDweller;
             break;
         default:
             m_nParts = 0;
