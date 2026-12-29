@@ -458,14 +458,14 @@ unsigned int AurDirectX::D3DUsageConvert(unsigned int nUsage)
 unsigned int AurDirectX::D3DFormatConvert(unsigned long nFormat)
 {
     unsigned int nFVF = 0;
-    if (nFormat & 0x10)
-        nFVF |= D3DFVF_XYZ;
-    if (nFormat & 2)
-        nFVF |= D3DFVF_NORMAL;
     if (nFormat & 1)
         nFVF |= D3DFVF_DIFFUSE;
+    if (nFormat & 2)
+        nFVF |= D3DFVF_NORMAL;
     if (nFormat & 8)
         nFVF |= D3DFVF_SPECULAR;
+    if (nFormat & 0x10)
+        nFVF |= D3DFVF_XYZ;
     if (nFormat & 0x1000)
         nFVF |= D3DFVF_TEX1;
     if (nFormat & 0x2000)
@@ -13554,7 +13554,10 @@ void D3DRender::GetTexLevelParameter(int nLevel, Aurora::AuroraCompressionQuerie
     switch (nQuery)
     {
     case Aurora::COMPRESSION_QUERY_COMPRESSED:
-        *pnValue = cDesc.Format == D3DFMT_DXT1 || cDesc.Format == D3DFMT_DXT5;
+        if (cDesc.Format == D3DFMT_DXT1 || cDesc.Format == D3DFMT_DXT5)
+            *pnValue = TRUE;
+        else
+            *pnValue = FALSE;
         break;
     case Aurora::COMPRESSION_QUERY_IMAGE_SIZE:
         OutputDebugString("Need to fix IMAGE_SIZE query for textures.\n");
@@ -13583,9 +13586,6 @@ void D3DRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, un
     Dx9State::SetStreamSource(cm_uiCurrentStage + 3, GetPool(nPool), 0, nStride);
 }
 
-//
-//
-//
 //
 //
 //
