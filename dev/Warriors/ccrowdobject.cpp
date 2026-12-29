@@ -2408,7 +2408,7 @@ Vector CCrowdVehicle::SteerConstrain(Vector vSteer)
 {
     const float fMaxTurn = 45.0f;
     Vector vResult(0.0f, 0.0f, 0.0f);
-    float fAngle = (float)acos((double)(normalize(vSteer) * normalize(m_vOrientation))) * RAD_TO_DEG;
+    float fAngle = (float)acos((double)(normalize(vSteer) * normalize(m_vOrientation))) * (180.0f / PI);
 
     if (fAngle > fMaxTurn)
     {
