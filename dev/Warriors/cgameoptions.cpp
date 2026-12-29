@@ -129,30 +129,6 @@ void CGameOptions::SetDefaults()
     m_nShellChapter = 1;
 }
 
-// PC 0x00456E10
-void CGameOptions::SetControllerType(int nType)
-{
-    switch (nType)
-    {
-    case GAMEOPTIONS_CONTROLLER_STANDARD:
-        m_nControllerType = GAMEOPTIONS_CONTROLLER_STANDARD;
-        m_cControllerLayout = "ctrl_stand";
-        break;
-    case GAMEOPTIONS_CONTROLLER_TYPE_S:
-        m_nControllerType = GAMEOPTIONS_CONTROLLER_TYPE_S;
-        m_cControllerLayout = "ctrl_stype";
-        break;
-    case GAMEOPTIONS_CONTROLLER_TYPE_S2:
-        m_nControllerType = GAMEOPTIONS_CONTROLLER_TYPE_S2;
-        m_cControllerLayout = "ctrl_stype";
-        break;
-    default:
-        m_nControllerType = GAMEOPTIONS_CONTROLLER_TYPE_S3;
-        m_cControllerLayout = "ctrl_stype";
-        break;
-    }
-}
-
 // PC 0x00457CE0
 CGameOptions::~CGameOptions()
 {
@@ -213,6 +189,37 @@ void CGameOptions::SaveToDisk()
     }
 }
 
+// PC 0x004578A0
+void CGameOptions::LoadFromDisk()
+{
+    SetDefaults();
+
+    m_nSoundFXVolume = SettingsSerializer::GetSetting("Sound", "SoundFXVolume", m_nSoundFXVolume, false, true);
+    m_nMusicVolume = SettingsSerializer::GetSetting("Sound", "MusicVolume", m_nMusicVolume, false, true);
+    m_nMovieVolume = SettingsSerializer::GetSetting("Sound", "MovieVolume", m_nMovieVolume, false, true);
+    m_nVoiceVolume = SettingsSerializer::GetSetting("Sound", "VoiceVolume", m_nVoiceVolume, false, true);
+    m_nCombatDifficulty = SettingsSerializer::GetSetting("Difficulty", "Combat", m_nCombatDifficulty, false, true);
+    m_nMinigameDifficulty = SettingsSerializer::GetSetting("Difficulty", "Minigame", m_nMinigameDifficulty, false, true);
+    m_nSavedMinigameDifficulty = m_nMinigameDifficulty;
+    m_nSubtitles = SettingsSerializer::GetSetting("Feedback", "Subtitles", m_nSubtitles, false, true);
+    m_bRumble = SettingsSerializer::GetSetting("Feedback", "Rumble", m_bRumble, false, true);
+    m_nMiniMapMode = SettingsSerializer::GetSetting("Feedback", "MiniMapMode", m_nMiniMapMode, false, true);
+    CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
+    if (pTlkTable->m_pTlkFile[0] && pTlkTable->m_pTlkFile[0]->m_header.LanguageType == 0)
+    {
+        m_bGore = SettingsSerializer::GetSetting("Feedback", "Gore", m_bGore, false, true);
+    }
+    m_nShellChapter = SettingsSerializer::GetSetting("Game", "ShellChapter", m_nShellChapter, false, true);
+    m_bSaveGameSortAscending = SettingsSerializer::GetSetting("Game", "SaveGameSortAscending", m_bSaveGameSortAscending, false, true);
+    m_nMGStatus = SettingsSerializer::GetSetting("Minigame", "MGStatus", m_nMGStatus, false, true);
+
+    if (SettingsSerializer::GetSetting("Sound", "NoSound", 0, false, true))
+    {
+        m_nSubtitles = 0;
+    }
+    m_nSavedCombatDifficulty = m_nCombatDifficulty;
+}
+
 // PC 0x00456D80
 void CGameOptions::SetCombatDifficulty(unsigned int nDifficulty)
 {
@@ -254,6 +261,30 @@ int CGameOptions::SetMinigameDifficulty(unsigned int nDifficulty)
     }
     m_nMinigameDifficulty = nDifficulty;
     return m_nMinigameDifficulty;
+}
+
+// PC 0x00456E10
+void CGameOptions::SetControllerType(int nType)
+{
+    switch (nType)
+    {
+    case GAMEOPTIONS_CONTROLLER_STANDARD:
+        m_nControllerType = GAMEOPTIONS_CONTROLLER_STANDARD;
+        m_cControllerLayout = "ctrl_stand";
+        break;
+    case GAMEOPTIONS_CONTROLLER_TYPE_S:
+        m_nControllerType = GAMEOPTIONS_CONTROLLER_TYPE_S;
+        m_cControllerLayout = "ctrl_stype";
+        break;
+    case GAMEOPTIONS_CONTROLLER_TYPE_S2:
+        m_nControllerType = GAMEOPTIONS_CONTROLLER_TYPE_S2;
+        m_cControllerLayout = "ctrl_stype";
+        break;
+    default:
+        m_nControllerType = GAMEOPTIONS_CONTROLLER_TYPE_S3;
+        m_cControllerLayout = "ctrl_stype";
+        break;
+    }
 }
 
 // PC 0x00456EA0
@@ -395,20 +426,21 @@ void CGameOptions::LoadDamageModifiers()
 // PC 0x00457AB0
 int CGameOptions::GetInputIDForAction(unsigned int nType, int nAction)
 {
-    int nButton;
+    return GetInputIDForButton(nType, GetButtonForAction(nType, nAction));
+}
+
+// No code of its own in the executable: the call is expanded
+int CGameOptions::GetButtonForAction(unsigned long nType, int nAction)
+{
     if (nType == 0 && nAction >= 0 && nAction < GAMEOPTIONS_NUM_BUTTONS)
     {
-        nButton = m_anActionButtons0[nAction];
+        return m_anActionButtons0[nAction];
     }
     else if (nType == 1 && nAction >= 0 && nAction < GAMEOPTIONS_NUM_ACTIONS)
     {
-        nButton = m_anActionButtons1[nAction];
+        return m_anActionButtons1[nAction];
     }
-    else
-    {
-        nButton = -1;
-    }
-    return GetInputIDForButton(nType, nButton);
+    return -1;
 }
 
 // PC 0x00457170
@@ -440,37 +472,6 @@ int CGameOptions::GetMGHighScore(int nMinigame)
         return m_anMGHighScore[nMinigame];
     }
     return -1;
-}
-
-// PC 0x004578A0
-void CGameOptions::LoadFromDisk()
-{
-    SetDefaults();
-
-    m_nSoundFXVolume = SettingsSerializer::GetSetting("Sound", "SoundFXVolume", m_nSoundFXVolume, false, true);
-    m_nMusicVolume = SettingsSerializer::GetSetting("Sound", "MusicVolume", m_nMusicVolume, false, true);
-    m_nMovieVolume = SettingsSerializer::GetSetting("Sound", "MovieVolume", m_nMovieVolume, false, true);
-    m_nVoiceVolume = SettingsSerializer::GetSetting("Sound", "VoiceVolume", m_nVoiceVolume, false, true);
-    m_nCombatDifficulty = SettingsSerializer::GetSetting("Difficulty", "Combat", m_nCombatDifficulty, false, true);
-    m_nMinigameDifficulty = SettingsSerializer::GetSetting("Difficulty", "Minigame", m_nMinigameDifficulty, false, true);
-    m_nSavedMinigameDifficulty = m_nMinigameDifficulty;
-    m_nSubtitles = SettingsSerializer::GetSetting("Feedback", "Subtitles", m_nSubtitles, false, true);
-    m_bRumble = SettingsSerializer::GetSetting("Feedback", "Rumble", m_bRumble, false, true);
-    m_nMiniMapMode = SettingsSerializer::GetSetting("Feedback", "MiniMapMode", m_nMiniMapMode, false, true);
-    CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
-    if (pTlkTable->m_pTlkFile[0] && pTlkTable->m_pTlkFile[0]->m_header.LanguageType == 0)
-    {
-        m_bGore = SettingsSerializer::GetSetting("Feedback", "Gore", m_bGore, false, true);
-    }
-    m_nShellChapter = SettingsSerializer::GetSetting("Game", "ShellChapter", m_nShellChapter, false, true);
-    m_bSaveGameSortAscending = SettingsSerializer::GetSetting("Game", "SaveGameSortAscending", m_bSaveGameSortAscending, false, true);
-    m_nMGStatus = SettingsSerializer::GetSetting("Minigame", "MGStatus", m_nMGStatus, false, true);
-
-    if (SettingsSerializer::GetSetting("Sound", "NoSound", 0, false, true))
-    {
-        m_nSubtitles = 0;
-    }
-    m_nSavedCombatDifficulty = m_nCombatDifficulty;
 }
 
 // PC 0x00457B10

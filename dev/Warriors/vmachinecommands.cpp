@@ -4905,7 +4905,7 @@ int CVirtualMachineCommands::ExecuteCommandTransferItem(int nCommandId, int nPar
 int CVirtualMachineCommands::ExecuteCommandCleanCutsceneMoveQueue(int nCommandId, int nParameters)
 {
     g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->CleanCreatures();
-    g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->m_lMoves.num = 0;
+    g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->m_lMoves.RemoveAll(FALSE);
     return 0;
 }
 
@@ -24119,11 +24119,7 @@ int CVirtualMachineCommands::ExecuteCommandShowAmuletGui(int nCommandId, int nPa
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL)
     {
-        pPlayer->m_cRewardFeedback.m_nExperienceEarned = 0;
-        pPlayer->m_cRewardFeedback.m_nMoneyEarned = 0;
-        pPlayer->m_cRewardFeedback.m_lAcquiredItems.num = 0;
-        pPlayer->m_cRewardFeedback.m_lNewStyles.num = 0;
-        pPlayer->m_cRewardFeedback.m_lLostItems.num = 0;
+        pPlayer->m_cRewardFeedback.Clear();
     }
     CExoString sOnExitScript;
 
@@ -24141,6 +24137,10 @@ int CVirtualMachineCommands::ExecuteCommandShowAmuletGui(int nCommandId, int nPa
     pRing->LockCurrentPage(TRUE);
     return 0;
 }
+//
+//
+//
+//
 
 // PC 0x00496990
 int CVirtualMachineCommands::ExecuteCommandShowAreaTransGui(int nCommandId, int nParameters)
@@ -27942,7 +27942,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatAreaTotalParticipants(int nC
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCombatArea);
         if (pObject != NULL && pObject->AsCTrigger() != NULL && pObject->AsCTrigger()->GetCombatAreaInfo() != NULL)
         {
-            nParticipants = pObject->AsCTrigger()->GetCombatAreaInfo()->m_lParticipants.num;
+            nParticipants = pObject->AsCTrigger()->GetCombatAreaInfo()->m_lParticipants.GetSize();
         }
     }
     else

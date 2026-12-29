@@ -48,8 +48,8 @@ public:
     ~CGridPatch();
 
     BOOL Init(int nCells, int nWidth, int nFirstCell);
-    int GetCostByPatchIndex(int);
-    void SetCostByPatchIndex(int, unsigned char);
+    int GetCostByPatchIndex(int nIndex);
+    void SetCostByPatchIndex(int nIndex, unsigned char nCost);
 
     int m_nCells;                           // +0
     int m_nWidth;                           // +4
@@ -80,13 +80,21 @@ public:
     BOOL IsNeighbour(unsigned long nCell, unsigned long nOtherCell);
     int ApplyGridPatch(CGridPatch* pPatch);
 
+    // PC 0x00476B10
+    int GetCost(unsigned long nCell)
+    {
+        if (IsBlocked(nCell))
+        {
+            return PATH_COST_BLOCKED;
+        }
+        return m_pCosts[nCell];
+    }
     BOOL IsBlocked(unsigned long nCell)
     {
         if (m_pBlocked)
             return (m_pBlocked[nCell >> 5] & (1 << (nCell & 31))) != 0;
         return FALSE;
     }
-    int GetCost(unsigned long nCell);
     BOOL CheckSegmentEdgeIntercept(unsigned long, Vector&, Vector&);
     Vector GetVertexFromCenter(Vector, int);
     unsigned char GetCellCost(unsigned long nCell) { return m_pCosts[nCell]; }
@@ -135,7 +143,7 @@ class CPathNode
 {
 public:
     CPathNode();
-    ~CPathNode() {}
+    ~CPathNode();
 
     unsigned short m_nCost;                 // +0
     unsigned short m_nEstimate;             // +2
@@ -153,17 +161,9 @@ public:
 class CPathList
 {
 public:
-    CPathList()
-    {
-        m_pHead = NULL;
-        m_nNodes = 0;
-    }
+    CPathList();
+    ~CPathList();
 
-    void Reset()
-    {
-        m_nNodes = 0;
-        m_pHead = NULL;
-    }
     void AddNode(CPathNode* pNode, BOOL bAtHead);
     void RemoveNode(unsigned long nCell);
     CPathNode* PopNode();
@@ -182,11 +182,7 @@ class CPathNodePool
 {
 public:
     CPathNodePool(unsigned long nNodes);
-    ~CPathNodePool()
-    {
-        delete[] m_pNodes;
-        m_pFreeNodes = NULL;
-    }
+    ~CPathNodePool();
 
     CPathNode* RequestNode();
     void ReturnNode(CPathNode* pNode);

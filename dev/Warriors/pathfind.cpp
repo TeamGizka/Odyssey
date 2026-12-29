@@ -121,16 +121,6 @@ extern const int RenderHexGrid = 0;
 //
 //
 
-// PC 0x00476B10
-int CGrid::GetCost(unsigned long nCell)
-{
-    if (IsBlocked(nCell))
-    {
-        return PATH_COST_BLOCKED;
-    }
-    return m_pCosts[nCell];
-}
-
 // PC 0x00475C90
 BOOL SameSide(const Vector& vPoint1, const Vector& vPoint2, const Vector& vLineStart, const Vector& vLineEnd)
 {
@@ -151,6 +141,16 @@ static BOOL PointInTriangle(const Vector& vPoint, const Vector& vA, const Vector
     BOOL bSideC = SameSide(vPoint, vC, vA, vB);
     return bSideA == bSideB && bSideB == bSideC;
 }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x00475D80
 CGrid::CGrid()
@@ -882,19 +882,7 @@ int CGrid::ApplyGridPatch(CGridPatch* pPatch)
     int nColumn = 0;
     for (int nPatchCell = 0; nPatchCell < pPatch->m_nCells; nPatchCell++)
     {
-        unsigned char nCost;
-        if (pPatch->m_pCosts)
-        {
-            nCost = pPatch->m_pCosts[nPatchCell];
-            if (nCost <= 0)
-            {
-                nCost = 1;
-            }
-        }
-        else
-        {
-            nCost = PATH_COST_INVALID;
-        }
+        unsigned char nCost = pPatch->GetCostByPatchIndex(nPatchCell);
 
         int nCell = nRow * m_nColumns + nColumn + nFirstCell;
         if (nCost != PATH_COST_BLOCKED || m_pCosts[nCell] != PATH_COST_CREATURE)
@@ -910,6 +898,25 @@ int CGrid::ApplyGridPatch(CGridPatch* pPatch)
         }
     }
     return 0;
+}
+
+// No code of its own in the executable: every call is expanded
+int CGridPatch::GetCostByPatchIndex(int nIndex)
+{
+    unsigned char nCost;
+    if (m_pCosts)
+    {
+        nCost = m_pCosts[nIndex];
+        if (nCost <= 0)
+        {
+            nCost = PATH_COST_OPEN;
+        }
+    }
+    else
+    {
+        nCost = PATH_COST_INVALID;
+    }
+    return nCost;
 }
 
 // PC 0x004764B0
@@ -952,6 +959,23 @@ CPathNode::CPathNode()
     m_pParent = NULL;
     m_pNext = NULL;
     m_nCell = (unsigned long)-1;
+}
+
+// No code of its own in the executable: the calls are expanded
+CPathNode::~CPathNode()
+{
+}
+
+// No code of its own in the executable: every call is expanded
+CPathList::CPathList()
+{
+    m_pHead = NULL;
+    m_nNodes = 0;
+}
+
+// No code of its own in the executable: every call is expanded
+CPathList::~CPathList()
+{
 }
 
 // PC 0x00476530
@@ -1008,6 +1032,13 @@ void CPathList::RemoveNode(unsigned long nCell)
     }
 }
 
+// No code of its own in the executable: every call is expanded
+void CPathList::ClearList()
+{
+    m_nNodes = 0;
+    m_pHead = NULL;
+}
+
 // PC 0x004765F0
 CPathNode* CPathList::GetNode(unsigned long nCell)
 {
@@ -1050,6 +1081,13 @@ CPathNodePool::CPathNodePool(unsigned long nNodes)
             pNode->m_pNext = &m_pNodes[nNode + 1];
         }
     }
+}
+
+// No code of its own in the executable: every call is expanded
+CPathNodePool::~CPathNodePool()
+{
+    delete[] m_pNodes;
+    m_pFreeNodes = NULL;
 }
 
 // PC 0x004766F0
@@ -1095,44 +1133,6 @@ CPathInfo::CPathInfo()
     m_fArriveDistanceSquared = 0.025f;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1806,7 +1806,7 @@ void CPathEngine::ClearPathInfo(CPathInfo* pPathInfo)
     {
         m_pNodePool->ReturnNode(pList->PopNode());
     }
-    pPathInfo->m_pPath->Reset();
+    pPathInfo->m_pPath->ClearList();
     pPathInfo->m_nMaxNodes = (unsigned long)-1;
     pPathInfo->m_nTimeLimit = (unsigned long)-1;
     pPathInfo->m_bInitialised = FALSE;

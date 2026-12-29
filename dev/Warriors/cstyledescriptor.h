@@ -59,9 +59,9 @@ public:
 class CStyleLevelInfo
 {
 public:
-    CStyleLevelInfo() { Clear(); }
-
     void Clear() { m_nChoices = 0; }
+
+    CStyleLevelInfo() { Clear(); }
     BOOL IsChoiceMade(unsigned int nLevel, int nChoice);
     unsigned __int64 GetChoices(unsigned int nLevel)
     {
@@ -95,9 +95,9 @@ public:
 class CStyleAdvanceInfo
 {
 public:
-    CStyleAdvanceInfo() { Clear(); }
-
     void Clear() { m_nMovesLearned = 0; }
+
+    CStyleAdvanceInfo() { Clear(); }
     void SetMovesLearned(unsigned long nMoves) { m_nMovesLearned = nMoves; }
 
     unsigned long m_nMovesLearned;
