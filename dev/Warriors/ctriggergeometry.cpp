@@ -98,7 +98,7 @@ BOOL CTriggerGeometry::Save(CResGFF* pRes, CResStruct* pStruct)
 void CTriggerGeometry::ReverseOrder()
 {
     Vector* pVertices = new Vector[m_nVertices];
-    int i;
+    unsigned int i;
     for (i = 0; i < m_nVertices; i++)
     {
         pVertices[m_nVertices - i - 1] = m_pVertices[i];
