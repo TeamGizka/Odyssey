@@ -174,7 +174,7 @@ bool (*GetLocalBinarizeID)(unsigned int* pID, char* sMaterial);
 // PC 0x005D8810
 CAurMaterialLibrary::CAurMaterialLibrary()
 {
-    m_nReserved4 = 0;
+    m_pfnCompare = NULL;
     m_bReserved44 = false;
     m_nBinarizedMaterials = 0;
     m_bBinarize = false;
@@ -541,7 +541,7 @@ void CAurMaterialLibrary::Delete(CNodeMaterial* pMaterial)
 void CAurMaterialLibrary::ResortCustomList()
 {
     qsort(m_lstCustomMaterials.m_pList, m_lstCustomMaterials.GetSize(), sizeof(CNodeMaterial*),
-          (int (*)(const void*, const void*))m_nReserved4);
+          m_pfnCompare);
 }
 
 // PC 0x005D8A60

@@ -143,7 +143,7 @@ public:
     }
 
     BOOL FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, BOOL bCache);
-    BOOL GetOverrideString(unsigned long, CExoString&);
+
 };
 
 extern CTlkTable* g_pTlkTable;

@@ -196,7 +196,7 @@ public:
     virtual void SetFilmNoiseTexture(const char* sTexture);
     virtual const char* GetFilmNoiseTexture() const;
     virtual Scene* GetScene() { return m_pScene; }
-    virtual void SetScene(Scene* pScene) { m_pScene = pScene; }
+    virtual void SetScene(CAurScene* pScene) { m_pScene = (Scene*)pScene; }
 
     Scene* m_pScene;
     bool m_bBrightenEnabled;

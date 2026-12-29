@@ -123,8 +123,8 @@ public:
     void SetReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, unsigned long oidPlayer, unsigned long oidOwner, unsigned long nEntry, BOOL bEndOfConversation);
     void ResizePanel(float fScale);
     void SetPanelSize(ePanelSize nPanelSize, float fScale);
-    void OnSelectReply(CGuiControl* pControl, long nParam);
-    void SetRepliesVisible(BOOL bVisible);
+
+
     int GetIdealHeight();
 
     CGuiListBox m_lbReplies;

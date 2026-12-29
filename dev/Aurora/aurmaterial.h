@@ -48,7 +48,7 @@ public:
     bool TextDump(const char*, int);
 
     bool m_bBinarize;
-    int m_nReserved4;
+    int (*m_pfnCompare)(const void*, const void*);
     List<CNodeMaterial*> m_lstMaterials;
     List<CNodeMaterial*> m_lstMaterialsByID;
     List<CNodeMaterial*> m_lstCustomMaterials;
