@@ -29,6 +29,7 @@
 #include "ccrusteffect.h"
 #include "ccombatdamage.h"
 #include "cgroundpile.h"
+#include "../Aurora/aurcamera.h"
 
 // How far a creature goes for a power up
 #define POWERUP_RANGE           20.0f
@@ -98,6 +99,7 @@
 #define COMBATAI_MOVE_AWAY              1
 #define COMBATAI_MOVE_ROTATE_LEFT       2
 #define COMBATAI_MOVE_ROTATE_RIGHT      3
+#define COMBATAI_CAMERA_DISTANCE        3.0f
 
 #define COMBATAI_NUM_AVOID_STATES       6
 #define COMBATAI_NUM_STATES             6
@@ -935,6 +937,14 @@ void CCombatAI::UpdateProbabilities(float* pfProbabilities)
     NormalizeProbabilities(COMBATAI_NUM_STATES, pfProbabilities);
 }
 
+void CCombatAI::CleanReflexMovementVariables()
+{
+    m_bMovingToPosition = FALSE;
+    m_nMoveDirection = 0;
+    m_nRotateDirection = 0;
+    m_nMoveTime = 0;
+}
+
 // PC 0x00437110
 int CCombatAI::DoFavoredMoveLookup(unsigned int nFavored)
 {
@@ -1519,6 +1529,44 @@ int CCombatAI::InsertPatternIdle(int nDuration)
     return 0;
 }
 
+void CCombatAI::CalculateCenter(Vector& vFirst, Vector& vSecond, Vector& vCenter)
+{
+    if (vFirst.m_fX > vSecond.m_fX)
+    {
+        vCenter.m_fX = vSecond.m_fX + (vFirst.m_fX - vSecond.m_fX) * 0.5f;
+    }
+    else
+    {
+        vCenter.m_fX = vFirst.m_fX + (vSecond.m_fX - vFirst.m_fX) * 0.5f;
+    }
+    if (vFirst.m_fY > vSecond.m_fY)
+    {
+        vCenter.m_fY = vSecond.m_fY + (vFirst.m_fY - vSecond.m_fY) * 0.5f;
+    }
+    else
+    {
+        vCenter.m_fY = vFirst.m_fY + (vSecond.m_fY - vFirst.m_fY) * 0.5f;
+    }
+    if (vFirst.m_fZ > vSecond.m_fZ)
+    {
+        vCenter.m_fZ = vSecond.m_fZ + (vFirst.m_fZ - vSecond.m_fZ) * 0.5f;
+    }
+    else
+    {
+        vCenter.m_fZ = vFirst.m_fZ + (vSecond.m_fZ - vFirst.m_fZ) * 0.5f;
+    }
+}
+
+BOOL CCombatAI::FindInitialPosition(Vector& vFirst, Vector& vSecond, Vector& vPosition)
+{
+    return FALSE;
+}
+
+BOOL CCombatAI::VerifyNPCPosition(Vector& vPosition)
+{
+    return FALSE;
+}
+
 // PC 0x0043B130
 void CCombatAI::MoveToPosition(Vector vPosition, int nMove)
 {
@@ -1727,6 +1775,57 @@ BOOL CCombatAI::MoveAwayFromClosestCreature()
         bResult = TRUE;
     }
     return bResult;
+}
+
+BOOL CCombatAI::VerifyInCameraCone()
+{
+    Vector vDirection(0.0f, 0.0f, 0.0f);
+    if (m_afStateProbabilities[3] == 0.0f)
+    {
+        return FALSE;
+    }
+    int nLast = m_pCombatQueue->m_lElements.num - 1;
+    if (nLast >= 0 && m_pCombatQueue->GetType(nLast) == 0 &&
+        (m_pCombatQueue->GetMove(nLast) == COMBATAI_MOVE_ROTATE_RIGHT || m_pCombatQueue->GetMove(nLast) == COMBATAI_MOVE_ROTATE_LEFT))
+    {
+        return FALSE;
+    }
+    vDirection = m_pCreature->m_cPositional.m_vPosition - g_pAppBase->GetCampaign()->GetCamera()->GetPosition();
+    vDirection.m_fZ = 0.0f;
+    float fDistance = fastmag(vDirection);
+    if (fDistance < COMBATAI_CAMERA_DISTANCE)
+    {
+        Vector vCamera = g_pAppBase->GetCampaign()->GetCamera()->GetOrientation().xdir();
+        vCamera.FastNormalize();
+        vDirection.FastNormalize();
+        if (vCamera * vDirection > 0.866f || m_pCreature->GetPersonalSpace() > fDistance)
+        {
+            Vector vCameraPosition = g_pAppBase->GetCampaign()->GetCamera()->GetPosition();
+            Vector vOrientation = m_pCreature->m_cPositional.m_vOrientation;
+            vOrientation.m_fZ = 0.0f;
+            vOrientation.FastNormalize();
+            Vector vToCamera = vCameraPosition - m_pCreature->m_cPositional.m_vPosition;
+            vToCamera.m_fZ = 0.0f;
+            vToCamera.FastNormalize();
+            float fCross = vOrientation.m_fX * vToCamera.m_fY - vToCamera.m_fX * vOrientation.m_fY;
+            float fPersonalSpace = m_pCreature->GetPersonalSpace();
+            float fMoveDistance = m_pCreature->GetPersonalSpace() + 1.0f;
+            if (fPersonalSpace > 1.0f)
+            {
+                MoveAway(fMoveDistance);
+            }
+            else if (fCross < 0.0f)
+            {
+                Rotate(fMoveDistance, TRUE);
+            }
+            else
+            {
+                Rotate(fMoveDistance, FALSE);
+            }
+            return TRUE;
+        }
+    }
+    return FALSE;
 }
 
 // PC 0x0043EB20
@@ -2702,8 +2801,6 @@ void CCombatAI::AvoidObstacle()
                     nMove = COMBATAI_MOVE_CLOSER;
                 }
 
-
-
             } while (nMove == m_nMoveState);
             float fDistance = (float)(rand() % 3);
             if (nMove == COMBATAI_MOVE_CLOSER)
@@ -2916,8 +3013,6 @@ void CCombatAI::SetDamageRanges()
     m_nDamageRangeHigh = (int)fBand + m_nDamageRangeLow + 1;
     nRanges = max(nRanges, 1);
 
-
-
     m_fMinAttackRange = fTotalRange / nRanges;
     m_fMaxAttackRange = m_fMinAttackRange + 1.0f;
 }
@@ -3088,6 +3183,15 @@ int CCombatAI::SetAvoidState(int nState, int bAvoid)
     return FALSE;
 }
 
+int CCombatAI::GetAvoidState(int nState)
+{
+    if (nState >= 0 && nState < 6)
+    {
+        return m_abAvoidCombatState[nState];
+    }
+    return FALSE;
+}
+
 // PC 0x00437FA0
 int CCombatAI::GetAvoidCombatState(int nState)
 {
@@ -3151,6 +3255,16 @@ float CCombatAI::GetMoveMinRange(int nAnimation, int nStyle)
         return fRange + fPadding;
     }
     return 0.0f;
+}
+
+void CCombatAIQueue::AddToQueue(int nMove, int nType, float fDistance, Vector vPosition)
+{
+    CCombatAIElement cElement;
+    cElement.m_nMove = nMove;
+    cElement.m_nType = nType;
+    cElement.m_fDistance = fDistance;
+    cElement.m_vPosition = vPosition;
+    m_lElements.Add(cElement);
 }
 
 // PC 0x00438040
@@ -3478,6 +3592,11 @@ void CCombatAIQueue::CleanCombatQueue()
     }
 }
 
+void CCombatAIQueue::RemoveElement(int nIndex)
+{
+    m_lElements.DelIndex(nIndex);
+}
+
 // PC 0x0043DF70
 BOOL CCombatAIQueue::CanQueueMove(CCreature* pCreature)
 {
@@ -3746,6 +3865,11 @@ BOOL CCombatAI::GetNeutralStatus(unsigned short nStatus)
 unsigned long CCombatAI::GetNeutralStatusFlag(unsigned short nStatus)
 {
     return m_cNeutralStatusList.GetStatus(nStatus)->m_nFlag;
+}
+
+void CCombatAI::RemoveAllNeutralStatus()
+{
+    m_cNeutralStatusList.ClearAllStatuses(0);
 }
 
 // PC 0x00438320
