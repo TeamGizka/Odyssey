@@ -1,4 +1,7 @@
 #include "aurorainterface.h"
+#include <stdio.h>
+
+#define PACKED_TEXTURE_TAG          0x204B4150  // 'PAK '
 
 // PC 0x00640F00
 template CResHelper<CResTGA, RESTYPE_TGA>::~CResHelper<CResTGA, RESTYPE_TGA>();
@@ -27,6 +30,15 @@ BOOL CAuroraTexture::GetTextureAttrib(unsigned int* pnWidth, unsigned int* pnHei
         return FALSE;
     }
     return m_pRes->GetTGAAttrib(pnWidth, pnHeight, pnDepth);
+}
+
+BOOL CAuroraTexture::CopyTextureData(unsigned char* pData)
+{
+    if (!m_bLoaded)
+    {
+        return FALSE;
+    }
+    return m_pRes->CopyTGAData(pData);
 }
 
 // PC 0x00640D70
@@ -79,6 +91,73 @@ BOOL CAuroraTexture::LoadTexture()
     pTrailer->nType = RESTYPE_TGA;
     m_bLoaded = TRUE;
     return TRUE;
+}
+
+void CAuroraTexture::PackAndSave(char* sFileName)
+{
+    if (m_pRes->Demand())
+    {
+        unsigned int nWidth;
+        unsigned int nHeight;
+        unsigned char nDepth;
+
+        m_pRes->GetTGAAttrib(&nWidth, &nHeight, &nDepth);
+        unsigned int nLayers = nHeight / nWidth;
+        if (nDepth == 8)
+        {
+            unsigned char* pTGAData = new unsigned char[m_pRes->GetTGASize()];
+            m_pRes->CopyTGAData(pTGAData);
+            unsigned int nPackedSize = 2 * nWidth * nWidth;
+            unsigned char* pPacked = new unsigned char[nPackedSize];
+            unsigned int nSource = 0;
+            unsigned int nIndex = 0;
+            unsigned int nRow;
+            unsigned int nColumn;
+
+            for (nRow = 0; nRow < nWidth; nRow++)
+            {
+                for (nColumn = 0; nColumn < nWidth; nColumn++)
+                {
+                    pPacked[nIndex++] = 0xFF;
+                    pPacked[nIndex++] = 0;
+                }
+            }
+            for (unsigned int nLayer = 0; nLayer < nLayers; nLayer++)
+            {
+                nIndex = 0;
+                for (nRow = 0; nRow < nWidth; nRow++)
+                {
+                    for (nColumn = 0; nColumn < nWidth; nColumn++)
+                    {
+                        unsigned char nValue = pTGAData[nSource++];
+                        if (nValue != 0xFF)
+                        {
+                            pPacked[nIndex] = nValue;
+                            pPacked[nIndex + 1] = nLayer;
+                        }
+                        nIndex += 2;
+                    }
+                }
+            }
+            TGAHeader* pHeader = m_pRes->GetTGAHeaderPtr();
+            FILE* pFile = fopen(sFileName, "wb");
+            nHeight = PACKED_TEXTURE_TAG;
+            fwrite(&nHeight, 4, 1, pFile);
+            nHeight = 1;
+            fwrite(&nHeight, 4, 1, pFile);
+            nHeight = pHeader->nHeight / pHeader->nWidth;
+            fwrite(&nHeight, 4, 1, pFile);
+            nHeight = 0;
+            fwrite(&nHeight, 4, 1, pFile);
+            fwrite(&nWidth, 4, 1, pFile);
+            fwrite(&nWidth, 4, 1, pFile);
+            fwrite(pPacked, nPackedSize, 1, pFile);
+            fclose(pFile);
+            delete[] pTGAData;
+            delete[] pPacked;
+            m_pRes->Release();
+        }
+    }
 }
 
 // PC 0x00640E70
