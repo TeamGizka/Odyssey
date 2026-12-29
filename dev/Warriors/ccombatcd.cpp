@@ -48,6 +48,9 @@
 
 #define EFFECT_2DA_KNOCKBACK            5
 #define EFFECT_2DA_DAMAGEHEALTH         22
+#define VISUAL_EFFECT_OUT_OF_COMBAT_COLLISION 8008
+#define OUT_OF_COMBAT_COLLISION_RANGE   1.0f
+#define OUT_OF_COMBAT_COLLISION_ANGLE   (PI / 3.0f)
 #define EFFECT_TYPE_DAMAGEREACTION      1
 #define EFFECT_TYPE_HELD                29
 #define EFFECT_SUBTYPE_STYLE            0x08
@@ -88,9 +91,6 @@
 int bEvadeDebug = 0;
 CCombat* CCombatCD::m_pCombatParent = NULL;
 
-//
-//
-//
 //
 //
 //
@@ -1075,6 +1075,40 @@ void CCombatCD::ResolveKnockbackEffect(CCreature* pAttacker, CCreature* pTarget,
         pEffect->m_nSubType |= EFFECT_SUBTYPE_UNBLOCKABLE;
         pEffect->SetInteger(2, !bUnblockable);
         pTarget->ApplyEffect(pEffect, FALSE, FALSE);
+    }
+}
+
+void CCombatCD::OutOfCombatCollisionCheck(CObjectId oidObject)
+{
+    CCreature* pCreature = g_pAppBase->GetCampaign()->GetGameObject(oidObject)->AsCCreature();
+    if (pCreature)
+    {
+        CObjectId oidTarget = CObjectId::INVALID_ID;
+        CObjectId* pTargets = NULL;
+        int i;
+        int nTargets = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInArc(pCreature->m_cPositional.m_vPosition, pCreature->m_cPositional.m_vOrientation, OBJECT_TYPE_CREATURE, OUT_OF_COMBAT_COLLISION_RANGE, OUT_OF_COMBAT_COLLISION_ANGLE, TRUE, &pTargets);
+        for (i = 0; i < nTargets; i++)
+        {
+            oidTarget = pTargets[i];
+            if (g_pAppBase->GetCampaign()->GetGameObject(oidTarget)->HasCollisionVolume())
+            {
+                CCreature* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget)->AsCCreature();
+                g_pAppBase->GetCampaign()->GetActiveArea()->VisualEffect_CreateInArea(VISUAL_EFFECT_OUT_OF_COMBAT_COLLISION, TRUE, EFFECT_LOD_ALWAYS, pTarget->m_cPositional.m_vPosition, 0, 0);
+            }
+        }
+        pTargets = NULL;
+        nTargets = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInArc(pCreature->m_cPositional.m_vPosition, pCreature->m_cPositional.m_vOrientation, OBJECT_TYPE_PLACEABLE, OUT_OF_COMBAT_COLLISION_RANGE, OUT_OF_COMBAT_COLLISION_ANGLE, TRUE, &pTargets);
+        for (i = 0; i < nTargets; i++)
+        {
+            oidTarget = pTargets[i];
+            if (g_pAppBase->GetCampaign()->GetGameObject(oidTarget)->HasCollisionVolume())
+            {
+                CScriptEvent* pEvent = new CScriptEvent();
+                pEvent->m_nType = SCRIPTEVENT_TYPE_DAMAGED;
+                pEvent->SetObjectID(0, oidObject.GetId());
+                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, oidObject, oidTarget, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
+            }
+        }
     }
 }
 
