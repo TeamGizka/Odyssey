@@ -258,8 +258,8 @@ int AurGetImageHeaderWrapper(char* sFileName, int* pnWidth, int* pnHeight, int* 
                              Aurora::AuroraTextureFormats* pFormat, float* pfAlphaMean, float* pfByteMean,
                              BOOL bAllowCompression)
 {
-    char nBPP;
     char nNumMipMaps;
+    char nBPP;
     int nTxiSize;
     *pnCompressedSize = 0;
     int nResult = AurGetProcessedRasterHeader(sFileName, pnWidth, pnHeight, &nBPP, pnCompressedSize,
