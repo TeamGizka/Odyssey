@@ -4,6 +4,7 @@
 #include "exoresman.h"
 #include "exo2da.h"
 #include "cguimanager.h"
+#include "cpanelareaselect.h"
 #include "cworldmap.h"
 #include "cpanelingameloop.h"
 #include "cguimessagebox.h"
@@ -25,7 +26,6 @@ float g_fWorldMapMovePerFrame = 2.25f;
 float g_fWorldMapSpeedUpCount = 15.0f;
 float g_fWorldMapSpeedUpMax = 2.25f;
 static CGuiExtent s_cMapCoords(63, 129, 512, 256);
-//
 //
 float g_fWorldMapSpeedUpAmount;
 
@@ -1073,6 +1073,31 @@ void CPanelWorldMap::DisplayConfirmationGui(CGuiControl* pControl, long nParam)
     }
 }
 
+void CPanelWorldMap::OnX(CGuiControl* pControl, long nParam)
+{
+    if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && m_nViewMode != WORLDMAP_VIEW_AREA)
+    {
+        FindArea(pControl, nParam);
+    }
+}
+
+void CPanelWorldMap::FindArea(CGuiControl* pControl, long nParam)
+{
+    m_pManager->AsWarriorsManager()->NewPanel(PANEL_AREA_SELECT, 0);
+    CPanelAreaSelect* pPanel = (CPanelAreaSelect*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_AREA_SELECT);
+    int nAreas = m_lAreas.num;
+    for (int nArea = 0; nArea < nAreas; nArea++)
+    {
+        unsigned short nState = g_pAppBase->GetCampaign()->GetAreaStateByTag(m_lAreas[nArea]->m_sTag);
+        if (nState == 1 || nState == 0)
+        {
+            pPanel->AddArea(m_lAreas[nArea]->m_nNameStrRef, nArea, m_lAreas[nArea]->m_cButton.m_cBorder.m_cParams.m_cFillImage);
+        }
+    }
+    pPanel->RefreshList();
+    pPanel->SetDefaultArea(m_nCurrentArea);
+}
+
 // PC 0x0058C470
 void CPanelWorldMap::DisplayErrorMessage(unsigned int nStrRef)
 {
@@ -1471,6 +1496,81 @@ void CPanelWorldMap::MovePlayerIcon(int nX, int nY, BOOL bAbsolute)
     m_lblPlayer.SetExtent(cExtent);
 }
 
+void CPanelWorldMap::OnSelectButton(CGuiControl* pControl, long nParam)
+{
+    if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && m_nViewMode == WORLDMAP_VIEW_WORLD)
+    {
+        SnapToArea();
+        CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_CONFIRM_TRAVEL, TRUE, 0);
+        CExoString sName = g_pAppBase->GetTlkTable()->GetSimpleString(m_lAreas[m_nCurrentArea]->m_nNameStrRef, TRUE, 0);
+        CExoString sText;
+        sText.Format(sFormat.CStr(), sName.CStr());
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        CPanelConfirmation* pConfirmation = m_pManager->AsWarriorsManager()->GetConfirmation();
+        pConfirmation->SetTextLabel(sText);
+        pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelWorldMap::TravelToArea);
+        pConfirmation->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelWorldMap::TravelToArea);
+    }
+}
+
+void CPanelWorldMap::SnapToArea()
+{
+    int nLeft = m_lblPlayer.m_cExtent.m_nLeft;
+    int nTop = m_lblPlayer.m_cExtent.m_nTop;
+    CWorldMapAreaStorage* pArea = m_lAreas[m_nCurrentArea];
+    MovePlayerIcon(pArea->m_cMapExtent.m_nLeft - nLeft, pArea->m_cMapExtent.m_nTop - nTop, FALSE);
+}
+
+void CPanelWorldMap::OnBackButton(CGuiControl* pControl, long nParam)
+{
+}
+
+void CPanelWorldMap::ApplyGravity(int nArea, int nCount)
+{
+    static int nLastArea = -1;
+    static int nLastCount = -1;
+    static int nSpeed = 1;
+    int nX = 0;
+    int nY = 0;
+
+    if (nArea == nLastArea && nCount < 900 && nCount < nLastCount)
+    {
+        int nLeft = m_lAreas[nArea]->m_cMapExtent.m_nLeft + 16;
+        int nTop = m_lAreas[nArea]->m_cMapExtent.m_nTop + 16;
+
+        if (m_nPlayerX < nLeft)
+        {
+            nX = m_nPlayerX + nSpeed > nLeft ? nLeft - m_nPlayerX : nSpeed;
+        }
+        else if (m_nPlayerX > nLeft)
+        {
+            nX = m_nPlayerX - nSpeed < nLeft ? nLeft - m_nPlayerX : -nSpeed;
+        }
+        if (m_nPlayerY < nTop)
+        {
+            nY = m_nPlayerY + nSpeed > nTop ? nTop - m_nPlayerY : nSpeed;
+        }
+        else if (m_nPlayerY > nTop)
+        {
+            nY = m_nPlayerY - nSpeed < nTop ? nTop - m_nPlayerY : -nSpeed;
+        }
+        MovePlayerIcon(nX, nY, FALSE);
+    }
+    nLastArea = nArea;
+    nLastCount = nCount;
+    if (nX != 0 || nY != 0)
+    {
+        if (nSpeed < 4)
+        {
+            nSpeed++;
+        }
+    }
+    else
+    {
+        nSpeed = 1;
+    }
+}
+
 // PC 0x0058EA20
 void CPanelWorldMap::SetToArea(CExoString sArea)
 {
@@ -1516,6 +1616,13 @@ void CPanelWorldMap::DrawFogOfWar()
     }
 }
 
+void CPanelWorldMap::WorldSpaceToWindowSpace(const Vector& vWorld, Vector& vWindow)
+{
+    CGuiExtent& cExtent = m_lblMapImage.m_cExtent;
+    vWindow.m_fX = (float)cExtent.m_nWidth * vWorld.m_fX / (float)m_nWorldWidth + (float)cExtent.m_nLeft;
+    vWindow.m_fY = (float)cExtent.m_nHeight * vWorld.m_fY / (float)m_nWorldHeight + (float)cExtent.m_nTop;
+}
+
 // PC 0x0058CFB0
 void CPanelWorldMap::TravelToArea(CGuiControl* pControl, long nParam)
 {
@@ -1529,113 +1636,6 @@ void CPanelWorldMap::TravelToArea(CGuiControl* pControl, long nParam)
     pVirtualMachine->RunScript(&sScript, g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetId(), TRUE);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
