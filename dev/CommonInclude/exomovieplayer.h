@@ -85,7 +85,7 @@ public:
     int m_nReserved44;                      // +44, not named yet
     CInputTypeManager* m_pInputType;        // +48
     int m_nReserved52;                      // +52, not named yet
-    unsigned char m_pReserved56[8];         // +56, not named yet
+    float m_afReserved56[2];                // +56, not named yet
     float m_fFrameTime;                     // +64
     BOOL m_bPlaying;                         // +68
     BINK* m_pBink;                          // +72
