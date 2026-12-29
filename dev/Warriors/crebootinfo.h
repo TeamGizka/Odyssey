@@ -3,7 +3,7 @@
 
 #include "exobase.h"
 #include "exoresman.h"
-#include "../minigame/cminigamestats.h"
+#include "../minigame/cminigame.h"
 
 extern int E3;
 

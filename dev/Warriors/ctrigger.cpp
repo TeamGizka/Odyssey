@@ -2085,7 +2085,7 @@ void CTriggerList::TimeStopAllCombatAreas(int bStop)
     else
         fFactor = 1000000.0f;
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    int nCreatures = pCampaign->GetListSize(pCampaign->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, FALSE) + pCampaign->GetListSize(pCampaign->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, TRUE);
+    int nCreatures = pCampaign->GetListSize(pCampaign->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, TRUE) + pCampaign->GetListSize(pCampaign->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, FALSE);
     for (int i = 0; i < nCreatures; i++)
     {
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetTotalCreature(i);
