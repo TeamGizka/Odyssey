@@ -544,27 +544,6 @@ int CTlkTable::STRREF_ON = FALSE;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00659C00
 CTlkFile::CTlkFile(const CExoString& sFileName)
@@ -584,6 +563,27 @@ void CTlkTable::SetEvade(int nEvade)
 void CTlkTable::SetDevice(eInputDevice nDevice)
 {
     m_nDevice = nDevice;
+}
+
+void CTlkTable::ResetCache()
+{
+    for (int nGender = 0; nGender < TLK_NUM_GENDERS; nGender++)
+    {
+        if (m_pCache[nGender] != NULL)
+        {
+            for (int i = 0; i < m_nCacheEntries[nGender]; i++)
+            {
+                if (m_pCache[nGender][i].nLength != 0 && m_pCache[nGender][i].pText != NULL)
+                {
+                    delete[] m_pCache[nGender][i].pText;
+                }
+            }
+            delete[] m_pCache[nGender];
+        }
+        m_pCache[nGender] = NULL;
+        m_nCacheEntries[nGender] = 0;
+        m_nCacheSize[nGender] = 0;
+    }
 }
 
 // PC 0x00659C90
@@ -1428,6 +1428,13 @@ void CTlkTable::SetCustomToken(int nCustomTokenNumber, const CExoString& sValue)
     delete[] m_pTokensCustom;
     m_pTokensCustom = pTokens;
     m_nTokensCustom++;
+}
+
+void CTlkTable::ClearCustomTokens()
+{
+    delete[] m_pTokensCustom;
+    m_pTokensCustom = NULL;
+    m_nTokensCustom = 0;
 }
 
 // PC 0x00659D80
