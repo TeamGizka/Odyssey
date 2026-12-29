@@ -386,8 +386,8 @@ char CExoString::operator[](int nIndex) const
 CExoString CExoString::operator+(const CExoString& sString) const
 {
     CExoString sNew;
-    int nOtherLength = sString.GetLength();
-    int nLength = GetLength();
+    int nOtherLength = sString.m_sString != NULL ? strlen(sString.m_sString) : 0;
+    int nLength = m_sString != NULL ? strlen(m_sString) : 0;
 
     if (nOtherLength == 0)
     {
