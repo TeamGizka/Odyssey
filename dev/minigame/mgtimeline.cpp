@@ -21,58 +21,11 @@
 #define MG_MAX_TIMELINE_TOKENS          30
 #define MG_TIMELINE_TOKEN_SIZE          256
 #define MG_TIMELINE_WARNING_SIZE        100
+#define MG_TIMELINE_PATH_SIZE           350
 
 // The line that ends a mission the player has won
 #define TLK_STRREF_MG_SUCCESS           119434
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -180,6 +133,53 @@ void CMGTimeLine::Reset()
             m_aEvents[nEvent].m_anPositions[nPosition] = MGPOSITION_NONE;
         }
     }
+}
+
+void CMGTimeLine::ReadFromFile(char* sFileName)
+{
+    char sPath[MG_TIMELINE_PATH_SIZE];
+    safestrcpy(sPath, "D:\\OVERRIDE\\", MG_TIMELINE_PATH_SIZE);
+    safestrcat(sPath, sFileName, MG_TIMELINE_PATH_SIZE);
+    safestrcat(sPath, ".txt", MG_TIMELINE_PATH_SIZE);
+
+    FILE* pFile = fopen(sPath, "rb");
+    if (pFile == NULL)
+    {
+        EXOWARNING(FALSE, "Error opening timeline from disk");
+        return;
+    }
+
+    // The size of the file
+    if (fseek(pFile, 0, SEEK_END) != 0)
+    {
+        EXOWARNING(FALSE, "Error opening timeline from disk");
+        fclose(pFile);
+        return;
+    }
+
+    int nSize = ftell(pFile);
+
+    if (fseek(pFile, 0, SEEK_SET) != 0)
+    {
+        EXOWARNING(FALSE, "Error opening timeline from disk");
+        fclose(pFile);
+        return;
+    }
+
+    char* pData = new char[nSize];
+
+    int nRead = fread(pData, 1, nSize, pFile);
+    fclose(pFile);
+    if (nRead == nSize)
+    {
+        ReadFromDataBuffer(pData, nSize);
+    }
+    else
+    {
+        EXOWARNING(FALSE, "Error opening timeline from disk");
+    }
+
+    delete[] pData;
 }
 
 // PC 0x00693590
