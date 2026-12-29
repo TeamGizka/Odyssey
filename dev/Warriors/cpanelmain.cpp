@@ -383,6 +383,13 @@ CPanelConversationReply::CPanelConversationReply(CManagerWarriors* pManager)
     m_lbReplies.m_bMouseScrolling = TRUE;
 }
 
+// PC 0x0055C010
+CGuiObject* CPanelConversationReply::HitCheckMouse(int nX, int nY)
+{
+    CGuiPanel::HitCheckMouse(nX, nY);
+    return this;
+}
+
 // PC 0x0055E4C0
 void CPanelConversationReply::HandleInputEvent(int nEvent, long nParam)
 {
@@ -405,13 +412,6 @@ void CPanelConversationReply::HandleInputEvent(int nEvent, long nParam)
         CGuiManager::m_MouseInfo.ShowMouseCursor();
     }
     CGuiPanel::HandleInputEvent(nEvent, nParam);
-}
-
-// PC 0x0055C010
-CGuiObject* CPanelConversationReply::HitCheckMouse(int nX, int nY)
-{
-    CGuiPanel::HitCheckMouse(nX, nY);
-    return this;
 }
 
 // PC 0x00567700
@@ -656,6 +656,24 @@ void CPanelConversationReply::OnEnterButton(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x0055E770
+void CPanelConversationReply::OnRStickUp(CGuiControl* pControl, long nParam)
+{
+    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONVERSATION_ENTRY))
+    {
+        m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONVERSATION_ENTRY)->HandleInputEvent(GUIEVENT_RSTICK_UP, nParam);
+    }
+}
+
+// PC 0x0055E7B0
+void CPanelConversationReply::OnRStickDown(CGuiControl* pControl, long nParam)
+{
+    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONVERSATION_ENTRY))
+    {
+        m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONVERSATION_ENTRY)->HandleInputEvent(GUIEVENT_RSTICK_DOWN, nParam);
+    }
+}
+
 // PC 0x00560B90
 void CPanelConversationReply::SetPanelSize(ePanelSize nPanelSize, float fScale)
 {
@@ -880,6 +898,20 @@ void CPanelPlayerDeath::OnLoadMR(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x0055EB50
+void CPanelPlayerDeath::OnConfirmTitle(CGuiControl* pControl, long nParam)
+{
+    CRebootInfoEndGame* pRebootInfo = new CRebootInfoEndGame;
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(-1, TRUE);
+    pRebootInfo->m_nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
+    pRebootInfo->m_nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
+    g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+}
+
 // PC 0x00560BC0
 void CPanelPlayerDeath::OnEnter(CGuiControl* pControl, long nParam)
 {
@@ -894,6 +926,16 @@ void CPanelPlayerDeath::OnEnter(CGuiControl* pControl, long nParam)
     else if (pControl == &m_btnQuit)
     {
         m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_QUIT);
+    }
+}
+
+// PC 0x00560520
+void CManagerWarriors::SetHelpBarText(unsigned int nStrRef)
+{
+    CPanelHelpBar* pHelpBar = GetHelpBar();
+    if (pHelpBar)
+    {
+        pHelpBar->SetHelpText(nStrRef);
     }
 }
 
@@ -999,7 +1041,7 @@ void CPanelCurrentSelectedObject::SetExtent(const CGuiExtent& cExtent)
 // PC 0x0055EC80
 void CPanelCurrentSelectedObject::Draw(float fElapsed)
 {
-    if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_FLOATING_TEXT] == NULL)
+    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_FLOATING_TEXT) == NULL)
     {
         CGuiPanel::Draw(fElapsed);
     }
@@ -1195,197 +1237,76 @@ void CPanelCharacterLevelUp::OnLeftControl(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x0055CFB0
-void CPanelCharacterLevelUp::SetupBodyDisplay()
+// PC 0x0055E260
+void CPanelConversationEntry::ResizePanel(float fDuration)
 {
-    if (m_nBodyAdded > 0)
+    CGuiControl* pControl = m_lbEntry.GetControl(0);
+    if (pControl != NULL)
     {
-        m_lblBodyDisplay.m_cText.m_cParams.SetColor(m_vAddedColor);
-        m_lblHealthDisplay.m_cText.m_cParams.SetColor(m_vAddedColor);
-    }
-    else
-    {
-        m_lblBodyDisplay.m_cText.m_cParams.SetColor(vWhite);
-        m_lblHealthDisplay.m_cText.m_cParams.SetColor(vWhite);
-    }
-    m_lblBodyDisplay.m_cText.m_cParams.SetText(CExoString(m_nBody + m_nBodyAdded));
-    int nTotal = m_nHealth;
-    nTotal -= (int)(m_nBodyAdded * -LEVELUP_STAT_PER_POINT);
-    m_lblHealthDisplay.m_cText.m_cParams.SetText(CExoString(nTotal));
+        int nIdealHeight = ((CGuiLabel*)pControl)->m_cText.GetIdealHeight(-1);
+        int nHeight = m_lbEntry.m_bEnabled ? nIdealHeight : 0;
+        if (nHeight > 0)
+        {
+            nHeight += m_nListTop + m_nListBottomMargin;
+        }
+        int nPanelHeight = GetPanelSizeHeight();
+        CGuiExtent cPanelExtent = m_cExtent;
+        CGuiExtent cListExtent = m_lbEntry.m_cExtent;
+        cPanelExtent.m_nHeight = nHeight > nPanelHeight && nHeight < nPanelHeight + (nPanelHeight >> 2) ? nHeight : GetPanelSizeHeight();
+        cListExtent.m_nHeight = cPanelExtent.m_nHeight - m_nListBottomMargin - m_nListTop;
+        int nItemHeight = max(cListExtent.m_nHeight, nIdealHeight);
+        CGuiExtent cItemExtent = pControl->m_cExtent;
+        cItemExtent.m_nHeight = nItemHeight;
+        pControl->SetExtent(cItemExtent);
+        m_lbEntry.SetItemsOversized(nItemHeight > cListExtent.m_nHeight);
 
-    BOOL bCanRemove = FALSE;
-    BOOL bCanAdd = FALSE;
-    if (m_pActiveControl == &m_lblBodyDisplay)
-    {
-        m_lblBodyDisplay.m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
-        bCanAdd = m_nPointsRemaining > 0;
-        bCanRemove = m_nBodyAdded > 0;
+        m_cEventScheduler.AddEventMove(m_cExtent, cPanelExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
+        m_lbEntry.m_cEventScheduler.AddEventMove(m_lbEntry.m_cExtent, cListExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
     }
     else
     {
-        m_lblBodyDisplay.m_cBorder.m_cParams.m_fHilightAlpha = 0.0f;
+        CGuiExtent cPanelExtent = m_cExtent;
+        CGuiExtent cListExtent = m_lbEntry.m_cExtent;
+        cPanelExtent.m_nHeight = GetPanelSizeHeight();
+        cListExtent.m_nHeight = cPanelExtent.m_nHeight - cListExtent.m_nTop;
+        m_cEventScheduler.AddEventMove(m_cExtent, cPanelExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
+        m_lbEntry.m_cEventScheduler.AddEventMove(m_lbEntry.m_cExtent, cListExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
     }
-    m_lblBodyL.SetEnabledFlag(bCanRemove);
-    m_lblBodyR.SetEnabledFlag(bCanAdd);
 }
 
-// PC 0x0055D110
-void CPanelCharacterLevelUp::SetupMindDisplay()
+// PC 0x0055E5D0
+void CPanelConversationReply::ResizePanel(float fDuration)
 {
-    if (m_nMindAdded > 0)
+    int nHeight = 0;
+    CGuiControl* pControl = m_lbReplies.GetControl(0);
+    if (pControl && pControl->AsLabelHilight())
     {
-        m_lblMindDisplay.m_cText.m_cParams.SetColor(m_vAddedColor);
-        m_lblFocusDisplay.m_cText.m_cParams.SetColor(m_vAddedColor);
+        CGuiLabelHilight* pLabel = pControl->AsLabelHilight();
+        nHeight = pLabel->m_cText.GetIdealHeight(-1);
+        if (nHeight > 0)
+        {
+            nHeight += m_nListTop + m_nListBottomMargin;
+        }
     }
-    else
-    {
-        m_lblMindDisplay.m_cText.m_cParams.SetColor(vWhite);
-        m_lblFocusDisplay.m_cText.m_cParams.SetColor(vWhite);
-    }
-    m_lblMindDisplay.m_cText.m_cParams.SetText(CExoString(m_nMind + m_nMindAdded));
-    int nTotal = m_nFocus;
-    nTotal -= (int)(m_nMindAdded * -LEVELUP_STAT_PER_POINT);
-    m_lblFocusDisplay.m_cText.m_cParams.SetText(CExoString(nTotal));
-
-    BOOL bCanRemove = FALSE;
-    BOOL bCanAdd = FALSE;
-    if (m_pActiveControl == &m_lblMindDisplay)
-    {
-        m_lblMindDisplay.m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
-        bCanAdd = m_nPointsRemaining > 0;
-        bCanRemove = m_nMindAdded > 0;
-    }
-    else
-    {
-        m_lblMindDisplay.m_cBorder.m_cParams.m_fHilightAlpha = 0.0f;
-    }
-    m_lblMindL.SetEnabledFlag(bCanRemove);
-    m_lblMindR.SetEnabledFlag(bCanAdd);
+    int nMaxHeight = GetPanelSizeHeight() + (GetPanelSizeHeight() >> 2);
+    CGuiExtent cPanelExtent = m_cExtent;
+    CGuiExtent cListExtent = m_lbReplies.m_cExtent;
+    int nPanelHeight = nHeight > GetPanelSizeHeight() && nHeight < nMaxHeight ? nHeight : GetPanelSizeHeight();
+    cPanelExtent.m_nTop = 480 - nPanelHeight;
+    cPanelExtent.m_nHeight = nPanelHeight;
+    cPanelExtent.m_nTop++;
+    cListExtent.m_nHeight = nPanelHeight - m_nListBottomMargin;
+    m_cEventScheduler.AddEventMove(m_cExtent, cPanelExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_lbReplies.m_cEventScheduler.AddEventMove(m_lbReplies.m_cExtent, cListExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
 }
 
-// PC 0x0055F7D0
-void CPanelCharacterLevelUp::AdjustCurrent(int nChange)
+// PC 0x0055ED30
+void CPanelCharacterRecord::AddPlayerModel(CExoString sModel)
 {
-    if (m_pCurrentControl == &m_lblBodyDisplay)
+    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_MODEL_VIEW) != NULL)
     {
-        m_nBodyAdded += nChange;
-        if (m_nBodyAdded < 0)
-        {
-            m_nBodyAdded = 0;
-        }
-        else
-        {
-            m_nPointsRemaining -= nChange;
-            SetupBodyDisplay();
-        }
+        m_pManager->AsWarriorsManager()->GetModelViewPanel()->SetModel(sModel);
     }
-    if (m_pCurrentControl == &m_lblMindDisplay)
-    {
-        m_nMindAdded += nChange;
-        if (m_nMindAdded < 0)
-        {
-            m_nMindAdded = 0;
-        }
-        else
-        {
-            m_nPointsRemaining -= nChange;
-            SetupMindDisplay();
-        }
-    }
-    if (m_pCurrentControl == &m_lblSpiritDisplay)
-    {
-        m_nSpiritAdded += nChange;
-        if (m_nSpiritAdded < 0)
-        {
-            m_nSpiritAdded = 0;
-        }
-        else
-        {
-            m_nPointsRemaining -= nChange;
-            SetupSpiritDisplay();
-        }
-    }
-    m_lblPointsDisplay.m_cText.m_cParams.SetText(CExoString(m_nPointsRemaining));
-}
-
-// PC 0x0055F660
-void CPanelCharacterLevelUp::DoRecommended()
-{
-    m_nPointsRemaining += m_nBodyAdded + m_nMindAdded + m_nSpiritAdded;
-    int nBody = m_nBody;
-    int nMind = m_nMind;
-    int nSpirit = m_nSpirit;
-    m_nBodyAdded = 0;
-    m_nMindAdded = 0;
-    m_nSpiritAdded = 0;
-    while (m_nPointsRemaining > 0)
-    {
-        int nChange;
-        if (nBody <= nMind && nBody <= nSpirit)
-        {
-            nChange = min(nMind, nSpirit) - nBody;
-            nChange = max(1, nChange);
-            nChange = min(nChange, m_nPointsRemaining);
-            m_nBodyAdded += nChange;
-            nBody += nChange;
-        }
-        else if (nMind <= nBody && nMind <= nSpirit)
-        {
-            nChange = min(nBody, nSpirit) - nMind;
-            nChange = max(1, nChange);
-            nChange = min(nChange, m_nPointsRemaining);
-            m_nMindAdded += nChange;
-            nMind += nChange;
-        }
-        else
-        {
-            nChange = nSpirit - nMind;
-            nChange = max(1, nChange);
-            nChange = min(nChange, m_nPointsRemaining);
-            m_nSpiritAdded += nChange;
-            nSpirit += nChange;
-        }
-        m_nPointsRemaining -= nChange;
-    }
-    SetupBodyDisplay();
-    SetupMindDisplay();
-    SetupSpiritDisplay();
-    m_lblPointsDisplay.m_cText.m_cParams.SetText(CExoString(m_nPointsRemaining));
-    m_btnDone.m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
-}
-
-// PC 0x0055D270
-void CPanelCharacterLevelUp::SetupSpiritDisplay()
-{
-    if (m_nSpiritAdded > 0)
-    {
-        m_lblSpiritDisplay.m_cText.m_cParams.SetColor(m_vAddedColor);
-        m_lblChiDisplay.m_cText.m_cParams.SetColor(m_vAddedColor);
-    }
-    else
-    {
-        m_lblSpiritDisplay.m_cText.m_cParams.SetColor(vWhite);
-        m_lblChiDisplay.m_cText.m_cParams.SetColor(vWhite);
-    }
-    m_lblSpiritDisplay.m_cText.m_cParams.SetText(CExoString(m_nSpirit + m_nSpiritAdded));
-    int nTotal = m_nChi;
-    nTotal -= (int)(m_nSpiritAdded * -LEVELUP_STAT_PER_POINT);
-    m_lblChiDisplay.m_cText.m_cParams.SetText(CExoString(nTotal));
-
-    BOOL bCanRemove = FALSE;
-    BOOL bCanAdd = FALSE;
-    if (m_pActiveControl == &m_lblSpiritDisplay)
-    {
-        m_lblSpiritDisplay.m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
-        bCanAdd = m_nPointsRemaining > 0;
-        bCanRemove = m_nSpiritAdded > 0;
-    }
-    else
-    {
-        m_lblSpiritDisplay.m_cBorder.m_cParams.m_fHilightAlpha = 0.0f;
-    }
-    m_lblSpiritL.SetEnabledFlag(bCanRemove);
-    m_lblSpiritR.SetEnabledFlag(bCanAdd);
 }
 
 // PC 0x00561CD0
@@ -1562,110 +1483,6 @@ CPanelCharacterRecord::CPanelCharacterRecord(CManagerWarriors* pManager)
     else
     {
         SetActiveControl(&m_btnConversation, FALSE);
-    }
-}
-
-// PC 0x0055E260
-void CPanelConversationEntry::ResizePanel(float fDuration)
-{
-    CGuiControl* pControl = m_lbEntry.GetControl(0);
-    if (pControl != NULL)
-    {
-        int nIdealHeight = ((CGuiLabel*)pControl)->m_cText.GetIdealHeight(-1);
-        int nHeight = m_lbEntry.m_bEnabled ? nIdealHeight : 0;
-        if (nHeight > 0)
-        {
-            nHeight += m_nListTop + m_nListBottomMargin;
-        }
-        int nPanelHeight = GetPanelSizeHeight();
-        CGuiExtent cPanelExtent = m_cExtent;
-        CGuiExtent cListExtent = m_lbEntry.m_cExtent;
-        cPanelExtent.m_nHeight = nHeight > nPanelHeight && nHeight < nPanelHeight + (nPanelHeight >> 2) ? nHeight : GetPanelSizeHeight();
-        cListExtent.m_nHeight = cPanelExtent.m_nHeight - m_nListBottomMargin - m_nListTop;
-        int nItemHeight = max(cListExtent.m_nHeight, nIdealHeight);
-        CGuiExtent cItemExtent = pControl->m_cExtent;
-        cItemExtent.m_nHeight = nItemHeight;
-        pControl->SetExtent(cItemExtent);
-        m_lbEntry.SetItemsOversized(nItemHeight > cListExtent.m_nHeight);
-
-        m_cEventScheduler.AddEventMove(m_cExtent, cPanelExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
-        m_lbEntry.m_cEventScheduler.AddEventMove(m_lbEntry.m_cExtent, cListExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    }
-    else
-    {
-        CGuiExtent cPanelExtent = m_cExtent;
-        CGuiExtent cListExtent = m_lbEntry.m_cExtent;
-        cPanelExtent.m_nHeight = GetPanelSizeHeight();
-        cListExtent.m_nHeight = cPanelExtent.m_nHeight - cListExtent.m_nTop;
-        m_cEventScheduler.AddEventMove(m_cExtent, cPanelExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
-        m_lbEntry.m_cEventScheduler.AddEventMove(m_lbEntry.m_cExtent, cListExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    }
-}
-
-// PC 0x0055E5D0
-void CPanelConversationReply::ResizePanel(float fDuration)
-{
-    int nHeight = 0;
-    CGuiControl* pControl = m_lbReplies.GetControl(0);
-    if (pControl && pControl->AsLabelHilight())
-    {
-        CGuiLabelHilight* pLabel = pControl->AsLabelHilight();
-        nHeight = pLabel->m_cText.GetIdealHeight(-1);
-        if (nHeight > 0)
-        {
-            nHeight += m_nListTop + m_nListBottomMargin;
-        }
-    }
-    int nMaxHeight = GetPanelSizeHeight() + (GetPanelSizeHeight() >> 2);
-    CGuiExtent cPanelExtent = m_cExtent;
-    CGuiExtent cListExtent = m_lbReplies.m_cExtent;
-    int nPanelHeight = nHeight > GetPanelSizeHeight() && nHeight < nMaxHeight ? nHeight : GetPanelSizeHeight();
-    cPanelExtent.m_nTop = 480 - nPanelHeight;
-    cPanelExtent.m_nHeight = nPanelHeight;
-    cPanelExtent.m_nTop++;
-    cListExtent.m_nHeight = nPanelHeight - m_nListBottomMargin;
-    m_cEventScheduler.AddEventMove(m_cExtent, cPanelExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    m_lbReplies.m_cEventScheduler.AddEventMove(m_lbReplies.m_cExtent, cListExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
-}
-
-// PC 0x0055E770
-void CPanelConversationReply::OnRStickUp(CGuiControl* pControl, long nParam)
-{
-    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONVERSATION_ENTRY))
-    {
-        m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONVERSATION_ENTRY)->HandleInputEvent(GUIEVENT_RSTICK_UP, nParam);
-    }
-}
-
-// PC 0x0055E7B0
-void CPanelConversationReply::OnRStickDown(CGuiControl* pControl, long nParam)
-{
-    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONVERSATION_ENTRY))
-    {
-        m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONVERSATION_ENTRY)->HandleInputEvent(GUIEVENT_RSTICK_DOWN, nParam);
-    }
-}
-
-// PC 0x0055EB50
-void CPanelPlayerDeath::OnConfirmTitle(CGuiControl* pControl, long nParam)
-{
-    CRebootInfoEndGame* pRebootInfo = new CRebootInfoEndGame;
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(-1, TRUE);
-    pRebootInfo->m_nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
-    pRebootInfo->m_nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
-    g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
-}
-
-// PC 0x0055ED30
-void CPanelCharacterRecord::AddPlayerModel(CExoString sModel)
-{
-    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_MODEL_VIEW) != NULL)
-    {
-        m_pManager->AsWarriorsManager()->GetModelViewPanel()->SetModel(sModel);
     }
 }
 
@@ -1884,6 +1701,20 @@ void CPanelCharacterLevelUp::SetExtent(const CGuiExtent& cExtent)
     PlaceModelView();
 }
 
+// PC 0x00563B40
+void CPanelCharacterLevelUp::OnAbort(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        CPanelConfirmation* pPanel = (CPanelConfirmation*)m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CONFIRMATION];
+        pPanel->SetTextLabel(STRREF_LEVELUP_ABORT);
+        pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterLevelUp::OnAbortAccept);
+        pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelCharacterLevelUp::OnAbortAccept);
+        pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterLevelUp::OnAbortAccept);
+    }
+}
+
 // PC 0x00563410
 void CPanelCharacterLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
 {
@@ -1908,6 +1739,237 @@ void CPanelCharacterLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
             }
         }
     }
+}
+
+// PC 0x005634F0
+void CPanelCharacterLevelUp::OnAbortAccept(CGuiControl* pControl, long nParam)
+{
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CHARACTER_LEVEL_UP);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+}
+
+// PC 0x00563BC0
+void CPanelCharacterLevelUp::OnDoneButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (m_nPointsRemaining > 0)
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->m_pPanels[PANEL_CONFIRMATION];
+            pPanel->SetTextLabel(STRREF_LEVELUP_POINTS_LEFT);
+            pPanel->HideCancelButton(TRUE);
+        }
+        else
+        {
+            AcceptChanges(pControl, nParam);
+        }
+    }
+}
+
+// PC 0x005635A0
+void CPanelCharacterLevelUp::AcceptChanges(CGuiControl* pControl, long nParam)
+{
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    ApplyAdvancement();
+    OnBackButton(pControl, nParam);
+    if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_PLAYER_STATUS])
+    {
+        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->m_pPanels[PANEL_PLAYER_STATUS])->RemoveStatus(PLAYER_STATUS_LEVEL_UP);
+    }
+}
+
+// PC 0x0055CFB0
+void CPanelCharacterLevelUp::SetupBodyDisplay()
+{
+    if (m_nBodyAdded > 0)
+    {
+        m_lblBodyDisplay.m_cText.m_cParams.SetColor(m_vAddedColor);
+        m_lblHealthDisplay.m_cText.m_cParams.SetColor(m_vAddedColor);
+    }
+    else
+    {
+        m_lblBodyDisplay.m_cText.m_cParams.SetColor(vWhite);
+        m_lblHealthDisplay.m_cText.m_cParams.SetColor(vWhite);
+    }
+    m_lblBodyDisplay.m_cText.m_cParams.SetText(CExoString(m_nBody + m_nBodyAdded));
+    int nTotal = m_nHealth;
+    nTotal -= (int)(m_nBodyAdded * -LEVELUP_STAT_PER_POINT);
+    m_lblHealthDisplay.m_cText.m_cParams.SetText(CExoString(nTotal));
+
+    BOOL bCanRemove = FALSE;
+    BOOL bCanAdd = FALSE;
+    if (m_pActiveControl == &m_lblBodyDisplay)
+    {
+        m_lblBodyDisplay.m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
+        bCanAdd = m_nPointsRemaining > 0;
+        bCanRemove = m_nBodyAdded > 0;
+    }
+    else
+    {
+        m_lblBodyDisplay.m_cBorder.m_cParams.m_fHilightAlpha = 0.0f;
+    }
+    m_lblBodyL.SetEnabledFlag(bCanRemove);
+    m_lblBodyR.SetEnabledFlag(bCanAdd);
+}
+
+// PC 0x0055D110
+void CPanelCharacterLevelUp::SetupMindDisplay()
+{
+    if (m_nMindAdded > 0)
+    {
+        m_lblMindDisplay.m_cText.m_cParams.SetColor(m_vAddedColor);
+        m_lblFocusDisplay.m_cText.m_cParams.SetColor(m_vAddedColor);
+    }
+    else
+    {
+        m_lblMindDisplay.m_cText.m_cParams.SetColor(vWhite);
+        m_lblFocusDisplay.m_cText.m_cParams.SetColor(vWhite);
+    }
+    m_lblMindDisplay.m_cText.m_cParams.SetText(CExoString(m_nMind + m_nMindAdded));
+    int nTotal = m_nFocus;
+    nTotal -= (int)(m_nMindAdded * -LEVELUP_STAT_PER_POINT);
+    m_lblFocusDisplay.m_cText.m_cParams.SetText(CExoString(nTotal));
+
+    BOOL bCanRemove = FALSE;
+    BOOL bCanAdd = FALSE;
+    if (m_pActiveControl == &m_lblMindDisplay)
+    {
+        m_lblMindDisplay.m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
+        bCanAdd = m_nPointsRemaining > 0;
+        bCanRemove = m_nMindAdded > 0;
+    }
+    else
+    {
+        m_lblMindDisplay.m_cBorder.m_cParams.m_fHilightAlpha = 0.0f;
+    }
+    m_lblMindL.SetEnabledFlag(bCanRemove);
+    m_lblMindR.SetEnabledFlag(bCanAdd);
+}
+
+// PC 0x0055F660
+void CPanelCharacterLevelUp::DoRecommended()
+{
+    m_nPointsRemaining += m_nBodyAdded + m_nMindAdded + m_nSpiritAdded;
+    int nBody = m_nBody;
+    int nMind = m_nMind;
+    int nSpirit = m_nSpirit;
+    m_nBodyAdded = 0;
+    m_nMindAdded = 0;
+    m_nSpiritAdded = 0;
+    while (m_nPointsRemaining > 0)
+    {
+        int nChange;
+        if (nBody <= nMind && nBody <= nSpirit)
+        {
+            nChange = min(nMind, nSpirit) - nBody;
+            nChange = max(1, nChange);
+            nChange = min(nChange, m_nPointsRemaining);
+            m_nBodyAdded += nChange;
+            nBody += nChange;
+        }
+        else if (nMind <= nBody && nMind <= nSpirit)
+        {
+            nChange = min(nBody, nSpirit) - nMind;
+            nChange = max(1, nChange);
+            nChange = min(nChange, m_nPointsRemaining);
+            m_nMindAdded += nChange;
+            nMind += nChange;
+        }
+        else
+        {
+            nChange = nSpirit - nMind;
+            nChange = max(1, nChange);
+            nChange = min(nChange, m_nPointsRemaining);
+            m_nSpiritAdded += nChange;
+            nSpirit += nChange;
+        }
+        m_nPointsRemaining -= nChange;
+    }
+    SetupBodyDisplay();
+    SetupMindDisplay();
+    SetupSpiritDisplay();
+    m_lblPointsDisplay.m_cText.m_cParams.SetText(CExoString(m_nPointsRemaining));
+    m_btnDone.m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
+}
+
+// PC 0x0055F7D0
+void CPanelCharacterLevelUp::AdjustCurrent(int nChange)
+{
+    if (m_pCurrentControl == &m_lblBodyDisplay)
+    {
+        m_nBodyAdded += nChange;
+        if (m_nBodyAdded < 0)
+        {
+            m_nBodyAdded = 0;
+        }
+        else
+        {
+            m_nPointsRemaining -= nChange;
+            SetupBodyDisplay();
+        }
+    }
+    if (m_pCurrentControl == &m_lblMindDisplay)
+    {
+        m_nMindAdded += nChange;
+        if (m_nMindAdded < 0)
+        {
+            m_nMindAdded = 0;
+        }
+        else
+        {
+            m_nPointsRemaining -= nChange;
+            SetupMindDisplay();
+        }
+    }
+    if (m_pCurrentControl == &m_lblSpiritDisplay)
+    {
+        m_nSpiritAdded += nChange;
+        if (m_nSpiritAdded < 0)
+        {
+            m_nSpiritAdded = 0;
+        }
+        else
+        {
+            m_nPointsRemaining -= nChange;
+            SetupSpiritDisplay();
+        }
+    }
+    m_lblPointsDisplay.m_cText.m_cParams.SetText(CExoString(m_nPointsRemaining));
+}
+
+// PC 0x0055D270
+void CPanelCharacterLevelUp::SetupSpiritDisplay()
+{
+    if (m_nSpiritAdded > 0)
+    {
+        m_lblSpiritDisplay.m_cText.m_cParams.SetColor(m_vAddedColor);
+        m_lblChiDisplay.m_cText.m_cParams.SetColor(m_vAddedColor);
+    }
+    else
+    {
+        m_lblSpiritDisplay.m_cText.m_cParams.SetColor(vWhite);
+        m_lblChiDisplay.m_cText.m_cParams.SetColor(vWhite);
+    }
+    m_lblSpiritDisplay.m_cText.m_cParams.SetText(CExoString(m_nSpirit + m_nSpiritAdded));
+    int nTotal = m_nChi;
+    nTotal -= (int)(m_nSpiritAdded * -LEVELUP_STAT_PER_POINT);
+    m_lblChiDisplay.m_cText.m_cParams.SetText(CExoString(nTotal));
+
+    BOOL bCanRemove = FALSE;
+    BOOL bCanAdd = FALSE;
+    if (m_pActiveControl == &m_lblSpiritDisplay)
+    {
+        m_lblSpiritDisplay.m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
+        bCanAdd = m_nPointsRemaining > 0;
+        bCanRemove = m_nSpiritAdded > 0;
+    }
+    else
+    {
+        m_lblSpiritDisplay.m_cBorder.m_cParams.m_fHilightAlpha = 0.0f;
+    }
+    m_lblSpiritL.SetEnabledFlag(bCanRemove);
+    m_lblSpiritR.SetEnabledFlag(bCanAdd);
 }
 
 // PC 0x0055D3D0
@@ -2055,46 +2117,6 @@ void CPanelCharacterLevelUp::OnUpControl(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00563B40
-void CPanelCharacterLevelUp::OnAbort(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pPanel = (CPanelConfirmation*)m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CONFIRMATION];
-        pPanel->SetTextLabel(STRREF_LEVELUP_ABORT);
-        pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterLevelUp::OnAbortAccept);
-        pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelCharacterLevelUp::OnAbortAccept);
-        pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterLevelUp::OnAbortAccept);
-    }
-}
-
-// PC 0x005634F0
-void CPanelCharacterLevelUp::OnAbortAccept(CGuiControl* pControl, long nParam)
-{
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CHARACTER_LEVEL_UP);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-}
-
-// PC 0x00563BC0
-void CPanelCharacterLevelUp::OnDoneButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (m_nPointsRemaining > 0)
-        {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-            CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->m_pPanels[PANEL_CONFIRMATION];
-            pPanel->SetTextLabel(STRREF_LEVELUP_POINTS_LEFT);
-            pPanel->HideCancelButton(TRUE);
-        }
-        else
-        {
-            AcceptChanges(pControl, nParam);
-        }
-    }
-}
-
 // PC 0x00560EA0
 void CPanelCharacterLevelUp::OnControlEnter(CGuiControl* pControl, long nParam)
 {
@@ -2139,18 +2161,6 @@ void CPanelCharacterLevelUp::OnControlEnter(CGuiControl* pControl, long nParam)
     SetupBodyDisplay();
     SetupMindDisplay();
     SetupSpiritDisplay();
-}
-
-// PC 0x005635A0
-void CPanelCharacterLevelUp::AcceptChanges(CGuiControl* pControl, long nParam)
-{
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    ApplyAdvancement();
-    OnBackButton(pControl, nParam);
-    if (g_pAppBase->GetGuiManager()->m_pPanels[PANEL_PLAYER_STATUS])
-    {
-        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->m_pPanels[PANEL_PLAYER_STATUS])->RemoveStatus(PLAYER_STATUS_LEVEL_UP);
-    }
 }
 
 // PC 0x0055F8C0
@@ -2627,16 +2637,6 @@ void CManagerWarriors::InputEventPassThrough(int nEvent, int nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -6842,16 +6842,6 @@ void CManagerWarriors::SetHelpBarText(const CExoString& sText)
     if (pHelpBar)
     {
         pHelpBar->SetHelpText(sText);
-    }
-}
-
-// PC 0x00560520
-void CManagerWarriors::SetHelpBarText(unsigned int nStrRef)
-{
-    CPanelHelpBar* pHelpBar = GetHelpBar();
-    if (pHelpBar)
-    {
-        pHelpBar->SetHelpText(nStrRef);
     }
 }
 
