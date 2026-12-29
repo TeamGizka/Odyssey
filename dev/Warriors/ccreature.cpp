@@ -16455,3 +16455,14 @@ char* RestoreCreatureIllumination(char* sArguments)
     strcpy(sResult, "RestoreCreatureIllumination : success\n");
     return sResult;
 }
+
+char* SetPlotGiver(char* sArguments)
+{
+    int bPlotGiver = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bPlotGiver;
+    g_pAppBase->GetCampaign()->GetPlayerCreature()->SetPlotGiver(1 - bPlotGiver);
+    if (bPlotGiver)
+    {
+        return "off";
+    }
+    return "on";
+}

@@ -1137,6 +1137,20 @@ int CCollisionMesh::ConvertPlaceable(const CResRef& cPlaceable, const CExoString
     return 0;
 }
 
+char* ConvertPlaceable(char* sArguments)
+{
+    CExoString sName;
+    CExoString sDirectory(sArguments);
+    int nSpace = sDirectory.Find(' ');
+    sName = sDirectory.Left(nSpace);
+    sDirectory = sDirectory.Right(sDirectory.GetLength() - nSpace - 1);
+    if (CCollisionMesh::ConvertPlaceable(sName, sDirectory))
+    {
+        return "SUCCESS";
+    }
+    return "FAILURE";
+}
+
 BOOL CCollisionMesh::ConvertRooms(const CResRef& cLayout, const CExoString& sDirectory)
 {
     return FALSE;
@@ -1167,20 +1181,6 @@ inline int CCollisionMesh::GetNumTriangles()
     return 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -2602,4 +2602,18 @@ void CCollisionMesh::CreateNewMaterialIDs()
         m_pFaceMaterials[nFace] = nSurface << 4;
         m_pFaceMaterials[nFace] |= nWalk | nDrivable | nLineOfSight | nWalkCheck;
     }
+}
+
+char* ConvertRooms(char* sArguments)
+{
+    CExoString sName;
+    CExoString sDirectory(sArguments);
+    int nSpace = sDirectory.Find(' ');
+    sName = sDirectory.Left(nSpace);
+    sDirectory = sDirectory.Right(sDirectory.GetLength() - nSpace - 1);
+    if (CCollisionMesh::ConvertRooms(sName, sDirectory))
+    {
+        return "SUCCESS";
+    }
+    return "FAILURE";
 }

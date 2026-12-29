@@ -1534,6 +1534,12 @@ void CCombatAnimation::PlayDeathAnimation(int nAnimation)
     QueueCombatAnimation(cElement, FALSE);
 }
 
+char* PlayDeathAnimation(char* sArguments)
+{
+    g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatAnimation()->PlayDeathAnimation(0);
+    return "Sussess! Muhahaha Sussess! Now with nothing BUT S's SsSSsSS!";
+}
+
 // PC 0x004409A0
 void CCombatAnimation::PlayDeadAnimation()
 {
