@@ -127,8 +127,8 @@ void CPanelHenchmanMode::ResizeToIdeal()
 
     CGuiExtent cPanelExtent = m_cExtent;
     cPanelExtent.m_nHeight += nDelta;
-    cPanelExtent.m_nLeft = (GUI_SCREEN_WIDTH - cPanelExtent.m_nWidth) / 2;
-    cPanelExtent.m_nTop = (GUI_SCREEN_HEIGHT - cPanelExtent.m_nHeight) / 2;
+    cPanelExtent.m_nLeft = (GUI_SCREEN_WIDTH - cPanelExtent.m_nWidth) >> 1;
+    cPanelExtent.m_nTop = (GUI_SCREEN_HEIGHT - cPanelExtent.m_nHeight) >> 1;
     SetExtent(cPanelExtent);
 
     CGuiExtent cListExtent = m_lbModes.m_cExtent;
