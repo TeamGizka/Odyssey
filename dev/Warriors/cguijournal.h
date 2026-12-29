@@ -22,7 +22,6 @@ class CJournal;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiJournal
-//
 //  The journal: the quests of the player and the tasks of the selected quest
 //  (10840 bytes).
 ///////////////////////////////////////////////////////////////////////////////
@@ -30,6 +29,9 @@ class CJournal;
 class CGuiJournal : public CGuiPanel
 {
 public:
+    static const unsigned long m_aStrRefTopLabel[2];
+    static const unsigned long m_aStrRefBottomLabel[2];
+
     CGuiJournal(CManagerWarriors* pManager);
     virtual ~CGuiJournal();
     virtual void Update(float fElapsed);

@@ -1,6 +1,5 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  carea.cpp
-//
 //  An area of the campaign: its rooms, objects, hex grid and fog of war.
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -37,6 +36,7 @@
 #include "cpanelloadingscreen.h"
 #include <stdio.h>
 
+const float CArea::EPSILON = 0.004f;
 // The area performance settings, a section per area tag
 char* szGlobalPerformanceINI = "OVERRIDE4:gg_performance";
 

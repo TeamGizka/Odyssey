@@ -1,6 +1,5 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  ccombatdamage.cpp
-//
 //  The knockback of a creature: where it goes and how it falls and gets up.
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -46,6 +45,9 @@
 
 // The least time a knockback takes, in seconds
 #define MIN_ANIMATION_LENGTH                0.00000001f
+
+const int CCombatDamageInfo::COMBAT_DAMAGE_HOLD_DURATION = 1;
+const int CKnockbackInfo::KNOCKBACK_DAMAGE_THRESHOLD = 20;
 
 // PC 0x00447940
 void CKnockbackInfo::Clean()

@@ -21,13 +21,15 @@ class CAurObject;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CCreatureAppearance
-//
 //  The appearance of a creature: models, skeleton and shadows (120 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 
 class CCreatureAppearance
 {
 public:
+    static const unsigned char CREATURE_APPEARANCE_INVALID_BYTE;
+    static const unsigned short CREATURE_APPEARANCE_INVALID_WORD;
+
     CCreatureAppearance(CAnimBaseHead* pAnimBase);
 
     int EnableHalfShadows();

@@ -17,7 +17,6 @@
 #include "crules.h"
 
 // The row of an appearance that was not set yet
-#define APPEARANCE_NONE     0xFFFF
 
 // The models of a creature
 #define MODEL_BODY                  255
@@ -32,9 +31,10 @@
 #define DEFAULT_RUN_SPEED           4.0f
 
 // The heights of a creature: a model without a head bone counts as this tall
+const unsigned char CCreatureAppearance::CREATURE_APPEARANCE_INVALID_BYTE = 15;
+const unsigned short CCreatureAppearance::CREATURE_APPEARANCE_INVALID_WORD = 0xFFFF;
 #define DEFAULT_CREATURE_HEIGHT     1.5f
 
-//
 //
 //
 //
@@ -64,8 +64,8 @@
 CCreatureAppearance::CCreatureAppearance(CAnimBaseHead* pAnimBase)
 {
     EXOWARNING(pAnimBase != NULL, "CCreatureAppearance(): pAnimBase is NULL!");
-    m_nAppearance = APPEARANCE_NONE;
-    m_nHeadAppearance = APPEARANCE_NONE;
+    m_nAppearance = CREATURE_APPEARANCE_INVALID_WORD;
+    m_nHeadAppearance = CREATURE_APPEARANCE_INVALID_WORD;
     m_fAnimationScale = 1.0f;
     m_fVisualEffectScale = 1.0f;
     m_nReserved12 = 0;

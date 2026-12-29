@@ -11,13 +11,20 @@ class CAurCamera;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CPlayerControl
-//
 //  Moves the player with the stick (16 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 
 class CPlayerControl
 {
 public:
+    static const int WARDRIVE_FORWARD;
+    static const int WARDRIVE_BACKWARD;
+    static const int WARDRIVE_STRAFELEFT;
+    static const int WARDRIVE_STRAFERIGHT;
+    static const int WARDRIVE_TURN;
+    static const int WARDRIVE_UP;
+    static const int WARDRIVE_DOWN;
+
     CPlayerControl()
     {
         m_pPlayer = NULL;
@@ -49,7 +56,6 @@ public:
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CPlayerMoveState
-//
 //  Velocity and position of the player, the two halves of a Runge-Kutta step
 //  (24 bytes).
 ///////////////////////////////////////////////////////////////////////////////
@@ -66,7 +72,6 @@ public:
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CPlayerControlCamRelative
-//
 //  Moves the player relative to the camera (164 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 

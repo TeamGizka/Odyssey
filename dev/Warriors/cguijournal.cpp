@@ -16,8 +16,8 @@
 #include "cplayercreature.h"
 #include "cjournal.h"
 
-//
-//
+const unsigned long CGuiJournal::m_aStrRefTopLabel[2] = { 371, 373 };
+const unsigned long CGuiJournal::m_aStrRefBottomLabel[2] = { 372, 374 };
 //
 //
 //

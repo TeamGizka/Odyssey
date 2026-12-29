@@ -1,6 +1,5 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  cplayercontrol.cpp
-//
 //  Moves the player relative to the camera while he explores.
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -30,8 +29,16 @@
 
 #define PLAYER_TURN_SPEED               540.0f
 
-// 60 degrees; within them a run is one towards the combat target
-#define COMBAT_FORWARD_ANGLE            (PI / 3.0f)
+const int CPlayerControl::WARDRIVE_FORWARD = 0x0001;
+const int CPlayerControl::WARDRIVE_BACKWARD = 0x0002;
+const int CPlayerControl::WARDRIVE_STRAFELEFT = 0x0010;
+const int CPlayerControl::WARDRIVE_STRAFERIGHT = 0x0020;
+const int CPlayerControl::WARDRIVE_TURN = 0x0100;
+const int CPlayerControl::WARDRIVE_UP = 0x1000;
+const int CPlayerControl::WARDRIVE_DOWN = 0x2000;
+
+// Within this angle, in degrees, a run is one towards the combat target
+const float COMBAT_FORWARD_ANGLE = 60.0f;
 
 static int playerIsEvading = FALSE;
 #define INPUT_CLASS_EXPLORE             5
@@ -55,13 +62,6 @@ extern float g_fCombatRunDelay;
 extern float g_fTimeInCombatDirectionForward;
 float g_fLJoystickScale = 1.0f;
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -764,7 +764,7 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
                 vHeading = qFacing * vInput;
                 float fAngle = QuaternionAngle(RotationArc(vHeading, vOrientation));
                 float fDifference = fabsf(fAngle);
-                if (fDifference < COMBAT_FORWARD_ANGLE)
+                if (fDifference < COMBAT_FORWARD_ANGLE * DEG_TO_RAD)
                 {
                     vOrientation = vHeading;
                 }

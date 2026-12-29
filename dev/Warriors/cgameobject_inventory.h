@@ -51,13 +51,14 @@ public:
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGameObject_Inventory
-//
 //  The inventory part of a game object.
 ///////////////////////////////////////////////////////////////////////////////
 
 class CGameObject_Inventory
 {
 public:
+    static const unsigned char ITEM_NOT_FOUND;
+
     CGameObject* m_pParent;
     CExoArrayList<CInventorySlot> m_lSlots;
     int m_nIterator;

@@ -21,7 +21,7 @@
 #define ITEMS_COLUMN_DESCRIPTION    7
 
 // An item id that no row of items.2da has
-#define ITEM_ID_INVALID             255
+const unsigned char CGameObject_Inventory::ITEM_NOT_FOUND = 255;
 
 // The most items one slot holds
 #define INVENTORYSLOT_MAX_COUNT     255
@@ -384,7 +384,7 @@ unsigned short CGameObject_Inventory::GetItemId(const CExoString& sTag)
             return nItemId;
         }
     }
-    return ITEM_ID_INVALID;
+    return ITEM_NOT_FOUND;
 }
 
 // PC 0x004E1EF0
