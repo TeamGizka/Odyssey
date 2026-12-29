@@ -365,7 +365,7 @@ void CArtPlaceable::Activate()
     BOOL bLoaded;
     if (m_cAppearance == "")
     {
-        BOOL bFound = g_pRules->m_p2DArrays->GetPlaceablesTable()->GetCExoStringEntry(nAppearance, "ModelName", &sModel);
+        BOOL bFound = g_pRules->Get2DArrays()->GetPlaceablesTable()->GetCExoStringEntry(nAppearance, "ModelName", &sModel);
         bLoaded = bFound && m_cAnimBase.LoadModel(sModel, ANIMBASE_SLOT_MODEL);
         m_cReference = sModel;
     }
@@ -1093,7 +1093,7 @@ void CArtPlaceable::CreateStaticCResObject()
         CExoLocString& lsFullName = m_lsFullName;
         int nAppearance = ((CResArtPlaceable*)m_pStaticCResObject)->m_nAppearance;
         int nStrRef;
-        if (g_pRules->m_p2DArrays->GetPlaceablesTable()->GetINTEntry(nAppearance, "StrRef", &nStrRef))
+        if (g_pRules->Get2DArrays()->GetPlaceablesTable()->GetINTEntry(nAppearance, "StrRef", &nStrRef))
         {
             lsFullName.m_dwStringRef = nStrRef;
             lsFullName.m_sString = "";
@@ -2503,7 +2503,7 @@ BOOL CArtPlaceable::SameCombatArea(CObjectId oidObject)
                 {
                     CTriggerList* pTriggers = m_pTriggerList;
                     CGameObject* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(pTriggers->GetTriggerAtIndex(i));
-                    if (pTrigger && pTrigger->AsCTrigger() && pTrigger->AsCTrigger()->m_pCombatAreaInfo && pTrigger->AsCTrigger()->m_pCombatAreaInfo->m_bActive)
+                    if (pTrigger && pTrigger->AsCTrigger() && pTrigger->AsCTrigger()->GetCombatAreaInfo() && pTrigger->AsCTrigger()->GetCombatAreaInfo()->m_bActive)
                         return TRUE;
                 }
             }

@@ -355,7 +355,7 @@ void CPanelStore::SetStore(CStore* pStore)
 {
     BOOL bHasStyle1 = FALSE;
     BOOL bHasStyle2 = FALSE;
-    C2DA* pStyles = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLES);
+    C2DA* pStyles = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLES);
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL)
     {
@@ -533,7 +533,7 @@ void CPanelStore::SetGold()
 // PC 0x00584440
 CGuiIconTextButton* CPanelStore::CreateStoreListControl(CInventorySlot* pSlot)
 {
-    C2DA* pItems = g_pRules->m_p2DArrays->GetItemsTable();
+    C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
     CExoString sIcon;
     int nCategory;
     pItems->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_CATEGORY, &nCategory);
@@ -558,7 +558,7 @@ CGuiIconTextButton* CPanelStore::CreateStoreListControl(CInventorySlot* pSlot)
 // PC 0x00584630
 CGuiIconTextButton* CPanelStore::CreatePlayerInvListControl(CInventorySlot* pSlot)
 {
-    C2DA* pItems = g_pRules->m_p2DArrays->GetItemsTable();
+    C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
     CExoString sIcon;
     int nCategory;
     pItems->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_CATEGORY, &nCategory);
@@ -583,7 +583,7 @@ CGuiIconTextButton* CPanelStore::CreatePlayerInvListControl(CInventorySlot* pSlo
 // PC 0x00584820
 CGuiIconTextButton* CPanelStore::CreatePlayerInvGemListControl(unsigned short nItemId)
 {
-    C2DA* pItems = g_pRules->m_p2DArrays->GetItemsTable();
+    C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
     CExoString sIcon;
     int nCategory;
     pItems->GetINTEntry(nItemId, ITEMS_COLUMN_CATEGORY, &nCategory);

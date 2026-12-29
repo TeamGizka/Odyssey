@@ -1106,7 +1106,7 @@ CResRef CCollisionMesh::GetTriangleFootstepVisualEffect(int nTriangle)
 {
     CResRef cFootstep;
     int nSurface = (unsigned int)GetTriangleMaterial(nTriangle) >> 4;
-    C2DA* pSurfaceMaterials = g_pRules->m_p2DArrays->Get2DA(TWODA_SURFACEMAT);
+    C2DA* pSurfaceMaterials = g_pRules->Get2DArrays()->Get2DA(TWODA_SURFACEMAT);
     if (pSurfaceMaterials)
     {
         CExoString sFootstep;
@@ -2567,7 +2567,7 @@ inline int CCollisionMesh::GetNumTriangles()
 // PC 0x00432DB0
 void CCollisionMesh::CreateNewMaterialIDs()
 {
-    C2DA* pSurfaceMaterials = g_pRules->m_p2DArrays->GetSurfaceMaterialTable();
+    C2DA* pSurfaceMaterials = g_pRules->Get2DArrays()->GetSurfaceMaterialTable();
     if (pSurfaceMaterials == NULL)
     {
         EXOWARNING(FALSE, "CCollisionMesh::CreateNewMaterialIDs(): No Surfacemat.2da");

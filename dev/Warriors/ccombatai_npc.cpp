@@ -387,7 +387,7 @@ int CCombatAI::SetAttackPattern(int nPattern)
 {
     int nMove = 0;
     int bResult = TRUE;
-    C2DA* pAttackPatterns = g_pRules->m_p2DArrays->GetAttackPatternsTable();
+    C2DA* pAttackPatterns = g_pRules->Get2DArrays()->GetAttackPatternsTable();
     m_lAttackPattern.num = 0;
     if (nPattern > 0 && nPattern < pAttackPatterns->GetNumRows())
     {
@@ -821,7 +821,7 @@ int CCombatAI::DoAttack(int nMove)
                 for (int nCandidate = 0; nCandidate < nMoves; nCandidate++)
                 {
                     nSelected = m_lAttackingMoves[nRange][nCandidate];
-                    CStyleTreeStorage* pStyleTree = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree();
+                    CStyleTreeStorage* pStyleTree = g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree();
                     BOOL bValidMove = 0 <= nSelected && nSelected < pStyleTree->GetStyleStorage(nStyle)->GetNumMoves();
                     if (!bValidMove)
                     {
@@ -1296,7 +1296,7 @@ int CCombatAI::DoIdle()
 // PC 0x0043B190
 void CCombatAI::MoveAway(float fDistance)
 {
-    if (m_pCreature->m_pAppearance != NULL && !(m_pCreature->m_pAppearance->m_fWalkSpeed * g_pAppBase->m_fFrameTime > fDistance))
+    if (m_pCreature->m_pAppearance != NULL && !(m_pCreature->m_pAppearance->m_fWalkSpeed * g_pAppBase->GetFrameTime() > fDistance))
     {
         m_pCombatQueue->AddElement(COMBATAI_MOVE_AWAY, 0, fDistance, Vector(0.0f, 0.0f, 0.0f));
     }
@@ -1305,7 +1305,7 @@ void CCombatAI::MoveAway(float fDistance)
 // PC 0x0043B220
 void CCombatAI::MoveCloser(float fDistance)
 {
-    if (m_pCreature->m_pAppearance != NULL && !(m_pCreature->m_pAppearance->m_fWalkSpeed * g_pAppBase->m_fFrameTime > fDistance))
+    if (m_pCreature->m_pAppearance != NULL && !(m_pCreature->m_pAppearance->m_fWalkSpeed * g_pAppBase->GetFrameTime() > fDistance))
     {
         BOOL bCanEvade = m_pCreature->m_nCutsceneMove == -1 && !m_pCreature->m_bCombatAITargetted && m_nAdvancedEvasionChance > 0.0f &&
                          fDistance > 5.0f && !m_pCreature->GetStatus(STATUS_EVASION);
@@ -1325,7 +1325,7 @@ void CCombatAI::MoveCloser(float fDistance)
 // PC 0x0043B320
 void CCombatAI::Rotate(float fDistance, int bLeft)
 {
-    if (m_pCreature->m_pAppearance != NULL && !(m_pCreature->m_pAppearance->m_fWalkSpeed * g_pAppBase->m_fFrameTime > fDistance))
+    if (m_pCreature->m_pAppearance != NULL && !(m_pCreature->m_pAppearance->m_fWalkSpeed * g_pAppBase->GetFrameTime() > fDistance))
     {
         if (bLeft)
         {
@@ -2167,11 +2167,11 @@ int CCombatAI::WaitForScriptedMoveReorientation()
             }
             else if (!m_bRotating)
             {
-                g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->StartCreatureMovement(m_pCreature);
+                g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->StartCreatureMovement(m_pCreature);
             }
             else if (m_nMoveState == 2 || m_nMoveState == 3)
             {
-                g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->CalculateNewPosition(m_pCreature, m_nMoveState, m_vMovePosition);
+                g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->CalculateNewPosition(m_pCreature, m_nMoveState, m_vMovePosition);
             }
         }
         else
@@ -3202,7 +3202,7 @@ void CCombatAIQueue::CleanCombatQueue()
 BOOL CCombatAIQueue::CanQueueMove(CCreature* pCreature)
 {
     BOOL bResult = TRUE;
-    CCombatAnimation* pCombatAnimation = pCreature->m_pCombatAnimation;
+    CCombatAnimation* pCombatAnimation = pCreature->GetCombatAnimation();
     CCombatAI* pCombatAI = pCreature->m_pCombatAI;
     if (pCreature->m_nCombatRound > 0 || pCombatAI->GetIsMoving(TRUE) || pCreature->GetStatus(STATUS_BLOCKING) || pCombatAI->GetIdle() ||
         pCreature->GetStatus(STATUS_HELPLESS) || pCreature->GetStatus(STATUS_SCRIPTED_MOVE_HOLD))
@@ -3355,7 +3355,7 @@ int CCombatAIQueue::CalculateDesiredPosition(CCreature* pCreature)
     Vector vDirection = pCreature->m_cPositional.m_vOrientation;
     vDirection.FastNormalize();
     CCombatAI* pCombatAI = pCreature->m_pCombatAI;
-    if (nMove != COMBATAI_MOVE_TO_POSITION && pCreature->m_pAppearance->m_fWalkSpeed * g_pAppBase->m_fFrameTime > fDistance)
+    if (nMove != COMBATAI_MOVE_TO_POSITION && pCreature->m_pAppearance->m_fWalkSpeed * g_pAppBase->GetFrameTime() > fDistance)
     {
         return FALSE;
     }

@@ -569,7 +569,7 @@ void CCameraCombat::Activate(int bInstant)
     m_fReserved228 = 0.0f;
     m_nReserved244 = 0;
     m_nReserved248 = 0;
-    m_fViewAngle = g_pAppBase->GetCampaign()->m_pCamera->GetViewAngle();
+    m_fViewAngle = g_pAppBase->GetCampaign()->GetCamera()->GetViewAngle();
     m_nReserved256 = 0;
     m_nReserved260 = 0;
     unsigned int nIterator = 0;
@@ -1305,7 +1305,7 @@ void CCameraCombat::GetCameraPosition(Vector& vPosition, Vector& vTarget)
 int CCameraCombat::SetCameraPosition(float fTimeStep)
 {
     BOOL bPaused = g_pAppBase->GetGamePaused();
-    if ((!bPaused && !g_pAppBase->m_bPauseRequested) || g_pAppBase->m_bCombatPaused)
+    if ((!bPaused && !g_pAppBase->GetPauseRequested()) || g_pAppBase->m_bCombatPaused)
     {
         if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))
         {
@@ -1816,7 +1816,7 @@ int CCameraCombat::AdjustOrbitAngle(const CActionTrigger* pTrigger)
     {
         fAngle = 89.5f;
     }
-    if (g_pAppBase->m_pCombat && (g_pAppBase->m_pCombat->m_pCombatInput->m_nButtons & COMBAT_BUTTON_CAMERA) &&
+    if (g_pAppBase->GetCombat() && (g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons & COMBAT_BUTTON_CAMERA) &&
         !g_pAppBase->GetCampaign()->GetPlayerCreature()->GetStatus(STATUS_EVASION) && fAngle != 0.0f)
     {
         m_nReserved200 = 1;

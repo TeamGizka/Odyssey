@@ -222,10 +222,10 @@ void CCombat::CombatCameraUpdate()
     {
         if (pPlayer->GetMainCombatTarget() != CObjectId::INVALID_OID && !bNoTargets)
         {
-            if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_COMBAT_CAMERA &&
-                g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_FIXED_CAMERA &&
-                g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA &&
-                g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_ORBIT_CAMERA)
+            if (g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_COMBAT_CAMERA &&
+                g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_FIXED_CAMERA &&
+                g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA &&
+                g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_ORBIT_CAMERA)
             {
                 pPlayer->SetCameraBehavior(BEHAVIOUR_TYPE_COMBAT_CAMERA, NULL);
             }
@@ -236,11 +236,11 @@ void CCombat::CombatCameraUpdate()
         }
         else
         {
-            if (!g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1) ||
-                (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_EXPLORE_CAMERA &&
-                 g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_FIXED_CAMERA &&
-                 g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA &&
-                 g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_ORBIT_CAMERA))
+            if (!g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1) ||
+                (g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_EXPLORE_CAMERA &&
+                 g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_FIXED_CAMERA &&
+                 g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA &&
+                 g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_ORBIT_CAMERA))
             {
                 pPlayer->SetCameraBehavior(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
             }

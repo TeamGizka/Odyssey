@@ -160,7 +160,7 @@ int GetPerfTime()
 void SetAurora2daData()
 {
     int nDefault = NO_FACE_MATERIAL;
-    C2DA* p2DA = g_pRules->m_p2DArrays->GetSurfaceMaterialTable();
+    C2DA* p2DA = g_pRules->Get2DArrays()->GetSurfaceMaterialTable();
     int nWalkColumn;
     int nDrivableColumn;
     int nLabelColumn;
@@ -435,7 +435,7 @@ Failed:
         if (g_pAppBase->GetPauseRequested() != g_pAppBase->GetGamePaused())
         {
             BOOL bUnpause = g_pAppBase->m_bUnpauseRequested;
-            g_pAppBase->SetGamePaused(g_pAppBase->m_bPauseRequested, bUnpause);
+            g_pAppBase->SetGamePaused(g_pAppBase->GetPauseRequested(), bUnpause);
             g_pAppBase->m_bPauseRequested = g_pAppBase->GetGamePaused();
         }
         AurIncrementGlobalFrameCounter();
@@ -453,7 +453,7 @@ Failed:
         D3DRender::BeginScene();
         if (!bInD3dScene)
         {
-            if ((g_pAppBase->GetGuiManager()->m_bGameSceneSaved || g_pAppBase->GetCampaign()->m_pMiniGame) && !g_pAppBase->m_bGamePaused)
+            if ((g_pAppBase->GetGuiManager()->m_bGameSceneSaved || g_pAppBase->GetCampaign()->m_pMiniGame) && !g_pAppBase->GetGamePaused())
             {
                 OutputDebugString("SETTING COMBAT PAUSE BECAUSE RENDERING DEVICE IS LOST!\n");
                 g_pAppBase->SetCombatPaused(TRUE, FALSE);
@@ -468,7 +468,7 @@ Failed:
         {
             if (!WindowActive)
             {
-                if ((g_pAppBase->GetGuiManager()->m_bGameSceneSaved || g_pAppBase->GetCampaign()->m_pMiniGame) && !g_pAppBase->m_bGamePaused)
+                if ((g_pAppBase->GetGuiManager()->m_bGameSceneSaved || g_pAppBase->GetCampaign()->m_pMiniGame) && !g_pAppBase->GetGamePaused())
                 {
                     OutputDebugString("SETTING COMBAT PAUSE BECAUSE WINDOW ISN'T ACTIVE!\n");
                     g_pAppBase->SetCombatPaused(TRUE, FALSE);
@@ -492,15 +492,15 @@ Failed:
             }
             D3DRender::Clear(CLEAR_ALL);
             if (bDrawScene && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetCamera())
-                g_pAppBase->GetCampaign()->m_pCamera->RenderSceneStage(0);
+                g_pAppBase->GetCampaign()->GetCamera()->RenderSceneStage(0);
         }
 
         AurStringsClearBuffer();
-        if (g_pAppBase->m_bGamePaused)
+        if (g_pAppBase->GetGamePaused())
         {
             g_pAppBase->UpdateGamePaused();
             if (g_bDrawThisFrame && bDrawScene)
-                g_pAppBase->GetCampaign()->m_pCamera->RenderSceneStage(1);
+                g_pAppBase->GetCampaign()->GetCamera()->RenderSceneStage(1);
         }
         else
         {
@@ -515,7 +515,7 @@ Failed:
         if (g_pAppBase->GetCampaign())
         {
             if (bDrawScene && g_bDrawThisFrame)
-                g_pAppBase->GetCampaign()->m_pCamera->RenderSceneStage(2);
+                g_pAppBase->GetCampaign()->GetCamera()->RenderSceneStage(2);
             if (CGrid::DISPLAY_GRID == TRUE && g_bDrawThisFrame)
                 g_pAppBase->GetCampaign()->GetPathEngine()->m_pGrid->DebugRender();
         }
@@ -695,7 +695,7 @@ void UpdateScreen(int bClear, int bPresent)
             {
                 D3DRender::Clear(CLEAR_ALL);
                 if (bPresent)
-                    g_pAppBase->GetCampaign()->m_pCamera->RenderScene();
+                    g_pAppBase->GetCampaign()->GetCamera()->RenderScene();
             }
             AurGUIPerFrameSetup();
             AurGUIStartLayer();

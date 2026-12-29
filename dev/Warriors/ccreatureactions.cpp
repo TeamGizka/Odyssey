@@ -665,7 +665,7 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
     else
     {
         Vector vPosition(0.0f, 0.0f, 0.0f);
-        float fFrameTime = g_pAppBase->m_fFrameTime;
+        float fFrameTime = g_pAppBase->GetFrameTime();
         if (fFrameTime >= PUSHBACK_MAX_FRAME_TIME)
         {
             fFrameTime = PUSHBACK_FRAME_TIME;

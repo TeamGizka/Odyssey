@@ -678,7 +678,7 @@ float CConversation::CalculateTextDuration(const CExoLocString& lsText, unsigned
     CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker);
     if (pSpeaker)
     {
-        CWarTlkTable* pTlkTable = g_pAppBase->m_pTlkTable;
+        CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
         pTlkTable->m_pObject = pSpeaker;
         pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
         pTlkTable->m_bUseObject = TRUE;

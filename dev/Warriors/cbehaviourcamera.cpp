@@ -1051,7 +1051,7 @@ void CCameraKingdom::HandleInput(float fMoveX, float fMoveY, const CActionTrigge
     float fTurn = pTrigger[ACTION_CAMERA_TURN].m_fValue;
     float fLook = pTrigger[ACTION_CAMERA_LOOK].m_fValue;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (g_pAppBase->m_bGamePaused)
+    if (g_pAppBase->GetGamePaused())
     {
         fTurn *= KINGDOM_CAMERA_PAUSED_TURN;
     }
@@ -1202,7 +1202,7 @@ void CCameraKingdom::PointToTarget(float fTimeStep)
             {
                 if (m_fPitch < KINGDOM_CAMERA_MIN_PITCH)
                 {
-                    m_fPitch += g_pAppBase->m_fFrameTime * KINGDOM_CAMERA_PITCH_SPEED;
+                    m_fPitch += g_pAppBase->GetFrameTime() * KINGDOM_CAMERA_PITCH_SPEED;
                     if (m_fPitch > KINGDOM_CAMERA_MIN_PITCH)
                     {
                         m_fPitch = KINGDOM_CAMERA_MIN_PITCH;
@@ -1210,7 +1210,7 @@ void CCameraKingdom::PointToTarget(float fTimeStep)
                 }
                 else if (m_fPitch > KINGDOM_CAMERA_MIN_PITCH)
                 {
-                    m_fPitch -= g_pAppBase->m_fFrameTime * KINGDOM_CAMERA_PITCH_SPEED;
+                    m_fPitch -= g_pAppBase->GetFrameTime() * KINGDOM_CAMERA_PITCH_SPEED;
                     if (m_fPitch < KINGDOM_CAMERA_MIN_PITCH)
                     {
                         m_fPitch = KINGDOM_CAMERA_MIN_PITCH;
@@ -1895,7 +1895,7 @@ void CCameraTransition::Deactivate()
 // PC 0x00421EC0
 int CCameraTransition::Control(float fTimeStep)
 {
-    if ((!g_pAppBase->m_bGamePaused && !g_pAppBase->m_bPauseRequested) || g_pAppBase->m_bCombatPaused)
+    if ((!g_pAppBase->GetGamePaused() && !g_pAppBase->GetPauseRequested()) || g_pAppBase->m_bCombatPaused)
     {
         CGuiManager::m_MouseInfo.HideMouseCursor();
         if (WindowActive && RenderSystem::pCurDev->m_cPresent.Windowed)
@@ -2148,7 +2148,7 @@ void CCameraKingdom::OrbitCam(float fTurn, float fLook)
          g_pAppBase->GetGuiManager()->AsWarriorsManager()->IsPanelOpen(PANEL_HIDE_LOAD) ||
          g_pAppBase->GetGuiManager()->AsWarriorsManager()->IsPanelOpen(PANEL_HINT) ||
          g_pAppBase->GetGuiManager()->AsWarriorsManager()->IsPanelOpen(PANEL_CONFIRMATION));
-    if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bRestoreCameraPending && (!g_pAppBase->m_bGamePaused || bPanelOpen))
+    if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bRestoreCameraPending && (!g_pAppBase->GetGamePaused() || bPanelOpen))
     {
         if (m_fOrbitSpeed > 1.0f)
         {

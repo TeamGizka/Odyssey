@@ -515,7 +515,7 @@ int CCombatStyles::ExecuteMoveByLineNumber(int nLineNumber, CCreature* pCreature
         cElement.m_nStyleLevel = nStyleLevel;
         cElement.m_nInput = 0;
         cElement.m_bCombo = bCombo;
-        pCreature->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
+        pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement, FALSE);
     }
     return nAnimation;
 }
@@ -1869,9 +1869,9 @@ void CCombatStyles::ActivateBlocking(int nAnimation, CCreature* pCreature)
         EXOASSERTMSG(pCreature != NULL, "Activate Blocking on a NULL creature");
         if (!pCreature->GetStatus(STATUS_EVASION) && !pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) && !pCreature->GetStatus(STATUS_CUTSCENE_HOLD))
         {
-            if (pCreature->m_pCombatAnimation->IsDelayed())
+            if (pCreature->GetCombatAnimation()->IsDelayed())
             {
-                pCreature->m_pCombatAnimation->CountDownDelay(TRUE);
+                pCreature->GetCombatAnimation()->CountDownDelay(TRUE);
             }
             cElement.m_nAnimation = nAnimation;
             cElement.m_nReserved4 = 0;
@@ -1882,7 +1882,7 @@ void CCombatStyles::ActivateBlocking(int nAnimation, CCreature* pCreature)
             cElement.m_bCombo = TRUE;
             cElement.m_nType = COMBAT_ANIM_TYPE_BLOCK;
             cElement.m_fBlendTime = BLOCK_BLEND_TIME;
-            pCreature->m_pCombatAnimation->PlayBlockingAnimation(cElement);
+            pCreature->GetCombatAnimation()->PlayBlockingAnimation(cElement);
         }
         m_bActivatingBlock = FALSE;
     }
@@ -1891,10 +1891,10 @@ void CCombatStyles::ActivateBlocking(int nAnimation, CCreature* pCreature)
 // PC 0x0044B790
 void CCombatStyles::DeactivateBlocking(int nAnimation, CCreature* pCreature, int bInstant)
 {
-    if (pCreature->m_pCombatAnimation->GetTypeOnQueue(COMBAT_ANIM_TYPE_BLOCK) != -1)
+    if (pCreature->GetCombatAnimation()->GetTypeOnQueue(COMBAT_ANIM_TYPE_BLOCK) != -1)
     {
-        pCreature->m_pCombatAnimation->ResetAndRemoveAllOfType(COMBAT_ANIM_TYPE_BLOCK);
-        pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+        pCreature->GetCombatAnimation()->ResetAndRemoveAllOfType(COMBAT_ANIM_TYPE_BLOCK);
+        pCreature->GetCombatAnimation()->PlayReadyAnimation(-1.0f);
     }
     pCreature->EndBlockEffects(TRUE);
 }

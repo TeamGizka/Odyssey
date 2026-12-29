@@ -194,7 +194,7 @@ CGuiInputPanic::CGuiInputPanic(CManagerWarriors* pManager)
     AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CGuiInputPanic::OnButton);
     StopLoadFromLayout();
 
-    m_bWasPaused = g_pAppBase->m_bGamePaused;
+    m_bWasPaused = g_pAppBase->GetGamePaused();
     g_pAppBase->SetGamePaused(TRUE, FALSE);
     ResizeToFit();
 }
@@ -311,7 +311,7 @@ void CPanelConversationEntry::SetEntry(const CExoLocString& lsText, unsigned lon
     sText = lsText.GetString(nGender);
 
     CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker);
-    CWarTlkTable* pTlkTable = g_pAppBase->m_pTlkTable;
+    CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
     pTlkTable->m_pObject = pSpeaker;
     pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
     pTlkTable->m_bUseObject = FALSE;
@@ -602,7 +602,7 @@ void CPanelConversationReply::SetReplies(const CExoLocString* pReplies, const un
         }
         else
         {
-            CWarTlkTable* pTlkTable = g_pAppBase->m_pTlkTable;
+            CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
             pTlkTable->m_pObject = pPlayer;
             pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
             pTlkTable->m_bUseObject = FALSE;
@@ -802,7 +802,7 @@ CPanelFloatingText::CPanelFloatingText(CManagerWarriors* pManager)
     InitControl(m_lblClose, "LabelClose", TRUE);
 
     CExoString sClose = m_lblClose.m_cText.m_cParams.m_sText;
-    CWarTlkTable* pTlkTable = g_pAppBase->m_pTlkTable;
+    CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
     pTlkTable->m_pObject = NULL;
     pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
     pTlkTable->m_bUseObject = TRUE;
@@ -889,7 +889,7 @@ void CPanelFloatingText::SetText(unsigned long oidSpeaker, const CExoLocString& 
         }
 
         CGameObject* pListener = g_pAppBase->GetCampaign()->GetGameObject(oidListener);
-        CWarTlkTable* pTlkTable = g_pAppBase->m_pTlkTable;
+        CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
         pTlkTable->m_pObject = pListener;
         pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
         pTlkTable->m_bUseObject = TRUE;
@@ -6451,7 +6451,7 @@ void CManagerWarriors::NewPanel(ePanelTypes nPanel, unsigned int nParam)
 
     if (nPanel != NUM_PANEL_TYPES && m_pPanels[nPanel] != NULL)
     {
-        if (g_pAppBase->m_pGameOptions->m_nReserved392)
+        if (g_pAppBase->GetGameOptions()->m_nReserved392)
         {
             m_pPanels[nPanel]->m_nTutorial = nTutorial;
         }

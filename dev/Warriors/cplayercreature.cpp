@@ -1081,7 +1081,7 @@ void CPlayerCreature::Transform(int nAppearance, int bInstant)
     CCreature::Transform(nAppearance, bInstant);
     if (AsCPlayerCreature())
     {
-        CAurCamera* pCamera = g_pAppBase->GetCampaign()->m_pCamera;
+        CAurCamera* pCamera = g_pAppBase->GetCampaign()->GetCamera();
         CAurScene* pScene = GetArea()->GetScene();
         pCamera->AttachToScene(pScene, 3);
         g_pAppBase->AttachPlayerCreatureToArea(pCamera);
@@ -1091,7 +1091,7 @@ void CPlayerCreature::Transform(int nAppearance, int bInstant)
         {
             pPanel->UpdateStats();
         }
-        if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
+        if (g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
         {
             if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
             {
@@ -1099,7 +1099,7 @@ void CPlayerCreature::Transform(int nAppearance, int bInstant)
                 m_pCamTransitionManager->InitiateTransition(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
             }
         }
-        else if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_COMBAT_CAMERA)
+        else if (g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_COMBAT_CAMERA)
         {
             m_pCamTransitionManager->m_pCombatCamera->SetCombatCameraBehavior(5, FALSE);
         }
@@ -1181,7 +1181,7 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
         SetPositionFar(vSafe, TRUE);
     }
     EXOWARNING(GetAnimBase(), "CArea::ActivateArea(): No AnimBase for PLAYER! Crashy crashy!");
-    CAurCamera* pCamera = g_pAppBase->GetCampaign()->m_pCamera;
+    CAurCamera* pCamera = g_pAppBase->GetCampaign()->GetCamera();
     pCamera->AttachToScene(pArea->GetScene(), 3);
     g_pAppBase->AttachPlayerCreatureToArea(pCamera);
     CPanelCombatHealth* pHealth = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
@@ -1237,7 +1237,7 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
     }
     UpdateHeartbeatFeedback();
     CExoString sSoundSet;
-    g_pRules->m_p2DArrays->GetAppearanceTable()->GetCExoStringEntry(GetAppearanceType(), "DefaultSoundSet", &sSoundSet);
+    g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(GetAppearanceType(), "DefaultSoundSet", &sSoundSet);
     SoundSource_SetSoundSet(sSoundSet);
 }
 
@@ -1839,7 +1839,7 @@ void CPlayerCreature::Update()
     }
     if (GetStatus(STATUS_FOCUS_MODE) && !GetStatus(STATUS_NO_COMBAT_WALK))
     {
-        float fFrameTime = g_pAppBase->m_fFrameTime;
+        float fFrameTime = g_pAppBase->GetFrameTime();
         m_cFocus.LowerTimeRemaining(fFrameTime, FALSE);
         if (m_cFocus.GetStatCur() <= 0.0f)
         {
@@ -2479,7 +2479,7 @@ void CPlayerCreature::DeactivateProjectiles()
 // PC 0x004F3600
 void CPlayerCreature::MovePlayer(float fMoveX, float fMoveY, CActionTrigger const* pTrigger, int bResetCamera)
 {
-    CAurCamera* pCamera = g_pAppBase->GetCampaign()->m_pCamera;
+    CAurCamera* pCamera = g_pAppBase->GetCampaign()->GetCamera();
     if (!GetPlayerControl())
     {
         return;
@@ -2507,7 +2507,7 @@ void CPlayerCreature::MovePlayer(float fMoveX, float fMoveY, CActionTrigger cons
                     {
                         bAllowed = pParameters->m_bAllowFirstPerson;
                     }
-                    if (!m_pCamTransitionManager->m_bLockCamera && bAllowed && !g_pAppBase->m_bPauseRequested)
+                    if (!m_pCamTransitionManager->m_bLockCamera && bAllowed && !g_pAppBase->GetPauseRequested())
                     {
                         if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
                         {
@@ -2530,7 +2530,7 @@ void CPlayerCreature::MovePlayer(float fMoveX, float fMoveY, CActionTrigger cons
         else if (pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
         {
             CCameraKingdom* pKingdom = (CCameraKingdom*)pCamera->GetBehavior(-1);
-            pKingdom->HandleInput(fMoveX, fMoveY, pTrigger, g_pAppBase->m_fFrameTime);
+            pKingdom->HandleInput(fMoveX, fMoveY, pTrigger, g_pAppBase->GetFrameTime());
             if (bResetCamera && !m_bRestoreCameraPending)
             {
                 m_pCamTransitionManager->m_bReserved13 = true;
@@ -2545,7 +2545,7 @@ void CPlayerCreature::MovePlayer(float fMoveX, float fMoveY, CActionTrigger cons
         else if (pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA)
         {
             CCameraTrackFollower* pTrackFollower = (CCameraTrackFollower*)pCamera->GetBehavior(-1);
-            pTrackFollower->HandleInput(fMoveX, fMoveY, pTrigger, g_pAppBase->m_fFrameTime);
+            pTrackFollower->HandleInput(fMoveX, fMoveY, pTrigger, g_pAppBase->GetFrameTime());
             GetPlayerControl()->SetEnabled(TRUE);
         }
         else if (pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA)
@@ -2553,7 +2553,7 @@ void CPlayerCreature::MovePlayer(float fMoveX, float fMoveY, CActionTrigger cons
             if (m_pCamTransitionManager->m_pFirstPersonCamera->m_bActive)
             {
                 CCameraFirstPerson* pFirstPerson = (CCameraFirstPerson*)pCamera->GetBehavior(-1);
-                pFirstPerson->HandleInput(fMoveX, fMoveY, pTrigger[2].m_fValue, pTrigger[3].m_fValue, g_pAppBase->m_fFrameTime);
+                pFirstPerson->HandleInput(fMoveX, fMoveY, pTrigger[2].m_fValue, pTrigger[3].m_fValue, g_pAppBase->GetFrameTime());
             }
             else
             {
@@ -2565,7 +2565,7 @@ void CPlayerCreature::MovePlayer(float fMoveX, float fMoveY, CActionTrigger cons
         else if (pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_FIXED_CAMERA)
         {
             CFlyCamera* pFixed = (CFlyCamera*)pCamera->GetBehavior(-1);
-            pFixed->HandleInput(fMoveX, fMoveY, pTrigger[2].m_fValue, pTrigger[3].m_fValue, g_pAppBase->m_fFrameTime);
+            pFixed->HandleInput(fMoveX, fMoveY, pTrigger[2].m_fValue, pTrigger[3].m_fValue, g_pAppBase->GetFrameTime());
             GetPlayerControl()->SetEnabled(FALSE);
         }
     }
@@ -2815,7 +2815,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                 {
                     break;
                 }
-                if (!GetStatus(STATUS_EVASION) && !g_pAppBase->m_bGamePaused)
+                if (!GetStatus(STATUS_EVASION) && !g_pAppBase->GetGamePaused())
                 {
                     OnExploreButtonAction();
                 }
@@ -2958,16 +2958,16 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
             case PCACTION_WALK:
                 if (nState == 1 && g_pAppBase->m_nInputClass == INPUT_CLASS_EXPLORE && E3 != 1)
                 {
-                    if (!GetStatus(STATUS_EVASION) && !g_pAppBase->m_bGamePaused)
+                    if (!GetStatus(STATUS_EVASION) && !g_pAppBase->GetGamePaused())
                     {
                         m_nReserved2428 = !m_nReserved2428;
                     }
                 }
                 break;
             case PCACTION_FIRST_PERSON:
-                if (g_pAppBase->m_nInputClass == INPUT_CLASS_EXPLORE && E3 != 1 && !GetStatus(STATUS_EVASION) && !g_pAppBase->m_bGamePaused)
+                if (g_pAppBase->m_nInputClass == INPUT_CLASS_EXPLORE && E3 != 1 && !GetStatus(STATUS_EVASION) && !g_pAppBase->GetGamePaused())
                 {
-                    int nCameraType = g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType();
+                    int nCameraType = g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType();
                     if (nState == 1)
                     {
                         if (nCameraType == BEHAVIOUR_TYPE_EXPLORE_CAMERA || nCameraType == BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA || nCameraType == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA)
@@ -2984,7 +2984,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                 {
                     break;
                 }
-                if (!g_pAppBase->m_bGamePaused && !m_bLevelUpDisabled && !GetStatus(STATUS_NO_PLAYER_MOVE) && nState == 1)
+                if (!g_pAppBase->GetGamePaused() && !m_bLevelUpDisabled && !GetStatus(STATUS_NO_PLAYER_MOVE) && nState == 1)
                 {
                     if (m_cFocus.GetStatCur() > 0.0f)
                     {
@@ -3018,7 +3018,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                         break;
                     }
                 }
-                if (nState == 1 && !g_pAppBase->m_bGamePaused && !GetStatus(STATUS_FOCUS_MODE) && GetAIActive())
+                if (nState == 1 && !g_pAppBase->GetGamePaused() && !GetStatus(STATUS_FOCUS_MODE) && GetAIActive())
                 {
                     if (g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BLOCK_BUTTON ||
                         g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BOTH)
@@ -3071,7 +3071,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
             case PCACTION_PAUSE:
                 if (bCanOpenPanel && !m_pCamTransitionManager->m_pFirstPersonCamera->m_bActive && nState == 1)
                 {
-                    if (g_pAppBase->m_bGamePaused)
+                    if (g_pAppBase->GetGamePaused())
                     {
                         if (m_pCamTransitionManager->m_nCameraType == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
                         {
@@ -3090,7 +3090,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                 }
                 break;
             case PCACTION_SELECT_NEXT:
-                if (nState == 1 && !g_pAppBase->m_bGamePaused && !m_bSelectionCycled)
+                if (nState == 1 && !g_pAppBase->GetGamePaused() && !m_bSelectionCycled)
                 {
                     m_nSelectionNth++;
                     m_bSelectionCycled = TRUE;
@@ -3100,7 +3100,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                 }
                 break;
             case PCACTION_SELECT_PREVIOUS:
-                if (nState == 1 && !g_pAppBase->m_bGamePaused && !m_bSelectionCycled)
+                if (nState == 1 && !g_pAppBase->GetGamePaused() && !m_bSelectionCycled)
                 {
                     m_nSelectionNth--;
                     m_bSelectionCycled = TRUE;
@@ -3214,7 +3214,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
     {
         if (pTrigger[PCACTION_MOVE_X].m_nNumTaps >= 1)
         {
-            if (!g_pAppBase->m_bGamePaused && GetCGameObject_AI() && GetCGameObject_AI()->m_bAIActive && !GetStatus(STATUS_FOCUS_MODE))
+            if (!g_pAppBase->GetGamePaused() && GetCGameObject_AI() && GetCGameObject_AI()->m_bAIActive && !GetStatus(STATUS_FOCUS_MODE))
             {
                 DoEvasion(pTrigger[PCACTION_MOVE_Y].m_fValue, -pTrigger[PCACTION_MOVE_X].m_fValue, FALSE);
                 pTrigger[PCACTION_MOVE_X].m_nNumTaps = 0;
@@ -3228,7 +3228,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
         }
         else if (pTrigger[PCACTION_MOVE_Y].m_nNumTaps >= 1)
         {
-            if (!g_pAppBase->m_bGamePaused && GetCGameObject_AI() && GetCGameObject_AI()->m_bAIActive && !GetStatus(STATUS_FOCUS_MODE))
+            if (!g_pAppBase->GetGamePaused() && GetCGameObject_AI() && GetCGameObject_AI()->m_bAIActive && !GetStatus(STATUS_FOCUS_MODE))
             {
                 DoEvasion(pTrigger[PCACTION_MOVE_Y].m_fValue, -pTrigger[PCACTION_MOVE_X].m_fValue, FALSE);
                 pTrigger[PCACTION_MOVE_Y].m_nNumTaps = 0;
@@ -3245,8 +3245,8 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
     {
         MovePlayer(-pTrigger[PCACTION_MOVE_X].m_fValue, pTrigger[PCACTION_MOVE_Y].m_fValue, pTrigger, FALSE);
     }
-    else if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_FIXED_CAMERA ||
-             g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
+    else if (g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_FIXED_CAMERA ||
+             g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
     {
         MovePlayer(-pTrigger[PCACTION_MOVE_X].m_fValue, pTrigger[PCACTION_MOVE_Y].m_fValue, pTrigger, FALSE);
     }
@@ -3307,12 +3307,12 @@ BOOL CPlayerCreature::AdvanceLevelIfPossible()
     m_cFocus.SetStat(m_cFocus.m_fStatMax + 10.0f, TRUE);
     m_nUnspentStylePoints += PLAYER_LEVEL_STYLE_POINTS;
     int nLevel = m_nLevel;
-    if (nLevel >= g_pRules->m_p2DArrays->GetLevelUpStylePointsTable()->GetNumRows() - 1)
+    if (nLevel >= g_pRules->Get2DArrays()->GetLevelUpStylePointsTable()->GetNumRows() - 1)
     {
-        nLevel = g_pRules->m_p2DArrays->GetLevelUpStylePointsTable()->GetNumRows() - 1;
+        nLevel = g_pRules->Get2DArrays()->GetLevelUpStylePointsTable()->GetNumRows() - 1;
     }
     int nPoints;
-    g_pRules->m_p2DArrays->GetLevelUpStylePointsTable()->GetINTEntry(nLevel, 0, &nPoints);
+    g_pRules->Get2DArrays()->GetLevelUpStylePointsTable()->GetINTEntry(nLevel, 0, &nPoints);
     m_cStyleMapping.m_nCombatStylePoints += nPoints;
     for (int nHenchman = 0; nHenchman < PLAYER_NUM_HENCHMEN; nHenchman++)
     {
@@ -3393,7 +3393,7 @@ void CPlayerCreature::SetMoney(unsigned long nMoney, int bFeedback)
     if (nDelta > 0)
     {
         CExoString sSound;
-        if (g_pRules->m_p2DArrays->Get2DA(TWODA_GUISOUNDS)->GetCExoStringEntry(GUISOUND_MONEY, 4, &sSound))
+        if (g_pRules->Get2DArrays()->Get2DA(TWODA_GUISOUNDS)->GetCExoStringEntry(GUISOUND_MONEY, 4, &sSound))
         {
             g_pExoSound->Play2DOneShotCue(sSound, (unsigned long)-1);
         }
@@ -3404,7 +3404,7 @@ void CPlayerCreature::SetMoney(unsigned long nMoney, int bFeedback)
         if (nDelta < 0)
         {
             CExoString sSound;
-            if (g_pRules->m_p2DArrays->Get2DA(TWODA_GUISOUNDS)->GetCExoStringEntry(GUISOUND_MONEY, 4, &sSound))
+            if (g_pRules->Get2DArrays()->Get2DA(TWODA_GUISOUNDS)->GetCExoStringEntry(GUISOUND_MONEY, 4, &sSound))
             {
                 g_pExoSound->Play2DOneShotCue(sSound, (unsigned long)-1);
             }
@@ -3451,7 +3451,7 @@ BOOL CPlayerCreature::IsLevelUpPending()
 CExoString CPlayerCreature::GetHenchmanBaseResref(int nHenchman)
 {
     CExoString sResRef;
-    g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN)->GetCExoStringEntry(nHenchman, 1, &sResRef);
+    g_pRules->Get2DArrays()->Get2DA(TWODA_HENCHMEN)->GetCExoStringEntry(nHenchman, 1, &sResRef);
     return sResRef;
 }
 
@@ -3471,7 +3471,7 @@ CStyleDescriptor* CPlayerCreature::GetMostPopularStyleDescriptor(int nType)
     {
         if (m_lStyles[nIndex]->IsValid())
         {
-            CStyleGroup* pGroup = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleGroup(m_lStyles[nIndex]->m_nStyle);
+            CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.GetStyleGroup(m_lStyles[nIndex]->m_nStyle);
             int nStyleType = -1;
             if (pGroup)
             {
@@ -5253,10 +5253,10 @@ BOOL CPlayerCreature::MoveGemFromAmuletToInventory(int nSlot)
 // PC 0x004EBBF0
 void CPlayerCreature::InitHenchmen()
 {
-    C2DA* pHenchmen = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN);
+    C2DA* pHenchmen = g_pRules->Get2DArrays()->Get2DA(TWODA_HENCHMEN);
     CExoString sPortrait;
     int nAvailable;
-    g_pRules->m_p2DArrays->GetHenchStatesTable()->GetINTEntry(0, "AVAILABLE", &nAvailable);
+    g_pRules->Get2DArrays()->GetHenchStatesTable()->GetINTEntry(0, "AVAILABLE", &nAvailable);
     for (int nHenchman = 0; nHenchman < PLAYER_NUM_HENCHMEN; nHenchman++)
     {
         m_aHenchmen[nHenchman].m_pAvailable[0] = nAvailable;
@@ -5409,7 +5409,7 @@ void CPlayerCreature::SetHenchmanState(int nHenchman, int nType, int nState)
     {
         return;
     }
-    C2DA* pStates = g_pRules->m_p2DArrays->GetHenchStatesTable();
+    C2DA* pStates = g_pRules->Get2DArrays()->GetHenchStatesTable();
     if (nState < 0 && nState >= pStates->GetNumRows())
     {
         return;
@@ -6089,8 +6089,8 @@ BOOL CPlayerCreature::ActivateHenchman(int nHenchman, int nSubtype, Vector& vPos
     {
         if (pTarget->AsCPlayerCreature())
         {
-            Vector vOffset = normalize(-g_pAppBase->GetCampaign()->m_pCamera->GetPosition()) * HENCHMAN_PLACE_DISTANCE;
-            vPosition = g_pAppBase->GetCampaign()->m_pCamera->GetPosition() + vOffset;
+            Vector vOffset = normalize(-g_pAppBase->GetCampaign()->GetCamera()->GetPosition()) * HENCHMAN_PLACE_DISTANCE;
+            vPosition = g_pAppBase->GetCampaign()->GetCamera()->GetPosition() + vOffset;
             CGameObject_Positional* pPositional = pTarget->GetCGameObject_Positional();
             vOrientation = pPositional->m_vPosition - vPosition;
             vOrientation.m_fZ = 0.0f;
@@ -6114,7 +6114,7 @@ BOOL CPlayerCreature::ActivateHenchman(int nHenchman, int nSubtype, Vector& vPos
         if (GetArea()->TestDirectLine(pTarget->GetCGameObject_Positional()->GetPosition(), vPosition, fWidth, 0.5f, NULL, CObjectId::INVALID_OID, FALSE) <= 0)
         {
             Vector vOffset = normalize(-pTarget->GetCGameObject_Positional()->GetOrientation()) * HENCHMAN_PLACE_DISTANCE_CLOSE;
-            vPosition = g_pAppBase->GetCampaign()->m_pCamera->GetPosition() + vOffset;
+            vPosition = g_pAppBase->GetCampaign()->GetCamera()->GetPosition() + vOffset;
             CGameObject_Positional* pPositional = pTarget->GetCGameObject_Positional();
             vOrientation = pPositional->m_vPosition - vPosition;
             vOrientation.m_fZ = 0.0f;
@@ -6211,8 +6211,8 @@ BOOL CPlayerCreature::IsValidCombatMode(int nHenchman, int nCombatMode)
     {
         return FALSE;
     }
-    C2DA* pModeTypes = g_pRules->m_p2DArrays->Get2DA(TWODA_COMBATMODETYPES);
-    C2DA* pModes = g_pRules->m_p2DArrays->Get2DA(TWODA_COMBATMODES);
+    C2DA* pModeTypes = g_pRules->Get2DArrays()->Get2DA(TWODA_COMBATMODETYPES);
+    C2DA* pModes = g_pRules->Get2DArrays()->Get2DA(TWODA_COMBATMODES);
     int nModeGroup = 0;
     pModes->GetINTEntry(nCombatMode, 8, &nModeGroup);
     for (int nColumn = 1; nColumn <= 3; nColumn++)
@@ -6792,7 +6792,7 @@ BOOL CPlayerCreature::CanAffordStyleSwitch(int nStyle, int bFeedback)
 // PC 0x004E7700
 BOOL CPlayerCreature::SetCombatCameraBehavior(int nBehavior)
 {
-    if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_COMBAT_CAMERA)
+    if (g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_COMBAT_CAMERA)
     {
         m_pCamTransitionManager->m_pCombatCamera->SetCombatCameraBehavior(nBehavior, FALSE);
         return TRUE;
@@ -7704,7 +7704,7 @@ void CPlayerCreature::SaveHenchmanData(CResGFF* pRes, CResStruct* pStruct)
 static int GetHenchmenINT(int nHenchman, int nColumn)
 {
     int nValue = 0;
-    C2DA* pHenchmen = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN);
+    C2DA* pHenchmen = g_pRules->Get2DArrays()->Get2DA(TWODA_HENCHMEN);
     pHenchmen->GetINTEntry(nHenchman, nColumn, &nValue);
     return nValue;
 }
@@ -7825,7 +7825,7 @@ int CPlayerCreature::GetHenchmanIndex(CExoString& sResRef)
 {
     CExoString sEntry;
     int nRow = 0;
-    C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN);
+    C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_HENCHMEN);
     if (pTable)
     {
         int nColumn = pTable->GetColumnIndex("BaseResRef");
@@ -8376,9 +8376,9 @@ void CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char nHenchman, unsi
 // PC 0x004E8290
 void CPlayerCreature::ControlPlayerAlpha()
 {
-    if (g_pAppBase->GetCampaign()->m_pCamera && g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1))
+    if (g_pAppBase->GetCampaign()->GetCamera() && g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1))
     {
-        int nType = g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType();
+        int nType = g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType();
         if ((nType == BEHAVIOUR_TYPE_EXPLORE_CAMERA || nType == BEHAVIOUR_TYPE_COMBAT_CAMERA) &&
             GetAnimBase() && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
         {
@@ -8390,7 +8390,7 @@ void CPlayerCreature::ControlPlayerAlpha()
                 fDistance = PLAYER_COMBAT_FADE_DISTANCE;
             }
             Gob* pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
-            Vector vToPlayer = m_cPositional.m_vPosition - g_pAppBase->GetCampaign()->m_pCamera->GetPosition();
+            Vector vToPlayer = m_cPositional.m_vPosition - g_pAppBase->GetCampaign()->GetCamera()->GetPosition();
             vToPlayer.m_fZ = 0.0f;
             float fCameraDistance = fastmag(vToPlayer) - GetPersonalSpace();
             if (fCameraDistance <= fDistance || m_pCamTransitionManager->GetPlayerAlpha() != pModel->GetModAlpha())
@@ -8562,7 +8562,7 @@ int CPlayerCreature::GetUnlockedSpecialWeapons(int* pWeapons)
         {
             unsigned short nItemId = pSlot->m_nItemId;
             int nWeapon;
-            g_pRules->m_p2DArrays->GetItemsTable()->GetINTEntry(nItemId, 2, &nWeapon);
+            g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItemId, 2, &nWeapon);
             pWeapons[nCount++] = nWeapon;
             nFound++;
         }
@@ -8622,7 +8622,7 @@ void CPlayerCreature::EndCombatCameraTransition()
 // PC 0x004E8570
 int CPlayerCreature::GetAlignmentIdleEffect(int nAlignment)
 {
-    C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_ALIGNMENT);
+    C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_ALIGNMENT);
     if (pTable == NULL)
     {
         return 0;
@@ -8645,7 +8645,7 @@ int CPlayerCreature::GetAlignmentIdleEffect(int nAlignment)
 CResRef CPlayerCreature::GetAlignmentGuiRoom(int nAlignment)
 {
     CResRef cRoom;
-    C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_ALIGNMENT);
+    C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_ALIGNMENT);
     if (pTable == NULL)
     {
         return cRoom;
@@ -8670,7 +8670,7 @@ CResRef CPlayerCreature::GetAlignmentGuiRoom(int nAlignment)
 // PC 0x004E8740
 int CPlayerCreature::GetAlignmentAnimation(int nAlignment)
 {
-    C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_ALIGNMENT);
+    C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_ALIGNMENT);
     if (pTable == NULL)
     {
         return 0;
@@ -8779,7 +8779,7 @@ void CPlayerCreature::DoIdleEffect(int nAnimation)
     m_nIdleEffect = nIdleEffect;
     if (nAnimation == ANIMATION_PAUSE && !bActive)
     {
-        float fFrameTime = g_pAppBase->m_fFrameTime;
+        float fFrameTime = g_pAppBase->GetFrameTime();
         fTimeout -= fFrameTime;
         if (fTimeout <= 0.0f)
         {
@@ -9449,9 +9449,9 @@ CCamTransitionManager::CCamTransitionManager(CPlayerCreature* pPlayer)
 // PC 0x004E8A50
 CCamTransitionManager::~CCamTransitionManager()
 {
-    if (g_pAppBase && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->m_pCamera)
+    if (g_pAppBase && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetCamera())
     {
-        CAurBehavior* pBehavior = g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1);
+        CAurBehavior* pBehavior = g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1);
         if (pBehavior == m_pCombatCamera ||
             pBehavior == m_pExploreCamera ||
             pBehavior == m_pTrackFollowerCamera ||
@@ -9460,7 +9460,7 @@ CCamTransitionManager::~CCamTransitionManager()
             pBehavior == m_pFirstPersonCamera ||
             pBehavior == m_pFixedCamera)
         {
-            g_pAppBase->GetCampaign()->m_pCamera->SetBehavior(NULL, TRUE);
+            g_pAppBase->GetCampaign()->GetCamera()->SetBehavior(NULL, TRUE);
         }
     }
 
@@ -9495,7 +9495,7 @@ void CPlayerCreature::CheckLevelUp()
         ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0, NULL, -1);
     }
     CExoString sSound;
-    if (g_pRules->m_p2DArrays->Get2DA(TWODA_GUISOUNDS)->GetCExoStringEntry(GUISOUND_LEVEL_UP, 4, &sSound))
+    if (g_pRules->Get2DArrays()->Get2DA(TWODA_GUISOUNDS)->GetCExoStringEntry(GUISOUND_LEVEL_UP, 4, &sSound))
     {
         g_pExoSound->Play2DOneShotCue(sSound, (unsigned long)-1);
     }
@@ -9533,7 +9533,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
     m_nPreviousCameraType = m_nCameraType;
     m_nCameraType = nType;
     m_pParameters = pParameters;
-    CAurCamera* pCamera = g_pAppBase->GetCampaign()->m_pCamera;
+    CAurCamera* pCamera = g_pAppBase->GetCampaign()->GetCamera();
     Vector vTarget = pPlayer->m_cPositional.m_vPosition;
     Vector vPosition = pCamera->GetPosition();
     if (m_pParameters == NULL)
@@ -9586,7 +9586,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
         {
             m_pTransitionInput = new CInputTypeManager(INPUT_TYPE_TRANSITION);
 
-            float fFrameTime = g_pAppBase->m_fFrameTime;
+            float fFrameTime = g_pAppBase->GetFrameTime();
             vPosition = m_pFirstPersonCamera->GetPosition(fFrameTime);
             m_pOrbitCamera->SetTransitionToHeadCam(TRUE);
         }
@@ -9707,7 +9707,7 @@ void CCamTransitionManager::EndTransition()
 {
     CAurBehavior* pCamera;
     CPlayerCreature* pPlayer;
-    CAurCamera* pSceneCamera = g_pAppBase->GetCampaign()->m_pCamera;
+    CAurCamera* pSceneCamera = g_pAppBase->GetCampaign()->GetCamera();
     switch (m_nCameraType)
     {
     case BEHAVIOUR_TYPE_COMBAT_CAMERA:
@@ -9830,7 +9830,7 @@ int CCamTransitionManager::CheckCombatCamera(int nType, CPlayerCreature* pPlayer
 // PC 0x004E8D00
 void CCamTransitionManager::NewCameraPointer(int nType)
 {
-    CAurCamera* pCamera = g_pAppBase->GetCampaign()->m_pCamera;
+    CAurCamera* pCamera = g_pAppBase->GetCampaign()->GetCamera();
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     switch (nType)
     {
@@ -9915,7 +9915,7 @@ void CCamTransitionManager::SetPreviousPosition()
     {
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         Vector vMoved = pPlayer->m_cPositional.m_vPosition - m_vPreviousPlayerPosition;
-        g_pAppBase->GetCampaign()->m_pCamera->SetPosition(m_vPreviousCameraPosition + vMoved);
+        g_pAppBase->GetCampaign()->GetCamera()->SetPosition(m_vPreviousCameraPosition + vMoved);
     }
     m_vPreviousCameraPosition = Vector(0.0f, 0.0f, 0.0f);
     m_vPreviousPlayerPosition = Vector(0.0f, 0.0f, 0.0f);
@@ -10077,9 +10077,9 @@ void CPlayerCreature::SetStuckThisFrame(int bStuck)
 // PC 0x004E93E0
 void CPlayerCreature::EnableCamAutoOrbit(int nOrbitTarget)
 {
-    if (g_pAppBase->GetCampaign()->m_pCamera)
+    if (g_pAppBase->GetCampaign()->GetCamera())
     {
-        CCameraKingdom* pCamera = (CCameraKingdom*)g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1);
+        CCameraKingdom* pCamera = (CCameraKingdom*)g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1);
         if (pCamera)
         {
             pCamera->m_nOrbitTarget = nOrbitTarget;
