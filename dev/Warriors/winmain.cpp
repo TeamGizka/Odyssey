@@ -80,6 +80,7 @@ LRESULT CALLBACK AurWndProc(HWND hWindow, UINT nMsg, WPARAM wParam, LPARAM lPara
 int AurWindowUp();
 void AllowAccessibilityShortcutKeys(bool bAllow);
 void PlayGame();
+void SetDebugObjects(const SafePointer<CAurObject>& pCharacter, const SafePointer<CAurObject>& pSelected);
 extern const int RenderHexGrid;
 extern float g_fFontScale;
 extern float FPS;
@@ -710,9 +711,11 @@ Failed:
             CExoString sSaveName;
             sSaveName.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
             sSaveName = g_pExoBase->GetExoAliasList()->ResolveFileName(sSaveName, RESTYPE_INVALID, FALSE);
-            // [INFERRED] A dead debug line: the image's exception map keeps two nested strings here, the words are not known
+            // [INFERRED] A dead statement. The image keeps two objects alive together here, and PlayGame is the first
+            // function of the file to name the safe pointer built from a pointer. The callee is not known.
+            // DEBT: the name SetDebugObjects and the form of a call are inferred
             if (FALSE)
-                OutputDebugString((CExoString("PlayGame: next area from ") + sSaveName).CStr());
+                SetDebugObjects(NULL, NULL);
             CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame;
             pRebootInfo->SetSaveName(sSaveName);
             pRebootInfo->m_nBuildType = E3;
