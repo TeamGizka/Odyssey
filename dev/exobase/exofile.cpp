@@ -499,26 +499,26 @@ int CExoFile::GetSize()
     return GetFileSize(m_hFile, NULL);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+BOOL CExoFile::Flush()
+{
+    if (m_hFile == INVALID_HANDLE_VALUE || !m_nWriteAccess)
+    {
+        return FALSE;
+    }
+
+    return FlushFileBuffers(m_hFile);
+}
+
+unsigned long CExoFile::GetOffset()
+{
+    if (m_hFile == INVALID_HANDLE_VALUE)
+    {
+        return 0;
+    }
+
+    return SetFilePointer(m_hFile, 0, NULL, FILE_CURRENT);
+}
+
 //
 //
 //
@@ -706,6 +706,52 @@ unsigned int CExoFile::Read(void* pData, unsigned int nSize, unsigned int nCount
     return nBytesRead;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+unsigned long CExoFile::Read(CExoString& sText, unsigned long nCount)
+{
+    if (m_hFile == INVALID_HANDLE_VALUE)
+    {
+        return 0;
+    }
+
+    DWORD nBytesRead = 0;
+    char* pBuffer = new char[nCount + 1];
+
+    if (m_pAsyncData != NULL)
+    {
+        delete[] pBuffer;
+        EXOASSERTMSG(FALSE, "CExoFile::Read() Aynchronous reading not implemented for partial file reading");
+        return 0;
+    }
+
+    if (!ReadFile(m_hFile, pBuffer, nCount, &nBytesRead, NULL))
+    {
+        ExoFilePrint("CExoFile::Read() failed on %s\n", m_sFileName.CStr());
+    }
+
+    pBuffer[nBytesRead] = 0;
+    sText = pBuffer;
+    delete[] pBuffer;
+    return nBytesRead;
+}
+
 // PC 0x0065B7D0
 int CExoFile::CloseAsync()
 {
@@ -734,52 +780,6 @@ int CExoFile::CloseAsync()
     return TRUE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -916,17 +916,17 @@ BOOL CExoFile::ReadAsyncComplete(BOOL bWait)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// The bytes the last finished read brought
+unsigned long CExoFile::ReadAsyncBytesRead()
+{
+    if (m_pAsyncData == NULL)
+    {
+        EXOASSERTMSG(FALSE, "CExoFile::ReadAsyncBytesRead() File not opened for Asynchronous reading.");
+        return 0;
+    }
+
+    return m_pAsyncData->m_nBytesRead;
+}
 //
 //
 //
@@ -960,6 +960,16 @@ unsigned int CExoFile::Write(const void* pData, unsigned int nSize, unsigned int
     return nBytesWritten;
 }
 
+unsigned long CExoFile::Write(const char* szText)
+{
+    return Write(szText, strlen(szText), 1);
+}
+
+unsigned long CExoFile::Write(const CExoString& sText)
+{
+    return Write(sText.CStr(), sText.GetLength(), 1);
+}
+
 // PC 0x0065BA20
 BOOL CExoFile::Seek(__int64 nOffset, int nOrigin)
 {
@@ -977,4 +987,9 @@ BOOL CExoFile::Seek(__int64 nOffset, int nOrigin)
 BOOL CExoFile::SeekBeginning()
 {
     return Seek(0, FILE_BEGIN);
+}
+
+BOOL CExoFile::SeekEnd()
+{
+    return Seek(0, FILE_END);
 }
