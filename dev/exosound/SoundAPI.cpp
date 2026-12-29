@@ -1210,7 +1210,7 @@ void SOUNDAPI_LoadSoundFlags(unsigned long nFlags)
 }
 
 // PC 0x00670F40
-void SOUNDAPI_LoadSoundDelay(int nDelay)
+void SOUNDAPI_LoadSoundDelay(unsigned int nDelay)
 {
     s_nLoadSoundDelay = nDelay;
 }

@@ -2522,7 +2522,7 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
             fRadiusSquared = 0.0f;
         fRadius = sqrtf(fRadiusSquared);
     }
-    static unsigned long nVertexToken = D3DRender::RequestPool(0, 16 * sizeof(RenderVertexVC), 2, 0x11, &nVertexToken);
+    static unsigned long nVertexToken = D3DRender::RequestPool(Aurora::POOL_VERTEX, 16 * sizeof(RenderVertexVC), 2, 0x11, &nVertexToken);
     float fAlpha = fOpacity * SHADOW_OPACITY_SCALE;
     float fFadePerMeter = bFade ? fAlpha / fRadius : 0.0f;
     for (int i = 0; i < lstCasters.GetSize(); i++)
@@ -2707,7 +2707,7 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
 //
 //
 //
-    static unsigned long nVertexToken = D3DRender::RequestPool(0, 4 * sizeof(RenderVertexVC), 66, 0x11, &nVertexToken);
+    static unsigned long nVertexToken = D3DRender::RequestPool(Aurora::POOL_VERTEX, 4 * sizeof(RenderVertexVC), 66, 0x11, &nVertexToken);
     RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(nVertexToken, 0, 0, D3DLOCK_DISCARD);
     float fRed = pLight->m_vShadowColor.m_fX;
     float fGreen = pLight->m_vShadowColor.m_fY;
@@ -3701,7 +3701,7 @@ void Scene::SetupOceanVerts()
 
     m_nOceanVertexCount = lstStrip.GetSize();
     int nSize = lstStrip.GetSize() * sizeof(Vector);
-    m_nOceanVertexPool = D3DRender::RequestPool(0, nSize, D3DFVF_XYZ | D3DFVF_DIFFUSE, 16, (unsigned long*)&m_nOceanVertexPool);
+    m_nOceanVertexPool = D3DRender::RequestPool(Aurora::POOL_VERTEX, nSize, D3DFVF_XYZ | D3DFVF_DIFFUSE, 16, (unsigned long*)&m_nOceanVertexPool);
     static Vector* pvOceanRenderVerts;
     pvOceanRenderVerts = (Vector*)D3DRender::LockPool(m_nOceanVertexPool, 0, 0, D3DLOCK_DISCARD);
     for (i = 0; i < lstStrip.GetSize(); i++)
@@ -3858,7 +3858,7 @@ void Scene::RenderOceanPlane()
 // PC 0x005F1190
 void Scene::RenderLensFlares()
 {
-    static unsigned long renderListToken = D3DRender::RequestPool(0, 4 * sizeof(RenderVertexVTC), 66, 0x1011, &renderListToken);
+    static unsigned long renderListToken = D3DRender::RequestPool(Aurora::POOL_VERTEX, 4 * sizeof(RenderVertexVTC), 66, 0x1011, &renderListToken);
     List<PartLight*> lights(m_pLightManager->m_lstLensFlareLights);
     Vector vImpact(0.0f, 0.0f, 0.0f);
     bool bRenderStateSet = false;

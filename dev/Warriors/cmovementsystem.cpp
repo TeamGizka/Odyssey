@@ -28,7 +28,7 @@
 #define AREA_POP_BATTLE2            58
 
 // PC 0x0045CF30
-void CMovementSystem::GetResultingPositionAndVelocity(const Vector& vAcceleration, const Vector& vVelocity, Vector* pvPosition, Vector* pvVelocity, float fMaxVelocity, float fTime)
+void CMovementSystem::ApplyAcceleration_Standard(const Vector& vAcceleration, const Vector& vVelocity, Vector* pvPosition, Vector* pvVelocity, float fMaxVelocity, float fTime)
 {
     *pvVelocity = vVelocity + vAcceleration * fTime;
     *pvPosition += *pvVelocity * fTime;
@@ -337,10 +337,16 @@ Vector CMovementSystem::ModifyVelocity(CMoveData& cMoveData)
     return vVelocity;
 }
 
-void CMovementSystem::ApplyAcceleration_Standard(const Vector& vAcceleration, const Vector& vVelocity, Vector* pvPosition, Vector* pvVelocity, float fMaxVelocity, float fTime)
+void CMovementSystem::GetResultingPositionAndVelocity(CMoveData& cMoveData, const Vector& vAcceleration, const Vector& vVelocity, Vector* pvPosition, Vector* pvVelocity)
 {
-    *pvVelocity = vAcceleration * fTime + vVelocity;
-    *pvPosition += *pvVelocity * fTime;
+    if (!cMoveData.m_bUseRungeKutta)
+    {
+        ApplyAcceleration_Standard(vAcceleration, vVelocity, pvPosition, pvVelocity, cMoveData.m_fMaxVelocity, cMoveData.m_fTime);
+    }
+    else
+    {
+        ApplyAcceleration_RK4(vAcceleration, pvPosition, pvVelocity, cMoveData.m_fMaxVelocity, cMoveData.m_fTime);
+    }
 }
 
 // PC 0x0045D480
@@ -439,15 +445,9 @@ int CMovementSystem::MoveExplore(CMoveData& cMoveData)
     {
         float fAcceleration = cMoveData.m_fAcceleration;
         Vector vAcceleration = vNewVelocity * (fAcceleration / fastmag(vNewVelocity));
-        if (!cMoveData.m_bUseRungeKutta)
-        {
-            GetResultingPositionAndVelocity(vAcceleration, vVelocity, &vNewPosition, &vNewVelocity, cMoveData.m_fMaxVelocity, cMoveData.m_fTime);
-        }
-        else
-        {
-            ApplyAcceleration_RK4(vAcceleration, &vNewPosition, &vNewVelocity, cMoveData.m_fMaxVelocity, cMoveData.m_fTime);
-        }
+        GetResultingPositionAndVelocity(cMoveData, vAcceleration, vVelocity, &vNewPosition, &vNewVelocity);
     }
+
 
     Vector vPosition(0.0f, 0.0f, 0.0f);
     if (equal(vNewPosition, cMoveData.GetPosition()))

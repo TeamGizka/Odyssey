@@ -54,12 +54,12 @@
 //
 //
 // PC 0x00404500
-int CArtPlaceableMeshParser::LoadMeshText(CArtPlaceableMesh* pMesh, unsigned char* pData, unsigned long nDataSize)
+int CArtPlaceableMeshParser::LoadMeshText(CArtPlaceableMesh* pMesh, const char* pData, unsigned long nDataSize)
 {
     int nLength;
     BOOL bSuccess = TRUE;
-    const char* pEnd = (const char*)pData + nDataSize;
-    const char* pLine = GetLine((const char*)pData, pEnd, nLength);
+    const char* pEnd = pData + nDataSize;
+    const char* pLine = GetLine(pData, pEnd, nLength);
     if (!pLine || strncmp(pLine, PWK_VERSION, PWK_VERSION_LENGTH) != 0)
     {
         EXOWARNING(FALSE, "The PWK version does not match the expected one or this is not a PWK file.");

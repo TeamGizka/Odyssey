@@ -18,7 +18,7 @@ class CCombatAnimation
 public:
     void RemoveStuntModel(int nStyle);
     void NotifyAnimationDone(char* szAnimation, BOOL bTransition);
-    BOOL StartStyleSwitchAnimations(unsigned int nStyle, unsigned char nStyleLevel, unsigned int nStyleIndex, BOOL bInstant);
+    BOOL StartStyleSwitchAnimations(unsigned int nStyle, unsigned char nStyleLevel, int nStyleIndex, BOOL bInstant);
     void ResetExcludingMeta(BOOL bResetQueue, BOOL bResetMeta);
     void Reset(BOOL bResetQueue, BOOL bResetMeta);
     int QueueCombatAnimation(CCombatAnimationElement& cElement, BOOL bInstant);

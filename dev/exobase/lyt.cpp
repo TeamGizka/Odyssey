@@ -270,8 +270,8 @@ CLYT::CLYT()
     m_pObstacleNames = NULL;
     m_pObstaclePositions = NULL;
     m_nDoorHookCount = 0;
+    m_pDoorHookRoomNames = NULL;
     m_pDoorHookNames = NULL;
-    m_pDoorHookTargets = NULL;
     m_pDoorHookPositions = NULL;
     m_pDoorHookOrientations = NULL;
     m_pDoorHookIds = NULL;
@@ -310,10 +310,10 @@ void CLYT::ClearParsedData()
     m_pAPLOrientations = NULL;
     m_nAPLCount = 0;
 
+    delete[] m_pDoorHookRoomNames;
+    m_pDoorHookRoomNames = NULL;
     delete[] m_pDoorHookNames;
     m_pDoorHookNames = NULL;
-    delete[] m_pDoorHookTargets;
-    m_pDoorHookTargets = NULL;
     delete[] m_pDoorHookPositions;
     m_pDoorHookPositions = NULL;
     delete[] m_pDoorHookOrientations;
@@ -541,12 +541,12 @@ int CLYT::GetDoorHookCount()
 
 void CLYT::GetDoorHookRoomName(int nDoorHook, CExoString& sRoomName)
 {
-    sRoomName = m_pDoorHookNames[nDoorHook];
+    sRoomName = m_pDoorHookRoomNames[nDoorHook];
 }
 
 void CLYT::GetDoorHookName(int nDoorHook, CExoString& sName)
 {
-    sName = m_pDoorHookTargets[nDoorHook];
+    sName = m_pDoorHookNames[nDoorHook];
 }
 
 int CLYT::GetDoorHookUniqueType(int nDoorHook)

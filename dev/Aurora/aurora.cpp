@@ -69,7 +69,7 @@ void AurMakeCurrent()
 int AurAddDrawableSquare(float* pVertices, unsigned long nColor)
 {
     unsigned long nPool;
-    nPool = D3DRender::RequestPool(0, 5 * sizeof(RenderVertexVTC), 0, 0x1011, &nPool);
+    nPool = D3DRender::RequestPool(Aurora::POOL_VERTEX, 5 * sizeof(RenderVertexVTC), 0, 0x1011, &nPool);
     RenderVertexVTC* pSquare = (RenderVertexVTC*)D3DRender::LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
 
     pSquare[0].SetTexCoord(0.0f, 0.0f);
@@ -887,7 +887,7 @@ void AurUpdateDelayFreedTextures()
 }
 
 // PC 0x005D5060
-void AurDumpDelayFreedTexture(char* sName)
+void AurDumpDelayFreedTexture(const char* sName)
 {
     for (int nFrame = 0; nFrame < AUR_DELAY_FREE_FRAMES; nFrame++)
     {

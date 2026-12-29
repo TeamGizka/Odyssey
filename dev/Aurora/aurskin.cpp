@@ -56,7 +56,7 @@ Part* MdlNodeSkin::InternalCreateInstance()
 
 static unsigned long RequestSkinPool(unsigned long nSize, unsigned long* pnPool)
 {
-    return D3DRender::RequestPool(0, nSize, 66, 0, pnPool);
+    return D3DRender::RequestPool(Aurora::POOL_VERTEX, nSize, 66, 0, pnPool);
 }
 
 template <class T> static void Copy(TightList<T>& lstTo, const List<T>& lstFrom)

@@ -378,7 +378,7 @@ public:
     static void CleanFontManager();
     static void ForceAsynchReadsToFinish();
     bool ForceLoad();
-    int GetCharacterWidth(wchar_t, int);
+    static int GetCharacterWidth(wchar_t, int);
     int GetSubStringPixelWidth(wchar_t*, wchar_t*);
 
     static CCacheFontManager* m_cCacheFontManager;

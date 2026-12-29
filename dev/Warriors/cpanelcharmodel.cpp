@@ -251,7 +251,7 @@ CPanelCharacterModelSelect::CPanelCharacterModelSelect(CManagerWarriors* pManage
       m_nPointsLeft(4),
       m_nCurrentStyle(0)
 {
-    m_nReserved23552 = 0;
+    m_pCameraRoom = NULL;
     C2DA* pMoves = new C2DA("gui_char_model", FALSE);
     pMoves->Load2DArray();
     m_lMoves.SetSize(NUM_CHAR_MODEL_MOVES);
@@ -1166,7 +1166,7 @@ void CPanelCharacterModelSelect::SetCurrentModel(int nCurrentModel)
     m_pModel->SetPositionFar(pScene->GetModelAttachPoint(pRoom));
     m_pModel->SetOrientationFar(pScene->GetModelOrientation(pRoom));
     CRoom* pCameraRoom = m_cRoomView.GetScene()->ActivateCameraParms();
-    m_nReserved23552 = (int)pCameraRoom;
+    m_pCameraRoom = pCameraRoom;
     CAurCamera* pCamera = pScene->m_pCamera;
     Vector vCamera(0.0f, 0.0f, 0.0f);
     if (pCameraRoom != NULL && pCameraRoom->m_pCameraParameters != NULL)

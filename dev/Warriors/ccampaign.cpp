@@ -5124,7 +5124,7 @@ void CCampaign::StartPlayerIsDeadTimer()
 }
 
 // PC 0x0042B800
-CGameEffect* CCampaign::Create2DAEffectByAnimation(int nAnimation, unsigned int nStyle)
+CGameEffect* CCampaign::Create2DAEffectByAnimation(int nAnimation, int nStyle)
 {
     int n2DAEffect = g_pAppBase->GetCombat()->GetMove2DAEffect(nAnimation, nStyle);
     CGameEffect* pEffect;

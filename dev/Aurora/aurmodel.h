@@ -716,7 +716,7 @@ public:
     void InternalCreateProcessedVertices();
     void InternalDestructor();
     MdlNodeBinarySize InternalGetBinarySize();
-    void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
+    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
     List<SkinVertexWeight> m_lstSkinWeights;
     int m_nSkinWeightOffset;
@@ -776,7 +776,7 @@ public:
     void CreateCPUData();
     void InternalDestructor();
     MdlNodeBinarySize InternalGetBinarySize();
-    void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
+    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
     AABB* m_pAABBTree;
     List<Vector> m_lVertices;
@@ -836,7 +836,7 @@ public:
     void GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset);
     void InternalDestructor();
     MdlNodeBinarySize InternalGetBinarySize();
-    void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
+    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
     void ReleaseVertexBuffer(unsigned long);
 
     static const float cm_fBBoxOverflow;
@@ -877,7 +877,7 @@ public:
     bool IsSplines();
     void InternalDestructor();
     MdlNodeBinarySize InternalGetBinarySize();
-    void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
+    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
     Vector* m_pVertexPositions;
     float* m_pTextureCoordinates;
@@ -899,7 +899,7 @@ public:
     void InternalParseField(char* szField);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     Part* InternalCreateInstance();
-    void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
+    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
     float GetLength() const { return m_fLength; }
     float m_fLength;
     float m_fMass;
@@ -962,7 +962,7 @@ public:
     void InternalParseField(char* szField);
     Part* InternalCreateInstance();
     MdlNodeBinarySize InternalGetBinarySize();
-    void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
+    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
 };
 
@@ -974,7 +974,7 @@ public:
     Part* InternalCreateInstance();
     MdlNodeBinarySize InternalGetBinarySize();
     static Gob* CreateReferenceObject(MdlNode* pNode);
-    void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
+    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
     char m_sRefModel[32];
     BOOL m_bReattachable;

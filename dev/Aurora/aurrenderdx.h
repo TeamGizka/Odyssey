@@ -496,7 +496,7 @@ public:
     static IDirect3DTexture9* cm_PFQuarterTarget1;
     static IDirect3DTexture9* cm_PFQuarterTarget2;
 
-    static unsigned long RequestPool(int nType, unsigned long nSize, int nUsage, int nFlags, unsigned long* pnPool);
+    static unsigned long RequestPool(Aurora::AuroraBufferRequestType nType, unsigned long nSize, int nUsage, int nFlags, unsigned long* pnPool);
     static void DeletePool(unsigned int nPool);
     static bool ResizePool(unsigned int nPool, unsigned int nSize);
     static void SetVertexShaderConstant(unsigned int nRegister, float fX, float fY, float fZ, float fW);
@@ -554,7 +554,7 @@ public:
     static PixelShaderLoad PSLoad[NUM_PIXEL_SHADER_FILES];
     static void GetStencilBits(int* pnBits);
     static void DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& lstVertices);
-    static void SetColorv(const float* pfColor);
+    static void SetColorv(float* pfColor);
     static void SetColor4f(float fRed, float fGreen, float fBlue, float fAlpha);
 private:
     static D3DCOLORVALUE cm_matDiffuseColor;

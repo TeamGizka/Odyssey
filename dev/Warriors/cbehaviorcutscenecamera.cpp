@@ -1529,7 +1529,7 @@ int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nSh
 }
 
 // PC 0x0041C310
-BOOL CCutsceneCamera::ValidateShot(const Vector& vPosition, const Vector& vTarget, CGameObject* pSpeaker, CGameObject* pListener, int nMode, unsigned int nCheck)
+BOOL CCutsceneCamera::ValidateShot(const Vector& vPosition, const Vector& vTarget, CGameObject* pSpeaker, CGameObject* pListener, int nMode, int nCheck)
 {
     CWalkHitInfo cHitInfo;
     Vector vCamera = vPosition;

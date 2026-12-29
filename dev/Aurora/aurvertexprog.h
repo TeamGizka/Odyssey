@@ -27,7 +27,7 @@ public:
     void CreateDeviceShaderFromAscii();
     char* GetAsciiShader();
     void FindNumberOfAllowedLights(bool);
-    int GetBoneNumberForStartingConstant(int);
+    static int GetBoneNumberForStartingConstant(int);
     void SetScreenSpaceTransformConstants(const float*, const float*);
 
     static bool cm_bScreenSpaceShaders;
@@ -152,9 +152,9 @@ public:
     void DestroyShaders();
     void Initialize();
     void CalculateChecksums(const char*, List<int>&);
-    int GetVersionNumber();
+    static int GetVersionNumber();
     void ResetShaders();
-    bool VersionNumberMatches(int);
+    static bool VersionNumberMatches(int);
     bool ReadFileHeader(void* pFile, int nSize, TightList<FileShaderData>& lstShaders);
     void WriteFileHeader(FILE* pFile, List<List<int> >& lstChecksums, List<int>& lstSizes);
     int WriteShaders(const char*);

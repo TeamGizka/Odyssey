@@ -17,7 +17,7 @@ class CPanelCharacterSelect;
 class CPanelMaster : public CGuiPanel
 {
 public:
-    CPanelMaster(CManagerWarriors* pManager);
+    CPanelMaster(CGuiManager* pManager);
 
     void OnCancel(CGuiControl* pControl, long nParam);
     void OnAccept(CGuiControl* pControl, long nParam);

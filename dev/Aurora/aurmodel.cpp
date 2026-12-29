@@ -489,7 +489,7 @@ Model::Model(char* sName)
     m_pfnDestructor = ModelDestructor;
     m_pfnParseField = ModelParseField;
     m_nVertexPool = D3DRender::INVALID_POOL;
-    m_nVertexPool = D3DRender::RequestPool(0, 1, 2, 0, &m_nVertexPool);
+    m_nVertexPool = D3DRender::RequestPool(Aurora::POOL_VERTEX, 1, 2, 0, &m_nVertexPool);
     m_pnVertexPools = 0;
     m_nVertexDataSize = 0;
     m_pVertexResource = 0;
@@ -2172,7 +2172,7 @@ void MdlNodeCloth::GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset)
     {
         unsigned long nBuffer;
         int nSize = m_nVertexCount * m_pVertexData->m_anStride[0];
-        nBuffer = D3DRender::RequestPool(0, nSize, 0x42, 0, &nBuffer);
+        nBuffer = D3DRender::RequestPool(Aurora::POOL_VERTEX, nSize, 0x42, 0, &nBuffer);
         int nSourceOffset = m_pVertexData->m_anOffset[0];
         int nSourceSize = m_nVertexCount * m_pVertexData->m_anStride[0];
         unsigned long nSourcePool = m_pModel->AsModel()->m_pnVertexPools[1];

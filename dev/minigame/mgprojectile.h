@@ -162,7 +162,7 @@ public:
 
     int Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam, CMGElement eElement);
     void ComputeHitPoint();
-    Vector ComputeTrajectory(Vector&, Vector&, float);
+    static Vector ComputeTrajectory(Vector&, Vector&, float);
     Vector GetInitialVelocity();
 
     // PC 0x00681590

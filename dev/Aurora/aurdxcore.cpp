@@ -990,7 +990,7 @@ void D3DRender::SetColor4f(float fRed, float fGreen, float fBlue, float fAlpha)
     cm_matDiffuseColor.a = fAlpha;
 }
 // PC 0x005C7D20
-void D3DRender::SetColorv(const float* pfColor)
+void D3DRender::SetColorv(float* pfColor)
 {
     SetColor4f(pfColor[0], pfColor[1], pfColor[2], pfColor[3]);
 }
@@ -2433,9 +2433,9 @@ void D3DRender::DrawHex(float fRadius, const Vector& vCenter, const Vector& vCol
     int i;
     if (!bCreated)
     {
-        nFanToken = RequestPool(0, HEX_FAN_VERTICES * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nFanToken);
+        nFanToken = RequestPool(Aurora::POOL_VERTEX, HEX_FAN_VERTICES * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nFanToken);
         pvcFan = (RenderVertexVC*)LockPool(nFanToken, 0, 0, D3DLOCK_DISCARD);
-        nEdgeToken = RequestPool(0, HEX_EDGE_VERTICES * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nEdgeToken);
+        nEdgeToken = RequestPool(Aurora::POOL_VERTEX, HEX_EDGE_VERTICES * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nEdgeToken);
         pvcEdge = (RenderVertexVC*)LockPool(nEdgeToken, 0, 0, D3DLOCK_DISCARD);
         pvcFan[0].position[0] = 0.0f;
         pvcFan[0].position[1] = 0.0f;
@@ -2516,7 +2516,7 @@ void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& 
     if (!bCreated)
     {
         // The wall is made once: a circle of six parts, drawn at seven heights.
-        RequestPool(0, CYLINDER_VERTICES * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nCylinderVertexToken);
+        RequestPool(Aurora::POOL_VERTEX, CYLINDER_VERTICES * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nCylinderVertexToken);
         pvcCylinderRenderVerts = (RenderVertexVC*)LockPool(nCylinderVertexToken, 0, 0, D3DLOCK_DISCARD);
         for (i = 0; i < CYLINDER_PARTS + 1; i++)
         {
@@ -2614,7 +2614,7 @@ void D3DRender::DrawSphere(float fRadius, const Vector& vCenter, const Vector& v
     if (!bCreated)
     {
         // A cube with three by three squares on each face, blown up to a sphere.
-        RequestPool(0, SPHERE_VERTICES * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nSphereVertexToken);
+        RequestPool(Aurora::POOL_VERTEX, SPHERE_VERTICES * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nSphereVertexToken);
         pvcSphereRenderVerts = (RenderVertexVC*)LockPool(nSphereVertexToken, 0, 0, D3DLOCK_DISCARD);
         for (i = 0; i < SPHERE_PARTS; i++)
         {
@@ -2800,7 +2800,7 @@ void D3DRender::DrawSphere(float fRadius, const Vector& vCenter, const Vector& v
 }
 
 // PC 0x005C7E70
-unsigned long D3DRender::RequestPool(int nType, unsigned long nSize, int nUsage, int nFlags, unsigned long* pnPool)
+unsigned long D3DRender::RequestPool(Aurora::AuroraBufferRequestType nType, unsigned long nSize, int nUsage, int nFlags, unsigned long* pnPool)
 {
     static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
     if (nType == Aurora::POOL_VERTEX)
@@ -5392,7 +5392,7 @@ void D3DRender::DrawTriangles(unsigned int nFaces, List<MaxFace>& lFaces, unsign
                               int nPoolOffset)
 {
     static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-    static unsigned long nPool = RequestPool(0, lFaces.m_nCount * 3 * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nPool);
+    static unsigned long nPool = RequestPool(Aurora::POOL_VERTEX, lFaces.m_nCount * 3 * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nPool);
     static int nPoolVertices = lFaces.m_nCount * 3;
     if (lFaces.m_nCount * 3 > nPoolVertices)
     {
@@ -7000,8 +7000,8 @@ void D3DRender::SetInverseModelviewMatrix(int nRegister)
 // PC 0x005C8BE0
 void D3DRender::SetUpMatrixConstantsForShaders()
 {
-    D3DXMATRIX matModelView;
     D3DXMATRIX matModelViewProjection;
+    D3DXMATRIX matModelView;
     D3DXMatrixMultiply(&matModelView, cm_pWorldStack->GetTop(), cm_pViewStack->GetTop());
     D3DXMatrixMultiply(&matModelViewProjection, &matModelView, cm_pProjectionStack->GetTop());
     D3DXMatrixTranspose(&matModelViewProjection, &matModelViewProjection);
@@ -11240,7 +11240,7 @@ void D3DRender::ConvertHeightFieldAndLoadNormalMapTexture(unsigned char* pHeight
 void D3DRender::RenderPausePlane()
 {
     static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-    static unsigned long nPool = RequestPool(0, 4 * sizeof(RenderVertexVC), AurDirectX::RequestPoolManager::POOL_COLOR, 17, &nPool);
+    static unsigned long nPool = RequestPool(Aurora::POOL_VERTEX, 4 * sizeof(RenderVertexVC), AurDirectX::RequestPoolManager::POOL_COLOR, 17, &nPool);
     D3DXMATRIX mProjection;
     D3DXMatrixOrthoOffCenterRH(&mProjection, -1.0f, 1.0f, -1.0f, 1.0f, -1.0f, 1.0f);
     SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);

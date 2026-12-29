@@ -178,7 +178,7 @@ int CArtPlaceableMesh::LoadMesh()
             EXOASSERT(pMesh != NULL);
             if (pMesh->Demand())
             {
-                bLoaded = cParser.LoadMeshText(this, pMesh->GetMDLDataPtr(), pMesh->GetMDLSize());
+                bLoaded = cParser.LoadMeshText(this, (const char*)pMesh->GetMDLDataPtr(), pMesh->GetMDLSize());
                 pMesh->Release();
             }
             if (!g_pExoResMan->ReleaseResObject(pMesh))

@@ -180,7 +180,7 @@ public:
     CGuiProgressBar m_pbDefense;                // +22436
     CGuiProgressBar m_pbSpecial;                // +22992
     CAurObject* m_pModel;                       // +23548
-    int m_nReserved23552;                       // +23552, not named yet
+    CRoom* m_pCameraRoom;                       // +23552
     unsigned int m_nCurrentStat;                // +23556
     int m_nBody;                                // +23560
     int m_nMind;                                // +23564

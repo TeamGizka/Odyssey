@@ -1845,7 +1845,7 @@ void PartTriMesh::DrawNormals()
     MdlNodeTriMesh* pNode = m_pNode->AsMdlNodeTriMesh();
     unsigned long nPool;
     int nSize = 32 * pNode->m_nVertexCount;
-    nPool = D3DRender::RequestPool(0, nSize, 66, 17, &nPool);
+    nPool = D3DRender::RequestPool(Aurora::POOL_VERTEX, nSize, 66, 17, &nPool);
     RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(nPool, 0, 0, 0x2000);
     Model* pModel = m_pNode->m_pModel->AsModel();
     unsigned char* pData = (unsigned char*)D3DRender::LockPool(pModel->GetVertexPool(), 0, 0, 16);
@@ -2185,11 +2185,11 @@ void InitWalkmeshcolors()
 
     if (walkmeshcolorpool == 0)
     {
-        D3DRender::RequestPool(0, nCount * sizeof(unsigned long), 0, 0, &walkmeshcolorpool);
+        D3DRender::RequestPool(Aurora::POOL_VERTEX, nCount * sizeof(unsigned long), 0, 0, &walkmeshcolorpool);
     }
     if (walkmeshinversecolorpool == 0)
     {
-        D3DRender::RequestPool(0, nCount * sizeof(unsigned long), 0, 0, &walkmeshinversecolorpool);
+        D3DRender::RequestPool(Aurora::POOL_VERTEX, nCount * sizeof(unsigned long), 0, 0, &walkmeshinversecolorpool);
     }
 
     unsigned long* pData;

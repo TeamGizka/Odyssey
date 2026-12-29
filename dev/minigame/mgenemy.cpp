@@ -453,7 +453,7 @@ void CMGEnemy::FireSecondary()
 }
 
 // PC 0x0068A4B0
-int CMGEnemy::Spawn(int nType, Vector& vPosition, float fSpeed, float fFrequency, unsigned int nPowerUp)
+int CMGEnemy::Spawn(int nType, Vector& vPosition, float fSpeed, float fFrequency, int nPowerUp)
 {
     m_pAttacker = NULL;
     m_pParams = &g_pMiniGame->m_cObjManager.m_pEnemyParams[nType];
@@ -532,7 +532,7 @@ CMGKamikaze::CMGKamikaze()
 }
 
 // PC 0x0068A7C0
-int CMGKamikaze::Spawn(int nType, Vector& vPosition, float fSpeed, float fFrequency, float fHomingTime, float fRange, unsigned int nPowerUp)
+int CMGKamikaze::Spawn(int nType, Vector& vPosition, float fSpeed, float fFrequency, float fHomingTime, float fRange, int nPowerUp)
 {
     if (fSpeed == 0.0f)
     {
@@ -787,7 +787,7 @@ void CMGWaypointEnemy::ClearData()
 }
 
 // PC 0x0068DA80
-int CMGWaypointEnemy::Spawn(int nType, int nNumWaypoints, int* pnWaypoints, int nCurveType, float fSpeed, float fUnused, unsigned int nPowerUp)
+int CMGWaypointEnemy::Spawn(int nType, int nNumWaypoints, int* pnWaypoints, int nCurveType, float fSpeed, float fUnused, int nPowerUp)
 {
     ClearData();
     m_fSpeed = fSpeed;
@@ -994,7 +994,7 @@ CMGEndBoss::CMGEndBoss()
 }
 
 // PC 0x0068B780
-int CMGEndBoss::Spawn(int nType, Vector& vPosition, Vector& vTarget, float fSpeed, float fFrequency, unsigned int nPowerUp)
+int CMGEndBoss::Spawn(int nType, Vector& vPosition, Vector& vTarget, float fSpeed, float fFrequency, int nPowerUp)
 {
     if (CMGEnemy::Spawn(nType, vPosition, fSpeed, fFrequency, nPowerUp))
     {
@@ -1106,7 +1106,7 @@ CMGSpiritBoss::CMGSpiritBoss()
 }
 
 // PC 0x0068BC00
-int CMGSpiritBoss::Spawn(int nType, Vector& vPosition, Vector& vTarget, float fSpeed, float fFrequency, unsigned int nPowerUp)
+int CMGSpiritBoss::Spawn(int nType, Vector& vPosition, Vector& vTarget, float fSpeed, float fFrequency, int nPowerUp)
 {
     m_fSpawnTime = 0.0f;
     m_fPrepareTime = 0.0f;

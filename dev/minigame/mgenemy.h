@@ -27,7 +27,7 @@ public:
     virtual void FireSecondary();
     virtual CMGProjectile* FireWeaponAt(int nWeapon, CMGObject* pTarget);
 
-    int Spawn(int nType, Vector& vPosition, float fSpeed, float fFrequency, unsigned int nPowerUp);
+    int Spawn(int nType, Vector& vPosition, float fSpeed, float fFrequency, int nPowerUp);
     float GetAzimuth(Vector& vDirection);
 
     static float m_MinSkill;
@@ -55,7 +55,7 @@ public:
     virtual void Update(float fDeltaTime);
     virtual CMGObject* GetNext() { return this + 1; }
 
-    int Spawn(int nType, Vector& vPosition, float fSpeed, float fFrequency, float fHomingTime, float fRange, unsigned int nPowerUp);
+    int Spawn(int nType, Vector& vPosition, float fSpeed, float fFrequency, float fHomingTime, float fRange, int nPowerUp);
 
     float m_fHomingTime;                    // +336
     float m_fTimer;                         // +340
@@ -118,7 +118,7 @@ public:
     virtual void Update(float fDeltaTime);
     virtual CMGObject* GetNext() { return this + 1; }
 
-    int Spawn(int nType, int nNumWaypoints, int* pnWaypoints, int nCurveType, float fSpeed, float fUnused, unsigned int nPowerUp);
+    int Spawn(int nType, int nNumWaypoints, int* pnWaypoints, int nCurveType, float fSpeed, float fUnused, int nPowerUp);
     void ClearData();
     void SetNumWaypoints(int nNumWaypoints);
     void SetWaypoint(int nIndex, int nPosition);
@@ -154,7 +154,7 @@ public:
     virtual CMGObject* GetNext() { return this + 1; }
     virtual bool TakeDamage(int nDamage);
 
-    int Spawn(int nType, Vector& vPosition, Vector& vTarget, float fSpeed, float fFrequency, unsigned int nPowerUp);
+    int Spawn(int nType, Vector& vPosition, Vector& vTarget, float fSpeed, float fFrequency, int nPowerUp);
 
     Vector m_vTarget;                       // +336
     int m_nStage;                           // +348
@@ -206,7 +206,7 @@ public:
     virtual bool TakeDamage(int nDamage);
     virtual void FirePrimary();
 
-    int Spawn(int nType, Vector& vPosition, Vector& vTarget, float fSpeed, float fFrequency, unsigned int nPowerUp);
+    int Spawn(int nType, Vector& vPosition, Vector& vTarget, float fSpeed, float fFrequency, int nPowerUp);
     void ChildDied();
 
     CMGSpiritBossBall* m_apBalls[MG_SPIRITBOSS_BALLS];  // +360

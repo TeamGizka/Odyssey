@@ -198,7 +198,7 @@ public:
     void CutsceneCameraAnimation(CExoString& sModel, CExoString& sAnimation, float fFOV, bool bLoopingAnimation, bool bPauseConversation);
     void CutsceneStuntModelAnimation(CObjectId& oidTarget, CExoString& sModel, CExoString& sAnimation, bool bLoopingAnimation, bool bMoveToOrigin, bool bPauseConversation, float fTargetScale);
     void StartPlayerIsDeadTimer();
-    CGameEffect* Create2DAEffectByAnimation(int nAnimation, unsigned int nStyle);
+    CGameEffect* Create2DAEffectByAnimation(int nAnimation, int nStyle);
     CGameEffect* Create2DAEffect(int n2DAEffect, int nRowIndex);
     float GetCurrentFXFloatValue(int nIndex);
     Vector GetCurrentFXVectorValue(int nIndex);

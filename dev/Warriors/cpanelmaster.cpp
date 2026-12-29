@@ -40,7 +40,7 @@
 #define MASTER_LOADING_SCREEN_SET   667
 
 // PC 0x00568FF0
-CPanelMaster::CPanelMaster(CManagerWarriors* pManager)
+CPanelMaster::CPanelMaster(CGuiManager* pManager)
     : CGuiPanel(pManager)
 {
     StartLoadFromLayout("lti_master");

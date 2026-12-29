@@ -625,7 +625,7 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
                 {
                     nMeshUsage = j;
                 }
-                D3DRender::RequestPool(0, g_modelVertexDataSize[i][j], anPoolUsage[j], 0,
+                D3DRender::RequestPool(Aurora::POOL_VERTEX, g_modelVertexDataSize[i][j], anPoolUsage[j], 0,
                                        &pModel->m_pnVertexPools[i * MODEL_STREAM_USAGES + j]);
                 unsigned long nPool = pModel->m_pnVertexPools[i * MODEL_STREAM_USAGES + j];
                 g_modelVertexDataPtr[i][j] = (unsigned char*)D3DRender::LockPool(nPool, 0, 0, 0);
@@ -1042,7 +1042,7 @@ void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,
     {
         if (pNode->m_nPushBufferSize > 0)
         {
-            D3DRender::RequestPool(1, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
+            D3DRender::RequestPool(Aurora::POOL_INDEX, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
                                    &pNode->m_nIndexPool);
             void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, 0);
             extractIndicesFromPushBuffer((unsigned char*)pIndices,
@@ -1059,7 +1059,7 @@ void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,
     else if (pNode->m_nIndexPool != D3DRender::INVALID_POOL)
     {
         int nOffset = pNode->m_nIndexOffset;
-        D3DRender::RequestPool(1, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
+        D3DRender::RequestPool(Aurora::POOL_INDEX, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
                                &pNode->m_nIndexPool);
         void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, 0);
         memcpy(pIndices, pModelData + nOffset, pNode->m_nIndexCount * sizeof(unsigned short));
@@ -1284,7 +1284,7 @@ void Input::InputBinary::ResetTriMeshPartsLite(MdlNodeTriMesh* pNode,
     {
         if (pNode->m_nPushBufferSize > 0)
         {
-            D3DRender::RequestPool(1, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
+            D3DRender::RequestPool(Aurora::POOL_INDEX, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
                                    &pNode->m_nIndexPool);
             void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, 0x2000);
             extractIndicesFromPushBuffer((unsigned char*)pIndices,
@@ -1300,7 +1300,7 @@ void Input::InputBinary::ResetTriMeshPartsLite(MdlNodeTriMesh* pNode,
     else if (pNode->m_nIndexPool != D3DRender::INVALID_POOL)
     {
         int nOffset = pNode->m_nIndexOffset;
-        D3DRender::RequestPool(1, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
+        D3DRender::RequestPool(Aurora::POOL_INDEX, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
                                &pNode->m_nIndexPool);
         void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, 0);
         memcpy(pIndices, pModelData + nOffset, pNode->m_nIndexCount * sizeof(unsigned short));

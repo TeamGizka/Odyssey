@@ -421,7 +421,7 @@ C2DA* CPanelLoadingScreen::GetMovie2DA()
 }
 
 // PC 0x0055A100
-void CPanelLoadingScreen::SetBackground(const CExoString& sImage)
+void CPanelLoadingScreen::SetBackground(CExoString& sImage)
 {
     m_pBackground->SetFillImage(sImage);
 }

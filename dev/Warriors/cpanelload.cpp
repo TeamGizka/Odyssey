@@ -68,7 +68,7 @@
 #define STRREF_MASTER_SAVE          130660
 
 extern BOOL disablemipmapsonincomingtextures;
-void AurDumpDelayFreedTexture(char* sName);
+void AurDumpDelayFreedTexture(const char* sName);
 
 // The order the saves are sorted in, by their time.
 int g_bTimeCompareAscending = TRUE;

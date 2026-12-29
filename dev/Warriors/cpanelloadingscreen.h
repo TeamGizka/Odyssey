@@ -33,7 +33,7 @@ public:
     void IncrementStep();
     C2DA* GetLoading2DA();
     C2DA* GetMovie2DA();
-    void SetBackground(const CExoString& sImage);
+    void SetBackground(CExoString& sImage);
     int GetNextLoadScreenHint(BOOL bTechnical);
     void UpdateLabel(unsigned int nStrRef, BOOL bTechnical);
     void UpdateSubtitle(const CExoString& sText);

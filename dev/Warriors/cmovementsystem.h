@@ -20,7 +20,7 @@ public:
     // PC 0x00458190
     virtual ~CMovementSystem() {}
 
-    void GetResultingPositionAndVelocity(const Vector& vAcceleration, const Vector& vVelocity, Vector* pvPosition, Vector* pvVelocity, float fMaxVelocity, float fTime);
+    void ApplyAcceleration_Standard(const Vector& vAcceleration, const Vector& vVelocity, Vector* pvPosition, Vector* pvVelocity, float fMaxVelocity, float fTime);
     void ApplyAcceleration_RK4(const Vector& vAcceleration, Vector* pvPosition, Vector* pvVelocity, float fMaxVelocity, float fTime);
     float GetDegreesBetweenVectors(const Vector& vFirst, const Vector& vSecond);
     Vector ApplySpinRate(const Vector& vCurrent, const Vector& vDesired, float fDegrees);
@@ -30,7 +30,6 @@ public:
     Vector ModifyVelocity(CMoveData& cMoveData);
     int MoveExplore(CMoveData& cMoveData);
     int Move(CMoveData& cMoveData);
-    void ApplyAcceleration_Standard(const Vector&, const Vector&, Vector*, Vector*, float, float);
     void GetResultingPositionAndVelocity(CMoveData&, const Vector&, const Vector&, Vector*, Vector*);
     BOOL IsValidMove(CMoveData&);
     BOOL ShouldNotMoveYet(CMoveData&);
