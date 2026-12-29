@@ -1398,7 +1398,7 @@ char* setbackgroundcolor(char* sArguments)
 
 char* getbackgroundcolor(char* sArguments)
 {
-    static char sResult[256];
+    static char sResult[64];
     float fRed = ((D3DRender::cm_pfClearColor >> 16) & 0xff) / 255.0f;
     float fGreen = ((D3DRender::cm_pfClearColor >> 8) & 0xff) / 255.0f;
     float fBlue = (D3DRender::cm_pfClearColor & 0xff) / 255.0f;
