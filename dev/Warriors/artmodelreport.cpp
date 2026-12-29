@@ -18,7 +18,7 @@
 #include "../Aurora/aurtexman.h"
 
 #define ART_REPORT_NAME_LENGTH  64
-#define ART_REPORT_LINE         "%63s %63s"
+#define ART_REPORT_LINE         "%63s %63s %f %f %f"
 
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
@@ -27,7 +27,10 @@ BOOL IsArtModelLine(char* sLine)
 {
     char sModel[ART_REPORT_NAME_LENGTH];
     char sTexture[ART_REPORT_NAME_LENGTH];
-    return sscanf(sLine, ART_REPORT_LINE, sModel, sTexture) == 2;
+    float fX;
+    float fY;
+    float fZ;
+    return sscanf(sLine, ART_REPORT_LINE, sModel, sTexture, &fX, &fY, &fZ) == 5;
 }
 
 // Adds a name to the report, on a line of its own.
@@ -50,7 +53,10 @@ int CheckArtModelLine(List<char>& lReport, char* sLine)
     char sModel[ART_REPORT_NAME_LENGTH];
     char sTexture[ART_REPORT_NAME_LENGTH];
     int nMissing = 0;
-    sscanf(skipspace(sLine), ART_REPORT_LINE, sModel, sTexture);
+    float fX;
+    float fY;
+    float fZ;
+    sscanf(skipspace(sLine), ART_REPORT_LINE, sModel, sTexture, &fX, &fY, &fZ);
     CAurObject* pObject = NewCAurObject(sModel, sModel, NULL, NULL, NULL);
     CAurTexture* pTexture = AurTextureGet(sTexture);
     AddArtModelName(lReport, pObject ? sModel : "NULL");
@@ -58,6 +64,10 @@ int CheckArtModelLine(List<char>& lReport, char* sLine)
     if (!pObject)
     {
         nMissing++;
+    }
+    else
+    {
+        pObject->SetPosition(Vector(fX, fY, fZ));
     }
     if (!pTexture)
     {
