@@ -307,3 +307,8 @@ BOOL CScriptEvent::operator==(const CScriptEvent& cEvent) const
 
     return TRUE;
 }
+
+BOOL CScriptEvent::operator!=(const CScriptEvent& cEvent) const
+{
+    return !(*this == cEvent);
+}

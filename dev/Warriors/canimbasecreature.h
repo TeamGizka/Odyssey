@@ -15,6 +15,22 @@ public:
         return CAnimBase::LoadModel(cResRef, nType);
     }
     virtual BOOL ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel);
+    virtual BOOL RestoreTexture()
+    {
+        return CAnimBase::RestoreTexture();
+    }
+    virtual void UnloadModel(unsigned char nSlot)
+    {
+        CAnimBase::UnloadModel(nSlot);
+    }
+    virtual BOOL SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nModel)
+    {
+        return CAnimBase::SetEnvMap(nMap, bAll, cResRef, nModel);
+    }
+    virtual BOOL RestoreEnvMap()
+    {
+        return CAnimBase::RestoreEnvMap();
+    }
     // PC 0x00500010
     virtual BOOL Wield(const CObjectId* pOid, CExoString sNode, unsigned char nSlot)
     {

@@ -237,6 +237,7 @@ class CStyleDescriptor : public CStyleDescriptorSimple
 public:
     CStyleDescriptor();
     ~CStyleDescriptor();
+    CStyleDescriptor& operator=(CStyleDescriptor& cOther);
 
     BOOL Init(unsigned long nStyle, unsigned char nLevel, unsigned char nType, int nAppearance);
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);

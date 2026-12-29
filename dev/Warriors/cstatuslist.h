@@ -89,6 +89,7 @@ public:
         m_nFloatyElement = nFloatyElement;
         m_nFlag = nFlag;
     }
+    CStatus(CStatus& cStatus);
 
     unsigned short m_nStatus;               // +0
     unsigned long m_nFloatyElement;         // +4
@@ -116,7 +117,6 @@ public:
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CStatusList
-//
 //  The statuses of an object (12 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 

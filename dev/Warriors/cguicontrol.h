@@ -615,6 +615,20 @@ public:
     CGuiBorder m_cFill;
 };
 
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiProgressBarReveal
+//
+//  The bar that uncovers its fill instead of stretching it.
+///////////////////////////////////////////////////////////////////////////////
+class CGuiProgressBarReveal : public CGuiProgressBar
+{
+public:
+    virtual void SetExtent(const CGuiExtent& cExtent);
+    virtual void Draw(float fElapsed);
+
+    CGuiExtent m_cStartExtent;
+};
+
 #define GUI_SCROLLBAR_MIN_THUMB_SIZE 4
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -894,7 +908,6 @@ class CGuiLabelScrolling : public CGuiLabel
 {
 public:
     CGuiLabelScrolling();
-//
     virtual void Draw(float fElapsed);
     virtual CGuiLabelScrolling* AsLabelScrolling()
     {
@@ -929,7 +942,6 @@ public:
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiTreeView
-//
 //  A label that opens and closes, with up to eight branches of its own kind.
 ///////////////////////////////////////////////////////////////////////////////
 #define GUI_TREEVIEW_MAX_BRANCHES 8
@@ -991,7 +1003,6 @@ public:
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiIconTextButton
-//
 //  A button with an icon before its text: the icon's frame, the frame of the
 //  chosen button and the icon itself.
 ///////////////////////////////////////////////////////////////////////////////
@@ -1005,17 +1016,6 @@ public:
     virtual void Initialize(const CGuiExtent& cExtent, const CGuiTextParams& cText,
                             const CGuiBorderParams& cBorder, const CGuiBorderParams& cHilite)
     {
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

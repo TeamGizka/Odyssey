@@ -1062,6 +1062,40 @@ void CStyleDescriptor::ModifyResistanceBasedOnAppearance(int nAppearance)
     }
 }
 
+CStyleDescriptor& CStyleDescriptor::operator=(CStyleDescriptor& cOther)
+{
+    EXOASSERTMSG(FALSE, "DON'T CALL THIS!!!!!");
+    m_nStyle = cOther.m_nStyle;
+    m_nType = cOther.m_nType;
+    m_nLevel = cOther.m_nLevel;
+    m_cAdvanceInfo = cOther.m_cAdvanceInfo;
+    m_cLevelInfo = cOther.m_cLevelInfo;
+    m_fHealSpeed = cOther.m_fHealSpeed;
+    m_fChiHealCost = cOther.m_fChiHealCost;
+    m_fChiChargeMod = cOther.m_fChiChargeMod;
+    m_fHealthMod = cOther.m_fHealthMod;
+    m_fChiMod = cOther.m_fChiMod;
+    m_fFocusMod = cOther.m_fFocusMod;
+    m_fDrunkMod = cOther.m_fDrunkMod;
+    m_fHealthDamageModifier = cOther.m_fHealthDamageModifier;
+    m_fChiDamageModifier = cOther.m_fChiDamageModifier;
+    m_fFocusDamageModifier = cOther.m_fFocusDamageModifier;
+    m_fDrunkDamageModifier = cOther.m_fDrunkDamageModifier;
+    m_fEffectDamageModifier = cOther.m_fEffectDamageModifier;
+    m_fHealthBlockModifier = cOther.m_fHealthBlockModifier;
+    m_fChiBlockModifier = cOther.m_fChiBlockModifier;
+    m_fFocusBlockModifier = cOther.m_fFocusBlockModifier;
+    m_fDrunkBlockModifier = cOther.m_fDrunkBlockModifier;
+    m_fEffectBlockModifier = cOther.m_fEffectBlockModifier;
+    m_nVisualEffect = cOther.m_nVisualEffect;
+    m_nImpactEffect = cOther.m_nImpactEffect;
+    m_fSpeedMod = cOther.m_fSpeedMod;
+    m_cWeapon = cOther.m_cWeapon;
+    m_pWeapons = cOther.m_pWeapons;
+    m_pWeaponTrees = cOther.m_pWeaponTrees;
+    return *this;
+}
+
 // PC 0x0046D150
 float* CStyleDescriptor::GetStatRef(int nStat)
 {

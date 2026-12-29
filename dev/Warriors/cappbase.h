@@ -51,6 +51,7 @@ class CAppBase
 {
 public:
     CAppBase();
+    ~CAppBase();
     void PostRebootInitialize();
     void Update(BOOL bDrawScene);
     void StartServices();

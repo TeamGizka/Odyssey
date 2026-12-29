@@ -1227,6 +1227,20 @@ CAIEventNode::~CAIEventNode()
     m_cData.Free();
 }
 
+CAIEventNode::CAIEventNode(const CAIEventNode& cNode)
+{
+    EXOASSERTMSG(cNode.m_cData.m_nDataType == AIVARIANT_TYPE_NULL || cNode.m_cData.m_nDataType == AIVARIANT_TYPE_FREED, "Trying to copy one event node to another, when eventdata is non-null.  This has not been implemented.  Tell mpeters.");
+    memcpy(this, &cNode, sizeof(CAIEventNode));
+}
+
+CAIEventNode& CAIEventNode::operator=(const CAIEventNode& cNode)
+{
+    m_cData.Free();
+    EXOASSERTMSG(cNode.m_cData.m_nDataType == AIVARIANT_TYPE_NULL || cNode.m_cData.m_nDataType == AIVARIANT_TYPE_FREED, "Trying to copy one event node to another, when eventdata is non-null.  This has not been implemented.  Tell mpeters.");
+    memcpy(this, &cNode, sizeof(CAIEventNode));
+    return *this;
+}
+
 // PC 0x00401350
 CAIVariantData CAIEventNode::ReleaseVarData()
 {
@@ -1247,20 +1261,6 @@ void CAIEventNode::SetVarData(CAIVariantData& cData)
     m_cData = cData;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004013A0
 BOOL CAIEventNode::SaveNode(CResGFF* pRes, CResStruct* pStruct)

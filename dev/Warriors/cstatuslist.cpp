@@ -10,6 +10,13 @@
 #include "worldtimer.h"
 #include "cfloatymanager.h"
 
+CStatus::CStatus(CStatus& cStatus)
+{
+    m_nStatus = cStatus.m_nStatus;
+    m_nFloatyElement = cStatus.m_nFloatyElement;
+    m_nFlag = cStatus.m_nFlag;
+}
+
 // PC 0x0058B910
 BOOL CStatusList::HasStatus(unsigned short nStatus)
 {

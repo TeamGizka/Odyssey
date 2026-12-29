@@ -37,6 +37,7 @@ struct CWorldMapAreaStorage
 
 #define WORLDMAP_VIEW_WORLD     0
 #define WORLDMAP_VIEW_AREA      1
+#define WORLDMAP_NUM_CLOUDS     4
 
 class CPanelWorldMap : public CGuiPanel
 {
@@ -84,6 +85,7 @@ public:
     void ShowWorldMap();
     void GetAreaCoords(int nArea, int* pX, int* pY);
     CGuiExtent ConvertAreaToScreen(CGuiExtent& cExtent);
+    void InitClouds();
     void ApplyGravity(int, int);
     void FindArea(CGuiControl* pControl, long nParam);
     void OnBackButton(CGuiControl* pControl, long nParam);

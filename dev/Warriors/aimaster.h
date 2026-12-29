@@ -117,7 +117,11 @@ public:
 class CAIEventNode
 {
 public:
+    CAIEventNode() {}
+    CAIEventNode(const CAIEventNode& cNode);
     ~CAIEventNode();
+
+    CAIEventNode& operator=(const CAIEventNode& cNode);
 
     BOOL SaveNode(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadNode(CResGFF* pRes, CResStruct* pStruct);

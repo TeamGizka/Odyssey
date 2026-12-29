@@ -2540,6 +2540,17 @@ CGuiExtent CPanelWorldMap::ConvertAreaToScreen(CGuiExtent& cExtent)
     return cScreen;
 }
 
+void CPanelWorldMap::InitClouds()
+{
+    m_lClouds.RemoveAll(FALSE);
+    m_lClouds.SetSize(WORLDMAP_NUM_CLOUDS);
+    for (int i = 0; i < WORLDMAP_NUM_CLOUDS; i++)
+    {
+        m_lClouds[i].Initialize(m_lblCloud.m_cExtent, &m_lblCloud);
+        AddControl(&m_lClouds[i]);
+    }
+}
+
 // PC 0x0058D620
 CGuiExtent CPanelWorldMap::GetMaxScreenSize(int nArea)
 {

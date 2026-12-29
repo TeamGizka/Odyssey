@@ -570,6 +570,64 @@ void CGameEffect::CopyEffect(const CGameEffect* pEffect, BOOL bIgnoreArrayLists)
     }
 }
 
+CGameEffect& CGameEffect::operator=(const CGameEffect& cEffect)
+{
+    CopyEffect(&cEffect, FALSE);
+    return *this;
+}
+
+BOOL CGameEffect::operator==(const CGameEffect& cEffect) const
+{
+    int i;
+
+    if (m_nID != cEffect.m_nID || m_nType != cEffect.m_nType ||
+        m_nSubType != cEffect.m_nSubType || m_oidCreator != cEffect.m_oidCreator ||
+        m_nSpellId != cEffect.m_nSpellId || m_nEffectiveDamage != cEffect.m_nEffectiveDamage ||
+        m_bShowFloaties != cEffect.m_bShowFloaties)
+    {
+        return FALSE;
+    }
+
+    for (i = 0; i < GAMEEFFECT_NUM_INTEGERS; i++)
+    {
+        if (m_nParamInteger[i] != cEffect.m_nParamInteger[i])
+        {
+            return FALSE;
+        }
+    }
+
+    for (i = 0; i < GAMEEFFECT_NUM_FLOATS; i++)
+    {
+        if (m_fParamFloat[i] != cEffect.m_fParamFloat[i])
+        {
+            return FALSE;
+        }
+    }
+
+    for (i = 0; i < GAMEEFFECT_NUM_OBJECTS; i++)
+    {
+        if (m_oidParamObjectID[i] != cEffect.m_oidParamObjectID[i])
+        {
+            return FALSE;
+        }
+    }
+
+    for (i = 0; i < GAMEEFFECT_NUM_STRINGS; i++)
+    {
+        if (m_sParamString[i] != cEffect.m_sParamString[i])
+        {
+            return FALSE;
+        }
+    }
+
+    return TRUE;
+}
+
+BOOL CGameEffect::operator!=(const CGameEffect& cEffect) const
+{
+    return !(*this == cEffect);
+}
+
 // PC 0x00510950
 void CGameEffect::SetLinked(CGameEffect* pLeft, CGameEffect* pRight)
 {
@@ -616,22 +674,6 @@ void CGameEffect::UpdateLinked()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0050FFF0
 void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)

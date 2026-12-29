@@ -54,6 +54,7 @@ public:
     unsigned long GetObjectID(int nIndex);
     CExoString GetString(int nIndex);
     BOOL operator==(const CScriptEvent& cEvent) const;
+    BOOL operator!=(const CScriptEvent& cEvent) const;
     void SetInteger(int nIndex, int nValue);
     void SetObjectID(int nIndex, unsigned long oidValue);
     void SetString(int nIndex, const CExoString& sValue);
@@ -62,7 +63,6 @@ public:
     BOOL LoadEvent(CResGFF* pRes, CResStruct* pStruct);
     float GetFloat(int nIndex);
     void SetFloat(int nIndex, float fValue);
-    BOOL operator!=(const CScriptEvent&);
     unsigned short GetType() { return m_nType; }
 
     unsigned short m_nType;                 // +0

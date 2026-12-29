@@ -79,7 +79,9 @@ public:
     CGameEffect(CGameEffect* pParent, BOOL bCopyIconVisibility);
     ~CGameEffect();
 
+    CGameEffect& operator=(const CGameEffect& cEffect);
     int operator==(const CGameEffect& cEffect) const;
+    BOOL operator!=(const CGameEffect& cEffect) const;
 
     int GetInteger(int nStorageLocation);
     void SetInteger(int nStorageLocation, int nValue);
@@ -117,7 +119,6 @@ public:
     BOOL HasExpiryTime() const { return (m_nSubType & DURATION_MASK) == DURATION_TYPE_TEMPORARY || (m_nSubType & DURATION_MASK) == DURATION_TYPE_HEARTBEAT; }
     void SaveGameEffect(CResGFF* pRes, CResStruct* pStruct);
     void LoadGameEffect(CResGFF* pRes, CResStruct* pStruct);
-    BOOL operator!=(const CGameEffect&);
     void SetDuration(float fDuration) { m_fDuration = fDuration; }
 
     unsigned __int64 GetID() const { return m_nID; }

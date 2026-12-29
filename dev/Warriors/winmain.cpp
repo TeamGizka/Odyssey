@@ -270,6 +270,11 @@ void SetAurora2daData()
     delete[] pbWalkable;
 }
 
+CAppBase::~CAppBase()
+{
+    Clean();
+}
+
 // PC 0x004A3A40
 void PlayGame()
 {

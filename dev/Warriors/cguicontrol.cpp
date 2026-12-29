@@ -1518,6 +1518,53 @@ void CGuiProgressBar::SetCurValue(int nValue, float fTime)
     }
 }
 
+void CGuiProgressBarReveal::SetExtent(const CGuiExtent& cExtent)
+{
+    CGuiExtent cFill = cExtent;
+    cFill.m_nLeft = 0;
+    cFill.m_nTop = 0;
+
+    m_cExtent = cExtent;
+    m_cStartExtent = cExtent;
+    m_cBorder.SetExtent(cExtent);
+    if (m_nMaxValue > 0)
+    {
+        if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
+        {
+            int nHeight = (int)((float)m_nCurValue / (float)m_nMaxValue * m_cStartExtent.m_nHeight);
+            if (!m_bStartFromLeft)
+            {
+                m_cStartExtent.m_nTop += m_cStartExtent.m_nHeight - nHeight;
+                cFill.m_nTop += nHeight - m_cStartExtent.m_nHeight;
+            }
+            m_cStartExtent.m_nHeight = nHeight;
+        }
+        else
+        {
+            int nWidth = (int)((float)m_nCurValue / (float)m_nMaxValue * m_cStartExtent.m_nWidth);
+            if (!m_bStartFromLeft)
+            {
+                m_cStartExtent.m_nLeft += m_cStartExtent.m_nWidth - nWidth;
+                cFill.m_nLeft += nWidth - m_cStartExtent.m_nWidth;
+            }
+            m_cStartExtent.m_nWidth = nWidth;
+        }
+    }
+    m_cFill.SetExtent(cFill);
+}
+
+void CGuiProgressBarReveal::Draw(float fElapsed)
+{
+    Update(fElapsed);
+    m_cBorder.Draw(fElapsed);
+    if (AurGUISetupViewport(m_cStartExtent.m_nLeft, m_cStartExtent.m_nTop, m_cStartExtent.m_nWidth, m_cStartExtent.m_nHeight,
+                            CGuiDrawable::NO_COLOURING, false, 1.0f) != 0)
+    {
+        m_cFill.Draw(fElapsed);
+        AurGUICloseViewport();
+    }
+}
+
 // PC 0x00522180
 CGuiScrollBar::CGuiScrollBar()
 {
@@ -2136,53 +2183,6 @@ void CGuiListBox::Initialize(const CGuiExtent& cExtent, CGuiListBox* pProto)
     m_cScrollBar.Initialize(pScrollBar->m_cExtent, pScrollBar);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
