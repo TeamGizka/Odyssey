@@ -43,6 +43,23 @@ void CScriptEvent::SetInteger(int nIndex, int nValue)
     m_nParamInteger[nIndex] = nValue;
 }
 
+float CScriptEvent::GetFloat(int nIndex)
+{
+    if (nIndex < m_fParamFloat.num)
+        return m_fParamFloat[nIndex];
+    return 0.0f;
+}
+
+void CScriptEvent::SetFloat(int nIndex, float fValue)
+{
+    if (nIndex >= m_fParamFloat.num)
+    {
+        m_fParamFloat.SetSize(nIndex + 1);
+    }
+
+    m_fParamFloat[nIndex] = fValue;
+}
+
 // PC 0x00478A00
 unsigned long CScriptEvent::GetObjectID(int nIndex)
 {
