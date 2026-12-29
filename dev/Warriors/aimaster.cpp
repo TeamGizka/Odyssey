@@ -1174,12 +1174,44 @@ CVirtualMachineScript* CAIVariantData::GetAsCVirtualMachineScript()
     }
 }
 
+CVirtualMachineScript* CAIVariantData::ReleaseAsCVirtualMachineScript()
+{
+    if (m_nDataType == AIVARIANT_TYPE_VIRTUALMACHINESCRIPT)
+    {
+        CVirtualMachineScript* pData = (CVirtualMachineScript*)m_pData;
+        m_nDataType = AIVARIANT_TYPE_NULL;
+        m_pData = NULL;
+        return pData;
+    }
+    else
+    {
+        Free();
+        return NULL;
+    }
+}
+
 // Not in the PC executable: every call is expanded inline
 CAIVariantData& CAIVariantData::operator=(CGameEffect* pGameEffect)
 {
     m_nDataType = AIVARIANT_TYPE_GAMEEFFECT;
     m_pData = pGameEffect;
     return *this;
+}
+
+CGameEffect* CAIVariantData::ReleaseAsCGameEffect()
+{
+    if (m_nDataType == AIVARIANT_TYPE_GAMEEFFECT)
+    {
+        CGameEffect* pData = (CGameEffect*)m_pData;
+        m_nDataType = AIVARIANT_TYPE_NULL;
+        m_pData = NULL;
+        return pData;
+    }
+    else
+    {
+        Free();
+        return NULL;
+    }
 }
 
 // Not in the PC executable: nothing outside this file calls it
@@ -1215,38 +1247,6 @@ void CAIEventNode::SetVarData(CAIVariantData& cData)
     m_cData = cData;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
