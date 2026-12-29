@@ -94,6 +94,19 @@ void CFloatyStorageElement::Update()
     }
 }
 
+// PC 0x0051B2B0
+void CFloatyStorageElement::SetVisible(BOOL bVisible)
+{
+    if (bVisible)
+    {
+        CycleFunction(PerformVisible);
+    }
+    else
+    {
+        CycleFunction(PerformInvisible);
+    }
+}
+
 // PC 0x0051B2D0
 void CFloatyStorageElement::CleanseList()
 {
@@ -131,19 +144,6 @@ void CFloatyStorageElement::PreventOverlaps()
                 }
             }
         }
-    }
-}
-
-// PC 0x0051B2B0
-void CFloatyStorageElement::SetVisible(BOOL bVisible)
-{
-    if (bVisible)
-    {
-        CycleFunction(PerformVisible);
-    }
-    else
-    {
-        CycleFunction(PerformInvisible);
     }
 }
 

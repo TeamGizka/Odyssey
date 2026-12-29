@@ -77,33 +77,6 @@ float CMovementSystem::GetDegreesBetweenVectors(const Vector& vFirst, const Vect
     return radiandifference_fast(vA, vB) * RAD_TO_DEG;
 }
 
-// PC 0x0045D480
-Vector CMovementSystem::ApplySpinRate(const Vector& vCurrent, const Vector& vDesired, float fDegrees)
-{
-    Vector vResult;
-    if (fabs(GetDegreesBetweenVectors(vCurrent, vDesired)) <= fDegrees)
-    {
-        vResult = vDesired;
-    }
-    else
-    {
-        float fY = vDesired.m_fY;
-        if (fY * vCurrent.m_fX - vCurrent.m_fY * vDesired.m_fX < 0.0f)
-        {
-            fDegrees = -fDegrees;
-        }
-        vResult = Quaternion(zaxis, fDegrees * DEG_TO_RAD) * vCurrent;
-        vResult.Normalize();
-    }
-    return vResult;
-}
-
-// PC 0x0045D640
-BOOL CMovementSystem::IsStandingStill(CMoveData& cMoveData)
-{
-    return cMoveData.GetDesiredVelocity().IsZero();
-}
-
 // PC 0x0045E9F0
 int CMovementSystem::Move(CMoveData& cMoveData)
 {
@@ -363,6 +336,33 @@ Vector CMovementSystem::ModifyVelocity(CMoveData& cMoveData)
         vVelocity *= cMoveData.m_fMaxVelocity / fSpeed;
     }
     return vVelocity;
+}
+
+// PC 0x0045D480
+Vector CMovementSystem::ApplySpinRate(const Vector& vCurrent, const Vector& vDesired, float fDegrees)
+{
+    Vector vResult;
+    if (fabs(GetDegreesBetweenVectors(vCurrent, vDesired)) <= fDegrees)
+    {
+        vResult = vDesired;
+    }
+    else
+    {
+        float fY = vDesired.m_fY;
+        if (fY * vCurrent.m_fX - vCurrent.m_fY * vDesired.m_fX < 0.0f)
+        {
+            fDegrees = -fDegrees;
+        }
+        vResult = Quaternion(zaxis, fDegrees * DEG_TO_RAD) * vCurrent;
+        vResult.Normalize();
+    }
+    return vResult;
+}
+
+// PC 0x0045D640
+BOOL CMovementSystem::IsStandingStill(CMoveData& cMoveData)
+{
+    return cMoveData.GetDesiredVelocity().IsZero();
 }
 
 BOOL CMovementSystem::IsValidMove(CMoveData& cMoveData)

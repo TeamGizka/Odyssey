@@ -578,6 +578,12 @@ void CGameEffect::SetLinked(CGameEffect* pLeft, CGameEffect* pRight)
     UpdateLinked();
 }
 
+// PC 0x0050FE80
+void CGameEffect::SetCreator(const CObjectId& oidCreator)
+{
+    m_oidCreator = oidCreator;
+}
+
 // PC 0x0050FF00
 void CGameEffect::UpdateLinked()
 {
@@ -608,12 +614,6 @@ void CGameEffect::UpdateLinked()
         m_pLinkRight->m_nEffectiveDamage = m_nEffectiveDamage;
         m_pLinkRight->m_nID = m_nID;
     }
-}
-
-// PC 0x0050FE80
-void CGameEffect::SetCreator(const CObjectId& oidCreator)
-{
-    m_oidCreator = oidCreator;
 }
 
 //

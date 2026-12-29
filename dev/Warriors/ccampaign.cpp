@@ -811,107 +811,6 @@ BOOL g_bInHenchmanPolymorph = FALSE;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // The storage's Clean; the image has no copy of its own (every call is expanded)
 void CCampaign::Clean()
@@ -988,6 +887,19 @@ CCampaign::CCampaign()
     m_nDeathHintOverride = -1;
     m_oidLastConversationSpeaker = OBJECT_INVALID;
     m_nReserved416 = 1;
+}
+
+void CCampaign::DestroyStaticCResObjects(unsigned long nObjectType)
+{
+    unsigned int nIndex;
+    for (nIndex = 0; nIndex < GetListSize(m_oidActiveArea.GetIndex(), nObjectType, TRUE); nIndex++)
+    {
+        GetGameObject(m_oidActiveArea.GetIndex(), nObjectType, nIndex, TRUE)->DestroyStaticCResObject();
+    }
+    for (nIndex = 0; nIndex < GetListSize(m_oidActiveArea.GetIndex(), nObjectType, FALSE); nIndex++)
+    {
+        GetGameObject(m_oidActiveArea.GetIndex(), nObjectType, nIndex, FALSE)->DestroyStaticCResObject();
+    }
 }
 
 // PC 0x0042CB10
@@ -1476,6 +1388,33 @@ int CCampaign::CopyToInProgress(const CExoString& sName, BOOL bCopy)
     return 0;
 }
 
+void CCampaign::FinishedLoadProgress()
+{
+    if (m_hProgressEvent != INVALID_HANDLE_VALUE)
+    {
+        SetEvent(m_hProgressEvent);
+    }
+    if (m_hProgressThread != INVALID_HANDLE_VALUE)
+    {
+        WaitForSingleObject(m_hProgressThread, INFINITE);
+        CloseHandle(m_hProgressThread);
+        m_hProgressThread = INVALID_HANDLE_VALUE;
+    }
+    if (m_hProgressEvent != INVALID_HANDLE_VALUE)
+    {
+        CloseHandle(m_hProgressEvent);
+        m_hProgressEvent = INVALID_HANDLE_VALUE;
+    }
+}
+
+// The steps of a save in progress on the loading screen
+#define SAVE_LOADING_SCREEN_STEP(bPresent) \
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN)) \
+    { \
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep(); \
+        UpdateScreen(FALSE, bPresent); \
+    }
+
 // PC 0x00426640
 BOOL CCampaign::SaveInProgress(int nSaveType)
 {
@@ -1705,13 +1644,74 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
     return TRUE;
 }
 
-// The steps of a save in progress on the loading screen
-#define SAVE_LOADING_SCREEN_STEP(bPresent) \
-    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN)) \
-    { \
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep(); \
-        UpdateScreen(FALSE, bPresent); \
+BOOL CCampaign::SaveCombatRetryToDisk(CExoString& sSavePath)
+{
+    CExoString sGFFName;
+    CExoString sDirectory;
+    CExoString sPath;
+    CExoString sSearch;
+    CExoString sFileName;
+
+    if (m_pCombatRetryData == NULL)
+    {
+        return FALSE;
     }
+    sPath.Format("SCRATCH:\\%s\\", "COMBATRETRY");
+    sDirectory = sPath;
+    sPath = g_pExoBase->GetExoAliasList()->ResolveFileName(sPath, RESTYPE_INVALID, FALSE);
+    sSearch.Format("%s%s", sPath.CStr(), "*");
+
+    WIN32_FIND_DATA cFindData;
+    HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
+    if (hFind != INVALID_HANDLE_VALUE)
+    {
+        do
+        {
+            if (cFindData.cFileName[0] != '.')
+            {
+                sFileName.Format("%s%s", sPath.CStr(), cFindData.cFileName);
+                BOOL bDeleted = DeleteFile(sFileName.CStr());
+                if (!bDeleted)
+                {
+                    FindClose(hFind);
+                    return FALSE;
+                }
+            }
+        }
+        while (FindNextFile(hFind, &cFindData));
+        FindClose(hFind);
+    }
+
+    CreateDirectory(sPath.CStr(), NULL);
+    HANDLE hFile = CreateFile(sPath.CStr(), GENERIC_ALL, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    if (hFile == INVALID_HANDLE_VALUE)
+    {
+        return FALSE;
+    }
+    CloseHandle(hFile);
+
+    sGFFName.Format("%ssave", sDirectory.CStr());
+    CResGFF* pGFF = new CResGFF();
+    pGFF->GetDataFromPointer(m_pCombatRetryData->m_pCampaignData, m_pCombatRetryData->m_nCampaignDataSize);
+    BOOL bWritten = pGFF->WriteGFFFile(sGFFName, RESTYPE_SAV);
+    delete pGFF;
+    if (!bWritten)
+    {
+        return FALSE;
+    }
+
+    sGFFName.Format("%s%s", sDirectory.CStr(), g_pAppBase->GetCampaign()->GetActiveArea()->GetResRef().GetResRefStr());
+    pGFF = new CResGFF();
+    pGFF->GetDataFromPointer(m_pCombatRetryData->m_pAreaData, m_pCombatRetryData->m_nAreaDataSize);
+    bWritten = pGFF->WriteGFFFile(sGFFName, RESTYPE_SAV);
+    delete pGFF;
+    if (!bWritten)
+    {
+        return FALSE;
+    }
+    sSavePath = sPath;
+    return TRUE;
+}
 
 // PC 0x00427720
 BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
@@ -2119,85 +2119,9 @@ void CCampaign::CalculateRoom()
     }
 }
 
-BOOL CCampaign::SaveCombatRetryToDisk(CExoString& sSavePath)
+void CCampaign::CutscenePropSetOrientation(CExoString& sPropTag, Vector vOrientation)
 {
-    CExoString sGFFName;
-    CExoString sDirectory;
-    CExoString sPath;
-    CExoString sSearch;
-    CExoString sFileName;
-
-    if (m_pCombatRetryData == NULL)
-    {
-        return FALSE;
-    }
-    sPath.Format("SCRATCH:\\%s\\", "COMBATRETRY");
-    sDirectory = sPath;
-    sPath = g_pExoBase->GetExoAliasList()->ResolveFileName(sPath, RESTYPE_INVALID, FALSE);
-    sSearch.Format("%s%s", sPath.CStr(), "*");
-
-    WIN32_FIND_DATA cFindData;
-    HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
-    if (hFind != INVALID_HANDLE_VALUE)
-    {
-        do
-        {
-            if (cFindData.cFileName[0] != '.')
-            {
-                sFileName.Format("%s%s", sPath.CStr(), cFindData.cFileName);
-                BOOL bDeleted = DeleteFile(sFileName.CStr());
-                if (!bDeleted)
-                {
-                    FindClose(hFind);
-                    return FALSE;
-                }
-            }
-        }
-        while (FindNextFile(hFind, &cFindData));
-        FindClose(hFind);
-    }
-
-    CreateDirectory(sPath.CStr(), NULL);
-    HANDLE hFile = CreateFile(sPath.CStr(), GENERIC_ALL, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_BACKUP_SEMANTICS, NULL);
-    if (hFile == INVALID_HANDLE_VALUE)
-    {
-        return FALSE;
-    }
-    CloseHandle(hFile);
-
-    sGFFName.Format("%ssave", sDirectory.CStr());
-    CResGFF* pGFF = new CResGFF();
-    pGFF->GetDataFromPointer(m_pCombatRetryData->m_pCampaignData, m_pCombatRetryData->m_nCampaignDataSize);
-    BOOL bWritten = pGFF->WriteGFFFile(sGFFName, RESTYPE_SAV);
-    delete pGFF;
-    if (!bWritten)
-    {
-        return FALSE;
-    }
-
-    sGFFName.Format("%s%s", sDirectory.CStr(), g_pAppBase->GetCampaign()->GetActiveArea()->GetResRef().GetResRefStr());
-    pGFF = new CResGFF();
-    pGFF->GetDataFromPointer(m_pCombatRetryData->m_pAreaData, m_pCombatRetryData->m_nAreaDataSize);
-    bWritten = pGFF->WriteGFFFile(sGFFName, RESTYPE_SAV);
-    delete pGFF;
-    if (!bWritten)
-    {
-        return FALSE;
-    }
-    sSavePath = sPath;
-    return TRUE;
-}
-
-// PC 0x004246D0
-CArea* CCampaign::GetActiveArea()
-{
-    CGameObject* pObject = NULL;
-    GetGameObject(m_oidActiveArea, &pObject);
-    if (pObject == NULL)
-    {
-        return NULL;
-    }
-    return pObject->AsCArea();
+    m_pStuntModelManager->SetPropOrientation(sPropTag, vOrientation);
 }
 
 // PC 0x00428F00
@@ -2514,12 +2438,6 @@ void CCampaign::DeactivateCurrentArea()
     }
 }
 
-// PC 0x00424700
-CPlayerCreature* CCampaign::GetPlayerCreature()
-{
-    return (CPlayerCreature*)GetGameObject(0, OBJECT_TYPE_PLAYERCREATURE, 0, TRUE);
-}
-
 // PC 0x00429470
 void CCampaign::CreateStaticCResObjects(unsigned int nObjectType)
 {
@@ -2545,28 +2463,6 @@ void CCampaign::CreateStaticCResObjects(unsigned int nObjectType)
 void CCampaign::PrepareSavedGameImage()
 {
 }
-
-void CCampaign::DestroyStaticCResObjects(unsigned long nObjectType)
-{
-    unsigned int nIndex;
-    for (nIndex = 0; nIndex < GetListSize(m_oidActiveArea.GetIndex(), nObjectType, TRUE); nIndex++)
-    {
-        GetGameObject(m_oidActiveArea.GetIndex(), nObjectType, nIndex, TRUE)->DestroyStaticCResObject();
-    }
-    for (nIndex = 0; nIndex < GetListSize(m_oidActiveArea.GetIndex(), nObjectType, FALSE); nIndex++)
-    {
-        GetGameObject(m_oidActiveArea.GetIndex(), nObjectType, nIndex, FALSE)->DestroyStaticCResObject();
-    }
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004295C0
 CCreature* CCampaign::GetTotalCreature(unsigned int nIndex)
@@ -2597,6 +2493,18 @@ CArea* CCampaign::GetArea(unsigned int nIndex)
     return (CArea*)GetGameObject(m_oidActiveArea.GetIndex(), OBJECT_TYPE_AREA, nIndex, TRUE);
 }
 
+// PC 0x004246D0
+CArea* CCampaign::GetActiveArea()
+{
+    CGameObject* pObject = NULL;
+    GetGameObject(m_oidActiveArea, &pObject);
+    if (pObject == NULL)
+    {
+        return NULL;
+    }
+    return pObject->AsCArea();
+}
+
 // PC 0x00429690
 int CCampaign::GetAreaNumberByTag(const CExoString& sTag)
 {
@@ -2612,6 +2520,14 @@ int CCampaign::GetAreaNumberByTag(const CExoString& sTag)
         }
     }
     return -1;
+}
+
+void CCampaign::SetAreaStateByNumber(int nArea, unsigned short nState)
+{
+    if (nArea > 0 && nArea < m_aAreaCache.num)
+    {
+        m_aAreaCache[nArea].m_nState = nState;
+    }
 }
 
 CExoString CCampaign::GetAreaTagByNumber(int nArea)
@@ -2699,38 +2615,6 @@ void CCampaign::SetAreaStateByTag(const CExoString& sTag, unsigned short nState)
     }
 }
 
-void CCampaign::SetAreaStateByNumber(int nArea, unsigned short nState)
-{
-    if (nArea > 0 && nArea < m_aAreaCache.num)
-    {
-        m_aAreaCache[nArea].m_nState = nState;
-    }
-}
-
-CExoString CCampaign::GetAreaNameByTag(CExoString& sTag)
-{
-    CExoString sName;
-    for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
-    {
-        if (m_aAreaCache[nArea].m_sTag.CompareNoCase(sTag))
-        {
-            sName = m_aAreaCache[nArea].m_lsName.GetString(0);
-            break;
-        }
-    }
-    return sName;
-}
-
-CExoString CCampaign::GetAreaNameByNumber(int nArea)
-{
-    CExoString sName;
-    if (nArea >= 0 && nArea < m_aAreaCache.num)
-    {
-        sName = m_aAreaCache[nArea].m_lsName.GetString(0);
-    }
-    return sName;
-}
-
 void CCampaign::SetAreaNameByNumber(int nArea, CExoString& sName)
 {
     if (nArea >= 0 && nArea < m_aAreaCache.num)
@@ -2769,6 +2653,122 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -3833,6 +3833,20 @@ void CCampaign::ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1
     g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
 }
 
+CExoString CCampaign::GetAreaNameByTag(CExoString& sTag)
+{
+    CExoString sName;
+    for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+    {
+        if (m_aAreaCache[nArea].m_sTag.CompareNoCase(sTag))
+        {
+            sName = m_aAreaCache[nArea].m_lsName.GetString(0);
+            break;
+        }
+    }
+    return sName;
+}
+
 // PC 0x00429DE0
 void CCampaign::ActivateMiniGame(unsigned int nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bReserved, int nReserved, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3)
 {
@@ -3882,6 +3896,16 @@ void CCampaign::ActivateMiniGame(unsigned int nMissionGroup, CExoString& sAreaTa
     g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
 }
 
+CExoString CCampaign::GetAreaNameByNumber(int nArea)
+{
+    CExoString sName;
+    if (nArea >= 0 && nArea < m_aAreaCache.num)
+    {
+        sName = m_aAreaCache[nArea].m_lsName.GetString(0);
+    }
+    return sName;
+}
+
 // PC 0x0042D250
 void CCampaign::DeactivateMiniGame()
 {
@@ -3891,6 +3915,9 @@ void CCampaign::DeactivateMiniGame()
         DeleteMiniGame();
     }
 }
+
+// The loading thread: the pause between two frames and its stack
+#define LOAD_PROGRESS_SLEEP         30
 
 // PC 0x0042A150
 void CCampaign::DeleteMiniGame()
@@ -3908,9 +3935,6 @@ void CCampaign::DeleteMiniGame()
     delete g_pScene;
     g_pScene = NULL;
 }
-
-// The loading thread: the pause between two frames and its stack
-#define LOAD_PROGRESS_SLEEP         30
 
 // Draws the movie of the loading screen while the campaign loads
 DWORD WINAPI ProgressThreadProc(void* pParam)
@@ -3955,43 +3979,7 @@ DWORD WINAPI ProgressThreadProc(void* pParam)
     return 0;
 }
 
-CExoString CCampaign::GetLoadMovie()
-{
-    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
-    {
-        return ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->GetMovie(0).GetResRefStr();
-    }
-    return "";
-}
-
 #define LOAD_PROGRESS_STACK_SIZE    0x8000
-
-void CCampaign::BeginLoadProgress()
-{
-    m_hProgressEvent = CreateEventA(NULL, TRUE, FALSE, NULL);
-    m_hProgressThread = CreateThread(NULL, LOAD_PROGRESS_STACK_SIZE, ProgressThreadProc, this, CREATE_SUSPENDED, NULL);
-    SetThreadPriority(m_hProgressThread, THREAD_PRIORITY_NORMAL);
-    ResumeThread(m_hProgressThread);
-}
-
-void CCampaign::FinishedLoadProgress()
-{
-    if (m_hProgressEvent != INVALID_HANDLE_VALUE)
-    {
-        SetEvent(m_hProgressEvent);
-    }
-    if (m_hProgressThread != INVALID_HANDLE_VALUE)
-    {
-        WaitForSingleObject(m_hProgressThread, INFINITE);
-        CloseHandle(m_hProgressThread);
-        m_hProgressThread = INVALID_HANDLE_VALUE;
-    }
-    if (m_hProgressEvent != INVALID_HANDLE_VALUE)
-    {
-        CloseHandle(m_hProgressEvent);
-        m_hProgressEvent = INVALID_HANDLE_VALUE;
-    }
-}
 
 // PC 0x0042A1B0
 void CCampaign::AddObjectToTagLookup(const CExoString& sTag, unsigned long oidObject, unsigned long nGrowBy)
@@ -4042,6 +4030,12 @@ void CCampaign::AddObjectToTagLookup(const CExoString& sTag, unsigned long oidOb
     }
     m_pTagLookup[nIndex] = pEntry;
     m_nTagLookupSize++;
+}
+
+// PC 0x00424700
+CPlayerCreature* CCampaign::GetPlayerCreature()
+{
+    return (CPlayerCreature*)GetGameObject(0, OBJECT_TYPE_PLAYERCREATURE, 0, TRUE);
 }
 
 // PC 0x0042D270
@@ -4145,6 +4139,12 @@ unsigned long CCampaign::FindObjectInTagLookup(const CExoString& sTag, unsigned 
     return OBJECT_INVALID;
 }
 
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -5064,6 +5064,15 @@ void CCampaign::CutsceneCameraAnimation(CExoString& sModel, CExoString& sAnimati
     }
 }
 
+CExoString CCampaign::GetLoadMovie()
+{
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
+    {
+        return ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->GetMovie(0).GetResRefStr();
+    }
+    return "";
+}
+
 // PC 0x00424A40
 void CCampaign::CutsceneStuntModelAnimation(CObjectId& oidTarget, CExoString& sModel, CExoString& sAnimation, bool bLoopingAnimation, bool bMoveToOrigin, bool bPauseConversation, float fTargetScale)
 {
@@ -5189,15 +5198,6 @@ CGameEffect* CCampaign::Create2DAEffect(int n2DAEffect, int nRowIndex)
 return pEffect;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -5772,47 +5772,6 @@ void CCampaign::CutsceneCamExecuteScriptEvent(char* sEvent)
     EXOASSERTMSG(bResult, (CExoString("Bad script ") + sScript).CStr());
 }
 
-// PC 0x0042D2E0
-void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocString lsText, const CResRef& cSoundBank)
-{
-    if (lsText.m_dwStringRef == STRREF_INVALID && (lsText.m_sString.IsEmpty()))
-    {
-        return;
-    }
-    lsText.SetTlkFlags(0);
-    BOOL bFound = FALSE;
-    int nEntry = 0;
-    if (lsSpeaker.GetStringRef() == TUTORIAL_SPEAKER_STRREF)
-    {
-        bFound = FALSE;
-        while (nEntry < m_aConversationHistory.GetSize() && !bFound)
-        {
-            CConversationHistoryEntry* pHistory = m_aConversationHistory[nEntry];
-            bFound = pHistory->m_lsSpeaker.GetStringRef() == TUTORIAL_SPEAKER_STRREF && pHistory->m_lsText.m_dwStringRef == lsText.m_dwStringRef;
-            nEntry++;
-        }
-    }
-    if (bFound)
-    {
-        return;
-    }
-    if (m_aConversationHistory.GetSize() >= CAMPAIGN_MAX_CONVERSATION_HISTORY)
-    {
-        m_aConversationHistory[m_nConversationHistoryStart]->m_lsSpeaker = lsSpeaker;
-        m_aConversationHistory[m_nConversationHistoryStart]->m_lsText = lsText;
-        m_aConversationHistory[m_nConversationHistoryStart]->m_cSoundBank = cSoundBank;
-        m_nConversationHistoryStart = (m_nConversationHistoryStart + 1) % CAMPAIGN_MAX_CONVERSATION_HISTORY;
-    }
-    else
-    {
-        CConversationHistoryEntry* pEntry = new CConversationHistoryEntry;
-        pEntry->m_lsSpeaker = lsSpeaker;
-        pEntry->m_lsText = lsText;
-        pEntry->m_cSoundBank = cSoundBank;
-        m_aConversationHistory.Add(pEntry);
-    }
-}
-
 // PC 0x00425930
 void CCampaign::CutscenePropLoad(CResRef& cResRef, CExoString& sPropTag)
 {
@@ -5843,11 +5802,6 @@ void CCampaign::CutscenePropSetPosition(CExoString& sPropTag, Vector vPosition)
     m_pStuntModelManager->SetPropPosition(sPropTag, vPosition);
 }
 
-void CCampaign::CutscenePropSetOrientation(CExoString& sPropTag, Vector vOrientation)
-{
-    m_pStuntModelManager->SetPropOrientation(sPropTag, vOrientation);
-}
-
 // PC 0x004259A0
 void CCampaign::CutscenePropSetOrientation(CExoString& sPropTag, const Quaternion& qOrientation)
 {
@@ -5858,6 +5812,14 @@ void CCampaign::CutscenePropSetOrientation(CExoString& sPropTag, const Quaternio
 void CCampaign::CutscenePropPlayAnimation(CExoString& sPropTag, CExoString& sAnimation, BOOL bLooping)
 {
     m_pStuntModelManager->PlayPropAnimation(sPropTag, sAnimation, bLooping);
+}
+
+void CCampaign::BeginLoadProgress()
+{
+    m_hProgressEvent = CreateEventA(NULL, TRUE, FALSE, NULL);
+    m_hProgressThread = CreateThread(NULL, LOAD_PROGRESS_STACK_SIZE, ProgressThreadProc, this, CREATE_SUSPENDED, NULL);
+    SetThreadPriority(m_hProgressThread, THREAD_PRIORITY_NORMAL);
+    ResumeThread(m_hProgressThread);
 }
 
 // PC 0x0042B8F0
@@ -5900,6 +5862,47 @@ void CCampaign::CutsceneEnableAllTriggers(BOOL bEnable)
     }
 }
 
+// PC 0x0042D2E0
+void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocString lsText, const CResRef& cSoundBank)
+{
+    if (lsText.m_dwStringRef == STRREF_INVALID && (lsText.m_sString.IsEmpty()))
+    {
+        return;
+    }
+    lsText.SetTlkFlags(0);
+    BOOL bFound = FALSE;
+    int nEntry = 0;
+    if (lsSpeaker.GetStringRef() == TUTORIAL_SPEAKER_STRREF)
+    {
+        bFound = FALSE;
+        while (nEntry < m_aConversationHistory.GetSize() && !bFound)
+        {
+            CConversationHistoryEntry* pHistory = m_aConversationHistory[nEntry];
+            bFound = pHistory->m_lsSpeaker.GetStringRef() == TUTORIAL_SPEAKER_STRREF && pHistory->m_lsText.m_dwStringRef == lsText.m_dwStringRef;
+            nEntry++;
+        }
+    }
+    if (bFound)
+    {
+        return;
+    }
+    if (m_aConversationHistory.GetSize() >= CAMPAIGN_MAX_CONVERSATION_HISTORY)
+    {
+        m_aConversationHistory[m_nConversationHistoryStart]->m_lsSpeaker = lsSpeaker;
+        m_aConversationHistory[m_nConversationHistoryStart]->m_lsText = lsText;
+        m_aConversationHistory[m_nConversationHistoryStart]->m_cSoundBank = cSoundBank;
+        m_nConversationHistoryStart = (m_nConversationHistoryStart + 1) % CAMPAIGN_MAX_CONVERSATION_HISTORY;
+    }
+    else
+    {
+        CConversationHistoryEntry* pEntry = new CConversationHistoryEntry;
+        pEntry->m_lsSpeaker = lsSpeaker;
+        pEntry->m_lsText = lsText;
+        pEntry->m_cSoundBank = cSoundBank;
+        m_aConversationHistory.Add(pEntry);
+    }
+}
+
 // PC 0x00425A40
 void CCampaign::SetPendingNewArea(const CExoString& sAreaTag, const CExoString& sWayPoint)
 {
@@ -5912,9 +5915,6 @@ void CCampaign::SetPendingNewArea(const CExoString& sAreaTag, const CExoString& 
     }
 }
 
-//
-//
-//
 //
 //
 //

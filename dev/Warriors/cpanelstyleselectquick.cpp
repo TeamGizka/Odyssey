@@ -76,6 +76,17 @@ CPanelStyleSelectQuick2::~CPanelStyleSelectQuick2()
     }
 }
 
+// PC 0x00589F10
+void CPanelStyleSelectQuick2::PurgeDataList()
+{
+    int nNumData = m_lData.num;
+    for (int nData = 0; nData < nNumData; nData++)
+    {
+        delete m_lData[nData];
+    }
+    m_lData.num = 0;
+}
+
 // PC 0x00589CF0
 void CPanelStyleSelectQuick2::OnEnter(CGuiControl* pControl, long nParam)
 {
@@ -302,15 +313,4 @@ void CPanelStyleSelectQuick2::SetOriginExtent(CGuiExtent cExtent)
     cNewExtent.m_nLeft = cExtent.m_nLeft - 2;
     cNewExtent.m_nTop = cExtent.m_nHeight - cNewExtent.m_nHeight + cExtent.m_nTop + 2;
     SetExtent(cNewExtent);
-}
-
-// PC 0x00589F10
-void CPanelStyleSelectQuick2::PurgeDataList()
-{
-    int nNumData = m_lData.num;
-    for (int nData = 0; nData < nNumData; nData++)
-    {
-        delete m_lData[nData];
-    }
-    m_lData.num = 0;
 }

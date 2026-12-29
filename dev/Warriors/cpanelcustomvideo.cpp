@@ -820,443 +820,6 @@ static unsigned int g_acVideoOptions[NUM_CUSTOM_VIDEO_OPTIONS] =
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0054D2B0
 static void setFSAAValue(CGuiButton* pButton, unsigned int nType)
@@ -1555,39 +1118,6 @@ void CPanelCustomVideo::OnAccept(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x0054E710
-void CPanelCustomVideo::ConfirmCancelChanges()
-{
-    BOOL bChanged = FALSE;
-    if (RenderSystem::r_settings.m_nWidth != m_cSettings.m_nWidth ||
-        RenderSystem::r_settings.m_nHeight != m_cSettings.m_nHeight ||
-        RenderSystem::r_settings.m_nDisplayFormat != m_cSettings.m_nDisplayFormat ||
-        RenderSystem::r_settings.m_nRefreshRate != m_cSettings.m_nRefreshRate ||
-        RenderSystem::r_settings.m_bSoftShadows != m_cSettings.m_bSoftShadows ||
-        RenderSystem::r_settings.m_nAntiAliasing != m_cSettings.m_nAntiAliasing ||
-        RenderSystem::r_settings.m_bBloomLighting != m_cSettings.m_bBloomLighting ||
-        RenderSystem::r_settings.m_bFrameBufferEffects != m_cSettings.m_bFrameBufferEffects ||
-        RenderSystem::r_settings.m_bMotionTrails != m_cSettings.m_bMotionTrails)
-    {
-        bChanged = TRUE;
-    }
-    if (bChanged)
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
-        EXOASSERT(pConfirm);
-        pConfirm->SetTextLabel(STRREF_CONFIRM_CANCEL);
-        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(STRREF_YES);
-        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(STRREF_NO);
-        pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomVideo::OnExitNoSave);
-        pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnExitNoSave);
-    }
-    else
-    {
-        OnExitNoSave(NULL, 0);
-    }
-}
-
 // PC 0x0054D4D0
 void CPanelCustomVideo::OnBrightness(CGuiControl* pControl, long nParam)
 {
@@ -1595,57 +1125,6 @@ void CPanelCustomVideo::OnBrightness(CGuiControl* pControl, long nParam)
     {
         m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CUSTOM_VIDEO);
         m_pManager->AsWarriorsManager()->NewPanel(PANEL_OPTIONS_VIDEO, 0);
-    }
-}
-
-// PC 0x0054D510
-void CPanelCustomVideo::OnExitNoSave(CGuiControl* pControl, long nParam)
-{
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CUSTOM_VIDEO);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
-    }
-}
-
-// PC 0x0054D570
-void CPanelCustomVideo::OnSaveAndExit(CGuiControl* pControl, long nParam)
-{
-    if (RenderSystem::r_settings.m_nWidth != m_cSettings.m_nWidth ||
-        RenderSystem::r_settings.m_nHeight != m_cSettings.m_nHeight ||
-        RenderSystem::r_settings.m_nDisplayFormat != m_cSettings.m_nDisplayFormat ||
-        RenderSystem::r_settings.m_nRefreshRate != m_cSettings.m_nRefreshRate ||
-        RenderSystem::r_settings.m_bSoftShadows != m_cSettings.m_bSoftShadows ||
-        RenderSystem::r_settings.m_nAntiAliasing != m_cSettings.m_nAntiAliasing ||
-        RenderSystem::r_settings.m_bBloomLighting != m_cSettings.m_bBloomLighting ||
-        RenderSystem::r_settings.m_bFrameBufferEffects != m_cSettings.m_bFrameBufferEffects ||
-        RenderSystem::r_settings.m_bMotionTrails != m_cSettings.m_bMotionTrails)
-    {
-        D3DRender::EndScene(FALSE);
-        RenderSystem::ApplySettings(&m_cSettings);
-        m_cSettings.Save();
-    }
-    if (m_pManager->AsWarriorsManager()->GetPanel100() != NULL)
-    {
-        m_pManager->AsWarriorsManager()->GetPanel100()->ResChangeUpdate();
-    }
-    if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector() != NULL)
-    {
-        m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->ResChangeUpdate();
-    }
-    for (int nPanel = 0; nPanel < NUM_PANEL_TYPES; nPanel++)
-    {
-        if (m_pManager->AsWarriorsManager()->GetPanel((ePanelTypes)nPanel) != NULL)
-        {
-            m_pManager->AsWarriorsManager()->GetPanel((ePanelTypes)nPanel)->ResChangeUpdate();
-        }
-    }
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CUSTOM_VIDEO);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
     }
 }
 
@@ -2075,3 +1554,88 @@ void CPanelCustomVideo::OnCancel(CGuiControl* pControl, long nParam)
         ConfirmCancelChanges();
     }
 }
+
+// PC 0x0054E710
+void CPanelCustomVideo::ConfirmCancelChanges()
+{
+    BOOL bChanged = FALSE;
+    if (RenderSystem::r_settings.m_nWidth != m_cSettings.m_nWidth ||
+        RenderSystem::r_settings.m_nHeight != m_cSettings.m_nHeight ||
+        RenderSystem::r_settings.m_nDisplayFormat != m_cSettings.m_nDisplayFormat ||
+        RenderSystem::r_settings.m_nRefreshRate != m_cSettings.m_nRefreshRate ||
+        RenderSystem::r_settings.m_bSoftShadows != m_cSettings.m_bSoftShadows ||
+        RenderSystem::r_settings.m_nAntiAliasing != m_cSettings.m_nAntiAliasing ||
+        RenderSystem::r_settings.m_bBloomLighting != m_cSettings.m_bBloomLighting ||
+        RenderSystem::r_settings.m_bFrameBufferEffects != m_cSettings.m_bFrameBufferEffects ||
+        RenderSystem::r_settings.m_bMotionTrails != m_cSettings.m_bMotionTrails)
+    {
+        bChanged = TRUE;
+    }
+    if (bChanged)
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
+        EXOASSERT(pConfirm);
+        pConfirm->SetTextLabel(STRREF_CONFIRM_CANCEL);
+        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(STRREF_YES);
+        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(STRREF_NO);
+        pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomVideo::OnExitNoSave);
+        pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomVideo::OnExitNoSave);
+    }
+    else
+    {
+        OnExitNoSave(NULL, 0);
+    }
+}
+
+// PC 0x0054D510
+void CPanelCustomVideo::OnExitNoSave(CGuiControl* pControl, long nParam)
+{
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CUSTOM_VIDEO);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+    }
+}
+
+// PC 0x0054D570
+void CPanelCustomVideo::OnSaveAndExit(CGuiControl* pControl, long nParam)
+{
+    if (RenderSystem::r_settings.m_nWidth != m_cSettings.m_nWidth ||
+        RenderSystem::r_settings.m_nHeight != m_cSettings.m_nHeight ||
+        RenderSystem::r_settings.m_nDisplayFormat != m_cSettings.m_nDisplayFormat ||
+        RenderSystem::r_settings.m_nRefreshRate != m_cSettings.m_nRefreshRate ||
+        RenderSystem::r_settings.m_bSoftShadows != m_cSettings.m_bSoftShadows ||
+        RenderSystem::r_settings.m_nAntiAliasing != m_cSettings.m_nAntiAliasing ||
+        RenderSystem::r_settings.m_bBloomLighting != m_cSettings.m_bBloomLighting ||
+        RenderSystem::r_settings.m_bFrameBufferEffects != m_cSettings.m_bFrameBufferEffects ||
+        RenderSystem::r_settings.m_bMotionTrails != m_cSettings.m_bMotionTrails)
+    {
+        D3DRender::EndScene(FALSE);
+        RenderSystem::ApplySettings(&m_cSettings);
+        m_cSettings.Save();
+    }
+    if (m_pManager->AsWarriorsManager()->GetPanel100() != NULL)
+    {
+        m_pManager->AsWarriorsManager()->GetPanel100()->ResChangeUpdate();
+    }
+    if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector() != NULL)
+    {
+        m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->ResChangeUpdate();
+    }
+    for (int nPanel = 0; nPanel < NUM_PANEL_TYPES; nPanel++)
+    {
+        if (m_pManager->AsWarriorsManager()->GetPanel((ePanelTypes)nPanel) != NULL)
+        {
+            m_pManager->AsWarriorsManager()->GetPanel((ePanelTypes)nPanel)->ResChangeUpdate();
+        }
+    }
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CUSTOM_VIDEO);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+    }
+}
+

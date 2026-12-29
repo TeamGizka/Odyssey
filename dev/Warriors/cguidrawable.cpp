@@ -178,19 +178,6 @@ BOOL CGuiDrawable::m_bAlphaPulsingUp;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x005268D0
 void CGuiDrawable::UpdatePulsing(float fElapsed)
@@ -354,6 +341,19 @@ void CGuiBorderParams::SetFillImage(const CResRef& cImage, BOOL bForceReload)
                 m_pBorder->m_pFillImage = NewCAurGUIImage(szImage);
             }
         }
+    }
+}
+
+void CGuiTextParams::SetLocString(CExoLocString& lsText, int nStrRef)
+{
+    CExoString sText;
+    sText = lsText.GetString(0);
+    m_sText = sText;
+    m_nStrRef = STRREF_INVALID;
+    if (m_pText != NULL && m_pText->m_pString != NULL)
+    {
+        m_pText->m_pString->SetString(m_sText.CStr());
+        m_pText->WrapString();
     }
 }
 
@@ -1058,6 +1058,19 @@ CGuiTextParams::CGuiTextParams()
     m_fAlpha = 1.0f;
 }
 
+// PC 0x00529A20
+CGuiTextParams::CGuiTextParams(const CGuiTextParams& cParams)
+{
+    m_pText = NULL;
+    m_sText = cParams.m_sText;
+    m_nStrRef = cParams.m_nStrRef;
+    SetFont(cParams.m_cFont);
+    m_vColor = cParams.m_vColor;
+    m_nAlignment = cParams.m_nAlignment;
+    m_fAlpha = cParams.m_fAlpha;
+    m_bHilightText = cParams.m_bHilightText;
+}
+
 CGuiTextParams::CGuiTextParams(const CExoString& sText, const CResRef& cFont, const Vector& vColor, int nAlignment, float fAlpha)
 {
     m_pText = NULL;
@@ -1128,19 +1141,6 @@ void CGuiTextParams::SetText(const CExoString& sText)
     }
 }
 
-void CGuiTextParams::SetLocString(CExoLocString& lsText, int nStrRef)
-{
-    CExoString sText;
-    sText = lsText.GetString(0);
-    m_sText = sText;
-    m_nStrRef = STRREF_INVALID;
-    if (m_pText != NULL && m_pText->m_pString != NULL)
-    {
-        m_pText->m_pString->SetString(m_sText.CStr());
-        m_pText->WrapString();
-    }
-}
-
 // PC 0x005292F0
 void CGuiTextParams::SetStrRef(unsigned int nStrRef)
 {
@@ -1158,18 +1158,6 @@ void CGuiTextParams::SetStrRef(unsigned int nStrRef)
             m_pText->WrapString();
         }
     }
-}
-// PC 0x00529A20
-CGuiTextParams::CGuiTextParams(const CGuiTextParams& cParams)
-{
-    m_pText = NULL;
-    m_sText = cParams.m_sText;
-    m_nStrRef = cParams.m_nStrRef;
-    SetFont(cParams.m_cFont);
-    m_vColor = cParams.m_vColor;
-    m_nAlignment = cParams.m_nAlignment;
-    m_fAlpha = cParams.m_fAlpha;
-    m_bHilightText = cParams.m_bHilightText;
 }
 
 // PC 0x005293C0
@@ -1358,6 +1346,18 @@ int CGuiText::GetFontHeight()
 
 int CGuiScene::m_nActiveLayoutRefCount[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

@@ -489,6 +489,30 @@ CObjectStorageLists::CObjectStorageLists(unsigned int nArea, unsigned int nObjec
     Init(nArea, nObjectType, nStaticListSize, nDynamicListSize);
 }
 
+// PC 0x0045EBD0
+CObjectStorageLists::~CObjectStorageLists()
+{
+    if (m_pObjects)
+    {
+        for (unsigned int nObject = 0; nObject < m_nStaticList + m_nDynamicList; nObject++)
+        {
+            if (m_pObjects[nObject])
+            {
+                delete m_pObjects[nObject];
+            }
+        }
+        delete[] m_pObjects;
+    }
+
+    delete[] m_pnUseStamp;
+
+    if (m_pObjectIdList)
+    {
+        delete[] m_pObjectIdList;
+        m_pObjectIdList = NULL;
+    }
+}
+
 // PC 0x0045EC30
 void CObjectStorageLists::Init(unsigned int nArea, unsigned int nObjectType, unsigned int nStaticListSize, unsigned int nDynamicListSize)
 {
@@ -612,30 +636,6 @@ void CObjectStorageLists::Init(unsigned int nArea, unsigned int nObjectType, uns
         oid.SetWrap(1);
         oid.SetIndex(nObject - m_nStaticList);
         m_pObjects[nObject]->SetId(oid);
-    }
-}
-
-// PC 0x0045EBD0
-CObjectStorageLists::~CObjectStorageLists()
-{
-    if (m_pObjects)
-    {
-        for (unsigned int nObject = 0; nObject < m_nStaticList + m_nDynamicList; nObject++)
-        {
-            if (m_pObjects[nObject])
-            {
-                delete m_pObjects[nObject];
-            }
-        }
-        delete[] m_pObjects;
-    }
-
-    delete[] m_pnUseStamp;
-
-    if (m_pObjectIdList)
-    {
-        delete[] m_pObjectIdList;
-        m_pObjectIdList = NULL;
     }
 }
 

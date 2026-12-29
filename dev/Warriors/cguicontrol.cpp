@@ -312,91 +312,6 @@ bool CGuiListBox::m_bArrowAlphaPulseUp;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00522D00
 CGuiNavigable::CGuiNavigable()
@@ -423,6 +338,10 @@ int CGuiNavigable::GetMoveToControl(int nDirection)
         return (int)m_apMoveToControl[nDirection];
     }
     return 0;
+}
+
+void CGuiTreeView::Load(CResGFF* pGFF, CResStruct& cStruct)
+{
 }
 
 // PC 0x00524120
@@ -491,6 +410,17 @@ void CGuiNavigable::Load(CResGFF* pGFF, CResStruct& cStruct)
             (CGuiControl*)pGFF->ReadFieldINT(&cMoveTo, "DOWN", bSuccess, 0);
     }
     CGuiControl::Load(pGFF, cStruct);
+}
+
+CGuiTreeView::~CGuiTreeView()
+{
+    for (int i = 0; i < m_nNumBranches; i++)
+    {
+        if (m_pBranches[i])
+        {
+            delete m_pBranches[i];
+        }
+    }
 }
 
 // PC 0x00520810
@@ -739,6 +669,46 @@ void CGuiControl::Update(float fElapsed)
     m_cEventScheduler.Update(this, fElapsed);
 }
 
+void CGuiTreeView::InitializeRoot(CGuiLabelHilight* pProto)
+{
+    if (m_pParentBranch == NULL)
+    {
+        m_pProto = pProto;
+        m_cViewPort = pProto->m_cExtent;
+        m_cExtent = pProto->m_cExtent;
+        GetLabel()->Initialize(CGuiExtent(0, 0, m_cExtent.m_nWidth, GUI_TREEVIEW_BRANCH_HEIGHT),
+                               pProto->m_cText.m_cParams, pProto->m_cBorder.m_cParams,
+                               pProto->m_cHilite.m_cParams);
+        CGuiExtent cImage(0, 0, GUI_TREEVIEW_IMAGE_SIZE, GUI_TREEVIEW_IMAGE_SIZE);
+        CGuiImageParams cCollapsed(m_cCollapsedImage);
+        CGuiImageParams cExpanded(m_cExpandedImage);
+        m_cExpanded.Initialize(cImage, cExpanded);
+        m_cCollapsed.Initialize(cImage, cCollapsed);
+    }
+}
+
+BOOL CGuiTreeView::AddBranch(CGuiTreeView* pBranch, CExoLocString& lsText)
+{
+    if (pBranch == NULL || m_nNumBranches >= GUI_TREEVIEW_MAX_BRANCHES)
+    {
+        return FALSE;
+    }
+    pBranch->m_pParentBranch = this;
+    CGuiExtent cExtent = m_cLabel.m_cExtent;
+    cExtent.m_nLeft += GUI_TREEVIEW_IMAGE_SIZE;
+    cExtent.m_nTop += GUI_TREEVIEW_BRANCH_HEIGHT;
+    cExtent.m_nWidth = m_cViewPort.m_nWidth - cExtent.m_nLeft;
+    cExtent.m_nHeight = GUI_TREEVIEW_BRANCH_HEIGHT;
+    pBranch->Initialize(cExtent, m_pProto);
+    pBranch->m_nBranchIndex = m_nNumBranches;
+    pBranch->m_bHideRoot = m_bHideRoot;
+    pBranch->SetActive(FALSE);
+    pBranch->m_nSeparatorStrRef = m_nSeparatorStrRef;
+    m_pBranches[m_nNumBranches++] = pBranch;
+    pBranch->m_cLabel.m_cText.m_cParams.SetText(lsText.GetString(0));
+    return TRUE;
+}
+
 // PC 0x0051E8E0
 CGuiObject* CGuiControl::HitCheckMouse(int nX, int nY)
 {
@@ -862,6 +832,30 @@ void CGuiLabelHilight::Initialize(const CGuiExtent& cExtent,
     Initialize(cExtent, pProto->m_cText.m_cParams,
                pProto->m_cBorder.m_cParams, pProto->m_cHilite.m_cParams);
 }
+
+void CGuiTreeView::SetCollapsed(BOOL bCollapsed)
+{
+    CGuiTreeView* pRoot = GetTreeRoot();
+    if (m_bCanCollapse && m_nNumBranches > 0)
+    {
+        int nEventCount = pRoot->m_lEvents.GetSize();
+        m_bCollapsed = bCollapsed;
+        OrganizeTree();
+        int nEvent = bCollapsed ? GUIEVENT_TREE_COLLAPSE : GUIEVENT_TREE_EXPAND;
+        for (int i = 0; i < nEventCount; i++)
+        {
+            CGuiControlEvent* pEvent = &pRoot->m_lEvents[i];
+            if (pEvent->m_nEvent == nEvent)
+            {
+                m_nEvent = nEvent;
+                m_nEventParam = TRUE;
+                (pEvent->m_pObject->*pEvent->m_pHandler)(this, TRUE);
+                return;
+            }
+        }
+    }
+}
+
 // PC 0x0051ECF0
 void CGuiLabelHilight::Draw(float fElapsed)
 {
@@ -913,6 +907,12 @@ void CGuiButton::Initialize(const CGuiExtent& cExtent, CGuiButton* pProto)
     Initialize(cExtent, pProto->m_cText.m_cParams,
                pProto->m_cBorder.m_cParams, pProto->m_cHilite.m_cParams);
 }
+
+void CGuiTreeView::OrganizeTree()
+{
+    GetTreeRoot()->OrganizeTree(m_bHideRoot ? -GUI_TREEVIEW_BRANCH_HEIGHT : 0, 0);
+}
+
 // PC 0x0051EF50
 void CGuiButton::SetExtent(const CGuiExtent& cExtent)
 {
@@ -1030,6 +1030,27 @@ void CGuiButtonToggle::Draw(float fElapsed)
     }
     m_cText.Draw(fElapsed);
 }
+
+void CGuiTreeView::SetActive(BOOL bActive)
+{
+    CGuiTreeView* pRoot = GetTreeRoot();
+    int nEventCount = pRoot->m_lEvents.GetSize();
+    m_bActive = bActive;
+    GetLabel()->SetActive(bActive);
+    int nEvent = bActive ? GUIEVENT_ACTIVE_ON : GUIEVENT_ACTIVE_OFF;
+    for (int i = 0; i < nEventCount; i++)
+    {
+        CGuiControlEvent* pEvent = &pRoot->m_lEvents[i];
+        if (pEvent->m_nEvent == nEvent)
+        {
+            m_nEvent = nEvent;
+            m_nEventParam = TRUE;
+            (pEvent->m_pObject->*pEvent->m_pHandler)(this, TRUE);
+            return;
+        }
+    }
+}
+
 // PC 0x0051F0E0
 void CGuiButtonToggle::SetExtent(const CGuiExtent& cExtent)
 {
@@ -1086,6 +1107,22 @@ void CGuiButtonToggle::Initialize(const CGuiExtent& cExtent,
                pProto->m_cToggleBorder.m_cParams,
                pProto->m_cToggleHilite.m_cParams);
 }
+
+void CGuiTreeView::FinalizeTree()
+{
+    if (m_pParentBranch == NULL)
+    {
+        SetActive(TRUE);
+        if (m_bHideRoot && m_nNumBranches > 0)
+        {
+            m_pBranches[0]->SetActive(TRUE);
+        }
+        m_bCollapsed = FALSE;
+        m_bCanCollapse = !m_bHideRoot;
+        OrganizeTree();
+    }
+}
+
 // PC 0x005243D0
 void CGuiButtonToggle::HandleInputEvent(int nEvent, long nParam)
 {
@@ -1261,6 +1298,16 @@ int CGuiSlider::GetValueFromPosition(int nPosition)
     }
     return 0;
 }
+
+CGuiTreeView* CGuiTreeView::GetBranch(int nBranch)
+{
+    if (nBranch >= 0 && nBranch < GUI_TREEVIEW_MAX_BRANCHES)
+    {
+        return m_pBranches[nBranch];
+    }
+    return NULL;
+}
+
 // PC 0x00524410
 void CGuiSlider::HandleInputEvent(int nEvent, long nParam)
 {
@@ -2073,6 +2120,21 @@ CGuiListBox::~CGuiListBox()
     }
     ClearItems();
 }
+
+void CGuiTreeView::Initialize(const CGuiExtent& cExtent,
+                              const CGuiTextParams& cText,
+                              const CGuiBorderParams& cBorder)
+{
+    m_cExpandedImage = m_pParentBranch->m_cExpandedImage;
+    m_cCollapsedImage = m_pParentBranch->m_cCollapsedImage;
+    m_cExpanded = m_pParentBranch->m_cExpanded;
+    m_cCollapsed = m_pParentBranch->m_cCollapsed;
+    m_cViewPort = m_pParentBranch->m_cViewPort;
+    m_cExtent = cExtent;
+    GetLabel()->Initialize(cExtent, m_pProto->m_cText.m_cParams,
+                           m_pProto->m_cBorder.m_cParams, m_pProto->m_cHilite.m_cParams);
+}
+
 // PC 0x00522230
 void CGuiListBox::ClearItems()
 {
@@ -2774,68 +2836,6 @@ void CGuiListBox::Initialize(const CGuiExtent& cExtent, CGuiListBox* pProto)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00520FB0
 void CGuiListBox::InitializeScrollBar(CGuiExtent& cExtent,
@@ -2885,21 +2885,21 @@ void CGuiListBox::SetExtent(const CGuiExtent& cExtent)
     m_cHilite.SetExtent(cHiliteExtent);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+void CGuiListBox::SetupAddedControl(CGuiControl* pControl, int nID)
+{
+    pControl->m_pParent = this;
+    pControl->m_nID = nID;
+    if (m_bClickSelectItems)
+    {
+        pControl->SetMouseClicks(TRUE);
+        pControl->SetSelectable(TRUE);
+    }
+    else
+    {
+        pControl->SetHilightOnOver(TRUE);
+    }
+}
+
 //
 //
 //
@@ -3318,6 +3318,231 @@ void CGuiListBox::SetClickSelectItems(int bClickSelect)
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00523BD0
+void CGuiListBox::SetPadding(int nPadding)
+{
+    if (m_nPadding > m_cItemExtent.m_nWidth / 2 ||
+        m_nPadding > m_cItemExtent.m_nHeight / 2)
+    {
+        EXOWARNING(FALSE, "CGuiListBox::SetPadding - uh, where is the control going to go exactly?");
+        return;
+    }
+    m_bOrganizePending = TRUE;
+    m_nPadding = nPadding;
+    OrganizeControls();
+}
+
 // PC 0x00522580
 int CGuiListBox::IsControlFullyInView(CGuiControl* pControl)
 {
@@ -3514,33 +3739,6 @@ void CGuiListBox::OrganizeUnequal()
         m_bShowScrollBar = TRUE;
         m_cScrollBar.SetEnabledFlag(TRUE);
     }
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
-// PC 0x00523BD0
-void CGuiListBox::SetPadding(int nPadding)
-{
-    if (m_nPadding > m_cItemExtent.m_nWidth / 2 ||
-        m_nPadding > m_cItemExtent.m_nHeight / 2)
-    {
-        EXOWARNING(FALSE, "CGuiListBox::SetPadding - uh, where is the control going to go exactly?");
-        return;
-    }
-    m_bOrganizePending = TRUE;
-    m_nPadding = nPadding;
-    OrganizeControls();
 }
 
 // PC 0x00522610
@@ -3937,204 +4135,6 @@ void CGuiListBox::OrganizeControls()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x005217E0
 void CGuiListBox::OrganizeOversized()
@@ -4181,16 +4181,6 @@ void CGuiListBox::OrganizeOversized()
         }
     }
     m_lItems[0]->SetExtent(cItem);
-}
-
-// PC 0x00521BD0
-CGuiControl* CGuiListBox::GetControl(int nIndex)
-{
-    if (nIndex < 0 || nIndex >= m_lItems.num)
-    {
-        return NULL;
-    }
-    return m_lItems[nIndex];
 }
 
 // PC 0x00520380
@@ -4255,6 +4245,16 @@ void CGuiListBox::Draw(float fElapsed)
         }
         AurGUICloseViewport();
     }
+}
+
+// PC 0x00521BD0
+CGuiControl* CGuiListBox::GetControl(int nIndex)
+{
+    if (nIndex < 0 || nIndex >= m_lItems.num)
+    {
+        return NULL;
+    }
+    return m_lItems[nIndex];
 }
 
 //
@@ -4350,20 +4350,20 @@ void CGuiListBox::AddControls(CExoArrayList<CGuiControl*>& lControls,
     OrganizeControls();
 }
 
-void CGuiListBox::SetupAddedControl(CGuiControl* pControl, int nID)
-{
-    pControl->m_pParent = this;
-    pControl->m_nID = nID;
-    if (m_bClickSelectItems)
-    {
-        pControl->SetMouseClicks(TRUE);
-        pControl->SetSelectable(TRUE);
-    }
-    else
-    {
-        pControl->SetHilightOnOver(TRUE);
-    }
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x00523DD0
 void CGuiListBox::AddControls(CGuiControl** pControls, int nCount,
@@ -4467,12 +4467,6 @@ void CGuiListBox::UpdateArrowPulsing(float fElapsed)
     m_fArrowAlpha = (fTo - fFrom) * fProgress + fFrom;
 }
 
-// PC 0x00521C00
-CGuiControl* CGuiListBox::GetSelectedControl()
-{
-    return GetControl(m_nSelectedItem);
-}
-
 // PC 0x00520430
 CGuiListBox::COrganizationInfo CGuiListBox::GetOrganizationInfo()
 {
@@ -4482,6 +4476,12 @@ CGuiListBox::COrganizationInfo CGuiListBox::GetOrganizationInfo()
     cInfo.m_nBottomVisibleItem = m_nBottomVisibleItem;
     cInfo.m_bTopAnchored = m_bTopAnchored;
     return cInfo;
+}
+
+// PC 0x00521C00
+CGuiControl* CGuiListBox::GetSelectedControl()
+{
+    return GetControl(m_nSelectedItem);
 }
 
 //
@@ -4603,6 +4603,12 @@ void CGuiListBox::SetOrganizationInfo(COrganizationInfo cInfo)
     OrganizeControls();
 }
 
+void CGuiTreeView::Initialize(const CGuiExtent& cExtent, CGuiLabelHilight* pProto)
+{
+    m_pProto = pProto;
+    Initialize(cExtent, pProto->m_cText.m_cParams, pProto->m_cBorder.m_cParams);
+}
+
 // PC 0x00524020
 CGuiLabelScrolling::CGuiLabelScrolling()
 {
@@ -4698,108 +4704,6 @@ void CGuiLabelScrolling::SetString(const CExoString& sString)
     m_nLines = m_cExtent.m_nHeight / m_nLineHeight;
 }
 
-// no PC address: expanded in its callers (Mac 0x10048001E)
-void CGuiLabelScrolling::OnDoneScroll()
-{
-    m_nScrollDirection = 0;
-    if (m_pDoneObject && m_pDoneHandler)
-    {
-        (m_pDoneObject->*m_pDoneHandler)(this, TRUE);
-    }
-}
-
-// PC 0x00520540
-void CGuiLabelScrolling::AddEventDONESCROLL(CGuiObject* pObject, PFNGUIEVENT pHandler)
-{
-    m_pDoneHandler = pHandler;
-    m_pDoneObject = pObject;
-}
-
-CGuiTreeView::CGuiTreeView()
-{
-    m_nNumBranches = 0;
-    m_nBranchIndex = 0;
-    m_nSeparatorStrRef = 0;
-    m_bCollapsed = TRUE;
-    m_bCanCollapse = TRUE;
-    m_bHideRoot = TRUE;
-    m_bActive = FALSE;
-    for (int i = 0; i < GUI_TREEVIEW_MAX_BRANCHES; i++)
-    {
-        m_pBranches[i] = NULL;
-    }
-    m_pParentBranch = NULL;
-}
-
-CGuiTreeView::~CGuiTreeView()
-{
-    for (int i = 0; i < m_nNumBranches; i++)
-    {
-        if (m_pBranches[i])
-        {
-            delete m_pBranches[i];
-        }
-    }
-}
-
-void CGuiTreeView::InitializeRoot(CGuiLabelHilight* pProto)
-{
-    if (m_pParentBranch == NULL)
-    {
-        m_pProto = pProto;
-        m_cViewPort = pProto->m_cExtent;
-        m_cExtent = pProto->m_cExtent;
-        GetLabel()->Initialize(CGuiExtent(0, 0, m_cExtent.m_nWidth, GUI_TREEVIEW_BRANCH_HEIGHT),
-                               pProto->m_cText.m_cParams, pProto->m_cBorder.m_cParams,
-                               pProto->m_cHilite.m_cParams);
-        CGuiExtent cImage(0, 0, GUI_TREEVIEW_IMAGE_SIZE, GUI_TREEVIEW_IMAGE_SIZE);
-        CGuiImageParams cCollapsed(m_cCollapsedImage);
-        CGuiImageParams cExpanded(m_cExpandedImage);
-        m_cExpanded.Initialize(cImage, cExpanded);
-        m_cCollapsed.Initialize(cImage, cCollapsed);
-    }
-}
-
-void CGuiTreeView::Initialize(const CGuiExtent& cExtent,
-                              const CGuiTextParams& cText,
-                              const CGuiBorderParams& cBorder)
-{
-    m_cExpandedImage = m_pParentBranch->m_cExpandedImage;
-    m_cCollapsedImage = m_pParentBranch->m_cCollapsedImage;
-    m_cExpanded = m_pParentBranch->m_cExpanded;
-    m_cCollapsed = m_pParentBranch->m_cCollapsed;
-    m_cViewPort = m_pParentBranch->m_cViewPort;
-    m_cExtent = cExtent;
-    GetLabel()->Initialize(cExtent, m_pProto->m_cText.m_cParams,
-                           m_pProto->m_cBorder.m_cParams, m_pProto->m_cHilite.m_cParams);
-}
-
-void CGuiTreeView::Initialize(const CGuiExtent& cExtent, CGuiLabelHilight* pProto)
-{
-    m_pProto = pProto;
-    Initialize(cExtent, pProto->m_cText.m_cParams, pProto->m_cBorder.m_cParams);
-}
-
-void CGuiTreeView::SetActive(BOOL bActive)
-{
-    CGuiTreeView* pRoot = GetTreeRoot();
-    int nEventCount = pRoot->m_lEvents.GetSize();
-    m_bActive = bActive;
-    GetLabel()->SetActive(bActive);
-    int nEvent = bActive ? GUIEVENT_ACTIVE_ON : GUIEVENT_ACTIVE_OFF;
-    for (int i = 0; i < nEventCount; i++)
-    {
-        CGuiControlEvent* pEvent = &pRoot->m_lEvents[i];
-        if (pEvent->m_nEvent == nEvent)
-        {
-            m_nEvent = nEvent;
-            m_nEventParam = TRUE;
-            (pEvent->m_pObject->*pEvent->m_pHandler)(this, TRUE);
-            return;
-        }
-    }
-}
-
 CGuiTreeView* CGuiTreeView::GetTreeRoot()
 {
     CGuiTreeView* pRoot = this;
@@ -4810,24 +4714,11 @@ CGuiTreeView* CGuiTreeView::GetTreeRoot()
     return pRoot;
 }
 
-void CGuiTreeView::FinalizeTree()
+// PC 0x00520540
+void CGuiLabelScrolling::AddEventDONESCROLL(CGuiObject* pObject, PFNGUIEVENT pHandler)
 {
-    if (m_pParentBranch == NULL)
-    {
-        SetActive(TRUE);
-        if (m_bHideRoot && m_nNumBranches > 0)
-        {
-            m_pBranches[0]->SetActive(TRUE);
-        }
-        m_bCollapsed = FALSE;
-        m_bCanCollapse = !m_bHideRoot;
-        OrganizeTree();
-    }
-}
-
-void CGuiTreeView::OrganizeTree()
-{
-    GetTreeRoot()->OrganizeTree(m_bHideRoot ? -GUI_TREEVIEW_BRANCH_HEIGHT : 0, 0);
+    m_pDoneHandler = pHandler;
+    m_pDoneObject = pObject;
 }
 
 BOOL CGuiTreeView::AddBranch(CGuiTreeView* pBranch, unsigned long nStrRef)
@@ -4853,51 +4744,6 @@ BOOL CGuiTreeView::AddBranch(CGuiTreeView* pBranch, unsigned long nStrRef)
     }
     m_pBranches[m_nNumBranches++] = pBranch;
     return TRUE;
-}
-
-BOOL CGuiTreeView::AddBranch(CGuiTreeView* pBranch, CExoLocString& lsText)
-{
-    if (pBranch == NULL || m_nNumBranches >= GUI_TREEVIEW_MAX_BRANCHES)
-    {
-        return FALSE;
-    }
-    pBranch->m_pParentBranch = this;
-    CGuiExtent cExtent = m_cLabel.m_cExtent;
-    cExtent.m_nLeft += GUI_TREEVIEW_IMAGE_SIZE;
-    cExtent.m_nTop += GUI_TREEVIEW_BRANCH_HEIGHT;
-    cExtent.m_nWidth = m_cViewPort.m_nWidth - cExtent.m_nLeft;
-    cExtent.m_nHeight = GUI_TREEVIEW_BRANCH_HEIGHT;
-    pBranch->Initialize(cExtent, m_pProto);
-    pBranch->m_nBranchIndex = m_nNumBranches;
-    pBranch->m_bHideRoot = m_bHideRoot;
-    pBranch->SetActive(FALSE);
-    pBranch->m_nSeparatorStrRef = m_nSeparatorStrRef;
-    m_pBranches[m_nNumBranches++] = pBranch;
-    pBranch->m_cLabel.m_cText.m_cParams.SetText(lsText.GetString(0));
-    return TRUE;
-}
-
-void CGuiTreeView::SetCollapsed(BOOL bCollapsed)
-{
-    CGuiTreeView* pRoot = GetTreeRoot();
-    if (m_bCanCollapse && m_nNumBranches > 0)
-    {
-        int nEventCount = pRoot->m_lEvents.GetSize();
-        m_bCollapsed = bCollapsed;
-        OrganizeTree();
-        int nEvent = bCollapsed ? GUIEVENT_TREE_COLLAPSE : GUIEVENT_TREE_EXPAND;
-        for (int i = 0; i < nEventCount; i++)
-        {
-            CGuiControlEvent* pEvent = &pRoot->m_lEvents[i];
-            if (pEvent->m_nEvent == nEvent)
-            {
-                m_nEvent = nEvent;
-                m_nEventParam = TRUE;
-                (pEvent->m_pObject->*pEvent->m_pHandler)(this, TRUE);
-                return;
-            }
-        }
-    }
 }
 
 int CGuiTreeView::OrganizeTree(int nTop, int nDepth)
@@ -4932,13 +4778,20 @@ int CGuiTreeView::OrganizeTree(int nTop, int nDepth)
     return nTop;
 }
 
-CGuiTreeView* CGuiTreeView::GetBranch(int nBranch)
+CGuiTreeView::CGuiTreeView()
 {
-    if (nBranch >= 0 && nBranch < GUI_TREEVIEW_MAX_BRANCHES)
+    m_nNumBranches = 0;
+    m_nBranchIndex = 0;
+    m_nSeparatorStrRef = 0;
+    m_bCollapsed = TRUE;
+    m_bCanCollapse = TRUE;
+    m_bHideRoot = TRUE;
+    m_bActive = FALSE;
+    for (int i = 0; i < GUI_TREEVIEW_MAX_BRANCHES; i++)
     {
-        return m_pBranches[nBranch];
+        m_pBranches[i] = NULL;
     }
-    return NULL;
+    m_pParentBranch = NULL;
 }
 
 int CGuiTreeView::GetDepth()
@@ -4951,6 +4804,16 @@ int CGuiTreeView::GetDepth()
         nDepth++;
     }
     return nDepth;
+}
+
+// no PC address: expanded in its callers (Mac 0x10048001E)
+void CGuiLabelScrolling::OnDoneScroll()
+{
+    m_nScrollDirection = 0;
+    if (m_pDoneObject && m_pDoneHandler)
+    {
+        (m_pDoneObject->*m_pDoneHandler)(this, TRUE);
+    }
 }
 
 void CGuiTreeView::Draw(float fElapsed)
@@ -5104,9 +4967,6 @@ void CGuiTreeView::HandleInputEvent(int nEvent, long nParam)
     }
 }
 
-void CGuiTreeView::Load(CResGFF* pGFF, CResStruct& cStruct)
-{
-}
 // PC 0x00520560
 void CGui3DSceneView::SetExtent(const CGuiExtent& cExtent)
 {

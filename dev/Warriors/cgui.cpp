@@ -281,6 +281,16 @@ extern int g_ltiShowHud;
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 static void ReinitializeButton(CGuiControl* pControl, CGuiControl* pOld, CGuiControl* pProto)
 {
@@ -455,16 +465,6 @@ CGuiPanel::~CGuiPanel()
     }
     StartGameDrawing();
     ReleaseInput();
-}
-
-// PC 0x0051BCD0
-void CGuiPanel::StartGameDrawing()
-{
-    if (m_pGameDrawBlock != NULL)
-    {
-        delete m_pGameDrawBlock;
-        m_pGameDrawBlock = NULL;
-    }
 }
 
 // PC 0x0051C390
@@ -794,6 +794,16 @@ void CGuiPanel::ReleaseInput()
     }
 }
 
+// PC 0x0051BCD0
+void CGuiPanel::StartGameDrawing()
+{
+    if (m_pGameDrawBlock != NULL)
+    {
+        delete m_pGameDrawBlock;
+        m_pGameDrawBlock = NULL;
+    }
+}
+
 // PC 0x0051CAD0
 void CGuiPanel::ConnectControlMoves()
 {
@@ -863,6 +873,15 @@ void CGuiPanel::AddControl(CGuiControl* pControl)
         m_lControls.Add(pControl);
     }
 }
+
+void CGuiMouseInfo::DrawCursor(float fElapsed)
+{
+    if (m_pCursor != NULL && m_nCursor)
+    {
+        m_pCursor->Draw(fElapsed);
+    }
+}
+
 // PC 0x0051CBD0
 void CGuiPanel::RemoveControl(CGuiControl* pControl)
 {
@@ -880,25 +899,6 @@ void CGuiPanel::ClearControls()
     m_lControls.num = 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1230,86 +1230,86 @@ int CGuiManager::LoadGuiSounds()
     return 1;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
 void CGuiManager::ClearPanels()
 {
     m_lModalStack.SetSize(0);
     m_lPanels.SetSize(0);
 }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0051D7A0
 void CGuiManager::BringPanelToFront(CGuiPanel* pPanel)
@@ -2322,13 +2322,13 @@ void CGuiManager::DrawPCBG(float fElapsed)
     AurGUIStopLayer();
 }
 
-void CGuiMouseInfo::DrawCursor(float fElapsed)
-{
-    if (m_pCursor != NULL && m_nCursor)
-    {
-        m_pCursor->Draw(fElapsed);
-    }
-}
+//
+//
+//
+//
+//
+//
+//
 
 void CGuiManager::Update(float fElapsed)
 {
