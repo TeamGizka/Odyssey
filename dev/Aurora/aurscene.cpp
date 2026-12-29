@@ -49,6 +49,7 @@ extern bool g_LogRenderPaths;
 const int hitcheckflare = 1;
 Scene* currentscene = 0;
 int g_bInScreenshotMode = 0;
+Quaternion Scene::m_qLastCameraOrientation(1.0f, 0.0f, 0.0f, 0.0f);
 bool g_bNeedDistortion = false;
 bool g_SaveShadowStencil = false;
 int g_FocusModelCount = 0;
@@ -64,6 +65,9 @@ int g_nImagesDecoded = 0;
 int skippauseplaneforscreenshot = 0;
 float fShadowRadiusHack;
 extern float alphatest;
+Vector Scene::m_vLastCameraPosition(0.0f, 0.0f, 0.0f);
+Vector ISortEmittersContainer::cm_vCameraPosition(0.0f, 0.0f, 0.0f);
+Vector ISortEmittersContainer::cm_vCameraLook(1.0f, 0.0f, 0.0f);
 List<Scene*> Scenes;
 CHitInfo DefaultHitInfo(0, 0);
 float shadowlodfar = CAurRenderOptions::GetShadowLODFarDefault();
@@ -96,9 +100,6 @@ extern int enablerimlighting;
 
 #define AURORA_DEFAULT_RESOURCE_IMAGE_PATH "HD0:\\Data\\"
 
-//
-//
-//
 //
 //
 //
@@ -1602,7 +1603,6 @@ extern const int wireframe;
 #define OCEAN_VIEW_WIDTH_SCALE 2.0503042f
 extern int g_bMiniGameRunning;
 extern const DWORD cullTranslationTable[];
-static Vector s_vSortCameraPosition;
 
 // PC 0x005EEAC0
 Scene::Scene(char* sName)
@@ -3131,16 +3131,15 @@ void GobEmitterContainer::SortInternal()
     qsort(m_lstEmitters.m_pList, m_lstEmitters.m_nCount, sizeof(PartEmitter*), GobEmitterCompare);
 }
 
-static Vector s_vSortCameraDirection;
 // PC 0x005E6AE0
 int ISortEmittersContainerCompare(const void* pA, const void* pB)
 {
     ISortEmittersContainer* pContainerA = *(ISortEmittersContainer**)pA;
     ISortEmittersContainer* pContainerB = *(ISortEmittersContainer**)pB;
-    Vector vOffsetA = pContainerA->GetPosition() - s_vSortCameraPosition;
-    Vector vOffsetB = pContainerB->GetPosition() - s_vSortCameraPosition;
-    float fDistanceA = vOffsetA * s_vSortCameraDirection;
-    float fDistanceB = vOffsetB * s_vSortCameraDirection;
+    Vector vOffsetA = pContainerA->GetPosition() - ISortEmittersContainer::cm_vCameraPosition;
+    Vector vOffsetB = pContainerB->GetPosition() - ISortEmittersContainer::cm_vCameraPosition;
+    float fDistanceA = vOffsetA * ISortEmittersContainer::cm_vCameraLook;
+    float fDistanceB = vOffsetB * ISortEmittersContainer::cm_vCameraLook;
     if (fDistanceA > fDistanceB)
     {
         return -1;
@@ -3201,8 +3200,8 @@ void Scene::SortEmitters(List<PartEmitter*>& lstEmitters)
         qsort(lstEmitters.m_pList, lstEmitters.m_nCount, sizeof(PartEmitter*), EmitterOrderCmp);
         return;
     }
-    s_vSortCameraPosition = CurrentCamera->m_vPosition;
-    s_vSortCameraDirection = CurrentCamera->GetLookDir();
+    ISortEmittersContainer::cm_vCameraPosition = CurrentCamera->m_vPosition;
+    ISortEmittersContainer::cm_vCameraLook = CurrentCamera->GetLookDir();
     // The emitters of one object stay together, the others are gathered by position.
     List<GobEmitterContainer*> lstGobEmitters;
     List<SingleEmitterContainer*> lstSingleEmitters;

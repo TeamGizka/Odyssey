@@ -451,6 +451,8 @@ public:
     enum { NUM_OBJECT_LISTS = 2 };
     enum { SCENE_SPEED_OBJECTS = 1, SCENE_SPEED_ENVIRONMENT = 2 };
     static float binsize;
+    static Vector m_vLastCameraPosition;
+    static Quaternion m_qLastCameraOrientation;
 
     static int geomFadeEnabled;
 
@@ -584,6 +586,9 @@ public:
     virtual int GetNumEmitters() const = 0;
     virtual void SortInternal() = 0;
     virtual unsigned int GetMemoryMarker() = 0;
+
+    static Vector cm_vCameraPosition;
+    static Vector cm_vCameraLook;
 };
 
 class SingleEmitterContainer : public ISortEmittersContainer
