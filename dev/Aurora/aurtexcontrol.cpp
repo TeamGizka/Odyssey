@@ -417,6 +417,11 @@ unsigned char* TextureController::Height2Channel(unsigned char* pHeight,
     return pResult;
 }
 
+float TextureController::GetDeltaT(float fMaxDeltaT)
+{
+    return min(fMaxDeltaT, DeltaT) * externalspeed;
+}
+
 // PC 0x0061A380
 void PerlinTextureController::Init()
 {

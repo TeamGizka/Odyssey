@@ -245,6 +245,11 @@ float DistSegParallelogram(const Vector& vStart, const Vector& vEnd,
     return fBest;
 }
 
+CCdParallelogram::CCdParallelogram(Vector& vCorner, Vector& vSide1, Vector& vSide2)
+{
+    Init(vCorner, vSide1, vSide2);
+}
+
 // PC 0x005D5430
 void CCdParallelogram::Init(Vector& vCorner, Vector& vSide1, Vector& vSide2)
 {
@@ -496,4 +501,47 @@ void CCdParallelogram::GetDistanceSqr(const Vector& vPoint, bool* pbInside, floa
 const Vector& CCdParallelogram::GetVertex(int nIndex) const
 {
     return m_vVertices[nIndex];
+}
+
+void CCdParallelogram::GetClosestEdge(const Vector& vPoint, int* pnStart, int* pnEnd) const
+{
+    float afDistance[4];
+    int i;
+    for (i = 0; i < 4; i++)
+    {
+        Vector vDelta = vPoint - m_vVertices[i];
+        afDistance[i] = vDelta * vDelta;
+    }
+
+    int nClosest = 0;
+    for (i = 1; i < 4; i++)
+    {
+        if (afDistance[i] < afDistance[nClosest])
+        {
+            nClosest = i;
+        }
+    }
+
+    int nNext = (nClosest + 1) & 3;
+    int nPrevious = (nClosest + 3) & 3;
+    if (pnStart != 0)
+    {
+        *pnStart = nClosest;
+    }
+    if (pnEnd != 0)
+    {
+        Vector vOffset = vPoint - m_vVertices[nClosest];
+        Vector vNextEdge = m_vVertices[nNext] - m_vVertices[nClosest];
+        Vector vPreviousEdge = m_vVertices[nPrevious] - m_vVertices[nClosest];
+        Vector vNext = vOffset - vNextEdge * ((vOffset * vNextEdge) / (vNextEdge * vNextEdge));
+        Vector vPrevious = vOffset - vPreviousEdge * ((vOffset * vPreviousEdge) / (vPreviousEdge * vPreviousEdge));
+        if (vNext * vNext < vPrevious * vPrevious)
+        {
+            *pnEnd = nNext;
+        }
+        else
+        {
+            *pnEnd = nPrevious;
+        }
+    }
 }

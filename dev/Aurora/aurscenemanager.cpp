@@ -132,6 +132,14 @@ void RoomSceneManager::SetScene(Scene* pScene)
     }
 }
 
+void RoomSceneManager::SetRooms(List<CAurRoom*>& lstRooms)
+{
+    m_plstRooms = &lstRooms;
+    m_lstLocalRooms.m_nCount = 0;
+    m_lstVisibleRooms.m_nCount = 0;
+    m_pLocalNode = NULL;
+}
+
 // PC 0x00616AF0
 void RoomSceneManager::AddGob(Gob* pGob)
 {
@@ -761,6 +769,11 @@ void RoomSceneManager::ProcessLocalEmitter(PartEmitter* pEmitter, List<Plane>& l
             pEmitter->DoPreRendering(m_pScene, DeltaT);
         }
     }
+}
+
+void RoomSceneManager::ProcessLocalLight(PartLight* pLight, List<Plane>& lstPlanes)
+{
+    g_lightbucket.Add(pLight);
 }
 
 // PC 0x006160A0
