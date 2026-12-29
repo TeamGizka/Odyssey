@@ -696,6 +696,30 @@ void UpdateScreen(int bClear, int bPresent)
     }
 }
 
+void SetProcessorAffinity(unsigned int nProcessor)
+{
+    if (nProcessor < 32)
+    {
+        OSVERSIONINFO cVersion;
+        cVersion.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
+        BOOL bResult = GetVersionEx(&cVersion);
+        if (bResult && cVersion.dwPlatformId == VER_PLATFORM_WIN32_NT && cVersion.dwMajorVersion >= 4)
+        {
+            DWORD nProcessMask;
+            DWORD nSystemMask;
+            bResult = GetProcessAffinityMask(GetCurrentProcess(), &nProcessMask, &nSystemMask);
+            if (bResult)
+            {
+                DWORD nMask = 1;
+                while (nProcessor--)
+                    nMask *= 2;
+                if (nProcessMask & nMask)
+                    SetProcessAffinityMask(GetCurrentProcess(), nMask);
+            }
+        }
+    }
+}
+
 // PC 0x004A53B0
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine, int nCmdShow)
 {
@@ -706,18 +730,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
     SystemParametersInfo(SPI_GETTOGGLEKEYS, sizeof(TOGGLEKEYS), &g_StartupToggleKeys, 0);
     SystemParametersInfo(SPI_GETFILTERKEYS, sizeof(FILTERKEYS), &g_StartupFilterKeys, 0);
 
-    // The game runs on the first processor only
-    OSVERSIONINFO cVersion;
-    cVersion.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
-    BOOL bResult = GetVersionEx(&cVersion);
-    if (bResult && cVersion.dwPlatformId == VER_PLATFORM_WIN32_NT && cVersion.dwMajorVersion >= 4)
-    {
-        DWORD nProcessMask;
-        DWORD nSystemMask;
-        bResult = GetProcessAffinityMask(GetCurrentProcess(), &nProcessMask, &nSystemMask);
-        if (bResult && (nProcessMask & 1))
-            SetProcessAffinityMask(GetCurrentProcess(), 1);
-    }
+    SetProcessorAffinity(0);
 
     g_nScreenWidth = SettingsSerializer::GetSetting("Render", "ScrW", GUI_SCREEN_WIDTH, false, true);
     g_nScreenHeight = SettingsSerializer::GetSetting("Render", "ScrH", GUI_SCREEN_HEIGHT, false, true);
