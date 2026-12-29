@@ -798,16 +798,6 @@ static float s_fHenchmenRimTime = 0.0f;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 static BOOL IsPreorder(const CExoString& sFileName)
 {
@@ -885,6 +875,11 @@ CAppBase::CAppBase()
     m_bJadeMasterSaveExists = FALSE;
     m_bJadeMasterMode = FALSE;
     m_fReserved60460 = 30.0f;
+    gUsingDVD = TRUE;
+}
+
+void CAppBase::SetupSpecialBuilds()
+{
     gUsingDVD = TRUE;
 }
 
@@ -1040,6 +1035,11 @@ void CAppBase::StartServices()
         Preorder = IsPreorder("Preorder.txt");
         delete[] pData;
     }
+}
+
+BOOL CAppBase::ReadContentFile(const CExoString& sFileName, unsigned char** ppData, unsigned long& nSize)
+{
+    return FALSE;
 }
 
 // PC 0x0040CA50
@@ -1370,6 +1370,26 @@ void CAppBase::GrassInit()
 {
 }
 
+void CAppBase::DeactivatePlayerCombatSystems()
+{
+    CCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pPlayer)
+    {
+        if (m_pCombatInput)
+        {
+            delete m_pCombatInput;
+            m_pCombatInput = NULL;
+        }
+        g_pAppBase->DeactivateFocusMode(TRUE, FALSE);
+        pPlayer->EndCombatMode(FALSE);
+        GetCampaign()->GetPlayerCreature()->RestoreDefRoomCameraBehavior();
+        g_pAppBase->DeactivateCombatGUI();
+        g_pExoSound->StopCombatMusic(TRUE);
+        g_pExoSound->ResumeAmbient_Combat();
+        SetPlaceablesNonTransparent();
+    }
+}
+
 // PC 0x00409200
 void CAppBase::DeactivateCombatGUI()
 {
@@ -1462,26 +1482,6 @@ void CAppBase::DeactivateAttractMode()
     ResetIdleTime();
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -2943,6 +2943,10 @@ void CAppBase::GetGlobalSaturation(Vector& vColor, float& fSaturation)
     fSaturation = m_fSaturation;
 }
 
+void CAppBase::ActivatePlayerCombatMode(CObjectId oidObject)
+{
+}
+
 // PC 0x0040BE70
 void CAppBase::SetGamePaused(BOOL bPaused, BOOL bCombatPause)
 {
@@ -3022,6 +3026,18 @@ void CAppBase::SetGamePaused(BOOL bPaused, BOOL bCombatPause)
             g_pExoSound->Resume();
     }
     m_bPauseRequested = m_bGamePaused;
+}
+
+float CAppBase::GetObjectTimeFactor(CCreature* pCreature, CCreature* pTarget)
+{
+    if (pCreature == NULL || pTarget == NULL)
+    {
+        return 0.0f;
+    }
+    double fFocus = pCreature->GetFocusBase();
+    double fTargetFocus = pTarget->GetFocusBase();
+    double fFactor = (fTargetFocus + fFocus) / fFocus + 0.25;
+    return max(0.0, min(0.5, fFactor));
 }
 
 // PC 0x004094C0
@@ -3484,6 +3500,47 @@ void CAppBase::CreateRebootInfoFromLaunchData(KINGDOM_LAUNCH_DATA& cLaunchData)
     m_pRebootInfo = pRebootInfo;
 }
 
+void CAppBase::CreateFakeRebootInfo(int bForce)
+{
+    if (bForce || m_pRebootInfo == NULL)
+    {
+        CRebootInfoNewGame* pNewGame = new CRebootInfoNewGame;
+        pNewGame->m_nAppearance = 0;
+        pNewGame->m_nGender = 1;
+        pNewGame->SetGamepad(0);
+        pNewGame->m_nBody = 100;
+        pNewGame->m_nMind = 100;
+        pNewGame->m_nSpirit = 100;
+        pNewGame->m_nHealth = 100;
+        pNewGame->m_nFocus = 100;
+        pNewGame->m_nChi = 100;
+        pNewGame->m_nStyle1 = 0;
+        pNewGame->m_nStyle2 = 0;
+        pNewGame->m_sName = CExoString("Zippy the Wonder Slug");
+        if (m_pRebootInfo)
+        {
+            delete m_pRebootInfo;
+        }
+        m_pRebootInfo = pNewGame;
+    }
+}
+
+void CAppBase::CreateFakeMinigameRebootInfo(int bForce)
+{
+    if (bForce || m_pRebootInfo == NULL)
+    {
+        CRebootInfoMiniGame* pMiniGame = new CRebootInfoMiniGame;
+        pMiniGame->m_nMissionGroup = 0;
+        pMiniGame->m_nReserved104 = 0;
+        pMiniGame->m_bFromMenu = true;
+        if (m_pRebootInfo)
+        {
+            delete m_pRebootInfo;
+        }
+        m_pRebootInfo = pMiniGame;
+    }
+}
+
 // PC 0x00409DF0
 void CAppBase::HandlePlaceableInput(const CActionTrigger* pTrigger)
 {
@@ -3531,63 +3588,6 @@ void CAppBase::HandlePlaceableInput(const CActionTrigger* pTrigger)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -5448,6 +5448,18 @@ int CAppBase::ReadCRCFile(const CExoString& sFileName, unsigned char** ppData, u
         return READ_CRC_FILE_FAILED;
     }
     fclose(pFile);
+    return READ_CRC_FILE_OK;
+}
+
+int CAppBase::WriteCRCFile(const CExoString& sFileName, unsigned char* pData, unsigned long nSize, unsigned long nFlags)
+{
+    FILE* pFile = fopen(sFileName.CStr(), "wb");
+    if (pFile == NULL)
+        return READ_CRC_FILE_NOT_FOUND;
+    int nWritten = fwrite(pData, nSize, 1, pFile);
+    fclose(pFile);
+    if (nWritten != 1)
+        return 5;
     return READ_CRC_FILE_OK;
 }
 

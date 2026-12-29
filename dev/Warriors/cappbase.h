@@ -117,7 +117,7 @@ public:
     void GiveLastWorldMapDestination(CExoString*);
     BOOL ReadContentFile(const CExoString&, unsigned char**, unsigned long&);
     void SetupSpecialBuilds();
-    BOOL WriteCRCFile(const CExoString&, unsigned char*, unsigned long, unsigned long);
+    int WriteCRCFile(const CExoString&, unsigned char*, unsigned long, unsigned long);
     void SetHenchmenRims(int nBaseCamp, int nState)
     {
         m_nRimBaseCamp = nBaseCamp;
