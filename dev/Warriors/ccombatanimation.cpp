@@ -39,6 +39,7 @@
 #define COMBAT_ANIM_REMOVED             4
 #define COMBAT_ANIM_BLOCK_STYLE_SWITCH  2
 #define COMBAT_ANIM_NONE                0xC8
+#define COMBAT_ANIMATION_VICTORY        110
 
 // The kinds of a queued animation
 #define COMBAT_ANIM_TYPE_EVASION        4
@@ -1302,6 +1303,33 @@ int CCombatAnimation::CheckEligibleForQueuing(int nType, int bCombo)
     return TRUE;
 }
 
+BOOL CCombatAnimation::IsStyleEligibleForQueuing(unsigned long nStyle)
+{
+    BOOL bSwitching = FALSE;
+    int nStyleCost = 0;
+    g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, "StyleCost", &nStyleCost);
+    if (nStyleCost > 0 && !m_pCreature->CanAffordStyleSwitch(nStyle, TRUE))
+    {
+        return FALSE;
+    }
+    for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE; i++)
+    {
+        if (m_cAdvAnimQueue.m_aQueue[i].m_nType == COMBAT_ANIM_TYPE_TRANSITION && m_cAdvAnimQueue.m_aQueue[i].m_nAnimation == META_ANIMATION_SWITCH_STYLE)
+        {
+            bSwitching = TRUE;
+            if (m_cAdvAnimQueue.m_aQueue[i].m_nStyle == nStyle)
+            {
+                return FALSE;
+            }
+        }
+    }
+    if (!bSwitching && m_pCreature->GetCurrentStyle() == nStyle)
+    {
+        return FALSE;
+    }
+    return TRUE;
+}
+
 // PC 0x0043F950
 void CCombatAnimation::CancelPendingStyleSwitches()
 {
@@ -1591,6 +1619,51 @@ void CCombatAnimation::PlayBlockingAnimation(CCombatAnimationElement& cElement)
         m_cAdvAnimQueue.RemoveAllExceptHeadAndFollowUps(FALSE, FALSE);
     }
     QueueCombatAnimation(cElement, FALSE);
+}
+
+void CCombatAnimation::PlayVictoryAnimation()
+{
+    if (!m_pCreature->GetIsStunnedOrKnockedDown())
+    {
+        CCombatAnimationElement cElement;
+        Reset(FALSE, FALSE);
+        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE, 0xFFFFFFFF, 2.0f);
+        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, 0xFFFFFFFF, 2.0f);
+        cElement.m_nAnimation = COMBAT_ANIMATION_VICTORY;
+        cElement.m_nStyle = m_pCreature->GetCurrentStyle();
+        cElement.m_nStyleLevel = m_pCreature->GetCurrentStyleLevel();
+        cElement.m_bCombo = TRUE;
+        QueueCombatAnimation(cElement, FALSE);
+    }
+}
+
+void CCombatAnimation::PlayCombatMovement()
+{
+    int nAnimation = m_cPlayingAnimation.m_nAnimation;
+    if (IsMovementAllowed() && nAnimation != -1)
+    {
+        m_pCreature->ToggleWeaponStreak(FALSE);
+        PlayAnimationSafe((char*)g_pAppBase->GetCombat()->GetCombatStyles()->GetMoveName(m_cPlayingAnimation.m_nAnimation, m_cPlayingAnimation.m_nStyle), m_cPlayingAnimation.m_fSpeed, PLAYANIMATION_LOOP, 0.0f, -1.0f);
+    }
+}
+
+void CCombatAnimation::EndCombatMovement()
+{
+    int nAnimation = m_cPlayingAnimation.m_nAnimation;
+    PlayReadyAnimation(-1.0f);
+    if (nAnimation != -1)
+    {
+        m_cPlayingAnimation.m_nAnimation = -1;
+        m_cPlayingAnimation.m_nStyle = 0;
+    }
+}
+
+void CCombatAnimation::StopBlockingAnimation(int nAnimation)
+{
+    if (!m_cAdvAnimQueue.NumberOfAnimsPlaying())
+    {
+        PlayReadyAnimation(-1.0f);
+    }
 }
 
 // PC 0x0043FA80
@@ -1962,6 +2035,35 @@ int CCombatAnimation::GetCurrentAnimationType()
         nType = m_cAdvAnimQueue.GetHeadType();
     }
     return nType;
+}
+
+void CCombatAnimation::GetReadyAnimName(int nRow, CExoString& sAnimation)
+{
+    g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetCExoStringEntry(nRow, 0, &sAnimation);
+}
+
+void CCombatAnimation::GetReadyAnimSpeed(int nRow, float* pfSpeed)
+{
+    if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetFLOATEntry(nRow, 1, pfSpeed))
+    {
+        *pfSpeed = 1.0f;
+    }
+}
+
+void CCombatAnimation::GetReadyTransTime(int nRow, float* pfBlendTime)
+{
+    if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetFLOATEntry(nRow, 2, pfBlendTime))
+    {
+        *pfBlendTime = -1.0f;
+    }
+}
+
+void CCombatAnimation::GetBackupAnim(int nRow, int* pnTransition)
+{
+    if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetINTEntry(nRow, 3, pnTransition))
+    {
+        *pnTransition = -1;
+    }
 }
 
 // PC 0x0043FEC0

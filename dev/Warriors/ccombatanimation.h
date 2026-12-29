@@ -62,10 +62,10 @@ public:
     BOOL IsDelayed() { return m_nDelay != 0 || m_nDelayTime != 0; }
     void PlayDamageAnimation(int nAnimation, int nType, BOOL bInstant, BOOL bLoop);
     void EndCombatMovement();
-    BOOL GetBackupAnim(int, int*);
-    BOOL GetReadyAnimName(int, CExoString&);
-    BOOL GetReadyAnimSpeed(int, float*);
-    BOOL GetReadyTransTime(int, float*);
+    void GetBackupAnim(int, int*);
+    void GetReadyAnimName(int, CExoString&);
+    void GetReadyAnimSpeed(int, float*);
+    void GetReadyTransTime(int, float*);
     BOOL IsStyleEligibleForQueuing(unsigned long);
     void PlayCombatMovement();
     void PlayVictoryAnimation();
