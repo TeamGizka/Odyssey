@@ -2763,6 +2763,25 @@ void PartTriMesh::UnMat()
         pMaterial->UnSetBlendingMode();
     }
 }
+// The materials of a part; nothing that reads one is left in any build.
+class CAurMaterialContainer
+{
+public:
+    CAurMaterialContainer();
+
+    CBaseMaterial* m_apMaterials[10];       // +0
+    bool m_bReserved40;                     // +40, not named yet
+};
+
+CAurMaterialContainer::CAurMaterialContainer()
+{
+    for (int i = 0; i < 10; i++)
+    {
+        m_apMaterials[i] = NULL;
+    }
+    m_bReserved40 = false;
+}
+
 // PC 0x005FA100
 void Part::TransformModelviewMatrix()
 {

@@ -10,6 +10,7 @@
 
 #include "../Math3D/math3d.h"
 #include "ccombatanimation.h"
+#include "ccombatanimqueue.h"
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "ccombat.h"
@@ -2081,6 +2082,439 @@ void CCombatAnimation::GetBackupAnim(int nRow, int* pnTransition)
     {
         *pnTransition = -1;
     }
+}
+
+void CCombatAnimQueue::Reset()
+{
+    for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE + 1; i++)
+    {
+        RemoveElement(i);
+    }
+    m_nEndOfQueue = 0;
+    m_nCurrentPlaceInQueue = 0;
+}
+
+void CCombatAnimQueue::RemoveElement(int nIndex)
+{
+    m_aQueue[nIndex].m_nAnimation = -1;
+    m_aQueue[nIndex].m_nReserved4 = -1;
+    m_aQueue[nIndex].m_nStyle = 0;
+    m_aQueue[nIndex].m_nStyleLevel = 0;
+    m_aQueue[nIndex].m_fSpeed = 1.0f;
+    m_aQueue[nIndex].m_nRefractTime = 0;
+    m_aQueue[nIndex].m_nTimeBuffer = 0;
+    m_aQueue[nIndex].m_bHold = TRUE;
+    m_aQueue[nIndex].m_nType = 0;
+    m_aQueue[nIndex].m_bInputBased = FALSE;
+    m_aQueue[nIndex].m_bTransition = FALSE;
+    m_aQueue[nIndex].m_nInput = 0;
+    m_aQueue[nIndex].m_bCombo = FALSE;
+}
+
+void CCombatAnimQueue::AdvanceQueue()
+{
+    RemoveElement(m_nCurrentPlaceInQueue);
+    m_nCurrentPlaceInQueue = GetValidComboValue(++m_nCurrentPlaceInQueue);
+    m_aQueue[COMBAT_ANIM_QUEUE_SIZE] = m_aQueue[m_nCurrentPlaceInQueue];
+}
+
+int CCombatAnimQueue::GetValidComboValue(int nCombo)
+{
+    if (nCombo < 0)
+    {
+        return COMBAT_ANIM_QUEUE_SIZE - 1;
+    }
+    if (nCombo >= COMBAT_ANIM_QUEUE_SIZE)
+    {
+        return 0;
+    }
+    return nCombo;
+}
+
+void CCombatAnimQueue::AddToQueue(const CCombatAnimationElement& cElement)
+{
+    if (NumberOfAnimsPlaying() != 0)
+    {
+        m_nEndOfQueue = GetValidComboValue(++m_nEndOfQueue);
+        if (cElement.m_nAnimation == BLOCK_ANIMATION)
+        {
+            for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE; i++)
+            {
+                if (m_aQueue[i].m_nAnimation == BLOCK_ANIMATION)
+                {
+                    return;
+                }
+            }
+        }
+    }
+
+    if (m_aQueue[m_nEndOfQueue].m_nAnimation == -1)
+    {
+        m_aQueue[m_nEndOfQueue] = cElement;
+        if (cElement.m_nType != COMBAT_ANIM_TYPE_TRANSITION)
+        {
+            if (cElement.m_fSpeed != 1.0f && cElement.m_fSpeed > 0.0f)
+            {
+                m_aQueue[m_nEndOfQueue].m_fSpeed = cElement.m_fSpeed;
+            }
+            else
+            {
+                m_aQueue[m_nEndOfQueue].m_fSpeed = g_pAppBase->GetCombat()->GetMoveAnimSpeed(cElement.m_nAnimation, cElement.m_nStyle);
+            }
+            m_aQueue[m_nEndOfQueue].m_nRefractTime = g_pAppBase->GetCombat()->GetMoveRefractTime(cElement.m_nAnimation, cElement.m_nStyle);
+            m_aQueue[m_nEndOfQueue].m_nTimeBuffer = g_pAppBase->GetCombat()->GetMoveTimeBuffer(cElement.m_nAnimation, cElement.m_nStyle);
+        }
+        if (NumberOfAnimsPlaying() == 1)
+        {
+            m_nCurrentPlaceInQueue = m_nEndOfQueue;
+            m_aQueue[COMBAT_ANIM_QUEUE_SIZE] = m_aQueue[m_nCurrentPlaceInQueue];
+        }
+    }
+    else
+    {
+        m_nEndOfQueue = GetValidComboValue(--m_nEndOfQueue);
+    }
+}
+
+int CCombatAnimQueue::NumberOfAnimsPlaying()
+{
+    int nPlaying = 0;
+    for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE; i++)
+    {
+        if (m_aQueue[i].m_nAnimation != -1)
+        {
+            nPlaying++;
+        }
+    }
+    return nPlaying;
+}
+
+int CCombatAnimQueue::NumberOfInputBasedMovesOnQueue()
+{
+    int nMoves = 0;
+    for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE; i++)
+    {
+        if (m_aQueue[i].m_nAnimation != -1 && m_aQueue[i].m_bInputBased)
+        {
+            nMoves++;
+        }
+    }
+    return nMoves;
+}
+
+void CCombatAnimQueue::DumpState()
+{
+    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("\n\n((((((((((((((((((((((((((((((((((((((((((((((((((\n");
+    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Surly programmer in CCombatAnimQueue says:\n");
+    for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE + 1; i++)
+    {
+        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Element %d -- AnimIndex: %d, StyleNum: %d\n", i, m_aQueue[i].m_nAnimation, m_aQueue[i].m_nStyle);
+    }
+    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("\nm_nEndOfQueue: %d\nm_nCurrentPlaceInQueue: %d\n", m_nEndOfQueue, m_nCurrentPlaceInQueue);
+    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("))))))))))))))))))))))))))))))))))))))))))))))))))\n\n");
+}
+
+void CCombatAnimQueue::RemoveAllExceptHead(BOOL bTransitions)
+{
+    if (bTransitions)
+    {
+        m_aQueue[0] = m_aQueue[m_nCurrentPlaceInQueue];
+        for (int i = 1; i < COMBAT_ANIM_QUEUE_SIZE; i++)
+        {
+            RemoveElement(i);
+        }
+    }
+    else
+    {
+        CCombatAnimationElement aKept[COMBAT_ANIM_QUEUE_SIZE];
+        int nKept = 0;
+        aKept[nKept++] = m_aQueue[m_nCurrentPlaceInQueue];
+        for (int nIndex = GetValidComboValue(m_nCurrentPlaceInQueue + 1); nIndex != m_nCurrentPlaceInQueue; nIndex = GetValidComboValue(nIndex + 1))
+        {
+            if (m_aQueue[nIndex].m_nType == COMBAT_ANIM_TYPE_TRANSITION)
+            {
+                aKept[nKept++] = m_aQueue[nIndex];
+            }
+        }
+        for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE; i++)
+        {
+            m_aQueue[i] = aKept[i];
+        }
+    }
+    m_aQueue[COMBAT_ANIM_QUEUE_SIZE] = m_aQueue[0];
+    m_nCurrentPlaceInQueue = 0;
+    RecalculateEndOfQueue();
+}
+
+void CCombatAnimQueue::RecalculateEndOfQueue()
+{
+    if (m_aQueue[m_nCurrentPlaceInQueue].m_nAnimation == -1)
+    {
+        Reset();
+        return;
+    }
+
+    int nIndex = GetValidComboValue(m_nCurrentPlaceInQueue + 1);
+    while (m_aQueue[nIndex].m_nAnimation != -1)
+    {
+        nIndex = GetValidComboValue(nIndex + 1);
+        if (nIndex == m_nCurrentPlaceInQueue)
+        {
+            break;
+        }
+    }
+    m_nEndOfQueue = nIndex - 1;
+    if (m_nEndOfQueue < 0)
+    {
+        m_nEndOfQueue = COMBAT_ANIM_QUEUE_SIZE - 1;
+    }
+}
+
+void CCombatAnimQueue::RemoveAllExceptHeadAndFollowUps(BOOL bTransitions, BOOL bCombo)
+{
+    int nKeep = 1;
+    int nIndex = GetValidComboValue(m_nCurrentPlaceInQueue + 1);
+    while (m_aQueue[nIndex].m_nAnimation != -1)
+    {
+        if ((bCombo && m_aQueue[nIndex].m_bCombo) || (!bCombo && m_aQueue[nIndex].m_bFollowUp) ||
+            (!bTransitions && m_aQueue[nIndex].m_nType == COMBAT_ANIM_TYPE_TRANSITION))
+        {
+            nKeep++;
+        }
+        nIndex++;
+    }
+    if (nKeep == COMBAT_ANIM_QUEUE_SIZE)
+    {
+        return;
+    }
+    if (nKeep == 1)
+    {
+        RemoveAllExceptHead(TRUE);
+        return;
+    }
+
+    CCombatAnimationElement aKept[COMBAT_ANIM_QUEUE_SIZE];
+    int nKept = 0;
+    nIndex = m_nCurrentPlaceInQueue;
+    for (int nTries = 0; nKept < nKeep && nTries < COMBAT_ANIM_QUEUE_SIZE; nTries++)
+    {
+        nIndex = GetValidComboValue(nIndex);
+        if ((bCombo && m_aQueue[nIndex].m_bCombo) || (!bCombo && m_aQueue[nIndex].m_bFollowUp) ||
+            (!bTransitions && m_aQueue[nIndex].m_nType == COMBAT_ANIM_TYPE_TRANSITION))
+        {
+            aKept[nKept++] = m_aQueue[nIndex];
+        }
+        nIndex++;
+    }
+    Reset();
+    for (int i = 0; i < nKeep; i++)
+    {
+        m_aQueue[i] = aKept[i];
+    }
+    m_aQueue[COMBAT_ANIM_QUEUE_SIZE] = m_aQueue[0];
+    m_nCurrentPlaceInQueue = 0;
+    RecalculateEndOfQueue();
+}
+
+void CCombatAnimQueue::RemoveAllOfTypeButHead(int nType)
+{
+    for (int i = 1; i < COMBAT_ANIM_QUEUE_SIZE; i++)
+    {
+        if (m_aQueue[(m_nCurrentPlaceInQueue + i) % COMBAT_ANIM_QUEUE_SIZE].m_nType == nType)
+        {
+            RemoveElement((m_nCurrentPlaceInQueue + i) % COMBAT_ANIM_QUEUE_SIZE);
+            for (int j = i + 1; j < COMBAT_ANIM_QUEUE_SIZE; j++)
+            {
+                m_aQueue[(m_nCurrentPlaceInQueue + j - 1) % COMBAT_ANIM_QUEUE_SIZE] = m_aQueue[(m_nCurrentPlaceInQueue + j) % COMBAT_ANIM_QUEUE_SIZE];
+            }
+        }
+    }
+    RecalculateEndOfQueue();
+}
+
+void CCombatAnimQueue::RemoveAllNotOfType(int nType, BOOL bAdvance, BOOL bKeepFollowUps)
+{
+    CCombatAnimationElement aKept[COMBAT_ANIM_QUEUE_SIZE];
+    int nKept = 0;
+    int i = 0;
+    int nIndex = m_nCurrentPlaceInQueue;
+    if (!bAdvance)
+    {
+        aKept[nKept++] = m_aQueue[m_nCurrentPlaceInQueue];
+        nIndex = GetValidComboValue(m_nCurrentPlaceInQueue + 1);
+        if (bKeepFollowUps)
+        {
+            for (; i < COMBAT_ANIM_QUEUE_SIZE; i++)
+            {
+                nIndex = GetValidComboValue(nIndex);
+                if (!m_aQueue[nIndex].m_bFollowUp)
+                {
+                    break;
+                }
+                aKept[nKept++] = m_aQueue[nIndex];
+                if (nKept >= COMBAT_ANIM_QUEUE_SIZE)
+                {
+                    break;
+                }
+                nIndex++;
+            }
+        }
+    }
+    for (; i < COMBAT_ANIM_QUEUE_SIZE; i++)
+    {
+        if (nIndex >= COMBAT_ANIM_QUEUE_SIZE)
+        {
+            nIndex = bAdvance ? 0 : 1;
+        }
+        if (i > 1 && (nIndex == m_nCurrentPlaceInQueue || nIndex == m_nCurrentPlaceInQueue + 1))
+        {
+            break;
+        }
+        if (m_aQueue[nIndex].m_nType == nType)
+        {
+            aKept[nKept++] = m_aQueue[nIndex];
+            if (nKept >= COMBAT_ANIM_QUEUE_SIZE)
+            {
+                break;
+            }
+        }
+        nIndex++;
+    }
+
+    Reset();
+    if (nKept > 0)
+    {
+        for (int j = 0; j < nKept; j++)
+        {
+            m_aQueue[j] = aKept[j];
+        }
+        m_aQueue[COMBAT_ANIM_QUEUE_SIZE] = m_aQueue[0];
+        m_nCurrentPlaceInQueue = 0;
+        RecalculateEndOfQueue();
+    }
+}
+
+void CCombatAnimQueue::RemoveAllNonComboNonBlockExceptHead()
+{
+    CCombatAnimationElement cBlock;
+    int nBlock = GetTypeOnQueue(COMBAT_ANIM_TYPE_BLOCK);
+    if (nBlock != -1)
+    {
+        cBlock = m_aQueue[nBlock];
+        RemoveAllExceptHeadAndFollowUps(FALSE, TRUE);
+        AddToQueue(cBlock);
+    }
+    else
+    {
+        RemoveAllExceptHeadAndFollowUps(FALSE, TRUE);
+    }
+}
+
+int CCombatAnimQueue::GetTypeOnQueue(int nType)
+{
+    for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE; i++)
+    {
+        if (m_aQueue[(m_nCurrentPlaceInQueue + i) % COMBAT_ANIM_QUEUE_SIZE].GetType() == nType)
+        {
+            return (m_nCurrentPlaceInQueue + i) % COMBAT_ANIM_QUEUE_SIZE;
+        }
+    }
+    return -1;
+}
+
+BOOL CCombatAnimQueue::RemoveLastInputBasedMoveAndFollowUpButNotHead()
+{
+    for (int i = COMBAT_ANIM_QUEUE_SIZE - 1; i >= 0; i--)
+    {
+        if (m_aQueue[(m_nCurrentPlaceInQueue + i) % COMBAT_ANIM_QUEUE_SIZE].m_bInputBased)
+        {
+            if ((m_nCurrentPlaceInQueue + i) % COMBAT_ANIM_QUEUE_SIZE == m_nCurrentPlaceInQueue)
+            {
+                RecalculateEndOfQueue();
+                return TRUE;
+            }
+            for (; i < COMBAT_ANIM_QUEUE_SIZE; i++)
+            {
+                RemoveElement((m_nCurrentPlaceInQueue + i) % COMBAT_ANIM_QUEUE_SIZE);
+            }
+            break;
+        }
+    }
+    RecalculateEndOfQueue();
+    return FALSE;
+}
+
+int CCombatAnimQueue::GetInputOfLastInputBasedMove()
+{
+    for (int i = COMBAT_ANIM_QUEUE_SIZE - 1; i >= 0; i--)
+    {
+        if (m_aQueue[(m_nCurrentPlaceInQueue + i) % COMBAT_ANIM_QUEUE_SIZE].m_bInputBased)
+        {
+            return m_aQueue[(m_nCurrentPlaceInQueue + i) % COMBAT_ANIM_QUEUE_SIZE].GetInput();
+        }
+    }
+    return 0;
+}
+
+void CCombatAnimQueue::RemoveAllButFirstInputBasedMoveAndFollowUp()
+{
+    int nMoves = 0;
+    for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE; i++)
+    {
+        if (m_aQueue[(m_nCurrentPlaceInQueue + i) % COMBAT_ANIM_QUEUE_SIZE].m_bInputBased)
+        {
+            if (nMoves > 0)
+            {
+                for (; i < COMBAT_ANIM_QUEUE_SIZE; i++)
+                {
+                    RemoveElement((m_nCurrentPlaceInQueue + i) % COMBAT_ANIM_QUEUE_SIZE);
+                }
+                break;
+            }
+            nMoves++;
+        }
+    }
+    RecalculateEndOfQueue();
+}
+
+void CCombatAnimQueue::AddTransitionAnimationsToEndOfQueue(unsigned long nStyle, unsigned char nStyleLevel)
+{
+    for (int i = COMBAT_ANIM_QUEUE_SIZE - 1; i >= 0; i--)
+    {
+        int nIndex = (m_nCurrentPlaceInQueue + i) % COMBAT_ANIM_QUEUE_SIZE;
+        if (m_aQueue[nIndex].m_nAnimation != -1)
+        {
+            if (!m_aQueue[nIndex].m_bTransition)
+            {
+                CCombatAnimationElement cElement = m_aQueue[nIndex];
+                cElement.m_bHold = TRUE;
+                cElement.m_nType = 0;
+                cElement.m_bInputBased = FALSE;
+                cElement.m_nInput = 0;
+                cElement.m_bCombo = FALSE;
+                cElement.m_bTransition = TRUE;
+                AddToQueue(cElement);
+            }
+            return;
+        }
+    }
+}
+
+BOOL CCombatAnimQueue::ResynchAnimQueue()
+{
+    int nIndex = m_nCurrentPlaceInQueue;
+    if (m_aQueue[nIndex].m_nAnimation == -1)
+    {
+        nIndex = m_nCurrentPlaceInQueue + 1 >= COMBAT_ANIM_QUEUE_SIZE ? 0 : m_nCurrentPlaceInQueue + 1;
+        if (m_aQueue[nIndex].m_nAnimation == -1)
+        {
+            return FALSE;
+        }
+    }
+    m_nCurrentPlaceInQueue = nIndex;
+    RecalculateEndOfQueue();
+    m_aQueue[COMBAT_ANIM_QUEUE_SIZE] = m_aQueue[m_nCurrentPlaceInQueue];
+    return TRUE;
 }
 
 char* ClearAnimQueue(char* sArguments)

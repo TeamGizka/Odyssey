@@ -16,7 +16,7 @@
 #include "cplayercreature.h"
 #include "ctargetingsystem.h"
 #include "cstatuslist.h"
-#include "cappbase.h"
+#include "worldtimer.h"
 #include "ccombat.h"
 #include "ccombatstyles.h"
 
@@ -57,6 +57,61 @@
 
 const int CCombatDamageInfo::COMBAT_DAMAGE_HOLD_DURATION = 1;
 const int CKnockbackInfo::KNOCKBACK_DAMAGE_THRESHOLD = 20;
+
+void CCombatDamageStack::AddDamage(int nDamage, int nDuration)
+{
+    CCombatDamageInfo* pInfo = new CCombatDamageInfo;
+    pInfo->m_nDamage = nDamage;
+    pInfo->m_nEndTime = g_pAppBase->GetWorldTimer()->GetSnapshotTime() + nDuration * 1000000;
+    m_lDamage.Add(pInfo);
+}
+
+void CCombatDamageStack::Update()
+{
+    while (m_lDamage.num > 0)
+    {
+        CCombatDamageInfo* pInfo = m_lDamage[0];
+        if (g_pAppBase->GetWorldTimer()->GetSnapshotTime() <= pInfo->m_nEndTime)
+        {
+            break;
+        }
+        FreeStackElement(0);
+    }
+}
+
+int CCombatDamageStack::GetStackSize()
+{
+    return m_lDamage.num;
+}
+
+CCombatDamageInfo* CCombatDamageStack::GetStackElement(int nElement)
+{
+    if (nElement < m_lDamage.num)
+    {
+        return m_lDamage[nElement];
+    }
+    return NULL;
+}
+
+void CCombatDamageStack::FreeStackElement(int nElement)
+{
+    if (nElement < m_lDamage.num)
+    {
+        delete m_lDamage[nElement];
+        m_lDamage[nElement] = NULL;
+        m_lDamage.DelIndex(nElement);
+    }
+}
+
+int CCombatDamageStack::GetTotalDamage()
+{
+    int nTotal = 0;
+    for (int i = 0; i < m_lDamage.num; i++)
+    {
+        nTotal += m_lDamage[i]->m_nDamage;
+    }
+    return nTotal;
+}
 
 // PC 0x00447940
 void CKnockbackInfo::Clean()

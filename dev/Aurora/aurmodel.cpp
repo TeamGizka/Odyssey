@@ -582,6 +582,76 @@ int Model::AddRef(Model* pModel)
     return ++m_nReferenceCount;
 }
 
+///////////////////////////////////////////////////////////////////////////////
+//  AurMemUse
+//
+//  The memory a model takes, by kind, and the sum of the kinds.
+///////////////////////////////////////////////////////////////////////////////
+
+struct AurMemUse
+{
+    AurMemUse();
+    AurMemUse& operator+=(const AurMemUse& cOther);
+    void SumElements() const;
+    int GetVolatileMem();
+    int GetNonVolatileMem();
+    void Clear();
+
+    mutable int m_nTotal;                   // +0
+    int m_nReserved4;                       // +4, not named yet
+    int m_nReserved8;                       // +8, not named yet
+    int m_nReserved12;                      // +12, not named yet
+    int m_nVolatile16;                      // +16, one of the two kinds that count as volatile
+    int m_nReserved20;                      // +20, not named yet
+    int m_nReserved24;                      // +24, not named yet
+    int m_nVolatile28;                      // +28, the other
+};
+
+AurMemUse::AurMemUse()
+{
+    Clear();
+}
+
+AurMemUse& AurMemUse::operator+=(const AurMemUse& cOther)
+{
+    m_nTotal += cOther.m_nTotal;
+    m_nReserved4 += cOther.m_nReserved4;
+    m_nReserved8 += cOther.m_nReserved8;
+    m_nReserved12 += cOther.m_nReserved12;
+    m_nVolatile16 += cOther.m_nVolatile16;
+    m_nReserved20 += cOther.m_nReserved20;
+    m_nReserved24 += cOther.m_nReserved24;
+    m_nVolatile28 += cOther.m_nVolatile28;
+    return *this;
+}
+
+void AurMemUse::SumElements() const
+{
+    m_nTotal = m_nReserved4 + m_nReserved8 + m_nReserved12 + m_nVolatile16 + m_nReserved20 + m_nReserved24 + m_nVolatile28;
+}
+
+int AurMemUse::GetVolatileMem()
+{
+    return m_nVolatile16 + m_nVolatile28;
+}
+
+int AurMemUse::GetNonVolatileMem()
+{
+    return m_nTotal - m_nVolatile16 - m_nVolatile28;
+}
+
+void AurMemUse::Clear()
+{
+    m_nTotal = 0;
+    m_nReserved4 = 0;
+    m_nReserved8 = 0;
+    m_nReserved12 = 0;
+    m_nVolatile16 = 0;
+    m_nReserved20 = 0;
+    m_nReserved24 = 0;
+    m_nVolatile28 = 0;
+}
+
 extern bool g_bKeepHistory;
 static const int cullwithLOD = 0;
 // A part still to be measured by GetLooseBoundingBox, with its place in the world.
@@ -1849,9 +1919,6 @@ PartCloth::~PartCloth()
     delete[] m_pPositions;
     delete[] m_pNormals;
     delete[] m_pOldPositions;
-//
-//
-//
     ((MdlNodeCloth*)m_pNode)->ReleaseVertexBuffer(m_nVertexPool);
 }
 

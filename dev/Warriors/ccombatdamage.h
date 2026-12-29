@@ -60,6 +60,27 @@ class CCombatDamageInfo
 {
 public:
     static const int COMBAT_DAMAGE_HOLD_DURATION;
+
+    int m_nDamage;
+    unsigned __int64 m_nEndTime;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CCombatDamageStack
+//  The damage a creature has taken of late, oldest first.
+///////////////////////////////////////////////////////////////////////////////
+
+class CCombatDamageStack
+{
+public:
+    void AddDamage(int nDamage, int nDuration);
+    void Update();
+    int GetStackSize();
+    CCombatDamageInfo* GetStackElement(int nElement);
+    void FreeStackElement(int nElement);
+    int GetTotalDamage();
+
+    CExoArrayList<CCombatDamageInfo*> m_lDamage;
 };
 
 ///////////////////////////////////////////////////////////////////////////////

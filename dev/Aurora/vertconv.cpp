@@ -351,3 +351,40 @@ void InitVertexConv()
         }
     }
 }
+
+///////////////////////////////////////////////////////////////////////////////
+//  TokenMemoryManager
+//
+//  The console's memory of push buffer tokens: here the lists come from the
+//  heap and there are no tokens.
+///////////////////////////////////////////////////////////////////////////////
+
+class TokenMemoryManager
+{
+public:
+    void* TokenListMalloc(unsigned int nSize);
+    void TokenListFree(void* pList);
+    void* TokenMalloc(unsigned int nSize);
+    void TokenFree(void* pToken);
+
+    unsigned int m_nListSize;               // +0
+};
+
+void* TokenMemoryManager::TokenListMalloc(unsigned int nSize)
+{
+    m_nListSize = nSize;
+    return malloc(nSize);
+}
+
+void TokenMemoryManager::TokenListFree(void* pList)
+{
+}
+
+void* TokenMemoryManager::TokenMalloc(unsigned int nSize)
+{
+    return NULL;
+}
+
+void TokenMemoryManager::TokenFree(void* pToken)
+{
+}
