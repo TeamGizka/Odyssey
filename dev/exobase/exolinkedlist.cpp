@@ -121,31 +121,31 @@ CExoLinkedListNode* CExoLinkedList::AddTail(void* pData)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+///////////////////////////////////////////////////////////////////////////////
+// CExoLinkedList::AddAfter
+///////////////////////////////////////////////////////////////////////////////
+CExoLinkedListNode* CExoLinkedList::AddAfter(void* pData, CExoLinkedListNode* pPosition)
+{
+    if (!pPosition)
+    {
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoLinkedList::AddAfter() Position parameter is NULL");
+        return NULL;
+    }
+    CExoLinkedListNode* pNode = new CExoLinkedListNode();
+    pNode->m_pNext = pPosition->m_pNext;
+    if (pPosition->m_pNext)
+        pPosition->m_pNext->m_pPrev = pNode;
+    pPosition->m_pNext = pNode;
+    pNode->m_pPrev = pPosition;
+    pNode->m_pData = pData;
+    if (m_pTail == pPosition)
+        m_pTail = pNode;
+    if (!m_pHead)
+        m_pHead = pNode;
+    m_nCount++;
+    return pNode;
+}
+
 //
 //
 //
@@ -347,6 +347,44 @@ void* CExoLinkedList::RemoveHead()
         m_pTail = m_pHead;
     else
         m_pHead->m_pPrev = NULL;
+    delete pNode;
+    m_nCount--;
+    return pData;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+///////////////////////////////////////////////////////////////////////////////
+// CExoLinkedList::RemoveTail
+///////////////////////////////////////////////////////////////////////////////
+void* CExoLinkedList::RemoveTail()
+{
+    CExoLinkedListNode* pNode = m_pTail;
+    if (!pNode)
+    {
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoLinkedList::RemoveTail() Removing from empty List");
+        return NULL;
+    }
+    void* pData = pNode->m_pData;
+    m_pTail = pNode->m_pPrev;
+    if (!m_pTail)
+        m_pHead = m_pTail;
+    else
+        m_pTail->m_pNext = NULL;
     delete pNode;
     m_nCount--;
     return pData;
