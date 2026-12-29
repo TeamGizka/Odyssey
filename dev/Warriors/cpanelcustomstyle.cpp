@@ -435,7 +435,7 @@ void CPanelCustomStyle::SetExtent(const CGuiExtent& cExtent)
 }
 
 // PC 0x0054B9C0
-void CPanelCustomStyle::OnStyleSelect(CGuiControl* pControl, long nParam)
+void CPanelCustomStyle::OnStyleClicked(CGuiControl* pControl, long nParam)
 {
     SetActiveControl(pControl, TRUE);
 }
@@ -473,7 +473,7 @@ void CPanelCustomStyle::FillStyles()
         m_lButtons[nStyle].AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelCustomStyle::OnExit);
         m_lButtons[nStyle].AddEvent(GUIEVENT_SELECT_UP, this, (PFNGUIEVENT)&CPanelCustomStyle::OnX);
         m_lButtons[nStyle].AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStyle::OnX);
-        m_lButtons[nStyle].AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnStyleSelect);
+        m_lButtons[nStyle].AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnStyleClicked);
         CGuiButton& cButton = m_lButtons[nStyle];
         cButton.SetMouseClicks(TRUE);
         cButton.SetSelectable(TRUE);

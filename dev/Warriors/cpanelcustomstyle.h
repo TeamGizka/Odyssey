@@ -35,7 +35,7 @@ public:
     virtual ~CPanelCustomStyle();
     virtual void SetExtent(const CGuiExtent& cExtent);
 
-    void OnStyleSelect(CGuiControl* pControl, long nParam);
+    void OnStyleClicked(CGuiControl* pControl, long nParam);
     void OnPageUp(CGuiControl* pControl, long nParam);
     void OnPageDown(CGuiControl* pControl, long nParam);
     void OnRStickUp(CGuiControl* pControl, long nParam);
@@ -60,7 +60,7 @@ public:
     void CloseDown();
     void GrabModelView();
     void OnEnterStyle(CGuiControl* pControl, long nParam);
-    void OnStyleClicked(CGuiControl* pControl, long nParam);
+
     void OnY(CGuiControl* pControl, long nParam);
     void UpdateAText();
     void UpdateXText();
