@@ -3861,6 +3861,11 @@ BOOL CCombatAI::GetNeutralStatus(unsigned short nStatus)
     return m_cNeutralStatusList.HasStatus(nStatus);
 }
 
+BOOL CCombatAI::GetNeutralStatus(unsigned short nStatus, unsigned long nFlags)
+{
+    return m_cNeutralStatusList.HasStatus(nStatus, nFlags);
+}
+
 // PC 0x00438300
 unsigned long CCombatAI::GetNeutralStatusFlag(unsigned short nStatus)
 {

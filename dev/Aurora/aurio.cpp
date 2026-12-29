@@ -403,6 +403,22 @@ IODispatcher* IODispatcher::GetRef()
     return g_pIODispatcher;
 }
 
+bool IODispatcher::Write(MaxTree* pTree, char* sFileName)
+{
+    static char sPath[64];
+
+    if (sFileName)
+    {
+        safesprintf(sPath, sizeof(sPath), "d:\\override\\%s", sFileName);
+    }
+    else
+    {
+        safesprintf(sPath, sizeof(sPath), "d:\\override\\%s.mdl", pTree->m_sName);
+    }
+    fclose(fopen(sPath, "wb"));
+    return false;
+}
+
 bool IODispatcher::Write(MaxTree* pTree, FILE* pModelFile, FILE* pVertexFile)
 {
     if (pVertexFile != NULL)

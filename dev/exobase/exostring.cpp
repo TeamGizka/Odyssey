@@ -392,6 +392,21 @@ BOOL CExoString::operator>=(const CExoString& sString) const
     return TRUE;
 }
 
+BOOL CExoString::operator>=(const char* szString) const
+{
+    if (m_sString != NULL && szString != NULL)
+    {
+        return strcmp(m_sString, szString) >= 0;
+    }
+    if ((m_sString != NULL || szString != NULL) &&
+        (szString == NULL || szString[0] != 0) &&
+        m_sString == NULL)
+    {
+        return FALSE;
+    }
+    return TRUE;
+}
+
 // PC 0x00653C30
 char CExoString::operator[](int nIndex) const
 {

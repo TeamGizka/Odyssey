@@ -4467,6 +4467,22 @@ void CCreature::CombatAnimationCallBack(CAurObject* pObject, char* szEvent, void
     }
 }
 
+void CCreature::PlayLoopingSound(unsigned long nSound, int bPlay)
+{
+    EXOASSERT(nSound < sizeof(m_aSoundCues) / sizeof(m_aSoundCues[0]));
+    if (bPlay)
+    {
+        if (!m_aSoundCues[nSound].m_bPlaying)
+        {
+            PlayLoopingSound(&m_aSoundCues[nSound], g_pCreatureSounds[nSound], 0xFFFFFFFF);
+        }
+    }
+    else
+    {
+        m_aSoundCues[nSound].Stop(TRUE);
+    }
+}
+
 // PC 0x004C05C0
 void CCreature::SetAlignment(int nAlignment)
 {
@@ -4682,7 +4698,6 @@ void CCreature::DoDying(int bScripted, int nDeathType, int bReserved)
 
     if (GetStatus(STATUS_HENCHMAN_SUPPORT))
     {
-//
         if (GetIsSelectedHenchman())
         {
             CPlayerCreature* pSupported = g_pAppBase->GetCampaign()->GetPlayerCreature();
@@ -4964,21 +4979,6 @@ void CCreature::SlamVFXCallBack(CAurObject* pObject, char* szEvent, void* pUserD
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -7728,6 +7728,27 @@ BOOL CCreature::HasConversation()
     return &GetConversation() != NULL;
 }
 
+void CCreature::CastSpell(char* sSpell, CObjectId oidTarget)
+{
+    C2DA* pSpells = g_pRules->Get2DArrays()->GetSpellsTable();
+    if (sSpell && pSpells)
+    {
+        CExoString sName(sSpell);
+        CExoString sEntry;
+        for (int nSpell = 0; nSpell < pSpells->GetNumRows(); nSpell++)
+        {
+            if (pSpells->GetCExoStringEntry(nSpell, "Name", &sEntry))
+            {
+                if (sEntry == sName)
+                {
+                    CastSpell(nSpell, oidTarget, -1, -1, 1.0f);
+                    break;
+                }
+            }
+        }
+    }
+}
+
 // PC 0x004CE6A0
 void CCreature::CastSpell(int nSpell, CObjectId oidTarget, int nMove, int nStyle, float fRangeMod)
 {
@@ -8141,27 +8162,6 @@ void CCreature::ResolveSound(int nSound)
     SoundSource_PlaySoundSet(nEntry);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

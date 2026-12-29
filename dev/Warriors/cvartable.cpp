@@ -152,6 +152,11 @@ void CScriptVarTable::SetString(unsigned long oidObject, unsigned short nIndex, 
     *pVar->m_psValue = sValue;
 }
 
+void CScriptVarTable::SetObject(unsigned long oidObject, unsigned short nIndex, CObjectId& oidValue)
+{
+    MatchIndex(oidObject, nIndex, SCRIPTVAR_TYPE_OBJECT, TRUE)->m_oidValue = oidValue.GetId();
+}
+
 // PC 0x00472C60
 void CScriptVarTable::SetObject(unsigned long oidObject, unsigned short nIndex, unsigned long oidValue)
 {

@@ -184,20 +184,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00474730
 CFSM::CFSM()
@@ -290,6 +276,20 @@ BOOL CFSM::SetState(int nState)
         bResult = TRUE;
     }
     return bResult;
+}
+
+int CFSM::Feed()
+{
+    int nFirst = m_nState * m_nNumInputs;
+    for (int i = nFirst; i < nFirst + m_nNumInputs; i++)
+    {
+        if (m_pTransitions[i] != -1)
+        {
+            m_nState = m_pTransitions[i];
+            return i - nFirst;
+        }
+    }
+    return -1;
 }
 
 // PC 0x00474950

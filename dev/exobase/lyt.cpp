@@ -243,19 +243,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0065EA50
 CLYT::CLYT()
@@ -370,6 +357,19 @@ static int LoadLayoutReadLine(char** ppText, char* szLine, int nMaxLength)
 }
 
 #define LAYOUT_LINE_LENGTH              512
+
+BOOL CLYT::LoadLayout(const CExoString& sLayout, char** ppData, int* pnSize)
+{
+    SetResRef(CResRef(sLayout), FALSE);
+    if (!m_pRes->Demand())
+    {
+        return FALSE;
+    }
+    *ppData = (char*)m_pRes->GetLYTDataPtr();
+    *pnSize = m_pRes->GetLYTSize();
+    m_bLayoutLoaded = TRUE;
+    return TRUE;
+}
 
 // PC 0x0065EBF0
 BOOL CLYT::LoadLayout(const CExoString& sLayout)

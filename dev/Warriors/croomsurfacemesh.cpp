@@ -396,4 +396,10 @@ float CRoomSurfaceMesh::ComputeHeight(Vector vPosition, int bWalkable, int bDriv
     }
 }
 
+float CRoomSurfaceMesh::ComputeHeight(int nFace, Vector vPosition)
+{
+    Vector vPoint(vPosition.m_fX, vPosition.m_fY, -9.0f);
+    return PlaneHeightAtPoint(GetTriangleNormal(nFace), GetTriangleDistance(nFace), vPoint);
+}
+
 #pragma optimize("s", on)

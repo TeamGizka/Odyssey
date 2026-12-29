@@ -2780,6 +2780,48 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
     }
 }
 
+CRoom* CArea::LoadRooms(CLYT* pLayout)
+{
+    int nRooms = pLayout->GetRoomCount();
+    if (nRooms == 0)
+    {
+        return NULL;
+    }
+
+    CRoom* pRooms = new CRoom[nRooms];
+    int nRoom;
+    int nOther;
+    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    {
+        pRooms[nRoom].SetResRef(pLayout->GetRoomName(nRoom));
+        pRooms[nRoom].SetPosition(pLayout->GetRoomPosition(nRoom));
+        pRooms[nRoom].LoadWalkMesh();
+        pRooms[nRoom].TransformToWorld();
+    }
+
+    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    {
+        for (nOther = nRoom + 1; nOther < nRooms; nOther++)
+        {
+            pRooms[nRoom].WeldRoom(pRooms[nOther], 0.01f);
+        }
+    }
+
+    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    {
+        for (nOther = nRoom + 1; nOther < nRooms; nOther++)
+        {
+            pRooms[nRoom].SetRoomAdjacency(pRooms[nOther], nRoom, nOther);
+        }
+    }
+
+    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    {
+        pRooms[nRoom].ComputeMeshNormals();
+    }
+    return pRooms;
+}
+
 // PC 0x004AD960
 void CArea::DotArtLoadScene(CIniParser& cParser)
 {
@@ -2965,48 +3007,6 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
     return TRUE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

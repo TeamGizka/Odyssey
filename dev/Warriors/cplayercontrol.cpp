@@ -982,6 +982,15 @@ void CPlayerControlCamRelative::SetMaxSpeed(float fMaxSpeed)
     }
 }
 
+float CPlayerControlCamRelative::GetAcceleration()
+{
+    if (GetPlayer())
+    {
+        return GetPlayer()->m_pAppearance->m_fRunAcceleration;
+    }
+    return DEFAULT_MAX_ACCELERATION;
+}
+
 void CPlayerControlCamRelative::SetAcceleration(float fAcceleration)
 {
     if (GetPlayer())
