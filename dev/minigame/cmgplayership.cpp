@@ -37,8 +37,6 @@
 extern CAurScene* g_pScene;
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
-static float s_fExitSpeed = 1.0f;
-
 // PC 0x00689520
 CMGPlayerShip::CMGPlayerShip()
 {
@@ -223,9 +221,10 @@ void CMGPlayerShip::Update(float fDeltaTime)
 
             Vector vPosition = GetPosition();
 
-            vPosition.m_fY += s_fExitSpeed;
+            static float g_fZipForward = 1.0f;
+            vPosition.m_fY += g_fZipForward;
             SetPosition(vPosition);
-            s_fExitSpeed *= 1.05f;
+            g_fZipForward *= 1.05f;
         }
 
         if (m_fTargetRoll - MGSHIP_TURN_TOLERANCE > m_fRoll)

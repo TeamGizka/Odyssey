@@ -5696,11 +5696,11 @@ void D3DRender::CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, in
 // PC 0x005D1F10
 void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& lstVertices)
 {
-    static AurDirectX::RequestPoolManager* pManager = AurDirectX::RequestPoolManager::GetRef();
-    static unsigned int nPool;
-    static int nRequest = pManager->RequestVertexPool(lstVertices.m_nCount * sizeof(RenderVertexVC), D3DUSAGE_DYNAMIC,
-                                                      D3DFVF_XYZ | D3DFVF_DIFFUSE, &nPool, cm_lpd3dDevice);
-    static int nPoolVertices = lstVertices.m_nCount;
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    static unsigned int vertexToken;
+    static int garbage = manRef->RequestVertexPool(lstVertices.m_nCount * sizeof(RenderVertexVC), D3DUSAGE_DYNAMIC,
+                                                      D3DFVF_XYZ | D3DFVF_DIFFUSE, &vertexToken, cm_lpd3dDevice);
+    static int currSize = lstVertices.m_nCount;
     if (lstVertices.m_nCount == 0)
     {
         return;
@@ -5714,15 +5714,15 @@ void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& 
     int i;
     if (nMode != Aurora::PRIMITIVE_LINE_LOOP)
     {
-        if (nPoolVertices < lstVertices.m_nCount)
+        if (currSize < lstVertices.m_nCount)
         {
-            if (!pManager->ResizePool(nPool, lstVertices.m_nCount * sizeof(RenderVertexVC), cm_lpd3dDevice))
+            if (!manRef->ResizePool(vertexToken, lstVertices.m_nCount * sizeof(RenderVertexVC), cm_lpd3dDevice))
             {
                 return;
             }
-            nPoolVertices = lstVertices.m_nCount;
+            currSize = lstVertices.m_nCount;
         }
-        pVertices = (RenderVertexVC*)pManager->LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
+        pVertices = (RenderVertexVC*)manRef->LockPool(vertexToken, 0, 0, D3DLOCK_DISCARD);
         for (i = 0; i < lstVertices.m_nCount; i++)
         {
             pVertices[i].position[0] = lstVertices[i].m_fX;
@@ -5730,19 +5730,19 @@ void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& 
             pVertices[i].position[2] = lstVertices[i].m_fZ;
             pVertices[i].color = nColor;
         }
-        pManager->UnlockPool(nPool);
+        manRef->UnlockPool(vertexToken);
     }
     else
     {
-        if (nPoolVertices < lstVertices.m_nCount + 1)
+        if (currSize < lstVertices.m_nCount + 1)
         {
-            if (!pManager->ResizePool(nPool, (lstVertices.m_nCount + 1) * sizeof(RenderVertexVC), cm_lpd3dDevice))
+            if (!manRef->ResizePool(vertexToken, (lstVertices.m_nCount + 1) * sizeof(RenderVertexVC), cm_lpd3dDevice))
             {
                 return;
             }
-            nPoolVertices = lstVertices.m_nCount + 1;
+            currSize = lstVertices.m_nCount + 1;
         }
-        pVertices = (RenderVertexVC*)pManager->LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
+        pVertices = (RenderVertexVC*)manRef->LockPool(vertexToken, 0, 0, D3DLOCK_DISCARD);
         for (i = 0; i < lstVertices.m_nCount; i++)
         {
             pVertices[i].position[0] = lstVertices[i].m_fX;
@@ -5754,10 +5754,10 @@ void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& 
         pVertices[lstVertices.m_nCount].position[1] = lstVertices[0].m_fY;
         pVertices[lstVertices.m_nCount].position[2] = lstVertices[0].m_fZ;
         pVertices[lstVertices.m_nCount].color = nColor;
-        pManager->UnlockPool(nPool);
+        manRef->UnlockPool(vertexToken);
     }
-    pManager->UnlockPool(nPool);
-    IDirect3DVertexBuffer9* pBuffer = pManager->GetPool(nPool);
+    manRef->UnlockPool(vertexToken);
+    IDirect3DVertexBuffer9* pBuffer = manRef->GetPool(vertexToken);
     if (g_LogRenderPaths)
         RenderSystem::Log("  DrawFromVerts()\n");
     Dx9State::SetStreamSource(0, pBuffer, 0, sizeof(RenderVertexVC));

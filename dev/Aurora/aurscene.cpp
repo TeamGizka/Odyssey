@@ -1554,7 +1554,7 @@ extern "C"
 char* (*AurGetResourceImagePath)() = GetDefaultResourceImagePath;
 int (*AurAddResourceImageFile)(char*, int) = NoAddResourceImageFile;
 int (*AurRemoveResourceImageFile)(char*) = NoResourceImageFile;
-int (*AurGetResourceImageFileState)(char*) = NoResourceImageFile;
+int (*AurResourceImageFileState)(char*) = NoResourceImageFile;
 int (*AurResourceImageFileExists)(char*) = NoResourceImageFile;
 unsigned int (*AurGetResourceImageFileSize)(char*) = NoResourceImageFileSize;
 }
@@ -2877,8 +2877,8 @@ void Scene::RenderStencilShadowsForThisLight(PartLight& light, float fOpacity, i
         return;
     }
 
-    static unsigned long nPool = D3DRender::RequestPool(Aurora::POOL_VERTEX, STENCIL_SHADOW_VERTICES * sizeof(RenderVertexVC), 66, 17, &nPool);
-    RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
+    static unsigned long nVertexToken = D3DRender::RequestPool(Aurora::POOL_VERTEX, STENCIL_SHADOW_VERTICES * sizeof(RenderVertexVC), 66, 17, &nVertexToken);
+    RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(nVertexToken, 0, 0, D3DLOCK_DISCARD);
     if (fRadius > STENCIL_SHADOW_MAXIMUM_RADIUS)
     {
         pVertices[0].position[0] = m_vSceneFocus.m_fX;
@@ -2919,8 +2919,8 @@ void Scene::RenderStencilShadowsForThisLight(PartLight& light, float fOpacity, i
         pVertices[i + 1].position[2] = m_vSceneFocus.m_fZ;
         pVertices[i + 1].color = nEdgeColor;
     }
-    D3DRender::RenderObjectsVC(Aurora::PRIMITIVE_TRIANGLE_FAN, nPool, STENCIL_SHADOW_VERTICES);
-    D3DRender::UnlockPool(nPool);
+    D3DRender::RenderObjectsVC(Aurora::PRIMITIVE_TRIANGLE_FAN, nVertexToken, STENCIL_SHADOW_VERTICES);
+    D3DRender::UnlockPool(nVertexToken);
     D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
 }
 

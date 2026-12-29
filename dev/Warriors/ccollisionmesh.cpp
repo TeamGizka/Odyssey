@@ -1003,8 +1003,8 @@ void CCollisionMesh::SetTriangleCount(int nCount)
 // PC 0x00430950
 Vector CCollisionMesh::WorldToLocal(const Vector& vPosition)
 {
-    static Quaternion qIdentity;
-    static Vector vLocal;
+    static Quaternion q;
+    static Vector v;
 
     if (m_nType)
     {
@@ -1014,9 +1014,9 @@ Vector CCollisionMesh::WorldToLocal(const Vector& vPosition)
     PartAABB* pWalkMesh = GetWalkMesh();
     if (pWalkMesh)
     {
-        vLocal = vPosition;
-        pWalkMesh->GetLocal(vLocal, qIdentity);
-        return vLocal;
+        v = vPosition;
+        pWalkMesh->GetLocal(v, q);
+        return v;
     }
     return -m_qOrientation * (vPosition - m_vWorldPosition) - m_vPosition;
 }

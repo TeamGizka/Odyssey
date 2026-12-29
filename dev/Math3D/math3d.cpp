@@ -639,19 +639,19 @@ int polyhit(const Vector* pVertices, int nVertices, const Vector& vNormal,
 
     static Vector the_point(0.0f, 0.0f, 0.0f);
     static Vector side(0.0f, 0.0f, 0.0f);
-    static Vector edge(0.0f, 0.0f, 0.0f);
+    static Vector vDiff(0.0f, 0.0f, 0.0f);
     float fPosition = fStart / (fStart - fEnd);
     the_point = (1.0f - fPosition) * vStart + fPosition * vEnd;
     int nHit = 1;
     int nShortEdges = 0;
     for (int i = 0; nHit && i < nVertices; i++)
     {
-        edge = pVertices[(i + 1) % nVertices] - pVertices[i];
-        if (edge * edge < 1e-6f)
+        vDiff = pVertices[(i + 1) % nVertices] - pVertices[i];
+        if (vDiff * vDiff < 1e-6f)
         {
             nShortEdges++;
         }
-        side = cross(edge, the_point - pVertices[i]);
+        side = cross(vDiff, the_point - pVertices[i]);
         nHit = side * vNormal >= -POLYHIT_EDGE_TOLERANCE;
     }
     if (nShortEdges >= nVertices - 2)

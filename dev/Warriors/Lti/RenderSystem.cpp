@@ -28,7 +28,7 @@ UINT RenderSystem::iCurDev = NO_ADAPTER;
 RenderDevice* RenderSystem::pCurDev = NULL;
 RenderSettings RenderSystem::r_settings;
 
-static int s_bDeviceLost = FALSE;
+int RenderSystem::ResetDevice = FALSE;
 bool g_bDeviceResetting = false;
 static char s_szLogMode[] = "w";
 
@@ -238,7 +238,7 @@ HRESULT RenderSystem::ApplySettings(RenderSettings* pSettings)
     D3DRender::SetFrameBufferTexturesLoaded(pSettings->m_bFrameBufferEffects);
     if (bReset)
     {
-        s_bDeviceLost = TRUE;
+        ResetDevice = TRUE;
         g_bDeviceResetting = true;
     }
     iCurDev = pSettings->m_nAdapter;
@@ -315,14 +315,14 @@ bool RenderSystem::CheckDevice()
 {
     if (pCurDev == NULL)
         return false;
-    if (!s_bDeviceLost)
+    if (!ResetDevice)
     {
         HRESULT hResult = pCurDev->m_pD3DDevice->TestCooperativeLevel();
         if (hResult == D3DERR_DEVICELOST)
             return false;
         if (hResult == D3D_OK)
             return true;
-        s_bDeviceLost = TRUE;
+        ResetDevice = TRUE;
         g_bDeviceResetting = true;
     }
     DestroyDeviceResources();
@@ -349,7 +349,7 @@ bool RenderSystem::CheckDevice()
     CreateDeviceResources();
     Dx9State::ApplyDefaults();
     Dx9State::SetRenderState(D3DRS_MULTISAMPLEANTIALIAS, r_settings.m_nAntiAliasing != 0);
-    s_bDeviceLost = FALSE;
+    ResetDevice = FALSE;
     g_bDeviceResetting = false;
     return true;
 }

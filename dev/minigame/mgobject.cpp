@@ -18,7 +18,7 @@ extern CAurScene* g_pScene;
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
 char* CMGObject::m_sElementNames[4] = {"NONE", "BODY", "MIND", "SPIRIT"};
-static char s_sDamageAnimation[] = "damage0 ";
+//
 
 //
 //
@@ -375,7 +375,7 @@ CMGProjectile* CMGObject::Fire(CMGWeaponDef nWeapon, CMGWeaponId eWeaponId, int 
 // PC 0x00685EE0
 Vector& CMGObject::GetWeaponHook(CMGWeaponId eWeaponId, int nHook)
 {
-    static Vector vHook;
+    static Vector rv;
     Quaternion qOrientation;
     CAurPart* pHook;
 
@@ -389,18 +389,18 @@ Vector& CMGObject::GetWeaponHook(CMGWeaponId eWeaponId, int nHook)
         break;
     default:
         EXOWARNING(FALSE, "CMGObject::GetWeaponHook(): Unknown weapon id");
-        vHook.m_fX = vHook.m_fY = vHook.m_fZ = 0.0f;
-        return vHook;
+        rv.m_fX = rv.m_fY = rv.m_fZ = 0.0f;
+        return rv;
     }
 
     if (pHook == NULL)
     {
-        vHook.m_fX = vHook.m_fY = vHook.m_fZ = 0.0f;
-        return vHook;
+        rv.m_fX = rv.m_fY = rv.m_fZ = 0.0f;
+        return rv;
     }
 
-    pHook->GetWorld(vHook, qOrientation);
-    return vHook;
+    pHook->GetWorld(rv, qOrientation);
+    return rv;
 }
 
 // PC 0x00685FC0
@@ -447,8 +447,9 @@ bool CMGObject::TakeDamage(int nDamage)
             int nDamageLevel = (int)((float)m_nDamage / (float)m_nMaxDamage * 100.0f) / 25;
             if (nDamageLevel != m_nDamageLevel)
             {
-                s_sDamageAnimation[7] = '0' + nDamageLevel;
-                m_pModel->PlayAnimation(s_sDamageAnimation, 1.0f, 1, 0.0f, -1.0f, NULL);
+                static char sAnimName[] = "damage0 ";
+                sAnimName[7] = '0' + nDamageLevel;
+                m_pModel->PlayAnimation(sAnimName, 1.0f, 1, 0.0f, -1.0f, NULL);
                 m_nDamageLevel = nDamageLevel;
             }
 
@@ -475,7 +476,6 @@ bool CMGObject::InRange(CMGObject* pOther)
     return false;
 }
 
-//
 //
 //
 //

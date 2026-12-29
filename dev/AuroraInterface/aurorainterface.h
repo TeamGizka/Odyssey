@@ -183,7 +183,7 @@ extern "C"
 extern char* (*AurGetResourceImagePath)();
 extern int (*AurAddResourceImageFile)(char*, int);
 extern int (*AurRemoveResourceImageFile)(char*);
-extern int (*AurGetResourceImageFileState)(char*);
+extern int (*AurResourceImageFileState)(char*);
 extern int (*AurResourceImageFileExists)(char*);
 extern unsigned int (*AurGetResourceImageFileSize)(char*);
 extern void* (*AurGetResource)(char*, char*, int*, unsigned short*);

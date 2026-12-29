@@ -242,7 +242,7 @@ void RoomSceneManager::RemoveSpecialDynamicPart(Part* pPart)
 // Frames between two checks of the visible rooms still to load.
 #define AUR_LOCAL_NODE_FRAMES 10
 #define AUR_VISIBLE_ROOM_LOAD_FRAMES 5
-// The state AurGetResourceImageFileState gives for an image file that is ready to read.
+// The state AurResourceImageFileState gives for an image file that is ready to read.
 #define AUR_RESOURCE_IMAGE_FILE_READY 2
 
 // PC 0x00613EF0
@@ -362,7 +362,7 @@ void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
             {
                 char sFileName[64];
                 sprintf(sFileName, "%s-a", pVisibleRoom->m_sName);
-                if (AurGetResourceImageFileState(sFileName) != AUR_RESOURCE_IMAGE_FILE_READY)
+                if (AurResourceImageFileState(sFileName) != AUR_RESOURCE_IMAGE_FILE_READY)
                 {
                     return;
                 }

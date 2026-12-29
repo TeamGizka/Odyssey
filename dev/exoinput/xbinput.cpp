@@ -607,13 +607,13 @@ CActionTrigger* CXbInput::GetCombatInput()
 // PC 0x00667810
 const CActionTrigger** CXbInput::GetMinigameInput()
 {
-    static const CActionTrigger* apActions[NUM_PLAYERS];
-    apActions[0] = GetInputDefault(m_cMinigameInput.m_aActions, m_cMinigameInput.m_anActions, m_cMinigameInput.m_anModes, NUM_MINIGAME_ACTIONS, 0);
+    static const CActionTrigger* rv[NUM_PLAYERS];
+    rv[0] = GetInputDefault(m_cMinigameInput.m_aActions, m_cMinigameInput.m_anActions, m_cMinigameInput.m_anModes, NUM_MINIGAME_ACTIONS, 0);
     if (m_cMinigameInput.m_pActionsSec && m_anActiveGamepads[1] != -1)
-        apActions[1] = GetInputDefault(m_cMinigameInput.m_pActionsSec, m_cMinigameInput.m_anActions, m_cMinigameInput.m_anModes, NUM_MINIGAME_ACTIONS, 1);
+        rv[1] = GetInputDefault(m_cMinigameInput.m_pActionsSec, m_cMinigameInput.m_anActions, m_cMinigameInput.m_anModes, NUM_MINIGAME_ACTIONS, 1);
     else
-        apActions[1] = NULL;
-    return apActions;
+        rv[1] = NULL;
+    return rv;
 }
 
 // PC 0x00667610

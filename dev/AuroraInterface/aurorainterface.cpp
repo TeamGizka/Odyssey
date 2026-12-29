@@ -211,7 +211,7 @@ CAuroraInterface::CAuroraInterface()
     AurGetResourceImagePath = GetResourceImagePath;
     AurAddResourceImageFile = AddResourceImageFile;
     AurRemoveResourceImageFile = RemoveResourceImageFile;
-    AurGetResourceImageFileState = GetResourceImageFileState;
+    AurResourceImageFileState = GetResourceImageFileState;
     AurResourceImageFileExists = ResourceImageFileExists;
     AurGetResourceImageFileSize = GetResourceImageFileSize;
     AurGetResource = GetResource;

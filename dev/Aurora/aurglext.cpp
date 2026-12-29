@@ -140,14 +140,14 @@ bool CheckExtension(char* sExtension, unsigned char const* sExtensions)
 // PC 0x0061D330
 int AurGetAvailableStencilBits()
 {
-    static int returnval = -1;
+    static int stencilbits = -1;
 
-    if (returnval == -1)
+    if (stencilbits == -1)
     {
-        D3DRender::GetStencilBits(&returnval);
+        D3DRender::GetStencilBits(&stencilbits);
     }
 
-    return returnval;
+    return stencilbits;
 }
 
 // PC 0x0061D350

@@ -163,12 +163,12 @@ int CAurInternalDX::Initialize(HWND hApplicationWindow, HWND hRenderWindow,
                                unsigned char nBitsPerPixel, unsigned int nRefreshRate,
                                BOOL bFullScreen, int nColorDepth, int nDepthBits)
 {
-    static int initialized = 1;
+    static int notinitialized = 1;
 
     m_nHeadLightEnabled = 0xffff;
-    if (initialized)
+    if (notinitialized)
     {
-        initialized = 0;
+        notinitialized = 0;
         D3DRender::InitRenderSystem();
     }
     if (FAILED(RenderSystem::Init(hApplicationWindow)))

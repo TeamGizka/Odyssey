@@ -353,9 +353,9 @@ CWalkToPoint* CStateMesh::GetWalkTo(int nWalkTo)
 // PC 0x004033A0
 const Vector& CWalkToPoint::GetWorldPosition(Vector vPosition, Quaternion qOrientation)
 {
-    static Vector vWorldPosition;
-    vWorldPosition = vPosition + qOrientation * m_vPosition;
-    return vWorldPosition;
+    static Vector rv;
+    rv = vPosition + qOrientation * m_vPosition;
+    return rv;
 }
 
 // PC 0x00403530

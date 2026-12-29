@@ -78,7 +78,7 @@ static bool bSettingUpTransition = false;
 bool bPlayingWaitSounds = false;
 
 bool NoSoundFlag = false;
-static bool g_bOutOfVoices = false;
+bool FreeSomeSounds = false;
 
 // Set while the player talks
 int g_bInConversation = FALSE;
@@ -2600,11 +2600,11 @@ CSoundVoice* CExoSound::GetFreeVoice()
     {
         if (m_aVoices[i].m_pSoundSource == NULL)
         {
-            g_bOutOfVoices = false;
+            FreeSomeSounds = false;
             return &m_aVoices[i];
         }
     }
-    g_bOutOfVoices = true;
+    FreeSomeSounds = true;
     for (i = 0; i < SOUND_NUM_VOICES; i++)
     {
         if ((m_aVoices[i].m_pSoundSource->m_pSoundCue == NULL || m_aVoices[i].m_pSoundSource->m_pSoundCue->m_pCue == NULL) && !m_aVoices[i].m_pSoundSource->m_bMuted)

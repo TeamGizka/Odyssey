@@ -101,6 +101,6 @@ void AurResFreeDataBytes(void* pResource, unsigned char* pData);
 OpenResource* GetResource(void* pResource);
 
 void AurResRemove(void* pResource);
-extern "C" int (*AurGetResourceImageFileState)(char* sFileName);
+extern "C" int (*AurResourceImageFileState)(char* sFileName);
 
 #endif
