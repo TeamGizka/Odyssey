@@ -3644,6 +3644,11 @@ float CAurRenderOptions::GetAnimateHierarchyLODFarDefault()
     return 24.0f;
 }
 
+float CAurRenderOptions::GetAnimateHierarchyLODFar()
+{
+    return animatehierarchylodfar;
+}
+
 // PC 0x00602780
 void CAurRenderOptions::SetAnimateHierarchyLODFar(float fDistance)
 {
@@ -3748,6 +3753,11 @@ float CAurRenderOptions::GetDanglyBoneLODFarDefault()
     return 24.0f;
 }
 
+float CAurRenderOptions::GetDanglyBoneLODFar()
+{
+    return danglybonelodfar;
+}
+
 // PC 0x00602AB0
 void CAurRenderOptions::SetDanglyBoneLODFar(float fDistance)
 {
@@ -3758,6 +3768,11 @@ void CAurRenderOptions::SetDanglyBoneLODFar(float fDistance)
 float CAurRenderOptions::GetWindUpdateLODFarDefault()
 {
     return 24.0f;
+}
+
+float CAurRenderOptions::GetWindUpdateLODFar()
+{
+    return windupdatelodfar;
 }
 
 // PC 0x00602AD0
