@@ -431,6 +431,26 @@ int CAnimationContainer::GetIgnoreWalkmesh(int nAnimation, CCreature* pCreature)
     return m_pAnimations[0].m_bIgnoreWalkmesh;
 }
 
+int CAnimationContainer::GetMale(int nAnimation, CCreature* pCreature)
+{
+    nAnimation = ConvertAnimVersion(nAnimation, pCreature);
+    if (nAnimation >= 0 && nAnimation < m_nNumAnimations)
+    {
+        return m_pAnimations[nAnimation].m_bMale;
+    }
+    return m_pAnimations[0].m_bMale;
+}
+
+int CAnimationContainer::GetFemale(int nAnimation, CCreature* pCreature)
+{
+    nAnimation = ConvertAnimVersion(nAnimation, pCreature);
+    if (nAnimation >= 0 && nAnimation < m_nNumAnimations)
+    {
+        return m_pAnimations[nAnimation].m_bFemale;
+    }
+    return m_pAnimations[0].m_bFemale;
+}
+
 // PC 0x00405260
 int CAnimationContainer::GetNextModification(int nAnimation, CCreature* pCreature)
 {
@@ -475,26 +495,6 @@ float CAnimationContainer::GetTwitchWeight(int nAnimation, CCreature* pCreature)
     return m_pAnimations[0].m_fTwitchWeight;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
