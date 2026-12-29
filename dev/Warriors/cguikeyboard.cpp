@@ -150,6 +150,22 @@ void CGuiKeyBoard::OnCancelAccept(CGuiControl* pControl, long nParam)
     }
 }
 
+void CGuiKeyBoard::OnNumberButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam >= 1 && pControl->AsButton() != NULL)
+    {
+        CGuiButton* pButton = pControl->AsButton();
+        if (m_sText.GetLength() < KEYBOARD_MAX_TEXT_LENGTH)
+        {
+            SetDefaultText(m_sText + pButton->m_cText.m_cParams.m_sText);
+        }
+    }
+}
+
+void CGuiKeyBoard::OnAlphaButton(CGuiControl* pControl, long nParam)
+{
+}
+
 // PC 0x00530770
 void CGuiKeyBoard::AddCharacter(char* pCharacter)
 {
@@ -210,6 +226,15 @@ void CGuiKeyBoard::AddEventCANCEL(CGuiObject* pObject, PFNKEYBOARDEVENT pfnEvent
     m_pfnCancel = pfnEvent;
 }
 
+void CGuiKeyBoard::OnSpaceBar(CGuiControl* pControl, long nParam)
+{
+    if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && m_sText.GetLength() < KEYBOARD_MAX_TEXT_LENGTH)
+    {
+        CExoString sSpace(" ");
+        SetDefaultText(m_sText + sSpace);
+    }
+}
+
 // PC 0x00530810
 void CGuiKeyBoard::OnBackSpace(CGuiControl* pControl, long nParam)
 {
@@ -256,6 +281,19 @@ void CGuiKeyBoard::OnDefault(CGuiControl* pControl, long nParam)
     SetDefaultText(m_sOriginalText);
 }
 
+void CGuiKeyBoard::SetAlphaLabels()
+{
+}
+
+void CGuiKeyBoard::SetMoveTo()
+{
+}
+
+void CGuiKeyBoard::ClearTriggerPressed()
+{
+    m_bTriggerPressed = FALSE;
+}
+
 // PC 0x0052FB50
 void CGuiKeyBoard::SetDefaultText(const CExoString& sText)
 {
@@ -267,6 +305,10 @@ void CGuiKeyBoard::SetDefaultText(const CExoString& sText)
         sDisplay = sDisplay + sCursor;
     }
     m_lblText.m_cText.m_cParams.SetText(sDisplay);
+}
+
+void CGuiKeyBoard::OnCaps(CGuiControl* pControl, long nParam)
+{
 }
 
 // PC 0x0052FC30
@@ -550,6 +592,10 @@ void CGuiKeyBoardSymbols::OnCancelAccept(CGuiControl* pControl, long nParam)
         pManager->m_pKeyBoard->SetToBeDeleted(FALSE);
         pManager->m_pKeyBoard = NULL;
     }
+}
+
+void CGuiKeyBoardSymbols::OnSelectButton(CGuiControl* pControl, long nParam)
+{
 }
 
 // PC 0x00530AA0
