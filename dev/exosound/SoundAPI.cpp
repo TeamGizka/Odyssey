@@ -9,7 +9,7 @@
 #include <mmsystem.h>
 #include <dsound.h>
 #include <stdio.h>
-#include "exosound.h"
+#include "SoundAPI.h"
 
 // A sound is named by one number: its place in the table, its flags and its channel
 #define SOUND_INVALID               0xFFFFFFFF
