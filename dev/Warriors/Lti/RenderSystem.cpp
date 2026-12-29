@@ -32,7 +32,7 @@ static int s_bDeviceLost = FALSE;
 bool g_bDeviceResetting = false;
 static char s_szLogMode[] = "w";
 
-HWND hWnd;
+HWND ApplicationWindow;
 extern float g_ScrXScale;
 extern float g_ScrYScale;
 
@@ -290,7 +290,7 @@ int RenderSystem::CreateDeviceResources()
 // PC 0x00597B00
 HRESULT RenderSystem::Init(HWND hWindow)
 {
-    hWnd = hWindow;
+    ApplicationWindow = hWindow;
     if (pD3D == NULL)
     {
         pD3D = Direct3DCreate9(D3D_SDK_VERSION);

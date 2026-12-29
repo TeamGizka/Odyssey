@@ -21,9 +21,7 @@ void ModelDestructor(void* pModel);
 void ModelParseField(void* pModel, char* szField);
 extern int animationfootprint;
 extern int g_nModelsRead;
-extern Model* currentmodel;
-// Binary models name their supermodel; 0 loads them without it.
-int usesupermodels = 1;
+extern const int usesupermodels;
 
 // The binary model format this engine reads, and the platform byte of its header.
 #define AURIO_BINARY_VERSION 7
@@ -1392,7 +1390,7 @@ MaxTree* Input::Read(char* sFileName)
     // dofile(sPath);
     safesprintf(sPath, 128, "%s%s", sFileName, ".mdl");
     // dofile(sPath);
-    Model* pModel = currentmodel;
+    Model* pModel = g_ModelParsingFlags.m_pModel;
     g_pMaterialLibrary->RemoveASCIIList();
     return pModel;
 }
@@ -1472,7 +1470,7 @@ MaxTree* Input::Read(FILE* pModelFile, FILE* pVertexFile, FILE* pMaterialFile)
     }
     AurResFree(pModelResource, 0);
     g_pMaterialLibrary->RemoveASCIIList();
-    return currentmodel;
+    return g_ModelParsingFlags.m_pModel;
 }
 // PC 0x006292F0
 MaxTree* IODispatcher::ReadSync(char* sFileName)

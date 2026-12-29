@@ -45,8 +45,8 @@ extern int g_nRenderedTriangles;
 extern int g_nRenderedParts;
 extern int g_nRenderedVertices;
 
-float Scene::binsize;
-static bool g_bLogBuckets = false;
+
+extern bool g_LogRenderPaths;
 const int hitcheckflare = 1;
 Scene* currentscene = 0;
 float alphatest;
@@ -55,7 +55,7 @@ CHitInfo DefaultHitInfo(0, 0);
 float g_fShadowLODFar = CAurRenderOptions::GetShadowLODFarDefault();
 int g_b2PassOcean = CAurRenderOptions::Get2PassOceanDefault();
 float g_fClothLODFar = CAurRenderOptions::GetClothLODFarDefault();
-float g_fGrassBinSize = CAurRenderOptions::GetGrassBinSizeDefault();
+float Scene::binsize = CAurRenderOptions::GetGrassBinSizeDefault();
 int g_FocusModelCount = 0;
 int enableshadows = 1;
 extern const int gpushadows = 1;
@@ -2359,7 +2359,7 @@ void Scene::DoRenderableBuckets(int nStage, List<int>& lstVisible)
 {
     List<ISortedRenderable*>& lstBucket = g_sortedrenderbuckets[nStage];
 
-    if (g_bLogBuckets)
+    if (g_LogRenderPaths)
     {
         RenderSystem::Log("Bucket[%i] has %i elements.\n", nStage, lstBucket.m_nCount);
     }
@@ -2522,7 +2522,7 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
             fRadiusSquared = 0.0f;
         fRadius = sqrtf(fRadiusSquared);
     }
-    static unsigned long renderListToken = D3DRender::RequestPool(0, 16 * sizeof(RenderVertexVC), 2, 0x11, &renderListToken);
+    static unsigned long nVertexToken = D3DRender::RequestPool(0, 16 * sizeof(RenderVertexVC), 2, 0x11, &nVertexToken);
     float fAlpha = fOpacity * SHADOW_OPACITY_SCALE;
     float fFadePerMeter = bFade ? fAlpha / fRadius : 0.0f;
     for (int i = 0; i < lstCasters.m_nCount; i++)
@@ -2580,7 +2580,7 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         if (0.0f > fGap)
             fGap = 0.0f;
         // The quads are the dark core of the shadow and its soft edges.
-        RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(renderListToken, 0, 0, D3DLOCK_DISCARD);
+        RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(nVertexToken, 0, 0, D3DLOCK_DISCARD);
         float fHalfWidth = fWidth * 0.5f;
         float fRed = light.m_vShadowColor.m_fX;
         float fGreen = light.m_vShadowColor.m_fY;
@@ -2623,8 +2623,8 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         pVertices[14].color = nEdgeColor;
         *(Vector*)pVertices[15].position = *(Vector*)pVertices[13].position + vAcross * 0.25f;
         pVertices[15].color = nEdgeColor;
-        D3DRender::UnlockPool(renderListToken);
-        D3DRender::RenderObjectsVC((Aurora::AuroraPrimitiveTypes)4, renderListToken, 16);
+        D3DRender::UnlockPool(nVertexToken);
+        D3DRender::RenderObjectsVC((Aurora::AuroraPrimitiveTypes)4, nVertexToken, 16);
         D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
     }
 }
@@ -2707,8 +2707,8 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
 //
 //
 //
-    static unsigned long renderListToken = D3DRender::RequestPool(0, 4 * sizeof(RenderVertexVC), 66, 0x11, &renderListToken);
-    RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(renderListToken, 0, 0, D3DLOCK_DISCARD);
+    static unsigned long nVertexToken = D3DRender::RequestPool(0, 4 * sizeof(RenderVertexVC), 66, 0x11, &nVertexToken);
+    RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(nVertexToken, 0, 0, D3DLOCK_DISCARD);
     float fRed = pLight->m_vShadowColor.m_fX;
     float fGreen = pLight->m_vShadowColor.m_fY;
     float fBlue = pLight->m_vShadowColor.m_fZ;
@@ -2749,8 +2749,8 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
     pVertices[3].position[1] = fTop;
     pVertices[3].position[2] = 0.0f;
     pVertices[3].color = nColor;
-    D3DRender::UnlockPool(renderListToken);
-    D3DRender::RenderObjectsVC((Aurora::AuroraPrimitiveTypes)4, renderListToken, 4);
+    D3DRender::UnlockPool(nVertexToken);
+    D3DRender::RenderObjectsVC((Aurora::AuroraPrimitiveTypes)4, nVertexToken, 4);
 //
 //
 //
@@ -4138,7 +4138,7 @@ float CAurRenderOptions::GetGrassBinSizeDefault()
 // PC 0x005E79C0
 void CAurRenderOptions::SetGrassBinSize(float fSize)
 {
-    g_fGrassBinSize = fSize;
+    Scene::binsize = fSize;
 }
 
 // PC 0x005F1E10

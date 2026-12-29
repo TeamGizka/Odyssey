@@ -41,8 +41,8 @@ int aabbhitcheckcpu = 1;
 int exportmembers = 1;
 float characterfadenear = 16.0f;
 float characterfadefar = 24.0f;
-int rendercollisionvolumes = 0;
-int enableselectors = 1;
+extern const int rendercollisionvolumes = 0;
+extern const int enableselectors = 1;
 
 static MdlNodeAABB* aabb_mesh;
 static CHitInfo* aabb_hitinfo;
@@ -3807,7 +3807,7 @@ int PartSkin::GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadi
     fRadius = fLength * 1.15f;
     return 3;
 }
-int enableclothbounds = 1;
+extern const int clothdynamicbbox;
 // PC 0x005A0720
 int PartCloth::GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius,
                                  AuroraBoundsType nType)
@@ -3816,7 +3816,7 @@ int PartCloth::GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRad
     {
         return 0;
     }
-    if (enableclothbounds && !equal(m_vMinimum, m_vMaximum))
+    if (clothdynamicbbox && !equal(m_vMinimum, m_vMaximum))
     {
         vMinimum = m_vMinimum;
         vMaximum = m_vMaximum;

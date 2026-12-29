@@ -6,7 +6,6 @@
 #include <string.h>
 #include <stdarg.h>
 
-char g_szEmptyString[] = "";
 
 int CExoString::m_nNumUsedChars = 0;
 int CExoString::m_nNextUnusedExoStringIndex = -1;
@@ -440,7 +439,7 @@ char* CExoString::CStr() const
 {
     if (m_sString == NULL)
     {
-        return g_szEmptyString;
+        return "";
     }
     return m_sString;
 }

@@ -11,8 +11,6 @@
 #define FONTCACHE_TEXTURE_DEPTH 2
 #define FONTCACHE_CELL_SIZE 32
 
-static wchar_t s_sPreloadChars[] = L"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-+=`'\",.!@#$%^&*()<>:;/\\?";
-
 // PC 0x00647720
 CCacheFontManager::CCacheFontManager()
 {
@@ -114,7 +112,7 @@ int CCacheFontManager::LoadFont(char* sFontName)
 
     if (m_apMetaFonts[m_nNumFonts] != NULL && m_apFontCaches[m_nNumFonts] != NULL)
     {
-        while (m_apFontCaches[m_nNumFonts]->PreloadChars(s_sPreloadChars, m_apMetaFonts[m_nNumFonts]))
+        while (m_apFontCaches[m_nNumFonts]->PreloadChars(L"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-+=`'\",.!@#$%^&*()<>:;/\\?", m_apMetaFonts[m_nNumFonts]))
         {
             CResourceLoader::ProcessRequests();
             if (CFontCache::m_iOutstandingResourceRequests > 0)

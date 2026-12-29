@@ -20,8 +20,9 @@ bool disablepostprocessing = false;
 int countnewcontrollers = 0;
 extern List<Model*> Models;
 
-Model* currentmodel;
 int g_nModelsRead = 0;
+// Binary models name their supermodel; 0 loads them without it.
+extern const int usesupermodels = 1;
 
 // PC 0x005B65D0
 char* skipspace(char* sText)

@@ -16,7 +16,7 @@
 
 // Set when the loaded rooms must be worked out again on the next frame.
 int nForceVGUpdate = 0;
-extern int enableselectors;
+extern const int enableselectors;
 int hit_ground_zero = 0;
 List<PartEmitter*> g_emitterbucket;
 List<CAurRoom*> RoomSceneManager::cm_lstRoomsEmpty;

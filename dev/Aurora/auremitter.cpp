@@ -626,7 +626,7 @@ void PartEmitter::moveParticleInheritPart(Particle* pParticle)
     pParticle->m_vPosition += vOffset;
     pParticle->m_vOrigin += vOffset;
 }
-int windignoresdelta = 0;
+extern const int oldwind;
 // PC 0x00630E10
 void PartEmitter::moveParticleWind(Particle* pParticle, int& nCounter, Vector& vWind, float fTimeStep, bool& bChanged)
 {
@@ -636,7 +636,7 @@ void PartEmitter::moveParticleWind(Particle* pParticle, int& nCounter, Vector& v
         vWind = currentscene->GetWindVector(pParticle->m_vPosition, fTimeStep);
         nCounter -= m_lstActive.m_nCount;
     }
-    if (!windignoresdelta)
+    if (!oldwind)
     {
         vWind *= fTimeStep;
     }

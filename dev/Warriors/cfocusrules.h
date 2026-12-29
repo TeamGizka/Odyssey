@@ -39,8 +39,8 @@ public:
     void Clean();
     void LoadRules();
 
-    static BOOL m_bApplyingEffects;
-    static CExoArrayList<CFocusEffect> m_lEffects;
+    static int m_nMaxPackets;
+    static CExoArrayList<CFocusEffect> m_aEffects;
 };
 
 #endif

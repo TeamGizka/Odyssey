@@ -160,7 +160,7 @@
 int g_nOverrideFocusCost = 0;
 
 // Set while the player leaves combat, no creature goes back to its ready animation then
-extern bool g_bLeavingCombat;
+extern bool g_EndingCombat;
 
 // PC 0x0043F860
 BOOL CCombatAnimation::RemoveMetaAnimation(int nAnimation)
@@ -1391,7 +1391,7 @@ void CCombatAnimation::PlayReadyAnimation(float fBlend)
 {
     if (m_pCreature->AsCPlayerCreature())
     {
-        if (g_bLeavingCombat)
+        if (g_EndingCombat)
         {
             return;
         }

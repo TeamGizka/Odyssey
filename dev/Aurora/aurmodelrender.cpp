@@ -24,7 +24,12 @@ extern const int g_nRenderAABBs;
 extern const int gpushadows;
 extern const int wireframe;
 const int enablerenderenv = 1;
-const int enablelighting = 1;
+extern const int usearbvertexprograms = 0;
+extern const int enablelightmap = 1;
+extern const int enablelighting = 1;
+extern const int forcedoublesided = 0;
+extern const int enabledoublesided = 1;
+extern const int cachelastrenderpath = 0;
 const int usedrawelements = 1;
 static void ImmTexCoord2f(float fU, float fV);
 static void ImmVertex3f(float fX, float fY, float fZ);
@@ -39,8 +44,8 @@ int minigamefix = 0;
 int g_nRenderDanglyBones = 0;
 int rendermaxdepth = 999999;
 unsigned long g_CurVertToken[4] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
-static Vector projectioncolor(1.0f, 1.0f, 1.0f);
-static float projectionalpha = 0.2f;
+static const Vector projectioncolor(1.0f, 1.0f, 1.0f);
+static const float projectionalpha = 0.2f;
 Vector g_vZero;
 float fShadowRadiusHack;
 // Depth offsets of the front and back passes of a skin shadow volume.
@@ -2525,7 +2530,7 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
         D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(SKIN_BONE_SECOND_REGISTER,
                                                             (float*)&g_vbones[SKIN_BONE_FIRST_COUNT],
                                                             SKIN_BONE_CONSTANT_COUNT - SKIN_BONE_FIRST_COUNT);
-        D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SHADOW_VOLUME]->Enable();
+        D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SKIN_SHADOW]->Enable();
         D3DRender::SetUpMatrixConstantsForShaders();
         D3DRender::SetInverseModelviewMatrix(4);
         D3DRender::SetVertexShaderConstant(13, 1.0f, 0.0f, SKIN_SHADOW_FRONT_OFFSET, fShadowRadiusHack);

@@ -63,7 +63,7 @@ public:
     Vector m_vPointC;
 };
 
-extern int rendercollisionvolumes;
+extern const int rendercollisionvolumes;
 
 class PartCollision : public Part
 {

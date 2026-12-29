@@ -67,7 +67,7 @@ extern int WindowActive;
 // Starts the sound output
 void SOUNDAPI_Init(HWND hWindow, bool bPriority);
 
-int g_bAudioEnabled = TRUE;
+
 // How long the window has been active again
 int WindowPaused = 0;
 
@@ -587,7 +587,7 @@ void CExoSound::StartAudio()
 {
     bool bRestartCues = m_bRestartCues;
     SetMusicVolume(g_pAppBase->GetGameOptions()->m_nMusicVolume * 0.01f);
-    if (g_bAudioEnabled)
+    if (WindowActive)
     {
         m_bRestartCues = false;
         if (bRestartCues)

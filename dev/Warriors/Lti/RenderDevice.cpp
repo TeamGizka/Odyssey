@@ -54,7 +54,7 @@
 
 #define WINDOW_POSITION_FLAGS   (SWP_FRAMECHANGED | SWP_NOCOPYBITS)
 
-extern HWND hWnd;
+extern HWND ApplicationWindow;
 extern bool g_bUseVertexOpts;
 int AurWindowUp();
 
@@ -90,7 +90,7 @@ RenderDevice::RenderDevice(UINT nAdapter)
     m_cPresent.BackBufferCount = 1;
     m_cPresent.SwapEffect = D3DSWAPEFFECT_DISCARD;
     m_cPresent.EnableAutoDepthStencil = TRUE;
-    m_cPresent.hDeviceWindow = hWnd;
+    m_cPresent.hDeviceWindow = ApplicationWindow;
 
     D3DFORMAT aFormats[] = { D3DFMT_X8R8G8B8, D3DFMT_R5G6B5 };
     UINT anBits[] = { 32, 16 };
@@ -216,7 +216,7 @@ HRESULT RenderDevice::Init()
         return Reset();
     DWORD dwBehavior = m_bSoftwareVertices ? D3DCREATE_SOFTWARE_VERTEXPROCESSING | D3DCREATE_MULTITHREADED
                                                                         : D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_MULTITHREADED;
-    HRESULT hResult = RenderSystem::pD3D->CreateDevice(m_nAdapter, D3DDEVTYPE_HAL, hWnd, dwBehavior, &m_cPresent, &m_pD3DDevice);
+    HRESULT hResult = RenderSystem::pD3D->CreateDevice(m_nAdapter, D3DDEVTYPE_HAL, ApplicationWindow, dwBehavior, &m_cPresent, &m_pD3DDevice);
     if (hResult != D3D_OK)
     {
         RenderSystem::LogError(hResult, __FILE__, __LINE__);
@@ -308,16 +308,16 @@ void RenderDevice::SetWindowedMode(UINT nWidth, UINT nHeight)
     cRect.top = 0;
     cRect.right = nWidth;
     cRect.bottom = nHeight;
-    ShowWindow(hWnd, SW_SHOWMINIMIZED);
+    ShowWindow(ApplicationWindow, SW_SHOWMINIMIZED);
     AdjustWindowRect(&cRect, WS_OVERLAPPEDWINDOW, FALSE);
-    SetWindowLong(hWnd, GWL_STYLE, WS_OVERLAPPEDWINDOW);
-    SetWindowPos(hWnd, HWND_NOTOPMOST, 0, 0, cRect.right - cRect.left, cRect.bottom - cRect.top, WINDOW_POSITION_FLAGS);
-    ShowWindow(hWnd, SW_RESTORE);
+    SetWindowLong(ApplicationWindow, GWL_STYLE, WS_OVERLAPPEDWINDOW);
+    SetWindowPos(ApplicationWindow, HWND_NOTOPMOST, 0, 0, cRect.right - cRect.left, cRect.bottom - cRect.top, WINDOW_POSITION_FLAGS);
+    ShowWindow(ApplicationWindow, SW_RESTORE);
     AurWindowUp();
     RECT cWindow;
-    GetWindowRect(hWnd, &cWindow);
+    GetWindowRect(ApplicationWindow, &cWindow);
     if (cWindow.left != 0 || cWindow.top != 0 || cWindow.right != cRect.right - cRect.left || cWindow.bottom != cRect.bottom - cRect.top)
-        MoveWindow(hWnd, 0, 0, cRect.right - cRect.left, cRect.bottom - cRect.top, TRUE);
+        MoveWindow(ApplicationWindow, 0, 0, cRect.right - cRect.left, cRect.bottom - cRect.top, TRUE);
 
     m_pWindowedMode->m_nWidth = nWidth;
     m_pWindowedMode->m_nHeight = nHeight;
@@ -353,8 +353,8 @@ void RenderDevice::SetFullscreenMode(DisplayMode* pMode)
     cRect.right = GetSystemMetrics(SM_CXSCREEN);
     cRect.bottom = GetSystemMetrics(SM_CYSCREEN);
     AdjustWindowRect(&cRect, WS_POPUP, FALSE);
-    SetWindowLong(hWnd, GWL_STYLE, WS_POPUP);
-    SetWindowPos(hWnd, HWND_NOTOPMOST, 0, 0, cRect.right - cRect.left, cRect.bottom - cRect.top, WINDOW_POSITION_FLAGS);
+    SetWindowLong(ApplicationWindow, GWL_STYLE, WS_POPUP);
+    SetWindowPos(ApplicationWindow, HWND_NOTOPMOST, 0, 0, cRect.right - cRect.left, cRect.bottom - cRect.top, WINDOW_POSITION_FLAGS);
     AurWindowUp();
 }
 

@@ -28,6 +28,7 @@ float AnimRun::m_AnimLength = 0;
 bool g_bPlayAnimationNullCalled = false;
 
 const int enablegobanimations = 1;
+extern const int clothdynamicbbox = 1;
 float position_scale_factor = 1.0f;
 float animatehierarchylodfar = 24.0f;
 float danglybonelodfar = 24.0f;

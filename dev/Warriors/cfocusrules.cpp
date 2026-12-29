@@ -13,29 +13,29 @@
 #include "ccreature.h"
 #include "cgameeffect.h"
 
+int CFocusRules::m_nMaxPackets = 0;
 int g_boForceAllowEffects = FALSE;
 
-BOOL CFocusRules::m_bApplyingEffects;
-CExoArrayList<CFocusEffect> CFocusRules::m_lEffects;
+CExoArrayList<CFocusEffect> CFocusRules::m_aEffects;
 
 // PC 0x004569F0
 void CFocusRules::LoadRules()
 {
-    if (m_lEffects.num <= 0)
+    if (m_aEffects.num <= 0)
     {
         C2DA* pFocusEffects = new C2DA("focuseffects", FALSE);
         pFocusEffects->Load2DArray();
 
         int nNumRows = pFocusEffects->GetNumRows();
-        m_lEffects.SetSize(nNumRows);
+        m_aEffects.SetSize(nNumRows);
         for (int nRow = 0; nRow < nNumRows; nRow++)
         {
 
 
             float fMagnitude;
-            m_lEffects[nRow].m_nThreshold = pFocusEffects->GetINTEntry(nRow, FOCUSEFFECTS_COLUMN_THRESHOLD);
-            m_lEffects[nRow].m_nEffect = pFocusEffects->GetINTEntry(nRow, FOCUSEFFECTS_COLUMN_EFFECT);
-            m_lEffects[nRow].m_fMagnitude = !pFocusEffects->GetFLOATEntry(nRow, FOCUSEFFECTS_COLUMN_MAGNITUDE, &fMagnitude) ? 0.0f : fMagnitude;
+            m_aEffects[nRow].m_nThreshold = pFocusEffects->GetINTEntry(nRow, FOCUSEFFECTS_COLUMN_THRESHOLD);
+            m_aEffects[nRow].m_nEffect = pFocusEffects->GetINTEntry(nRow, FOCUSEFFECTS_COLUMN_EFFECT);
+            m_aEffects[nRow].m_fMagnitude = !pFocusEffects->GetFLOATEntry(nRow, FOCUSEFFECTS_COLUMN_MAGNITUDE, &fMagnitude) ? 0.0f : fMagnitude;
         }
 
         delete pFocusEffects;
@@ -51,7 +51,7 @@ CFocusRules::CFocusRules()
 // PC 0x004569C0
 void CFocusRules::Clean()
 {
-    m_lEffects.SetSize(0);
+    m_aEffects.SetSize(0);
 }
 
 // PC 0x00456830
@@ -62,17 +62,17 @@ BOOL CFocusRules::ApplyEffects(CCreature* pCreature, int nOldFocus, int nNewFocu
         return FALSE;
     }
 
-    int nNumEffects = m_lEffects.num;
+    int nNumEffects = m_aEffects.num;
     for (int i = 0; i < nNumEffects; i++)
     {
-        int nThreshold = m_lEffects[i].m_nThreshold;
+        int nThreshold = m_aEffects[i].m_nThreshold;
         if (nThreshold > nOldFocus && nThreshold <= nNewFocus)
         {
-            m_bApplyingEffects = TRUE;
-            CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(m_lEffects[i].m_nEffect, 0);
-            pEffect->SetFloat(0, m_lEffects[i].m_fMagnitude);
+            g_boForceAllowEffects = TRUE;
+            CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(m_aEffects[i].m_nEffect, 0);
+            pEffect->SetFloat(0, m_aEffects[i].m_fMagnitude);
             pCreature->ApplyEffect(pEffect, FALSE, FALSE);
-            m_bApplyingEffects = FALSE;
+            g_boForceAllowEffects = FALSE;
         }
     }
     return TRUE;

@@ -23,7 +23,7 @@ Vector headlightambient(0.2f, 0.2f, 0.2f);
 extern Scene* currentscene;
 
 int enablerimlighting = 1;
-int enablescenelocallights = 1;
+extern const int enablelighting;
 
 // [INFERRED] K2 closes its light loops by switching the unused slots off (aurlightmanager.cpp GetNearestLights,
 // EnableHighestPriorityLights: for (j = nLights; j < MAX_ENABLED_LIGHTS; j++) GLRender_DisableLight(j + 1)).
@@ -190,7 +190,7 @@ void LightManager::UpdateOncePerSceneLights(const Vector& vPosition, float fTime
 void LightManager::FilterSceneLocalLights()
 {
     List<PartLight*> lstLights;
-    if (enablescenelocallights)
+    if (enablelighting)
     {
         for (int i = 0; i < m_lstSceneLocalLights.m_nCount; i++)
         {

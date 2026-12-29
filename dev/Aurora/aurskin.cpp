@@ -34,9 +34,9 @@ void RenderFlatDecal(PartTriMesh* pPart);
 void RenderFabricLightMapped(PartTriMesh* pPart);
 
 // Skin drawing switches.
-int skipskinconstants = 0;
-int forceskindoublesided = 0;
-int enableskindoublesided = 1;
+extern const int cachelastrenderpath;
+extern const int forcedoublesided;
+extern const int enabledoublesided;
 
 // The bones of the skin being drawn, shared with the shadow projection.
 List<Quaternion> g_qbones;
@@ -690,13 +690,13 @@ void RenderSkinnedVP(PartSkin* pPart)
         pMaterial = pNode->m_pNodeMaterial;
     }
 
-    if (skipskinconstants == 0 || currentscene->m_nShadowGobCount != 2)
+    if (cachelastrenderpath == 0 || currentscene->m_nShadowGobCount != 2)
     {
         float afConstant[4];
         D3DRender::SetVertexShaderConstant(16, 0.0f, 2.0f, 3.0f, 1.0f);
         D3DRender::SetVertexShaderConstant(17, 0.0f, 0.0f, 0.0f, 0.5f);
     }
-    if (enableskindoublesided != 0 && ((pMaterial != 0 && pMaterial->m_bDoublesided) || forceskindoublesided != 0))
+    if (enabledoublesided != 0 && ((pMaterial != 0 && pMaterial->m_bDoublesided) || forcedoublesided != 0))
     {
         D3DRender::Disable(Aurora::ENABLE_CULL_FACE);
     }
@@ -784,7 +784,7 @@ void RenderSkinnedVP(PartSkin* pPart)
         break;
     }
 
-    if (enableskindoublesided != 0 && ((pMaterial != 0 && pMaterial->m_bDoublesided) || forceskindoublesided != 0))
+    if (enabledoublesided != 0 && ((pMaterial != 0 && pMaterial->m_bDoublesided) || forcedoublesided != 0))
     {
         D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
     }

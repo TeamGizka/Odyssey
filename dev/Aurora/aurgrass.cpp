@@ -23,7 +23,7 @@
 float CAurTriangleBin::m_fNearRadiusSquared = 225.0f;
 float CAurTriangleBin::m_fFarRadiusSquared = 900.0f;
 
-int rendertexturedgrass = 1;
+extern const int enablelightmap;
 
 const int enablegrasswind = 1;
 
@@ -130,7 +130,7 @@ CAurTriangleBin::CAurTriangleBin(PartAABB* pAABB)
     m_pVertices = 0;
     if (pAABB != 0)
     {
-        if (((MdlNodeTriMesh*)pAABB->m_pNode)->IsLightMapped() && rendertexturedgrass)
+        if (((MdlNodeTriMesh*)pAABB->m_pNode)->IsLightMapped() && enablelightmap)
         {
             m_nFlags |= MULTI_TEXTURE;
         }

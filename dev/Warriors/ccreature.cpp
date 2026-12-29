@@ -111,7 +111,7 @@
 #include "canimationsystem.h"
 #include "../Aurora/aurcamera.h"
 #include "../exosound/exosound.h"
-extern bool g_bLeavingCombat;
+extern bool g_EndingCombat;
 #define SOUND_LIMITER_LANDING           3
 #define LANDING_EFFECT_DURATION         1200
 #define SAFE_POINT_TOLERANCE            0.2f
@@ -2952,7 +2952,7 @@ BOOL CCreature::Load(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004BFEB0
 void CCreature::EquipWeapons(int bForce)
 {
-    if (AsCPlayerCreature() && g_bLeavingCombat)
+    if (AsCPlayerCreature() && g_EndingCombat)
     {
         return;
     }

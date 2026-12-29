@@ -131,7 +131,7 @@
 #define TLK_STRREF_NO_CHI               113474
 #define TLK_STRREF_NO_HEAL_TRANSFORMED  115440
 
-int g_bDebugPanel = FALSE;
+extern const int EnableDebugMenu;
 
 
 
@@ -620,7 +620,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 }
                 break;
             case COMBATACTION_DEBUG:
-                if (nState > 0 && E3 != 1 && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_PAUSED) && g_bDebugPanel)
+                if (nState > 0 && E3 != 1 && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_PAUSED) && EnableDebugMenu)
                 {
                     g_pAppBase->GetGuiManager()->OpenDebugPanel(NULL);
                     g_pAppBase->RequestPause();

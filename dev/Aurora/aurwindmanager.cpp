@@ -7,6 +7,8 @@
 
 #define WIND_TWO_PI 6.2831855f
 
+extern const int oldwind = 0;
+
 static float s_fGustFrequency = 1.0f;
 static float s_fGustStrength = 1.0f;
 

@@ -2819,7 +2819,7 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
         pSample->m_nFlags |= SOUNDFLAG_DUPLICATE;
         DWORD nSpeakers = s_nSpeakerConfig & 7;
         if (nSpeakers == DSSPEAKER_STEREO || nSpeakers == DSSPEAKER_HEADPHONE)
-            cDesc.guid3DAlgorithm = DS3DALG_HRTF_FULL;
+            cDesc.guid3DAlgorithm = DS3DALG_HRTF_LIGHT;
         else
             cDesc.guid3DAlgorithm = DS3DALG_DEFAULT;
     }
@@ -3385,7 +3385,7 @@ unsigned long SOUNDAPI_Duplicate(unsigned long nSound, int nNewFlags, int nDupli
                 cDescription.dwFlags |= DSBCAPS_CTRL3D | DSBCAPS_MUTE3DATMAXDISTANCE;
                 DWORD nSpeakers = s_nSpeakerConfig & 7;
                 if (nSpeakers == DSSPEAKER_STEREO || nSpeakers == DSSPEAKER_HEADPHONE)
-                    cDescription.guid3DAlgorithm = DS3DALG_HRTF_FULL;
+                    cDescription.guid3DAlgorithm = DS3DALG_HRTF_LIGHT;
                 else
                     cDescription.guid3DAlgorithm = DS3DALG_DEFAULT;
             }

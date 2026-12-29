@@ -244,9 +244,9 @@ extern Vector g_vPlayerStartPosition;
 const float CPlayerCreature::IDLE_EFFECT_DELAY = 15.0f;
 
 // Set while the player leaves combat
-bool g_bLeavingCombat = false;
+extern const int EnableDebugMenu = FALSE;
+bool g_EndingCombat = false;
 
-//
 //
 //
 //
@@ -1879,7 +1879,7 @@ void CPlayerCreature::Update()
             {
                 PlayReadyToPauseAnimation();
                 m_nReserved4832 = TRUE;
-                g_bLeavingCombat = true;
+                g_EndingCombat = true;
             }
             if (g_pAppBase->m_oidFocusCreature.m_nId != CObjectId::INVALID_ID)
             {
@@ -2328,7 +2328,7 @@ void CPlayerCreature::SetCombatState(int nCombatState)
     }
     if (nCombatState)
     {
-        g_bLeavingCombat = false;
+        g_EndingCombat = false;
         GetArea()->GetScene()->SetNeedRoomType(ROOM_ADJACENCY_WALKABLE_VISIBLE, false);
         AurForceLoadedRoomsUpdate();
         GetArea()->GetScene()->AllowRoomLoading(false);
@@ -3129,10 +3129,11 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                 {
                     break;
                 }
+                static int bShowCross = TRUE;
                 int nStyleKey = nAction - PCACTION_STYLE_1;
                 if (pSelector->m_fAlpha == 0.0f)
                 {
-                    CPanelCombatStyleSelector1::m_showingCross = TRUE;
+                    bShowCross = TRUE;
                 }
                 if (nState == 1 || nState == -1)
                 {
@@ -3198,7 +3199,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                 }
                 else if (nState == 2 || nState == -2)
                 {
-                    CPanelCombatStyleSelector1::m_showingCross = FALSE;
+                    bShowCross = FALSE;
                     pSelector->DoTimer(nState);
                 }
                 break;
@@ -3571,7 +3572,6 @@ int CPlayerCreature::GetIndexOfFirstGemFromRepository(int nGemId)
     return -1;
 }
 
-//
 //
 //
 //
@@ -8765,7 +8765,7 @@ void CPlayerCreature::DoIdleEffect(int nAnimation)
         return;
     }
     int nIdleEffect = GetAlignmentIdleEffect(GetAlignment());
-    static float fIdleTime = IDLE_EFFECT_DELAY;
+    static float fTimeout = IDLE_EFFECT_DELAY;
     if (nIdleEffect <= 0)
     {
         return;
@@ -8780,10 +8780,10 @@ void CPlayerCreature::DoIdleEffect(int nAnimation)
     if (nAnimation == ANIMATION_PAUSE && !bActive)
     {
         float fFrameTime = g_pAppBase->m_fFrameTime;
-        fIdleTime -= fFrameTime;
-        if (fIdleTime <= 0.0f)
+        fTimeout -= fFrameTime;
+        if (fTimeout <= 0.0f)
         {
-            fIdleTime = 0.0f;
+            fTimeout = 0.0f;
             CCrustEffect::Create(nIdleEffect, m_oidSelf, EFFECT_LOD_ALWAYS, -2, TRUE, FALSE, TRUE);
             int nIdleAnimation = GetAlignmentAnimation(GetAlignment());
             if (nIdleAnimation >= 0)
@@ -8795,7 +8795,7 @@ void CPlayerCreature::DoIdleEffect(int nAnimation)
     }
     else if (nAnimation != m_nIdleAnimation)
     {
-        fIdleTime = IDLE_EFFECT_DELAY;
+        fTimeout = IDLE_EFFECT_DELAY;
         if (bActive)
         {
             CCrustEffect::Finish(m_oidSelf, nIdleEffect, FALSE);
@@ -9942,8 +9942,8 @@ void CCamTransitionManager::CheckPlayerIdle()
     if (g_pAppBase->m_nInputClass == INPUT_CLASS_NONE)
     {
         unsigned __int64 nIdleStart = g_pAppBase->m_nFadeEndTime;
-        float fIdleTime = (float)(g_pExoBase->GetExoTimers()->GetHighResolutionTimer() - nIdleStart) / 1000000.0f;
-        if (fIdleTime > PLAYER_IDLE_TIME)
+        float fTimeout = (float)(g_pExoBase->GetExoTimers()->GetHighResolutionTimer() - nIdleStart) / 1000000.0f;
+        if (fTimeout > PLAYER_IDLE_TIME)
         {
             if (m_nCameraType == BEHAVIOUR_TYPE_EXPLORE_CAMERA && !m_pExploreCamera->m_nReserved248)
             {

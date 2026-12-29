@@ -96,9 +96,9 @@ int countbinds = 0;
 int countbasictextures = 0;
 BOOL g_bNoMipMaps = FALSE;
 int basictexturecount = 0;
-BOOL g_bTexturesInitialized = FALSE;
 int g_DeleteBasicTextures = 0;
 bool bCareAboutLum = true;
+
 int maxtexid;
 
 CAurTextureBasic* CAurTextureBasic::m_pNullTexture;
@@ -1725,7 +1725,7 @@ void AurTextureClearAll()
 // PC 0x0059B390
 void AurTextureFreeAll()
 {
-    if (g_bTexturesInitialized)
+    if (g_DeleteBasicTextures)
     {
         AurUpdateDelayFreedTextures();
         AurUpdateDelayFreedTextures();
