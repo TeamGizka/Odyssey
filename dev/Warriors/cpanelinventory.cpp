@@ -286,7 +286,7 @@ void CPanelInventory::SetDescription(unsigned int nStrRef)
 // PC 0x00554B20
 void CPanelInventory::CheckFilterButton()
 {
-    BOOL bShowFilter = m_lFilters.num > 1;
+    BOOL bShowFilter = m_lFilters.GetSize() > 1;
     m_lblA.SetEnabledFlag(bShowFilter);
     m_lblAText.SetEnabledFlag(bShowFilter);
     m_lblFilter.SetEnabledFlag(bShowFilter);

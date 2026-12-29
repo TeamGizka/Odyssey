@@ -332,9 +332,9 @@ public:
     }
     virtual ~CGui3DSceneView()
     {
-        if (m_pScene != NULL)
+        if (GetScene() != NULL)
         {
-            delete m_pScene;
+            delete GetScene();
         }
         m_pScene = NULL;
     }

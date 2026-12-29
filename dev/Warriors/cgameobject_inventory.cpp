@@ -277,7 +277,7 @@ void CGameObject_Inventory::CopyAllTo(CGameObject_Inventory* pInventory, BOOL bP
 // PC 0x004E1C30
 void CGameObject_Inventory::RemoveAll()
 {
-    m_lSlots.num = 0;
+    m_lSlots.RemoveAll(FALSE);
 }
 
 // PC 0x004E2550

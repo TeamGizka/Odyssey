@@ -384,8 +384,7 @@ void CAnimationSystem::Create2daArray()
 {
     if (m_2daArray.num <= 0)
     {
-        m_2daArray.Allocate(ANIMATION_NUM_MODES);
-        m_2daArray.num = ANIMATION_NUM_MODES;
+        m_2daArray.SetSize(ANIMATION_NUM_MODES);
         m_2daArray[0] = new C2DA("animations", FALSE);
         m_2daArray[0]->Load2DArray();
         m_2daArray[1] = new C2DA("animations", FALSE);
@@ -394,6 +393,7 @@ void CAnimationSystem::Create2daArray()
         m_2daArray[2]->Load2DArray();
     }
 }
+//
 
 //
 //

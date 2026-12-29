@@ -278,9 +278,9 @@ CGem::CGem(int nGemId)
 // PC 0x004E5260
 CGem::~CGem()
 {
-    m_EffectList.num = 0;
-    m_EffectList.SetSize(0);
+    CleanOutList();
 }
+//
 
 void CGem::CleanOutList()
 {

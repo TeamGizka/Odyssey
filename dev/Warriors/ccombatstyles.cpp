@@ -1147,18 +1147,18 @@
 // PC 0x0044B940
 CCombatStyles::CCombatStyles(CCombat* pCombat)
 {
-    m_cMove.m_nInput = 0;
-    m_cMove.m_nCharge = 0;
-    m_nInput = 0;
-    m_bActivatingBlock = FALSE;
+    Reset();
     m_pCombat = pCombat;
-    m_cMove.m_nPreviousMove = MOVE_ANY;
     m_nMaxMoves = MOVE_ALL_LINES;
     for (int i = 0; i < 7; i++)
     {
         m_anReserved92[i] = i;
     }
 }
+//
+//
+//
+//
 
 void CCombatStyles::DumpState()
 {

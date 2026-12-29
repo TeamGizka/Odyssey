@@ -1023,6 +1023,26 @@ void CPanelWorldMap::OnMouseMove(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x0058EF90
+void CPanelWorldMap::OnA(CGuiControl* pControl, long nParam)
+{
+    if (m_nViewMode != WORLDMAP_VIEW_AREA && (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo))
+    {
+        CArea* pArea = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetArea();
+        if (m_lAreas[m_nCurrentArea]->m_sTag == pArea->GetTag())
+        {
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            CPanelConfirmation* pConfirmation = m_pManager->AsWarriorsManager()->GetConfirmation();
+            pConfirmation->SetTextLabel(123921);
+            pConfirmation->HideCancelButton(TRUE);
+        }
+        else
+        {
+            DisplayConfirmationGui(pControl, nParam);
+        }
+    }
+}
+
 // PC 0x0058DEE0
 void CPanelWorldMap::DisplayConfirmationGui(CGuiControl* pControl, long nParam)
 {
@@ -1449,26 +1469,6 @@ void CPanelWorldMap::MovePlayerIcon(int nX, int nY, BOOL bAbsolute)
     cExtent.m_nLeft = m_nPlayerX;
     cExtent.m_nTop = m_nPlayerY;
     m_lblPlayer.SetExtent(cExtent);
-}
-
-// PC 0x0058EF90
-void CPanelWorldMap::OnA(CGuiControl* pControl, long nParam)
-{
-    if (m_nViewMode != WORLDMAP_VIEW_AREA && (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo))
-    {
-        CArea* pArea = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetArea();
-        if (m_lAreas[m_nCurrentArea]->m_sTag == pArea->GetTag())
-        {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-            CPanelConfirmation* pConfirmation = m_pManager->AsWarriorsManager()->GetConfirmation();
-            pConfirmation->SetTextLabel(123921);
-            pConfirmation->HideCancelButton(TRUE);
-        }
-        else
-        {
-            DisplayConfirmationGui(pControl, nParam);
-        }
-    }
 }
 
 // PC 0x0058EA20

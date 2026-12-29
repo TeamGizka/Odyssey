@@ -243,6 +243,37 @@ void CPanelAreaMap::Update()
     m_lblMapImage.m_cBorder.m_cParams.m_fRotation = fYaw;
 }
 
+void CPanelAreaMap::DrawFogOfWar()
+{
+}
+
+// PC 0x00516070
+void CPanelAreaMap::Draw(float fElapsed)
+{
+    Update();
+    int nControls = m_lControls.num;
+    if (AurGUISetupViewport(m_cExtent.m_nLeft, m_cExtent.m_nTop, m_cExtent.m_nWidth, m_cExtent.m_nHeight,
+                            m_vColor, false, m_fAlpha))
+    {
+        m_pBackground->Draw(fElapsed);
+        int i;
+        for (i = 0; i < nControls; i++)
+        {
+            if (m_lControls[i] != NULL)
+            {
+                if (m_lControls[i]->m_bEnabled)
+                    m_lControls[i]->Draw(fElapsed);
+            }
+        }
+        for (i = 0; i < m_nNumPoints; i++)
+        {
+            m_acPoints[i].Draw(fElapsed);
+        }
+        m_cArrow.Draw(fElapsed);
+        AurGUICloseViewport();
+    }
+}
+
 // PC 0x005161A0
 void CPanelAreaMap::SetMiniMapMode(int bMiniMap)
 {
@@ -274,37 +305,6 @@ void CPanelAreaMap::SetMiniMapMode(int bMiniMap)
     m_lbPoints.SetEnabledFlag(!m_bMiniMap);
     SetActiveControl(&m_lbPoints, FALSE);
     WayPointUpdate(!m_bMiniMap);
-}
-
-void CPanelAreaMap::DrawFogOfWar()
-{
-}
-
-// PC 0x00516070
-void CPanelAreaMap::Draw(float fElapsed)
-{
-    Update();
-    int nControls = m_lControls.num;
-    if (AurGUISetupViewport(m_cExtent.m_nLeft, m_cExtent.m_nTop, m_cExtent.m_nWidth, m_cExtent.m_nHeight,
-                            m_vColor, false, m_fAlpha))
-    {
-        m_pBackground->Draw(fElapsed);
-        int i;
-        for (i = 0; i < nControls; i++)
-        {
-            if (m_lControls[i] != NULL)
-            {
-                if (m_lControls[i]->m_bEnabled)
-                    m_lControls[i]->Draw(fElapsed);
-            }
-        }
-        for (i = 0; i < m_nNumPoints; i++)
-        {
-            m_acPoints[i].Draw(fElapsed);
-        }
-        m_cArrow.Draw(fElapsed);
-        AurGUICloseViewport();
-    }
 }
 
 // PC 0x00514A30
@@ -473,228 +473,228 @@ void CPanelAreaMap::OnExitWaypoint(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
 void CPanelAreaMap::MapSpaceToWorldSpace(const Vector& vMap, Vector& vWorld)
 {
     vWorld = vMap * m_fScale;
 }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x005142E0
 int CPanelAreaMap::GetFOWCell(int nX, int nY)

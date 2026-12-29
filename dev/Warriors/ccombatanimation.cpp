@@ -195,6 +195,17 @@ CCombatAnimation::CCombatAnimation(CCreature* pCreature)
     Reset(FALSE, TRUE);
 }
 
+// PC 0x00440FD0
+void CCombatAnimation::Reset(int bResetQueue, int bResetMeta)
+{
+    if (bResetMeta || !m_pCreature->GetIsStunnedOrKnockedDown() || bResetQueue)
+    {
+        m_cAdvAnimQueue.Reset();
+        g_pAppBase->GetCombat()->StopCollisionCheck(m_pCreature->GetId());
+        SoftReset();
+    }
+}
+
 // PC 0x004430F0
 void CCombatAnimation::ResetExcludingMeta(int bAdvance, int bKeepFollowUps)
 {
@@ -2275,15 +2286,4 @@ int CCombatAnimation::GetMoveType(int nMove, int nAnimation, int nStyle)
         nType = MOVE_TYPE_BLOCK;
     }
     return nType;
-}
-
-// PC 0x00440FD0
-void CCombatAnimation::Reset(int bResetQueue, int bResetMeta)
-{
-    if (bResetMeta || !m_pCreature->GetIsStunnedOrKnockedDown() || bResetQueue)
-    {
-        m_cAdvAnimQueue.Reset();
-        g_pAppBase->GetCombat()->StopCollisionCheck(m_pCreature->GetId());
-        SoftReset();
-    }
 }

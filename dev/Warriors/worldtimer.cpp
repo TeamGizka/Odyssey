@@ -50,10 +50,10 @@ CWorldTimer::CWorldTimer()
     m_nSnapshotTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
     m_nLastTimer = m_nSnapshotTime;
     m_nPreviousSnapshotTime = m_nSnapshotTime;
-    SetWorldTime(ConvertToCalendarDay(DEFAULT_YEAR, DEFAULT_MONTH, DEFAULT_DAY),
-                 ConvertToTimeOfDay(DEFAULT_HOUR, DEFAULT_MINUTE, DEFAULT_SECOND, 0), FALSE);
+    SetWorldTime(DEFAULT_YEAR, DEFAULT_MONTH, DEFAULT_DAY, DEFAULT_HOUR, DEFAULT_MINUTE, DEFAULT_SECOND, 0, FALSE);
     m_bPaused = FALSE;
 }
+//
 
 void CWorldTimer::SetFixedSnapshotRate(BOOL bFixed, int nRate)
 {

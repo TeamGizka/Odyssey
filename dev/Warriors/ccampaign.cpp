@@ -2200,12 +2200,6 @@ CArea* CCampaign::GetActiveArea()
     return pObject->AsCArea();
 }
 
-// PC 0x00424700
-CPlayerCreature* CCampaign::GetPlayerCreature()
-{
-    return (CPlayerCreature*)GetGameObject(0, OBJECT_TYPE_PLAYERCREATURE, 0, TRUE);
-}
-
 // PC 0x00428F00
 void CCampaign::UpdateCamera()
 {
@@ -2518,6 +2512,12 @@ void CCampaign::DeactivateCurrentArea()
             }
         }
     }
+}
+
+// PC 0x00424700
+CPlayerCreature* CCampaign::GetPlayerCreature()
+{
+    return (CPlayerCreature*)GetGameObject(0, OBJECT_TYPE_PLAYERCREATURE, 0, TRUE);
 }
 
 // PC 0x00429470
