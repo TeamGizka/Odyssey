@@ -449,7 +449,7 @@ static int CopyMovieFrame(HBINK pBink, unsigned long nSurfaceType)
 }
 
 // PC 0x0067E490
-void CreateMovieResources(unsigned int nMovieWidth, unsigned int nMovieHeight)
+void CreateMovieResources(int nMovieWidth, int nMovieHeight)
 {
     if (g_BinkVB1 == NULL)
     {

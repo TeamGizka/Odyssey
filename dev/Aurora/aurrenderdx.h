@@ -332,7 +332,7 @@ class D3DRender
     friend void AurRenderStrings();
     friend void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare);
     friend void AurSwapBuffers();
-    friend void CreateMovieResources(unsigned int nMovieWidth, unsigned int nMovieHeight);
+    friend void CreateMovieResources(int nMovieWidth, int nMovieHeight);
     friend void DrawMovieFrame(int nLeft, BINK* pBink, int nTop, int nFrameWidth, int nFrameHeight);
     friend void RenderBumpedIrradiance(PartTriMesh* pPart);
     friend void RenderSkinnedVP(PartSkin* pPart);
