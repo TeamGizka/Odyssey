@@ -211,6 +211,11 @@ int CTutorial::GetNumberTimesShown(unsigned int nTutorial, int* pnIndex)
     return nShown;
 }
 
+int CTutorial::GetIndexOfTutorial(unsigned long nTutorial)
+{
+    return BinarySearch(nTutorial, 0, m_Storage.num - 1);
+}
+
 // PC 0x004714F0
 int CTutorial::BinarySearch(unsigned int nID, int nLow, int nHigh)
 {
@@ -421,6 +426,19 @@ void CTutorial::ShowTutorial_TwoImageText(CExoString sImage1, CExoString sImage2
     pPanel->SetDeleteTimer(TUTORIAL_TEXT_DURATION);
 }
 
+void CTutorial::ShowTutorial_FocusMode(unsigned long nStrRef)
+{
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+    pPanel->HideCancelButton(TRUE);
+
+    CExoLocString lsText;
+    lsText.SetStringRef(nStrRef);
+    lsText.SetTlkFlags(0);
+    pPanel->SetTextLabel(lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender()));
+    pPanel->DoAutoPause();
+}
+
 // PC 0x00471600
 void CTutorial::Save(CResGFF* pGFF, CResStruct* pStruct)
 {
@@ -469,6 +487,19 @@ BOOL CTutorial::Load(CResGFF* pGFF, CResStruct* pStruct)
         }
     }
     return TRUE;
+}
+
+void CTutorial::ClearTutorialsOfType(eTutorial nType)
+{
+    int nCount = m_Storage.num;
+    for (int nIndex = 0; nIndex < nCount; nIndex++)
+    {
+        CTutorialStorage* pStorage = m_Storage[nIndex];
+        if ((pStorage->m_nID & TUTORIAL_TYPE_MASK) == nType)
+        {
+            pStorage->m_nCount = 0;
+        }
+    }
 }
 
 // PC 0x00471A80
