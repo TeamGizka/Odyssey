@@ -421,7 +421,7 @@ int BSPHitCheck(BSPNode* pNode, Vector vStart, Vector vEnd, Vector* pHit,
 int HitCheckAABB(AABB* pNode, Vector vStart, Vector vEnd, List<int>& faces)
 {
     Vector vMargin(0.01f, 0.01f, 0.01f);
-    if (!BoxIntersect(vStart, vEnd, pNode->m_vMinimum - vMargin, pNode->m_vMaximum + vMargin, 0))
+    if (!BoxIntersect(vStart, vEnd, pNode->m_vMinimum - vMargin, pNode->m_vMaximum + vMargin))
     {
         return 0;
     }
