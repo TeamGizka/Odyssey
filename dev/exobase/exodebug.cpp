@@ -44,7 +44,35 @@ void CExoDebug::Assert(int nLine, char* sFile, const char* sMessage)
     MessageBox(NULL, sError.CStr(), "Exo Assert", MB_ICONHAND | MB_SYSTEMMODAL);
 }
 
+void CExoDebug::CloseLogFiles()
+{
+}
+
 void CExoDebug::FlushLogFile(int nFile)
+{
+}
+
+unsigned long CExoDebug::GetCurrentAllocatedMemory()
+{
+    return 0;
+}
+
+unsigned long CExoDebug::GetMaxAllocatedMemory()
+{
+    return 0;
+}
+
+unsigned long CExoDebug::GetTotalMemoryAllocations()
+{
+    return 0;
+}
+
+unsigned long CExoDebug::GetCurrentMemoryAllocations()
+{
+    return 0;
+}
+
+void CExoDebug::OpenLogFiles(const CExoString& sPath, BOOL bAppend)
 {
 }
 
