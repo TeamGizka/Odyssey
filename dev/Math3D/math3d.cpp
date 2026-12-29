@@ -147,7 +147,7 @@ bool CapsuleAABBIntersect(const Vector& vStart, const Vector& vEnd, float fRadiu
 Vector VectorMax(List<Vector>& vectors)
 {
     Vector vResult = vectors[0];
-    for (int i = 0; i < vectors.m_nCount; i++)
+    for (int i = 0; i < vectors.GetSize(); i++)
     {
         if (!(vResult.m_fX > vectors[i].m_fX))
         {
@@ -168,7 +168,7 @@ Vector VectorMax(List<Vector>& vectors)
 Vector VectorMin(List<Vector>& vectors)
 {
     Vector vResult = vectors[0];
-    for (int i = 0; i < vectors.m_nCount; i++)
+    for (int i = 0; i < vectors.GetSize(); i++)
     {
         if (!(vResult.m_fX < vectors[i].m_fX))
         {
@@ -2217,7 +2217,7 @@ int FloorLogBase2(unsigned long nValue)
 int VectorMaxDir(List<Vector>& vectors, Vector vDirection)
 {
     int nMaximum = 0;
-    for (int i = 0; i < vectors.m_nCount; i++)
+    for (int i = 0; i < vectors.GetSize(); i++)
     {
         if (vectors[i] * vDirection > vectors[nMaximum] * vDirection)
         {
@@ -2230,11 +2230,11 @@ int VectorMaxDir(List<Vector>& vectors, Vector vDirection)
 float ComputeArea(List<Vector>& vectors)
 {
     float fArea = 0.0f;
-    for (int i = 0; i < vectors.m_nCount; i++)
+    for (int i = 0; i < vectors.GetSize(); i++)
     {
         Vector vFirst = vectors[0];
-        Vector vSecond = vectors[(i + 1) % vectors.m_nCount];
-        Vector vThird = vectors[(i + 2) % vectors.m_nCount];
+        Vector vSecond = vectors[(i + 1) % vectors.GetSize()];
+        Vector vThird = vectors[(i + 2) % vectors.GetSize()];
         fArea += magnitude(cross(vSecond - vFirst, vThird - vSecond)) * 0.5f;
     }
     return fArea;

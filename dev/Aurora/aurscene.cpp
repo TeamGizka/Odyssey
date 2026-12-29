@@ -1804,7 +1804,7 @@ bool Scene::IsAnimating()
 // PC 0x005E8050
 Scene* FindScene(char* sName)
 {
-    for (int i = 0; i < Scenes.m_nCount; i++)
+    for (int i = 0; i < Scenes.GetSize(); i++)
     {
         if (_stricmp(sName, Scenes[i]->m_sName) == 0)
         {
@@ -1818,7 +1818,7 @@ CAurObject* Scene::GetObjectA(char* sName)
 {
     for (int i = 0; i < NUM_OBJECT_LISTS; i++)
     {
-        for (int j = 0; j < m_alstObjects[i].m_nCount; j++)
+        for (int j = 0; j < m_alstObjects[i].GetSize(); j++)
         {
             if (_stricmp(sName, m_alstObjects[i][j]->m_sName) == 0)
             {
@@ -1834,7 +1834,7 @@ CAurObject* Scene::HitCheckGob(Vector vStart, Vector vEnd, Vector* pHit, CHitInf
     CAurObject* pHitObject = 0;
     for (int i = 0; i < NUM_OBJECT_LISTS; i++)
     {
-        for (int j = 0; j < m_alstObjects[i].m_nCount; j++)
+        for (int j = 0; j < m_alstObjects[i].GetSize(); j++)
         {
             Gob* pGob = m_alstObjects[i][j];
             if (pGob->m_pModel &&
@@ -1878,7 +1878,7 @@ CAurObject* Scene::HitCheckVisibleGob(Vector vStart, Vector vEnd, Vector* pHit, 
     CAurObject* pHitObject = 0;
     for (int i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
     {
-        for (int j = 0; j < g_sortedrenderbuckets[i].m_nCount; j++)
+        for (int j = 0; j < g_sortedrenderbuckets[i].GetSize(); j++)
         {
             if (m_alstVisible[i].m_pList[j] == -2 || !g_sortedrenderbuckets[i].m_pList[j]->ISRIsGob())
             {
@@ -2123,7 +2123,7 @@ void Scene::DoMeshBuckets()
 {
     int i;
     int j;
-    for (i = 0; i < g_backgroundbucket.m_nCount; i++)
+    for (i = 0; i < g_backgroundbucket.GetSize(); i++)
     {
         PartTriMesh* pTriMesh = g_backgroundbucket[i];
         MdlNodeTriMesh* pNode = pTriMesh->m_pNode->AsMdlNodeTriMesh();
@@ -2145,14 +2145,14 @@ void Scene::DoMeshBuckets()
     for (i = 0; i < pOrdering->m_nCount; i++)
     {
         int nTexture = (*pOrdering)[i];
-        if (g_meshbuckets[nTexture].m_nCount != 0)
+        if (g_meshbuckets[nTexture].GetSize() != 0)
         {
             PartTriMesh* pFirst = g_meshbuckets[nTexture][0];
             MdlNodeTriMesh* pNode = pFirst->m_pNode->AsMdlNodeTriMesh();
             CBaseMaterial* pMaterial = pFirst->m_pLocalMaterial ? pFirst->m_pLocalMaterial : pNode->m_pNodeMaterial;
             if (pMaterial)
             {
-                for (j = 0; j < g_meshbuckets[nTexture].m_nCount; j++)
+                for (j = 0; j < g_meshbuckets[nTexture].GetSize(); j++)
                 {
                     PartTriMesh* pTriMesh = g_meshbuckets[nTexture][j];
                     pTriMesh->Mat();
@@ -2162,7 +2162,7 @@ void Scene::DoMeshBuckets()
             }
         }
     }
-    for (j = 0; j < g_meshbuckets[0].m_nCount; j++)
+    for (j = 0; j < g_meshbuckets[0].GetSize(); j++)
     {
         PartTriMesh* pTriMesh = g_meshbuckets[0][j];
         MdlNodeTriMesh* pNode = pTriMesh->m_pNode->AsMdlNodeTriMesh();
@@ -2182,7 +2182,7 @@ void Scene::DoBinBucket()
     D3DRender::SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ZERO);
     D3DRender::SetAlphaFunc(Aurora::CMP_GREATER, GRASS_ALPHA_REFERENCE);
     CAurTriangleBin::SetupGrassRender();
-    for (int i = 0; i < g_binbucket.m_nCount; i++)
+    for (int i = 0; i < g_binbucket.GetSize(); i++)
     {
         CAurTriangleBin* pBin = g_binbucket[i];
         int nGrassInfo = pBin->m_nGrassInfo;
@@ -2231,7 +2231,7 @@ void Scene::EnableDesignerCutScene(bool bEnable)
 {
     for (int i = 0; i < NUM_OBJECT_LISTS; i++)
     {
-        for (int j = 0; j < m_alstObjects[i].m_nCount; j++)
+        for (int j = 0; j < m_alstObjects[i].GetSize(); j++)
         {
             Gob* pGob = m_alstObjects[i][j];
             if (pGob->IsCharacter())
@@ -2334,18 +2334,18 @@ void Scene::DoPreRendering(List<int>* pVisible)
     totaldeferedparticles = 0;
     for (i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
     {
-        for (int j = 0; j < g_sortedrenderbuckets[i].m_nCount; j++)
+        for (int j = 0; j < g_sortedrenderbuckets[i].GetSize(); j++)
         {
             g_sortedrenderbuckets[i][j]->ISRDoPreRendering(this, DeltaT);
         }
     }
-    for (i = 0; i < g_emitterbucket.m_nCount; i++)
+    for (i = 0; i < g_emitterbucket.GetSize(); i++)
     {
         g_emitterbucket[i]->DoPreRendering(this, DeltaT);
     }
     for (i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
     {
-        qsort(g_sortedrenderbuckets[i].m_pList, g_sortedrenderbuckets[i].m_nCount,
+        qsort(g_sortedrenderbuckets[i].m_pList, g_sortedrenderbuckets[i].GetSize(),
               sizeof(ISortedRenderable*), SortedRenderableCmp);
     }
     for (i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
@@ -2372,8 +2372,8 @@ void Scene::DoRenderableBuckets(int nStage, List<int>& lstVisible)
 // PC 0x005E87E0
 void Scene::DoBlurBuckets()
 {
-    numgobs = g_blurbucket.m_nCount;
-    for (int i = 0; i < g_blurbucket.m_nCount; i++)
+    numgobs = g_blurbucket.GetSize();
+    for (int i = 0; i < g_blurbucket.GetSize(); i++)
     {
         m_pLightManager->SetupRenderLights(g_blurbucket[i]->m_vPosition, g_blurbucket[i]->m_fReserved1E8, DeltaT, 3, 0, 0);
         g_blurbucket[i]->RenderBlur();
@@ -2385,12 +2385,12 @@ void Scene::DoPostRendering()
     int i;
     for (i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
     {
-        for (int j = 0; j < g_sortedrenderbuckets[i].m_nCount; j++)
+        for (int j = 0; j < g_sortedrenderbuckets[i].GetSize(); j++)
         {
             g_sortedrenderbuckets[i][j]->ISRDoPostRendering();
         }
     }
-    for (i = 0; i < g_emitterbucket.m_nCount; i++)
+    for (i = 0; i < g_emitterbucket.GetSize(); i++)
     {
         g_emitterbucket[i]->DoPostRendering();
     }
@@ -2428,7 +2428,7 @@ void Scene::GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, 
     Vector vOffset(0.0f, 0.0f, 0.0f);
     for (int nList = 0; nList < NUM_OBJECT_LISTS; nList++)
     {
-        int nGob = m_alstObjects[nList].m_nCount;
+        int nGob = m_alstObjects[nList].GetSize();
         while (nGob)
         {
             Gob* pGob = m_alstObjects[nList][--nGob];
@@ -2938,7 +2938,7 @@ void CAurRenderOptions::SetClothLODFar(float fDistance)
 void Scene::DoClothBucket()
 {
     bool bAnimating = IsAnimating();
-    for (int i = 0; i < g_clothbucket.m_nCount; i++)
+    for (int i = 0; i < g_clothbucket.GetSize(); i++)
     {
         if (bAnimating && !m_bRendered)
         {
@@ -2977,7 +2977,7 @@ void Scene::DoEmitterBucket()
     {
         SortEmitters(g_emitterbucket);
         PartEmitter::StartEmitterLayer();
-        for (int i = 0; i < g_emitterbucket.m_nCount; i++)
+        for (int i = 0; i < g_emitterbucket.GetSize(); i++)
         {
             g_emitterbucket[i]->RenderFunc();
         }
@@ -3375,7 +3375,7 @@ void Scene::DoHighlightTriggers(bool bAdditive)
     D3DRender::Disable(Aurora::ENABLE_LIGHTING);
     D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
     int i = 0;
-    while (i < g_triggerbucket.m_nCount)
+    while (i < g_triggerbucket.GetSize())
     {
         PartTrigger* pTrigger = g_triggerbucket[i];
         PartTrigger*& pBucketTrigger = g_triggerbucket[i];
@@ -3456,7 +3456,7 @@ void Scene::DoTriggerBucket()
     D3DRender::Disable(Aurora::ENABLE_BLEND);
     D3DRender::Disable(Aurora::ENABLE_TEXTURE_2D);
     D3DRender::Disable(Aurora::ENABLE_LIGHTING);
-    for (int i = 0; i < g_triggerbucket.m_nCount; i++)
+    for (int i = 0; i < g_triggerbucket.GetSize(); i++)
     {
         PartTrigger* pTrigger = g_triggerbucket[i];
         if (!pTrigger->m_bHighlighted)
@@ -4176,10 +4176,10 @@ void Scene::Animate(float fTimeStep, bool bCameras)
     currentscene = this;
     for (int i = 0; i < NUM_OBJECT_LISTS; i++)
     {
-        for (int j = m_alstObjects[i].m_nCount; j != 0;)
+        for (int j = m_alstObjects[i].GetSize(); j != 0;)
         {
             j--;
-            if (j < m_alstObjects[i].m_nCount)
+            if (j < m_alstObjects[i].GetSize())
             {
                 m_alstObjects[i][j]->Animate(fTimeStep);
             }
@@ -4578,7 +4578,7 @@ void Scene::SetCurrentRoom(CAurRoom* pRoom)
 // PC 0x005EB130
 void Scene::SetCurrentRoom(int nRoom)
 {
-    if (nRoom < 0 || nRoom >= m_lstRooms.m_nCount)
+    if (nRoom < 0 || nRoom >= m_lstRooms.GetSize())
     {
         m_pCurrentRoom = 0;
     }
@@ -5351,7 +5351,7 @@ void Scene::SetSceneSpeed(float fSpeed, int nChannel, bool bImmediate)
         m_fSceneSpeed = fSpeed;
         if (bImmediate)
         {
-            for (i = 0; i < gobs.m_nCount; i++)
+            for (i = 0; i < gobs.GetSize(); i++)
             {
                 Gob* pGob = gobs[i];
                 if (pGob->m_pScene == this || pGob->m_pScene == 0)
@@ -5364,7 +5364,7 @@ void Scene::SetSceneSpeed(float fSpeed, int nChannel, bool bImmediate)
         {
             for (i = 0; i < NUM_OBJECT_LISTS; i++)
             {
-                for (int j = 0; j < m_alstObjects[i].m_nCount; j++)
+                for (int j = 0; j < m_alstObjects[i].GetSize(); j++)
                 {
                     m_alstObjects[i][j]->SetBaseAnimationSpeed(fSpeed, false);
                 }
@@ -5384,7 +5384,7 @@ void Scene::MultiplySceneSpeed(float fMultiplier, int nChannels, bool bAllGobs)
         m_fSceneSpeed *= fMultiplier;
         if (bAllGobs)
         {
-            for (int i = 0; i < gobs.m_nCount; i++)
+            for (int i = 0; i < gobs.GetSize(); i++)
             {
                 Gob* pGob = gobs[i];
                 if (pGob->m_pScene == this || pGob->m_pScene == 0)
@@ -5397,7 +5397,7 @@ void Scene::MultiplySceneSpeed(float fMultiplier, int nChannels, bool bAllGobs)
         {
             for (int nList = 0; nList < NUM_OBJECT_LISTS; nList++)
             {
-                for (int i = 0; i < m_alstObjects[nList].m_nCount; i++)
+                for (int i = 0; i < m_alstObjects[nList].GetSize(); i++)
                 {
                     m_alstObjects[nList][i]->SetBaseAnimationSpeed(m_alstObjects[nList][i]->GetBaseAnimationSpeed() * fMultiplier, false);
                 }
@@ -5465,7 +5465,7 @@ CAurObject* Scene::GetClosestVisibleObjectToObject(CAurObject* pObject)
     Vector vPosition = pObject->GetPosition();
     for (int i = 0; i < NUM_OBJECT_LISTS; i++)
     {
-        for (int j = 0; j < m_alstObjects[i].m_nCount; j++)
+        for (int j = 0; j < m_alstObjects[i].GetSize(); j++)
         {
             Gob* pGob = m_alstObjects[i][j];
             if (pGob->m_pModel != 0 && pGob->AsCamera() == 0 && pGob != &m_FocusGob)

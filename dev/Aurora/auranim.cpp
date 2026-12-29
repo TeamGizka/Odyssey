@@ -2400,7 +2400,7 @@ void PartCloth::CalculateNormals()
     for (nIndex = 0; nIndex < pNode->m_nVertexCount; ++nIndex)
     {
         Vector vNormal = Vector(0.0f, 0.0f, 0.0f);
-        for (int nFace = 0; nFace < pNode->m_lVertexFaces[nIndex].m_nCount; ++nFace)
+        for (int nFace = 0; nFace < pNode->m_lVertexFaces[nIndex].GetSize(); ++nFace)
         {
             vNormal += pNode->m_lFaces[pNode->m_lVertexFaces[nIndex][nFace]].m_vNormal;
         }

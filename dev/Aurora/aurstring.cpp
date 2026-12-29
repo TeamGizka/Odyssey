@@ -228,7 +228,7 @@ int StringGob::SetFont(char* sFontName)
         m_pFont = 0;
     }
     int nFont;
-    for (nFont = 0; nFont < CAurFont::s_LoadedFontList.m_nCount; nFont++)
+    for (nFont = 0; nFont < CAurFont::s_LoadedFontList.GetSize(); nFont++)
     {
         if (!strncmp(CAurFont::s_LoadedFontList[nFont]->m_sFontName, sFontName, sizeof(m_pFont->m_sFontName)))
         {
@@ -271,8 +271,8 @@ int StringGob::SetFontPassword(char* sFontName, char cPassword)
     }
     m_pFont = new CAurFont(nFont, cPassword);
     m_pFont->m_nRefCount++;
-    CAurFont::s_LoadedFontList[nFont]->m_nPasswordFontIndex = CAurFont::s_LoadedFontList.m_nCount - 1;
-    return CAurFont::s_LoadedFontList.m_nCount - 1;
+    CAurFont::s_LoadedFontList[nFont]->m_nPasswordFontIndex = CAurFont::s_LoadedFontList.GetSize() - 1;
+    return CAurFont::s_LoadedFontList.GetSize() - 1;
 }
 
 // PC 0x00648910

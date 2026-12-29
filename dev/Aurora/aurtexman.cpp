@@ -1744,7 +1744,7 @@ List<int> TextureIndices;
 // PC 0x0059BC20
 void AurTextureBuildAndStoreAll()
 {
-    int nCount = RefreshTextures.m_nCount;
+    int nCount = RefreshTextures.GetSize();
 
     if (nCount != 0)
     {
@@ -1755,11 +1755,11 @@ void AurTextureBuildAndStoreAll()
             RefreshTextures.m_nCount = nCount;
         }
         InsertionSortTexture(CAurTextureBasic::m_StaticTextureList.m_pList,
-                             CAurTextureBasic::m_StaticTextureList.m_nCount);
-        texturecount = CAurTextureBasic::m_OrderedTextureList.m_nCount;
+                             CAurTextureBasic::m_StaticTextureList.GetSize());
+        texturecount = CAurTextureBasic::m_OrderedTextureList.GetSize();
         TextureIndices.m_nCount = 0;
         maxtexid = 0;
-        for (int i = 0; i < CAurTextureBasic::m_StaticTextureList.m_nCount; i++)
+        for (int i = 0; i < CAurTextureBasic::m_StaticTextureList.GetSize(); i++)
         {
             CAurTextureBasic* pTexture = CAurTextureBasic::m_StaticTextureList[i];
             if (!pTexture->m_bInvalid)

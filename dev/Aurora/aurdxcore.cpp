@@ -6841,7 +6841,7 @@ void D3DRender::LoadProgramNV(unsigned int nProgram, int nSize, const unsigned c
 // PC 0x005CBA30
 bool D3DRender::IsProgramNV(unsigned int nProgram)
 {
-    if ((int)nProgram < cm_listShaderObjects.m_nCount && cm_listShaderObjects[nProgram] != 0)
+    if ((int)nProgram < cm_listShaderObjects.GetSize() && cm_listShaderObjects[nProgram] != 0)
         return true;
     return false;
 }
@@ -6852,7 +6852,7 @@ void D3DRender::DeleteProgramsNV(unsigned int nCount, unsigned int* pnPrograms)
     for (unsigned int i = 0; i < nCount; i++)
     {
         int nProgram = pnPrograms[i];
-        if (nProgram >= 0 && nProgram < cm_listShaderObjects.m_nCount &&
+        if (nProgram >= 0 && nProgram < cm_listShaderObjects.GetSize() &&
             cm_listShaderObjects[nProgram] != 0)
         {
             delete cm_listShaderObjects[nProgram];
@@ -7945,7 +7945,7 @@ void D3DRender::Shutdown(int bReleaseRenderer)
             cm_pTextureStack = 0;
         }
         ShutdownPool();
-        for (int i = 0; i < cm_listTextureList.m_nCount; i++)
+        for (int i = 0; i < cm_listTextureList.GetSize(); i++)
         {
             if (cm_listTextureList[i] != 0)
             {
@@ -7958,7 +7958,7 @@ void D3DRender::Shutdown(int bReleaseRenderer)
                 cm_listTextureInfo[i] = 0;
             }
         }
-        for (int j = 0; j < cm_listShaderObjects.m_nCount; j++)
+        for (int j = 0; j < cm_listShaderObjects.GetSize(); j++)
         {
             if (cm_listShaderObjects[j] != 0)
                 delete cm_listShaderObjects[j];
