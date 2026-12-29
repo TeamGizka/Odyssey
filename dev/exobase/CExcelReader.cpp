@@ -729,6 +729,22 @@ char* CExcelReader::ResolveNumberToString(double fValue, int nFormat)
     return m_szNumber;
 }
 
+int CExcelReader::UnicodeStrlen(const unsigned char* pData)
+{
+    int nLength;
+
+    ParseUnicodeString(NULL, &nLength, NULL, pData);
+    return nLength;
+}
+
+int CExcelReader::UnicodeStringSize(const unsigned char* pData)
+{
+    int nSize;
+
+    ParseUnicodeString(NULL, &nSize, NULL, pData);
+    return nSize;
+}
+
 char* CExcelReader::ConvertCharacter(int nCharacter)
 {
     m_szCharacter[0] = (char)nCharacter;
@@ -836,6 +852,16 @@ void CExcelReader::GetRowLabel(int nRow, CExoString* pString) const
     {
         *pString = "";
     }
+}
+
+void CExcelReader::Read(int nSize, int nCount, COleRecord* pRecord, unsigned char* pBuffer)
+{
+    m_cOleReader.Read(pBuffer != NULL ? pBuffer : m_aRecord, nSize, nCount, pRecord);
+}
+
+int CExcelReader::ResolveBIFFVersion()
+{
+    return TRUE;
 }
 
 unsigned int CExcelReader::GetULong(int nOffset, const unsigned char* pBuffer) const
