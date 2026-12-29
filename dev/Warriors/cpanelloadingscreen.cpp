@@ -217,11 +217,6 @@ void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 //
 //
 //
-//
-//
-//
-//
-//
 
 void GetClearColor(float* pfColor)
 {
@@ -553,6 +548,11 @@ void CPanelLoadingScreen::Draw(float fElapsed)
     }
 }
 
+void CPanelLoadingScreen::UpdateMovies(float fElapsed)
+{
+    m_pMoviePlayer->StartMovie(m_lMovies[0]);
+}
+
 // PC 0x0055A500
 void CPanelLoadingScreen::Update(float fElapsed)
 {
@@ -755,6 +755,12 @@ void CPanelLoadingScreen::UpdateThreadedMovie(float fElapsed)
             }
         }
     }
+}
+
+void CPanelLoadingScreen::UpdateSubtitle(const CExoString& sText)
+{
+    m_lblSubtitle.SetEnabledFlag(!sText.IsEmpty() && g_pAppBase->GetGameOptions()->m_nSubtitles < 1);
+    m_lblSubtitle.m_cText.m_cParams.SetText(sText);
 }
 
 void CPanelLoadingScreen::StartThreadedMovie()

@@ -97,6 +97,26 @@ void CCutsceneMoveSystem::AddNewCutsceneMove(CCreature* pPerformer, CCreature* p
     m_lMoves.Add(cMove);
 }
 
+void CCutsceneMoveSystem::AddNewCutsceneMoveToTheTop(CCreature* pPerformer, CCreature* pTarget, int nMove, int nReactionAnim, int nEffect, int nEffectParam, float fEffectDuration, int bInterruptible, int bInterrupts)
+{
+    CCutsceneStyleMove cMove;
+    cMove.m_pPerformer = pPerformer;
+    cMove.m_pTarget = pTarget;
+    cMove.m_nMove = nMove;
+    cMove.m_nReactionAnim = nReactionAnim;
+    cMove.m_nEffect = nEffect;
+    cMove.m_nEffectParam = nEffectParam;
+    cMove.m_fEffectDuration = fEffectDuration;
+    cMove.m_nReserved28 = -1;
+    cMove.m_bWaiting = FALSE;
+    cMove.m_bInterruptible = bInterruptible;
+    cMove.m_bInterrupts = bInterrupts;
+    cMove.m_bStarted = FALSE;
+    cMove.m_nStartTime = 0;
+    cMove.m_bReactionPlayed = FALSE;
+    m_lMoves.Insert(cMove, 0);
+}
+
 // PC 0x00451BF0
 void CCutsceneMoveSystem::RemoveCutsceneMove(int nIndex, int bResetCreatures, int bSelectNext)
 {
