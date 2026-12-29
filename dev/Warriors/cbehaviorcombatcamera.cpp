@@ -467,12 +467,12 @@ void CCameraCombat::ResetAlpha()
         }
     }
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    for (int i = 0; i < pPlayer->m_pTriggerList->m_lTriggers.num; i++)
+    for (int i = 0; i < pPlayer->m_pTriggerList->m_lTriggers.GetSize(); i++)
     {
         CTrigger* pCombatArea = pPlayer->m_pTriggerList->GetCombatArea(i, FALSE);
         if (pCombatArea)
         {
-            int nParticipants = pCombatArea->m_pCombatAreaInfo->m_lParticipants.num;
+            int nParticipants = pCombatArea->m_pCombatAreaInfo->m_lParticipants.GetSize();
             CObjectId oidParticipant;
             for (int n = 0; n < nParticipants; n++)
             {
@@ -546,113 +546,6 @@ int CCameraCombat::CameraHitCheck(Vector& vStart, Vector& vEnd, CWalkHitInfo* pH
         }
     }
     return nHit;
-}
-
-// PC 0x00415360
-Vector CCameraCombat::ClipCamera(Vector& vStart, Vector& vEnd)
-{
-    int bHit = FALSE;
-    if (!m_pTarget1 && !m_pTarget2)
-    {
-        return vStart;
-    }
-    CWalkHitInfo cHitInfo;
-    Vector vPosition = vStart;
-    Vector vDirection = vStart - vEnd;
-    cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_LINE_OF_SIGHT;
-    cHitInfo.m_bIgnoreHeight = FALSE;
-    m_fReserved128 = COMBAT_CAMERA_WIDTH;
-    int nHit = CameraHitCheck(vEnd, vStart, &cHitInfo);
-    if (nHit != COMBAT_CAMERA_HIT_NONE)
-    {
-        Vector vHit = cHitInfo.m_vHitPosition;
-        float fDistance = fastmag(vHit - vStart);
-        if (nHit == COMBAT_CAMERA_HIT_PLACEABLE)
-        {
-            fDistance += 0.2f;
-        }
-        Vector vOffset = fastnormalize(vDirection) * fDistance;
-        vPosition -= vOffset;
-        bHit = TRUE;
-    }
-    m_nOrbitAngle = 0;
-    if (bHit)
-    {
-        m_nOrbitInput = 1;
-        Vector vDistance(0.0f, 0.0f, 0.0f);
-        float fDistance = FLT_MAX;
-        if (m_pTarget1->AsCPlayerCreature())
-        {
-            vDistance = vPosition - m_pTarget1->GetPosition();
-            vDistance.m_fZ = 0.0f;
-            fDistance = magnitude(vDistance);
-        }
-        else if (m_pTarget2->AsCPlayerCreature())
-        {
-            vDistance = vPosition - m_pTarget2->GetPosition();
-            vDistance.m_fZ = 0.0f;
-            fDistance = magnitude(vDistance);
-        }
-        if (fDistance < m_fTargetRadius)
-        {
-            m_nOrbitAngle = 1;
-            m_vReserved136 = vPosition;
-        }
-        else
-        {
-            m_vReserved136 = Vector(FLT_MAX, FLT_MAX, FLT_MAX);
-        }
-    }
-    else if (m_fReserved224 == 1.0f)
-    {
-        vPosition.m_fZ = vStart.m_fZ;
-        m_nOrbitInput = 0;
-        Vector vDistance(0.0f, 0.0f, 0.0f);
-        float fDistance = FLT_MAX;
-        if (m_pTarget1->AsCPlayerCreature())
-        {
-            vDistance = m_vReserved136 - m_pMoveCamera->GetCameraHookPosition(m_pTarget1, FALSE);
-            vDistance.m_fZ = 0.0f;
-            fDistance = magnitude(vDistance);
-        }
-        else if (m_pTarget2->AsCPlayerCreature())
-        {
-            vDistance = m_vReserved136 - m_pMoveCamera->GetCameraHookPosition(m_pTarget2, FALSE);
-            vDistance.m_fZ = 0.0f;
-            fDistance = magnitude(vDistance);
-        }
-        if (fDistance < m_fTargetRadius)
-        {
-            m_nOrbitInput = 1;
-            m_nOrbitAngle = 1;
-        }
-        else
-        {
-            m_vReserved136 = Vector(FLT_MAX, FLT_MAX, FLT_MAX);
-        }
-    }
-    else
-    {
-        m_vReserved136 = Vector(FLT_MAX, FLT_MAX, FLT_MAX);
-    }
-    float fHeight = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vPosition, TRUE, FALSE);
-    if (fHeight != CAMERA_GROUND_HEIGHT_INVALID)
-    {
-        if (vPosition.m_fZ < fHeight)
-        {
-            vPosition.m_fZ += fHeight - vPosition.m_fZ;
-        }
-        else if (vPosition.m_fZ > fHeight + 6.0f)
-        {
-            vPosition.m_fZ = vStart.m_fZ;
-        }
-    }
-    else
-    {
-        vPosition.m_fZ = vStart.m_fZ;
-    }
-    vPosition.m_fZ = CheckHeight(vPosition);
-    return vPosition;
 }
 
 // PC 0x00417420
@@ -763,6 +656,113 @@ int CCameraCombat::Control(float fTimeStep)
     return SetCameraPosition(fTimeStep);
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -1510,6 +1510,113 @@ void CCameraCombat::SetCameraOrientation(Vector vPosition, Vector vTarget, float
     Quaternion qLook = CAurCamera::GetLookAtOrientation(vDirection, zaxis);
     Quaternion qCamera = YawPitchRoll(m_fShakeYaw, m_fShakePitch, 0.0f) * qLook;
     m_pObject->SetOrientation(normalize(slerp(m_pObject->GetOrientation(), qCamera, fBlend)));
+}
+
+// PC 0x00415360
+Vector CCameraCombat::ClipCamera(Vector& vStart, Vector& vEnd)
+{
+    int bHit = FALSE;
+    if (!m_pTarget1 && !m_pTarget2)
+    {
+        return vStart;
+    }
+    CWalkHitInfo cHitInfo;
+    Vector vPosition = vStart;
+    Vector vDirection = vStart - vEnd;
+    cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_LINE_OF_SIGHT;
+    cHitInfo.m_bIgnoreHeight = FALSE;
+    m_fReserved128 = COMBAT_CAMERA_WIDTH;
+    int nHit = CameraHitCheck(vEnd, vStart, &cHitInfo);
+    if (nHit != COMBAT_CAMERA_HIT_NONE)
+    {
+        Vector vHit = cHitInfo.m_vHitPosition;
+        float fDistance = fastmag(vHit - vStart);
+        if (nHit == COMBAT_CAMERA_HIT_PLACEABLE)
+        {
+            fDistance += 0.2f;
+        }
+        Vector vOffset = fastnormalize(vDirection) * fDistance;
+        vPosition -= vOffset;
+        bHit = TRUE;
+    }
+    m_nOrbitAngle = 0;
+    if (bHit)
+    {
+        m_nOrbitInput = 1;
+        Vector vDistance(0.0f, 0.0f, 0.0f);
+        float fDistance = FLT_MAX;
+        if (m_pTarget1->AsCPlayerCreature())
+        {
+            vDistance = vPosition - m_pTarget1->GetPosition();
+            vDistance.m_fZ = 0.0f;
+            fDistance = magnitude(vDistance);
+        }
+        else if (m_pTarget2->AsCPlayerCreature())
+        {
+            vDistance = vPosition - m_pTarget2->GetPosition();
+            vDistance.m_fZ = 0.0f;
+            fDistance = magnitude(vDistance);
+        }
+        if (fDistance < m_fTargetRadius)
+        {
+            m_nOrbitAngle = 1;
+            m_vReserved136 = vPosition;
+        }
+        else
+        {
+            m_vReserved136 = Vector(FLT_MAX, FLT_MAX, FLT_MAX);
+        }
+    }
+    else if (m_fReserved224 == 1.0f)
+    {
+        vPosition.m_fZ = vStart.m_fZ;
+        m_nOrbitInput = 0;
+        Vector vDistance(0.0f, 0.0f, 0.0f);
+        float fDistance = FLT_MAX;
+        if (m_pTarget1->AsCPlayerCreature())
+        {
+            vDistance = m_vReserved136 - m_pMoveCamera->GetCameraHookPosition(m_pTarget1, FALSE);
+            vDistance.m_fZ = 0.0f;
+            fDistance = magnitude(vDistance);
+        }
+        else if (m_pTarget2->AsCPlayerCreature())
+        {
+            vDistance = m_vReserved136 - m_pMoveCamera->GetCameraHookPosition(m_pTarget2, FALSE);
+            vDistance.m_fZ = 0.0f;
+            fDistance = magnitude(vDistance);
+        }
+        if (fDistance < m_fTargetRadius)
+        {
+            m_nOrbitInput = 1;
+            m_nOrbitAngle = 1;
+        }
+        else
+        {
+            m_vReserved136 = Vector(FLT_MAX, FLT_MAX, FLT_MAX);
+        }
+    }
+    else
+    {
+        m_vReserved136 = Vector(FLT_MAX, FLT_MAX, FLT_MAX);
+    }
+    float fHeight = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vPosition, TRUE, FALSE);
+    if (fHeight != CAMERA_GROUND_HEIGHT_INVALID)
+    {
+        if (vPosition.m_fZ < fHeight)
+        {
+            vPosition.m_fZ += fHeight - vPosition.m_fZ;
+        }
+        else if (vPosition.m_fZ > fHeight + 6.0f)
+        {
+            vPosition.m_fZ = vStart.m_fZ;
+        }
+    }
+    else
+    {
+        vPosition.m_fZ = vStart.m_fZ;
+    }
+    vPosition.m_fZ = CheckHeight(vPosition);
+    return vPosition;
 }
 
 // PC 0x00413DB0

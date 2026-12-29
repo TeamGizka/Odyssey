@@ -665,21 +665,6 @@ int CCreature::SetAnimation(unsigned short nAnimation, float fSpeed, int bLoop, 
     return m_cAnimationController.SetAnimation(nAnimation, fSpeed, bLoop, fBlend, pAnimation);
 }
 
-// PC 0x004B8170
-int CCreature::CompAurPart(const void* pFirst, const void* pSecond)
-{
-    CAurPart* pPart1 = *(CAurPart**)pFirst;
-    CAurPart* pPart2 = *(CAurPart**)pSecond;
-
-    char* szName1 = pPart1->Name();
-    char* szName2 = pPart2->Name();
-
-    int nIndex1 = atol(szName1 + 8);
-    int nIndex2 = atol(szName2 + 8);
-
-    return nIndex1 - nIndex2;
-}
-
 // PC 0x004C6B10
 void CCreature::SetPositionFar(const Vector& vPosition, int bHeightCheck)
 {
@@ -765,6 +750,21 @@ BOOL CCreature::GetStatus(unsigned short nStatus)
     return m_cStatusList.HasStatus(nStatus);
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -11119,6 +11119,21 @@ void CCreature::SetCombatProbabilities(float* pProbabilities)
     m_pCombatProbabilities[COMBAT_PROBABILITY_IDLE] = pProbabilities[COMBAT_PROBABILITY_IDLE];
 }
 
+// PC 0x004B8170
+int CCreature::CompAurPart(const void* pFirst, const void* pSecond)
+{
+    CAurPart* pPart1 = *(CAurPart**)pFirst;
+    CAurPart* pPart2 = *(CAurPart**)pSecond;
+
+    char* szName1 = pPart1->Name();
+    char* szName2 = pPart2->Name();
+
+    int nIndex1 = atol(szName1 + 8);
+    int nIndex2 = atol(szName2 + 8);
+
+    return nIndex1 - nIndex2;
+}
+
 // PC 0x004C2720
 void CCreature::ReorientToCombatTarget(CGameObject* pTarget, int bSetOrientation, int bInstant)
 {
@@ -11783,21 +11798,6 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, int bAlterna
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
