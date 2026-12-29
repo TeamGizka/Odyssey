@@ -843,10 +843,115 @@ void LightManager::SetupVertexProgramLightShaderConstants(int nLights, bool bWor
     }
 }
 
+char* LightManager::SetupVertexProgramLights(char* sProgram, int nLights, bool bWorldSpace)
+{
+    static char temp[4096];
+    static char temp2[1024];
+    static char temp3[1024];
+    if (nLights <= 0)
+        return "";
+
+    sprintf(temp, "dp4 r0.x, r10, c[92];\n"
+                    "dp3 r2.x, r11, c[92];\n"
+                    "dp4 r0.y, r10, c[91];\n"
+                    "dp3 r2.y, r11, c[91];\n"
+                    "dp4 r0.z, r10, c[90];\n"
+                    "dp3 r2.z, r11, c[90];\n"
+                    "dp4 r0.w, r10, c[89];\n"
+                    "mov r10, r0;\n"
+                    "mul r11.xyz, r2.xyz, c[13].www;\n");
+    strcat(sProgram, temp);
+    int nRegister = 87;
+    for (int i = 0; i < nLights; i++)
+    {
+        sprintf(temp, "add r0, -r10, c[%d];\n"
+                        "dp3 r0.w, r0, r0;\n"
+                        "rsq r1.w, r0.w;\n"
+                        "mul r2.xyzw, r0.xyzw, r1.wwww;\n"
+                        "dst r3, r0.w, r1.w;\n"
+                        "dp3 r3.w, r3, c[%d];\n"
+                        "dp3 r0.x, r11, r2;\n"
+                        "+rcp r1.w, r3.w;\n"
+                        "lit r0, r0;\n"
+                        "mul r0, r0, r1.w;\n", nRegister, nRegister - 4);
+        sprintf(temp2, "mul r1, r0.x, c[%d];\n"
+                          "mad r9.xyzw, r1, c[95], r9;\n", nRegister - 1);
+        sprintf(temp3, "mul r1, r0.y, c[%d];\n"
+                           "mad r9.xyzw, r1, c[94], r9;\n", nRegister - 2);
+        strcat(sProgram, temp);
+        strcat(sProgram, temp2);
+        strcat(sProgram, temp3);
+        nRegister -= 5;
+    }
+    if (bWorldSpace)
+    {
+        if (enablerimlighting)
+        {
+            sprintf(temp, "add r0, -r10, c[7];\n"
+                            "add r3, r10, -c[88];\n"
+                            "dp3 r0.w, r0, r0;\n"
+                            "dp3 r3.w, r3, r3;\n"
+                            "+rsq r1.w, r0.w;\n"
+                            "mul r2.xyzw, r0.xyzw, r1.wwww;\n"
+                            "+rsq r1.w, r3.w;\n"
+                            "mul r3, r3.xyzw, r1.wwww;\n"
+                            "dp3 r4.y, -r2, r11;\n"
+                            "sge r0.y, r4.y, c[16].x;\n"
+                            "mul r1.z, r4.y, r0.y;\n"
+                            "dp3 r1.x, r3, r11;\n"
+                            "max r1.w, -r1.x, r1.x;\n"
+                            "dp3 r0.w, r3, -r2;\n"
+                            "+ mov oD1.xyz, c[6].xyz;\n"
+                            "max oT3.x, r1.w, r1.z;\n"
+                            "add oT3.y, r0.w, c[16].w;\n");
+        }
+        else
+        {
+            sprintf(temp, "mov oT3.x, c[15].x;\n"
+                            "mov oT3.y, c[15].x;\n");
+        }
+        strcat(sProgram, temp);
+    }
+    strcat(sProgram, "add r9.xyz, r9.xyz, c[93].xyz;\n");
+    strcat(sProgram, "mov r9.w, c[94].w;\n");
+    strcat(sProgram, "mul oD0.xyzw, r9.xyzw, c[15].xxxx;\n");
+    return sProgram;
+}
+
 // PC 0x0064BC50
 bool LightManager::GetAndSetIsChanged()
 {
     bool bChanged = m_bChanged;
     m_bChanged = false;
     return bChanged;
+}
+
+List<PartLight*> LightManager::GetRenderLights()
+{
+    List<PartLight*> lstLights;
+    lstLights.SetSize(m_lstRenderLights.m_nCount);
+    lstLights.m_nCount = 0;
+    for (int i = 0; i < m_lstRenderLights.m_nCount; i++)
+    {
+        if (m_lstRenderEnabled[i])
+        {
+            lstLights.Add(m_lstRenderLights[i]);
+        }
+    }
+    return lstLights;
+}
+
+List<float> LightManager::GetRenderAlphas()
+{
+    List<float> lstAlphas;
+    lstAlphas.SetSize(m_lstRenderLights.m_nCount);
+    lstAlphas.m_nCount = 0;
+    for (int i = 0; i < m_lstRenderLights.m_nCount; i++)
+    {
+        if (m_lstRenderEnabled[i])
+        {
+            lstAlphas.Add(m_lstRenderAlphas[i]);
+        }
+    }
+    return lstAlphas;
 }
