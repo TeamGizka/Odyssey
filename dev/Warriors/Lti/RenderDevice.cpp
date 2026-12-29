@@ -42,11 +42,11 @@
 //
 //
 //
-//
 //  A graphics adapter and the device made on it.
 ///////////////////////////////////////////////////////////////////////////////
 
 #include <windows.h>
+#include "../../Math3D/math3d.h"
 #include "Lti/RenderSystem.h"
 #include "Lti/DisplayMode.h"
 #include "Lti/SettingsSerializer.h"

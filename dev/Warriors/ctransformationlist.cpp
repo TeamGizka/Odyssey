@@ -4,6 +4,7 @@
 //  The transformations and temporary styles of a creature, newest last.
 ///////////////////////////////////////////////////////////////////////////////
 
+#include "../Math3D/math3d.h"
 #include "ctransformationlist.h"
 
 // PC 0x00470F20

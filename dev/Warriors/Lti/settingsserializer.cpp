@@ -7,11 +7,14 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
+#include "../../Math3D/math3d.h"
 #include "Lti/SettingsSerializer.h"
 
 #define SETTING_MAX_DEFAULT     256
 
 #define SETTINGS_REGISTRY_KEY   "Software\\BioWare\\JadeEmpire"
+
+char* BuildID = "LTI Gray Matter\nBuild 1510";
 
 char SettingsSerializer::IniPath[MAX_PATH];
 char SettingsSerializer::ValueStr[SETTING_MAX_LENGTH];
