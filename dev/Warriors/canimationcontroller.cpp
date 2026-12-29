@@ -164,6 +164,15 @@ int CAnimationController::SetAnimation(unsigned short nAnimation, float fSpeed, 
     return nResult == ANIMATION_RESULT_PLAYED;
 }
 
+BOOL CAnimationController::Update(unsigned long nElapsed)
+{
+    return FALSE;
+}
+
+void CAnimationController::Deactivate()
+{
+}
+
 // PC 0x00405DA0
 int CAnimationController::GetAnimationBySpeed(int nDirection, BOOL bLoop, float& fAnimationSpeed)
 {
