@@ -75,6 +75,7 @@ void AurStringsClearBuffer();
 void AurStringsRenderBuffer();
 void SetConsoleFontColor(char* szColors);
 HWND AurCreateWindow(char* sName, int nUnused, WNDPROC pWndProc);
+void AurCloseWindow();
 LRESULT CALLBACK AurWndProc(HWND hWindow, UINT nMsg, WPARAM wParam, LPARAM lParam);
 int AurWindowUp();
 void AllowAccessibilityShortcutKeys(bool bAllow);
@@ -753,6 +754,35 @@ Failed:
         }
     }
     exit(0);
+    g_pAppBase->PreRebootCleanup();
+    if (g_pScene)
+    {
+        delete g_pScene;
+        g_pScene = NULL;
+    }
+    if (g_pExoSound)
+    {
+        delete g_pExoSound;
+        g_pExoSound = NULL;
+    }
+    if (g_pAppBase)
+    {
+        delete g_pAppBase;
+        g_pAppBase = NULL;
+    }
+    g_pExoBase->GetExoAliasList()->Clear();
+    if (g_pExoResMan)
+    {
+        delete g_pExoResMan;
+        g_pExoResMan = NULL;
+    }
+    if (g_pExoBase)
+    {
+        delete g_pExoBase;
+        g_pExoBase = NULL;
+    }
+    CInputTypeManager::FinalClean();
+    AurCloseWindow();
 }
 
 // PC 0x004A34D0
