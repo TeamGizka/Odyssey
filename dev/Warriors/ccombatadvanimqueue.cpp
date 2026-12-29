@@ -96,6 +96,19 @@ void CCombatAdvAnimQueue::AdvanceQueue()
     m_aQueue[COMBAT_ANIM_QUEUE_SIZE] = m_aQueue[m_nHead];
 }
 
+int CCombatAdvAnimQueue::GetValidComboValue(int nCombo)
+{
+    if (nCombo < 0)
+    {
+        return COMBAT_ANIM_QUEUE_SIZE - 1;
+    }
+    if (nCombo >= COMBAT_ANIM_QUEUE_SIZE)
+    {
+        return 0;
+    }
+    return nCombo;
+}
+
 // PC 0x00435EC0
 void CCombatAdvAnimQueue::AddToQueue(const CCombatAnimationElement& cElement)
 {
