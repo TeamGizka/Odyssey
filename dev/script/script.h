@@ -159,6 +159,7 @@ public:
     BOOL m_bValidObjectRunScript;
     unsigned int m_oidObjectRunScript;
 
+    CVirtualMachineCmdImplementer() {}
     virtual ~CVirtualMachineCmdImplementer() {}
     virtual void InitializeCommands() = 0;
     virtual int ExecuteCommand(int nCommand, int nArgs) = 0;

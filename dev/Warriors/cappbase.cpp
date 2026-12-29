@@ -17,7 +17,6 @@
 #include "../minigame/cminigame.h"
 #include "cguimessagebox.h"
 #include "cguimanager.h"
-#include "cfloatymanager.h"
 #include "crules.h"
 #include "cappbase.h"
 #include "ccombatinput.h"
@@ -45,6 +44,7 @@
 #include "../Aurora/aurscene.h"
 #include "../Aurora/aurcamera.h"
 #include "cwartlktable.h"
+#include "cfloatymanager.h"
 #include "../script/script.h"
 #include "../exobase/xbox_port/iniparser.h"
 #include "../AuroraInterface/aurorainterface.h"
@@ -900,64 +900,6 @@ void CAppBase::GiveLastWorldMapDestination(CExoString* psDestination)
     *psDestination = m_szLastWorldMapDestination;
 }
 
-void CAppBase::Clean()
-{
-    if (m_pAIMaster)
-        m_pAIMaster->NoSeriously_ClearALLEvents();
-    CAmpEffect::ClearAll();
-    CHintSystem().Clean();
-    m_cInterpManager.Clean();
-    m_cDyingEffects.Unload();
-    APP_DELETE(m_pGemRepository);
-    APP_DELETE(m_pAnimationSystem);
-    APP_DELETE(m_pCombatInput);
-    APP_DELETE(m_pGameInput);
-    APP_DELETE(m_pRebootInfo);
-    CFloatyManager().PurgeAllMemory(true);
-    APP_DELETE(m_pCombatLog);
-    APP_DELETE(m_pControllerRumble);
-    APP_DELETE(m_pGameOptions);
-    APP_DELETE(m_pMoviePlayer);
-    APP_DELETE(m_pAttractMode);
-    APP_DELETE(m_pGuiManager);
-    APP_DELETE(m_pPauseTimer);
-    APP_DELETE(m_pWorldTimer);
-    APP_DELETE(m_pGameTimer);
-    APP_DELETE(m_pAIMaster);
-    APP_DELETE(m_pVirtualMachine);
-    APP_DELETE(m_pVirtualMachineCommands);
-    APP_DELETE(g_pRules);
-    APP_DELETE(m_pCombat);
-    APP_DELETE(m_pCampaign);
-    CTutorial::Clean();
-    CEffectLodManager::Clean();
-
-    APP_DELETE(g_pAuroraInterface);
-    if (g_pMaterialLibrary)
-    {
-        g_pMaterialLibrary->Clear();
-        APP_DELETE(g_pMaterialLibrary);
-    }
-    g_DeleteBasicTextures = 1;
-    AurDumpAllDelayFreedTextures();
-    AurTextureFreeAll();
-    g_DeleteBasicTextures = 0;
-    if (g_rgbFaceMaterialsTable)
-    {
-        delete[] g_rgbFaceMaterialsTable;
-        g_rgbFaceMaterialsTable = NULL;
-    }
-
-    g_pExoResMan->RemoveResourceImageFile("HD0:Data\\global-a");
-    g_pExoResMan->RemoveResourceImageFile("HD0:Data\\miniglobal-a");
-    g_pExoResMan->RemoveResourceImageFile("HD0:Data\\globalunload-a");
-    g_pExoResMan->RemoveEncapsulatedResourceFile("HD0:Data\\loadscreens");
-    g_pExoResMan->RemoveFixedKeyTableFile("HD0:CHITIN");
-    g_pExoResMan->RemoveResourceDirectory("OVERRIDE:");
-    APP_DELETE(m_pTlkTable);
-    g_pExoResMan->DumpAll();
-}
-
 // PC 0x00409010
 void CAppBase::LoadResources()
 {
@@ -1035,6 +977,64 @@ void CAppBase::StartServices()
         Preorder = IsPreorder("Preorder.txt");
         delete[] pData;
     }
+}
+
+void CAppBase::Clean()
+{
+    if (m_pAIMaster)
+        m_pAIMaster->NoSeriously_ClearALLEvents();
+    CAmpEffect::ClearAll();
+    CHintSystem().Clean();
+    m_cInterpManager.Clean();
+    m_cDyingEffects.Unload();
+    APP_DELETE(m_pGemRepository);
+    APP_DELETE(m_pAnimationSystem);
+    APP_DELETE(m_pCombatInput);
+    APP_DELETE(m_pGameInput);
+    APP_DELETE(m_pRebootInfo);
+    CFloatyManager().PurgeAllMemory(true);
+    APP_DELETE(m_pCombatLog);
+    APP_DELETE(m_pControllerRumble);
+    APP_DELETE(m_pGameOptions);
+    APP_DELETE(m_pMoviePlayer);
+    APP_DELETE(m_pAttractMode);
+    APP_DELETE(m_pGuiManager);
+    APP_DELETE(m_pPauseTimer);
+    APP_DELETE(m_pWorldTimer);
+    APP_DELETE(m_pGameTimer);
+    APP_DELETE(m_pAIMaster);
+    APP_DELETE(m_pVirtualMachine);
+    APP_DELETE(m_pVirtualMachineCommands);
+    APP_DELETE(g_pRules);
+    APP_DELETE(m_pCombat);
+    APP_DELETE(m_pCampaign);
+    CTutorial::Clean();
+    CEffectLodManager::Clean();
+
+    APP_DELETE(g_pAuroraInterface);
+    if (g_pMaterialLibrary)
+    {
+        g_pMaterialLibrary->Clear();
+        APP_DELETE(g_pMaterialLibrary);
+    }
+    g_DeleteBasicTextures = 1;
+    AurDumpAllDelayFreedTextures();
+    AurTextureFreeAll();
+    g_DeleteBasicTextures = 0;
+    if (g_rgbFaceMaterialsTable)
+    {
+        delete[] g_rgbFaceMaterialsTable;
+        g_rgbFaceMaterialsTable = NULL;
+    }
+
+    g_pExoResMan->RemoveResourceImageFile("HD0:Data\\global-a");
+    g_pExoResMan->RemoveResourceImageFile("HD0:Data\\miniglobal-a");
+    g_pExoResMan->RemoveResourceImageFile("HD0:Data\\globalunload-a");
+    g_pExoResMan->RemoveEncapsulatedResourceFile("HD0:Data\\loadscreens");
+    g_pExoResMan->RemoveFixedKeyTableFile("HD0:CHITIN");
+    g_pExoResMan->RemoveResourceDirectory("OVERRIDE:");
+    APP_DELETE(m_pTlkTable);
+    g_pExoResMan->DumpAll();
 }
 
 BOOL CAppBase::ReadContentFile(const CExoString& sFileName, unsigned char** ppData, unsigned long& nSize)
