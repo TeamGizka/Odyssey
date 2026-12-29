@@ -14,7 +14,6 @@
 #include <math.h>
 
 #define MIN_CLOTH_ANIMATION_SPEED 0.001f
-#define DANGLY_BONE_WIND_SCALE 1.0f
 #define CLAMP(value, low, high) ((value) < (low) ? (low) : ((value) > (high) ? (high) : (value)))
 #define AURANIM_DEBUG 0
 
@@ -45,6 +44,7 @@ const float DANGLY_BONE_MAXIMUM_SPEED = 100.0f;
 const float DANGLY_BONE_MAXIMUM_ACCELERATION = 100.0f;
 const float DANGLY_BONE_INERTIA = 0.2f;
 const float DANGLY_BONE_SLIDE_FRICTION = 0.9f;
+const float DANGLY_BONE_WIND_SCALE = 1.0f;
 float position_scale_factor = 1.0f;
 float animatehierarchylodfar = 24.0f;
 float danglybonelodfar = 24.0f;

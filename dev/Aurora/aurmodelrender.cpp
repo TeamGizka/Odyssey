@@ -136,8 +136,8 @@ Vector g_vOne(1.0f, 1.0f, 1.0f);
 static const Vector projectioncolor(1.0f, 1.0f, 1.0f);
 static const float projectionalpha = 0.2f;
 extern const int enableplaceholders = 0;
-// The ghosts of a motion trail: their distance, and the alpha of the last and the first
-const float MOTION_TRAIL_FRAME_DISTANCE = 0.25f;
+const float BOUNDING_BOX_MINIMUM_TOP = 0.1f;    // a flat box is drawn this high
+const float MOTION_TRAIL_FRAME_DISTANCE = 0.25f;    // of the ghosts; then the alpha of the last and the first
 const float MOTION_TRAIL_MINIMUM_ALPHA = 0.01f;
 const float MOTION_TRAIL_MAXIMUM_ALPHA = 0.4f;
 Vector g_vZero;
@@ -2997,9 +2997,9 @@ void RenderBoundingBox(const Vector& vMinimum, const Vector& vMaximum, const Vec
 {
     D3DRender::Disable(Aurora::ENABLE_CULL_FACE);
     Vector vUpper = vMaximum;
-    if (vUpper.m_fZ <= 0.1f)
+    if (vUpper.m_fZ <= BOUNDING_BOX_MINIMUM_TOP)
     {
-        vUpper.m_fZ = 0.1f;
+        vUpper.m_fZ = BOUNDING_BOX_MINIMUM_TOP;
     }
     D3DRender::DrawAxisAlignedFrame(vMinimum, vUpper, vColor);
     D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
