@@ -643,38 +643,6 @@ extern int Preorder;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0053E560
 CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
@@ -1078,6 +1046,26 @@ void CPanelCharacterSelect::OnKeyboardCancel(const CExoString& sText)
     }
 }
 
+CExoString CPanelCharacterSelect::GetAnimName(int nAnimation)
+{
+    return "";
+}
+
+void CPanelCharacterSelect::OnRStickSideMove(CGuiControl* pControl, long nParam)
+{
+    if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
+    {
+        if (nParam == 1)
+        {
+            m_pManager->AsWarriorsManager()->GetModelView()->SetAnimation((CPanelModelView::eCustomModelAnimation)5);
+        }
+        else if (nParam == -1)
+        {
+            m_pManager->AsWarriorsManager()->GetModelView()->SetAnimation((CPanelModelView::eCustomModelAnimation)4);
+        }
+    }
+}
+
 // PC 0x0053E3C0
 void CPanelCharacterSelect::UpdateStats(int nDirection)
 {
@@ -1302,6 +1290,14 @@ void CPanelCharacterSelect::SetDescription(int nPlayer)
     }
 }
 
+void CPanelCharacterSelect::LoadRIMs()
+{
+}
+
+void CPanelCharacterSelect::UnloadRIMs()
+{
+}
+
 // PC 0x0053C7B0
 void CPanelCharacterSelect::ClearCustomData()
 {
@@ -1333,6 +1329,10 @@ void CPanelCharacterSelect::SetValidRangesOnProgressBars()
     m_pbBody.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
     m_pbSpirit.m_cBorder.m_cParams.m_bRoundTilesX = FALSE;
     m_pbSpirit.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
+}
+
+void CPanelCharacterSelect::LoadRoom()
+{
 }
 
 // PC 0x0053D110
@@ -1389,6 +1389,19 @@ void CPanelCharacterSelect::ShowKeyboard(CExoString sName, int nGender)
     pKeyBoard->AddEventDONE(this, (PFNKEYBOARDEVENT)&CPanelCharacterSelect::OnKeyboardOK);
     pKeyBoard->AddEventCANCEL(this, (PFNKEYBOARDEVENT)&CPanelCharacterSelect::OnKeyboardCancel);
     pKeyBoard->SetOriginalText(sName);
+}
+
+void CPanelCharacterSelect::OnDefaultButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (m_pCustomData != NULL)
+        {
+            delete m_pCustomData;
+            m_pCustomData = NULL;
+            SetToPlayer(m_nCurrentPlayer);
+        }
+    }
 }
 
 // PC 0x0053C7D0
