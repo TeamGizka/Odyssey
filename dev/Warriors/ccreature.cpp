@@ -538,19 +538,7 @@ void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* 
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
 
-//
-//
-//
-//
-//
 
 // PC 0x004BF730
 void LandingEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
@@ -569,6 +557,18 @@ void FootstepEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pE
     {
         ((CCreature*)pUserData)->HandleFootsteps(CREATURE_FOOTSTEP_RIGHT, pObject);
     }
+}
+
+// PC 0x004B95C0
+void SetFootstepL(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
+{
+    ((CCreature*)pUserData)->m_nAnimModFlags |= ANIMMOD_FLAG_RUN_TRANSITION;
+}
+
+// PC 0x004B95D0
+void SetFootstepR(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
+{
+    ((CCreature*)pUserData)->m_nAnimModFlags &= ~ANIMMOD_FLAG_RUN_TRANSITION;
 }
 
 // The values of the functions below
@@ -1604,18 +1604,18 @@ void CCreature::Transform(int nAppearance, int nHeadType)
     }
 }
 
-// PC 0x004B95C0
-void SetFootstepL(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
-{
-    ((CCreature*)pUserData)->m_nAnimModFlags |= ANIMMOD_FLAG_RUN_TRANSITION;
-}
-
-// PC 0x004B95D0
-void SetFootstepR(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
-{
-    ((CCreature*)pUserData)->m_nAnimModFlags &= ~ANIMMOD_FLAG_RUN_TRANSITION;
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x004CF410
 void CCreature::RegisterCombatCallbacks()
 {
