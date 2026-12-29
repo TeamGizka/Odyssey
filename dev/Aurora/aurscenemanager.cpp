@@ -33,6 +33,8 @@ int PartOutside(PartEmitter* pEmitter, List<Plane>& lstPlanes);
 int PartOutside(PartCloth* pCloth, List<Plane>& lstPlanes);
 int PartOutside(PartTrigger* pTrigger, List<Plane>& lstPlanes);
 int PartOutside(PartTriMesh* pTriMesh, List<Plane>& lstPlanes);
+
+#define LIGHT_PLANE_DISTANCE_MINIMUM -10000.0f
 int BinOutside(CAurTriangleBin* pBin, List<Plane>& lstPlanes);
 // The render bucket of the particles and emitters sorted with the other renderables.
 #define AUR_SORTED_BUCKET_PARTICLES 3
@@ -1105,6 +1107,25 @@ int GobInViewVolume(Gob* pGob, List<Plane>& lstPlanes)
         }
     }
     return 2;
+}
+
+int PartOutside(PartLight* pLight, List<Plane>& lstPlanes)
+{
+    float fMaximum = LIGHT_PLANE_DISTANCE_MINIMUM;
+    for (int i = 0; i < lstPlanes.GetSize(); i++)
+    {
+        float fDistance = SphereAbovePlane(pLight->m_vWorldPosition, pLight->m_fRadius, lstPlanes[i]);
+        if (fDistance > 0.0f)
+        {
+            return 1;
+        }
+        if (fDistance > fMaximum)
+        {
+            fMaximum = fDistance;
+        }
+    }
+    pLight->m_fPlaneDistance = fMaximum + pLight->m_fRadius;
+    return 0;
 }
 
 char* ForceVGUpdate(char* sArguments)

@@ -4377,6 +4377,11 @@ static void ResetRoomBounds(CAurRoom* pRoom)
     pRoom->m_vMinimum = Vector(ROOM_EMPTY_BOUND, ROOM_EMPTY_BOUND, ROOM_EMPTY_BOUND);
 }
 
+Vector Round(const Vector& vValue, float fRoundTo)
+{
+    return Vector(Round(vValue.m_fX, fRoundTo), Round(vValue.m_fY, fRoundTo), Round(vValue.m_fZ, fRoundTo));
+}
+
 // PC 0x005E9E40
 void ComputePartBBox(PartTriMesh* pTriMesh)
 {
@@ -4887,6 +4892,15 @@ void RegisterStaticMaterials(PartTriMesh* pTriMesh)
         pTriMesh->m_pTexture1->SetIsDynamic(false);
     }
 }
+
+void RegisterStaticMaterials(CAurRoom* pRoom)
+{
+    for (int i = 0; i < pRoom->m_lstTriMeshes.GetSize(); i++)
+    {
+        RegisterStaticMaterials(pRoom->m_lstTriMeshes[i]);
+    }
+}
+
 // PC 0x005E7CF0
 int CAurRoom::RoomGobCount()
 {

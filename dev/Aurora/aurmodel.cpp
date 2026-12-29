@@ -2616,7 +2616,7 @@ PartLight::PartLight(MdlNode* pNode)
     m_fRadius = 0.0f;
     m_nReserved80 = 0;
     m_fPriorityValue = 0.0f;
-    m_nReserved88 = 0;
+    m_fPlaneDistance = 0.0f;
     m_nReserved8C = 0;
     m_nPriority = 0;
     m_bSceneAmbientOnly = 0;

@@ -1178,7 +1178,7 @@ public:
     float m_fFadeAlpha;
     int m_nReserved80;
     float m_fPriorityValue;
-    int m_nReserved88;
+    float m_fPlaneDistance;
     float m_nReserved8C;
     float m_fMultiplier;
     BOOL m_bSceneAmbientOnly;

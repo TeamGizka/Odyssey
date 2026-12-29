@@ -522,6 +522,13 @@ Quaternion normalize(Quaternion quaternion)
     }
     return quaternion * (1.0f / fMagnitude);
 }
+
+Quaternion operator+(const Quaternion& left, const Quaternion& right)
+{
+    return Quaternion(left.m_fW + right.m_fW, left.m_fX + right.m_fX, left.m_fY + right.m_fY,
+                      left.m_fZ + right.m_fZ);
+}
+
 // PC 0x005C1180
 Quaternion slerp(Quaternion first, const Quaternion& second, float fPosition)
 {
@@ -2274,6 +2281,23 @@ int VectorMaxDir(List<Vector>& vectors, Vector vDirection)
     }
     return nMaximum;
 }
+
+void Translate(List<Vector>& vectors, Vector vOffset)
+{
+    for (int i = 0; i < vectors.GetSize(); i++)
+    {
+        vectors[i] = vectors[i] + vOffset;
+    }
+}
+
+void Scale(List<Vector>& vectors, float fScale)
+{
+    for (int i = 0; i < vectors.GetSize(); i++)
+    {
+        vectors[i] = vectors[i] * fScale;
+    }
+}
+
 // Dead code: not in the PC executable
 float ComputeArea(List<Vector>& vectors)
 {

@@ -1,7 +1,14 @@
 #include "lip.h"
 #include "../Warriors/lipparser.h"
 #include "../Math3D/math3d.h"
+#include "../Aurora/aurora.h"
+#include "../exosound/exosound.h"
+#include <stdio.h>
 #include <string.h>
+
+#define LIP_FRAMES_PER_SECOND 30.0f
+
+CAurObject* AurGetObjectByName(char* sName);
 
 // PC 0x0065F7F0
 CLIP::CLIP()
@@ -142,4 +149,72 @@ float CBIP::GetAnimLength()
 float* CBIP::GetTimeIndex(unsigned int nIndex)
 {
     return nIndex < (unsigned int)m_nEntryCount ? &m_pHeadMoves[nIndex * LIP_FRAME_FLOATS] : NULL;
+}
+
+char* lip(char* sArguments)
+{
+    static char sResult[128];
+    char sGob[32];
+    char sLip[32];
+    char sVoiceOver[32];
+    char sSoundBank[32];
+    if (sArguments == NULL || *sArguments == 0)
+        return "lip <gobname> <lip> <audio> <emotion> <shout (1/0)>";
+    int nEmotion = 0;
+    int bShout = 0;
+    if (sscanf(sArguments, "%s%s%s%s%d%d", sGob, sLip, sSoundBank, sVoiceOver, &nEmotion, &bShout) != 6)
+        return "lip <gobname> <lip> <bank> <audio> <emotion> <shout (1/0)>";
+    CExoString sLipName(sLip);
+    CExoString sError;
+    CAurObject* pObject = AurGetObjectByName(sGob);
+    if (pObject == NULL)
+    {
+        sprintf(sResult, "Could Not Find Gob: %s", sGob);
+        return sResult;
+    }
+    pObject->SetEmotionalState(nEmotion);
+    CLIP* pLip = NULL;
+    CBIP* pBip = new CBIP;
+    if (!pBip->LoadLip(sLipName))
+    {
+        delete pBip;
+        pBip = NULL;
+        pLip = new CLIP;
+        if (!pLip->LoadLip(sLipName))
+        {
+            delete pLip;
+            sprintf(sResult, "Could Not Find Lip: %s", sLipName.CStr());
+            return sResult;
+        }
+    }
+    CVOSoundBank* pSoundBank = NULL;
+    g_pExoSound->AcquireVOSoundBank(sSoundBank, &pSoundBank);
+    if (pSoundBank == NULL)
+        return "Could Not Acquire VO Soundbank.";
+    while (!pSoundBank->IsPrepared())
+    {
+        g_pExoSound->Update(NULL, FALSE);
+        Sleep(10);
+    }
+    static CSoundCue cSoundCue;
+    cSoundCue.Stop(TRUE);
+    if (!g_pExoSound->PlayVOCue(pSoundBank, &cSoundCue, sVoiceOver))
+        return "Could Not Play VO Cue.";
+    int nCount = pLip != NULL ? pLip->GetNumVisemes() : pBip->GetNumVisemes();
+    float* pfWeights = new float[nCount];
+    float fCount = (float)(unsigned int)nCount;
+    for (int i = 0; i < nCount; i++)
+        pfWeights[i] = i / fCount;
+    pfWeights[nCount - 1] = 1.0f;
+    char* sAnimation = "talk";
+    if (bShout)
+        sAnimation = "talkloud";
+    pObject->PlayWeightedOutOfOrderAnimation(sAnimation, pfWeights,
+                                             pLip != NULL ? pLip->m_pVisemes : pBip->m_pVisemes,
+                                             pLip != NULL ? pLip->m_pHeadMoves : pBip->m_pHeadMoves,
+                                             nCount, fCount / LIP_FRAMES_PER_SECOND, 6);
+    delete[] pfWeights;
+    delete pLip;
+    delete pBip;
+    return "Success.";
 }
