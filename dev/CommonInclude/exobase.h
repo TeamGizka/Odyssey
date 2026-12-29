@@ -2053,7 +2053,7 @@ public:
     void Remove(const T& value)
     {
         int nIndex;
-        for (nIndex = 0; nIndex < num; nIndex++)
+        for (nIndex = 0; nIndex < GetSize(); nIndex++)
         {
             if (element[nIndex] == value)
                 break;
