@@ -1836,6 +1836,40 @@ CKeyTableEntry* CExoKeyTable::FindKey(const CResRef& cResRef, unsigned short nTy
     return pEntry;
 }
 
+CExoStringList* CExoKeyTable::GetKeysOfType(RESTYPE nType)
+{
+    if (nType == RESTYPE_INVALID)
+    {
+        return NULL;
+    }
+
+    if (m_nTableEntries == 0)
+    {
+        return NULL;
+    }
+
+    CExoStringList* pList = new CExoStringList(0, 1, 5);
+
+    for (unsigned int i = 0; i < m_nTableEntries; i++)
+    {
+        if (m_pEntries[i].m_nType == nType)
+        {
+            char szResRef[17];
+
+            m_pEntries[i].m_resRef.CopyToString(szResRef);
+            pList->Add(new CExoString(szResRef));
+        }
+    }
+
+    if (pList->GetCount() <= 0)
+    {
+        delete pList;
+        pList = NULL;
+    }
+
+    return pList;
+}
+
 // PC 0x00660510
 BOOL CExoKeyTable::GetTableIndex(unsigned int& nIndex, const CResRef& cResRef,
                                  unsigned short nType)
@@ -1875,40 +1909,6 @@ unsigned int CExoKeyTable::Hash(const CResRef& cResRef, unsigned short nType)
     return nHash % m_nTableEntries;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

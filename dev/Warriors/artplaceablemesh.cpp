@@ -405,10 +405,10 @@ float CStateMesh::GetTriangleDistance(int nTriangle)
     return fDistance;
 }
 
-//
-//
-//
-//
+void CStateMesh::TransformToWorld(const Vector& vPosition)
+{
+}
+
 //
 //
 //

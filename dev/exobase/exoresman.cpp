@@ -1362,12 +1362,12 @@ BOOL CExoResMan::RemoveResourceDirectory(const CExoString& sFileName)
     return RemoveKeyTable(sFileName, TABLE_DIRECTORY);
 }
 
-//
-//
-//
-//
-//
-//
+
+BOOL CExoResMan::UpdateResourceDirectory(const CExoString& sFileName)
+{
+    return UpdateKeyTable(sFileName, TABLE_DIRECTORY);
+}
+
 //
 //
 //
@@ -2881,6 +2881,331 @@ BOOL CExoResMan::GetKeyEntry(const CResRef& cResRef, unsigned short nType,
     return FALSE;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+CExoStringList* CExoResMan::GetResOfType(RESTYPE nType, CRes* pRes)
+{
+    EXOASSERTMSG(pRes != NULL, "CExoResMan::GetResOfType : Passed in a NULL resource!!");
+
+    CExoKeyTable* pTable = GetTable(pRes);
+    CExoStringList* pList = NULL;
+
+    if (pTable != NULL && !pTable->m_bExcludeFromSearches)
+    {
+        pList = pTable->GetKeysOfType(nType);
+    }
+
+    return pList;
+}
+
 // PC 0x006559C0
 CRes* CExoResMan::GetResObject(const CResRef& cResRef, unsigned short nType)
 {
@@ -2898,331 +3223,6 @@ CRes* CExoResMan::GetResObject(const CResRef& cResRef, unsigned short nType)
     return NULL;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -5056,54 +5056,54 @@ BOOL CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+BOOL CExoResMan::UpdateKeyTable(const CExoString& sFileName, unsigned int nType)
+{
+    CExoLinkedList* pList;
+
+    switch (nType)
+    {
+    case TABLE_KEY:
+        pList = &m_lstKeyTables;
+        break;
+    case TABLE_DIRECTORY:
+        pList = &m_lstDirectories;
+        break;
+    case TABLE_ENCAPSULATED:
+        pList = &m_lstEncapsulated;
+        break;
+    case TABLE_RESOURCE_IMAGE:
+        pList = &m_lstResourceImages;
+        break;
+    default:
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
+        return FALSE;
+    }
+
+    CExoKeyTable* pTable;
+    CExoLinkedListNode* pPos = pList->GetHeadPos();
+
+    if (pPos != NULL)
+    {
+        pTable = (CExoKeyTable*)pList->GetAtPos(pPos);
+    }
+
+    while (pPos != NULL)
+    {
+        if (pTable != NULL && sFileName.CompareNoCase(pTable->m_sName))
+        {
+            pTable->RebuildTable(FALSE, FALSE);
+            return TRUE;
+        }
+
+        pTable = (CExoKeyTable*)pList->GetNext(pPos);
+    }
+
+    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResMan::UpdateResourceDirectory\nKey Table Not Found!!");
+
+    return FALSE;
+}
+
 //
 //
 //
@@ -5451,133 +5451,133 @@ BOOL CExoResMan::ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer)
     return FALSE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+BOOL CExoResMan::WipeDirectory(const CExoString& sPath, BOOL bDeleteFiles,
+                               BOOL bRemoveDirectory, BOOL bRecurseClean,
+                               BOOL bRecurse)
+{
+    CExoString sFullPath;
+    BOOL bResult = TRUE;
+
+    if (bDeleteFiles)
+    {
+        CExoArrayList<CExoString> lstFiles;
+        CExoString sFile;
+
+        g_pExoBase->GetDirectoryList(&lstFiles, sPath, RESTYPE_INVALID, FALSE, FALSE);
+
+        for (int i = 0; i < lstFiles.num; i++)
+        {
+            sFile = lstFiles[i];
+
+            unsigned short nType = g_pExoResMan->GetResTypeFromFile(sFile);
+            char cFirst = sFile[0];
+
+            if (nType != RESTYPE_INVALID || cFirst == '.')
+            {
+                int nDot = sFile.Find(".");
+
+                if (nDot == 0)
+                {
+                    nDot = sFile.GetLength();
+                }
+
+                if (nDot < 0)
+                {
+                    return FALSE;
+                }
+
+                if (!RemoveFile(sPath + "\\" + sFile.SubString(0, nDot), nType))
+                {
+                    return FALSE;
+                }
+            }
+        }
+    }
+
+    if (bRecurse)
+    {
+        CExoArrayList<CExoString> lstDirectories;
+        CExoString sDirectory;
+
+        g_pExoBase->GetDirectoryList(&lstDirectories, sPath, RESTYPE_INVALID, TRUE, FALSE);
+
+        for (int i = 0; i < lstDirectories.num; i++)
+        {
+            sDirectory = lstDirectories[i];
+
+            if (!WipeDirectory(sPath + "\\" + sDirectory, bDeleteFiles, TRUE, TRUE, TRUE))
+            {
+                return FALSE;
+            }
+        }
+    }
+    else if (bRecurseClean)
+    {
+        CExoArrayList<CExoString> lstDirectories;
+        CExoString sDirectory;
+
+        g_pExoBase->GetDirectoryList(&lstDirectories, sPath, RESTYPE_INVALID, TRUE, FALSE);
+
+        for (int i = 0; i < lstDirectories.num; i++)
+        {
+            sDirectory = lstDirectories[i];
+
+            if (!WipeDirectory(sPath + "\\" + sDirectory, bDeleteFiles, FALSE, TRUE, FALSE))
+            {
+                return FALSE;
+            }
+        }
+    }
+
+    if (bRemoveDirectory)
+    {
+        sFullPath = g_pExoBase->GetExoAliasList()->ResolveFileName(sPath, RESTYPE_INVALID, FALSE);
+
+        if (sFullPath.GetLength() == 0)
+        {
+            return FALSE;
+        }
+
+        bResult = RemoveDirectoryA(sFullPath.CStr());
+    }
+
+    return bResult;
+}
+
+BOOL CExoResMan::RemoveFile(const CExoString& sFileName, RESTYPE nType)
+{
+    CExoString sFullPath;
+    struct stat stStatus;
+
+    sFullPath = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, nType, FALSE);
+
+    if (sFullPath.GetLength() == 0)
+    {
+        return FALSE;
+    }
+
+    if (stat(sFullPath.CStr(), &stStatus) == -1)
+    {
+        return FALSE;
+    }
+
+    if (stStatus.st_mode & _S_IFDIR)
+    {
+        return FALSE;
+    }
+
+    chmod(sFullPath.CStr(), _S_IWRITE);
+
+    return remove(sFullPath.CStr()) != -1;
+}
+
+BOOL CExoResMan::CleanDirectory(const CExoString& sPath, BOOL bRecurse,
+                                BOOL bRecurseClean)
+{
+    return WipeDirectory(sPath, TRUE, FALSE, bRecurseClean, bRecurse);
+}
+
 //
 //
 //
