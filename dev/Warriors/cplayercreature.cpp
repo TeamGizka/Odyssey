@@ -6889,6 +6889,121 @@ int CPlayerCreature::RestorePrevCameraBehavior(CCameraParameters* pParameters)
     return SetCameraBehavior(m_pCamTransitionManager->m_nPreviousCameraType, pParameters);
 }
 
+void CPlayerCreature::RecommendedLevelUp(int nPoints)
+{
+    if (m_nBody >= m_nMind && m_nBody >= m_nSpirit)
+    {
+        m_nBody += nPoints;
+        SetHealthBase(GetHealthBase() + (int)(nPoints * PLAYER_STAT_POINTS));
+        SetHealth((int)m_fHealth + nPoints * PLAYER_STAT_POINTS, FALSE);
+    }
+    else if (m_nMind >= m_nBody && m_nMind >= m_nSpirit)
+    {
+        m_nMind += nPoints;
+        SetFocus(m_cFocus.m_fStatMax + nPoints);
+        HealFocusToFull();
+    }
+    else
+    {
+        m_nSpirit += nPoints;
+        SetChiBase(GetChiBase() + (int)(nPoints * PLAYER_STAT_POINTS));
+        SetChi((int)m_fChi + nPoints * PLAYER_STAT_POINTS, FALSE);
+    }
+
+    BOOL bDone;
+    do
+    {
+        bDone = TRUE;
+        CStyleDescriptor* pBestStyle = NULL;
+        int bLevelUp;
+        for (int nSlot = 0; nSlot < STYLEMAPPING_NUM_SLOTS; nSlot++)
+        {
+            int nStyle = m_cStyleMapping.m_anStyle[nSlot];
+            if (nStyle == -1)
+            {
+                continue;
+            }
+            CStyleDescriptor* pStyle = m_lStyles[GetStyleIndexOfStyleID(nStyle)];
+            CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(pStyle->m_nStyle);
+            int nType = pGroup ? pGroup->m_nType : 0;
+            if (g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES)->GetINTEntry(nType, 1, &bLevelUp) && bLevelUp)
+            {
+                if (pBestStyle == NULL || pBestStyle->GetNumOpenPips() < pStyle->GetNumOpenPips())
+                {
+                    pBestStyle = pStyle;
+                }
+            }
+        }
+        if (pBestStyle == NULL)
+        {
+            for (unsigned int nIndex = 0; nIndex < m_lStyles.num; nIndex++)
+            {
+                CStyleDescriptor* pStyle = m_lStyles[nIndex];
+                CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(pStyle->m_nStyle);
+                int nType = pGroup ? pGroup->m_nType : 0;
+                if (g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES)->GetINTEntry(nType, 1, &bLevelUp) && bLevelUp)
+                {
+                    if (pBestStyle == NULL || pBestStyle->GetNumOpenPips() < pStyle->GetNumOpenPips())
+                    {
+                        pBestStyle = pStyle;
+                    }
+                }
+            }
+        }
+        if (pBestStyle == NULL)
+        {
+            break;
+        }
+
+        int nStyleDataRow;
+        g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(pBestStyle->m_nStyle, 4, &nStyleDataRow);
+        C2DA* pStyleData = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEDATA);
+        BOOL bUseExcel = FALSE;
+        pStyleData->GetINTEntry(nStyleDataRow, "UseExcel", &bUseExcel);
+        C2DA* pLevelUp = new C2DA;
+        BOOL bLoad2DA = TRUE;
+        if (g_pRules->Get2DArrays()->GetUseExcel() && bUseExcel)
+        {
+            CExoString sWorkbook;
+            CExoString sWorksheet;
+            pStyleData->GetCExoStringEntry(nStyleDataRow, "Workbook", &sWorkbook);
+            pStyleData->GetCExoStringEntry(nStyleDataRow, "LevelUpWorksheet", &sWorksheet);
+            bLoad2DA = !pLevelUp->Load2DArray(sWorkbook, sWorksheet);
+        }
+        if (bLoad2DA)
+        {
+            CExoString s2DA;
+            pStyleData->GetCExoStringEntry(nStyleDataRow, "LevelUp2DA", &s2DA);
+            pLevelUp->SetResRef(s2DA, FALSE);
+            pLevelUp->Load2DArray();
+        }
+
+        C2DA* pLevelUpRows = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLE_LEVEL_UP);
+        for (int nLevel = 0; nLevel < pLevelUp->GetNumRows() && bDone; nLevel++)
+        {
+            int nNumChoices;
+            pLevelUp->GetINTEntry(nLevel, 0, &nNumChoices);
+            for (int nChoice = 0; nChoice < nNumChoices; nChoice++)
+            {
+                if (!(pBestStyle->m_cLevelInfo.GetChoices(nLevel + 1) & (1i64 << nChoice)))
+                {
+                    int nRow;
+                    int nCost;
+                    pLevelUp->GetINTEntry(nLevel, nChoice + 2, &nRow);
+                    pLevelUpRows->GetINTEntry(nRow, 2, &nCost);
+                    if (nCost <= m_cStyleMapping.m_nCombatStylePoints)
+                    {
+                        ApplyStyleLevelUpChoice(pBestStyle, nLevel, nChoice, pLevelUp);
+                        m_cStyleMapping.m_nCombatStylePoints -= nCost;
+                        bDone = FALSE;
+                        break;
+                    }
+                }
+            }
+        }
+    } while (!bDone);
+}
+
 // PC 0x004F1B40
 int CPlayerCreature::SetCameraBehavior(int nType, CCameraParameters* pParameters)
 {
@@ -6900,121 +7015,6 @@ int CPlayerCreature::SetCameraBehavior(int nType, CCameraParameters* pParameters
     return 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
