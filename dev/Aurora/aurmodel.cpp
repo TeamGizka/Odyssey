@@ -2238,7 +2238,7 @@ PartLight::~PartLight()
 {
     for (int i = m_lstSafePointers.m_nCount - 1; i >= 0; i--)
     {
-        *m_lstSafePointers.m_pList[i] = 0;
+        *m_lstSafePointers[i] = 0;
     }
     m_lstSafePointers.SetSize(0);
 }
