@@ -1049,6 +1049,13 @@ int CAurGUIBitfieldInternal::GetArrayHeight()
     return m_nArrayHeight;
 }
 
+// PC 0x005DC6C0
+CAurGUIBitfieldInternal::~CAurGUIBitfieldInternal()
+{
+    if (m_pTexture)
+        m_pTexture->Release();
+}
+
 // PC 0x005DB390
 void CAurGUIBitfieldInternal::GetBits(int* pBits)
 {

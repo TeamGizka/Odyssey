@@ -48,24 +48,9 @@ void AurGrassAddInfo(int nMaterial, const CAurGrassInfo& info);
 class CAurTriangleListElem
 {
 public:
-    // PC 0x00611420
-    CAurTriangleListElem()
-    {
-        m_pFace = 0;
-        m_nBlades = 0;
-    }
-    CAurTriangleListElem(const float* pfVertices, const MaxFace* pFace, int nBlades)
-    {
-        memcpy(m_afVertices, pfVertices, sizeof(m_afVertices));
-        m_pFace = pFace;
-        m_nBlades = nBlades;
-    }
-    // PC 0x00611430
-    ~CAurTriangleListElem()
-    {
-        m_pFace = 0;
-        m_nBlades = 0;
-    }
+    CAurTriangleListElem();
+    CAurTriangleListElem(const float* pfVertices, const MaxFace* pFace, int nBlades);
+    ~CAurTriangleListElem();
 
     float m_afVertices[9];
     const MaxFace* m_pFace;

@@ -166,11 +166,7 @@ class CAurGUIBitfieldInternal : public CAurGUIImageInternal, public CAurGUIBitfi
 public:
     CAurGUIBitfieldInternal();
     // PC 0x005DC6C0
-    virtual ~CAurGUIBitfieldInternal()
-    {
-        if (m_pTexture)
-            m_pTexture->Release();
-    }
+    virtual ~CAurGUIBitfieldInternal();
 
     virtual void SetTexture(char* sTexture)
     {

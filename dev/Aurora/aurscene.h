@@ -87,7 +87,7 @@ public:
 class SceneManager
 {
 public:
-    virtual ~SceneManager() {}
+    virtual ~SceneManager();
     virtual void SetScene(Scene* pScene) = 0;
     virtual void ClearAll() = 0;
     virtual void AddGob(Gob* pGob) = 0;
