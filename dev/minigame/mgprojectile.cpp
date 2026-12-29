@@ -335,20 +335,6 @@ float CMGBomb::m_fReticleScale = 1.0f;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x006866A0
 CMGProjectile::CMGProjectile()
@@ -711,6 +697,20 @@ void CMGBomb::Deactivate()
     }
 }
 
+Vector CMGBomb::GetInitialVelocity()
+{
+    return Vector(0.0f, MGBOMB_FORWARD_SPEED, 0.0f);
+}
+
+Vector CMGBomb::ComputeTrajectory(Vector& vPosition, Vector& vVelocity, float fTime)
+{
+    Vector vResult;
+    vResult.m_fX = vPosition.m_fX + vVelocity.m_fX * fTime;
+    vResult.m_fY = vPosition.m_fY + vVelocity.m_fY * fTime;
+    vResult.m_fZ = vPosition.m_fZ;
+    return vResult;
+}
+
 // PC 0x006876A0
 void CMGBomb::ComputeHitPoint()
 {
@@ -860,6 +860,19 @@ void CMGBarrel::Update(float fDeltaTime)
         Vector vPosition = m_pModel->GetPosition();
         vPosition.m_fY += fDeltaTime * g_pMiniGame->m_fScrollSpeed * 0.5f;
         m_pModel->SetPosition(vPosition);
+    }
+}
+
+void CMGBarrel::ToggleHilite()
+{
+    m_bFlash = !m_bFlash;
+    if (m_bFlash)
+    {
+        m_pModel->SetLocalMaterial("om_MGFlash");
+    }
+    else
+    {
+        m_pModel->DeleteLocalMaterial();
     }
 }
 
