@@ -2585,8 +2585,8 @@ void PartCloth::DrawFromBucket(bool bRenderChildren)
 char* setenvironmentmap(char* sArguments)
 {
     static char sResult[256];
-    char sTexture[64];
     char sName[64];
+    char sTexture[64];
 
     sTexture[0] = 0;
     sName[0] = 0;
