@@ -316,6 +316,12 @@ void AurGetSaturationParams(Vector* pColor, float* pfSaturation)
 {
     D3DRender::GetSaturationParams(pColor, pfSaturation);
 }
+
+void AurGetSaturationParams(Vector* pColor, float* pfSaturation, Vector* pSecondColor, float* pfSecondSaturation)
+{
+    D3DRender::GetSaturationParams(pColor, pfSaturation, pSecondColor, pfSecondSaturation);
+}
+
 // PC 0x005D4BA0
 void AurSetSaturationParams(const Vector& vColor, float fSaturation,
                             const Vector& vSecondColor, float fSecondSaturation)
