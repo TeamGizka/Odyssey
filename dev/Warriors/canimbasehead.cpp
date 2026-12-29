@@ -40,16 +40,7 @@ CAnimBaseHead::CAnimBaseHead()
 // PC 0x00501000
 CAnimBaseHead::~CAnimBaseHead()
 {
-    if (m_pHeadModel)
-    {
-        m_pHeadModel->AttachToObject(NULL, NULL, 0, ANIMBASE_ATTACH_FLAGS);
-        delete m_pHeadModel;
-        m_pHeadModel = NULL;
-    }
-    else
-    {
-        CAnimBase::UnloadModel(ANIMBASE_MODEL_HEAD);
-    }
+    UnloadModel(ANIMBASE_MODEL_HEAD);
 }
 
 // PC 0x00500020

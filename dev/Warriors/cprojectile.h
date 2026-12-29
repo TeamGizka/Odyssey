@@ -28,14 +28,7 @@ class CProjectile;
 class CProjectileBehavior
 {
 public:
-    CProjectileBehavior() : m_vPosition(0.0f, 0.0f, 0.0f)
-    {
-        m_pNext = NULL;
-        m_fSpeed = 0.0f;
-        m_fEndSpeed = 0.0f;
-        m_bHit = FALSE;
-    }
-
+    CProjectileBehavior();
     virtual ~CProjectileBehavior();
     virtual BOOL Update(float fFrameTime) = 0;
     virtual void SetCurrentPosition(const Vector& vPosition) { m_vPosition = vPosition; }  // PC 0x004F5450
@@ -77,10 +70,8 @@ public:
 class CProjectileBehaviorChain : public CProjectileBehaviorBolt
 {
 public:
-    // PC 0x004F5790
-    CProjectileBehaviorChain() {}
-    // PC 0x004F57F0
-    virtual ~CProjectileBehaviorChain() {}
+    CProjectileBehaviorChain();
+    virtual ~CProjectileBehaviorChain();
 
     virtual BOOL Update(float fFrameTime);
 };

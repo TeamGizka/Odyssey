@@ -292,10 +292,10 @@ class CMGDamageOverTimeAttack : public CMGProjectile
 public:
     CMGDamageOverTimeAttack();
 
-    virtual CMGObject* GetNext() { return this + 1; }
     virtual void Update(float fDeltaTime);
     // PC 0x00687FF0
     virtual bool TakeDamage(int nDamage) { return false; }
+    virtual CMGObject* GetNext() { return this + 1; }
     virtual int Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam, CMGElement eElement);
 
     float m_fDelay;                         // +244

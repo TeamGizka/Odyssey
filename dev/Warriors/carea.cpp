@@ -2086,6 +2086,11 @@ int CArea::ApplyFireAndForgetVisualEffect(unsigned short nEffect, Vector vPositi
     return TRUE;
 }
 
+CAurScene* CArea::RSRGetScene()
+{
+    return m_pScene;
+}
+
 CAurCamera* CArea::RSRGetCamera()
 {
     return g_pAppBase->GetCampaign()->GetCamera();
@@ -2096,20 +2101,15 @@ CPlayerCreature* CArea::RSRGetPlayerCreature()
     return g_pAppBase->GetCampaign()->GetPlayerCreature();
 }
 
+BOOL CArea::RSRAllowFadingSettings()
+{
+    return m_pCurrentRoom != NULL;
+}
+
 // The surface materials whose footsteps a room can replace
 #define SURFACE_MATERIAL_DIRT       1
 #define SURFACE_MATERIAL_WATER      11
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

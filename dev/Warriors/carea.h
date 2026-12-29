@@ -80,13 +80,13 @@ public:
     virtual CResRef* GetScript(int nScript);
 
     // PC 0x004ADF30
-    virtual CAurScene* RSRGetScene() { return m_pScene; }
+    virtual CAurScene* RSRGetScene();
     // PC 0x004ADF40
     virtual CAurCamera* RSRGetCamera();
     // PC 0x004ADF60
     virtual CPlayerCreature* RSRGetPlayerCreature();
     // PC 0x004ADF70
-    virtual BOOL RSRAllowFadingSettings() { return m_pCurrentRoom != NULL; }
+    virtual BOOL RSRAllowFadingSettings();
 
     void DeactivateArea();
     void DeallocFogOfWar();

@@ -1011,6 +1011,7 @@ public:
     virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     virtual int GetEffectResistance(unsigned long nEffectType, int nAmount, unsigned long oidCreator, int& nResisted);
     virtual void SetPositionFar(const Vector& vPosition, BOOL bHeightCheck);
+    virtual float GetPersonalSpace() { return m_fPersonalSpace; }
     virtual CGameObject_Positional* GetCGameObject_Positional() { return &m_cPositional; }
     virtual CGameObject_Inventory* GetCGameObject_Inventory() { return &m_cInventory; }
     // PC 0x004633A0
@@ -1019,20 +1020,19 @@ public:
     virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects() { return &m_cVisualEffects; }
     virtual CGameObject_SoundSource* GetCGameObject_SoundSource() { return &m_cSoundSource; }
     virtual void CreateStaticCResObject();
-    virtual BOOL IsUpdateable() { return GetBit(GAMEOBJECT_BIT_ACTIVE) != 0; }
-    virtual BOOL IsActive() { return GetActive() && m_pAnimBase; }
     virtual void SetId(const CObjectId& oidSelf);
     virtual void EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay);
-    virtual BOOL GetDead() { return m_cStatusList.HasStatus(STATUS_STUNNED); }
     virtual void Activate();
     virtual void Deactivate(BOOL bKeepActive);
     virtual void Hilite();
     virtual void Unhilite();
-    virtual CAnimBase* GetAnimBase() { return m_pAnimBase; }
     virtual unsigned long GetAnimModFlags();
     virtual unsigned long GetAnimGroupsBlocked();
-    virtual bool HasCollisionVolume() { return m_pCdFighter != NULL; }
-    virtual float GetPersonalSpace() { return m_fPersonalSpace; }
+    void SetTimeFactor(float fTimeFactor) { m_fTimeFactor = fTimeFactor; m_cAI.m_fTimeFactor = fTimeFactor; }
+    void SetCharm(int nCharm) { m_nCharm = nCharm; }
+    void SetIntimidate(int nIntimidate) { m_nIntimidate = nIntimidate; }
+    void SetIntuition(int nIntuition) { m_nIntuition = nIntuition; }
+
     // The template values of a creature, from its static resource
     int GetAppearanceType() { if (m_nAppearance >= 0) { return m_nAppearance; } EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetAppearanceType() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nAppearance; }
 
@@ -1063,12 +1063,15 @@ public:
     int GetExperienceValue() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetExperienceValue() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nExperienceValue; }
     int GetRank() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetRank() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nRank; }
     int GetAutoBalance() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetAutoBalance() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nAutoBalance; }
-
     virtual void Transform(int nAppearance, BOOL bInstant);
     virtual CCreatureAppearance* LoadAnimBase(const CResRef& cResRef, unsigned char nAppearanceType);
     virtual int GetStatBase(int nStat);
     virtual void ModifyStatBase(int nStat, int nAmount, BOOL bForce);
+    virtual BOOL IsActive() { return GetActive() && m_pAnimBase; }
+    virtual BOOL IsUpdateable() { return GetActive() != 0; }
+    virtual CAnimBase* GetAnimBase() { return m_pAnimBase; }
     virtual void SetCombatState(int nCombatState) { m_nCombatState = nCombatState; }
+    virtual bool HasCollisionVolume() { return m_pCdFighter != NULL; }
     int GetCombatState() { return m_nCombatState; }
     virtual BOOL GetUseCombatWalk() { return m_nCombatState && !m_cStatusList.HasStatus(STATUS_NO_COMBAT_WALK) && GetNeutralCombatWalk(); }
     virtual int GetCurrentStyle();
@@ -1085,11 +1088,8 @@ public:
     virtual int GetCharm() { return m_nCharm; }
     virtual int GetIntimidate() { return m_nIntimidate; }
     virtual int GetIntuition() { return m_nIntuition; }
+    virtual BOOL GetDead() { return m_cStatusList.HasStatus(STATUS_STUNNED); }
     virtual void UpdateIsAllowedToFade(bool bAllowed);
-    void SetTimeFactor(float fTimeFactor) { m_fTimeFactor = fTimeFactor; m_cAI.m_fTimeFactor = fTimeFactor; }
-    void SetCharm(int nCharm) { m_nCharm = nCharm; }
-    void SetIntimidate(int nIntimidate) { m_nIntimidate = nIntimidate; }
-    void SetIntuition(int nIntuition) { m_nIntuition = nIntuition; }
     static BOOL EnumWeapHooks(CAurPart* pPart) { return strncmp("WeapHook", pPart->Name(), 8) == 0; }  // PC 0x004B6140
     const CResRef& GetConversation() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetConversation() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_cConversation; }
     void PlayLoopingSound(CSoundCue* pCue, const CExoString& sCue, unsigned long nFlags);

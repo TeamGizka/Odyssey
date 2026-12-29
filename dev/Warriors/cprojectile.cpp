@@ -1229,6 +1229,14 @@ void CProjectile::EndCurrentBehavior()
     }
 }
 
+CProjectileBehavior::CProjectileBehavior() : m_vPosition(0.0f, 0.0f, 0.0f)
+{
+    m_pNext = NULL;
+    m_fSpeed = 0.0f;
+    m_fEndSpeed = 0.0f;
+    m_bHit = FALSE;
+}
+
 // PC 0x004F5480
 float CProjectileBehavior::GetCurrentSpeed(float fFrameTime)
 {
@@ -1469,6 +1477,16 @@ BOOL CProjectileBehaviorHoming::IsAtTarget(Vector& vTarget)
         bAtTarget = TRUE;
     }
     return bAtTarget;
+}
+
+// PC 0x004F5790
+CProjectileBehaviorChain::CProjectileBehaviorChain()
+{
+}
+
+// PC 0x004F57F0
+CProjectileBehaviorChain::~CProjectileBehaviorChain()
+{
 }
 
 // PC 0x004F8ED0
