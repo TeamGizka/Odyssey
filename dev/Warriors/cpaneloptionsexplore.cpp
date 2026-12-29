@@ -118,7 +118,7 @@ CPanelOptionsController::CPanelOptionsController(CManagerWarriors* pManager)
 }
 
 // PC 0x00577990
-STRREF CPanelOptionsController::GetActionStrRef(int nAction, int nMode)
+STRREF CPanelOptionsController::GetStringForCustomAction(int nAction, int nMode)
 {
     STRREF nStrRef = CONTROL_STRREF_UNASSIGNED;
     if (nMode == CONTROL_MODE_COMBAT)
@@ -228,13 +228,13 @@ void CPanelOptionsController::SetupDefaultControls()
 }
 
 // PC 0x00577A90
-int CPanelOptionsController::GetActionForStrRef(STRREF nStrRef, int nMode)
+int CPanelOptionsController::GetCustomActionForString(STRREF nStrRef, int nMode)
 {
     if (nMode == CONTROL_MODE_COMBAT)
     {
         for (int nAction = 0; nAction < CONTROL_NUM_COMBAT_ACTIONS; nAction++)
         {
-            if (GetActionStrRef(nAction, nMode) == nStrRef)
+            if (GetStringForCustomAction(nAction, nMode) == nStrRef)
             {
                 return nAction;
             }
@@ -244,7 +244,7 @@ int CPanelOptionsController::GetActionForStrRef(STRREF nStrRef, int nMode)
     {
         for (int nAction = 0; nAction < CONTROL_NUM_EXPLORE_ACTIONS; nAction++)
         {
-            if (GetActionStrRef(nAction, nMode) == nStrRef)
+            if (GetStringForCustomAction(nAction, nMode) == nStrRef)
             {
                 return nAction;
             }
@@ -302,6 +302,29 @@ void CPanelOptionsController::SetupCustomControls()
         }
     }
     DrawButtons();
+}
+
+STRREF CPanelOptionsController::GetStringForCustomButton(int nButton, int nMode)
+{
+    if (nButton >= 0 && nButton < CONTROL_NUM_BUTTONS)
+    {
+        if (nMode == CONTROL_MODE_COMBAT)
+        {
+            return GetStringForCustomAction(m_anCombatActions[nButton], nMode);
+        }
+        else if (nMode == CONTROL_MODE_EXPLORE)
+        {
+            return GetStringForCustomAction(m_anExploreActions[nButton], nMode);
+        }
+    }
+    return CONTROL_STRREF_UNASSIGNED;
+}
+
+void CPanelOptionsController::CustomDone(CGuiControl* pControl, long nParam)
+{
+    m_bCustomizing = FALSE;
+    SetActiveControl(&m_lbModes, FALSE);
+    SetupCustomControls();
 }
 
 // PC 0x00578530
@@ -367,11 +390,11 @@ void CPanelOptionsController::ControlSchemePressed(CGuiControl* pControl, long n
             {
                 if (m_nMode == CONTROL_MODE_EXPLORE)
                 {
-                    m_anExploreActions[nButton] = GetActionForStrRef(m_aActionButtons[nButton].m_cText.m_cParams.m_nStrRef, m_nMode);
+                    m_anExploreActions[nButton] = GetCustomActionForString(m_aActionButtons[nButton].m_cText.m_cParams.m_nStrRef, m_nMode);
                 }
                 else if (m_nMode == CONTROL_MODE_COMBAT)
                 {
-                    m_anCombatActions[nButton] = GetActionForStrRef(m_aActionButtons[nButton].m_cText.m_cParams.m_nStrRef, m_nMode);
+                    m_anCombatActions[nButton] = GetCustomActionForString(m_aActionButtons[nButton].m_cText.m_cParams.m_nStrRef, m_nMode);
                 }
             }
             m_pManager->AddPanel(m_pNewButton, 1, 1);

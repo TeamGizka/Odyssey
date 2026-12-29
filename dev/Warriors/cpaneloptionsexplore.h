@@ -82,8 +82,8 @@ public:
         CGuiPanel::Draw(fElapsed);
     }
 
-    STRREF GetActionStrRef(int nAction, int nMode);
-    int GetActionForStrRef(STRREF nStrRef, int nMode);
+    STRREF GetStringForCustomAction(int nAction, int nMode);
+    int GetCustomActionForString(STRREF nStrRef, int nMode);
     void WriteOptions();
     void DrawButtons();
     void ControlSchemePressed(CGuiControl* pControl, long nParam);
@@ -127,9 +127,7 @@ public:
     void ButtonWhite(CGuiControl* pControl, long nParam);
     void ButtonBlack(CGuiControl* pControl, long nParam);
     void CustomDone(CGuiControl* pControl, long nParam);
-    int GetCustomActionForString(unsigned long, int);
-    STRREF GetStringForCustomAction(int, int);
-    STRREF GetStringForCustomButton(int, int);
+    STRREF GetStringForCustomButton(int nButton, int nMode);
 
     CGuiListBox m_lbModes;                                      // +212
     CGuiLabel m_lblInfo;                                        // +1568
