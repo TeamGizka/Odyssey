@@ -161,11 +161,7 @@ CPanelCombatStyleSelector1::~CPanelCombatStyleSelector1()
 // PC 0x00541F90
 void CPanelCombatStyleSelector1::OnRight(CGuiControl* pControl, long nParam)
 {
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (pPlayer != NULL)
-    {
-        pPlayer->GetIsStunnedOrKnockedDown();
-    }
+    IsAcceptingInput();
     if (nParam >= 0)
     {
         ShowCross(TRUE);
@@ -182,7 +178,7 @@ void CPanelCombatStyleSelector1::OnRight(CGuiControl* pControl, long nParam)
         DoTimer(nParam);
         if (!bPressed && g_pAppBase->GetGuiManager()->m_pPanel120 == NULL)
         {
-            pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
             if (pPlayer != NULL && pPlayer->GetCombatState())
             {
                 if (pPlayer->m_cStyleMapping.m_anStyle[STYLE_DIRECTION_RIGHT] == -1)
@@ -198,14 +194,20 @@ void CPanelCombatStyleSelector1::OnRight(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00542570
-void CPanelCombatStyleSelector1::OnLeft(CGuiControl* pControl, long nParam)
+BOOL CPanelCombatStyleSelector1::IsAcceptingInput()
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL)
     {
         pPlayer->GetIsStunnedOrKnockedDown();
     }
+    return TRUE;
+}
+
+// PC 0x00542570
+void CPanelCombatStyleSelector1::OnLeft(CGuiControl* pControl, long nParam)
+{
+    IsAcceptingInput();
     if (nParam <= 0)
     {
         OnLeftWork(pControl, nParam, TRUE);
@@ -247,11 +249,7 @@ void CPanelCombatStyleSelector1::OnLeftWork(CGuiControl* pControl, long nParam, 
 // PC 0x00542100
 void CPanelCombatStyleSelector1::OnUp(CGuiControl* pControl, long nParam)
 {
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (pPlayer != NULL)
-    {
-        pPlayer->GetIsStunnedOrKnockedDown();
-    }
+    IsAcceptingInput();
     if (nParam >= 0)
     {
         ShowCross(TRUE);
@@ -268,7 +266,7 @@ void CPanelCombatStyleSelector1::OnUp(CGuiControl* pControl, long nParam)
         DoTimer(nParam);
         if (!bPressed && g_pAppBase->GetGuiManager()->m_pPanel120 == NULL)
         {
-            pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
             if (pPlayer != NULL && pPlayer->GetCombatState())
             {
                 if (pPlayer->m_cStyleMapping.m_anStyle[STYLE_DIRECTION_UP] == -1)
@@ -287,11 +285,7 @@ void CPanelCombatStyleSelector1::OnUp(CGuiControl* pControl, long nParam)
 // PC 0x005421D0
 void CPanelCombatStyleSelector1::OnDown(CGuiControl* pControl, long nParam)
 {
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (pPlayer != NULL)
-    {
-        pPlayer->GetIsStunnedOrKnockedDown();
-    }
+    IsAcceptingInput();
     if (nParam <= 0)
     {
         ShowCross(TRUE);
@@ -308,7 +302,7 @@ void CPanelCombatStyleSelector1::OnDown(CGuiControl* pControl, long nParam)
         DoTimer(nParam);
         if (!bPressed && g_pAppBase->GetGuiManager()->m_pPanel120 == NULL)
         {
-            pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
             if (pPlayer != NULL && pPlayer->GetCombatState())
             {
                 if (pPlayer->m_cStyleMapping.m_anStyle[STYLE_DIRECTION_DOWN] == -1)
@@ -327,11 +321,7 @@ void CPanelCombatStyleSelector1::OnDown(CGuiControl* pControl, long nParam)
 // PC 0x005422A0
 void CPanelCombatStyleSelector1::OnStyleKey(CGuiControl* pControl, long nParam)
 {
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (pPlayer != NULL)
-    {
-        pPlayer->GetIsStunnedOrKnockedDown();
-    }
+    IsAcceptingInput();
     if (nParam >= 0)
     {
         ShowCross(FALSE);
@@ -348,7 +338,7 @@ void CPanelCombatStyleSelector1::OnStyleKey(CGuiControl* pControl, long nParam)
         DoTimer(nParam);
         if (!bPressed && g_pAppBase->GetGuiManager()->m_pPanel120 == NULL)
         {
-            pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
             if (pPlayer != NULL && pPlayer->GetCombatState())
             {
                 if (pPlayer->m_cStyleMapping.m_anStyle[m_nDirection] == -1)
@@ -758,6 +748,11 @@ void CPanelCombatStyleSelector1::ActivateDirection(int nDirection)
     {
         ActivateDirectionExplore(nDirection);
     }
+}
+
+int CPanelCombatStyleSelector1::GetStyleType(int nStyleId)
+{
+    return g_pAppBase->GetCombat()->GetStyleGroup(nStyleId)->GetType();
 }
 
 // PC 0x00540D40
