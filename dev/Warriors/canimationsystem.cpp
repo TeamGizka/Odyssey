@@ -1301,6 +1301,38 @@ CAnimation::CAnimation()
     m_nDefaultAnimation = ANIMATION_PAUSE;
 }
 
+void CAnimation::Initialize()
+{
+    m_oidObject = CObjectId::INVALID_OID;
+    m_nAnimation = 0;
+    m_fSpeed = 1.0f;
+    m_nPlayFlags = 0;
+    m_fStart = 0.0f;
+    m_fBlend = -1.0f;
+    m_nMode = ANIMATION_MODE_CONVERSATION;
+    m_nFlags = 0;
+    m_fRepeatDelay = -1.0f;
+    m_nType = 0;
+    m_nBlockedBy = 0;
+    m_nDefaultAnimation = ANIMATION_PAUSE;
+}
+
+void CAnimationSystem::CleanOutObject(CObjectId oidObject)
+{
+    int nIndex = GetIndexOfID(oidObject);
+    if (nIndex >= 0)
+    {
+        int nAnimations = m_Animations[nIndex]->m_lAnimations.num;
+        for (int i = 0; i < nAnimations; i++)
+        {
+            delete m_Animations[nIndex]->m_lAnimations[i];
+            m_Animations[nIndex]->m_lAnimations[i] = NULL;
+        }
+        delete m_Animations[nIndex];
+        m_Animations.DelIndex(nIndex);
+    }
+}
+
 // The list of an object, a new one when it has none
 // PC 0x00406880
 int CAnimationSystem::GetIndexOfID(CObjectId oidObject)
@@ -1339,6 +1371,23 @@ int CAnimationSystem::BinarySearchForID(CObjectId oidObject, int nFirst, int nLa
         }
     }
     return nIndex;
+}
+
+int CAnimationSystem::InsertObjectID(CObjectId oidObject)
+{
+    int nNumObjects = m_Animations.num;
+    int i;
+    for (i = 0; i < nNumObjects; i++)
+    {
+        if (oidObject.GetId() < m_Animations[i]->m_oidObject.GetId())
+        {
+            break;
+        }
+    }
+    CAnimationList* pList = new CAnimationList;
+    pList->m_oidObject = oidObject;
+    m_Animations.Insert(pList, i);
+    return i;
 }
 
 // The animation of ours the model of an object plays now
@@ -1593,55 +1642,6 @@ float CAnimationSystem::CalculateAnimationLength(CAnimation& cAnimation)
     return m_fLength;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
