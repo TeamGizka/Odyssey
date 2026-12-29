@@ -76,7 +76,21 @@ float clothlodfar = CAurRenderOptions::GetClothLODFarDefault();
 float Scene::binsize = CAurRenderOptions::GetGrassBinSizeDefault();
 int enableshadows = 1;
 extern const int gpushadows = 1;
+extern const int shadowforceonetype = -1;
+const int Scene::FADING_OFF = 1;
+const int Scene::FADING_ON = 2;
+const int CAurScene::ENABLE_FADE = 1;
+const int CAurScene::DISABLE_FADE = 2;
+const int CAurScene::ALWAYS_FADE = 4;
+const float GRASS_ALPHA_REFERENCE = 0.4f;
 extern const int enablerender = 1;
+const float LENS_FLARE_SIZE = 0.1f;
+const float LENS_FLARE_FADE_SPEED = 3.0f;
+const float LENS_FLARE_MINIMUM_FACING = 0.7f;
+extern const int enablerenderdynamic = 1;
+// A part that is turned less than seven degrees keeps the box of its vertices
+const float BOX_ROTATION_THRESHOLD = 0.12217305f;
+extern const int allowunloadanyroom = 0;
 
 void CleanGobs();
 void PostProcessGob(Gob* pGob);
@@ -100,15 +114,6 @@ extern int enablerimlighting;
 
 #define AURORA_DEFAULT_RESOURCE_IMAGE_PATH "HD0:\\Data\\"
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1561,9 +1566,6 @@ int enableshadowblur = 1;
 #define TRIGGER_STENCIL_MASK 15
 // The ocean lies a little below the unit circle that it is made from
 #define OCEAN_VERTEX_DROP 0.001f
-#define LENS_FLARE_MINIMUM_FACING 0.7f
-#define LENS_FLARE_FADE_SPEED 3.0f
-#define LENS_FLARE_SIZE 0.1f
 #define SHADOW_LIGHT_MINIMUM_HEIGHT 1.75f
 // One corner of the blurred shadow: the four texture stages sample around the point (fU, fV)
 #define SHADOW_BLUR_VERTEX(fU, fV, fPositionX, fPositionY) \
@@ -1573,8 +1575,6 @@ int enableshadowblur = 1;
     D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD3, (fU) + fOffset, (fV) + fOffset); \
     D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, fPositionX, fPositionY, 0.0f, 1.0f)
 #define PCI_VENDOR_ATI 0x1002
-// A part that is turned less than seven degrees keeps the box of its vertices
-#define BOX_ROTATION_THRESHOLD 0.12217305f
 #define SHADOW_FADE_MAXIMUM_RADIUS 45.0f
 #define SHADOW_OPACITY_SCALE 0.65f
 #define EXTEND_BOX(vMinimum, vMaximum, vPoint) \
@@ -2180,7 +2180,7 @@ void Scene::DoMeshBuckets()
 void Scene::DoBinBucket()
 {
     D3DRender::SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ZERO);
-    D3DRender::SetAlphaFunc(Aurora::CMP_GREATER, 0.4f);
+    D3DRender::SetAlphaFunc(Aurora::CMP_GREATER, GRASS_ALPHA_REFERENCE);
     CAurTriangleBin::SetupGrassRender();
     for (int i = 0; i < g_binbucket.m_nCount; i++)
     {

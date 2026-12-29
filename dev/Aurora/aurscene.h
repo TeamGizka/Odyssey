@@ -113,12 +113,9 @@ class CAurScene : public SafePointerList<CAurScene>
 {
 public:
     void SetAmbient(Vector vAmbient);
-    enum
-    {
-        ENABLE_FADE = 1,
-        DISABLE_FADE = 2,
-        ALWAYS_FADE = 4
-    };
+    static const int ENABLE_FADE;
+    static const int DISABLE_FADE;
+    static const int ALWAYS_FADE;
 
     virtual ~CAurScene() {}
     virtual CAurRenderOptions* GetRenderOptions() = 0;
@@ -211,6 +208,9 @@ public:
 class Scene : public CAurScene
 {
 public:
+    static const int FADING_OFF;
+    static const int FADING_ON;
+
     virtual ~Scene();
     virtual CAurRenderOptions* GetRenderOptions() { return &m_RenderOptions; }  // PC 0x005EBDA0
     virtual void SetFog(BOOL bFog) { m_bFog = bFog; }  // PC 0x005EF110
