@@ -206,7 +206,7 @@ void UpdateExecutionTime()
 
 void UpdateGameTime()
 {
-    static float fTimeRate;
+    static float fTimeRate = 1.0f;
     if (g_pAppBase->GetGameTimer() && !g_pAppBase->GetGameTimer()->m_bPaused)
     {
         fTimeRate = 1.0f;
