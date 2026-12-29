@@ -1,4 +1,5 @@
 #include "Lti/RenderSystem.h"
+#include "../Math3D/math3d.h"
 
 // PC 0x0064E060
 int AurPixelShadersAvailable()

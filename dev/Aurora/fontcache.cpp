@@ -5,6 +5,7 @@
 #include <d3d9.h>
 #include "exobase.h"
 #include "fontcache.h"
+#include "../Math3D/math3d.h"
 
 typedef std::map<const char*, void*> FileHandleMap;
 

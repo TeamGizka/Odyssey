@@ -1,5 +1,6 @@
 #include "exoresman.h"
 #include "../Warriors/lipparser.h"
+#include "../Math3D/math3d.h"
 #include <string.h>
 
 // PC 0x0065F7F0

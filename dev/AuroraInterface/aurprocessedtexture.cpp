@@ -1,4 +1,5 @@
 #include "aurorainterface.h"
+#include "../Math3D/math3d.h"
 
 // PC 0x006415B0
 template void CResHelper<CResTXB, RESTYPE_TXB>::SetResRef(const CResRef& cResRef, BOOL bRequest);

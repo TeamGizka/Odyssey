@@ -1,4 +1,5 @@
 #include "aurglext.h"
+#include "../Math3D/math3d.h"
 
 class D3DRender
 {

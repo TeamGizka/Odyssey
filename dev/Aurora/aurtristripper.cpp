@@ -2,6 +2,7 @@
 #include <limits.h>
 #include <string.h>
 #include <new>
+#include "../Math3D/math3d.h"
 
 // Entries of the vertex cache the strips are laid out for
 #define STRIP_CACHE_SIZE 18
