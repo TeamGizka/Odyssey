@@ -922,6 +922,28 @@ void CPanelMenu::OnQuitConfirmation(CGuiControl* pControl, long nParam)
     g_pAppBase->SetRebootInfo(new CRebootInfo(REBOOT_TYPE_AUTO_LOAD), FALSE);
 }
 
+void CPanelMenu::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam >= 1)
+    {
+        g_pExoSound->Play2DOneShotCue("gui_button_b", (unsigned long)-1);
+        if (m_bMenuShown)
+        {
+            ShowMenu(FALSE, 0.5f);
+            m_lblLegend.m_cText.m_cParams.SetStrRef(110);
+            m_lblLegends.m_cText.m_cParams.SetStrRef(110);
+        }
+    }
+}
+
+void CPanelMenu::OnStartAttractModeButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam >= 1)
+    {
+        g_pAppBase->ActivateAttractMode();
+    }
+}
+
 // PC 0x00569940
 void CPanelMenu::OnNewGameConfirmation(CGuiControl* pControl, long nParam)
 {
@@ -959,6 +981,127 @@ void CPanelMenu::OnControlSelect(CGuiControl* pControl, long nParam)
         m_lblHelp.m_cText.m_cParams.SetStrRef(lItems[nItem].m_nHelpStrRef);
         m_nLastUsedButtonIndex = nSelected;
     }
+}
+
+BOOL CPanelMenu::IsRingPanel(unsigned long nStrRef)
+{
+    switch (nStrRef)
+    {
+    case 0:
+    case 112:
+    case 116:
+    case 128:
+    case 192:
+    case 4922:
+    case 5560:
+    case 5662:
+        return TRUE;
+    }
+    return FALSE;
+}
+
+void CPanelMenu::ActivatePanel(unsigned long nStrRef, BOOL bActivate)
+{
+    switch (nStrRef)
+    {
+    case 0:
+        if (bActivate)
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_MODULE_LOAD, 0);
+        }
+        else
+        {
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MODULE_LOAD);
+        }
+        break;
+    case 112:
+        if (bActivate)
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOAD, 0);
+            ((CPanelLoad*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOAD))->SetInGame(false);
+        }
+        else
+        {
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOAD);
+        }
+        break;
+    case 116:
+        if (bActivate)
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+        }
+        else
+        {
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS);
+        }
+        break;
+    case 128:
+        if (bActivate)
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_SAVE, 0);
+        }
+        else
+        {
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_SAVE);
+        }
+        break;
+    case 192:
+        if (bActivate)
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_JOURNAL, 0);
+        }
+        else
+        {
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_JOURNAL);
+        }
+        break;
+    case 4922:
+        if (bActivate)
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHARACTER_RECORD, 0);
+        }
+        else
+        {
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CHARACTER_RECORD);
+        }
+        break;
+    case 5560:
+        if (bActivate)
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_MAP, 0);
+        }
+        else
+        {
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_AREA_MAP);
+        }
+        break;
+    case 5662:
+        if (bActivate)
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_STYLE, 0);
+        }
+        else
+        {
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_STYLE);
+        }
+        break;
+    case 15709:
+        if (bActivate)
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetMovieName("creditmovie");
+            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_bThreadedMovie = FALSE;
+            g_pAppBase->m_bPlayingMovie = TRUE;
+            UpdateScreen(FALSE, TRUE);
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
+            g_pAppBase->m_bPlayingMovie = FALSE;
+        }
+        break;
+    }
+}
+
+void CPanelMenu::ActivateNextInRing(unsigned long nStrRef, int nDirection)
+{
 }
 
 // PC 0x00569A40
@@ -1090,6 +1233,24 @@ void CPanelMenu::OnDiskFullConfirm(CGuiControl* pControl, long nParam)
     }
 }
 
+void CPanelMenu::KioskShowMenu()
+{
+    CRebootInfoNewGame* pNewGame = new CRebootInfoNewGame;
+    pNewGame->m_nAppearance = 0;
+    pNewGame->m_nGender = 1;
+    pNewGame->SetGamepad(g_pAppBase->GetXbInput()->GetActiveGamepad(0));
+    pNewGame->m_nBody = 100;
+    pNewGame->m_nMind = 100;
+    pNewGame->m_nSpirit = 100;
+    pNewGame->m_nHealth = 100;
+    pNewGame->m_nFocus = 100;
+    pNewGame->m_nChi = 100;
+    pNewGame->m_nStyle1 = 0;
+    pNewGame->m_nStyle2 = 0;
+    pNewGame->m_sName = CExoString("Zippy the Wonder Slug");
+    g_pAppBase->SetRebootInfo(pNewGame, FALSE);
+}
+
 // PC 0x00569B90
 void CPanelMenu::PostCreation()
 {
@@ -1175,4 +1336,15 @@ void CPanelMenu::ReloadRoomParameters()
     {
         m_pRoom = m_cSceneView.GetScene()->ActivateCameraParms();
     }
+}
+
+BOOL CPanelMenu::DemosExist()
+{
+    HANDLE hFile = CreateFile("d:\\demo\\default.xbe", GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
+    if (hFile == INVALID_HANDLE_VALUE)
+    {
+        return FALSE;
+    }
+    CloseHandle(hFile);
+    return TRUE;
 }
