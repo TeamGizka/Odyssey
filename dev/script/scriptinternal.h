@@ -689,7 +689,6 @@ class CScriptSourceFile : public CResHelper<CResNSS, RESTYPE_NSS>
 {
 public:
     CScriptSourceFile();
-    virtual ~CScriptSourceFile() {}
     int LoadScript(const CExoString& sFileName, char** ppScript, unsigned int* pnScriptLength);
     void UnloadScript();
 };
