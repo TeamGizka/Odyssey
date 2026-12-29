@@ -225,11 +225,11 @@ void LookAtAnimation::BuildAnimation()
     pLooking->m_lControllers.SetSize(1);
     GenericController& cController = pLooking->m_lControllers[0];
     cController.m_nKeyIndex = pLooking->m_lControllerKeys.m_nCount;
-    pLooking->m_lControllerKeys.allocate(pLooking->m_lControllerKeys.m_nCount + 2);
+    pLooking->m_lControllerKeys.SetSize(pLooking->m_lControllerKeys.m_nCount + 2);
     pLooking->m_lControllerKeys[cController.m_nKeyIndex] = 0;
     pLooking->m_lControllerKeys[cController.m_nKeyIndex + 1] = (unsigned short)(LOOKAT_KEY_END_TIME * ANIMATION_KEY_TIME_SCALE);
     cController.m_nColumnIndex = pLooking->m_lControllerData.m_nCount;
-    pLooking->m_lControllerData.allocate(pLooking->m_lControllerData.m_nCount + 8);
+    pLooking->m_lControllerData.SetSize(pLooking->m_lControllerData.m_nCount + 8);
     pLooking->m_lControllerData[cController.m_nColumnIndex] = 0.0f;
     pLooking->m_lControllerData[cController.m_nColumnIndex + 1] = 0.0f;
     pLooking->m_lControllerData[cController.m_nColumnIndex + 2] = 0.0f;

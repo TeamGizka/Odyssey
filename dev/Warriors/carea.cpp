@@ -3641,12 +3641,12 @@ BOOL CArea::RestoreVisibilityGraph()
     CAurRoom* pAuroraRoom = pRoom ? pRoom->GetAuroraRoom() : NULL;
     if (pAuroraRoom)
     {
-        pRoom->GetAuroraRoom()->m_lstVisibleRooms.allocate(0);
+        pRoom->GetAuroraRoom()->m_lstVisibleRooms.SetSize(0);
         for (nRoom = 0; nRoom < m_pVisibilityGraph->m_lVisibleRooms.num; nRoom++)
         {
             pRoom->GetAuroraRoom()->m_lstVisibleRooms.Add(m_pVisibilityGraph->m_lVisibleRooms[nRoom]);
         }
-        pRoom->GetAuroraRoom()->m_lstWalkableRooms.allocate(0);
+        pRoom->GetAuroraRoom()->m_lstWalkableRooms.SetSize(0);
         for (nRoom = 0; nRoom < m_pVisibilityGraph->m_lWalkableRooms.num; nRoom++)
         {
             pRoom->GetAuroraRoom()->m_lstWalkableRooms.Add(m_pVisibilityGraph->m_lWalkableRooms[nRoom]);

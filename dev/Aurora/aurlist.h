@@ -244,7 +244,13 @@ public:
         delete[] m_pList;
     }
 
-    void allocate(int nCount);
+    void SetSize(int nCount);
+
+    void Clear()
+    {
+        SetSize(0);
+    }
+
     void Add(const T& item);
     void AddUnique(const T& item);
     void Remove(const T& item);
@@ -289,7 +295,7 @@ public:
     int m_nCount;
 };
 
-template <class T> void TightList<T>::allocate(int nCount)
+template <class T> void TightList<T>::SetSize(int nCount)
 {
     T* pOldList = m_pList;
     int nCopy = nCount < m_nCount ? nCount : m_nCount;
@@ -314,7 +320,7 @@ template <class T> void TightList<T>::allocate(int nCount)
 
 template <class T> void TightList<T>::Add(const T& item)
 {
-    allocate(m_nCount + 1);
+    SetSize(m_nCount + 1);
     m_pList[m_nCount - 1] = item;
 }
 
@@ -330,7 +336,7 @@ template <class T> void TightList<T>::AddUnique(const T& item)
     }
     if (nFound == 0)
     {
-        allocate(m_nCount + 1);
+        SetSize(m_nCount + 1);
         m_pList[m_nCount - 1] = item;
     }
 }
@@ -347,7 +353,7 @@ template <class T> void TightList<T>::DelIndex(int nIndex)
         m_pList[nIndex] = m_pList[nIndex + 1];
         nIndex++;
     }
-    allocate(m_nCount - 1);
+    SetSize(m_nCount - 1);
 }
 
 #endif

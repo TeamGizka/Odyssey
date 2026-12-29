@@ -58,7 +58,7 @@ static unsigned long RequestSkinPool(unsigned long nSize, unsigned long* pnPool)
 
 template <class T> static void Copy(TightList<T>& lstTo, const List<T>& lstFrom)
 {
-    lstTo.allocate(lstFrom.m_nCount);
+    lstTo.SetSize(lstFrom.m_nCount);
     for (int i = 0; i < lstFrom.m_nCount; i++)
     {
         lstTo.m_pList[i] = lstFrom.m_pList[i];
@@ -712,7 +712,7 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
     {
         Copy(lstRootChildren, pRoot->m_lChildren);
         pRoot->m_lChildren.m_pList = 0;
-        pRoot->m_lChildren.allocate(0);
+        pRoot->m_lChildren.SetSize(0);
         pRoot->m_lChildren.Add(pAttachRoot);
     }
 
@@ -803,7 +803,7 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
 
     if (pAttachRoot != 0)
     {
-        pRoot->m_lChildren.allocate(0);
+        pRoot->m_lChildren.SetSize(0);
         Copy(pRoot->m_lChildren, lstRootChildren);
     }
 }

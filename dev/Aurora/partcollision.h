@@ -17,12 +17,7 @@
 class MdlNodeCollision : public MdlNode
 {
 public:
-    MdlNodeCollision(char* sName)
-        : MdlNode(sName)
-    {
-        m_bCollideWithRoomsOnly = 0;
-        m_bBlockLensFlares = 1;
-    }
+    MdlNodeCollision(char* sName);
     void InternalParseField(char* szField) {}
     Vector m_vPointA;
     float m_fRadius;

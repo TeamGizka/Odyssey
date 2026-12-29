@@ -4436,7 +4436,7 @@ void Scene::ClearWalkability()
 {
     for (int i = 0; i < m_lstRooms.m_nCount; i++)
     {
-        m_lstRooms[i]->m_lstWalkableRooms.allocate(0);
+        m_lstRooms[i]->m_lstWalkableRooms.Clear();
     }
 }
 // PC 0x005ED950
@@ -4444,7 +4444,7 @@ void Scene::ClearVisibility()
 {
     for (int i = 0; i < m_lstRooms.m_nCount; i++)
     {
-        m_lstRooms[i]->m_lstVisibleRooms.allocate(0);
+        m_lstRooms[i]->m_lstVisibleRooms.Clear();
     }
 }
 
@@ -4484,17 +4484,11 @@ int Scene::LoadVisibility(char* sName)
                 {
                     if (bAdjacent)
                     {
-                        if (!pRoom->m_lstWalkableRooms.Contains(pVisibleRoom))
-                        {
-pRoom->m_lstWalkableRooms.Add(pVisibleRoom);
-                        }
+                        SetWalkability(pRoom, pVisibleRoom, TRUE);
                     }
                     else
                     {
-                        if (!pRoom->m_lstVisibleRooms.Contains(pVisibleRoom))
-                        {
-pRoom->m_lstVisibleRooms.Add(pVisibleRoom);
-                        }
+                        SetVisibility(pRoom, pVisibleRoom, TRUE);
                     }
                 }
             }
@@ -4502,6 +4496,36 @@ pRoom->m_lstVisibleRooms.Add(pVisibleRoom);
     }
     AurResFree(pVisibility, 0);
     return 1;
+}
+
+void Scene::SetWalkability(CAurRoom* pRoom, CAurRoom* pWalkableRoom, BOOL bWalkable)
+{
+    if (bWalkable)
+    {
+        if (!pRoom->m_lstWalkableRooms.Contains(pWalkableRoom))
+        {
+            pRoom->m_lstWalkableRooms.Add(pWalkableRoom);
+        }
+    }
+    else
+    {
+        pRoom->m_lstWalkableRooms.Remove(pWalkableRoom);
+    }
+}
+
+void Scene::SetVisibility(CAurRoom* pRoom, CAurRoom* pVisibleRoom, BOOL bVisible)
+{
+    if (bVisible)
+    {
+        if (!pRoom->m_lstVisibleRooms.Contains(pVisibleRoom))
+        {
+            pRoom->m_lstVisibleRooms.Add(pVisibleRoom);
+        }
+    }
+    else
+    {
+        pRoom->m_lstVisibleRooms.Remove(pVisibleRoom);
+    }
 }
 
 // PC 0x005EAFF0
@@ -4832,7 +4856,7 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
                 lstParts.Add(pChild);
             }
         }
-        pPart->m_lstChildren.allocate(0);
+        pPart->m_lstChildren.Clear();
         pPart->m_pParent = 0;
         pPart->OnStaticPartCreated();
         PartReference* pReference = pPart->AsPartReference();
@@ -4871,7 +4895,7 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
             {
                 pGobRoot = pModel->m_pRootNode->CreateInstanceDispatch();
             }
-            pGobRoot->m_lstChildren.allocate(1);
+            pGobRoot->m_lstChildren.SetSize(1);
             pGobRoot->m_lstChildren.m_pList[0] = pGob->m_pRootPart;
             pGobRoot->m_pAurObject = pGob;
             pGob->m_pRootPart->m_pParent = pGobRoot;
@@ -5005,13 +5029,13 @@ static void DeleteRoomParts(Scene* pScene, CAurRoom* pRoom)
     {
         delete pRoom->m_lstShadowedGobs[i];
     }
-    pRoom->m_lstNonShadowedGobs.allocate(0);
-    pRoom->m_lstShadowedGobs.allocate(0);
+    pRoom->m_lstNonShadowedGobs.Clear();
+    pRoom->m_lstShadowedGobs.Clear();
     for (i = 0; i < pRoom->m_lstAnimatedObjects.m_nCount; i++)
     {
         delete pRoom->m_lstAnimatedObjects[i];
     }
-    pRoom->m_lstAnimatedObjects.allocate(0);
+    pRoom->m_lstAnimatedObjects.Clear();
 }
 // PC 0x005EDE00
 CAurRoom* Scene::SpawnRoom(char* sName, const Vector& vPosition,
@@ -5373,8 +5397,8 @@ CAurRoom* Scene::LoadRoom(CAurRoom* pRoom)
     List<MdlNode*> lstShadowed;
     FindRoomGobNodes(pModel->m_pRootNode, pModel->m_sName, lstNonShadowed, lstShadowed);
     Part* pRootPart = CreateInstanceTree(pModel->m_pRootNode);
-    pRoom->m_lstNonShadowedGobs.allocate(lstNonShadowed.m_nCount);
-    pRoom->m_lstShadowedGobs.allocate(lstShadowed.m_nCount);
+    pRoom->m_lstNonShadowedGobs.SetSize(lstNonShadowed.m_nCount);
+    pRoom->m_lstShadowedGobs.SetSize(lstShadowed.m_nCount);
     int i;
     for (i = 0; i < lstNonShadowed.m_nCount; i++)
     {

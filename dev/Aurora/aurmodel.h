@@ -229,6 +229,7 @@ public:
 class TransitionSnap
 {
 public:
+    TransitionSnap() {}
     ~TransitionSnap() {}
 
     MdlNode* m_pFirstNode;
@@ -1542,7 +1543,7 @@ public:
         if (pModel)
             pModel->m_Classification.m_bCharacter = 1;
     }
-    virtual CAurScene* GetScene();
+    virtual CAurScene* GetScene() { return (CAurScene*)m_pScene; }  // PC 0x005B4C00
     virtual CAurBehavior* GetBehavior(int nIndex);
     virtual Part* GetPart(char* sName);
     virtual void EnumParts(int (*pFilter)(CAurPart*), List<CAurPart*>* pParts);
