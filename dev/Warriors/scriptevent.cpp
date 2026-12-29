@@ -250,12 +250,12 @@ BOOL CScriptEvent::operator==(const CScriptEvent& cEvent) const
 {
     int i;
 
-    if (m_nParamInteger.num != cEvent.m_nParamInteger.num)
+    if (m_nParamInteger.GetSize() != cEvent.m_nParamInteger.GetSize())
     {
         return FALSE;
     }
 
-    for (i = 0; i < m_nParamInteger.num; i++)
+    for (i = 0; i < m_nParamInteger.GetSize(); i++)
     {
         if (m_nParamInteger.element[i] != cEvent.m_nParamInteger.element[i])
         {
@@ -263,12 +263,12 @@ BOOL CScriptEvent::operator==(const CScriptEvent& cEvent) const
         }
     }
 
-    if (m_fParamFloat.num != cEvent.m_fParamFloat.num)
+    if (m_fParamFloat.GetSize() != cEvent.m_fParamFloat.GetSize())
     {
         return FALSE;
     }
 
-    for (i = 0; i < m_fParamFloat.num; i++)
+    for (i = 0; i < m_fParamFloat.GetSize(); i++)
     {
         if (m_fParamFloat.element[i] != cEvent.m_fParamFloat.element[i])
         {
@@ -276,12 +276,12 @@ BOOL CScriptEvent::operator==(const CScriptEvent& cEvent) const
         }
     }
 
-    if (m_oidParamObjectID.num != cEvent.m_oidParamObjectID.num)
+    if (m_oidParamObjectID.GetSize() != cEvent.m_oidParamObjectID.GetSize())
     {
         return FALSE;
     }
 
-    for (i = 0; i < m_oidParamObjectID.num; i++)
+    for (i = 0; i < m_oidParamObjectID.GetSize(); i++)
     {
         if (m_oidParamObjectID.element[i] != cEvent.m_oidParamObjectID.element[i])
         {
@@ -289,12 +289,12 @@ BOOL CScriptEvent::operator==(const CScriptEvent& cEvent) const
         }
     }
 
-    if (m_sParamString.num != cEvent.m_sParamString.num)
+    if (m_sParamString.GetSize() != cEvent.m_sParamString.GetSize())
     {
         return FALSE;
     }
 
-    for (i = 0; i < m_sParamString.num; i++)
+    for (i = 0; i < m_sParamString.GetSize(); i++)
     {
         const CExoString* pOther = cEvent.m_sParamString.element;
         const CExoString* pThis = m_sParamString.element;

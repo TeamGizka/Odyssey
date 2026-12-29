@@ -84,6 +84,12 @@ BOOL CRoomSurfaceMesh::CheckAABBLineOfSight(Vector vStart, Vector vEnd, CRoomSur
     return CheckAABBAll(vStart, vEnd, hitInfo);
 }
 
+// PC 0x00469780
+BOOL CRoomSurfaceMesh::CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo)
+{
+    return CheckAABBAll(vStart, vEnd, hitInfo);
+}
+
 // PC 0x00469400
 BOOL CRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo)
 {
@@ -138,12 +144,6 @@ BOOL CRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMesh
     return FALSE;
 }
 
-// PC 0x00469780
-BOOL CRoomSurfaceMesh::CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo)
-{
-    return CheckAABBAll(vStart, vEnd, hitInfo);
-}
-
 int CRoomSurfaceMesh::CheckAABBNode(int nNode, const Vector& vMinimum, Vector& vMaximum, CRoomSurfaceMeshHitInfo& hitInfo)
 {
     return 0;
@@ -186,7 +186,7 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable, int b
         }
         hitInfo.m_nMaterialMask = nMask;
         hitInfo.m_nCombination = REQUIREMENT_LIST_ANY;
-        CheckAABBAll(vTop, vBottom, hitInfo);
+        CheckAABBWalkable(vTop, vBottom, hitInfo);
     }
     else
     {
@@ -203,7 +203,7 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable, int b
         vBottom += vOffset;
         if (bWalkable || bDrivable)
         {
-            CheckAABBAll(vTop, vBottom, hitInfo);
+            CheckAABBWalkable(vTop, vBottom, hitInfo);
         }
         else
         {

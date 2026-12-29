@@ -1570,7 +1570,7 @@ void CPanelWorldMap::SetToArea(CExoString sArea)
         for (int nArea = 0; nArea < nAreas; nArea++)
         {
             if (sArea.CompareNoCase(m_lAreas[nArea]->m_sTag))
-                SetCurrentArea(nArea);
+                SetToArea(nArea);
         }
     }
 }

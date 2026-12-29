@@ -149,20 +149,6 @@ public:
         return m_nHead + 1;
     }
 
-
-    static int WrapIndex(int nIndex)
-    {
-        if (nIndex < 0)
-        {
-            nIndex = COMBAT_ANIM_QUEUE_SIZE - 1;
-        }
-        else if (nIndex >= COMBAT_ANIM_QUEUE_SIZE)
-        {
-            nIndex = 0;
-        }
-        return nIndex;
-    }
-
     CCombatAnimationElement m_aQueue[COMBAT_ANIM_QUEUE_SIZE + 1];   // +0
     int m_nTail;                            // +704
     int m_nHead;                            // +708

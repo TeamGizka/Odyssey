@@ -15,6 +15,154 @@
 #include "ccampaign.h"
 #include "carea.h"
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00454310
 CEngineAnimation::CEngineAnimation(int nBlendType, float fTime)
 {
@@ -49,162 +197,14 @@ void CEngineAnimation::AddToCurrentArea()
     pArea->m_lEngineAnimations.Add(this);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00455BB0
+CAnimateFloat::CAnimateFloat(unsigned short nType, float fNewValue, float fTime, int nBlendType)
+    : CEngineAnimation(nBlendType, fTime)
+{
+    m_nType = nType;
+    m_fCurrentValue = m_fStartValue = GetTheFloat();
+    m_fEndValue = fNewValue;
+}
 
 // PC 0x004543B0
 float CAnimateFloat::GetTheFloat()
@@ -297,15 +297,15 @@ float CAnimateFloat::GetTheFloat()
     }
 }
 
-// PC 0x00455BB0
-CAnimateFloat::CAnimateFloat(unsigned short nType, float fNewValue, float fTime, int nBlendType)
-    : CEngineAnimation(nBlendType, fTime)
-{
-    m_nType = nType;
-    m_fCurrentValue = m_fStartValue = GetTheFloat();
-    m_fEndValue = fNewValue;
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -525,15 +525,15 @@ void CAnimateFloat::Update()
     DoInterpolation();
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00455C20
+CAnimateVector::CAnimateVector(unsigned short nType, Vector& vNewValue, float fTime, int nBlendType)
+    : CEngineAnimation(nBlendType, fTime)
+{
+    m_nType = nType;
+    m_vCurrentValue = m_vStartValue = GetTheVector();
+    m_vEndValue = vNewValue;
+}
+
 //
 //
 //
@@ -612,15 +612,15 @@ Vector CAnimateVector::GetTheVector()
     return vValue;
 }
 
-// PC 0x00455C20
-CAnimateVector::CAnimateVector(unsigned short nType, Vector& vNewValue, float fTime, int nBlendType)
-    : CEngineAnimation(nBlendType, fTime)
-{
-    m_nType = nType;
-    m_vCurrentValue = m_vStartValue = GetTheVector();
-    m_vEndValue = vNewValue;
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

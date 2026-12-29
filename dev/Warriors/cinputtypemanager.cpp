@@ -12,40 +12,6 @@
 int CInputTypeManager::m_nNextID;
 CExoArrayList<CInputData> CInputTypeManager::m_DataArray;
 
-// PC 0x00459840
-void CInputTypeManager::SetInputClass()
-{
-    if (m_DataArray.num > 0)
-    {
-        int nInputClass;
-        switch (m_DataArray[m_DataArray.num - 1].m_nInputType)
-        {
-        case INPUT_TYPE_GUI:
-            nInputClass = INPUT_CLASS_GUI;
-            break;
-        case INPUT_TYPE_COMBAT:
-            nInputClass = INPUT_CLASS_GAME;
-            break;
-        case INPUT_TYPE_MINI:
-            nInputClass = INPUT_CLASS_MINIGAME;
-            break;
-        case INPUT_TYPE_MOVIE:
-            nInputClass = INPUT_CLASS_RESERVED3;
-            break;
-        case INPUT_TYPE_PLACE:
-            nInputClass = INPUT_CLASS_RESERVED6;
-            break;
-        case INPUT_TYPE_NONE:
-            nInputClass = INPUT_CLASS_TRANSITION;
-            break;
-        default:
-            nInputClass = INPUT_CLASS_NONE;
-            break;
-        }
-        g_pAppBase->SetInputClass(nInputClass);
-    }
-}
-
 const char* iTypeToString(eInputType nInputType)
 {
     static const char* asNames[] = { "GUI", "COMBAT", "PC", "MINI", "MOVIE", "PLACE", "NONE" };
@@ -81,6 +47,40 @@ CInputTypeManager::~CInputTypeManager()
         }
     }
     SetInputClass();
+}
+
+// PC 0x00459840
+void CInputTypeManager::SetInputClass()
+{
+    if (m_DataArray.num > 0)
+    {
+        int nInputClass;
+        switch (m_DataArray[m_DataArray.num - 1].m_nInputType)
+        {
+        case INPUT_TYPE_GUI:
+            nInputClass = INPUT_CLASS_GUI;
+            break;
+        case INPUT_TYPE_COMBAT:
+            nInputClass = INPUT_CLASS_GAME;
+            break;
+        case INPUT_TYPE_MINI:
+            nInputClass = INPUT_CLASS_MINIGAME;
+            break;
+        case INPUT_TYPE_MOVIE:
+            nInputClass = INPUT_CLASS_RESERVED3;
+            break;
+        case INPUT_TYPE_PLACE:
+            nInputClass = INPUT_CLASS_RESERVED6;
+            break;
+        case INPUT_TYPE_NONE:
+            nInputClass = INPUT_CLASS_TRANSITION;
+            break;
+        default:
+            nInputClass = INPUT_CLASS_NONE;
+            break;
+        }
+        g_pAppBase->SetInputClass(nInputClass);
+    }
 }
 
 void CInputTypeManager::FinalClean()

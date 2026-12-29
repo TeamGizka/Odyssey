@@ -135,6 +135,12 @@ void CStyleGroup::Clean()
     delete m_pStyleStorage;
 }
 
+// PC 0x0046F040
+CStyleTreeStorage::CStyleTreeStorage()
+{
+    Load();
+}
+
 // PC 0x0046E9E0
 void CStyleTreeStorage::Load()
 {
@@ -227,12 +233,6 @@ void CStyleTreeStorage::Load()
     }
 
     m_pSharedAnimStorage = new CStyleAnimStorage(STYLE_SHARED_ANIMATIONS, FALSE);
-}
-
-// PC 0x0046F040
-CStyleTreeStorage::CStyleTreeStorage()
-{
-    Load();
 }
 
 // PC 0x0046EFE0

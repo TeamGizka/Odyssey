@@ -18,6 +18,18 @@ int g_boForceAllowEffects = FALSE;
 
 CExoArrayList<CFocusEffect> CFocusRules::m_aEffects;
 
+// PC 0x00456BA0
+CFocusRules::CFocusRules()
+{
+    LoadRules();
+}
+
+// PC 0x004569C0
+void CFocusRules::Clean()
+{
+    m_aEffects.SetSize(0);
+}
+
 // PC 0x004569F0
 void CFocusRules::LoadRules()
 {
@@ -40,18 +52,6 @@ void CFocusRules::LoadRules()
 
         delete pFocusEffects;
     }
-}
-
-// PC 0x00456BA0
-CFocusRules::CFocusRules()
-{
-    LoadRules();
-}
-
-// PC 0x004569C0
-void CFocusRules::Clean()
-{
-    m_aEffects.SetSize(0);
 }
 
 // PC 0x00456830

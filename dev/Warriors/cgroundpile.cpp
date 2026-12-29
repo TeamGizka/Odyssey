@@ -162,7 +162,7 @@
 // PC 0x00458560
 void GroundPileAnimationDone(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
 {
-    ((CGroundPile*)pUserData)->m_bAnimationDone = TRUE;
+    ((CGroundPile*)pUserData)->Deactivate();
 }
 
 BOOL CGroundPile::Deactivate()
