@@ -200,6 +200,11 @@ void CPanelESRB::ShowLegal()
     }
 }
 
+void CPanelESRB::ShowScrollingLabel(BOOL bShow)
+{
+    m_pScrollingLabel->SetEnabledFlag(bShow);
+}
+
 // PC 0x00550870
 void CPanelESRB::SetScrollingParameters()
 {
@@ -270,5 +275,10 @@ void CPanelESRB::ShowBioware()
     UpdateScreen(FALSE, TRUE);
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
     g_pAppBase->m_bPlayingMovie = FALSE;
+    m_fPanelTime = ESRB_NEXT_PANEL_TIME;
+}
+
+void CPanelESRB::ShowMGS()
+{
     m_fPanelTime = ESRB_NEXT_PANEL_TIME;
 }
