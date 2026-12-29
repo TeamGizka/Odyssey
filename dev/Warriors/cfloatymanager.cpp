@@ -70,6 +70,16 @@ void CFloatyManager::AddElementFireAndForget(CFloatyConfigBase& cConfig)
     m_FireAndForget->Add(cConfig, GetNewID(cConfig));
 }
 
+unsigned int CFloatyManager::AddElementManaged(CGameObject* pObject, CExoString& sText, float fScale, float fHeight)
+{
+    CFloatyText cText;
+    cText.m_pObject = pObject;
+    cText.m_sText = sText;
+    cText.m_fScale = fScale;
+    cText.m_fHeight = fHeight;
+    return AddElementManaged(cText);
+}
+
 // PC 0x00519920
 unsigned int CFloatyManager::AddElementManaged(CFloatyConfigBase& cConfig)
 {
@@ -225,6 +235,16 @@ CFloatyText CFloatyManager::CreateFloatyText(CGameObject* pObject, int nType, co
     return cText;
 }
 
+void CFloatyManager::CreateFloatyTextFireAndForgetWithDuration(CGameObject* pObject, int nType, int nStrRef, float fDuration)
+{
+    STR_RES strRes;
+    g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, pObject ? pObject->GetGender() : 0, FALSE, TRUE);
+    CFloatyText cText = CreateFloatyText(pObject, nType, strRes.m_sString);
+    cText.m_fDuration = fDuration;
+    cText.m_nReserved20 = 1;
+    AddElementFireAndForget(cText);
+}
+
 // PC 0x0051A120
 unsigned int CFloatyManager::CreateFloatyTextManaged(CGameObject* pObject, int nType, int nStrRef)
 {
@@ -246,4 +266,9 @@ void CFloatyManager::Update()
 {
     m_FireAndForget->Update();
     m_Managed->Update();
+}
+
+BOOL CFloatyManager::IsDuplicate(CFloatyConfigBase& cConfig)
+{
+    return FALSE;
 }
