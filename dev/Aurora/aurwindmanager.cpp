@@ -8,6 +8,9 @@
 #define WIND_TWO_PI 6.2831855f
 
 extern const int oldwind = 0;
+// INFERRED: the executable keeps an unread 5.0 here; the wave of the wind divides by it (0.2 and 0.04).
+// DEBT: the name.
+const float WIND_WAVE_LENGTH = 5.0f;
 
 static float windPeriodAdjustment = 1.0f;
 static float windWaveModulator = 1.0f;
@@ -119,11 +122,11 @@ Vector WindManager::GetGlobalWindNoPoint(const Vector& vPosition, float fScale, 
         bCalm = true;
         vWind = m_vWindDirection;
         vWind *= fDistance;
-        fPhase = (vWind * vWind) * 0.04f;
+        fPhase = (vWind * vWind) / (WIND_WAVE_LENGTH * WIND_WAVE_LENGTH);
     }
     else
     {
-        fPhase = fDistance * 0.2f;
+        fPhase = fDistance / WIND_WAVE_LENGTH;
     }
 
     float fSine = sineLUT((fPhase - (int)fPhase - m_fGustInterpolation) * WIND_TWO_PI);

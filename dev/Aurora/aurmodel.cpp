@@ -85,6 +85,8 @@ const int MdlNodeTriMesh::DEFAULT_PROPERTIES = 0;
 const float HITCHECK_FADED_ALPHA = 0.25f;
 extern const int rendercollisionvolumes = 0;
 const float LOOSE_BOX_MIN_SIZE_SQUARED = 0.04f;
+// INFERRED: the executable keeps an unread 2.0 here. DEBT: the name, and which 2.0 it is.
+const float SPAWN_AT_CAMERA_DISTANCE = 2.0f;
 extern const int enableselectors = 1;
 
 #pragma inline_recursion(on)
@@ -5986,7 +5988,7 @@ char* spawnatcamera(char* sArguments)
     }
 
     Camera* pCamera = (Camera*)FindGob("camera");
-    Vector vPosition = pCamera->GetPosition() - pCamera->GetOrientation().zdir() * 2.0f;
+    Vector vPosition = pCamera->GetPosition() - pCamera->GetOrientation().zdir() * SPAWN_AT_CAMERA_DISTANCE;
     pObject->SetPositionFar(vPosition);
     if (bFailed)
     {

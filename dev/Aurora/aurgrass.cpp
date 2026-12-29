@@ -29,6 +29,8 @@ extern char returnvalue[1024];
 extern char* g_sConsoleBuffer;
 
 const int enablegrasswind = 1;
+// INFERRED: the executable keeps an unread 1.0 of this file. DEBT: the name, and which 1.0 it is.
+const float GRASS_CLUMP_RADIUS = 1.0f;
 
 List<CAurGrassInfo> g_GrassInfo;
 
@@ -117,7 +119,7 @@ CAurGrassInfo::CAurGrassInfo()
     }
     m_fClumpDensity = 0.5f;
     m_nClumpSize = 4;
-    m_fClumpRadius = 1.0f;
+    m_fClumpRadius = GRASS_CLUMP_RADIUS;
 }
 
 // PC 0x006132C0
