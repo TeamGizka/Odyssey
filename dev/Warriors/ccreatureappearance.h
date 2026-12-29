@@ -31,6 +31,7 @@ public:
     static const unsigned short CREATURE_APPEARANCE_INVALID_WORD;
 
     CCreatureAppearance(CAnimBaseHead* pAnimBase);
+    ~CCreatureAppearance() {}
 
     int EnableHalfShadows();
     int EnableFullShadows();

@@ -545,7 +545,13 @@ void FootstepEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pE
 // PC 0x004B95C0
 void SetFootstepL(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
 {
-    ((CCreature*)pUserData)->m_nAnimModFlags |= ANIMMOD_FLAG_RUN_TRANSITION;
+    ((CCreature*)pUserData)->SetAnimModBit(ANIMMOD_FLAG_RUN_TRANSITION, TRUE);
+}
+
+// PC 0x004B95D0
+void SetFootstepR(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
+{
+    ((CCreature*)pUserData)->SetAnimModBit(ANIMMOD_FLAG_RUN_TRANSITION, FALSE);
 }
 
 void CCreature::SetAnimModBit(int nBit, int bSet)
@@ -558,12 +564,6 @@ void CCreature::SetAnimModBit(int nBit, int bSet)
     {
         m_nAnimModFlags &= ~nBit;
     }
-}
-
-// PC 0x004B95D0
-void SetFootstepR(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
-{
-    ((CCreature*)pUserData)->m_nAnimModFlags &= ~ANIMMOD_FLAG_RUN_TRANSITION;
 }
 
 // The values of the functions below
@@ -4714,12 +4714,6 @@ void CCreature::ClearAllStatusesWithReason(unsigned short nReason)
 {
 }
 
-// PC 0x004B8200
-BOOL CCreature::GetStatus(unsigned short nStatus, unsigned long nReason)
-{
-    return m_cStatusList.HasStatus(nStatus, nReason);
-}
-
 // PC 0x004C91C0
 void CCreature::DoDeath()
 {
@@ -4979,6 +4973,12 @@ void CCreature::SlamVFXCallBack(CAurObject* pObject, char* szEvent, void* pUserD
     }
 }
 
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -7898,12 +7898,6 @@ CObjectId CCreature::GetClosestTarget()
     return oidClosest;
 }
 
-// PC 0x004B8E80
-BOOL CCreature::IsBossCreature()
-{
-    return m_pCombatAI->m_bBoss;
-}
-
 // PC 0x004CA000
 BOOL CCreature::ExecuteScriptedMoveEffect()
 {
@@ -8162,6 +8156,12 @@ void CCreature::ResolveSound(int nSound)
     SoundSource_PlaySoundSet(nEntry);
 }
 
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -11239,6 +11239,12 @@ int CCreature::StopLipSync()
     return FALSE;
 }
 
+// PC 0x004B8200
+BOOL CCreature::GetStatus(unsigned short nStatus, unsigned long nReason)
+{
+    return m_cStatusList.HasStatus(nStatus, nReason);
+}
+
 // PC 0x004B8210
 int CCreature::GetStatusFlag(unsigned short nStatus)
 {
@@ -11620,32 +11626,6 @@ void CCreature::AcquireWeapon(int nWeapon, int nCount, int bSilent)
     GetCGameObject_Inventory()->AddItem(nWeapon, nCount, FALSE);
 }
 
-// PC 0x004B8340
-int CCreature::GetFocusTimeMax()
-{
-    return (int)(m_cFocus.GetPacketsMax() * 5.0f);
-}
-
-// PC 0x004BE950
-float CCreature::GetFocusTimeRemaining()
-{
-    return GetFocusPacketsRemaining() * 5.0f;
-}
-
-// PC 0x004B83A0
-float CCreature::GetFocusPacketsRemaining()
-{
-    float fFraction = m_cFocus.m_fStatCur / m_cFocus.m_fStatMax;
-    float fPackets = m_cFocus.GetPacketsMax();
-    return fFraction * fPackets;
-}
-
-// PC 0x004B83F0
-void CCreature::HealFocusToFull()
-{
-    m_cFocus.SetStatCur(m_cFocus.m_fStatMax);
-}
-
 // PC 0x004BE4D0
 void CCreature::AcquireMGWeapon(int nItem, int nCount, int nCondVariable)
 {
@@ -11700,6 +11680,55 @@ void CCreature::AcquirePowerUp(int nItem, int nCount)
     {
         GetCGameObject_Inventory()->AddItem(nItem, nCount, FALSE);
     }
+}
+
+// PC 0x004BE8A0
+void CCreature::SetChiMode(int nChiMode)
+{
+    m_nChiMode = nChiMode;
+    if (m_bChiModeEffect)
+    {
+        CCrustEffect::Finish(GetId(), GetChiModeCrustEffect(), FALSE);
+        m_bChiModeEffect = FALSE;
+    }
+
+    m_fChiCharge = 0.0f;
+    m_nChiChargeFrames = 0;
+
+    if (GetStatus(STATUS_CHI_MODE))
+    {
+        SetStatus(STATUS_CHI_MODE, FALSE, (unsigned long)-1, 2.0f);
+    }
+    else if (GetStatus(STATUS_CHARGING))
+    {
+        SetStatus(STATUS_CHARGING, FALSE, (unsigned long)-1, 2.0f);
+    }
+}
+
+// PC 0x004B8340
+int CCreature::GetFocusTimeMax()
+{
+    return (int)(m_cFocus.GetPacketsMax() * 5.0f);
+}
+
+// PC 0x004BE950
+float CCreature::GetFocusTimeRemaining()
+{
+    return GetFocusPacketsRemaining() * 5.0f;
+}
+
+// PC 0x004B83A0
+float CCreature::GetFocusPacketsRemaining()
+{
+    float fFraction = m_cFocus.m_fStatCur / m_cFocus.m_fStatMax;
+    float fPackets = m_cFocus.GetPacketsMax();
+    return fFraction * fPackets;
+}
+
+// PC 0x004B83F0
+void CCreature::HealFocusToFull()
+{
+    m_cFocus.SetStatCur(m_cFocus.m_fStatMax);
 }
 
 static void NormalizeDirection(Vector& vDirection)
@@ -11847,29 +11876,6 @@ float CCreature::GetFocusPacketsMax()
     return m_cFocus.GetPacketsMax();
 }
 
-// PC 0x004BE8A0
-void CCreature::SetChiMode(int nChiMode)
-{
-    m_nChiMode = nChiMode;
-    if (m_bChiModeEffect)
-    {
-        CCrustEffect::Finish(GetId(), GetChiModeCrustEffect(), FALSE);
-        m_bChiModeEffect = FALSE;
-    }
-
-    m_fChiCharge = 0.0f;
-    m_nChiChargeFrames = 0;
-
-    if (GetStatus(STATUS_CHI_MODE))
-    {
-        SetStatus(STATUS_CHI_MODE, FALSE, (unsigned long)-1, 2.0f);
-    }
-    else if (GetStatus(STATUS_CHARGING))
-    {
-        SetStatus(STATUS_CHARGING, FALSE, (unsigned long)-1, 2.0f);
-    }
-}
-
 // PC 0x004C2EE0
 float CCreature::GetMaxMovementSpeed(int bRunning)
 {
@@ -12006,12 +12012,6 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, int bAlterna
     }
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -13996,49 +13996,51 @@ void CCreature::SetCombatTemplate(unsigned short nTemplate)
     }
 }
 
-// PC 0x004CED10
-void CCreature::CheckForStyleInitialization()
-{
-    CStyleDescriptorSimple cPrevious;
-    for (int i = 0; i < m_lStyles.num; i++)
-    {
-        if (m_lStyles[i]->IsValid() && m_lStyles[i]->m_bFillByChoices)
-        {
-            m_lStyles[i]->Init(m_lStyles[i]->m_nStyle, m_lStyles[i]->m_nLevel, m_lStyles[i]->m_nType, GetAppearanceType());
-
-            C2DA* pSuperList = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST);
-            int nRow;
-            pSuperList->GetINTEntry(m_lStyles[i]->m_nStyle, 4, &nRow);
-            C2DA* pStyles = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEDATA);
-            int bUseExcel = FALSE;
-            pStyles->GetINTEntry(nRow, "UseExcel", &bUseExcel);
-            C2DA* pLevelUp = new C2DA;
-            BOOL bFailed = TRUE;
-            if (g_pRules->Get2DArrays()->m_bUseExcel && bUseExcel)
-            {
-                CExoString sWorkbook;
-                CExoString sWorksheet;
-                pStyles->GetCExoStringEntry(nRow, "Workbook", &sWorkbook);
-                pStyles->GetCExoStringEntry(nRow, "LevelUpWorksheet", &sWorksheet);
-                bFailed = !pLevelUp->Load2DArray(sWorkbook, sWorksheet);
-            }
-            if (bFailed)
-            {
-                CExoString s2DA;
-                pStyles->GetCExoStringEntry(nRow, "LevelUp2DA", &s2DA);
-                pLevelUp->SetResRef(s2DA, FALSE);
-                pLevelUp->Load2DArray();
-            }
-
-            // Build the levels of the style again from its first one
-            cPrevious = *m_lStyles[i];
-            m_lStyles[i]->m_cLevelInfo.Clear();
-            ApplyStyleLevelUp(m_lStyles[i], &cPrevious, pLevelUp, FALSE);
-            m_lStyles[i]->m_bFillByChoices = FALSE;
-            delete pLevelUp;
-        }
-    }
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x004CEBA0
 void CCreature::ApplyStyleLevelUp(CStyleDescriptorSimple* pStyle, CStyleDescriptorSimple* pNewStyle, C2DA* pLevelUp, int nLevel)
@@ -14051,9 +14053,7 @@ void CCreature::ApplyStyleLevelUp(CStyleDescriptorSimple* pStyle, CStyleDescript
         {
             if ((pNewStyle->m_cLevelInfo.GetChoices(i + 1) & (1i64 << j)) && !(pStyle->m_cLevelInfo.GetChoices(i + 1) & (1i64 << j)))
             {
-                int nRow;
-                pLevelUp->GetINTEntry(i, j + STYLELEVELUP_COLUMN_CHOICES, &nRow);
-                ApplyStyleLevelUpRow(pStyle, nRow);
+                ApplyStyleLevelUpChoice(pStyle, i, j, pLevelUp);
                 nLevelsGained++;
             }
             else
@@ -15264,6 +15264,50 @@ void CCreature::CheckStyleList()
     CheckForStyleInitialization();
 }
 
+// PC 0x004CED10
+void CCreature::CheckForStyleInitialization()
+{
+    CStyleDescriptorSimple cPrevious;
+    for (int i = 0; i < m_lStyles.num; i++)
+    {
+        if (m_lStyles[i]->IsValid() && m_lStyles[i]->m_bFillByChoices)
+        {
+            m_lStyles[i]->Init(m_lStyles[i]->m_nStyle, m_lStyles[i]->m_nLevel, m_lStyles[i]->m_nType, GetAppearanceType());
+
+            C2DA* pSuperList = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST);
+            int nRow;
+            pSuperList->GetINTEntry(m_lStyles[i]->m_nStyle, 4, &nRow);
+            C2DA* pStyles = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEDATA);
+            int bUseExcel = FALSE;
+            pStyles->GetINTEntry(nRow, "UseExcel", &bUseExcel);
+            C2DA* pLevelUp = new C2DA;
+            BOOL bFailed = TRUE;
+            if (g_pRules->Get2DArrays()->m_bUseExcel && bUseExcel)
+            {
+                CExoString sWorkbook;
+                CExoString sWorksheet;
+                pStyles->GetCExoStringEntry(nRow, "Workbook", &sWorkbook);
+                pStyles->GetCExoStringEntry(nRow, "LevelUpWorksheet", &sWorksheet);
+                bFailed = !pLevelUp->Load2DArray(sWorkbook, sWorksheet);
+            }
+            if (bFailed)
+            {
+                CExoString s2DA;
+                pStyles->GetCExoStringEntry(nRow, "LevelUp2DA", &s2DA);
+                pLevelUp->SetResRef(s2DA, FALSE);
+                pLevelUp->Load2DArray();
+            }
+
+            // Build the levels of the style again from its first one
+            cPrevious = *m_lStyles[i];
+            m_lStyles[i]->m_cLevelInfo.Clear();
+            ApplyStyleLevelUp(m_lStyles[i], &cPrevious, pLevelUp, FALSE);
+            m_lStyles[i]->m_bFillByChoices = FALSE;
+            delete pLevelUp;
+        }
+    }
+}
+
 // PC 0x004B8B70
 BOOL CCreature::RemoveStyleRIM(int nStyle)
 {
@@ -15938,50 +15982,6 @@ void CCreature::IlluminationRestore()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004BF220
 void CCreature::IlluminationSet(Vector vColor, float fDuration)
@@ -16080,6 +16080,12 @@ BOOL CCreature::AttachAreaStuntModel()
         }
     }
     return bAttached;
+}
+
+// PC 0x004B8E80
+BOOL CCreature::IsBossCreature()
+{
+    return m_pCombatAI->m_bBoss;
 }
 
 // PC 0x004B8E90
@@ -16236,12 +16242,6 @@ void CCreature::ResetHeight()
     }
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //

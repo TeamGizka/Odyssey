@@ -1093,12 +1093,12 @@ void CCrowdVehicle::CleanVisualize()
 void CCrowdVehicle::Clean()
 {
     UnloadAppearance();
-    if (m_pAppearance)
-    {
-        delete m_pAppearance;
-    }
+    delete m_pAppearance;
     m_pAppearance = NULL;
 }
+//
+//
+//
 
 void CCrowdVehicle::UnloadAppearance()
 {
@@ -1106,11 +1106,11 @@ void CCrowdVehicle::UnloadAppearance()
     {
         m_pAnimBase->UnloadModel(254);
     }
-    if (m_pAnimBase)
-    {
-        delete m_pAnimBase;
-    }
+    delete m_pAnimBase;
     m_pAnimBase = NULL;
+//
+//
+//
 }
 
 // PC 0x004D61E0
@@ -1588,15 +1588,15 @@ void CCrowdObject::Clean()
     CGameObject::Clean();
     for (int i = 0; i < m_nVehicles; i++)
     {
-        CCrowdVehicle* pVehicle = &m_cVehicles[i];
-        if (pVehicle->m_pAnimBase)
-        {
-            pVehicle->m_pAnimBase->UnloadModel(254);
-        }
-        delete pVehicle->m_pAnimBase;
-        pVehicle->m_pAnimBase = NULL;
-        delete pVehicle->m_pAppearance;
-        pVehicle->m_pAppearance = NULL;
+        m_cVehicles[i].Clean();
+//
+//
+//
+//
+//
+//
+//
+//
     }
 }
 
