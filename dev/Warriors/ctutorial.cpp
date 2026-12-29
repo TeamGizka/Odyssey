@@ -199,7 +199,7 @@ void CTutorial::ShowTutorial_Image(CExoString sImage)
 int CTutorial::GetNumberTimesShown(unsigned int nTutorial, int* pnIndex)
 {
     int nShown = 0;
-    int nIndex = BinarySearch(nTutorial, 0, m_Storage.num - 1);
+    int nIndex = GetIndexOfTutorial(nTutorial);
     if (nIndex >= 0)
     {
         nShown = m_Storage[nIndex]->m_nCount;
