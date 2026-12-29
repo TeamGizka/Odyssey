@@ -1454,6 +1454,28 @@ void CPanelControlDisplay::OnSaveAndExit(CGuiControl* pControl, long nParam)
     OnExitNoSave(pControl, nParam);
 }
 
+void CPanelControlDisplay::OnModeLeft(CGuiControl* pControl, long nParam)
+{
+    m_nReserved26476--;
+    if (m_nReserved26476 < 0)
+    {
+        m_nReserved26476 = 2;
+    }
+}
+
+void CPanelControlDisplay::OnModeRight(CGuiControl* pControl, long nParam)
+{
+    m_nReserved26476++;
+    if (m_nReserved26476 > 2)
+    {
+        m_nReserved26476 = 0;
+    }
+}
+
+void CPanelControlDisplay::UpdateScreenInfo()
+{
+}
+
 // PC 0x00546C00
 void CPanelControlDisplay::OnReboundConfirmYes(CGuiControl* pControl, long nParam)
 {
@@ -1468,6 +1490,20 @@ void CPanelControlDisplay::OnReboundConfirmYes(CGuiControl* pControl, long nPara
         OnReboundConfirmNo(pControl, nParam);
         m_nShowMode = CONTROL_MODE_NOT_BOUND;
         SetNextShowMode();
+    }
+}
+
+void CPanelControlDisplay::OnChangeItem(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == -1)
+    {
+        int nSelected = pControl->AsCGuiListBox()->GetSelectedItem();
+        if (nSelected >= 0 && nSelected < m_nNumActions && nSelected != m_lbKeys[m_nColumn].GetSelectedItem())
+        {
+            CGuiButton* pButton = pControl->AsCGuiListBox()->GetSelectedControl()->AsButton();
+            m_lbKeys[m_nColumn].SetTopVisible(pControl->AsCGuiListBox()->m_nTopVisibleItem, false);
+            m_lbKeys[m_nColumn].SetSelectedControl(nSelected, FALSE);
+        }
     }
 }
 
@@ -1692,42 +1728,6 @@ CPanelControllerDisplay::~CPanelControllerDisplay()
 {
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -3544,6 +3544,20 @@ void CPanelControllerDisplay::OnReboundConfirmNo(CGuiControl* pControl, long nPa
     }
 }
 
+void CPanelControllerDisplay::OnChangeItem(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == -1)
+    {
+        int nSelected = pControl->AsCGuiListBox()->GetSelectedItem();
+        if (nSelected >= 0 && nSelected < m_nNumActions && nSelected != m_lbAction.GetSelectedItem())
+        {
+            CGuiButton* pButton = pControl->AsCGuiListBox()->GetSelectedControl()->AsButton();
+            m_lbAction.SetTopVisible(pControl->AsCGuiListBox()->m_nTopVisibleItem, false);
+            m_lbAction.SetSelectedControl(nSelected, FALSE);
+        }
+    }
+}
+
 // PC 0x00543DE0
 void CPanelControllerDisplay::OnLeft(CGuiControl* pControl, long nParam)
 {
@@ -3641,4 +3655,26 @@ void CPanelControllerDisplay::OnSaveAndExit(CGuiControl* pControl, long nParam)
     m_cSettings.Save();
     g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings = m_cSettings;
     OnExitNoSave(pControl, nParam);
+}
+
+void CPanelControllerDisplay::OnModeLeft(CGuiControl* pControl, long nParam)
+{
+    m_nReserved24620--;
+    if (m_nReserved24620 < 0)
+    {
+        m_nReserved24620 = 2;
+    }
+}
+
+void CPanelControllerDisplay::OnModeRight(CGuiControl* pControl, long nParam)
+{
+    m_nReserved24620++;
+    if (m_nReserved24620 > 2)
+    {
+        m_nReserved24620 = 0;
+    }
+}
+
+void CPanelControllerDisplay::UpdateScreenInfo()
+{
 }
