@@ -24,6 +24,22 @@
 #define SCRIPT_CREATURE_ON_PERCEPTION_VANISHED  24
 #define SCRIPT_CREATURE_ON_DEAD                 26
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x004A6DF0
 CResCreature::CResCreature()
 {
@@ -41,6 +57,16 @@ CResCreature::CResCreature()
     m_nHeadType = -1;
     m_nRank = 1;
     memset(m_aStyles, 0, sizeof(m_aStyles));
+}
+
+int CResCreature::GetTrainingBonus(int nStat)
+{
+    if (nStat < 0 || nStat >= 5)
+    {
+        EXOWARNING(FALSE, "CResCreature::GetTrainingBonus(): Invalid Bonus Location!");
+        return 0;
+    }
+    return m_pReserved256[nStat];
 }
 
 // PC 0x004A68D0
