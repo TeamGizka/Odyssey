@@ -787,16 +787,16 @@ CPanelAreaMiniMap::CPanelAreaMiniMap(CManagerWarriors* pManager)
     SendControlToBack(&m_lblMapImage);
     SetMapMode((eMapMode)g_pAppBase->GetGameOptions()->m_nMiniMapMode);
 }
-
-// PC 0x00517180
-void CPanelAreaMiniMap::CleanMapNotes()
-{
-    for (int i = 0; i < m_lMapNotes.num; i++)
-    {
-        delete (CMiniMapNote*)m_lMapNotes[i].m_nUserData;
-    }
-    m_lMapNotes.SetSize(0);
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x00517230
 CPanelAreaMiniMap::~CPanelAreaMiniMap()
@@ -1360,4 +1360,14 @@ void CPanelAreaMiniMap::SetExtent(const CGuiExtent& cExtent)
 BOOL CPanelAreaMiniMap::IsOn()
 {
     return m_eMode != MAP_MODE_OFF && GetVisible();
+}
+
+// PC 0x00517180
+void CPanelAreaMiniMap::CleanMapNotes()
+{
+    for (int i = 0; i < m_lMapNotes.num; i++)
+    {
+        delete (CMiniMapNote*)m_lMapNotes[i].m_nUserData;
+    }
+    m_lMapNotes.SetSize(0);
 }

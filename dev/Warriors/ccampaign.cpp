@@ -8,16 +8,18 @@
 #include <windows.h>
 #include <stdio.h>
 #include <math.h>
-#include <float.h>
 #include "cobjectid.h"
-#include "exoresman.h"
-#include "ccampaign.h"
-#include "cappbase.h"
+#include "resgff.h"
+#include "cgameeffect.h"
+#include "cgameobject.h"
+#include "exo2da.h"
 #include "carea.h"
 #include "ccombat.h"
-#include "CCreature.h"
-#include "cplayercreature.h"
+#include "cappbase.h"
 #include "cguimanager.h"
+#include "CCreature.h"
+#include "ccampaign.h"
+#include "cplayercreature.h"
 #include "cpanelloadingscreen.h"
 #include "cpanelcutsceneskip.h"
 #include "cpanelload.h"
@@ -49,7 +51,6 @@
 #include "ccombatinput.h"
 #include "cbehaviourcamera.h"
 #include "cstyleanimstorage.h"
-#include "cgameeffect.h"
 #include "../minigame/cminigame.h"
 #include "../script/script.h"
 #include "../exosound/exosound.h"
@@ -58,7 +59,6 @@
 #include "../Aurora/aurcamera.h"
 #include "../Aurora/aurtexman.h"
 #include "exotlktable.h"
-#include "resgff.h"
 #include "Lti/RenderSystem.h"
 
 #define STRREF_SAVE_NAME               93204
@@ -2100,7 +2100,7 @@ void CCampaign::RunRegisteredScript()
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_CUTSCENE_SKIP, 0);
             pPanel = (CPanelCutsceneSkip*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CUTSCENE_SKIP);
         }
-        pPanel->m_lblXButton.m_cBorder.m_cParams.SetFillImage("", FALSE);
+        pPanel->m_lblXButton.m_cBorder.m_cParams.SetFillImage("");
         pPanel->m_lblXText.m_cText.m_cParams.SetStrRef(34145);
         float fAlpha = pPanel->GetAlpha();
         pPanel->SetDeleteTimer(1.0f);
@@ -4514,10 +4514,10 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
             g_pAppBase->EnableCombatInput(FALSE);
         }
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if (pPlayer->GetCGameObject_AI())
-        {
-            pPlayer->GetCGameObject_AI()->ClearAllActions();
-        }
+        pPlayer->ClearAllActions();
+//
+//
+//
         char* pBreadcrumbs = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pReserved2028;
         if (pBreadcrumbs)
         {
@@ -4537,8 +4537,8 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
         if (!bEnableInput)
         {
             CGuiPanel* pPanel = g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY);
-            pPanel->m_bWantsInput = TRUE;
-            pPanel->SetVisible(pPanel->m_bVisible);
+            pPanel->SetWantsInput(TRUE);
+//
         }
         if (!bConversation)
         {
@@ -4569,8 +4569,8 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
         if (!bEnableInput)
         {
             CGuiPanel* pPanel = g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY);
-            pPanel->m_bWantsInput = TRUE;
-            pPanel->SetVisible(pPanel->m_bVisible);
+            pPanel->SetWantsInput(TRUE);
+//
         }
         if (!bConversation)
         {
@@ -5137,14 +5137,7 @@ CGameEffect* CCampaign::Create2DAEffectByAnimation(int nAnimation, int nStyle)
         }
         pEffect->m_nSpellId = nStyle;
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | 0x08;
-        if (g_pAppBase->GetCombat()->GetMoveBreaksSlam(nAnimation, nStyle))
-        {
-            pEffect->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
-        }
-        else
-        {
-            pEffect->m_nSubType &= ~CGameEffect::SUBTYPE_MAGICAL;
-        }
+        pEffect->SetUnblockable(g_pAppBase->GetCombat()->GetMoveBreaksSlam(nAnimation, nStyle));
     }
     else
     {
@@ -5189,6 +5182,13 @@ CGameEffect* CCampaign::Create2DAEffect(int n2DAEffect, int nRowIndex)
 return pEffect;
 }
 
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -5772,47 +5772,6 @@ void CCampaign::CutsceneCamExecuteScriptEvent(char* sEvent)
     EXOASSERTMSG(bResult, (CExoString("Bad script ") + sScript).CStr());
 }
 
-// PC 0x0042D2E0
-void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocString lsText, const CResRef& cSoundBank)
-{
-    if (lsText.m_dwStringRef == STRREF_INVALID && (lsText.m_sString.IsEmpty()))
-    {
-        return;
-    }
-    lsText.SetTlkFlags(0);
-    BOOL bFound = FALSE;
-    int nEntry = 0;
-    if (lsSpeaker.GetStringRef() == TUTORIAL_SPEAKER_STRREF)
-    {
-        bFound = FALSE;
-        while (nEntry < m_aConversationHistory.GetSize() && !bFound)
-        {
-            CConversationHistoryEntry* pHistory = m_aConversationHistory[nEntry];
-            bFound = pHistory->m_lsSpeaker.GetStringRef() == TUTORIAL_SPEAKER_STRREF && pHistory->m_lsText.m_dwStringRef == lsText.m_dwStringRef;
-            nEntry++;
-        }
-    }
-    if (bFound)
-    {
-        return;
-    }
-    if (m_aConversationHistory.GetSize() >= CAMPAIGN_MAX_CONVERSATION_HISTORY)
-    {
-        m_aConversationHistory[m_nConversationHistoryStart]->m_lsSpeaker = lsSpeaker;
-        m_aConversationHistory[m_nConversationHistoryStart]->m_lsText = lsText;
-        m_aConversationHistory[m_nConversationHistoryStart]->m_cSoundBank = cSoundBank;
-        m_nConversationHistoryStart = (m_nConversationHistoryStart + 1) % CAMPAIGN_MAX_CONVERSATION_HISTORY;
-    }
-    else
-    {
-        CConversationHistoryEntry* pEntry = new CConversationHistoryEntry;
-        pEntry->m_lsSpeaker = lsSpeaker;
-        pEntry->m_lsText = lsText;
-        pEntry->m_cSoundBank = cSoundBank;
-        m_aConversationHistory.Add(pEntry);
-    }
-}
-
 // PC 0x00425930
 void CCampaign::CutscenePropLoad(CResRef& cResRef, CExoString& sPropTag)
 {
@@ -5858,6 +5817,47 @@ void CCampaign::CutscenePropSetOrientation(CExoString& sPropTag, const Quaternio
 void CCampaign::CutscenePropPlayAnimation(CExoString& sPropTag, CExoString& sAnimation, BOOL bLooping)
 {
     m_pStuntModelManager->PlayPropAnimation(sPropTag, sAnimation, bLooping);
+}
+
+// PC 0x0042D2E0
+void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocString lsText, const CResRef& cSoundBank)
+{
+    if (lsText.IsEmpty())
+    {
+        return;
+    }
+    lsText.SetTlkFlags(0);
+    BOOL bFound = FALSE;
+    int nEntry = 0;
+    if (lsSpeaker.GetStringRef() == TUTORIAL_SPEAKER_STRREF)
+    {
+        bFound = FALSE;
+        while (nEntry < m_aConversationHistory.GetSize() && !bFound)
+        {
+            CConversationHistoryEntry* pHistory = m_aConversationHistory[nEntry];
+            bFound = pHistory->m_lsSpeaker.GetStringRef() == TUTORIAL_SPEAKER_STRREF && pHistory->m_lsText.m_dwStringRef == lsText.m_dwStringRef;
+            nEntry++;
+        }
+    }
+    if (bFound)
+    {
+        return;
+    }
+    if (m_aConversationHistory.GetSize() >= CAMPAIGN_MAX_CONVERSATION_HISTORY)
+    {
+        m_aConversationHistory[m_nConversationHistoryStart]->m_lsSpeaker = lsSpeaker;
+        m_aConversationHistory[m_nConversationHistoryStart]->m_lsText = lsText;
+        m_aConversationHistory[m_nConversationHistoryStart]->m_cSoundBank = cSoundBank;
+        m_nConversationHistoryStart = (m_nConversationHistoryStart + 1) % CAMPAIGN_MAX_CONVERSATION_HISTORY;
+    }
+    else
+    {
+        CConversationHistoryEntry* pEntry = new CConversationHistoryEntry;
+        pEntry->m_lsSpeaker = lsSpeaker;
+        pEntry->m_lsText = lsText;
+        pEntry->m_cSoundBank = cSoundBank;
+        m_aConversationHistory.Add(pEntry);
+    }
 }
 
 // PC 0x0042B8F0

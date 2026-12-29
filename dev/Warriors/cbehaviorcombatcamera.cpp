@@ -76,151 +76,486 @@ extern int WindowActive;
 
 // What the camera stick gave the last time
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00412500
 BOOL CCameraCombat::IsOrbiting()
 {
     return m_nOrbitInput != 0 || m_nOrbitAngle != 0;
 }
-
-// PC 0x004125B0
-float CCameraCombat::FindNewAngle(Vector vFirst, Vector vSecond, int nMethod, int bLimit)
-{
-    float fDot = vFirst * vSecond;
-    float fAngle = m_fAngle;
-    if (nMethod == COMBAT_CAMERA_ANGLE_EXACT)
-    {
-        fAngle = floor(fabs(acos(fDot) * (180.0f / PI)));
-        if (!bLimit || fAngle < COMBAT_CAMERA_MAX_ANGLE)
-        {
-            return fAngle;
-        }
-        return COMBAT_CAMERA_MAX_ANGLE;
-    }
-    else if (nMethod == COMBAT_CAMERA_ANGLE_KEEP)
-    {
-        fAngle = floor(fabs(acos(fDot) * (180.0f / PI)));
-        float fCurrent = fabs((double)m_fAngle);
-        if (fAngle >= fCurrent - COMBAT_CAMERA_ANGLE_TOLERANCE && fAngle <= fCurrent + COMBAT_CAMERA_ANGLE_TOLERANCE)
-        {
-            return fCurrent;
-        }
-    }
-    else if (nMethod == COMBAT_CAMERA_ANGLE_STEPS)
-    {
-        if (fDot > 0.9962f)
-        {
-            return 1.0f;
-        }
-        if (fDot > 0.9659f)
-        {
-            return 5.0f;
-        }
-        if (fDot > 0.7071f)
-        {
-            return 25.0f;
-        }
-        if (fDot > 0.4226f)
-        {
-            return 45.0f;
-        }
-        if (fDot > 0.0f)
-        {
-            return 65.0f;
-        }
-        return COMBAT_CAMERA_MAX_ANGLE;
-    }
-    return fAngle;
-}
-
-// PC 0x00412720
-void CCameraCombat::AdjustCameraFocusFactors(CPlayerCreature* pPlayer)
-{
-    if (m_nOrbitAngle != 0 && !m_bKeepFocus)
-    {
-        float fFocusY = m_fFocus[1];
-        float fFocusZ = m_fFocus[2];
-        if (!g_pAppBase->m_bCombatPaused)
-        {
-            fFocusY = 1.0f;
-            fFocusZ = 0.9f;
-        }
-        m_fFocus[0] += (m_fDesiredFocus[0] - m_fFocus[0]) * m_fFocusSpeed;
-        m_fFocus[1] += (fFocusY - m_fFocus[1]) * m_fFocusSpeed;
-        m_fFocus[2] += (fFocusZ - m_fFocus[2]) * m_fFocusSpeed;
-    }
-    else
-    {
-        m_fFocus[0] += (m_fDesiredFocus[0] - m_fFocus[0]) * m_fFocusSpeed;
-        m_fFocus[1] += (m_fDesiredFocus[1] - m_fFocus[1]) * m_fFocusSpeed;
-        m_fFocus[2] += (m_fDesiredFocus[2] - m_fFocus[2]) * m_fFocusSpeed;
-    }
-}
-
-// PC 0x004127F0
-float CCameraCombat::CheckHeight(Vector vPosition)
-{
-    float fResult = vPosition.m_fZ;
-    float fHeight = vPosition.m_fZ;
-    CGameObject* pTarget = m_pTarget1;
-    if (pTarget == NULL)
-    {
-        pTarget = m_pTarget2;
-    }
-    if (pTarget != NULL)
-    {
-        const Vector& vTarget = pTarget->GetPosition();
-        fHeight = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vTarget, TRUE, FALSE);
-    }
-    if (fHeight != CAMERA_GROUND_HEIGHT_INVALID)
-    {
-        if (fHeight - 1.0f > vPosition.m_fZ)
-        {
-            fResult = fHeight;
-        }
-        else if (vPosition.m_fZ > fHeight + m_fMaxHeight)
-        {
-            fResult = fHeight + m_fMaxHeight;
-        }
-    }
-    return fResult;
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 char* fComCamDistFactor(char* sArguments)
 {
@@ -302,19 +637,6 @@ char* ComCamOrbitAngle(char* sArguments)
     sResult[sizeof(sResult) - 1] = 0;
     return sResult;
 }
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 char* ComCamSpeed(char* sArguments)
 {
@@ -767,328 +1089,6 @@ int CCameraCombat::Control(float fTimeStep)
     }
     return SetCameraPosition(fTimeStep);
 }
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00417780
 void CCameraCombat::GetCameraPosition(Vector& vPosition, Vector& vTarget)
@@ -1758,6 +1758,109 @@ int CCameraCombat::AdjustCameraAngle(float fDistance)
     return FALSE;
 }
 
+// PC 0x004125B0
+float CCameraCombat::FindNewAngle(Vector vFirst, Vector vSecond, int nMethod, int bLimit)
+{
+    float fDot = vFirst * vSecond;
+    float fAngle = m_fAngle;
+    if (nMethod == COMBAT_CAMERA_ANGLE_EXACT)
+    {
+        fAngle = floor(fabs(acos(fDot) * (180.0f / PI)));
+        if (!bLimit || fAngle < COMBAT_CAMERA_MAX_ANGLE)
+        {
+            return fAngle;
+        }
+        return COMBAT_CAMERA_MAX_ANGLE;
+    }
+    else if (nMethod == COMBAT_CAMERA_ANGLE_KEEP)
+    {
+        fAngle = floor(fabs(acos(fDot) * (180.0f / PI)));
+        float fCurrent = fabs((double)m_fAngle);
+        if (fAngle >= fCurrent - COMBAT_CAMERA_ANGLE_TOLERANCE && fAngle <= fCurrent + COMBAT_CAMERA_ANGLE_TOLERANCE)
+        {
+            return fCurrent;
+        }
+    }
+    else if (nMethod == COMBAT_CAMERA_ANGLE_STEPS)
+    {
+        if (fDot > 0.9962f)
+        {
+            return 1.0f;
+        }
+        if (fDot > 0.9659f)
+        {
+            return 5.0f;
+        }
+        if (fDot > 0.7071f)
+        {
+            return 25.0f;
+        }
+        if (fDot > 0.4226f)
+        {
+            return 45.0f;
+        }
+        if (fDot > 0.0f)
+        {
+            return 65.0f;
+        }
+        return COMBAT_CAMERA_MAX_ANGLE;
+    }
+    return fAngle;
+}
+
+// PC 0x00412720
+void CCameraCombat::AdjustCameraFocusFactors(CPlayerCreature* pPlayer)
+{
+    if (m_nOrbitAngle != 0 && !m_bKeepFocus)
+    {
+        float fFocusY = m_fFocus[1];
+        float fFocusZ = m_fFocus[2];
+        if (!g_pAppBase->m_bCombatPaused)
+        {
+            fFocusY = 1.0f;
+            fFocusZ = 0.9f;
+        }
+        m_fFocus[0] += (m_fDesiredFocus[0] - m_fFocus[0]) * m_fFocusSpeed;
+        m_fFocus[1] += (fFocusY - m_fFocus[1]) * m_fFocusSpeed;
+        m_fFocus[2] += (fFocusZ - m_fFocus[2]) * m_fFocusSpeed;
+    }
+    else
+    {
+        m_fFocus[0] += (m_fDesiredFocus[0] - m_fFocus[0]) * m_fFocusSpeed;
+        m_fFocus[1] += (m_fDesiredFocus[1] - m_fFocus[1]) * m_fFocusSpeed;
+        m_fFocus[2] += (m_fDesiredFocus[2] - m_fFocus[2]) * m_fFocusSpeed;
+    }
+}
+
+// PC 0x004127F0
+float CCameraCombat::CheckHeight(Vector vPosition)
+{
+    float fResult = vPosition.m_fZ;
+    float fHeight = vPosition.m_fZ;
+    CGameObject* pTarget = m_pTarget1;
+    if (pTarget == NULL)
+    {
+        pTarget = m_pTarget2;
+    }
+    if (pTarget != NULL)
+    {
+        const Vector& vTarget = pTarget->GetPosition();
+        fHeight = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vTarget, TRUE, FALSE);
+    }
+    if (fHeight != CAMERA_GROUND_HEIGHT_INVALID)
+    {
+        if (fHeight - 1.0f > vPosition.m_fZ)
+        {
+            fResult = fHeight;
+        }
+        else if (vPosition.m_fZ > fHeight + m_fMaxHeight)
+        {
+            fResult = fHeight + m_fMaxHeight;
+        }
+    }
+    return fResult;
+}
+
 // Widens the view while the player orbits away from the fight, and takes it back
 void CCameraCombat::AdjustViewAngle(Vector& vPosition, Vector& vTarget, float fDistance)
 {
@@ -2249,6 +2352,10 @@ CCombatMoveCamera::CCombatMoveCamera(CAurObject* pCamera)
     m_fHeight = 0.0f;
     m_nReserved108 = 0;
     m_nReserved132 = 0;
+}
+
+CCombatMoveCamera::~CCombatMoveCamera()
+{
 }
 
 // PC 0x00417620

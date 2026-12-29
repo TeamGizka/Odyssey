@@ -31,7 +31,7 @@ class CCombatMoveCamera
 {
 public:
     CCombatMoveCamera(CAurObject* pCamera);
-    virtual ~CCombatMoveCamera() {}
+    virtual ~CCombatMoveCamera();
 
     BOOL GetInStairs();
     void GetRectangleUpdateSpeed(Vector* pRectangle, float& fSpeed, float& fHeightSpeed);
