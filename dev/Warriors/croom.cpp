@@ -254,6 +254,7 @@ bool AurSetGlobalWindGustMax(float fGustMax);
 //
 //
 //
+//
 
 // PC 0x00467800
 void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha)
@@ -305,8 +306,7 @@ CRoom::CRoom()
     m_vOceanMinimum = Vector(-1000000.0f, -1000000.0f, -1000000.0f);
     m_vOceanMaximum = Vector(1000000.0f, 1000000.0f, 1000000.0f);
 
-    delete m_pCameraParameters;
-    m_pCameraParameters = NULL;
+    SetCameraParameters(NULL);
 
     m_fWindUpdate = 2.0f;
     m_fWindGustMax = 2.0f;
@@ -471,8 +471,8 @@ void CRoom::SpawnRoom(const CResRef& cResRef, const Vector& vPosition, CAurScene
     char sRoomName[17];
     cResRef.CopyToString(sRoomName);
     m_pWalkMeshRoom = NULL;
-    delete m_pCameraParameters;
-    m_pCameraParameters = NULL;
+    SetCameraParameters(NULL);
+
     m_vPosition = vPosition;
     m_pAuroraRoom = pScene->SpawnRoom(sRoomName, vPosition, m_qOrientation);
     EXOASSERT(m_pAuroraRoom);

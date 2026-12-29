@@ -2745,8 +2745,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         pCameraParameters->m_fViewAngle = Clamp(sValue.AsFLOAT(), 10.0f, 160.0f);
     }
     pCameraParameters->SetBezierTrack(pBezierTrack);
-    delete cRoom.m_pCameraParameters;
-    cRoom.m_pCameraParameters = pCameraParameters;
+    cRoom.SetCameraParameters(pCameraParameters);
     sEntry = "FootstepDust";
     if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
     {
@@ -2966,6 +2965,7 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
     return TRUE;
 }
 
+//
 //
 //
 //
