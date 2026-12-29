@@ -180,6 +180,7 @@ jade_library(warriors "../commoninclude" "/G7"
   cpanelcustomstyle.cpp
   cpanelcustomvideo.cpp
   cpanelcutsceneskip.cpp
+  cpaneldebugtext.cpp
   cpanele3disabled.cpp
   cpanele3focusmode.cpp
   cpanele3quitgame.cpp
