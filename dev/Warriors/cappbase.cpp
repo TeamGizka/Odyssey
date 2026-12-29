@@ -3465,7 +3465,7 @@ void CAppBase::CreateRebootInfoFromLaunchData(KINGDOM_LAUNCH_DATA& cLaunchData)
             pMiniGame->m_nReserved108 = cLaunchData.m_nReserved116;
             pMiniGame->m_bReserved112 = cLaunchData.m_bReserved120;
             pMiniGame->m_bFromMenu = cLaunchData.m_bFromMenu;
-            _snprintf(pMiniGame->m_sScratchPath, sizeof(pMiniGame->m_sScratchPath), cLaunchData.m_sScratchPath);
+            pMiniGame->SetScratchPath(cLaunchData.m_sScratchPath);
             pMiniGame->m_anWeapons[0] = cLaunchData.m_anWeapons[0];
             pMiniGame->m_anWeapons[1] = cLaunchData.m_anWeapons[1];
             pMiniGame->m_anWeapons[2] = cLaunchData.m_anWeapons[2];

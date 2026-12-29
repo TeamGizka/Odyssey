@@ -242,6 +242,7 @@ public:
             m_anWeapons[i] = -1;
         }
     }
+    void SetScratchPath(const char* sScratchPath) { _snprintf(m_sScratchPath, sizeof(m_sScratchPath), sScratchPath); }
 
     int m_nMissionGroup;                    // +100
     int m_nReserved104;                     // +104, not named yet

@@ -3826,7 +3826,7 @@ void CCampaign::ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1
     CExoString sDirectory;
     sDirectory.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
     sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, FALSE);
-    _snprintf(pRebootInfo->m_sScratchPath, sizeof(pRebootInfo->m_sScratchPath), sDirectory.CStr());
+    pRebootInfo->SetScratchPath(sDirectory.CStr());
     pRebootInfo->m_anWeapons[0] = nWeapon1;
     pRebootInfo->m_anWeapons[1] = nWeapon2;
     pRebootInfo->m_anWeapons[2] = nWeapon3;
@@ -3889,7 +3889,7 @@ void CCampaign::ActivateMiniGame(unsigned int nMissionGroup, CExoString& sAreaTa
     CExoString sDirectory;
     sDirectory.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
     sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, FALSE);
-    _snprintf(pRebootInfo->m_sScratchPath, sizeof(pRebootInfo->m_sScratchPath), sDirectory.CStr());
+    pRebootInfo->SetScratchPath(sDirectory.CStr());
     pRebootInfo->m_anWeapons[0] = nWeapon1;
     pRebootInfo->m_anWeapons[1] = nWeapon2;
     pRebootInfo->m_anWeapons[2] = nWeapon3;
