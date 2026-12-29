@@ -438,6 +438,7 @@ public:
     static unsigned char* cm_pInverseRedBrightenCurve;
     static unsigned char* cm_pInverseGreenBrightenCurve;
     static unsigned char* cm_pInverseBlueBrightenCurve;
+    static int cm_nVisibilityMaximum;
     static IDirect3DTexture9* cm_pBrightenRedTexture;
     static IDirect3DTexture9* cm_pBrightenGreenTexture;
     static IDirect3DTexture9* cm_pBrightenBlueTexture;
@@ -450,11 +451,16 @@ public:
     static DWORD cm_dwClearStencil;
     static CAurTexture* m_pFilmNoiseTexture;
     static CAurTexture* m_pShockDistortionTexture;
+    static CAurTexture* m_pHeatDistortionTexture;
     static CAurTexture* m_pAccumulationMaskTexture;
+    static unsigned int m_pHeatDistortionVertexProg;
+    static int cm_bEnablePausePlane;
     static int cm_nResetAliasingMode;
     static int cm_nAliasingMode;
     static IDirect3DTexture9* cm_FrameBufTargetTexture;
+    static IDirect3DSurface9* cm_FrameBufMemory;
     static IDirect3DTexture9* cm_LowResFrameBufTargetTexture;
+    static IDirect3DSurface9* cm_LowResFrameBufMemory;
     static IDirect3DSurface9* cm_TextureDepthBuffer;
     static unsigned int cm_uiCurrentStage;
     static bool cm_bEnabledVertexProgram;
@@ -659,11 +665,19 @@ public:
     static void SetVertexColor(unsigned long);
     static void SetVertexShaderScreenSpaceConstants();
     static void SetXFontSurfaceDirty();
+    static IDirect3DTexture9* cm_XFontTexture;
+    static int cm_nXFontNextFreeX;
+    static int cm_nXFontNextFreeY;
+    static int cm_nXFontBlockHeight;
+    static int cm_nXFontTextureWidth;
+    static int cm_nXFontTextureHeight;
+    static int cm_nXFontBlockingHandle;
     static bool cm_bInitSpeedBlur;
 
     static bool m_bSpeedBlurEnabled;
     static bool m_bSaturationEnabled;
     static bool m_bScanNoiseEnabled;
+    static int cm_nNoiseType;
     static bool cm_bDepthOfFieldEnabled;
     static unsigned long cm_dwCurrentTransformState;
 private:

@@ -45,16 +45,6 @@ struct ConvolutionVertex
     D3DXVECTOR2 texcoord2;
     D3DXVECTOR2 texcoord3;
 };
-// The weights of the five by five blur, filled up to seven passes of four
-float g_afConvolutionWeights[28] =
-{
-    0.12f, 0.25f, 0.29f, 0.25f, 0.12f,
-    0.25f, 0.49f, 0.58f, 0.49f, 0.25f,
-    0.29f, 0.58f, 0.67f, 0.58f, 0.29f,
-    0.25f, 0.49f, 0.58f, 0.49f, 0.25f,
-    0.12f, 0.25f, 0.29f, 0.25f, 0.12f,
-    0.0f, 0.0f, 0.0f
-};
 extern float DeltaT;
 extern bool g_LogRenderPaths;
 IDirect3D9* D3DRender::cm_lpd3d;
@@ -69,6 +59,7 @@ unsigned char D3DRender::cm_rgRedBrightenCurve[256];
 unsigned char D3DRender::cm_rgGreenBrightenCurve[256];
 unsigned char D3DRender::cm_rgBlueBrightenCurve[256];
 unsigned int D3DRender::cm_nD3DCurrentTID[4];
+int D3DRender::cm_nVisibilityMaximum = 0;
 IDirect3DTexture9* D3DRender::cm_pBrightenRedTexture = 0;
 IDirect3DTexture9* D3DRender::cm_pBrightenGreenTexture = 0;
 IDirect3DTexture9* D3DRender::cm_pBrightenBlueTexture = 0;
@@ -90,7 +81,11 @@ int g_nInverseBrightenMode = 0;
 bool D3DRender::cm_bBrightenUseGamma = false;
 CAurTexture* D3DRender::m_pFilmNoiseTexture = 0;
 CAurTexture* D3DRender::m_pShockDistortionTexture = 0;
+CAurTexture* D3DRender::m_pHeatDistortionTexture = 0;
 CAurTexture* D3DRender::m_pAccumulationMaskTexture = 0;
+unsigned int D3DRender::m_pHeatDistortionVertexProg = 0;
+int D3DRender::cm_bEnablePausePlane = 0;
+int lookUp = 0;
 bool D3DRender::cm_bEnabledVertexProgram = false;
 int D3DRender::cm_bProgramLoaded = 0;
 IDirect3DPixelShader9* g_pPassv0Shader = 0;
@@ -178,11 +173,18 @@ IDirect3DTexture9* D3DRender::cm_PFRenderTarget = 0;
 IDirect3DTexture9* D3DRender::cm_PFHalfTarget = 0;
 IDirect3DTexture9* D3DRender::cm_PFQuarterTarget1 = 0;
 IDirect3DTexture9* D3DRender::cm_PFQuarterTarget2 = 0;
+int D3DRender::cm_nNoiseType = 0;
 bool D3DRender::cm_bDepthOfFieldEnabled = false;
 IDirect3DTexture9* D3DRender::cm_FrameBufTargetTexture = 0;
+IDirect3DSurface9* D3DRender::cm_FrameBufMemory = 0;
 IDirect3DTexture9* D3DRender::cm_LowResFrameBufTargetTexture = 0;
+IDirect3DSurface9* D3DRender::cm_LowResFrameBufMemory = 0;
 IDirect3DSurface9* D3DRender::cm_TextureDepthBuffer = 0;
 int D3DRender::cm_nAliasingMode = 0;
+IDirect3DTexture9* D3DRender::cm_XFontTexture = 0;
+int D3DRender::cm_nXFontNextFreeX = 0;
+int D3DRender::cm_nXFontNextFreeY = 0;
+int D3DRender::cm_nXFontBlockHeight = 0;
 bool bInD3dScene = false;
 float D3DRender::cm_fGamma = 1.0f;
 float D3DRender::cm_fBrightenFadeTime = 1.0f;
@@ -282,8 +284,6 @@ List<unsigned int> D3DRender::cm_D3DAttribStack;
 List<IDirect3DBaseTexture9*> D3DRender::cm_listTextureList;
 List<TextureInfo*> D3DRender::cm_listTextureInfo;
 
-//
-//
 //
 //
 //
@@ -11773,16 +11773,16 @@ void D3DRender::RenderOverlayConvolution(IDirect3DTexture9* pTexture)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+    // The weights of the five by five blur, filled up to seven passes of four.
+    static float filter[28] =
+    {
+        0.12f, 0.25f, 0.29f, 0.25f, 0.12f,
+        0.25f, 0.49f, 0.58f, 0.49f, 0.25f,
+        0.29f, 0.58f, 0.67f, 0.58f, 0.29f,
+        0.25f, 0.49f, 0.58f, 0.49f, 0.25f,
+        0.12f, 0.25f, 0.29f, 0.25f, 0.12f,
+        0.0f, 0.0f, 0.0f
+    };
     // The five by five blur: four samples of the picture in each pass.
     int nX = -2;
     int nY = -2;
@@ -11798,10 +11798,10 @@ void D3DRender::RenderOverlayConvolution(IDirect3DTexture9* pTexture)
         int i;
         for (i = 0; i < 4; i++)
         {
-            vWeight.x = g_afConvolutionWeights[nSample + i];
-            vWeight.y = g_afConvolutionWeights[nSample + i];
-            vWeight.z = g_afConvolutionWeights[nSample + i];
-            vWeight.w = g_afConvolutionWeights[nSample + i];
+            vWeight.x = filter[nSample + i];
+            vWeight.y = filter[nSample + i];
+            vWeight.z = filter[nSample + i];
+            vWeight.w = filter[nSample + i];
             cm_lpd3dDevice->SetPixelShaderConstantF(i, vWeight, 1);
         }
         int anOffsetX[4];
@@ -12992,8 +12992,9 @@ int D3DRender::cm_nDepthOfFieldFuzzyness = 2;
 int visualizepass6 = 1;
 int doframebuffer = 1;
 int D3DRender::cm_nResetAliasingMode = 1;
-//
-//
+int D3DRender::cm_nXFontTextureWidth = 640;
+int D3DRender::cm_nXFontTextureHeight = 80;
+int D3DRender::cm_nXFontBlockingHandle = -1;
 // The device state each of the renderer's own enumerations stands for
 const D3DRENDERSTATETYPE enableTranslationTable[] =
 {
@@ -13385,7 +13386,6 @@ void D3DRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, un
     Dx9State::SetStreamSource(cm_uiCurrentStage + 3, GetPool(nPool), 0, nStride);
 }
 
-//
 //
 //
 //
