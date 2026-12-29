@@ -29,6 +29,13 @@ void CRoomSurfaceMeshHitInfo::ClearAll(unsigned int nMask, RequirementListCombin
     m_vHitPosition = Vector(0.0f, 0.0f, 0.0f);
 }
 
+void CRoomSurfaceMeshHitInfo::ClearOutput()
+{
+    m_bHit = FALSE;
+    m_vHitPosition = Vector(0.0f, 0.0f, 0.0f);
+    m_nHitMaterialMask = 0;
+}
+
 // PC 0x00469240
 CRoomSurfaceMesh::CRoomSurfaceMesh()
     : CCollisionMesh(RESTYPE_MDL, RESTYPE_WOK)
@@ -62,6 +69,19 @@ int CRoomSurfaceMesh::SaveBinaryMesh(const CExoString& sFileName)
 BOOL CRoomSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned int nDataSize)
 {
     return TRUE;
+}
+
+void CRoomSurfaceMesh::ComputeTriangleAdjacency()
+{
+}
+
+void CRoomSurfaceMesh::ComputeRoomBorder()
+{
+}
+
+BOOL CRoomSurfaceMesh::CheckAABBLineOfSight(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo)
+{
+    return CheckAABBAll(vStart, vEnd, hitInfo);
 }
 
 // PC 0x00469400
@@ -122,6 +142,27 @@ BOOL CRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMesh
 BOOL CRoomSurfaceMesh::CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo)
 {
     return CheckAABBAll(vStart, vEnd, hitInfo);
+}
+
+int CRoomSurfaceMesh::CheckAABBNode(int nNode, const Vector& vMinimum, Vector& vMaximum, CRoomSurfaceMeshHitInfo& hitInfo)
+{
+    return 0;
+}
+
+BOOL CRoomSurfaceMesh::CheckAABBNodeSimple(int nNode, const Vector& vMinimum, Vector& vMaximum, CRoomSurfaceMeshHitInfo& hitInfo)
+{
+    return FALSE;
+}
+
+BOOL CRoomSurfaceMesh::ClippedLineSegmentWalkable(const Vector& vStart, const Vector& vEnd, Vector& vClippedStart, Vector& vClippedEnd, float& fMinHeight, float& fMaxHeight, int& nFace)
+{
+    EXOWARNING(GetNumTriangles(), NULL);
+    return FALSE;
+}
+
+BOOL CRoomSurfaceMesh::ComputeClippedLineSegment(Vector vStart, Vector vEnd, Vector& vClippedStart, Vector& vClippedEnd, int& nFace)
+{
+    return FALSE;
 }
 
 // PC 0x004697C0
@@ -239,6 +280,10 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable, int b
     return nFace;
 }
 
+void CRoomSurfaceMesh::GetTriangleAdjacency(int nLevel, int nTriangle, int* pnFirst, int* pnSecond, int* pnThird)
+{
+}
+
 // PC 0x00469690
 int CRoomSurfaceMesh::GetSurfaceMaterial(Vector vPosition)
 {
@@ -256,6 +301,15 @@ int CRoomSurfaceMesh::GetSurfaceMaterial(Vector vPosition)
     return (unsigned int)GetTriangleMaterial(hitInfo.m_nHitFace) >> 4;
 }
 
+int CRoomSurfaceMesh::IsPointInPolygon(const Vector& vStart, const Vector& vEnd, int& nFace)
+{
+    return 0;
+}
+
+void CRoomSurfaceMesh::AddCrossing(const Vector& vStart, const Vector& vDirection, const Vector& vCrossing, int& nCrossings, int nFace)
+{
+}
+
 // PC 0x004693A0
 void CRoomSurfaceMesh::TransformToWorld(const Vector& vPosition)
 {
@@ -263,6 +317,45 @@ void CRoomSurfaceMesh::TransformToWorld(const Vector& vPosition)
     {
         CCollisionMesh::TransformToWorld(vPosition);
     }
+}
+
+void CRoomSurfaceMesh::TransformAABBToWorld(int nNode, const Vector& vOffset)
+{
+}
+
+BOOL CRoomSurfaceMesh::GetEdgeVertex(int nEdge, Vector& vVertex)
+{
+    return FALSE;
+}
+
+BOOL CRoomSurfaceMesh::SetEdgeVertex(int nEdge, Vector& vVertex)
+{
+    return FALSE;
+}
+
+BOOL CRoomSurfaceMesh::GetEdgeVertices(int nEdge, Vector& vFirst, Vector& vSecond)
+{
+    return FALSE;
+}
+
+int CRoomSurfaceMesh::WeldEdgeVertices(CRoomSurfaceMesh* pOther, float fTolerance, const Vector& vPosition, const Vector& vOtherPosition)
+{
+    return 0;
+}
+
+int CRoomSurfaceMesh::SetRoomAdjacency(CRoomSurfaceMesh* pOther, int nRoom, int nOtherRoom, const Vector& vPosition, const Vector& vOtherPosition)
+{
+    return 0;
+}
+
+int CRoomSurfaceMesh::GetAdjacentRoom(int nEdge)
+{
+    return 0;
+}
+
+int CRoomSurfaceMesh::GetAdjacentEdge(int nEdge)
+{
+    return 0;
 }
 
 // PC 0x00469D00
