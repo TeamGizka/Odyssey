@@ -123,107 +123,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004599E0
 BOOL CQuest::IsActive()
@@ -287,6 +186,22 @@ void CTask::SetComplete(BOOL bComplete)
             }
         }
     }
+}
+
+BOOL CTaskGroup::AddTaskList(int* pnTasks, int nNumTasks)
+{
+    m_lstTasks.SetSize(nNumTasks);
+    for (int nTask = 0; nTask < nNumTasks; nTask++)
+    {
+        m_lstTasks[nTask] = (char)pnTasks[nTask];
+    }
+    return TRUE;
+}
+
+BOOL CTaskGroup::AddTask(int nTask)
+{
+    m_lstTasks.Add((char)nTask);
+    return TRUE;
 }
 
 // PC 0x0045A230
@@ -385,6 +300,87 @@ CQuest::~CQuest()
     m_lstTasks.SetSize(0);
 }
 
+BOOL CQuest::AddTaskGroup(int* pnTasks, int nNumTasks)
+{
+    if (nNumTasks <= 0)
+    {
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CQuest::AddTaskGroup(): a_nNumTasks must be > 0!");
+        return FALSE;
+    }
+
+    CTaskGroup* pTaskGroup = new CTaskGroup();
+    pTaskGroup->m_pQuest = this;
+    m_lstTaskGroups.Add(pTaskGroup);
+    pTaskGroup->AddTaskList(pnTasks, nNumTasks);
+    return TRUE;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+BOOL CQuest::AddTaskToTaskGroup(int nTaskGroup, CTask* pTask)
+{
+    if (nTaskGroup < 0)
+    {
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CQuest::AddTaskToTaskGroup(): Invalid TaskGroup!");
+        return FALSE;
+    }
+
+    for (int nTask = 0; nTask < m_lstTaskGroups.num; nTask++)
+    {
+        if (m_lstTasks[nTask] == pTask)
+        {
+            m_lstTaskGroups[nTaskGroup]->AddTask(nTask);
+            return TRUE;
+        }
+    }
+
+    if (m_lstTasks.num < 0)
+    {
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CQuest::AddTaskToTaskGroup(): Cannot Add Task!");
+        return FALSE;
+    }
+    m_lstTasks.Add(pTask);
+    m_lstTaskGroups[nTaskGroup]->AddTask(m_lstTasks.num - 1);
+    return TRUE;
+}
+
 // PC 0x0045A420
 CTask* CQuest::GetTaskFromTaskGroupByIdentifier(int nTaskGroup, int nTaskIdentifier)
 {
@@ -408,6 +404,10 @@ CTaskGroup* CQuest::GetTaskGroupByIdentifier(int nTaskGroup)
     }
     return NULL;
 }
+
+//
+//
+//
 
 // PC 0x00459D70
 CTaskGroup* CQuest::GetTaskGroup(int nTaskGroup)
@@ -482,23 +482,23 @@ CTask* CQuest::GetTask(int nTask)
     return m_lstTasks[nTask];
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
+CTask* CQuest::GetTaskByName(CExoLocString& lsName)
+{
+    for (int nIndex = 0; nIndex < m_lstTasks.num; nIndex++)
+    {
+        if (m_lstTasks[nIndex]->m_lsName == lsName)
+        {
+            return m_lstTasks[nIndex];
+        }
+    }
+
+    char sBuffer[80];
+    _snprintf(sBuffer, 80, "GetTaskByName(): Task \"%s\" Not Found!\n", lsName.GetString(0).CStr());
+    sBuffer[79] = 0;
+    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
+    return NULL;
+}
 // PC 0x00459E90
 CTask* CQuest::GetTaskByIdentifier(int nTaskIdentifier)
 {
@@ -538,6 +538,32 @@ CTask* CQuest::AddTask(CExoLocString& lsName)
     pTask->m_nQuestIndex = (char)m_nIndex;
     m_lstTasks.Add(pTask);
     return pTask;
+}
+
+int CQuest::GetNumTasksCompleted()
+{
+    int nCompleted = 0;
+    for (int nTask = 0; nTask < m_lstTasks.num; nTask++)
+    {
+        if (m_lstTasks[nTask]->m_bComplete)
+        {
+            nCompleted++;
+        }
+    }
+    return nCompleted;
+}
+
+int CQuest::GetNumTaskGroupsCompleted()
+{
+    int nCompleted = 0;
+    for (int nTaskGroup = 0; nTaskGroup < m_lstTaskGroups.num; nTaskGroup++)
+    {
+        if (m_lstTaskGroups[nTaskGroup]->IsComplete())
+        {
+            nCompleted++;
+        }
+    }
+    return nCompleted;
 }
 
 // PC 0x0045A5D0
@@ -679,32 +705,6 @@ BOOL CJournal::SaveQuest(CResStruct* pStruct, CResGFF* pGFF, int nQuest)
     return TRUE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -968,6 +968,73 @@ CQuest* CJournal::GetQuestByName(CExoLocString& lsName)
     _snprintf(sBuffer, 80, "GetQuestByName(): Quest \"%s\" Not Found!\n", lsName.GetString(0).CStr());
     sBuffer[79] = 0;
     g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
+    return NULL;
+}
+
+//
+CTask* CJournal::GetTaskByName(CExoLocString& lsName)
+{
+    for (int nIndex = 0; nIndex < m_lstQuests.num; nIndex++)
+    {
+        CTask* pTask = m_lstQuests[nIndex]->GetTaskByName(lsName);
+        if (pTask != NULL)
+        {
+            return pTask;
+        }
+    }
+
+    char sBuffer[80];
+    _snprintf(sBuffer, 80, "GetTaskByName(): Task \"%s\" Not Found!\n", lsName.GetString(0).CStr());
+    sBuffer[79] = 0;
+    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
+    return NULL;
+}
+
+//
+//
+//
+//
+//
+
+void CJournal::SetQuestComplete(CResRef& cResRef)
+{
+    CQuest* pQuest = GetQuestByResRef(cResRef);
+    if (pQuest != NULL)
+    {
+        pQuest->SetComplete();
+        return;
+    }
+    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CJournal::SetQuestComplete(): Quest Not Loaded!");
+}
+
+//
+BOOL CJournal::GetQuestComplete(CResRef& cResRef)
+{
+    CQuest* pQuest = GetQuestByResRef(cResRef);
+    if (pQuest != NULL)
+    {
+        return pQuest->m_bComplete;
+    }
+    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CJournal::GetQuestComplete(): Quest Not Loaded!");
+    return FALSE;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+
+CTask* CJournal::AddTask(int nQuest, CExoLocString& lsName)
+{
+    if (nQuest >= 0 && nQuest < m_lstQuests.num)
+    {
+        return m_lstQuests[nQuest]->AddTask(lsName);
+    }
+    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CJournal::AddTask(): Invalid Index!");
     return NULL;
 }
 

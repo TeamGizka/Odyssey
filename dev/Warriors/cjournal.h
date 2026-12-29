@@ -158,7 +158,7 @@ public:
 
     static int QuestCompTimestamp(const void* pElem1, const void* pElem2);
     static int QuestCompImportance(const void* pElem1, const void* pElem2);
-    BOOL AddTask(int, CExoLocString&);
+    CTask* AddTask(int, CExoLocString&);
     BOOL GetQuestComplete(CResRef&);
     CTask* GetTaskByName(CExoLocString&);
     void SetQuestComplete(CResRef&);
