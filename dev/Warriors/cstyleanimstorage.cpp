@@ -43,182 +43,85 @@ static CAnimMoveStorage g_GetMoveByIndexDefaultMove;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+BOOL CStyleAnimStorage::DumpAnimArrayImage(const char* szFileName)
+{
+    int nLength;
+    FILE* pFile = fopen(szFileName, "wb+");
+    if (pFile == NULL)
+    {
+        EXOASSERTMSG(FALSE, "CStyleAnimStorage::DumpAnimArrayImage : fopen error\n");
+        return FALSE;
+    }
+    if (fwrite(&m_nNumMoves, sizeof(int), 1, pFile) != 1)
+
+    {
+        EXOASSERTMSG(FALSE, "CStyleAnimStorage::DumpAnimArrayImage : fwrite error\n");
+        return FALSE;
+    }
+
+    for (int i = 0; i < m_nNumMoves; i++)
+    {
+
+        if (fwrite(&m_pMoves[i], sizeof(CAnimMoveStorage), 1, pFile) != 1)
+        {
+            EXOASSERTMSG(FALSE, "CStyleAnimStorage::DumpAnimArrayImage : fwrite error\n");
+            return FALSE;
+        }
+
+        nLength = strlen(m_pMoves[i].m_sAnim.CStr());
+        if (fwrite(&nLength, sizeof(int), 1, pFile) != 1)
+        {
+            EXOASSERTMSG(FALSE, "CStyleAnimStorage::DumpAnimArrayImage : fwrite error\n");
+            return FALSE;
+        }
+        if (nLength > 0)
+        {
+            if (fwrite(m_pMoves[i].m_sAnim.CStr(), nLength, 1, pFile) != 1)
+            {
+                EXOASSERTMSG(FALSE, "CStyleAnimStorage::DumpAnimArrayImage : fwrite error\n");
+                return FALSE;
+            }
+        }
+
+        nLength = strlen(m_pMoves[i].m_sSwingSound.CStr());
+        if (fwrite(&nLength, sizeof(int), 1, pFile) != 1)
+        {
+            EXOASSERTMSG(FALSE, "CStyleAnimStorage::DumpAnimArrayImage : fwrite error\n");
+            return FALSE;
+        }
+        if (nLength > 0)
+        {
+            if (fwrite(m_pMoves[i].m_sSwingSound.CStr(), nLength, 1, pFile) != 1)
+            {
+                EXOASSERTMSG(FALSE, "CStyleAnimStorage::DumpAnimArrayImage : fwrite error\n");
+                return FALSE;
+            }
+        }
+
+        nLength = strlen(m_pMoves[i].m_sReserved100.CStr());
+        if (fwrite(&nLength, sizeof(int), 1, pFile) != 1)
+        {
+            EXOASSERTMSG(FALSE, "CStyleAnimStorage::DumpAnimArrayImage : fwrite error\n");
+            return FALSE;
+        }
+        if (nLength > 0)
+        {
+            if (fwrite(m_pMoves[i].m_sReserved100.CStr(), nLength, 1, pFile) != 1)
+            {
+                EXOASSERTMSG(FALSE, "CStyleAnimStorage::DumpAnimArrayImage : fwrite error\n");
+                return FALSE;
+            }
+        }
+    }
+
+    if (fclose(pFile))
+    {
+        EXOASSERTMSG(FALSE, "CStyleAnimStorage::DumpAnimArrayImage : fclose error\n");
+        return FALSE;
+    }
+    return FALSE;
+}
 
 // PC 0x0046A5F0
 int CStyleAnimStorage::LoadAnimArrayImage(unsigned char* pImage)
@@ -293,6 +196,103 @@ int CStyleAnimStorage::LoadAnimArrayImage(unsigned char* pImage)
     }
     return TRUE;
 }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0046A930
 CStyleAnimStorage::CStyleAnimStorage(int nStyle, BOOL bUseShared)
