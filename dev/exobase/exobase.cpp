@@ -1,5 +1,6 @@
 #include "exobase.h"
 #include "exoresman.h"
+#include "xbox_port/iniparser.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -15,19 +16,18 @@ public:
 
 unsigned int CExoHash::m_nCRC32[256];
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+class CFileInfo
+{
+public:
+    CExoString m_sName;
+    unsigned short m_nYear;
+    unsigned short m_nMonth;
+    unsigned short m_nDay;
+    unsigned short m_nHour;
+    unsigned short m_nMinute;
+    unsigned short m_nSecond;
+};
+
 //
 //
 //
@@ -465,6 +465,84 @@ const CExoString& CExoBase::GetResourceExtension(unsigned short nResType)
     return m_psResTypeNames[EXOBASE_RESOURCE_TYPE_COUNT - 1];
 }
 
+//
+//
+//
+//
+int CExoBase::GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList, const CExoString& sDir,
+                                        unsigned short nResType, BOOL bSorted)
+{
+    CFileInfo cInfo;
+    CExoString sPath;
+    CExoString sFile;
+    CExoString sExtension;
+    WIN32_FIND_DATA sFindData;
+    FILETIME sLocalTime;
+    SYSTEMTIME sSystemTime;
+    int nCount = 0;
+    EXOWARNING(g_pExoBase != NULL, NULL);
+    EXOWARNING(pList != NULL, NULL);
+
+    sExtension = g_pExoBase->GetResourceExtension(nResType);
+    if (sExtension == "")
+    {
+        sExtension = "*";
+    }
+
+    sPath = g_pExoBase->m_pExoAliasList->ResolveFileName(sDir, RESTYPE_INVALID, FALSE);
+    sPath.Format("%s\\*.%s", sPath.CStr(), sExtension.CStr());
+
+    HANDLE hFind = FindFirstFile(sPath.CStr(), &sFindData);
+    if (hFind == INVALID_HANDLE_VALUE)
+    {
+        return 0;
+    }
+
+    DWORD nError = 0;
+    while (nError != ERROR_NO_MORE_FILES)
+    {
+        cInfo.m_sName = sFindData.cFileName;
+        cInfo.m_sName = cInfo.m_sName.LowerCase();
+        FileTimeToLocalFileTime(&sFindData.ftLastWriteTime, &sLocalTime);
+        FileTimeToSystemTime(&sLocalTime, &sSystemTime);
+        cInfo.m_nYear = sSystemTime.wYear;
+        cInfo.m_nMonth = sSystemTime.wMonth;
+        cInfo.m_nDay = sSystemTime.wDay;
+        cInfo.m_nHour = sSystemTime.wHour;
+        cInfo.m_nMinute = sSystemTime.wMinute;
+        cInfo.m_nSecond = sSystemTime.wSecond;
+
+        if (!(sFindData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+        {
+            if (bSorted)
+            {
+                int i;
+                for (i = 0; i < pList->num; i++)
+                {
+                    if ((*pList)[i].m_sName >= cInfo.m_sName)
+                    {
+                        break;
+                    }
+                }
+                pList->Insert(cInfo, i);
+            }
+            else
+            {
+                pList->Add(cInfo);
+            }
+            nCount++;
+        }
+
+        if (!FindNextFile(hFind, &sFindData))
+        {
+            nError = GetLastError();
+        }
+    }
+
+    FindClose(hFind);
+    return nCount;
+}
+
 // PC 0x0065D4A0
 unsigned short CExoBase::GetResTypeFromExtension(const CExoString& sExtension)
 {
@@ -517,6 +595,34 @@ static bool VerifyFolderExists(const CExoString& sFolder, bool bCreate, bool bAb
         exit(0);
     }
     return false;
+}
+
+extern char g_sLaunchDir[MAX_PATH];
+
+void CExoBase::AddAlias(CIniParser& iniFile, const CExoString& sAlias)
+{
+    char szEntry[128];
+    char szPath[128];
+    char szSection[] = "Alias";
+
+    if (!iniFile.ReadIniEntry(szEntry, NULL, szSection, sAlias.CStr(), FALSE, FALSE))
+    {
+        _snprintf(szEntry, 128, ".\\");
+    }
+
+    if (_strnicmp(szEntry, "d:\\", 3) != 0)
+    {
+        g_pExoBase->m_pExoAliasList->Add(sAlias, szEntry);
+    }
+    else if (strlen(szEntry) == 3)
+    {
+        g_pExoBase->m_pExoAliasList->Add(sAlias, g_sLaunchDir);
+    }
+    else
+    {
+        sprintf(szPath, "%s%s", g_sLaunchDir, szEntry + 3);
+        g_pExoBase->m_pExoAliasList->Add(sAlias, szPath);
+    }
 }
 
 // PC 0x0065D690
