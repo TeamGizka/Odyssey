@@ -53,6 +53,8 @@ const float EMITTER_SETTLED_SPEED_SQUARED = 0.5f;
 #define LIGHTNING_POSITION_TOLERANCE 0.001f
 #define LIGHTNING_MOVE_TOLERANCE 0.1
 extern int countfaces;
+extern int enableshadows;
+const float MIN_BIRTH_DISTANCE_SQUARED = 2.25f;
 
 static const float g_fColorScale = 255.0f;
 
@@ -117,6 +119,21 @@ void Detonate(CAurObject* pObject, char* sEvent, void* pData, void* pUserData)
 {
     static_cast<PartEmitter*>(pData)->m_bDetonated = true;
 }
+float GetAdjustedBirthRate(float fBirthRate, float fCameraDistanceSquared)
+{
+    float fAdjustedRate = 0.0f;
+
+    if (fCameraDistanceSquared >= MIN_BIRTH_DISTANCE_SQUARED)
+    {
+        fAdjustedRate = fBirthRate;
+        if (enableshadows == 0)
+        {
+            fAdjustedRate *= 0.5f;
+        }
+    }
+    return fAdjustedRate;
+}
+
 unsigned char MdlNodeEmitter::IsPointToPoint()
 {
     unsigned char bbPointToPoint = (unsigned char)m_EmitterFlags.m_bPointToPoint;

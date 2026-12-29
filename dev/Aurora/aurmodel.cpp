@@ -201,6 +201,11 @@ MaxFace::~MaxFace()
 {
     --countmaxfaces;
 }
+CAurObject* VoidToCAurObject(void* pObject)
+{
+    return (CAurObject*)pObject;
+}
+
 void CAurObject::DieWithoutParent()
 {
     Gob* pGob = (Gob*)this;
@@ -597,6 +602,26 @@ MdlNode::MdlNode(char* sName)
     m_fScale = 1.0f;
     m_fMaxAnimDistance = 1.0e10f;
     countmodelnodes++;
+}
+
+char* purgemodels(char* sArguments)
+{
+    int nDeleted = 0;
+
+    for (int i = Models.m_nCount; i != 0;)
+    {
+        i--;
+        if (i < Models.m_nCount)
+        {
+            if (Models[i]->m_nReferenceCount == 0)
+            {
+                delete Models[i];
+                nDeleted++;
+            }
+        }
+    }
+    safesprintf(g_sConsoleBuffer, 1024, "deleted %d models", nDeleted);
+    return g_sConsoleBuffer;
 }
 
 // PC 0x005AB7B0
@@ -2643,6 +2668,11 @@ Gob* FindGob(char* sName)
     return 0;
 }
 
+CAurObject* AurGetObjectByName(char* sName)
+{
+    return FindGob(sName);
+}
+
 void CleanGobs()
 {
 }
@@ -2891,6 +2921,30 @@ void Gob::DisableInConservativeViewVolume()
     ClearObjectFlags(GOB_FLAG_IN_CONSERVATIVE_VIEW_VOLUME);
 }
 
+char* gobdisablefog(char* sArguments)
+{
+    Gob* pGob = FindGob(sArguments);
+
+    if (pGob == NULL)
+    {
+        return "Cannot find gob.";
+    }
+    pGob->DisableFog();
+    return "Success.";
+}
+
+char* gobenablefog(char* sArguments)
+{
+    Gob* pGob = FindGob(sArguments);
+
+    if (pGob == NULL)
+    {
+        return "Cannot find gob.";
+    }
+    pGob->EnableFog();
+    return "Success.";
+}
+
 // PC 0x005B5840
 Gob::~Gob()
 {
@@ -3119,6 +3173,28 @@ static void findalllightparts(Part* pPart, List<PartLight*>& lLights)
     for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
         findalllightparts(pPart->m_lstChildren[i], lLights);
 }
+int PartHasMaterial(CAurPart* pPart)
+{
+    PartTriMesh* pTriMesh = ((Part*)pPart)->AsPartTriMesh();
+
+    if (pTriMesh == NULL)
+    {
+        return FALSE;
+    }
+
+    CBaseMaterial* pMaterial = NULL;
+    MdlNode* pNode = pTriMesh->m_pNode;
+    if (pNode != NULL && pNode->IsMdlNodeTriMesh())
+    {
+        pMaterial = pTriMesh->m_pLocalMaterial;
+        if (pMaterial == NULL)
+        {
+            pMaterial = ((MdlNodeTriMesh*)pNode)->m_pNodeMaterial;
+        }
+    }
+    return pMaterial != NULL;
+}
+
 // PC 0x005AD7C0
 bool PartTriMesh::CreateLocalMaterial(List<CBaseMaterial*>& lstMaterials,
                                       List<CNodeMaterial*>& lstNodeMaterials)
@@ -3253,6 +3329,52 @@ void PartTriMesh::SetMaterialBumpCoordMultiplier(List<CBaseMaterial*>& lstMateri
     }
 }
 
+char* DeleteGobLocalMaterial(char* sArguments)
+{
+    char sName[64];
+
+    if (sscanf(sArguments, "%s", sName) <= 0)
+    {
+        return "incorrect parameterrs  usage: DeleteGobLocalMaterial GobName PartName\n";
+    }
+    Gob* pGob = FindGob(sName);
+    if (pGob != NULL)
+    {
+        pGob->DeleteLocalMaterial();
+    }
+    return "SUCCESS!!\n";
+}
+
+char* SetGobLocalMaterial(char* sArguments)
+{
+    char sName[64];
+    int nProperty;
+    float fValue1;
+    float fValue2;
+    float fValue3;
+
+    int nCount = sscanf(sArguments, "%s%d%f%f%f", sName, &nProperty, &fValue1, &fValue2, &fValue3);
+    if (nCount < 3)
+    {
+        return "incorrect parameters  usage: SetGobLocalMaterial GobName PropertyType Value\n";
+    }
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "Object not found.\n";
+    }
+    if (nCount >= 4)
+    {
+        Vector vValue(fValue1, fValue2, fValue3);
+        pGob->SetLocalMaterialProperty(nProperty, vValue);
+    }
+    else
+    {
+        pGob->SetLocalMaterialProperty(nProperty, fValue1);
+    }
+    return "SUCCESS!!\n";
+}
+
 // PC 0x005AD910
 void Gob::SetLocalMaterialProperty(int nProperty, float fValue)
 {
@@ -3359,6 +3481,23 @@ float Gob::GetMaximumLightRadius()
     return fMaximumRadius;
 }
 
+char* getmaximumlightradius(char* sArguments)
+{
+    char sName[64];
+
+    if (sscanf(sArguments, "%s", sName) != 1)
+    {
+        return "Failure: getmaximumlightradius requires a gob name";
+    }
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "That gob cannot be found!";
+    }
+    safesprintf(g_sConsoleBuffer, 1024, "Maximum light radius for %s is %.2f", sName, pGob->GetMaximumLightRadius());
+    return g_sConsoleBuffer;
+}
+
 // PC 0x0059F590
 void Gob::SetColorShifting(Vector vColor, float fAlpha, int nFlags)
 {
@@ -3450,6 +3589,61 @@ void Gob::GetMinimumBoundingBox()
     m_pRootPart->GetMinimumBoundingBox(m_vBoundingBoxMinimum,
                                        m_vBoundingBoxMaximum, m_fScale);
 }
+char* setcolorshifting(char* sArguments)
+{
+    char sName[64];
+    float fRed = 0.0f;
+    float fGreen = 0.0f;
+    float fBlue = 0.0f;
+    float fAlpha = 1.0f;
+    int nPropagate = 1;
+
+    sName[0] = 0;
+    int nCount = sscanf(sArguments, "%s%f%f%f%f%d", sName, &fRed, &fGreen, &fBlue, &fAlpha, &nPropagate);
+    if (nCount != 4 && nCount != 5 && nCount != 6)
+    {
+        return "Usage:  setcolorshifting <gobname> <red> <green> <blue> <optional alpha> <optional propagate>";
+    }
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "Error:  No gob by that name";
+    }
+    pGob->SetColorShifting(Vector(fRed, fGreen, fBlue), fAlpha, nPropagate);
+    return "Success";
+}
+
+char* setillumination(char* sArguments)
+{
+    char sName[64];
+    float fRed = 0.0f;
+    float fGreen = 0.0f;
+    float fBlue = 0.0f;
+
+    sName[0] = 0;
+    int nCount = sscanf(sArguments, "%s%f%f%f", sName, &fRed, &fGreen, &fBlue);
+    if (nCount != 4 && nCount != 5)
+    {
+        return "Usage:  setillumination <gobname> <red> <green> <blue> <optional alpha>";
+    }
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "Error:  No gob by that name";
+    }
+    pGob->SetIllumination(Vector(fRed, fGreen, fBlue), 1);
+    return "Success";
+}
+
+char* lasthitpart(char* sArguments)
+{
+    if (hitpartname != NULL)
+    {
+        return hitpartname;
+    }
+    return "NULL";
+}
+
 // PC 0x0059F6F0
 int Part::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit,
                        CHitInfo* pHitInfo, float fRadius)
@@ -4369,6 +4563,21 @@ int PartSetCanDownSample(Part* pPart, char bCanDownSample)
     }
     return nChanged;
 }
+char* rt(char* sArguments)
+{
+    char sName[32];
+    char sTexture[32];
+
+    sscanf(sArguments, "%s %s", sName, sTexture);
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "No gob by that name!";
+    }
+    pGob->ReplaceAllTextures(sTexture);
+    return "Replaced the texture";
+}
+
 // PC 0x005A8E80
 int Gob::SetCanDownSample(char bCanDownSample)
 {
@@ -4612,6 +4821,103 @@ CAurBehavior* Gob::AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags
     }
     return pBehavior;
 }
+char* EditCloth(char* sArguments)
+{
+    char sObject[64];
+    char sPart[64];
+    char sProperty[64];
+    char sValue1[64];
+    char sValue2[64];
+    char sValue3[64];
+    Part* pPart = NULL;
+
+    if (sscanf(sArguments, "%s%s%s%s%s%s", sObject, sPart, sProperty, sValue1, sValue2, sValue3) < 4)
+    {
+        return "incorrect parameters  usage: EditCloth GobName PartName PropertyName Value\n";
+    }
+    Gob* pGob = FindGob(sObject);
+    if (pGob != NULL)
+    {
+        pPart = pGob->GetPart(sPart);
+        if (pPart == NULL)
+        {
+            return "Part not found on object.\n";
+        }
+    }
+    else
+    {
+        Scene* pScene = FindScene("mainscene");
+        if (pScene == NULL)
+        {
+            pScene = FindScene("scene");
+        }
+        CAurRoom* pRoom = pScene->FindRoom(sObject);
+        if (pRoom == NULL)
+        {
+            return "Object not found.\n";
+        }
+        bool bFound = false;
+        for (int i = 0; i < pRoom->m_lstTriMeshes.m_nCount && !bFound; i++)
+        {
+            pPart = pRoom->m_lstTriMeshes[i];
+            if (_stricmp(sPart, pPart->Name()) == 0)
+            {
+                bFound = true;
+            }
+        }
+        if (!bFound)
+        {
+            return "Part not found in room.\n";
+        }
+    }
+
+    PartCloth* pCloth = pPart->AsPartCloth();
+    if (pCloth == NULL)
+    {
+        return "Part is not a cloth.\n";
+    }
+    MdlNodeCloth* pNode = pCloth->m_pNode->AsMdlNodeCloth();
+
+    if (_stricmp(sProperty, "friction") == 0)
+    {
+        float fFriction;
+        if (sscanf(sValue1, "%f", &fFriction) == 0)
+        {
+            return "Invalid parameter for property 'friction'.\n";
+        }
+        pNode->m_fFriction = fFriction;
+    }
+    else if (_stricmp(sProperty, "accuracy") == 0)
+    {
+        int nAccuracy;
+        if (sscanf(sValue1, "%d", &nAccuracy) == 0)
+        {
+            return "Invalid parameter for property 'accuracy'.\n";
+        }
+        pNode->m_nAccuracy = nAccuracy;
+    }
+    else if (_stricmp(sProperty, "gravity") == 0)
+    {
+        float fX;
+        float fY;
+        float fZ;
+        if (sscanf(sValue1, "%f", &fX) == 0)
+        {
+            return "Invalid parameter for property 'gravity' (x).\n";
+        }
+        if (sscanf(sValue2, "%f", &fY) == 0)
+        {
+            return "Invalid parameter for property 'gravity' (y).\n";
+        }
+        if (sscanf(sValue3, "%f", &fZ) == 0)
+        {
+            return "Invalid parameter for property 'gravity' (z).\n";
+        }
+        pNode->m_vGravity = Vector(fX, fY, fZ);
+    }
+    return "SUCCESS\n";
+}
+
 // PC 0x005AF6A0
 void Gob::ProcessClothHookups()
 {
@@ -4947,6 +5253,33 @@ int Gob::Append(char* sModel, char* sPart)
     PostProcessPartTree(pPart, this, false);
     return 1;
 }
+char* append(char* sArguments)
+{
+    char sName[64];
+    char sPart[64];
+    char sModel[64];
+
+    sPart[0] = 0;
+    sModel[0] = 0;
+    sName[0] = 0;
+    sscanf(sArguments, "%s%s%s", sName, sPart, sModel);
+    if (sName[0] == 0 || sPart[0] == 0 || sModel[0] == 0)
+    {
+        return "Usage:  append <gobname> <partname> <modelname>";
+    }
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "Error:  No gob by that name";
+    }
+    if (FindPart(pGob->m_pRootPart, sPart) == NULL)
+    {
+        return "Error:  Object does not have part with that name";
+    }
+    pGob->Append(sModel, sPart);
+    return "OK";
+}
+
 // PC 0x005B5F30
 int Gob::Amputate(char* sPart)
 {
@@ -4977,6 +5310,31 @@ int Gob::Amputate(char* sPart)
     delete pPart;
     SetObjectFlags(GOB_FLAG_PROCESS);
     return 1;
+}
+
+char* amputate(char* sArguments)
+{
+    char sName[64];
+    char sPart[64];
+
+    sPart[0] = 0;
+    sName[0] = 0;
+    sscanf(sArguments, "%s%s", sName, sPart);
+    if (sName[0] == 0 || sPart[0] == 0)
+    {
+        return "Usage:  ampuatate <gobname> <partname>";
+    }
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "Error:  No gob by that name";
+    }
+    if (FindPart(pGob->m_pRootPart, sPart) == NULL)
+    {
+        return "Error:  Object does not have part with that name";
+    }
+    pGob->Amputate(sPart);
+    return "Amputation Sucessful";
 }
 
 // PC 0x005B3030
@@ -5354,6 +5712,30 @@ bool Gob::EnableControllingFrom(char* sPart, bool bEnable)
         return true;
     }
     return false;
+}
+
+char* enablecontrolmode(char* sArguments)
+{
+    char sName[64];
+    char sPart[64];
+    int nEnable;
+
+    if (sscanf(sArguments, "%s %s %d", sName, sPart, &nEnable) != 3)
+    {
+        return "Usage: EnableControlMode <sGobName> <sPartName> <nEnable>";
+    }
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        safesprintf(g_sConsoleBuffer, 1024, "Gob %s not found!\n", sName);
+        return g_sConsoleBuffer;
+    }
+    if (!pGob->EnableControllingFrom(sPart, nEnable != 0))
+    {
+        safesprintf(g_sConsoleBuffer, 1024, "Part %s not found on Gob %s!\n", sPart, sName);
+        return g_sConsoleBuffer;
+    }
+    return "Success!\n";
 }
 
 char* behaviormessage(char* sArguments)
