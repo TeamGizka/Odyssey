@@ -1654,7 +1654,7 @@ void CCombatAnimation::PlayCombatMovement()
     if (IsMovementAllowed() && nAnimation != -1)
     {
         m_pCreature->ToggleWeaponStreak(FALSE);
-        PlayAnimationSafe((char*)g_pAppBase->GetCombat()->GetCombatStyles()->GetMoveName(m_cPlayingAnimation.m_nAnimation, m_cPlayingAnimation.m_nStyle), m_cPlayingAnimation.m_fSpeed, PLAYANIMATION_LOOP, 0.0f, -1.0f);
+        PlayAnimationSafe((char*)g_pAppBase->GetCombat()->GetCombatStyles()->GetMoveName(m_cPlayingAnimation.m_nAnimation, m_cPlayingAnimation.m_nStyle), m_cPlayingAnimation.m_fSpeed, PLAYANIMATION_HOLD, 0.0f, -1.0f);
     }
 }
 
