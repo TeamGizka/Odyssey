@@ -45,6 +45,10 @@ const float DANGLY_BONE_MAXIMUM_ACCELERATION = 100.0f;
 const float DANGLY_BONE_INERTIA = 0.2f;
 const float DANGLY_BONE_SLIDE_FRICTION = 0.9f;
 const float DANGLY_BONE_WIND_SCALE = 1.0f;
+// The way out of a collision volume: turn in steps of five degrees, then halve the last step down to a tenth of a degree
+const float DANGLY_BONE_COLLISION_ANGLE_STEP = 0.08726646f;
+const float DANGLY_BONE_COLLISION_ANGLE_TOLERANCE = 0.0017453292f;
+const float DANGLY_BONE_COLLISION_ANGLE_DIVISOR = 2.0f;
 float position_scale_factor = 1.0f;
 float animatehierarchylodfar = 24.0f;
 float danglybonelodfar = 24.0f;
@@ -3475,7 +3479,7 @@ int PartDanglyBone::RotateOutOfCollisionCapsule(PartCollisionCapsule* pCollision
     bool bFound = false;
     bool bLast = false;
     float fRadiusSquared = fRadius * fRadius;
-    float fHigh = 0.08726646f;
+    float fHigh = DANGLY_BONE_COLLISION_ANGLE_STEP;
     do
     {
         if (fHigh >= fLength)
@@ -3497,16 +3501,16 @@ int PartDanglyBone::RotateOutOfCollisionCapsule(PartCollisionCapsule* pCollision
             bFound = true;
             bLast = true;
         }
-        fHigh += 0.08726646f;
+        fHigh += DANGLY_BONE_COLLISION_ANGLE_STEP;
     } while (!bLast);
     if (!bFound)
     {
         return 2;
     }
 
-    while (fLow + 0.0017453292f < fHigh)
+    while (fLow + DANGLY_BONE_COLLISION_ANGLE_TOLERANCE < fHigh)
     {
-        float fAngle = (fHigh + fLow) * 0.5f;
+        float fAngle = (fHigh + fLow) / DANGLY_BONE_COLLISION_ANGLE_DIVISOR;
         float fCos = cosf(fAngle);
         float fSin = sinf(fAngle);
         float fOther = (fPerpendicularOther * fSin + fCos * fBoneOther) * fBoneLength + fDeltaOther;
@@ -3589,8 +3593,8 @@ int PartDanglyBone::RotateOutOfCollisionLozenge(PartCollisionLozenge* pCollision
     float fCos = vBone * vNormal;
     float fSin = vPerpendicular * vNormal;
     float fRadiusSquared = fRadius * fRadius;
-    const float fAngleStep = 0.08726646f;
-    const float fAngleTolerance = 0.0017453292f;
+    const float fAngleStep = DANGLY_BONE_COLLISION_ANGLE_STEP;
+    const float fAngleTolerance = DANGLY_BONE_COLLISION_ANGLE_TOLERANCE;
     float fLow = 0.0f;
     bool bFound = false;
     bool bLast = false;
@@ -3617,7 +3621,7 @@ int PartDanglyBone::RotateOutOfCollisionLozenge(PartCollisionLozenge* pCollision
 
     while (fLow + fAngleTolerance < fHigh)
     {
-        float fAngle = (fHigh + fLow) * 0.5f;
+        float fAngle = (fHigh + fLow) / DANGLY_BONE_COLLISION_ANGLE_DIVISOR;
         bool bCollide = DCTestLozengeCollide(fAngle, afOffsets, fOffset, afCos, fCos, afSin, fSin, fBoneLength, fRadius, fRadiusSquared, vPosition, avCorners, vBone, vPerpendicular);
         if (bCollide)
         {

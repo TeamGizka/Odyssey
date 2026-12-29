@@ -2729,7 +2729,8 @@ int CObjectStorage::GetAllInArc(unsigned long nArea, const Vector& vPosition, co
     fArc *= 0.5f;
     if (!bRadians)
     {
-        fArc = fArc * 0.5f * DEG_TO_RAD;
+        fArc *= 0.5f;
+        fArc *= DEG_TO_RAD;
     }
     float fCosArc = (float)cos(fArc);
 

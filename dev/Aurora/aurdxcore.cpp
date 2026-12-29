@@ -39,9 +39,8 @@ void FloatsFromColorValue(float* pColor, unsigned long nColor);
 #define SPHERE_VERTICES (6 * SPHERE_PARTS * SPHERE_PARTS * 6)
 #define PIXEL_FLARE_LOOKUP_SIZE 256
 #define MAXIMUM_DEPTH 16777215.0f
-// The arrow that marks a missing model: its triangles, and how near its edges show, in units of its scale
+// The arrow that marks a missing model: its triangles
 #define PLACEHOLDER_VERTICES 114
-#define PLACEHOLDER_EDGE_DISTANCE 15.0f
 // The cube and the circle of the debug drawing
 #define LOCAL_BOX_VERTICES 36
 #define LOCAL_SPHERE_VERTICES 9
@@ -299,76 +298,77 @@ List<AuroraShaderObject*> D3DRender::cm_listShaderObjects;
 List<unsigned int> D3DRender::cm_D3DAttribStack;
 List<IDirect3DBaseTexture9*> D3DRender::cm_listTextureList;
 List<TextureInfo*> D3DRender::cm_listTextureInfo;
+const int D3DRender::EXT_BGRA_BIT = 1 << 0;
+const int D3DRender::ARB_MULTITEXTURE_BIT = 1 << 1;
+const int D3DRender::EXT_TEXTURE_ENV_COMBINE_BIT = 1 << 2;
+const int D3DRender::NV_REGISTER_COMBINERS_BIT = 1 << 3;
+const int D3DRender::EXT_TEXTURE_CUBE_MAP_BIT = 1 << 4;
+const int D3DRender::EXT_SECONDARY_COLOR_BIT = 1 << 6;
+const int D3DRender::NV_VERTEX_PROGRAMS_BIT = 1 << 7;
+const int D3DRender::EXT_TEXTURE_FILTER_ANISOTROPIC_BIT = 1 << 8;
+const int D3DRender::NV_PIXEL_SHADERS_BIT = 1 << 10;
+const int D3DRender::ARB_TEXTURE_COMPRESSION_BIT = 1 << 14;
+const int D3DRender::ATIX_PN_TRIANGLES_BIT = 1 << 16;
+const int D3DRender::EXT_TEXTURE_COMPRESSION_S3TC_BIT = 1 << 15;
+const unsigned short D3DRender::D3D_POSITION_ENABLED = 0x01;
+const unsigned short D3DRender::D3D_NORMAL_ENABLED = 0x02;
+const unsigned short D3DRender::D3D_COLOR_ENABLED = 0x04;
+const unsigned short D3DRender::D3D_TEX0_ENABLED = 0x08;
+const unsigned short D3DRender::D3D_TEX1_ENABLED = 0x10;
+const unsigned short D3DRender::D3D_TEX2_ENABLED = 0x20;
+const unsigned short D3DRender::D3D_TEX3_ENABLED = 0x40;
+const unsigned short D3DRender::D3D_SKINNED_ENABLED = 0x80;
+// The device state each of the renderer's own enumerations stands for
+const D3DRENDERSTATETYPE enableTranslationTable[] =
+{
+    D3DRS_ALPHABLENDENABLE, D3DRS_ALPHATESTENABLE, D3DRS_FOGENABLE, D3DRS_FORCE_DWORD, D3DRS_FORCE_DWORD,
+    D3DRS_LIGHTING, D3DRS_FORCE_DWORD, D3DRS_FORCE_DWORD, D3DRS_FORCE_DWORD, D3DRS_FORCE_DWORD,
+    D3DRS_STENCILENABLE, D3DRS_ZENABLE, D3DRS_FORCE_DWORD, D3DRS_NORMALIZENORMALS, D3DRS_FOGSTART,
+    D3DRS_FOGEND, D3DRS_FOGDENSITY, D3DRS_FOGCOLOR, D3DRS_FORCE_DWORD
+};
+extern const DWORD texParamTargetTranslationTable[] =
+{
+    D3DRTYPE_FORCE_DWORD, D3DRTYPE_FORCE_DWORD, D3DCUBEMAP_FACE_POSITIVE_X, D3DCUBEMAP_FACE_NEGATIVE_X, D3DCUBEMAP_FACE_POSITIVE_Y,
+    D3DCUBEMAP_FACE_NEGATIVE_Y, D3DCUBEMAP_FACE_POSITIVE_Z, D3DCUBEMAP_FACE_NEGATIVE_Z
+};
+const DWORD blendTranslationTable[] =
+{
+    D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA, D3DBLEND_ONE, D3DBLEND_ZERO,
+    D3DBLEND_SRCCOLOR, D3DBLEND_DESTCOLOR, D3DBLEND_INVDESTALPHA, D3DBLEND_DESTALPHA
+};
+extern const DWORD transformTranslationTable[] = { D3DTS_VIEW, D3DTS_PROJECTION, D3DTS_WORLD };
+const DWORD cmpTranslationTable[] =
+{
+    D3DCMP_NEVER, D3DCMP_LESS, D3DCMP_EQUAL, D3DCMP_LESSEQUAL,
+    D3DCMP_GREATER, D3DCMP_NOTEQUAL, D3DCMP_GREATEREQUAL, D3DCMP_ALWAYS
+};
+extern const DWORD fogModeTranslationTable[] = { D3DFOG_LINEAR, D3DFOG_EXP, D3DFOG_EXP2 };
+const DWORD cullTranslationTable[] = { D3DCULL_CCW, D3DCULL_CW };
+const DWORD stencilOpTranslationTable[] =
+{
+    D3DSTENCILOP_KEEP, D3DSTENCILOP_ZERO, D3DSTENCILOP_REPLACE, D3DSTENCILOP_INCRSAT, D3DSTENCILOP_DECRSAT,
+    D3DSTENCILOP_INVERT
+};
+const DWORD fillTranslationTable[] = { D3DFILL_POINT, D3DFILL_WIREFRAME, D3DFILL_SOLID };
+extern const DWORD facingTranslationTable[] = { D3DCULL_CW, D3DCULL_CCW, D3DCULL_NONE };
+const D3DPRIMITIVETYPE primTypeTranslationTable[] =
+{
+    D3DPT_POINTLIST, D3DPT_LINELIST, D3DPT_LINESTRIP, D3DPT_TRIANGLELIST, D3DPT_TRIANGLESTRIP,
+    D3DPT_TRIANGLEFAN, D3DPT_TRIANGLELIST, D3DPT_TRIANGLESTRIP, D3DPT_TRIANGLEFAN, D3DPT_LINESTRIP
+};
+const D3DSAMPLERSTATETYPE texParamTranslationTable[] =
+{
+    D3DSAMP_ADDRESSU, D3DSAMP_ADDRESSV, D3DSAMP_MAGFILTER, D3DSAMP_MINFILTER, D3DSAMP_ADDRESSW
+};
+const D3DFORMAT textureFormatTranslationTable[] =
+{
+    D3DFMT_A8R8G8B8, D3DFMT_X8R8G8B8, D3DFMT_A8L8, D3DFMT_A8B8G8R8, D3DFMT_A8B8G8R8,
+    D3DFMT_L8, D3DFMT_A8L8, D3DFMT_DXT1, D3DFMT_DXT5, D3DFMT_A4R4G4B4
+};
+// How near the edges of the arrow for a missing model show, in units of its scale
+const float PLACEHOLDER_EDGE_DISTANCE = 15.0f;
+extern const int multmatrix = 1;
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -4759,7 +4759,8 @@ void D3DRender::MakeLookUpTexture(float fGamma)
             unsigned char nGamma = (unsigned char)(pow(i / 255.0f, fGamma) * 255.99);
             for (int j = 0; j < 256; j++)
             {
-                *pPixel++ = (unsigned char)(j / 255.0 * 255.99);
+                double fValue = j * (1.0 / 255.0);
+                *pPixel++ = (unsigned char)(fValue * 255.99);
                 *pPixel++ = nGamma;
             }
         }
@@ -4776,7 +4777,6 @@ void D3DRender::MakeLookUpTexture(float fGamma)
     }
 }
 
-//
 //
 //
 //
@@ -13115,74 +13115,74 @@ int D3DRender::cm_nResetAliasingMode = 1;
 int D3DRender::cm_nXFontTextureWidth = 640;
 int D3DRender::cm_nXFontTextureHeight = 80;
 int D3DRender::cm_nXFontBlockingHandle = -1;
-const int D3DRender::EXT_BGRA_BIT = 1 << 0;
-const int D3DRender::ARB_MULTITEXTURE_BIT = 1 << 1;
-const int D3DRender::EXT_TEXTURE_ENV_COMBINE_BIT = 1 << 2;
-const int D3DRender::NV_REGISTER_COMBINERS_BIT = 1 << 3;
-const int D3DRender::EXT_TEXTURE_CUBE_MAP_BIT = 1 << 4;
-const int D3DRender::EXT_SECONDARY_COLOR_BIT = 1 << 6;
-const int D3DRender::NV_VERTEX_PROGRAMS_BIT = 1 << 7;
-const int D3DRender::EXT_TEXTURE_FILTER_ANISOTROPIC_BIT = 1 << 8;
-const int D3DRender::NV_PIXEL_SHADERS_BIT = 1 << 10;
-const int D3DRender::ARB_TEXTURE_COMPRESSION_BIT = 1 << 14;
-const int D3DRender::ATIX_PN_TRIANGLES_BIT = 1 << 16;
-const int D3DRender::EXT_TEXTURE_COMPRESSION_S3TC_BIT = 1 << 15;
-const unsigned short D3DRender::D3D_POSITION_ENABLED = 0x01;
-const unsigned short D3DRender::D3D_NORMAL_ENABLED = 0x02;
-const unsigned short D3DRender::D3D_COLOR_ENABLED = 0x04;
-const unsigned short D3DRender::D3D_TEX0_ENABLED = 0x08;
-const unsigned short D3DRender::D3D_TEX1_ENABLED = 0x10;
-const unsigned short D3DRender::D3D_TEX2_ENABLED = 0x20;
-const unsigned short D3DRender::D3D_TEX3_ENABLED = 0x40;
-const unsigned short D3DRender::D3D_SKINNED_ENABLED = 0x80;
-// The device state each of the renderer's own enumerations stands for
-const D3DRENDERSTATETYPE enableTranslationTable[] =
-{
-    D3DRS_ALPHABLENDENABLE, D3DRS_ALPHATESTENABLE, D3DRS_FOGENABLE, D3DRS_FORCE_DWORD, D3DRS_FORCE_DWORD,
-    D3DRS_LIGHTING, D3DRS_FORCE_DWORD, D3DRS_FORCE_DWORD, D3DRS_FORCE_DWORD, D3DRS_FORCE_DWORD,
-    D3DRS_STENCILENABLE, D3DRS_ZENABLE, D3DRS_FORCE_DWORD, D3DRS_NORMALIZENORMALS, D3DRS_FOGSTART,
-    D3DRS_FOGEND, D3DRS_FOGDENSITY, D3DRS_FOGCOLOR, D3DRS_FORCE_DWORD
-};
-extern const DWORD texParamTargetTranslationTable[] =
-{
-    D3DRTYPE_FORCE_DWORD, D3DRTYPE_FORCE_DWORD, D3DCUBEMAP_FACE_POSITIVE_X, D3DCUBEMAP_FACE_NEGATIVE_X, D3DCUBEMAP_FACE_POSITIVE_Y,
-    D3DCUBEMAP_FACE_NEGATIVE_Y, D3DCUBEMAP_FACE_POSITIVE_Z, D3DCUBEMAP_FACE_NEGATIVE_Z
-};
-const DWORD blendTranslationTable[] =
-{
-    D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA, D3DBLEND_ONE, D3DBLEND_ZERO,
-    D3DBLEND_SRCCOLOR, D3DBLEND_DESTCOLOR, D3DBLEND_INVDESTALPHA, D3DBLEND_DESTALPHA
-};
-extern const DWORD transformTranslationTable[] = { D3DTS_VIEW, D3DTS_PROJECTION, D3DTS_WORLD };
-const DWORD cmpTranslationTable[] =
-{
-    D3DCMP_NEVER, D3DCMP_LESS, D3DCMP_EQUAL, D3DCMP_LESSEQUAL,
-    D3DCMP_GREATER, D3DCMP_NOTEQUAL, D3DCMP_GREATEREQUAL, D3DCMP_ALWAYS
-};
-extern const DWORD fogModeTranslationTable[] = { D3DFOG_LINEAR, D3DFOG_EXP, D3DFOG_EXP2 };
-const DWORD cullTranslationTable[] = { D3DCULL_CCW, D3DCULL_CW };
-const DWORD stencilOpTranslationTable[] =
-{
-    D3DSTENCILOP_KEEP, D3DSTENCILOP_ZERO, D3DSTENCILOP_REPLACE, D3DSTENCILOP_INCRSAT, D3DSTENCILOP_DECRSAT,
-    D3DSTENCILOP_INVERT
-};
-const DWORD fillTranslationTable[] = { D3DFILL_POINT, D3DFILL_WIREFRAME, D3DFILL_SOLID };
-extern const DWORD facingTranslationTable[] = { D3DCULL_CW, D3DCULL_CCW, D3DCULL_NONE };
-const D3DPRIMITIVETYPE primTypeTranslationTable[] =
-{
-    D3DPT_POINTLIST, D3DPT_LINELIST, D3DPT_LINESTRIP, D3DPT_TRIANGLELIST, D3DPT_TRIANGLESTRIP,
-    D3DPT_TRIANGLEFAN, D3DPT_TRIANGLELIST, D3DPT_TRIANGLESTRIP, D3DPT_TRIANGLEFAN, D3DPT_LINESTRIP
-};
-const D3DSAMPLERSTATETYPE texParamTranslationTable[] =
-{
-    D3DSAMP_ADDRESSU, D3DSAMP_ADDRESSV, D3DSAMP_MAGFILTER, D3DSAMP_MINFILTER, D3DSAMP_ADDRESSW
-};
-const D3DFORMAT textureFormatTranslationTable[] =
-{
-    D3DFMT_A8R8G8B8, D3DFMT_X8R8G8B8, D3DFMT_A8L8, D3DFMT_A8B8G8R8, D3DFMT_A8B8G8R8,
-    D3DFMT_L8, D3DFMT_A8L8, D3DFMT_DXT1, D3DFMT_DXT5, D3DFMT_A4R4G4B4
-};
-extern const int multmatrix = 1;
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 void D3DRender::BeginFrameBufferModifications()
 {

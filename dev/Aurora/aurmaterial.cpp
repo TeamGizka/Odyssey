@@ -8,7 +8,7 @@
 #include "aurscene.h"
 
 extern float alphatest;
-
+const float materialalpha = 0.35f;
 // PC 0x005F4090
 CAurTexture* LoadTexture(const char* sName)
 {
@@ -488,7 +488,7 @@ void CBaseMaterial::SetBlendingMode()
     }
     if (m_nSourceBlend == Aurora::BLEND_ONE && m_nDestBlend == Aurora::BLEND_ZERO)
     {
-        D3DRender::SetAlphaFunc(Aurora::CMP_GREATER, 0.35f);
+        D3DRender::SetAlphaFunc(Aurora::CMP_GREATER, materialalpha);
     }
 }
 
@@ -508,7 +508,7 @@ void CBaseMaterial::SetGUIBlendingMode()
     D3DRender::SetBlendFunc((Aurora::AuroraBlendModes)m_nSourceBlend, (Aurora::AuroraBlendModes)m_nDestBlend);
     if (m_nSourceBlend == Aurora::BLEND_ONE && m_nDestBlend == Aurora::BLEND_ZERO)
     {
-        D3DRender::SetAlphaFunc(Aurora::CMP_GREATER, 0.35f);
+        D3DRender::SetAlphaFunc(Aurora::CMP_GREATER, materialalpha);
     }
 }
 
