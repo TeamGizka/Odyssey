@@ -1036,16 +1036,6 @@ void CPanelCharacterSelect::OnNameClick(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x0053C760
-void CPanelCharacterSelect::OnKeyboardCancel(const CExoString& sText)
-{
-    if (m_pCustomData != NULL)
-    {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STYLE, 0);
-        m_pManager->AsWarriorsManager()->GetCustomStyle()->SetCustomData(m_pCustomData);
-    }
-}
-
 // PC 0x0053E3C0
 void CPanelCharacterSelect::UpdateStats(int nDirection)
 {
@@ -1142,6 +1132,16 @@ void CPanelCharacterSelect::CreatePlayersFrom2DA()
     }
     p2DA->Unload2DArray();
     delete p2DA;
+}
+
+// PC 0x0053C760
+void CPanelCharacterSelect::OnKeyboardCancel(const CExoString& sText)
+{
+    if (m_pCustomData != NULL)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STYLE, 0);
+        m_pManager->AsWarriorsManager()->GetCustomStyle()->SetCustomData(m_pCustomData);
+    }
 }
 
 // PC 0x0053E030

@@ -25,6 +25,10 @@ public:
         m_nBody = 0;
         m_nMind = 0;
         m_nSpirit = 0;
+        ResetStyles();
+    }
+    void ResetStyles()
+    {
         m_nStyle1 = -1;
         m_nStyle2 = -1;
     }

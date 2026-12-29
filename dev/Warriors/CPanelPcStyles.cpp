@@ -29,27 +29,6 @@ int CPanelStyle::cm_nStyleRowHeight = 25;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0057D070
 CPanelStyle::CPanelStyle(CManagerWarriors* pManager, BOOL bInGame)
     : CGuiPanel(pManager)
@@ -200,6 +179,7 @@ void CPanelStyle::OnMapStyles(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x0057B270
 void CPanelStyle::OnRStickUp(CGuiControl* pControl, long nParam)
 {
     if (nParam)
@@ -208,6 +188,25 @@ void CPanelStyle::OnRStickUp(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x0057B2A0
+void CPanelStyle::OnRStickDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam)
+    {
+        m_lbStances[STYLE_LIST_ICONS].HandleInputEvent(GUIEVENT_DOWN, nParam);
+    }
+}
+
+// PC 0x0057B2D0
+void CPanelStyle::OnPageUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam)
+    {
+        m_lbStances[STYLE_LIST_ICONS].HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
+    }
+}
+
+// PC 0x0057B300
 void CPanelStyle::OnPageDown(CGuiControl* pControl, long nParam)
 {
     if (nParam)
@@ -215,6 +214,7 @@ void CPanelStyle::OnPageDown(CGuiControl* pControl, long nParam)
         m_lbStances[STYLE_LIST_ICONS].HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
     }
 }
+
 // PC 0x0057CC40
 int CPanelStyle::LoadPage()
 {

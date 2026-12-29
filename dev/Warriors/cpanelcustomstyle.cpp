@@ -330,47 +330,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0054CF40
 CPanelCustomStyle::CPanelCustomStyle(CManagerWarriors* pManager)
@@ -434,26 +393,6 @@ void CPanelCustomStyle::SetExtent(const CGuiExtent& cExtent)
     PlaceModelView();
 }
 
-// PC 0x0054B9C0
-void CPanelCustomStyle::OnStyleClicked(CGuiControl* pControl, long nParam)
-{
-    SetActiveControl(pControl, TRUE);
-}
-
-// PC 0x0054B9D0
-void CPanelCustomStyle::OnPageUp(CGuiControl* pControl, long nParam)
-{
-    m_bPassInputToControl = FALSE;
-    m_lbDesc.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
-}
-
-// PC 0x0054B9F0
-void CPanelCustomStyle::OnPageDown(CGuiControl* pControl, long nParam)
-{
-    m_bPassInputToControl = FALSE;
-    m_lbDesc.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
-}
-
 // PC 0x0054CB30
 void CPanelCustomStyle::FillStyles()
 {
@@ -485,6 +424,67 @@ void CPanelCustomStyle::FillStyles()
         m_lIcons[nStyle].AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnX);
     }
     SyncControls();
+}
+
+// PC 0x0054BD70
+void CPanelCustomStyle::OnHelp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        SetDescription(0);
+    }
+}
+
+// PC 0x0054BD90
+void CPanelCustomStyle::OnA(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (m_pCustomData->m_nStyle2 >= 0)
+        {
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
+            pPanel->SetTextLabel(STRREF_ACCEPT_CHARACTER);
+            pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStyle::OnAcceptChar);
+            pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelCustomStyle::OnAcceptChar);
+            pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnAcceptChar);
+        }
+    }
+}
+
+// PC 0x0054BE20
+void CPanelCustomStyle::OnB(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (m_pCustomData != NULL)
+        {
+            m_pCustomData->ResetStyles();
+        }
+        CloseDown();
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STATS, 0);
+        m_pManager->AsWarriorsManager()->GetCustomStats()->SetCustomData(m_pCustomData);
+    }
+}
+
+// PC 0x0054B9C0
+void CPanelCustomStyle::OnStyleClicked(CGuiControl* pControl, long nParam)
+{
+    SetActiveControl(pControl, TRUE);
+}
+
+// PC 0x0054B9D0
+void CPanelCustomStyle::OnPageUp(CGuiControl* pControl, long nParam)
+{
+    m_bPassInputToControl = FALSE;
+    m_lbDesc.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
+}
+
+// PC 0x0054B9F0
+void CPanelCustomStyle::OnPageDown(CGuiControl* pControl, long nParam)
+{
+    m_bPassInputToControl = FALSE;
+    m_lbDesc.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
 }
 
 // PC 0x0054BA10
@@ -558,25 +558,6 @@ void CPanelCustomStyle::OnExit(CGuiControl* pControl, long nParam)
 {
 }
 
-// PC 0x0054BC00
-void CPanelCustomStyle::OnAcceptChar(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONFIRMATION);
-        if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
-        {
-            m_pManager->AsWarriorsManager()->GetModelView()->RemoveParentPanel(this);
-        }
-        m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CUSTOM_STYLE);
-        if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_CHARACTER_SELECT) != NULL)
-        {
-            m_pManager->AsWarriorsManager()->GetCharacterSelect()->UseCustomData();
-            m_pManager->AsWarriorsManager()->GetCharacterSelect()->StartKeyboard();
-        }
-    }
-}
-
 void CPanelCustomStyle::CloseDown()
 {
     if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
@@ -584,6 +565,21 @@ void CPanelCustomStyle::CloseDown()
         m_pManager->AsWarriorsManager()->GetModelView()->RemoveParentPanel(this);
     }
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CUSTOM_STYLE);
+}
+
+// PC 0x0054BC00
+void CPanelCustomStyle::OnAcceptChar(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONFIRMATION);
+        CloseDown();
+        if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_CHARACTER_SELECT) != NULL)
+        {
+            m_pManager->AsWarriorsManager()->GetCharacterSelect()->UseCustomData();
+            m_pManager->AsWarriorsManager()->GetCharacterSelect()->StartKeyboard();
+        }
+    }
 }
 
 void CPanelCustomStyle::OnY(CGuiControl* pControl, long nParam)
@@ -624,53 +620,6 @@ void CPanelCustomStyle::UpdateYText()
 
 void CPanelCustomStyle::UpdateXText()
 {
-}
-
-// PC 0x0054BD70
-void CPanelCustomStyle::OnHelp(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        SetDescription(0);
-    }
-}
-
-// PC 0x0054BD90
-void CPanelCustomStyle::OnA(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (m_pCustomData->m_nStyle2 >= 0)
-        {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-            CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
-            pPanel->SetTextLabel(STRREF_ACCEPT_CHARACTER);
-            pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStyle::OnAcceptChar);
-            pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelCustomStyle::OnAcceptChar);
-            pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnAcceptChar);
-        }
-    }
-}
-
-// PC 0x0054BE20
-void CPanelCustomStyle::OnB(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        CCustomizeData* pCustomData = m_pCustomData;
-        if (pCustomData != NULL)
-        {
-            pCustomData->m_nStyle1 = -1;
-            pCustomData->m_nStyle2 = -1;
-        }
-        if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)
-        {
-            m_pManager->AsWarriorsManager()->GetModelView()->RemoveParentPanel(this);
-        }
-        m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CUSTOM_STYLE);
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STATS, 0);
-        m_pManager->AsWarriorsManager()->GetCustomStats()->SetCustomData(m_pCustomData);
-    }
 }
 
 // PC 0x0054BEC0

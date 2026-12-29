@@ -55,25 +55,9 @@ public:
     void OnActionButton(CGuiControl* pControl, long nParam);
     void OnControlSelect(CGuiControl* pControl, long nParam);
     void OnMapStyles(CGuiControl* pControl, long nParam);
-    // PC 0x0057B270
     void OnRStickUp(CGuiControl* pControl, long nParam);
-    // PC 0x0057B2A0
-    void OnRStickDown(CGuiControl* pControl, long nParam)
-    {
-        if (nParam)
-        {
-            m_lbStances[STYLE_LIST_ICONS].HandleInputEvent(GUIEVENT_DOWN, nParam);
-        }
-    }
-    // PC 0x0057B2D0
-    void OnPageUp(CGuiControl* pControl, long nParam)
-    {
-        if (nParam)
-        {
-            m_lbStances[STYLE_LIST_ICONS].HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
-        }
-    }
-    // PC 0x0057B300
+    void OnRStickDown(CGuiControl* pControl, long nParam);
+    void OnPageUp(CGuiControl* pControl, long nParam);
     void OnPageDown(CGuiControl* pControl, long nParam);
     int LoadPage();
     void ReportStylePoints();

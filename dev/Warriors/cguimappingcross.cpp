@@ -218,11 +218,7 @@ void CPanelMappingCross::SetTempStyle(int nTempStyle)
     {
         if (m_aInfo[nSlot].m_nStyle == nTempStyle)
         {
-            m_aInfo[nSlot].m_nStyle = -1;
-            m_aInfo[nSlot].m_nNameStrRef = 0;
-            m_aInfo[nSlot].m_sIcon = "";
-            m_aInfo[nSlot].m_nLevel = 0;
-            m_aInfo[nSlot].m_sLevelIcon = "";
+            m_aInfo[nSlot].Reset();
             SetDefaultData();
             break;
         }
@@ -444,14 +440,4 @@ void CPanelMappingCross::SetupIcons()
         SetData(&m_aInfo[MAPPINGCROSS_RIGHT], pPlayer->m_cStyleMapping.m_anStyle[MAPPINGCROSS_RIGHT]);
     }
     SetDefaultData();
-}
-
-// PC 0x00532180
-inline CStyleMapInfo::CStyleMapInfo()
-{
-    m_nStyle = -1;
-    m_nNameStrRef = 0;
-    m_sIcon = "";
-    m_nLevel = 0;
-    m_sLevelIcon = "";
 }

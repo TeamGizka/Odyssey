@@ -296,9 +296,16 @@ CPanelStore::~CPanelStore()
     }
 }
 
+// PC 0x00583AB0
+void CPanelStore::OnExitButton(CGuiControl* pControl, long nParam)
+{
+    OnBackButton(pControl, nParam);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
+}
+
 void CPanelStore::OnBackButton(CGuiControl* pControl, long nParam)
 {
-    if (nParam >= 1)
+    if (nParam > 0)
     {
         m_pStore->CloseStore();
     }
@@ -391,16 +398,9 @@ void CPanelStore::SetStore(CStore* pStore)
         }
     }
 }
-
-// PC 0x00583AB0
-void CPanelStore::OnExitButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam > 0)
-    {
-        m_pStore->CloseStore();
-    }
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
-}
+//
+//
+//
 
 // PC 0x00583380
 void CPanelStore::OnExit(CGuiControl* pControl, long nParam)

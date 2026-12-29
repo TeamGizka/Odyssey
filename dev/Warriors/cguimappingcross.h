@@ -33,7 +33,15 @@ class CManagerWarriors;
 class CStyleMapInfo
 {
 public:
-    CStyleMapInfo();
+    CStyleMapInfo() { Reset(); }  // PC 0x00532180
+    void Reset()
+    {
+        m_nStyle = -1;
+        m_nNameStrRef = 0;
+        m_sIcon = "";
+        m_nLevel = 0;
+        m_sLevelIcon = "";
+    }
 
     int m_nStyle;                           // +0, -1 for none
     unsigned int m_nNameStrRef;             // +4

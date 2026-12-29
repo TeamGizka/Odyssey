@@ -175,7 +175,7 @@ void CPanelESRB::ShowESRB()
         return;
     }
     m_pBackground->SetFillImage("ui_ratings");
-    m_pScrollingLabel->m_bEnabled = FALSE;
+    ShowScrollingLabel(FALSE);
     m_lblLegal.m_bEnabled = FALSE;
     m_fPanelTime = 4.0f;
 }
@@ -184,7 +184,7 @@ void CPanelESRB::ShowESRB()
 void CPanelESRB::ShowLegal()
 {
     m_pBackground->SetFillImage("black");
-    m_pScrollingLabel->m_bEnabled = FALSE;
+    ShowScrollingLabel(FALSE);
     m_lblLegal.m_bEnabled = TRUE;
     m_lblLegal.m_cText.m_cParams.SetStrRef(STRREF_LEGAL);
     m_fPanelTime = 5.0f;
@@ -218,7 +218,7 @@ void CPanelESRB::SetScrollingParameters()
 void CPanelESRB::ShowLTI_BLANK()
 {
     m_pBackground->SetFillImage("black");
-    m_pScrollingLabel->m_bEnabled = FALSE;
+    ShowScrollingLabel(FALSE);
     m_lblLegal.m_bEnabled = FALSE;
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieName("GrayMatr");
@@ -234,7 +234,7 @@ void CPanelESRB::ShowLTI_BLANK()
 void CPanelESRB::Show2KG()
 {
     m_pBackground->SetFillImage("black");
-    m_pScrollingLabel->m_bEnabled = FALSE;
+    ShowScrollingLabel(FALSE);
     m_lblLegal.m_bEnabled = FALSE;
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieName("publisher");
@@ -250,7 +250,7 @@ void CPanelESRB::Show2KG()
 void CPanelESRB::ShowLTIGM()
 {
     m_pBackground->SetFillImage("black");
-    m_pScrollingLabel->m_bEnabled = FALSE;
+    ShowScrollingLabel(FALSE);
     m_lblLegal.m_bEnabled = FALSE;
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieName("black");
@@ -266,7 +266,7 @@ void CPanelESRB::ShowLTIGM()
 void CPanelESRB::ShowBioware()
 {
     m_pBackground->SetFillImage("black");
-    m_pScrollingLabel->m_bEnabled = FALSE;
+    ShowScrollingLabel(FALSE);
     m_lblLegal.m_bEnabled = FALSE;
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieName("BWlogo");

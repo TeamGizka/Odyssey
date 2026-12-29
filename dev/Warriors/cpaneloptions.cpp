@@ -2058,20 +2058,20 @@ void CPanelOptionsVideo::Draw(float fElapsed)
     CheckScreenScroll();
 }
 
+// PC 0x00571340
+void CPanelOptionsVideo::OnDefault(CGuiControl* pControl, long nParam)
+{
+    OnResetSlider(pControl, nParam);
+}
+
 void CPanelOptionsVideo::OnResetSlider(CGuiControl* pControl, long nParam)
 {
     float fMax = (float)m_sldBright.GetMaxValue();
     m_sldBright.SetCurValue((int)(fMax * 0.5f));
     AurSetGamma(1.0f);
 }
-
-// PC 0x00571340
-void CPanelOptionsVideo::OnDefault(CGuiControl* pControl, long nParam)
-{
-    float fMax = (float)m_sldBright.GetMaxValue();
-    m_sldBright.SetCurValue((int)(fMax * 0.5f));
-    AurSetGamma(1.0f);
-}
+//
+//
 
 // PC 0x00571390
 void CPanelOptionsVideo::OnScrollVal(CGuiControl* pControl, long nParam)

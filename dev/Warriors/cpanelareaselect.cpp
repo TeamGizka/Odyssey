@@ -42,7 +42,7 @@ CPanelAreaSelect::~CPanelAreaSelect()
 // PC 0x00537CA0
 void CPanelAreaSelect::OnA(CGuiControl* pControl, long nParam)
 {
-    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_AREA_SELECT);
+    ClosePanel();
 }
 
 // PC 0x00537CC0
@@ -51,7 +51,7 @@ void CPanelAreaSelect::OnB(CGuiControl* pControl, long nParam)
     CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
     CPanelWorldMap* pWorldMap = (CPanelWorldMap*)pManager->GetPanel(PANEL_WORLD_MAP);
     pWorldMap->SetToArea(m_nPreviousArea);
-    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_AREA_SELECT);
+    ClosePanel();
 }
 
 void CPanelAreaSelect::AddArea(int nStrRef, int nArea, CResRef cAreaName)

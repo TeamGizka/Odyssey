@@ -256,208 +256,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0054AEE0
 CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
@@ -658,6 +456,208 @@ void CPanelCustomStats::OnPageDown(CGuiControl* pControl, long nParam)
     m_lbStatDesc.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
 }
 
+// PC 0x0054A990
+void CPanelCustomStats::OnEnter(CGuiControl* pControl, long nParam)
+{
+    unsigned int nStrRef = 0;
+    CGuiExtent cControl(0, -100, 25, 25);
+    if (pControl == &m_btnBody)
+    {
+        nStrRef = STRREF_BODY_DESCRIPTION;
+        cControl = m_btnBody.m_cExtent;
+    }
+    else if (pControl == &m_btnMind)
+    {
+        nStrRef = STRREF_MIND_DESCRIPTION;
+        cControl = m_btnMind.m_cExtent;
+    }
+    else if (pControl == &m_btnSpirit)
+    {
+        nStrRef = STRREF_SPIRIT_DESCRIPTION;
+        cControl = m_btnSpirit.m_cExtent;
+    }
+    if (nStrRef != 0)
+    {
+        SetDescription(nStrRef);
+    }
+    CGuiExtent cArrow = m_btnArrowLeft.m_cExtent;
+    int nMiddle = cControl.m_nTop + (cControl.m_nHeight >> 1);
+    cArrow.m_nTop = nMiddle - (cArrow.m_nHeight >> 1);
+    cArrow.m_nLeft = cControl.m_nLeft - cArrow.m_nWidth;
+    m_btnArrowLeft.SetExtent(cArrow);
+    cArrow = m_btnArrowRight.m_cExtent;
+    cArrow.m_nTop = nMiddle - (cArrow.m_nHeight >> 1);
+    cArrow.m_nLeft = cControl.m_nLeft + cControl.m_nWidth;
+    m_btnArrowRight.SetExtent(cArrow);
+    if (nStrRef != 0)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_ABILITY);
+    }
+    else if (pControl == &m_btnAccept)
+    {
+        if (m_nAvailablePoints > 0)
+        {
+            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_ASSIGN_POINTS);
+        }
+        else
+        {
+            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_ACCEPT);
+        }
+    }
+    else if (pControl == &m_btnBack)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BACK);
+    }
+    else if (pControl == &m_btnHelp)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_HELP);
+    }
+}
+
+// PC 0x0054AB20
+void CPanelCustomStats::OnHelp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        SetDescription(0);
+    }
+}
+
+// PC 0x0054AD20
+void CPanelCustomStats::OnLeft(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1)
+    {
+        MoveStat(-1);
+    }
+}
+
+// PC 0x0054AD40
+void CPanelCustomStats::OnRight(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1)
+    {
+        if (MoveStat(1))
+        {
+            CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
+            if (pModelView != NULL)
+            {
+                if (m_pActiveControl == &m_btnBody)
+                {
+                    pModelView->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_BODY);
+                }
+                else if (m_pActiveControl == &m_btnMind)
+                {
+                    pModelView->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_MIND);
+                }
+                else if (m_pActiveControl == &m_btnSpirit)
+                {
+                    pModelView->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_SPIRIT);
+                }
+            }
+        }
+    }
+}
+
+// PC 0x0054AE60
+void CPanelCustomStats::OnMouseWheel(CGuiControl* pControl, long nParam)
+{
+    if (pControl != &m_lbStatDesc)
+    {
+        if (((CGuiMouseInfo*)nParam)->m_nWheel > 0)
+        {
+            OnRight(pControl, 1);
+        }
+        else
+        {
+            MoveStat(-1);
+        }
+    }
+}
+
+// PC 0x0054AEA0
+void CPanelCustomStats::OnArrowClick(CGuiControl* pControl, long nParam)
+{
+    if (pControl == &m_btnArrowLeft)
+    {
+        MoveStat(-1);
+    }
+    else if (pControl == &m_btnArrowRight)
+    {
+        OnRight(m_pActiveControl, 1);
+    }
+}
+
+// PC 0x0054AB40
+void CPanelCustomStats::SetupProgressBars()
+{
+    m_pbBody.SetCurValue(ABILITY_MIN, 0.0f);
+    m_pbMind.SetCurValue(ABILITY_MIN, 0.0f);
+    m_pbSpirit.SetCurValue(ABILITY_MIN, 0.0f);
+    m_pbBody.SetMaxValue(ABILITY_MAX);
+    m_pbMind.SetMaxValue(ABILITY_MAX);
+    m_pbSpirit.SetMaxValue(ABILITY_MAX);
+    RefreshStatText();
+}
+
+// PC 0x0054ABA0
+BOOL CPanelCustomStats::MoveStat(int nPoints)
+{
+    if (nPoints > 0 && m_nAvailablePoints < nPoints)
+    {
+        return FALSE;
+    }
+    if (m_pActiveControl == &m_btnBody)
+    {
+        int nValue = m_pbBody.m_nCurValue + nPoints;
+        if (nValue > m_pbBody.m_nMaxValue || nValue < ABILITY_MIN)
+        {
+            return FALSE;
+        }
+        m_pbBody.SetCurValue(nValue, ABILITY_BAR_TIME);
+    }
+    else if (m_pActiveControl == &m_btnMind)
+    {
+        int nValue = m_pbMind.m_nCurValue + nPoints;
+        if (nValue > m_pbMind.m_nMaxValue || nValue < ABILITY_MIN)
+        {
+            return FALSE;
+        }
+        m_pbMind.SetCurValue(nValue, ABILITY_BAR_TIME);
+    }
+    else if (m_pActiveControl == &m_btnSpirit)
+    {
+        int nValue = m_pbSpirit.m_nCurValue + nPoints;
+        if (nValue > m_pbSpirit.m_nMaxValue || nValue < ABILITY_MIN)
+        {
+            return FALSE;
+        }
+        m_pbSpirit.SetCurValue(nValue, ABILITY_BAR_TIME);
+    }
+    else
+    {
+        return FALSE;
+    }
+    ModifyAvailable(-nPoints);
+    RefreshStatText();
+    return TRUE;
+}
+
+// PC 0x0054AC60
+void CPanelCustomStats::OnBackAccept(CGuiControl* pControl, long nParam)
+{
+    if (m_pCustomData != NULL)
+    {
+        m_pCustomData->Reset();
+    }
+    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONFIRMATION);
+    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CUSTOM_STATS);
+    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_CHARACTER_SELECT) != NULL)
+    {
+        m_pManager->AsWarriorsManager()->GetCharacterSelect()->UseCustomData();
+    }
+}
+
 // PC 0x0054A250
 void CPanelCustomStats::RefreshStatText()
 {
@@ -774,208 +774,6 @@ void CPanelCustomStats::OnRStickDown(CGuiControl* pControl, long nParam)
     if (nParam == -1 || nParam == -3)
     {
         m_lbStatDesc.HandleInputEvent(GUIEVENT_DOWN, 1);
-    }
-}
-
-// PC 0x0054A990
-void CPanelCustomStats::OnEnter(CGuiControl* pControl, long nParam)
-{
-    unsigned int nStrRef = 0;
-    CGuiExtent cControl(0, -100, 25, 25);
-    if (pControl == &m_btnBody)
-    {
-        nStrRef = STRREF_BODY_DESCRIPTION;
-        cControl = m_btnBody.m_cExtent;
-    }
-    else if (pControl == &m_btnMind)
-    {
-        nStrRef = STRREF_MIND_DESCRIPTION;
-        cControl = m_btnMind.m_cExtent;
-    }
-    else if (pControl == &m_btnSpirit)
-    {
-        nStrRef = STRREF_SPIRIT_DESCRIPTION;
-        cControl = m_btnSpirit.m_cExtent;
-    }
-    if (nStrRef != 0)
-    {
-        SetDescription(nStrRef);
-    }
-    CGuiExtent cArrow = m_btnArrowLeft.m_cExtent;
-    int nMiddle = cControl.m_nTop + (cControl.m_nHeight >> 1);
-    cArrow.m_nTop = nMiddle - (cArrow.m_nHeight >> 1);
-    cArrow.m_nLeft = cControl.m_nLeft - cArrow.m_nWidth;
-    m_btnArrowLeft.SetExtent(cArrow);
-    cArrow = m_btnArrowRight.m_cExtent;
-    cArrow.m_nTop = nMiddle - (cArrow.m_nHeight >> 1);
-    cArrow.m_nLeft = cControl.m_nLeft + cControl.m_nWidth;
-    m_btnArrowRight.SetExtent(cArrow);
-    if (nStrRef != 0)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_ABILITY);
-    }
-    else if (pControl == &m_btnAccept)
-    {
-        if (m_nAvailablePoints > 0)
-        {
-            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_ASSIGN_POINTS);
-        }
-        else
-        {
-            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_ACCEPT);
-        }
-    }
-    else if (pControl == &m_btnBack)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BACK);
-    }
-    else if (pControl == &m_btnHelp)
-    {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_HELP);
-    }
-}
-
-// PC 0x0054AB20
-void CPanelCustomStats::OnHelp(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        SetDescription(0);
-    }
-}
-
-// PC 0x0054AD20
-void CPanelCustomStats::OnLeft(CGuiControl* pControl, long nParam)
-{
-    if (nParam == -1)
-    {
-        MoveStat(-1);
-    }
-}
-
-// PC 0x0054AD40
-void CPanelCustomStats::OnRight(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1)
-    {
-        if (MoveStat(1))
-        {
-            CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
-            if (pModelView != NULL)
-            {
-                if (m_pActiveControl == &m_btnBody)
-                {
-                    pModelView->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_BODY);
-                }
-                else if (m_pActiveControl == &m_btnMind)
-                {
-                    pModelView->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_MIND);
-                }
-                else if (m_pActiveControl == &m_btnSpirit)
-                {
-                    pModelView->SetAnimation(CPanelModelView::CUSTOM_MODEL_ANIMATION_SPIRIT);
-                }
-            }
-        }
-    }
-}
-
-// PC 0x0054AB40
-void CPanelCustomStats::SetupProgressBars()
-{
-    m_pbBody.SetCurValue(ABILITY_MIN, 0.0f);
-    m_pbMind.SetCurValue(ABILITY_MIN, 0.0f);
-    m_pbSpirit.SetCurValue(ABILITY_MIN, 0.0f);
-    m_pbBody.SetMaxValue(ABILITY_MAX);
-    m_pbMind.SetMaxValue(ABILITY_MAX);
-    m_pbSpirit.SetMaxValue(ABILITY_MAX);
-    RefreshStatText();
-}
-
-// PC 0x0054ABA0
-BOOL CPanelCustomStats::MoveStat(int nPoints)
-{
-    if (nPoints > 0 && m_nAvailablePoints < nPoints)
-    {
-        return FALSE;
-    }
-    if (m_pActiveControl == &m_btnBody)
-    {
-        int nValue = m_pbBody.m_nCurValue + nPoints;
-        if (nValue > m_pbBody.m_nMaxValue || nValue < ABILITY_MIN)
-        {
-            return FALSE;
-        }
-        m_pbBody.SetCurValue(nValue, ABILITY_BAR_TIME);
-    }
-    else if (m_pActiveControl == &m_btnMind)
-    {
-        int nValue = m_pbMind.m_nCurValue + nPoints;
-        if (nValue > m_pbMind.m_nMaxValue || nValue < ABILITY_MIN)
-        {
-            return FALSE;
-        }
-        m_pbMind.SetCurValue(nValue, ABILITY_BAR_TIME);
-    }
-    else if (m_pActiveControl == &m_btnSpirit)
-    {
-        int nValue = m_pbSpirit.m_nCurValue + nPoints;
-        if (nValue > m_pbSpirit.m_nMaxValue || nValue < ABILITY_MIN)
-        {
-            return FALSE;
-        }
-        m_pbSpirit.SetCurValue(nValue, ABILITY_BAR_TIME);
-    }
-    else
-    {
-        return FALSE;
-    }
-    ModifyAvailable(-nPoints);
-    RefreshStatText();
-    return TRUE;
-}
-
-// PC 0x0054AC60
-void CPanelCustomStats::OnBackAccept(CGuiControl* pControl, long nParam)
-{
-    if (m_pCustomData != NULL)
-    {
-        m_pCustomData->Reset();
-    }
-    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONFIRMATION);
-    m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CUSTOM_STATS);
-    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_CHARACTER_SELECT) != NULL)
-    {
-        m_pManager->AsWarriorsManager()->GetCharacterSelect()->UseCustomData();
-    }
-}
-
-// PC 0x0054AE60
-void CPanelCustomStats::OnMouseWheel(CGuiControl* pControl, long nParam)
-{
-    if (pControl != &m_lbStatDesc)
-    {
-        if (((CGuiMouseInfo*)nParam)->m_nWheel > 0)
-        {
-            OnRight(pControl, 1);
-        }
-        else
-        {
-            MoveStat(-1);
-        }
-    }
-}
-
-// PC 0x0054AEA0
-void CPanelCustomStats::OnArrowClick(CGuiControl* pControl, long nParam)
-{
-    if (pControl == &m_btnArrowLeft)
-    {
-        MoveStat(-1);
-    }
-    else if (pControl == &m_btnArrowRight)
-    {
-        OnRight(m_pActiveControl, 1);
     }
 }
 
