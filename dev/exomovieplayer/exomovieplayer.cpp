@@ -699,6 +699,23 @@ static void DrawMovieFrame(int nLeft, HBINK pBink, int nTop, int nFrameWidth, in
     D3DRender::cm_lpd3dDevice->SetPixelShader(NULL);
 }
 
+char* movie_play(char* sArguments)
+{
+    g_pAppBase->PlayBlockingMovie(sArguments, "");
+    return "Did you enjoy the movie?";
+}
+
+char* movie_play_blocking(char* sArguments)
+{
+    g_pAppBase->PlayBlockingMovie(sArguments, "");
+    return "Did you enjoy the movie?";
+}
+
+char* movie_stop(char* sArguments)
+{
+    return "Movie Stopped";
+}
+
 // PC 0x006800F0
 void CExoMoviePlayer::StopMovie()
 {

@@ -580,26 +580,26 @@ int CExoResMan::m_sbSupressMissingResources = 0;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+char* RIMStartTracking(char* sFileName)
+{
+    g_fpNRL = fopen(sFileName, "w");
+    if (g_fpNRL == NULL)
+    {
+        return "could not open file";
+    }
+    return "tracking begun";
+}
+
+char* RIMStopTracking(char* sArguments)
+{
+    if (g_fpNRL == NULL)
+    {
+        return "wasn't tracking";
+    }
+    fclose(g_fpNRL);
+    return "tracking stopped";
+}
 
 // PC 0x00654D20
 CResRef::CResRef()

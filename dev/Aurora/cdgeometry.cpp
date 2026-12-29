@@ -2,6 +2,50 @@
 
 #include "cdgeometry.h"
 
+float DistLineLine(Vector& vStart1, Vector& vEnd1, Vector& vStart2, Vector& vEnd2, Vector* pClosest1,
+                   Vector* pClosest2)
+{
+    Vector vLine1 = vEnd1 - vStart1;
+    Vector vLine2 = vEnd2 - vStart2;
+    Vector vOffset = vStart1 - vStart2;
+    float fA = vLine1 * vLine1;
+    float fB = vLine1 * vLine2;
+    float fC = vLine2 * vLine2;
+    float fD = vLine1 * vOffset;
+    float fE = vLine2 * vOffset;
+    float fDeterminant = fA * fC - fB * fB;
+    float fPosition1;
+    float fPosition2;
+    if (fDeterminant == 0.0f)
+    {
+        fPosition1 = 0.0f;
+        if (fB / fC != 0.0f)
+        {
+            fPosition2 = fD / fB;
+        }
+        else
+        {
+            fPosition2 = fE / fC;
+        }
+    }
+    else
+    {
+        fPosition1 = (fB * fE - fC * fD) / fDeterminant;
+        fPosition2 = (fA * fE - fB * fD) / fDeterminant;
+    }
+
+    Vector vDifference = vOffset + fPosition1 * vLine1 - fPosition2 * vLine2;
+    if (pClosest1 != 0)
+    {
+        *pClosest1 = vStart1 + fPosition1 * vLine1;
+    }
+    if (pClosest2 != 0)
+    {
+        *pClosest2 = vStart2 + fPosition2 * vLine2;
+    }
+    return vDifference * vDifference;
+}
+
 // PC 0x005D62A0
 float DistSegSeg(const Vector& vStart1, const Vector& vEnd1, const Vector& vStart2,
                  const Vector& vEnd2, Vector* pClosest1, Vector* pClosest2)
@@ -151,6 +195,23 @@ float DistPointSeg(const Vector& vPoint, const Vector& vStart, const Vector& vEn
     return fDistance;
 }
 
+float DistPointPlane(const Vector& vPoint, const Vector& vPlane, const Vector& vNormal, Vector* pClosest)
+{
+    float fProjection = -((vPoint - vPlane) * vNormal) / (vNormal * vNormal);
+    Vector vClosest = vPoint + vNormal * fProjection;
+    if (pClosest != 0)
+    {
+        *pClosest = vClosest;
+    }
+    return (vPoint - vClosest) * (vPoint - vClosest);
+}
+
+Vector ProjPointPlane(const Vector& vPoint, const Vector& vPlane, const Vector& vNormal)
+{
+    float fProjection = -((vPoint - vPlane) * vNormal) / (vNormal * vNormal);
+    return vPoint + vNormal * fProjection;
+}
+
 // PC 0x005D6740
 float DistPointParallelogram(const Vector& vPoint, const CCdParallelogram& cParallelogram,
                              const Vector& vNormal, Vector* pClosest)
@@ -243,6 +304,60 @@ float DistSegParallelogram(const Vector& vStart, const Vector& vEnd,
         *pClosest2 = vBest2;
     }
     return fBest;
+}
+
+float DistSegPlane(const Vector& vStart, const Vector& vEnd, const Vector& vPlane, const Vector& vNormal,
+                   Vector* pClosest)
+{
+    Vector vSegment = vEnd - vStart;
+    float fDenominator = vSegment * vNormal;
+    if (fDenominator == 0.0f)
+    {
+        return DistPointPlane(vStart, vPlane, vNormal, pClosest);
+    }
+    float fPosition = (vPlane - vStart) * vNormal / fDenominator;
+    if (fPosition < 0.0f)
+    {
+        return DistPointPlane(vStart, vPlane, vNormal, pClosest);
+    }
+    if (fPosition > 1.0f)
+    {
+        return DistPointPlane(vEnd, vPlane, vNormal, pClosest);
+    }
+    if (pClosest != 0)
+    {
+        *pClosest = vStart + vSegment * fPosition;
+    }
+    return 0.0f;
+}
+
+int IntersectSegPlane(const Vector& vStart, const Vector& vEnd, const Vector& vPlane, const Vector& vNormal,
+                      Vector* pIntersection)
+{
+    Vector vSegment = vEnd - vStart;
+    float fDenominator = vSegment * vNormal;
+    if (fDenominator == 0.0f)
+    {
+        if ((vStart - vPlane) * vNormal != 0.0f)
+        {
+            return 0;
+        }
+        if (pIntersection != 0)
+        {
+            *pIntersection = vStart;
+        }
+        return 1;
+    }
+    float fPosition = (vPlane - vStart) * vNormal / fDenominator;
+    if (fPosition < 0.0f || fPosition > 1.0f)
+    {
+        return 0;
+    }
+    if (pIntersection != 0)
+    {
+        *pIntersection = vStart + vSegment * fPosition;
+    }
+    return 1;
 }
 
 CCdParallelogram::CCdParallelogram(Vector& vCorner, Vector& vSide1, Vector& vSide2)

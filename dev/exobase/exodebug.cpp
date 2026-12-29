@@ -1,5 +1,6 @@
 #include "exobase.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <time.h>
 #include <sys/timeb.h>
 
@@ -13,6 +14,16 @@ const int CExoDebug::RESOURCE_LOG = 2;
 const int CExoDebug::COMBAT_LOG = 3;
 const int CExoDebug::DIALOG_LOG = 4;
 const int CExoDebug::MAX_LOG_FILES = 5;
+
+void* ExoMalloc(unsigned int nSize)
+{
+    return malloc(nSize);
+}
+
+void ExoFree(void* pMemory)
+{
+    free(pMemory);
+}
 
 // PC 0x00653380
 CExoDebug::CExoDebug()

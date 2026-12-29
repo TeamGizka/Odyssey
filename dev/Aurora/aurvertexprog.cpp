@@ -3122,3 +3122,20 @@ int VertexProgramManager::WriteShaders(const char* sFileName)
 {
     return 0;
 }
+
+char* writeshaders(char* sArguments)
+{
+    if (sArguments == NULL || *sArguments == 0)
+        return "writeshaders <filename>";
+    if (D3DRender::cm_VertexProgramManager.WriteShaders(sArguments))
+        return "Success";
+    return "Failed";
+}
+
+char* fixshaders(char* sArguments)
+{
+    D3DRender::cm_VertexProgramManager.DestroyShaders();
+    D3DRender::cm_VertexProgramManager.Initialize();
+    return "Success";
+}
+

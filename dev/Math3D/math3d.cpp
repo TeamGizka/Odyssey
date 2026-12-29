@@ -78,6 +78,22 @@ Vector Orth(const Vector& vector)
     return normalize(cross(vector, yaxis));
 }
 
+Vector RandomOrth(const Vector& vector)
+{
+    Vector vDirection = vector;
+    float fMagnitude = magnitude(vector);
+    if (fMagnitude != 0.0f)
+    {
+        vDirection = vector * (1.0f / fMagnitude);
+    }
+    Vector vFirst = Orth(vDirection);
+    Vector vSecond = cross(vDirection, vFirst);
+    float fAngle = (float)rand() * (1.0f / 32768.0f) * 2.0f * PI;
+    float fCosine = (float)cos(fAngle);
+    float fSine = (float)sin(fAngle);
+    return vFirst * fCosine + vSecond * fSine;
+}
+
 // PC 0x005C0480
 float BoxAbovePlane(const Vector& vMinimum, const Vector& vMaximum,
                     const Plane& plane)
@@ -137,6 +153,38 @@ bool CapsuleAABBIntersect(const Vector& vStart, const Vector& vEnd, float fRadiu
     }
     cPlane.m_vNormal = Vector(1.0f, 0.0f, 0.0f);
     if (SphereAbovePlane(vFirst, fRadius, cPlane) >= 0.0f && SphereAbovePlane(vSecond, fRadius, cPlane) >= 0.0f)
+    {
+        return false;
+    }
+    return true;
+}
+
+bool SphereAABBIntersect(const Vector& vCenter, float fRadius, const Vector& vMinimum, const Vector& vMaximum)
+{
+    Vector vOffset;
+    Plane cPlane;
+
+    vOffset = vCenter - vMinimum;
+
+    cPlane.m_vNormal = Vector(0.0f, 0.0f, -1.0f);
+    if (SphereAbovePlane(vOffset, fRadius, cPlane) >= 0.0f)
+    {
+        return false;
+    }
+    cPlane.m_vNormal = Vector(0.0f, -1.0f, 0.0f);
+    if (SphereAbovePlane(vOffset, fRadius, cPlane) >= 0.0f)
+    {
+        return false;
+    }
+    cPlane.m_vNormal = Vector(-1.0f, 0.0f, 0.0f);
+    if (SphereAbovePlane(vOffset, fRadius, cPlane) >= 0.0f)
+    {
+        return false;
+    }
+
+    vOffset = vCenter - vMaximum;
+
+    if (SphereAbovePlane(vOffset, fRadius, cPlane) >= 0.0f)
     {
         return false;
     }

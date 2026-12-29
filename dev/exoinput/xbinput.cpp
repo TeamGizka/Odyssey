@@ -308,11 +308,6 @@ static int s_bFirstInput = 1;
 //
 //
 //
-//
-//
-//
-//
-//
 
 // PC 0x00666850
 BOOL CALLBACK cbCtrlEnum(LPCDIDEVICEINSTANCE pInstance, LPVOID pContext)
@@ -369,6 +364,11 @@ BOOL CALLBACK cbCtrlFFEnum(LPCDIDEVICEINSTANCE pInstance, LPVOID pContext)
     pInput->m_pJoystick->EnumObjects(cbCtrlAxisSetup, pInput->m_pJoystick, DIDFT_AXIS);
     CreateForceFeedBack(pInput->m_pJoystick, pInput);
     return DIENUM_STOP;
+}
+
+BOOL CALLBACK EnumDevicesProcCB(LPCDIDEVICEINSTANCE pInstance, LPVOID pContext)
+{
+    return DIENUM_CONTINUE;
 }
 
 void getMouseGranularity(IDirectInputDevice8* pMouse)

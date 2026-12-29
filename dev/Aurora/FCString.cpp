@@ -78,6 +78,11 @@ void FCString_Clean()
     }
 }
 
+HRESULT CreateShaders(IDirect3DDevice9* pDevice)
+{
+    return S_OK;
+}
+
 CFCStringBase::CFCStringBase(CFontCache* pFontCache, unsigned long nWidth, unsigned long nHeight, BOOL bCopyText)
 {
     m_pFontCache = pFontCache;
@@ -1673,11 +1678,6 @@ void CFCStringBase::Render(IDirect3DDevice9* pDevice)
 //
 //
 //
-//
-//
-//
-//
-//
 // PC 0x00640770
 void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCache, const CMetaFont* pMetaFont,
                                   wchar_t* sText, unsigned int nColor, float fX, float fY, float fScaleX,
@@ -1920,3 +1920,41 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
         CFCStringBase::RestoreRenderStates(pDevice);
     }
 }
+
+HRESULT GetTextExtent(CFontCache* pFontCache, const CMetaFont* pMetaFont, wchar_t* sText, float* pfWidth,
+                      float* pfHeight, float fScaleX, float fScaleY)
+{
+    if (pMetaFont == NULL || pFontCache == NULL || pfWidth == NULL || pfHeight == NULL)
+    {
+        return S_OK;
+    }
+    *pfWidth = 0.0f;
+    *pfHeight = pMetaFont->GetHeight();
+    if (sText == NULL)
+    {
+        return S_OK;
+    }
+    CharPair cPair;
+    for (; *sText != 0; sText++)
+    {
+        cPair.m_nFontID = pMetaFont->GetFontID(*sText);
+        cPair.m_wChar = *sText;
+        float fScale;
+        if (pMetaFont->IsEaChar(*sText) == TRUE)
+        {
+            fScale = pMetaFont->m_fEaScale;
+        }
+        else
+        {
+            fScale = pMetaFont->m_fScale;
+        }
+        CharInfo* pInfo = pFontCache->GetChar(cPair);
+        if (pInfo == NULL || pInfo->m_nCacheState != 0)
+        {
+            return E_FAIL;
+        }
+        *pfWidth += (pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * fScaleX * fScale;
+    }
+    return S_OK;
+}
+
