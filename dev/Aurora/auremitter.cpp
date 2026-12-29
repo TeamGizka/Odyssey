@@ -299,6 +299,12 @@ Particle::Particle(PartEmitter* pEmitter, float fTime)
     totalparticles++;
 }
 
+// PC 0x0062FE60
+Particle::~Particle()
+{
+    --totalparticles;
+}
+
 // PC 0x006331B0
 void Particle::initialize(PartEmitter* pEmitter, float fTime, float fScale)
 {
@@ -2931,11 +2937,24 @@ void PartEmitter::DoPreRendering(Scene* pScene, float fTimeStep)
     }
 }
 
-CHitInfo g_EmitterHitInfo(1, 0);
 void PartEmitter::DoPostRendering()
 {
 }
 
+// PC 0x00635280
+void PartEmitter::ISRDoPreRendering(Scene* pScene, float fDistance)
+{
+    DoPreRendering(pScene, fDistance);
+}
+
+// PC 0x006329F0
+void PartEmitter::ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum)
+{
+    vMinimum = m_vOrigin - m_fRadius * Vector(1.0f, 1.0f, 1.0f);
+    vMaximum = m_vOrigin - m_fRadius * Vector(1.0f, 1.0f, 1.0f);
+}
+
+CHitInfo g_EmitterHitInfo(1, 0);
 // PC 0x0063CE90
 void PartEmitter::ISRRender(Scene* pScene)
 {

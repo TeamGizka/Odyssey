@@ -485,10 +485,7 @@ class Particle
 {
 public:
     Particle(PartEmitter* pEmitter, float fTime);
-    virtual ~Particle()
-    {
-        --totalparticles;
-    }
+    virtual ~Particle();
     virtual Particle* AsChunkyParticle() { return 0; }
     virtual void initialize(PartEmitter* pEmitter, float fTime, float fScale);
     void SetRandomDirection();
@@ -578,15 +575,9 @@ public:
     static void ClearDeadPool();
     static void CleanDeadParticles();
 
-    // PC 0x00635280
-    virtual void ISRDoPreRendering(Scene* pScene, float fDistance) { DoPreRendering(pScene, fDistance); }
+    virtual void ISRDoPreRendering(Scene* pScene, float fDistance);
     virtual bool ISRShouldTestVisibility() { return false; }
-    // PC 0x006329F0
-    virtual void ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum)
-    {
-        vMinimum = m_vOrigin - m_fRadius * Vector(1.0f, 1.0f, 1.0f);
-        vMaximum = m_vOrigin - m_fRadius * Vector(1.0f, 1.0f, 1.0f);
-    }
+    virtual void ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum);
     virtual void ISRRender(Scene* pScene);
     virtual void ISRDoPostRendering() {}
     // PC 0x00632AB0

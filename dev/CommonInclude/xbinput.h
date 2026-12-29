@@ -175,115 +175,13 @@ public:
     void MapControl(int, int, int, int);
 
     // The last direction and the present one in one value.
-    // PC 0x006660A0
-    int GetTransition(int nLastValue, int nValue)
-    {
-        switch (nLastValue)
-        {
-            case -1:
-                switch (nValue)
-                {
-                    case -1: return -3;
-                    case 0: return -2;
-                    default: return nValue == 1 ? 4 : 0;
-                }
-            case 0:
-                switch (nValue)
-                {
-                    case -1: return -1;
-                    case 0: break;
-                    default: return nValue == 1;
-                }
-                break;
-            case 1:
-                switch (nValue)
-                {
-                    case -1: return 5;
-                    case 0: return 2;
-                    default: return nValue == 1 ? 3 : 0;
-                }
-        }
-        return 0;
-    }
+    int GetTransition(int nLastValue, int nValue);
 
-    // PC 0x00666130
-    int GetThumbDirection(int nValue)
-    {
-        if (nValue < -THUMB_THRESHOLD)
-            return -1;
-        if (nValue > THUMB_THRESHOLD)
-            return 1;
-        return 0;
-    }
+    int GetThumbDirection(int nValue);
 
-    // PC 0x00666150
-    int GetDPadDirection(int nControl, int nValue, _XINPUT_GAMEPAD* pGamepad)
-    {
-        int nSign;
-        int nOpposite;
-        switch (nControl)
-        {
-            case CONTROL_DPAD_UP:
-                nOpposite = CONTROL_DPAD_DOWN;
-                nSign = 1;
-                break;
-            case CONTROL_DPAD_DOWN:
-                nOpposite = CONTROL_DPAD_UP;
-                nSign = -1;
-                break;
-            case CONTROL_DPAD_LEFT:
-                nOpposite = CONTROL_DPAD_RIGHT;
-                nSign = -1;
-                break;
-            case CONTROL_DPAD_RIGHT:
-                nOpposite = CONTROL_DPAD_LEFT;
-                nSign = 1;
-                break;
-            default:
-                nSign = 0;
-                nOpposite = -1;
-                break;
-        }
-        int nDirection;
-        if (nValue == 0)
-            nDirection = -(GetRawValue(pGamepad, nOpposite) * nSign);
-        else
-            nDirection = nSign * nValue;
-        return nDirection;
-    }
+    int GetDPadDirection(int nControl, int nValue, _XINPUT_GAMEPAD* pGamepad);
 
-    // PC 0x006661D0
-    float ApplyDeadZone(int nPort, int nControl, float fValue)
-    {
-        float fDeadZone;
-        float fSize = (float)fabs(fValue);
-        switch (nControl)
-        {
-            case CONTROL_THUMB_LX:
-                fDeadZone = m_aGamepads[nPort].m_fDeadZoneLX;
-                break;
-            case CONTROL_THUMB_LY:
-                fDeadZone = m_aGamepads[nPort].m_fDeadZoneLY;
-                break;
-            case CONTROL_THUMB_RX:
-                fDeadZone = m_aGamepads[nPort].m_fDeadZoneRX;
-                break;
-            case CONTROL_THUMB_RY:
-                fDeadZone = m_aGamepads[nPort].m_fDeadZoneRY;
-                break;
-            default:
-                fDeadZone = 1.0f;
-                break;
-        }
-        if (fSize > fDeadZone)
-        {
-            fSize = (fSize - fDeadZone) / (1.0f - fDeadZone);
-            if (fValue < 0.0f)
-                return -fSize;
-            return fSize;
-        }
-        return 0.0f;
-    }
+    float ApplyDeadZone(int nPort, int nControl, float fValue);
     BOOL GetKeyDown(int nKey) { return m_aKeyState[nKey] & 0x80; }
     BOOL GetKeyPressed(int nKey) { return GetKeyDown(nKey) && !(m_aLastKeyState[nKey] & 0x80); }
     unsigned char m_aKeyState[256];         // +0
