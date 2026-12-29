@@ -971,11 +971,11 @@ int GenericController::GetFloatValue(float fTime, MdlNodeAnim* pNode, float& fVa
 
     if (nKey == 0)
     {
-        fValue = pNode->m_lControllerData.m_pList[m_nColumnIndex];
+        fValue = pNode->m_lControllerData[m_nColumnIndex];
     }
     else if (nKey == m_nRows)
     {
-        fValue = pNode->m_lControllerData.m_pList[nValues * (nKey - 1) + m_nColumnIndex];
+        fValue = pNode->m_lControllerData[nValues * (nKey - 1) + m_nColumnIndex];
     }
     else
     {
@@ -990,7 +990,7 @@ int GenericController::GetFloatValue(float fTime, MdlNodeAnim* pNode, float& fVa
         else
         {
             int nIndex = nValues * (nKey - 1);
-            float* pfKey = &pNode->m_lControllerData.m_pList[m_nColumnIndex + nIndex];
+            float* pfKey = &pNode->m_lControllerData[m_nColumnIndex + nIndex];
             fValue = (1.0f - fAlpha) * pfKey[0] + fAlpha * pfKey[1];
         }
     }
@@ -1063,17 +1063,17 @@ int GenericController::GetVectorValue(float fTime, MdlNodeAnim* pNode, Vector& v
     if (nKey == 0)
     {
         nIndex = m_nColumnIndex;
-        vValue.m_fX = pNode->m_lControllerData.m_pList[nIndex++];
-        vValue.m_fY = pNode->m_lControllerData.m_pList[nIndex++];
-        vValue.m_fZ = pNode->m_lControllerData.m_pList[nIndex];
+        vValue.m_fX = pNode->m_lControllerData[nIndex++];
+        vValue.m_fY = pNode->m_lControllerData[nIndex++];
+        vValue.m_fZ = pNode->m_lControllerData[nIndex];
         vValue = vValue * fScale;
     }
     else if (nKey == m_nRows)
     {
         nIndex = m_nColumnIndex + nValues * (nKey - 1);
-        vValue.m_fX = pNode->m_lControllerData.m_pList[nIndex++];
-        vValue.m_fY = pNode->m_lControllerData.m_pList[nIndex++];
-        vValue.m_fZ = pNode->m_lControllerData.m_pList[nIndex];
+        vValue.m_fX = pNode->m_lControllerData[nIndex++];
+        vValue.m_fY = pNode->m_lControllerData[nIndex++];
+        vValue.m_fZ = pNode->m_lControllerData[nIndex];
         vValue = vValue * fScale;
     }
     else
@@ -1082,32 +1082,32 @@ int GenericController::GetVectorValue(float fTime, MdlNodeAnim* pNode, Vector& v
         if (bBezier)
         {
             nIndex += m_nColumnIndex;
-            valuea.m_fX = pNode->m_lControllerData.m_pList[nIndex];
-            valuea.m_fY = pNode->m_lControllerData.m_pList[nIndex + 1];
-            valuea.m_fZ = pNode->m_lControllerData.m_pList[nIndex + 2];
-            valueb.m_fX = pNode->m_lControllerData.m_pList[nIndex + 9];
-            valueb.m_fY = pNode->m_lControllerData.m_pList[nIndex + 10];
-            valueb.m_fZ = pNode->m_lControllerData.m_pList[nIndex + 11];
+            valuea.m_fX = pNode->m_lControllerData[nIndex];
+            valuea.m_fY = pNode->m_lControllerData[nIndex + 1];
+            valuea.m_fZ = pNode->m_lControllerData[nIndex + 2];
+            valueb.m_fX = pNode->m_lControllerData[nIndex + 9];
+            valueb.m_fY = pNode->m_lControllerData[nIndex + 10];
+            valueb.m_fZ = pNode->m_lControllerData[nIndex + 11];
 
             Vector vTangentB;
             Vector vTangentA;
-            vTangentA.m_fX = pNode->m_lControllerData.m_pList[nIndex + 6];
-            vTangentA.m_fY = pNode->m_lControllerData.m_pList[nIndex + 7];
-            vTangentA.m_fZ = pNode->m_lControllerData.m_pList[nIndex + 8];
-            vTangentB.m_fX = pNode->m_lControllerData.m_pList[nIndex + 12];
-            vTangentB.m_fY = pNode->m_lControllerData.m_pList[nIndex + 13];
-            vTangentB.m_fZ = pNode->m_lControllerData.m_pList[nIndex + 14];
+            vTangentA.m_fX = pNode->m_lControllerData[nIndex + 6];
+            vTangentA.m_fY = pNode->m_lControllerData[nIndex + 7];
+            vTangentA.m_fZ = pNode->m_lControllerData[nIndex + 8];
+            vTangentB.m_fX = pNode->m_lControllerData[nIndex + 12];
+            vTangentB.m_fY = pNode->m_lControllerData[nIndex + 13];
+            vTangentB.m_fZ = pNode->m_lControllerData[nIndex + 14];
             vValue = InterpolateBezier(valuea, valueb, valuea + vTangentA, valueb + vTangentB, fAlpha) * fScale;
         }
         else
         {
             nIndex += m_nColumnIndex;
-            valuea.m_fX = pNode->m_lControllerData.m_pList[nIndex++];
-            valuea.m_fY = pNode->m_lControllerData.m_pList[nIndex++];
-            valuea.m_fZ = pNode->m_lControllerData.m_pList[nIndex++];
-            valueb.m_fX = pNode->m_lControllerData.m_pList[nIndex++];
-            valueb.m_fY = pNode->m_lControllerData.m_pList[nIndex++];
-            valueb.m_fZ = pNode->m_lControllerData.m_pList[nIndex];
+            valuea.m_fX = pNode->m_lControllerData[nIndex++];
+            valuea.m_fY = pNode->m_lControllerData[nIndex++];
+            valuea.m_fZ = pNode->m_lControllerData[nIndex++];
+            valueb.m_fX = pNode->m_lControllerData[nIndex++];
+            valueb.m_fY = pNode->m_lControllerData[nIndex++];
+            valueb.m_fZ = pNode->m_lControllerData[nIndex];
             vValue = Interpolate(valuea, valueb, fAlpha) * fScale;
         }
     }

@@ -2527,7 +2527,7 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
     float fFadePerMeter = bFade ? fAlpha / fRadius : 0.0f;
     for (int i = 0; i < lstCasters.m_nCount; i++)
     {
-        Gob* pGob = lstCasters.m_pList[i];
+        Gob* pGob = lstCasters[i];
         D3DRender::Clear(CLEAR_STENCIL);
         D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
         D3DRender::SetColorMask(FALSE, FALSE, FALSE, FALSE);
@@ -4262,12 +4262,12 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
         List<Vector>& lstVertices = ((MdlNodeAABB*)pNode)->m_lVertices;
         if (lstVertices.m_nCount > 0)
         {
-            vTransformed = pTriMesh->m_qOrientation * lstVertices.m_pList[0];
+            vTransformed = pTriMesh->m_qOrientation * lstVertices[0];
             vMin = vTransformed;
             vMax = vTransformed;
             for (i = 1; i < lstVertices.m_nCount; i++)
             {
-                vTransformed = pTriMesh->m_qOrientation * lstVertices.m_pList[i];
+                vTransformed = pTriMesh->m_qOrientation * lstVertices[i];
                 EXTEND_BOX(vMin, vMax, vTransformed);
             }
             vMin += pTriMesh->m_vPosition;

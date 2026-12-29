@@ -146,20 +146,20 @@ bool CapsuleAABBIntersect(const Vector& vStart, const Vector& vEnd, float fRadiu
 // PC 0x005C43B0
 Vector VectorMax(List<Vector>& vectors)
 {
-    Vector vResult = vectors.m_pList[0];
+    Vector vResult = vectors[0];
     for (int i = 0; i < vectors.m_nCount; i++)
     {
-        if (!(vResult.m_fX > vectors.m_pList[i].m_fX))
+        if (!(vResult.m_fX > vectors[i].m_fX))
         {
-            vResult.m_fX = vectors.m_pList[i].m_fX;
+            vResult.m_fX = vectors[i].m_fX;
         }
-        if (!(vResult.m_fY > vectors.m_pList[i].m_fY))
+        if (!(vResult.m_fY > vectors[i].m_fY))
         {
-            vResult.m_fY = vectors.m_pList[i].m_fY;
+            vResult.m_fY = vectors[i].m_fY;
         }
-        if (!(vResult.m_fZ > vectors.m_pList[i].m_fZ))
+        if (!(vResult.m_fZ > vectors[i].m_fZ))
         {
-            vResult.m_fZ = vectors.m_pList[i].m_fZ;
+            vResult.m_fZ = vectors[i].m_fZ;
         }
     }
     return vResult;
@@ -167,20 +167,20 @@ Vector VectorMax(List<Vector>& vectors)
 // PC 0x005C4570
 Vector VectorMin(List<Vector>& vectors)
 {
-    Vector vResult = vectors.m_pList[0];
+    Vector vResult = vectors[0];
     for (int i = 0; i < vectors.m_nCount; i++)
     {
-        if (!(vResult.m_fX < vectors.m_pList[i].m_fX))
+        if (!(vResult.m_fX < vectors[i].m_fX))
         {
-            vResult.m_fX = vectors.m_pList[i].m_fX;
+            vResult.m_fX = vectors[i].m_fX;
         }
-        if (!(vResult.m_fY < vectors.m_pList[i].m_fY))
+        if (!(vResult.m_fY < vectors[i].m_fY))
         {
-            vResult.m_fY = vectors.m_pList[i].m_fY;
+            vResult.m_fY = vectors[i].m_fY;
         }
-        if (!(vResult.m_fZ < vectors.m_pList[i].m_fZ))
+        if (!(vResult.m_fZ < vectors[i].m_fZ))
         {
-            vResult.m_fZ = vectors.m_pList[i].m_fZ;
+            vResult.m_fZ = vectors[i].m_fZ;
         }
     }
     return vResult;
