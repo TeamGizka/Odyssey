@@ -48,6 +48,108 @@ int AurATIFragmentShaderAvailable()
     return returnval;
 }
 
+int AurMultiTextureAvailable()
+{
+    static int returnval = -1;
+
+    if (returnval == -1)
+    {
+        returnval = (ARB_MULTITEXTURE_BIT & existingextensions) ==
+                    ARB_MULTITEXTURE_BIT;
+    }
+
+    return returnval;
+}
+
+int AurVertexProgramsNVAvailable()
+{
+    static int returnval = -1;
+
+    if (returnval == -1)
+    {
+        unsigned int nBits = NV_VERTEX_PROGRAMS_BIT;
+        returnval = (nBits & existingextensions) == nBits;
+    }
+
+    return returnval;
+}
+
+int AurVertexProgramsARBAvailable()
+{
+    static int returnval = -1;
+
+    if (returnval == -1)
+    {
+        unsigned int nBits = GL_ARB_VERTEX_PROGRAM_BIT;
+        returnval = (nBits & existingextensions) == nBits;
+    }
+
+    return returnval;
+}
+
+// PC 0x0061D2A0
+int AurVertexProgramsAvailable()
+{
+    static int returnval = -1;
+
+    if (returnval == -1)
+    {
+        returnval = AurVertexProgramsARBAvailable() | AurVertexProgramsNVAvailable();
+    }
+
+    return returnval;
+}
+
+// PC 0x0061D300
+int AurCubeMapAvailable()
+{
+    static int returnval = -1;
+
+    if (returnval == -1)
+    {
+        unsigned int nBits = EXT_TEXTURE_CUBE_MAP_BIT | ARB_MULTITEXTURE_BIT;
+
+        returnval = (nBits & existingextensions) == nBits;
+    }
+
+    return returnval;
+}
+
+bool CheckExtension(char* sExtension, unsigned char const* sExtensions)
+{
+    unsigned char const* pExtension = sExtensions;
+    unsigned int nExtensionLength = strlen(sExtension);
+    unsigned char const* pEnd = sExtensions + strlen((char const*)sExtensions);
+
+    while (pExtension < pEnd)
+    {
+        int nTokenLength = strcspn((char const*)pExtension, " ");
+
+        if (nExtensionLength == nTokenLength &&
+            strncmp(sExtension, (char const*)pExtension, nTokenLength) == 0)
+        {
+            return true;
+        }
+
+        pExtension += nTokenLength + 1;
+    }
+
+    return false;
+}
+
+// PC 0x0061D330
+int AurGetAvailableStencilBits()
+{
+    static int returnval = -1;
+
+    if (returnval == -1)
+    {
+        D3DRender::GetStencilBits(&returnval);
+    }
+
+    return returnval;
+}
+
 // PC 0x0061D350
 int AurBumpMapAvailable()
 {
@@ -81,19 +183,6 @@ int AurBumpMapAvailable()
     return returnval;
 }
 
-int AurVertexProgramsARBAvailable()
-{
-    static int returnval = -1;
-
-    if (returnval == -1)
-    {
-        unsigned int nBits = GL_ARB_VERTEX_PROGRAM_BIT;
-        returnval = (nBits & existingextensions) == nBits;
-    }
-
-    return returnval;
-}
-
 // PC 0x0061D3D0
 int AurOnePassEnvMapAvailable()
 {
@@ -102,92 +191,6 @@ int AurOnePassEnvMapAvailable()
     if (returnval == -1)
     {
         returnval = AurMultiTextureAvailable() & AurPixelShadersAvailable();
-    }
-
-    return returnval;
-}
-
-int AurVertexProgramsNVAvailable()
-{
-    static int returnval = -1;
-
-    if (returnval == -1)
-    {
-        unsigned int nBits = NV_VERTEX_PROGRAMS_BIT;
-        returnval = (nBits & existingextensions) == nBits;
-    }
-
-    return returnval;
-}
-
-// PC 0x0061D2A0
-int AurVertexProgramsAvailable()
-{
-    static int returnval = -1;
-
-    if (returnval == -1)
-    {
-        returnval = AurVertexProgramsARBAvailable() | AurVertexProgramsNVAvailable();
-    }
-
-    return returnval;
-}
-// PC 0x0061D300
-int AurCubeMapAvailable()
-{
-    static int returnval = -1;
-
-    if (returnval == -1)
-    {
-        unsigned int nBits = EXT_TEXTURE_CUBE_MAP_BIT | ARB_MULTITEXTURE_BIT;
-
-        returnval = (nBits & existingextensions) == nBits;
-    }
-
-    return returnval;
-}
-bool CheckExtension(char* sExtension, unsigned char const* sExtensions)
-{
-    unsigned char const* pExtension = sExtensions;
-    unsigned int nExtensionLength = strlen(sExtension);
-    unsigned char const* pEnd = sExtensions + strlen((char const*)sExtensions);
-
-    while (pExtension < pEnd)
-    {
-        int nTokenLength = strcspn((char const*)pExtension, " ");
-
-        if (nExtensionLength == nTokenLength &&
-            strncmp(sExtension, (char const*)pExtension, nTokenLength) == 0)
-        {
-            return true;
-        }
-
-        pExtension += nTokenLength + 1;
-    }
-
-    return false;
-}
-// PC 0x0061D330
-int AurGetAvailableStencilBits()
-{
-    static int returnval = -1;
-
-    if (returnval == -1)
-    {
-        D3DRender::GetStencilBits(&returnval);
-    }
-
-    return returnval;
-}
-
-int AurMultiTextureAvailable()
-{
-    static int returnval = -1;
-
-    if (returnval == -1)
-    {
-        returnval = (ARB_MULTITEXTURE_BIT & existingextensions) ==
-                    ARB_MULTITEXTURE_BIT;
     }
 
     return returnval;
