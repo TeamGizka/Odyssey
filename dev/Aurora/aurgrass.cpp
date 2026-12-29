@@ -683,14 +683,16 @@ char* grassfar(char* sArguments)
 
 char* grassambient(char* sArguments)
 {
-    Vector vAmbient;
+    float fRed;
+    float fGreen;
+    float fBlue;
     int i;
 
-    if (sscanf(sArguments, "%f%f%f", &vAmbient.m_fX, &vAmbient.m_fY, &vAmbient.m_fZ) >= 3)
+    if (sscanf(sArguments, "%f%f%f", &fRed, &fGreen, &fBlue) >= 3)
     {
         for (i = 0; i < g_GrassInfo.m_nCount; i++)
         {
-            g_GrassInfo[i].m_vAmbient = vAmbient;
+            g_GrassInfo[i].m_vAmbient = Vector(fRed, fGreen, fBlue);
         }
     }
     safestrcpy(g_sConsoleBuffer, "No grass in use.", sizeof(returnvalue));
@@ -708,14 +710,16 @@ char* grassambient(char* sArguments)
 
 char* grassdiffuse(char* sArguments)
 {
-    Vector vDiffuse;
+    float fRed;
+    float fGreen;
+    float fBlue;
     int i;
 
-    if (sscanf(sArguments, "%f%f%f", &vDiffuse.m_fX, &vDiffuse.m_fY, &vDiffuse.m_fZ) >= 3)
+    if (sscanf(sArguments, "%f%f%f", &fRed, &fGreen, &fBlue) >= 3)
     {
         for (i = 0; i < g_GrassInfo.m_nCount; i++)
         {
-            g_GrassInfo[i].m_vDiffuse = vDiffuse;
+            g_GrassInfo[i].m_vDiffuse = Vector(fRed, fGreen, fBlue);
         }
     }
     safestrcpy(g_sConsoleBuffer, "No grass in use.", sizeof(returnvalue));
