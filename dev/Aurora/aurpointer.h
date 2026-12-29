@@ -36,6 +36,11 @@ public:
         return m_pObject;
     }
 
+    void Clear()
+    {
+        m_pObject = 0;
+    }
+
 
 
 
@@ -99,12 +104,16 @@ template <class T> SafePointer<T>& SafePointer<T>::operator=(T* pObject)
     return *this;
 }
 
+template <class T> inline void ClearSafePointer(SafePointer<T>* pPointer)
+{
+    pPointer->Clear();
+}
+
 template <class T> SafePointerList<T>::~SafePointerList()
 {
     for (int i = m_lstSafePointers.m_nCount - 1; i >= 0; i--)
     {
-        SafePointer<T>* pPointer = m_lstSafePointers[i];
-        pPointer->m_pObject = 0;
+        ClearSafePointer(m_lstSafePointers[i]);
     }
     m_lstSafePointers.SetSize(0);
 }
