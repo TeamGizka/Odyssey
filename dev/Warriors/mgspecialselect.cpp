@@ -195,7 +195,7 @@ CPanelMGSpecialSelect::CPanelMGSpecialSelect(CGuiManager* pManager)
     AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnChangeFocusSelected);
     AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnChangeFocus);
     AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnChangeFocus);
-    AddEvent(GUIEVENT_MOUSE_ENTER, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnMouseEnter);
+    AddEvent(GUIEVENT_MOUSE_ENTER, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnMouseMove);
     AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnBackButton);
     StopLoadFromLayout();
     m_lblDescription.m_bEnabled = FALSE;
@@ -711,6 +711,11 @@ void CPanelMGSpecialSelect::OnChangeFocusSelected(CGuiControl* pControl, long nP
     }
     else
         UpdateDescription();
+}
+
+void CPanelMGSpecialSelect::OnMouseMove(CGuiControl* pControl, long nParam)
+{
+    CGuiManager::m_MouseInfo.ShowMouseCursor();
 }
 
 // PC 0x005918F0

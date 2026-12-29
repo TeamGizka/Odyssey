@@ -52,9 +52,9 @@ public:
     void OnRStickDown(CGuiControl* pControl, long nParam);
     void OnRStickUp(CGuiControl* pControl, long nParam);
     void UpdateNextButton();
-    void OnMouseEnter(CGuiControl* pControl, long nParam)
-    {
-    }
+
+    // The buttons, labels and lists of the panel; the first button has no
+    // control in the layout file
 
     CGuiButton m_btnReserved212;            // +212, not in the layout
     CGuiButton m_btnBack;                   // +920
