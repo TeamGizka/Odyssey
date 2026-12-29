@@ -28,7 +28,6 @@
 #include "canimbase.h"
 #include "ccollisionmesh.h"
 #include "artplaceablemesh.h"
-#include "cbehaviourcamera.h"
 
 #define MAX_SELECTABLE_OBJECTS      32
 #define SELECTABLE_NEAR_RANGE       0.5f
@@ -51,6 +50,7 @@ const unsigned char CObjectStorage::RC_AREAMISMATCH = 9;
 const int CObjectStorageLists::USE_DEFAULT_DYNAMIC_LIST_SIZE = -1;
 const int CObjectStorageLists::MINIMUM_DYNAMIC_LIST_SIZE = 8;
 
+//
 //
 //
 //
@@ -1682,6 +1682,37 @@ CGameObject* CObjectStorage::GetGameObject(unsigned int nArea, unsigned int nObj
     return NULL;
 }
 
+// PC 0x004610B0
+unsigned char CObjectStorage::GetGameObject(const CObjectId& oid, CGameObject** ppObject)
+{
+    switch (oid.GetObjectType())
+    {
+    case OBJECT_TYPE_CREATURE:
+        return m_lCreatures.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_TRIGGER:
+        return m_lTriggers.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_PLACEABLE:
+        return m_lPlaceables.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_WAYPOINT:
+        return m_lWaypoints.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_SOUND:
+        return m_lSoundObjects.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_CROWD:
+        return m_lCrowdObjects.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_PLAYERCREATURE:
+        return m_lPlayerCreatures.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_AREA:
+        return m_lAreas.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_PROJECTILE:
+        return m_lProjectiles.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_STORE:
+        return m_lStores.GetGameObject(oid, ppObject);
+    case OBJECT_TYPE_CAMERAWAYPOINT:
+        return m_lCameraWaypoints.GetGameObject(oid, ppObject);
+    }
+    return RC_UNKNOWNTYPE;
+}
+
 // PC 0x00460300
 CGameObject* CObjectStorage::GetTotalGameObject(unsigned int nArea, unsigned int nObjectType, unsigned int nIndex)
 {
@@ -1723,37 +1754,6 @@ CCreature* CObjectStorage::GetCreature(const CObjectId& oid)
         pCreature = pObject->AsCCreature();
     }
     return pCreature;
-}
-
-// PC 0x004610B0
-unsigned char CObjectStorage::GetGameObject(const CObjectId& oid, CGameObject** ppObject)
-{
-    switch (oid.GetObjectType())
-    {
-    case OBJECT_TYPE_CREATURE:
-        return m_lCreatures.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_TRIGGER:
-        return m_lTriggers.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_PLACEABLE:
-        return m_lPlaceables.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_WAYPOINT:
-        return m_lWaypoints.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_SOUND:
-        return m_lSoundObjects.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_CROWD:
-        return m_lCrowdObjects.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_PLAYERCREATURE:
-        return m_lPlayerCreatures.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_AREA:
-        return m_lAreas.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_PROJECTILE:
-        return m_lProjectiles.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_STORE:
-        return m_lStores.GetGameObject(oid, ppObject);
-    case OBJECT_TYPE_CAMERAWAYPOINT:
-        return m_lCameraWaypoints.GetGameObject(oid, ppObject);
-    }
-    return RC_UNKNOWNTYPE;
 }
 
 // PC 0x00461200
