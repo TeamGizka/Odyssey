@@ -17,7 +17,7 @@ void AurDeleteAllFonts();
 
 extern int g_DeleteBasicTextures;
 
-IDirect3D9* g_pD3D;
+//
 
 CAurora* CAurInternal::AuroraInstance;
 int CAurInternal::AuroraCount;
@@ -176,7 +176,7 @@ int CAurInternalDX::Initialize(HWND hApplicationWindow, HWND hRenderWindow,
         RenderSystem::Shutdown();
         return FALSE;
     }
-    g_pD3D = RenderSystem::lpD3D;
+    D3DRender::cm_lpd3d = RenderSystem::lpD3D;
     D3DRender::SetD3DDevice(RenderSystem::pCurDev->m_pD3DDevice);
     D3DRender::SetMultiSampleType(D3DMULTISAMPLE_NONE);
     ShowWindow(hApplicationWindow, SW_SHOWNORMAL);

@@ -205,6 +205,7 @@ struct RenderVertexVTC
     float v;
 };
 
+struct BINK;
 class CAurTexture;
 class CBaseMaterial;
 class ImmRender;
@@ -299,8 +300,34 @@ struct PixelShaderLoad
 #define CLEAR_DEPTH_STENCIL         2
 #define CLEAR_STENCIL               4
 
+namespace AurDirectX
+{
+class RequestPoolManager;
+}
+
 class D3DRender
 {
+    friend class AurDirectX::RequestPoolManager;
+    friend class CAurFont;
+    friend class CAurGUIBitfieldInternal;
+    friend class CAurGUIStringInternal;
+    friend class CAurInternalDX;
+    friend class CAurTriangleBin;
+    friend class CCacheFontManager;
+    friend class CExoMoviePlayer;
+    friend class PartSkin;
+    friend class PartTriMesh;
+    friend class Scene;
+    friend class VertexProgram;
+    friend class VertexProgramManager;
+    friend void AurGUIViewport(int nX, int nY, int nWidth, int nHeight);
+    friend void AurRenderStrings();
+    friend void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare);
+    friend void CreateMovieResources(unsigned int nMovieWidth, unsigned int nMovieHeight);
+    friend void DrawMovieFrame(int nLeft, BINK* pBink, int nTop, int nFrameWidth, int nFrameHeight);
+    friend void RenderBumpedIrradiance(PartTriMesh* pPart);
+    friend void RenderSkinnedVP(PartSkin* pPart);
+
 public:
     enum { INVALID_POOL = 0xFFFFFFFF };
     // Fewest quads the shared quad index buffer is built for.
@@ -415,7 +442,10 @@ public:
     static IDirect3DTexture9* cm_pBrightenGreenTexture;
     static IDirect3DTexture9* cm_pBrightenBlueTexture;
 
+private:
+    static IDirect3D9* cm_lpd3d;
     static IDirect3DDevice9* cm_lpd3dDevice;
+public:
     static D3DCOLOR cm_pfClearColor;
     static DWORD cm_dwClearStencil;
     static CAurTexture* m_pFilmNoiseTexture;
@@ -522,7 +552,9 @@ public:
     static void DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& lstVertices);
     static void SetColorv(const float* pfColor);
     static void SetColor4f(float fRed, float fGreen, float fBlue, float fAlpha);
+private:
     static D3DCOLORVALUE cm_matDiffuseColor;
+public:
     static void PushAttrib(unsigned int nMask);
     static void PopAttrib();
     static void SetBlendFunc(Aurora::AuroraBlendModes nSource, Aurora::AuroraBlendModes nDestination);
@@ -557,9 +589,11 @@ public:
     static float cm_fBrightenFadeTime;
     static float cm_fBrightenFadeTimeLeft;
     static bool cm_bBrightenUseGamma;
+private:
     static unsigned char cm_rgRedBrightenCurve[256];
     static unsigned char cm_rgGreenBrightenCurve[256];
     static unsigned char cm_rgBlueBrightenCurve[256];
+public:
     static float cm_fPixelFlareThreshhold[4];
     static Vector m_vSaturation0Multiplier;
     static Vector m_vSaturation1Multiplier;
@@ -632,12 +666,18 @@ public:
     static bool m_bScanNoiseEnabled;
     static bool m_bDepthOfFieldEnabled;
     static unsigned long cm_dwCurrentTransformState;
+private:
     static D3DVIEWPORT9 cm_D3DViewPort;
+public:
     static int cm_nLastUsedVertexBuffer;
+private:
     static ID3DXMatrixStack* cm_pProjectionStack;
     static ID3DXMatrixStack* cm_pViewStack;
+public:
     static ID3DXMatrixStack* cm_pWorldStack;
+private:
     static ID3DXMatrixStack* cm_pTextureStack;
+public:
     static void SetTransform(Aurora::AuroraTransStates nState);
     static void SwapBuffers(HDC hDC);
     static List<IDirect3DBaseTexture9*> cm_listTextureList;
@@ -645,7 +685,9 @@ public:
     static IDirect3DBaseTexture9* cm_pCurrentProcessingTexture;
     static TextureInfo* cm_pCurrentTextureInfo;
     static unsigned int cm_nCurrentProcessingTextureIndex;
-    static unsigned int cm_nD3DCurrentTID[8];
+private:
+    static unsigned int cm_nD3DCurrentTID[4];
+public:
     static void BindTexture(Aurora::AuroraEnableEnums nTarget, unsigned int nTexture);
     static void DeleteTextures(unsigned int nCount, const unsigned int* pTextures);
     static void GenTextures(unsigned int nCount, unsigned int* pTextures);

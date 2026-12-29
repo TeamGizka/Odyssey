@@ -56,29 +56,19 @@ float g_afConvolutionWeights[28] =
     0.0f, 0.0f, 0.0f
 };
 extern float DeltaT;
-int visualizepass6 = 1;
 extern bool g_LogRenderPaths;
-IDirect3DPixelShader9* g_pPassv1Shader = 0;
-IDirect3DPixelShader9* g_pPasst0Shader = 0;
-IDirect3DPixelShader9* g_pPasst1Shader = 0;
-IDirect3DPixelShader9* g_pPasst2Shader = 0;
-IDirect3DPixelShader9* g_pPasst3Shader = 0;
-IDirect3DPixelShader9* g_pPass0coordShader = 0;
-IDirect3DPixelShader9* g_pPass1coordShader = 0;
-IDirect3DPixelShader9* g_pPass2coordShader = 0;
-IDirect3DPixelShader9* g_pPass3coordShader = 0;
-IDirect3DPixelShader9* g_pTintedDecalAlphaTexShader = 0;
-IDirect3DPixelShader9* g_pDecal4Shader = 0;
-IDirect3DPixelShader9* g_pDecal3Shader = 0;
-IDirect3DPixelShader9* g_pFilmNoiseShader = 0;
-IDirect3DPixelShader9* g_pShockDistortionShader = 0;
-IDirect3DPixelShader9* g_pDepthOfFieldShader64Shader = 0;
-IDirect3DPixelShader9* g_pDepthOfFieldShader256Shader = 0;
-IDirect3DDevice9* D3DRender::cm_lpd3dDevice = 0;
-ID3DXMatrixStack* D3DRender::cm_pWorldStack = 0;
-ID3DXMatrixStack* D3DRender::cm_pProjectionStack = 0;
-ID3DXMatrixStack* D3DRender::cm_pTextureStack = 0;
-ID3DXMatrixStack* D3DRender::cm_pViewStack = 0;
+IDirect3D9* D3DRender::cm_lpd3d;
+IDirect3DDevice9* D3DRender::cm_lpd3dDevice;
+ID3DXMatrixStack* D3DRender::cm_pWorldStack;
+ID3DXMatrixStack* D3DRender::cm_pViewStack;
+ID3DXMatrixStack* D3DRender::cm_pProjectionStack;
+ID3DXMatrixStack* D3DRender::cm_pTextureStack;
+D3DVIEWPORT9 D3DRender::cm_D3DViewPort;
+D3DCOLORVALUE D3DRender::cm_matDiffuseColor;
+unsigned char D3DRender::cm_rgRedBrightenCurve[256];
+unsigned char D3DRender::cm_rgGreenBrightenCurve[256];
+unsigned char D3DRender::cm_rgBlueBrightenCurve[256];
+unsigned int D3DRender::cm_nD3DCurrentTID[4];
 IDirect3DTexture9* D3DRender::cm_pBrightenRedTexture = 0;
 IDirect3DTexture9* D3DRender::cm_pBrightenGreenTexture = 0;
 IDirect3DTexture9* D3DRender::cm_pBrightenBlueTexture = 0;
@@ -104,10 +94,22 @@ CAurTexture* D3DRender::m_pAccumulationMaskTexture = 0;
 bool D3DRender::cm_bEnabledVertexProgram = false;
 int D3DRender::cm_bProgramLoaded = 0;
 IDirect3DPixelShader9* g_pPassv0Shader = 0;
+IDirect3DPixelShader9* g_pPassv1Shader = 0;
+IDirect3DPixelShader9* g_pPasst0Shader = 0;
+IDirect3DPixelShader9* g_pPasst1Shader = 0;
+IDirect3DPixelShader9* g_pPasst2Shader = 0;
+IDirect3DPixelShader9* g_pPasst3Shader = 0;
+IDirect3DPixelShader9* g_pPass0coordShader = 0;
+IDirect3DPixelShader9* g_pPass1coordShader = 0;
+IDirect3DPixelShader9* g_pPass2coordShader = 0;
+IDirect3DPixelShader9* g_pPass3coordShader = 0;
 IDirect3DPixelShader9* g_pDecalAlpha4Shader = 0;
 IDirect3DPixelShader9* g_pDecalShader = 0;
 IDirect3DPixelShader9* g_pTintedDecalShader = 0;
+IDirect3DPixelShader9* g_pTintedDecalAlphaTexShader = 0;
 IDirect3DPixelShader9* g_pDecalRimLightTintMaskShader = 0;
+IDirect3DPixelShader9* g_pDecal4Shader = 0;
+IDirect3DPixelShader9* g_pDecal3Shader = 0;
 IDirect3DPixelShader9* g_pFogShader = 0;
 IDirect3DPixelShader9* g_pEnvShader = 0;
 IDirect3DPixelShader9* g_pLightMapShader = 0;
@@ -119,11 +121,13 @@ IDirect3DPixelShader9* g_pBumpyShinyShader = 0;
 IDirect3DPixelShader9* g_pBumpShinyUnlitShader = 0;
 IDirect3DPixelShader9* g_pBumpyShinyOceanShader = 0;
 IDirect3DPixelShader9* g_pPerPixelFlareShader = 0;
+IDirect3DPixelShader9* g_pFilmNoiseShader = 0;
 IDirect3DPixelShader9* g_pAccumulationShader = 0;
 IDirect3DPixelShader9* g_pSaturationShader = 0;
 IDirect3DPixelShader9* g_pSingleSaturationShader = 0;
 IDirect3DPixelShader9* g_pOverbrightenShader = 0;
 IDirect3DPixelShader9* g_pBlurShader = 0;
+IDirect3DPixelShader9* g_pShockDistortionShader = 0;
 IDirect3DPixelShader9* g_pOverlayLMShader = 0;
 IDirect3DPixelShader9* g_pOverlayColorShader = 0;
 IDirect3DPixelShader9* g_pRimLightShader = 0;
@@ -143,6 +147,8 @@ IDirect3DPixelShader9* g_pFresnelLightShader = 0;
 IDirect3DPixelShader9* g_pGlazeColorDecalShader = 0;
 IDirect3DPixelShader9* g_pFresnelColorShader = 0;
 IDirect3DPixelShader9* g_pFullScreenShadowShader = 0;
+IDirect3DPixelShader9* g_pDepthOfFieldShader64Shader = 0;
+IDirect3DPixelShader9* g_pDepthOfFieldShader256Shader = 0;
 bool D3DRender::m_bSpeedBlurEnabled = false;
 bool D3DRender::m_bSaturationEnabled = false;
 bool D3DRender::m_bScanNoiseEnabled = false;
@@ -155,7 +161,16 @@ IDirect3DBaseTexture9* D3DRender::cm_pCurrentProcessingTexture = 0;
 unsigned int D3DRender::cm_uiCurrentStage = 0;
 TextureInfo* D3DRender::cm_pCurrentTextureInfo = 0;
 unsigned int D3DRender::cm_nCurrentProcessingTextureIndex = 0;
+unsigned short D3DRender::cm_nRenderBits = 0;
+int totalvertexpool = 0;
+int totalvertexpool4k = 0;
+int totalindexpool = 0;
+int totalindexpool4 = 0;
+D3DMULTISAMPLE_TYPE D3DRender::cm_nMultiSampleType = D3DMULTISAMPLE_NONE;
+bool bWrapThatGui = false;
+int depthInMatrixStack = 0;
 bool hasShutdown = false;
+int g_bBackUpGuard = 0;
 IDirect3DTexture9* D3DRender::cm_PFRedTextureF = 0;
 IDirect3DTexture9* D3DRender::cm_PFGreenTextureF = 0;
 IDirect3DTexture9* D3DRender::cm_PFBlueTextureF = 0;
@@ -260,28 +275,13 @@ ImmRenderVTC D3DRender::m_irVTC;
 ImmRenderVT2 D3DRender::m_irVT2;
 ImmRenderVT3 D3DRender::m_irVT3;
 ImmRenderVT4 D3DRender::m_irVT4;
-D3DMULTISAMPLE_TYPE D3DRender::cm_nMultiSampleType = D3DMULTISAMPLE_NONE;
 List<D3DVIEWPORT9> D3DRender::cm_listViewPortStack;
 List<unsigned int> D3DRender::cm_listSquaresToRender;
 List<AuroraShaderObject*> D3DRender::cm_listShaderObjects;
-D3DVIEWPORT9 D3DRender::cm_D3DViewPort;
 List<unsigned int> D3DRender::cm_D3DAttribStack;
 List<IDirect3DBaseTexture9*> D3DRender::cm_listTextureList;
 List<TextureInfo*> D3DRender::cm_listTextureInfo;
-unsigned int D3DRender::cm_nD3DCurrentTID[8];
-bool bWrapThatGui;
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -7860,7 +7860,7 @@ void D3DRender::SetViewTransform(const Vector& vPosition, const Quaternion& qOri
     MultMatrix(fMatrix);
     Translate(-vPosition.m_fX, -vPosition.m_fY, -vPosition.m_fZ);
 }
-int depthInMatrixStack;
+//
 // PC 0x005C8F20
 void D3DRender::PushCurrentMatrix()
 {
@@ -7909,7 +7909,7 @@ void D3DRender::PopCurrentMatrix()
     }
 }
 
-int g_bBackUpGuard;
+//
 void AurGrassCleanInfo();
 
 // PC 0x005D4740
@@ -12466,12 +12466,12 @@ void D3DRender::SetAccumulationMaskTexture(CAurTexture* pTexture)
         AurTextureAddRef(pTexture);
 }
 
-int totalvertexpool;
-int totalvertexpool4k;
-int totalindexpool;
-int totalindexpool4;
-D3DCOLORVALUE D3DRender::cm_matDiffuseColor;
-unsigned short D3DRender::cm_nRenderBits;
+//
+//
+//
+//
+//
+//
 // The pixel shaders of the first version of the PC renderer; the game loads the compiled files of shaderpc in their place.
 char cPassv0PS[] =
     "ps_1_1\n"
@@ -12993,11 +12993,11 @@ Vector D3DRender::m_vSaturation1Multiplier(1.0f, 1.0f, 1.0f);
 float D3DRender::cm_fDepthOfFieldFocusCenter = 5.0f;
 float D3DRender::cm_fDepthOfFieldFocusWidth = 1.0f;
 int D3DRender::cm_nDepthOfFieldFuzzyness = 2;
+int visualizepass6 = 1;
 int doframebuffer = 1;
 int D3DRender::cm_nResetAliasingMode = 1;
-unsigned char D3DRender::cm_rgRedBrightenCurve[256];
-unsigned char D3DRender::cm_rgGreenBrightenCurve[256];
-unsigned char D3DRender::cm_rgBlueBrightenCurve[256];
+//
+//
 // The device state each of the renderer's own enumerations stands for
 const D3DRENDERSTATETYPE enableTranslationTable[] =
 {
