@@ -523,6 +523,10 @@ void CPanelHenchmen::ChangePanelHenchIdToConvolutedGameHenchIdAndSubId(int nPane
     }
 }
 
+void CPanelHenchmen::OnX(CGuiControl* pControl, long nParam)
+{
+}
+
 // PC 0x00552CD0
 BOOL CPanelHenchmen::CanChangeCombatMode(int nPanelHenchman)
 {
