@@ -520,6 +520,13 @@ void CPanelLoad::SetPanelMode()
     }
 }
 
+void CPanelLoad::OnPlotButton(CGuiControl* pControl, long nParam)
+{
+    g_pExoSound->Play2DOneShotCue("gui_button_a", (unsigned long)-1);
+    m_bPlotMode = !m_bPlotMode;
+    SetPanelMode();
+}
+
 // PC 0x00556EC0
 void CPanelLoad::OnEnterButton(CGuiControl* pControl, long nParam)
 {
@@ -567,6 +574,32 @@ void CPanelLoad::OnSortButton(CGuiControl* pControl, long nParam)
             }
         }
     }
+}
+
+void CPanelLoad::LoadGamesFake(CGuiListBox* pListBox)
+{
+    CExoArrayList<CGuiControl*> lSaves;
+    CGuiButton* pProto = (CGuiButton*)pListBox->GetProtoItem();
+    CGuiExtent cExtent = pProto->m_cExtent;
+    CGuiButton* pEntry = new CGuiButton();
+    pEntry->Initialize(cExtent, pProto);
+    pEntry->m_cText.m_cParams.SetText("Empty Slot");
+    lSaves.Add(pEntry);
+    pEntry = new CGuiButton();
+    pEntry->Initialize(cExtent, pProto);
+    pEntry->m_cText.m_cParams.SetText("Save 3 - 10h 4min 7lev");
+    lSaves.Add(pEntry);
+    pEntry = new CGuiButton();
+    pEntry->Initialize(cExtent, pProto);
+    pEntry->m_cText.m_cParams.SetText("Save 2 - 5h 22min 4lev");
+    lSaves.Add(pEntry);
+    pEntry = new CGuiButton();
+    pEntry->Initialize(cExtent, pProto);
+    pEntry->m_cText.m_cParams.SetText("Save 1 - 0h 56min 1lev");
+    lSaves.Add(pEntry);
+    pListBox->AddControls(lSaves, TRUE, FALSE, FALSE, TRUE);
+    AurDumpDelayFreedTexture("fakesaveimage");
+    m_lblPicture.m_cBorder.m_cParams.SetFillImage("fakesaveimage", FALSE);
 }
 
 // PC 0x00557080
@@ -977,6 +1010,17 @@ void CPanelSave::OnDeleteGameConfirmation(CGuiControl* pControl, long nParam)
     }
 }
 
+void CPanelSave::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pExoSound->Play2DOneShotCue("gui_button_b", (unsigned long)-1);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_SAVE);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU, 0);
+        ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowMenu(TRUE, 0.0f);
+    }
+}
+
 // PC 0x00557750
 void CPanelSave::OnSortButton(CGuiControl* pControl, long nParam)
 {
@@ -1033,6 +1077,32 @@ void CPanelSave::OnEnterButton(CGuiControl* pControl, long nParam)
         }
         m_lblPicture.m_cBorder.m_cParams.SetFillImage("jadelogo", FALSE);
     }
+}
+
+void CPanelSave::LoadGamesFake(CGuiListBox* pListBox)
+{
+    CExoArrayList<CGuiControl*> lSaves;
+    CGuiButton* pProto = (CGuiButton*)pListBox->GetProtoItem();
+    CGuiExtent cExtent = pProto->m_cExtent;
+    CGuiButton* pEntry = new CGuiButton();
+    pEntry->Initialize(cExtent, pProto);
+    pEntry->m_cText.m_cParams.SetText("Empty Slot");
+    lSaves.Add(pEntry);
+    pEntry = new CGuiButton();
+    pEntry->Initialize(cExtent, pProto);
+    pEntry->m_cText.m_cParams.SetText("Save 3 - 10h 4min 7lev");
+    lSaves.Add(pEntry);
+    pEntry = new CGuiButton();
+    pEntry->Initialize(cExtent, pProto);
+    pEntry->m_cText.m_cParams.SetText("Save 2 - 5h 22min 4lev");
+    lSaves.Add(pEntry);
+    pEntry = new CGuiButton();
+    pEntry->Initialize(cExtent, pProto);
+    pEntry->m_cText.m_cParams.SetText("Save 1 - 0h 56min 1lev");
+    lSaves.Add(pEntry);
+    pListBox->AddControls(lSaves, TRUE, FALSE, FALSE, TRUE);
+    AurDumpDelayFreedTexture("fakesaveimage");
+    m_lblPicture.m_cBorder.m_cParams.SetFillImage("fakesaveimage", FALSE);
 }
 
 // PC 0x00556590
