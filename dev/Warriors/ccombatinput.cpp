@@ -754,6 +754,29 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
     }
 }
 
+// PC 0x0044A8D0
+void CCombatInput::Update()
+{
+    for (int i = 0; i < COMBATINPUT_EVENT_COUNT; i++)
+    {
+        if (m_aReleaseEvents[i].m_nButton != COMBATINPUT_NO_EVENT || m_aPressEvents[i].m_nButton != COMBATINPUT_NO_EVENT)
+        {
+            if (m_nFlushDelay > 1)
+            {
+                m_nFlushDelay = 0;
+                FlushInput();
+            }
+            m_nFlushDelay++;
+            break;
+        }
+    }
+    if (m_nInputDelay)
+    {
+        m_nInputDelay--;
+    }
+    m_pCombat->m_pCombatStyles->ExecuteMovement(*(float*)&m_nMoveX, *(float*)&m_nMoveY, NULL);
+}
+
 // PC 0x00448BD0
 void CCombatInput::FlushInput()
 {
@@ -999,29 +1022,6 @@ void CCombatInput::CheckYButtonPounding()
             }
         }
     }
-}
-
-// PC 0x0044A8D0
-void CCombatInput::Update()
-{
-    for (int i = 0; i < COMBATINPUT_EVENT_COUNT; i++)
-    {
-        if (m_aReleaseEvents[i].m_nButton != COMBATINPUT_NO_EVENT || m_aPressEvents[i].m_nButton != COMBATINPUT_NO_EVENT)
-        {
-            if (m_nFlushDelay > 1)
-            {
-                m_nFlushDelay = 0;
-                FlushInput();
-            }
-            m_nFlushDelay++;
-            break;
-        }
-    }
-    if (m_nInputDelay)
-    {
-        m_nInputDelay--;
-    }
-    m_pCombat->m_pCombatStyles->ExecuteMovement(*(float*)&m_nMoveX, *(float*)&m_nMoveY, NULL);
 }
 
 // PC 0x0044A940

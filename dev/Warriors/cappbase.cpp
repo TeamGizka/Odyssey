@@ -167,65 +167,6 @@ const char* CAppBase::GetLastWorldMapDestination()
     return m_szLastWorldMapDestination;
 }
 
-// PC 0x00409300
-void CAppBase::UpdateGlobalSaturationSetting()
-{
-    CCampaign* pCampaign = m_pCampaign;
-    if (m_bSepiaEffect)
-    {
-        AurEnableSaturation();
-        AurSetSaturationParams(s_vSepiaColor, s_fSepiaSaturation);
-    }
-    else if (m_oidFocusCreature != CObjectId::INVALID_ID)
-    {
-        AurEnableSaturation();
-        AurSetSaturationParams(focusmodesatcolor1, focusmodesat1, focusmodesatcolor2, focusmodesat2);
-    }
-    else if (pCampaign && pCampaign->GetPlayerCreature() && pCampaign->GetPlayerCreature()->GetStatus(STATUS_FOCUS))
-    {
-        AurEnableSaturation();
-        AurSetSaturationParams(focusmodesatcolor1, focusmodesat1, focusmodesatcolor2, focusmodesat2);
-    }
-    else if (pCampaign && pCampaign->m_pMiniGame && pCampaign->m_pMiniGame->IsSaturated())
-    {
-        Vector vColor(0.0f, 0.0f, 0.0f);
-        float fSaturation;
-        pCampaign->m_pMiniGame->GetSaturation(vColor, fSaturation);
-        AurEnableSaturation();
-        AurSetSaturationParams(vColor, fSaturation);
-    }
-    else if (m_fSaturation < 1.0f)
-    {
-        AurEnableSaturation();
-        AurSetSaturationParams(m_vSaturation, m_fSaturation);
-    }
-    else
-    {
-        AurDisableSaturation();
-    }
-}
-
-// PC 0x0040A760
-void CAppBase::HideLoad(float fTime, BOOL bFadeIn, BOOL bShowLoadScreen)
-{
-    CPanelHideLoad* pPanel = (CPanelHideLoad*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_HIDE_LOAD);
-    if (fTime >= 0.0f)
-    {
-        if (pPanel == NULL)
-        {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_HIDE_LOAD, 0);
-            pPanel = (CPanelHideLoad*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_HIDE_LOAD);
-        }
-        m_fHideLoadTime = fTime;
-        m_bHideLoadShown = bShowLoadScreen;
-        pPanel->Run(fTime, bShowLoadScreen);
-    }
-    else
-    {
-        m_fHideLoadTime = -1.0f;
-    }
-}
-
 // PC 0x0040E820
 CAppBase::CAppBase()
 {
@@ -379,6 +320,65 @@ void CAppBase::StartServices()
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -2774,21 +2774,21 @@ void CAppBase::ActivateFocusMode(CObjectId oidCreature)
     }
 }
 
-// PC 0x00409430
-void CAppBase::SetGlobalSaturation(const Vector& vColor, float fSaturation)
-{
-    m_vSaturation = vColor;
-    m_fSaturation = max(0.0f, fSaturation);
-    g_pAppBase->UpdateGlobalSaturationSetting();
-}
-
-// PC 0x00409490
-void CAppBase::GetGlobalSaturation(Vector& vColor, float& fSaturation)
-{
-    vColor = m_vSaturation;
-    fSaturation = m_fSaturation;
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -2888,6 +2888,59 @@ void CAppBase::DeactivateFocusMode(BOOL bInstant, BOOL bForce)
         }
         UpdateGlobalSaturationSetting();
     }
+}
+
+// PC 0x00409300
+void CAppBase::UpdateGlobalSaturationSetting()
+{
+    CCampaign* pCampaign = m_pCampaign;
+    if (m_bSepiaEffect)
+    {
+        AurEnableSaturation();
+        AurSetSaturationParams(s_vSepiaColor, s_fSepiaSaturation);
+    }
+    else if (m_oidFocusCreature != CObjectId::INVALID_ID)
+    {
+        AurEnableSaturation();
+        AurSetSaturationParams(focusmodesatcolor1, focusmodesat1, focusmodesatcolor2, focusmodesat2);
+    }
+    else if (pCampaign && pCampaign->GetPlayerCreature() && pCampaign->GetPlayerCreature()->GetStatus(STATUS_FOCUS))
+    {
+        AurEnableSaturation();
+        AurSetSaturationParams(focusmodesatcolor1, focusmodesat1, focusmodesatcolor2, focusmodesat2);
+    }
+    else if (pCampaign && pCampaign->m_pMiniGame && pCampaign->m_pMiniGame->IsSaturated())
+    {
+        Vector vColor(0.0f, 0.0f, 0.0f);
+        float fSaturation;
+        pCampaign->m_pMiniGame->GetSaturation(vColor, fSaturation);
+        AurEnableSaturation();
+        AurSetSaturationParams(vColor, fSaturation);
+    }
+    else if (m_fSaturation < 1.0f)
+    {
+        AurEnableSaturation();
+        AurSetSaturationParams(m_vSaturation, m_fSaturation);
+    }
+    else
+    {
+        AurDisableSaturation();
+    }
+}
+
+// PC 0x00409430
+void CAppBase::SetGlobalSaturation(const Vector& vColor, float fSaturation)
+{
+    m_vSaturation = vColor;
+    m_fSaturation = max(0.0f, fSaturation);
+    g_pAppBase->UpdateGlobalSaturationSetting();
+}
+
+// PC 0x00409490
+void CAppBase::GetGlobalSaturation(Vector& vColor, float& fSaturation)
+{
+    vColor = m_vSaturation;
+    fSaturation = m_fSaturation;
 }
 
 // PC 0x0040BE70
@@ -3376,59 +3429,6 @@ void CAppBase::HandlePlaceableInput(const CActionTrigger* pTrigger)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -5451,6 +5451,27 @@ int CAppBase::ReadCRCFile(const CExoString& sFileName, unsigned char** ppData, u
     }
     fclose(pFile);
     return READ_CRC_FILE_OK;
+}
+
+// PC 0x0040A760
+void CAppBase::HideLoad(float fTime, BOOL bFadeIn, BOOL bShowLoadScreen)
+{
+    CPanelHideLoad* pPanel = (CPanelHideLoad*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_HIDE_LOAD);
+    if (fTime >= 0.0f)
+    {
+        if (pPanel == NULL)
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_HIDE_LOAD, 0);
+            pPanel = (CPanelHideLoad*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_HIDE_LOAD);
+        }
+        m_fHideLoadTime = fTime;
+        m_bHideLoadShown = bShowLoadScreen;
+        pPanel->Run(fTime, bShowLoadScreen);
+    }
+    else
+    {
+        m_fHideLoadTime = -1.0f;
+    }
 }
 
 // PC 0x0040A7F0

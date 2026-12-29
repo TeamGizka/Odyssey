@@ -796,28 +796,6 @@ void CCrustEffect::FinishWithAnimation(CObjectId oidTarget, int nEffect, CExoStr
     }
 }
 
-// PC 0x00503B30
-void CCrustEffect::DestroyAllEffects(CObjectId oidTarget)
-{
-    int i;
-    for (i = 0; i < m_lstActiveEffects.num; i++)
-    {
-        CCrustEffect* pEffect = m_lstActiveEffects[i];
-        if (pEffect->GetTargetId() == oidTarget)
-        {
-            pEffect->Deactivate();
-        }
-    }
-    for (i = 0; i < m_lstPostponedEffects.num; i++)
-    {
-        CCrustEffect* pEffect = m_lstPostponedEffects[i];
-        if (pEffect->GetTargetId() == oidTarget)
-        {
-            pEffect->Deactivate();
-        }
-    }
-}
-
 // PC 0x00504330
 void CCrustEffect::Destroy(CCrustEffect* pEffect)
 {
@@ -872,6 +850,28 @@ void CCrustEffect::Finish(CObjectId oidTarget, int nEffect, BOOL bInstant)
                     pEffect->SetState(CRUST_STATE_CESSATION);
                 }
             }
+        }
+    }
+}
+
+// PC 0x00503B30
+void CCrustEffect::DestroyAllEffects(CObjectId oidTarget)
+{
+    int i;
+    for (i = 0; i < m_lstActiveEffects.num; i++)
+    {
+        CCrustEffect* pEffect = m_lstActiveEffects[i];
+        if (pEffect->GetTargetId() == oidTarget)
+        {
+            pEffect->Deactivate();
+        }
+    }
+    for (i = 0; i < m_lstPostponedEffects.num; i++)
+    {
+        CCrustEffect* pEffect = m_lstPostponedEffects[i];
+        if (pEffect->GetTargetId() == oidTarget)
+        {
+            pEffect->Deactivate();
         }
     }
 }

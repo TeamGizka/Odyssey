@@ -653,18 +653,6 @@ void CCreature::Init()
     m_oidLastCombatTarget = CObjectId::INVALID_OID;
 }
 
-// PC 0x004B72A0
-int CCreature::SetAnimation(unsigned short nAnimation, float fSpeed, int bLoop, float fBlend, CAnimation* pAnimation)
-{
-    if (!m_bEnableOrientationChange)
-    {
-        return TRUE;
-    }
-
-    ClearBit(GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
-    return m_cAnimationController.SetAnimation(nAnimation, fSpeed, bLoop, fBlend, pAnimation);
-}
-
 // PC 0x004C6B10
 void CCreature::SetPositionFar(const Vector& vPosition, int bHeightCheck)
 {
@@ -750,6 +738,18 @@ BOOL CCreature::GetStatus(unsigned short nStatus)
     return m_cStatusList.HasStatus(nStatus);
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -6742,6 +6742,18 @@ BOOL CCreature::GetUseRange(unsigned long oidObject, Vector& vUsePosition, float
     return FALSE;
 }
 
+// PC 0x004B72A0
+int CCreature::SetAnimation(unsigned short nAnimation, float fSpeed, int bLoop, float fBlend, CAnimation* pAnimation)
+{
+    if (!m_bEnableOrientationChange)
+    {
+        return TRUE;
+    }
+
+    ClearBit(GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
+    return m_cAnimationController.SetAnimation(nAnimation, fSpeed, bLoop, fBlend, pAnimation);
+}
+
 // PC 0x004BC540
 void CCreature::ResolveBlockVisualEffects()
 {
@@ -6867,18 +6879,6 @@ BOOL CCreature::UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersec
 #define STATUS_DEAD                             57
 #define HEAD_TYPE_HEADLESS                      7
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

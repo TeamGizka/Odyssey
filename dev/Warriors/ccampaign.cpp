@@ -1910,27 +1910,6 @@ BOOL CCampaign::Delete(const wchar_t* sName)
     return TRUE;
 }
 
-// PC 0x00424AB0
-void CCampaign::GetFormattedPlayedTime(unsigned int* pHours, unsigned int* pMinutes, unsigned int* pSeconds)
-{
-    unsigned int nSeconds = (unsigned int)(GetPlayedTime() / 1000000);
-    unsigned int nHours = nSeconds / CWorldTimer::SECONDS_IN_HOUR;
-    unsigned int nMinutes = nSeconds % CWorldTimer::SECONDS_IN_HOUR / CWorldTimer::SECONDS_IN_MINUTE;
-    nSeconds = nSeconds % CWorldTimer::SECONDS_IN_HOUR % CWorldTimer::SECONDS_IN_MINUTE;
-    if (pHours)
-    {
-        *pHours = nHours;
-    }
-    if (pMinutes)
-    {
-        *pMinutes = nMinutes;
-    }
-    if (pSeconds)
-    {
-        *pSeconds = nSeconds;
-    }
-}
-
 // PC 0x004246A0
 void CCampaign::OnDifficultyChange(unsigned int nDifficulty)
 {
@@ -2234,38 +2213,6 @@ void CCampaign::Update()
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_PLAYER_DEATH, 0);
         g_pAppBase->RequestPause();
         m_bPlayerIsDeadTimer = FALSE;
-    }
-}
-
-// PC 0x00426200
-void CCampaign::CutsceneWaitOnSoundReady(BOOL bWait)
-{
-    if (bWait)
-    {
-        m_bWaitOnSoundReady = TRUE;
-        m_nWaitOnSoundReadyTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer() + 2000;
-        CGameObject* pObject = m_pConversationObject;
-        if (pObject)
-        {
-            if (pObject->GetConversationOwner() == m_pConversationObject->GetId().GetId())
-            {
-                if (m_pConversationObject->GetCGameObject_AI()->m_bInConversation > 0)
-                {
-                    CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
-                    pAI->m_bInConversation++;
-                }
-                else
-                {
-                    m_pConversationObject->GetCGameObject_AI()->m_bInConversation = TRUE;
-                }
-            }
-        }
-    }
-    else if (m_bWaitOnSoundReady && m_pConversationObject)
-    {
-        m_bWaitOnSoundReady = FALSE;
-        CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
-        pAI->m_bInConversation -= min(pAI->m_bInConversation, 1);
     }
 }
 
@@ -2649,6 +2596,59 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -5070,6 +5070,27 @@ void CCampaign::CutsceneStuntModelAnimation(CObjectId& oidTarget, CExoString& sM
     m_pStuntModelManager->AddStuntModel(oidTarget, sModel, sAnimation, m_pConversationObject, bLoopingAnimation, bMoveToOrigin, bPauseConversation, fTargetScale);
 }
 
+// PC 0x00424AB0
+void CCampaign::GetFormattedPlayedTime(unsigned int* pHours, unsigned int* pMinutes, unsigned int* pSeconds)
+{
+    unsigned int nSeconds = (unsigned int)(GetPlayedTime() / 1000000);
+    unsigned int nHours = nSeconds / CWorldTimer::SECONDS_IN_HOUR;
+    unsigned int nMinutes = nSeconds % CWorldTimer::SECONDS_IN_HOUR / CWorldTimer::SECONDS_IN_MINUTE;
+    nSeconds = nSeconds % CWorldTimer::SECONDS_IN_HOUR % CWorldTimer::SECONDS_IN_MINUTE;
+    if (pHours)
+    {
+        *pHours = nHours;
+    }
+    if (pMinutes)
+    {
+        *pMinutes = nMinutes;
+    }
+    if (pSeconds)
+    {
+        *pSeconds = nSeconds;
+    }
+}
+
 // PC 0x00424B30
 BOOL CCampaign::SaveGameExists(const wchar_t* sName)
 {
@@ -5162,27 +5183,6 @@ CGameEffect* CCampaign::Create2DAEffect(int n2DAEffect, int nRowIndex)
 return pEffect;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -6502,4 +6502,36 @@ int CCampaign::GetLoadMovieID()
         m_nAreaTransitionMovie = -1;
     }
     return m_nAreaTransitionMovie;
+}
+
+// PC 0x00426200
+void CCampaign::CutsceneWaitOnSoundReady(BOOL bWait)
+{
+    if (bWait)
+    {
+        m_bWaitOnSoundReady = TRUE;
+        m_nWaitOnSoundReadyTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer() + 2000;
+        CGameObject* pObject = m_pConversationObject;
+        if (pObject)
+        {
+            if (pObject->GetConversationOwner() == m_pConversationObject->GetId().GetId())
+            {
+                if (m_pConversationObject->GetCGameObject_AI()->m_bInConversation > 0)
+                {
+                    CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
+                    pAI->m_bInConversation++;
+                }
+                else
+                {
+                    m_pConversationObject->GetCGameObject_AI()->m_bInConversation = TRUE;
+                }
+            }
+        }
+    }
+    else if (m_bWaitOnSoundReady && m_pConversationObject)
+    {
+        m_bWaitOnSoundReady = FALSE;
+        CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
+        pAI->m_bInConversation -= min(pAI->m_bInConversation, 1);
+    }
 }
