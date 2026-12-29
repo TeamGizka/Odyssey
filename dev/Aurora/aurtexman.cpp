@@ -1,3 +1,5 @@
+#include "aurora.h"
+#include "aurtexcontrol.h"
 #include "aurtexman.h"
 #include <stddef.h>
 #include <string.h>
@@ -5,10 +7,8 @@
 #include <ctype.h>
 #include <math.h>
 #include <windows.h>
-#include "aurtexcontrol.h"
 #include "aurimage.h"
 #include "aurparse.h"
-
 #include "aurrenderdx.h"
 #include "aurcamera.h"
 #include "aurscene.h"
