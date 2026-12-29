@@ -56,22 +56,22 @@ extern int countfaces;
 extern int enableshadows;
 #define MIN_BIRTH_DISTANCE_SQUARED 2.25f
 
-static const float g_fColorScale = 255.0f;
 
 // Packs four floats from 0 to 1 into a vertex color
 static DWORD PackColor(float fRed, float fGreen, float fBlue, float fAlpha)
 {
+    static const float fColorScale = 255.0f;
     DWORD nColor;
     __asm
     {
         movss xmm0, fRed
-        mulss xmm0, g_fColorScale
+        mulss xmm0, fColorScale
         movss xmm1, fGreen
-        mulss xmm1, g_fColorScale
+        mulss xmm1, fColorScale
         movss xmm2, fBlue
-        mulss xmm2, g_fColorScale
+        mulss xmm2, fColorScale
         movss xmm3, fAlpha
-        mulss xmm3, g_fColorScale
+        mulss xmm3, fColorScale
         cvttss2si eax, xmm0
         cvttss2si ebx, xmm1
         cvttss2si ecx, xmm2
