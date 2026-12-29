@@ -2286,7 +2286,8 @@ char* PlayMoveByLineNumber(char* sArguments)
         EXOWARNING(FALSE, "PlayMoveByLineNumber() : Failed to parse in parameter.\n");
     }
     CCombat* pCombat = g_pAppBase->GetCombat();
-    pCombat->GetCombatStyles()->ExecuteMoveByLineNumber(nLineNumber, g_pAppBase->GetCampaign()->GetPlayerCreature());
+    CCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    pCombat->GetCombatStyles()->ExecuteMoveByLineNumber(nLineNumber, pPlayer);
     return "Success";
 }
 
