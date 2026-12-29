@@ -276,6 +276,10 @@ void CPanelAreaMap::SetMiniMapMode(int bMiniMap)
     WayPointUpdate(!m_bMiniMap);
 }
 
+void CPanelAreaMap::DrawFogOfWar()
+{
+}
+
 // PC 0x00516070
 void CPanelAreaMap::Draw(float fElapsed)
 {
@@ -686,15 +690,11 @@ void CPanelAreaMap::OnExitWaypoint(CGuiControl* pControl, long nParam)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+void CPanelAreaMap::MapSpaceToWorldSpace(const Vector& vMap, Vector& vWorld)
+{
+    vWorld = vMap * m_fScale;
+}
 
 // PC 0x005142E0
 int CPanelAreaMap::GetFOWCell(int nX, int nY)
@@ -705,11 +705,11 @@ int CPanelAreaMap::GetFOWCell(int nX, int nY)
     return m_anFOWCells[nY + (nX >> 5)] & (1 << (nX & 31));
 }
 
-//
-//
-//
-//
-//
+void CPanelAreaMap::SetAllFOWCell()
+{
+    memset(m_anFOWCells, 0xFF, sizeof(m_anFOWCells));
+}
+
 //
 //
 //
@@ -728,6 +728,27 @@ void CPanelAreaMap::SetFOWCell(int nX, int nY)
     nX /= AREAMAP_FOW_CELL_SIZE;
     nY /= AREAMAP_FOW_CELL_SIZE;
     m_anFOWCells[nY + (nX >> 5)] |= 1 << (nX & 31);
+}
+
+//
+
+void CPanelAreaMap::ClearFOWCell(int nX, int nY)
+{
+    EXOASSERT(nX >= 0 && nY >= 0);
+    nX /= AREAMAP_FOW_CELL_SIZE;
+    nY /= AREAMAP_FOW_CELL_SIZE;
+    m_anFOWCells[nY + (nX >> 5)] &= ~(1 << (nX & 31));
+}
+
+void CPanelAreaMap::LoadFogOfWar(CResStruct* pStruct, CResGFF* pRes)
+{
+    BOOL bSuccess;
+    pRes->ReadFieldVOID(pStruct, m_anFOWCells, sizeof(m_anFOWCells), "FogOfWar", bSuccess, NULL);
+}
+
+void CPanelAreaMap::SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes)
+{
+    pRes->WriteFieldVOID(pStruct, m_anFOWCells, sizeof(m_anFOWCells), "FogOfWar");
 }
 
 // PC 0x00516EC0
@@ -1117,27 +1138,6 @@ void CPanelAreaMiniMap::NextMapMode()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x005179B0
 void CPanelAreaMiniMap::SetArea(int nRow)
@@ -1331,4 +1331,9 @@ void CPanelAreaMiniMap::SetExtent(const CGuiExtent& cExtent)
     CGuiExtent cNorth = m_lblNorth.m_cExtent;
     cNorth.m_nLeft = cExtent.m_nWidth / 2 - cNorth.m_nWidth / 2;
     m_lblNorth.SetExtent(cNorth);
+}
+
+BOOL CPanelAreaMiniMap::IsOn()
+{
+    return m_eMode != MAP_MODE_OFF && GetVisible();
 }
