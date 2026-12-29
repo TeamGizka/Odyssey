@@ -41,6 +41,8 @@ int aabbhitcheckcpu = 1;
 int exportmembers = 1;
 float characterfadenear = 16.0f;
 float characterfadefar = 24.0f;
+Vector defaultdiffuse(0.8f, 0.8f, 0.8f);
+Vector defaultambient(0.2f, 0.2f, 0.2f);
 
 static MdlNodeAABB* aabb_mesh;
 static CHitInfo* aabb_hitinfo;

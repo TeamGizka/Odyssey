@@ -8,6 +8,7 @@
 
 #include <float.h>
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <windows.h>
 #include <dinput.h>
@@ -17,11 +18,13 @@
 #include "../Aurora/aurcamera.h"
 #include "../Aurora/aurscene.h"
 #include "../Aurora/auremitter.h"
+#include "../Aurora/aurparse.h"
 #include "cappbase.h"
 #include "carea.h"
 #include "Lti/RenderSystem.h"
 #include "cbehaviourcamera.h"
 #include "ccamerakingdom.h"
+#include "ccameraonastick.h"
 #include "cameraparameters.h"
 #include "beziertrack.h"
 #include "ccampaign.h"
@@ -30,8 +33,11 @@
 #include "cguimanager.h"
 #include "cplayercreature.h"
 #include "croom.h"
+#include "crules.h"
 #include "cstatuslist.h"
 #include "../exoinput/inputclass.h"
+
+char* firstword(char* sMessage);
 
 #define CAMERA_HOOK                     "camerahook"
 
@@ -49,6 +55,16 @@
 #define FIRST_PERSON_CAMERA_MAX_TURN    89.5f           // in one frame
 #define FIRST_PERSON_CAMERA_OFFSET      0.25f
 
+#define LOOSE_FOLLOW_CAMERA_TURN        30.0f           // degrees each second, back to the target
+#define CAMERA_STYLE_TABLE              2               // of the game's tables
+#define ON_A_STICK_CAMERA_START_HEIGHT  1.5f
+#define ON_A_STICK_CAMERA_INPUT_SCALE   75.0f
+#define ON_A_STICK_CAMERA_MAX_CHECKS    2
+#define ON_A_STICK_CAMERA_SPEED         7.0f
+#define ON_A_STICK_CAMERA_BLOCKED_SCALE 5.0f
+#define CAMERA_PERSONAL_SPACE           0.35f
+#define CAMERA_COLLISION_LIFT_CLEARANCE 0.15f
+#define STATIC_TRACKER_CAMERA_VIEW_ANGLE 45.0f
 #define FLY_CAMERA_SPEED                15.0f
 #define KINGDOM_CAMERA_MAX_ORBIT_SPEED  15.0f
 #define KINGDOM_CAMERA_FOLLOW_DELAY     11.0f
@@ -139,6 +155,752 @@ Vector CBehaviourCamera::InterpolatePosition(float fTimeStep, Vector vPosition, 
     m_vVelocity += vForce * fStep;
     vNewPosition += m_vVelocity * fStep;
     return vNewPosition;
+}
+
+CCameraLooseFollow::CCameraLooseFollow(CAurObject* pCamera, CAurObject* pTarget)
+    : CBehaviourCamera(pCamera)
+{
+    AddDependency(pTarget);
+    m_pTarget = pTarget;
+    m_pCamera = pCamera->AsCAurCamera();
+    m_vPosition = pTarget->GetPosition();
+    m_fSpring = 750.0f;
+    m_fDistance = 8.0f;
+    m_fYaw = 0.0f;
+    m_fPitch = 70.0f;
+    m_vOffset = Vector(0.0f, 0.0f, 1.0f);
+    m_fTurn = 0.0f;
+    m_fTilt = 0.0f;
+    m_fSpeed = 0.0f;
+    m_fMinYaw = 0.0f;
+    m_fMaxYaw = 360.0f;
+    m_fClampYaw = 0.0f;
+    m_fMinPitch = 45.0f;
+    m_fMaxPitch = 70.0f;
+    m_fClampPitch = 1.0f;
+    m_fMinDistance = 6.0f;
+    m_fMaxDistance = 9.0f;
+    m_fClampDistance = 1.0f;
+    m_fViewBorder = 1.5f;
+    m_fReserved168 = 4.0f;
+    m_fReserved172 = 1.0f;
+    m_bTargetChanged = FALSE;
+    m_bCenterOnTarget = TRUE;
+    m_bCentering = FALSE;
+}
+
+CCameraLooseFollow::~CCameraLooseFollow()
+{
+}
+
+void CCameraLooseFollow::Message(char* sMessage)
+{
+}
+
+int CCameraLooseFollow::Control(float fTimeStep)
+{
+    Quaternion qOrientation;
+    if (CAurBehavior::Control(fTimeStep))
+    {
+        if (m_pTarget == NULL)
+        {
+            m_pObject->SetBehavior(NULL, TRUE);
+            return 1;
+        }
+        if (m_pCamera == NULL)
+        {
+            AurPostString("There is no Spoon!", 0, 7, 15.0f);
+        }
+        else if (m_pCamera->ViewVolumeSet() && !m_bCenterOnTarget && !m_bCentering)
+        {
+            Vector vTarget = m_pTarget->GetPosition();
+            Vector vCamera = m_pObject->GetPosition();
+            Vector vDirection = -m_pObject->GetOrientation().zdir();
+            vTarget.m_fZ = 0.0f;
+            vCamera.m_fZ = 0.0f;
+            vDirection.m_fZ = 0.0f;
+            vDirection.Normalize();
+            Vector vToTarget = vTarget - vCamera;
+            vToTarget.Normalize();
+            float fDot = vToTarget * vDirection;
+            float fSide = cross(vDirection, vToTarget).m_fZ;
+            float fDistance = (vTarget - vCamera) * vDirection;
+            char szText[256];
+            sprintf(szText, " %f  %f ", fDot, acos(fDot) * 180.0 / 3.14159265);
+            float fAngle = (float)acos(fDot) * 180.0f / 3.14159265f;
+            AurPostString(szText, 0, 8, 15.0f);
+            if (fDistance > m_fMaxDistance || fDistance < m_fMinDistance)
+            {
+                if (fDistance > m_fMaxDistance)
+                {
+                    m_pObject->SetPosition(m_pObject->GetPosition() + vDirection * (fDistance - m_fMaxDistance));
+                }
+                else
+                {
+                    m_pObject->SetPosition(m_pObject->GetPosition() - vDirection * (m_fMinDistance - fDistance));
+                }
+                m_fTurn = fSide < 0.0f ? -fAngle : fAngle;
+            }
+            Plane cRight = m_pCamera->GetViewVolume(3);
+            if (cRight.m_vNormal * m_pTarget->GetPosition() + cRight.m_fDistance + m_fViewBorder > 0.0f)
+            {
+                m_fTurn = -LOOSE_FOLLOW_CAMERA_TURN;
+                AurPostString("Outside right plane!!", 0, 7, 0.2f);
+            }
+            Plane cLeft = m_pCamera->GetViewVolume(2);
+            if (cLeft.m_vNormal * m_pTarget->GetPosition() + cLeft.m_fDistance + m_fViewBorder > 0.0f)
+            {
+                m_fTurn = LOOSE_FOLLOW_CAMERA_TURN;
+                AurPostString("Outside left plane!!", 0, 7, 0.2f);
+            }
+        }
+        else
+        {
+            AurPostString("View volume not set! Camera can't track", 0, 7, 1.0f);
+        }
+        m_fYaw += fTimeStep * m_fTurn;
+        m_fTurn = 0.0f;
+        if (m_fClampYaw != 0.0f)
+        {
+            m_fYaw = max(m_fMinYaw, min(m_fYaw, m_fMaxYaw));
+        }
+        m_fDistance *= (float)pow(2.0f, fTimeStep * m_fSpeed * -0.5f);
+        m_fSpeed = 0.0f;
+        if (m_fClampDistance != 0.0f)
+        {
+            m_fDistance = max(m_fMinDistance, min(m_fDistance, m_fMaxDistance));
+        }
+        float fAmount = 1.0f - (float)pow(0.5f, fTimeStep * m_fSpring);
+        qOrientation = YawPitchRoll(m_fYaw, m_fPitch, 0.0f);
+        m_pObject->SetOrientation(normalize(slerp(m_pObject->GetOrientation(), qOrientation, fAmount)));
+        if (m_bTargetChanged)
+        {
+            m_bTargetChanged = FALSE;
+            m_bCentering = TRUE;
+        }
+        if (m_bCenterOnTarget)
+        {
+            m_vTargetPosition = m_pTarget->GetPosition() + m_vOffset;
+            m_bCenterOnTarget = FALSE;
+            m_bCentering = TRUE;
+        }
+        if (m_bCentering)
+        {
+            Vector vPosition = (1.0f - fAmount) * m_vPosition + fAmount * m_vTargetPosition;
+            m_pObject->SetPosition(vPosition + m_pObject->GetOrientation().zdir() * m_fDistance);
+            m_vPosition = vPosition;
+            Vector vFinal = m_vTargetPosition + m_pObject->GetOrientation().zdir() * m_fDistance;
+            if (equal(vFinal, m_pObject->GetPosition()))
+            {
+                m_bCentering = FALSE;
+                m_fSpring = 5.0f;
+            }
+        }
+    }
+    return 1;
+}
+
+void CCameraLooseFollow::CenterOnTarget()
+{
+    m_bCenterOnTarget = TRUE;
+}
+
+CCameraOnAStick::CCameraOnAStick(CAurObject* pCamera, CAurObject* pTarget)
+    : CBehaviourCamera(pCamera)
+{
+    m_pCamera = pCamera;
+    AddDependency(pTarget);
+    m_pTarget = pTarget;
+    m_nStyle = CAMERA_STYLE_UNINITIALIZED;
+    UpdateCameraStyle();
+    m_vPlayerOrientation = Vector(0.0f, 0.0f, 0.0f);
+    m_bUsePlayerOrientation = FALSE;
+    m_fMaximumDistance = 100.0f;
+    m_fHeight = 1.0f;
+    m_fTargetHeight = 2.0f;
+    m_fDist = 2.5f;
+    m_fPitch = 90.0f;
+    m_fTilt = 0.0f;
+    m_fDesiredPitch = m_fPitch;
+    m_fTurn = 0.0f;
+
+    Quaternion qTarget = m_pTarget->GetOrientation();
+    m_qLastOrientation = YawPitchRoll(Yaw(normalize(qTarget.zdir())), m_fPitch, 0.0f);
+    m_pObject->SetOrientation(qTarget);
+    Vector vPosition = m_pTarget->GetPosition();
+    vPosition.m_fZ += ON_A_STICK_CAMERA_START_HEIGHT;
+    vPosition -= qTarget.ydir();
+    m_pObject->SetPosition(vPosition);
+    m_vLastPosition = m_vInitialPosition = m_vDesiredPosition = vPosition;
+    m_bResetToTargetOrientation = TRUE;
+    m_vInitialPosition.m_fX = FLT_MAX;
+}
+
+void CCameraOnAStick::UpdateCameraStyle()
+{
+    SetCameraStyle(BEHAVIOUR_TYPE_ON_A_STICK_CAMERA);
+}
+
+CCameraOnAStick::CCameraOnAStick(CCameraSettings* pSettings)
+    : CBehaviourCamera(pSettings->m_pCamera)
+{
+    m_pTarget = pSettings->m_pTarget;
+    m_pCamera = pSettings->m_pCamera;
+    m_nHeightMode = pSettings->m_nHeightMode;
+    m_fTargetHeight = pSettings->m_fTargetHeight;
+    m_nStyle = CAMERA_STYLE_UNINITIALIZED;
+    SetCameraStyle(pSettings->m_nStyle);
+    AddDependency(m_pTarget);
+    m_vPlayerOrientation = Vector(0.0f, 0.0f, 0.0f);
+    m_bUsePlayerOrientation = FALSE;
+    m_fMaximumDistance = 100.0f;
+    m_fTilt = 0.0f;
+    m_fDesiredPitch = m_fPitch;
+    m_fTurn = 0.0f;
+
+    Quaternion qTarget = m_pTarget->GetOrientation();
+    m_qLastOrientation = YawPitchRoll(Yaw(normalize(qTarget.zdir())), m_fPitch, 0.0f);
+    m_pObject->SetOrientation(qTarget);
+    Vector vPosition = m_pTarget->GetPosition();
+    vPosition.m_fZ += ON_A_STICK_CAMERA_START_HEIGHT;
+    vPosition -= qTarget.ydir();
+    m_pObject->SetPosition(vPosition);
+    m_vLastPosition = m_vInitialPosition = m_vDesiredPosition = vPosition;
+    m_bResetToTargetOrientation = TRUE;
+}
+
+void CCameraOnAStick::SetCameraStyle(int nStyle)
+{
+    if (m_nStyle != nStyle)
+    {
+        C2DA* p2DA = g_pRules->Get2DArrays()->m_l2DAs[CAMERA_STYLE_TABLE];
+        if (p2DA == NULL)
+        {
+            m_nStyle = CAMERA_STYLE_UNINITIALIZED;
+            m_fDist = 6.25f;
+            m_fSpeed = 20.0f;
+            m_fPitch = 80.0f;
+            m_fHeight = 3.5f;
+        }
+        else if (nStyle <= p2DA->GetNumRows())
+        {
+            float fViewAngle;
+            m_nStyle = nStyle;
+            p2DA->GetFLOATEntry(m_nStyle, "DISTANCE", &m_fDist);
+            p2DA->GetFLOATEntry(m_nStyle, "SPEED", &m_fSpeed);
+            p2DA->GetFLOATEntry(m_nStyle, "PITCH", &m_fPitch);
+            p2DA->GetFLOATEntry(m_nStyle, "HEIGHT", &m_fHeight);
+            p2DA->GetFLOATEntry(m_nStyle, "TILTUP", &CameraLookUp);
+            p2DA->GetFLOATEntry(m_nStyle, "TILTDOWN", &CameraLookDown);
+            p2DA->GetFLOATEntry(m_nStyle, "TILTSPEED", &m_fTiltSpeed);
+            p2DA->GetFLOATEntry(m_nStyle, "ROTATION", &CameraRotate);
+            p2DA->GetFLOATEntry(m_nStyle, "VIEWANGLE", &fViewAngle);
+            if (fViewAngle == 0.0f)
+            {
+                fViewAngle = 55.0f;
+            }
+            m_pCamera->AsCAurCamera()->SetViewAngle(fViewAngle);
+        }
+    }
+}
+
+CCameraOnAStick::~CCameraOnAStick()
+{
+}
+
+void CCameraOnAStick::Message(char* sMessage)
+{
+    if (stricmp("m_fDist", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 7, m_fDist);
+    }
+    if (stricmp("m_fSpeed", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 8, m_fSpeed);
+    }
+    if (stricmp("m_fPitch", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 8, m_fPitch);
+    }
+    if (stricmp("m_fHeight", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 9, m_fHeight);
+    }
+}
+
+int CCameraOnAStick::Control(float fTimeStep)
+{
+    if (!g_pAppBase->IsPaused() || g_pAppBase->m_bCombatPaused)
+    {
+        CGuiManager::m_MouseInfo.HideMouseCursor();
+        if (WindowActive && RenderSystem::pCurDev->m_cPresent.Windowed)
+        {
+            SetCursorPos(RenderSystem::r_settings.m_nWidth / 2, RenderSystem::r_settings.m_nHeight / 2);
+        }
+    }
+    if (CameraStyle != -1)
+    {
+        SetCameraStyle(CameraStyle);
+        CameraStyle = -1;
+    }
+    if (CAurBehavior::Control(fTimeStep))
+    {
+        if (m_pTarget == NULL)
+        {
+            m_pObject->SetBehavior(NULL, TRUE);
+            return 1;
+        }
+        if (m_vInitialPosition.m_fX >= FLT_MAX)
+        {
+            Quaternion qTarget = m_pTarget->GetOrientation();
+            m_qLastOrientation = YawPitchRoll(Yaw(normalize(qTarget.zdir())), m_fPitch, 0.0f);
+            m_pObject->SetOrientation(qTarget);
+            Vector vPosition = m_pTarget->GetPosition();
+            vPosition.m_fZ += ON_A_STICK_CAMERA_START_HEIGHT;
+            vPosition -= qTarget.ydir();
+            m_pObject->SetPosition(vPosition);
+            m_vLastPosition = m_vInitialPosition = m_vDesiredPosition = vPosition;
+        }
+        if (fabs(m_fTurn) > 1.0f)
+        {
+            m_fTurn /= ON_A_STICK_CAMERA_INPUT_SCALE;
+        }
+        if (fabs(m_fTilt) > 1.0f)
+        {
+            m_fTilt /= ON_A_STICK_CAMERA_INPUT_SCALE;
+        }
+
+        Vector vCamera = m_pObject->GetPosition();
+        Vector vTarget = m_pTarget->GetPosition();
+        vTarget.m_fZ += m_fTargetHeight;
+        float fAngle = 0.0f;
+        if (m_fTurn != 0.0f)
+        {
+            fAngle = DegToRad(CameraRotate * fTimeStep * m_fTurn);
+        }
+        Vector vDirection = vTarget - m_vDesiredPosition;
+        vDirection.m_fZ = 0.0f;
+        vCamera.m_fZ = vTarget.m_fZ + m_fHeight;
+        Vector vDesired = vTarget + normalize(-vDirection) * m_fDist;
+        vDesired.m_fZ += m_fHeight;
+        vDesired.m_fZ = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vDesired, FALSE, FALSE) +
+            ON_A_STICK_CAMERA_START_HEIGHT + m_fHeight;
+        Vector vLine = vTarget - vDesired;
+        float fPitch = (float)asin(vLine.m_fZ / magnitude(vLine)) * 180.0f / 3.14159265f + 90.0f;
+        char szText[256];
+        sprintf(szText, "%f", fPitch);
+        AurPostString(szText, 2, 0, 5.0f);
+        m_vDesiredPosition = vDesired;
+        vDirection = vTarget - vCamera;
+        if (m_fTurn != 0.0f)
+        {
+            m_fTurn = 0.0f;
+            Quaternion qTurn(Vector(0.0f, 0.0f, 1.0f), fAngle);
+            vDesired = vTarget + qTurn * (vDesired - vTarget);
+            m_vDesiredPosition = vDesired;
+        }
+
+        // Pull the camera in front of what stands between it and the target
+        Vector vHitRight;
+        Vector vHitLeft;
+        Vector vHitUp;
+        Vector vHitDown;
+        CHitInfo cHitInfo(0, 0);
+        cHitInfo.m_bIgnoreCharacters = TRUE;
+        cHitInfo.m_lIgnoreObjects.Add(m_pTarget);
+        BOOL bContinue = TRUE;
+        int nChecks = ON_A_STICK_CAMERA_MAX_CHECKS;
+        while (bContinue && nChecks-- > 0)
+        {
+            cHitInfo.ClearOutput();
+            Vector vDelta = vDesired - vTarget;
+            Vector vOffset = CAMERA_PERSONAL_SPACE * normalize(cross(zaxis, vTarget - vDesired));
+
+            Vector vProbeRight = vDesired + vOffset;
+            cHitInfo.ClearOutput();
+            BOOL bHitRight = m_pObject->GetScene()->HitCheck(vTarget, vProbeRight, &vHitRight, &cHitInfo);
+
+            Vector vProbeLeft = vDesired - vOffset;
+            cHitInfo.ClearOutput();
+            BOOL bHitLeft = m_pObject->GetScene()->HitCheck(vTarget, vProbeLeft, &vHitLeft, &cHitInfo);
+
+            Vector vVertical = Vector(0.0f, 0.0f, 1.0f) * CAMERA_PERSONAL_SPACE;
+            Vector vProbeUp = vDesired + vVertical;
+            cHitInfo.ClearOutput();
+            BOOL bHitUp = m_pObject->GetScene()->HitCheck(vTarget, vProbeUp, &vHitUp, &cHitInfo);
+
+            Vector vProbeDown = vDesired - vVertical;
+            cHitInfo.ClearOutput();
+            BOOL bHitDown = m_pObject->GetScene()->HitCheck(vTarget, vProbeDown, &vHitDown, &cHitInfo);
+
+            bContinue = bHitRight || bHitLeft || bHitUp || bHitDown;
+            if (bContinue)
+            {
+                float fTargetDistance = magnitude(vDelta);
+                float fDistance = 0.0f;
+                if (bHitRight)
+                {
+                    fDistance = max(fDistance, magnitude(vHitRight - vProbeRight));
+                }
+                if (bHitLeft)
+                {
+                    fDistance = max(fDistance, magnitude(vHitLeft - vProbeLeft));
+                }
+                if (bHitUp)
+                {
+                    fDistance = max(fDistance, magnitude(vHitUp - vProbeUp));
+                }
+                if (bHitDown)
+                {
+                    fDistance = max(fDistance, magnitude(vHitDown - vProbeDown));
+                }
+                Vector vCorrection = fDistance * normalize(vDelta);
+                vDesired -= vCorrection;
+                vCorrection = normalize(m_pTarget->GetOrientation().zdir()) *
+                    ((fDistance / fTargetDistance) * (CAMERA_PERSONAL_SPACE + CAMERA_COLLISION_LIFT_CLEARANCE));
+                vDesired += vCorrection;
+            }
+        }
+
+        // Move there step by step, faster when the straight way is blocked
+        if (!m_bResetToTargetOrientation)
+        {
+            BOOL bBlocked = m_pObject->GetScene()->HitCheck(m_vLastPosition, vDesired, NULL, NULL);
+            float fAmount = fTimeStep * ON_A_STICK_CAMERA_SPEED;
+            if (bBlocked)
+            {
+                fAmount *= ON_A_STICK_CAMERA_BLOCKED_SCALE;
+            }
+            Vector vMove = vDesired - m_vLastPosition;
+            Vector vStep = vMove * fAmount;
+            if (vStep * vStep > vMove * vMove)
+            {
+                vStep = vMove;
+            }
+            vDesired = m_vLastPosition + vStep;
+        }
+        m_vLastPosition = vDesired;
+        m_pObject->SetPosition(vDesired);
+
+        vDirection = vTarget - vDesired;
+        vDirection.m_fZ = 0.0f;
+        if (m_bUsePlayerOrientation && m_vPlayerOrientation * m_vPlayerOrientation > 0.0f)
+        {
+            m_pObject->SetOrientation(YawPitchRoll(Yaw(normalize(m_vPlayerOrientation)), m_fPitch, 0.0f));
+            m_qLastOrientation = m_pObject->GetOrientation();
+        }
+        else
+        {
+            m_qLastOrientation = YawPitchRoll(Yaw(normalize(vDirection)), m_fPitch, 0.0f);
+        }
+        m_vInitialPosition = vTarget;
+        if (m_fTilt > 0.0f)
+        {
+            m_fDesiredPitch = min(m_fPitch + CameraLookUp, m_fDesiredPitch + m_fTiltSpeed * m_fTilt * fTimeStep);
+        }
+        if (m_fTilt < 0.0f)
+        {
+            m_fDesiredPitch = max(m_fPitch - CameraLookDown, m_fDesiredPitch + m_fTiltSpeed * m_fTilt * fTimeStep);
+        }
+        else
+        {
+            float fDifference = fPitch - m_fDesiredPitch;
+            if (fDifference > 0.0f || fDifference < 0.0f)
+            {
+                m_fDesiredPitch += fDifference * (m_fTiltSpeed / 10.0f) * fTimeStep;
+            }
+        }
+        m_fTilt = 0.0f;
+        m_qLastOrientation = YawPitchRoll(Yaw(m_qLastOrientation), m_fDesiredPitch, 0.0f);
+        if (m_bResetToTargetOrientation)
+        {
+            m_bResetToTargetOrientation = FALSE;
+            m_pObject->SetOrientation(m_qLastOrientation);
+        }
+    }
+    return 1;
+}
+
+int CCameraOnAStick::CameraFreeStyleControl(float fTimeStep)
+{
+    if (m_fTurn != 0.0f)
+    {
+        m_pObject->SetPosition(m_pObject->GetPosition() + fTimeStep * Vector(1.0f, 0.0f, 0.0f) * m_fTurn);
+    }
+    if (m_fTilt < 0.0f)
+    {
+        m_pObject->SetPosition(m_pObject->GetPosition() + fTimeStep * Vector(0.0f, -1.0f, 0.0f));
+    }
+    if (m_fTilt > 0.0f)
+    {
+        m_pObject->SetPosition(m_pObject->GetPosition() + fTimeStep * Vector(0.0f, 1.0f, 0.0f));
+    }
+    m_fTurn = 0.0f;
+    m_fTilt = 0.0f;
+    return 0;
+}
+
+void CCameraOnAStick::SaveCameraSettings(CCameraSettings* pSettings)
+{
+    pSettings->m_bValid = TRUE;
+    pSettings->m_pCamera = m_pCamera;
+    pSettings->m_pTarget = m_pTarget;
+    pSettings->m_nHeightMode = m_nHeightMode;
+    pSettings->m_nStyle = m_nStyle;
+    pSettings->m_fTargetHeight = m_fTargetHeight;
+}
+
+void CCameraOnAStick::ChangeTarget(CAurObject* pTarget, BOOL bSnap)
+{
+    if (m_pTarget != pTarget)
+    {
+        RemoveDependency(m_pTarget);
+        AddDependency(pTarget);
+    }
+    m_pTarget = pTarget;
+    if (bSnap == TRUE)
+    {
+        Vector vDirection;
+        Quaternion qOrientation = YawPitchRoll(0.0f, m_fPitch, 0.0f);
+        m_nReserved68 = 0;
+        m_pObject->SetOrientation(qOrientation);
+        vDirection = qOrientation.zdir();
+        vDirection.m_fZ = 0.0f;
+        vDirection.Normalize();
+        Vector vPosition = m_pTarget->GetPosition() + m_fDist * vDirection;
+        vPosition.m_fZ = m_fHeight;
+        m_pObject->SetPosition(vPosition);
+        m_vInitialPosition = vPosition;
+    }
+}
+
+CCameraStaticTracker::CCameraStaticTracker(CAurObject* pCamera, CAurObject* pTarget)
+    : CBehaviourCamera(pCamera)
+{
+    AddDependency(pTarget);
+    m_pTarget = pTarget;
+    Init();
+    PointToTarget(0.0f);
+}
+
+void CCameraStaticTracker::Init()
+{
+    m_fTrackSpeed = 10.0f;
+    m_fMinPitch = 45.0f;
+    m_vOffset = Vector(0.0f, 0.0f, 1.0f);
+    m_bZoom = FALSE;
+}
+
+void CCameraStaticTracker::PointToTarget(float fTimeStep)
+{
+    Vector vCamera = m_pObject->GetPosition();
+    Vector vDirection = m_pTarget->GetPosition() + m_vOffset - vCamera;
+    float fDistance = magnitude(vDirection);
+    char szText[1024];
+    sprintf(szText, "dist = %f", fDistance);
+    AurPostString(szText, 3, 17, 10.0f);
+    if (m_bZoom)
+    {
+        float fViewAngle = min(STATIC_TRACKER_CAMERA_VIEW_ANGLE, 90.0f / (fDistance * 0.125f));
+        m_pObject->AsCAurCamera()->SetViewAngle(fViewAngle);
+    }
+    float fPitch = Pitch(vDirection) + 90.0f;
+    fPitch = max(m_fMinPitch, fPitch);
+    m_qOrientation = YawPitchRoll(Yaw(normalize(vDirection)), fPitch, 0.0f);
+    if (fTimeStep != 0.0f)
+    {
+        float fAmount = 1.0f - (float)pow(0.5f, fTimeStep * m_fTrackSpeed);
+        m_pObject->SetOrientation(normalize(slerp(m_pObject->GetOrientation(), m_qOrientation, fAmount)));
+    }
+    else
+    {
+        m_pObject->SetOrientation(normalize(m_qOrientation));
+    }
+}
+
+void CCameraStaticTracker::Message(char* sMessage)
+{
+    if (stricmp("m_fTrackSpeed", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 13, m_fTrackSpeed);
+    }
+    if (stricmp("m_fMinPitch", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 11, m_fMinPitch);
+    }
+    if (stricmp("m_vOffset", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 9, m_vOffset);
+    }
+}
+
+CCameraStaticTracker::CCameraStaticTracker(CAurObject* pCamera, CAurObject* pTarget, Vector vPosition)
+    : CBehaviourCamera(pCamera)
+{
+    AddDependency(pTarget);
+    m_pTarget = pTarget;
+    Init();
+    SetPosition(vPosition);
+    PointToTarget(0.0f);
+}
+
+void CCameraStaticTracker::SetPosition(Vector vPosition)
+{
+    m_pObject->SetPosition(vPosition);
+}
+
+void CCameraStaticTracker::SetOffset(Vector vOffset)
+{
+    m_vOffset = vOffset;
+}
+
+int CCameraStaticTracker::Control(float fTimeStep)
+{
+    if (CAurBehavior::Control(fTimeStep))
+    {
+        PointToTarget(fTimeStep);
+    }
+    return 1;
+}
+
+CBehaviourCameraFollow::CBehaviourCameraFollow(CAurObject* pCamera, CAurObject* pTarget)
+    : CBehaviourCamera(pCamera)
+{
+    AddDependency(pTarget);
+    m_pTarget = pTarget;
+    m_vPosition = pTarget->GetPosition();
+    m_fSpring = 750.0f;
+    m_fDistance = 8.0f;
+    m_fYaw = 0.0f;
+    m_fPitch = 45.0f;
+    m_vOffset = Vector(0.0f, 0.0f, 1.0f);
+    m_fTurn = 0.0f;
+    m_fTilt = 0.0f;
+    m_fSpeed = 0.0f;
+    m_fMinYaw = 0.0f;
+    m_fMaxYaw = 360.0f;
+    m_fClampYaw = 0.0f;
+    m_fMinPitch = 0.0f;
+    m_fMaxPitch = 360.0f;
+    m_fClampPitch = 0.0f;
+    m_fMinDistance = 0.0f;
+    m_fMaxDistance = 10.0f;
+    m_fClampDistance = 0.0f;
+}
+
+CBehaviourCameraFollow::~CBehaviourCameraFollow()
+{
+}
+
+void CBehaviourCameraFollow::Message(char* sMessage)
+{
+    if (stricmp("turn", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 4, m_fTurn);
+    }
+    if (stricmp("spring", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 6, m_fSpring);
+    }
+    if (stricmp("dist", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 4, m_fDistance);
+    }
+    if (stricmp("offset", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 6, m_vOffset);
+    }
+    if (stricmp("yaw", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 3, m_fYaw);
+    }
+    if (stricmp("pitch", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 5, m_fPitch);
+    }
+    if (stricmp("tilt", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 4, m_fTilt);
+    }
+    if (stricmp("speed", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 5, m_fSpeed);
+    }
+    if (stricmp("minyaw", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 6, m_fMinYaw);
+    }
+    if (stricmp("maxyaw", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 6, m_fMaxYaw);
+    }
+    if (stricmp("minpitch", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 8, m_fMinPitch);
+    }
+    if (stricmp("maxpitch", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 8, m_fMaxPitch);
+    }
+    if (stricmp("mindist", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 7, m_fMinDistance);
+    }
+    if (stricmp("maxdist", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 7, m_fMaxDistance);
+    }
+    if (stricmp("clampyaw", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 8, m_fClampYaw);
+    }
+    if (stricmp("clamppitch", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 10, m_fClampPitch);
+    }
+    if (stricmp("clampdist", firstword(sMessage)) == 0)
+    {
+        Parse(sMessage + 9, m_fClampDistance);
+    }
+}
+
+int CBehaviourCameraFollow::Control(float fTimeStep)
+{
+    Quaternion qOrientation;
+    if (CAurBehavior::Control(fTimeStep))
+    {
+        if (m_pTarget == NULL)
+        {
+            m_pObject->SetBehavior(NULL, TRUE);
+            return 1;
+        }
+        m_fYaw += fTimeStep * m_fTurn;
+        m_fTurn = 0.0f;
+        if (m_fClampYaw != 0.0f)
+        {
+            m_fYaw = max(m_fMinYaw, min(m_fYaw, m_fMaxYaw));
+        }
+        m_fPitch += fTimeStep * m_fTilt;
+        m_fTilt = 0.0f;
+        if (m_fClampPitch != 0.0f)
+        {
+            m_fPitch = max(m_fMinPitch, min(m_fPitch, m_fMaxPitch));
+        }
+        m_fDistance *= (float)pow(2.0f, fTimeStep * m_fSpeed * -0.5f);
+        m_fSpeed = 0.0f;
+        if (m_fClampDistance != 0.0f)
+        {
+            m_fDistance = max(m_fMinDistance, min(m_fDistance, m_fMaxDistance));
+        }
+        float fAmount = 1.0f - (float)pow(0.5f, fTimeStep * m_fSpring);
+        Vector vTarget = m_pTarget->GetPosition() + m_vOffset;
+        Vector vPosition = (1.0f - fAmount) * m_vPosition + fAmount * vTarget;
+        qOrientation = YawPitchRoll(m_fYaw, m_fPitch, 0.0f);
+        m_pObject->SetOrientation(normalize(slerp(m_pObject->GetOrientation(), qOrientation, fAmount)));
+        m_pObject->SetPosition(vPosition + m_pObject->GetOrientation().zdir() * m_fDistance);
+        m_vPosition = vPosition;
+    }
+    return 1;
 }
 
 // PC 0x0041FF70
