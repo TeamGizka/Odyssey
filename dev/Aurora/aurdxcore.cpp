@@ -41,7 +41,7 @@ void FloatsFromColorValue(float* pColor, unsigned long nColor);
 #define MAXIMUM_DEPTH 16777215.0f
 // The arrow that marks a missing model: its triangles, and how near its edges show, in units of its scale
 #define PLACEHOLDER_VERTICES 114
-const float PLACEHOLDER_EDGE_DISTANCE = 15.0f;
+#define PLACEHOLDER_EDGE_DISTANCE 15.0f
 // The cube and the circle of the debug drawing
 #define LOCAL_BOX_VERTICES 36
 #define LOCAL_SPHERE_VERTICES 9
@@ -13115,26 +13115,26 @@ int D3DRender::cm_nResetAliasingMode = 1;
 int D3DRender::cm_nXFontTextureWidth = 640;
 int D3DRender::cm_nXFontTextureHeight = 80;
 int D3DRender::cm_nXFontBlockingHandle = -1;
-const int D3DRender::EXT_BGRA_BIT;
-const int D3DRender::ARB_MULTITEXTURE_BIT;
-const int D3DRender::EXT_TEXTURE_ENV_COMBINE_BIT;
-const int D3DRender::NV_REGISTER_COMBINERS_BIT;
-const int D3DRender::EXT_TEXTURE_CUBE_MAP_BIT;
-const int D3DRender::EXT_SECONDARY_COLOR_BIT;
-const int D3DRender::NV_VERTEX_PROGRAMS_BIT;
-const int D3DRender::EXT_TEXTURE_FILTER_ANISOTROPIC_BIT;
-const int D3DRender::NV_PIXEL_SHADERS_BIT;
-const int D3DRender::ARB_TEXTURE_COMPRESSION_BIT;
-const int D3DRender::ATIX_PN_TRIANGLES_BIT;
-const int D3DRender::EXT_TEXTURE_COMPRESSION_S3TC_BIT;
-const unsigned short D3DRender::D3D_POSITION_ENABLED;
-const unsigned short D3DRender::D3D_NORMAL_ENABLED;
-const unsigned short D3DRender::D3D_COLOR_ENABLED;
-const unsigned short D3DRender::D3D_TEX0_ENABLED;
-const unsigned short D3DRender::D3D_TEX1_ENABLED;
-const unsigned short D3DRender::D3D_TEX2_ENABLED;
-const unsigned short D3DRender::D3D_TEX3_ENABLED;
-const unsigned short D3DRender::D3D_SKINNED_ENABLED;
+const int D3DRender::EXT_BGRA_BIT = 1 << 0;
+const int D3DRender::ARB_MULTITEXTURE_BIT = 1 << 1;
+const int D3DRender::EXT_TEXTURE_ENV_COMBINE_BIT = 1 << 2;
+const int D3DRender::NV_REGISTER_COMBINERS_BIT = 1 << 3;
+const int D3DRender::EXT_TEXTURE_CUBE_MAP_BIT = 1 << 4;
+const int D3DRender::EXT_SECONDARY_COLOR_BIT = 1 << 6;
+const int D3DRender::NV_VERTEX_PROGRAMS_BIT = 1 << 7;
+const int D3DRender::EXT_TEXTURE_FILTER_ANISOTROPIC_BIT = 1 << 8;
+const int D3DRender::NV_PIXEL_SHADERS_BIT = 1 << 10;
+const int D3DRender::ARB_TEXTURE_COMPRESSION_BIT = 1 << 14;
+const int D3DRender::ATIX_PN_TRIANGLES_BIT = 1 << 16;
+const int D3DRender::EXT_TEXTURE_COMPRESSION_S3TC_BIT = 1 << 15;
+const unsigned short D3DRender::D3D_POSITION_ENABLED = 0x01;
+const unsigned short D3DRender::D3D_NORMAL_ENABLED = 0x02;
+const unsigned short D3DRender::D3D_COLOR_ENABLED = 0x04;
+const unsigned short D3DRender::D3D_TEX0_ENABLED = 0x08;
+const unsigned short D3DRender::D3D_TEX1_ENABLED = 0x10;
+const unsigned short D3DRender::D3D_TEX2_ENABLED = 0x20;
+const unsigned short D3DRender::D3D_TEX3_ENABLED = 0x40;
+const unsigned short D3DRender::D3D_SKINNED_ENABLED = 0x80;
 // The device state each of the renderer's own enumerations stands for
 const D3DRENDERSTATETYPE enableTranslationTable[] =
 {
