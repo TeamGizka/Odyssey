@@ -133,9 +133,9 @@ public:
     // PC 0x00403C90
     virtual int GetNumVertices()
     {
-        if (m_pAurRoom && m_pAurRoom->m_pWalkMesh && m_pAurRoom->m_pWalkMesh->m_pNode)
+        if (GetWalkMeshNode())
         {
-            return ((MdlNodeAABB*)m_pAurRoom->m_pWalkMesh->m_pNode)->m_lVertices.m_nCount;
+            return GetWalkMeshNode()->m_lVertices.m_nCount;
         }
         return 0;
     }

@@ -17,6 +17,9 @@
 #include "../minigame/cminigame.h"
 #include "cguimessagebox.h"
 #include "cguimanager.h"
+#include "cpanelmain.h"
+#include "cwartlktable.h"
+#include "cfloatymanager.h"
 #include "crules.h"
 #include "cappbase.h"
 #include "ccombatinput.h"
@@ -24,7 +27,6 @@
 #include "cbehaviorcombatcamera.h"
 #include "cinputtypemanager.h"
 #include "cattractmode.h"
-#include "cpanelmain.h"
 #include "cpanelamulet2.h"
 #include "controllerrumble.h"
 #include "canimbase.h"
@@ -43,8 +45,6 @@
 #include "canimationsystem.h"
 #include "../Aurora/aurscene.h"
 #include "../Aurora/aurcamera.h"
-#include "cwartlktable.h"
-#include "cfloatymanager.h"
 #include "../script/script.h"
 #include "../exobase/xbox_port/iniparser.h"
 #include "../AuroraInterface/aurorainterface.h"
@@ -1148,7 +1148,7 @@ void CAppBase::Update(BOOL bDrawScene)
     }
     if (!IsPaused() && pCampaign)
         pCampaign->Update();
-    if (pCampaign && !GetCampaign()->m_pMiniGame && GetCombat() && GetCombat()->GetCombatState())
+    if (pCampaign && !GetCampaign()->m_pMiniGame && GetCombatState())
         GetCombat()->Update();
     if (m_pAnimationSystem)
         m_pAnimationSystem->Update(m_fFrameTime);
@@ -1187,14 +1187,6 @@ void CAppBase::Update(BOOL bDrawScene)
         }
     }
     g_pExoResMan->RemoveRimsToBeRemoved();
-}
-
-// PC 0x004091B0
-unsigned short CAppBase::GetCombatState()
-{
-    if (m_pCombat)
-        return m_pCombat->GetCombatState();
-    return 0;
 }
 
 // PC 0x0040B560
@@ -1364,6 +1356,14 @@ void CAppBase::AttachPlayerCreatureToArea(CAurCamera* pCamera)
         if (m_pGameInput == NULL)
             m_pGameInput = new CInputTypeManager((eInputType)2);
     }
+}
+
+// PC 0x004091B0
+unsigned short CAppBase::GetCombatState()
+{
+    if (m_pCombat)
+        return m_pCombat->GetCombatState();
+    return 0;
 }
 
 void CAppBase::GrassInit()

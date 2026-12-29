@@ -5980,7 +5980,7 @@ int CEffectListHandler::OnPulseEffectDEBUGShowDuration(CGameObject* pObject, CGa
         {
             CCreature* pCreature = pObject->AsCCreature();
             int nEffectType = pEffect->GetInteger(0);
-            int nEffects = pCreature->GetCGameObject_Effects()->m_lEffects.num;
+            int nEffects = pCreature->GetCGameObject_Effects()->GetEffectList()->GetSize();
             for (int nEffect = 0; nEffect < nEffects; nEffect++)
             {
                 CGameEffect* pShown = pCreature->GetCGameObject_Effects()->GetEffect(nEffect);
@@ -5996,8 +5996,8 @@ int CEffectListHandler::OnPulseEffectDEBUGShowDuration(CGameObject* pObject, CGa
                     unsigned long nWorldTime = 0;
                     pWorldTimer->GetWorldTime(&nWorldDay, &nWorldTime);
                     float fTimeLeft = (float)(nExpiryTime - nWorldTime) / (float)CWorldTimer::MILLISECONDS_IN_SECOND;
-                    int nType = pShown->m_nType;
-                    int nRow = pShown->m_nRowIndex;
+                    int nType = pShown->GetType();
+                    int nRow = pShown->GetRowIndex();
                     CExoString sDuration;
                     sDuration.Format("Effect %d Row %d Time %f", nType, nRow, fTimeLeft);
                     AurPostString(sDuration.CStr(), 5, 5, 0.5f);
