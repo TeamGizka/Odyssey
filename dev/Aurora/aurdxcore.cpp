@@ -27,7 +27,7 @@ extern const D3DFORMAT texFormatTranslationTable[];
 #define FRAMEBUFFER_FLASH_COLOR 0xFF00FFFF
 #define DRAW_VERTS_POINT_SIZE 4.0f
 #define BRIGHTEN_CURVE_SIZE 256
-void ColorToFloats(float* pColor, unsigned long nColor);
+void FloatsFromColorValue(float* pColor, unsigned long nColor);
 // Up to this many corners of a panel are transformed on the stack
 #define GUI_STACK_VERTICES 24
 // The cylinder and the sphere of the debug drawing, as lists of triangles
@@ -1747,7 +1747,7 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
         {
             cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
             float afColor[4];
-            ColorToFloats(afColor, nColor);
+            FloatsFromColorValue(afColor, nColor);
             cm_VertexProgramManager.SetFFDiffuseColor(afColor[0], afColor[1], afColor[2], afColor[3]);
         }
         Dx9State::SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
@@ -2046,7 +2046,7 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
         {
             cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
             float afColor[4];
-            ColorToFloats(afColor, nColor);
+            FloatsFromColorValue(afColor, nColor);
             cm_VertexProgramManager.SetFFDiffuseColor(afColor[0], afColor[1], afColor[2], afColor[3]);
             pBuffer = lpVbVT;
             nStride = sizeof(RenderVertexVT);
@@ -2855,7 +2855,7 @@ void D3DRender::SetColorv(const float* pfColor)
     SetColor4f(pfColor[0], pfColor[1], pfColor[2], pfColor[3]);
 }
 // PC 0x005C7D50
-void ColorToFloats(float* pColor, unsigned long nColor)
+void FloatsFromColorValue(float* pColor, unsigned long nColor)
 {
     pColor[0] = (float)((nColor >> 16) & 0xff) * (1.0f / 255.0f);
     pColor[1] = (float)((nColor >> 8) & 0xff) * (1.0f / 255.0f);
