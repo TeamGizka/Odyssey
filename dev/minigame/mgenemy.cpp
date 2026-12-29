@@ -872,7 +872,7 @@ void CMGWaypointEnemy::Update(float fDeltaTime)
 
     m_fTime += fDeltaTime;
     m_fScroll += g_pMiniGame->m_fScrollSpeed * fDeltaTime;
-    if (GetSegment(m_fTime) == m_nNumWaypoints - 2)
+    if (GetI(m_fTime) == m_nNumWaypoints - 2)
     {
         Vector vCourse = m_vVelocity;
         vCourse.m_fY += g_pMiniGame->m_fScrollSpeed / m_fSpeed;
@@ -921,7 +921,7 @@ void CMGWaypointEnemy::Update(float fDeltaTime)
 Vector CMGWaypointEnemy::GetCurvePoint(float fTime)
 {
     Vector vPoint;
-    int nWaypoint = GetSegment(fTime) + 1;
+    int nWaypoint = GetI(fTime) + 1;
     float fSegmentTime = (fTime - m_pfTimes[nWaypoint - 1]) / (m_pfTimes[nWaypoint] - m_pfTimes[nWaypoint - 1]);
     for (int nPoint = -2; nPoint <= 1; nPoint++)
     {
@@ -934,7 +934,7 @@ Vector CMGWaypointEnemy::GetCurvePoint(float fTime)
 }
 
 // PC 0x0068B500
-int CMGWaypointEnemy::GetSegment(float fTime)
+int CMGWaypointEnemy::GetI(float fTime)
 {
     int nSegment = 0;
     for (int nWaypoint = 0; nWaypoint < m_nNumWaypoints; nWaypoint++)

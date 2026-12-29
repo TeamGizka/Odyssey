@@ -123,10 +123,10 @@ public:
     void SetNumWaypoints(int nNumWaypoints);
     void SetWaypoint(int nIndex, int nPosition);
     void DoneWaypoints();
-    int GetSegment(float fTime);
+    int GetI(float fTime);
     float Basis(int nIndex, float fTime);
     Vector GetCurvePoint(float fTime);
-    int GetI(float);
+
 
     float m_fTime;                          // +336
     float m_fEndTime;                       // +340
