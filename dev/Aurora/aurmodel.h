@@ -228,7 +228,7 @@ public:
         unsigned short m_bNoQuaternionCompression : 1;
         unsigned short m_bHitFilterOverride : 1;
         unsigned short m_bNoSceneAmbient : 1;
-        unsigned short : 1;
+        unsigned short m_bShadow : 1;
         unsigned short m_bRenderAsScenery : 1;
         unsigned short m_bSelector : 1;
         unsigned short m_bTransparentLast : 1;

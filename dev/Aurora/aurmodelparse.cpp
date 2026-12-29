@@ -2191,6 +2191,74 @@ void beginmodelmat(char* sArguments)
     }
 }
 
+void classification(char* sType)
+{
+    if (stricmp(sType, "shockdistortion") == 0)
+    {
+        g_ModelParsingFlags.m_pModel->m_Classification.m_bSceneHitDisabled = 1;
+    }
+    else if (stricmp(sType, "heatdistortion") == 0)
+    {
+        g_ModelParsingFlags.m_pModel->m_Classification.m_bSceneHitExcluded = 1;
+    }
+    else if (stricmp(sType, "character") == 0 || stricmp(sType, "bob") == 0)
+    {
+        g_ModelParsingFlags.m_pModel->m_Classification.m_bCharacter = 1;
+    }
+    else if (stricmp(sType, "ambient") == 0)
+    {
+        g_ModelParsingFlags.m_pModel->m_Classification.m_bSkipVisibilityCheck = 1;
+    }
+    else if (stricmp(sType, "effect") == 0 || stricmp(sType, "effects") == 0 || stricmp(sType, "track") == 0)
+    {
+        g_ModelParsingFlags.m_pModel->m_Classification.m_bEmitterBounds = 1;
+    }
+    else if (stricmp(sType, "door") == 0)
+    {
+        g_ModelParsingFlags.m_pModel->m_Classification.m_bDoor = 1;
+    }
+    else if (stricmp(sType, "lightsaber") == 0 || stricmp(sType, "weapontrail") == 0)
+    {
+        g_ModelParsingFlags.m_pModel->m_Classification.m_bRenderEarly = 1;
+    }
+    else if (stricmp(sType, "item") == 0)
+    {
+        g_ModelParsingFlags.m_pModel->m_Classification.m_bAlternateShadowCaster = 1;
+    }
+    else if (stricmp(sType, "room") == 0)
+    {
+        g_ModelParsingFlags.m_pModel->m_Classification.m_bAllRooms = 1;
+    }
+    else if (stricmp(sType, "placeable") == 0)
+    {
+        g_ModelParsingFlags.m_pModel->m_Classification.m_bHitFilterOverride = 1;
+    }
+    else if (stricmp(sType, "artplaceable") == 0)
+    {
+        g_ModelParsingFlags.m_pModel->m_Classification.m_bNoSceneAmbient = 1;
+    }
+    else if (stricmp(sType, "shadow") == 0)
+    {
+        g_ModelParsingFlags.m_pModel->m_Classification.m_bShadow = 1;
+    }
+    else if (stricmp(sType, "mergevertices") == 0)
+    {
+        g_ModelParsingFlags.m_bMergeAsciiVertices = 1;
+    }
+    else if (stricmp(sType, "shadowreceiver") == 0)
+    {
+        g_ModelParsingFlags.m_pModel->m_Classification.m_bRenderAsScenery = 1;
+    }
+    else if (stricmp(sType, "selector") == 0)
+    {
+        g_ModelParsingFlags.m_pModel->m_Classification.m_bSelector = 1;
+    }
+    else if (stricmp(sType, "renderafteremitters") == 0)
+    {
+        g_ModelParsingFlags.m_pModel->m_Classification.m_bTransparentLast = 1;
+    }
+}
+
 void secondaryclassification(char* sType)
 {
     if (stricmp(sType, "sensitive") == 0)
