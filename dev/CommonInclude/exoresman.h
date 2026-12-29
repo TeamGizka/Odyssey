@@ -875,59 +875,21 @@ public:
 template <class T, unsigned short nResType> class CResHelper
 {
 public:
-    CResHelper();
-
-    virtual ~CResHelper();
-
-    void SetResRef(const CResRef& cResRef, BOOL bRequest);
-
-
-
-    const CResRef& GetResRef() const { return m_cResRef; }
-
-    BOOL m_bRequested;
-    T* m_pRes;
-    CResRef m_cResRef;
-};
-
-template <class T, unsigned short nResType> inline CResHelper<T, nResType>::CResHelper()
-{
-    m_pRes = NULL;
-    m_cResRef = "";
-    m_bRequested = FALSE;
-}
-
-template <class T, unsigned short nResType> inline CResHelper<T, nResType>::~CResHelper()
-{
-    if (m_pRes != NULL)
+    CResHelper()
     {
-        if (m_bRequested)
-        {
-            m_pRes->CancelRequest();
-            m_bRequested = FALSE;
-        }
-
-        if (g_pExoResMan->ReleaseResObject(m_pRes) == 0)
-        {
-            if (m_pRes != NULL)
-            {
-                delete m_pRes;
-            }
-
-            m_pRes = NULL;
-        }
+        m_pRes = NULL;
+        m_cResRef = "";
+        m_bRequested = FALSE;
     }
-}
 
-template <class T, unsigned short nResType> inline void CResHelper<T, nResType>::SetResRef(const CResRef& cResRef, BOOL bRequest)
-{
-    if (!(cResRef == m_cResRef))
+    virtual ~CResHelper()
     {
-        if (m_pRes != NULL && m_cResRef != "")
+        if (m_pRes != NULL)
         {
             if (m_bRequested)
             {
                 m_pRes->CancelRequest();
+                m_bRequested = FALSE;
             }
 
             if (g_pExoResMan->ReleaseResObject(m_pRes) == 0)
@@ -940,37 +902,69 @@ template <class T, unsigned short nResType> inline void CResHelper<T, nResType>:
                 m_pRes = NULL;
             }
         }
+    }
 
-        if (cResRef == "")
+    void SetResRef(const CResRef& cResRef, BOOL bRequest)
+    {
+        if (!(cResRef == m_cResRef))
         {
-            m_pRes = NULL;
-            m_cResRef = "";
-        }
-        else
-        {
-            T* pRes = (T*)g_pExoResMan->GetResObject(cResRef, nResType);
-
-            if (pRes == NULL)
+            if (m_pRes != NULL && m_cResRef != "")
             {
-                pRes = new T;
-                g_pExoResMan->SetResObject(cResRef, nResType, pRes);
-            }
-
-            if (pRes != NULL)
-            {
-                m_pRes = pRes;
-
-                if (bRequest)
+                if (m_bRequested)
                 {
-                    m_bRequested = TRUE;
-                    pRes->Request();
+                    m_pRes->CancelRequest();
                 }
 
-                m_cResRef = cResRef;
+                if (g_pExoResMan->ReleaseResObject(m_pRes) == 0)
+                {
+                    if (m_pRes != NULL)
+                    {
+                        delete m_pRes;
+                    }
+
+                    m_pRes = NULL;
+                }
+            }
+
+            if (cResRef == "")
+            {
+                m_pRes = NULL;
+                m_cResRef = "";
+            }
+            else
+            {
+                T* pRes = (T*)g_pExoResMan->GetResObject(cResRef, nResType);
+
+                if (pRes == NULL)
+                {
+                    pRes = new T;
+                    g_pExoResMan->SetResObject(cResRef, nResType, pRes);
+                }
+
+                if (pRes != NULL)
+                {
+                    m_pRes = pRes;
+
+                    if (bRequest)
+                    {
+                        m_bRequested = TRUE;
+                        pRes->Request();
+                    }
+
+                    m_cResRef = cResRef;
+                }
             }
         }
     }
-}
+
+
+
+    const CResRef& GetResRef() const { return m_cResRef; }
+
+    BOOL m_bRequested;
+    T* m_pRes;
+    CResRef m_cResRef;
+};
 
 
 

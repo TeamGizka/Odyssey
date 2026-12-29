@@ -40,7 +40,11 @@ public:
         }
     }
 
+    void Remove(const T& item);
+    void RemoveAny(const T& item);
+    void DelIndex(int nIndex);
     void allocate(int nAllocated);
+    List<T>& operator=(const List<T>& other);
     void EnsureCapacity(int nCapacity)
     {
         if (nCapacity > m_nAllocated)
@@ -92,11 +96,6 @@ public:
         }
         m_pList[nIndex] = item;
     }
-
-    void Remove(const T& item);
-    void RemoveAny(const T& item);
-    void DelIndex(int nIndex);
-    List<T>& operator=(const List<T>& other);
 
     int IndexOf(const T& item) const
     {
