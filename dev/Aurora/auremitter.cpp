@@ -97,17 +97,17 @@ static float GetObjectAlpha(CAurObject* pObject)
 
 float GetAdjustedBirthRate(float fBirthRate, float fCameraDistanceSquared)
 {
-    float fAdjustedRate = 0.0f;
-
-    if (fCameraDistanceSquared >= MIN_BIRTH_DISTANCE_SQUARED)
+    if (fCameraDistanceSquared < MIN_BIRTH_DISTANCE_SQUARED)
     {
-        fAdjustedRate = fBirthRate;
-        if (enableshadows == 0)
-        {
-            fAdjustedRate *= 0.5f;
-        }
+        return 0.0f;
     }
-    return fAdjustedRate;
+
+    if (enableshadows == 0)
+    {
+        fBirthRate *= 0.5f;
+    }
+
+    return fBirthRate;
 }
 
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
