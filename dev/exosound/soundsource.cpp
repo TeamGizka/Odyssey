@@ -625,7 +625,7 @@ void CSoundSource::UpdatePosition(Vector vPosition)
         m_vPosition.m_fZ += 0.5f;
         if (m_pVoice != NULL && m_pSoundCue != NULL && m_pSoundCue->m_pCue != NULL && m_pSoundCue->m_pCue->m_nNotification != -1)
         {
-            SOUNDAPI_Set3DParam(m_pSoundCue->m_pCue->m_nNotification, SOUND_PARAM_POSITION, m_vPosition.m_fX, m_vPosition.m_fY, m_vPosition.m_fZ, 0);
+            SOUNDAPI_Set3DParam(m_pSoundCue->m_pCue->m_nNotification, SOUND_PARAM_3D_POSITION, m_vPosition.m_fX, m_vPosition.m_fY, m_vPosition.m_fZ, 0);
         }
     }
 }

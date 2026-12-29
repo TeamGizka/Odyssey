@@ -38,9 +38,9 @@
 #define SOUNDFLAG_STREAM            0x0004
 #define SOUNDFLAG_OGG               0x000C
 #define SOUNDFLAG_STEREO_PAIR       0x0010
-#define SOUNDFLAG_SINGLE            0x0020
-#define SOUNDFLAG_SHARED            0x0040
-#define SOUNDFLAG_DUPLICATES        0x0080
+
+
+
 #define SOUNDFLAG_READY             0x0080
 #define SOUNDFLAG_PLAYING           0x0100
 #define SOUNDFLAG_LOOP              0x0200
@@ -51,21 +51,21 @@
 
 #define MAX_SOUNDS                  256
 
-#define SOUNDPARAM_VOLUME           1
-#define SOUNDPARAM_PAN              2
-#define SOUNDPARAM_FREQUENCY        3
-#define SOUNDPARAM_BASE_FREQUENCY           4
-#define SOUNDPARAM_LENGTH           5
 
-#define SOUNDPARAM_3D_POSITION              6
-#define SOUNDPARAM_3D_VELOCITY              7
-#define SOUNDPARAM_3D_INSIDE_CONE_ANGLE     8
-#define SOUNDPARAM_3D_OUTSIDE_CONE_ANGLE    9
-#define SOUNDPARAM_3D_CONE_ORIENTATION      10
-#define SOUNDPARAM_3D_CONE_OUTSIDE_VOLUME   11
-#define SOUNDPARAM_3D_MIN_DISTANCE          12
-#define SOUNDPARAM_3D_MAX_DISTANCE          13
-#define SOUNDPARAM_3D_MODE                  14
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 #define SOUNDSTATUS_LOADED          0x0080
 #define SOUNDSTATUS_PLAYING         0x0100
@@ -2368,7 +2368,7 @@ bool SOUNDAPI_IsLoaded(unsigned long nSound)
 //
 //
 // PC 0x00670FB0
-unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, int nPriority)
+unsigned long SOUNDAPI_Load(char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_INSTANCES nInstances, int nPriority)
 {
     char* pData = NULL;
     IDirectSoundBuffer* pBuffer;
@@ -2377,9 +2377,9 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
     if (g_bNoSound == TRUE)
     {
         s_nLoadSoundFlags &= ~SOUNDSYSTEM_LOAD_PART;
-        nFlags &= ~SOUNDFLAG_OGG;
-        if (nFlags == 0)
-            nFlags = SOUNDFLAG_STATIC;
+        nType = (SOUNDAPI_TYPE)(nType & ~SOUNDFLAG_OGG);
+        if (nType == 0)
+            nType = SOUND_LOAD_2D;
     }
     else if (s_pDirectSound == NULL)
     {
@@ -2388,7 +2388,7 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
     }
     EnterCriticalSection(&s_cCriticalSection);
     int nMax;
-    unsigned long nSound = GetFreeSound(nFlags, &nMax);
+    unsigned long nSound = GetFreeSound(nType, &nMax);
     if (nMax < 0)
     {
         LeaveCriticalSection(&s_cCriticalSection);
@@ -2416,11 +2416,11 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
     DWORD nSize;
     unsigned int nTotal;
     pSample->m_nVolume = 0;
-    if (nFlags & SOUNDFLAG_STREAM)
+    if (nType & SOUNDFLAG_STREAM)
     {
         HStream* pStream = (HStream*)pSample;
         pStream->m_nLeadTime = s_nLoadSoundDelay;
-        if (nDuplicates != SOUNDFLAG_SINGLE && (!(s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) || !(nFlags & SOUNDFLAG_DUPLICATE)))
+        if (nInstances != SOUND_INSTANCES_SINGLE && (!(s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) || !(nType & SOUNDFLAG_DUPLICATE)))
         {
             if (g_bNoSound != TRUE)
                 delete pSample->m_ppBuffers;
@@ -2452,7 +2452,7 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
         }
         else
         {
-            nFlags |= SOUNDFLAG_OGG;
+            nType = (SOUNDAPI_TYPE)(nType | SOUNDFLAG_OGG);
             pSample->m_nFlags |= SOUNDFLAG_OGG;
             pSample->m_cOggSource.m_hFile = CreateFile(szFile, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL);
             if (pSample->m_cOggSource.m_hFile == INVALID_HANDLE_VALUE)
@@ -2566,7 +2566,7 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
         memset(pData, 0, nBufferSize);
         if (g_bNoSound != TRUE)
         {
-            if (nFlags & SOUNDFLAG_OGG)
+            if (nType & SOUNDFLAG_OGG)
             {
                 unsigned int nRead = 0;
                 int nLead = 0;
@@ -2800,12 +2800,12 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
     if (pSample->m_nLength < SOUND_MIN_3D_LENGTH)
     {
         s_nLoadSoundFlags &= ~SOUNDSYSTEM_SOFTWARE_3D;
-        nFlags &= ~SOUNDFLAG_STEREO_PAIR;
+        nType = (SOUNDAPI_TYPE)(nType & ~SOUNDFLAG_STEREO_PAIR);
     }
     memset(&cDesc, 0, sizeof(cDesc));
     cDesc.dwSize = sizeof(cDesc);
-    int nStream = nFlags & SOUNDFLAG_STREAM;
-    if (nStream || (s_nLoadSoundFlags & SOUNDSYSTEM_LOAD_PART) || ((s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nFlags & SOUNDFLAG_DUPLICATE)))
+    int nStream = nType & SOUNDFLAG_STREAM;
+    if (nStream || (s_nLoadSoundFlags & SOUNDSYSTEM_LOAD_PART) || ((s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nType & SOUNDFLAG_DUPLICATE)))
         cDesc.dwFlags = DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLFREQUENCY | DSBCAPS_LOCSOFTWARE;
     else
         cDesc.dwFlags = DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLFREQUENCY | DSBCAPS_LOCDEFER;
@@ -2813,7 +2813,7 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
     cDesc.lpwfxFormat = &cFormat;
     pSample->m_nFrequency = cFormat.nSamplesPerSec;
     pSample->m_nBytesPerSecond = cFormat.nAvgBytesPerSec;
-    if (nFlags & SOUNDFLAG_DUPLICATE)
+    if (nType & SOUNDFLAG_DUPLICATE)
     {
         cDesc.dwFlags |= DSBCAPS_CTRL3D | DSBCAPS_MUTE3DATMAXDISTANCE;
         pSample->m_nFlags |= SOUNDFLAG_DUPLICATE;
@@ -2834,12 +2834,12 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
         pSample->m_nNumDuplicates = 0;
         pSample->m_nDuplicatesUsed = 0;
         pSample->m_pSource = NULL;
-        if (nDuplicates == SOUNDFLAG_DUPLICATES && !(pSample->m_nFlags & SOUNDFLAG_STREAM))
+        if (nInstances == SOUND_INSTANCES_DUPLICATES && !(pSample->m_nFlags & SOUNDFLAG_STREAM))
         {
             pSample->m_nNumDuplicates = (short)nPriority;
             pSample->m_nDuplicatesUsed = 0;
             pSample->m_pSource = NULL;
-            nDuplicates = SOUNDFLAG_SINGLE;
+            nInstances = SOUND_INSTANCES_SINGLE;
             nPriority = 1;
             pSample->m_ppDuplicates = (IDirectSoundBuffer8**)new char[pSample->m_nNumDuplicates * sizeof(IDirectSoundBuffer8*)];
             if (pSample->m_ppDuplicates == NULL)
@@ -2852,19 +2852,19 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
                 memset(pSample->m_ppDuplicates, 0, pSample->m_nNumDuplicates * sizeof(IDirectSoundBuffer8*));
         }
     }
-    if ((s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nFlags & SOUNDFLAG_DUPLICATE) && nDuplicates == SOUNDFLAG_SINGLE)
+    if ((s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nType & SOUNDFLAG_DUPLICATE) && nInstances == SOUND_INSTANCES_SINGLE)
     {
-        nDuplicates = SOUNDFLAG_SHARED;
+        nInstances = SOUND_INSTANCES_SHARED;
         nPriority = 2;
     }
-    if (nDuplicates == SOUNDFLAG_SINGLE)
+    if (nInstances == SOUND_INSTANCES_SINGLE)
     {
-        pSample->m_nFlags |= SOUNDFLAG_SINGLE;
+        pSample->m_nFlags |= SOUND_INSTANCES_SINGLE;
         pSample->m_nNumBuffers = 1;
     }
-    else if (nDuplicates == SOUNDFLAG_SHARED)
+    else if (nInstances == SOUND_INSTANCES_SHARED)
     {
-        pSample->m_nFlags |= SOUNDFLAG_SHARED;
+        pSample->m_nFlags |= SOUND_INSTANCES_SHARED;
         pSample->m_nNumBuffers = nPriority;
         if (pSample->m_nNumBuffers > CHANNEL_MAX)
             pSample->m_nNumBuffers = CHANNEL_MAX;
@@ -2895,7 +2895,7 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
         if (bWhole)
         {
             // All of it is in the buffer: it becomes a sample
-            if ((nFlags & SOUNDFLAG_OGG) && pSample->m_cOggSource.m_hFile != NULL)
+            if ((nType & SOUNDFLAG_OGG) && pSample->m_cOggSource.m_hFile != NULL)
             {
                 ov_clear(&pSample->m_cOggFile);
                 CloseHandle(pSample->m_cOggSource.m_hFile);
@@ -2905,13 +2905,13 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
                 mmioClose(pSample->m_hWaveFile, 0);
             int nNewMax;
             int nNewIndex;
-            int nNewFlags = nFlags & ~SOUNDFLAG_OGG;
+            int nNewFlags = nType & ~SOUNDFLAG_OGG;
             int nNewChannel;
             if (nNewFlags == 0)
-                nFlags = SOUNDFLAG_STATIC;
+                nType = SOUND_LOAD_2D;
             else
-                nFlags = nNewFlags;
-            unsigned long nNewSound = GetFreeSound(nFlags, &nNewMax);
+                nType = (SOUNDAPI_TYPE)nNewFlags;
+            unsigned long nNewSound = GetFreeSound(nType, &nNewMax);
             HSample* pNewSample;
             if (nNewMax < 0)
             {
@@ -2946,12 +2946,12 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
             pSample = pNewSample;
             nIndex = nNewIndex;
             pSample->m_nFlags &= ~SOUNDFLAG_OGG;
-            if (nFlags == SOUNDFLAG_STATIC)
+            if (nType == SOUNDFLAG_STATIC)
                 pSample->m_nFlags |= SOUNDFLAG_STATIC;
             else
                 pSample->m_nFlags |= SOUNDFLAG_DUPLICATE;
             cDesc.dwFlags &= ~DSBCAPS_LOCSOFTWARE;
-            if ((s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nFlags & SOUNDFLAG_DUPLICATE))
+            if ((s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nType & SOUNDFLAG_DUPLICATE))
                 cDesc.dwFlags |= DSBCAPS_LOCSOFTWARE;
             else
                 cDesc.dwFlags |= DSBCAPS_LOCDEFER;
@@ -2967,7 +2967,7 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
     {
         for (int i = 0; i < pSample->m_nNumBuffers; i++)
         {
-            if (i == 1 && pSample->m_nNumBuffers == 2 && (s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nFlags & SOUNDFLAG_DUPLICATE))
+            if (i == 1 && pSample->m_nNumBuffers == 2 && (s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nType & SOUNDFLAG_DUPLICATE))
                 cDesc.dwFlags |= DSBCAPS_CTRLFX;
             HRESULT hResult = s_pDirectSound->CreateSoundBuffer(&cDesc, &pBuffer, NULL);
             if (hResult == DSERR_BUFFERTOOSMALL)
@@ -2989,11 +2989,11 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
                 cEffect.guidDSFXClass = GUID_DSFX_STANDARD_I3DL2REVERB;
                 if (SUCCEEDED(pSample->m_ppBuffers[i]->SetFX(1, &cEffect, &nEffectResult)))
                 {
-                    nFlags |= SOUNDFLAG_STEREO_PAIR;
+                    nType = (SOUNDAPI_TYPE)(nType | SOUNDFLAG_STEREO_PAIR);
                     pSample->m_nFlags |= SOUNDFLAG_STEREO_PAIR;
                 }
             }
-            if (nFlags & SOUNDFLAG_STREAM)
+            if (nType & SOUNDFLAG_STREAM)
             {
                 FillBuffer(pSample->m_ppBuffers[i], 0, pData, cDesc.dwBufferBytes);
                 pSample->m_nStreamPosition = (int)(float)cFormat.nAvgBytesPerSec;
@@ -3116,7 +3116,7 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
                 }
                 else
                 {
-                    DSoundPrint("\t\tDSERROR! Unable to create Duplicate Sound Buffers(%s,%i,%i)\r\n", szFile, nIndex, nFlags);
+                    DSoundPrint("\t\tDSERROR! Unable to create Duplicate Sound Buffers(%s,%i,%i)\r\n", szFile, nIndex, nType);
                     pSample->m_ppDuplicates[j] = NULL;
                 }
             }
@@ -3124,9 +3124,9 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
     }
     delete pData;
     pSample->m_nFlags |= SOUNDFLAG_READY;
-    unsigned long nResult = MAKE_SOUND(nIndex, nFlags, CHANNEL_ALL);
+    unsigned long nResult = MAKE_SOUND(nIndex, nType, CHANNEL_ALL);
     pSample->m_nStartTime = GetTickCount();
-    if (nFlags & SOUNDFLAG_STREAM)
+    if (nType & SOUNDFLAG_STREAM)
         pSample->m_nFlags |= SOUNDFLAG_LOADED;
     LeaveCriticalSection(&s_cCriticalSection);
     s_nLoadSoundDelay = 0;
@@ -3268,7 +3268,7 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
 //
 //
 // PC 0x00672560
-unsigned long SOUNDAPI_Duplicate(unsigned long nSound, int nNewFlags, int nDuplicates, int nPriority)
+unsigned long SOUNDAPI_DuplicateLoad(unsigned long nSound, SOUNDAPI_TYPE nNewType, SOUNDAPI_INSTANCES nInstances, int nPriority)
 {
     int nMax = 0;
     if (g_bNoSound == TRUE)
@@ -3283,7 +3283,7 @@ unsigned long SOUNDAPI_Duplicate(unsigned long nSound, int nNewFlags, int nDupli
         LeaveCriticalSection(&s_cCriticalSection);
         return SOUND_INVALID;
     }
-    unsigned long nNewSound = GetFreeSound(nNewFlags, &nMax);
+    unsigned long nNewSound = GetFreeSound(nNewType, &nMax);
     if (nMax < 0)
     {
         LeaveCriticalSection(&s_cCriticalSection);
@@ -3374,13 +3374,13 @@ unsigned long SOUNDAPI_Duplicate(unsigned long nSound, int nNewFlags, int nDupli
             DSBUFFERDESC cDescription;
             memset(&cDescription, 0, sizeof(cDescription));
             cDescription.dwSize = sizeof(cDescription);
-            if ((s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nNewFlags & SOUNDFLAG_DUPLICATE))
+            if ((s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nNewType & SOUNDFLAG_DUPLICATE))
                 cDescription.dwFlags = DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLFREQUENCY | DSBCAPS_LOCSOFTWARE;
             else
                 cDescription.dwFlags = DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLFREQUENCY | DSBCAPS_LOCDEFER;
             cDescription.dwBufferBytes = 0;
             cDescription.lpwfxFormat = &cFormat;
-            if (nNewFlags & SOUNDFLAG_DUPLICATE)
+            if (nNewType & SOUNDFLAG_DUPLICATE)
             {
                 cDescription.dwFlags |= DSBCAPS_CTRL3D | DSBCAPS_MUTE3DATMAXDISTANCE;
                 DWORD nSpeakers = s_nSpeakerConfig & 7;
@@ -3942,7 +3942,7 @@ unsigned long SOUNDAPI_Play(unsigned long nSound, bool bLoop, bool bMute)
     }
     if (nChannel == CHANNEL_ALL)
     {
-        if (pSample->m_nFlags & SOUNDFLAG_SHARED)
+        if (pSample->m_nFlags & SOUND_INSTANCES_SHARED)
             nChannel = GetFreeBuffer(pSample);
         else
             nChannel = 0;
@@ -5401,7 +5401,7 @@ unsigned long SOUNDAPI_GetNotification(int* pnType, _PCSoundCue** ppCue, void** 
 //
 //
 // PC 0x006739E0
-void SOUNDAPI_SetParam(unsigned long nSound, int nParam, int nValue)
+void SOUNDAPI_SetParam(unsigned long nSound, SOUNDAPI_PARAMS nParam, long nValue)
 {
     int nIndex = 0;
     int nFlags = 0;
@@ -5413,7 +5413,7 @@ void SOUNDAPI_SetParam(unsigned long nSound, int nParam, int nValue)
         return;
     if (g_bNoSound == TRUE)
     {
-        if (nParam == SOUNDPARAM_VOLUME)
+        if (nParam == SOUND_PARAM_VOLUME)
             pSample->m_nVolume = nValue;
         return;
     }
@@ -5434,7 +5434,7 @@ void SOUNDAPI_SetParam(unsigned long nSound, int nParam, int nValue)
             SOUNDAPI_SetParam(MAKE_SOUND(nIndex, nFlags, i), nParam, nValue);
         return;
     }
-    if (nParam == SOUNDPARAM_VOLUME)
+    if (nParam == SOUND_PARAM_VOLUME)
     {
         if (nValue > DSBVOLUME_MAX)
             nValue = DSBVOLUME_MAX;
@@ -5447,7 +5447,7 @@ void SOUNDAPI_SetParam(unsigned long nSound, int nParam, int nValue)
             nValue = DSBVOLUME_MAX;
         CHECK_DSOUND(pSample->m_ppBuffers[nChannel]->SetVolume(nValue));
     }
-    else if (nParam == SOUNDPARAM_PAN)
+    else if (nParam == SOUND_PARAM_PAN)
     {
         if ((nFlags & SOUNDFLAG_DUPLICATE) == 0)
         {
@@ -5459,7 +5459,7 @@ void SOUNDAPI_SetParam(unsigned long nSound, int nParam, int nValue)
             CHECK_DSOUND(pSample->m_ppBuffers[nChannel]->SetPan(nValue));
         }
     }
-    else if (nParam == SOUNDPARAM_FREQUENCY)
+    else if (nParam == SOUND_PARAM_FREQUENCY)
     {
         if (nValue > DSBFREQUENCY_MAX)
             nValue = DSBFREQUENCY_MAX;
@@ -5498,7 +5498,7 @@ void SOUNDAPI_SetParam(unsigned long nSound, int nParam, int nValue)
 //
 //
 // PC 0x00673BE0
-unsigned int SOUNDAPI_GetParam(unsigned long nSound, int nParam)
+unsigned int SOUNDAPI_GetParam(unsigned long nSound, SOUNDAPI_PARAMS nParam)
 {
     int nIndex = 0;
     int nFlags = 0;
@@ -5513,13 +5513,13 @@ unsigned int SOUNDAPI_GetParam(unsigned long nSound, int nParam)
     if (nChannel == CHANNEL_ALL)
         nChannel = 0;
     long nResult;
-    if (nParam == SOUNDPARAM_VOLUME)
+    if (nParam == SOUND_PARAM_VOLUME)
     {
         if (g_bNoSound == TRUE)
             return pSample->m_nVolume;
         CHECK_DSOUND(pSample->m_ppBuffers[nChannel]->GetVolume(&nResult));
     }
-    else if (nParam == SOUNDPARAM_PAN)
+    else if (nParam == SOUND_PARAM_PAN)
     {
         if ((nFlags & SOUNDFLAG_DUPLICATE) == 0)
         {
@@ -5538,7 +5538,7 @@ unsigned int SOUNDAPI_GetParam(unsigned long nSound, int nParam)
             CHECK_DSOUND(pSample->m_ppBuffers[nChannel]->GetPan(&nResult));
         }
     }
-    else if (nParam == SOUNDPARAM_FREQUENCY)
+    else if (nParam == SOUND_PARAM_FREQUENCY)
     {
         if (g_bNoSound == TRUE)
             return DEFAULT_FREQUENCY;
@@ -5551,11 +5551,11 @@ unsigned int SOUNDAPI_GetParam(unsigned long nSound, int nParam)
         CHECK_DSOUND(pSample->m_ppBuffers[nChannel]->GetFrequency(&nFrequency));
         return nFrequency;
     }
-    else if (nParam == SOUNDPARAM_BASE_FREQUENCY)
+    else if (nParam == SOUND_PARAM_BASE_FREQUENCY)
     {
         return pSample->m_nFrequency;
     }
-    else if (nParam == SOUNDPARAM_LENGTH)
+    else if (nParam == SOUND_PARAM_LENGTH)
     {
         return pSample->m_nLength;
     }
@@ -6421,7 +6421,7 @@ void SOUNDAPI_SetMinMaxDistance(unsigned long nSound, float fMinDistance, float 
 //
 //
 // PC 0x006747E0
-void SOUNDAPI_Set3DParam(unsigned long nSound, int nParam, float fX, float fY, float fZ, int nValue)
+void SOUNDAPI_Set3DParam(unsigned long nSound, SOUNDAPI_3DPARAMS nParam, float fX, float fY, float fZ, long nValue)
 {
     int nIndex = 0;
     int nFlags = 0;
@@ -6446,7 +6446,7 @@ void SOUNDAPI_Set3DParam(unsigned long nSound, int nParam, float fX, float fY, f
         CHECK_DSOUND(pSample->m_ppBuffers[nChannel]->QueryInterface(IID_IDirectSound3DBuffer8, (void**)&p3DBuffer));
         if (p3DBuffer != NULL)
         {
-            if (nParam == SOUNDPARAM_3D_MODE)
+            if (nParam == SOUND_PARAM_3D_MODE)
             {
                 if (nValue == 1)
                 {
@@ -6477,34 +6477,34 @@ void SOUNDAPI_Set3DParam(unsigned long nSound, int nParam, float fX, float fY, f
                 CHECK_DSOUND(p3DBuffer->GetAllParameters(&cBuffer));
                 switch (nParam)
                 {
-                    case SOUNDPARAM_3D_POSITION:
+                    case SOUND_PARAM_3D_POSITION:
                         cBuffer.vPosition.x = fX;
                         cBuffer.vPosition.y = fY;
                         cBuffer.vPosition.z = fZ;
                         break;
-                    case SOUNDPARAM_3D_VELOCITY:
+                    case SOUND_PARAM_3D_VELOCITY:
                         cBuffer.vVelocity.x = fX;
                         cBuffer.vVelocity.y = fY;
                         cBuffer.vVelocity.z = fZ;
                         break;
-                    case SOUNDPARAM_3D_INSIDE_CONE_ANGLE:
+                    case SOUND_PARAM_3D_INSIDE_CONE_ANGLE:
                         cBuffer.dwInsideConeAngle = nValue;
                         break;
-                    case SOUNDPARAM_3D_OUTSIDE_CONE_ANGLE:
+                    case SOUND_PARAM_3D_OUTSIDE_CONE_ANGLE:
                         cBuffer.dwOutsideConeAngle = nValue;
                         break;
-                    case SOUNDPARAM_3D_CONE_ORIENTATION:
+                    case SOUND_PARAM_3D_CONE_ORIENTATION:
                         cBuffer.vConeOrientation.x = fX;
                         cBuffer.vConeOrientation.y = fY;
                         cBuffer.vConeOrientation.z = fZ;
                         break;
-                    case SOUNDPARAM_3D_CONE_OUTSIDE_VOLUME:
+                    case SOUND_PARAM_3D_CONE_OUTSIDE_VOLUME:
                         cBuffer.lConeOutsideVolume = nValue;
                         break;
-                    case SOUNDPARAM_3D_MIN_DISTANCE:
+                    case SOUND_PARAM_3D_MIN_DISTANCE:
                         cBuffer.flMinDistance = fX;
                         break;
-                    case SOUNDPARAM_3D_MAX_DISTANCE:
+                    case SOUND_PARAM_3D_MAX_DISTANCE:
                         cBuffer.flMaxDistance = fX;
                         break;
                 }

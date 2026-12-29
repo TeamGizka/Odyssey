@@ -15,15 +15,15 @@
 // How far a sound is heard, against the distance in the bank file
 #define BANK_DISTANCE_SCALE     1.25f
 
-// How many times a wave may play at once
-#define BANK_SOUND_DUPLICATES   32
-#define BANK_STREAM_DUPLICATES  128
 
-// How a sound is loaded
-#define SOUND_LOAD_2D           1
-#define SOUND_LOAD_3D           2
-#define SOUND_LOAD_2D_STREAMED  12
-#define SOUND_LOAD_3D_STREAMED  14
+
+
+
+
+
+
+
+
 
 // The variations and the waves are played in their order up to this one, else at random
 #define SOUND_ORDER_SEQUENCE    2
@@ -2609,7 +2609,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
         for (i = 0; i < nNumLoaded; i++)
         {
             CSoundProperties* pProperties = m_pData->m_lProperties[i];
-            unsigned int nFlags = pProperties->m_b3D ? 2 : 1;
+            SOUNDAPI_TYPE nType = pProperties->m_b3D ? SOUND_LOAD_3D : SOUND_LOAD_2D;
             for (int j = 0; j < pProperties->m_nNumWaves; j++)
             {
                 CWaveBankData* pWaveBankData = pProperties->m_pWaves[j].m_pWaveBankData;
@@ -2618,7 +2618,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
                     continue;
                 if (pWaveBankData->m_nNumWaves > nWave && pWaveBankData->m_pWaves[nWave].m_nSound == SOUND_INVALID)
                 {
-                    pWaveBankData->m_pWaves[nWave].m_nSound = SOUNDAPI_Load(pWaveBankData->m_pWaves[nWave].m_szFileName, nFlags, BANK_SOUND_DUPLICATES, true);
+                    pWaveBankData->m_pWaves[nWave].m_nSound = SOUNDAPI_Load(pWaveBankData->m_pWaves[nWave].m_szFileName, nType, SOUND_INSTANCES_SINGLE, true);
                     if (pWaveBankData->m_pWaves[nWave].m_nSound != 0)
                         pWaveBankData->m_bPrepared = true;
                     else
@@ -2843,9 +2843,9 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
                 else
                     SOUNDAPI_LoadSoundDelay(0);
                 if (pProperties->m_b3D)
-                    (*ppCue)->m_nNotification = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D_STREAMED, BANK_SOUND_DUPLICATES, 1);
+                    (*ppCue)->m_nNotification = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D_STREAMED, SOUND_INSTANCES_SINGLE, 1);
                 else
-                    (*ppCue)->m_nNotification = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D_STREAMED, BANK_SOUND_DUPLICATES, 1);
+                    (*ppCue)->m_nNotification = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D_STREAMED, SOUND_INSTANCES_SINGLE, 1);
                 SOUNDAPI_LoadSoundFlags(0);
                 if ((*ppCue)->m_nNotification == SOUND_INVALID)
                 {
@@ -2879,9 +2879,9 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
                 else
                     SOUNDAPI_LoadSoundDelay(0);
                 if (pProperties->m_b3D)
-                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D_STREAMED, BANK_SOUND_DUPLICATES, 1);
+                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D_STREAMED, SOUND_INSTANCES_SINGLE, 1);
                 else
-                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D_STREAMED, BANK_SOUND_DUPLICATES, 1);
+                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D_STREAMED, SOUND_INSTANCES_SINGLE, 1);
                 SOUNDAPI_LoadSoundFlags(0);
                 if (pWave->m_nSound == SOUND_INVALID)
                 {
@@ -2954,7 +2954,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
             {
                 Vector vPosition = pSource->m_vPosition;
                 SOUNDAPI_SetMinMaxDistance((*ppCue)->m_nNotification, pProperties->m_fMinDistance, pProperties->m_fMaxDistance);
-                SOUNDAPI_Set3DParam((*ppCue)->m_nNotification, SOUND_PARAM_POSITION, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0);
+                SOUNDAPI_Set3DParam((*ppCue)->m_nNotification, SOUND_PARAM_3D_POSITION, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0);
             }
             else
             {
@@ -3318,9 +3318,9 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
                 else
                     SOUNDAPI_LoadSoundDelay(0);
                 if (pProperties->m_b3D)
-                    (*ppCue)->m_nNotification = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D_STREAMED, BANK_SOUND_DUPLICATES, 1);
+                    (*ppCue)->m_nNotification = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D_STREAMED, SOUND_INSTANCES_SINGLE, 1);
                 else
-                    (*ppCue)->m_nNotification = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D_STREAMED, BANK_SOUND_DUPLICATES, 1);
+                    (*ppCue)->m_nNotification = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D_STREAMED, SOUND_INSTANCES_SINGLE, 1);
                 SOUNDAPI_LoadSoundFlags(0);
                 if ((*ppCue)->m_nNotification == SOUND_INVALID)
                 {
@@ -3354,9 +3354,9 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
                 else
                     SOUNDAPI_LoadSoundDelay(0);
                 if (pProperties->m_b3D)
-                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D_STREAMED, BANK_SOUND_DUPLICATES, 1);
+                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D_STREAMED, SOUND_INSTANCES_SINGLE, 1);
                 else
-                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D_STREAMED, BANK_SOUND_DUPLICATES, 1);
+                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D_STREAMED, SOUND_INSTANCES_SINGLE, 1);
                 SOUNDAPI_LoadSoundFlags(0);
                 if (pWave->m_nSound == SOUND_INVALID)
                 {
@@ -3422,7 +3422,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
             {
                 Vector vPosition = pSource->m_vPosition;
                 SOUNDAPI_SetMinMaxDistance((*ppCue)->m_nNotification, pProperties->m_fMinDistance, pProperties->m_fMaxDistance);
-                SOUNDAPI_Set3DParam((*ppCue)->m_nNotification, SOUND_PARAM_POSITION, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0);
+                SOUNDAPI_Set3DParam((*ppCue)->m_nNotification, SOUND_PARAM_3D_POSITION, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0);
             }
             else
             {
@@ -4293,9 +4293,9 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
                 if (pWave->m_nSound != SOUND_INVALID && SOUNDAPI_IsLoaded(pWave->m_nSound))
                 {
                     if (pProperties->m_b3D)
-                        pCue->m_nNotification = SOUNDAPI_Duplicate(pWave->m_nSound, SOUND_LOAD_3D, BANK_SOUND_DUPLICATES, 1);
+                        pCue->m_nNotification = SOUNDAPI_DuplicateLoad(pWave->m_nSound, SOUND_LOAD_3D, SOUND_INSTANCES_SINGLE, 1);
                     else
-                        pCue->m_nNotification = SOUNDAPI_Duplicate(pWave->m_nSound, SOUND_LOAD_2D, BANK_SOUND_DUPLICATES, 1);
+                        pCue->m_nNotification = SOUNDAPI_DuplicateLoad(pWave->m_nSound, SOUND_LOAD_2D, SOUND_INSTANCES_SINGLE, 1);
                     pCue->m_bReserved20 = true;
                     pWave->m_nReserved268++;
                 }
@@ -4307,9 +4307,9 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
                         SOUNDAPI_LoadSoundDelay(0);
                     SOUNDAPI_LoadSoundFlags(8);
                     if (pProperties->m_b3D)
-                        pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D, BANK_STREAM_DUPLICATES, 4);
+                        pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D, SOUND_INSTANCES_DUPLICATES, 4);
                     else
-                        pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D, BANK_STREAM_DUPLICATES, 4);
+                        pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D, SOUND_INSTANCES_DUPLICATES, 4);
                     if (g_pExoSound->m_lReserved560.IndexOf(pCue) < 0)
                     {
                         g_pExoSound->m_lReserved560.Add(pCue);
@@ -4356,9 +4356,9 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
                 else
                     SOUNDAPI_LoadSoundDelay(0);
                 if (pProperties->m_b3D)
-                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D, BANK_SOUND_DUPLICATES, 1);
+                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D, SOUND_INSTANCES_SINGLE, 1);
                 else
-                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D, BANK_SOUND_DUPLICATES, 1);
+                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D, SOUND_INSTANCES_SINGLE, 1);
                 SOUNDAPI_LoadSoundFlags(0);
                 if (pWave->m_nSound == SOUND_INVALID)
                 {
@@ -4424,7 +4424,7 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
             {
                 Vector vPosition = pSource->m_vPosition;
                 SOUNDAPI_SetMinMaxDistance(pCue->m_nNotification, pProperties->m_fMinDistance, pProperties->m_fMaxDistance);
-                SOUNDAPI_Set3DParam(pCue->m_nNotification, SOUND_PARAM_POSITION, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0);
+                SOUNDAPI_Set3DParam(pCue->m_nNotification, SOUND_PARAM_3D_POSITION, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0);
             }
             else
             {
@@ -5144,9 +5144,9 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
                 if (pWave->m_nSound != SOUND_INVALID && SOUNDAPI_IsLoaded(pWave->m_nSound))
                 {
                     if (pProperties->m_b3D)
-                        pCue->m_nNotification = SOUNDAPI_Duplicate(pWave->m_nSound, SOUND_LOAD_3D, BANK_SOUND_DUPLICATES, 1);
+                        pCue->m_nNotification = SOUNDAPI_DuplicateLoad(pWave->m_nSound, SOUND_LOAD_3D, SOUND_INSTANCES_SINGLE, 1);
                     else
-                        pCue->m_nNotification = SOUNDAPI_Duplicate(pWave->m_nSound, SOUND_LOAD_2D, BANK_SOUND_DUPLICATES, 1);
+                        pCue->m_nNotification = SOUNDAPI_DuplicateLoad(pWave->m_nSound, SOUND_LOAD_2D, SOUND_INSTANCES_SINGLE, 1);
                     pCue->m_bReserved20 = true;
                     pWave->m_nReserved268++;
                 }
@@ -5158,9 +5158,9 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
                         SOUNDAPI_LoadSoundDelay(0);
                     SOUNDAPI_LoadSoundFlags(8);
                     if (pProperties->m_b3D)
-                        pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D, BANK_STREAM_DUPLICATES, 4);
+                        pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D, SOUND_INSTANCES_DUPLICATES, 4);
                     else
-                        pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D, BANK_STREAM_DUPLICATES, 4);
+                        pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D, SOUND_INSTANCES_DUPLICATES, 4);
                     if (g_pExoSound->m_lReserved560.IndexOf(pCue) < 0)
                     {
                         g_pExoSound->m_lReserved560.Add(pCue);
@@ -5207,9 +5207,9 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
                 else
                     SOUNDAPI_LoadSoundDelay(0);
                 if (pProperties->m_b3D)
-                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D, BANK_SOUND_DUPLICATES, 1);
+                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D, SOUND_INSTANCES_SINGLE, 1);
                 else
-                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D, BANK_SOUND_DUPLICATES, 1);
+                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D, SOUND_INSTANCES_SINGLE, 1);
                 SOUNDAPI_LoadSoundFlags(0);
                 if (pWave->m_nSound == SOUND_INVALID)
                 {
@@ -5264,7 +5264,7 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
             {
                 Vector vPosition = pSource->m_vPosition;
                 SOUNDAPI_SetMinMaxDistance(pCue->m_nNotification, pProperties->m_fMinDistance, pProperties->m_fMaxDistance);
-                SOUNDAPI_Set3DParam(pCue->m_nNotification, SOUND_PARAM_POSITION, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0);
+                SOUNDAPI_Set3DParam(pCue->m_nNotification, SOUND_PARAM_3D_POSITION, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0);
             }
             else
             {

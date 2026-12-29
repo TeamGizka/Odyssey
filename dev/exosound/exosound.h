@@ -27,12 +27,12 @@ class CAurCamera;
 // The bank of the music
 #define SOUND_BANK_MUSIC                54
 
-// The parameters of a playing cue
-#define SOUND_PARAM_VOLUME              1
-#define SOUND_PARAM_FREQUENCY           3
-#define SOUND_PARAM_BASE_FREQUENCY      4
-#define SOUND_PARAM_LENGTH              5
-#define SOUND_PARAM_POSITION            6
+
+
+
+
+
+
 
 // The notification of a sound that has stopped
 #define SOUND_NOTIFY_STOPPED            -1
