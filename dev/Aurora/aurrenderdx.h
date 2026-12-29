@@ -498,7 +498,7 @@ public:
 
     static unsigned long RequestPool(int nType, unsigned long nSize, int nUsage, int nFlags, unsigned long* pnPool);
     static void DeletePool(unsigned int nPool);
-    static void ResizePool(unsigned int nPool, unsigned int nSize);
+    static bool ResizePool(unsigned int nPool, unsigned int nSize);
     static void SetVertexShaderConstant(unsigned int nRegister, float fX, float fY, float fZ, float fW);
     static void SetPixelShaderConstant(unsigned int nRegister, const float* pfConstant, unsigned int nCount);
     static void ResetTextureStages();

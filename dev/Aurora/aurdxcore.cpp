@@ -2866,10 +2866,10 @@ void D3DRender::ShutdownPool()
 }
 
 // PC 0x005C8110
-void D3DRender::ResizePool(unsigned int nPool, unsigned int nSize)
+bool D3DRender::ResizePool(unsigned int nPool, unsigned int nSize)
 {
     static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-    manRef->ResizePool(nPool, nSize, cm_lpd3dDevice);
+    return manRef->ResizePool(nPool, nSize, cm_lpd3dDevice);
 }
 // PC 0x005C8180
 HRESULT D3DRender::SetQuadIndexBuffer(int nQuads)
