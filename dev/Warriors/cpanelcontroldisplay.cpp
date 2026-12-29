@@ -2443,69 +2443,6 @@ void CPanelControllerDisplay::Update(float fElapsed)
     CGuiPanel::Update(fElapsed);
 }
 
-// PC 0x00544D10
-void CPanelControllerDisplay::OnPageUp(CGuiControl* pControl, long nParam)
-{
-    m_bPassInputToControl = FALSE;
-    m_lbBound.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
-    CGuiListBox* pAction = &m_lbAction;
-    short nTopItem = m_lbBound.m_nTopVisibleItem;
-    pAction->SetTopVisibleItem(nTopItem);
-    pAction->SetSelectedControl(m_lbBound.GetSelectedItem(), FALSE);
-    if (m_lbBound.GetSelectedItem() == ROW_DPAD)
-    {
-        m_lblDirections.m_cText.m_cParams.SetStrRef(STRREF_CANNOT_CHANGE);
-    }
-    else
-    {
-        STR_RES cText;
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE, TRUE);
-        m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
-    }
-}
-
-// PC 0x00544E20
-void CPanelControllerDisplay::OnPageDown(CGuiControl* pControl, long nParam)
-{
-    m_bPassInputToControl = FALSE;
-    m_lbBound.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
-    CGuiListBox* pAction = &m_lbAction;
-    short nTopItem = m_lbBound.m_nTopVisibleItem;
-    pAction->SetTopVisibleItem(nTopItem);
-    pAction->SetSelectedControl(m_lbBound.GetSelectedItem(), FALSE);
-    if (m_lbBound.GetSelectedItem() == ROW_DPAD)
-    {
-        m_lblDirections.m_cText.m_cParams.SetStrRef(STRREF_CANNOT_CHANGE);
-    }
-    else
-    {
-        STR_RES cText;
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE, TRUE);
-        m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
-    }
-}
-
-// PC 0x005450C0
-void CPanelControllerDisplay::OnReboundConfirmYes(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        if (m_nConflictAction != -1 && m_nNewButton != -1)
-        {
-            m_cSettings.m_anJoystick[m_nConflictAction] = -1;
-            int nAction = m_lbAction.GetSelectedItem();
-            if (nAction >= ROW_FIRST_BUTTON)
-            {
-                nAction += NUM_AXIS_ACTIONS;
-            }
-            m_cSettings.m_anJoystick[nAction] = m_nNewButton;
-        }
-        OnReboundConfirmNo((CGuiControl*)1, nParam);
-        m_nShowMode = CONTROL_MODE_NOT_BOUND;
-        SetNextShowMode();
-    }
-}
-
 // PC 0x00545180
 void CPanelControllerDisplay::OnUp(CGuiControl* pControl, long nParam)
 {
@@ -2607,6 +2544,69 @@ void CPanelControllerDisplay::OnDown(CGuiControl* pControl, long nParam)
         STR_RES cText;
         g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE, TRUE);
         m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
+    }
+}
+
+// PC 0x00544D10
+void CPanelControllerDisplay::OnPageUp(CGuiControl* pControl, long nParam)
+{
+    m_bPassInputToControl = FALSE;
+    m_lbBound.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
+    CGuiListBox* pAction = &m_lbAction;
+    short nTopItem = m_lbBound.m_nTopVisibleItem;
+    pAction->SetTopVisibleItem(nTopItem);
+    pAction->SetSelectedControl(m_lbBound.GetSelectedItem(), FALSE);
+    if (m_lbBound.GetSelectedItem() == ROW_DPAD)
+    {
+        m_lblDirections.m_cText.m_cParams.SetStrRef(STRREF_CANNOT_CHANGE);
+    }
+    else
+    {
+        STR_RES cText;
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE, TRUE);
+        m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
+    }
+}
+
+// PC 0x00544E20
+void CPanelControllerDisplay::OnPageDown(CGuiControl* pControl, long nParam)
+{
+    m_bPassInputToControl = FALSE;
+    m_lbBound.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
+    CGuiListBox* pAction = &m_lbAction;
+    short nTopItem = m_lbBound.m_nTopVisibleItem;
+    pAction->SetTopVisibleItem(nTopItem);
+    pAction->SetSelectedControl(m_lbBound.GetSelectedItem(), FALSE);
+    if (m_lbBound.GetSelectedItem() == ROW_DPAD)
+    {
+        m_lblDirections.m_cText.m_cParams.SetStrRef(STRREF_CANNOT_CHANGE);
+    }
+    else
+    {
+        STR_RES cText;
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE, TRUE);
+        m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
+    }
+}
+
+// PC 0x005450C0
+void CPanelControllerDisplay::OnReboundConfirmYes(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        if (m_nConflictAction != -1 && m_nNewButton != -1)
+        {
+            m_cSettings.m_anJoystick[m_nConflictAction] = -1;
+            int nAction = m_lbAction.GetSelectedItem();
+            if (nAction >= ROW_FIRST_BUTTON)
+            {
+                nAction += NUM_AXIS_ACTIONS;
+            }
+            m_cSettings.m_anJoystick[nAction] = m_nNewButton;
+        }
+        OnReboundConfirmNo((CGuiControl*)1, nParam);
+        m_nShowMode = CONTROL_MODE_NOT_BOUND;
+        SetNextShowMode();
     }
 }
 

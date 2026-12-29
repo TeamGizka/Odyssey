@@ -40,6 +40,320 @@ const unsigned int CPanelOptions::aDescStrRefOptions[NUM_OPTIONS_BUTTONS] =
 
 int CPanelOptions::iLastKnownIndex = 0;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00574530
 CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -196,320 +510,6 @@ void CPanelOptions::OnBackButton(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x0056EFE0
-void CPanelOptions::OnControlSelect(CGuiControl* pControl, long nParam)
-{
-    if (nParam > 0 && pControl->AsButton() != NULL)
-    {
-        if (pControl == &m_btnBack)
-        {
-            if (m_pManager->AsWarriorsManager()->IsGameSceneSaved())
-            {
-                m_lblDescription.m_cText.m_cParams.SetStrRef(88618);
-            }
-            else
-            {
-                m_lblDescription.m_cText.m_cParams.SetStrRef(130088);
-            }
-            return;
-        }
-
-        SetActiveControl(&m_lbOptions, FALSE);
-        int nSelected = m_lbOptions.GetSelectedItem();
-        if (nSelected + 2 == NUM_OPTIONS_BUTTONS && !g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-        {
-            if (g_pAppBase->GetCampaign()->m_pMiniGame == NULL)
-            {
-                m_lblDescription.m_cText.m_cParams.SetStrRef(aDescStrRefOptions[nSelected + 1]);
-            }
-            else
-            {
-                m_lblDescription.m_cText.m_cParams.SetStrRef(111171);
-            }
-        }
-        else
-        {
-            m_lblDescription.m_cText.m_cParams.SetStrRef(aDescStrRefOptions[nSelected]);
-        }
-        iLastKnownIndex = nSelected;
-    }
-}
-
-// PC 0x00570740
-void CPanelOptions::OnListUp(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == 3)
-    {
-        m_bPassInputToControl = FALSE;
-        if (pControl == &m_btnBack)
-        {
-            if (nParam == 1)
-            {
-                m_lbOptions.SetSelectedControl(m_lbOptions.GetNumItems() - 1, FALSE);
-                SetActiveControl(&m_lbOptions, FALSE);
-            }
-        }
-        else if (m_lbOptions.GetSelectedItem() == 0)
-        {
-            if (nParam == 1)
-            {
-                SetActiveControl(&m_btnBack, FALSE);
-            }
-        }
-        else
-        {
-            m_bPassInputToControl = TRUE;
-        }
-    }
-}
-
-// PC 0x005707C0
-void CPanelOptions::OnListDown(CGuiControl* pControl, long nParam)
-{
-    if (nParam == -1 || nParam == -3)
-    {
-        m_bPassInputToControl = FALSE;
-        if (pControl == &m_btnBack)
-        {
-            if (nParam == -1)
-            {
-                m_lbOptions.SetSelectedControl(0, FALSE);
-                SetActiveControl(&m_lbOptions, FALSE);
-            }
-        }
-        else if (m_lbOptions.GetSelectedItem() == m_lbOptions.GetNumItems() - 1)
-        {
-            if (nParam == -1)
-            {
-                SetActiveControl(&m_btnBack, FALSE);
-            }
-        }
-        else
-        {
-            m_bPassInputToControl = TRUE;
-        }
-    }
-}
-
-const unsigned int CPanelOptionsAudio::aButtonStrRefLabels[NUM_AUDIO_OPTIONS] =
-{
-    135, 136, 137, 138, 130047
-};
-
-const unsigned int CPanelOptionsAudio::aButtonStrRefDescriptions[NUM_AUDIO_OPTIONS] =
-{
-    139, 140, 141, 142, 130051
-};
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00573240
 void CPanelOptions::OnSelectButton(CGuiControl* pControl, long nParam)
 {
@@ -632,19 +632,43 @@ void CPanelOptions::OnSelectButton(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00570840
-CPanelOptions::~CPanelOptions()
+// PC 0x0056EFE0
+void CPanelOptions::OnControlSelect(CGuiControl* pControl, long nParam)
 {
-    g_pAppBase->GetGameOptions()->SaveToDisk();
-    if (m_pManager->AsWarriorsManager()->IsGameSceneSaved())
+    if (nParam > 0 && pControl->AsButton() != NULL)
     {
-        CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-        CGuiPanel* pPanel = pManager->GetPanel(PANEL_HELP_BAR);
-        if (pPanel->m_cEventScheduler.GetNumPendingEvents() == 0)
+        if (pControl == &m_btnBack)
         {
-            pManager = m_pManager->AsWarriorsManager();
-            pPanel = pManager->GetPanel(PANEL_HELP_BAR);
-        pPanel->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND); } }
+            if (m_pManager->AsWarriorsManager()->IsGameSceneSaved())
+            {
+                m_lblDescription.m_cText.m_cParams.SetStrRef(88618);
+            }
+            else
+            {
+                m_lblDescription.m_cText.m_cParams.SetStrRef(130088);
+            }
+            return;
+        }
+
+        SetActiveControl(&m_lbOptions, FALSE);
+        int nSelected = m_lbOptions.GetSelectedItem();
+        if (nSelected + 2 == NUM_OPTIONS_BUTTONS && !g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+        {
+            if (g_pAppBase->GetCampaign()->m_pMiniGame == NULL)
+            {
+                m_lblDescription.m_cText.m_cParams.SetStrRef(aDescStrRefOptions[nSelected + 1]);
+            }
+            else
+            {
+                m_lblDescription.m_cText.m_cParams.SetStrRef(111171);
+            }
+        }
+        else
+        {
+            m_lblDescription.m_cText.m_cParams.SetStrRef(aDescStrRefOptions[nSelected]);
+        }
+        iLastKnownIndex = nSelected;
+    }
 }
 
 // PC 0x0056F0E0
@@ -679,6 +703,82 @@ void CPanelOptions::OnQuitConfirmation(CGuiControl* pControl, long nParam)
     }
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
 }
+
+// PC 0x00570740
+void CPanelOptions::OnListUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == 3)
+    {
+        m_bPassInputToControl = FALSE;
+        if (pControl == &m_btnBack)
+        {
+            if (nParam == 1)
+            {
+                m_lbOptions.SetSelectedControl(m_lbOptions.GetNumItems() - 1, FALSE);
+                SetActiveControl(&m_lbOptions, FALSE);
+            }
+        }
+        else if (m_lbOptions.GetSelectedItem() == 0)
+        {
+            if (nParam == 1)
+            {
+                SetActiveControl(&m_btnBack, FALSE);
+            }
+        }
+        else
+        {
+            m_bPassInputToControl = TRUE;
+        }
+    }
+}
+
+// PC 0x005707C0
+void CPanelOptions::OnListDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1 || nParam == -3)
+    {
+        m_bPassInputToControl = FALSE;
+        if (pControl == &m_btnBack)
+        {
+            if (nParam == -1)
+            {
+                m_lbOptions.SetSelectedControl(0, FALSE);
+                SetActiveControl(&m_lbOptions, FALSE);
+            }
+        }
+        else if (m_lbOptions.GetSelectedItem() == m_lbOptions.GetNumItems() - 1)
+        {
+            if (nParam == -1)
+            {
+                SetActiveControl(&m_btnBack, FALSE);
+            }
+        }
+        else
+        {
+            m_bPassInputToControl = TRUE;
+        }
+    }
+}
+
+// PC 0x00570840
+CPanelOptions::~CPanelOptions()
+{
+    g_pAppBase->GetGameOptions()->SaveToDisk();
+    if (m_pManager->AsWarriorsManager()->IsGameSceneSaved())
+    {
+        CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+        CGuiPanel* pPanel = pManager->GetPanel(PANEL_HELP_BAR);
+        if (pPanel->m_cEventScheduler.GetNumPendingEvents() == 0)
+        {
+            pManager = m_pManager->AsWarriorsManager();
+            pPanel = pManager->GetPanel(PANEL_HELP_BAR);
+        pPanel->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND); } }
+}
+
+const unsigned int CPanelOptionsAudio::aButtonStrRefLabels[NUM_AUDIO_OPTIONS] =
+{
+    135, 136, 137, 138, 130047
+};
 
 // PC 0x00575650
 CPanelOptionsAudio::CPanelOptionsAudio(CManagerWarriors* pManager)
@@ -815,6 +915,33 @@ void CPanelOptionsAudio::OnBackButton(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x005736A0
+void CPanelOptionsAudio::OnCancelButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        m_pManager->AsWarriorsManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
+        ConfirmSaveChanges();
+    }
+}
+
+// PC 0x005736D0
+void CPanelOptionsAudio::OnSaveAndExit(CGuiControl* pControl, long nParam)
+{
+    WriteOptions();
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_AUDIO);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+    }
+}
+
+const unsigned int CPanelOptionsAudio::aButtonStrRefDescriptions[NUM_AUDIO_OPTIONS] =
+{
+    139, 140, 141, 142, 130051
+};
+
 // PC 0x0056F2C0
 void CPanelOptionsAudio::OnEnter(CGuiControl* pControl, long nParam)
 {
@@ -872,53 +999,6 @@ void CPanelOptionsAudio::OnEnter(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x005736A0
-void CPanelOptionsAudio::OnCancelButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        m_pManager->AsWarriorsManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
-        ConfirmSaveChanges();
-    }
-}
-
-// PC 0x00570D20
-void CPanelOptionsAudio::OnResetSlider(CGuiControl* pControl, long nParam)
-{
-    int nDefault = 0;
-    for (int nIndex = 0; nIndex < m_lbSliders.GetNumItems(); nIndex++)
-    {
-        switch (m_lbLabels.GetControl(nIndex)->AsLabelHilight()->m_cText.m_cParams.m_nStrRef)
-        {
-            case 135:
-                nDefault = 80;
-                break;
-            case 136:
-                nDefault = 80;
-                break;
-            case 137:
-                nDefault = 80;
-                break;
-            case 138:
-                nDefault = 80;
-                break;
-            case 130047:
-                nDefault = 1;
-                break;
-        }
-        if (m_lbSliders.GetControl(nIndex)->AsSlider() != NULL)
-        {
-            int nCurValue = m_lbSliders.GetControl(nIndex)->AsSlider()->GetCurValue();
-            AdjustSlider(nDefault - nCurValue, m_lbLabels.GetControl(nIndex), m_lbSliders.GetControl(nIndex));
-        }
-        else
-        {
-            CGuiLabel* pLabel = m_lbSliders.GetControl(nIndex)->AsLabel();
-            pLabel->m_cText.m_cParams.SetStrRef(nParam ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
-        }
-    }
-}
-
 // PC 0x00570990
 void CPanelOptionsAudio::OnListUp(CGuiControl* pControl, long nParam)
 {
@@ -971,6 +1051,493 @@ void CPanelOptionsAudio::OnListDown(CGuiControl* pControl, long nParam)
         {
             m_lbLabels.SetSelectedControl(0, TRUE);
             SetActiveControl(&m_lbLabels, FALSE);
+        }
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00570AB0
+void CPanelOptionsAudio::AdjustSlider(int nAmount, CGuiControl* pLabelControl, CGuiControl* pSliderControl)
+{
+    CExoString sValue;
+    if (pLabelControl->AsLabelHilight() != NULL && pSliderControl->AsSlider() != NULL)
+    {
+        CGuiLabelHilight* pLabel = pLabelControl->AsLabelHilight();
+        CGuiSlider* pSlider = pSliderControl->AsSlider();
+        int nIndex;
+        for (nIndex = 0; nIndex < m_lbSliders.GetNumItems(); nIndex++)
+        {
+            if (m_lbSliders.GetControl(nIndex) == pSliderControl)
+            {
+                break;
+            }
+        }
+        EXOASSERT(nIndex < m_lbSliders.GetNumItems());
+        pSlider->SetCurValue(pSlider->GetCurValue() + nAmount);
+        sValue = pSlider->GetCurValue() * 100 / 100;
+        g_pExoBase->GetTlkTable()->SetCustomToken(0, sValue);
+        pLabel->m_cText.m_cParams.SetStrRef(aButtonStrRefLabels[nIndex]);
+        switch (pLabel->m_cText.m_cParams.m_nStrRef)
+        {
+            case 135:
+                g_pExoSound->SetSoundFXVolume((float)pSlider->GetCurValue() / 100.0f);
+                break;
+            case 137:
+                g_pExoSound->SetSliderVolume((float)pSlider->GetCurValue() / 100.0f);
+                break;
+            case 136:
+                g_pExoSound->SetMusicVolume((float)pSlider->GetCurValue() / 100.0f);
+                break;
+            case 138:
+                g_pExoSound->SetVoiceVolume((float)pSlider->GetCurValue() / 100.0f);
+                break;
+        }
+        g_pExoSound->SetSliderVolume((float)pSlider->GetCurValue() / 100.0f);
+        if (pSlider->GetCurValue() * 100 % 5 == 0)
+        {
+            g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_VOLUME_SLIDERS);
+        }
+    }
+}
+
+// PC 0x00570D20
+void CPanelOptionsAudio::OnResetSlider(CGuiControl* pControl, long nParam)
+{
+    int nDefault = 0;
+    for (int nIndex = 0; nIndex < m_lbSliders.GetNumItems(); nIndex++)
+    {
+        switch (m_lbLabels.GetControl(nIndex)->AsLabelHilight()->m_cText.m_cParams.m_nStrRef)
+        {
+            case 135:
+                nDefault = 80;
+                break;
+            case 136:
+                nDefault = 80;
+                break;
+            case 137:
+                nDefault = 80;
+                break;
+            case 138:
+                nDefault = 80;
+                break;
+            case 130047:
+                nDefault = 1;
+                break;
+        }
+        if (m_lbSliders.GetControl(nIndex)->AsSlider() != NULL)
+        {
+            int nCurValue = m_lbSliders.GetControl(nIndex)->AsSlider()->GetCurValue();
+            AdjustSlider(nDefault - nCurValue, m_lbLabels.GetControl(nIndex), m_lbSliders.GetControl(nIndex));
+        }
+        else
+        {
+            CGuiLabel* pLabel = m_lbSliders.GetControl(nIndex)->AsLabel();
+            pLabel->m_cText.m_cParams.SetStrRef(nParam ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
+        }
+    }
+}
+
+// PC 0x00570E20
+void CPanelOptionsAudio::OnRight(CGuiControl* pControl, long nParam)
+{
+    static int nTimeBuffer = 0;
+    CGuiControl* pActive = m_pActiveControl;
+    if (pActive != NULL && pActive->AsListBox() != NULL)
+    {
+        if (nParam == 1 || nParam == 3)
+        {
+            CGuiLabel* pLabel = m_lbLabels.GetSelectedControl()->AsLabel();
+            if (pLabel != NULL)
+            {
+                if (pLabel->m_cText.m_cParams.m_nStrRef == 130047)
+                {
+                    if (nParam == 1)
+                    {
+                        CGuiTextParams* pParams = &((CGuiLabel*)m_lbSliders.GetControl(m_lbLabels.GetSelectedItem()))->m_cText.m_cParams;
+                        if (pParams->m_nStrRef == STRREF_OPTION_ON)
+                        {
+                            pParams->SetStrRef(STRREF_OPTION_OFF);
+                        }
+                        else
+                        {
+                            pParams->SetStrRef(STRREF_OPTION_ON);
+                        }
+                    }
+                    return;
+                }
+                if (nParam == 3)
+                {
+                    if (nTimeBuffer >= 5)
+                    {
+                        nTimeBuffer = 0;
+                    }
+                    else
+                    {
+                        nTimeBuffer++;
+                        return;
+                    }
+                }
+                AdjustSlider(1, m_lbLabels.GetSelectedControl(), m_lbSliders.GetControl(m_lbLabels.GetSelectedItem()));
+            }
+        }
+    }
+}
+
+// PC 0x00570F20
+void CPanelOptionsAudio::OnLeft(CGuiControl* pControl, long nParam)
+{
+    static int nTimeBuffer = 0;
+    CGuiControl* pActive = m_pActiveControl;
+    if (pActive != NULL && pActive->AsListBox() != NULL)
+    {
+        if (nParam < 0)
+        {
+            nParam = -nParam;
+        }
+        if (nParam == 1 || nParam == 3)
+        {
+            CGuiLabel* pLabel = m_lbLabels.GetSelectedControl()->AsLabel();
+            if (pLabel != NULL)
+            {
+                if (pLabel->m_cText.m_cParams.m_nStrRef == 130047)
+                {
+                    if (nParam == 1)
+                    {
+                        CGuiTextParams* pParams = &((CGuiLabel*)m_lbSliders.GetControl(m_lbLabels.GetSelectedItem()))->m_cText.m_cParams;
+                        if (pParams->m_nStrRef == STRREF_OPTION_ON)
+                        {
+                            pParams->SetStrRef(STRREF_OPTION_OFF);
+                        }
+                        else
+                        {
+                            pParams->SetStrRef(STRREF_OPTION_ON);
+                        }
+                    }
+                    return;
+                }
+                if (nParam == 3)
+                {
+                    if (nTimeBuffer >= 5)
+                    {
+                        nTimeBuffer = 0;
+                    }
+                    else
+                    {
+                        nTimeBuffer++;
+                        return;
+                    }
+                }
+                AdjustSlider(-1, m_lbLabels.GetSelectedControl(), m_lbSliders.GetControl(m_lbLabels.GetSelectedItem()));
+            }
         }
     }
 }
@@ -1204,574 +1771,7 @@ void CPanelOptionsAudio::OnScrollVal(CGuiControl* pControl, long nParam)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x00570AB0
-void CPanelOptionsAudio::AdjustSlider(int nAmount, CGuiControl* pLabelControl, CGuiControl* pSliderControl)
-{
-    CExoString sValue;
-    if (pLabelControl->AsLabelHilight() != NULL && pSliderControl->AsSlider() != NULL)
-    {
-        CGuiLabelHilight* pLabel = pLabelControl->AsLabelHilight();
-        CGuiSlider* pSlider = pSliderControl->AsSlider();
-        int nIndex;
-        for (nIndex = 0; nIndex < m_lbSliders.GetNumItems(); nIndex++)
-        {
-            if (m_lbSliders.GetControl(nIndex) == pSliderControl)
-            {
-                break;
-            }
-        }
-        EXOASSERT(nIndex < m_lbSliders.GetNumItems());
-        pSlider->SetCurValue(pSlider->GetCurValue() + nAmount);
-        sValue = pSlider->GetCurValue() * 100 / 100;
-        g_pExoBase->GetTlkTable()->SetCustomToken(0, sValue);
-        pLabel->m_cText.m_cParams.SetStrRef(aButtonStrRefLabels[nIndex]);
-        switch (pLabel->m_cText.m_cParams.m_nStrRef)
-        {
-            case 135:
-                g_pExoSound->SetSoundFXVolume((float)pSlider->GetCurValue() / 100.0f);
-                break;
-            case 137:
-                g_pExoSound->SetSliderVolume((float)pSlider->GetCurValue() / 100.0f);
-                break;
-            case 136:
-                g_pExoSound->SetMusicVolume((float)pSlider->GetCurValue() / 100.0f);
-                break;
-            case 138:
-                g_pExoSound->SetVoiceVolume((float)pSlider->GetCurValue() / 100.0f);
-                break;
-        }
-        g_pExoSound->SetSliderVolume((float)pSlider->GetCurValue() / 100.0f);
-        if (pSlider->GetCurValue() * 100 % 5 == 0)
-        {
-            g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_VOLUME_SLIDERS);
-        }
-    }
-}
 
-// PC 0x005736D0
-void CPanelOptionsAudio::OnSaveAndExit(CGuiControl* pControl, long nParam)
-{
-    WriteOptions();
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_AUDIO);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
-    }
-}
-
-// PC 0x00570E20
-void CPanelOptionsAudio::OnRight(CGuiControl* pControl, long nParam)
-{
-    static int nTimeBuffer = 0;
-    CGuiControl* pActive = m_pActiveControl;
-    if (pActive != NULL && pActive->AsListBox() != NULL)
-    {
-        if (nParam == 1 || nParam == 3)
-        {
-            CGuiLabel* pLabel = m_lbLabels.GetSelectedControl()->AsLabel();
-            if (pLabel != NULL)
-            {
-                if (pLabel->m_cText.m_cParams.m_nStrRef == 130047)
-                {
-                    if (nParam == 1)
-                    {
-                        CGuiTextParams* pParams = &((CGuiLabel*)m_lbSliders.GetControl(m_lbLabels.GetSelectedItem()))->m_cText.m_cParams;
-                        if (pParams->m_nStrRef == STRREF_OPTION_ON)
-                        {
-                            pParams->SetStrRef(STRREF_OPTION_OFF);
-                        }
-                        else
-                        {
-                            pParams->SetStrRef(STRREF_OPTION_ON);
-                        }
-                    }
-                    return;
-                }
-                if (nParam == 3)
-                {
-                    if (nTimeBuffer >= 5)
-                    {
-                        nTimeBuffer = 0;
-                    }
-                    else
-                    {
-                        nTimeBuffer++;
-                        return;
-                    }
-                }
-                AdjustSlider(1, m_lbLabels.GetSelectedControl(), m_lbSliders.GetControl(m_lbLabels.GetSelectedItem()));
-            }
-        }
-    }
-}
-
-// PC 0x00570F20
-void CPanelOptionsAudio::OnLeft(CGuiControl* pControl, long nParam)
-{
-    static int nTimeBuffer = 0;
-    CGuiControl* pActive = m_pActiveControl;
-    if (pActive != NULL && pActive->AsListBox() != NULL)
-    {
-        if (nParam < 0)
-        {
-            nParam = -nParam;
-        }
-        if (nParam == 1 || nParam == 3)
-        {
-            CGuiLabel* pLabel = m_lbLabels.GetSelectedControl()->AsLabel();
-            if (pLabel != NULL)
-            {
-                if (pLabel->m_cText.m_cParams.m_nStrRef == 130047)
-                {
-                    if (nParam == 1)
-                    {
-                        CGuiTextParams* pParams = &((CGuiLabel*)m_lbSliders.GetControl(m_lbLabels.GetSelectedItem()))->m_cText.m_cParams;
-                        if (pParams->m_nStrRef == STRREF_OPTION_ON)
-                        {
-                            pParams->SetStrRef(STRREF_OPTION_OFF);
-                        }
-                        else
-                        {
-                            pParams->SetStrRef(STRREF_OPTION_ON);
-                        }
-                    }
-                    return;
-                }
-                if (nParam == 3)
-                {
-                    if (nTimeBuffer >= 5)
-                    {
-                        nTimeBuffer = 0;
-                    }
-                    else
-                    {
-                        nTimeBuffer++;
-                        return;
-                    }
-                }
-                AdjustSlider(-1, m_lbLabels.GetSelectedControl(), m_lbSliders.GetControl(m_lbLabels.GetSelectedItem()));
-            }
-        }
-    }
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00571020
 void CPanelOptionsAudio::ConfirmSaveChanges()
 {
@@ -1843,20 +1843,6 @@ void CPanelOptionsAudio::ConfirmSaveChanges()
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
         }
-    }
-}
-
-// PC 0x0056F5B0
-void CPanelOptionsAudio::OnExitNoSave(CGuiControl* pControl, long nParam)
-{
-    g_pExoSound->SetVoiceVolume((float)g_pAppBase->GetGameOptions()->GetVoiceVolume() / 100.0f);
-    g_pExoSound->SetSoundFXVolume((float)g_pAppBase->GetGameOptions()->GetSoundFXVolume() / 100.0f);
-    g_pExoSound->SetMusicVolume((float)g_pAppBase->GetGameOptions()->GetMusicVolume() / 100.0f);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_AUDIO);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
     }
 }
 
@@ -2039,6 +2025,37 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
     InitScreensSetup();
 }
 
+// PC 0x0056F5B0
+void CPanelOptionsAudio::OnExitNoSave(CGuiControl* pControl, long nParam)
+{
+    g_pExoSound->SetVoiceVolume((float)g_pAppBase->GetGameOptions()->GetVoiceVolume() / 100.0f);
+    g_pExoSound->SetSoundFXVolume((float)g_pAppBase->GetGameOptions()->GetSoundFXVolume() / 100.0f);
+    g_pExoSound->SetMusicVolume((float)g_pAppBase->GetGameOptions()->GetMusicVolume() / 100.0f);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_AUDIO);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+    }
+}
+
+// PC 0x00573730
+void CPanelOptionsVideo::Draw(float fElapsed)
+{
+    CGuiPanel::Draw(fElapsed);
+    CheckScreenScroll();
+}
+
+// PC 0x00573750
+void CPanelOptionsVideo::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
+        ConfirmSaveChanges();
+    }
+}
+
 // PC 0x00573780
 void CPanelOptionsVideo::OnSaveAndExit(CGuiControl* pControl, long nParam)
 {
@@ -2078,23 +2095,6 @@ void CPanelOptionsVideo::OnControlSelect(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-// PC 0x00573750
-void CPanelOptionsVideo::OnBackButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
-        ConfirmSaveChanges();
-    }
-}
-
 // PC 0x00571340
 void CPanelOptionsVideo::OnDefault(CGuiControl* pControl, long nParam)
 {
@@ -2107,6 +2107,396 @@ void CPanelOptionsVideo::OnDefault(CGuiControl* pControl, long nParam)
 void CPanelOptionsVideo::OnScrollVal(CGuiControl* pControl, long nParam)
 {
     AdjustSlider(0, &m_sldBright);
+}
+
+// PC 0x0056F810
+void CPanelOptionsVideo::AdjustSlider(int nAmount, CGuiSlider* pSlider)
+{
+    static int nBuffer = 0;
+    if (++nBuffer >= 5 && nAmount != 0)
+    {
+        pSlider->SetCurValue(pSlider->GetCurValue() + nAmount);
+        nBuffer = 0;
+    }
+    AurGetGamma();
+    float fValue = (float)m_sldBright.GetMaxValue() - (float)m_sldBright.GetCurValue();
+    float fHalf = (float)m_sldBright.GetMaxValue() * 0.5f;
+    float fGamma;
+    if (fValue < fHalf)
+    {
+        fGamma = fValue / fHalf * 0.9f + 0.1f;
+    }
+    else
+    {
+        fGamma = (fValue - fHalf) / fHalf + (fValue - fHalf) / fHalf + 1.0f;
+    }
+    AurSetGamma(fGamma);
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005713B0
+void CPanelOptionsVideo::ConfirmSaveChanges()
+{
+    float fGamma = g_pAppBase->GetGameOptions()->m_fGamma;
+    if (fGamma != AurGetGamma())
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        EXOASSERT(pConfirm);
+        pConfirm->SetTextLabel(130231);
+        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(35200);
+        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(35201);
+        pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnExitNoSave);
+        pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnExitNoSave);
+    }
+    else
+    {
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_VIDEO);
+        if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CUSTOM_VIDEO, 0);
+        }
+    }
+}
+
+// PC 0x0056F6B0
+void CPanelOptionsVideo::OnExitNoSave(CGuiControl* pControl, long nParam)
+{
+    AurSetGamma(g_pAppBase->GetGameOptions()->m_fGamma);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_VIDEO);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CUSTOM_VIDEO, 0);
+    }
 }
 
 // PC 0x0056F8C0
@@ -2149,856 +2539,6 @@ void CPanelOptionsVideo::OnDown(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005713B0
-void CPanelOptionsVideo::ConfirmSaveChanges()
-{
-    float fGamma = g_pAppBase->GetGameOptions()->m_fGamma;
-    if (fGamma != AurGetGamma())
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-        EXOASSERT(pConfirm);
-        pConfirm->SetTextLabel(130231);
-        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(35200);
-        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(35201);
-        pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnExitNoSave);
-        pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnExitNoSave);
-    }
-    else
-    {
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_VIDEO);
-        if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-        {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CUSTOM_VIDEO, 0);
-        }
-    }
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x00571600
-void CPanelOptionsVideo::InitScreensSetup()
-{
-    float fDelay = 2.0f;
-    float fNext = 4.0f;
-    C2DA* pScreens = g_pRules->Get2DArrays()->Get2DA(TWODA_OPTIONSCREENS);
-    EXOASSERT(pScreens);
-    CExoString sImage;
-    m_nScreenScroll = rand() % pScreens->GetNumRows();
-    for (int nScreen = 0; nScreen < NUM_VIDEO_SCREENS; nScreen++)
-    {
-        pScreens->GetCExoStringEntry(m_nScreenScroll, 1, &sImage);
-        m_lScreens[nScreen].m_cBorder.m_cParams.SetFillImage(sImage);
-        m_nScreenScroll++;
-        m_nScreenScroll %= pScreens->GetNumRows();
-        m_lScreens[nScreen].m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 1.0f, fDelay, GUI_EVENT_TYPE_REPLACE);
-        fDelay = fNext + 3.0f;
-        fNext = fDelay + 1.0f;
-    }
-}
-
-// PC 0x00573730
-void CPanelOptionsVideo::Draw(float fElapsed)
-{
-    CGuiPanel::Draw(fElapsed);
-    CheckScreenScroll();
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x005717B0
-void CPanelOptionsVideo::CheckScreenScroll()
-{
-    for (int nScreen = 0; nScreen < NUM_VIDEO_SCREENS; nScreen++)
-    {
-        if (m_lScreens[nScreen].m_cEventScheduler.GetNumPendingEvents() == 0)
-        {
-            C2DA* pScreens = g_pRules->Get2DArrays()->Get2DA(TWODA_OPTIONSCREENS);
-            EXOASSERT(pScreens);
-            CExoString sImage;
-            m_lScreens[nScreen].m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 1.0f, 1.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lScreens[nScreen].m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 1.0f, 14.0f, GUI_EVENT_TYPE_APPEND);
-            pScreens->GetCExoStringEntry(m_nScreenScroll, 1, &sImage);
-            m_lScreens[nScreen].m_cBorder.m_cParams.SetFillImage(sImage);
-            m_nScreenScroll++;
-            m_nScreenScroll = m_nScreenScroll % pScreens->GetNumRows();
-        }
-    }
-}
-
-// PC 0x0056F810
-void CPanelOptionsVideo::AdjustSlider(int nAmount, CGuiSlider* pSlider)
-{
-    static int nBuffer = 0;
-    if (++nBuffer >= 5 && nAmount != 0)
-    {
-        pSlider->SetCurValue(pSlider->GetCurValue() + nAmount);
-        nBuffer = 0;
-    }
-    AurGetGamma();
-    float fValue = (float)m_sldBright.GetMaxValue() - (float)m_sldBright.GetCurValue();
-    float fHalf = (float)m_sldBright.GetMaxValue() * 0.5f;
-    float fGamma;
-    if (fValue < fHalf)
-    {
-        fGamma = fValue / fHalf * 0.9f + 0.1f;
-    }
-    else
-    {
-        fGamma = (fValue - fHalf) / fHalf + (fValue - fHalf) / fHalf + 1.0f;
-    }
-    AurSetGamma(fGamma);
-}
-
-// PC 0x0056F6B0
-void CPanelOptionsVideo::OnExitNoSave(CGuiControl* pControl, long nParam)
-{
-    AurSetGamma(g_pAppBase->GetGameOptions()->m_fGamma);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_VIDEO);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CUSTOM_VIDEO, 0);
-    }
-}
-
 // PC 0x005714B0
 void CPanelOptionsVideo::WriteOptions()
 {
@@ -3033,6 +2573,394 @@ void CPanelOptionsVideo::WriteOptions()
         fValue = fHalf + fPercent;
     }
     SettingsSerializer::WriteSetting("Render", "Brightness", (int)(fMax - fValue), false);
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00571600
+void CPanelOptionsVideo::InitScreensSetup()
+{
+    float fDelay = 2.0f;
+    float fNext = 4.0f;
+    C2DA* pScreens = g_pRules->Get2DArrays()->Get2DA(TWODA_OPTIONSCREENS);
+    EXOASSERT(pScreens);
+    CExoString sImage;
+    m_nScreenScroll = rand() % pScreens->GetNumRows();
+    for (int nScreen = 0; nScreen < NUM_VIDEO_SCREENS; nScreen++)
+    {
+        pScreens->GetCExoStringEntry(m_nScreenScroll, 1, &sImage);
+        m_lScreens[nScreen].m_cBorder.m_cParams.SetFillImage(sImage);
+        m_nScreenScroll++;
+        m_nScreenScroll %= pScreens->GetNumRows();
+        m_lScreens[nScreen].m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 1.0f, fDelay, GUI_EVENT_TYPE_REPLACE);
+        fDelay = fNext + 3.0f;
+        fNext = fDelay + 1.0f;
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x005717B0
+void CPanelOptionsVideo::CheckScreenScroll()
+{
+    for (int nScreen = 0; nScreen < NUM_VIDEO_SCREENS; nScreen++)
+    {
+        if (m_lScreens[nScreen].m_cEventScheduler.GetNumPendingEvents() == 0)
+        {
+            C2DA* pScreens = g_pRules->Get2DArrays()->Get2DA(TWODA_OPTIONSCREENS);
+            EXOASSERT(pScreens);
+            CExoString sImage;
+            m_lScreens[nScreen].m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 1.0f, 1.0f, GUI_EVENT_TYPE_REPLACE);
+            m_lScreens[nScreen].m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 1.0f, 14.0f, GUI_EVENT_TYPE_APPEND);
+            pScreens->GetCExoStringEntry(m_nScreenScroll, 1, &sImage);
+            m_lScreens[nScreen].m_cBorder.m_cParams.SetFillImage(sImage);
+            m_nScreenScroll++;
+            m_nScreenScroll = m_nScreenScroll % pScreens->GetNumRows();
+        }
+    }
 }
 
 const unsigned int CPanelOptionsDifficulty::aStrRefDifficulty[NUM_DIFFICULTY_SETTINGS] =
@@ -3178,16 +3106,6 @@ CPanelOptionsDifficulty::CPanelOptionsDifficulty(CManagerWarriors* pManager)
     m_lbLabels.SetSelectedControl(0, FALSE);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x005737E0
 void CPanelOptionsDifficulty::OnBackButton(CGuiControl* pControl, long nParam)
 {
@@ -3198,90 +3116,19 @@ void CPanelOptionsDifficulty::OnBackButton(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00571FE0
-void CPanelOptionsDifficulty::OnX(CGuiControl* pControl, long nParam)
+// PC 0x00573810
+void CPanelOptionsDifficulty::OnSaveAndExit(CGuiControl* pControl, long nParam)
 {
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    WriteOptions();
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_DIFFICULTY);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
-        if (m_bDifficultyLocked || (g_pAppBase->m_bJadeMasterMode && !m_bDebugJadeMaster))
-        {
-            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            unsigned int nStrRef;
-            if (!g_pAppBase->m_bJadeMasterMode || m_bDebugJadeMaster)
-            {
-                nStrRef = pPlayer->GetCombatState() ? 28046 : 28047;
-            }
-            else
-            {
-                nStrRef = 130282;
-            }
-            ShowMessage(nStrRef);
-        }
-        else
-        {
-            CGameOptions cDefaults;
-            cDefaults.SetDefaults();
-            for (int nIndex = 0; nIndex < m_lbDifficulty.GetNumItems(); nIndex++)
-            {
-                switch (m_lbLabels.GetControl(nIndex)->AsLabelHilight()->m_cText.m_cParams.m_nStrRef)
-                {
-                    case 155:
-                        m_lbDifficulty.GetControl(nIndex)->SetUserData(cDefaults.GetCombatDifficulty());
-                        break;
-                    case 164:
-                        m_lbDifficulty.GetControl(nIndex)->SetUserData(cDefaults.m_nMinigameDifficulty);
-                        break;
-                }
-                AdjustSlider(0, m_lbLabels.GetControl(nIndex));
-            }
-            int nSelected = m_lbLabels.GetSelectedItem();
-            CGuiLabel* pSetting = (CGuiLabel*)m_lbDifficulty.GetControl(nSelected);
-            unsigned int nSetting = pSetting->GetUserData();
-            m_lblDescription.m_cText.m_cParams.SetStrRef(aButtonStrRefDescriptions[nSelected * 4 + nSetting]);
-            if (nSelected == 0)
-            {
-                if (nSetting == GAME_DIFFICULTY_JADEMASTER)
-                {
-                    if (m_bDebugJadeMaster)
-                    {
-                        pSetting->m_cText.m_cParams.m_fAlpha = 1.0f;
-                    }
-                    else
-                    {
-                        pSetting->m_cText.m_cParams.m_fAlpha = 0.3f;
-                    }
-                    BOOL bSaveExists = g_pAppBase->m_bJadeMasterSaveExists;
-                    if (bSaveExists || m_bDebugJadeMaster)
-                    {
-                        if (m_bDebugJadeMaster)
-                        {
-                            m_lblDescription.m_cText.m_cParams.SetText("Ability to change in and out of Jade Master difficulty is currently enabled for debugging purposes.");
-                        }
-                        else if (g_pAppBase->m_bJadeMasterMode)
-                        {
-                            m_lblDescription.m_cText.m_cParams.SetStrRef(STRREF_JADE_MASTER_ACTIVE);
-                        }
-                        else if (bSaveExists)
-                        {
-                            m_lblDescription.m_cText.m_cParams.SetStrRef(STRREF_JADE_MASTER_SAVED);
-                        }
-                        else
-                        {
-                            m_lblDescription.m_cText.m_cParams.SetStrRef(STRREF_JADE_MASTER_LOCKED);
-                        }
-                    }
-                }
-                else if (!g_pAppBase->m_bJadeMasterMode || m_bDebugJadeMaster)
-                {
-                    pSetting->m_cText.m_cParams.m_fAlpha = 1.0f;
-                }
-                else
-                {
-                    pSetting->m_cText.m_cParams.m_fAlpha = 0.3f;
-                }
-            }
-        }
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
     }
+    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
+    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
 }
 
 // PC 0x00573890
@@ -3323,6 +3170,20 @@ void CPanelOptionsDifficulty::OnOkButton(CGuiControl* pControl, long nParam)
             ShowMessage(STRREF_JADE_MASTER_ACTIVE);
         }
     }
+}
+
+// PC 0x0056F9E0
+void CPanelOptionsDifficulty::OnExitNoSave(CGuiControl* pControl, long nParam)
+{
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_DIFFICULTY);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+    }
+    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
+    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
 }
 
 // PC 0x005722B0
@@ -3388,85 +3249,6 @@ void CPanelOptionsDifficulty::OnEnter(CGuiControl* pControl, long nParam)
     else
     {
         m_pManager->AsWarriorsManager()->SetHelpBarText(130116);
-    }
-}
-
-// PC 0x005724D0
-void CPanelOptionsDifficulty::OnListUp(CGuiControl* pControl, long nParam)
-{
-    CGuiListBox* pList = pControl->AsListBox();
-    if (pList == NULL)
-    {
-        pList = pControl->m_pParent->AsCGuiListBox();
-    }
-    if (nParam == 1 || nParam == 3)
-    {
-        m_bPassInputToControl = FALSE;
-        if (pList == NULL)
-        {
-            if (nParam == 1)
-            {
-                m_lbLabels.SetSelectedControl(m_lbLabels.GetNumItems() - 1, FALSE);
-                SetActiveControl(&m_lbLabels, FALSE);
-            }
-        }
-        else if (m_lbLabels.GetSelectedItem() == 0)
-        {
-            if (nParam == 1)
-            {
-                SetActiveControl(&m_btnAccept, FALSE);
-            }
-        }
-        else
-        {
-            m_bPassInputToControl = TRUE;
-        }
-    }
-}
-
-// PC 0x00572560
-void CPanelOptionsDifficulty::OnListDown(CGuiControl* pControl, long nParam)
-{
-    CGuiListBox* pList = pControl->AsListBox();
-    if (pList == NULL)
-    {
-        pList = pControl->m_pParent->AsCGuiListBox();
-    }
-    if (nParam == -1 || nParam == -3)
-    {
-        m_bPassInputToControl = FALSE;
-        if (pList == NULL)
-        {
-            if (nParam == -1)
-            {
-                m_lbLabels.SetSelectedControl(0, FALSE);
-                SetActiveControl(&m_lbLabels, FALSE);
-            }
-        }
-        else if (m_lbLabels.GetSelectedItem() == m_lbLabels.GetNumItems() - 1)
-        {
-            if (nParam == -1)
-            {
-                SetActiveControl(&m_btnAccept, FALSE);
-            }
-        }
-        else
-        {
-            m_bPassInputToControl = TRUE;
-        }
-    }
-}
-
-// PC 0x00571FB0
-void CPanelOptionsDifficulty::OnMouseWheel(CGuiControl* pControl, long nParam)
-{
-    if (((CGuiMouseInfo*)nParam)->m_nWheel > 0)
-    {
-        OnRight(pControl, 1);
-    }
-    else
-    {
-        OnLeft(pControl, -1);
     }
 }
 
@@ -3575,6 +3357,224 @@ void CPanelOptionsDifficulty::AdjustSlider(int nAmount, CGuiControl* pControl)
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x00571CB0
 void CPanelOptionsDifficulty::ConfirmSaveChanges()
 {
@@ -3689,33 +3689,169 @@ void CPanelOptionsDifficulty::OnRight(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x0056F9E0
-void CPanelOptionsDifficulty::OnExitNoSave(CGuiControl* pControl, long nParam)
+// PC 0x00571FB0
+void CPanelOptionsDifficulty::OnMouseWheel(CGuiControl* pControl, long nParam)
 {
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_DIFFICULTY);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    if (((CGuiMouseInfo*)nParam)->m_nWheel > 0)
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+        OnRight(pControl, 1);
     }
-    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
-    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    else
+    {
+        OnLeft(pControl, -1);
+    }
 }
 
-// PC 0x00573810
-void CPanelOptionsDifficulty::OnSaveAndExit(CGuiControl* pControl, long nParam)
+// PC 0x00571FE0
+void CPanelOptionsDifficulty::OnX(CGuiControl* pControl, long nParam)
 {
-    WriteOptions();
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_DIFFICULTY);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+        if (m_bDifficultyLocked || (g_pAppBase->m_bJadeMasterMode && !m_bDebugJadeMaster))
+        {
+            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            unsigned int nStrRef;
+            if (!g_pAppBase->m_bJadeMasterMode || m_bDebugJadeMaster)
+            {
+                nStrRef = pPlayer->GetCombatState() ? 28046 : 28047;
+            }
+            else
+            {
+                nStrRef = 130282;
+            }
+            ShowMessage(nStrRef);
+        }
+        else
+        {
+            CGameOptions cDefaults;
+            cDefaults.SetDefaults();
+            for (int nIndex = 0; nIndex < m_lbDifficulty.GetNumItems(); nIndex++)
+            {
+                switch (m_lbLabels.GetControl(nIndex)->AsLabelHilight()->m_cText.m_cParams.m_nStrRef)
+                {
+                    case 155:
+                        m_lbDifficulty.GetControl(nIndex)->SetUserData(cDefaults.GetCombatDifficulty());
+                        break;
+                    case 164:
+                        m_lbDifficulty.GetControl(nIndex)->SetUserData(cDefaults.m_nMinigameDifficulty);
+                        break;
+                }
+                AdjustSlider(0, m_lbLabels.GetControl(nIndex));
+            }
+            int nSelected = m_lbLabels.GetSelectedItem();
+            CGuiLabel* pSetting = (CGuiLabel*)m_lbDifficulty.GetControl(nSelected);
+            unsigned int nSetting = pSetting->GetUserData();
+            m_lblDescription.m_cText.m_cParams.SetStrRef(aButtonStrRefDescriptions[nSelected * 4 + nSetting]);
+            if (nSelected == 0)
+            {
+                if (nSetting == GAME_DIFFICULTY_JADEMASTER)
+                {
+                    if (m_bDebugJadeMaster)
+                    {
+                        pSetting->m_cText.m_cParams.m_fAlpha = 1.0f;
+                    }
+                    else
+                    {
+                        pSetting->m_cText.m_cParams.m_fAlpha = 0.3f;
+                    }
+                    BOOL bSaveExists = g_pAppBase->m_bJadeMasterSaveExists;
+                    if (bSaveExists || m_bDebugJadeMaster)
+                    {
+                        if (m_bDebugJadeMaster)
+                        {
+                            m_lblDescription.m_cText.m_cParams.SetText("Ability to change in and out of Jade Master difficulty is currently enabled for debugging purposes.");
+                        }
+                        else if (g_pAppBase->m_bJadeMasterMode)
+                        {
+                            m_lblDescription.m_cText.m_cParams.SetStrRef(STRREF_JADE_MASTER_ACTIVE);
+                        }
+                        else if (bSaveExists)
+                        {
+                            m_lblDescription.m_cText.m_cParams.SetStrRef(STRREF_JADE_MASTER_SAVED);
+                        }
+                        else
+                        {
+                            m_lblDescription.m_cText.m_cParams.SetStrRef(STRREF_JADE_MASTER_LOCKED);
+                        }
+                    }
+                }
+                else if (!g_pAppBase->m_bJadeMasterMode || m_bDebugJadeMaster)
+                {
+                    pSetting->m_cText.m_cParams.m_fAlpha = 1.0f;
+                }
+                else
+                {
+                    pSetting->m_cText.m_cParams.m_fAlpha = 0.3f;
+                }
+            }
+        }
     }
-    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
-    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+}
+
+// PC 0x005724D0
+void CPanelOptionsDifficulty::OnListUp(CGuiControl* pControl, long nParam)
+{
+    CGuiListBox* pList = pControl->AsListBox();
+    if (pList == NULL)
+    {
+        pList = pControl->m_pParent->AsCGuiListBox();
+    }
+    if (nParam == 1 || nParam == 3)
+    {
+        m_bPassInputToControl = FALSE;
+        if (pList == NULL)
+        {
+            if (nParam == 1)
+            {
+                m_lbLabels.SetSelectedControl(m_lbLabels.GetNumItems() - 1, FALSE);
+                SetActiveControl(&m_lbLabels, FALSE);
+            }
+        }
+        else if (m_lbLabels.GetSelectedItem() == 0)
+        {
+            if (nParam == 1)
+            {
+                SetActiveControl(&m_btnAccept, FALSE);
+            }
+        }
+        else
+        {
+            m_bPassInputToControl = TRUE;
+        }
+    }
+}
+
+// PC 0x00572560
+void CPanelOptionsDifficulty::OnListDown(CGuiControl* pControl, long nParam)
+{
+    CGuiListBox* pList = pControl->AsListBox();
+    if (pList == NULL)
+    {
+        pList = pControl->m_pParent->AsCGuiListBox();
+    }
+    if (nParam == -1 || nParam == -3)
+    {
+        m_bPassInputToControl = FALSE;
+        if (pList == NULL)
+        {
+            if (nParam == -1)
+            {
+                m_lbLabels.SetSelectedControl(0, FALSE);
+                SetActiveControl(&m_lbLabels, FALSE);
+            }
+        }
+        else if (m_lbLabels.GetSelectedItem() == m_lbLabels.GetNumItems() - 1)
+        {
+            if (nParam == -1)
+            {
+                SetActiveControl(&m_btnAccept, FALSE);
+            }
+        }
+        else
+        {
+            m_bPassInputToControl = TRUE;
+        }
+    }
 }
 
 // PC 0x005725F0
@@ -3893,8 +4029,16 @@ CPanelOptionsFeedback::CPanelOptionsFeedback(CManagerWarriors* pManager)
     m_lbLabels.SetSelectedControl(0, FALSE);
 }
 
-//
-//
+// PC 0x00573960
+void CPanelOptionsFeedback::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
+        ConfirmSaveChanges();
+    }
+}
+
 // PC 0x00575620
 void CPanelOptionsFeedback::OnSelectButton(CGuiControl* pControl, long nParam)
 {
@@ -3903,6 +4047,77 @@ void CPanelOptionsFeedback::OnSelectButton(CGuiControl* pControl, long nParam)
     {
         OnSaveAndExit(pSelected, nParam);
     }
+}
+
+// PC 0x00573990
+void CPanelOptionsFeedback::OnSaveAndExit(CGuiControl* pControl, long nParam)
+{
+    WriteOptions();
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_FEEDBACK);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+    }
+    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
+    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+}
+
+// PC 0x0056FAA0
+void CPanelOptionsFeedback::ModSubtitleText(int nAmount)
+{
+    int nSubtitle = (m_lblSubtitle.GetUserData() + nAmount) % 4;
+    while (nSubtitle < 0)
+    {
+        nSubtitle += 4;
+    }
+    unsigned int nText = 0;
+    unsigned int nDescription = 0;
+    switch (nSubtitle)
+    {
+        case 0:
+            nText = 77529;
+            nDescription = 129156;
+            break;
+        case 1:
+            nText = 129153;
+            nDescription = 129157;
+            break;
+        case 2:
+            nText = 129154;
+            nDescription = 129158;
+            break;
+        case 3:
+            nText = 129155;
+            nDescription = 129159;
+            break;
+    }
+    m_lblSubtitle.m_cText.m_cParams.SetStrRef(nText);
+    m_lblSubtitle.SetUserData(nSubtitle);
+    CGuiControl* pSelected = m_lbLabels.GetSelectedControl();
+    if (pSelected != NULL)
+    {
+        CGuiLabelHilight* pLabel = pSelected->AsLabelHilight();
+        if (pLabel != NULL && pLabel->m_cText.m_cParams.m_nStrRef == 171)
+        {
+            m_lblDescription.m_cText.m_cParams.SetStrRef(nDescription);
+        }
+    }
+}
+
+// PC 0x0056FB70
+void CPanelOptionsFeedback::OnExitNoSave(CGuiControl* pControl, long nParam)
+{
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_FEEDBACK);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+    }
+    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
+    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
 }
 
 // PC 0x005726C0
@@ -3987,66 +4202,6 @@ void CPanelOptionsFeedback::OnEnter(CGuiControl* pControl, long nParam)
         cExtent.m_nLeft = cTarget.m_nLeft + cTarget.m_nWidth;
         m_lblArrowRight.SetExtent(cExtent);
         m_lblArrowRight.SetEnabledFlag(TRUE);
-    }
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x00573960
-void CPanelOptionsFeedback::OnBackButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
-        ConfirmSaveChanges();
-    }
-}
-
-// PC 0x00572C40
-void CPanelOptionsFeedback::OnDefaultButton(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        CGameOptions cDefaults;
-        cDefaults.SetDefaults();
-        int nItems = m_lbToggle.GetNumItems();
-        for (int nIndex = 0; nIndex < nItems; nIndex++)
-        {
-            CGuiButtonToggle* pToggle = m_lbToggle.GetControl(nIndex)->AsButtonToggle();
-            CGuiLabel* pLabel = m_lbLabels.GetControl(nIndex)->AsLabel();
-            if (pToggle != NULL && pLabel != NULL)
-            {
-                switch (pLabel->m_cText.m_cParams.m_nStrRef)
-                {
-                    case 11566:
-                    {
-                        BOOL bToggled = !cDefaults.GetHideStats();
-                        pToggle->m_bIsSelected = bToggled;
-                    }
-                        break;
-                    case 43038:
-                        pToggle->m_bIsSelected = cDefaults.m_bRumble;
-                        break;
-                    case 74562:
-                        pToggle->m_bIsSelected = cDefaults.m_bGore;
-                        break;
-                }
-                if (aButtonStrRefLabels[nIndex] != 171)
-                {
-                    pToggle->m_cText.m_cParams.SetStrRef(pToggle->m_bIsSelected ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
-                }
-            }
-        }
-        m_lblSubtitle.SetUserData(cDefaults.m_nSubtitles);
-        ModSubtitleText(0);
     }
 }
 
@@ -4169,864 +4324,709 @@ void CPanelOptionsFeedback::OnListDown(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x0056FAA0
-void CPanelOptionsFeedback::ModSubtitleText(int nAmount)
-{
-    int nSubtitle = (m_lblSubtitle.GetUserData() + nAmount) % 4;
-    while (nSubtitle < 0)
-    {
-        nSubtitle += 4;
-    }
-    unsigned int nText = 0;
-    unsigned int nDescription = 0;
-    switch (nSubtitle)
-    {
-        case 0:
-            nText = 77529;
-            nDescription = 129156;
-            break;
-        case 1:
-            nText = 129153;
-            nDescription = 129157;
-            break;
-        case 2:
-            nText = 129154;
-            nDescription = 129158;
-            break;
-        case 3:
-            nText = 129155;
-            nDescription = 129159;
-            break;
-    }
-    m_lblSubtitle.m_cText.m_cParams.SetStrRef(nText);
-    m_lblSubtitle.SetUserData(nSubtitle);
-    CGuiControl* pSelected = m_lbLabels.GetSelectedControl();
-    if (pSelected != NULL)
-    {
-        CGuiLabelHilight* pLabel = pSelected->AsLabelHilight();
-        if (pLabel != NULL && pLabel->m_cText.m_cParams.m_nStrRef == 171)
-        {
-            m_lblDescription.m_cText.m_cParams.SetStrRef(nDescription);
-        }
-    }
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-// PC 0x00573990
-void CPanelOptionsFeedback::OnSaveAndExit(CGuiControl* pControl, long nParam)
-{
-    WriteOptions();
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_FEEDBACK);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
-    }
-    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
-    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x005729F0
 void CPanelOptionsFeedback::ConfirmSaveChanges()
 {
@@ -5111,18 +5111,44 @@ void CPanelOptionsFeedback::ConfirmSaveChanges()
     }
 }
 
-// PC 0x0056FB70
-void CPanelOptionsFeedback::OnExitNoSave(CGuiControl* pControl, long nParam)
+// PC 0x00572C40
+void CPanelOptionsFeedback::OnDefaultButton(CGuiControl* pControl, long nParam)
 {
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_FEEDBACK);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+        CGameOptions cDefaults;
+        cDefaults.SetDefaults();
+        int nItems = m_lbToggle.GetNumItems();
+        for (int nIndex = 0; nIndex < nItems; nIndex++)
+        {
+            CGuiButtonToggle* pToggle = m_lbToggle.GetControl(nIndex)->AsButtonToggle();
+            CGuiLabel* pLabel = m_lbLabels.GetControl(nIndex)->AsLabel();
+            if (pToggle != NULL && pLabel != NULL)
+            {
+                switch (pLabel->m_cText.m_cParams.m_nStrRef)
+                {
+                    case 11566:
+                    {
+                        BOOL bToggled = !cDefaults.GetHideStats();
+                        pToggle->m_bIsSelected = bToggled;
+                    }
+                        break;
+                    case 43038:
+                        pToggle->m_bIsSelected = cDefaults.m_bRumble;
+                        break;
+                    case 74562:
+                        pToggle->m_bIsSelected = cDefaults.m_bGore;
+                        break;
+                }
+                if (aButtonStrRefLabels[nIndex] != 171)
+                {
+                    pToggle->m_cText.m_cParams.SetStrRef(pToggle->m_bIsSelected ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
+                }
+            }
+        }
+        m_lblSubtitle.SetUserData(cDefaults.m_nSubtitles);
+        ModSubtitleText(0);
     }
-    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
-    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
 }
 
 // PC 0x00572DF0
@@ -5169,6 +5195,905 @@ const unsigned int CPanelOptionsControl::aButtonStrRefLabels[NUM_CONTROL_OPTIONS
 {
     130147, 130148, 130149, 130150, 130151
 };
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00572F40
+void CPanelOptionsControl::ConfirmSaveChanges()
+{
+    BOOL bChanged = FALSE;
+    for (int nIndex = 0; nIndex < NUM_CONTROL_OPTIONS; nIndex++)
+    {
+        if (m_cInputSettings.m_anOptions[nIndex] != g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[nIndex])
+        {
+            bChanged = TRUE;
+        }
+    }
+    if (bChanged)
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        EXOASSERT(pConfirm);
+        pConfirm->SetTextLabel(130231);
+        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(35200);
+        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(35201);
+        pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsControl::OnExitNoSave);
+        pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnExitNoSave);
+    }
+    else
+    {
+        CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
+        pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_CONTROL);
+        if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+        }
+    }
+}
 
 const unsigned int CPanelOptionsControl::aButtonStrRefDescriptions[NUM_CONTROL_OPTIONS] =
 {
@@ -5275,8 +6200,6 @@ CPanelOptionsControl::CPanelOptionsControl(CManagerWarriors* pManager)
     pHelpBar->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
 }
 
-//
-//
 // PC 0x005730B0
 void CPanelOptionsControl::OnBackButton(CGuiControl* pControl, long nParam)
 {
@@ -5287,99 +6210,103 @@ void CPanelOptionsControl::OnBackButton(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x005730E0
-void CPanelOptionsControl::OnUp(CGuiControl* pControl, long nParam)
+// PC 0x0056FD50
+void CPanelOptionsControl::GetOptionText(int nOption, char* pText)
 {
-    if (nParam == 1 || nParam == 3)
+    STR_RES strRes;
+    switch (nOption)
     {
-        if (m_pActiveControl != NULL && m_pActiveControl->AsCGuiListBox() != NULL)
-        {
-            m_bPassInputToControl = FALSE;
-            if (m_lbLabels.GetSelectedItem() == 0)
+        case INPUT_OPTION_INVERT_MOUSE_Y:
+            if (m_cInputSettings.m_anOptions[INPUT_OPTION_INVERT_MOUSE_Y])
             {
-                if (nParam == 1)
-                {
-                    SetActiveControl(&m_btnAccept, FALSE);
-                }
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_OPTION_ON, strRes, 0, FALSE, TRUE);
             }
             else
             {
-                m_bPassInputToControl = TRUE;
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_OPTION_OFF, strRes, 0, FALSE, TRUE);
             }
-        }
-        else if (nParam == 1 && m_pActiveControl == &m_btnKBMS)
+            strcpy(pText, strRes.m_sString.CStr());
+            break;
+        case INPUT_OPTION_MOUSE_SENSITIVITY:
+            itoa(m_cInputSettings.m_anOptions[INPUT_OPTION_MOUSE_SENSITIVITY], pText, 10);
+            break;
+        case INPUT_OPTION_CONTROLLER_SENSITIVITY:
+            itoa(m_cInputSettings.m_anOptions[INPUT_OPTION_CONTROLLER_SENSITIVITY], pText, 10);
+            break;
+        case INPUT_OPTION_EVADE_METHOD:
         {
-            m_lbLabels.SetSelectedControl(m_lbLabels.GetNumItems() - 1, TRUE);
-            SetActiveControl(&m_lbLabels, FALSE);
-        }
-    }
-}
-
-// PC 0x00573170
-void CPanelOptionsControl::OnDown(CGuiControl* pControl, long nParam)
-{
-    if (nParam == -1 || nParam == -3)
-    {
-        if (m_pActiveControl != NULL && m_pActiveControl->AsCGuiListBox() != NULL)
-        {
-            m_bPassInputToControl = FALSE;
-            if (m_lbLabels.GetSelectedItem() == m_lbLabels.GetNumItems() - 1)
+            if (m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_DOUBLE_TAP)
             {
-                if (nParam == -1)
-                {
-                    SetActiveControl(&m_btnKBMS, FALSE);
-                }
+                g_pExoBase->GetTlkTable()->Fetch(130144, strRes, 0, FALSE, TRUE);
+            }
+            else if (m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BLOCK_BUTTON)
+            {
+                g_pExoBase->GetTlkTable()->Fetch(130141, strRes, 0, FALSE, TRUE);
             }
             else
             {
-                m_bPassInputToControl = TRUE;
+                g_pExoBase->GetTlkTable()->Fetch(130142, strRes, 0, FALSE, TRUE);
             }
+            strcpy(pText, strRes.m_sString.CStr());
+            break;
         }
-        else if (nParam == -1 && m_pActiveControl != &m_btnKBMS && m_pActiveControl != &m_btnCont)
-        {
-            m_lbLabels.SetSelectedControl(0, TRUE);
-            SetActiveControl(&m_lbLabels, FALSE);
-        }
+        case INPUT_OPTION_CAMERA_DELAY:
+            itoa(m_cInputSettings.m_anOptions[INPUT_OPTION_CAMERA_DELAY], pText, 10);
+            break;
     }
 }
 
-// PC 0x00570390
-void CPanelOptionsControl::OnLeft(CGuiControl* pControl, long nParam)
+// PC 0x0056FEB0
+void CPanelOptionsControl::OnExitNoSave(CGuiControl* pControl, long nParam)
 {
-    if ((nParam == -1 || nParam == (long)&CGuiManager::m_MouseInfo) && GetActiveControl() == &m_lbLabels)
+    m_pManager->AsWarriorsManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
+    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
+    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_CONTROL);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
-        int nSelected = m_lbLabels.GetSelectedItem();
-        if (nSelected >= 0 && nSelected <= NUM_CONTROL_OPTIONS - 1)
-        {
-            if (--m_cInputSettings.m_anOptions[nSelected] < g_aInputOptions[nSelected].m_nMin)
-            {
-                m_cInputSettings.m_anOptions[nSelected] = g_aInputOptions[nSelected].m_nMax;
-            }
-        }
-        char sText[128];
-        memset(sText, 0, sizeof(sText));
-        GetOptionText(m_lbLabels.GetSelectedItem(), sText);
-        m_lbToggle.GetControl(nSelected)->AsLabel()->SetText(sText);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
     }
 }
 
-// PC 0x005704C0
-void CPanelOptionsControl::OnRight(CGuiControl* pControl, long nParam)
+// PC 0x0056FF50
+void CPanelOptionsControl::OnSaveAndExit(CGuiControl* pControl, long nParam)
 {
-    if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && GetActiveControl() == &m_lbLabels)
+    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
+    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    InputSettings* pSettings = &g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings;
+    pSettings->CopyOptions(&m_cInputSettings);
+    pSettings->Save();
+    if (g_pAppBase->GetCampaign() != NULL)
     {
-        int nSelected = m_lbLabels.GetSelectedItem();
-        if (nSelected >= 0 && nSelected <= NUM_CONTROL_OPTIONS - 1)
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        if (pPlayer != NULL && pPlayer->GetCamTransitionManager() != NULL)
         {
-            if (++m_cInputSettings.m_anOptions[nSelected] > g_aInputOptions[nSelected].m_nMax)
+            CCameraKingdom* pCamera = (CCameraKingdom*)pPlayer->GetCamTransitionManager()->GetExploreCamera();
+            if (pCamera != NULL)
             {
-                m_cInputSettings.m_anOptions[nSelected] = g_aInputOptions[nSelected].m_nMin;
+                pCamera->m_fFollowDelay = (float)pSettings->m_anOptions[INPUT_OPTION_CAMERA_DELAY];
             }
         }
-        char sText[128];
-        memset(sText, 0, sizeof(sText));
-        GetOptionText(m_lbLabels.GetSelectedItem(), sText);
-        m_lbToggle.GetControl(nSelected)->AsLabel()->SetText(sText);
+    }
+    g_pExoBase->GetTlkTable()->SetEvade(pSettings->m_anOptions[INPUT_OPTION_EVADE_METHOD]);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_CONTROL);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+    }
+}
+
+// PC 0x00570050
+void CPanelOptionsControl::OnOkButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        OnSaveAndExit(pControl, nParam);
     }
 }
 
@@ -5456,12 +6383,61 @@ void CPanelOptionsControl::OnControlSelect(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00570050
-void CPanelOptionsControl::OnOkButton(CGuiControl* pControl, long nParam)
+// PC 0x00570390
+void CPanelOptionsControl::OnLeft(CGuiControl* pControl, long nParam)
+{
+    if ((nParam == -1 || nParam == (long)&CGuiManager::m_MouseInfo) && GetActiveControl() == &m_lbLabels)
+    {
+        int nSelected = m_lbLabels.GetSelectedItem();
+        if (nSelected >= 0 && nSelected <= NUM_CONTROL_OPTIONS - 1)
+        {
+            if (--m_cInputSettings.m_anOptions[nSelected] < g_aInputOptions[nSelected].m_nMin)
+            {
+                m_cInputSettings.m_anOptions[nSelected] = g_aInputOptions[nSelected].m_nMax;
+            }
+        }
+        char sText[128];
+        memset(sText, 0, sizeof(sText));
+        GetOptionText(m_lbLabels.GetSelectedItem(), sText);
+        m_lbToggle.GetControl(nSelected)->AsLabel()->SetText(sText);
+    }
+}
+
+// PC 0x005704C0
+void CPanelOptionsControl::OnRight(CGuiControl* pControl, long nParam)
+{
+    if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && GetActiveControl() == &m_lbLabels)
+    {
+        int nSelected = m_lbLabels.GetSelectedItem();
+        if (nSelected >= 0 && nSelected <= NUM_CONTROL_OPTIONS - 1)
+        {
+            if (++m_cInputSettings.m_anOptions[nSelected] > g_aInputOptions[nSelected].m_nMax)
+            {
+                m_cInputSettings.m_anOptions[nSelected] = g_aInputOptions[nSelected].m_nMin;
+            }
+        }
+        char sText[128];
+        memset(sText, 0, sizeof(sText));
+        GetOptionText(m_lbLabels.GetSelectedItem(), sText);
+        m_lbToggle.GetControl(nSelected)->AsLabel()->SetText(sText);
+    }
+}
+
+// PC 0x005705F0
+void CPanelOptionsControl::OnKBMSScreen(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        OnSaveAndExit(pControl, nParam);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONTROL_DISPLAY, 0);
+    }
+}
+
+// PC 0x00570620
+void CPanelOptionsControl::OnContScreen(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONTROLLER_DISPLAY, 0);
     }
 }
 
@@ -5483,660 +6459,59 @@ void CPanelOptionsControl::OnDefault(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00570620
-void CPanelOptionsControl::OnContScreen(CGuiControl* pControl, long nParam)
+// PC 0x005730E0
+void CPanelOptionsControl::OnUp(CGuiControl* pControl, long nParam)
 {
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    if (nParam == 1 || nParam == 3)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONTROLLER_DISPLAY, 0);
-    }
-}
-
-// PC 0x005705F0
-void CPanelOptionsControl::OnKBMSScreen(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONTROL_DISPLAY, 0);
-    }
-}
-
-// PC 0x0056FD50
-void CPanelOptionsControl::GetOptionText(int nOption, char* pText)
-{
-    STR_RES strRes;
-    switch (nOption)
-    {
-        case INPUT_OPTION_INVERT_MOUSE_Y:
-            if (m_cInputSettings.m_anOptions[INPUT_OPTION_INVERT_MOUSE_Y])
+        if (m_pActiveControl != NULL && m_pActiveControl->AsCGuiListBox() != NULL)
+        {
+            m_bPassInputToControl = FALSE;
+            if (m_lbLabels.GetSelectedItem() == 0)
             {
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_OPTION_ON, strRes, 0, FALSE, TRUE);
+                if (nParam == 1)
+                {
+                    SetActiveControl(&m_btnAccept, FALSE);
+                }
             }
             else
             {
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_OPTION_OFF, strRes, 0, FALSE, TRUE);
+                m_bPassInputToControl = TRUE;
             }
-            strcpy(pText, strRes.m_sString.CStr());
-            break;
-        case INPUT_OPTION_MOUSE_SENSITIVITY:
-            itoa(m_cInputSettings.m_anOptions[INPUT_OPTION_MOUSE_SENSITIVITY], pText, 10);
-            break;
-        case INPUT_OPTION_CONTROLLER_SENSITIVITY:
-            itoa(m_cInputSettings.m_anOptions[INPUT_OPTION_CONTROLLER_SENSITIVITY], pText, 10);
-            break;
-        case INPUT_OPTION_EVADE_METHOD:
+        }
+        else if (nParam == 1 && m_pActiveControl == &m_btnKBMS)
         {
-            if (m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_DOUBLE_TAP)
+            m_lbLabels.SetSelectedControl(m_lbLabels.GetNumItems() - 1, TRUE);
+            SetActiveControl(&m_lbLabels, FALSE);
+        }
+    }
+}
+
+// PC 0x00573170
+void CPanelOptionsControl::OnDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1 || nParam == -3)
+    {
+        if (m_pActiveControl != NULL && m_pActiveControl->AsCGuiListBox() != NULL)
+        {
+            m_bPassInputToControl = FALSE;
+            if (m_lbLabels.GetSelectedItem() == m_lbLabels.GetNumItems() - 1)
             {
-                g_pExoBase->GetTlkTable()->Fetch(130144, strRes, 0, FALSE, TRUE);
-            }
-            else if (m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BLOCK_BUTTON)
-            {
-                g_pExoBase->GetTlkTable()->Fetch(130141, strRes, 0, FALSE, TRUE);
+                if (nParam == -1)
+                {
+                    SetActiveControl(&m_btnKBMS, FALSE);
+                }
             }
             else
             {
-                g_pExoBase->GetTlkTable()->Fetch(130142, strRes, 0, FALSE, TRUE);
-            }
-            strcpy(pText, strRes.m_sString.CStr());
-            break;
-        }
-        case INPUT_OPTION_CAMERA_DELAY:
-            itoa(m_cInputSettings.m_anOptions[INPUT_OPTION_CAMERA_DELAY], pText, 10);
-            break;
-    }
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x00572F40
-void CPanelOptionsControl::ConfirmSaveChanges()
-{
-    BOOL bChanged = FALSE;
-    for (int nIndex = 0; nIndex < NUM_CONTROL_OPTIONS; nIndex++)
-    {
-        if (m_cInputSettings.m_anOptions[nIndex] != g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[nIndex])
-        {
-            bChanged = TRUE;
-        }
-    }
-    if (bChanged)
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-        EXOASSERT(pConfirm);
-        pConfirm->SetTextLabel(130231);
-        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(35200);
-        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(35201);
-        pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsControl::OnExitNoSave);
-        pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnExitNoSave);
-    }
-    else
-    {
-        CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
-        pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_CONTROL);
-        if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-        {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
-        }
-    }
-}
-
-// PC 0x0056FEB0
-void CPanelOptionsControl::OnExitNoSave(CGuiControl* pControl, long nParam)
-{
-    m_pManager->AsWarriorsManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
-    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
-    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_CONTROL);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
-    }
-}
-
-// PC 0x0056FF50
-void CPanelOptionsControl::OnSaveAndExit(CGuiControl* pControl, long nParam)
-{
-    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
-    pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-    InputSettings* pSettings = &g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings;
-    pSettings->CopyOptions(&m_cInputSettings);
-    pSettings->Save();
-    if (g_pAppBase->GetCampaign() != NULL)
-    {
-        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if (pPlayer != NULL && pPlayer->GetCamTransitionManager() != NULL)
-        {
-            CCameraKingdom* pCamera = (CCameraKingdom*)pPlayer->GetCamTransitionManager()->GetExploreCamera();
-            if (pCamera != NULL)
-            {
-                pCamera->m_fFollowDelay = (float)pSettings->m_anOptions[INPUT_OPTION_CAMERA_DELAY];
+                m_bPassInputToControl = TRUE;
             }
         }
-    }
-    g_pExoBase->GetTlkTable()->SetEvade(pSettings->m_anOptions[INPUT_OPTION_EVADE_METHOD]);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_CONTROL);
-    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+        else if (nParam == -1 && m_pActiveControl != &m_btnKBMS && m_pActiveControl != &m_btnCont)
+        {
+            m_lbLabels.SetSelectedControl(0, TRUE);
+            SetActiveControl(&m_lbLabels, FALSE);
+        }
     }
 }
 

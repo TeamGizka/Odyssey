@@ -155,34 +155,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00592B10
 CPanelMGSpecialSelect::CPanelMGSpecialSelect(CGuiManager* pManager)
@@ -228,6 +200,34 @@ CPanelMGSpecialSelect::CPanelMGSpecialSelect(CGuiManager* pManager)
     StopLoadFromLayout();
     m_lblDescription.m_bEnabled = FALSE;
     CGuiManager::m_MouseInfo.ShowMouseCursor();
+}
+
+// PC 0x00591A30
+void CPanelMGSpecialSelect::OnEnter(CGuiControl* pControl, long nParam)
+{
+    if (pControl == &m_btnBack)
+    {
+        for (int i = 0; i < m_lbAvailable.GetNumItems(); i++)
+            if (m_lbAvailable.GetControl(i))
+                m_lbAvailable.GetControl(i)->SetActive(FALSE);
+    }
+    else if (pControl == &m_btnStart)
+    {
+        for (int i = 0; i < m_lbAvailable.GetNumItems(); i++)
+            if (m_lbAvailable.GetControl(i))
+                m_lbAvailable.GetControl(i)->SetActive(FALSE);
+    }
+    else if (pControl == &m_btnSpecial[0] || pControl == &m_btnSpecial[1] || pControl == &m_btnSpecial[2])
+    {
+        for (int i = 0; i < m_lbAvailable.GetNumItems(); i++)
+            if (m_lbAvailable.GetControl(i))
+                m_lbAvailable.GetControl(i)->SetActive(FALSE);
+    }
+    else if (pControl == &m_lbAvailable)
+        SetActiveControl(&m_lbAvailable, FALSE);
+    else
+        SetActiveControl(&m_lbAvailable, FALSE);
+    UpdateDescription();
 }
 
 // PC 0x00591B80
@@ -597,6 +597,28 @@ void CPanelMGSpecialSelect::OnBackButton(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x00592A20
+void CPanelMGSpecialSelect::OnMoveItem(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == 3 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        m_bPassInputToControl = FALSE;
+        if (m_pActiveControl == pControl)
+        {
+            if (m_pActiveControl == &m_lbAvailable)
+            {
+                OnAdd(pControl, nParam);
+            }
+            else
+            {
+                if (IsSpecialActive())
+                    OnRemove(pControl, nParam);
+            }
+            UpdateDescription();
+        }
+    }
+}
+
 // PC 0x00591E60
 void CPanelMGSpecialSelect::OnChangeFocus(CGuiControl* pControl, long nParam)
 {
@@ -724,56 +746,6 @@ void CPanelMGSpecialSelect::UpdateDescription()
             m_lbDescription.SetItemsOversized(TRUE);
         else
             m_lbDescription.SetItemsOversized(FALSE);
-    }
-}
-
-// PC 0x00591A30
-void CPanelMGSpecialSelect::OnEnter(CGuiControl* pControl, long nParam)
-{
-    if (pControl == &m_btnBack)
-    {
-        for (int i = 0; i < m_lbAvailable.GetNumItems(); i++)
-            if (m_lbAvailable.GetControl(i))
-                m_lbAvailable.GetControl(i)->SetActive(FALSE);
-    }
-    else if (pControl == &m_btnStart)
-    {
-        for (int i = 0; i < m_lbAvailable.GetNumItems(); i++)
-            if (m_lbAvailable.GetControl(i))
-                m_lbAvailable.GetControl(i)->SetActive(FALSE);
-    }
-    else if (pControl == &m_btnSpecial[0] || pControl == &m_btnSpecial[1] || pControl == &m_btnSpecial[2])
-    {
-        for (int i = 0; i < m_lbAvailable.GetNumItems(); i++)
-            if (m_lbAvailable.GetControl(i))
-                m_lbAvailable.GetControl(i)->SetActive(FALSE);
-    }
-    else if (pControl == &m_lbAvailable)
-        SetActiveControl(&m_lbAvailable, FALSE);
-    else
-        SetActiveControl(&m_lbAvailable, FALSE);
-    UpdateDescription();
-}
-
-// PC 0x00592A20
-void CPanelMGSpecialSelect::OnMoveItem(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1 || nParam == 3 || nParam == (long)&CGuiManager::m_MouseInfo)
-    {
-        m_bPassInputToControl = FALSE;
-        if (m_pActiveControl == pControl)
-        {
-            if (m_pActiveControl == &m_lbAvailable)
-            {
-                OnAdd(pControl, nParam);
-            }
-            else
-            {
-                if (IsSpecialActive())
-                    OnRemove(pControl, nParam);
-            }
-            UpdateDescription();
-        }
     }
 }
 

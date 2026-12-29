@@ -17,6 +17,282 @@
 #include "crules.h"
 #include "cwartlktable.h"
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 // PC 0x0057AD60
 CPanelPcStyleMap::CPanelPcStyleMap(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -255,6 +531,17 @@ void CPanelPcStyleMap::OnControlRight(CGuiControl* pControl, long nParam)
     m_bPassInputToControl = FALSE;
 }
 
+// PC 0x00579520
+void CPanelPcStyleMap::OnListScroll(CGuiControl* pControl, long nParam)
+{
+    if (pControl->AsCGuiListBox())
+    {
+        SetActiveControl(pControl, FALSE);
+        short nTop = pControl->AsCGuiListBox()->m_nTopVisibleItem;
+        pControl->AsCGuiListBox()->SetSelectedControl(nTop, FALSE);
+    }
+}
+
 // PC 0x00579570
 void CPanelPcStyleMap::OnEnter(CGuiControl* pControl, long nParam)
 {
@@ -375,17 +662,6 @@ void CPanelPcStyleMap::OnEnter(CGuiControl* pControl, long nParam)
         }
     }
     m_bInOnEnter = FALSE;
-}
-
-// PC 0x00579520
-void CPanelPcStyleMap::OnListScroll(CGuiControl* pControl, long nParam)
-{
-    if (pControl->AsCGuiListBox())
-    {
-        SetActiveControl(pControl, FALSE);
-        short nTop = pControl->AsCGuiListBox()->m_nTopVisibleItem;
-        pControl->AsCGuiListBox()->SetSelectedControl(nTop, FALSE);
-    }
 }
 
 // PC 0x0057A7A0
@@ -589,306 +865,30 @@ void CPanelPcStyleMap::OnQuickActivate(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00579C50
+void CPanelPcStyleMap::FadeList(CGuiListBox* pList, BOOL bEnable)
+{
+    float fAlpha = bEnable ? 1.0f : 0.3f;
+    for (int nItem = 0; nItem < pList->GetNumItems(); nItem++)
+    {
+        CGuiButton* pButton = pList->GetControl(nItem)->AsButton();
+        if (nItem == pList->GetSelectedItem())
+        {
+            if (pButton)
+            {
+                pButton->m_cText.m_cParams.m_bHilightText = !bEnable;
+                pButton->m_cHilite.m_cParams.SetPulsingAlpha(!bEnable, !bEnable, !bEnable);
+            }
+        }
+        else if (pButton)
+        {
+            pButton->m_cText.m_cParams.m_fAlpha = fAlpha;
+            pButton->m_cBorder.m_cParams.SetAlpha(fAlpha);
+        }
+    }
+    pList->SetIgnoreMouse(!bEnable);
+}
+
 // PC 0x0057A480
 void CPanelPcStyleMap::DoStyleRemap()
 {
@@ -920,28 +920,4 @@ void CPanelPcStyleMap::DoStyleRemap()
         m_nSelectedSlot = STYLEMAP_NO_SELECTION;
     }
     m_btnDone.m_cText.m_cParams.SetStrRef(299);
-}
-
-// PC 0x00579C50
-void CPanelPcStyleMap::FadeList(CGuiListBox* pList, BOOL bEnable)
-{
-    float fAlpha = bEnable ? 1.0f : 0.3f;
-    for (int nItem = 0; nItem < pList->GetNumItems(); nItem++)
-    {
-        CGuiButton* pButton = pList->GetControl(nItem)->AsButton();
-        if (nItem == pList->GetSelectedItem())
-        {
-            if (pButton)
-            {
-                pButton->m_cText.m_cParams.m_bHilightText = !bEnable;
-                pButton->m_cHilite.m_cParams.SetPulsingAlpha(!bEnable, !bEnable, !bEnable);
-            }
-        }
-        else if (pButton)
-        {
-            pButton->m_cText.m_cParams.m_fAlpha = fAlpha;
-            pButton->m_cBorder.m_cParams.SetAlpha(fAlpha);
-        }
-    }
-    pList->SetIgnoreMouse(!bEnable);
 }

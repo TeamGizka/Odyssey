@@ -808,7 +808,7 @@ public:
     }
     int GetNumItems()
     {
-        return m_lItems.num;
+        return m_lItems.GetSize();
     }
     void SetTopVisible(short nTopItem, bool bOrganize);
     void SetTopVisibleItem(short nTopVisibleItem) { m_nTopVisibleItem = nTopVisibleItem; }  // name inferred: the store without SetTopVisible's clamp (K2), no Android/Mac symbol

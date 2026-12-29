@@ -410,192 +410,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0052EF90
 CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
@@ -696,23 +510,6 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
     m_lbQuests.SetActive(TRUE);
 }
 
-// PC 0x0052DD00
-CGuiJournal::~CGuiJournal()
-{
-    if (m_pJournal != NULL)
-    {
-        int nViewed = m_lViewedQuests.num;
-        for (int nQuest = 0; nQuest < nViewed; nQuest++)
-        {
-            CQuest* pQuest = m_pJournal->GetQuest(m_lViewedQuests[nQuest], TRUE);
-            if (pQuest != NULL)
-            {
-                pQuest->m_bUpdated = FALSE;
-            }
-        }
-    }
-}
-
 // PC 0x0052D460
 void CGuiJournal::OnEnter(CGuiControl* pControl, long nParam)
 {
@@ -744,6 +541,209 @@ void CGuiJournal::OnExit(CGuiControl* pControl, long nParam)
 {
     CExoString sEmpty("");
     m_pManager->AsWarriorsManager()->SetHelpBarText(sEmpty);
+}
+
+// PC 0x0052D980
+void CGuiJournal::OnListUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 2 || nParam == 3)
+    {
+        return;
+    }
+
+    int nFocus = 0;
+    if (!m_lbQuests.GetActive())
+    {
+        if (m_lbTasks.GetActive())
+        {
+            nFocus = 1;
+        }
+        else if (m_btnFilter.GetActive())
+        {
+            nFocus = JOURNAL_BUTTON_FILTER;
+        }
+        else if (m_btnReview.GetActive())
+        {
+            nFocus = JOURNAL_BUTTON_REVIEW;
+        }
+        else if (m_btnPlot.GetActive())
+        {
+            nFocus = JOURNAL_BUTTON_PLOT;
+        }
+        else if (m_btnExit.GetActive())
+        {
+            nFocus = JOURNAL_BUTTON_EXIT;
+        }
+    }
+
+    m_lbQuests.SetActive(FALSE);
+    m_lbTasks.SetActive(FALSE);
+    m_btnFilter.SetActive(FALSE);
+    m_btnReview.SetActive(FALSE);
+    m_btnPlot.SetActive(FALSE);
+    m_btnExit.SetActive(FALSE);
+
+    if (nFocus == 1)
+    {
+        m_bPassInputToControl = FALSE;
+        if (m_lbTasks.GetSelectedItem() > 0)
+        {
+            m_lbTasks.SetActive(TRUE);
+            m_bPassInputToControl = TRUE;
+        }
+        else
+        {
+            SelectFilterButton();
+        }
+    }
+    else if (nFocus == 0)
+    {
+        m_bPassInputToControl = FALSE;
+        if (m_lbQuests.GetSelectedItem() > 0)
+        {
+            m_lbQuests.SetActive(TRUE);
+            m_bPassInputToControl = TRUE;
+        }
+        else
+        {
+            SelectFilterButton();
+        }
+    }
+    else if (nFocus == JOURNAL_BUTTON_FILTER || nFocus == JOURNAL_BUTTON_REVIEW)
+    {
+        if (m_lbQuests.GetNumItems() == 0)
+        {
+            SetActiveControl(&m_lbTasks, TRUE);
+            m_lbTasks.SetActive(TRUE);
+        }
+        else
+        {
+            SetActiveControl(&m_lbQuests, TRUE);
+            m_lbQuests.SetActive(TRUE);
+        }
+    }
+    else if (nFocus == JOURNAL_BUTTON_PLOT)
+    {
+        SetActiveControl(&m_lbTasks, TRUE);
+        m_lbTasks.SetActive(TRUE);
+    }
+    else if (nFocus == JOURNAL_BUTTON_EXIT)
+    {
+        SetActiveControl(&m_lbTasks, TRUE);
+        m_lbTasks.SetActive(TRUE);
+    }
+}
+
+// PC 0x0052DB20
+void CGuiJournal::OnListDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -2 || nParam == -3)
+    {
+        return;
+    }
+
+    int nFocus = 0;
+    if (!m_lbQuests.GetActive())
+    {
+        if (m_lbTasks.GetActive())
+        {
+            nFocus = 1;
+        }
+        else if (m_btnFilter.GetActive())
+        {
+            nFocus = JOURNAL_BUTTON_FILTER;
+        }
+        else if (m_btnReview.GetActive())
+        {
+            nFocus = JOURNAL_BUTTON_REVIEW;
+        }
+        else if (m_btnPlot.GetActive())
+        {
+            nFocus = JOURNAL_BUTTON_PLOT;
+        }
+        else if (m_btnExit.GetActive())
+        {
+            nFocus = JOURNAL_BUTTON_EXIT;
+        }
+    }
+
+    m_lbQuests.SetActive(FALSE);
+    m_lbTasks.SetActive(FALSE);
+    m_btnFilter.SetActive(FALSE);
+    m_btnReview.SetActive(FALSE);
+    m_btnPlot.SetActive(FALSE);
+    m_btnExit.SetActive(FALSE);
+
+    if (nFocus == 1)
+    {
+        m_bPassInputToControl = FALSE;
+        if (m_lbTasks.GetSelectedItem() < m_lbTasks.GetNumItems() - 1)
+        {
+            m_lbTasks.SetActive(TRUE);
+            m_bPassInputToControl = TRUE;
+        }
+        else
+        {
+            SelectFilterButton();
+        }
+    }
+    else if (nFocus == 0)
+    {
+        m_bPassInputToControl = FALSE;
+        if (m_lbQuests.GetSelectedItem() < m_lbQuests.GetNumItems() - 1)
+        {
+            m_lbQuests.SetActive(TRUE);
+            m_bPassInputToControl = TRUE;
+        }
+        else
+        {
+            SelectFilterButton();
+        }
+    }
+    else if (nFocus == JOURNAL_BUTTON_FILTER || nFocus == JOURNAL_BUTTON_REVIEW)
+    {
+        if (m_lbQuests.GetNumItems() == 0)
+        {
+            m_lbTasks.SetSelectedControl(0, TRUE);
+            SetActiveControl(&m_lbTasks, FALSE);
+            m_lbTasks.SetActive(TRUE);
+        }
+        else
+        {
+            m_lbQuests.SetSelectedControl(0, TRUE);
+            SetActiveControl(&m_lbQuests, FALSE);
+            m_lbQuests.SetActive(TRUE);
+        }
+    }
+    else if (nFocus == JOURNAL_BUTTON_PLOT)
+    {
+        m_lbTasks.SetSelectedControl(0, TRUE);
+        SetActiveControl(&m_lbTasks, TRUE);
+        m_lbTasks.SetActive(TRUE);
+    }
+    else if (nFocus == JOURNAL_BUTTON_EXIT)
+    {
+        m_lbTasks.SetSelectedControl(0, TRUE);
+        SetActiveControl(&m_lbTasks, TRUE);
+        m_lbTasks.SetActive(TRUE);
+    }
+}
+
+// PC 0x0052DD00
+CGuiJournal::~CGuiJournal()
+{
+    if (m_pJournal != NULL)
+    {
+        int nViewed = m_lViewedQuests.num;
+        for (int nQuest = 0; nQuest < nViewed; nQuest++)
+        {
+            CQuest* pQuest = m_pJournal->GetQuest(m_lViewedQuests[nQuest], TRUE);
+            if (pQuest != NULL)
+            {
+                pQuest->m_bUpdated = FALSE;
+            }
+        }
+    }
 }
 
 // PC 0x0052D600
@@ -1269,191 +1269,5 @@ void CGuiJournal::FlagCurrentQuestAsViewed()
                 }
             }
         }
-    }
-}
-
-// PC 0x0052D980
-void CGuiJournal::OnListUp(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 2 || nParam == 3)
-    {
-        return;
-    }
-
-    int nFocus = 0;
-    if (!m_lbQuests.GetActive())
-    {
-        if (m_lbTasks.GetActive())
-        {
-            nFocus = 1;
-        }
-        else if (m_btnFilter.GetActive())
-        {
-            nFocus = JOURNAL_BUTTON_FILTER;
-        }
-        else if (m_btnReview.GetActive())
-        {
-            nFocus = JOURNAL_BUTTON_REVIEW;
-        }
-        else if (m_btnPlot.GetActive())
-        {
-            nFocus = JOURNAL_BUTTON_PLOT;
-        }
-        else if (m_btnExit.GetActive())
-        {
-            nFocus = JOURNAL_BUTTON_EXIT;
-        }
-    }
-
-    m_lbQuests.SetActive(FALSE);
-    m_lbTasks.SetActive(FALSE);
-    m_btnFilter.SetActive(FALSE);
-    m_btnReview.SetActive(FALSE);
-    m_btnPlot.SetActive(FALSE);
-    m_btnExit.SetActive(FALSE);
-
-    if (nFocus == 1)
-    {
-        m_bPassInputToControl = FALSE;
-        if (m_lbTasks.GetSelectedItem() > 0)
-        {
-            m_lbTasks.SetActive(TRUE);
-            m_bPassInputToControl = TRUE;
-        }
-        else
-        {
-            SelectFilterButton();
-        }
-    }
-    else if (nFocus == 0)
-    {
-        m_bPassInputToControl = FALSE;
-        if (m_lbQuests.GetSelectedItem() > 0)
-        {
-            m_lbQuests.SetActive(TRUE);
-            m_bPassInputToControl = TRUE;
-        }
-        else
-        {
-            SelectFilterButton();
-        }
-    }
-    else if (nFocus == JOURNAL_BUTTON_FILTER || nFocus == JOURNAL_BUTTON_REVIEW)
-    {
-        if (m_lbQuests.GetNumItems() == 0)
-        {
-            SetActiveControl(&m_lbTasks, TRUE);
-            m_lbTasks.SetActive(TRUE);
-        }
-        else
-        {
-            SetActiveControl(&m_lbQuests, TRUE);
-            m_lbQuests.SetActive(TRUE);
-        }
-    }
-    else if (nFocus == JOURNAL_BUTTON_PLOT)
-    {
-        SetActiveControl(&m_lbTasks, TRUE);
-        m_lbTasks.SetActive(TRUE);
-    }
-    else if (nFocus == JOURNAL_BUTTON_EXIT)
-    {
-        SetActiveControl(&m_lbTasks, TRUE);
-        m_lbTasks.SetActive(TRUE);
-    }
-}
-
-// PC 0x0052DB20
-void CGuiJournal::OnListDown(CGuiControl* pControl, long nParam)
-{
-    if (nParam == -2 || nParam == -3)
-    {
-        return;
-    }
-
-    int nFocus = 0;
-    if (!m_lbQuests.GetActive())
-    {
-        if (m_lbTasks.GetActive())
-        {
-            nFocus = 1;
-        }
-        else if (m_btnFilter.GetActive())
-        {
-            nFocus = JOURNAL_BUTTON_FILTER;
-        }
-        else if (m_btnReview.GetActive())
-        {
-            nFocus = JOURNAL_BUTTON_REVIEW;
-        }
-        else if (m_btnPlot.GetActive())
-        {
-            nFocus = JOURNAL_BUTTON_PLOT;
-        }
-        else if (m_btnExit.GetActive())
-        {
-            nFocus = JOURNAL_BUTTON_EXIT;
-        }
-    }
-
-    m_lbQuests.SetActive(FALSE);
-    m_lbTasks.SetActive(FALSE);
-    m_btnFilter.SetActive(FALSE);
-    m_btnReview.SetActive(FALSE);
-    m_btnPlot.SetActive(FALSE);
-    m_btnExit.SetActive(FALSE);
-
-    if (nFocus == 1)
-    {
-        m_bPassInputToControl = FALSE;
-        if (m_lbTasks.GetSelectedItem() < m_lbTasks.GetNumItems() - 1)
-        {
-            m_lbTasks.SetActive(TRUE);
-            m_bPassInputToControl = TRUE;
-        }
-        else
-        {
-            SelectFilterButton();
-        }
-    }
-    else if (nFocus == 0)
-    {
-        m_bPassInputToControl = FALSE;
-        if (m_lbQuests.GetSelectedItem() < m_lbQuests.GetNumItems() - 1)
-        {
-            m_lbQuests.SetActive(TRUE);
-            m_bPassInputToControl = TRUE;
-        }
-        else
-        {
-            SelectFilterButton();
-        }
-    }
-    else if (nFocus == JOURNAL_BUTTON_FILTER || nFocus == JOURNAL_BUTTON_REVIEW)
-    {
-        if (m_lbQuests.GetNumItems() == 0)
-        {
-            m_lbTasks.SetSelectedControl(0, TRUE);
-            SetActiveControl(&m_lbTasks, FALSE);
-            m_lbTasks.SetActive(TRUE);
-        }
-        else
-        {
-            m_lbQuests.SetSelectedControl(0, TRUE);
-            SetActiveControl(&m_lbQuests, FALSE);
-            m_lbQuests.SetActive(TRUE);
-        }
-    }
-    else if (nFocus == JOURNAL_BUTTON_PLOT)
-    {
-        m_lbTasks.SetSelectedControl(0, TRUE);
-        SetActiveControl(&m_lbTasks, TRUE);
-        m_lbTasks.SetActive(TRUE);
-    }
-    else if (nFocus == JOURNAL_BUTTON_EXIT)
-    {
-        m_lbTasks.SetSelectedControl(0, TRUE);
-        SetActiveControl(&m_lbTasks, TRUE);
-        m_lbTasks.SetActive(TRUE);
     }
 }

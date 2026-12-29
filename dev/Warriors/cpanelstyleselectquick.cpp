@@ -110,50 +110,6 @@ CPanelStyleSelectQuick2::~CPanelStyleSelectQuick2()
     }
 }
 
-// PC 0x0058A310
-void CPanelStyleSelectQuick2::OnUp(CGuiControl* pControl, long nParam)
-{
-    if (nParam == 1)
-    {
-        m_bPassInputToControl = FALSE;
-        if (m_pActiveControl == &m_btnCancel)
-        {
-            m_lbStyles.SetSelectedControl(m_lbStyles.GetNumItems() - 1, FALSE);
-            SetActiveControl(&m_lbStyles, FALSE);
-        }
-        else if (m_lbStyles.GetSelectedItem() == 0)
-        {
-            SetActiveControl(&m_btnCancel, FALSE);
-        }
-        else
-        {
-            m_bPassInputToControl = TRUE;
-        }
-    }
-}
-
-// PC 0x0058A380
-void CPanelStyleSelectQuick2::OnDown(CGuiControl* pControl, long nParam)
-{
-    if (nParam == -1)
-    {
-        m_bPassInputToControl = FALSE;
-        if (m_pActiveControl == &m_btnCancel)
-        {
-            m_lbStyles.SetSelectedControl(0, FALSE);
-            SetActiveControl(&m_lbStyles, FALSE);
-        }
-        else if (m_lbStyles.GetSelectedItem() == m_lbStyles.GetNumItems() - 1)
-        {
-            SetActiveControl(&m_btnCancel, FALSE);
-        }
-        else
-        {
-            m_bPassInputToControl = TRUE;
-        }
-    }
-}
-
 // PC 0x0058A520
 void CPanelStyleSelectQuick2::LoadListBox()
 {
@@ -311,6 +267,50 @@ BOOL CPanelStyleSelectQuick2::SetCurrentStyleID(int nStyle)
         }
     }
     return TRUE;
+}
+
+// PC 0x0058A310
+void CPanelStyleSelectQuick2::OnUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1)
+    {
+        m_bPassInputToControl = FALSE;
+        if (m_pActiveControl == &m_btnCancel)
+        {
+            m_lbStyles.SetSelectedControl(m_lbStyles.GetNumItems() - 1, FALSE);
+            SetActiveControl(&m_lbStyles, FALSE);
+        }
+        else if (m_lbStyles.GetSelectedItem() == 0)
+        {
+            SetActiveControl(&m_btnCancel, FALSE);
+        }
+        else
+        {
+            m_bPassInputToControl = TRUE;
+        }
+    }
+}
+
+// PC 0x0058A380
+void CPanelStyleSelectQuick2::OnDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1)
+    {
+        m_bPassInputToControl = FALSE;
+        if (m_pActiveControl == &m_btnCancel)
+        {
+            m_lbStyles.SetSelectedControl(0, FALSE);
+            SetActiveControl(&m_lbStyles, FALSE);
+        }
+        else if (m_lbStyles.GetSelectedItem() == m_lbStyles.GetNumItems() - 1)
+        {
+            SetActiveControl(&m_btnCancel, FALSE);
+        }
+        else
+        {
+            m_bPassInputToControl = TRUE;
+        }
+    }
 }
 
 // PC 0x00589D40

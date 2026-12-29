@@ -78,55 +78,6 @@ void CPanelReward::OnDone(CGuiControl* pControl, long nParam)
     }
 }
 
-// PC 0x00580610
-void CPanelReward::AddButtonToArray(CExoString sText, CExoString sIcon, CExoArrayList<CGuiControl*>* plControls)
-{
-    if (plControls)
-    {
-        CGuiButton* pProto = (CGuiButton*)m_lbText.GetProtoItem();
-        if (!pProto)
-        {
-            return;
-        }
-        CGuiExtent cProtoExtent = pProto->m_cExtent;
-        CGuiIconTextButton* pButton = new CGuiIconTextButton;
-        pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cProtoExtent.m_nWidth, REWARD_ROW_HEIGHT, 0);
-        pButton->InitializeIcon(sIcon, sIcon, "", FALSE, TRUE);
-        pButton->m_bFixedIconSize = TRUE;
-        pButton->m_cText.m_cParams.SetText(sText);
-        CGuiExtent cExtent = pButton->m_cExtent;
-        int nIdealHeight = pButton->m_cText.GetIdealHeight(-1);
-        cExtent.m_nHeight = REWARD_ROW_HEIGHT;
-        if (nIdealHeight >= REWARD_ROW_HEIGHT)
-        {
-            cExtent.m_nHeight = nIdealHeight;
-        }
-        pButton->SetExtent(cExtent);
-        plControls->Add(pButton);
-    }
-}
-
-// PC 0x005807C0
-void CPanelReward::Draw(float fElapsed)
-{
-    BOOL bResize = FALSE;
-    if (m_lRewards.num != m_lbText.GetNumItems())
-    {
-        m_lbText.AddControls(m_lRewards, FALSE, FALSE, TRUE, TRUE);
-        bResize = TRUE;
-    }
-    if (m_lRemoved.num != m_lbRemoved.GetNumItems())
-    {
-        m_lbRemoved.AddControls(m_lRemoved, FALSE, FALSE, TRUE, TRUE);
-        bResize = TRUE;
-    }
-    if (bResize)
-    {
-        ResizeForCurrentControls();
-    }
-    CGuiPanel::Draw(fElapsed);
-}
-
 // PC 0x00580420
 void CPanelReward::ResizeForCurrentControls()
 {
@@ -181,20 +132,53 @@ void CPanelReward::ResizeForCurrentControls()
     SetExtent(cPanelExtent);
 }
 
-// PC 0x0057FDF0
-int CPanelReward::GetIdealHeightForListbox(CGuiListBox& lbList)
+// PC 0x00580610
+void CPanelReward::AddButtonToArray(CExoString sText, CExoString sIcon, CExoArrayList<CGuiControl*>* plControls)
 {
-    int nNumItems = lbList.GetNumItems();
-    int nHeight = 0;
-    for (int nItem = 0; nItem < nNumItems; nItem++)
+    if (plControls)
     {
-        CGuiControl* pControl = lbList.GetControl(nItem);
-        if (pControl)
+        CGuiButton* pProto = (CGuiButton*)m_lbText.GetProtoItem();
+        if (!pProto)
         {
-            nHeight += pControl->m_cExtent.m_nHeight;
+            return;
         }
+        CGuiExtent cProtoExtent = pProto->m_cExtent;
+        CGuiIconTextButton* pButton = new CGuiIconTextButton;
+        pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cProtoExtent.m_nWidth, REWARD_ROW_HEIGHT, 0);
+        pButton->InitializeIcon(sIcon, sIcon, "", FALSE, TRUE);
+        pButton->m_bFixedIconSize = TRUE;
+        pButton->m_cText.m_cParams.SetText(sText);
+        CGuiExtent cExtent = pButton->m_cExtent;
+        int nIdealHeight = pButton->m_cText.GetIdealHeight(-1);
+        cExtent.m_nHeight = REWARD_ROW_HEIGHT;
+        if (nIdealHeight >= REWARD_ROW_HEIGHT)
+        {
+            cExtent.m_nHeight = nIdealHeight;
+        }
+        pButton->SetExtent(cExtent);
+        plControls->Add(pButton);
     }
-    return nHeight;
+}
+
+// PC 0x005807C0
+void CPanelReward::Draw(float fElapsed)
+{
+    BOOL bResize = FALSE;
+    if (m_lRewards.num != m_lbText.GetNumItems())
+    {
+        m_lbText.AddControls(m_lRewards, FALSE, FALSE, TRUE, TRUE);
+        bResize = TRUE;
+    }
+    if (m_lRemoved.num != m_lbRemoved.GetNumItems())
+    {
+        m_lbRemoved.AddControls(m_lRemoved, FALSE, FALSE, TRUE, TRUE);
+        bResize = TRUE;
+    }
+    if (bResize)
+    {
+        ResizeForCurrentControls();
+    }
+    CGuiPanel::Draw(fElapsed);
 }
 
 // PC 0x00580840
@@ -297,4 +281,20 @@ CExoString CPanelReward::GetItemIconFromIndex(int nIndex)
     CExoString sIcon;
     pItems->GetCExoStringEntry(nIndex, "ICON", &sIcon);
     return sIcon;
+}
+
+// PC 0x0057FDF0
+int CPanelReward::GetIdealHeightForListbox(CGuiListBox& lbList)
+{
+    int nNumItems = lbList.GetNumItems();
+    int nHeight = 0;
+    for (int nItem = 0; nItem < nNumItems; nItem++)
+    {
+        CGuiControl* pControl = lbList.GetControl(nItem);
+        if (pControl)
+        {
+            nHeight += pControl->m_cExtent.m_nHeight;
+        }
+    }
+    return nHeight;
 }
