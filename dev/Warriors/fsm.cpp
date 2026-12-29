@@ -453,6 +453,17 @@ int CFSM::GetUse(int nState, int nUse)
     return nInput;
 }
 
+// PC 0x00474C10
+BOOL CFSM::SetSoundIndex(int nState, int nSoundIndex)
+{
+    if (nState < 0 || nState >= m_nNumStates)
+    {
+        return FALSE;
+    }
+    m_pSoundIndices[nState] = nSoundIndex;
+    return TRUE;
+}
+
 // PC 0x00474C40
 BOOL CFSM::SetStateTag(int nState, char* szTag)
 {
@@ -484,15 +495,4 @@ BOOL CFSM::SetInputTag(int nInput, char* szTag)
         m_nInputDown = nInput;
     }
     return bResult;
-}
-
-// PC 0x00474C10
-BOOL CFSM::SetSoundIndex(int nState, int nSoundIndex)
-{
-    if (nState < 0 || nState >= m_nNumStates)
-    {
-        return FALSE;
-    }
-    m_pSoundIndices[nState] = nSoundIndex;
-    return TRUE;
 }

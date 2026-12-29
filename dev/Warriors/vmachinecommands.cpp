@@ -86,60 +86,119 @@
 #include "crebootinfo.h"
 #include "ctutorial.h"
 
-int CVirtualMachineCommands::ExecuteCommandAddCombatAreaTeam(int nCommandId, int nParameters)
-{
-    return 0;
-}
-
-int CVirtualMachineCommands::ExecuteCommandAnimateForceDistortion(int nCommandId, int nParameters)
-{
-    return 0;
-}
-
-int CVirtualMachineCommands::ExecuteCommandAnimateNoise(int nCommandId, int nParameters)
-{
-    return 0;
-}
-
-int CVirtualMachineCommands::ExecuteCommandEffectPoison(int nCommandId, int nParameters)
-{
-    return 0;
-}
-
-int CVirtualMachineCommands::ExecuteCommandGetForceDistortion(int nCommandId, int nParameters)
-{
-    return 0;
-}
-
-int CVirtualMachineCommands::ExecuteCommandGetNoise(int nCommandId, int nParameters)
-{
-    return 0;
-}
-
-int CVirtualMachineCommands::ExecuteCommandGetSaturation(int nCommandId, int nParameters)
-{
-    return 0;
-}
-
-int CVirtualMachineCommands::ExecuteCommandHaveSaveGames(int nCommandId, int nParameters)
-{
-    return 0;
-}
-
-int CVirtualMachineCommands::ExecuteCommandRemoveCombatAreaTeam(int nCommandId, int nParameters)
-{
-    return 0;
-}
-
-int CVirtualMachineCommands::ExecuteCommandSetForceDistortion(int nCommandId, int nParameters)
-{
-    return 0;
-}
-
-int CVirtualMachineCommands::ExecuteCommandSetNoise(int nCommandId, int nParameters)
-{
-    return 0;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0047A480
 CVirtualMachineCommands::~CVirtualMachineCommands()
@@ -148,847 +207,788 @@ CVirtualMachineCommands::~CVirtualMachineCommands()
     m_pCommands = NULL;
 }
 
-int g_nRunScriptVar = 0;
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x004A0E50
+void CVirtualMachineCommands::InitializeCommands()
+{
+    m_pCommands = new CommandFunction[COMMAND_COUNT];
+    for (int nCommand = 0; nCommand < COMMAND_COUNT; nCommand++)
+    {
+        m_pCommands[nCommand] = NULL;
+    }
+
+    m_pCommands[COMMAND_ABS] = &CVirtualMachineCommands::ExecuteCommandMath;
+    m_pCommands[COMMAND_ACOS] = &CVirtualMachineCommands::ExecuteCommandMath;
+    m_pCommands[COMMAND_ACQUIRE_HENCHMAN_STORE] = &CVirtualMachineCommands::ExecuteCommandAcquireHenchmanStore;
+    m_pCommands[COMMAND_ACTION_CAST_SPELL] = &CVirtualMachineCommands::ExecuteCommandActionCastSpell;
+    m_pCommands[COMMAND_ACTION_CLOSE_DOOR] = &CVirtualMachineCommands::ExecuteCommandActionCloseDoor;
+    m_pCommands[COMMAND_ACTION_DO_COMMAND] = &CVirtualMachineCommands::ExecuteCommandActionDoCommand;
+    m_pCommands[COMMAND_ACTION_FOLLOW_CREATURE] = &CVirtualMachineCommands::ExecuteCommandActionFollowCreature;
+    m_pCommands[COMMAND_ACTION_FORCE_MOVE_TO_LOCATION] = &CVirtualMachineCommands::ExecuteCommandActionMoveToPoint;
+    m_pCommands[COMMAND_ACTION_FORCE_MOVE_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandActionMoveToObject;
+    m_pCommands[COMMAND_ACTION_GIVE_ITEM] = &CVirtualMachineCommands::ExecuteCommandActionExchangeItem;
+    m_pCommands[COMMAND_ACTION_JUMP_TO_LOCATION] = &CVirtualMachineCommands::ExecuteCommandActionJumpToPoint;
+    m_pCommands[COMMAND_ACTION_JUMP_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandActionJumpToObject;
+    m_pCommands[COMMAND_ACTION_LOCK_OBJECT] = &CVirtualMachineCommands::ExecuteCommandActionLockActions;
+    m_pCommands[COMMAND_ACTION_MOVE_AWAY_FROM_LOCATION] = &CVirtualMachineCommands::ExecuteCommandActionMoveAwayFromLocation;
+    m_pCommands[COMMAND_ACTION_MOVE_AWAY_FROM_OBJECT] = &CVirtualMachineCommands::ExecuteCommandActionMoveAwayFromObject;
+    m_pCommands[COMMAND_ACTION_MOVE_TO_LOCATION] = &CVirtualMachineCommands::ExecuteCommandActionMoveToPoint;
+    m_pCommands[COMMAND_ACTION_MOVE_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandActionMoveToObject;
+    m_pCommands[COMMAND_ACTION_OPEN_DOOR] = &CVirtualMachineCommands::ExecuteCommandActionOpenDoor;
+    m_pCommands[COMMAND_ACTION_PAUSE_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandActionPauseConversation;
+    m_pCommands[COMMAND_ACTION_PLAY_ANIMATION] = &CVirtualMachineCommands::ExecuteCommandActionPlayAnimation;
+    m_pCommands[COMMAND_ACTION_PLAYER_COMBAT] = &CVirtualMachineCommands::ExecuteCommandActionPlayerCombat;
+    m_pCommands[COMMAND_ACTION_PLAY_SOUND_2D] = &CVirtualMachineCommands::ExecuteCommandActionPlaySound2D;
+    m_pCommands[COMMAND_ACTION_PLAY_SOUND_3D] = &CVirtualMachineCommands::ExecuteCommandActionPlaySound3D;
+    m_pCommands[COMMAND_ACTION_PLAY_SOUND_AT_POSITION] = &CVirtualMachineCommands::ExecuteCommandActionPlaySoundAtPosition;
+    m_pCommands[COMMAND_ACTION_RANDOM_WALK] = &CVirtualMachineCommands::ExecuteCommandActionRandomWalk;
+    m_pCommands[COMMAND_ACTION_RESUME_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandActionResumeConversation;
+    m_pCommands[COMMAND_ACTION_SET_FACING] = &CVirtualMachineCommands::ExecuteCommandActionSetFacing;
+    m_pCommands[COMMAND_ACTION_SPEAK_STRING_BY_STR_REF] = &CVirtualMachineCommands::ExecuteCommandActionSpeakStrRef;
+    m_pCommands[COMMAND_ACTION_START_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandActionStartConversation;
+    m_pCommands[COMMAND_ACTION_TAKE_ITEM] = &CVirtualMachineCommands::ExecuteCommandActionExchangeItem;
+    m_pCommands[COMMAND_ACTION_UNLOCK_OBJECT] = &CVirtualMachineCommands::ExecuteCommandActionLockActions;
+    m_pCommands[COMMAND_ACTION_WAIT] = &CVirtualMachineCommands::ExecuteCommandActionWait;
+    m_pCommands[COMMAND_ACTIVATE_HENCHMAN] = &CVirtualMachineCommands::ExecuteCommandActivateHenchman;
+    m_pCommands[COMMAND_ADD_COMBAT_STYLE] = &CVirtualMachineCommands::ExecuteCommandAddCombatStyle;
+    m_pCommands[COMMAND_ADD_COMBAT_AREA_PARTICIPANT] = &CVirtualMachineCommands::ExecuteCommandAddCombatAreaParticipant;
+    m_pCommands[COMMAND_ADD_COMBAT_AREA_TEAM] = &CVirtualMachineCommands::ExecuteCommandAddCombatAreaTeam;
+    m_pCommands[COMMAND_ADD_COMBAT_STYLE_POINTS] = &CVirtualMachineCommands::ExecuteCommandAddCombatStylePoints;
+    m_pCommands[COMMAND_ADD_KNOWN_RECIPE] = &CVirtualMachineCommands::ExecuteCommandAddKnownRecipe;
+    m_pCommands[COMMAND_ALLOW_QUICK_TRAVEL] = &CVirtualMachineCommands::ExecuteCommandAllowQuickTravel;
+    m_pCommands[COMMAND_ANGLE_TO_VECTOR] = &CVirtualMachineCommands::ExecuteCommandVectorConversions;
+    m_pCommands[COMMAND_ANIMATE_ACCUMULATION_RATIO] = &CVirtualMachineCommands::ExecuteCommandAnimateAccumulationRatio;
+    m_pCommands[COMMAND_ANIMATE_BRIGHTENING] = &CVirtualMachineCommands::ExecuteCommandAnimateBrightening;
+    m_pCommands[COMMAND_ANIMATE_FOG_COLOUR] = &CVirtualMachineCommands::ExecuteCommandAnimateFogColour;
+    m_pCommands[COMMAND_ANIMATE_FOG_NEAR] = &CVirtualMachineCommands::ExecuteCommandAnimateFogNear;
+    m_pCommands[COMMAND_ANIMATE_FOG_FAR] = &CVirtualMachineCommands::ExecuteCommandAnimateFogFar;
+    m_pCommands[COMMAND_ANIMATE_FORCE_DISTORTION] = &CVirtualMachineCommands::ExecuteCommandAnimateForceDistortion;
+    m_pCommands[COMMAND_ANIMATE_NOISE] = &CVirtualMachineCommands::ExecuteCommandAnimateNoise;
+    m_pCommands[COMMAND_ANIMATE_OCEAN_FRESNEL] = &CVirtualMachineCommands::ExecuteCommandAnimateOceanFresnel;
+    m_pCommands[COMMAND_ANIMATE_OCEAN_HEIGHT] = &CVirtualMachineCommands::ExecuteCommandAnimateOceanHeight;
+    m_pCommands[COMMAND_ANIMATE_OCEAN_WAVE_CLIP] = &CVirtualMachineCommands::ExecuteCommandAnimateOceanWaveClip;
+    m_pCommands[COMMAND_ANIMATE_OCEAN_WAVE_HEIGHTS] = &CVirtualMachineCommands::ExecuteCommandAnimateOceanWaveHeight;
+    m_pCommands[COMMAND_ANIMATE_OCEAN_WAVE_OFFSETS] = &CVirtualMachineCommands::ExecuteCommandAnimateOceanWaveOffset;
+    m_pCommands[COMMAND_ANIMATE_OCEAN_WAVE_FREQS] = &CVirtualMachineCommands::ExecuteCommandAnimateOceanWaveFreq;
+    m_pCommands[COMMAND_ANIMATE_OCEAN_WAVE_DIR_X] = &CVirtualMachineCommands::ExecuteCommandAnimateOceanWaveDirX;
+    m_pCommands[COMMAND_ANIMATE_OCEAN_WAVE_DIR_Y] = &CVirtualMachineCommands::ExecuteCommandAnimateOceanWaveDirY;
+    m_pCommands[COMMAND_ANIMATE_PIXEL_FLARE_THRESHOLD] = &CVirtualMachineCommands::ExecuteCommandAnimatePixelFlareThreshold;
+    m_pCommands[COMMAND_ANIMATE_RESTORE_ROOM_DEFAULTS] = &CVirtualMachineCommands::ExecuteCommandAnimateRestoreRoomDefaults;
+    m_pCommands[COMMAND_ANIMATE_SATURATION] = &CVirtualMachineCommands::ExecuteCommandAnimateSaturation;
+    m_pCommands[COMMAND_ANIMATE_WIND_DIRECTION] = &CVirtualMachineCommands::ExecuteCommandAnimateWindDirection;
+    m_pCommands[COMMAND_ANIMATE_WIND_VARIATION] = &CVirtualMachineCommands::ExecuteCommandAnimateWindVariation;
+    m_pCommands[COMMAND_APPLY_EFFECT_IN_RADIUS] = &CVirtualMachineCommands::ExecuteCommandApplyEffectInRadius;
+    m_pCommands[COMMAND_APPLY_EFFECT_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandApplyEffectToObject;
+    m_pCommands[COMMAND_APPLY_STYLE_ADVANCE_LINE] = &CVirtualMachineCommands::ExecuteCommandApplyStyleAdvanceLine;
+    m_pCommands[COMMAND_APPLY_VISUAL_EFFECT_AT_LOCATION] = &CVirtualMachineCommands::ExecuteCommandApplyVisualEffectAtPoint;
+    m_pCommands[COMMAND_APPLY_VISUAL_EFFECT_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandApplyVisualEffectToObject;
+    m_pCommands[COMMAND_ASIN] = &CVirtualMachineCommands::ExecuteCommandMath;
+    m_pCommands[COMMAND_ASSIGN_COMMAND] = &CVirtualMachineCommands::ExecuteCommandAssignCommand;
+    m_pCommands[COMMAND_ATTACH_OBJECT_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandAttachObjectToObject;
+    m_pCommands[COMMAND_ATAN] = &CVirtualMachineCommands::ExecuteCommandMath;
+    m_pCommands[COMMAND_AUR_POST_STRING] = &CVirtualMachineCommands::ExecuteCommandAurPostString;
+    m_pCommands[COMMAND_BARK_STRING] = &CVirtualMachineCommands::ExecuteCommandBarkString;
+    m_pCommands[COMMAND_BARK_STRING_PLAYING] = &CVirtualMachineCommands::ExecuteCommandBarkStringPlaying;
+    m_pCommands[COMMAND_BEGIN_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandBeginConversation;
+    m_pCommands[COMMAND_CAN_USE] = &CVirtualMachineCommands::ExecuteCommandArtPlaceableCanUse;
+    m_pCommands[COMMAND_CHANGE_COMBAT_BUTTON_STATE] = &CVirtualMachineCommands::ExecuteCommandChangeCombatButtonState;
+    m_pCommands[COMMAND_CHANGE_FACTION] = &CVirtualMachineCommands::ExecuteCommandChangeFaction;
+    m_pCommands[COMMAND_CHANGE_TO_STANDARD_FACTION] = &CVirtualMachineCommands::ExecuteCommandChangeFaction;
+    m_pCommands[COMMAND_CLEAN_CUTSCENE_MOVE_QUEUE] = &CVirtualMachineCommands::ExecuteCommandCleanCutsceneMoveQueue;
+    m_pCommands[COMMAND_CLEAR_ALL_ACTIONS] = &CVirtualMachineCommands::ExecuteCommandClearAllActions;
+    m_pCommands[COMMAND_CLEAR_ALL_EFFECTS] = &CVirtualMachineCommands::ExecuteCommandClearAllEffects;
+    m_pCommands[COMMAND_CLEAR_COMBAT_ANIMATIONS] = &CVirtualMachineCommands::ExecuteCommandClearCombatAnimations;
+    m_pCommands[COMMAND_CLEAR_SCORE_BOARD] = &CVirtualMachineCommands::ExecuteCommandClearScoreBoard;
+    m_pCommands[COMMAND_CLEAR_AMP_SETTINGS] = &CVirtualMachineCommands::ExecuteCommandClearAMPSettings;
+    m_pCommands[COMMAND_CLEAR_DELAY_COMMANDS] = &CVirtualMachineCommands::ExecuteCommandClearDelayCommands;
+    m_pCommands[COMMAND_COMBAT_MOVE_CREATURE] = &CVirtualMachineCommands::ExecuteCommandCombatMoveCreature;
+    m_pCommands[COMMAND_CONSOLE_COMMAND] = &CVirtualMachineCommands::ExecuteCommandConsoleCommand;
+    m_pCommands[COMMAND_CREATE_2DA_EFFECT] = &CVirtualMachineCommands::ExecuteCommandCreate2DAEffect;
+    m_pCommands[COMMAND_CREATE_2DA_EFFECT_BY_LABEL] = &CVirtualMachineCommands::ExecuteCommandCreate2DAEffectByLabel;
+    m_pCommands[COMMAND_CREATE_CRUST_EFFECT] = &CVirtualMachineCommands::ExecuteCommandCreateCrustEffect;
+    m_pCommands[COMMAND_CREATE_GROUND_PILE] = &CVirtualMachineCommands::ExecuteCommandCreateGroundPile;
+    m_pCommands[COMMAND_CREATE_ITEM] = &CVirtualMachineCommands::ExecuteCommandCreateDestroyItem;
+    m_pCommands[COMMAND_CREATE_OBJECT] = &CVirtualMachineCommands::ExecuteCommandCreateObject;
+    m_pCommands[COMMAND_CREATE_RANDOM_REWARD] = &CVirtualMachineCommands::ExecuteCommandCreateRandomReward;
+    m_pCommands[COMMAND_CREATE_RANDOM_REWARD_TAG] = &CVirtualMachineCommands::ExecuteCommandCreateRandomReward;
+    m_pCommands[COMMAND_DESTROY_ITEM] = &CVirtualMachineCommands::ExecuteCommandCreateDestroyItem;
+    m_pCommands[COMMAND_TRANSFER_ITEM] = &CVirtualMachineCommands::ExecuteCommandTransferItem;
+    m_pCommands[COMMAND_ZZ_CUT_COMPLETE_QUEST] = &CVirtualMachineCommands::ExecuteCommandCompleteQuest;
+    m_pCommands[COMMAND_COS] = &CVirtualMachineCommands::ExecuteCommandMath;
+    m_pCommands[COMMAND_CUTSCENE_SET_ANIM_SCALE] = &CVirtualMachineCommands::ExecuteCommandCutsceneAnimScale;
+    m_pCommands[COMMAND_CUTSCENE_BOOM] = &CVirtualMachineCommands::ExecuteCommandCutsceneBoom;
+    m_pCommands[COMMAND_CUTSCENE_CLEAR_TARGET] = &CVirtualMachineCommands::ExecuteCommandCutsceneClearTarget;
+    m_pCommands[COMMAND_CUTSCENE_CAMERA_ANIMATION] = &CVirtualMachineCommands::ExecuteCommandCutsceneCameraAnimation;
+    m_pCommands[COMMAND_CUTSCENE_DOLLY] = &CVirtualMachineCommands::ExecuteCommandCutsceneDolly;
+    m_pCommands[COMMAND_CUTSCENE_ENABLE_ALL_TRIGGERS] = &CVirtualMachineCommands::ExecuteCommandCutsceneEnableAllTriggers;
+    m_pCommands[COMMAND_CUTSCENE_FORCE_ANIMATION] = &CVirtualMachineCommands::ExecuteCommandCutsceneForceAnimation;
+    m_pCommands[COMMAND_CUTSCENE_GET_DIALOG_SIDE] = &CVirtualMachineCommands::ExecuteCommandCutsceneGetDialogSide;
+    m_pCommands[COMMAND_CUTSCENE_GET_LISTENER] = &CVirtualMachineCommands::ExecuteCommandCutsceneGetSpeakerListener;
+    m_pCommands[COMMAND_CUTSCENE_GET_OBJECT_ANIM] = &CVirtualMachineCommands::ExecuteCommandCutsceneGetObjectAnim;
+    m_pCommands[COMMAND_CUTSCENE_GET_OBJECT_HEIGHT] = &CVirtualMachineCommands::ExecuteCommandCutsceneGetObjectHeight;
+    m_pCommands[COMMAND_CUTSCENE_GET_ORIENTATION] = &CVirtualMachineCommands::ExecuteCommandCutsceneGetPositionOrientation;
+    m_pCommands[COMMAND_CUTSCENE_GET_POSITION] = &CVirtualMachineCommands::ExecuteCommandCutsceneGetPositionOrientation;
+    m_pCommands[COMMAND_CUTSCENE_GET_SPEAKER] = &CVirtualMachineCommands::ExecuteCommandCutsceneGetSpeakerListener;
+    m_pCommands[COMMAND_CUTSCENE_LOAD_CAMERA] = &CVirtualMachineCommands::ExecuteCommandCutsceneLoadWaypoint;
+    m_pCommands[COMMAND_CUTSCENE_LOAD_RIM] = &CVirtualMachineCommands::ExecuteCommandCutsceneLoadRim;
+    m_pCommands[COMMAND_CUTSCENE_UNLOAD_RIM] = &CVirtualMachineCommands::ExecuteCommandCutsceneUnloadRim;
+    m_pCommands[COMMAND_CUTSCENE_MOVE_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandCutsceneMoveToObject;
+    m_pCommands[COMMAND_CUTSCENE_MOVE_TO_POSITION] = &CVirtualMachineCommands::ExecuteCommandCutsceneMoveToPosition;
+    m_pCommands[COMMAND_CUTSCENE_ORBIT_OBJECT] = &CVirtualMachineCommands::ExecuteCommandCutsceneOrbitObject;
+    m_pCommands[COMMAND_CUTSCENE_ORBIT_POSITION] = &CVirtualMachineCommands::ExecuteCommandCutsceneOrbitPosition;
+    m_pCommands[COMMAND_CUTSCENE_PAN] = &CVirtualMachineCommands::ExecuteCommandCutscenePan;
+    m_pCommands[COMMAND_CUTSCENE_WAIT_ON_SOUND_READY] = &CVirtualMachineCommands::ExecuteCommandCutsceneWaitOnSoundReady;
+    m_pCommands[COMMAND_CUTSCENE_PLAY_ANIMATION] = &CVirtualMachineCommands::ExecuteCommandCutscenePlayAnimation;
+    m_pCommands[COMMAND_CUTSCENE_PROP_ATTACH] = &CVirtualMachineCommands::ExecuteCommandCutscenePropAttach;
+    m_pCommands[COMMAND_CUTSCENE_PROP_DETACH] = &CVirtualMachineCommands::ExecuteCommandCutscenePropDetach;
+    m_pCommands[COMMAND_CUTSCENE_PROP_LOAD] = &CVirtualMachineCommands::ExecuteCommandCutscenePropLoad;
+    m_pCommands[COMMAND_CUTSCENE_PROP_PLAY_ANIMATION] = &CVirtualMachineCommands::ExecuteCommandCutscenePropPlayAnimation;
+    m_pCommands[COMMAND_CUTSCENE_PROP_SET_POSITION] = &CVirtualMachineCommands::ExecuteCommandCutscenePropSetPosition;
+    m_pCommands[COMMAND_CUTSCENE_PROP_SET_ORIENTATION] = &CVirtualMachineCommands::ExecuteCommandCutscenePropSetOrientation;
+    m_pCommands[COMMAND_CUTSCENE_PROP_UNLOAD] = &CVirtualMachineCommands::ExecuteCommandCutscenePropUnload;
+    m_pCommands[COMMAND_ZZ_CUT_GET_AREA_FROM_LOCATION] = &CVirtualMachineCommands::ExecuteCommandCutsceneResetZoomOnConversation;
+    m_pCommands[COMMAND_CUTSCENE_ROLL] = &CVirtualMachineCommands::ExecuteCommandCutsceneRoll;
+    m_pCommands[COMMAND_CUTSCENE_SET_ZOOM] = &CVirtualMachineCommands::ExecuteCommandCutsceneSetZoom;
+    m_pCommands[COMMAND_CUTSCENE_SET_ORIENTATION] = &CVirtualMachineCommands::ExecuteCommandCutsceneSetOrientation;
+    m_pCommands[COMMAND_CUTSCENE_STOP_ORBIT] = &CVirtualMachineCommands::ExecuteCommandCutsceneStopOrbit;
+    m_pCommands[COMMAND_CUTSCENE_STOP] = &CVirtualMachineCommands::ExecuteCommandCutsceneStop;
+    m_pCommands[COMMAND_CUTSCENE_STUNT_ANIMATION] = &CVirtualMachineCommands::ExecuteCommandCutsceneStuntAnimation;
+    m_pCommands[COMMAND_CUTSCENE_STUNT_SET_POSITION] = &CVirtualMachineCommands::ExecuteCommandCutsceneSetStuntPosition;
+    m_pCommands[COMMAND_CUTSCENE_STUNT_SET_ORIENTATION] = &CVirtualMachineCommands::ExecuteCommandCutsceneSetStuntOrientation;
+    m_pCommands[COMMAND_CUTSCENE_DIALOG_SHOT] = &CVirtualMachineCommands::ExecuteCommandCutsceneDialogShot;
+    m_pCommands[COMMAND_CUTSCENE_DIALOG_SHOT_VERIFIED] = &CVirtualMachineCommands::ExecuteCommandCutsceneDialogShot;
+    m_pCommands[COMMAND_CUTSCENE_TARGET_MIDPOINT] = &CVirtualMachineCommands::ExecuteCommandCutsceneTargetMidpoint;
+    m_pCommands[COMMAND_CUTSCENE_TARGET_POSITION] = &CVirtualMachineCommands::ExecuteCommandCutsceneTargetPosition;
+    m_pCommands[COMMAND_CUTSCENE_TARGET_OBJECT] = &CVirtualMachineCommands::ExecuteCommandCutsceneTargetObject;
+    m_pCommands[COMMAND_CUTSCENE_TILT] = &CVirtualMachineCommands::ExecuteCommandCutsceneTilt;
+    m_pCommands[COMMAND_CUTSCENE_TRUCK] = &CVirtualMachineCommands::ExecuteCommandCutsceneTruck;
+    m_pCommands[COMMAND_CUTSCENE_GET_WAYPOINT_ORIENTATION] = &CVirtualMachineCommands::ExecuteCommandCutsceneWaypointOrientation;
+    m_pCommands[COMMAND_CUTSCENE_ZOOM] = &CVirtualMachineCommands::ExecuteCommandCutsceneZoom;
+    m_pCommands[COMMAND_D_10] = &CVirtualMachineCommands::ExecuteCommandRollDice;
+    m_pCommands[COMMAND_D_100] = &CVirtualMachineCommands::ExecuteCommandRollDice;
+    m_pCommands[COMMAND_D_12] = &CVirtualMachineCommands::ExecuteCommandRollDice;
+    m_pCommands[COMMAND_D_2] = &CVirtualMachineCommands::ExecuteCommandRollDice;
+    m_pCommands[COMMAND_D_20] = &CVirtualMachineCommands::ExecuteCommandRollDice;
+    m_pCommands[COMMAND_D_3] = &CVirtualMachineCommands::ExecuteCommandRollDice;
+    m_pCommands[COMMAND_D_4] = &CVirtualMachineCommands::ExecuteCommandRollDice;
+    m_pCommands[COMMAND_D_6] = &CVirtualMachineCommands::ExecuteCommandRollDice;
+    m_pCommands[COMMAND_D_8] = &CVirtualMachineCommands::ExecuteCommandRollDice;
+    m_pCommands[COMMAND_DEACTIVATE_HENCHMAN] = &CVirtualMachineCommands::ExecuteCommandDeactivateHenchman;
+    m_pCommands[COMMAND_DELAY_COMMAND] = &CVirtualMachineCommands::ExecuteCommandDelayCommand;
+    m_pCommands[COMMAND_DELETE_LOCAL_INT] = &CVirtualMachineCommands::ExecuteCommandDeleteVarLocal;
+    m_pCommands[COMMAND_DELETE_LOCAL_FLOAT] = &CVirtualMachineCommands::ExecuteCommandDeleteVarLocal;
+    m_pCommands[COMMAND_DELETE_LOCAL_LOCATION] = &CVirtualMachineCommands::ExecuteCommandDeleteVarLocal;
+    m_pCommands[COMMAND_DELETE_LOCAL_STRING] = &CVirtualMachineCommands::ExecuteCommandDeleteVarLocal;
+    m_pCommands[COMMAND_DELETE_LOCAL_OBJECT] = &CVirtualMachineCommands::ExecuteCommandDeleteVarLocal;
+    m_pCommands[COMMAND_DESIGNER_ASSERT] = &CVirtualMachineCommands::ExecuteCommandDesignerAssert;
+    m_pCommands[COMMAND_DESTROY_CRUST_EFFECT] = &CVirtualMachineCommands::ExecuteCommandDestroyCrustEffect;
+    m_pCommands[COMMAND_DESTROY_OBJECT] = &CVirtualMachineCommands::ExecuteCommandDestroyObject;
+    m_pCommands[COMMAND_DETACH_OBJECT] = &CVirtualMachineCommands::ExecuteCommandDetachObject;
+    m_pCommands[COMMAND_SHOW_DIALOG_BOX] = &CVirtualMachineCommands::ExecuteCommandDialogBox;
+    m_pCommands[COMMAND_DISABLE_ALL_COMBAT_BUTTONS] = &CVirtualMachineCommands::ExecuteCommandDisableAllCombatButtons;
+    m_pCommands[COMMAND_SET_DISABLE_COMBAT_AI] = &CVirtualMachineCommands::ExecuteCommandDisableCombatAI;
+    m_pCommands[COMMAND_DISABLE_EVADE] = &CVirtualMachineCommands::ExecuteCommandDisableEvade;
+    m_pCommands[COMMAND_SET_DISABLE_CREATURE_COMBAT_AI] = &CVirtualMachineCommands::ExecuteCommandDisableCreatureCombatAI;
+    m_pCommands[COMMAND_DISABLE_HEXGRID] = &CVirtualMachineCommands::ExecuteCommandDisableHexgrid;
+    m_pCommands[COMMAND_DISABLE_MUSIC_STATE_CHANGES] = &CVirtualMachineCommands::ExecuteCommandDisableMusicStateChanges;
+    m_pCommands[COMMAND_DISABLE_SOUND_SET] = &CVirtualMachineCommands::ExecuteCommandDisableSoundSet;
+    m_pCommands[COMMAND_DISPLAY_FLOATY_FEEDBACK] = &CVirtualMachineCommands::ExecuteCommandDisplayFloatyFeedback;
+    m_pCommands[COMMAND_DO_DOOR_ACTION] = &CVirtualMachineCommands::ExecuteCommandDoDoorAction;
+    m_pCommands[COMMAND_DO_AUTO_SAVE_PLOT_POINT] = &CVirtualMachineCommands::ExecuteCommandDoAutoSavePlotPoint;
+    m_pCommands[COMMAND_DO_AUTO_SAVE] = &CVirtualMachineCommands::ExecuteCommandDoAutoSavePlotPoint;
+    m_pCommands[COMMAND_DO_PLACEABLE_OBJECT_ACTION] = &CVirtualMachineCommands::ExecuteCommandDoDoorAction;
+    m_pCommands[COMMAND_EFFECT_ABILITY_INCREASE] = &CVirtualMachineCommands::ExecuteCommandEffectAbilityIncrease;
+    m_pCommands[COMMAND_EFFECT_ABILITY_DECREASE] = &CVirtualMachineCommands::ExecuteCommandEffectAbilityDecrease;
+    m_pCommands[COMMAND_EFFECT_LINK_EFFECTS] = &CVirtualMachineCommands::ExecuteCommandEffectLinkEffects;
+    m_pCommands[COMMAND_EFFECT_DAMAGE_CHI] = &CVirtualMachineCommands::ExecuteCommandEffectDamage;
+    m_pCommands[COMMAND_EFFECT_DAMAGE_DRUNK] = &CVirtualMachineCommands::ExecuteCommandEffectDamage;
+    m_pCommands[COMMAND_EFFECT_DAMAGE_FOCUS] = &CVirtualMachineCommands::ExecuteCommandEffectDamage;
+    m_pCommands[COMMAND_EFFECT_DAMAGE_HEALTH] = &CVirtualMachineCommands::ExecuteCommandEffectDamage;
+    m_pCommands[COMMAND_EFFECT_DAZED] = &CVirtualMachineCommands::ExecuteCommandSetCreatureStatus;
+    m_pCommands[COMMAND_EFFECT_DEATH] = &CVirtualMachineCommands::ExecuteCommandEffectDeath;
+    m_pCommands[COMMAND_EFFECT_EVADE] = &CVirtualMachineCommands::ExecuteCommandEffectEvade;
+    m_pCommands[COMMAND_EFFECT_MODIFY_CHI] = &CVirtualMachineCommands::ExecuteCommandEffectModChi;
+    m_pCommands[COMMAND_EFFECT_MODIFY_CHI_BASE] = &CVirtualMachineCommands::ExecuteCommandEffectModChiBase;
+    m_pCommands[COMMAND_EFFECT_MODIFY_HEALTH] = &CVirtualMachineCommands::ExecuteCommandEffectModHealth;
+    m_pCommands[COMMAND_EFFECT_MODIFY_HEALTH_BASE] = &CVirtualMachineCommands::ExecuteCommandEffectModHealthBase;
+    m_pCommands[COMMAND_EFFECT_MODIFY_FOCUS] = &CVirtualMachineCommands::ExecuteCommandEffectModSecondSight;
+    m_pCommands[COMMAND_EFFECT_MODIFY_FOCUS_BASE] = &CVirtualMachineCommands::ExecuteCommandEffectModSecondSightBase;
+    m_pCommands[COMMAND_EFFECT_PARALYZED] = &CVirtualMachineCommands::ExecuteCommandSetCreatureStatus;
+    m_pCommands[COMMAND_EFFECT_RESURRECTION] = &CVirtualMachineCommands::ExecuteCommandEffectResurrection;
+    m_pCommands[COMMAND_EFFECT_SLOWED] = &CVirtualMachineCommands::ExecuteCommandSetCreatureStatus;
+    m_pCommands[COMMAND_EFFECT_MOVEMENT_SPEED_INCREASE] = &CVirtualMachineCommands::ExecuteCommandEffectMovementSpeedIncrease;
+    m_pCommands[COMMAND_EFFECT_MOVEMENT_SPEED_DECREASE] = &CVirtualMachineCommands::ExecuteCommandEffectMovementSpeedDecrease;
+    m_pCommands[COMMAND_EFFECT_POISON] = &CVirtualMachineCommands::ExecuteCommandEffectPoison;
+    m_pCommands[COMMAND_ENABLE_ALL_COMBAT_BUTTONS] = &CVirtualMachineCommands::ExecuteCommandEnableAllCombatButtons;
+    m_pCommands[COMMAND_ENABLE_DEPTH_OF_FIELD] = &CVirtualMachineCommands::ExecuteCommandEnableDepthOfField;
+    m_pCommands[COMMAND_ENABLE_ORIENTATION_CHANGES] = &CVirtualMachineCommands::ExecuteCommandEnableOrientationChanges;
+    m_pCommands[COMMAND_CUTSCENE_END] = &CVirtualMachineCommands::ExecuteCommandEndCutscene;
+    m_pCommands[COMMAND_END_GAME] = &CVirtualMachineCommands::ExecuteCommandEndGame;
+    m_pCommands[COMMAND_END_SPEED_BLUR] = &CVirtualMachineCommands::ExecuteCommandSpeedBlur;
+    m_pCommands[COMMAND_EVENT_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandEventConversation;
+    m_pCommands[COMMAND_EVENT_SPELL_CAST_AT] = &CVirtualMachineCommands::ExecuteCommandEventSpellCastAt;
+    m_pCommands[COMMAND_EVENT_USER_DEFINED] = &CVirtualMachineCommands::ExecuteCommandEventUserDefined;
+    m_pCommands[COMMAND_EXECUTE_SCRIPT] = &CVirtualMachineCommands::ExecuteCommandExecuteScript;
+    m_pCommands[COMMAND_ZZ_CUT_GET_ALIGNMENT_GOOD_EVIL] = &CVirtualMachineCommands::ExecuteCommandExitPlaceableInput;
+    m_pCommands[COMMAND_EXPLORE_AREA] = &CVirtualMachineCommands::ExecuteCommandExploreArea;
+    m_pCommands[COMMAND_FABS] = &CVirtualMachineCommands::ExecuteCommandMath;
+    m_pCommands[COMMAND_FADE_OBJECT_ALPHA] = &CVirtualMachineCommands::ExecuteCommandFadeObjectAlpha;
+    m_pCommands[COMMAND_FADE_SCREEN] = &CVirtualMachineCommands::ExecuteCommandFadeScreen;
+    m_pCommands[COMMAND_FAIL_QUEST] = &CVirtualMachineCommands::ExecuteCommandFailQuest;
+    m_pCommands[COMMAND_FEET_TO_METERS] = &CVirtualMachineCommands::ExecuteCommandDistanceConversions;
+    m_pCommands[COMMAND_FIND_SUB_STRING] = &CVirtualMachineCommands::ExecuteCommandFindSubString;
+    m_pCommands[COMMAND_FINISH_CRUST_EFFECT] = &CVirtualMachineCommands::ExecuteCommandFinishCrustEffect;
+    m_pCommands[COMMAND_FLOAT_TO_INT] = &CVirtualMachineCommands::ExecuteCommandFloatToInt;
+    m_pCommands[COMMAND_FLOAT_TO_STRING] = &CVirtualMachineCommands::ExecuteCommandFloatToString;
+    m_pCommands[COMMAND_GET_2DA_ENTRY_STRING] = &CVirtualMachineCommands::ExecuteCommandGet2DAEntry;
+    m_pCommands[COMMAND_GET_2DA_ENTRY_FLOAT] = &CVirtualMachineCommands::ExecuteCommandGet2DAEntry;
+    m_pCommands[COMMAND_GET_2DA_ENTRY_INT] = &CVirtualMachineCommands::ExecuteCommandGet2DAEntry;
+    m_pCommands[COMMAND_GET_2DA_ENTRY_INT_BY_STRING] = &CVirtualMachineCommands::ExecuteCommandGet2DAEntryByString;
+    m_pCommands[COMMAND_GET_2DA_ENTRY_FLOAT_BY_STRING] = &CVirtualMachineCommands::ExecuteCommandGet2DAEntryByString;
+    m_pCommands[COMMAND_GET_2DA_ENTRY_STRING_BY_STRING] = &CVirtualMachineCommands::ExecuteCommandGet2DAEntryByString;
+    m_pCommands[COMMAND_GET_2DA_NUM_ROWS] = &CVirtualMachineCommands::ExecuteCommandGet2DASize;
+    m_pCommands[COMMAND_GET_2DA_NUM_COLUMN] = &CVirtualMachineCommands::ExecuteCommandGet2DASize;
+    m_pCommands[COMMAND_GET_E3_NUM] = &CVirtualMachineCommands::ExecuteCommandGetE3Num;
+    m_pCommands[COMMAND_GET_ABILITY_SCORE] = &CVirtualMachineCommands::ExecuteCommandGetAbilityScore;
+    m_pCommands[COMMAND_GET_ACCUMULATION_RATIO] = &CVirtualMachineCommands::ExecuteCommandGetAccumulationRatio;
+    m_pCommands[COMMAND_GET_AGGRESSIVENESS_VALUE] = &CVirtualMachineCommands::ExecuteCommandGetAggressivenessValue;
+    m_pCommands[COMMAND_GET_AI_LEVEL] = &CVirtualMachineCommands::ExecuteCommandGetAILevel;
+    m_pCommands[COMMAND_GET_APPEARANCE] = &CVirtualMachineCommands::ExecuteCommandGetAppearance;
+    m_pCommands[COMMAND_GET_AREA] = &CVirtualMachineCommands::ExecuteCommandGetArea;
+    m_pCommands[COMMAND_GET_AREA_STATE] = &CVirtualMachineCommands::ExecuteCommandGetAreaState;
+    m_pCommands[COMMAND_GET_ART_PLACEABLE_TRANSPARENT] = &CVirtualMachineCommands::ExecuteCommandGetArtPlaceableTransparent;
+    m_pCommands[COMMAND_GET_ATTACK_PATTERN] = &CVirtualMachineCommands::ExecuteCommandGetAttackPattern;
+    m_pCommands[COMMAND_GET_AUTO_BALANCE] = &CVirtualMachineCommands::ExecuteCommandGetAutoBalance;
+    m_pCommands[COMMAND_GET_AVOID_COMBAT_STATE] = &CVirtualMachineCommands::ExecuteCommandGetAvoidCombatState;
+    m_pCommands[COMMAND_GET_BLOCKING_DOOR] = &CVirtualMachineCommands::ExecuteCommandGetBlockingDoor;
+    m_pCommands[COMMAND_GET_BUILD_NUMBER] = &CVirtualMachineCommands::ExecuteCommandGetBuildNumber;
+    m_pCommands[COMMAND_GET_BUILD_TYPE] = &CVirtualMachineCommands::ExecuteCommandGetBuildType;
+    m_pCommands[COMMAND_GET_CAMERA_TAG_ENTRY] = &CVirtualMachineCommands::ExecuteCommandGetCameraTag;
+    m_pCommands[COMMAND_GET_CAMERA_TAG_REPLIES] = &CVirtualMachineCommands::ExecuteCommandGetCameraTag;
+    m_pCommands[COMMAND_GET_CHAPTER] = &CVirtualMachineCommands::ExecuteCommandGetChapter;
+    m_pCommands[COMMAND_GET_CHARM] = &CVirtualMachineCommands::ExecuteCommandGetCharm;
+    m_pCommands[COMMAND_GET_CHI] = &CVirtualMachineCommands::ExecuteCommandGetChi;
+    m_pCommands[COMMAND_GET_CLASS] = &CVirtualMachineCommands::ExecuteCommandGetClassInformation;
+    m_pCommands[COMMAND_GET_COMBAT_AREA_PARTICIPANT_BY_INDEX] = &CVirtualMachineCommands::ExecuteCommandGetCombatAreaParticipantByIndex;
+    m_pCommands[COMMAND_GET_COMBAT_AREA_PARTICIPANT_BY_TAG] = &CVirtualMachineCommands::ExecuteCommandGetCombatAreaParticipantByTag;
+    m_pCommands[COMMAND_GET_COMBAT_AREA_TOTAL_PARTICIPANTS] = &CVirtualMachineCommands::ExecuteCommandGetCombatAreaTotalParticipants;
+    m_pCommands[COMMAND_GET_COMBAT_COUNTER] = &CVirtualMachineCommands::ExecuteCommandGetCombatCounter;
+    m_pCommands[COMMAND_GET_COMBAT_NEUTRAL_BEHAVIOR] = &CVirtualMachineCommands::ExecuteCommandGetCombatNeutralBehavior;
+    m_pCommands[COMMAND_GET_COMBAT_PROB_ATTACK] = &CVirtualMachineCommands::ExecuteCommandGetCombatProbabilities;
+    m_pCommands[COMMAND_GET_COMBAT_PROB_BLOCK] = &CVirtualMachineCommands::ExecuteCommandGetCombatProbabilities;
+    m_pCommands[COMMAND_GET_COMBAT_PROB_HEAL] = &CVirtualMachineCommands::ExecuteCommandGetCombatProbabilities;
+    m_pCommands[COMMAND_GET_COMBAT_PROB_MOVE] = &CVirtualMachineCommands::ExecuteCommandGetCombatProbabilities;
+    m_pCommands[COMMAND_GET_COMBAT_PROB_SWITCH_STYLE] = &CVirtualMachineCommands::ExecuteCommandGetCombatProbabilities;
+    m_pCommands[COMMAND_GET_COMBAT_PROB_IDLE] = &CVirtualMachineCommands::ExecuteCommandGetCombatProbabilities;
+    m_pCommands[COMMAND_GET_COMBAT_STYLE_LEVEL] = &CVirtualMachineCommands::ExecuteCommandGetCombatStyleLevel;
+    m_pCommands[COMMAND_GET_COMBAT_TEAM] = &CVirtualMachineCommands::ExecuteCommandGetCombatTeam;
+    m_pCommands[COMMAND_GET_COMBAT_TEMPLATE] = &CVirtualMachineCommands::ExecuteCommandGetCombatTemplate;
+    m_pCommands[COMMAND_GET_COMBAT_TIMER_CURRENT] = &CVirtualMachineCommands::ExecuteCommandGetCombatTimerCurrent;
+    m_pCommands[COMMAND_GET_COMBAT_TIMER_ON] = &CVirtualMachineCommands::ExecuteCommandGetCombatTimerOn;
+    m_pCommands[COMMAND_GET_COMMANDABLE] = &CVirtualMachineCommands::ExecuteCommandGetCommandable;
+    m_pCommands[COMMAND_GET_CONVERSATION_NUMBER] = &CVirtualMachineCommands::ExecuteCommandGetConversationNumber;
+    m_pCommands[COMMAND_GET_CONVERSATION_OWNER_FOR_CAMERA] = &CVirtualMachineCommands::ExecuteCommandGetConversationOwnerForCamera;
+    m_pCommands[COMMAND_GET_CONVERSATION_RESREF] = &CVirtualMachineCommands::ExecuteCommandGetConversationResref;
+    m_pCommands[COMMAND_GET_CREATURE_RANK] = &CVirtualMachineCommands::ExecuteCommandGetCreatureRank;
+    m_pCommands[COMMAND_GET_CREATURE_SIZE] = &CVirtualMachineCommands::ExecuteCommandGetCreatureSize;
+    m_pCommands[COMMAND_GET_CURRENT_ACTION] = &CVirtualMachineCommands::ExecuteCommandGetCurrentAction;
+    m_pCommands[COMMAND_GET_CURRENT_STYLE] = &CVirtualMachineCommands::ExecuteCommandGetCurrentStyle;
+    m_pCommands[COMMAND_GET_CURRENT_COMBAT_AREA] = &CVirtualMachineCommands::ExecuteCommandGetCurrentCombatArea;
+    m_pCommands[COMMAND_GET_CUTSCENE_FROM_SCRIPT_COMMAND] = &CVirtualMachineCommands::ExecuteCommandGetCutsceneFromScriptCommand;
+    m_pCommands[COMMAND_GET_DAMAGE_DEALT_BY_TYPE] = &CVirtualMachineCommands::ExecuteCommandGetDamageDealtByType;
+    m_pCommands[COMMAND_GET_DISTANCE_BETWEEN] = &CVirtualMachineCommands::ExecuteCommandGetDistanceBetween;
+    m_pCommands[COMMAND_GET_DISTANCE_BETWEEN_LOCATIONS] = &CVirtualMachineCommands::ExecuteCommandGetDistanceBetweenLocations;
+    m_pCommands[COMMAND_GET_DISTANCE_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandGetDistanceToObject;
+    m_pCommands[COMMAND_GET_CREATURE_EMOTIONAL_STATE] = &CVirtualMachineCommands::ExecuteCommandGetSetCreatureEmotionalState;
+    m_pCommands[COMMAND_GET_EFFECT_CREATOR] = &CVirtualMachineCommands::ExecuteCommandGetEffectCreator;
+    m_pCommands[COMMAND_GET_EFFECT_DURATION_TYPE] = &CVirtualMachineCommands::ExecuteCommandGetEffectDurationType;
+    m_pCommands[COMMAND_GET_EFFECT_SPELL_ID] = &CVirtualMachineCommands::ExecuteCommandGetEffectSpellId;
+    m_pCommands[COMMAND_GET_EFFECT_SUB_TYPE] = &CVirtualMachineCommands::ExecuteCommandGetEffectSubType;
+    m_pCommands[COMMAND_GET_EFFECT_TYPE] = &CVirtualMachineCommands::ExecuteCommandGetEffectType;
+    m_pCommands[COMMAND_GET_ENTERING_OBJECT] = &CVirtualMachineCommands::ExecuteCommandGetEnteringObject;
+    m_pCommands[COMMAND_GET_EXITING_OBJECT] = &CVirtualMachineCommands::ExecuteCommandGetExitingObject;
+    m_pCommands[COMMAND_GET_FACING_FROM_LOCATION] = &CVirtualMachineCommands::ExecuteCommandLocationAccess;
+    m_pCommands[COMMAND_GET_FACING] = &CVirtualMachineCommands::ExecuteCommandGetFacing;
+    m_pCommands[COMMAND_GET_FACTION] = &CVirtualMachineCommands::ExecuteCommandGetFaction;
+    m_pCommands[COMMAND_GET_FAVORED_MOVE] = &CVirtualMachineCommands::ExecuteCommandGetFavoredMove;
+    m_pCommands[COMMAND_GET_FILE_EXISTS] = &CVirtualMachineCommands::ExecuteCommandGetFileExists;
+    m_pCommands[COMMAND_GET_FIRST_EFFECT] = &CVirtualMachineCommands::ExecuteCommandGetEffect;
+    m_pCommands[COMMAND_GET_FIRST_IN_OBJECT] = &CVirtualMachineCommands::ExecuteCommandGetInObject;
+    m_pCommands[COMMAND_GET_FIRST_ITEM_IN_INVENTORY] = &CVirtualMachineCommands::ExecuteCommandGetItem;
+    m_pCommands[COMMAND_GET_FIRST_OBJECT_IN_SHAPE] = &CVirtualMachineCommands::ExecuteCommandGetObjectInShape;
+    m_pCommands[COMMAND_GET_FIRST_USE] = &CVirtualMachineCommands::ExecuteCommandArtPlaceableGetUse;
+    m_pCommands[COMMAND_GET_FOCUS] = &CVirtualMachineCommands::ExecuteCommandGetFocus;
+    m_pCommands[COMMAND_GET_FOCUS_TIME] = &CVirtualMachineCommands::ExecuteCommandGetFocusTime;
+    m_pCommands[COMMAND_GET_FOCUS_PACKETS] = &CVirtualMachineCommands::ExecuteCommandGetFocusPackets;
+    m_pCommands[COMMAND_GET_FOG_COLOUR] = &CVirtualMachineCommands::ExecuteCommandGetFogColour;
+    m_pCommands[COMMAND_GET_FOG_FAR] = &CVirtualMachineCommands::ExecuteCommandGetFogFar;
+    m_pCommands[COMMAND_GET_FOG_NEAR] = &CVirtualMachineCommands::ExecuteCommandGetFogNear;
+    m_pCommands[COMMAND_GET_FORCE_DISTORTION] = &CVirtualMachineCommands::ExecuteCommandGetForceDistortion;
+    m_pCommands[COMMAND_GET_GAME_DIFFICULTY] = &CVirtualMachineCommands::ExecuteCommandGetGameDifficulty;
+    m_pCommands[COMMAND_GET_GEM_IN_AMULET] = &CVirtualMachineCommands::ExecuteCommandGetGemInAmulet;
+    m_pCommands[COMMAND_GET_GENDER] = &CVirtualMachineCommands::ExecuteCommandGetGender;
+    m_pCommands[COMMAND_GET_GLOBAL_BOOLEAN] = &CVirtualMachineCommands::ExecuteCommandGetVar;
+    m_pCommands[COMMAND_GET_GLOBAL_FLOAT] = &CVirtualMachineCommands::ExecuteCommandGetVar;
+    m_pCommands[COMMAND_GET_GLOBAL_INT] = &CVirtualMachineCommands::ExecuteCommandGetVar;
+    m_pCommands[COMMAND_ZZ_HIDDEN_GET_GLOBAL_LOCATION] = &CVirtualMachineCommands::ExecuteCommandGetVar;
+    m_pCommands[COMMAND_GET_GLOBAL_OBJECT] = &CVirtualMachineCommands::ExecuteCommandGetVar;
+    m_pCommands[COMMAND_ZZ_HIDDEN_GET_GLOBAL_STRING] = &CVirtualMachineCommands::ExecuteCommandGetVar;
+    m_pCommands[COMMAND_GET_GOLD] = &CVirtualMachineCommands::ExecuteCommandGetGold;
+    m_pCommands[COMMAND_GET_GOOD_EVIL_VALUE] = &CVirtualMachineCommands::ExecuteCommandGetGoodEvilValue;
+    m_pCommands[COMMAND_GET_GORE_SETTING] = &CVirtualMachineCommands::ExecuteCommandGetGoreSetting;
+    m_pCommands[COMMAND_GET_HAS_SPELL_EFFECT] = &CVirtualMachineCommands::ExecuteCommandGetHasSpellEffect;
+    m_pCommands[COMMAND_GET_HAS_STYLE] = &CVirtualMachineCommands::ExecuteCommandGetHasStyle;
+    m_pCommands[COMMAND_GET_HEAD_TYPE] = &CVirtualMachineCommands::ExecuteCommandGetHeadType;
+    m_pCommands[COMMAND_GET_HEALTH] = &CVirtualMachineCommands::ExecuteCommandGetHealth;
+    m_pCommands[COMMAND_GET_HENCHMAN_AVAILABLE] = &CVirtualMachineCommands::ExecuteCommandGetHenchmanAvailable;
+    m_pCommands[COMMAND_GET_HENCHMAN_COMBAT_MODE] = &CVirtualMachineCommands::ExecuteCommandGetHenchmanCombatMode;
+    m_pCommands[COMMAND_GET_HENCHMAN_LEVEL] = &CVirtualMachineCommands::ExecuteCommandGetHenchmanLevel;
+    m_pCommands[COMMAND_GET_HENCHMAN_STATE] = &CVirtualMachineCommands::ExecuteCommandGetHenchmanState;
+    m_pCommands[COMMAND_GET_IN_CUTSCENE_MODE] = &CVirtualMachineCommands::ExecuteCommandGetInCutsceneMode;
+    m_pCommands[COMMAND_GET_INITIAL_COMBAT_CAMERA_ANGLE] = &CVirtualMachineCommands::ExecuteCommandGetInitialCombatCameraAngle;
+    m_pCommands[COMMAND_GET_INTIMIDATE] = &CVirtualMachineCommands::ExecuteCommandGetIntimidate;
+    m_pCommands[COMMAND_GET_INTUITION] = &CVirtualMachineCommands::ExecuteCommandGetIntuition;
+    m_pCommands[COMMAND_GET_COMBAT_AREA_ACTIVE] = &CVirtualMachineCommands::ExecuteCommandGetIsCombatAreaActive;
+    m_pCommands[COMMAND_GET_IS_DEAD] = &CVirtualMachineCommands::ExecuteCommandGetIsDead;
+    m_pCommands[COMMAND_GET_IS_DOOR_ACTION_POSSIBLE] = &CVirtualMachineCommands::ExecuteCommandGetIsDoorActionPossible;
+    m_pCommands[COMMAND_GET_IS_ENEMY] = &CVirtualMachineCommands::ExecuteCommandGetEmotions;
+    m_pCommands[COMMAND_GET_IS_DAY] = &CVirtualMachineCommands::ExecuteCommandGetIsTimeOfDay;
+    m_pCommands[COMMAND_GET_IS_DAWN] = &CVirtualMachineCommands::ExecuteCommandGetIsTimeOfDay;
+    m_pCommands[COMMAND_GET_IS_DUSK] = &CVirtualMachineCommands::ExecuteCommandGetIsTimeOfDay;
+    m_pCommands[COMMAND_GET_IS_ENCOUNTER_CREATURE] = &CVirtualMachineCommands::ExecuteCommandGetIsEncounterCreature;
+    m_pCommands[COMMAND_GET_IS_FRIEND] = &CVirtualMachineCommands::ExecuteCommandGetEmotions;
+    m_pCommands[COMMAND_GET_IS_IN_COMBAT] = &CVirtualMachineCommands::ExecuteCommandGetIsInCombat;
+    m_pCommands[COMMAND_GET_IS_IN_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandGetIsInConversation;
+    m_pCommands[COMMAND_GET_IS_LAST_PARTICIPANT_IN_COMBAT_AREA] = &CVirtualMachineCommands::ExecuteCommandGetIsLastParticipantInCombatArea;
+    m_pCommands[COMMAND_GET_IS_LIVE_CONTENT_AVAILABLE] = &CVirtualMachineCommands::ExecuteCommandGetIsLiveContentAvailable;
+    m_pCommands[COMMAND_GET_IS_NEUTRAL] = &CVirtualMachineCommands::ExecuteCommandGetEmotions;
+    m_pCommands[COMMAND_GET_IS_NIGHT] = &CVirtualMachineCommands::ExecuteCommandGetIsTimeOfDay;
+    m_pCommands[COMMAND_GET_IS_OBJECT_IN_COMBAT_AREA] = &CVirtualMachineCommands::ExecuteCommandGetIsObjectInCombatArea;
+    m_pCommands[COMMAND_GET_IS_OBJECT_IN_COMBAT_MODE] = &CVirtualMachineCommands::ExecuteCommandGetIsObjectInCombatMode;
+    m_pCommands[COMMAND_GET_IS_OBJECT_VALID] = &CVirtualMachineCommands::ExecuteCommandGetObjectValid;
+    m_pCommands[COMMAND_GET_IS_OPEN] = &CVirtualMachineCommands::ExecuteCommandGetIsOpen;
+    m_pCommands[COMMAND_GET_IS_PLACEABLE_OBJECT_ACTION_POSSIBLE] = &CVirtualMachineCommands::ExecuteCommandGetIsDoorActionPossible;
+    m_pCommands[COMMAND_GET_IS_PC] = &CVirtualMachineCommands::ExecuteCommandGetIsPC;
+    m_pCommands[COMMAND_GET_IS_SPEED_LOAD_MODE] = &CVirtualMachineCommands::ExecuteCommandGetIsSpeedLoadMode;
+    m_pCommands[COMMAND_GET_ITEM_COUNT] = &CVirtualMachineCommands::ExecuteCommandGetItemCount;
+    m_pCommands[COMMAND_GET_ITEM_BUY_PRICE] = &CVirtualMachineCommands::ExecuteCommandGetItemPrice;
+    m_pCommands[COMMAND_GET_ITEM_SELL_PRICE] = &CVirtualMachineCommands::ExecuteCommandGetItemPrice;
+    m_pCommands[COMMAND_GET_JOURNAL_QUEST_EXPERIENCE] = &CVirtualMachineCommands::ExecuteCommandGetJournalQuestExperience;
+    m_pCommands[COMMAND_GET_LAST_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandGetLastConversation;
+    m_pCommands[COMMAND_GET_LAST_DAMAGER] = &CVirtualMachineCommands::ExecuteCommandGetLastDamager;
+    m_pCommands[COMMAND_GET_LAST_DAMAGER_STYLE] = &CVirtualMachineCommands::ExecuteCommandGetLastDamagerStyle;
+    m_pCommands[COMMAND_GET_LAST_DISARMED] = &CVirtualMachineCommands::ExecuteCommandGetLastDisarmed;
+    m_pCommands[COMMAND_GET_LAST_HOSTILE_ATTACKER] = &CVirtualMachineCommands::ExecuteCommandGetLastHostileAttacker;
+    m_pCommands[COMMAND_GET_LAST_KILLER] = &CVirtualMachineCommands::ExecuteCommandGetLastKiller;
+    m_pCommands[COMMAND_GET_LAST_LOCKED_BY] = &CVirtualMachineCommands::ExecuteCommandGetLastLockedBy;
+    m_pCommands[COMMAND_GET_LAST_OPENED_BY] = &CVirtualMachineCommands::ExecuteCommandGetLastOpenedBy;
+    m_pCommands[COMMAND_GET_ITEM_AQUIRED] = &CVirtualMachineCommands::ExecuteCommandGetItemAquired;
+    m_pCommands[COMMAND_GET_LAST_SPEAKER] = &CVirtualMachineCommands::ExecuteCommandGetLastSpeaker;
+    m_pCommands[COMMAND_GET_LAST_UNLOCKED_BY] = &CVirtualMachineCommands::ExecuteCommandGetLastUnLockedBy;
+    m_pCommands[COMMAND_GET_LAST_USED_BY] = &CVirtualMachineCommands::ExecuteCommandGetLastUsedBy;
+    m_pCommands[COMMAND_GET_LAST_WORLD_MAP_DESTINATION] = &CVirtualMachineCommands::ExecuteCommandGetLastWorldMapDestination;
+    m_pCommands[COMMAND_GET_LEVEL] = &CVirtualMachineCommands::ExecuteCommandGetClassInformation;
+    m_pCommands[COMMAND_GET_LOADED_FROM_AREA_TRANSITION] = &CVirtualMachineCommands::ExecuteCommandGetLoadedFromAreaTransition;
+    m_pCommands[COMMAND_GET_LOCAL_BOOLEAN] = &CVirtualMachineCommands::ExecuteCommandGetVarLocal;
+    m_pCommands[COMMAND_GET_LOCAL_FLOAT] = &CVirtualMachineCommands::ExecuteCommandGetVarLocal;
+    m_pCommands[COMMAND_GET_LOCAL_INT] = &CVirtualMachineCommands::ExecuteCommandGetVarLocal;
+    m_pCommands[COMMAND_ZZ_HIDDEN_GET_LOCAL_LOCATION] = &CVirtualMachineCommands::ExecuteCommandGetVarLocal;
+    m_pCommands[COMMAND_GET_LOCAL_OBJECT] = &CVirtualMachineCommands::ExecuteCommandGetVarLocal;
+    m_pCommands[COMMAND_ZZ_HIDDEN_GET_LOCAL_STRING] = &CVirtualMachineCommands::ExecuteCommandGetVarLocal;
+    m_pCommands[COMMAND_GET_LOCATION] = &CVirtualMachineCommands::ExecuteCommandGetLocation;
+    m_pCommands[COMMAND_GET_LOCKED] = &CVirtualMachineCommands::ExecuteCommandGetLocked;
+    m_pCommands[COMMAND_GET_LOCK_KEY_REQUIRED] = &CVirtualMachineCommands::ExecuteCommandGetLockInfo;
+    m_pCommands[COMMAND_GET_LOCK_KEY_ITEM] = &CVirtualMachineCommands::ExecuteCommandGetLockInfo;
+    m_pCommands[COMMAND_GET_MAX_CHI] = &CVirtualMachineCommands::ExecuteCommandGetMaxChi;
+    m_pCommands[COMMAND_GET_MAX_FOCUS] = &CVirtualMachineCommands::ExecuteCommandGetMaxFocus;
+    m_pCommands[COMMAND_GET_MAX_FOCUS_TIME] = &CVirtualMachineCommands::ExecuteCommandGetMaxFocusTime;
+    m_pCommands[COMMAND_GET_MAX_FOCUS_PACKETS] = &CVirtualMachineCommands::ExecuteCommandGetMaxFocusPackets;
+    m_pCommands[COMMAND_GET_MAX_HEALTH] = &CVirtualMachineCommands::ExecuteCommandGetMaxHealth;
+    m_pCommands[COMMAND_GET_MG_STATS] = &CVirtualMachineCommands::ExecuteCommandGetMGStats;
+    m_pCommands[COMMAND_GET_MINIMUM_HEALTH] = &CVirtualMachineCommands::ExecuteCommandGetMinHealth;
+    m_pCommands[COMMAND_GET_MOVEMENT_RATE] = &CVirtualMachineCommands::ExecuteCommandGetMovementRate;
+    m_pCommands[COMMAND_GET_MUSIC_STATE] = &CVirtualMachineCommands::ExecuteCommandGetMusicState;
+    m_pCommands[COMMAND_GET_NEAREST_OBJECT] = &CVirtualMachineCommands::ExecuteCommandGetNearestObject;
+    m_pCommands[COMMAND_GET_NEAREST_OBJECT_TO_LOCATION] = &CVirtualMachineCommands::ExecuteCommandGetNearestObject;
+    m_pCommands[COMMAND_GET_NEXT_EFFECT] = &CVirtualMachineCommands::ExecuteCommandGetEffect;
+    m_pCommands[COMMAND_GET_NEXT_IN_OBJECT] = &CVirtualMachineCommands::ExecuteCommandGetInObject;
+    m_pCommands[COMMAND_GET_NEXT_ITEM_IN_INVENTORY] = &CVirtualMachineCommands::ExecuteCommandGetItem;
+    m_pCommands[COMMAND_GET_NEXT_OBJECT_IN_SHAPE] = &CVirtualMachineCommands::ExecuteCommandGetObjectInShape;
+    m_pCommands[COMMAND_GET_NEXT_USE] = &CVirtualMachineCommands::ExecuteCommandArtPlaceableGetUse;
+    m_pCommands[COMMAND_GET_NOISE] = &CVirtualMachineCommands::ExecuteCommandGetNoise;
+    m_pCommands[COMMAND_GET_NUMBER_OF_STYLES] = &CVirtualMachineCommands::ExecuteCommandGetNumberOfStyles;
+    m_pCommands[COMMAND_GET_OBJECT_ACTIVE] = &CVirtualMachineCommands::ExecuteCommandGetObjectActive;
+    m_pCommands[COMMAND_GET_OBJECT_BY_TAG] = &CVirtualMachineCommands::ExecuteCommandGetObjectByTag;
+    m_pCommands[COMMAND_GET_OBJECT_CONVERSATION_RESREF] = &CVirtualMachineCommands::ExecuteCommandGetObjectConversationResref;
+    m_pCommands[COMMAND_GET_OBJECT_SCRIPT] = &CVirtualMachineCommands::ExecuteCommandGetObjectScript;
+    m_pCommands[COMMAND_GET_OBJECT_TYPE] = &CVirtualMachineCommands::ExecuteCommandGetObjectType;
+    m_pCommands[COMMAND_GET_OBTAIN_POWER_UP] = &CVirtualMachineCommands::ExecuteCommandGetObtainPowerUp;
+    m_pCommands[COMMAND_GET_OCEAN_FRESNEL] = &CVirtualMachineCommands::ExecuteCommandGetOceanFresnel;
+    m_pCommands[COMMAND_GET_OCEAN_HEIGHT] = &CVirtualMachineCommands::ExecuteCommandGetOceanHeight;
+    m_pCommands[COMMAND_GET_OCEAN_WAVE_CLIP] = &CVirtualMachineCommands::ExecuteCommandGetOceanWaveClip;
+    m_pCommands[COMMAND_GET_OCEAN_WAVE_DIR_X] = &CVirtualMachineCommands::ExecuteCommandGetOceanWaveDirX;
+    m_pCommands[COMMAND_GET_OCEAN_WAVE_DIR_Y] = &CVirtualMachineCommands::ExecuteCommandGetOceanWaveDirY;
+    m_pCommands[COMMAND_GET_OCEAN_WAVE_FREQ] = &CVirtualMachineCommands::ExecuteCommandGetOceanWaveFreq;
+    m_pCommands[COMMAND_GET_OCEAN_WAVE_HEIGHT] = &CVirtualMachineCommands::ExecuteCommandGetOceanWaveHeight;
+    m_pCommands[COMMAND_GET_OCEAN_WAVE_OFFSET] = &CVirtualMachineCommands::ExecuteCommandGetOceanWaveOffset;
+    m_pCommands[COMMAND_GET_ONE_LINER_SPEAKER] = &CVirtualMachineCommands::ExecuteCommandGetOneLinerSpeaker;
+    m_pCommands[COMMAND_GET_OVERRIDE_COMBAT_STANCE] = &CVirtualMachineCommands::ExecuteCommandGetOverrideCombatStance;
+    m_pCommands[COMMAND_GET_OWNER] = &CVirtualMachineCommands::ExecuteCommandGetOwner;
+    m_pCommands[COMMAND_ZZ_GET_PLAYER_CREATURE_ALIGNMENT] = &CVirtualMachineCommands::ExecuteCommandGetPCAlignment;
+    m_pCommands[COMMAND_GET_PIXEL_FLARE_THRESHOLD_COLOUR] = &CVirtualMachineCommands::ExecuteCommandGetPixelFlareThresholdColour;
+    m_pCommands[COMMAND_GET_PIXEL_FLARE_THRESHOLD_MAX_SCALE] = &CVirtualMachineCommands::ExecuteCommandGetPixelFlareThresholdMaxScale;
+    m_pCommands[COMMAND_GET_PLACEABLE_ILLUMINATION] = &CVirtualMachineCommands::ExecuteCommandGetPlaceableIllumination;
+    m_pCommands[COMMAND_GET_PLAYER] = &CVirtualMachineCommands::ExecuteCommandGetPlayer;
+    m_pCommands[COMMAND_GET_PLAYER_CONVERSATION_OWNER] = &CVirtualMachineCommands::ExecuteCommandGetPlayerConversationOwner;
+    m_pCommands[COMMAND_GET_PLAYER_CREATURE_COMBAT_TARGET] = &CVirtualMachineCommands::ExecuteCommandGetPlayerCreatureCombatTarget;
+    m_pCommands[COMMAND_GET_PLAYER_SEEN_BY_OBJECT] = &CVirtualMachineCommands::ExecuteCommandGetPlayerSeenByObject;
+    m_pCommands[COMMAND_GET_PLOT_FLAG] = &CVirtualMachineCommands::ExecuteCommandGetPlotFlag;
+    m_pCommands[COMMAND_GET_PLOT_GIVER] = &CVirtualMachineCommands::ExecuteCommandGetPlotGiver;
+    m_pCommands[COMMAND_GET_POSITION_FROM_LOCATION] = &CVirtualMachineCommands::ExecuteCommandLocationAccess;
+    m_pCommands[COMMAND_GET_POSITION] = &CVirtualMachineCommands::ExecuteCommandGetPosition;
+    m_pCommands[COMMAND_GET_PRIOR_ACTIVATION] = &CVirtualMachineCommands::ExecuteCommandGetPriorActivation;
+    m_pCommands[COMMAND_GET_QUEST_ACTIVE] = &CVirtualMachineCommands::ExecuteCommandGetQuestActive;
+    m_pCommands[COMMAND_GET_QUEST_COMPLETE] = &CVirtualMachineCommands::ExecuteCommandGetQuestComplete;
+    m_pCommands[COMMAND_GET_QUEST_FAILED] = &CVirtualMachineCommands::ExecuteCommandGetQuestFailed;
+    m_pCommands[COMMAND_GET_RANDOM_REWARD_XP] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
+    m_pCommands[COMMAND_GET_RANDOM_REWARD_SILVER] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
+    m_pCommands[COMMAND_GET_RANDOM_REWARD_TREASURE] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
+    m_pCommands[COMMAND_GET_RANDOM_REWARD_MAX_ITEM] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
+    m_pCommands[COMMAND_GET_RANDOM_REWARD_POWER_UP_CLASS] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
+    m_pCommands[COMMAND_GET_RANDOM_REWARD_POWER_UP_CHANCE] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
+    m_pCommands[COMMAND_GET_RANDOM_REWARD_WEIGHT] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
+    m_pCommands[COMMAND_GET_RANDOM_REWARD_REFRESH_ON_ACTIVATE] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
+    m_pCommands[COMMAND_GET_RANDOM_REWARD_WEIGHT_OVERLOAD] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
+    m_pCommands[COMMAND_GET_RANDOM_REWARD_ACTIVE] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
+    m_pCommands[COMMAND_GET_RECOVERY_TIME] = &CVirtualMachineCommands::ExecuteCommandGetRecoveryTime;
+    m_pCommands[COMMAND_GET_ROOM] = &CVirtualMachineCommands::ExecuteCommandGetRoom;
+    m_pCommands[COMMAND_GET_RUNNING_REGISTERED_SCRIPT] = &CVirtualMachineCommands::ExecuteCommandGetRunningRegisteredScript;
+    m_pCommands[COMMAND_GET_RUN_SCRIPT_VAR] = &CVirtualMachineCommands::ExecuteCommandGetRunScriptVar;
+    m_pCommands[COMMAND_GET_SATURATION] = &CVirtualMachineCommands::ExecuteCommandGetSaturation;
+    m_pCommands[COMMAND_GET_SCORE_BOARD_POSITION] = &CVirtualMachineCommands::ExecuteCommandGetScoreBoardPosition;
+    m_pCommands[COMMAND_GET_SELECTED_HENCHMAN] = &CVirtualMachineCommands::ExecuteCommandGetSelectedHenchman;
+    m_pCommands[COMMAND_GET_SELECTED_HENCHMAN_SUBTYPE] = &CVirtualMachineCommands::ExecuteCommandGetSelectedHenchmanSubtype;
+    m_pCommands[COMMAND_GET_SPELL_ID] = &CVirtualMachineCommands::ExecuteCommandGetSpellId;
+    m_pCommands[COMMAND_GET_SPELL_TARGET_LOCATION] = &CVirtualMachineCommands::ExecuteCommandGetSpellTargetLoc;
+    m_pCommands[COMMAND_GET_STANDARD_FACTION] = &CVirtualMachineCommands::ExecuteCommandGetFaction;
+    m_pCommands[COMMAND_GET_STATE] = &CVirtualMachineCommands::ExecuteCommandArtPlaceableGetState;
+    m_pCommands[COMMAND_ART_PLACEABLE_GET_PREVIOUS_STATE] = &CVirtualMachineCommands::ExecuteCommandArtPlaceableGetPreviousState;
+    m_pCommands[COMMAND_GET_STRING_BY_STR_REF] = &CVirtualMachineCommands::ExecuteCommandGetStrByStrRef;
+    m_pCommands[COMMAND_GET_STRING_LEFT] = &CVirtualMachineCommands::ExecuteCommandGetStringLeft;
+    m_pCommands[COMMAND_GET_STRING_LENGTH] = &CVirtualMachineCommands::ExecuteCommandGetStringLength;
+    m_pCommands[COMMAND_GET_STRING_LOWER_CASE] = &CVirtualMachineCommands::ExecuteCommandGetStringLowerCase;
+    m_pCommands[COMMAND_GET_STRING_RIGHT] = &CVirtualMachineCommands::ExecuteCommandGetStringRight;
+    m_pCommands[COMMAND_GET_STRING_UPPER_CASE] = &CVirtualMachineCommands::ExecuteCommandGetStringUpperCase;
+    m_pCommands[COMMAND_GET_STYLE] = &CVirtualMachineCommands::ExecuteCommandGetStyle;
+    m_pCommands[COMMAND_GET_STYLE_OF_HARMONIC_COMBO] = &CVirtualMachineCommands::ExecuteCommandGetStyleOfHarmonicCombo;
+    m_pCommands[COMMAND_GET_STYLE_TYPE] = &CVirtualMachineCommands::ExecuteCommandGetStyleType;
+    m_pCommands[COMMAND_GET_SUB_STRING] = &CVirtualMachineCommands::ExecuteCommandGetSubString;
+    m_pCommands[COMMAND_GET_SYSTEM_TIME] = &CVirtualMachineCommands::ExecuteCommandGetSystemTime;
+    m_pCommands[COMMAND_GET_TAG] = &CVirtualMachineCommands::ExecuteCommandGetTag;
+    m_pCommands[COMMAND_GET_TAG_OF_AREA_FROM] = &CVirtualMachineCommands::ExecuteCommandGetTagOfAreaFrom;
+    m_pCommands[COMMAND_GET_TASK_COMPLETE] = &CVirtualMachineCommands::ExecuteCommandGetTaskComplete;
+    m_pCommands[COMMAND_GET_TASK_GROUP_ACTIVE] = &CVirtualMachineCommands::ExecuteCommandGetTaskGroupActive;
+    m_pCommands[COMMAND_GET_TASK_GROUP_COMPLETE] = &CVirtualMachineCommands::ExecuteCommandGetTaskGroupComplete;
+    m_pCommands[COMMAND_GET_TIME_HOUR] = &CVirtualMachineCommands::ExecuteCommandGetTimeHour;
+    m_pCommands[COMMAND_GET_TIME_MILLISECOND] = &CVirtualMachineCommands::ExecuteCommandGetTimeMillisecond;
+    m_pCommands[COMMAND_GET_TIME_MINUTE] = &CVirtualMachineCommands::ExecuteCommandGetTimeMinute;
+    m_pCommands[COMMAND_GET_TIME_PLAYED] = &CVirtualMachineCommands::ExecuteCommandGetTimePlayed;
+    m_pCommands[COMMAND_GET_TIME_SECOND] = &CVirtualMachineCommands::ExecuteCommandGetTimeSecond;
+    m_pCommands[COMMAND_GET_TOTAL_DAMAGE_DEALT] = &CVirtualMachineCommands::ExecuteCommandGetTotalDamageDealt;
+    m_pCommands[COMMAND_GET_TRANSITION_TARGET] = &CVirtualMachineCommands::ExecuteCommandGetWaypointByTrigger;
+    m_pCommands[COMMAND_GET_TUTORIAL_MODE] = &CVirtualMachineCommands::ExecuteCommandGetTutorialMode;
+    m_pCommands[COMMAND_GET_UNSPENT_STYLE_POINTS] = &CVirtualMachineCommands::ExecuteCommandGetUnspentPoints;
+    m_pCommands[COMMAND_GET_UNSPENT_ATTRIBUTE_POINTS] = &CVirtualMachineCommands::ExecuteCommandGetUnspentPoints;
+    m_pCommands[COMMAND_GET_USE_DEFAULT_DEATH_TYPE] = &CVirtualMachineCommands::ExecuteCommandGetUseDefaultDeathType;
+    m_pCommands[COMMAND_GET_USE_DEFAULT_STYLE_AI] = &CVirtualMachineCommands::ExecuteCommandGetUseDefaultStyleAI;
+    m_pCommands[COMMAND_GET_USER_DEFINED_EVENT_NUMBER] = &CVirtualMachineCommands::ExecuteCommandGetUserDefinedEventNumber;
+    m_pCommands[COMMAND_GET_WAYPOINT_BY_TAG] = &CVirtualMachineCommands::ExecuteCommandGetWaypointByTag;
+    m_pCommands[COMMAND_GET_WIND_DIRECTION] = &CVirtualMachineCommands::ExecuteCommandGetWindDirection;
+    m_pCommands[COMMAND_GET_WIND_VARIATION] = &CVirtualMachineCommands::ExecuteCommandGetWindVariation;
+    m_pCommands[COMMAND_GET_XP] = &CVirtualMachineCommands::ExecuteCommandGetXP;
+    m_pCommands[COMMAND_GIVE_GOLD_TO_PLAYER] = &CVirtualMachineCommands::ExecuteCommandGiveGoldToPlayer;
+    m_pCommands[COMMAND_GIVE_XP_TO_PLAYER] = &CVirtualMachineCommands::ExecuteCommandGiveXPToPlayer;
+    m_pCommands[COMMAND_GET_IS_IN_FOCUS] = &CVirtualMachineCommands::ExecuteCommandGetIsInFocus;
+    m_pCommands[COMMAND_HAVE_SAVE_GAMES] = &CVirtualMachineCommands::ExecuteCommandHaveSaveGames;
+    m_pCommands[COMMAND_SHOW_HINT] = &CVirtualMachineCommands::ExecuteCommandHint;
+    m_pCommands[COMMAND_HOURS_TO_SECONDS] = &CVirtualMachineCommands::ExecuteCommandTimeConversions;
+    m_pCommands[COMMAND_INSERT_STRING] = &CVirtualMachineCommands::ExecuteCommandInsertString;
+    m_pCommands[COMMAND_INT_TO_FLOAT] = &CVirtualMachineCommands::ExecuteCommandIntToFloat;
+    m_pCommands[COMMAND_INT_TO_HEX_STRING] = &CVirtualMachineCommands::ExecuteCommandIntToHexString;
+    m_pCommands[COMMAND_INT_TO_STRING] = &CVirtualMachineCommands::ExecuteCommandIntToString;
+    m_pCommands[COMMAND_GET_IS_EFFECT_VALID] = &CVirtualMachineCommands::ExecuteCommandIsEffectValid;
+    m_pCommands[COMMAND_GET_IS_ITEM_POSSESSED_BY] = &CVirtualMachineCommands::ExecuteCommandIsItemPossessedBy;
+    m_pCommands[COMMAND_IS_CREATURE_IN_VIEW_VOLUME] = &CVirtualMachineCommands::ExecuteCommandIsCreatureInViewVolume;
+    m_pCommands[COMMAND_JUMP_TO_LOCATION] = &CVirtualMachineCommands::ExecuteCommandActionJumpToPoint;
+    m_pCommands[COMMAND_JUMP_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandActionJumpToObject;
+    m_pCommands[COMMAND_LOAD_AMP_FILE] = &CVirtualMachineCommands::ExecuteCommandLoadAMPFile;
+    m_pCommands[COMMAND_LOAD_TASK_GROUP] = &CVirtualMachineCommands::ExecuteCommandLoadTaskGroup;
+    m_pCommands[COMMAND_LOCATION] = &CVirtualMachineCommands::ExecuteCommandLocation;
+    m_pCommands[COMMAND_LOCK_COMBAT_TARGET] = &CVirtualMachineCommands::ExecuteCommandLockCombatTarget;
+    m_pCommands[COMMAND_LOCK_CURRENT_HENCHMAN] = &CVirtualMachineCommands::ExecuteCommandLockCurrentHenchman;
+    m_pCommands[COMMAND_LOCK_CURRENT_STYLE] = &CVirtualMachineCommands::ExecuteCommandLockCurrentStyle;
+    m_pCommands[COMMAND_LOG] = &CVirtualMachineCommands::ExecuteCommandMath;
+    m_pCommands[COMMAND_LOG_MEMORY] = &CVirtualMachineCommands::ExecuteCommandLogMemory;
+    m_pCommands[COMMAND_MAP_STYLE_TO_QUICK_SLOT] = &CVirtualMachineCommands::ExecuteCommandMapStyleToQuickBar;
+    m_pCommands[COMMAND_PAUSE_MOVIE] = &CVirtualMachineCommands::ExecuteCommandMoviePause;
+    m_pCommands[COMMAND_PLAY_MOVIE] = &CVirtualMachineCommands::ExecuteCommandMoviePlay;
+    m_pCommands[COMMAND_PLAY_MOVIE_BLOCKING] = &CVirtualMachineCommands::ExecuteCommandMoviePlayBlocking;
+    m_pCommands[COMMAND_STOP_MOVIE] = &CVirtualMachineCommands::ExecuteCommandMovieStop;
+    m_pCommands[COMMAND_OBJECT_TO_STRING] = &CVirtualMachineCommands::ExecuteCommandObjectToString;
+    m_pCommands[COMMAND_OCEAN_ENABLE] = &CVirtualMachineCommands::ExecuteCommandOceanEnable;
+    m_pCommands[COMMAND_OPEN_STORE] = &CVirtualMachineCommands::ExecuteCommandOpenStore;
+    m_pCommands[COMMAND_OVERRIDE_BODY_MATERIAL] = &CVirtualMachineCommands::ExecuteCommandOverrideBodyMaterial;
+    m_pCommands[COMMAND_OVERRIDE_HEAD_MATERIAL] = &CVirtualMachineCommands::ExecuteCommandOverrideHeadMaterial;
+    m_pCommands[COMMAND_PAUSE_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandActionPauseConversation;
+    m_pCommands[COMMAND_PAUSE_SOUND] = &CVirtualMachineCommands::ExecuteCommandPauseSound;
+    m_pCommands[COMMAND_PERFORM_STYLE_MOVE] = &CVirtualMachineCommands::ExecuteCommandPerformStyleMove;
+    m_pCommands[COMMAND_PERFORM_STYLE_MOVE_NO_QUEUE] = &CVirtualMachineCommands::ExecuteCommandPerformStyleMoveNoQueue;
+    m_pCommands[COMMAND_PLACEABLE_CAST_SPELL] = &CVirtualMachineCommands::ExecuteCommandPlaceableCastProjectile;
+    m_pCommands[COMMAND_PLAY_ANIMATION] = &CVirtualMachineCommands::ExecuteCommandActionPlayAnimation;
+    m_pCommands[COMMAND_PLAY_ANIMATION_ADVANCED] = &CVirtualMachineCommands::ExecuteCommandActionPlayAnimation;
+    m_pCommands[COMMAND_PLAY_COMBAT_ANIMATION] = &CVirtualMachineCommands::ExecuteCommandPlayCombatAnimation;
+    m_pCommands[COMMAND_PLAY_SOUND_2D] = &CVirtualMachineCommands::ExecuteCommandPlaySound2D;
+    m_pCommands[COMMAND_PLAY_SOUND_3D] = &CVirtualMachineCommands::ExecuteCommandPlaySound3D;
+    m_pCommands[COMMAND_PLAY_SOUND_AT_POSITION] = &CVirtualMachineCommands::ExecuteCommandPlaySoundAtPosition;
+    m_pCommands[COMMAND_PLAY_SOUND_SET] = &CVirtualMachineCommands::ExecuteCommandPlaySoundSet;
+    m_pCommands[COMMAND_POLYMORPH_PLAYER_TO_HENCHMAN] = &CVirtualMachineCommands::ExecuteCommandPolymorphPlayerToHenchman;
+    m_pCommands[COMMAND_POW] = &CVirtualMachineCommands::ExecuteCommandMath;
+    m_pCommands[COMMAND_PRELOAD_ROOM] = &CVirtualMachineCommands::ExecuteCommandPreloadRoom;
+    m_pCommands[COMMAND_PRINT_FLOAT] = &CVirtualMachineCommands::ExecuteCommandPrintFloat;
+    m_pCommands[COMMAND_PRINT_INTEGER] = &CVirtualMachineCommands::ExecuteCommandPrintInteger;
+    m_pCommands[COMMAND_WRITE_TIMESTAMPED_LOG_ENTRY] = &CVirtualMachineCommands::ExecuteCommandPrintLogEntry;
+    m_pCommands[COMMAND_PRINT_OBJECT] = &CVirtualMachineCommands::ExecuteCommandPrintObject;
+    m_pCommands[COMMAND_PRINT_STRING] = &CVirtualMachineCommands::ExecuteCommandPrintString;
+    m_pCommands[COMMAND_PRINT_VECTOR] = &CVirtualMachineCommands::ExecuteCommandPrintVector;
+    m_pCommands[COMMAND_RANDOM] = &CVirtualMachineCommands::ExecuteCommandRandom;
+    m_pCommands[COMMAND_RANDOM_NAME] = &CVirtualMachineCommands::ExecuteCommandRandomName;
+    m_pCommands[COMMAND_REMOVE_COMBAT_AREA_PARTICIPANT] = &CVirtualMachineCommands::ExecuteCommandRemoveCombatAreaParticipant;
+    m_pCommands[COMMAND_REMOVE_COMBAT_AREA_TEAM] = &CVirtualMachineCommands::ExecuteCommandRemoveCombatAreaTeam;
+    m_pCommands[COMMAND_REMOVE_COMBAT_STYLE] = &CVirtualMachineCommands::ExecuteCommandRemoveCombatStyle;
+    m_pCommands[COMMAND_REMOVE_EFFECT] = &CVirtualMachineCommands::ExecuteCommandRemoveEffect;
+    m_pCommands[COMMAND_REMOVE_FOG_OF_WAR_FROM_CURRENT_AREA] = &CVirtualMachineCommands::ExecuteCommandRemoveFogOfWarFromArea;
+    m_pCommands[COMMAND_REMOVE_FROM_ALL_COMBAT_AREAS] = &CVirtualMachineCommands::ExecuteCommandRemoveFromAllCombatAreas;
+    m_pCommands[COMMAND_REMOVE_QUEST] = &CVirtualMachineCommands::ExecuteCommandRemoveQuest;
+    m_pCommands[COMMAND_REMOVE_SCRIPTED_PROGRESS_STRING] = &CVirtualMachineCommands::ExecuteCommandRemoveScriptedProgressEntry;
+    m_pCommands[COMMAND_RESET_CAMERA] = &CVirtualMachineCommands::ExecuteCommandResetCamera;
+    m_pCommands[COMMAND_RESET_COMBAT_INPUT] = &CVirtualMachineCommands::ExecuteCommandResetCombatInput;
+    m_pCommands[COMMAND_RESET_TASK_GROUP] = &CVirtualMachineCommands::ExecuteCommandLoadTaskGroup;
+    m_pCommands[COMMAND_RESTORE_CREATURE_ILLUMINATION] = &CVirtualMachineCommands::ExecuteCommandRestoreCreatureIllumination;
+    m_pCommands[COMMAND_RESTORE_CREATURE_MATERIAL] = &CVirtualMachineCommands::ExecuteCommandRestoreCreatureMaterial;
+    m_pCommands[COMMAND_RESTORE_FX_STATES] = &CVirtualMachineCommands::ExecuteCommandRestoreFXStates;
+    m_pCommands[COMMAND_RESTORE_VISIBILTY_GRAPH] = &CVirtualMachineCommands::ExecuteCommandRestoreVisibilityGraph;
+    m_pCommands[COMMAND_ROUNDS_TO_SECONDS] = &CVirtualMachineCommands::ExecuteCommandTimeConversions;
+    m_pCommands[COMMAND_SAVE_COMBAT_RETRY] = &CVirtualMachineCommands::ExecuteCommandSaveCombatRetry;
+    m_pCommands[COMMAND_SAVE_VISIBILITY_GRAPH] = &CVirtualMachineCommands::ExecuteCommandSaveVisibilityGraph;
+    m_pCommands[COMMAND_SET_ACCUMULATION_RATIO] = &CVirtualMachineCommands::ExecuteCommandSetAccumulationRatio;
+    m_pCommands[COMMAND_SET_AGGRESSIVENESS_VALUE] = &CVirtualMachineCommands::ExecuteCommandSetAggressivenessValue;
+    m_pCommands[COMMAND_SET_AI_LEVEL] = &CVirtualMachineCommands::ExecuteCommandSetAILevel;
+    m_pCommands[COMMAND_SET_ALL_CREATURES_HALF_SHADOW] = &CVirtualMachineCommands::ExecuteCommandSetAllCreaturesHalfShadow;
+    m_pCommands[COMMAND_SET_AMULET_STATE] = &CVirtualMachineCommands::ExecuteCommandSetAmuletState;
+    m_pCommands[COMMAND_SET_APPEARANCE] = &CVirtualMachineCommands::ExecuteCommandSetAppearance;
+    m_pCommands[COMMAND_SET_AREA_FOG_COLOR] = &CVirtualMachineCommands::ExecuteCommandSetAreaFogColor;
+    m_pCommands[COMMAND_SET_AREA_MUSIC_STATE] = &CVirtualMachineCommands::ExecuteCommandSetAreaMusicState;
+    m_pCommands[COMMAND_SET_AREA_STATE] = &CVirtualMachineCommands::ExecuteCommandSetAreaState;
+    m_pCommands[COMMAND_SET_AREA_TRANSITION_MOVIE] = &CVirtualMachineCommands::ExecuteCommandSetAreaTransitionMovie;
+    m_pCommands[COMMAND_SET_ART_PLACEABLE_TRANSPARENT] = &CVirtualMachineCommands::ExecuteCommandSetArtPlaceableTransparent;
+    m_pCommands[COMMAND_SET_ATTACK_PATTERN] = &CVirtualMachineCommands::ExecuteCommandSetAttackPattern;
+    m_pCommands[COMMAND_SET_AVOID_COMBAT_STATE] = &CVirtualMachineCommands::ExecuteCommandSetAvoidCombatState;
+    m_pCommands[COMMAND_SET_CALENDAR] = &CVirtualMachineCommands::ExecuteCommandSetCalendar;
+    m_pCommands[COMMAND_SET_CAMERA_FACING] = &CVirtualMachineCommands::ExecuteCommandSetCameraLocation;
+    m_pCommands[COMMAND_SET_CHAPTER] = &CVirtualMachineCommands::ExecuteCommandSetChapter;
+    m_pCommands[COMMAND_SET_CHARM] = &CVirtualMachineCommands::ExecuteCommandSetCharm;
+    m_pCommands[COMMAND_SET_CHI] = &CVirtualMachineCommands::ExecuteCommandSetChi;
+    m_pCommands[COMMAND_SET_COMBAT_COUNTER] = &CVirtualMachineCommands::ExecuteCommandSetCombatCounter;
+    m_pCommands[COMMAND_SET_COMBAT_AREA_ACTIVE] = &CVirtualMachineCommands::ExecuteCommandSetCombatAreaActive;
+    m_pCommands[COMMAND_SET_COMBAT_AREA_COMBAT_OVERRIDE] = &CVirtualMachineCommands::ExecuteCommandSetCombatAreaCombatOverride;
+    m_pCommands[COMMAND_SET_COMBAT_AREA_CUTSCENE_MODE] = &CVirtualMachineCommands::ExecuteCommandSetCombatAreaCutsceneMode;
+    m_pCommands[COMMAND_SET_COMBAT_AREA_ENTERABLE] = &CVirtualMachineCommands::ExecuteCommandSetCombatAreaEnterable;
+    m_pCommands[COMMAND_SET_COMBAT_AREA_EXITABLE] = &CVirtualMachineCommands::ExecuteCommandSetCombatAreaExitable;
+    m_pCommands[COMMAND_SET_COMBAT_AREA_INVULNERABLE] = &CVirtualMachineCommands::ExecuteCommandSetCombatAreaInvulnerable;
+    m_pCommands[COMMAND_SET_COMBAT_COLLISION] = &CVirtualMachineCommands::ExecuteCommandSetCombatCollision;
+    m_pCommands[COMMAND_SET_COMBAT_COUNTER_ON] = &CVirtualMachineCommands::ExecuteCommandSetCombatCounterOn;
+    m_pCommands[COMMAND_SET_COMBAT_PROBABILITIES] = &CVirtualMachineCommands::ExecuteCommandSetCombatProbabilities;
+    m_pCommands[COMMAND_SET_COMBAT_TEAM] = &CVirtualMachineCommands::ExecuteCommandSetCombatTeam;
+    m_pCommands[COMMAND_SET_COMBAT_TEMPLATE] = &CVirtualMachineCommands::ExecuteCommandSetCombatTemplate;
+    m_pCommands[COMMAND_SET_COMBAT_TIMER_CURRENT] = &CVirtualMachineCommands::ExecuteCommandSetCombatTimerCurrent;
+    m_pCommands[COMMAND_SET_COMBAT_TIMER_FINISH] = &CVirtualMachineCommands::ExecuteCommandSetCombatTimerFinish;
+    m_pCommands[COMMAND_SET_COMBAT_TIMER_ON] = &CVirtualMachineCommands::ExecuteCommandSetCombatTimerOn;
+    m_pCommands[COMMAND_SET_COMBAT_VFX_OVERRIDE] = &CVirtualMachineCommands::ExecuteCommandSetCombatVFXOverride;
+    m_pCommands[COMMAND_SET_COMMANDABLE] = &CVirtualMachineCommands::ExecuteCommandSetCommandable;
+    m_pCommands[COMMAND_SET_CONVERSATION_AUTO_FACE] = &CVirtualMachineCommands::ExecuteCommandSetConversationAutoFace;
+    m_pCommands[COMMAND_SET_CONVERSATION_OWNER_FOR_CAMERA] = &CVirtualMachineCommands::ExecuteCommandSetConversationOwnerForCamera;
+    m_pCommands[COMMAND_SET_CREATURE_FULL_SHADOW] = &CVirtualMachineCommands::ExecuteCommandSetCreatureFullShadow;
+    m_pCommands[COMMAND_SET_CREATURE_HALF_SHADOW] = &CVirtualMachineCommands::ExecuteCommandSetCreatureHalfShadow;
+    m_pCommands[COMMAND_SET_CREATURE_ILLUMINATION] = &CVirtualMachineCommands::ExecuteCommandSetCreatureIllumination;
+    m_pCommands[COMMAND_SET_CREATURE_SPEED] = &CVirtualMachineCommands::ExecuteCommandSetCreatureSpeed;
+    m_pCommands[COMMAND_SET_CURRENT_STYLE] = &CVirtualMachineCommands::ExecuteCommandSetCurrentStyle;
+    m_pCommands[COMMAND_SET_CUT_SCENE_CAMERA_MODE] = &CVirtualMachineCommands::ExecuteCommandSetCutSceneCameraMode;
+    m_pCommands[COMMAND_SET_CUSTOM_TOKEN] = &CVirtualMachineCommands::ExecuteCommandSetCustomToken;
+    m_pCommands[COMMAND_SET_DECAL_TINT] = &CVirtualMachineCommands::ExecuteCommandSetDecalTint;
+    m_pCommands[COMMAND_SET_DEPTH_OF_FIELD] = &CVirtualMachineCommands::ExecuteCommandSetDepthOfField;
+    m_pCommands[COMMAND_SET_DO_NOT_ENTER_COMBAT_AREA] = &CVirtualMachineCommands::ExecuteCommandSetDoNotEnterCombatAreas;
+    m_pCommands[COMMAND_CUTSCENE_SET_DIALOG_SHOT_CONSTRAINT] = &CVirtualMachineCommands::ExecuteCommandSetDialogShotConstraint;
+    m_pCommands[COMMAND_SET_CREATURE_EMOTIONAL_STATE] = &CVirtualMachineCommands::ExecuteCommandGetSetCreatureEmotionalState;
+    m_pCommands[COMMAND_SET_FACING] = &CVirtualMachineCommands::ExecuteCommandSetFacing;
+    m_pCommands[COMMAND_SET_FACING_POINT] = &CVirtualMachineCommands::ExecuteCommandSetFacing;
+    m_pCommands[COMMAND_SET_FACTION_REPUTATION] = &CVirtualMachineCommands::ExecuteCommandSetFactionReputation;
+    m_pCommands[COMMAND_SET_FAVORED_MOVE] = &CVirtualMachineCommands::ExecuteCommandSetFavoredMove;
+    m_pCommands[COMMAND_SET_FLOATING_TEXT_ALPHA] = &CVirtualMachineCommands::ExecuteCommandSetFloatingTextAlpha;
+    m_pCommands[COMMAND_SET_FOG_COLOUR] = &CVirtualMachineCommands::ExecuteCommandSetFogColour;
+    m_pCommands[COMMAND_SET_FOG_FAR] = &CVirtualMachineCommands::ExecuteCommandSetFogFar;
+    m_pCommands[COMMAND_SET_FOG_NEAR] = &CVirtualMachineCommands::ExecuteCommandSetFogNear;
+    m_pCommands[COMMAND_SET_FOG_OF_WAR_EXPLORED] = &CVirtualMachineCommands::ExecuteCommandSetFogOfWarExplored;
+    m_pCommands[COMMAND_SET_FORCE_DISTORTION] = &CVirtualMachineCommands::ExecuteCommandSetForceDistortion;
+    m_pCommands[COMMAND_SET_GAME_SPEED] = &CVirtualMachineCommands::ExecuteCommandSetGameSpeed;
+    m_pCommands[COMMAND_SET_GLOBAL_BOOLEAN] = &CVirtualMachineCommands::ExecuteCommandSetVar;
+    m_pCommands[COMMAND_SET_GLOBAL_FLOAT] = &CVirtualMachineCommands::ExecuteCommandSetVar;
+    m_pCommands[COMMAND_SET_GLOBAL_INT] = &CVirtualMachineCommands::ExecuteCommandSetVar;
+    m_pCommands[COMMAND_ZZ_HIDDEN_SET_GLOBAL_LOCATION] = &CVirtualMachineCommands::ExecuteCommandSetVar;
+    m_pCommands[COMMAND_SET_GLOBAL_OBJECT] = &CVirtualMachineCommands::ExecuteCommandSetVar;
+    m_pCommands[COMMAND_ZZ_HIDDEN_SET_GLOBAL_STRING] = &CVirtualMachineCommands::ExecuteCommandSetVar;
+    m_pCommands[COMMAND_SET_GOOD_EVIL_VALUE] = &CVirtualMachineCommands::ExecuteCommandSetGoodEvilValue;
+    m_pCommands[COMMAND_SET_HEALTH] = &CVirtualMachineCommands::ExecuteCommandSetHealth;
+    m_pCommands[COMMAND_SET_HENCHMAN_APPEARANCE] = &CVirtualMachineCommands::ExecuteCommandSetHenchmanAppearance;
+    m_pCommands[COMMAND_SET_HENCHMAN_COMBAT_MODE] = &CVirtualMachineCommands::ExecuteCommandSetHenchmanCombatMode;
+    m_pCommands[COMMAND_SET_HENCHMAN_FOLLOW_PLAYER_IN_COMBAT] = &CVirtualMachineCommands::ExecuteCommandSetHenchmanFollowPlayer;
+    m_pCommands[COMMAND_SET_HENCHMAN_LEVEL] = &CVirtualMachineCommands::ExecuteCommandSetHenchmanLevel;
+    m_pCommands[COMMAND_SET_HENCHMAN_LOCK_STR_REF] = &CVirtualMachineCommands::ExecuteCommandSetHenchmanLockStrRef;
+    m_pCommands[COMMAND_SET_HENCHMAN_PORTRAIT_TYPE] = &CVirtualMachineCommands::ExecuteCommandSetHenchmanPortraitType;
+    m_pCommands[COMMAND_SET_HENCHMAN_STATE] = &CVirtualMachineCommands::ExecuteCommandSetHenchmanState;
+    m_pCommands[COMMAND_IGNORE_COMBAT_END_TRANSITION] = &CVirtualMachineCommands::ExecuteCommandSetIgnoreCombatEndTransition;
+    m_pCommands[COMMAND_SET_INITIAL_COMBAT_CAMERA_ANGLE] = &CVirtualMachineCommands::ExecuteCommandSetInitialCombatCameraAngle;
+    m_pCommands[COMMAND_SET_INTIMIDATE] = &CVirtualMachineCommands::ExecuteCommandSetIntimidate;
+    m_pCommands[COMMAND_SET_INTUITION] = &CVirtualMachineCommands::ExecuteCommandSetIntuition;
+    m_pCommands[COMMAND_SET_INVULNERABLE] = &CVirtualMachineCommands::ExecuteCommandSetInvulnerable;
+    m_pCommands[COMMAND_SET_IS_IN_POP_BATTLE_2] = &CVirtualMachineCommands::ExecuteCommandSetIsInPOPBattle2;
+    m_pCommands[COMMAND_SET_ITEM_BUY_PRICE] = &CVirtualMachineCommands::ExecuteCommandSetItemPrice;
+    m_pCommands[COMMAND_SET_ITEM_SELL_PRICE] = &CVirtualMachineCommands::ExecuteCommandSetItemPrice;
+    m_pCommands[COMMAND_SET_LOAD_HINT_OVERRIDE] = &CVirtualMachineCommands::ExecuteCommandSetLoadHintOverride;
+    m_pCommands[COMMAND_SET_LOOK_AT_OBJECT] = &CVirtualMachineCommands::ExecuteCommandSetLookAtObject;
+    m_pCommands[COMMAND_SET_DEATH_HINT_OVERRIDE] = &CVirtualMachineCommands::ExecuteCommandSetDeathHintOverride;
+    m_pCommands[COMMAND_SET_LOCAL_BOOLEAN] = &CVirtualMachineCommands::ExecuteCommandSetVarLocal;
+    m_pCommands[COMMAND_SET_LOCAL_FLOAT] = &CVirtualMachineCommands::ExecuteCommandSetVarLocal;
+    m_pCommands[COMMAND_SET_LOCAL_INT] = &CVirtualMachineCommands::ExecuteCommandSetVarLocal;
+    m_pCommands[COMMAND_ZZ_HIDDEN_SET_LOCAL_LOCATION] = &CVirtualMachineCommands::ExecuteCommandSetVarLocal;
+    m_pCommands[COMMAND_SET_LOCAL_OBJECT] = &CVirtualMachineCommands::ExecuteCommandSetVarLocal;
+    m_pCommands[COMMAND_ZZ_HIDDEN_SET_LOCAL_STRING] = &CVirtualMachineCommands::ExecuteCommandSetVarLocal;
+    m_pCommands[COMMAND_SET_LOCK_CAMERA] = &CVirtualMachineCommands::ExecuteCommandSetLockCamera;
+    m_pCommands[COMMAND_SET_LOCKED] = &CVirtualMachineCommands::ExecuteCommandSetLocked;
+    m_pCommands[COMMAND_SET_MAP_PIN_ENABLED] = &CVirtualMachineCommands::ExecuteCommandSetMapPinEnabled;
+    m_pCommands[COMMAND_SET_MINIMUM_HEALTH] = &CVirtualMachineCommands::ExecuteCommandSetMinHealth;
+    m_pCommands[COMMAND_SET_MINI_MAP_MODE] = &CVirtualMachineCommands::ExecuteCommandSetMiniMapMode;
+    m_pCommands[COMMAND_SET_MONITORED_BUTTON] = &CVirtualMachineCommands::ExecuteCommandSetMonitoredButton;
+    m_pCommands[COMMAND_SET_MUSIC_STATE] = &CVirtualMachineCommands::ExecuteCommandSetMusicState;
+    m_pCommands[COMMAND_SET_NOISE] = &CVirtualMachineCommands::ExecuteCommandSetNoise;
+    m_pCommands[COMMAND_SET_NOISE_TEXTURE] = &CVirtualMachineCommands::ExecuteCommandSetNoiseTexture;
+    m_pCommands[COMMAND_SET_NO_REACTION_ANIMATIONS] = &CVirtualMachineCommands::ExecuteCommandSetNoReactionAnimations;
+    m_pCommands[COMMAND_SET_OBJECT_ACTIVE] = &CVirtualMachineCommands::ExecuteCommandSetObjectActive;
+    m_pCommands[COMMAND_SET_CREATURE_MATERIAL] = &CVirtualMachineCommands::ExecuteCommandSetCreatureMaterial;
+    m_pCommands[COMMAND_SET_OBJECT_UNTARGETTABLE] = &CVirtualMachineCommands::ExecuteCommandSetObjectUntargetable;
+    m_pCommands[COMMAND_SET_OBJECT_NO_COLLIDE] = &CVirtualMachineCommands::ExecuteCommandSetObjectNoCollide;
+    m_pCommands[COMMAND_SET_OBTAIN_POWER_UP] = &CVirtualMachineCommands::ExecuteCommandSetObtainPowerUp;
+    m_pCommands[COMMAND_SET_OCEAN_FRESNEL] = &CVirtualMachineCommands::ExecuteCommandSetOceanFresnel;
+    m_pCommands[COMMAND_SET_OCEAN_HEIGHT] = &CVirtualMachineCommands::ExecuteCommandSetOceanHeight;
+    m_pCommands[COMMAND_SET_OCEAN_WAVE_CLIP] = &CVirtualMachineCommands::ExecuteCommandSetOceanWaveClip;
+    m_pCommands[COMMAND_SET_OCEAN_WAVE_DIR_X] = &CVirtualMachineCommands::ExecuteCommandSetOceanWaveDirX;
+    m_pCommands[COMMAND_SET_OCEAN_WAVE_DIR_Y] = &CVirtualMachineCommands::ExecuteCommandSetOceanWaveDirY;
+    m_pCommands[COMMAND_SET_OCEAN_WAVE_FREQ] = &CVirtualMachineCommands::ExecuteCommandSetOceanWaveFreq;
+    m_pCommands[COMMAND_SET_OCEAN_WAVE_HEIGHT] = &CVirtualMachineCommands::ExecuteCommandSetOceanWaveHeight;
+    m_pCommands[COMMAND_SET_OCEAN_WAVE_OFFSET] = &CVirtualMachineCommands::ExecuteCommandSetOceanWaveOffset;
+    m_pCommands[COMMAND_SET_ON_CLICKED_DEAD_TIME] = &CVirtualMachineCommands::ExecuteCommandSetOnClickedDeadTime;
+    m_pCommands[COMMAND_SET_OVERRIDE_COMBAT_STANCE] = &CVirtualMachineCommands::ExecuteCommandSetOverrideCombatStance;
+    m_pCommands[COMMAND_SET_OVERRIDE_EFFECT_DURATION] = &CVirtualMachineCommands::ExecuteCommandSetOverrideEffectDuration;
+    m_pCommands[COMMAND_ZZ_SET_PLAYER_CREATURE_ALIGNMENT] = &CVirtualMachineCommands::ExecuteCommandSetPCAlignment;
+    m_pCommands[COMMAND_SET_PIXEL_FLARE_THRESHOLD_COLOUR] = &CVirtualMachineCommands::ExecuteCommandSetPixelFlareThresholdColour;
+    m_pCommands[COMMAND_SET_PIXEL_FLARE_THRESHOLD_MAX_SCALE] = &CVirtualMachineCommands::ExecuteCommandSetPixelFlareThresholdMaxScale;
+    m_pCommands[COMMAND_SET_PLACEABLE_ILLUMINATION] = &CVirtualMachineCommands::ExecuteCommandSetPlaceableIllumination;
+    m_pCommands[COMMAND_SET_PLOT_FLAG] = &CVirtualMachineCommands::ExecuteCommandSetPlotFlag;
+    m_pCommands[COMMAND_SET_PLOT_GIVER] = &CVirtualMachineCommands::ExecuteCommandSetPlotGiver;
+    m_pCommands[COMMAND_SET_POSITION] = &CVirtualMachineCommands::ExecuteCommandSetPosition;
+    m_pCommands[COMMAND_SET_QUEST_ACTIVE] = &CVirtualMachineCommands::ExecuteCommandSetQuestActive;
+    m_pCommands[COMMAND_SET_RANDOM_REWARD_XP] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
+    m_pCommands[COMMAND_SET_RANDOM_REWARD_SILVER] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
+    m_pCommands[COMMAND_SET_RANDOM_REWARD_TREASURE] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
+    m_pCommands[COMMAND_SET_RANDOM_REWARD_MAX_ITEM] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
+    m_pCommands[COMMAND_SET_RANDOM_REWARD_POWER_UP_CLASS] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
+    m_pCommands[COMMAND_SET_RANDOM_REWARD_POWER_UP_CHANCE] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
+    m_pCommands[COMMAND_SET_RANDOM_REWARD_WEIGHT] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
+    m_pCommands[COMMAND_SET_RANDOM_REWARD_REFRESH_ON_ACTIVATE] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
+    m_pCommands[COMMAND_SET_RANDOM_REWARD_WEIGHT_OVERLOAD] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
+    m_pCommands[COMMAND_SET_RANDOM_REWARD_ACTIVE] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
+    m_pCommands[COMMAND_SET_RESISTANCE_OVERRIDE] = &CVirtualMachineCommands::ExecuteCommandSetResistanceOverride;
+    m_pCommands[COMMAND_SET_RECOVERY_TIME] = &CVirtualMachineCommands::ExecuteCommandSetRecoveryTime;
+    m_pCommands[COMMAND_SET_REGISTERED_SCRIPT] = &CVirtualMachineCommands::ExecuteCommandSetRegisteredScript;
+    m_pCommands[COMMAND_SET_ROMANCE_INDEX] = &CVirtualMachineCommands::ExecuteCommandSetRomanceIndex;
+    m_pCommands[COMMAND_SET_SATURATION] = &CVirtualMachineCommands::ExecuteCommandSetSaturation;
+    m_pCommands[COMMAND_SET_SELECTED_HENCHMAN] = &CVirtualMachineCommands::ExecuteCommandSetSelectedHenchman;
+    m_pCommands[COMMAND_SET_SEPIA_EFFECT] = &CVirtualMachineCommands::ExecuteCommandSetSepiaEffect;
+    m_pCommands[COMMAND_SET_STAY_TRANSFORMED] = &CVirtualMachineCommands::ExecuteCommandSetStayTransformed;
+    m_pCommands[COMMAND_SET_COMBAT_NEUTRAL_BEHAVIOR] = &CVirtualMachineCommands::ExecuteCommandSetCombatNeutralBehavior;
+    m_pCommands[COMMAND_SET_COMBAT_STYLE_SHOUT_OVERRIDE] = &CVirtualMachineCommands::ExecuteCommandSetCombatStyleShoutOverride;
+    m_pCommands[COMMAND_SET_TASK_COMPLETE] = &CVirtualMachineCommands::ExecuteCommandSetTaskComplete;
+    m_pCommands[COMMAND_SET_TIME] = &CVirtualMachineCommands::ExecuteCommandSetTime;
+    m_pCommands[COMMAND_SET_TRAVEL_GIVER] = &CVirtualMachineCommands::ExecuteCommandSetTravelGiver;
+    m_pCommands[COMMAND_SET_TUTORIAL_MODE] = &CVirtualMachineCommands::ExecuteCommandSetTutorialMode;
+    m_pCommands[COMMAND_SET_UNSELECTABLE] = &CVirtualMachineCommands::ExecuteCommandSetUnselectable;
+    m_pCommands[COMMAND_SET_USE_DEFAULT_DEATH_TYPE] = &CVirtualMachineCommands::ExecuteCommandSetUseDefaultDeathType;
+    m_pCommands[COMMAND_SET_USE_DEFAULT_STYLE_AI] = &CVirtualMachineCommands::ExecuteCommandSetUseDefaultStyleAI;
+    m_pCommands[COMMAND_SET_USER_DEFINED_EVENT_NUMBER] = &CVirtualMachineCommands::ExecuteCommandSetUserDefinedEventNumber;
+    m_pCommands[COMMAND_SET_WIND_DIRECTION] = &CVirtualMachineCommands::ExecuteCommandSetWindDirection;
+    m_pCommands[COMMAND_SET_WIND_VARIATION] = &CVirtualMachineCommands::ExecuteCommandSetWindVariation;
+    m_pCommands[COMMAND_SET_XP] = &CVirtualMachineCommands::ExecuteCommandSetXP;
+    m_pCommands[COMMAND_SHOW_AMULET_GUI] = &CVirtualMachineCommands::ExecuteCommandShowAmuletGui;
+    m_pCommands[COMMAND_SHOW_AREA_TRANS_GUI] = &CVirtualMachineCommands::ExecuteCommandShowAreaTransGui;
+    m_pCommands[COMMAND_SHOW_CHAPTER_SCREEN] = &CVirtualMachineCommands::ExecuteCommandShowChapterScreen;
+    m_pCommands[COMMAND_SHOW_FLOATIES] = &CVirtualMachineCommands::ExecuteCommandShowFloaties;
+    m_pCommands[COMMAND_SHOW_GUI_RING] = &CVirtualMachineCommands::ExecuteCommandShowGuiRing;
+    m_pCommands[COMMAND_SHOW_GROUND_PILES] = &CVirtualMachineCommands::ExecuteCommandShowGroundPiles;
+    m_pCommands[COMMAND_SHOW_REWARD_SCREEN] = &CVirtualMachineCommands::ExecuteCommandShowRewardScreen;
+    m_pCommands[COMMAND_SHOW_SCORE_BOARD] = &CVirtualMachineCommands::ExecuteCommandShowScoreBoard;
+    m_pCommands[COMMAND_SHOW_TUTORIAL] = &CVirtualMachineCommands::ExecuteCommandShowTutorial;
+    m_pCommands[COMMAND_SHOW_WORLD_MAP] = &CVirtualMachineCommands::ExecuteCommandShowWorldMap;
+    m_pCommands[COMMAND_SIGNAL_EVENT] = &CVirtualMachineCommands::ExecuteCommandSignalEvent;
+    m_pCommands[COMMAND_SIGNAL_WAIT] = &CVirtualMachineCommands::ExecuteCommandSignalWait;
+    m_pCommands[COMMAND_SIN] = &CVirtualMachineCommands::ExecuteCommandMath;
+    m_pCommands[COMMAND_SOUND_OBJECT_PLAY] = &CVirtualMachineCommands::ExecuteCommandSoundObjectPlay;
+    m_pCommands[COMMAND_SOUND_OBJECT_STOP] = &CVirtualMachineCommands::ExecuteCommandSoundObjectStop;
+    m_pCommands[COMMAND_SOUND_OBJECT_SET_POSITION] = &CVirtualMachineCommands::ExecuteCommandSoundObjectSetPosition;
+    m_pCommands[COMMAND_SOUND_OBJECT_SET_VOLUME] = &CVirtualMachineCommands::ExecuteCommandSoundObjectSetVolume;
+    m_pCommands[COMMAND_SPEAK_ONE_LINER_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandSpeakOneLinerConversation;
+    m_pCommands[COMMAND_SPLASH_SCREENS] = &CVirtualMachineCommands::ExecuteCommandSplashScreens;
+    m_pCommands[COMMAND_SQRT] = &CVirtualMachineCommands::ExecuteCommandMath;
+    m_pCommands[COMMAND_START_NEW_AREA] = &CVirtualMachineCommands::ExecuteCommandStartNewArea;
+    m_pCommands[COMMAND_STORE_FX_STATES] = &CVirtualMachineCommands::ExecuteCommandStoreFXStates;
+    m_pCommands[COMMAND_STRING_TO_FLOAT] = &CVirtualMachineCommands::ExecuteCommandStringConversions;
+    m_pCommands[COMMAND_STRING_TO_INT] = &CVirtualMachineCommands::ExecuteCommandStringConversions;
+    m_pCommands[COMMAND_CUTSCENE_START] = &CVirtualMachineCommands::ExecuteCommandStartCutscene;
+    m_pCommands[COMMAND_START_CUTSCENE_AUDIO] = &CVirtualMachineCommands::ExecuteCommandStartCutsceneAudio;
+    m_pCommands[COMMAND_START_SPEED_BLUR] = &CVirtualMachineCommands::ExecuteCommandSpeedBlur;
+    m_pCommands[COMMAND_START_MINIGAME] = &CVirtualMachineCommands::ExecuteCommandStartMinigame;
+    m_pCommands[COMMAND_STOP_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandStopConversation;
+    m_pCommands[COMMAND_COMBAT_AREA_SUB_COMBAT_END] = &CVirtualMachineCommands::ExecuteCommandSubCombatEnd;
+    m_pCommands[COMMAND_SURRENDER_TO_ENEMIES] = &CVirtualMachineCommands::ExecuteCommandSurrenderToEnemies;
+    m_pCommands[COMMAND_TAKE_GOLD_FROM_PLAYER] = &CVirtualMachineCommands::ExecuteCommandTakeGoldFromPlayer;
+    m_pCommands[COMMAND_TAN] = &CVirtualMachineCommands::ExecuteCommandMath;
+    m_pCommands[COMMAND_TOGGLE_DISTORTION] = &CVirtualMachineCommands::ExecuteCommandToggleDistortion;
+    m_pCommands[COMMAND_TOGGLE_HEX_GRID_PATCH] = &CVirtualMachineCommands::ExecuteCommandToggleHexGridPatch;
+    m_pCommands[COMMAND_TOGGLE_NOISE] = &CVirtualMachineCommands::ExecuteCommandToggleNoise;
+    m_pCommands[COMMAND_TRANSFORM_HENCHMAN] = &CVirtualMachineCommands::ExecuteCommandTransformHenchman;
+    m_pCommands[COMMAND_TURNS_TO_SECONDS] = &CVirtualMachineCommands::ExecuteCommandTimeConversions;
+    m_pCommands[COMMAND_UNLOAD_ROOM] = &CVirtualMachineCommands::ExecuteCommandUnloadRoom;
+    m_pCommands[COMMAND_UNLOCK_COMBAT_TARGET] = &CVirtualMachineCommands::ExecuteCommandUnlockCombatTarget;
+    m_pCommands[COMMAND_UPDATE_SCRIPTED_PROGRESS_STRING] = &CVirtualMachineCommands::ExecuteCommandUpdateScriptedProgressEntry;
+    m_pCommands[COMMAND_USE] = &CVirtualMachineCommands::ExecuteCommandArtPlaceableUse;
+    m_pCommands[COMMAND_UNLOCK_MG_GROUP] = &CVirtualMachineCommands::ExecuteCommandUnlockMGGroup;
+    m_pCommands[COMMAND_VECTOR] = &CVirtualMachineCommands::ExecuteCommandVector;
+    m_pCommands[COMMAND_VECTOR_MAGNITUDE] = &CVirtualMachineCommands::ExecuteCommandVectorMagnitude;
+    m_pCommands[COMMAND_VECTOR_NORMALIZE] = &CVirtualMachineCommands::ExecuteCommandVectorNormalize;
+    m_pCommands[COMMAND_VECTOR_TO_ANGLE] = &CVirtualMachineCommands::ExecuteCommandVectorConversions;
+    m_pCommands[COMMAND_WRITE_TO_SCORE_BOARD] = &CVirtualMachineCommands::ExecuteCommandWriteToScoreBoard;
+    m_pCommands[COMMAND_YARDS_TO_METERS] = &CVirtualMachineCommands::ExecuteCommandDistanceConversions;
+    m_pCommands[COMMAND_MG_CONFIRMATION] = &CVirtualMachineCommands::ExecuteCommandMGConfirmation;
+    m_pCommands[COMMAND_CREATE_JADE_MASTER_SAVE] = &CVirtualMachineCommands::ExecuteCommandCreateJadeMasterSave;
+}
+
 // PC 0x0047A4E0
 int CVirtualMachineCommands::ExecuteCommand(int nCommandId, int nParameters)
 {
@@ -1046,6 +1046,11 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int nEngineStructure, void
         return ((CScriptEvent*)pStructure)->SaveEvent(pRes, &cStruct);
     }
     return FALSE;
+}
+
+int CVirtualMachineCommands::ExecuteCommandSetNoise(int nCommandId, int nParameters)
+{
+    return 0;
 }
 
 // PC 0x0047A7B0
@@ -1117,6 +1122,23 @@ CExoString CVirtualMachineCommands::GetGameDefinedStructureName(int nEngineStruc
     return CExoString("");
 }
 
+// PC 0x0049C980
+void CVirtualMachineCommands::DestroyGameDefinedStructure(int nEngineStructure, void* pStructure)
+{
+    if (nEngineStructure == STRUCTURE_EFFECT)
+    {
+        delete (CGameEffect*)pStructure;
+    }
+    else if (nEngineStructure == STRUCTURE_LOCATION)
+    {
+        delete (CScriptLocation*)pStructure;
+    }
+    else if (nEngineStructure == STRUCTURE_EVENT)
+    {
+        delete (CScriptEvent*)pStructure;
+    }
+}
+
 // PC 0x0047A9F0
 void* CVirtualMachineCommands::CreateGameDefinedStructure(int nEngineStructure)
 {
@@ -1133,6 +1155,43 @@ void* CVirtualMachineCommands::CreateGameDefinedStructure(int nEngineStructure)
         return new CScriptEvent;
     }
     return NULL;
+}
+
+// PC 0x0049C9F0
+CExoString CVirtualMachineCommands::GetDebuggerLabelName(int nDebuggerLabel)
+{
+    if (nDebuggerLabel == 0)
+    {
+        return CExoString("Call Stack");
+    }
+    else if (nDebuggerLabel == 1)
+    {
+        return CExoString("Watch Window");
+    }
+    else if (nDebuggerLabel == 2)
+    {
+        return CExoString("Name");
+    }
+    else if (nDebuggerLabel == 3)
+    {
+        return CExoString("Value");
+    }
+    else if (nDebuggerLabel == 4)
+    {
+        return CExoString("Quit");
+    }
+    else if (nDebuggerLabel == 5)
+    {
+        return CExoString("Step Over");
+    }
+    else if (nDebuggerLabel == 6)
+    {
+        return CExoString("Step Into");
+    }
+    STR_RES strRes;
+    g_pExoBase->GetTlkTable()->Fetch(0xFFFFFFFF, strRes, 0, FALSE, TRUE);
+    CExoString sLabel = strRes.m_sString;
+    return sLabel;
 }
 
 // PC 0x0047AAD0
@@ -1855,6 +1914,127 @@ int CVirtualMachineCommands::ExecuteCommandPauseSound(int nCommandId, int nParam
     return 0;
 }
 
+// PC 0x0049CBC0
+int CVirtualMachineCommands::ExecuteCommandPerformStyleMove(int nCommandId, int nParameters)
+{
+    unsigned int oidPerformer;
+    unsigned int oidTarget;
+    int nMove;
+    int nReactionAnim;
+    int nEffect;
+    int nEffectParam;
+    float fEffectDuration;
+    int nMoveFlags;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopObject(&oidPerformer))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopObject(&oidTarget))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nMove))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nReactionAnim))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nEffect))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nEffectParam))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopFloat(&fEffectDuration))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (pVirtualMachine->StackPopInteger(&nMoveFlags))
+    {
+        CCreature* pPerformer = g_pAppBase->GetCampaign()->GetCreature(oidPerformer);
+        CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
+        if (pPerformer != NULL && !pPerformer->GetIsStunnedOrKnockedDown())
+        {
+            int bInterruptible = TRUE;
+            int bInterrupts = TRUE;
+            g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 1, &bInterruptible);
+            g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 2, &bInterrupts);
+            g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->AddNewCutsceneMove(pPerformer, pTarget, nMove, nReactionAnim, nEffect, nEffectParam, fEffectDuration, bInterruptible, bInterrupts);
+            if (g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->m_lMoves.GetSize() == 1)
+            {
+                g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->CleanCreatures();
+                unsigned __int64 nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+                g_pAppBase->m_pCombat->GetCutsceneMoveSystem()->GetCutsceneMove(0)->m_nStartTime = nStartTime;
+                g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->ExecuteNextCutsceneMove(0, TRUE);
+            }
+        }
+        return pVirtualMachine->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
+    }
+    return VM_ERROR_STACK_POP;
+}
+// PC 0x0049CDE0
+int CVirtualMachineCommands::ExecuteCommandPerformStyleMoveNoQueue(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidPerformer;
+    unsigned int oidTarget;
+    int nMove;
+    int nReactionAnim;
+    int nEffect;
+    int nEffectParam;
+    float fEffectDuration;
+    int nMoveFlags;
+    if (!pVirtualMachine->StackPopObject(&oidPerformer) ||
+        !pVirtualMachine->StackPopObject(&oidTarget) ||
+        !pVirtualMachine->StackPopInteger(&nMove) ||
+        !pVirtualMachine->StackPopInteger(&nReactionAnim) ||
+        !pVirtualMachine->StackPopInteger(&nEffect) ||
+        !pVirtualMachine->StackPopInteger(&nEffectParam) ||
+        !pVirtualMachine->StackPopFloat(&fEffectDuration) ||
+        !pVirtualMachine->StackPopInteger(&nMoveFlags))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CCreature* pPerformer = g_pAppBase->GetCampaign()->GetCreature(oidPerformer);
+    CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
+    if (pPerformer != NULL && !pPerformer->GetIsStunnedOrKnockedDown())
+    {
+        int nCurrentMove = pPerformer->m_nCutsceneMove;
+        pPerformer->m_pCombatAI->StopBlocking();
+        if (nCurrentMove != -1)
+        {
+            pPerformer->m_pCombatAnimation->SoftReset();
+            pPerformer->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+            g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->RemoveCutsceneMove(nCurrentMove, TRUE, FALSE);
+        }
+        else if (pPerformer->m_pCombatAnimation->IsAnimationPlaying())
+        {
+            pPerformer->m_pCombatAnimation->SoftReset();
+            pPerformer->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+        }
+        int bInterruptible = TRUE;
+        int bInterrupts = TRUE;
+        g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 1, &bInterruptible);
+        g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 2, &bInterrupts);
+        g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->AddNewCutsceneMove(pPerformer, pTarget, nMove, nReactionAnim, nEffect, nEffectParam, fEffectDuration, bInterruptible, bInterrupts);
+        unsigned __int64 nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+        g_pAppBase->m_pCombat->m_pCutsceneMoveSystem->GetCutsceneMove(0)->m_nStartTime = nStartTime;
+        int nLastMove = g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->m_lMoves.GetSize() - 1;
+        if (nCurrentMove != -1)
+        {
+            g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->PostMessage(2, g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->GetCutsceneMove(nLastMove));
+        }
+        g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->ExecuteNextCutsceneMove(nLastMove, TRUE);
+    }
+    return pVirtualMachine->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
 // PC 0x0047C6A0
 int CVirtualMachineCommands::ExecuteCommandPlaceableCastProjectile(int nCommandId, int nParameters)
 {
@@ -2240,6 +2420,110 @@ int CVirtualMachineCommands::ExecuteCommandActionWait(int nCommandId, int nParam
     return 0;
 }
 
+// PC 0x004A0A70
+int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nParameters)
+{
+    unsigned int oidTarget = OBJECT_INVALID;
+    int nResult = 0;
+    if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidTarget))
+    {
+        nResult = VM_ERROR_STACK_POP;
+    }
+    int nStyleIndex = -1;
+    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nStyleIndex))
+    {
+        nResult = VM_ERROR_STACK_POP;
+    }
+    int nLevel = 1;
+    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nLevel))
+    {
+        nResult = VM_ERROR_STACK_POP;
+    }
+    int nMapping = STYLEMAP_NONE;
+    if (nParameters > 3 && !g_pAppBase->GetVirtualMachine()->StackPopInteger(&nMapping))
+    {
+        nResult = VM_ERROR_STACK_POP;
+    }
+    int bDisplayFeedback = TRUE;
+    if (nParameters > 4)
+    {
+        if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&bDisplayFeedback))
+        {
+            nResult = VM_ERROR_STACK_POP;
+        }
+        bDisplayFeedback = bDisplayFeedback != 0;
+    }
+    if (oidTarget != OBJECT_INVALID)
+    {
+        CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
+        if (pCreature != NULL && nStyleIndex >= 0)
+        {
+            pCreature->AddStyle(nStyleIndex, (unsigned char)nLevel);
+            if (pCreature->AsCPlayerCreature() != NULL)
+            {
+                if (!Kiosk && bDisplayFeedback && !g_pAppBase->m_pCombat->GetStyleDuration(nStyleIndex))
+                {
+                    CPlayerCreature* pPlayer = pCreature->AsCPlayerCreature();
+                    pPlayer->m_cRewardFeedback.AddNewStyle(nStyleIndex);
+                }
+                if (nMapping != STYLEMAP_NONE)
+                {
+                    int nDefaultSlot = 0;
+                    if (nMapping == STYLEMAP_AUTO)
+                    {
+                        if (pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[0] == -1)
+                        {
+                            nDefaultSlot = 0;
+                        }
+                        else if (pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[1] == -1)
+                        {
+                            nDefaultSlot = 1;
+                        }
+                        else if (pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[2] == -1)
+                        {
+                            nDefaultSlot = 2;
+                        }
+                        else if (pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[3] == -1)
+                        {
+                            nDefaultSlot = 3;
+                        }
+                    }
+                    else
+                    {
+                        nDefaultSlot = nMapping - STYLEMAP_1;
+                    }
+                    int nStartSlot = 0;
+                    if (nMapping != STYLEMAP_AUTO)
+                    {
+                        nStartSlot = nMapping - STYLEMAP_1;
+                    }
+                    int nSlot;
+                    int nTries = 0;
+                    do
+                    {
+                        nSlot = (nTries + nStartSlot) % STYLEMAPPING_NUM_SLOTS;
+                        if (pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[nSlot] == -1)
+                        {
+                            break;
+                        }
+                        nTries++;
+                        if (nTries > STYLEMAPPING_NUM_SLOTS)
+                        {
+                            nSlot = nDefaultSlot;
+                        }
+                    } while (nTries <= STYLEMAPPING_NUM_SLOTS);
+                    pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[nSlot] = nStyleIndex;
+                    if (g_pAppBase->GetGuiManager()->m_pPanel108 != NULL)
+                    {
+                        ((CPanelCombatStyleSelector1*)g_pAppBase->GetGuiManager()->m_pPanel108)->SetupIcons(TRUE);
+                    }
+                }
+            }
+        }
+    }
+    return nResult;
+}
+
 // PC 0x0047D520
 int CVirtualMachineCommands::ExecuteCommandAddCombatStylePoints(int nCommandId, int nParameters)
 {
@@ -2263,6 +2547,26 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatStylePoints(int nCommandId, 
         }
     }
     return nResult;
+}
+
+// PC 0x0049FFA0
+int CVirtualMachineCommands::ExecuteCommandAddKnownRecipe(int nCommandId, int nParameters)
+{
+    int nRecipeIndex;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nRecipeIndex))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (nRecipeIndex >= 0)
+    {
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        if (!pPlayer->m_lKnownRecipes.Contains(nRecipeIndex))
+        {
+            pPlayer->m_lKnownRecipes.Add(nRecipeIndex);
+        }
+    }
+    return 0;
 }
 
 // PC 0x0047D5D0
@@ -2343,6 +2647,43 @@ int CVirtualMachineCommands::ExecuteCommandApplyEffectToObject(int nCommandId, i
         delete pEffect;
     }
     return 0;
+}
+
+// PC 0x0049D090
+int CVirtualMachineCommands::ExecuteCommandApplyStyleAdvanceLine(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidObject;
+    int nStyle;
+    int nRow;
+    if (pVirtualMachine->StackPopObject(&oidObject) &&
+        pVirtualMachine->StackPopInteger(&nStyle) &&
+        pVirtualMachine->StackPopInteger(&nRow))
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
+        if (pObject != NULL)
+        {
+            CCreature* pCreature = pObject->AsCCreature();
+            if (pCreature != NULL)
+            {
+                for (int nIndex = 0; nIndex < pCreature->m_lStyles.num; nIndex++)
+                {
+                    CStyleDescriptor* pStyle = pCreature->m_lStyles[nIndex];
+                    if (pStyle->m_nStyle == nStyle)
+                    {
+                        pCreature->ApplyStyleLevelUpRow(pStyle, nRow);
+                        pStyle->LoadWeaponDefinition();
+                        if (pCreature->IsActive() && pCreature->m_nCombatState != 0)
+                        {
+                            pCreature->EquipWeapons(FALSE);
+                        }
+                    }
+                }
+            }
+        }
+        return 0;
+    }
+    return VM_ERROR_STACK_POP;
 }
 
 // PC 0x0047D8B0
@@ -2608,6 +2949,41 @@ int CVirtualMachineCommands::ExecuteCommandAurPostString(int nCommandId, int nPa
     return 0;
 }
 
+// PC 0x004A0020
+int CVirtualMachineCommands::ExecuteCommandAssignCommand(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CObjectId oidSubject = CObjectId::INVALID_ID;
+    unsigned int oidActionSubject;
+    if (!pVirtualMachine->StackPopObject(&oidActionSubject))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    oidSubject = oidActionSubject;
+    void* pScript = NULL;
+    if (!pVirtualMachine->StackPopCommand(&pScript))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObject;
+    if (g_pAppBase->GetCampaign()->GetGameObject(oidSubject, &pObject) == CObjectStorage::RC_SUCCESS)
+    {
+        VM_DEBUG_PRINTF("AssignCommand to %s\n", pObject->m_sTag.CStr());
+        CObjectId oidCaller = CObjectId::INVALID_OID;
+        if (m_bValidObjectRunScript == TRUE)
+        {
+            oidCaller = m_oidObjectRunScript;
+        }
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, oidCaller, oidSubject, CAIMaster::EVENT_TIMED_EVENT, (CVirtualMachineScript*)pScript);
+        return 0;
+    }
+    if (pScript != NULL)
+    {
+        delete (CVirtualMachineScript*)pScript;
+    }
+    return 0;
+}
+
 //
 //
 //
@@ -4167,383 +4543,7 @@ int CVirtualMachineCommands::ExecuteCommandAurPostString(int nCommandId, int nPa
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x0047E160
 int CVirtualMachineCommands::ExecuteCommandAttachObjectToObject(int nCommandId, int nParameters)
 {
@@ -4681,7 +4681,7 @@ int CVirtualMachineCommands::ExecuteCommandBarkStringPlaying(int nCommandId, int
 //
 //
 //
-//
+
 // PC 0x0047E5C0
 int CVirtualMachineCommands::ExecuteCommandBeginConversation(int nCommandId, int nParameters)
 {
@@ -4768,9 +4768,6 @@ int CVirtualMachineCommands::ExecuteCommandBeginConversation(int nCommandId, int
     }
     return 0;
 }
-//
-//
-//
 
 // PC 0x0047E880
 int CVirtualMachineCommands::ExecuteCommandChangeFaction(int nCommandId, int nParameters)
@@ -4904,6 +4901,14 @@ int CVirtualMachineCommands::ExecuteCommandTransferItem(int nCommandId, int nPar
     return 0;
 }
 
+// PC 0x0049D190
+int CVirtualMachineCommands::ExecuteCommandCleanCutsceneMoveQueue(int nCommandId, int nParameters)
+{
+    g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->CleanCreatures();
+    g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->m_lMoves.num = 0;
+    return 0;
+}
+
 // PC 0x0047ECA0
 int CVirtualMachineCommands::ExecuteCommandClearAllActions(int nCommandId, int nParameters)
 {
@@ -4963,6 +4968,55 @@ int CVirtualMachineCommands::ExecuteCommandEffectDamage(int nCommandId, int nPar
     }
     delete pEffect;
     return nResult;
+}
+
+// PC 0x0049D1C0
+int CVirtualMachineCommands::ExecuteCommandDelayCommand(int nCommandId, int nParameters)
+{
+    void* pScript = NULL;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    float fSeconds;
+
+    if (!pVirtualMachine->StackPopFloat(&fSeconds))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopCommand(&pScript))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    VM_DEBUG_PRINTF("DelayCommand to future time: %f\n", fSeconds);
+    if (m_bValidObjectRunScript == TRUE)
+    {
+        CGameObject* pObject;
+        if (g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript, &pObject) == CObjectStorage::RC_SUCCESS)
+        {
+            CObjectId oidCaller = CObjectId::INVALID_OID;
+            if (m_bValidObjectRunScript == TRUE)
+            {
+                oidCaller = m_oidObjectRunScript;
+            }
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, (int)(fSeconds * 1000.0f), oidCaller, m_oidObjectRunScript, CAIMaster::EVENT_TIMED_EVENT, (CVirtualMachineScript*)pScript);
+            VM_DEBUG_PRINTF("DelayCommand successful.\n");
+            return 0;
+        }
+        VM_DEBUG_PRINTF("DelayCommand failed.  Object doesn't exist.\n");
+        if (pScript != NULL)
+        {
+            delete (CVirtualMachineScript*)pScript;
+            pScript = NULL;
+        }
+        VM_DEBUG_PRINTF("AtTime Denied.  Object doesn't exist.\n");
+        return 0;
+    }
+    VM_DEBUG_PRINTF("DelayCommand failed.  Not run from object.\n");
+    if (pScript != NULL)
+    {
+        delete (CVirtualMachineScript*)pScript;
+        pScript = NULL;
+    }
+    VM_DEBUG_PRINTF("AtTime Denied.  Not run from object.\n");
+    return 0;
 }
 
 // PC 0x0047EE20
@@ -5037,6 +5091,11 @@ int CVirtualMachineCommands::ExecuteCommandDestroyCrustEffect(int nCommandId, in
     return 0;
 }
 
+int CVirtualMachineCommands::ExecuteCommandSetForceDistortion(int nCommandId, int nParameters)
+{
+    return 0;
+}
+
 // PC 0x0047EFD0
 int CVirtualMachineCommands::ExecuteCommandDestroyObject(int nCommandId, int nParameters)
 {
@@ -5057,9 +5116,6 @@ int CVirtualMachineCommands::ExecuteCommandDestroyObject(int nCommandId, int nPa
     g_pAppBase->GetAIMaster()->AddEventDeltaTime(nCalendarDay, nTimeOfDay, m_oidObjectRunScript, oidDestroy, CAIMaster::EVENT_DESTROY_OBJECT, CAIVariantData());
     return 0;
 }
-//
-//
-//
 
 // PC 0x0047F0D0
 int CVirtualMachineCommands::ExecuteCommandDetachObject(int nCommandId, int nParameters)
@@ -6391,63 +6447,7 @@ int CVirtualMachineCommands::ExecuteCommandEffectResurrection(int nCommandId, in
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x00480340
 int CVirtualMachineCommands::ExecuteCommandEventConversation(int nCommandId, int nParameters)
 {
@@ -6463,7 +6463,6 @@ int CVirtualMachineCommands::ExecuteCommandEventConversation(int nCommandId, int
     }
     return 0;
 }
-//
 
 // PC 0x00480410
 int CVirtualMachineCommands::ExecuteCommandEventSpellCastAt(int nCommandId, int nParameters)
@@ -6609,6 +6608,7 @@ int CVirtualMachineCommands::ExecuteCommandExitPlaceableInput(int nCommandId, in
 //
 //
 //
+
 // PC 0x00480700
 int CVirtualMachineCommands::ExecuteCommandFadeObjectAlpha(int nCommandId, int nParameters)
 {
@@ -6663,7 +6663,6 @@ int CVirtualMachineCommands::ExecuteCommandFadeObjectAlpha(int nCommandId, int n
     }
     return pVirtualMachine->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
 }
-
 
 // PC 0x00480950
 int CVirtualMachineCommands::ExecuteCommandFadeScreen(int nCommandId, int nParameters)
@@ -6964,6 +6963,7 @@ int CVirtualMachineCommands::ExecuteCommandFloatToString(int nCommandId, int nPa
 //
 //
 //
+
 // PC 0x00480EB0
 int CVirtualMachineCommands::ExecuteCommandGet2DAEntry(int nCommandId, int nParameters)
 {
@@ -7028,48 +7028,6 @@ int CVirtualMachineCommands::ExecuteCommandGet2DAEntry(int nCommandId, int nPara
     }
     return nResult;
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00481110
 int CVirtualMachineCommands::ExecuteCommandGet2DASize(int nCommandId, int nParameters)
@@ -7168,9 +7126,6 @@ int CVirtualMachineCommands::ExecuteCommandGet2DAEntryByString(int nCommandId, i
     }
     return VM_ERROR_STACK_POP;
 }
-//
-//
-//
 
 // PC 0x00481430
 int CVirtualMachineCommands::ExecuteCommandGetE3Num(int nCommandId, int nParameters)
@@ -7452,9 +7407,6 @@ int CVirtualMachineCommands::ExecuteCommandGetBuildType(int nCommandId, int nPar
     }
     return pVirtualMachine->StackPushInteger(nBuildType) ? 0 : VM_ERROR_STACK_PUSH;
 }
-//
-//
-//
 
 // PC 0x00481C50
 int CVirtualMachineCommands::ExecuteCommandGetCameraTag(int nCommandId, int nParameters)
@@ -7706,9 +7658,6 @@ int CVirtualMachineCommands::ExecuteCommandGetSetCreatureEmotionalState(int nCom
     }
     return 0;
 }
-//
-//
-//
 
 // PC 0x00482380
 int CVirtualMachineCommands::ExecuteCommandSetDialogShotConstraint(int nCommandId, int nParameters)
@@ -7780,6 +7729,37 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatProbabilities(int nCommandId
     return pVirtualMachine->StackPushFloat(fProbability) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
+// PC 0x0049D3B0
+int CVirtualMachineCommands::ExecuteCommandGetCombatStyleLevel(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int nLevel = 0;
+    unsigned int oidCreature;
+    int nStyleId;
+    if (!pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    else
+    {
+        if (!pVirtualMachine->StackPopInteger(&nStyleId))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCreature);
+        if (pObject != NULL && pObject->AsCCreature() != NULL)
+        {
+            int nStyleIndex = pObject->AsCCreature()->GetStyleIndex(nStyleId);
+            if (nStyleIndex != -1)
+            {
+                CCreature* pCreature = pObject->AsCCreature();
+            nLevel = pCreature->m_lStyles[nStyleIndex]->m_nLevel;
+            }
+        }
+        return pVirtualMachine->StackPushInteger(nLevel) ? 0 : VM_ERROR_STACK_PUSH;
+    }
+}
+
 // PC 0x00482510
 int CVirtualMachineCommands::ExecuteCommandGetCombatTeam(int nCommandId, int nParameters)
 {
@@ -7797,6 +7777,11 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatTeam(int nCommandId, int nPa
         nCombatTeam = pObject->AsCCreature()->m_nCombatTeam;
     }
     return pVirtualMachine->StackPushInteger(nCombatTeam) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+int CVirtualMachineCommands::ExecuteCommandGetForceDistortion(int nCommandId, int nParameters)
+{
+    return 0;
 }
 
 // PC 0x004825A0
@@ -8201,6 +8186,88 @@ int CVirtualMachineCommands::ExecuteCommandGetDistanceToObject(int nCommandId, i
     return pVirtualMachine->StackPushFloat(fDistance) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
+// PC 0x0049D470
+int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidObject;
+
+    if (!pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObject;
+    BOOL bFound = FALSE;
+    if (g_pAppBase->GetCampaign()->GetGameObject(oidObject, &pObject) == CObjectStorage::RC_SUCCESS &&
+        pObject != NULL && pObject->GetEffects())
+    {
+        BOOL bAppliedEffect = TRUE;
+        if (pObject != NULL)
+        {
+            bFound = TRUE;
+            unsigned short nEffect;
+            if (nCommandId == COMMAND_GET_FIRST_EFFECT)
+            {
+                pObject->GetCGameObject_Effects()->m_nEffectListPosition = 0;
+                nEffect = 0;
+            }
+            else
+            {
+                nEffect = pObject->GetCGameObject_Effects()->m_nEffectListPosition;
+            }
+            CExoArrayList<CGameEffect*>* plEffects = pObject->GetCGameObject_Effects()->GetEffectList();
+            while (nEffect < plEffects->GetSize())
+            {
+                if ((*plEffects)[nEffect]->m_bExpose && (*plEffects)[nEffect]->GetType() != CEffectListHandler::EFFECT_EFFECT_ICON)
+                {
+                    if ((*plEffects)[nEffect]->GetDurationType() == CGameEffect::DURATION_TYPE_PERMANENT ||
+                        (*plEffects)[nEffect]->IsTemporaryDuration())
+                    {
+                        break;
+                    }
+                }
+                nEffect++;
+            }
+            CGameEffect* pEffect;
+            if (nEffect >= plEffects->GetSize())
+            {
+                pObject->GetCGameObject_Effects()->m_nEffectListPosition = 0;
+                pEffect = new CGameEffect(TRUE);
+                pEffect->m_nType = CEffectListHandler::EFFECT_INVALIDEFFECT;
+                bAppliedEffect = FALSE;
+            }
+            else
+            {
+                pEffect = (*plEffects)[nEffect];
+                pObject->GetCGameObject_Effects()->m_nEffectListPosition = nEffect + 1;
+            }
+            int nResult = 0;
+            if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT, pEffect))
+            {
+                nResult = VM_ERROR_STACK_PUSH;
+            }
+            if (!bAppliedEffect)
+            {
+                delete pEffect;
+            }
+            if (nResult)
+            {
+                return nResult;
+            }
+        }
+    }
+    if (!bFound)
+    {
+        CGameEffect cEffect(TRUE);
+        cEffect.m_nType = CEffectListHandler::EFFECT_INVALIDEFFECT;
+        if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT, &cEffect))
+        {
+            return VM_ERROR_STACK_PUSH;
+        }
+    }
+    return 0;
+}
+
 // PC 0x004831F0
 int CVirtualMachineCommands::ExecuteCommandGetEffectCreator(int nCommandId, int nParameters)
 {
@@ -8577,6 +8644,11 @@ int CVirtualMachineCommands::ExecuteCommandGetIsDoorActionPossible(int nCommandI
     }
 }
 
+int CVirtualMachineCommands::ExecuteCommandGetNoise(int nCommandId, int nParameters)
+{
+    return 0;
+}
+
 // PC 0x00483BB0
 int CVirtualMachineCommands::ExecuteCommandGetIsInCombat(int nCommandId, int nParameters)
 {
@@ -8613,6 +8685,11 @@ int CVirtualMachineCommands::ExecuteCommandGetIsInConversation(int nCommandId, i
         }
     }
     return pVirtualMachine->StackPushInteger(bInConversation) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+int CVirtualMachineCommands::ExecuteCommandAnimateForceDistortion(int nCommandId, int nParameters)
+{
+    return 0;
 }
 
 // PC 0x00483CA0
@@ -9330,218 +9407,141 @@ int CVirtualMachineCommands::ExecuteCommandGetInObject(int nCommandId, int nPara
         return pVirtualMachine->StackPushObject(oidResult) ? 0 : VM_ERROR_STACK_PUSH;
     }
 }
+
 //
-
-// PC 0x00484FD0
-int CVirtualMachineCommands::ExecuteCommandGetLastConversation(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    CExoString sConversation;
-
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
-    if (pObject != NULL && pObject->GetCGameObject_AI() != NULL)
-    {
-        CGameObject_AI* pAI = pObject->GetCGameObject_AI();
-        sConversation = pAI->m_cConversation.GetResRefStr();
-    }
-    if (pVirtualMachine->StackPushString(sConversation))
-    {
-        return VM_ERROR_STACK_PUSH;
-    }
-    return 0;
-}
-
-// PC 0x004850A0
-int CVirtualMachineCommands::ExecuteCommandGetLastDamager(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidDamager = CObjectId::INVALID_ID;
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
-    if (pObject != NULL)
-    {
-        oidDamager = pObject->m_oidLastTarget.m_nId;
-    }
-    return pVirtualMachine->StackPushObject(oidDamager) ? 0 : VM_ERROR_STACK_PUSH;
-}
-
-// PC 0x004850F0
-int CVirtualMachineCommands::ExecuteCommandGetLastDisarmed(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidDisarmed = OBJECT_INVALID;
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
-    if (pObject != NULL)
-    {
-        unsigned long nObjectType = pObject->m_oidSelf.GetObjectType();
-        if (nObjectType == OBJECT_TYPE_TRIGGER)
-        {
-            oidDisarmed = pObject->AsCTrigger()->GetLastDisarmed().m_nId;
-        }
-        else if (nObjectType == OBJECT_TYPE_PLACEABLE)
-        {
-            oidDisarmed = pObject->AsCArtPlaceable()->GetLastDisarmed().m_nId;
-        }
-    }
-    return pVirtualMachine->StackPushObject(oidDisarmed) ? 0 : VM_ERROR_STACK_PUSH;
-}
-
-// PC 0x00485190
-int CVirtualMachineCommands::ExecuteCommandGetLastHostileAttacker(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidAttacker = CObjectId::INVALID_ID;
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
-    if (pObject != NULL && pObject->AsCCreature() != NULL)
-    {
-        oidAttacker = pObject->AsCCreature()->m_oidLastCombatTarget.m_nId;
-    }
-    return pVirtualMachine->StackPushObject(oidAttacker) ? 0 : VM_ERROR_STACK_PUSH;
-}
-
-// PC 0x00485200
-int CVirtualMachineCommands::ExecuteCommandGetLastKiller(int nCommandId, int nParameters)
-{
-    unsigned int oidKiller = CObjectId::INVALID_ID;
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
-    if (pObject != NULL)
-    {
-        oidKiller = pObject->m_oidLastAttacker.m_nId;
-    }
-    return g_pAppBase->GetVirtualMachine()->StackPushObject(oidKiller) ? 0 : VM_ERROR_STACK_PUSH;
-}
-
-// PC 0x00485250
-int CVirtualMachineCommands::ExecuteCommandGetLastLockedBy(int nCommandId, int nParameters)
-{
-    unsigned int oidLocker = OBJECT_INVALID;
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
-    if (pObject != NULL && pObject->m_oidSelf.GetObjectType() == OBJECT_TYPE_PLACEABLE)
-    {
-        oidLocker = pObject->AsCArtPlaceable()->GetLastLockedBy().m_nId;
-    }
-    return g_pAppBase->GetVirtualMachine()->StackPushObject(oidLocker) ? 0 : VM_ERROR_STACK_PUSH;
-}
-
-// PC 0x004852D0
-int CVirtualMachineCommands::ExecuteCommandGetLastOpenedBy(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidOpener = OBJECT_INVALID;
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
-    if (pObject != NULL && pObject->AsCArtPlaceable() != NULL)
-    {
-        oidOpener = pObject->AsCArtPlaceable()->GetLastUsedBy().m_nId;
-    }
-    return pVirtualMachine->StackPushObject(oidOpener) ? 0 : VM_ERROR_STACK_PUSH;
-}
-
-// PC 0x00485350
-int CVirtualMachineCommands::ExecuteCommandGetItemAquired(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    int bAcquired = FALSE;
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
-    if (pObject != NULL && pObject->AsCCreature() != NULL)
-    {
-        bAcquired = pObject->AsCCreature()->m_bItemAcquired;
-    }
-    return pVirtualMachine->StackPushInteger(bAcquired) ? 0 : VM_ERROR_STACK_PUSH;
-}
-
-// PC 0x004853C0
-int CVirtualMachineCommands::ExecuteCommandGetLastSpeaker(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidSpeaker = OBJECT_INVALID;
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
-    if (pObject != NULL)
-    {
-        oidSpeaker = pObject->GetCGameObject_AI() ? pObject->GetCGameObject_AI()->m_oidDelayedConversation : OBJECT_INVALID;
-    }
-    return pVirtualMachine->StackPushObject(oidSpeaker) ? 0 : VM_ERROR_STACK_PUSH;
-}
-
-// PC 0x00485430
-int CVirtualMachineCommands::ExecuteCommandGetLastUnLockedBy(int nCommandId, int nParameters)
-{
-    unsigned int oidUnlocker = OBJECT_INVALID;
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
-    if (pObject != NULL && pObject->m_oidSelf.GetObjectType() == OBJECT_TYPE_PLACEABLE)
-    {
-        oidUnlocker = pObject->AsCArtPlaceable()->GetLastUnlockedBy().m_nId;
-    }
-    return g_pAppBase->GetVirtualMachine()->StackPushObject(oidUnlocker) ? 0 : VM_ERROR_STACK_PUSH;
-}
-
-// PC 0x004854B0
-int CVirtualMachineCommands::ExecuteCommandGetLastUsedBy(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
-    unsigned int oidUser = OBJECT_INVALID;
-    if (pObject->AsCArtPlaceable() != NULL)
-    {
-        oidUser = pObject->AsCArtPlaceable()->GetLastUsedBy().m_nId;
-    }
-    return pVirtualMachine->StackPushObject(oidUser) ? 0 : VM_ERROR_STACK_PUSH;
-}
-
-// PC 0x00485520
-int CVirtualMachineCommands::ExecuteCommandGetLastWorldMapDestination(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    CExoString sDestination;
-
-    sDestination = g_pAppBase->GetLastWorldMapDestination();
-    if (!pVirtualMachine->StackPushString(sDestination))
-    {
-        return VM_ERROR_STACK_PUSH;
-    }
-    return 0;
-}
-
-// PC 0x004855C0
-int CVirtualMachineCommands::ExecuteCommandGetLocation(int nCommandId, int nParameters)
-{
-    CScriptLocation lLocation;
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidTarget;
-
-    if (!pVirtualMachine->StackPopObject(&oidTarget))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    CGameObject* pObject;
-    if (g_pAppBase->GetCampaign()->GetGameObject(oidTarget, &pObject) == CObjectStorage::RC_SUCCESS && pObject != NULL && pObject->GetPositional())
-    {
-        lLocation = pObject->GetScriptLocation();
-    }
-    if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_LOCATION, &lLocation))
-    {
-        return VM_ERROR_STACK_PUSH;
-    }
-    return 0;
-}
-
-// PC 0x004856F0
-int CVirtualMachineCommands::ExecuteCommandGetLocked(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    int bLocked = FALSE;
-    unsigned int oidTarget;
-
-    if (!pVirtualMachine->StackPopObject(&oidTarget))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
-    if (pObject != NULL && pObject->AsCArtPlaceable() != NULL)
-    {
-        bLocked = pObject->AsCArtPlaceable()->m_bLocked;
-    }
-    return pVirtualMachine->StackPushInteger(bLocked) ? 0 : VM_ERROR_STACK_PUSH;
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -11279,6 +11279,216 @@ int CVirtualMachineCommands::ExecuteCommandGetJournalQuestExperience(int nComman
     return 0;
 }
 
+// PC 0x00484FD0
+int CVirtualMachineCommands::ExecuteCommandGetLastConversation(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CExoString sConversation;
+
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
+    if (pObject != NULL && pObject->GetCGameObject_AI() != NULL)
+    {
+        CGameObject_AI* pAI = pObject->GetCGameObject_AI();
+        sConversation = pAI->m_cConversation.GetResRefStr();
+    }
+    if (pVirtualMachine->StackPushString(sConversation))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
+// PC 0x004850A0
+int CVirtualMachineCommands::ExecuteCommandGetLastDamager(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidDamager = CObjectId::INVALID_ID;
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
+    if (pObject != NULL)
+    {
+        oidDamager = pObject->m_oidLastTarget.m_nId;
+    }
+    return pVirtualMachine->StackPushObject(oidDamager) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x004850F0
+int CVirtualMachineCommands::ExecuteCommandGetLastDisarmed(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidDisarmed = OBJECT_INVALID;
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
+    if (pObject != NULL)
+    {
+        unsigned long nObjectType = pObject->m_oidSelf.GetObjectType();
+        if (nObjectType == OBJECT_TYPE_TRIGGER)
+        {
+            oidDisarmed = pObject->AsCTrigger()->GetLastDisarmed().m_nId;
+        }
+        else if (nObjectType == OBJECT_TYPE_PLACEABLE)
+        {
+            oidDisarmed = pObject->AsCArtPlaceable()->GetLastDisarmed().m_nId;
+        }
+    }
+    return pVirtualMachine->StackPushObject(oidDisarmed) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x00485190
+int CVirtualMachineCommands::ExecuteCommandGetLastHostileAttacker(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidAttacker = CObjectId::INVALID_ID;
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
+    if (pObject != NULL && pObject->AsCCreature() != NULL)
+    {
+        oidAttacker = pObject->AsCCreature()->m_oidLastCombatTarget.m_nId;
+    }
+    return pVirtualMachine->StackPushObject(oidAttacker) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x00485200
+int CVirtualMachineCommands::ExecuteCommandGetLastKiller(int nCommandId, int nParameters)
+{
+    unsigned int oidKiller = CObjectId::INVALID_ID;
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
+    if (pObject != NULL)
+    {
+        oidKiller = pObject->m_oidLastAttacker.m_nId;
+    }
+    return g_pAppBase->GetVirtualMachine()->StackPushObject(oidKiller) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x00485250
+int CVirtualMachineCommands::ExecuteCommandGetLastLockedBy(int nCommandId, int nParameters)
+{
+    unsigned int oidLocker = OBJECT_INVALID;
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
+    if (pObject != NULL && pObject->m_oidSelf.GetObjectType() == OBJECT_TYPE_PLACEABLE)
+    {
+        oidLocker = pObject->AsCArtPlaceable()->GetLastLockedBy().m_nId;
+    }
+    return g_pAppBase->GetVirtualMachine()->StackPushObject(oidLocker) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x004852D0
+int CVirtualMachineCommands::ExecuteCommandGetLastOpenedBy(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidOpener = OBJECT_INVALID;
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
+    if (pObject != NULL && pObject->AsCArtPlaceable() != NULL)
+    {
+        oidOpener = pObject->AsCArtPlaceable()->GetLastUsedBy().m_nId;
+    }
+    return pVirtualMachine->StackPushObject(oidOpener) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x00485350
+int CVirtualMachineCommands::ExecuteCommandGetItemAquired(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int bAcquired = FALSE;
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
+    if (pObject != NULL && pObject->AsCCreature() != NULL)
+    {
+        bAcquired = pObject->AsCCreature()->m_bItemAcquired;
+    }
+    return pVirtualMachine->StackPushInteger(bAcquired) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x004853C0
+int CVirtualMachineCommands::ExecuteCommandGetLastSpeaker(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidSpeaker = OBJECT_INVALID;
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
+    if (pObject != NULL)
+    {
+        oidSpeaker = pObject->GetCGameObject_AI() ? pObject->GetCGameObject_AI()->m_oidDelayedConversation : OBJECT_INVALID;
+    }
+    return pVirtualMachine->StackPushObject(oidSpeaker) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x00485430
+int CVirtualMachineCommands::ExecuteCommandGetLastUnLockedBy(int nCommandId, int nParameters)
+{
+    unsigned int oidUnlocker = OBJECT_INVALID;
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
+    if (pObject != NULL && pObject->m_oidSelf.GetObjectType() == OBJECT_TYPE_PLACEABLE)
+    {
+        oidUnlocker = pObject->AsCArtPlaceable()->GetLastUnlockedBy().m_nId;
+    }
+    return g_pAppBase->GetVirtualMachine()->StackPushObject(oidUnlocker) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x004854B0
+int CVirtualMachineCommands::ExecuteCommandGetLastUsedBy(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
+    unsigned int oidUser = OBJECT_INVALID;
+    if (pObject->AsCArtPlaceable() != NULL)
+    {
+        oidUser = pObject->AsCArtPlaceable()->GetLastUsedBy().m_nId;
+    }
+    return pVirtualMachine->StackPushObject(oidUser) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x00485520
+int CVirtualMachineCommands::ExecuteCommandGetLastWorldMapDestination(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CExoString sDestination;
+
+    sDestination = g_pAppBase->GetLastWorldMapDestination();
+    if (!pVirtualMachine->StackPushString(sDestination))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
+// PC 0x004855C0
+int CVirtualMachineCommands::ExecuteCommandGetLocation(int nCommandId, int nParameters)
+{
+    CScriptLocation lLocation;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidTarget;
+
+    if (!pVirtualMachine->StackPopObject(&oidTarget))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObject;
+    if (g_pAppBase->GetCampaign()->GetGameObject(oidTarget, &pObject) == CObjectStorage::RC_SUCCESS && pObject != NULL && pObject->GetPositional())
+    {
+        lLocation = pObject->GetScriptLocation();
+    }
+    if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_LOCATION, &lLocation))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
+// PC 0x004856F0
+int CVirtualMachineCommands::ExecuteCommandGetLocked(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int bLocked = FALSE;
+    unsigned int oidTarget;
+
+    if (!pVirtualMachine->StackPopObject(&oidTarget))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
+    if (pObject != NULL && pObject->AsCArtPlaceable() != NULL)
+    {
+        bLocked = pObject->AsCArtPlaceable()->m_bLocked;
+    }
+    return pVirtualMachine->StackPushInteger(bLocked) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
 //
 //
 //
@@ -11500,217 +11710,7 @@ int CVirtualMachineCommands::ExecuteCommandGetJournalQuestExperience(int nComman
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x00485780
 int CVirtualMachineCommands::ExecuteCommandGetLockInfo(int nCommandId, int nParameters)
 {
@@ -12030,7 +12030,7 @@ int CVirtualMachineCommands::ExecuteCommandGetMaxHealth(int nCommandId, int nPar
 //
 //
 //
-//
+
 // PC 0x00485C70
 int CVirtualMachineCommands::ExecuteCommandGetMGStats(int nCommandId, int nParameters)
 {
@@ -12100,6 +12100,12 @@ int CVirtualMachineCommands::ExecuteCommandGetMovementRate(int nCommandId, int n
     return pVirtualMachine->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
+// PC 0x00485E20
+int CVirtualMachineCommands::ExecuteCommandGetMusicState(int nCommandId, int nParameters)
+{
+    return g_pAppBase->GetVirtualMachine()->StackPushInteger(g_pExoSound->m_nMusicState) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
 int CVirtualMachineCommands::ExecuteCommandGetIsEncounterCreature(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
@@ -12117,85 +12123,79 @@ int CVirtualMachineCommands::ExecuteCommandGetIsEncounterCreature(int nCommandId
     return pVirtualMachine->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
-// PC 0x00485E20
-int CVirtualMachineCommands::ExecuteCommandGetMusicState(int nCommandId, int nParameters)
-{
-    return g_pAppBase->GetVirtualMachine()->StackPushInteger(g_pExoSound->m_nMusicState) ? 0 : VM_ERROR_STACK_PUSH;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00485E50
 int CVirtualMachineCommands::ExecuteCommandGetNearestObject(int nCommandId, int nParameters)
 {
@@ -12290,6 +12290,82 @@ int CVirtualMachineCommands::ExecuteCommandGetNumberOfStyles(int nCommandId, int
         nStyles = pObject->AsCCreature()->GetNumValidStyles();
     }
     return pVirtualMachine->StackPushInteger(nStyles) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x0049D870
+int CVirtualMachineCommands::ExecuteCommandGetItemCount(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int nCount = 0;
+    unsigned int oidObject;
+    int nItemId;
+
+    if (!pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    else
+    {
+        if (!pVirtualMachine->StackPopInteger(&nItemId))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
+        if (pObject != NULL)
+        {
+            int nIndex;
+            if (pObject->GetCGameObject_Inventory()->FindItem((unsigned short)nItemId, &nIndex))
+            {
+                nCount = pObject->GetCGameObject_Inventory()->GetSlot(nIndex)->m_nCount;
+            }
+            else
+            {
+                nCount = -1;
+            }
+            if (pObject->AsCPlayerCreature() != NULL)
+            {
+                nCount += pObject->AsCPlayerCreature()->CountGemsOfType(nItemId);
+            }
+        }
+        return pVirtualMachine->StackPushInteger(nCount) ? 0 : VM_ERROR_STACK_PUSH;
+    }
+}
+// PC 0x0049D950
+int CVirtualMachineCommands::ExecuteCommandGetItem(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    static unsigned int oidGameObject = OBJECT_INVALID;
+    static int nItemIndex = 0;
+    int nItemId = 0;
+    if (nCommandId == COMMAND_GET_FIRST_ITEM_IN_INVENTORY)
+    {
+        if (!pVirtualMachine->StackPopObject(&oidGameObject))
+        {
+            oidGameObject = CObjectId::INVALID_ID;
+            return VM_ERROR_STACK_POP;
+        }
+        nItemIndex = 0;
+    }
+    else
+    {
+        nItemIndex++;
+    }
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidGameObject);
+    if (pObject != NULL)
+    {
+        const CInventorySlot* pSlot;
+        if (pObject->GetCGameObject_Inventory() != NULL &&
+            (pSlot = pObject->GetCGameObject_Inventory()->GetSlot(nItemIndex)) != NULL &&
+            pSlot->m_nCount != 0)
+        {
+            nItemId = pSlot->m_nItemId;
+        }
+        else
+        {
+            nItemId = -1;
+        }
+    }
+    return pVirtualMachine->StackPushInteger(nItemId) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
 // PC 0x004860E0
@@ -12488,83 +12564,7 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectConversationResref(int nComm
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x004863B0
 int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int nParameters)
 {
@@ -12735,16 +12735,6 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int 
     return VM_ERROR_STACK_POP;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00486E20
 int CVirtualMachineCommands::ExecuteCommandGetObjectScript(int nCommandId, int nParameters)
 {
@@ -12921,6 +12911,11 @@ int CVirtualMachineCommands::ExecuteCommandGetPlayer(int nCommandId, int nParame
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     return pVirtualMachine->StackPushObject(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+int CVirtualMachineCommands::ExecuteCommandAddCombatAreaTeam(int nCommandId, int nParameters)
+{
+    return 0;
 }
 
 // PC 0x00487340
@@ -13349,6 +13344,11 @@ int CVirtualMachineCommands::ExecuteCommandGetQuestActive(int nCommandId, int nP
 //
 //
 //
+//
+//
+//
+//
+
 // PC 0x004877C0
 int CVirtualMachineCommands::ExecuteCommandGetQuestComplete(int nCommandId, int nParameters)
 {
@@ -13398,7 +13398,7 @@ int CVirtualMachineCommands::ExecuteCommandGetQuestComplete(int nCommandId, int 
 //
 //
 //
-//
+
 // PC 0x00487950
 int CVirtualMachineCommands::ExecuteCommandGetQuestFailed(int nCommandId, int nParameters)
 {
@@ -13601,10 +13601,56 @@ int CVirtualMachineCommands::ExecuteCommandGetRunningRegisteredScript(int nComma
     return pVirtualMachine->StackPushInteger(g_pAppBase->GetCampaign()->m_nRunningRegisteredScript) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
+int g_nRunScriptVar = 0;
+
 // PC 0x00487EB0
 int CVirtualMachineCommands::ExecuteCommandGetRunScriptVar(int nCommandId, int nParameters)
 {
     return g_pAppBase->GetVirtualMachine()->StackPushInteger(g_nRunScriptVar) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x004A0CE0
+int CVirtualMachineCommands::ExecuteCommandGetScoreBoardPosition(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int nBoard;
+    int nScore;
+
+    if (!pVirtualMachine->StackPopInteger(&nBoard))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nScore))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CExoString sFile;
+    g_pRules->m_p2DArrays->GetScoreBoardsTable()->GetCExoStringEntry(nBoard, 1, &sFile);
+    CScoreList cScoreList;
+    cScoreList.Load(sFile, TRUE);
+    if (!pVirtualMachine->StackPushInteger(cScoreList.GetPosition(nScore)))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
+// PC 0x004A0140
+int CVirtualMachineCommands::ExecuteCommandClearScoreBoard(int nCommandId, int nParameters)
+{
+    int nBoard;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nBoard))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CExoString sFile;
+    g_pRules->m_p2DArrays->GetScoreBoardsTable()->GetCExoStringEntry(nBoard, 1, &sFile);
+    CScoreList cScoreList;
+    cScoreList.Load(sFile, TRUE);
+    cScoreList.Clear();
+    cScoreList.Save(sFile);
+    return 0;
 }
 
 // PC 0x00487EE0
@@ -14181,6 +14227,646 @@ int CVirtualMachineCommands::ExecuteCommandSetUserDefinedEventNumber(int nComman
     return 0;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x0049DA10
+int CVirtualMachineCommands::ExecuteCommandGetVar(int nCommandId, int nParameters)
+{
+    float fValue = 0.0f;
+    CExoString sName;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CExoString sValue;
+    int bPushed = TRUE;
+
+    if (!pVirtualMachine->StackPopString(&sName))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    int nIndex = 0;
+    if (!g_pRules->m_p2DArrays->GetGlobalsTable()->GetINTEntry(sName, 0, &nIndex))
+    {
+        EXOWARNING(FALSE, (CExoString("Global variable ") + sName + " not found, used in " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName).CStr());
+        return GLOBALS_ERROR_NOT_FOUND;
+    }
+    CExoString sType;
+    g_pRules->m_p2DArrays->GetGlobalsTable()->GetCExoStringEntry(sName, 1, &sType);
+    CScriptVarTable* pVarTable = g_pAppBase->GetCampaign()->GetVarTable();
+    switch (nCommandId)
+    {
+    case COMMAND_GET_GLOBAL_INT:
+        {
+            int nValue = pVarTable != NULL ? pVarTable->GetInt(nIndex, 0) : 0;
+            bPushed = pVirtualMachine->StackPushInteger(nValue);
+            VM_DEBUG_PRINTF((CExoString("GetGlobalInt called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + nValue).CStr());
+        }
+        break;
+    case COMMAND_GET_GLOBAL_BOOLEAN:
+        {
+            int nBit = nIndex % 32;
+            nIndex = (nIndex / 32) | 0x80000000;
+            int bValue = pVarTable != NULL ? (pVarTable->GetInt(nIndex, 0) & (1 << nBit)) != 0 : 0;
+            bPushed = pVirtualMachine->StackPushInteger(bValue);
+            VM_DEBUG_PRINTF((CExoString("GetGlobalBoolean called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + bValue).CStr());
+        }
+        break;
+    case COMMAND_GET_GLOBAL_FLOAT:
+        fValue = pVarTable != NULL ? pVarTable->GetFloat(nIndex, 0) : 0.0f;
+        bPushed = pVirtualMachine->StackPushFloat(fValue);
+        sValue.Format("%f", fValue);
+        VM_DEBUG_PRINTF((CExoString("GetGlobalFloat called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
+        break;
+    case COMMAND_ZZ_HIDDEN_GET_GLOBAL_STRING:
+        sValue = pVarTable != NULL ? pVarTable->GetString(nIndex, 0) : CExoString("");
+        bPushed = pVirtualMachine->StackPushString(sValue);
+        VM_DEBUG_PRINTF((CExoString("GetGlobalString called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
+        break;
+    case COMMAND_GET_GLOBAL_OBJECT:
+        {
+            unsigned long oidValue = (pVarTable != NULL ? pVarTable->GetObjectA(nIndex, 0) : CObjectId(OBJECT_INVALID)).m_nId;
+            bPushed = pVirtualMachine->StackPushObject(oidValue);
+            VM_DEBUG_PRINTF((CExoString("GetGlobalObject called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + oidValue).CStr());
+        }
+        break;
+    case COMMAND_ZZ_HIDDEN_GET_GLOBAL_LOCATION:
+        {
+            CScriptLocation cLocation;
+            if (pVarTable != NULL)
+            {
+                cLocation = pVarTable->GetLocation(nIndex, 0);
+            }
+            bPushed = pVirtualMachine->StackPushEngineStructure(STRUCTURE_LOCATION, &cLocation);
+            VM_DEBUG_PRINTF((CExoString("GetGlobalLocation called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value complex").CStr());
+        }
+        break;
+    }
+    if (!bPushed)
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
 // PC 0x00489430
 int CVirtualMachineCommands::ExecuteCommandGetVarLocal(int nCommandId, int nParameters)
 {
@@ -14267,20 +14953,6 @@ int CVirtualMachineCommands::ExecuteCommandGetVarLocal(int nCommandId, int nPara
     }
     return 0;
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x0048A260
 int CVirtualMachineCommands::ExecuteCommandGetWaypointByTag(int nCommandId, int nParameters)
@@ -14446,6 +15118,11 @@ int CVirtualMachineCommands::ExecuteCommandSetFogColour(int nCommandId, int nPar
     return 0;
 }
 
+int CVirtualMachineCommands::ExecuteCommandRemoveCombatAreaTeam(int nCommandId, int nParameters)
+{
+    return 0;
+}
+
 // PC 0x0048A7E0
 int CVirtualMachineCommands::ExecuteCommandGetFogNear(int nCommandId, int nParameters)
 {
@@ -14519,12 +15196,6 @@ int CVirtualMachineCommands::ExecuteCommandSetFogFar(int nCommandId, int nParame
         return VM_ERROR_STACK_POP;
     }
     g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetFogRange(fNear, fFar);
-    return 0;
-}
-
-// PC 0x0048AA20
-int CVirtualMachineCommands::ExecuteCommandSoundObjectSetVolume(int nCommandId, int nParameters)
-{
     return 0;
 }
 
@@ -14789,946 +15460,275 @@ int CVirtualMachineCommands::ExecuteCommandSetOceanWaveClip(int nCommandId, int 
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-// PC 0x0049DA10
-int CVirtualMachineCommands::ExecuteCommandGetVar(int nCommandId, int nParameters)
-{
-    float fValue = 0.0f;
-    CExoString sName;
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    CExoString sValue;
-    int bPushed = TRUE;
-
-    if (!pVirtualMachine->StackPopString(&sName))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    int nIndex = 0;
-    if (!g_pRules->m_p2DArrays->GetGlobalsTable()->GetINTEntry(sName, 0, &nIndex))
-    {
-        EXOWARNING(FALSE, (CExoString("Global variable ") + sName + " not found, used in " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName).CStr());
-        return GLOBALS_ERROR_NOT_FOUND;
-    }
-    CExoString sType;
-    g_pRules->m_p2DArrays->GetGlobalsTable()->GetCExoStringEntry(sName, 1, &sType);
-    CScriptVarTable* pVarTable = g_pAppBase->GetCampaign()->GetVarTable();
-    switch (nCommandId)
-    {
-    case COMMAND_GET_GLOBAL_INT:
-        {
-            int nValue = pVarTable != NULL ? pVarTable->GetInt(nIndex, 0) : 0;
-            bPushed = pVirtualMachine->StackPushInteger(nValue);
-            VM_DEBUG_PRINTF((CExoString("GetGlobalInt called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + nValue).CStr());
-        }
-        break;
-    case COMMAND_GET_GLOBAL_BOOLEAN:
-        {
-            int nBit = nIndex % 32;
-            nIndex = (nIndex / 32) | 0x80000000;
-            int bValue = pVarTable != NULL ? (pVarTable->GetInt(nIndex, 0) & (1 << nBit)) != 0 : 0;
-            bPushed = pVirtualMachine->StackPushInteger(bValue);
-            VM_DEBUG_PRINTF((CExoString("GetGlobalBoolean called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + bValue).CStr());
-        }
-        break;
-    case COMMAND_GET_GLOBAL_FLOAT:
-        fValue = pVarTable != NULL ? pVarTable->GetFloat(nIndex, 0) : 0.0f;
-        bPushed = pVirtualMachine->StackPushFloat(fValue);
-        sValue.Format("%f", fValue);
-        VM_DEBUG_PRINTF((CExoString("GetGlobalFloat called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
-        break;
-    case COMMAND_ZZ_HIDDEN_GET_GLOBAL_STRING:
-        sValue = pVarTable != NULL ? pVarTable->GetString(nIndex, 0) : CExoString("");
-        bPushed = pVirtualMachine->StackPushString(sValue);
-        VM_DEBUG_PRINTF((CExoString("GetGlobalString called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
-        break;
-    case COMMAND_GET_GLOBAL_OBJECT:
-        {
-            unsigned long oidValue = (pVarTable != NULL ? pVarTable->GetObjectA(nIndex, 0) : CObjectId(OBJECT_INVALID)).m_nId;
-            bPushed = pVirtualMachine->StackPushObject(oidValue);
-            VM_DEBUG_PRINTF((CExoString("GetGlobalObject called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + oidValue).CStr());
-        }
-        break;
-    case COMMAND_ZZ_HIDDEN_GET_GLOBAL_LOCATION:
-        {
-            CScriptLocation cLocation;
-            if (pVarTable != NULL)
-            {
-                cLocation = pVarTable->GetLocation(nIndex, 0);
-            }
-            bPushed = pVirtualMachine->StackPushEngineStructure(STRUCTURE_LOCATION, &cLocation);
-            VM_DEBUG_PRINTF((CExoString("GetGlobalLocation called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value complex").CStr());
-        }
-        break;
-    }
-    if (!bPushed)
-    {
-        return VM_ERROR_STACK_PUSH;
-    }
-    return 0;
-}
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0048ADF0
 int CVirtualMachineCommands::ExecuteCommandGetOceanWaveHeight(int nCommandId, int nParameters)
 {
@@ -15777,7 +15777,7 @@ int CVirtualMachineCommands::ExecuteCommandGetOceanWaveHeight(int nCommandId, in
 //
 //
 //
-//
+
 // PC 0x0048AEE0
 int CVirtualMachineCommands::ExecuteCommandSetOceanWaveHeight(int nCommandId, int nParameters)
 {
@@ -15825,7 +15825,7 @@ int CVirtualMachineCommands::ExecuteCommandSetOceanWaveHeight(int nCommandId, in
 //
 //
 //
-//
+
 // PC 0x0048AFF0
 int CVirtualMachineCommands::ExecuteCommandGetOceanWaveOffset(int nCommandId, int nParameters)
 {
@@ -15873,7 +15873,7 @@ int CVirtualMachineCommands::ExecuteCommandGetOceanWaveOffset(int nCommandId, in
 //
 //
 //
-//
+
 // PC 0x0048B0E0
 int CVirtualMachineCommands::ExecuteCommandSetOceanWaveOffset(int nCommandId, int nParameters)
 {
@@ -15942,7 +15942,7 @@ int CVirtualMachineCommands::ExecuteCommandSetOnClickedDeadTime(int nCommandId, 
 //
 //
 //
-//
+
 // PC 0x0048B230
 int CVirtualMachineCommands::ExecuteCommandGetOceanWaveFreq(int nCommandId, int nParameters)
 {
@@ -15990,7 +15990,7 @@ int CVirtualMachineCommands::ExecuteCommandGetOceanWaveFreq(int nCommandId, int 
 //
 //
 //
-//
+
 // PC 0x0048B320
 int CVirtualMachineCommands::ExecuteCommandSetOceanWaveFreq(int nCommandId, int nParameters)
 {
@@ -16038,7 +16038,7 @@ int CVirtualMachineCommands::ExecuteCommandSetOceanWaveFreq(int nCommandId, int 
 //
 //
 //
-//
+
 // PC 0x0048B430
 int CVirtualMachineCommands::ExecuteCommandGetOceanWaveDirX(int nCommandId, int nParameters)
 {
@@ -16086,7 +16086,7 @@ int CVirtualMachineCommands::ExecuteCommandGetOceanWaveDirX(int nCommandId, int 
 //
 //
 //
-//
+
 // PC 0x0048B520
 int CVirtualMachineCommands::ExecuteCommandSetOceanWaveDirX(int nCommandId, int nParameters)
 {
@@ -16134,7 +16134,7 @@ int CVirtualMachineCommands::ExecuteCommandSetOceanWaveDirX(int nCommandId, int 
 //
 //
 //
-//
+
 // PC 0x0048B630
 int CVirtualMachineCommands::ExecuteCommandGetOceanWaveDirY(int nCommandId, int nParameters)
 {
@@ -16182,7 +16182,7 @@ int CVirtualMachineCommands::ExecuteCommandGetOceanWaveDirY(int nCommandId, int 
 //
 //
 //
-//
+
 // PC 0x0048B720
 int CVirtualMachineCommands::ExecuteCommandSetOceanWaveDirY(int nCommandId, int nParameters)
 {
@@ -17040,6 +17040,25 @@ int CVirtualMachineCommands::ExecuteCommandAnimateRestoreRoomDefaults(int nComma
     return 0;
 }
 
+// PC 0x0049EA30
+int CVirtualMachineCommands::ExecuteCommandAnimateSaturation(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    float fSaturation;
+    float fTime;
+
+    if (!pVirtualMachine->StackPopFloat(&fSaturation) ||
+        !pVirtualMachine->StackPopFloat(&fTime))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    Vector vColor(0.0f, 0.0f, 0.0f);
+    float fCurrentSaturation;
+    AurGetSaturationParams(&vColor, &fCurrentSaturation);
+    g_pAppBase->m_cInterpManager.AddOrReplace(new CInterpNode<float, void>(fCurrentSaturation, fSaturation, fTime, FadeSaturation, NULL, NULL));
+    return 0;
+}
+
 // PC 0x0048DBD0
 int CVirtualMachineCommands::ExecuteCommandAnimateWindDirection(int nCommandId, int nParameters)
 {
@@ -17646,6 +17665,870 @@ int CVirtualMachineCommands::ExecuteCommandLoadAMPFile(int nCommandId, int nPara
     return 0;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x004A0270
+int CVirtualMachineCommands::ExecuteCommandLoadTaskGroup(int nCommandId, int nParameters)
+{
+    CExoString sQuest;
+    int bAdded = FALSE;
+    CResRef cQuest;
+    int bResult = FALSE;
+    int bNewQuest = FALSE;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int nTaskGroup;
+
+    if (!pVirtualMachine->StackPopString(&sQuest))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nTaskGroup))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    BOOL bReset = FALSE;
+    if (nCommandId == COMMAND_RESET_TASK_GROUP)
+    {
+        bReset = TRUE;
+    }
+    cQuest = sQuest;
+    if (g_pAppBase->GetCampaign() != NULL &&
+        g_pAppBase->GetCampaign()->GetPlayerCreature() != NULL)
+    {
+        CJournal* pJournal = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pJournal;
+        if (pJournal != NULL)
+        {
+            CQuest* pQuest = pJournal->GetQuestByResRef(cQuest);
+            BOOL bFailed = FALSE;
+            if (pQuest == NULL)
+            {
+                pQuest = pJournal->AddQuest(cQuest);
+                if (pQuest == NULL)
+                {
+                    CExoString sError;
+                    sError.Format("ExecuteCommandLoadTaskGroup(): Failed to add quest '%s'\n", sQuest.CStr());
+                    EXOWARNING(FALSE, sError.CStr());
+                    bFailed = TRUE;
+                }
+                else
+                {
+                    pQuest->m_bActive = TRUE;
+                    bAdded = TRUE;
+                    bNewQuest = TRUE;
+                    CFloatyText cFloaty;
+                    cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
+                    cFloaty.m_fDuration = 2.0f;
+                    cFloaty.m_fScale = 1.8f;
+                    cFloaty.m_fHeight = 1.8f;
+                    cFloaty.SetText(TLK_STRREF_JOURNAL_UPDATED);
+                    CFloatyManager().AddElementFireAndForget(cFloaty);
+                    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
+                    {
+                        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0, NULL, -1);
+                    }
+                }
+            }
+            if (!bFailed)
+            {
+                if (bReset)
+                {
+                    for (int nGroup = 0; nGroup < pQuest->m_lstTaskGroups.num; nGroup++)
+                    {
+                        CTaskGroup* pGroup = pQuest->GetTaskGroup(nGroup);
+                        if (pGroup != NULL)
+                        {
+                            pGroup->SetActive(FALSE);
+                        }
+                    }
+                    if (!bAdded)
+                    {
+                        pQuest->m_bActive = TRUE;
+                        CFloatyText cFloaty;
+                        cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
+                        cFloaty.m_fDuration = 2.0f;
+                        cFloaty.m_fScale = 1.8f;
+                        cFloaty.m_fHeight = 1.8f;
+                        cFloaty.SetText(TLK_STRREF_JOURNAL_UPDATED);
+                        CFloatyManager().AddElementFireAndForget(cFloaty);
+                        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
+                        {
+                            ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0, NULL, -1);
+                        }
+                    }
+                }
+                BOOL bGroupActive = FALSE;
+                if (!bNewQuest)
+                {
+                    for (int nGroup = 0; !bGroupActive && nGroup < pQuest->m_lstTaskGroups.num; nGroup++)
+                    {
+                        CTaskGroup* pGroup = pQuest->GetTaskGroup(nGroup);
+                        bGroupActive = bGroupActive || (pGroup != NULL && pGroup->m_bActive);
+                    }
+                }
+                CTaskGroup* pTaskGroup;
+                if (!bGroupActive && (pTaskGroup = pQuest->GetTaskGroupByIdentifier(nTaskGroup)) != NULL)
+                {
+                    pTaskGroup->SetActive(TRUE);
+                    bResult = TRUE;
+                }
+            }
+        }
+    }
+    if (!pVirtualMachine->StackPushInteger(bResult))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
 // PC 0x0048EC30
 int CVirtualMachineCommands::ExecuteCommandLocation(int nCommandId, int nParameters)
 {
@@ -17901,23 +18784,6 @@ int CVirtualMachineCommands::ExecuteCommandMoviePlay(int nCommandId, int nParame
     return 0;
 }
 
-int CVirtualMachineCommands::ExecuteCommandMoviePlayBlocking(int nCommandId, int nParameters)
-{
-    CExoString sMovie;
-
-    if (!g_pAppBase->GetVirtualMachine()->StackPopString(&sMovie))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    CExoString sSecondMovie;
-    if (nParameters > 1 && !g_pAppBase->GetVirtualMachine()->StackPopString(&sSecondMovie))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    g_pAppBase->PlayBlockingMovie(sMovie, sSecondMovie);
-    return 0;
-}
-
 // PC 0x0048F4A0
 int CVirtualMachineCommands::ExecuteCommandMovieStop(int nCommandId, int nParameters)
 {
@@ -18087,6 +18953,23 @@ int CVirtualMachineCommands::ExecuteCommandOverrideHeadMaterial(int nCommandId, 
         }
     }
     return pVirtualMachine->StackPushInteger(nResult) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+int CVirtualMachineCommands::ExecuteCommandMoviePlayBlocking(int nCommandId, int nParameters)
+{
+    CExoString sMovie;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopString(&sMovie))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CExoString sSecondMovie;
+    if (nParameters > 1 && !g_pAppBase->GetVirtualMachine()->StackPopString(&sSecondMovie))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    g_pAppBase->PlayBlockingMovie(sMovie, sSecondMovie);
+    return 0;
 }
 
 // PC 0x0048FB10
@@ -18409,122 +19292,6 @@ int CVirtualMachineCommands::ExecuteCommandPlaySoundSet(int nCommandId, int nPar
     if (pObject->GetSoundSource())
     {
         pObject->SoundSource_PlaySoundSetEntry(sSoundSet);
-    }
-    return 0;
-}
-
-//
-//
-// PC 0x004A0270
-int CVirtualMachineCommands::ExecuteCommandLoadTaskGroup(int nCommandId, int nParameters)
-{
-    CExoString sQuest;
-    int bAdded = FALSE;
-    CResRef cQuest;
-    int bResult = FALSE;
-    int bNewQuest = FALSE;
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    int nTaskGroup;
-
-    if (!pVirtualMachine->StackPopString(&sQuest))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    if (!pVirtualMachine->StackPopInteger(&nTaskGroup))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    BOOL bReset = FALSE;
-    if (nCommandId == COMMAND_RESET_TASK_GROUP)
-    {
-        bReset = TRUE;
-    }
-    cQuest = sQuest;
-    if (g_pAppBase->GetCampaign() != NULL &&
-        g_pAppBase->GetCampaign()->GetPlayerCreature() != NULL)
-    {
-        CJournal* pJournal = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pJournal;
-        if (pJournal != NULL)
-        {
-            CQuest* pQuest = pJournal->GetQuestByResRef(cQuest);
-            BOOL bFailed = FALSE;
-            if (pQuest == NULL)
-            {
-                pQuest = pJournal->AddQuest(cQuest);
-                if (pQuest == NULL)
-                {
-                    CExoString sError;
-                    sError.Format("ExecuteCommandLoadTaskGroup(): Failed to add quest '%s'\n", sQuest.CStr());
-                    EXOWARNING(FALSE, sError.CStr());
-                    bFailed = TRUE;
-                }
-                else
-                {
-                    pQuest->m_bActive = TRUE;
-                    bAdded = TRUE;
-                    bNewQuest = TRUE;
-                    CFloatyText cFloaty;
-                    cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
-                    cFloaty.m_fDuration = 2.0f;
-                    cFloaty.m_fScale = 1.8f;
-                    cFloaty.m_fHeight = 1.8f;
-                    cFloaty.SetText(TLK_STRREF_JOURNAL_UPDATED);
-                    CFloatyManager().AddElementFireAndForget(cFloaty);
-                    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
-                    {
-                        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0, NULL, -1);
-                    }
-                }
-            }
-            if (!bFailed)
-            {
-                if (bReset)
-                {
-                    for (int nGroup = 0; nGroup < pQuest->m_lstTaskGroups.num; nGroup++)
-                    {
-                        CTaskGroup* pGroup = pQuest->GetTaskGroup(nGroup);
-                        if (pGroup != NULL)
-                        {
-                            pGroup->SetActive(FALSE);
-                        }
-                    }
-                    if (!bAdded)
-                    {
-                        pQuest->m_bActive = TRUE;
-                        CFloatyText cFloaty;
-                        cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
-                        cFloaty.m_fDuration = 2.0f;
-                        cFloaty.m_fScale = 1.8f;
-                        cFloaty.m_fHeight = 1.8f;
-                        cFloaty.SetText(TLK_STRREF_JOURNAL_UPDATED);
-                        CFloatyManager().AddElementFireAndForget(cFloaty);
-                        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
-                        {
-                            ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0, NULL, -1);
-                        }
-                    }
-                }
-                BOOL bGroupActive = FALSE;
-                if (!bNewQuest)
-                {
-                    for (int nGroup = 0; !bGroupActive && nGroup < pQuest->m_lstTaskGroups.num; nGroup++)
-                    {
-                        CTaskGroup* pGroup = pQuest->GetTaskGroup(nGroup);
-                        bGroupActive = bGroupActive || (pGroup != NULL && pGroup->m_bActive);
-                    }
-                }
-                CTaskGroup* pTaskGroup;
-                if (!bGroupActive && (pTaskGroup = pQuest->GetTaskGroupByIdentifier(nTaskGroup)) != NULL)
-                {
-                    pTaskGroup->SetActive(TRUE);
-                    bResult = TRUE;
-                }
-            }
-        }
-    }
-    if (!pVirtualMachine->StackPushInteger(bResult))
-    {
-        return VM_ERROR_STACK_PUSH;
     }
     return 0;
 }
@@ -18863,6 +19630,34 @@ int CVirtualMachineCommands::ExecuteCommandRemoveFogOfWarFromArea(int nCommandId
     return 0;
 }
 
+// PC 0x0049EAF0
+int CVirtualMachineCommands::ExecuteCommandRemoveFromAllCombatAreas(int nCommandId, int nParameters)
+{
+    int nResult = 0;
+    unsigned int oidObject = OBJECT_INVALID;
+
+    if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidObject))
+    {
+        CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidObject);
+        if (pCreature != NULL)
+        {
+            for (int nArea = 0; nArea < pCreature->m_pTriggerList->m_lTriggers.GetSize(); nArea++)
+            {
+                CTrigger* pCombatArea = pCreature->m_pTriggerList->GetCombatArea(nArea, FALSE);
+                if (pCombatArea != NULL)
+                {
+                    pCombatArea->m_pCombatAreaInfo->RemoveParticipant(oidObject);
+                }
+            }
+        }
+    }
+    else
+    {
+        nResult = VM_ERROR_STACK_POP;
+    }
+    return nResult;
+}
+
 // PC 0x00491020
 int CVirtualMachineCommands::ExecuteCommandRemoveQuest(int nCommandId, int nParameters)
 {
@@ -19035,7 +19830,6 @@ int CVirtualMachineCommands::ExecuteCommandRestoreCreatureMaterial(int nCommandI
     }
     return VM_ERROR_STACK_POP;
 }
-//
 
 // PC 0x004914E0
 int CVirtualMachineCommands::ExecuteCommandRestoreFXStates(int nCommandId, int nParameters)
@@ -19067,6 +19861,11 @@ int CVirtualMachineCommands::ExecuteCommandRestoreVisibilityGraph(int nCommandId
         bResult = g_pAppBase->GetCampaign()->GetActiveArea()->RestoreVisibilityGraph();
     }
     return pVirtualMachine->StackPushInteger(bResult) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+int CVirtualMachineCommands::ExecuteCommandEffectPoison(int nCommandId, int nParameters)
+{
+    return 0;
 }
 
 // PC 0x004915A0
@@ -19278,6 +20077,7 @@ int CVirtualMachineCommands::ExecuteCommandCombatMoveCreature(int nCommandId, in
     }
     return 0;
 }
+
 //
 //
 //
@@ -20100,807 +20900,7 @@ int CVirtualMachineCommands::ExecuteCommandCombatMoveCreature(int nCommandId, in
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x00491DD0
 int CVirtualMachineCommands::ExecuteCommandCreate2DAEffect(int nCommandId, int nParameters)
 {
@@ -20960,7 +20960,7 @@ int CVirtualMachineCommands::ExecuteCommandCreate2DAEffect(int nCommandId, int n
 //
 //
 //
-//
+
 // PC 0x00491F40
 int CVirtualMachineCommands::ExecuteCommandCreate2DAEffectByLabel(int nCommandId, int nParameters)
 {
@@ -21104,7 +21104,7 @@ int CVirtualMachineCommands::ExecuteCommandEffectEvade(int nCommandId, int nPara
 //
 //
 //
-//
+
 // PC 0x00492230
 int CVirtualMachineCommands::ExecuteCommandCompleteQuest(int nCommandId, int nParameters)
 {
@@ -21211,9 +21211,6 @@ int CVirtualMachineCommands::ExecuteCommandCreateRandomReward(int nCommandId, in
     }
     return 0;
 }
-//
-//
-//
 
 // PC 0x00492620
 int CVirtualMachineCommands::ExecuteCommandRollDice(int nCommandId, int nParameters)
@@ -21461,9 +21458,6 @@ int CVirtualMachineCommands::ExecuteCommandSetAvoidCombatState(int nCommandId, i
     }
     return VM_ERROR_STACK_POP;
 }
-//
-//
-//
 
 // PC 0x00492CD0
 int CVirtualMachineCommands::ExecuteCommandSetCalendar(int nCommandId, int nParameters)
@@ -21610,8 +21604,6 @@ int CVirtualMachineCommands::ExecuteCommandSetCreatureSpeed(int nCommandId, int 
     }
     return VM_ERROR_STACK_POP;
 }
-//
-//
 
 // PC 0x004931A0
 int CVirtualMachineCommands::ExecuteCommandSetCurrentStyle(int nCommandId, int nParameters)
@@ -21737,6 +21729,11 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCounterOn(int nCommandId, in
         CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
         pPanel->m_lblCount.m_bEnabled = bOn;
     }
+    return 0;
+}
+
+int CVirtualMachineCommands::ExecuteCommandGetSaturation(int nCommandId, int nParameters)
+{
     return 0;
 }
 
@@ -23225,6 +23222,9 @@ int CVirtualMachineCommands::ExecuteCommandSetOverrideEffectDuration(int nComman
 //
 //
 //
+//
+//
+
 // PC 0x00494A60
 int CVirtualMachineCommands::ExecuteCommandSetPCAlignment(int nCommandId, int nParameters)
 {
@@ -23424,7 +23424,7 @@ int CVirtualMachineCommands::ExecuteCommandSetPosition(int nCommandId, int nPara
 //
 //
 //
-//
+
 // PC 0x00494D90
 int CVirtualMachineCommands::ExecuteCommandSetQuestActive(int nCommandId, int nParameters)
 {
@@ -23463,7 +23463,6 @@ int CVirtualMachineCommands::ExecuteCommandSetQuestActive(int nCommandId, int nP
     }
     return 0;
 }
-//
 
 // PC 0x00494F20
 int CVirtualMachineCommands::ExecuteCommandSetRecoveryTime(int nCommandId, int nParameters)
@@ -23509,6 +23508,11 @@ int CVirtualMachineCommands::ExecuteCommandSetRegisteredScript(int nCommandId, i
     {
         g_pAppBase->m_pCampaign->SetRegisteredScript(sScript);
     }
+    return 0;
+}
+
+int CVirtualMachineCommands::ExecuteCommandHaveSaveGames(int nCommandId, int nParameters)
+{
     return 0;
 }
 
@@ -23795,10 +23799,6 @@ int CVirtualMachineCommands::ExecuteCommandGetUserDefinedEventNumber(int nComman
 //
 //
 //
-//
-//
-//
-//
 
 // PC 0x0049EBA0
 int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameters)
@@ -23962,7 +23962,7 @@ int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameter
 //
 //
 //
-//
+
 // PC 0x00495600
 int CVirtualMachineCommands::ExecuteCommandSetVarLocal(int nCommandId, int nParameters)
 {
@@ -24110,6 +24110,35 @@ int CVirtualMachineCommands::ExecuteCommandSetXP(int nCommandId, int nParameters
     {
         g_pAppBase->GetCampaign()->GetPlayerCreature()->SetCurrentExperience(nXpAmount);
     }
+    return 0;
+}
+
+// PC 0x0049FB30
+int CVirtualMachineCommands::ExecuteCommandShowAmuletGui(int nCommandId, int nParameters)
+{
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pPlayer != NULL)
+    {
+        pPlayer->m_cRewardFeedback.m_nExperienceEarned = 0;
+        pPlayer->m_cRewardFeedback.m_nMoneyEarned = 0;
+        pPlayer->m_cRewardFeedback.m_lAcquiredItems.num = 0;
+        pPlayer->m_cRewardFeedback.m_lNewStyles.num = 0;
+        pPlayer->m_cRewardFeedback.m_lLostItems.num = 0;
+    }
+    CExoString sOnExitScript;
+
+    if (nParameters > 0 && !g_pAppBase->GetVirtualMachine()->StackPopString(&sOnExitScript))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP) == NULL)
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_IN_GAME_LOOP, 0);
+    }
+    CPanelInGameLoop* pRing = (CPanelInGameLoop*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP);
+    pRing->SetActivePage(PANEL_AMULET);
+    pRing->SetExitScript(sOnExitScript);
+    pRing->LockCurrentPage(TRUE);
     return 0;
 }
 
@@ -24474,6 +24503,11 @@ int CVirtualMachineCommands::ExecuteCommandStringConversions(int nCommandId, int
     {
         return VM_ERROR_STACK_PUSH;
     }
+    return 0;
+}
+
+int CVirtualMachineCommands::ExecuteCommandAnimateNoise(int nCommandId, int nParameters)
+{
     return 0;
 }
 
@@ -24923,41 +24957,7 @@ int CVirtualMachineCommands::ExecuteCommandTimeConversions(int nCommandId, int n
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x004978C0
 int CVirtualMachineCommands::ExecuteCommandToggleDistortion(int nCommandId, int nParameters)
 {
@@ -25173,6 +25173,39 @@ int CVirtualMachineCommands::ExecuteCommandVectorNormalize(int nCommandId, int n
     return pVirtualMachine->StackPushVector(vResult) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
+// PC 0x004A0690
+int CVirtualMachineCommands::ExecuteCommandWriteToScoreBoard(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CExoString sName;
+    int nBoard;
+    int nScore;
+
+    if (!pVirtualMachine->StackPopInteger(&nBoard))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopString(&sName))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nScore))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CExoString sFile;
+    g_pRules->m_p2DArrays->GetScoreBoardsTable()->GetCExoStringEntry(nBoard, 1, &sFile);
+    CScoreList cScoreList;
+    cScoreList.Load(sFile, TRUE);
+    CScoreEntry* pEntry = new CScoreEntry;
+    pEntry->m_nScore = nScore;
+    pEntry->m_sName.m_dwStringRef = STRREF_INVALID;
+    pEntry->m_sName.m_sString = sName;
+    cScoreList.m_lEntries.Add(pEntry);
+    cScoreList.Save(sFile);
+    return 0;
+}
+
 // PC 0x00497F70
 int CVirtualMachineCommands::ExecuteCommandSpeedBlur(int nCommandId, int nParameters)
 {
@@ -25246,6 +25279,35 @@ int CVirtualMachineCommands::ExecuteCommandEndCutscene(int nCommandId, int nPara
     }
     g_pAppBase->GetCampaign()->EndCutscene(bWideScreen, TRUE, bResetCamPos);
     return 0;
+}
+
+// PC 0x004A0850
+int CVirtualMachineCommands::ExecuteCommandEndGame(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CExoString sEndMovie;
+    if (!pVirtualMachine->StackPopString(&sEndMovie))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    else
+    {
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+        CPanelLoadingScreen* pLoadingScreen = (CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN);
+        pLoadingScreen->m_lMovies.Add(sEndMovie);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(0xFFFFFFFF, TRUE);
+        int nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
+        int nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
+        UpdateScreen(FALSE, TRUE);
+        CRebootInfo* pRebootInfo = new CRebootInfoEndGame;
+        pRebootInfo->m_nScreenIndex = nScreenIndex;
+        pRebootInfo->m_nMovieIndex = nMovieIndex;
+        g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+        return 0;
+    }
 }
 
 // PC 0x004981A0
@@ -26366,69 +26428,7 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneGetSpeakerListener(int nComma
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x00499520
 int CVirtualMachineCommands::ExecuteCommandCutsceneGetObjectAnim(int nCommandId, int nParameters)
 {
@@ -27327,7 +27327,7 @@ int CVirtualMachineCommands::ExecuteCommandGetOwner(int nCommandId, int nParamet
 //
 //
 //
-//
+
 // PC 0x0049A620
 int CVirtualMachineCommands::ExecuteCommandGetPCAlignment(int nCommandId, int nParameters)
 {
@@ -27365,7 +27365,7 @@ int CVirtualMachineCommands::ExecuteCommandGetPCAlignment(int nCommandId, int nP
 //
 //
 //
-//
+
 // PC 0x0049A660
 int CVirtualMachineCommands::ExecuteCommandGetIsTimeOfDay(int nCommandId, int nParameters)
 {
@@ -27534,6 +27534,12 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatAreaEnterable(int nCommandId
         nResult = VM_ERROR_STACK_POP;
     }
     return nResult;
+}
+
+// PC 0x0048AA20
+int CVirtualMachineCommands::ExecuteCommandSoundObjectSetVolume(int nCommandId, int nParameters)
+{
+    return 0;
 }
 
 // PC 0x0049AAD0
@@ -27793,13 +27799,7 @@ int CVirtualMachineCommands::ExecuteCommandRemoveCombatAreaParticipant(int nComm
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x0049AD20
 int CVirtualMachineCommands::ExecuteCommandRemoveCombatStyle(int nCommandId, int nParameters)
 {
@@ -27924,6 +27924,32 @@ int CVirtualMachineCommands::ExecuteCommandGetIsCombatAreaActive(int nCommandId,
         nResult = VM_ERROR_STACK_POP;
     }
     if (!g_pAppBase->GetVirtualMachine()->StackPushInteger(bActive))
+    {
+        nResult = VM_ERROR_STACK_PUSH;
+    }
+    return nResult;
+}
+
+// PC 0x0049FC70
+int CVirtualMachineCommands::ExecuteCommandGetCombatAreaTotalParticipants(int nCommandId, int nParameters)
+{
+    unsigned int oidCombatArea = OBJECT_INVALID;
+    int nResult = 0;
+    int nParticipants = 0;
+
+    if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCombatArea))
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCombatArea);
+        if (pObject != NULL && pObject->AsCTrigger() != NULL && pObject->AsCTrigger()->m_pCombatAreaInfo != NULL)
+        {
+            nParticipants = pObject->AsCTrigger()->m_pCombatAreaInfo->m_lParticipants.num;
+        }
+    }
+    else
+    {
+        nResult = VM_ERROR_STACK_POP;
+    }
+    if (!g_pAppBase->GetVirtualMachine()->StackPushInteger(nParticipants))
     {
         nResult = VM_ERROR_STACK_PUSH;
     }
@@ -28173,6 +28199,97 @@ int CVirtualMachineCommands::ExecuteCommandHint(int nCommandId, int nParameters)
     CHint* pHint = new CHint;
     pHint->m_nStrRef = nStrRef;
     pHint->Post(fDelay);
+    return 0;
+}
+
+// PC 0x0049FD20
+int CVirtualMachineCommands::ExecuteCommandShowTutorial(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CExoString sConversation;
+    int nType;
+    int nStrRef;
+    if (!pVirtualMachine->StackPopInteger(&nType))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nStrRef))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (nParameters > 2)
+    {
+        if (!pVirtualMachine->StackPopString(&sConversation))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+    }
+    CTutorial cTutorial;
+    eTutorial nTutorial;
+    switch (nType)
+    {
+    case 0:
+        nTutorial = TUTORIAL_MOVE;
+        break;
+    case 1:
+        nTutorial = TUTORIAL_FOCUS;
+        break;
+    case 2:
+        nTutorial = TUTORIAL_TARGET_SWITCH;
+        break;
+    case 3:
+        nTutorial = TUTORIAL_EVADE;
+        break;
+    case 4:
+        nTutorial = TUTORIAL_STYLE_SWITCH;
+        break;
+    case 5:
+        nTutorial = TUTORIAL_STYLE_DEMON;
+        break;
+    case 6:
+        nTutorial = TUTORIAL_GENERAL_TEXT;
+        break;
+    case 7:
+        nTutorial = TUTORIAL_BUTTON_A;
+        break;
+    case 8:
+        nTutorial = TUTORIAL_BUTTON_B;
+        break;
+    case 9:
+        nTutorial = TUTORIAL_BUTTON_X;
+        break;
+    case 10:
+        nTutorial = TUTORIAL_BUTTON_Y;
+        break;
+    case 11:
+        nTutorial = TUTORIAL_BUTTON_AB;
+        break;
+    case 12:
+        nTutorial = TUTORIAL_BUTTON_AX;
+        break;
+    case 13:
+        nTutorial = TUTORIAL_BUTTON_DPAD;
+        break;
+    case 14:
+        nTutorial = TUTORIAL_BUTTON_BLACK;
+        break;
+    case 15:
+        nTutorial = TUTORIAL_BUTTON_WHITE;
+        break;
+    case 16:
+        nTutorial = TUTORIAL_BUTTON_BACK;
+        break;
+    case 17:
+        nTutorial = TUTORIAL_BUTTON_START;
+        break;
+    case 18:
+        nTutorial = TUTORIAL_TEXT;
+        break;
+    default:
+        nTutorial = TUTORIAL_NONE;
+        break;
+    }
+    cTutorial.ShowTutorial(nTutorial, nStrRef, sConversation, CObjectId(m_oidObjectRunScript));
     return 0;
 }
 
@@ -28470,7 +28587,6 @@ int CVirtualMachineCommands::ExecuteCommandStartMinigame(int nCommandId, int nPa
     }
     return nResult;
 }
-//
 
 //
 //
@@ -28901,123 +29017,7 @@ int CVirtualMachineCommands::ExecuteCommandStartMinigame(int nCommandId, int nPa
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 // PC 0x0049C020
 int CVirtualMachineCommands::ExecuteCommandMGConfirmation(int nCommandId, int nParameters)
 {
@@ -29073,11 +29073,7 @@ int CVirtualMachineCommands::ExecuteCommandMGConfirmation(int nCommandId, int nP
     }
     return nResult;
 }
-//
-//
-//
-//
-//
+
 // PC 0x0049C370
 int CVirtualMachineCommands::ExecuteCommandLockCurrentStyle(int nCommandId, int nParameters)
 {
@@ -29233,2021 +29229,4 @@ int CVirtualMachineCommands::ExecuteCommandCreateJadeMasterSave(int nCommandId, 
 {
     g_pAppBase->GetCampaign()->SaveJadeMaster();
     return 0;
-}
-// PC 0x0049C980
-void CVirtualMachineCommands::DestroyGameDefinedStructure(int nEngineStructure, void* pStructure)
-{
-    if (nEngineStructure == STRUCTURE_EFFECT)
-    {
-        delete (CGameEffect*)pStructure;
-    }
-    else if (nEngineStructure == STRUCTURE_LOCATION)
-    {
-        delete (CScriptLocation*)pStructure;
-    }
-    else if (nEngineStructure == STRUCTURE_EVENT)
-    {
-        delete (CScriptEvent*)pStructure;
-    }
-}
-// PC 0x0049C9F0
-CExoString CVirtualMachineCommands::GetDebuggerLabelName(int nDebuggerLabel)
-{
-    if (nDebuggerLabel == 0)
-    {
-        return CExoString("Call Stack");
-    }
-    else if (nDebuggerLabel == 1)
-    {
-        return CExoString("Watch Window");
-    }
-    else if (nDebuggerLabel == 2)
-    {
-        return CExoString("Name");
-    }
-    else if (nDebuggerLabel == 3)
-    {
-        return CExoString("Value");
-    }
-    else if (nDebuggerLabel == 4)
-    {
-        return CExoString("Quit");
-    }
-    else if (nDebuggerLabel == 5)
-    {
-        return CExoString("Step Over");
-    }
-    else if (nDebuggerLabel == 6)
-    {
-        return CExoString("Step Into");
-    }
-    STR_RES strRes;
-    g_pExoBase->GetTlkTable()->Fetch(0xFFFFFFFF, strRes, 0, FALSE, TRUE);
-    CExoString sLabel = strRes.m_sString;
-    return sLabel;
-}
-// PC 0x0049CBC0
-int CVirtualMachineCommands::ExecuteCommandPerformStyleMove(int nCommandId, int nParameters)
-{
-    unsigned int oidPerformer;
-    unsigned int oidTarget;
-    int nMove;
-    int nReactionAnim;
-    int nEffect;
-    int nEffectParam;
-    float fEffectDuration;
-    int nMoveFlags;
-
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    if (!pVirtualMachine->StackPopObject(&oidPerformer))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    if (!pVirtualMachine->StackPopObject(&oidTarget))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    if (!pVirtualMachine->StackPopInteger(&nMove))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    if (!pVirtualMachine->StackPopInteger(&nReactionAnim))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    if (!pVirtualMachine->StackPopInteger(&nEffect))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    if (!pVirtualMachine->StackPopInteger(&nEffectParam))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    if (!pVirtualMachine->StackPopFloat(&fEffectDuration))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    if (pVirtualMachine->StackPopInteger(&nMoveFlags))
-    {
-        CCreature* pPerformer = g_pAppBase->GetCampaign()->GetCreature(oidPerformer);
-        CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
-        if (pPerformer != NULL && !pPerformer->GetIsStunnedOrKnockedDown())
-        {
-            int bInterruptible = TRUE;
-            int bInterrupts = TRUE;
-            g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 1, &bInterruptible);
-            g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 2, &bInterrupts);
-            g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->AddNewCutsceneMove(pPerformer, pTarget, nMove, nReactionAnim, nEffect, nEffectParam, fEffectDuration, bInterruptible, bInterrupts);
-            if (g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->m_lMoves.num == 1)
-            {
-                g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->CleanCreatures();
-                unsigned __int64 nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
-                g_pAppBase->m_pCombat->GetCutsceneMoveSystem()->GetCutsceneMove(0)->m_nStartTime = nStartTime;
-                g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->ExecuteNextCutsceneMove(0, TRUE);
-            }
-        }
-        return pVirtualMachine->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
-    }
-    return VM_ERROR_STACK_POP;
-}
-// PC 0x0049CDE0
-int CVirtualMachineCommands::ExecuteCommandPerformStyleMoveNoQueue(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidPerformer;
-    unsigned int oidTarget;
-    int nMove;
-    int nReactionAnim;
-    int nEffect;
-    int nEffectParam;
-    float fEffectDuration;
-    int nMoveFlags;
-    if (!pVirtualMachine->StackPopObject(&oidPerformer) ||
-        !pVirtualMachine->StackPopObject(&oidTarget) ||
-        !pVirtualMachine->StackPopInteger(&nMove) ||
-        !pVirtualMachine->StackPopInteger(&nReactionAnim) ||
-        !pVirtualMachine->StackPopInteger(&nEffect) ||
-        !pVirtualMachine->StackPopInteger(&nEffectParam) ||
-        !pVirtualMachine->StackPopFloat(&fEffectDuration) ||
-        !pVirtualMachine->StackPopInteger(&nMoveFlags))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    CCreature* pPerformer = g_pAppBase->GetCampaign()->GetCreature(oidPerformer);
-    CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
-    if (pPerformer != NULL && !pPerformer->GetIsStunnedOrKnockedDown())
-    {
-        int nCurrentMove = pPerformer->m_nCutsceneMove;
-        pPerformer->m_pCombatAI->StopBlocking();
-        if (nCurrentMove != -1)
-        {
-            pPerformer->m_pCombatAnimation->SoftReset();
-            pPerformer->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
-            g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->RemoveCutsceneMove(nCurrentMove, TRUE, FALSE);
-        }
-        else if (pPerformer->m_pCombatAnimation->IsAnimationPlaying())
-        {
-            pPerformer->m_pCombatAnimation->SoftReset();
-            pPerformer->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
-        }
-        int bInterruptible = TRUE;
-        int bInterrupts = TRUE;
-        g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 1, &bInterruptible);
-        g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 2, &bInterrupts);
-        g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->AddNewCutsceneMove(pPerformer, pTarget, nMove, nReactionAnim, nEffect, nEffectParam, fEffectDuration, bInterruptible, bInterrupts);
-        unsigned __int64 nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
-        g_pAppBase->m_pCombat->m_pCutsceneMoveSystem->GetCutsceneMove(0)->m_nStartTime = nStartTime;
-        int nLastMove = g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->m_lMoves.num - 1;
-        if (nCurrentMove != -1)
-        {
-            g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->PostMessage(2, g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->GetCutsceneMove(nLastMove));
-        }
-        g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->ExecuteNextCutsceneMove(nLastMove, TRUE);
-    }
-    return pVirtualMachine->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
-}
-// PC 0x0049D090
-int CVirtualMachineCommands::ExecuteCommandApplyStyleAdvanceLine(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidObject;
-    int nStyle;
-    int nRow;
-    if (pVirtualMachine->StackPopObject(&oidObject) &&
-        pVirtualMachine->StackPopInteger(&nStyle) &&
-        pVirtualMachine->StackPopInteger(&nRow))
-    {
-        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
-        if (pObject != NULL)
-        {
-            CCreature* pCreature = pObject->AsCCreature();
-            if (pCreature != NULL)
-            {
-                for (int nIndex = 0; nIndex < pCreature->m_lStyles.num; nIndex++)
-                {
-                    CStyleDescriptor* pStyle = pCreature->m_lStyles[nIndex];
-                    if (pStyle->m_nStyle == nStyle)
-                    {
-                        pCreature->ApplyStyleLevelUpRow(pStyle, nRow);
-                        pStyle->LoadWeaponDefinition();
-                        if (pCreature->IsActive() && pCreature->m_nCombatState != 0)
-                        {
-                            pCreature->EquipWeapons(FALSE);
-                        }
-                    }
-                }
-            }
-        }
-        return 0;
-    }
-    return VM_ERROR_STACK_POP;
-}
-// PC 0x0049D190
-int CVirtualMachineCommands::ExecuteCommandCleanCutsceneMoveQueue(int nCommandId, int nParameters)
-{
-    g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->CleanCreatures();
-    g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->m_lMoves.num = 0;
-    return 0;
-}
-// PC 0x0049D1C0
-int CVirtualMachineCommands::ExecuteCommandDelayCommand(int nCommandId, int nParameters)
-{
-    void* pScript = NULL;
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    float fSeconds;
-
-    if (!pVirtualMachine->StackPopFloat(&fSeconds))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    if (!pVirtualMachine->StackPopCommand(&pScript))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    VM_DEBUG_PRINTF("DelayCommand to future time: %f\n", fSeconds);
-    if (m_bValidObjectRunScript == TRUE)
-    {
-        CGameObject* pObject;
-        if (g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript, &pObject) == CObjectStorage::RC_SUCCESS)
-        {
-            CObjectId oidCaller = CObjectId::INVALID_OID;
-            if (m_bValidObjectRunScript == TRUE)
-            {
-                oidCaller = m_oidObjectRunScript;
-            }
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, (int)(fSeconds * 1000.0f), oidCaller, m_oidObjectRunScript, CAIMaster::EVENT_TIMED_EVENT, (CVirtualMachineScript*)pScript);
-            VM_DEBUG_PRINTF("DelayCommand successful.\n");
-            return 0;
-        }
-        VM_DEBUG_PRINTF("DelayCommand failed.  Object doesn't exist.\n");
-        if (pScript != NULL)
-        {
-            delete (CVirtualMachineScript*)pScript;
-            pScript = NULL;
-        }
-        VM_DEBUG_PRINTF("AtTime Denied.  Object doesn't exist.\n");
-        return 0;
-    }
-    VM_DEBUG_PRINTF("DelayCommand failed.  Not run from object.\n");
-    if (pScript != NULL)
-    {
-        delete (CVirtualMachineScript*)pScript;
-        pScript = NULL;
-    }
-    VM_DEBUG_PRINTF("AtTime Denied.  Not run from object.\n");
-    return 0;
-}
-// PC 0x0049D3B0
-int CVirtualMachineCommands::ExecuteCommandGetCombatStyleLevel(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    int nLevel = 0;
-    unsigned int oidCreature;
-    int nStyleId;
-    if (!pVirtualMachine->StackPopObject(&oidCreature))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    else
-    {
-        if (!pVirtualMachine->StackPopInteger(&nStyleId))
-        {
-            return VM_ERROR_STACK_POP;
-        }
-        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCreature);
-        if (pObject != NULL && pObject->AsCCreature() != NULL)
-        {
-            int nStyleIndex = pObject->AsCCreature()->GetStyleIndex(nStyleId);
-            if (nStyleIndex != -1)
-            {
-                CCreature* pCreature = pObject->AsCCreature();
-            nLevel = pCreature->m_lStyles[nStyleIndex]->m_nLevel;
-            }
-        }
-        return pVirtualMachine->StackPushInteger(nLevel) ? 0 : VM_ERROR_STACK_PUSH;
-    }
-}
-// PC 0x0049D470
-int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidObject;
-
-    if (!pVirtualMachine->StackPopObject(&oidObject))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    CGameObject* pObject;
-    BOOL bFound = FALSE;
-    if (g_pAppBase->GetCampaign()->GetGameObject(oidObject, &pObject) == CObjectStorage::RC_SUCCESS &&
-        pObject != NULL && pObject->GetEffects())
-    {
-        BOOL bAppliedEffect = TRUE;
-        if (pObject != NULL)
-        {
-            bFound = TRUE;
-            unsigned short nEffect;
-            if (nCommandId == COMMAND_GET_FIRST_EFFECT)
-            {
-                pObject->GetCGameObject_Effects()->m_nEffectListPosition = 0;
-                nEffect = 0;
-            }
-            else
-            {
-                nEffect = pObject->GetCGameObject_Effects()->m_nEffectListPosition;
-            }
-            CExoArrayList<CGameEffect*>* plEffects = pObject->GetCGameObject_Effects()->GetEffectList();
-            while (nEffect < plEffects->GetSize())
-            {
-                if ((*plEffects)[nEffect]->m_bExpose && (*plEffects)[nEffect]->GetType() != CEffectListHandler::EFFECT_EFFECT_ICON)
-                {
-                    if ((*plEffects)[nEffect]->GetDurationType() == CGameEffect::DURATION_TYPE_PERMANENT ||
-                        (*plEffects)[nEffect]->IsTemporaryDuration())
-                    {
-                        break;
-                    }
-                }
-                nEffect++;
-            }
-            CGameEffect* pEffect;
-            if (nEffect >= plEffects->GetSize())
-            {
-                pObject->GetCGameObject_Effects()->m_nEffectListPosition = 0;
-                pEffect = new CGameEffect(TRUE);
-                pEffect->m_nType = CEffectListHandler::EFFECT_INVALIDEFFECT;
-                bAppliedEffect = FALSE;
-            }
-            else
-            {
-                pEffect = (*plEffects)[nEffect];
-                pObject->GetCGameObject_Effects()->m_nEffectListPosition = nEffect + 1;
-            }
-            int nResult = 0;
-            if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT, pEffect))
-            {
-                nResult = VM_ERROR_STACK_PUSH;
-            }
-            if (!bAppliedEffect)
-            {
-                delete pEffect;
-            }
-            if (nResult)
-            {
-                return nResult;
-            }
-        }
-    }
-    if (!bFound)
-    {
-        CGameEffect cEffect(TRUE);
-        cEffect.m_nType = CEffectListHandler::EFFECT_INVALIDEFFECT;
-        if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT, &cEffect))
-        {
-            return VM_ERROR_STACK_PUSH;
-        }
-    }
-    return 0;
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x0049D870
-int CVirtualMachineCommands::ExecuteCommandGetItemCount(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    int nCount = 0;
-    unsigned int oidObject;
-    int nItemId;
-
-    if (!pVirtualMachine->StackPopObject(&oidObject))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    else
-    {
-        if (!pVirtualMachine->StackPopInteger(&nItemId))
-        {
-            return VM_ERROR_STACK_POP;
-        }
-        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
-        if (pObject != NULL)
-        {
-            int nIndex;
-            if (pObject->GetCGameObject_Inventory()->FindItem((unsigned short)nItemId, &nIndex))
-            {
-                nCount = pObject->GetCGameObject_Inventory()->GetSlot(nIndex)->m_nCount;
-            }
-            else
-            {
-                nCount = -1;
-            }
-            if (pObject->AsCPlayerCreature() != NULL)
-            {
-                nCount += pObject->AsCPlayerCreature()->CountGemsOfType(nItemId);
-            }
-        }
-        return pVirtualMachine->StackPushInteger(nCount) ? 0 : VM_ERROR_STACK_PUSH;
-    }
-}
-// PC 0x0049D950
-int CVirtualMachineCommands::ExecuteCommandGetItem(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    static unsigned int oidGameObject = OBJECT_INVALID;
-    static int nItemIndex = 0;
-    int nItemId = 0;
-    if (nCommandId == COMMAND_GET_FIRST_ITEM_IN_INVENTORY)
-    {
-        if (!pVirtualMachine->StackPopObject(&oidGameObject))
-        {
-            oidGameObject = CObjectId::INVALID_ID;
-            return VM_ERROR_STACK_POP;
-        }
-        nItemIndex = 0;
-    }
-    else
-    {
-        nItemIndex++;
-    }
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidGameObject);
-    if (pObject != NULL)
-    {
-        const CInventorySlot* pSlot;
-        if (pObject->GetCGameObject_Inventory() != NULL &&
-            (pSlot = pObject->GetCGameObject_Inventory()->GetSlot(nItemIndex)) != NULL &&
-            pSlot->m_nCount != 0)
-        {
-            nItemId = pSlot->m_nItemId;
-        }
-        else
-        {
-            nItemId = -1;
-        }
-    }
-    return pVirtualMachine->StackPushInteger(nItemId) ? 0 : VM_ERROR_STACK_PUSH;
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x0049EA30
-int CVirtualMachineCommands::ExecuteCommandAnimateSaturation(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    float fSaturation;
-    float fTime;
-
-    if (!pVirtualMachine->StackPopFloat(&fSaturation) ||
-        !pVirtualMachine->StackPopFloat(&fTime))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    Vector vColor(0.0f, 0.0f, 0.0f);
-    float fCurrentSaturation;
-    AurGetSaturationParams(&vColor, &fCurrentSaturation);
-    g_pAppBase->m_cInterpManager.AddOrReplace(new CInterpNode<float, void>(fCurrentSaturation, fSaturation, fTime, FadeSaturation, NULL, NULL));
-    return 0;
-}
-// PC 0x0049EAF0
-int CVirtualMachineCommands::ExecuteCommandRemoveFromAllCombatAreas(int nCommandId, int nParameters)
-{
-    int nResult = 0;
-    unsigned int oidObject = OBJECT_INVALID;
-
-    if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidObject))
-    {
-        CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidObject);
-        if (pCreature != NULL)
-        {
-            for (int nArea = 0; nArea < pCreature->m_pTriggerList->m_lTriggers.num; nArea++)
-            {
-                CTrigger* pCombatArea = pCreature->m_pTriggerList->GetCombatArea(nArea, FALSE);
-                if (pCombatArea != NULL)
-                {
-                    pCombatArea->m_pCombatAreaInfo->RemoveParticipant(oidObject);
-                }
-            }
-        }
-    }
-    else
-    {
-        nResult = VM_ERROR_STACK_POP;
-    }
-    return nResult;
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x0049FB30
-int CVirtualMachineCommands::ExecuteCommandShowAmuletGui(int nCommandId, int nParameters)
-{
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (pPlayer != NULL)
-    {
-        pPlayer->m_cRewardFeedback.m_nExperienceEarned = 0;
-        pPlayer->m_cRewardFeedback.m_nMoneyEarned = 0;
-        pPlayer->m_cRewardFeedback.m_lAcquiredItems.num = 0;
-        pPlayer->m_cRewardFeedback.m_lNewStyles.num = 0;
-        pPlayer->m_cRewardFeedback.m_lLostItems.num = 0;
-    }
-    CExoString sOnExitScript;
-
-    if (nParameters > 0 && !g_pAppBase->GetVirtualMachine()->StackPopString(&sOnExitScript))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP) == NULL)
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_IN_GAME_LOOP, 0);
-    }
-    CPanelInGameLoop* pRing = (CPanelInGameLoop*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP);
-    pRing->SetActivePage(PANEL_AMULET);
-    pRing->SetExitScript(sOnExitScript);
-    pRing->LockCurrentPage(TRUE);
-    return 0;
-}
-// PC 0x0049FC70
-int CVirtualMachineCommands::ExecuteCommandGetCombatAreaTotalParticipants(int nCommandId, int nParameters)
-{
-    unsigned int oidCombatArea = OBJECT_INVALID;
-    int nResult = 0;
-    int nParticipants = 0;
-
-    if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCombatArea))
-    {
-        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCombatArea);
-        if (pObject != NULL && pObject->AsCTrigger() != NULL && pObject->AsCTrigger()->m_pCombatAreaInfo != NULL)
-        {
-            nParticipants = pObject->AsCTrigger()->m_pCombatAreaInfo->m_lParticipants.num;
-        }
-    }
-    else
-    {
-        nResult = VM_ERROR_STACK_POP;
-    }
-    if (!g_pAppBase->GetVirtualMachine()->StackPushInteger(nParticipants))
-    {
-        nResult = VM_ERROR_STACK_PUSH;
-    }
-    return nResult;
-}
-// PC 0x0049FD20
-int CVirtualMachineCommands::ExecuteCommandShowTutorial(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    CExoString sConversation;
-    int nType;
-    int nStrRef;
-    if (!pVirtualMachine->StackPopInteger(&nType))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    if (!pVirtualMachine->StackPopInteger(&nStrRef))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    if (nParameters > 2)
-    {
-        if (!pVirtualMachine->StackPopString(&sConversation))
-        {
-            return VM_ERROR_STACK_POP;
-        }
-    }
-    CTutorial cTutorial;
-    eTutorial nTutorial;
-    switch (nType)
-    {
-    case 0:
-        nTutorial = TUTORIAL_MOVE;
-        break;
-    case 1:
-        nTutorial = TUTORIAL_FOCUS;
-        break;
-    case 2:
-        nTutorial = TUTORIAL_TARGET_SWITCH;
-        break;
-    case 3:
-        nTutorial = TUTORIAL_EVADE;
-        break;
-    case 4:
-        nTutorial = TUTORIAL_STYLE_SWITCH;
-        break;
-    case 5:
-        nTutorial = TUTORIAL_STYLE_DEMON;
-        break;
-    case 6:
-        nTutorial = TUTORIAL_GENERAL_TEXT;
-        break;
-    case 7:
-        nTutorial = TUTORIAL_BUTTON_A;
-        break;
-    case 8:
-        nTutorial = TUTORIAL_BUTTON_B;
-        break;
-    case 9:
-        nTutorial = TUTORIAL_BUTTON_X;
-        break;
-    case 10:
-        nTutorial = TUTORIAL_BUTTON_Y;
-        break;
-    case 11:
-        nTutorial = TUTORIAL_BUTTON_AB;
-        break;
-    case 12:
-        nTutorial = TUTORIAL_BUTTON_AX;
-        break;
-    case 13:
-        nTutorial = TUTORIAL_BUTTON_DPAD;
-        break;
-    case 14:
-        nTutorial = TUTORIAL_BUTTON_BLACK;
-        break;
-    case 15:
-        nTutorial = TUTORIAL_BUTTON_WHITE;
-        break;
-    case 16:
-        nTutorial = TUTORIAL_BUTTON_BACK;
-        break;
-    case 17:
-        nTutorial = TUTORIAL_BUTTON_START;
-        break;
-    case 18:
-        nTutorial = TUTORIAL_TEXT;
-        break;
-    default:
-        nTutorial = TUTORIAL_NONE;
-        break;
-    }
-    cTutorial.ShowTutorial(nTutorial, nStrRef, sConversation, CObjectId(m_oidObjectRunScript));
-    return 0;
-}
-// PC 0x0049FFA0
-int CVirtualMachineCommands::ExecuteCommandAddKnownRecipe(int nCommandId, int nParameters)
-{
-    int nRecipeIndex;
-
-    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nRecipeIndex))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    if (nRecipeIndex >= 0)
-    {
-        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if (!pPlayer->m_lKnownRecipes.Contains(nRecipeIndex))
-        {
-            pPlayer->m_lKnownRecipes.Add(nRecipeIndex);
-        }
-    }
-    return 0;
-}
-// PC 0x004A0020
-int CVirtualMachineCommands::ExecuteCommandAssignCommand(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    CObjectId oidSubject = CObjectId::INVALID_ID;
-    unsigned int oidActionSubject;
-    if (!pVirtualMachine->StackPopObject(&oidActionSubject))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    oidSubject = oidActionSubject;
-    void* pScript = NULL;
-    if (!pVirtualMachine->StackPopCommand(&pScript))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    CGameObject* pObject;
-    if (g_pAppBase->GetCampaign()->GetGameObject(oidSubject, &pObject) == CObjectStorage::RC_SUCCESS)
-    {
-        VM_DEBUG_PRINTF("AssignCommand to %s\n", pObject->m_sTag.CStr());
-        CObjectId oidCaller = CObjectId::INVALID_OID;
-        if (m_bValidObjectRunScript == TRUE)
-        {
-            oidCaller = m_oidObjectRunScript;
-        }
-        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, oidCaller, oidSubject, CAIMaster::EVENT_TIMED_EVENT, (CVirtualMachineScript*)pScript);
-        return 0;
-    }
-    if (pScript != NULL)
-    {
-        delete (CVirtualMachineScript*)pScript;
-    }
-    return 0;
-}
-// PC 0x004A0140
-int CVirtualMachineCommands::ExecuteCommandClearScoreBoard(int nCommandId, int nParameters)
-{
-    int nBoard;
-
-    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nBoard))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    CExoString sFile;
-    g_pRules->m_p2DArrays->GetScoreBoardsTable()->GetCExoStringEntry(nBoard, 1, &sFile);
-    CScoreList cScoreList;
-    cScoreList.Load(sFile, TRUE);
-    cScoreList.Clear();
-    cScoreList.Save(sFile);
-    return 0;
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
-// PC 0x004A0690
-int CVirtualMachineCommands::ExecuteCommandWriteToScoreBoard(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    CExoString sName;
-    int nBoard;
-    int nScore;
-
-    if (!pVirtualMachine->StackPopInteger(&nBoard))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    if (!pVirtualMachine->StackPopString(&sName))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    if (!pVirtualMachine->StackPopInteger(&nScore))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    CExoString sFile;
-    g_pRules->m_p2DArrays->GetScoreBoardsTable()->GetCExoStringEntry(nBoard, 1, &sFile);
-    CScoreList cScoreList;
-    cScoreList.Load(sFile, TRUE);
-    CScoreEntry* pEntry = new CScoreEntry;
-    pEntry->m_nScore = nScore;
-    pEntry->m_sName.m_dwStringRef = STRREF_INVALID;
-    pEntry->m_sName.m_sString = sName;
-    cScoreList.m_lEntries.Add(pEntry);
-    cScoreList.Save(sFile);
-    return 0;
-}
-
-// PC 0x004A0850
-int CVirtualMachineCommands::ExecuteCommandEndGame(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    CExoString sEndMovie;
-    if (!pVirtualMachine->StackPopString(&sEndMovie))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    else
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
-        CPanelLoadingScreen* pLoadingScreen = (CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN);
-        pLoadingScreen->m_lMovies.Add(sEndMovie);
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(0xFFFFFFFF, TRUE);
-        int nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
-        int nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
-        UpdateScreen(FALSE, TRUE);
-        CRebootInfo* pRebootInfo = new CRebootInfoEndGame;
-        pRebootInfo->m_nScreenIndex = nScreenIndex;
-        pRebootInfo->m_nMovieIndex = nMovieIndex;
-        g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
-        return 0;
-    }
-}
-
-// PC 0x004A0A70
-int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nParameters)
-{
-    unsigned int oidTarget = OBJECT_INVALID;
-    int nResult = 0;
-    if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidTarget))
-    {
-        nResult = VM_ERROR_STACK_POP;
-    }
-    int nStyleIndex = -1;
-    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nStyleIndex))
-    {
-        nResult = VM_ERROR_STACK_POP;
-    }
-    int nLevel = 1;
-    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nLevel))
-    {
-        nResult = VM_ERROR_STACK_POP;
-    }
-    int nMapping = STYLEMAP_NONE;
-    if (nParameters > 3 && !g_pAppBase->GetVirtualMachine()->StackPopInteger(&nMapping))
-    {
-        nResult = VM_ERROR_STACK_POP;
-    }
-    int bDisplayFeedback = TRUE;
-    if (nParameters > 4)
-    {
-        if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&bDisplayFeedback))
-        {
-            nResult = VM_ERROR_STACK_POP;
-        }
-        bDisplayFeedback = bDisplayFeedback != 0;
-    }
-    if (oidTarget != OBJECT_INVALID)
-    {
-        CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
-        if (pCreature != NULL && nStyleIndex >= 0)
-        {
-            pCreature->AddStyle(nStyleIndex, (unsigned char)nLevel);
-            if (pCreature->AsCPlayerCreature() != NULL)
-            {
-                if (!Kiosk && bDisplayFeedback && !g_pAppBase->m_pCombat->GetStyleDuration(nStyleIndex))
-                {
-                    CPlayerCreature* pPlayer = pCreature->AsCPlayerCreature();
-                    pPlayer->m_cRewardFeedback.AddNewStyle(nStyleIndex);
-                }
-                if (nMapping != STYLEMAP_NONE)
-                {
-                    int nDefaultSlot = 0;
-                    if (nMapping == STYLEMAP_AUTO)
-                    {
-                        if (pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[0] == -1)
-                        {
-                            nDefaultSlot = 0;
-                        }
-                        else if (pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[1] == -1)
-                        {
-                            nDefaultSlot = 1;
-                        }
-                        else if (pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[2] == -1)
-                        {
-                            nDefaultSlot = 2;
-                        }
-                        else if (pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[3] == -1)
-                        {
-                            nDefaultSlot = 3;
-                        }
-                    }
-                    else
-                    {
-                        nDefaultSlot = nMapping - STYLEMAP_1;
-                    }
-                    int nStartSlot = 0;
-                    if (nMapping != STYLEMAP_AUTO)
-                    {
-                        nStartSlot = nMapping - STYLEMAP_1;
-                    }
-                    int nSlot;
-                    int nTries = 0;
-                    do
-                    {
-                        nSlot = (nTries + nStartSlot) % STYLEMAPPING_NUM_SLOTS;
-                        if (pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[nSlot] == -1)
-                        {
-                            break;
-                        }
-                        nTries++;
-                        if (nTries > STYLEMAPPING_NUM_SLOTS)
-                        {
-                            nSlot = nDefaultSlot;
-                        }
-                    } while (nTries <= STYLEMAPPING_NUM_SLOTS);
-                    pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[nSlot] = nStyleIndex;
-                    if (g_pAppBase->GetGuiManager()->m_pPanel108 != NULL)
-                    {
-                        ((CPanelCombatStyleSelector1*)g_pAppBase->GetGuiManager()->m_pPanel108)->SetupIcons(TRUE);
-                    }
-                }
-            }
-        }
-    }
-    return nResult;
-}
-
-// PC 0x004A0CE0
-int CVirtualMachineCommands::ExecuteCommandGetScoreBoardPosition(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    int nBoard;
-    int nScore;
-
-    if (!pVirtualMachine->StackPopInteger(&nBoard))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    if (!pVirtualMachine->StackPopInteger(&nScore))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    CExoString sFile;
-    g_pRules->m_p2DArrays->GetScoreBoardsTable()->GetCExoStringEntry(nBoard, 1, &sFile);
-    CScoreList cScoreList;
-    cScoreList.Load(sFile, TRUE);
-    if (!pVirtualMachine->StackPushInteger(cScoreList.GetPosition(nScore)))
-    {
-        return VM_ERROR_STACK_PUSH;
-    }
-    return 0;
-}
-
-// PC 0x004A0E50
-void CVirtualMachineCommands::InitializeCommands()
-{
-    m_pCommands = new CommandFunction[COMMAND_COUNT];
-    for (int nCommand = 0; nCommand < COMMAND_COUNT; nCommand++)
-    {
-        m_pCommands[nCommand] = NULL;
-    }
-
-    m_pCommands[COMMAND_ABS] = &CVirtualMachineCommands::ExecuteCommandMath;
-    m_pCommands[COMMAND_ACOS] = &CVirtualMachineCommands::ExecuteCommandMath;
-    m_pCommands[COMMAND_ACQUIRE_HENCHMAN_STORE] = &CVirtualMachineCommands::ExecuteCommandAcquireHenchmanStore;
-    m_pCommands[COMMAND_ACTION_CAST_SPELL] = &CVirtualMachineCommands::ExecuteCommandActionCastSpell;
-    m_pCommands[COMMAND_ACTION_CLOSE_DOOR] = &CVirtualMachineCommands::ExecuteCommandActionCloseDoor;
-    m_pCommands[COMMAND_ACTION_DO_COMMAND] = &CVirtualMachineCommands::ExecuteCommandActionDoCommand;
-    m_pCommands[COMMAND_ACTION_FOLLOW_CREATURE] = &CVirtualMachineCommands::ExecuteCommandActionFollowCreature;
-    m_pCommands[COMMAND_ACTION_FORCE_MOVE_TO_LOCATION] = &CVirtualMachineCommands::ExecuteCommandActionMoveToPoint;
-    m_pCommands[COMMAND_ACTION_FORCE_MOVE_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandActionMoveToObject;
-    m_pCommands[COMMAND_ACTION_GIVE_ITEM] = &CVirtualMachineCommands::ExecuteCommandActionExchangeItem;
-    m_pCommands[COMMAND_ACTION_JUMP_TO_LOCATION] = &CVirtualMachineCommands::ExecuteCommandActionJumpToPoint;
-    m_pCommands[COMMAND_ACTION_JUMP_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandActionJumpToObject;
-    m_pCommands[COMMAND_ACTION_LOCK_OBJECT] = &CVirtualMachineCommands::ExecuteCommandActionLockActions;
-    m_pCommands[COMMAND_ACTION_MOVE_AWAY_FROM_LOCATION] = &CVirtualMachineCommands::ExecuteCommandActionMoveAwayFromLocation;
-    m_pCommands[COMMAND_ACTION_MOVE_AWAY_FROM_OBJECT] = &CVirtualMachineCommands::ExecuteCommandActionMoveAwayFromObject;
-    m_pCommands[COMMAND_ACTION_MOVE_TO_LOCATION] = &CVirtualMachineCommands::ExecuteCommandActionMoveToPoint;
-    m_pCommands[COMMAND_ACTION_MOVE_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandActionMoveToObject;
-    m_pCommands[COMMAND_ACTION_OPEN_DOOR] = &CVirtualMachineCommands::ExecuteCommandActionOpenDoor;
-    m_pCommands[COMMAND_ACTION_PAUSE_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandActionPauseConversation;
-    m_pCommands[COMMAND_ACTION_PLAY_ANIMATION] = &CVirtualMachineCommands::ExecuteCommandActionPlayAnimation;
-    m_pCommands[COMMAND_ACTION_PLAYER_COMBAT] = &CVirtualMachineCommands::ExecuteCommandActionPlayerCombat;
-    m_pCommands[COMMAND_ACTION_PLAY_SOUND_2D] = &CVirtualMachineCommands::ExecuteCommandActionPlaySound2D;
-    m_pCommands[COMMAND_ACTION_PLAY_SOUND_3D] = &CVirtualMachineCommands::ExecuteCommandActionPlaySound3D;
-    m_pCommands[COMMAND_ACTION_PLAY_SOUND_AT_POSITION] = &CVirtualMachineCommands::ExecuteCommandActionPlaySoundAtPosition;
-    m_pCommands[COMMAND_ACTION_RANDOM_WALK] = &CVirtualMachineCommands::ExecuteCommandActionRandomWalk;
-    m_pCommands[COMMAND_ACTION_RESUME_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandActionResumeConversation;
-    m_pCommands[COMMAND_ACTION_SET_FACING] = &CVirtualMachineCommands::ExecuteCommandActionSetFacing;
-    m_pCommands[COMMAND_ACTION_SPEAK_STRING_BY_STR_REF] = &CVirtualMachineCommands::ExecuteCommandActionSpeakStrRef;
-    m_pCommands[COMMAND_ACTION_START_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandActionStartConversation;
-    m_pCommands[COMMAND_ACTION_TAKE_ITEM] = &CVirtualMachineCommands::ExecuteCommandActionExchangeItem;
-    m_pCommands[COMMAND_ACTION_UNLOCK_OBJECT] = &CVirtualMachineCommands::ExecuteCommandActionLockActions;
-    m_pCommands[COMMAND_ACTION_WAIT] = &CVirtualMachineCommands::ExecuteCommandActionWait;
-    m_pCommands[COMMAND_ACTIVATE_HENCHMAN] = &CVirtualMachineCommands::ExecuteCommandActivateHenchman;
-    m_pCommands[COMMAND_ADD_COMBAT_STYLE] = &CVirtualMachineCommands::ExecuteCommandAddCombatStyle;
-    m_pCommands[COMMAND_ADD_COMBAT_AREA_PARTICIPANT] = &CVirtualMachineCommands::ExecuteCommandAddCombatAreaParticipant;
-    m_pCommands[COMMAND_ADD_COMBAT_AREA_TEAM] = &CVirtualMachineCommands::ExecuteCommandAddCombatAreaTeam;
-    m_pCommands[COMMAND_ADD_COMBAT_STYLE_POINTS] = &CVirtualMachineCommands::ExecuteCommandAddCombatStylePoints;
-    m_pCommands[COMMAND_ADD_KNOWN_RECIPE] = &CVirtualMachineCommands::ExecuteCommandAddKnownRecipe;
-    m_pCommands[COMMAND_ALLOW_QUICK_TRAVEL] = &CVirtualMachineCommands::ExecuteCommandAllowQuickTravel;
-    m_pCommands[COMMAND_ANGLE_TO_VECTOR] = &CVirtualMachineCommands::ExecuteCommandVectorConversions;
-    m_pCommands[COMMAND_ANIMATE_ACCUMULATION_RATIO] = &CVirtualMachineCommands::ExecuteCommandAnimateAccumulationRatio;
-    m_pCommands[COMMAND_ANIMATE_BRIGHTENING] = &CVirtualMachineCommands::ExecuteCommandAnimateBrightening;
-    m_pCommands[COMMAND_ANIMATE_FOG_COLOUR] = &CVirtualMachineCommands::ExecuteCommandAnimateFogColour;
-    m_pCommands[COMMAND_ANIMATE_FOG_NEAR] = &CVirtualMachineCommands::ExecuteCommandAnimateFogNear;
-    m_pCommands[COMMAND_ANIMATE_FOG_FAR] = &CVirtualMachineCommands::ExecuteCommandAnimateFogFar;
-    m_pCommands[COMMAND_ANIMATE_FORCE_DISTORTION] = &CVirtualMachineCommands::ExecuteCommandAnimateForceDistortion;
-    m_pCommands[COMMAND_ANIMATE_NOISE] = &CVirtualMachineCommands::ExecuteCommandAnimateNoise;
-    m_pCommands[COMMAND_ANIMATE_OCEAN_FRESNEL] = &CVirtualMachineCommands::ExecuteCommandAnimateOceanFresnel;
-    m_pCommands[COMMAND_ANIMATE_OCEAN_HEIGHT] = &CVirtualMachineCommands::ExecuteCommandAnimateOceanHeight;
-    m_pCommands[COMMAND_ANIMATE_OCEAN_WAVE_CLIP] = &CVirtualMachineCommands::ExecuteCommandAnimateOceanWaveClip;
-    m_pCommands[COMMAND_ANIMATE_OCEAN_WAVE_HEIGHTS] = &CVirtualMachineCommands::ExecuteCommandAnimateOceanWaveHeight;
-    m_pCommands[COMMAND_ANIMATE_OCEAN_WAVE_OFFSETS] = &CVirtualMachineCommands::ExecuteCommandAnimateOceanWaveOffset;
-    m_pCommands[COMMAND_ANIMATE_OCEAN_WAVE_FREQS] = &CVirtualMachineCommands::ExecuteCommandAnimateOceanWaveFreq;
-    m_pCommands[COMMAND_ANIMATE_OCEAN_WAVE_DIR_X] = &CVirtualMachineCommands::ExecuteCommandAnimateOceanWaveDirX;
-    m_pCommands[COMMAND_ANIMATE_OCEAN_WAVE_DIR_Y] = &CVirtualMachineCommands::ExecuteCommandAnimateOceanWaveDirY;
-    m_pCommands[COMMAND_ANIMATE_PIXEL_FLARE_THRESHOLD] = &CVirtualMachineCommands::ExecuteCommandAnimatePixelFlareThreshold;
-    m_pCommands[COMMAND_ANIMATE_RESTORE_ROOM_DEFAULTS] = &CVirtualMachineCommands::ExecuteCommandAnimateRestoreRoomDefaults;
-    m_pCommands[COMMAND_ANIMATE_SATURATION] = &CVirtualMachineCommands::ExecuteCommandAnimateSaturation;
-    m_pCommands[COMMAND_ANIMATE_WIND_DIRECTION] = &CVirtualMachineCommands::ExecuteCommandAnimateWindDirection;
-    m_pCommands[COMMAND_ANIMATE_WIND_VARIATION] = &CVirtualMachineCommands::ExecuteCommandAnimateWindVariation;
-    m_pCommands[COMMAND_APPLY_EFFECT_IN_RADIUS] = &CVirtualMachineCommands::ExecuteCommandApplyEffectInRadius;
-    m_pCommands[COMMAND_APPLY_EFFECT_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandApplyEffectToObject;
-    m_pCommands[COMMAND_APPLY_STYLE_ADVANCE_LINE] = &CVirtualMachineCommands::ExecuteCommandApplyStyleAdvanceLine;
-    m_pCommands[COMMAND_APPLY_VISUAL_EFFECT_AT_LOCATION] = &CVirtualMachineCommands::ExecuteCommandApplyVisualEffectAtPoint;
-    m_pCommands[COMMAND_APPLY_VISUAL_EFFECT_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandApplyVisualEffectToObject;
-    m_pCommands[COMMAND_ASIN] = &CVirtualMachineCommands::ExecuteCommandMath;
-    m_pCommands[COMMAND_ASSIGN_COMMAND] = &CVirtualMachineCommands::ExecuteCommandAssignCommand;
-    m_pCommands[COMMAND_ATTACH_OBJECT_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandAttachObjectToObject;
-    m_pCommands[COMMAND_ATAN] = &CVirtualMachineCommands::ExecuteCommandMath;
-    m_pCommands[COMMAND_AUR_POST_STRING] = &CVirtualMachineCommands::ExecuteCommandAurPostString;
-    m_pCommands[COMMAND_BARK_STRING] = &CVirtualMachineCommands::ExecuteCommandBarkString;
-    m_pCommands[COMMAND_BARK_STRING_PLAYING] = &CVirtualMachineCommands::ExecuteCommandBarkStringPlaying;
-    m_pCommands[COMMAND_BEGIN_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandBeginConversation;
-    m_pCommands[COMMAND_CAN_USE] = &CVirtualMachineCommands::ExecuteCommandArtPlaceableCanUse;
-    m_pCommands[COMMAND_CHANGE_COMBAT_BUTTON_STATE] = &CVirtualMachineCommands::ExecuteCommandChangeCombatButtonState;
-    m_pCommands[COMMAND_CHANGE_FACTION] = &CVirtualMachineCommands::ExecuteCommandChangeFaction;
-    m_pCommands[COMMAND_CHANGE_TO_STANDARD_FACTION] = &CVirtualMachineCommands::ExecuteCommandChangeFaction;
-    m_pCommands[COMMAND_CLEAN_CUTSCENE_MOVE_QUEUE] = &CVirtualMachineCommands::ExecuteCommandCleanCutsceneMoveQueue;
-    m_pCommands[COMMAND_CLEAR_ALL_ACTIONS] = &CVirtualMachineCommands::ExecuteCommandClearAllActions;
-    m_pCommands[COMMAND_CLEAR_ALL_EFFECTS] = &CVirtualMachineCommands::ExecuteCommandClearAllEffects;
-    m_pCommands[COMMAND_CLEAR_COMBAT_ANIMATIONS] = &CVirtualMachineCommands::ExecuteCommandClearCombatAnimations;
-    m_pCommands[COMMAND_CLEAR_SCORE_BOARD] = &CVirtualMachineCommands::ExecuteCommandClearScoreBoard;
-    m_pCommands[COMMAND_CLEAR_AMP_SETTINGS] = &CVirtualMachineCommands::ExecuteCommandClearAMPSettings;
-    m_pCommands[COMMAND_CLEAR_DELAY_COMMANDS] = &CVirtualMachineCommands::ExecuteCommandClearDelayCommands;
-    m_pCommands[COMMAND_COMBAT_MOVE_CREATURE] = &CVirtualMachineCommands::ExecuteCommandCombatMoveCreature;
-    m_pCommands[COMMAND_CONSOLE_COMMAND] = &CVirtualMachineCommands::ExecuteCommandConsoleCommand;
-    m_pCommands[COMMAND_CREATE_2DA_EFFECT] = &CVirtualMachineCommands::ExecuteCommandCreate2DAEffect;
-    m_pCommands[COMMAND_CREATE_2DA_EFFECT_BY_LABEL] = &CVirtualMachineCommands::ExecuteCommandCreate2DAEffectByLabel;
-    m_pCommands[COMMAND_CREATE_CRUST_EFFECT] = &CVirtualMachineCommands::ExecuteCommandCreateCrustEffect;
-    m_pCommands[COMMAND_CREATE_GROUND_PILE] = &CVirtualMachineCommands::ExecuteCommandCreateGroundPile;
-    m_pCommands[COMMAND_CREATE_ITEM] = &CVirtualMachineCommands::ExecuteCommandCreateDestroyItem;
-    m_pCommands[COMMAND_CREATE_OBJECT] = &CVirtualMachineCommands::ExecuteCommandCreateObject;
-    m_pCommands[COMMAND_CREATE_RANDOM_REWARD] = &CVirtualMachineCommands::ExecuteCommandCreateRandomReward;
-    m_pCommands[COMMAND_CREATE_RANDOM_REWARD_TAG] = &CVirtualMachineCommands::ExecuteCommandCreateRandomReward;
-    m_pCommands[COMMAND_DESTROY_ITEM] = &CVirtualMachineCommands::ExecuteCommandCreateDestroyItem;
-    m_pCommands[COMMAND_TRANSFER_ITEM] = &CVirtualMachineCommands::ExecuteCommandTransferItem;
-    m_pCommands[COMMAND_ZZ_CUT_COMPLETE_QUEST] = &CVirtualMachineCommands::ExecuteCommandCompleteQuest;
-    m_pCommands[COMMAND_COS] = &CVirtualMachineCommands::ExecuteCommandMath;
-    m_pCommands[COMMAND_CUTSCENE_SET_ANIM_SCALE] = &CVirtualMachineCommands::ExecuteCommandCutsceneAnimScale;
-    m_pCommands[COMMAND_CUTSCENE_BOOM] = &CVirtualMachineCommands::ExecuteCommandCutsceneBoom;
-    m_pCommands[COMMAND_CUTSCENE_CLEAR_TARGET] = &CVirtualMachineCommands::ExecuteCommandCutsceneClearTarget;
-    m_pCommands[COMMAND_CUTSCENE_CAMERA_ANIMATION] = &CVirtualMachineCommands::ExecuteCommandCutsceneCameraAnimation;
-    m_pCommands[COMMAND_CUTSCENE_DOLLY] = &CVirtualMachineCommands::ExecuteCommandCutsceneDolly;
-    m_pCommands[COMMAND_CUTSCENE_ENABLE_ALL_TRIGGERS] = &CVirtualMachineCommands::ExecuteCommandCutsceneEnableAllTriggers;
-    m_pCommands[COMMAND_CUTSCENE_FORCE_ANIMATION] = &CVirtualMachineCommands::ExecuteCommandCutsceneForceAnimation;
-    m_pCommands[COMMAND_CUTSCENE_GET_DIALOG_SIDE] = &CVirtualMachineCommands::ExecuteCommandCutsceneGetDialogSide;
-    m_pCommands[COMMAND_CUTSCENE_GET_LISTENER] = &CVirtualMachineCommands::ExecuteCommandCutsceneGetSpeakerListener;
-    m_pCommands[COMMAND_CUTSCENE_GET_OBJECT_ANIM] = &CVirtualMachineCommands::ExecuteCommandCutsceneGetObjectAnim;
-    m_pCommands[COMMAND_CUTSCENE_GET_OBJECT_HEIGHT] = &CVirtualMachineCommands::ExecuteCommandCutsceneGetObjectHeight;
-    m_pCommands[COMMAND_CUTSCENE_GET_ORIENTATION] = &CVirtualMachineCommands::ExecuteCommandCutsceneGetPositionOrientation;
-    m_pCommands[COMMAND_CUTSCENE_GET_POSITION] = &CVirtualMachineCommands::ExecuteCommandCutsceneGetPositionOrientation;
-    m_pCommands[COMMAND_CUTSCENE_GET_SPEAKER] = &CVirtualMachineCommands::ExecuteCommandCutsceneGetSpeakerListener;
-    m_pCommands[COMMAND_CUTSCENE_LOAD_CAMERA] = &CVirtualMachineCommands::ExecuteCommandCutsceneLoadWaypoint;
-    m_pCommands[COMMAND_CUTSCENE_LOAD_RIM] = &CVirtualMachineCommands::ExecuteCommandCutsceneLoadRim;
-    m_pCommands[COMMAND_CUTSCENE_UNLOAD_RIM] = &CVirtualMachineCommands::ExecuteCommandCutsceneUnloadRim;
-    m_pCommands[COMMAND_CUTSCENE_MOVE_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandCutsceneMoveToObject;
-    m_pCommands[COMMAND_CUTSCENE_MOVE_TO_POSITION] = &CVirtualMachineCommands::ExecuteCommandCutsceneMoveToPosition;
-    m_pCommands[COMMAND_CUTSCENE_ORBIT_OBJECT] = &CVirtualMachineCommands::ExecuteCommandCutsceneOrbitObject;
-    m_pCommands[COMMAND_CUTSCENE_ORBIT_POSITION] = &CVirtualMachineCommands::ExecuteCommandCutsceneOrbitPosition;
-    m_pCommands[COMMAND_CUTSCENE_PAN] = &CVirtualMachineCommands::ExecuteCommandCutscenePan;
-    m_pCommands[COMMAND_CUTSCENE_WAIT_ON_SOUND_READY] = &CVirtualMachineCommands::ExecuteCommandCutsceneWaitOnSoundReady;
-    m_pCommands[COMMAND_CUTSCENE_PLAY_ANIMATION] = &CVirtualMachineCommands::ExecuteCommandCutscenePlayAnimation;
-    m_pCommands[COMMAND_CUTSCENE_PROP_ATTACH] = &CVirtualMachineCommands::ExecuteCommandCutscenePropAttach;
-    m_pCommands[COMMAND_CUTSCENE_PROP_DETACH] = &CVirtualMachineCommands::ExecuteCommandCutscenePropDetach;
-    m_pCommands[COMMAND_CUTSCENE_PROP_LOAD] = &CVirtualMachineCommands::ExecuteCommandCutscenePropLoad;
-    m_pCommands[COMMAND_CUTSCENE_PROP_PLAY_ANIMATION] = &CVirtualMachineCommands::ExecuteCommandCutscenePropPlayAnimation;
-    m_pCommands[COMMAND_CUTSCENE_PROP_SET_POSITION] = &CVirtualMachineCommands::ExecuteCommandCutscenePropSetPosition;
-    m_pCommands[COMMAND_CUTSCENE_PROP_SET_ORIENTATION] = &CVirtualMachineCommands::ExecuteCommandCutscenePropSetOrientation;
-    m_pCommands[COMMAND_CUTSCENE_PROP_UNLOAD] = &CVirtualMachineCommands::ExecuteCommandCutscenePropUnload;
-    m_pCommands[COMMAND_ZZ_CUT_GET_AREA_FROM_LOCATION] = &CVirtualMachineCommands::ExecuteCommandCutsceneResetZoomOnConversation;
-    m_pCommands[COMMAND_CUTSCENE_ROLL] = &CVirtualMachineCommands::ExecuteCommandCutsceneRoll;
-    m_pCommands[COMMAND_CUTSCENE_SET_ZOOM] = &CVirtualMachineCommands::ExecuteCommandCutsceneSetZoom;
-    m_pCommands[COMMAND_CUTSCENE_SET_ORIENTATION] = &CVirtualMachineCommands::ExecuteCommandCutsceneSetOrientation;
-    m_pCommands[COMMAND_CUTSCENE_STOP_ORBIT] = &CVirtualMachineCommands::ExecuteCommandCutsceneStopOrbit;
-    m_pCommands[COMMAND_CUTSCENE_STOP] = &CVirtualMachineCommands::ExecuteCommandCutsceneStop;
-    m_pCommands[COMMAND_CUTSCENE_STUNT_ANIMATION] = &CVirtualMachineCommands::ExecuteCommandCutsceneStuntAnimation;
-    m_pCommands[COMMAND_CUTSCENE_STUNT_SET_POSITION] = &CVirtualMachineCommands::ExecuteCommandCutsceneSetStuntPosition;
-    m_pCommands[COMMAND_CUTSCENE_STUNT_SET_ORIENTATION] = &CVirtualMachineCommands::ExecuteCommandCutsceneSetStuntOrientation;
-    m_pCommands[COMMAND_CUTSCENE_DIALOG_SHOT] = &CVirtualMachineCommands::ExecuteCommandCutsceneDialogShot;
-    m_pCommands[COMMAND_CUTSCENE_DIALOG_SHOT_VERIFIED] = &CVirtualMachineCommands::ExecuteCommandCutsceneDialogShot;
-    m_pCommands[COMMAND_CUTSCENE_TARGET_MIDPOINT] = &CVirtualMachineCommands::ExecuteCommandCutsceneTargetMidpoint;
-    m_pCommands[COMMAND_CUTSCENE_TARGET_POSITION] = &CVirtualMachineCommands::ExecuteCommandCutsceneTargetPosition;
-    m_pCommands[COMMAND_CUTSCENE_TARGET_OBJECT] = &CVirtualMachineCommands::ExecuteCommandCutsceneTargetObject;
-    m_pCommands[COMMAND_CUTSCENE_TILT] = &CVirtualMachineCommands::ExecuteCommandCutsceneTilt;
-    m_pCommands[COMMAND_CUTSCENE_TRUCK] = &CVirtualMachineCommands::ExecuteCommandCutsceneTruck;
-    m_pCommands[COMMAND_CUTSCENE_GET_WAYPOINT_ORIENTATION] = &CVirtualMachineCommands::ExecuteCommandCutsceneWaypointOrientation;
-    m_pCommands[COMMAND_CUTSCENE_ZOOM] = &CVirtualMachineCommands::ExecuteCommandCutsceneZoom;
-    m_pCommands[COMMAND_D_10] = &CVirtualMachineCommands::ExecuteCommandRollDice;
-    m_pCommands[COMMAND_D_100] = &CVirtualMachineCommands::ExecuteCommandRollDice;
-    m_pCommands[COMMAND_D_12] = &CVirtualMachineCommands::ExecuteCommandRollDice;
-    m_pCommands[COMMAND_D_2] = &CVirtualMachineCommands::ExecuteCommandRollDice;
-    m_pCommands[COMMAND_D_20] = &CVirtualMachineCommands::ExecuteCommandRollDice;
-    m_pCommands[COMMAND_D_3] = &CVirtualMachineCommands::ExecuteCommandRollDice;
-    m_pCommands[COMMAND_D_4] = &CVirtualMachineCommands::ExecuteCommandRollDice;
-    m_pCommands[COMMAND_D_6] = &CVirtualMachineCommands::ExecuteCommandRollDice;
-    m_pCommands[COMMAND_D_8] = &CVirtualMachineCommands::ExecuteCommandRollDice;
-    m_pCommands[COMMAND_DEACTIVATE_HENCHMAN] = &CVirtualMachineCommands::ExecuteCommandDeactivateHenchman;
-    m_pCommands[COMMAND_DELAY_COMMAND] = &CVirtualMachineCommands::ExecuteCommandDelayCommand;
-    m_pCommands[COMMAND_DELETE_LOCAL_INT] = &CVirtualMachineCommands::ExecuteCommandDeleteVarLocal;
-    m_pCommands[COMMAND_DELETE_LOCAL_FLOAT] = &CVirtualMachineCommands::ExecuteCommandDeleteVarLocal;
-    m_pCommands[COMMAND_DELETE_LOCAL_LOCATION] = &CVirtualMachineCommands::ExecuteCommandDeleteVarLocal;
-    m_pCommands[COMMAND_DELETE_LOCAL_STRING] = &CVirtualMachineCommands::ExecuteCommandDeleteVarLocal;
-    m_pCommands[COMMAND_DELETE_LOCAL_OBJECT] = &CVirtualMachineCommands::ExecuteCommandDeleteVarLocal;
-    m_pCommands[COMMAND_DESIGNER_ASSERT] = &CVirtualMachineCommands::ExecuteCommandDesignerAssert;
-    m_pCommands[COMMAND_DESTROY_CRUST_EFFECT] = &CVirtualMachineCommands::ExecuteCommandDestroyCrustEffect;
-    m_pCommands[COMMAND_DESTROY_OBJECT] = &CVirtualMachineCommands::ExecuteCommandDestroyObject;
-    m_pCommands[COMMAND_DETACH_OBJECT] = &CVirtualMachineCommands::ExecuteCommandDetachObject;
-    m_pCommands[COMMAND_SHOW_DIALOG_BOX] = &CVirtualMachineCommands::ExecuteCommandDialogBox;
-    m_pCommands[COMMAND_DISABLE_ALL_COMBAT_BUTTONS] = &CVirtualMachineCommands::ExecuteCommandDisableAllCombatButtons;
-    m_pCommands[COMMAND_SET_DISABLE_COMBAT_AI] = &CVirtualMachineCommands::ExecuteCommandDisableCombatAI;
-    m_pCommands[COMMAND_DISABLE_EVADE] = &CVirtualMachineCommands::ExecuteCommandDisableEvade;
-    m_pCommands[COMMAND_SET_DISABLE_CREATURE_COMBAT_AI] = &CVirtualMachineCommands::ExecuteCommandDisableCreatureCombatAI;
-    m_pCommands[COMMAND_DISABLE_HEXGRID] = &CVirtualMachineCommands::ExecuteCommandDisableHexgrid;
-    m_pCommands[COMMAND_DISABLE_MUSIC_STATE_CHANGES] = &CVirtualMachineCommands::ExecuteCommandDisableMusicStateChanges;
-    m_pCommands[COMMAND_DISABLE_SOUND_SET] = &CVirtualMachineCommands::ExecuteCommandDisableSoundSet;
-    m_pCommands[COMMAND_DISPLAY_FLOATY_FEEDBACK] = &CVirtualMachineCommands::ExecuteCommandDisplayFloatyFeedback;
-    m_pCommands[COMMAND_DO_DOOR_ACTION] = &CVirtualMachineCommands::ExecuteCommandDoDoorAction;
-    m_pCommands[COMMAND_DO_AUTO_SAVE_PLOT_POINT] = &CVirtualMachineCommands::ExecuteCommandDoAutoSavePlotPoint;
-    m_pCommands[COMMAND_DO_AUTO_SAVE] = &CVirtualMachineCommands::ExecuteCommandDoAutoSavePlotPoint;
-    m_pCommands[COMMAND_DO_PLACEABLE_OBJECT_ACTION] = &CVirtualMachineCommands::ExecuteCommandDoDoorAction;
-    m_pCommands[COMMAND_EFFECT_ABILITY_INCREASE] = &CVirtualMachineCommands::ExecuteCommandEffectAbilityIncrease;
-    m_pCommands[COMMAND_EFFECT_ABILITY_DECREASE] = &CVirtualMachineCommands::ExecuteCommandEffectAbilityDecrease;
-    m_pCommands[COMMAND_EFFECT_LINK_EFFECTS] = &CVirtualMachineCommands::ExecuteCommandEffectLinkEffects;
-    m_pCommands[COMMAND_EFFECT_DAMAGE_CHI] = &CVirtualMachineCommands::ExecuteCommandEffectDamage;
-    m_pCommands[COMMAND_EFFECT_DAMAGE_DRUNK] = &CVirtualMachineCommands::ExecuteCommandEffectDamage;
-    m_pCommands[COMMAND_EFFECT_DAMAGE_FOCUS] = &CVirtualMachineCommands::ExecuteCommandEffectDamage;
-    m_pCommands[COMMAND_EFFECT_DAMAGE_HEALTH] = &CVirtualMachineCommands::ExecuteCommandEffectDamage;
-    m_pCommands[COMMAND_EFFECT_DAZED] = &CVirtualMachineCommands::ExecuteCommandSetCreatureStatus;
-    m_pCommands[COMMAND_EFFECT_DEATH] = &CVirtualMachineCommands::ExecuteCommandEffectDeath;
-    m_pCommands[COMMAND_EFFECT_EVADE] = &CVirtualMachineCommands::ExecuteCommandEffectEvade;
-    m_pCommands[COMMAND_EFFECT_MODIFY_CHI] = &CVirtualMachineCommands::ExecuteCommandEffectModChi;
-    m_pCommands[COMMAND_EFFECT_MODIFY_CHI_BASE] = &CVirtualMachineCommands::ExecuteCommandEffectModChiBase;
-    m_pCommands[COMMAND_EFFECT_MODIFY_HEALTH] = &CVirtualMachineCommands::ExecuteCommandEffectModHealth;
-    m_pCommands[COMMAND_EFFECT_MODIFY_HEALTH_BASE] = &CVirtualMachineCommands::ExecuteCommandEffectModHealthBase;
-    m_pCommands[COMMAND_EFFECT_MODIFY_FOCUS] = &CVirtualMachineCommands::ExecuteCommandEffectModSecondSight;
-    m_pCommands[COMMAND_EFFECT_MODIFY_FOCUS_BASE] = &CVirtualMachineCommands::ExecuteCommandEffectModSecondSightBase;
-    m_pCommands[COMMAND_EFFECT_PARALYZED] = &CVirtualMachineCommands::ExecuteCommandSetCreatureStatus;
-    m_pCommands[COMMAND_EFFECT_RESURRECTION] = &CVirtualMachineCommands::ExecuteCommandEffectResurrection;
-    m_pCommands[COMMAND_EFFECT_SLOWED] = &CVirtualMachineCommands::ExecuteCommandSetCreatureStatus;
-    m_pCommands[COMMAND_EFFECT_MOVEMENT_SPEED_INCREASE] = &CVirtualMachineCommands::ExecuteCommandEffectMovementSpeedIncrease;
-    m_pCommands[COMMAND_EFFECT_MOVEMENT_SPEED_DECREASE] = &CVirtualMachineCommands::ExecuteCommandEffectMovementSpeedDecrease;
-    m_pCommands[COMMAND_EFFECT_POISON] = &CVirtualMachineCommands::ExecuteCommandEffectPoison;
-    m_pCommands[COMMAND_ENABLE_ALL_COMBAT_BUTTONS] = &CVirtualMachineCommands::ExecuteCommandEnableAllCombatButtons;
-    m_pCommands[COMMAND_ENABLE_DEPTH_OF_FIELD] = &CVirtualMachineCommands::ExecuteCommandEnableDepthOfField;
-    m_pCommands[COMMAND_ENABLE_ORIENTATION_CHANGES] = &CVirtualMachineCommands::ExecuteCommandEnableOrientationChanges;
-    m_pCommands[COMMAND_CUTSCENE_END] = &CVirtualMachineCommands::ExecuteCommandEndCutscene;
-    m_pCommands[COMMAND_END_GAME] = &CVirtualMachineCommands::ExecuteCommandEndGame;
-    m_pCommands[COMMAND_END_SPEED_BLUR] = &CVirtualMachineCommands::ExecuteCommandSpeedBlur;
-    m_pCommands[COMMAND_EVENT_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandEventConversation;
-    m_pCommands[COMMAND_EVENT_SPELL_CAST_AT] = &CVirtualMachineCommands::ExecuteCommandEventSpellCastAt;
-    m_pCommands[COMMAND_EVENT_USER_DEFINED] = &CVirtualMachineCommands::ExecuteCommandEventUserDefined;
-    m_pCommands[COMMAND_EXECUTE_SCRIPT] = &CVirtualMachineCommands::ExecuteCommandExecuteScript;
-    m_pCommands[COMMAND_ZZ_CUT_GET_ALIGNMENT_GOOD_EVIL] = &CVirtualMachineCommands::ExecuteCommandExitPlaceableInput;
-    m_pCommands[COMMAND_EXPLORE_AREA] = &CVirtualMachineCommands::ExecuteCommandExploreArea;
-    m_pCommands[COMMAND_FABS] = &CVirtualMachineCommands::ExecuteCommandMath;
-    m_pCommands[COMMAND_FADE_OBJECT_ALPHA] = &CVirtualMachineCommands::ExecuteCommandFadeObjectAlpha;
-    m_pCommands[COMMAND_FADE_SCREEN] = &CVirtualMachineCommands::ExecuteCommandFadeScreen;
-    m_pCommands[COMMAND_FAIL_QUEST] = &CVirtualMachineCommands::ExecuteCommandFailQuest;
-    m_pCommands[COMMAND_FEET_TO_METERS] = &CVirtualMachineCommands::ExecuteCommandDistanceConversions;
-    m_pCommands[COMMAND_FIND_SUB_STRING] = &CVirtualMachineCommands::ExecuteCommandFindSubString;
-    m_pCommands[COMMAND_FINISH_CRUST_EFFECT] = &CVirtualMachineCommands::ExecuteCommandFinishCrustEffect;
-    m_pCommands[COMMAND_FLOAT_TO_INT] = &CVirtualMachineCommands::ExecuteCommandFloatToInt;
-    m_pCommands[COMMAND_FLOAT_TO_STRING] = &CVirtualMachineCommands::ExecuteCommandFloatToString;
-    m_pCommands[COMMAND_GET_2DA_ENTRY_STRING] = &CVirtualMachineCommands::ExecuteCommandGet2DAEntry;
-    m_pCommands[COMMAND_GET_2DA_ENTRY_FLOAT] = &CVirtualMachineCommands::ExecuteCommandGet2DAEntry;
-    m_pCommands[COMMAND_GET_2DA_ENTRY_INT] = &CVirtualMachineCommands::ExecuteCommandGet2DAEntry;
-    m_pCommands[COMMAND_GET_2DA_ENTRY_INT_BY_STRING] = &CVirtualMachineCommands::ExecuteCommandGet2DAEntryByString;
-    m_pCommands[COMMAND_GET_2DA_ENTRY_FLOAT_BY_STRING] = &CVirtualMachineCommands::ExecuteCommandGet2DAEntryByString;
-    m_pCommands[COMMAND_GET_2DA_ENTRY_STRING_BY_STRING] = &CVirtualMachineCommands::ExecuteCommandGet2DAEntryByString;
-    m_pCommands[COMMAND_GET_2DA_NUM_ROWS] = &CVirtualMachineCommands::ExecuteCommandGet2DASize;
-    m_pCommands[COMMAND_GET_2DA_NUM_COLUMN] = &CVirtualMachineCommands::ExecuteCommandGet2DASize;
-    m_pCommands[COMMAND_GET_E3_NUM] = &CVirtualMachineCommands::ExecuteCommandGetE3Num;
-    m_pCommands[COMMAND_GET_ABILITY_SCORE] = &CVirtualMachineCommands::ExecuteCommandGetAbilityScore;
-    m_pCommands[COMMAND_GET_ACCUMULATION_RATIO] = &CVirtualMachineCommands::ExecuteCommandGetAccumulationRatio;
-    m_pCommands[COMMAND_GET_AGGRESSIVENESS_VALUE] = &CVirtualMachineCommands::ExecuteCommandGetAggressivenessValue;
-    m_pCommands[COMMAND_GET_AI_LEVEL] = &CVirtualMachineCommands::ExecuteCommandGetAILevel;
-    m_pCommands[COMMAND_GET_APPEARANCE] = &CVirtualMachineCommands::ExecuteCommandGetAppearance;
-    m_pCommands[COMMAND_GET_AREA] = &CVirtualMachineCommands::ExecuteCommandGetArea;
-    m_pCommands[COMMAND_GET_AREA_STATE] = &CVirtualMachineCommands::ExecuteCommandGetAreaState;
-    m_pCommands[COMMAND_GET_ART_PLACEABLE_TRANSPARENT] = &CVirtualMachineCommands::ExecuteCommandGetArtPlaceableTransparent;
-    m_pCommands[COMMAND_GET_ATTACK_PATTERN] = &CVirtualMachineCommands::ExecuteCommandGetAttackPattern;
-    m_pCommands[COMMAND_GET_AUTO_BALANCE] = &CVirtualMachineCommands::ExecuteCommandGetAutoBalance;
-    m_pCommands[COMMAND_GET_AVOID_COMBAT_STATE] = &CVirtualMachineCommands::ExecuteCommandGetAvoidCombatState;
-    m_pCommands[COMMAND_GET_BLOCKING_DOOR] = &CVirtualMachineCommands::ExecuteCommandGetBlockingDoor;
-    m_pCommands[COMMAND_GET_BUILD_NUMBER] = &CVirtualMachineCommands::ExecuteCommandGetBuildNumber;
-    m_pCommands[COMMAND_GET_BUILD_TYPE] = &CVirtualMachineCommands::ExecuteCommandGetBuildType;
-    m_pCommands[COMMAND_GET_CAMERA_TAG_ENTRY] = &CVirtualMachineCommands::ExecuteCommandGetCameraTag;
-    m_pCommands[COMMAND_GET_CAMERA_TAG_REPLIES] = &CVirtualMachineCommands::ExecuteCommandGetCameraTag;
-    m_pCommands[COMMAND_GET_CHAPTER] = &CVirtualMachineCommands::ExecuteCommandGetChapter;
-    m_pCommands[COMMAND_GET_CHARM] = &CVirtualMachineCommands::ExecuteCommandGetCharm;
-    m_pCommands[COMMAND_GET_CHI] = &CVirtualMachineCommands::ExecuteCommandGetChi;
-    m_pCommands[COMMAND_GET_CLASS] = &CVirtualMachineCommands::ExecuteCommandGetClassInformation;
-    m_pCommands[COMMAND_GET_COMBAT_AREA_PARTICIPANT_BY_INDEX] = &CVirtualMachineCommands::ExecuteCommandGetCombatAreaParticipantByIndex;
-    m_pCommands[COMMAND_GET_COMBAT_AREA_PARTICIPANT_BY_TAG] = &CVirtualMachineCommands::ExecuteCommandGetCombatAreaParticipantByTag;
-    m_pCommands[COMMAND_GET_COMBAT_AREA_TOTAL_PARTICIPANTS] = &CVirtualMachineCommands::ExecuteCommandGetCombatAreaTotalParticipants;
-    m_pCommands[COMMAND_GET_COMBAT_COUNTER] = &CVirtualMachineCommands::ExecuteCommandGetCombatCounter;
-    m_pCommands[COMMAND_GET_COMBAT_NEUTRAL_BEHAVIOR] = &CVirtualMachineCommands::ExecuteCommandGetCombatNeutralBehavior;
-    m_pCommands[COMMAND_GET_COMBAT_PROB_ATTACK] = &CVirtualMachineCommands::ExecuteCommandGetCombatProbabilities;
-    m_pCommands[COMMAND_GET_COMBAT_PROB_BLOCK] = &CVirtualMachineCommands::ExecuteCommandGetCombatProbabilities;
-    m_pCommands[COMMAND_GET_COMBAT_PROB_HEAL] = &CVirtualMachineCommands::ExecuteCommandGetCombatProbabilities;
-    m_pCommands[COMMAND_GET_COMBAT_PROB_MOVE] = &CVirtualMachineCommands::ExecuteCommandGetCombatProbabilities;
-    m_pCommands[COMMAND_GET_COMBAT_PROB_SWITCH_STYLE] = &CVirtualMachineCommands::ExecuteCommandGetCombatProbabilities;
-    m_pCommands[COMMAND_GET_COMBAT_PROB_IDLE] = &CVirtualMachineCommands::ExecuteCommandGetCombatProbabilities;
-    m_pCommands[COMMAND_GET_COMBAT_STYLE_LEVEL] = &CVirtualMachineCommands::ExecuteCommandGetCombatStyleLevel;
-    m_pCommands[COMMAND_GET_COMBAT_TEAM] = &CVirtualMachineCommands::ExecuteCommandGetCombatTeam;
-    m_pCommands[COMMAND_GET_COMBAT_TEMPLATE] = &CVirtualMachineCommands::ExecuteCommandGetCombatTemplate;
-    m_pCommands[COMMAND_GET_COMBAT_TIMER_CURRENT] = &CVirtualMachineCommands::ExecuteCommandGetCombatTimerCurrent;
-    m_pCommands[COMMAND_GET_COMBAT_TIMER_ON] = &CVirtualMachineCommands::ExecuteCommandGetCombatTimerOn;
-    m_pCommands[COMMAND_GET_COMMANDABLE] = &CVirtualMachineCommands::ExecuteCommandGetCommandable;
-    m_pCommands[COMMAND_GET_CONVERSATION_NUMBER] = &CVirtualMachineCommands::ExecuteCommandGetConversationNumber;
-    m_pCommands[COMMAND_GET_CONVERSATION_OWNER_FOR_CAMERA] = &CVirtualMachineCommands::ExecuteCommandGetConversationOwnerForCamera;
-    m_pCommands[COMMAND_GET_CONVERSATION_RESREF] = &CVirtualMachineCommands::ExecuteCommandGetConversationResref;
-    m_pCommands[COMMAND_GET_CREATURE_RANK] = &CVirtualMachineCommands::ExecuteCommandGetCreatureRank;
-    m_pCommands[COMMAND_GET_CREATURE_SIZE] = &CVirtualMachineCommands::ExecuteCommandGetCreatureSize;
-    m_pCommands[COMMAND_GET_CURRENT_ACTION] = &CVirtualMachineCommands::ExecuteCommandGetCurrentAction;
-    m_pCommands[COMMAND_GET_CURRENT_STYLE] = &CVirtualMachineCommands::ExecuteCommandGetCurrentStyle;
-    m_pCommands[COMMAND_GET_CURRENT_COMBAT_AREA] = &CVirtualMachineCommands::ExecuteCommandGetCurrentCombatArea;
-    m_pCommands[COMMAND_GET_CUTSCENE_FROM_SCRIPT_COMMAND] = &CVirtualMachineCommands::ExecuteCommandGetCutsceneFromScriptCommand;
-    m_pCommands[COMMAND_GET_DAMAGE_DEALT_BY_TYPE] = &CVirtualMachineCommands::ExecuteCommandGetDamageDealtByType;
-    m_pCommands[COMMAND_GET_DISTANCE_BETWEEN] = &CVirtualMachineCommands::ExecuteCommandGetDistanceBetween;
-    m_pCommands[COMMAND_GET_DISTANCE_BETWEEN_LOCATIONS] = &CVirtualMachineCommands::ExecuteCommandGetDistanceBetweenLocations;
-    m_pCommands[COMMAND_GET_DISTANCE_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandGetDistanceToObject;
-    m_pCommands[COMMAND_GET_CREATURE_EMOTIONAL_STATE] = &CVirtualMachineCommands::ExecuteCommandGetSetCreatureEmotionalState;
-    m_pCommands[COMMAND_GET_EFFECT_CREATOR] = &CVirtualMachineCommands::ExecuteCommandGetEffectCreator;
-    m_pCommands[COMMAND_GET_EFFECT_DURATION_TYPE] = &CVirtualMachineCommands::ExecuteCommandGetEffectDurationType;
-    m_pCommands[COMMAND_GET_EFFECT_SPELL_ID] = &CVirtualMachineCommands::ExecuteCommandGetEffectSpellId;
-    m_pCommands[COMMAND_GET_EFFECT_SUB_TYPE] = &CVirtualMachineCommands::ExecuteCommandGetEffectSubType;
-    m_pCommands[COMMAND_GET_EFFECT_TYPE] = &CVirtualMachineCommands::ExecuteCommandGetEffectType;
-    m_pCommands[COMMAND_GET_ENTERING_OBJECT] = &CVirtualMachineCommands::ExecuteCommandGetEnteringObject;
-    m_pCommands[COMMAND_GET_EXITING_OBJECT] = &CVirtualMachineCommands::ExecuteCommandGetExitingObject;
-    m_pCommands[COMMAND_GET_FACING_FROM_LOCATION] = &CVirtualMachineCommands::ExecuteCommandLocationAccess;
-    m_pCommands[COMMAND_GET_FACING] = &CVirtualMachineCommands::ExecuteCommandGetFacing;
-    m_pCommands[COMMAND_GET_FACTION] = &CVirtualMachineCommands::ExecuteCommandGetFaction;
-    m_pCommands[COMMAND_GET_FAVORED_MOVE] = &CVirtualMachineCommands::ExecuteCommandGetFavoredMove;
-    m_pCommands[COMMAND_GET_FILE_EXISTS] = &CVirtualMachineCommands::ExecuteCommandGetFileExists;
-    m_pCommands[COMMAND_GET_FIRST_EFFECT] = &CVirtualMachineCommands::ExecuteCommandGetEffect;
-    m_pCommands[COMMAND_GET_FIRST_IN_OBJECT] = &CVirtualMachineCommands::ExecuteCommandGetInObject;
-    m_pCommands[COMMAND_GET_FIRST_ITEM_IN_INVENTORY] = &CVirtualMachineCommands::ExecuteCommandGetItem;
-    m_pCommands[COMMAND_GET_FIRST_OBJECT_IN_SHAPE] = &CVirtualMachineCommands::ExecuteCommandGetObjectInShape;
-    m_pCommands[COMMAND_GET_FIRST_USE] = &CVirtualMachineCommands::ExecuteCommandArtPlaceableGetUse;
-    m_pCommands[COMMAND_GET_FOCUS] = &CVirtualMachineCommands::ExecuteCommandGetFocus;
-    m_pCommands[COMMAND_GET_FOCUS_TIME] = &CVirtualMachineCommands::ExecuteCommandGetFocusTime;
-    m_pCommands[COMMAND_GET_FOCUS_PACKETS] = &CVirtualMachineCommands::ExecuteCommandGetFocusPackets;
-    m_pCommands[COMMAND_GET_FOG_COLOUR] = &CVirtualMachineCommands::ExecuteCommandGetFogColour;
-    m_pCommands[COMMAND_GET_FOG_FAR] = &CVirtualMachineCommands::ExecuteCommandGetFogFar;
-    m_pCommands[COMMAND_GET_FOG_NEAR] = &CVirtualMachineCommands::ExecuteCommandGetFogNear;
-    m_pCommands[COMMAND_GET_FORCE_DISTORTION] = &CVirtualMachineCommands::ExecuteCommandGetForceDistortion;
-    m_pCommands[COMMAND_GET_GAME_DIFFICULTY] = &CVirtualMachineCommands::ExecuteCommandGetGameDifficulty;
-    m_pCommands[COMMAND_GET_GEM_IN_AMULET] = &CVirtualMachineCommands::ExecuteCommandGetGemInAmulet;
-    m_pCommands[COMMAND_GET_GENDER] = &CVirtualMachineCommands::ExecuteCommandGetGender;
-    m_pCommands[COMMAND_GET_GLOBAL_BOOLEAN] = &CVirtualMachineCommands::ExecuteCommandGetVar;
-    m_pCommands[COMMAND_GET_GLOBAL_FLOAT] = &CVirtualMachineCommands::ExecuteCommandGetVar;
-    m_pCommands[COMMAND_GET_GLOBAL_INT] = &CVirtualMachineCommands::ExecuteCommandGetVar;
-    m_pCommands[COMMAND_ZZ_HIDDEN_GET_GLOBAL_LOCATION] = &CVirtualMachineCommands::ExecuteCommandGetVar;
-    m_pCommands[COMMAND_GET_GLOBAL_OBJECT] = &CVirtualMachineCommands::ExecuteCommandGetVar;
-    m_pCommands[COMMAND_ZZ_HIDDEN_GET_GLOBAL_STRING] = &CVirtualMachineCommands::ExecuteCommandGetVar;
-    m_pCommands[COMMAND_GET_GOLD] = &CVirtualMachineCommands::ExecuteCommandGetGold;
-    m_pCommands[COMMAND_GET_GOOD_EVIL_VALUE] = &CVirtualMachineCommands::ExecuteCommandGetGoodEvilValue;
-    m_pCommands[COMMAND_GET_GORE_SETTING] = &CVirtualMachineCommands::ExecuteCommandGetGoreSetting;
-    m_pCommands[COMMAND_GET_HAS_SPELL_EFFECT] = &CVirtualMachineCommands::ExecuteCommandGetHasSpellEffect;
-    m_pCommands[COMMAND_GET_HAS_STYLE] = &CVirtualMachineCommands::ExecuteCommandGetHasStyle;
-    m_pCommands[COMMAND_GET_HEAD_TYPE] = &CVirtualMachineCommands::ExecuteCommandGetHeadType;
-    m_pCommands[COMMAND_GET_HEALTH] = &CVirtualMachineCommands::ExecuteCommandGetHealth;
-    m_pCommands[COMMAND_GET_HENCHMAN_AVAILABLE] = &CVirtualMachineCommands::ExecuteCommandGetHenchmanAvailable;
-    m_pCommands[COMMAND_GET_HENCHMAN_COMBAT_MODE] = &CVirtualMachineCommands::ExecuteCommandGetHenchmanCombatMode;
-    m_pCommands[COMMAND_GET_HENCHMAN_LEVEL] = &CVirtualMachineCommands::ExecuteCommandGetHenchmanLevel;
-    m_pCommands[COMMAND_GET_HENCHMAN_STATE] = &CVirtualMachineCommands::ExecuteCommandGetHenchmanState;
-    m_pCommands[COMMAND_GET_IN_CUTSCENE_MODE] = &CVirtualMachineCommands::ExecuteCommandGetInCutsceneMode;
-    m_pCommands[COMMAND_GET_INITIAL_COMBAT_CAMERA_ANGLE] = &CVirtualMachineCommands::ExecuteCommandGetInitialCombatCameraAngle;
-    m_pCommands[COMMAND_GET_INTIMIDATE] = &CVirtualMachineCommands::ExecuteCommandGetIntimidate;
-    m_pCommands[COMMAND_GET_INTUITION] = &CVirtualMachineCommands::ExecuteCommandGetIntuition;
-    m_pCommands[COMMAND_GET_COMBAT_AREA_ACTIVE] = &CVirtualMachineCommands::ExecuteCommandGetIsCombatAreaActive;
-    m_pCommands[COMMAND_GET_IS_DEAD] = &CVirtualMachineCommands::ExecuteCommandGetIsDead;
-    m_pCommands[COMMAND_GET_IS_DOOR_ACTION_POSSIBLE] = &CVirtualMachineCommands::ExecuteCommandGetIsDoorActionPossible;
-    m_pCommands[COMMAND_GET_IS_ENEMY] = &CVirtualMachineCommands::ExecuteCommandGetEmotions;
-    m_pCommands[COMMAND_GET_IS_DAY] = &CVirtualMachineCommands::ExecuteCommandGetIsTimeOfDay;
-    m_pCommands[COMMAND_GET_IS_DAWN] = &CVirtualMachineCommands::ExecuteCommandGetIsTimeOfDay;
-    m_pCommands[COMMAND_GET_IS_DUSK] = &CVirtualMachineCommands::ExecuteCommandGetIsTimeOfDay;
-    m_pCommands[COMMAND_GET_IS_ENCOUNTER_CREATURE] = &CVirtualMachineCommands::ExecuteCommandGetIsEncounterCreature;
-    m_pCommands[COMMAND_GET_IS_FRIEND] = &CVirtualMachineCommands::ExecuteCommandGetEmotions;
-    m_pCommands[COMMAND_GET_IS_IN_COMBAT] = &CVirtualMachineCommands::ExecuteCommandGetIsInCombat;
-    m_pCommands[COMMAND_GET_IS_IN_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandGetIsInConversation;
-    m_pCommands[COMMAND_GET_IS_LAST_PARTICIPANT_IN_COMBAT_AREA] = &CVirtualMachineCommands::ExecuteCommandGetIsLastParticipantInCombatArea;
-    m_pCommands[COMMAND_GET_IS_LIVE_CONTENT_AVAILABLE] = &CVirtualMachineCommands::ExecuteCommandGetIsLiveContentAvailable;
-    m_pCommands[COMMAND_GET_IS_NEUTRAL] = &CVirtualMachineCommands::ExecuteCommandGetEmotions;
-    m_pCommands[COMMAND_GET_IS_NIGHT] = &CVirtualMachineCommands::ExecuteCommandGetIsTimeOfDay;
-    m_pCommands[COMMAND_GET_IS_OBJECT_IN_COMBAT_AREA] = &CVirtualMachineCommands::ExecuteCommandGetIsObjectInCombatArea;
-    m_pCommands[COMMAND_GET_IS_OBJECT_IN_COMBAT_MODE] = &CVirtualMachineCommands::ExecuteCommandGetIsObjectInCombatMode;
-    m_pCommands[COMMAND_GET_IS_OBJECT_VALID] = &CVirtualMachineCommands::ExecuteCommandGetObjectValid;
-    m_pCommands[COMMAND_GET_IS_OPEN] = &CVirtualMachineCommands::ExecuteCommandGetIsOpen;
-    m_pCommands[COMMAND_GET_IS_PLACEABLE_OBJECT_ACTION_POSSIBLE] = &CVirtualMachineCommands::ExecuteCommandGetIsDoorActionPossible;
-    m_pCommands[COMMAND_GET_IS_PC] = &CVirtualMachineCommands::ExecuteCommandGetIsPC;
-    m_pCommands[COMMAND_GET_IS_SPEED_LOAD_MODE] = &CVirtualMachineCommands::ExecuteCommandGetIsSpeedLoadMode;
-    m_pCommands[COMMAND_GET_ITEM_COUNT] = &CVirtualMachineCommands::ExecuteCommandGetItemCount;
-    m_pCommands[COMMAND_GET_ITEM_BUY_PRICE] = &CVirtualMachineCommands::ExecuteCommandGetItemPrice;
-    m_pCommands[COMMAND_GET_ITEM_SELL_PRICE] = &CVirtualMachineCommands::ExecuteCommandGetItemPrice;
-    m_pCommands[COMMAND_GET_JOURNAL_QUEST_EXPERIENCE] = &CVirtualMachineCommands::ExecuteCommandGetJournalQuestExperience;
-    m_pCommands[COMMAND_GET_LAST_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandGetLastConversation;
-    m_pCommands[COMMAND_GET_LAST_DAMAGER] = &CVirtualMachineCommands::ExecuteCommandGetLastDamager;
-    m_pCommands[COMMAND_GET_LAST_DAMAGER_STYLE] = &CVirtualMachineCommands::ExecuteCommandGetLastDamagerStyle;
-    m_pCommands[COMMAND_GET_LAST_DISARMED] = &CVirtualMachineCommands::ExecuteCommandGetLastDisarmed;
-    m_pCommands[COMMAND_GET_LAST_HOSTILE_ATTACKER] = &CVirtualMachineCommands::ExecuteCommandGetLastHostileAttacker;
-    m_pCommands[COMMAND_GET_LAST_KILLER] = &CVirtualMachineCommands::ExecuteCommandGetLastKiller;
-    m_pCommands[COMMAND_GET_LAST_LOCKED_BY] = &CVirtualMachineCommands::ExecuteCommandGetLastLockedBy;
-    m_pCommands[COMMAND_GET_LAST_OPENED_BY] = &CVirtualMachineCommands::ExecuteCommandGetLastOpenedBy;
-    m_pCommands[COMMAND_GET_ITEM_AQUIRED] = &CVirtualMachineCommands::ExecuteCommandGetItemAquired;
-    m_pCommands[COMMAND_GET_LAST_SPEAKER] = &CVirtualMachineCommands::ExecuteCommandGetLastSpeaker;
-    m_pCommands[COMMAND_GET_LAST_UNLOCKED_BY] = &CVirtualMachineCommands::ExecuteCommandGetLastUnLockedBy;
-    m_pCommands[COMMAND_GET_LAST_USED_BY] = &CVirtualMachineCommands::ExecuteCommandGetLastUsedBy;
-    m_pCommands[COMMAND_GET_LAST_WORLD_MAP_DESTINATION] = &CVirtualMachineCommands::ExecuteCommandGetLastWorldMapDestination;
-    m_pCommands[COMMAND_GET_LEVEL] = &CVirtualMachineCommands::ExecuteCommandGetClassInformation;
-    m_pCommands[COMMAND_GET_LOADED_FROM_AREA_TRANSITION] = &CVirtualMachineCommands::ExecuteCommandGetLoadedFromAreaTransition;
-    m_pCommands[COMMAND_GET_LOCAL_BOOLEAN] = &CVirtualMachineCommands::ExecuteCommandGetVarLocal;
-    m_pCommands[COMMAND_GET_LOCAL_FLOAT] = &CVirtualMachineCommands::ExecuteCommandGetVarLocal;
-    m_pCommands[COMMAND_GET_LOCAL_INT] = &CVirtualMachineCommands::ExecuteCommandGetVarLocal;
-    m_pCommands[COMMAND_ZZ_HIDDEN_GET_LOCAL_LOCATION] = &CVirtualMachineCommands::ExecuteCommandGetVarLocal;
-    m_pCommands[COMMAND_GET_LOCAL_OBJECT] = &CVirtualMachineCommands::ExecuteCommandGetVarLocal;
-    m_pCommands[COMMAND_ZZ_HIDDEN_GET_LOCAL_STRING] = &CVirtualMachineCommands::ExecuteCommandGetVarLocal;
-    m_pCommands[COMMAND_GET_LOCATION] = &CVirtualMachineCommands::ExecuteCommandGetLocation;
-    m_pCommands[COMMAND_GET_LOCKED] = &CVirtualMachineCommands::ExecuteCommandGetLocked;
-    m_pCommands[COMMAND_GET_LOCK_KEY_REQUIRED] = &CVirtualMachineCommands::ExecuteCommandGetLockInfo;
-    m_pCommands[COMMAND_GET_LOCK_KEY_ITEM] = &CVirtualMachineCommands::ExecuteCommandGetLockInfo;
-    m_pCommands[COMMAND_GET_MAX_CHI] = &CVirtualMachineCommands::ExecuteCommandGetMaxChi;
-    m_pCommands[COMMAND_GET_MAX_FOCUS] = &CVirtualMachineCommands::ExecuteCommandGetMaxFocus;
-    m_pCommands[COMMAND_GET_MAX_FOCUS_TIME] = &CVirtualMachineCommands::ExecuteCommandGetMaxFocusTime;
-    m_pCommands[COMMAND_GET_MAX_FOCUS_PACKETS] = &CVirtualMachineCommands::ExecuteCommandGetMaxFocusPackets;
-    m_pCommands[COMMAND_GET_MAX_HEALTH] = &CVirtualMachineCommands::ExecuteCommandGetMaxHealth;
-    m_pCommands[COMMAND_GET_MG_STATS] = &CVirtualMachineCommands::ExecuteCommandGetMGStats;
-    m_pCommands[COMMAND_GET_MINIMUM_HEALTH] = &CVirtualMachineCommands::ExecuteCommandGetMinHealth;
-    m_pCommands[COMMAND_GET_MOVEMENT_RATE] = &CVirtualMachineCommands::ExecuteCommandGetMovementRate;
-    m_pCommands[COMMAND_GET_MUSIC_STATE] = &CVirtualMachineCommands::ExecuteCommandGetMusicState;
-    m_pCommands[COMMAND_GET_NEAREST_OBJECT] = &CVirtualMachineCommands::ExecuteCommandGetNearestObject;
-    m_pCommands[COMMAND_GET_NEAREST_OBJECT_TO_LOCATION] = &CVirtualMachineCommands::ExecuteCommandGetNearestObject;
-    m_pCommands[COMMAND_GET_NEXT_EFFECT] = &CVirtualMachineCommands::ExecuteCommandGetEffect;
-    m_pCommands[COMMAND_GET_NEXT_IN_OBJECT] = &CVirtualMachineCommands::ExecuteCommandGetInObject;
-    m_pCommands[COMMAND_GET_NEXT_ITEM_IN_INVENTORY] = &CVirtualMachineCommands::ExecuteCommandGetItem;
-    m_pCommands[COMMAND_GET_NEXT_OBJECT_IN_SHAPE] = &CVirtualMachineCommands::ExecuteCommandGetObjectInShape;
-    m_pCommands[COMMAND_GET_NEXT_USE] = &CVirtualMachineCommands::ExecuteCommandArtPlaceableGetUse;
-    m_pCommands[COMMAND_GET_NOISE] = &CVirtualMachineCommands::ExecuteCommandGetNoise;
-    m_pCommands[COMMAND_GET_NUMBER_OF_STYLES] = &CVirtualMachineCommands::ExecuteCommandGetNumberOfStyles;
-    m_pCommands[COMMAND_GET_OBJECT_ACTIVE] = &CVirtualMachineCommands::ExecuteCommandGetObjectActive;
-    m_pCommands[COMMAND_GET_OBJECT_BY_TAG] = &CVirtualMachineCommands::ExecuteCommandGetObjectByTag;
-    m_pCommands[COMMAND_GET_OBJECT_CONVERSATION_RESREF] = &CVirtualMachineCommands::ExecuteCommandGetObjectConversationResref;
-    m_pCommands[COMMAND_GET_OBJECT_SCRIPT] = &CVirtualMachineCommands::ExecuteCommandGetObjectScript;
-    m_pCommands[COMMAND_GET_OBJECT_TYPE] = &CVirtualMachineCommands::ExecuteCommandGetObjectType;
-    m_pCommands[COMMAND_GET_OBTAIN_POWER_UP] = &CVirtualMachineCommands::ExecuteCommandGetObtainPowerUp;
-    m_pCommands[COMMAND_GET_OCEAN_FRESNEL] = &CVirtualMachineCommands::ExecuteCommandGetOceanFresnel;
-    m_pCommands[COMMAND_GET_OCEAN_HEIGHT] = &CVirtualMachineCommands::ExecuteCommandGetOceanHeight;
-    m_pCommands[COMMAND_GET_OCEAN_WAVE_CLIP] = &CVirtualMachineCommands::ExecuteCommandGetOceanWaveClip;
-    m_pCommands[COMMAND_GET_OCEAN_WAVE_DIR_X] = &CVirtualMachineCommands::ExecuteCommandGetOceanWaveDirX;
-    m_pCommands[COMMAND_GET_OCEAN_WAVE_DIR_Y] = &CVirtualMachineCommands::ExecuteCommandGetOceanWaveDirY;
-    m_pCommands[COMMAND_GET_OCEAN_WAVE_FREQ] = &CVirtualMachineCommands::ExecuteCommandGetOceanWaveFreq;
-    m_pCommands[COMMAND_GET_OCEAN_WAVE_HEIGHT] = &CVirtualMachineCommands::ExecuteCommandGetOceanWaveHeight;
-    m_pCommands[COMMAND_GET_OCEAN_WAVE_OFFSET] = &CVirtualMachineCommands::ExecuteCommandGetOceanWaveOffset;
-    m_pCommands[COMMAND_GET_ONE_LINER_SPEAKER] = &CVirtualMachineCommands::ExecuteCommandGetOneLinerSpeaker;
-    m_pCommands[COMMAND_GET_OVERRIDE_COMBAT_STANCE] = &CVirtualMachineCommands::ExecuteCommandGetOverrideCombatStance;
-    m_pCommands[COMMAND_GET_OWNER] = &CVirtualMachineCommands::ExecuteCommandGetOwner;
-    m_pCommands[COMMAND_ZZ_GET_PLAYER_CREATURE_ALIGNMENT] = &CVirtualMachineCommands::ExecuteCommandGetPCAlignment;
-    m_pCommands[COMMAND_GET_PIXEL_FLARE_THRESHOLD_COLOUR] = &CVirtualMachineCommands::ExecuteCommandGetPixelFlareThresholdColour;
-    m_pCommands[COMMAND_GET_PIXEL_FLARE_THRESHOLD_MAX_SCALE] = &CVirtualMachineCommands::ExecuteCommandGetPixelFlareThresholdMaxScale;
-    m_pCommands[COMMAND_GET_PLACEABLE_ILLUMINATION] = &CVirtualMachineCommands::ExecuteCommandGetPlaceableIllumination;
-    m_pCommands[COMMAND_GET_PLAYER] = &CVirtualMachineCommands::ExecuteCommandGetPlayer;
-    m_pCommands[COMMAND_GET_PLAYER_CONVERSATION_OWNER] = &CVirtualMachineCommands::ExecuteCommandGetPlayerConversationOwner;
-    m_pCommands[COMMAND_GET_PLAYER_CREATURE_COMBAT_TARGET] = &CVirtualMachineCommands::ExecuteCommandGetPlayerCreatureCombatTarget;
-    m_pCommands[COMMAND_GET_PLAYER_SEEN_BY_OBJECT] = &CVirtualMachineCommands::ExecuteCommandGetPlayerSeenByObject;
-    m_pCommands[COMMAND_GET_PLOT_FLAG] = &CVirtualMachineCommands::ExecuteCommandGetPlotFlag;
-    m_pCommands[COMMAND_GET_PLOT_GIVER] = &CVirtualMachineCommands::ExecuteCommandGetPlotGiver;
-    m_pCommands[COMMAND_GET_POSITION_FROM_LOCATION] = &CVirtualMachineCommands::ExecuteCommandLocationAccess;
-    m_pCommands[COMMAND_GET_POSITION] = &CVirtualMachineCommands::ExecuteCommandGetPosition;
-    m_pCommands[COMMAND_GET_PRIOR_ACTIVATION] = &CVirtualMachineCommands::ExecuteCommandGetPriorActivation;
-    m_pCommands[COMMAND_GET_QUEST_ACTIVE] = &CVirtualMachineCommands::ExecuteCommandGetQuestActive;
-    m_pCommands[COMMAND_GET_QUEST_COMPLETE] = &CVirtualMachineCommands::ExecuteCommandGetQuestComplete;
-    m_pCommands[COMMAND_GET_QUEST_FAILED] = &CVirtualMachineCommands::ExecuteCommandGetQuestFailed;
-    m_pCommands[COMMAND_GET_RANDOM_REWARD_XP] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
-    m_pCommands[COMMAND_GET_RANDOM_REWARD_SILVER] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
-    m_pCommands[COMMAND_GET_RANDOM_REWARD_TREASURE] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
-    m_pCommands[COMMAND_GET_RANDOM_REWARD_MAX_ITEM] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
-    m_pCommands[COMMAND_GET_RANDOM_REWARD_POWER_UP_CLASS] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
-    m_pCommands[COMMAND_GET_RANDOM_REWARD_POWER_UP_CHANCE] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
-    m_pCommands[COMMAND_GET_RANDOM_REWARD_WEIGHT] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
-    m_pCommands[COMMAND_GET_RANDOM_REWARD_REFRESH_ON_ACTIVATE] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
-    m_pCommands[COMMAND_GET_RANDOM_REWARD_WEIGHT_OVERLOAD] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
-    m_pCommands[COMMAND_GET_RANDOM_REWARD_ACTIVE] = &CVirtualMachineCommands::ExecuteCommandGetRandomReward;
-    m_pCommands[COMMAND_GET_RECOVERY_TIME] = &CVirtualMachineCommands::ExecuteCommandGetRecoveryTime;
-    m_pCommands[COMMAND_GET_ROOM] = &CVirtualMachineCommands::ExecuteCommandGetRoom;
-    m_pCommands[COMMAND_GET_RUNNING_REGISTERED_SCRIPT] = &CVirtualMachineCommands::ExecuteCommandGetRunningRegisteredScript;
-    m_pCommands[COMMAND_GET_RUN_SCRIPT_VAR] = &CVirtualMachineCommands::ExecuteCommandGetRunScriptVar;
-    m_pCommands[COMMAND_GET_SATURATION] = &CVirtualMachineCommands::ExecuteCommandGetSaturation;
-    m_pCommands[COMMAND_GET_SCORE_BOARD_POSITION] = &CVirtualMachineCommands::ExecuteCommandGetScoreBoardPosition;
-    m_pCommands[COMMAND_GET_SELECTED_HENCHMAN] = &CVirtualMachineCommands::ExecuteCommandGetSelectedHenchman;
-    m_pCommands[COMMAND_GET_SELECTED_HENCHMAN_SUBTYPE] = &CVirtualMachineCommands::ExecuteCommandGetSelectedHenchmanSubtype;
-    m_pCommands[COMMAND_GET_SPELL_ID] = &CVirtualMachineCommands::ExecuteCommandGetSpellId;
-    m_pCommands[COMMAND_GET_SPELL_TARGET_LOCATION] = &CVirtualMachineCommands::ExecuteCommandGetSpellTargetLoc;
-    m_pCommands[COMMAND_GET_STANDARD_FACTION] = &CVirtualMachineCommands::ExecuteCommandGetFaction;
-    m_pCommands[COMMAND_GET_STATE] = &CVirtualMachineCommands::ExecuteCommandArtPlaceableGetState;
-    m_pCommands[COMMAND_ART_PLACEABLE_GET_PREVIOUS_STATE] = &CVirtualMachineCommands::ExecuteCommandArtPlaceableGetPreviousState;
-    m_pCommands[COMMAND_GET_STRING_BY_STR_REF] = &CVirtualMachineCommands::ExecuteCommandGetStrByStrRef;
-    m_pCommands[COMMAND_GET_STRING_LEFT] = &CVirtualMachineCommands::ExecuteCommandGetStringLeft;
-    m_pCommands[COMMAND_GET_STRING_LENGTH] = &CVirtualMachineCommands::ExecuteCommandGetStringLength;
-    m_pCommands[COMMAND_GET_STRING_LOWER_CASE] = &CVirtualMachineCommands::ExecuteCommandGetStringLowerCase;
-    m_pCommands[COMMAND_GET_STRING_RIGHT] = &CVirtualMachineCommands::ExecuteCommandGetStringRight;
-    m_pCommands[COMMAND_GET_STRING_UPPER_CASE] = &CVirtualMachineCommands::ExecuteCommandGetStringUpperCase;
-    m_pCommands[COMMAND_GET_STYLE] = &CVirtualMachineCommands::ExecuteCommandGetStyle;
-    m_pCommands[COMMAND_GET_STYLE_OF_HARMONIC_COMBO] = &CVirtualMachineCommands::ExecuteCommandGetStyleOfHarmonicCombo;
-    m_pCommands[COMMAND_GET_STYLE_TYPE] = &CVirtualMachineCommands::ExecuteCommandGetStyleType;
-    m_pCommands[COMMAND_GET_SUB_STRING] = &CVirtualMachineCommands::ExecuteCommandGetSubString;
-    m_pCommands[COMMAND_GET_SYSTEM_TIME] = &CVirtualMachineCommands::ExecuteCommandGetSystemTime;
-    m_pCommands[COMMAND_GET_TAG] = &CVirtualMachineCommands::ExecuteCommandGetTag;
-    m_pCommands[COMMAND_GET_TAG_OF_AREA_FROM] = &CVirtualMachineCommands::ExecuteCommandGetTagOfAreaFrom;
-    m_pCommands[COMMAND_GET_TASK_COMPLETE] = &CVirtualMachineCommands::ExecuteCommandGetTaskComplete;
-    m_pCommands[COMMAND_GET_TASK_GROUP_ACTIVE] = &CVirtualMachineCommands::ExecuteCommandGetTaskGroupActive;
-    m_pCommands[COMMAND_GET_TASK_GROUP_COMPLETE] = &CVirtualMachineCommands::ExecuteCommandGetTaskGroupComplete;
-    m_pCommands[COMMAND_GET_TIME_HOUR] = &CVirtualMachineCommands::ExecuteCommandGetTimeHour;
-    m_pCommands[COMMAND_GET_TIME_MILLISECOND] = &CVirtualMachineCommands::ExecuteCommandGetTimeMillisecond;
-    m_pCommands[COMMAND_GET_TIME_MINUTE] = &CVirtualMachineCommands::ExecuteCommandGetTimeMinute;
-    m_pCommands[COMMAND_GET_TIME_PLAYED] = &CVirtualMachineCommands::ExecuteCommandGetTimePlayed;
-    m_pCommands[COMMAND_GET_TIME_SECOND] = &CVirtualMachineCommands::ExecuteCommandGetTimeSecond;
-    m_pCommands[COMMAND_GET_TOTAL_DAMAGE_DEALT] = &CVirtualMachineCommands::ExecuteCommandGetTotalDamageDealt;
-    m_pCommands[COMMAND_GET_TRANSITION_TARGET] = &CVirtualMachineCommands::ExecuteCommandGetWaypointByTrigger;
-    m_pCommands[COMMAND_GET_TUTORIAL_MODE] = &CVirtualMachineCommands::ExecuteCommandGetTutorialMode;
-    m_pCommands[COMMAND_GET_UNSPENT_STYLE_POINTS] = &CVirtualMachineCommands::ExecuteCommandGetUnspentPoints;
-    m_pCommands[COMMAND_GET_UNSPENT_ATTRIBUTE_POINTS] = &CVirtualMachineCommands::ExecuteCommandGetUnspentPoints;
-    m_pCommands[COMMAND_GET_USE_DEFAULT_DEATH_TYPE] = &CVirtualMachineCommands::ExecuteCommandGetUseDefaultDeathType;
-    m_pCommands[COMMAND_GET_USE_DEFAULT_STYLE_AI] = &CVirtualMachineCommands::ExecuteCommandGetUseDefaultStyleAI;
-    m_pCommands[COMMAND_GET_USER_DEFINED_EVENT_NUMBER] = &CVirtualMachineCommands::ExecuteCommandGetUserDefinedEventNumber;
-    m_pCommands[COMMAND_GET_WAYPOINT_BY_TAG] = &CVirtualMachineCommands::ExecuteCommandGetWaypointByTag;
-    m_pCommands[COMMAND_GET_WIND_DIRECTION] = &CVirtualMachineCommands::ExecuteCommandGetWindDirection;
-    m_pCommands[COMMAND_GET_WIND_VARIATION] = &CVirtualMachineCommands::ExecuteCommandGetWindVariation;
-    m_pCommands[COMMAND_GET_XP] = &CVirtualMachineCommands::ExecuteCommandGetXP;
-    m_pCommands[COMMAND_GIVE_GOLD_TO_PLAYER] = &CVirtualMachineCommands::ExecuteCommandGiveGoldToPlayer;
-    m_pCommands[COMMAND_GIVE_XP_TO_PLAYER] = &CVirtualMachineCommands::ExecuteCommandGiveXPToPlayer;
-    m_pCommands[COMMAND_GET_IS_IN_FOCUS] = &CVirtualMachineCommands::ExecuteCommandGetIsInFocus;
-    m_pCommands[COMMAND_HAVE_SAVE_GAMES] = &CVirtualMachineCommands::ExecuteCommandHaveSaveGames;
-    m_pCommands[COMMAND_SHOW_HINT] = &CVirtualMachineCommands::ExecuteCommandHint;
-    m_pCommands[COMMAND_HOURS_TO_SECONDS] = &CVirtualMachineCommands::ExecuteCommandTimeConversions;
-    m_pCommands[COMMAND_INSERT_STRING] = &CVirtualMachineCommands::ExecuteCommandInsertString;
-    m_pCommands[COMMAND_INT_TO_FLOAT] = &CVirtualMachineCommands::ExecuteCommandIntToFloat;
-    m_pCommands[COMMAND_INT_TO_HEX_STRING] = &CVirtualMachineCommands::ExecuteCommandIntToHexString;
-    m_pCommands[COMMAND_INT_TO_STRING] = &CVirtualMachineCommands::ExecuteCommandIntToString;
-    m_pCommands[COMMAND_GET_IS_EFFECT_VALID] = &CVirtualMachineCommands::ExecuteCommandIsEffectValid;
-    m_pCommands[COMMAND_GET_IS_ITEM_POSSESSED_BY] = &CVirtualMachineCommands::ExecuteCommandIsItemPossessedBy;
-    m_pCommands[COMMAND_IS_CREATURE_IN_VIEW_VOLUME] = &CVirtualMachineCommands::ExecuteCommandIsCreatureInViewVolume;
-    m_pCommands[COMMAND_JUMP_TO_LOCATION] = &CVirtualMachineCommands::ExecuteCommandActionJumpToPoint;
-    m_pCommands[COMMAND_JUMP_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandActionJumpToObject;
-    m_pCommands[COMMAND_LOAD_AMP_FILE] = &CVirtualMachineCommands::ExecuteCommandLoadAMPFile;
-    m_pCommands[COMMAND_LOAD_TASK_GROUP] = &CVirtualMachineCommands::ExecuteCommandLoadTaskGroup;
-    m_pCommands[COMMAND_LOCATION] = &CVirtualMachineCommands::ExecuteCommandLocation;
-    m_pCommands[COMMAND_LOCK_COMBAT_TARGET] = &CVirtualMachineCommands::ExecuteCommandLockCombatTarget;
-    m_pCommands[COMMAND_LOCK_CURRENT_HENCHMAN] = &CVirtualMachineCommands::ExecuteCommandLockCurrentHenchman;
-    m_pCommands[COMMAND_LOCK_CURRENT_STYLE] = &CVirtualMachineCommands::ExecuteCommandLockCurrentStyle;
-    m_pCommands[COMMAND_LOG] = &CVirtualMachineCommands::ExecuteCommandMath;
-    m_pCommands[COMMAND_LOG_MEMORY] = &CVirtualMachineCommands::ExecuteCommandLogMemory;
-    m_pCommands[COMMAND_MAP_STYLE_TO_QUICK_SLOT] = &CVirtualMachineCommands::ExecuteCommandMapStyleToQuickBar;
-    m_pCommands[COMMAND_PAUSE_MOVIE] = &CVirtualMachineCommands::ExecuteCommandMoviePause;
-    m_pCommands[COMMAND_PLAY_MOVIE] = &CVirtualMachineCommands::ExecuteCommandMoviePlay;
-    m_pCommands[COMMAND_PLAY_MOVIE_BLOCKING] = &CVirtualMachineCommands::ExecuteCommandMoviePlayBlocking;
-    m_pCommands[COMMAND_STOP_MOVIE] = &CVirtualMachineCommands::ExecuteCommandMovieStop;
-    m_pCommands[COMMAND_OBJECT_TO_STRING] = &CVirtualMachineCommands::ExecuteCommandObjectToString;
-    m_pCommands[COMMAND_OCEAN_ENABLE] = &CVirtualMachineCommands::ExecuteCommandOceanEnable;
-    m_pCommands[COMMAND_OPEN_STORE] = &CVirtualMachineCommands::ExecuteCommandOpenStore;
-    m_pCommands[COMMAND_OVERRIDE_BODY_MATERIAL] = &CVirtualMachineCommands::ExecuteCommandOverrideBodyMaterial;
-    m_pCommands[COMMAND_OVERRIDE_HEAD_MATERIAL] = &CVirtualMachineCommands::ExecuteCommandOverrideHeadMaterial;
-    m_pCommands[COMMAND_PAUSE_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandActionPauseConversation;
-    m_pCommands[COMMAND_PAUSE_SOUND] = &CVirtualMachineCommands::ExecuteCommandPauseSound;
-    m_pCommands[COMMAND_PERFORM_STYLE_MOVE] = &CVirtualMachineCommands::ExecuteCommandPerformStyleMove;
-    m_pCommands[COMMAND_PERFORM_STYLE_MOVE_NO_QUEUE] = &CVirtualMachineCommands::ExecuteCommandPerformStyleMoveNoQueue;
-    m_pCommands[COMMAND_PLACEABLE_CAST_SPELL] = &CVirtualMachineCommands::ExecuteCommandPlaceableCastProjectile;
-    m_pCommands[COMMAND_PLAY_ANIMATION] = &CVirtualMachineCommands::ExecuteCommandActionPlayAnimation;
-    m_pCommands[COMMAND_PLAY_ANIMATION_ADVANCED] = &CVirtualMachineCommands::ExecuteCommandActionPlayAnimation;
-    m_pCommands[COMMAND_PLAY_COMBAT_ANIMATION] = &CVirtualMachineCommands::ExecuteCommandPlayCombatAnimation;
-    m_pCommands[COMMAND_PLAY_SOUND_2D] = &CVirtualMachineCommands::ExecuteCommandPlaySound2D;
-    m_pCommands[COMMAND_PLAY_SOUND_3D] = &CVirtualMachineCommands::ExecuteCommandPlaySound3D;
-    m_pCommands[COMMAND_PLAY_SOUND_AT_POSITION] = &CVirtualMachineCommands::ExecuteCommandPlaySoundAtPosition;
-    m_pCommands[COMMAND_PLAY_SOUND_SET] = &CVirtualMachineCommands::ExecuteCommandPlaySoundSet;
-    m_pCommands[COMMAND_POLYMORPH_PLAYER_TO_HENCHMAN] = &CVirtualMachineCommands::ExecuteCommandPolymorphPlayerToHenchman;
-    m_pCommands[COMMAND_POW] = &CVirtualMachineCommands::ExecuteCommandMath;
-    m_pCommands[COMMAND_PRELOAD_ROOM] = &CVirtualMachineCommands::ExecuteCommandPreloadRoom;
-    m_pCommands[COMMAND_PRINT_FLOAT] = &CVirtualMachineCommands::ExecuteCommandPrintFloat;
-    m_pCommands[COMMAND_PRINT_INTEGER] = &CVirtualMachineCommands::ExecuteCommandPrintInteger;
-    m_pCommands[COMMAND_WRITE_TIMESTAMPED_LOG_ENTRY] = &CVirtualMachineCommands::ExecuteCommandPrintLogEntry;
-    m_pCommands[COMMAND_PRINT_OBJECT] = &CVirtualMachineCommands::ExecuteCommandPrintObject;
-    m_pCommands[COMMAND_PRINT_STRING] = &CVirtualMachineCommands::ExecuteCommandPrintString;
-    m_pCommands[COMMAND_PRINT_VECTOR] = &CVirtualMachineCommands::ExecuteCommandPrintVector;
-    m_pCommands[COMMAND_RANDOM] = &CVirtualMachineCommands::ExecuteCommandRandom;
-    m_pCommands[COMMAND_RANDOM_NAME] = &CVirtualMachineCommands::ExecuteCommandRandomName;
-    m_pCommands[COMMAND_REMOVE_COMBAT_AREA_PARTICIPANT] = &CVirtualMachineCommands::ExecuteCommandRemoveCombatAreaParticipant;
-    m_pCommands[COMMAND_REMOVE_COMBAT_AREA_TEAM] = &CVirtualMachineCommands::ExecuteCommandRemoveCombatAreaTeam;
-    m_pCommands[COMMAND_REMOVE_COMBAT_STYLE] = &CVirtualMachineCommands::ExecuteCommandRemoveCombatStyle;
-    m_pCommands[COMMAND_REMOVE_EFFECT] = &CVirtualMachineCommands::ExecuteCommandRemoveEffect;
-    m_pCommands[COMMAND_REMOVE_FOG_OF_WAR_FROM_CURRENT_AREA] = &CVirtualMachineCommands::ExecuteCommandRemoveFogOfWarFromArea;
-    m_pCommands[COMMAND_REMOVE_FROM_ALL_COMBAT_AREAS] = &CVirtualMachineCommands::ExecuteCommandRemoveFromAllCombatAreas;
-    m_pCommands[COMMAND_REMOVE_QUEST] = &CVirtualMachineCommands::ExecuteCommandRemoveQuest;
-    m_pCommands[COMMAND_REMOVE_SCRIPTED_PROGRESS_STRING] = &CVirtualMachineCommands::ExecuteCommandRemoveScriptedProgressEntry;
-    m_pCommands[COMMAND_RESET_CAMERA] = &CVirtualMachineCommands::ExecuteCommandResetCamera;
-    m_pCommands[COMMAND_RESET_COMBAT_INPUT] = &CVirtualMachineCommands::ExecuteCommandResetCombatInput;
-    m_pCommands[COMMAND_RESET_TASK_GROUP] = &CVirtualMachineCommands::ExecuteCommandLoadTaskGroup;
-    m_pCommands[COMMAND_RESTORE_CREATURE_ILLUMINATION] = &CVirtualMachineCommands::ExecuteCommandRestoreCreatureIllumination;
-    m_pCommands[COMMAND_RESTORE_CREATURE_MATERIAL] = &CVirtualMachineCommands::ExecuteCommandRestoreCreatureMaterial;
-    m_pCommands[COMMAND_RESTORE_FX_STATES] = &CVirtualMachineCommands::ExecuteCommandRestoreFXStates;
-    m_pCommands[COMMAND_RESTORE_VISIBILTY_GRAPH] = &CVirtualMachineCommands::ExecuteCommandRestoreVisibilityGraph;
-    m_pCommands[COMMAND_ROUNDS_TO_SECONDS] = &CVirtualMachineCommands::ExecuteCommandTimeConversions;
-    m_pCommands[COMMAND_SAVE_COMBAT_RETRY] = &CVirtualMachineCommands::ExecuteCommandSaveCombatRetry;
-    m_pCommands[COMMAND_SAVE_VISIBILITY_GRAPH] = &CVirtualMachineCommands::ExecuteCommandSaveVisibilityGraph;
-    m_pCommands[COMMAND_SET_ACCUMULATION_RATIO] = &CVirtualMachineCommands::ExecuteCommandSetAccumulationRatio;
-    m_pCommands[COMMAND_SET_AGGRESSIVENESS_VALUE] = &CVirtualMachineCommands::ExecuteCommandSetAggressivenessValue;
-    m_pCommands[COMMAND_SET_AI_LEVEL] = &CVirtualMachineCommands::ExecuteCommandSetAILevel;
-    m_pCommands[COMMAND_SET_ALL_CREATURES_HALF_SHADOW] = &CVirtualMachineCommands::ExecuteCommandSetAllCreaturesHalfShadow;
-    m_pCommands[COMMAND_SET_AMULET_STATE] = &CVirtualMachineCommands::ExecuteCommandSetAmuletState;
-    m_pCommands[COMMAND_SET_APPEARANCE] = &CVirtualMachineCommands::ExecuteCommandSetAppearance;
-    m_pCommands[COMMAND_SET_AREA_FOG_COLOR] = &CVirtualMachineCommands::ExecuteCommandSetAreaFogColor;
-    m_pCommands[COMMAND_SET_AREA_MUSIC_STATE] = &CVirtualMachineCommands::ExecuteCommandSetAreaMusicState;
-    m_pCommands[COMMAND_SET_AREA_STATE] = &CVirtualMachineCommands::ExecuteCommandSetAreaState;
-    m_pCommands[COMMAND_SET_AREA_TRANSITION_MOVIE] = &CVirtualMachineCommands::ExecuteCommandSetAreaTransitionMovie;
-    m_pCommands[COMMAND_SET_ART_PLACEABLE_TRANSPARENT] = &CVirtualMachineCommands::ExecuteCommandSetArtPlaceableTransparent;
-    m_pCommands[COMMAND_SET_ATTACK_PATTERN] = &CVirtualMachineCommands::ExecuteCommandSetAttackPattern;
-    m_pCommands[COMMAND_SET_AVOID_COMBAT_STATE] = &CVirtualMachineCommands::ExecuteCommandSetAvoidCombatState;
-    m_pCommands[COMMAND_SET_CALENDAR] = &CVirtualMachineCommands::ExecuteCommandSetCalendar;
-    m_pCommands[COMMAND_SET_CAMERA_FACING] = &CVirtualMachineCommands::ExecuteCommandSetCameraLocation;
-    m_pCommands[COMMAND_SET_CHAPTER] = &CVirtualMachineCommands::ExecuteCommandSetChapter;
-    m_pCommands[COMMAND_SET_CHARM] = &CVirtualMachineCommands::ExecuteCommandSetCharm;
-    m_pCommands[COMMAND_SET_CHI] = &CVirtualMachineCommands::ExecuteCommandSetChi;
-    m_pCommands[COMMAND_SET_COMBAT_COUNTER] = &CVirtualMachineCommands::ExecuteCommandSetCombatCounter;
-    m_pCommands[COMMAND_SET_COMBAT_AREA_ACTIVE] = &CVirtualMachineCommands::ExecuteCommandSetCombatAreaActive;
-    m_pCommands[COMMAND_SET_COMBAT_AREA_COMBAT_OVERRIDE] = &CVirtualMachineCommands::ExecuteCommandSetCombatAreaCombatOverride;
-    m_pCommands[COMMAND_SET_COMBAT_AREA_CUTSCENE_MODE] = &CVirtualMachineCommands::ExecuteCommandSetCombatAreaCutsceneMode;
-    m_pCommands[COMMAND_SET_COMBAT_AREA_ENTERABLE] = &CVirtualMachineCommands::ExecuteCommandSetCombatAreaEnterable;
-    m_pCommands[COMMAND_SET_COMBAT_AREA_EXITABLE] = &CVirtualMachineCommands::ExecuteCommandSetCombatAreaExitable;
-    m_pCommands[COMMAND_SET_COMBAT_AREA_INVULNERABLE] = &CVirtualMachineCommands::ExecuteCommandSetCombatAreaInvulnerable;
-    m_pCommands[COMMAND_SET_COMBAT_COLLISION] = &CVirtualMachineCommands::ExecuteCommandSetCombatCollision;
-    m_pCommands[COMMAND_SET_COMBAT_COUNTER_ON] = &CVirtualMachineCommands::ExecuteCommandSetCombatCounterOn;
-    m_pCommands[COMMAND_SET_COMBAT_PROBABILITIES] = &CVirtualMachineCommands::ExecuteCommandSetCombatProbabilities;
-    m_pCommands[COMMAND_SET_COMBAT_TEAM] = &CVirtualMachineCommands::ExecuteCommandSetCombatTeam;
-    m_pCommands[COMMAND_SET_COMBAT_TEMPLATE] = &CVirtualMachineCommands::ExecuteCommandSetCombatTemplate;
-    m_pCommands[COMMAND_SET_COMBAT_TIMER_CURRENT] = &CVirtualMachineCommands::ExecuteCommandSetCombatTimerCurrent;
-    m_pCommands[COMMAND_SET_COMBAT_TIMER_FINISH] = &CVirtualMachineCommands::ExecuteCommandSetCombatTimerFinish;
-    m_pCommands[COMMAND_SET_COMBAT_TIMER_ON] = &CVirtualMachineCommands::ExecuteCommandSetCombatTimerOn;
-    m_pCommands[COMMAND_SET_COMBAT_VFX_OVERRIDE] = &CVirtualMachineCommands::ExecuteCommandSetCombatVFXOverride;
-    m_pCommands[COMMAND_SET_COMMANDABLE] = &CVirtualMachineCommands::ExecuteCommandSetCommandable;
-    m_pCommands[COMMAND_SET_CONVERSATION_AUTO_FACE] = &CVirtualMachineCommands::ExecuteCommandSetConversationAutoFace;
-    m_pCommands[COMMAND_SET_CONVERSATION_OWNER_FOR_CAMERA] = &CVirtualMachineCommands::ExecuteCommandSetConversationOwnerForCamera;
-    m_pCommands[COMMAND_SET_CREATURE_FULL_SHADOW] = &CVirtualMachineCommands::ExecuteCommandSetCreatureFullShadow;
-    m_pCommands[COMMAND_SET_CREATURE_HALF_SHADOW] = &CVirtualMachineCommands::ExecuteCommandSetCreatureHalfShadow;
-    m_pCommands[COMMAND_SET_CREATURE_ILLUMINATION] = &CVirtualMachineCommands::ExecuteCommandSetCreatureIllumination;
-    m_pCommands[COMMAND_SET_CREATURE_SPEED] = &CVirtualMachineCommands::ExecuteCommandSetCreatureSpeed;
-    m_pCommands[COMMAND_SET_CURRENT_STYLE] = &CVirtualMachineCommands::ExecuteCommandSetCurrentStyle;
-    m_pCommands[COMMAND_SET_CUT_SCENE_CAMERA_MODE] = &CVirtualMachineCommands::ExecuteCommandSetCutSceneCameraMode;
-    m_pCommands[COMMAND_SET_CUSTOM_TOKEN] = &CVirtualMachineCommands::ExecuteCommandSetCustomToken;
-    m_pCommands[COMMAND_SET_DECAL_TINT] = &CVirtualMachineCommands::ExecuteCommandSetDecalTint;
-    m_pCommands[COMMAND_SET_DEPTH_OF_FIELD] = &CVirtualMachineCommands::ExecuteCommandSetDepthOfField;
-    m_pCommands[COMMAND_SET_DO_NOT_ENTER_COMBAT_AREA] = &CVirtualMachineCommands::ExecuteCommandSetDoNotEnterCombatAreas;
-    m_pCommands[COMMAND_CUTSCENE_SET_DIALOG_SHOT_CONSTRAINT] = &CVirtualMachineCommands::ExecuteCommandSetDialogShotConstraint;
-    m_pCommands[COMMAND_SET_CREATURE_EMOTIONAL_STATE] = &CVirtualMachineCommands::ExecuteCommandGetSetCreatureEmotionalState;
-    m_pCommands[COMMAND_SET_FACING] = &CVirtualMachineCommands::ExecuteCommandSetFacing;
-    m_pCommands[COMMAND_SET_FACING_POINT] = &CVirtualMachineCommands::ExecuteCommandSetFacing;
-    m_pCommands[COMMAND_SET_FACTION_REPUTATION] = &CVirtualMachineCommands::ExecuteCommandSetFactionReputation;
-    m_pCommands[COMMAND_SET_FAVORED_MOVE] = &CVirtualMachineCommands::ExecuteCommandSetFavoredMove;
-    m_pCommands[COMMAND_SET_FLOATING_TEXT_ALPHA] = &CVirtualMachineCommands::ExecuteCommandSetFloatingTextAlpha;
-    m_pCommands[COMMAND_SET_FOG_COLOUR] = &CVirtualMachineCommands::ExecuteCommandSetFogColour;
-    m_pCommands[COMMAND_SET_FOG_FAR] = &CVirtualMachineCommands::ExecuteCommandSetFogFar;
-    m_pCommands[COMMAND_SET_FOG_NEAR] = &CVirtualMachineCommands::ExecuteCommandSetFogNear;
-    m_pCommands[COMMAND_SET_FOG_OF_WAR_EXPLORED] = &CVirtualMachineCommands::ExecuteCommandSetFogOfWarExplored;
-    m_pCommands[COMMAND_SET_FORCE_DISTORTION] = &CVirtualMachineCommands::ExecuteCommandSetForceDistortion;
-    m_pCommands[COMMAND_SET_GAME_SPEED] = &CVirtualMachineCommands::ExecuteCommandSetGameSpeed;
-    m_pCommands[COMMAND_SET_GLOBAL_BOOLEAN] = &CVirtualMachineCommands::ExecuteCommandSetVar;
-    m_pCommands[COMMAND_SET_GLOBAL_FLOAT] = &CVirtualMachineCommands::ExecuteCommandSetVar;
-    m_pCommands[COMMAND_SET_GLOBAL_INT] = &CVirtualMachineCommands::ExecuteCommandSetVar;
-    m_pCommands[COMMAND_ZZ_HIDDEN_SET_GLOBAL_LOCATION] = &CVirtualMachineCommands::ExecuteCommandSetVar;
-    m_pCommands[COMMAND_SET_GLOBAL_OBJECT] = &CVirtualMachineCommands::ExecuteCommandSetVar;
-    m_pCommands[COMMAND_ZZ_HIDDEN_SET_GLOBAL_STRING] = &CVirtualMachineCommands::ExecuteCommandSetVar;
-    m_pCommands[COMMAND_SET_GOOD_EVIL_VALUE] = &CVirtualMachineCommands::ExecuteCommandSetGoodEvilValue;
-    m_pCommands[COMMAND_SET_HEALTH] = &CVirtualMachineCommands::ExecuteCommandSetHealth;
-    m_pCommands[COMMAND_SET_HENCHMAN_APPEARANCE] = &CVirtualMachineCommands::ExecuteCommandSetHenchmanAppearance;
-    m_pCommands[COMMAND_SET_HENCHMAN_COMBAT_MODE] = &CVirtualMachineCommands::ExecuteCommandSetHenchmanCombatMode;
-    m_pCommands[COMMAND_SET_HENCHMAN_FOLLOW_PLAYER_IN_COMBAT] = &CVirtualMachineCommands::ExecuteCommandSetHenchmanFollowPlayer;
-    m_pCommands[COMMAND_SET_HENCHMAN_LEVEL] = &CVirtualMachineCommands::ExecuteCommandSetHenchmanLevel;
-    m_pCommands[COMMAND_SET_HENCHMAN_LOCK_STR_REF] = &CVirtualMachineCommands::ExecuteCommandSetHenchmanLockStrRef;
-    m_pCommands[COMMAND_SET_HENCHMAN_PORTRAIT_TYPE] = &CVirtualMachineCommands::ExecuteCommandSetHenchmanPortraitType;
-    m_pCommands[COMMAND_SET_HENCHMAN_STATE] = &CVirtualMachineCommands::ExecuteCommandSetHenchmanState;
-    m_pCommands[COMMAND_IGNORE_COMBAT_END_TRANSITION] = &CVirtualMachineCommands::ExecuteCommandSetIgnoreCombatEndTransition;
-    m_pCommands[COMMAND_SET_INITIAL_COMBAT_CAMERA_ANGLE] = &CVirtualMachineCommands::ExecuteCommandSetInitialCombatCameraAngle;
-    m_pCommands[COMMAND_SET_INTIMIDATE] = &CVirtualMachineCommands::ExecuteCommandSetIntimidate;
-    m_pCommands[COMMAND_SET_INTUITION] = &CVirtualMachineCommands::ExecuteCommandSetIntuition;
-    m_pCommands[COMMAND_SET_INVULNERABLE] = &CVirtualMachineCommands::ExecuteCommandSetInvulnerable;
-    m_pCommands[COMMAND_SET_IS_IN_POP_BATTLE_2] = &CVirtualMachineCommands::ExecuteCommandSetIsInPOPBattle2;
-    m_pCommands[COMMAND_SET_ITEM_BUY_PRICE] = &CVirtualMachineCommands::ExecuteCommandSetItemPrice;
-    m_pCommands[COMMAND_SET_ITEM_SELL_PRICE] = &CVirtualMachineCommands::ExecuteCommandSetItemPrice;
-    m_pCommands[COMMAND_SET_LOAD_HINT_OVERRIDE] = &CVirtualMachineCommands::ExecuteCommandSetLoadHintOverride;
-    m_pCommands[COMMAND_SET_LOOK_AT_OBJECT] = &CVirtualMachineCommands::ExecuteCommandSetLookAtObject;
-    m_pCommands[COMMAND_SET_DEATH_HINT_OVERRIDE] = &CVirtualMachineCommands::ExecuteCommandSetDeathHintOverride;
-    m_pCommands[COMMAND_SET_LOCAL_BOOLEAN] = &CVirtualMachineCommands::ExecuteCommandSetVarLocal;
-    m_pCommands[COMMAND_SET_LOCAL_FLOAT] = &CVirtualMachineCommands::ExecuteCommandSetVarLocal;
-    m_pCommands[COMMAND_SET_LOCAL_INT] = &CVirtualMachineCommands::ExecuteCommandSetVarLocal;
-    m_pCommands[COMMAND_ZZ_HIDDEN_SET_LOCAL_LOCATION] = &CVirtualMachineCommands::ExecuteCommandSetVarLocal;
-    m_pCommands[COMMAND_SET_LOCAL_OBJECT] = &CVirtualMachineCommands::ExecuteCommandSetVarLocal;
-    m_pCommands[COMMAND_ZZ_HIDDEN_SET_LOCAL_STRING] = &CVirtualMachineCommands::ExecuteCommandSetVarLocal;
-    m_pCommands[COMMAND_SET_LOCK_CAMERA] = &CVirtualMachineCommands::ExecuteCommandSetLockCamera;
-    m_pCommands[COMMAND_SET_LOCKED] = &CVirtualMachineCommands::ExecuteCommandSetLocked;
-    m_pCommands[COMMAND_SET_MAP_PIN_ENABLED] = &CVirtualMachineCommands::ExecuteCommandSetMapPinEnabled;
-    m_pCommands[COMMAND_SET_MINIMUM_HEALTH] = &CVirtualMachineCommands::ExecuteCommandSetMinHealth;
-    m_pCommands[COMMAND_SET_MINI_MAP_MODE] = &CVirtualMachineCommands::ExecuteCommandSetMiniMapMode;
-    m_pCommands[COMMAND_SET_MONITORED_BUTTON] = &CVirtualMachineCommands::ExecuteCommandSetMonitoredButton;
-    m_pCommands[COMMAND_SET_MUSIC_STATE] = &CVirtualMachineCommands::ExecuteCommandSetMusicState;
-    m_pCommands[COMMAND_SET_NOISE] = &CVirtualMachineCommands::ExecuteCommandSetNoise;
-    m_pCommands[COMMAND_SET_NOISE_TEXTURE] = &CVirtualMachineCommands::ExecuteCommandSetNoiseTexture;
-    m_pCommands[COMMAND_SET_NO_REACTION_ANIMATIONS] = &CVirtualMachineCommands::ExecuteCommandSetNoReactionAnimations;
-    m_pCommands[COMMAND_SET_OBJECT_ACTIVE] = &CVirtualMachineCommands::ExecuteCommandSetObjectActive;
-    m_pCommands[COMMAND_SET_CREATURE_MATERIAL] = &CVirtualMachineCommands::ExecuteCommandSetCreatureMaterial;
-    m_pCommands[COMMAND_SET_OBJECT_UNTARGETTABLE] = &CVirtualMachineCommands::ExecuteCommandSetObjectUntargetable;
-    m_pCommands[COMMAND_SET_OBJECT_NO_COLLIDE] = &CVirtualMachineCommands::ExecuteCommandSetObjectNoCollide;
-    m_pCommands[COMMAND_SET_OBTAIN_POWER_UP] = &CVirtualMachineCommands::ExecuteCommandSetObtainPowerUp;
-    m_pCommands[COMMAND_SET_OCEAN_FRESNEL] = &CVirtualMachineCommands::ExecuteCommandSetOceanFresnel;
-    m_pCommands[COMMAND_SET_OCEAN_HEIGHT] = &CVirtualMachineCommands::ExecuteCommandSetOceanHeight;
-    m_pCommands[COMMAND_SET_OCEAN_WAVE_CLIP] = &CVirtualMachineCommands::ExecuteCommandSetOceanWaveClip;
-    m_pCommands[COMMAND_SET_OCEAN_WAVE_DIR_X] = &CVirtualMachineCommands::ExecuteCommandSetOceanWaveDirX;
-    m_pCommands[COMMAND_SET_OCEAN_WAVE_DIR_Y] = &CVirtualMachineCommands::ExecuteCommandSetOceanWaveDirY;
-    m_pCommands[COMMAND_SET_OCEAN_WAVE_FREQ] = &CVirtualMachineCommands::ExecuteCommandSetOceanWaveFreq;
-    m_pCommands[COMMAND_SET_OCEAN_WAVE_HEIGHT] = &CVirtualMachineCommands::ExecuteCommandSetOceanWaveHeight;
-    m_pCommands[COMMAND_SET_OCEAN_WAVE_OFFSET] = &CVirtualMachineCommands::ExecuteCommandSetOceanWaveOffset;
-    m_pCommands[COMMAND_SET_ON_CLICKED_DEAD_TIME] = &CVirtualMachineCommands::ExecuteCommandSetOnClickedDeadTime;
-    m_pCommands[COMMAND_SET_OVERRIDE_COMBAT_STANCE] = &CVirtualMachineCommands::ExecuteCommandSetOverrideCombatStance;
-    m_pCommands[COMMAND_SET_OVERRIDE_EFFECT_DURATION] = &CVirtualMachineCommands::ExecuteCommandSetOverrideEffectDuration;
-    m_pCommands[COMMAND_ZZ_SET_PLAYER_CREATURE_ALIGNMENT] = &CVirtualMachineCommands::ExecuteCommandSetPCAlignment;
-    m_pCommands[COMMAND_SET_PIXEL_FLARE_THRESHOLD_COLOUR] = &CVirtualMachineCommands::ExecuteCommandSetPixelFlareThresholdColour;
-    m_pCommands[COMMAND_SET_PIXEL_FLARE_THRESHOLD_MAX_SCALE] = &CVirtualMachineCommands::ExecuteCommandSetPixelFlareThresholdMaxScale;
-    m_pCommands[COMMAND_SET_PLACEABLE_ILLUMINATION] = &CVirtualMachineCommands::ExecuteCommandSetPlaceableIllumination;
-    m_pCommands[COMMAND_SET_PLOT_FLAG] = &CVirtualMachineCommands::ExecuteCommandSetPlotFlag;
-    m_pCommands[COMMAND_SET_PLOT_GIVER] = &CVirtualMachineCommands::ExecuteCommandSetPlotGiver;
-    m_pCommands[COMMAND_SET_POSITION] = &CVirtualMachineCommands::ExecuteCommandSetPosition;
-    m_pCommands[COMMAND_SET_QUEST_ACTIVE] = &CVirtualMachineCommands::ExecuteCommandSetQuestActive;
-    m_pCommands[COMMAND_SET_RANDOM_REWARD_XP] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
-    m_pCommands[COMMAND_SET_RANDOM_REWARD_SILVER] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
-    m_pCommands[COMMAND_SET_RANDOM_REWARD_TREASURE] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
-    m_pCommands[COMMAND_SET_RANDOM_REWARD_MAX_ITEM] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
-    m_pCommands[COMMAND_SET_RANDOM_REWARD_POWER_UP_CLASS] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
-    m_pCommands[COMMAND_SET_RANDOM_REWARD_POWER_UP_CHANCE] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
-    m_pCommands[COMMAND_SET_RANDOM_REWARD_WEIGHT] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
-    m_pCommands[COMMAND_SET_RANDOM_REWARD_REFRESH_ON_ACTIVATE] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
-    m_pCommands[COMMAND_SET_RANDOM_REWARD_WEIGHT_OVERLOAD] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
-    m_pCommands[COMMAND_SET_RANDOM_REWARD_ACTIVE] = &CVirtualMachineCommands::ExecuteCommandSetRandomReward;
-    m_pCommands[COMMAND_SET_RESISTANCE_OVERRIDE] = &CVirtualMachineCommands::ExecuteCommandSetResistanceOverride;
-    m_pCommands[COMMAND_SET_RECOVERY_TIME] = &CVirtualMachineCommands::ExecuteCommandSetRecoveryTime;
-    m_pCommands[COMMAND_SET_REGISTERED_SCRIPT] = &CVirtualMachineCommands::ExecuteCommandSetRegisteredScript;
-    m_pCommands[COMMAND_SET_ROMANCE_INDEX] = &CVirtualMachineCommands::ExecuteCommandSetRomanceIndex;
-    m_pCommands[COMMAND_SET_SATURATION] = &CVirtualMachineCommands::ExecuteCommandSetSaturation;
-    m_pCommands[COMMAND_SET_SELECTED_HENCHMAN] = &CVirtualMachineCommands::ExecuteCommandSetSelectedHenchman;
-    m_pCommands[COMMAND_SET_SEPIA_EFFECT] = &CVirtualMachineCommands::ExecuteCommandSetSepiaEffect;
-    m_pCommands[COMMAND_SET_STAY_TRANSFORMED] = &CVirtualMachineCommands::ExecuteCommandSetStayTransformed;
-    m_pCommands[COMMAND_SET_COMBAT_NEUTRAL_BEHAVIOR] = &CVirtualMachineCommands::ExecuteCommandSetCombatNeutralBehavior;
-    m_pCommands[COMMAND_SET_COMBAT_STYLE_SHOUT_OVERRIDE] = &CVirtualMachineCommands::ExecuteCommandSetCombatStyleShoutOverride;
-    m_pCommands[COMMAND_SET_TASK_COMPLETE] = &CVirtualMachineCommands::ExecuteCommandSetTaskComplete;
-    m_pCommands[COMMAND_SET_TIME] = &CVirtualMachineCommands::ExecuteCommandSetTime;
-    m_pCommands[COMMAND_SET_TRAVEL_GIVER] = &CVirtualMachineCommands::ExecuteCommandSetTravelGiver;
-    m_pCommands[COMMAND_SET_TUTORIAL_MODE] = &CVirtualMachineCommands::ExecuteCommandSetTutorialMode;
-    m_pCommands[COMMAND_SET_UNSELECTABLE] = &CVirtualMachineCommands::ExecuteCommandSetUnselectable;
-    m_pCommands[COMMAND_SET_USE_DEFAULT_DEATH_TYPE] = &CVirtualMachineCommands::ExecuteCommandSetUseDefaultDeathType;
-    m_pCommands[COMMAND_SET_USE_DEFAULT_STYLE_AI] = &CVirtualMachineCommands::ExecuteCommandSetUseDefaultStyleAI;
-    m_pCommands[COMMAND_SET_USER_DEFINED_EVENT_NUMBER] = &CVirtualMachineCommands::ExecuteCommandSetUserDefinedEventNumber;
-    m_pCommands[COMMAND_SET_WIND_DIRECTION] = &CVirtualMachineCommands::ExecuteCommandSetWindDirection;
-    m_pCommands[COMMAND_SET_WIND_VARIATION] = &CVirtualMachineCommands::ExecuteCommandSetWindVariation;
-    m_pCommands[COMMAND_SET_XP] = &CVirtualMachineCommands::ExecuteCommandSetXP;
-    m_pCommands[COMMAND_SHOW_AMULET_GUI] = &CVirtualMachineCommands::ExecuteCommandShowAmuletGui;
-    m_pCommands[COMMAND_SHOW_AREA_TRANS_GUI] = &CVirtualMachineCommands::ExecuteCommandShowAreaTransGui;
-    m_pCommands[COMMAND_SHOW_CHAPTER_SCREEN] = &CVirtualMachineCommands::ExecuteCommandShowChapterScreen;
-    m_pCommands[COMMAND_SHOW_FLOATIES] = &CVirtualMachineCommands::ExecuteCommandShowFloaties;
-    m_pCommands[COMMAND_SHOW_GUI_RING] = &CVirtualMachineCommands::ExecuteCommandShowGuiRing;
-    m_pCommands[COMMAND_SHOW_GROUND_PILES] = &CVirtualMachineCommands::ExecuteCommandShowGroundPiles;
-    m_pCommands[COMMAND_SHOW_REWARD_SCREEN] = &CVirtualMachineCommands::ExecuteCommandShowRewardScreen;
-    m_pCommands[COMMAND_SHOW_SCORE_BOARD] = &CVirtualMachineCommands::ExecuteCommandShowScoreBoard;
-    m_pCommands[COMMAND_SHOW_TUTORIAL] = &CVirtualMachineCommands::ExecuteCommandShowTutorial;
-    m_pCommands[COMMAND_SHOW_WORLD_MAP] = &CVirtualMachineCommands::ExecuteCommandShowWorldMap;
-    m_pCommands[COMMAND_SIGNAL_EVENT] = &CVirtualMachineCommands::ExecuteCommandSignalEvent;
-    m_pCommands[COMMAND_SIGNAL_WAIT] = &CVirtualMachineCommands::ExecuteCommandSignalWait;
-    m_pCommands[COMMAND_SIN] = &CVirtualMachineCommands::ExecuteCommandMath;
-    m_pCommands[COMMAND_SOUND_OBJECT_PLAY] = &CVirtualMachineCommands::ExecuteCommandSoundObjectPlay;
-    m_pCommands[COMMAND_SOUND_OBJECT_STOP] = &CVirtualMachineCommands::ExecuteCommandSoundObjectStop;
-    m_pCommands[COMMAND_SOUND_OBJECT_SET_POSITION] = &CVirtualMachineCommands::ExecuteCommandSoundObjectSetPosition;
-    m_pCommands[COMMAND_SOUND_OBJECT_SET_VOLUME] = &CVirtualMachineCommands::ExecuteCommandSoundObjectSetVolume;
-    m_pCommands[COMMAND_SPEAK_ONE_LINER_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandSpeakOneLinerConversation;
-    m_pCommands[COMMAND_SPLASH_SCREENS] = &CVirtualMachineCommands::ExecuteCommandSplashScreens;
-    m_pCommands[COMMAND_SQRT] = &CVirtualMachineCommands::ExecuteCommandMath;
-    m_pCommands[COMMAND_START_NEW_AREA] = &CVirtualMachineCommands::ExecuteCommandStartNewArea;
-    m_pCommands[COMMAND_STORE_FX_STATES] = &CVirtualMachineCommands::ExecuteCommandStoreFXStates;
-    m_pCommands[COMMAND_STRING_TO_FLOAT] = &CVirtualMachineCommands::ExecuteCommandStringConversions;
-    m_pCommands[COMMAND_STRING_TO_INT] = &CVirtualMachineCommands::ExecuteCommandStringConversions;
-    m_pCommands[COMMAND_CUTSCENE_START] = &CVirtualMachineCommands::ExecuteCommandStartCutscene;
-    m_pCommands[COMMAND_START_CUTSCENE_AUDIO] = &CVirtualMachineCommands::ExecuteCommandStartCutsceneAudio;
-    m_pCommands[COMMAND_START_SPEED_BLUR] = &CVirtualMachineCommands::ExecuteCommandSpeedBlur;
-    m_pCommands[COMMAND_START_MINIGAME] = &CVirtualMachineCommands::ExecuteCommandStartMinigame;
-    m_pCommands[COMMAND_STOP_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandStopConversation;
-    m_pCommands[COMMAND_COMBAT_AREA_SUB_COMBAT_END] = &CVirtualMachineCommands::ExecuteCommandSubCombatEnd;
-    m_pCommands[COMMAND_SURRENDER_TO_ENEMIES] = &CVirtualMachineCommands::ExecuteCommandSurrenderToEnemies;
-    m_pCommands[COMMAND_TAKE_GOLD_FROM_PLAYER] = &CVirtualMachineCommands::ExecuteCommandTakeGoldFromPlayer;
-    m_pCommands[COMMAND_TAN] = &CVirtualMachineCommands::ExecuteCommandMath;
-    m_pCommands[COMMAND_TOGGLE_DISTORTION] = &CVirtualMachineCommands::ExecuteCommandToggleDistortion;
-    m_pCommands[COMMAND_TOGGLE_HEX_GRID_PATCH] = &CVirtualMachineCommands::ExecuteCommandToggleHexGridPatch;
-    m_pCommands[COMMAND_TOGGLE_NOISE] = &CVirtualMachineCommands::ExecuteCommandToggleNoise;
-    m_pCommands[COMMAND_TRANSFORM_HENCHMAN] = &CVirtualMachineCommands::ExecuteCommandTransformHenchman;
-    m_pCommands[COMMAND_TURNS_TO_SECONDS] = &CVirtualMachineCommands::ExecuteCommandTimeConversions;
-    m_pCommands[COMMAND_UNLOAD_ROOM] = &CVirtualMachineCommands::ExecuteCommandUnloadRoom;
-    m_pCommands[COMMAND_UNLOCK_COMBAT_TARGET] = &CVirtualMachineCommands::ExecuteCommandUnlockCombatTarget;
-    m_pCommands[COMMAND_UPDATE_SCRIPTED_PROGRESS_STRING] = &CVirtualMachineCommands::ExecuteCommandUpdateScriptedProgressEntry;
-    m_pCommands[COMMAND_USE] = &CVirtualMachineCommands::ExecuteCommandArtPlaceableUse;
-    m_pCommands[COMMAND_UNLOCK_MG_GROUP] = &CVirtualMachineCommands::ExecuteCommandUnlockMGGroup;
-    m_pCommands[COMMAND_VECTOR] = &CVirtualMachineCommands::ExecuteCommandVector;
-    m_pCommands[COMMAND_VECTOR_MAGNITUDE] = &CVirtualMachineCommands::ExecuteCommandVectorMagnitude;
-    m_pCommands[COMMAND_VECTOR_NORMALIZE] = &CVirtualMachineCommands::ExecuteCommandVectorNormalize;
-    m_pCommands[COMMAND_VECTOR_TO_ANGLE] = &CVirtualMachineCommands::ExecuteCommandVectorConversions;
-    m_pCommands[COMMAND_WRITE_TO_SCORE_BOARD] = &CVirtualMachineCommands::ExecuteCommandWriteToScoreBoard;
-    m_pCommands[COMMAND_YARDS_TO_METERS] = &CVirtualMachineCommands::ExecuteCommandDistanceConversions;
-    m_pCommands[COMMAND_MG_CONFIRMATION] = &CVirtualMachineCommands::ExecuteCommandMGConfirmation;
-    m_pCommands[COMMAND_CREATE_JADE_MASTER_SAVE] = &CVirtualMachineCommands::ExecuteCommandCreateJadeMasterSave;
 }

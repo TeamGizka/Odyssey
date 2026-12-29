@@ -465,28 +465,6 @@ CObjectId CTargetingSystem::GetMainCombatTarget()
     return oidTarget;
 }
 
-// PC 0x0046F370
-CObjectId CTargetingSystem::GetBackgroundCombatTarget()
-{
-    if (m_nTargetType == TARGET_TYPE_BACKGROUND)
-    {
-        return m_oidTarget;
-    }
-    return CObjectId::INVALID_OID;
-}
-
-// PC 0x0046F550
-BOOL CTargetingSystem::UnlockTarget()
-{
-    BOOL bUnlocked = FALSE;
-    if (m_oidLastTarget != CObjectId::INVALID_OID)
-    {
-        m_oidLastTarget = CObjectId::INVALID_OID;
-        bUnlocked = TRUE;
-    }
-    return bUnlocked;
-}
-
 // PC 0x0046F270
 void CTargetingSystem::SetHasCombatCookie(CObjectId oidTarget)
 {
@@ -534,6 +512,16 @@ void CTargetingSystem::SetBackgroundCombatTarget(CObjectId oidTarget)
     m_oidTarget = oidTarget;
     m_nTargetType = TARGET_TYPE_BACKGROUND;
     m_pCreature->ReorientToCombatTarget(NULL, TRUE, FALSE);
+}
+
+// PC 0x0046F370
+CObjectId CTargetingSystem::GetBackgroundCombatTarget()
+{
+    if (m_nTargetType == TARGET_TYPE_BACKGROUND)
+    {
+        return m_oidTarget;
+    }
+    return CObjectId::INVALID_OID;
 }
 
 // PC 0x0046F650
@@ -775,6 +763,18 @@ BOOL CTargetingSystem::LockTarget(CObjectId oidTarget)
         }
     }
     return bLocked;
+}
+
+// PC 0x0046F550
+BOOL CTargetingSystem::UnlockTarget()
+{
+    BOOL bUnlocked = FALSE;
+    if (m_oidLastTarget != CObjectId::INVALID_OID)
+    {
+        m_oidLastTarget = CObjectId::INVALID_OID;
+        bUnlocked = TRUE;
+    }
+    return bUnlocked;
 }
 
 // PC 0x0046F570

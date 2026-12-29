@@ -2820,37 +2820,6 @@ void CPlayerCreature::DisplayRewards()
     SetStatus(STATUS_REWARDS_SILENT, 0, (unsigned int)-1, 2.0f);
 }
 
-// PC 0x004E7DB0
-BOOL CPlayerCreature::IsCurrentlySelectedHenchman(CCreature* pCreature)
-{
-    BOOL bSelected = FALSE;
-    if (pCreature)
-    {
-        for (int nHenchman = 0; nHenchman < PLAYER_NUM_HENCHMEN; nHenchman++)
-        {
-            if (m_aHenchmen[nHenchman].m_oidHenchman == pCreature->m_oidSelf)
-            {
-                if (m_nCurrentHenchman == nHenchman)
-                {
-                    bSelected = TRUE;
-                }
-                break;
-            }
-        }
-    }
-    return bSelected;
-}
-
-// [INFERRED] The body is compiled out: the exception map of SetCurrentExperience keeps its eight nested strings
-// (four conversions, four sums), the words are not known. The Android build has the member, empty, at this place.
-void CPlayerCreature::LogPlayerStat(const CExoString& sStat, int nValue)
-{
-    if (FALSE)
-    {
-        g_pExoBase->GetExoDebug()->WriteToLogFile(CExoString("Player ") + sStat + " = " + CExoString(nValue) + "\n", CExoDebug::LOG_LOG);
-    }
-}
-
 // PC 0x004F3B30
 void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
 {
@@ -3602,6 +3571,37 @@ int CPlayerCreature::GetIndexOfFirstGemFromRepository(int nGemId)
     return -1;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -7766,6 +7766,37 @@ void CPlayerCreature::LoadHenchmanData(CResGFF* pRes, CResStruct* pStruct)
     }
 }
 
+// PC 0x004E7DB0
+BOOL CPlayerCreature::IsCurrentlySelectedHenchman(CCreature* pCreature)
+{
+    BOOL bSelected = FALSE;
+    if (pCreature)
+    {
+        for (int nHenchman = 0; nHenchman < PLAYER_NUM_HENCHMEN; nHenchman++)
+        {
+            if (m_aHenchmen[nHenchman].m_oidHenchman == pCreature->m_oidSelf)
+            {
+                if (m_nCurrentHenchman == nHenchman)
+                {
+                    bSelected = TRUE;
+                }
+                break;
+            }
+        }
+    }
+    return bSelected;
+}
+
+// [INFERRED] The body is compiled out: the exception map of SetCurrentExperience keeps its eight nested strings
+// (four conversions, four sums), the words are not known. The Android build has the member, empty, at this place.
+void CPlayerCreature::LogPlayerStat(const CExoString& sStat, int nValue)
+{
+    if (FALSE)
+    {
+        g_pExoBase->GetExoDebug()->WriteToLogFile(CExoString("Player ") + sStat + " = " + CExoString(nValue) + "\n", CExoDebug::LOG_LOG);
+    }
+}
+
 // PC 0x004E7E00
 int CPlayerCreature::GetHenchmanIndex(CCreature* pCreature)
 {
@@ -7947,37 +7978,6 @@ void CPlayerCreature::SetHenchmanLocationOnConversation(CObjectId oidSpeaker)
     RemoveBreadcrumbs();
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -9478,6 +9478,43 @@ CCamTransitionManager::~CCamTransitionManager()
     }
 }
 
+// PC 0x004EFAC0
+void CPlayerCreature::CheckLevelUp()
+{
+    if (GetLevelUpDisabled() || g_pRules->GetXpNeededForLevel(m_nLevel + 1) > m_nExperience)
+    {
+        return;
+    }
+    while (AdvanceLevelIfPossible())
+    {
+    }
+    m_bLevelUpFeedback = TRUE;
+    m_bLevelUpPending = TRUE;
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
+    {
+        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0, NULL, -1);
+    }
+    CExoString sSound;
+    if (g_pRules->m_p2DArrays->Get2DA(TWODA_GUISOUNDS)->GetCExoStringEntry(GUISOUND_LEVEL_UP, 4, &sSound))
+    {
+        g_pExoSound->Play2DOneShotCue(sSound, (unsigned long)-1);
+    }
+    if (!m_nCombatState && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY) &&
+        !g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY) && m_bLevelUpFeedback)
+    {
+        CFloatyText cFloaty;
+        cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        cFloaty.m_fDuration = 2.0f;
+        cFloaty.m_fScale = 0.0f;
+        cFloaty.m_fHeight = 1.5f;
+        cFloaty.SetText(TLK_STRREF_LEVEL_UP);
+        cFloaty.m_nReserved20 = 1;
+        CFloatyManager().AddElementFireAndForget(cFloaty);
+        m_bLevelUpFeedback = FALSE;
+        CPanelInGameLoop::SetCurrentTab(0);
+    }
+}
+
 // PC 0x004EFCC0
 void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pParameters)
 {
@@ -10133,43 +10170,6 @@ void CPlayerCreature::SetChiBase(unsigned int nChi)
 void CPlayerCreature::LockCurrentHenchman(int bLock)
 {
     m_bLockCurrentHenchman = bLock;
-}
-
-// PC 0x004EFAC0
-void CPlayerCreature::CheckLevelUp()
-{
-    if (GetLevelUpDisabled() || g_pRules->GetXpNeededForLevel(m_nLevel + 1) > m_nExperience)
-    {
-        return;
-    }
-    while (AdvanceLevelIfPossible())
-    {
-    }
-    m_bLevelUpFeedback = TRUE;
-    m_bLevelUpPending = TRUE;
-    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
-    {
-        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0, NULL, -1);
-    }
-    CExoString sSound;
-    if (g_pRules->m_p2DArrays->Get2DA(TWODA_GUISOUNDS)->GetCExoStringEntry(GUISOUND_LEVEL_UP, 4, &sSound))
-    {
-        g_pExoSound->Play2DOneShotCue(sSound, (unsigned long)-1);
-    }
-    if (!m_nCombatState && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY) &&
-        !g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY) && m_bLevelUpFeedback)
-    {
-        CFloatyText cFloaty;
-        cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        cFloaty.m_fDuration = 2.0f;
-        cFloaty.m_fScale = 0.0f;
-        cFloaty.m_fHeight = 1.5f;
-        cFloaty.SetText(TLK_STRREF_LEVEL_UP);
-        cFloaty.m_nReserved20 = 1;
-        CFloatyManager().AddElementFireAndForget(cFloaty);
-        m_bLevelUpFeedback = FALSE;
-        CPanelInGameLoop::SetCurrentTab(0);
-    }
 }
 
 // PC 0x004ED730
