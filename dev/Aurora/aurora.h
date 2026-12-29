@@ -202,9 +202,6 @@ public:
     virtual void SetEmotionalState(int nState) = 0;
     virtual int GetEmotionalState() = 0;
     virtual void SetOverrideAnimScale(float fScale) = 0;
-    virtual Camera* AsCamera() = 0;
-    virtual CAurObject* AsCAurObject() = 0;
-    virtual StringGob* AsString() = 0;
 };
 
 class CAurPart
