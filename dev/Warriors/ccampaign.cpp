@@ -3788,7 +3788,7 @@ void CCampaign::LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bo
     pMiniGame->m_pCamera = pCamera;
     DeactivateCurrentArea();
     m_pMiniGame->Go(nMission, nMissionGroup, nWeapon1, nWeapon2, bUnused1, nUnused2, bUnused3, pStats);
-    m_pMiniGameInput = new CInputTypeManager(INPUT_TYPE_MINIGAME);
+    m_pMiniGameInput = new CInputTypeManager(INPUT_TYPE_MINI);
 
     if (g_pAppBase->GetGameOptions()->GetCombatDifficulty() == GAME_DIFFICULTY_JADEMASTER)
     {

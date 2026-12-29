@@ -9584,7 +9584,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
         break;
     case BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA:
         {
-            m_pTransitionInput = new CInputTypeManager(INPUT_TYPE_TRANSITION);
+            m_pTransitionInput = new CInputTypeManager(INPUT_TYPE_NONE);
 
             float fFrameTime = g_pAppBase->GetFrameTime();
             vPosition = m_pFirstPersonCamera->GetPosition(fFrameTime);
@@ -9624,7 +9624,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
             pPlayer->m_bRestoreCameraPending = FALSE;
             if (!m_nReserved92 && m_nPreviousCameraType != BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA)
             {
-                m_pTransitionInput = new CInputTypeManager(INPUT_TYPE_TRANSITION);
+                m_pTransitionInput = new CInputTypeManager(INPUT_TYPE_NONE);
             }
             m_nReserved92 = 0;
             pPlayer->StartCombatCameraTransition();
@@ -9765,7 +9765,7 @@ void CCamTransitionManager::StartCombatEndTransition(CPlayerCreature* pPlayer)
     else
     {
         g_pAppBase->GetCombat()->m_pCombatInput->Reset();
-        m_pTransitionInput = new CInputTypeManager(INPUT_TYPE_TRANSITION);
+        m_pTransitionInput = new CInputTypeManager(INPUT_TYPE_NONE);
     }
 }
 

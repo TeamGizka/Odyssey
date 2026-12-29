@@ -11,11 +11,12 @@
 enum eInputType
 {
     INPUT_TYPE_GUI = 0,
-    INPUT_TYPE_GAME = 1,
-    INPUT_TYPE_MINIGAME = 3,            // inferred: the minigame holds the input
-    INPUT_TYPE_RESERVED4 = 4,           // not named yet
-    INPUT_TYPE_RESERVED5 = 5,           // not named yet
-    INPUT_TYPE_TRANSITION = 6           // inferred: the camera transitions hold the input
+    INPUT_TYPE_COMBAT = 1,
+    INPUT_TYPE_PC = 2,
+    INPUT_TYPE_MINI = 3,
+    INPUT_TYPE_MOVIE = 4,
+    INPUT_TYPE_PLACE = 5,
+    INPUT_TYPE_NONE = 6
 };
 
 // What CAppBase::SetInputClass takes.

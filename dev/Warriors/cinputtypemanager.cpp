@@ -23,19 +23,19 @@ void CInputTypeManager::SetInputClass()
         case INPUT_TYPE_GUI:
             nInputClass = INPUT_CLASS_GUI;
             break;
-        case INPUT_TYPE_GAME:
+        case INPUT_TYPE_COMBAT:
             nInputClass = INPUT_CLASS_GAME;
             break;
-        case INPUT_TYPE_MINIGAME:
+        case INPUT_TYPE_MINI:
             nInputClass = INPUT_CLASS_MINIGAME;
             break;
-        case INPUT_TYPE_RESERVED4:
+        case INPUT_TYPE_MOVIE:
             nInputClass = INPUT_CLASS_RESERVED3;
             break;
-        case INPUT_TYPE_RESERVED5:
+        case INPUT_TYPE_PLACE:
             nInputClass = INPUT_CLASS_RESERVED6;
             break;
-        case INPUT_TYPE_TRANSITION:
+        case INPUT_TYPE_NONE:
             nInputClass = INPUT_CLASS_TRANSITION;
             break;
         default:

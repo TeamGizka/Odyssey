@@ -1090,7 +1090,7 @@ public:
     void SetCharm(int nCharm) { m_nCharm = nCharm; }
     void SetIntimidate(int nIntimidate) { m_nIntimidate = nIntimidate; }
     void SetIntuition(int nIntuition) { m_nIntuition = nIntuition; }
-    static BOOL EnumWeapHooks(CAurPart*);
+    static BOOL EnumWeapHooks(CAurPart* pPart) { return strncmp("WeapHook", pPart->Name(), 8) == 0; }  // PC 0x004B6140
     const CResRef& GetConversation() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetConversation() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_cConversation; }
     void PlayLoopingSound(CSoundCue* pCue, const CExoString& sCue, unsigned long nFlags);
     void SetFavoredMove(unsigned short nFavoredMove) { m_nFavoredMove = nFavoredMove; }

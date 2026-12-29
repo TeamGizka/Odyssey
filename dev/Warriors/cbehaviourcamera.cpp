@@ -1013,33 +1013,6 @@ float CCameraKingdom::GetCameraGroundHeight(Vector& vPosition)
     return fTargetHeight;
 }
 
-// PC 0x00420730
-Vector CCameraKingdom::ClipCamera(Vector& vPosition)
-{
-    if (m_pTarget == NULL || m_pCamera == NULL)
-    {
-        return Vector(0.0f, 0.0f, 0.0f);
-    }
-    if (!m_bOrbiting && !m_bTargetMoving && fastmag(vPosition - m_pCamera->GetPosition()) < 0.000005)
-    {
-        return vPosition;
-    }
-    Vector vClipped;
-    vClipped = vPosition;
-    m_vCameraOffset = vPosition - m_vTargetPosition;
-    m_bClipped = FALSE;
-    m_fClipDistance = 0.1f;
-    Vector vHit(0.0f, 0.0f, 0.0f);
-    if (CameraHitCheck(m_vTargetPosition, vPosition, vHit))
-    {
-        float fDistance = fastmag(vHit - vPosition) + 0.1f;
-        Vector vOffset = fDistance * fastnormalize(m_vCameraOffset);
-        vClipped -= vOffset;
-        m_bClipped = TRUE;
-    }
-    return vClipped;
-}
-
 // PC 0x004223B0
 void CCameraKingdom::HandleInput(float fMoveX, float fMoveY, const CActionTrigger* pTrigger, float fTimeStep)
 {
@@ -1150,42 +1123,6 @@ void CCameraKingdom::HandleInput(float fMoveX, float fMoveY, const CActionTrigge
             m_bTargetStrafing = FALSE;
         }
     }
-}
-
-// PC 0x00420910
-float CCameraKingdom::GetDesiredCameraHeight(Vector vPosition, int bFollow)
-{
-    if (!bFollow || m_bFixedHeight)
-    {
-        return GetCameraGroundHeight(m_pTarget->GetPosition()) + KINGDOM_CAMERA_MAX_HEIGHT;
-    }
-    float fGroundHeight = m_fGroundHeight;
-    float fDistance = 1.0f > m_fDesiredDistance - 0.05f ? 1.0f : m_fDesiredDistance - 0.05f;
-    float fDifference = 0.0f;
-    if (m_fDistance < fDistance && m_bClipped)
-    {
-        float fTargetHeight = m_vTargetPosition.m_fZ - m_fTargetHeight - m_fHeightOffset;
-        float fHeight = fGroundHeight + m_fDesiredHeight;
-        fDifference = (fTargetHeight - fHeight) / fDistance * m_fDistance + (fHeight - fTargetHeight);
-    }
-    float fDesiredHeight = fGroundHeight + m_fDesiredHeight - fDifference;
-    float fClimb = fabs(m_vTargetPosition.m_fZ - fDesiredHeight);
-    if (fClimb > KINGDOM_CAMERA_MAX_CLIMB)
-    {
-        if (m_vTargetPosition.m_fZ > fDesiredHeight)
-        {
-            fDesiredHeight += fClimb - KINGDOM_CAMERA_MAX_CLIMB;
-        }
-        else
-        {
-            fDesiredHeight -= fClimb - KINGDOM_CAMERA_MAX_CLIMB;
-        }
-    }
-    if (fDesiredHeight < m_fCameraGroundHeight)
-    {
-        fDesiredHeight = m_fCameraGroundHeight + 0.5f;
-    }
-    return fDesiredHeight + 0.5f;
 }
 
 // PC 0x004200E0
@@ -1322,6 +1259,69 @@ int CCameraKingdom::CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit)
         }
     }
     return nHit;
+}
+
+// PC 0x00420730
+Vector CCameraKingdom::ClipCamera(Vector& vPosition)
+{
+    if (m_pTarget == NULL || m_pCamera == NULL)
+    {
+        return Vector(0.0f, 0.0f, 0.0f);
+    }
+    if (!m_bOrbiting && !m_bTargetMoving && fastmag(vPosition - m_pCamera->GetPosition()) < 0.000005)
+    {
+        return vPosition;
+    }
+    Vector vClipped;
+    vClipped = vPosition;
+    m_vCameraOffset = vPosition - m_vTargetPosition;
+    m_bClipped = FALSE;
+    m_fClipDistance = 0.1f;
+    Vector vHit(0.0f, 0.0f, 0.0f);
+    if (CameraHitCheck(m_vTargetPosition, vPosition, vHit))
+    {
+        float fDistance = fastmag(vHit - vPosition) + 0.1f;
+        Vector vOffset = fDistance * fastnormalize(m_vCameraOffset);
+        vClipped -= vOffset;
+        m_bClipped = TRUE;
+    }
+    return vClipped;
+}
+
+// PC 0x00420910
+float CCameraKingdom::GetDesiredCameraHeight(Vector vPosition, int bFollow)
+{
+    if (!bFollow || m_bFixedHeight)
+    {
+        return GetCameraGroundHeight(m_pTarget->GetPosition()) + KINGDOM_CAMERA_MAX_HEIGHT;
+    }
+    float fGroundHeight = m_fGroundHeight;
+    float fDistance = 1.0f > m_fDesiredDistance - 0.05f ? 1.0f : m_fDesiredDistance - 0.05f;
+    float fDifference = 0.0f;
+    if (m_fDistance < fDistance && m_bClipped)
+    {
+        float fTargetHeight = m_vTargetPosition.m_fZ - m_fTargetHeight - m_fHeightOffset;
+        float fHeight = fGroundHeight + m_fDesiredHeight;
+        fDifference = (fTargetHeight - fHeight) / fDistance * m_fDistance + (fHeight - fTargetHeight);
+    }
+    float fDesiredHeight = fGroundHeight + m_fDesiredHeight - fDifference;
+    float fClimb = fabs(m_vTargetPosition.m_fZ - fDesiredHeight);
+    if (fClimb > KINGDOM_CAMERA_MAX_CLIMB)
+    {
+        if (m_vTargetPosition.m_fZ > fDesiredHeight)
+        {
+            fDesiredHeight += fClimb - KINGDOM_CAMERA_MAX_CLIMB;
+        }
+        else
+        {
+            fDesiredHeight -= fClimb - KINGDOM_CAMERA_MAX_CLIMB;
+        }
+    }
+    if (fDesiredHeight < m_fCameraGroundHeight)
+    {
+        fDesiredHeight = m_fCameraGroundHeight + 0.5f;
+    }
+    return fDesiredHeight + 0.5f;
 }
 
 // PC 0x00420A30

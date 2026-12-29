@@ -4556,7 +4556,7 @@ void CAppBase::StopCombatInput(BOOL bStop)
                 delete m_pCombatInput;
                 m_pCombatInput = NULL;
             }
-            m_pCombatInput = new CInputTypeManager(INPUT_TYPE_TRANSITION);
+            m_pCombatInput = new CInputTypeManager(INPUT_TYPE_NONE);
         }
         else
         {
@@ -4565,7 +4565,7 @@ void CAppBase::StopCombatInput(BOOL bStop)
                 delete m_pCombatInput;
                 m_pCombatInput = NULL;
             }
-            m_pCombatInput = new CInputTypeManager(INPUT_TYPE_GAME);
+            m_pCombatInput = new CInputTypeManager(INPUT_TYPE_COMBAT);
         }
     }
     m_bCombatInputEnabled = !bStop;
@@ -4580,7 +4580,7 @@ void CAppBase::EnableCombatInput(BOOL bEnable)
         m_pCombatInput = NULL;
     } else if (bEnable && m_pCombatInput == NULL && IsPlayerInCombatState())
     {
-        m_pCombatInput = new CInputTypeManager(INPUT_TYPE_GAME);
+        m_pCombatInput = new CInputTypeManager(INPUT_TYPE_COMBAT);
     }
     m_bCombatInputEnabled = bEnable;
 }

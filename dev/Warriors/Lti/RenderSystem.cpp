@@ -283,7 +283,7 @@ int RenderSystem::CreateDeviceResources()
     {
         g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_pMoviePlayer->ResumeMovie();
     }
-    CInputTypeManager cInputType(INPUT_TYPE_TRANSITION);
+    CInputTypeManager cInputType(INPUT_TYPE_NONE);
     return 0;
 }
 

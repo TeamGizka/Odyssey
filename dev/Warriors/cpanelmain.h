@@ -246,8 +246,6 @@ public:
     void GrabModelView();
     void AddPlayerModel(CExoString sModel);
     void AddPlayerModel(int nAppearance);
-    void PlaceLevelCurrent();
-    void PlaceLevelNext();
     void LoadRoom();
     void OnBlack(CGuiControl* pControl, long nParam);
     void PositionCurrentLevelLabel();

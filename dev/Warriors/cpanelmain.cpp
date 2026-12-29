@@ -1308,8 +1308,8 @@ CPanelCharacterRecord::CPanelCharacterRecord(CManagerWarriors* pManager)
         sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_RECORD_EXPERIENCE, TRUE, 0);
         sExperience.Format(sFormat.CStr(), nCurrent, nNext);
         m_lblLevelCurrent.m_cText.m_cParams.SetText(sExperience);
-        PlaceLevelCurrent();
-        PlaceLevelNext();
+        PositionCurrentLevelLabel();
+        PositionNextLevelLabel();
         m_slGoodEvil.SetMaxValue(MODELVIEW_ALIGNMENT_BOTTOM);
         int nAlignment = pPlayer->m_nAlignment;
         m_slGoodEvil.SetCurValue(MODELVIEW_ALIGNMENT_BOTTOM - nAlignment);
@@ -1448,7 +1448,7 @@ void CPanelCharacterRecord::PlaceModelView()
 }
 
 // PC 0x0055CE30
-void CPanelCharacterRecord::PlaceLevelCurrent()
+void CPanelCharacterRecord::PositionCurrentLevelLabel()
 {
     CGuiExtent cExtent = m_lblLevelCurrent.m_cExtent;
     CGuiExtent cProgress = m_pbLevel.m_cExtent;
@@ -1458,7 +1458,7 @@ void CPanelCharacterRecord::PlaceLevelCurrent()
 }
 
 // PC 0x0055CEA0
-void CPanelCharacterRecord::PlaceLevelNext()
+void CPanelCharacterRecord::PositionNextLevelLabel()
 {
     CGuiExtent cExtent = m_lblLevelNext.m_cExtent;
     CGuiExtent cProgress = m_pbLevel.m_cExtent;

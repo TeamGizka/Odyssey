@@ -58,21 +58,6 @@ enum AuroraBoundsType
     AURORA_BOUNDS_RENDERABLE = 1
 };
 
-class CAurPart
-{
-public:
-    virtual ~CAurPart() {}
-    virtual char* Name() = 0;
-    virtual void GetLocal(Vector& vPosition, Quaternion& qOrientation) = 0;
-    virtual void GetWorld(Vector& vPosition, Quaternion& qOrientation) = 0;
-    virtual Part** GetChildren() = 0;
-    virtual int GetNumChildren() = 0;
-    virtual Part* GetParent() = 0;
-    virtual CAurObject* GetAurObject() = 0;
-    virtual CAurPart* HitCheck(Vector vStart, Vector vEnd, Vector* pHit,
-                               CHitInfo* pInfo, float fRadius) = 0;
-};
-
 class Part : public CAurPart
 {
 public:

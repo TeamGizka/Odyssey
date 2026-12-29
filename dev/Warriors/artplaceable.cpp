@@ -95,6 +95,169 @@ float fColorInc = 0.015f;
 float fColorShiftMin = 0.2f;
 float fColorShiftMax = 0.5f;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x004AAB60
+CArtPlaceable::CArtPlaceable()
+{
+    SetParents();
+    m_pPlaceableMesh = NULL;
+    m_pPatches = NULL;
+    m_nPatches = 0;
+    m_pCdTree = NULL;
+    m_pResArtPlaceable = NULL;
+    m_nState = 0;
+    m_oidLastDamager = CObjectId::INVALID_ID;
+    m_oidLastHostile = CObjectId::INVALID_ID;
+    m_oidLastDisarmed = CObjectId::INVALID_ID;
+    m_oidKiller = CObjectId::INVALID_ID;
+    m_bTrapped = FALSE;
+    m_bHasPowerUps = TRUE;
+    m_oidLastUsedBy = CObjectId::INVALID_ID;
+    m_nGold = 0;
+    m_nUniqueId = -1;
+    m_nKeyItemId = 0;
+    m_bLocked = FALSE;
+    m_oidLastLockedBy = CObjectId::INVALID_ID;
+    m_oidLastUnlockedBy = CObjectId::INVALID_ID;
+    m_oidOwner = CObjectId::INVALID_ID;
+    m_bPowerUpsSpawned = FALSE;
+    m_nHealth = 1;
+    m_pPowerUpCallBack = NULL;
+    m_pTransitionCallBack = NULL;
+    m_nNameFloaty = FLOATY_ID_NONE;
+    m_bTransparent = FALSE;
+    m_bBlocksLine = FALSE;
+    m_pTriggerList = new CTriggerList();
+    m_pWalkToPoint = NULL;
+    m_bHilited = false;
+    m_fPowerUpTime = -1.0f;
+    SetAILevel(1);
+    m_bInUseRange = FALSE;
+    m_nGlowDirection = 1;
+    Vector& vGlowColor = m_vGlowColor;
+    vGlowColor.m_fX = 0.0f;
+    vGlowColor.m_fY = 0.0f;
+    vGlowColor.m_fZ = 0.0f;
+    m_pBackupPatch = NULL;
+    m_bAutoUsePending = 0;
+    m_lsAreaTransition.SetString("");
+    m_bStatueEye = 0;
+    m_fDefaultAlpha = 1.0f;
+    m_pCrustEffect = NULL;
+    m_nHiliteFloaty = FLOATY_ID_NONE;
+    m_nCanActivate = FALSE;
+}
+
+// PC 0x004AB050
+CArtPlaceable::~CArtPlaceable()
+{
+    m_cStateSound.Stop(TRUE);
+    delete m_pPlaceableMesh;
+    delete[] m_pPatches;
+    if (m_pCdTree)
+    {
+        delete m_pCdTree;
+        m_pCdTree = NULL;
+    }
+    delete m_pTriggerList;
+    m_pTriggerList = NULL;
+}
+
 // PC 0x004A7E90
 BOOL CArtPlaceable::Load(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -136,169 +299,6 @@ BOOL CArtPlaceable::Load(CResGFF* pRes, CResStruct* pStruct)
     }
     return bSuccess;
 }
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004A8410
 BOOL CArtPlaceable::Save(CResGFF* pRes, CResStruct* pStruct)
@@ -429,21 +429,6 @@ void CArtPlaceable::Activate()
     m_cSoundSource.PlayCue(&m_cStateSound, m_sSoundCue, nState, -1.0f, TRUE);
 }
 
-// PC 0x004AB050
-CArtPlaceable::~CArtPlaceable()
-{
-    m_cStateSound.Stop(TRUE);
-    delete m_pPlaceableMesh;
-    delete[] m_pPatches;
-    if (m_pCdTree)
-    {
-        delete m_pCdTree;
-        m_pCdTree = NULL;
-    }
-    delete m_pTriggerList;
-    m_pTriggerList = NULL;
-}
-
 // PC 0x004A8880
 void CArtPlaceable::Deactivate(int bKeepActive)
 {
@@ -553,6 +538,21 @@ BOOL CArtPlaceable::UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoInte
     return bResult;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -1041,7 +1041,7 @@ void CArtPlaceable::HandleOnUse()
             || GetFSM().Feed(GetFSM().GetInputUp()) != -1
             || GetFSM().Feed(GetFSM().GetInputDown()) != -1)
         {
-            m_pInputType = new CInputTypeManager(INPUT_TYPE_RESERVED5);
+            m_pInputType = new CInputTypeManager(INPUT_TYPE_PLACE);
             m_pInputPlaceable = this;
             return;
         }
@@ -1838,58 +1838,58 @@ void CArtPlaceable::RelinquishInput()
     m_pInputPlaceable = NULL;
 }
 
-// PC 0x004AAB60
-CArtPlaceable::CArtPlaceable()
-{
-    SetParents();
-    m_pPlaceableMesh = NULL;
-    m_pPatches = NULL;
-    m_nPatches = 0;
-    m_pCdTree = NULL;
-    m_pResArtPlaceable = NULL;
-    m_nState = 0;
-    m_oidLastDamager = CObjectId::INVALID_ID;
-    m_oidLastHostile = CObjectId::INVALID_ID;
-    m_oidLastDisarmed = CObjectId::INVALID_ID;
-    m_oidKiller = CObjectId::INVALID_ID;
-    m_bTrapped = FALSE;
-    m_bHasPowerUps = TRUE;
-    m_oidLastUsedBy = CObjectId::INVALID_ID;
-    m_nGold = 0;
-    m_nUniqueId = -1;
-    m_nKeyItemId = 0;
-    m_bLocked = FALSE;
-    m_oidLastLockedBy = CObjectId::INVALID_ID;
-    m_oidLastUnlockedBy = CObjectId::INVALID_ID;
-    m_oidOwner = CObjectId::INVALID_ID;
-    m_bPowerUpsSpawned = FALSE;
-    m_nHealth = 1;
-    m_pPowerUpCallBack = NULL;
-    m_pTransitionCallBack = NULL;
-    m_nNameFloaty = FLOATY_ID_NONE;
-    m_bTransparent = FALSE;
-    m_bBlocksLine = FALSE;
-    m_pTriggerList = new CTriggerList();
-    m_pWalkToPoint = NULL;
-    m_bHilited = false;
-    m_fPowerUpTime = -1.0f;
-    SetAILevel(1);
-    m_bInUseRange = FALSE;
-    m_nGlowDirection = 1;
-    Vector& vGlowColor = m_vGlowColor;
-    vGlowColor.m_fX = 0.0f;
-    vGlowColor.m_fY = 0.0f;
-    vGlowColor.m_fZ = 0.0f;
-    m_pBackupPatch = NULL;
-    m_bAutoUsePending = 0;
-    m_lsAreaTransition.SetString("");
-    m_bStatueEye = 0;
-    m_fDefaultAlpha = 1.0f;
-    m_pCrustEffect = NULL;
-    m_nHiliteFloaty = FLOATY_ID_NONE;
-    m_nCanActivate = FALSE;
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
