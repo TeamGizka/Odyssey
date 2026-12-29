@@ -245,15 +245,6 @@ short CVisualEffect::m_nMotionBlurVFXCount;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00512270
 CVisualEffect::CVisualEffect(CGameObject_VisualEffects* pVisualEffects)
@@ -306,6 +297,15 @@ CVisualEffect::~CVisualEffect()
         m_bInLodList = FALSE;
     }
     UnloadVisualEffect();
+}
+
+void CVisualEffect::RemoveFromLodabilityTable()
+{
+    if (m_bInLodList)
+    {
+        CEffectLodManager::RemoveLodEffect(this);
+        m_bInLodList = FALSE;
+    }
 }
 
 // PC 0x00512310
@@ -668,6 +668,29 @@ void CVisualEffect::StartVisualEffect()
     }
 }
 
+BOOL CVisualEffect::LodAllowsSound()
+{
+    return !m_bDeletedByLod;
+}
+
+BOOL CVisualEffect::LoadHardCodedVisualEffect()
+{
+    if (m_nHardCodedEffectClass == HARDCODED_EFFECT_BEAM)
+    {
+        LoadBeam();
+    }
+    return TRUE;
+}
+
+int CVisualEffect::GetHardCodedImpactLength()
+{
+    if (m_nHardCodedEffectClass == HARDCODED_EFFECT_NONE)
+    {
+        return 0;
+    }
+    return IMPACT_FALLBACK_TIME;
+}
+
 // PC 0x00513710
 void CVisualEffect::StopVisualEffect(BOOL bRemoveAll)
 {
@@ -1022,6 +1045,28 @@ void CVisualEffect::Update()
     }
 }
 
+void CVisualEffect::UpdateHardCodedVisualEffect()
+{
+    if (m_nHardCodedEffectClass == HARDCODED_EFFECT_MOTION_BLUR)
+    {
+        UpdateMotionBlur();
+    }
+}
+
+void CVisualEffect::SetEffectDone()
+{
+    m_nFadeTime = FADE_TIME;
+}
+
+int CVisualEffect::GetHardCodedCessationLength()
+{
+    if (m_nHardCodedEffectClass == HARDCODED_EFFECT_NONE)
+    {
+        return 0;
+    }
+    return HARDCODED_CESSATION_TIME;
+}
+
 // PC 0x00511CD0
 BOOL CVisualEffect::LoadBeam()
 {
@@ -1053,6 +1098,11 @@ CGameObject* CVisualEffect::GetTargetObject()
     return g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
 }
 
+CGameObject* CVisualEffect::GetSourceGameObject()
+{
+    return g_pAppBase->GetCampaign()->GetGameObject(m_oidCreator);
+}
+
 // PC 0x00511D80
 void CVisualEffect::DetachVisualEffect()
 {
@@ -1063,6 +1113,23 @@ void CVisualEffect::DetachVisualEffect()
         m_pModel->AttachToScene(NULL, ATTACH_FLAGS);
     }
     RemoveBeam();
+}
+
+void CVisualEffect::RestoreObjectPosition()
+{
+    CGameObject* pTarget = GetTargetObject();
+    if (pTarget)
+    {
+        pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetPartLocalPosition("root", Vector(0.0f, 0.0f, 0.0f), Quaternion());
+    }
+}
+
+void CVisualEffect::EnableHardCodedEffectShadow(int bEnable)
+{
+    if (m_pEffectModel)
+    {
+        m_nReserved128 = bEnable != 0;
+    }
 }
 
 // PC 0x00513140
@@ -1164,73 +1231,6 @@ void CVisualEffect::ApplyMotionBlur()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
