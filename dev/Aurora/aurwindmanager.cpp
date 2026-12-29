@@ -212,7 +212,7 @@ void WindManager::fillNoiseField(float fField[16][16])
             for (int x = 0, xEnd = nBlockSize; xEnd <= 16;
                  x = xEnd, xEnd += nBlockSize)
             {
-                float fNoise = (rand() % (500 / (16 / nBlockSize))) * 0.001f;
+                float fNoise = (rand() % (500 / (16 / nBlockSize))) / 1000.0f;
                 for (int yy = y; yy < yEnd; yy++)
                 {
                     for (int xx = x; xx < xEnd; xx++)
