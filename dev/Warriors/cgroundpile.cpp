@@ -158,56 +158,17 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00458560
 void GroundPileAnimationDone(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
 {
     ((CGroundPile*)pUserData)->m_bAnimationDone = TRUE;
+}
+
+BOOL CGroundPile::Deactivate()
+{
+    m_bAnimationDone = TRUE;
+    return TRUE;
 }
 
 // PC 0x004581C0
@@ -337,6 +298,45 @@ void CGroundPile::LoadAnimBase(const CResRef& cResRef, unsigned char nType)
     {
         m_pAnimBase->LoadModel(cResRef, nType);
     }
+}
+
+void CGroundPile::SetAnimationState(unsigned char nAnimationState)
+{
+    unsigned short nAnimation;
+    switch (nAnimationState)
+    {
+    case 0:
+        nAnimation = 211;
+        break;
+    case 1:
+        nAnimation = 209;
+        break;
+    case 2:
+        nAnimation = 210;
+        break;
+    case 3:
+        nAnimation = 212;
+        break;
+    default:
+        nAnimation = 209;
+        break;
+    }
+    m_nAnimationState = nAnimationState;
+    if (m_pAnimBase)
+    {
+        m_nAnimation = nAnimation;
+        m_pAnimBase->SetAnimation(nAnimation, 1.0f, FALSE, 0.0f);
+    }
+}
+
+BOOL CGroundPile::SetAnimation(unsigned short nAnimation)
+{
+    if (m_pAnimBase)
+    {
+        m_nAnimation = nAnimation;
+        return m_pAnimBase->SetAnimation(nAnimation, 1.0f, FALSE, 0.0f);
+    }
+    return FALSE;
 }
 
 // PC 0x00458E50
