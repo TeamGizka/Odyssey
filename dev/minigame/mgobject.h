@@ -95,7 +95,7 @@ public:
     static void DoneSpawn(CAurObject* pObject, char* sEvent, void* pData, void* pUserData);
     static void DoneDie(CAurObject* pObject, char* sEvent, void* pData, void* pUserData);
     static void DoneExplode(CAurObject*, char*, void*, void*);
-
+    static char* m_sElementNames[4];
     int m_nState;                           // +4
     float m_fSpeed;                         // +8
     float m_fRadius;                        // +12

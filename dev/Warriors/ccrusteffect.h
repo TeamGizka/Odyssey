@@ -131,14 +131,14 @@ public:
     BOOL ReattachCrustEffects(CObjectId oidObject);
     void RemoveFromLodabilityTable();
     void UpdateAnimationSpeeds();
-
+private:
     static int m_nNumActive;
     static int m_pVisualEffectColumnIndexLUT[11];
     static int m_pAmpEffectColumnIndexLUT[2];
     static CExoArrayList<CCrustEffect*> m_lstPostponedEffects;
     static CExoArrayList<CCrustEffect*> m_lstPendingEffects;
     static CExoArrayList<CCrustEffect*> m_lstActiveEffects;
-
+public:
     CExoArrayList<CCrustVisualEffect*> m_lstVisualEffects; // +0
     int m_nEffect;                          // +12, a row of visualcrusts.2da
     int m_nDuration;                        // +16, in milliseconds, or CRUST_DURATION_

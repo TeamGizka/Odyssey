@@ -17,9 +17,9 @@
 extern CAurScene* g_pScene;
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
+char* CMGObject::m_sElementNames[4] = {"NONE", "BODY", "MIND", "SPIRIT"};
 static char s_sDamageAnimation[] = "damage0 ";
 
-//
 //
 //
 //
