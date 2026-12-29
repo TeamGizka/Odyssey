@@ -37,6 +37,12 @@ CAurInternal* NewCAurora()
 {
     return CAurInternal::NewCAuroraInstance();
 }
+
+void DestroyCAurora()
+{
+    CAurInternal::DestroyCAuroraInstance();
+}
+
 // PC 0x005D4A60
 void AurMakeCurrent()
 {

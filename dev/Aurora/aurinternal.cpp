@@ -130,6 +130,16 @@ void CAurInternal::RestoreAuroraDisplayMode()
         }
     }
 }
+
+void CAurInternal::DestroyCAuroraInstance()
+{
+    if (AuroraInstance != 0 && --AuroraCount == 0)
+    {
+        delete AuroraInstance;
+        AuroraInstance = 0;
+    }
+}
+
 // PC 0x005FF4D0
 void CAurInternalDX::SwapBuffers()
 {

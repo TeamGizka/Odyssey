@@ -46,8 +46,8 @@ public:
     static RenderSettings r_settings;
 };
 
-CAurInternal* NewCAurora();
-void AurTextureRefreshAll();
+CAurInternal* NewCAurora(); void DestroyCAurora();
+void AurTextureRefreshAll(); void AurStringsFree(); void AurFreeFont();
 void SetJadeCursor();
 int GetPerfTime();
 
@@ -380,4 +380,24 @@ int AurWindowUp()
         DoBindings();
     }
     return 1;
+}
+
+void AurCloseWindow()
+{
+    while (bindings.m_nCount)
+    {
+        Binding* pBinding = bindings[bindings.m_nCount - 1];
+        if (pBinding)
+        {
+            bindings.Remove(pBinding);
+            delete pBinding;
+        }
+    }
+    AurStringsFree();
+    AurFreeFont();
+    aurlite = 0;
+    DestroyCAurora();
+    g_pLiteAurora = NULL;
+    ReleaseDC(hWnd, hDC);
+    DestroyWindow(hWnd);
 }
