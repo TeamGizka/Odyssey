@@ -454,7 +454,7 @@ int CGemRules::CheckForStandardRecipe()
         {
             nSame++;
         }
-        if (nSame >= nPairs / 2 + 1)
+        if (nSame >= (nPairs >> 1) + 1)
         {
             return m_lSelectedGems[i];
         }
