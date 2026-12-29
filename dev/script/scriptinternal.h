@@ -6,18 +6,6 @@
 
 class CVirtualMachine;
 
-class CExoRand
-{
-public:
-    int Rand()
-    {
-        m_nSeed = m_nSeed * 22695477 + 1;
-        return (m_nSeed >> 16) & 0x7FFF;
-    }
-
-    unsigned long m_nSeed;
-};
-
 #define CSCRIPTCOMPILER_MAX_TOKEN_LENGTH                    512
 #define CSCRIPTCOMPILER_MAX_DEBUG_FILES                     64
 #define CSCRIPTCOMPILER_HASH_ENTRIES                        0x4000

@@ -6859,7 +6859,7 @@ void CPanelStatic::SetRandomStaticImage()
     }
     if (nImagesLeft > 0)
     {
-        nImage = g_pExoBase->Random() % nImagesLeft;
+        nImage = g_pExoBase->GetExoRand()->Rand() % nImagesLeft;
         for (int i = 0; i < NUM_STATIC_IMAGES; i++)
         {
             if (!m_abImageShown[i])
@@ -6876,7 +6876,7 @@ void CPanelStatic::SetRandomStaticImage()
     else
     {
         memset(m_abImageShown, 0, sizeof(m_abImageShown));
-        nImage = g_pExoBase->Random() % NUM_STATIC_IMAGES;
+        nImage = g_pExoBase->GetExoRand()->Rand() % NUM_STATIC_IMAGES;
     }
     m_abImageShown[nImage] = TRUE;
     CExoString sImage(m_pSplashScreens[nImage]);

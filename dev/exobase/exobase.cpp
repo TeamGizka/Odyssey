@@ -135,12 +135,12 @@ unsigned int CExoHash::m_nCRC32[256];
 //
 //
 //
+//
 
 // PC 0x0065DB00
 CExoBase::CExoBase(CTlkTable* pTlkTable)
-    : m_nRandomSeed(1)
 {
-    m_nRandomSeed = GetTickCount();
+    m_cExoRand.SetSeed(GetTickCount());
     m_pExoDebug = new CExoDebug;
     m_pExoTimers = new CExoTimers;
     m_pExoAliasList = new CExoAliasList;

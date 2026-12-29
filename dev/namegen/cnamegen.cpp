@@ -64,7 +64,7 @@ CExoString CNameGen::GetRandomName()
         {
             do
             {
-                fRandom = g_pExoBase->Random() / 32767.0f;
+                fRandom = g_pExoBase->GetExoRand()->Rand() / 32767.0f;
                 nFirst = 0;
                 if (nLetterCount > 0)
                 {
@@ -77,7 +77,7 @@ CExoString CNameGen::GetRandomName()
                         ++nFirst;
                     } while (nFirst < nLetterCount);
                 }
-                fRandom = g_pExoBase->Random() / 32767.0f;
+                fRandom = g_pExoBase->GetExoRand()->Rand() / 32767.0f;
                 nSecond = 0;
                 if (nLetterCount > 0)
                 {
@@ -91,7 +91,7 @@ CExoString CNameGen::GetRandomName()
                     } while (nSecond < nLetterCount);
                     if (nSecond < nLetterCount)
                     {
-                        fRandom = g_pExoBase->Random() / 32767.0f;
+                        fRandom = g_pExoBase->GetExoRand()->Rand() / 32767.0f;
                         nThird = 0;
                         do
                         {
@@ -119,8 +119,8 @@ CExoString CNameGen::GetRandomName()
             nSecond = nThird;
         }
 
-        fRandom = g_pExoBase->Random() / 32767.0f;
-        if (g_pExoBase->Random() % 12 <= nCount)
+        fRandom = g_pExoBase->GetExoRand()->Rand() / 32767.0f;
+        if (g_pExoBase->GetExoRand()->Rand() % 12 <= nCount)
         {
             nThird = 0;
             if (nLetterCount > 0)

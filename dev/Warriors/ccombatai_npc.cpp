@@ -904,7 +904,7 @@ int CCombatAI::DoAttack(int nMove)
         nSelected = -1;
         if (lReserved312.num)
         {
-            nSelected = lReserved312[g_pExoBase->Random() % m_lReserved312.num];
+            nSelected = lReserved312[g_pExoBase->GetExoRand()->Rand() % m_lReserved312.num];
             if (nSelected >= 0)
             {
                 int nRepeat;

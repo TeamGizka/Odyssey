@@ -1760,11 +1760,11 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
             float fDelay;
             if (m_nCombatState)
             {
-                fDelay = (g_pExoBase->Random() % 11) / 10.0f;
+                fDelay = (g_pExoBase->GetExoRand()->Rand() % 11) / 10.0f;
             }
             else
             {
-                fDelay = (g_pExoBase->Random() % 21) / 10.0f + 0.5f;
+                fDelay = (g_pExoBase->GetExoRand()->Rand() % 21) / 10.0f + 0.5f;
             }
             g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("ForceMoveTo failed %s is waiting %f then trying again\n", m_sTag.CStr(), fDelay);
             if (pTarget && pTarget->AsCCreature())
@@ -1820,8 +1820,8 @@ int CCreature::AIActionRandomWalk(CAIActionNode* pNode)
         AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
         Vector vPosition(fX, fY, 0.0f);
         Vector vDirection(0.0f, 0.0f, 0.0f);
-        vPosition.m_fX += g_pExoBase->Random() % (2 * nRange + 1) - nRange;
-        vPosition.m_fY += g_pExoBase->Random() % (2 * nRange + 1) - nRange;
+        vPosition.m_fX += g_pExoBase->GetExoRand()->Rand() % (2 * nRange + 1) - nRange;
+        vPosition.m_fY += g_pExoBase->GetExoRand()->Rand() % (2 * nRange + 1) - nRange;
         vPosition.m_fZ = pArea->ComputeHeight(vPosition, FALSE, FALSE);
         vDirection = vPosition - m_cPositional.m_vPosition;
         float fDistance = magnitude(vDirection);

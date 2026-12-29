@@ -136,7 +136,7 @@ int CRules::RollDice(unsigned char nNumDice, unsigned char nDieSize)
     int nTotal = 0;
     for (int i = 0; i < nNumDice; i++)
     {
-        nTotal += g_pExoBase->Random() % nDieSize + 1;
+        nTotal += g_pExoBase->GetExoRand()->Rand() % nDieSize + 1;
     }
     return nTotal;
 }

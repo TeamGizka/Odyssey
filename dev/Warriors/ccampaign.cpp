@@ -444,7 +444,7 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
         unsigned long nRandomSeed = pGFF->ReadFieldDWORD(&cCampaignStruct, "RandomSeed", bSuccess, 0);
         if (bSuccess)
         {
-            g_pExoBase->m_nRandomSeed = nRandomSeed;
+            g_pExoBase->GetExoRand()->SetSeed(nRandomSeed);
         }
         m_pCamera->SetPosition(vPosition);
         m_pCamera->SetOrientation(qOrientation);
@@ -721,7 +721,7 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
     pGFF->WriteFieldDWORD64(&cCampaignStruct, GetPlayedTime(), "TimePlayed", 0);
     pGFF->WriteFieldDWORD(&cCampaignStruct, m_nReserved416, "Chapter", 1);
     pGFF->WriteFieldDWORD(&cCampaignStruct, m_nMinCombatDifficulty, "MinCombatDiff");
-    unsigned long nRandomSeed = g_pExoBase->m_nRandomSeed;
+    unsigned long nRandomSeed = g_pExoBase->GetExoRand()->GetSeed();
     pGFF->WriteFieldDWORD(&cCampaignStruct, nRandomSeed, "RandomSeed");
     m_cVarTable.SaveVarTable(pGFF, &cCampaignStruct);
     g_pRules->m_cFactions.SaveOverrideList(pGFF);
@@ -3756,7 +3756,7 @@ void CCampaign::LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bo
             }
             if (lMissions.num > 0)
             {
-                nMission = lMissions[g_pExoBase->Random() % lMissions.num];
+                nMission = lMissions[g_pExoBase->GetExoRand()->Rand() % lMissions.num];
             }
             else
             {

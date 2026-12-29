@@ -2,7 +2,7 @@
 #define __EXOBASE_H__
 
 #include <windows.h>
-
+#include "exorand.h"
 typedef unsigned short RESTYPE;
 typedef unsigned long STRREF;
 
@@ -2180,12 +2180,7 @@ public:
     const CExoString& GetResourceExtension(unsigned short nResType);
     unsigned short GetResTypeFromExtension(const CExoString& sExtension);
     void LoadAliases(CIniParser& iniFile);
-    int Random()
-    {
-        unsigned long& nSeed = m_nRandomSeed;
-        nSeed = nSeed * 22695477 + 1;
-        return (nSeed >> 16) & 0x7FFF;
-    }
+    CExoRand* GetExoRand() { return &m_cExoRand; }
     CExoDebug* GetExoDebug() { return m_pExoDebug; }
     CTlkTable* GetTlkTable() { return m_pTlkTable; }
     CExoAliasList* GetExoAliasList() { return m_pExoAliasList; }
@@ -2199,7 +2194,7 @@ public:
     int m_nResTypes;
     unsigned short* m_pResourceTypes;
     CExoString* m_psResTypeNames;
-    unsigned long m_nRandomSeed;
+    CExoRand m_cExoRand;
 
 private:
     void CreateResourceExtensionTable();

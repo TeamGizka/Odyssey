@@ -148,7 +148,7 @@ int CRandomRewards::CreateTreasure(int nWeight, CGameObject* pObject)
         }
 
         C2DA* pTreasureTable = pObject->GetArea()->m_pTreasureTable;
-        int nStartRow = g_pExoBase->Random() % pTreasureTable->GetNumRows();
+        int nStartRow = g_pExoBase->GetExoRand()->Rand() % pTreasureTable->GetNumRows();
         int nValue;
         pTreasureTable->GetINTEntry(nStartRow, TREASURE_COLUMN_VALUE, &nValue);
         int nRow = nStartRow;
@@ -190,7 +190,7 @@ int CRandomRewards::CreateTreasure(int nWeight, CGameObject* pObject)
 // PC 0x00466EC0
 void CRandomRewards::CreatePowerup(CGameObject* pObject)
 {
-    int nRoll = g_pExoBase->Random() % 100;
+    int nRoll = g_pExoBase->GetExoRand()->Rand() % 100;
     if (g_pAppBase->GetGameOptions()->GetCombatDifficulty() >= GAME_DIFFICULTY_HARD)
     {
         return;
@@ -219,7 +219,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
         if (nPowerups > 0)
         {
             int nItem;
-            int nRow = g_pExoBase->Random() % nPowerups + 1;
+            int nRow = g_pExoBase->GetExoRand()->Rand() % nPowerups + 1;
             g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(nRow, m_sPowerUpClass, &nItem);
 
             CGroundPile* pGroundPile = new CGroundPile;
@@ -242,7 +242,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
         BOOL bCreated = FALSE;
         int nMax;
         int nPercent;
-        nRoll = g_pExoBase->Random() % 100;
+        nRoll = g_pExoBase->GetExoRand()->Rand() % 100;
 
         BOOL bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_HEALTH_MAX, &nMax);
         bool bAllowed = true;
@@ -267,7 +267,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
                 g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, sClass, &nPowerups);
                 if (nItem > 0 && nPowerups > 0)
                 {
-                    int nRow = g_pExoBase->Random() % nPowerups + 1;
+                    int nRow = g_pExoBase->GetExoRand()->Rand() % nPowerups + 1;
                     g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(nRow, sClass, &nItem);
 
                     CGroundPile* pGroundPile = new CGroundPile;
@@ -287,7 +287,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
 
         if (!bCreated)
         {
-            nRoll = g_pExoBase->Random() % 100;
+            nRoll = g_pExoBase->GetExoRand()->Rand() % 100;
             bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_CHI_MAX, &nMax);
             bAllowed = true;
             if (g_pAppBase->GetGameOptions()->GetCombatDifficulty())
@@ -311,7 +311,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
                     if (nPowerups > 0)
                     {
                         int nItem;
-                        int nRow = g_pExoBase->Random() % nPowerups + 1;
+                        int nRow = g_pExoBase->GetExoRand()->Rand() % nPowerups + 1;
                         g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(nRow, sClass, &nItem);
 
                         CGroundPile* pGroundPile = new CGroundPile;

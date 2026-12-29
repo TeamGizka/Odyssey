@@ -2047,8 +2047,8 @@ void CCrowdObject::SetRandomSpawnPoint()
             {
                 if (m_fRadius > 0.0)
                 {
-                    vPoint.m_fX += fabs((g_pExoBase->Random() % (int)m_fRadius) * 0.5f) - fabs((g_pExoBase->Random() % (int)m_fRadius) * 0.5f);
-                    vPoint.m_fY += fabs((g_pExoBase->Random() % (int)m_fRadius) * 0.5f) - fabs((g_pExoBase->Random() % (int)m_fRadius) * 0.5f);
+                    vPoint.m_fX += fabs((g_pExoBase->GetExoRand()->Rand() % (int)m_fRadius) * 0.5f) - fabs((g_pExoBase->GetExoRand()->Rand() % (int)m_fRadius) * 0.5f);
+                    vPoint.m_fY += fabs((g_pExoBase->GetExoRand()->Rand() % (int)m_fRadius) * 0.5f) - fabs((g_pExoBase->GetExoRand()->Rand() % (int)m_fRadius) * 0.5f);
                 }
             }
             else
@@ -2125,7 +2125,7 @@ void CCrowdObject::SetRandomSpawnPoint()
         }
         while (!bSafe);
 
-        m_cVehicles[i].SetGoal(&m_cGoals[g_pExoBase->Random() % m_nGoals]);
+        m_cVehicles[i].SetGoal(&m_cGoals[g_pExoBase->GetExoRand()->Rand() % m_nGoals]);
         m_cVehicles[i].m_vPosition.m_fX = vPoint.m_fX;
         m_cVehicles[i].m_vPosition.m_fY = vPoint.m_fY;
         m_cVehicles[i].m_vPosition.m_fZ = 0.0f;
@@ -2298,7 +2298,7 @@ void CCrowdObject::UpdateVehicles(bool bThink)
         if (m_cVehicles[i].m_nState == CCrowdVehicle::STATE_NONE)
         {
             m_cVehicles[i].m_nState = CCrowdVehicle::STATE_SEEK;
-            m_cVehicles[i].SetGoal(&m_cGoals[g_pExoBase->Random() % m_nGoals]);
+            m_cVehicles[i].SetGoal(&m_cGoals[g_pExoBase->GetExoRand()->Rand() % m_nGoals]);
         }
     }
     PrintSelectedVehicle();

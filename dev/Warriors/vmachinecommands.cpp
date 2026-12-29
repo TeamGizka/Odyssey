@@ -19542,7 +19542,7 @@ int CVirtualMachineCommands::ExecuteCommandRandom(int nCommandId, int nParameter
     {
         nMaxInteger = 1;
     }
-    return pVirtualMachine->StackPushInteger(g_pExoBase->Random() % nMaxInteger) ? 0 : VM_ERROR_STACK_PUSH;
+    return pVirtualMachine->StackPushInteger(g_pExoBase->GetExoRand()->Rand() % nMaxInteger) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
 // PC 0x00490D30
