@@ -439,6 +439,7 @@ public:
     static IDirect3DVertexBuffer9* lpVbSkin;
     static IDirect3DVertexBuffer9* lpVbVTC;
     static IDirect3DVertexBuffer9* lpVbVT;
+    static List<IDirect3DVertexBuffer9*> cm_listVertexBuffers;
     static D3DMULTISAMPLE_TYPE cm_nMultiSampleType;
     static List<AuroraShaderObject*> cm_listShaderObjects;
     static bool cm_bPixelFlareThreshholdDirty;
@@ -660,6 +661,8 @@ public:
     static void InitializeTextureInfo(TextureInfo* pInfo, const CAurTexture* pTexture, bool bClamp,
                                       Aurora::AuroraTexParamTargets nTarget);
     static List<D3DVIEWPORT9> cm_listViewPortStack;
+    static List<unsigned int> cm_listSquaresToRender;
+    static List<unsigned int> cm_D3DAttribStack;
     static float cm_fViewPortScaleX;
     static float cm_fViewPortScaleY;
     static void OnViewPortChanged();
