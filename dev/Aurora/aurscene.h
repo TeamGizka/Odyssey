@@ -549,6 +549,7 @@ public:
         ROOM_LOADING = 3
     };
 
+    CAurRoom();
     CAurRoom(char* sName);
     ~CAurRoom();
     int RoomGobCount();

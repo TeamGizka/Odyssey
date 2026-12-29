@@ -4510,6 +4510,14 @@ MdlNode* findnode(MdlNode* pNode, char* sName)
     }
     return pFound;
 }
+CAurRoom::CAurRoom()
+{
+    m_sName[0] = 0;
+    m_nLoadState = ROOM_UNLOADED;
+    m_pLoadedCallback = 0;
+    m_bReservedF2 = 0;
+    m_bLocal = 0;
+}
 // PC 0x005EADD0
 CAurRoom::CAurRoom(char* sName)
 {

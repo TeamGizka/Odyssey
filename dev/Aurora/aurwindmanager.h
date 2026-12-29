@@ -40,6 +40,7 @@ class WindManager : public SafePointerList<WindManager>
 {
 public:
     WindManager();
+    WindManager(const Vector& vWind, float fMaximumDeviation, float fVariation, float fNoiseInterval);
     ~WindManager();
 
     void fillNoiseField(float (*fField)[16]);

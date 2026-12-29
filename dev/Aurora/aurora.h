@@ -38,7 +38,8 @@ enum AuroraEvent
     AURORA_EVENT_EMITTER_TARGET = 8,
     AURORA_EVENT_REPORT_KEY = 9,
     AURORA_EVENT_DYING = 10,
-    AURORA_EVENT_ALL = 11
+    AURORA_EVENT_ALL = 11,
+    AURORA_EVENT_NONE = 12
 };
 
 class CAurObject : public SafePointerList<CAurObject>

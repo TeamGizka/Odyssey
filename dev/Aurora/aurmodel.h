@@ -316,19 +316,8 @@ public:
 class StringCallBack
 {
 public:
-    StringCallBack(void (*pCallBack)(CAurObject*, char*, void*, void*), char* sEvent, void* pData, float fDelay, bool bRepeat)
-    {
-        m_pCallBack = pCallBack;
-        if (sEvent == 0)
-        {
-            sEvent = "";
-        }
-        strncpy(m_sEvent, sEvent, 31);
-        m_pData = pData;
-        m_fDelay = fDelay;
-        m_bRepeat = bRepeat;
-        m_bPending = false;
-    }
+    StringCallBack();
+    StringCallBack(void (*pCallBack)(CAurObject*, char*, void*, void*), char* sEvent, void* pData, float fDelay, bool bRepeat);
 
     char m_sEvent[32];
     void (*m_pCallBack)(CAurObject*, char*, void*, void*);
@@ -341,14 +330,8 @@ public:
 class IDCallBack
 {
 public:
-    IDCallBack(void (*pCallBack)(CAurObject*, AuroraEvent, void*, void*), AuroraEvent nEvent, void* pData, float fDelay, bool bRepeat)
-    {
-        m_pCallBack = pCallBack;
-        m_nEvent = nEvent;
-        m_pData = pData;
-        m_fDelay = fDelay;
-        m_bRepeat = bRepeat;
-    }
+    IDCallBack();
+    IDCallBack(void (*pCallBack)(CAurObject*, AuroraEvent, void*, void*), AuroraEvent nEvent, void* pData, float fDelay, bool bRepeat);
 
     AuroraEvent m_nEvent;
     void (*m_pCallBack)(CAurObject*, AuroraEvent, void*, void*);

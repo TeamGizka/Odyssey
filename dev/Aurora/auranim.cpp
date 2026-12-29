@@ -670,6 +670,48 @@ Animation* FindAnimation(Gob* pGob, char* sName, Model** ppModel)
     return 0;
 }
 
+StringCallBack::StringCallBack()
+{
+    m_pCallBack = 0;
+    m_sEvent[0] = 0;
+    m_pData = 0;
+    m_fDelay = 10.0f;
+    m_bRepeat = false;
+    m_bPending = false;
+}
+
+StringCallBack::StringCallBack(void (*pCallBack)(CAurObject*, char*, void*, void*), char* sEvent, void* pData, float fDelay, bool bRepeat)
+{
+    m_pCallBack = pCallBack;
+    if (sEvent == 0)
+    {
+        sEvent = "";
+    }
+    strncpy(m_sEvent, sEvent, 31);
+    m_pData = pData;
+    m_fDelay = fDelay;
+    m_bRepeat = bRepeat;
+    m_bPending = false;
+}
+
+IDCallBack::IDCallBack()
+{
+    m_pCallBack = 0;
+    m_nEvent = AURORA_EVENT_NONE;
+    m_pData = 0;
+    m_fDelay = 10.0f;
+    m_bRepeat = false;
+}
+
+IDCallBack::IDCallBack(void (*pCallBack)(CAurObject*, AuroraEvent, void*, void*), AuroraEvent nEvent, void* pData, float fDelay, bool bRepeat)
+{
+    m_pCallBack = pCallBack;
+    m_nEvent = nEvent;
+    m_pData = pData;
+    m_fDelay = fDelay;
+    m_bRepeat = bRepeat;
+}
+
 // PC 0x006083F0
 StringCallBack* Gob::RegisterStringCallBack(void (*pCallBack)(CAurObject*, char*, void*, void*), char* sEvent, void* pData, float fDelay, bool bRepeat)
 {

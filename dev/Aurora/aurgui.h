@@ -113,6 +113,7 @@ class CAurGUIImageInternal : public CAurGUIImage
 public:
     CAurGUIImageInternal();
     CAurGUIImageInternal(char* sTexture);
+    CAurGUIImageInternal(CAurTexture* pTexture);
     virtual ~CAurGUIImageInternal();
 
     virtual void SetTexture(char* sTexture);
@@ -297,6 +298,7 @@ public:
     }
     virtual void SetStringSize(short nSize);
     virtual void SetString(char* sString);
+    void SetString(wchar_t* sString);
     virtual void SetAlignment(unsigned char nAlignment)
     {
         m_nAlignmentBits = nAlignment;

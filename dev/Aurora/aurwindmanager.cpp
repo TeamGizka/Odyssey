@@ -38,6 +38,27 @@ WindManager::WindManager() : m_lstWindyEmitters(0)
     m_pNextNoiseField = m_fNoiseFields[1];
     m_fGustInterval = 2.0f;
 }
+WindManager::WindManager(const Vector& vWind, float fMaximumDeviation, float fVariation, float fNoiseInterval) : m_lstWindyEmitters(0)
+{
+    m_vGlobalWind = vWind;
+    Vector vFlat(vWind.m_fX, vWind.m_fY, 0.0f);
+    m_vWindDirection = normalize(vFlat);
+    m_fWindStrength = magnitude(vFlat);
+
+    m_fMaximumDeviation = fMaximumDeviation;
+    m_fMaximumDeviationVariation = fVariation;
+    m_fGustTimer = 0.0f;
+    m_fNoiseTimer = 0.0f;
+    m_fNoiseInterval = fNoiseInterval;
+
+    fillNoiseField(m_fNoiseFields[0]);
+    fillNoiseField(m_fNoiseFields[1]);
+    m_fGustInterpolation = 0.0f;
+    m_fNoiseInterpolation = 0.0f;
+    m_pCurrentNoiseField = m_fNoiseFields[0];
+    m_pNextNoiseField = m_fNoiseFields[1];
+    m_fGustInterval = 2.0f;
+}
 // PC 0x005F4000
 WindManager::~WindManager()
 {

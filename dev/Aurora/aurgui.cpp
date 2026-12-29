@@ -373,6 +373,22 @@ void CAurGUIStringInternal::SetString(char* sString)
     m_lstLineLength.m_nCount = 0;
 }
 
+void CAurGUIStringInternal::SetString(wchar_t* sString)
+{
+    int nLength = wcslen(sString);
+    if ((unsigned int)nLength > (unsigned int)m_nStringSize)
+    {
+        delete[] m_sString;
+        m_sString = new wchar_t[nLength + 1];
+    }
+    wcscpy(m_sString, sString);
+    m_nStringSize = nLength;
+    m_sString[nLength] = 0;
+    m_cCacheFontManager->CreateInstance(m_nFont);
+    m_lstLineWidth.m_nCount = 0;
+    m_lstLineLength.m_nCount = 0;
+}
+
 // PC 0x005DAC30
 void CAurGUIStringInternal::GetPositionBoundingRect(float& fX, float& fY)
 {
@@ -840,6 +856,16 @@ CAurGUIImageInternal::CAurGUIImageInternal()
 CAurGUIImageInternal::CAurGUIImageInternal(char* sTexture)
 {
     SetTexture(sTexture);
+}
+
+CAurGUIImageInternal::CAurGUIImageInternal(CAurTexture* pTexture)
+{
+    m_cMaterial.InitializeTextures(pTexture->GetName(), 0, 0, 0);
+    m_nImageTID = -1;
+    m_nNumY = -1;
+    m_nNumX = -1;
+    m_nImageWidth = -1;
+    m_nImageHeight = -1;
 }
 
 // PC 0x005DC580
