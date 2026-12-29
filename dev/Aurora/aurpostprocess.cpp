@@ -402,6 +402,111 @@ void MdlNode::ProcessSkinSeams()
     }
 }
 
+void Animation::Prune(MdlNodeAnim* pNode)
+{
+    countanimnodes++;
+    for (int i = pNode->m_lChildren.m_nCount; i != 0;)
+    {
+        i--;
+        Prune(pNode->m_lChildren[i]->AsMdlNodeAnim());
+    }
+    if (pNode != m_pRootNode && pNode->m_lChildren.m_nCount == 0 && pNode->m_lControllers.m_nCount == 0)
+    {
+        pNode->m_pParentNode->m_lChildren.Remove(pNode);
+        delete pNode;
+        countprunedanimnodes++;
+    }
+}
+
+void Animation::PostProcess()
+{
+    if (strcmp(m_sAnimRoot, "") != 0 && stricmp(m_sAnimRoot, "NULL") != 0)
+    {
+        MdlNode* pNode = findnode(m_pRootNode, m_sAnimRoot);
+        if (pNode != 0)
+        {
+            while (pNode->m_pParentNode != 0)
+            {
+                MdlNode* pParent = pNode->m_pParentNode;
+                pParent->AsMdlNodeAnim()->m_lControllers.SetSize(0);
+                for (int i = pParent->m_lChildren.m_nCount; i != 0;)
+                {
+                    i--;
+                    MdlNode* pChild = pParent->m_lChildren[i];
+                    if (pChild != pNode)
+                    {
+                        pParent->m_lChildren.DelIndex(i);
+                        delete pChild;
+                    }
+                }
+                pNode = pParent;
+            }
+            if (pruneanimations)
+            {
+                Prune(m_pRootNode->AsMdlNodeAnim());
+            }
+            if (m_fLength < 0.0f)
+            {
+                m_fLength = 0.0f;
+            }
+        }
+    }
+}
+
+void SynchronizeNodes(MdlNode* pDestination, MdlNode* pSource, int& nNodeID)
+{
+    pDestination->m_nNodeID = (short)(pSource != 0 ? pSource->m_nNodeID : nNodeID++);
+    for (int i = 0; i < pDestination->m_lChildren.m_nCount; i++)
+    {
+        MdlNode* pChild = pDestination->m_lChildren[i];
+        MdlNode* pMatch = 0;
+        if (pSource != 0)
+        {
+            for (int j = 0; j < pSource->m_lChildren.m_nCount; j++)
+            {
+                MdlNode* pSourceChild = pSource->m_lChildren[j];
+                if (stricmp(pChild->TranslateNodeName(), pSourceChild->TranslateNodeName()) == 0)
+                {
+                    pMatch = pSourceChild;
+                    break;
+                }
+            }
+        }
+        SynchronizeNodes(pChild, pMatch, nNodeID);
+    }
+}
+
+int GetMaxID(MdlNode* pNode, int nMaximumID)
+{
+    if (pNode->m_nNodeID > nMaximumID)
+    {
+        nMaximumID = pNode->m_nNodeID;
+    }
+    for (int i = 0; i < pNode->m_lChildren.m_nCount; i++)
+    {
+        nMaximumID = GetMaxID(pNode->m_lChildren[i], nMaximumID);
+    }
+    return nMaximumID;
+}
+
+void MaxTree::SynchronizeTree(MaxTree* pTree)
+{
+    if (pTree != 0)
+    {
+        MdlNode* pNode = pTree->m_pRootNode;
+        int nNodeID = GetMaxID(pNode, -1) + 1;
+
+        SynchronizeNodes(m_pRootNode, pNode, nNodeID);
+
+        if (AsAnimation() != 0)
+        {
+            animationfootprint += 144;
+            animationfootprint += AsAnimation()->m_lEvents.m_nCount * sizeof(EventKey);
+            UpdateAnimFootprint(m_pRootNode->AsMdlNodeAnim(), 1);
+        }
+    }
+}
+
 // PC 0x0061DB00
 float MdlNode::RecursiveGetMaxAnimDistance(Model* pSupermodel, MdlNode* pNode)
 {
@@ -1840,6 +1945,31 @@ bool MdlNodeTriMesh::VerifyValidTriMeshDataDispatch()
         return AsMdlNodeCloth()->InternalVerifyValidTriMeshData() ? true : false;
     }
     return false;
+}
+
+void MdlNodeTriMesh::ComputeLocalSurfaceArea(List<MaxFace>& lFaces, float& fArea)
+{
+    fArea = 0.0f;
+    unsigned long nPool = m_pModel->AsModel()->m_nVertexPool;
+    unsigned char* pData = (unsigned char*)D3DRender::LockPool(nPool, 0, 0, D3DLOCK_READONLY);
+    unsigned int nOffset = m_nVertexOffset;
+    for (int i = 0; i < lFaces.m_nCount; i++)
+    {
+        float* pVertex0 = (float*)(pData + nOffset + m_nVertexStride * lFaces[i].m_anVertexIndices[0]);
+        Vector vVertex0(pVertex0[0], pVertex0[1], pVertex0[2]);
+        float* pVertex1 = (float*)(pData + nOffset + m_nVertexStride * lFaces[i].m_anVertexIndices[1]);
+        Vector vVertex1(pVertex1[0], pVertex1[1], pVertex1[2]);
+        float* pVertex2 = (float*)(pData + nOffset + m_nVertexStride * lFaces[i].m_anVertexIndices[2]);
+        Vector vVertex2(pVertex2[0], pVertex2[1], pVertex2[2]);
+        Vector vEdge1 = vVertex1 - vVertex0;
+        Vector vEdge2 = vVertex2 - vVertex0;
+        Vector vNormal = cross(vEdge2, vEdge1);
+        float fFaceArea = magnitude(vNormal);
+        fFaceArea *= 0.5f;
+        fArea += fFaceArea;
+    }
+    nPool = m_pModel->AsModel()->m_nVertexPool;
+    D3DRender::UnlockPool(nPool);
 }
 
 // PC 0x0061E200
