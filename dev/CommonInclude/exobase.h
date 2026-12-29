@@ -41,7 +41,7 @@ public:
     static int m_nNumNews;
     static int m_nNumDeletes;
     static CRITICAL_SECTION ExoStringCriticalSection;
-
+    static char* const cm_szEmptyString;
     static void InitExoString();
     static int GetNewExoStringIndex()
     {

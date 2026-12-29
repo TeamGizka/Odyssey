@@ -17,6 +17,7 @@ int CExoString::m_nNumFrees = 0;
 int CExoString::m_nNumNews = 0;
 int CExoString::m_nNumDeletes = 0;
 CRITICAL_SECTION CExoString::ExoStringCriticalSection;
+char* const CExoString::cm_szEmptyString = "";
 BOOL bCriticalSectionInitialized = FALSE;
 
 // The use of the string storage in one line of text
@@ -489,7 +490,7 @@ char* CExoString::CStr() const
 {
     if (m_sString == NULL)
     {
-        return "";
+        return cm_szEmptyString;
     }
     return m_sString;
 }
