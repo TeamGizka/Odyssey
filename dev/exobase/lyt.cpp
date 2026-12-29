@@ -539,6 +539,46 @@ int CLYT::GetDoorHookCount()
     return m_nDoorHookCount;
 }
 
+void CLYT::GetDoorHookRoomName(int nDoorHook, CExoString& sRoomName)
+{
+    sRoomName = m_pDoorHookNames[nDoorHook];
+}
+
+void CLYT::GetDoorHookName(int nDoorHook, CExoString& sName)
+{
+    sName = m_pDoorHookTargets[nDoorHook];
+}
+
+int CLYT::GetDoorHookUniqueType(int nDoorHook)
+{
+    return m_pDoorHookIds[nDoorHook];
+}
+
+Vector CLYT::GetDoorHookPosition(int nDoorHook)
+{
+    return m_pDoorHookPositions[nDoorHook];
+}
+
+Quaternion CLYT::GetDoorHookOrientation(int nDoorHook)
+{
+    return m_pDoorHookOrientations[nDoorHook];
+}
+
+Vector CLYT::GetAPLPosition(int nAPL)
+{
+    return m_pAPLPositions[nAPL];
+}
+
+Quaternion CLYT::GetAPLOrientation(int nAPL)
+{
+    return m_pAPLOrientations[nAPL];
+}
+
+void CLYT::GetAPLModelName(int nAPL, CExoString& sModelName)
+{
+    sModelName = m_pAPLModelNames[nAPL];
+}
+
 // PC 0x0065E7C0
 void CLYT::UnloadLayout()
 {
