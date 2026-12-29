@@ -166,9 +166,21 @@ void LtiDebug_Shutdown()
 {
 }
 
+// The registers of a thread can only be read by another one, while it stands still
+DWORD WINAPI LtiContextThreadProc(void* pThread)
+{
+    SuspendThread((HANDLE)pThread);
+    s_cContext.ContextFlags = CONTEXT_FULL;
+    GetThreadContext((HANDLE)pThread, &s_cContext);
+    ResumeThread((HANDLE)pThread);
+    return 0;
+}
+
 void LtiDebug_LogStackTrace(const char* sMessage, const char* sFile, int nLine)
 {
     char* szError;
+    HANDLE hThread;
+    DWORD dwThreadId;
     RenderSystem::Log("%s(%i): %s\n", sFile, nLine, sMessage);
     if (FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, GetLastError(),
                       MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPSTR)&szError, 0, NULL) != 0)
@@ -176,6 +188,11 @@ void LtiDebug_LogStackTrace(const char* sMessage, const char* sFile, int nLine)
         RenderSystem::Log("%s\n", szError);
         LocalFree(szError);
     }
+    DuplicateHandle(s_hProcess, GetCurrentThread(), s_hProcess, &hThread, 0, FALSE, DUPLICATE_SAME_ACCESS);
+    HANDLE hContextThread = CreateThread(NULL, 0, LtiContextThreadProc, hThread, 0, &dwThreadId);
+    WaitForSingleObject(hContextThread, INFINITE);
+    CloseHandle(hContextThread);
+    CloseHandle(hThread);
     LtiDebug_DumpStack();
 }
 

@@ -144,3 +144,47 @@ unsigned int* PVR_ConvertTwiddledToBMP32(unsigned int nWidth, unsigned int nHeig
     }
     return pPicture;
 }
+
+#define VQ_CODE_BOOK_SIZE       2048
+
+// Every byte of the picture stands for a square of four pixels out of the code book ahead of it
+unsigned short* PVR_ConvertVQToBMP(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps)
+{
+    unsigned short* pPicture = 0;
+    if (!gTableReady)
+    {
+        BuildTwiddleTable();
+        gTableReady = true;
+    }
+    const unsigned short* pCodeBook = (const unsigned short*)pData;
+    unsigned int nSquaresX = nWidth >> 1;
+    unsigned int nSquaresY = nHeight >> 1;
+    unsigned int nOffset = VQ_CODE_BOOK_SIZE;
+    if (bMipMaps)
+        nOffset += mipmapOffset(nSquaresX, nSquaresY, 0.25f);
+
+    unsigned int nMask = (nSquaresX < nSquaresY ? nSquaresX : nSquaresY) - 1;
+    int nBit = 1;
+    int nShift = 0;
+    while (nMask & nBit)
+    {
+        nBit <<= 1;
+        nShift++;
+    }
+
+    pPicture = new unsigned short[nWidth * nHeight];
+    for (unsigned int nY = 0; nY < nSquaresY; nY++)
+    {
+        for (unsigned int nX = 0; nX < nSquaresX; nX++)
+        {
+            unsigned int nIndex = (g_nTwiddleTable[nY & nMask] << 1) | g_nTwiddleTable[nX & nMask] | (((nX | nY) & ~nMask) << nShift);
+            const unsigned short* pCode = pCodeBook + (unsigned char)pData[nOffset + nIndex] * 4;
+            unsigned short* pPixel = pPicture + nY * 2 * nWidth + nX * 2;
+            pPixel[0] = pCode[0];
+            pPixel[nWidth] = pCode[1];
+            pPixel[1] = pCode[2];
+            pPixel[nWidth + 1] = pCode[3];
+        }
+    }
+    return pPicture;
+}
