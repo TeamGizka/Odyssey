@@ -28,7 +28,7 @@ public:
     virtual void SetIdle();
 
     int Build(CAnimBase* pAnimBase);
-    int BuildUnknown(PartCollision* pPart);
+    BOOL BuildUnknownOnePart(PartCollision* pPart);
     int BuildUnknown(Gob* pModel, BOOL bSort);
     int BuildUnknown(CAnimBase* pAnimBase, BOOL bSort);
     void FreeWeapons();
@@ -48,7 +48,7 @@ public:
     PartCollision* FindCollider(Gob* pModel, char* szName);
     static int CompPartCollision(const void* pFirst, const void* pSecond);
     int AttackSphereViciously(Vector& vCenter, float fRadius);
-    BOOL BuildUnknownOnePart(PartCollision*);
+
 
     int* m_pnWeaponReferences;              // +4, the trees that share the weapons
     CAnimBase* m_pWeaponModels;             // +8

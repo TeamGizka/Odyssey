@@ -1293,7 +1293,7 @@ BOOL CProjectileBehaviorBolt::Update(float fFrameTime)
         pNode->m_vPointB = vEnd;
         PartCollision* pPart = new PartCollisionCapsule(pNode);
         pPart->ResetDefaultValues();
-        m_pCollisionTree->BuildUnknown(pPart);
+        m_pCollisionTree->BuildUnknownOnePart(pPart);
         m_pCollisionTree->m_bOwnPart = true;
     }
 
@@ -1491,7 +1491,7 @@ BOOL CProjectileBehaviorChain::Update(float fFrameTime)
         pNode->m_vPointB = vEnd;
         PartCollision* pPart = new PartCollisionCapsule(pNode);
         pPart->ResetDefaultValues();
-        m_pCollisionTree->BuildUnknown(pPart);
+        m_pCollisionTree->BuildUnknownOnePart(pPart);
         m_pCollisionTree->m_bOwnPart = true;
     }
 

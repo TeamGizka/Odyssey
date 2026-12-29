@@ -109,7 +109,7 @@ int CCdTree::Build(CAnimBase* pAnimBase)
 //
 
 // PC 0x00453B50
-int CCdTree::BuildUnknown(PartCollision* pPart)
+BOOL CCdTree::BuildUnknownOnePart(PartCollision* pPart)
 {
     BOOL bSuccess;
     if (pPart)
