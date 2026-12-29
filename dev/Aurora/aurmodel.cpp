@@ -87,6 +87,10 @@ bool MdlNode::IsMdlNodeAABB()
 const int MdlNode::MDLNODE_DANGLYBONE_ID = 0x20001;
 const int MdlNode::MDLNODE_ANIM_ID = 0x40001;
 const float MdlNodeCloth::cm_fBBoxOverflow = 0.2f;
+const int MdlNodeTriMesh::BASE_CAP = 2;
+const int MdlNodeTriMesh::NEIGHBOR_CAP = 4;
+const int MdlNodeTriMesh::FADEABLE = 1;
+const int MdlNodeTriMesh::DEFAULT_PROPERTIES = 0;
 const float HITCHECK_FADED_ALPHA = 0.25f;
 extern const int rendercollisionvolumes = 0;
 const float LOOSE_BOX_MIN_SIZE_SQUARED = 0.04f;

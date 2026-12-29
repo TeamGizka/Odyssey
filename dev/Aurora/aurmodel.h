@@ -626,6 +626,11 @@ struct VertexStreams
 class MdlNodeTriMesh : public MdlNode
 {
 public:
+    static const int BASE_CAP;
+    static const int NEIGHBOR_CAP;
+    static const int FADEABLE;
+    static const int DEFAULT_PROPERTIES;
+
     MdlNodeTriMesh(char* sName);
     ~MdlNodeTriMesh();
     unsigned char HasTangentBases();
