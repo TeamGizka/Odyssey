@@ -29,9 +29,9 @@ public:
     C2DA(const C2DA& c2DA);
     ~C2DA();
 
+    BOOL GetCExoStringEntry(int nRow, int nColumn, CExoString* pString) const;
     int GetNumColumns() const { return m_nNumColumns; }  // PC 0x00658B70
     int GetNumRows() const { return m_nNumRows; }
-    BOOL GetCExoStringEntry(int nRow, int nColumn, CExoString* pString) const;
     void GetColumnLabel(int nColumn, CExoString* pString) const;
     void GetRowLabel(int nRow, CExoString* pString) const;
 
