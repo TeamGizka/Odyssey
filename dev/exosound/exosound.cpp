@@ -2331,25 +2331,25 @@ CSoundVoice* CExoSound::GetFreeVoice()
     return NULL;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x0066C990
+void CExoSound::AddToMutedLoopingList(CSoundSource* pSource)
+{
+    unsigned int i = 0;
+    while (i < m_lMutedLoopingSources.num && m_lMutedLoopingSources[i] != NULL)
+    {
+        i++;
+    }
+    pSource->m_nVoice = i;
+    if (i >= m_lMutedLoopingSources.num)
+    {
+        m_lMutedLoopingSources.Add(pSource);
+    }
+    else
+    {
+        m_lMutedLoopingSources[i] = pSource;
+    }
+}
+
 //
 //
 //
@@ -6514,6 +6514,15 @@ void CExoSound::Stop2DCue(CSoundCue* pCue, int bImmediate)
     }
 }
 
+// PC 0x0066BF20
+void CExoSound::Remove2DSoundCue(unsigned int nCue)
+{
+    if (nCue != -1 && m_l2DSoundCues.num > (int)nCue)
+    {
+        m_l2DSoundCues[nCue] = NULL;
+    }
+}
+
 // The PC has no headphones to look for
 void CExoSound::HeadphoneSupport(int bHeadphones)
 {
@@ -6673,25 +6682,6 @@ void CExoSound::GetCutsceneLip(unsigned int nLip, CLIP** ppLip, CBIP** ppBip, CE
         *ppLip = m_pCutsceneLipList->m_pLips[nLip].m_pLip;
         *ppBip = m_pCutsceneLipList->m_pLips[nLip].m_pBip;
         *pSpeaker = m_pCutsceneLipList->m_pLips[nLip].m_sSpeaker;
-    }
-}
-
-// PC 0x0066C990
-void CExoSound::AddToMutedLoopingList(CSoundSource* pSource)
-{
-    unsigned int i = 0;
-    while (i < m_lMutedLoopingSources.num && m_lMutedLoopingSources[i] != NULL)
-    {
-        i++;
-    }
-    pSource->m_nVoice = i;
-    if (i >= m_lMutedLoopingSources.num)
-    {
-        m_lMutedLoopingSources.Add(pSource);
-    }
-    else
-    {
-        m_lMutedLoopingSources[i] = pSource;
     }
 }
 

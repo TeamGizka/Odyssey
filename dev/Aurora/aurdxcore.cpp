@@ -1250,7 +1250,6 @@ List<TextureInfo*> D3DRender::cm_listTextureInfo;
 //
 //
 //
-//
 
 // PC 0x005C7720
 Vector Quaternion::axis() const
@@ -1476,7 +1475,14 @@ void D3DRender::SetViewPort(int nX, int nY, int nWidth, int nHeight)
 void D3DRender::SetMultiSampleType(D3DMULTISAMPLE_TYPE nType)
 {
     if (cm_nMultiSampleType != nType)
+    {
         cm_nMultiSampleType = nType;
+        SetVertexShaderScreenSpaceConstants();
+    }
+}
+
+void D3DRender::SetVertexShaderScreenSpaceConstants()
+{
 }
 
 void ViewportTransform(float& fX, float& fY, int* pGuiViewport, int* pViewport)
@@ -1485,12 +1491,6 @@ void ViewportTransform(float& fX, float& fY, int* pGuiViewport, int* pViewport)
     fX = (fScreenX - pViewport[VIEWPORT_X]) / pViewport[VIEWPORT_WIDTH];
     float fScreenY = fY * pGuiViewport[VIEWPORT_HEIGHT] + pGuiViewport[VIEWPORT_Y];
     fY = (fScreenY - pViewport[VIEWPORT_Y]) / pViewport[VIEWPORT_HEIGHT];
-}
-
-// PC 0x005C89A0
-bool D3DRender::GetFrameBufferTexturesLoaded()
-{
-    return cm_FrameBufTargetTexture != 0;
 }
 
 // PC 0x005C7CF0
@@ -5692,6 +5692,7 @@ void D3DRender::CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, in
 //
 //
 
+//
 // PC 0x005D1F10
 void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& lstVertices)
 {
@@ -5707,8 +5708,7 @@ void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& 
 
     D3DCOLOR nColor = D3DCOLOR_COLORVALUE(cm_matDiffuseColor.r, cm_matDiffuseColor.g, cm_matDiffuseColor.b,
                                           cm_matDiffuseColor.a);
-    cm_lpd3dDevice->SetTexture(cm_uiCurrentStage, NULL);
-    cm_nD3DCurrentTID[cm_uiCurrentStage] = 0;
+    BindTexture(Aurora::ENABLE_TEXTURE_2D, 0);
 
     RenderVertexVC* pVertices;
     int i;
@@ -6441,6 +6441,12 @@ void D3DRender::DestroyClassTextures()
     }
 }
 
+// PC 0x005C89A0
+bool D3DRender::GetFrameBufferTexturesLoaded()
+{
+    return cm_FrameBufTargetTexture != 0;
+}
+
 // PC 0x005D2AB0
 void D3DRender::SetFrameBufferTexturesLoaded(bool bLoaded)
 {
@@ -6479,36 +6485,6 @@ void D3DRender::InitBrightenCurves(bool bUseGamma)
     SetBrightenCurves(cm_rgRedBrightenCurve, cm_rgGreenBrightenCurve, cm_rgBlueBrightenCurve, 0.0f);
 }
 
-// PC 0x005C9990
-void D3DRender::ResetAntiAliasingFrameBuffer(int nMode)
-{
-    int nWidth;
-    int nHeight;
-    if (nMode == 0)
-    {
-        nWidth = g_nScreenWidth;
-        nHeight = g_nScreenHeight;
-    }
-    else if (nMode == 2)
-    {
-        nWidth = g_nScreenWidth * 2;
-        nHeight = g_nScreenHeight;
-    }
-
-    cm_nAliasingMode = nMode;
-    cm_nResetAliasingMode = 1;
-    if (cm_FrameBufTargetTexture)
-        cm_FrameBufTargetTexture->Release();
-    if (cm_LowResFrameBufTargetTexture)
-        cm_LowResFrameBufTargetTexture->Release();
-    cm_lpd3dDevice->CreateTexture(nWidth, nHeight, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8,
-                                  D3DPOOL_DEFAULT, &cm_FrameBufTargetTexture, NULL);
-    cm_lpd3dDevice->CreateTexture(200, 150, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8,
-                                  D3DPOOL_DEFAULT, &cm_LowResFrameBufTargetTexture, NULL);
-    cm_lpd3dDevice->CreateDepthStencilSurface(nWidth, nHeight, D3DFMT_D24S8, D3DMULTISAMPLE_NONE, 0,
-                                              FALSE, &cm_TextureDepthBuffer, NULL);
-}
-
 // PC 0x005C89B0
 void D3DRender::ShutdownBrightenCurves()
 {
@@ -6544,6 +6520,30 @@ void D3DRender::ShutdownBrightenCurves()
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -6790,8 +6790,8 @@ void D3DRender::PopAttrib()
 //
 //
 //
+//
 
-extern const int debugvertexshaders;
 // PC 0x005CB990
 bool D3DRender::LoadByteCodeProgramNV(unsigned int nProgram, void* pData, int nSize,
                                       const D3DVERTEXELEMENT9* pDeclaration)
@@ -6815,6 +6815,8 @@ bool D3DRender::LoadByteCodeProgramNV(unsigned int nProgram, void* pData, int nS
     hResult = cm_lpd3dDevice->CreateVertexShader((DWORD*)pData, &pObject->m_pVertexShader);
     return RenderSystem::LogError(hResult, __FILE__, __LINE__) ? false : true;
 }
+
+extern const int debugvertexshaders;
 
 void D3DRender::LoadProgramNV(unsigned int nProgram, int nSize, const unsigned char* pText, const D3DVERTEXELEMENT9* pDeclaration)
 {
@@ -6941,8 +6943,6 @@ void D3DRender::DeleteProgramsNV(unsigned int nCount, unsigned int* pnPrograms)
 //
 //
 //
-//
-//
 
 // PC 0x005CBA50
 void D3DRender::BindVertexProgram(int nProgram)
@@ -6979,6 +6979,19 @@ void D3DRender::SetInverseModelviewMatrix(int nRegister)
     cm_lpd3dDevice->SetVertexShaderConstantF(nRegister, (float*)&matModelView, 4);
 }
 
+// PC 0x005C8BE0
+void D3DRender::SetUpMatrixConstantsForShaders()
+{
+    D3DXMATRIX matModelView;
+    D3DXMATRIX matModelViewProjection;
+    D3DXMatrixMultiply(&matModelView, cm_pWorldStack->GetTop(), cm_pViewStack->GetTop());
+    D3DXMatrixMultiply(&matModelViewProjection, &matModelView, cm_pProjectionStack->GetTop());
+    D3DXMatrixTranspose(&matModelViewProjection, &matModelViewProjection);
+    D3DXMatrixTranspose(&matModelView, &matModelView);
+    cm_lpd3dDevice->SetVertexShaderConstantF(0, (float*)&matModelViewProjection, 4);
+    cm_lpd3dDevice->SetVertexShaderConstantF(8, (float*)&matModelView, 4);
+}
+
 // PC 0x005D2B70
 void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pTexture0, CAurTexture* pTexture1,
                                    CAurTexture* pTexture2, CAurTexture* pTexture3)
@@ -7009,16 +7022,13 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, FALSE);
                 SetActiveTexture(3);
                 DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
-                cm_lpd3dDevice->SetTexture(cm_uiCurrentStage, NULL);
-                cm_nD3DCurrentTID[cm_uiCurrentStage] = 0;
+                BindTexture(Aurora::ENABLE_TEXTURE_2D, 0);
                 SetActiveTexture(2);
                 DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
-                cm_lpd3dDevice->SetTexture(cm_uiCurrentStage, NULL);
-                cm_nD3DCurrentTID[cm_uiCurrentStage] = 0;
+                BindTexture(Aurora::ENABLE_TEXTURE_2D, 0);
                 SetActiveTexture(1);
                 DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
-                cm_lpd3dDevice->SetTexture(cm_uiCurrentStage, NULL);
-                cm_nD3DCurrentTID[cm_uiCurrentStage] = 0;
+                BindTexture(Aurora::ENABLE_TEXTURE_2D, 0);
                 SetActiveTexture(0);
                 EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
                 Enable(Aurora::ENABLE_ALPHA_TEST);
@@ -7100,8 +7110,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_lpd3dDevice->SetTextureStageState(1, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
                 cm_lpd3dDevice->SetTextureStageState(1, D3DTSS_TEXCOORDINDEX, 1);
                 SetActiveTexture(1);
-                cm_lpd3dDevice->SetTexture(cm_uiCurrentStage, NULL);
-                cm_nD3DCurrentTID[cm_uiCurrentStage] = 0;
+                BindTexture(Aurora::ENABLE_TEXTURE_2D, 0);
                 DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
                 SetActiveTexture(0);
             }
@@ -7122,8 +7131,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_lpd3dDevice->SetTexture(1, NULL);
                 cm_nD3DCurrentTID[1] = 0;
                 SetActiveTexture(1);
-                cm_lpd3dDevice->SetTexture(cm_uiCurrentStage, NULL);
-                cm_nD3DCurrentTID[cm_uiCurrentStage] = 0;
+                BindTexture(Aurora::ENABLE_TEXTURE_2D, 0);
                 DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
                 SetActiveTexture(0);
             }
@@ -7411,8 +7419,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_lpd3dDevice->SetTexture(2, NULL);
                 cm_nD3DCurrentTID[2] = 0;
                 SetActiveTexture(3);
-                cm_lpd3dDevice->SetTexture(cm_uiCurrentStage, NULL);
-                cm_nD3DCurrentTID[cm_uiCurrentStage] = 0;
+                BindTexture(Aurora::ENABLE_TEXTURE_2D, 0);
                 SetActiveTexture(0);
             }
             break;
@@ -7775,12 +7782,6 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
     }
 }
 
-// PC 0x005C8F80
-void D3DRender::SetCurrentStageTID(unsigned int nStage, unsigned int nTID)
-{
-    cm_nD3DCurrentTID[nStage] = nTID;
-}
-
 extern int existingextensions;
 // PC 0x005C8C80
 void D3DRender::InitExtensions()
@@ -7882,6 +7883,12 @@ void D3DRender::PushCurrentMatrix()
     }
 }
 
+// PC 0x005C8F80
+void D3DRender::SetCurrentStageTID(unsigned int nStage, unsigned int nTID)
+{
+    cm_nD3DCurrentTID[nStage] = nTID;
+}
+
 // PC 0x005CBB20
 void D3DRender::PopCurrentMatrix()
 {
@@ -7896,12 +7903,7 @@ void D3DRender::PopCurrentMatrix()
         break;
     case 0:
         cm_pProjectionStack->Pop();
-        {
-            int nMode = cm_dwCurrentTransformState;
-            SetMatrixMode(0);
-            cm_lpd3dDevice->SetTransform(D3DTS_PROJECTION, cm_pProjectionStack->GetTop());
-            SetMatrixMode(nMode);
-        }
+        SetTransform(Aurora::TRANSFORM_PERSPECTIVE);
         break;
     case 3:
         cm_pTextureStack->Pop();
@@ -8063,6 +8065,20 @@ AuroraShaderObject::AuroraShaderObject()
     m_pVertexShader = 0;
 }
 
+AuroraShaderObject::~AuroraShaderObject()
+{
+    if (m_pDeclaration != 0)
+    {
+        m_pDeclaration->Release();
+        m_pDeclaration = 0;
+    }
+    if (m_pVertexShader != 0)
+    {
+        m_pVertexShader->Release();
+        m_pVertexShader = 0;
+    }
+}
+
 // PC 0x005C8FA0
 void D3DRender::SetOrthoTransform(double fLeft, double fRight, double fBottom, double fTop, double fNear,
                                   double fFar)
@@ -8088,33 +8104,17 @@ void D3DRender::BackUpGraphics()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x005C9090
+void D3DRender::RestoreGraphics()
+{
+    if (--g_bBackUpGuard == 0)
+    {
+        static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+        if (cm_lpd3dDevice)
+            manRef->RestoreBuffers();
+    }
+}
+
 //
 //
 //
@@ -11316,17 +11316,6 @@ void D3DRender::RenderObjectsV(Aurora::AuroraPrimitiveTypes nType, unsigned int 
     RenderSystem::LogError(hResult, __FILE__, __LINE__);
 }
 
-// PC 0x005C9090
-void D3DRender::RestoreGraphics()
-{
-    if (--g_bBackUpGuard == 0)
-    {
-        static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-        if (cm_lpd3dDevice)
-            manRef->RestoreBuffers();
-    }
-}
-
 // PC 0x005C9200
 void D3DRender::RestoreVertexBuffer(unsigned int nPool)
 {
@@ -11354,34 +11343,15 @@ void D3DRender::RenderOverlayHelper(int nPass, IDirect3DTexture9* pTarget, IDire
     cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
     cm_VertexProgramManager.SetFFDiffuseColor(1.0f, 1.0f, 1.0f, 1.0f);
     m_pImmRender = &m_irVT;
-    SetUpMatrixConstantsForShaders();
-    m_pImmRender->Begin(Aurora::PRIMITIVE_QUADS);
+    BeginImmediatePrimitive(Aurora::PRIMITIVE_QUADS);
     for (int i = 0; i < 4; i++)
     {
-        m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, (i == 0 || i == 1 ? 0.0f : 1.0f) + fOffsetU,
+        SetVertexData2f(Aurora::STREAM_TEXCOORD, (i == 0 || i == 1 ? 0.0f : 1.0f) + fOffsetU,
                                       (i == 0 || i == 3 ? 0.0f : 1.0f) + fOffsetV);
-        m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, i == 0 || i == 1 ? -1.0f : 1.0f,
+        SetVertexData4f(Aurora::STREAM_POSITION, i == 0 || i == 1 ? -1.0f : 1.0f,
                                       i == 0 || i == 3 ? 1.0f : -1.0f, 0.0f, 1.0f);
     }
-    m_pImmRender->End(-1);
-}
-
-// PC 0x005CA1B0
-void D3DRender::BeginImmediatePrimitive(Aurora::AuroraPrimitiveTypes nType)
-{
-    SetUpMatrixConstantsForShaders();
-    m_pImmRender->Begin(nType);
-}
-
-// PC 0x005CA160
-void D3DRender::SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1)
-{
-    m_pImmRender->SetVertexData2f(nMode, f0, f1);
-}
-// PC 0x005CA180
-void D3DRender::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3)
-{
-    m_pImmRender->SetVertexData4f(nMode, f0, f1, f2, f3);
+    EndImmediatePrimitive(-1);
 }
 
 // PC 0x005C9260
@@ -11530,7 +11500,37 @@ void D3DRender::GetPixelFlareThreshhold(float* pfRed, float* pfGreen, float* pfB
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
+//
 // PC 0x005CC100
 void D3DRender::RenderOverlayConvolution(IDirect3DTexture9* pTexture)
 {
@@ -12145,16 +12145,15 @@ void D3DRender::RenderOverlayOverbrighten(IDirect3DTexture9* pTexture)
         cm_VertexProgramManager.SetFFDiffuseColor(1.0f, 1.0f, 1.0f, 1.0f);
         m_pImmRender = &m_irVT;
         cm_lpd3dDevice->SetPixelShader(g_pOverbrightenShader);
-        SetUpMatrixConstantsForShaders();
-        m_pImmRender->Begin(Aurora::PRIMITIVE_QUADS);
+        BeginImmediatePrimitive(Aurora::PRIMITIVE_QUADS);
         for (unsigned int nCorner = 0; nCorner < 4; nCorner++)
         {
-            m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, (nCorner == 0 || nCorner == 1 ? 0.0f : 1.0f) + fOffsetU,
+            SetVertexData2f(Aurora::STREAM_TEXCOORD, (nCorner == 0 || nCorner == 1 ? 0.0f : 1.0f) + fOffsetU,
                                           (nCorner == 0 || nCorner == 3 ? 0.0f : 1.0f) + fOffsetV);
-            m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, nCorner == 0 || nCorner == 1 ? -1.0f : 1.0f,
+            SetVertexData4f(Aurora::STREAM_POSITION, nCorner == 0 || nCorner == 1 ? -1.0f : 1.0f,
                                           nCorner == 0 || nCorner == 3 ? 1.0f : -1.0f, 0.0f, 1.0f);
         }
-        m_pImmRender->End(-1);
+        EndImmediatePrimitive(-1);
         cm_lpd3dDevice->SetPixelShader(NULL);
         for (unsigned int nStage = 0; nStage < 4; nStage++)
         {
@@ -12234,21 +12233,20 @@ void D3DRender::RenderSaturationAdjustment(IDirect3DTexture9* pTexture)
     float fOffsetV = 0.5f / (float)g_nScreenHeight;
     cm_lpd3dDevice->SetPixelShaderConstantF(3, afDesaturation, 1);
     m_pImmRender = &m_irVT2;
-    SetUpMatrixConstantsForShaders();
-    m_pImmRender->Begin(Aurora::PRIMITIVE_QUADS);
-    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, fOffsetU, fOffsetV);
-    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD1, 0.0f, 0.0f);
-    m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, -1.0f, 1.0f, 0.0f, 1.0f);
-    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, fOffsetU, 1.0f + fOffsetV);
-    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD1, 0.0f, 1.0f);
-    m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, -1.0f, -1.0f, 0.0f, 1.0f);
-    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, 1.0f + fOffsetU, 1.0f + fOffsetV);
-    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD1, 1.0f, 1.0f);
-    m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, 1.0f, -1.0f, 0.0f, 1.0f);
-    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, 1.0f + fOffsetU, fOffsetV);
-    m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD1, 1.0f, 0.0f);
-    m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, 1.0f, 1.0f, 0.0f, 1.0f);
-    m_pImmRender->End(-1);
+    BeginImmediatePrimitive(Aurora::PRIMITIVE_QUADS);
+    SetVertexData2f(Aurora::STREAM_TEXCOORD, fOffsetU, fOffsetV);
+    SetVertexData2f(Aurora::STREAM_TEXCOORD1, 0.0f, 0.0f);
+    SetVertexData4f(Aurora::STREAM_POSITION, -1.0f, 1.0f, 0.0f, 1.0f);
+    SetVertexData2f(Aurora::STREAM_TEXCOORD, fOffsetU, 1.0f + fOffsetV);
+    SetVertexData2f(Aurora::STREAM_TEXCOORD1, 0.0f, 1.0f);
+    SetVertexData4f(Aurora::STREAM_POSITION, -1.0f, -1.0f, 0.0f, 1.0f);
+    SetVertexData2f(Aurora::STREAM_TEXCOORD, 1.0f + fOffsetU, 1.0f + fOffsetV);
+    SetVertexData2f(Aurora::STREAM_TEXCOORD1, 1.0f, 1.0f);
+    SetVertexData4f(Aurora::STREAM_POSITION, 1.0f, -1.0f, 0.0f, 1.0f);
+    SetVertexData2f(Aurora::STREAM_TEXCOORD, 1.0f + fOffsetU, fOffsetV);
+    SetVertexData2f(Aurora::STREAM_TEXCOORD1, 1.0f, 0.0f);
+    SetVertexData4f(Aurora::STREAM_POSITION, 1.0f, 1.0f, 0.0f, 1.0f);
+    EndImmediatePrimitive(-1);
 
     cm_lpd3dDevice->SetPixelShader(NULL);
     cm_lpd3dDevice->SetTexture(1, NULL);
@@ -12348,8 +12346,7 @@ void D3DRender::RenderDepthOfField(IDirect3DTexture9* pTexture, const float* pVi
     cm_lpd3dDevice->SetTexture(0, cm_LowResFrameBufTargetTexture);
     cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX1]->Enable();
     m_pImmRender = &m_irVTC;
-    SetUpMatrixConstantsForShaders();
-    m_pImmRender->Begin(Aurora::PRIMITIVE_QUADS);
+    BeginImmediatePrimitive(Aurora::PRIMITIVE_QUADS);
     for (int i = 0; i < 4; i++)
     {
         float fU = (i == 0 || i == 1 ? 0.0f : 1.0f) + DEPTH_OF_FIELD_TEXEL_OFFSET;
@@ -12357,10 +12354,10 @@ void D3DRender::RenderDepthOfField(IDirect3DTexture9* pTexture, const float* pVi
         fX = i == 0 || i == 1 ? -1.0f : 1.0f;
         fY = i == 0 || i == 3 ? 1.0f : -1.0f;
         m_pImmRender->SetVertexDataDW(Aurora::STREAM_COLOR, DEPTH_OF_FIELD_COLOR);
-        m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, fU, fV);
-        m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, fX, fY, 0.0f, 1.0f);
+        SetVertexData2f(Aurora::STREAM_TEXCOORD, fU, fV);
+        SetVertexData4f(Aurora::STREAM_POSITION, fX, fY, 0.0f, 1.0f);
     }
-    m_pImmRender->End(-1);
+    EndImmediatePrimitive(-1);
 
     cm_lpd3dDevice->SetTexture(0, NULL);
     cm_lpd3dDevice->SetTexture(1, NULL);
@@ -12414,20 +12411,19 @@ void D3DRender::RenderAccumulationBlur(IDirect3DTexture9* pFrame, IDirect3DTextu
     // Half a texel, so that the corners of the quad meet the centres of the texels.
     float fOffsetU = 0.5f / (float)g_nScreenWidth;
     float fOffsetV = 0.5f / (float)g_nScreenHeight;
-    SetUpMatrixConstantsForShaders();
-    m_pImmRender->Begin(Aurora::PRIMITIVE_QUADS);
+    BeginImmediatePrimitive(Aurora::PRIMITIVE_QUADS);
     for (int i = 0; i < 4; i++)
     {
-        m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, (i == 0 || i == 1 ? 0.0f : 1.0f) + fOffsetU,
+        SetVertexData2f(Aurora::STREAM_TEXCOORD, (i == 0 || i == 1 ? 0.0f : 1.0f) + fOffsetU,
                                       (i == 0 || i == 3 ? 0.0f : 1.0f) + fOffsetV);
-        m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD1, (i == 0 || i == 1 ? 0.0f : 1.0f) + fOffsetU,
+        SetVertexData2f(Aurora::STREAM_TEXCOORD1, (i == 0 || i == 1 ? 0.0f : 1.0f) + fOffsetU,
                                       (i == 0 || i == 3 ? 0.0f : 1.0f) + fOffsetV);
-        m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD2, (i == 0 || i == 1 ? 0.0f : 1.0f) + fOffsetU,
+        SetVertexData2f(Aurora::STREAM_TEXCOORD2, (i == 0 || i == 1 ? 0.0f : 1.0f) + fOffsetU,
                                       (i == 0 || i == 3 ? 0.0f : 1.0f) + fOffsetV);
-        m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, i == 0 || i == 1 ? -1.0f : 1.0f,
+        SetVertexData4f(Aurora::STREAM_POSITION, i == 0 || i == 1 ? -1.0f : 1.0f,
                                       i == 0 || i == 3 ? 1.0f : -1.0f, 0.0f, 1.0f);
     }
-    m_pImmRender->End(-1);
+    EndImmediatePrimitive(-1);
 
     cm_lpd3dDevice->SetPixelShader(NULL);
     for (int nStage = 0; nStage < 4; nStage++)
@@ -13046,7 +13042,7 @@ const D3DFORMAT textureFormatTranslationTable[] =
     D3DFMT_L8, D3DFMT_A8L8, D3DFMT_DXT1, D3DFMT_DXT5, D3DFMT_A4R4G4B4
 };
 extern const int multmatrix = 1;
-VertexProgramManager D3DRender::cm_VertexProgramManager;
+
 void D3DRender::BeginFrameBufferModifications()
 {
 }
@@ -13058,6 +13054,8 @@ void D3DRender::EnableSpeedBlur()
         cm_bInitSpeedBlur = true;
     m_bSpeedBlurEnabled = true;
 }
+
+VertexProgramManager D3DRender::cm_VertexProgramManager;
 
 // PC 0x005CE480
 void D3DRender::FrameBufferModifications(unsigned long nFlags)
@@ -13168,6 +13166,36 @@ void D3DRender::EndFrameBufferModifications()
 {
     if (doframebuffer)
         cm_nResetAliasingMode = 0;
+}
+
+// PC 0x005C9990
+void D3DRender::ResetAntiAliasingFrameBuffer(int nMode)
+{
+    int nWidth;
+    int nHeight;
+    if (nMode == 0)
+    {
+        nWidth = g_nScreenWidth;
+        nHeight = g_nScreenHeight;
+    }
+    else if (nMode == 2)
+    {
+        nWidth = g_nScreenWidth * 2;
+        nHeight = g_nScreenHeight;
+    }
+
+    cm_nAliasingMode = nMode;
+    cm_nResetAliasingMode = 1;
+    if (cm_FrameBufTargetTexture)
+        cm_FrameBufTargetTexture->Release();
+    if (cm_LowResFrameBufTargetTexture)
+        cm_LowResFrameBufTargetTexture->Release();
+    cm_lpd3dDevice->CreateTexture(nWidth, nHeight, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8,
+                                  D3DPOOL_DEFAULT, &cm_FrameBufTargetTexture, NULL);
+    cm_lpd3dDevice->CreateTexture(200, 150, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8,
+                                  D3DPOOL_DEFAULT, &cm_LowResFrameBufTargetTexture, NULL);
+    cm_lpd3dDevice->CreateDepthStencilSurface(nWidth, nHeight, D3DFMT_D24S8, D3DMULTISAMPLE_NONE, 0,
+                                              FALSE, &cm_TextureDepthBuffer, NULL);
 }
 
 // PC 0x005C9A60
@@ -13348,19 +13376,6 @@ void D3DRender::SetNormalBuffer(unsigned int nStride, unsigned int nOffset, unsi
 {
     RestoreVertexBuffer(nPool);
     Dx9State::SetStreamSource(1, GetPool(nPool), 0, nStride);
-}
-
-// PC 0x005C8BE0
-void D3DRender::SetUpMatrixConstantsForShaders()
-{
-    D3DXMATRIX matModelView;
-    D3DXMATRIX matModelViewProjection;
-    D3DXMatrixMultiply(&matModelView, cm_pWorldStack->GetTop(), cm_pViewStack->GetTop());
-    D3DXMatrixMultiply(&matModelViewProjection, &matModelView, cm_pProjectionStack->GetTop());
-    D3DXMatrixTranspose(&matModelViewProjection, &matModelViewProjection);
-    D3DXMatrixTranspose(&matModelView, &matModelView);
-    cm_lpd3dDevice->SetVertexShaderConstantF(0, (float*)&matModelViewProjection, 4);
-    cm_lpd3dDevice->SetVertexShaderConstantF(8, (float*)&matModelView, 4);
 }
 
 // PC 0x005C9F20
@@ -14646,26 +14661,11 @@ void D3DRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, un
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
+//
+//
+//
+//
 // PC 0x005C9F80
 void D3DRender::SwapBuffers(HDC hDC)
 {
@@ -14713,30 +14713,30 @@ void D3DRender::SetMipMapLODBias(int nStage, float fBias)
     Dx9State::SetSamplerState(nStage, D3DSAMP_MIPMAPLODBIAS, *((DWORD*)&fBias));
 }
 
+// PC 0x005CA160
+void D3DRender::SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1)
+{
+    m_pImmRender->SetVertexData2f(nMode, f0, f1);
+}
+// PC 0x005CA180
+void D3DRender::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3)
+{
+    m_pImmRender->SetVertexData4f(nMode, f0, f1, f2, f3);
+}
+
+// PC 0x005CA1B0
+void D3DRender::BeginImmediatePrimitive(Aurora::AuroraPrimitiveTypes nType)
+{
+    SetUpMatrixConstantsForShaders();
+    m_pImmRender->Begin(nType);
+}
+
 // PC 0x005CA1D0
 void D3DRender::EndImmediatePrimitive(unsigned int nFlags)
 {
     m_pImmRender->End(nFlags);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

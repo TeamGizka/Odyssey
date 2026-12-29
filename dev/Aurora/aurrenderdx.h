@@ -267,19 +267,19 @@ public:
 //
 //
 //
-    ~AuroraShaderObject()
-    {
-        if (m_pDeclaration != 0)
-        {
-            m_pDeclaration->Release();
-            m_pDeclaration = 0;
-        }
-        if (m_pVertexShader != 0)
-        {
-            m_pVertexShader->Release();
-            m_pVertexShader = 0;
-        }
-    }
+    ~AuroraShaderObject();
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
     IDirect3DVertexDeclaration9* m_pDeclaration;
     IDirect3DVertexShader9* m_pVertexShader;

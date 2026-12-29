@@ -447,7 +447,7 @@ struct CCutsceneLip
         m_pLip = NULL;
         m_nLanguage = 0;
     }
-
+    ~CCutsceneLip() {}
     CExoString m_sSpeaker;                  // +0
     int m_nStrRef;                          // +12, name inferred: written with six digits it is the name of the lip data
     CBIP* m_pBip;                           // +16
@@ -465,7 +465,7 @@ struct CCutsceneLipList
         m_pLips = NULL;
         m_nNumLips = 0;
     }
-
+    ~CCutsceneLipList() {}
     CExoString m_sName;                     // +0
     unsigned int m_nNumLips;                // +12
     CCutsceneLip* m_pLips;                  // +16
@@ -603,13 +603,7 @@ public:
     CWaveBank* GetWaveBank(unsigned int nWaveBank);
     void Add2DSoundCue(CSoundCue* pCue);
     // PC 0x0066BF20
-    void Remove2DSoundCue(unsigned int nCue)
-    {
-        if (nCue != -1 && m_l2DSoundCues.num > (int)nCue)
-        {
-            m_l2DSoundCues[nCue] = NULL;
-        }
-    }
+    void Remove2DSoundCue(unsigned int nCue);
     void PauseAmbient_Combat();
     void ResumeAmbient_Combat();
     void StopCombatMusic(BOOL bVictory);
