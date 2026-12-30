@@ -337,7 +337,7 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bPopulateTable)
         //
         //
         //
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoKeyTable::AddEncapsulatedContents(): Failed to read in entire header.");
+        EXOWARNING(FALSE, "CExoKeyTable::AddEncapsulatedContents(): Failed to read in entire header.");
         m_bLoaded = FALSE;
         delete pFile;
         return FALSE;
@@ -390,52 +390,52 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bPopulateTable)
 
     nAmountRead = pFile->Read(pKeyList, sizeof(CExoEncapsulatedFileKey), cHeader.nEntryCount);
 
-    if (nAmountRead != sizeof(CExoEncapsulatedFileKey) * cHeader.nEntryCount && nAmountRead != sizeof(CExoEncapsulatedFileKey))
-    {
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoKeyTable::AddEncapsulatedContents(): Failed to read in Key List entry.");
-    }
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    EXOWARNING(nAmountRead == sizeof(CExoEncapsulatedFileKey) * cHeader.nEntryCount || nAmountRead == sizeof(CExoEncapsulatedFileKey), "CExoKeyTable::AddEncapsulatedContents(): Failed to read in Key List entry.");
+    //
 
     for (unsigned long i = 0; i < cHeader.nEntryCount; i++)
     {
@@ -467,23 +467,23 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bPopulateTable)
 
     m_pExoPackedFile[0]->m_sFileName = m_sName;
 
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
     if (!m_pExoPackedFile[0]->LoadHeader())
     {
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoKeyTable::AddEncapsulatedContents(): Failed to load header info");
+        EXOWARNING(FALSE, "CExoKeyTable::AddEncapsulatedContents(): Failed to load header info");
     }
 
     return TRUE;
@@ -713,7 +713,7 @@ CKeyTableEntry* CExoKeyTable::AddKey(const CResRef& cNewResRef, RESTYPE nType,
                     strcat(szMessage, szResRef);
                     strcat(szMessage, " - Ignoring Duplicate In ");
                     strcat(szMessage, m_sName.CStr());
-                    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, szMessage);
+                    EXOWARNING(FALSE, szMessage);
                     return NULL;
                 }
                 unsigned int nTableID = m_nTableID & CExoKeyTable::TABLE_ID_MASK;
@@ -1258,7 +1258,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
         //
         //
         //
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoKeyTable::AddKeyTableContents(): Failed to read in entire header.");
+        EXOWARNING(FALSE, "CExoKeyTable::AddKeyTableContents(): Failed to read in entire header.");
         m_bLoaded = FALSE;
         delete pFile;
         return FALSE;
@@ -1320,98 +1320,98 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
 
     pFile->Seek((int)cHeader.nBifTableOffset, FILE_BEGIN);
 
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
     if (pFile->Read(pFileTable, nFileTableSize, 1) != nFileTableSize)
     {
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoKeyTable::AddKeyTableContents(): Failed to read in Resource List.");
+        EXOWARNING(FALSE, "CExoKeyTable::AddKeyTableContents(): Failed to read in Resource List.");
     }
     int nColon = m_sName.Find(":");
 
     if (nColon <= 0)
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoKeyTable::AddKeyTableContents() Filename does not contain an alias.");
+        EXOWARNING(FALSE, "CExoKeyTable::AddKeyTableContents() Filename does not contain an alias.");
         delete[] m_pEntries;
         m_pEntries = NULL;
         delete[] pFileTable;
@@ -1497,7 +1497,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
             //
             //
             //
-            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoKeyTable::AddKeyTableContents() No filename extension.");
+            EXOWARNING(FALSE, "CExoKeyTable::AddKeyTableContents() No filename extension.");
             bFailed = TRUE;
             break;
         }
@@ -2136,7 +2136,7 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
         }
         else
         {
-            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoKeyTable::RebuildTable\nTried to rebuild a non initialized table");
+            EXOWARNING(FALSE, "CExoKeyTable::RebuildTable\nTried to rebuild a non initialized table");
         }
 
         return;
@@ -2187,7 +2187,7 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
                     {
                         if (pOldTable[i].m_pRes->m_nDemands > 0)
                         {
-                            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoKeyTable::RebuildTable: Resource still in demand during table deletion");
+                            EXOWARNING(FALSE, "CExoKeyTable::RebuildTable: Resource still in demand during table deletion");
                             pOldTable[i].m_pRes->m_nFlags |= RES_STATUS_ORPHANED;
                         }
                         else
@@ -2631,7 +2631,7 @@ BOOL CExoResFile::LoadHeader()
 
     if (m_pExoFile->Read(m_pBiffHeader, sizeof(CExoResFileHeader), 1) != sizeof(CExoResFileHeader))
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResFile::OpenFile(): Failed to read BIFF header.");
+        EXOWARNING(FALSE, "CExoResFile::OpenFile(): Failed to read BIFF header.");
         m_nFileSize = 0;
         delete m_pBiffHeader;
         m_pBiffHeader = NULL;
@@ -2708,7 +2708,7 @@ BOOL CExoResFile::LoadHeader()
         //
         //
         //
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResFile::OpenFile: Failed to read in entire variable resource table.");
+        EXOWARNING(FALSE, "CExoResFile::OpenFile: Failed to read in entire variable resource table.");
         delete[] m_pBiffVarResEntry;
         m_pBiffVarResEntry = NULL;
         m_nFileSize = 0;
@@ -3152,7 +3152,7 @@ BOOL CExoEncapsulatedFile::LoadHeader()
     unsigned int nAmountRead = m_pExoFile->Read(m_pEncapsulatedHeader, sizeof(CExoEncapsulatedFileHeader), 1);
     if (nAmountRead != sizeof(CExoEncapsulatedFileHeader))
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoEncapsulatedFile::OpenFile(): Failed to read Encapsulated File header.");
+        EXOWARNING(FALSE, "CExoEncapsulatedFile::OpenFile(): Failed to read Encapsulated File header.");
         m_nFileSize = 0;
         delete m_pEncapsulatedHeader;
         m_pEncapsulatedHeader = NULL;
@@ -3252,7 +3252,7 @@ BOOL CExoEncapsulatedFile::LoadHeader()
             //
             //
             //
-            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoEncapsulatedFile::OpenFile(): Failed to read localized string data.");
+            EXOWARNING(FALSE, "CExoEncapsulatedFile::OpenFile(): Failed to read localized string data.");
             delete[] pDescription;
             m_nFileSize = 0;
             delete m_pEncapsulatedHeader;
@@ -3334,7 +3334,7 @@ BOOL CExoEncapsulatedFile::LoadHeader()
         //
         //
         //
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoEncapsulatedFile::OpenFile: Failed to read in entire resource list.");
+        EXOWARNING(FALSE, "CExoEncapsulatedFile::OpenFile: Failed to read in entire resource list.");
         delete[] m_pResListEntry;
         m_pResListEntry = NULL;
         m_nFileSize = 0;
@@ -3694,7 +3694,7 @@ void CExoResourceImageFile::DeleteRefCount()
     if (--m_nRefCount < 0)
     {
         m_nRefCount = 0;
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResourceImageFile::DeleteRefCount() - Negative References! Tell Programmer!");
+        EXOWARNING(FALSE, "CExoResourceImageFile::DeleteRefCount() - Negative References! Tell Programmer!");
     }
 
     m_sFileName.CStr();
@@ -3881,7 +3881,7 @@ BOOL CExoResourceImageFile::OpenFileBackgroundLoad(BOOL bFlag)
 
         if (m_pImageFile == NULL)
         {
-            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Could not allocate space for resource image.");
+            EXOWARNING(FALSE, "Could not allocate space for resource image.");
             if (m_pExoFile != NULL)
             {
                 delete m_pExoFile;
@@ -3985,7 +3985,7 @@ BOOL CExoResourceImageFile::OpenFile()
 
     if (m_pImageFile == NULL)
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Could not allocate space for resource image.");
+        EXOWARNING(FALSE, "Could not allocate space for resource image.");
         delete m_pExoFile;
         m_pExoFile = NULL;
         return FALSE;
@@ -3995,7 +3995,7 @@ BOOL CExoResourceImageFile::OpenFile()
     {
         //
         //
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Entire resource image not loaded.");
+        EXOWARNING(FALSE, "Entire resource image not loaded.");
         delete m_pExoFile;
         m_pExoFile = NULL;
         return FALSE;
@@ -4055,7 +4055,7 @@ BOOL CExoResourceImageFile::OpenFile()
 // PC 0x00661500
 BOOL CExoResourceImageFile::LoadHeader()
 {
-    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Don't call LoadHeader().  Call OpenFile()");
+    EXOWARNING(FALSE, "Don't call LoadHeader().  Call OpenFile()");
     return FALSE;
 }
 

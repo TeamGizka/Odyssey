@@ -931,7 +931,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
                 {
                     sDialogueScript = "W_G0_Conversat";
                 }
-                g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("%x: Conversation Event Received, running script %s\n", GetId().m_nId, sDialogueScript.CStr());
+                EXOLOG("%x: Conversation Event Received, running script %s\n", GetId().m_nId, sDialogueScript.CStr());
                 g_pAppBase->GetVirtualMachine()->RunScript(&sDialogueScript, GetId().GetId(), TRUE);
                 delete pEvent;
                 return;

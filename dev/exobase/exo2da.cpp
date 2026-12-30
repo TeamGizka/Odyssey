@@ -1411,7 +1411,7 @@ BOOL C2DA::Load2DArray()
     EXOASSERT(!m_bDemanded);
     if (m_pRes->Demand() == NULL)
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, (CExoString("C2DA::Load2DArray: Failed to demand the 2DA ") + m_cResRef.GetResRefStr()).CStr());
+        EXOWARNING(FALSE, (CExoString("C2DA::Load2DArray: Failed to demand the 2DA ") + m_cResRef.GetResRefStr()).CStr());
         return FALSE;
     }
 
@@ -1782,7 +1782,7 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned long nSize, BOOL bPacked)
                 //
                 //
                 //
-                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "C2DA::Load2DArray(): No row label.");
+                EXOWARNING(FALSE, "C2DA::Load2DArray(): No row label.");
             }
 
             m_pRowLabel[nRow] = szToken;
@@ -1809,7 +1809,7 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned long nSize, BOOL bPacked)
                     //
                     //
                     //
-                    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, (CExoString("C2DA::Load2DArray(): No row data, using default value in 2DA ") + m_cResRef.GetResRefStr()).CStr());
+                    EXOWARNING(FALSE, (CExoString("C2DA::Load2DArray(): No row data, using default value in 2DA ") + m_cResRef.GetResRefStr()).CStr());
                     m_pArrayData[nRow * m_nNumColumns + nEntry] = m_sDefaultValue;
                 }
             }
@@ -2007,17 +2007,17 @@ BOOL C2DA::SaveBinary2da(char* sFileName)
 
     if (nDataSize >= 65536)
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, (CExoString("Unable to binarize 2da (string data exceeds WORD limit): ") + CExoString(m_cResRef.GetResRefStr())).CStr());
+        EXOWARNING(FALSE, (CExoString("Unable to binarize 2da (string data exceeds WORD limit): ") + CExoString(m_cResRef.GetResRefStr())).CStr());
         delete[] pStrings;
         delete[] pStringIndices;
         delete[] pStringOffsets;
         return FALSE;
     }
 
-    if (nDataSize >= 52428)
-    {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, (CExoString("2da string data approaching WORD limit: ") + CExoString(m_cResRef.GetResRefStr())).CStr());
-    }
+    //
+    //
+    EXOWARNING(nDataSize < 52428, (CExoString("2da string data approaching WORD limit: ") + CExoString(m_cResRef.GetResRefStr())).CStr());
+    //
 
     FILE* pFile = fopen(sFileName, "wb");
 

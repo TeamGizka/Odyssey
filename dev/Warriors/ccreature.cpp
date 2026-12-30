@@ -1505,8 +1505,8 @@ void CCreature::Transform(int nAppearance, int nHeadType)
     GetAppearance()->m_pAnimBase->CAnimBase::SetDecalTint(GetDecalTint());
     GetAppearance()->m_pAnimBase->SetDecalTint(GetDecalTint());
     GetAppearance()->InitShadowSets(GetAppearanceType());
-    if (!GetAnimBase()) { g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CCreature::Transform(): No AnimBase for a creature! Crashy crashy!"); }
-    if (!GetArea()) { g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CCreature::Transform(): No area to attach to! Crashy crashy!"); }
+    EXOWARNING(GetAnimBase(), "CCreature::Transform(): No AnimBase for a creature! Crashy crashy!");
+    EXOWARNING(GetArea(), "CCreature::Transform(): No area to attach to! Crashy crashy!");
     CAnimBase* pAnimBase = GetAnimBase();
     CAurScene* pScene = GetArea()->GetScene();
     pAnimBase->AttachToScene(pScene);
@@ -1831,7 +1831,7 @@ void CCreature::Activate()
 //
 //
 //
-    if (!GetAnimBase()) { g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CCreature::ActivateInArea(): No AnimBase for a creature! Crashy crashy!"); }
+    EXOWARNING(GetAnimBase(), "CCreature::ActivateInArea(): No AnimBase for a creature! Crashy crashy!");
     GetAnimBase()->AttachToScene(pArea->GetScene());
     m_pCdFighter = new CCdFighter(this, GetAppearance()->GetSkeletonType());
     ApplyPauseType();
@@ -7096,7 +7096,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
         {
             if (AsCPlayerCreature())
             {
-                g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Creature: %x Tag: %s Received Destroy Event but cannot be destroyed, 'cuz it's a PC!", m_oidSelf.m_nId, m_sTag.CStr());
+                EXOLOG("Creature: %x Tag: %s Received Destroy Event but cannot be destroyed, 'cuz it's a PC!", m_oidSelf.m_nId, m_sTag.CStr());
             }
             else
             {
@@ -7111,7 +7111,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
             unsigned short nGroupId = pForcedAction->m_nGroupId;
             if (GetCGameObject_AI() && GetCGameObject_AI()->CancelAction(nGroupId))
             {
-                g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Force Action: %s\n", m_sTag.CStr());
+                EXOLOG("Force Action: %s\n", m_sTag.CStr());
                 if (pForcedAction->m_nActionId == ACTION_MOVETOPOINT)
                 {
                     ForceMoveToPoint(pForcedAction);
@@ -7291,7 +7291,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                     {
                         sDialogueScript = "W_G0_Conversat";
                     }
-                    g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.m_nId, sDialogueScript.CStr());
+                    EXOLOG("%x: Conversation Event Received, running script %s\n", m_oidSelf.m_nId, sDialogueScript.CStr());
                     pVirtualMachine->RunScript(&sDialogueScript, m_oidSelf.GetId(), TRUE);
                 }
                 break;
@@ -9945,7 +9945,7 @@ BOOL CCreature::GetHasStyle(int nStyle)
 // PC 0x004CD300
 void CCreature::CancelCombat(BOOL bForce)
 {
-    g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("AMF: %x CANCELLING COMBAT\n", m_oidSelf.m_nId);
+    EXOLOG("AMF: %x CANCELLING COMBAT\n", m_oidSelf.m_nId);
     ClearAllActions();
     if (GetCombatState())
     {
@@ -10251,7 +10251,7 @@ BOOL CCreature::IsStuntModelValid(const CExoString& sStuntModel, CAurObject* pOb
                 CExoString sMessage;
                 sMessage.Format("HEAD %s loading stunt model %s. Supermodels don't match", m_sTag.CStr(), sStuntModel.CStr());
                 AurPostString(sMessage.CStr(), 3, 6, 10.0f);
-                g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat(sMessage.CStr());
+                EXOLOG(sMessage.CStr());
                 AurPostString("**********************************************************************", 3, 7, 10.0f);
                 AurPostString("**********************************************************************", 3, 8, 10.0f);
             }
@@ -14059,7 +14059,7 @@ void CCreature::ApplyStyleLevelUp(CStyleDescriptorSimple* pStyle, CStyleDescript
                 //
                 //
                 pNewStyle->m_cLevelInfo.GetChoices(i + 1, &nChoices);
-                EXOLOG("ApplyStyleLevelUp: style %d level %d choice %d is not new (%p)\n", pStyle->m_nStyle, i + 1, j, &nChoices);
+                g_pExoBase->GetExoDebug()->NoLog("ApplyStyleLevelUp: style %d level %d choice %d is not new (%p)\n", pStyle->m_nStyle, i + 1, j, &nChoices);
             }
         }
     }

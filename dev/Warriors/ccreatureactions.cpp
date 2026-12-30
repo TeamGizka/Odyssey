@@ -506,10 +506,10 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
     vSafe = vPoint;
     if (CheckHexGrid() && pArea->ComputeSafeLocation(vPoint, 20.0f, &m_cPathInfo, bTestCreatures, &vSafe, &cHitInfo, TRUE, TRUE, TRUE) != TRUE)
     {
-        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Jumping To Point:Cannot find safe point\n");
+        EXOLOG("Jumping To Point:Cannot find safe point\n");
         return ACTION_FAILED;
     }
-    g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Jumping To Point:Found safe point at %f %f\n", vSafe.m_fX, vSafe.m_fY);
+    EXOLOG("Jumping To Point:Found safe point at %f %f\n", vSafe.m_fX, vSafe.m_fY);
     BOOL bSafe = TRUE;
     if (GetCombatState() && m_pCombatAI->GetIsMoving(FALSE) && !IsPointInActiveCombatAreas(vSafe))
     {
@@ -539,7 +539,7 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
         AddActionToFront(ACTION_WAIT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
         return ACTION_COMPLETE;
     }
-    g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Jumping To Point:Cannot find safe point\n");
+    EXOLOG("Jumping To Point:Cannot find safe point\n");
     return ACTION_FAILED;
 }
 
@@ -597,15 +597,15 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
         {
             AsCPlayerCreature()->m_bIgnoreCreatures = FALSE;
         }
-        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Jumping To Point:Cannot find safe point\n");
+        EXOLOG("Jumping To Point:Cannot find safe point\n");
         return ACTION_FAILED;
     }
     if (AsCPlayerCreature())
     {
         AsCPlayerCreature()->m_bIgnoreCreatures = FALSE;
     }
-    CExoDebug* pExoDebug = g_pExoBase->GetExoDebug();
-    pExoDebug->m_sLogString.DummyFormat("Jumping To Point: %s found safe point at %f %f\n", m_sTag.CStr(), vSafe.m_fX, vSafe.m_fY);
+    //
+    EXOLOG("Jumping To Point: %s found safe point at %f %f\n", m_sTag.CStr(), vSafe.m_fX, vSafe.m_fY);
     BOOL bSafe = TRUE;
     if (GetCombatState() && bSkipCombatCheck && !IsPointInActiveCombatAreas(vSafe))
     {
@@ -642,7 +642,7 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
         AddActionToFront(ACTION_WAIT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
         return ACTION_COMPLETE;
     }
-    g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Jumping To Point:Cannot find safe point\n");
+    EXOLOG("Jumping To Point:Cannot find safe point\n");
     return ACTION_FAILED;
 }
 
@@ -1562,7 +1562,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
 
             if (fTimeout > 0.0f)
             {
-                g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("ForceMoveTo %s\n", m_sTag.CStr());
+                EXOLOG("ForceMoveTo %s\n", m_sTag.CStr());
                 if (!AsCPlayerCreature() || (AsCPlayerCreature() && g_pAppBase->GetCampaign()->GetHexGridSize() > 0))
                 {
                     CForcedAction* pForcedAction = new CForcedAction;
@@ -1730,7 +1730,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                 }
                 else
                 {
-                    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CCreature::AIActionMoveToPoint(): Source or destination hex is NULL. Is the grid properly loaded?");
+                    EXOWARNING(FALSE, "CCreature::AIActionMoveToPoint(): Source or destination hex is NULL. Is the grid properly loaded?");
                     nResult = ACTION_FAILED;
                 }
             }
@@ -1766,7 +1766,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
             {
                 fDelay = (g_pExoBase->GetExoRand()->Rand() % 21) / 10.0f + 0.5f;
             }
-            g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("ForceMoveTo failed %s is waiting %f then trying again\n", m_sTag.CStr(), fDelay);
+            EXOLOG("ForceMoveTo failed %s is waiting %f then trying again\n", m_sTag.CStr(), fDelay);
             if (pTarget && pTarget->AsCCreature())
             {
                 vPosition = pTarget->GetPosition();

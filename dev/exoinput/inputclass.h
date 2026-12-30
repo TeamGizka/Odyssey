@@ -158,7 +158,7 @@ public:
             else
             {
                 m_anActions[nControl] = -1;
-                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "action_id out of range");
+                EXOWARNING(FALSE, "action_id out of range");
             }
 
             //
@@ -171,13 +171,13 @@ public:
                 else
                 {
                     m_anModes[nControl] = GetDefaultMode(nControl);
-                    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "mode_id out of range");
+                    EXOWARNING(FALSE, "mode_id out of range");
                 }
             }
         }
         else
         {
-            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "control_id out of range");
+            EXOWARNING(FALSE, "control_id out of range");
         }
     }
 
@@ -263,7 +263,7 @@ template <int NUM_ACTIONS> int CInputClass<NUM_ACTIONS>::GetDefaultMode(int nCon
             break;
         default:
             nMode = -1;
-            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Unrecognized control_id");
+            EXOWARNING(FALSE, "Unrecognized control_id");
             break;
     }
     return nMode;

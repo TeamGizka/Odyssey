@@ -1371,7 +1371,7 @@ int CVirtualMachineCommands::ExecuteCommandActionCastSpell(int nCommandId, int n
     {
         if (g_pAppBase->GetCampaign()->GetGameObject(oidTarget) == NULL)
         {
-            VM_DEBUG_PRINTF("CastSpell has a bad target object.");
+            EXOLOG("CastSpell has a bad target object.");
             return 0;
         }
         CCreature* pCreature = pObject->AsCCreature();
@@ -1382,10 +1382,10 @@ int CVirtualMachineCommands::ExecuteCommandActionCastSpell(int nCommandId, int n
                 return 0;
             }
             pCreature->AddCastSpellActions(nSpell, oidTarget, (unsigned char)nCastType);
-            VM_DEBUG_PRINTF("CastSpell successful.");
+            EXOLOG("CastSpell successful.");
         }
     }
-    VM_DEBUG_PRINTF("CastSpell failed.");
+    EXOLOG("CastSpell failed.");
     return 0;
 }
 
@@ -1702,7 +1702,7 @@ int CVirtualMachineCommands::ExecuteCommandActionMoveAwayFromObject(int nCommand
     {
         return VM_ERROR_STACK_POP;
     }
-    VM_DEBUG_PRINTF("ActionMoveAwayFromObject %x", oidFleeFrom);
+    EXOLOG("ActionMoveAwayFromObject %x", oidFleeFrom);
     CGameObject* pObject;
     CGameObject* pFleeFrom;
     if (m_bValidObjectRunScript == TRUE &&
@@ -1711,18 +1711,18 @@ int CVirtualMachineCommands::ExecuteCommandActionMoveAwayFromObject(int nCommand
     {
         if (!pObject->GetAIActive())
         {
-            VM_DEBUG_PRINTF("ActionMoveAwayFromObject failed.\n");
+            EXOLOG("ActionMoveAwayFromObject failed.\n");
             return 0;
         }
         if (g_pAppBase->GetCampaign()->GetGameObject(oidFleeFrom, &pFleeFrom) == CObjectStorage::RC_SUCCESS)
         {
             int nTimeout = 10;
             pObject->AddAction(ACTION_CHECKMOVEAWAYFROMOBJECT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidFleeFrom, ACTION_PARAMETER_TYPE_INT, &nRunType, ACTION_PARAMETER_TYPE_FLOAT, &fMoveAwayRange, ACTION_PARAMETER_TYPE_INT, &nTimeout, ACTION_PARAMETER_TYPE_INT, &nMoveAnim);
-            VM_DEBUG_PRINTF("ActionMoveAwayFromObject successful.\n");
+            EXOLOG("ActionMoveAwayFromObject successful.\n");
             return 0;
         }
     }
-    VM_DEBUG_PRINTF("ActionMoveAwayFromObject failed.\n");
+    EXOLOG("ActionMoveAwayFromObject failed.\n");
     return 0;
 }
 
@@ -1835,7 +1835,7 @@ int CVirtualMachineCommands::ExecuteCommandActionMoveToPoint(int nCommandId, int
         if (g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript, &pObject) == CObjectStorage::RC_SUCCESS &&
             pObject->AsCCreature() != NULL)
         {
-            VM_DEBUG_PRINTF("Script Command: MoveToPoint %s (%f,%f,%f)\n", pObject->GetTag().CStr(), pLocation->m_vPosition.m_fX, pLocation->m_vPosition.m_fY, pLocation->m_vPosition.m_fZ);
+            EXOLOG("Script Command: MoveToPoint %s (%f,%f,%f)\n", pObject->GetTag().CStr(), pLocation->m_vPosition.m_fX, pLocation->m_vPosition.m_fY, pLocation->m_vPosition.m_fZ);
             if (g_pAppBase->GetCampaign()->GetGameObject(pLocation->m_oidArea, &pArea) != CObjectStorage::RC_SUCCESS)
             {
                 pArea = pObject->GetArea();
@@ -1859,11 +1859,11 @@ int CVirtualMachineCommands::ExecuteCommandActionMoveToPoint(int nCommandId, int
     delete pLocation;
     if (nCommandId == COMMAND_ACTION_MOVE_TO_LOCATION)
     {
-        VM_DEBUG_PRINTF("ActionMoveToLocation failed.\n");
+        EXOLOG("ActionMoveToLocation failed.\n");
     }
     else if (nCommandId == COMMAND_ACTION_FORCE_MOVE_TO_LOCATION)
     {
-        VM_DEBUG_PRINTF("ActionForceMoveToLocation failed.\n");
+        EXOLOG("ActionForceMoveToLocation failed.\n");
     }
     return 0;
 }
@@ -2256,7 +2256,7 @@ int CVirtualMachineCommands::ExecuteCommandActionPlaySoundAtPosition(int nComman
 // PC 0x0047CE30
 int CVirtualMachineCommands::ExecuteCommandActionRandomWalk(int nCommandId, int nParameters)
 {
-    VM_DEBUG_PRINTF("ActionRandomWalk");
+    EXOLOG("ActionRandomWalk");
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nRange = 7;
     if (nParameters > 0 && !pVirtualMachine->StackPopInteger(&nRange))
@@ -2280,11 +2280,11 @@ int CVirtualMachineCommands::ExecuteCommandActionRandomWalk(int nCommandId, int 
                 OBJECT_ID oidArea = pArea->GetId().GetId();
                 pObject->AddAction(ACTION_RANDOMWALK, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_DWORD, &oidArea, ACTION_PARAMETER_TYPE_INT, &nRange);
             }
-            VM_DEBUG_PRINTF("ActionRandomWalk successful.");
+            EXOLOG("ActionRandomWalk successful.");
             return 0;
         }
     }
-    VM_DEBUG_PRINTF("ActionRandomWalk failed.");
+    EXOLOG("ActionRandomWalk failed.");
     return 0;
 }
 
@@ -3006,7 +3006,7 @@ int CVirtualMachineCommands::ExecuteCommandAssignCommand(int nCommandId, int nPa
     CGameObject* pObject;
     if (g_pAppBase->GetCampaign()->GetGameObject(oidSubject, &pObject) == CObjectStorage::RC_SUCCESS)
     {
-        VM_DEBUG_PRINTF("AssignCommand to %s\n", pObject->GetTag().CStr());
+        EXOLOG("AssignCommand to %s\n", pObject->GetTag().CStr());
         CObjectId oidCaller = CObjectId::INVALID_OID;
         if (m_bValidObjectRunScript == TRUE)
         {
@@ -4985,7 +4985,7 @@ int CVirtualMachineCommands::ExecuteCommandDelayCommand(int nCommandId, int nPar
     {
         return VM_ERROR_STACK_POP;
     }
-    VM_DEBUG_PRINTF("DelayCommand to future time: %f\n", fSeconds);
+    EXOLOG("DelayCommand to future time: %f\n", fSeconds);
     if (m_bValidObjectRunScript == TRUE)
     {
         CGameObject* pObject;
@@ -4997,25 +4997,25 @@ int CVirtualMachineCommands::ExecuteCommandDelayCommand(int nCommandId, int nPar
                 oidCaller = m_oidObjectRunScript;
             }
             g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, (unsigned long)(fSeconds * 1000.0f), oidCaller, m_oidObjectRunScript, CAIMaster::EVENT_TIMED_EVENT, (CVirtualMachineScript*)pScript);
-            VM_DEBUG_PRINTF("DelayCommand successful.\n");
+            EXOLOG("DelayCommand successful.\n");
             return 0;
         }
-        VM_DEBUG_PRINTF("DelayCommand failed.  Object doesn't exist.\n");
+        EXOLOG("DelayCommand failed.  Object doesn't exist.\n");
         if (pScript != NULL)
         {
             delete (CVirtualMachineScript*)pScript;
             pScript = NULL;
         }
-        VM_DEBUG_PRINTF("AtTime Denied.  Object doesn't exist.\n");
+        EXOLOG("AtTime Denied.  Object doesn't exist.\n");
         return 0;
     }
-    VM_DEBUG_PRINTF("DelayCommand failed.  Not run from object.\n");
+    EXOLOG("DelayCommand failed.  Not run from object.\n");
     if (pScript != NULL)
     {
         delete (CVirtualMachineScript*)pScript;
         pScript = NULL;
     }
-    VM_DEBUG_PRINTF("AtTime Denied.  Not run from object.\n");
+    EXOLOG("AtTime Denied.  Not run from object.\n");
     return 0;
 }
 
@@ -6455,7 +6455,7 @@ int CVirtualMachineCommands::ExecuteCommandEventConversation(int nCommandId, int
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
 
     EXOASSERTMSG(FALSE, "Who are you and what you using EventConversation() for?  Tell DanM");
-    VM_DEBUG_PRINTF("AMF: EXECUTING COMMAND FOR CONVERSATION\n");
+    EXOLOG("AMF: EXECUTING COMMAND FOR CONVERSATION\n");
     cEvent.m_nType = SCRIPTEVENT_TYPE_CONVERSATION;
     if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EVENT, &cEvent))
     {
@@ -13936,7 +13936,7 @@ int CVirtualMachineCommands::ExecuteCommandGetTimeHour(int nCommandId, int nPara
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nHour = g_pAppBase->GetWorldTimer()->GetWorldTimeHour();
-    VM_DEBUG_PRINTF("GetTimeHour returns %d", nHour);
+    EXOLOG("GetTimeHour returns %d", nHour);
     return pVirtualMachine->StackPushInteger(nHour) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
@@ -13945,7 +13945,7 @@ int CVirtualMachineCommands::ExecuteCommandGetTimeMillisecond(int nCommandId, in
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nMillisecond = g_pAppBase->GetWorldTimer()->GetWorldTimeMillisecond();
-    VM_DEBUG_PRINTF("GetTimeMillisecond returns %d", nMillisecond);
+    EXOLOG("GetTimeMillisecond returns %d", nMillisecond);
     return pVirtualMachine->StackPushInteger(nMillisecond) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
@@ -13954,7 +13954,7 @@ int CVirtualMachineCommands::ExecuteCommandGetTimeMinute(int nCommandId, int nPa
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nMinute = g_pAppBase->GetWorldTimer()->GetWorldTimeMinute();
-    VM_DEBUG_PRINTF("GetTimeMinute returns %d", nMinute);
+    EXOLOG("GetTimeMinute returns %d", nMinute);
     return pVirtualMachine->StackPushInteger(nMinute) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
@@ -13970,7 +13970,7 @@ int CVirtualMachineCommands::ExecuteCommandGetTimeSecond(int nCommandId, int nPa
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nSecond = g_pAppBase->GetWorldTimer()->GetWorldTimeSecond();
-    VM_DEBUG_PRINTF("GetTimeSecond returns %d", nSecond);
+    EXOLOG("GetTimeSecond returns %d", nSecond);
     return pVirtualMachine->StackPushInteger(nSecond) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
@@ -14818,7 +14818,7 @@ int CVirtualMachineCommands::ExecuteCommandGetVar(int nCommandId, int nParameter
         {
             int nValue = pVarTable != NULL ? pVarTable->GetInt(nIndex, 0) : 0;
             bPushed = pVirtualMachine->StackPushInteger(nValue);
-            VM_DEBUG_PRINTF((CExoString("GetGlobalInt called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + nValue).CStr());
+            EXOLOG((CExoString("GetGlobalInt called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + nValue).CStr());
         }
         break;
     case COMMAND_GET_GLOBAL_BOOLEAN:
@@ -14827,25 +14827,25 @@ int CVirtualMachineCommands::ExecuteCommandGetVar(int nCommandId, int nParameter
             nIndex = (nIndex / SCRIPTVAR_BOOLEANS_PER_INT) | SCRIPTVAR_GLOBAL_OBJECT;
             BOOL bValue = pVarTable != NULL ? (pVarTable->GetInt(nIndex, 0) & (1 << nBit)) != 0 : FALSE;
             bPushed = pVirtualMachine->StackPushInteger(bValue);
-            VM_DEBUG_PRINTF((CExoString("GetGlobalBoolean called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + bValue).CStr());
+            EXOLOG((CExoString("GetGlobalBoolean called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + bValue).CStr());
         }
         break;
     case COMMAND_GET_GLOBAL_FLOAT:
         fValue = pVarTable != NULL ? pVarTable->GetFloat(nIndex, 0) : 0.0f;
         bPushed = pVirtualMachine->StackPushFloat(fValue);
         sValue.Format("%f", fValue);
-        VM_DEBUG_PRINTF((CExoString("GetGlobalFloat called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
+        EXOLOG((CExoString("GetGlobalFloat called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
         break;
     case COMMAND_ZZ_HIDDEN_GET_GLOBAL_STRING:
         sValue = pVarTable != NULL ? pVarTable->GetString(nIndex, 0) : CExoString("");
         bPushed = pVirtualMachine->StackPushString(sValue);
-        VM_DEBUG_PRINTF((CExoString("GetGlobalString called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
+        EXOLOG((CExoString("GetGlobalString called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
         break;
     case COMMAND_GET_GLOBAL_OBJECT:
         {
             OBJECT_ID oidValue = (pVarTable != NULL ? pVarTable->GetObjectA(nIndex, 0) : CObjectId(OBJECT_INVALID)).GetId();
             bPushed = pVirtualMachine->StackPushObject(oidValue);
-            VM_DEBUG_PRINTF((CExoString("GetGlobalObject called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + oidValue).CStr());
+            EXOLOG((CExoString("GetGlobalObject called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + oidValue).CStr());
         }
         break;
     case COMMAND_ZZ_HIDDEN_GET_GLOBAL_LOCATION:
@@ -14856,7 +14856,7 @@ int CVirtualMachineCommands::ExecuteCommandGetVar(int nCommandId, int nParameter
                 cLocation = pVarTable->GetLocation(nIndex, 0);
             }
             bPushed = pVirtualMachine->StackPushEngineStructure(STRUCTURE_LOCATION, &cLocation);
-            VM_DEBUG_PRINTF((CExoString("GetGlobalLocation called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value complex").CStr());
+            EXOLOG((CExoString("GetGlobalLocation called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value complex").CStr());
         }
         break;
     }
@@ -14911,19 +14911,19 @@ int CVirtualMachineCommands::ExecuteCommandGetVarLocal(int nCommandId, int nPara
             float fValue = pVarTable != NULL ? pVarTable->GetFloat(oidVarObject.GetId(), nVarNum) : 0.0f;
             bPushed = pVirtualMachine->StackPushFloat(fValue);
             sValue.Format("%f", fValue);
-            VM_DEBUG_PRINTF((CExoString("GetLocalFloat called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
+            EXOLOG((CExoString("GetLocalFloat called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
         }
         break;
     case COMMAND_ZZ_HIDDEN_GET_LOCAL_STRING:
         sValue = pVarTable != NULL ? pVarTable->GetString(oidVarObject.GetId(), nVarNum) : CExoString("");
         bPushed = pVirtualMachine->StackPushString(sValue);
-        VM_DEBUG_PRINTF((CExoString("GetLocalString called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
+        EXOLOG((CExoString("GetLocalString called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
         break;
     case COMMAND_GET_LOCAL_OBJECT:
         {
             OBJECT_ID oidValue = (pVarTable != NULL ? pVarTable->GetObject(oidVarObject.GetId(), nVarNum) : CObjectId(OBJECT_INVALID)).GetId();
             bPushed = pVirtualMachine->StackPushObject(oidValue);
-            VM_DEBUG_PRINTF((CExoString("GetLocalObject called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + oidValue).CStr());
+            EXOLOG((CExoString("GetLocalObject called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + oidValue).CStr());
         }
         break;
     case COMMAND_ZZ_HIDDEN_GET_LOCAL_LOCATION:
@@ -14934,7 +14934,7 @@ int CVirtualMachineCommands::ExecuteCommandGetVarLocal(int nCommandId, int nPara
                 cLocation = pVarTable->GetLocation(oidVarObject.GetId(), nVarNum);
             }
             bPushed = pVirtualMachine->StackPushEngineStructure(STRUCTURE_LOCATION, &cLocation);
-            VM_DEBUG_PRINTF((CExoString("GetLocalLocation called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value complex").CStr());
+            EXOLOG((CExoString("GetLocalLocation called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value complex").CStr());
         }
         break;
     case COMMAND_GET_LOCAL_BOOLEAN:
@@ -19384,8 +19384,8 @@ int CVirtualMachineCommands::ExecuteCommandPrintFloat(int nCommandId, int nParam
             sFormat.Format("PRINTFLOAT: %%%1d.%02df\n", nWidth, nDecimals);
         }
     }
-    CExoString* pLog = &g_pExoBase->GetExoDebug()->m_sLogString;
-    pLog->DummyFormat(sFormat.CStr(), fFloat);
+    //
+    EXOLOG(sFormat.CStr(), fFloat);
     g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString);
     g_pExoBase->GetExoDebug()->FlushLogFile();
     return 0;
@@ -19408,13 +19408,13 @@ int CVirtualMachineCommands::ExecuteCommandPrintInteger(int nCommandId, int nPar
     }
     if (bPrepend == TRUE)
     {
-        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("PRINTINTEGER: %d\n", nInteger);
+        EXOLOG("PRINTINTEGER: %d\n", nInteger);
         g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString);
         g_pExoBase->GetExoDebug()->FlushLogFile();
     }
     else
     {
-        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("%d\n", nInteger);
+        EXOLOG("%d\n", nInteger);
         g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString);
         g_pExoBase->GetExoDebug()->FlushLogFile();
     }
@@ -19431,8 +19431,8 @@ int CVirtualMachineCommands::ExecuteCommandPrintLogEntry(int nCommandId, int nPa
         return VM_ERROR_STACK_POP;
     }
     CExoString sTimeStamp = g_pExoBase->GetExoDebug()->GetCurrentTimeStamp(": ");
-    CExoString* pLog = &g_pExoBase->GetExoDebug()->m_sLogString;
-    pLog->DummyFormat("%s %s\n", sTimeStamp.CStr(), sLogEntry.CStr());
+    //
+    EXOLOG("%s %s\n", sTimeStamp.CStr(), sLogEntry.CStr());
     g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString);
     g_pExoBase->GetExoDebug()->FlushLogFile();
     return 0;
@@ -19455,13 +19455,13 @@ int CVirtualMachineCommands::ExecuteCommandPrintObject(int nCommandId, int nPara
     }
     if (bPrepend == TRUE)
     {
-        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("PRINTOBJECT: %x\n", oidObject);
+        EXOLOG("PRINTOBJECT: %x\n", oidObject);
         g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString);
         g_pExoBase->GetExoDebug()->FlushLogFile();
     }
     else
     {
-        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("%x\n", oidObject);
+        EXOLOG("%x\n", oidObject);
         g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString);
         g_pExoBase->GetExoDebug()->FlushLogFile();
     }
@@ -19474,7 +19474,6 @@ int CVirtualMachineCommands::ExecuteCommandPrintString(int nCommandId, int nPara
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CExoString sString;
     BOOL bPrintPrefix;
-
     if (!pVirtualMachine->StackPopString(&sString))
     {
         return VM_ERROR_STACK_POP;
@@ -19484,17 +19483,18 @@ int CVirtualMachineCommands::ExecuteCommandPrintString(int nCommandId, int nPara
         return VM_ERROR_STACK_POP;
     }
     AurPostString(sString.CStr(), 5, 24, 1.0f);
-    CExoString* pLog = &g_pExoBase->GetExoDebug()->m_sLogString;
     if (bPrintPrefix == TRUE)
     {
-        pLog->DummyFormat("PRINTSTRING: %s\n", sString.CStr());
+        EXOLOG("PRINTSTRING: %s\n", sString.CStr());
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString);
+        g_pExoBase->GetExoDebug()->FlushLogFile();
     }
     else
     {
-        pLog->DummyFormat("%s\n", sString.CStr());
+        EXOLOG("%s\n", sString.CStr());
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString);
+        g_pExoBase->GetExoDebug()->FlushLogFile();
     }
-    g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString);
-    g_pExoBase->GetExoDebug()->FlushLogFile();
     return 0;
 }
 
@@ -19515,13 +19515,13 @@ int CVirtualMachineCommands::ExecuteCommandPrintVector(int nCommandId, int nPara
     }
     if (bPrepend == TRUE)
     {
-        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("PRINTVECTOR: %.3f, %.3f, %.3f\n", vVector.m_fX, vVector.m_fY, vVector.m_fZ);
+        EXOLOG("PRINTVECTOR: %.3f, %.3f, %.3f\n", vVector.m_fX, vVector.m_fY, vVector.m_fZ);
         g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString);
         g_pExoBase->GetExoDebug()->FlushLogFile();
     }
     else
     {
-        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("%.3f, %.3f, %.3f\n", vVector.m_fX, vVector.m_fY, vVector.m_fZ);
+        EXOLOG("%.3f, %.3f, %.3f\n", vVector.m_fX, vVector.m_fY, vVector.m_fZ);
         g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString);
         g_pExoBase->GetExoDebug()->FlushLogFile();
     }
@@ -19936,15 +19936,15 @@ int CVirtualMachineCommands::ExecuteCommandClearAllEffects(int nCommandId, int n
 {
     CGameObject* pObject;
 
-    VM_DEBUG_PRINTF("ClearAllEffects\n");
+    EXOLOG("ClearAllEffects\n");
     if (m_bValidObjectRunScript == TRUE &&
         g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript, &pObject) == CObjectStorage::RC_SUCCESS)
     {
         pObject->ClearAllEffects();
-        VM_DEBUG_PRINTF("RemoveAllEffects successful.\n");
+        EXOLOG("RemoveAllEffects successful.\n");
         return 0;
     }
-    VM_DEBUG_PRINTF("ClearAllEffects failed.\n");
+    EXOLOG("ClearAllEffects failed.\n");
     return 0;
 }
 
@@ -21479,7 +21479,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCalendar(int nCommandId, int nPara
     {
         return VM_ERROR_STACK_POP;
     }
-    VM_DEBUG_PRINTF("SetCalendar %d/%d/%d", nDay, nMonth, nYear);
+    EXOLOG("SetCalendar %d/%d/%d", nDay, nMonth, nYear);
     if (nYear < 0 || nMonth < 0 || nDay < 0)
     {
         return 0;
@@ -22071,7 +22071,7 @@ int CVirtualMachineCommands::ExecuteCommandSetFacing(int nCommandId, int nParame
         {
             return VM_ERROR_STACK_POP;
         }
-        VM_DEBUG_PRINTF("SetFacing %f", fDirection);
+        EXOLOG("SetFacing %f", fDirection);
         fDirection *= (float)DEGREES_TO_RADIANS;
         vOrientation = Vector((float)cos(fDirection), (float)sin(fDirection), 0.0f);
         bSetOrientation = true;
@@ -22094,12 +22094,12 @@ int CVirtualMachineCommands::ExecuteCommandSetFacing(int nCommandId, int nParame
     CGameObject* pObject;
     if (g_pAppBase->GetCampaign()->GetGameObject(oidObject, &pObject) != CObjectStorage::RC_SUCCESS)
     {
-        VM_DEBUG_PRINTF("SetFacing failed. (invalid oidObjectRunScript)");
+        EXOLOG("SetFacing failed. (invalid oidObjectRunScript)");
         return 0;
     }
     if (!pObject->GetPositional())
     {
-        VM_DEBUG_PRINTF("SetFacing failed. (object isn't a Positional Object)");
+        EXOLOG("SetFacing failed. (object isn't a Positional Object)");
         return 0;
     }
 
@@ -22126,10 +22126,10 @@ int CVirtualMachineCommands::ExecuteCommandSetFacing(int nCommandId, int nParame
         {
             pObject->SetOrientation(vOrientation);
         }
-        VM_DEBUG_PRINTF("SetFacing successful.");
+        EXOLOG("SetFacing successful.");
         return 0;
     }
-    VM_DEBUG_PRINTF("SetFacing failed.");
+    EXOLOG("SetFacing failed.");
     return 0;
 }
 
@@ -23594,7 +23594,7 @@ int CVirtualMachineCommands::ExecuteCommandSetTime(int nCommandId, int nParamete
     {
         return VM_ERROR_STACK_POP;
     }
-    VM_DEBUG_PRINTF("SetTime %02d:%02d:%02d.%03d", nHour, nMinute, nSecond, nMillisecond);
+    EXOLOG("SetTime %02d:%02d:%02d.%03d", nHour, nMinute, nSecond, nMillisecond);
     unsigned __int64 nOldTime = g_pAppBase->GetWorldTimer()->GetSnapshotTime();
     g_pAppBase->GetWorldTimer()->AdvanceToTime(nHour, nMinute, nSecond, nMillisecond);
     unsigned __int64 nTimeChange = g_pAppBase->GetWorldTimer()->GetSnapshotTime() - nOldTime;
@@ -23832,7 +23832,7 @@ int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameter
             if (pVarTable != NULL)
             {
                 pVarTable->SetInt(nIndex, 0, nValue);
-                VM_DEBUG_PRINTF((CExoString("SetGlobalInt called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + nValue).CStr());
+                EXOLOG((CExoString("SetGlobalInt called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + nValue).CStr());
             }
         }
         break;
@@ -23857,7 +23857,7 @@ int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameter
                     nValue &= ~(1 << nBit);
                 }
                 pVarTable->SetInt(nIndex, 0, nValue);
-                VM_DEBUG_PRINTF((CExoString("SetGlobalBoolean called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + bValue).CStr());
+                EXOLOG((CExoString("SetGlobalBoolean called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + bValue).CStr());
             }
         }
         break;
@@ -23872,7 +23872,7 @@ int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameter
             {
                 pVarTable->SetFloat(nIndex, 0, fValue);
                 sValue.Format("%f", fValue);
-                VM_DEBUG_PRINTF((CExoString("SetGlobalFloat called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
+                EXOLOG((CExoString("SetGlobalFloat called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
             }
         }
         break;
@@ -23884,7 +23884,7 @@ int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameter
         if (pVarTable != NULL)
         {
             pVarTable->SetString(nIndex, 0, sValue);
-            VM_DEBUG_PRINTF((CExoString("SetGlobalString called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
+            EXOLOG((CExoString("SetGlobalString called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
         }
         break;
     case COMMAND_SET_GLOBAL_OBJECT:
@@ -23897,7 +23897,7 @@ int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameter
             if (pVarTable != NULL)
             {
                 pVarTable->SetObject(nIndex, 0, oidValue);
-                VM_DEBUG_PRINTF((CExoString("SetGlobalObject called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + oidValue).CStr());
+                EXOLOG((CExoString("SetGlobalObject called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + oidValue).CStr());
             }
         }
         break;
@@ -23911,7 +23911,7 @@ int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameter
             if (pVarTable != NULL)
             {
                 pVarTable->SetLocation(nIndex, 0, *pLocation);
-                VM_DEBUG_PRINTF((CExoString("SetGlobalLocation called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value complex").CStr());
+                EXOLOG((CExoString("SetGlobalLocation called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value complex").CStr());
             }
             delete pLocation;
         }
@@ -24009,7 +24009,7 @@ int CVirtualMachineCommands::ExecuteCommandSetVarLocal(int nCommandId, int nPara
             if (pVarTable != NULL)
             {
                 pVarTable->SetInt(oidVarObject.GetId(), nVarNum, nValue);
-                VM_DEBUG_PRINTF((CExoString("SetLocalInt called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + nValue).CStr());
+                EXOLOG((CExoString("SetLocalInt called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + nValue).CStr());
             }
         }
         break;
@@ -24034,7 +24034,7 @@ int CVirtualMachineCommands::ExecuteCommandSetVarLocal(int nCommandId, int nPara
                     nValue &= ~(1 << nBit);
                 }
                 pVarTable->SetInt(oidVarObject.GetId(), nVarNum, nValue);
-                VM_DEBUG_PRINTF((CExoString("SetLocalBoolean called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + bValue).CStr());
+                EXOLOG((CExoString("SetLocalBoolean called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + bValue).CStr());
             }
         }
         break;
@@ -24049,7 +24049,7 @@ int CVirtualMachineCommands::ExecuteCommandSetVarLocal(int nCommandId, int nPara
             {
                 pVarTable->SetFloat(oidVarObject.GetId(), nVarNum, fValue);
                 sValue.Format("%f", fValue);
-                VM_DEBUG_PRINTF((CExoString("SetLocalFloat called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
+                EXOLOG((CExoString("SetLocalFloat called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
             }
         }
         break;
@@ -24061,7 +24061,7 @@ int CVirtualMachineCommands::ExecuteCommandSetVarLocal(int nCommandId, int nPara
         if (pVarTable != NULL)
         {
             pVarTable->SetString(oidVarObject.GetId(), nVarNum, sValue);
-            VM_DEBUG_PRINTF((CExoString("SetLocalString called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
+            EXOLOG((CExoString("SetLocalString called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
         }
         break;
     case COMMAND_SET_LOCAL_OBJECT:
@@ -24074,7 +24074,7 @@ int CVirtualMachineCommands::ExecuteCommandSetVarLocal(int nCommandId, int nPara
             if (pVarTable != NULL)
             {
                 pVarTable->SetObject(oidVarObject.GetId(), nVarNum, oidValue);
-                VM_DEBUG_PRINTF((CExoString("SetLocalObject called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + oidValue).CStr());
+                EXOLOG((CExoString("SetLocalObject called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + oidValue).CStr());
             }
         }
         break;
@@ -24088,7 +24088,7 @@ int CVirtualMachineCommands::ExecuteCommandSetVarLocal(int nCommandId, int nPara
             if (pVarTable != NULL)
             {
                 pVarTable->SetLocation(oidVarObject.GetId(), nVarNum, *pLocation);
-                VM_DEBUG_PRINTF((CExoString("SetLocalLocation called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value complex").CStr());
+                EXOLOG((CExoString("SetLocalLocation called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value complex").CStr());
             }
             delete pLocation;
         }

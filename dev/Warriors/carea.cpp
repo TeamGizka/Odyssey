@@ -754,7 +754,7 @@ void CArea::ActivateArea(CAurScene* pScene, const CExoString& sWaypoint)
             g_pExoSound->AcquireSoundSet("SS_J0S_WULOTUS", &pAreaSoundSet);
         }
 
-        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("---Done Activating Area (%s)---\n", m_sTag.CStr());
+        EXOLOG("---Done Activating Area (%s)---\n", m_sTag.CStr());
     }
 }
 
@@ -3782,10 +3782,10 @@ BOOL CArea::RestoreVisibilityGraph()
 // PC 0x004B4E90
 BOOL CArea::PreloadRoom(CResRef& cRoom)
 {
-    if (!m_pVisibilityGraph)
-    {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CArea::PreloadRoom(): SaveVisibilityGraph() not yet Called! Danger!");
-    }
+    //
+    //
+    EXOWARNING(m_pVisibilityGraph, "CArea::PreloadRoom(): SaveVisibilityGraph() not yet Called! Danger!");
+    //
     CRoom* pCurrentRoom = GetRoom(m_nRoom);
     if (pCurrentRoom && pCurrentRoom->GetAuroraRoom())
     {
@@ -3801,10 +3801,10 @@ BOOL CArea::PreloadRoom(CResRef& cRoom)
 // PC 0x004B4FA0
 BOOL CArea::UnloadRoom(CResRef& cRoom)
 {
-    if (!m_pVisibilityGraph)
-    {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CArea::PreloadRoom(): SaveVisibilityGraph() not yet Called! Danger!");
-    }
+    //
+    //
+    EXOWARNING(m_pVisibilityGraph, "CArea::PreloadRoom(): SaveVisibilityGraph() not yet Called! Danger!");
+    //
     CRoom* pCurrentRoom = GetRoom(m_nRoom);
     if (pCurrentRoom && pCurrentRoom->GetAuroraRoom())
     {

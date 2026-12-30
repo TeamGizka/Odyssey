@@ -584,8 +584,8 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             {
                 sDialogueScript = "W_G0_Conversat";
             }
-            CExoDebug* pExoDebug = g_pExoBase->GetExoDebug();
-            pExoDebug->m_sLogString.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.m_nId, sDialogueScript.CStr());
+            //
+            EXOLOG("%x: Conversation Event Received, running script %s\n", m_oidSelf.m_nId, sDialogueScript.CStr());
             g_pAppBase->GetVirtualMachine()->RunScript(&sDialogueScript, m_oidSelf.GetId(), TRUE);
             delete pEvent;
             return;

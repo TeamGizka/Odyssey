@@ -698,7 +698,7 @@ int CScriptCompiler::ParseIdentifierFile()
         {
             if (m_nCompileDebugLevel >= 1)
             {
-                VM_DEBUG_PRINTF("%c", ch);
+                EXOLOG("%c", ch);
             }
 
             if (ch == '\n')
@@ -738,7 +738,7 @@ int CScriptCompiler::ParseIdentifierFile()
 
     if (m_nCompileDebugLevel >= 1)
     {
-        VM_DEBUG_PRINTF("Script compiled successfully.\n");
+        EXOLOG("Script compiled successfully.\n");
     }
 
     return 0;

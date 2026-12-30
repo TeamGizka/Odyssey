@@ -946,7 +946,7 @@ BOOL CStyleDescriptor::LoadWeapon()
 //
 //
 //
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CStyleDescriptor::LoadWeapon(): Couldn't load model");
+        EXOWARNING(FALSE, "CStyleDescriptor::LoadWeapon(): Couldn't load model");
         Release();
         m_pWeapons = NULL;
         m_pWeaponTrees = NULL;

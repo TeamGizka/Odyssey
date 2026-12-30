@@ -389,7 +389,7 @@ void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned long nTargets, 
                 }
                 if (!bAdded)
                 {
-                    g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Player collision queue is full. Add more slots.\n");
+                    EXOLOG("Player collision queue is full. Add more slots.\n");
                     EXOWARNING(FALSE, "Player collision queue is full. Add more slots.");
                     return;
                 }

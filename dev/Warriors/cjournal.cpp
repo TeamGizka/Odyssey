@@ -304,7 +304,7 @@ BOOL CQuest::AddTaskGroup(int* pnTasks, int nNumTasks)
 {
     if (nNumTasks <= 0)
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CQuest::AddTaskGroup(): a_nNumTasks must be > 0!");
+        EXOWARNING(FALSE, "CQuest::AddTaskGroup(): a_nNumTasks must be > 0!");
         return FALSE;
     }
 
@@ -358,7 +358,7 @@ BOOL CQuest::AddTaskToTaskGroup(int nTaskGroup, CTask* pTask)
 {
     if (nTaskGroup < 0)
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CQuest::AddTaskToTaskGroup(): Invalid TaskGroup!");
+        EXOWARNING(FALSE, "CQuest::AddTaskToTaskGroup(): Invalid TaskGroup!");
         return FALSE;
     }
 
@@ -373,7 +373,7 @@ BOOL CQuest::AddTaskToTaskGroup(int nTaskGroup, CTask* pTask)
 
     if (m_lstTasks.GetSize() < 0)
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CQuest::AddTaskToTaskGroup(): Cannot Add Task!");
+        EXOWARNING(FALSE, "CQuest::AddTaskToTaskGroup(): Cannot Add Task!");
         return FALSE;
     }
     m_lstTasks.Add(pTask);
@@ -420,7 +420,7 @@ CTaskGroup* CQuest::GetTaskGroup(int nTaskGroup)
     char sBuffer[80];
     _snprintf(sBuffer, sizeof(sBuffer), "GetTaskGroup(): TaskGroup \"%d\" Not Found!\n", nTaskGroup);
     sBuffer[79] = 0;
-    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
+    EXOWARNING(FALSE, sBuffer);
     return NULL;
 }
 
@@ -442,7 +442,7 @@ CTask* CQuest::GetTaskFromTaskGroup(int nTaskGroup, int nTask)
         char sBuffer[80];
         _snprintf(sBuffer, sizeof(sBuffer), "GetTaskFromTaskGroup(): Task \"%d\" in TaskGroup \"%d\" Not Found!\n", nTask, nTaskGroup);
         sBuffer[79] = 0;
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
+        EXOWARNING(FALSE, sBuffer);
         return NULL;
     }
     return m_lstTaskGroups[nTaskGroup]->GetTask(nTask);
@@ -476,7 +476,7 @@ CTask* CQuest::GetTask(int nTask)
         char sBuffer[80];
         _snprintf(sBuffer, sizeof(sBuffer), "GetTask(): Task \"%d\" Not Found!\n", nTask);
         sBuffer[79] = 0;
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
+        EXOWARNING(FALSE, sBuffer);
         return NULL;
     }
     return m_lstTasks[nTask];
@@ -496,7 +496,7 @@ CTask* CQuest::GetTaskByName(CExoLocString& lsName)
     char sBuffer[80];
     _snprintf(sBuffer, sizeof(sBuffer), "GetTaskByName(): Task \"%s\" Not Found!\n", lsName.GetString(0).CStr());
     sBuffer[79] = 0;
-    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
+    EXOWARNING(FALSE, sBuffer);
     return NULL;
 }
 // PC 0x00459E90
@@ -513,7 +513,7 @@ CTask* CQuest::GetTaskByIdentifier(int nTaskIdentifier)
     char sBuffer[80];
     _snprintf(sBuffer, sizeof(sBuffer), "GetTaskByIdentifier(): Task \"%d\" in Quest \"%s\" Not Found!\n", nTaskIdentifier, m_cResRef.GetResRefStr());
     sBuffer[79] = 0;
-    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
+    EXOWARNING(FALSE, sBuffer);
     return NULL;
 }
 
@@ -788,7 +788,7 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
             CTask* pTask = pQuest->AddTask(lsText);
             if (pTask == NULL)
             {
-                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CJournal::AddQuest(): Too Many TASKS! Increase 'CJOURNAL_MAX_TASKS'");
+                EXOWARNING(FALSE, "CJournal::AddQuest(): Too Many TASKS! Increase 'CJOURNAL_MAX_TASKS'");
                 return NULL;
             }
 
@@ -898,7 +898,7 @@ CQuest* CJournal::GetQuest(int nQuest, BOOL bSorted)
         char sBuffer[80];
         _snprintf(sBuffer, sizeof(sBuffer), "CJournal::GetQuest(): \"%d\" Invalid Quest Index!\n", nQuest);
         sBuffer[79] = 0;
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
+        EXOWARNING(FALSE, sBuffer);
         return NULL;
     }
 
@@ -967,7 +967,7 @@ CQuest* CJournal::GetQuestByName(CExoLocString& lsName)
     char sBuffer[80];
     _snprintf(sBuffer, sizeof(sBuffer), "GetQuestByName(): Quest \"%s\" Not Found!\n", lsName.GetString(0).CStr());
     sBuffer[79] = 0;
-    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
+    EXOWARNING(FALSE, sBuffer);
     return NULL;
 }
 
@@ -986,7 +986,7 @@ CTask* CJournal::GetTaskByName(CExoLocString& lsName)
     char sBuffer[80];
     _snprintf(sBuffer, sizeof(sBuffer), "GetTaskByName(): Task \"%s\" Not Found!\n", lsName.GetString(0).CStr());
     sBuffer[79] = 0;
-    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
+    EXOWARNING(FALSE, sBuffer);
     return NULL;
 }
 
@@ -1004,7 +1004,7 @@ void CJournal::SetQuestComplete(CResRef& cResRef)
         pQuest->SetComplete();
         return;
     }
-    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CJournal::SetQuestComplete(): Quest Not Loaded!");
+    EXOWARNING(FALSE, "CJournal::SetQuestComplete(): Quest Not Loaded!");
 }
 
 // Dead code: not in the PC executable
@@ -1015,7 +1015,7 @@ BOOL CJournal::GetQuestComplete(CResRef& cResRef)
     {
         return pQuest->m_bComplete;
     }
-    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CJournal::GetQuestComplete(): Quest Not Loaded!");
+    EXOWARNING(FALSE, "CJournal::GetQuestComplete(): Quest Not Loaded!");
     return FALSE;
 }
 
@@ -1034,7 +1034,7 @@ CTask* CJournal::AddTask(int nQuest, CExoLocString& lsName)
     {
         return m_lstQuests[nQuest]->AddTask(lsName);
     }
-    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CJournal::AddTask(): Invalid Index!");
+    EXOWARNING(FALSE, "CJournal::AddTask(): Invalid Index!");
     return NULL;
 }
 

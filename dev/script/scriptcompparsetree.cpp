@@ -43,7 +43,7 @@ void CScriptCompiler::PushSRStack(int nState, int nRule, int nTerm,
 
     if (m_nCompileDebugLevel >= 2)
     {
-        VM_DEBUG_PRINTF("Stack Adding State: %d %d %d %x %x\n", nState, nRule, nTerm, pCurrentTree, NULL);
+        EXOLOG("Stack Adding State: %d %d %d %x %x\n", nState, nRule, nTerm, pCurrentTree, NULL);
     }
 }
 
@@ -64,7 +64,7 @@ BOOL CScriptCompiler::PopSRStack(int* pnState, int* pnRule, int* pnTerm,
     --m_nSRStackStates;
     if (m_nCompileDebugLevel >= 2)
     {
-        VM_DEBUG_PRINTF("Stack Removing State: %d %d %d %x %x\n", *pnState, *pnRule, *pnTerm, *ppCurrentTree, *ppReturnTree);
+        EXOLOG("Stack Removing State: %d %d %d %x %x\n", *pnState, *pnRule, *pnTerm, *ppCurrentTree, *ppReturnTree);
     }
 
     return TRUE;
@@ -232,7 +232,7 @@ int CScriptCompiler::GenerateParseTree()
 
     if (m_nCompileDebugLevel >= 1)
     {
-        VM_DEBUG_PRINTF("Stack Dealing With Token: %d\n", m_nTokenStatus);
+        EXOLOG("Stack Dealing With Token: %d\n", m_nTokenStatus);
     }
 
     while (bAlwaysTrue)
@@ -3439,7 +3439,7 @@ int CScriptCompiler::ParseSource(char* pScript, int nScriptLength)
         {
             if (m_nCompileDebugLevel >= 1)
             {
-                VM_DEBUG_PRINTF("%c", ch);
+                EXOLOG("%c", ch);
             }
 
             if (ch == '\n')

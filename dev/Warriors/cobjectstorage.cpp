@@ -1541,10 +1541,10 @@ BOOL CObjectStorage::LoadAreaSave(CResGFF* pRes, const CExoString& sArea)
     if (bNewArea)
     {
         pGFF = new CResGFF(RESTYPE_SAV, "SAV ", cResRef.GetResRefStr());
-        if (!pGFF->m_bLoaded)
-        {
-            g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, (CExoString("Missing area resource ") + cResRef.GetResRefStr() + ".SAV").CStr());
-        }
+        //
+        //
+        EXOASSERTMSG(pGFF->m_bLoaded, (CExoString("Missing area resource ") + cResRef.GetResRefStr() + ".SAV").CStr());
+        //
     }
     if (!pRes->GetTopLevelStruct(&cAreaStruct))
     {

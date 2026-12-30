@@ -693,7 +693,7 @@ void CCombat::SelectNextCombatTarget(BOOL bLeft)
                     }
                     else
                     {
-                        g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, "Too many targets in area. Increase list size.");
+                        EXOASSERTMSG(FALSE, "Too many targets in area. Increase list size.");
                     }
                 }
             }
@@ -944,7 +944,7 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
                         }
                         else
                         {
-                            g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__);
+                            EXOASSERT(FALSE);
                             nOrder = -1;
                         }
                     }
@@ -1029,7 +1029,7 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
                 }
                 else
                 {
-                    g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__);
+                    EXOASSERT(FALSE);
                 }
             }
             if (nOrder == -1)

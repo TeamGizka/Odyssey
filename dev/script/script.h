@@ -80,7 +80,7 @@ enum VirtualMachineError
 #define VM_MAX_EXECUTED_INSTRUCTIONS 131072
 #define VM_MAX_SCRIPTS 8
 //
-#define VM_DEBUG_PRINTF ((CExoString*)g_pExoBase->GetExoDebug())->DummyFormat
+//
 #define VM_MAX_INSTRUCTION_PTR_LEVEL 128
 
 union CVirtualMachineStackValue

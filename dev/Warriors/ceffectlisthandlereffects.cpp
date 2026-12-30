@@ -384,7 +384,7 @@ int CEffectListHandler::OnApplyEffectStatModifyBase(CGameObject* pObject, CGameE
                 }
                 else
                 {
-                    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "OnApplyEffectStatModifyBase : Can only modify a stat base for the PLAYER");
+                    EXOWARNING(FALSE, "OnApplyEffectStatModifyBase : Can only modify a stat base for the PLAYER");
                 }
             }
         }
@@ -597,7 +597,7 @@ int CEffectListHandler::OnApplyEffectStyleDescriptorMod(CGameObject* pObject, CG
 {
     if (pEffect == NULL)
     {
-        g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, "NULL effect passed to OnApplyEffectStyleDescriptorMod");
+        EXOASSERTMSG(FALSE, "NULL effect passed to OnApplyEffectStyleDescriptorMod");
         return STORE_EFFECT;
     }
 
@@ -1174,7 +1174,7 @@ int CEffectListHandler::OnRemoveEffectDamageOverTime(CGameObject* pObject, CGame
                             nStatus = STATUS_POISON_FOCUS;
                             break;
                         case STAT_DRUNK:
-                            EXOLOG("OnRemoveEffectDamageOverTime: drunk damage %d\n", nDamage);
+                            g_pExoBase->GetExoDebug()->NoLog("OnRemoveEffectDamageOverTime: drunk damage %d\n", nDamage);
                             break;
                     }
                     pCreature->SetStatus(nStatus, FALSE, nRow);
@@ -2537,7 +2537,7 @@ int CEffectListHandler::OnApplyAbilityIncrease(CGameObject* pObject, CGameEffect
     CPlayerCreature* pPlayer = pObject->AsCPlayerCreature();
     if (pPlayer == NULL)
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Ability Changes can only be applied to the player creature!\n");
+        EXOWARNING(FALSE, "Ability Changes can only be applied to the player creature!\n");
         return DELETE_EFFECT;
     }
 
@@ -2669,7 +2669,7 @@ int CEffectListHandler::OnApplyAbilityDecrease(CGameObject* pObject, CGameEffect
     CPlayerCreature* pPlayer = pObject->AsCPlayerCreature();
     if (pPlayer == NULL)
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Ability Changes can only be applied to the player creature!\n");
+        EXOWARNING(FALSE, "Ability Changes can only be applied to the player creature!\n");
         return DELETE_EFFECT;
     }
 
@@ -3995,7 +3995,7 @@ int CEffectListHandler::OnApplyEffectChiCharged(CGameObject* pObject, CGameEffec
         CCreature* pCreature = pObject->AsCCreature();
         if (pCreature == NULL && pCreature->AsCPlayerCreature() == NULL)
         {
-            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "pObject MUST be the player creature!\n");
+            EXOWARNING(FALSE, "pObject MUST be the player creature!\n");
             return DELETE_EFFECT;
         }
         CCrustEffect::Create(pCreature->GetChiEffectID(), pCreature->GetId(), EFFECT_LOD_ALWAYS, CRUST_DURATION_PERMANENT);
@@ -4044,7 +4044,7 @@ int CEffectListHandler::OnApplyEffectModIntimidate(CGameObject* pObject, CGameEf
     CCreature* pCreature = pObject->AsCCreature();
     if (pCreature != NULL && pCreature->AsCPlayerCreature() == NULL)
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "pObject MUST be the player creature!\n");
+        EXOWARNING(FALSE, "pObject MUST be the player creature!\n");
         return DELETE_EFFECT;
     }
 
@@ -4094,7 +4094,7 @@ int CEffectListHandler::OnRemoveEffectModIntimidate(CGameObject* pObject, CGameE
     CCreature* pCreature = pObject->AsCCreature();
     if (pCreature == NULL && pCreature->AsCPlayerCreature() == NULL)
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "pObject MUST be the player creature!\n");
+        EXOWARNING(FALSE, "pObject MUST be the player creature!\n");
         return DELETE_EFFECT;
     }
 
@@ -4137,7 +4137,7 @@ int CEffectListHandler::OnApplyEffectModIntuition(CGameObject* pObject, CGameEff
     CCreature* pCreature = pObject->AsCCreature();
     if (pCreature == NULL && pCreature->AsCPlayerCreature() == NULL)
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "pObject MUST be the player creature!\n");
+        EXOWARNING(FALSE, "pObject MUST be the player creature!\n");
         return DELETE_EFFECT;
     }
 
@@ -4187,7 +4187,7 @@ int CEffectListHandler::OnRemoveEffectModIntuition(CGameObject* pObject, CGameEf
     CCreature* pCreature = pObject->AsCCreature();
     if (pCreature == NULL && pCreature->AsCPlayerCreature() == NULL)
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "pObject MUST be the player creature!\n");
+        EXOWARNING(FALSE, "pObject MUST be the player creature!\n");
         return DELETE_EFFECT;
     }
 
@@ -4230,7 +4230,7 @@ int CEffectListHandler::OnApplyEffectModCharm(CGameObject* pObject, CGameEffect*
     CCreature* pCreature = pObject->AsCCreature();
     if (pCreature == NULL && pCreature->AsCPlayerCreature() == NULL)
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "pObject MUST be the player creature!\n");
+        EXOWARNING(FALSE, "pObject MUST be the player creature!\n");
         return DELETE_EFFECT;
     }
 
@@ -4280,7 +4280,7 @@ int CEffectListHandler::OnRemoveEffectModCharm(CGameObject* pObject, CGameEffect
     CCreature* pCreature = pObject->AsCCreature();
     if (pCreature == NULL && pCreature->AsCPlayerCreature() == NULL)
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "pObject MUST be the player creature!\n");
+        EXOWARNING(FALSE, "pObject MUST be the player creature!\n");
         return DELETE_EFFECT;
     }
 
@@ -5281,7 +5281,7 @@ int CEffectListHandler::OnApplyEffectModStyleTypeDamage(CGameObject* pObject, CG
     CCreature* pCreature = pObject->AsCCreature();
     if (pCreature == NULL && pCreature->AsCPlayerCreature() == NULL)
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "pObject MUST be the player creature!\n");
+        EXOWARNING(FALSE, "pObject MUST be the player creature!\n");
         return DELETE_EFFECT;
     }
 

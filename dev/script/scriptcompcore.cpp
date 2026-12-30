@@ -930,10 +930,10 @@ int CScriptCompiler::CompileFile(const CExoString& sFileName)
         {
             if (m_pcIncludeFileStack[nCount].m_sFileName == sFileName)
             {
-                VM_DEBUG_PRINTF("Current Script: %s\n", sFileName.CStr());
+                EXOLOG("Current Script: %s\n", sFileName.CStr());
                 for (int nPrevious = m_nCompileFileLevel - 1; nPrevious >= 0; --nPrevious)
                 {
-                    VM_DEBUG_PRINTF("Previous Script [%d]: %s\n", nPrevious, m_pcIncludeFileStack[nPrevious].m_sFileName.CStr());
+                    EXOLOG("Previous Script [%d]: %s\n", nPrevious, m_pcIncludeFileStack[nPrevious].m_sFileName.CStr());
                 }
                 return STRREF_CSCRIPTCOMPILER_ERROR_INCLUDE_RECURSIVE;
             }
@@ -943,7 +943,7 @@ int CScriptCompiler::CompileFile(const CExoString& sFileName)
     }
 
     m_pcIncludeFileStack[m_nCompileFileLevel].m_sFileName = sFileName;
-    VM_DEBUG_PRINTF("\n\nParsing File %s\n---------------------------\n", sFileName.CStr());
+    EXOLOG("\n\nParsing File %s\n---------------------------\n", sFileName.CStr());
 
     int nReturnValue = m_pcIncludeFileStack[m_nCompileFileLevel].m_cSourceScript.LoadScript(sFileName, &pScript, &nScriptLength);
     if (nReturnValue < 0)
@@ -975,7 +975,7 @@ int CScriptCompiler::CompileFile(const CExoString& sFileName)
 
     if (m_nCompileDebugLevel >= 1)
     {
-        VM_DEBUG_PRINTF("Script compiled successfully.\n");
+        EXOLOG("Script compiled successfully.\n");
     }
 
     InitializeFinalCode();
@@ -1001,7 +1001,7 @@ int CScriptCompiler::CompileScriptChunk(const CExoString& sScriptChunk)
     }
 
     m_pcIncludeFileStack[m_nCompileFileLevel].m_sFileName = "!Chunk";
-    VM_DEBUG_PRINTF("\n\nParsing Script Chunk\n---------------------------\n");
+    EXOLOG("\n\nParsing Script Chunk\n---------------------------\n");
 
     int nScriptLength = sScriptChunk.GetLength() + 13;
     char* pScript = new char[nScriptLength + 13];
@@ -1041,7 +1041,7 @@ int CScriptCompiler::CompileScriptConditional(const CExoString& sScriptCondition
     }
 
     m_pcIncludeFileStack[m_nCompileFileLevel].m_sFileName = "!Conditional";
-    VM_DEBUG_PRINTF("\n\nParsing Script Conditional\n---------------------------\n");
+    EXOLOG("\n\nParsing Script Conditional\n---------------------------\n");
 
     int nScriptLength = sScriptConditional.GetLength() + 22;
     char* pScript = new char[nScriptLength + 22];
@@ -1112,7 +1112,7 @@ int CScriptCompiler::OutputError(int nError, CExoString* psFileName, int nLineNu
 
     m_sLastErrorText = sFullErrorString;
 
-    VM_DEBUG_PRINTF("%s", sFullErrorString.CStr());
+    EXOLOG("%s", sFullErrorString.CStr());
 
     return nError;
 }

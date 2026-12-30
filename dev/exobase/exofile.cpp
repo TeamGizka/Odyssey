@@ -298,7 +298,7 @@ CExoString CExoAliasList::ResolveFileName(const CExoString& sFileName, RESTYPE n
     }
     else if (nPos <= 0)
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoFile::CExoFile() Filename passed does not contain an alias.");
+        EXOWARNING(FALSE, "CExoFile::CExoFile() Filename passed does not contain an alias.");
         return CExoString("");
     }
 

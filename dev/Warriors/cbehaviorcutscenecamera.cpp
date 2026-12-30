@@ -1500,13 +1500,13 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
     BOOL bClear = ValidateShot(vOffset + vTarget, vTarget, pSpeaker, pListener, bAnimated, nShotType);
     if (!bClear)
     {
-        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("DialogShot LOS not clear! Choosing fallback shot.");
+        EXOLOG("DialogShot LOS not clear! Choosing fallback shot.");
     }
     if (!bClear && !m_bFallbackShot)
     {
         m_bFallbackShot = TRUE;
         DialogShotCamera(DIALOGSHOT_SHOT_STANDARD, DIALOGSHOT_LENGTH_CLOSE, DIALOGSHOT_EMPHASIS_TWOTHIRDS, 0.0f, FALSE, CObjectId::INVALID_OID, CObjectId::INVALID_OID, FALSE, 0);
-        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("CBehaviorCutsceneCamera::DialogShot Fallback shot used.\n");
+        EXOLOG("CBehaviorCutsceneCamera::DialogShot Fallback shot used.\n");
     }
     else
     {

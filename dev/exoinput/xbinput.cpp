@@ -582,12 +582,12 @@ const CActionTrigger* CXbInput::GetGUIInput(int nPort)
         }
         else
         {
-            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CXbInput::GetGUIInput(): No controller connected to given port");
+            EXOWARNING(FALSE, "CXbInput::GetGUIInput(): No controller connected to given port");
         }
     }
     else
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CXbInput::GetGUIInput(): Invalid controller port");
+        EXOWARNING(FALSE, "CXbInput::GetGUIInput(): Invalid controller port");
     }
     return m_cGUIInput.GetActions();
 }

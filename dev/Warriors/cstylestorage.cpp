@@ -349,7 +349,7 @@ CStyleStorage::CStyleStorage(int nStyle, BOOL bUseDefault, const CExoString& sSo
             }
         }
         sprintf(szName, "Could not find 2da for CStyleStorage %d.", nStyle);
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, szName);
+        EXOWARNING(FALSE, szName);
         m_nNumMoves = 1;
         m_pMoves = new CMoveStorage[1];
         return;

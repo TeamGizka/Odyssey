@@ -710,7 +710,7 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
 {
     if (dumpState)
     {
-        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Surly programmer in PlayNextAnimationInQueue says:\n");
+        EXOLOG("Surly programmer in PlayNextAnimationInQueue says:\n");
     }
     if (!m_cAdvAnimQueue.NumberOfAnimsPlaying() || !m_pCreature->IsActive())
     {
@@ -2204,14 +2204,14 @@ int CCombatAnimQueue::NumberOfInputBasedMovesOnQueue()
 
 void CCombatAnimQueue::DumpState()
 {
-    g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("\n\n((((((((((((((((((((((((((((((((((((((((((((((((((\n");
-    g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Surly programmer in CCombatAnimQueue says:\n");
+    EXOLOG("\n\n((((((((((((((((((((((((((((((((((((((((((((((((((\n");
+    EXOLOG("Surly programmer in CCombatAnimQueue says:\n");
     for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE + 1; i++)
     {
-        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Element %d -- AnimIndex: %d, StyleNum: %d\n", i, m_aQueue[i].m_nAnimation, m_aQueue[i].GetStyle());
+        EXOLOG("Element %d -- AnimIndex: %d, StyleNum: %d\n", i, m_aQueue[i].m_nAnimation, m_aQueue[i].GetStyle());
     }
-    g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("\nm_nEndOfQueue: %d\nm_nCurrentPlaceInQueue: %d\n", m_nEndOfQueue, m_nCurrentPlaceInQueue);
-    g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("))))))))))))))))))))))))))))))))))))))))))))))))))\n\n");
+    EXOLOG("\nm_nEndOfQueue: %d\nm_nCurrentPlaceInQueue: %d\n", m_nEndOfQueue, m_nCurrentPlaceInQueue);
+    EXOLOG("))))))))))))))))))))))))))))))))))))))))))))))))))\n\n");
 }
 
 void CCombatAnimQueue::RemoveAllExceptHead(BOOL bTransitions)

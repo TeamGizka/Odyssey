@@ -207,7 +207,7 @@ void CGuiInputPanic::OnButton(CGuiControl* pControl, long nParam)
         g_pAppBase->m_cXbInput.SetActiveGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState);
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_INPUT_PANIC);
         g_pAppBase->SetGamePaused(m_bWasPaused, FALSE);
-        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("%s:%d: Input panic panel dismissed.", __FILE__, __LINE__);
+        EXOLOG("%s:%d: Input panic panel dismissed.", __FILE__, __LINE__);
     }
 }
 

@@ -1684,7 +1684,7 @@ void CVirtualMachineStack::AddToTopOfStack(int nType)
 
     if (m_nStackPointer < 0)
     {
-        VM_DEBUG_PRINTF("VM_ERROR: Stack Pointer Is Already Less Than Zero On Assignment!\n");
+        EXOLOG("VM_ERROR: Stack Pointer Is Already Less Than Zero On Assignment!\n");
         return;
     }
 
@@ -1698,7 +1698,7 @@ void CVirtualMachineStack::AddToTopOfStack(int nType)
     {
         if (m_pVirtualMachine == NULL)
         {
-            VM_DEBUG_PRINTF("VM_ERROR: Undefined Virtual Machine Stack Callback Pointer\n");
+            EXOLOG("VM_ERROR: Undefined Virtual Machine Stack Callback Pointer\n");
             return;
         }
         m_pValues[m_nStackPointer++].m_pEngineStructure = NULL;
@@ -1719,7 +1719,7 @@ void CVirtualMachineStack::AddToTopOfStack(int nType)
     }
     else
     {
-        VM_DEBUG_PRINTF("VM_ERROR:  Bad Offset On Stack Add Operation\n");
+        EXOLOG("VM_ERROR:  Bad Offset On Stack Add Operation\n");
     }
 }
 
@@ -2088,7 +2088,7 @@ void CVirtualMachineStack::SetStackPointer(int nStackPointer)
 
     if (nStackPointer >= m_nStackPointer)
     {
-        VM_DEBUG_PRINTF("Bad Offset On Stack Pointer Move");
+        EXOLOG("Bad Offset On Stack Pointer Move");
         return;
     }
 
@@ -3071,7 +3071,7 @@ BOOL CVirtualMachine::RunScript(CExoString* psScript, unsigned long nObjectId,
         {
             if (m_nCurrentScript != -1)
             {
-                VM_DEBUG_PRINTF("[%d] Script %s ran successfully\n",
+                EXOLOG("[%d] Script %s ran successfully\n",
                                 m_nCurrentScript, psScript->CStr());
             }
 
@@ -3112,7 +3112,7 @@ BOOL CVirtualMachine::RunScript(CExoString* psScript, unsigned long nObjectId,
 
         if (m_nCurrentScript != -1)
         {
-            VM_DEBUG_PRINTF("[%d] Script %s Failed\n", m_nCurrentScript,
+            EXOLOG("[%d] Script %s Failed\n", m_nCurrentScript,
                             psScript->CStr());
         }
         return FALSE;
@@ -3120,7 +3120,7 @@ BOOL CVirtualMachine::RunScript(CExoString* psScript, unsigned long nObjectId,
 
     if (m_nCurrentScript != -1)
     {
-        VM_DEBUG_PRINTF("[%d] Script %s Couldn't Load\n", m_nCurrentScript,
+        EXOLOG("[%d] Script %s Couldn't Load\n", m_nCurrentScript,
                         psScript->CStr());
     }
     return FALSE;
@@ -3652,7 +3652,7 @@ BOOL CVirtualMachine::Test_RunAllScriptsInDirectory(CExoString& sDirectory)
     char* pScript;
     unsigned long nScriptLength;
 
-    VM_DEBUG_PRINTF("\n\n%s\n", sMarker.CStr());
+    EXOLOG("\n\n%s\n", sMarker.CStr());
     g_pExoResMan->AddResourceDirectory(sDirectory + ":");
 
     if (pSourceFile->LoadScript("nw_ut_scripttgt", &pScript, &nScriptLength) == 0)
@@ -3695,7 +3695,7 @@ BOOL CVirtualMachine::Test_RunAllScriptsInDirectory(CExoString& sDirectory)
                     if (nResult < 0)
                     {
                         sMessage.Format("Error Running NCS file: %s\n", pFileName->CStr());
-                        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sMessage.CStr());
+                        EXOWARNING(FALSE, sMessage.CStr());
                         bSuccess = FALSE;
                     }
                     delete[] pCode;
@@ -3703,7 +3703,7 @@ BOOL CVirtualMachine::Test_RunAllScriptsInDirectory(CExoString& sDirectory)
                 else
                 {
                     sMessage.Format("Can't find target NCS file For: %s\n", pFileName->CStr());
-                    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sMessage.CStr());
+                    EXOWARNING(FALSE, sMessage.CStr());
                     bSuccess = FALSE;
                 }
                 delete pScriptFile;
@@ -3714,13 +3714,13 @@ BOOL CVirtualMachine::Test_RunAllScriptsInDirectory(CExoString& sDirectory)
     else
     {
         sMessage.Format("Can't find run directory nw_ut_scripttgt\n");
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sMessage.CStr());
+        EXOWARNING(FALSE, sMessage.CStr());
         bSuccess = FALSE;
     }
 
     pSourceFile->UnloadScript();
     g_pExoResMan->RemoveResourceDirectory(sDirectory + ":");
-    VM_DEBUG_PRINTF("</RunScriptTest>\n");
+    EXOLOG("</RunScriptTest>\n");
 
     //
     CExoFile* pLogFile = new CExoFile("LOGS:nwclientlog1", RESTYPE_TXT, CExoFile::ACCESSMODE_READ);
@@ -3742,7 +3742,7 @@ BOOL CVirtualMachine::Test_RunAllScriptsInDirectory(CExoString& sDirectory)
                     if ((pText[0] == 'f' || pText[0] == 'F') && pText[1] == 'a' && pText[2] == 'i' && pText[3] == 'l')
                     {
                         sMessage.Format("Found a failed test, check log file\n");
-                        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sMessage.CStr());
+                        EXOWARNING(FALSE, sMessage.CStr());
                         bSuccess = FALSE;
                     }
                 }

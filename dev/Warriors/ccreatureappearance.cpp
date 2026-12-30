@@ -503,7 +503,7 @@ BOOL CCreatureAppearance::CreateHeadAppearance(int nHead, BOOL bRandom)
             _snprintf(szMessage, sizeof(szMessage), "CCreatureAppearance::CreateHeadAppearance(): Failed to load head model.  Heads 2da claims there is no head for appearance type %d.", nHead);
             szMessage[sizeof(szMessage) - 1] = '\0';
         }
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, szMessage);
+        EXOWARNING(FALSE, szMessage);
         return FALSE;
     }
     return TRUE;

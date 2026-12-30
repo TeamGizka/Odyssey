@@ -1115,7 +1115,7 @@ void CGameObject_AI::RunActions(unsigned long nCalendarDay, unsigned long nTimeO
             {
                 if (GetLockOnTarget() != CObjectId::INVALID_ID)
                 {
-                    VM_DEBUG_PRINTF("ORIENTATION LOCK: RunActions unlock %x (was %x)\n", m_pParent->GetId().GetId(), GetLockOnTarget().m_nId);
+                    EXOLOG("ORIENTATION LOCK: RunActions unlock %x (was %x)\n", m_pParent->GetId().GetId(), GetLockOnTarget().m_nId);
                     SetLockOrientationToObject(CObjectId::INVALID_ID);
                 }
                 delete pNode;
@@ -1240,7 +1240,7 @@ BOOL CGameObject_AI::ClearAction(CAIActionNode* pNode, BOOL bForceClear)
     }
     if (GetLockOnTarget() != CObjectId::INVALID_ID)
     {
-        VM_DEBUG_PRINTF("ORIENTATION LOCK: ClearAction unlock %x (was %x)\n", m_pParent->GetId().GetId(), GetLockOnTarget().m_nId);
+        EXOLOG("ORIENTATION LOCK: ClearAction unlock %x (was %x)\n", m_pParent->GetId().GetId(), GetLockOnTarget().m_nId);
         SetLockOrientationToObject(CObjectId::INVALID_ID);
     }
     if (bForceClear == TRUE)
@@ -1256,7 +1256,7 @@ void CGameObject_AI::ClearAllActions()
 {
     if (m_bAIActive == TRUE)
     {
-        VM_DEBUG_PRINTF("ClearAllActions %s\n", GetParent()->GetTag().CStr());
+        EXOLOG("ClearAllActions %s\n", GetParent()->GetTag().CStr());
         CExoLinkedListNode* pPos = m_lActionQueue.GetHeadPos();
         while (pPos != NULL)
         {
@@ -1366,7 +1366,7 @@ unsigned long CGameObject_AI::AIActionCloseDoor(CAIActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    VM_DEBUG_PRINTF("Close Object\n");
+    EXOLOG("Close Object\n");
     OBJECT_ID oidDoor = (OBJECT_ID)pNode->m_pParameter[0];
     Vector vPosition;
     float fRange;
@@ -1417,7 +1417,7 @@ unsigned long CGameObject_AI::AIActionGiveItem(CAIActionNode* pNode)
     CExoString sItem;
     if (pNode->m_nNumParams < 2)
     {
-        VM_DEBUG_PRINTF("Give Item failed\n");
+        EXOLOG("Give Item failed\n");
         return ACTION_FAILED;
     }
 
@@ -1609,7 +1609,7 @@ unsigned long CGameObject_AI::AIActionOpenDoor(CAIActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    VM_DEBUG_PRINTF("Open Object\n");
+    EXOLOG("Open Object\n");
     OBJECT_ID oidDoor = (OBJECT_ID)pNode->m_pParameter[0];
     BOOL bPlayAnimation = (BOOL)pNode->m_pParameter[1];
     Vector vPosition;
@@ -2772,7 +2772,7 @@ unsigned long CGameObject_AI::AIActionTakeItem(CAIActionNode* pNode)
     CExoString sItem;
     if (pNode->m_nNumParams < 2)
     {
-        VM_DEBUG_PRINTF("Take Item failed\n");
+        EXOLOG("Take Item failed\n");
         return ACTION_FAILED;
     }
     sItem = *(CExoString*)pNode->m_pParameter[0];

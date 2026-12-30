@@ -2138,9 +2138,9 @@ public:
     unsigned long GetCurrentMemoryAllocations();
     unsigned long GetMaxAllocatedMemory();
     unsigned long GetTotalMemoryAllocations();
-#ifdef _DEBUG
-    void Log(int nFile, const char* szFormat, ...);
-#endif
+    //
+    //
+    //
     //
     //
     //
@@ -2206,9 +2206,9 @@ private:
 //
 //
 #ifdef _DEBUG
-#define EXOLOG g_pExoBase->GetExoDebug()->Log
+#define EXOLOG g_pExoBase->GetExoDebug()->m_sLogString.Format
 #else
-#define EXOLOG g_pExoBase->GetExoDebug()->NoLog
+#define EXOLOG g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat
 #endif
 
 #endif

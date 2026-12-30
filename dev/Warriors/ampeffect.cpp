@@ -36,7 +36,7 @@ BOOL CAmpEffect::Create(const CResRef& cResRef, float fBlendTime)
     }
     if (m_nNumActive >= AMPEFFECT_MAX_EFFECTS - 1)
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CAmpEffect::Create(): Stack Overflow");
+        EXOWARNING(FALSE, "CAmpEffect::Create(): Stack Overflow");
         return FALSE;
     }
 

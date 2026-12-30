@@ -348,7 +348,7 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, BOOL bUseShared)
             }
         }
         sprintf(szName, "Could not find 2da for CStyleAnimStorage %d.", nStyle);
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, szName);
+        EXOWARNING(FALSE, szName);
         m_nNumMoves = 1;
         m_pMoves = new CAnimMoveStorage[1];
         return;

@@ -5306,20 +5306,20 @@ void CAppBase::DoMGEncounter(CExoString& sArea, CExoString& sWaypoint, int nGrou
             !p2DA->GetCExoStringEntry(nGroup, "Image", &sImage) ||
             !p2DA->GetCExoStringEntry(nGroup, "TakeOff", &sTakeOff))
         {
-            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CAppBase::DoMGEncounter(): Could not read data from mggroupdata.2da");
+            EXOWARNING(FALSE, "CAppBase::DoMGEncounter(): Could not read data from mggroupdata.2da");
         }
     }
     else
     {
 //
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CAppBase::DoMGEncounter(): Could not open and load mggroupdata.2da");
+        EXOWARNING(FALSE, "CAppBase::DoMGEncounter(): Could not open and load mggroupdata.2da");
     }
     delete p2DA;
 //
 //
 //
     if (GetMoviePlayer()->StartMovie(sTakeOff) != -1)
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CAppBase::DoMGEncounter(): Couldn't play take off movie");
+        EXOWARNING(FALSE, "CAppBase::DoMGEncounter(): Couldn't play take off movie");
 
     GetGuiManager()->NewPanel(PANEL_STATIC);
     CGuiPanel* pStatic = GetGuiManager()->GetPanel(PANEL_STATIC);

@@ -272,7 +272,7 @@ CCdFighter::CCdFighter(CCreature* pCreature, int nSkeleton)
             break;
         default:
             m_nParts = 0;
-            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CCdFighter::CCdFighter(): Unrecognized skeleton type");
+            EXOWARNING(FALSE, "CCdFighter::CCdFighter(): Unrecognized skeleton type");
             break;
     }
     Init(pCreature);

@@ -223,7 +223,7 @@ BOOL CGrid::Init(int nRows, int nColumns, float fCellSize, float fOriginX, float
         m_fHalfCellSize = 0.0f;
         m_fHalfCellWidth = 0.0f;
         bResult = FALSE;
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CGrid::CGrid():  Could not allocate memory for cell list.");
+        EXOWARNING(FALSE, "CGrid::CGrid():  Could not allocate memory for cell list.");
     }
     return bResult;
 }
@@ -1749,7 +1749,7 @@ void CPathInfo::SetNonSearchDestination(Vector& vDestination)
     }
     else
     {
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Trying to set an invalid NonSearch Destination.");
+        EXOWARNING(FALSE, "Trying to set an invalid NonSearch Destination.");
     }
 }
 
