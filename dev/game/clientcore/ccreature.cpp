@@ -1794,6 +1794,51 @@ void CCCreature::DestroyVisualEffects()
     CCObject::DestroyVisualEffects();
 }
 
+// PC 0x006A96C0
+CCreatureAttribute::CCreatureAttribute()
+    : m_attrBase(0.0f)
+    , m_attrCurrent(0.0f)
+    , m_attrTotal(0.0f)
+    , m_attrModifier(0.0f)
+{
+    RegisterMember(L"Base", &m_attrBase);
+    RegisterMember(L"Current", &m_attrCurrent);
+    RegisterMember(L"Total", &m_attrTotal);
+    RegisterMember(L"Modifier", &m_attrModifier);
+}
+
+// PC 0x006A9930
+CCreatureAttribute::~CCreatureAttribute()
+{
+}
+
+// PC 0x006A99F0
+EffectGUIInfo::EffectGUIInfo()
+    : m_attrAbilityID(0)
+    , m_attrRemainingPercent(0.0f)
+    , m_attrRemainingTime(0)
+    , m_attrIsConsideredHostile(false)
+{
+    RegisterMember(L"AbilityID", &m_attrAbilityID);
+    RegisterMember(L"RemainingPercent", &m_attrRemainingPercent);
+    RegisterMember(L"RemainingTime", &m_attrRemainingTime);
+    RegisterMember(L"IsConsideredHostile", &m_attrIsConsideredHostile);
+}
+
+// PC 0x006A9C60
+EffectGUIInfo::~EffectGUIInfo()
+{
+}
+
+// PC 0x006A9D20
+ClassRank::ClassRank()
+    : m_attrClassID(0)
+    , m_attrRank(0)
+{
+    RegisterMember(L"ClassID", &m_attrClassID);
+    RegisterMember(L"Rank", &m_attrRank);
+}
+
 // PC 0x006AA890
 void CCCreature::SetInteractive(bool bInteractive)
 {

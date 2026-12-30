@@ -399,10 +399,34 @@ enum
 class CCreatureAttribute : public SmartData::SmartObject
 {
 public:
+    CCreatureAttribute();
+    virtual ~CCreatureAttribute();
+
     SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrBase;
     SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrCurrent;
     SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrTotal;
     SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrModifier;
+};
+
+class EffectGUIInfo : public SmartData::SmartObject
+{
+public:
+    EffectGUIInfo();
+    virtual ~EffectGUIInfo();
+
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAbilityID;
+    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrRemainingPercent;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrRemainingTime;
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIsConsideredHostile;
+};
+
+class ClassRank : public SmartData::SmartObject
+{
+public:
+    ClassRank();
+
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrClassID;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrRank;
 };
 
 class CCCreature : public CCObject, public ItemPossessor
