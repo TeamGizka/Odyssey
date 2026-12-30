@@ -2,6 +2,7 @@
 #define VECTOR_H
 
 #include <math.h>
+#include <string.h>
 #include <xmmintrin.h>
 #include <iosfwd>
 
@@ -170,5 +171,67 @@ public:
     Vector3 m_vNormal;
     float   m_fDistance;
 };
+
+namespace Math
+{
+
+__declspec(align(16)) class Matrix4x4f
+{
+public:
+    Matrix4x4f() {}
+    Matrix4x4f(const float* a_pfValues);
+    Matrix4x4f(const Matrix4x4f& mOther)
+    {
+        *this = mOther;
+    }
+
+    Matrix4x4f& operator=(const Matrix4x4f& mOther)
+    {
+        _mm_store_ps(m_aafValues[0], _mm_load_ps(mOther.m_aafValues[0]));
+        _mm_store_ps(m_aafValues[1], _mm_load_ps(mOther.m_aafValues[1]));
+        _mm_store_ps(m_aafValues[2], _mm_load_ps(mOther.m_aafValues[2]));
+        _mm_store_ps(m_aafValues[3], _mm_load_ps(mOther.m_aafValues[3]));
+        return *this;
+    }
+
+    void SetZero()
+    {
+        memset(m_aafValues, 0, sizeof(m_aafValues));
+    }
+
+    void SetIdentity()
+    {
+        SetZero();
+        m_aafValues[0][0] = 1.0f;
+        m_aafValues[1][1] = 1.0f;
+        m_aafValues[2][2] = 1.0f;
+        m_aafValues[3][3] = 1.0f;
+    }
+
+    void ByteSwap();
+    Quaternion* GetQuaternion(Quaternion* pOut, float fScale) const;
+    void SetRow(int nRow, const Vector4& vRow);
+    Matrix4x4f GetTranspose() const;
+    Matrix4x4f GetInverse() const;
+    Matrix4x4f GetInverse(const Vector3& vScale) const;
+
+    static const Matrix4x4f& GetZero();
+    static const Matrix4x4f& GetIdentity();
+
+    static Matrix4x4f* MakeOrthographic(Matrix4x4f* pOut, float fLeft, float fRight, float fBottom, float fTop, float fNear, float fFar);
+    static Matrix4x4f* MakeRotation(Matrix4x4f* pOut, const Quaternion* pRotation);
+    static Matrix4x4f* MakePerspective(Matrix4x4f* pOut, float fFovY, float fAspect, float fNear, float fFar);
+    static Matrix4x4f* MakeScale(Matrix4x4f* pOut, const Vector3* pScale);
+    static Matrix4x4f* MakeTranslation(Matrix4x4f* pOut, const Vector3* pTranslation);
+    static Matrix4x4f* MakeTranslation(Matrix4x4f* pOut, const Vector4* pTranslation);
+    static Matrix4x4f* MakeRotation(Matrix4x4f* pOut, const Vector3* pAxis, float fAngle);
+    static Matrix4x4f* MakeTransform(Matrix4x4f* pOut, const Quaternion* pRotation, const Vector3* pTranslation);
+    static Matrix4x4f* MakeTransform(Matrix4x4f* pOut, const Quaternion* pRotation, const Vector3* pTranslation, const Vector3* pScale);
+    float m_aafValues[4][4];
+};
+
+Vector4* Transform(Vector4* pOut, const Matrix4x4f* pMatrix, const Vector4* pVector);
+void ByteSwap(Matrix4x4f* a_pValues, int a_nCount);
+} // namespace Math
 
 #endif // VECTOR_H

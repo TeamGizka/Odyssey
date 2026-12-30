@@ -6,13 +6,8 @@
 using namespace ECBase;
 
 class Color4f;
-class Matrix4x4f;
 
-void ByteSwap(Vector3* a_pValues, int a_nCount);
-void ByteSwap(Vector4* a_pValues, int a_nCount);
-void ByteSwap(Quaternion* a_pValues, int a_nCount);
 void ByteSwap(Color4f* a_pValues, int a_nCount);
-void ByteSwap(Matrix4x4f* a_pValues, int a_nCount);
 
 static const unsigned int s_nNullReference = 0xFFFFFFFF;
 
@@ -88,7 +83,7 @@ void SwapBaseTypeData(unsigned int a_nBaseType, void* a_pData, int a_nCount)
         ByteSwap((Color4f*)a_pData, a_nCount);
         break;
     case GFF_TYPE_MATRIX4X4:
-        ByteSwap((Matrix4x4f*)a_pData, a_nCount);
+        ByteSwap((Math::Matrix4x4f*)a_pData, a_nCount);
         break;
     case GFF_TYPE_ECSTRING:
         ByteSwap((unsigned int*)a_pData, a_nCount);
