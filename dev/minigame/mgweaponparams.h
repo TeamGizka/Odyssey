@@ -49,13 +49,13 @@ public:
     int m_nScorePoints;                     // +72
     BOOL m_bSpread;                         // +76
     float m_fFireRate;                      // +80
-    int m_nPositionType;                    // +84, 1: starts at a place of the time line
-    CExoString m_sIcon;                     // +88
+    int m_nRapidFire;                    // +84, 1: starts at a place of the time line
+    CExoString m_sExplosionType;                     // +88
     CResRef m_cResRef;                      // +100, column 18
     float m_fScale;                         // +116
-    int m_nColumn16;                        // +120
+    int m_nNameStrRef;                        // +120
     int m_nChiCost;                         // +124
-    int m_nColumn19;                        // +128
+    int m_nDescStrRef;                        // +128
 };
 
 #endif

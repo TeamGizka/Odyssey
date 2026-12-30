@@ -39,7 +39,7 @@ public:
     void OnYButton(CGuiControl* pControl, long nParam);
 
     static const unsigned int aButtonStrRefOptions[NUM_OPTIONS_BUTTONS];
-    static const unsigned int aDescStrRefOptions[NUM_OPTIONS_BUTTONS];
+    static const unsigned int aButtonStrRefDescriptions[NUM_OPTIONS_BUTTONS];
     static int iLastKnownIndex;
 
     CGuiButton m_btnAccept;                 // +212
@@ -275,8 +275,8 @@ public:
     void ConfirmSaveChanges();
     void WriteOptions();
 
-    static const unsigned int aButtonStrRefLabels[NUM_CONTROL_OPTIONS];
-    static const unsigned int aButtonStrRefDescriptions[NUM_CONTROL_OPTIONS];
+    static const unsigned int s_aButtonStrRefLabels[NUM_CONTROL_OPTIONS];
+    static const unsigned int s_aButtonStrRefDescriptions[NUM_CONTROL_OPTIONS];
 
     CGuiLabel m_lblTitle;                   // +212
     CGuiListBox m_lbToggle;                 // +708

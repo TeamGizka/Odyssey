@@ -77,7 +77,7 @@ int CCrustEffect::m_pAmpEffectColumnIndexLUT[2] = { 0 };
 int CCrustEffect::m_nNumActive = 0;
 CExoArrayList<CCrustEffect*> CCrustEffect::m_lstPendingEffects;
 CExoArrayList<CCrustEffect*> CCrustEffect::m_lstPostponedEffects;
-CExoArrayList<CCrustEffect*> CCrustEffect::m_lstActiveEffects;// PC 0x00501970
+CExoArrayList<CCrustEffect*> CCrustEffect::m_lstActiveEffects;
 
 //
 //
@@ -586,7 +586,7 @@ char* CCRUSTEFFECT_ViewEffect(char* sArguments)
     return "Crusty Player.";
 }
 
-CCrustVisualEffect::CCrustVisualEffect()
+CCrustVisualEffect::CCrustVisualEffect()  // PC 0x00501970
 {
     m_pModel = NULL;
     m_fRumbleCutOff = 0.0f;

@@ -12,7 +12,7 @@ CSoundCue::CSoundCue()
 {
     m_nSpeakerId = CObjectId::INVALID_OID.GetId();
     m_sLip = "";
-    m_nLanguage = 0;
+    m_bAlien = FALSE;
     m_pNextLip = NULL;
     m_pNextBip = NULL;
     m_bNextLip = FALSE;
@@ -57,7 +57,7 @@ void CSoundCue::Stop(BOOL bImmediate)
 {
     m_nSpeakerId = CObjectId::INVALID_OID.GetId();
     m_sLip = "";
-    m_nLanguage = 0;
+    m_bAlien = FALSE;
     DeleteLip();
     if (g_pExoSound != NULL && g_pExoSound->IsAudioStarted())
     {
@@ -100,7 +100,7 @@ float CSoundCue::GetMaxDistance(BOOL* pOutOfRange)
         _PCSoundCue* pCue = m_pSoundBank->GetData()->m_lCues[nCue];
         if (pCue != NULL && pCue->m_pCueData != NULL && pCue->m_pCueData->m_nNumVariations != 0)
         {
-            CSoundProperties* pProperties = pCue->m_pCueData->m_pVariations->m_pProperties;
+            _PCSoundSound* pProperties = pCue->m_pCueData->m_pVariations->m_pProperties;
             if (pProperties != NULL && pProperties->m_b3D)
             {
                 return pProperties->m_fMaxDistance;
@@ -141,7 +141,7 @@ BOOL CSoundCue::LoadLip(BOOL bNext)
             m_pNextBip = NULL;
         }
         m_bNextLip = TRUE;
-        return g_pExoSound->LoadLip(sLip, m_nLanguage, &m_pNextLip, &m_pNextBip);
+        return g_pExoSound->LoadLip(sLip, m_bAlien, &m_pNextLip, &m_pNextBip);
     }
 
     if (m_pLip != NULL)
@@ -168,7 +168,7 @@ BOOL CSoundCue::LoadLip(BOOL bNext)
     {
         return FALSE;
     }
-    BOOL bLoaded = g_pExoSound->LoadLip(sLip, m_nLanguage, &m_pLip, &m_pBip);
+    BOOL bLoaded = g_pExoSound->LoadLip(sLip, m_bAlien, &m_pLip, &m_pBip);
     if (m_bNextLip)
     {
         if (m_pNextLip != NULL)

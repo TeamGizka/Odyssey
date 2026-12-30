@@ -161,7 +161,7 @@ public:
     void PrintDialogShotDebug(CGameObject* pSpeaker, CGameObject* pListener, unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, BOOL bReactive, Vector& vTarget);
     void SetPseudoRandomParametersAlternate(unsigned char& nShotType, unsigned char& nShotLength, unsigned char& nEmphasis, float fDistance, float fHeight, CGameObject* pSpeaker, float fHeadHeight, BOOL bNewConversation, CGameObject* pListener);
     int CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit, CGameObject* pSpeaker, CGameObject* pListener, CObjectId oidTarget);
-    BOOL ValidateShot(const Vector& vPosition, const Vector& vTarget, CGameObject* pSpeaker, CGameObject* pListener, int nMode, int nCheck);
+    BOOL ValidateShot(const Vector& vPosition, const Vector& vTarget, CGameObject* pSpeaker, CGameObject* pListener, BOOL bAnimated, int nCheck);
     void Reset(CAurObject* pCamera, CObjectId oidOwner);
     void SetState(unsigned int nState)
     {
@@ -196,7 +196,7 @@ public:
     void Stop();
     void SetOrientation(Quaternion qOrientation, float fTime, BOOL bPauseConversation);
     void LoadCameraWaypoint(CObjectId oidCameraWaypoint, float fTime, BOOL bQueued, BOOL bSmooth);
-    BOOL DialogShotCamera(unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, BOOL bReactive, CObjectId oidSpeaker, CObjectId oidListener, int nMode, int nSide);
+    BOOL DialogShotCamera(unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, BOOL bReactive, CObjectId oidSpeaker, CObjectId oidListener, BOOL bAnimated, int nSide);
     Vector GetYawPitchRoll();
     float GetHeadBodyInterp(unsigned char);
     float GetOffCenterAngle(unsigned char);

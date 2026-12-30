@@ -440,7 +440,7 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
         m_btnFilter.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CGuiJournal::OnFilterChange);
         m_btnFilter.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiJournal::OnEnter);
         m_btnFilter.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiJournal::OnExit);
-        if (!pPlayer->GetLevelUpDisabled())
+        if (!pPlayer->GetPolymorphed())
         {
             m_btnReview.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CGuiJournal::OnMessageButton);
             m_btnReview.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CGuiJournal::OnMessageButton);
@@ -483,7 +483,7 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
         m_btnReview.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnPlot.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
-    else if (pPlayer->GetLevelUpDisabled())
+    else if (pPlayer->GetPolymorphed())
     {
         m_btnReview.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnPlot.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
@@ -491,7 +491,7 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
     StopLoadFromLayout();
 
     CGuiLabel& cDescription = m_lblDescription;
-    cDescription.m_bEnabled = FALSE;
+    cDescription.m_bVisible = FALSE;
     AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CGuiJournal::OnLeftRightButton);
     AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CGuiJournal::OnLeftRightButton);
     m_bLoaded = TRUE;
@@ -1186,7 +1186,7 @@ void CGuiJournal::LoadJournal()
                 cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
                 if (pQuest->m_bUpdated && !pQuest->m_bComplete)
                 {
-                    pParams->m_bHilightText = TRUE;
+                    pParams->m_bPulsing = TRUE;
                     pLabel->SetExtent(cExtent);
                 }
                 else
@@ -1261,7 +1261,7 @@ void CGuiJournal::FlagCurrentQuestAsViewed()
             CGuiLabelHilight* pLabel = pControl->AsLabelHilight();
             if (pLabel != NULL)
             {
-                pLabel->m_cText.m_cParams.m_bHilightText = FALSE;
+                pLabel->m_cText.m_cParams.m_bPulsing = FALSE;
                 CQuest* pQuest = m_pJournal->GetQuest(pLabel->GetUserData(), TRUE);
                 if (pQuest != NULL)
                 {
@@ -1286,11 +1286,11 @@ void CGuiJournal::SortUpdatedControlsToTop(CExoArrayList<CGuiControl*>& lControl
     int nControls = lControls.num;
     for (int i = 0; i < nControls; i++)
     {
-        if (!lControls[i]->AsLabelHilight()->m_cText.m_cParams.m_bHilightText)
+        if (!lControls[i]->AsLabelHilight()->m_cText.m_cParams.m_bPulsing)
         {
             for (int j = i + 1; j < nControls; j++)
             {
-                if (lControls[j]->AsLabelHilight()->m_cText.m_cParams.m_bHilightText)
+                if (lControls[j]->AsLabelHilight()->m_cText.m_cParams.m_bPulsing)
                 {
                     CGuiControl* pControl = lControls[i];
                     lControls[i] = lControls[j];

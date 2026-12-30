@@ -195,7 +195,7 @@ CPanelMGSpecialSelect::CPanelMGSpecialSelect(CGuiManager* pManager)
     AddEvent(GUIEVENT_MOUSE_ENTER, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnMouseMove);
     AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnBackButton);
     StopLoadFromLayout();
-    m_lblDescription.m_bEnabled = FALSE;
+    m_lblDescription.m_bVisible = FALSE;
     CGuiManager::m_MouseInfo.ShowMouseCursor();
 }
 
@@ -633,7 +633,7 @@ void CPanelMGSpecialSelect::OnChangeFocus(CGuiControl* pControl, long nParam)
 {
     if (nParam != FOCUS_STEP_NEXT && nParam != FOCUS_STEP_PREVIOUS)
         return;
-    if (m_btnBack.GetEnabled())
+    if (m_btnBack.GetVisible())
     {
         if (m_pActiveControl == &m_btnBack)
             if (nParam == FOCUS_STEP_NEXT)
@@ -773,7 +773,7 @@ void CPanelMGSpecialSelect::SetMGData(int nMissionGroup, CExoString& sAreaTag, C
     m_nReserved10996 = nUnused2;
     m_bFromMenu = bFromMenu;
     if (!m_bFromMenu)
-        m_btnBack.m_bEnabled = FALSE;
+        m_btnBack.m_bVisible = FALSE;
     LoadWeapons();
     SetActiveControl(&m_lbAvailable, FALSE);
     UpdateDescription();

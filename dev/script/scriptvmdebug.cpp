@@ -560,12 +560,12 @@ unsigned char* CVirtualMachineDebuggerInstance::LoadScriptLine(unsigned char* pR
 }
 
 // PC 0x00697E10
-char* CVirtualMachineDebuggerInstance::LoadDebugInfoLine(char* pResourceData, unsigned long nResourceSize,
+char* CVirtualMachineDebuggerInstance::LoadDebugInfoLine(unsigned char* pResourceData, unsigned long nResourceSize,
                                                          unsigned long nOffsetStart, unsigned long* pnOffsetEnd)
 {
     char* pChar;
     unsigned long nOffset = nOffsetStart;
-    pChar = pResourceData + nOffset;
+    pChar = (char*)pResourceData + nOffset;
     while (nOffset < nResourceSize && !(*pChar == '\n' || *pChar == '\r'))
     {
         pChar++;
@@ -583,7 +583,7 @@ char* CVirtualMachineDebuggerInstance::LoadDebugInfoLine(char* pResourceData, un
 // PC 0x00697E60
 BOOL CVirtualMachineDebuggerInstance::LoadDebugInfo(CVirtualMachineDebugLoader* pDebugLoader)
 {
-    char* pData = pDebugLoader->GetDataPtr();
+    unsigned char* pData = (unsigned char*)pDebugLoader->GetDataPtr();
     unsigned long nResourceSize = pDebugLoader->GetSize();
 
     char sString1[0x400];

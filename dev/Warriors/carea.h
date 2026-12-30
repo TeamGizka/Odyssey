@@ -151,13 +151,13 @@ public:
     BOOL NoTriggersOnLine(const Vector& vStart, const Vector& vEnd, CObjectId oidIgnore, CWalkHitInfo* pHitInfo);
     BOOL NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalkHitInfo* pHitInfo, BOOL bTestOnly, CObjectId oidIgnore);
     float ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDrivable);
-    BOOL TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom* pRoom, CWalkHitInfo* pHitInfo, BOOL bWalkable, BOOL bDrivable, BOOL bCreatures);
-    BOOL ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPathInfo, BOOL bTestCreatures, Vector* pvSafe, CWalkHitInfo* pHitInfo, BOOL bWalkable, BOOL bDrivable, BOOL bCreatures);
+    BOOL TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom* pRoom, CWalkHitInfo* pHitInfo, BOOL bTestCreatures, BOOL bTestPlaceables, BOOL bTestGrid);
+    BOOL ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPathInfo, BOOL bCheckLine, Vector* pvSafe, CWalkHitInfo* pHitInfo, BOOL bTestCreatures, BOOL bTestPlaceables, BOOL bTestGrid);
     BOOL InSubAreas(Vector vPosition, CExoArrayList<CObjectId>* plSubAreas, BOOL bAll);
     BOOL IntersectSubAreas(Vector vStart, Vector vEnd, CExoArrayList<CObjectId>* plSubAreas, BOOL bAll);
     BOOL TestDirectLine(const Vector& vStart, const Vector& vEnd, const float& fWidth, float fHeight, CWalkHitInfo* pHitInfo, CObjectId oidIgnore, BOOL bTestOnly);
     Vector ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, float fPersonalSpace, unsigned long oidMover);
-    BOOL ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, float fRadius, CPathInfo* pPathInfo, BOOL bTestCreatures, Vector* pvSafe, CWalkHitInfo* pHitInfo, BOOL bWalkable, BOOL bDrivable, BOOL bCreatures);
+    BOOL ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, float fRadius, CPathInfo* pPathInfo, BOOL bCheckLine, Vector* pvSafe, CWalkHitInfo* pHitInfo, BOOL bTestCreatures, BOOL bTestPlaceables, BOOL bTestGrid);
     BOOL ResolveSubAreaTransitions(const Vector& vPosition, CExoArrayList<CObjectId>* plExited, CExoArrayList<CObjectId>* plEntered);
     BOOL ResolveSubAreaTransitionsIntersect(const Vector& vFrom, const Vector& vTo, CExoArrayList<CObjectId>* plExited, CExoArrayList<CObjectId>* plEntered);
 

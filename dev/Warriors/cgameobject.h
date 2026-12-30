@@ -118,7 +118,7 @@ public:
     virtual const CExoLocString& GetFullName() { return BLANKNAME; }
     virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
-    virtual int GetEffectResistance(unsigned long nEffectType, int nAmount, unsigned long oidCreator, int& nResisted) { return 0; }
+    virtual int GetEffectResistance(unsigned long nEffectType, BOOL bIgnoreBlock, unsigned long oidCreator, BOOL& bBlocked) { return 0; }
     virtual void SetPositionFar(const Vector& vPosition, BOOL bHeightCheck) {}
 
     virtual BOOL GetPositional() { return GetCGameObject_Positional() != NULL; }
@@ -259,9 +259,9 @@ public:
     // PC 0x00401060
     void SetAILevel(int nAILevel) { if (GetCGameObject_AI()) { GetCGameObject_AI()->m_nAILevel = nAILevel; } } void SetAIActive(BOOL bAIActive) { if (GetCGameObject_AI()) { GetCGameObject_AI()->m_bAIActive = bAIActive; } }
     // PC 0x00479D40
-    BOOL GetLockOrientation() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_bLockOrientation; } return FALSE; }
+    BOOL GetHasDelayedConversation() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_bDelayedConversation; } return FALSE; }
     // PC 0x00401080
-    void SetLockOrientation(BOOL bLockOrientation) { if (GetCGameObject_AI()) { GetCGameObject_AI()->m_bLockOrientation = bLockOrientation; } }
+    void SetHasDelayedConversation(BOOL bDelayedConversation) { if (GetCGameObject_AI()) { GetCGameObject_AI()->m_bDelayedConversation = bDelayedConversation; } }
     // PC 0x00479D60
     unsigned long GetDelayedConversation() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_oidDelayedConversation; } return 0xFFFFFFFF; }
     CResRef GetConversationResRef() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_cConversation; } return CResRef(""); }
@@ -288,8 +288,8 @@ public:
     // PC 0x0044CFC0
     BOOL SendConversationEntry(unsigned long nEntry, BOOL bOneLiner) { if (GetCGameObject_AI()) { return GetCGameObject_AI()->SendConversationEntry(nEntry, bOneLiner); } return FALSE; }
     // PC 0x0044CFF0
-    BOOL ReplyConversation(int nReply, unsigned long oidSpeaker, BOOL bForce, unsigned long nFlags) { if (GetCGameObject_AI()) { return GetCGameObject_AI()->ReplyConversation(nReply, oidSpeaker, bForce, nFlags); } return FALSE; }
-    void DisplayFloatingText(const CExoLocString& sText, unsigned long nColor, unsigned char nType, const CExoString& sSound, BOOL bQueue, float& fDuration, int nParam1, int nParam2, int nParam3, int nParam4, int nParam5) { if (GetCGameObject_AI()) { GetCGameObject_AI()->DisplayFloatingText(sText, nColor, nType, sSound, bQueue, fDuration, nParam1, nParam2, nParam3, nParam4, nParam5); } }
+    BOOL ReplyConversation(BOOL bPlayer, unsigned long nReply, BOOL bEscape, unsigned long nEntry) { if (GetCGameObject_AI()) { return GetCGameObject_AI()->ReplyConversation(bPlayer, nReply, bEscape, nEntry); } return FALSE; }
+    void DisplayFloatingText(const CExoLocString& sText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, BOOL bQueue, float& fDuration, BOOL bShowPanel, BOOL bBark, BOOL bSkippable, BOOL bVisible, BOOL bAutoSkip) { if (GetCGameObject_AI()) { GetCGameObject_AI()->DisplayFloatingText(sText, oidListener, nGender, sSound, bQueue, fDuration, bShowPanel, bBark, bSkippable, bVisible, bAutoSkip); } }
     // PC 0x00479F00
     Vector GetSpellTargetPosition() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_vLockOrientation; } return Vector(0.0f, 0.0f, 0.0f); }
 

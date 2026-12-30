@@ -206,7 +206,7 @@ CArtPlaceable::CArtPlaceable()
     m_oidLastDisarmed = CObjectId::INVALID_ID;
     m_oidKiller = CObjectId::INVALID_ID;
     m_bTrapped = FALSE;
-    m_bHasPowerUps = TRUE;
+    m_bDeleteOnKill = TRUE;
     m_oidLastUsedBy = CObjectId::INVALID_ID;
     m_nGold = 0;
     m_nUniqueId = -1;
@@ -276,7 +276,7 @@ BOOL CArtPlaceable::Load(CResGFF* pRes, CResStruct* pStruct)
         m_oidLastDisarmed = pRes->ReadFieldDWORD(pStruct, "LastDisarmer", bFound, CObjectId::INVALID_OID.m_nId);
         m_oidKiller = pRes->ReadFieldDWORD(pStruct, "Killer", bFound, CObjectId::INVALID_OID.m_nId);
         m_bTrapped = pRes->ReadFieldBYTE(pStruct, "IsTrapped", bFound, 0);
-        m_bHasPowerUps = pRes->ReadFieldBYTE(pStruct, "DeleteOnKill", bFound, 0);
+        m_bDeleteOnKill = pRes->ReadFieldBYTE(pStruct, "DeleteOnKill", bFound, 0);
         m_oidLastUsedBy = pRes->ReadFieldDWORD(pStruct, "LastTriggered", bFound, CObjectId::INVALID_OID.m_nId);
         m_nGold = pRes->ReadFieldDWORD(pStruct, "Gold", bFound, 0);
         m_nUniqueId = pRes->ReadFieldDWORD(pStruct, "UniqueId", bFound, 0);
@@ -313,7 +313,7 @@ BOOL CArtPlaceable::Save(CResGFF* pRes, CResStruct* pStruct)
         && (m_oidLastDisarmed.m_nId == CObjectId::INVALID_OID.m_nId ? TRUE : pRes->WriteFieldDWORD(pStruct, m_oidLastDisarmed.m_nId, "LastDisarmer"))
         && (m_oidKiller.m_nId == CObjectId::INVALID_OID.m_nId ? TRUE : pRes->WriteFieldDWORD(pStruct, m_oidKiller.m_nId, "Killer"))
         && ((nValue = (unsigned char)m_bTrapped) == 0 ? TRUE : pRes->WriteFieldBYTE(pStruct, nValue, "IsTrapped"))
-        && ((nValue = (unsigned char)m_bHasPowerUps) == 0 ? TRUE : pRes->WriteFieldBYTE(pStruct, nValue, "DeleteOnKill"))
+        && ((nValue = (unsigned char)m_bDeleteOnKill) == 0 ? TRUE : pRes->WriteFieldBYTE(pStruct, nValue, "DeleteOnKill"))
         && (m_oidLastUsedBy.m_nId == CObjectId::INVALID_OID.m_nId ? TRUE : pRes->WriteFieldDWORD(pStruct, m_oidLastUsedBy.m_nId, "LastTriggered"))
         && (m_nGold == 0 ? TRUE : pRes->WriteFieldDWORD(pStruct, m_nGold, "Gold"))
         && pRes->WriteFieldDWORD(pStruct, m_nUniqueId, "UniqueId")
@@ -407,7 +407,7 @@ void CArtPlaceable::Activate()
                         sLoop.Format("%sloop", GetFSM().GetStateTag(m_nState));
                         m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->PlayAnimation(sLoop.CStr(), 1.0f, Gob::ANIMATION_FLAG_QUEUE, fLength, -1.0f, NULL);
                     }
-                    m_bPowerUpsSpawned = m_nState == PLACEABLE_STATE_DESTROYED && m_bHasPowerUps;
+                    m_bPowerUpsSpawned = m_nState == PLACEABLE_STATE_DESTROYED && m_bDeleteOnKill;
                 }
             }
         }
@@ -913,10 +913,10 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
                     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                     return;
                 }
-                SetLockOrientation(FALSE);
+                SetHasDelayedConversation(FALSE);
                 if (pCaller)
                 {
-                    pCaller->SetLockOrientation(FALSE);
+                    pCaller->SetHasDelayedConversation(FALSE);
                 }
                 GetCGameObject_AI()->m_oidDelayedConversation = oidCaller.GetId();
                 GetCGameObject_AI()->SetConversation(pEvent->GetString(0));
@@ -931,7 +931,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
                 {
                     sDialogueScript = "W_G0_Conversat";
                 }
-                g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", GetId().m_nId, sDialogueScript.CStr());
+                g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("%x: Conversation Event Received, running script %s\n", GetId().m_nId, sDialogueScript.CStr());
                 g_pAppBase->GetVirtualMachine()->RunScript(&sDialogueScript, GetId().GetId(), TRUE);
                 delete pEvent;
                 return;
@@ -942,7 +942,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
                 g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                 return;
             }
-            SetLockOrientation(FALSE);
+            SetHasDelayedConversation(FALSE);
             RunConversationOneLiner(pEvent->GetString(0), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId(), pEvent->GetInteger(0));
             break;
         case SCRIPTEVENT_TYPE_TRAPTRIGGERED:
@@ -1425,7 +1425,7 @@ int CArtPlaceable::Use(char* sUse, unsigned long oidUser, bool bForce)
                 {
                     m_pPowerUpCallBack = m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->RegisterStringCallBack(SpawnPowerUps, "donedestroyed", this, 10.0f, true);
                     m_fPowerUpTime = 1.0f;
-                    if (m_bHasPowerUps)
+                    if (m_bDeleteOnKill)
                     {
                         float fTime;
                         float fLength;
@@ -1488,7 +1488,7 @@ void CArtPlaceable::SpawnPowerUps(CAurObject* pObject, char* sEvent, void* pPlac
     CArtPlaceable* pThis = (CArtPlaceable*)pPlaceable;
     if (pThis && pThis->m_pPowerUpCallBack)
     {
-        if (pThis->m_bHasPowerUps)
+        if (pThis->m_bDeleteOnKill)
             pThis->m_bPowerUpsSpawned = TRUE;
         pThis->GetAnimBase()->GetModel(ANIMBASE_SLOT_MODEL)->DeregisterStringCallback(pThis->m_pPowerUpCallBack);
         pThis->m_pPowerUpCallBack = NULL;
@@ -1631,8 +1631,8 @@ void CArtPlaceable::Hilite()
             CFloatyImage cImage;
             CResRef cResRef("ui_select_a");
             cImage.m_cImage = cResRef;
-            cImage.m_fScale = PLACEABLE_FLOATY_HEIGHT;
-            cImage.m_fHeight = PLACEABLE_FLOATY_HEIGHT;
+            cImage.m_fStartHeight = PLACEABLE_FLOATY_HEIGHT;
+            cImage.m_fEndHeight = PLACEABLE_FLOATY_HEIGHT;
             cImage.m_pObject = this;
             cImage.m_nHeight = PLACEABLE_FLOATY_SIZE;
             cImage.m_nWidth = PLACEABLE_FLOATY_SIZE;
@@ -1646,8 +1646,8 @@ void CArtPlaceable::Hilite()
             CFloatyImage cActivateImage;
             CResRef cActivateResRef("ui_select_ad");
             cActivateImage.m_cImage = cActivateResRef;
-            cActivateImage.m_fScale = PLACEABLE_FLOATY_HEIGHT;
-            cActivateImage.m_fHeight = PLACEABLE_FLOATY_HEIGHT;
+            cActivateImage.m_fStartHeight = PLACEABLE_FLOATY_HEIGHT;
+            cActivateImage.m_fEndHeight = PLACEABLE_FLOATY_HEIGHT;
             cActivateImage.m_pObject = this;
             cActivateImage.m_nHeight = PLACEABLE_FLOATY_SIZE;
             cActivateImage.m_nWidth = PLACEABLE_FLOATY_SIZE;

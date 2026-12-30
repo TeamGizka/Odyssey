@@ -119,21 +119,21 @@ CPanelModelView::CPanelModelView(CManagerWarriors* pManager)
     StartLoadFromLayout("lti_modelview");
 
     InitControl(m_cSceneView, "Label3D", TRUE);
-    m_cSceneView.SetEnabledFlag(FALSE);
+    m_cSceneView.SetVisible(FALSE);
     InitControl(m_lblBorder, "LabelBorder", TRUE);
     InitControl(m_lblLevelUp, "lLevelUp", TRUE);
     InitControl(m_lblAlignment, "lAlignment", TRUE);
     InitControl(m_slAlignment, "slAlignment", TRUE);
     m_slAlignment.SetIgnoreMouse(TRUE);
     InitControl(m_lblDisable, "lDisable", TRUE);
-    m_lblDisable.SetEnabledFlag(FALSE);
+    m_lblDisable.SetVisible(FALSE);
     InitControl(m_lblDisableText, "disabletext", TRUE);
-    m_lblDisableText.SetEnabledFlag(FALSE);
+    m_lblDisableText.SetVisible(FALSE);
     InitControl(m_lblDelayCover, "lDelayCover", TRUE);
 
-    m_lblLevelUp.SetEnabledFlag(FALSE);
-    m_lblAlignment.SetEnabledFlag(FALSE);
-    m_slAlignment.SetEnabledFlag(FALSE);
+    m_lblLevelUp.SetVisible(FALSE);
+    m_lblAlignment.SetVisible(FALSE);
+    m_slAlignment.SetVisible(FALSE);
 
     StopLoadFromLayout();
 
@@ -167,7 +167,7 @@ void CPanelModelView::Draw(float fElapsed)
 
     if (m_fDelay <= 0.0f)
     {
-        m_cSceneView.SetEnabledFlag(TRUE);
+        m_cSceneView.SetVisible(TRUE);
 
         CGuiScene* pScene = m_cSceneView.GetScene();
         if (pScene->GetRooms() == NULL)
@@ -572,8 +572,8 @@ void CPanelModelView::RepositionCamera()
 // PC 0x0056DD30
 void CPanelModelView::ShowDisable(BOOL bShow)
 {
-    m_lblDisable.m_bEnabled = bShow;
-    m_lblDisableText.m_bEnabled = bShow;
+    m_lblDisable.m_bVisible = bShow;
+    m_lblDisableText.m_bVisible = bShow;
 }
 
 void CPanelModelView::LoadModelFromAppearance(int nAppearance)

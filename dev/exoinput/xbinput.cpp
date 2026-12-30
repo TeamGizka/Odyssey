@@ -21,7 +21,7 @@ extern bool g_PrevJadeTimeout;
 #define RELEASE_DEVICE(p)               if (p) { (p)->Unacquire(); (p)->Release(); (p) = NULL; }
 
 int g_MouseWheelGranularity = 1;
-static BOOL s_bFirstInput = TRUE;
+BOOL bFirstTime = TRUE;
 
 //
 //
@@ -645,10 +645,10 @@ const CActionTrigger* CXbInput::GetPlaceableInput()
 // PC 0x006676C0
 CActionTrigger* CXbInput::GetInputDefault(CActionTrigger* pActions, int* pnActions, int* pnModes, int nNumActions, int nPlayer)
 {
-    if (s_bFirstInput)
+    if (bFirstTime)
     {
         memset(pActions, 0, nNumActions * sizeof(CActionTrigger));
-        s_bFirstInput = FALSE;
+        bFirstTime = FALSE;
     }
     else
     {

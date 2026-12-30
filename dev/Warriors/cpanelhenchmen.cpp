@@ -134,7 +134,7 @@ CPanelHenchmen::CPanelHenchmen(CManagerWarriors* pManager)
         SetDescription(nCurrentHenchman);
     }
     UpdateSelectedLabel();
-    if (pPlayer->GetLevelUpDisabled())
+    if (pPlayer->GetPolymorphed())
     {
         m_btnAttack.AddEventFade(1.0f, 0.3f, 0.1f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnAttack.SetIgnoreMouse(TRUE);
@@ -398,7 +398,7 @@ void CPanelHenchmen::UpdateCombatModeLabel(int nPanelHenchman)
         bCanChange &= pPlayer->GetHenchmanState(nHenchman, 0) == HENCHMAN_STATE_AVAILABLE;
         bAvailable &= pPlayer->GetHenchmanState(nHenchman, 0) == HENCHMAN_STATE_AVAILABLE;
         CGuiControl* pActiveControl = m_pActiveControl;
-        if (bCanChange && !pPlayer->GetLevelUpDisabled())
+        if (bCanChange && !pPlayer->GetPolymorphed())
         {
             if (pPlayer->GetHenchmanCombatModeType(nHenchman) != HENCHMAN_MODE_TYPE_ATTACK &&
                 pPlayer->GetHenchmanCombatModeType(nHenchman) != HENCHMAN_MODE_TYPE_BOTH)
@@ -440,12 +440,12 @@ void CPanelHenchmen::UpdateCombatModeLabel(int nPanelHenchman)
             C2DA* pModes = g_pRules->Get2DArrays()->Get2DA(TWODA_COMBATMODES);
             int nTitle = pModes->GetINTEntry(nCombatMode, HENCHMEN_MODES_TITLE);
             CExoString sMode = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_TACTIC, TRUE, 0) + g_pAppBase->GetTlkTable()->GetSimpleString(nTitle, TRUE, 0);
-            m_lblMode.m_bEnabled = TRUE;
+            m_lblMode.m_bVisible = TRUE;
             m_lblMode.m_cText.m_cParams.SetText(sMode);
         }
         else
         {
-            m_lblMode.m_bEnabled = FALSE;
+            m_lblMode.m_bVisible = FALSE;
         }
         int nShown = nPanelHenchman;
         if (pActiveControl == &m_btnBack)

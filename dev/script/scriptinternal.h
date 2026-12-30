@@ -720,8 +720,8 @@ public:
     BOOL Test_CompareFileInclusion(CExoString& sFirstAlias, CExoString& sSecondAlias, CExoStringList* pList, unsigned short nResType);
     void SetAutomaticCleanUpAfterCompiles(BOOL bValue);
     void CleanUpAfterCompiles();
-    void SetCompileConditionalFile(BOOL nValue);
-    void SetCompileConditionalOrMain(BOOL nValue);
+    void SetCompileConditionalFile(BOOL bValue);
+    void SetCompileConditionalOrMain(BOOL bValue);
     int CompileFile(const CExoString& sFileName);
     int CompileScriptChunk(const CExoString& sScriptChunk);
     int CompileScriptConditional(const CExoString& sScriptConditional);
@@ -1051,7 +1051,7 @@ public:
     void ToggleWatchWindowExpansion(CExoString sLineNumber);
     unsigned char* LoadScriptLine(unsigned char* pResourceData, unsigned long nResourceSize, unsigned long nOffsetStart,
                                   unsigned long* pnOffsetEnd, BOOL bIncludeReturns);
-    char* LoadDebugInfoLine(char* pResourceData, unsigned long nResourceSize, unsigned long nOffsetStart,
+    char* LoadDebugInfoLine(unsigned char* pResourceData, unsigned long nResourceSize, unsigned long nOffsetStart,
                             unsigned long* pnOffsetEnd);
     BOOL LoadDebugInfo(CVirtualMachineDebugLoader* pDebugLoader);
     int GenerateFunctionIDFromInstructionPointer(int nIP);

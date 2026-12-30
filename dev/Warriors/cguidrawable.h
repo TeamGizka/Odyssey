@@ -67,7 +67,7 @@ public:
     Vector m_vColor;
     float m_fAlpha;
     unsigned long m_nAlignment : 6;
-    unsigned long m_bHilightText : 1;
+    unsigned long m_bPulsing : 1;
     unsigned long m_nTextFlagsUnused : 25;
     CGuiText* m_pText;
 };

@@ -749,13 +749,13 @@ void CAIMaster::ClearDelayedConversation(CAIEventNode* pNode, CScriptEvent* pEve
         CGameObject* pCaller = g_pAppBase->GetCampaign()->GetGameObject(pNode->m_oidCaller);
         if (pCaller)
         {
-            pCaller->SetLockOrientation(FALSE);
+            pCaller->SetHasDelayedConversation(FALSE);
         }
 
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(pNode->m_oidObject);
         if (pObject)
         {
-            pObject->SetLockOrientation(FALSE);
+            pObject->SetHasDelayedConversation(FALSE);
         }
     }
 
@@ -764,7 +764,7 @@ void CAIMaster::ClearDelayedConversation(CAIEventNode* pNode, CScriptEvent* pEve
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(pNode->m_oidObject);
         if (pObject)
         {
-            pObject->SetLockOrientation(FALSE);
+            pObject->SetHasDelayedConversation(FALSE);
         }
     }
 }

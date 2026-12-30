@@ -445,7 +445,7 @@ void CPanelInGameLoop::CreatePanel()
     {
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         int nPoints = pPlayer->m_nUnspentStylePoints;
-        BOOL bDisabled = pPlayer->GetLevelUpDisabled();
+        BOOL bDisabled = pPlayer->GetPolymorphed();
         BOOL bLevelUp = nPoints & (pPlayer != NULL) & !bDisabled & (m_sWorldMapArea.GetLength() <= 0);
         if (!m_bLocked & bLevelUp)
         {
@@ -635,11 +635,11 @@ void CPanelInGameLoop::CreateCurrentPage()
     case INGAMELOOP_TAB_LEVEL_UP:
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHARACTER_LEVEL_UP, 0);
         bDisabled = (E3 == BUILDTYPE_E3);
-        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPolymorphed())
         {
             bDisabled = TRUE;
         }
-        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPolymorphed())
         {
             bDisabled = TRUE;
         }
@@ -647,7 +647,7 @@ void CPanelInGameLoop::CreateCurrentPage()
     case INGAMELOOP_TAB_HENCHMEN:
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_HENCHMEN, 0);
         bDisabled = E3;
-        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPolymorphed())
         {
             bDisabled = TRUE;
         }
@@ -655,7 +655,7 @@ void CPanelInGameLoop::CreateCurrentPage()
     case INGAMELOOP_TAB_STYLE:
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_STYLE, 0);
         bDisabled = E3;
-        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPolymorphed())
         {
             bDisabled = TRUE;
         }
@@ -664,7 +664,7 @@ void CPanelInGameLoop::CreateCurrentPage()
     case INGAMELOOP_TAB_AMULET:
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_AMULET, 0);
         bDisabled = Kiosk;
-        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPolymorphed())
         {
             bDisabled = TRUE;
         }
@@ -688,7 +688,7 @@ void CPanelInGameLoop::CreateCurrentPage()
             m_pManager->BringPanelToFront(m_pManager->AsWarriorsManager()->GetPanel(PANEL_E3_DISABLED));
         }
 
-        if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
+        if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPolymorphed())
         {
             m_pManager->AsWarriorsManager()->BringPanelToFront(m_pManager->AsWarriorsManager()->GetPanel(PANEL_E3_DISABLED));
             CPanelE3Disabled* pDisabled = (CPanelE3Disabled*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_E3_DISABLED);
@@ -1017,11 +1017,11 @@ void CPanelInGameLoop::LockCurrentPage(BOOL bLock)
         {
             if (bLock && nTab == m_iCurrentTab)
             {
-                g_TabButtons[nTab].m_pLabel->m_bEnabled = TRUE;
+                g_TabButtons[nTab].m_pLabel->m_bVisible = TRUE;
             }
             else
             {
-                g_TabButtons[nTab].m_pLabel->m_bEnabled = !bLock;
+                g_TabButtons[nTab].m_pLabel->m_bVisible = !bLock;
             }
         }
     }
@@ -1074,7 +1074,7 @@ void CPanelInGameLoop::CheckJournalTab()
     if (pManager->GetPanel(PANEL_PLAYER_STATUS) != NULL)
     {
         pManager = m_pManager->AsWarriorsManager();
-        m_btnJournalPulse.m_bEnabled = ((CPanelPlayerStatus*)pManager->GetPanel(PANEL_PLAYER_STATUS))->IsStatusActive(PLAYER_STATUS_JOURNAL_UPDATED);
+        m_btnJournalPulse.m_bVisible = ((CPanelPlayerStatus*)pManager->GetPanel(PANEL_PLAYER_STATUS))->IsStatusActive(PLAYER_STATUS_JOURNAL_UPDATED);
     }
 }
 

@@ -1913,13 +1913,13 @@ PartCloth::~PartCloth()
     delete[] m_pPositions;
     delete[] m_pNormals;
     delete[] m_pOldPositions;
-    ((MdlNodeCloth*)m_pNode)->ReleaseVertexBuffer(m_nVertexPool);
+    ((MdlNodeCloth*)m_pMdlNode)->ReleaseVertexBuffer(m_nVertexPool);
 }
 
 // PC 0x0059D3C0
 void PartCloth::Move(Vector& vPosition, Quaternion& qOrientation)
 {
-    MdlNodeCloth* pNode = (MdlNodeCloth*)m_pNode;
+    MdlNodeCloth* pNode = (MdlNodeCloth*)m_pMdlNode;
     Vector vVertex;
     for (int i = 0; i < pNode->m_nVertexCount; i++)
     {
@@ -1935,7 +1935,7 @@ void PartCloth::Move(Vector& vPosition, Quaternion& qOrientation)
 // PC 0x0059D5D0
 void PartCloth::Translate(Vector& vOffset)
 {
-    MdlNodeCloth* pNode = (MdlNodeCloth*)m_pNode;
+    MdlNodeCloth* pNode = (MdlNodeCloth*)m_pMdlNode;
     for (int i = 0; i < pNode->m_nVertexCount; i++)
     {
         m_pPositions[i] += vOffset;
@@ -1945,7 +1945,7 @@ void PartCloth::Translate(Vector& vOffset)
 // PC 0x0059D650
 void PartCloth::MoveToPartSpace(Vector& vPosition, Quaternion& qOrientation)
 {
-    MdlNodeCloth* pNode = (MdlNodeCloth*)m_pNode;
+    MdlNodeCloth* pNode = (MdlNodeCloth*)m_pMdlNode;
     for (int i = 0; i < pNode->m_nVertexCount; i++)
     {
         m_pPositions[i] = -qOrientation * (m_pPositions[i] - vPosition);
@@ -1956,7 +1956,7 @@ void PartCloth::MoveToPartSpace(Vector& vPosition, Quaternion& qOrientation)
 // PC 0x0059DA60
 void PartCloth::MoveToWorldSpace(Vector& vPosition, Quaternion& qOrientation)
 {
-    MdlNodeCloth* pNode = (MdlNodeCloth*)m_pNode;
+    MdlNodeCloth* pNode = (MdlNodeCloth*)m_pMdlNode;
     for (int i = 0; i < pNode->m_nVertexCount; i++)
     {
         m_pPositions[i] = qOrientation * m_pPositions[i] + vPosition;
@@ -2330,9 +2330,9 @@ Part* MdlNode::InternalCreateInstance()
 // PC 0x0059DF50
 void Part::ResetDefaultValues()
 {
-    m_vPosition = m_pNode->m_vPosition;
-    m_qOrientation = m_pNode->m_qOrientation;
-    m_fScale = m_pNode->m_fScale;
+    m_vPosition = m_pMdlNode->m_vPosition;
+    m_qOrientation = m_pMdlNode->m_qOrientation;
+    m_fScale = m_pMdlNode->m_fScale;
 }
 // PC 0x0059DF90
 void PartLight::OnGobCreated()
@@ -2342,7 +2342,7 @@ void PartLight::OnGobCreated()
 // PC 0x0059DFA0
 void PartLight::ResetDefaultValues()
 {
-    MdlNodeLight* pNode = (MdlNodeLight*)m_pNode;
+    MdlNodeLight* pNode = (MdlNodeLight*)m_pMdlNode;
     m_bShadow = pNode->m_bShadow;
     m_nAffectType = pNode->m_nAffectType;
     m_bAmbientOnly = pNode->m_bAmbientOnly;
@@ -2363,7 +2363,7 @@ void PartLight::ResetDefaultValues()
 // PC 0x0059E0A0
 void PartGob::ResetDefaultValues()
 {
-    MdlNodeGob* pNode = (MdlNodeGob*)m_pNode;
+    MdlNodeGob* pNode = (MdlNodeGob*)m_pMdlNode;
     m_fAccuracyMultiplier = pNode->m_fAccuracyMultiplier;
     m_fFrictionMultiplier = pNode->m_fFrictionMultiplier;
     m_fGravityMultiplier = pNode->m_fGravityMultiplier;
@@ -2386,7 +2386,7 @@ void MdlNodeSkin::InternalDestructor()
 // PC 0x0059E100
 void PartTriMesh::ResetDefaultValues()
 {
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pMdlNode;
     m_fAlpha = pNode->m_fAlpha;
     m_vReserved5C = pNode->m_vSelfIllumColor;
     m_fTextureWCoord = pNode->m_fTextureWCoord;
@@ -2459,7 +2459,7 @@ Part* CreateInstanceTree(MdlNode* pNode)
 // PC 0x005A3220
 Part::Part(MdlNode* pNode)
 {
-    m_pNode = pNode;
+    m_pMdlNode = pNode;
     m_fScale = 1.0f;
     m_bIncludeChildBounds = 0;
     m_pParent = NULL;
@@ -2550,7 +2550,7 @@ void Part::GetWorld(Vector& vPosition, Quaternion& qOrientation)
     do
     {
         _mm_prefetch((char*)&pPart->m_pParent->m_vPosition, _MM_HINT_T0);
-        if (!pPart->m_pNode->AsMdlNodeGob())
+        if (!pPart->m_pMdlNode->AsMdlNodeGob())
         {
             fW = pPart->m_qOrientation.m_fW;
             fX = pPart->m_qOrientation.m_fX;
@@ -3206,7 +3206,7 @@ bool Gob::HitCheckCollisions(Vector vStart, Vector vEnd, Vector* pHit, bool bLen
     for (int i = 0; !bHit && i < m_lstCollisions.m_nCount; i++)
     {
         PartCollision* pCollision = m_lstCollisions[i];
-        if (pCollision && (!bLensFlare || pCollision->m_pNode->AsMdlNodeCollision()->m_bBlockLensFlares) &&
+        if (pCollision && (!bLensFlare || pCollision->m_pMdlNode->AsMdlNodeCollision()->m_bBlockLensFlares) &&
             pCollision->CollideSegment(vStart, vEnd, *pHit, true))
         {
             pInfo->m_sOutputPartName = m_lstCollisions[i]->Name();
@@ -3256,7 +3256,7 @@ int PartHasMaterial(CAurPart* pPart)
     }
 
     CBaseMaterial* pMaterial = NULL;
-    MdlNode* pNode = pTriMesh->m_pNode;
+    MdlNode* pNode = pTriMesh->m_pMdlNode;
     if (pNode != NULL && pNode->IsMdlNodeTriMesh())
     {
         pMaterial = pTriMesh->m_pLocalMaterial;
@@ -3272,7 +3272,7 @@ int PartHasMaterial(CAurPart* pPart)
 bool PartTriMesh::CreateLocalMaterial(List<CBaseMaterial*>& lstMaterials,
                                       List<CNodeMaterial*>& lstNodeMaterials)
 {
-    CNodeMaterial* pNodeMaterial = m_pNode->AsMdlNodeTriMesh()->m_pNodeMaterial;
+    CNodeMaterial* pNodeMaterial = m_pMdlNode->AsMdlNodeTriMesh()->m_pNodeMaterial;
     bool bFound = false;
     if (pNodeMaterial)
     {
@@ -3586,7 +3586,7 @@ char* getmaximumlightradius(char* sArguments)
 }
 
 // PC 0x0059F590
-void Gob::SetColorShifting(Vector vColor, float fAlpha, int nFlags)
+void Gob::SetColorShifting(Vector vColor, float fAlpha, BOOL bPropagate)
 {
     m_vColor = vColor;
     m_fAlpha = fAlpha;
@@ -3598,17 +3598,17 @@ void Gob::SetColorShifting(Vector vColor, float fAlpha, int nFlags)
     {
         m_bColorShifting = 0;
     }
-    if (nFlags)
+    if (bPropagate)
     {
         DoIDEvent(AURORA_EVENT_COLOR_SHIFTING, NULL);
     }
 }
 // PC 0x0059F620
-void Gob::SetIllumination(Vector vColor, int nFlags)
+void Gob::SetIllumination(Vector vColor, BOOL bPropagate)
 {
     m_bIllumination = 1;
     m_vIllumination = vColor;
-    if (nFlags)
+    if (bPropagate)
     {
         DoIDEvent(AURORA_EVENT_ILLUMINATION, NULL);
     }
@@ -3620,15 +3620,15 @@ void Part::GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum, float fScal
     PartTriMesh* pPart = AsPartTriMesh();
     if (pPart)
     {
-        if (pPart->m_pNode->AsMdlNodeWeaponTrail() || pPart->m_pNode->AsMdlNodeCloth())
+        if (pPart->m_pMdlNode->AsMdlNodeWeaponTrail() || pPart->m_pMdlNode->AsMdlNodeCloth())
         {
             pPart = NULL;
         }
-        else if (!pPart->m_pNode->IsMdlNodeAABB() && pPart->m_pNode->AsMdlNodeTriMesh()->m_nVertexCount == 0)
+        else if (!pPart->m_pMdlNode->IsMdlNodeAABB() && pPart->m_pMdlNode->AsMdlNodeTriMesh()->m_nVertexCount == 0)
         {
             pPart = NULL;
         }
-        else if (pPart->m_pNode->IsMdlNodeAABB() && pPart->m_pNode->AsMdlNodeAABB()->m_lVertices.m_nCount == 0)
+        else if (pPart->m_pMdlNode->IsMdlNodeAABB() && pPart->m_pMdlNode->AsMdlNodeAABB()->m_lVertices.m_nCount == 0)
         {
             pPart = NULL;
         }
@@ -3640,7 +3640,7 @@ void Part::GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum, float fScal
         Vector vPosition;
         Quaternion qOrientation;
         pPart->GetWorld(vPosition, qOrientation);
-        MdlNodeTriMesh* pNode = pPart->m_pNode->AsMdlNodeTriMesh();
+        MdlNodeTriMesh* pNode = pPart->m_pMdlNode->AsMdlNodeTriMesh();
         int nVertexPool = pNode->m_pModel->AsModel()->GetVertexPool();
         int nBuffer = (int)D3DRender::LockPool(nVertexPool, 0, 0, D3DLOCK_READONLY);
         for (int i = 0; i < pNode->m_lFaces.m_nCount; i++)
@@ -3746,7 +3746,7 @@ int PartSkin::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHi
 // PC 0x005A4040
 int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pInfo, float fScale)
 {
-    MdlNodeTriMesh* pMesh = m_pNode->AsMdlNodeTriMesh();
+    MdlNodeTriMesh* pMesh = m_pMdlNode->AsMdlNodeTriMesh();
     if (!pInfo->m_bReservedA7 || pMesh->AsMdlNodeWeaponTrail() || pMesh->m_nVertexCount == 0)
     {
         return 0;
@@ -3760,12 +3760,12 @@ int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, 
         if (fScale == 1.0f)
         {
             nHit = BoxIntersect(vStart, vEnd, pMesh->m_vMinimum - g_HitCheckBoxExpansion,
-                                pMesh->m_vMaximum + g_HitCheckBoxExpansion, pHit);
+                                pMesh->m_vBMax + g_HitCheckBoxExpansion, pHit);
         }
         else
         {
             nHit = BoxIntersect(vStart, vEnd, pMesh->m_vMinimum * fScale - g_HitCheckBoxExpansion,
-                                pMesh->m_vMaximum * fScale + g_HitCheckBoxExpansion, pHit);
+                                pMesh->m_vBMax * fScale + g_HitCheckBoxExpansion, pHit);
         }
         if (nHit)
         {
@@ -3789,14 +3789,14 @@ int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, 
 
     if (fScale == 1.0f)
     {
-        if (!BoxIntersect(vStart, vEnd, pMesh->m_vMinimum, pMesh->m_vMaximum))
+        if (!BoxIntersect(vStart, vEnd, pMesh->m_vMinimum, pMesh->m_vBMax))
         {
             return 0;
         }
     }
     else
     {
-        if (!BoxIntersect(vStart, vEnd, pMesh->m_vMinimum * fScale, pMesh->m_vMaximum * fScale))
+        if (!BoxIntersect(vStart, vEnd, pMesh->m_vMinimum * fScale, pMesh->m_vBMax * fScale))
         {
             return 0;
         }
@@ -3829,9 +3829,9 @@ int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, 
         case Aurora::PRIMITIVE_TRIANGLE_STRIP:
             {
                 anVertexIndices[0] = pIndices[i];
-                int bOdd = i & 1;
-                anVertexIndices[1] = pIndices[i + 2] * bOdd + pIndices[i + 1] * (1 - bOdd);
-                anVertexIndices[2] = pIndices[i + 1] * bOdd + pIndices[i + 2] * (1 - bOdd);
+                int nOdd = i & 1;
+                anVertexIndices[1] = pIndices[i + 2] * nOdd + pIndices[i + 1] * (1 - nOdd);
+                anVertexIndices[2] = pIndices[i + 1] * nOdd + pIndices[i + 2] * (1 - nOdd);
             }
             break;
         case Aurora::PRIMITIVE_TRIANGLES:
@@ -4053,12 +4053,12 @@ int PartAABB::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHi
     }
 
     aabb_direction_heuristic = 0;
-    aabb_mesh = m_pNode->AsMdlNodeAABB();
+    aabb_mesh = m_pMdlNode->AsMdlNodeAABB();
     aabb_hitinfo = pInfo;
     aabb_direction_heuristic |= (1 << (vStart.m_fX < vEnd.m_fX ? AABB::POSITIVE_X : AABB::NEGATIVE_X));
     aabb_direction_heuristic |= (1 << (vStart.m_fY < vEnd.m_fY ? AABB::POSITIVE_Y : AABB::NEGATIVE_Y));
     aabb_direction_heuristic |= (1 << (vStart.m_fZ < vEnd.m_fZ ? AABB::POSITIVE_Z : AABB::NEGATIVE_Z));
-    int nHit = HitCheckAABBnode(m_pNode->AsMdlNodeAABB()->m_pAABBTree, vStart, vEnd, fScale);
+    int nHit = HitCheckAABBnode(m_pMdlNode->AsMdlNodeAABB()->m_pAABBTree, vStart, vEnd, fScale);
     if (nHit && pHit)
     {
         *pHit = vEnd;
@@ -4070,7 +4070,7 @@ int PartAABB::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHi
 void PartAABB::GetTrianglesInCapsule(const Vector& vStart, const Vector& vEnd, float fRadius, List<int>& lstTriangles)
 {
     aabb_direction_heuristic = 0;
-    aabb_mesh = m_pNode->AsMdlNodeAABB();
+    aabb_mesh = m_pMdlNode->AsMdlNodeAABB();
     aabb_direction_heuristic |= (1 << (vStart.m_fX < vEnd.m_fX ? AABB::POSITIVE_X : AABB::NEGATIVE_X));
     aabb_direction_heuristic |= (1 << (vStart.m_fY < vEnd.m_fY ? AABB::POSITIVE_Y : AABB::NEGATIVE_Y));
     aabb_direction_heuristic |= (1 << (vStart.m_fZ < vEnd.m_fZ ? AABB::POSITIVE_Z : AABB::NEGATIVE_Z));
@@ -4124,7 +4124,7 @@ CAurPart* Part::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pIn
     if (nHit && (!pInfo->m_nResult || nHit != HIT_GEOM_EXCLUDED))
     {
         pHitPart = this;
-        if (m_pNode->m_pModel)
+        if (m_pMdlNode->m_pModel)
         {
             hitpartname = Name();
             pInfo->m_sOutputPartName = Name();
@@ -4266,7 +4266,7 @@ void PartTriMesh::GetMinimumSphere(Vector& vPosition, float& fRadius)
 {
     Part::GetMinimumSphere(vPosition, fRadius);
 
-    MdlNodeTriMesh* pNode = m_pNode->AsMdlNodeTriMesh();
+    MdlNodeTriMesh* pNode = m_pMdlNode->AsMdlNodeTriMesh();
     float fMeshRadius = pNode->m_fSphereRadius;
     Vector vMeshCenter = pNode->m_vSphereCenter;
     float fLargeRadius = fMeshRadius < fRadius ? fRadius : fMeshRadius;
@@ -4320,7 +4320,7 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
         char* pAllocated = 0;
         PartTransform* pStack = (PartTransform*)(((unsigned long)acStack + BOUNDING_BOX_STACK_ALIGNMENT) & ~(BOUNDING_BOX_STACK_ALIGNMENT - 1));
         int nParts;
-        MdlNode* pNode = pRoot->m_pNode;
+        MdlNode* pNode = pRoot->m_pMdlNode;
         if (pNode->IsMdlNodeGob())
         {
             nParts = 1;
@@ -4469,26 +4469,26 @@ int PartEmitter::GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fR
 int PartTriMesh::GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius,
                                    AuroraBoundsType nType)
 {
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
-    if (equal(pNode->m_vMinimum, pNode->m_vMaximum) || m_fAlpha < 0.001)
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pMdlNode;
+    if (equal(pNode->m_vMinimum, pNode->m_vBMax) || m_fAlpha < 0.001)
     {
         return 0;
     }
     vMinimum = pNode->m_vMinimum;
-    vMaximum = pNode->m_vMaximum;
+    vMaximum = pNode->m_vBMax;
     return 2;
 }
 // PC 0x005A0640
 int PartSkin::GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius,
                                 AuroraBoundsType nType)
 {
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
-    if (equal(pNode->m_vMinimum, pNode->m_vMaximum) || m_fAlpha < 0.001)
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pMdlNode;
+    if (equal(pNode->m_vMinimum, pNode->m_vBMax) || m_fAlpha < 0.001)
     {
         return 0;
     }
-    float fLength = magnitude(pNode->m_vMaximum - pNode->m_vMinimum);
-    vMinimum = (pNode->m_vMinimum + pNode->m_vMaximum) / 2.0f;
+    float fLength = magnitude(pNode->m_vBMax - pNode->m_vMinimum);
+    vMinimum = (pNode->m_vMinimum + pNode->m_vBMax) / 2.0f;
     fLength *= 0.5f;
     fRadius = fLength * 1.15f;
     return 3;
@@ -4513,7 +4513,7 @@ int PartCloth::GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRad
         vMaximum = m_vMaximum;
         return 2;
     }
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pMdlNode;
     Quaternion qOrientation;
     GetWorld(vMinimum, qOrientation);
     fRadius = pNode->m_fSphereRadius;
@@ -4538,8 +4538,8 @@ static void findallmaterials(Part* pPart, List<CBaseMaterial*>& lMaterials)
     if (pTriMesh)
     {
         CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial;
-        if (pTriMesh->m_pNode->IsMdlNodeTriMesh())
-            pNodeMaterial = ((MdlNodeTriMesh*)pTriMesh->m_pNode)->m_pNodeMaterial;
+        if (pTriMesh->m_pMdlNode->IsMdlNodeTriMesh())
+            pNodeMaterial = ((MdlNodeTriMesh*)pTriMesh->m_pMdlNode)->m_pNodeMaterial;
         if (pMaterial)
         {
             lMaterials.AddUnique(pMaterial);
@@ -4624,7 +4624,7 @@ int Gob::RestoreTexture()
     for (int i = 0; i < lParts.m_nCount; i++)
     {
         PartTriMesh* pPart = lParts[i];
-        MdlNodeTriMesh* pNode = pPart->m_pNode->AsMdlNodeTriMesh();
+        MdlNodeTriMesh* pNode = pPart->m_pMdlNode->AsMdlNodeTriMesh();
         if (pPart->m_pLocalMaterial)
         {
             pPart->m_pLocalMaterial->ReplaceTexture0(pNode->m_pNodeMaterial->m_asTextures[0]);
@@ -4647,7 +4647,7 @@ int PartSetCanDownSample(Part* pPart, char bCanDownSample)
 {
     int nChanged = 0;
     PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
-    MdlNodeTriMesh* pMesh = pPart->m_pNode->AsMdlNodeTriMesh();
+    MdlNodeTriMesh* pMesh = pPart->m_pMdlNode->AsMdlNodeTriMesh();
     if (pTriMesh != NULL && pMesh != NULL)
     {
         CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial ? pTriMesh->m_pLocalMaterial : pMesh->m_pNodeMaterial;
@@ -4697,7 +4697,7 @@ void GetAllNamedTextures(Part* pPart, List<CAurTexture*>& lTextures, char* sName
     PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
     if (pTriMesh)
     {
-        MdlNodeTriMesh* pNode = pTriMesh->m_pNode->AsMdlNodeTriMesh();
+        MdlNodeTriMesh* pNode = pTriMesh->m_pMdlNode->AsMdlNodeTriMesh();
         CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial ? pTriMesh->m_pLocalMaterial : pNode->m_pNodeMaterial;
         if (pMaterial)
         {
@@ -4982,7 +4982,7 @@ char* EditCloth(char* sArguments)
     {
         return "Part is not a cloth.\n";
     }
-    MdlNodeCloth* pNode = pCloth->m_pNode->AsMdlNodeCloth();
+    MdlNodeCloth* pNode = pCloth->m_pMdlNode->AsMdlNodeCloth();
 
     if (stricmp(sProperty, "friction") == 0)
     {
@@ -5025,7 +5025,7 @@ void Gob::ProcessClothHookups()
     for (int i = 0; i < m_lstCloths.m_nCount; i++)
     {
         PartCloth* pCloth = m_lstCloths[i];
-        MdlNodeCloth* pNode = pCloth->m_pNode->AsMdlNodeCloth();
+        MdlNodeCloth* pNode = pCloth->m_pMdlNode->AsMdlNodeCloth();
         if (!pNode)
             return;
         int j;
@@ -5072,7 +5072,7 @@ void Gob::ProcessDanglyBones()
     for (int i = 0; i < lDanglyBones.m_nCount; i++)
     {
         PartDanglyBone* pDanglyBone = lDanglyBones[i];
-        MdlNodeDanglyBone* pNode = pDanglyBone->m_pNode->AsMdlNodeDanglyBone();
+        MdlNodeDanglyBone* pNode = pDanglyBone->m_pMdlNode->AsMdlNodeDanglyBone();
         if (!pNode)
             return;
         for (int j = 0; j < pNode->m_lCollisionVolumes.m_nCount; j++)
@@ -5139,7 +5139,7 @@ bool PartHasTransparency(Part* pPart, char* sReason, int nReasonSize)
         CBaseMaterial* pMaterial = pMesh->m_pLocalMaterial;
         if (pMaterial == NULL)
         {
-            MdlNodeTriMesh* pNode = pMesh->m_pNode->AsMdlNodeTriMesh();
+            MdlNodeTriMesh* pNode = pMesh->m_pMdlNode->AsMdlNodeTriMesh();
             if (pNode)
             {
                 pMaterial = pNode->m_pNodeMaterial;
@@ -5286,7 +5286,7 @@ void ChangePartTexturePrefix(Part* pPart, void* pData)
     if (pTriMesh)
     {
         char sTexture[32];
-        safestrcpy(sTexture, pTriMesh->m_pNode->AsMdlNodeTriMesh()->m_sTexture1, 32);
+        safestrcpy(sTexture, pTriMesh->m_pMdlNode->AsMdlNodeTriMesh()->m_sTexture1, 32);
         memcpy(sTexture, pData, strlen((char*)pData));
         if (pTriMesh->m_pTexture1)
         {
@@ -5325,7 +5325,7 @@ void CreateReferenceObjects(Gob* pGob, Part* pPart)
     PartReference* pReference = pPart->AsPartReference();
     if (pReference)
     {
-        pReference->m_pReferenceObject = MdlNodeReference::CreateReferenceObject(pReference->m_pNode);
+        pReference->m_pReferenceObject = MdlNodeReference::CreateReferenceObject(pReference->m_pMdlNode);
         if (pReference->m_pReferenceObject)
             pReference->m_pReferenceObject->AttachToObject(pGob, pReference->Name(), ATTACH_NORMAL, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
     }
@@ -5670,7 +5670,7 @@ void Gob::ReattachReference(CAurObject* pObject, char* sPart)
         PartReference* pReference = pPart->AsPartReference();
         if (pReference)
         {
-            MdlNodeReference* pNode = pReference->m_pNode->AsMdlNodeReference();
+            MdlNodeReference* pNode = pReference->m_pMdlNode->AsMdlNodeReference();
             if (pNode && pNode->m_bReattachable && pReference->m_pReferenceObject)
             {
                 if (pObject)
@@ -5961,7 +5961,7 @@ char* controlpart(char* sArguments)
     }
 
     MdlNodeAnim* pNode = new MdlNodeAnim(NULL);
-    pNode->m_nAnimatedNodeType = pPart->m_pNode->m_nNodeType;
+    pNode->m_nAnimatedNodeType = pPart->m_pMdlNode->m_nNodeType;
     bool bReportKeys = pGob->m_lstAnimRuns.m_nCount ? pGob->m_lstAnimRuns[0]->m_pAnimation->m_bGobAnimation : false;
     pNode->ParseFieldDispatch(skipspace(sArguments + nLength));
     pNode->Control(pPart, bReportKeys, 0.0f, 0.0f, 1.0f);
@@ -5994,7 +5994,7 @@ bool AurControlPart(char* sCommand)
     }
 
     MdlNodeAnim* pNode = new MdlNodeAnim(NULL);
-    pNode->m_nAnimatedNodeType = pPart->m_pNode->m_nNodeType;
+    pNode->m_nAnimatedNodeType = pPart->m_pMdlNode->m_nNodeType;
     bool bReportKeys = pGob->m_lstAnimRuns.m_nCount ? pGob->m_lstAnimRuns[0]->m_pAnimation->m_bGobAnimation : false;
     pNode->ParseFieldDispatch(skipspace(sCommand + nLength));
     pNode->Control(pPart, bReportKeys, 0.0f, 0.0f, 1.0f);
@@ -6299,14 +6299,14 @@ MdlNodeBinarySize MdlNodeTriMesh::SizeTriMeshParts()
 PartDanglyBone::PartDanglyBone(MdlNode* pNode)
     : Part(pNode)
 {
-    m_vPosition = m_pNode->m_vPosition;
-    m_qOrientation = m_pNode->m_qOrientation;
-    float fDampening = m_pNode->AsMdlNodeDanglyBone()->m_fDampening;
-    float fVariance = m_pNode->AsMdlNodeDanglyBone()->m_fDampeningVariance;
+    m_vPosition = m_pMdlNode->m_vPosition;
+    m_qOrientation = m_pMdlNode->m_qOrientation;
+    float fDampening = m_pMdlNode->AsMdlNodeDanglyBone()->m_fDampening;
+    float fVariance = m_pMdlNode->AsMdlNodeDanglyBone()->m_fDampeningVariance;
     float fRandom = (float)rand() / RAND_MAX;
     float fOffset = 2.0f * (fRandom - 0.5f) * fVariance;
     m_fDampening = fDampening + fOffset;
-    m_vBoneDirection = m_pNode->m_qOrientation.xdir();
+    m_vBoneDirection = m_pMdlNode->m_qOrientation.xdir();
     m_vAngularAxis = Vector(1.0f, 0.0f, 0.0f);
     m_fAngularSpeed = 0.0f;
     m_vPreviousPosition = Vector(0.0f, 0.0f, 0.0f);
@@ -6351,7 +6351,7 @@ void MakeInlinePartList(Part* pPart, List<Part*>& lstParts)
 // PC 0x005A9BF0
 void PartDanglyBone::SetToDefaultPosition(const Vector& vPosition, const Quaternion& qOrientation)
 {
-    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
+    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pMdlNode;
     m_vBoneDirection = (qOrientation * pNode->m_qOrientation).xdir();
     m_qOrientation = pNode->m_qOrientation;
     SetupAnimationState(DANGLY_BONE_STATE_PHYSICAL, vPosition, qOrientation, false);
@@ -6394,11 +6394,11 @@ char* DB_Mass(char* sArguments)
 
     if (nArguments == 3)
     {
-        MdlNodeDanglyBone* pNode = pPart->m_pNode->AsMdlNodeDanglyBone();
+        MdlNodeDanglyBone* pNode = pPart->m_pMdlNode->AsMdlNodeDanglyBone();
         pNode->m_fMass = fValue;
         pNode->m_fInverseMass = fValue != 0.0f ? 1.0f / fValue : 0.0f;
     }
-    safesprintf(g_sConsoleBuffer, 1024, "Mass is: %f", pPart->m_pNode->AsMdlNodeDanglyBone()->m_fMass);
+    safesprintf(g_sConsoleBuffer, 1024, "Mass is: %f", pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_fMass);
     return g_sConsoleBuffer;
 }
 
@@ -6429,9 +6429,9 @@ char* DB_Length(char* sArguments)
 
     if (nArguments == 3)
     {
-        pPart->m_pNode->AsMdlNodeDanglyBone()->m_fLength = fValue;
+        pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_fLength = fValue;
     }
-    safesprintf(g_sConsoleBuffer, 1024, "Length is: %f", pPart->m_pNode->AsMdlNodeDanglyBone()->m_fLength);
+    safesprintf(g_sConsoleBuffer, 1024, "Length is: %f", pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_fLength);
     return g_sConsoleBuffer;
 }
 
@@ -6495,9 +6495,9 @@ char* DB_Radius(char* sArguments)
 
     if (nArguments == 3)
     {
-        pPart->m_pNode->AsMdlNodeDanglyBone()->m_fRadius = fValue;
+        pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_fRadius = fValue;
     }
-    safesprintf(g_sConsoleBuffer, 1024, "Radius is: %f", pPart->m_pNode->AsMdlNodeDanglyBone()->m_fRadius);
+    safesprintf(g_sConsoleBuffer, 1024, "Radius is: %f", pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_fRadius);
     return g_sConsoleBuffer;
 }
 
@@ -6528,9 +6528,9 @@ char* DB_LocalGravity(char* sArguments)
 
     if (nArguments == 5)
     {
-        pPart->m_pNode->AsMdlNodeDanglyBone()->m_vLocalGravity = vGravity;
+        pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_vLocalGravity = vGravity;
     }
-    vGravity = pPart->m_pNode->AsMdlNodeDanglyBone()->m_vLocalGravity;
+    vGravity = pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_vLocalGravity;
     safesprintf(g_sConsoleBuffer, 1024, "Local Gravity is: (%f, %f, %f)", vGravity.m_fX, vGravity.m_fY, vGravity.m_fZ);
     return g_sConsoleBuffer;
 }
@@ -6562,9 +6562,9 @@ char* DB_GlobalGravity(char* sArguments)
 
     if (nArguments == 5)
     {
-        pPart->m_pNode->AsMdlNodeDanglyBone()->m_vGlobalGravity = vGravity;
+        pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_vGlobalGravity = vGravity;
     }
-    vGravity = pPart->m_pNode->AsMdlNodeDanglyBone()->m_vGlobalGravity;
+    vGravity = pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_vGlobalGravity;
     safesprintf(g_sConsoleBuffer, 1024, "Global Gravity is: (%f, %f, %f)", vGravity.m_fX, vGravity.m_fY, vGravity.m_fZ);
     return g_sConsoleBuffer;
 }
@@ -6656,7 +6656,7 @@ void Gob::SetLocalMaterials(List<unsigned int>& lstParts, List<char*>& lstMateri
         {
             continue;
         }
-        MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pMesh->m_pNode;
+        MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pMesh->m_pMdlNode;
         CNodeMaterial* pNodeMaterial = pNode->m_pNodeMaterial;
         if (pNodeMaterial == NULL)
         {
@@ -6710,7 +6710,7 @@ bool Gob::SetOverrideMaterials(List<unsigned int>& lstParts, List<char*>& lstMat
             {
                 continue;
             }
-            MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pMesh->m_pNode;
+            MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pMesh->m_pMdlNode;
             int nIndex = -1;
             for (int j = 0; j < lstParts.m_nCount; j++)
             {
@@ -6887,7 +6887,7 @@ char* gobsetpartlocalbinarymaterial(char* sArguments)
 // PC 0x005A13E0
 void PartCloth::GetWorld(Vector& vPosition, Quaternion& qOrientation)
 {
-    MdlNodeCloth* pNode = (MdlNodeCloth*)m_pNode;
+    MdlNodeCloth* pNode = (MdlNodeCloth*)m_pMdlNode;
     vPosition = m_pPositions[pNode->m_nCenterVertex];
     qOrientation = Quaternion(1.0f, 0.0f, 0.0f, 0.0f);
 }
@@ -7038,9 +7038,9 @@ void Gob::GraftShadowModel(char* sModel)
             for (int i = 0; i < lstParts.m_nCount; i++)
             {
                 Part* pPart = lstParts[i];
-                pPart->m_pShadowPart = m_pShadowGraft->GetShadowPart(pPart->m_pNode->m_nNodeID);
+                pPart->m_pShadowPart = m_pShadowGraft->GetShadowPart(pPart->m_pMdlNode->m_nNodeID);
                 if (pPart->m_pShadowPart &&
-                    stricmp(pPart->m_pNode->TranslateNodeName(), pPart->m_pShadowPart->m_pNode->TranslateNodeName()))
+                    stricmp(pPart->m_pMdlNode->TranslateNodeName(), pPart->m_pShadowPart->m_pMdlNode->TranslateNodeName()))
                 {
                     pPart->m_pShadowPart = NULL;
                 }
@@ -7151,7 +7151,7 @@ void Gob::SetupShadowGraftBones()
 // PC 0x005A15D0
 void Gob::BillBoard(Camera* pCamera)
 {
-    MdlNodeGob* pNode = m_pPartGob->m_pNode->AsMdlNodeGob();
+    MdlNodeGob* pNode = m_pPartGob->m_pMdlNode->AsMdlNodeGob();
     Vector vCamera = cmul(pCamera->m_vPosition - m_vPosition, pNode->m_vBillBoardAxis);
     float fRoll = Roll(m_qOrientation);
     m_qOrientation = YawPitchRoll(Yaw(m_qOrientation), Pitch(m_qOrientation), 0.0f);
@@ -7184,7 +7184,7 @@ void Gob::ISRDoPreRendering(Scene* pScene, float fDistance)
     {
         ProcessGob();
     }
-    if (m_pPartGob != NULL && m_pPartGob->m_pNode->AsMdlNodeGob()->m_bBillBoardGob)
+    if (m_pPartGob != NULL && m_pPartGob->m_pMdlNode->AsMdlNodeGob()->m_bBillBoardGob)
     {
         BillBoard(CurrentCamera);
     }
@@ -7351,7 +7351,7 @@ void PartAABB::EndVertexAccess()
 // PC 0x005AB0D0
 Vector* PartAABB::GetVertex(int nIndex)
 {
-    return &((MdlNodeAABB*)m_pNode)->m_lVertices[nIndex];
+    return &((MdlNodeAABB*)m_pMdlNode)->m_lVertices[nIndex];
 }
 
 char* outputmodel(char* sArguments)

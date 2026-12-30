@@ -986,7 +986,7 @@ float CPlayerControlCamRelative::GetAcceleration()
 {
     if (GetPlayer())
     {
-        return GetPlayer()->m_pAppearance->m_fRunAcceleration;
+        return GetPlayer()->m_pAppearance->m_fDriveAcceleration;
     }
     return DEFAULT_MAX_ACCELERATION;
 }
@@ -995,7 +995,7 @@ void CPlayerControlCamRelative::SetAcceleration(float fAcceleration)
 {
     if (GetPlayer())
     {
-        GetPlayer()->m_pAppearance->m_fRunAcceleration = fAcceleration;
+        GetPlayer()->m_pAppearance->m_fDriveAcceleration = fAcceleration;
     }
 }
 
@@ -1009,5 +1009,5 @@ void CPlayerControlCamRelative::ResestInput()
 
 float CPlayerControlCamRelative::GetMaxAcceleration()
 {
-    return GetPlayer() ? GetPlayer()->m_pAppearance->m_fRunAcceleration : DEFAULT_MAX_ACCELERATION;
+    return GetPlayer() ? GetPlayer()->m_pAppearance->m_fDriveAcceleration : DEFAULT_MAX_ACCELERATION;
 }

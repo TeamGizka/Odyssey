@@ -29,12 +29,12 @@ CAnimMoveStorage::CAnimMoveStorage()
     m_nTimeBuffer = 0;
     m_nSpellId = -1;
     m_cImpactScript = "";
-    m_nNextMove = -1;
+    m_nEffectId = -1;
     m_nEffectParameter = 0;
-    m_nImpactEffect = -1;
-    m_nCrustEffect = -1;
-    m_bBreaksSlam = FALSE;
-    m_nWeaponStreak = 0;
+    m_nImpactVisualVFXId = -1;
+    m_nMoveVisualEffectId = -1;
+    m_bUnblockable = FALSE;
+    m_bWeaponStreak = 0;
     m_fReserved144 = -1.0f;
     m_nReserved148 = 0;
     m_nReserved152 = 0;

@@ -83,8 +83,8 @@ public:
 
     int m_nActionId;
     unsigned long m_anParamType[MAX_ACTION_PARAMETERS];
-    void* m_apParam[MAX_ACTION_PARAMETERS];
-    unsigned short m_nGroupId;
+    void* m_pParameter[MAX_ACTION_PARAMETERS];
+    unsigned short m_nGroupActionId;
     unsigned short m_nNumParams;
     unsigned short GetNumParams() const { return m_nNumParams; }
     BOOL m_bInterruptable;
@@ -213,7 +213,7 @@ public:
     BOOL GetConversationInterruptable() { return TRUE; }
     BOOL SendConversationEntry(unsigned long nEntry, BOOL bOneLiner);
     BOOL SendConversationReplies();
-    BOOL ReplyConversation(int nReply, unsigned long oidSpeaker, BOOL bForce, unsigned long nFlags);
+    BOOL ReplyConversation(BOOL bPlayer, unsigned long nReply, BOOL bEscape, unsigned long nEntry);
     void SetConversationOwner(unsigned long oidOwner);
     void SetFloatingTextDuration(float fDuration);
     void UpdateFloatingTextDuration();
@@ -299,7 +299,7 @@ public:
     unsigned long m_oidSpellTarget;         // +76
     int m_nSpellId;                         // +80
     CObjectId m_oidLockOnTarget;            // +84
-    BOOL m_bLockOrientation;                 // +88
+    BOOL m_bDelayedConversation;                 // +88
     unsigned long m_oidDelayedConversation; // +92
     CResRef m_cConversation;                // +96
     BOOL m_bConversationOneLiner;            // +112

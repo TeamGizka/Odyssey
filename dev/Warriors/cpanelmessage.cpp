@@ -200,7 +200,7 @@ void CPanelMessage::OnSelectButton(CGuiControl* pControl, long nParam)
 {
     if (IsAnalogPressed(nParam) || nParam > 0)
     {
-        CExoArrayList<CConversationHistoryEntry*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
+        CExoArrayList<CConversationHistoryElement*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
         int nIndex = m_lbChoices.GetSelectedControl()->GetUserData();
         CExoString sVoiceOver;
         if (lHistory[nIndex]->m_cSoundBank.IsValid())
@@ -226,7 +226,7 @@ void CPanelMessage::OnButtonEnter(CGuiControl* pControl, long nParam)
         if (pButton)
         {
             pButton->m_cText.m_cParams.SetColor(m_vHilightColor);
-            CExoArrayList<CConversationHistoryEntry*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
+            CExoArrayList<CConversationHistoryElement*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
             int nIndex = pButton->GetUserData();
             float fAlpha = MESSAGE_NO_VOICE_ALPHA;
             if (lHistory[nIndex]->m_cSoundBank.IsValid())
@@ -252,7 +252,7 @@ void CPanelMessage::OnButtonExit(CGuiControl* pControl, long nParam)
         CGuiButton* pButton = pControl->AsButton();
         if (pButton)
         {
-            CExoArrayList<CConversationHistoryEntry*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
+            CExoArrayList<CConversationHistoryElement*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
             if (lHistory[pButton->GetUserData()]->m_lsSpeaker.IsEmpty())
             {
                 pButton->m_cText.m_cParams.SetColor(Vector(0.5f, 0.5f, 0.91f));

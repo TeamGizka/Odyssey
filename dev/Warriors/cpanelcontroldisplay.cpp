@@ -3418,10 +3418,10 @@ void CPanelControllerDisplay::OnSaveAndExit(CGuiControl* pControl, long nParam)
 {
     if (nWhichController != -1)
     {
-        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_1] = g_aJoysticks[nWhichController].m_anSettings[JOYACTION_FIGHT_STYLE_1];
-        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_2] = g_aJoysticks[nWhichController].m_anSettings[JOYACTION_FIGHT_STYLE_2];
-        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_3] = g_aJoysticks[nWhichController].m_anSettings[JOYACTION_FIGHT_STYLE_3];
-        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_4] = g_aJoysticks[nWhichController].m_anSettings[JOYACTION_FIGHT_STYLE_4];
+        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_1] = DefaultCtrlMaps[nWhichController].m_anSettings[JOYACTION_FIGHT_STYLE_1];
+        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_2] = DefaultCtrlMaps[nWhichController].m_anSettings[JOYACTION_FIGHT_STYLE_2];
+        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_3] = DefaultCtrlMaps[nWhichController].m_anSettings[JOYACTION_FIGHT_STYLE_3];
+        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_4] = DefaultCtrlMaps[nWhichController].m_anSettings[JOYACTION_FIGHT_STYLE_4];
     }
     m_cSettings.Save();
     g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings = m_cSettings;

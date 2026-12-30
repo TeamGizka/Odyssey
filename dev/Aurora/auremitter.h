@@ -130,7 +130,7 @@ public:
 
     void ForEachDescendant(void (*pFunction)(Part*, void*), void* pData);
 
-    MdlNode* m_pNode;
+    MdlNode* m_pMdlNode;
     Vector m_vPosition;
     Quaternion m_qOrientation;
     float m_fScale;

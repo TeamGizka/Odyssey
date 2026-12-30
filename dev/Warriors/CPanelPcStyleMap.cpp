@@ -876,7 +876,7 @@ void CPanelPcStyleMap::FadeList(CGuiListBox* pList, BOOL bEnable)
         {
             if (pButton)
             {
-                pButton->m_cText.m_cParams.m_bHilightText = !bEnable;
+                pButton->m_cText.m_cParams.m_bPulsing = !bEnable;
                 pButton->m_cHilite.m_cParams.SetPulsingAlpha(!bEnable, !bEnable, !bEnable);
             }
         }

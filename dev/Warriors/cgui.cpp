@@ -556,7 +556,7 @@ CGuiObject* CGuiPanel::HitCheckMouse(int nX, int nY)
         nY -= m_cExtent.m_nTop;
         for (int i = m_lControls.num - 1; i >= 0; i--)
         {
-            if (m_lControls[i] != NULL && m_lControls[i]->GetEnabled())
+            if (m_lControls[i] != NULL && m_lControls[i]->GetVisible())
             {
                 m_pMouseOver = m_lControls[i]->HitCheckMouse(nX, nY);
                 if (m_pMouseOver != NULL)
@@ -673,7 +673,7 @@ void CGuiPanel::Draw(float fElapsed)
             {
                 if (m_lControls[i] != NULL)
                 {
-                    if (m_lControls[i]->GetEnabled())
+                    if (m_lControls[i]->GetVisible())
                     {
                         m_lControls[i]->Draw(fElapsed);
                     }

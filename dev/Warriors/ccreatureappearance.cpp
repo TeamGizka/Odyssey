@@ -69,7 +69,7 @@ CCreatureAppearance::CCreatureAppearance(CAnimBaseHead* pAnimBase)
     m_fAnimationScale = 1.0f;
     m_fVisualEffectScale = 1.0f;
     m_nReserved12 = 0;
-    m_fRunAcceleration = 0.0f;
+    m_fDriveAcceleration = 0.0f;
     m_fReserved56 = 0.0f;
     m_fReserved60 = 0.0f;
     m_fRunSpeed = 0.0f;
@@ -77,9 +77,9 @@ CCreatureAppearance::CCreatureAppearance(CAnimBaseHead* pAnimBase)
     m_nAnimModFlags = 0;
     m_nAnimGroupsBlocked = 0;
     m_nSkeletonRow = 0;
-    m_bCanSkipBlock = FALSE;
+    m_bEvadeAI = FALSE;
     m_bFullShadows = TRUE;
-    m_bKnockbackValid = TRUE;
+    m_bPlayDamageAnimations = TRUE;
     m_pAnimBase = pAnimBase;
     m_nSpawnCrust = -1;
 }
@@ -305,41 +305,41 @@ BOOL CCreatureAppearance::CreateBodyAppearance(int nAppearance)
     CResRef cModel;
     CExoString sModel;
     C2DA* pTable = g_pRules->Get2DArrays()->GetAppearanceTable();
-    pTable->GetFLOATEntry(nAppearance, "DRIVEACCL", &m_fRunAcceleration);
+    pTable->GetFLOATEntry(nAppearance, "DRIVEACCL", &m_fDriveAcceleration);
     pTable->GetFLOATEntry(nAppearance, "DriveMaxSpeed", &m_fReserved56);
-    pTable->GetFLOATEntry(nAppearance, "DriveAnimSneak", &m_fCombatSlowSpeed);
-    pTable->GetFLOATEntry(nAppearance, "DriveAnimWalk", &m_fWalkSpeed);
-    pTable->GetFLOATEntry(nAppearance, "DriveAnimJog", &m_fInjuredSpeed);
-    pTable->GetFLOATEntry(nAppearance, "DriveAnimRun", &m_fCombatRunSpeed);
+    pTable->GetFLOATEntry(nAppearance, "DriveAnimSneak", &m_fDriveAnimSneak);
+    pTable->GetFLOATEntry(nAppearance, "DriveAnimWalk", &m_fDriveAnimWalk);
+    pTable->GetFLOATEntry(nAppearance, "DriveAnimJog", &m_fDriveAnimJog);
+    pTable->GetFLOATEntry(nAppearance, "DriveAnimRun", &m_fDriveAnimRun);
     pTable->GetINTEntry(nAppearance, "SpinRate", &m_nSpinRate);
     pTable->GetINTEntry(nAppearance, "AnimModBase", (int*)&m_nAnimModFlags);
     pTable->GetINTEntry(nAppearance, "AnimGroupsBlocked", (int*)&m_nAnimGroupsBlocked);
     pTable->GetFLOATEntry(nAppearance, "AnimMoveScale", &m_fAnimationScale);
     m_fReserved60 = m_fReserved56;
     m_fRunSpeed = m_fReserved56;
-    if (m_fRunAcceleration == 0.0f)
+    if (m_fDriveAcceleration == 0.0f)
     {
-        m_fRunAcceleration = DEFAULT_ACCELERATION;
+        m_fDriveAcceleration = DEFAULT_ACCELERATION;
     }
     if (m_fReserved56 == 0.0f)
     {
         m_fRunSpeed = m_fReserved60 = m_fReserved56 = DEFAULT_MAX_SPEED;
     }
-    if (m_fCombatSlowSpeed == 0.0f)
+    if (m_fDriveAnimSneak == 0.0f)
     {
-        m_fCombatSlowSpeed = DEFAULT_SNEAK_SPEED;
+        m_fDriveAnimSneak = DEFAULT_SNEAK_SPEED;
     }
-    if (m_fWalkSpeed == 0.0f)
+    if (m_fDriveAnimWalk == 0.0f)
     {
-        m_fWalkSpeed = DEFAULT_WALK_SPEED;
+        m_fDriveAnimWalk = DEFAULT_WALK_SPEED;
     }
-    if (m_fInjuredSpeed == 0.0f)
+    if (m_fDriveAnimJog == 0.0f)
     {
-        m_fInjuredSpeed = DEFAULT_JOG_SPEED;
+        m_fDriveAnimJog = DEFAULT_JOG_SPEED;
     }
-    if (m_fCombatRunSpeed == 0.0f)
+    if (m_fDriveAnimRun == 0.0f)
     {
-        m_fCombatRunSpeed = DEFAULT_RUN_SPEED;
+        m_fDriveAnimRun = DEFAULT_RUN_SPEED;
     }
     if (m_nAppearance == nAppearance)
     {
@@ -363,11 +363,11 @@ BOOL CCreatureAppearance::CreateBodyAppearance(int nAppearance)
     GetAnimBase()->m_pModel->SetPersonalSpace(fPersonalSpace);
     BOOL bPlayDamageAnimations = TRUE;
     pTable->GetINTEntry(nAppearance, "PlayDamageAnimations", &bPlayDamageAnimations);
-    m_bKnockbackValid = bPlayDamageAnimations;
+    m_bPlayDamageAnimations = bPlayDamageAnimations;
     pTable->GetCExoStringEntry(nAppearance, "FloatyHook", &m_sFloatyHook);
     int nEvadeAI = 0;
     pTable->GetINTEntry(nAppearance, "EvadeAI", &nEvadeAI);
-    m_bCanSkipBlock = nEvadeAI == 1;
+    m_bEvadeAI = nEvadeAI == 1;
     return TRUE;
 }
 

@@ -794,7 +794,7 @@ void CSoundSource::PlayOneShotCue(const CExoString& sCue, unsigned long nVariati
                     {
                         nIndex = 0;
                     }
-                    CSoundProperties* pProperties = pCueBank->m_pVariations[nIndex].m_pProperties;
+                    _PCSoundSound* pProperties = pCueBank->m_pVariations[nIndex].m_pProperties;
                     if (pProperties->m_b3D)
                     {
                         fMaxDistance = pProperties->m_fMaxDistance;
@@ -1410,7 +1410,7 @@ void CSoundSource::SetParameterControl(CSoundCue* pCue, CExoString sParameter, f
             if (pPCCue->m_nNotification != -1)
             {
                 CSoundVariation* pVariation = pPCCue->m_pVariation;
-                CSoundProperties* pProperties = pVariation->m_pProperties;
+                _PCSoundSound* pProperties = pVariation->m_pProperties;
                 if (!_stricmp(szParameter, "Pitch"))
                 {
                     if (pProperties->m_nLoopCount == SOUND_LOOP_FOREVER && pProperties->m_nPitch != 0)

@@ -255,10 +255,10 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
     CGuiExtent cBottom;
     if (nMove != SCORE_MOVE_NONE)
     {
-        m_lblTitle.SetEnabledFlag(FALSE);
-        m_lblName.SetEnabledFlag(FALSE);
-        m_lblScore.SetEnabledFlag(FALSE);
-        m_lblLegend.SetEnabledFlag(FALSE);
+        m_lblTitle.SetVisible(FALSE);
+        m_lblName.SetVisible(FALSE);
+        m_lblScore.SetVisible(FALSE);
+        m_lblLegend.SetVisible(FALSE);
         cIconExtent.m_nTop = m_cExtent.GetBottom();
         cNameExtent.m_nTop = m_cExtent.GetBottom();
         cScoreExtent.m_nTop = m_cExtent.GetBottom();
@@ -290,7 +290,7 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
         float fDelay = i * fStep;
         m_plblIcons[i].Initialize(cIconExtent, &m_lblProtoIcon);
         m_plblIcons[i].SetExtent(cIconExtent);
-        m_plblIcons[i].SetEnabledFlag(TRUE);
+        m_plblIcons[i].SetVisible(TRUE);
         if (bMoveUp)
         {
             cTop = cIconExtent;
@@ -312,7 +312,7 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
         sText = cScoreList.m_lEntries[i]->m_sName.GetString(0);
         m_plblNames[i].m_cText.m_cParams.SetText(sText);
         m_plblNames[i].SetExtent(cNameExtent);
-        m_plblNames[i].SetEnabledFlag(TRUE);
+        m_plblNames[i].SetVisible(TRUE);
         if (bMoveUp)
         {
             cTop = cNameExtent;
@@ -363,7 +363,7 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
             m_plblScores[i].m_cText.m_cParams.SetText(sText);
         }
         m_plblScores[i].SetExtent(cScoreExtent);
-        m_plblScores[i].SetEnabledFlag(TRUE);
+        m_plblScores[i].SetVisible(TRUE);
         if (bMoveUp)
         {
             cTop = cScoreExtent;
@@ -398,9 +398,9 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
         }
     }
     StopLoadFromLayout();
-    m_lblProtoIcon.SetEnabledFlag(FALSE);
-    m_lblProtoName.SetEnabledFlag(FALSE);
-    m_lblProtoScore.SetEnabledFlag(FALSE);
+    m_lblProtoIcon.SetVisible(FALSE);
+    m_lblProtoName.SetVisible(FALSE);
+    m_lblProtoScore.SetVisible(FALSE);
     if (bTitle)
     {
         m_lblTitle.m_cText.m_cParams.SetStrRef(nTitle);

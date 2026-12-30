@@ -181,7 +181,7 @@ void CFloatyLabel::Config(CFloatyText& cConfig)
         nEndTime += nDuration;
     }
     m_nEndTime = nEndTime;
-    float fClimb = cConfig.m_fHeight;
+    float fClimb = cConfig.m_fEndHeight;
     m_fHeight = fClimb;
     if (fClimb == cConfig.GetStartHeight())
     {
@@ -232,7 +232,7 @@ void CFloatyLabel::Config(CFloatyImage& cConfig)
         nEndTime += nDuration;
     }
     m_nEndTime = nEndTime;
-    float fClimb = cConfig.m_fHeight;
+    float fClimb = cConfig.m_fEndHeight;
     m_fHeight = fClimb;
     if (fClimb == cConfig.GetStartHeight())
     {

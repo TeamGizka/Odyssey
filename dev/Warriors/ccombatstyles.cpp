@@ -1372,11 +1372,11 @@ int CCombatStyles::DoComboMoveLookup(unsigned long nInput, int nPreviousMove, in
     for (int nMove = pStorage->GetNumMoves() - 1; nMove >= 0; nMove--)
     {
         unsigned long nMoveInput = pStorage->GetMove(nMove)->m_nInput;
-        unsigned long nMoveFlag = pStorage->GetMove(nMove)->m_nMoveFlag;
+        unsigned long nPrereqChoices = pStorage->GetMove(nMove)->m_nPrereqChoices;
         unsigned long nMovesLearned = pCreature->GetCurrentStyleDescriptor()->m_cAdvanceInfo.m_nMovesLearned;
         int nPrevious = pStorage->GetMove(nMove)->GetPreviousMove();
         if ((nInput & nMoveInput) == nMoveInput && nPrevious == nPreviousMove &&
-            (nMoveFlag == 0 || (nMovesLearned & nMoveFlag) == nMoveFlag))
+            (nPrereqChoices == 0 || (nMovesLearned & nPrereqChoices) == nPrereqChoices))
         {
             *pnAnimation = pStorage->GetMove(nMove)->m_nAnimation;
             if (pStorage->m_bUseDefault)
@@ -1546,7 +1546,7 @@ int CCombatStyles::DoMoveLookup(unsigned long nInput, int nPreviousMove, int nCh
     {
         unsigned int nMoveInput = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nInput;
         int nPrevious = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->GetPreviousMove();
-        unsigned long nMoveFlag = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nMoveFlag;
+        unsigned long nPrereqChoices = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nPrereqChoices;
         CStyleAdvanceInfo* pAdvanceInfo = &pCreature->GetCurrentStyleDescriptor()->m_cAdvanceInfo;
         nMovesLearned = pAdvanceInfo->m_nMovesLearned;
         if (nPrevious != nPreviousMove && nPrevious != MOVE_ANY && nPrevious != MOVE_NONE)
@@ -1554,7 +1554,7 @@ int CCombatStyles::DoMoveLookup(unsigned long nInput, int nPreviousMove, int nCh
             continue;
         }
         BOOL bValid = (nInput & nMoveInput) == nMoveInput &&
-                      (nMoveFlag == 0 || (nMovesLearned & nMoveFlag) == nMoveFlag);
+                      (nPrereqChoices == 0 || (nMovesLearned & nPrereqChoices) == nPrereqChoices);
         if (bValid)
         {
             *pnAnimation = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nAnimation;
@@ -1565,21 +1565,21 @@ int CCombatStyles::DoMoveLookup(unsigned long nInput, int nPreviousMove, int nCh
             int nChiCost;
             int nHealthCost;
             int nDrunkCost;
-            int nUnlockLevel;
+            int nChiQuantaCost;
             if (!bRelease)
             {
                 nChiCost = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nChiCost;
                 nHealthCost = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nHealthCost;
                 nDrunkCost = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nDrunkCost;
 
-                nUnlockLevel = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nUnlockLevel;
+                nChiQuantaCost = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nChiQuantaCost;
             }
             else
             {
                 nChiCost = 0;
                 nHealthCost = 0;
                 nDrunkCost = 0;
-                nUnlockLevel = 0;
+                nChiQuantaCost = 0;
             }
             if (*pnAnimation >= 0)
             {
@@ -1597,12 +1597,12 @@ int CCombatStyles::DoMoveLookup(unsigned long nInput, int nPreviousMove, int nCh
                 else if (pCreature->m_nChiMode == CHI_MODE_STRIKE)
                 {
                     if (!pCreature->GetStatus(STATUS_CHI_MODE) &&
-                        nUnlockLevel * m_cStyleTree.GetStyleGroup(nStyle)->m_nChargeQuanta > 0)
+                        nChiQuantaCost * m_cStyleTree.GetStyleGroup(nStyle)->m_nChargeQuanta > 0)
                     {
                         bFailed = TRUE;
                     }
                 }
-                else if ((int)pCreature->m_fChiCharge < nUnlockLevel * m_cStyleTree.GetStyleGroup(nStyle)->m_nChargeQuanta)
+                else if ((int)pCreature->m_fChiCharge < nChiQuantaCost * m_cStyleTree.GetStyleGroup(nStyle)->m_nChargeQuanta)
                 {
                     bFailed = TRUE;
                 }

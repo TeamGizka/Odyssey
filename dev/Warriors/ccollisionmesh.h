@@ -215,7 +215,7 @@ public:
     PartAABB* GetWalkMesh() { return m_pAurRoom ? m_pAurRoom->m_pWalkMesh : NULL; }
     MdlNodeAABB* GetWalkMeshNode()
     {
-        return (m_pAurRoom && m_pAurRoom->m_pWalkMesh) ? (MdlNodeAABB*)m_pAurRoom->m_pWalkMesh->m_pNode : NULL;
+        return (m_pAurRoom && m_pAurRoom->m_pWalkMesh) ? (MdlNodeAABB*)m_pAurRoom->m_pWalkMesh->m_pMdlNode : NULL;
     }
 
     int m_nType;                            // +4

@@ -185,7 +185,7 @@ public:
 
 extern "C"
 {
-extern char* (*AurGetResourceImagePath)();
+extern char* (*AurGetRIMDirectory)();
 extern int (*AurAddResourceImageFile)(char*, int);
 extern int (*AurRemoveResourceImageFile)(char*);
 extern int (*AurResourceImageFileState)(char*);

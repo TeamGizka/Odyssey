@@ -573,7 +573,7 @@ CPlayerCreature::CPlayerCreature() : m_nTargetFloaty((unsigned int)-1), m_nRepea
     SetAILevel(AI_LEVEL_VERY_HIGH);
     m_nBonusStyleType = -1;
     m_bPlaceableInUseRange = FALSE;
-    m_bLevelUpDisabled = FALSE;
+    m_bPolymorphed = FALSE;
     m_fBonusStyleDamageModifier = -1.0f;
     m_nCurrentHenchman = HENCHMAN_NONE;
     m_nPreviousHenchman = HENCHMAN_NONE;
@@ -758,7 +758,7 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
     }
     m_nExperience = pRes->ReadFieldDWORD(pStruct, "CurrentXP", bSuccess, 0);
     m_nLevel = pRes->ReadFieldBYTE(pStruct, "Level", bSuccess, 0);
-    m_bLevelUpDisabled = pRes->ReadFieldINT(pStruct, "Polymorphed", bSuccess, 0);
+    m_bPolymorphed = pRes->ReadFieldINT(pStruct, "Polymorphed", bSuccess, 0);
     m_bLockCurrentHenchman = pRes->ReadFieldINT(pStruct, "HenchLock", bSuccess, 0);
     if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_NEW)
     {
@@ -973,7 +973,7 @@ BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldBYTE(pStruct, m_nTatoo1Color, "Tatoo1Color", 0);
     pRes->WriteFieldBYTE(pStruct, m_nTatoo2Color, "Tatoo2Color", 0);
     pRes->WriteFieldCExoString(pStruct, m_sSoundSet, "SoundSet", "");
-    pRes->WriteFieldINT(pStruct, m_bLevelUpDisabled, "Polymorphed", 0);
+    pRes->WriteFieldINT(pStruct, m_bPolymorphed, "Polymorphed", 0);
     pRes->WriteFieldINT(pStruct, m_bLockCurrentHenchman, "HenchLock", 0);
     CResStruct cMapStruct;
     if (pRes->AddStructToStruct(&cMapStruct, pStruct, "Map", 0))
@@ -1791,7 +1791,7 @@ void CPlayerCreature::OnExploreButtonAction()
 // PC 0x004F2880
 void CPlayerCreature::Update()
 {
-    if (m_nReserved1404 && m_nUnspentStylePoints && !m_bLevelUpDisabled)
+    if (m_nReserved1404 && m_nUnspentStylePoints && !m_bPolymorphed)
     {
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
         {
@@ -1800,8 +1800,8 @@ void CPlayerCreature::Update()
         CFloatyText cFloaty;
         cFloaty.m_pObject = this;
         cFloaty.m_fDuration = 4.0f;
-        cFloaty.m_fScale = 0.0f;
-        cFloaty.m_fHeight = 0.0f;
+        cFloaty.m_fStartHeight = 0.0f;
+        cFloaty.m_fEndHeight = 0.0f;
         cFloaty.SetText(TLK_STRREF_LEVEL_UP);
         cFloaty.m_nReserved20 = 1;
         CFloatyManager().AddElementFireAndForget(cFloaty);
@@ -1831,7 +1831,7 @@ void CPlayerCreature::Update()
         else
         {
             CPlayerControlCamRelative* pControl = (CPlayerControlCamRelative*)GetPlayerControl();
-            float fCombatRunSpeed = m_pAppearance->m_fCombatRunSpeed;
+            float fCombatRunSpeed = m_pAppearance->m_fDriveAnimRun;
             float fSpeed = m_pAppearance->m_fReserved56;
             float fBase = m_pAppearance->m_fReserved60;
             pControl->SetMaxSpeed(fSpeed / fBase * fCombatRunSpeed);
@@ -1926,7 +1926,7 @@ void CPlayerCreature::Update()
             pHead->SetForceAnimate(true);
         }
     }
-    if (!m_nCombatState && !m_bLevelUpDisabled && !GetIsStunnedOrKnockedDown() &&
+    if (!m_nCombatState && !m_bPolymorphed && !GetIsStunnedOrKnockedDown() &&
         !m_pTriggerList->GetCombatActiveAreaCount(CObjectId::INVALID_ID))
     {
         // out of combat the player takes his own form again
@@ -3004,7 +3004,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                 {
                     break;
                 }
-                if (!g_pAppBase->GetGamePaused() && !m_bLevelUpDisabled && !GetStatus(STATUS_NO_PLAYER_MOVE) && nState == 1)
+                if (!g_pAppBase->GetGamePaused() && !m_bPolymorphed && !GetStatus(STATUS_NO_PLAYER_MOVE) && nState == 1)
                 {
                     if (m_cFocus.GetStatCur() > 0.0f)
                     {
@@ -5277,7 +5277,7 @@ void CPlayerCreature::InitHenchmen()
         m_aHenchmen[nHenchman].m_nSubtype = 0;
         m_aHenchmen[nHenchman].m_nAppearance = -1;
         pHenchmen->GetCExoStringEntry(nHenchman, "Portrait", &sPortrait);
-        m_aHenchmen[nHenchman].m_cTemplate = sPortrait;
+        m_aHenchmen[nHenchman].m_cPortrait = sPortrait;
         int nDescription;
         pHenchmen->GetINTEntry(nHenchman, "DescStrRef", &nDescription);
         m_aHenchmen[nHenchman].m_nDescription = nDescription;
@@ -6576,7 +6576,7 @@ void CPlayerCreature::SetHenchmanPortrait(int nHenchman, CResRef cPortrait)
 {
     if (nHenchman > 0 && nHenchman < PLAYER_NUM_HENCHMEN)
     {
-        m_aHenchmen[nHenchman].m_cTemplate = cPortrait;
+        m_aHenchmen[nHenchman].m_cPortrait = cPortrait;
     }
 }
 
@@ -6586,16 +6586,16 @@ CResRef CPlayerCreature::GetHenchmanPortrait(int nHenchman, int nSubtype)
     CResRef cPortrait;
     if (nHenchman >= 0 && nHenchman < PLAYER_NUM_HENCHMEN)
     {
-        cPortrait = m_aHenchmen[nHenchman].m_cTemplate;
+        cPortrait = m_aHenchmen[nHenchman].m_cPortrait;
         if (nHenchman == HENCHMAN_WILD_FLOWER)
         {
             if (nSubtype == 0)
             {
-                cPortrait = m_aHenchmen[HENCHMAN_WILD_FLOWER_QUOTE].m_cTemplate;
+                cPortrait = m_aHenchmen[HENCHMAN_WILD_FLOWER_QUOTE].m_cPortrait;
             }
             else
             {
-                cPortrait = m_aHenchmen[HENCHMAN_WILD_FLOWER_ALTERNATE_QUOTE].m_cTemplate;
+                cPortrait = m_aHenchmen[HENCHMAN_WILD_FLOWER_ALTERNATE_QUOTE].m_cPortrait;
             }
         }
         if (m_nCurrentHenchman != HENCHMAN_NONE && m_bLockCurrentHenchman && nHenchman != m_nCurrentHenchman &&
@@ -7916,8 +7916,8 @@ void CPlayerCreature::SetHenchmanLevel(int nHenchman, int nLevel, BOOL bFeedback
         CFloatyText cFloaty;
         cFloaty.m_pObject = pHenchman;
         cFloaty.m_fDuration = 2.0f;
-        cFloaty.m_fScale = 0.0f;
-        cFloaty.m_fHeight = 1.5f;
+        cFloaty.m_fStartHeight = 0.0f;
+        cFloaty.m_fEndHeight = 1.5f;
         cFloaty.SetText(TLK_STRREF_LEVEL_UP);
         cFloaty.m_nReserved20 = 1;
         CFloatyManager().AddElementFireAndForget(cFloaty);
@@ -8475,7 +8475,7 @@ BOOL CPlayerCreature::IsInCombatOverrideArea()
     for (int nArea = 0; nArea < m_pTriggerList->m_lTriggers.GetSize(); nArea++)
     {
         CTrigger* pArea = m_pTriggerList->GetCombatArea(nArea, TRUE);
-        if (pArea && pArea->m_pCombatAreaInfo && pArea->m_pCombatAreaInfo->m_nCombatOverride)
+        if (pArea && pArea->m_pCombatAreaInfo && pArea->m_pCombatAreaInfo->m_bCombatOverride)
         {
             bOverride = TRUE;
         }
@@ -9481,7 +9481,7 @@ CCamTransitionManager::~CCamTransitionManager()
 // PC 0x004EFAC0
 void CPlayerCreature::CheckLevelUp()
 {
-    if (GetLevelUpDisabled() || g_pRules->GetXpNeededForLevel(m_nLevel + 1) > m_nExperience)
+    if (GetPolymorphed() || g_pRules->GetXpNeededForLevel(m_nLevel + 1) > m_nExperience)
     {
         return;
     }
@@ -9505,8 +9505,8 @@ void CPlayerCreature::CheckLevelUp()
         CFloatyText cFloaty;
         cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
         cFloaty.m_fDuration = 2.0f;
-        cFloaty.m_fScale = 0.0f;
-        cFloaty.m_fHeight = 1.5f;
+        cFloaty.m_fStartHeight = 0.0f;
+        cFloaty.m_fEndHeight = 1.5f;
         cFloaty.SetText(TLK_STRREF_LEVEL_UP);
         cFloaty.m_nReserved20 = 1;
         CFloatyManager().AddElementFireAndForget(cFloaty);
@@ -10224,7 +10224,7 @@ void CPlayerCreature::LockCurrentHenchman(BOOL bLock)
 void CPlayerCreature::StyleSwitchProgression(int nStep, unsigned long nStyle, BOOL bForce)
 {
     CCreature::StyleSwitchProgression(nStep, nStyle, bForce);
-    if (m_nTemporaryStyle)
+    if (m_bTemporaryStyle)
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_IMPROV_WEAPON, 0);
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_IMPROV_WEAPON))

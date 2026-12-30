@@ -32,7 +32,7 @@ CPanelCurrentSelectedHenchman::CPanelCurrentSelectedHenchman(CManagerWarriors* p
         pLabel->m_cText.m_cParams.SetText(sText);
     }
     m_cEventScheduler.AddEventFade(1.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    m_lblDead.SetEnabledFlag(FALSE);
+    m_lblDead.SetVisible(FALSE);
 }
 
 // PC 0x00549760
@@ -74,7 +74,7 @@ void CPanelCurrentSelectedHenchman::Update(float fElapsed)
             int nMaxHealth = pHenchman->GetHealthBase();
             m_pbHealth.SetMaxValue(nMaxHealth);
             m_pbHealth.SetCurValue((int)pHenchman->m_fHealth, 0.0f);
-            m_lblDead.SetEnabledFlag((int)pHenchman->m_fHealth <= 0);
+            m_lblDead.SetVisible((int)pHenchman->m_fHealth <= 0);
         }
     }
 }

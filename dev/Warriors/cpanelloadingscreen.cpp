@@ -269,9 +269,9 @@ CPanelLoadingScreen::CPanelLoadingScreen(CManagerWarriors* pManager, unsigned lo
     AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelLoadingScreen::OnA);
     StopLoadFromLayout();
     SetActiveControl(&m_pbProgress, FALSE);
-    m_lblSkip.SetEnabledFlag(FALSE);
-    m_lblReserved2752.SetEnabledFlag(FALSE);
-    m_lblSubtitle.SetEnabledFlag(FALSE);
+    m_lblSkip.SetVisible(FALSE);
+    m_lblReserved2752.SetVisible(FALSE);
+    m_lblSubtitle.SetVisible(FALSE);
     CGuiExtent cExtent = m_lblShade.m_cExtent;
     cExtent.m_nTop += 2;
     m_lblShade.SetExtent(cExtent);
@@ -341,9 +341,9 @@ void CPanelLoadingScreen::SetMovieIndex(int nMovieIndex, BOOL bThreaded)
         {
             CExoString sImage("black");
             SetBackground(sImage);
-            m_lblLogo.m_bEnabled = FALSE;
-            m_pbProgress.m_bEnabled = FALSE;
-            m_lblShade.m_bEnabled = FALSE;
+            m_lblLogo.m_bVisible = FALSE;
+            m_pbProgress.m_bVisible = FALSE;
+            m_lblShade.m_bVisible = FALSE;
         }
         delete pMovies;
     }
@@ -509,7 +509,7 @@ int CPanelLoadingScreen::GetNextLoadScreenHint(BOOL bTechnical)
 // PC 0x0055A490
 void CPanelLoadingScreen::UpdateLabel(unsigned long nStrRef, BOOL bTechnical)
 {
-    m_lblLoading.m_bEnabled = FALSE;
+    m_lblLoading.m_bVisible = FALSE;
     if (nStrRef == (unsigned int)-1)
     {
         nStrRef = GetNextLoadScreenHint(bTechnical);
@@ -576,7 +576,7 @@ void CPanelLoadingScreen::Update(float fElapsed)
 // PC 0x0055A5C0
 void CPanelLoadingScreen::UpdateSubtitle(const CExoString& sText)
 {
-    m_lblSubtitle.SetEnabledFlag(!sText.IsEmpty() && g_pAppBase->GetGameOptions()->m_nSubtitles < 1);
+    m_lblSubtitle.SetVisible(!sText.IsEmpty() && g_pAppBase->GetGameOptions()->m_nSubtitles < 1);
     m_lblSubtitle.m_cText.m_cParams.SetText(sText);
 }
 
@@ -587,11 +587,11 @@ void CPanelLoadingScreen::InitializeThreadedMovie()
     {
         m_pGamePause = new CGamePause;
         g_pAppBase->m_bThreadedMovie = TRUE;
-        m_lblLoading.m_bEnabled = FALSE;
-        m_lblHint.m_bEnabled = FALSE;
-        m_lblLogo.m_bEnabled = FALSE;
-        m_lblShade.m_bEnabled = FALSE;
-        m_pbProgress.m_bEnabled = FALSE;
+        m_lblLoading.m_bVisible = FALSE;
+        m_lblHint.m_bVisible = FALSE;
+        m_lblLogo.m_bVisible = FALSE;
+        m_lblShade.m_bVisible = FALSE;
+        m_pbProgress.m_bVisible = FALSE;
         CExoString sImage;
         SetBackground(sImage);
         m_hMovieThread = (HANDLE)1;
@@ -643,8 +643,8 @@ void CPanelLoadingScreen::FinishThreadedMovie()
     }
     if (m_pMoviePlayer->CanSkip())
     {
-        m_lblSkip.m_bEnabled = TRUE;
-        m_lblReserved2752.m_bEnabled = TRUE;
+        m_lblSkip.m_bVisible = TRUE;
+        m_lblReserved2752.m_bVisible = TRUE;
     }
     if (m_hMovieDone != INVALID_HANDLE_VALUE)
     {
@@ -659,14 +659,14 @@ void CPanelLoadingScreen::FinishThreadedMovie()
     {
         m_hMovieDone = INVALID_HANDLE_VALUE;
     }
-    m_lblSkip.SetEnabledFlag(FALSE);
-    m_lblReserved2752.SetEnabledFlag(FALSE);
+    m_lblSkip.SetVisible(FALSE);
+    m_lblReserved2752.SetVisible(FALSE);
     SetScreenIndex(GetScreenIndex());
-    m_pbProgress.m_bEnabled = TRUE;
-    m_lblShade.m_bEnabled = TRUE;
-    m_lblLogo.m_bEnabled = TRUE;
-    m_lblHint.m_bEnabled = TRUE;
-    m_lblLoading.m_bEnabled = TRUE;
+    m_pbProgress.m_bVisible = TRUE;
+    m_lblShade.m_bVisible = TRUE;
+    m_lblLogo.m_bVisible = TRUE;
+    m_lblHint.m_bVisible = TRUE;
+    m_lblLoading.m_bVisible = TRUE;
     g_pAppBase->m_bThreadedMovie = FALSE;
     delete m_pGamePause;
     m_pGamePause = NULL;
@@ -715,11 +715,11 @@ void CPanelLoadingScreen::UpdateMovies(float fElapsed)
             else
             {
                 SetScreenIndex(m_nScreenIndex);
-                m_pbProgress.SetEnabledFlag(TRUE);
-                m_lblShade.SetEnabledFlag(TRUE);
-                m_lblLogo.SetEnabledFlag(TRUE);
-                m_lblHint.SetEnabledFlag(TRUE);
-                m_lblLoading.SetEnabledFlag(TRUE);
+                m_pbProgress.SetVisible(TRUE);
+                m_lblShade.SetVisible(TRUE);
+                m_lblLogo.SetVisible(TRUE);
+                m_lblHint.SetVisible(TRUE);
+                m_lblLoading.SetVisible(TRUE);
                 SetEvent(m_hMovieDone);
                 if (m_lMovies.num > 0)
                 {
@@ -736,8 +736,8 @@ void CPanelLoadingScreen::UpdateMovies(float fElapsed)
         {
             if (GetMovie(0) != MOVIE_CREDITS && m_pMoviePlayer->CanSkip())
             {
-                m_lblSkip.SetEnabledFlag(TRUE);
-                m_lblReserved2752.SetEnabledFlag(TRUE);
+                m_lblSkip.SetVisible(TRUE);
+                m_lblReserved2752.SetVisible(TRUE);
             }
             m_pMoviePlayer->RemoveInputClass();
         }

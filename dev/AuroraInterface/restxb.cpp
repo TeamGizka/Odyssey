@@ -150,10 +150,10 @@ CResTXB::CResTXB()
     m_bServiced = FALSE;
     m_nUncompressedSize = 0;
     m_nCompressedSize = 0;
-    m_nRemainingSize = 0;
+    m_nTXISize = 0;
     m_pData = NULL;
     m_pHeader = NULL;
-    m_pEnd = NULL;
+    m_pTXI = NULL;
     m_bAllocSuffix = TRUE;
 }
 // PC 0x0064F9C0
@@ -179,7 +179,7 @@ BOOL CResTXB::GetTXBAttrib(int* pnWidth, int* pnHeight, char* pnFormat,
     *pnMipMapCount = m_pHeader->m_nMipMapCount;
     *pnCompressedSize = m_nCompressedSize;
     *pnUncompressedSize = m_nUncompressedSize;
-    *pnRemainingSize = m_nRemainingSize;
+    *pnRemainingSize = m_nTXISize;
     *pnTextureType = m_pHeader->m_nTextureType;
     if (m_pHeader->m_bEncodingGray)
     {
@@ -211,7 +211,7 @@ unsigned char* CResTXB::GetTXBDataPtr()
 
 unsigned char* CResTXB::GetTXBTXIPtr()
 {
-    return m_pEnd;
+    return m_pTXI;
 }
 
 // PC 0x0064FAA0
@@ -229,7 +229,7 @@ int CResTXB::GetTXBSize()
 
 int CResTXB::GetTXBTXISize()
 {
-    return m_nRemainingSize;
+    return m_nTXISize;
 }
 BOOL CResTXB::IsCompressed()
 {
@@ -247,10 +247,10 @@ BOOL CResTXB::OnResourceFreed()
     m_bServiced = FALSE;
     m_nUncompressedSize = 0;
     m_nCompressedSize = 0;
-    m_nRemainingSize = 0;
+    m_nTXISize = 0;
     m_pData = NULL;
     m_pHeader = NULL;
-    m_pEnd = NULL;
+    m_pTXI = NULL;
     return TRUE;
 }
 
@@ -291,8 +291,8 @@ BOOL CResTXB::OnResourceServiced()
         m_nUncompressedSize = 0;
         m_nCompressedSize = m_pHeader->m_nDataSize;
     }
-    m_pEnd = m_pData + m_pHeader->m_nDataSize;
-    m_nRemainingSize = m_nSize - m_pHeader->m_nDataSize - sizeof(TXBHeader);
+    m_pTXI = m_pData + m_pHeader->m_nDataSize;
+    m_nTXISize = m_nSize - m_pHeader->m_nDataSize - sizeof(TXBHeader);
     m_bServiced = TRUE;
     return TRUE;
 }

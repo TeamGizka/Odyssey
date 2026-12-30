@@ -22,12 +22,12 @@ CMoveStorage::CMoveStorage()
     m_nInput = 0;
     m_nAnimation = 0;
     m_nReserved0 = 0;
-    m_nMoveFlag = 0;
+    m_nPrereqChoices = 0;
     m_nChiCost = 0;
     m_nHealthCost = 0;
     m_nReserved32 = 0;
     m_nDrunkCost = 0;
-    m_nUnlockLevel = 0;
+    m_nChiQuantaCost = 0;
     m_nReserved40 = -1;
 }
 

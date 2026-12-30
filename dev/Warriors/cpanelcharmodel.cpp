@@ -299,7 +299,7 @@ CPanelCharacterModelSelect::CPanelCharacterModelSelect(CManagerWarriors* pManage
     InitControl(m_lblStyle, "LabelStyle", TRUE);
     InitControl(m_lblStyleDesc, "LabelStyleDesc", TRUE);
     InitControl(m_lbStyleDesc, "LBStyleDesc", TRUE);
-    m_lblStyleDesc.m_bEnabled = FALSE;
+    m_lblStyleDesc.m_bVisible = FALSE;
     InitControl(m_lblPower, "LabelPower", TRUE);
     InitControl(m_lblSpeed, "LabelSpeed", TRUE);
     InitControl(m_lblRange, "LabelRange", TRUE);
@@ -1207,7 +1207,7 @@ void CPanelCharacterModelSelect::SetupMode(eCustomSteps nStep, float fTime)
             m_lblBodyStat.m_cEventScheduler.AddEventMove(m_lblBodyStat.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_STAT].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_BODY_STAT_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
             m_lblMindStat.m_cEventScheduler.AddEventMove(m_lblMindStat.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_STAT].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_MIND_STAT_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
             m_lblSpiritStat.m_cEventScheduler.AddEventMove(m_lblSpiritStat.m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_STAT].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_SPIRIT_STAT_STYLE].m_fTimeBack, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblDesc.m_bEnabled = TRUE;
+            m_lblDesc.m_bVisible = TRUE;
             break;
         case CUSTOM_STEP_STYLE:
             m_lblStatsBG.AddEventFade(1.0f, 0.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
@@ -1247,7 +1247,7 @@ void CPanelCharacterModelSelect::SetupMode(eCustomSteps nStep, float fTime)
             m_lblRightArrow.SetExtent(m_lMoves[CHAR_MODEL_MOVE_RIGHT_ARROW_STYLE].m_cExtent);
             m_lblLeftArrow.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
             m_lblRightArrow.AddEventFade(0.0f, 1.0f, 0.05f, fTime, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_lblDesc.m_bEnabled = FALSE;
+            m_lblDesc.m_bVisible = FALSE;
             break;
     }
 }

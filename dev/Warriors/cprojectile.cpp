@@ -1110,12 +1110,12 @@ void CProjectile::Update()
                 {
                     CCombatCD::ApplyAllDamageEffectsWork(m_oidCreator, oidImpact, m_nMove, m_nStyle, -1, TRUE, vImpact, FALSE, 0, 0, pCreator->GetStatus(STATUS_CHI_MODE), TRUE);
                 }
-                int nImpactEffect = g_pAppBase->GetCombat()->GetMoveImpactEffect(m_nMove, m_nStyle);
+                int nImpactEffect = g_pAppBase->GetCombat()->GetMoveImpactVisualVFXId(m_nMove, m_nStyle);
                 if (nImpactEffect >= 0 && GetArea())
                 {
                     GetArea()->VisualEffect_CreateInArea(nImpactEffect, TRUE, EFFECT_LOD_ALWAYS, m_cPositional.GetPosition(), 0, 0);
                 }
-                int nImpactCrust = g_pAppBase->GetCombat()->GetMoveImpactCrust(m_nMove, m_nStyle);
+                int nImpactCrust = g_pAppBase->GetCombat()->GetMoveImpactVisualEffectId(m_nMove, m_nStyle);
                 if (nImpactCrust >= 0 && GetArea())
                 {
                     CCrustEffect::Create(nImpactCrust, pImpact->GetId(), EFFECT_LOD_ALWAYS, IMPACT_CRUST_DURATION, TRUE, FALSE, TRUE);

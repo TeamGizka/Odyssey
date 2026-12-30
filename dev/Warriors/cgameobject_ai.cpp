@@ -219,7 +219,7 @@ CAIActionNode::CAIActionNode()
     for (int i = 0; i < MAX_ACTION_PARAMETERS; i++)
     {
         m_anParamType[i] = 0;
-        m_apParam[i] = NULL;
+        m_pParameter[i] = NULL;
     }
     m_nNumParams = 0;
 }
@@ -229,17 +229,17 @@ CAIActionNode::~CAIActionNode()
 {
     for (int i = 0; i < m_nNumParams; i++)
     {
-        if (m_apParam[i] != NULL)
+        if (m_pParameter[i] != NULL)
         {
             if (m_anParamType[i] == ACTION_PARAMETER_TYPE_STRING)
             {
-                delete (CExoString*)m_apParam[i];
-                m_apParam[i] = NULL;
+                delete (CExoString*)m_pParameter[i];
+                m_pParameter[i] = NULL;
             }
             else if (m_anParamType[i] == ACTION_PARAMETER_TYPE_SCRIPT && g_pAppBase->m_pVirtualMachine)
             {
-                g_pAppBase->GetVirtualMachine()->DeleteScriptSituation(m_apParam[i]);
-                m_apParam[i] = NULL;
+                g_pAppBase->GetVirtualMachine()->DeleteScriptSituation(m_pParameter[i]);
+                m_pParameter[i] = NULL;
             }
         }
     }
@@ -256,7 +256,7 @@ CGameObject_AI::CGameObject_AI()
     m_pCurrentActionNode = NULL;
     m_nStartActionCalendarDay = 0;
     m_nStartActionTimeOfDay = 0;
-    m_bLockOrientation = FALSE;
+    m_bDelayedConversation = FALSE;
     m_oidLockOnTarget = CObjectId::INVALID_ID;
     m_pConversation = NULL;
     m_oidConversationOwner = CObjectId::INVALID_ID;
@@ -315,7 +315,7 @@ BOOL CGameObject_AI::Load(CResGFF* pRes, CResStruct* pStruct)
     }
 
     m_nPriorActivation = pRes->ReadFieldDWORD(&cAIStruct, "PriorActivation", bSuccess, 0);
-    m_bLockOrientation = pRes->ReadFieldDWORD(&cAIStruct, "DelayedConver", bSuccess, 0);
+    m_bDelayedConversation = pRes->ReadFieldDWORD(&cAIStruct, "DelayedConver", bSuccess, 0);
     m_nAILevel = pRes->ReadFieldINT(&cAIStruct, "AILevel", bSuccess, m_nAILevel);
     m_nFaction = pRes->ReadFieldINT(&cAIStruct, "Faction", bSuccess, STANDARD_FACTION_NEUTRAL);
     m_nStartActionCalendarDay = pRes->ReadFieldDWORD(&cAIStruct, "StartActionCD", bSuccess, 0);
@@ -357,7 +357,7 @@ void CGameObject_AI::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
 
         CAIActionNode cNode;
         cNode.m_nActionId = pRes->ReadFieldDWORD(&cAction, "Id", bSuccess, 0);
-        cNode.m_nGroupId = (unsigned short)pRes->ReadFieldDWORD(&cAction, "GroupId", bSuccess, 0);
+        cNode.m_nGroupActionId = (unsigned short)pRes->ReadFieldDWORD(&cAction, "GroupId", bSuccess, 0);
         cNode.m_nNumParams = pRes->ReadFieldWORD(&cAction, "Num Parameters", bSuccess, 0);
         cNode.m_bInterruptable = pRes->ReadFieldBYTE(&cAction, "Inturruptable", bSuccess, 0);
         if (cNode.m_nNumParams > 0)
@@ -373,44 +373,44 @@ void CGameObject_AI::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
                     {
                         int* pInt = new int;
                         *pInt = pRes->ReadFieldINT(&cParameter, "ParameterValue", bSuccess, 0);
-                        cNode.m_apParam[i] = pInt;
+                        cNode.m_pParameter[i] = pInt;
                     }
                     break;
                 case ACTION_PARAMETER_TYPE_FLOAT:
                     {
                         float* pFloat = new float;
                         *pFloat = pRes->ReadFieldFLOAT(&cParameter, "ParameterValue", bSuccess, 0.0f);
-                        cNode.m_apParam[i] = pFloat;
+                        cNode.m_pParameter[i] = pFloat;
                     }
                     break;
                 case ACTION_PARAMETER_TYPE_STRING:
                     {
                         CExoString* pString = new CExoString;
                         *pString = pRes->ReadFieldCExoString(&cParameter, "ParameterValue", bSuccess, "");
-                        cNode.m_apParam[i] = pString;
+                        cNode.m_pParameter[i] = pString;
                     }
                     break;
                 case ACTION_PARAMETER_TYPE_DWORD:
                     {
                         CObjectId* pObject = new CObjectId;
                         pObject->m_nId = pRes->ReadFieldDWORD(&cParameter, "ParameterValue", bSuccess, 0);
-                        cNode.m_apParam[i] = pObject;
+                        cNode.m_pParameter[i] = pObject;
                     }
                     break;
                 case ACTION_PARAMETER_TYPE_SCRIPT:
                     bSuccess = pRes->GetStructFromStruct(&cScript, &cParameter, "ParameterValue");
                     g_pAppBase->GetVirtualMachine()->LoadScriptSituation_Internal((CVirtualMachineScript**)&pScript, pRes, &cScript);
-                    cNode.m_apParam[i] = pScript;
+                    cNode.m_pParameter[i] = pScript;
                     break;
                 }
             }
 
-            AddAction(cNode.m_nActionId, cNode.m_nGroupId,
-                cNode.m_anParamType[0], cNode.m_apParam[0], cNode.m_anParamType[1], cNode.m_apParam[1],
-                cNode.m_anParamType[2], cNode.m_apParam[2], cNode.m_anParamType[3], cNode.m_apParam[3],
-                cNode.m_anParamType[4], cNode.m_apParam[4], cNode.m_anParamType[5], cNode.m_apParam[5],
-                cNode.m_anParamType[6], cNode.m_apParam[6], cNode.m_anParamType[7], cNode.m_apParam[7],
-                cNode.m_anParamType[8], cNode.m_apParam[8]);
+            AddAction(cNode.m_nActionId, cNode.m_nGroupActionId,
+                cNode.m_anParamType[0], cNode.m_pParameter[0], cNode.m_anParamType[1], cNode.m_pParameter[1],
+                cNode.m_anParamType[2], cNode.m_pParameter[2], cNode.m_anParamType[3], cNode.m_pParameter[3],
+                cNode.m_anParamType[4], cNode.m_pParameter[4], cNode.m_anParamType[5], cNode.m_pParameter[5],
+                cNode.m_anParamType[6], cNode.m_pParameter[6], cNode.m_anParamType[7], cNode.m_pParameter[7],
+                cNode.m_anParamType[8], cNode.m_pParameter[8]);
 
             // The queued action holds copies now; the script situation went to it whole
             for (unsigned int j = 0; j < cNode.m_nNumParams; j++)
@@ -418,16 +418,16 @@ void CGameObject_AI::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
                 switch (cNode.m_anParamType[j])
                 {
                 case ACTION_PARAMETER_TYPE_INT:
-                    delete (int*)cNode.m_apParam[j];
+                    delete (int*)cNode.m_pParameter[j];
                     break;
                 case ACTION_PARAMETER_TYPE_FLOAT:
-                    delete (float*)cNode.m_apParam[j];
+                    delete (float*)cNode.m_pParameter[j];
                     break;
                 case ACTION_PARAMETER_TYPE_DWORD:
-                    delete (CObjectId*)cNode.m_apParam[j];
+                    delete (CObjectId*)cNode.m_pParameter[j];
                     break;
                 case ACTION_PARAMETER_TYPE_SCRIPT:
-                    cNode.m_apParam[j] = NULL;
+                    cNode.m_pParameter[j] = NULL;
                     break;
                 }
             }
@@ -455,7 +455,7 @@ void CGameObject_AI::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
         {
             pRes->WriteFieldDWORD(&cAction, nActionType, "Id");
         }
-        unsigned int nGroupId = pNode->m_nGroupId;
+        unsigned int nGroupId = pNode->m_nGroupActionId;
         if (nGroupId != 0)
         {
             pRes->WriteFieldDWORD(&cAction, nGroupId, "GroupId");
@@ -485,7 +485,7 @@ void CGameObject_AI::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
                 {
                 case ACTION_PARAMETER_TYPE_INT:
                     {
-                        int nValue = (int)pNode->m_apParam[i];
+                        int nValue = (int)pNode->m_pParameter[i];
                         if (nValue != 0)
                         {
                             pRes->WriteFieldINT(&cParameter, nValue, "ParameterValue");
@@ -494,7 +494,7 @@ void CGameObject_AI::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
                     break;
                 case ACTION_PARAMETER_TYPE_FLOAT:
                     {
-                        float fValue = *(float*)&pNode->m_apParam[i];
+                        float fValue = *(float*)&pNode->m_pParameter[i];
                         if (fValue != 0.0f)
                         {
                             pRes->WriteFieldFLOAT(&cParameter, fValue, "ParameterValue");
@@ -504,7 +504,7 @@ void CGameObject_AI::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
                 case ACTION_PARAMETER_TYPE_STRING:
                     {
                         CExoString sEmpty("");
-                        CExoString* pString = (CExoString*)pNode->m_apParam[i];
+                        CExoString* pString = (CExoString*)pNode->m_pParameter[i];
                         if (!(*pString == sEmpty))
                         {
                             pRes->WriteFieldCExoString(&cParameter, *pString, "ParameterValue");
@@ -513,7 +513,7 @@ void CGameObject_AI::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
                     break;
                 case ACTION_PARAMETER_TYPE_DWORD:
                     {
-                        unsigned long nValue = (unsigned long)pNode->m_apParam[i];
+                        unsigned long nValue = (unsigned long)pNode->m_pParameter[i];
                         if (nValue != 0)
                         {
                             pRes->WriteFieldDWORD(&cParameter, nValue, "ParameterValue");
@@ -522,7 +522,7 @@ void CGameObject_AI::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
                     break;
                 case ACTION_PARAMETER_TYPE_SCRIPT:
                     pRes->AddStructToStruct(&cScript, &cParameter, "ParameterValue", 0);
-                    g_pAppBase->GetVirtualMachine()->SaveScriptSituation_Internal((CVirtualMachineScript*)pNode->m_apParam[i], pRes, &cScript);
+                    g_pAppBase->GetVirtualMachine()->SaveScriptSituation_Internal((CVirtualMachineScript*)pNode->m_pParameter[i], pRes, &cScript);
                     break;
                 }
             }
@@ -541,9 +541,9 @@ BOOL CGameObject_AI::Save(CResGFF* pRes, CResStruct* pStruct)
     {
         pRes->WriteFieldDWORD(&cAIStruct, m_nPriorActivation, "PriorActivation");
     }
-    if (m_bLockOrientation)
+    if (m_bDelayedConversation)
     {
-        pRes->WriteFieldDWORD(&cAIStruct, m_bLockOrientation, "DelayedConver");
+        pRes->WriteFieldDWORD(&cAIStruct, m_bDelayedConversation, "DelayedConver");
     }
     pRes->WriteFieldINT(&cAIStruct, m_nAILevel, "AILevel");
     if (m_nFaction != STANDARD_FACTION_NEUTRAL)
@@ -616,16 +616,16 @@ void CGameObject_AI::AddAction(
             m_nNextGroupId = 0;
         }
         m_nCurrentGroupId = nNewGroupId;
-        pNode->m_nGroupId = nNewGroupId;
+        pNode->m_nGroupActionId = nNewGroupId;
     }
     else if (nGroupId == ACTION_GROUP_LAST)
     {
         nNewGroupId = m_nCurrentGroupId;
-        pNode->m_nGroupId = nNewGroupId;
+        pNode->m_nGroupActionId = nNewGroupId;
     }
     else
     {
-        pNode->m_nGroupId = nNewGroupId;
+        pNode->m_nGroupActionId = nNewGroupId;
     }
 
     if (nParamType1 != 0)
@@ -693,25 +693,25 @@ void CGameObject_AI::AddActionNodeParameter(CAIActionNode* pNode, unsigned long 
     pNode->m_anParamType[nParameter] = nParamType;
     if (nParamType == ACTION_PARAMETER_TYPE_INT)
     {
-        pNode->m_apParam[nParameter] = (void*)*(int*)pParameter;
+        pNode->m_pParameter[nParameter] = (void*)*(int*)pParameter;
     }
     if (nParamType == ACTION_PARAMETER_TYPE_FLOAT)
     {
-        *(float*)&pNode->m_apParam[nParameter] = *(float*)pParameter;
+        *(float*)&pNode->m_pParameter[nParameter] = *(float*)pParameter;
     }
     if (nParamType == ACTION_PARAMETER_TYPE_STRING)
     {
         CExoString* pString = new CExoString;
-        pNode->m_apParam[nParameter] = pString;
+        pNode->m_pParameter[nParameter] = pString;
         *pString = *(CExoString*)pParameter;
     }
     if (nParamType == ACTION_PARAMETER_TYPE_DWORD)
     {
-        pNode->m_apParam[nParameter] = (void*)*(unsigned long*)pParameter;
+        pNode->m_pParameter[nParameter] = (void*)*(unsigned long*)pParameter;
     }
     if (nParamType == ACTION_PARAMETER_TYPE_SCRIPT)
     {
-        pNode->m_apParam[nParameter] = pParameter;
+        pNode->m_pParameter[nParameter] = pParameter;
     }
 }
 
@@ -747,16 +747,16 @@ void CGameObject_AI::AddActionToFront(
             m_nNextGroupId = 0;
         }
         m_nCurrentGroupId = nNewGroupId;
-        pNode->m_nGroupId = nNewGroupId;
+        pNode->m_nGroupActionId = nNewGroupId;
     }
     else if (nGroupId == ACTION_GROUP_LAST)
     {
         nNewGroupId = m_nCurrentGroupId;
-        pNode->m_nGroupId = nNewGroupId;
+        pNode->m_nGroupActionId = nNewGroupId;
     }
     else
     {
-        pNode->m_nGroupId = nNewGroupId;
+        pNode->m_nGroupActionId = nNewGroupId;
     }
 
     if (nParamType1 != 0)
@@ -1177,7 +1177,7 @@ BOOL CGameObject_AI::CancelAction(unsigned short nGroupId)
     BOOL bCancelled = FALSE;
     while (pNode != NULL)
     {
-        if (pNode->m_nGroupId == nGroupId)
+        if (pNode->m_nGroupActionId == nGroupId)
         {
             CExoLinkedListNode* pCurrent = pPos;
             pNode = (CAIActionNode*)m_lActionQueue.GetNext(pPos);
@@ -1367,7 +1367,7 @@ unsigned long CGameObject_AI::AIActionCloseDoor(CAIActionNode* pNode)
     }
 
     VM_DEBUG_PRINTF("Close Object\n");
-    unsigned long oidDoor = (unsigned long)pNode->m_apParam[0];
+    unsigned long oidDoor = (unsigned long)pNode->m_pParameter[0];
     Vector vPosition;
     float fRange;
 
@@ -1384,7 +1384,7 @@ unsigned long CGameObject_AI::AIActionCloseDoor(CAIActionNode* pNode)
         if (GetParent()->GetArea() != pObject->GetArea() || !GetParent()->AsCCreature()->GetIsInUseRange(oidDoor, 0.0f, FALSE, FALSE))
         {
             AddActionToFront(ACTION_CLOSEDOOR, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidDoor);
-            GetParent()->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, OBJECT_INVALID, 0, fRange, 0, -1, -1);
+            GetParent()->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupActionId, vPosition, OBJECT_INVALID, 0, fRange, 0, -1, -1);
             return ACTION_COMPLETE;
         }
     }
@@ -1393,7 +1393,7 @@ unsigned long CGameObject_AI::AIActionCloseDoor(CAIActionNode* pNode)
     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, GetParent()->m_oidSelf, oidDoor, CAIMaster::EVENT_CLOSE_OBJECT, CAIVariantData());
     float fDelay = 0.5f;
     int nSemaphores = 0x7FFFFFFF;
-    AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
+    AddActionToFront(ACTION_WAIT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
     return ACTION_COMPLETE;
 }
 
@@ -1406,8 +1406,8 @@ unsigned long CGameObject_AI::AIActionDoCommand(CAIActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    pVirtualMachine->RunScriptSituation((CVirtualMachineScript*)pNode->m_apParam[0], m_pParent->m_oidSelf.m_nId, TRUE);
-    pNode->m_apParam[0] = NULL;
+    pVirtualMachine->RunScriptSituation((CVirtualMachineScript*)pNode->m_pParameter[0], m_pParent->m_oidSelf.m_nId, TRUE);
+    pNode->m_pParameter[0] = NULL;
     return ACTION_COMPLETE;
 }
 
@@ -1421,8 +1421,8 @@ unsigned long CGameObject_AI::AIActionGiveItem(CAIActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    sItem = *(CExoString*)pNode->m_apParam[0];
-    unsigned long oidTarget = (unsigned long)pNode->m_apParam[1];
+    sItem = *(CExoString*)pNode->m_pParameter[0];
+    unsigned long oidTarget = (unsigned long)pNode->m_pParameter[1];
 
     if (!m_pParent->AsCCreature() || m_pParent->AsCCreature()->GetIsInUseRange(oidTarget, 0.0f, FALSE, FALSE))
     {
@@ -1447,10 +1447,10 @@ unsigned long CGameObject_AI::AIActionGiveItem(CAIActionNode* pNode)
         {
             bRun = TRUE;
         }
-        AddActionToFront(ACTION_GIVEITEM, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_STRING, &sItem, ACTION_PARAMETER_TYPE_DWORD, &oidTarget);
-        AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
-        AddActionToFront(ACTION_CHECKMOVETOOBJECTRADIUS, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &bUseRange);
-        m_pParent->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, bRun, fRange, 0, -1, -1);
+        AddActionToFront(ACTION_GIVEITEM, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_STRING, &sItem, ACTION_PARAMETER_TYPE_DWORD, &oidTarget);
+        AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
+        AddActionToFront(ACTION_CHECKMOVETOOBJECTRADIUS, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &bUseRange);
+        m_pParent->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupActionId, vPosition, oidTarget, bRun, fRange, 0, -1, -1);
     }
     return ACTION_COMPLETE;
 }
@@ -1463,7 +1463,7 @@ unsigned long CGameObject_AI::AIActionInteractObject(CAIActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
+    unsigned long oidObject = (unsigned long)pNode->m_pParameter[0];
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject == NULL || pObject->AsCArtPlaceable() == NULL || pObject->GetDead() == TRUE)
     {
@@ -1485,10 +1485,10 @@ unsigned long CGameObject_AI::AIActionInteractObject(CAIActionNode* pNode)
                 pCreature->GetUseRange(oidObject, vPosition, fRange);
                 BOOL bRun = TRUE;
                 BOOL bFacePoint = TRUE;
-                AddActionToFront(ACTION_INTERACTOBJECT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject);
-                AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &vTarget.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vTarget.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vTarget.m_fZ, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
-                AddActionToFront(ACTION_CHECKMOVETOOBJECTRADIUS, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &bUseRange);
-                pCreature->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidObject, bRun, fRange, 0, -1, -1);
+                AddActionToFront(ACTION_INTERACTOBJECT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_DWORD, &oidObject);
+                AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &vTarget.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vTarget.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vTarget.m_fZ, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
+                AddActionToFront(ACTION_CHECKMOVETOOBJECTRADIUS, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &bUseRange);
+                pCreature->AddMoveToPointActionToFront(pNode->m_nGroupActionId, vPosition, oidObject, bRun, fRange, 0, -1, -1);
             }
             return ACTION_COMPLETE;
         }
@@ -1514,8 +1514,8 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
-    BOOL bPlayAnimation = (int)pNode->m_apParam[1];
+    unsigned long oidObject = (unsigned long)pNode->m_pParameter[0];
+    BOOL bPlayAnimation = (int)pNode->m_pParameter[1];
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject == NULL)
     {
@@ -1530,19 +1530,19 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
         if (!pCreature->GetIsInUseRange(oidObject, 0.0f, FALSE, FALSE))
         {
             pCreature->GetUseRange(oidObject, vPosition, fRange);
-            AddActionToFront(ACTION_LOCK, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
+            AddActionToFront(ACTION_LOCK, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
             if (pObject->m_oidSelf.GetObjectType() == OBJECT_TYPE_PLACEABLE)
             {
                 BOOL bReverse = FALSE;
                 BOOL bFaceObject = TRUE;
-                AddActionToFront(ACTION_SETFACING, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bReverse, ACTION_PARAMETER_TYPE_INT, &bFaceObject);
+                AddActionToFront(ACTION_SETFACING, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bReverse, ACTION_PARAMETER_TYPE_INT, &bFaceObject);
             }
             else
             {
                 BOOL bFacePoint = TRUE;
-                AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
+                AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
             }
-            pCreature->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidObject, TRUE, fRange, 0, -1, -1);
+            pCreature->AddMoveToPointActionToFront(pNode->m_nGroupActionId, vPosition, oidObject, TRUE, fRange, 0, -1, -1);
             return ACTION_COMPLETE;
         }
 
@@ -1553,8 +1553,8 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
             int nAnimation = 0;
             float fSpeed = 1.0f;
             float fDuration = 1.0f;
-            AddActionToFront(ACTION_LOCK, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
-            AddActionToFront(ACTION_PLAYANIMATION, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_FLOAT, &fSpeed, ACTION_PARAMETER_TYPE_FLOAT, &fDuration, ACTION_PARAMETER_TYPE_INT, &bStart);
+            AddActionToFront(ACTION_LOCK, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
+            AddActionToFront(ACTION_PLAYANIMATION, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_FLOAT, &fSpeed, ACTION_PARAMETER_TYPE_FLOAT, &fDuration, ACTION_PARAMETER_TYPE_INT, &bStart);
             return ACTION_COMPLETE;
         }
     }
@@ -1610,8 +1610,8 @@ unsigned long CGameObject_AI::AIActionOpenDoor(CAIActionNode* pNode)
     }
 
     VM_DEBUG_PRINTF("Open Object\n");
-    unsigned long oidDoor = (unsigned long)pNode->m_apParam[0];
-    BOOL bPlayAnimation = (int)pNode->m_apParam[1];
+    unsigned long oidDoor = (unsigned long)pNode->m_pParameter[0];
+    BOOL bPlayAnimation = (int)pNode->m_pParameter[1];
     Vector vPosition;
     float fRange;
 
@@ -1663,7 +1663,7 @@ unsigned long CGameObject_AI::AIActionOpenDoor(CAIActionNode* pNode)
     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, GetParent()->m_oidSelf, oidDoor, CAIMaster::EVENT_OPEN_OBJECT, CAIVariantData());
     float fDelay = 0.5f;
     int nSemaphores = 0x7FFFFFFF;
-    AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
+    AddActionToFront(ACTION_WAIT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
     return ACTION_COMPLETE;
 }
 
@@ -1674,8 +1674,8 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
     {
         return ACTION_FAILED;
     }
-    unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
-    BOOL bPlayAnimation = (int)pNode->m_apParam[1];
+    unsigned long oidObject = (unsigned long)pNode->m_pParameter[0];
+    BOOL bPlayAnimation = (int)pNode->m_pParameter[1];
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject == NULL)
     {
@@ -1688,19 +1688,19 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
         if (!m_pParent->AsCCreature()->GetIsInUseRange(oidObject, 0.0f, FALSE, FALSE))
         {
             m_pParent->AsCCreature()->GetUseRange(oidObject, vPosition, fRange);
-            AddActionToFront(ACTION_OPENLOCK, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
+            AddActionToFront(ACTION_OPENLOCK, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
             if (pObject->m_oidSelf.GetObjectType() == OBJECT_TYPE_PLACEABLE)
             {
                 BOOL bReverse = FALSE;
                 BOOL bFaceObject = TRUE;
-                AddActionToFront(ACTION_SETFACING, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bReverse, ACTION_PARAMETER_TYPE_INT, &bFaceObject);
+                AddActionToFront(ACTION_SETFACING, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bReverse, ACTION_PARAMETER_TYPE_INT, &bFaceObject);
             }
             else
             {
                 BOOL bFacePoint = TRUE;
-                AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
+                AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
             }
-            m_pParent->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidObject, TRUE, fRange, 0, -1, -1);
+            m_pParent->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupActionId, vPosition, oidObject, TRUE, fRange, 0, -1, -1);
             return ACTION_COMPLETE;
         }
     }
@@ -1712,8 +1712,8 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
         BOOL bStart = TRUE;
         float fSpeed = 1.0f;
         float fDuration = 1.0f;
-        AddActionToFront(ACTION_OPENLOCK, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
-        AddActionToFront(ACTION_PLAYANIMATION, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_FLOAT, &fSpeed, ACTION_PARAMETER_TYPE_FLOAT, &fDuration, ACTION_PARAMETER_TYPE_INT, &bStart);
+        AddActionToFront(ACTION_OPENLOCK, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
+        AddActionToFront(ACTION_PLAYANIMATION, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_FLOAT, &fSpeed, ACTION_PARAMETER_TYPE_FLOAT, &fDuration, ACTION_PARAMETER_TYPE_INT, &bStart);
         return ACTION_COMPLETE;
     }
     if (pObject->AsCArtPlaceable())
@@ -1774,7 +1774,7 @@ unsigned long CGameObject_AI::AIActionPauseConversation(CAIActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    int nPauses = (int)pNode->m_apParam[0];
+    int nPauses = (int)pNode->m_pParameter[0];
     if (m_oidConversationOwner == m_pParent->m_oidSelf.m_nId)
     {
         m_bInConversation = nPauses <= 0 ? FALSE : nPauses;
@@ -2431,18 +2431,18 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
     {
         return ACTION_FAILED;
     }
-    int nAnimation = (int)pNode->m_apParam[0];
+    int nAnimation = (int)pNode->m_pParameter[0];
     float fSpeed;
-    memcpy(&fSpeed, &pNode->m_apParam[1], sizeof(float));
+    memcpy(&fSpeed, &pNode->m_pParameter[1], sizeof(float));
     float fDuration;
-    memcpy(&fDuration, &pNode->m_apParam[2], sizeof(float));
-    BOOL bStart = (int)pNode->m_apParam[3];
+    memcpy(&fDuration, &pNode->m_pParameter[2], sizeof(float));
+    BOOL bStart = (int)pNode->m_pParameter[3];
     if (pNode->m_nNumParams > 4)
     {
-        memcpy(&fBlendTime, &pNode->m_apParam[4], sizeof(float));
+        memcpy(&fBlendTime, &pNode->m_pParameter[4], sizeof(float));
         if (pNode->m_nNumParams > 5)
         {
-            nFlags = (int)pNode->m_apParam[5];
+            nFlags = (int)pNode->m_pParameter[5];
         }
     }
     BOOL bStopAtEnd = TRUE;
@@ -2460,7 +2460,7 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
     {
         m_nAnimationStartCalendarDay = nCalendarDay;
         m_nAnimationStartTimeOfDay = nTimeOfDay;
-        pNode->m_apParam[3] = (void*)FALSE;
+        pNode->m_pParameter[3] = (void*)FALSE;
         bStart = TRUE;
     }
     g_pAppBase->GetWorldTimer()->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nAnimationStartCalendarDay, m_nAnimationStartTimeOfDay, &nElapsedDays, &nElapsedTime);
@@ -2474,9 +2474,9 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
             CAIActionNode* pQueued = (CAIActionNode*)m_lActionQueue.RemoveHead();
             if (pQueued != NULL && pQueued->m_nActionId == ACTION_PLAYANIMATION)
             {
-                int nQueuedAnimation = (int)pQueued->m_apParam[0];
+                int nQueuedAnimation = (int)pQueued->m_pParameter[0];
                 float fQueuedSpeed;
-                memcpy(&fQueuedSpeed, &pQueued->m_apParam[1], sizeof(float));
+                memcpy(&fQueuedSpeed, &pQueued->m_pParameter[1], sizeof(float));
                 if (nQueuedAnimation == nAnimation && fQueuedSpeed == fSpeed && fDuration >= ANIMATION_DURATION_LOOPING)
                 {
                     delete pQueued;
@@ -2544,29 +2544,29 @@ unsigned long CGameObject_AI::AIActionPlayerCombat(CAIActionNode* pNode)
 unsigned long CGameObject_AI::AIActionPlaySound(CAIActionNode* pNode)
 {
     CExoString sSound;
-    if (pNode->m_apParam[0] == NULL)
+    if (pNode->m_pParameter[0] == NULL)
     {
         return ACTION_FAILED;
     }
-    sSound = *(CExoString*)pNode->m_apParam[0];
+    sSound = *(CExoString*)pNode->m_pParameter[0];
     if (pNode->GetNumParams() == 1)
     {
         g_pExoSound->Play2DOneShotCue(sSound, (unsigned long)-1);
     }
-    else if (pNode->GetNumParams() == 2 && pNode->m_apParam[1] != NULL)
+    else if (pNode->GetNumParams() == 2 && pNode->m_pParameter[1] != NULL)
     {
-        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject((unsigned long)pNode->m_apParam[1]);
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject((unsigned long)pNode->m_pParameter[1]);
         if (pObject->GetSoundSource())
         {
             pObject->SoundSource_PlayOneShotCue(sSound, (unsigned long)-1);
         }
     }
-    else if (pNode->GetNumParams() == 4 && pNode->m_apParam[1] != NULL && pNode->m_apParam[2] != NULL && pNode->m_apParam[3] != NULL)
+    else if (pNode->GetNumParams() == 4 && pNode->m_pParameter[1] != NULL && pNode->m_pParameter[2] != NULL && pNode->m_pParameter[3] != NULL)
     {
         Vector vPosition;
-        memcpy(&vPosition.m_fX, &pNode->m_apParam[1], sizeof(float));
-        memcpy(&vPosition.m_fY, &pNode->m_apParam[2], sizeof(float));
-        memcpy(&vPosition.m_fZ, &pNode->m_apParam[3], sizeof(float));
+        memcpy(&vPosition.m_fX, &pNode->m_pParameter[1], sizeof(float));
+        memcpy(&vPosition.m_fY, &pNode->m_pParameter[2], sizeof(float));
+        memcpy(&vPosition.m_fZ, &pNode->m_pParameter[3], sizeof(float));
         g_pExoSound->Play3DOneShotCue(sSound, vPosition, (unsigned long)-1);
     }
     else
@@ -2584,7 +2584,7 @@ unsigned long CGameObject_AI::AIActionResumeConversation(CAIActionNode* pNode)
         SetLockOrientationToObject(CObjectId::INVALID_ID);
         return ACTION_FAILED;
     }
-    int nResumes = (int)pNode->m_apParam[0];
+    int nResumes = (int)pNode->m_pParameter[0];
     if (m_oidConversationOwner == m_pParent->m_oidSelf.m_nId)
     {
         if (nResumes > 0)
@@ -2607,7 +2607,7 @@ unsigned long CGameObject_AI::AIActionResumeConversation(CAIActionNode* pNode)
 unsigned long CGameObject_AI::AIActionSpeakStrRef(CAIActionNode* pNode)
 {
     CExoLocString lsText;
-    lsText.SetStringRef((unsigned long)pNode->m_apParam[0]);
+    lsText.SetStringRef((unsigned long)pNode->m_pParameter[0]);
     lsText.m_nTlkFlags = 0;
 
     CGameObject* pPlayer = g_pAppBase->GetCampaign()->GetGameObject(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId());
@@ -2629,14 +2629,14 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    unsigned long oidTarget = (unsigned long)pNode->m_apParam[0];
-    sDialog = *(CExoString*)pNode->m_apParam[1];
-    int nUseRange = (int)pNode->m_apParam[2];
-    int nDelay = (int)pNode->m_apParam[3];
-    BOOL bNoLineOfSight = (int)pNode->m_apParam[4];
-    BOOL bPrivate = (int)pNode->m_apParam[5];
-    BOOL bZoom = (int)pNode->m_apParam[6];
-    int nFlags = (int)pNode->m_apParam[7];
+    unsigned long oidTarget = (unsigned long)pNode->m_pParameter[0];
+    sDialog = *(CExoString*)pNode->m_pParameter[1];
+    int nUseRange = (int)pNode->m_pParameter[2];
+    int nDelay = (int)pNode->m_pParameter[3];
+    BOOL bNoLineOfSight = (int)pNode->m_pParameter[4];
+    BOOL bPrivate = (int)pNode->m_pParameter[5];
+    BOOL bZoom = (int)pNode->m_pParameter[6];
+    int nFlags = (int)pNode->m_pParameter[7];
     if (bZoom)
     {
         g_pAppBase->GetCampaign()->GetCamera()->SetViewAngle(CONVERSATION_VIEW_ANGLE);
@@ -2673,12 +2673,12 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
                 {
                     if (nUseRange > fUseRange)
                     {
-                        AddActionToFront(ACTION_STARTCONVERSATION, pNode->m_nGroupId,
+                        AddActionToFront(ACTION_STARTCONVERSATION, pNode->m_nGroupActionId,
                                          ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_STRING, &sDialog,
                                          ACTION_PARAMETER_TYPE_INT, &nUseRange, ACTION_PARAMETER_TYPE_INT, &nDelay,
                                          ACTION_PARAMETER_TYPE_INT, &bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, &bPrivate,
                                          ACTION_PARAMETER_TYPE_INT, &bZoom, ACTION_PARAMETER_TYPE_INT, &nFlags);
-                        GetParent()->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, TRUE, fUseRange, 0.0f, -1, -1);
+                        GetParent()->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupActionId, vPosition, oidTarget, TRUE, fUseRange, 0.0f, -1, -1);
                     }
                 }
                 else
@@ -2687,12 +2687,12 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
                     {
                         fUseRange = nUseRange;
                     }
-                    AddActionToFront(ACTION_STARTCONVERSATION, pNode->m_nGroupId,
+                    AddActionToFront(ACTION_STARTCONVERSATION, pNode->m_nGroupActionId,
                                      ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_STRING, &sDialog,
                                      ACTION_PARAMETER_TYPE_INT, &nUseRange, ACTION_PARAMETER_TYPE_INT, &nDelay,
                                      ACTION_PARAMETER_TYPE_INT, &bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, &bPrivate,
                                      ACTION_PARAMETER_TYPE_INT, &bZoom, ACTION_PARAMETER_TYPE_INT, &nFlags);
-                    GetParent()->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, TRUE, fUseRange, 0.0f, -1, -1);
+                    GetParent()->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupActionId, vPosition, oidTarget, TRUE, fUseRange, 0.0f, -1, -1);
                 }
             }
             else
@@ -2701,12 +2701,12 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
                 {
                     fUseRange = nUseRange;
                 }
-                AddActionToFront(ACTION_STARTCONVERSATION, pNode->m_nGroupId,
+                AddActionToFront(ACTION_STARTCONVERSATION, pNode->m_nGroupActionId,
                                  ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_STRING, &sDialog,
                                  ACTION_PARAMETER_TYPE_INT, &nUseRange, ACTION_PARAMETER_TYPE_INT, &nDelay,
                                  ACTION_PARAMETER_TYPE_INT, &bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, &bPrivate,
                                  ACTION_PARAMETER_TYPE_INT, &bZoom, ACTION_PARAMETER_TYPE_INT, &nFlags);
-                GetParent()->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, TRUE, fUseRange, 0.0f, -1, -1);
+                GetParent()->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupActionId, vPosition, oidTarget, TRUE, fUseRange, 0.0f, -1, -1);
             }
             return ACTION_COMPLETE;
         }
@@ -2723,13 +2723,13 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
         }
         pTarget->StopConversation();
     }
-    if (m_bLockOrientation || pTarget->GetLockOrientation())
+    if (m_bDelayedConversation || pTarget->GetHasDelayedConversation())
     {
         return ACTION_FAILED;
     }
 
-    m_bLockOrientation = TRUE;
-    pTarget->SetLockOrientation(TRUE);
+    m_bDelayedConversation = TRUE;
+    pTarget->SetHasDelayedConversation(TRUE);
     CScriptEvent* pEvent = new CScriptEvent;
     pEvent->m_nType = SCRIPTEVENT_TYPE_CONVERSATION;
     if (GetParent()->AsCPlayerCreature())
@@ -2774,8 +2774,8 @@ unsigned long CGameObject_AI::AIActionTakeItem(CAIActionNode* pNode)
         VM_DEBUG_PRINTF("Take Item failed\n");
         return ACTION_FAILED;
     }
-    sItem = *(CExoString*)pNode->m_apParam[0];
-    CGameObject* pFrom = g_pAppBase->GetCampaign()->GetGameObject((unsigned long)pNode->m_apParam[1]);
+    sItem = *(CExoString*)pNode->m_pParameter[0];
+    CGameObject* pFrom = g_pAppBase->GetCampaign()->GetGameObject((unsigned long)pNode->m_pParameter[1]);
     if (pFrom == NULL)
     {
         return ACTION_FAILED;
@@ -2794,13 +2794,13 @@ unsigned long CGameObject_AI::AIActionWait(CAIActionNode* pNode)
         return ACTION_FAILED;
     }
     float fWaitDuration;
-    memcpy(&fWaitDuration, &pNode->m_apParam[0], sizeof(float));
+    memcpy(&fWaitDuration, &pNode->m_pParameter[0], sizeof(float));
     unsigned long nWait = (unsigned long)(fWaitDuration * 1000.0f);
-    int nSemaphores = (int)pNode->m_apParam[1];
+    int nSemaphores = (int)pNode->m_pParameter[1];
     if (nSemaphores > 0)
     {
         m_nPlayerReplyAnimation = nSemaphores;
-        pNode->m_apParam[1] = NULL;
+        pNode->m_pParameter[1] = NULL;
     }
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
@@ -3495,14 +3495,14 @@ BOOL CGameObject_AI::SendConversationReplies()
 }
 
 // PC 0x004DA150
-BOOL CGameObject_AI::ReplyConversation(int nReply, unsigned long oidSpeaker, BOOL bForce, unsigned long nFlags)
+BOOL CGameObject_AI::ReplyConversation(BOOL bPlayer, unsigned long nReply, BOOL bEscape, unsigned long nEntry)
 {
     if (m_pConversation == NULL)
     {
         return FALSE;
     }
 
-    if (!m_pConversation->HandleReply(nReply, GetParent(), oidSpeaker, bForce, nFlags) && m_pConversation)
+    if (!m_pConversation->HandleReply(bPlayer, GetParent(), nReply, bEscape, nEntry) && m_pConversation)
     {
         m_pConversation->RunEndConversationScript(GetParent());
         m_nConversationEntry = 0;
@@ -3723,7 +3723,7 @@ void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidL
             {
                 int nSubtitles = g_pAppBase->GetGameOptions()->m_nSubtitles;
                 CPanelConversationReply* pReply = (CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY);
-                pReply->m_lbReplies.SetEnabledFlag(nSubtitles < 3);
+                pReply->m_lbReplies.SetVisible(nSubtitles < 3);
             }
         }
     }

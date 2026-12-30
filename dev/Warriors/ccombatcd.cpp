@@ -389,7 +389,7 @@ void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned long nTargets, 
                 }
                 if (!bAdded)
                 {
-                    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Player collision queue is full. Add more slots.\n");
+                    g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Player collision queue is full. Add more slots.\n");
                     EXOWARNING(FALSE, "Player collision queue is full. Add more slots.");
                     return;
                 }
@@ -706,7 +706,7 @@ void CCombatCD::DoImpact(int nIndex, int nPart, CCombatCDElement* pElements)
             pTarget->ClearEffect(EFFECT_TYPE_HELD);
         }
         ApplyAllDamageEffects(nIndex, pElements, vPosition, bFacing, nPart);
-        if (pAttacker->m_nTemporaryStyle == 1 && !pAttacker->GetStatus(STATUS_EVASION))
+        if (pAttacker->m_bTemporaryStyle == 1 && !pAttacker->GetStatus(STATUS_EVASION))
         {
             pAttacker->DecrementTemporaryStyleDuration();
         }
@@ -761,10 +761,10 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
             pTarget->ResolveSound(SOUND_HIT);
         }
 
-        BOOL bUnblockable = g_pAppBase->GetCombat()->GetMoveBreaksSlam(nAnimation, nStyle) || pAttacker->GetStatus(STATUS_UNBLOCKABLE);
+        BOOL bUnblockable = g_pAppBase->GetCombat()->GetMoveUnblockable(nAnimation, nStyle) || pAttacker->GetStatus(STATUS_UNBLOCKABLE);
         PlayBlockOrHitSound(pTarget, pAttacker, nAnimation, nStyle, bUnblockable);
 
-        int nImpactEffect = g_pAppBase->GetCombat()->GetMoveImpactEffect(nAnimation, nStyle);
+        int nImpactEffect = g_pAppBase->GetCombat()->GetMoveImpactVisualVFXId(nAnimation, nStyle);
         if (nImpactEffect == -1)
         {
             nImpactEffect = pAttacker->GetCurrentStyleDescriptor()->m_nImpactEffect;
@@ -774,7 +774,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
             g_pAppBase->GetCampaign()->GetActiveArea()->VisualEffect_CreateInArea(nImpactEffect, TRUE, (EffectLodability)1, vPosition, 0, 0);
         }
 
-        int nImpactCrust = g_pAppBase->GetCombat()->GetMoveImpactCrust(nAnimation, nStyle);
+        int nImpactCrust = g_pAppBase->GetCombat()->GetMoveImpactVisualEffectId(nAnimation, nStyle);
         if (nImpactCrust != -1)
         {
             CCrustEffect::Create(nImpactCrust, pTarget->GetId(), (EffectLodability)1, CRUST_DURATION_ANIMATION, TRUE, FALSE, FALSE);
@@ -1063,10 +1063,10 @@ BOOL CCombatCD::CheckFactionValidity(CCreature* pAttacker, CCreature* pTarget, i
 // PC 0x00445390
 void CCombatCD::ResolveKnockbackEffect(CCreature* pAttacker, CCreature* pTarget, int nAnimation, int nStyle)
 {
-    int nKnockback = m_pCombatParent->GetMoveKnockback(nAnimation, nStyle);
+    int nKnockback = m_pCombatParent->GetMoveKnockbackEffect(nAnimation, nStyle);
     if (nKnockback > 0)
     {
-        BOOL bUnblockable = g_pAppBase->GetCombat()->GetMoveBreaksSlam(nAnimation, nStyle) || pAttacker->GetStatus(STATUS_UNBLOCKABLE);
+        BOOL bUnblockable = g_pAppBase->GetCombat()->GetMoveUnblockable(nAnimation, nStyle) || pAttacker->GetStatus(STATUS_UNBLOCKABLE);
         CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_KNOCKBACK, nKnockback);
         pEffect->SetCreator(pAttacker->GetId());
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | EFFECT_SUBTYPE_STYLE;
@@ -1218,5 +1218,5 @@ void CCombatCD::ApplyAllDamageEffects(int nIndex, CCombatCDElement* pElements, c
     int nMove = pElements[nIndex].m_nMove;
     unsigned int nStyle = pElements[nIndex].m_nStyle;
     BOOL bDamage = pElements[nIndex].m_bEnabled;
-    ApplyAllDamageEffectsWork(pElements[nIndex].m_oidAttacker, pElements[nIndex].m_oidTarget, nAnimation, nStyle, nMove, bDamage, vPosition, bFacing, nPart, g_pAppBase->GetCombat()->GetMoveDamageReaction(nAnimation, nStyle), 0, FALSE);
+    ApplyAllDamageEffectsWork(pElements[nIndex].m_oidAttacker, pElements[nIndex].m_oidTarget, nAnimation, nStyle, nMove, bDamage, vPosition, bFacing, nPart, g_pAppBase->GetCombat()->GetMoveKnockdownAvailable(nAnimation, nStyle), 0, FALSE);
 }

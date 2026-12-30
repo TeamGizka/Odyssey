@@ -83,7 +83,7 @@ public:
     BOOL m_bInvulnerable;                    // +16
     BOOL m_bCutsceneMode;                    // +20
     CObjectId m_oidTrigger;                 // +24
-    int m_nCombatOverride;                  // +28
+    BOOL m_bCombatOverride;                 // +28
     BOOL m_bStartActive;                     // +32
     void SetStartActive(BOOL bStartActive) { m_bStartActive = bStartActive; }
     BOOL m_bSubCombat;                       // +36

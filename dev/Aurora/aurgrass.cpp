@@ -136,7 +136,7 @@ CAurTriangleBin::CAurTriangleBin(PartAABB* pAABB)
     m_pVertices = NULL;
     if (pAABB != NULL)
     {
-        if (((MdlNodeTriMesh*)pAABB->m_pNode)->IsLightMapped() && enablelightmap)
+        if (((MdlNodeTriMesh*)pAABB->m_pMdlNode)->IsLightMapped() && enablelightmap)
         {
             m_nFlags |= MULTI_TEXTURE;
         }
@@ -157,7 +157,7 @@ CAurTriangleBin::CAurTriangleBin(PartAABB* pAABB, const Vector& vMinimum, const 
     m_pVertices = NULL;
     if (pAABB != NULL)
     {
-        if (((MdlNodeTriMesh*)pAABB->m_pNode)->IsLightMapped() && enablelightmap)
+        if (((MdlNodeTriMesh*)pAABB->m_pMdlNode)->IsLightMapped() && enablelightmap)
         {
             m_nFlags |= MULTI_TEXTURE;
         }
@@ -303,7 +303,7 @@ void CAurTriangleBin::CreateArrays()
     Vector vTangent;
     Vector vLightMap;
     Vector vBitangent;
-    MdlNodeAABB* pNode = (MdlNodeAABB*)m_pAABB->m_pNode;
+    MdlNodeAABB* pNode = (MdlNodeAABB*)m_pAABB->m_pMdlNode;
     Vector vCorner0(-AUR_GRASS_QUAD_HALF_WIDTH, 0.0f, 0.0f);
     Vector vCorner1(AUR_GRASS_QUAD_HALF_WIDTH, 0.0f, 0.0f);
     Vector vCorner2(AUR_GRASS_QUAD_HALF_WIDTH, 0.0f, 1.0f);

@@ -2000,7 +2000,7 @@ void CSoundBank::ShutDown()
         int nNumProperties = m_pData->m_lProperties.num;
         for (i = 0; i < nNumProperties; i++)
         {
-            CSoundProperties* pProperties = m_pData->m_lProperties[i];
+            _PCSoundSound* pProperties = m_pData->m_lProperties[i];
             if (pProperties != NULL && pProperties->m_nNumWaves != 0)
             {
                 delete[] pProperties->m_pWaves;
@@ -2162,13 +2162,13 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
     {
         char szCategory[BANK_NAME_LENGTH];
         memset(szCategory, 0, sizeof(szCategory));
-        CSoundProperties* pProperties = new CSoundProperties;
+        _PCSoundSound* pProperties = new _PCSoundSound;
         if (pProperties == NULL)
         {
             ShutDown();
             return FALSE;
         }
-        memset(pProperties, 0, sizeof(CSoundProperties));
+        memset(pProperties, 0, sizeof(_PCSoundSound));
         m_pData->m_lProperties[i] = pProperties;
 
         fgets(szLine, 255, pFile);
@@ -2608,7 +2608,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
         unsigned int nNumLoaded = m_pData->m_lProperties.num;
         for (i = 0; i < nNumLoaded; i++)
         {
-            CSoundProperties* pProperties = m_pData->m_lProperties[i];
+            _PCSoundSound* pProperties = m_pData->m_lProperties[i];
             SOUNDAPI_TYPE nType = pProperties->m_b3D ? SOUND_LOAD_3D : SOUND_LOAD_2D;
             for (int j = 0; j < pProperties->m_nNumWaves; j++)
             {
@@ -2653,7 +2653,7 @@ void CSoundBank::StopCue(_PCSoundCue* pCue)
         float fVolume = -0.0001f * pCue->m_nVolume;
         int nVolume = SOUND_VOLUME_MUTE - (int)((1.0f - fVolume) * -8000.0f);
         SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume);
-        CSoundFade* pFade = new CSoundFade;
+        _PCWaveSlowStop* pFade = new _PCWaveSlowStop;
         pFade->m_nNotification = pCue->m_nNotification;
         pFade->m_nSteps = SOUND_FADE_STEPS;
         pFade->m_nVolume = nVolume;
@@ -2797,7 +2797,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
             (*ppCue)->m_pCueData->m_nLastVariation = 0;
         }
         CSoundVariation* pVariation = &(*ppCue)->m_pCueData->m_pVariations[nVariation];
-        CSoundProperties* pProperties = pVariation->m_pProperties;
+        _PCSoundSound* pProperties = pVariation->m_pProperties;
         (*ppCue)->m_pCueData->m_bLooping = FALSE;
         if (pProperties->m_nNumWaves <= 0)
             goto CueFailed;
@@ -3272,7 +3272,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
             (*ppCue)->m_pCueData->m_nLastVariation = 0;
         }
         CSoundVariation* pVariation = &(*ppCue)->m_pCueData->m_pVariations[nVariation];
-        CSoundProperties* pProperties = pVariation->m_pProperties;
+        _PCSoundSound* pProperties = pVariation->m_pProperties;
         (*ppCue)->m_pCueData->m_bLooping = FALSE;
         if (pProperties->m_nNumWaves <= 0)
             goto SecondCueFailed;
@@ -4249,7 +4249,7 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
             pCue->m_pCueData->m_nLastVariation = 0;
         }
         CSoundVariation* pVariation = &pCue->m_pCueData->m_pVariations[nPlayed];
-        CSoundProperties* pProperties = pVariation->m_pProperties;
+        _PCSoundSound* pProperties = pVariation->m_pProperties;
         pCue->m_pCueData->m_bLooping = FALSE;
         if (pProperties->m_nNumWaves <= 0)
             goto CueFailed;
@@ -5100,7 +5100,7 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
             pCue->m_pCueData->m_nLastVariation = 0;
         }
         CSoundVariation* pVariation = &pCue->m_pCueData->m_pVariations[nPlayed];
-        CSoundProperties* pProperties = pVariation->m_pProperties;
+        _PCSoundSound* pProperties = pVariation->m_pProperties;
         pCue->m_pCueData->m_bLooping = FALSE;
         if (pProperties->m_nNumWaves <= 0)
             goto SecondCueFailed;

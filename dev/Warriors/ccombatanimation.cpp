@@ -385,7 +385,7 @@ void CCombatAnimation::FinishCurrentCrustEffects()
 {
     if (m_cAdvAnimQueue.GetHeadAnimation() != -1)
     {
-        int nEffect = g_pAppBase->GetCombat()->GetMoveCrustEffect(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle());
+        int nEffect = g_pAppBase->GetCombat()->GetMoveVisualEffectId(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle());
         if (nEffect > 0)
         {
             m_pCreature->RemoveSlamVisualEffect();
@@ -710,7 +710,7 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
 {
     if (dumpState)
     {
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Surly programmer in PlayNextAnimationInQueue says:\n");
+        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Surly programmer in PlayNextAnimationInQueue says:\n");
     }
     if (!m_cAdvAnimQueue.NumberOfAnimsPlaying() || !m_pCreature->IsActive())
     {
@@ -763,7 +763,7 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
             }
             if (nFocusCost > 0)
             {
-                if (m_pCreature->AsCPlayerCreature() && !m_pCreature->AsCPlayerCreature()->m_bLevelUpDisabled && !m_pCreature->GetStatus(STATUS_NO_WEAPON_DRAIN))
+                if (m_pCreature->AsCPlayerCreature() && !m_pCreature->AsCPlayerCreature()->m_bPolymorphed && !m_pCreature->GetStatus(STATUS_NO_WEAPON_DRAIN))
                 {
                     CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFYFOCUS, 0);
                     pEffect->SetInteger(0, -nFocusCost);
@@ -810,7 +810,7 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
         const char* szName = g_pAppBase->GetCombat()->GetMoveName(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle());
         sSwingSound = g_pAppBase->GetCombat()->GetMoveSwingSound(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle());
         float fSpeed = DEFAULT_ANIMATION_SPEED;
-        if (g_pAppBase->GetCombat()->GetMoveIgnoreTimeFactor(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle()))
+        if (g_pAppBase->GetCombat()->GetMovePlayFullSpeed(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle()))
         {
             float fFactor = m_pCreature->m_fTimeFactor;
             float fInverse = fFactor != 0.0f ? 1.0f / fFactor : 1.0f;
@@ -835,7 +835,7 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
                 fSpeed = fInverse;
             }
         }
-        if (!g_pAppBase->GetCombat()->GetMoveFixedSpeed(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle()))
+        if (!g_pAppBase->GetCombat()->GetMoveGrabFail(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle()))
         {
             fSpeed *= m_pCreature->GetCurrentStyleDescriptor()->m_fSpeedMod;
         }
@@ -903,7 +903,7 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
         }
         else if (!m_cAdvAnimQueue.GetHeadTransition())
         {
-            int nCrustEffect = g_pAppBase->GetCombat()->GetMoveCrustEffect(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle());
+            int nCrustEffect = g_pAppBase->GetCombat()->GetMoveVisualEffectId(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle());
             if (nCrustEffect == -1)
             {
                 nCrustEffect = m_pCreature->GetCurrentStyleDescriptor()->m_nVisualEffect;
@@ -913,7 +913,7 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
                 CCrustEffect::Create(nCrustEffect, m_pCreature->m_oidSelf, (EffectLodability)1, CRUST_NO_LIMIT, TRUE, FALSE, TRUE);
             }
             BOOL bUnblockable = CCrustEffect::IsEffectActive(m_pCreature->m_oidSelf, CRUST_EFFECT_GENERIC_UNBLOCKABLE, TRUE) || CCrustEffect::IsEffectActive(m_pCreature->m_oidSelf, CRUST_EFFECT_UNBLOCKABLE_STATUS, TRUE);
-            if (g_pAppBase->GetCombat()->GetMoveBreaksSlam(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle()) || m_pCreature->GetStatus(STATUS_UNBLOCKABLE))
+            if (g_pAppBase->GetCombat()->GetMoveUnblockable(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle()) || m_pCreature->GetStatus(STATUS_UNBLOCKABLE))
             {
                 if (!bUnblockable)
                 {
@@ -1568,11 +1568,11 @@ void CCombatAnimation::PlayDamageAnimation(int nAnimation, int nType, BOOL bInst
 {
     BOOL bBlocking = FALSE;
     int nBlockAnimation = -1;
-    if (m_pCreature->m_pCombatAI->GetNeutralStatus(NEUTRAL_STATUS_NO_READY) || !m_pCreature->m_pAppearance->m_bKnockbackValid || m_pCreature->GetStatus(STATUS_NO_REACTION_ANIMATIONS))
+    if (m_pCreature->m_pCombatAI->GetNeutralStatus(NEUTRAL_STATUS_NO_READY) || !m_pCreature->m_pAppearance->m_bPlayDamageAnimations || m_pCreature->GetStatus(STATUS_NO_REACTION_ANIMATIONS))
     {
         return;
     }
-    if (m_cAdvAnimQueue.GetHeadAnimation() != -1 && g_pAppBase->GetCombat()->GetMoveUninterruptible(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle()))
+    if (m_cAdvAnimQueue.GetHeadAnimation() != -1 && g_pAppBase->GetCombat()->GetMoveGrabSuccess(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle()))
     {
         return;
     }
@@ -2204,14 +2204,14 @@ int CCombatAnimQueue::NumberOfInputBasedMovesOnQueue()
 
 void CCombatAnimQueue::DumpState()
 {
-    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("\n\n((((((((((((((((((((((((((((((((((((((((((((((((((\n");
-    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Surly programmer in CCombatAnimQueue says:\n");
+    g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("\n\n((((((((((((((((((((((((((((((((((((((((((((((((((\n");
+    g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Surly programmer in CCombatAnimQueue says:\n");
     for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE + 1; i++)
     {
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Element %d -- AnimIndex: %d, StyleNum: %d\n", i, m_aQueue[i].m_nAnimation, m_aQueue[i].m_nStyle);
+        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Element %d -- AnimIndex: %d, StyleNum: %d\n", i, m_aQueue[i].m_nAnimation, m_aQueue[i].m_nStyle);
     }
-    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("\nm_nEndOfQueue: %d\nm_nCurrentPlaceInQueue: %d\n", m_nEndOfQueue, m_nCurrentPlaceInQueue);
-    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("))))))))))))))))))))))))))))))))))))))))))))))))))\n\n");
+    g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("\nm_nEndOfQueue: %d\nm_nCurrentPlaceInQueue: %d\n", m_nEndOfQueue, m_nCurrentPlaceInQueue);
+    g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("))))))))))))))))))))))))))))))))))))))))))))))))))\n\n");
 }
 
 void CCombatAnimQueue::RemoveAllExceptHead(BOOL bTransitions)

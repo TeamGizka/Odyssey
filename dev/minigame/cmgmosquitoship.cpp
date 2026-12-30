@@ -163,7 +163,7 @@ int CMGMosquitoShip::FireSpecial()
                 }
                 else if (pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_nType == MG_WEAPONTYPE_DAMAGEOVERTIME)
                 {
-                    if (pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_nPositionType != 0)
+                    if (pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_nRapidFire != 0)
                     {
                         pProjectile = pObjManager->AddWeapon((int)pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_fFireRate, vPosition, MG_TEAM_PLAYER, m_eElement);
 

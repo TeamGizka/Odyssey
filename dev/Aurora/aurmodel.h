@@ -487,8 +487,8 @@ inline char* MdlNode::TranslateNodeName()
 // PC 0x005AB3C0
 inline char* Part::Name()
 {
-    if (m_pNode && m_pNode->m_pModel && m_pNode->m_pModel->AsModel())
-        return m_pNode->m_pModel->AsModel()->m_lNames[m_pNode->m_nIndex];
+    if (m_pMdlNode && m_pMdlNode->m_pModel && m_pMdlNode->m_pModel->AsModel())
+        return m_pMdlNode->m_pModel->AsModel()->m_lNames[m_pMdlNode->m_nIndex];
     return "";
 }
 
@@ -636,7 +636,7 @@ public:
 
     List<MaxFace> m_lFaces;
     Vector m_vMinimum;
-    Vector m_vMaximum;
+    Vector m_vBMax;
     float m_fSphereRadius;
     Vector m_vSphereCenter;
     int m_nTransparencyHint;
@@ -1429,7 +1429,7 @@ public:
     virtual void BehaviorMessage(char* sMessage);
     virtual int Append(char* sModel, char* sPart);
     virtual int Amputate(char* sPart);
-    virtual void SetColorShifting(Vector vColor, float fAlpha, int nFlags);
+    virtual void SetColorShifting(Vector vColor, float fAlpha, BOOL bPropagate);
     virtual void SetModAlpha(float fAlpha);
     // PC 0x005B4B60
     virtual void SetIgnoreHitCheck(bool bIgnore)
@@ -1441,7 +1441,7 @@ public:
     }
     virtual void SetLODFadingEnabled(bool bEnabled);
     virtual bool GetLODFadingEnabled() const;
-    virtual void SetIllumination(Vector vColor, int nFlags);
+    virtual void SetIllumination(Vector vColor, BOOL bPropagate);
     virtual void TurnOffShadows() { m_nShadowMode = GOB_SHADOWS_OFF; }  // PC 0x005B4B80
     virtual void TurnOnFullShadows() { m_nShadowMode = GOB_SHADOWS_FULL; }  // PC 0x005B4B90
     virtual void TurnOnHalfShadows() { m_nShadowMode = GOB_SHADOWS_HALF; }  // PC 0x005B4BA0

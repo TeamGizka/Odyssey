@@ -38,7 +38,7 @@ CPanelReward::CPanelReward(CManagerWarriors* pManager)
     CAurGUIStringInternal* pString = m_btnDone.m_cText.m_pString;
     pString->SetString(sDone.CStr());
 
-    m_lblUnused3632.m_bEnabled = FALSE;
+    m_lblUnused3632.m_bVisible = FALSE;
     m_lbText.SetIgnoreMouse(TRUE);
     m_btnDone.SetIgnoreMouse(TRUE);
     AddEvent(GUIEVENT_NONE, this, (PFNGUIEVENT)&CPanelReward::OnDone);
@@ -121,13 +121,13 @@ void CPanelReward::ResizeForCurrentControls()
     int nTextHeight = GetIdealHeightForListbox(m_lbText);
     if (!nTextHeight)
     {
-        m_lbText.SetEnabledFlag(FALSE);
-        m_lblHeader.SetEnabledFlag(FALSE);
+        m_lbText.SetVisible(FALSE);
+        m_lblHeader.SetVisible(FALSE);
     }
     else
     {
-        m_lbText.SetEnabledFlag(TRUE);
-        m_lblHeader.SetEnabledFlag(TRUE);
+        m_lbText.SetVisible(TRUE);
+        m_lblHeader.SetVisible(TRUE);
         nTop = nBorder + m_lblHeader.m_cExtent.m_nHeight;
         cExtent = m_lbText.m_cExtent;
         cExtent.m_nTop = nTop;
@@ -138,13 +138,13 @@ void CPanelReward::ResizeForCurrentControls()
     int nRemovedHeight = GetIdealHeightForListbox(m_lbRemoved);
     if (!nRemovedHeight)
     {
-        m_lbRemoved.SetEnabledFlag(FALSE);
-        m_lblRemoved.SetEnabledFlag(FALSE);
+        m_lbRemoved.SetVisible(FALSE);
+        m_lblRemoved.SetVisible(FALSE);
     }
     else
     {
-        m_lbRemoved.SetEnabledFlag(TRUE);
-        m_lblRemoved.SetEnabledFlag(TRUE);
+        m_lbRemoved.SetVisible(TRUE);
+        m_lblRemoved.SetVisible(TRUE);
         cExtent = m_lblRemoved.m_cExtent;
         cExtent.m_nTop = nTop;
         m_lblRemoved.SetExtent(cExtent);

@@ -1576,8 +1576,8 @@ void CPanelStyleLevelUp::UpdateList(int nX, int nY)
     if (nY != 0)
     {
         m_nTopRow = 0;
-        m_btnUp.SetEnabledFlag(FALSE);
-        m_btnDown.SetEnabledFlag(FALSE);
+        m_btnUp.SetVisible(FALSE);
+        m_btnDown.SetVisible(FALSE);
     }
     SetupListFromCurrentRow();
 }

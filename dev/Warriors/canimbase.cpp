@@ -192,7 +192,7 @@ char* CAnimBase::GetAnimationName(unsigned short nAnimation)
 }
 
 // PC 0x004FF370
-BOOL CAnimBase::SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, float fBlend)
+BOOL CAnimBase::SetAnimation(unsigned short nAnimation, float fSpeed, int nPlayFlags, float fBlend)
 {
     if (m_pModel == NULL)
     {
@@ -200,17 +200,17 @@ BOOL CAnimBase::SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop
     }
     char* sName = GetAnimationName(nAnimation);
     fSpeed *= g_pRules->m_cAnimations.GetAnimSpeed(nAnimation, NULL);
-    return sName && m_pModel->PlayAnimation(sName, fSpeed, bLoop, fBlend, -1.0f, NULL);
+    return sName && m_pModel->PlayAnimation(sName, fSpeed, nPlayFlags, fBlend, -1.0f, NULL);
 }
 
 // PC 0x004FF3F0
-BOOL CAnimBase::SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, unsigned char nBlend)
+BOOL CAnimBase::SetAnimation(unsigned short nAnimation, float fSpeed, int nPlayFlags, unsigned char nBlend)
 {
     if (nBlend != 0xFF)
     {
         return FALSE;
     }
-    return SetAnimation(nAnimation, fSpeed, bLoop, 0.0f);
+    return SetAnimation(nAnimation, fSpeed, nPlayFlags, 0.0f);
 }
 
 // PC 0x004FF410

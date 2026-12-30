@@ -905,7 +905,7 @@ void CCreature::Clean()
     m_fChiCharge = 0.0f;
     m_fHealth = 0.0f;
     m_nAlignment = 127;
-    m_nTemporaryStyle = 0;
+    m_bTemporaryStyle = 0;
     if (m_pCombatAI)
     {
         delete m_pCombatAI;
@@ -1004,7 +1004,7 @@ void CCreature::Init()
     m_nCombatModeRound = 0;
     m_fChiCharge = 0.0f;
     m_nChiPulse = 1;
-    m_nTemporaryStyle = 0;
+    m_bTemporaryStyle = 0;
 
     m_pAnimBase = NULL;
     m_pAppearance = NULL;
@@ -1014,10 +1014,10 @@ void CCreature::Init()
     m_fAnimModTimer = 1000000.0f;
     m_fAnimModTime = 0.0f;
 
-    m_fAnimationSpeedTarget = 0.0f;
-    m_fAnimationSpeedRate = 0.0f;
     m_fAnimationSpeed = 0.0f;
-    m_nLastDamageTaken = 0;
+    m_fAnimationSpeedRate = 0.0f;
+    m_fAnimationStrafe = 0.0f;
+    m_bResistanceOverridden = 0;
     m_fDamageScale = 1.0f;
     m_nAlignment = 127;
     m_nRoom = GAMEOBJECT_ROOM_UNKNOWN;
@@ -1859,8 +1859,8 @@ void CCreature::Activate()
     m_nRoom = -1;
     DetermineRoom();
     SetOrientationFar(m_cPositional.m_vOrientation);
+    m_fAnimationStrafe = 0.0f;
     m_fAnimationSpeed = 0.0f;
-    m_fAnimationSpeedTarget = 0.0f;
     m_fAnimationSpeedScale = 0.0f;
     Gob* pBody = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
     AttachAreaStuntModel();
@@ -2097,11 +2097,11 @@ void CCreature::Deactivate(BOOL bKeepActive)
 }
 
 // PC 0x004B6860
-void CCreature::SetAnimationSpeed(float fTarget, float fSpeed)
+void CCreature::SetAnimationSpeed(float fSpeed, float fStrafe)
 {
     ClearBit(GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
+    m_fAnimationStrafe = fStrafe;
     m_fAnimationSpeed = fSpeed;
-    m_fAnimationSpeedTarget = fTarget;
 }
 
 // PC 0x004C7910
@@ -2159,7 +2159,7 @@ CCreatureAppearance* CCreature::LoadAnimBase(const CResRef& cResRef, unsigned ch
 }
 
 // PC 0x004BA210
-BOOL CCreature::PlayAnimationBySpeed(int nAnimation, int bLoop)
+BOOL CCreature::PlayAnimationBySpeed(int nAnimation, int nPlayFlags)
 {
     if (GetIsStunnedOrKnockedDown() ||
         GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED) ||
@@ -2203,7 +2203,7 @@ BOOL CCreature::PlayAnimationBySpeed(int nAnimation, int bLoop)
         return FALSE;
     }
 
-    return m_cAnimationController.PlayAnimationBySpeed(nAnimation, bLoop);
+    return m_cAnimationController.PlayAnimationBySpeed(nAnimation, nPlayFlags);
 }
 
 // PC 0x004BA340
@@ -2256,8 +2256,8 @@ BOOL CCreature::Load(CResGFF* pRes, CResStruct* pStruct)
     m_nPauseType = pRes->ReadFieldINT(pStruct, "PauseType", bSuccess, 1);
     if (pRes->GetStructFromStruct(&cMovement, pStruct, "Movement"))
     {
-        m_fAnimationSpeedTarget = pRes->ReadFieldFLOAT(&cMovement, "Speed", bSuccess, 0.0f);
-        m_fAnimationSpeed = pRes->ReadFieldFLOAT(&cMovement, "Strafe", bSuccess, 0.0f);
+        m_fAnimationSpeed = pRes->ReadFieldFLOAT(&cMovement, "Speed", bSuccess, 0.0f);
+        m_fAnimationStrafe = pRes->ReadFieldFLOAT(&cMovement, "Strafe", bSuccess, 0.0f);
     }
 
     if (!pRes->GetStructFromStruct(&cOther, pStruct, "Other"))
@@ -3186,8 +3186,8 @@ BOOL CCreature::Save(CResGFF* pRes, CResStruct* pStruct)
     {
         return FALSE;
     }
-    pRes->WriteFieldFLOAT(&cMovement, m_fAnimationSpeedTarget, "Speed", 0.0f);
-    pRes->WriteFieldFLOAT(&cMovement, m_fAnimationSpeed, "Strafe", 0.0f);
+    pRes->WriteFieldFLOAT(&cMovement, m_fAnimationSpeed, "Speed", 0.0f);
+    pRes->WriteFieldFLOAT(&cMovement, m_fAnimationStrafe, "Strafe", 0.0f);
 
     if (!pRes->AddStructToStruct(&cStats, pStruct, "Stats", 0))
     {
@@ -4844,7 +4844,7 @@ void CCreature::CombatCollisionDeactivationCallBack(CAurObject* pObject, char* s
             if (pCreature->GetCurrentAnimation() >= 0)
             {
                 int nAnimation = pCreature->GetCurrentAnimation();
-                int nEffect = g_pAppBase->GetCombat()->GetMoveCrustEffect(nAnimation, pCreature->GetCurrentStyle());
+                int nEffect = g_pAppBase->GetCombat()->GetMoveVisualEffectId(nAnimation, pCreature->GetCurrentStyle());
                 CCrustEffect::Finish(oidCreature, nEffect, FALSE);
             }
         }
@@ -6387,18 +6387,18 @@ int CCreature::WalkUpdateLocation()
             {
             case ANIMATION_PRIORITY_MOVEMENT_RUN:
             case ANIMATION_PRIORITY_COMBATMOVE_RUN:
-                fSpeed = pAppearance->m_fCombatRunSpeed;
+                fSpeed = pAppearance->m_fDriveAnimRun;
                 break;
             case ANIMATION_PRIORITY_MOVEMENT_JOG:
             case ANIMATION_PRIORITY_COMBATMOVE_JOG:
-                fSpeed = pAppearance->m_fInjuredSpeed;
+                fSpeed = pAppearance->m_fDriveAnimJog;
                 break;
             case ANIMATION_PRIORITY_MOVEMENT_SNEAK:
             case ANIMATION_PRIORITY_COMBATMOVE_SNEAK:
-                fSpeed = pAppearance->m_fCombatSlowSpeed;
+                fSpeed = pAppearance->m_fDriveAnimSneak;
                 break;
             default:
-                fSpeed = pAppearance->m_fWalkSpeed;
+                fSpeed = pAppearance->m_fDriveAnimWalk;
                 break;
             }
         }
@@ -6730,7 +6730,7 @@ BOOL CCreature::GetUseRange(unsigned long oidObject, Vector& vUsePosition, float
 }
 
 // PC 0x004B72A0
-BOOL CCreature::SetAnimation(unsigned short nAnimation, float fSpeed, int bLoop, float fBlend, CAnimation* pAnimation)
+BOOL CCreature::SetAnimation(unsigned short nAnimation, float fSpeed, int nPlayFlags, float fBlend, CAnimation* pAnimation)
 {
     if (!m_bEnableOrientationChange)
     {
@@ -6738,7 +6738,7 @@ BOOL CCreature::SetAnimation(unsigned short nAnimation, float fSpeed, int bLoop,
     }
 
     ClearBit(GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
-    return m_cAnimationController.SetAnimation(nAnimation, fSpeed, bLoop, fBlend, pAnimation);
+    return m_cAnimationController.SetAnimation(nAnimation, fSpeed, nPlayFlags, fBlend, pAnimation);
 }
 
 // PC 0x004C0640
@@ -7096,7 +7096,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
         {
             if (AsCPlayerCreature())
             {
-                g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Creature: %x Tag: %s Received Destroy Event but cannot be destroyed, 'cuz it's a PC!", m_oidSelf.m_nId, m_sTag.CStr());
+                g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Creature: %x Tag: %s Received Destroy Event but cannot be destroyed, 'cuz it's a PC!", m_oidSelf.m_nId, m_sTag.CStr());
             }
             else
             {
@@ -7111,7 +7111,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
             unsigned short nGroupId = pForcedAction->m_nGroupId;
             if (GetCGameObject_AI() && GetCGameObject_AI()->CancelAction(nGroupId))
             {
-                g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Force Action: %s\n", m_sTag.CStr());
+                g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Force Action: %s\n", m_sTag.CStr());
                 if (pForcedAction->m_nActionId == ACTION_MOVETOPOINT)
                 {
                     ForceMoveToPoint(pForcedAction);
@@ -7273,10 +7273,10 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                         }
                     }
                     m_nVoiceOverAttempts = 0;
-                    SetLockOrientation(FALSE);
+                    SetHasDelayedConversation(FALSE);
                     if (pCaller)
                     {
-                        pCaller->SetLockOrientation(FALSE);
+                        pCaller->SetHasDelayedConversation(FALSE);
                     }
                     GetCGameObject_AI()->m_oidDelayedConversation = oidCaller.GetId();
                     GetCGameObject_AI()->SetConversation(pEvent->GetString(0));
@@ -7291,7 +7291,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                     {
                         sDialogueScript = "W_G0_Conversat";
                     }
-                    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.m_nId, sDialogueScript.CStr());
+                    g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.m_nId, sDialogueScript.CStr());
                     pVirtualMachine->RunScript(&sDialogueScript, m_oidSelf.GetId(), TRUE);
                 }
                 break;
@@ -7323,7 +7323,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                     EXOASSERTMSG(FALSE, (CExoString("Get DonY, if not available then just hit continue, Sound bank still NOT primed after ") + MAX_VOICEOVER_ATTEMPTS + " attempts, continuing without VO.").CStr());
                 }
                 m_nVoiceOverAttempts = 0;
-                SetLockOrientation(FALSE);
+                SetHasDelayedConversation(FALSE);
                 RunConversationOneLiner(pEvent->GetString(0), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId(), pEvent->GetInteger(0));
                 break;
             case SCRIPTEVENT_TYPE_DAMAGED:
@@ -7462,7 +7462,7 @@ BOOL CCreature::ForceMoveToPoint(CForcedAction* pAction)
     if (pAction->m_oidTargetObject == (unsigned long)-1)
     {
         pNode->m_nActionId = ACTION_JUMPTOPOINT;
-        pNode->m_nGroupId = pAction->m_nGroupId;
+        pNode->m_nGroupActionId = pAction->m_nGroupId;
         oidTarget = pAction->m_oidTargetArea;
         GetCGameObject_AI()->AddActionNodeParameter(pNode, 0, ACTION_PARAMETER_TYPE_FLOAT, &(&pAction->GetTargetLocation())->m_fX);
         GetCGameObject_AI()->AddActionNodeParameter(pNode, 1, ACTION_PARAMETER_TYPE_FLOAT, &(&pAction->GetTargetLocation())->m_fY);
@@ -7475,7 +7475,7 @@ BOOL CCreature::ForceMoveToPoint(CForcedAction* pAction)
     else
     {
         pNode->m_nActionId = ACTION_JUMPTOOBJECT;
-        pNode->m_nGroupId = pAction->m_nGroupId;
+        pNode->m_nGroupActionId = pAction->m_nGroupId;
         oidTarget = pAction->m_oidTargetObject;
         GetCGameObject_AI()->AddActionNodeParameter(pNode, 0, ACTION_PARAMETER_TYPE_DWORD, &oidTarget);
         GetCGameObject_AI()->AddActionNodeParameter(pNode, 1, ACTION_PARAMETER_TYPE_INT, &bRun);
@@ -7769,7 +7769,7 @@ void CCreature::CastSpell(int nSpell, CObjectId oidTarget, int nMove, int nStyle
                 oidOwner = oidTarget;
                 oidTarget = oidSource;
                 CCreature* pSource = g_pAppBase->GetCampaign()->GetCreature(oidOwner);
-                if (pSource && pSource->GetStatus(STATUS_BLOCKING) && (g_pAppBase->GetCombat()->GetMoveBreaksSlam(nStyle, nMove) || GetStatus(STATUS_UNBLOCKABLE)))
+                if (pSource && pSource->GetStatus(STATUS_BLOCKING) && (g_pAppBase->GetCombat()->GetMoveUnblockable(nStyle, nMove) || GetStatus(STATUS_UNBLOCKABLE)))
                 {
                     pSource->BreakBlock();
                 }
@@ -7821,7 +7821,7 @@ void CCreature::CastSpell(int nSpell, CObjectId oidTarget, int nMove, int nStyle
         CCrustEffect::Create(nCrust, m_oidSelf, EFFECT_LOD_LOW, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
         m_nReserved1644 = nCrust;
     }
-    if (m_nTemporaryStyle == TRUE)
+    if (m_bTemporaryStyle == TRUE)
     {
         DecrementTemporaryStyleDuration();
     }
@@ -7856,7 +7856,7 @@ void CCreature::ResolveCastSpellEffects(int nSpell, CObjectId oidTarget, int nAn
                 {
                     pEffect->SetCreator(m_oidSelf);
                     pEffect->m_nSpellId = nStyle;
-                    pEffect->SetUnblockable(g_pAppBase->GetCombat()->GetMoveBreaksSlam(nAnimation, nStyle) || GetStatus(STATUS_UNBLOCKABLE));
+                    pEffect->SetUnblockable(g_pAppBase->GetCombat()->GetMoveUnblockable(nAnimation, nStyle) || GetStatus(STATUS_UNBLOCKABLE));
                     pEffect->SetObjectID(0, oidTarget);
                     pEffect->SetObjectID(1, m_oidSelf);
                     ApplyEffect(pEffect, FALSE, FALSE);
@@ -7936,11 +7936,11 @@ BOOL CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation
         CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
         if (pTarget && !pTarget->GetPlotFlag() && !pTarget->IsBossCreature() && !pTarget->m_pCombatAI->m_bBossEffects && pTarget->m_bUseDefaultDeath)
         {
-            unsigned short nSetup = (unsigned short)g_pAppBase->m_pCombat->GetMoveHarmonicSetup(nAnimation, nStyle);
+            unsigned short nSetup = (unsigned short)g_pAppBase->m_pCombat->GetMoveSynergyStart(nAnimation, nStyle);
             if (nSetup > 0)
             {
                 pTarget->m_nReserved1648 = nStyle;
-                float fDuration = g_pAppBase->GetCombat()->m_pCombatStyles->GetMoveHarmonicDuration(nAnimation, nStyle);
+                float fDuration = g_pAppBase->GetCombat()->m_pCombatStyles->GetMoveSynergyDuration(nAnimation, nStyle);
                 pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_HARMONIC_SETUP, nSetup);
                 pEffect->m_fDelay = fDuration;
                 pEffect->m_nSpellId = nStyle;
@@ -7948,7 +7948,7 @@ BOOL CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation
             }
         }
 
-        if ((unsigned short)g_pAppBase->m_pCombat->GetMoveHarmonicFinish(nAnimation, nStyle) > 0)
+        if ((unsigned short)g_pAppBase->m_pCombat->GetMoveSynergyPrestate(nAnimation, nStyle) > 0)
         {
             CDurationStatusList* pStatuses = &pTarget->m_cDurationStatusList;
             if (pStatuses->m_lStatuses.num > 0)
@@ -9390,7 +9390,7 @@ int CCreature::GetCurrentAnimation()
 float CCreature::ModifyDamageTaken(int nDamageType, float fDamage, unsigned long nEffectType, CObjectId oidCreator, BOOL bResist, BOOL bIgnoreBlock, BOOL& bBlocked)
 {
     int nBlocked = 0;
-    if (bResist && !m_nLastDamageTaken)
+    if (bResist && !m_bResistanceOverridden)
     {
         CStyleDescriptor* pStyle = m_lStyles[m_nCurrentStyleIndex];
         int nResistance = pStyle ? pStyle->GetResistances(nEffectType, oidCreator) : 0;
@@ -9945,7 +9945,7 @@ BOOL CCreature::GetHasStyle(int nStyle)
 // PC 0x004CD300
 void CCreature::CancelCombat(BOOL bForce)
 {
-    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("AMF: %x CANCELLING COMBAT\n", m_oidSelf.m_nId);
+    g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("AMF: %x CANCELLING COMBAT\n", m_oidSelf.m_nId);
     ClearAllActions();
     if (GetCombatState())
     {
@@ -10173,7 +10173,7 @@ void CCreature::StyleSwitchProgression(int nIndex, unsigned long nStyle, BOOL bF
         ApplyEffect(pEffect, FALSE, FALSE);
     }
     m_nTemporaryStyleDuration = m_lStyles[nIndex]->m_nDuration;
-    m_nTemporaryStyle = m_nTemporaryStyleDuration != 0;
+    m_bTemporaryStyle = m_nTemporaryStyleDuration != 0;
 }
 
 // PC 0x004BD720
@@ -10249,7 +10249,7 @@ BOOL CCreature::IsStuntModelValid(const CExoString& sStuntModel, CAurObject* pOb
                 CExoString sMessage;
                 sMessage.Format("HEAD %s loading stunt model %s. Supermodels don't match", m_sTag.CStr(), sStuntModel.CStr());
                 AurPostString(sMessage.CStr(), 3, 6, 10.0f);
-                g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat(sMessage.CStr());
+                g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat(sMessage.CStr());
                 AurPostString("**********************************************************************", 3, 7, 10.0f);
                 AurPostString("**********************************************************************", 3, 8, 10.0f);
             }
@@ -11633,14 +11633,14 @@ void CCreature::AcquireWeapon(int nWeapon, int nCount, BOOL bSilent)
 }
 
 // PC 0x004BE4D0
-void CCreature::AcquireMGWeapon(int nItem, int nCount, int nCondVariable)
+void CCreature::AcquireMGWeapon(int nItem, int nCount, BOOL bSilent)
 {
     if (AsCPlayerCreature())
     {
         int nWeapon;
         g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_ID, &nWeapon);
         g_pAppBase->GetGameOptions()->AddMGWeapon(nWeapon);
-        GetCGameObject_Inventory()->AddItem(nItem, nCount, nCondVariable);
+        GetCGameObject_Inventory()->AddItem(nItem, nCount, bSilent);
     }
 }
 
@@ -11919,7 +11919,7 @@ float CCreature::GetMaxMovementSpeed(BOOL bRunning)
             }
             else if (IsBadlyInjured())
             {
-                fSpeed = m_pAppearance->m_fInjuredSpeed;
+                fSpeed = m_pAppearance->m_fDriveAnimJog;
             }
         }
     }
@@ -14478,9 +14478,9 @@ BOOL CCreature::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, BOOL bIniti
                 if (pExisting && pExisting->m_fDuration > 0.0f)
                 {
                     pExisting->AddToExpiryTime(pEffect->m_fDuration, bShortDuration);
-                    int nReserved = 0;
+                    BOOL bBlocked = FALSE;
                     BOOL bUnblockable = (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL) || pEffect->m_bScripted;
-                    BOOL bResisted = (unsigned int)pEffect->m_nEffectiveDamage < (unsigned int)GetEffectResistance(pEffect->GetSpellId(), bUnblockable, pEffect->m_oidCreator.GetId(), nReserved);
+                    BOOL bResisted = (unsigned int)pEffect->m_nEffectiveDamage < (unsigned int)GetEffectResistance(pEffect->GetSpellId(), bUnblockable, pEffect->m_oidCreator.GetId(), bBlocked);
                     if (bUnblockable && !bResisted && GetStatus(STATUS_BLOCKING))
                     {
                         BreakBlock();
@@ -14589,7 +14589,7 @@ void CCreature::RemoveTemporaryStyle(int nIndex)
         }
 
         m_lStyles[nIndex]->Invalidate();
-        m_nTemporaryStyle = 0;
+        m_bTemporaryStyle = 0;
     }
 }
 
@@ -15428,8 +15428,8 @@ void CCreature::UpdateFloatyIcons()
                 m_nFloatyIcon = FLOATY_ICON_IMAGE_SELECT_PLOT;
             }
             cFloaty.m_cImage = cImage;
-            cFloaty.m_fScale = 0.5f;
-            cFloaty.m_fHeight = 0.5f;
+            cFloaty.m_fStartHeight = 0.5f;
+            cFloaty.m_fEndHeight = 0.5f;
             cFloaty.m_pObject = this;
             cFloaty.m_nHeight = 32;
             cFloaty.m_nWidth = 32;

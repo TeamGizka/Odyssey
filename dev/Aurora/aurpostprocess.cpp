@@ -306,7 +306,7 @@ void MdlNode::ProcessSkinSeams()
                 {
                     if (nNode != nOther)
                     {
-                        float fRadius = magnitude(lstNodes[nOther]->m_vMaximum - lstNodes[nOther]->m_vMinimum) * 0.5f;
+                        float fRadius = magnitude(lstNodes[nOther]->m_vBMax - lstNodes[nOther]->m_vMinimum) * 0.5f;
                         float fDistance = magnitude(lstCenters[nOther] - vPosition);
                         if (fDistance > fRadius * 1.5f)
                         {
@@ -594,7 +594,7 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
     Vector vSum;
     for (int nNode = 0; nNode < lstNodes.GetSize(); nNode++)
     {
-        float fRadius = magnitude(lstNodes[nNode]->m_vMaximum - lstNodes[nNode]->m_vMinimum) * 0.5f;
+        float fRadius = magnitude(lstNodes[nNode]->m_vBMax - lstNodes[nNode]->m_vMinimum) * 0.5f;
         float fDistance = magnitude(lstCenters[nNode] - vTarget);
         if (fDistance > fRadius * 1.5f)
         {
@@ -1255,7 +1255,7 @@ void MdlNodeTriMesh::PostProcessAsciiVertices()
     if (lstPositions.m_nCount > 0)
     {
         m_vMinimum = lstPositions[0];
-        m_vMaximum = lstPositions[0];
+        m_vBMax = lstPositions[0];
     }
     int i;
     for (i = 0; i < m_pPostProcess->m_lPositions.m_nCount; i++)
@@ -1264,9 +1264,9 @@ void MdlNodeTriMesh::PostProcessAsciiVertices()
         m_vMinimum.m_fX = m_vMinimum.m_fX < vPosition.m_fX ? m_vMinimum.m_fX : vPosition.m_fX;
         m_vMinimum.m_fY = m_vMinimum.m_fY < vPosition.m_fY ? m_vMinimum.m_fY : vPosition.m_fY;
         m_vMinimum.m_fZ = m_vMinimum.m_fZ < vPosition.m_fZ ? m_vMinimum.m_fZ : vPosition.m_fZ;
-        m_vMaximum.m_fX = m_vMaximum.m_fX > vPosition.m_fX ? m_vMaximum.m_fX : vPosition.m_fX;
-        m_vMaximum.m_fY = m_vMaximum.m_fY > vPosition.m_fY ? m_vMaximum.m_fY : vPosition.m_fY;
-        m_vMaximum.m_fZ = m_vMaximum.m_fZ > vPosition.m_fZ ? m_vMaximum.m_fZ : vPosition.m_fZ;
+        m_vBMax.m_fX = m_vBMax.m_fX > vPosition.m_fX ? m_vBMax.m_fX : vPosition.m_fX;
+        m_vBMax.m_fY = m_vBMax.m_fY > vPosition.m_fY ? m_vBMax.m_fY : vPosition.m_fY;
+        m_vBMax.m_fZ = m_vBMax.m_fZ > vPosition.m_fZ ? m_vBMax.m_fZ : vPosition.m_fZ;
         vSum += vPosition;
     }
     m_vSphereCenter = vSum / (float)lstPositions.m_nCount;

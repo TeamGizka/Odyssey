@@ -1082,7 +1082,7 @@ CGuiTextParams::CGuiTextParams()
     m_vColor = Vector(1.0f, 1.0f, 1.0f);
     m_pText = NULL;
     m_nAlignment = GUI_TEXT_ALIGNMENT_DEFAULT;
-    m_bHilightText = FALSE;
+    m_bPulsing = FALSE;
     m_nStrRef = STRREF_INVALID;
     m_fAlpha = 1.0f;
 }
@@ -1097,7 +1097,7 @@ CGuiTextParams::CGuiTextParams(const CGuiTextParams& cParams)
     m_vColor = cParams.m_vColor;
     m_nAlignment = cParams.m_nAlignment;
     m_fAlpha = cParams.m_fAlpha;
-    m_bHilightText = cParams.m_bHilightText;
+    m_bPulsing = cParams.m_bPulsing;
 }
 
 CGuiTextParams::CGuiTextParams(const CExoString& sText, const CResRef& cFont, const Vector& vColor, int nAlignment, float fAlpha)
@@ -1108,7 +1108,7 @@ CGuiTextParams::CGuiTextParams(const CExoString& sText, const CResRef& cFont, co
     SetFont(cFont);
     m_vColor = vColor;
     m_nAlignment = nAlignment;
-    m_bHilightText = FALSE;
+    m_bPulsing = FALSE;
     m_fAlpha = fAlpha;
 }
 
@@ -1119,7 +1119,7 @@ CGuiTextParams::CGuiTextParams(unsigned int nStrRef, const CResRef& cFont, const
     SetFont(cFont);
     m_vColor = vColor;
     m_nAlignment = nAlignment;
-    m_bHilightText = FALSE;
+    m_bPulsing = FALSE;
     m_fAlpha = fAlpha;
 }
 
@@ -1132,7 +1132,7 @@ CGuiTextParams& CGuiTextParams::operator=(const CGuiTextParams& cParams)
     m_vColor = cParams.m_vColor;
     m_nAlignment = cParams.m_nAlignment;
     m_fAlpha = cParams.m_fAlpha;
-    m_bHilightText = cParams.m_bHilightText;
+    m_bPulsing = cParams.m_bPulsing;
     SetTextObject(m_pText);
     return *this;
 }
@@ -1307,7 +1307,7 @@ void CGuiText::Load(CResGFF* pGFF, CResStruct& cStruct,
         cParams.SetAlignment(pGFF->ReadFieldINT(&cText, "ALIGNMENT", bSuccess,
                                                 GUI_TEXT_ALIGNMENT_DEFAULT));
         BOOL bPulsing = pGFF->ReadFieldBYTE(&cText, "PULSING", bSuccess, 0);
-        cParams.m_bHilightText = bPulsing;
+        cParams.m_bPulsing = bPulsing;
         if (m_pString != NULL)
         {
             delete m_pString;
@@ -1327,7 +1327,7 @@ void CGuiText::Draw(float fElapsed)
     if (m_pString != NULL)
     {
         float fAlpha = m_cParams.m_fAlpha;
-        if (m_cParams.m_bHilightText != FALSE)
+        if (m_cParams.m_bPulsing != FALSE)
         {
             fAlpha = m_fPulsingAlpha;
         }

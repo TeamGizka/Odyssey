@@ -173,7 +173,7 @@ inline CCombatAreaInfo::CCombatAreaInfo(CObjectId oidTrigger)
       m_bInvulnerable(FALSE),
       m_bCutsceneMode(TRUE),
       m_oidTrigger(oidTrigger),
-      m_nCombatOverride(FALSE),
+      m_bCombatOverride(FALSE),
       m_bStartActive(FALSE),
       m_bSubCombat(FALSE),
       m_fInitialCameraAngle(0.0f),
@@ -564,10 +564,10 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
                 g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                 return;
             }
-            SetLockOrientation(FALSE);
+            SetHasDelayedConversation(FALSE);
             if (pCaller)
             {
-                pCaller->SetLockOrientation(FALSE);
+                pCaller->SetHasDelayedConversation(FALSE);
             }
             unsigned long oidConversation = oidCaller.GetId();
             GetCGameObject_AI()->m_oidDelayedConversation = oidConversation;
@@ -585,7 +585,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
                 sDialogueScript = "W_G0_Conversat";
             }
             CExoDebug* pExoDebug = g_pExoBase->GetExoDebug();
-            pExoDebug->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.m_nId, sDialogueScript.CStr());
+            pExoDebug->m_sLogString.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.m_nId, sDialogueScript.CStr());
             g_pAppBase->GetVirtualMachine()->RunScript(&sDialogueScript, m_oidSelf.GetId(), TRUE);
             delete pEvent;
             return;
@@ -598,7 +598,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
                 g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                 return;
             }
-            SetLockOrientation(FALSE);
+            SetHasDelayedConversation(FALSE);
             RunConversationOneLiner(pEvent->GetString(0), g_pAppBase->m_pCampaign->GetPlayerCreature()->GetId().GetId(), pEvent->GetInteger(0));
             delete pEvent;
             return;
@@ -1303,7 +1303,7 @@ void CCombatAreaInfo::RemoveParticipant(const CObjectId& oidParticipant)
     {
         bCheckTargets = FALSE;
     }
-    if (!IsHostileInCombatArea(bCheckTargets) && !m_nCombatOverride)
+    if (!IsHostileInCombatArea(bCheckTargets) && !m_bCombatOverride)
     {
         if (!pObject || !pObject->AsCCreature() || !pObject->AsCCreature()->GetStatus(STATUS_COMBAT_HOLD))
         {
@@ -1330,8 +1330,8 @@ void CCombatAreaInfo::RemoveParticipant(const CObjectId& oidParticipant)
 // PC 0x004FD800
 void CCombatAreaInfo::SetCombatOverride(BOOL bOverride)
 {
-    BOOL bWasOverride = m_nCombatOverride;
-    m_nCombatOverride = bOverride;
+    BOOL bWasOverride = m_bCombatOverride;
+    m_bCombatOverride = bOverride;
     if (bWasOverride && !bOverride && !ShouldBeInCombat())
     {
         SetActive(FALSE);
@@ -1346,7 +1346,7 @@ BOOL CCombatAreaInfo::ShouldBeInCombat()
     {
         bCheckTargets = FALSE;
     }
-    if (IsHostileInCombatArea(bCheckTargets) || m_nCombatOverride)
+    if (IsHostileInCombatArea(bCheckTargets) || m_bCombatOverride)
     {
         return TRUE;
     }
@@ -1385,7 +1385,7 @@ void CCombatAreaInfo::SetActive(int nActive)
     m_bActive = bActive;
     if (!bWasActive && bActive)
     {
-        if (IsHostileInCombatArea(FALSE) || m_nCombatOverride)
+        if (IsHostileInCombatArea(FALSE) || m_bCombatOverride)
         {
             RunCombatAreaScript(COMBATAREA_SCRIPT_ENTER);
             ActivateSubCombatStart();
@@ -2049,7 +2049,7 @@ int CTriggerList::GetCombatActiveAreaCount(CObjectId oidExclude)
     {
         CTrigger* pTrigger = GetCombatArea(i, TRUE);
         if (pTrigger && pTrigger->GetId() != oidExclude &&
-            (pTrigger->GetCombatAreaInfo()->IsHostileInCombatArea(FALSE) || pTrigger->GetCombatAreaInfo()->m_nCombatOverride))
+            (pTrigger->GetCombatAreaInfo()->IsHostileInCombatArea(FALSE) || pTrigger->GetCombatAreaInfo()->m_bCombatOverride))
         {
             nCount++;
         }

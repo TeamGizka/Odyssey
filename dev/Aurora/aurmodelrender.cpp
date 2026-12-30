@@ -245,7 +245,7 @@ static void ImmVertex3f(float fX, float fY, float fZ)
 // PC 0x005F59D0
 void PartTriMesh::PushPrimitives()
 {
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pMdlNode;
     SetupVertexArrays();
     if (pNode->m_nIndexPool == D3DRender::INVALID_POOL)
     {
@@ -262,7 +262,7 @@ void PartTriMesh::PushPrimitives()
 // PC 0x005F5A40
 void PartCloth::PushPrimitives()
 {
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pMdlNode;
     unsigned int nStride = pNode->m_pVertexData->m_anStride[0];
     int nOffset = m_nVertexOffset;
     int nSize = pNode->m_nVertexCount * nStride;
@@ -287,7 +287,7 @@ void PartCloth::PushPrimitives()
 // PC 0x005F5B80
 void PartCloth::SetupVertexArrays()
 {
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pMdlNode;
     Model* pModel = pNode->m_pModel->AsModel();
     D3DRender::SetInterleavedBuffer(pNode->m_pVertexData->m_anStride[0], 0, m_nVertexPool, pNode->m_nVertexCount,
                                     pNode, m_nVertexOffset, 0);
@@ -317,7 +317,7 @@ void RenderBase(PartTriMesh* pPart)
             D3DRender::SetColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         }
         ++countparts;
-        MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+        MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
         if (pNode->m_nTextureCount < 1)
         {
             D3DRender::DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
@@ -359,7 +359,7 @@ void RenderLightMapped(PartTriMesh* pPart)
         RenderBase(pPart);
         return;
     }
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
     CBaseMaterial* pMaterial;
     if (pPart->m_pLocalMaterial != NULL)
     {
@@ -491,7 +491,7 @@ void RenderFabric(PartTriMesh* pPart)
 
     PartSkin* pSkin = pPart->AsPartSkin();
     PartCloth* pCloth = pPart->AsPartCloth();
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
     CBaseMaterial* pMaterial = pPart->m_pLocalMaterial != NULL ? pPart->m_pLocalMaterial : pNode->m_pNodeMaterial;
     if (pMaterial == NULL || pMaterial->m_pTexture0->IsNull() || pMaterial->m_pTexture1->IsNull() || pMaterial->m_pTexture2->IsNull())
     {
@@ -579,7 +579,7 @@ void RenderFabricLightMapped(PartTriMesh* pPart)
     {
         RenderBase(pPart);
     }
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
     CBaseMaterial* pMaterial = pPart->m_pLocalMaterial;
     if (pMaterial == NULL)
     {
@@ -669,7 +669,7 @@ void RenderFabricLightMapped(PartTriMesh* pPart)
 void RenderFresnelLightMapped(PartTriMesh* pPart)
 {
     CBaseMaterial* pMaterial = pPart->m_pLocalMaterial;
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
     if (pMaterial == NULL)
     {
         pMaterial = pNode->m_pNodeMaterial;
@@ -740,7 +740,7 @@ void RenderGlazeEnv(PartTriMesh* pPart, bool bLightMapped)
     CBaseMaterial* pMaterial = pPart->m_pLocalMaterial;
     if (pMaterial == NULL)
     {
-        pMaterial = ((MdlNodeTriMesh*)pPart->m_pNode)->m_pNodeMaterial;
+        pMaterial = ((MdlNodeTriMesh*)pPart->m_pMdlNode)->m_pNodeMaterial;
     }
 
     int nRimLighting = enablerimlighting;
@@ -800,7 +800,7 @@ void RenderGlaze(PartTriMesh* pPart, bool bLightMapped)
     CBaseMaterial* pMaterial = pPart->m_pLocalMaterial;
     if (pMaterial == NULL)
     {
-        pMaterial = ((MdlNodeTriMesh*)pPart->m_pNode)->m_pNodeMaterial;
+        pMaterial = ((MdlNodeTriMesh*)pPart->m_pMdlNode)->m_pNodeMaterial;
     }
 
     VertexProgram* pProgram;
@@ -854,7 +854,7 @@ void RenderGlazeLightMappedEnvPass(PartTriMesh* pPart, bool bLightMapped)
 {
     static float fConst0[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
 
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
     CBaseMaterial* pMaterial = pPart->m_pLocalMaterial;
     if (pMaterial == NULL)
     {
@@ -921,7 +921,7 @@ void RenderGlazeLightMapped(PartTriMesh* pPart, bool bLightMapped)
     static float fConst1[4];
 
     CBaseMaterial* pMaterial = pPart->m_pLocalMaterial;
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
     if (pMaterial == NULL)
     {
         pMaterial = pNode->m_pNodeMaterial;
@@ -1014,7 +1014,7 @@ void RenderBumpedDecal(PartTriMesh* pPart)
     CBaseMaterial* pMaterial = pPart->m_pLocalMaterial;
     if (pMaterial == NULL)
     {
-        pMaterial = ((MdlNodeTriMesh*)pPart->m_pNode)->m_pNodeMaterial;
+        pMaterial = ((MdlNodeTriMesh*)pPart->m_pMdlNode)->m_pNodeMaterial;
     }
     PartSkin* pSkin = pPart->AsPartSkin();
     CAurTexture* pTexture = pMaterial->m_pTexture0;
@@ -1103,7 +1103,7 @@ void RenderBumpedIrradiance(PartTriMesh* pPart)
     CBaseMaterial* pMaterial = pPart->m_pLocalMaterial;
     if (pMaterial == NULL)
     {
-        pMaterial = ((MdlNodeTriMesh*)pPart->m_pNode)->m_pNodeMaterial;
+        pMaterial = ((MdlNodeTriMesh*)pPart->m_pMdlNode)->m_pNodeMaterial;
     }
     PartSkin* pSkin = pPart->AsPartSkin();
     CAurTexture* pTexture = pMaterial->m_pTexture0;
@@ -1213,7 +1213,7 @@ void RenderFlatRimLight(PartTriMesh* pPart)
     }
     else
     {
-        pMaterial = ((MdlNodeTriMesh*)pPart->m_pNode)->m_pNodeMaterial;
+        pMaterial = ((MdlNodeTriMesh*)pPart->m_pMdlNode)->m_pNodeMaterial;
     }
     float afConstant[4];
     if (pSkin == NULL || RenderSystem::r_settings.m_bSoftwareSkinning)
@@ -1271,7 +1271,7 @@ void RenderFlatRimLightTintMask(PartTriMesh* pPart)
     }
     else
     {
-        pMaterial = ((MdlNodeTriMesh*)pPart->m_pNode)->m_pNodeMaterial;
+        pMaterial = ((MdlNodeTriMesh*)pPart->m_pMdlNode)->m_pNodeMaterial;
     }
 
     float afConstant[4];
@@ -1325,7 +1325,7 @@ void RenderIrradianceSphereMapped(PartTriMesh* pPart, bool bLightMapped)
     bool bNoRimLight = false;
     PartSkin* pSkin = pPart->AsPartSkin();
     CBaseMaterial* pMaterial = pPart->m_pLocalMaterial;
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
     if (pMaterial == NULL)
     {
         pMaterial = pNode->m_pNodeMaterial;
@@ -1428,7 +1428,7 @@ void RenderIrradianceSphereMappedLight(PartTriMesh* pPart, bool bLightMapped)
     static float fConst1[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
 
     CBaseMaterial* pMaterial = pPart->m_pLocalMaterial;
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
     if (pMaterial == NULL)
     {
         pMaterial = pNode->m_pNodeMaterial;
@@ -1532,7 +1532,7 @@ void RenderEnvironmentMapped(PartTriMesh* pPart, bool bFog)
     }
     else
     {
-        pMaterial = ((MdlNodeTriMesh*)pPart->m_pNode)->m_pNodeMaterial;
+        pMaterial = ((MdlNodeTriMesh*)pPart->m_pMdlNode)->m_pNodeMaterial;
     }
 
     if (enableenvmap == 0 || AurTextureEnvMapDisabled())
@@ -1659,7 +1659,7 @@ void RenderFlatNonTextured(PartTriMesh* pPart)
     if (pPart->AsPartSkin() == NULL || RenderSystem::r_settings.m_bSoftwareSkinning)
     {
         VertexProgram* pProgram =
-            D3DRender::cm_VertexProgramManager.GetFixedFunctionShader((MdlNodeTriMesh*)pPart->m_pNode);
+            D3DRender::cm_VertexProgramManager.GetFixedFunctionShader((MdlNodeTriMesh*)pPart->m_pMdlNode);
         if (pProgram == NULL)
         {
             return;
@@ -1694,7 +1694,7 @@ void RenderOverlayLightMapped(PartTriMesh* pPart)
         RenderBase(pPart);
         return;
     }
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
     D3DRender::SetMipMapLODBias(3, currentscene->m_fMipMapLODBias);
     CBaseMaterial* pMaterial = pPart->m_pLocalMaterial;
     if (pMaterial == NULL)
@@ -1800,7 +1800,7 @@ void RenderFlatDecal(PartTriMesh* pPart)
         RenderBase(pPart);
         return;
     }
-    CBaseMaterial* pMaterial = pPart->m_pLocalMaterial ? pPart->m_pLocalMaterial : ((MdlNodeTriMesh*)pPart->m_pNode)->m_pNodeMaterial;
+    CBaseMaterial* pMaterial = pPart->m_pLocalMaterial ? pPart->m_pLocalMaterial : ((MdlNodeTriMesh*)pPart->m_pMdlNode)->m_pNodeMaterial;
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != NULL)
     {
@@ -1848,12 +1848,12 @@ void RenderFlatDecal(PartTriMesh* pPart)
 // PC 0x005F98F0
 void PartTriMesh::DrawNormals()
 {
-    MdlNodeTriMesh* pNode = m_pNode->AsMdlNodeTriMesh();
+    MdlNodeTriMesh* pNode = m_pMdlNode->AsMdlNodeTriMesh();
     unsigned long nPool;
     int nSize = 32 * pNode->m_nVertexCount;
     nPool = D3DRender::RequestPool(Aurora::POOL_VERTEX, nSize, AurDirectX::RequestPoolManager::POOL_DYNAMIC | AurDirectX::RequestPoolManager::POOL_COLOR, POOL_FORMAT_VC, &nPool);
     RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
-    Model* pModel = m_pNode->m_pModel->AsModel();
+    Model* pModel = m_pMdlNode->m_pModel->AsModel();
     unsigned char* pData = (unsigned char*)D3DRender::LockPool(pModel->GetVertexPool(), 0, 0, D3DLOCK_READONLY);
     for (int nVertex = 0; nVertex < pNode->m_nVertexCount; nVertex++)
     {
@@ -1868,7 +1868,7 @@ void PartTriMesh::DrawNormals()
         *(Vector*)pLine[0].position = vPosition;
         *(Vector*)pLine[1].position = vEnd;
     }
-    unsigned long nVertexPool = m_pNode->m_pModel->AsModel()->m_nVertexPool;
+    unsigned long nVertexPool = m_pMdlNode->m_pModel->AsModel()->m_nVertexPool;
     D3DRender::UnlockPool(nVertexPool);
     D3DRender::UnlockPool(nPool);
     D3DRender::RenderObjectsVC(Aurora::PRIMITIVE_LINES, nPool, 2 * pNode->m_nVertexCount);
@@ -1923,7 +1923,7 @@ void PartDanglyBone::Draw(bool bRenderChildren)
 {
     if (g_nRenderDanglyBones != 0)
     {
-        MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
+        MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pMdlNode;
         Vector vSphereColor(0.0f, 1.0f, 1.0f);
         Vector vCylinderColor(1.0f, 1.0f, 0.0f);
         Vector vPosition(0.0f, 0.0f, 0.0f);
@@ -1952,7 +1952,7 @@ void PartTriMesh::Draw(bool bRenderChildren)
         D3DRender::PushCurrentMatrix();
         TransformModelviewMatrix();
     }
-    MdlNodeTriMesh* pNode = m_pNode->AsMdlNodeTriMesh();
+    MdlNodeTriMesh* pNode = m_pMdlNode->AsMdlNodeTriMesh();
     CBaseMaterial* pMaterial = m_pLocalMaterial ? m_pLocalMaterial : pNode->m_pNodeMaterial;
     pNode->HasTangentBases();
     TransformTextureMatrix();
@@ -2258,7 +2258,7 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
 {
     if (weapontrailrender != 0)
     {
-        MdlNodeWeaponTrail* pNode = m_pNode->AsMdlNodeWeaponTrail();
+        MdlNodeWeaponTrail* pNode = m_pMdlNode->AsMdlNodeWeaponTrail();
         CBaseMaterial* pMaterial;
         if (m_pLocalMaterial)
         {
@@ -2578,7 +2578,7 @@ void PartCloth::DrawFromBucket(bool bRenderChildren)
         }
         Dx9State::SetRenderState(D3DRS_FILLMODE, fillTranslationTable[wireframe ? Aurora::FILL_LINE : Aurora::FILL_SOLID]);
         CBaseMaterial* pMaterial = m_pLocalMaterial;
-        if ((pMaterial != NULL || (pMaterial = ((MdlNodeTriMesh*)m_pNode)->m_pNodeMaterial) != 0) &&
+        if ((pMaterial != NULL || (pMaterial = ((MdlNodeTriMesh*)m_pMdlNode)->m_pNodeMaterial) != 0) &&
             pMaterial->m_nRenderPathID != RENDER_FABRIC)
         {
             m_pAurObject->m_pScene->m_pLightManager->m_fFadeRate = -1.0f;
@@ -2714,7 +2714,7 @@ void DynamicPartCalculateMaterial(Gob* pGob, Vector& vIllumination, float& fAlph
 // PC 0x005F9DC0
 void PartTriMesh::Mat()
 {
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pMdlNode;
     Vector vDiffuse(1.0f, 1.0f, 1.0f);
     Vector vAmbient(1.0f, 1.0f, 1.0f);
     float fAlpha = m_fAlpha;
@@ -2780,7 +2780,7 @@ void PartTriMesh::UnMat()
     {
         D3DRender::Enable(Aurora::ENABLE_FOG);
     }
-    CBaseMaterial* pMaterial = m_pLocalMaterial ? m_pLocalMaterial : ((MdlNodeTriMesh*)m_pNode)->m_pNodeMaterial;
+    CBaseMaterial* pMaterial = m_pLocalMaterial ? m_pLocalMaterial : ((MdlNodeTriMesh*)m_pMdlNode)->m_pNodeMaterial;
     if (pMaterial != NULL)
     {
         pMaterial->UnSetBlendingMode();
@@ -2821,7 +2821,7 @@ void Part::TransformModelviewMatrix()
 // PC 0x005FA140
 void Gob::PartDraw(Part* pPart, bool bRenderLast, bool bPartGob)
 {
-    if (pPart->m_bIncludeChildBounds && (!pPart->m_pNode->IsMdlNodeCollision() || rendercollisionvolumes != 0))
+    if (pPart->m_bIncludeChildBounds && (!pPart->m_pMdlNode->IsMdlNodeCollision() || rendercollisionvolumes != 0))
     {
         PushMatrix();
         pPart->TransformModelviewMatrix();
@@ -2847,9 +2847,9 @@ void Gob::PartDraw(Part* pPart, bool bRenderLast, bool bPartGob)
 // PC 0x005FA350
 void PartTriMesh::Project(const Vector& vPoint, float fDistance, const Plane& cPlane, CAurShadowData* pShadowData)
 {
-    if (m_pNode->AsMdlNodeWeaponTrail() == NULL)
+    if (m_pMdlNode->AsMdlNodeWeaponTrail() == NULL)
     {
-        MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
+        MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pMdlNode;
         static Vector vp2v0(0.0f, 0.0f, 0.0f);
         static Vector vp2v1(0.0f, 0.0f, 0.0f);
         static Vector invVp(0.0f, 0.0f, 0.0f);
@@ -2904,7 +2904,7 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
         if (m_pAurObject != NULL && m_pAurObject->m_pShadowGraft != NULL)
         {
             CShadowGraft* pGraft = m_pAurObject->m_pShadowGraft;
-            Part* pShadowPart = pGraft->GetShadowPart(m_pNode->m_nNodeID);
+            Part* pShadowPart = pGraft->GetShadowPart(m_pMdlNode->m_nNodeID);
             if (pShadowPart != NULL)
             {
                 pSkin = pShadowPart->AsPartSkin();
@@ -2914,7 +2914,7 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
         {
             pSkin = this;
         }
-        MdlNodeSkin* pNode = (MdlNodeSkin*)pSkin->m_pNode;
+        MdlNodeSkin* pNode = (MdlNodeSkin*)pSkin->m_pMdlNode;
 
         Part* pRoot = pSkin;
         if (m_pAurObject->GetObjectFlags(GOB_FLAG_GATHER_BONES))
@@ -2986,7 +2986,7 @@ void Gob::PartVolumeProject(Part* pPart, Vector vPoint, float fDistance, Plane c
     Part* pShadowPart;
     if (m_pShadowGraft != NULL)
     {
-        pShadowPart = m_pShadowGraft->GetShadowPart(pPart->m_pNode->m_nNodeID);
+        pShadowPart = m_pShadowGraft->GetShadowPart(pPart->m_pMdlNode->m_nNodeID);
     }
     else
     {
@@ -2994,8 +2994,8 @@ void Gob::PartVolumeProject(Part* pPart, Vector vPoint, float fDistance, Plane c
     }
     if (pShadowPart == NULL ||
         (pShadowPart->m_bIncludeChildBounds &&
-         (!pShadowPart->m_pNode->IsMdlNodeTriMesh() ||
-          (pTriMesh = (MdlNodeTriMesh*)pShadowPart->m_pNode)->m_nShadow != 1 || m_nShadowMode != GOB_SHADOWS_HALF)))
+         (!pShadowPart->m_pMdlNode->IsMdlNodeTriMesh() ||
+          (pTriMesh = (MdlNodeTriMesh*)pShadowPart->m_pMdlNode)->m_nShadow != 1 || m_nShadowMode != GOB_SHADOWS_HALF)))
     {
         D3DRender::PushCurrentMatrix();
         if (pPart == m_pRootPart)
@@ -3018,7 +3018,7 @@ void Gob::PartVolumeProject(Part* pPart, Vector vPoint, float fDistance, Plane c
             cPartPlane = Plane(cPlane.m_vNormal, cPlane.m_fDistance);
             cPartPlane.Transform(pPart->m_vPosition, pPart->m_qOrientation);
         }
-        if (!pPart->m_pNode->IsMdlNodeGob())
+        if (!pPart->m_pMdlNode->IsMdlNodeGob())
         {
             D3DRender::Transform(pPart->m_vPosition, pPart->m_qOrientation);
         }
@@ -3032,7 +3032,7 @@ void Gob::PartVolumeProject(Part* pPart, Vector vPoint, float fDistance, Plane c
             BOOL bBeaming = FALSE;
             if (pPart->AsPartTriMesh() != NULL)
             {
-                bBeaming = ((MdlNodeTriMesh*)pPart->m_pNode)->IsBeaming();
+                bBeaming = ((MdlNodeTriMesh*)pPart->m_pMdlNode)->IsBeaming();
             }
             if (bBeaming)
             {
@@ -3088,7 +3088,7 @@ bool Part::IsRenderable()
 // PC 0x005FB250
 bool PartTriMesh::IsRenderable()
 {
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pMdlNode;
     if (m_fAlpha <= 0.001f)
     {
         return false;
@@ -3111,7 +3111,7 @@ bool PartCollision::IsRenderable()
 // PC 0x005FB290
 bool PartAABB::IsRenderable()
 {
-    return renderaabb != 0 && m_pNode->AsMdlNodeAABB()->m_lVertices.m_nCount != 0 && m_fAlpha > 0.001f;
+    return renderaabb != 0 && m_pMdlNode->AsMdlNodeAABB()->m_lVertices.m_nCount != 0 && m_fAlpha > 0.001f;
 }
 
 bool PartLight::IsRenderable()
@@ -3201,7 +3201,7 @@ void Gob::Render()
 // PC 0x005FB720
 void PartTriMesh::SetupVertexArrays()
 {
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pMdlNode;
     unsigned long* pnPools = pNode->m_pModel->AsModel()->m_pnVertexPools;
     for (int nStream = 0; nStream < 4; nStream++)
     {

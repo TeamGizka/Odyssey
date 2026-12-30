@@ -236,7 +236,7 @@ int CAmulet::GetNumEmptySlots()
 // PC 0x004ACBC0
 void CAmulet::ResolveCombatGems(BOOL bEquip)
 {
-    if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
+    if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPolymorphed())
     {
         for (int i = 0; i < AMULET_NUM_OPEN_SLOTS; i++)
         {

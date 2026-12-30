@@ -59,8 +59,8 @@ public:
     virtual BOOL RestoreTexture();
     virtual float GetAnimationLength(unsigned short nAnimation);
     virtual char* GetAnimationName(unsigned short nAnimation);
-    virtual BOOL SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, float fBlend);
-    virtual BOOL SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, unsigned char nBlend);
+    virtual BOOL SetAnimation(unsigned short nAnimation, float fSpeed, int nPlayFlags, float fBlend);
+    virtual BOOL SetAnimation(unsigned short nAnimation, float fSpeed, int nPlayFlags, unsigned char nBlend);
     virtual BOOL SetOrientationFar(Vector vOrientation);
     virtual BOOL SetOrientation(Vector vOrientation);
     virtual BOOL SetPosition(Vector vPosition, BOOL bHeightCheck);

@@ -834,7 +834,7 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
         m_lblSelectText.AddEventFade(1.0f, 0.5f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_lblStatsText.AddEventFade(1.0f, 0.5f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
-    if (!m_pAmulet->GetState() || g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
+    if (!m_pAmulet->GetState() || g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPolymorphed())
     {
         m_lblStats.AddEventFade(1.0f, 0.3f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_lblStatsText.AddEventFade(1.0f, 0.3f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);

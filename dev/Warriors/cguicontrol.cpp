@@ -461,7 +461,7 @@ CGuiControl* CGuiNavigable::GetNextValidControl(int nDirection)
     CGuiControl* pControl = m_apMoveToControl[nDirection];
     while (pControl)
     {
-        if (pControl->GetEnabled())
+        if (pControl->GetVisible())
         {
             break;
         }
@@ -498,7 +498,7 @@ CGuiControl::CGuiControl()
 {
     m_pParent = NULL;
     m_bActive = FALSE;
-    m_bEnabled = TRUE;
+    m_bVisible = TRUE;
     m_bIgnoreMouse = FALSE;
     m_bMouseClicks = TRUE;
     m_bHilightOnOver = TRUE;
@@ -1871,7 +1871,7 @@ int CGuiScrollBar::GetValueFromPosition(int nPosition)
 // PC 0x005231A0
 void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
 {
-    if (!m_bEnabled)
+    if (!m_bVisible)
     {
         return;
     }
@@ -3521,7 +3521,7 @@ void CGuiListBox::OrganizeUnequal()
     if (m_cScrollBar.GetTopArrowOn() || m_cScrollBar.GetBottomArrowOn())
     {
         m_bShowScrollBar = TRUE;
-        m_cScrollBar.SetEnabledFlag(TRUE);
+        m_cScrollBar.SetVisible(TRUE);
     }
 }
 
@@ -3548,7 +3548,7 @@ void CGuiListBox::OrganizeControls()
 {
     int nCount = m_lItems.num;
     m_bShowScrollBar = FALSE;
-    m_cScrollBar.SetEnabledFlag(FALSE);
+    m_cScrollBar.SetVisible(FALSE);
     if (nCount == 0)
     {
         if (m_bOrganizePending)
@@ -3661,7 +3661,7 @@ void CGuiListBox::OrganizeControls()
     if (m_cScrollBar.GetTopArrowOn() || m_cScrollBar.GetBottomArrowOn())
     {
         m_bShowScrollBar = TRUE;
-        m_cScrollBar.SetEnabledFlag(TRUE);
+        m_cScrollBar.SetVisible(TRUE);
     }
 
     int nExtra = m_cItemExtent.m_nHeight - nItemSpace * m_nVisibleItems - m_nPadding;
@@ -4144,7 +4144,7 @@ void CGuiListBox::OrganizeOversized()
         EXOWARNING(FALSE, "CGuiListBox::OrganizeOversized - this is not intended to be used with more than one control at this point");
     }
     m_bShowScrollBar = TRUE;
-    m_cScrollBar.SetEnabledFlag(TRUE);
+    m_cScrollBar.SetVisible(TRUE);
     CGuiExtent cItem(m_nPadding, 0, m_cItemExtent.m_nWidth - 2 * m_nPadding,
                      m_nItemHeight);
     int nPositions = GetNumSegments();

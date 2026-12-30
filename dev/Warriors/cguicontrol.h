@@ -226,7 +226,7 @@ public:
     }
     virtual CGuiControl* GetNextValidControl(int nDirection)
     {
-        return m_bEnabled ? this : NULL;
+        return m_bVisible ? this : NULL;
     }
     virtual void CaptureMouse(CGuiObject* pObject)
     {
@@ -251,8 +251,8 @@ public:
               const CExoString& sName);
     void Load(CGuiObject* pParent, CResGFF* pGFF, CResList& lControls,
               const CExoString& sName);
-    BOOL GetEnabled() { return m_bEnabled; }
-    void SetEnabledFlag(BOOL bEnabled) { m_bEnabled = bEnabled; }
+    BOOL GetVisible() { return m_bVisible; }
+    void SetVisible(BOOL bVisible) { m_bVisible = bVisible; }
     // Setters of the mouse flags, names inferred from the members
     void SetMouseClicks(BOOL bMouseClicks)
     {
@@ -306,7 +306,7 @@ public:
     CGuiObject* m_pParent;
     CExoArrayList<CGuiControlEvent> m_lEvents;
     unsigned long m_bActive : 1;
-    unsigned long m_bEnabled : 1;
+    unsigned long m_bVisible : 1;
     unsigned long m_bIgnoreMouse : 1;
     unsigned long m_bMouseClicks : 1;
     unsigned long m_bHilightOnOver : 1;

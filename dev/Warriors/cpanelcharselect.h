@@ -43,12 +43,12 @@ public:
 };
 
 ///////////////////////////////////////////////////////////////////////////////
-//  CCharacterSelectPlayer
+//  CPlayerSelectData
 //
 //  A character of players.2da (120 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 
-class CCharacterSelectPlayer
+class CPlayerSelectData
 {
 public:
     CExoString m_sModel;                    // +0
@@ -165,7 +165,7 @@ public:
     int m_nReserved16600;                   // +16600, not named yet
     int m_nReserved16604;                   // +16604, not named yet
     int m_nReserved16608;                   // +16608, not named yet
-    CExoArrayList<CCharacterSelectPlayer*> m_lPlayers;// +16612
+    CExoArrayList<CPlayerSelectData*> m_lPlayers;// +16612
     CExoArrayList<int> m_lReserved16624;    // +16624, not named yet
     int m_nReserved16636;                   // +16636, not named yet
 };

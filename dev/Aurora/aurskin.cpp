@@ -548,7 +548,7 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones, List<Matrix
 // PC 0x0062C280
 void RenderSkinned(PartSkin* pPart)
 {
-    MdlNodeSkin* pNode = (MdlNodeSkin*)pPart->m_pNode;
+    MdlNodeSkin* pNode = (MdlNodeSkin*)pPart->m_pMdlNode;
 
     static List<Quaternion> qbones(0);
     static List<Matrix> rbones(0);
@@ -611,7 +611,7 @@ SkinBoneRow g_vbones[SKIN_BONE_CONSTANT_COUNT];
 // PC 0x0062CB90
 void RenderSkinnedVP(PartSkin* pPart)
 {
-    MdlNodeSkin* pNode = (MdlNodeSkin*)pPart->m_pNode;
+    MdlNodeSkin* pNode = (MdlNodeSkin*)pPart->m_pMdlNode;
     int bSoftwareSkinning = RenderSystem::r_settings.m_bSoftwareSkinning;
     D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
 

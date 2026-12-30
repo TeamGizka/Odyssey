@@ -743,7 +743,7 @@ Failed:
                 g_pAppBase->GetCampaign()->GetPlayerCreature()->DeactivateAllHenchmen();
                 g_pAppBase->m_pAIMaster->ClearAllEvents(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf);
                 g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearAllActions();
-                g_pAppBase->GetCampaign()->GetPlayerCreature()->SetLockOrientation(FALSE);
+                g_pAppBase->GetCampaign()->GetPlayerCreature()->SetHasDelayedConversation(FALSE);
                 g_pAppBase->GetCampaign()->Save(CAMPAIGN_INPROGRESS, SAVETYPE_INPROGRESS);
             }
         }

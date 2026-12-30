@@ -21,13 +21,13 @@ CPanelTextAndImages::CPanelTextAndImages(CManagerWarriors* pManager)
     InitControl(m_lblImage2, "lImage2", TRUE);
     InitControl(m_lblText, "lText", TRUE);
     StopLoadFromLayout();
-    m_lblImage1.SetEnabledFlag(FALSE);
-    m_lblImage2.SetEnabledFlag(FALSE);
+    m_lblImage1.SetVisible(FALSE);
+    m_lblImage2.SetVisible(FALSE);
 }
 
 void CPanelTextAndImages::SetImage1(CResRef cImage, BOOL bResize)
 {
-    m_lblImage1.SetEnabledFlag(TRUE);
+    m_lblImage1.SetVisible(TRUE);
     m_lblImage1.m_cBorder.m_cParams.SetFillImage(cImage, FALSE);
     m_bTextSet = TRUE;
     if (bResize)
@@ -38,7 +38,7 @@ void CPanelTextAndImages::SetImage1(CResRef cImage, BOOL bResize)
 
 void CPanelTextAndImages::SetImage2(CResRef cImage, BOOL bResize)
 {
-    m_lblImage2.SetEnabledFlag(TRUE);
+    m_lblImage2.SetVisible(TRUE);
     m_lblImage2.m_cBorder.m_cParams.SetFillImage(cImage, FALSE);
     m_bTextSet = TRUE;
     if (bResize)
@@ -107,11 +107,11 @@ int CPanelTextAndImages::GetOptimalHeight()
     CGuiBorder* pBackground = m_pBackground;
     int nBorders = 2 * pBackground->GetParams().GetBorderDim();
     int nImages = 0;
-    if (m_lblImage1.GetEnabled())
+    if (m_lblImage1.GetVisible())
     {
         nImages = m_lblImage1.m_cExtent.m_nHeight;
     }
-    if (m_lblImage2.GetEnabled())
+    if (m_lblImage2.GetVisible())
     {
         nImages += m_lblImage2.m_cExtent.m_nHeight;
     }
@@ -148,14 +148,14 @@ void CPanelTextAndImages::MakeHeightOptimal()
     SetExtent(cExtent);
 
     int nTop = m_pBackground->GetBorderDim();
-    if (m_lblImage1.GetEnabled())
+    if (m_lblImage1.GetVisible())
     {
         CGuiExtent cImageExtent = m_lblImage1.m_cExtent;
         cImageExtent.m_nTop = nTop;
         m_lblImage1.SetExtent(cImageExtent);
         nTop += cImageExtent.m_nHeight;
     }
-    if (m_lblImage2.GetEnabled())
+    if (m_lblImage2.GetVisible())
     {
         CGuiExtent cImageExtent = m_lblImage2.m_cExtent;
         cImageExtent.m_nTop = nTop;

@@ -424,8 +424,8 @@ void CTargetingSystem::SetMainCombatTarget(CObjectId oidTarget, BOOL bForce)
         {
             CFloatyProgressBar cProgressBar;
             cProgressBar.m_pObject = pTarget;
-            cProgressBar.m_fScale = TARGET_FLOATY_HEIGHT;
-            cProgressBar.m_fHeight = TARGET_FLOATY_HEIGHT;
+            cProgressBar.m_fStartHeight = TARGET_FLOATY_HEIGHT;
+            cProgressBar.m_fEndHeight = TARGET_FLOATY_HEIGHT;
             if (pTarget->AsCCreature())
             {
                 cProgressBar.SetHook(pTarget->AsCCreature()->GetAppearance()->GetFloatyHook());

@@ -766,11 +766,11 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
                 UpdateRotate(pControl->AsButton()->GetBorder(), fTime);
                 if (pControl->AsButton()->GetBorder()->m_cParams.m_fHilightAlpha <= 0.0f)
                 {
-                    pControl->m_bEnabled = FALSE;
+                    pControl->m_bVisible = FALSE;
                 }
                 else
                 {
-                    pControl->m_bEnabled = TRUE;
+                    pControl->m_bVisible = TRUE;
                 }
                 UpdateAnimations(pControl->AsButton()->GetText(), fTime);
                 UpdateAlpha(pControl->AsButton()->GetText(), fTime);
@@ -783,11 +783,11 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
                 UpdateRotate(pControl->AsLabel()->GetBorder(), fTime);
                 if (pControl->AsLabel()->GetBorder()->m_cParams.m_fHilightAlpha <= 0.0f)
                 {
-                    pControl->m_bEnabled = FALSE;
+                    pControl->m_bVisible = FALSE;
                 }
                 else
                 {
-                    pControl->m_bEnabled = TRUE;
+                    pControl->m_bVisible = TRUE;
                 }
                 UpdateAnimations(pControl->AsLabel()->GetText(), fTime);
                 UpdateAlpha(pControl->AsLabel()->GetText(), fTime);
@@ -800,11 +800,11 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
                 UpdateRotate(pControl->AsSlider()->GetBorder(), fTime);
                 if (pControl->AsSlider()->GetBorder()->m_cParams.m_fHilightAlpha <= 0.0f)
                 {
-                    pControl->m_bEnabled = FALSE;
+                    pControl->m_bVisible = FALSE;
                 }
                 else
                 {
-                    pControl->m_bEnabled = TRUE;
+                    pControl->m_bVisible = TRUE;
                 }
             }
             else if (pControl->AsProgressBar())
@@ -814,11 +814,11 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
                 UpdateRotate(pControl->AsProgressBar()->GetBorder(), fTime);
                 if (pControl->AsProgressBar()->GetBorder()->m_cParams.m_fHilightAlpha <= 0.0f)
                 {
-                    pControl->m_bEnabled = FALSE;
+                    pControl->m_bVisible = FALSE;
                 }
                 else
                 {
-                    pControl->m_bEnabled = TRUE;
+                    pControl->m_bVisible = TRUE;
                 }
                 UpdateAnimations(pControl->AsProgressBar()->GetFill(), fTime);
                 UpdateAlpha(pControl->AsProgressBar()->GetFill(), fTime);
@@ -831,11 +831,11 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
                 UpdateRotate(pControl->AsScrollBar()->GetBorder(), fTime);
                 if (pControl->AsScrollBar()->GetBorder()->m_cParams.m_fHilightAlpha <= 0.0f)
                 {
-                    pControl->m_bEnabled = FALSE;
+                    pControl->m_bVisible = FALSE;
                 }
                 else
                 {
-                    pControl->m_bEnabled = TRUE;
+                    pControl->m_bVisible = TRUE;
                 }
             }
             else if (pControl->AsListBox())
@@ -845,11 +845,11 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
                 UpdateRotate(pControl->AsListBox()->GetBorder(), fTime);
                 if (pControl->AsListBox()->GetBorder()->m_cParams.m_fHilightAlpha <= 0.0f)
                 {
-                    pControl->m_bEnabled = FALSE;
+                    pControl->m_bVisible = FALSE;
                 }
                 else
                 {
-                    pControl->m_bEnabled = TRUE;
+                    pControl->m_bVisible = TRUE;
                 }
                 int nNumItems = pControl->AsListBox()->m_lItems.num;
                 int nSelected = pControl->AsListBox()->GetSelectedItem();
@@ -892,11 +892,11 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
                 UpdateRotate(pControl->AsTreeView()->GetBorder(), fTime);
                 if (pControl->AsTreeView()->GetBorder()->m_cParams.m_fHilightAlpha <= 0.0f)
                 {
-                    pControl->m_bEnabled = FALSE;
+                    pControl->m_bVisible = FALSE;
                 }
                 else
                 {
-                    pControl->m_bEnabled = TRUE;
+                    pControl->m_bVisible = TRUE;
                 }
             }
         }

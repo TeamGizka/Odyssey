@@ -1009,7 +1009,7 @@ public:
     virtual CCreature* AsCCreature() { return this; }
     virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
-    virtual int GetEffectResistance(unsigned long nEffectType, int nAmount, unsigned long oidCreator, int& nResisted);
+    virtual int GetEffectResistance(unsigned long nEffectType, BOOL bIgnoreBlock, unsigned long oidCreator, BOOL& bBlocked);
     virtual void SetPositionFar(const Vector& vPosition, BOOL bHeightCheck);
     virtual float GetPersonalSpace() { return m_fPersonalSpace; }
     virtual CGameObject_Positional* GetCGameObject_Positional() { return &m_cPositional; }
@@ -1109,7 +1109,7 @@ public:
     void DeleteReplayModelAnimState();
     void SetOrientationFar(const Vector& vOrientation);
     void DeregisterCombatCallbacks();
-    void SetAnimationSpeed(float fTarget, float fSpeed);
+    void SetAnimationSpeed(float fSpeed, float fStrafe);
     Vector GetFootPosition(ECreatureFootstep eFootstep);
     int GetStat(int);
     BOOL IsStatChangeAllowed();
@@ -1231,7 +1231,7 @@ public:
     void SetChiMode(int);
     int GetChiModeCrustEffect();
     float GetFocusTimeRemaining();
-    void ResolveDamageAnimation(int nDamage, int nDamageType, BOOL bKnockdown, int nDirection, int* pnAnimation, int* pnType);
+    void ResolveDamageAnimation(int nDamage, int nDirection, BOOL bAlternate, int nUnused, int* pnType, int* pnAnimation);
     void RemoveNon2daStyles(int, C2DA*);
     void RemoveTemporaryStyle(int);
     BOOL SetCombatForceAnimate(CCreature*, CCreature*);
@@ -1399,8 +1399,8 @@ public:
     unsigned long m_oidBlockingDoor;     // +1020
     CPathInfo m_cPathInfo;              // +1024
     int m_nPathUpdates;                  // +1100, updates of the location since the path was found
-    float m_fAnimationSpeed;             // +1104
-    float m_fAnimationSpeedTarget;       // +1108
+    float m_fAnimationStrafe;             // +1104
+    float m_fAnimationSpeed;       // +1108
     float m_fAnimationSpeedRate;         // +1112
     BOOL m_bMovedByAction;                   // +1116
     float m_fAnimationSpeedScale;           // +1120
@@ -1426,7 +1426,7 @@ public:
     int GetOverrideHead() const { return m_nOverrideHead; }
     int m_nAlignment;                       // +1256
     int GetAlignment() const { return m_nAlignment; }
-    int m_nLastDamageTaken;              // +1260
+    BOOL m_bResistanceOverridden;             // +1260
     unsigned short m_nAggressiveness;   // +1264
     unsigned short m_nCombatTeam;           // +1266
     unsigned short GetCombatTeam() const { return m_nCombatTeam; }
@@ -1486,7 +1486,7 @@ public:
     CCombatAI* GetCombatAI() { return m_pCombatAI; }
     BOOL m_bCombatRemoved;                // +1572
     int m_nPreviousStyle;                // +1576
-    int m_nTemporaryStyle;               // +1580
+    BOOL m_bTemporaryStyle;              // +1580
     int m_nTemporaryStyleDuration;       // +1584
     unsigned char m_pReserved1588[4]; // +1588, not named yet
     unsigned __int64 m_nStyleStartTime; // +1592, when the current style was taken up

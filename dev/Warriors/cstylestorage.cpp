@@ -374,11 +374,11 @@ CStyleStorage::CStyleStorage(int nStyle, BOOL bUseDefault, const CExoString& sSo
             }
             if (cTable.GetINTEntry(i, STYLEMOVE_COLUMN_PREREQ_CHOICES, &nValue) && nValue != -1)
             {
-                m_pMoves[i].SetMoveFlag(nValue);
+                m_pMoves[i].SetPrereqChoices(nValue);
             }
             else
             {
-                m_pMoves[i].SetMoveFlag(0);
+                m_pMoves[i].SetPrereqChoices(0);
             }
             cTable.GetINTEntry(i, STYLEMOVE_COLUMN_MOVE, &nValue);
             m_pMoves[i].SetInput(nValue);
@@ -402,7 +402,7 @@ CStyleStorage::CStyleStorage(int nStyle, BOOL bUseDefault, const CExoString& sSo
                 m_pMoves[i].SetReserved40(-1);
             }
             cTable.GetINTEntry(i, STYLEMOVE_COLUMN_CHI_QUANTA_COST, &nValue);
-            m_pMoves[i].SetUnlockLevel(nValue);
+            m_pMoves[i].SetChiQuantaCost(nValue);
         }
     }
 }

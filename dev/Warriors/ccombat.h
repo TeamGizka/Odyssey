@@ -74,9 +74,9 @@ public:
         return m_pCombatStyles->GetMoveSwingSound(nAnimation, nStyle);
     }
     // PC 0x0043F4C0
-    int GetMoveCrustEffect(int nAnimation, unsigned int nStyle)
+    int GetMoveVisualEffectId(int nAnimation, unsigned int nStyle)
     {
-        return m_pCombatStyles->GetMoveCrustEffect(nAnimation, nStyle);
+        return m_pCombatStyles->GetMoveVisualEffectId(nAnimation, nStyle);
     }
     int GetContinuingAnimation(int nAnimation, unsigned int nStyle)
     {
@@ -88,14 +88,14 @@ public:
         return m_pCombatStyles->GetMoveWeaponStreak(nAnimation, nStyle);
     }
     // PC 0x0043F560
-    BOOL GetMoveUninterruptible(int nAnimation, unsigned int nStyle)
+    BOOL GetMoveGrabSuccess(int nAnimation, unsigned int nStyle)
     {
-        return m_pCombatStyles->GetMoveUninterruptible(nAnimation, nStyle);
+        return m_pCombatStyles->GetMoveGrabSuccess(nAnimation, nStyle);
     }
     // PC 0x0043F5B0
-    BOOL GetMoveFixedSpeed(int nAnimation, unsigned int nStyle)
+    BOOL GetMoveGrabFail(int nAnimation, unsigned int nStyle)
     {
-        return m_pCombatStyles->GetMoveFixedSpeed(nAnimation, nStyle);
+        return m_pCombatStyles->GetMoveGrabFail(nAnimation, nStyle);
     }
     // PC 0x0043F600
     void StopCollisionCheck(CObjectId oidAttacker) { m_pCombatCD->StopCollisionCheck(oidAttacker); }
@@ -119,9 +119,9 @@ public:
         }
     }
     // PC 0x0043F700
-    BOOL GetMoveIgnoreTimeFactor(int nAnimation, unsigned int nStyle)
+    BOOL GetMovePlayFullSpeed(int nAnimation, unsigned int nStyle)
     {
-        return m_pCombatStyles->GetMoveIgnoreTimeFactor(nAnimation, nStyle);
+        return m_pCombatStyles->GetMovePlayFullSpeed(nAnimation, nStyle);
     }
     // PC 0x0043F750
     int GetMoveCameraBehavior(int nAnimation, unsigned int nStyle)
@@ -132,9 +132,9 @@ public:
 
 
     // PC 0x00423BC0
-    int GetMoveNextMove(int nAnimation, unsigned int nStyle)
+    int GetMoveEffectId(int nAnimation, unsigned int nStyle)
     {
-        return m_pCombatStyles->GetMoveNextMove(nAnimation, nStyle);
+        return m_pCombatStyles->GetMoveEffectId(nAnimation, nStyle);
     }
     int GetMoveType(int nAnimation, unsigned int nStyle);
     void DeactivatePlayerCombatAreas(BOOL bStopFight);
@@ -186,9 +186,9 @@ public:
         return m_pCombatStyles->GetMoveEffectParameter(nAnimation, nStyle);
     }
     // PC 0x00423CC0
-    BOOL GetMoveBreaksSlam(int nAnimation, unsigned int nStyle)
+    BOOL GetMoveUnblockable(int nAnimation, unsigned int nStyle)
     {
-        return m_pCombatStyles->GetMoveBreaksSlam(nAnimation, nStyle);
+        return m_pCombatStyles->GetMoveUnblockable(nAnimation, nStyle);
     }
     // PC 0x00436910
     CStyleGroup* GetStyleGroup(unsigned int nStyle)
@@ -243,9 +243,9 @@ public:
         return m_pCombatStyles->GetMoveFocusDamage(nAnimation, nStyle);
     }
     // PC 0x004B6010
-    int GetMoveHarmonicFinish(int nAnimation, unsigned int nStyle) { return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nHarmonicFinish : 0; }
+    int GetMoveSynergyPrestate(int nAnimation, unsigned int nStyle) { return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nSynergyPrestate : 0; }
     // PC 0x004B6060
-    int GetMoveHarmonicSetup(int nAnimation, unsigned int nStyle) { return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nHarmonicSetup : 0; }
+    int GetMoveSynergyStart(int nAnimation, unsigned int nStyle) { return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nSynergyStart : 0; }
     // PC 0x00444C80
     int GetMoveDrunkDamage(int nAnimation, unsigned int nStyle)
     {
@@ -262,27 +262,27 @@ public:
         return m_pCombatStyles->GetMoveHitSound(nAnimation, nStyle);
     }
     // PC 0x00444D70
-    int GetMoveImpactEffect(int nAnimation, unsigned int nStyle)
+    int GetMoveImpactVisualVFXId(int nAnimation, unsigned int nStyle)
     {
-        return m_pCombatStyles->GetMoveImpactEffect(nAnimation, nStyle);
+        return m_pCombatStyles->GetMoveImpactVisualVFXId(nAnimation, nStyle);
     }
     // PC 0x00444DC0
-    int GetMoveImpactCrust(int nAnimation, unsigned int nStyle)
+    int GetMoveImpactVisualEffectId(int nAnimation, unsigned int nStyle)
     {
-        return m_pCombatStyles->GetMoveImpactCrust(nAnimation, nStyle);
+        return m_pCombatStyles->GetMoveImpactVisualEffectId(nAnimation, nStyle);
     }
     // PC 0x00444E10
     int GetMoveActiveParts(int nAnimation, unsigned int nStyle)
     {
         return m_pCombatStyles->GetMoveActiveParts(nAnimation, nStyle);
     }
-    int GetMoveDamageReaction(int nAnimation, unsigned int nStyle)
+    int GetMoveKnockdownAvailable(int nAnimation, unsigned int nStyle)
     {
-        return m_pCombatStyles->GetMoveDamageReaction(nAnimation, nStyle);
+        return m_pCombatStyles->GetMoveKnockdownAvailable(nAnimation, nStyle);
     }
-    int GetMoveKnockback(int nAnimation, unsigned int nStyle)
+    int GetMoveKnockbackEffect(int nAnimation, unsigned int nStyle)
     {
-        return m_pCombatStyles->GetMoveKnockback(nAnimation, nStyle);
+        return m_pCombatStyles->GetMoveKnockbackEffect(nAnimation, nStyle);
     }
     // PC 0x00444E60
     const char* GetMoveImpactScript(int nAnimation, unsigned int nStyle)

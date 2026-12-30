@@ -118,7 +118,7 @@ CExoLinkedList CAuroraInterface::m_lstModel;
 // PC 0x005D7E20
 CAuroraInterface::CAuroraInterface()
 {
-    AurGetResourceImagePath = GetRIMDirectory;
+    AurGetRIMDirectory = GetRIMDirectory;
     AurAddResourceImageFile = AddResourceImageFile;
     AurRemoveResourceImageFile = RemoveResourceImageFile;
     AurResourceImageFileState = GetResourceImageFileState;

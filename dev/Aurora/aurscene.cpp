@@ -1347,7 +1347,7 @@ Model* BinaryFindModel(char* sName);
 
 extern "C"
 {
-char* (*AurGetResourceImagePath)() = RIM_DIRECTORY_DEFAULT;
+char* (*AurGetRIMDirectory)() = RIM_DIRECTORY_DEFAULT;
 int (*AurAddResourceImageFile)(char*, int) = INT_NOP_CHAR_INT;
 int (*AurRemoveResourceImageFile)(char*) = INT_NOP_CHAR;
 int (*AurResourceImageFileState)(char*) = INT_NOP_CHAR;
@@ -1969,7 +1969,7 @@ void Scene::DoMeshBuckets()
     for (i = 0; i < g_backgroundbucket.GetSize(); i++)
     {
         PartTriMesh* pTriMesh = g_backgroundbucket[i];
-        MdlNodeTriMesh* pNode = pTriMesh->m_pNode->AsMdlNodeTriMesh();
+        MdlNodeTriMesh* pNode = pTriMesh->m_pMdlNode->AsMdlNodeTriMesh();
         CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial ? pTriMesh->m_pLocalMaterial : pNode->m_pNodeMaterial;
         if (pMaterial)
         {
@@ -1991,7 +1991,7 @@ void Scene::DoMeshBuckets()
         if (g_meshbuckets[nTexture].GetSize() != 0)
         {
             PartTriMesh* pFirst = g_meshbuckets[nTexture][0];
-            MdlNodeTriMesh* pNode = pFirst->m_pNode->AsMdlNodeTriMesh();
+            MdlNodeTriMesh* pNode = pFirst->m_pMdlNode->AsMdlNodeTriMesh();
             CBaseMaterial* pMaterial = pFirst->m_pLocalMaterial ? pFirst->m_pLocalMaterial : pNode->m_pNodeMaterial;
             if (pMaterial)
             {
@@ -2008,7 +2008,7 @@ void Scene::DoMeshBuckets()
     for (j = 0; j < g_meshbuckets[0].GetSize(); j++)
     {
         PartTriMesh* pTriMesh = g_meshbuckets[0][j];
-        MdlNodeTriMesh* pNode = pTriMesh->m_pNode->AsMdlNodeTriMesh();
+        MdlNodeTriMesh* pNode = pTriMesh->m_pMdlNode->AsMdlNodeTriMesh();
         CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial ? pTriMesh->m_pLocalMaterial : pNode->m_pNodeMaterial;
         if (pMaterial && j == 0)
         {
@@ -3048,8 +3048,8 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
             }
             return pEmitter1->m_pAurObject > pEmitter2->m_pAurObject ? -1 : 1;
         }
-        MdlNodeEmitter* pNode1 = pEmitter1->m_pNode->AsMdlNodeEmitter();
-        MdlNodeEmitter* pNode2 = pEmitter2->m_pNode->AsMdlNodeEmitter();
+        MdlNodeEmitter* pNode1 = pEmitter1->m_pMdlNode->AsMdlNodeEmitter();
+        MdlNodeEmitter* pNode2 = pEmitter2->m_pMdlNode->AsMdlNodeEmitter();
         if (pNode1->m_nRenderOrder < pNode2->m_nRenderOrder)
         {
             return -1;
@@ -3262,8 +3262,8 @@ int GobEmitterCompare(const void* pA, const void* pB)
 {
     PartEmitter* pEmitterA = *(PartEmitter**)pA;
     PartEmitter* pEmitterB = *(PartEmitter**)pB;
-    MdlNodeEmitter* pNodeA = (MdlNodeEmitter*)pEmitterA->m_pNode;
-    MdlNodeEmitter* pNodeB = (MdlNodeEmitter*)pEmitterB->m_pNode;
+    MdlNodeEmitter* pNodeA = (MdlNodeEmitter*)pEmitterA->m_pMdlNode;
+    MdlNodeEmitter* pNodeB = (MdlNodeEmitter*)pEmitterB->m_pMdlNode;
     if (pNodeA->m_nRenderOrder < pNodeB->m_nRenderOrder)
     {
         return -1;
@@ -3866,12 +3866,12 @@ void Scene::RenderLensFlares()
     for (int i = 0; i < lights.m_nCount; i++)
     {
         PartLight* pLight = lights[i];
-        MdlNodeLight* pNode = (MdlNodeLight*)pLight->m_pNode;
+        MdlNodeLight* pNode = (MdlNodeLight*)pLight->m_pMdlNode;
         if (pNode->m_lstTextures.m_nCount == 0)
             continue;
         Vector vToLight = pLight->m_vWorldPosition - CurrentCamera->m_vPosition;
         float fLightDistance = magnitude(vToLight);
-        if (fLightDistance > ((MdlNodeLight*)pLight->m_pNode)->m_fFlareRadius)
+        if (fLightDistance > ((MdlNodeLight*)pLight->m_pMdlNode)->m_fFlareRadius)
             continue;
         if ((vToLight / fLightDistance) * CurrentCamera->GetLookDir() < LENS_FLARE_MINIMUM_FACING)
             continue;
@@ -4491,7 +4491,7 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
     Vector vTransformed(0.0f, 0.0f, 0.0f);
     int i;
     PartAABB* pPartAABB = pTriMesh->AsPartAABB();
-    pNode = (MdlNodeTriMesh*)pTriMesh->m_pNode;
+    pNode = (MdlNodeTriMesh*)pTriMesh->m_pMdlNode;
     if (!pPartAABB)
     {
         int nVertexPool = pNode->m_pModel->AsModel()->m_pnVertexPools[pNode->m_pVertexData->m_anPoolIndex[0]];
@@ -4967,7 +4967,7 @@ int Scene::SpawnRooms(char* sName)
 void RegisterStaticMaterials(PartTriMesh* pTriMesh)
 {
     CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial ? pTriMesh->m_pLocalMaterial :
-                               ((MdlNodeTriMesh*)pTriMesh->m_pNode)->m_pNodeMaterial;
+                               ((MdlNodeTriMesh*)pTriMesh->m_pMdlNode)->m_pNodeMaterial;
     if (pMaterial)
     {
         if (pMaterial->m_pTexture0 && pMaterial->m_pTexture0->IsDynamic())
@@ -5154,7 +5154,7 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
             Gob* pGob = 0;
             for (int k = 0; k < lstNonShadowedNodes.m_nCount; k++)
             {
-                if (pChild->m_pNode == lstNonShadowedNodes.m_pList[k])
+                if (pChild->m_pMdlNode == lstNonShadowedNodes.m_pList[k])
                 {
                     pGob = lstNonShadowedGobs.m_pList[k];
                     break;
@@ -5162,7 +5162,7 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
             }
             for (int k = 0; k < lstShadowedNodes.m_nCount; k++)
             {
-                if (pChild->m_pNode == lstShadowedNodes.m_pList[k])
+                if (pChild->m_pMdlNode == lstShadowedNodes.m_pList[k])
                 {
                     pGob = lstShadowedGobs.m_pList[k];
                     break;
@@ -5194,7 +5194,7 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
         BOOL bReference = pReference && pScene;
         if (bReference)
         {
-            Gob* pReferenceGob = MdlNodeReference::CreateReferenceObject(pReference->m_pNode);
+            Gob* pReferenceGob = MdlNodeReference::CreateReferenceObject(pReference->m_pMdlNode);
             if (pReferenceGob)
             {
                 Vector vPosition = pPart->m_vPosition;
@@ -5408,7 +5408,7 @@ CAurRoom* Scene::SpawnRoom(char* sName, const Vector& vPosition,
 // PC 0x005EDED0
 void Scene::AddFacesToBins(PartAABB* pAABB, const Vector& vOffset, List<List<List<CAurTriangleBin*> > >& lstBins)
 {
-    MdlNodeAABB* pNode = pAABB->m_pNode->AsMdlNodeAABB();
+    MdlNodeAABB* pNode = pAABB->m_pMdlNode->AsMdlNodeAABB();
     Vector vPosition;
     Quaternion qOrientation;
     pAABB->GetWorld(vPosition, qOrientation);

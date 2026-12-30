@@ -287,7 +287,7 @@ void CAnimation::RemoveFromActiveAnims()
 // PC 0x00408470
 int CAnimation::Update(float fFrameTime)
 {
-    int nResult = TRUE;
+    BOOL bResult = TRUE;
     if (m_fRepeatDelay >= 0.0f)
     {
         m_fRepeatDelay -= fFrameTime;
@@ -330,21 +330,21 @@ int CAnimation::Update(float fFrameTime)
                 m_fRepeatDelay += fLength;
                 if (pSystem->PlayAnimation(*this))
                 {
-                    nResult = TRUE;
+                    bResult = TRUE;
                 }
                 else
                 {
                     m_fRepeatDelay = ANIMATION_RETRY_DELAY;
-                    nResult = FALSE;
+                    bResult = FALSE;
                 }
             }
         }
         else
         {
-            nResult = FALSE;
+            bResult = FALSE;
         }
     }
-    return nResult;
+    return bResult;
 }
 
 // PC 0x00407160

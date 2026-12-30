@@ -133,7 +133,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, B
 {
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
-    int nResisted = 0;
+    BOOL bBlocked = FALSE;
     BOOL bShowResist = TRUE;
 
     if (pEffect->m_bScripted)
@@ -153,14 +153,14 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, B
     if (GetParent()->GetId().GetId() != oidCreator)
     {
         bCanResist = (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL) || pEffect->m_bScripted;
-        bResisted = pEffect->m_nEffectiveDamage < (unsigned int)GetParent()->GetEffectResistance(pEffect->GetSpellId(), bCanResist, oidCreator, nResisted);
+        bResisted = pEffect->m_nEffectiveDamage < (unsigned int)GetParent()->GetEffectResistance(pEffect->GetSpellId(), bCanResist, oidCreator, bBlocked);
     }
 
     if (GetParent()->AsCCreature())
     {
         if (bResisted)
         {
-            if (nResisted || GetParent()->AsCCreature()->GetStatus(STATUS_BLOCKING) || pEffect->GetType() == EFFECT_TYPE_KNOCKBACK)
+            if (bBlocked || GetParent()->AsCCreature()->GetStatus(STATUS_BLOCKING) || pEffect->GetType() == EFFECT_TYPE_KNOCKBACK)
             {
                 bShowResist = FALSE;
             }

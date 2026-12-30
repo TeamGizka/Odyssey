@@ -129,7 +129,7 @@ void CStyleGroup::Load(int nStyleData, unsigned long nNameStrRef, unsigned long 
     m_pStyleStorage = new CStyleStorage(nStyleData, bUseDefault, sSoundSet);
 }
 
-// PC 0x0046E9C0
+//
 void CStyleGroup::Clean()
 {
     delete m_pStyleStorage;

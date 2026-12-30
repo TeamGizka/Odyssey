@@ -130,12 +130,12 @@ public:
     virtual void BehaviorMessage(char* sMessage) = 0;
     virtual int Append(char* sModel, char* sPart) = 0;
     virtual int Amputate(char* sPart) = 0;
-    virtual void SetColorShifting(Vector vColor, float fAlpha, int nFlags) = 0;
+    virtual void SetColorShifting(Vector vColor, float fAlpha, BOOL bPropagate) = 0;
     virtual void SetModAlpha(float fAlpha) = 0;
     virtual float GetModAlpha() = 0;
     virtual void SetLODFadingEnabled(bool bEnabled) = 0;
     virtual bool GetLODFadingEnabled() const = 0;
-    virtual void SetIllumination(Vector vColor, int nFlags) = 0;
+    virtual void SetIllumination(Vector vColor, BOOL bPropagate) = 0;
     virtual void TurnOffShadows() = 0;
     virtual void TurnOnFullShadows() = 0;
     virtual void TurnOnHalfShadows() = 0;

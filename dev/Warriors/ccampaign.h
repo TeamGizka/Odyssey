@@ -98,12 +98,12 @@ public:
 };
 
 ///////////////////////////////////////////////////////////////////////////////
-//  CConversationHistoryEntry
+//  CConversationHistoryElement
 //
 //  One line of conversation the player has heard.
 ///////////////////////////////////////////////////////////////////////////////
 
-class CConversationHistoryEntry
+class CConversationHistoryElement
 {
 public:
     CExoLocString m_lsSpeaker;              // +0
@@ -301,12 +301,12 @@ public:
     CInputTypeManager* m_pCutsceneInput;    // +572
     float m_pFXFloats[CAMPAIGN_NUM_FX_FLOATS];      // +576
     Vector m_pFXVectors[CAMPAIGN_NUM_FX_VECTORS];   // +680
-    CExoArrayList<CConversationHistoryEntry*> m_aConversationHistory; // +740
+    CExoArrayList<CConversationHistoryElement*> m_aConversationHistory; // +740
     int m_nConversationHistoryStart;        // +752
     int m_nLoadScreenIndex;                 // +756
     int m_nAreaTransitionMovie;             // +760
     CResRef m_cRegisteredScript;            // +764
-    int m_nRunningRegisteredScript;         // +780
+    BOOL m_bRunningRegisteredScript;        // +780
     CCutsceneStuntModelManager* m_pStuntModelManager;   // +784
     CCombatRetryData* m_pCombatRetryData;   // +788
     BOOL m_bCombatStyleShoutOverride;        // +792

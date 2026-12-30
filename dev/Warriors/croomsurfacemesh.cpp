@@ -216,22 +216,22 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, BOOL bWalkable, BOOL
     {
         Vector vMin;
         Vector vMax;
-        static CWalkHitInfo s_cWalkHitInfo;
+        static CWalkHitInfo whi;
         unsigned long nIterator;
         bool bFound = false;
 
         *ppMesh = NULL;
         if (!bWalkable && !bDrivable)
         {
-            s_cWalkHitInfo.m_nCheckType = CWalkHitInfo::CHECK_ALL_MATERIALS;
+            whi.m_nCheckType = CWalkHitInfo::CHECK_ALL_MATERIALS;
         }
         else if (bWalkable)
         {
-            s_cWalkHitInfo.m_nCheckType = CWalkHitInfo::CHECK_WALKABLE;
+            whi.m_nCheckType = CWalkHitInfo::CHECK_WALKABLE;
         }
         else
         {
-            s_cWalkHitInfo.m_nCheckType = CWalkHitInfo::CHECK_DRIVABLE;
+            whi.m_nCheckType = CWalkHitInfo::CHECK_DRIVABLE;
         }
 
         for (CGameObject* pObject = g_pAppBase->GetCampaign()->GetActiveArea()->GetFirstObject(OBJECT_TYPE_PLACEABLE, nIterator);
@@ -248,26 +248,26 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, BOOL bWalkable, BOOL
                     vPosition.m_fY >= vMin.m_fY && vPosition.m_fY <= vMax.m_fY &&
                     vPosition.m_fZ >= vMin.m_fZ && vPosition.m_fZ <= vMax.m_fZ)
                 {
-                    s_cWalkHitInfo.m_nFace = -1;
+                    whi.m_nFace = -1;
                     vMin = pPlaceable->m_pPlaceableMesh->GetActiveMesh()->WorldToLocal(vMin);
                     vMax = pPlaceable->m_pPlaceableMesh->GetActiveMesh()->WorldToLocal(vMax);
                     float fRadius = 0.5f;
-                    pPlaceable->GetSurfaceMesh()->NoNonWalkPolys(vTop, vBottom, vMin, vMax, fRadius, &s_cWalkHitInfo);
-                    if (s_cWalkHitInfo.m_nFace != -1)
+                    pPlaceable->GetSurfaceMesh()->NoNonWalkPolys(vTop, vBottom, vMin, vMax, fRadius, &whi);
+                    if (whi.m_nFace != -1)
                     {
                         if (nFace != -1)
                         {
-                            if (s_cWalkHitInfo.m_vHitPosition.m_fZ > hitInfo.m_vHitPosition.m_fZ &&
-                                pPlaceable->m_pPlaceableMesh->GetActiveMesh()->TriangleIsWalkable(s_cWalkHitInfo.m_nFace))
+                            if (whi.m_vHitPosition.m_fZ > hitInfo.m_vHitPosition.m_fZ &&
+                                pPlaceable->m_pPlaceableMesh->GetActiveMesh()->TriangleIsWalkable(whi.m_nFace))
                             {
                                 *ppMesh = pPlaceable->GetSurfaceMesh()->GetActiveMesh();
-                                nFace = s_cWalkHitInfo.m_nFace;
+                                nFace = whi.m_nFace;
                                 bFound = true;
                             }
                         }
                         else
                         {
-                            nFace = s_cWalkHitInfo.m_nFace;
+                            nFace = whi.m_nFace;
                             *ppMesh = pPlaceable->GetSurfaceMesh()->GetActiveMesh();
                             bFound = true;
                         }

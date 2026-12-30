@@ -76,7 +76,7 @@ CGuiChapterScreen::CGuiChapterScreen(CManagerWarriors* pManager, CResRef& cLayou
     InitControl(m_lblTitle, "TitleLabel", TRUE);
     InitControl(m_lblText, "LabelText", TRUE);
     StopLoadFromLayout();
-    m_lblText.SetEnabledFlag(FALSE);
+    m_lblText.SetVisible(FALSE);
     m_nReserved3312 = 0;
     CGuiManager::m_MouseInfo.ShowMouseCursor();
 }
@@ -186,7 +186,7 @@ void CGuiChapterScreen::Display(unsigned long nTitle, unsigned long nText, const
     {
         m_lblText.m_cText.SetAlignment(CHAPTER_TEXT_ALIGNMENT_TOP_LEFT);
     }
-    m_btnDone.SetEnabledFlag(m_bSkippable);
+    m_btnDone.SetVisible(m_bSkippable);
     if (cBackground.IsValid())
     {
         SetBackground(cBackground);
@@ -198,7 +198,7 @@ void CGuiChapterScreen::Display(unsigned long nTitle, unsigned long nText, const
 void CGuiChapterScreen::OnScrollDone(CGuiControl* pControl, long nParam)
 {
     m_bSkippable = TRUE;
-    m_btnDone.SetEnabledFlag(TRUE);
+    m_btnDone.SetVisible(TRUE);
 }
 
 void CGuiChapterScreen::OnMouseWheelUp(CGuiControl* pControl, long nParam)

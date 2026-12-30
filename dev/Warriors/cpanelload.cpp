@@ -159,7 +159,7 @@ CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
     m_btnMaster.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelLoad::OnMasterButton);
     m_btnMaster.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelLoad::OnEnter);
     m_btnMaster.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelLoad::OnExit);
-    m_btnMaster.SetEnabledFlag(FALSE);
+    m_btnMaster.SetVisible(FALSE);
     m_lbGames.SetClickSelectItems(TRUE);
     AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelLoad::OnListUp);
     AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelLoad::OnListDown);
@@ -467,7 +467,7 @@ void CPanelLoad::OnDeleteButton(CGuiControl* pControl, long nParam)
         {
             if (pControl == &m_btnDelete)
             {
-                CGuiListBox* pList = m_lbPlots.GetEnabled() ? &m_lbPlots : &m_lbGames;
+                CGuiListBox* pList = m_lbPlots.GetVisible() ? &m_lbPlots : &m_lbGames;
                 pControl = pList->GetSelectedControl();
             }
             if (pControl != NULL)
@@ -488,12 +488,12 @@ void CPanelLoad::OnDeleteButton(CGuiControl* pControl, long nParam)
 // PC 0x00557D10
 void CPanelLoad::SetPanelMode()
 {
-    m_lbPlots.SetEnabledFlag(m_bPlotMode);
-    m_lbGames.SetEnabledFlag(!m_bPlotMode);
-    m_lblReserved4908.SetEnabledFlag(m_bPlotMode);
-    m_lblReserved4412.SetEnabledFlag(!m_bPlotMode);
-    m_lblReserved2924.SetEnabledFlag(!m_bPlotMode);
-    m_lblReserved3420.SetEnabledFlag(m_bPlotMode);
+    m_lbPlots.SetVisible(m_bPlotMode);
+    m_lbGames.SetVisible(!m_bPlotMode);
+    m_lblReserved4908.SetVisible(m_bPlotMode);
+    m_lblReserved4412.SetVisible(!m_bPlotMode);
+    m_lblReserved2924.SetVisible(!m_bPlotMode);
+    m_lblReserved3420.SetVisible(m_bPlotMode);
     CGuiControl* pList = m_bPlotMode ? &m_lbPlots : &m_lbGames;
     CGuiControl* pSelected = pList->AsListBox()->GetSelectedControl();
     OnEnterButton(pSelected, 0);
@@ -502,11 +502,11 @@ void CPanelLoad::SetPanelMode()
         m_btnDelete.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
         if (Kiosk)
         {
-            m_lblNoGames.m_bEnabled = FALSE;
+            m_lblNoGames.m_bVisible = FALSE;
         }
         else
         {
-            m_lblNoGames.SetEnabledFlag(m_lbPlots.GetNumItems() <= 0);
+            m_lblNoGames.SetVisible(m_lbPlots.GetNumItems() <= 0);
         }
     }
     else
@@ -517,11 +517,11 @@ void CPanelLoad::SetPanelMode()
         }
         if (Kiosk)
         {
-            m_lblNoGames.m_bEnabled = FALSE;
+            m_lblNoGames.m_bVisible = FALSE;
         }
         else
         {
-            m_lblNoGames.SetEnabledFlag(m_lbGames.GetNumItems() <= 0);
+            m_lblNoGames.SetVisible(m_lbGames.GetNumItems() <= 0);
         }
     }
 }
@@ -835,7 +835,7 @@ CPanelSave::CPanelSave(CManagerWarriors* pManager)
     StartLoadFromLayout("lti_save");
     InitControl(m_lbGames, "ListboxGames", TRUE);
     InitControl(m_lblFeedback, "FeedbackLabel", TRUE);
-    m_lblFeedback.m_bEnabled = FALSE;
+    m_lblFeedback.m_bVisible = FALSE;
     InitControl(m_lblPicture, "LabelPicture", TRUE);
     m_lbGames.SetClickSelectItems(TRUE);
     m_lbGames.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelSave::OnEnter);
@@ -1434,7 +1434,7 @@ void CPanelSave::LoadGames(CGuiListBox* pListBox)
         }
         if (nNumSaves < SAVE_MAX_GAMES)
         {
-            m_lblFeedback.m_bEnabled = FALSE;
+            m_lblFeedback.m_bVisible = FALSE;
             CGuiFilenameButton* pEntry = new CGuiFilenameButton;
             pEntry->Initialize(cExtent, pProto);
             pEntry->m_cText.m_cParams.SetStrRef(STRREF_EMPTY_SLOT);
@@ -1450,7 +1450,7 @@ void CPanelSave::LoadGames(CGuiListBox* pListBox)
         }
         else
         {
-            m_lblFeedback.m_bEnabled = FALSE;
+            m_lblFeedback.m_bVisible = FALSE;
             if (m_bWarnFull)
             {
                 m_bWarnFull = FALSE;
@@ -1482,7 +1482,7 @@ void CPanelLoad::OnDeleteGameConfirmation(CGuiControl* pControl, long nParam)
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
         int nSelected;
         int nLast;
-        if (m_lbPlots.GetEnabled())
+        if (m_lbPlots.GetVisible())
         {
             nSelected = m_lbPlots.GetSelectedItem();
             nLast = m_lbPlots.GetNumItems();
@@ -1495,7 +1495,7 @@ void CPanelLoad::OnDeleteGameConfirmation(CGuiControl* pControl, long nParam)
         nSelected = min(nSelected, nLast - 2);
         g_pAppBase->GetCampaign()->Delete(m_sFileName);
         LoadGames(&m_lbGames, 0);
-        if (m_lbPlots.GetEnabled())
+        if (m_lbPlots.GetVisible())
         {
             m_lbPlots.SetSelectedControl(nSelected, FALSE);
         }

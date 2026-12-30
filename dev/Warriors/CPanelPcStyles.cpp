@@ -39,7 +39,7 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, BOOL bInGame)
     StartLoadFromLayout("lti_stance");
     InitControl(m_btnInfo, "ButtonInfo", TRUE);
     InitControl(m_btnRemap, "ButtonRemap", TRUE);
-    if (!pPlayer->GetLevelUpDisabled())
+    if (!pPlayer->GetPolymorphed())
     {
         m_btnInfo.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyle::OnActionButton);
         m_btnInfo.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStyle::OnActionButton);
@@ -84,13 +84,13 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, BOOL bInGame)
         InitControl(m_lbStances[nList], aListNames[nList], TRUE);
         m_lbStances[nList].m_fAutoScrollRepeat = 0.3f;
         m_lbStances[nList].m_fAutoScrollDelay = 0.3f;
-        if (nList != STYLE_LIST_ICONS && !pPlayer->GetLevelUpDisabled())
+        if (nList != STYLE_LIST_ICONS && !pPlayer->GetPolymorphed())
             m_lbStances[nList].AddEvent(GUIEVENT_SELECT_UP, this, (PFNGUIEVENT)&CPanelStyle::OnActionButton);
         m_lbStances[nList].SetClickSelectItems(TRUE);
         m_lbStances[nList].SetActivateSelection(TRUE);
     }
     StopLoadFromLayout();
-    if (pPlayer->GetLevelUpDisabled())
+    if (pPlayer->GetPolymorphed())
         SetActiveControl(&m_btnBack, FALSE);
     else
         SetActiveControl(&m_btnInfo, FALSE);
@@ -107,7 +107,7 @@ void CPanelStyle::PostCreation()
 {
     CGuiPanel::PostCreation();
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (pPlayer && pPlayer->m_cStyleMapping.m_nCombatStylePoints > 0 && !pPlayer->GetLevelUpDisabled())
+    if (pPlayer && pPlayer->m_cStyleMapping.m_nCombatStylePoints > 0 && !pPlayer->GetPolymorphed())
     {
         if (--m_nNumReminderCountdown <= 0)
             ReportStylePoints();
@@ -120,7 +120,7 @@ void CPanelStyle::OnControlSelect(CGuiControl* pControl, long nParam)
     static BOOL bSyncing = FALSE;
     if (pControl == &m_btnInfo)
     {
-        if (m_btnInfo.m_cText.m_cParams.m_bHilightText)
+        if (m_btnInfo.m_cText.m_cParams.m_bPulsing)
             m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_LEVEL_UP);
         else
             m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_INFO);
@@ -270,19 +270,19 @@ int CPanelStyle::LoadPage()
         sPoints.Format("%d", nPoints);
         CGuiTextParams& cPointsText = m_lblAdvancementPoints.m_cText.m_cParams;
         cPointsText.SetText(sPoints);
-        cPointsText.m_bHilightText = (nPoints > 0);
-        m_lblPoints.m_cText.m_cParams.m_bHilightText = (nPoints > 0);
+        cPointsText.m_bPulsing = (nPoints > 0);
+        m_lblPoints.m_cText.m_cParams.m_bPulsing = (nPoints > 0);
         if (nPoints)
         {
             CGuiTextParams& cInfoText = m_btnInfo.m_cText.m_cParams;
             cInfoText.SetStrRef(STRREF_LEVEL_UP);
-            cInfoText.m_bHilightText = TRUE;
+            cInfoText.m_bPulsing = TRUE;
         }
         else
         {
             CGuiTextParams& cInfoText = m_btnInfo.m_cText.m_cParams;
             cInfoText.SetStrRef(STRREF_INFO);
-            cInfoText.m_bHilightText = FALSE;
+            cInfoText.m_bPulsing = FALSE;
         }
     }
     int nNumStyles = m_lStyles.num;

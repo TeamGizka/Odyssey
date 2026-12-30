@@ -1501,13 +1501,13 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
     BOOL bClear = ValidateShot(vOffset + vTarget, vTarget, pSpeaker, pListener, bAnimated, nType);
     if (!bClear)
     {
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("DialogShot LOS not clear! Choosing fallback shot.");
+        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("DialogShot LOS not clear! Choosing fallback shot.");
     }
     if (!bClear && !m_bFallbackShot)
     {
         m_bFallbackShot = TRUE;
         DialogShotCamera(DIALOGSHOT_SHOT_STANDARD, DIALOGSHOT_LENGTH_CLOSE, DIALOGSHOT_EMPHASIS_TWOTHIRDS, 0.0f, FALSE, CObjectId::INVALID_OID, CObjectId::INVALID_OID, FALSE, 0);
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("CBehaviorCutsceneCamera::DialogShot Fallback shot used.\n");
+        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("CBehaviorCutsceneCamera::DialogShot Fallback shot used.\n");
     }
     else
     {
@@ -1529,7 +1529,7 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
 }
 
 // PC 0x0041C310
-BOOL CCutsceneCamera::ValidateShot(const Vector& vPosition, const Vector& vTarget, CGameObject* pSpeaker, CGameObject* pListener, int nMode, int nCheck)
+BOOL CCutsceneCamera::ValidateShot(const Vector& vPosition, const Vector& vTarget, CGameObject* pSpeaker, CGameObject* pListener, BOOL bAnimated, int nCheck)
 {
     CWalkHitInfo cHitInfo;
     Vector vCamera = vPosition;
@@ -2090,7 +2090,7 @@ int CCutsceneCamera::Control(float fTimeStep)
 CCutsceneCommandQueue::CCutsceneCommandQueue(CCutsceneCamera* pCamera)
 {
     m_pCamera = pCamera;
-    m_nStartTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    m_nStartTime = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     m_nNextTime = m_nStartTime;
 }
 

@@ -315,7 +315,7 @@ void CMiniGame::HandleInputEvent(const CActionTrigger** ppTriggers)
                     {
                         CMGWeaponParams* pWeaponParams = m_cObjManager.GetWeaponParams();
 
-                        if (pWeaponParams[m_pPlayerShips[nPlayer].m_cWeaponStyle.GetWeapon(m_pPlayerShips[nPlayer].m_nAirLevel, MGWEAPONSTYLE_AIR)].m_nPositionType != 0)
+                        if (pWeaponParams[m_pPlayerShips[nPlayer].m_cWeaponStyle.GetWeapon(m_pPlayerShips[nPlayer].m_nAirLevel, MGWEAPONSTYLE_AIR)].m_nRapidFire != 0)
                         {
                             m_pPlayerShips[nPlayer].FireAir();
                         }

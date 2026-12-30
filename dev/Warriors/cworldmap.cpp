@@ -555,13 +555,13 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     InitControl(m_lblWorld, "Lwor", TRUE);
     m_bFlipped = FALSE;
     InitControl(m_lblTextNA, "Ltextna", TRUE);
-    m_lblTextNA.SetEnabledFlag(FALSE);
+    m_lblTextNA.SetVisible(FALSE);
     InitControl(m_lblText, "LabelText", TRUE);
     InitControl(m_lblPlayerArea, "LabelPlayerArea", FALSE);
     InitControl(m_lblMapNote, "LabelMapNote", TRUE);
-    m_lblMapNote.SetEnabledFlag(FALSE);
+    m_lblMapNote.SetVisible(FALSE);
     InitControl(m_lblCloud, "LabelCloud", TRUE);
-    m_lblCloud.SetEnabledFlag(FALSE);
+    m_lblCloud.SetVisible(FALSE);
     m_pWorldMapTable = g_pRules->Get2DArrays()->GetWorldMapTable();
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     if (pArea)
@@ -694,10 +694,10 @@ void CPanelWorldMap::OnSetDefaultArea(CGuiControl* pControl, long nParam)
         {
             for (; nIndex < m_lMapNotes.num; nIndex++)
             {
-                if (m_lMapNotes[nIndex].GetEnabled())
+                if (m_lMapNotes[nIndex].GetVisible())
                 {
                     BOOL bValid = m_nCurrentMapNote >= 0 && m_nCurrentMapNote < m_lMapNotes.num;
-                    if (bValid && m_lMapNotes[m_nCurrentMapNote].GetEnabled())
+                    if (bValid && m_lMapNotes[m_nCurrentMapNote].GetVisible())
                     {
                         nIndex = m_nCurrentMapNote;
                     }
@@ -739,7 +739,7 @@ void CPanelWorldMap::OnSetNextArea(CGuiControl* pControl, long nParam)
             {
                 if (nNote >= m_lMapNotes.num)
                     nNote = 0;
-                if (m_lMapNotes[nNote].GetEnabled())
+                if (m_lMapNotes[nNote].GetVisible())
                 {
                     SetCurrentMapNote(nNote);
                     return;
@@ -776,7 +776,7 @@ void CPanelWorldMap::OnSetPrevArea(CGuiControl* pControl, long nParam)
             {
                 if (nNote < 0)
                     nNote = m_lMapNotes.num - 1;
-                if (m_lMapNotes[nNote].GetEnabled())
+                if (m_lMapNotes[nNote].GetVisible())
                 {
                     SetCurrentMapNote(nNote);
                     return;
@@ -842,16 +842,16 @@ void CPanelWorldMap::Draw(float fElapsed)
 // PC 0x0058DCD0
 void CPanelWorldMap::DrawBeforeAllControls(float fElapsed)
 {
-    m_lblPlayer.SetEnabledFlag(FALSE);
+    m_lblPlayer.SetVisible(FALSE);
     int nNotes = m_lMapNotes.num;
     m_lMapNoteDrawn.SetSize(nNotes);
     for (int nNote = 0; nNote < nNotes; nNote++)
     {
-        m_lMapNoteDrawn[nNote] = m_lMapNotes[nNote].GetEnabled();
-        m_lMapNotes[nNote].SetEnabledFlag(FALSE);
+        m_lMapNoteDrawn[nNote] = m_lMapNotes[nNote].GetVisible();
+        m_lMapNotes[nNote].SetVisible(FALSE);
     }
-    m_bDrawText = m_lblText.GetEnabled();
-    m_lblText.SetEnabledFlag(FALSE);
+    m_bDrawText = m_lblText.GetVisible();
+    m_lblText.SetVisible(FALSE);
 }
 
 // PC 0x0058DDD0
@@ -863,14 +863,14 @@ void CPanelWorldMap::DrawAfterAllControls(float fElapsed)
     {
         if (m_lMapNoteDrawn[nNote])
         {
-            m_lMapNotes[nNote].SetEnabledFlag(TRUE);
+            m_lMapNotes[nNote].SetVisible(TRUE);
             m_lMapNotes[nNote].Draw(fElapsed);
         }
     }
     m_lblPlayerArea.Draw(fElapsed);
     if (m_bDrawText)
     {
-        m_lblText.SetEnabledFlag(TRUE);
+        m_lblText.SetVisible(TRUE);
         m_lblText.Draw(fElapsed);
     }
 }
@@ -1115,7 +1115,7 @@ void CPanelWorldMap::DisplayAreaMap(BOOL bShow, BOOL bAnimate, int nArea)
             if (m_lAreas[nArea]->m_bFlipped)
                 m_lblAreaMap.m_cBorder.m_cParams.m_fRotation = 180.0f;
             m_lblAreaMap.m_cBorder.m_bShrinkFill = TRUE;
-            m_lblTextNA.SetEnabledFlag(!m_lAreas[nArea]->m_cAreaMap.IsValid());
+            m_lblTextNA.SetVisible(!m_lAreas[nArea]->m_cAreaMap.IsValid());
             m_lblTitleArea.m_cText.m_cParams.SetStrRef(m_lAreas[nArea]->m_nNameStrRef);
             m_lblAreaMap.m_cEventScheduler.AddEventMove(m_lblAreaMap.m_cExtent, cExtent, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
             m_lblAreaMap.m_cEventScheduler.AddEventMove(cExtent, m_cAreaMapExtent, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
@@ -1132,7 +1132,7 @@ void CPanelWorldMap::DisplayAreaMap(BOOL bShow, BOOL bAnimate, int nArea)
             m_bUpdateSelection = TRUE;
             m_lblPlayerArea.AddEventFade(0.0f, 1.0f, 1.0f, 0.0f, fDuration, GUI_EVENT_TYPE_REPLACE);
             BOOL bExplored = !m_lAreas[m_nPlayerArea]->IsExplored();
-            if (!m_lblTextNA.GetEnabled())
+            if (!m_lblTextNA.GetVisible())
             {
                 for (int nNote = 0; nNote < nNotes; nNote++)
                 {
@@ -1160,7 +1160,7 @@ void CPanelWorldMap::DisplayAreaMap(BOOL bShow, BOOL bAnimate, int nArea)
         }
         else
         {
-            m_lblTextNA.SetEnabledFlag(FALSE);
+            m_lblTextNA.SetVisible(FALSE);
             m_lblAreaMap.m_cEventScheduler.AddEventMove(s_cMapCoords, m_lAreas[nArea]->m_cMapExtent, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
             m_lblAreaMap.AddEventFade(1.0f, 0.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
             m_lblTitleArea.AddEventFade(1.0f, 0.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
@@ -1334,12 +1334,12 @@ void CPanelWorldMap::SetCurrentArea(int nArea)
 {
     if (nArea == -1)
     {
-        m_lblText.SetEnabledFlag(FALSE);
+        m_lblText.SetVisible(FALSE);
         return;
     }
     if (nArea < m_lAreas.num)
     {
-        m_lblText.SetEnabledFlag(TRUE);
+        m_lblText.SetVisible(TRUE);
         CGuiExtent cArea = m_lAreas[nArea]->m_cMapExtent;
         CGuiExtent cSelect = m_lblSelect.m_cExtent;
         cSelect.m_nLeft = cArea.m_nLeft - 4;
@@ -1376,17 +1376,17 @@ void CPanelWorldMap::SetCurrentMapNote(int nMapNote)
 {
     if (nMapNote == -1)
     {
-        m_lblText.SetEnabledFlag(FALSE);
+        m_lblText.SetVisible(FALSE);
         return;
     }
     if (nMapNote < m_lMapNotes.num)
     {
         if (m_lAreas[m_nPlayerArea]->IsExplored() && !IsMapNoteExploredTo(nMapNote))
         {
-            m_lblText.SetEnabledFlag(FALSE);
+            m_lblText.SetVisible(FALSE);
             return;
         }
-        m_lblText.SetEnabledFlag(TRUE);
+        m_lblText.SetVisible(TRUE);
         CGuiExtent cNote = m_lMapNotes[nMapNote].m_cExtent;
         CExoLocString lsName;
         unsigned int nIndex = m_lMapNotes[nMapNote].GetUserData();
@@ -2496,7 +2496,7 @@ void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
     }
     unsigned int nNotes = m_lMapNotes.GetSize();
     for (unsigned int nLabel = 0; nLabel < nNotes; nLabel++)
-        m_lMapNotes[nLabel].SetEnabledFlag(FALSE);
+        m_lMapNotes[nLabel].SetVisible(FALSE);
 }
 
 // PC 0x0058C3D0

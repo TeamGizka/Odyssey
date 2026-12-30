@@ -22,14 +22,14 @@ class CFloatyConfigBase
 {
 public:
     CFloatyConfigBase()
-        : m_nType(0), m_fDuration(0.0f), m_fScale(0.0f), m_fHeight(0.0f), m_fFanX(0.0f), m_nReserved20(0),
+        : m_nType(0), m_fDuration(0.0f), m_fStartHeight(0.0f), m_fEndHeight(0.0f), m_fFanX(0.0f), m_nReserved20(0),
           m_pObject(NULL), m_nID(0), m_sHook("camerahook"), m_nElement(0)
     {
     }
 
     float GetStartHeight()
     {
-        return m_fScale;
+        return m_fStartHeight;
     }
     float GetDuration()
     {
@@ -45,8 +45,8 @@ public:
 
     int m_nType;                            // +0, the kind of element (1 text, 2 image, 3 progress bar)
     float m_fDuration;                      // +4
-    float m_fScale;                         // +8, the start height
-    float m_fHeight;                        // +12, the end height
+    float m_fStartHeight;                         // +8, the start height
+    float m_fEndHeight;                        // +12, the end height
     float m_fFanX;                          // +16
     int m_nReserved20;                      // +20, not named yet
     CGameObject* m_pObject;                 // +24

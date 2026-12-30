@@ -57,20 +57,20 @@ extern int enableshadows;
 #define MIN_BIRTH_DISTANCE_SQUARED 2.25f
 
 // Packs four floats from 0 to 1 into a vertex color
-static DWORD PackColor(float fRed, float fGreen, float fBlue, float fAlpha)
+static DWORD RGBAFloatToIntSSE(float fRed, float fGreen, float fBlue, float fAlpha)
 {
-    static const float fColorScale = 255.0f;
+    static const float fTwoFiveFive = 255.0f;
     DWORD nColor;
     __asm
     {
         movss xmm0, fRed
-        mulss xmm0, fColorScale
+        mulss xmm0, fTwoFiveFive
         movss xmm1, fGreen
-        mulss xmm1, fColorScale
+        mulss xmm1, fTwoFiveFive
         movss xmm2, fBlue
-        mulss xmm2, fColorScale
+        mulss xmm2, fTwoFiveFive
         movss xmm3, fAlpha
-        mulss xmm3, fColorScale
+        mulss xmm3, fTwoFiveFive
         cvttss2si eax, xmm0
         cvttss2si ebx, xmm1
         cvttss2si ecx, xmm2
@@ -177,7 +177,7 @@ unsigned char MdlNodeEmitter::IsInheriting()
 
 bool PartEmitter::IsInheritingLocal()
 {
-    return m_pAurObject != NULL && static_cast<MdlNodeEmitter*>(m_pNode)->IsNodeInheritingLocal();
+    return m_pAurObject != NULL && static_cast<MdlNodeEmitter*>(m_pMdlNode)->IsNodeInheritingLocal();
 }
 
 // PC 0x0062FA50
@@ -304,7 +304,7 @@ Part* MdlNodeEmitter::InternalCreateInstance()
 // PC 0x0062FBA0
 void PartEmitter::ResetDefaultValues()
 {
-    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pMdlNode;
     m_fAlphaStart = pNode->m_fAlphaStart;
     m_fAlphaMid = pNode->m_fAlphaMid;
     m_fAlphaEnd = pNode->m_fAlphaEnd;
@@ -372,7 +372,7 @@ Particle::~Particle()
 void Particle::initialize(PartEmitter* pEmitter, float fTime, float fScale)
 {
     m_pEmitter = pEmitter;
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(pEmitter->m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(pEmitter->m_pMdlNode);
 
     if ((pEmitter->m_fXSize == 0.0f && pEmitter->m_fYSize == 0.0f) ||
         pEmitter->m_nRenderMode == PartEmitter::Linked)
@@ -436,7 +436,7 @@ void Particle::SetRandomDirection()
     m_qOrientation = qNewOrientation;
 
     Quaternion& qOrientation = m_qOrientation;
-    float fDeadSpace = static_cast<MdlNodeEmitter*>(m_pEmitter->m_pNode)->m_fDeadSpace;
+    float fDeadSpace = static_cast<MdlNodeEmitter*>(m_pEmitter->m_pMdlNode)->m_fDeadSpace;
     if (fDeadSpace != 0.0f)
     {
         Vector vCameraDirection = normalize(m_vPosition - CurrentCamera->Gob::m_vPosition);
@@ -492,7 +492,7 @@ ChunkyParticle::ChunkyParticle(PartEmitter* pEmitter, float fTime)
 {
     if (pEmitter != NULL)
     {
-        char* sChunkName = static_cast<MdlNodeEmitter*>(pEmitter->m_pNode)->m_sChunkName;
+        char* sChunkName = static_cast<MdlNodeEmitter*>(pEmitter->m_pMdlNode)->m_sChunkName;
         if (sChunkName != NULL)
         {
             m_pGob = static_cast<Gob*>(NewCAurObject(sChunkName, "", NULL, NULL, NULL));
@@ -508,7 +508,7 @@ ChunkyParticle::ChunkyParticle(PartEmitter* pEmitter, float fTime)
             char sMessage[256];
             safesprintf(sMessage, sizeof(sMessage),
                         "Chunky particle model %s is missing (used by emitter %s on model %s).",
-                        sChunkName, pEmitter->Name(), pEmitter->m_pNode->m_pModel->m_sName);
+                        sChunkName, pEmitter->Name(), pEmitter->m_pMdlNode->m_pModel->m_sName);
         }
     }
 }
@@ -624,7 +624,7 @@ void PartEmitter::OnStaticPartCreated()
 void PartEmitter::OnGobCreated()
 {
     char sEvent[64];
-    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pMdlNode;
     if (pNode->m_nDetonateCode >= 0)
         safesprintf(sEvent, sizeof(sEvent), "Detonate%d", pNode->m_nDetonateCode);
     else
@@ -655,7 +655,7 @@ int PartEmitter::GetRenderType(const char* sRender)
 // PC 0x0063A700
 void PartEmitter::Initialize()
 {
-    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pMdlNode;
     m_nRenderMode = GetRenderType(pNode->m_sRender);
     m_bStarted = false;
     if (pNode->m_EmitterFlags.m_bPointToPoint)
@@ -729,7 +729,7 @@ void PartEmitter::moveParticleWind(Particle* pParticle, int& nCounter, Vector& v
 // PC 0x00635390
 void PartEmitter::moveParticleBounce(Particle* pParticle, const Vector& vStart, float fTimeStep, bool& bHidden)
 {
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     Vector vHit;
     m_pHitInfo->ClearOutput();
     m_pHitInfo->m_lIgnoreObjects.m_nCount = 0;
@@ -782,7 +782,7 @@ void PartEmitter::moveParticleBounce(Particle* pParticle, const Vector& vStart, 
 void PartEmitter::MoveFunc(float fTimeStep)
 {
     List<int> lstDead;
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     if (pNode->IsPointToPoint())
     {
         if (m_pTarget == 0)
@@ -812,7 +812,7 @@ void PartEmitter::MoveFunc(float fTimeStep)
 
 void PartEmitter::moveParticlesP2PBezier(float fTimeStep, List<int>& lstDead)
 {
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     Vector vPrevious;
     Vector vWind(0.0f, 0.0f, 0.0f);
     unsigned char bBouncing = pNode->IsBouncing();
@@ -894,7 +894,7 @@ void PartEmitter::moveParticlesP2PBezier(float fTimeStep, List<int>& lstDead)
 
 void PartEmitter::moveParticlesP2PGrav(float fTimeStep, List<int>& lstDead)
 {
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     Vector vTarget;
     Vector vPrevious;
     Vector vDelta;
@@ -981,7 +981,7 @@ void PartEmitter::moveParticlesP2PGrav(float fTimeStep, List<int>& lstDead)
 
 void PartEmitter::moveParticlesStandard(float fTimeStep, List<int>& lstDead)
 {
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     Vector vPrevious;
     Vector vWind(0.0f, 0.0f, 0.0f);
     unsigned char bBouncing = pNode->IsBouncing();
@@ -1122,7 +1122,7 @@ float PartEmitter::GetGobAlpha()
 // PC 0x0063CC20
 void PartEmitter::RenderFunc()
 {
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     if (pNode->m_EmitterFlags.m_bPointToPoint && m_pTarget == 0)
     {
         return;
@@ -1183,7 +1183,7 @@ void PartEmitter::RenderStandard()
         delete[] (ParticlePoolSlot*)cm_pvParticlePoolBuffer;
         cm_pvParticlePoolBuffer = new ParticlePoolSlot[cm_nPoolSize];
     }
-    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pMdlNode;
     Vector vNormal(0.0f, 0.0f, 0.0f);
     Quaternion qOrientation;
     Vector vUp(0.0f, 0.0f, 0.0f);
@@ -1282,7 +1282,7 @@ void PartEmitter::RenderStandard()
                     fFrameAlpha = 0.0f;
                 }
             }
-            DWORD nColor = PackColor(vColor.m_fX, vColor.m_fY, vColor.m_fZ, fFrameAlpha * fAlpha * fObjectAlpha);
+            DWORD nColor = RGBAFloatToIntSSE(vColor.m_fX, vColor.m_fY, vColor.m_fZ, fFrameAlpha * fAlpha * fObjectAlpha);
             RenderVertexVTC* pVertices = &pBuffer[4 * i];
             for (int j = 0; j < 4; j++)
                 pVertices[j].color = nColor;
@@ -1351,7 +1351,7 @@ void PartEmitter::RenderLinked()
         delete[] (ParticlePoolSlot*)cm_pvParticlePoolBuffer;
         cm_pvParticlePoolBuffer = new ParticlePoolSlot[cm_nPoolSize];
     }
-    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pMdlNode;
     Vector vCameraX(0.0f, 0.0f, 0.0f);
     Vector vCameraY(0.0f, 0.0f, 0.0f);
     Vector vCameraZ;
@@ -1512,7 +1512,7 @@ void PartEmitter::RenderMotionBlurred()
         delete[] (ParticlePoolSlot*)cm_pvParticlePoolBuffer;
         cm_pvParticlePoolBuffer = new ParticlePoolSlot[cm_nPoolSize];
     }
-    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pMdlNode;
     bool bSplat = pNode->m_EmitterFlags.m_bSplat != 0;
     int nPasses = pNode->m_bFrameBlending ? 5 : 1;
     float fScale = m_pAurObject ? ((Gob*)m_pAurObject)->m_fScale : 1.0f;
@@ -1858,7 +1858,7 @@ void PartEmitter::GetParticleAxes(Vector& vXAxis, Vector& vYAxis, const Particle
         float fX;
         float fY;
         float fZ;
-        if (pParticle->m_bSettled && static_cast<MdlNodeEmitter*>(m_pNode)->IsSplat())
+        if (pParticle->m_bSettled && static_cast<MdlNodeEmitter*>(m_pMdlNode)->IsSplat())
         {
             fX = 1.0f - 2.0f * (pParticle->m_qOrientation.m_fY * pParticle->m_qOrientation.m_fY +
                                 pParticle->m_qOrientation.m_fZ * pParticle->m_qOrientation.m_fZ);
@@ -2022,7 +2022,7 @@ void PartEmitter::StopEmitterLayer()
 // PC 0x00633580
 void PartEmitter::updateParticleFrame(float fTimeStep)
 {
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     if (fTimeStep != 0.0f)
     {
         int nAdvance;
@@ -2120,7 +2120,7 @@ void PartEmitter::CalculateRadius()
     }
 
     float fLifeTime = m_fLifeTime;
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     if (!(fLifeTime < 0.0f))
     {
         float fXSize = m_fXSize * 0.01f;
@@ -2169,14 +2169,14 @@ Scale:
 // PC 0x00633AB0
 void PartEmitter::AnimateParticles(float fTimeStep)
 {
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     if (!m_bStarted)
     {
         GetWorld(m_vOrigin, m_qOrientation);
         m_vXAxis = m_qOrientation.xdir();
         m_vYAxis = m_qOrientation.ydir();
         m_vDirection = m_qOrientation.zdir();
-        if (m_pAurObject != NULL && static_cast<MdlNodeEmitter*>(m_pNode)->IsNodeInheritingLocal())
+        if (m_pAurObject != NULL && static_cast<MdlNodeEmitter*>(m_pMdlNode)->IsNodeInheritingLocal())
         {
             m_vInheritPosition = m_pAurObject->m_vPosition;
         }
@@ -2195,7 +2195,7 @@ void PartEmitter::AnimateParticles(float fTimeStep)
         m_bStarted = true;
     }
 
-    if (m_pAurObject != NULL && static_cast<MdlNodeEmitter*>(m_pNode)->IsNodeInheritingLocal())
+    if (m_pAurObject != NULL && static_cast<MdlNodeEmitter*>(m_pMdlNode)->IsNodeInheritingLocal())
     {
         m_vLastInheritPosition = m_vInheritPosition;
         m_vInheritPosition = m_pAurObject->m_vPosition;
@@ -2207,7 +2207,7 @@ void PartEmitter::AnimateParticles(float fTimeStep)
         m_pParent->GetWorld(m_vInheritPosition, qOrientation);
     }
 
-    if ((m_pAurObject == NULL || !static_cast<MdlNodeEmitter*>(m_pNode)->IsNodeInheritingLocal()) &&
+    if ((m_pAurObject == NULL || !static_cast<MdlNodeEmitter*>(m_pMdlNode)->IsNodeInheritingLocal()) &&
         !pNode->IsInheritingPart())
     {
         m_vLastOrigin = m_vOrigin;
@@ -2245,9 +2245,9 @@ bool PartEmitter::IsTwoSided(MdlNodeEmitter* pNode)
 // PC 0x006323F0
 void PartEmitter::SetupRenderProperties(bool* pbRestore)
 {
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     *pbRestore = false;
-    bool bDisableFog = !((Model*)m_pNode->m_pModel)->m_bModelOptionEnabled;
+    bool bDisableFog = !((Model*)m_pMdlNode->m_pModel)->m_bModelOptionEnabled;
     if (g_LogRenderPaths)
     {
         D3DRender::SaveTextureToFile(m_EmitterMaterial.m_pTexture0);
@@ -2298,7 +2298,7 @@ void PartEmitter::SetupRenderProperties(bool* pbRestore)
 void PartEmitter::RestoreRenderProperties(bool bRestore)
 {
     D3DRender::PopCurrentMatrix();
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     m_EmitterMaterial.UnSetBlendingMode();
     D3DRender::SetPolygonRenderMode(0, Aurora::FILL_SOLID);
     D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
@@ -2320,7 +2320,7 @@ void PartEmitter::RestoreRenderProperties(bool bRestore)
 }
 void PartEmitter::chkParticleLife(float fTimeStep)
 {
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     if (m_fLifeTime < 0.0f || (m_nUpdateMode == UPDATE_SINGLE && pNode->m_nLoop == 0))
     {
         for (int i = m_lstActive.GetSize() - 1; i >= 0; i--)
@@ -2369,7 +2369,7 @@ void PartEmitter::chkParticleLife(float fTimeStep)
 // PC 0x00632960
 void PartEmitter::chkRandom(Particle* pParticle)
 {
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
 
     if (pNode->IsRandomStart())
     {
@@ -2384,7 +2384,7 @@ Particle* PartEmitter::GetNewParticle(float fTime, float fObjectScale)
 {
     Particle* pParticle;
     float fScale = 1.0f;
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     if (pNode->m_sChunkName[0] != 0)
     {
         fScale = m_fXSizeStart;
@@ -2410,7 +2410,7 @@ Particle* PartEmitter::GetNewParticle(float fTime, float fObjectScale)
 // PC 0x00635A50
 void PartEmitter::AgeParticles(float fTimeStep)
 {
-    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pMdlNode;
     float fRotationStep = fTimeStep * m_fParticleRotation;
     Vector vTarget(0.0f, 0.0f, 0.0f);
     Vector vPrevious;
@@ -2422,7 +2422,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
 
     // How a particle follows the emitter is the same for all of them
     void (PartEmitter::*pfnInherit)(Particle*);
-    if ((unsigned char)static_cast<MdlNodeEmitter*>(m_pNode)->m_EmitterFlags.m_bInheriting)
+    if ((unsigned char)static_cast<MdlNodeEmitter*>(m_pMdlNode)->m_EmitterFlags.m_bInheriting)
     {
         pfnInherit = &PartEmitter::moveParticleInherit;
     }
@@ -2430,7 +2430,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
     {
         pfnInherit = &PartEmitter::moveParticleInheritLocal;
     }
-    else if (static_cast<MdlNodeEmitter*>(m_pNode)->IsInheritingPart())
+    else if (static_cast<MdlNodeEmitter*>(m_pMdlNode)->IsInheritingPart())
     {
         pfnInherit = &PartEmitter::moveParticleInheritPart;
     }
@@ -2659,7 +2659,7 @@ FountainEmitter::FountainEmitter(MdlNode* pNode)
 void FountainEmitter::Update(float fTimeStep)
 {
     float fBirthRate = m_fBirthRate;
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     float fScale;
     if (m_pAurObject != NULL)
     {
@@ -2737,7 +2737,7 @@ ExplosionEmitter::ExplosionEmitter(MdlNode* pNode)
 // PC 0x00636C90
 void ExplosionEmitter::Update(float fTimeStep)
 {
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     int nParticles = (int)m_fBirthRate;
     float fScale;
     if (m_pAurObject != NULL)
@@ -2784,7 +2784,7 @@ SingleEmitter::SingleEmitter(MdlNode* pNode)
 // PC 0x00636DF0
 void SingleEmitter::Update(float fTimeStep)
 {
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     int nParticles = (int)m_fBirthRate;
     int nActive = m_lstActive.m_nCount;
     Particle* pParticle;
@@ -2911,7 +2911,7 @@ void LightningEmitter::Initialize()
                                                                     this, 10.0f, true);
     }
 
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     m_lstBranches.SetSize(pNode->m_nNumBranches);
     m_lstBranchIndices.SetSize(pNode->m_nNumBranches);
     m_lstControlPoints.SetSize(0);
@@ -2921,7 +2921,7 @@ void LightningEmitter::Initialize()
     m_fControlPointElapsed = m_fControlPointDelay + 1.0f;
     for (int i = 0; i < pNode->m_nNumBranches; i++)
     {
-        m_lstBranches[i] = new LightningEmitter(m_pNode);
+        m_lstBranches[i] = new LightningEmitter(m_pMdlNode);
         m_lstBranches[i]->InitializeBranch();
     }
 }
@@ -2929,7 +2929,7 @@ void LightningEmitter::Initialize()
 // PC 0x00634170
 void LightningEmitter::UpdateBranches()
 {
-    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pMdlNode;
     m_nBranches = 0;
     Vector vSpan;
     Vector vDirection;
@@ -3233,7 +3233,7 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
 // PC 0x00638DC0
 void LightningEmitter::Update(float fTimeStep)
 {
-    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pMdlNode;
     if (!m_pTarget)
     {
         for (int i = 0; i < m_lstActive.m_nCount; ++i)
@@ -3412,7 +3412,7 @@ void PartEmitter::ISRDoPostRendering()
 // PC 0x00632AB0
 bool PartEmitter::ISRIsEffect()
 {
-    return ((Model*)m_pNode->m_pModel)->m_Classification.m_bEmitterBounds != 0;
+    return ((Model*)m_pMdlNode->m_pModel)->m_Classification.m_bEmitterBounds != 0;
 }
 
 bool PartEmitter::ISRIsTransparent()

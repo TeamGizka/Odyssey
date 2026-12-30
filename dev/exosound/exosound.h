@@ -90,7 +90,7 @@ struct CSoundWave
 };
 
 // The properties of a wave of a cue (356 bytes); a line of the bank file that starts with the letters given fills each group
-struct CSoundProperties
+struct _PCSoundSound
 {
     int m_nReserved0[4];                    // +0, "3", not named yet
     float m_fMinDistance;                   // +16
@@ -152,7 +152,7 @@ struct CSoundVariation
 {
     char m_szName[32];                      // +0
     unsigned int m_nProperties;             // +32, in the sound bank
-    CSoundProperties* m_pProperties;        // +36
+    _PCSoundSound* m_pProperties;        // +36
     int m_nMaxValue;                        // +40, the values of the music state that select it
     int m_nMinValue;                        // +44
 };
@@ -244,7 +244,7 @@ struct _PCSoundWait
 };
 
 // A sound that fades out before it is stopped
-struct CSoundFade
+struct _PCWaveSlowStop
 {
     unsigned long m_nNotification;          // +0
     unsigned int m_nSteps;                  // +4
@@ -265,7 +265,7 @@ struct CSoundBankData
     CWaveBankData* m_pWaveBankData;         // +32
     unsigned int m_nNumCategories;          // +36
     CSoundCategory* m_pCategories;          // +40
-    CExoArrayList<CSoundProperties*> m_lProperties; // +44
+    CExoArrayList<_PCSoundSound*> m_lProperties; // +44
     CExoArrayList<_PCSoundCue*> m_lCues;    // +56
     CExoArrayList<_PCSoundCue*> m_lOneShotCues; // +68, name inferred: cues that are freed when they stop
     bool m_bReserved80;                     // +80, not named yet
@@ -439,14 +439,14 @@ struct CCutsceneLip
         m_nStrRef = 0;
         m_pBip = NULL;
         m_pLip = NULL;
-        m_nLanguage = 0;
+        m_bAlien = FALSE;
     }
     ~CCutsceneLip() {}
     CExoString m_sSpeaker;                  // +0
     int m_nStrRef;                          // +12, name inferred: written with six digits it is the name of the lip data
     CBIP* m_pBip;                           // +16
     CLIP* m_pLip;                           // +20
-    int m_nLanguage;                        // +24
+    BOOL m_bAlien;                          // +24
     float m_fTime;                          // +28
 };
 
@@ -481,11 +481,11 @@ public:
     void Mute();
     void SetPosition(Vector vPosition);
     BOOL LoadLip(BOOL bNext);
-    void SetLip(unsigned long nSpeakerId, const CExoString& sLip, int nLanguage) // PC 0x004D8E80
+    void SetLip(unsigned long nSpeakerId, const CExoString& sLip, BOOL bAlien) // PC 0x004D8E80
     {
         m_nSpeakerId = nSpeakerId;
         m_sLip = sLip;
-        m_nLanguage = nLanguage;
+        m_bAlien = bAlien;
         m_bNextLip = LoadLip(TRUE);
     }
     void StartLipSync();
@@ -509,7 +509,7 @@ public:
     unsigned int m_nVariation;              // +40
     unsigned long m_nSpeakerId;             // +44
     CExoString m_sLip;                      // +48
-    int m_nLanguage;                        // +60, name inferred: goes with the name of the lip data
+    BOOL m_bAlien;                          // +60, name inferred: goes with the name of the lip data
     BOOL m_bCutsceneNotification;            // +64
     unsigned int m_nCutsceneLip;            // +68
     CLIP* m_pLip;                           // +72
@@ -589,7 +589,7 @@ public:
     void SetVoiceVolume(float fVolume);
     BOOL IsAudioStarted() { return m_bAudioStarted; }
     BOOL GetSlowMode() { return m_bSlowMode; } // name inferred
-    BOOL LoadLip(const CExoString& sLip, int nLanguage, CLIP** ppLip, CBIP** ppBip);
+    BOOL LoadLip(const CExoString& sLip, BOOL bAlien, CLIP** ppLip, CBIP** ppBip);
     void GetCutsceneLip(unsigned long nLip, CLIP** ppLip, CBIP** ppBip, CExoString* pSpeaker);
     void Stop2DCue(CSoundCue* pCue, BOOL bImmediate);
     void RemoveFromMutedLoopingList(CSoundSource* pSource);
@@ -620,7 +620,7 @@ public:
     CExoArrayList<_PCSoundCue*> m_lReserved560; // +560, not named yet: these cues are not freed when they stop
     CExoArrayList<CSoundBank*> m_lReserved572; // +572, not named yet: the banks of the cues in m_lReserved560
     CExoArrayList<CSoundSource*> m_lOneShotSources; // +584
-    CExoArrayList<CSoundFade*> m_lSoundFades; // +596
+    CExoArrayList<_PCWaveSlowStop*> m_lSoundFades; // +596
     BOOL m_bAudioStarted;                    // +608
     unsigned char m_pReserved612[4];        // +612, not named yet
     Vector m_vListenerPosition;             // +616

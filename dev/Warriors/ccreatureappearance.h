@@ -58,25 +58,25 @@ public:
     int m_nSkeletonRow;                     // +40, the row of the bone names
     int GetSkeletonRow() { return m_nSkeletonRow; }
     int m_nSpawnCrust;                      // +44, -1 without one
-    float m_fRunAcceleration;               // +48
+    float m_fDriveAcceleration;               // +48
     float m_fRunSpeed;                      // +52
     float m_fReserved56;                    // +56, not named yet
     float m_fReserved60;                    // +60, not named yet
-    float m_fCombatSlowSpeed;               // +64
-    float m_fWalkSpeed;                     // +68
-    float GetWalkSpeed() { return m_fWalkSpeed; }
-    float m_fInjuredSpeed;                  // +72
-    float m_fCombatRunSpeed;                // +76
-    float GetCombatRunSpeed() { return m_fCombatRunSpeed; }
+    float m_fDriveAnimSneak;               // +64
+    float m_fDriveAnimWalk;                     // +68
+    float GetDriveAnimWalk() { return m_fDriveAnimWalk; }
+    float m_fDriveAnimJog;                  // +72
+    float m_fDriveAnimRun;                // +76
+    float GetDriveAnimRun() { return m_fDriveAnimRun; }
     int m_nSpinRate;                        // +80, degrees a second
     int m_nSkeletonType;                    // +84, SKELETON_TYPE_
     unsigned long m_nAnimModFlags;          // +88
     unsigned long m_nAnimGroupsBlocked;     // +92
     float m_fAnimationScale;                // +96
-    BOOL m_bKnockbackValid;                  // +100
+    BOOL m_bPlayDamageAnimations;                  // +100
     CExoString GetFloatyHook() { return m_sFloatyHook; } // PC 0x0046F0C0
     CExoString m_sFloatyHook;               // +104
-    BOOL m_bCanSkipBlock;                    // +116
+    BOOL m_bEvadeAI;                    // +116
 };
 
 #endif

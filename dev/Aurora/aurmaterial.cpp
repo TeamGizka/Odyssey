@@ -105,7 +105,7 @@ char* EditMaterial(char* sArguments)
     }
 
     CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial;
-    CNodeMaterial* pNodeMaterial = pTriMesh->m_pNode->AsMdlNodeTriMesh()->m_pNodeMaterial;
+    CNodeMaterial* pNodeMaterial = pTriMesh->m_pMdlNode->AsMdlNodeTriMesh()->m_pNodeMaterial;
     if (pMaterial == NULL && pNodeMaterial == NULL)
     {
         return "Part and node do not have a material.\n";

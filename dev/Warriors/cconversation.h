@@ -92,7 +92,7 @@ public:
 class CConversationEntry
 {
 public:
-    CConversationEntry()
+    CConversationEntry()  // PC 0x0044CDB0
     {
         m_pReplies = NULL;
         m_nReplies = 0;

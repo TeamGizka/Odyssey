@@ -57,7 +57,7 @@ CPanelMappingCross::CPanelMappingCross(CManagerWarriors* pManager)
     SetupIcons();
     SetActiveControl(&m_lblCross, FALSE);
     m_nSlot = MAPPINGCROSS_NO_SLOT;
-    m_lbStyles.SetEnabledFlag(FALSE);
+    m_lbStyles.SetVisible(FALSE);
 }
 
 // PC 0x00531D20

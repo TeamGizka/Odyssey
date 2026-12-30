@@ -70,13 +70,13 @@ void CFloatyManager::AddElementFireAndForget(CFloatyConfigBase& cConfig)
     m_FireAndForget->Add(cConfig, GetNewID(cConfig));
 }
 
-unsigned int CFloatyManager::AddElementManaged(CGameObject* pObject, CExoString& sText, float fScale, float fHeight)
+unsigned int CFloatyManager::AddElementManaged(CGameObject* pObject, CExoString& sText, float fStartHeight, float fEndHeight)
 {
     CFloatyText cText;
     cText.m_pObject = pObject;
     cText.m_sText = sText;
-    cText.m_fScale = fScale;
-    cText.m_fHeight = fHeight;
+    cText.m_fStartHeight = fStartHeight;
+    cText.m_fEndHeight = fEndHeight;
     return AddElementManaged(cText);
 }
 
@@ -187,17 +187,17 @@ CFloatyText CFloatyManager::CreateFloatyText(CGameObject* pObject, int nType, co
 
     float fStartHeight = 0.0f;
     p2DA->GetFLOATEntry(nType, "StartHeight", &fStartHeight);
-    cText.m_fScale = fStartHeight;
+    cText.m_fStartHeight = fStartHeight;
 
     float fEndHeight = 0.0f;
     p2DA->GetFLOATEntry(nType, "EndHeight", &fEndHeight);
-    cText.m_fHeight = fEndHeight;
+    cText.m_fEndHeight = fEndHeight;
 
     BOOL bRandomize = FALSE;
     p2DA->GetINTEntry(nType, "Randomize", &bRandomize);
     if (bRandomize > 0)
     {
-        cText.m_fHeight = (rand() % 100) / 100.0f + fEndHeight;
+        cText.m_fEndHeight = (rand() % 100) / 100.0f + fEndHeight;
     }
 
     int nUniqueID = 0;

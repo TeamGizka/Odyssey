@@ -86,7 +86,7 @@ public:
     int m_nSupportEffectParam;              // +56
     float m_fStatMax;                       // +60
     CObjectId m_oidHenchman;                // +64
-    CResRef m_cTemplate;                    // +68
+    CResRef m_cPortrait;                    // +68
     int m_nPortraitType;                    // +84
     int m_nDescription;                     // +88
     STRREF m_nLockStrRef;                   // +92
@@ -229,7 +229,7 @@ public:
     static const float COMBAT_RUN_OVERRIDE_TIME;
 
     CPlayerCreature();
-    BOOL GetLevelUpDisabled() { return m_bLevelUpDisabled; }
+    BOOL GetPolymorphed() { return m_bPolymorphed; }
     virtual ~CPlayerCreature();
 
     virtual void Clean();
@@ -568,7 +568,7 @@ public:
     int m_nLastInput;                       // +4644
     int m_nLastAnimation;                   // +4648
     int m_nLastStyle;                       // +4652
-    BOOL m_bLevelUpDisabled;             // +4656
+    BOOL m_bPolymorphed;             // +4656
     CObjectId m_oidSelectedObject;      // +4660
     int m_nSelectionNth;                    // +4664, which of the near objects is selected
     BOOL m_bSelectionCycled;                 // +4668

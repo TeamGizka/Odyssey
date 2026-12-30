@@ -40,8 +40,8 @@ int lightcmp(const void* pFirst, const void* pSecond)
 {
     PartLight* pLight1 = *(PartLight* const*)pFirst;
     PartLight* pLight2 = *(PartLight* const*)pSecond;
-    MdlNodeLight* pNode1 = (MdlNodeLight*)pLight1->m_pNode;
-    MdlNodeLight* pNode2 = (MdlNodeLight*)pLight2->m_pNode;
+    MdlNodeLight* pNode1 = (MdlNodeLight*)pLight1->m_pMdlNode;
+    MdlNodeLight* pNode2 = (MdlNodeLight*)pLight2->m_pMdlNode;
     int nPriority1 = pLight1->m_nPriority ? pLight1->m_nPriority : pNode1->m_nPriority;
     int nPriority2 = pLight2->m_nPriority ? pLight2->m_nPriority : pNode2->m_nPriority;
     if (nPriority1 != nPriority2)
@@ -59,8 +59,8 @@ int ambientlightcmp(const void* pFirst, const void* pSecond)
 {
     PartLight* pLight1 = *(PartLight* const*)pFirst;
     PartLight* pLight2 = *(PartLight* const*)pSecond;
-    MdlNodeLight* pNode1 = (MdlNodeLight*)pLight1->m_pNode;
-    MdlNodeLight* pNode2 = (MdlNodeLight*)pLight2->m_pNode;
+    MdlNodeLight* pNode1 = (MdlNodeLight*)pLight1->m_pMdlNode;
+    MdlNodeLight* pNode2 = (MdlNodeLight*)pLight2->m_pMdlNode;
     int nPriority1 = pLight1->m_nPriority ? pLight1->m_nPriority : pNode1->m_nPriority;
     int nPriority2 = pLight2->m_nPriority ? pLight2->m_nPriority : pNode2->m_nPriority;
     if (pLight1->m_fPriorityValue > 1.0f)
@@ -152,7 +152,7 @@ void LightManager::SetSceneLocalLights(List<PartLight*>& lstLights)
     for (int i = 0; i < m_lstSceneLocalLights.m_nCount; i++)
     {
         PartLight* pLight = m_lstSceneLocalLights[i];
-        if (((MdlNodeLight*)pLight->m_pNode)->m_lstFlareColorShifts.m_nCount > 0)
+        if (((MdlNodeLight*)pLight->m_pMdlNode)->m_lstFlareColorShifts.m_nCount > 0)
             m_lstLensFlareLights.Add(pLight);
     }
 }
@@ -223,14 +223,14 @@ void LightManager::EnableHeadLight()
 
 // PC 0x0064DE70
 void LightManager::SetupRenderLights(const Vector& vPosition, float fRadius, float fTimeStep,
-                                     int nMaxLights, int bDynamicOnly,
+                                     int nMaxLights, int nAffectType,
                                      CAurObjectLightContainer* pContainer)
 {
     SetupVolumeAffectingLights(vPosition, fRadius);
     SortAndPrioritizeLights(vPosition);
     if (pContainer)
     {
-        FadeIlluminationLightsInOut(fTimeStep, nMaxLights, bDynamicOnly, pContainer);
+        FadeIlluminationLightsInOut(fTimeStep, nMaxLights, nAffectType, pContainer);
         SetupRenderLights(pContainer->m_pRenderLights, pContainer->m_pfRenderAlphas,
                           pContainer->m_nRenderLights);
     }
@@ -312,7 +312,7 @@ void LightManager::FadeSceneAmbientInOut(PartLight** ppLight, float* pfAlpha, Pa
     {
         *ppLight = pNewLight;
         pLight = pNewLight;
-        if (((MdlNodeLight*)pLight->m_pNode->AsMdlNodeLight())->m_bFadingLight)
+        if (((MdlNodeLight*)pLight->m_pMdlNode->AsMdlNodeLight())->m_bFadingLight)
         {
             *pfAlpha = min(1.0f, fTimeStep * fFadeRate);
         }
@@ -326,7 +326,7 @@ void LightManager::FadeSceneAmbientInOut(PartLight** ppLight, float* pfAlpha, Pa
     {
         *pfAlpha = min(1.0f, fTimeStep * fFadeRate + *pfAlpha);
     }
-    else if (((MdlNodeLight*)pLight->m_pNode->AsMdlNodeLight())->m_bFadingLight)
+    else if (((MdlNodeLight*)pLight->m_pMdlNode->AsMdlNodeLight())->m_bFadingLight)
     {
         *pfAlpha -= fTimeStep * fFadeRate;
         if (*pfAlpha <= 0.0f)
@@ -367,7 +367,7 @@ void LightManager::FadeLightInOut(PartLight** ppLight, float* pfAlpha, PartLight
         if (pNewLight == NULL)
             return;
         *ppLight = pNewLight;
-        if (((MdlNodeLight*)pNewLight->m_pNode->AsMdlNodeLight())->m_bFadingLight)
+        if (((MdlNodeLight*)pNewLight->m_pMdlNode->AsMdlNodeLight())->m_bFadingLight)
         {
             float fAlpha = fTimeStep * fFadeRate;
             if (fAlpha > pNewLight->m_fShadowAlpha)
@@ -382,7 +382,7 @@ void LightManager::FadeLightInOut(PartLight** ppLight, float* pfAlpha, PartLight
     }
     if (pNewLight == NULL)
     {
-        if (((MdlNodeLight*)(*ppLight)->m_pNode->AsMdlNodeLight())->m_bFadingLight)
+        if (((MdlNodeLight*)(*ppLight)->m_pMdlNode->AsMdlNodeLight())->m_bFadingLight)
         {
             *pfAlpha -= fTimeStep * fFadeRate;
         }
@@ -398,7 +398,7 @@ void LightManager::FadeLightInOut(PartLight** ppLight, float* pfAlpha, PartLight
     }
     if (*ppLight != pNewLight)
     {
-        if (((MdlNodeLight*)(*ppLight)->m_pNode->AsMdlNodeLight())->m_bFadingLight)
+        if (((MdlNodeLight*)(*ppLight)->m_pMdlNode->AsMdlNodeLight())->m_bFadingLight)
         {
             *pfAlpha -= fTimeStep * fFadeRate;
         }
@@ -409,7 +409,7 @@ void LightManager::FadeLightInOut(PartLight** ppLight, float* pfAlpha, PartLight
         if (*pfAlpha <= 0.0f)
         {
             *ppLight = pNewLight;
-            if (((MdlNodeLight*)pNewLight->m_pNode->AsMdlNodeLight())->m_bFadingLight)
+            if (((MdlNodeLight*)pNewLight->m_pMdlNode->AsMdlNodeLight())->m_bFadingLight)
             {
                 float fAlpha = fTimeStep * fFadeRate;
                 if (fAlpha > pNewLight->m_fShadowAlpha)
@@ -495,7 +495,7 @@ void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, 
     }
     for (i = 0; i < nLights; i++)
     {
-        if (((MdlNodeLight*)apLights[i]->m_pNode)->m_bFadingLight)
+        if (((MdlNodeLight*)apLights[i]->m_pMdlNode)->m_bFadingLight)
         {
             float fAlpha = afAlphas[i] + fTimeStep * lightfadespeed;
             afAlphas[i] = 1.0f < fAlpha ? 1.0f : fAlpha;
@@ -507,7 +507,7 @@ void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, 
     }
     for (i = 0; i < lstFadingLights.m_nCount; i++)
     {
-        if (((MdlNodeLight*)lstFadingLights[i]->m_pNode)->m_bFadingLight)
+        if (((MdlNodeLight*)lstFadingLights[i]->m_pMdlNode)->m_bFadingLight)
             lstFadingAlphas[i] -= fTimeStep * lightfadespeed;
         else
             lstFadingAlphas[i] = 0.0f;
@@ -707,7 +707,7 @@ void LightManager::DebugPrintLightInfo(int nMaxLights, Vector vPosition)
         float fDistanceX = AbsoluteValue(m_lstIlluminationLights[i]->m_vWorldPosition.m_fX - vPosition.m_fX);
         float fDistanceY = AbsoluteValue(m_lstIlluminationLights[i]->m_vWorldPosition.m_fY - vPosition.m_fY);
         float fHeight = m_lstIlluminationLights[i]->m_vWorldPosition.m_fZ - (vPosition.m_fZ + AUR_DEBUG_LIGHT_HEIGHT);
-        MdlNode* pNode = m_lstIlluminationLights[i]->m_pNode;
+        MdlNode* pNode = m_lstIlluminationLights[i]->m_pMdlNode;
         char szLine[64];
         sprintf(szLine, "%s:%s  %d  %6.2f (%6.2f, %6.2f) %6.2f", szColor,
                 pNode->TranslateNodeName(), ((MdlNodeLight*)pNode)->m_nPriority,

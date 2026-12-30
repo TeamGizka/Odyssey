@@ -2888,7 +2888,7 @@ int CEffectListHandler::OnApplyEffectKnockback(CGameObject* pObject, CGameEffect
     if (pObject != NULL && pObject->AsCCreature() != NULL)
     {
         CCreature* pCreature = pObject->AsCCreature();
-        if (pCreature->GetStatus(STATUS_NO_TRANSFORMATION) || pCreature->GetStatus(STATUS_TRANSFORMED) || !pCreature->GetAppearance()->m_bKnockbackValid ||
+        if (pCreature->GetStatus(STATUS_NO_TRANSFORMATION) || pCreature->GetStatus(STATUS_TRANSFORMED) || !pCreature->GetAppearance()->m_bPlayDamageAnimations ||
             pCreature->GetStatus(STATUS_NO_REACTION_ANIMATIONS) || (pCreature->GetStatus(STATUS_HELPLESS) && pCreature->GetStatus(STATUS_POISONED)) ||
             (pCreature->GetIsStunnedOrKnockedDown() && pCreature->GetPersonalSpace() >= KNOCKBACK_LARGE_PERSONAL_SPACE))
         {
@@ -2897,7 +2897,7 @@ int CEffectListHandler::OnApplyEffectKnockback(CGameObject* pObject, CGameEffect
         if (pCreature->GetCombatAnimation() != NULL && pCreature->GetCombatAnimation()->IsAnimationPlaying() == TRUE)
         {
             int nAnimation = pCreature->GetCombatAnimation()->GetCurrentAnimationIndex();
-            if (nAnimation != -1 && g_pAppBase->GetCombat()->GetMoveUninterruptible(nAnimation, pCreature->GetCurrentStyle()))
+            if (nAnimation != -1 && g_pAppBase->GetCombat()->GetMoveGrabSuccess(nAnimation, pCreature->GetCurrentStyle()))
             {
                 return nResult;
             }
@@ -3004,15 +3004,15 @@ int CEffectListHandler::OnApplyEffectFloaty(CGameObject* pObject, CGameEffect* p
             int nRow = pEffect->GetRowIndex();
             float fStartHeight = 0.0f;
             pTable->GetFLOATEntry(nRow, FLOATY_COLUMN_STARTHEIGHT, &fStartHeight);
-            cFloaty.m_fScale = fStartHeight;
+            cFloaty.m_fStartHeight = fStartHeight;
             float fEndHeight = 0.0f;
             pTable->GetFLOATEntry(nRow, FLOATY_COLUMN_ENDHEIGHT, &fEndHeight);
-            cFloaty.m_fHeight = fEndHeight;
+            cFloaty.m_fEndHeight = fEndHeight;
             {
                 BOOL bRandom;
                 if (pTable->GetINTEntry(nRow, FLOATY_COLUMN_RANDOMHEIGHT, &bRandom) && bRandom)
                 {
-                    cFloaty.m_fHeight = rand() % 100 * 0.01f + fEndHeight;
+                    cFloaty.m_fEndHeight = rand() % 100 * 0.01f + fEndHeight;
                 }
             }
             int nFloatyType = 0;

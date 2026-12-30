@@ -48,7 +48,7 @@ public:
     }
 
     virtual void Engage(char* sArguments);
-    // PC 0x0044C000  Xbox 0x002A1060
+    // Xbox 0x002A1060
     virtual void PreEngage(char* sArguments)
     {
         returnvalue[0] = 0;

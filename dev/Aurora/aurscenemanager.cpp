@@ -703,7 +703,7 @@ void RoomSceneManager::ProcessLocalTriMesh(PartTriMesh* pTriMesh, List<Plane>& l
 {
     if (!PartOutside(pTriMesh, lstPlanes) || pTriMesh->AsPartAABB() != NULL)
     {
-        MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pTriMesh->m_pNode;
+        MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pTriMesh->m_pMdlNode;
         if (pNode->IsBackgroundGeometry())
         {
             g_backgroundbucket.Add(pTriMesh);
@@ -733,11 +733,11 @@ void RoomSceneManager::ProcessLocalEmitter(PartEmitter* pEmitter, List<Plane>& l
 {
     if (pEmitter->m_pAurObject == NULL || pEmitter->m_pAurObject->GetTotalAlpha() != 0.0f)
     {
-        if (((Model*)pEmitter->m_pNode->m_pModel)->m_Classification.m_bEmitterBounds ||
+        if (((Model*)pEmitter->m_pMdlNode->m_pModel)->m_Classification.m_bEmitterBounds ||
             (pEmitter->m_pAurObject != NULL && pEmitter->m_pAurObject->IsAlwaysRendering()) ||
             !PartOutside(pEmitter, lstPlanes))
         {
-            MdlNodeEmitter* pNode = (MdlNodeEmitter*)pEmitter->m_pNode;
+            MdlNodeEmitter* pNode = (MdlNodeEmitter*)pEmitter->m_pMdlNode;
             if (pNode->IsSortedAsParticle())
             {
                 pEmitter->DoPreRendering(m_pScene, DeltaT);
@@ -766,7 +766,7 @@ void RoomSceneManager::ProcessLocalEmitter(PartEmitter* pEmitter, List<Plane>& l
                 g_emitterbucket.Add(pEmitter);
             }
         }
-        else if (((MdlNodeEmitter*)pEmitter->m_pNode)->IsAlwaysAnimating() || (char)((Model*)pEmitter->m_pNode->m_pModel)->m_Classification.m_bSelector)
+        else if (((MdlNodeEmitter*)pEmitter->m_pMdlNode)->IsAlwaysAnimating() || (char)((Model*)pEmitter->m_pMdlNode->m_pModel)->m_Classification.m_bSelector)
         {
             pEmitter->DoPreRendering(m_pScene, DeltaT);
         }
@@ -1051,7 +1051,7 @@ int PartOutside(PartCloth* pCloth, List<Plane>& lstPlanes)
 
     for (int i = 0; i < lstPlanes.GetSize(); i++)
     {
-        if (SphereAbovePlane(vPosition, pCloth->m_pNode->AsMdlNodeTriMesh()->m_fSphereRadius, lstPlanes[i]) > 0.0f)
+        if (SphereAbovePlane(vPosition, pCloth->m_pMdlNode->AsMdlNodeTriMesh()->m_fSphereRadius, lstPlanes[i]) > 0.0f)
         {
             return 1;
         }

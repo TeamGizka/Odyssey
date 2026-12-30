@@ -1076,7 +1076,7 @@ CCrowdVehicle::CCrowdVehicle()
     m_nAnimation = -1;
 }
 
-CCrowdVehicle::~CCrowdVehicle()
+CCrowdVehicle::~CCrowdVehicle()  // PC 0x004D6DF0
 {
     Clean();
 }
@@ -1089,7 +1089,7 @@ void CCrowdVehicle::CleanVisualize()
 {
 }
 
-// PC 0x004D6DF0
+//
 void CCrowdVehicle::Clean()
 {
     UnloadAppearance();
@@ -1199,13 +1199,13 @@ Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrow
     Vector vAcceleration = GetSteer() / MASS;
     m_vVelocity += vAcceleration;
 
-    if (m_pAppearance && magnitude(m_vVelocity) > m_pAppearance->GetWalkSpeed() * g_pAppBase->GetElapsed() && !m_bNearPlayer)
+    if (m_pAppearance && magnitude(m_vVelocity) > m_pAppearance->GetDriveAnimWalk() * g_pAppBase->GetElapsed() && !m_bNearPlayer)
     {
-        m_vVelocity = normalize(m_vVelocity) * m_pAppearance->GetWalkSpeed() * g_pAppBase->GetElapsed();
+        m_vVelocity = normalize(m_vVelocity) * m_pAppearance->GetDriveAnimWalk() * g_pAppBase->GetElapsed();
     }
     else if (m_pAppearance && m_bNearPlayer)
     {
-        m_vVelocity = m_pAppearance->GetCombatRunSpeed() * normalize(m_vVelocity) * g_pAppBase->GetElapsed();
+        m_vVelocity = m_pAppearance->GetDriveAnimRun() * normalize(m_vVelocity) * g_pAppBase->GetElapsed();
     }
 
     CWalkHitInfo cHitInfo;

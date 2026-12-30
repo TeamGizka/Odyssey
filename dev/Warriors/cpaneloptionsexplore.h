@@ -46,13 +46,13 @@ public:
 };
 
 ///////////////////////////////////////////////////////////////////////////////
-//  CControllerAction
+//  CControllerActions
 //
 //  One action of a mode: its name and the button it is on.
 ///////////////////////////////////////////////////////////////////////////////
-struct CControllerAction
+struct CControllerActions
 {
-    CControllerAction()
+    CControllerActions()
     {
         m_nButton = -1;
         m_nStrRef = CONTROL_STRREF_UNASSIGNED;
@@ -137,8 +137,8 @@ public:
     CGamePause m_cGamePause;                                    // +16088
     int m_anExploreActions[CONTROL_NUM_BUTTONS];                // +16092
     int m_anCombatActions[CONTROL_NUM_BUTTONS];                 // +16132
-    CControllerAction m_aExploreActions[CONTROL_NUM_EXPLORE_ACTIONS];   // +16172
-    CControllerAction m_aCombatActions[CONTROL_NUM_COMBAT_ACTIONS];     // +16292
+    CControllerActions m_aExploreActions[CONTROL_NUM_EXPLORE_ACTIONS];   // +16172
+    CControllerActions m_aCombatActions[CONTROL_NUM_COMBAT_ACTIONS];     // +16292
     CGuiLabel m_lblButtonA;                                     // +16388
     CGuiLabel m_lblButtonAText;                                 // +16884
     CGuiLabel m_lblButtonB;                                     // +17380

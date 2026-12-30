@@ -15,17 +15,17 @@
 #include "../Aurora/aurgui.h"
 #include "../Math3D/math3d.h"
 
-// Columns of worldmapinfo.2da the mini map reads.
-#define WORLDMAPINFO_COLUMN_TAG             1
-#define WORLDMAPINFO_COLUMN_MAP             2
-#define WORLDMAPINFO_COLUMN_LEFT            3
-#define WORLDMAPINFO_COLUMN_TOP             4
-#define WORLDMAPINFO_COLUMN_RIGHT           5
-#define WORLDMAPINFO_COLUMN_BOTTOM          6
-#define WORLDMAPINFO_COLUMN_SCALE           15
-#define WORLDMAPINFO_COLUMN_FLIPPED         17
-#define WORLDMAPINFO_COLUMN_FOLLOW_PLAYER   19
-#define WORLDMAPINFO_COLUMN_FOG_ALPHA       20
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 #define AREAMAP_EXPLORE_RADIUS  23.0f
 
@@ -144,7 +144,7 @@ CPanelAreaMap::CPanelAreaMap(CManagerWarriors* pManager)
     m_nMapWidth = m_pArea->GetMapImageWidth();
     m_nMapHeight = m_pArea->GetMapImageHeight();
     m_lblMapImage.m_cBorder.m_cParams.SetFillImage(*m_pArea->GetMapImage(), FALSE);
-    m_lblMapImage.SetEnabledFlag(TRUE);
+    m_lblMapImage.SetVisible(TRUE);
     m_lblMapImage.m_cBorder.m_bRotateCentered = true;
     cExtent.m_nWidth = cExtent.m_nHeight = 16;
     m_cArrow.Initialize(cExtent, cArrow);
@@ -171,7 +171,7 @@ void CPanelAreaMap::Update()
     CGuiExtent cArrow;
     Vector vMap;
     m_lblMapImage.m_cBorder.m_cParams.SetFillImage(*m_pArea->GetMapImage(), FALSE);
-    m_lblMapImage.SetEnabledFlag(TRUE);
+    m_lblMapImage.SetVisible(TRUE);
     WayPointUpdate(FALSE);
 
     // the cells around the player are explored
@@ -261,7 +261,7 @@ void CPanelAreaMap::Draw(float fElapsed)
         {
             if (m_lControls[i] != NULL)
             {
-                if (m_lControls[i]->m_bEnabled)
+                if (m_lControls[i]->m_bVisible)
                     m_lControls[i]->Draw(fElapsed);
             }
         }
@@ -302,7 +302,7 @@ void CPanelAreaMap::SetMiniMapMode(BOOL bMiniMap)
     cExtent.m_nHeight = (int)(m_nMapHeight * m_fScale);
     m_lblMapImage.SetExtent(cExtent);
     SetExtent(m_cExtent);
-    m_lbPoints.SetEnabledFlag(!m_bMiniMap);
+    m_lbPoints.SetVisible(!m_bMiniMap);
     SetActiveControl(&m_lbPoints, FALSE);
     WayPointUpdate(!m_bMiniMap);
 }
@@ -766,7 +766,7 @@ CPanelAreaMiniMap::CPanelAreaMiniMap(CManagerWarriors* pManager)
     InitControl(m_lblPlayer, "LabelPlayer", TRUE);
     InitControl(m_lblNorth, "lNorth", TRUE);
     InitControl(m_lblMapNote, "lMapNote", TRUE);
-    m_lblMapNote.SetEnabledFlag(FALSE);
+    m_lblMapNote.SetVisible(FALSE);
     StopLoadFromLayout();
     m_lblMapImage.m_cBorder.m_bRotateCentered = true;
     m_lblCompass.m_cBorder.m_bRotateCentered = true;
@@ -822,8 +822,8 @@ void CPanelAreaMiniMap::Draw(float fElapsed)
 // PC 0x005143C0
 void CPanelAreaMiniMap::DrawBeforeAllControls(float fElapsed)
 {
-    m_lblCompass.m_bEnabled = FALSE;
-    m_lblNorth.m_bEnabled = FALSE;
+    m_lblCompass.m_bVisible = FALSE;
+    m_lblNorth.m_bVisible = FALSE;
 }
 
 // PC 0x005143E0
@@ -840,8 +840,8 @@ void CPanelAreaMiniMap::DrawAfterAllControls(float fElapsed)
         cData.SetColor(vColor, m_fFogOfWarAlpha);
         m_pFogOfWar->Draw(cData);
     }
-    m_lblCompass.SetEnabledFlag(TRUE);
-    m_lblNorth.SetEnabledFlag(TRUE);
+    m_lblCompass.SetVisible(TRUE);
+    m_lblNorth.SetVisible(TRUE);
     ((CGuiControl*)&m_lblCompass)->Draw(fElapsed);
     ((CGuiControl*)&m_lblNorth)->Draw(fElapsed);
 }
@@ -940,14 +940,14 @@ void CPanelAreaMiniMap::Update()
                 ((CMiniMapNote*)m_lMapNotes[i].m_nUserData)->m_fX = (pCreature->m_cPositional.m_vPosition.m_fX - m_nWorldLeft) / fWidth;
                 ((CMiniMapNote*)m_lMapNotes[i].m_nUserData)->m_fY = (pCreature->m_cPositional.m_vPosition.m_fY - m_nWorldTop + fHeight) / fHeight;
                 if (pCreature->m_bPlotGiver && pCreature->IsActive() && !pCreature->GetIsStunnedOrKnockedDown())
-                    m_lMapNotes[i].SetEnabledFlag(TRUE);
+                    m_lMapNotes[i].SetVisible(TRUE);
                 else
-                    m_lMapNotes[i].SetEnabledFlag(FALSE);
+                    m_lMapNotes[i].SetVisible(FALSE);
             }
             else if (pWaypoint)
             {
                 BOOL bShow = pWaypoint->m_bMapNoteEnabled && pWaypoint->m_bMapNoteDisplay;
-                m_lMapNotes[i].SetEnabledFlag(bShow);
+                m_lMapNotes[i].SetVisible(bShow);
             }
         }
     }
@@ -1194,7 +1194,7 @@ void CPanelAreaMiniMap::LoadMapNotes(CExoString sAreaTag)
             int nNote = m_lMapNotes.GetSize() - 1;
             m_lMapNotes[nNote].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
             m_lMapNotes[nNote].SetUserData((int)pNote);
-            m_lMapNotes[nNote].SetEnabledFlag(TRUE);
+            m_lMapNotes[nNote].SetVisible(TRUE);
             CResRef cIcon = pWaypoint->GetMapNoteIcon();
             if (cIcon.GetLength() <= 0)
                 cIcon = "ui_mp_reg";
@@ -1217,10 +1217,10 @@ void CPanelAreaMiniMap::LoadMapNotes(CExoString sAreaTag)
             int nNote = m_lMapNotes.GetSize() - 1;
             m_lMapNotes[nNote].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
             m_lMapNotes[nNote].SetUserData((int)pNote);
-            m_lMapNotes[nNote].SetEnabledFlag(TRUE);
+            m_lMapNotes[nNote].SetVisible(TRUE);
             BOOL bPlotGiver = pCreature->m_bPlotGiver;
             if (!bPlotGiver || !pCreature->IsActive() || pCreature->GetIsStunnedOrKnockedDown())
-                m_lMapNotes[nNote].SetEnabledFlag(FALSE);
+                m_lMapNotes[nNote].SetVisible(FALSE);
             m_lMapNotes[nNote].m_cBorder.GetParams().SetFillImage("ui_mp_plot");
         }
     }

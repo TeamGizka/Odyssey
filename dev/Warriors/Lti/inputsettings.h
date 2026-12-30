@@ -115,8 +115,8 @@ struct JoystickInfo
     int m_anSettings[NUM_JOYSTICK_ACTIONS];
 };
 
-extern const InputOptionInfo g_aInputOptions[NUM_INPUT_OPTIONS];
-extern const JoystickInfo g_aJoysticks[NUM_JOYSTICKS];
+extern const InputOptionInfo def_options[NUM_INPUT_OPTIONS];
+extern const JoystickInfo DefaultCtrlMaps[NUM_JOYSTICKS];
 extern int nWhichController;
 extern bool bIs360Controller;
 extern int STR_to_DIJ[NUM_JOYSTICK_SETTINGS];

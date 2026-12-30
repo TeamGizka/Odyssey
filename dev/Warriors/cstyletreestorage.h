@@ -18,7 +18,7 @@ class CStyleGroup
 {
 public:
     CStyleGroup();
-    ~CStyleGroup() { Clean(); }
+    ~CStyleGroup() { Clean(); }  // PC 0x0046E9C0
 
     void Load(int nStyleData, unsigned long nNameStrRef, unsigned long nDescriptionStrRef, const CResRef& cIcon,
               int nRows, int nWeaponCount, const CResRef& cWeapon, int nDuration, float fHealRate,

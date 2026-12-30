@@ -181,7 +181,7 @@ D3DMULTISAMPLE_TYPE D3DRender::cm_nMultiSampleType = D3DMULTISAMPLE_NONE;
 bool bWrapThatGui = false;
 int depthInMatrixStack = 0;
 bool hasShutdown = false;
-int g_bBackUpGuard = 0;
+int g_nBackUpGuard = 0;
 IDirect3DTexture9* D3DRender::cm_PFRedTextureF = NULL;
 IDirect3DTexture9* D3DRender::cm_PFGreenTextureF = NULL;
 IDirect3DTexture9* D3DRender::cm_PFBlueTextureF = NULL;
@@ -8218,7 +8218,7 @@ void D3DRender::GetViewPortWidthHeight(int* pnSize)
 // PC 0x005C9010
 void D3DRender::BackUpGraphics()
 {
-    if (g_bBackUpGuard++ == 0)
+    if (g_nBackUpGuard++ == 0)
     {
         static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
         if (cm_lpd3dDevice)
@@ -8229,7 +8229,7 @@ void D3DRender::BackUpGraphics()
 // PC 0x005C9090
 void D3DRender::RestoreGraphics()
 {
-    if (--g_bBackUpGuard == 0)
+    if (--g_nBackUpGuard == 0)
     {
         static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
         if (cm_lpd3dDevice)

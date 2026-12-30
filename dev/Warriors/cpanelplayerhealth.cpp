@@ -76,7 +76,7 @@ CPanelCombatHealth::CPanelCombatHealth(CManagerWarriors* pManager)
     {
         BringControlToFront(&m_pbChiReserve);
     }
-    m_lblCount.SetEnabledFlag(FALSE);
+    m_lblCount.SetVisible(FALSE);
     m_nBarWidth = m_pbHealth.m_cExtent.m_nWidth;
 }
 
@@ -142,7 +142,7 @@ void CPanelCombatHealth::Update(float fElapsed)
             m_lblFocusFlash.AddEventFade(0.5f, 0.0f, 0.05f, 0.5f, 0.5f, GUI_EVENT_TYPE_APPEND);
             m_lblFocusFlash.SetExtent(cExtent);
         }
-        if (nOldFocus > 0 && nCurValue == 0 && !pPlayer->m_bLevelUpDisabled)
+        if (nOldFocus > 0 && nCurValue == 0 && !pPlayer->m_bPolymorphed)
         {
             CTutorial().ShowTutorial(TUTORIAL_GENERAL_TEXT2, TLK_STRREF_TUTORIAL_NO_FOCUS, "", pPlayer->GetId());
         }
@@ -265,11 +265,11 @@ void CPanelCombatHealth::Update(float fElapsed)
 
     if (m_nTimerState != COMBAT_TIMER_OFF)
     {
-        m_lblTimer.SetEnabledFlag(TRUE);
+        m_lblTimer.SetVisible(TRUE);
         CExoString sTimer;
         sTimer.Format("%02d:%02d", m_nTimerMinutes, (int)m_fTimerSeconds);
         m_lblTimer.m_cText.m_cParams.SetText(sTimer);
-        if (m_lblCount.m_bEnabled)
+        if (m_lblCount.m_bVisible)
         {
             CGuiExtent cExtent = m_lblTimer.m_cExtent;
             cExtent.m_nLeft = max(0, GUI_SCREEN_WIDTH / 2 - cExtent.m_nWidth);
@@ -284,10 +284,10 @@ void CPanelCombatHealth::Update(float fElapsed)
     }
     else
     {
-        m_lblTimer.SetEnabledFlag(FALSE);
+        m_lblTimer.SetVisible(FALSE);
     }
 
-    if (m_lblCount.m_bEnabled)
+    if (m_lblCount.m_bVisible)
     {
         m_lblCount.m_cText.m_cParams.SetText(CExoString(m_nCombatCounter));
         if (m_nTimerState != COMBAT_TIMER_OFF)
@@ -321,7 +321,7 @@ void CPanelCombatHealth::UpdateStats()
         int nHealthMax = pPlayer->GetHealthBase();
         int nChiMax = pPlayer->GetChiBase();
         int nFocusMax = (int)pPlayer->m_cFocus.m_fStatMax;
-        if (pPlayer->m_bLevelUpDisabled)
+        if (pPlayer->m_bPolymorphed)
         {
             nFocusMax++;
         }

@@ -1070,8 +1070,8 @@ CRes::~CRes()
     if (m_nDemands > 0)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("ExoResMan.cpp CRes::~CRes(): CRes destroyed while still in demand. RESID: %ld\n", m_nResId);
-        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::WARNING_LOG);
+        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("ExoResMan.cpp CRes::~CRes(): CRes destroyed while still in demand. RESID: %ld\n", m_nResId);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString, CExoDebug::WARNING_LOG);
         g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::WARNING_LOG);
     }
     Dump(TRUE);
@@ -2262,7 +2262,7 @@ void* CExoResMan::Demand(CRes* pRes)
 
         if (nType == RESTYPE_2DA)
         {
-            g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat(
+            g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat(
                 (CExoString("2DA file loaded from disk ") +
                  cResRef.GetResRefStr() + ".2da").CStr());
         }

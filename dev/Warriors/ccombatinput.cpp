@@ -385,7 +385,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 if (m_nActiveButtons & (1 << ACTIVE_FOCUS))
                 {
                     CPlayerCreature* pFocusPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-                    if (pFocusPlayer && pFocusPlayer->GetLevelUpDisabled())
+                    if (pFocusPlayer && pFocusPlayer->GetPolymorphed())
                     {
                         break;
                     }

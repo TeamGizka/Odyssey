@@ -75,7 +75,7 @@ enum ExoResourceType
     RESTYPE_PTH = 3003,
     RESTYPE_LIP = 3004,
     RESTYPE_BIP = 3028,
-    RESTYPE_TPC = 3007,
+    RESTYPE_TPC = 3018,
     RESTYPE_MAT = 3010,
     RESTYPE_MAB = 3011, RESTYPE_QST = 3012, RESTYPE_STO = 3013, RESTYPE_HEX = 3015,
     RESTYPE_MDX = 3016,
@@ -642,10 +642,10 @@ public:
     BOOL m_bServiced;
     int m_nUncompressedSize;
     int m_nCompressedSize;
-    int m_nRemainingSize;
+    int m_nTXISize;
     unsigned char* m_pData;
     TXBHeader* m_pHeader;
-    unsigned char* m_pEnd;
+    unsigned char* m_pTXI;
 };
 
 class CResTXI : public CRes
@@ -1572,11 +1572,11 @@ extern CExoResMan* g_pExoResMan;
 
 extern BOOL g_bModifiedSound;
 
-#ifdef _XBOX
-
-
-
-#define RESTYPE_TPC 3006
-#endif
+//
+//
+//
+//
+//
+//
 
 #endif

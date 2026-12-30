@@ -784,7 +784,7 @@ BOOL CCameraCombat::SetPlaceableTransparency()
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     unsigned long nArea = pCampaign->GetActiveArea()->m_oidSelf.GetIndex();
-    int nTransparent = FALSE;
+    BOOL bTransparent = FALSE;
     unsigned long nIterator;
     float fAlpha;
     float fNewAlpha;
@@ -801,7 +801,7 @@ BOOL CCameraCombat::SetPlaceableTransparency()
                 {
                     pObject->AsCArtPlaceable()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(fNewAlpha);
                 }
-                nTransparent = TRUE;
+                bTransparent = TRUE;
             }
             else
             {
@@ -815,14 +815,14 @@ BOOL CCameraCombat::SetPlaceableTransparency()
             }
         }
     }
-    return nTransparent;
+    return bTransparent;
 }
 
 // PC 0x004132A0
 BOOL CCameraCombat::CreatureHitCheck(Vector vPosition)
 {
     Vector vDistance;
-    int nHit = FALSE;
+    BOOL bHit = FALSE;
     Vector vCamera = vPosition;
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
@@ -856,7 +856,7 @@ BOOL CCameraCombat::CreatureHitCheck(Vector vPosition)
                             if (vDistance * vDistance < fRange * fRange)
                             {
                                 fNewAlpha = fNewAlpha - TRANSPARENCY_STEP;
-                                nHit = TRUE;
+                                bHit = TRUE;
                             }
                             else
                             {
@@ -882,7 +882,7 @@ BOOL CCameraCombat::CreatureHitCheck(Vector vPosition)
             }
         }
     }
-    return nHit;
+    return bHit;
 }
 
 // PC 0x00413610

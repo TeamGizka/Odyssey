@@ -252,7 +252,7 @@ public:
     CObjectId m_oidLastHostile;             // +1056
     CObjectId m_oidLastDisarmed;            // +1060
     CObjectId m_oidKiller;                  // +1064
-    BOOL m_bHasPowerUps;                     // +1068
+    BOOL m_bDeleteOnKill;                     // +1068
     int m_nGold;                            // +1072
     unsigned int m_nUniqueId;               // +1076
     int m_nKeyItemId;                       // +1080, the item that unlocks it

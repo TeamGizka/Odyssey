@@ -111,13 +111,13 @@ void DSoundError(HRESULT hResult, char* szFile, int nLine)
 }
 
 // PC 0x0067E0D0
-HMMIO OpenWaveFile(char* szFile, WAVEFORMATEX* pFormat, DWORD* pnSize)
+HMMIO OpenWaveFile(const char* szFile, WAVEFORMATEX* pFormat, DWORD* pnSize)
 {
     MMCKINFO cRiff;
     MMCKINFO cFormat;
     MMCKINFO cData;
     DWORD nSize;
-    HMMIO hFile = mmioOpen(szFile, NULL, MMIO_ALLOCBUF);
+    HMMIO hFile = mmioOpen((char*)szFile, NULL, MMIO_ALLOCBUF);
     cRiff.fccType = mmioStringToFOURCC("WAVE", 0);
     if (hFile == NULL)
         return NULL;
@@ -141,7 +141,7 @@ HMMIO OpenWaveFile(char* szFile, WAVEFORMATEX* pFormat, DWORD* pnSize)
 }
 
 // PC 0x0067E1C0
-char* LoadWaveFile(char* szFile, WAVEFORMATEX* pFormat, DWORD* pnSize)
+char* LoadWaveFile(const char* szFile, WAVEFORMATEX* pFormat, DWORD* pnSize)
 {
     char* pSamples = NULL;
     HANDLE hFile = CreateFile(szFile, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL);
@@ -177,7 +177,7 @@ char* LoadWaveFile(char* szFile, WAVEFORMATEX* pFormat, DWORD* pnSize)
     cInfo.fccIOProc = FOURCC_MEM;
     cInfo.cchBuffer = nFileSize;
     cInfo.adwInfo[0] = 0;
-    HMMIO hWave = mmioOpen(szFile, &cInfo, 0);
+    HMMIO hWave = mmioOpen((char*)szFile, &cInfo, 0);
     MMCKINFO cRiff;
     MMCKINFO cFormat;
     MMCKINFO cData;

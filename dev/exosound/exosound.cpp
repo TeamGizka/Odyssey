@@ -1468,7 +1468,7 @@ void CExoSound::Update(CAurCamera* pCamera, BOOL bPaused)
     int i;
     for (i = 0; i < nNumFades; i++)
     {
-        CSoundFade* pFade = m_lSoundFades[i];
+        _PCWaveSlowStop* pFade = m_lSoundFades[i];
         if (pFade->m_nSteps > 1)
         {
             pFade->m_nSteps--;
@@ -1488,7 +1488,7 @@ void CExoSound::Update(CAurCamera* pCamera, BOOL bPaused)
     nNumFades = m_lSoundFades.GetSize();
     for (i = 0; i < nNumFades; i++)
     {
-        CSoundFade* pFade = m_lSoundFades[i];
+        _PCWaveSlowStop* pFade = m_lSoundFades[i];
         if (pFade->m_nSteps > 1)
         {
             pFade->m_nSteps--;
@@ -2048,7 +2048,7 @@ void CExoSound::SetParameter(CSoundCue* pCue, CExoString sParameter, float fValu
     {
         return;
     }
-    CSoundProperties* pProperties = pPCCue->m_pVariation->m_pProperties;
+    _PCSoundSound* pProperties = pPCCue->m_pVariation->m_pProperties;
     if (!_stricmp(szParameter, "Pitch"))
     {
         if (pProperties != NULL && pProperties->m_nLoopCount == SOUND_LOOP_FOREVER && pProperties->m_nPitch != 0)
@@ -2108,7 +2108,7 @@ void CExoSound::SetSoundFXVolume(float fVolume)
                     _PCSoundCue* pCue = pData->m_lOneShotCues[k];
                     if (pCue != NULL && pCue->m_pVariation != NULL)
                     {
-                        CSoundProperties* pProperties = pCue->m_pVariation->m_pProperties;
+                        _PCSoundSound* pProperties = pCue->m_pVariation->m_pProperties;
                         if (pProperties != NULL)
                         {
                             int nCueVolume = pProperties->m_nVolume + pProperties->m_nVolumeChange;
@@ -6611,7 +6611,7 @@ void CExoSound::LoadCutsceneLipList(const CExoString& sArea)
                             return;
                         }
                         m_pCutsceneLipLists[j].m_pLips[k].m_nStrRef = pGFF->ReadFieldDWORD(&cLip, "Lip", bSuccess, 0);
-                        m_pCutsceneLipLists[j].m_pLips[k].m_nLanguage = pGFF->ReadFieldBYTE(&cLip, "Alien", bSuccess, 0) == 1;
+                        m_pCutsceneLipLists[j].m_pLips[k].m_bAlien = pGFF->ReadFieldBYTE(&cLip, "Alien", bSuccess, 0) == 1;
                         m_pCutsceneLipLists[j].m_pLips[k].m_sSpeaker = pGFF->ReadFieldCExoString(&cLip, "Speaker Tag", bSuccess, "");
                         m_pCutsceneLipLists[j].m_pLips[k].m_fTime = pGFF->ReadFieldFLOAT(&cLip, "Time", bSuccess, 0.0f);
                     }
@@ -6623,10 +6623,10 @@ void CExoSound::LoadCutsceneLipList(const CExoString& sArea)
 }
 
 // PC 0x0066A3E0
-BOOL CExoSound::LoadLip(const CExoString& sLip, int nLanguage, CLIP** ppLip, CBIP** ppBip)
+BOOL CExoSound::LoadLip(const CExoString& sLip, BOOL bAlien, CLIP** ppLip, CBIP** ppBip)
 {
     CExoString sName(sLip);
-    if (nLanguage == 0 && g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender())
+    if (!bAlien && g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender())
     {
         if (!g_pExoResMan->Exists(sLip + "f", RESTYPE_BIP) && !g_pExoResMan->Exists(sLip + "f", RESTYPE_LIP))
         {
@@ -6884,7 +6884,7 @@ void CExoSound::PlayCutsceneAudio(const CExoString& sSoundCue)
                     {
                         sStrRef = CExoString("0") + sStrRef;
                     }
-                    LoadLip(sStrRef, pLip->m_nLanguage, &pLip->m_pLip, &pLip->m_pBip);
+                    LoadLip(sStrRef, pLip->m_bAlien, &pLip->m_pLip, &pLip->m_pBip);
                 }
             }
             m_pCutsceneLipList = &m_pCutsceneLipLists[i];

@@ -156,7 +156,7 @@ void CPanelStyleSelectQuick::InitData()
             m_lData[nNumData]->m_sName = g_pAppBase->GetTlkTable()->GetSimpleString(pStyle->m_nNameStrRef, TRUE, 0);
             m_lData[nNumData]->m_sIcon = pStyle->m_sIcon;
             AddControl(&m_lData[nNumData]->m_lblReserved32);
-            m_lData[nNumData]->m_lblReserved32.m_bEnabled = FALSE;
+            m_lData[nNumData]->m_lblReserved32.m_bVisible = FALSE;
             m_lData[nNumData]->m_lblReserved32.m_cBorder.m_cParams.SetFillImage(pStyle->m_sIcon, FALSE);
         }
         SortData();

@@ -206,8 +206,8 @@ struct SoundNotification
 
 void DSoundPrint(const char* szFormat, ...);
 void DSoundError(HRESULT hResult, char* szFile, int nLine);
-HMMIO OpenWaveFile(char* szFile, WAVEFORMATEX* pFormat, DWORD* pnSize);
-char* LoadWaveFile(char* szFile, WAVEFORMATEX* pFormat, DWORD* pnSize);
+HMMIO OpenWaveFile(const char* szFile, WAVEFORMATEX* pFormat, DWORD* pnSize);
+char* LoadWaveFile(const char* szFile, WAVEFORMATEX* pFormat, DWORD* pnSize);
 void UpdateStream(unsigned long nSound);
 void UpdateSample(unsigned long nSound);
 void SOUNDAPI_Stop(unsigned long nSound);
@@ -2368,7 +2368,7 @@ bool SOUNDAPI_IsLoaded(unsigned long nSound)
 //
 //
 // PC 0x00670FB0
-unsigned long SOUNDAPI_Load(char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_INSTANCES nInstances, int nPriority)
+unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_INSTANCES nInstances, int nPriority)
 {
     char* pData = NULL;
     IDirectSoundBuffer* pBuffer;

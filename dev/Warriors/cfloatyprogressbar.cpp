@@ -118,14 +118,14 @@ void CFloatyProgressBarObject::Update(unsigned __int64 nTime)
         CStyleTreeStorage& cStyleTree = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree;
         if (cStyleTree.GetShowOpponentChi(pPlayer->GetCurrentStyle()))
         {
-            m_pProgressBar->GetChiBar()->SetEnabledFlag(TRUE);
+            m_pProgressBar->GetChiBar()->SetVisible(TRUE);
             m_pProgressBar->m_pbChi.SetCurValue(m_pObject->AsCCreature()->GetChi(), FLOATY_BAR_CHANGE_TIME);
             m_pProgressBar->m_pbChi.SetMaxValue(m_pObject->AsCCreature()->GetChiBase());
             m_pProgressBar->m_pBackground->GetParams().SetFillImage("ui_ex_chbk2", FALSE);
         }
         else
         {
-            m_pProgressBar->GetChiBar()->SetEnabledFlag(FALSE);
+            m_pProgressBar->GetChiBar()->SetVisible(FALSE);
             m_pProgressBar->m_pBackground->GetParams().SetFillImage("ui_ex_chbk", FALSE);
         }
     }
@@ -134,7 +134,7 @@ void CFloatyProgressBarObject::Update(unsigned __int64 nTime)
         CArtPlaceable* pArtPlaceable = m_pObject->AsCArtPlaceable();
         m_pProgressBar->SetCurValue(pArtPlaceable->m_nHealth, FLOATY_BAR_CHANGE_TIME);
         m_pProgressBar->SetHealthBarImage("green");
-        m_pProgressBar->GetChiBar()->SetEnabledFlag(FALSE);
+        m_pProgressBar->GetChiBar()->SetVisible(FALSE);
     }
 }
 

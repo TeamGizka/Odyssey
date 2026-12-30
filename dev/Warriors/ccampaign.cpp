@@ -904,7 +904,7 @@ CCampaign::CCampaign()
     m_nLoadType = CAMPAIGN_LOAD_NORMAL;
     m_pMiniGameInput = NULL;
     m_bLoadedFromAreaTransition = FALSE;
-    m_nRunningRegisteredScript = FALSE;
+    m_bRunningRegisteredScript = FALSE;
     m_pStuntModelManager = NULL;
     m_pCombatRetryData = NULL;
     m_bCombatStyleShoutOverride = FALSE;
@@ -1602,7 +1602,7 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
     {
         CResList cHistoryList;
         CResStruct cHistoryStruct;
-        CExoArrayList<CConversationHistoryEntry*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
+        CExoArrayList<CConversationHistoryElement*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
         unsigned int nHistory = lHistory.GetSize();
         if (nHistory > 0 && pGFF->AddList(&cHistoryList, &cCampaignStruct, "ConvHistList"))
         {
@@ -2089,9 +2089,9 @@ void CCampaign::RunRegisteredScript()
     {
         CExoString sScript;
         m_cRegisteredScript.CopyToString(sScript);
-        m_nRunningRegisteredScript = TRUE;
+        m_bRunningRegisteredScript = TRUE;
         pVirtualMachine->RunScript(&sScript, GetPlayerCreature()->GetId().GetId(), TRUE);
-        m_nRunningRegisteredScript = FALSE;
+        m_bRunningRegisteredScript = FALSE;
 
         // Tell the player the cutscene can be skipped
         CPanelCutsceneSkip* pPanel = (CPanelCutsceneSkip*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CUTSCENE_SKIP);
@@ -5137,7 +5137,7 @@ CGameEffect* CCampaign::Create2DAEffectByAnimation(int nAnimation, int nStyle)
         }
         pEffect->m_nSpellId = nStyle;
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | 0x08;
-        pEffect->SetUnblockable(g_pAppBase->GetCombat()->GetMoveBreaksSlam(nAnimation, nStyle));
+        pEffect->SetUnblockable(g_pAppBase->GetCombat()->GetMoveUnblockable(nAnimation, nStyle));
     }
     else
     {
@@ -5834,7 +5834,7 @@ void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocStr
         bFound = FALSE;
         while (nEntry < m_aConversationHistory.GetSize() && !bFound)
         {
-            CConversationHistoryEntry* pHistory = m_aConversationHistory[nEntry];
+            CConversationHistoryElement* pHistory = m_aConversationHistory[nEntry];
             bFound = pHistory->m_lsSpeaker.GetStringRef() == TUTORIAL_SPEAKER_STRREF && pHistory->m_lsText.m_dwStringRef == lsText.m_dwStringRef;
             nEntry++;
         }
@@ -5852,7 +5852,7 @@ void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocStr
     }
     else
     {
-        CConversationHistoryEntry* pEntry = new CConversationHistoryEntry;
+        CConversationHistoryElement* pEntry = new CConversationHistoryElement;
         pEntry->m_lsSpeaker = lsSpeaker;
         pEntry->m_lsText = lsText;
         pEntry->m_cSoundBank = cSoundBank;
@@ -6117,7 +6117,7 @@ BOOL CCampaign::PolymorphPlayerToHenchman(int nHenchman)
 {
     if (nHenchman == -1)
     {
-        if (GetPlayerCreature()->m_bLevelUpDisabled)
+        if (GetPlayerCreature()->m_bPolymorphed)
         {
             CExoString sPlayerFile("polyplayer");
             if (!ImportPlayer(sPlayerFile, -1))
@@ -6125,7 +6125,7 @@ BOOL CCampaign::PolymorphPlayerToHenchman(int nHenchman)
                 EXOASSERTMSG(FALSE, "Failed to import the player when polymorphing back to player!");
                 return FALSE;
             }
-            GetPlayerCreature()->m_bLevelUpDisabled = FALSE;
+            GetPlayerCreature()->m_bPolymorphed = FALSE;
             if (GetPlayerCreature()->m_nUnspentStylePoints > 0 && g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
             {
                 ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0, NULL, -1);
@@ -6133,7 +6133,7 @@ BOOL CCampaign::PolymorphPlayerToHenchman(int nHenchman)
             return TRUE;
         }
     }
-    else if (!GetPlayerCreature()->m_bLevelUpDisabled)
+    else if (!GetPlayerCreature()->m_bPolymorphed)
     {
         CExoString sPlayerFile("polyplayer");
         if (!ExportPlayer(sPlayerFile))
@@ -6167,7 +6167,7 @@ BOOL CCampaign::PolymorphPlayerToHenchman(int nHenchman)
         CCombatAnimation* pCombatAnimation = pPlayer->GetCombatAnimation();
     pCombatAnimation->StartStyleSwitchAnimations(pPlayer->GetCurrentStyle(), pPlayer->GetCurrentStyleLevel(), pPlayer->GetCurrentStyleIndex(), TRUE);
     }
-    pPlayer->m_bLevelUpDisabled = TRUE;
+    pPlayer->m_bPolymorphed = TRUE;
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
     {
         ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_LEVEL_UP);

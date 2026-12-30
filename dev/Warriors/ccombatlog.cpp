@@ -43,11 +43,11 @@ void CCombatLog::LogMessage(int nType, const CExoString& sMessage, const CExoStr
     g_pRules->Get2DArrays()->Get2DA(TWODA_COMBATLOG)->GetINTEntry(nType, "TimeStamp", &nTimeStamp);
     if (nTimeStamp > 0)
     {
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat(sLine.CStr());
+        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat(sLine.CStr());
     }
     else
     {
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat(sLine.CStr());
+        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat(sLine.CStr());
     }
 }
 

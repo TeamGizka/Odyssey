@@ -21,7 +21,7 @@ CPanelStyleMapper::~CPanelStyleMapper()
 // PC 0x00589BF0
 void CPanelStyleMapper::OnLeft(CGuiControl* pControl, long nParam)
 {
-    m_lbStyles.m_bEnabled = TRUE;
+    m_lbStyles.m_bVisible = TRUE;
 }
 
 // PC 0x0059F580

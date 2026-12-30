@@ -892,8 +892,8 @@ CPanelCustomVideo::CPanelCustomVideo(CManagerWarriors* pManager)
     m_lbOptions.SetActivateSelection(FALSE);
     InitControl(m_lbValues, "ListValues", TRUE);
     m_lbValues.SetActivateSelection(FALSE);
-    m_lblArrowLeft.m_bEnabled = FALSE;
-    m_lblArrowRight.m_bEnabled = FALSE;
+    m_lblArrowLeft.m_bVisible = FALSE;
+    m_lblArrowRight.m_bVisible = FALSE;
     CGuiButton* pOptionProto = (CGuiButton*)m_lbOptions.GetProtoItem();
     cOptionExtent = pOptionProto->m_cExtent;
     CGuiButton* pValueProto = (CGuiButton*)m_lbValues.GetProtoItem();
@@ -1412,8 +1412,8 @@ void CPanelCustomVideo::OnEnter(CGuiControl* pControl, long nParam)
 {
     CGuiLabel* pArrowLeft = &m_lblArrowLeft;
     CGuiLabel* pArrowRight = &m_lblArrowRight;
-    pArrowLeft->SetEnabledFlag(FALSE);
-    pArrowRight->SetEnabledFlag(FALSE);
+    pArrowLeft->SetVisible(FALSE);
+    pArrowRight->SetVisible(FALSE);
     if (pControl == &m_btnAccept)
     {
         m_lbValues.SetSelectedControl(-1, FALSE);
@@ -1472,10 +1472,10 @@ void CPanelCustomVideo::OnEnter(CGuiControl* pControl, long nParam)
                 cArrow.m_nLeft = cItem.m_nLeft + cList.m_nLeft;
                 cArrow.m_nTop = cItem.m_nTop + cList.m_nTop;
                 pArrowLeft->SetExtent(cArrow);
-                pArrowLeft->SetEnabledFlag(TRUE);
+                pArrowLeft->SetVisible(TRUE);
                 cArrow.m_nLeft = cList.m_nLeft + cItem.m_nLeft + cItem.m_nWidth - cArrow.m_nWidth;
                 pArrowRight->SetExtent(cArrow);
-                pArrowRight->SetEnabledFlag(TRUE);
+                pArrowRight->SetVisible(TRUE);
             }
             switch (nOption)
             {
@@ -1527,7 +1527,7 @@ void CPanelCustomVideo::OnMouseWheel(CGuiControl* pControl, long nParam)
 // PC 0x0054E670
 void CPanelCustomVideo::OnButtonClick(CGuiControl* pControl, long nParam)
 {
-    if (m_lblArrowLeft.GetEnabled())
+    if (m_lblArrowLeft.GetVisible())
     {
         CGuiExtent cArrow = m_lblArrowLeft.m_cExtent;
         CGuiMouseInfo* pMouseInfo = (CGuiMouseInfo*)nParam;

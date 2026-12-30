@@ -47,6 +47,22 @@ enum
     NUM_CHAR_MODEL_MOVES
 };
 
+// A model of the list (20 bytes).
+struct CCustomizeModelInfo
+{
+    CExoString m_sModel;                // +0
+    int m_nReserved12;                  // +12, not named yet
+    int m_nReserved16;                  // +16, not named yet
+};
+
+// Where a control moves and how long it takes (24 bytes).
+struct CCustomizeAnimationData
+{
+    CGuiExtent m_cExtent;               // +0
+    float m_fTimeAway;                  // +16
+    float m_fTimeBack;                  // +20
+};
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CPanelCharacterModelSelect
 ///////////////////////////////////////////////////////////////////////////////
@@ -79,22 +95,6 @@ public:
         int m_nStyle;                       // +8
         CExoString m_sModel;                // +12
         CExoString m_sRIM;                  // +24
-    };
-
-    // A model of the list (20 bytes).
-    struct ModelInfo
-    {
-        CExoString m_sModel;                // +0
-        int m_nReserved12;                  // +12, not named yet
-        int m_nReserved16;                  // +16, not named yet
-    };
-
-    // Where a control moves and how long it takes (24 bytes).
-    struct ControlMove
-    {
-        CGuiExtent m_cExtent;               // +0
-        float m_fTimeAway;                  // +16
-        float m_fTimeBack;                  // +20
     };
 
     CPanelCharacterModelSelect(CManagerWarriors* pManager);
@@ -189,9 +189,9 @@ public:
     CExoString m_sPointsLeft;                   // +23576
     int m_nCurrentStyle;                        // +23588
     CExoString m_sReserved23592;                // +23592
-    CExoArrayList<ModelInfo> m_lModels;         // +23604
+    CExoArrayList<CCustomizeModelInfo> m_lModels;         // +23604
     CExoArrayList<StyleInfo> m_lStyles;         // +23616
-    CExoArrayList<ControlMove> m_lMoves;        // +23628
+    CExoArrayList<CCustomizeAnimationData> m_lMoves;        // +23628
     CCustomizeData* m_pCustomData;              // +23640
 };
 

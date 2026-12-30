@@ -231,7 +231,7 @@ int CMGObjManager::LoadWeaponParams(C2DA* pModels)
 
                     bResult = bResult &&
                               pWeapons->GetFLOATEntry(nRow, MGWEAPONS_COLUMN_MAX_RATE_OF_FIRE, &pParams->m_fFireRate) &&
-                              pWeapons->GetINTEntry(nRow, MGWEAPONS_COLUMN_RAPID_FIRE, &pParams->m_nPositionType) &&
+                              pWeapons->GetINTEntry(nRow, MGWEAPONS_COLUMN_RAPID_FIRE, &pParams->m_nRapidFire) &&
                               pWeapons->GetFLOATEntry(nRow, MGWEAPONS_COLUMN_PARAM1, &pParams->m_fDuration) &&
                               pWeapons->GetFLOATEntry(nRow, MGWEAPONS_COLUMN_PARAM2, &pParams->m_fAcceleration) &&
                               pWeapons->GetFLOATEntry(nRow, MGWEAPONS_COLUMN_SPEED, &pParams->m_fSpeed) &&
@@ -254,19 +254,19 @@ int CMGObjManager::LoadWeaponParams(C2DA* pModels)
                     bResult = bResult &&
                               pWeapons->GetCExoStringEntry(nRow, MGWEAPONS_COLUMN_EXPLOSION_MODE, &pParams->m_sExplosion) &&
                               pWeapons->GetINTEntry(nRow, MGWEAPONS_COLUMN_SCORE_POINTS, &pParams->m_nScorePoints) &&
-                              pWeapons->GetCExoStringEntry(nRow, MGWEAPONS_COLUMN_EXPL_TYPE, &pParams->m_sIcon) &&
+                              pWeapons->GetCExoStringEntry(nRow, MGWEAPONS_COLUMN_EXPL_TYPE, &pParams->m_sExplosionType) &&
                               pWeapons->GetINTEntry(nRow, MGWEAPONS_COLUMN_CHI_COST, &pParams->m_nChiCost);
 
                     nEntry = -1;
                     bResult = bResult && pWeapons->GetINTEntry(nRow, MGWEAPONS_COLUMN_NAME_STRREF, &nEntry);
-                    pParams->m_nColumn16 = nEntry;
+                    pParams->m_nNameStrRef = nEntry;
 
                     bResult = bResult && pWeapons->GetCExoStringEntry(nRow, MGWEAPONS_COLUMN_ICON, &sEntry);
                     pParams->m_cResRef = CResRef(sEntry);
 
                     nEntry = -1;
                     bResult = bResult && pWeapons->GetINTEntry(nRow, MGWEAPONS_COLUMN_DESC_STRREF, &nEntry);
-                    pParams->m_nColumn19 = nEntry;
+                    pParams->m_nDescStrRef = nEntry;
 
                     int nModel = FindModel(pParams->m_sModel, pModels);
 
@@ -804,7 +804,7 @@ CMGProjectile* CMGObjManager::AddDamageOverTime(int nWeapon, Vector& vPosition, 
 
     if (nSlot != -1)
     {
-        if (m_pWeaponParams[nWeapon].m_nPositionType == 1)
+        if (m_pWeaponParams[nWeapon].m_nRapidFire == 1)
         {
             vPosition = CMGTimeLine::GeneratePosition(MGPOSITION_INSIDE_CENTER, 0.0f);
         }

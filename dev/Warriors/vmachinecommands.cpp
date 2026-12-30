@@ -8013,8 +8013,8 @@ int CVirtualMachineCommands::ExecuteCommandGetCurrentAction(int nCommandId, int 
             CExoLinkedListNode* pPosition = pActions->GetHeadPos();
             if (pAction != NULL)
             {
-                unsigned short nGroupId = pAction->m_nGroupId;
-                while (pAction != NULL && pAction->m_nGroupId == nGroupId)
+                unsigned short nGroupId = pAction->m_nGroupActionId;
+                while (pAction != NULL && pAction->m_nGroupActionId == nGroupId)
                 {
                     nAction = pAction->m_nActionId;
                     pAction = (CAIActionNode*)pActions->GetNext(pPosition);
@@ -8740,7 +8740,7 @@ int CVirtualMachineCommands::ExecuteCommandGetIsLiveContentAvailable(int nComman
     else
     {
         sAlias.Format("LIVE%d", nLivePackage);
-        CExoAliasList* pAliasList = g_pExoBase->m_pExoAliasList;
+        CExoAliasList* pAliasList = g_pExoBase->m_pcExoAliasList;
         bAvailable = pAliasList->GetAliasPath(sAlias, 0).GetLength() != 0;
     }
     if (!pVirtualMachine->StackPushInteger(bAvailable))
@@ -13598,7 +13598,7 @@ int CVirtualMachineCommands::ExecuteCommandGetRoom(int nCommandId, int nParamete
 int CVirtualMachineCommands::ExecuteCommandGetRunningRegisteredScript(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    return pVirtualMachine->StackPushInteger(g_pAppBase->GetCampaign()->m_nRunningRegisteredScript) ? 0 : VM_ERROR_STACK_PUSH;
+    return pVirtualMachine->StackPushInteger(g_pAppBase->GetCampaign()->m_bRunningRegisteredScript) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
 int g_nRunScriptVar = 0;
@@ -18466,8 +18466,8 @@ int CVirtualMachineCommands::ExecuteCommandLoadTaskGroup(int nCommandId, int nPa
                     CFloatyText cFloaty;
                     cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
                     cFloaty.m_fDuration = 2.0f;
-                    cFloaty.m_fScale = 1.8f;
-                    cFloaty.m_fHeight = 1.8f;
+                    cFloaty.m_fStartHeight = 1.8f;
+                    cFloaty.m_fEndHeight = 1.8f;
                     cFloaty.SetText(TLK_STRREF_JOURNAL_UPDATED);
                     CFloatyManager().AddElementFireAndForget(cFloaty);
                     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
@@ -18494,8 +18494,8 @@ int CVirtualMachineCommands::ExecuteCommandLoadTaskGroup(int nCommandId, int nPa
                         CFloatyText cFloaty;
                         cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
                         cFloaty.m_fDuration = 2.0f;
-                        cFloaty.m_fScale = 1.8f;
-                        cFloaty.m_fHeight = 1.8f;
+                        cFloaty.m_fStartHeight = 1.8f;
+                        cFloaty.m_fEndHeight = 1.8f;
                         cFloaty.SetText(TLK_STRREF_JOURNAL_UPDATED);
                         CFloatyManager().AddElementFireAndForget(cFloaty);
                         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
@@ -19384,9 +19384,9 @@ int CVirtualMachineCommands::ExecuteCommandPrintFloat(int nCommandId, int nParam
             sFormat.Format("PRINTFLOAT: %%%1d.%02df\n", nWidth, nDecimals);
         }
     }
-    CExoString* pLog = &g_pExoBase->GetExoDebug()->m_sLogDirectory;
+    CExoString* pLog = &g_pExoBase->GetExoDebug()->m_sLogString;
     pLog->DummyFormat(sFormat.CStr(), fFloat);
-    g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::LOG_LOG);
+    g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString, CExoDebug::LOG_LOG);
     g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::LOG_LOG);
     return 0;
 }
@@ -19408,14 +19408,14 @@ int CVirtualMachineCommands::ExecuteCommandPrintInteger(int nCommandId, int nPar
     }
     if (bPrepend == TRUE)
     {
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("PRINTINTEGER: %d\n", nInteger);
-        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::LOG_LOG);
+        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("PRINTINTEGER: %d\n", nInteger);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString, CExoDebug::LOG_LOG);
         g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::LOG_LOG);
     }
     else
     {
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%d\n", nInteger);
-        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::LOG_LOG);
+        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("%d\n", nInteger);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString, CExoDebug::LOG_LOG);
         g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::LOG_LOG);
     }
     return 0;
@@ -19431,9 +19431,9 @@ int CVirtualMachineCommands::ExecuteCommandPrintLogEntry(int nCommandId, int nPa
         return VM_ERROR_STACK_POP;
     }
     CExoString sTimeStamp = g_pExoBase->GetExoDebug()->GetCurrentTimeStamp(": ");
-    CExoString* pLog = &g_pExoBase->GetExoDebug()->m_sLogDirectory;
+    CExoString* pLog = &g_pExoBase->GetExoDebug()->m_sLogString;
     pLog->DummyFormat("%s %s\n", sTimeStamp.CStr(), sLogEntry.CStr());
-    g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::LOG_LOG);
+    g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString, CExoDebug::LOG_LOG);
     g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::LOG_LOG);
     return 0;
 }
@@ -19455,14 +19455,14 @@ int CVirtualMachineCommands::ExecuteCommandPrintObject(int nCommandId, int nPara
     }
     if (bPrepend == TRUE)
     {
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("PRINTOBJECT: %x\n", oidObject);
-        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::LOG_LOG);
+        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("PRINTOBJECT: %x\n", oidObject);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString, CExoDebug::LOG_LOG);
         g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::LOG_LOG);
     }
     else
     {
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%x\n", oidObject);
-        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::LOG_LOG);
+        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("%x\n", oidObject);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString, CExoDebug::LOG_LOG);
         g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::LOG_LOG);
     }
     return 0;
@@ -19484,7 +19484,7 @@ int CVirtualMachineCommands::ExecuteCommandPrintString(int nCommandId, int nPara
         return VM_ERROR_STACK_POP;
     }
     AurPostString(sString.CStr(), 5, 24, 1.0f);
-    CExoString* pLog = &g_pExoBase->GetExoDebug()->m_sLogDirectory;
+    CExoString* pLog = &g_pExoBase->GetExoDebug()->m_sLogString;
     if (bPrepend == TRUE)
     {
         pLog->DummyFormat("PRINTSTRING: %s\n", sString.CStr());
@@ -19493,7 +19493,7 @@ int CVirtualMachineCommands::ExecuteCommandPrintString(int nCommandId, int nPara
     {
         pLog->DummyFormat("%s\n", sString.CStr());
     }
-    g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::LOG_LOG);
+    g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString, CExoDebug::LOG_LOG);
     g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::LOG_LOG);
     return 0;
 }
@@ -19515,14 +19515,14 @@ int CVirtualMachineCommands::ExecuteCommandPrintVector(int nCommandId, int nPara
     }
     if (bPrepend == TRUE)
     {
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("PRINTVECTOR: %.3f, %.3f, %.3f\n", vVector.m_fX, vVector.m_fY, vVector.m_fZ);
-        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::LOG_LOG);
+        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("PRINTVECTOR: %.3f, %.3f, %.3f\n", vVector.m_fX, vVector.m_fY, vVector.m_fZ);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString, CExoDebug::LOG_LOG);
         g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::LOG_LOG);
     }
     else
     {
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%.3f, %.3f, %.3f\n", vVector.m_fX, vVector.m_fY, vVector.m_fZ);
-        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::LOG_LOG);
+        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("%.3f, %.3f, %.3f\n", vVector.m_fX, vVector.m_fY, vVector.m_fZ);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString, CExoDebug::LOG_LOG);
         g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::LOG_LOG);
     }
     return 0;
@@ -21644,7 +21644,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCounter(int nCommandId, int 
     }
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
-        ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_lblCount.SetEnabledFlag(TRUE);
+        ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_lblCount.SetVisible(TRUE);
         ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_nCombatCounter = nCounter;
     }
     return 0;
@@ -21727,7 +21727,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCounterOn(int nCommandId, in
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
         CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
-        pPanel->m_lblCount.m_bEnabled = bOn;
+        pPanel->m_lblCount.m_bVisible = bOn;
     }
     return 0;
 }
@@ -24179,8 +24179,8 @@ int CVirtualMachineCommands::ExecuteCommandShowChapterScreen(int nCommandId, int
     int nText;
     float fScrollSpeed;
     int nSkippable;
-    int nOverrideTitleColor = FALSE;
-    int nOverrideTextColor = FALSE;
+    BOOL bOverrideTitleColor = FALSE;
+    BOOL bOverrideTextColor = FALSE;
     CExoString sGuiOverride("");
     BOOL bOverrideGUI = FALSE;
 
@@ -24210,7 +24210,7 @@ int CVirtualMachineCommands::ExecuteCommandShowChapterScreen(int nCommandId, int
     }
     if (nParameters > 6)
     {
-        if (!pVirtualMachine->StackPopInteger(&nOverrideTitleColor))
+        if (!pVirtualMachine->StackPopInteger(&bOverrideTitleColor))
         {
             return VM_ERROR_STACK_POP;
         }
@@ -24218,7 +24218,7 @@ int CVirtualMachineCommands::ExecuteCommandShowChapterScreen(int nCommandId, int
         {
             return VM_ERROR_STACK_POP;
         }
-        if (!pVirtualMachine->StackPopInteger(&nOverrideTextColor))
+        if (!pVirtualMachine->StackPopInteger(&bOverrideTextColor))
         {
             return VM_ERROR_STACK_POP;
         }
@@ -24240,11 +24240,11 @@ int CVirtualMachineCommands::ExecuteCommandShowChapterScreen(int nCommandId, int
     }
     if (bOverrideGUI)
     {
-        g_pAppBase->GetGuiManager()->ShowChapterScreen(nTitle, nText, sSound, fScrollSpeed, nSkippable, sBackground, nOverrideTitleColor, vTitleColor, nOverrideTextColor, vTextColor, FALSE, sGuiOverride);
+        g_pAppBase->GetGuiManager()->ShowChapterScreen(nTitle, nText, sSound, fScrollSpeed, nSkippable, sBackground, bOverrideTitleColor, vTitleColor, bOverrideTextColor, vTextColor, FALSE, sGuiOverride);
     }
     else
     {
-        g_pAppBase->GetGuiManager()->ShowChapterScreen(nTitle, nText, sSound, fScrollSpeed, nSkippable, sBackground, nOverrideTitleColor, vTitleColor, nOverrideTextColor, vTextColor, FALSE, "chapscreen");
+        g_pAppBase->GetGuiManager()->ShowChapterScreen(nTitle, nText, sSound, fScrollSpeed, nSkippable, sBackground, bOverrideTitleColor, vTitleColor, bOverrideTextColor, vTextColor, FALSE, "chapscreen");
     }
     return 0;
 }
@@ -24429,7 +24429,7 @@ int CVirtualMachineCommands::ExecuteCommandSpeakOneLinerConversation(int nComman
         bShowText = (bShowText != FALSE);
     }
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
-    if (pObject != NULL && pObject->GetCGameObject_AI() != NULL && !pObject->GetLockOrientation())
+    if (pObject != NULL && pObject->GetCGameObject_AI() != NULL && !pObject->GetHasDelayedConversation())
     {
         unsigned long oidSelf = pObject->m_oidSelf.m_nId;
         if (pObject->GetConversationOwner() != oidSelf)
@@ -24440,7 +24440,7 @@ int CVirtualMachineCommands::ExecuteCommandSpeakOneLinerConversation(int nComman
             }
             if (!sDialogResRef.IsEmpty())
             {
-                pObject->SetLockOrientation(TRUE);
+                pObject->SetHasDelayedConversation(TRUE);
                 pObject->GetCGameObject_AI()->AcquireVOSoundBank(sDialogResRef);
                 CScriptEvent* pScriptEvent = new CScriptEvent;
                 pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ONELINER;
@@ -29119,7 +29119,7 @@ int CVirtualMachineCommands::ExecuteCommandSetResistanceOverride(int nCommandId,
     CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
     if (pCreature != NULL)
     {
-        pCreature->m_nLastDamageTaken = bResistanceOverridden;
+        pCreature->m_bResistanceOverridden = bResistanceOverridden;
     }
     return 0;
 }
@@ -29137,7 +29137,7 @@ int CVirtualMachineCommands::ExecuteCommandGetResistanceOverride(int nCommandId,
     CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidCreature);
     if (pCreature != NULL)
     {
-        bResistanceOverridden = pCreature->m_nLastDamageTaken;
+        bResistanceOverridden = pCreature->m_bResistanceOverridden;
     }
     if (!pVirtualMachine->StackPushInteger(bResistanceOverridden))
     {

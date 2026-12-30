@@ -77,7 +77,7 @@ CPanelMaster::CPanelMaster(CGuiManager* pManager)
     m_btnStyles.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMaster::OnStyles);
     m_btnStyles.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelMaster::OnStyles);
     m_btnStyles.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMaster::OnEnter);
-    m_btnStyles.SetEnabledFlag(FALSE);
+    m_btnStyles.SetVisible(FALSE);
     StopLoadFromLayout();
     m_lbGames.SetClickSelectItems(TRUE);
     m_lbGames.SetActivateSelection(TRUE);

@@ -6,7 +6,7 @@
 template <class T> class SafePointer
 {
 public:
-    SafePointer()  // PC 0x004204E0  Xbox 0x0027F830
+    SafePointer()  // PC 0x005A1A30  Xbox 0x0027F830
         : m_pObject(NULL)
     {
     }

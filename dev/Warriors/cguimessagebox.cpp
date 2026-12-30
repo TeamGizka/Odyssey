@@ -84,7 +84,7 @@ void CPanelConfirmation::OnSelectButton(CGuiControl* pControl, long nParam)
 void CPanelConfirmation::OnBackButton(CGuiControl* pControl, long nParam)
 {
     bool bPressed = nParam < -1 || nParam > 1 || nParam > 0;
-    if (bPressed && m_btnNo.GetEnabled())
+    if (bPressed && m_btnNo.GetVisible())
     {
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_STATIC);
@@ -132,7 +132,7 @@ void CPanelConfirmation::InitSize()
     cPanel.m_nWidth = cLabel.m_nWidth + 40;
     int nYesWidth = m_btnYes.m_cExtent.m_nWidth;
     int nButtonsWidth = nYesWidth + 4 * m_pBackground->GetBorderDim();
-    if (m_btnNo.GetEnabled())
+    if (m_btnNo.GetVisible())
     {
         nButtonsWidth += m_btnNo.m_cExtent.m_nWidth;
     }
@@ -169,11 +169,11 @@ void CPanelConfirmation::SetTextLabel(CExoString sText)
 // PC 0x00533C00
 void CPanelConfirmation::HideCancelButton(BOOL bHide)
 {
-    if (bHide == m_btnNo.GetEnabled())
+    if (bHide == m_btnNo.GetVisible())
     {
         if (bHide)
         {
-            m_btnNo.SetEnabledFlag(FALSE);
+            m_btnNo.SetVisible(FALSE);
             if (m_pActiveControl == &m_btnNo)
             {
                 SetActiveControl(&m_btnYes, FALSE);
@@ -181,7 +181,7 @@ void CPanelConfirmation::HideCancelButton(BOOL bHide)
         }
         else
         {
-            m_btnNo.SetEnabledFlag(TRUE);
+            m_btnNo.SetVisible(TRUE);
         }
         RecenterButtons();
     }
@@ -212,7 +212,7 @@ void CPanelConfirmation::RecenterButtons()
     CGuiExtent cNo = m_btnNo.m_cExtent;
     cYes.m_nTop = m_lblConfirmation.m_cExtent.m_nTop + m_lblConfirmation.m_cExtent.m_nHeight + 10;
     cNo.m_nTop = cYes.m_nTop;
-    if (m_btnNo.GetEnabled())
+    if (m_btnNo.GetVisible())
     {
         int nGap = (m_cExtent.m_nWidth - cYes.m_nWidth - cNo.m_nWidth) / 3;
         cYes.m_nLeft = nGap;

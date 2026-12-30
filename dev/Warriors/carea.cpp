@@ -755,7 +755,7 @@ void CArea::ActivateArea(CAurScene* pScene, const CExoString& sWaypoint)
             g_pExoSound->AcquireSoundSet("SS_J0S_WULOTUS", &pAreaSoundSet);
         }
 
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("---Done Activating Area (%s)---\n", m_sTag.CStr());
+        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("---Done Activating Area (%s)---\n", m_sTag.CStr());
     }
 }
 

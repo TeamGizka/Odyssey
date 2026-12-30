@@ -69,7 +69,7 @@ CPanelAmulet::CPanelAmulet(CManagerWarriors* pManager)
     InitControl(m_lblAmulet, "LabelAmulet", TRUE);
     m_lblAmulet.SetExtent(*(CGuiExtent*)s_anAmuletExtent);
     InitControl(m_lblInfoPopup, "LabelInfoPopup", TRUE);
-    m_lblInfoPopup.SetEnabledFlag(FALSE);
+    m_lblInfoPopup.SetVisible(FALSE);
 
     InitControl(m_ppInventoryButtons[0][0], "Button_1_1", TRUE);
     InitControl(m_ppInventoryButtons[0][1], "Button_1_2", TRUE);
@@ -357,7 +357,7 @@ void CPanelAmulet::SetAmuletType(int nType)
     {
         CExoString sTag = sButton + CExoString(nSlot + 1);
         InitControl(m_pOpenButtons[nSlot], sTag, TRUE);
-        m_pOpenButtons[nSlot].SetEnabledFlag(FALSE);
+        m_pOpenButtons[nSlot].SetVisible(FALSE);
         m_pOpenButtons[nSlot].SetUserData(nSlot);
     }
     switch (nType)
@@ -375,8 +375,8 @@ void CPanelAmulet::SetAmuletType(int nType)
         break;
     }
     case 3:
-        m_pOpenButtons[3].SetEnabledFlag(TRUE);
-        m_pOpenButtons[4].SetEnabledFlag(TRUE);
+        m_pOpenButtons[3].SetVisible(TRUE);
+        m_pOpenButtons[4].SetVisible(TRUE);
         m_pOpenButtons[3].AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelAmulet::OnSelectOpenButton);
         m_pOpenButtons[4].AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelAmulet::OnSelectOpenButton);
         SendControlToBack(&m_pOpenButtons[4]);
@@ -384,9 +384,9 @@ void CPanelAmulet::SetAmuletType(int nType)
         // the first slots as well
     case 1:
     case 2:
-        m_pOpenButtons[0].SetEnabledFlag(TRUE);
-        m_pOpenButtons[1].SetEnabledFlag(TRUE);
-        m_pOpenButtons[2].SetEnabledFlag(TRUE);
+        m_pOpenButtons[0].SetVisible(TRUE);
+        m_pOpenButtons[1].SetVisible(TRUE);
+        m_pOpenButtons[2].SetVisible(TRUE);
         m_pOpenButtons[0].AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelAmulet::OnSelectOpenButton);
         m_pOpenButtons[1].AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelAmulet::OnSelectOpenButton);
         m_pOpenButtons[2].AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelAmulet::OnSelectOpenButton);

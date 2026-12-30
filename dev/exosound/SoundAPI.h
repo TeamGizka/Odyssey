@@ -55,7 +55,7 @@ void SOUNDAPI_Unload(unsigned long nSound);
 void SOUNDAPI_PauseAll(bool bPause);
 void SOUNDAPI_Pause(unsigned long nSound, bool bPause);
 void SOUNDAPI_UpdateAllStreams();
-unsigned long SOUNDAPI_Load(char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_INSTANCES nInstances, int nPriority);
+unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_INSTANCES nInstances, int nPriority);
 unsigned long SOUNDAPI_DuplicateLoad(unsigned long nSound, SOUNDAPI_TYPE nNewType, SOUNDAPI_INSTANCES nInstances, int nPriority);
 unsigned long SOUNDAPI_Play(unsigned long nSound, bool bLoop, bool bMute);
 bool SOUNDAPI_IsLoaded(unsigned long nSound);

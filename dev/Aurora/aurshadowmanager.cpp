@@ -52,7 +52,7 @@ void CShadowGraft::CreateInlineList()
         while (nParts != 0)
         {
             Part* pPart = lstParts[0];
-            int nNodeID = pPart->m_pNode->m_nNodeID;
+            int nNodeID = pPart->m_pMdlNode->m_nNodeID;
             int nCount = m_lstShadowParts.GetSize();
             if (nNodeID >= nCount)
             {

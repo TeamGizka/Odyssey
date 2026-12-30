@@ -89,11 +89,11 @@ CPanelCombatStyleSelector1::CPanelCombatStyleSelector1(CManagerWarriors* pManage
     InitControl(m_lblDown, "LabelDown", TRUE);
     InitControl(m_lblFlash, "LabelFlash", TRUE);
     InitControl(m_lblExploreDir, "lExploreDir", TRUE);
-    m_lblCrossLeft.m_bEnabled = FALSE;
-    m_lblCrossRight.m_bEnabled = FALSE;
-    m_lblCrossUp.m_bEnabled = FALSE;
-    m_lblCrossDown.m_bEnabled = FALSE;
-    m_lblCross.m_bEnabled = FALSE;
+    m_lblCrossLeft.m_bVisible = FALSE;
+    m_lblCrossRight.m_bVisible = FALSE;
+    m_lblCrossUp.m_bVisible = FALSE;
+    m_lblCrossDown.m_bVisible = FALSE;
+    m_lblCross.m_bVisible = FALSE;
 
     AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelCombatStyleSelector1::OnUp);
     AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelCombatStyleSelector1::OnDown);
@@ -125,11 +125,11 @@ CPanelCombatStyleSelector1::CPanelCombatStyleSelector1(CManagerWarriors* pManage
     }
     StopLoadFromLayout();
 
-    m_lblCrossLeft.m_bEnabled = FALSE;
-    m_lblCrossRight.m_bEnabled = FALSE;
-    m_lblCrossUp.m_bEnabled = FALSE;
-    m_lblCrossDown.m_bEnabled = FALSE;
-    m_lblCross.m_bEnabled = FALSE;
+    m_lblCrossLeft.m_bVisible = FALSE;
+    m_lblCrossRight.m_bVisible = FALSE;
+    m_lblCrossUp.m_bVisible = FALSE;
+    m_lblCrossDown.m_bVisible = FALSE;
+    m_lblCross.m_bVisible = FALSE;
     SetActiveControl(&m_lblStyleName, FALSE);
     m_lblFlash.AddEventFade(1.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
     SetupIcons(TRUE);
@@ -392,11 +392,11 @@ void CPanelCombatStyleSelector1::Update(float fElapsed)
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer != NULL && !pPlayer->GetCombatState())
         {
-            m_lblExploreDir.m_bEnabled = TRUE;
+            m_lblExploreDir.m_bVisible = TRUE;
         }
         else
         {
-            m_lblExploreDir.m_bEnabled = FALSE;
+            m_lblExploreDir.m_bVisible = FALSE;
         }
     }
     BOOL bGamepad = g_pExoBase->GetTlkTable()->m_nDevice == CTlkTable::INPUT_DEVICE_GAMEPAD;
@@ -775,7 +775,7 @@ BOOL CPanelCombatStyleSelector1::IsIconDisabled(int nStyleId)
 int CPanelCombatStyleSelector1::GetTopOfStyleName()
 {
     int nTop = GUI_SCREEN_HEIGHT;
-    if (GetVisible() && m_lblStyleName.GetEnabled())
+    if (GetVisible() && m_lblStyleName.GetVisible())
     {
         nTop = m_lblStyleName.m_cExtent.m_nTop;
     }
@@ -940,11 +940,11 @@ void CPanelCombatStyleSelector1::ActivateDirectionCombat(int nDirection)
         m_lblCrossRight.m_cBorder.m_cParams.SetAlpha(fRight);
         m_lblCrossUp.m_cBorder.m_cParams.SetAlpha(fUp);
         m_lblCrossDown.m_cBorder.m_cParams.SetAlpha(fDown);
-        m_lblCross.SetEnabledFlag(bNone);
-        m_lblCrossLeft.SetEnabledFlag(bLeft);
-        m_lblCrossRight.SetEnabledFlag(bRight);
-        m_lblCrossUp.SetEnabledFlag(bUp);
-        m_lblCrossDown.SetEnabledFlag(bDown);
+        m_lblCross.SetVisible(bNone);
+        m_lblCrossLeft.SetVisible(bLeft);
+        m_lblCrossRight.SetVisible(bRight);
+        m_lblCrossUp.SetVisible(bUp);
+        m_lblCrossDown.SetVisible(bDown);
     }
     if (nDirection >= 0)
     {
@@ -957,7 +957,7 @@ void CPanelCombatStyleSelector1::ActivateDirectionExplore(int nDirection)
 {
     if (m_showingCross)
     {
-        m_lblCross.m_bEnabled = TRUE;
+        m_lblCross.m_bVisible = TRUE;
     }
     SetExploreCursor(nDirection);
     if (nDirection >= 0)
@@ -984,12 +984,12 @@ void CPanelCombatStyleSelector1::ShowCross(BOOL bShow)
         for (i = 0; i < m_lIcons.num; i++)
         {
             CGuiLabel* pLabel = &m_lIcons[i];
-            pLabel->m_bEnabled = FALSE;
+            pLabel->m_bVisible = FALSE;
         }
         for (i = 0; i < m_lHotKeys.num; i++)
         {
             CGuiLabel* pLabel = &m_lHotKeys[i];
-            pLabel->m_bEnabled = FALSE;
+            pLabel->m_bVisible = FALSE;
         }
     }
     else
@@ -997,23 +997,23 @@ void CPanelCombatStyleSelector1::ShowCross(BOOL bShow)
         for (i = 0; i < m_lIcons.num; i++)
         {
             CGuiLabel* pLabel = &m_lIcons[i];
-            pLabel->m_bEnabled = TRUE;
+            pLabel->m_bVisible = TRUE;
         }
         for (i = 0; i < m_lHotKeys.num; i++)
         {
             CGuiLabel* pLabel = &m_lHotKeys[i];
-            pLabel->m_bEnabled = TRUE;
+            pLabel->m_bVisible = TRUE;
         }
-        m_lblCross.m_bEnabled = FALSE;
-        m_lblCrossLeft.m_bEnabled = FALSE;
-        m_lblCrossRight.m_bEnabled = FALSE;
-        m_lblCrossUp.m_bEnabled = FALSE;
-        m_lblCrossDown.m_bEnabled = FALSE;
-        m_lblLeft.m_bEnabled = FALSE;
-        m_lblRight.m_bEnabled = FALSE;
-        m_lblUp.m_bEnabled = FALSE;
-        m_lblDown.m_bEnabled = FALSE;
-        m_lblExploreDir.m_bEnabled = FALSE;
+        m_lblCross.m_bVisible = FALSE;
+        m_lblCrossLeft.m_bVisible = FALSE;
+        m_lblCrossRight.m_bVisible = FALSE;
+        m_lblCrossUp.m_bVisible = FALSE;
+        m_lblCrossDown.m_bVisible = FALSE;
+        m_lblLeft.m_bVisible = FALSE;
+        m_lblRight.m_bVisible = FALSE;
+        m_lblUp.m_bVisible = FALSE;
+        m_lblDown.m_bVisible = FALSE;
+        m_lblExploreDir.m_bVisible = FALSE;
     }
     SetupIcons(TRUE);
 }
@@ -1034,11 +1034,11 @@ void CPanelCombatStyleSelector1::SetupDirection(int nDirection)
     {
         m_aRequirements[nDirection].m_nFocus = pPlayer->GetRequirementForStyle(nStyle, STAT_FOCUS, NULL);
         m_aRequirements[nDirection].m_nChi = pPlayer->GetRequirementForStyle(nStyle, STAT_CHI, NULL);
-        pLabel->m_bEnabled = TRUE;
+        pLabel->m_bVisible = TRUE;
         if (!m_showingCross)
         {
             CGuiLabel* pHotKey = &m_lHotKeys[nDirection];
-            pHotKey->m_bEnabled = TRUE;
+            pHotKey->m_bVisible = TRUE;
         }
         int nIndex = pPlayer->GetStyleIndexOfStyleID(nStyle);
         CStyleDescriptor* pStyle = pPlayer->m_lStyles[nIndex];
@@ -1062,13 +1062,13 @@ void CPanelCombatStyleSelector1::SetupDirection(int nDirection)
     }
     else
     {
-        pLabel->m_bEnabled = FALSE;
+        pLabel->m_bVisible = FALSE;
         pLabel->m_cBorder.SetFillImage("");
         //
         if (!m_showingCross)
         {
             CGuiLabel* pHotKey = &m_lHotKeys[nDirection];
-            pHotKey->m_bEnabled = FALSE;
+            pHotKey->m_bVisible = FALSE;
         }
     }
 }

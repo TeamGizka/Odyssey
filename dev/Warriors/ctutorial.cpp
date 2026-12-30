@@ -354,8 +354,8 @@ void CTutorial::ShowTutorial_Move(unsigned long nStrRef)
     cFloaty.m_sText = lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender());
     cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
     cFloaty.m_fDuration = 2.0f;
-    cFloaty.m_fScale = 1.8f;
-    cFloaty.m_fHeight = 2.5f;
+    cFloaty.m_fStartHeight = 1.8f;
+    cFloaty.m_fEndHeight = 2.5f;
 
     CFloatyManager cFloatyManager;
     cFloatyManager.AddElementFireAndForget(cFloaty);

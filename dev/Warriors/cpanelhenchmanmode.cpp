@@ -138,7 +138,7 @@ void CPanelHenchmanMode::ResizeToIdeal()
     CGuiExtent cExtent = m_lblOk.m_cExtent;
     cExtent.m_nTop += nDelta;
     m_lblOk.SetExtent(cExtent);
-    m_lblOk.m_bEnabled = FALSE;
+    m_lblOk.m_bVisible = FALSE;
 
     cExtent = m_lblOkText.m_cExtent;
     cExtent.m_nTop += nDelta;
@@ -150,7 +150,7 @@ void CPanelHenchmanMode::ResizeToIdeal()
     cExtent = m_lblCancel.m_cExtent;
     cExtent.m_nTop += nDelta;
     m_lblCancel.SetExtent(cExtent);
-    m_lblCancel.m_bEnabled = FALSE;
+    m_lblCancel.m_bVisible = FALSE;
 
     cExtent = m_lblCancelText.m_cExtent;
     cExtent.m_nTop += nDelta;

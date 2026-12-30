@@ -2154,7 +2154,7 @@ public:
     static const int DIALOG_LOG;
     static const int MAX_LOG_FILES;
 
-    CExoString m_sLogDirectory;
+    CExoString m_sLogString;
     BOOL m_bFilesOpen;
     BOOL m_bEnabled;
     CExoArrayList<CExoFile*> m_aLogFiles;
@@ -2181,18 +2181,18 @@ public:
     unsigned short GetResTypeFromExtension(const CExoString& sExtension);
     void LoadAliases(CIniParser& iniFile);
     CExoRand* GetExoRand() { return &m_cExoRand; }
-    CExoDebug* GetExoDebug() { return m_pExoDebug; }
+    CExoDebug* GetExoDebug() { return m_pcExoDebug; }
     CTlkTable* GetTlkTable() { return m_pTlkTable; }
-    CExoAliasList* GetExoAliasList() { return m_pExoAliasList; }
-    CExoTimers* GetExoTimers() { return m_pExoTimers; }
-    CExoIni* m_pExoIni;
-    CExoTimers* m_pExoTimers;
-    CExoDebug* m_pExoDebug;
-    CExoAliasList* m_pExoAliasList;
+    CExoAliasList* GetExoAliasList() { return m_pcExoAliasList; }
+    CExoTimers* GetExoTimers() { return m_pcExoTimers; }
+    CExoIni* m_pcExoIni;
+    CExoTimers* m_pcExoTimers;
+    CExoDebug* m_pcExoDebug;
+    CExoAliasList* m_pcExoAliasList;
     CTlkTable* m_pTlkTable;
     void* m_pReserved;
     int m_nResTypes;
-    unsigned short* m_pResourceTypes;
+    unsigned short* m_pnResTypes;
     CExoString* m_psResTypeNames;
     CExoRand m_cExoRand;
 

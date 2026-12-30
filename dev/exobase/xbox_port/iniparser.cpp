@@ -379,7 +379,7 @@ char* CIniParser::FindNextEntry(const char* szEntry)
 // PC 0x0065C550
 int CIniParser::ReadIniEntryFromSection(char* szValue, char* szSection, char* szEntry, BOOL bKeepCase)
 {
-    int nResult = FALSE;
+    BOOL bResult = FALSE;
 
     *szValue = 0;
     if (m_pBuffer != NULL && szSection != NULL)
@@ -391,16 +391,16 @@ int CIniParser::ReadIniEntryFromSection(char* szValue, char* szSection, char* sz
         if (szFound != NULL)
         {
             strcpy(szValue, szFound);
-            nResult = TRUE;
+            bResult = TRUE;
         }
     }
-    return nResult;
+    return bResult;
 }
 
 // PC 0x0065C5B0
 int CIniParser::ReadIniEntry(char* szValue, char* szFile, char* szSection, char* szEntry, BOOL bKeepCase, BOOL bLoadFile)
 {
-    int nResult = FALSE;
+    BOOL bResult = FALSE;
 
     if (bLoadFile)
     {
@@ -420,7 +420,7 @@ int CIniParser::ReadIniEntry(char* szValue, char* szFile, char* szSection, char*
             if (szFound != NULL)
             {
                 strcpy(szValue, szFound);
-                nResult = TRUE;
+                bResult = TRUE;
             }
         }
     }
@@ -429,7 +429,7 @@ int CIniParser::ReadIniEntry(char* szValue, char* szFile, char* szSection, char*
         free(m_pBuffer);
         m_pBuffer = NULL;
     }
-    return nResult;
+    return bResult;
 }
 
 // Writes the whole file again with the entry changed or added

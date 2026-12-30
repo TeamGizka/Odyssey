@@ -99,7 +99,7 @@ void CPanelInventory::BuildItemList()
     CInventorySlot* pSlot = pPlayer->GetCGameObject_Inventory()->GetFirst();
     if (m_nFilter == FILTER_PLOT)
     {
-        m_btnFilter.m_bEnabled = FALSE;
+        m_btnFilter.m_bVisible = FALSE;
         CGuiExtent cExtent = m_btnBack.m_cExtent;
         cExtent.m_nLeft = (m_cExtent.m_nWidth - cExtent.m_nWidth) / 2;
         m_btnBack.SetExtent(cExtent);
@@ -295,16 +295,16 @@ void CPanelInventory::SetDescription(unsigned long nStrRef)
 void CPanelInventory::CheckFilterButton()
 {
     BOOL bShowFilter = m_lFilters.GetSize() > 1;
-    m_lblA.SetEnabledFlag(bShowFilter);
-    m_lblAText.SetEnabledFlag(bShowFilter);
-    m_lblFilter.SetEnabledFlag(bShowFilter);
-    m_lblFilterBack.SetEnabledFlag(bShowFilter);
+    m_lblA.SetVisible(bShowFilter);
+    m_lblAText.SetVisible(bShowFilter);
+    m_lblFilter.SetVisible(bShowFilter);
+    m_lblFilterBack.SetVisible(bShowFilter);
 
     CGuiExtent cItems = m_lbItems.m_cExtent;
     CGuiExtent cDesc = m_lbDesc.m_cExtent;
     int nBottom = cItems.m_nTop + cItems.m_nHeight;
     int nTop;
-    if (m_lblFilterBack.GetEnabled())
+    if (m_lblFilterBack.GetVisible())
     {
         nTop = m_lblFilterBack.m_cExtent.m_nTop + m_lblFilterBack.m_cExtent.m_nHeight;
     }

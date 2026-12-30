@@ -47,7 +47,7 @@
 // The room for the model above the panel.
 #define MODELVIEW_TOP               -16
 
-// CCharacterSelectPlayer::m_nSelectable
+// CPlayerSelectData::m_nSelectable
 #define PLAYER_SELECTABLE_ALWAYS    1
 #define PLAYER_SELECTABLE_PREORDER  2
 
@@ -681,7 +681,7 @@ CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
     m_btnHelp.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnHelp);
     m_btnHelp.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnHelp);
     m_btnHelp.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnEnter);
-    m_btnHelp.SetEnabledFlag(FALSE);
+    m_btnHelp.SetVisible(FALSE);
     m_btnMaster.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnMaster);
     m_btnMaster.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnMaster);
     m_btnMaster.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnEnter);
@@ -744,7 +744,7 @@ CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
     m_nReserved16600 = 0;
     UpdateStats(0);
     g_pAppBase->m_bInMainMenu = FALSE;
-    m_lblDescription.SetEnabledFlag(FALSE);
+    m_lblDescription.SetVisible(FALSE);
     ClearCustomData();
 }
 
@@ -912,7 +912,7 @@ void CPanelCharacterSelect::OnSelectButton(CGuiControl* pControl, long nParam)
         if (bAvailable && m_lPlayers[m_nCurrentPlayer]->m_nSelectable)
         {
             m_pManager->PlayGuiSound(GUI_SOUND_A_BUTTON);
-            CCharacterSelectPlayer* pPlayer = m_lPlayers[m_nCurrentPlayer];
+            CPlayerSelectData* pPlayer = m_lPlayers[m_nCurrentPlayer];
             CExoString sName = g_pExoBase->GetTlkTable()->GetSimpleString(pPlayer->m_nNameStrRef, TRUE, 0);
             if (E3 != BUILDTYPE_E3 && !Kiosk)
             {
@@ -1083,7 +1083,7 @@ void CPanelCharacterSelect::CreatePlayersFrom2DA()
         p2DA->GetINTEntry(nRow, PLAYERS_SELECTABLE, &nSelectable);
         if (nSelectable == PLAYER_SELECTABLE_ALWAYS || (Preorder && nSelectable == PLAYER_SELECTABLE_PREORDER))
         {
-            CCharacterSelectPlayer* pPlayer = new CCharacterSelectPlayer;
+            CPlayerSelectData* pPlayer = new CPlayerSelectData;
             pPlayer->m_nRow = nRow;
             int nAppearance;
             pPlayer->m_nAppearance = p2DA->GetINTEntry(nRow, PLAYERS_APPEARANCE, &nAppearance) ? nAppearance : 0;
@@ -1150,7 +1150,7 @@ void CPanelCharacterSelect::SetToPlayer(int nPlayer)
     if (nPlayer >= 0 && nPlayer < m_lPlayers.num)
     {
         m_nCurrentPlayer = nPlayer;
-        CCharacterSelectPlayer* pPlayer = m_lPlayers[nPlayer];
+        CPlayerSelectData* pPlayer = m_lPlayers[nPlayer];
         m_btnName.m_cText.m_cParams.SetStrRef(pPlayer->m_nNameStrRef);
         unsigned int nStyle1StrRef;
         unsigned int nStyle2StrRef;
@@ -1210,7 +1210,7 @@ void CPanelCharacterSelect::SetDescription(int nPlayer)
         unsigned int nStyle2Name;
         if (nPlayer >= 0)
         {
-            CCharacterSelectPlayer* pPlayer = m_lPlayers[nPlayer];
+            CPlayerSelectData* pPlayer = m_lPlayers[nPlayer];
             nDescription = pPlayer->m_nDescriptionStrRef;
             CCombat* pCombat = g_pAppBase->GetCombat();
             int nStyle1 = pPlayer->m_nStyle1;
@@ -1292,7 +1292,7 @@ void CPanelCharacterSelect::SetValidRangesOnProgressBars()
     int nMax = 0;
     for (int nPlayer = 0; nPlayer < nCount; nPlayer++)
     {
-        CCharacterSelectPlayer* pPlayer = m_lPlayers[nPlayer];
+        CPlayerSelectData* pPlayer = m_lPlayers[nPlayer];
         int nTotal = pPlayer->m_nBody + pPlayer->m_nMind + pPlayer->m_nSpirit;
         if (nMax < nTotal)
         {

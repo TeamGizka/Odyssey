@@ -79,31 +79,31 @@ public:
     void SetImpactScript(const CExoString& sValue) { m_cImpactScript = sValue; }
     const char* GetImpactScript() { return m_cImpactScript.GetResRefStr(); }
     void SetReserved100(const CExoString& sValue) { m_sReserved100 = sValue; }
-    void SetNextMove(int nValue) { m_nNextMove = nValue; }
-    int GetNextMove() { return m_nNextMove; }  // name inferred: getter of SetNextMove, no symbol in the Android or Mac builds
+    void SetEffectId(int nValue) { m_nEffectId = nValue; }
+    int GetEffectId() { return m_nEffectId; }  // name inferred: getter of SetEffectId, no symbol in the Android or Mac builds
     void SetEffectDuration(float fValue) { m_fEffectDuration = fValue; }
     void SetEffectParameter(int nValue) { m_nEffectParameter = nValue; }
-    void SetImpactCrust(int nValue) { m_nImpactCrust = nValue; }
-    void SetImpactEffect(int nValue) { m_nImpactEffect = nValue; }
-    void SetCrustEffect(int nValue) { m_nCrustEffect = nValue; }
-    void SetBreaksSlam(int nValue) { m_bBreaksSlam = nValue; }
-    void SetWeaponStreak(int nValue) { m_nWeaponStreak = nValue; }
+    void SetImpactVisualEffectId(int nValue) { m_nImpactVisualEffectId = nValue; }
+    void SetImpactVisualVFXId(int nValue) { m_nImpactVisualVFXId = nValue; }
+    void SetMoveVisualEffectId(int nValue) { m_nMoveVisualEffectId = nValue; }
+    void SetUnblockable(BOOL bValue) { m_bUnblockable = bValue; }
+    void SetWeaponStreak(BOOL bValue) { m_bWeaponStreak = bValue; }
     void SetReserved144(float fValue) { m_fReserved144 = fValue; }
     void SetReserved148(int nValue) { m_nReserved148 = nValue; }
     void SetReserved152(int nValue) { m_nReserved152 = nValue; }
-    void SetUninterruptible(int nValue) { m_bUninterruptible = nValue; }
-    void SetFixedSpeed(int nValue) { m_bFixedSpeed = nValue; }
+    void SetGrabSuccess(BOOL bValue) { m_bGrabSuccess = bValue; }
+    void SetGrabFail(BOOL bValue) { m_bGrabFail = bValue; }
     void SetReserved164(int nValue) { m_nReserved164 = nValue; }
     void SetReserved168(int nValue) { m_nReserved168 = nValue; }
-    void SetHarmonicFinish(int nValue) { m_nHarmonicFinish = nValue; }
-    void SetHarmonicSetup(int nValue) { m_nHarmonicSetup = nValue; }
-    void SetHarmonicDuration(float fValue) { m_fHarmonicDuration = fValue; }
+    void SetSynergyPrestate(int nValue) { m_nSynergyPrestate = nValue; }
+    void SetSynergyStart(int nValue) { m_nSynergyStart = nValue; }
+    void SetSynergyDuration(float fValue) { m_fSynergyDuration = fValue; }
     void SetReserved184(int nValue) { m_nReserved184 = nValue; }
-    void SetIgnoreTimeFactor(int nValue) { m_bIgnoreTimeFactor = nValue; }
+    void SetPlayFullSpeed(int nValue) { m_bPlayFullSpeed = nValue; }
     void SetCameraBehavior(int nValue) { m_nCameraBehavior = nValue; }
-    void SetDamageReaction(int nValue) { m_nDamageReaction = nValue; }
-    void SetKnockback(int nValue) { m_nKnockback = nValue; }
-    int GetKnockback() { return m_nKnockback; }  // name inferred: getter of SetKnockback, no symbol in the Android or Mac builds
+    void SetKnockdownAvailable(int nValue) { m_nKnockdownAvailable = nValue; }
+    void SetKnockbackEffect(int nValue) { m_nKnockbackEffect = nValue; }
+    int GetKnockbackEffect() { return m_nKnockbackEffect; }  // name inferred: getter of SetKnockbackEffect, no symbol in the Android or Mac builds
     // PC 0x0046A510: the destructor is the compiler's own
 
     CExoString m_sAnim;                     // +0, anim
@@ -125,29 +125,29 @@ public:
     int m_nSpellId;                         // +80, spellid
     CResRef m_cImpactScript;                // +84, impactscript
     CExoString m_sReserved100;              // +100, not named yet
-    int m_nNextMove;                        // +112, -1 when the move ends a chain
+    int m_nEffectId;                        // +112, -1 when the move ends a chain
     float m_fEffectDuration;                // +116
     int m_nEffectParameter;                 // +120
-    int m_nImpactEffect;                    // +124
-    int m_nImpactCrust;                     // +128
-    int m_nCrustEffect;                     // +132
-    BOOL m_bBreaksSlam;                      // +136
-    int m_nWeaponStreak;                    // +140, the streak of the weapon during the move
+    int m_nImpactVisualVFXId;                    // +124
+    int m_nImpactVisualEffectId;                     // +128
+    int m_nMoveVisualEffectId;                     // +132
+    BOOL m_bUnblockable;                      // +136
+    BOOL m_bWeaponStreak;                   // +140, the streak of the weapon during the move
     float m_fReserved144;                   // +144, not named yet
     int m_nReserved148;                     // +148, not named yet
     int m_nReserved152;                     // +152, not named yet
-    BOOL m_bUninterruptible;                 // +156, no damage animation cuts it off
-    BOOL m_bFixedSpeed;                      // +160, the style does not change the speed
+    BOOL m_bGrabSuccess;                 // +156, no damage animation cuts it off
+    BOOL m_bGrabFail;                      // +160, the style does not change the speed
     int m_nReserved164;                     // +164, not named yet
     int m_nReserved168;                     // +168, not named yet
-    int m_nHarmonicFinish;                  // +172
-    int m_nHarmonicSetup;                   // +176
-    float m_fHarmonicDuration;              // +180
+    int m_nSynergyPrestate;                  // +172
+    int m_nSynergyStart;                   // +176
+    float m_fSynergyDuration;              // +180
     int m_nReserved184;                     // +184, not named yet
-    BOOL m_bIgnoreTimeFactor;                // +188
+    BOOL m_bPlayFullSpeed;                // +188
     int m_nCameraBehavior;                  // +192
-    int m_nDamageReaction;                  // +196
-    int m_nKnockback;                       // +200
+    int m_nKnockdownAvailable;                  // +196
+    int m_nKnockbackEffect;                       // +200
 };
 
 ///////////////////////////////////////////////////////////////////////////////

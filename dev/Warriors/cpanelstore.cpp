@@ -411,11 +411,11 @@ void CPanelStore::OnExit(CGuiControl* pControl, long nParam)
 // PC 0x005833F0
 void CPanelStore::OnListUp(CGuiControl* pControl, long nParam)
 {
-    if (m_lbPlayerInventory.m_bEnabled && m_pActiveControl != &m_lbPlayerInventory)
+    if (m_lbPlayerInventory.m_bVisible && m_pActiveControl != &m_lbPlayerInventory)
     {
         m_lbPlayerInventory.HandleInputEvent(GUIEVENT_UP, nParam);
     }
-    else if (m_lbStoreItems.m_bEnabled && m_pActiveControl != &m_lbStoreItems)
+    else if (m_lbStoreItems.m_bVisible && m_pActiveControl != &m_lbStoreItems)
     {
         m_lbStoreItems.HandleInputEvent(GUIEVENT_UP, nParam);
     }
@@ -423,11 +423,11 @@ void CPanelStore::OnListUp(CGuiControl* pControl, long nParam)
 // PC 0x00583440
 void CPanelStore::OnListDown(CGuiControl* pControl, long nParam)
 {
-    if (m_lbPlayerInventory.m_bEnabled && m_pActiveControl != &m_lbPlayerInventory)
+    if (m_lbPlayerInventory.m_bVisible && m_pActiveControl != &m_lbPlayerInventory)
     {
         m_lbPlayerInventory.HandleInputEvent(GUIEVENT_DOWN, nParam);
     }
-    else if (m_lbStoreItems.m_bEnabled && m_pActiveControl != &m_lbStoreItems)
+    else if (m_lbStoreItems.m_bVisible && m_pActiveControl != &m_lbStoreItems)
     {
         m_lbStoreItems.HandleInputEvent(GUIEVENT_DOWN, nParam);
     }
@@ -465,7 +465,7 @@ void CPanelStore::SetPlayerInventoryItems()
             pSlot = m_pPlayerInventory->GetNext();
             if (m_lMarkedItems.IndexOf(pSlot->m_nItemId) >= 0)
             {
-                pButton->m_cText.m_cParams.m_bHilightText = TRUE;
+                pButton->m_cText.m_cParams.m_bPulsing = TRUE;
             }
         }
     }
@@ -500,7 +500,7 @@ void CPanelStore::SetPlayerInventoryItems()
             nItemId = pPlayer->m_lGemRepository[nGem]->m_nItemId;
             if (m_lMarkedItems.IndexOf(nItemId) >= 0)
             {
-                pButton->m_cText.m_cParams.m_bHilightText = TRUE;
+                pButton->m_cText.m_cParams.m_bPulsing = TRUE;
             }
         }
     }

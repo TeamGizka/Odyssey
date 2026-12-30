@@ -305,7 +305,7 @@ CMoveDataCreature::CMoveDataCreature(CCreature* pCreature)
         m_vPosition = pCreature->m_cPositional.m_vPosition;
         m_vDesiredPosition = pCreature->m_cPositional.m_vPosition;
         m_vVelocity = pCreature->m_cPositional.m_vPosition - pCreature->m_vFarPosition;
-        m_fAcceleration = pCreature->GetAppearance()->m_fRunAcceleration;
+        m_fAcceleration = pCreature->GetAppearance()->m_fDriveAcceleration;
         m_vOrientation = pCreature->m_cPositional.GetOrientation();
         m_vDesiredOrientation = pCreature->m_cPositional.GetOrientation();
         m_fSpinRate = (float)pCreature->GetAppearance()->m_nSpinRate;
@@ -389,7 +389,7 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
                 {
                     CCreature* pTurningCreature = m_pCreature;
                     Vector vMovement = m_pCreature->m_cPositional.m_vPosition - m_pCreature->m_vFarPosition;
-                    float fWalkSpeed = pTurningCreature->GetAppearance()->GetWalkSpeed();
+                    float fWalkSpeed = pTurningCreature->GetAppearance()->GetDriveAnimWalk();
                     bRunning = fastmag(vMovement) > fWalkSpeed;
                 }
                 if (bRunning)
@@ -567,14 +567,14 @@ BOOL CMoveDataCreature::UseTurnAnim()
     {
         unsigned short nAnimation;
         m_pCreature->SetStatus(STATUS_SCRIPTED_MOVE_HOLD, FALSE, -1, 2.0f);
-        float fRunSpeed = m_pCreature->GetAppearance()->GetCombatRunSpeed();
+        float fRunSpeed = m_pCreature->GetAppearance()->GetDriveAnimRun();
         if (magnitude(m_vVelocity) > fRunSpeed)
         {
             nAnimation = ANIMATION_RUN_TURN;
         }
         else
         {
-            float fDesiredRunSpeed = m_pCreature->GetAppearance()->GetCombatRunSpeed();
+            float fDesiredRunSpeed = m_pCreature->GetAppearance()->GetDriveAnimRun();
             if (magnitude(m_vDesiredVelocity) >= fDesiredRunSpeed)
             {
                 nAnimation = ANIMATION_RUN_START_TURN;
