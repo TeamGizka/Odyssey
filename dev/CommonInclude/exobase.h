@@ -6,7 +6,7 @@
 typedef unsigned long OBJECT_ID;
 typedef unsigned short RESTYPE;
 typedef unsigned long STRREF;
-//
+#define OBJECT_INVALID 0xFFFFFFFF
 
 class CExoDebug;
 class CExoBase;

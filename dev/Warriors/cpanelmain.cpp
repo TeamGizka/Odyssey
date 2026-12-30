@@ -152,7 +152,7 @@ static Vector vWhite(0.91f, 0.91f, 0.91f);
 #define STRREF_TUTORIAL_AMULET_THIRD_PIECE  19536
 #define STRREF_TUTORIAL_STYLE_POINTS        45877
 #define STRREF_TUTORIAL_FOCUS_MODE          107590
-#define OBJECT_INVALID              0xFFFFFFFF
+//
 
 
 

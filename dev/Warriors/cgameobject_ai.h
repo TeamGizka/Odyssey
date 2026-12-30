@@ -253,7 +253,7 @@ public:
         {
             return m_pConversation->m_oidSpeaker;
         }
-        return 0xFFFFFFFF;
+        return OBJECT_INVALID;
     }
     OBJECT_ID GetConversationListener()
     {
@@ -261,7 +261,7 @@ public:
         {
             return m_pConversation->m_oidListener;
         }
-        return 0xFFFFFFFF;
+        return OBJECT_INVALID;
     }
     void SetConversationResumeCount(int nResumeCountRequired)
     {

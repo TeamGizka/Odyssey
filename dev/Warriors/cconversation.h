@@ -156,7 +156,7 @@ class CConversationTag
 public:
     CConversationTag()
     {
-        m_oidObject = 0xFFFFFFFF;
+        m_oidObject = OBJECT_INVALID;
     }
 
     CExoString m_sTag;                      // +0
@@ -181,7 +181,7 @@ public:
     void ClearConversationOwnerInObject(OBJECT_ID oidObject);
     BOOL LoadConversation(CResGFF* pGFF, BOOL bLoadReplies);
     BOOL RemovePlayer(OBJECT_ID oidPlayer);
-    BOOL HasPlayer() { return m_oidPlayer != 0xFFFFFFFF; }
+    BOOL HasPlayer() { return m_oidPlayer != OBJECT_INVALID; }
     void SetPlayer(OBJECT_ID oidPlayer, unsigned char nGender)
     {
         m_oidPlayer = oidPlayer;
@@ -242,7 +242,7 @@ public:
     unsigned long m_nCurrentEntry;          // +56
     unsigned char m_nCurrentPlayerGender;   // +60
     OBJECT_ID m_oidLastObject;              // +64
-    unsigned long GetCurrentPlayer() const { return m_oidPlayer != 0xFFFFFFFF ? m_oidLastObject : 0xFFFFFFFF; }
+    unsigned long GetCurrentPlayer() const { return m_oidPlayer != OBJECT_INVALID ? m_oidLastObject : OBJECT_INVALID; }
     OBJECT_ID m_oidConversationOwner;       // +68
     CConversationTag* m_pTags;              // +72
     unsigned long m_nTags;                  // +76

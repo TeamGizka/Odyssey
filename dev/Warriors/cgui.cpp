@@ -465,7 +465,7 @@ void CGuiPanel::PostCreation()
 {
     if (m_nTutorial > 0)
     {
-        CObjectId oidSpeaker(0xFFFFFFFF);
+        CObjectId oidSpeaker(OBJECT_INVALID);
         CTutorial().ShowTutorial(TUTORIAL_GUI, m_nTutorial, "", oidSpeaker);
     }
 }

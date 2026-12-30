@@ -41,7 +41,7 @@
 #define MOVE_TO_POINT_JOG               3
 #define MOVE_TO_POINT_FLAGS                 3
 
-#define OBJECT_INVALID                      0xFFFFFFFF
+//
 #define TURN_ANIMATION_NONE                 0xFFFF
 
 //

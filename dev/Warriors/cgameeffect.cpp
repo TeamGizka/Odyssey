@@ -221,7 +221,7 @@ CGameEffect::CGameEffect(BOOL bCreateNewID)
     m_fDuration = 0.0f;
     m_nExpiryCalendarDay = 0;
     m_nExpiryTimeOfDay = 0;
-    m_oidCreator = 0xFFFFFFFF;
+    m_oidCreator = OBJECT_INVALID;
     m_nSpellId = 0xFFFFFFFF;
     m_bShowFloaties = TRUE;
     m_pLinkLeft = NULL;
@@ -239,7 +239,7 @@ CGameEffect::CGameEffect(BOOL bCreateNewID)
     }
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_OBJECTS; nLocation++)
     {
-        m_oidParamObjectID[nLocation] = 0xFFFFFFFF;
+        m_oidParamObjectID[nLocation] = OBJECT_INVALID;
     }
 
     m_fHeartbeatInterval = 0.0f;
@@ -269,7 +269,7 @@ CGameEffect::CGameEffect(CGameEffect* pParent, BOOL bCopyIconVisibility)
     m_fDuration = 0.0f;
     m_nExpiryCalendarDay = 0;
     m_nExpiryTimeOfDay = 0;
-    m_oidCreator = 0xFFFFFFFF;
+    m_oidCreator = OBJECT_INVALID;
     m_nSpellId = 0xFFFFFFFF;
     m_pLinkLeft = NULL;
     m_pLinkRight = NULL;
@@ -286,7 +286,7 @@ CGameEffect::CGameEffect(CGameEffect* pParent, BOOL bCopyIconVisibility)
     }
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_OBJECTS; nLocation++)
     {
-        m_oidParamObjectID[nLocation] = 0xFFFFFFFF;
+        m_oidParamObjectID[nLocation] = OBJECT_INVALID;
     }
 
     if (pParent)

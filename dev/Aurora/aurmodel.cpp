@@ -253,7 +253,7 @@ enum
     ATTACH_NO_ORIENTATION = 3
 };
 //
-void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled);
+//
 void ChangePartTexturePrefix(Part* pPart, void* pData);
 
 //

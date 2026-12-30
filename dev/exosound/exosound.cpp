@@ -50,7 +50,7 @@ const float MINIGAME_LISTENER_DISTANCE = 30.0f;
 
 //
 #ifndef OBJECT_INVALID
-#define OBJECT_INVALID              0xFFFFFFFF
+//
 #endif
 
 //

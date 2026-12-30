@@ -146,7 +146,7 @@ BOOL CGameObject_VisualEffects::CreateInArea(unsigned short nVisualEffect, BOOL 
     {
         return FALSE;
     }
-    if (!pEffect->LoadVisualEffect(nVisualEffect, bOneShot, nDuration, eLod, GetParent()->GetId().GetId(), 0xFFFFFFFF, "", "", Vector(0.0f, 0.0f, 0.0f), vPosition))
+    if (!pEffect->LoadVisualEffect(nVisualEffect, bOneShot, nDuration, eLod, GetParent()->GetId().GetId(), OBJECT_INVALID, "", "", Vector(0.0f, 0.0f, 0.0f), vPosition))
     {
         delete pEffect;
         return FALSE;

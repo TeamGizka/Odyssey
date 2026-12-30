@@ -673,13 +673,13 @@ void CPanelLoadingScreen::FinishThreadedMovie()
     if (m_lCompleteScripts.num > 0 && m_lCompleteScripts[0].IsValid())
     {
         CExoString sScript;
-        unsigned long nAreaId = (unsigned long)-1;
+        OBJECT_ID oidArea = OBJECT_INVALID;
         if (g_pAppBase->GetCampaign() != NULL && g_pAppBase->GetCampaign()->GetActiveArea() != NULL)
         {
-            nAreaId = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetId();
+            oidArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetId();
         }
         m_lCompleteScripts[0].CopyToString(sScript);
-        EXOWARNING(g_pAppBase->GetVirtualMachine()->RunScript(&sScript, nAreaId, TRUE), "CExoMoviePlayer:: Could not run OnCompleteScript");
+        EXOWARNING(g_pAppBase->GetVirtualMachine()->RunScript(&sScript, oidArea, TRUE), "CExoMoviePlayer:: Could not run OnCompleteScript");
         m_lCompleteScripts.DelIndex(0);
     }
 }

@@ -28,7 +28,7 @@
 #include "crules.h"
 
 
-#define OBJECT_INVALID              0xFFFFFFFF
+//
 #define LIGHT_PRIORITY_VISUAL_EFFECT    3
 #define ATTACH_FLAGS                3
 #define BUMPED_OUT_ALPHA            20
