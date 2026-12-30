@@ -247,14 +247,14 @@ void PartTriMesh::PushPrimitives()
 {
     MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pMdlNode;
     SetupVertexArrays();
-    if (pNode->m_nIndexPool == D3DRender::INVALID_POOL)
+    if (pNode->GetIndexPool() == D3DRender::INVALID_POOL)
     {
         RenderSystem::Log("INVALID -1 INDEX TOKEN IN PushPrimitives!\n");
     }
     else
     {
         D3DRender::DrawElements((Aurora::AuroraPrimitiveTypes)pNode->m_nPrimitiveType, pNode->m_nIndexCount, 0,
-                                pNode->m_nIndexPool);
+                                pNode->GetIndexPool());
     }
     countfaces += pNode->m_nIndexCount / 3;
     UnSetupVertexArrays();
@@ -280,7 +280,7 @@ void PartCloth::PushPrimitives()
     D3DRender::UnlockPool(m_nVertexPool);
     SetupVertexArrays();
     D3DRender::DrawElements((Aurora::AuroraPrimitiveTypes)pNode->m_nPrimitiveType, pNode->m_nIndexCount, 0,
-                            pNode->m_nIndexPool);
+                            pNode->GetIndexPool());
     countfaces += pNode->m_nIndexCount / 3;
     UnSetupVertexArrays();
 }
@@ -330,7 +330,7 @@ void RenderBase(PartTriMesh* pPart)
         {
             Vector* pVertices = (Vector*)pNode->m_pVertexData;
             float* pTexCoords = (float*)(pVertices + pNode->m_nVertexCount * 2);
-            unsigned short* pIndices = (unsigned short*)pNode->m_nIndexPool;
+            unsigned short* pIndices = (unsigned short*)pNode->GetIndexPool();
             D3DRender::BeginImmediatePrimitive((Aurora::AuroraPrimitiveTypes)pNode->m_nPrimitiveType);
             for (int i = 0; i < pNode->m_nIndexCount; ++i)
             {
@@ -1929,7 +1929,7 @@ void PartDanglyBone::Draw(bool bRenderChildren)
         Vector vPosition(0.0f, 0.0f, 0.0f);
         Quaternion qOrientation;
         GetWorld(vPosition, qOrientation);
-        Vector vEnd = m_vBoneDirection * pNode->m_fLength + vPosition;
+        Vector vEnd = m_vBoneDirection * pNode->GetLength() + vPosition;
         float fRadius = pNode->m_fRadius * 0.5f;
         if (!(fRadius < 0.03f))
         {

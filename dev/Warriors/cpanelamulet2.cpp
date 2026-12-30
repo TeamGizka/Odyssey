@@ -606,7 +606,7 @@ static int GetRepositoryIndex(CGuiControl* pControl)
 CPanelAmuletBase::CPanelAmuletBase(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
 {
-    m_pAmulet = &g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cAmulet;
+    m_pAmulet = &g_pAppBase->GetCampaign()->GetPlayerCreature()->GetAmulet();
     m_pGemSlots = NULL;
     m_pInputTypeManager = NULL;
     m_fPulsePeriod = 4.0f / ((rand() % 100) * (3.0f / 99.0f) + 1.0f);
@@ -779,7 +779,7 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
     InitControl(m_lblGemDsc, "LabelGemDsc", TRUE);
     InitControl(m_lblTotalText, "lTotalText", TRUE);
     InitControl(m_lblUsedText, "lUsedText", TRUE);
-    BOOL bNoGems = !m_pAmulet->GetState() && g_pAppBase->GetCampaign()->GetPlayerCreature()->m_lGemRepository.num == 0;
+    BOOL bNoGems = !m_pAmulet->GetState() && g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGemRepository()->num == 0;
     if (bNoGems)
     {
         InitControl(m_lblNoAmulet, "LabelNoAmulet", TRUE);
@@ -840,7 +840,7 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
         m_lblSelect.AddEventFade(1.0f, 0.3f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_lblSelectText.AddEventFade(1.0f, 0.3f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
-    int nNumGems = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_lGemRepository.num;
+    int nNumGems = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGemRepository()->num;
     if (nNumGems + m_pAmulet->GetMaxNumOpenSlots() <= 0)
     {
         m_btnSelect.SetIgnoreMouse(TRUE);
@@ -973,7 +973,7 @@ void CPanelAmuletBase::LoadGemList()
             lControls.Add(pControl);
         }
     }
-    int nNumGems = pPlayer->m_lGemRepository.num;
+    int nNumGems = pPlayer->GetGemRepository()->num;
     for (i = nNumGems - 1; i >= 0; i--)
     {
         CGem* pGem = pPlayer->m_lGemRepository[i];

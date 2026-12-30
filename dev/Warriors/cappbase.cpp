@@ -2687,7 +2687,7 @@ void CAppBase::ActivateFocusMode(CObjectId oidCreature)
             {
                 // Everybody but the creature in focus slows down; the player
                 // gives his factor to the whole scene
-                float fTimeFactor = pCreature->m_cFocus.m_fTimeFactor;
+                float fTimeFactor = pCreature->m_cFocus.GetTimeFactor();
                 m_oidFocusCreature = oidCreature;
                 CCreature* pFocusCreature = NULL;
                 CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
@@ -2698,8 +2698,8 @@ void CAppBase::ActivateFocusMode(CObjectId oidCreature)
                 }
                 else
                 {
-                    pPlayer->m_fTimeFactor = fTimeFactor * pPlayer->m_fTimeFactor;
-                    pPlayer->m_cAI.m_fTimeFactor = pPlayer->m_fTimeFactor;
+                    pPlayer->m_fTimeFactor = fTimeFactor * pPlayer->GetTimeFactor();
+                    pPlayer->m_cAI.m_fTimeFactor = pPlayer->GetTimeFactor();
                 }
 
                 int nNumCreatures = pCampaign->GetTotalCreatureCount();
@@ -2712,8 +2712,8 @@ void CAppBase::ActivateFocusMode(CObjectId oidCreature)
                     }
                     else
                     {
-                        pOther->m_fTimeFactor = fTimeFactor * pOther->m_fTimeFactor;
-                        pOther->m_cAI.m_fTimeFactor = pOther->m_fTimeFactor;
+                        pOther->m_fTimeFactor = fTimeFactor * pOther->GetTimeFactor();
+                        pOther->m_cAI.m_fTimeFactor = pOther->GetTimeFactor();
                     }
                 }
 
@@ -2846,7 +2846,7 @@ void CAppBase::DeactivateFocusMode(BOOL bInstant, BOOL bForce)
         EXOASSERTMSG(pArea, "No active area when deactivating focus mode.");
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetGameObject(m_oidFocusCreature)->AsCCreature();
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        float fFocusTimeFactor = pCreature->m_cFocus.m_fTimeFactor;
+        float fFocusTimeFactor = pCreature->m_cFocus.GetTimeFactor();
         if (pCreature->AsCPlayerCreature())
         {
             fFocusTimeFactor = pPlayer->m_fFocusTimeFactor;
@@ -2865,15 +2865,15 @@ void CAppBase::DeactivateFocusMode(BOOL bInstant, BOOL bForce)
         if (pCreature->GetAnimBase()->GetModel(MODEL_MOUNT))
             pCreature->GetAnimBase()->GetModel(MODEL_BODY)->SetBaseAnimationSpeed(fAnimationSpeed, true);
 
-        float fCreatureTimeFactor = pCreature->m_fTimeFactor;
-        pPlayer->m_fTimeFactor = fTimeFactor * pPlayer->m_fTimeFactor;
-        pPlayer->m_cAI.m_fTimeFactor = pPlayer->m_fTimeFactor;
+        float fCreatureTimeFactor = pCreature->GetTimeFactor();
+        pPlayer->m_fTimeFactor = fTimeFactor * pPlayer->GetTimeFactor();
+        pPlayer->m_cAI.m_fTimeFactor = pPlayer->GetTimeFactor();
         int nNumCreatures = g_pAppBase->GetCampaign()->GetTotalCreatureCount();
         for (int i = 0; i < nNumCreatures; i++)
         {
             CCreature* pOther = m_pCampaign->GetTotalCreature(i);
-            pOther->m_fTimeFactor = fTimeFactor * pOther->m_fTimeFactor;
-            pOther->m_cAI.m_fTimeFactor = pOther->m_fTimeFactor;
+            pOther->m_fTimeFactor = fTimeFactor * pOther->GetTimeFactor();
+            pOther->m_cAI.m_fTimeFactor = pOther->GetTimeFactor();
         }
         pCreature->m_cAI.m_fTimeFactor = fCreatureTimeFactor;
         pCreature->m_fTimeFactor = fCreatureTimeFactor;

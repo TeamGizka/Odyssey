@@ -448,7 +448,7 @@ int CPanelLoadingScreen::GetNextLoadScreenHint(BOOL bTechnical)
         {
             if (nOverride == -1 && !bTechnical)
             {
-                int nChapter = g_pAppBase->GetCampaign()->m_nChapter;
+                int nChapter = g_pAppBase->GetCampaign()->GetChapter();
                 if (nChapter < 1)
                 {
                     nChapter = 1;
@@ -676,7 +676,7 @@ void CPanelLoadingScreen::FinishThreadedMovie()
         unsigned long nAreaId = (unsigned long)-1;
         if (g_pAppBase->GetCampaign() != NULL && g_pAppBase->GetCampaign()->GetActiveArea() != NULL)
         {
-            nAreaId = g_pAppBase->GetCampaign()->GetActiveArea()->m_oidSelf.m_nId;
+            nAreaId = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetId();
         }
         m_lCompleteScripts[0].CopyToString(sScript);
         EXOWARNING(g_pAppBase->GetVirtualMachine()->RunScript(&sScript, nAreaId, TRUE), "CExoMoviePlayer:: Could not run OnCompleteScript");

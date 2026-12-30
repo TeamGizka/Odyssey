@@ -1218,7 +1218,7 @@ BOOL CGameObject_AI::ClearAction(CAIActionNode* pNode, BOOL bForceClear)
     case ACTION_MOVETOPOINT:
         if (m_pParent->AsCCreature())
         {
-            g_pAppBase->GetCampaign()->m_pPathEngine->ResetCreatureCosts();
+            g_pAppBase->GetCampaign()->GetPathEngine()->ResetCreatureCosts();
             g_pAppBase->m_pCampaign->m_pPathEngine->ClearPathInfo(&m_pParent->AsCCreature()->m_cPathInfo);
             m_pParent->AsCCreature()->SetAnimation(ANIMATION_PAUSE, 1.0f, 0);
         }
@@ -1234,7 +1234,7 @@ BOOL CGameObject_AI::ClearAction(CAIActionNode* pNode, BOOL bForceClear)
         {
             CGameObject* pParent = m_pParent;
             CCreature* pCreature = pParent->AsCCreature();
-            pParent->AsCCreature()->SetOrientation(pCreature->m_cPositional.m_vOrientation, TRUE, FALSE, 360.0f);
+            pParent->AsCCreature()->SetOrientation(pCreature->m_cPositional.GetOrientation(), TRUE, FALSE, 360.0f);
         }
         break;
     }
@@ -1256,7 +1256,7 @@ void CGameObject_AI::ClearAllActions()
 {
     if (m_bAIActive == TRUE)
     {
-        VM_DEBUG_PRINTF("ClearAllActions %s\n", GetParent()->m_sTag.CStr());
+        VM_DEBUG_PRINTF("ClearAllActions %s\n", GetParent()->GetTag().CStr());
         CExoLinkedListNode* pPos = m_lActionQueue.GetHeadPos();
         while (pPos != NULL)
         {
@@ -1584,7 +1584,7 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
     {
         return ACTION_FAILED;
     }
-    if (pObject->AsCArtPlaceable()->m_nKeyItemId)
+    if (pObject->AsCArtPlaceable()->GetKeyItemId())
     {
         CScriptEvent* pScriptEvent = new CScriptEvent;
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_FAILTOOPEN;
@@ -1593,7 +1593,7 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
     }
     if (pObject->GetId() == m_pParent->GetId())
     {
-        pObject->AsCArtPlaceable()->m_bLocked = TRUE;
+        pObject->AsCArtPlaceable()->SetLocked(TRUE);
         CScriptEvent* pScriptEvent = new CScriptEvent;
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_LOCKED;
         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->GetId(), pObject->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
@@ -1742,7 +1742,7 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
         }
         return ACTION_FAILED;
     }
-    if (pObject->AsCArtPlaceable()->m_nKeyItemId)
+    if (pObject->AsCArtPlaceable()->GetKeyItemId())
     {
         CScriptEvent* pScriptEvent = new CScriptEvent;
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_FAILTOOPEN;
@@ -1757,7 +1757,7 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
     if (pObject->GetId() == pParent->GetId())
     {
         CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
-        pPlaceable->m_bLocked = FALSE;
+        pPlaceable->SetLocked(FALSE);
         CScriptEvent* pScriptEvent = new CScriptEvent;
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_UNLOCKED;
         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->GetId(), pObject->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
@@ -3722,7 +3722,7 @@ void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidL
             if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))
             {
                 int nSubtitles = g_pAppBase->GetGameOptions()->m_nSubtitles;
-                CPanelConversationReply* pReply = (CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY);
+                CPanelConversationReply* pReply = g_pAppBase->GetGuiManager()->GetConversationReply();
                 pReply->m_lbReplies.SetVisible(nSubtitles < 3);
             }
         }
@@ -3810,7 +3810,7 @@ void CGameObject_AI::UpdateObjectState(int nOldFaction, int nNewFaction)
     {
         return;
     }
-    if (m_pParent && m_pParent->AsCCreature() && m_pParent->AsCCreature()->m_nCombatState)
+    if (m_pParent && m_pParent->AsCCreature() && m_pParent->AsCCreature()->GetCombatState())
     {
         if (nOldFaction != STANDARD_FACTION_NEUTRAL && nOldFaction >= 0 && nOldFaction <= STANDARD_FACTION_LAST)
         {

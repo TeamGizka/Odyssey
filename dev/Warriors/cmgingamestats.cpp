@@ -44,18 +44,18 @@ void CPanelMGInGameStats::SetLives(int nLives)
 {
     if (nLives == 2)
     {
-        m_albShip[0].m_bVisible = TRUE;
-        m_albShip[1].m_bVisible = TRUE;
+        m_albShip[0].SetVisible(TRUE);
+        m_albShip[1].SetVisible(TRUE);
     }
     else if (nLives == 1)
     {
-        m_albShip[0].m_bVisible = TRUE;
-        m_albShip[1].m_bVisible = FALSE;
+        m_albShip[0].SetVisible(TRUE);
+        m_albShip[1].SetVisible(FALSE);
     }
     else
     {
-        m_albShip[0].m_bVisible = FALSE;
-        m_albShip[1].m_bVisible = FALSE;
+        m_albShip[0].SetVisible(FALSE);
+        m_albShip[1].SetVisible(FALSE);
     }
 }
 

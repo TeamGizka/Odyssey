@@ -327,7 +327,7 @@ void CPanelStyle::ReportStylePoints()
         CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_STYLE_POINTS);
         sText.Format(sFormat.CStr(), nPoints);
         pManager = m_pManager->AsWarriorsManager();
-        CPanelConfirmation* pConfirmation = (CPanelConfirmation*)pManager->GetPanel(PANEL_CONFIRMATION);
+        CPanelConfirmation* pConfirmation = pManager->GetConfirmation();
         pConfirmation->HideCancelButton();
         pConfirmation->SetTextLabel(sText);
         m_nNumReminderCountdown = 4;

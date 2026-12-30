@@ -338,7 +338,7 @@ void CControllerRumble::PerformRumbleWithCutOff(int nPattern, float fCutOff, con
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer)
         {
-            Vector vDistance = pPlayer->m_cPositional.m_vPosition - vPosition;
+            Vector vDistance = pPlayer->m_cPositional.GetPosition() - vPosition;
             if (vDistance * vDistance <= fCutOff * fCutOff)
             {
                 PlayRumblePattern(nPattern, bRealTime, FALSE);

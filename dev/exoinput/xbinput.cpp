@@ -541,8 +541,8 @@ const CActionTrigger* CXbInput::GetGUIInput(int nPort)
 {
     BOOL bSelected = FALSE;
 
-    memset(m_cGUIInput.m_aActions, 0, sizeof(m_cGUIInput.m_aActions));
-    m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState = -1;
+    memset(m_cGUIInput.GetActions(), 0, sizeof(m_cGUIInput.m_aActions));
+    m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState = -1;
     if (nPort == -1)
     {
         for (int i = 0; i < NUM_GAMEPADS; i++)
@@ -553,12 +553,12 @@ const CActionTrigger* CXbInput::GetGUIInput(int nPort)
                 for (int j = 0; j < NUM_CONTROLS; j++)
                 {
                     int nAction = m_cGUIInput.m_anActions[j];
-                    if (nAction != -1 && m_cGUIInput.m_aActions[nAction].m_nState == 0)
+                    if (nAction != -1 && m_cGUIInput.GetActions()[nAction].m_nState == 0)
                     {
-                        SetAction(&m_cGUIInput.m_aActions[nAction], i, j, m_cGUIInput.m_anModes[j]);
-                        if ((nAction == GUIACTION_SELECT || nAction == GUIACTION_START) && m_cGUIInput.m_aActions[nAction].m_nState == 1 && !bSelected)
+                        SetAction(&m_cGUIInput.GetActions()[nAction], i, j, m_cGUIInput.m_anModes[j]);
+                        if ((nAction == GUIACTION_SELECT || nAction == GUIACTION_START) && m_cGUIInput.GetActions()[nAction].m_nState == 1 && !bSelected)
                         {
-                            m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState = i;
+                            m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState = i;
                             m_nLastGamepad = i;
                             bSelected = TRUE;
                         }
@@ -576,9 +576,9 @@ const CActionTrigger* CXbInput::GetGUIInput(int nPort)
             {
                 int nAction = m_cGUIInput.m_anActions[j];
                 if (nAction != -1)
-                    SetAction(&m_cGUIInput.m_aActions[nAction], nPort, j, m_cGUIInput.m_anModes[j]);
+                    SetAction(&m_cGUIInput.GetActions()[nAction], nPort, j, m_cGUIInput.m_anModes[j]);
             }
-            m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState = nPort;
+            m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState = nPort;
         }
         else
         {
@@ -589,26 +589,26 @@ const CActionTrigger* CXbInput::GetGUIInput(int nPort)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CXbInput::GetGUIInput(): Invalid controller port");
     }
-    return m_cGUIInput.m_aActions;
+    return m_cGUIInput.GetActions();
 }
 
 // PC 0x006677D0
 CActionTrigger* CXbInput::GetPCInput()
 {
-    return GetInputDefault(m_cPCInput.m_aActions, m_cPCInput.m_anActions, m_cPCInput.m_anModes, NUM_PC_ACTIONS, 0);
+    return GetInputDefault(m_cPCInput.GetActions(), m_cPCInput.m_anActions, m_cPCInput.m_anModes, NUM_PC_ACTIONS, 0);
 }
 
 // PC 0x006677F0
 CActionTrigger* CXbInput::GetCombatInput()
 {
-    return GetInputDefault(m_cCombatInput.m_aActions, m_cCombatInput.m_anActions, m_cCombatInput.m_anModes, NUM_COMBAT_ACTIONS, 0);
+    return GetInputDefault(m_cCombatInput.GetActions(), m_cCombatInput.m_anActions, m_cCombatInput.m_anModes, NUM_COMBAT_ACTIONS, 0);
 }
 
 // PC 0x00667810
 const CActionTrigger** CXbInput::GetMinigameInput()
 {
     static const CActionTrigger* rv[NUM_PLAYERS];
-    rv[0] = GetInputDefault(m_cMinigameInput.m_aActions, m_cMinigameInput.m_anActions, m_cMinigameInput.m_anModes, NUM_MINIGAME_ACTIONS, 0);
+    rv[0] = GetInputDefault(m_cMinigameInput.GetActions(), m_cMinigameInput.m_anActions, m_cMinigameInput.m_anModes, NUM_MINIGAME_ACTIONS, 0);
     if (m_cMinigameInput.m_pActionsSec && m_anActiveGamepads[1] != -1)
         rv[1] = GetInputDefault(m_cMinigameInput.m_pActionsSec, m_cMinigameInput.m_anActions, m_cMinigameInput.m_anModes, NUM_MINIGAME_ACTIONS, 1);
     else
@@ -619,7 +619,7 @@ const CActionTrigger** CXbInput::GetMinigameInput()
 // PC 0x00667610
 CActionTrigger* CXbInput::GetMovieInput()
 {
-    memset(m_cMovieInput.m_aActions, 0, sizeof(m_cMovieInput.m_aActions));
+    memset(m_cMovieInput.GetActions(), 0, sizeof(m_cMovieInput.m_aActions));
     for (int i = 0; i < NUM_GAMEPADS; i++)
     {
         if (m_aGamepads[i].m_pKeyboard)
@@ -629,17 +629,17 @@ CActionTrigger* CXbInput::GetMovieInput()
             {
                 int nAction = m_cMovieInput.m_anActions[j];
                 if (nAction != -1)
-                    SetAction(&m_cMovieInput.m_aActions[nAction], i, j, m_cMovieInput.m_anModes[j]);
+                    SetAction(&m_cMovieInput.GetActions()[nAction], i, j, m_cMovieInput.m_anModes[j]);
             }
         }
     }
-    return m_cMovieInput.m_aActions;
+    return m_cMovieInput.GetActions();
 }
 
 // PC 0x00667880
 const CActionTrigger* CXbInput::GetPlaceableInput()
 {
-    return GetInputDefault(m_cPlaceableInput.m_aActions, m_cPlaceableInput.m_anActions, m_cPlaceableInput.m_anModes, NUM_PLACEABLE_ACTIONS, 0);
+    return GetInputDefault(m_cPlaceableInput.GetActions(), m_cPlaceableInput.m_anActions, m_cPlaceableInput.m_anModes, NUM_PLACEABLE_ACTIONS, 0);
 }
 
 // PC 0x006676C0

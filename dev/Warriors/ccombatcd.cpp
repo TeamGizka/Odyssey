@@ -1036,7 +1036,7 @@ BOOL CCombatCD::CheckFactionValidity(CCreature* pAttacker, CCreature* pTarget, i
     int nFaction = pAttacker->GetCGameObject_AI()->GetFaction();
     if (pAttacker != pTarget && (nFaction == FACTION_DEFAULT || nFaction == FACTION_HOSTILE || nFaction == FACTION_FRIENDLY || nFaction == FACTION_NEUTRAL || nFaction == FACTION_PASSIVE))
     {
-        int nValidity = pTarget->m_cTargetingSystem.GetCombatTargetValidity(pAttacker, FALSE);
+        int nValidity = pTarget->GetTargetingSystem()->GetCombatTargetValidity(pAttacker, FALSE);
         if (pAttacker->AsCPlayerCreature() && nValidity == TARGET_VALIDITY_NEUTRAL && pTarget->GetIsSelectedHenchman())
         {
             bValid = FALSE;
@@ -1046,7 +1046,7 @@ BOOL CCombatCD::CheckFactionValidity(CCreature* pAttacker, CCreature* pTarget, i
             bValid = FALSE;
         }
     }
-    else if (pTarget->m_cTargetingSystem.GetCombatTargetValidity(pAttacker, FALSE) == TARGET_VALIDITY_FRIENDLY)
+    else if (pTarget->GetTargetingSystem()->GetCombatTargetValidity(pAttacker, FALSE) == TARGET_VALIDITY_FRIENDLY)
     {
         ResolveKnockbackEffect(pAttacker, pTarget, nAnimation, nStyle);
 

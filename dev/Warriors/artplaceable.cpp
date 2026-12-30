@@ -419,8 +419,8 @@ void CArtPlaceable::Activate()
         m_pCdTree = new CCdTree();
         m_pCdTree->BuildUnknown(GetAnimBase(), FALSE);
         m_nNearestWalkTo = 1;
-        SetPosition(m_cPositional.m_vPosition);
-        SetOrientation(m_cPositional.m_vOrientation);
+        SetPosition(m_cPositional.GetPosition());
+        SetOrientation(m_cPositional.GetOrientation());
         //
         m_pTransitionCallBack = m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->RegisterStringCallBack(AutoTransition, "*", this);
         m_bSignalStateChange = false;
@@ -830,7 +830,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
         EXOASSERTMSG(pEvent, "CArtPlaceable::EventHandler processing an event without a CScriptEvent when one was expected.");
         CResRef* pScript = NULL;
         CWaveBank* pWaveBank;
-        unsigned short nType = pEvent->m_nType;
+        unsigned short nType = pEvent->GetType();
         switch (nType)
         {
         case SCRIPTEVENT_TYPE_SPAWN:
@@ -1050,7 +1050,7 @@ void CArtPlaceable::HandleOnUse()
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidLastUsedBy);
     CCreature* pCreature = pObject ? pObject->AsCCreature() : NULL;
     if (pCreature)
-        GetNearestWalkTo(pCreature->m_cPositional.m_vPosition);
+        GetNearestWalkTo(pCreature->m_cPositional.GetPosition());
 
     int nUse;
     GetFSM().SetState(m_nState);
@@ -1379,7 +1379,7 @@ int CArtPlaceable::Use(char* sUse, unsigned long oidUser, bool bForce)
             {
                 CGameObject* pUser = g_pAppBase->GetCampaign()->GetGameObject(oidUser);
                 if (pUser && pUser->AsCCreature())
-                    GetNearestWalkTo(pUser->AsCCreature()->m_cPositional.m_vPosition);
+                    GetNearestWalkTo(pUser->AsCCreature()->m_cPositional.GetPosition());
             }
 
             // A door that closes by itself waits until nobody stands in it
@@ -1392,7 +1392,7 @@ int CArtPlaceable::Use(char* sUse, unsigned long oidUser, bool bForce)
                 {
                     CWalkHitInfo cHitInfo;
                     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-                    Vector vStart = pPlayer->m_cPositional.m_vPosition;
+                    Vector vStart = pPlayer->m_cPositional.GetPosition();
                     Vector vEnd = vStart;
                     vEnd.m_fZ += 0.01f;
                     cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_NOT_WALKABLE;
@@ -1530,8 +1530,8 @@ void CArtPlaceable::Update()
     }
 
     // The placeable pulses while the player can use it
-    if (m_bInUseRange && m_bFlashOnSelected && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0
-        && !(m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)) && !g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState)
+    if (m_bInUseRange && m_bFlashOnSelected && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0
+        && !(m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)) && !g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState())
     {
         m_vGlowColor.m_fY = m_vGlowColor.m_fZ = m_vGlowColor.m_fX += m_nGlowDirection * fColorInc;
         m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->SetColorShifting(m_vGlowColor, m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetModAlpha(), TRUE);
@@ -1559,13 +1559,13 @@ void CArtPlaceable::Update()
     }
 
     // A player who has the gem sees the traps
-    if (m_bTrapped && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 && !(m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE))
-        && !g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState && m_nState != PLACEABLE_STATE_DESTROYED
+    if (m_bTrapped && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0 && !(m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE))
+        && !g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState() && m_nState != PLACEABLE_STATE_DESTROYED
         && g_pAppBase->GetCampaign()->GetPlayerCreature()->GetAmulet().GetGemCount(GEM_DETECT_TRAPS) > 0)
     {
         if (!m_pCrustEffect)
         {
-            Vector vPosition = m_cPositional.m_vPosition;
+            Vector vPosition = m_cPositional.GetPosition();
             m_pCrustEffect = CCrustEffect::CreateFireAndForget("v_trap_glow", vPosition, EFFECT_LOD_NEVER, CRUST_DURATION_PERMANENT, Vector(0.0f, 0.0f, 0.0f));
         }
     }
@@ -1581,7 +1581,7 @@ void CArtPlaceable::Update()
         if (m_fPowerUpTime <= 0.0f && m_cInventory.GetNumSlots() > 0)
         {
             CGroundPile* pGroundPile = new CGroundPile();
-            pGroundPile->Init(&m_cInventory, m_cPositional.m_vPosition, m_cPositional.m_vOrientation);
+            pGroundPile->Init(&m_cInventory, m_cPositional.GetPosition(), m_cPositional.GetOrientation());
             pGroundPile->Activate();
             m_fPowerUpTime = -1.0f;
         }
@@ -1590,7 +1590,7 @@ void CArtPlaceable::Update()
     // The eye of the statue follows the player
     if (m_bStatueEye)
     {
-        SetOrientation(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition - m_cPositional.m_vPosition);
+        SetOrientation(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.GetPosition() - m_cPositional.GetPosition());
         //
     }
     if (m_bPowerUpsSpawned && m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetModAlpha() == 0.0f)
@@ -1607,8 +1607,8 @@ void CArtPlaceable::Update()
 void CArtPlaceable::SetPosition(const Vector& vPosition)
 {
     m_cPositional.SetPositionWithHeightCheck(vPosition, g_pAppBase->GetCampaign()->GetActiveArea());
-    m_cAnimBase.SetPosition(m_cPositional.m_vPosition);
-    UpdateSubareasOnMoveTo(m_cPositional.m_vPosition, m_cPositional.m_vPosition, FALSE);
+    m_cAnimBase.SetPosition(m_cPositional.GetPosition());
+    UpdateSubareasOnMoveTo(m_cPositional.GetPosition(), m_cPositional.GetPosition(), FALSE);
 }
 
 // PC 0x004AB540
@@ -1616,7 +1616,7 @@ void CArtPlaceable::Hilite()
 {
     if (!m_bHilited)
     {
-        if (m_lsAreaTransition.GetString(0) != "" && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
+        if (m_lsAreaTransition.GetString(0) != "" && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0)
         {
             if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION))
             {
@@ -2496,10 +2496,10 @@ BOOL CArtPlaceable::SameCombatArea(CObjectId oidObject)
         CCreature* pCreature = (CCreature*)pObject;
         for (int i = 0; i < m_pTriggerList->m_lTriggers.GetSize(); i++)
         {
-            for (int j = 0; j < pCreature->m_pTriggerList->m_lTriggers.GetSize(); j++)
+            for (int j = 0; j < pCreature->GetTriggerList()->m_lTriggers.GetSize(); j++)
             {
                 CTriggerList* pTriggerList = m_pTriggerList;
-                if (pTriggerList->GetTriggerAtIndex(i) == pCreature->m_pTriggerList->GetTriggerAtIndex(j))
+                if (pTriggerList->GetTriggerAtIndex(i) == pCreature->GetTriggerList()->GetTriggerAtIndex(j))
                 {
                     CTriggerList* pTriggers = m_pTriggerList;
                     CGameObject* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(pTriggers->GetTriggerAtIndex(i));
@@ -2515,5 +2515,5 @@ BOOL CArtPlaceable::SameCombatArea(CObjectId oidObject)
 void CArtPlaceable::SetOrientation(const Vector& vOrientation)
 {
     m_cPositional.SetOrientation(vOrientation);
-    m_cAnimBase.SetOrientation(m_cPositional.m_vOrientation);
+    m_cAnimBase.SetOrientation(m_cPositional.GetOrientation());
 }

@@ -148,8 +148,8 @@ void CPanelCharSummary::OnBackButton(CGuiControl* pControl, long nParam)
 void CPanelCharSummary::OnBackAccept(CGuiControl* pControl, long nParam)
 {
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CHAR_SUMMARY);
-    ((CPanelCharacterSelect*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CHARACTER_SELECT))->ClearCustomData();
-    ((CPanelCharacterSelect*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CHARACTER_SELECT))->UseCustomData();
+    g_pAppBase->GetGuiManager()->GetCharacterSelect()->ClearCustomData();
+    g_pAppBase->GetGuiManager()->GetCharacterSelect()->UseCustomData();
     m_pManager->PlayGuiSound(GUI_SOUND_B_BUTTON);
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONFIRMATION);
 }
@@ -173,11 +173,11 @@ void CPanelCharSummary::SetBody(int nBody)
 {
     CExoString sText(nBody);
     m_lblBodyStat.m_cText.m_cParams.SetText(sText);
-    m_lblBodyStat.m_nUserData = nBody;
+    m_lblBodyStat.SetUserData(nBody);
     int nHealth = (int)((nBody + ABILITY_BASE) * ABILITY_POINTS);
     sText = nHealth;
     m_lblHealthStat.m_cText.m_cParams.SetText(sText);
-    m_lblHealthStat.m_nUserData = nHealth;
+    m_lblHealthStat.SetUserData(nHealth);
 }
 
 // PC 0x0053F2D0
@@ -185,11 +185,11 @@ void CPanelCharSummary::SetMind(int nMind)
 {
     CExoString sText(nMind);
     m_lblMindStat.m_cText.m_cParams.SetText(sText);
-    m_lblMindStat.m_nUserData = nMind;
+    m_lblMindStat.SetUserData(nMind);
     int nFocus = (int)((nMind + ABILITY_BASE) * ABILITY_POINTS);
     sText = nFocus;
     m_lblFocusStat.m_cText.m_cParams.SetText(sText);
-    m_lblFocusStat.m_nUserData = nFocus;
+    m_lblFocusStat.SetUserData(nFocus);
 }
 
 // PC 0x0053F3B0
@@ -197,11 +197,11 @@ void CPanelCharSummary::SetSpirit(int nSpirit)
 {
     CExoString sText(nSpirit);
     m_lblSpiritStat.m_cText.m_cParams.SetText(sText);
-    m_lblSpiritStat.m_nUserData = nSpirit;
+    m_lblSpiritStat.SetUserData(nSpirit);
     int nChi = (int)((nSpirit + ABILITY_BASE) * ABILITY_POINTS);
     sText = nChi;
     m_lblChiStat.m_cText.m_cParams.SetText(sText);
-    m_lblChiStat.m_nUserData = nChi;
+    m_lblChiStat.SetUserData(nChi);
 }
 
 // PC 0x0053F490
@@ -218,9 +218,9 @@ void CPanelCharSummary::Run()
         SetupReboot();
         return;
     }
-    int nBody = m_lblBodyStat.m_nUserData;
-    int nMind = m_lblMindStat.m_nUserData;
-    int nSpirit = m_lblSpiritStat.m_nUserData;
+    int nBody = m_lblBodyStat.GetUserData();
+    int nMind = m_lblMindStat.GetUserData();
+    int nSpirit = m_lblSpiritStat.GetUserData();
     int nMax = nBody + nMind + nSpirit - 6;
     m_pbBody.SetMaxValue(nMax + 2);
     m_pbMind.SetMaxValue(nMax + 2);
@@ -286,9 +286,9 @@ void CPanelCharSummary::SetStartingStyle(int nStyle1, int nStyle2)
         nName1 = g_pAppBase->GetCombat()->GetStyleNameStrRef(nStyle1);
         nName2 = g_pAppBase->GetCombat()->GetStyleNameStrRef(nStyle2);
         m_lblStyleHeader1.m_cText.m_cParams.SetStrRef(nStyle1Name);
-        m_lblStyleHeader1.m_nUserData = nStyle1;
+        m_lblStyleHeader1.SetUserData(nStyle1);
         m_lblStyleHeader2.m_cText.m_cParams.SetStrRef(nStyle2Name);
-        m_lblStyleHeader2.m_nUserData = nStyle2;
+        m_lblStyleHeader2.SetUserData(nStyle2);
     }
     m_lbDesc.ClearItems();
     CGuiLabel* pProto = (CGuiLabel*)m_lbDesc.m_pProtoItem;
@@ -362,25 +362,25 @@ void CPanelCharSummary::SetupReboot()
     CRebootInfoNewGame* pRebootInfo = new CRebootInfoNewGame;
     pRebootInfo->m_nAppearance = m_nAppearance;
     pRebootInfo->m_nGender = m_nGender;
-    pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_nLastGamepad;
-    pRebootInfo->m_nBody = m_lblBodyStat.m_nUserData;
-    pRebootInfo->m_nMind = m_lblMindStat.m_nUserData;
-    pRebootInfo->m_nSpirit = m_lblSpiritStat.m_nUserData;
-    pRebootInfo->m_nHealth = m_lblHealthStat.m_nUserData;
+    pRebootInfo->SetGamepad(g_pAppBase->m_cXbInput.m_nLastGamepad);
+    pRebootInfo->m_nBody = m_lblBodyStat.GetUserData();
+    pRebootInfo->m_nMind = m_lblMindStat.GetUserData();
+    pRebootInfo->m_nSpirit = m_lblSpiritStat.GetUserData();
+    pRebootInfo->m_nHealth = m_lblHealthStat.GetUserData();
     pRebootInfo->m_nFocus = m_lblFocusStat.m_nUserData;
     pRebootInfo->m_nChi = m_lblChiStat.m_nUserData;
     pRebootInfo->m_sName = m_lblName.m_cText.m_cParams.m_sText;
-    pRebootInfo->m_nStyle1 = m_lblStyleHeader1.m_nUserData;
-    pRebootInfo->m_nStyle2 = m_lblStyleHeader2.m_nUserData;
+    pRebootInfo->m_nStyle1 = m_lblStyleHeader1.GetUserData();
+    pRebootInfo->m_nStyle2 = m_lblStyleHeader2.GetUserData();
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSteps(1);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(0);
     int nScreenSet = GetLoadingScreenSet();
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(nScreenSet);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_INVALID, TRUE);
-    pRebootInfo->m_nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
-    pRebootInfo->m_nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetMovieIndex(-1);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetScreenIndex(nScreenSet);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(STRREF_INVALID, TRUE);
+    pRebootInfo->SetScreenIndex(g_pAppBase->GetGuiManager()->GetLoadingScreen()->GetScreenIndex());
+    pRebootInfo->SetMovieIndex(g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_nMovieIndex);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieIndex(-1);
     pRebootInfo->m_nLoadMovie = -1;
     g_pAppBase->SetRebootInfo(pRebootInfo);
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CHAR_SUMMARY);

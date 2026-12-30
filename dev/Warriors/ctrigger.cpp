@@ -414,7 +414,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
         CScriptEvent* pEvent = cData.ReleaseAsCScriptEvent();
         EXOASSERTMSG(pEvent, "CTrigger::EventHandler is processing an event without a CScriptEvent when one was expected.");
         CResRef* pScript;
-        if (pEvent->m_nType == SCRIPTEVENT_TYPE_SPAWN)
+        if (pEvent->GetType() == SCRIPTEVENT_TYPE_SPAWN)
         {
             pScript = GetScript(SCRIPT_ONSPAWN);
             if (pScript)
@@ -426,7 +426,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             delete pEvent;
             return;
         }
-        if (pEvent->m_nType == SCRIPTEVENT_TYPE_ENTER)
+        if (pEvent->GetType() == SCRIPTEVENT_TYPE_ENTER)
         {
             m_oidLastEntered = pEvent->GetObjectID(0);
             if (GetIsAreaTransition())
@@ -460,7 +460,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             delete pEvent;
             return;
         }
-        if (pEvent->m_nType == SCRIPTEVENT_TYPE_EXIT)
+        if (pEvent->GetType() == SCRIPTEVENT_TYPE_EXIT)
         {
             if (!IsActive())
             {
@@ -484,7 +484,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             delete pEvent;
             return;
         }
-        if (pEvent->m_nType == SCRIPTEVENT_TYPE_USERDEFINED)
+        if (pEvent->GetType() == SCRIPTEVENT_TYPE_USERDEFINED)
         {
             GetCGameObject_AI()->SetUserDefinedEventNumber(pEvent->GetInteger(0));
             pScript = GetScript(SCRIPT_ONUSERDEFINED);
@@ -496,7 +496,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             delete pEvent;
             return;
         }
-        if (pEvent->m_nType == SCRIPTEVENT_TYPE_DISARM)
+        if (pEvent->GetType() == SCRIPTEVENT_TYPE_DISARM)
         {
             m_oidLastDisarmed = oidCaller;
             pScript = GetScript(SCRIPT_ONDISARM);
@@ -515,7 +515,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             }
             return;
         }
-        if (pEvent->m_nType == SCRIPTEVENT_TYPE_CLICKED)
+        if (pEvent->GetType() == SCRIPTEVENT_TYPE_CLICKED)
         {
             m_oidLastEntered = oidCaller;
             pScript = GetScript(SCRIPT_ONCLICK);
@@ -534,7 +534,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             }
             return;
         }
-        if (pEvent->m_nType == SCRIPTEVENT_TYPE_TRAPTRIGGERED)
+        if (pEvent->GetType() == SCRIPTEVENT_TYPE_TRAPTRIGGERED)
         {
             pScript = GetScript(SCRIPT_ONTRAPTRIGGERED);
             if (pScript)
@@ -545,7 +545,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             delete pEvent;
             return;
         }
-        if (pEvent->m_nType == SCRIPTEVENT_TYPE_CONVERSATION)
+        if (pEvent->GetType() == SCRIPTEVENT_TYPE_CONVERSATION)
         {
             // Wait for the voice of whoever speaks first
             CGameObject* pCaller = g_pAppBase->GetCampaign()->GetGameObject(oidCaller);
@@ -590,7 +590,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             delete pEvent;
             return;
         }
-        if (pEvent->m_nType == SCRIPTEVENT_TYPE_ONELINER)
+        if (pEvent->GetType() == SCRIPTEVENT_TYPE_ONELINER)
         {
             if (GetCGameObject_AI()->m_pVOSoundBank &&
                 !GetCGameObject_AI()->m_pVOSoundBank->IsPrepared())
@@ -603,35 +603,35 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             delete pEvent;
             return;
         }
-        if (pEvent->m_nType == SCRIPTEVENT_TYPE_SUBCOMBATSTART)
+        if (pEvent->GetType() == SCRIPTEVENT_TYPE_SUBCOMBATSTART)
         {
             if (m_pCombatAreaInfo && m_pCombatAreaInfo->m_bActive)
             {
                 m_pCombatAreaInfo->ActivateSubCombatStart();
             }
         }
-        if (pEvent->m_nType == SCRIPTEVENT_TYPE_STOPSUBCOMBAT)
+        if (pEvent->GetType() == SCRIPTEVENT_TYPE_STOPSUBCOMBAT)
         {
             if (m_pCombatAreaInfo)
             {
                 m_pCombatAreaInfo->StopSubCombat();
             }
         }
-        if (pEvent->m_nType == SCRIPTEVENT_TYPE_SUBCOMBATEND)
+        if (pEvent->GetType() == SCRIPTEVENT_TYPE_SUBCOMBATEND)
         {
             if (m_pCombatAreaInfo)
             {
                 m_pCombatAreaInfo->ActivateSubCombatEnd();
             }
         }
-        if (pEvent->m_nType == SCRIPTEVENT_TYPE_SUBCOMBATENDSCRIPT)
+        if (pEvent->GetType() == SCRIPTEVENT_TYPE_SUBCOMBATENDSCRIPT)
         {
             if (m_pCombatAreaInfo)
             {
                 m_pCombatAreaInfo->RunCombatAreaScript(COMBATAREA_SCRIPT_SUBCOMBATEND);
             }
         }
-        if (pEvent->m_nType == SCRIPTEVENT_TYPE_COMBATEND)
+        if (pEvent->GetType() == SCRIPTEVENT_TYPE_COMBATEND)
         {
             pScript = GetScript(SCRIPT_ONCOMBATEND);
             if (pScript)
@@ -1489,7 +1489,7 @@ BOOL CCombatAreaInfo::IsHostileInCombatArea(BOOL bCheckTargets)
             {
                 continue;
             }
-            int nValidity = pCreature->m_cTargetingSystem.GetCombatTargetValidity(pOther, FALSE);
+            int nValidity = pCreature->GetTargetingSystem()->GetCombatTargetValidity(pOther, FALSE);
             if (!bCheckTargets || nValidity)
             {
                 if (nValidity == TARGET_VALIDITY_VALID)

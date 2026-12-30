@@ -533,7 +533,7 @@ CSoundSource::~CSoundSource()
 // PC 0x006767F0
 void CSoundSource::ClearVoice(BOOL bStop)
 {
-    if (g_pExoSound != NULL && g_pExoSound->m_bAudioStarted)
+    if (g_pExoSound != NULL && g_pExoSound->IsAudioStarted())
     {
         StopAllCues(bStop);
         if (m_pVoice != NULL)
@@ -550,7 +550,7 @@ void CSoundSource::ClearVoice(BOOL bStop)
 // PC 0x00676ED0
 BOOL CSoundSource::AssignVoice()
 {
-    if (!g_pExoSound->m_bAudioStarted)
+    if (!g_pExoSound->IsAudioStarted())
     {
         return FALSE;
     }
@@ -583,7 +583,7 @@ BOOL CSoundSource::AssignVoice()
 // PC 0x00676830
 BOOL CSoundSource::GetWithinRangeOfListener()
 {
-    if (!g_pExoSound->m_bAudioStarted)
+    if (!g_pExoSound->IsAudioStarted())
     {
         return FALSE;
     }
@@ -598,7 +598,7 @@ BOOL CSoundSource::GetWithinRangeOfListener()
 // PC 0x006768B0
 BOOL CSoundSource::GetCueWithinRangeOfListener(CSoundCue* pCue)
 {
-    if (!g_pExoSound->m_bAudioStarted)
+    if (!g_pExoSound->IsAudioStarted())
     {
         return FALSE;
     }
@@ -619,7 +619,7 @@ BOOL CSoundSource::GetCueWithinRangeOfListener(CSoundCue* pCue)
 // PC 0x00676960
 void CSoundSource::UpdatePosition(Vector vPosition)
 {
-    if (g_pExoSound->m_bAudioStarted)
+    if (g_pExoSound->IsAudioStarted())
     {
         m_vPosition = vPosition;
         m_vPosition.m_fZ += 0.5f;
@@ -634,7 +634,7 @@ void CSoundSource::UpdatePosition(Vector vPosition)
 BOOL CSoundSource::PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nVariation, float fVolume, BOOL bLoop)
 {
     unsigned long nResult = 0;
-    if (!g_pExoSound->m_bAudioStarted)
+    if (!g_pExoSound->IsAudioStarted())
     {
         return FALSE;
     }
@@ -724,7 +724,7 @@ BOOL CSoundSource::PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned lon
                     if (!pCue->m_bMuted)
                     {
                         _PCSoundCue* pPCCue = NULL;
-                        BOOL bSlowMode = g_pExoSound->m_bSlowMode;
+                        BOOL bSlowMode = g_pExoSound->GetSlowMode();
                         if (bSlowMode && IsGameObject() && ((CGameObject_SoundSource*)this)->m_pParent->AsCPlayerCreature() != NULL)
                         {
                             bSlowMode = FALSE;
@@ -765,7 +765,7 @@ BOOL CSoundSource::PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned lon
 void CSoundSource::PlayOneShotCue(const CExoString& sCue, unsigned long nVariation)
 {
     unsigned long nResult = 0;
-    if (g_pExoSound->m_bAudioStarted)
+    if (g_pExoSound->IsAudioStarted())
     {
         CSoundCueBank* pCueBank = g_pExoSound->GetSoundCueBank(sCue);
         if (pCueBank != NULL)
@@ -808,7 +808,7 @@ void CSoundSource::PlayOneShotCue(const CExoString& sCue, unsigned long nVariati
                 }
                 if (AssignVoice())
                 {
-                    BOOL bSlowMode = g_pExoSound->m_bSlowMode;
+                    BOOL bSlowMode = g_pExoSound->GetSlowMode();
                     if (bSlowMode && IsGameObject() && ((CGameObject_SoundSource*)this)->m_pParent->AsCPlayerCreature() != NULL)
                     {
                         bSlowMode = FALSE;
@@ -828,7 +828,7 @@ void CSoundSource::PlayOneShotCue(const CExoString& sCue, unsigned long nVariati
 // PC 0x00677740
 void CSoundSource::StopCue(CSoundCue* pCue, BOOL bImmediate)
 {
-    if (g_pExoSound->m_bAudioStarted && pCue != NULL && pCue->m_pSoundBank != NULL && (pCue->m_bPlaying || bImmediate))
+    if (g_pExoSound->IsAudioStarted() && pCue != NULL && pCue->m_pSoundBank != NULL && (pCue->IsPlaying() || bImmediate))
     {
         EXOASSERT(pCue->m_pSource == this);
         if (pCue->m_nSourceIndex != -1)
@@ -837,7 +837,7 @@ void CSoundSource::StopCue(CSoundCue* pCue, BOOL bImmediate)
             {
                 return;
             }
-            if (pCue->m_bPlaying)
+            if (pCue->IsPlaying())
             {
                 _PCSoundCue* pPCCue = pCue->m_pCue;
                 if (pPCCue != NULL && pPCCue->m_bDelayed)
@@ -870,7 +870,7 @@ void CSoundSource::StopCue(CSoundCue* pCue, BOOL bImmediate)
 // PC 0x006774E0
 BOOL CSoundSource::HandleNotification(const _PCSoundCue* pCue, long nNotification)
 {
-    if (!g_pExoSound->m_bAudioStarted)
+    if (!g_pExoSound->IsAudioStarted())
     {
         return FALSE;
     }
@@ -1031,7 +1031,7 @@ void CSoundSource::AddSoundCue(CSoundCue* pCue)
 // PC 0x00677890
 void CSoundSource::HandleMute(BOOL bUnmute)
 {
-    if (g_pExoSound->m_bAudioStarted)
+    if (g_pExoSound->IsAudioStarted())
     {
         if (m_nVoice == -1)
         {
@@ -1061,13 +1061,13 @@ void CSoundSource::UnMuteSoundCue(CSoundCue* pCue)
         if (pCue->m_pSoundBank != NULL)
         {
             _PCSoundCue* pPCCue = NULL;
-            BOOL bSlowMode = g_pExoSound->m_bSlowMode;
+            BOOL bSlowMode = g_pExoSound->GetSlowMode();
             if (bSlowMode && IsGameObject() && ((CGameObject_SoundSource*)this)->m_pParent->AsCPlayerCreature() != NULL)
             {
                 bSlowMode = FALSE;
             }
             unsigned long nVariation = pCue->m_nVariation;
-            unsigned long nCue = pCue->m_nCue;
+            unsigned long nCue = pCue->GetCue();
             CSoundBank* pSoundBank = pCue->m_pSoundBank;
             if (pSoundBank->SelectSoundVariation(nCue, nVariation) && AssignVoice())
             {
@@ -1084,7 +1084,7 @@ void CSoundSource::UnMuteSoundCue(CSoundCue* pCue)
                 }
                 if (!pCue->m_pSoundBank->PlayCue(m_pVoice->GetSoundSource(), pCue->GetCue(), &pPCCue, FALSE, bSlowMode, nResult))
                 {
-                    const CExoString& sName = pCue->m_pSoundBank->m_pData->m_lCues[pCue->m_nCue]->m_pCueData->m_sName;
+                    const CExoString& sName = pCue->m_pSoundBank->GetData()->m_lCues[pCue->GetCue()]->m_pCueData->m_sName;
                     SoundLog("SND: UnMuteSoundCue Failed to play %s(%i)\n", sName.CStr(), pCue->GetCue());
                     return;
                 }
@@ -1399,7 +1399,7 @@ void CSoundSource::SetParameterControl(CSoundCue* pCue, CExoString sParameter, f
     if (g_pExoSound->m_bAudioStarted && pCue != NULL)
     {
         EXOASSERT(pCue->m_pSource == this);
-        if (!pCue->m_bPlaying)
+        if (!pCue->IsPlaying())
             return;
         _PCSoundCue* pPCCue = pCue->m_pCue;
         if (pPCCue == NULL)
@@ -1517,7 +1517,7 @@ void CSoundSource::RemoveSoundCue(unsigned long nCue)
 // PC 0x00676E50
 void CSoundSource::Debug_NumberCuesPlaying(unsigned long* pPlaying, unsigned long* pTotal)
 {
-    if (m_pSoundCue != NULL && m_pSoundCue->m_bPlaying)
+    if (m_pSoundCue != NULL && m_pSoundCue->IsPlaying())
     {
         if (m_pSoundCue->m_pSoundBank->m_bActive)
         {

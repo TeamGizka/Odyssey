@@ -276,14 +276,14 @@ void CPanelPlayerStatus::PositionMoneyText()
     CGuiExtent cExtent;
     if (!GetExtentOfStatusIcon(PLAYER_STATUS_MONEY, &cExtent))
     {
-        m_lblMoneyText.m_bVisible = FALSE;
-        m_lblMoneyTextB.m_bVisible = FALSE;
+        m_lblMoneyText.SetVisible(FALSE);
+        m_lblMoneyTextB.SetVisible(FALSE);
         return;
     }
     CGuiLabel* pTextB = &m_lblMoneyTextB;
     CGuiLabel* pText = &m_lblMoneyText;
-    pText->m_bVisible = TRUE;
-    pTextB->m_bVisible = TRUE;
+    pText->SetVisible(TRUE);
+    pTextB->SetVisible(TRUE);
     CGuiExtent cText = m_lblMoneyText.m_cExtent;
     cText.m_nTop = cExtent.m_nTop + (cExtent.m_nHeight >> 1) - (cText.m_nHeight >> 1);
     SetMoneyTextExtent(cText);

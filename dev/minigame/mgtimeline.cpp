@@ -514,7 +514,7 @@ void CMGTimeLine::Update(float fDeltaTime)
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
 
-                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                CPanelConfirmation* pPanel = g_pAppBase->GetGuiManager()->GetConfirmation();
 
                 pPanel->HideCancelButton();
                 pPanel->SetAlpha(m_aEvents[m_nCurrentEvent].m_afParameters[2]);

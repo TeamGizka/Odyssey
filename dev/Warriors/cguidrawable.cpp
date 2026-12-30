@@ -510,9 +510,9 @@ void CGuiBorder::Load(CResGFF* pGFF, CResStruct& cStruct,
                                                     bSuccess));
         cParams.SetFillImage(pGFF->ReadFieldCResRef(&cBorder, "FILL",
                                                     bSuccess));
-        cParams.m_nFillStyle = pGFF->ReadFieldINT(&cBorder, "FILLSTYLE",
+        cParams.SetFillMode(pGFF->ReadFieldINT(&cBorder, "FILLSTYLE",
                                                  bSuccess,
-                                                 GUI_BORDER_FILL_MODE_STRETCH);
+                                                 GUI_BORDER_FILL_MODE_STRETCH));
         cParams.m_nBorderDim = pGFF->ReadFieldINT(&cBorder, "DIMENSION",
                                                   bSuccess);
         m_cParams.m_nInnerOffset = pGFF->ReadFieldINT(&cBorder, "INNEROFFSET",

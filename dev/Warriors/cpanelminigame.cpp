@@ -419,7 +419,7 @@ void CPanelMinigame::OnBackButton(CGuiControl* pControl, long nParam)
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MINIGAME);
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU, 1);
         g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU)->SetVisible(TRUE);
-        ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowMenu(TRUE, 0.0f);
+        g_pAppBase->GetGuiManager()->GetMenu()->ShowMenu(TRUE, 0.0f);
     }
 }
 

@@ -790,15 +790,15 @@ void CPanelCharacterSelect::OnBackButton(CGuiControl* pControl, long nParam)
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CHARACTER_SELECT);
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU);
         g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU)->SetVisible(TRUE);
-        ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ReloadRoomParameters();
+        g_pAppBase->GetGuiManager()->GetMenu()->ReloadRoomParameters();
         if (E3 != BUILDTYPE_NORMAL)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_E3_START);
-            ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowTitleControls(FALSE);
+            g_pAppBase->GetGuiManager()->GetMenu()->ShowTitleControls(FALSE);
         }
         else
         {
-            ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowMenu(TRUE, 0.0f);
+            g_pAppBase->GetGuiManager()->GetMenu()->ShowMenu(TRUE, 0.0f);
         }
     }
 }

@@ -86,7 +86,7 @@ BOOL CSoundLimiter::UnderLimit_WithCreatureCheck(unsigned long nCategory, CCreat
         {
             return TRUE;
         }
-        CObjectId oidTarget = pPlayer->m_cTargetingSystem.GetMainCombatTarget();
+        CObjectId oidTarget = pPlayer->GetTargetingSystem()->GetMainCombatTarget();
         if (oidTarget == pCreature->GetId() || pCreature->IsLarge())
         {
             return TRUE;

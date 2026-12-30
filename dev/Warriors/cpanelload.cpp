@@ -304,7 +304,7 @@ void CPanelLoad::OnSelectButton(CGuiControl* pControl, long nParam)
             if (g_pAppBase->IsJadeMasterSave(m_sDisplayName))
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
-                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                CPanelConfirmation* pPanel = g_pAppBase->GetGuiManager()->GetConfirmation();
                 pPanel->SetTextLabel(STRREF_MASTER_SAVE);
                 pPanel->HideCancelButton();
                 pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnErrorMessageConfirmation);
@@ -316,7 +316,7 @@ void CPanelLoad::OnSelectButton(CGuiControl* pControl, long nParam)
             if (g_pAppBase->GetGuiManager()->IsGameSceneSaved() && bPlaying)
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
-                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                CPanelConfirmation* pPanel = g_pAppBase->GetGuiManager()->GetConfirmation();
                 g_pExoBase->GetTlkTable()->SetCustomToken(0, pButton->m_cText.m_cParams.m_sText);
                 pPanel->SetTextLabel(STRREF_LOAD_CONFIRM);
                 pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnLoadGameConfirmation);
@@ -351,10 +351,10 @@ void CPanelLoad::OnLoadGameConfirmation(CGuiControl* pControl, long nParam)
             g_pExoSound->ActivateUpdateThread();
             BOOL bPresent = CPreventGameFromDrawing::m_nReferences == 0;
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
-            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(30);
-            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
-            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_INVALID, TRUE);
-            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
+            g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSteps(30);
+            g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(0);
+            g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(STRREF_INVALID, TRUE);
+            g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
             if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) != NULL)
             {
                 UpdateScreen(FALSE, bPresent);
@@ -366,10 +366,10 @@ void CPanelLoad::OnLoadGameConfirmation(CGuiControl* pControl, long nParam)
             bool bJadeMaster = m_bJadeMaster;
             pRebootInfo->m_bJadeMaster = bJadeMaster;
             pRebootInfo->m_nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
-            pRebootInfo->SetScreenIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->GetScreenIndex());
-            pRebootInfo->SetMovieIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex);
+            pRebootInfo->SetScreenIndex(g_pAppBase->GetGuiManager()->GetLoadingScreen()->GetScreenIndex());
+            pRebootInfo->SetMovieIndex(g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_nMovieIndex);
             g_pAppBase->SetRebootInfo(pRebootInfo);
-            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
+            g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(1);
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
             if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) != NULL)
             {
@@ -401,7 +401,7 @@ void CPanelLoad::DisplayErrorMessage(unsigned long nError, const CExoString& sSa
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
     }
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
-    CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+    CPanelConfirmation* pPanel = g_pAppBase->GetGuiManager()->GetConfirmation();
     if (pPanel != NULL)
     {
         STR_RES cMessage;
@@ -440,7 +440,7 @@ void CPanelLoad::OnBackButton(CGuiControl* pControl, long nParam)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU);
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_E3_START);
-            ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowTitleControls(FALSE);
+            g_pAppBase->GetGuiManager()->GetMenu()->ShowTitleControls(FALSE);
         }
         else
         {
@@ -448,7 +448,7 @@ void CPanelLoad::OnBackButton(CGuiControl* pControl, long nParam)
             if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU) != NULL)
             {
                 g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU)->SetVisible(TRUE);
-                ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowMenu(TRUE, 0.0f);
+                g_pAppBase->GetGuiManager()->GetMenu()->ShowMenu(TRUE, 0.0f);
             }
         }
     }
@@ -475,7 +475,7 @@ void CPanelLoad::OnDeleteButton(CGuiControl* pControl, long nParam)
                 CGuiFilenameButton* pButton = (CGuiFilenameButton*)pControl;
                 m_sFileName = pButton->m_sFileName;
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
-                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                CPanelConfirmation* pPanel = g_pAppBase->GetGuiManager()->GetConfirmation();
                 g_pExoBase->GetTlkTable()->SetCustomToken(0, pButton->m_cText.m_cParams.m_sText);
                 pPanel->SetTextLabel(STRREF_DELETE_CONFIRM);
                 pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnDeleteGameConfirmation);
@@ -1455,7 +1455,7 @@ void CPanelSave::LoadGames(CGuiListBox* pListBox)
             {
                 m_bWarnFull = FALSE;
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
-                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                CPanelConfirmation* pPanel = g_pAppBase->GetGuiManager()->GetConfirmation();
                 pPanel->HideCancelButton();
                 pPanel->SetTextLabel(STRREF_SAVES_FULL);
             }

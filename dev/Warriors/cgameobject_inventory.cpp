@@ -181,8 +181,8 @@ void CGameObject_Inventory::Add(CInventorySlot& cSlot)
     {
         if (nType == m_lSlots[i].GetType() && nItemId == m_lSlots[i].GetItemId())
         {
-            unsigned char nOldCount = m_lSlots[i].m_nCount;
-            unsigned char nAddCount = cSlot.m_nCount;
+            unsigned char nOldCount = m_lSlots[i].GetCount();
+            unsigned char nAddCount = cSlot.GetCount();
             m_lSlots[i].m_nCount = nOldCount + nAddCount;
             return;
         }
@@ -295,12 +295,12 @@ void CGameObject_Inventory::MoveItemTo(CGameObject_Inventory* pInventory, unsign
     if (FindItem(nItemId, &nIndex))
     {
         pInventory->AddItem(m_lSlots[nIndex]);
-        if (m_lSlots[nIndex].m_nCount > 0)
+        if (m_lSlots[nIndex].GetCount() > 0)
         {
-            unsigned char nOldCount = m_lSlots[nIndex].m_nCount;
+            unsigned char nOldCount = m_lSlots[nIndex].GetCount();
             m_lSlots[nIndex].m_nCount = nOldCount - 1;
         }
-        if (m_lSlots[nIndex].m_nCount == 0)
+        if (m_lSlots[nIndex].GetCount() == 0)
         {
             m_lSlots.DelIndex(nIndex);
         }
@@ -314,8 +314,8 @@ void CGameObject_Inventory::AddItem(CInventorySlot& cSlot)
     {
         if (m_lSlots[i].GetItemId() == cSlot.GetItemId())
         {
-            unsigned char nOldCount = m_lSlots[i].m_nCount;
-            unsigned char nAddCount = cSlot.m_nCount;
+            unsigned char nOldCount = m_lSlots[i].GetCount();
+            unsigned char nAddCount = cSlot.GetCount();
             m_lSlots[i].m_nCount = nOldCount + nAddCount;
             return;
         }
@@ -331,13 +331,13 @@ void CGameObject_Inventory::AddItem(unsigned short nItemId, unsigned char nCount
     {
         if (m_lSlots[i].GetItemId() == nItemId)
         {
-            if (m_lSlots[i].m_nCount > INVENTORYSLOT_MAX_COUNT - nCount)
+            if (m_lSlots[i].GetCount() > INVENTORYSLOT_MAX_COUNT - nCount)
             {
                 m_lSlots[i].m_nCount = INVENTORYSLOT_MAX_COUNT;
             }
             else
             {
-                unsigned char nOldCount = m_lSlots[i].m_nCount;
+                unsigned char nOldCount = m_lSlots[i].GetCount();
                 m_lSlots[i].m_nCount = nOldCount + nCount;
             }
             bFound = TRUE;
@@ -369,13 +369,13 @@ void CGameObject_Inventory::RemoveItem(unsigned short nItemId, unsigned char nCo
         {
             if (nCount != ITEM_COUNT_ALL)
             {
-                if (m_lSlots[i].m_nCount - nCount <= 0)
+                if (m_lSlots[i].GetCount() - nCount <= 0)
                 {
                     m_lSlots.DelIndex(i);
                 }
                 else
                 {
-                    unsigned char nOldCount = m_lSlots[i].m_nCount;
+                    unsigned char nOldCount = m_lSlots[i].GetCount();
                     m_lSlots[i].m_nCount = nOldCount - nCount;
                 }
             }

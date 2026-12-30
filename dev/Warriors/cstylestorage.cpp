@@ -161,7 +161,7 @@ char* DumpStyleArrayImages(char* sArguments)
         for (unsigned int i = 0; i < nNumStyles; i++)
         {
             CStyleStorage* pStorage = g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetStyleStorage(i);
-            CStyleAnimStorage* pAnimStorage = pStorage->m_pAnimStorage;
+            CStyleAnimStorage* pAnimStorage = pStorage->GetAnimStorage();
             int nStyle = pStorage->m_nStyle;
             BOOL b2DA = GetStyleStorageFileName(nStyle, sName);
 
@@ -199,7 +199,7 @@ char* DumpStyleArrayImages(char* sArguments)
         // The animations all styles share: one image, under the number of the shared style
         // (it is not one of the groups above)
         //
-        CStyleAnimStorage* pSharedStorage = g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->m_pSharedAnimStorage;
+        CStyleAnimStorage* pSharedStorage = g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetSharedAnimStorage();
         sprintf(szFile, "%s\\AAI_%d.pvd", szDirectory, STYLE_SHARED_ANIMATIONS);
         pSharedStorage->DumpAnimArrayImage(szFile);
         if (fclose(pFile) != 0)

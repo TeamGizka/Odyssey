@@ -303,7 +303,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         if (!pPlayerCreature->GetMainCombatTarget().IsValid())
                         {
                             float fCameraYaw = Yaw(g_pAppBase->GetCampaign()->m_pCamera->GetOrientation());
-                            Quaternion qTurn = YawPitchRoll(fCameraYaw - Yaw(pPlayerCreature->m_cPositional.m_vOrientation), 0.0f, 0.0f);
+                            Quaternion qTurn = YawPitchRoll(fCameraYaw - Yaw(pPlayerCreature->m_cPositional.GetOrientation()), 0.0f, 0.0f);
                             Vector vEvade = qTurn * Vector(0.0f, fValue, 0.0f);
                             vEvade.Normalize();
                             pPlayerCreature->DoEvasion(vEvade.GetX(), vEvade.m_fY);
@@ -346,9 +346,9 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         float fValue = pTrigger[COMBATACTION_MOVE_X].m_nLastValue * INPUT_AXIS_SCALE;
                         if (!pPlayerCreature->GetMainCombatTarget().IsValid())
                         {
-                            float fCameraYaw = Yaw(g_pAppBase->GetCampaign()->m_pCamera->GetOrientation());
+                            float fCameraYaw = Yaw(g_pAppBase->GetCampaign()->GetCamera()->GetOrientation());
 
-                            Quaternion qTurn = YawPitchRoll(fCameraYaw - Yaw(pPlayerCreature->m_cPositional.m_vOrientation), 0.0f, 0.0f);
+                            Quaternion qTurn = YawPitchRoll(fCameraYaw - Yaw(pPlayerCreature->m_cPositional.GetOrientation()), 0.0f, 0.0f);
                             Vector vEvade = qTurn * Vector(fValue, 0.0f, 0.0f);
                             vEvade.Normalize();
                             pPlayerCreature->DoEvasion(vEvade.m_fX, vEvade.m_fY);
@@ -403,7 +403,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         {
                             int nFocus = (int)(pFocusPlayer->GetFocusMax() * FOCUS_LEAVE_COST);  // leaving the focus of somebody else costs focus
                             nFocus = min(nFocus, 0);
-                            if (pFocusPlayer->m_cFocus.m_fStatCur > 0.0f)
+                            if (pFocusPlayer->m_cFocus.GetStatCur() > 0.0f)
                             {
                                 CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFYFOCUS, 0);
                                 pEffect->SetCreator(g_pAppBase->GetFocusCreature());
@@ -454,9 +454,9 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         g_pExoSound->ActivateUpdateThread();
                         BOOL bPresent = CPreventGameFromDrawing::m_nReferences == 0;
                         g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
-                        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(30);
-                        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
-                        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(-1, TRUE);
+                        g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSteps(30);
+                        g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(0);
+                        g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(-1, TRUE);
                         ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
                         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) != NULL)
                         {
@@ -465,7 +465,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame;
                         pRebootInfo->SetSaveName(sDirectory);
                         pRebootInfo->m_nBuildType = E3;
-                        pRebootInfo->SetGamepad(g_pAppBase->GetXbInput()->m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState);
+                        pRebootInfo->SetGamepad(g_pAppBase->GetXbInput()->m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState);
                         pRebootInfo->m_nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
                         pRebootInfo->SetScreenIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->GetScreenIndex());
                         pRebootInfo->SetMovieIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex);
@@ -550,7 +550,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                     CPanelCombatStyleSelector1* pSelector = g_pAppBase->GetGuiManager()->GetCombatStyleSelector();
                     if (pSelector)
                     {
-                        if (pSelector->m_pActiveControl)
+                        if (pSelector->GetActiveControl())
                         {
                             switch (nAction)
                             {
@@ -682,7 +682,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 }
                 break;
             case COMBATACTION_FIRST_PERSON:
-                if (nState > 0 && !g_pAppBase->m_bCombatPaused && E3 != 1 && !pPlayer->GetStatus(STATUS_EVASION) && !pPlayer->m_pCamTransitionManager->m_bLockCamera)
+                if (nState > 0 && !g_pAppBase->m_bCombatPaused && E3 != 1 && !pPlayer->GetStatus(STATUS_EVASION) && !pPlayer->GetCamTransitionManager()->m_bLockCamera)
                 {
                     pPlayer->SetCameraBehavior(BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA, NULL);
                     g_pAppBase->SetCombatPaused(TRUE);

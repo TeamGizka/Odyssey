@@ -301,16 +301,16 @@ void CCutsceneMoveSystem::CalculateNewPosition(CCreature* pCreature, int nMoveSt
     vOrientation.FastNormalize();
 
     CCombatAI* pCombatAI = pCreature->GetCombatAI();
-    Vector vCurrent = pCreature->m_cPositional.m_vPosition;
+    Vector vCurrent = pCreature->m_cPositional.GetPosition();
     vCurrent.m_fZ = 0.0f;
     float fDistance = fastmag(vCurrent - vPosition);
     switch (nMoveState)
     {
     case MOVE_STATE_CIRCLE_LEFT:
-        vNewPosition = pCreature->m_cPositional.m_vPosition + Vector(-vOrientation.m_fY, vOrientation.m_fX, 0.0f) * fDistance;
+        vNewPosition = pCreature->m_cPositional.GetPosition() + Vector(-vOrientation.m_fY, vOrientation.m_fX, 0.0f) * fDistance;
         break;
     case MOVE_STATE_CIRCLE_RIGHT:
-        vNewPosition = pCreature->m_cPositional.m_vPosition + Vector(vOrientation.m_fY, -vOrientation.m_fX, 0.0f) * fDistance;
+        vNewPosition = pCreature->m_cPositional.GetPosition() + Vector(vOrientation.m_fY, -vOrientation.m_fX, 0.0f) * fDistance;
         break;
     }
     pCombatAI->m_nMoveState = nMoveState;

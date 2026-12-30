@@ -2054,7 +2054,7 @@ BOOL CCampaign::SaveJadeMaster()
     }
 
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
-    CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+    CPanelConfirmation* pConfirmation = g_pAppBase->GetGuiManager()->GetConfirmation();
     pConfirmation->HideCancelButton();
     if (!g_pAppBase->m_bJadeMasterSaveExists)
     {
@@ -4542,7 +4542,7 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
         }
         if (!bConversation)
         {
-            CPanelConversationEntry* pEntry = (CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY);
+            CPanelConversationEntry* pEntry = g_pAppBase->GetGuiManager()->GetConversationEntry();
             pEntry->SetPanelSize(CPanelConversationEntry::PANEL_SIZE_MEDIUM, 0.25f);
         }
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))
@@ -4574,7 +4574,7 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
         }
         if (!bConversation)
         {
-            CPanelConversationReply* pReply = (CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY);
+            CPanelConversationReply* pReply = g_pAppBase->GetGuiManager()->GetConversationReply();
             pReply->SetPanelSize(CPanelConversationReply::PANEL_SIZE_MEDIUM, 0.25f);
         }
 
@@ -4599,9 +4599,9 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
     {
         if (!m_nConversationCutscenes)
         {
-            CPanelConversationEntry* pEntry = (CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY);
+            CPanelConversationEntry* pEntry = g_pAppBase->GetGuiManager()->GetConversationEntry();
             pEntry->SetPanelSize(CPanelConversationEntry::PANEL_SIZE_LARGE, 0.25f);
-            CPanelConversationReply* pReply = (CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY);
+            CPanelConversationReply* pReply = g_pAppBase->GetGuiManager()->GetConversationReply();
             pReply->SetPanelSize(CPanelConversationReply::PANEL_SIZE_LARGE, 0.25f);
             CConversation::ModifyNonConversationGUIs(FALSE);
         }
@@ -4668,8 +4668,8 @@ void CCampaign::EndCutscene(BOOL bClearActions, BOOL bConversation, BOOL bKeepCa
         m_nConversationCutscenes--;
     }
 
-    CPanelConversationEntry* pEntry = (CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY);
-    CPanelConversationReply* pReply = (CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY);
+    CPanelConversationEntry* pEntry = g_pAppBase->GetGuiManager()->GetConversationEntry();
+    CPanelConversationReply* pReply = g_pAppBase->GetGuiManager()->GetConversationReply();
     if (m_nHexGridSize == 1)
     {
         m_nConversationCutscenes = 0;
@@ -6117,7 +6117,7 @@ BOOL CCampaign::PolymorphPlayerToHenchman(int nHenchman)
 {
     if (nHenchman == -1)
     {
-        if (GetPlayerCreature()->m_bPolymorphed)
+        if (GetPlayerCreature()->GetPolymorphed())
         {
             CExoString sPlayerFile("polyplayer");
             if (!ImportPlayer(sPlayerFile, -1))
@@ -6133,7 +6133,7 @@ BOOL CCampaign::PolymorphPlayerToHenchman(int nHenchman)
             return TRUE;
         }
     }
-    else if (!GetPlayerCreature()->m_bPolymorphed)
+    else if (!GetPlayerCreature()->GetPolymorphed())
     {
         CExoString sPlayerFile("polyplayer");
         if (!ExportPlayer(sPlayerFile))
@@ -6213,7 +6213,7 @@ BOOL CCampaign::ImportPlayer(CExoString& sFileName, int nPolymorph)
     {
         g_pAppBase->GetCampaign()->GetPlayerCreature()->MoveGemFromAmuletToInventory(nSlot);
     }
-    GetPlayerCreature()->m_lGemRepository.num = 0;
+    GetPlayerCreature()->GetGemRepository()->num = 0;
     GetPlayerCreature()->WipeJournal();
     GetPlayerCreature()->Deactivate(FALSE);
 

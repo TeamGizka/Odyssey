@@ -192,7 +192,7 @@ CPanelMGSpecialSelect::CPanelMGSpecialSelect(CGuiManager* pManager)
     AddEvent(GUIEVENT_MOUSE_ENTER, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnMouseMove);
     AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnBackButton);
     StopLoadFromLayout();
-    m_lblDescription.m_bVisible = FALSE;
+    m_lblDescription.SetVisible(FALSE);
     CGuiManager::m_MouseInfo.ShowMouseCursor();
 }
 
@@ -567,7 +567,7 @@ void CPanelMGSpecialSelect::OnAdd(CGuiControl* pControl, long nParam)
     else
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
-        CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        CPanelConfirmation* pPanel = g_pAppBase->GetGuiManager()->GetConfirmation();
         if (pPanel)
         {
             pPanel->HideCancelButton();
@@ -773,7 +773,7 @@ void CPanelMGSpecialSelect::SetMGData(int nMissionGroup, CExoString& sAreaTag, C
     m_nSecondGamepad = nGamepad;
     m_bFromMenu = bFromMenu;
     if (!m_bFromMenu)
-        m_btnBack.m_bVisible = FALSE;
+        m_btnBack.SetVisible(FALSE);
     LoadWeapons();
     SetActiveControl(&m_lbAvailable, FALSE);
     UpdateDescription();

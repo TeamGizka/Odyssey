@@ -681,8 +681,8 @@ void RenderSystem::SaveStencilBuffer()
     };
 
     IDirect3DDevice9* pDevice = pCurDev ? pCurDev->m_pD3DDevice : NULL;
-    UINT nWidth = pCurDev->m_pCurMode->m_nWidth;
-    UINT nHeight = pCurDev->m_pCurMode->m_nHeight;
+    UINT nWidth = pCurDev->m_pCurMode->GetWidth();
+    UINT nHeight = pCurDev->m_pCurMode->GetHeight();
     StencilVertex aVertices[4] =
     {
         { 0.0f, 0.0f, 0.0f, 1.0f, 0 },

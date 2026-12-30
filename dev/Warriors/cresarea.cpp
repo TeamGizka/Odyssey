@@ -96,16 +96,16 @@ BOOL CResArea::ParseFile(void* pData)
             {
                 m_pSoundEnvironments[nEnvironment].m_nAmbientSounds = GetListCount(&cSounds);
                 m_pSoundEnvironments[nEnvironment].m_pAmbientSounds = NULL;
-                if (m_pSoundEnvironments[nEnvironment].m_nAmbientSounds)
+                if (m_pSoundEnvironments[nEnvironment].GetNumAmbientSounds())
                 {
-                    m_pSoundEnvironments[nEnvironment].m_pAmbientSounds = new CAmbientSound[m_pSoundEnvironments[nEnvironment].m_nAmbientSounds];
+                    m_pSoundEnvironments[nEnvironment].m_pAmbientSounds = new CAmbientSound[m_pSoundEnvironments[nEnvironment].GetNumAmbientSounds()];
                 }
                 else
                 {
                     m_pSoundEnvironments[nEnvironment].m_pAmbientSounds = NULL;
                 }
 
-                for (unsigned long nSound = 0; nSound < m_pSoundEnvironments[nEnvironment].m_nAmbientSounds; nSound++)
+                for (unsigned long nSound = 0; nSound < m_pSoundEnvironments[nEnvironment].GetNumAmbientSounds(); nSound++)
                 {
                     GetListElement(&cSound, &cSounds, nSound);
                     m_pSoundEnvironments[nEnvironment].m_pAmbientSounds[nSound].m_sSoundCue = ReadFieldCExoString(&cSound, "SoundCue", bSuccess);

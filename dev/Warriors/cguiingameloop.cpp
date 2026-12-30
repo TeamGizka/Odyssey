@@ -1016,11 +1016,11 @@ void CPanelInGameLoop::LockCurrentPage(BOOL bLock)
         {
             if (bLock && nTab == m_iCurrentTab)
             {
-                g_TabButtons[nTab].m_pLabel->m_bVisible = TRUE;
+                g_TabButtons[nTab].m_pLabel->SetVisible(TRUE);
             }
             else
             {
-                g_TabButtons[nTab].m_pLabel->m_bVisible = !bLock;
+                g_TabButtons[nTab].m_pLabel->SetVisible(!bLock);
             }
         }
     }
@@ -1074,7 +1074,7 @@ void CPanelInGameLoop::CheckJournalTab()
     if (pManager->GetPanel(PANEL_PLAYER_STATUS) != NULL)
     {
         pManager = m_pManager->AsWarriorsManager();
-        m_btnJournalPulse.m_bVisible = ((CPanelPlayerStatus*)pManager->GetPanel(PANEL_PLAYER_STATUS))->IsStatusActive(PLAYER_STATUS_JOURNAL_UPDATED);
+        m_btnJournalPulse.SetVisible(((CPanelPlayerStatus*)pManager->GetPanel(PANEL_PLAYER_STATUS))->IsStatusActive(PLAYER_STATUS_JOURNAL_UPDATED));
     }
 }
 

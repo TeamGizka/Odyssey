@@ -963,7 +963,7 @@ float CPlayerControlCamRelative::GetMaxSpeed()
             return g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->GetStyleGroup(m_pPlayer->GetCurrentStyle())->m_fCombatWalkSpeed * COMBAT_RUN_SPEED_FACTOR;
         }
         CCreature* pPlayer = GetPlayer();
-        float fMaxSpeed = pPlayer->m_pAppearance->m_fRunSpeed;
+        float fMaxSpeed = pPlayer->GetAppearance()->m_fRunSpeed;
         if (GetPlayer()->AsCPlayerCreature()->GetStatus(STATUS_FOCUS_MODE))
         {
             fMaxSpeed += fMaxSpeed;
@@ -978,7 +978,7 @@ void CPlayerControlCamRelative::SetMaxSpeed(float fMaxSpeed)
 {
     if (GetPlayer())
     {
-        GetPlayer()->m_pAppearance->m_fRunSpeed = fMaxSpeed;
+        GetPlayer()->GetAppearance()->m_fRunSpeed = fMaxSpeed;
     }
 }
 
@@ -986,7 +986,7 @@ float CPlayerControlCamRelative::GetAcceleration()
 {
     if (GetPlayer())
     {
-        return GetPlayer()->m_pAppearance->m_fDriveAcceleration;
+        return GetPlayer()->GetAppearance()->m_fDriveAcceleration;
     }
     return DEFAULT_MAX_ACCELERATION;
 }
@@ -995,7 +995,7 @@ void CPlayerControlCamRelative::SetAcceleration(float fAcceleration)
 {
     if (GetPlayer())
     {
-        GetPlayer()->m_pAppearance->m_fDriveAcceleration = fAcceleration;
+        GetPlayer()->GetAppearance()->m_fDriveAcceleration = fAcceleration;
     }
 }
 
@@ -1009,5 +1009,5 @@ void CPlayerControlCamRelative::ResestInput()
 
 float CPlayerControlCamRelative::GetMaxAcceleration()
 {
-    return GetPlayer() ? GetPlayer()->m_pAppearance->m_fDriveAcceleration : DEFAULT_MAX_ACCELERATION;
+    return GetPlayer() ? GetPlayer()->GetAppearance()->m_fDriveAcceleration : DEFAULT_MAX_ACCELERATION;
 }

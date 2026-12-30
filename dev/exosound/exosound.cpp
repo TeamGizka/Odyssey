@@ -509,9 +509,9 @@ CExoSound::~CExoSound()
 
     for (i = 0; i < SOUND_NUM_VOICES; i++)
     {
-        if (m_aVoices[i].m_pSoundSource != NULL)
+        if (m_aVoices[i].GetSoundSource() != NULL)
         {
-            m_aVoices[i].m_pSoundSource->m_pSoundCue = NULL;
+            m_aVoices[i].GetSoundSource()->m_pSoundCue = NULL;
             m_aVoices[i].m_pSoundSource = NULL;
         }
     }
@@ -669,9 +669,9 @@ void CExoSound::PartialShutdown()
 
     for (i = 0; i < SOUND_NUM_VOICES; i++)
     {
-        if (m_aVoices[i].m_pSoundSource != NULL)
+        if (m_aVoices[i].GetSoundSource() != NULL)
         {
-            m_aVoices[i].m_pSoundSource->m_pSoundCue = NULL;
+            m_aVoices[i].GetSoundSource()->m_pSoundCue = NULL;
             m_aVoices[i].m_pSoundSource = NULL;
         }
     }
@@ -1544,7 +1544,7 @@ void CExoSound::Update(CAurCamera* pCamera, BOOL bPaused)
 
         for (int i = 0; i < SOUND_NUM_VOICES; i++)
         {
-            CSoundSource* pSource = m_aVoices[i].m_pSoundSource;
+            CSoundSource* pSource = m_aVoices[i].GetSoundSource();
             if (pSource != NULL)
                 pSource->SlowModePitchShift();
         }
@@ -1564,7 +1564,7 @@ void CExoSound::Update(CAurCamera* pCamera, BOOL bPaused)
         {
             if (nVoice >= SOUND_NUM_VOICES)
                 nVoice = 0;
-            CSoundSource* pSource = m_aVoices[nVoice].m_pSoundSource;
+            CSoundSource* pSource = m_aVoices[nVoice].GetSoundSource();
             if (pSource != NULL)
             {
                 BOOL bWithinRange = pSource->GetWithinRangeOfListener();
@@ -2398,7 +2398,7 @@ BOOL CExoSound::Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned long
             pCue->m_pCue = pPCCue;
             if (bCutscene)
             {
-                pSoundBank->RegisterCutsceneNotification(pCue->m_nCue);
+                pSoundBank->RegisterCutsceneNotification(pCue->GetCue());
             }
             pCue->m_bCutsceneNotification = TRUE;
             if (!bPaused)
@@ -2598,7 +2598,7 @@ CSoundVoice* CExoSound::GetFreeVoice()
     int i;
     for (i = 0; i < SOUND_NUM_VOICES; i++)
     {
-        if (m_aVoices[i].m_pSoundSource == NULL)
+        if (m_aVoices[i].GetSoundSource() == NULL)
         {
             FreeSomeSounds = false;
             return &m_aVoices[i];
@@ -2607,29 +2607,29 @@ CSoundVoice* CExoSound::GetFreeVoice()
     FreeSomeSounds = true;
     for (i = 0; i < SOUND_NUM_VOICES; i++)
     {
-        if ((m_aVoices[i].m_pSoundSource->m_pSoundCue == NULL || m_aVoices[i].m_pSoundSource->m_pSoundCue->m_pCue == NULL) && !m_aVoices[i].m_pSoundSource->m_bMuted)
+        if ((m_aVoices[i].GetSoundSource()->m_pSoundCue == NULL || m_aVoices[i].GetSoundSource()->m_pSoundCue->m_pCue == NULL) && !m_aVoices[i].GetSoundSource()->m_bMuted)
         {
             CSoundVoice* pVoice = &m_aVoices[i];
-            pVoice->m_pSoundSource->m_pSoundCue = NULL;
-            pVoice->m_pSoundSource->ClearVoice(TRUE);
+            pVoice->GetSoundSource()->m_pSoundCue = NULL;
+            pVoice->GetSoundSource()->ClearVoice(TRUE);
             return pVoice;
         }
     }
     for (i = 0; i < SOUND_NUM_VOICES; i++)
     {
-        if (m_aVoices[i].m_pSoundSource->m_pSoundCue != NULL && m_aVoices[i].m_pSoundSource->m_pSoundCue->m_pCue != NULL && !(SOUNDAPI_GetStatus(m_aVoices[i].m_pSoundSource->m_pSoundCue->m_pCue->m_nNotification) & SOUND_STATUS_PLAYING))
+        if (m_aVoices[i].GetSoundSource()->m_pSoundCue != NULL && m_aVoices[i].GetSoundSource()->m_pSoundCue->m_pCue != NULL && !(SOUNDAPI_GetStatus(m_aVoices[i].m_pSoundSource->m_pSoundCue->m_pCue->m_nNotification) & SOUND_STATUS_PLAYING))
         {
             CSoundVoice* pVoice = &m_aVoices[i];
-            if (pVoice->m_pSoundSource->IsGameObject())
+            if (pVoice->GetSoundSource()->IsGameObject())
             {
-                if (pVoice->m_pSoundSource->m_bMuted || pVoice->m_pSoundSource->GetCuesOutOfRangeMuted())
+                if (pVoice->GetSoundSource()->m_bMuted || pVoice->GetSoundSource()->GetCuesOutOfRangeMuted())
                 {
-                    g_pExoSound->AddToMutedLoopingList(pVoice->m_pSoundSource);
+                    g_pExoSound->AddToMutedLoopingList(pVoice->GetSoundSource());
                 }
-                pVoice->m_pSoundSource->ClearVoice(TRUE);
+                pVoice->GetSoundSource()->ClearVoice(TRUE);
                 return pVoice;
             }
-            delete pVoice->m_pSoundSource;
+            delete pVoice->GetSoundSource();
             pVoice->m_pSoundSource = NULL;
             return pVoice;
         }
@@ -6914,7 +6914,7 @@ void CExoSound::Debug_NumberCuesPlaying(unsigned long* pn2DPlaying, unsigned lon
     }
     for (i = 0; i < SOUND_NUM_VOICES; i++)
     {
-        if (m_aVoices[i].m_pSoundSource != NULL)
+        if (m_aVoices[i].GetSoundSource() != NULL)
             m_aVoices[i].m_pSoundSource->Debug_NumberCuesPlaying(pn3DPlaying, pn3DStopped);
     }
 }

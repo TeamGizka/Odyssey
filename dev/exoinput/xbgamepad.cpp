@@ -86,7 +86,7 @@ BOOL CXbGamepad::GetState(int nPort, bool bGUI)
         {
           if (WindowActive)
           {
-            if (g_pAppBase && g_pAppBase->m_pGuiManager && g_pAppBase->m_pGuiManager->GetPanel(PANEL_CHARACTER_SELECT) && g_pAppBase->m_pGuiManager->m_pKeyBoard)
+            if (g_pAppBase && g_pAppBase->GetGuiManager() && g_pAppBase->GetGuiManager()->GetPanel(PANEL_CHARACTER_SELECT) && g_pAppBase->GetGuiManager()->m_pKeyBoard)
             {
                 if (GetKeyDown(DIK_LEFT))
                     m_cState.Gamepad.sThumbLX -= THUMB_MAX;
@@ -255,10 +255,10 @@ BOOL CXbGamepad::GetState(int nPort, bool bGUI)
                             szText[0] = ' ';
                             break;
                         case DIK_BACK:
-                            if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_KEYBOARD_SYMBOLS) && g_pAppBase->m_pGuiManager->GetPanel(PANEL_KEYBOARD_SYMBOLS)->GetVisible())
-                                ((CGuiKeyBoardSymbols*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_KEYBOARD_SYMBOLS))->OnBackSpace(NULL, 1);
+                            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS) && g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS)->GetVisible())
+                                g_pAppBase->GetGuiManager()->GetKeyBoardSymbols()->OnBackSpace(NULL, 1);
                             else
-                                ((CGuiKeyBoard*)g_pAppBase->m_pGuiManager->m_pKeyBoard)->OnBackSpace(NULL, 1);
+                                ((CGuiKeyBoard*)g_pAppBase->GetGuiManager()->m_pKeyBoard)->OnBackSpace(NULL, 1);
                             continue;
                         default:
                         {
@@ -270,9 +270,9 @@ BOOL CXbGamepad::GetState(int nPort, bool bGUI)
                             break;
                         }
                     }
-                    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_KEYBOARD_SYMBOLS) && g_pAppBase->m_pGuiManager->GetPanel(PANEL_KEYBOARD_SYMBOLS)->GetVisible() && szText[0] == ' ')
+                    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS) && g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS)->GetVisible() && szText[0] == ' ')
                     {
-                        ((CGuiKeyBoardSymbols*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_KEYBOARD_SYMBOLS))->OnSpaceBar(NULL, 1);
+                        g_pAppBase->GetGuiManager()->GetKeyBoardSymbols()->OnSpaceBar(NULL, 1);
                         continue;
                     }
                     if (bSpecial)
@@ -293,7 +293,7 @@ BOOL CXbGamepad::GetState(int nPort, bool bGUI)
                         szText[0] = toupper(szText[0]);
                     }
                     if (szText[0] != 0)
-                        ((CGuiKeyBoard*)g_pAppBase->m_pGuiManager->m_pKeyBoard)->AddCharacter(szText);
+                        ((CGuiKeyBoard*)g_pAppBase->GetGuiManager()->m_pKeyBoard)->AddCharacter(szText);
                 }
                 memcpy(lastKeyState, g_KeyState, sizeof(lastKeyState));
             }
@@ -436,7 +436,7 @@ BOOL CXbGamepad::GetState(int nPort, bool bGUI)
                 m_cState.Gamepad.bAnalogButtons[nKeyMiddle] = 0xFF;
         }
         m_cState.Gamepad.sMouseWheel = (short)(g_MouseState->lZ / g_MouseWheelGranularity);
-        if (!bGUI || g_pAppBase->m_pGuiManager->m_bGameSceneSaved)
+        if (!bGUI || g_pAppBase->GetGuiManager()->IsGameSceneSaved())
         {
             if (g_MouseState->lZ > 0)
                 m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_RIGHT_TRIGGER] = 0xFF;

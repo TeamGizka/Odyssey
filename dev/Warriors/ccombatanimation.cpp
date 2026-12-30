@@ -339,7 +339,7 @@ void CCombatAnimation::Update()
             m_fAnimationTime += g_pAppBase->GetFrameTime();
         }
     }
-    else if (!m_pCreature->m_nCombatState && m_pCreature->m_bCombatCallbacks && !m_pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+    else if (!m_pCreature->GetCombatState() && m_pCreature->m_bCombatCallbacks && !m_pCreature->GetStatus(STATUS_KNOCKED_DOWN))
     {
         // The combat is over: back to the pause animation, and the combat callbacks and stunt models go
         if (!m_pCreature->GetIsStunnedOrKnockedDown())
@@ -349,7 +349,7 @@ void CCombatAnimation::Update()
                 m_pCreature->SetAnimation(ANIMATION_COMBAT_GET_UP, 1.0f, 0);
                 m_pCreature->SetAnimation(ANIMATION_RECOVER, 1.0f, PLAYANIMATION_QUEUE);
             }
-            else if (m_pCreature->m_cAnimationController.m_nCurrentAnimation != ANIMATION_HENCH_RESURRECT)
+            else if (m_pCreature->m_cAnimationController.GetCurrentAnimation() != ANIMATION_HENCH_RESURRECT)
             {
                 m_pCreature->SetPauseAnimation(TRUE);
             }
@@ -411,9 +411,9 @@ void CCombatAnimation::FinishKnockdownAnimation()
     }
     if (!m_pCreature->GetStatus(STATUS_PARALYZED, STATUS_HEALING))
     {
-        if (m_pCreature->m_pKnockbackInfo->m_nLandAnimation != -1)
+        if (m_pCreature->GetKnockbackInfo()->m_nLandAnimation != -1)
         {
-            PlayGetUpAnimation(FALSE, m_pCreature->m_pKnockbackInfo->m_nLandAnimation);
+            PlayGetUpAnimation(FALSE, m_pCreature->GetKnockbackInfo()->m_nLandAnimation);
         }
         else if (m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].GetType() == COMBAT_ANIM_TYPE_KNOCKDOWN || m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].GetType() == COMBAT_ANIM_TYPE_SLAMMED_FRONT)
         {
@@ -547,7 +547,7 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
             case COMBAT_ANIM_TYPE_KNOCKBACK:
                 if (nNextType != COMBAT_ANIM_TYPE_KNOCKBACK && nNextType != COMBAT_ANIM_TYPE_KNOCKDOWN)
                 {
-                    m_pCreature->m_pKnockbackInfo->SetMoving(FALSE);
+                    m_pCreature->GetKnockbackInfo()->SetMoving(FALSE);
                     FinishKnockdownAnimation();
                 }
                 break;
@@ -603,7 +603,7 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
                 {
                     m_pCreature->AsCPlayerCreature()->GetCamTransitionManager()->CleanTransitionInput();
                     m_pCreature->AsCPlayerCreature()->GetCamTransitionManager()->m_bInvulnerable = FALSE;
-                    if (m_pCreature->m_nCombatState)
+                    if (m_pCreature->GetCombatState())
                     {
                         m_pCreature->EquipWeapons(TRUE);
                     }
@@ -763,7 +763,7 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
             }
             if (nFocusCost > 0)
             {
-                if (m_pCreature->AsCPlayerCreature() && !m_pCreature->AsCPlayerCreature()->m_bPolymorphed && !m_pCreature->GetStatus(STATUS_NO_WEAPON_DRAIN))
+                if (m_pCreature->AsCPlayerCreature() && !m_pCreature->AsCPlayerCreature()->GetPolymorphed() && !m_pCreature->GetStatus(STATUS_NO_WEAPON_DRAIN))
                 {
                     CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFYFOCUS, 0);
                     pEffect->SetInteger(0, -nFocusCost);
@@ -812,11 +812,11 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
         float fSpeed = DEFAULT_ANIMATION_SPEED;
         if (g_pAppBase->GetCombat()->GetMovePlayFullSpeed(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle()))
         {
-            float fFactor = m_pCreature->m_fTimeFactor;
+            float fFactor = m_pCreature->GetTimeFactor();
             float fInverse = fFactor != 0.0f ? 1.0f / fFactor : 1.0f;
             fSpeed = fInverse;
         }
-        float fTimeFactor = m_pCreature->m_fTimeFactor;
+        float fTimeFactor = m_pCreature->GetTimeFactor();
         if (fTimeFactor <= 0.000001 && m_pCreature->GetIsStunnedOrKnockedDown() && (m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_DEATH || m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_KNOCKBACK))
         {
             if (g_pAppBase->GetFocusCreature() != CObjectId::INVALID_ID)
@@ -825,7 +825,7 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
                 float fFocusFactor = 1.0f;
                 if (pFocus)
                 {
-                    fFocusFactor = pFocus->m_cFocus.m_fTimeFactor;
+                    fFocusFactor = pFocus->m_cFocus.GetTimeFactor();
                 }
                 fSpeed = (fTimeFactor != 0.0f ? 1.0f / fTimeFactor : 1.0f) * fFocusFactor;
             }
@@ -861,11 +861,11 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
         }
         else
         {
-            if (m_pCreature->AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1) && g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_COMBAT_CAMERA)
+            if (m_pCreature->AsCPlayerCreature() && g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1) && g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_COMBAT_CAMERA)
             {
                 CCameraCombat* pCamera = m_pCreature->AsCPlayerCreature()->m_pCamTransitionManager->m_pCombatCamera;
                 int nBehavior = g_pAppBase->GetCombat()->GetMoveCameraBehavior(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle());
-                int nCurrentBehavior = pCamera->m_pMoveCamera->m_nBehavior;
+                int nCurrentBehavior = pCamera->m_pMoveCamera->GetBehavior();
                 if (nBehavior && nBehavior != nCurrentBehavior)
                 {
                     pCamera->SetCombatCameraBehavior(nBehavior);
@@ -1024,7 +1024,7 @@ BOOL CCombatAnimation::RemoveAllOfType(int nType, BOOL bNoAdvance)
 // PC 0x00443D80
 BOOL CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, BOOL bInstant)
 {
-    if (m_pCreature->m_nCombatState)
+    if (m_pCreature->GetCombatState())
     {
         if (cElement.GetType() == COMBAT_ANIM_TYPE_TRANSITION)
         {
@@ -1038,7 +1038,7 @@ BOOL CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, B
         BOOL bShared = FALSE;
         if (cElement.GetType() == COMBAT_ANIM_TYPE_KNOCKBACK && !m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
         {
-            m_pCreature->m_pKnockbackInfo->SetMoving(TRUE);
+            m_pCreature->GetKnockbackInfo()->SetMoving(TRUE);
         }
         if (!CheckEligibleForQueuing(cElement.GetType(), cElement.GetCombo()))
         {
@@ -1359,7 +1359,7 @@ void CCombatAnimation::CancelPendingStyleSwitches()
 // PC 0x004405C0
 BOOL CCombatAnimation::IsMovementAllowed()
 {
-    if (m_pCreature->m_nCombatState)
+    if (m_pCreature->GetCombatState())
     {
         if (m_pCreature->GetStatus(STATUS_DAMAGE_REACTION) && !IsAnimationPlaying())
         {
@@ -1384,7 +1384,7 @@ BOOL CCombatAnimation::IsMovementAllowed()
     }
     else
     {
-        if (!m_pCreature->AsCPlayerCreature() || m_pCreature->m_cAnimationController.m_nCurrentAnimation < 0 || g_pRules->m_cAnimations.GetMoveSpeedFactor(m_pCreature->m_cAnimationController.m_nCurrentAnimation, NULL) != 0.0f)
+        if (!m_pCreature->AsCPlayerCreature() || m_pCreature->m_cAnimationController.GetCurrentAnimation() < 0 || g_pRules->m_cAnimations.GetMoveSpeedFactor(m_pCreature->m_cAnimationController.GetCurrentAnimation(), NULL) != 0.0f)
         {
             return TRUE;
         }
@@ -1516,7 +1516,7 @@ void CCombatAnimation::PlayDeathAnimation(int nAnimation)
     else
     {
         cElement.m_nAnimation = DEATH_ANIMATION_DEFAULT;
-        if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 && !m_pCreature->IsLarge())
+        if (g_pAppBase->GetCampaign()->GetHexGridSize() <= 0 && !m_pCreature->IsLarge())
         {
             cElement.m_fSpeed = 1.5f;
         }
@@ -1568,7 +1568,7 @@ void CCombatAnimation::PlayDamageAnimation(int nAnimation, int nType, int nDamag
 {
     BOOL bBlocking = FALSE;
     int nBlockAnimation = -1;
-    if (m_pCreature->GetCombatAI()->GetNeutralStatus(NEUTRAL_STATUS_NO_READY) || !m_pCreature->m_pAppearance->m_bPlayDamageAnimations || m_pCreature->GetStatus(STATUS_NO_REACTION_ANIMATIONS))
+    if (m_pCreature->GetCombatAI()->GetNeutralStatus(NEUTRAL_STATUS_NO_READY) || !m_pCreature->GetAppearance()->m_bPlayDamageAnimations || m_pCreature->GetStatus(STATUS_NO_REACTION_ANIMATIONS))
     {
         return;
     }
@@ -1590,7 +1590,7 @@ void CCombatAnimation::PlayDamageAnimation(int nAnimation, int nType, int nDamag
     {
         m_pCreature->RemoveSlamVisualEffect();
     }
-    if ((!m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) || m_pCreature->m_pKnockbackInfo->m_nRow == KNOCKBACK_KEEP_REACTION) && !m_pCreature->GetStatus(STATUS_KNOCKED_BACK) && !m_pCreature->GetStatus(STATUS_PARALYZED))
+    if ((!m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) || m_pCreature->GetKnockbackInfo()->m_nRow == KNOCKBACK_KEEP_REACTION) && !m_pCreature->GetStatus(STATUS_KNOCKED_BACK) && !m_pCreature->GetStatus(STATUS_PARALYZED))
     {
         if (!bBlocking || nType == COMBAT_ANIM_TYPE_BLOCK_HIT)
         {
@@ -1708,7 +1708,7 @@ void CCombatAnimation::PlayGetUpAnimation(BOOL bInstant, int nAnimation)
     {
         cElement.m_nAnimation = rand() % 2 ? GETUP_ANIMATION_PRONE + 1 : GETUP_ANIMATION_PRONE;
     }
-    else if (!m_pCreature->m_pAppearance->m_nSkeletonType && !(m_pCreature->GetPersonalSpace() >= 1.0f))
+    else if (!m_pCreature->GetAppearance()->GetSkeletonType() && !(m_pCreature->GetPersonalSpace() >= 1.0f))
     {
         cElement.m_nAnimation = rand() % 2 ? GETUP_ANIMATION + 1 : GETUP_ANIMATION;
     }
@@ -1866,7 +1866,7 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned long nStyle, unsigne
             pEffect->m_bScripted = TRUE;
             m_pCreature->ApplyEffect(pEffect);
         }
-        if (m_pCreature->AsCPlayerCreature()->m_pCamTransitionManager->GetCombatCamera()->m_pMoveCamera->m_nBehavior == COMBAT_CAMERA_BEHAVIOR_TRANSFORMATION)
+        if (m_pCreature->AsCPlayerCreature()->m_pCamTransitionManager->GetCombatCamera()->m_pMoveCamera->GetBehavior() == COMBAT_CAMERA_BEHAVIOR_TRANSFORMATION)
         {
             CCameraCombat* pCamera = m_pCreature->AsCPlayerCreature()->GetCamTransitionManager()->GetCombatCamera();
             pCamera->SetCombatCameraBehavior(COMBAT_CAMERA_BEHAVIOR_DEFAULT);
@@ -1903,12 +1903,12 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned long nStyle, unsigne
             }
             else
             {
-                nOldStyle = m_pCreature->m_nPreviousStyle;
+                nOldStyle = m_pCreature->GetPreviousStyle();
             }
             int nFromStyle = nPreviousStyle;
             if (nFromStyle == -1)
             {
-                nFromStyle = m_pCreature->m_nPreviousStyle;
+                nFromStyle = m_pCreature->GetPreviousStyle();
             }
             pTransformation->m_nStyle = nFromStyle;
             pTransformation->m_nNewStyle = nStyle;
@@ -1964,7 +1964,7 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned long nStyle, unsigne
     {
         Reset();
     }
-    if (m_pCreature->m_nCombatState)
+    if (m_pCreature->GetCombatState())
     {
         PlayReadyAnimation(-1.0f);
     }
@@ -2565,7 +2565,7 @@ void CCombatAnimation::AddFollowUpAnimationsToQueue(int nAnimation, unsigned lon
         if (nNext != -1)
         {
             CCombatAnimationElement cElement;
-            if (nAnimation == DEATH_ANIMATION_DEFAULT && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
+            if (nAnimation == DEATH_ANIMATION_DEFAULT && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0)
             {
                 cElement.m_fSpeed = 1.5f;
             }
@@ -2676,7 +2676,7 @@ void CCombatAnimation::RemoveStuntModel(int nStyle)
             pModel->RemoveAddInAnimations(sStuntModel.CStr());
             pCombat->m_pCombatStyles->RemoveStuntModel(nStyle);
         }
-        if (!m_pCreature->m_nCombatState)
+        if (!m_pCreature->GetCombatState())
         {
             pModel->SetForceAnimate(false);
         }
@@ -2689,7 +2689,7 @@ void CCombatAnimation::RemoveStuntModel(int nStyle)
             pModel->RemoveAddInAnimations(sStuntModel.CStr());
             pCombat->m_pCombatStyles->RemoveStuntModel(nStyle);
         }
-        if (!m_pCreature->m_nCombatState)
+        if (!m_pCreature->GetCombatState())
         {
             pModel->SetForceAnimate(false);
         }

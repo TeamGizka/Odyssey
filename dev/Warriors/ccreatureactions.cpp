@@ -109,7 +109,7 @@ BOOL CCreature::AddCastSpellActions(unsigned long nSpellId, unsigned long oidTar
 BOOL CCreature::AddMoveToPointAction(unsigned short nGroupId, Vector vPosition, unsigned long oidArea, int nMoveFlags, float fRange, float fTimeout, int nAnimation, int nStraightLine)
 {
     int nFlags = nMoveFlags & MOVE_TO_POINT_FLAGS;
-    if (!AsCPlayerCreature() || (AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+    if (!AsCPlayerCreature() || (AsCPlayerCreature() && g_pAppBase->GetCampaign()->GetHexGridSize() > 0))
     {
         AddAction(ACTION_MOVETOPOINT, nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_DWORD, &oidArea, ACTION_PARAMETER_TYPE_INT, &nFlags, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_FLOAT, &fTimeout, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_INT, &nStraightLine);
         if (GetCGameObject_AI())
@@ -124,7 +124,7 @@ BOOL CCreature::AddMoveToPointAction(unsigned short nGroupId, Vector vPosition, 
 BOOL CCreature::AddMoveToPointActionToFront(unsigned short nGroupId, Vector vPosition, unsigned long oidArea, int nMoveFlags, float fRange, float fTimeout, int nAnimation, int nStraightLine)
 {
     int nFlags = nMoveFlags & MOVE_TO_POINT_FLAGS;
-    if (!AsCPlayerCreature() || (AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+    if (!AsCPlayerCreature() || (AsCPlayerCreature() && g_pAppBase->GetCampaign()->GetHexGridSize() > 0))
     {
         AddActionToFront(ACTION_MOVETOPOINT, nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_DWORD, &oidArea, ACTION_PARAMETER_TYPE_INT, &nFlags, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_FLOAT, &fTimeout, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_INT, &nStraightLine);
         if (GetCGameObject_AI())
@@ -286,7 +286,7 @@ int CCreature::AIActionCheckMoveAwayFromLocation(CAIActionNode* pNode)
     float fMoveAwayRange = *(float*)&pNode->m_pParameter[4];
     BOOL bStraightLine = (BOOL)pNode->m_pParameter[5];
     int nMoveAnimation = -1;
-    if (pNode->m_nNumParams >= 7)
+    if (pNode->GetNumParams() >= 7)
     {
         nMoveAnimation = (int)pNode->m_pParameter[6];
     }
@@ -319,7 +319,7 @@ int CCreature::AIActionCheckMoveAwayFromObject(CAIActionNode* pNode)
     float fMoveAwayRange = *(float*)&pNode->m_pParameter[2];
     int nRemainingChecks = (int)pNode->m_pParameter[3];
     int nMoveAnimation = -1;
-    if (pNode->m_nNumParams >= 5)
+    if (pNode->GetNumParams() >= 5)
     {
         nMoveAnimation = (int)pNode->m_pParameter[4];
     }
@@ -388,17 +388,17 @@ int CCreature::AIActionCheckMoveToObjectRadius(CAIActionNode* pNode)
     float fRange = *(float*)&pNode->m_pParameter[3];
     BOOL bFollow = (BOOL)pNode->m_pParameter[4];
     BOOL bNoLineOfSight = FALSE;
-    if (pNode->m_nNumParams >= 6)
+    if (pNode->GetNumParams() >= 6)
     {
         bNoLineOfSight = (BOOL)pNode->m_pParameter[5];
     }
     int nTries = MOVE_TO_OBJECT_TRIES;
-    if (pNode->m_nNumParams >= 7)
+    if (pNode->GetNumParams() >= 7)
     {
         nTries = (int)pNode->m_pParameter[6];
     }
     int nMoveAnimation = -1;
-    if (pNode->m_nNumParams >= 8)
+    if (pNode->GetNumParams() >= 8)
     {
         nMoveAnimation = (int)pNode->m_pParameter[7];
     }
@@ -445,7 +445,7 @@ int CCreature::AIActionCheckMoveToObjectRadius(CAIActionNode* pNode)
             GetCGameObject_AI()->CancelAction(pNode->m_nGroupActionId);
             return ACTION_FAILED;
         }
-        if (!AsCPlayerCreature() || (AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+        if (!AsCPlayerCreature() || (AsCPlayerCreature() && g_pAppBase->GetCampaign()->GetHexGridSize() > 0))
         {
             AddActionToFront(ACTION_CHECKMOVETOOBJECTRADIUS, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fMoveRange, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &bFollow, ACTION_PARAMETER_TYPE_INT, &bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, &nTries, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
             AddMoveToPointActionToFront(pNode->m_nGroupActionId, vUsePosition, oidObject, bRun, fMoveRange, 0.0f, nMoveAnimation);
@@ -460,7 +460,7 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
 {
     unsigned long oidObject = (unsigned long)pNode->m_pParameter[0];
     BOOL bTestCreatures = TRUE;
-    if (pNode->m_nNumParams > 1)
+    if (pNode->GetNumParams() > 1)
     {
         bTestCreatures = (BOOL)pNode->m_pParameter[1];
     }
@@ -555,24 +555,24 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
     float fX = *(float*)&pNode->m_pParameter[0];
     float fY = *(float*)&pNode->m_pParameter[1];
     float fZ = *(float*)&pNode->m_pParameter[2];
-    if (pNode->m_nNumParams >= 5)
+    if (pNode->GetNumParams() >= 5)
     {
         bTestCreatures = (BOOL)pNode->m_pParameter[4];
     }
-    if (pNode->m_nNumParams >= 6)
+    if (pNode->GetNumParams() >= 6)
     {
         fRange = *(float*)&pNode->m_pParameter[5];
     }
-    if (pNode->m_nNumParams >= 7)
+    if (pNode->GetNumParams() >= 7)
     {
         fOrientationX = *(float*)&pNode->m_pParameter[6];
         fOrientationY = *(float*)&pNode->m_pParameter[7];
     }
-    if (pNode->m_nNumParams >= 9)
+    if (pNode->GetNumParams() >= 9)
     {
         bIgnoreCreatures = (BOOL)pNode->m_pParameter[8];
     }
-    if (pNode->m_nNumParams >= 10)
+    if (pNode->GetNumParams() >= 10)
     {
         bSkipCombatCheck = (BOOL)pNode->m_pParameter[9];
     }
@@ -1504,12 +1504,12 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
 
     if (!GetIsStunnedOrKnockedDown())
     {
-        if (pNode->m_nNumParams >= 3)
+        if (pNode->GetNumParams() >= 3)
         {
             memcpy(&vPosition.m_fX, &pNode->m_pParameter[0], sizeof(float));
             memcpy(&vPosition.m_fY, &pNode->m_pParameter[1], sizeof(float));
             memcpy(&vPosition.m_fZ, &pNode->m_pParameter[2], sizeof(float));
-            if (pNode->m_nNumParams >= 4)
+            if (pNode->GetNumParams() >= 4)
             {
                 oidTarget = (unsigned long)pNode->m_pParameter[3];
             }
@@ -1534,8 +1534,8 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                     }
                 }
             }
-            nMoveFlags = (pNode->m_nNumParams >= 5 ? (int)pNode->m_pParameter[4] : 0) & MOVE_TO_POINT_FLAGS;
-            if (pNode->m_nNumParams >= 6)
+            nMoveFlags = (pNode->GetNumParams() >= 5 ? (int)pNode->m_pParameter[4] : 0) & MOVE_TO_POINT_FLAGS;
+            if (pNode->GetNumParams() >= 6)
             {
                 memcpy(&fRange, &pNode->m_pParameter[5], sizeof(float));
             }
@@ -1543,7 +1543,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
             {
                 fRange = 0.0f;
             }
-            if (pNode->m_nNumParams >= 7)
+            if (pNode->GetNumParams() >= 7)
             {
                 memcpy(&fTimeout, &pNode->m_pParameter[6], sizeof(float));
             }
@@ -1551,11 +1551,11 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
             {
                 fTimeout = 0.0f;
             }
-            if (pNode->m_nNumParams >= 8)
+            if (pNode->GetNumParams() >= 8)
             {
                 nAnimation = (int)pNode->m_pParameter[7];
             }
-            if (pNode->m_nNumParams >= 9)
+            if (pNode->GetNumParams() >= 9)
             {
                 nStraightLine = (int)pNode->m_pParameter[8];
             }
@@ -1563,7 +1563,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
             if (fTimeout > 0.0f)
             {
                 g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("ForceMoveTo %s\n", m_sTag.CStr());
-                if (!AsCPlayerCreature() || (AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+                if (!AsCPlayerCreature() || (AsCPlayerCreature() && g_pAppBase->GetCampaign()->GetHexGridSize() > 0))
                 {
                     CForcedAction* pForcedAction = new CForcedAction;
                     pForcedAction->m_nGroupId = pNode->m_nGroupActionId;
@@ -1649,7 +1649,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                                 return ACTION_COMPLETE;
                             }
                         }
-                        if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 && GetIsHenchman())
+                        if (g_pAppBase->GetCampaign()->GetHexGridSize() <= 0 && GetIsHenchman())
                         {
                             nMaxNodes = PATH_MAX_NODES_HENCHMAN;
                         }
@@ -1937,7 +1937,7 @@ int CCreature::AIActionRandomWalk(CAIActionNode* pNode)
     {
         GetCGameObject_AI()->ClearAllActions();
     }
-    if (GetCGameObject_AI()->m_nAILevel > -1)
+    if (GetCGameObject_AI()->GetAILevel() > -1)
     {
         int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
         AddActionToFront(ACTION_RANDOMWALK, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &fX, ACTION_PARAMETER_TYPE_FLOAT, &fY, ACTION_PARAMETER_TYPE_FLOAT, &fZ, ACTION_PARAMETER_TYPE_DWORD, &oidArea, ACTION_PARAMETER_TYPE_INT, &nRange);
@@ -1987,12 +1987,12 @@ int CCreature::AIActionFollowCreature(CAIActionNode* pNode)
     float fDelay = 1.0f;
     unsigned long oidTarget = (unsigned long)pNode->m_pParameter[0];
     BOOL bRun = (BOOL)pNode->m_pParameter[1];
-    if (pNode->m_nNumParams >= 3)
+    if (pNode->GetNumParams() >= 3)
     {
         fDistance = *(float*)&pNode->m_pParameter[2];
     }
     float fMoveRange = fDistance;
-    if (pNode->m_nNumParams >= 4)
+    if (pNode->GetNumParams() >= 4)
     {
         nMoveAnimation = (int)pNode->m_pParameter[3];
     }
@@ -2001,7 +2001,7 @@ int CCreature::AIActionFollowCreature(CAIActionNode* pNode)
     {
         Vector vTarget = pTarget->AsCCreature()->m_cPositional.GetPosition();
         int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
-        if (!AsCPlayerCreature() || (AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+        if (!AsCPlayerCreature() || (AsCPlayerCreature() && g_pAppBase->GetCampaign()->GetHexGridSize() > 0))
         {
             AddActionToFront(ACTION_FOLLOWCREATURE, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fDistance, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
             AddActionToFront(ACTION_WAIT, ACTION_GROUP_LAST, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);

@@ -116,7 +116,7 @@ void CConversation::Cleanup()
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))
         {
             CPanelConversationEntry* pEntry = g_pAppBase->GetGuiManager()->GetConversationEntry();
-            pEntry->m_lbEntry.m_bVisible = FALSE;
+            pEntry->m_lbEntry.SetVisible(FALSE);
             pEntry->ResizePanel(0.0f);
         }
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))
@@ -577,7 +577,7 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, BOOL bSpe
 // PC 0x0044E610
 BOOL CConversation::CheckScript(CGameObject* pObject, const CExoString& sScript, BOOL bReverseCond, int nDesignerNumber)
 {
-    CVirtualMachine* pVirtualMachine = g_pAppBase->m_pVirtualMachine;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
 
     m_nConversationNumber = nDesignerNumber;
     if (sScript == "")
@@ -615,7 +615,7 @@ BOOL CConversation::CheckScript(CGameObject* pObject, const CExoString& sScript,
 // PC 0x0044E7A0
 void CConversation::RunScript(CGameObject* pObject, const CExoString& sScript)
 {
-    CVirtualMachine* pVirtualMachine = g_pAppBase->m_pVirtualMachine;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     if (sScript == "")
     {
         return;
@@ -1287,7 +1287,7 @@ void CConversation::DisplayConversationEntry(unsigned long oidSpeaker, const CEx
     EXOASSERTMSG(g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY) || g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY), "Conversation Panels were not found! You probably forgot to call StartCutscene() along with a ResumeConversation()!");
     g_pAppBase->GetGuiManager()->GetConversationEntry()->SetEntry(lsText, oidListener, nGender);
     CPanelConversationEntry* pEntry = g_pAppBase->GetGuiManager()->GetConversationEntry();
-    pEntry->m_lbEntry.m_bVisible = FALSE;
+    pEntry->m_lbEntry.SetVisible(FALSE);
     pEntry->ResizePanel(0.0f);
     g_pAppBase->GetGuiManager()->GetConversationReply()->SetEntry(g_pAppBase->GetGuiManager()->GetConversationEntry()->GetEntryText(), m_oidConversationOwner);
 }
@@ -1320,7 +1320,7 @@ void CConversation::DisplayConversationReplies(const CExoLocString* pReplies, co
 
     EXOASSERTMSG(g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY) && g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY), "Conversation Panels were not found! You probably called EndCutscene() too many times!");
     CPanelConversationEntry* pEntry = g_pAppBase->GetGuiManager()->GetConversationEntry();
-    pEntry->m_lbEntry.m_bVisible = TRUE;
+    pEntry->m_lbEntry.SetVisible(TRUE);
     pEntry->ResizePanel(0.0f);
     CPanelConversationReply* pReply = g_pAppBase->GetGuiManager()->GetConversationReply();
     pReply->SetReplies(pReplies, pReplyIndices, nReplies, oidPlayer, m_oidConversationOwner, m_nCurrentEntry, m_bEndOfConversation);

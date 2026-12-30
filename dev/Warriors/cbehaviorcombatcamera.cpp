@@ -718,7 +718,7 @@ BOOL CCameraCombat::IsPlayerDoingCombatMove(CPlayerCreature* pPlayer)
             return FALSE;
         }
     }
-    if (pPlayer->m_pCombatAnimation->IsAnimationPlaying() && !pPlayer->GetStatus(STATUS_EVASION) && !pPlayer->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
+    if (pPlayer->GetCombatAnimation()->IsAnimationPlaying() && !pPlayer->GetStatus(STATUS_EVASION) && !pPlayer->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
     {
         return TRUE;
     }
@@ -768,7 +768,7 @@ int CCameraCombat::PlaceableHitCheck(Vector vPosition, CWalkHitInfo* pHitInfo)
 void CCameraCombat::CleanPlaceableTransparencyFlag()
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    unsigned long nArea = pCampaign->GetActiveArea()->m_oidSelf.GetIndex();
+    unsigned long nArea = pCampaign->GetActiveArea()->GetId().GetIndex();
     unsigned long nIterator;
     for (CGameObject* pObject = pCampaign->GetFirst(nArea, OBJECT_TYPE_PLACEABLE, nIterator); pObject != NULL; pObject = pCampaign->GetNext(nArea, OBJECT_TYPE_PLACEABLE, nIterator))
     {
@@ -783,7 +783,7 @@ void CCameraCombat::CleanPlaceableTransparencyFlag()
 BOOL CCameraCombat::SetPlaceableTransparency()
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    unsigned long nArea = pCampaign->GetActiveArea()->m_oidSelf.GetIndex();
+    unsigned long nArea = pCampaign->GetActiveArea()->GetId().GetIndex();
     BOOL bTransparent = FALSE;
     unsigned long nIterator;
     float fAlpha;
@@ -826,23 +826,23 @@ BOOL CCameraCombat::CreatureHitCheck(Vector vPosition)
     Vector vCamera = vPosition;
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
-    for (int i = 0; i < pPlayer->m_pTriggerList->m_lTriggers.GetSize(); i++)
+    for (int i = 0; i < pPlayer->GetTriggerList()->m_lTriggers.GetSize(); i++)
     {
-        CTrigger* pCombatArea = pPlayer->m_pTriggerList->GetCombatArea(i, TRUE);
+        CTrigger* pCombatArea = pPlayer->GetTriggerList()->GetCombatArea(i, TRUE);
         if (pCombatArea)
         {
-            int nParticipants = pCombatArea->m_pCombatAreaInfo->m_lParticipants.GetSize();
+            int nParticipants = pCombatArea->GetCombatAreaInfo()->m_lParticipants.GetSize();
             CObjectId oidParticipant;
             for (int n = 0; n < nParticipants; n++)
             {
-                oidParticipant = pCombatArea->m_pCombatAreaInfo->GetParticipant(n);
+                oidParticipant = pCombatArea->GetCombatAreaInfo()->GetParticipant(n);
                 CCreature* pCreature = pCampaign->GetCreature(oidParticipant);
                 if (pCreature && pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) && pCreature->m_fDestAlpha == 1.0f)
                 {
                     float fRange = pCreature->GetPersonalSpace();
                     if ((fRange >= 1.0f || pCreature->GetIsNeutral()) && !pCreature->GetDead() && pCreature->IsActive())
                     {
-                        if (m_nOrbitAngle != 0 && pCreature->GetMainCombatTarget() == pPlayer->m_oidSelf)
+                        if (m_nOrbitAngle != 0 && pCreature->GetMainCombatTarget() == pPlayer->GetId())
                         {
                             pCreature->GetAnimBase()->FadeAlpha(1.0f, 1.0f);
                         }
@@ -889,7 +889,7 @@ BOOL CCameraCombat::CreatureHitCheck(Vector vPosition)
 void CCameraCombat::ResetAlpha()
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    unsigned long nArea = pCampaign->GetActiveArea()->m_oidSelf.GetIndex();
+    unsigned long nArea = pCampaign->GetActiveArea()->GetId().GetIndex();
     unsigned long nIterator = 0;
     CleanPlaceableTransparencyFlag();
     for (CGameObject* pObject = pCampaign->GetFirst(nArea, OBJECT_TYPE_PLACEABLE, nIterator); pObject != NULL; pObject = pCampaign->GetNext(nArea, OBJECT_TYPE_PLACEABLE, nIterator))
@@ -901,16 +901,16 @@ void CCameraCombat::ResetAlpha()
         }
     }
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    for (int i = 0; i < pPlayer->m_pTriggerList->m_lTriggers.GetSize(); i++)
+    for (int i = 0; i < pPlayer->GetTriggerList()->m_lTriggers.GetSize(); i++)
     {
-        CTrigger* pCombatArea = pPlayer->m_pTriggerList->GetCombatArea(i, FALSE);
+        CTrigger* pCombatArea = pPlayer->GetTriggerList()->GetCombatArea(i, FALSE);
         if (pCombatArea)
         {
-            int nParticipants = pCombatArea->m_pCombatAreaInfo->m_lParticipants.GetSize();
+            int nParticipants = pCombatArea->GetCombatAreaInfo()->m_lParticipants.GetSize();
             CObjectId oidParticipant;
             for (int n = 0; n < nParticipants; n++)
             {
-                oidParticipant = pCombatArea->m_pCombatAreaInfo->GetParticipant(n);
+                oidParticipant = pCombatArea->GetCombatAreaInfo()->GetParticipant(n);
                 CCreature* pCreature = pCampaign->GetCreature(oidParticipant);
                 if (pCreature && pCreature->IsActive() && !pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN) &&
                     pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) && pCreature->m_fDestAlpha == 1.0f &&
@@ -1014,7 +1014,7 @@ void CCameraCombat::Activate(BOOL bInstant)
     m_nOrbitRecoveryFrames = 0;
     unsigned long nIterator = 0;
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    unsigned long nArea = pCampaign->GetActiveArea()->m_oidSelf.GetIndex();
+    unsigned long nArea = pCampaign->GetActiveArea()->GetId().GetIndex();
     for (CGameObject* pObject = pCampaign->GetFirst(nArea, OBJECT_TYPE_PLACEABLE, nIterator); pObject != NULL; pObject = pCampaign->GetNext(nArea, OBJECT_TYPE_PLACEABLE, nIterator))
     {
         pObject->AsCArtPlaceable()->StoreAlpha();
@@ -1143,7 +1143,7 @@ void CCameraCombat::GetCameraPosition(Vector& vPosition, Vector& vTarget)
         vPosition.m_fZ = CheckHeight(vPosition) + fOffset;
         m_fHeightOffset = fOffset;
         Vector vFocus = vCenter;
-        if (pPlayer->m_oidSelf == m_oidTarget1 || pPlayer->m_oidSelf == m_oidTarget2)
+        if (pPlayer->GetId() == m_oidTarget1 || pPlayer->GetId() == m_oidTarget2)
         {
             vFocus = m_pMoveCamera->GetCameraHookPosition(pPlayer, FALSE);
             vFocus.m_fZ = vCenter.m_fZ;
@@ -1326,7 +1326,7 @@ BOOL CCameraCombat::SetCameraPosition(float fTimeStep)
         return TRUE;
     }
     SetMemberVariables(pPlayer);
-    const CActionTrigger* pActions = g_pAppBase->m_cXbInput.m_cCombatInput.m_aActions;
+    const CActionTrigger* pActions = g_pAppBase->m_cXbInput.m_cCombatInput.GetActions();
     if (AdjustOrbitAngle(pActions))
     {
         return TRUE;
@@ -1392,7 +1392,7 @@ BOOL CCameraCombat::SetCameraPosition(float fTimeStep)
     vPosition.m_fZ = CheckHeight(vPosition); vPosition.m_fZ += fOffset;
     m_fHeightOffset = fOffset;
     Vector vFocus = vCenter;
-    if (pPlayer->m_oidSelf == m_oidTarget1 || pPlayer->m_oidSelf == m_oidTarget2)
+    if (pPlayer->GetId() == m_oidTarget1 || pPlayer->GetId() == m_oidTarget2)
     {
         vFocus = m_pMoveCamera->GetCameraHookPosition(pPlayer, FALSE);
         vFocus.m_fZ = vCenter.m_fZ;
@@ -1636,7 +1636,7 @@ void CCameraCombat::SetMemberVariables(CPlayerCreature* pPlayer)
     m_fFocusSpeed = 0.25f;
     if (pPlayer->GetStatus(STATUS_NO_COMBAT_WALK))
     {
-        if (pPlayer->m_oidSelf == m_oidTarget1)
+        if (pPlayer->GetId() == m_oidTarget1)
         {
             m_oidTarget2 = CObjectId::INVALID_OID;
         }
@@ -2152,23 +2152,23 @@ void CCameraCombat::SetTargets(const CObjectId& oidTarget1, const CObjectId& oid
         {
             CGameObject* pOldTarget = NULL;
             CGameObject* pNewTarget = NULL;
-            unsigned long oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId;
-            if (oidPlayer == m_oidTarget1.m_nId && oidPlayer == oidTarget1.m_nId)
+            unsigned long oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId();
+            if (oidPlayer == m_oidTarget1.GetId() && oidPlayer == oidTarget1.GetId())
             {
                 pOldTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget2);
                 pNewTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget2);
             }
-            else if (oidPlayer == m_oidTarget1.m_nId && oidPlayer == oidTarget2.m_nId)
+            else if (oidPlayer == m_oidTarget1.GetId() && oidPlayer == oidTarget2.GetId())
             {
                 pOldTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget2);
                 pNewTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget1);
             }
-            else if (oidPlayer == m_oidTarget2.m_nId && oidPlayer == oidTarget1.m_nId)
+            else if (oidPlayer == m_oidTarget2.GetId() && oidPlayer == oidTarget1.GetId())
             {
                 pOldTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget1);
                 pNewTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget2);
             }
-            else if (oidPlayer == m_oidTarget2.m_nId && oidPlayer == oidTarget2.m_nId)
+            else if (oidPlayer == m_oidTarget2.GetId() && oidPlayer == oidTarget2.GetId())
             {
                 pOldTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget1);
                 pNewTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget1);
@@ -2378,7 +2378,7 @@ Vector* CCombatMoveCamera::GetCameraRectangle(CObjectId oidTarget1, CObjectId oi
     {
         if (pPlayer != NULL)
         {
-            return OneTargetRectFollowPlayer(pPlayer->m_oidSelf);
+            return OneTargetRectFollowPlayer(pPlayer->GetId());
         }
         return m_vRectangle;
     }
@@ -2386,7 +2386,7 @@ Vector* CCombatMoveCamera::GetCameraRectangle(CObjectId oidTarget1, CObjectId oi
     {
         if ((m_pTarget1->AsCCreature() && m_pTarget1->AsCCreature()->GetIsStunnedOrKnockedDown()) || (m_pTarget2->AsCCreature() && m_pTarget2->AsCCreature()->GetIsStunnedOrKnockedDown()))
         {
-            return OneTargetRectFollowPlayer(pPlayer->m_oidSelf);
+            return OneTargetRectFollowPlayer(pPlayer->GetId());
         }
         if (m_nBehavior == COMBAT_CAMERA_BEHAVIOR_NOTARGET)
         {

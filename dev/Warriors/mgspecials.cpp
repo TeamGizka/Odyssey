@@ -119,7 +119,7 @@ void CMGSpecials::SetIndices(int* pnIndices)
         m_lblName.SetExtent(cExtent);
     }
     if (m_nNumSpecials == 0)
-        m_lblName.m_bVisible = FALSE;
+        m_lblName.SetVisible(FALSE);
 }
 
 // PC 0x005914C0

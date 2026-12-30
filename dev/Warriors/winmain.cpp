@@ -360,12 +360,12 @@ Failed:
     {
         g_cOverrideLayout = sArea;
         g_bArtistOverride = TRUE;
-        g_pAppBase->GetXbInput()->SetActiveGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState);
+        g_pAppBase->GetXbInput()->SetActiveGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState);
         CCampaign* pCampaign = g_pAppBase->GetCampaign();
         pCampaign->New();
         CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
         pPlayer->m_oidSelf.SetArea(0);
-        pCampaign->SetActiveArea(pPlayer->m_oidSelf.GetArea(), CExoString(), 0xFFFFFFFF);
+        pCampaign->SetActiveArea(pPlayer->GetId().GetArea(), CExoString(), 0xFFFFFFFF);
     }
     else
     {
@@ -491,22 +491,22 @@ Failed:
         }
 
         // A movie has the screen for itself
-        if (g_pAppBase->m_pMoviePlayer && g_pAppBase->m_pMoviePlayer->IsMoviePlaying() &&
+        if (g_pAppBase->GetMoviePlayer() && g_pAppBase->GetMoviePlayer()->IsMoviePlaying() &&
             !g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
         {
             CExoMoviePlayer::m_bRenderedFrame = FALSE;
-            if (g_pAppBase->m_pMoviePlayer->RenderFrame(FALSE, -1, -1, -1, -1))
+            if (g_pAppBase->GetMoviePlayer()->RenderFrame(FALSE, -1, -1, -1, -1))
             {
                 if (CExoMoviePlayer::m_bRenderedFrame)
                     D3DRender::SwapBuffers(NULL);
                 if (g_pAppBase->GetControllerRumble())
                     g_pAppBase->GetControllerRumble()->UpdateRumble(DeltaT, DeltaT);
-                if (!g_pAppBase->m_pMoviePlayer->ProcessInput())
-                    g_pAppBase->m_pMoviePlayer->StopMovie();
+                if (!g_pAppBase->GetMoviePlayer()->ProcessInput())
+                    g_pAppBase->GetMoviePlayer()->StopMovie();
             }
             else
             {
-                g_pAppBase->m_pMoviePlayer->StopMovie();
+                g_pAppBase->GetMoviePlayer()->StopMovie();
             }
             continue;
         }
@@ -532,7 +532,7 @@ Failed:
         D3DRender::BeginScene();
         if (!bInD3dScene)
         {
-            if ((g_pAppBase->GetGuiManager()->m_bGameSceneSaved || g_pAppBase->GetCampaign()->m_pMiniGame) && !g_pAppBase->GetGamePaused())
+            if ((g_pAppBase->GetGuiManager()->IsGameSceneSaved() || g_pAppBase->GetCampaign()->m_pMiniGame) && !g_pAppBase->GetGamePaused())
             {
                 OutputDebugString("SETTING COMBAT PAUSE BECAUSE RENDERING DEVICE IS LOST!\n");
                 g_pAppBase->SetCombatPaused(TRUE);
@@ -547,7 +547,7 @@ Failed:
         {
             if (!WindowActive)
             {
-                if ((g_pAppBase->GetGuiManager()->m_bGameSceneSaved || g_pAppBase->GetCampaign()->m_pMiniGame) && !g_pAppBase->GetGamePaused())
+                if ((g_pAppBase->GetGuiManager()->IsGameSceneSaved() || g_pAppBase->GetCampaign()->m_pMiniGame) && !g_pAppBase->GetGamePaused())
                 {
                     OutputDebugString("SETTING COMBAT PAUSE BECAUSE WINDOW ISN'T ACTIVE!\n");
                     g_pAppBase->SetCombatPaused(TRUE);
@@ -596,7 +596,7 @@ Failed:
             if (bDrawScene && g_bDrawThisFrame)
                 g_pAppBase->GetCampaign()->GetCamera()->RenderSceneStage(2);
             if (RenderHexGrid == TRUE && g_bDrawThisFrame)
-                g_pAppBase->GetCampaign()->GetPathEngine()->m_pGrid->DebugRender();
+                g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->DebugRender();
         }
         if (g_bDrawThisFrame && bInD3dScene)
         {
@@ -729,7 +729,7 @@ Failed:
             g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetAreaTag(g_pAppBase->GetCampaign()->GetPendingAreaTag());
             g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateBackground();
             g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(0xFFFFFFFF, FALSE);
-            pRebootInfo->m_nScreenIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->GetScreenIndex();
+            pRebootInfo->SetScreenIndex(g_pAppBase->GetGuiManager()->GetLoadingScreen()->GetScreenIndex());
             pRebootInfo->SetMovieIndex(g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_nMovieIndex);
             g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieIndex(nMovie);
             pRebootInfo->m_nLoadMovie = nMovie;
@@ -741,7 +741,7 @@ Failed:
                 g_pAppBase->GetCampaign()->GetPlayerCreature()->SetMiniGameWaypoint(g_pAppBase->GetCampaign()->GetPendingWayPoint());
                 g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearPassiveSelection();
                 g_pAppBase->GetCampaign()->GetPlayerCreature()->DeactivateAllHenchmen();
-                g_pAppBase->m_pAIMaster->ClearAllEvents(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf);
+                g_pAppBase->GetAIMaster()->ClearAllEvents(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId());
                 g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearAllActions();
                 g_pAppBase->GetCampaign()->GetPlayerCreature()->SetHasDelayedConversation(FALSE);
                 g_pAppBase->GetCampaign()->Save(CAMPAIGN_INPROGRESS, SAVETYPE_INPROGRESS);

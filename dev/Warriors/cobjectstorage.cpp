@@ -660,16 +660,16 @@ unsigned char CObjectStorageLists::GetGameObject(const CObjectId& oid, CGameObje
     *ppObject = NULL;
 
 
-    if (!(oid.m_nId & CObjectId::MASK_PERSISTANT))
+    if (!(oid.GetId() & CObjectId::MASK_PERSISTANT))
     {
         nIndex += m_nStaticList;
     }
 
-    if ((oid.m_nId & CObjectId::MASK_PERSISTANT) && nIndex >= m_nStaticList)
+    if ((oid.GetId() & CObjectId::MASK_PERSISTANT) && nIndex >= m_nStaticList)
     {
         return CObjectStorage::RC_BADSTATICINDEX;
     }
-    if (!(oid.m_nId & CObjectId::MASK_PERSISTANT) && nIndex >= m_nStaticList + m_nDynamicList)
+    if (!(oid.GetId() & CObjectId::MASK_PERSISTANT) && nIndex >= m_nStaticList + m_nDynamicList)
     {
         return CObjectStorage::RC_BADDYNAMICINDEX;
     }
@@ -768,7 +768,7 @@ void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, 
     for (unsigned int nObject = 0; nObject < m_nStaticList + m_nDynamicList; nObject++)
     {
         CGameObject* pObject = m_pObjects[nObject];
-        if (!pObject->IsActive() || (pObject->GetId().m_nId & CObjectId::MASK_DELETED))
+        if (!pObject->IsActive() || (pObject->GetId().GetId() & CObjectId::MASK_DELETED))
         {
             continue;
         }
@@ -783,7 +783,7 @@ void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, 
             }
             if (pObject->AsCTrigger())
             {
-                if (pObject->m_nRoom == -1 || !pObject->AsCTrigger()->GetIsAreaTransition())
+                if (pObject->GetRoom() == -1 || !pObject->AsCTrigger()->GetIsAreaTransition())
                 {
                     continue;
                 }
@@ -951,7 +951,7 @@ int CObjectStorageLists::GetAllInArc(const Vector& vPosition, const Vector& vDir
     for (unsigned int nObject = 0; nObject < m_nStaticList + m_nDynamicList; nObject++)
     {
         CGameObject* pObject = m_pObjects[nObject];
-        if (pObject->GetId().m_nId & CObjectId::MASK_DELETED)
+        if (pObject->GetId().GetId() & CObjectId::MASK_DELETED)
         {
             continue;
         }
@@ -994,7 +994,7 @@ CGameObject* CObjectStorageLists::GetNextAvailGameObject()
     unsigned int nSlot = nListSize;
     for (unsigned int nObject = m_nStaticList; nObject < nListSize; nObject++)
     {
-        if (m_pObjects[nObject]->GetId().m_nId & CObjectId::MASK_DELETED)
+        if (m_pObjects[nObject]->GetId().GetId() & CObjectId::MASK_DELETED)
         {
             nSlot = nObject;
             break;
@@ -1098,7 +1098,7 @@ CGameObject* CObjectStorageLists::GetNext(unsigned long& nIterator)
     CGameObject* pObject = NULL;
     while (nIterator < m_nStaticList + m_nDynamicList && m_pObjects[nIterator])
     {
-        if (!(m_pObjects[nIterator]->GetId().m_nId & CObjectId::MASK_DELETED))
+        if (!(m_pObjects[nIterator]->GetId().GetId() & CObjectId::MASK_DELETED))
         {
             pObject = m_pObjects[nIterator++];
             break;
@@ -1121,7 +1121,7 @@ CGameObject* CObjectStorageLists::GetPrev(unsigned long& nIterator)
     CGameObject* pObject = NULL;
     while ((int)nIterator >= 0 && m_pObjects[nIterator])
     {
-        if (!(m_pObjects[nIterator]->GetId().m_nId & CObjectId::MASK_DELETED))
+        if (!(m_pObjects[nIterator]->GetId().GetId() & CObjectId::MASK_DELETED))
         {
             pObject = m_pObjects[nIterator--];
             break;
@@ -1139,7 +1139,7 @@ CGameObject* CObjectStorageLists::GetElementAt(unsigned long nIndex)
     {
         return pObject;
     }
-    if (m_pObjects[nIndex] && !(m_pObjects[nIndex]->GetId().m_nId & CObjectId::MASK_DELETED))
+    if (m_pObjects[nIndex] && !(m_pObjects[nIndex]->GetId().GetId() & CObjectId::MASK_DELETED))
     {
         pObject = m_pObjects[nIndex];
     }
@@ -1592,7 +1592,7 @@ BOOL CObjectStorage::SaveAreaSave(const CExoString& sDirectory, int nSaveType)
     if (nSaveType != AREASAVE_COMBAT_RETRY)
     {
         CArea* pActiveArea = g_pAppBase->GetCampaign()->GetActiveArea();
-        sFileName.Format("%s%s", sDirectory.CStr(), pActiveArea->m_cResRef.GetResRefStr());
+        sFileName.Format("%s%s", sDirectory.CStr(), pActiveArea->GetResRef().GetResRefStr());
     }
 
     CResGFF* pGFF = new CResGFF();
@@ -1938,7 +1938,7 @@ CGameObject* CObjectStorage::GetObjectByTag(char* sTag, unsigned long nArea, uns
         pObject = GetFirst(nArea, nObjectType, nIterator);
         while (pObject && !bFound)
         {
-            if (strncmp(pObject->m_sTag.CStr(), sTag, strlen(sTag)) == 0)
+            if (strncmp(pObject->GetTag().CStr(), sTag, strlen(sTag)) == 0)
             {
                 bFound = TRUE;
             }
@@ -2451,7 +2451,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned long nObjectType, const 
         {
             CGameObject* pObject;
             oid = aNearest[i];
-            if (oid != CObjectId::INVALID_OID && GetGameObject(oid, &pObject) == RC_SUCCESS && pObject && pObject->GetPositional() && !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)) && ((CCreature*)pObject)->m_nCombatState == 0)
+            if (oid != CObjectId::INVALID_OID && GetGameObject(oid, &pObject) == RC_SUCCESS && pObject && pObject->GetPositional() && !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)) && ((CCreature*)pObject)->GetCombatState() == 0)
             {
                 vObject = pObject->AsCCreature()->GetPosition();
                 vObject.m_fZ += fHeight;
@@ -2495,7 +2495,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned long nObjectType, const 
     }
     aPlaceableDistances[nPlaceables] = FLT_MAX;
 
-    Vector vFacing = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vOrientation;
+    Vector vFacing = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.GetOrientation();
     vFacing.m_fZ = 0.0f;
     vFacing.Normalize();
     float fFacing = atan2f(vFacing.m_fY, vFacing.m_fX);

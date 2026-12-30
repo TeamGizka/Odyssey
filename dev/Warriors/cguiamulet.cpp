@@ -601,7 +601,7 @@ BOOL CPanelAmulet::GetGemInfoString(int nGem)
 
     CGuiLabel* pLabel = new CGuiLabel;
     pLabel->Initialize(cItem, pProto);
-    pLabel->m_cText.m_cParams.SetStrRef(cGem.m_nNameStrRef);
+    pLabel->m_cText.m_cParams.SetStrRef(cGem.GetNameStrRef());
     CGuiExtent cExtent = pLabel->m_cExtent;
     cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight() + 2 * pLabel->m_cBorder.GetBorderDim();
     pLabel->SetExtent(cExtent);

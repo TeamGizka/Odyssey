@@ -1132,8 +1132,8 @@ void CCrowdVehicle::LoadAppearance(const CCrowdAttribute& cAttribute)
     {
         int nBodyColor = RandomInt(cAttribute.m_lPalette.num);
         int nHeadColor = RandomInt(cAttribute.m_lPalette.num);
-        m_pAppearance->m_pAnimBase->CAnimBase::SetDecalTint(cAttribute.m_lPalette[nBodyColor]);
-        m_pAppearance->m_pAnimBase->SetDecalTint(cAttribute.m_lPalette[nHeadColor]);
+        m_pAppearance->GetAnimBase()->CAnimBase::SetDecalTint(cAttribute.m_lPalette[nBodyColor]);
+        m_pAppearance->GetAnimBase()->SetDecalTint(cAttribute.m_lPalette[nHeadColor]);
     }
 }
 

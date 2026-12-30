@@ -52,7 +52,7 @@ BOOL CGameObject_SoundSource::Save(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004E2930
 void CGameObject_SoundSource::UpdatePosition()
 {
-    if (g_pExoSound->m_bAudioStarted)
+    if (g_pExoSound->IsAudioStarted())
     {
         Vector vPosition = m_pParent->GetPosition();
         if (!m_pParent->AsCSoundObject())
@@ -66,7 +66,7 @@ void CGameObject_SoundSource::UpdatePosition()
 // PC 0x004E2B00
 void CGameObject_SoundSource::HandleMute(BOOL bUnmute)
 {
-    if (g_pExoSound->m_bAudioStarted)
+    if (g_pExoSound->IsAudioStarted())
     {
         if (m_nVoice == -1)
         {
@@ -268,7 +268,7 @@ void CGameObject_SoundSource::RemoveSoundCue(unsigned long nCue)
 // PC 0x004E2C40
 BOOL CGameObject_SoundSource::HandleNotification(const _PCSoundCue* pCue, long nNotification)
 {
-    if (!g_pExoSound->m_bAudioStarted)
+    if (!g_pExoSound->IsAudioStarted())
     {
         return FALSE;
     }
@@ -301,7 +301,7 @@ void CGameObject_SoundSource::PlaySoundSet(int nEntry)
 void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, BOOL bInterrupt, int nPriority)
 {
     unsigned long nResult = 0;
-    if (g_pExoSound->m_bAudioStarted && (!bInterrupt || (m_nSoundSetMask & 0x80000000)))
+    if (g_pExoSound->IsAudioStarted() && (!bInterrupt || (m_nSoundSetMask & 0x80000000)))
     {
         if (sEntry.GetLength() && m_pSoundSet && m_pSoundSet->m_pSoundBank &&
             m_pSoundSet->m_pSoundBank->ActivateSoundAndWaveBanks())
@@ -333,7 +333,7 @@ void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, BOOL bInter
             }
             else
             {
-                if (m_cSoundSetCue.m_bPlaying && m_nSoundSetPriority > nPriority)
+                if (m_cSoundSetCue.IsPlaying() && m_nSoundSetPriority > nPriority)
                 {
                     return;
                 }
@@ -358,14 +358,14 @@ void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, BOOL bInter
                 return;
             }
 
-            BOOL bObstruction = g_pExoSound->m_bSlowMode;
+            BOOL bObstruction = g_pExoSound->GetSlowMode();
             if (bObstruction && m_pParent->AsCPlayerCreature())
             {
                 bObstruction = FALSE;
             }
 
             _PCSoundCue* pPCCue = NULL;
-            CSoundSource* pSource = m_pVoice->m_pSoundSource;
+            CSoundSource* pSource = m_pVoice->GetSoundSource();
             if (pSource == NULL)
             {
                 Vector vPosition = m_vPosition;
@@ -509,7 +509,7 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
     {
         return FALSE;
     }
-    if (!g_pExoSound->m_bAudioStarted)
+    if (!g_pExoSound->IsAudioStarted())
     {
         return FALSE;
     }
@@ -590,7 +590,7 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
                 pPCCue = NULL;
                 CSoundSource* pCueSource = pCue->m_pSource;
                 CSoundVoice* pVoice = pCueSource->m_pVoice;
-                CSoundSource* pSource = pVoice->m_pSoundSource;
+                CSoundSource* pSource = pVoice->GetSoundSource();
                 if (pSource == NULL)
                 {
                     pSource = this;
@@ -598,7 +598,7 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
                     SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
                 }
 
-                BOOL bSlowMode = g_pExoSound->m_bSlowMode;
+                BOOL bSlowMode = g_pExoSound->GetSlowMode();
                 if (!pSoundBank->PlayCue(pSource, nCue, &pPCCue, FALSE, bSlowMode, nResult))
                 {
                     pCue->Init();
@@ -623,7 +623,7 @@ void CGameObject_SoundSource::Debug_NumberCuesPlaying(unsigned long* pPlaying, u
     for (int i = 0; i < m_lSoundCues.num; i++)
     {
         CSoundCue* pCue = m_lSoundCues[i];
-        if (pCue && pCue->m_bPlaying)
+        if (pCue && pCue->IsPlaying())
         {
             if (pCue->m_pSoundBank->m_bActive)
             {

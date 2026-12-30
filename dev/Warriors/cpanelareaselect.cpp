@@ -73,7 +73,7 @@ void CPanelAreaSelect::OnEnter(CGuiControl* pControl, long nParam)
         CPanelWorldMap* pWorldMap = (CPanelWorldMap*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_WORLD_MAP);
         if (pWorldMap != NULL)
         {
-            pWorldMap->SetToArea(pControl->m_nID);
+            pWorldMap->SetToArea(pControl->GetID());
         }
     }
 }
@@ -88,7 +88,7 @@ void CPanelAreaSelect::SetDefaultArea(int nDefaultArea)
     int nItems = m_lItems.num;
     for (int i = 0; i < nItems; i++)
     {
-        if (m_lItems[i]->m_nID == nDefaultArea)
+        if (m_lItems[i]->GetID() == nDefaultArea)
         {
             m_lbAreas.SetSelectedControl(i, FALSE);
             m_nPreviousArea = i;

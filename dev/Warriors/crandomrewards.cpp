@@ -94,14 +94,14 @@ void CRandomRewards::Load(CGameObject* pObject)
 {
     if (pObject)
     {
-        m_sTreasureTable = pObject->m_sTag;
+        m_sTreasureTable = pObject->GetTag();
     }
     if (m_nRefresh && pObject)
     {
         CArea* pArea = pObject->GetArea();
         if (pArea && pArea->GetRewardsTable())
         {
-            CExoString sTag(pObject->m_sTag);
+            CExoString sTag(pObject->GetTag());
             Load(pArea->GetRewardsTable(), sTag);
         }
     }
@@ -334,7 +334,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
 // PC 0x00467600
 void CRandomRewards::DoRewardPass(CGameObject* pObject, int nWeight, BOOL bScripted)
 {
-    if (m_bActive && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
+    if (m_bActive && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0)
     {
         GivePlayerSilver(nWeight);
         GivePlayerXP(nWeight);

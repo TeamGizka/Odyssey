@@ -256,7 +256,7 @@ BOOL CTargetingSystem::SelectCombatTarget(BOOL bCheckArea)
         }
         else if (m_pCreature->IsValidCombatTarget(pPlayer))
         {
-            if (fastmag(pPlayer->m_cPositional.m_vPosition - m_pCreature->m_cPositional.m_vPosition) < 4.0f)
+            if (fastmag(pPlayer->m_cPositional.GetPosition() - m_pCreature->m_cPositional.GetPosition()) < 4.0f)
             {
                 pBackground = pPlayer;
                 bPlayerNear = TRUE;
@@ -286,7 +286,7 @@ BOOL CTargetingSystem::SelectCombatTarget(BOOL bCheckArea)
                                 }
                                 else
                                 {
-                                    float fDistance = fastmag(m_pCreature->m_cPositional.m_vPosition - pCreature->m_cPositional.m_vPosition);
+                                    float fDistance = fastmag(m_pCreature->m_cPositional.GetPosition() - pCreature->m_cPositional.GetPosition());
                                     if (fDistance < fNearest)
                                     {
                                         fNearest = fDistance;
@@ -603,7 +603,7 @@ void CTargetingSystem::CheckCombatCookie()
                 if ((pCreature->GetTargetingSystem()->m_oidLastTarget == CObjectId::INVALID_OID || pCreature->GetTargetingSystem()->HasLockedPlayer()) &&
                     !pCreature->GetStatus(STATUS_PARALYZED) && !pCreature->GetStatus(STATUS_POISON_HELPLESS) && pCreature->IsValidCombatTarget(pPlayer))
                 {
-                    if (fastmag(pCreature->m_cPositional.m_vPosition - pPlayer->m_cPositional.m_vPosition) < m_pCreature->m_pCombatAI->m_fTargetDistance)
+                    if (fastmag(pCreature->m_cPositional.GetPosition() - pPlayer->m_cPositional.GetPosition()) < m_pCreature->m_pCombatAI->m_fTargetDistance)
                     {
                         pCreature->GetTargetingSystem()->SetHasCombatCookie(pPlayer->GetId());
                         m_pCreature->GetTargetingSystem()->SetHasCombatCookie(CObjectId());
@@ -662,7 +662,7 @@ void CTargetingSystem::FindNewTargetForPlayer(CPlayerCreature* pPlayer)
             if ((pCreature->GetTargetingSystem()->m_oidLastTarget == CObjectId::INVALID_OID || pCreature->GetTargetingSystem()->HasLockedPlayer()) &&
                 !pCreature->GetStatus(STATUS_PARALYZED) && !pCreature->GetStatus(STATUS_POISON_HELPLESS) && pCreature->IsValidCombatTarget(pPlayer))
             {
-                float fDistance = fastmag(pCreature->m_cPositional.m_vPosition - pPlayer->m_cPositional.m_vPosition);
+                float fDistance = fastmag(pCreature->m_cPositional.GetPosition() - pPlayer->m_cPositional.GetPosition());
                 if (fDistance < fClosest)
                 {
                     fClosest = fDistance;

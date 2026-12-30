@@ -219,7 +219,7 @@ void CAurFont::CalculateVisibleStringLengthAndWidth(CStringItem* pItem, float fM
     else
     {
         roundToInt(pItem->m_nVisibleLength, fLimit * AURFONT_INV_GLYPH_WIDTH);
-        pItem->m_fWidth = (float)(pItem->m_nVisibleLength * AURFONT_GLYPH_WIDTH);
+        pItem->m_fWidth = (float)(pItem->GetVisibleLength() * AURFONT_GLYPH_WIDTH);
     }
 }
 

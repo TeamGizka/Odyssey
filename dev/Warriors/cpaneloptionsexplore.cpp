@@ -400,7 +400,7 @@ void CPanelOptionsController::DrawButtons()
     for (int nButton = 0; nButton < CONTROL_NUM_BUTTONS; nButton++)
     {
         m_aButtonImages[nButton].m_cBorder.m_cParams.SetFillImage(m_pGameOptions->GetImageForButton(nButton));
-        m_aButtonImages[nButton].m_bVisible = TRUE;
+        m_aButtonImages[nButton].SetVisible(TRUE);
     }
 }
 

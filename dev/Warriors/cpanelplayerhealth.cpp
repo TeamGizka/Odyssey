@@ -72,7 +72,7 @@ CPanelCombatHealth::CPanelCombatHealth(CManagerWarriors* pManager)
     StopLoadFromLayout();
     CGuiExtent cExtent = m_pbChi.m_cExtent;
     m_pbChiReserve.SetExtent(cExtent);
-    if (m_pbChiReserve.m_bActive)
+    if (m_pbChiReserve.GetActive())
     {
         BringControlToFront(&m_pbChiReserve);
     }
@@ -123,7 +123,7 @@ void CPanelCombatHealth::Update(float fElapsed)
         }
 
         int nFocusWidth = m_pbFocus.m_cFill.m_cExtent.m_nWidth;
-        nCurValue = (int)pPlayer->m_cFocus.m_fStatCur;
+        nCurValue = (int)pPlayer->m_cFocus.GetStatCur();
         int nOldFocus = m_pbFocus.m_nCurValue;
         if (nOldFocus != nCurValue)
         {
@@ -142,7 +142,7 @@ void CPanelCombatHealth::Update(float fElapsed)
             m_lblFocusFlash.AddEventFade(0.5f, 0.0f, 0.05f, 0.5f, 0.5f, GUI_EVENT_TYPE_APPEND);
             m_lblFocusFlash.SetExtent(cExtent);
         }
-        if (nOldFocus > 0 && nCurValue == 0 && !pPlayer->m_bPolymorphed)
+        if (nOldFocus > 0 && nCurValue == 0 && !pPlayer->GetPolymorphed())
         {
             CTutorial().ShowTutorial(TUTORIAL_GENERAL_TEXT2, TLK_STRREF_TUTORIAL_NO_FOCUS, "", pPlayer->GetId());
         }
@@ -269,7 +269,7 @@ void CPanelCombatHealth::Update(float fElapsed)
         CExoString sTimer;
         sTimer.Format("%02d:%02d", m_nTimerMinutes, (int)m_fTimerSeconds);
         m_lblTimer.m_cText.m_cParams.SetText(sTimer);
-        if (m_lblCount.m_bVisible)
+        if (m_lblCount.GetVisible())
         {
             CGuiExtent cExtent = m_lblTimer.m_cExtent;
             cExtent.m_nLeft = max(0, GUI_SCREEN_WIDTH / 2 - cExtent.m_nWidth);
@@ -287,7 +287,7 @@ void CPanelCombatHealth::Update(float fElapsed)
         m_lblTimer.SetVisible(FALSE);
     }
 
-    if (m_lblCount.m_bVisible)
+    if (m_lblCount.GetVisible())
     {
         m_lblCount.m_cText.m_cParams.SetText(CExoString(m_nCombatCounter));
         if (m_nTimerState != COMBAT_TIMER_OFF)
@@ -320,8 +320,8 @@ void CPanelCombatHealth::UpdateStats()
     {
         int nHealthMax = pPlayer->GetHealthBase();
         int nChiMax = pPlayer->GetChiBase();
-        int nFocusMax = (int)pPlayer->m_cFocus.m_fStatMax;
-        if (pPlayer->m_bPolymorphed)
+        int nFocusMax = (int)pPlayer->m_cFocus.GetStatMax();
+        if (pPlayer->GetPolymorphed())
         {
             nFocusMax++;
         }
@@ -349,7 +349,7 @@ void CPanelCombatHealth::ResizeProgressBars()
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     float fHealthWidth = (int)pPlayer->GetHealthBase() * COMBAT_BAR_WIDTH_PER_POINT + COMBAT_BAR_MIN_WIDTH;
     float fChiWidth = (int)pPlayer->GetChiBase() * COMBAT_BAR_WIDTH_PER_POINT + COMBAT_BAR_MIN_WIDTH;
-    float fFocusWidth = (int)(pPlayer->m_cFocus.m_fStatMax * COMBAT_BAR_WIDTH_PER_POINT) + COMBAT_BAR_MIN_WIDTH;
+    float fFocusWidth = (int)(pPlayer->m_cFocus.GetStatMax() * COMBAT_BAR_WIDTH_PER_POINT) + COMBAT_BAR_MIN_WIDTH;
     float fWidest = max(fHealthWidth, fChiWidth);
     fWidest = max(fWidest, fFocusWidth);
     if (fWidest > COMBAT_BAR_MAX_WIDTH)

@@ -365,7 +365,7 @@ void CTutorial::ShowTutorial_Move(STRREF nStrRef)
 void CTutorial::ShowTutorial_GUI(STRREF nStrRef)
 {
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
-    CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+    CPanelConfirmation* pPanel = g_pAppBase->GetGuiManager()->GetConfirmation();
     pPanel->HideCancelButton();
     pPanel->DoAutoPause();
 
@@ -429,7 +429,7 @@ void CTutorial::ShowTutorial_TwoImageText(CExoString sImage1, CExoString sImage2
 void CTutorial::ShowTutorial_FocusMode(STRREF nStrRef)
 {
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
-    CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+    CPanelConfirmation* pPanel = g_pAppBase->GetGuiManager()->GetConfirmation();
     pPanel->HideCancelButton();
 
     CExoLocString lsText;

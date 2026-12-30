@@ -142,15 +142,15 @@ float CArea::ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDrivable)
     CRoom* pRoom = NULL;
     for (int nRoom = 0; nRoom < m_nRooms && pRoom == NULL; nRoom++)
     {
-        pRoom = GetRoom(nRoom)->m_pWalkMesh ? GetRoom(nRoom) : NULL;
+        pRoom = GetRoom(nRoom)->GetWalkMesh() ? GetRoom(nRoom) : NULL;
     }
     if (pRoom == NULL)
         return AREA_HEIGHT_INVALID;
 
     if (bDrivable)
-        cRoomHit.m_nMaterialMask = pRoom->m_pWalkMesh->GetDrivableMaterialMask();
+        cRoomHit.m_nMaterialMask = pRoom->GetWalkMesh()->GetDrivableMaterialMask();
     else if (bWalkable)
-        cRoomHit.m_nMaterialMask = pRoom->m_pWalkMesh->GetWalkableMaterialMask();
+        cRoomHit.m_nMaterialMask = pRoom->GetWalkMesh()->GetWalkableMaterialMask();
     else
         cRoomHit.m_nMaterialMask = 0;
 
@@ -159,12 +159,12 @@ float CArea::ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDrivable)
     {
         if (bDrivable)
         {
-            if (pRoom->m_pWalkMesh->TriangleIsDrivable(cRoomHit.m_nHitFace))
+            if (pRoom->GetWalkMesh()->TriangleIsDrivable(cRoomHit.m_nHitFace))
                 fHeight = cRoomHit.m_vHitPosition.m_fZ;
         }
         else if (bWalkable)
         {
-            if (pRoom->m_pWalkMesh->TriangleIsWalkable(cRoomHit.m_nHitFace))
+            if (pRoom->GetWalkMesh()->TriangleIsWalkable(cRoomHit.m_nHitFace))
                 fHeight = cRoomHit.m_vHitPosition.m_fZ;
         }
         else
@@ -480,7 +480,7 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
         }
 
         float fSpace = pOther->GetPersonalSpace();
-        vPosition = pOther->m_cPositional.m_vPosition;
+        vPosition = pOther->m_cPositional.GetPosition();
         vOffset = vFrom - vPosition;
         vOffset.m_fZ = 0.0f;
         fA = vDirection * vDirection;
@@ -518,7 +518,7 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
                 return TRUE;
             }
             float fSpace = pPlayer->GetPersonalSpace();
-            vPosition = pPlayer->m_cPositional.m_vPosition;
+            vPosition = pPlayer->m_cPositional.GetPosition();
             vOffset = vFrom - vPosition;
             vOffset.m_fZ = 0.0f;
             fA = vDirection * vDirection;
@@ -550,13 +550,13 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
             *pBlocker = pNearest->GetId();
         if (pHitInfo)
         {
-            vPosition = pNearest->m_cPositional.m_vPosition;
+            vPosition = pNearest->m_cPositional.GetPosition();
             vOffset = vFrom - vPosition;
             vOffset.m_fZ = 0.0f;
             float fLength = magnitude(vOffset);
             vOffset /= fLength;
             fNearest *= fLength;
-            pHitInfo->m_oidBlocker = pNearest->GetId().m_nId;
+            pHitInfo->m_oidBlocker = pNearest->GetId().GetId();
             float fSpace = pNearest->GetPersonalSpace();
             pHitInfo->SetHitInfo(CWalkHitInfo::FAILURE_BLOCKED, vPosition + vOffset * fSpace, vOffset, vPosition, vFrom,
                                  CWalkHitInfo::INTERSECTION_LINE, vOffset);
@@ -820,14 +820,14 @@ BOOL CArea::NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalk
             if (fRadius > 0.000001f)
             {
                 pPlaceable->GetSurfaceMesh()->GetMeshLocalCenter(vCenter);
-                vCenter += pPlaceable->m_cPositional.m_vPosition;
+                vCenter += pPlaceable->m_cPositional.GetPosition();
                 vOffset = vStart - vCenter;
                 float fB = vDirection * vOffset;
                 fRadius = fRadius + fWidth + AREA_PLACEABLE_MARGIN;
                 float fC = vOffset * vOffset - fRadius * fRadius;
                 if (fA != 0.0f ? fB * fB >= fC * fA : fC <= 0.0f)
                 {
-                    pPlaceable->GetSurfaceMesh()->SetWorldPosition(pPlaceable->m_cPositional.m_vPosition);
+                    pPlaceable->GetSurfaceMesh()->SetWorldPosition(pPlaceable->m_cPositional.GetPosition());
                     Quaternion qOrientation = pPlaceable->m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetOrientation();
                     pPlaceable->GetSurfaceMesh()->SetOrientation(qOrientation);
                     if (pPlaceable->GetSurfaceMesh()->GetMeshBoundingBoxLocal(vLocalMin, vLocalMax))
@@ -835,8 +835,8 @@ BOOL CArea::NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalk
                         Quaternion qRotation = pPlaceable->m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetOrientation();
                         Matrix mRotation = qRotation.getmatrix();
                         GetRotatedAABB(mRotation, vLocalMin, vLocalMax, vMin, vMax);
-                        vMin += pPlaceable->m_cPositional.m_vPosition;
-                        vMax += pPlaceable->m_cPositional.m_vPosition;
+                        vMin += pPlaceable->m_cPositional.GetPosition();
+                        vMax += pPlaceable->m_cPositional.GetPosition();
                         if (CapsuleAABBIntersect(vStart, vEnd, fWidth, vMin, vMax))
                         {
                             CWalkHitInfo cHitInfo;
@@ -865,7 +865,7 @@ BOOL CArea::NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalk
                                         return FALSE;
                                     }
                                     *pHitInfo = cHitInfo;
-                                    pHitInfo->m_oidBlocker = pPlaceable->GetId().m_nId;
+                                    pHitInfo->m_oidBlocker = pPlaceable->GetId().GetId();
                                     pHitInfo->m_fHitDistance = fDistance;
                                 }
                             }

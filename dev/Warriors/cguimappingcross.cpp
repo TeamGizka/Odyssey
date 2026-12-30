@@ -132,7 +132,7 @@ void CPanelMappingCross::OnMappingReplaceConfirmation(CGuiControl* pControl, lon
 void CPanelMappingCross::OnDelete(CGuiControl* pControl, long nParam)
 {
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
-    CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+    CPanelConfirmation* pConfirmation = g_pAppBase->GetGuiManager()->GetConfirmation();
     pConfirmation->SetTextLabel(STRREF_NEW_GAME);
     pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMappingCross::OnMappingRemoveConfirmation);
     pConfirmation->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMappingCross::OnMappingRemoveConfirmation);
@@ -279,7 +279,7 @@ void CPanelMappingCross::OnAction(CGuiControl* pControl, long nParam)
             if (nMapped != -1 && nMapped != m_cCurrent.m_nStyle)
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
-                CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                CPanelConfirmation* pConfirmation = g_pAppBase->GetGuiManager()->GetConfirmation();
                 pConfirmation->SetTextLabel(STRREF_REPLACE_STYLE);
                 pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMappingCross::OnMappingReplaceConfirmation);
                 pConfirmation->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMappingCross::OnMappingReplaceConfirmation);
@@ -303,7 +303,7 @@ void CPanelMappingCross::OnAction(CGuiControl* pControl, long nParam)
     else if (m_nSlot == MAPPINGCROSS_NO_SLOT)
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
-        CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        CPanelConfirmation* pConfirmation = g_pAppBase->GetGuiManager()->GetConfirmation();
         pConfirmation->SetTextLabel(STRREF_PRESS_STYLE_KEYS);
         pConfirmation->HideCancelButton();
     }
@@ -406,7 +406,7 @@ BOOL CPanelMappingCross::SetData(CStyleMapInfo* pInfo, int nStyle)
         return FALSE;
     }
     int nIndex = pPlayer->GetStyleIndexOfStyleID(nStyle);
-    CStyleDescriptor* pStyle = pPlayer->m_lStyles[nIndex];
+    CStyleDescriptor* pStyle = pPlayer->GetStyleList()[nIndex];
     pInfo->m_nStyle = nStyle;
     pInfo->m_nNameStrRef = pStyle->m_nNameStrRef;
     pInfo->m_sIcon = pStyle->m_sIcon;

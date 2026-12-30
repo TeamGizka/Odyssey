@@ -275,16 +275,16 @@ void CPanelMaster::OnAcceptConfirm(CGuiControl* pControl, long nParam)
                 CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame;
                 pRebootInfo->SetSaveName(pButton->m_sSaveName);
                 pRebootInfo->m_nBuildType = E3;
-                pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState;
+                pRebootInfo->SetGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState);
                 pRebootInfo->m_bJadeMaster = true;
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(MASTER_LOAD_STEPS);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_INVALID, TRUE);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(MASTER_LOADING_SCREEN_SET);
+                g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSteps(MASTER_LOAD_STEPS);
+                g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(0);
+                g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(STRREF_INVALID, TRUE);
+                g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetScreenSet(MASTER_LOADING_SCREEN_SET);
                 UpdateScreen(FALSE, CPreventGameFromDrawing::m_nReferences == 0);
                 g_pAppBase->SetRebootInfo(pRebootInfo);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
+                g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(1);
                 UpdateScreen(FALSE, CPreventGameFromDrawing::m_nReferences == 0);
             }
         }

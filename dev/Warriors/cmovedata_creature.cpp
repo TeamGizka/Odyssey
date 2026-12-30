@@ -302,9 +302,9 @@ CMoveDataCreature::CMoveDataCreature(CCreature* pCreature)
     }
     else
     {
-        m_vPosition = pCreature->m_cPositional.m_vPosition;
-        m_vDesiredPosition = pCreature->m_cPositional.m_vPosition;
-        m_vVelocity = pCreature->m_cPositional.m_vPosition - pCreature->m_vFarPosition;
+        m_vPosition = pCreature->m_cPositional.GetPosition();
+        m_vDesiredPosition = pCreature->m_cPositional.GetPosition();
+        m_vVelocity = pCreature->m_cPositional.GetPosition() - pCreature->m_vFarPosition;
         m_fAcceleration = pCreature->GetAppearance()->m_fDriveAcceleration;
         m_vOrientation = pCreature->m_cPositional.GetOrientation();
         m_vDesiredOrientation = pCreature->m_cPositional.GetOrientation();
@@ -385,7 +385,7 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
             if (bTurnInPlace)
             {
                 unsigned short nAnimation;
-                if (fastmag(m_pCreature->m_cPositional.m_vPosition - m_pCreature->m_vFarPosition) > m_pCreature->GetAppearance()->GetDriveAnimWalk())
+                if (fastmag(m_pCreature->m_cPositional.GetPosition() - m_pCreature->m_vFarPosition) > m_pCreature->GetAppearance()->GetDriveAnimWalk())
                 {
                     nAnimation = ANIMATION_RUN_TURN;
                 }

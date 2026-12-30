@@ -584,7 +584,7 @@ void CPanelMenu::ActivatePanel(STRREF nStrRef, BOOL bActivate)
         if (bActivate)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOAD);
-            ((CPanelLoad*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOAD))->SetInGame(false);
+            g_pAppBase->GetGuiManager()->GetLoad()->SetInGame(false);
         }
         else
         {
@@ -655,8 +655,8 @@ void CPanelMenu::ActivatePanel(STRREF nStrRef, BOOL bActivate)
         if (bActivate)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
-            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetMovieName("creditmovie");
-            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_bThreadedMovie = FALSE;
+            g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieName("creditmovie");
+            g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_bThreadedMovie = FALSE;
             g_pAppBase->m_bPlayingMovie = TRUE;
             UpdateScreen(FALSE, TRUE);
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
@@ -701,7 +701,7 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
                 SetVisible(FALSE);
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOAD);
-                ((CPanelLoad*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOAD))->SetInGame(false);
+                g_pAppBase->GetGuiManager()->GetLoad()->SetInGame(false);
                 break;
             case STRREF_SAVE_GAME:       // Save Game
                 SetVisible(FALSE);
@@ -744,7 +744,7 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
                 if (SettingsSerializer::GetSetting("Render", "NoMovies", 0, false, true))
                 {
                     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
-                    CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                    CPanelConfirmation* pConfirmation = g_pAppBase->GetGuiManager()->GetConfirmation();
                     EXOASSERT(pConfirmation != NULL);
                     pConfirmation->SetTextLabel(STRREF_CREDITS_DISABLED);
                     pConfirmation->HideCancelButton();
@@ -754,9 +754,9 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
                     g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
                     {
                         CExoString sMovie("creditmovie");
-                        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetMovieName(sMovie);
+                        g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieName(sMovie);
                     }
-                    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_bThreadedMovie = FALSE;
+                    g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_bThreadedMovie = FALSE;
                     g_pAppBase->m_bPlayingMovie = TRUE;
                     UpdateScreen(FALSE, TRUE);
                     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
@@ -808,7 +808,7 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
                     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
                     int nNeeded = MENU_FREE_DISK_SPACE_NEEDED - nFreeBytes.LowPart;
                     g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nNeeded));
-                    CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                    CPanelConfirmation* pConfirmation = g_pAppBase->GetGuiManager()->GetConfirmation();
                     pConfirmation->SetTextLabel(STRREF_NO_DISK_SPACE);
                     pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnDiskFullConfirm);
                     m_bDiskSpaceChecked = TRUE;
@@ -818,7 +818,7 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
                 {
                     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
                     g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nFiles + CPanelSave::MAXAUTOSAVESLOTS + 1 - MENU_MAX_SAVE_FILES));
-                    CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                    CPanelConfirmation* pConfirmation = g_pAppBase->GetGuiManager()->GetConfirmation();
                     pConfirmation->SetTextLabel(STRREF_NO_DISK_SPACE_MINIGAME);
                     pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnDiskFullConfirm);
                     m_bDiskSpaceChecked = TRUE;
@@ -896,7 +896,7 @@ void CPanelMenu::Exit(CGuiControl* pControl, long nParam)
     if (nParam < -1 || nParam > 1 || nParam > 0)
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
-        CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        CPanelConfirmation* pConfirmation = g_pAppBase->GetGuiManager()->GetConfirmation();
         EXOASSERT(pConfirmation != NULL);
         pConfirmation->SetTextLabel(STRREF_CONFIRM_QUIT);
         pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnQuitConfirmation);
@@ -989,7 +989,7 @@ void CPanelMenu::StartNewGame()
     if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
-        CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        CPanelConfirmation* pConfirmation = g_pAppBase->GetGuiManager()->GetConfirmation();
         pConfirmation->SetTextLabel(STRREF_CONFIRM_NEW_GAME);
         pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnNewGameConfirmation);
         pConfirmation->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMenu::OnNewGameConfirmation);

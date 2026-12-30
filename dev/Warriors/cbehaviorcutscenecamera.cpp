@@ -866,7 +866,7 @@ float CCutsceneCamera::GetHeadRadius(CGameObject* pObject)
 {
     if (pObject->IsActive() && (pObject->AsCCreature() || pObject->AsCPlayerCreature()))
     {
-        PartCollision* pHead = pObject->AsCCreature()->m_pCdFighter->m_ppParts[CDTREE_PART_HEAD];
+        PartCollision* pHead = pObject->AsCCreature()->GetCdFighter()->GetPartList()[CDTREE_PART_HEAD];
         if (pHead != NULL)
         {
             return pHead->GetRadius();
@@ -880,7 +880,7 @@ float CCutsceneCamera::GetBodyRadius(CGameObject* pObject)
 {
     if (pObject->IsActive() && (pObject->AsCCreature() || pObject->AsCPlayerCreature()))
     {
-        PartCollision* pHead = pObject->AsCCreature()->m_pCdFighter->m_ppParts[CDTREE_PART_HEAD];
+        PartCollision* pHead = pObject->AsCCreature()->GetCdFighter()->GetPartList()[CDTREE_PART_HEAD];
         if (pHead != NULL)
         {
             return pHead->GetRadius() * CUTSCENE_BODY_HEADS;

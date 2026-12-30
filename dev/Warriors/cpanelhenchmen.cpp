@@ -440,12 +440,12 @@ void CPanelHenchmen::UpdateCombatModeLabel(int nPanelHenchman)
             C2DA* pModes = g_pRules->Get2DArrays()->Get2DA(TWODA_HENCHMENAIDATA);
             int nTitle = pModes->GetINTEntry(nCombatMode, HENCHMEN_MODES_TITLE);
             CExoString sMode = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_TACTIC) + g_pAppBase->GetTlkTable()->GetSimpleString(nTitle);
-            m_lblMode.m_bVisible = TRUE;
+            m_lblMode.SetVisible(TRUE);
             m_lblMode.m_cText.m_cParams.SetText(sMode);
         }
         else
         {
-            m_lblMode.m_bVisible = FALSE;
+            m_lblMode.SetVisible(FALSE);
         }
         int nShown = nPanelHenchman;
         if (pActiveControl == &m_btnBack)

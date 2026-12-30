@@ -490,7 +490,7 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
     StopLoadFromLayout();
 
     CGuiLabel& cDescription = m_lblDescription;
-    cDescription.m_bVisible = FALSE;
+    cDescription.SetVisible(FALSE);
     AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CGuiJournal::OnLeftRightButton);
     AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CGuiJournal::OnLeftRightButton);
     m_bLoaded = TRUE;

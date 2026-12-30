@@ -262,7 +262,7 @@ void CPanelAreaMap::Draw(float fElapsed)
         {
             if (m_lControls[i] != NULL)
             {
-                if (m_lControls[i]->m_bVisible)
+                if (m_lControls[i]->GetVisible())
                     m_lControls[i]->Draw(fElapsed);
             }
         }
@@ -929,7 +929,7 @@ void CPanelAreaMiniMap::Update()
     float fHeight = m_lblMapImage.m_cExtent.m_nHeight / m_fScale;
     for (int i = 0; i < nNotes; i++)
     {
-        CObjectId oid = ((CMiniMapNote*)m_lMapNotes[i].m_nUserData)->m_oidObject;
+        CObjectId oid = ((CMiniMapNote*)m_lMapNotes[i].GetUserData())->m_oidObject;
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oid);
         if (pObject)
         {
@@ -937,8 +937,8 @@ void CPanelAreaMiniMap::Update()
             CWaypoint* pWaypoint = pObject->AsCWaypoint();
             if (pCreature)
             {
-                ((CMiniMapNote*)m_lMapNotes[i].m_nUserData)->m_fX = (pCreature->m_cPositional.GetPosition().m_fX - m_nWorldLeft) / fWidth;
-                ((CMiniMapNote*)m_lMapNotes[i].m_nUserData)->m_fY = (pCreature->m_cPositional.GetPosition().m_fY - m_nWorldTop + fHeight) / fHeight;
+                ((CMiniMapNote*)m_lMapNotes[i].GetUserData())->m_fX = (pCreature->m_cPositional.GetPosition().m_fX - m_nWorldLeft) / fWidth;
+                ((CMiniMapNote*)m_lMapNotes[i].GetUserData())->m_fY = (pCreature->m_cPositional.GetPosition().m_fY - m_nWorldTop + fHeight) / fHeight;
                 if (pCreature->m_bPlotGiver && pCreature->IsActive() && !pCreature->GetIsStunnedOrKnockedDown())
                     m_lMapNotes[i].SetVisible(TRUE);
                 else
@@ -962,7 +962,7 @@ void CPanelAreaMiniMap::RepositionMapNotes(CGuiExtent cExtent, float fDelay)
     for (int i = 0; i < nNotes; i++)
     {
         CGuiExtent cNote = m_lMapNotes[i].m_cExtent;
-        CMiniMapNote* pNote = (CMiniMapNote*)m_lMapNotes[i].m_nUserData;
+        CMiniMapNote* pNote = (CMiniMapNote*)m_lMapNotes[i].GetUserData();
         int nX = cExtent.m_nLeft + (int)(cExtent.m_nWidth * pNote->m_fX);
         int nY = cExtent.m_nTop + (cExtent.m_nHeight - (int)(cExtent.m_nHeight * pNote->m_fY));
         if (m_bFlipped)
@@ -1367,7 +1367,7 @@ void CPanelAreaMiniMap::CleanMapNotes()
 {
     for (int i = 0; i < m_lMapNotes.GetSize(); i++)
     {
-        delete (CMiniMapNote*)m_lMapNotes[i].m_nUserData;
+        delete (CMiniMapNote*)m_lMapNotes[i].GetUserData();
     }
     m_lMapNotes.SetSize(0);
 }

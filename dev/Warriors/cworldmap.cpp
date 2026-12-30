@@ -1189,7 +1189,7 @@ BOOL CPanelWorldMap::IsMapNoteExploredTo(int nMapNote)
         CCreature* pCreature = pObject->AsCCreature();
         if (pCreature == NULL || !pCreature->IsActive())
             return TRUE;
-        vPosition = pCreature->m_cPositional.m_vPosition;
+        vPosition = pCreature->m_cPositional.GetPosition();
     }
     else
     {
@@ -1199,7 +1199,7 @@ BOOL CPanelWorldMap::IsMapNoteExploredTo(int nMapNote)
         CWaypoint* pWaypoint = pObject->AsCWaypoint();
         if (pWaypoint == NULL || !pWaypoint->GetMapNoteDisplay())
             return TRUE;
-        vPosition = pWaypoint->m_cPositional.m_vPosition;
+        vPosition = pWaypoint->m_cPositional.GetPosition();
     }
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     if (pArea == NULL)
@@ -2387,7 +2387,7 @@ void CPanelWorldMap::PlacePlayerInArea()
 
     // Where the player stands inside the area.
     EXOWARNING(pPlayer, "CPanelWorldMap::PlacePlayerInArea - PlayerCreature is NULL");
-    Vector vPosition = pPlayer->m_cPositional.m_vPosition;
+    Vector vPosition = pPlayer->m_cPositional.GetPosition();
     CGuiExtent cMap = m_cAreaMapExtent;
     int nMinX = m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_LEFT);
     int nMaxY = m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_TOP);

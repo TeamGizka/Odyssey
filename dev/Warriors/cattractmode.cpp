@@ -28,8 +28,8 @@ BOOL CAttractMode::BeginAttractMode()
 {
     g_pAppBase->m_cXbInput.SetActiveGamepad(-1);
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetMovieName(GetLoadMovie());
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_bThreadedMovie = FALSE;
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieName(GetLoadMovie());
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_bThreadedMovie = FALSE;
     g_pAppBase->m_bPlayingMovie = TRUE;
     UpdateScreen(FALSE, TRUE);
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);

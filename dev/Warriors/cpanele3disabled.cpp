@@ -44,5 +44,5 @@ void CPanelE3Disabled::SetDescription(STRREF nStrRef, BOOL bShow)
     {
         m_lblDescription.m_cText.m_cParams.SetStrRef(nStrRef);
     }
-    m_lblText.m_bVisible = bShow;
+    m_lblText.SetVisible(bShow);
 }

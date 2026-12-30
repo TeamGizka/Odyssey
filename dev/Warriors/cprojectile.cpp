@@ -593,7 +593,7 @@ BOOL CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, con
     if (g_pAppBase->GetCombat() && !m_bFakeResource && m_nStyle >= 0)
     {
         CExoString sFileName("HD0:\\Data\\");
-        CExoString sModelRims(g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.m_pStyleGroups[m_nStyle].m_cModelRims.GetResRefStr());
+        CExoString sModelRims(g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->m_pStyleGroups[m_nStyle].m_cModelRims.GetResRefStr());
         sFileName = sFileName + sModelRims;
         g_pExoResMan->AddFakeResourceReference(sFileName);
         m_bFakeResource = TRUE;
@@ -1016,7 +1016,7 @@ void CProjectile::Deactivate(BOOL bKeepActive)
     if (g_pAppBase->GetCombat() && m_bFakeResource && m_nStyle >= 0)
     {
         CExoString sFileName("HD0:\\Data\\");
-        CExoString sModelRims(g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.m_pStyleGroups[m_nStyle].m_cModelRims.GetResRefStr());
+        CExoString sModelRims(g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->m_pStyleGroups[m_nStyle].m_cModelRims.GetResRefStr());
         sFileName = sFileName + sModelRims;
         g_pExoResMan->RemoveFakeResourceReference(sFileName);
     }

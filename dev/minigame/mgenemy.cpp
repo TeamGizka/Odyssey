@@ -270,13 +270,13 @@ void CMGEnemy::Update(float fDeltaTime)
     m_fSecondaryTimer += fDeltaTime;
 
     if (m_pParams->m_nPrimaryWeapon != -1 &&
-        m_fPrimaryTimer >= g_pMiniGame->m_cObjManager.m_pWeaponParams[m_pParams->m_nPrimaryWeapon].m_fFireRate)
+        m_fPrimaryTimer >= g_pMiniGame->m_cObjManager.GetWeaponParams()[m_pParams->m_nPrimaryWeapon].m_fFireRate)
     {
         FirePrimary();
         m_fPrimaryTimer = 0.0f;
     }
     if (m_pParams->m_nSecondaryWeapon != -1 &&
-        m_fSecondaryTimer >= g_pMiniGame->m_cObjManager.m_pWeaponParams[m_pParams->m_nSecondaryWeapon].m_fFireRate)
+        m_fSecondaryTimer >= g_pMiniGame->m_cObjManager.GetWeaponParams()[m_pParams->m_nSecondaryWeapon].m_fFireRate)
     {
         FireSecondary();
         m_fSecondaryTimer = 0.0f;

@@ -446,7 +446,7 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones, List<Matrix
     Vector normal;
     Vector newcoord;
     Vector newnormal;
-    nPool = pNode->m_nIndexPool;
+    nPool = pNode->GetIndexPool();
     unsigned short* pIndices = (unsigned short*)D3DRender::LockPool(nPool, 0, 0, D3DLOCK_READONLY);
     for (int i = 0; i < pNode->m_nIndexCount; i++)
     {
@@ -480,7 +480,7 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones, List<Matrix
         pNormals[nVertex].m_fY = newnormal.m_fY;
         pNormals[nVertex].m_fZ = newnormal.m_fZ;
     }
-    D3DRender::UnlockPool(pNode->m_nIndexPool);
+    D3DRender::UnlockPool(pNode->GetIndexPool());
     D3DRender::UnlockPool(vertexToken);
     D3DRender::UnlockPool(normalToken);
     nPool = pNode->m_pModel->AsModel()->m_nVertexPool;

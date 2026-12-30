@@ -83,7 +83,7 @@ BOOL CGemRecipe::CheckPlayerBackpackForGems()
                 nNeeded++;
             }
         }
-        for (int nGem = 0; nGem < pPlayer->m_lGemRepository.num; nGem++)
+        for (int nGem = 0; nGem < pPlayer->GetGemRepository()->num; nGem++)
         {
             if (pPlayer->m_lGemRepository[nGem]->m_nGemId == aGems[i])
             {
@@ -510,7 +510,7 @@ CGemRecipe CGemRules::GetRecipeByIngredients(int* pnGems)
     {
         CGem cGem;
         pRepository->GetGemByIndex(pnGems[nGem], &cGem);
-        cRecipe.m_nCost += cGem.m_nPrice;
+        cRecipe.m_nCost += cGem.GetPrice();
     }
     cRecipe.m_nCost = (int)(cRecipe.m_nCost * GEM_RECIPE_COST_FACTOR);
     return cRecipe;
