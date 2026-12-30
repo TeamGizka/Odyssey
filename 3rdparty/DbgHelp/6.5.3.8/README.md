@@ -9,4 +9,7 @@ and of none of the releases before and after it that were compared (6.3 to 6.6),
 bytes this header gives it. The Platform SDK of Visual C++ 7.1 has an older `dbghelp.h`, so this directory is searched
 ahead of it.
 
-Without these files the build looks for them in `Vc7/DbgSdk/Include` and `Vc7/DbgSdk/Lib` of the compiler's install.
+This directory is the supported place. Without the files here the build looks for them in `Vc7/DbgSdk/Include` and
+`Vc7/DbgSdk/Lib` of the compiler's install; a stock install does not bring them (the files are two years younger than
+the compiler), so that route only helps where someone prepared the compiler folder with them. CMake prints the place it took
+(`DbgHelp: ...`). The files must have the SHA-256 of `MANIFEST.txt` on either route.

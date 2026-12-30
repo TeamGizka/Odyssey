@@ -16,6 +16,7 @@ set(CMAKE_EXE_LINKER_FLAGS_RELEASE "")
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 include(cmake/ThirdParty.cmake)
+message(STATUS "DbgHelp: ${DBGHELP_DIR} (${DBGHELP_ROUTE})")
 include(cmake/platform/pc.cmake)
 include(cmake/JadeTargets.cmake)
 include(cmake/KeeperFill.cmake)

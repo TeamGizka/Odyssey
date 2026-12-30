@@ -16,8 +16,12 @@ jade_sdk_directory(DIRECTX_DIR DXSDK_DIR "DirectX/9.0c-feb2006")
 jade_sdk_directory(BINK_LIB_DIR BINKSDK_DIR "Bink/1.6b/lib")
 jade_sdk_directory(VORBIS_LIB_DIR VORBIS_DIR "Vorbis/1.1/lib")
 
-# dbghelp.h and dbghelp.lib may also stand in the compiler's install, in Vc7/DbgSdk.
+# dbghelp.h and dbghelp.lib belong in 3rdparty/DbgHelp/6.5.3.8. Without them there, a compiler folder that someone gave a
+# Vc7/DbgSdk with the two files is used; a stock install does not bring them. DBGHELP_ROUTE says which was taken
+# (CMakeLists.txt prints it).
 set(DBGHELP_DIR "${THIRDPARTY}/DbgHelp/6.5.3.8")
+set(DBGHELP_ROUTE "3rdparty/DbgHelp/6.5.3.8")
 if(NOT EXISTS "${DBGHELP_DIR}/include/dbghelp.h" AND EXISTS "$ENV{VS2003_ROOT}/Vc7/DbgSdk/Include/dbghelp.h")
   file(TO_CMAKE_PATH "$ENV{VS2003_ROOT}/Vc7/DbgSdk" DBGHELP_DIR)
+  set(DBGHELP_ROUTE "Vc7/DbgSdk of the compiler install, because 3rdparty/DbgHelp/6.5.3.8 has no dbghelp.h")
 endif()

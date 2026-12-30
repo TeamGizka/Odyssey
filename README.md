@@ -34,7 +34,10 @@ The folders and file names are those the executable records for its sources (`..
 - The third-party SDKs (DirectX SDK of February 2006, DbgHelp 6.5.3.8, the Bink and Vorbis import libraries), copied into
   `3rdparty/` as listed in each `MANIFEST.txt` (see `3rdparty/README.md`). To use an SDK from another place, set
   `DXSDK_DIR` to the DirectX SDK directory (the one that holds `Include` and `Lib`), `BINKSDK_DIR` to the directory
-  of `binkw32.lib` or `VORBIS_DIR` to that of `vorbisfile.lib`.
+  of `binkw32.lib` or `VORBIS_DIR` to that of `vorbisfile.lib`. DbgHelp has no such variable: `dbghelp.h` and
+  `dbghelp.lib` of the Debugging Tools for Windows 6.5.3.8 go into `3rdparty/DbgHelp/6.5.3.8/`, the supported place.
+  Only if they are not there does CMake look in `Vc7/DbgSdk` of the compiler install, where a stock install does not
+  bring them; the configure output says which place was taken (`DbgHelp: ...`).
 - Python 3 (used by small build steps) and your own copy of `JadeEmpire.exe` (file version 1.0.0.0), for its icon,
   its cursors and its signature, extracted once:
 
@@ -63,9 +66,16 @@ The linker folds identical functions into one copy and keeps one of them. Which 
 in the link, including unreferenced ones that it discards afterwards; those of the original build are not known.
 `scripts/keeperfill/generate.py` therefore writes filler units into the build tree when CMake configures: functions that
 nothing references and that leave no byte in the executable, listed by size in `scripts/keeperfill/levers.json` (debt
-`keeper-election-dead-filler`). They are not game code. The list is solved for one state of the tree: any function
-added, removed or resized needs a new solve. While `levers.json` lists no units nothing is generated;
-`-DJADE_KEEPER_FILL=OFF` leaves them out.
+`keeper-election-dead-filler`). They are not game code. The list is solved for one state of the tree: any function or
+constant the linker can fold that is added, removed, resized or moved needs a new solve. The list here was solved on
+commit `780850fb`. While `levers.json` lists no units nothing is generated; `-DJADE_KEEPER_FILL=OFF` leaves them out.
+
+The solver is not in this repository. It is working tooling of the project
+(`fold.sh <commit> <worktree> <scratch> <name>`): it builds the commit, reads every foldable function and constant from
+the objects and the link map, constructs the lists, links with them and compares the result with the original. This tree
+keeps its result and the generator only, so a new list cannot be made from the tree alone. With a stale list, or without
+one, the build still works and the functions compile as before, but the linker keeps other copies and the addresses in
+the executable differ from the original's.
 
 `JadeEmpire_release` (part of the default build) writes `build/release/JadeEmpire.exe`: the linked executable with what the
 original recorded about its build and no source can produce: the build folder in the `__FILE__` texts, compile date and
@@ -73,6 +83,11 @@ time, link time stamps, checksum and PDB record (`cmake/release`). They are writ
 as long as the original one, 24 characters (`G:/Odyssey/wt/jade_p/dev`, for example); elsewhere this step is left out. The
 publisher's Authenticode signature cannot be made anew: the step appends the one extracted from your own copy, so it needs
 `dev/Warriors/res/JadeEmpire.cert`.
+
+What you get therefore depends on what is there. With your own copy of the original extracted and `dev/` at a path of
+24 characters: `build/release/JadeEmpire.exe`, which has the SHA-256 given at the top. With another path length: the
+linked `build/dev/Warriors/Ship/JadeEmpire.exe` only, the same program without the recorded build folder, dates,
+checksum and signature. Without the extracted resources the executable is not linked at all, as said above.
 
 ## Source comments
 
