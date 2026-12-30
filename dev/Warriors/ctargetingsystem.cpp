@@ -535,8 +535,8 @@ CObjectId CTargetingSystem::GetBackgroundCombatTarget()
 void CTargetingSystem::CheckForChangesInStatus()
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    unsigned int nArea = pCampaign->GetActiveArea()->GetId().GetIndex();
-    unsigned int nIndex = 0;
+    unsigned long nArea = pCampaign->GetActiveArea()->GetId().GetIndex();
+    unsigned long nIndex = 0;
     CCreature* pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex);
     while (pCreature)
     {
@@ -594,8 +594,8 @@ void CTargetingSystem::CheckCombatCookie()
         (m_pCreature->GetCombatAI()->m_fMinAttackRange + COMBAT_COOKIE_RANGE < m_pCreature->GetCombatAI()->m_fTargetDistance ||
          m_pCreature->GetStatus(STATUS_HELPLESS) == TRUE || m_pCreature->GetStatus(STATUS_POISON_HELPLESS) == TRUE))
     {
-        unsigned int nArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetIndex();
-        unsigned int nIndex = 0;
+        unsigned long nArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetIndex();
+        unsigned long nIndex = 0;
         for (CCreature* pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
         {
             if (pCreature != m_pCreature && !pCreature->GetIsStunnedOrKnockedDown())
@@ -632,8 +632,8 @@ void CTargetingSystem::CheckCombatCookie()
         else if (m_pCreature->GetIsStunnedOrKnockedDown() == TRUE)
         {
             SetHasCombatCookie(CObjectId());
-            unsigned int nArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetIndex();
-            unsigned int nIndex = 0;
+            unsigned long nArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetIndex();
+            unsigned long nIndex = 0;
             for (CCreature* pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
             {
                 if (!pCreature->GetIsStunnedOrKnockedDown() && pCreature != m_pCreature &&
@@ -653,8 +653,8 @@ void CTargetingSystem::FindNewTargetForPlayer(CPlayerCreature* pPlayer)
     CCreature* pClosest = NULL;
     float fClosest = FLT_MAX;
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    unsigned int nArea = pCampaign->GetActiveArea()->GetId().GetIndex();
-    unsigned int nIndex = 0;
+    unsigned long nArea = pCampaign->GetActiveArea()->GetId().GetIndex();
+    unsigned long nIndex = 0;
     for (CCreature* pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
     {
         if (pCreature != m_pCreature && !pCreature->GetIsStunnedOrKnockedDown())

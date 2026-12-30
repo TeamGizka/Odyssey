@@ -94,9 +94,9 @@ public:
     unsigned char m_pReserved97[3];         // +97, not named yet
     BOOL m_bLevelDataPending;                // +100, the level data waits for the end of the combat
     CExoString m_sConversation;             // +104
-    int m_nLeftPartyStrRef;                 // +116, why the henchman is away
-    int m_nKidnappedStrRef;                 // +120
-    int m_nDefeatedStrRef;                  // +124
+    STRREF m_nLeftPartyStrRef;              // +116, why the henchman is away
+    STRREF m_nKidnappedStrRef;              // +120
+    STRREF m_nDefeatedStrRef;               // +124
     BOOL m_bDead;                            // +128, the henchman fell and waits to be raised
     BOOL m_bFollowPlayer;                    // +132
     int m_nAppearance;                      // +136
@@ -327,7 +327,7 @@ public:
     CExoString GetHenchmanBaseResref(int nHenchman);
     CExoString GetHenchmanResref(int nHenchman);
     BOOL GetHenchmanAvailable(int, int);
-    void SetHenchmanLockStrRef(int nHenchman, unsigned long nStrRef);
+    void SetHenchmanLockStrRef(int nHenchman, STRREF nStrRef);
     unsigned char GetHenchmanState(int, int);
     CExoString& GetHenchmanQuote(int nHenchman, BOOL bAlternate);
     int GetHenchmanLevel(int);
@@ -398,7 +398,7 @@ public:
     int GetIndexOfFirstGemFromRepository(int);
     BOOL IsGemRepositorySortedByPrice();
     BOOL CanEquipGem(int);
-    int GetGemAlignmentStrRef(int);
+    STRREF GetGemAlignmentStrRef(int);
     void InitHenchmen();
     void LoadHenchmanLevelData(int, CCreature*, BOOL);
     void SetHenchmanLevel(int nHenchman, int nLevel, BOOL bFeedback);
@@ -447,7 +447,7 @@ public:
     float GetCurrentCombatAreaCameraAngle();
     int GetHenchmanDefaultCombatMode(int);
     int GetHenchmanDefaultCombatModeType(int);
-    int GetHenchmanLockStrRef(int);
+    STRREF GetHenchmanLockStrRef(int);
     CExoString GetHenchmanRimName(int);
     float GetHenchmanStatMax(int);
     int GetHenchmanUnavailableMessage(int);
@@ -515,7 +515,7 @@ public:
     int m_nChiBase;                     // +2380
     int m_nDrunkBase;                   // +2384
     int m_nReserved2388;                // +2388, not named yet
-    unsigned int m_nUnspentStylePoints; // +2392
+    unsigned long m_nUnspentStylePoints; // +2392
     unsigned char m_nGender;            // +2396
     int m_nMoney;                       // +2400
     CExoString m_sSoundSet;             // +2404
@@ -534,7 +534,7 @@ public:
     CExoString m_sAreaFromTag;          // +2548
     BOOL m_bLevelUpFeedback;             // +2560, the level up floaty is still to show
     BOOL m_bLevelUpPending;              // +2564
-    unsigned int m_nSelectionFloaty;    // +2568, the floaty element over the passive selection
+    unsigned long m_nSelectionFloaty;   // +2568, the floaty element over the passive selection
     BOOL m_bSelectionFloaty;             // +2572
     CExoArrayList<CGem*> m_lGemRepository; // +2576
     CExoArrayList<unsigned long> m_lKnownRecipes; // +2588

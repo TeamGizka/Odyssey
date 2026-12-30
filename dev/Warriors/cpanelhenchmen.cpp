@@ -327,7 +327,7 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
             }
             else
             {
-                unsigned int nStrRef;
+                STRREF nStrRef;
                 if (pPlayer->IsCurrentHenchmanLocked())
                 {
                     nStrRef = STRREF_FOLLOWER_LOCKED;

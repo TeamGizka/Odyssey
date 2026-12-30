@@ -348,7 +348,7 @@ void CGameObject_AI::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
     {
         return;
     }
-    for (unsigned int nAction = 0; nAction < pRes->GetListCount(&lActions); nAction++)
+    for (unsigned long nAction = 0; nAction < pRes->GetListCount(&lActions); nAction++)
     {
         if (!pRes->GetListElement(&cAction, &lActions, nAction))
         {
@@ -450,12 +450,12 @@ void CGameObject_AI::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
     {
         CAIActionNode* pNode = (CAIActionNode*)m_lActionQueue.GetAtPos(pPos);
         pRes->AddListElement(&cAction, &lActions, 0);
-        unsigned int nActionType = pNode->m_nActionId;
+        unsigned long nActionType = pNode->m_nActionId;
         if (nActionType != 0)
         {
             pRes->WriteFieldDWORD(&cAction, nActionType, "Id");
         }
-        unsigned int nGroupId = pNode->m_nGroupActionId;
+        unsigned long nGroupId = pNode->m_nGroupActionId;
         if (nGroupId != 0)
         {
             pRes->WriteFieldDWORD(&cAction, nGroupId, "GroupId");

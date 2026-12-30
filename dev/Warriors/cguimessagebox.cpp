@@ -151,7 +151,7 @@ void CPanelConfirmation::InitSize()
 }
 
 // PC 0x00533B10
-void CPanelConfirmation::SetTextLabel(unsigned long nStrRef)
+void CPanelConfirmation::SetTextLabel(STRREF nStrRef)
 {
     m_lblConfirmation.m_cText.m_cParams.SetStrRef(nStrRef);
     InitSize();

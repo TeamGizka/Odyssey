@@ -17,7 +17,7 @@ class CPanelHint : public CGuiPanel
 public:
     CPanelHint(CManagerWarriors* pManager);
 
-    void SetHintText(unsigned long nStrRef);
+    void SetHintText(STRREF nStrRef);
     void Fade(BOOL bFadeIn, float fDelay);
 
     CGuiLabel m_lblBack;                    // +212

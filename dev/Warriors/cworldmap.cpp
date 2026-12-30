@@ -1089,7 +1089,7 @@ void CPanelWorldMap::FindArea(CGuiControl* pControl, long nParam)
 }
 
 // PC 0x0058C470
-void CPanelWorldMap::DisplayErrorMessage(unsigned long nStrRef)
+void CPanelWorldMap::DisplayErrorMessage(STRREF nStrRef)
 {
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
     CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
@@ -1177,7 +1177,7 @@ BOOL CPanelWorldMap::IsMapNoteExploredTo(int nMapNote)
     if (nMapNote >= 0 && nMapNote < m_lMapNotes.num)
     {
     unsigned int nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag(m_lAreas[m_nCurrentArea]->m_sTag);
-    unsigned int nIndex = m_lMapNotes[nMapNote].GetUserData();
+    unsigned long nIndex = m_lMapNotes[nMapNote].GetUserData();
     Vector vPosition(0.0f, 0.0f, 0.0f);
     if (nMapNote >= m_nNumWaypointNotes)
     {
@@ -1389,7 +1389,7 @@ void CPanelWorldMap::SetCurrentMapNote(int nMapNote)
         m_lblText.SetVisible(TRUE);
         CGuiExtent cNote = m_lMapNotes[nMapNote].m_cExtent;
         CExoLocString lsName;
-        unsigned int nIndex = m_lMapNotes[nMapNote].GetUserData();
+        unsigned long nIndex = m_lMapNotes[nMapNote].GetUserData();
         unsigned int nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag(m_lAreas[m_nCurrentArea]->m_sTag);
         if (nMapNote >= m_nNumWaypointNotes)
         {
@@ -2434,7 +2434,7 @@ void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
     CExoArrayList<int> lWaypoints;
     unsigned int nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag(sArea);
     unsigned int nCount = g_pAppBase->GetCampaign()->GetListSize(nArea, OBJECT_TYPE_WAYPOINT, TRUE);
-    unsigned int nIndex;
+    unsigned long nIndex;
     for (nIndex = 0; nIndex < nCount; nIndex++)
     {
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, nIndex, TRUE);

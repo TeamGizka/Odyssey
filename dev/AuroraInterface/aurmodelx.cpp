@@ -17,7 +17,7 @@ CAuroraModelX::~CAuroraModelX()
 }
 
 // PC 0x00642690
-unsigned int CAuroraModelX::GetModelDataSize()
+unsigned long CAuroraModelX::GetModelDataSize()
 {
     if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
     {

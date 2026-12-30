@@ -2235,7 +2235,7 @@ Part* MdlNodeAABB::InternalCreateInstance()
 }
 
 // PC 0x005A2D40
-void MdlNodeCloth::GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset)
+void MdlNodeCloth::GetVertexBuffer(unsigned long* pnBuffer, int* pnOffset)
 {
     if (m_bReserved1A0)
     {

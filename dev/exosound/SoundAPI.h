@@ -59,7 +59,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
 unsigned long SOUNDAPI_DuplicateLoad(unsigned long nSound, SOUNDAPI_TYPE nNewType, SOUNDAPI_INSTANCES nInstances, int nPriority);
 unsigned long SOUNDAPI_Play(unsigned long nSound, bool bLoop, bool bMute);
 bool SOUNDAPI_IsLoaded(unsigned long nSound);
-void SOUNDAPI_LoadSoundDelay(unsigned int nDelay);
+void SOUNDAPI_LoadSoundDelay(unsigned long nDelay);
 void SOUNDAPI_SetMinMaxDistance(unsigned long nSound, float fMinDistance, float fMaxDistance);
 void SOUNDAPI_SetReverb(unsigned long nSound, struct _DSFXI3DL2Reverb* pReverb);
 void SOUNDAPI_CommitDeferred3D();

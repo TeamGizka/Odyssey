@@ -488,7 +488,7 @@ void CPanelCustomStyle::OnPageDown(CGuiControl* pControl, long nParam)
 }
 
 // PC 0x0054BA10
-void CPanelCustomStyle::ShowMessage(unsigned long nStrRef)
+void CPanelCustomStyle::ShowMessage(STRREF nStrRef)
 {
     m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
     CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
@@ -497,7 +497,7 @@ void CPanelCustomStyle::ShowMessage(unsigned long nStrRef)
 }
 
 // PC 0x0054BA50
-void CPanelCustomStyle::SetDescription(unsigned long nStrRef)
+void CPanelCustomStyle::SetDescription(STRREF nStrRef)
 {
     m_lbDesc.ClearItems();
     CGuiLabel* pProto = m_lbDesc.GetProtoItem()->AsLabel();

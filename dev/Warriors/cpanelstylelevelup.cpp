@@ -758,7 +758,7 @@ CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescrip
     pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_SPEED_STRREF, &nSpeedStrRef);
     pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_RANGE_STRREF, &nRangeStrRef);
     pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_SPECIAL_STRREF, &nSpecialStrRef);
-    unsigned int nNameStrRef = pStyle->m_nNameStrRef;
+    STRREF nNameStrRef = pStyle->m_nNameStrRef;
 
     C2DA* pStyleData = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEDATA);
     BOOL bUseExcel = FALSE;
@@ -1060,7 +1060,7 @@ int CPanelStyleLevelUp::SetupRow(unsigned char nLevel, CGuiLabel& lblOption,
 }
 
 // PC 0x00587540
-BOOL CPanelStyleLevelUp::CanToggleState(unsigned long& nStrRef)
+BOOL CPanelStyleLevelUp::CanToggleState(STRREF& nStrRef)
 {
     int nColumn = m_nColumn;
     int nLevel = m_nRow + 1;
@@ -1103,7 +1103,7 @@ void CPanelStyleLevelUp::OnActionButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        unsigned long nStrRef;
+        STRREF nStrRef;
         if (CanToggleState(nStrRef))
         {
             BOOL bChosen = FALSE;
@@ -1215,7 +1215,7 @@ void CPanelStyleLevelUp::OnDown(CGuiControl* pControl, long nParam)
 }
 
 // PC 0x00587D90
-void CPanelStyleLevelUp::DisplayErrorMessage(unsigned long nStrRef)
+void CPanelStyleLevelUp::DisplayErrorMessage(STRREF nStrRef)
 {
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
     CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);

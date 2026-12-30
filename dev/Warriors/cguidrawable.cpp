@@ -1112,7 +1112,7 @@ CGuiTextParams::CGuiTextParams(const CExoString& sText, const CResRef& cFont, co
     m_fAlpha = fAlpha;
 }
 
-CGuiTextParams::CGuiTextParams(unsigned int nStrRef, const CResRef& cFont, const Vector& vColor, int nAlignment, float fAlpha)
+CGuiTextParams::CGuiTextParams(STRREF nStrRef, const CResRef& cFont, const Vector& vColor, int nAlignment, float fAlpha)
 {
     m_pText = NULL;
     SetStrRef(nStrRef);
@@ -1184,7 +1184,7 @@ void CGuiTextParams::SetLocString(CExoLocString& lsText, int nStrRef)
 }
 
 // PC 0x005292F0
-void CGuiTextParams::SetStrRef(unsigned long nStrRef)
+void CGuiTextParams::SetStrRef(STRREF nStrRef)
 {
     m_nStrRef = nStrRef;
     if (m_nStrRef != STRREF_INVALID)
@@ -1235,7 +1235,7 @@ void CGuiTextParams::SetTextObject(CGuiText* pText)
             m_pText->m_pString = NewCAurGUIString(m_sText.CStr(),
                                                  szFont, m_vColor);
         }
-        int nStrRef = m_nStrRef;
+        STRREF nStrRef = m_nStrRef;
         SetFont(m_cFont);
         SetText(m_sText);
         SetAlignment(m_nAlignment);

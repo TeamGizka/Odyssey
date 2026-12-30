@@ -286,7 +286,7 @@ const CExoString& CExoAliasList::GetAliasPath(const CExoString& sAlias, int nLen
 }
 
 // PC 0x0065B4C0
-CExoString CExoAliasList::ResolveFileName(const CExoString& sFileName, unsigned short nResType,
+CExoString CExoAliasList::ResolveFileName(const CExoString& sFileName, RESTYPE nResType,
                                           BOOL bUseDefault) const
 {
     CExoString sResolved;
@@ -381,7 +381,7 @@ const int CExoFile::ACCESSMODE_READWRITE = GENERIC_READ | GENERIC_WRITE;
 //
 
 // PC 0x0065BBD0
-CExoFile::CExoFile(const CExoString& sFileName, unsigned short nResourceType,
+CExoFile::CExoFile(const CExoString& sFileName, RESTYPE nResourceType,
                    unsigned long nAccess, BOOL bSequential, BOOL bAsync)
 {
     m_bReadOnly = FALSE;
@@ -682,7 +682,7 @@ int CExoFile::GetSizeSectorAligned()
 //
 
 // PC 0x0065B750
-unsigned int CExoFile::Read(void* pData, unsigned long nSize, unsigned long nCount)
+unsigned long CExoFile::Read(void* pData, unsigned long nSize, unsigned long nCount)
 {
     if (m_hFile == INVALID_HANDLE_VALUE)
     {
@@ -937,7 +937,7 @@ unsigned long CExoFile::ReadAsyncBytesRead()
 //
 
 // PC 0x0065B9C0
-unsigned int CExoFile::Write(const void* pData, unsigned long nSize, unsigned long nCount)
+unsigned long CExoFile::Write(const void* pData, unsigned long nSize, unsigned long nCount)
 {
     if (m_hFile == INVALID_HANDLE_VALUE)
     {

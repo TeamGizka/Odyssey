@@ -1358,7 +1358,7 @@ CObjectId CProjectileBehaviorBolt::CheckCollisions(unsigned long& nParts)
     CObjectId oidHit;
     CCdTree* pTree = NULL;
     int anObjectTypes[4] = { OBJECT_TYPE_CREATURE, OBJECT_TYPE_PLACEABLE, OBJECT_TYPE_PROJECTILE, OBJECT_TYPE_PLAYERCREATURE };
-    unsigned int nArea = g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex();
+    unsigned long nArea = g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex();
     nParts = 0;
     for (int i = 0; nParts == 0 && i < 4; i++)
     {

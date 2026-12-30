@@ -20,7 +20,7 @@ public:
     CStyleGroup();
     ~CStyleGroup() { Clean(); }  // PC 0x0046E9C0
 
-    void Load(int nStyleData, unsigned long nNameStrRef, unsigned long nDescriptionStrRef, const CResRef& cIcon,
+    void Load(int nStyleData, STRREF nNameStrRef, STRREF nDescriptionStrRef, const CResRef& cIcon,
               int nRows, int nWeaponCount, const CResRef& cWeapon, int nDuration, float fHealRate,
               float fChiHealCost, const CResRef& cStuntModel, BOOL bUseDefault, int nDefaultCombatAI,
               int nChargeQuanta, int nResistanceId, float fCombatWalkSpeed, int nType, int nStyleVFXCrust,
@@ -31,8 +31,8 @@ public:
     void Clean();
 
     CStyleStorage* m_pStyleStorage;         // +0
-    unsigned int m_nNameStrRef;             // +4
-    unsigned int m_nDescriptionStrRef;      // +8
+    STRREF m_nNameStrRef;                   // +4
+    STRREF m_nDescriptionStrRef;            // +8
     CResRef m_cIcon;                        // +12
     int m_nWeaponCount;                     // +28
     CResRef m_cWeapon;                      // +32

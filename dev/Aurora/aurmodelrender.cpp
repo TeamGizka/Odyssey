@@ -224,7 +224,7 @@ static void ImmTexCoord2f(float fU, float fV)
 }
 
 // PC 0x005F5980
-void UndoEnvMapTransform(CAurTexture* pTexture, unsigned int nStage)
+void UndoEnvMapTransform(CAurTexture* pTexture, unsigned long nStage)
 {
     if (AurCubeMapAvailable() != 0 && pTexture->IsCubeMap())
     {
@@ -291,7 +291,7 @@ void PartCloth::SetupVertexArrays()
     Model* pModel = pNode->m_pModel->AsModel();
     D3DRender::SetInterleavedBuffer(pNode->m_pVertexData->m_anStride[0], 0, m_nVertexPool, pNode->m_nVertexCount,
                                     pNode, m_nVertexOffset, 0);
-    for (unsigned int nStream = 0; nStream < 4; ++nStream)
+    for (unsigned long nStream = 0; nStream < 4; ++nStream)
     {
         if (nStream != 0)
         {
@@ -1375,7 +1375,7 @@ void RenderIrradianceSphereMapped(PartTriMesh* pPart, bool bLightMapped)
 
     if (AurTextureEnvMapDisabled())
     {
-        int nFormat = pMaterial->m_pTexture0->GetCompressionFormat();
+        Aurora::AuroraTextureFormats nFormat = pMaterial->m_pTexture0->GetCompressionFormat();
         if (nFormat != Aurora::TEXTURE_FORMAT_DXT1 && nFormat != Aurora::TEXTURE_FORMAT_DXT5)
         {
             RenderBase(pPart);
@@ -1458,7 +1458,7 @@ void RenderIrradianceSphereMappedLight(PartTriMesh* pPart, bool bLightMapped)
 
     if (AurTextureEnvMapDisabled())
     {
-        int nFormat = pMaterial->m_pTexture0->GetCompressionFormat();
+        Aurora::AuroraTextureFormats nFormat = pMaterial->m_pTexture0->GetCompressionFormat();
         if (nFormat != Aurora::TEXTURE_FORMAT_DXT1 && nFormat != Aurora::TEXTURE_FORMAT_DXT5)
         {
             RenderBase(pPart);
@@ -1537,7 +1537,7 @@ void RenderEnvironmentMapped(PartTriMesh* pPart, bool bFog)
 
     if (enableenvmap == 0 || AurTextureEnvMapDisabled())
     {
-        int nFormat = pMaterial->m_pTexture0->GetCompressionFormat();
+        Aurora::AuroraTextureFormats nFormat = pMaterial->m_pTexture0->GetCompressionFormat();
         if (nFormat != Aurora::TEXTURE_FORMAT_DXT1 && nFormat != Aurora::TEXTURE_FORMAT_DXT5)
         {
             RenderBase(pPart);

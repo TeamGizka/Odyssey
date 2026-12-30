@@ -31,7 +31,7 @@ public:
     void CenterPanel();
     void HideCancelButton(BOOL bHide);
     void DoAutoPause();
-    void SetTextLabel(unsigned long nStrRef);
+    void SetTextLabel(STRREF nStrRef);
     void SetTextLabel(CExoString sText);
     // PC 0x0047A220
     void SetNoScript(CResRef cNoScript) { m_cNoScript = cNoScript; }

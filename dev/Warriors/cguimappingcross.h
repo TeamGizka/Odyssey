@@ -44,7 +44,7 @@ public:
     }
 
     int m_nStyle;                           // +0, -1 for none
-    unsigned int m_nNameStrRef;             // +4
+    STRREF m_nNameStrRef;                   // +4
     CExoString m_sIcon;                     // +8
     int m_nLevel;                           // +20
     CExoString m_sLevelIcon;                // +24

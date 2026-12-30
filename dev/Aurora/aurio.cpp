@@ -91,10 +91,10 @@ public:
         void ResetAnim(MdlNodeAnim* pNode, unsigned char* pModelData,
                        unsigned char* pVertexData);
 
-        unsigned int m_nModelDataSize;
-        unsigned int m_nVertexDataSize;
-        unsigned int m_nPushBufferDataSize;
-        unsigned int m_nExtraDataSize;
+        unsigned long m_nModelDataSize;
+        unsigned long m_nVertexDataSize;
+        unsigned long m_nPushBufferDataSize;
+        unsigned long m_nExtraDataSize;
     };
 
     MaxTree* Read(char* sFileName);
@@ -700,10 +700,10 @@ MaxTree* Input::InputBinary::ResetLite(unsigned char* pModelData,
     return pModel;
 }
 
-static void ReadDataSize(void* pModelResource, unsigned int& nSize)
+static void ReadDataSize(void* pModelResource, unsigned long& nSize)
 {
-    unsigned char* pData = AurResGetDataBytes(sizeof(unsigned int), pModelResource);
-    nSize = *(unsigned int*)pData;
+    unsigned char* pData = AurResGetDataBytes(sizeof(unsigned long), pModelResource);
+    nSize = *(unsigned long*)pData;
     AurResFreeDataBytes(pModelResource, pData);
 }
 

@@ -459,7 +459,7 @@ void CPanelCustomStats::OnPageDown(CGuiControl* pControl, long nParam)
 // PC 0x0054A990
 void CPanelCustomStats::OnEnter(CGuiControl* pControl, long nParam)
 {
-    unsigned int nStrRef = 0;
+    STRREF nStrRef = 0;
     CGuiExtent cControl(0, -100, 25, 25);
     if (pControl == &m_btnBody)
     {
@@ -730,7 +730,7 @@ BOOL CPanelCustomStats::ProgressBarsAreModified()
 }
 
 // PC 0x0054A570
-void CPanelCustomStats::SetDescription(unsigned long nStrRef)
+void CPanelCustomStats::SetDescription(STRREF nStrRef)
 {
     m_lbStatDesc.ClearItems();
     CGuiLabel* pProto = m_lbStatDesc.GetProtoItem()->AsLabel();

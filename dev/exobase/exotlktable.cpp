@@ -5,7 +5,7 @@
 
 #include <string.h>
 
-const unsigned int CTlkFile::TLK_FILE_TYPE = 0x204B4C54;
+const unsigned long CTlkFile::TLK_FILE_TYPE = 0x204B4C54;
 const char* CTlkFile::TLK_FILE_VERSION = "V4.0";
 
 //
@@ -808,7 +808,7 @@ CTlkTable::~CTlkTable()
 //
 
 // PC 0x0065A180
-BOOL CTlkTable::FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, BOOL bCache)
+BOOL CTlkTable::FetchInternal(STRREF strId, STR_RES& strRes, BOOL bParse, BOOL bCache)
 {
     CExoString sText;
     BOOL bFound = FALSE;
@@ -831,7 +831,7 @@ BOOL CTlkTable::FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, 
         EXOWARNING(FALSE, "No talk table loaded for that gender");
         return FALSE;
     }
-    unsigned int nVersion = pTlkFile->GetVersionNum();
+    unsigned long nVersion = pTlkFile->GetVersionNum();
     if (nVersion != ((unsigned char)CTlkFile::TLK_FILE_VERSION[0] | ((unsigned char)CTlkFile::TLK_FILE_VERSION[1] << 8) | ((unsigned char)CTlkFile::TLK_FILE_VERSION[2] << 16) | ((unsigned char)CTlkFile::TLK_FILE_VERSION[3] << 24)))
     {
         strRes.m_sString = "";
@@ -1096,7 +1096,7 @@ BOOL CTlkTable::FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, 
 
     if (strId == TLK_STRREF_EVADE_KEY)
     {
-        unsigned int nEvadeStrRef;
+        STRREF nEvadeStrRef;
         if (m_nEvade == 0)
         {
             nEvadeStrRef = TLK_STRREF_EVADE_OFF;
@@ -1191,7 +1191,7 @@ BOOL CTlkTable::FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, 
 }
 
 // PC 0x0065B310
-CExoString CTlkTable::GetSimpleString(unsigned long strId, BOOL bCache, unsigned char nGender)
+CExoString CTlkTable::GetSimpleString(STRREF strId, BOOL bCache, unsigned char nGender)
 {
     STR_RES strRes;
     Fetch(strId, strRes, nGender, FALSE, bCache);
@@ -1351,20 +1351,20 @@ BOOL CTlkTable::OpenFile(const CExoString& sFileName)
     }
     m_nTokens = c2DA.m_nNumRows;
     m_pTokens = new CTlkTableToken[m_nTokens];
-    for (unsigned int nRow = 0; nRow < m_nTokens; nRow++)
+    for (unsigned long nRow = 0; nRow < m_nTokens; nRow++)
     {
         c2DA.GetCExoStringEntry(nRow, 0, &m_pTokens[nRow].m_sToken);
         c2DA.GetINTEntry(nRow, 1, &nValue);
         m_pTokens[nRow].m_nActionCode = nValue;
         c2DA.GetINTEntry(nRow, 2, &nValue);
         m_pTokens[nRow].m_nStrRefDefault = nValue;
-        for (unsigned int nCol = 0; nCol < 4; nCol++)
+        for (unsigned long nCol = 0; nCol < 4; nCol++)
         {
             c2DA.GetINTEntry(nRow, nCol + 3, &nValue);
             m_pTokens[nRow].m_nStrRef[nCol] = nValue;
         }
         m_pTokens[nRow].m_nHash = CExoHash::Hash(m_pTokens[nRow].m_sToken.CStr(), m_pTokens[nRow].m_sToken.GetLength());
-        unsigned int nSortIdx = nRow;
+        unsigned long nSortIdx = nRow;
         while (nSortIdx > 0)
         {
             if (m_pTokens[nSortIdx].m_nHash >= m_pTokens[nSortIdx - 1].m_nHash)
@@ -1391,12 +1391,12 @@ void CTlkTable::SetCustomToken(int nCustomTokenNumber, const CExoString& sValue)
         return;
     }
 
-    unsigned int nToken = nCustomTokenNumber;
-    unsigned int nLow = 0;
-    unsigned int nHigh = m_nTokensCustom;
+    unsigned long nToken = nCustomTokenNumber;
+    unsigned long nLow = 0;
+    unsigned long nHigh = m_nTokensCustom;
     while (nHigh > nLow)
     {
-        unsigned int nMiddle = (nLow + nHigh) / 2;
+        unsigned long nMiddle = (nLow + nHigh) / 2;
         if (m_pTokensCustom[nMiddle].m_nNumber > nToken)
         {
             nHigh = nMiddle;
@@ -1413,7 +1413,7 @@ void CTlkTable::SetCustomToken(int nCustomTokenNumber, const CExoString& sValue)
     }
 
     CTlkTableTokenCustom* pTokens = new CTlkTableTokenCustom[m_nTokensCustom + 1];
-    unsigned int i;
+    unsigned long i;
     for (i = 0; i < nLow; i++)
     {
         pTokens[i] = m_pTokensCustom[i];
@@ -1486,7 +1486,7 @@ void CTlkTable::ParseStrInternal(CExoString& sText)
                     if (nLength >= sizeof(TLK_CUSTOMTOKEN_PREFIX) &&
                         memcmp(&pText[nTokenStart], TLK_CUSTOMTOKEN_PREFIX, TLK_CUSTOMTOKEN_PREFIX_LEN) == 0)
                     {
-                        unsigned int nToken = 0;
+                        unsigned long nToken = 0;
                         int nMultiplier = 1;
                         for (int nDigit = nPos - 1; nDigit >= nTokenStart + TLK_CUSTOMTOKEN_PREFIX_LEN; --nDigit)
                         {

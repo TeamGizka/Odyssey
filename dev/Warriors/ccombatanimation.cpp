@@ -1729,7 +1729,7 @@ void CCombatAnimation::PlayGetUpAnimation(BOOL bInstant, int nAnimation)
 }
 
 // PC 0x00444530
-BOOL CCombatAnimation::StartStyleSwitchAnimations(unsigned int nStyle, unsigned char nStyleLevel, int nStyleIndex, BOOL bInstant)
+BOOL CCombatAnimation::StartStyleSwitchAnimations(unsigned long nStyle, unsigned char nStyleLevel, int nStyleIndex, BOOL bInstant)
 {
     if (m_pCreature->AsCPlayerCreature())
     {

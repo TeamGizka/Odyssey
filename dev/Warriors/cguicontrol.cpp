@@ -4676,7 +4676,7 @@ void CGuiLabelScrolling::Draw(float fElapsed)
 }
 
 // PC 0x00520480
-void CGuiLabelScrolling::SetStrRef(unsigned long nStrRef)
+void CGuiLabelScrolling::SetStrRef(STRREF nStrRef)
 {
     m_cText.m_cParams.SetStrRef(nStrRef);
     m_cExtent.m_nHeight = m_cText.GetIdealHeight(-1);
@@ -4830,7 +4830,7 @@ void CGuiTreeView::OrganizeTree()
     GetTreeRoot()->OrganizeTree(m_bHideRoot ? -GUI_TREEVIEW_BRANCH_HEIGHT : 0, 0);
 }
 
-BOOL CGuiTreeView::AddBranch(CGuiTreeView* pBranch, unsigned long nStrRef)
+BOOL CGuiTreeView::AddBranch(CGuiTreeView* pBranch, STRREF nStrRef)
 {
     if (pBranch == NULL || m_nNumBranches >= GUI_TREEVIEW_MAX_BRANCHES)
     {

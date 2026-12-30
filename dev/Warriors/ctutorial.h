@@ -69,14 +69,14 @@ public:
     CTutorial();
 
     void ShowTutorial_Image(CExoString sImage);
-    void ShowTutorial_GUI(unsigned long nStrRef);
-    void ShowTutorial_General_Text(unsigned long nStrRef);
-    void ShowTutorial_ImageText(CExoString sImage, unsigned long nStrRef);
-    void ShowTutorial_TwoImageText(CExoString sImage1, CExoString sImage2, unsigned long nStrRef);
+    void ShowTutorial_GUI(STRREF nStrRef);
+    void ShowTutorial_General_Text(STRREF nStrRef);
+    void ShowTutorial_ImageText(CExoString sImage, STRREF nStrRef);
+    void ShowTutorial_TwoImageText(CExoString sImage1, CExoString sImage2, STRREF nStrRef);
     int BinarySearch(unsigned long nID, int nLow, int nHigh);
     void Save(CResGFF* pGFF, CResStruct* pStruct);
     int AddToList(unsigned long nID, bool bSorted);
-    void ShowTutorial_Move(unsigned long nStrRef);
+    void ShowTutorial_Move(STRREF nStrRef);
     BOOL Load(CResGFF* pGFF, CResStruct* pStruct);
     static void Clean();
     void ShowByType(unsigned long nTutorial);
@@ -86,7 +86,7 @@ public:
     void ShowTutorialForce(eTutorial nType, unsigned long nID);
     void ClearTutorialsOfType(eTutorial);
     int GetIndexOfTutorial(unsigned long);
-    void ShowTutorial_FocusMode(unsigned long);
+    void ShowTutorial_FocusMode(STRREF);
 
     static CExoArrayList<CTutorialStorage*> m_Storage;
 

@@ -18,7 +18,7 @@
 //
 
 // PC 0x0042FBE0
-CCollisionMesh::CCollisionMesh(unsigned short nTextResType, unsigned short nBinaryResType)
+CCollisionMesh::CCollisionMesh(RESTYPE nTextResType, RESTYPE nBinaryResType)
 {
     m_nBinaryResType = nBinaryResType;
     m_nTextResType = nTextResType;

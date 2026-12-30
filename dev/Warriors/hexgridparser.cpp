@@ -244,7 +244,7 @@ BOOL CHexGridParser::GetHexGridPatches(const char* pStart, const char* pEnd)
     const char* pLine = GetLine(pStart, pEnd, nLength);
     while (pLine && pLine != HEXGRID_END_OF_BUFFER && bSuccess)
     {
-        unsigned int nUniqueId;
+        unsigned long nUniqueId;
         CArtPlaceable* pPlaceable;
         if (sscanf(pLine, "%u", &nUniqueId) == 1)
         {

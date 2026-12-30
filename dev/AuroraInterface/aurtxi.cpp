@@ -27,7 +27,7 @@ void CAuroraTXI::UnloadTXI()
     }
 }
 
-unsigned int CAuroraTXI::GetTXIDataSize()
+unsigned long CAuroraTXI::GetTXIDataSize()
 {
     if (!m_bLoaded)
     {

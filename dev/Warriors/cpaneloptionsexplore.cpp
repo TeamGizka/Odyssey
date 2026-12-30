@@ -34,14 +34,14 @@
 #define STRREF_MINIMAP               74363
 
 // The schemes the list of the panel offers.
-static const unsigned long s_anControlSchemes[] =
+static const STRREF s_anControlSchemes[] =
 {
     CONTROL_SCHEME_DEFAULT,
     CONTROL_SCHEME_ALTERNATE,
 };
 
 // What the panel says about each of them.
-static const unsigned long s_anControlSchemeDescriptions[] =
+static const STRREF s_anControlSchemeDescriptions[] =
 {
     STRREF_SCHEME_DEFAULT_DESC,
     STRREF_SCHEME_ALTERNATE_DESC,
@@ -358,7 +358,7 @@ void CPanelOptionsController::OnControlSchemeSelect(CGuiControl* pControl, long 
 {
     if (nParam >= 1)
     {
-        unsigned long nDescription;
+        STRREF nDescription;
         switch (((CGuiLabel*)pControl)->m_cText.m_cParams.m_nStrRef)
         {
         case CONTROL_SCHEME_DEFAULT:

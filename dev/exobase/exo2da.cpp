@@ -1105,9 +1105,9 @@ BOOL C2DA::SetBlankEntry(const CExoString& sRowLabel, int nColumn)
     return FALSE;
 }
 
-unsigned int C2DA::GetNextLineLength(char* pBuffer, unsigned long nBufferSize)
+unsigned long C2DA::GetNextLineLength(char* pBuffer, unsigned long nBufferSize)
 {
-    unsigned int nLength;
+    unsigned long nLength;
 
     for (nLength = 0; nLength < nBufferSize; nLength++)
     {
@@ -1131,8 +1131,8 @@ BOOL C2DA::GetNextToken(char** ppData, unsigned long* pnSize, char* szToken,
     }
 
     char* pData = *ppData;
-    unsigned int nCount = 0;
-    unsigned int nSkipped = 0;
+    unsigned long nCount = 0;
+    unsigned long nSkipped = 0;
 
     if (*pData == 0)
     {
@@ -1418,7 +1418,7 @@ BOOL C2DA::Load2DArray()
     m_bDemanded = TRUE;
 
     char* pData = (char*)m_pRes->Get2DADataPtr();
-    unsigned int nSize = m_pRes->Get2DASize();
+    unsigned long nSize = m_pRes->Get2DASize();
     BOOL bPacked = m_pRes->m_bPacked;
     BOOL bResult = Load2DArrayDataBytes(pData, nSize, bPacked);
 
@@ -1463,7 +1463,7 @@ BOOL C2DA::Load2DArray(const char* sFileName)
     }
 
     EXOASSERT(fseek(pFile, 0, SEEK_END) == 0);
-    unsigned int nSize = ftell(pFile);
+    unsigned long nSize = ftell(pFile);
 
     EXOASSERT(fseek(pFile, 0, SEEK_SET) == 0);
     char* pData = new char[nSize + 1];
@@ -1561,7 +1561,7 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned long nSize, BOOL bPacked)
     SkipNewLines(&pData, &nSize);
 
     pLine = pData;
-    unsigned int nLineLength = GetNextLineLength(pData, nSize);
+    unsigned long nLineLength = GetNextLineLength(pData, nSize);
     nLineSize = nLineLength;
 
     GetNextToken(&pLine, &nLineSize, szToken, &nSkipped);
@@ -1694,7 +1694,7 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned long nSize, BOOL bPacked)
 
         while (nSize != 0)
         {
-            unsigned int nLength = GetNextLineLength(pData, nSize);
+            unsigned long nLength = GetNextLineLength(pData, nSize);
             nSize -= nLength;
             pData += nLength;
             SkipNewLines(&pData, &nSize);
@@ -1732,7 +1732,7 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned long nSize, BOOL bPacked)
 
         while (nSize != 0)
         {
-            unsigned int nLength = GetNextLineLength(pData, nSize);
+            unsigned long nLength = GetNextLineLength(pData, nSize);
 
             nLineSize = nSize;
             pTableStart = pData;
@@ -1834,9 +1834,9 @@ void C2DA::Unload2DArray()
 // PC 0x00658950
 BOOL C2DA::SkipNewLines(char** ppData, unsigned long* pnSize)
 {
-    unsigned int nSize = *pnSize;
-    unsigned int nSkipped = 0;
-    unsigned int nCount = 0;
+    unsigned long nSize = *pnSize;
+    unsigned long nSkipped = 0;
+    unsigned long nCount = 0;
     char* pData = *ppData;
 
     while (nSkipped < *pnSize)

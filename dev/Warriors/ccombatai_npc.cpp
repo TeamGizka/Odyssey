@@ -2483,7 +2483,7 @@ void CCombatAI::StopBlocking()
 CCreature* CCombatAI::GetClosestCreature(float fDistance)
 {
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
-    unsigned int nArea = pCampaign->GetActiveArea()->m_oidSelf.GetIndex();
+    unsigned long nArea = pCampaign->GetActiveArea()->m_oidSelf.GetIndex();
     Vector vPosition = m_pCreature->m_cPositional.m_vPosition;
     unsigned long nIterator;
     CCreature* pCreature;

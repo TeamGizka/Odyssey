@@ -28,7 +28,7 @@ public:
     virtual void Draw(float fElapsed);
 
     void OnDone(CGuiControl* pControl, long nParam);
-    int GetItemStrRefFromIndex(int nIndex);
+    STRREF GetItemStrRefFromIndex(int nIndex);
     CExoString GetItemIconFromIndex(int nIndex);
     int GetIdealHeightForListbox(CGuiListBox& lbList);
     void ResizeForCurrentControls();

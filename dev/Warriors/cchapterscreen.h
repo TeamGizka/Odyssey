@@ -19,8 +19,8 @@ class CManagerWarriors;
 class CChapterInfo
 {
 public:
-    unsigned int m_nTitle;                  // +0
-    unsigned int m_nText;                   // +4
+    STRREF m_nTitle;                        // +0
+    STRREF m_nText;                         // +4
     CExoString m_sSound;                    // +8
     float m_fScrollSpeed;                   // +20
     BOOL m_bSkippable;                       // +24
@@ -46,7 +46,7 @@ public:
     void OnPageUp(CGuiControl* pControl, long nParam);
     void OnPageDown(CGuiControl* pControl, long nParam);
     void OnMouseMove(CGuiControl* pControl, long nParam);
-    void Display(unsigned long nTitle, unsigned long nText, const CExoString& sSound, float fScrollSpeed, BOOL bSkippable, CResRef cBackground, BOOL bOverrideTitleColor, const Vector& vTitleColor, BOOL bOverrideTextColor, const Vector& vTextColor, BOOL bCenter);
+    void Display(STRREF nTitle, STRREF nText, const CExoString& sSound, float fScrollSpeed, BOOL bSkippable, CResRef cBackground, BOOL bOverrideTitleColor, const Vector& vTitleColor, BOOL bOverrideTextColor, const Vector& vTextColor, BOOL bCenter);
     void OnMouseWheelDown(CGuiControl* pControl, long nParam);
     void OnMouseWheelUp(CGuiControl* pControl, long nParam);
     void OnScrollDone(CGuiControl* pControl, long nParam);

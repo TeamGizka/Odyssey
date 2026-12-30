@@ -364,7 +364,7 @@ CExoBase::~CExoBase()
 
 // PC 0x0065DC00
 void CExoBase::GetDirectoryList(CExoArrayList<CExoString>* pList, const CExoString& sDir,
-                                unsigned short nResType, BOOL bDirectories, BOOL bSorted)
+                                RESTYPE nResType, BOOL bDirectories, BOOL bSorted)
 {
     CExoString sPath;
     CExoString sFile;
@@ -453,7 +453,7 @@ void CExoBase::GetDirectoryList(CExoArrayList<CExoString>* pList, const CExoStri
 }
 
 // PC 0x0065D460
-const CExoString& CExoBase::GetResourceExtension(unsigned short nResType)
+const CExoString& CExoBase::GetResourceExtension(RESTYPE nResType)
 {
     for (int i = 0; i < m_nResTypes; ++i)
     {
@@ -470,7 +470,7 @@ const CExoString& CExoBase::GetResourceExtension(unsigned short nResType)
 //
 //
 int CExoBase::GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList, const CExoString& sDir,
-                                        unsigned short nResType, BOOL bSorted)
+                                        RESTYPE nResType, BOOL bSorted)
 {
     CFileInfo cInfo;
     CExoString sPath;
@@ -544,7 +544,7 @@ int CExoBase::GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList, const C
 }
 
 // PC 0x0065D4A0
-unsigned short CExoBase::GetResTypeFromExtension(const CExoString& sExtension)
+RESTYPE CExoBase::GetResTypeFromExtension(const CExoString& sExtension)
 {
     for (int i = 0; i < m_nResTypes; ++i)
     {

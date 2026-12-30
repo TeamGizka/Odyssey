@@ -53,7 +53,7 @@
 #define STRREF_HELP_REFRESH_RATE         130698
 
 // The names of the options, in the order of the rows.
-static unsigned int g_acVideoOptions[NUM_CUSTOM_VIDEO_OPTIONS] =
+static STRREF g_acVideoOptions[NUM_CUSTOM_VIDEO_OPTIONS] =
 {
     STRREF_ASPECT_RATIO, STRREF_RESOLUTION, STRREF_REFRESH_RATE, STRREF_SOFT_SHADOWS, STRREF_ANTIALIASING, STRREF_BLOOM_LIGHTING, STRREF_FRAME_BUFFER_EFFECTS, STRREF_FOCUS_TRAILS, STRREF_BRIGHTNESS
 };
@@ -1077,7 +1077,7 @@ void CPanelCustomVideo::SetDefaults(BOOL bKeepAdapter)
     m_cSettings.m_nRefreshRate = DEFAULT_REFRESH_RATE;
     if (m_lbValues.GetNumItems() > 0)
     {
-        unsigned int anDefaults[] =
+        STRREF anDefaults[] =
         {
             STRREF_ASPECT_RATIO_NORMAL, STRREF_RESOLUTION_640_480, STRREF_HELP_REFRESH_RATE, STRREF_OPTION_ON,
             STRREF_OPTION_OFF, STRREF_OPTION_ON, STRREF_OPTION_ON, STRREF_OPTION_ON

@@ -177,7 +177,7 @@ int CAurFont::TextOutA(char* sText, int nLength, int nX, int nY)
     roundToInt(nGreen, g_cSavedCol.m_fGreen * 255.0f);
     roundToInt(nBlue, g_cSavedCol.m_fBlue * 255.0f);
     roundToInt(nAlpha, g_cSavedCol.m_fAlpha * 255.0f);
-    unsigned int nColor = (((((nAlpha << 8) | nRed) << 8) | nGreen) << 8) | nBlue;
+    unsigned long nColor = (((((nAlpha << 8) | nRed) << 8) | nGreen) << 8) | nBlue;
 
     CreateCriticalSection(&g_csForceLoad);
     LockCriticalSection(&g_csForceLoad);

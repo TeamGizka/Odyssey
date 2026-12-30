@@ -83,14 +83,14 @@ void CInventorySlot::GetLabel(CExoString* pString) const
 }
 
 // PC 0x004E1840
-int CInventorySlot::GetNameStrRef() const
+STRREF CInventorySlot::GetNameStrRef() const
 {
 
     return g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(m_nItemId, ITEMS_COLUMN_NAME);
 }
 
 // PC 0x004E1890
-int CInventorySlot::GetDescStrRef() const
+STRREF CInventorySlot::GetDescStrRef() const
 {
 
     return g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(m_nItemId, ITEMS_COLUMN_DESCRIPTION);

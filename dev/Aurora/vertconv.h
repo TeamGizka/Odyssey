@@ -26,7 +26,7 @@ int GetPcSize(MdlNodeTriMesh* pNode, eModelStream eStream);
 int GetXbSize(MdlNodeTriMesh* pNode);
 int GetStreamUsage(MdlNodeTriMesh* pNode, eModelStream eStream);
 void InitVertexConv();
-void nodeSetup(MdlNodeTriMesh* pNode, unsigned long nXbSize);
+void nodeSetup(MdlNodeTriMesh* pNode, unsigned int nXbSize);
 void GenericVertexConv(const unsigned char* pXbVertices, MdlNodeTriMesh* pNode);
 
 #endif

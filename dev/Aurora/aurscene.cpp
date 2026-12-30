@@ -1987,7 +1987,7 @@ void Scene::DoMeshBuckets()
     List<int>* pOrdering = AurTextureGetOrdering();
     for (i = 0; i < pOrdering->m_nCount; i++)
     {
-        int nTexture = (*pOrdering)[i];
+        unsigned int nTexture = (*pOrdering)[i];
         if (g_meshbuckets[nTexture].GetSize() != 0)
         {
             PartTriMesh* pFirst = g_meshbuckets[nTexture][0];

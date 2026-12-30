@@ -53,7 +53,7 @@ public:
     CExoString m_sExplosionType;                     // +88
     CResRef m_cResRef;                      // +100, column 18
     float m_fScale;                         // +116
-    int m_nNameStrRef;                        // +120
+    STRREF m_nNameStrRef;                     // +120
     int m_nChiCost;                         // +124
     int m_nDescStrRef;                        // +128
 };

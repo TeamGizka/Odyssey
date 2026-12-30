@@ -29,8 +29,8 @@ class CJournal;
 class CGuiJournal : public CGuiPanel
 {
 public:
-    static const unsigned long m_aStrRefTopLabel[2];
-    static const unsigned long m_aStrRefBottomLabel[2];
+    static const STRREF m_aStrRefTopLabel[2];
+    static const STRREF m_aStrRefBottomLabel[2];
 
     CGuiJournal(CManagerWarriors* pManager);
     virtual ~CGuiJournal();

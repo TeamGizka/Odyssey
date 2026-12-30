@@ -269,7 +269,7 @@ BOOL CPlayerStats::Load(CResGFF* pRes, CResStruct* pStruct)
     CResList cList;
     CResStruct cElement;
     BOOL bSuccess;
-    unsigned int nCount;
+    unsigned long nCount;
     unsigned int i;
 
     m_nKills = pRes->ReadFieldINT(pStruct, "Kills", bSuccess, 0);

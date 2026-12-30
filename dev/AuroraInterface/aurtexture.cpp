@@ -52,7 +52,7 @@ unsigned char* CAuroraTexture::GetTextureDataPtr()
 }
 
 // PC 0x00640D90
-unsigned int CAuroraTexture::GetTextureDataSize()
+unsigned long CAuroraTexture::GetTextureDataSize()
 {
     if (!m_bLoaded)
     {

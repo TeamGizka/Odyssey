@@ -982,7 +982,7 @@ CRes::CRes()
     m_nFlags = 0;
 }
 
-CRes::CRes(unsigned int nResId)
+CRes::CRes(unsigned long nResId)
 {
     m_nDemands = 0;
     m_nResId = nResId;
@@ -1160,7 +1160,7 @@ int CRes::GetRequests()
     return m_nRequestCount;
 }
 
-unsigned int CRes::GetID()
+unsigned long CRes::GetID()
 {
     return m_nResId;
 }
@@ -1779,10 +1779,10 @@ BOOL CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned long nType,
                              BOOL bAutoRemove, BOOL bReserved)
 {
     CExoLinkedList* pList;
-    unsigned int nIdBase;
-    unsigned int nTableId = 0;
+    unsigned long nIdBase;
+    unsigned long nTableId = 0;
     BOOL bDirectory = FALSE;
-    unsigned int anUsedIds[2];
+    unsigned long anUsedIds[2];
     unsigned int nUsedCount;
     CExoKeyTable* pTable = NULL;
 
@@ -1862,7 +1862,7 @@ BOOL CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned long nType,
                 return TRUE;
             }
 
-            unsigned int nUsedId = pTable->m_nTableID & CExoKeyTable::TABLE_ID_MASK;
+            unsigned long nUsedId = pTable->m_nTableID & CExoKeyTable::TABLE_ID_MASK;
             nUsedCount++;
             anUsedIds[nUsedId >> 5] |= 1 << (nUsedId & 0x1F);
         }
@@ -2245,7 +2245,7 @@ void* CExoResMan::Demand(CRes* pRes)
     if (g_fpNRL != NULL)
     {
         CResRef cResRef;
-        unsigned short nType;
+        RESTYPE nType;
         char szResRef[17];
 
         pRes->GetResRef(cResRef, nType);
@@ -2256,7 +2256,7 @@ void* CExoResMan::Demand(CRes* pRes)
     else
     {
         CResRef cResRef;
-        unsigned short nType;
+        RESTYPE nType;
 
         pRes->GetResRef(cResRef, nType);
 
@@ -2631,7 +2631,7 @@ BOOL CExoResMan::GetNewResRef(const CResRef& cResRef, RESTYPE nType, CResRef& cN
 }
 
 // PC 0x00657540
-BOOL CExoResMan::Exists(const CResRef& cResRef, unsigned short nType,
+BOOL CExoResMan::Exists(const CResRef& cResRef, RESTYPE nType,
                         unsigned long* pnTableType)
 {
     CExoKeyTable* pTable = NULL;
@@ -2768,7 +2768,7 @@ void CExoResMan::FreeResourceData(CRes* pRes)
 // PC 0x00655760
 BOOL CExoResMan::FreeChunk()
 {
-    unsigned int nFreed = 0;
+    unsigned long nFreed = 0;
     CExoLinkedListNode* pPos = m_lstToBeFreed.GetHeadPos();
     CRes* pRes = (CRes*)m_lstToBeFreed.GetHead();
 
@@ -2813,7 +2813,7 @@ BOOL CExoResMan::FreeChunk()
 
 // PC 0x00655880
 BOOL CExoResMan::GetKeyEntryFromTable(CExoLinkedList& lstTables,
-                                      const CResRef& cResRef, unsigned short nType,
+                                      const CResRef& cResRef, RESTYPE nType,
                                       CExoKeyTable** ppTable, CKeyTableEntry** ppEntry,
                                       unsigned long nPriority)
 {
@@ -2851,7 +2851,7 @@ BOOL CExoResMan::GetKeyEntryFromTable(CExoLinkedList& lstTables,
 }
 
 // PC 0x00655910
-BOOL CExoResMan::GetKeyEntry(const CResRef& cResRef, unsigned short nType,
+BOOL CExoResMan::GetKeyEntry(const CResRef& cResRef, RESTYPE nType,
                              CExoKeyTable** ppTable, CKeyTableEntry** ppEntry)
 {
     if (GetKeyEntryFromTable(m_lstDirectories, cResRef, nType, ppTable, ppEntry, 0))
@@ -2882,7 +2882,7 @@ BOOL CExoResMan::GetKeyEntry(const CResRef& cResRef, unsigned short nType,
 }
 
 CExoStringList* CExoResMan::GetResOfTypeFromTable(
-    CExoLinkedList& lstTables, unsigned short nType)
+    CExoLinkedList& lstTables, RESTYPE nType)
 {
     CExoStringList* pList = NULL;
 
@@ -3207,7 +3207,7 @@ CExoStringList* CExoResMan::GetResOfType(RESTYPE nType, CRes* pRes)
 }
 
 // PC 0x006559C0
-CRes* CExoResMan::GetResObject(const CResRef& cResRef, unsigned short nType)
+CRes* CExoResMan::GetResObject(const CResRef& cResRef, RESTYPE nType)
 {
     CExoKeyTable* pTable;
     CKeyTableEntry* pEntry = NULL;
@@ -3364,7 +3364,7 @@ CRes* CExoResMan::GetResObject(const CResRef& cResRef, unsigned short nType)
 //
 
 // PC 0x00655A10
-void CExoResMan::SetResObject(const CResRef& cResRef, unsigned short nType,
+void CExoResMan::SetResObject(const CResRef& cResRef, RESTYPE nType,
                               CRes* pRes)
 {
     CExoKeyTable* pTable;
@@ -3384,7 +3384,7 @@ void CExoResMan::SetResObject(const CResRef& cResRef, unsigned short nType,
     }
 }
 
-unsigned int CExoResMan::GetResID(const CResRef& cResRef, RESTYPE nType)
+unsigned long CExoResMan::GetResID(const CResRef& cResRef, RESTYPE nType)
 {
     CExoKeyTable* pTable = NULL;
     CKeyTableEntry* pEntry = NULL;
@@ -3419,7 +3419,7 @@ void CExoResMan::GetResRefFromFile(CResRef& cResRef,
 }
 
 // PC 0x00655B70
-unsigned short CExoResMan::GetResTypeFromFile(const CExoString& sFileName)
+RESTYPE CExoResMan::GetResTypeFromFile(const CExoString& sFileName)
 {
     CExoString sExtension;
 
@@ -3478,7 +3478,7 @@ CExoKeyTable* CExoResMan::GetTable(CRes* pRes)
     return NULL;
 }
 
-unsigned int CExoResMan::GetTotalPhysicalMemory()
+unsigned long CExoResMan::GetTotalPhysicalMemory()
 {
     return m_nTotalPhysicalMemory;
 }
@@ -4321,7 +4321,7 @@ BOOL CExoResMan::ServiceFromDirectory(CRes* pRes, BOOL bAsync)
                 return FALSE;
             }
 
-            unsigned int nSize = pFile->GetSize();
+            unsigned long nSize = pFile->GetSize();
 
             pRes->m_nSize = nSize;
 
@@ -4467,7 +4467,7 @@ BOOL CExoResMan::ServiceFromEncapsulated(CRes* pRes, BOOL bAsync)
             {
                 pTable->m_pExoPackedFile[0]->AddRefCount();
 
-                unsigned int nSize = pTable->m_pExoPackedFile[0]->GetResourceSize(
+                unsigned long nSize = pTable->m_pExoPackedFile[0]->GetResourceSize(
                     pRes->m_nResId & 0x3FFF);
 
                 pRes->m_nSize = nSize;
@@ -4486,7 +4486,7 @@ BOOL CExoResMan::ServiceFromEncapsulated(CRes* pRes, BOOL bAsync)
 
             pTable->m_pExoPackedFile[0]->AddRefCount();
 
-            unsigned int nSize = pTable->m_pExoPackedFile[0]->GetResourceSize(
+            unsigned long nSize = pTable->m_pExoPackedFile[0]->GetResourceSize(
                 pRes->m_nResId & 0x3FFF);
 
             pRes->m_nSize = nSize;
@@ -4606,7 +4606,7 @@ BOOL CExoResMan::ServiceFromImage(CRes* pRes, BOOL bAsync)
         if (pTable != NULL &&
             (pTable->m_nTableID & CExoKeyTable::TABLE_ID_MASK) == ((pRes->m_nResId >> CRes::RESID_TABLE_SHIFT) & CRes::RESID_TABLE_MASK))
         {
-            unsigned int nIndex = pRes->m_nResId & 0x3FFF;
+            unsigned long nIndex = pRes->m_nResId & 0x3FFF;
 
             pRes->m_nSize = pTable->m_pExoPackedFile[0]->GetResourceSize(nIndex);
             pRes->m_pResource =
@@ -4663,7 +4663,7 @@ BOOL CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
         return FALSE;
     }
 
-    unsigned int nFile = (pRes->m_nResId >> 20) & 0x3FF;
+    unsigned long nFile = (pRes->m_nResId >> 20) & 0x3FF;
 
     CExoKeyTable* pTable;
     CExoLinkedListNode* pPos = m_lstKeyTables.GetHeadPos();
@@ -4682,7 +4682,7 @@ BOOL CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
             {
                 pTable->m_pExoPackedFile[nFile]->AddRefCount();
 
-                unsigned int nSize = pTable->m_pExoPackedFile[nFile]->GetResourceSize(
+                unsigned long nSize = pTable->m_pExoPackedFile[nFile]->GetResourceSize(
                     pRes->m_nResId & 0x3FFF);
 
                 pRes->m_nSize = nSize;
@@ -4701,7 +4701,7 @@ BOOL CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
 
             pTable->m_pExoPackedFile[nFile]->AddRefCount();
 
-            unsigned int nSize = pTable->m_pExoPackedFile[nFile]->GetResourceSize(
+            unsigned long nSize = pTable->m_pExoPackedFile[nFile]->GetResourceSize(
                 pRes->m_nResId & 0x3FFF);
 
             pRes->m_nSize = nSize;
@@ -4880,7 +4880,7 @@ void CExoResMan::Update(unsigned long nTime)
         m_pCurrentAsyncRes = (CRes*)m_lstRequests.GetHead();
     }
 
-    unsigned int nResId = m_pCurrentAsyncRes->GetID();
+    unsigned long nResId = m_pCurrentAsyncRes->GetID();
 
     if (nResId == 0xFFFFFFFF)
     {
@@ -5405,7 +5405,7 @@ BOOL CExoResMan::ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer)
         return FALSE;
     }
 
-    unsigned int nFile = (pRes->m_nResId >> 20) & 0x3FF;
+    unsigned long nFile = (pRes->m_nResId >> 20) & 0x3FF;
 
     CExoKeyTable* pTable;
     CExoLinkedListNode* pPos = m_lstKeyTables.GetHeadPos();
@@ -5483,7 +5483,7 @@ BOOL CExoResMan::WipeDirectory(CExoString sPath, BOOL bDeleteFiles,
         {
             sFile = lstFiles[i];
 
-            unsigned short nType = g_pExoResMan->GetResTypeFromFile(sFile);
+            RESTYPE nType = g_pExoResMan->GetResTypeFromFile(sFile);
             char cFirst = sFile[0];
 
             if (nType != RESTYPE_INVALID || cFirst == '.')

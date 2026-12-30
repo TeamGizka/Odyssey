@@ -35,8 +35,8 @@ public:
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     unsigned short GetItemId() const { return m_nItemId; }
     unsigned short GetCount() const { return m_nCount; }
-    int GetNameStrRef() const;
-    int GetDescStrRef() const;
+    STRREF GetNameStrRef() const;
+    STRREF GetDescStrRef() const;
     int GetCost(int* pCurrency) const;
     unsigned char GetType();
     void GetCountAndLabelString(CExoString* pString) const;

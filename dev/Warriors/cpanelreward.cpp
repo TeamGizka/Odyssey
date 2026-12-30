@@ -203,7 +203,7 @@ void CPanelReward::AddRewardSilver(int nSilver)
 // PC 0x00580A80
 void CPanelReward::AddRewardItem(int nItem)
 {
-    int nStrRef = GetItemStrRefFromIndex(nItem);
+    STRREF nStrRef = GetItemStrRefFromIndex(nItem);
     CExoString sIcon = GetItemIconFromIndex(nItem);
     CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStrRef, TRUE, 0);
     AddButtonToArray(sText, sIcon, &m_lRewards);
@@ -220,7 +220,7 @@ void CPanelReward::AddRewardStyle(unsigned long nStyle)
     }
     if (nDuration == 0)
     {
-        unsigned int nNameStrRef = pCombat->GetStyleNameStrRef(nStyle);
+        STRREF nNameStrRef = pCombat->GetStyleNameStrRef(nStyle);
         CExoString sIcon(pCombat->GetStyleIcon(nStyle).GetResRefStr());
         CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_STYLE_GAINED, TRUE, 0);
         sText = sText + g_pAppBase->GetTlkTable()->GetSimpleString(nNameStrRef, TRUE, 0);
@@ -231,7 +231,7 @@ void CPanelReward::AddRewardStyle(unsigned long nStyle)
 // PC 0x00580CD0
 void CPanelReward::RemoveItem(int nItem)
 {
-    int nStrRef = GetItemStrRefFromIndex(nItem);
+    STRREF nStrRef = GetItemStrRefFromIndex(nItem);
     CExoString sIcon = GetItemIconFromIndex(nItem);
     CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStrRef, TRUE, 0);
     AddButtonToArray(sText, sIcon, &m_lRemoved);
@@ -245,7 +245,7 @@ void CPanelReward::AddText(int nStrRef, CExoString sIcon)
 }
 
 // PC 0x0057FBE0
-int CPanelReward::GetItemStrRefFromIndex(int nIndex)
+STRREF CPanelReward::GetItemStrRefFromIndex(int nIndex)
 {
     if (nIndex < 0)
     {

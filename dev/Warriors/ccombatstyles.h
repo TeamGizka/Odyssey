@@ -334,8 +334,8 @@ public:
     }
     CCombat* GetCombat() { return m_pCombat; }
     CStyleTreeStorage* GetStyleTree() { return &m_cStyleTree; }
-    unsigned int GetStyleNameStrRef(unsigned int nStyle) { return m_cStyleTree.GetStyleGroup(nStyle) ? m_cStyleTree.GetStyleGroup(nStyle)->m_nNameStrRef : 0; }
-    unsigned int GetStyleDescriptionStrRef(unsigned int nStyle) { return m_cStyleTree.GetStyleGroup(nStyle) ? m_cStyleTree.GetStyleGroup(nStyle)->m_nDescriptionStrRef : 0; }
+    STRREF GetStyleNameStrRef(unsigned int nStyle) { return m_cStyleTree.GetStyleGroup(nStyle) ? m_cStyleTree.GetStyleGroup(nStyle)->m_nNameStrRef : 0; }
+    STRREF GetStyleDescriptionStrRef(unsigned int nStyle) { return m_cStyleTree.GetStyleGroup(nStyle) ? m_cStyleTree.GetStyleGroup(nStyle)->m_nDescriptionStrRef : 0; }
     CResRef& GetStyleIcon(unsigned int nStyle) { return m_cStyleTree.GetStyleGroup(nStyle) ? m_cStyleTree.GetStyleGroup(nStyle)->m_cIcon : m_cDefaultResRef; }
     int GetStyleDuration(unsigned int nStyle) { return m_cStyleTree.GetStyleGroup(nStyle) ? m_cStyleTree.GetStyleGroup(nStyle)->m_nDuration : 0; }
     float GetStyleHealRate(unsigned int nStyle) { return m_cStyleTree.GetStyleGroup(nStyle) ? m_cStyleTree.GetStyleGroup(nStyle)->m_fHealRate : 0.0f; }

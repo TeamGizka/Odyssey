@@ -1036,7 +1036,7 @@ BOOL CCrowdGoal::LoadActionList(CResGFF* pRes, CResStruct* pStruct)
         return FALSE;
     }
 
-    unsigned int nActions = pRes->GetListCount(&cActionList);
+    unsigned long nActions = pRes->GetListCount(&cActionList);
     if (nActions > CROWDGOAL_NUM_ACTIONS)
     {
         return FALSE;
@@ -1664,7 +1664,7 @@ void CCrowdObject::LoadAppearance()
         CResStruct cCharacterType;
         if (pRes->GetList(&cCharacterTypes, &cTopLevelStruct, "CharacterTypes"))
         {
-            for (unsigned int nType = 0; nType < pRes->GetListCount(&cCharacterTypes); nType++)
+            for (unsigned long nType = 0; nType < pRes->GetListCount(&cCharacterTypes); nType++)
             {
                 CCrowdAttribute cAttribute;
                 pRes->GetListElement(&cCharacterType, &cCharacterTypes, nType);
@@ -1754,7 +1754,7 @@ BOOL CCrowdObject::Load(CResGFF* pRes, CResStruct* pStruct)
     {
         return FALSE;
     }
-    unsigned int nPoints = pRes->GetListCount(&cPolygon);
+    unsigned long nPoints = pRes->GetListCount(&cPolygon);
     if (nPoints > CROWD_MAX_POINTS)
     {
         nPoints = CROWD_MAX_POINTS;
@@ -1762,7 +1762,7 @@ BOOL CCrowdObject::Load(CResGFF* pRes, CResStruct* pStruct)
 
     CResStruct cPoint;
     m_nPoints = nPoints;
-    for (unsigned int nPoint = 0; nPoint < nPoints; nPoint++)
+    for (unsigned long nPoint = 0; nPoint < nPoints; nPoint++)
     {
         if (!pRes->GetListElement(&cPoint, &cPolygon, nPoint))
         {
@@ -1810,7 +1810,7 @@ BOOL CCrowdObject::Load(CResGFF* pRes, CResStruct* pStruct)
     {
         return FALSE;
     }
-    unsigned int nGoals = pRes->GetListCount(&cGoalList);
+    unsigned long nGoals = pRes->GetListCount(&cGoalList);
     if (nGoals > CROWD_MAX_GOALS)
     {
         return FALSE;
@@ -1818,7 +1818,7 @@ BOOL CCrowdObject::Load(CResGFF* pRes, CResStruct* pStruct)
     m_nGoals = nGoals;
 
     CResStruct cGoal;
-    for (unsigned int nGoal = 0; nGoal < nGoals; nGoal++)
+    for (unsigned long nGoal = 0; nGoal < nGoals; nGoal++)
     {
         if (!pRes->GetListElement(&cGoal, &cGoalList, nGoal))
         {

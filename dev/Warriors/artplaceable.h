@@ -254,7 +254,7 @@ public:
     CObjectId m_oidKiller;                  // +1064
     BOOL m_bDeleteOnKill;                     // +1068
     int m_nGold;                            // +1072
-    unsigned int m_nUniqueId;               // +1076
+    unsigned long m_nUniqueId;              // +1076
     int m_nKeyItemId;                       // +1080, the item that unlocks it
     int m_nHealth;                          // +1084
     CExoLocString m_lsFullName;             // +1088

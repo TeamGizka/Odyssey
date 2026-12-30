@@ -619,7 +619,7 @@ int CAurTextureBasic::GetCompressedSize() const
     return 0;
 }
 // PC 0x00599390
-int CAurTextureBasic::GetCompressionFormat() const
+Aurora::AuroraTextureFormats CAurTextureBasic::GetCompressionFormat() const
 {
     if (m_bCompressed)
     {
@@ -633,7 +633,7 @@ int CAurTextureBasic::GetTextureFormat()
 {
     if (!m_bCompressed && m_nTextureFormat == Aurora::TEXTURE_FORMAT_DXT1)
     {
-        int nFormat;
+        Aurora::AuroraTextureFormats nFormat;
         if (m_nBPP == 4)
             nFormat = Aurora::TEXTURE_FORMAT_RGBA;
         else if (m_nBPP == 3)
@@ -837,7 +837,7 @@ CAurTextureBasic::CAurTextureBasic(const char* sName, bool bNullTexture)
     m_bCompressed = false;
     m_nCompressedSize = 0;
     m_nTxiSize = 0;
-    m_nTextureFormat = 0;
+    m_nTextureFormat = Aurora::TEXTURE_FORMAT_RGBA;
     m_bDynamic = g_bModeIsDynamic;
     m_bIs3DTexture = false;
     m_bTemporary = false;
@@ -1375,7 +1375,7 @@ unsigned char* CAurTextureBasic::LoadImageA()
             int nCompressedSize = 0;
             int nDataSize = 0;
             int nTxiSize = 0;
-            int nTextureFormat = 0;
+            Aurora::AuroraTextureFormats nTextureFormat = Aurora::TEXTURE_FORMAT_RGBA;
             float fAlphaMean = -1.0f;
             float fByteMean = -1.0f;
             bool bProcessed = false;
@@ -1383,12 +1383,12 @@ unsigned char* CAurTextureBasic::LoadImageA()
             ppImages[i] = NULL;
             sprintf(sBuffer, "%s%d", m_sName, i);
             ppImages[i] = AurGetImageWrapper(sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &nDataSize, &nTxiSize, &nFileRange,
-                                             (Aurora::AuroraTextureFormats*)&nTextureFormat, &fAlphaMean, &fByteMean, &bProcessed, &nNumMipMaps, FALSE);
+                                             &nTextureFormat, &fAlphaMean, &fByteMean, &bProcessed, &nNumMipMaps, FALSE);
             if (ppImages[i] == NULL)
             {
                 sprintf(sBuffer, "%s0%d", m_sName, i);
                 ppImages[i] = AurGetImageWrapper(sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &nDataSize, &nTxiSize, &nFileRange,
-                                                 (Aurora::AuroraTextureFormats*)&nTextureFormat, &fAlphaMean, &fByteMean, &bProcessed, &nNumMipMaps, FALSE);
+                                                 &nTextureFormat, &fAlphaMean, &fByteMean, &bProcessed, &nNumMipMaps, FALSE);
             }
             if (i == 0)
             {
@@ -1444,7 +1444,7 @@ unsigned char* CAurTextureBasic::LoadImageA()
         int nCompressedSize;
         int nDataSize;
         m_pImage = AurGetImageWrapper(m_sName, &m_nWidth, &m_nHeight, &m_nBPP, &nCompressedSize, &nDataSize, &m_nTxiSize, &nFileRange,
-                                      (Aurora::AuroraTextureFormats*)&m_nTextureFormat, &m_fAlphaMean, &m_fByteMean, &m_bProcessed, &m_nNumMipMaps, TRUE);
+                                      &m_nTextureFormat, &m_fAlphaMean, &m_fByteMean, &m_bProcessed, &m_nNumMipMaps, TRUE);
         m_nFileRange = nFileRange;
         if (nCompressedSize != 0)
         {

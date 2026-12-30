@@ -32,8 +32,8 @@
 #define STRREF_HELP_BACK            130131
 #define STRREF_HELP_JOURNAL         130268
 
-const unsigned long CGuiJournal::m_aStrRefTopLabel[2] = { STRREF_PRIMARY_QUESTS, STRREF_DESCRIPTION };
-const unsigned long CGuiJournal::m_aStrRefBottomLabel[2] = { STRREF_SIDE_QUESTS, STRREF_TASKS };
+const STRREF CGuiJournal::m_aStrRefTopLabel[2] = { STRREF_PRIMARY_QUESTS, STRREF_DESCRIPTION };
+const STRREF CGuiJournal::m_aStrRefBottomLabel[2] = { STRREF_SIDE_QUESTS, STRREF_TASKS };
 //
 //
 //
@@ -1125,7 +1125,7 @@ void CGuiJournal::LoadJournal()
     }
 
     SetText(CExoString());
-    unsigned int nStrRef;
+    STRREF nStrRef;
     switch (m_nFilter)
     {
         case JOURNAL_FILTER_SIDE:

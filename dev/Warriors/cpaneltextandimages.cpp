@@ -58,7 +58,7 @@ void CPanelTextAndImages::SetText(CExoString sText, BOOL bResize)
     }
 }
 
-void CPanelTextAndImages::SetText(unsigned long nStrRef)
+void CPanelTextAndImages::SetText(STRREF nStrRef)
 {
     m_lblText.m_cText.m_cParams.SetStrRef(nStrRef);
     m_bTextSet = TRUE;

@@ -8,8 +8,8 @@
 
 struct LTRHeader
 {
-    unsigned int m_nFileType;
-    unsigned int m_nVersion;
+    unsigned long m_nFileType;
+    unsigned long m_nVersion;
     unsigned char m_nLetterCount;
 };
 
@@ -42,7 +42,7 @@ public:
     float* m_pnLetterTable3;
     LTRHeader* m_pLTRData;
     unsigned char* m_pData;
-    unsigned int m_nDataSize;
+    unsigned long m_nDataSize;
     BOOL m_bServiced;
 };
 

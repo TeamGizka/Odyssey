@@ -1547,7 +1547,7 @@ int CVirtualMachineCommands::ExecuteCommandActionJumpToPoint(int nCommandId, int
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     Vector vPosition(-1.0f, -1.0f, -1.0f);
-    unsigned int oidArea;
+    unsigned long oidArea;
     BOOL bWalkStraightLineToPoint = FALSE;
     Vector vOrientation(0.0f, 0.0f, 0.0f);
     CScriptLocation* pLocation;
@@ -5275,7 +5275,7 @@ int CVirtualMachineCommands::ExecuteCommandDisableSoundSet(int nCommandId, int n
         }
         return 0;
     }
-    for (unsigned int nCreature = 0;
+    for (unsigned long nCreature = 0;
          nCreature < g_pAppBase->GetCampaign()->GetTotalCreatureCount();
          nCreature++)
     {
@@ -7257,7 +7257,7 @@ int CVirtualMachineCommands::ExecuteCommandGetArea(int nCommandId, int nParamete
 {
     CExoString sUnused;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidArea = OBJECT_INVALID;
+    unsigned long oidArea = OBJECT_INVALID;
     unsigned long oidTarget;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
@@ -7369,7 +7369,7 @@ int CVirtualMachineCommands::ExecuteCommandGetAvoidCombatState(int nCommandId, i
 int CVirtualMachineCommands::ExecuteCommandGetBlockingDoor(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidDoor = OBJECT_INVALID;
+    unsigned long oidDoor = OBJECT_INVALID;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL && pObject->AsCCreature() != NULL)
     {
@@ -7898,7 +7898,7 @@ int CVirtualMachineCommands::ExecuteCommandGetPlayerConversationOwner(int nComma
 int CVirtualMachineCommands::ExecuteCommandGetConversationOwnerForCamera(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidOwner = OBJECT_INVALID;
+    unsigned long oidOwner = OBJECT_INVALID;
 
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL)
@@ -8051,7 +8051,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCurrentCombatArea(int nCommandId, 
     unsigned long oidCreature;
     int nIndex = 0;
     BOOL bActiveOnly = TRUE;
-    unsigned int oidCombatArea = OBJECT_INVALID;
+    unsigned long oidCombatArea = OBJECT_INVALID;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature) ||
         !pVirtualMachine->StackPopInteger(&nIndex) ||
@@ -8273,7 +8273,7 @@ int CVirtualMachineCommands::ExecuteCommandGetEffectCreator(int nCommandId, int 
 {
     CGameEffect* pEffect = NULL;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidCreator = OBJECT_INVALID;
+    unsigned long oidCreator = OBJECT_INVALID;
 
     if (!pVirtualMachine->StackPopEngineStructure(STRUCTURE_EFFECT, (void**)&pEffect))
     {
@@ -8403,7 +8403,7 @@ int CVirtualMachineCommands::ExecuteCommandGetEmotions(int nCommandId, int nPara
 int CVirtualMachineCommands::ExecuteCommandGetEnteringObject(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidEntering = OBJECT_INVALID;
+    unsigned long oidEntering = OBJECT_INVALID;
 
     if (m_bValidObjectRunScript == TRUE)
     {
@@ -8440,7 +8440,7 @@ int CVirtualMachineCommands::ExecuteCommandGetEnteringObject(int nCommandId, int
 int CVirtualMachineCommands::ExecuteCommandGetExitingObject(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidExiting = OBJECT_INVALID;
+    unsigned long oidExiting = OBJECT_INVALID;
 
     if (m_bValidObjectRunScript == TRUE)
     {
@@ -9362,7 +9362,7 @@ int CVirtualMachineCommands::ExecuteCommandGetInObject(int nCommandId, int nPara
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     unsigned long oidTrigger = OBJECT_INVALID;
-    unsigned int oidResult = OBJECT_INVALID;
+    unsigned long oidResult = OBJECT_INVALID;
     int nObjectFilter;
     BOOL bIncludeDead = FALSE;
 
@@ -11302,7 +11302,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastConversation(int nCommandId, i
 int CVirtualMachineCommands::ExecuteCommandGetLastDamager(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidDamager = CObjectId::INVALID_ID;
+    unsigned long oidDamager = CObjectId::INVALID_ID;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL)
     {
@@ -11315,7 +11315,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastDamager(int nCommandId, int nP
 int CVirtualMachineCommands::ExecuteCommandGetLastDisarmed(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidDisarmed = OBJECT_INVALID;
+    unsigned long oidDisarmed = OBJECT_INVALID;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL)
     {
@@ -11336,7 +11336,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastDisarmed(int nCommandId, int n
 int CVirtualMachineCommands::ExecuteCommandGetLastHostileAttacker(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidAttacker = CObjectId::INVALID_ID;
+    unsigned long oidAttacker = CObjectId::INVALID_ID;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL && pObject->AsCCreature() != NULL)
     {
@@ -11348,7 +11348,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastHostileAttacker(int nCommandId
 // PC 0x00485200
 int CVirtualMachineCommands::ExecuteCommandGetLastKiller(int nCommandId, int nParameters)
 {
-    unsigned int oidKiller = CObjectId::INVALID_ID;
+    unsigned long oidKiller = CObjectId::INVALID_ID;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL)
     {
@@ -11360,7 +11360,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastKiller(int nCommandId, int nPa
 // PC 0x00485250
 int CVirtualMachineCommands::ExecuteCommandGetLastLockedBy(int nCommandId, int nParameters)
 {
-    unsigned int oidLocker = OBJECT_INVALID;
+    unsigned long oidLocker = OBJECT_INVALID;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL && pObject->m_oidSelf.GetObjectType() == OBJECT_TYPE_PLACEABLE)
     {
@@ -11373,7 +11373,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastLockedBy(int nCommandId, int n
 int CVirtualMachineCommands::ExecuteCommandGetLastOpenedBy(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidOpener = OBJECT_INVALID;
+    unsigned long oidOpener = OBJECT_INVALID;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL && pObject->AsCArtPlaceable() != NULL)
     {
@@ -11399,7 +11399,7 @@ int CVirtualMachineCommands::ExecuteCommandGetItemAquired(int nCommandId, int nP
 int CVirtualMachineCommands::ExecuteCommandGetLastSpeaker(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidSpeaker = OBJECT_INVALID;
+    unsigned long oidSpeaker = OBJECT_INVALID;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL)
     {
@@ -11411,7 +11411,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastSpeaker(int nCommandId, int nP
 // PC 0x00485430
 int CVirtualMachineCommands::ExecuteCommandGetLastUnLockedBy(int nCommandId, int nParameters)
 {
-    unsigned int oidUnlocker = OBJECT_INVALID;
+    unsigned long oidUnlocker = OBJECT_INVALID;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL && pObject->m_oidSelf.GetObjectType() == OBJECT_TYPE_PLACEABLE)
     {
@@ -11425,7 +11425,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastUsedBy(int nCommandId, int nPa
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
-    unsigned int oidUser = OBJECT_INVALID;
+    unsigned long oidUser = OBJECT_INVALID;
     if (pObject->AsCArtPlaceable() != NULL)
     {
         oidUser = pObject->AsCArtPlaceable()->GetLastUsedBy().m_nId;
@@ -12199,7 +12199,7 @@ int CVirtualMachineCommands::ExecuteCommandGetIsEncounterCreature(int nCommandId
 // PC 0x00485E50
 int CVirtualMachineCommands::ExecuteCommandGetNearestObject(int nCommandId, int nParameters)
 {
-    unsigned int oidNearest = OBJECT_INVALID;
+    unsigned long oidNearest = OBJECT_INVALID;
     CArea* pArea = NULL;
     CGameObject* pTarget = NULL;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
@@ -12398,7 +12398,7 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectByTag(int nCommandId, int nP
     {
         return VM_ERROR_STACK_POP;
     }
-    unsigned int oidObject = g_pAppBase->GetCampaign()->FindObjectInTagLookup(sTag.LowerCase(), nNth, 0);
+    unsigned long oidObject = g_pAppBase->GetCampaign()->FindObjectInTagLookup(sTag.LowerCase(), nNth, 0);
     if (!pVirtualMachine->StackPushObject(oidObject))
     {
         return VM_ERROR_STACK_PUSH;
@@ -12722,7 +12722,7 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int 
                 {
                     if (!bLineOfSight || pArea->ClearLineOfSight(vOrigin, vObject, NULL))
                     {
-                        unsigned int oidObject = pObject->m_oidSelf.m_nId;
+                        unsigned long oidObject = pObject->m_oidSelf.m_nId;
                         return pVirtualMachine->StackPushObject(oidObject) ? 0 : VM_ERROR_STACK_PUSH;
                     }
                 }
@@ -12855,7 +12855,7 @@ int CVirtualMachineCommands::ExecuteCommandGetObtainPowerUp(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandGetOneLinerSpeaker(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned int oidSpeaker = CObjectId::INVALID_ID;
+    unsigned long oidSpeaker = CObjectId::INVALID_ID;
 
     if (m_oidObjectRunScript != OBJECT_INVALID)
     {
@@ -21123,7 +21123,7 @@ int CVirtualMachineCommands::ExecuteCommandCompleteQuest(int nCommandId, int nPa
 int CVirtualMachineCommands::ExecuteCommandCreateObject(int nCommandId, int nParameters)
 {
     CExoString sTemplate;
-    unsigned int oidCreated = CObjectId::INVALID_ID;
+    unsigned long oidCreated = CObjectId::INVALID_ID;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nObjectType;
     CScriptLocation* pLocation;
@@ -24292,7 +24292,7 @@ int CVirtualMachineCommands::ExecuteCommandSignalEvent(int nCommandId, int nPara
         return VM_ERROR_STACK_POP;
     }
     CScriptEvent* pScriptEvent = (CScriptEvent*)pStructure;
-    unsigned int oidCaller = OBJECT_INVALID;
+    unsigned long oidCaller = OBJECT_INVALID;
     CGameObject* pCaller;
     if (g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript, &pCaller) == CObjectStorage::RC_SUCCESS)
     {
@@ -26953,7 +26953,7 @@ int CVirtualMachineCommands::ExecuteCommandGetOwner(int nCommandId, int nParamet
         return VM_ERROR_STACK_POP;
     }
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObjectToCheck);
-    unsigned int oidOwner = (pObject != NULL && pObject->AsCArtPlaceable() != NULL) ? pObject->AsCArtPlaceable()->GetOwner().m_nId : CObjectId::INVALID_OID.m_nId;
+    unsigned long oidOwner = (pObject != NULL && pObject->AsCArtPlaceable() != NULL) ? pObject->AsCArtPlaceable()->GetOwner().m_nId : CObjectId::INVALID_OID.m_nId;
     return pVirtualMachine->StackPushObject(oidOwner) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
@@ -27962,7 +27962,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatAreaParticipantByTag(int nCo
     unsigned long oidCombatArea = OBJECT_INVALID;
     CExoString sTag;
     int nResult = 0;
-    unsigned int oidParticipant = OBJECT_INVALID;
+    unsigned long oidParticipant = OBJECT_INVALID;
 
     if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCombatArea) &&
         g_pAppBase->GetVirtualMachine()->StackPopString(&sTag))
@@ -27991,7 +27991,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatAreaParticipantByTag(int nCo
 // PC 0x0049B1A0
 int CVirtualMachineCommands::ExecuteCommandGetCombatAreaParticipantByIndex(int nCommandId, int nParameters)
 {
-    unsigned int oidParticipant = OBJECT_INVALID;
+    unsigned long oidParticipant = OBJECT_INVALID;
     int nResult = 0;
     unsigned long oidCombatArea = OBJECT_INVALID;
     int nIndex = 0;

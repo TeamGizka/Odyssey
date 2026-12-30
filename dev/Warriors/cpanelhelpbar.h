@@ -19,7 +19,7 @@ public:
     virtual ~CPanelHelpBar();
 
     void SetHelpText(const CExoString& sText);
-    void SetHelpText(unsigned int nStrRef);
+    void SetHelpText(STRREF nStrRef);
 
     CGuiLabel m_lblHelp;                    // +212
 };

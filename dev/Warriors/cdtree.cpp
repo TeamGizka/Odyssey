@@ -226,7 +226,7 @@ int CCdTree::Attack(CCdTree& cOther, unsigned long nParts, float fRange)
         for (int i = 0; i < m_lTrees.num; i++)
         {
             int nShift = CDTREE_CHILD_SHIFT - i * CDTREE_CHILD_BITS;
-            unsigned int nChildParts = (nParts & (3 << nShift)) >> nShift;
+            unsigned long nChildParts = (nParts & (3 << nShift)) >> nShift;
             nHits |= m_lTrees[i]->Attack(cOther, nChildParts, fRange);
         }
         nParts ^= CDTREE_CHILD_MASK;
@@ -258,7 +258,7 @@ int CCdTree::Attack(CCdTree& cOther, unsigned long nParts, float fRange)
 // PC 0x00453FA0
 int CCdTree::AttackViciously(CCdTree& cOther, float fRange)
 {
-    unsigned int nParts = CDTREE_ALL_PARTS >> (32 - m_nParts);
+    unsigned long nParts = CDTREE_ALL_PARTS >> (32 - m_nParts);
     return Attack(cOther, nParts, fRange);
 }
 

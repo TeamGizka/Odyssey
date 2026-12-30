@@ -793,7 +793,7 @@ public:
     void InternalRemoveTemporaryArrays();
     bool InternalVerifyValidTriMeshData();
     void InternalPostProcess(int nPass, MdlNode* pRoot);
-    void GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset);
+    void GetVertexBuffer(unsigned long* pnBuffer, int* pnOffset);
     void InternalDestructor();
     MdlNodeBinarySize InternalGetBinarySize();
     static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
@@ -1133,7 +1133,7 @@ public:
     char m_bWorldSpace;
     char m_bReservedB5;
     short m_nReservedB6;
-    unsigned int m_nVertexPool;
+    unsigned long m_nVertexPool;
     int m_nVertexOffset;
     int m_nReservedC0;
 };

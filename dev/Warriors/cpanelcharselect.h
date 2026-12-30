@@ -57,9 +57,9 @@ public:
     unsigned char m_nGender;                // +28
     int m_nNameStrRef;                      // +32
     int m_nDescriptionStrRef;               // +36
-    unsigned int m_nStyle1StrRef;           // +40
+    STRREF m_nStyle1StrRef;                 // +40
     int m_nStyle1;                          // +44
-    unsigned int m_nStyle2StrRef;           // +48
+    STRREF m_nStyle2StrRef;                 // +48
     int m_nStyle2;                          // +52
     int m_nBody;                            // +56
     int m_nMind;                            // +60

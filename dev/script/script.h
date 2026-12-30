@@ -86,7 +86,7 @@ enum VirtualMachineError
 union CVirtualMachineStackValue
 {
     int m_nInteger;
-    unsigned int m_oidObject;
+    unsigned long m_oidObject;
     float m_fFloat;
     void* m_pEngineStructure;
     CExoString* m_pString;
@@ -150,7 +150,7 @@ class CVirtualMachineCmdImplementer
 {
 public:
     BOOL m_bValidObjectRunScript;
-    unsigned int m_oidObjectRunScript;
+    unsigned long m_oidObjectRunScript;
 
     CVirtualMachineCmdImplementer() {}
     virtual ~CVirtualMachineCmdImplementer() {}

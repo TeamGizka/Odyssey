@@ -488,7 +488,7 @@ public:
     static void DeleteProgramsNV(unsigned int nCount, unsigned int* pnPrograms);
     static bool IsProgramNV(unsigned int nProgram);
     static HRESULT SetQuadIndexBuffer(int nQuads);
-    static unsigned int m_nQuadIndexToken;
+    static unsigned long m_nQuadIndexToken;
     static void BindVertexProgram(int nProgram);
     static void TrackMatrix(unsigned int nAddress, Aurora::AuroraTrackMatrixModeEnum nMode, Aurora::AuroraTrackMatrixMultiplyEnum nMultiply);
     static bool LoadByteCodeProgramNV(unsigned int nProgram, void* pData, int nSize,
@@ -809,7 +809,7 @@ public:
     static bool m_bScanNoiseEnabled;
     static int cm_nNoiseType;
     static bool cm_bDepthOfFieldEnabled;
-    static unsigned long cm_dwCurrentTransformState;
+    static DWORD cm_dwCurrentTransformState;
 private:
     static D3DVIEWPORT9 cm_D3DViewPort;
     static List<D3DVIEWPORT9> cm_listViewPortStack;

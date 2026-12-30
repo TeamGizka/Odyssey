@@ -29,7 +29,7 @@ public:
     void OnControlDown(CGuiControl* pControl, long nParam);
     void OnStyles(CGuiControl* pControl, long nParam);
     void FillGamesList();
-    void ShowError(unsigned int nStrRef);
+    void ShowError(STRREF nStrRef);
     void ShowError(CExoString sError);
 
     CGuiLabel m_lblTitle;                   // +212

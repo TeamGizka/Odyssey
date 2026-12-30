@@ -453,7 +453,7 @@ unsigned int CAuroraInterface::GetResourceImageFileSize(char* szFileName)
 }
 
 // PC 0x005D7330
-void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize, unsigned short* pnType)
+void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize, RESTYPE* pnType)
 {
     char* szActualExtension;
     char szBuffer[256];
@@ -683,10 +683,10 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
 }
 
 // PC 0x005D7B90
-void CAuroraInterface::ReleaseResource(void* pResource, int nSize, unsigned short nType)
+void CAuroraInterface::ReleaseResource(void* pResource, int nSize, RESTYPE nType)
 {
     unsigned char* pData;
-    unsigned short nResourceType;
+    RESTYPE nResourceType;
 
     if (nSize >= 0)
     {

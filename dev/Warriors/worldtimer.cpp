@@ -265,7 +265,7 @@ void CWorldTimer::ResetTimer(CWorldTimer* pTimer)
 }
 
 // PC 0x004A58F0
-int CWorldTimer::AddWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay)
+unsigned long CWorldTimer::AddWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay)
 {
     if (nTimeOfDay1 >= m_nMillisecondsPerDay || nTimeOfDay2 >= m_nMillisecondsPerDay)
     {
@@ -282,7 +282,7 @@ int CWorldTimer::AddWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeO
 }
 
 // PC 0x004A5B80
-int CWorldTimer::SubtractWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay)
+unsigned long CWorldTimer::SubtractWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay)
 {
     if (CompareWorldTimes(nCalendarDay1, nTimeOfDay1, nCalendarDay2, nTimeOfDay2) == -1)
     {

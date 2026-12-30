@@ -19,10 +19,10 @@ void (*AurReleaseResource)(void*, int, unsigned short) = 0;
 List<OpenResource*> Resources;
 
 // PC 0x00613BE0
-static OpenResource* GetOpenResource(char* sName, char* sExtension, int* pnSize, unsigned short* pnResType)
+static OpenResource* GetOpenResource(char* sName, char* sExtension, int* pnSize, RESTYPE* pnResType)
 {
     int nSize;
-    unsigned short nResType;
+    RESTYPE nResType;
     void* pData = AurGetResource(sName, sExtension, &nSize, &nResType);
 
     if (pData == NULL)

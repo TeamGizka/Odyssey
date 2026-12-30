@@ -19,7 +19,7 @@ struct CWorldMapAreaStorage
     CGuiExtent m_cMapExtent;                // +708, the button on the world map
     CGuiExtent m_cWorldExtent;              // +724, the area in world units
     CResRef m_cAreaMap;                     // +740, the image of the area map
-    unsigned int m_nNameStrRef;             // +756
+    STRREF m_nNameStrRef;                   // +756
     CExoString m_sTag;                      // +760
     int m_nRow;                             // +772, the row of worldmapinfo.2da
     BOOL m_bAllowQuickTravel;               // +776
@@ -78,7 +78,7 @@ public:
     void OnA(CGuiControl* pControl, long nParam);
     void OnEnterArea(CGuiControl* pControl, long nParam);
     void DisplayConfirmationGui(CGuiControl* pControl, long nParam);
-    void DisplayErrorMessage(unsigned long nStrRef);
+    void DisplayErrorMessage(STRREF nStrRef);
     void TravelToArea(CGuiControl* pControl, long nParam);
     void OnErrorMessageConfirmation(CGuiControl* pControl, long nParam);
     void PlacePlayerInArea();

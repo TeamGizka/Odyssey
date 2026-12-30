@@ -162,7 +162,7 @@ void CPanelStyleChoices::OnControlSelect(CGuiControl* pControl, long nParam)
     }
 }
 
-void CPanelStyleChoices::DisplayErrorMessage(unsigned long nStrRef)
+void CPanelStyleChoices::DisplayErrorMessage(STRREF nStrRef)
 {
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
     CPanelConfirmation* pConfirmation = g_pAppBase->GetGuiManager()->GetConfirmation();

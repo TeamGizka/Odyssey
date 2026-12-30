@@ -76,7 +76,7 @@ public:
     ~CObjectStorageLists();
 
     void Init(unsigned long nArea, unsigned long nObjectType, unsigned long nStaticListSize, unsigned long nDynamicListSize);
-    CGameObject* GetGameObject(unsigned int nIndex, BOOL bPersistant);
+    CGameObject* GetGameObject(unsigned long nIndex, BOOL bPersistant);
     CGameObject* GetTotalGameObject(unsigned long nIndex);
     void Update();
     void CalculateRoom();
@@ -134,8 +134,8 @@ public:
     CGameObject* GetElementAt(unsigned long nArea, unsigned long nObjectType, unsigned long nIndex);
     unsigned int GetListSize(unsigned long nArea, unsigned long nObjectType, BOOL bPersistant);
     unsigned int GetTotalListSize(unsigned long nArea, unsigned long nObjectType);
-    void Update(unsigned int nArea);
-    void CalculateRoom(unsigned int nArea);
+    void Update(unsigned long nArea);
+    void CalculateRoom(unsigned long nArea);
     int GetAllInRange(unsigned long nArea, const Vector& vPosition, unsigned long nObjectType, float fRange, CObjectId** ppList, BOOL bUpdateable, BOOL bFlat);
     void InitStorageList(unsigned long nArea, unsigned long nObjectType, unsigned long nStaticListSize, unsigned long nDynamicListSize);
     void DestroyStorageLists();

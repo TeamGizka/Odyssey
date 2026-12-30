@@ -75,7 +75,7 @@ BOOL CTutorial::ShowTutorial(eTutorial nType, unsigned long nID, const CExoStrin
         }
     }
 
-    unsigned int nTutorial = nType | nID;
+    unsigned long nTutorial = nType | nID;
     int nIndex;
     if (!ShouldShowTutorial(nTutorial, &nIndex))
     {
@@ -344,7 +344,7 @@ int CTutorial::AddToList(unsigned long nID, bool bSorted)
 }
 
 // PC 0x00471830
-void CTutorial::ShowTutorial_Move(unsigned long nStrRef)
+void CTutorial::ShowTutorial_Move(STRREF nStrRef)
 {
     CFloatyText cFloaty;
 
@@ -362,7 +362,7 @@ void CTutorial::ShowTutorial_Move(unsigned long nStrRef)
 }
 
 // PC 0x00471000
-void CTutorial::ShowTutorial_GUI(unsigned long nStrRef)
+void CTutorial::ShowTutorial_GUI(STRREF nStrRef)
 {
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
     CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
@@ -376,7 +376,7 @@ void CTutorial::ShowTutorial_GUI(unsigned long nStrRef)
 }
 
 // PC 0x004710F0
-void CTutorial::ShowTutorial_General_Text(unsigned long nStrRef)
+void CTutorial::ShowTutorial_General_Text(STRREF nStrRef)
 {
     unsigned long oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId();
     unsigned char nGender = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender();
@@ -390,7 +390,7 @@ void CTutorial::ShowTutorial_General_Text(unsigned long nStrRef)
 }
 
 // PC 0x00471200
-void CTutorial::ShowTutorial_ImageText(CExoString sImage, unsigned long nStrRef)
+void CTutorial::ShowTutorial_ImageText(CExoString sImage, STRREF nStrRef)
 {
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_TEXT_AND_IMAGES, 0);
     CPanelTextAndImages* pPanel = (CPanelTextAndImages*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_TEXT_AND_IMAGES);
@@ -410,7 +410,7 @@ void CTutorial::ShowTutorial_ImageText(CExoString sImage, unsigned long nStrRef)
 }
 
 // PC 0x00471340
-void CTutorial::ShowTutorial_TwoImageText(CExoString sImage1, CExoString sImage2, unsigned long nStrRef)
+void CTutorial::ShowTutorial_TwoImageText(CExoString sImage1, CExoString sImage2, STRREF nStrRef)
 {
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_TEXT_AND_IMAGES, 0);
     CPanelTextAndImages* pPanel = (CPanelTextAndImages*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_TEXT_AND_IMAGES);
@@ -426,7 +426,7 @@ void CTutorial::ShowTutorial_TwoImageText(CExoString sImage1, CExoString sImage2
     pPanel->SetDeleteTimer(TUTORIAL_TEXT_DURATION);
 }
 
-void CTutorial::ShowTutorial_FocusMode(unsigned long nStrRef)
+void CTutorial::ShowTutorial_FocusMode(STRREF nStrRef)
 {
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
     CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
@@ -455,7 +455,7 @@ void CTutorial::Save(CResGFF* pGFF, CResStruct* pStruct)
             {
                 pGFF->WriteFieldINT(&cElement, nShown, "Count");
             }
-            unsigned int nID = m_Storage[nIndex]->m_nID;
+            unsigned long nID = m_Storage[nIndex]->m_nID;
             if (nID)
             {
                 pGFF->WriteFieldDWORD(&cElement, nID, "ID");
@@ -480,7 +480,7 @@ BOOL CTutorial::Load(CResGFF* pGFF, CResStruct* pStruct)
         if (pGFF->GetListElement(&cElement, &cList, nElement))
         {
             BOOL bSuccess;
-            unsigned int nID = pGFF->ReadFieldDWORD(&cElement, "ID", bSuccess, 0);
+            unsigned long nID = pGFF->ReadFieldDWORD(&cElement, "ID", bSuccess, 0);
             int nIndex = AddToList(nID, false);
             int nShown = pGFF->ReadFieldINT(&cElement, "Count", bSuccess, 0);
             m_Storage[nIndex]->m_nCount = nShown;

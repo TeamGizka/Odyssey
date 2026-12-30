@@ -41,7 +41,7 @@ unsigned char* CResTGA::GetTGADataPtr()
 }
 
 // PC 0x0065FCD0
-unsigned int CResTGA::GetTGASize()
+unsigned long CResTGA::GetTGASize()
 {
     return m_nDataSize;
 }
@@ -196,15 +196,15 @@ BOOL CResTGA::ReadColorMappedRLETGA()
         return FALSE;
     }
 
-    unsigned int nRead = 0;
-    unsigned int nWritten = 0;
+    unsigned long nRead = 0;
+    unsigned long nWritten = 0;
     while (nWritten < m_nDataSize)
     {
         if (nRead + 2 > m_nRLESize)
         {
             goto Overrun;
         }
-        unsigned int nEnd = (pSource[nRead] & 0x7F) + nWritten + 1;
+        unsigned long nEnd = (pSource[nRead] & 0x7F) + nWritten + 1;
         if (pSource[nRead++] & 0x80)
         {
             char cValue = pSource[nRead];
@@ -247,7 +247,7 @@ BOOL CResTGA::ReadUnmappedRLETGA()
     }
 
     unsigned int nRead = 0;
-    unsigned int nWritten = 0;
+    unsigned long nWritten = 0;
     char nDepth = m_pHeader->nBitsPerPixel;
     if (nDepth == 24)
     {
@@ -257,7 +257,7 @@ BOOL CResTGA::ReadUnmappedRLETGA()
             {
                 goto Overrun;
             }
-            unsigned int nEnd = nWritten + 3 * ((pSource[nRead] & 0x7F) + 1);
+            unsigned long nEnd = nWritten + 3 * ((pSource[nRead] & 0x7F) + 1);
             char cRepeat = pSource[nRead] & 0x80;
             nRead++;
             if (cRepeat)
@@ -301,7 +301,7 @@ BOOL CResTGA::ReadUnmappedRLETGA()
             {
                 goto Overrun;
             }
-            unsigned int nEnd = nWritten + 4 * (pSource[nRead] & 0x7F) + 4;
+            unsigned long nEnd = nWritten + 4 * (pSource[nRead] & 0x7F) + 4;
             char cRepeat = pSource[nRead] & 0x80;
             nRead++;
             if (cRepeat)
@@ -377,7 +377,7 @@ BOOL CResTGA::Write(CExoString& sFileName)
     if (m_pHeader->nImageType != TGA_IMAGE_GRAYSCALE)
     {
         unsigned int nBytes = m_pHeader->nBitsPerPixel >> 3;
-        unsigned int nPixels = m_pHeader->nWidth * m_pHeader->nHeight;
+        unsigned long nPixels = m_pHeader->nWidth * m_pHeader->nHeight;
         unsigned char* pPixel = pData + m_pHeader->nIDLength + TGA_HEADER_SIZE + m_pHeader->nColorMapLength * (m_pHeader->nColorMapDepth >> 3);
         while (nPixels > 0)
         {

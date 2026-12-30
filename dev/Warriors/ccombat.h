@@ -195,8 +195,8 @@ public:
     {
         return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle);
     }
-    unsigned int GetStyleNameStrRef(unsigned int nStyle) { return m_pCombatStyles->GetStyleNameStrRef(nStyle); }  // PC 0x0046B3A0
-    unsigned int GetStyleDescriptionStrRef(unsigned int nStyle) { return m_pCombatStyles->GetStyleDescriptionStrRef(nStyle); }  // PC 0x0046B3E0
+    STRREF GetStyleNameStrRef(unsigned int nStyle) { return m_pCombatStyles->GetStyleNameStrRef(nStyle); }        // PC 0x0046B3A0
+    STRREF GetStyleDescriptionStrRef(unsigned int nStyle) { return m_pCombatStyles->GetStyleDescriptionStrRef(nStyle); }        // PC 0x0046B3E0
     CResRef& GetStyleIcon(unsigned int nStyle) { return m_pCombatStyles->GetStyleIcon(nStyle); }  // PC 0x0046B420
     int GetStyleDuration(unsigned int nStyle) { return m_pCombatStyles->GetStyleDuration(nStyle); }
     void CombatCameraUpdate();

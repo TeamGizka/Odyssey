@@ -28,7 +28,7 @@ typedef void (CGuiObject::*PFNKEYBOARDEVENT)(const CExoString& sText);
 class CGuiKeyBoard : public CGuiPanel
 {
 public:
-    CGuiKeyBoard(CManagerWarriors* pManager, unsigned long nTitleStrRef);
+    CGuiKeyBoard(CManagerWarriors* pManager, STRREF nTitleStrRef);
 
     // PC 0x0052F6B0
     void OnSymbolsCancel(const CExoString& sText)
@@ -90,7 +90,7 @@ public:
 //  The page of extended characters of the keyboard (58396 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 // PC 0x0053C2A0
-inline void CManagerWarriors::NewKeyBoard(unsigned int nTitleStrRef)
+inline void CManagerWarriors::NewKeyBoard(STRREF nTitleStrRef)
 {
     m_pKeyBoard = new CGuiKeyBoard(this, nTitleStrRef);
     AddPanel(m_pKeyBoard, GUI_PANEL_FLAG_PUSH_MODAL, TRUE);

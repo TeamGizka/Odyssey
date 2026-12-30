@@ -94,7 +94,7 @@ void CPanelCurrentSelectedHenchman::SetHenchmanStatus(unsigned long nStatus, BOO
     for (int nItem = 0; nItem < nCount; nItem++)
     {
         CGuiLabel* pLabel = m_lbStatus.GetControl(nItem)->AsLabel();
-        unsigned long nStrRef = pLabel->m_cText.m_cParams.m_nStrRef;
+        STRREF nStrRef = pLabel->m_cText.m_cParams.m_nStrRef;
         lStatuses[nItem] = nStrRef;
         if (lStatuses[nItem] == nStatus)
         {

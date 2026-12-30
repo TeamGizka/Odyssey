@@ -507,7 +507,7 @@ int CPanelLoadingScreen::GetNextLoadScreenHint(BOOL bTechnical)
 }
 
 // PC 0x0055A490
-void CPanelLoadingScreen::UpdateLabel(unsigned long nStrRef, BOOL bTechnical)
+void CPanelLoadingScreen::UpdateLabel(STRREF nStrRef, BOOL bTechnical)
 {
     m_lblLoading.m_bVisible = FALSE;
     if (nStrRef == (unsigned int)-1)

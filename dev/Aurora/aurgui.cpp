@@ -779,7 +779,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
     roundToInt(nGreen, m_vColor.m_fY * 255.0f);
     roundToInt(nBlue, m_vColor.m_fZ * 255.0f);
     roundToInt(nAlpha, GetViewportAlpha() * fAlpha * 255.0f);
-    unsigned int nColor = nBlue | ((nGreen | ((nRed | (nAlpha << 8)) << 8)) << 8);
+    unsigned long nColor = nBlue | ((nGreen | ((nRed | (nAlpha << 8)) << 8)) << 8);
 
     float fLineHeight = GetFontPixelHeight() * g_ScrYScale;
     int nOffset = 0;
@@ -1468,7 +1468,7 @@ void CAurGUIImage::FlushBuffer(float fAlpha)
         }
         else
         {
-            unsigned int nColor = ((int)(255.0f * (GetViewportAlpha() * fAlpha)) << 24) | 0xFFFFFF;
+            unsigned long nColor = ((int)(255.0f * (GetViewportAlpha() * fAlpha)) << 24) | 0xFFFFFF;
             D3DRender::DrawGuiElement(false, cm_fGUIBuffer, cm_nGUIBufferSizeUsed / 5, cm_pMaterial, NULL, nColor, NULL);
         }
     }

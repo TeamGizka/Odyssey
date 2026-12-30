@@ -40,7 +40,7 @@ public:
 
     int m_anStyle[STYLEMAPPING_NUM_SLOTS];  // +0
     int m_nCurrentSlot;                     // +40
-    unsigned int m_nCombatStylePoints;      // +44
+    unsigned long m_nCombatStylePoints;     // +44
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -169,8 +169,8 @@ public:
     float m_fChiHealCost;                   // +108, GFF ChiHealCost
     float m_fUsage;                         // +112, how much the player has fought in the style
     float m_fChiChargeMod;                  // +116, GFF ChiChMult
-    int m_nNameStrRef;                      // +120, GFF NameRef
-    int m_nDescriptionStrRef;               // +124, GFF DescRef
+    STRREF m_nNameStrRef;                   // +120, GFF NameRef
+    STRREF m_nDescriptionStrRef;            // +124, GFF DescRef
     CExoString m_sIcon;                     // +128, GFF IconRef
     int m_nDuration;                        // +140, GFF Duration
     int m_nWeaponCount;                     // +144, GFF WeaponCount

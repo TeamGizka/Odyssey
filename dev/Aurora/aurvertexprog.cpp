@@ -2948,7 +2948,7 @@ VertexProgram* VertexProgramManager::GetFixedFunctionShader(MdlNodeTriMesh* pNod
         return NULL;
     if (nFormat & VERTEX_FORMAT_ALPHA)
         return NULL;
-    unsigned int nFlags = 0;
+    unsigned long nFlags = 0;
     if (pNode->m_nVertexFormat & VERTEX_FORMAT_POSITION)
     {
         nFlags = FIXED_FUNCTION_POSITION;

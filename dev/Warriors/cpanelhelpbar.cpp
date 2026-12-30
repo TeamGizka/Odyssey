@@ -29,7 +29,7 @@ void CPanelHelpBar::SetHelpText(const CExoString& sText)
 }
 
 // PC 0x005523D0
-void CPanelHelpBar::SetHelpText(unsigned int nStrRef)
+void CPanelHelpBar::SetHelpText(STRREF nStrRef)
 {
     m_lblHelp.m_cText.m_cParams.SetStrRef(nStrRef);
 }

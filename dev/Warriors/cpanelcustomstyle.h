@@ -19,7 +19,7 @@ struct CustomStyleData
     CExoString m_sIcon;                     // +12
     int m_nStyle;                           // +24
     BOOL m_bLocked;                          // +28, every character has the style
-    int m_nNameStrRef;                      // +32
+    STRREF m_nNameStrRef;                   // +32
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -47,8 +47,8 @@ public:
     void OnEnter(CGuiControl* pControl, long nParam);
     void OnX(CGuiControl* pControl, long nParam);
     void OnExit(CGuiControl* pControl, long nParam);
-    void ShowMessage(unsigned long nStrRef);
-    void SetDescription(unsigned long nStrRef);
+    void ShowMessage(STRREF nStrRef);
+    void SetDescription(STRREF nStrRef);
     void PlaceModelView();
     void Sort2DAInfo();
     void SyncControls();

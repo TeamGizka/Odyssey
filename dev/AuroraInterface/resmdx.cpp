@@ -14,7 +14,7 @@ unsigned char* CResMDX::GetMDXDataPtr()
 {
     return m_pMDXData;
 }
-unsigned int CResMDX::GetMDXSize()
+unsigned long CResMDX::GetMDXSize()
 {
     return m_nMDXSize;
 }

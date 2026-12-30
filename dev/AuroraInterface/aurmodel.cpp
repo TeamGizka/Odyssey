@@ -27,7 +27,7 @@ void CAuroraModel::UnloadModel()
     }
 }
 
-unsigned int CAuroraModel::GetModelDataSize()
+unsigned long CAuroraModel::GetModelDataSize()
 {
     if (!m_bLoaded)
     {

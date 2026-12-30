@@ -126,12 +126,12 @@
 #define STRREF_JADE_MASTER_COMPLETE_GAME  130286
 #define STRREF_CREDITS_DISABLED           130644
 
-const unsigned int CPanelOptions::aButtonStrRefOptions[NUM_OPTIONS_BUTTONS] =
+const STRREF CPanelOptions::aButtonStrRefOptions[NUM_OPTIONS_BUTTONS] =
 {
     STRREF_AUDIO_SETTINGS, STRREF_VIDEO_SETTINGS, STRREF_DIFFICULTY, STRREF_FEEDBACK, STRREF_CONTROL, STRREF_QUIT_GAME, STRREF_CREDITS
 };
 
-const unsigned int CPanelOptions::aButtonStrRefDescriptions[NUM_OPTIONS_BUTTONS] =
+const STRREF CPanelOptions::aButtonStrRefDescriptions[NUM_OPTIONS_BUTTONS] =
 {
     STRREF_AUDIO_SETTINGS_DESC, STRREF_VIDEO_SETTINGS_DESC, STRREF_DIFFICULTY_DESC, STRREF_FEEDBACK_DESC, STRREF_CONTROL_DESC, STRREF_QUIT_GAME_DESC, STRREF_CREDITS_DESC
 };
@@ -517,7 +517,7 @@ void CPanelOptions::OnSelectButton(CGuiControl* pControl, long nParam)
     {
         if (pControl->AsButton() != NULL)
         {
-            unsigned int nStrRef = ((CGuiButton*)pControl)->m_cText.m_cParams.m_nStrRef;
+            STRREF nStrRef = ((CGuiButton*)pControl)->m_cText.m_cParams.m_nStrRef;
             BOOL bClosePanel = !g_pAppBase->GetGuiManager()->IsGameSceneSaved();
             switch (nStrRef)
             {
@@ -798,7 +798,7 @@ void CPanelOptions::OnQuitConfirmation(CGuiControl* pControl, long nParam)
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
 }
 
-const unsigned int CPanelOptionsAudio::aButtonStrRefLabels[NUM_AUDIO_OPTIONS] =
+const STRREF CPanelOptionsAudio::aButtonStrRefLabels[NUM_AUDIO_OPTIONS] =
 {
     STRREF_SOUND_EFFECTS, STRREF_MUSIC, STRREF_MOVIE, STRREF_VOICE, STRREF_REVERB
 };
@@ -948,7 +948,7 @@ void CPanelOptionsAudio::OnCancelButton(CGuiControl* pControl, long nParam)
     }
 }
 
-const unsigned int CPanelOptionsAudio::aButtonStrRefDescriptions[NUM_AUDIO_OPTIONS] =
+const STRREF CPanelOptionsAudio::aButtonStrRefDescriptions[NUM_AUDIO_OPTIONS] =
 {
     STRREF_SOUND_EFFECTS_DESC, STRREF_MUSIC_DESC, STRREF_MOVIE_DESC, STRREF_VOICE_DESC, STRREF_REVERB_DESC
 };
@@ -1858,12 +1858,12 @@ void CPanelOptionsAudio::OnSaveAndExit(CGuiControl* pControl, long nParam)
     }
 }
 
-const unsigned int CPanelOptionsVideo::aButtonStrRefLabels[NUM_VIDEO_OPTIONS] =
+const STRREF CPanelOptionsVideo::aButtonStrRefLabels[NUM_VIDEO_OPTIONS] =
 {
     STRREF_BRIGHTNESS
 };
 
-const unsigned int CPanelOptionsVideo::aButtonStrRefDescriptions[NUM_VIDEO_OPTIONS] =
+const STRREF CPanelOptionsVideo::aButtonStrRefDescriptions[NUM_VIDEO_OPTIONS] =
 {
     STRREF_BRIGHTNESS_DESC
 };
@@ -2963,17 +2963,17 @@ void CPanelOptionsVideo::CheckScreenScroll()
     }
 }
 
-const unsigned int CPanelOptionsDifficulty::aStrRefDifficulty[NUM_DIFFICULTY_SETTINGS] =
+const STRREF CPanelOptionsDifficulty::aStrRefDifficulty[NUM_DIFFICULTY_SETTINGS] =
 {
     STRREF_STUDENT, STRREF_MASTER, STRREF_GRAND_MASTER, STRREF_JADE_MASTER
 };
 
-const unsigned int CPanelOptionsDifficulty::aButtonStrRefLabels[NUM_DIFFICULTY_OPTIONS] =
+const STRREF CPanelOptionsDifficulty::aButtonStrRefLabels[NUM_DIFFICULTY_OPTIONS] =
 {
     STRREF_COMBAT_DIFFICULTY, STRREF_MINIGAME_DIFFICULTY
 };
 
-const unsigned int CPanelOptionsDifficulty::aButtonStrRefDescriptions[NUM_DIFFICULTY_OPTIONS * NUM_DIFFICULTY_SETTINGS] =
+const STRREF CPanelOptionsDifficulty::aButtonStrRefDescriptions[NUM_DIFFICULTY_OPTIONS * NUM_DIFFICULTY_SETTINGS] =
 {
     STRREF_COMBAT_STUDENT_DESC, STRREF_COMBAT_MASTER_DESC, STRREF_COMBAT_GRAND_MASTER_DESC, STRREF_JADE_MASTER_DESC,
     STRREF_MINIGAME_STUDENT_DESC, STRREF_MINIGAME_MASTER_DESC, STRREF_MINIGAME_GRAND_MASTER_DESC, STRREF_JADE_MASTER_DESC
@@ -3113,7 +3113,7 @@ void CPanelOptionsDifficulty::AdjustSlider(int nAmount, CGuiControl* pControl)
     if (pControl->AsLabelHilight() != NULL)
     {
         CGuiLabelHilight* pLabel = pControl->AsLabelHilight();
-        unsigned int nStrRef = pLabel->m_cText.m_cParams.m_nStrRef;
+        STRREF nStrRef = pLabel->m_cText.m_cParams.m_nStrRef;
         int nItems = m_lbLabels.GetNumItems();
         for (int nItem = 0; nItem < nItems; nItem++)
         {
@@ -3710,7 +3710,7 @@ void CPanelOptionsDifficulty::OnX(CGuiControl* pControl, long nParam)
         if (m_bDifficultyLocked || (g_pAppBase->m_bJadeMasterMode && !m_bDebugJadeMaster))
         {
             CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            unsigned int nStrRef;
+            STRREF nStrRef;
             if (!g_pAppBase->m_bJadeMasterMode || m_bDebugJadeMaster)
             {
                 nStrRef = pPlayer->GetCombatState() ? STRREF_DIFFICULTY_IN_COMBAT : STRREF_DIFFICULTY_IN_MINIGAME;
@@ -3925,7 +3925,7 @@ void CPanelOptionsDifficulty::OnListDown(CGuiControl* pControl, long nParam)
 }
 
 // PC 0x0056FA60
-void CPanelOptionsDifficulty::ShowMessage(unsigned long nStrRef)
+void CPanelOptionsDifficulty::ShowMessage(STRREF nStrRef)
 {
     m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
     CPanelConfirmation* pConfirm = m_pManager->AsWarriorsManager()->GetConfirmation();
@@ -3962,12 +3962,12 @@ void CPanelOptionsDifficulty::WriteOptions()
     }
 }
 
-const unsigned int CPanelOptionsFeedback::aButtonStrRefLabels[NUM_FEEDBACK_OPTIONS] =
+const STRREF CPanelOptionsFeedback::aButtonStrRefLabels[NUM_FEEDBACK_OPTIONS] =
 {
     STRREF_VIBRATION, STRREF_SUBTITLES, STRREF_SHOW_GORE
 };
 
-const unsigned int CPanelOptionsFeedback::aButtonStrRefDescriptions[NUM_FEEDBACK_OPTIONS] =
+const STRREF CPanelOptionsFeedback::aButtonStrRefDescriptions[NUM_FEEDBACK_OPTIONS] =
 {
     STRREF_VIBRATION_DESC, STRREF_SUBTITLES_DESC, STRREF_SHOW_GORE_DESC
 };
@@ -4135,8 +4135,8 @@ void CPanelOptionsFeedback::ModSubtitleText(int nAmount)
     {
         nSubtitle += 4;
     }
-    unsigned int nText = 0;
-    unsigned int nDescription = 0;
+    STRREF nText = 0;
+    STRREF nDescription = 0;
     switch (nSubtitle)
     {
         case 0:
@@ -4210,7 +4210,7 @@ void CPanelOptionsFeedback::OnEnter(CGuiControl* pControl, long nParam)
         CGuiLabelHilight* pLabel = pControl->AsLabelHilight();
         if (pLabel != NULL)
         {
-            unsigned int nStrRef = pLabel->m_cText.m_cParams.m_nStrRef;
+            STRREF nStrRef = pLabel->m_cText.m_cParams.m_nStrRef;
             if (nStrRef == STRREF_SUBTITLES)
             {
                 ModSubtitleText(0);
@@ -4303,7 +4303,7 @@ void CPanelOptionsFeedback::OnLeft(CGuiControl* pControl, long nParam)
         }
         if (pTarget->AsLabelHilight() != NULL)
         {
-            unsigned int nStrRef = pTarget->AsLabelHilight()->m_cText.m_cParams.m_nStrRef;
+            STRREF nStrRef = pTarget->AsLabelHilight()->m_cText.m_cParams.m_nStrRef;
             if (nStrRef == STRREF_SUBTITLES)
             {
                 ModSubtitleText(3);
@@ -4332,7 +4332,7 @@ void CPanelOptionsFeedback::OnRight(CGuiControl* pControl, long nParam)
         }
         if (pControl->AsLabelHilight() != NULL)
         {
-            unsigned int nStrRef = pControl->AsLabelHilight()->m_cText.m_cParams.m_nStrRef;
+            STRREF nStrRef = pControl->AsLabelHilight()->m_cText.m_cParams.m_nStrRef;
             if (nStrRef == STRREF_SUBTITLES)
             {
                 ModSubtitleText(1);
@@ -5035,7 +5035,7 @@ void CPanelOptionsFeedback::ConfirmSaveChanges()
     BOOL bChanged = FALSE;
     for (int nIndex = 0; nIndex < m_lbLabels.GetNumItems(); nIndex++)
     {
-        unsigned int nStrRef = m_lbLabels.GetControl(nIndex)->AsLabelHilight()->m_cText.m_cParams.m_nStrRef;
+        STRREF nStrRef = m_lbLabels.GetControl(nIndex)->AsLabelHilight()->m_cText.m_cParams.m_nStrRef;
         switch (nStrRef)
         {
             case STRREF_COMBAT_FEEDBACK:
@@ -5216,12 +5216,12 @@ void CPanelOptionsFeedback::AdjustSlider(int nAmount, CGuiSlider* pSlider)
 {
     pSlider->SetCurValue(pSlider->GetCurValue() + nAmount);
 }
-const unsigned int CPanelOptionsControl::s_aButtonStrRefLabels[NUM_CONTROL_OPTIONS] =
+const STRREF CPanelOptionsControl::s_aButtonStrRefLabels[NUM_CONTROL_OPTIONS] =
 {
     STRREF_INVERT_MOUSE_Y, STRREF_MOUSE_SENSITIVITY_X, STRREF_MOUSE_SENSITIVITY_Y, STRREF_EVADE_METHOD, STRREF_CAMERA_DELAY
 };
 
-const unsigned int CPanelOptionsControl::s_aButtonStrRefDescriptions[NUM_CONTROL_OPTIONS] =
+const STRREF CPanelOptionsControl::s_aButtonStrRefDescriptions[NUM_CONTROL_OPTIONS] =
 {
     STRREF_INVERT_MOUSE_Y_DESC, STRREF_MOUSE_SENSITIVITY_X_DESC, STRREF_MOUSE_SENSITIVITY_Y_DESC, STRREF_EVADE_METHOD_DESC, STRREF_CAMERA_DELAY_DESC
 };

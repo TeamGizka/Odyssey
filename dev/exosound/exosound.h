@@ -194,7 +194,7 @@ public:
 
     unsigned int m_nVariation;              // +0, the variation selected
     unsigned int m_nCue;                    // +4
-    unsigned int m_nSoundBank;              // +8
+    unsigned long m_nSoundBank;             // +8
     bool m_bReserved12;                     // +12, not named yet
     bool m_bTransitions;                    // +13
     int m_nVariationOrder;                  // +16
@@ -443,7 +443,7 @@ struct CCutsceneLip
     }
     ~CCutsceneLip() {}
     CExoString m_sSpeaker;                  // +0
-    int m_nStrRef;                          // +12, name inferred: written with six digits it is the name of the lip data
+    STRREF m_nStrRef;                       // +12, name inferred: written with six digits it is the name of the lip data
     CBIP* m_pBip;                           // +16
     CLIP* m_pLip;                           // +20
     BOOL m_bAlien;                          // +24
@@ -461,7 +461,7 @@ struct CCutsceneLipList
     }
     ~CCutsceneLipList() {}
     CExoString m_sName;                     // +0
-    unsigned int m_nNumLips;                // +12
+    unsigned long m_nNumLips;               // +12
     CCutsceneLip* m_pLips;                  // +16
 };
 
@@ -503,7 +503,7 @@ public:
     BOOL m_bStarting;                        // +16, name inferred: tested with m_bPlaying before a cue is played
     BOOL m_bMuted;                           // +20
     BOOL m_bPlaying;                         // +24
-    unsigned int m_nSourceIndex;            // +28, its place in the cues of its source
+    unsigned long m_nSourceIndex;           // +28, its place in the cues of its source
     CVOSoundBank* m_pVOSoundBank;           // +32
     float m_fVolume;                        // +36
     unsigned int m_nVariation;              // +40
@@ -511,7 +511,7 @@ public:
     CExoString m_sLip;                      // +48
     BOOL m_bAlien;                          // +60, name inferred: goes with the name of the lip data
     BOOL m_bCutsceneNotification;            // +64
-    unsigned int m_nCutsceneLip;            // +68
+    unsigned long m_nCutsceneLip;           // +68
     CLIP* m_pLip;                           // +72
     CBIP* m_pBip;                           // +76
     CLIP* m_pNextLip;                       // +80
@@ -686,7 +686,7 @@ public:
     unsigned long m_nFadeInStart;           // +968
     unsigned long m_nFadeInEnd;             // +972
     CSoundCue m_cCutsceneCue;               // +976
-    unsigned int m_nNumCutsceneLipLists;    // +1068
+    unsigned long m_nNumCutsceneLipLists;   // +1068
     BOOL m_bCutsceneSoundReady;              // +1072
     float m_fCutsceneSoundTime;             // +1076
     CCutsceneLipList* m_pCutsceneLipLists;  // +1080

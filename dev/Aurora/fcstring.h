@@ -61,7 +61,7 @@ public:
     int HowManyLinesForWidth(int nWidth);
 
     static CFCStringList* ms_plstString;
-    static unsigned long ms_adwSavedState[FCSTRING_SAVED_STATES];
+    static DWORD ms_adwSavedState[FCSTRING_SAVED_STATES];
     static class CAurTexture* m_pPreviousTexture;
 
     CFontCache* m_pFontCache;               // +4

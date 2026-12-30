@@ -38,8 +38,8 @@ public:
     void OnEnter(CGuiControl* pControl, long nParam);
     void OnYButton(CGuiControl* pControl, long nParam);
 
-    static const unsigned int aButtonStrRefOptions[NUM_OPTIONS_BUTTONS];
-    static const unsigned int aButtonStrRefDescriptions[NUM_OPTIONS_BUTTONS];
+    static const STRREF aButtonStrRefOptions[NUM_OPTIONS_BUTTONS];
+    static const STRREF aButtonStrRefDescriptions[NUM_OPTIONS_BUTTONS];
     static int iLastKnownIndex;
 
     CGuiButton m_btnAccept;                 // +212
@@ -85,8 +85,8 @@ public:
     void ConfirmSaveChanges();
     void WriteOptions();
 
-    static const unsigned int aButtonStrRefLabels[NUM_AUDIO_OPTIONS];
-    static const unsigned int aButtonStrRefDescriptions[NUM_AUDIO_OPTIONS];
+    static const STRREF aButtonStrRefLabels[NUM_AUDIO_OPTIONS];
+    static const STRREF aButtonStrRefDescriptions[NUM_AUDIO_OPTIONS];
 
     CGuiLabel m_lblTitle;                   // +212
     CGuiListBox m_lbLabels;                 // +708
@@ -131,8 +131,8 @@ public:
     void OnOkButton(CGuiControl* pControl, long nParam);
     void OnResetSlider(CGuiControl* pControl, long nParam);
 
-    static const unsigned int aButtonStrRefLabels[NUM_VIDEO_OPTIONS];
-    static const unsigned int aButtonStrRefDescriptions[NUM_VIDEO_OPTIONS];
+    static const STRREF aButtonStrRefLabels[NUM_VIDEO_OPTIONS];
+    static const STRREF aButtonStrRefDescriptions[NUM_VIDEO_OPTIONS];
 
     CGuiLabel m_lblTitle;                   // +212
     CGuiListBox m_lbToggle;                 // +708
@@ -178,13 +178,13 @@ public:
     void OnListUp(CGuiControl* pControl, long nParam);
     void OnListDown(CGuiControl* pControl, long nParam);
     void AdjustSlider(int nAmount, CGuiControl* pControl);
-    void ShowMessage(unsigned long nStrRef);
+    void ShowMessage(STRREF nStrRef);
     void ConfirmSaveChanges();
     void WriteOptions();
 
-    static const unsigned int aStrRefDifficulty[NUM_DIFFICULTY_SETTINGS];
-    static const unsigned int aButtonStrRefLabels[NUM_DIFFICULTY_OPTIONS];
-    static const unsigned int aButtonStrRefDescriptions[NUM_DIFFICULTY_OPTIONS * NUM_DIFFICULTY_SETTINGS];
+    static const STRREF aStrRefDifficulty[NUM_DIFFICULTY_SETTINGS];
+    static const STRREF aButtonStrRefLabels[NUM_DIFFICULTY_OPTIONS];
+    static const STRREF aButtonStrRefDescriptions[NUM_DIFFICULTY_OPTIONS * NUM_DIFFICULTY_SETTINGS];
 
     CGuiButton m_btnAccept;                 // +212
     CGuiButton m_btnCancel;                 // +920
@@ -231,8 +231,8 @@ public:
     void OnOkButton(CGuiControl* pControl, long nParam);
     void OnResetSlider(CGuiControl* pControl, long nParam);
 
-    static const unsigned int aButtonStrRefLabels[NUM_FEEDBACK_OPTIONS];
-    static const unsigned int aButtonStrRefDescriptions[NUM_FEEDBACK_OPTIONS];
+    static const STRREF aButtonStrRefLabels[NUM_FEEDBACK_OPTIONS];
+    static const STRREF aButtonStrRefDescriptions[NUM_FEEDBACK_OPTIONS];
 
     CGuiButton m_btnAccept;                 // +212
     CGuiButton m_btnCancel;                 // +920
@@ -275,8 +275,8 @@ public:
     void ConfirmSaveChanges();
     void WriteOptions();
 
-    static const unsigned int s_aButtonStrRefLabels[NUM_CONTROL_OPTIONS];
-    static const unsigned int s_aButtonStrRefDescriptions[NUM_CONTROL_OPTIONS];
+    static const STRREF s_aButtonStrRefLabels[NUM_CONTROL_OPTIONS];
+    static const STRREF s_aButtonStrRefDescriptions[NUM_CONTROL_OPTIONS];
 
     CGuiLabel m_lblTitle;                   // +212
     CGuiListBox m_lbToggle;                 // +708

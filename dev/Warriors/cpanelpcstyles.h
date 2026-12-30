@@ -72,7 +72,7 @@ public:
     void MapCurrentStyle(unsigned char nSlot);
     void OnBackButton(CGuiControl* pControl, long nParam);
     void Resort(CGuiControl* pControl, long nParam);
-    void SetDescription(unsigned long);
+    void SetDescription(STRREF);
 
     CGuiLabel m_lblUnused212;               // +212, never loaded
     CGuiLabel m_lblName;                    // +708

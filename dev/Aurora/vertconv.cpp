@@ -111,7 +111,7 @@ unsigned __int64 copyBoneData(const short* pnXbIndices, const float* pfXbWeights
 }
 
 // PC 0x00618CA0
-void nodeSetup(MdlNodeTriMesh* pNode, unsigned long nXbSize)
+void nodeSetup(MdlNodeTriMesh* pNode, unsigned int nXbSize)
 {
     for (int i = 0; i < MODEL_STREAM_COUNT; i++)
     {

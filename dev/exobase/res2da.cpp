@@ -20,7 +20,7 @@ void* CRes2DA::Get2DADataPtr()
     return m_p2DAData;
 }
 
-unsigned int CRes2DA::Get2DASize()
+unsigned long CRes2DA::Get2DASize()
 {
     return m_n2DASize;
 }
@@ -44,7 +44,7 @@ BOOL CRes2DA::OnResourceFreed()
 // PC 0x0065E630
 BOOL CRes2DA::OnResourceServiced()
 {
-    unsigned int* pData = (unsigned int*)m_pResource;
+    unsigned long* pData = (unsigned long*)m_pResource;
     if (pData == NULL)
     {
         return FALSE;
@@ -78,7 +78,7 @@ BOOL CRes2DA::OnResourceServiced()
     return TRUE;
 }
 
-unsigned int* CRes2DA::Get2DAHeaderPtr()
+unsigned long* CRes2DA::Get2DAHeaderPtr()
 {
-    return (unsigned int*)m_p2DAHeader;
+    return (unsigned long*)m_p2DAHeader;
 }

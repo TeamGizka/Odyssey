@@ -348,7 +348,7 @@ CNodeMaterial* CAurMaterialLibrary::AddByID(CNodeMaterial* pMaterial, unsigned i
                 AurResFree(pResource, 0);
                 return NULL;
             }
-            unsigned int nSize = *(unsigned int*)pSize;
+            unsigned long nSize = *(unsigned int*)pSize;
             AurResFreeDataBytes(pResource, pSize);
             unsigned char* pData = AurResGetDataBytes(nSize, pResource);
             if (pData == NULL)

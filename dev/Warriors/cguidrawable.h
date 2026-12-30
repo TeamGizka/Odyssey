@@ -50,11 +50,11 @@ public:
 
     CGuiTextParams();
     CGuiTextParams(const CExoString& sText, const CResRef& cFont, const Vector& vColor, int nAlignment, float fAlpha);
-    CGuiTextParams(unsigned int nStrRef, const CResRef& cFont, const Vector& vColor, int nAlignment, float fAlpha);
+    CGuiTextParams(STRREF nStrRef, const CResRef& cFont, const Vector& vColor, int nAlignment, float fAlpha);
     CGuiTextParams(const CGuiTextParams& cParams);
     CGuiTextParams& operator=(const CGuiTextParams& cParams);
     void SetFont(const CResRef& cFont);
-    void SetStrRef(unsigned long nStrRef);
+    void SetStrRef(STRREF nStrRef);
     void SetTextObject(CGuiText* pText);
     void SetText(const CExoString& sText);
     void SetAlignment(int nAlignment);
@@ -62,7 +62,7 @@ public:
     void SetLocString(CExoLocString& lsText, int nStrRef);
 
     CExoString m_sText;
-    unsigned int m_nStrRef;
+    STRREF m_nStrRef;
     CResRef m_cFont;
     Vector m_vColor;
     float m_fAlpha;
@@ -297,10 +297,10 @@ public:
     {
         return this;
     }
-    void SetStrRef(unsigned int nStrRef) { m_cParams.SetStrRef(nStrRef); }
+    void SetStrRef(STRREF nStrRef) { m_cParams.SetStrRef(nStrRef); }
     void SetText(const CExoString& sText) { m_cParams.SetText(sText); }
     void SetAlignment(int nAlignment) { m_cParams.SetAlignment(nAlignment); }
-    unsigned int GetStrRef() { return m_cParams.m_nStrRef; }
+    STRREF GetStrRef() { return m_cParams.m_nStrRef; }
     CGuiText& operator=(CGuiText& cText);
     void Initialize(const CGuiExtent& cExtent, const CGuiTextParams& cParams);
     void WrapString();

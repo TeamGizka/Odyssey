@@ -607,7 +607,7 @@ struct CExoFileAsyncData;
 class CExoFile
 {
 public:
-    CExoFile(const CExoString& sFileName, unsigned short nResourceType,
+    CExoFile(const CExoString& sFileName, RESTYPE nResourceType,
              unsigned long nAccess, BOOL bSequential, BOOL bAsync);
     ~CExoFile();
     BOOL FileOpened() { return m_hFile != INVALID_HANDLE_VALUE; }
@@ -615,14 +615,14 @@ public:
     unsigned long GetOffset();
     int GetSize();
     int GetSizeSectorAligned();
-    unsigned int Read(void* pData, unsigned long nSize, unsigned long nCount);
+    unsigned long Read(void* pData, unsigned long nSize, unsigned long nCount);
     unsigned long Read(CExoString& sText, unsigned long nCount);
     void ReadAsync(void* pData);
     void ReadAsync(void* pData, unsigned long nSize, unsigned long nCount);
     BOOL ReadAsyncComplete(BOOL bWait);
     unsigned long ReadAsyncBytesRead();
     BOOL CloseAsync();
-    unsigned int Write(const void* pData, unsigned long nSize, unsigned long nCount);
+    unsigned long Write(const void* pData, unsigned long nSize, unsigned long nCount);
     unsigned long Write(const char* szText);
     unsigned long Write(const CExoString& sText);
     BOOL Seek(__int64 nOffset, int nOrigin);
@@ -734,12 +734,12 @@ public:
         m_dwStringRef = STRREF_INVALID;
         m_sString = sString;
     }
-    void SetStringRef(unsigned long dwStringRef)
+    void SetStringRef(STRREF dwStringRef)
     {
         m_dwStringRef = dwStringRef;
         m_sString = "";
     }
-    unsigned long GetStringRef() const { return m_dwStringRef; }
+    STRREF GetStringRef() const { return m_dwStringRef; }
     void SetTlkFlags(int nTlkFlags) { m_nTlkFlags = nTlkFlags; }
     BOOL QuickCompare(const CExoLocString& lsString) const;
     CExoString GetString(unsigned char nGender) const;
@@ -747,7 +747,7 @@ public:
     // PC 0x00423950
     BOOL IsEmpty() const { return m_dwStringRef == STRREF_INVALID && m_sString.IsEmpty(); }
     CExoString m_sString;
-    unsigned long m_dwStringRef;
+    STRREF m_dwStringRef;
     int m_nTlkFlags;
 };
 
@@ -1026,7 +1026,7 @@ public:
     void Delete(const CExoString& sAlias);
     const CExoString& GetAliasPath(const CExoString& sAlias, int nLength) const;
     CExoString ResolveFileName(const CExoString& sAlias,
-                               unsigned short nResType, BOOL bUseDefault) const;
+                               RESTYPE nResType, BOOL bUseDefault) const;
 
     CExoAlias* m_pAliases;
     CExoString m_sDefaultPath;
@@ -2174,11 +2174,11 @@ public:
     ~CExoBase();
     void AddAlias(CIniParser& iniFile, const CExoString& sAlias);
     void GetDirectoryList(CExoArrayList<CExoString>* pList,
-                          const CExoString& sPath, unsigned short nResType,
+                          const CExoString& sPath, RESTYPE nResType,
                           BOOL bDirectories, int nSortMode);
-    int GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList, const CExoString& sDir, unsigned short nResType, BOOL bSorted);
-    const CExoString& GetResourceExtension(unsigned short nResType);
-    unsigned short GetResTypeFromExtension(const CExoString& sExtension);
+    int GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList, const CExoString& sDir, RESTYPE nResType, BOOL bSorted);
+    const CExoString& GetResourceExtension(RESTYPE nResType);
+    RESTYPE GetResTypeFromExtension(const CExoString& sExtension);
     void LoadAliases(CIniParser& iniFile);
     CExoRand* GetExoRand() { return &m_cExoRand; }
     CExoDebug* GetExoDebug() { return m_pcExoDebug; }

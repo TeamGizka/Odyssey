@@ -831,7 +831,7 @@ void CCombatInput::Update()
 // PC 0x00448BD0
 void CCombatInput::FlushInput()
 {
-    unsigned int nMoves = 0;
+    unsigned long nMoves = 0;
     BOOL bPaused = g_pAppBase->m_bCombatPaused;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     int nAnimation = pPlayer->GetCurrentAnimation();

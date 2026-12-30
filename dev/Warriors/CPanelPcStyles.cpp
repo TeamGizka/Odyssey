@@ -251,7 +251,7 @@ int CPanelStyle::LoadPage()
             SortListByMastery();
             break;
     }
-    unsigned int nFilterStrRef;
+    STRREF nFilterStrRef;
     if (nSortMode == STYLE_SORT_NONE)
     {
         nFilterStrRef = STRREF_NO_FILTER;
@@ -413,7 +413,7 @@ void CPanelStyle::CreateStyleRow(int nIndex, CExoArrayList<CGuiControl*>* plCont
 
     {
         CGuiTextParams cText(cTextParams);
-        unsigned int nNameStrRef = pStyle->m_nNameStrRef;
+        STRREF nNameStrRef = pStyle->m_nNameStrRef;
         cText.SetStrRef(nNameStrRef);
         Vector vColor = m_vNormalColor;
         for (int nSlot = 0; nSlot < STYLEMAPPING_NUM_SLOTS; nSlot++)
@@ -531,7 +531,7 @@ void CPanelStyle::SortListBySchool()
                 nType = pGroup->GetType();
             }
             int nNameStrRef;
-            unsigned int nStrRef = pStyleTypes->GetINTEntry(nType, STYLETYPES_COLUMN_NAME, &nNameStrRef) ? nNameStrRef : 0;
+            STRREF nStrRef = pStyleTypes->GetINTEntry(nType, STYLETYPES_COLUMN_NAME, &nNameStrRef) ? nNameStrRef : 0;
             lSchools[nStyle] = pTlkTable->GetSimpleString(nStrRef, TRUE, 0);
         }
         SortListsByFirstList(lSchools, m_lStyles);
@@ -592,7 +592,7 @@ void CPanelStyle::SortListByMastery()
     }
 }
 
-void CPanelStyle::SetDescription(unsigned long nStrRef)
+void CPanelStyle::SetDescription(STRREF nStrRef)
 {
 }
 

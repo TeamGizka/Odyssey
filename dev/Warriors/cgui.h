@@ -417,7 +417,7 @@ public:
     CExoArrayList<CGuiControlEvent> m_lEvents;
     float m_fDeleteTimer;
     BOOL m_bDrawControls;
-    unsigned int m_nTutorial;
+    unsigned long m_nTutorial;
     CGuiEventScheduler m_cEventScheduler;
     CPreventGameFromDrawing* m_pGameDrawBlock;
     BOOL m_bStopsGameDrawing;

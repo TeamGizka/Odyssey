@@ -43,7 +43,7 @@ struct STR_RES_HEADER
 // A string kept in memory after its first fetch, sorted by string reference.
 struct STR_RES_CACHE
 {
-    unsigned int nStrRef;
+    STRREF nStrRef;
     int nSound;
     char* pText;
     unsigned short nLength;
@@ -59,7 +59,7 @@ public:
     unsigned int GetStrEntriesOffset() { return m_header.strEntriesOffset; }
     unsigned int GetFileSize() { return m_nFileSize; }
     static const char* TLK_FILE_VERSION;
-    static const unsigned int TLK_FILE_TYPE;
+    static const unsigned long TLK_FILE_TYPE;
 
     TLK_FILE_HEADER m_header;
     unsigned int m_nFileSize;
@@ -68,11 +68,11 @@ public:
 class CTlkTableToken
 {
 public:
-    unsigned int m_nHash;
+    unsigned long m_nHash;
     CExoString m_sToken;
     unsigned int m_nActionCode;
-    unsigned int m_nStrRef[4];
-    unsigned int m_nStrRefDefault;
+    STRREF m_nStrRef[4];
+    STRREF m_nStrRefDefault;
 };
 
 class CTlkTableTokenCustom
@@ -95,7 +95,7 @@ public:
 
     static const unsigned char GENDER_MALE = 0;
     static const unsigned char GENDER_FEMALE = 1;
-    static const unsigned int STRING_ID_MASK = 0x00FFFFFF;
+    static const unsigned long STRING_ID_MASK = 0x00FFFFFF;
     static const int CUSTOMTOKEN_RESERVED_END;
     static BOOL STRREF_ON;
 
@@ -109,7 +109,7 @@ public:
     STR_RES_CACHE* m_pCache[TLK_NUM_GENDERS];
     unsigned short m_nCacheEntries[TLK_NUM_GENDERS];
     unsigned short m_nCacheSize[TLK_NUM_GENDERS];
-    unsigned int m_nLastStrRef;
+    STRREF m_nLastStrRef;
     int m_nLastSound;
     CExoString m_sLastString;
     int m_nEvade;
@@ -134,18 +134,18 @@ public:
     void SetDevice(eInputDevice nDevice);
     void ResetCache();
     void ParseStrInternal(CExoString& sText);
-    unsigned int GetLanguageVersion();
+    unsigned long GetLanguageVersion();
     BOOL ExoIsDBCSLeadByte(unsigned char c);
     char* RemapFontName(char* sFontName);
-    CExoString GetSimpleString(unsigned long strId, BOOL bCache, unsigned char nGender);
+    CExoString GetSimpleString(STRREF strId, BOOL bCache, unsigned char nGender);
 
-    BOOL Fetch(unsigned int strId, STR_RES& strRes, unsigned char nGender, BOOL bParse, BOOL bCache)
+    BOOL Fetch(STRREF strId, STR_RES& strRes, unsigned char nGender, BOOL bParse, BOOL bCache)
     {
         m_currentGender = nGender;
         return FetchInternal(strId, strRes, bParse, bCache);
     }
 
-    BOOL FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, BOOL bCache);
+    BOOL FetchInternal(STRREF strId, STR_RES& strRes, BOOL bParse, BOOL bCache);
 
 };
 

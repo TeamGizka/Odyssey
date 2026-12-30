@@ -1178,7 +1178,7 @@ void CPanelAreaMiniMap::LoadMapNotes(CExoString sAreaTag)
     float fHeight = m_lblMapImage.m_cExtent.m_nHeight / m_fScale;
     unsigned int nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag(sAreaTag);
     unsigned int nCount = g_pAppBase->GetCampaign()->GetListSize(nArea, OBJECT_TYPE_WAYPOINT, TRUE);
-    unsigned int nIndex;
+    unsigned long nIndex;
     CMiniMapNote* pNote;
     for (nIndex = 0; nIndex < nCount; nIndex++)
     {

@@ -32,7 +32,7 @@ public:
     void OnActionButton(CGuiControl* pControl, long nParam);
     void OnControlSelect(CGuiControl* pControl, long nParam);
     void OnErrorMessageConfirmation(CGuiControl* pControl, long nParam);
-    void DisplayErrorMessage(unsigned long nStrRef);
+    void DisplayErrorMessage(STRREF nStrRef);
 
     CGuiListBox m_lbChoices;
     CGuiLabel m_lblButtonA;

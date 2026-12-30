@@ -208,7 +208,7 @@ DWORD D3DRender::cm_eStencilFailState = D3DSTENCILOP_KEEP;
 DWORD D3DRender::cm_eStencilZFailState = D3DSTENCILOP_KEEP;
 DWORD D3DRender::cm_eStencilPassState = D3DSTENCILOP_KEEP;
 int D3DRender::cm_nLastUsedVertexBuffer = -1;
-unsigned int D3DRender::m_nQuadIndexToken = D3DRender::INVALID_POOL;
+unsigned long D3DRender::m_nQuadIndexToken = D3DRender::INVALID_POOL;
 int brightenmaxerror = 2;
 float D3DRender::cm_fViewPortXShift = 1.0f;
 float D3DRender::cm_fViewPortYShift = 1.0f;
@@ -276,7 +276,7 @@ bool D3DRender::cm_bInitSpeedBlur = true;
 float D3DRender::m_fAccumulationRatio = 0.75f;
 Aurora::AuroraBlendModes D3DRender::nCurrentSrcBlendMode = (Aurora::AuroraBlendModes)-1;
 Aurora::AuroraBlendModes D3DRender::nCurrentDstBlendMode = (Aurora::AuroraBlendModes)-1;
-unsigned long D3DRender::cm_dwCurrentTransformState = Aurora::TRANSFORM_MODELVIEW;
+DWORD D3DRender::cm_dwCurrentTransformState = Aurora::TRANSFORM_MODELVIEW;
 char* PVR_ConvertTwiddledToBMP8(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps);
 unsigned short* PVR_ConvertTwiddledToBMP16(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps);
 unsigned int* PVR_ConvertTwiddledToBMP32(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps);
@@ -740,9 +740,9 @@ extern const int multmatrix = 1;
 //
 //
 // PC 0x005C7C40
-unsigned int AurDirectX::D3DUsageConvert(unsigned long nUsage)
+unsigned long AurDirectX::D3DUsageConvert(unsigned long nUsage)
 {
-    unsigned int nD3DUsage = 0;
+    unsigned long nD3DUsage = 0;
     if (nUsage & AurDirectX::RequestPoolManager::POOL_DYNAMIC)
         nD3DUsage = D3DUSAGE_DYNAMIC;
     if (nUsage & AurDirectX::RequestPoolManager::POOL_NPATCHES)
@@ -754,9 +754,9 @@ unsigned int AurDirectX::D3DUsageConvert(unsigned long nUsage)
     return nD3DUsage;
 }
 
-unsigned int AurDirectX::D3DFormatConvert(unsigned long nFormat)
+unsigned long AurDirectX::D3DFormatConvert(unsigned long nFormat)
 {
-    unsigned int nFVF = 0;
+    unsigned long nFVF = 0;
     if (nFormat & POOL_FORMAT_COLOR)
         nFVF |= D3DFVF_DIFFUSE;
     if (nFormat & POOL_FORMAT_NORMAL)
@@ -774,9 +774,9 @@ unsigned int AurDirectX::D3DFormatConvert(unsigned long nFormat)
     return nFVF;
 }
 
-unsigned int AurDirectX::D3DLockModeConvert(unsigned long nLockMode)
+unsigned long AurDirectX::D3DLockModeConvert(unsigned long nLockMode)
 {
-    unsigned int nFlags = 0;
+    unsigned long nFlags = 0;
     if (nLockMode & D3DLOCK_READONLY)
         nFlags |= D3DLOCK_READONLY;
     if (nLockMode & D3DLOCK_NOSYSLOCK)
@@ -2812,7 +2812,7 @@ unsigned long D3DRender::RequestPool(Aurora::AuroraBufferRequestType nType, unsi
     }
     else
     {
-        manRef->RequestIndexPool(nSize, nUsage, D3DFMT_INDEX16, (unsigned int*)pnPool, cm_lpd3dDevice);
+        manRef->RequestIndexPool(nSize, nUsage, D3DFMT_INDEX16, pnPool, cm_lpd3dDevice);
     }
     return *pnPool;
 }
@@ -3941,7 +3941,7 @@ void D3DRender::CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, 
     pTexture->GetNumY();
     pTexture->GetMipMap();
     int nFilter = pTexture->GetFilter();
-    int nFormat;
+    Aurora::AuroraTextureFormats nFormat;
     if (pTexture->GetCompressedSize() > 0)
         nFormat = pTexture->GetCompressionFormat();
     else if (nBPP == 4)
@@ -4374,7 +4374,7 @@ void D3DRender::CreateProcessedCubeTexture(CAurTexture* pTexture, bool bSubImage
     }
     int nLevels = pTexture->GetMipMap() ? pTexture->GetNumMipMaps() : 1;
     int nFilter = pTexture->GetFilter();
-    int nFormat;
+    Aurora::AuroraTextureFormats nFormat;
     if (pTexture->GetCompressedSize() > 0)
         nFormat = pTexture->GetCompressionFormat();
     else if (nBPP == 4)
@@ -4552,7 +4552,7 @@ void D3DRender::CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex,
     }
     else if (bCompressed)
     {
-        nFormat = (Aurora::AuroraTextureFormats)pTexture->GetCompressionFormat();
+        nFormat = pTexture->GetCompressionFormat();
     }
     else
     {
@@ -5201,7 +5201,7 @@ void D3DRender::CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, in
         DeleteTextures(1, &nTexture);
     }
 
-    int nFormat;
+    Aurora::AuroraTextureFormats nFormat;
     if (bBumpMap)
     {
         nFormat = Aurora::TEXTURE_FORMAT_RGBA;
@@ -13511,7 +13511,7 @@ void D3DRender::BindTexture(Aurora::AuroraEnableEnums nTarget, unsigned int nTex
 // PC 0x005C9AC0
 void D3DRender::SetTransform(Aurora::AuroraTransStates nState)
 {
-    unsigned long dwPreviousState = cm_dwCurrentTransformState;
+    DWORD dwPreviousState = cm_dwCurrentTransformState;
     cm_dwCurrentTransformState = nState;
     switch (nState)
     {

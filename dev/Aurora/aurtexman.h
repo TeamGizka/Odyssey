@@ -174,7 +174,7 @@ public:
     virtual float GetSpecularBumpIntensity() const = 0;
     virtual float GetDiffuseBumpIntensity() const = 0;
     virtual Vector GetSpecularColor() const = 0;
-    virtual int GetCompressionFormat() const = 0;
+    virtual Aurora::AuroraTextureFormats GetCompressionFormat() const = 0;
     virtual int GetTxiSize() const = 0;
     virtual char* GetTxiData() = 0;
     virtual int GetTextureFormat() = 0;
@@ -243,7 +243,7 @@ public:
     virtual float GetSpecularBumpIntensity() const;
     virtual float GetDiffuseBumpIntensity() const;
     virtual Vector GetSpecularColor() const;
-    virtual int GetCompressionFormat() const;
+    virtual Aurora::AuroraTextureFormats GetCompressionFormat() const;
     virtual int GetTxiSize() const;
     virtual char* GetTxiData();
     virtual int GetTextureFormat();
@@ -304,7 +304,7 @@ public:
     int m_nWidth;
     int m_nHeight;
     int m_nBPP;
-    int m_nTextureFormat;
+    Aurora::AuroraTextureFormats m_nTextureFormat;
     char m_sName[32];
     short m_nDownsampleMax;
     short m_nDownsampleMin;

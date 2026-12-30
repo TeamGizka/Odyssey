@@ -550,7 +550,7 @@ CPanelMenu::~CPanelMenu()
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_HELP_BAR);
 }
 
-BOOL CPanelMenu::IsRingPanel(unsigned long nStrRef)
+BOOL CPanelMenu::IsRingPanel(STRREF nStrRef)
 {
     switch (nStrRef)
     {
@@ -567,7 +567,7 @@ BOOL CPanelMenu::IsRingPanel(unsigned long nStrRef)
     return FALSE;
 }
 
-void CPanelMenu::ActivatePanel(unsigned long nStrRef, BOOL bActivate)
+void CPanelMenu::ActivatePanel(STRREF nStrRef, BOOL bActivate)
 {
     switch (nStrRef)
     {
@@ -667,7 +667,7 @@ void CPanelMenu::ActivatePanel(unsigned long nStrRef, BOOL bActivate)
     }
 }
 
-void CPanelMenu::ActivateNextInRing(unsigned long nStrRef, int nDirection)
+void CPanelMenu::ActivateNextInRing(STRREF nStrRef, int nDirection)
 {
 }
 

@@ -19,9 +19,9 @@ struct CSpiritMove
 {
     CSpiritMove() { memset(this, 0, sizeof(*this)); }
 
-    int m_nNameStrRef;
-    int m_nDescStrRef;
-    int m_nLongDescStrRef;
+    STRREF m_nNameStrRef;
+    STRREF m_nDescStrRef;
+    STRREF m_nLongDescStrRef;
     int m_nType;
     int m_nBodyModAttacker;
     int m_nBodyModDefender;
@@ -81,8 +81,8 @@ struct CSpiritElement
 {
     CSpiritElement() { memset(this, 0, sizeof(*this)); }
 
-    int m_nNameStrRef;
-    int m_nDescStrRef;
+    STRREF m_nNameStrRef;
+    STRREF m_nDescStrRef;
     short m_aModifiers[SPIRIT_ELEMENT_NUM_MODIFIERS];
 };
 
@@ -91,8 +91,8 @@ struct CSpiritType
 {
     CSpiritType() { memset(this, 0, sizeof(*this)); }
 
-    int m_nNameStrRef;
-    int m_nDescStrRef;
+    STRREF m_nNameStrRef;
+    STRREF m_nDescStrRef;
 };
 
 class CSpiritMoves

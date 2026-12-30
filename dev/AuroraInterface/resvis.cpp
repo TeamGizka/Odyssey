@@ -15,7 +15,7 @@ unsigned char* CResVIS::GetVISDataPtr()
 {
     return m_pVISData;
 }
-unsigned int CResVIS::GetVISSize()
+unsigned long CResVIS::GetVISSize()
 {
     return m_nVISSize;
 }

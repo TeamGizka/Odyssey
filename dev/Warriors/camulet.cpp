@@ -103,7 +103,7 @@ BOOL CAmulet::Load(CResGFF* pRes, CResStruct* pStruct)
         return FALSE;
     }
 
-    unsigned int nCount = pRes->GetListCount(&cGemList);
+    unsigned long nCount = pRes->GetListCount(&cGemList);
     for (unsigned int i = 0; i < nCount; i++)
     {
         if (pRes->GetListElement(&cGemStruct, &cGemList, i) && pRes->GetFieldCount(&cGemStruct) > 0)

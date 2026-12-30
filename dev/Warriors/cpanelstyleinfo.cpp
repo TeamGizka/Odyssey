@@ -55,7 +55,7 @@ void CPanelStyleInfo::OnRStick(CGuiControl* pControl, long nParam)
 void CPanelStyleInfo::SetStyle(int nStyle)
 {
     CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(nStyle);
-    unsigned int nDescription = pGroup->m_nDescriptionStrRef;
+    STRREF nDescription = pGroup->m_nDescriptionStrRef;
     m_lblStyleName.m_cText.m_cParams.SetStrRef(pGroup->m_nNameStrRef);
 
     m_lbDesc.ClearItems();

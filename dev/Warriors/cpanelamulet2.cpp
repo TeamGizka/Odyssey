@@ -626,7 +626,7 @@ CPanelAmuletBase::~CPanelAmuletBase()
 }
 
 // PC 0x00534DB0
-void CPanelAmuletBase::SetDescription(unsigned long nStrRef)
+void CPanelAmuletBase::SetDescription(STRREF nStrRef)
 {
     CGuiListBox* pList = &m_lbDescription;
     CGuiLabel* pLabel = &m_lblDescription;
@@ -1273,7 +1273,7 @@ void CPanelAmuletBase::OnEquipButtonPress(CGuiControl* pControl, long nParam)
         }
         if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->CanEquipGem(nGemId))
         {
-            int nStrRef = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGemAlignmentStrRef(nGemId);
+            STRREF nStrRef = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGemAlignmentStrRef(nGemId);
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
             m_pManager->AsWarriorsManager()->GetConfirmation()->HideCancelButton(TRUE);
             m_pManager->AsWarriorsManager()->GetConfirmation()->SetTextLabel(nStrRef);

@@ -1136,8 +1136,8 @@ void CAppBase::Update(BOOL bDrawScene)
     if (pPlayer && !GetCampaign()->m_pMiniGame && GetCampaign()->GetActiveArea() && !m_bGamePaused && !m_bPauseRequested)
     {
         CObjectStorage* pStorage = GetCampaign();
-        unsigned int nArea = GetCampaign()->GetActiveArea()->GetId().GetIndex();
-        unsigned int nIndex = 0;
+        unsigned long nArea = GetCampaign()->GetActiveArea()->GetId().GetIndex();
+        unsigned long nIndex = 0;
         for (CCreature* pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
         {
             if (pCreature->GetCombatState())
@@ -3087,8 +3087,8 @@ void CAppBase::UpdateCombatPaused()
         }
 
         CObjectStorage* pStorage = GetCampaign();
-        unsigned int nArea = GetCampaign()->GetActiveArea()->GetId().GetIndex();
-        unsigned int nIndex = 0;
+        unsigned long nArea = GetCampaign()->GetActiveArea()->GetId().GetIndex();
+        unsigned long nIndex = 0;
         for (CCreature* pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
         {
             if (pCreature->GetCombatState() && pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))

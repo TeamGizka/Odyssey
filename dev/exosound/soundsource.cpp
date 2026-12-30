@@ -1008,7 +1008,7 @@ BOOL CSoundSource::CheckNotication(const _PCSoundCue* pCue, long nNotification, 
         }
         else
         {
-            unsigned int nIndex = pSoundCue->m_nSourceIndex;
+            unsigned long nIndex = pSoundCue->m_nSourceIndex;
             EXOASSERT(pSoundCue == GetSoundCue(nIndex));
             RemoveSoundCue(pSoundCue->m_nSourceIndex);
             pSoundCue->Init();
@@ -1066,8 +1066,8 @@ void CSoundSource::UnMuteSoundCue(CSoundCue* pCue)
             {
                 bSlowMode = FALSE;
             }
-            unsigned int nVariation = pCue->m_nVariation;
-            unsigned int nCue = pCue->m_nCue;
+            unsigned long nVariation = pCue->m_nVariation;
+            unsigned long nCue = pCue->m_nCue;
             CSoundBank* pSoundBank = pCue->m_pSoundBank;
             if (pSoundBank->SelectSoundVariation(nCue, nVariation) && AssignVoice())
             {

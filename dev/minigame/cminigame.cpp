@@ -1739,9 +1739,9 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
 
     if (pGFF->GetList(&lstDamageBarks, &cLevel, "DamageBarks"))
     {
-        unsigned int nNumBarks = pGFF->GetListCount(&lstDamageBarks);
+        unsigned long nNumBarks = pGFF->GetListCount(&lstDamageBarks);
 
-        for (unsigned int nBark = 0; nBark < nNumBarks; nBark++)
+        for (unsigned long nBark = 0; nBark < nNumBarks; nBark++)
         {
             if (pGFF->GetListElement(&cDamageBark, &lstDamageBarks, nBark))
             {

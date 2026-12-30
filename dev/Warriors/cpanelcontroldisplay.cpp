@@ -2409,7 +2409,7 @@ void CPanelControllerDisplay::Update(float fElapsed)
                         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
                         CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
                         EXOASSERT(pConfirm);
-                        unsigned int nButtonStrRef = m_cSettings.StrToStrRef(m_cSettings.GetJoystickSettingName(nBound));
+                        STRREF nButtonStrRef = m_cSettings.StrToStrRef(m_cSettings.GetJoystickSettingName(nBound));
                         STR_RES cButton;
                         g_pExoBase->GetTlkTable()->Fetch(nButtonStrRef, cButton, 0, TRUE, TRUE);
                         sprintf(szText, cFormat.m_sString.CStr(), cButton.m_sString.CStr(), m_cSettings.GetJoystickActionName(nBound), m_cSettings.GetJoystickActionName(nAction));

@@ -10191,7 +10191,7 @@ BOOL CCreature::FinishStyleSwitch(unsigned long nStyle)
     if (AsCPlayerCreature() && g_pAppBase->GetGuiManager()->GetCombatStyleSelector())
     {
         CObjectStorage* pStorage = g_pAppBase->GetCampaign();
-        unsigned int nArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetIndex();
+        unsigned long nArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetIndex();
         int nCreature = 0;
         g_pAppBase->GetGuiManager()->GetCombatStyleSelector()->SetToStyleId(m_lStyles[nIndex]->m_nStyle, TRUE);
         CCreature* pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, 0);
@@ -11345,7 +11345,7 @@ void CCreature::SetStatus(unsigned short nStatus, BOOL bSet, unsigned long nFlag
     {
         if (!GetStatus(nStatus) || (bFlag && !GetStatus(nStatus, nFlag)))
         {
-            unsigned long nStrRef = 0;
+            STRREF nStrRef = 0;
             if (nStatus == STATUS_HEALING)
             {
                 nStrRef = TLK_STRREF_HEALING;
@@ -11372,7 +11372,7 @@ void CCreature::SetStatus(unsigned short nStatus, BOOL bSet, unsigned long nFlag
     {
         if (m_cStatusList.GetStatus(nStatus))
         {
-            unsigned int nElement = m_cStatusList.GetStatus(nStatus)->m_nFloatyElement;
+            unsigned long nElement = m_cStatusList.GetStatus(nStatus)->m_nFloatyElement;
             if (nElement != (unsigned int)-1)
             {
                 CFloatyManager().KillElementManaged(nElement, CObjectId::INVALID_OID);

@@ -61,13 +61,13 @@ public:
     void SetWorldTime(unsigned long nCalendarDay, unsigned long nTimeOfDay, BOOL bUpdateSnapshot);
     void GetWorldTimeFromSnapshotTime(unsigned __int64 nSnapshotTime, unsigned long* pCalendarDay,
                                       unsigned long* pTimeOfDay);
-    int AddWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
+    unsigned long AddWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
     int CompareWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2);
     void UnpauseWorldTimer();
     unsigned long GetCalendarDayFromSeconds(float fSeconds);
     unsigned long GetTimeOfDayFromSeconds(float fSeconds);
     void GetWorldTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
-    int SubtractWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
+    unsigned long SubtractWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
     void PauseWorldTimer();
     unsigned long GetWorldTimeHour();
     unsigned long GetWorldTimeMinute();

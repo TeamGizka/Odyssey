@@ -6,7 +6,7 @@
 AurDirectX::RequestPoolManager* AurDirectX::RequestPoolManager::g_pRequestPoolManager = NULL;
 List<sPoolLock> g_listPoolLock;
 
-static int FindPoolLock(unsigned int nPool)
+static int FindPoolLock(unsigned long nPool)
 {
     for (int i = 0; i < g_listPoolLock.GetSize(); i++)
     {
@@ -115,8 +115,8 @@ AurDirectX::RequestPoolManager* AurDirectX::RequestPoolManager::GetRef()
 }
 
 // PC 0x0063DC40
-int AurDirectX::RequestPoolManager::RequestVertexPool(unsigned long nSize, unsigned long nUsage, unsigned long nFVF,
-                                                      unsigned long* pnPool, IDirect3DDevice9* pDevice)
+unsigned long AurDirectX::RequestPoolManager::RequestVertexPool(unsigned long nSize, unsigned long nUsage, unsigned long nFVF,
+                                                                unsigned long* pnPool, IDirect3DDevice9* pDevice)
 {
     if (nSize == 0)
     {
@@ -133,7 +133,7 @@ int AurDirectX::RequestPoolManager::RequestVertexPool(unsigned long nSize, unsig
     }
     else
     {
-        unsigned int nD3DUsage = D3DUsageConvert(nUsage | POOL_COLOR);
+        unsigned long nD3DUsage = D3DUsageConvert(nUsage | POOL_COLOR);
         if (FAILED(pDevice->CreateVertexBuffer(nSize, nD3DUsage, nFVF, D3DPOOL_DEFAULT, &pBuffer, 0)))
         {
             *pnPool = AUR_POOL_NONE;
@@ -142,7 +142,7 @@ int AurDirectX::RequestPoolManager::RequestVertexPool(unsigned long nSize, unsig
     }
     if (m_lstFreeVertexPools.GetSize() > 0)
     {
-        unsigned int nPool = m_lstFreeVertexPools[m_lstFreeVertexPools.GetSize() - 1];
+        unsigned long nPool = m_lstFreeVertexPools[m_lstFreeVertexPools.GetSize() - 1];
         m_ppVertexPools[nPool] = pBuffer;
         m_ppVertexPoolData[nPool] = (unsigned char*)_aligned_malloc(nSize, 16);
         *pnPool = nPool | AUR_POOL_VERTEX_FLAG;
@@ -183,8 +183,8 @@ int AurDirectX::RequestPoolManager::RequestVertexPool(unsigned long nSize, unsig
 }
 
 // PC 0x0063DEA0
-int AurDirectX::RequestPoolManager::RequestIndexPool(unsigned int nSize, unsigned int nUsage, D3DFORMAT nFormat,
-                                                     unsigned int* pnPool, IDirect3DDevice9* pDevice)
+unsigned long AurDirectX::RequestPoolManager::RequestIndexPool(unsigned long nSize, unsigned long nUsage, D3DFORMAT nFormat,
+                                                               unsigned long* pnPool, IDirect3DDevice9* pDevice)
 {
     if (nSize == 0)
     {
@@ -201,7 +201,7 @@ int AurDirectX::RequestPoolManager::RequestIndexPool(unsigned int nSize, unsigne
     }
     else
     {
-        unsigned int nD3DUsage = D3DUsageConvert(nUsage | POOL_COLOR);
+        unsigned long nD3DUsage = D3DUsageConvert(nUsage | POOL_COLOR);
         if (FAILED(pDevice->CreateIndexBuffer(nSize, nD3DUsage, nFormat, D3DPOOL_DEFAULT, &pBuffer, 0)))
         {
             *pnPool = AUR_POOL_NONE;
@@ -210,7 +210,7 @@ int AurDirectX::RequestPoolManager::RequestIndexPool(unsigned int nSize, unsigne
     }
     if (m_lstFreeIndexPools.GetSize() > 0)
     {
-        unsigned int nPool = m_lstFreeIndexPools[m_lstFreeIndexPools.GetSize() - 1];
+        unsigned long nPool = m_lstFreeIndexPools[m_lstFreeIndexPools.GetSize() - 1];
         m_lstFreeIndexPools.DelIndex(m_lstFreeIndexPools.GetSize() - 1);
         m_ppIndexPools[nPool] = pBuffer;
         m_pnIndexPoolSizes[nPool] = nSize;
@@ -273,7 +273,7 @@ void* AurDirectX::RequestPoolManager::LockPool(unsigned long nPool, unsigned lon
     }
     if (nPool & AUR_POOL_VERTEX_FLAG)
     {
-        unsigned int nVertexPool = nPool & ~AUR_POOL_VERTEX_FLAG;
+        unsigned long nVertexPool = nPool & ~AUR_POOL_VERTEX_FLAG;
         if (m_ppVertexPools[nVertexPool] != NULL)
         {
             sPoolLock lock;
@@ -347,7 +347,7 @@ void AurDirectX::RequestPoolManager::DeletePool(unsigned long nPool)
     }
     if (nPool & AUR_POOL_VERTEX_FLAG)
     {
-        unsigned int nVertexPool = nPool & ~AUR_POOL_VERTEX_FLAG;
+        unsigned long nVertexPool = nPool & ~AUR_POOL_VERTEX_FLAG;
         D3DRender::cm_lpd3dDevice->SetStreamSource(0, NULL, 0, 0);
         D3DRender::cm_lpd3dDevice->SetStreamSource(1, NULL, 0, 0);
         D3DRender::cm_lpd3dDevice->SetStreamSource(2, NULL, 0, 0);
@@ -400,7 +400,7 @@ void AurDirectX::RequestPoolManager::UnlockPool(unsigned long nPool)
             if (nPool & AUR_POOL_VERTEX_FLAG)
             {
                 void* pData;
-                unsigned int nVertexPool = nPool & ~AUR_POOL_VERTEX_FLAG;
+                unsigned long nVertexPool = nPool & ~AUR_POOL_VERTEX_FLAG;
                 m_ppVertexPools[nVertexPool]->Lock(lock.m_nOffset, lock.m_nSize, &pData, lock.m_nFlags);
                 memcpy(pData, m_ppVertexPoolData[nVertexPool] + lock.m_nOffset, lock.m_nSize);
                 m_ppVertexPools[nVertexPool]->Unlock();
@@ -427,7 +427,7 @@ bool AurDirectX::RequestPoolManager::ResizePool(unsigned long nPool, unsigned lo
     }
     if (nPool & AUR_POOL_VERTEX_FLAG)
     {
-        unsigned int nVertexPool = nPool & ~AUR_POOL_VERTEX_FLAG;
+        unsigned long nVertexPool = nPool & ~AUR_POOL_VERTEX_FLAG;
         IDirect3DVertexBuffer9* pNewBuffer = 0;
         unsigned int nCopy = m_pnVertexPoolSizes[nVertexPool] < nSize ? m_pnVertexPoolSizes[nVertexPool] : nSize;
         if (m_ppVertexPools[nVertexPool] != NULL)

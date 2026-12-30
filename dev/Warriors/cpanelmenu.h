@@ -28,20 +28,20 @@ public:
             m_nStrRef = 0;
             m_nHelpStrRef = 0;
         }
-        CMenuItem(unsigned int nStrRef, unsigned int nHelpStrRef)
+        CMenuItem(STRREF nStrRef, STRREF nHelpStrRef)
         {
             m_nStrRef = nStrRef;
             m_nHelpStrRef = nHelpStrRef;
         }
         CMenuItem& operator=(const CMenuItem& cItem)
         {
-            unsigned int nHelpStrRef = cItem.m_nHelpStrRef;
+            STRREF nHelpStrRef = cItem.m_nHelpStrRef;
             m_nStrRef = cItem.m_nStrRef;
             m_nHelpStrRef = nHelpStrRef;
             return *this;
         }
-        unsigned int m_nStrRef;
-        unsigned int m_nHelpStrRef;
+        STRREF m_nStrRef;
+        STRREF m_nHelpStrRef;
     };
 
     CPanelMenu(CManagerWarriors* pManager, BOOL bSkipIntro);
@@ -63,10 +63,10 @@ public:
     void LoadRoom();
     void OnSelectButton(CGuiControl* pControl, long nParam);
     void InitMenuItems();
-    void ActivateNextInRing(unsigned long, int);
-    static void ActivatePanel(unsigned long, BOOL);
+    void ActivateNextInRing(STRREF, int);
+    static void ActivatePanel(STRREF, BOOL);
     BOOL DemosExist();
-    static BOOL IsRingPanel(unsigned long);
+    static BOOL IsRingPanel(STRREF);
     void KioskShowMenu();
     void OnBackButton(CGuiControl* pControl, long nParam);
     void OnStartAttractModeButton(CGuiControl* pControl, long nParam);

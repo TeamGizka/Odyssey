@@ -1267,7 +1267,7 @@ BOOL CScriptCompiler::Test_CompareDirectoryContents(CExoString& sBaseAlias, CExo
     return bSame;
 }
 
-BOOL CScriptCompiler::Test_CompareFileInclusion(CExoString& sFirstAlias, CExoString& sSecondAlias, CExoStringList* pList, unsigned short nResType)
+BOOL CScriptCompiler::Test_CompareFileInclusion(CExoString& sFirstAlias, CExoString& sSecondAlias, CExoStringList* pList, RESTYPE nResType)
 {
     CExoString sMessage;
     BOOL bSame = TRUE;

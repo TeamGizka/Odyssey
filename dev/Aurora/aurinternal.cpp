@@ -22,7 +22,7 @@ extern int g_DeleteBasicTextures;
 CAurora* CAurInternal::AuroraInstance;
 int CAurInternal::AuroraCount;
 
-unsigned short CAurInternal::m_nHeadLightEnabled = 0xffff;
+short CAurInternal::m_nHeadLightEnabled = 0xffff;
 
 short CAurInternal::m_nColorDepth = 0;
 // PC 0x005FF230

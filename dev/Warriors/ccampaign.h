@@ -172,7 +172,7 @@ public:
     void CutsceneWaitOnSoundReady(BOOL bWait);
     int GetAreaNumberByTag(const CExoString& sTag);
     void EndCutscene(BOOL bClearActions, BOOL bConversation, BOOL bKeepCamera);
-    void SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, unsigned long nStrRef);
+    void SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, STRREF nStrRef);
     unsigned long GetHintsUsedByTag(const CExoString& sTag);
     void CreateStaticCResObjects(unsigned long nObjectType);
     void SetAreaVisitedByTag(const CExoString& sTag, unsigned long nVisits);
@@ -237,7 +237,7 @@ public:
     CAurCamera* GetCamera() { return m_pCamera; }
     unsigned int GetTotalCreatureCount()
     {
-        unsigned int nArea = m_oidActiveArea.GetArea();
+        unsigned long nArea = m_oidActiveArea.GetArea();
         return GetListSize(nArea, OBJECT_TYPE_CREATURE, TRUE) + GetListSize(nArea, OBJECT_TYPE_CREATURE, FALSE);
     }
 
@@ -253,7 +253,7 @@ public:
     unsigned long m_nNumMiniGames;          // +316
     int m_nHintNum;                         // +320
     int m_nLoadHintOverride;                // +324
-    int m_nDeathHintOverride;               // +328
+    STRREF m_nDeathHintOverride;            // +328
     CTagLookupEntry** m_pTagLookup;         // +332
     unsigned long m_nTagLookupSize;         // +336
     unsigned long m_nTagLookupAllocated;    // +340

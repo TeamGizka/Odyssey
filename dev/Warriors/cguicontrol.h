@@ -913,7 +913,7 @@ public:
     {
         return this;
     }
-    virtual void SetStrRef(unsigned long nStrRef);
+    virtual void SetStrRef(STRREF nStrRef);
     virtual void SetString(const CExoString& sString);
     // PC 0x005240B0
     virtual void SetViewPort(CGuiExtent& cViewPort)
@@ -974,7 +974,7 @@ public:
     void FinalizeTree();
     void OrganizeTree();
     int OrganizeTree(int nTop, int nDepth);
-    BOOL AddBranch(CGuiTreeView* pBranch, unsigned long nStrRef);
+    BOOL AddBranch(CGuiTreeView* pBranch, STRREF nStrRef);
     BOOL AddBranch(CGuiTreeView* pBranch, CExoLocString& lsText);
     void SetCollapsed(BOOL bCollapsed);
     CGuiTreeView* GetBranch(int nBranch);
@@ -986,7 +986,7 @@ public:
 
     int m_nNumBranches;
     int m_nBranchIndex;
-    unsigned int m_nSeparatorStrRef;
+    STRREF m_nSeparatorStrRef;
     CGuiTreeView* m_pBranches[GUI_TREEVIEW_MAX_BRANCHES];
     CGuiTreeView* m_pParentBranch;
     CGuiLabelHilight* m_pProto;

@@ -7,7 +7,7 @@
 #pragma pack(push, 1)
 struct SResourceHelperInfo
 {
-    unsigned short nType;
+    RESTYPE nType;
     void* pOwner;
 };
 #pragma pack(pop)
@@ -44,7 +44,7 @@ public:
     virtual ~CAuroraTexture();
     BOOL GetTextureAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnDepth);
     unsigned char* GetTextureDataPtr();
-    unsigned int GetTextureDataSize();
+    unsigned long GetTextureDataSize();
     BOOL CopyTextureData(unsigned char* pData);
     void PackAndSave(char* sFileName);
     BOOL LoadTexture();
@@ -119,7 +119,7 @@ public:
 
     CAuroraTXI(CResRef cResRef, BOOL bAutoRequest);
     virtual ~CAuroraTXI();
-    unsigned int GetTXIDataSize();
+    unsigned long GetTXIDataSize();
     unsigned char* GetTXIDataPtr();
     BOOL LoadTXI();
     void UnloadTXI();
@@ -132,7 +132,7 @@ public:
     virtual ~CAuroraModelX();
     BOOL Load();
     void Unload();
-    unsigned int GetModelDataSize();
+    unsigned long GetModelDataSize();
     unsigned char* GetPtrToResHelperInfo();
     unsigned char* GetModelDataPtr();
 };
@@ -144,7 +144,7 @@ public:
 
     CAuroraModel(const CResRef& cResRef, BOOL bAutoRequest);
     virtual ~CAuroraModel();
-    unsigned int GetModelDataSize();
+    unsigned long GetModelDataSize();
     unsigned char* GetModelDataPtr();
     BOOL LoadModel();
     void UnloadModel();
@@ -175,8 +175,8 @@ public:
                                              int* pnCompressedSize, int* pnDataSize, int* pnTXISize,
                                              int* pnTextureType, float* pfAlphaBlending, float* pfBumpMapScale,
                                              char* pnMipMapCount);
-    static void* GetResource(char* szName, char* szExtension, int* pnSize, unsigned short* pnType);
-    static void ReleaseResource(void* pResource, int nSize, unsigned short nType);
+    static void* GetResource(char* szName, char* szExtension, int* pnSize, RESTYPE* pnType);
+    static void ReleaseResource(void* pResource, int nSize, RESTYPE nType);
     static void RequestModel(char* szName);
     CAuroraInterface();
     ~CAuroraInterface();

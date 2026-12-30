@@ -21,7 +21,7 @@ CGuiDynamic::CGuiDynamic(CGuiManager* pManager, const CResRef& cLayout)
     for (int nControl = 0; nControl < nNumControls; nControl++)
     {
         pLayout->GetListElement(&cControl, &m_lLayoutControls, nControl);
-        unsigned int nType = pLayout->ReadFieldDWORD(&cControl, "CONTROLTYPE", bSuccess, 0);
+        unsigned long nType = pLayout->ReadFieldDWORD(&cControl, "CONTROLTYPE", bSuccess, 0);
         sTag = pLayout->ReadFieldCExoString(&cControl, "TAG", bSuccess, "");
         CGuiControl* pControl = NULL;
         switch (nType)

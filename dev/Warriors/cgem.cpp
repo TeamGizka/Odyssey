@@ -392,7 +392,7 @@ BOOL CGem::Load(CResGFF* pRes, CResStruct* pStruct)
         return FALSE;
     }
 
-    unsigned int nEffects = pRes->GetListCount(&cEffectList);
+    unsigned long nEffects = pRes->GetListCount(&cEffectList);
     for (unsigned int i = 0; i < nEffects; i++)
     {
         pRes->GetListElement(&cEffectStruct, &cEffectList, i);

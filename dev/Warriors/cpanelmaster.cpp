@@ -384,7 +384,7 @@ void CPanelMaster::ShowError(CExoString sError)
 }
 
 // PC 0x00568210
-void CPanelMaster::ShowError(unsigned int nStrRef)
+void CPanelMaster::ShowError(STRREF nStrRef)
 {
     STR_RES cError;
     g_pExoBase->GetTlkTable()->Fetch(nStrRef, cError, 0, FALSE, TRUE);

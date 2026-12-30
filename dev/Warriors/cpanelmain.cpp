@@ -2392,7 +2392,7 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
             CGuiButton* pStyleButton = new CGuiButton;
             pStyleButton->Initialize(cExtent, pProto);
             CGuiTextParams& cText = pStyleButton->m_cText.m_cParams;
-            int nStyleStrRef = pStyle->m_nNameStrRef;
+            STRREF nStyleStrRef = pStyle->m_nNameStrRef;
             cText.SetStrRef(nStyleStrRef);
             cText.SetColor(vYellow);
             cText.SetAlignment(CGuiTextParams::ALIGNMENT_CENTER);
@@ -2779,7 +2779,7 @@ void CManagerWarriors::EndFade()
 }
 
 // PC 0x0055FF10
-void CManagerWarriors::ShowChapterScreen(unsigned long nTitle, unsigned long nText, const CExoString& sSound, float fScrollSpeed, BOOL bSkippable, CResRef cBackground, BOOL bOverrideTitleColor, const Vector& vTitleColor, BOOL bOverrideTextColor, const Vector& vTextColor, BOOL bOverrideGUI, CResRef cGui)
+void CManagerWarriors::ShowChapterScreen(STRREF nTitle, STRREF nText, const CExoString& sSound, float fScrollSpeed, BOOL bSkippable, CResRef cBackground, BOOL bOverrideTitleColor, const Vector& vTitleColor, BOOL bOverrideTextColor, const Vector& vTextColor, BOOL bOverrideGUI, CResRef cGui)
 {
     if (m_pChapterScreen == NULL)
     {
@@ -6846,7 +6846,7 @@ void CManagerWarriors::SetHelpBarText(const CExoString& sText)
 }
 
 // PC 0x00560520
-void CManagerWarriors::SetHelpBarText(unsigned int nStrRef)
+void CManagerWarriors::SetHelpBarText(STRREF nStrRef)
 {
     CPanelHelpBar* pHelpBar = GetHelpBar();
     if (pHelpBar)

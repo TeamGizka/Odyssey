@@ -37,7 +37,7 @@ public:
     void OnListUp(CGuiControl* pControl, long nParam);
     void OnListDown(CGuiControl* pControl, long nParam);
     void SetGold();
-    void SetItemDescription(unsigned long nStrRef);
+    void SetItemDescription(STRREF nStrRef);
     void OnNoMoneyConfirmation(CGuiControl* pControl, long nParam);
     void OnRStick(CGuiControl* pControl, long nParam);
     void ClearItemInfo();

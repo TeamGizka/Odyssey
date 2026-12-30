@@ -277,12 +277,12 @@ void CPanelCharSummary::SetExtent(const CGuiExtent& cExtent)
 // PC 0x0053F4F0
 void CPanelCharSummary::SetStartingStyle(int nStyle1, int nStyle2)
 {
-    unsigned int nStyle1Name;
-    unsigned int nStyle2Name;
+    STRREF nStyle1Name;
+    STRREF nStyle2Name;
     if (nStyle1 >= 0)
     {
-        unsigned int& nName1 = nStyle1Name;
-        unsigned int& nName2 = nStyle2Name;
+        STRREF& nName1 = nStyle1Name;
+        STRREF& nName2 = nStyle2Name;
         nName1 = g_pAppBase->GetCombat()->GetStyleNameStrRef(nStyle1);
         nName2 = g_pAppBase->GetCombat()->GetStyleNameStrRef(nStyle2);
         m_lblStyleHeader1.m_cText.m_cParams.SetStrRef(nStyle1Name);
@@ -298,8 +298,8 @@ void CPanelCharSummary::SetStartingStyle(int nStyle1, int nStyle2)
     CExoString sText;
     if (nStyle1 >= 0)
     {
-        unsigned int nStyle1Description = g_pAppBase->GetCombat()->GetStyleDescriptionStrRef(nStyle1);
-        unsigned int nStyle2Description = g_pAppBase->GetCombat()->GetStyleDescriptionStrRef(nStyle2);
+        STRREF nStyle1Description = g_pAppBase->GetCombat()->GetStyleDescriptionStrRef(nStyle1);
+        STRREF nStyle2Description = g_pAppBase->GetCombat()->GetStyleDescriptionStrRef(nStyle2);
         CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
         sText = pTlkTable->GetSimpleString(STRREF_STARTING_STYLE_1, TRUE, 0);
         sText = sText + pTlkTable->GetSimpleString(nStyle1Name, TRUE, 0) + CExoString("\n");
@@ -324,7 +324,7 @@ void CPanelCharSummary::SetStartingStyle(int nStyle1, int nStyle2)
 }
 
 // PC 0x0053FA20
-void CPanelCharSummary::SetType(unsigned long nStrRef)
+void CPanelCharSummary::SetType(STRREF nStrRef)
 {
     m_lblType.m_cText.m_cParams.SetStrRef(nStrRef);
 }

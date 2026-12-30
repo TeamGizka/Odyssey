@@ -1211,8 +1211,8 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
             delete pGFF;
             return FALSE;
         }
-        unsigned int nAreas = pGFF->GetListCount(&cAreaList);
-        for (unsigned int nArea = 0; nArea < nAreas; nArea++)
+        unsigned long nAreas = pGFF->GetListCount(&cAreaList);
+        for (unsigned long nArea = 0; nArea < nAreas; nArea++)
         {
             if (!pGFF->GetListElement(&cAreaStruct, &cAreaList, nArea))
             {
@@ -1288,8 +1288,8 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
             CExoLocString lsSpeaker;
             CExoLocString lsText;
             CResRef cSoundBank;
-            unsigned int nHistory = pGFF->GetListCount(&cHistoryList);
-            for (unsigned int nEntry = 0; nEntry < nHistory; nEntry++)
+            unsigned long nHistory = pGFF->GetListCount(&cHistoryList);
+            for (unsigned long nEntry = 0; nEntry < nHistory; nEntry++)
             {
                 if (pGFF->GetListElement(&cHistoryStruct, &cHistoryList, nEntry))
                 {
@@ -1610,7 +1610,7 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
             CExoLocString lsNoText;
             CResRef cNoSoundBank;
             int nStart = g_pAppBase->GetCampaign()->m_nConversationHistoryStart;
-            for (unsigned int nEntry = 0; nEntry < nHistory; nEntry++)
+            for (unsigned long nEntry = 0; nEntry < nHistory; nEntry++)
             {
                 if (pGFF->AddListElement(&cHistoryStruct, &cHistoryList, nEntry))
                 {
@@ -2221,7 +2221,7 @@ void CCampaign::Update()
 }
 
 // PC 0x0042E8A0
-void CCampaign::SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, unsigned long nStrRef)
+void CCampaign::SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, STRREF nStrRef)
 {
     CObjectId oidArea;
     CGameObject* pObject = NULL;
@@ -2454,7 +2454,7 @@ CPlayerCreature* CCampaign::GetPlayerCreature()
 // PC 0x00429470
 void CCampaign::CreateStaticCResObjects(unsigned long nObjectType)
 {
-    unsigned int nIndex;
+    unsigned long nIndex;
     for (nIndex = 0; nIndex < GetListSize(m_oidActiveArea.GetIndex(), nObjectType, TRUE); nIndex++)
     {
         CGameObject* pObject = GetGameObject(m_oidActiveArea.GetIndex(), nObjectType, nIndex, TRUE);
@@ -2479,7 +2479,7 @@ void CCampaign::PrepareSavedGameImage()
 
 void CCampaign::DestroyStaticCResObjects(unsigned long nObjectType)
 {
-    unsigned int nIndex;
+    unsigned long nIndex;
     for (nIndex = 0; nIndex < GetListSize(m_oidActiveArea.GetIndex(), nObjectType, TRUE); nIndex++)
     {
         GetGameObject(m_oidActiveArea.GetIndex(), nObjectType, nIndex, TRUE)->DestroyStaticCResObject();

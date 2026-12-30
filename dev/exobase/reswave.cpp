@@ -46,7 +46,7 @@ unsigned char* CResWave::GetWaveFormatPtr()
     return m_pWaveFormat;
 }
 
-unsigned int CResWave::GetWaveSize()
+unsigned long CResWave::GetWaveSize()
 {
     return m_nWaveSize;
 }

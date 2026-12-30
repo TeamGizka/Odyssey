@@ -22,7 +22,7 @@ public:
     void Reorganize();
     void SetImage1(CResRef, BOOL);
     void SetImage2(CResRef, BOOL);
-    void SetText(unsigned long);
+    void SetText(STRREF);
 
     CGuiLabel m_lblImage1;                  // +212
     CGuiLabel m_lblImage2;                  // +708

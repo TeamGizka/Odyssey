@@ -1152,8 +1152,8 @@ void CPanelCharacterSelect::SetToPlayer(int nPlayer)
         m_nCurrentPlayer = nPlayer;
         CPlayerSelectData* pPlayer = m_lPlayers[nPlayer];
         m_btnName.m_cText.m_cParams.SetStrRef(pPlayer->m_nNameStrRef);
-        unsigned int nStyle1StrRef;
-        unsigned int nStyle2StrRef;
+        STRREF nStyle1StrRef;
+        STRREF nStyle2StrRef;
         if (m_pCustomData != NULL)
         {
             CCombat* pCombat = g_pAppBase->GetCombat();
@@ -1203,11 +1203,11 @@ void CPanelCharacterSelect::SetDescription(int nPlayer)
     CExoString sText;
     if (nPlayer != PLAYER_HELP)
     {
-        unsigned int nDescription;
-        unsigned int nStyle1Description;
-        unsigned int nStyle2Description;
-        unsigned int nStyle1Name;
-        unsigned int nStyle2Name;
+        STRREF nDescription;
+        STRREF nStyle1Description;
+        STRREF nStyle2Description;
+        STRREF nStyle1Name;
+        STRREF nStyle2Name;
         if (nPlayer >= 0)
         {
             CPlayerSelectData* pPlayer = m_lPlayers[nPlayer];

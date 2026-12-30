@@ -256,13 +256,13 @@ void CPanelInventory::RemoveFilter(eFilter nFilter)
 }
 
 // PC 0x00554990
-void CPanelInventory::SetTitle(unsigned long nStrRef)
+void CPanelInventory::SetTitle(STRREF nStrRef)
 {
     m_lblTitle.m_cText.m_cParams.SetStrRef(nStrRef);
 }
 
 // PC 0x005549A0
-void CPanelInventory::SetDescription(unsigned long nStrRef)
+void CPanelInventory::SetDescription(STRREF nStrRef)
 {
     CGuiListBox* pList = &m_lbDesc;
     pList->ClearItems();
@@ -361,8 +361,8 @@ void CPanelInventory::ApplyFilter(BOOL bNext)
     }
     if (nOldFilter != m_nFilter)
     {
-        unsigned int nFilterStrRef = 0;
-        unsigned int nButtonStrRef = 0;
+        STRREF nFilterStrRef = 0;
+        STRREF nButtonStrRef = 0;
         switch (m_nFilter)
         {
             case FILTER_ALL:

@@ -1286,7 +1286,7 @@ void CPanelCharacterModelSelect::OnRStickVertMove(CGuiControl* pControl, long nP
 }
 
 // PC 0x00538660
-void CPanelCharacterModelSelect::SetDescription(unsigned long nStrRef)
+void CPanelCharacterModelSelect::SetDescription(STRREF nStrRef)
 {
     m_lbStyleDesc.ClearItems();
     CGuiExtent cExtent = m_lbStyleDesc.m_cExtent;

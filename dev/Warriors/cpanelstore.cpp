@@ -531,7 +531,7 @@ void CPanelStore::SetGold()
 }
 
 // PC 0x00583510
-void CPanelStore::SetItemDescription(unsigned long nStrRef)
+void CPanelStore::SetItemDescription(STRREF nStrRef)
 {
     CGuiListBox* pList = &m_lbDesc;
     pList->ClearItems();

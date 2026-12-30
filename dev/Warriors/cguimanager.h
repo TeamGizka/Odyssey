@@ -214,7 +214,7 @@ public:
     void SaveGameScene();
     void RestoreGameScene();
     void SetHelpBarText(const CExoString& sText);
-    void SetHelpBarText(unsigned int nStrRef);
+    void SetHelpBarText(STRREF nStrRef);
     void ShowAllInGameGUIs(BOOL bShow, int nReason);
     BOOL AreInGameGUIsHidden() { return m_cHiddenInGameGUIs.IsHidden() && m_cHiddenInGameGUIs.m_nReasons != HIDE_GUI_COMBAT; }
     void ShowSplashScreens(const CResRef& c2DA);
@@ -260,10 +260,10 @@ public:
             m_pPanel120 = NULL;
         }
     }
-    void NewKeyBoard(unsigned int nTitleStrRef);
+    void NewKeyBoard(STRREF nTitleStrRef);
     void DeleteKeyBoard();
     void ShowScoreBoard(int nBoard);
-    void ShowChapterScreen(unsigned long nTitle, unsigned long nText, const CExoString& sSound, float fScrollSpeed, BOOL bSkippable, CResRef cBackground, BOOL bOverrideTitleColor, const Vector& vTitleColor, BOOL bOverrideTextColor, const Vector& vTextColor, BOOL bOverrideGUI, CResRef cGui);
+    void ShowChapterScreen(STRREF nTitle, STRREF nText, const CExoString& sSound, float fScrollSpeed, BOOL bSkippable, CResRef cBackground, BOOL bOverrideTitleColor, const Vector& vTitleColor, BOOL bOverrideTextColor, const Vector& vTextColor, BOOL bOverrideGUI, CResRef cGui);
     void ShowWorldMap(CExoString sArea);
     void NewCombatStyleSelector();
     void NewCurrentSelectedObject();

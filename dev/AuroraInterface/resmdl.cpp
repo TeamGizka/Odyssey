@@ -15,7 +15,7 @@ unsigned char* CResMDL::GetMDLDataPtr()
 {
     return m_pMDLData;
 }
-unsigned int CResMDL::GetMDLSize()
+unsigned long CResMDL::GetMDLSize()
 {
     return m_nMDLSize;
 }

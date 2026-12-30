@@ -526,7 +526,7 @@ void CObjectStorageLists::Init(unsigned long nArea, unsigned long nObjectType, u
     {
         if (m_pObjects)
         {
-            for (unsigned int nObject = 0; nObject < m_nStaticList + m_nDynamicList; nObject++)
+            for (unsigned long nObject = 0; nObject < m_nStaticList + m_nDynamicList; nObject++)
             {
                 if (m_pObjects[nObject])
                 {
@@ -557,7 +557,7 @@ void CObjectStorageLists::Init(unsigned long nArea, unsigned long nObjectType, u
             m_pObjectIdList = new CObjectId[nListSize];
             memset(m_pObjects, 0, nListSize * sizeof(CGameObject*));
 
-            for (unsigned int nObject = 0; nObject < nListSize; nObject++)
+            for (unsigned long nObject = 0; nObject < nListSize; nObject++)
             {
                 m_pnUseStamp[nObject] = 0;
                 switch (nObjectType)
@@ -603,7 +603,7 @@ void CObjectStorageLists::Init(unsigned long nArea, unsigned long nObjectType, u
     CObjectId oid;
     oid.SetObjectType(nObjectType);
 
-    unsigned int nObject;
+    unsigned long nObject;
     for (nObject = 0; nObject < m_nStaticList; nObject++)
     {
         m_pObjects[nObject]->Init();
@@ -651,7 +651,7 @@ void CObjectStorageLists::Clean()
 // PC 0x00460CB0
 unsigned char CObjectStorageLists::GetGameObject(const CObjectId& oid, CGameObject** ppObject)
 {
-    unsigned int nIndex = oid.GetIndex();
+    unsigned long nIndex = oid.GetIndex();
     if (oid.GetObjectType() == OBJECT_TYPE_AREA)
     {
         nIndex = 0;
@@ -684,7 +684,7 @@ unsigned char CObjectStorageLists::GetGameObject(const CObjectId& oid, CGameObje
 }
 
 // PC 0x0045F1B0
-CGameObject* CObjectStorageLists::GetGameObject(unsigned int nIndex, BOOL bPersistant)
+CGameObject* CObjectStorageLists::GetGameObject(unsigned long nIndex, BOOL bPersistant)
 {
     if (bPersistant && nIndex < m_nStaticList)
     {
@@ -2036,7 +2036,7 @@ unsigned int CObjectStorage::GetTotalListSize(unsigned long nArea, unsigned long
 }
 
 // PC 0x00460860
-void CObjectStorage::Update(unsigned int nArea)
+void CObjectStorage::Update(unsigned long nArea)
 {
     m_lPlayerCreatures.Update();
     m_lTriggers.Update();
@@ -2050,7 +2050,7 @@ void CObjectStorage::Update(unsigned int nArea)
 }
 
 // PC 0x004608C0
-void CObjectStorage::CalculateRoom(unsigned int nArea)
+void CObjectStorage::CalculateRoom(unsigned long nArea)
 {
     m_lPlayerCreatures.CalculateRoom();
     m_lCreatures.CalculateRoom();

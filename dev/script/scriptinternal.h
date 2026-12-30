@@ -717,7 +717,7 @@ public:
     void SetGenerateDebuggerOutput(int nValue);
     void Test_CompileAllScriptsInDirectory(CExoString& sSourceAlias, CExoString& sTargetAlias, CExoString& sLanguageSource);
     BOOL Test_CompareDirectoryContents(CExoString& sBaseAlias, CExoString& sTargetAlias);
-    BOOL Test_CompareFileInclusion(CExoString& sFirstAlias, CExoString& sSecondAlias, CExoStringList* pList, unsigned short nResType);
+    BOOL Test_CompareFileInclusion(CExoString& sFirstAlias, CExoString& sSecondAlias, CExoStringList* pList, RESTYPE nResType);
     void SetAutomaticCleanUpAfterCompiles(BOOL bValue);
     void CleanUpAfterCompiles();
     void SetCompileConditionalFile(BOOL bValue);

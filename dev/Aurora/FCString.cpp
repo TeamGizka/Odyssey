@@ -50,7 +50,7 @@ IDirect3DVertexShader9* g_lpFontVertexShader = NULL;
 IDirect3DVertexDeclaration9* g_lpFontVertexDecl = NULL;
 IDirect3DVertexBuffer9* g_lpFontVB = NULL;
 CFCStringList* CFCStringBase::ms_plstString = NULL;
-unsigned long CFCStringBase::ms_adwSavedState[FCSTRING_SAVED_STATES];
+DWORD CFCStringBase::ms_adwSavedState[FCSTRING_SAVED_STATES];
 CAurTexture* CFCStringBase::m_pPreviousTexture = NULL;
 
 // PC 0x00640470
@@ -1680,7 +1680,7 @@ void CFCStringBase::Render(IDirect3DDevice9* pDevice)
 //
 // PC 0x00640770
 void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCache, const CMetaFont* pMetaFont,
-                                  wchar_t* sText, unsigned int nColor, float fX, float fY, float fScaleX,
+                                  wchar_t* sText, unsigned long nColor, float fX, float fY, float fScaleX,
                                   float fScaleY)
 {
     if (pFontCache != NULL)

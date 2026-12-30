@@ -444,7 +444,7 @@ void CPanelLoad::OnBackButton(CGuiControl* pControl, long nParam)
         }
         else
         {
-            g_pAppBase->GetGuiManager()->NewPanel((ePanelTypes)m_nBackPanel, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(m_nBackPanel, 0);
             if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU) != NULL)
             {
                 g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU)->SetVisible(TRUE);
@@ -942,7 +942,7 @@ void CPanelSave::OnSelectButton(CGuiControl* pControl, long nParam)
             m_sOldSaveName = pButton->m_sSaveName;
             m_sFileName = pButton->m_sFileName;
             CreateNewSaveName();
-            unsigned int nStrRef;
+            STRREF nStrRef;
             if (m_sOldSaveName.IsEmpty())
             {
                 nStrRef = 0;

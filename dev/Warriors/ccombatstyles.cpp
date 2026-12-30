@@ -1449,7 +1449,7 @@ int CCombatStyles::DoComboMoveLookup(unsigned long nInput, int nPreviousMove, in
 int CCombatStyles::DoMoveReleaseResolution(CSimpleMoveStorage* pMove, CPlayerCreature* pCreature)
 {
     int nAnimation = 0;
-    unsigned int nInput = pMove->m_nInput;
+    unsigned long nInput = pMove->m_nInput;
     if (nInput != 0)
     {
         int nMove;
@@ -1505,7 +1505,7 @@ void CCombatStyles::StopChargingChi(int nAnimation, CCreature* pCreature)
 // PC 0x0044C420
 int CCombatStyles::DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation, CPlayerCreature* pCreature, BOOL bUnused)
 {
-    unsigned int nInput = pMove->m_nInput;
+    unsigned long nInput = pMove->m_nInput;
     if (nInput != 0)
     {
         int nPreviousMove = pMove->m_nPreviousMove;

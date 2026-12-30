@@ -100,7 +100,7 @@ protected:
     BOOL AllocateMutableData();
     BOOL GetCExoStringEntryImpl(int nRow, int nColumn, CExoString* pString) const;
     const char* GetCharStarEntryImpl(int nRow, int nColumn) const;
-    unsigned int GetNextLineLength(char* pBuffer, unsigned long nBufferSize);
+    unsigned long GetNextLineLength(char* pBuffer, unsigned long nBufferSize);
     BOOL GetNextToken(char** pBuffer, unsigned long* pBufferSize, char* pToken,
                       unsigned long* pLeadingWhiteSpaceSize);
     BOOL SkipNewLines(char** pBuffer, unsigned long* pBufferSize);

@@ -28,14 +28,14 @@ public:
     void OnA(CGuiControl* pControl, long nParam);
     void SetSteps(int nSteps);
     void SetAreaTag(const CExoString& sAreaTag) { m_sAreaTag = sAreaTag; }
-    void SetLoadingText(unsigned int nStrRef) { m_lblLoading.m_cText.m_cParams.SetStrRef(nStrRef); }
+    void SetLoadingText(STRREF nStrRef) { m_lblLoading.m_cText.m_cParams.SetStrRef(nStrRef); }
     void SetCurrentStep(int nStep);
     void IncrementStep();
     C2DA* GetLoading2DA();
     C2DA* GetMovie2DA();
     void SetBackground(CExoString& sImage);
     int GetNextLoadScreenHint(BOOL bTechnical);
-    void UpdateLabel(unsigned long nStrRef, BOOL bTechnical);
+    void UpdateLabel(STRREF nStrRef, BOOL bTechnical);
     void UpdateSubtitle(const CExoString& sText);
 
     void InitializeThreadedMovie();

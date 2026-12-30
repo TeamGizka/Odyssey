@@ -79,14 +79,14 @@ public:
     CGuiLabel m_lblLegend;                  // +9940
     CGuiLabel m_lblMain;                    // +10436
     void SetInGame(bool bInGame) { m_bInGame = bInGame; }
-    void SetBackPanel(int nBackPanel) { m_nBackPanel = nBackPanel; }
+    void SetBackPanel(ePanelTypes nBackPanel) { m_nBackPanel = nBackPanel; }
 
     CExoString m_sSaveName;                 // +10932
     CExoString m_sDisplayName;              // +10944
     const wchar_t* m_sFileName;             // +10956
     bool m_bInGame;                         // +10960, cleared when opened from the main menu
     bool m_bPlotMode;                       // +10961, the list of the plots is shown
-    int m_nBackPanel;                       // +10964
+    ePanelTypes m_nBackPanel;               // +10964
     float m_fPictureDelay;                  // +10968
     bool m_bJadeMaster;                     // +10972
 };

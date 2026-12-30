@@ -17,7 +17,7 @@ char* CResNCS::GetNCSDataPtr()
     return (char*)m_pNCSData;
 }
 
-unsigned int CResNCS::GetNCSSize()
+unsigned long CResNCS::GetNCSSize()
 {
     return m_nNCSSize;
 }

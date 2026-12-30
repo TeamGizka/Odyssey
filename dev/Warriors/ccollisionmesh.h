@@ -106,7 +106,7 @@ public:
 class CCollisionMesh
 {
 public:
-    CCollisionMesh(unsigned short nTextResType, unsigned short nBinaryResType);
+    CCollisionMesh(RESTYPE nTextResType, RESTYPE nBinaryResType);
     ~CCollisionMesh();
 
     // PC 0x00403180
@@ -225,8 +225,8 @@ public:
     Vector m_vWorldPosition;                // +32
     Vector m_vPosition;                     // +44
     Quaternion m_qOrientation;              // +56
-    unsigned short m_nBinaryResType;        // +72
-    unsigned short m_nTextResType;          // +74
+    RESTYPE m_nBinaryResType;               // +72
+    RESTYPE m_nTextResType;                 // +74
     CAurRoom* m_pAurRoom;                   // +76
     Vector m_vBoundingBoxMin;               // +80
     Vector m_vBoundingBoxMax;               // +92

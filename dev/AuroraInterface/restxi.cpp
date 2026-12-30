@@ -14,7 +14,7 @@ void* CResTXI::GetTXIDataPtr()
 {
     return m_pTXIData;
 }
-unsigned int CResTXI::GetTXISize()
+unsigned long CResTXI::GetTXISize()
 {
     return m_nTXISize;
 }

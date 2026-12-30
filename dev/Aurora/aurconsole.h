@@ -19,7 +19,7 @@ public:
     char* m_pData;
     int m_nDataLeft;
     int m_nBufferSize;
-    unsigned short m_nResType;
+    RESTYPE m_nResType;
     int m_nBytesRead;
     void* m_pResource;
 };

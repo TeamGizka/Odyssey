@@ -103,7 +103,7 @@
 
 struct InputOptionInfo
 {
-    unsigned int m_nStrRef;
+    STRREF m_nStrRef;
     int m_nDefault;
     int m_nMin;
     int m_nMax;

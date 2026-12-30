@@ -383,7 +383,7 @@ BOOL CArea::InSubAreas(Vector vPosition, CExoArrayList<CObjectId>* plSubAreas, B
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     BOOL bInSubArea = FALSE;
-    unsigned int nArea = pCampaign->GetActiveAreaIndex();
+    unsigned long nArea = pCampaign->GetActiveAreaIndex();
     for (unsigned int i = 0; i < pCampaign->GetTotalListSize(nArea, OBJECT_TYPE_TRIGGER); i++)
     {
         CTrigger* pTrigger = (CTrigger*)pCampaign->GetTotalGameObject(nArea, OBJECT_TYPE_TRIGGER, i);
@@ -572,7 +572,7 @@ BOOL CArea::NoTriggersOnLine(const Vector& vStart, const Vector& vEnd, CObjectId
 {
     BOOL bClear = TRUE;
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    unsigned int nArea = pCampaign->GetActiveAreaIndex();
+    unsigned long nArea = pCampaign->GetActiveAreaIndex();
     float fMinX = min(vStart.m_fX, vEnd.m_fX) - AREA_LINE_BOX_MARGIN;
     float fMaxX = max(vStart.m_fX, vEnd.m_fX) + AREA_LINE_BOX_MARGIN;
     float fMinY = min(vStart.m_fY, vEnd.m_fY) - AREA_LINE_BOX_MARGIN;
@@ -611,7 +611,7 @@ BOOL CArea::IntersectSubAreas(Vector vStart, Vector vEnd, CExoArrayList<CObjectI
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     BOOL bIntersect = FALSE;
-    unsigned int nArea = pCampaign->GetActiveAreaIndex();
+    unsigned long nArea = pCampaign->GetActiveAreaIndex();
     float fMinX = min(vStart.m_fX, vEnd.m_fX) - AREA_LINE_BOX_MARGIN;
     float fMaxX = max(vStart.m_fX, vEnd.m_fX) + AREA_LINE_BOX_MARGIN;
     float fMinY = min(vStart.m_fY, vEnd.m_fY) - AREA_LINE_BOX_MARGIN;

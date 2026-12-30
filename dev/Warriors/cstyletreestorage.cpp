@@ -76,7 +76,7 @@ CStyleGroup::CStyleGroup()
 }
 
 // PC 0x0046E6F0
-void CStyleGroup::Load(int nStyleData, unsigned long nNameStrRef, unsigned long nDescriptionStrRef, const CResRef& cIcon,
+void CStyleGroup::Load(int nStyleData, STRREF nNameStrRef, STRREF nDescriptionStrRef, const CResRef& cIcon,
                        int nRows, int nWeaponCount, const CResRef& cWeapon, int nDuration, float fHealRate,
                        float fChiHealCost, const CResRef& cStuntModel, BOOL bUseDefault, int nDefaultCombatAI,
                        int nChargeQuanta, int nResistanceId, float fCombatWalkSpeed, int nType, int nStyleVFXCrust,

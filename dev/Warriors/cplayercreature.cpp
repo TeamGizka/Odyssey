@@ -2467,7 +2467,7 @@ void CCamTransitionManager::CleanCombatCameraShake()
 void CPlayerCreature::DeactivateProjectiles()
 {
     unsigned int nIndex = 0;
-    unsigned int nArea = g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex();
+    unsigned long nArea = g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex();
     CGameObject* pObject;
     for (pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_PROJECTILE, 0, TRUE); pObject;
          pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_PROJECTILE, ++nIndex, TRUE))
@@ -5189,7 +5189,7 @@ BOOL CPlayerCreature::CanEquipGem(int nGemId)
 }
 
 // PC 0x004EBBD0
-int CPlayerCreature::GetGemAlignmentStrRef(int nGemId)
+STRREF CPlayerCreature::GetGemAlignmentStrRef(int nGemId)
 {
     int nStrRef = 0;
     CGem* pGem = GetGemFromRepository(nGemId);
@@ -5423,7 +5423,7 @@ BOOL CPlayerCreature::GetHenchmanAvailable(int nHenchman, int nType)
 // the message of a locked henchman without one of his own
 #define TLK_STRREF_HENCHMAN_LOCKED      41440
 
-int CPlayerCreature::GetHenchmanLockStrRef(int nHenchman)
+STRREF CPlayerCreature::GetHenchmanLockStrRef(int nHenchman)
 {
     int nStrRef = TLK_STRREF_HENCHMAN_LOCKED;
     if (m_aHenchmen[nHenchman].m_nLockStrRef != -1)
@@ -5438,7 +5438,7 @@ int CPlayerCreature::GetHenchmanLockStrRef(int nHenchman)
 }
 
 // PC 0x004E6AA0
-void CPlayerCreature::SetHenchmanLockStrRef(int nHenchman, unsigned long nStrRef)
+void CPlayerCreature::SetHenchmanLockStrRef(int nHenchman, STRREF nStrRef)
 {
     if (nHenchman < 0 || nHenchman >= PLAYER_NUM_HENCHMEN)
     {

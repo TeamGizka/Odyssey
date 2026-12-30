@@ -17,7 +17,7 @@ public:
 
     void Post(float fDelay);
 
-    int m_nStrRef;                          // +0
+    STRREF m_nStrRef;                       // +0
     float m_fDelay;                         // +4
 };
 

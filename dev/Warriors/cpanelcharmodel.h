@@ -90,8 +90,8 @@ public:
         {
         }
 
-        unsigned int m_nNameStrRef;         // +0
-        unsigned int m_nDescriptionStrRef;  // +4
+        STRREF m_nNameStrRef;               // +0
+        STRREF m_nDescriptionStrRef;        // +4
         int m_nStyle;                       // +8
         CExoString m_sModel;                // +12
         CExoString m_sRIM;                  // +24
@@ -107,7 +107,7 @@ public:
     void SwapRIMs();
     void SetStat(unsigned long nStat, int nChange);
     void SetStyle(int nChange, BOOL bForce);
-    void SetDescription(unsigned long nStrRef);
+    void SetDescription(STRREF nStrRef);
     void SetupMode(eCustomSteps nStep, float fTime);
     void RepositionModel();
     void PlaceModelView();
