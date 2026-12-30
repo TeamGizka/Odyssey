@@ -482,6 +482,12 @@ float CCCreature::GetPersonalSpace() const
     return 0.0f;
 }
 
+// PC 0x006A2570
+Path* CCCreature::GetPath() const
+{
+    return m_MovementController.GetPath();
+}
+
 // PC 0x006A2580
 bool CCCreature::IsInCombat() const
 {
@@ -551,6 +557,13 @@ BOOL CCCreature::LoadTemplate(const CResRef& a_resTemplate, int a_nReason, const
         return TRUE;
     }
     return FALSE;
+}
+
+// PC 0x006A2A20
+void CCCreature::StopMovement()
+{
+    GetPath()->Clear();
+    m_MovementController.SetMovementMode(MOVEMENT_MODE_NONE);
 }
 
 // PC 0x006A2CC0
@@ -841,7 +854,7 @@ void CCCreature::SetInteractive(bool bInteractive)
         UpdateFloatyPosition();
         SetEquipmentEffectsActive(bInteractive);
         RefreshMovementEnabled();
-        m_bInteractiveState = bInteractive;
+        m_MovementController.SetActive(bInteractive);
     }
 }
 

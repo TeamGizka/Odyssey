@@ -453,6 +453,19 @@ BOOL CSCommandHandler::ClearMoveToObjectCommand(CSAICommand* pCommand, CCObject*
     return ClearGenericCommand(pCommand, pObject);
 }
 
+// PC 0x00746E10
+BOOL CSCommandHandler::ClearTurnCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    CCCreature* pCreature = pObject->AsCreature();
+    if (pCreature != NULL)
+    {
+        MovementController* pMovementController = pCreature->GetMovementController();
+        pMovementController->SetDesiredDirection(Math::Vector3f(0.0f, 0.0f, 0.0f));
+        pMovementController->SetMovementMode(MOVEMENT_MODE_NONE);
+    }
+    return ClearGenericCommand(pCommand, pObject);
+}
+
 // PC 0x00746E70
 BOOL CSCommandHandler::ClearEquipItemCommand(CSAICommand* pCommand, CCObject* pObject)
 {

@@ -9,6 +9,7 @@
 #include "CreatureProperty.h"
 #include "PartyTactics.h"
 #include "ObjectIDLookupPolicies.h"
+#include "MovementController.h"
 
 class CCItem;
 class AttachRuneToItemMessage;
@@ -339,6 +340,11 @@ public:
     void RefreshLookAt();
     PartLookAtController* GetLookAtController();
     void UpdateMovementController(bool a_bAnimated);
+    MovementController* GetMovementController()
+    {
+        return &m_MovementController;
+    }
+    Path* GetPath() const;
     CCParty* GetParty() const;
     unsigned char GetGender() const;
     void CreateSelectionFloaty();
@@ -448,11 +454,9 @@ public:
     int           m_nLeftHandSoundMaterial;
     unsigned char m_aWeaponSoundState[72];
     ECBase::ECString m_sSoundSet;
-    unsigned char m_aSoundSetState[256];
-    bool          m_bInteractiveState;
-    unsigned char m_aCommandData[123];
-    BOOL           m_bMoving;
-    unsigned char m_aMovingState[28];
+    unsigned char m_aSoundSetState[140];
+    MovementController m_MovementController;
+    unsigned char m_aMovingState[16];
     bool          m_bTurnStateSet;
     bool          m_bTurning;
     unsigned char m_aTurnState[18];

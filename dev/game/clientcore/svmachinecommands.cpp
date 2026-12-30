@@ -2830,7 +2830,7 @@ int CVirtualMachineCommands::ExecuteCommandIsMoving(int nCommandId, int nParamet
     CCCreature* pCreature = g_pAppManager->GetCreatureById(oidCreature);
     if (pCreature != NULL)
     {
-        bMoving = pCreature->m_bMoving != 0;
+        bMoving = pCreature->GetMovementController()->GetMovementMode() != MOVEMENT_MODE_NONE;
     }
     if (!g_pVirtualMachine->StackPushInteger(bMoving))
     {
