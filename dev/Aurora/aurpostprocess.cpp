@@ -1853,12 +1853,12 @@ void MdlNodeTriMesh::ComputeLocalSurfaceArea(List<MaxFace>& lFaces, float& fArea
     unsigned int nOffset = m_nVertexOffset;
     for (int i = 0; i < lFaces.m_nCount; i++)
     {
-        float* pVertex0 = (float*)(pData + nOffset + m_nVertexStride * lFaces[i].m_anVertexIndices[0]);
-        Vector vVertex0(pVertex0[0], pVertex0[1], pVertex0[2]);
-        float* pVertex1 = (float*)(pData + nOffset + m_nVertexStride * lFaces[i].m_anVertexIndices[1]);
-        Vector vVertex1(pVertex1[0], pVertex1[1], pVertex1[2]);
-        float* pVertex2 = (float*)(pData + nOffset + m_nVertexStride * lFaces[i].m_anVertexIndices[2]);
-        Vector vVertex2(pVertex2[0], pVertex2[1], pVertex2[2]);
+        Vector* pVertex0 = (Vector*)(pData + nOffset + m_nVertexStride * lFaces[i].m_anVertexIndices[0]);
+        Vector vVertex0(pVertex0->m_fX, pVertex0->m_fY, pVertex0->m_fZ);
+        Vector* pVertex1 = (Vector*)(pData + nOffset + m_nVertexStride * lFaces[i].m_anVertexIndices[1]);
+        Vector vVertex1(pVertex1->m_fX, pVertex1->m_fY, pVertex1->m_fZ);
+        Vector* pVertex2 = (Vector*)(pData + nOffset + m_nVertexStride * lFaces[i].m_anVertexIndices[2]);
+        Vector vVertex2(*pVertex2);
         Vector vEdge1 = vVertex1 - vVertex0;
         Vector vEdge2 = vVertex2 - vVertex0;
         Vector vNormal = cross(vEdge2, vEdge1);
@@ -2166,9 +2166,9 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
         int i;
         for (i = 0; i < m_nVertexCount; i++)
         {
-            float fX = ((float*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride))[0];
-            float fY = ((float*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride))[1];
-            float fZ = ((float*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride))[2];
+            float fX = ((Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride))->m_fX;
+            float fY = ((Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride))->m_fY;
+            float fZ = ((Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride))->m_fZ;
             vCenter.m_fX = fX;
             vCenter.m_fY = fY;
             vCenter.m_fZ = fZ;
@@ -2178,8 +2178,8 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
         float fFarthest = 0.0f;
         for (i = 0; i < m_nVertexCount; i++)
         {
-            float* pPosition = (float*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
-            Vector vPosition(pPosition[0], pPosition[1], pPosition[2]);
+            Vector* pPosition = (Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
+            Vector vPosition(pPosition->m_fX, pPosition->m_fY, pPosition->m_fZ);
             float fDistance = magnitude(vPosition - vCenter);
             if (fDistance < fClosest)
             {

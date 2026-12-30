@@ -5,8 +5,8 @@
 
 //
 //
-//
-//
+
+#define MG_MAX_EXPLOSIONS               20
 
 class CMGExplosion : public CMGObject
 {

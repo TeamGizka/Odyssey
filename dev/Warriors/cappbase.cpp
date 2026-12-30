@@ -1,7 +1,6 @@
 //
 //
 //
-//
 
 #include <windows.h>
 #include <stdio.h>
@@ -18,6 +17,7 @@
 #include "cguimessagebox.h"
 #include "cguimanager.h"
 #include "cpanelmain.h"
+#include "cpanelmenu.h"
 #include "cwartlktable.h"
 #include "cfloatymanager.h"
 #include "crules.h"
@@ -97,7 +97,7 @@
 #define CRUST_EFFECT_NO_FOCUS       181
 #define TLK_STRREF_NO_FOCUS         75430
 #define FOCUS_MODE_SOUND            9
-#define SCENE_SPEED_FOCUS           3
+//
 #define MODEL_BODY                  255
 #define MODEL_MOUNT                 254
 
@@ -2748,7 +2748,7 @@ void CAppBase::ActivateFocusMode(CObjectId oidCreature)
 //
                 EXOASSERT(pFocusCreature);
                 float fAnimationSpeed = pFocusCreature->GetAnimBase()->GetModel(MODEL_BODY)->GetBaseAnimationSpeed();
-                pCampaign->GetActiveArea()->GetScene()->MultiplySceneSpeed(fTimeFactor, SCENE_SPEED_FOCUS, true);
+                pCampaign->GetActiveArea()->GetScene()->MultiplySceneSpeed(fTimeFactor, Scene::SCENE_SPEED_OBJECTS | Scene::SCENE_SPEED_ENVIRONMENT, true);
                 pFocusCreature->GetAnimBase()->GetModel(MODEL_BODY)->SetBaseAnimationSpeed(fAnimationSpeed, true);
                 if (pFocusCreature->GetAnimBase()->GetModel(MODEL_MOUNT))
                     pFocusCreature->GetAnimBase()->GetModel(MODEL_MOUNT)->SetBaseAnimationSpeed(fAnimationSpeed, true);
@@ -2859,7 +2859,7 @@ void CAppBase::DeactivateFocusMode(BOOL bInstant, BOOL bForce)
         if (pCreature->GetAnimBase()->GetModel(MODEL_BODY))
             fAnimationSpeed = pCreature->GetAnimBase()->GetModel(MODEL_BODY)->GetBaseAnimationSpeed();
         float fTimeFactor = 1.0f / fFocusTimeFactor;
-        pArea->GetScene()->MultiplySceneSpeed(fTimeFactor, SCENE_SPEED_FOCUS, true);
+        pArea->GetScene()->MultiplySceneSpeed(fTimeFactor, Scene::SCENE_SPEED_OBJECTS | Scene::SCENE_SPEED_ENVIRONMENT, true);
         if (pCreature->GetAnimBase()->GetModel(MODEL_BODY))
             pCreature->GetAnimBase()->GetModel(MODEL_BODY)->SetBaseAnimationSpeed(fAnimationSpeed, true);
         if (pCreature->GetAnimBase()->GetModel(MODEL_MOUNT))
@@ -4590,11 +4590,11 @@ void CAppBase::HandleInputPanic()
 {
     if (!m_cXbInput.UpdateGamepads())
     {
-        CGuiPanel* pMenu = GetGuiManager()->GetPanel(PANEL_MENU);
+        CPanelMenu* pMenu = (CPanelMenu*)GetGuiManager()->GetPanel(PANEL_MENU);
         BOOL bPanic = FALSE;
         if (pMenu)
         {
-            if (m_cXbInput.m_nNumGamepads < 1 && ((int*)pMenu)[1176] != 0)
+            if (m_cXbInput.m_nNumGamepads < 1 && pMenu->m_bMenuShown)
             {
                 bPanic = TRUE;
             }

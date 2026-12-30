@@ -222,16 +222,16 @@ BOOL CResGFF::OnResourceServiced()
 
     unsigned char* pData = (unsigned char*)m_pResource;
     m_pHeader = (CResGFFHeader*)pData;
-    if (m_pHeader->m_nFileType != ((((((unsigned char)m_szFileType[3] << 8) | (unsigned char)m_szFileType[2]) << 8 |
-             (unsigned char)m_szFileType[1]) << 8) | (unsigned char)m_szFileType[0]))
+    if (m_pHeader->m_nFileType != ((unsigned char)m_szFileType[0] | ((unsigned char)m_szFileType[1] << 8) |
+             ((unsigned char)m_szFileType[2] << 16) | ((unsigned char)m_szFileType[3] << 24)))
     {
         m_pHeader = NULL;
         EXOWARNING(m_szFileType[0] != 0, "CResGFF::OnResourceServiced() File type not set before demanding GFF");
         EXOWARNING(m_szFileType[0] == 0, "CResGFF::OnResourceServiced() File type does not match");
         return FALSE;
     }
-    if (m_pHeader->m_nFileVersion != ((((((unsigned char)VERSION[3] << 8) | (unsigned char)VERSION[2]) << 8 |
-             (unsigned char)VERSION[1]) << 8) | (unsigned char)VERSION[0]))
+    if (m_pHeader->m_nFileVersion != ((unsigned char)VERSION[0] | ((unsigned char)VERSION[1] << 8) |
+             ((unsigned char)VERSION[2] << 16) | ((unsigned char)VERSION[3] << 24)))
     {
         m_pHeader = NULL;
         EXOWARNING(FALSE, "CResGFF::OnResourceServiced() GFF is invalid version");
@@ -346,10 +346,10 @@ CResGFFField* CResGFF::GetField(CResGFFStruct* pStruct, unsigned long nIndex)
                         nOffset + 4 <= m_pHeader->m_nDataLayoutFieldCount)
                     {
                         unsigned long nCount = m_pHeader != NULL ? m_pHeader->m_nFieldCount : 0;
-                        unsigned int nField = *(unsigned int*)(pIndices + nOffset);
-                        if (nField < nCount)
+                        unsigned long* pEntry = (unsigned long*)(pIndices + nOffset);
+                        if (*pEntry < nCount)
                         {
-                            return pFields + nField;
+                            return pFields + *pEntry;
                         }
                     }
                     return NULL;

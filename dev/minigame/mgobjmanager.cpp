@@ -420,7 +420,7 @@ int CMGObjManager::FindModel(CExoString& sModel, C2DA* pModels)
 // PC 0x0068F7E0
 int CMGObjManager::AddKamikaze(int nType, Vector& vPosition, float fSpeed, float fFrequency, float fHomingTime, float fRange, int nPowerUp)
 {
-    int nSlot = FindOpenSlot(m_aKamikazes, 30, &m_aKamikazes[m_nNextKamikaze], m_nNextKamikaze);
+    int nSlot = FindOpenSlot(m_aKamikazes, MG_MAX_KAMIKAZES, &m_aKamikazes[m_nNextKamikaze], m_nNextKamikaze);
 
     if (nSlot != -1)
     {
@@ -433,7 +433,7 @@ int CMGObjManager::AddKamikaze(int nType, Vector& vPosition, float fSpeed, float
 // PC 0x0068F850
 int CMGObjManager::AddWayPointEnemy(int nType, int nNumWaypoints, int* pnWaypoints, int nCurveType, float fSpeed, float fFrequency, int nPowerUp)
 {
-    int nSlot = FindOpenSlot(m_aWaypointEnemies, 30, &m_aWaypointEnemies[m_nNextWaypointEnemy], m_nNextWaypointEnemy);
+    int nSlot = FindOpenSlot(m_aWaypointEnemies, MG_MAX_WAYPOINT_ENEMIES, &m_aWaypointEnemies[m_nNextWaypointEnemy], m_nNextWaypointEnemy);
 
     if (nSlot != -1)
     {
@@ -446,7 +446,7 @@ int CMGObjManager::AddWayPointEnemy(int nType, int nNumWaypoints, int* pnWaypoin
 // PC 0x0068F8D0
 int CMGObjManager::AddEndBoss(int nType, Vector& vPosition, Vector& vTarget, float fSpeed, int nPowerUp)
 {
-    int nSlot = FindOpenSlot(m_aEndBosses, 3, &m_aEndBosses[m_nNextEndBoss], m_nNextEndBoss);
+    int nSlot = FindOpenSlot(m_aEndBosses, MG_MAX_END_BOSSES, &m_aEndBosses[m_nNextEndBoss], m_nNextEndBoss);
 
     if (nSlot != -1)
     {
@@ -459,7 +459,7 @@ int CMGObjManager::AddEndBoss(int nType, Vector& vPosition, Vector& vTarget, flo
 // PC 0x0068F950
 int CMGObjManager::AddSpiritBoss(int nType, Vector& vPosition, Vector& vTarget, float fSpeed, int nPowerUp)
 {
-    int nSlot = FindOpenSlot(m_aSpiritBosses, 1, &m_aSpiritBosses[m_nNextSpiritBoss], m_nNextSpiritBoss);
+    int nSlot = FindOpenSlot(m_aSpiritBosses, MG_MAX_SPIRIT_BOSSES, &m_aSpiritBosses[m_nNextSpiritBoss], m_nNextSpiritBoss);
 
     if (nSlot != -1)
     {
@@ -483,7 +483,7 @@ int CMGObjManager::AddSpiritBoss(int nType, Vector& vPosition, Vector& vTarget, 
 // PC 0x0068FA50
 int CMGObjManager::AddTurret(int nType, Vector& vPosition, float fSpeed, float fYaw)
 {
-    int nSlot = FindOpenSlot(m_aTurrets, 30, &m_aTurrets[m_nNextTurret], m_nNextTurret);
+    int nSlot = FindOpenSlot(m_aTurrets, MG_MAX_TURRETS, &m_aTurrets[m_nNextTurret], m_nNextTurret);
 
     if (nSlot != -1)
     {
@@ -496,7 +496,7 @@ int CMGObjManager::AddTurret(int nType, Vector& vPosition, float fSpeed, float f
 // PC 0x0068FAD0
 int CMGObjManager::AddPowerUp(char* sModel, Vector& vPosition, unsigned int nType)
 {
-    int nSlot = FindOpenSlot(m_aPowerUps, 10, &m_aPowerUps[m_nNextPowerUp], m_nNextPowerUp);
+    int nSlot = FindOpenSlot(m_aPowerUps, MG_MAX_POWER_UPS, &m_aPowerUps[m_nNextPowerUp], m_nNextPowerUp);
 
     if (nSlot != -1)
     {
@@ -581,7 +581,7 @@ CMGProjectile* CMGObjManager::AddAirRocket(int nWeapon, Vector& vPosition, int n
         return NULL;
     }
 
-    int nSlot = FindOpenSlot(m_aAirRockets, 70, &m_aAirRockets[m_nNextAirRocket], m_nNextAirRocket);
+    int nSlot = FindOpenSlot(m_aAirRockets, MG_MAX_ROCKETS, &m_aAirRockets[m_nNextAirRocket], m_nNextAirRocket);
 
     if (nSlot == -1)
     {
@@ -605,7 +605,7 @@ CMGProjectile* CMGObjManager::AddHoming(int nWeapon, Vector& vPosition, int nTea
         return NULL;
     }
 
-    int nSlot = FindOpenSlot(m_aHomingProjectiles, 50, &m_aHomingProjectiles[m_nNextHomingProjectile], m_nNextHomingProjectile);
+    int nSlot = FindOpenSlot(m_aHomingProjectiles, MG_MAX_HOMING_PROJECTILES, &m_aHomingProjectiles[m_nNextHomingProjectile], m_nNextHomingProjectile);
 
     if (nSlot == -1)
     {
@@ -629,7 +629,7 @@ CMGProjectile* CMGObjManager::AddTrackingProjectile(int nWeapon, Vector& vPositi
         return NULL;
     }
 
-    int nSlot = FindOpenSlot(m_aTrackingProjectiles, 30, &m_aTrackingProjectiles[m_nNextTrackingProjectile], m_nNextTrackingProjectile);
+    int nSlot = FindOpenSlot(m_aTrackingProjectiles, MG_MAX_TRACKING_PROJECTILES, &m_aTrackingProjectiles[m_nNextTrackingProjectile], m_nNextTrackingProjectile);
 
     if (nSlot == -1)
     {
@@ -653,7 +653,7 @@ CMGProjectile* CMGObjManager::AddGroundRocket(int nWeapon, Vector& vPosition, in
         return NULL;
     }
 
-    int nSlot = FindOpenSlot(m_aGroundRockets, 70, &m_aGroundRockets[m_nNextGroundRocket], m_nNextGroundRocket);
+    int nSlot = FindOpenSlot(m_aGroundRockets, MG_MAX_ROCKETS, &m_aGroundRockets[m_nNextGroundRocket], m_nNextGroundRocket);
 
     if (nSlot == -1)
     {
@@ -677,7 +677,7 @@ CMGProjectile* CMGObjManager::AddBomb(int nWeapon, Vector& vPosition, int nTeam,
         return NULL;
     }
 
-    int nSlot = FindOpenSlot(m_aBombs, 10, &m_aBombs[m_nNextBomb], m_nNextBomb);
+    int nSlot = FindOpenSlot(m_aBombs, MG_MAX_BOMBS, &m_aBombs[m_nNextBomb], m_nNextBomb);
 
     if (nSlot == -1)
     {
@@ -701,7 +701,7 @@ CMGProjectile* CMGObjManager::AddFlak(int nWeapon, Vector& vPosition, int nTeam,
         return NULL;
     }
 
-    int nSlot = FindOpenSlot(m_aFlaks, 50, &m_aFlaks[m_nNextFlak], m_nNextFlak);
+    int nSlot = FindOpenSlot(m_aFlaks, MG_MAX_FLAKS, &m_aFlaks[m_nNextFlak], m_nNextFlak);
 
     if (nSlot == -1)
     {
@@ -725,7 +725,7 @@ CMGProjectile* CMGObjManager::AddMine(int nWeapon, Vector& vPosition, int nTeam,
         return NULL;
     }
 
-    int nSlot = FindOpenSlot(m_aMines, 30, &m_aMines[m_nNextMine], m_nNextMine);
+    int nSlot = FindOpenSlot(m_aMines, MG_MAX_MINES, &m_aMines[m_nNextMine], m_nNextMine);
 
     if (nSlot == -1)
     {
@@ -750,7 +750,7 @@ CMGProjectile* CMGObjManager::AddBarrel(int nWeapon, Vector& vPosition, int nTea
         return NULL;
     }
 
-    int nSlot = FindOpenSlot(m_aBarrels, 20, &m_aBarrels[m_nNextBarrel], m_nNextBarrel);
+    int nSlot = FindOpenSlot(m_aBarrels, MG_MAX_BARRELS, &m_aBarrels[m_nNextBarrel], m_nNextBarrel);
 
     if (nSlot == -1)
     {
@@ -769,7 +769,7 @@ CMGProjectile* CMGObjManager::AddBarrel(int nWeapon, Vector& vPosition, int nTea
 // PC 0x006901B0
 int CMGObjManager::AddShockWave(Vector& vPosition, int nTeam, CMGElement eElement)
 {
-    int nSlot = FindOpenSlot(m_aShockWaves, 20, &m_aShockWaves[m_nNextShockWave], m_nNextShockWave);
+    int nSlot = FindOpenSlot(m_aShockWaves, MG_MAX_SHOCK_WAVES, &m_aShockWaves[m_nNextShockWave], m_nNextShockWave);
 
     if (nSlot != -1)
     {
@@ -782,7 +782,7 @@ int CMGObjManager::AddShockWave(Vector& vPosition, int nTeam, CMGElement eElemen
 // PC 0x00690230
 int CMGObjManager::AddExplosion(char* sModel, Vector& vPosition, CMGObject* pOwner)
 {
-    int nSlot = FindOpenSlot(m_aExplosions, 20, &m_aExplosions[m_nNextExplosion], m_nNextExplosion);
+    int nSlot = FindOpenSlot(m_aExplosions, MG_MAX_EXPLOSIONS, &m_aExplosions[m_nNextExplosion], m_nNextExplosion);
 
     if (nSlot != -1)
     {
@@ -800,7 +800,7 @@ CMGProjectile* CMGObjManager::AddDamageOverTime(int nWeapon, Vector& vPosition, 
         return NULL;
     }
 
-    int nSlot = FindOpenSlot(m_aDamageOverTimes, 5, &m_aDamageOverTimes[m_nNextDamageOverTime], m_nNextDamageOverTime);
+    int nSlot = FindOpenSlot(m_aDamageOverTimes, MG_MAX_DAMAGE_OVER_TIMES, &m_aDamageOverTimes[m_nNextDamageOverTime], m_nNextDamageOverTime);
 
     if (nSlot != -1)
     {
@@ -847,24 +847,24 @@ void CMGObjManager::Update(float fDeltaTime)
     CMGEnemy::m_MinSkill = rand() / (float)RAND_MAX;
     m_nNumActiveEnemies = 0;
 
-    m_nNumActiveEnemies += UpdateArray(m_aKamikazes, 30, fDeltaTime);
-    m_nNumActiveEnemies += UpdateArray(m_aWaypointEnemies, 30, fDeltaTime);
-    UpdateArray(m_aAirRockets, 70, fDeltaTime);
-    UpdateArray(m_aGroundRockets, 70, fDeltaTime);
-    m_nNumActiveEnemies += UpdateArray(m_aTurrets, 30, fDeltaTime);
-    UpdateArray(m_aBombs, 10, fDeltaTime);
-    UpdateArray(m_aFlaks, 50, fDeltaTime);
-    UpdateArray(m_aPowerUps, 10, fDeltaTime);
-    UpdateArray(m_aMines, 30, fDeltaTime);
-    UpdateArray(m_aBarrels, 20, fDeltaTime);
-    UpdateArray(m_aShockWaves, 20, fDeltaTime);
-    UpdateArray(m_aHomingProjectiles, 50, fDeltaTime);
-    UpdateArray(m_aTrackingProjectiles, 30, fDeltaTime);
-    UpdateArray(m_aDamageOverTimes, 5, fDeltaTime);
-    m_nNumActiveEnemies += UpdateArray(m_aEndBosses, 3, fDeltaTime);
-    m_nNumActiveEnemies += UpdateArray(m_aSpiritBossBalls, 5, fDeltaTime);
-    m_nNumActiveEnemies += UpdateArray(m_aSpiritBosses, 1, fDeltaTime);
-    UpdateArray(m_aExplosions, 20, fDeltaTime);
+    m_nNumActiveEnemies += UpdateArray(m_aKamikazes, MG_MAX_KAMIKAZES, fDeltaTime);
+    m_nNumActiveEnemies += UpdateArray(m_aWaypointEnemies, MG_MAX_WAYPOINT_ENEMIES, fDeltaTime);
+    UpdateArray(m_aAirRockets, MG_MAX_ROCKETS, fDeltaTime);
+    UpdateArray(m_aGroundRockets, MG_MAX_ROCKETS, fDeltaTime);
+    m_nNumActiveEnemies += UpdateArray(m_aTurrets, MG_MAX_TURRETS, fDeltaTime);
+    UpdateArray(m_aBombs, MG_MAX_BOMBS, fDeltaTime);
+    UpdateArray(m_aFlaks, MG_MAX_FLAKS, fDeltaTime);
+    UpdateArray(m_aPowerUps, MG_MAX_POWER_UPS, fDeltaTime);
+    UpdateArray(m_aMines, MG_MAX_MINES, fDeltaTime);
+    UpdateArray(m_aBarrels, MG_MAX_BARRELS, fDeltaTime);
+    UpdateArray(m_aShockWaves, MG_MAX_SHOCK_WAVES, fDeltaTime);
+    UpdateArray(m_aHomingProjectiles, MG_MAX_HOMING_PROJECTILES, fDeltaTime);
+    UpdateArray(m_aTrackingProjectiles, MG_MAX_TRACKING_PROJECTILES, fDeltaTime);
+    UpdateArray(m_aDamageOverTimes, MG_MAX_DAMAGE_OVER_TIMES, fDeltaTime);
+    m_nNumActiveEnemies += UpdateArray(m_aEndBosses, MG_MAX_END_BOSSES, fDeltaTime);
+    m_nNumActiveEnemies += UpdateArray(m_aSpiritBossBalls, MG_SPIRITBOSS_BALLS, fDeltaTime);
+    m_nNumActiveEnemies += UpdateArray(m_aSpiritBosses, MG_MAX_SPIRIT_BOSSES, fDeltaTime);
+    UpdateArray(m_aExplosions, MG_MAX_EXPLOSIONS, fDeltaTime);
 }
 
 // PC 0x0068E390
@@ -1308,7 +1308,7 @@ void CMGObjManager::ResolveCollisions()
     int nObject;
     CMGEnemy* pEnemy;
 
-    for (nObject = 0; nObject < 70; nObject++)
+    for (nObject = 0; nObject < MG_MAX_ROCKETS; nObject++)
     {
         if (m_aAirRockets[nObject].IsAlive())
         {
@@ -1331,7 +1331,7 @@ void CMGObjManager::ResolveCollisions()
         }
     }
 
-    for (nObject = 0; nObject < 50; nObject++)
+    for (nObject = 0; nObject < MG_MAX_HOMING_PROJECTILES; nObject++)
     {
         if (m_aHomingProjectiles[nObject].IsAlive())
         {
@@ -1354,7 +1354,7 @@ void CMGObjManager::ResolveCollisions()
         }
     }
 
-    for (nObject = 0; nObject < 30; nObject++)
+    for (nObject = 0; nObject < MG_MAX_TRACKING_PROJECTILES; nObject++)
     {
         if (m_aTrackingProjectiles[nObject].IsAlive())
         {
@@ -1380,7 +1380,7 @@ void CMGObjManager::ResolveCollisions()
         }
     }
 
-    for (nObject = 0; nObject < 70; nObject++)
+    for (nObject = 0; nObject < MG_MAX_ROCKETS; nObject++)
     {
         if (m_aGroundRockets[nObject].IsAlive())
         {
@@ -1395,7 +1395,7 @@ void CMGObjManager::ResolveCollisions()
         }
     }
 
-    for (nObject = 0; nObject < 10; nObject++)
+    for (nObject = 0; nObject < MG_MAX_BOMBS; nObject++)
     {
         if (m_aBombs[nObject].IsAlive())
         {
@@ -1410,7 +1410,7 @@ void CMGObjManager::ResolveCollisions()
         }
     }
 
-    for (nObject = 0; nObject < 50; nObject++)
+    for (nObject = 0; nObject < MG_MAX_FLAKS; nObject++)
     {
         if (m_aFlaks[nObject].IsAlive())
         {
@@ -1433,7 +1433,7 @@ void CMGObjManager::ResolveCollisions()
         }
     }
 
-    for (nObject = 0; nObject < 30; nObject++)
+    for (nObject = 0; nObject < MG_MAX_MINES; nObject++)
     {
         if (m_aMines[nObject].IsAlive())
         {
@@ -1448,7 +1448,7 @@ void CMGObjManager::ResolveCollisions()
         }
     }
 
-    for (nObject = 0; nObject < 20; nObject++)
+    for (nObject = 0; nObject < MG_MAX_BARRELS; nObject++)
     {
         if (m_aBarrels[nObject].IsAlive())
         {
@@ -1463,7 +1463,7 @@ void CMGObjManager::ResolveCollisions()
         }
     }
 
-    for (nObject = 0; nObject < 20; nObject++)
+    for (nObject = 0; nObject < MG_MAX_SHOCK_WAVES; nObject++)
     {
         if (m_aShockWaves[nObject].IsAlive())
         {
@@ -1487,7 +1487,7 @@ void CMGObjManager::ResolveCollisions()
         }
     }
 
-    for (nObject = 0; nObject < 10; nObject++)
+    for (nObject = 0; nObject < MG_MAX_POWER_UPS; nObject++)
     {
         if (m_aPowerUps[nObject].IsAlive())
         {
@@ -1572,7 +1572,7 @@ void CMGObjManager::CollideEnemies(CMGObject* pObject, bool bAllies)
         pEnemy = GetNextEnemy();
     }
 
-    for (int nObject = 0; nObject < 30; nObject++)
+    for (int nObject = 0; nObject < MG_MAX_MINES; nObject++)
     {
         if (m_aMines[nObject].IsAlive() && m_aMines[nObject].m_nTeam != MG_TEAM_PLAYER && pObject->Collides(&m_aMines[nObject]))
         {
@@ -1600,7 +1600,7 @@ void CMGObjManager::CollideEnemies(CMGObject* pObject, bool bAllies)
         }
     }
 
-    for (int nObject = 0; nObject < 20; nObject++)
+    for (int nObject = 0; nObject < MG_MAX_BARRELS; nObject++)
     {
         if (m_aBarrels[nObject].IsAlive() && m_aBarrels[nObject].m_nTeam != MG_TEAM_PLAYER && pObject->Collides(&m_aBarrels[nObject]))
         {
@@ -1628,7 +1628,7 @@ void CMGObjManager::CollideEnemies(CMGObject* pObject, bool bAllies)
         }
     }
 
-    for (int nObject = 0; nObject < 30; nObject++)
+    for (int nObject = 0; nObject < MG_MAX_TRACKING_PROJECTILES; nObject++)
     {
         if (m_aTrackingProjectiles[nObject].IsAlive() && m_aTrackingProjectiles[nObject].m_nTeam != MG_TEAM_PLAYER && pObject->Collides(&m_aTrackingProjectiles[nObject]))
         {
@@ -1656,7 +1656,7 @@ void CMGObjManager::CollideEnemies(CMGObject* pObject, bool bAllies)
         }
     }
 
-    for (int nObject = 0; nObject < 50; nObject++)
+    for (int nObject = 0; nObject < MG_MAX_HOMING_PROJECTILES; nObject++)
     {
         if (m_aHomingProjectiles[nObject].IsAlive() && m_aHomingProjectiles[nObject].m_nTeam != MG_TEAM_PLAYER && pObject->Collides(&m_aHomingProjectiles[nObject]))
         {
@@ -1692,7 +1692,7 @@ void CMGObjManager::CollidePowerUps(CMGObject* pObject)
 // PC 0x00690880
 void CMGObjManager::CollidePlayers(CMGObject* pObject)
 {
-    for (int nObject = 0; nObject < 30; nObject++)
+    for (int nObject = 0; nObject < MG_MAX_TRACKING_PROJECTILES; nObject++)
     {
         if (m_aTrackingProjectiles[nObject].IsAlive() && m_aTrackingProjectiles[nObject].m_nTeam == MG_TEAM_PLAYER &&
             pObject->m_pCdTree->AttackViciously(*m_aTrackingProjectiles[nObject].m_pCdTree, 0.0f))
@@ -1797,7 +1797,7 @@ CMGEnemy* CMGObjManager::GetFirstEnemy()
 {
     m_pEnemyArray = m_aKamikazes;
     m_nEnemyIndex = 0;
-    m_nEnemyCount = 30;
+    m_nEnemyCount = MG_MAX_KAMIKAZES;
     m_pCurrentEnemy = m_pEnemyArray;
 
     return m_pCurrentEnemy;
@@ -1819,7 +1819,7 @@ CMGEnemy* CMGObjManager::GetNextEnemy()
         if (m_pEnemyArray == m_aKamikazes)
         {
             m_pEnemyArray = m_aWaypointEnemies;
-            m_nEnemyCount = 30;
+            m_nEnemyCount = MG_MAX_WAYPOINT_ENEMIES;
             m_pCurrentEnemy = m_pEnemyArray;
 
             return m_pCurrentEnemy;
@@ -1827,7 +1827,7 @@ CMGEnemy* CMGObjManager::GetNextEnemy()
         else if (m_pEnemyArray == m_aWaypointEnemies)
         {
             m_pEnemyArray = m_aTurrets;
-            m_nEnemyCount = 30;
+            m_nEnemyCount = MG_MAX_TURRETS;
             m_pCurrentEnemy = m_pEnemyArray;
 
             return m_pCurrentEnemy;
@@ -1835,7 +1835,7 @@ CMGEnemy* CMGObjManager::GetNextEnemy()
         else if (m_pEnemyArray == m_aTurrets)
         {
             m_pEnemyArray = m_aEndBosses;
-            m_nEnemyCount = 3;
+            m_nEnemyCount = MG_MAX_END_BOSSES;
             m_pCurrentEnemy = m_pEnemyArray;
 
             return m_pCurrentEnemy;
@@ -1843,7 +1843,7 @@ CMGEnemy* CMGObjManager::GetNextEnemy()
         else if (m_pEnemyArray == m_aEndBosses)
         {
             m_pEnemyArray = m_aSpiritBosses;
-            m_nEnemyCount = 1;
+            m_nEnemyCount = MG_MAX_SPIRIT_BOSSES;
             m_pCurrentEnemy = m_pEnemyArray;
 
             return m_pCurrentEnemy;
@@ -1851,7 +1851,7 @@ CMGEnemy* CMGObjManager::GetNextEnemy()
         else if (m_pEnemyArray == m_aSpiritBosses)
         {
             m_pEnemyArray = m_aSpiritBossBalls;
-            m_nEnemyCount = 5;
+            m_nEnemyCount = MG_SPIRITBOSS_BALLS;
             m_pCurrentEnemy = m_pEnemyArray;
 
             return m_pCurrentEnemy;
@@ -1876,7 +1876,7 @@ void CMGObjManager::DamageAll(int nDamage, bool bEverything)
 
     if (bEverything)
     {
-        for (nObject = 0; nObject < 70; nObject++)
+        for (nObject = 0; nObject < MG_MAX_ROCKETS; nObject++)
         {
             if (m_aAirRockets[nObject].IsAlive())
             {
@@ -1889,7 +1889,7 @@ void CMGObjManager::DamageAll(int nDamage, bool bEverything)
             }
         }
 
-        for (nObject = 0; nObject < 10; nObject++)
+        for (nObject = 0; nObject < MG_MAX_BOMBS; nObject++)
         {
             if (m_aBombs[nObject].IsAlive())
             {
@@ -1897,7 +1897,7 @@ void CMGObjManager::DamageAll(int nDamage, bool bEverything)
             }
         }
 
-        for (nObject = 0; nObject < 50; nObject++)
+        for (nObject = 0; nObject < MG_MAX_FLAKS; nObject++)
         {
             if (m_aFlaks[nObject].IsAlive())
             {
@@ -1906,7 +1906,7 @@ void CMGObjManager::DamageAll(int nDamage, bool bEverything)
         }
     }
 
-    for (nObject = 0; nObject < 30; nObject++)
+    for (nObject = 0; nObject < MG_MAX_MINES; nObject++)
     {
         if (m_aMines[nObject].IsAlive())
         {
@@ -1914,7 +1914,7 @@ void CMGObjManager::DamageAll(int nDamage, bool bEverything)
         }
     }
 
-    for (nObject = 0; nObject < 20; nObject++)
+    for (nObject = 0; nObject < MG_MAX_BARRELS; nObject++)
     {
         if (m_aBarrels[nObject].IsAlive())
         {
@@ -1930,7 +1930,7 @@ void CMGObjManager::DamageAll(int nDamage, bool bEverything)
         }
     }
 
-    for (nObject = 0; nObject < 10; nObject++)
+    for (nObject = 0; nObject < MG_MAX_POWER_UPS; nObject++)
     {
         if (m_aPowerUps[nObject].IsAlive())
         {

@@ -51,8 +51,8 @@ public:
 };
 
 //
-//
-//
+
+#define MG_MAX_ROCKETS                  70
 
 class CMGAirRocket : public CMGProjectile
 {
@@ -66,8 +66,8 @@ public:
 };
 
 //
-//
-//
+
+#define MG_MAX_HOMING_PROJECTILES       50
 
 class CMGHomingProjectile : public CMGProjectile
 {
@@ -148,8 +148,8 @@ public:
 };
 
 //
-//
-//
+
+#define MG_MAX_BOMBS                    10
 
 class CMGBomb : public CMGProjectile
 {
@@ -183,8 +183,8 @@ public:
 };
 
 //
-//
-//
+
+#define MG_MAX_FLAKS                    50
 
 class CMGFlak : public CMGProjectile
 {
@@ -197,8 +197,8 @@ public:
 };
 
 //
-//
-//
+
+#define MG_MAX_MINES                    30
 
 class CMGMine : public CMGProjectile
 {
@@ -212,8 +212,8 @@ public:
 };
 
 //
-//
-//
+
+#define MG_MAX_BARRELS                  20
 
 class CMGBarrel : public CMGProjectile
 {
@@ -242,8 +242,8 @@ public:
 //
 //
 //
-//
-//
+
+#define MG_MAX_SHOCK_WAVES              20
 
 class CMGShockWave : public CMGObject
 {
@@ -264,8 +264,8 @@ public:
 //
 //
 //
-//
-//
+
+#define MG_MAX_TRACKING_PROJECTILES     30
 
 class CMGTrackingProjectile : public CMGProjectile
 {
@@ -284,8 +284,8 @@ public:
 //
 //
 //
-//
-//
+
+#define MG_MAX_DAMAGE_OVER_TIMES        5
 
 class CMGDamageOverTimeAttack : public CMGProjectile
 {

@@ -3,7 +3,6 @@
 //
 //
 //
-//
 
 #include <windows.h>
 #include <stdio.h>
@@ -21,6 +20,7 @@
 #include "CCreature.h"
 #include "ccampaign.h"
 #include "cplayercreature.h"
+#include "cplayercontrol.h"
 #include "cpanelloadingscreen.h"
 #include "cpanelcutsceneskip.h"
 #include "cpanelload.h"
@@ -4518,10 +4518,10 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
 //
 //
 //
-        char* pBreadcrumbs = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pPlayerControl;
-        if (pBreadcrumbs)
+        CPlayerControlCamRelative* pControl = (CPlayerControlCamRelative*)g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pPlayerControl;
+        if (pControl)
         {
-            *(int*)(pBreadcrumbs + 160) = TRUE;
+            pControl->m_bKeepFacing = TRUE;
         }
         g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearPassiveSelection();
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))
@@ -4719,10 +4719,10 @@ void CCampaign::EndCutscene(BOOL bClearActions, BOOL bConversation, BOOL bKeepCa
     m_pCutsceneInput = NULL;
     g_pAppBase->EnableCombatInput(TRUE);
 
-    char* pBreadcrumbs = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pPlayerControl;
-    if (pBreadcrumbs)
+    CPlayerControlCamRelative* pControl = (CPlayerControlCamRelative*)g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pPlayerControl;
+    if (pControl)
     {
-        *(int*)(pBreadcrumbs + 160) = FALSE;
+        pControl->m_bKeepFacing = FALSE;
     }
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONVERSATION_ENTRY);
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONVERSATION_REPLY);

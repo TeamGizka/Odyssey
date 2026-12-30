@@ -118,41 +118,41 @@ public:
     void CollidePowerUps(CMGObject*);
     int GetCorrectedDamage(CMGElement, int, CMGElement);
 
-    CMGKamikaze m_aKamikazes[30];                           // +0
+    CMGKamikaze m_aKamikazes[MG_MAX_KAMIKAZES];             // +0
     int m_nNextKamikaze;                                    // +10800
-    CMGAirRocket m_aAirRockets[70];                         // +10804
+    CMGAirRocket m_aAirRockets[MG_MAX_ROCKETS];             // +10804
     int m_nNextAirRocket;                                   // +27884
-    CMGGroundRocket m_aGroundRockets[70];                   // +27888
+    CMGGroundRocket m_aGroundRockets[MG_MAX_ROCKETS];       // +27888
     int m_nNextGroundRocket;                                // +47488
-    CMGWaypointEnemy m_aWaypointEnemies[30];                // +47492
+    CMGWaypointEnemy m_aWaypointEnemies[MG_MAX_WAYPOINT_ENEMIES]; // +47492
     int m_nNextWaypointEnemy;                               // +58772
-    CMGEndBoss m_aEndBosses[3];                             // +58776
+    CMGEndBoss m_aEndBosses[MG_MAX_END_BOSSES];             // +58776
     int m_nNextEndBoss;                                     // +59856
-    CMGSpiritBoss m_aSpiritBosses[1];                       // +59860
+    CMGSpiritBoss m_aSpiritBosses[MG_MAX_SPIRIT_BOSSES];    // +59860
     int m_nNextSpiritBoss;                                  // +60280
-    CMGSpiritBossBall m_aSpiritBossBalls[5];                // +60284
+    CMGSpiritBossBall m_aSpiritBossBalls[MG_SPIRITBOSS_BALLS]; // +60284
     int m_nNextSpiritBossBall;                              // +62064
-    CMGTurret m_aTurrets[30];                               // +62068
+    CMGTurret m_aTurrets[MG_MAX_TURRETS];                   // +62068
     int m_nNextTurret;                                      // +72388
-    CMGBomb m_aBombs[10];                                   // +72392
+    CMGBomb m_aBombs[MG_MAX_BOMBS];                         // +72392
     int m_nNextBomb;                                        // +75512
-    CMGFlak m_aFlaks[50];                                   // +75516
+    CMGFlak m_aFlaks[MG_MAX_FLAKS];                         // +75516
     int m_nNextFlak;                                        // +87716
-    CMGBarrel m_aBarrels[20];                               // +87720
+    CMGBarrel m_aBarrels[MG_MAX_BARRELS];                   // +87720
     int m_nNextBarrel;                                      // +93400
-    CMGMine m_aMines[30];                                   // +93404
+    CMGMine m_aMines[MG_MAX_MINES];                         // +93404
     int m_nNextMine;                                        // +100724
-    CMGShockWave m_aShockWaves[20];                         // +100728
+    CMGShockWave m_aShockWaves[MG_MAX_SHOCK_WAVES];         // +100728
     int m_nNextShockWave;                                   // +105208
-    CMGPowerUp m_aPowerUps[10];                             // +105212
+    CMGPowerUp m_aPowerUps[MG_MAX_POWER_UPS];               // +105212
     int m_nNextPowerUp;                                     // +107412
-    CMGHomingProjectile m_aHomingProjectiles[50];           // +107416
+    CMGHomingProjectile m_aHomingProjectiles[MG_MAX_HOMING_PROJECTILES]; // +107416
     int m_nNextHomingProjectile;                            // +120416
-    CMGTrackingProjectile m_aTrackingProjectiles[30];       // +120420
+    CMGTrackingProjectile m_aTrackingProjectiles[MG_MAX_TRACKING_PROJECTILES]; // +120420
     int m_nNextTrackingProjectile;                          // +127740
-    CMGExplosion m_aExplosions[20];                         // +127744
+    CMGExplosion m_aExplosions[MG_MAX_EXPLOSIONS];          // +127744
     int m_nNextExplosion;                                   // +132144
-    CMGDamageOverTimeAttack m_aDamageOverTimes[5];          // +132148
+    CMGDamageOverTimeAttack m_aDamageOverTimes[MG_MAX_DAMAGE_OVER_TIMES]; // +132148
     int m_nNextDamageOverTime;                              // +133488
     CMGWeaponParams* m_pWeaponParams;                       // +133492
     int m_nNumWeaponParams;                                 // +133496

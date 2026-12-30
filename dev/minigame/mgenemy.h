@@ -44,8 +44,8 @@ public:
 };
 
 //
-//
-//
+
+#define MG_MAX_KAMIKAZES                30
 
 class CMGKamikaze : public CMGEnemy
 {
@@ -89,8 +89,8 @@ public:
 };
 
 //
-//
-//
+
+#define MG_MAX_TURRETS                  30
 
 class CMGTurret : public CMGGroundEnemy
 {
@@ -106,8 +106,8 @@ public:
 };
 
 //
-//
-//
+
+#define MG_MAX_WAYPOINT_ENEMIES         30
 
 class CMGWaypointEnemy : public CMGEnemy
 {
@@ -141,8 +141,8 @@ public:
 };
 
 //
-//
-//
+
+#define MG_MAX_END_BOSSES               3
 
 class CMGEndBoss : public CMGEnemy
 {
@@ -192,8 +192,8 @@ public:
 
 //
 //
-//
 
+#define MG_MAX_SPIRIT_BOSSES    1
 #define MG_SPIRITBOSS_BALLS     5
 
 class CMGSpiritBoss : public CMGEndBoss

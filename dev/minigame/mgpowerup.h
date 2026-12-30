@@ -10,8 +10,8 @@
 #define MGPOWERUP_LIFE                  4
 
 //
-//
-//
+
+#define MG_MAX_POWER_UPS                10
 
 class CMGPowerUp : public CMGObject
 {

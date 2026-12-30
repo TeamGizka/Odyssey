@@ -635,7 +635,7 @@ CResRef::CResRef(unsigned char* pResRef, unsigned char nLength)
         {
             if (!m_resRef[i])
             {
-                memset(m_resRef + i + 1, 0, 15 - i);
+                memset(m_resRef + i + 1, 0, RESREF_LENGTH - 1 - i);
                 break;
             }
             if (m_resRef[i] > 'a' - 1 && m_resRef[i] < 'z' + 1)
@@ -818,7 +818,7 @@ CResRef CResRef::operator=(unsigned char* pResRef)
     {
         if (!m_resRef[i])
         {
-            memset(m_resRef + i + 1, 0, 15 - i);
+            memset(m_resRef + i + 1, 0, RESREF_LENGTH - 1 - i);
             break;
         }
         if (m_resRef[i] > 'a' - 1 && m_resRef[i] < 'z' + 1)

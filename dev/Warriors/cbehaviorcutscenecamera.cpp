@@ -1,9 +1,6 @@
 //
 //
 //
-//
-//
-//
 
 #include <float.h>
 #include <math.h>
@@ -55,6 +52,9 @@
 
 #define DIALOG_SHOT_AXIS_LENGTH         1.4f
 #define DIALOG_SHOT_HALF_ANGLE          (PI / 8.0f)
+#define DIALOGSHOT_CONSTRAINT_SIDE      1
+#define DIALOGSHOT_CONSTRAINT_OTS       2
+#define DIALOGSHOT_CONSTRAINT_STD       4
 
 #define MICROSECONDS_PER_SECOND         1000000
 
@@ -1138,14 +1138,14 @@ void CCutsceneCamera::SetPseudoRandomParametersAlternate(unsigned char& nShotTyp
     }
     m_nRandomSeed++;
     int nConstraint = g_pAppBase->GetCampaign()->m_nDialogShotConstraint;
-    if ((nConstraint && (nConstraint & 2)) || (nConstraint & 5))
+    if ((nConstraint && (nConstraint & DIALOGSHOT_CONSTRAINT_OTS)) || (nConstraint & (DIALOGSHOT_CONSTRAINT_SIDE | DIALOGSHOT_CONSTRAINT_STD)))
     {
         //
         BOOL bFound = FALSE;
         if (!(nShot == 2 && (nConstraint & nShot)) && m_nRandomSeed % 3 == 0)
         {
             nShot = 3;
-            if (nConstraint & 1)
+            if (nConstraint & DIALOGSHOT_CONSTRAINT_SIDE)
             {
                 bFound = TRUE;
             }

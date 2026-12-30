@@ -698,7 +698,7 @@ StringCallBack::StringCallBack(void (*pCallBack)(CAurObject*, char*, void*, void
     {
         sEvent = "";
     }
-    strncpy(m_sEvent, sEvent, 31);
+    strncpy(m_sEvent, sEvent, sizeof(m_sEvent) - 1);
     m_pData = pData;
     m_fDelay = fDelay;
     m_bRepeat = bRepeat;
@@ -1620,10 +1620,10 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
             {
                 value += *(float*)((char*)pPart->m_pMdlNode + m_nNumKeys);
             }
-            fWeight = (pnWeights + nCount)[pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
+            fWeight = pnWeights[nCount + pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
             if (fBlend >= ANIMATION_TRANSITION_TIME_LIMIT)
             {
-                fWeight0 = (pnPreviousWeights + nCount)[pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
+                fWeight0 = pnPreviousWeights[nCount + pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
                 fWeight = Interpolate(fWeight0, fWeight, fBlend);
             }
             GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, a);
@@ -1692,10 +1692,10 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
             {
                 vValue += *(Vector*)((char*)pPart->m_pMdlNode + m_nNumKeys);
             }
-            fWeight = (pnWeights + nCount)[pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
+            fWeight = pnWeights[nCount + pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
             if (fBlend >= ANIMATION_TRANSITION_TIME_LIMIT)
             {
-                fWeight0 = (pnPreviousWeights + nCount)[pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
+                fWeight0 = pnPreviousWeights[nCount + pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
                 fWeight = Interpolate(fWeight0, fWeight, fBlend);
             }
             GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, a);
@@ -1765,10 +1765,10 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
         {
             GetKeyIndexAndAlpha(pNode->m_nVisemeIndex / 24.0f, pNode, nKey, a);
             GetQuaternionFromIndexLocation(nKey, pNode, qValue);
-            fWeight = (pnWeights + nCount)[pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
+            fWeight = pnWeights[nCount + pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
             if (fBlend >= ANIMATION_TRANSITION_TIME_LIMIT)
             {
-                fWeight0 = (pnPreviousWeights + nCount)[pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
+                fWeight0 = pnPreviousWeights[nCount + pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
                 fWeight = Interpolate(fWeight0, fWeight, fBlend);
             }
             GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, a);

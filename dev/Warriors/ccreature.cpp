@@ -2064,7 +2064,7 @@ void CCreature::Deactivate(BOOL bKeepActive)
     }
     if (GetAnimBase())
     {
-        if (m_aBitArray[0] & (1 << GAMEOBJECT_BIT_ANIMATION_LOCKED))
+        if (GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED))
         {
             g_pAppBase->GetCampaign()->m_pStuntModelManager->Clean(this);
         }
@@ -3597,7 +3597,7 @@ void CCreature::Unhilite()
 // PC 0x004C8980
 void CCreature::AnimateGob()
 {
-    if (!m_pAnimBase || (m_aBitArray[0] & (1 << GAMEOBJECT_BIT_ANIMATION_LOCKED)))
+    if (!m_pAnimBase || GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED))
     {
         return;
     }
@@ -6599,10 +6599,10 @@ BOOL CCreature::SafePoint(const Vector& vPoint, BOOL bIgnoreActions, OBJECT_ID o
     {
         if (pObject != this && pObject->IsActive() && !pObject->AsCCreature()->GetDead() && pObject->GetId() != oidIgnore && (!pArea || pObject->AsCCreature()->GetRoom() == nRoom))
         {
-            if ((bIgnoreActions && !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_NO_COLLIDE))) ||
+            if ((bIgnoreActions && !pObject->GetBit(GAMEOBJECT_BIT_NO_COLLIDE)) ||
                 (pObject->AsCCreature()->GetCGameObject_AI()->GetCurrentActionId() != ACTION_MOVETOPOINT &&
                  pObject->AsCCreature()->GetCGameObject_AI()->GetCurrentActionId() != ACTION_JUMPTOPOINT &&
-                 !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_NO_COLLIDE))))
+                 !pObject->GetBit(GAMEOBJECT_BIT_NO_COLLIDE)))
             {
                 vDistance = pObject->AsCCreature()->m_cPositional.GetPosition() - vPoint;
                 float fRange = pObject->AsCCreature()->GetPersonalSpace() + m_fPersonalSpace;
@@ -7130,7 +7130,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                 m_pAnimBase->LoadModel(*pModel, ANIMBASE_MODEL_BODY);
                 if (m_bEnableOrientationChange)
                 {
-                    m_aBitArray[0] &= ~(1 << GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
+                    ClearBit(GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
                     m_cAnimationController.SetAnimation(ANIMATION_DEAD_BACK2_PERM, 1.0f, FALSE);
                 }
                 GetAnimBase()->AttachToScene(GetArea()->GetScene());

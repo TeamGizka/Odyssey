@@ -28126,7 +28126,7 @@ int CVirtualMachineCommands::ExecuteCommandSetGameSpeed(int nCommandId, int nPar
     //
     //
     //
-    g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->MultiplySceneSpeed(fTimeFactor, 3, true);
+    g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->MultiplySceneSpeed(fTimeFactor, Scene::SCENE_SPEED_OBJECTS | Scene::SCENE_SPEED_ENVIRONMENT, true);
     float fCurrentTimeFactor = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetTimeFactor();
     if (fCurrentTimeFactor < 1.0f)
     {

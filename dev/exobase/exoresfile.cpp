@@ -250,7 +250,7 @@ BOOL CExoKeyTable::AddDirectoryContents(BOOL bPopulateTable)
         m_nTableEntries = (unsigned long)(nFiles * 1.5f);
     }
 
-    if (m_nTableEntries != 0 && m_nTableEntries == (m_nTableEntries >> 1) * 2)
+    if (m_nTableEntries != 0 && m_nTableEntries == (m_nTableEntries / 2) * 2)
     {
         m_nTableEntries++;
     }
@@ -370,7 +370,7 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bPopulateTable)
     {
         m_nTableEntries = (unsigned long)(cHeader.nEntryCount * 1.5f);
     }
-            if (m_nTableEntries != 0 && m_nTableEntries == (m_nTableEntries >> 1) * 2)
+            if (m_nTableEntries != 0 && m_nTableEntries == (m_nTableEntries / 2) * 2)
     {
         m_nTableEntries++;
     }
@@ -526,7 +526,7 @@ BOOL CExoKeyTable::FinishResourceImageContents(BOOL bPopulateTable)
     {
         m_nTableEntries = (unsigned long)(pHeader->m_nEntryCount * 1.5f);
     }
-            if (m_nTableEntries != 0 && m_nTableEntries == (m_nTableEntries >> 1) * 2)
+            if (m_nTableEntries != 0 && m_nTableEntries == (m_nTableEntries / 2) * 2)
     {
         m_nTableEntries++;
     }
@@ -1292,7 +1292,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
         m_nTableEntries = (unsigned long)(cHeader.nKeyCount * 1.5f);
     }
 
-    if (m_nTableEntries != 0 && m_nTableEntries == (m_nTableEntries >> 1) * 2)
+    if (m_nTableEntries != 0 && m_nTableEntries == (m_nTableEntries / 2) * 2)
     {
         m_nTableEntries++;
     }

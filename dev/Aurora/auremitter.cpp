@@ -1319,7 +1319,7 @@ void PartEmitter::RenderStandard()
             {
                 RenderParticle& particle = m_lstRenderParticles.m_pList[i];
                 particle.m_pEmitter = this;
-                memcpy(particle.m_aVertices, &pBuffer[4 * i], 4 * sizeof(RenderVertexVTC));
+                memcpy(particle.m_aVertices, &pBuffer[4 * i], sizeof(particle.m_aVertices));
             }
         }
         else
@@ -1401,8 +1401,8 @@ void PartEmitter::RenderLinked()
         int nFrame = pParticle->m_nFrame;
         int nRow = nFrame / nXGrid;
         int nColumn = nFrame - nXGrid * nRow;
-        DWORD nColor = ((((((DWORD)((fObjectAlpha * fAlpha) * 255.0f) << 8) | (DWORD)(vColor.m_fX * 255.0f)) << 8) |
-                         (DWORD)(vColor.m_fY * 255.0f)) << 8) | (DWORD)(vColor.m_fZ * 255.0f);
+        DWORD nColor = ((DWORD)((fObjectAlpha * fAlpha) * 255.0f) << 24) | ((DWORD)(vColor.m_fX * 255.0f) << 16) |
+                       ((DWORD)(vColor.m_fY * 255.0f) << 8) | (DWORD)(vColor.m_fZ * 255.0f);
         //
         RenderVertexVTC* pVertex = &pBuffer[4 * i];
         RenderVertexVTC* pLast = pVertex - 1;
@@ -1481,7 +1481,7 @@ void PartEmitter::RenderLinked()
         {
             RenderParticle& particle = m_lstRenderParticles.m_pList[i];
             particle.m_pEmitter = this;
-            memcpy(particle.m_aVertices, &pBuffer[4 * i], 4 * sizeof(RenderVertexVTC));
+            memcpy(particle.m_aVertices, &pBuffer[4 * i], sizeof(particle.m_aVertices));
         }
     }
     else
@@ -1562,8 +1562,8 @@ void PartEmitter::RenderMotionBlurred()
         int nRow = nFrame / nXGrid;
         int nColumn = nFrame - nXGrid * nRow;
         int nVertex = 4 * i;
-        DWORD nColor = (((((((DWORD)((fObjectAlpha * fAlpha) * 255.0f)) << 8) | (DWORD)(vColor.m_fX * 255.0f)) << 8) | (DWORD)(vColor.m_fY * 255.0f)) << 8) | (DWORD)(vColor.m_fZ * 255.0f);
-        DWORD nTailColor = (((((((DWORD)((fObjectAlpha * fAlpha * fTailAlpha) * 255.0f)) << 8) | (DWORD)(vColor.m_fX * 255.0f)) << 8) | (DWORD)(vColor.m_fY * 255.0f)) << 8) | (DWORD)(vColor.m_fZ * 255.0f);
+        DWORD nColor = ((DWORD)((fObjectAlpha * fAlpha) * 255.0f) << 24) | ((DWORD)(vColor.m_fX * 255.0f) << 16) | ((DWORD)(vColor.m_fY * 255.0f) << 8) | (DWORD)(vColor.m_fZ * 255.0f);
+        DWORD nTailColor = ((DWORD)((fObjectAlpha * fAlpha * fTailAlpha) * 255.0f) << 24) | ((DWORD)(vColor.m_fX * 255.0f) << 16) | ((DWORD)(vColor.m_fY * 255.0f) << 8) | (DWORD)(vColor.m_fZ * 255.0f);
         int j;
         for (j = 0; j < 2; j++)
             pBuffer[4 * i + j].color = nColor;
@@ -1603,7 +1603,7 @@ void PartEmitter::RenderMotionBlurred()
         {
             RenderParticle& particle = m_lstRenderParticles.m_pList[i];
             particle.m_pEmitter = this;
-            memcpy(particle.m_aVertices, &pBuffer[4 * i], 4 * sizeof(RenderVertexVTC));
+            memcpy(particle.m_aVertices, &pBuffer[4 * i], sizeof(particle.m_aVertices));
         }
     }
     else

@@ -403,7 +403,7 @@ void ImageWriteTGA(char* sFileName, int nWidth, int nHeight, int nBPP,
     header.nDescriptor = 0;
 
     FILE* pFile = fopen(sFileName, "wb");
-    fwrite(&header, 0x12, 1, pFile);
+    fwrite(&header, sizeof(header), 1, pFile);
     nSize = nBPP * nHeight * nWidth;
     pBuffer = ImageDup(pImage, nWidth, nHeight, nBPP, FALSE);
     ImageFlipY(pBuffer, nWidth, nHeight, nBPP);
@@ -646,7 +646,7 @@ int ImageReadTGAHeader(FILE* pFile, int* pnWidth, int* pnHeight, int* pnBPP)
 {
     TGAHeader header;
 
-    fread(&header, 18, 1, pFile);
+    fread(&header, sizeof(header), 1, pFile);
     *pnWidth = header.nWidth;
     *pnHeight = header.nHeight;
     *pnBPP = header.nBitsPerPixel >> 3;

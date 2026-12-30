@@ -2577,7 +2577,7 @@ void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& 
     pvcCylinderRenderVerts = (RenderVertexVC*)LockPool(nCylinderVertexToken, 0, 0, D3DLOCK_DISCARD);
     for (i = 0; i < CYLINDER_VERTICES; i++)
     {
-        int nColor = (((0xFFFFFF00 | (int)(vColor.m_fX * 255.0f)) << 8 | (int)(vColor.m_fY * 255.0f)) << 8) | (int)(vColor.m_fZ * 255.0f);
+        int nColor = 0xFF000000 | ((int)(vColor.m_fX * 255.0f) << 16) | ((int)(vColor.m_fY * 255.0f) << 8) | (int)(vColor.m_fZ * 255.0f);
         pvcCylinderRenderVerts[i].color = nColor;
     }
     UnlockPool(nCylinderVertexToken);
@@ -2786,7 +2786,7 @@ void D3DRender::DrawSphere(float fRadius, const Vector& vCenter, const Vector& v
     pvcSphereRenderVerts = (RenderVertexVC*)LockPool(nSphereVertexToken, 0, 0, D3DLOCK_DISCARD);
     for (i = 0; i < SPHERE_VERTICES; i++)
     {
-        pvcSphereRenderVerts[i].color = (((0xFFFFFF00 | (int)(vColor.m_fX * 255.0f)) << 8 | (int)(vColor.m_fY * 255.0f)) << 8) | (int)(vColor.m_fZ * 255.0f);
+        pvcSphereRenderVerts[i].color = 0xFF000000 | ((int)(vColor.m_fX * 255.0f) << 16) | ((int)(vColor.m_fY * 255.0f) << 8) | (int)(vColor.m_fZ * 255.0f);
     }
     UnlockPool(nSphereVertexToken);
 
@@ -8082,7 +8082,7 @@ void D3DRender::MakeNormalizationCubeMap(int nSize)
                 DWORD r = (DWORD)((n.x + 1.0f) * 127.5);
                 DWORD g = (DWORD)((n.y + 1.0f) * 127.5);
                 DWORD b = (DWORD)((n.z + 1.0f) * 127.5);
-                *pPixel++ = (((0x7f00 | r) << 8) | g) << 8 | b;
+                *pPixel++ = 0x7f000000 | (r << 16) | (g << 8) | b;
             }
         }
         D3DLOCKED_RECT lock;

@@ -3,7 +3,7 @@
 #include "aurtexman.h"
 #include "aurmodel.h"
 #include "aurdraw.h"
-
+#include "vertconv.h"
 #include "aurscene.h"
 #include "aurmaterial.h"
 #include "aurcamera.h"
@@ -291,12 +291,12 @@ void PartCloth::SetupVertexArrays()
     Model* pModel = pNode->m_pModel->AsModel();
     D3DRender::SetInterleavedBuffer(pNode->m_pVertexData->m_anStride[0], 0, m_nVertexPool, pNode->m_nVertexCount,
                                     pNode, m_nVertexOffset, 0);
-    for (unsigned long nStream = 0; nStream < 4; ++nStream)
+    for (unsigned long nStream = 0; nStream < MODEL_STREAM_COUNT; ++nStream)
     {
         if (nStream != 0)
         {
             D3DRender::SetInterleavedBuffer(pNode->m_pVertexData->m_anStride[nStream], 0,
-                                            pModel->m_pnVertexPools[nStream * 3 + pNode->m_pVertexData->m_anPoolIndex[nStream]],
+                                            pModel->m_pnVertexPools[nStream * MODEL_STREAM_USAGES + pNode->m_pVertexData->m_anPoolIndex[nStream]],
                                             pNode->m_nVertexCount, pNode, pNode->m_pVertexData->m_anOffset[nStream], nStream);
         }
     }
@@ -3203,12 +3203,12 @@ void PartTriMesh::SetupVertexArrays()
 {
     MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pMdlNode;
     unsigned long* pnPools = pNode->m_pModel->AsModel()->m_pnVertexPools;
-    for (int nStream = 0; nStream < 4; nStream++)
+    for (int nStream = 0; nStream < MODEL_STREAM_COUNT; nStream++)
     {
         int nPool = pNode->m_pVertexData->m_anPoolIndex[nStream];
         if (nPool != 2)
         {
-            g_CurVertToken[nStream] = pnPools[nStream * 3 + nPool];
+            g_CurVertToken[nStream] = pnPools[nStream * MODEL_STREAM_USAGES + nPool];
             D3DRender::SetInterleavedBuffer(pNode->m_pVertexData->m_anStride[nStream], pNode->m_nVertexFormat,
                                             g_CurVertToken[nStream], pNode->m_nVertexCount, pNode,
                                             pNode->m_pVertexData->m_anOffset[nStream], nStream);

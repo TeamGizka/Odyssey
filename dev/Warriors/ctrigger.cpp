@@ -2097,7 +2097,7 @@ void CTriggerList::TimeStopAllCombatAreas(BOOL bStop)
         g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_TIME_STOPPED, FALSE);
     }
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-    pArea->GetScene()->MultiplySceneSpeed(fFactor, 3, true);
+    pArea->GetScene()->MultiplySceneSpeed(fFactor, Scene::SCENE_SPEED_OBJECTS | Scene::SCENE_SPEED_ENVIRONMENT, true);
 }
 
 // PC 0x004FBEA0

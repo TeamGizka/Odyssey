@@ -230,38 +230,38 @@ BOOL CResLTR::OnResourceServiced()
 
     pData = (unsigned char*)((LTRHeader*)m_pResource + 1);
     m_pData = pData;
-    memcpy(m_pnLetterTable, pData, 4 * m_pLTRData->m_nLetterCount);
-    unsigned long nTableSize = 4 * m_pLTRData->m_nLetterCount;
+    memcpy(m_pnLetterTable, pData, m_pLTRData->m_nLetterCount * sizeof(float));
+    unsigned long nTableSize = m_pLTRData->m_nLetterCount * sizeof(float);
     memcpy(m_pnLetterTable2, &pData[nTableSize], nTableSize);
-    nOffset = 4 * m_pLTRData->m_nLetterCount + nTableSize;
+    nOffset = m_pLTRData->m_nLetterCount * sizeof(float) + nTableSize;
     memcpy(m_pnLetterTable3, &pData[nOffset],
-           4 * m_pLTRData->m_nLetterCount);
-    nOffset += 4 * m_pLTRData->m_nLetterCount;
+           m_pLTRData->m_nLetterCount * sizeof(float));
+    nOffset += m_pLTRData->m_nLetterCount * sizeof(float);
     for (i = 0; i < m_pLTRData->m_nLetterCount; ++i)
     {
         memcpy(m_ppnLetterTable[i], &pData[nOffset],
-               4 * m_pLTRData->m_nLetterCount);
-        nOffset += 4 * m_pLTRData->m_nLetterCount;
+               m_pLTRData->m_nLetterCount * sizeof(float));
+        nOffset += m_pLTRData->m_nLetterCount * sizeof(float);
         memcpy(m_ppnLetterTable2[i], &pData[nOffset],
-               4 * m_pLTRData->m_nLetterCount);
-        nOffset += 4 * m_pLTRData->m_nLetterCount;
+               m_pLTRData->m_nLetterCount * sizeof(float));
+        nOffset += m_pLTRData->m_nLetterCount * sizeof(float);
         memcpy(m_ppnLetterTable3[i], &pData[nOffset],
-               4 * m_pLTRData->m_nLetterCount);
-        nOffset += 4 * m_pLTRData->m_nLetterCount;
+               m_pLTRData->m_nLetterCount * sizeof(float));
+        nOffset += m_pLTRData->m_nLetterCount * sizeof(float);
     }
     for (i = 0; i < m_pLTRData->m_nLetterCount; ++i)
     {
         for (j = 0; j < m_pLTRData->m_nLetterCount; ++j)
         {
             memcpy(m_pppnLetterTable[i][j], &pData[nOffset],
-                   4 * m_pLTRData->m_nLetterCount);
-            nOffset += 4 * m_pLTRData->m_nLetterCount;
+                   m_pLTRData->m_nLetterCount * sizeof(float));
+            nOffset += m_pLTRData->m_nLetterCount * sizeof(float);
             memcpy(m_pppnLetterTable2[i][j], &pData[nOffset],
-                   4 * m_pLTRData->m_nLetterCount);
-            nOffset += 4 * m_pLTRData->m_nLetterCount;
+                   m_pLTRData->m_nLetterCount * sizeof(float));
+            nOffset += m_pLTRData->m_nLetterCount * sizeof(float);
             memcpy(m_pppnLetterTable3[i][j], &pData[nOffset],
-                   4 * m_pLTRData->m_nLetterCount);
-            nOffset += 4 * m_pLTRData->m_nLetterCount;
+                   m_pLTRData->m_nLetterCount * sizeof(float));
+            nOffset += m_pLTRData->m_nLetterCount * sizeof(float);
         }
     }
     if (nOffset > m_nDataSize)

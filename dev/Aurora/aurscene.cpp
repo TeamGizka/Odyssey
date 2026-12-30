@@ -2585,16 +2585,16 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         float fGreen = light.m_vShadowColor.m_fY;
         float fBlue = light.m_vShadowColor.m_fZ;
         *(Vector*)pVertices[0].position = vPosition - vDirection * fHalfWidth + vAcross * 0.75f;
-        DWORD nEdgeColor = (int)(fBlue * 255.0f) |
-                           (((int)(fGreen * 255.0f) |
-                             ((int)(fRed * 255.0f) << 8)) << 8);
+        DWORD nEdgeColor = ((int)(fRed * 255.0f) << 16) |
+                           ((int)(fGreen * 255.0f) << 8) |
+                           (int)(fBlue * 255.0f);
         pVertices[0].color = nEdgeColor;
         *(Vector*)pVertices[1].position = *(Vector*)pVertices[0].position + vDirection * (fFadeStart + fHalfWidth);
         pVertices[1].color = nEdgeColor;
         *(Vector*)pVertices[2].position = *(Vector*)pVertices[0].position - vAcross * 0.25f;
         float fCoreAlpha = fAlpha - (fGap - fHalfWidth) * fFadePerMeter;
-        DWORD nCoreColor = (int)(fBlue * 255.0f) | (((int)(fGreen * 255.0f) |
-                           (((int)(fRed * 255.0f) | ((int)(fCoreAlpha * 255.0f) << 8)) << 8)) << 8);
+        DWORD nCoreColor = ((int)(fCoreAlpha * 255.0f) << 24) | ((int)(fRed * 255.0f) << 16) |
+                           ((int)(fGreen * 255.0f) << 8) | (int)(fBlue * 255.0f);
         pVertices[2].color = nCoreColor;
         *(Vector*)pVertices[3].position = *(Vector*)pVertices[1].position - vAcross * 0.25f;
         pVertices[3].color = nCoreColor;
@@ -2712,10 +2712,10 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
     float fRed = pLight->m_vShadowColor.m_fX;
     float fGreen = pLight->m_vShadowColor.m_fY;
     float fBlue = pLight->m_vShadowColor.m_fZ;
-    DWORD nColor = (DWORD)(m_FocusGob.m_pLightContainer->m_fShadowAlpha * 255.0f);
-    nColor = (nColor << 8) | (int)(fRed * 255.0f);
-    nColor = (nColor << 8) | (int)(fGreen * 255.0f);
-    nColor = (nColor << 8) | (int)(fBlue * 255.0f);
+    DWORD nColor = ((DWORD)(m_FocusGob.m_pLightContainer->m_fShadowAlpha * 255.0f) << 24) |
+                   ((int)(fRed * 255.0f) << 16) |
+                   ((int)(fGreen * 255.0f) << 8) |
+                   (int)(fBlue * 255.0f);
     if (g_bShadowBlurThisFrame)
     {
         //
@@ -2909,8 +2909,8 @@ void Scene::RenderStencilShadowsForThisLight(PartLight& light, float fOpacity, i
     float fGreen = light.m_vShadowColor.m_fY;
     float fBlue = light.m_vShadowColor.m_fZ;
     int nAlpha = (int)((fOpacity * STENCIL_SHADOW_OPACITY) * 255.0f);
-    pVertices[0].color = (((((nAlpha << 8) | (int)(fRed * 255.0f)) << 8) | (int)(fGreen * 255.0f)) << 8) | (int)(fBlue * 255.0f);
-    DWORD nEdgeColor = ((((int)(fRed * 255.0f) << 8) | (int)(fGreen * 255.0f)) << 8) | (int)(fBlue * 255.0f);
+    pVertices[0].color = (nAlpha << 24) | ((int)(fRed * 255.0f) << 16) | ((int)(fGreen * 255.0f) << 8) | (int)(fBlue * 255.0f);
+    DWORD nEdgeColor = ((int)(fRed * 255.0f) << 16) | ((int)(fGreen * 255.0f) << 8) | (int)(fBlue * 255.0f);
     for (int i = 0; i < STENCIL_SHADOW_VERTICES - 1; i++)
     {
         float fAngle = i * STENCIL_SHADOW_ANGLE_STEP;
@@ -3962,7 +3962,7 @@ void Scene::RenderLensFlares()
             roundToInt(nRed, vColor.m_fX * 255.0f);
             roundToInt(nGreen, vColor.m_fY * 255.0f);
             roundToInt(nBlue, vColor.m_fZ * 255.0f);
-            unsigned long nColor = nBlue | ((nGreen | ((nRed | (0xFFFFFF << 8)) << 8)) << 8);
+            unsigned long nColor = 0xFF000000 | (nRed << 16) | (nGreen << 8) | nBlue;
             for (int k = 0; k < 4; k++)
             {
                 pVertices[k].color = nColor;
@@ -4515,19 +4515,19 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
             if (fAngle < BOX_ROTATION_THRESHOLD)
             {
                 //
-                float* pFirst = (float*)(pVertices + nOffset + nPositionOffset);
-                vTransformed.m_fX = pFirst[0];
-                vTransformed.m_fY = pFirst[1];
-                vTransformed.m_fZ = pFirst[2];
+                Vector* pFirst = (Vector*)(pVertices + nOffset + nPositionOffset);
+                vTransformed.m_fX = pFirst->m_fX;
+                vTransformed.m_fY = pFirst->m_fY;
+                vTransformed.m_fZ = pFirst->m_fZ;
                 vMin = vTransformed;
                 vMax = vTransformed;
                 for (i = 1; i < pNode->m_nVertexCount; i++)
                 {
                     unsigned long nVertexOffset = nOffset + i * nStride;
-                    float* pVertex = (float*)(pVertices + nVertexOffset + nPositionOffset);
-                    vTransformed.m_fX = pVertex[0];
-                    vTransformed.m_fY = pVertex[1];
-                    vTransformed.m_fZ = pVertex[2];
+                    Vector* pVertex = (Vector*)(pVertices + nVertexOffset + nPositionOffset);
+                    vTransformed.m_fX = pVertex->m_fX;
+                    vTransformed.m_fY = pVertex->m_fY;
+                    vTransformed.m_fZ = pVertex->m_fZ;
                     EXTEND_BOX(vMin, vMax, vTransformed);
                 }
                 Vector vNewMinimum(0.0f, 0.0f, 0.0f);
@@ -4540,10 +4540,10 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
             }
             else
             {
-                float* pFirst = (float*)(pVertices + nOffset + nPositionOffset);
-                float fX = pFirst[0];
-                float fY = pFirst[1];
-                float fZ = pFirst[2];
+                Vector* pFirst = (Vector*)(pVertices + nOffset + nPositionOffset);
+                float fX = pFirst->m_fX;
+                float fY = pFirst->m_fY;
+                float fZ = pFirst->m_fZ;
                 vVertex.m_fX = fX;
                 vVertex.m_fY = fY;
                 vVertex.m_fZ = fZ;
@@ -4553,10 +4553,10 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
                 for (i = 1; i < pNode->m_nVertexCount; i++)
                 {
                     unsigned long nVertexOffset = nOffset + i * nStride;
-                    float* pVertex = (float*)(pVertices + nVertexOffset + nPositionOffset);
-                    float fX = pVertex[0];
-                    float fY = pVertex[1];
-                    float fZ = pVertex[2];
+                    Vector* pVertex = (Vector*)(pVertices + nVertexOffset + nPositionOffset);
+                    float fX = pVertex->m_fX;
+                    float fY = pVertex->m_fY;
+                    float fZ = pVertex->m_fZ;
                     vVertex.m_fX = fX;
                     vVertex.m_fY = fY;
                     vVertex.m_fZ = fZ;
@@ -6073,11 +6073,11 @@ bool AurSetGlobalWindGustMax(float fGustMax)
 void Scene::SetSceneSpeed(float fSpeed, int nChannel, bool bImmediate)
 {
     int i;
-    if (nChannel & 2)
+    if (nChannel & SCENE_SPEED_ENVIRONMENT)
     {
         SetEnvironmentSpeed(fSpeed);
     }
-    if (nChannel & 1)
+    if (nChannel & SCENE_SPEED_OBJECTS)
     {
         m_fSceneSpeed = fSpeed;
         if (bImmediate)
