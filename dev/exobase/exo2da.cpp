@@ -503,13 +503,13 @@ const char* C2DA::GetCharStarEntryImpl(int nRow, int nColumn) const
 // PC 0x006582E0
 BOOL C2DA::GetCExoStringEntry(int nRow, int nColumn, CExoString* pString) const
 {
-    if (nRow >= 0 && nRow < m_nNumRows && nColumn >= 0 && nColumn < m_nNumColumns)
+    if (nRow < 0 || nRow >= m_nNumRows || nColumn < 0 || nColumn >= m_nNumColumns)
     {
-        return GetCExoStringEntryImpl(nRow, nColumn, pString);
+        *pString = m_sDefaultValue;
+        return FALSE;
     }
 
-    *pString = m_sDefaultValue;
-    return FALSE;
+    return GetCExoStringEntryImpl(nRow, nColumn, pString);
 }
 
 // PC 0x00658320
@@ -519,13 +519,13 @@ BOOL C2DA::GetCExoStringEntry(const CExoString& sRowLabel, const CExoString& sCo
     int nRow = GetRowIndex(sRowLabel);
     int nColumn = GetColumnIndex(sColumnLabel);
 
-    if (nRow != -1 && nColumn != -1)
+    if (nRow == -1 || nColumn == -1)
     {
-        return GetCExoStringEntryImpl(nRow, nColumn, pString);
+        *pString = m_sDefaultValue;
+        return FALSE;
     }
 
-    *pString = m_sDefaultValue;
-    return FALSE;
+    return GetCExoStringEntryImpl(nRow, nColumn, pString);
 }
 
 // PC 0x00658370
@@ -533,13 +533,13 @@ BOOL C2DA::GetCExoStringEntry(int nRow, const CExoString& sColumnLabel, CExoStri
 {
     int nColumn = GetColumnIndex(sColumnLabel);
 
-    if (nRow >= 0 && nRow < m_nNumRows && nColumn != -1)
+    if (nRow < 0 || nRow >= m_nNumRows || nColumn == -1)
     {
-        return GetCExoStringEntryImpl(nRow, nColumn, pString);
+        *pString = m_sDefaultValue;
+        return FALSE;
     }
 
-    *pString = m_sDefaultValue;
-    return FALSE;
+    return GetCExoStringEntryImpl(nRow, nColumn, pString);
 }
 
 // PC 0x006583C0
@@ -547,13 +547,13 @@ BOOL C2DA::GetCExoStringEntry(const CExoString& sRowLabel, int nColumn, CExoStri
 {
     int nRow = GetRowIndex(sRowLabel);
 
-    if (nRow != -1 && nColumn >= 0 && nColumn < m_nNumColumns)
+    if (nRow == -1 || nColumn < 0 || nColumn >= m_nNumColumns)
     {
-        return GetCExoStringEntryImpl(nRow, nColumn, pString);
+        *pString = m_sDefaultValue;
+        return FALSE;
     }
 
-    *pString = m_sDefaultValue;
-    return FALSE;
+    return GetCExoStringEntryImpl(nRow, nColumn, pString);
 }
 
 // Dead code: not in the PC executable
@@ -611,25 +611,25 @@ void C2DA::SetCharStarEntryImpl(int nRow, int nColumn, const char* sValue)
 BOOL C2DA::SetCExoStringEntry(int nRow, int nColumn, const CExoString& sValue)
 {
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
-    if (nRow >= 0 && nRow < m_nNumRows && nColumn >= 0 && nColumn < m_nNumColumns)
+    if (nRow < 0 || nRow >= m_nNumRows || nColumn < 0 || nColumn >= m_nNumColumns)
     {
-        SetCExoStringEntryImpl(nRow, nColumn, sValue);
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    SetCExoStringEntryImpl(nRow, nColumn, sValue);
+    return TRUE;
 }
 
 BOOL C2DA::SetCExoStringEntry(int nRow, int nColumn, const char* sValue)
 {
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
-    if (nRow >= 0 && nRow < m_nNumRows && nColumn >= 0 && nColumn < m_nNumColumns)
+    if (nRow < 0 || nRow >= m_nNumRows || nColumn < 0 || nColumn >= m_nNumColumns)
     {
-        SetCharStarEntryImpl(nRow, nColumn, sValue);
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    SetCharStarEntryImpl(nRow, nColumn, sValue);
+    return TRUE;
 }
 
 BOOL C2DA::SetCExoStringEntry(const CExoString& sRowLabel, const CExoString& sColumnLabel,
@@ -639,13 +639,13 @@ BOOL C2DA::SetCExoStringEntry(const CExoString& sRowLabel, const CExoString& sCo
     int nRow = GetRowIndex(sRowLabel);
     int nColumn = GetColumnIndex(sColumnLabel);
 
-    if (nRow != -1 && nColumn != -1)
+    if (nRow == -1 || nColumn == -1)
     {
-        SetCExoStringEntryImpl(nRow, nColumn, sValue);
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    SetCExoStringEntryImpl(nRow, nColumn, sValue);
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -654,13 +654,13 @@ BOOL C2DA::SetCExoStringEntry(int nRow, const CExoString& sColumnLabel, const CE
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
     int nColumn = GetColumnIndex(sColumnLabel);
 
-    if (nRow >= 0 && nRow < m_nNumRows && nColumn != -1)
+    if (nRow < 0 || nRow >= m_nNumRows || nColumn == -1)
     {
-        SetCExoStringEntryImpl(nRow, nColumn, sValue);
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    SetCExoStringEntryImpl(nRow, nColumn, sValue);
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -669,13 +669,13 @@ BOOL C2DA::SetCExoStringEntry(const CExoString& sRowLabel, int nColumn, const CE
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
     int nRow = GetRowIndex(sRowLabel);
 
-    if (nRow != -1 && nColumn >= 0 && nColumn < m_nNumColumns)
+    if (nRow == -1 || nColumn < 0 || nColumn >= m_nNumColumns)
     {
-        SetCExoStringEntryImpl(nRow, nColumn, sValue);
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    SetCExoStringEntryImpl(nRow, nColumn, sValue);
+    return TRUE;
 }
 
 // PC 0x00658410
@@ -789,15 +789,15 @@ BOOL C2DA::SetFLOATEntry(int nRow, int nColumn, float fValue)
 {
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
 
-    if (nRow >= 0 && nRow < m_nNumRows && nColumn >= 0 && nColumn < m_nNumColumns)
+    if (nRow < 0 || nRow >= m_nNumRows || nColumn < 0 || nColumn >= m_nNumColumns)
     {
-        char szValue[32];
-        sprintf(szValue, "%f", fValue);
-        SetCharStarEntryImpl(nRow, nColumn, szValue);
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    char szValue[32];
+    sprintf(szValue, "%f", fValue);
+    SetCharStarEntryImpl(nRow, nColumn, szValue);
+    return TRUE;
 }
 
 //
@@ -809,15 +809,15 @@ BOOL C2DA::SetFLOATEntry(const CExoString& sRowLabel, const CExoString& sColumnL
     int nRow = GetRowIndex(sRowLabel);
     int nColumn = GetColumnIndex(sColumnLabel);
 
-    if (nRow != -1 && nColumn != -1)
+    if (nRow == -1 || nColumn == -1)
     {
-        char szValue[32];
-        sprintf(szValue, "%f", fValue);
-        SetCharStarEntryImpl(nRow, nColumn, szValue);
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    char szValue[32];
+    sprintf(szValue, "%f", fValue);
+    SetCharStarEntryImpl(nRow, nColumn, szValue);
+    return TRUE;
 }
 
 //
@@ -827,15 +827,15 @@ BOOL C2DA::SetFLOATEntry(int nRow, const CExoString& sColumnLabel, float fValue)
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
     int nColumn = GetColumnIndex(sColumnLabel);
 
-    if (nRow >= 0 && nRow < m_nNumRows && nColumn != -1)
+    if (nRow < 0 || nRow >= m_nNumRows || nColumn == -1)
     {
-        char szValue[32];
-        sprintf(szValue, "%f", fValue);
-        SetCharStarEntryImpl(nRow, nColumn, szValue);
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    char szValue[32];
+    sprintf(szValue, "%f", fValue);
+    SetCharStarEntryImpl(nRow, nColumn, szValue);
+    return TRUE;
 }
 
 //
@@ -845,15 +845,15 @@ BOOL C2DA::SetFLOATEntry(const CExoString& sRowLabel, int nColumn, float fValue)
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
     int nRow = GetRowIndex(sRowLabel);
 
-    if (nRow != -1 && nColumn >= 0 && nColumn < m_nNumColumns)
+    if (nRow == -1 || nColumn < 0 || nColumn >= m_nNumColumns)
     {
-        char szValue[32];
-        sprintf(szValue, "%f", fValue);
-        SetCharStarEntryImpl(nRow, nColumn, szValue);
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    char szValue[32];
+    sprintf(szValue, "%f", fValue);
+    SetCharStarEntryImpl(nRow, nColumn, szValue);
+    return TRUE;
 }
 
 // PC 0x00658500
@@ -976,15 +976,15 @@ BOOL C2DA::SetINTEntry(int nRow, int nColumn, int nValue)
 {
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
 
-    if (nRow >= 0 && nRow < m_nNumRows && nColumn >= 0 && nColumn < m_nNumColumns)
+    if (nRow < 0 || nRow >= m_nNumRows || nColumn < 0 || nColumn >= m_nNumColumns)
     {
-        char szValue[32];
-        sprintf(szValue, "%i", nValue);
-        SetCharStarEntryImpl(nRow, nColumn, szValue);
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    char szValue[32];
+    sprintf(szValue, "%i", nValue);
+    SetCharStarEntryImpl(nRow, nColumn, szValue);
+    return TRUE;
 }
 
 BOOL C2DA::SetINTEntry(const CExoString& sRowLabel, const CExoString& sColumnLabel, int nValue)
@@ -993,15 +993,15 @@ BOOL C2DA::SetINTEntry(const CExoString& sRowLabel, const CExoString& sColumnLab
     int nRow = GetRowIndex(sRowLabel);
     int nColumn = GetColumnIndex(sColumnLabel);
 
-    if (nRow != -1 && nColumn != -1)
+    if (nRow == -1 || nColumn == -1)
     {
-        char szValue[32];
-        sprintf(szValue, "%i", nValue);
-        SetCharStarEntryImpl(nRow, nColumn, szValue);
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    char szValue[32];
+    sprintf(szValue, "%i", nValue);
+    SetCharStarEntryImpl(nRow, nColumn, szValue);
+    return TRUE;
 }
 
 BOOL C2DA::SetINTEntry(int nRow, const CExoString& sColumnLabel, int nValue)
@@ -1009,15 +1009,15 @@ BOOL C2DA::SetINTEntry(int nRow, const CExoString& sColumnLabel, int nValue)
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
     int nColumn = GetColumnIndex(sColumnLabel);
 
-    if (nRow >= 0 && nRow < m_nNumRows && nColumn != -1)
+    if (nRow < 0 || nRow >= m_nNumRows || nColumn == -1)
     {
-        char szValue[32];
-        sprintf(szValue, "%i", nValue);
-        SetCharStarEntryImpl(nRow, nColumn, szValue);
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    char szValue[32];
+    sprintf(szValue, "%i", nValue);
+    SetCharStarEntryImpl(nRow, nColumn, szValue);
+    return TRUE;
 }
 
 BOOL C2DA::SetINTEntry(const CExoString& sRowLabel, int nColumn, int nValue)
@@ -1025,15 +1025,15 @@ BOOL C2DA::SetINTEntry(const CExoString& sRowLabel, int nColumn, int nValue)
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
     int nRow = GetRowIndex(sRowLabel);
 
-    if (nRow != -1 && nColumn >= 0 && nColumn < m_nNumColumns)
+    if (nRow == -1 || nColumn < 0 || nColumn >= m_nNumColumns)
     {
-        char szValue[32];
-        sprintf(szValue, "%i", nValue);
-        SetCharStarEntryImpl(nRow, nColumn, szValue);
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    char szValue[32];
+    sprintf(szValue, "%i", nValue);
+    SetCharStarEntryImpl(nRow, nColumn, szValue);
+    return TRUE;
 }
 
 //
@@ -1049,13 +1049,13 @@ BOOL C2DA::SetINTEntry(const CExoString& sRowLabel, int nColumn, int nValue)
 BOOL C2DA::SetBlankEntry(int nRow, int nColumn)
 {
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
-    if (nRow >= 0 && nRow < m_nNumRows && nColumn >= 0 && nColumn < m_nNumColumns)
+    if (nRow < 0 || nRow >= m_nNumRows || nColumn < 0 || nColumn >= m_nNumColumns)
     {
-        SetCharStarEntryImpl(nRow, nColumn, "");
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    SetCharStarEntryImpl(nRow, nColumn, "");
+    return TRUE;
 }
 
 //
@@ -1066,13 +1066,13 @@ BOOL C2DA::SetBlankEntry(const CExoString& sRowLabel, const CExoString& sColumnL
     int nRow = GetRowIndex(sRowLabel);
     int nColumn = GetColumnIndex(sColumnLabel);
 
-    if (nRow != -1 && nColumn != -1)
+    if (nRow == -1 || nColumn == -1)
     {
-        SetCharStarEntryImpl(nRow, nColumn, "");
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    SetCharStarEntryImpl(nRow, nColumn, "");
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -1081,13 +1081,13 @@ BOOL C2DA::SetBlankEntry(int nRow, const CExoString& sColumnLabel)
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
     int nColumn = GetColumnIndex(sColumnLabel);
 
-    if (nRow >= 0 && nRow < m_nNumRows && nColumn != -1)
+    if (nRow < 0 || nRow >= m_nNumRows || nColumn == -1)
     {
-        SetCharStarEntryImpl(nRow, nColumn, "");
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    SetCharStarEntryImpl(nRow, nColumn, "");
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -1096,13 +1096,13 @@ BOOL C2DA::SetBlankEntry(const CExoString& sRowLabel, int nColumn)
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
     int nRow = GetRowIndex(sRowLabel);
 
-    if (nRow != -1 && nColumn >= 0 && nColumn < m_nNumColumns)
+    if (nRow == -1 || nColumn < 0 || nColumn >= m_nNumColumns)
     {
-        SetCharStarEntryImpl(nRow, nColumn, "");
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    SetCharStarEntryImpl(nRow, nColumn, "");
+    return TRUE;
 }
 
 unsigned long C2DA::GetNextLineLength(char* pBuffer, unsigned long nBufferSize)

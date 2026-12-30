@@ -1973,8 +1973,8 @@ CArtPlaceable* CObjectStorage::GetPlaceableByUniqueId(unsigned long nUniqueId)
         return NULL;
     }
     return pPlaceable;
-    return NULL;
 }
+//
 
 // PC 0x00460630
 unsigned int CObjectStorage::GetListSize(unsigned long nArea, unsigned long nObjectType, BOOL bPersistant)

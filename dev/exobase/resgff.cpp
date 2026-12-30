@@ -1528,48 +1528,45 @@ unsigned long CResGFF::GetListCount(CResList* pList)
 //
 //
 //
-//
-//
-//
 
 // PC 0x00651090
 BOOL CResGFF::GetListElement(CResStruct* pStructure, CResList* pList,
                              unsigned long nIndex)
 {
-    if (pStructure != NULL)
+    if (pStructure == NULL)
     {
-        pStructure->m_nStructIndex = 0xFFFFFFFF;
-        if (pList != NULL)
+        return FALSE;
+    }
+
+    pStructure->m_nStructIndex = 0xFFFFFFFF;
+    if (pList != NULL)
+    {
+        CResGFFField* pField = GetField((CResStruct*)pList, pList->m_nFieldIndex);
+        if (pField != NULL)
         {
-            CResGFFField* pField = GetField((CResStruct*)pList, pList->m_nFieldIndex);
-            if (pField != NULL)
+            if (pField->m_nType == GFF_FIELD_TYPE_LIST)
             {
-                if (pField->m_nType == GFF_FIELD_TYPE_LIST)
+                unsigned long nSize;
+                unsigned long* pIndices = (unsigned long*)GetDataLayoutList(pField, nSize);
+                if (pIndices != NULL && nSize >= 4 * nIndex + 8)
                 {
-                    unsigned long nSize;
-                    unsigned long* pIndices = (unsigned long*)GetDataLayoutList(pField, nSize);
-                    if (pIndices != NULL && nSize >= 4 * nIndex + 8)
+                    unsigned long nStruct = pIndices[nIndex + 1];
+                    if (nIndex < *pIndices && nStruct < m_pHeader->m_nStructCount)
                     {
-                        unsigned long nStruct = pIndices[nIndex + 1];
-                        if (nIndex < *pIndices && nStruct < m_pHeader->m_nStructCount)
-                        {
-                            pStructure->m_nStructIndex = nStruct;
-                            return TRUE;
-                        }
+                        pStructure->m_nStructIndex = nStruct;
+                        return TRUE;
                     }
                 }
-                else
-                {
-                    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
-                }
+            }
+            else
+            {
+                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
             }
         }
     }
     return FALSE;
 }
 
-//
-//
 //
 //
 //
@@ -1602,22 +1599,25 @@ BOOL CResGFF::GetStructFromStruct(CResStruct* pNewStruct, CResStruct* pParent,
     }
 
     pNewStruct->m_nStructIndex = 0xFFFFFFFF;
-    if (pParent != NULL && szLabel != NULL)
+    if (pParent == NULL || szLabel == NULL)
     {
-        unsigned long nField = GetFieldByLabel(pParent, szLabel);
-        CResGFFField* pField = GetField(pParent, nField);
-        if (pField != NULL)
+        return FALSE;
+    }
+
+    unsigned long nField = GetFieldByLabel(pParent, szLabel);
+    CResGFFField* pField = GetField(pParent, nField);
+    if (pField != NULL)
+    {
+        if (pField->m_nType == FIELD_STRUCT)
         {
-            if (pField->m_nType == FIELD_STRUCT)
-            {
-                pNewStruct->m_nStructIndex = pField->m_nDataOrDataOffset;
-                return TRUE;
-            }
-            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
+            pNewStruct->m_nStructIndex = pField->m_nDataOrDataOffset;
+            return TRUE;
         }
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
     }
     return FALSE;
 }
+//
 
 // PC 0x00651120
 BOOL CResGFF::GetTopLevelStruct(CResStruct* pStructure)
@@ -2197,48 +2197,44 @@ CExoLocString CResGFF::ReadFieldCExoLocString(CResStruct* pStructure, char* szLa
 //
 //
 //
-//
-//
-//
-//
 
 // PC 0x00652120
 Quaternion CResGFF::ReadFieldQuaternion(CResStruct* pStructure, char* szLabel,
                                         BOOL& bSuccess, const Quaternion& qDefault)
 {
-    if (pStructure != NULL && szLabel != NULL)
+    if (pStructure == NULL || szLabel == NULL)
     {
-        unsigned long nField = GetFieldByLabel(pStructure, szLabel);
-        CResGFFField* pField = GetField(pStructure, nField);
-        if (pField != NULL)
+        bSuccess = FALSE;
+        return qDefault;
+    }
+
+    unsigned long nField = GetFieldByLabel(pStructure, szLabel);
+    CResGFFField* pField = GetField(pStructure, nField);
+    if (pField != NULL)
+    {
+        if (pField->m_nType == GFF_FIELD_TYPE_ORIENTATION)
         {
-            if (pField->m_nType == GFF_FIELD_TYPE_ORIENTATION)
+            unsigned long nSize;
+            Quaternion* pData = (Quaternion*)GetDataField(pField, nSize);
+            if (pData != NULL && nSize >= 16)
             {
-                unsigned long nSize;
-                Quaternion* pData = (Quaternion*)GetDataField(pField, nSize);
-                if (pData != NULL && nSize >= 16)
-                {
-                    bSuccess = TRUE;
-                    return *pData;
-                }
-                bSuccess = FALSE;
-                return qDefault;
+                bSuccess = TRUE;
+                return *pData;
             }
-            else
-            {
-                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
-            }
+            bSuccess = FALSE;
+            return qDefault;
         }
-        bSuccess = FALSE;
-        return qDefault;
+        else
+        {
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
+        }
     }
-    else
-    {
-        bSuccess = FALSE;
-        return qDefault;
-    }
+    bSuccess = FALSE;
+    return qDefault;
 }
 
+//
+//
 //
 //
 //
@@ -2259,39 +2255,43 @@ Quaternion CResGFF::ReadFieldQuaternion(CResStruct* pStructure, char* szLabel,
 Vector CResGFF::ReadFieldVector(CResStruct* pStructure, char* szLabel,
                                 BOOL& bSuccess, const Vector& vDefault)
 {
-    if (pStructure != NULL && szLabel != NULL)
+    if (pStructure == NULL || szLabel == NULL)
     {
-        unsigned long nField = GetFieldByLabel(pStructure, szLabel);
-        CResGFFField* pField = GetField(pStructure, nField);
-        if (pField != NULL)
+        bSuccess = FALSE;
+        return vDefault;
+    }
+
+    unsigned long nField = GetFieldByLabel(pStructure, szLabel);
+    CResGFFField* pField = GetField(pStructure, nField);
+    if (pField != NULL)
+    {
+        if (pField->m_nType == GFF_FIELD_TYPE_VECTOR)
         {
-            if (pField->m_nType == GFF_FIELD_TYPE_VECTOR)
+            unsigned long nSize;
+            Vector* pData = (Vector*)GetDataField(pField, nSize);
+            if (pData != NULL && nSize >= 12)
             {
-                unsigned long nSize;
-                Vector* pData = (Vector*)GetDataField(pField, nSize);
-                if (pData != NULL && nSize >= 12)
-                {
-                    bSuccess = TRUE;
-                    return *pData;
-                }
-                bSuccess = FALSE;
-                return vDefault;
+                bSuccess = TRUE;
+                return *pData;
             }
-            else
-            {
-                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
-            }
+            bSuccess = FALSE;
+            return vDefault;
         }
-        bSuccess = FALSE;
-        return vDefault;
+        else
+        {
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
+        }
     }
-    else
-    {
-        bSuccess = FALSE;
-        return vDefault;
-    }
+    bSuccess = FALSE;
+    return vDefault;
 }
 
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -2368,17 +2368,17 @@ BOOL CResGFF::AddList(CResList* pList, CResStruct* pStructure, char* szLabel)
 
     unsigned char* pIndices =
         AddDataLayoutList(pField->m_nDataOrDataOffset, 0, 4);
-    if (pIndices == NULL)
+    if (pIndices != NULL)
     {
-        return FALSE;
+        pField->m_nDataOrDataOffset = pIndices - m_pDataLayoutList;
+        unsigned long* pCount = (unsigned long*)pIndices;
+        *pCount = 0;
+        pList->m_nStructIndex = pStructure->m_nStructIndex;
+        pList->m_nFieldIndex = GetFieldByLabel(pStructure, szLabel);
+        return TRUE;
     }
 
-    pField->m_nDataOrDataOffset = pIndices - m_pDataLayoutList;
-    unsigned long* pCount = (unsigned long*)pIndices;
-    *pCount = 0;
-    pList->m_nStructIndex = pStructure->m_nStructIndex;
-    pList->m_nFieldIndex = GetFieldByLabel(pStructure, szLabel);
-    return TRUE;
+    return FALSE;
 }
 
 // PC 0x00651140
@@ -2427,14 +2427,14 @@ BOOL CResGFF::AddListElement(CResStruct* pStructure, CResList* pList,
 
     pField->m_nDataOrDataOffset = pNew - m_pDataLayoutList;
     pStructure->m_nStructIndex = AddStruct(nStructType);
-    if (pStructure->m_nStructIndex == -1)
+    if (pStructure->m_nStructIndex != -1)
     {
-        return FALSE;
+        unsigned long* pListCount = (unsigned long*)pNew;
+        *pListCount = nCount + 1;
+        pListCount[nCount + 1] = pStructure->m_nStructIndex;
+        return TRUE;
     }
-    unsigned long* pListCount = (unsigned long*)pNew;
-    *pListCount = nCount + 1;
-    pListCount[nCount + 1] = pStructure->m_nStructIndex;
-    return TRUE;
+    return FALSE;
 }
 
 // PC 0x00652490
@@ -2464,13 +2464,13 @@ BOOL CResGFF::AddStructToStruct(CResStruct* pNewStruct, CResStruct* pParent,
     }
 
     unsigned long nStruct = AddStruct(nStructType);
-    if (nStruct == -1)
+    if (nStruct != -1)
     {
-        return FALSE;
+        pField->m_nDataOrDataOffset = nStruct;
+        pNewStruct->m_nStructIndex = nStruct;
+        return TRUE;
     }
-    pField->m_nDataOrDataOffset = nStruct;
-    pNewStruct->m_nStructIndex = nStruct;
-    return TRUE;
+    return FALSE;
 }
 
 // PC 0x00652510
@@ -2766,8 +2766,8 @@ BOOL CResGFF::WriteFieldCResRef(CResStruct* pStructure, const CResRef& cValue,
         pData[i] = c;
     }
     return TRUE;
-    return FALSE;
 }
+//
 
 // PC 0x00652820
 BOOL CResGFF::WriteFieldCExoString(CResStruct* pStructure,

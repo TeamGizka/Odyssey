@@ -3019,13 +3019,13 @@ int CVirtualMachine::ReadScriptFile(CExoString* psScript)
         pFile->UnloadFile();
         return 0;
     }
-    else
-    {
-        pFile->m_pRes->Release();
-        pFile->SetResRef("", FALSE);
-    }
+
+    pFile->m_pRes->Release();
+    pFile->SetResRef("", FALSE);
     return VM_ERROR_FILE_NOT_COMPILED_SUCCESSFULLY;
 }
+
+//
 
 // PC 0x00697840
 BOOL CVirtualMachine::RunScript(CExoString* psScript, unsigned long nObjectId,

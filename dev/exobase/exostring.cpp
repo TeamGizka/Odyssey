@@ -501,13 +501,15 @@ char* CExoString::CStr() const
 // PC 0x00653F20
 int CExoString::Find(const CExoString& sString) const
 {
-    if (m_sString != NULL && sString.m_sString != NULL)
+    if (m_sString == NULL || sString.m_sString == NULL)
     {
-        char* szFound = strstr(m_sString, sString.m_sString);
-        if (szFound != NULL)
-        {
-            return szFound - m_sString;
-        }
+        return -1;
+    }
+
+    char* szFound = strstr(m_sString, sString.m_sString);
+    if (szFound != NULL)
+    {
+        return szFound - m_sString;
     }
     return -1;
 }
@@ -515,14 +517,16 @@ int CExoString::Find(const CExoString& sString) const
 // PC 0x00653F50
 int CExoString::Find(char cChar) const
 {
-    if (m_sString != NULL)
+    if (m_sString == NULL)
     {
-        for (int i = 0; m_sString[i] != 0; i++)
+        return -1;
+    }
+
+    for (int i = 0; m_sString[i] != 0; i++)
+    {
+        if (m_sString[i] == cChar)
         {
-            if (m_sString[i] == cChar)
-            {
-                return i;
-            }
+            return i;
         }
     }
     return -1;
@@ -553,22 +557,21 @@ int CExoString::FindReverse(char cChar) const
 
 int CExoString::FindNot(char cChar) const
 {
-    if (m_sString != NULL)
+    if (m_sString == NULL)
     {
-        for (int i = 0; m_sString[i] != 0; i++)
+        return -1;
+    }
+
+    for (int i = 0; m_sString[i] != 0; i++)
+    {
+        if (m_sString[i] != cChar)
         {
-            if (m_sString[i] != cChar)
-            {
-                return i;
-            }
+            return i;
         }
     }
     return -1;
 }
 
-//
-//
-//
 // PC 0x00653FC0
 void CExoString::Format(char* szFormat, ...)
 {
@@ -630,9 +633,6 @@ int CExoString::GetLength() const
     return 0;
 }
 
-//
-//
-//
 // PC 0x006540C0
 void CExoString::Insert(const CExoString& sString, int nPosition)
 {

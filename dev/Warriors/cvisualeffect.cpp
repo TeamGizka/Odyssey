@@ -896,14 +896,16 @@ void CVisualEffect::ApplyTextureReplace()
 {
     CExoString sTexture;
     CGameObject* pTarget = GetTargetGameObject();
-    if (pTarget)
+    if (!pTarget)
     {
-        CAnimBase* pAnimBase = pTarget->GetAnimBase();
-        if (pAnimBase)
-        {
-            pTarget->AsCCreature();
-            pAnimBase->ReplaceTexture("", m_sProgTexture, FALSE, ANIMBASE_MODEL_BODY);
-        }
+        return;
+    }
+
+    CAnimBase* pAnimBase = pTarget->GetAnimBase();
+    if (pAnimBase)
+    {
+        pTarget->AsCCreature();
+        pAnimBase->ReplaceTexture("", m_sProgTexture, FALSE, ANIMBASE_MODEL_BODY);
     }
 }
 
@@ -1294,8 +1296,6 @@ void CVisualEffect::ApplyMotionBlur()
     }
 }
 
-//
-//
 //
 //
 //

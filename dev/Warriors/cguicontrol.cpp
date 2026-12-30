@@ -2955,11 +2955,13 @@ void CGuiListBox::SetScrollBarExtent(int nWidth, BOOL bUpdate)
 
 void CGuiListBox::SetScrollBarOnLeft(BOOL bLeft)
 {
-    if (m_bScrollBarOnLeft != bLeft)
+    if (m_bScrollBarOnLeft == bLeft)
     {
-        m_bScrollBarOnLeft = bLeft;
-        SetScrollBarExtent(m_cScrollBar.m_cExtent.m_nWidth, TRUE);
+        return;
     }
+
+    m_bScrollBarOnLeft = bLeft;
+    SetScrollBarExtent(m_cScrollBar.m_cExtent.m_nWidth, TRUE);
 }
 
 // PC 0x005248A0
@@ -3321,8 +3323,6 @@ void CGuiListBox::SetClickSelectItems(BOOL bClickSelect)
         m_bClickSelectItems = bClickSelect;
     }
 }
-//
-//
 //
 //
 //
@@ -4209,8 +4209,11 @@ void CGuiListBox::Draw(float fElapsed)
                             m_cItemExtent.m_nWidth, m_cItemExtent.m_nHeight,
                             m_vColor, FALSE, 1.0f))
     {
-        if (m_nItemHeight + m_nPadding <= m_cItemExtent.m_nHeight ||
-            m_lItems.GetSize() <= 0 || m_bUnequalItems)
+        if (m_nItemHeight + m_nPadding > m_cItemExtent.m_nHeight && m_lItems.GetSize() > 0 && !m_bUnequalItems)
+        {
+            m_lItems[0]->Draw(fElapsed);
+        }
+        else
         {
             for (int i = 0; i < nCount; i++)
             {
@@ -4231,13 +4234,10 @@ void CGuiListBox::Draw(float fElapsed)
                 }
             }
         }
-        else
-        {
-            m_lItems[0]->Draw(fElapsed);
-        }
         AurGUICloseViewport();
     }
 }
+//
 
 // PC 0x00521BD0
 CGuiControl* CGuiListBox::GetControl(int nIndex)
@@ -4417,13 +4417,13 @@ void CGuiListBox::SetActive(BOOL bActive)
     m_bActive = bActive;
     if (m_bActive)
     {
-        if (m_nSelectedItem != -1 || m_bScrollOnly)
+        if (m_nSelectedItem == -1 && !m_bScrollOnly)
         {
-            OrganizeControls();
+            SetSelectedControl(0, FALSE);
         }
         else
         {
-            SetSelectedControl(0, FALSE);
+            OrganizeControls();
         }
     }
     else if (m_bActivateSelection && GetControl(m_nSelectedItem))

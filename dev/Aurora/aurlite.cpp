@@ -158,15 +158,16 @@ void Reshape(int nWidth, int nHeight)
     {
         nHeight = 1;
     }
-    if (nWidth != 1 && nHeight != 1)
+    if (nWidth == 1 || nHeight == 1)
     {
-        D3DRender::SetViewPort(0, 0, nWidth, nHeight);
-        D3DRender::SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);
-        D3DRender::LoadMatrixIdentity();
-        D3DRender::SetPerspectiveTransform(ViewAngle, (float)nWidth / nHeight, clipnear, clipfar);
-        D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
-        D3DRender::LoadMatrixIdentity();
+        return;
     }
+    D3DRender::SetViewPort(0, 0, nWidth, nHeight);
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);
+    D3DRender::LoadMatrixIdentity();
+    D3DRender::SetPerspectiveTransform(ViewAngle, (float)nWidth / nHeight, clipnear, clipfar);
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
+    D3DRender::LoadMatrixIdentity();
 }
 
 char* reshape(char* sArguments)
@@ -197,7 +198,6 @@ void doconsole(char cKey)
         }
         break;
     case '\t':
-        //
         safestrcpy(comstring, NULL, sizeof(comstring));
         AurPostString(NULL, 0, 1, 1.0f);
         break;

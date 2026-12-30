@@ -166,8 +166,8 @@ void CExoSound::AcquireSoundSet(const CExoString& sSoundSet, CSoundSet** ppSound
     }
     (*ppSoundSet)->m_nReferences++;
     m_lSoundSets.Add(*ppSoundSet);
-    return;
 }
+//
 
 // PC 0x00678250
 void CExoSound::UnacquireSoundSet(CSoundSet** ppSoundSet)

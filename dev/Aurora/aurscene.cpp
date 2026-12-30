@@ -4830,11 +4830,11 @@ int Scene::QueryVisibility(CAurRoom* pRoom, CAurRoom* pVisibleRoom)
 // PC 0x005EB100
 CAurRoom* Scene::GetRoom(int nRoom)
 {
-    if (nRoom < 0 || nRoom >= m_lstRooms.GetSize())
+    if (nRoom >= 0 && nRoom < m_lstRooms.GetSize())
     {
-        return NULL;
+        return m_lstRooms[nRoom];
     }
-    return m_lstRooms[nRoom];
+    return NULL;
 }
 
 // PC 0x005E7A20
@@ -4863,13 +4863,13 @@ void Scene::SetCurrentRoom(CAurRoom* pRoom)
 // PC 0x005EB130
 void Scene::SetCurrentRoom(int nRoom)
 {
-    if (nRoom < 0 || nRoom >= m_lstRooms.GetSize())
+    if (nRoom >= 0 && nRoom < m_lstRooms.GetSize())
     {
-        m_pCurrentRoom = NULL;
+        m_pCurrentRoom = m_lstRooms[nRoom];
     }
     else
     {
-        m_pCurrentRoom = m_lstRooms[nRoom];
+        m_pCurrentRoom = NULL;
     }
 }
 

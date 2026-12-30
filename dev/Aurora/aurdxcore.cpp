@@ -3303,36 +3303,36 @@ void D3DRender::RenderObjectsVTCQuad(unsigned long nPool, int nVertices)
 //
 //
 //
-//
-//
-//
 
 // PC 0x005CA5A0
 void D3DRender::RenderObjectsVTCQuadUP(RenderVertexVTC* pVertices, int nVertices)
 {
     static unsigned short qInd[MAX_QUAD_VERTICES * 6 / 4];
-    if (nVertices != 0)
+    if (nVertices == 0)
     {
-        cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX1]->Enable();
-        SetUpMatrixConstantsForShaders();
-        if (nVertices > MAX_QUAD_VERTICES)
-            nVertices = MAX_QUAD_VERTICES;
-        unsigned short nIndex = 0;
-        for (unsigned short nVertex = 0; nVertex < (unsigned short)nVertices; nVertex += 4)
-        {
-            qInd[nIndex] = nVertex;
-            qInd[nIndex + 1] = nVertex + 1;
-            qInd[nIndex + 2] = nVertex + 2;
-            qInd[nIndex + 3] = nVertex;
-            qInd[nIndex + 4] = nVertex + 2;
-            qInd[nIndex + 5] = nVertex + 3;
-            nIndex += 6;
-        }
-        HRESULT hResult = cm_lpd3dDevice->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST, 0, nVertices, nVertices / 2, qInd,
-                                                                 D3DFMT_INDEX16, pVertices, sizeof(RenderVertexVTC));
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        return;
     }
+
+    cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX1]->Enable();
+    SetUpMatrixConstantsForShaders();
+    if (nVertices > MAX_QUAD_VERTICES)
+        nVertices = MAX_QUAD_VERTICES;
+    unsigned short nIndex = 0;
+    for (unsigned short nVertex = 0; nVertex < (unsigned short)nVertices; nVertex += 4)
+    {
+        qInd[nIndex] = nVertex;
+        qInd[nIndex + 1] = nVertex + 1;
+        qInd[nIndex + 2] = nVertex + 2;
+        qInd[nIndex + 3] = nVertex;
+        qInd[nIndex + 4] = nVertex + 2;
+        qInd[nIndex + 5] = nVertex + 3;
+        nIndex += 6;
+    }
+    HRESULT hResult = cm_lpd3dDevice->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST, 0, nVertices, nVertices / 2, qInd,
+                                                             D3DFMT_INDEX16, pVertices, sizeof(RenderVertexVTC));
+    RenderSystem::LogError(hResult, __FILE__, __LINE__);
 }
+//
 
 // Dead code: not in the PC executable
 void D3DRender::CreateTextureImageRaw(Aurora::AuroraTexParamTargets nTarget, int nLevel, int nComponents, int nWidth,

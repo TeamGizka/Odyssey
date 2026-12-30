@@ -1097,20 +1097,34 @@ void CGuiManager::UnloadGuiSounds()
 // PC 0x0051D6E0
 void CGuiManager::AddPanel(CGuiPanel* pPanel, int nFlags, BOOL bPlaySound)
 {
-    if (pPanel == NULL)
+    if (pPanel != NULL)
     {
-        return;
-    }
-    if (bPlaySound)
-    {
-        PlayGuiSound(pPanel->m_nOpenSound);
-    }
-    if (GetPosInPanelList(pPanel) != -1)
-    {
-        if (pPanel->m_nExitState == CGuiPanel::DELETE_ME || pPanel->m_nExitState != 0)
+        if (bPlaySound)
         {
-            pPanel->m_bToBeDeleted = FALSE;
-            pPanel->m_nExitState = 0;
+            PlayGuiSound(pPanel->m_nOpenSound);
+        }
+        if (GetPosInPanelList(pPanel) != -1)
+        {
+            if (pPanel->m_nExitState == CGuiPanel::DELETE_ME || pPanel->m_nExitState != 0)
+            {
+                pPanel->m_bToBeDeleted = FALSE;
+                pPanel->m_nExitState = 0;
+                if (nFlags & GUI_PANEL_FLAG_PUSH_MODAL)
+                {
+                    PushModalPanel(pPanel);
+                }
+                pPanel->OnPanelAdded();
+                DetermineNeedToDraw();
+            }
+        }
+        else
+        {
+            pPanel->SetModal((nFlags & GUI_PANEL_FLAG_MODAL) != 0);
+            if (pPanel->m_bModal)
+            {
+                m_nBackgroundPanels++;
+            }
+            m_lPanels.Add(pPanel);
             if (nFlags & GUI_PANEL_FLAG_PUSH_MODAL)
             {
                 PushModalPanel(pPanel);
@@ -1119,22 +1133,8 @@ void CGuiManager::AddPanel(CGuiPanel* pPanel, int nFlags, BOOL bPlaySound)
             DetermineNeedToDraw();
         }
     }
-    else
-    {
-        pPanel->SetModal((nFlags & GUI_PANEL_FLAG_MODAL) != 0);
-        if (pPanel->m_bModal)
-        {
-            m_nBackgroundPanels++;
-        }
-        m_lPanels.Add(pPanel);
-        if (nFlags & GUI_PANEL_FLAG_PUSH_MODAL)
-        {
-            PushModalPanel(pPanel);
-        }
-        pPanel->OnPanelAdded();
-        DetermineNeedToDraw();
-    }
 }
+//
 
 // PC 0x0051CC10
 int CGuiManager::GetPosInModalStack(CGuiPanel* pPanel)

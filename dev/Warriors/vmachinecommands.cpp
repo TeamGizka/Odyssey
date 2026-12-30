@@ -25289,25 +25289,25 @@ int CVirtualMachineCommands::ExecuteCommandEndGame(int nCommandId, int nParamete
     {
         return VM_ERROR_STACK_POP;
     }
-    else
-    {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
-        CPanelLoadingScreen* pLoadingScreen = g_pAppBase->GetGuiManager()->GetLoadingScreen();
-        pLoadingScreen->SetMovieName(sEndMovie);
-        g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSteps(1);
-        g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(0);
-        g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
-        g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(0xFFFFFFFF, TRUE);
-        int nScreenIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->GetScreenIndex();
-        int nMovieIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_nMovieIndex;
-        UpdateScreen(FALSE, TRUE);
-        CRebootInfo* pRebootInfo = new CRebootInfoEndGame;
-        pRebootInfo->SetScreenIndex(nScreenIndex);
-        pRebootInfo->SetMovieIndex(nMovieIndex);
-        g_pAppBase->SetRebootInfo(pRebootInfo);
-        return 0;
-    }
+
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
+    CPanelLoadingScreen* pLoadingScreen = g_pAppBase->GetGuiManager()->GetLoadingScreen();
+    pLoadingScreen->SetMovieName(sEndMovie);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSteps(1);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(0);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(0xFFFFFFFF, TRUE);
+    int nScreenIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->GetScreenIndex();
+    int nMovieIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_nMovieIndex;
+    UpdateScreen(FALSE, TRUE);
+    CRebootInfo* pRebootInfo = new CRebootInfoEndGame;
+    pRebootInfo->SetScreenIndex(nScreenIndex);
+    pRebootInfo->SetMovieIndex(nMovieIndex);
+    g_pAppBase->SetRebootInfo(pRebootInfo);
+    return 0;
 }
+
+//
 
 // PC 0x004981A0
 int CVirtualMachineCommands::ExecuteCommandCutsceneTargetPosition(int nCommandId, int nParameters)

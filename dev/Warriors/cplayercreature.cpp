@@ -2618,50 +2618,50 @@ void CPlayerCreature::MovePlayer(float fMoveX, float fMoveY, CActionTrigger cons
             GetPlayerControl()->LeftRight(fMoveY);
             return;
         }
-        else
+
+        m_nSelectionNth = 0;
+        if (m_nDriveState != 1)
         {
-            m_nSelectionNth = 0;
-            if (m_nDriveState != 1)
+            if (m_nDriveState == 0)
             {
-                if (m_nDriveState == 0)
+                ClearAllActions();
+                if (GetAIActive())
                 {
-                    ClearAllActions();
-                    if (GetAIActive())
-                    {
-                        AddAction(ACTION_DRIVE, ACTION_GROUP_NEW);
-                    }
+                    AddAction(ACTION_DRIVE, ACTION_GROUP_NEW);
                 }
-                GetPlayerControl()->UpDown(0.0f);
-                GetPlayerControl()->LeftRight(0.0f);
-                return;
             }
-            if (GetStatus(STATUS_EVASION))
-            {
-                return;
-            }
-            if (GetStatus(STATUS_NO_PLAYER_MOVE))
-            {
-                if (g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BLOCK_BUTTON ||
-                    g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BOTH)
-                {
-                    DoEvasion(fMoveY, -fMoveX);
-                }
-                GetPlayerControl()->UpDown(0.0f);
-                GetPlayerControl()->LeftRight(0.0f);
-                if (!m_nCombatState)
-                {
-                    g_pAppBase->GetAIMaster()->SetOnClickDeadTime(1000);
-                }
-                return;
-            }
-            GetPlayerControl()->UpDown(fMoveX);
-            GetPlayerControl()->LeftRight(fMoveY);
+            GetPlayerControl()->UpDown(0.0f);
+            GetPlayerControl()->LeftRight(0.0f);
             return;
         }
+        if (GetStatus(STATUS_EVASION))
+        {
+            return;
+        }
+        if (GetStatus(STATUS_NO_PLAYER_MOVE))
+        {
+            if (g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BLOCK_BUTTON ||
+                g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BOTH)
+            {
+                DoEvasion(fMoveY, -fMoveX);
+            }
+            GetPlayerControl()->UpDown(0.0f);
+            GetPlayerControl()->LeftRight(0.0f);
+            if (!m_nCombatState)
+            {
+                g_pAppBase->GetAIMaster()->SetOnClickDeadTime(1000);
+            }
+            return;
+        }
+        GetPlayerControl()->UpDown(fMoveX);
+        GetPlayerControl()->LeftRight(fMoveY);
+        return;
     }
     GetPlayerControl()->UpDown(0.0f);
     GetPlayerControl()->LeftRight(0.0f);
 }
+
+//
 
 // PC 0x004EABF0
 void CPlayerCreature::DisplayRewards()

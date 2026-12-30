@@ -2404,17 +2404,17 @@ Part* FindPart(Part* pPart, char* sName)
     {
         return pPart;
     }
-    else
+
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
     {
-        for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
-        {
-            Part* pFound = FindPart(pPart->m_lstChildren[i], sName);
-            if (pFound)
-                return pFound;
-        }
+        Part* pFound = FindPart(pPart->m_lstChildren[i], sName);
+        if (pFound)
+            return pFound;
     }
     return NULL;
 }
+
+//
 // PC 0x005A3180
 void Part::PostProcess(Part* pPart)
 {

@@ -56,13 +56,8 @@ bool ReadNextTimeLineEntry(int& nPosition, int nSize, const char* pData, char* s
 {
     int nLength = 0;
     char cNext;
-    while (true)
+    while ((cNext = pData[nPosition]) != '\n' && cNext != '\r')
     {
-        cNext = pData[nPosition];
-        if (cNext == '\n' || cNext == '\r')
-        {
-            break;
-        }
         sLine[nLength++] = cNext;
         nPosition++;
         if (nPosition >= nSize)
@@ -80,6 +75,11 @@ bool ReadNextTimeLineEntry(int& nPosition, int nSize, const char* pData, char* s
     }
     return true;
 }
+
+//
+//
+//
+//
 
 // PC 0x00691830
 int TokenizeTimeLineEntry(char* sLine, char* sTokens)
