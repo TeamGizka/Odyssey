@@ -297,7 +297,7 @@ public:
     virtual void OnItemRemoved(CCItem* a_pItem);
     bool LoadFromGFF(CResGFF* a_pGFF, CResStruct* a_pStruct, MutableGFFStructInstance* a_pInstance, bool a_bLoadInventory);
     void MoveToLocation(const Math::Vector3f& a_vTarget, bool a_bRun, float a_fRange, bool a_bClearQueue, int a_nDelay);
-    int IsHostileTo(unsigned int a_nTarget) const;
+    BOOL IsHostileTo(unsigned int a_nTarget) const;
     ECBase::ECDynArray<unsigned int> GetPerceivedCreatures(int a_nFilter) const;
     bool CanReachObject(unsigned int a_nTarget, int a_nFlags, bool a_bCheckRoom, CCArea* a_pArea, CCRoom* a_pRoom, const Math::Vector3f& a_vPosition, bool& a_bReachable);
     virtual Messages::MessageType* GetType() const;
@@ -309,8 +309,8 @@ public:
     virtual CCCreature* GetCreature() { return this; }
     virtual int GetAbilityOverride(int a_nAbility, int a_nSource) const { return 0; }
     virtual void ReleaseAppearance();
-    virtual int IsControlLocked() const;
-    virtual int LoadFromTemplate(const CResRef& a_resTemplate, bool a_bLoadInventory, const ECBase::ECString* a_pTag);
+    virtual BOOL IsControlLocked() const;
+    virtual BOOL LoadFromTemplate(const CResRef& a_resTemplate, bool a_bLoadInventory, const ECBase::ECString* a_pTag);
     virtual void InitializeCreature(int a_nReason);
     virtual void SetSelectable(bool bSelectable);
     virtual void SetWeaponState(int nWeaponState);

@@ -613,7 +613,7 @@ void CCCreature::HandleEvent(int nEvent, void* pSource, void* pData, int nParam1
 }
 
 // PC 0x006A27B0
-int CCCreature::LoadFromTemplate(const CResRef& a_resTemplate, bool a_bLoadInventory, const ECBase::ECString* a_pTag)
+BOOL CCCreature::LoadFromTemplate(const CResRef& a_resTemplate, bool a_bLoadInventory, const ECBase::ECString* a_pTag)
 {
     CExoGFF* pGFF = new CExoGFF(a_resTemplate, RESTYPE_UTC);
     if (!pGFF->m_bLoaded)
@@ -737,7 +737,7 @@ unsigned char CCCreature::GetGender() const
 }
 
 // PC 0x006A3660
-int CCCreature::IsControlLocked() const
+BOOL CCCreature::IsControlLocked() const
 {
     if (m_attrStats.GetValue() != NULL)
     {
