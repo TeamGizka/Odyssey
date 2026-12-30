@@ -20,7 +20,15 @@ public:
         return *this;
     }
 
+    ECStringStream& Reset(const wchar_t* a_szString)
+    {
+        m_Stream.clear();
+        m_Stream << a_szString;
+        return *this;
+    }
+
     ECString GetString() const;
+    ECStringStream& Get(wchar_t& a_cCharacter);
     std::wistream::int_type Peek();
     bool AtEnd();
     ECStringStream& GetLine(ECString& a_sLine);

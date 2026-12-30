@@ -2,6 +2,7 @@
 #define IGRAPHICSINTERFACE_H
 
 #include "../Shared/Math/Vector.h"
+#include "../Shared/BaseClasses/ECString.h"
 
 namespace Graphics
 {
@@ -177,6 +178,15 @@ public:
     virtual void AddObject() = 0;
     virtual IWalkmesh* GetWalkmesh() = 0;
     virtual void RemoveObject(void* pObject, int nFlags) = 0;
+};
+
+class IFont
+{
+public:
+    virtual ~IFont() {}
+    virtual void RenderText(const ECBase::ECString& a_sText, int a_nX, int a_nY, unsigned int a_nColor) = 0;
+    virtual void BeginRender() = 0;
+    virtual void EndRender(int a_nPass) = 0;
 };
 
 class IGraphics

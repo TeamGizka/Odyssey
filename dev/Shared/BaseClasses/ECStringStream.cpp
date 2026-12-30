@@ -16,6 +16,13 @@ ECString ECStringStream::GetString() const
     return sResult;
 }
 
+// PC 0x004D29A0
+ECStringStream& ECStringStream::Get(wchar_t& a_cCharacter)
+{
+    m_Stream.get(a_cCharacter);
+    return *this;
+}
+
 // PC 0x004D29C0
 std::wistream::int_type ECStringStream::Peek()
 {
