@@ -148,11 +148,11 @@ float CCREATURE_SUPERRUN_MULTIPLIER = 1.5f;
 // The style whose moves 200 to 202 keep the direction of the creature
 #define STYLE_WITHOUT_REORIENT  5
 void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
-void AttackSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
-void SoundSetEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
-void AmbientSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
-void JumpSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
 
+//
+//
+//
+//
 //
 //
 //
@@ -11786,7 +11786,7 @@ void CCreature::DestroyItem(int nItem, int nCount)
     {
         if (AsCPlayerCreature() && GetCGameObject_Inventory()->FindItem(nItem, NULL))
         {
-            AsCPlayerCreature()->m_cRewardFeedback.m_lLostItems.Add(nItem);
+            AsCPlayerCreature()->m_cRewardFeedback.AddLostItem(nItem);
         }
         DestroyGem(nItem, nCount);
     }
@@ -11802,7 +11802,7 @@ void CCreature::DestroyItem(int nItem, int nCount)
     {
         if (AsCPlayerCreature() && GetCGameObject_Inventory()->FindItem(nItem, NULL))
         {
-            AsCPlayerCreature()->m_cRewardFeedback.m_lLostItems.Add(nItem);
+            AsCPlayerCreature()->m_cRewardFeedback.AddLostItem(nItem);
         }
         DestroyPlotItem(nItem, nCount);
     }

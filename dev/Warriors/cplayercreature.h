@@ -193,15 +193,23 @@ public:
     int GetMoneyEarned() const { return m_nMoneyEarned; }
     CExoArrayList<unsigned short> m_lAcquiredItems; // +8
     CExoArrayList<unsigned short> m_lLostItems;     // +20
-    CExoArrayList<unsigned int> m_lNewStyles;      // +32
+    CExoArrayList<int> m_lNewStyles;               // +32
 
     void GetAcquiredItem(int nIndex, unsigned short& nItem, int& nCount);
     // PC 0x004A0A30
-    void AddNewStyle(unsigned int nStyle)
+    void AddNewStyle(int nStyle)
     {
         m_lNewStyles.AddUnique(nStyle);
     }
-    unsigned int GetNewStyle(int nIndex);
+    int GetNewStyle(int nIndex);
+    void AddLostItem(unsigned short nItem)
+    {
+        m_lLostItems.Add(nItem);
+    }
+    int GetLostItem(int nIndex)
+    {
+        return m_lLostItems[nIndex];
+    }
     void Clear()
     {
         m_cExperienceEarned.m_nAmount = 0;

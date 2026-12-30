@@ -534,7 +534,7 @@ void CRewardFeedback::GetAcquiredItem(int nIndex, unsigned short& nItem, int& nC
 }
 
 // PC 0x004E9790
-unsigned int CRewardFeedback::GetNewStyle(int nIndex)
+int CRewardFeedback::GetNewStyle(int nIndex)
 {
     return m_lNewStyles[nIndex];
 }
@@ -2761,7 +2761,7 @@ void CPlayerCreature::DisplayRewards()
         {
             for (int i = 0; i < m_cRewardFeedback.m_lLostItems.GetSize(); i++)
             {
-                pPanel->RemoveItem(m_cRewardFeedback.m_lLostItems[i]);
+                pPanel->RemoveItem(m_cRewardFeedback.GetLostItem(i));
             }
         }
     }
@@ -5303,7 +5303,7 @@ void CPlayerCreature::InitHenchmen()
 // PC 0x004EEEE0
 void CPlayerCreature::FeedbackLostItem(unsigned short nItem, unsigned char nCount)
 {
-    m_cRewardFeedback.m_lLostItems.Add((int)nItem);
+    m_cRewardFeedback.AddLostItem(nItem);
 }
 
 int CPlayerCreature::GetHenchmanDefaultCombatMode(int nHenchman)
