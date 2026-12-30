@@ -2,6 +2,7 @@
 #define CCREATURE_H
 
 #include "cobject.h"
+#include "m2da.h"
 #include "Inventory.h"
 #include "sscriptevent.h"
 #include "saicommand.h"
@@ -33,6 +34,13 @@ public:
     void Stop();
 };
 
+enum
+{
+    ABILITY_REMOVE_FROM_CREATURE = 1,
+    ABILITY_REMOVE_FROM_PLAYER_STATS = 2,
+    ABILITY_REMOVE_FROM_ALL = 3
+};
+
 class CCCreatureStats : public SmartData::SmartObject
 {
 public:
@@ -51,6 +59,8 @@ public:
     void NotifyPartyChange(int a_nChange, CCCreature* a_pCreature);
     void NotifyPartyRemove(int a_nChange, CCCreature* a_pCreature);
     void CancelModalAbilities(bool a_bAll, int a_nAbility, bool a_bEffects);
+    void AddAbility(int a_nAbility, int a_nType, unsigned int a_nItemId);
+    void RemoveAbility(int a_nAbility, int a_nType, const ECBase::ECString* a_pSourceTag, int a_nRemoveMode);
 
     unsigned char m_aStatsData[160];
     ECBase::ECDynArray<unsigned int> m_aActiveModalAbilities;
@@ -101,6 +111,39 @@ public:
     unsigned char m_aAppearanceDetail[396];
 };
 
+class AppearanceCache : public TwoDimArrayCache
+{
+public:
+    class AppearanceEntry : public TwoDimArrayCache::Entry
+    {
+    public:
+        AppearanceEntry();
+        virtual void Load();
+
+        ECBase::ECString m_sModelTree;
+        ECBase::ECString m_sCombatModelTree;
+        ECBase::ECString m_sOverlayTree;
+        ECBase::ECString m_sOverrideTree;
+        ECBase::ECString m_sAmbientOverride;
+        bool             m_bHasTurnAttacks;
+        int              m_nAppearanceRestrictionGroup;
+        int              m_nDefaultEffectFlags;
+        int              m_nBumpLevel;
+        float            m_fTerrainFollowPitch;
+        float            m_fTerrainFollowRoll;
+        int              m_nTerrainFollowPrecision;
+    };
+
+    virtual Entry* CreateEntry();
+
+    AppearanceEntry* GetAppearance(int nAppearanceType)
+    {
+        return static_cast<AppearanceEntry*>(GetEntry(nAppearanceType));
+    }
+};
+
+extern AppearanceCache g_AppearanceCache;
+
 class CreatureController
 {
 public:
@@ -111,6 +154,7 @@ const int ABILITY_INVALID = 200000;
 const int ABILITY_SKILL_SENSE_DARKSPAWN = 4050;
 const int ABILITY_SKILL_SURVIVAL_4 = 100054;
 const int ABILITY_TYPE_SKILL = 3;
+const int ABILITY_TYPE_ITEM = 4;
 const int PROPERTY_SIMPLE_LEVEL = 15;
 const int PROPERTY_DEPLETABLE_HEALTH = 7;
 const int PROPERTY_DEPLETABLE_MANA_STAMINA = 8;
@@ -431,6 +475,9 @@ public:
     void SlideToPosition(const Math::Vector3f& a_vPosition);
     bool IsSliding() const;
     void ApplyToWeapons(void (*a_pFunction)(CCItem* a_pItem));
+    void SetEffectsActive(bool a_bActive);
+    bool GetOverrideTree(ECBase::ECString& a_sTree) const;
+    bool HasTurnAttacks() const;
     ECBase::ECDynArray<unsigned int> GetPerceivedCreatures(int a_nFilter) const;
     bool CanReachObject(unsigned int a_nTarget, int a_nFlags, bool a_bCheckRoom, CCArea* a_pArea, CCRoom* a_pRoom, const Math::Vector3f& a_vPosition, bool& a_bReachable);
     virtual Messages::MessageType* GetType() const;
@@ -689,6 +736,7 @@ public:
     void SetMaterialType(int nMaterialType);
     bool HandleMessage(const AttachRuneToItemMessage& a_Message);
     bool HandleMessage(const DetachRuneFromItemMessage& a_Message);
+    void HandleImpact(AttackImpactData* a_pImpact, unsigned int a_nOwnerId);
 
     unsigned char m_aItemData[8];
     bool          m_bDroppable;

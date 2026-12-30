@@ -524,6 +524,35 @@ void CCCreature::UpdateLookAtForAnimation()
     }
 }
 
+// PC 0x006A00D0
+void CCCreature::SetEquipmentEffectsActive(bool a_bActive)
+{
+    unsigned int nItems = m_attrEquipment.GetValue()->GetSize();
+    unsigned int i = 0;
+    if (a_bActive)
+    {
+        for (; i < nItems; i++)
+        {
+            CCItem* pItem = m_attrEquipment.GetValue()->GetItemAt(i);
+            if (pItem != NULL)
+            {
+                pItem->ApplyAllEffects(false);
+            }
+        }
+    }
+    else
+    {
+        for (; i < nItems; i++)
+        {
+            CCItem* pItem = m_attrEquipment.GetValue()->GetItemAt(i);
+            if (pItem != NULL)
+            {
+                pItem->EndAllEffects();
+            }
+        }
+    }
+}
+
 // PC 0x006A0160
 AttackImpactData* CCCreature::GetMainHandAttackImpact()
 {
@@ -696,6 +725,35 @@ void CCCreature::ApplyToWeapons(void (*a_pFunction)(CCItem* a_pItem))
         if (pItem != NULL)
         {
             a_pFunction(pItem);
+        }
+    }
+}
+
+// PC 0x006A0F10
+void CCCreature::SetEffectsActive(bool a_bActive)
+{
+    if (a_bActive)
+    {
+        ApplyAllEffects(false);
+        for (unsigned int nSlot = 0; nSlot < NUM_EQUIPMENT_SLOTS; nSlot++)
+        {
+            CCItem* pItem = m_attrEquipment.GetValue()->GetItemInSlot(nSlot);
+            if (pItem != NULL)
+            {
+                pItem->ApplyAllEffects(false);
+            }
+        }
+    }
+    else
+    {
+        EndAllEffects();
+        for (unsigned int nSlot = 0; nSlot < NUM_EQUIPMENT_SLOTS; nSlot++)
+        {
+            CCItem* pItem = m_attrEquipment.GetValue()->GetItemInSlot(nSlot);
+            if (pItem != NULL)
+            {
+                pItem->EndAllEffects();
+            }
         }
     }
 }
@@ -1165,6 +1223,18 @@ BOOL CCCreature::IsStealthedHostile(unsigned int a_nTarget) const
     return m_nStealthMode != 0 && IsHostileTo(a_nTarget);
 }
 
+// PC 0x006A51C0
+bool CCCreature::GetOverrideTree(ECBase::ECString& a_sTree) const
+{
+    bool bResult = false;
+    if (m_pAppearance != NULL)
+    {
+        a_sTree = g_AppearanceCache.GetAppearance(m_pAppearance->m_nAppearanceType)->m_sOverrideTree;
+        bResult = a_sTree != ECBase::ECString::s_sEmptyString;
+    }
+    return bResult;
+}
+
 // PC 0x006A5200
 bool CCCreature::ShouldUpdate(float& a_fDeltaTime)
 {
@@ -1314,6 +1384,48 @@ void CCCreature::SetGroundRingVfx(int a_nVfxType, bool a_bForce)
     }
 }
 
+// PC 0x006A6080
+void CCCreature::HandleAttackImpact(AnimationEvent* pEvent, AttackImpactData* a_pImpact)
+{
+    if (pEvent == NULL || a_pImpact == NULL || a_pImpact->m_nAttackResult == COMBAT_RESULT_INVALID)
+    {
+        return;
+    }
+    unsigned int nId = GetId();
+    CScriptEvent* pScriptEvent = new CScriptEvent();
+    pScriptEvent->m_nEventType = EVENT_TYPE_ATTACK_IMPACT;
+    pScriptEvent->m_nCaller = nId;
+    pScriptEvent->SetObjectID(0, nId);
+    pScriptEvent->SetObjectID(1, a_pImpact->m_nTargetId);
+    pScriptEvent->m_nTarget = a_pImpact->m_nTargetId;
+    pScriptEvent->SetInteger(0, a_pImpact->m_nAttackResult);
+    pScriptEvent->SetInteger(1, a_pImpact->m_nHand);
+    g_pAppManager->m_pServerAIMaster->AddEventDeltaTime(0, 0, GetId(), GetId(), EVENT_TYPE_SCRIPT, pScriptEvent);
+    if (a_pImpact->m_nAttackResult == COMBAT_RESULT_INVALID || a_pImpact->m_nAttackResult == COMBAT_RESULT_MISS)
+    {
+        return;
+    }
+    CCItem* pWeapon = m_attrEquipment.GetValue()->GetItemInSlot(INVENTORY_SLOT_BITE);
+    if (pWeapon == NULL)
+    {
+        bool bRightHand = IsRightHandEvent(pEvent);
+        pWeapon = m_attrEquipment.GetValue()->GetItemInSlot(bRightHand ? INVENTORY_SLOT_MAIN : INVENTORY_SLOT_OFFHAND);
+    }
+    if (pWeapon != NULL)
+    {
+        pWeapon->HandleImpact(a_pImpact, GetId());
+    }
+    CCCreature* pTarget = g_pAppManager->GetCreatureById(a_pImpact->m_nTargetId);
+    if (pTarget != NULL)
+    {
+        CCItem* pArmor = pTarget->m_attrEquipment.GetValue()->GetItemInSlot(INVENTORY_SLOT_CHEST);
+        if (pArmor != NULL)
+        {
+            pArmor->HandleImpact(a_pImpact, a_pImpact->m_nTargetId);
+        }
+    }
+}
+
 // PC 0x006A6230
 void CCCreature::HandleAttackImpactEvent(AnimationEvent* pEvent)
 {
@@ -1434,6 +1546,24 @@ void CCCreature::SetCurrentHealth(int nHealth, bool bNotify)
     {
         m_attrStats.Get()->SetCurrentValue(PROPERTY_DEPLETABLE_HEALTH, (float)nHealth, bNotify);
     }
+}
+
+// PC 0x006A8A40
+void CCCreature::RevokeItemAbility(int a_nAbility, const ECBase::ECString& a_sSourceTag, bool a_bKeep)
+{
+    m_attrStats.GetValue()->RemoveAbility(a_nAbility, ABILITY_TYPE_ITEM, &a_sSourceTag, a_bKeep ? ABILITY_REMOVE_FROM_PLAYER_STATS : ABILITY_REMOVE_FROM_ALL);
+}
+
+// PC 0x006A8A70
+void CCCreature::GrantItemAbility(int a_nAbility, CCItem* a_pItem)
+{
+    m_attrStats.GetValue()->AddAbility(a_nAbility, ABILITY_TYPE_ITEM, a_pItem->GetId());
+}
+
+// PC 0x006A8AA0
+bool CCCreature::HasTurnAttacks() const
+{
+    return g_AppearanceCache.GetAppearance(m_pAppearance->m_nAppearanceType)->m_bHasTurnAttacks;
 }
 
 // PC 0x006A8FA0

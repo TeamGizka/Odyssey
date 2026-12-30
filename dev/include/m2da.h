@@ -225,4 +225,24 @@ public:
 
 extern CTwoDimArrays* g_pTwoDimArrays;
 
+class TwoDimArrayCache
+{
+public:
+    class Entry
+    {
+    public:
+        Entry();
+        virtual ~Entry() {}
+        virtual void Load() = 0;
+
+        int m_nRow;
+        int m_nRefCount;
+    };
+
+    virtual Entry* CreateEntry() = 0;
+    virtual ~TwoDimArrayCache();
+
+    Entry* GetEntry(int nRow);
+};
+
 #endif // M2DA_H

@@ -52,9 +52,9 @@ class SEffectsHolder : public EffectsHolder
 {
 public:
     virtual ~SEffectsHolder();
-    virtual void ApplyEffect(CGameEffect* pEffect);
-    virtual void RemoveEffect(CGameEffect* pEffect);
-    virtual void RemoveAllEffects(CGameEffect* pEffect);
+    virtual void DestroyAllEffects();
+    virtual void ApplyAllEffects(bool bNotify);
+    virtual void EndAllEffects();
     void RemoveEffectsOnDestroy();
     virtual void OnEffectApplied(CGameEffect* pEffect);
     virtual unsigned int GetOwnerId() const = 0;
@@ -84,6 +84,7 @@ public:
     virtual void OnEffectsCleared(int nReason);
     virtual void UpdateEffectDurations(float fDeltaTime);
 
+    void ApplyEffect(CGameEffect* pEffect);
     int GetDefaultAnimation();
     void GetVisualEffectParameters(CGameEffect* pEffect, VisualEffectParameters& Parameters, int& nTarget);
     bool HasEffectsToSave(MutableGFFStructInstance& gff);
