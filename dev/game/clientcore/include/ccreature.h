@@ -70,6 +70,11 @@ enum
     ANIMATION_IDLE_TWITCH_COUNT = 5
 };
 
+enum
+{
+    SLIDE_MOTION_TIME = 500
+};
+
 class CAppearance
 {
 public:
@@ -146,15 +151,62 @@ public:
     int m_nEntry;
 };
 
-class SetSoundSetMessage : public Messages::Message
+class AcquireItemMessage : public Messages::GameMessage
+{
+public:
+    static Messages::MessageType* GetStaticType()
+    {
+        static Messages::MessageType s_Type(Messages::GameMessage::GetStaticType());
+        return &s_Type;
+    }
+    virtual Messages::MessageType* GetType() const;
+    virtual Messages::Message* Clone() const;
+    virtual void RegisterType() const;
+    virtual const ECBase::ECString& GetName() const;
+};
+
+class DropItemMessage : public Messages::GameMessage
+{
+public:
+    static Messages::MessageType* GetStaticType()
+    {
+        static Messages::MessageType s_Type(Messages::GameMessage::GetStaticType());
+        return &s_Type;
+    }
+    virtual Messages::MessageType* GetType() const;
+    virtual Messages::Message* Clone() const;
+    virtual void RegisterType() const;
+    virtual const ECBase::ECString& GetName() const;
+};
+
+class UnequipItemMessage : public Messages::GameMessage
+{
+public:
+    static Messages::MessageType* GetStaticType()
+    {
+        static Messages::MessageType s_Type(Messages::GameMessage::GetStaticType());
+        return &s_Type;
+    }
+    virtual Messages::MessageType* GetType() const;
+    virtual Messages::Message* Clone() const;
+    virtual void RegisterType() const;
+    virtual const ECBase::ECString& GetName() const;
+};
+
+class SetSoundSetMessage : public Messages::GameMessage
 {
 public:
     ECBase::ECString m_sSoundSet;
 };
 
-class SwitchWeaponSetMessage : public Messages::Message
+class SwitchWeaponSetMessage : public Messages::GameMessage
 {
 public:
+    static Messages::MessageType* GetStaticType()
+    {
+        static Messages::MessageType s_Type(Messages::GameMessage::GetStaticType());
+        return &s_Type;
+    }
     SwitchWeaponSetMessage() : m_nWeaponSet(0) {}
     virtual Messages::MessageType* GetType() const;
     virtual Messages::Message* Clone() const;
@@ -164,21 +216,30 @@ public:
     int m_nWeaponSet;
 };
 
-class SwitchWeaponSetNowMessage : public Messages::Message
+class SwitchWeaponSetNowMessage : public Messages::GameMessage
 {
 public:
 };
 
-class ShowAbilityHeaderMessage : public Messages::Message
+class ShowAbilityHeaderMessage : public Messages::GameMessage
 {
 public:
     short         m_nHeader;
     unsigned char m_nAbilityType;
 };
 
-class HideAbilityHeaderMessage : public Messages::Message
+class HideAbilityHeaderMessage : public Messages::GameMessage
 {
 public:
+    static Messages::MessageType* GetStaticType()
+    {
+        static Messages::MessageType s_Type(Messages::GameMessage::GetStaticType());
+        return &s_Type;
+    }
+    virtual Messages::MessageType* GetType() const;
+    virtual Messages::Message* Clone() const;
+    virtual void RegisterType() const;
+    virtual const ECBase::ECString& GetName() const;
     short         m_nHeader;
     unsigned char m_nAbilityType;
 };
@@ -314,6 +375,8 @@ public:
     bool HandleAttachPointEvent(AnimationEvent* pEvent);
     static int GetRandomIdleTwitch();
     void SetCommandDataFromEffect(CGameEffect* a_pEffect);
+    void SlideToPosition(const Math::Vector3f& a_vPosition);
+    bool IsSliding() const;
     void ApplyToWeapons(void (*a_pFunction)(CCItem* a_pItem));
     ECBase::ECDynArray<unsigned int> GetPerceivedCreatures(int a_nFilter) const;
     bool CanReachObject(unsigned int a_nTarget, int a_nFlags, bool a_bCheckRoom, CCArea* a_pArea, CCRoom* a_pRoom, const Math::Vector3f& a_vPosition, bool& a_bReachable);

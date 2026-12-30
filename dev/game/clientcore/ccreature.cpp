@@ -18,6 +18,39 @@ static BOOL s_bUseAttach = TRUE;
 
 static const int s_aWeaponSlots[] = { INVENTORY_SLOT_MAIN, INVENTORY_SLOT_OFFHAND, INVENTORY_SLOT_RANGEDAMMO };
 
+// PC 0x0069E320
+Messages::MessageType* AcquireItemMessage::GetType() const
+{
+    return GetStaticType();
+}
+
+// PC 0x0069E360
+Messages::MessageType* DropItemMessage::GetType() const
+{
+    return GetStaticType();
+}
+
+// PC 0x0069E3A0
+Messages::MessageType* UnequipItemMessage::GetType() const
+{
+    return GetStaticType();
+}
+
+// PC 0x0069E3E0
+Messages::MessageType* SwitchWeaponSetMessage::GetType() const
+{
+    return GetStaticType();
+}
+
+// PC 0x0069E420
+void SwitchWeaponSetMessage::RegisterType() const
+{
+    if (GetStaticType()->m_nId == -1)
+    {
+        GameMessage::RegisterType();
+    }
+}
+
 // PC 0x0069E480
 void CCCreature::SetIsHero(bool a_bIsHero)
 {
@@ -235,6 +268,12 @@ bool CCCreature::UpdatePortrait()
     return bResult;
 }
 
+// PC 0x0069ED70
+Messages::MessageType* HideAbilityHeaderMessage::GetType() const
+{
+    return GetStaticType();
+}
+
 // PC 0x0069EE10
 float CCCreature::GetControllerHeight() const
 {
@@ -369,6 +408,12 @@ void CCCreature::SetEffectsVisible(bool bVisible)
 bool NodeAttachSystem::IsAttached() const
 {
     return m_pAttachInfo != NULL && m_pAttachInfo->m_fAttachSpeed > VECTOR_EPSILON;
+}
+
+// PC 0x0069FD40
+Messages::Message* SwitchWeaponSetMessage::Clone() const
+{
+    return new SwitchWeaponSetMessage(*this);
 }
 
 // PC 0x0069FDB0
@@ -897,6 +942,35 @@ int CCCreature::GetWeaponStyle() const
         return m_pCombatController->m_nWeaponStyle;
     }
     return 0;
+}
+
+// PC 0x006A3C50
+void CCCreature::SlideToPosition(const Math::Vector3f& a_vPosition)
+{
+    if ((GetEffectFlags() & 1) == 0)
+    {
+        AnimBase* pAnimBase = GetAnimBase();
+        if (pAnimBase != NULL)
+        {
+            pAnimBase->m_bHasTargetPosition = false;
+            pAnimBase->m_bHasTargetFacing = false;
+            pAnimBase->m_bMoving = true;
+            pAnimBase->m_vTargetPosition = a_vPosition;
+            pAnimBase->m_bHasTargetPosition = true;
+            pAnimBase->m_nMotionType = SLIDE_MOTION_TIME;
+        }
+    }
+}
+
+// PC 0x006A3CB0
+bool CCCreature::IsSliding() const
+{
+    AnimBase* pAnimBase = GetAnimBase();
+    if (pAnimBase != NULL)
+    {
+        return pAnimBase->m_bMoving;
+    }
+    return false;
 }
 
 // PC 0x006A3CD0
