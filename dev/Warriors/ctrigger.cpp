@@ -1193,27 +1193,27 @@ int CTrigger::GetMissionGroup(const CExoString& sFromArea, const CExoString& sTo
     if (p2DA && p2DA->Load2DArray())
     {
         //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
         nGroup = -1;
-        if (p2DA->GetNumRows() > 0)
+        for (; nRow < p2DA->GetNumRows() && nGroup == -1; nRow++)
         {
-            do
+            p2DA->GetCExoStringEntry(nRow, MGRANDOM_COLUMN_FROM, &sFrom);
+            if (sFrom == sFromArea)
             {
-                if (nGroup != -1)
+                p2DA->GetCExoStringEntry(nRow, MGRANDOM_COLUMN_TO, &sTo);
+                if (sTo == sToArea && !p2DA->GetINTEntry(nRow, MGRANDOM_COLUMN_MISSIONGROUP, &nGroup))
                 {
-                    break;
+                    nGroup = -1;
                 }
-                p2DA->GetCExoStringEntry(nRow, MGRANDOM_COLUMN_FROM, &sFrom);
-                if (sFrom == sFromArea)
-                {
-                    p2DA->GetCExoStringEntry(nRow, MGRANDOM_COLUMN_TO, &sTo);
-                    if (sTo == sToArea && !p2DA->GetINTEntry(nRow, MGRANDOM_COLUMN_MISSIONGROUP, &nGroup))
-                    {
-                        nGroup = -1;
-                    }
-                }
-                nRow++;
             }
-            while (nRow < p2DA->GetNumRows());
         }
     }
     else

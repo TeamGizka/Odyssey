@@ -1861,9 +1861,7 @@ BOOL CCrowdObject::Save(CResGFF* pRes, CResStruct* pStruct)
     CResList cPolygon;
     CResStruct cGoal;
     CResStruct cPoint;
-    BOOL bResult;
-
-    bResult = CGameObject::Save(pRes, pStruct);
+    BOOL bResult = CGameObject::Save(pRes, pStruct);
     if (!bResult)
     {
         return FALSE;
@@ -1888,6 +1886,8 @@ BOOL CCrowdObject::Save(CResGFF* pRes, CResStruct* pStruct)
     return bResult;
 }
 
+//
+//
 //
 //
 //
@@ -2434,14 +2434,14 @@ Vector CCrowdVehicle::SteerConstrain(Vector vSteer)
 Vector CCrowdVehicle::SteerRandom(Vector vSteer)
 {
     double fTurn = (rand() % 30 - 15.0f) * DEG_TO_RAD;
-    Vector vRandom;
-
-    vRandom.m_fX = (float)(m_vOrientation.m_fX * cos(fTurn) - m_vOrientation.m_fY * sin(fTurn));
-    vRandom.m_fY = (float)(m_vOrientation.m_fY * cos(fTurn) - m_vOrientation.m_fX * sin(fTurn));
-    vRandom.m_fZ = m_vOrientation.m_fZ;
+    Vector vRandom((float)(m_vOrientation.m_fX * cos(fTurn) - m_vOrientation.m_fY * sin(fTurn)),
+                   (float)(m_vOrientation.m_fY * cos(fTurn) - m_vOrientation.m_fX * sin(fTurn)),
+                   m_vOrientation.m_fZ);
     return vRandom + vSteer;
 }
 
+//
+//
 char* CrowdSelect(char* sArguments)
 {
     int nIndex = -1;

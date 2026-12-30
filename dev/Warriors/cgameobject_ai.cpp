@@ -260,7 +260,7 @@ CGameObject_AI::CGameObject_AI()
     m_pConversation = NULL;
     m_oidConversationOwner = CObjectId::INVALID_ID;
     m_oidOwnerForCamera = OBJECT_INVALID;
-    m_bInConversation = FALSE;
+    m_nConversationResumeCount = 0;
     m_bConversationAutoFace = TRUE;
     m_nPlayerReplyAnimation = 0;
     m_nFloatingTextCalendarDay = 0;
@@ -1777,7 +1777,7 @@ unsigned long CGameObject_AI::AIActionPauseConversation(CAIActionNode* pNode)
     int nPauses = (int)pNode->m_pParameter[0];
     if (m_oidConversationOwner == m_pParent->GetId().GetId())
     {
-        m_bInConversation = nPauses <= 0 ? FALSE : nPauses;
+        m_nConversationResumeCount = nPauses <= 0 ? 0 : nPauses;
         return ACTION_COMPLETE;
     }
 
@@ -2590,7 +2590,7 @@ unsigned long CGameObject_AI::AIActionResumeConversation(CAIActionNode* pNode)
     {
         if (nResumes > 0)
         {
-            m_bInConversation -= min(m_bInConversation, (unsigned long)nResumes);
+            m_nConversationResumeCount -= min(m_nConversationResumeCount, (unsigned long)nResumes);
         }
     }
     else
@@ -3201,7 +3201,7 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     m_nConversationReply = 0;
     m_nConversationState = -1;
     m_bConversationPaused = FALSE;
-    m_bInConversation = FALSE;
+    m_nConversationResumeCount = 0;
 
     CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
     if (pTarget == NULL)
@@ -3434,7 +3434,7 @@ BOOL CGameObject_AI::SendConversationEntry(unsigned long nEntry, BOOL bOneLiner)
         return FALSE;
     }
 
-    if (m_bInConversation > 0 || GetConversationDelay())
+    if (m_nConversationResumeCount > 0 || GetConversationDelay())
     {
         EXOWARNING(!m_bConversationPaused, "Another conversation received while waiting to handle first conversation");
         m_bConversationPaused = TRUE;
@@ -3475,7 +3475,7 @@ BOOL CGameObject_AI::SendConversationReplies()
         return FALSE;
     }
 
-    if (m_bInConversation > 0 || GetConversationDelay())
+    if (m_nConversationResumeCount > 0 || GetConversationDelay())
     {
         EXOWARNING(!m_bConversationPaused, "Another conversation response received while waiting to handle first conversation response");
         m_bConversationPaused = TRUE;
@@ -3539,7 +3539,7 @@ BOOL CGameObject_AI::UpdateConversation()
         return TRUE;
     }
 
-    if (m_bInConversation > 0 || GetConversationDelay() || !m_bConversationPaused)
+    if (m_nConversationResumeCount > 0 || GetConversationDelay() || !m_bConversationPaused)
     {
         return TRUE;
     }
@@ -3587,7 +3587,7 @@ BOOL CGameObject_AI::StopConversation()
     m_nConversationReply = 0;
     m_nConversationState = -1;
     m_bConversationPaused = FALSE;
-    m_bInConversation = FALSE;
+    m_nConversationResumeCount = 0;
     delete m_pConversation;
     m_pConversation = NULL;
     return TRUE;

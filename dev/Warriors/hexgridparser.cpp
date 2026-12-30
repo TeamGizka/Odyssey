@@ -278,7 +278,7 @@ BOOL CHexGridParser::GetHexGridPatches(const char* pStart, const char* pEnd)
             int nStates = atoi(pLine + 10);
             BOOL bPatches = pPlaceable ? pPlaceable->AllocPatches(nStates) : FALSE;
             int nState = 0;
-            do
+            while (pLine != NULL)
             {
                 if (nState >= nStates)
                 {
@@ -291,7 +291,7 @@ BOOL CHexGridParser::GetHexGridPatches(const char* pStart, const char* pEnd)
                 {
                     nLength = 0;
                 }
-            } while (pLine != NULL);
+            }
             pLine = GetLine(pLine, pEnd, nLength);
             bSuccess = TRUE;
         }

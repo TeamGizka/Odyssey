@@ -1136,7 +1136,7 @@ void PartEmitter::RenderFunc()
             if (pParticle->m_pGob != NULL)
             {
                 pParticle->m_pGob->SetPosition(pParticle->m_vPosition);
-                if (m_fParticleRotation != 0.0f && pParticle->m_bSettled == false)
+                if (m_fParticleRotation != 0.0f && !pParticle->m_bSettled)
                 {
                     pParticle->m_pGob->SetOrientation(Quaternion(pParticle->m_vHeading, pParticle->m_fRotation) *
                                                       pParticle->m_qOrientation);

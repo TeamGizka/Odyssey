@@ -36,7 +36,7 @@ BOOL CResVIS::OnResourceServiced()
     {
         return FALSE;
     }
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }

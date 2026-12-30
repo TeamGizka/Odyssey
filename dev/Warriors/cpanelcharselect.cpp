@@ -1045,7 +1045,7 @@ void CPanelCharacterSelect::UpdateStats(int nDirection)
         CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
         if (pModelView != NULL)
         {
-            pModelView->ShowDisable(!(nPlayer >= 0 && nPlayer <= KIOSK_LAST_PLAYER));
+            pModelView->ShowDisable(nPlayer < 0 || nPlayer > KIOSK_LAST_PLAYER);
         }
     }
     SetToPlayer(nPlayer);

@@ -192,13 +192,9 @@ char* editshadowtechnique(char* sArguments)
 bool CAurShadowGraftManager::VerifyCommonSupermodel(Model* pFirst, Model* pSecond)
 {
     bool bFound = false;
-    Model* pFirstSuper = pFirst->m_pSupermodel;
-    do
+    for (Model* pFirstSuper = pFirst->m_pSupermodel; !bFound && pFirstSuper != NULL;
+         pFirstSuper = pFirstSuper->m_pSupermodel)
     {
-        if (pFirstSuper == NULL)
-        {
-            break;
-        }
         for (Model* pSecondSuper = pSecond->m_pSupermodel; !bFound && pSecondSuper != NULL;
              pSecondSuper = pSecondSuper->m_pSupermodel)
         {
@@ -208,12 +204,16 @@ bool CAurShadowGraftManager::VerifyCommonSupermodel(Model* pFirst, Model* pSecon
                 break;
             }
         }
-        pFirstSuper = pFirstSuper->m_pSupermodel;
     }
-    while (!bFound);
     return bFound;
 }
 
+//
+//
+//
+//
+//
+//
 // PC 0x0062F610
 int CAurShadowGraftManager::FindShadowGraft(char* sName)
 {

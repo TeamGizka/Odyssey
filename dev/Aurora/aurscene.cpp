@@ -6266,7 +6266,7 @@ CAurObject* Scene::GetClosestVisibleObjectToObject(CAurObject* pObject)
                 {
                     Vector vDelta;
                     vDelta = pGob->m_vPosition - vPosition;
-                    float fDistance = vDelta.m_fX * vDelta.m_fX + vDelta.m_fY * vDelta.m_fY + vDelta.m_fZ * vDelta.m_fZ;
+                    float fDistance = vDelta * vDelta;
                     if (bFirst || fDistance < fClosest)
                     {
                         fClosest = fDistance;

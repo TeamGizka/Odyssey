@@ -135,7 +135,7 @@ BOOL CResLTR::OnResourceServiced()
     {
         return FALSE;
     }
-    if (m_bServiced != FALSE)
+    if (m_bServiced)
     {
         return TRUE;
     }

@@ -2537,7 +2537,7 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nP
                     }
                     int nSlot;
                     int nTries = 0;
-                    do
+                    while (nTries <= STYLEMAPPING_NUM_SLOTS)
                     {
                         nSlot = (nTries + nStartSlot) % STYLEMAPPING_NUM_SLOTS;
                         if (pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[nSlot] == -1)
@@ -2549,7 +2549,7 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nP
                         {
                             nSlot = nDefaultSlot;
                         }
-                    } while (nTries <= STYLEMAPPING_NUM_SLOTS);
+                    }
                     pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[nSlot] = nStyleIndex;
                     if (g_pAppBase->GetGuiManager()->GetCombatStyleSelector() != NULL)
                     {
@@ -8607,7 +8607,7 @@ int CVirtualMachineCommands::ExecuteCommandGetIsDoorActionPossible(int nCommandI
                 case DOOR_ACTION_OPEN:
                     if (pPlaceable->m_bLocked)
                     {
-                        if (pObject->GetInventory() && pObject->GetCGameObject_Inventory()->FindItem(pPlaceable->GetKeyItemId(), NULL) != FALSE)
+                        if (pObject->GetInventory() && pObject->GetCGameObject_Inventory()->FindItem(pPlaceable->GetKeyItemId(), NULL))
                         {
                             bPossible = pPlaceable->CanUse(nDoorAction);
                         }
@@ -19011,7 +19011,7 @@ int CVirtualMachineCommands::ExecuteCommandSetItemPrice(int nCommandId, int nPar
         if (pObject != NULL && pObject->AsCStore() != NULL)
         {
             int nIndex;
-            if (pObject->AsCStore()->GetCGameObject_Inventory()->FindItem(nItemID, &nIndex) != FALSE && nCommandId == COMMAND_SET_ITEM_BUY_PRICE)
+            if (pObject->AsCStore()->GetCGameObject_Inventory()->FindItem(nItemID, &nIndex) && nCommandId == COMMAND_SET_ITEM_BUY_PRICE)
             {
                 ((CPanelStore*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STORE))->SetStoreItems();
             }
@@ -19096,7 +19096,7 @@ int CVirtualMachineCommands::ExecuteCommandGetItemPrice(int nCommandId, int nPar
         if (pObject != NULL && pObject->AsCStore() != NULL)
         {
             int nIndex;
-            if (pObject->AsCStore()->GetCGameObject_Inventory()->FindItem(nItemID, &nIndex) != FALSE)
+            if (pObject->AsCStore()->GetCGameObject_Inventory()->FindItem(nItemID, &nIndex))
             {
                 if (nCommandId == COMMAND_GET_ITEM_BUY_PRICE)
                 {
@@ -19362,7 +19362,7 @@ int CVirtualMachineCommands::ExecuteCommandPrintFloat(int nCommandId, int nParam
     }
 
     CExoString sFormat;
-    if (bPrefix == FALSE)
+    if (!bPrefix)
     {
         if (nWidth >= 10)
         {
@@ -21535,7 +21535,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCameraLocation(int nCommandId, int
     {
         return VM_ERROR_STACK_POP;
     }
-    fYaw = fYaw * DEG_TO_RAD;
+    fYaw *= DEG_TO_RAD;
     if (m_bValidObjectRunScript == TRUE)
     {
         CExoString sMessage;
@@ -26779,7 +26779,7 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneCameraAnimation(int nCommandI
     }
     if (g_pAppBase->GetCampaign()->GetHexGridSize() > 0)
     {
-        g_pAppBase->GetCampaign()->CutsceneCameraAnimation(sModel, sAnimation, fFOV, bLoopingAnimation != FALSE, bPauseConversation != FALSE);
+        g_pAppBase->GetCampaign()->CutsceneCameraAnimation(sModel, sAnimation, fFOV, bLoopingAnimation, bPauseConversation);
     }
     return 0;
 }
@@ -26819,7 +26819,7 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneStuntAnimation(int nCommandId
     }
     if (g_pAppBase->GetCampaign()->GetHexGridSize() > 0)
     {
-        g_pAppBase->GetCampaign()->CutsceneStuntModelAnimation(oidTarget, sModel, sAnimation, bLoopingAnimation != FALSE, bMoveToOrigin != FALSE, bPauseConversation != FALSE, fTargetScale);
+        g_pAppBase->GetCampaign()->CutsceneStuntModelAnimation(oidTarget, sModel, sAnimation, bLoopingAnimation, bMoveToOrigin, bPauseConversation, fTargetScale);
     }
     return 0;
 }

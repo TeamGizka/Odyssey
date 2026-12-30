@@ -591,7 +591,7 @@ int CScriptCompiler::GetHashEntryByName(const char* psIdentifierName)
     unsigned long nSlot = nNameHash % CSCRIPTCOMPILER_HASH_ENTRIES;
     unsigned long nLastSlot = (nNameHash + CSCRIPTCOMPILER_HASH_INDEX_MASK) & CSCRIPTCOMPILER_HASH_INDEX_MASK;
 
-    do
+    while (TRUE)
     {
         if (m_pcHashTable[nSlot].m_nHash == nNameHash)
         {
@@ -629,7 +629,7 @@ int CScriptCompiler::GetHashEntryByName(const char* psIdentifierName)
         }
 
         nSlot = (nSlot + 1) & CSCRIPTCOMPILER_HASH_INDEX_MASK;
-    } while (TRUE);
+    }
 }
 
 unsigned long CScriptCompiler::HashManagerAdd(unsigned long nType, unsigned long nTypeIndex)

@@ -1958,7 +1958,7 @@ void CSoundBank::ShutDown()
         }
         bDontFreePCSoundCue = false;
         m_pData->m_bNotificationRegistered = false;
-        if (m_bVoiceOver != FALSE)
+        if (m_bVoiceOver)
         {
             m_pData->m_bVoiceOverNotificationRegistered = false;
         }

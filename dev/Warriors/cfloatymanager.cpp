@@ -130,7 +130,7 @@ BOOL CFloatyManager::ResolveFloatyDisplayed(const CObjectId& oidSource, const CO
             {
                 bDisplayed = TRUE;
             }
-            else if (pCreature->GetIsNeutral() && pCreature->GetCombatState() != FALSE)
+            else if (pCreature->GetIsNeutral() && pCreature->GetCombatState())
             {
                 // a neutral creature in combat shows no feedback
             }

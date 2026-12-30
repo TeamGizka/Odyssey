@@ -267,11 +267,11 @@ public:
     {
         if (nResumeCountRequired > 0)
         {
-            m_bInConversation = nResumeCountRequired;
+            m_nConversationResumeCount = nResumeCountRequired;
         }
         else
         {
-            m_bInConversation = FALSE;
+            m_nConversationResumeCount = 0;
         }
     }
     BOOL UpdateConversation();
@@ -310,7 +310,7 @@ public:
     int m_nConversationState;               // +132
     BOOL m_bConversationPaused;              // +136
     int m_nConversationFlags;               // +140
-    unsigned long m_bInConversation;        // +144
+    unsigned long m_nConversationResumeCount; // +144
     BOOL m_bConversationAutoFace;            // +148
     unsigned long m_oidOwnerForCamera;      // +152
     int m_nPlayerReplyAnimation;            // +156

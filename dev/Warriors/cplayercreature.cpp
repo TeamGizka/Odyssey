@@ -1309,7 +1309,7 @@ void CPlayerCreature::DoPassiveSelection()
             {
                 pTrigger->Hilite();
             }
-            else if (!(pSelected && pSelected->AsCArtPlaceable() && pSelected->AsCArtPlaceable()->IsAreaTransition()))
+            else if (!pSelected || !pSelected->AsCArtPlaceable() || !pSelected->AsCArtPlaceable()->IsAreaTransition())
             {
                 if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION))
                 {
@@ -2404,7 +2404,7 @@ void CPlayerCreature::SetCombatState(int nCombatState)
         GetArea()->GetScene()->AllowRoomLoading(true);
         int nVictoryAnimation = -2;
         int nVictoryMusic = -2;
-        if (!(g_pAppBase->GetCampaign()->GetHexGridSize() > 0))
+        if (g_pAppBase->GetCampaign()->GetHexGridSize() <= 0)
         {
             RestoreDefRoomCameraBehavior();
         }

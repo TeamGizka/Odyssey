@@ -2681,78 +2681,75 @@ int CScriptCompiler::PostVisitGenerateCode(CScriptParseTreeNode* pNode)
 {
     if (pNode->nOperation == CSCRIPTCOMPILER_OPERATION_ASSIGNMENT)
     {
-        if (pNode->pRight != NULL && pNode->pLeft != NULL)
+        if (pNode->pRight != NULL && pNode->pLeft != NULL && pNode->pRight->nType == pNode->pLeft->nType)
         {
-            if (pNode->pRight->nType == pNode->pLeft->nType)
+            if (pNode->pRight->nType == CSCRIPTCOMPILER_TOKEN_KEYWORD_STRUCT &&
+                *pNode->pRight->m_psTypeName != *pNode->pLeft->m_psTypeName)
             {
-                if (pNode->pRight->nType == CSCRIPTCOMPILER_TOKEN_KEYWORD_STRUCT &&
-                    *pNode->pRight->m_psTypeName != *pNode->pLeft->m_psTypeName)
+                return OutputWalkTreeError(STRREF_CSCRIPTCOMPILER_ERROR_MISMATCHED_TYPES, pNode);
+            }
+            pNode->nType = pNode->pRight->nType;
+            if (pNode->nType == CSCRIPTCOMPILER_TOKEN_KEYWORD_STRUCT)
+            {
+                if (pNode->m_psTypeName != NULL)
                 {
-                    return OutputWalkTreeError(STRREF_CSCRIPTCOMPILER_ERROR_MISMATCHED_TYPES, pNode);
+                    delete pNode->m_psTypeName;
                 }
-                pNode->nType = pNode->pRight->nType;
-                if (pNode->nType == CSCRIPTCOMPILER_TOKEN_KEYWORD_STRUCT)
-                {
-                    if (pNode->m_psTypeName != NULL)
-                    {
-                        delete pNode->m_psTypeName;
-                    }
-                    pNode->m_psTypeName = new CExoString(pNode->pLeft->m_psTypeName->CStr());
-                }
+                pNode->m_psTypeName = new CExoString(pNode->pLeft->m_psTypeName->CStr());
+            }
 
-                int nStackElementsDown = pNode->pRight->nIntegerData - (m_nStackCurrentDepth * 4);
-                int nSize = 4;
-                if (pNode->nType == CSCRIPTCOMPILER_TOKEN_KEYWORD_STRUCT)
-                {
-                    nSize = GetStructureSize(*pNode->m_psTypeName);
-                }
+            int nStackElementsDown = pNode->pRight->nIntegerData - (m_nStackCurrentDepth * 4);
+            int nSize = 4;
+            if (pNode->nType == CSCRIPTCOMPILER_TOKEN_KEYWORD_STRUCT)
+            {
+                nSize = GetStructureSize(*pNode->m_psTypeName);
+            }
 
-                BOOL bOperateOnStackPointer = TRUE;
-                if (pNode->pRight->nIntegerData < m_nGlobalVariableSize && m_bGlobalVariableDefinition == FALSE)
-                {
-                    bOperateOnStackPointer = FALSE;
-                    nStackElementsDown = pNode->pRight->nIntegerData - m_nGlobalVariableSize;
-                }
+            BOOL bOperateOnStackPointer = TRUE;
+            if (pNode->pRight->nIntegerData < m_nGlobalVariableSize && m_bGlobalVariableDefinition == FALSE)
+            {
+                bOperateOnStackPointer = FALSE;
+                nStackElementsDown = pNode->pRight->nIntegerData - m_nGlobalVariableSize;
+            }
 
-                if (m_nCompileSymbolicOutput == 0)
+            if (m_nCompileSymbolicOutput == 0)
+            {
+                if (bOperateOnStackPointer == TRUE)
                 {
-                    if (bOperateOnStackPointer == TRUE)
-                    {
-                        m_pchOutputCode[m_nOutputCodeLength] = VM_CPDOWNSP;
-                    }
-                    else
-                    {
-                        m_pchOutputCode[m_nOutputCodeLength] = VM_CPDOWNBP;
-                    }
-                    m_pchOutputCode[m_nOutputCodeLength + 1] = CSCRIPTCOMPILER_AUXCODE_TYPE_VOID;
-                    m_pchOutputCode[m_nOutputCodeLength + 2] = (char)((nStackElementsDown >> 24) & 0xff);
-                    m_pchOutputCode[m_nOutputCodeLength + 3] = (char)((nStackElementsDown >> 16) & 0xff);
-                    m_pchOutputCode[m_nOutputCodeLength + 4] = (char)((nStackElementsDown >> 8) & 0xff);
-                    m_pchOutputCode[m_nOutputCodeLength + 5] = (char)(nStackElementsDown & 0xff);
-                    m_pchOutputCode[m_nOutputCodeLength + 6] = (char)((nSize >> 8) & 0xff);
-                    m_pchOutputCode[m_nOutputCodeLength + 7] = (char)(nSize & 0xff);
-                    m_nOutputCodeLength += 8;
+                    m_pchOutputCode[m_nOutputCodeLength] = VM_CPDOWNSP;
                 }
                 else
                 {
-                    PrintBinaryAddress();
-                    if (bOperateOnStackPointer == TRUE)
-                    {
-                        sprintf(m_pchOutputCode + m_nOutputCodeLength + CSCRIPTCOMPILER_SYMBOLIC_ADDRESS_LENGTH,
-                                "CPDOWNSP %08x,%04x\n", nStackElementsDown, nSize);
-                    }
-                    else
-                    {
-                        sprintf(m_pchOutputCode + m_nOutputCodeLength + CSCRIPTCOMPILER_SYMBOLIC_ADDRESS_LENGTH,
-                                "CPDOWNBP %08x,%04x\n", nStackElementsDown, nSize);
-                    }
-                    m_nOutputCodeLength += CSCRIPTCOMPILER_SYMBOLIC_ADDRESS_LENGTH + 23;
+                    m_pchOutputCode[m_nOutputCodeLength] = VM_CPDOWNBP;
                 }
-                m_nBinaryCodeLength += 8;
-
-                m_bAssignmentToVariable = FALSE;
-                return 0;
+                m_pchOutputCode[m_nOutputCodeLength + 1] = CSCRIPTCOMPILER_AUXCODE_TYPE_VOID;
+                m_pchOutputCode[m_nOutputCodeLength + 2] = (char)((nStackElementsDown >> 24) & 0xff);
+                m_pchOutputCode[m_nOutputCodeLength + 3] = (char)((nStackElementsDown >> 16) & 0xff);
+                m_pchOutputCode[m_nOutputCodeLength + 4] = (char)((nStackElementsDown >> 8) & 0xff);
+                m_pchOutputCode[m_nOutputCodeLength + 5] = (char)(nStackElementsDown & 0xff);
+                m_pchOutputCode[m_nOutputCodeLength + 6] = (char)((nSize >> 8) & 0xff);
+                m_pchOutputCode[m_nOutputCodeLength + 7] = (char)(nSize & 0xff);
+                m_nOutputCodeLength += 8;
             }
+            else
+            {
+                PrintBinaryAddress();
+                if (bOperateOnStackPointer == TRUE)
+                {
+                    sprintf(m_pchOutputCode + m_nOutputCodeLength + CSCRIPTCOMPILER_SYMBOLIC_ADDRESS_LENGTH,
+                            "CPDOWNSP %08x,%04x\n", nStackElementsDown, nSize);
+                }
+                else
+                {
+                    sprintf(m_pchOutputCode + m_nOutputCodeLength + CSCRIPTCOMPILER_SYMBOLIC_ADDRESS_LENGTH,
+                            "CPDOWNBP %08x,%04x\n", nStackElementsDown, nSize);
+                }
+                m_nOutputCodeLength += CSCRIPTCOMPILER_SYMBOLIC_ADDRESS_LENGTH + 23;
+            }
+            m_nBinaryCodeLength += 8;
+
+            m_bAssignmentToVariable = FALSE;
+            return 0;
         }
         return OutputWalkTreeError(STRREF_CSCRIPTCOMPILER_ERROR_MISMATCHED_TYPES, pNode);
     }
@@ -3282,8 +3279,7 @@ int CScriptCompiler::PostVisitGenerateCode(CScriptParseTreeNode* pNode)
             {
                 CExoString sStructureName = *pTracePtr->m_psTypeName;
                 m_pchActionParameterStructureNames[nParameters] = sStructureName;
-                int nSize = GetStructureSize(sStructureName) >> 2;
-                m_nStackCurrentDepth -= nSize;
+                m_nStackCurrentDepth -= GetStructureSize(sStructureName) >> 2;
             }
             else if (pTracePtr->nType != CSCRIPTCOMPILER_TOKEN_KEYWORD_ACTION)
             {
@@ -3446,8 +3442,7 @@ int CScriptCompiler::PostVisitGenerateCode(CScriptParseTreeNode* pNode)
         {
             if (m_pcVarStackList[m_nOccupiedVariables].m_nVarType == CSCRIPTCOMPILER_TOKEN_KEYWORD_STRUCT)
             {
-                int nSize = GetStructureSize(m_pcVarStackList[m_nOccupiedVariables].m_sVarStructureName) >> 2;
-                m_nStackCurrentDepth -= nSize;
+                m_nStackCurrentDepth -= GetStructureSize(m_pcVarStackList[m_nOccupiedVariables].m_sVarStructureName) >> 2;
             }
             else
             {
@@ -4956,8 +4951,7 @@ int CScriptCompiler::PostVisitGenerateCode(CScriptParseTreeNode* pNode)
         {
             if (m_pcVarStackList[m_nOccupiedVariables].m_nVarType == CSCRIPTCOMPILER_TOKEN_KEYWORD_STRUCT)
             {
-                int nSize = GetStructureSize(m_pcVarStackList[m_nOccupiedVariables].m_sVarStructureName) >> 2;
-                m_nStackCurrentDepth -= nSize;
+                m_nStackCurrentDepth -= GetStructureSize(m_pcVarStackList[m_nOccupiedVariables].m_sVarStructureName) >> 2;
             }
             else
             {
@@ -5057,8 +5051,7 @@ int CScriptCompiler::PostVisitGenerateCode(CScriptParseTreeNode* pNode)
         {
             if (m_pcVarStackList[m_nOccupiedVariables].m_nVarType == CSCRIPTCOMPILER_TOKEN_KEYWORD_STRUCT)
             {
-                int nSize = GetStructureSize(m_pcVarStackList[m_nOccupiedVariables].m_sVarStructureName) >> 2;
-                m_nStackCurrentDepth -= nSize;
+                m_nStackCurrentDepth -= GetStructureSize(m_pcVarStackList[m_nOccupiedVariables].m_sVarStructureName) >> 2;
             }
             else
             {
@@ -5884,6 +5877,13 @@ int CScriptCompiler::PostVisitGenerateCode(CScriptParseTreeNode* pNode)
     return OutputWalkTreeError(STRREF_CSCRIPTCOMPILER_ERROR_UNKNOWN_OPERATION_IN_SEMANTIC_CHECK, pNode);
 }
 
+//
+//
+//
+//
+//
+//
+//
 void CScriptCompiler::RemoveFromSymbolTableVarStack(int nOccupiedIdentifier, int nStackCurrentDepth, int nGlobalVariableSize)
 {
     if (m_nCompileSymbolicOutput != 0)

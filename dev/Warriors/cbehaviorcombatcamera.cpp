@@ -855,12 +855,12 @@ BOOL CCameraCombat::CreatureHitCheck(Vector vPosition)
                             fRange += CREATURE_HIT_RANGE;
                             if (vDistance * vDistance < fRange * fRange)
                             {
-                                fNewAlpha = fNewAlpha - TRANSPARENCY_STEP;
+                                fNewAlpha -= TRANSPARENCY_STEP;
                                 bHit = TRUE;
                             }
                             else
                             {
-                                fNewAlpha = fNewAlpha + TRANSPARENCY_STEP;
+                                fNewAlpha += TRANSPARENCY_STEP;
                             }
                             fNewAlpha = min(fNewAlpha, 1.0f);
                             fNewAlpha = max(fNewAlpha, CREATURE_MIN_ALPHA);
@@ -2574,7 +2574,7 @@ Vector* CCombatMoveCamera::TwoTargetRect()
         {
             fChange = 0.0f;
         }
-        fHeight = fHeight + min(fChange, 0.15f);
+        fHeight += min(fChange, 0.15f);
     }
     else if (fChange < -fHeightStep)
     {
@@ -2589,7 +2589,7 @@ Vector* CCombatMoveCamera::TwoTargetRect()
                 fStep = fChange - (fGround + 0.3f);
             }
         }
-        fHeight = fHeight + fStep;
+        fHeight += fStep;
     }
     m_fHeight = (fHeight - m_fHeight) * 0.25f + m_fHeight;
     m_vRectangle[1].m_fZ += m_fHeight;
@@ -2637,7 +2637,7 @@ Vector* CCombatMoveCamera::OneTargetRectFollowPlayer(CObjectId oidTarget)
             }
             else if (fHeight < m_fHeight - 0.5f)
             {
-                m_fHeight = m_fHeight - 0.05f;
+                m_fHeight -= 0.05f;
             }
         }
         RepositionEdge();
@@ -2673,7 +2673,7 @@ Vector* CCombatMoveCamera::OneTargetRect(CObjectId oidTarget)
             }
             else if (fHeight < m_fHeight - 0.5f)
             {
-                m_fHeight = m_fHeight - 0.05f;
+                m_fHeight -= 0.05f;
             }
         }
         RepositionEdge();

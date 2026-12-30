@@ -152,12 +152,10 @@ int CRandomRewards::CreateTreasure(int nWeight, CGameObject* pObject)
         int nValue;
         pTreasureTable->GetINTEntry(nStartRow, TREASURE_COLUMN_VALUE, &nValue);
         int nRow = nStartRow;
-        nWeight = 0;
-        while (nValue > nMaxValue && nWeight < pTreasureTable->GetNumRows())
+        for (nWeight = 0; nValue > nMaxValue && nWeight < pTreasureTable->GetNumRows(); nWeight++)
         {
             nRow = (nRow + 1) % pTreasureTable->GetNumRows();
             pTreasureTable->GetINTEntry(nRow, TREASURE_COLUMN_VALUE, &nValue);
-            nWeight++;
         }
         if (nValue > nMaxValue)
         {
@@ -187,6 +185,8 @@ int CRandomRewards::CreateTreasure(int nWeight, CGameObject* pObject)
     return 0;
 }
 
+//
+//
 // PC 0x00466EC0
 void CRandomRewards::CreatePowerup(CGameObject* pObject)
 {

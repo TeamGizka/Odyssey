@@ -303,16 +303,16 @@ PixelFormat* DisplayMode::GetBestTexFormat()
 
 PixelFormat* DisplayMode::GetWorstTexFormat()
 {
-    PixelFormat* pFormat = m_pTextureFormats;
-    while (pFormat)
+    for (PixelFormat* pFormat = m_pTextureFormats; pFormat; pFormat = pFormat->GetNext())
     {
         if (pFormat->m_eFormat < D3DFMT_UYVY)
             return pFormat;
-        pFormat = pFormat->GetNext();
     }
     return NULL;
 }
 
+//
+//
 PixelFormat* DisplayMode::GetNextTexFormat(PixelFormat* pFormat, bool bWrap)
 {
     PixelFormat* pNext = pFormat->GetNext();
@@ -354,16 +354,16 @@ PixelFormat* DisplayMode::GetBestDepthTexture()
 
 PixelFormat* DisplayMode::GetWorstDepthTexture()
 {
-    PixelFormat* pFormat = m_pDepthFormats;
-    while (pFormat)
+    for (PixelFormat* pFormat = m_pDepthFormats; pFormat; pFormat = pFormat->GetNext())
     {
         if (pFormat->m_dwFlags & PIXEL_FORMAT_TEXTURE)
             return pFormat;
-        pFormat = pFormat->GetNext();
     }
     return NULL;
 }
 
+//
+//
 PixelFormat* DisplayMode::GetNextDepthTexture(PixelFormat* pFormat, bool bWrap)
 {
     PixelFormat* pNext = pFormat->GetNext();
@@ -430,16 +430,16 @@ PixelFormat* DisplayMode::GetBestTexRender()
 
 PixelFormat* DisplayMode::GetWorstTexRender()
 {
-    PixelFormat* pFormat = m_pTextureFormats;
-    while (pFormat)
+    for (PixelFormat* pFormat = m_pTextureFormats; pFormat; pFormat = pFormat->GetNext())
     {
         if (pFormat->m_dwFlags & PIXEL_FORMAT_RENDERTARGET)
             return pFormat;
-        pFormat = pFormat->GetNext();
     }
     return NULL;
 }
 
+//
+//
 PixelFormat* DisplayMode::GetNextTexRender(PixelFormat* pFormat, bool bWrap)
 {
     PixelFormat* pNext = pFormat->GetNext();
@@ -543,16 +543,16 @@ PixelFormat* DisplayMode::GetBestStencilFormat()
 
 PixelFormat* DisplayMode::GetWorstStencilFormat()
 {
-    PixelFormat* pFormat = m_pDepthFormats;
-    while (pFormat)
+    for (PixelFormat* pFormat = m_pDepthFormats; pFormat; pFormat = pFormat->GetNext())
     {
         if (pFormat->m_dwFlags & PIXEL_FORMAT_STENCIL)
             return pFormat;
-        pFormat = pFormat->GetNext();
     }
     return NULL;
 }
 
+//
+//
 PixelFormat* DisplayMode::GetNextStencilFormat(PixelFormat* pFormat, bool bWrap)
 {
     PixelFormat* pNext = pFormat->GetNext();

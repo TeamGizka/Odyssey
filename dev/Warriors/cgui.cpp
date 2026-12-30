@@ -852,18 +852,18 @@ void CGuiPanel::InitControl(CGuiControl& cControl, const CExoString& sTag,
             }
             else
             {
-                if (nIndex > m_lControls.GetSize())
+                while (nIndex > m_lControls.GetSize())
                 {
-                    do
-                    {
-                        m_lControls.Add(NULL);
-                    } while (nIndex > m_lControls.GetSize());
+                    m_lControls.Add(NULL);
                 }
                 m_lControls.Add(&cControl);
             }
         }
     }
 }
+//
+//
+//
 // PC 0x0051D460
 void CGuiPanel::AddControl(CGuiControl* pControl)
 {

@@ -2126,7 +2126,7 @@ BOOL CPathEngine::IsLineWalkable(const Vector& vStart, const Vector& vEnd, CPath
         if (nCellCost > PATH_COST_CREATURE || nCellCost != nCost) { return FALSE; }
         vPosition.m_fX += vStep.m_fX;
         vPosition.m_fY += vStep.m_fY;
-        fStep = fStep + 1.0f;
+        fStep += 1.0f;
     }
     return TRUE;
 }

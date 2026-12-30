@@ -306,7 +306,8 @@ int Gob::StopOutOfOrderAnimation(char* sName)
 
     for (nIndex = 0; nIndex < nCount; nIndex++)
     {
-        if (m_lstAnimRuns[nIndex]->m_nFlags & AnimRun::FLAG_OUT_OF_ORDER)
+        AnimRun* pRun = m_lstAnimRuns[nIndex];
+        if (pRun->m_nFlags & AnimRun::FLAG_OUT_OF_ORDER)
         {
             return PlayAnimation(sName, 1.0f, ANIMATION_FLAG_STOP_OUT_OF_ORDER, 0.0f);
         }
@@ -315,7 +316,6 @@ int Gob::StopOutOfOrderAnimation(char* sName)
     return nIndex;
 }
 
-//
 // PC 0x0060C5D0
 void Gob::PlayWeightedOutOfOrderAnimation(char* sName, float* pfWeights, unsigned char* pnParts, float* pfTimes, int nCount, float fLength, int nStride)
 {

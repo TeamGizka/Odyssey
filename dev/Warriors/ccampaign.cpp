@@ -2166,7 +2166,7 @@ void CCampaign::UpdateCamera()
                 if (m_pConversationObject)
                 {
                     CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
-                    pAI->m_bInConversation -= min(pAI->m_bInConversation, 1);
+                    pAI->m_nConversationResumeCount -= min(pAI->m_nConversationResumeCount, 1);
                 }
             }
             m_fAnimatedCameraTime = 0.0f;
@@ -4779,7 +4779,7 @@ void CCampaign::CutsceneUnloadAnimatedCamera()
         if (m_bAnimatedCameraPausedConversation && m_pConversationObject)
         {
             CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
-            pAI->m_bInConversation -= min(pAI->m_bInConversation, 1);
+            pAI->m_nConversationResumeCount -= min(pAI->m_nConversationResumeCount, 1);
         }
         m_pCamera->AttachToObject(NULL, NULL, 0, 3);
         m_pAnimatedCamera->DisableInCutscene();
@@ -4798,14 +4798,14 @@ void CCampaign::CutscenePauseConversation()
     {
         if (pObject->GetConversationOwner() == m_pConversationObject->GetId().GetId())
         {
-            if (m_pConversationObject->GetCGameObject_AI()->m_bInConversation > 0)
+            if (m_pConversationObject->GetCGameObject_AI()->m_nConversationResumeCount > 0)
             {
                 CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
-                pAI->m_bInConversation++;
+                pAI->m_nConversationResumeCount++;
             }
             else
             {
-                m_pConversationObject->GetCGameObject_AI()->m_bInConversation = TRUE;
+                m_pConversationObject->GetCGameObject_AI()->m_nConversationResumeCount = 1;
             }
         }
     }
@@ -5005,7 +5005,7 @@ void CCampaign::CutsceneCameraAnimation(CExoString& sModel, CExoString& sAnimati
             if (m_pConversationObject)
             {
                 CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
-                pAI->m_bInConversation -= min(pAI->m_bInConversation, 1);
+                pAI->m_nConversationResumeCount -= min(pAI->m_nConversationResumeCount, 1);
             }
         }
         if (m_pAnimatedCamera)
@@ -6516,14 +6516,14 @@ void CCampaign::CutsceneWaitOnSoundReady(BOOL bWait)
         {
             if (pObject->GetConversationOwner() == m_pConversationObject->GetId().GetId())
             {
-                if (m_pConversationObject->GetCGameObject_AI()->m_bInConversation > 0)
+                if (m_pConversationObject->GetCGameObject_AI()->m_nConversationResumeCount > 0)
                 {
                     CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
-                    pAI->m_bInConversation++;
+                    pAI->m_nConversationResumeCount++;
                 }
                 else
                 {
-                    m_pConversationObject->GetCGameObject_AI()->m_bInConversation = TRUE;
+                    m_pConversationObject->GetCGameObject_AI()->m_nConversationResumeCount = 1;
                 }
             }
         }
@@ -6532,6 +6532,6 @@ void CCampaign::CutsceneWaitOnSoundReady(BOOL bWait)
     {
         m_bWaitOnSoundReady = FALSE;
         CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
-        pAI->m_bInConversation -= min(pAI->m_bInConversation, 1);
+        pAI->m_nConversationResumeCount -= min(pAI->m_nConversationResumeCount, 1);
     }
 }

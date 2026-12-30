@@ -603,7 +603,7 @@ void CGuiBorder::Draw(float fElapsed)
             }
             cData.SetTransforms(0, m_cParams.m_fRotation, m_bRotateCentered);
             cData.SetColor(m_cParams.m_vColor, fFillAlpha);
-            cData.m_bSplitHalves = m_cParams.m_b6VertexPoly != FALSE;
+            cData.m_bSplitHalves = m_cParams.m_b6VertexPoly;
             m_pFillImage->Draw(cData);
             break;
         }
@@ -690,7 +690,7 @@ void CGuiBorder::Draw(float fElapsed)
 
         AurGUIDrawData cData;
         cData.SetColor(m_cParams.m_vColor, fEdgeAlpha);
-        cData.m_bSplitHalves = m_cParams.m_b6VertexPoly != FALSE;
+        cData.m_bSplitHalves = m_cParams.m_b6VertexPoly;
         cData.m_bBuffered = true;
         cData.m_fRotation = 0.0f;
         cData.m_bRotateCentered = false;
@@ -789,7 +789,7 @@ void CGuiBorder::FillTile(int nHeight, int nWidth, int nX, int nY,
         cData.SetTiles(fTilesX, fTilesY);
         cData.SetTransforms(0, m_cParams.m_fRotation, bRotateCentered);
         cData.SetColor(vColor, fAlpha);
-        cData.m_bSplitHalves = m_cParams.m_b6VertexPoly != FALSE;
+        cData.m_bSplitHalves = m_cParams.m_b6VertexPoly;
         cData.m_bBuffered = true;
         m_pFillImage->Draw(cData);
     }
@@ -806,7 +806,7 @@ void CGuiBorder::FillCenter(int nHeight, int nWidth, int nX, int nY,
     AurGUIDrawData cData;
     cData.SetTransforms(0, fRotation, bRotateCentered);
     cData.SetColor(vColor, fAlpha);
-    cData.m_bSplitHalves = m_cParams.m_b6VertexPoly != FALSE;
+    cData.m_bSplitHalves = m_cParams.m_b6VertexPoly;
     if (nImageWidth < nWidth)
     {
         if (nImageHeight < nHeight)
@@ -1063,7 +1063,7 @@ void CGuiImage::Draw(float fElapsed)
         m_cExtent.m_nHeight != 0)
     {
         float fAlpha = m_cParams.m_fAlpha;
-        if (m_cParams.m_bPulsing != FALSE)
+        if (m_cParams.m_bPulsing)
         {
             fAlpha = m_fPulsingAlpha;
         }
@@ -1195,8 +1195,7 @@ void CGuiTextParams::SetStrRef(STRREF nStrRef)
     {
         STR_RES strRes;
 
-        CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
-        pTlkTable->Fetch(m_nStrRef, strRes, 0, TRUE);
+        g_pExoBase->GetTlkTable()->Fetch(m_nStrRef, strRes, 0, TRUE);
         m_sText = strRes.m_sString;
         if (m_pText != NULL && m_pText->m_pString != NULL)
         {
@@ -1206,6 +1205,7 @@ void CGuiTextParams::SetStrRef(STRREF nStrRef)
     }
 }
 
+//
 // PC 0x005293C0
 void CGuiTextParams::SetAlignment(int nAlignment)
 {
@@ -1331,7 +1331,7 @@ void CGuiText::Draw(float fElapsed)
     if (m_pString != NULL)
     {
         float fAlpha = m_cParams.m_fAlpha;
-        if (m_cParams.m_bPulsing != FALSE)
+        if (m_cParams.m_bPulsing)
         {
             fAlpha = m_fPulsingAlpha;
         }
@@ -2261,7 +2261,7 @@ void CGuiIndicator::DrawJointedLine()
         {
             nColumns = 1;
         }
-        nRestWidth = nRestWidth - nEdgeWidth * nColumns;
+        nRestWidth -= nEdgeWidth * nColumns;
         if (nColumns != 0)
         {
             nExtraWidth = nRestWidth / nColumns;
@@ -2279,7 +2279,7 @@ void CGuiIndicator::DrawJointedLine()
         {
             nRows = 1;
         }
-        nRestHeight = nRestHeight - nEdgeHeight * nRows;
+        nRestHeight -= nEdgeHeight * nRows;
         if (nRows != 0)
         {
             nExtraHeight = nRestHeight / nRows;

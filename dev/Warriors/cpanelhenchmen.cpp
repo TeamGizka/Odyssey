@@ -252,7 +252,7 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
         if (pPlayer != NULL && (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo))
         {
             CCreature* pCurrent = pPlayer->GetHenchmanObject(pPlayer->GetCurrentHenchman());
-            if (pPlayer->GetCombatState() != FALSE || (pCurrent != NULL && pCurrent->GetCombatState() != FALSE))
+            if (pPlayer->GetCombatState() || (pCurrent != NULL && pCurrent->GetCombatState()))
             {
                 m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
                 CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();

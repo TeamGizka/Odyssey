@@ -1216,7 +1216,7 @@ void MdlNodeTriMesh::PostProcessAsciiVertices()
                             vNormal = vNormal + cross(vSecond - vFirst, vThird - vSecond);
                         }
                     }
-                    if (0.0f != magnitude(vNormal))
+                    if (magnitude(vNormal) != 0.0f)
                     {
                         vNormal.Normalize();
                     }
@@ -1622,7 +1622,7 @@ void TriangleGradient(Vector* pGradient, Vector& vFirst, Vector& vSecond, float 
 {
     *pGradient = Vector(1.0f, 0.0f, 0.0f);
     Vector vNormal = cross(vFirst, vSecond);
-    if (0.0f == magnitude(vNormal))
+    if (magnitude(vNormal) == 0.0f)
     {
         return;
     }
@@ -1664,7 +1664,7 @@ void TriangleGradient(Vector* pGradient, Vector& vFirst, Vector& vSecond, float 
         float fDenominator = vNormal * vFree;
         if (fDenominator != 0.0f)
         {
-            fScale = fScale / fDenominator;
+            fScale /= fDenominator;
         }
         *pGradient = vFree * fScale + vSolution;
     }

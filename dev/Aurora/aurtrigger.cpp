@@ -331,17 +331,14 @@ void PartTrigger::Decompose(List<int> lstIndices)
                 {
                     List<int> lstSplit;
                     int nRemove = nSplit + 1;
-                    bool bDone = false;
-                    while (!bDone)
+                    int nVertex;
+                    do
                     {
-                        int nVertex = lstIndices[nRemove];
+                        nVertex = lstIndices[nRemove];
                         lstSplit.Add(nVertex);
                         lstIndices.DelIndex(nRemove);
-                        if (nVertex == nSplitVertex)
-                        {
-                            bDone = true;
-                        }
                     }
+                    while (nVertex != nSplitVertex);
                     Decompose(lstSplit);
                     break;
                 }
@@ -349,3 +346,6 @@ void PartTrigger::Decompose(List<int> lstIndices)
         }
     }
 }
+//
+//
+//

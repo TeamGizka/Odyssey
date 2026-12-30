@@ -172,14 +172,14 @@ void CCutsceneCamera::SetPauseConversationStateOn(unsigned long nState)
         unsigned long oidOwner = pOwner->GetCGameObject_AI() ? pOwner->GetCGameObject_AI()->m_oidConversationOwner : 0xFFFFFFFF;
         if (oidOwner == m_pOwner->GetId().GetId())
         {
-            if (m_pOwner->GetCGameObject_AI()->m_bInConversation > 0)
+            if (m_pOwner->GetCGameObject_AI()->m_nConversationResumeCount > 0)
             {
                 CGameObject_AI* pAI = m_pOwner->GetCGameObject_AI();
-            pAI->m_bInConversation = pAI->m_bInConversation + 1;
+                pAI->m_nConversationResumeCount++;
             }
             else
             {
-                m_pOwner->GetCGameObject_AI()->m_bInConversation = TRUE;
+                m_pOwner->GetCGameObject_AI()->m_nConversationResumeCount = 1;
             }
         }
         m_nPauseState |= nState;
@@ -193,7 +193,7 @@ void CCutsceneCamera::SetPauseConversationStateOff(unsigned long nState)
     if (m_pOwner != NULL && (m_nPauseState & nState))
     {
         CGameObject_AI* pAI = m_pOwner->GetCGameObject_AI();
-        pAI->m_bInConversation -= pAI->m_bInConversation < 1 ? pAI->m_bInConversation : 1;
+        pAI->m_nConversationResumeCount -= pAI->m_nConversationResumeCount < 1 ? pAI->m_nConversationResumeCount : 1;
         m_nPauseState &= ~nState;
         m_nPauseCount--;
     }

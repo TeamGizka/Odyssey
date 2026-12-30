@@ -2691,7 +2691,7 @@ BOOL CCombatAI::UpdateCombatPosition(float fDeltaTime)
             }
             else if (bMoved)
             {
-                fMoved = fMoved / fDeltaTime;
+                fMoved /= fDeltaTime;
                 if (m_pTarget && !m_bScriptedMove)
                 {
                     m_pCreature->ReorientToCombatTarget(m_pTarget, TRUE, FALSE);

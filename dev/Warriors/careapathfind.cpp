@@ -823,7 +823,7 @@ BOOL CArea::NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalk
                 vCenter += pPlaceable->m_cPositional.GetPosition();
                 vOffset = vStart - vCenter;
                 float fB = vDirection * vOffset;
-                fRadius = fRadius + fWidth + AREA_PLACEABLE_MARGIN;
+                fRadius += fWidth + AREA_PLACEABLE_MARGIN;
                 float fC = vOffset * vOffset - fRadius * fRadius;
                 if (fA != 0.0f ? fB * fB >= fC * fA : fC <= 0.0f)
                 {

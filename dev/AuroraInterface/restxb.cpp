@@ -215,7 +215,7 @@ unsigned char* CResTXB::GetTXBTXIPtr()
 // PC 0x0064FAA0
 int CResTXB::GetTXBSize()
 {
-    if (m_bCompressed != FALSE)
+    if (m_bCompressed)
     {
         return m_nCompressedSize;
     }
@@ -264,7 +264,7 @@ BOOL CResTXB::OnResourceServiced()
     {
         return FALSE;
     }
-    if (m_bServiced != FALSE)
+    if (m_bServiced)
     {
         return TRUE;
     }

@@ -3580,11 +3580,11 @@ char* getmaximumlightradius(char* sArguments)
     {
         return "That gob cannot be found!";
     }
-    float fRadius = pGob->GetMaximumLightRadius();
-    safesprintf(g_sConsoleBuffer, 1024, "Maximum light radius for %s is %.2f", sName, fRadius);
+    safesprintf(g_sConsoleBuffer, 1024, "Maximum light radius for %s is %.2f", sName, pGob->GetMaximumLightRadius());
     return g_sConsoleBuffer;
 }
 
+//
 // PC 0x0059F590
 void Gob::SetColorShifting(Vector vColor, float fAlpha, BOOL bPropagate)
 {

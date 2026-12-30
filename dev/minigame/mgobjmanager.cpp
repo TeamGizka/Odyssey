@@ -1320,17 +1320,13 @@ void CMGObjManager::ResolveCollisions()
             {
                 CollidePlayers(&m_aAirRockets[nObject]);
 
-                pEnemy = GetFirstEnemy();
-
-                do
+                for (pEnemy = GetFirstEnemy(); pEnemy != NULL; pEnemy = GetNextEnemy())
                 {
                     if (pEnemy->IsAlive() && pEnemy->m_pParams->m_nAllegiancePoints < 0)
                     {
                         CollideEnemies(&m_aAirRockets[nObject], true);
                     }
-
-                    pEnemy = GetNextEnemy();
-                } while (pEnemy != NULL);
+                }
             }
         }
     }
@@ -1347,17 +1343,13 @@ void CMGObjManager::ResolveCollisions()
             {
                 CollidePlayers(&m_aHomingProjectiles[nObject]);
 
-                pEnemy = GetFirstEnemy();
-
-                do
+                for (pEnemy = GetFirstEnemy(); pEnemy != NULL; pEnemy = GetNextEnemy())
                 {
                     if (pEnemy->IsAlive() && pEnemy->m_pParams->m_nAllegiancePoints < 0)
                     {
                         CollideEnemies(&m_aHomingProjectiles[nObject], true);
                     }
-
-                    pEnemy = GetNextEnemy();
-                } while (pEnemy != NULL);
+                }
             }
         }
     }
@@ -1377,17 +1369,13 @@ void CMGObjManager::ResolveCollisions()
             {
                 CollidePlayers(&m_aTrackingProjectiles[nObject]);
 
-                pEnemy = GetFirstEnemy();
-
-                do
+                for (pEnemy = GetFirstEnemy(); pEnemy != NULL; pEnemy = GetNextEnemy())
                 {
                     if (pEnemy->IsAlive() && pEnemy->m_pParams->m_nAllegiancePoints < 0)
                     {
                         CollideEnemies(&m_aTrackingProjectiles[nObject], true);
                     }
-
-                    pEnemy = GetNextEnemy();
-                } while (pEnemy != NULL);
+                }
             }
         }
     }
@@ -1434,17 +1422,13 @@ void CMGObjManager::ResolveCollisions()
             {
                 CollidePlayers(&m_aFlaks[nObject]);
 
-                pEnemy = GetFirstEnemy();
-
-                do
+                for (pEnemy = GetFirstEnemy(); pEnemy != NULL; pEnemy = GetNextEnemy())
                 {
                     if (pEnemy->IsAlive() && pEnemy->m_pParams->m_nAllegiancePoints < 0)
                     {
                         CollideEnemies(&m_aFlaks[nObject], false);
                     }
-
-                    pEnemy = GetNextEnemy();
-                } while (pEnemy != NULL);
+                }
             }
         }
     }
@@ -1487,29 +1471,21 @@ void CMGObjManager::ResolveCollisions()
         }
     }
 
-    pEnemy = GetFirstEnemy();
-
-    do
+    for (pEnemy = GetFirstEnemy(); pEnemy != NULL; pEnemy = GetNextEnemy())
     {
         if (pEnemy->IsAlive() && pEnemy->m_pParams->m_nAllegiancePoints >= 0)
         {
             CollidePlayers(pEnemy);
         }
+    }
 
-        pEnemy = GetNextEnemy();
-    } while (pEnemy != NULL);
-
-    pEnemy = GetFirstEnemy();
-
-    do
+    for (pEnemy = GetFirstEnemy(); pEnemy != NULL; pEnemy = GetNextEnemy())
     {
         if (pEnemy->IsAlive() && pEnemy->m_pParams->m_nAllegiancePoints < 0)
         {
             CollideEnemies(pEnemy, false);
         }
-
-        pEnemy = GetNextEnemy();
-    } while (pEnemy != NULL);
+    }
 
     for (nObject = 0; nObject < 10; nObject++)
     {
@@ -1531,12 +1507,36 @@ void CMGObjManager::ResolveCollisions()
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x006903C0
 void CMGObjManager::CollideEnemies(CMGObject* pObject, bool bAllies)
 {
     CMGEnemy* pEnemy = GetFirstEnemy();
 
-    do
+    while (pEnemy != NULL)
     {
         if (pEnemy->IsAlive() && ((bAllies && pEnemy->m_pParams->m_nAllegiancePoints < 0) ||
                                    (!bAllies && pEnemy->m_pParams->m_nAllegiancePoints >= 0)) &&
@@ -1570,7 +1570,7 @@ void CMGObjManager::CollideEnemies(CMGObject* pObject, bool bAllies)
         }
 
         pEnemy = GetNextEnemy();
-    } while (pEnemy != NULL);
+    }
 
     for (int nObject = 0; nObject < 30; nObject++)
     {
@@ -1922,17 +1922,13 @@ void CMGObjManager::DamageAll(int nDamage, bool bEverything)
         }
     }
 
-    CMGEnemy* pEnemy = GetFirstEnemy();
-
-    do
+    for (CMGEnemy* pEnemy = GetFirstEnemy(); pEnemy != NULL; pEnemy = GetNextEnemy())
     {
         if (pEnemy->IsAlive() && (pEnemy->IsOnScreen() || bEverything) && pEnemy->m_nTeam != MG_TEAM_PLAYER)
         {
             pEnemy->TakeDamage(nDamage);
         }
-
-        pEnemy = GetNextEnemy();
-    } while (pEnemy != NULL);
+    }
 
     for (nObject = 0; nObject < 10; nObject++)
     {
@@ -1943,6 +1939,10 @@ void CMGObjManager::DamageAll(int nDamage, bool bEverything)
     }
 }
 
+//
+//
+//
+//
 // PC 0x00690AB0
 void CMGObjManager::HealthDrain(CMGPlayerShip* pShip, int nWeapon)
 {
@@ -1950,7 +1950,7 @@ void CMGObjManager::HealthDrain(CMGPlayerShip* pShip, int nWeapon)
     int nNumHit = 0;
     int nProjectile = (int)m_pWeaponParams[nWeapon].m_fDuration;
 
-    do
+    while (pEnemy != NULL)
     {
         if (pEnemy->IsAlive() && pEnemy->IsOnScreen() && pEnemy->m_lstPrimWeapHooks.GetSize() > 0)
         {
@@ -1960,7 +1960,7 @@ void CMGObjManager::HealthDrain(CMGPlayerShip* pShip, int nWeapon)
         }
 
         pEnemy = GetNextEnemy();
-    } while (pEnemy != NULL);
+    }
 
     pShip->TakeDamage(-(nNumHit * m_pWeaponParams[nWeapon].m_nHitDamage));
     g_pExoSound->Play3DOneShotCue(m_pWeaponParams[nWeapon].m_sFireSound, pShip->GetPosition(), SOUND_CUE_DEFAULT_FLAGS);

@@ -704,13 +704,13 @@ Vector CMGBomb::GetInitialVelocity()
 // Dead code: not in the PC executable
 Vector CMGBomb::ComputeTrajectory(Vector& vPosition, Vector& vVelocity, float fTime)
 {
-    Vector vResult;
-    vResult.m_fX = vPosition.m_fX + vVelocity.m_fX * fTime;
-    vResult.m_fY = vPosition.m_fY + vVelocity.m_fY * fTime;
-    vResult.m_fZ = vPosition.m_fZ;
+    Vector vResult(vPosition.m_fX + vVelocity.m_fX * fTime, vPosition.m_fY + vVelocity.m_fY * fTime, vPosition.m_fZ);
     return vResult;
 }
 
+//
+//
+//
 // PC 0x006876A0
 void CMGBomb::ComputeHitPoint()
 {

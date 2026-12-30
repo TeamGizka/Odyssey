@@ -32,7 +32,7 @@ BOOL CResLIP::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }
@@ -84,7 +84,7 @@ BOOL CResBIP::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bServiced != FALSE)
+    if (m_bServiced)
     {
         return TRUE;
     }

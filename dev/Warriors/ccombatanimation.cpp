@@ -2575,7 +2575,7 @@ void CCombatAnimation::AddFollowUpAnimationsToQueue(int nAnimation, unsigned lon
             cElement.m_nType = nType;
             cElement.m_bFollowUp = TRUE;
             cElement.m_nMove = nMove;
-            do
+            while (nNext != -1)
             {
                 if (bShared)
                 {
@@ -2584,7 +2584,7 @@ void CCombatAnimation::AddFollowUpAnimationsToQueue(int nAnimation, unsigned lon
                 cElement.m_nAnimation = nNext;
                 m_cAdvAnimQueue.AddToQueue(cElement);
                 nNext = g_pAppBase->GetCombat()->GetCombatStyles()->GetContinuingAnimation(nNext, nStyle);
-            } while (nNext != -1);
+            }
         }
     }
 }
@@ -2662,7 +2662,7 @@ void CCombatAnimation::RemoveStuntModel(int nStyle)
 {
     CExoString sStuntModel;
     CAnimBase* pAnimBase = m_pCreature->GetAnimBase();
-    if (!(pAnimBase && nStyle >= 0))
+    if (!pAnimBase || nStyle < 0)
     {
         return;
     }

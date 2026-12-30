@@ -3373,9 +3373,9 @@ void CArea::ClearFOWCellWorldSpace(Vector& vPosition)
         return;
     }
     Vector vCell = vPosition;
-    for (vCell.m_fX = vPosition.m_fX - FOG_OF_WAR_REVEAL_RADIUS; vPosition.m_fX + FOG_OF_WAR_REVEAL_RADIUS > vCell.m_fX; vCell.m_fX = vCell.m_fX + 1.0f)
+    for (vCell.m_fX = vPosition.m_fX - FOG_OF_WAR_REVEAL_RADIUS; vPosition.m_fX + FOG_OF_WAR_REVEAL_RADIUS > vCell.m_fX; vCell.m_fX += 1.0f)
     {
-        for (vCell.m_fY = vPosition.m_fY - FOG_OF_WAR_REVEAL_RADIUS; vPosition.m_fY + FOG_OF_WAR_REVEAL_RADIUS > vCell.m_fY; vCell.m_fY = vCell.m_fY + 1.0f)
+        for (vCell.m_fY = vPosition.m_fY - FOG_OF_WAR_REVEAL_RADIUS; vPosition.m_fY + FOG_OF_WAR_REVEAL_RADIUS > vCell.m_fY; vCell.m_fY += 1.0f)
         {
             Vector vDistance;
             vDistance = vPosition - vCell;
@@ -3403,9 +3403,9 @@ void CArea::SetFOWCellWorldSpace(Vector& vPosition)
         return;
     }
     Vector vCell = vPosition;
-    for (vCell.m_fX = vPosition.m_fX - FOG_OF_WAR_REVEAL_RADIUS; vPosition.m_fX + FOG_OF_WAR_REVEAL_RADIUS > vCell.m_fX; vCell.m_fX = vCell.m_fX + 1.0f)
+    for (vCell.m_fX = vPosition.m_fX - FOG_OF_WAR_REVEAL_RADIUS; vPosition.m_fX + FOG_OF_WAR_REVEAL_RADIUS > vCell.m_fX; vCell.m_fX += 1.0f)
     {
-        for (vCell.m_fY = vPosition.m_fY - FOG_OF_WAR_REVEAL_RADIUS; vPosition.m_fY + FOG_OF_WAR_REVEAL_RADIUS > vCell.m_fY; vCell.m_fY = vCell.m_fY + 1.0f)
+        for (vCell.m_fY = vPosition.m_fY - FOG_OF_WAR_REVEAL_RADIUS; vPosition.m_fY + FOG_OF_WAR_REVEAL_RADIUS > vCell.m_fY; vCell.m_fY += 1.0f)
         {
             Vector vDistance;
             vDistance = vPosition - vCell;
@@ -3545,8 +3545,8 @@ void CArea::ClearFOWCell(int nX, int nY)
         return;
     }
     EXOASSERT(nX >= 0 && nY >= 0);
-    nX = nX / (int)m_fFogOfWarScaleX;
-    nY = nY / (int)m_fFogOfWarScaleY;
+    nX /= (int)m_fFogOfWarScaleX;
+    nY /= (int)m_fFogOfWarScaleY;
     if (nY < m_nFogOfWarHeight && nX < m_nFogOfWarWidth)
     {
         m_ppFogOfWar[nY][nX >> 5] &= ~(1 << (nX & 31));

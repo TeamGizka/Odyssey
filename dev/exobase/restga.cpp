@@ -48,7 +48,7 @@ unsigned long CResTGA::GetTGASize()
 
 BOOL CResTGA::CopyTGAData(unsigned char* pTGAData)
 {
-    if (m_bLoaded == FALSE)
+    if (!m_bLoaded)
     {
         return FALSE;
     }
@@ -109,7 +109,7 @@ BOOL CResTGA::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }

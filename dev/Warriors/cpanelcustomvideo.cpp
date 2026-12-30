@@ -977,7 +977,7 @@ CPanelCustomVideo::CPanelCustomVideo(CManagerWarriors* pManager)
                 m_bBothAspectRatios = bWidescreen && bNormal;
                 if (!m_bBothAspectRatios)
                 {
-                    m_cSettings.m_bWidescreen = bWidescreen != FALSE;
+                    m_cSettings.m_bWidescreen = bWidescreen;
                     pValue->m_cText.m_cParams.SetColor(Vector(0.5f, 0.5f, 0.5f));
                 }
                 pValue->m_cText.m_cParams.SetStrRef(STRREF_ASPECT_RATIO_NORMAL + (m_cSettings.m_bWidescreen ? 1 : 0));

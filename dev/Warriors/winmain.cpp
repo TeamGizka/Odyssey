@@ -819,7 +819,7 @@ void UpdateScreen(BOOL bClear, BOOL bPresent)
             AurRenderStrings();
             AurStringsRenderBuffer();
             D3DRender::EndScene(TRUE);
-            if (g_pAppBase->m_bThreadedMovie == FALSE || CExoMoviePlayer::m_bRenderedFrame != FALSE)
+            if (g_pAppBase->m_bThreadedMovie == FALSE || CExoMoviePlayer::m_bRenderedFrame)
                 D3DRender::SwapBuffers(NULL);
         }
     }

@@ -131,18 +131,13 @@ CExoString CNameGen::GetRandomName()
         fRandom = g_pExoBase->GetExoRand()->Rand() / 32767.0f;
         if (g_pExoBase->GetExoRand()->Rand() % 12 <= nCount)
         {
-            nThird = 0;
-            if (nLetterCount > 0)
+            for (nThird = 0; nThird < nLetterCount; nThird++)
             {
-                do
+                if (fRandom < m_pRes->GetEndTripleLetterProb()[nFirst][nSecond][nThird])
                 {
-                    if (fRandom < m_pRes->GetEndTripleLetterProb()[nFirst][nSecond][nThird])
-                    {
-                        bDone = TRUE;
-                        break;
-                    }
-                    ++nThird;
-                } while (nThird < nLetterCount);
+                    bDone = TRUE;
+                    break;
+                }
             }
         }
 
@@ -218,6 +213,11 @@ CExoString CNameGen::GetRandomName()
     return sFilterName;
 }
 
+//
+//
+//
+//
+//
 // PC 0x00680AE0
 CExoString CNameGen::GetRandomName(unsigned short nRace, unsigned char nGender)
 {

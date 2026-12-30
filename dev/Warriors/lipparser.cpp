@@ -131,7 +131,7 @@ char* CLipParser::GetLine(const char* pStart, const char* pEnd, int& nLength)
         return NULL;
     }
     char* pChar = pLine;
-    do
+    while (pChar < pEnd)
     {
         if (*pChar == '\r' || *pChar == '\n' || *pChar == '\0')
         {
@@ -139,7 +139,7 @@ char* CLipParser::GetLine(const char* pStart, const char* pEnd, int& nLength)
         }
         pChar++;
         nCount++;
-    } while (pChar < pEnd);
+    }
     if (&pLine[nCount] < pEnd)
     {
         pLine[nCount] = '\0';

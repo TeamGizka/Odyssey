@@ -4947,7 +4947,7 @@ int CEffectListHandler::OnApplyEffectModStatPercentageBased(CGameObject* pObject
                 {
                     BOOL bModify = FALSE;
                     pStatModify->GetINTEntry(nRow, STATMODIFY_COLUMN_HEALTH + nStat, &bModify);
-                    if (bModify != FALSE)
+                    if (bModify)
                     {
                         int nAmount = 0;
                         switch (nStat)

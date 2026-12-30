@@ -320,7 +320,7 @@ void PostTraceStrings()
 void AurRenderStrings()
 {
 
-    if (g_ltiShowHud != FALSE)
+    if (g_ltiShowHud)
     {
         D3DRender::SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);
         D3DRender::PushCurrentMatrix();

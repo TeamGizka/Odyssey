@@ -36,7 +36,7 @@ BOOL CResWOK::OnResourceServiced()
     {
         return nResult;
     }
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }

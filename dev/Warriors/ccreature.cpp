@@ -1265,7 +1265,7 @@ BOOL CCreature::SetOrientation(Vector vOrient, BOOL bInstant, int nTurnDirection
 void CCreature::UpdateOrientation()
 {
     BOOL bReoriented = FALSE;
-    if (AsCPlayerCreature() && AsCPlayerCreature()->GetCombatState() && !(g_pAppBase->GetCampaign()->m_nHexGridSize > 0) &&
+    if (AsCPlayerCreature() && AsCPlayerCreature()->GetCombatState() && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 &&
         GetMainCombatTarget() != CObjectId::INVALID_OID)
     {
         CCreature* pTarget = (CCreature*)g_pAppBase->GetCampaign()->GetGameObject(GetMainCombatTarget());
@@ -1318,7 +1318,7 @@ void CCreature::UpdateOrientation()
 
         if (!(fAngle < m_fTurnAngle) && m_nTurnAnimation != TURN_ANIMATION_NONE)
         {
-            fAngle = fAngle * (1.0f / 60.0f);
+            fAngle *= 1.0f / 60.0f;
             if (MAX_TURN_ANIMATION_SPEED < fAngle)
             {
                 fAngle = MAX_TURN_ANIMATION_SPEED;
@@ -1402,7 +1402,7 @@ void CCreature::UpdateOrientation()
                 m_vTargetOrientation = Quaternion(zaxis, fAngle) * vCurrent;
                 m_vTargetOrientation.m_fZ = 0.0f;
                 m_vTargetOrientation.Normalize();
-                if (bReoriented && AsCPlayerCreature() && !(g_pAppBase->GetCampaign()->GetHexGridSize() > 0) && AsCPlayerCreature()->m_nCombatState)
+                if (bReoriented && AsCPlayerCreature() && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0 && AsCPlayerCreature()->m_nCombatState)
                 {
                     SetOrientation(m_vTargetOrientation, TRUE, TURN_NEAREST, 360.0f);
                     if (m_pAnimBase)
@@ -1780,7 +1780,7 @@ void CCreature::Activate()
             pPlayer->DetermineRoom();
             bOtherRoom = pPlayer->GetRoom() != GetRoom();
         }
-        if (!(g_pAppBase->GetCampaign()->GetHexGridSize() > 0) && m_nRoom < 0 && bOtherRoom)
+        if (g_pAppBase->GetCampaign()->GetHexGridSize() <= 0 && m_nRoom < 0 && bOtherRoom)
         {
             return;
         }
@@ -2187,7 +2187,7 @@ BOOL CCreature::PlayAnimationBySpeed(int nAnimation, int nPlayFlags)
         CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(GetCGameObject_AI()->m_oidConversationOwner));
         if (pOwner && pOwner->GetCGameObject_AI() && pOwner->GetCGameObject_AI()->m_pConversation)
         {
-            if (!(pOwner->GetCGameObject_AI()->m_bInConversation > 0))
+            if (pOwner->GetCGameObject_AI()->m_nConversationResumeCount <= 0)
             {
                 return FALSE;
             }
@@ -3067,7 +3067,7 @@ void CCreature::ToggleWeaponStreak(BOOL bEnabled)
                     {
                         pWeapon->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("closed", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f);
                     }
-                    AurSetWeaponStreakEnabled(pWeapon->GetModel(ANIMBASE_MODEL_BODY), bEnabled != FALSE);
+                    AurSetWeaponStreakEnabled(pWeapon->GetModel(ANIMBASE_MODEL_BODY), bEnabled);
                 }
             }
         }
@@ -3078,7 +3078,7 @@ void CCreature::ToggleWeaponStreak(BOOL bEnabled)
                 CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->m_pSecondaryWeapons[nSecondary];
                 if (pWeapon->GetModel(ANIMBASE_MODEL_BODY) && GetAnimBase() && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
                 {
-                    AurSetWeaponStreakEnabled(pWeapon->GetModel(ANIMBASE_MODEL_BODY), bEnabled != FALSE);
+                    AurSetWeaponStreakEnabled(pWeapon->GetModel(ANIMBASE_MODEL_BODY), bEnabled);
                 }
             }
         }
@@ -3682,7 +3682,7 @@ void CCreature::Update()
         }
         else if (m_bSelectedHenchman == HENCHMAN_LEAVING)
         {
-            if (m_nRoom < 0 && pPlayer->GetCurrentHenchmenObjectId() != m_oidSelf && !(g_pAppBase->GetCampaign()->GetHexGridSize() > 0) &&
+            if (m_nRoom < 0 && pPlayer->GetCurrentHenchmenObjectId() != m_oidSelf && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0 &&
                 !(m_aBitArray[0] & (1 << GAMEOBJECT_BIT_ANIMATION_LOCKED)) && !GetIsStunnedOrKnockedDown())
             {
                 m_bSelectedHenchman = HENCHMAN_GONE;
@@ -3925,7 +3925,7 @@ void CCreature::Update()
 
     if (m_fDespawnTime > 0.0f)
     {
-        m_fDespawnTime = m_fDespawnTime - g_pAppBase->GetFrameTime();
+        m_fDespawnTime -= g_pAppBase->GetFrameTime();
         if (m_fDespawnTime < 0.0f)
         {
             m_nDespawnAnimation = 0xFFFF;
@@ -4596,7 +4596,7 @@ void CCreature::DoDying(BOOL bScripted, int nDeathType, BOOL bUnused)
     if (GetCombatState())
     {
         CStatus* pStatus;
-        if ((m_pKnockbackInfo->UseShortKnockback() && !(g_pAppBase->GetCampaign()->GetHexGridSize() > 0)) ||
+        if ((m_pKnockbackInfo->UseShortKnockback() && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0) ||
             (m_pCombatAnimation->GetCurrentAnimationType() != COMBAT_ANIM_TYPE_KNOCKDOWN && m_pCombatAnimation->GetCurrentAnimationType() != COMBAT_ANIM_TYPE_KNOCKBACK) ||
             ((pStatus = m_cStatusList.GetStatus(STATUS_DAMAGE_REACTION_LARGE)) != NULL && (pStatus->m_nFlag == 16 || pStatus->m_nFlag == 1)))
         {
@@ -9190,7 +9190,7 @@ BOOL CCreature::LookAt(unsigned long oidTarget, float fRange, BOOL bHalfRange)
         return FALSE;
     }
     Vector vToCamera = g_pAppBase->GetCampaign()->GetCamera()->GetPosition() - m_cPositional.GetPosition();
-    if (vToCamera.m_fX * vToCamera.m_fX + vToCamera.m_fY * vToCamera.m_fY + vToCamera.m_fZ * vToCamera.m_fZ > LOOKAT_CAMERA_DISTANCE_SQUARED)
+    if (vToCamera * vToCamera > LOOKAT_CAMERA_DISTANCE_SQUARED)
     {
         EndLookAt();
         return FALSE;
@@ -9216,7 +9216,7 @@ BOOL CCreature::LookAt(unsigned long oidTarget, float fRange, BOOL bHalfRange)
         return FALSE;
     }
     Vector vToTarget = pObject->GetCGameObject_Positional()->GetPosition() - m_cPositional.GetPosition();
-    if (vToTarget.m_fX * vToTarget.m_fX + vToTarget.m_fY * vToTarget.m_fY + vToTarget.m_fZ * vToTarget.m_fZ > fRange * fRange)
+    if (vToTarget * vToTarget > fRange * fRange)
     {
         EndLookAt();
         return FALSE;
@@ -9394,7 +9394,7 @@ float CCreature::ModifyDamageTaken(int nDamageType, float fDamage, unsigned long
     {
         CStyleDescriptor* pStyle = m_lStyles[m_nCurrentStyleIndex];
         int nResistance = pStyle ? pStyle->GetResistances(nEffectType, oidCreator) : 0;
-        fDamage = fDamage - nResistance * fDamage * PERCENT_FACTOR;
+        fDamage -= nResistance * fDamage * PERCENT_FACTOR;
     }
     if (GetStatus(STATUS_BLOCKING))
     {

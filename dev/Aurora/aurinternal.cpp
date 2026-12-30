@@ -82,26 +82,22 @@ bool CAurInternal::GetValidMode(unsigned long* pnWidth, unsigned long* pnHeight,
     selectedMode.dmSize = sizeof(selectedMode);
     nModeNumber = 0;
     bFoundMode = false;
-    if (EnumDisplaySettingsA(NULL, 0, &displayMode))
+    while (EnumDisplaySettingsA(NULL, nModeNumber, &displayMode))
     {
-        do
+        if (displayMode.dmPelsWidth <= *pnWidth &&
+            displayMode.dmPelsHeight <= *pnHeight &&
+            displayMode.dmBitsPerPel <= *pnBitsPerPixel &&
+            displayMode.dmDisplayFrequency <= *pnRefreshRate &&
+            displayMode.dmPelsWidth >= selectedMode.dmPelsWidth &&
+            displayMode.dmPelsHeight >= selectedMode.dmPelsHeight &&
+            displayMode.dmBitsPerPel >= selectedMode.dmBitsPerPel)
         {
-            if (displayMode.dmPelsWidth <= *pnWidth &&
-                displayMode.dmPelsHeight <= *pnHeight &&
-                displayMode.dmBitsPerPel <= *pnBitsPerPixel &&
-                displayMode.dmDisplayFrequency <= *pnRefreshRate &&
-                displayMode.dmPelsWidth >= selectedMode.dmPelsWidth &&
-                displayMode.dmPelsHeight >= selectedMode.dmPelsHeight &&
-                displayMode.dmBitsPerPel >= selectedMode.dmBitsPerPel)
-            {
-                selectedMode = displayMode;
-                bFoundMode = true;
-            }
-            memset(&displayMode, 0, sizeof(displayMode));
-            displayMode.dmSize = sizeof(displayMode);
-            nModeNumber++;
-        } while (EnumDisplaySettingsA(NULL, nModeNumber, &displayMode));
-
+            selectedMode = displayMode;
+            bFoundMode = true;
+        }
+        memset(&displayMode, 0, sizeof(displayMode));
+        displayMode.dmSize = sizeof(displayMode);
+        nModeNumber++;
     }
     if (!bFoundMode)
     {
@@ -126,6 +122,10 @@ bool CAurInternal::GetValidMode(unsigned long* pnWidth, unsigned long* pnHeight,
            selectedMode.dmDisplayFrequency == *pnRefreshRate;
 }
 
+//
+//
+//
+//
 // PC 0x005FF460
 void CAurInternal::RestoreDesktopDisplayMode()
 {
