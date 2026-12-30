@@ -498,14 +498,14 @@ unsigned long CWorldTimer::GetTimeOfDayFromSeconds(float fSeconds)
     float fSecondsPerDay = (float)m_nSecondsPerDay;
     if (fSeconds < fSecondsPerDay)
     {
-        return (int)(fSeconds * 1000.0f);
+        return (unsigned long)(fSeconds * 1000.0f);
     }
     float fTime = fSeconds;
     while (fTime >= (float)m_nSecondsPerDay)
     {
         fTime -= (float)m_nSecondsPerDay;
     }
-    return (int)(fTime * 1000.0f);
+    return (unsigned long)(fTime * 1000.0f);
 }
 
 // PC 0x004A5D90

@@ -1385,7 +1385,7 @@ void CPanelCharacterSelect::ShowKeyboard(CExoString sName, int nGender)
     g_pAppBase->GetGuiManager()->NewKeyBoard(STRREF_ENTER_NAME);
     CGuiKeyBoard* pKeyBoard = (CGuiKeyBoard*)g_pAppBase->GetGuiManager()->m_pKeyBoard;
     EXOASSERT(pKeyBoard);
-    pKeyBoard->m_bFemale = nGender == GENDER_FEMALE ? TRUE : FALSE;
+    pKeyBoard->m_bFemale = nGender == GENDER_FEMALE;
     pKeyBoard->AddEventDONE(this, (PFNKEYBOARDEVENT)&CPanelCharacterSelect::OnKeyboardOK);
     pKeyBoard->AddEventCANCEL(this, (PFNKEYBOARDEVENT)&CPanelCharacterSelect::OnKeyboardCancel);
     pKeyBoard->SetOriginalText(sName);

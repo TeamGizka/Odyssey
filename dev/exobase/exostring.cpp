@@ -675,7 +675,7 @@ CExoString CExoString::Left(int nCount) const
         return sNew;
     }
 
-    int nLength = strlen(m_sString);
+    unsigned int nLength = strlen(m_sString);
     if (nCount < 0)
     {
         return sNew;
@@ -685,7 +685,7 @@ CExoString CExoString::Left(int nCount) const
         return sNew;
     }
     unsigned int nCopyLength = nCount;
-    if (nCopyLength > (unsigned int)nLength)
+    if (nCopyLength > nLength)
     {
         nCopyLength = nLength;
     }

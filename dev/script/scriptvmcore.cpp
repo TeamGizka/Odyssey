@@ -2983,7 +2983,7 @@ int CVirtualMachine::ReadScriptFile(CExoString* psScript)
         return VM_ERROR_FILE_NOT_OPENED;
     }
 
-    pNCSData = (char*)pFile->m_pRes->GetNCSDataPtr();
+    pNCSData = pFile->m_pRes->GetNCSDataPtr();
     nNCSSize = pFile->m_pRes->GetNCSSize();
     m_aScripts[m_nCurrentScript].m_sName = sScript;
     if (pNCSData[0] == 'N' && pNCSData[1] == 'C' && pNCSData[2] == 'S' &&

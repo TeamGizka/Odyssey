@@ -46,7 +46,7 @@ public:
         }
         return NULL;
     }
-    int GetNumAmbientSounds() { return m_nAmbientSounds; } // name inferred
+    unsigned int GetNumAmbientSounds() { return m_nAmbientSounds; } // name inferred
 
     CExoString m_sRoomName;                 // +0
     int m_nMusicState;                      // +12
@@ -55,7 +55,7 @@ public:
     int m_nReverb;                          // +24
     float m_fAttenuation;                   // +28
     CAmbientSound* m_pAmbientSounds;        // +32
-    int m_nAmbientSounds;                   // +36
+    unsigned int m_nAmbientSounds;          // +36
 };
 
 ///////////////////////////////////////////////////////////////////////////////

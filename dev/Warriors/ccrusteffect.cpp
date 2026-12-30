@@ -814,7 +814,7 @@ BOOL CCrustEffect::AddVisualEffect(CCreature* pCreature, int nVisualEffect, int 
         if (pCreature->GetAnimBase())
         {
             pModel = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
-            if (pModel) pPart = (CAurPart*)pModel->GetPart(sNode.CStr());
+            if (pModel) pPart = pModel->GetPart(sNode.CStr());
         }
         if (pPart == NULL)
         {
@@ -1164,7 +1164,7 @@ BOOL CCrustEffect::ReattachCrustEffects(CObjectId oidObject)
                     {
                         pVisualEffect->m_pModel->SetLocalMaterial(sMaterial.CStr());
                     }
-                    CAurPart* pPart = (CAurPart*)pModel->GetPart(pVisualEffect->m_sNode.CStr());
+                    CAurPart* pPart = pModel->GetPart(pVisualEffect->m_sNode.CStr());
                     if (!pPart)
                     {
                         pEffect->m_lstVisualEffects.DelIndex(j);

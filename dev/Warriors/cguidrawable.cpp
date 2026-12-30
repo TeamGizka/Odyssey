@@ -1280,7 +1280,7 @@ void CGuiText::Initialize(const CGuiExtent& cExtent,
         delete m_pString;
     }
     cParams.m_cFont.CopyToString(szFont);
-    m_pString = NewCAurGUIString((char*)cParams.m_sText.CStr(), szFont,
+    m_pString = NewCAurGUIString(cParams.m_sText.CStr(), szFont,
                                  cParams.m_vColor);
     m_cParams = cParams;
     m_cExtent = cExtent;
@@ -2835,7 +2835,7 @@ CAurObject* CGuiScene::AddModel(const CExoString& sModel, int nModel)
 {
     CAurObject* pModel;
 
-    pModel = NewCAurObject((char*)sModel.CStr(), "", NULL, NULL, NULL);
+    pModel = NewCAurObject(sModel.CStr(), "", NULL, NULL, NULL);
     return AddModel(pModel, nModel, TRUE) ? pModel : NULL;
 }
 

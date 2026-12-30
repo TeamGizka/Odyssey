@@ -35,7 +35,7 @@ BOOL CPanelCombatStyleSelector1::m_showingCross;
 float fStyleSwitchDelay = 0.5f;
 
 CPanelCombatStyleSelector::CPanelCombatStyleSelector(CManagerWarriors* pManager)
-    : CGuiPanel((CGuiManager*)pManager)
+    : CGuiPanel(pManager)
 {
 }
 

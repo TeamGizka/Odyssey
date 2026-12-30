@@ -312,7 +312,7 @@ void LightManager::FadeSceneAmbientInOut(PartLight** ppLight, float* pfAlpha, Pa
     {
         *ppLight = pNewLight;
         pLight = pNewLight;
-        if (((MdlNodeLight*)pLight->m_pMdlNode->AsMdlNodeLight())->m_bFadingLight)
+        if (pLight->m_pMdlNode->AsMdlNodeLight()->m_bFadingLight)
         {
             *pfAlpha = min(1.0f, fTimeStep * fFadeRate);
         }
@@ -326,7 +326,7 @@ void LightManager::FadeSceneAmbientInOut(PartLight** ppLight, float* pfAlpha, Pa
     {
         *pfAlpha = min(1.0f, fTimeStep * fFadeRate + *pfAlpha);
     }
-    else if (((MdlNodeLight*)pLight->m_pMdlNode->AsMdlNodeLight())->m_bFadingLight)
+    else if (pLight->m_pMdlNode->AsMdlNodeLight()->m_bFadingLight)
     {
         *pfAlpha -= fTimeStep * fFadeRate;
         if (*pfAlpha <= 0.0f)
@@ -367,7 +367,7 @@ void LightManager::FadeLightInOut(PartLight** ppLight, float* pfAlpha, PartLight
         if (pNewLight == NULL)
             return;
         *ppLight = pNewLight;
-        if (((MdlNodeLight*)pNewLight->m_pMdlNode->AsMdlNodeLight())->m_bFadingLight)
+        if (pNewLight->m_pMdlNode->AsMdlNodeLight()->m_bFadingLight)
         {
             float fAlpha = fTimeStep * fFadeRate;
             if (fAlpha > pNewLight->m_fShadowAlpha)
@@ -382,7 +382,7 @@ void LightManager::FadeLightInOut(PartLight** ppLight, float* pfAlpha, PartLight
     }
     if (pNewLight == NULL)
     {
-        if (((MdlNodeLight*)(*ppLight)->m_pMdlNode->AsMdlNodeLight())->m_bFadingLight)
+        if ((*ppLight)->m_pMdlNode->AsMdlNodeLight()->m_bFadingLight)
         {
             *pfAlpha -= fTimeStep * fFadeRate;
         }
@@ -398,7 +398,7 @@ void LightManager::FadeLightInOut(PartLight** ppLight, float* pfAlpha, PartLight
     }
     if (*ppLight != pNewLight)
     {
-        if (((MdlNodeLight*)(*ppLight)->m_pMdlNode->AsMdlNodeLight())->m_bFadingLight)
+        if ((*ppLight)->m_pMdlNode->AsMdlNodeLight()->m_bFadingLight)
         {
             *pfAlpha -= fTimeStep * fFadeRate;
         }
@@ -409,7 +409,7 @@ void LightManager::FadeLightInOut(PartLight** ppLight, float* pfAlpha, PartLight
         if (*pfAlpha <= 0.0f)
         {
             *ppLight = pNewLight;
-            if (((MdlNodeLight*)pNewLight->m_pMdlNode->AsMdlNodeLight())->m_bFadingLight)
+            if (pNewLight->m_pMdlNode->AsMdlNodeLight()->m_bFadingLight)
             {
                 float fAlpha = fTimeStep * fFadeRate;
                 if (fAlpha > pNewLight->m_fShadowAlpha)

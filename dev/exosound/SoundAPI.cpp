@@ -31,7 +31,7 @@
 #define SOUND_MIN_3D_LENGTH         150
 
 // What a delay in milliseconds takes of the data, in whole samples
-#define SOUND_DELAY_BYTES(nDelay, nBytesPerSecond)      (((unsigned long)(long)(((nDelay) * 0.001f) * (nBytesPerSecond)) + 1) & 0xFFFFFFFE)
+#define SOUND_DELAY_BYTES(nDelay, nBytesPerSecond)      (((unsigned long)(((nDelay) * 0.001f) * (nBytesPerSecond)) + 1) & 0xFFFFFFFE)
 
 #define SOUNDFLAG_STATIC            0x0001
 #define SOUNDFLAG_DUPLICATE         0x0002
@@ -2533,7 +2533,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
             __int64 nLength = ov_pcm_total(&pSample->m_cOggFile, -1);
             if (nLength > 0)
             {
-                nSize = (unsigned int)(nLength * cFormat.nAvgBytesPerSec / cFormat.nSamplesPerSec);
+                nSize = (DWORD)(nLength * cFormat.nAvgBytesPerSec / cFormat.nSamplesPerSec);
                 if (nSize == 0)
                     nSize = cFormat.nAvgBytesPerSec * 10;
             }
@@ -2543,7 +2543,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
         }
         if (pStream->m_nLeadTime != 0)
             nSize += SOUND_DELAY_BYTES(pStream->m_nLeadTime, cFormat.nAvgBytesPerSec);
-        unsigned int nBufferSize = (unsigned int)(int)(3.0f * cFormat.nAvgBytesPerSec);
+        unsigned int nBufferSize = (unsigned int)(3.0f * cFormat.nAvgBytesPerSec);
         bool bWhole = false;
         if (nBufferSize > nSize)
         {
@@ -2578,7 +2578,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
                     nBufferSize -= nLead;
                 }
                 if (!bWhole)
-                    nBufferSize = (int)(float)cFormat.nAvgBytesPerSec - nLead;
+                    nBufferSize = (int)(cFormat.nAvgBytesPerSec * 1.0f) - nLead;
                 if (nBufferSize > 0)
                 {
                     char* pDest = pData + nLead;
@@ -2606,7 +2606,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
                 }
                 int nPart = nToRead;
                 if (!bWhole)
-                    nPart = (int)(float)cFormat.nAvgBytesPerSec - nLead;
+                    nPart = (int)(cFormat.nAvgBytesPerSec * 1.0f) - nLead;
                 if (nPart > 0)
                     mmioRead(pSample->m_hWaveFile, pData + nLead, nPart);
             }
@@ -2717,7 +2717,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
                 __int64 nLength = ov_pcm_total(&pSample->m_cOggFile, -1);
                 if (nLength > 0)
                 {
-                    nSize = (unsigned int)(nLength * cFormat.nAvgBytesPerSec / cFormat.nSamplesPerSec);
+                    nSize = (DWORD)(nLength * cFormat.nAvgBytesPerSec / cFormat.nSamplesPerSec);
                     if (nSize == 0)
                         nSize = cFormat.nAvgBytesPerSec * 10;
                 }
@@ -2741,7 +2741,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
             memset(pData, 0, nSize);
             if (g_bNoSound != TRUE)
             {
-                unsigned int nPart = (int)(float)cFormat.nAvgBytesPerSec;
+                unsigned int nPart = (unsigned int)(cFormat.nAvgBytesPerSec * 1.0f);
                 if (bOgg)
                 {
                     unsigned int nRead = 0;
@@ -2884,7 +2884,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
     if (nStream)
     {
         bool bWhole = false;
-        unsigned int nBufferSize = (int)(cFormat.nAvgBytesPerSec * 3.0f);
+        unsigned int nBufferSize = (unsigned int)(cFormat.nAvgBytesPerSec * 3.0f);
         if (nBufferSize > nSize)
         {
             nBufferSize = nSize;
@@ -2996,8 +2996,8 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
             if (nType & SOUNDFLAG_STREAM)
             {
                 FillBuffer(pSample->m_ppBuffers[i], 0, pData, cDesc.dwBufferBytes);
-                pSample->m_nStreamPosition = (int)(float)cFormat.nAvgBytesPerSec;
-                pSample->m_nStreamChunkSize = (int)(cFormat.nAvgBytesPerSec * 0.5f);
+                pSample->m_nStreamPosition = (unsigned int)(cFormat.nAvgBytesPerSec * 1.0f);
+                pSample->m_nStreamChunkSize = (unsigned int)(cFormat.nAvgBytesPerSec * 0.5f);
                 pSample->m_nStreamBufferSize = cDesc.dwBufferBytes;
                 if (i == 0)
                 {
@@ -3019,8 +3019,8 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
             }
             else if (s_nLoadSoundFlags & SOUNDSYSTEM_LOAD_PART)
             {
-                pSample->m_nStreamPosition = (int)(float)cFormat.nAvgBytesPerSec;
-                pSample->m_nStreamChunkSize = (int)(cFormat.nAvgBytesPerSec * 0.5f);
+                pSample->m_nStreamPosition = (unsigned int)(cFormat.nAvgBytesPerSec * 1.0f);
+                pSample->m_nStreamChunkSize = (unsigned int)(cFormat.nAvgBytesPerSec * 0.5f);
                 pSample->m_nStreamBufferSize = cDesc.dwBufferBytes;
                 FillBuffer(pSample->m_ppBuffers[i], 0, pData, pSample->m_nStreamPosition);
                 if (i == 0)
@@ -3976,7 +3976,7 @@ unsigned long SOUNDAPI_Play(unsigned long nSound, bool bLoop, bool bMute)
                     if (((HStream*)pSample)->m_nLeadTime != 0)
                     {
                         float fLead = ((HStream*)pSample)->m_nLeadTime * 0.001f;
-                        nLead = (int)(fLead * pSample->m_nBytesPerSecond);
+                        nLead = (DWORD)(fLead * pSample->m_nBytesPerSecond);
                         nLead = (nLead + 1) & ~1;
                         memset(pData, 0, nLead);
                         nSize -= nLead;
@@ -4008,7 +4008,7 @@ unsigned long SOUNDAPI_Play(unsigned long nSound, bool bLoop, bool bMute)
                     if (((HStream*)pSample)->m_nLeadTime != 0)
                     {
                         float fLead = ((HStream*)pSample)->m_nLeadTime * 0.001f;
-                        nLead = (int)(fLead * pSample->m_nBytesPerSecond);
+                        nLead = (DWORD)(fLead * pSample->m_nBytesPerSecond);
                         nLead = (nLead + 1) & ~1;
                         memset(pData, 0, nLead);
                         nSize -= nLead;

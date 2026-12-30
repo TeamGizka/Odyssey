@@ -384,7 +384,7 @@ void CAurTriangleBin::CreateArrays()
             qOrientation = Quaternion(zaxis, RandomFloat(1.0f) * 2.0f * PI);
             if (GetFlags() & MULTI_TEXTURE)
             {
-                RenderVertexT* pLightMap = (RenderVertexT*)pNode->m_lTextureCoordinates.m_pList;
+                RenderVertexT* pLightMap = pNode->m_lTextureCoordinates.m_pList;
                 Vector vLight0(pLightMap[pFace->m_anVertexIndices[0]].u, pLightMap[pFace->m_anVertexIndices[0]].v, 0.0f);
                 Vector vLight1(pLightMap[pFace->m_anVertexIndices[1]].u, pLightMap[pFace->m_anVertexIndices[1]].v, 0.0f);
                 Vector vLight2(pLightMap[pFace->m_anVertexIndices[2]].u, pLightMap[pFace->m_anVertexIndices[2]].v, 0.0f);

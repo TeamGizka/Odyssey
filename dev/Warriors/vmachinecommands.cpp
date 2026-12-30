@@ -1574,7 +1574,7 @@ int CVirtualMachineCommands::ExecuteCommandActionJumpToPoint(int nCommandId, int
             CGameObject* pArea;
             if (g_pAppBase->GetCampaign()->GetGameObject(oidArea, &pArea) != CObjectStorage::RC_SUCCESS)
             {
-                pArea = (CGameObject*)pObject->GetArea();
+                pArea = pObject->GetArea();
             }
             if (pArea != NULL && pArea->m_oidSelf.GetObjectType() == OBJECT_TYPE_AREA)
             {
@@ -1838,7 +1838,7 @@ int CVirtualMachineCommands::ExecuteCommandActionMoveToPoint(int nCommandId, int
             VM_DEBUG_PRINTF("Script Command: MoveToPoint %s (%f,%f,%f)\n", pObject->m_sTag.CStr(), pLocation->m_vPosition.m_fX, pLocation->m_vPosition.m_fY, pLocation->m_vPosition.m_fZ);
             if (g_pAppBase->GetCampaign()->GetGameObject(pLocation->m_oidArea, &pArea) != CObjectStorage::RC_SUCCESS)
             {
-                pArea = (CGameObject*)pObject->GetArea();
+                pArea = pObject->GetArea();
             }
             if (pArea != NULL && pObject->m_oidSelf.GetObjectType() == OBJECT_TYPE_CREATURE)
             {
@@ -2553,7 +2553,7 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nP
                     pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[nSlot] = nStyleIndex;
                     if (g_pAppBase->GetGuiManager()->m_pCombatStyleSelector != NULL)
                     {
-                        ((CPanelCombatStyleSelector1*)g_pAppBase->GetGuiManager()->m_pCombatStyleSelector)->SetupIcons(TRUE);
+                        g_pAppBase->GetGuiManager()->m_pCombatStyleSelector->SetupIcons(TRUE);
                     }
                 }
             }
@@ -4601,11 +4601,11 @@ int CVirtualMachineCommands::ExecuteCommandBarkString(int nCommandId, int nParam
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCreature);
     if (pObject == NULL)
     {
-        pObject = (CGameObject*)g_pAppBase->GetCampaign()->GetActiveArea();
+        pObject = g_pAppBase->GetCampaign()->GetActiveArea();
     }
     else if (pObject->GetCGameObject_AI() == NULL)
     {
-        pObject = (CGameObject*)pObject->GetArea();
+        pObject = pObject->GetArea();
     }
     if (pObject == NULL)
     {
@@ -4996,7 +4996,7 @@ int CVirtualMachineCommands::ExecuteCommandDelayCommand(int nCommandId, int nPar
             {
                 oidCaller = m_oidObjectRunScript;
             }
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, (int)(fSeconds * 1000.0f), oidCaller, m_oidObjectRunScript, CAIMaster::EVENT_TIMED_EVENT, (CVirtualMachineScript*)pScript);
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, (unsigned long)(fSeconds * 1000.0f), oidCaller, m_oidObjectRunScript, CAIMaster::EVENT_TIMED_EVENT, (CVirtualMachineScript*)pScript);
             VM_DEBUG_PRINTF("DelayCommand successful.\n");
             return 0;
         }
@@ -5310,7 +5310,7 @@ int CVirtualMachineCommands::ExecuteCommandDisplayFloatyFeedback(int nCommandId,
     int nResult = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript, &pObject);
     if (nResult == CObjectStorage::RC_SUCCESS)
     {
-        CFloatyManager().CreateFloatyTextFireAndForget(pObject, FLOATY_TYPE_ACQUIRE, (unsigned long)nStrRef);
+        CFloatyManager().CreateFloatyTextFireAndForget(pObject, FLOATY_TYPE_ACQUIRE, nStrRef);
     }
     return 0;
 }
@@ -28321,12 +28321,12 @@ int CVirtualMachineCommands::ExecuteCommandShowRewardScreen(int nCommandId, int 
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_REWARD, 0);
     if (nXP > 0)
     {
-        CPanelReward* pPanel = (CPanelReward*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_REWARD);
+        CPanelReward* pPanel = g_pAppBase->GetGuiManager()->GetReward();
         pPanel->AddRewardXP(nXP);
     }
     if (nSilver > 0)
     {
-        CPanelReward* pPanel = (CPanelReward*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_REWARD);
+        CPanelReward* pPanel = g_pAppBase->GetGuiManager()->GetReward();
         pPanel->AddRewardSilver(nSilver);
     }
     if (nStrRef > 0)

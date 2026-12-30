@@ -996,7 +996,7 @@ int CCampaign::Load(const CExoString& sName)
 
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
     {
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
+        g_pAppBase->GetGuiManager()->GetLoadingScreen()->IncrementStep();
         UpdateScreen(FALSE, TRUE);
     }
 
@@ -1182,7 +1182,7 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
         Quaternion qOrientation;
         qOrientation = pGFF->ReadFieldQuaternion(&cCampaignStruct, "CameraOrient", bSuccess, Quaternion());
         m_nHintNum = pGFF->ReadFieldDWORD(&cCampaignStruct, "HintNum", bSuccess, 0);
-        m_nLoadHintOverride = pGFF->ReadFieldDWORD(&cCampaignStruct, "HintOverride", bSuccess, (unsigned int)-1);
+        m_nLoadHintOverride = pGFF->ReadFieldDWORD(&cCampaignStruct, "HintOverride", bSuccess, (unsigned long)-1);
         unsigned long nCalendarDay;
         unsigned long nTimeOfDay;
         g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
@@ -1542,7 +1542,7 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
     g_pRules->m_cFactions.SaveOverrideList(pGFF);
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))
     {
-        pGFF->WriteFieldINT(&cCampaignStruct, ((CPanelAreaMiniMap*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))->GetMapMode(), "MinimapMode", 0);
+        pGFF->WriteFieldINT(&cCampaignStruct, g_pAppBase->GetGuiManager()->GetAreaMiniMap()->GetMapMode(), "MinimapMode", 0);
     }
 
     if (!pGFF->AddList(&cAreaList, &cTopStruct, "AreaList"))
@@ -1736,7 +1736,7 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
 
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) && nSaveType != SAVETYPE_INPROGRESS)
     {
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
+        g_pAppBase->GetGuiManager()->GetLoadingScreen()->IncrementStep();
         UpdateScreen(FALSE, bPresent);
     }
 
@@ -3804,14 +3804,14 @@ void CCampaign::ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1
 {
     int nMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(99999999);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(0);
-    int nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->GetScreenIndex();
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel((unsigned int)-1, TRUE);
-    int nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetMovieIndex(nMovie, FALSE);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSteps(99999999);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(0);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetScreenSet(0);
+    int nScreenIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->GetScreenIndex();
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(STRREF_INVALID, TRUE);
+    int nMovieIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_nMovieIndex;
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieIndex(nMovie, FALSE);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(0);
 
     CRebootInfoMiniGame* pRebootInfo = new CRebootInfoMiniGame();
     pRebootInfo->m_nMissionGroup = nMissionGroup;
@@ -3843,13 +3843,13 @@ void CCampaign::ActivateMiniGame(unsigned long nMissionGroup, CExoString& sAreaT
 
     int nMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(99999999);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(0);
-    int nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->GetScreenIndex();
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel((unsigned int)-1, TRUE);
-    int nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetMovieIndex(nMovie, FALSE);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSteps(99999999);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(0);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetScreenSet(0);
+    int nScreenIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->GetScreenIndex();
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(STRREF_INVALID, TRUE);
+    int nMovieIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_nMovieIndex;
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieIndex(nMovie, FALSE);
 
     if (!bFromMenu)
     {
@@ -3859,7 +3859,7 @@ void CCampaign::ActivateMiniGame(unsigned long nMissionGroup, CExoString& sAreaT
         g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearPassiveSelection(TRUE);
         g_pAppBase->GetCampaign()->Save(CAMPAIGN_INPROGRESS, SAVETYPE_INPROGRESS);
     }
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(0);
 
     CRebootInfoMiniGame* pRebootInfo = new CRebootInfoMiniGame();
     pRebootInfo->m_nMissionGroup = nMissionGroup;
@@ -3960,7 +3960,7 @@ CExoString CCampaign::GetLoadMovie()
 {
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
     {
-        return ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->GetMovie(0).GetResRefStr();
+        return g_pAppBase->GetGuiManager()->GetLoadingScreen()->GetMovie(0).GetResRefStr();
     }
     return "";
 }
@@ -4018,7 +4018,7 @@ void CCampaign::AddObjectToTagLookup(const CExoString& sTag, unsigned long oidOb
     CTagLookupEntry* pEntry = new CTagLookupEntry;
     pEntry->m_sTag = sLowerTag;
     pEntry->m_oidObject = oidObject;
-    pEntry->m_nHash = CExoHash::Hash(sLowerTag.CStr(), (unsigned int)-1);
+    pEntry->m_nHash = CExoHash::Hash(sLowerTag.CStr(), (unsigned long)-1);
 
     unsigned long nIndex = m_nTagLookupSize;
     while (nIndex > 0)
@@ -4071,7 +4071,7 @@ unsigned long CCampaign::FindObjectInTagLookup(const CExoString& sTag, unsigned 
         return OBJECT_INVALID;
     }
 
-    unsigned long nHash = CExoHash::Hash(sTag.CStr(), (unsigned int)-1);
+    unsigned long nHash = CExoHash::Hash(sTag.CStr(), (unsigned long)-1);
     unsigned long nLow = 0;
     unsigned long nHigh = m_nTagLookupSize;
     while (nHigh > nLow)
@@ -4575,7 +4575,7 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
         if (!bConversation)
         {
             CPanelConversationReply* pReply = (CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY);
-            pReply->SetPanelSize((CPanelConversationReply::ePanelSize)1, 0.25f);
+            pReply->SetPanelSize(CPanelConversationReply::PANEL_SIZE_MEDIUM, 0.25f);
         }
 
         if (g_pAppBase->m_oidFocusCreature != CObjectId::INVALID_ID)
@@ -4602,7 +4602,7 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
             CPanelConversationEntry* pEntry = (CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY);
             pEntry->SetPanelSize(CPanelConversationEntry::PANEL_SIZE_LARGE, 0.25f);
             CPanelConversationReply* pReply = (CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY);
-            pReply->SetPanelSize((CPanelConversationReply::ePanelSize)2, 0.25f);
+            pReply->SetPanelSize(CPanelConversationReply::PANEL_SIZE_LARGE, 0.25f);
             CConversation::ModifyNonConversationGUIs(FALSE);
         }
         m_nConversationCutscenes++;
@@ -4681,7 +4681,7 @@ void CCampaign::EndCutscene(BOOL bClearActions, BOOL bConversation, BOOL bKeepCa
     else if (!m_nConversationCutscenes)
     {
         pEntry->SetPanelSize(CPanelConversationEntry::PANEL_SIZE_MEDIUM, 0.25f);
-        pReply->SetPanelSize((CPanelConversationReply::ePanelSize)1, 0.25f);
+        pReply->SetPanelSize(CPanelConversationReply::PANEL_SIZE_MEDIUM, 0.25f);
     }
 
     if (bConversation)
@@ -4766,7 +4766,7 @@ CCutsceneCamera* CCampaign::GetCutsceneCameraBehavior()
 {
     if (GetPlayerCreature())
     {
-        return (CCutsceneCamera*)GetPlayerCreature()->GetCamTransitionManager()->m_pDialogCamera;
+        return GetPlayerCreature()->GetCamTransitionManager()->m_pDialogCamera;
     }
     return NULL;
 }
@@ -6247,9 +6247,9 @@ BOOL CCampaign::ImportPlayer(CExoString& sFileName, int nPolymorph)
         GetPlayerCreature()->SetBody(pPolymorph->GetINTEntry(nPolymorph, POLYMORPH_COLUMN_BODY));
         GetPlayerCreature()->SetMind(pPolymorph->GetINTEntry(nPolymorph, POLYMORPH_COLUMN_MIND));
         GetPlayerCreature()->SetSpirit(pPolymorph->GetINTEntry(nPolymorph, POLYMORPH_COLUMN_SPIRIT));
-        GetPlayerCreature()->SetHealthBase((int)(GetPlayerCreature()->GetBody() * 10.0f + 100.0f));
+        GetPlayerCreature()->SetHealthBase((unsigned long)(GetPlayerCreature()->GetBody() * 10.0f + 100.0f));
         GetPlayerCreature()->SetHealth(GetPlayerCreature()->GetBody() * 10.0f + 100.0f, TRUE);
-        GetPlayerCreature()->SetChiBase((int)(GetPlayerCreature()->GetSpirit() * 10.0f + 100.0f));
+        GetPlayerCreature()->SetChiBase((unsigned long)(GetPlayerCreature()->GetSpirit() * 10.0f + 100.0f));
         GetPlayerCreature()->SetChi(GetPlayerCreature()->GetSpirit() * 10.0f + 100.0f, TRUE);
         GetPlayerCreature()->SetFocusBase(0);
         GetPlayerCreature()->SetFocus(0);
@@ -6377,7 +6377,7 @@ void CCampaign::StopLastConversationVO(unsigned short nAnimation)
             {
                 if (pSpeaker->GetConversationOwner() == OBJECT_INVALID && pSpeaker->GetTag() == "j00h_wflower")
                 {
-                    pSpeaker->AsCCreature()->SetEmotion((ECreatureEmotions)0, FALSE, 0.0f);
+                    pSpeaker->AsCCreature()->SetEmotion(CREATURE_EMOTION_NONE, FALSE, 0.0f);
                 }
                 else
                 {

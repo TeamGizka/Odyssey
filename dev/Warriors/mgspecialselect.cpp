@@ -380,7 +380,7 @@ void CPanelMGSpecialSelect::OnRemove(CGuiControl* pControl, long nParam)
 
             // Empty the slot
             pButton->m_cText.m_cParams.SetText("");
-            pButton->m_cText.SetStrRef((unsigned int)-1);
+            pButton->m_cText.SetStrRef(STRREF_INVALID);
             pButton->InitializeIcon("", "", FALSE);
             pButton->SetUserData(-1);
             int nActive = pButton - m_btnSpecial;
@@ -401,7 +401,7 @@ void CPanelMGSpecialSelect::OnRemove(CGuiControl* pControl, long nParam)
                         m_bSlotUsed[nSlot] = TRUE;
                         m_btnSpecial[i].SetActive(FALSE);
                         m_btnSpecial[i].m_cText.m_cParams.SetText("");
-                        m_btnSpecial[i].m_cText.SetStrRef((unsigned int)-1);
+                        m_btnSpecial[i].m_cText.SetStrRef(STRREF_INVALID);
                         m_btnSpecial[i].InitializeIcon("", "", FALSE);
                         m_btnSpecial[i].SetUserData(-1);
                         m_bSlotUsed[i] = FALSE;

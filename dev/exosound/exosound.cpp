@@ -1869,7 +1869,7 @@ void CExoSound::DoXACTWork()
                                 pDelay->m_nLength = SOUNDAPI_GetParam(pDelayedCue->m_nNotification, SOUND_PARAM_LENGTH);
                                 SOUNDAPI_SetNotification(pDelayedCue->m_nNotification, SOUND_NOTIFY_STOPPED, pDelayedCue, pDelay->m_pSoundBank);
                                 pDelay->m_nStart = nNow;
-                                nHalf = (int)(pDelay->m_nMaxDelay * 0.5f);
+                                nHalf = (unsigned int)(pDelay->m_nMaxDelay * 0.5f);
                                 unsigned int nRest = pDelay->m_nMaxDelay - nHalf;
                                 pDelay->m_nDelay = nHalf + (int)((rand() / (float)RAND_MAX) * nRest) + pDelay->m_nLength;
                             }
@@ -1877,7 +1877,7 @@ void CExoSound::DoXACTWork()
                         else
                         {
                             pDelay->m_nStart = nNow;
-                            nHalf = (int)(pDelay->m_nMaxDelay * 0.5f);
+                            nHalf = (unsigned int)(pDelay->m_nMaxDelay * 0.5f);
                             unsigned int nRest = pDelay->m_nMaxDelay - nHalf;
                             pDelay->m_nDelay = nHalf + (int)((rand() / (float)RAND_MAX) * nRest) + pDelay->m_nLength;
                         }
@@ -2055,7 +2055,7 @@ void CExoSound::SetParameter(CSoundCue* pCue, CExoString sParameter, float fValu
         {
             float fPitch = g_pExoSound->m_fSlowModePitch;
             unsigned int nFrequency = SOUNDAPI_GetParam(pPCCue->m_nNotification, SOUND_PARAM_BASE_FREQUENCY);
-            nFrequency = (int)((fPitch * (pProperties->m_nPitch / 16384.0f) + 1.0f) * nFrequency);
+            nFrequency = (unsigned int)((fPitch * (pProperties->m_nPitch / 16384.0f) + 1.0f) * nFrequency);
             SOUNDAPI_SetParam(pPCCue->m_nNotification, SOUND_PARAM_FREQUENCY, nFrequency);
         }
     }
@@ -6915,7 +6915,7 @@ void CExoSound::Debug_NumberCuesPlaying(unsigned long* pn2DPlaying, unsigned lon
     for (i = 0; i < SOUND_NUM_VOICES; i++)
     {
         if (m_aVoices[i].m_pSoundSource != NULL)
-            m_aVoices[i].m_pSoundSource->Debug_NumberCuesPlaying((unsigned long*)pn3DPlaying, (unsigned long*)pn3DStopped);
+            m_aVoices[i].m_pSoundSource->Debug_NumberCuesPlaying(pn3DPlaying, pn3DStopped);
     }
 }
 

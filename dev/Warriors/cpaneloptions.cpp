@@ -575,7 +575,7 @@ void CPanelOptions::OnSelectButton(CGuiControl* pControl, long nParam)
                     if (!E3 && !Kiosk)
                     {
                         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                        CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                        CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
                         EXOASSERT(pConfirm);
                         pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(STRREF_YES);
                         pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(STRREF_NO);
@@ -607,7 +607,7 @@ void CPanelOptions::OnSelectButton(CGuiControl* pControl, long nParam)
                     {
                         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
 
-                        CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                        CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
                         EXOASSERT(pConfirm);
                         pConfirm->SetTextLabel(STRREF_CREDITS_DISABLED);
                         pConfirm->HideCancelButton(TRUE);
@@ -756,7 +756,7 @@ void CPanelOptions::OnYButton(CGuiControl* pControl, long nParam)
     else
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
         EXOASSERT(pConfirm);
         pConfirm->SetTextLabel(STRREF_CONFIRM_QUIT_GAME);
         pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptions::OnQuitConfirmation);
@@ -1828,7 +1828,7 @@ void CPanelOptionsAudio::ConfirmSaveChanges()
     if (bChanged)
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
         EXOASSERT(pConfirm);
         pConfirm->SetTextLabel(STRREF_CONFIRM_CANCEL);
         pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(STRREF_YES);
@@ -2469,7 +2469,7 @@ void CPanelOptionsVideo::ConfirmSaveChanges()
     if (fGamma != AurGetGamma())
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
         EXOASSERT(pConfirm);
         pConfirm->SetTextLabel(STRREF_CONFIRM_CANCEL);
         pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(STRREF_YES);
@@ -3608,7 +3608,7 @@ void CPanelOptionsDifficulty::ConfirmSaveChanges()
     if (bChanged)
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
         EXOASSERT(pConfirm);
         pConfirm->SetTextLabel(STRREF_CONFIRM_CANCEL);
         pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(STRREF_YES);
@@ -5090,7 +5090,7 @@ void CPanelOptionsFeedback::ConfirmSaveChanges()
     if (bChanged)
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
         EXOASSERT(pConfirm);
         pConfirm->SetTextLabel(STRREF_CONFIRM_CANCEL);
         pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(STRREF_YES);
@@ -6074,7 +6074,7 @@ void CPanelOptionsControl::ConfirmSaveChanges()
     if (bChanged)
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+        CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
         EXOASSERT(pConfirm);
         pConfirm->SetTextLabel(STRREF_CONFIRM_CANCEL);
         pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(STRREF_YES);
@@ -6180,7 +6180,7 @@ void CPanelOptionsControl::OnSaveAndExit(CGuiControl* pControl, long nParam)
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer != NULL && pPlayer->GetCamTransitionManager() != NULL)
         {
-            CCameraKingdom* pCamera = (CCameraKingdom*)pPlayer->GetCamTransitionManager()->GetExploreCamera();
+            CCameraKingdom* pCamera = pPlayer->GetCamTransitionManager()->GetExploreCamera();
             if (pCamera != NULL)
             {
                 pCamera->m_fFollowDelay = (float)pSettings->m_anOptions[INPUT_OPTION_CAMERA_DELAY];

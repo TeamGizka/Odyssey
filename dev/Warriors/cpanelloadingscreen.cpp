@@ -510,7 +510,7 @@ int CPanelLoadingScreen::GetNextLoadScreenHint(BOOL bTechnical)
 void CPanelLoadingScreen::UpdateLabel(STRREF nStrRef, BOOL bTechnical)
 {
     m_lblLoading.m_bVisible = FALSE;
-    if (nStrRef == (unsigned int)-1)
+    if (nStrRef == STRREF_INVALID)
     {
         nStrRef = GetNextLoadScreenHint(bTechnical);
     }
@@ -567,7 +567,7 @@ void CPanelLoadingScreen::Update(float fElapsed)
         unsigned __int64 nTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
         if (nTime - m_nLastHintTime > LOADING_HINT_TIME)
         {
-            UpdateLabel((unsigned int)-1, TRUE);
+            UpdateLabel(STRREF_INVALID, TRUE);
             m_nLastHintTime = nTime;
         }
     }

@@ -12047,7 +12047,7 @@ void D3DRender::RenderOverlayOverbrighten(IDirect3DTexture9* pTexture)
             pBits = (DWORD*)lock.pBits;
             for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
             {
-                pBits[i * (lock.Pitch >> 2)] = (int)((float)cm_rgBlueBrightenCurve[i] * (1.0f - fFade) + (float)cm_pBlueBrightenCurveOld[i] * fFade);
+                pBits[i * (lock.Pitch >> 2)] = (DWORD)((float)cm_rgBlueBrightenCurve[i] * (1.0f - fFade) + (float)cm_pBlueBrightenCurveOld[i] * fFade);
             }
             memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
             cm_pBrightenBlueTexture->UnlockRect(0);

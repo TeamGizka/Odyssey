@@ -2623,7 +2623,7 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         *(Vector*)pVertices[15].position = *(Vector*)pVertices[13].position + vAcross * 0.25f;
         pVertices[15].color = nEdgeColor;
         D3DRender::UnlockPool(nVertexToken);
-        D3DRender::RenderObjectsVC((Aurora::AuroraPrimitiveTypes)Aurora::PRIMITIVE_TRIANGLE_STRIP, nVertexToken, 16);
+        D3DRender::RenderObjectsVC(Aurora::PRIMITIVE_TRIANGLE_STRIP, nVertexToken, 16);
         D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
     }
 }
@@ -2674,15 +2674,15 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
     D3DRender::SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);
     D3DRender::PushCurrentMatrix();
     D3DRender::SetOrthoTransform(0.0, fRight, 0.0, fTop, -1.0, 1.0);
-    D3DRender::SetTransform((Aurora::AuroraTransStates)Aurora::TRANSFORM_PERSPECTIVE);
+    D3DRender::SetTransform(Aurora::TRANSFORM_PERSPECTIVE);
     D3DRender::SetMatrixMode(Aurora::TRANSFORM_PROJECTION);
     D3DRender::PushCurrentMatrix();
     D3DRender::LoadMatrixIdentity();
-    D3DRender::SetTransform((Aurora::AuroraTransStates)Aurora::TRANSFORM_PROJECTION);
+    D3DRender::SetTransform(Aurora::TRANSFORM_PROJECTION);
     D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
     D3DRender::PushCurrentMatrix();
     D3DRender::LoadMatrixIdentity();
-    D3DRender::SetTransform((Aurora::AuroraTransStates)Aurora::TRANSFORM_MODELVIEW);
+    D3DRender::SetTransform(Aurora::TRANSFORM_MODELVIEW);
 
 //
 //
@@ -2712,7 +2712,7 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
     float fRed = pLight->m_vShadowColor.m_fX;
     float fGreen = pLight->m_vShadowColor.m_fY;
     float fBlue = pLight->m_vShadowColor.m_fZ;
-    DWORD nColor = (int)(m_FocusGob.m_pLightContainer->m_fShadowAlpha * 255.0f);
+    DWORD nColor = (DWORD)(m_FocusGob.m_pLightContainer->m_fShadowAlpha * 255.0f);
     nColor = (nColor << 8) | (int)(fRed * 255.0f);
     nColor = (nColor << 8) | (int)(fGreen * 255.0f);
     nColor = (nColor << 8) | (int)(fBlue * 255.0f);
@@ -2750,7 +2750,7 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
     pVertices[3].position[2] = 0.0f;
     pVertices[3].color = nColor;
     D3DRender::UnlockPool(nVertexToken);
-    D3DRender::RenderObjectsVC((Aurora::AuroraPrimitiveTypes)Aurora::PRIMITIVE_TRIANGLE_STRIP, nVertexToken, 4);
+    D3DRender::RenderObjectsVC(Aurora::PRIMITIVE_TRIANGLE_STRIP, nVertexToken, 4);
 //
 //
 //
@@ -2824,7 +2824,7 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
         D3DRender::SetPixelShaderConstant(0, afWeights, 1);
         float afColor[4] = {fRed, fGreen, fBlue, 1.0f};
         D3DRender::SetPixelShaderConstant(1, afColor, 1);
-        D3DRender::BeginImmediatePrimitive((Aurora::AuroraPrimitiveTypes)Aurora::PRIMITIVE_TRIANGLES);
+        D3DRender::BeginImmediatePrimitive(Aurora::PRIMITIVE_TRIANGLES);
         float fTexel = 1.0f / (float)viewport.Width;
         float fOffset = fTexel + fTexel;
         float fU0 = (1.0f - fLeft) * 0.5f;
@@ -2852,13 +2852,13 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
     }
     D3DRender::SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);
     D3DRender::PopCurrentMatrix();
-    D3DRender::SetTransform((Aurora::AuroraTransStates)Aurora::TRANSFORM_PERSPECTIVE);
+    D3DRender::SetTransform(Aurora::TRANSFORM_PERSPECTIVE);
     D3DRender::SetMatrixMode(Aurora::TRANSFORM_PROJECTION);
     D3DRender::PopCurrentMatrix();
-    D3DRender::SetTransform((Aurora::AuroraTransStates)Aurora::TRANSFORM_PROJECTION);
+    D3DRender::SetTransform(Aurora::TRANSFORM_PROJECTION);
     D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
     D3DRender::PopCurrentMatrix();
-    D3DRender::SetTransform((Aurora::AuroraTransStates)Aurora::TRANSFORM_MODELVIEW);
+    D3DRender::SetTransform(Aurora::TRANSFORM_MODELVIEW);
     D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
     D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
     D3DRender::Enable(Aurora::ENABLE_STENCIL_TEST);
@@ -5055,8 +5055,8 @@ void FindRoomGobNodes(MdlNode* pNode, char* sModelName, List<MdlNode*>& lstNonSh
 // PC 0x005E7D00
 bool IsNonShadowedRoomGobName(char* sGobName, char* sModelName)
 {
-    int nLength = strlen(sModelName);
-    if (strlen(sGobName) <= (unsigned int)nLength)
+    unsigned int nLength = strlen(sModelName);
+    if (strlen(sGobName) <= nLength)
     {
         return false;
     }
@@ -5065,8 +5065,8 @@ bool IsNonShadowedRoomGobName(char* sGobName, char* sModelName)
 // PC 0x005E7D50
 bool IsShadowedRoomGobName(char* sGobName, char* sModelName)
 {
-    int nLength = strlen(sModelName);
-    if (strlen(sGobName) <= (unsigned int)nLength)
+    unsigned int nLength = strlen(sModelName);
+    if (strlen(sGobName) <= nLength)
     {
         return false;
     }
@@ -6223,7 +6223,7 @@ void RenderOptions::SetFilmNoiseTexture(const char* sTexture)
         AurTextureRelease(m_pScene->m_pFilmNoiseTexture);
         m_pScene->m_pFilmNoiseTexture = NULL;
     }
-    m_pScene->m_pFilmNoiseTexture = AurTextureGet((char*)sTexture);
+    m_pScene->m_pFilmNoiseTexture = AurTextureGet(sTexture);
 }
 // PC 0x005E7FF0
 const char* RenderOptions::GetFilmNoiseTexture() const

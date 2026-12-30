@@ -1591,7 +1591,7 @@ void MdlNodeTriMesh::BuildIndexArrays()
         if (calculateVertexCacheMisses(pStripIndices, nStripIndices, Aurora::PRIMITIVE_TRIANGLE_STRIP,
                                        MDL_VERTEX_CACHE_SIZE, CACHE_FIFO) <= nListMisses + 3)
         {
-            unsigned int nLimit = (int)(nIndices * MDL_STRIP_INDEX_RATIO);
+            unsigned int nLimit = (unsigned int)(nIndices * MDL_STRIP_INDEX_RATIO);
             if (nStripIndices < nLimit)
             {
                 nPrimitiveType = Aurora::PRIMITIVE_TRIANGLE_STRIP;

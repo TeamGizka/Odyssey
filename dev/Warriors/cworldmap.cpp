@@ -1094,7 +1094,7 @@ void CPanelWorldMap::FindArea(CGuiControl* pControl, long nParam)
 void CPanelWorldMap::DisplayErrorMessage(STRREF nStrRef)
 {
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-    CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+    CPanelConfirmation* pConfirmation = g_pAppBase->GetGuiManager()->GetConfirmation();
     pConfirmation->SetTextLabel(STRREF_CANNOT_TRAVEL);
     pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelWorldMap::OnErrorMessageConfirmation);
     pConfirmation->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelWorldMap::OnErrorMessageConfirmation);

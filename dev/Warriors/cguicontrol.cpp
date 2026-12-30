@@ -759,7 +759,7 @@ void CGuiControl::Load(CGuiObject* pParent, CResGFF* pGFF,
     CResStruct cChild;
 
     m_pParent = pParent;
-    if (pGFF->GetStructFromStruct(&cChild, &cStruct, (char*)sName.CStr()))
+    if (pGFF->GetStructFromStruct(&cChild, &cStruct, sName.CStr()))
     {
         Load(pGFF, cChild);
     }

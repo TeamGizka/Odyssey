@@ -2946,7 +2946,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
         {
             float fSlowMode = g_pExoSound->m_fSlowModePitch;
             unsigned int nFrequency = SOUNDAPI_GetParam((*ppCue)->m_nNotification, SOUND_PARAM_BASE_FREQUENCY);
-            SOUNDAPI_SetParam((*ppCue)->m_nNotification, SOUND_PARAM_FREQUENCY, (int)((fSlowMode * (pProperties->m_nPitch / 16384.0f) + 1.0f) * nFrequency));
+            SOUNDAPI_SetParam((*ppCue)->m_nNotification, SOUND_PARAM_FREQUENCY, (long)((fSlowMode * (pProperties->m_nPitch / 16384.0f) + 1.0f) * nFrequency));
         }
         if (pProperties->m_b3D)
         {
@@ -2972,7 +2972,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
             pDelay->m_pSoundBank = this;
             pDelay->m_pSource = pSource;
             pDelay->m_nLength = SOUNDAPI_GetParam((*ppCue)->m_nNotification, SOUND_PARAM_LENGTH);
-            unsigned int nHalf = (int)(pDelay->m_nMaxDelay * 0.5f);
+            unsigned int nHalf = (unsigned int)(pDelay->m_nMaxDelay * 0.5f);
             unsigned int nRest = pDelay->m_nMaxDelay - nHalf;
             pDelay->m_nDelay = nHalf + (int)((rand() / (float)RAND_MAX) * nRest) + pDelay->m_nLength;
             (*ppCue)->m_bDelayed = true;
@@ -3440,7 +3440,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
             pDelay->m_pSoundBank = this;
             pDelay->m_pSource = pSource;
             pDelay->m_nLength = SOUNDAPI_GetParam((*ppCue)->m_nNotification, SOUND_PARAM_LENGTH);
-            unsigned int nHalf = (int)(pDelay->m_nMaxDelay * 0.5f);
+            unsigned int nHalf = (unsigned int)(pDelay->m_nMaxDelay * 0.5f);
             unsigned int nRest = pDelay->m_nMaxDelay - nHalf;
             pDelay->m_nDelay = nHalf + (int)((rand() / (float)RAND_MAX) * nRest) + pDelay->m_nLength;
             (*ppCue)->m_bDelayed = true;
@@ -4416,7 +4416,7 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
         {
             float fSlowMode = g_pExoSound->m_fSlowModePitch;
             unsigned int nFrequency = SOUNDAPI_GetParam(pCue->m_nNotification, SOUND_PARAM_BASE_FREQUENCY);
-            SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_FREQUENCY, (int)((fSlowMode * (pProperties->m_nPitch / 16384.0f) + 1.0f) * nFrequency));
+            SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_FREQUENCY, (long)((fSlowMode * (pProperties->m_nPitch / 16384.0f) + 1.0f) * nFrequency));
         }
         if (pProperties->m_b3D)
         {

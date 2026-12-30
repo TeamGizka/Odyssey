@@ -382,7 +382,7 @@ void RenderLightMapped(PartTriMesh* pPart)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != NULL)
     {
-        fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     if (pSkin == NULL || RenderSystem::r_settings.m_bSoftwareSkinning)
     {
@@ -552,7 +552,7 @@ void RenderFabric(PartTriMesh* pPart)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != NULL)
     {
-        fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     float afConstant[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
     afConstant[0] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
@@ -692,7 +692,7 @@ void RenderFresnelLightMapped(PartTriMesh* pPart)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != NULL)
     {
-        fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     float afConstants[8];
     afConstants[0] = afConstants[1] = afConstants[2] = pMaterial->m_fFalloff;
@@ -771,7 +771,7 @@ void RenderGlazeEnv(PartTriMesh* pPart, bool bLightMapped)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != NULL)
     {
-        fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     float afColor[4];
     afColor[3] = fAlpha;
@@ -814,7 +814,7 @@ void RenderGlaze(PartTriMesh* pPart, bool bLightMapped)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != NULL)
     {
-        fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     fConst0[3] = fAlpha;
     fConst1[0] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
@@ -895,7 +895,7 @@ void RenderGlazeLightMappedEnvPass(PartTriMesh* pPart, bool bLightMapped)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != NULL)
     {
-        fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     fConst0[3] = fAlpha;
     D3DRender::SetPixelShaderConstant(0, fConst0, 1);
@@ -953,7 +953,7 @@ void RenderGlazeLightMapped(PartTriMesh* pPart, bool bLightMapped)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != NULL)
     {
-        fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     fConst0[0] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
     fConst0[1] = (pMaterial->m_vDecalMultiplier.m_fY - 0.5f) * 2.0f;
@@ -1009,7 +1009,7 @@ void RenderBumpedDecal(PartTriMesh* pPart)
 
     if (pPart->m_pAurObject != NULL)
     {
-        ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        pPart->m_pAurObject->GetTotalAlpha();
     }
     CBaseMaterial* pMaterial = pPart->m_pLocalMaterial;
     if (pMaterial == NULL)
@@ -1019,7 +1019,7 @@ void RenderBumpedDecal(PartTriMesh* pPart)
     PartSkin* pSkin = pPart->AsPartSkin();
     CAurTexture* pTexture = pMaterial->m_pTexture0;
     CAurTexture* pBumpMap = pMaterial->m_pBumpMap;
-    Gob* pGob = (Gob*)pPart->m_pAurObject;
+    Gob* pGob = pPart->m_pAurObject;
     CAurTexture* pRimLightMap = currentscene->m_pRimLightMap;
 
     Vector vRimLight;
@@ -1087,7 +1087,7 @@ void RenderBumpedIrradiance(PartTriMesh* pPart)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != NULL)
     {
-        float fObjectAlpha = ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        float fObjectAlpha = pPart->m_pAurObject->GetTotalAlpha();
         fAlpha *= fObjectAlpha;
     }
     if (fAlpha < g_fTransparentLastMax)
@@ -1110,7 +1110,7 @@ void RenderBumpedIrradiance(PartTriMesh* pPart)
     CAurTexture* pBumpMap = pMaterial->m_pBumpMap;
     CAurTexture* pEnvMap = pMaterial->m_pEnvMap;
     CAurTexture* pRimLightMap = currentscene->m_pRimLightMap;
-    Gob* pGob = (Gob*)pPart->m_pAurObject;
+    Gob* pGob = pPart->m_pAurObject;
 
     Vector vRimLight;
     Vector vRimLightColor;
@@ -1119,7 +1119,7 @@ void RenderBumpedIrradiance(PartTriMesh* pPart)
         vRimLight = pGob->m_vRimLightPosition;
         Vector vCameraSpace;
         vCameraSpace = -CurrentCamera->m_qOrientation * (vRimLight - CurrentCamera->m_vPosition);
-        vRimLightColor = ((Gob*)pPart->m_pAurObject)->m_vRimLightColor;
+        vRimLightColor = pPart->m_pAurObject->m_vRimLightColor;
         D3DRender::SetVertexShaderConstant(PARAM_RIMLIGHT_POSITION, vCameraSpace.m_fX, vCameraSpace.m_fY, vCameraSpace.m_fZ, 1.0f);
     }
 
@@ -1235,7 +1235,7 @@ void RenderFlatRimLight(PartTriMesh* pPart)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != NULL)
     {
-        fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     float afConstants[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
     afConstants[0] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
@@ -1294,7 +1294,7 @@ void RenderFlatRimLightTintMask(PartTriMesh* pPart)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != NULL)
     {
-        fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     float afConstants[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f, 0.5f };
     afConstants[0] = pMaterial->m_vDecalMultiplier.m_fX;
@@ -1398,7 +1398,7 @@ void RenderIrradianceSphereMapped(PartTriMesh* pPart, bool bLightMapped)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != NULL)
     {
-        fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     fConst0[3] = fAlpha;
     fConst1[0] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
@@ -1487,7 +1487,7 @@ void RenderIrradianceSphereMappedLight(PartTriMesh* pPart, bool bLightMapped)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != NULL)
     {
-        fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     fConst[3] = fAlpha;
     fConst1[0] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
@@ -1524,7 +1524,7 @@ void RenderEnvironmentMapped(PartTriMesh* pPart, bool bFog)
     }
     currentscene->m_nShadowCount = 0;
     currentscene->m_nShadowGobCount = 0;
-    Gob* pGob = (Gob*)pPart->m_pAurObject;
+    Gob* pGob = pPart->m_pAurObject;
     CBaseMaterial* pMaterial;
     if (pPart->m_pLocalMaterial != NULL)
     {
@@ -1548,7 +1548,7 @@ void RenderEnvironmentMapped(PartTriMesh* pPart, bool bFog)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != NULL)
     {
-        fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     if (pPart->m_pAurObject == NULL)
     {
@@ -1654,7 +1654,7 @@ void RenderFlatNonTextured(PartTriMesh* pPart)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != NULL)
     {
-        fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     if (pPart->AsPartSkin() == NULL || RenderSystem::r_settings.m_bSoftwareSkinning)
     {
@@ -1735,7 +1735,7 @@ void RenderOverlayLightMapped(PartTriMesh* pPart)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != NULL)
     {
-        fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     float afConstants[12] = { 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
     bCareAboutLum = false;
@@ -1804,7 +1804,7 @@ void RenderFlatDecal(PartTriMesh* pPart)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != NULL)
     {
-        fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     if (pPart->AsPartSkin() == NULL || RenderSystem::r_settings.m_bSoftwareSkinning)
     {

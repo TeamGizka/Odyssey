@@ -184,7 +184,7 @@ int CCreature::AIActionSetFacing(CAIActionNode* pNode)
     unsigned long oidTarget;
     memcpy(&oidTarget, &pNode->m_pParameter[0], sizeof(unsigned long));
     int nDirection = (int)pNode->m_pParameter[1];
-    BOOL bFirstTime = (int)pNode->m_pParameter[2];
+    BOOL bFirstTime = (BOOL)pNode->m_pParameter[2];
     CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
     if (!pTarget)
     {
@@ -239,7 +239,7 @@ int CCreature::AIActionChangeFacingPoint(CAIActionNode* pNode)
     }
     float fX = *(float*)&pNode->m_pParameter[0];
     float fY = *(float*)&pNode->m_pParameter[1];
-    BOOL bFirstTime = (int)pNode->m_pParameter[3];
+    BOOL bFirstTime = (BOOL)pNode->m_pParameter[3];
     const Vector& vPosition = GetPosition();
     Vector vDirection(fX - vPosition.m_fX, fY - vPosition.m_fY, 0.0f);
     if (magnitude(vDirection) < FACING_POINT_TOLERANCE)
@@ -282,9 +282,9 @@ int CCreature::AIActionCheckMoveAwayFromLocation(CAIActionNode* pNode)
     vAway.m_fX = *(float*)&pNode->m_pParameter[0];
     vAway.m_fY = *(float*)&pNode->m_pParameter[1];
     vAway.m_fZ = *(float*)&pNode->m_pParameter[2];
-    BOOL bRun = (int)pNode->m_pParameter[3];
+    BOOL bRun = (BOOL)pNode->m_pParameter[3];
     float fMoveAwayRange = *(float*)&pNode->m_pParameter[4];
-    BOOL bStraightLine = (int)pNode->m_pParameter[5];
+    BOOL bStraightLine = (BOOL)pNode->m_pParameter[5];
     int nMoveAnimation = -1;
     if (pNode->m_nNumParams >= 7)
     {
@@ -315,7 +315,7 @@ int CCreature::AIActionCheckMoveAwayFromObject(CAIActionNode* pNode)
         return ACTION_FAILED;
     }
     unsigned long oidObject = (unsigned long)pNode->m_pParameter[0];
-    BOOL bRun = (int)pNode->m_pParameter[1];
+    BOOL bRun = (BOOL)pNode->m_pParameter[1];
     float fMoveAwayRange = *(float*)&pNode->m_pParameter[2];
     int nRemainingChecks = (int)pNode->m_pParameter[3];
     int nMoveAnimation = -1;
@@ -383,14 +383,14 @@ int CCreature::AIActionCheckMoveToObjectRadius(CAIActionNode* pNode)
         return ACTION_FAILED;
     }
     unsigned long oidObject = (unsigned long)pNode->m_pParameter[0];
-    BOOL bRun = (int)pNode->m_pParameter[1];
+    BOOL bRun = (BOOL)pNode->m_pParameter[1];
     float fMoveRange = *(float*)&pNode->m_pParameter[2];
     float fRange = *(float*)&pNode->m_pParameter[3];
-    BOOL bFollow = (int)pNode->m_pParameter[4];
+    BOOL bFollow = (BOOL)pNode->m_pParameter[4];
     BOOL bNoLineOfSight = FALSE;
     if (pNode->m_nNumParams >= 6)
     {
-        bNoLineOfSight = (int)pNode->m_pParameter[5];
+        bNoLineOfSight = (BOOL)pNode->m_pParameter[5];
     }
     int nTries = MOVE_TO_OBJECT_TRIES;
     if (pNode->m_nNumParams >= 7)
@@ -462,7 +462,7 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
     BOOL bTestCreatures = TRUE;
     if (pNode->m_nNumParams > 1)
     {
-        bTestCreatures = (int)pNode->m_pParameter[1];
+        bTestCreatures = (BOOL)pNode->m_pParameter[1];
     }
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidObject));
     if (!pObject)
@@ -557,7 +557,7 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
     float fZ = *(float*)&pNode->m_pParameter[2];
     if (pNode->m_nNumParams >= 5)
     {
-        bTestCreatures = (int)pNode->m_pParameter[4];
+        bTestCreatures = (BOOL)pNode->m_pParameter[4];
     }
     if (pNode->m_nNumParams >= 6)
     {
@@ -570,11 +570,11 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
     }
     if (pNode->m_nNumParams >= 9)
     {
-        bIgnoreCreatures = (int)pNode->m_pParameter[8];
+        bIgnoreCreatures = (BOOL)pNode->m_pParameter[8];
     }
     if (pNode->m_nNumParams >= 10)
     {
-        bSkipCombatCheck = (int)pNode->m_pParameter[9];
+        bSkipCombatCheck = (BOOL)pNode->m_pParameter[9];
     }
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     if (!pArea || GetArea() != pArea)
@@ -1856,7 +1856,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
 char* gotopc(char* sArguments)
 {
     Vector vPosition(0.0f, 0.0f, 0.0f);
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetObjectByTag(sArguments, (unsigned int)-1, OBJECT_TYPE_CREATURE);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetObjectByTag(sArguments, OBJECT_INVALID, OBJECT_TYPE_CREATURE);
     if (pObject)
     {
         CCreature* pCreature = pObject->AsCCreature();
@@ -1891,7 +1891,7 @@ char* gotopc(char* sArguments)
 char* gototag(char* sArguments)
 {
     Vector vPosition(0.0f, 0.0f, 0.0f);
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetObjectByTag(sArguments, (unsigned int)-1, OBJECT_TYPE_CREATURE);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetObjectByTag(sArguments, OBJECT_INVALID, OBJECT_TYPE_CREATURE);
     if (pObject)
     {
         CCreature* pCreature = pObject->AsCCreature();
@@ -1986,7 +1986,7 @@ int CCreature::AIActionFollowCreature(CAIActionNode* pNode)
     int nMoveAnimation = 0;
     float fDelay = 1.0f;
     unsigned long oidTarget = (unsigned long)pNode->m_pParameter[0];
-    BOOL bRun = (int)pNode->m_pParameter[1];
+    BOOL bRun = (BOOL)pNode->m_pParameter[1];
     if (pNode->m_nNumParams >= 3)
     {
         fDistance = *(float*)&pNode->m_pParameter[2];
@@ -2019,7 +2019,7 @@ int CCreature::AIActionCheckFollowCreature(CAIActionNode* pNode)
     unsigned long oidTarget = (unsigned long)pNode->m_pParameter[0];
     int nPosition = (int)pNode->m_pParameter[1];
     float fDistance = *(float*)&pNode->m_pParameter[2];
-    BOOL bRun = (int)pNode->m_pParameter[3];
+    BOOL bRun = (BOOL)pNode->m_pParameter[3];
     AddActionToFront(ACTION_CHECKFOLLOWCREATURE, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &nPosition, ACTION_PARAMETER_TYPE_FLOAT, &fDistance, ACTION_PARAMETER_TYPE_INT, &bRun);
     AddActionToFront(ACTION_FOLLOWCREATURE, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &nPosition, ACTION_PARAMETER_TYPE_FLOAT, &fDistance, ACTION_PARAMETER_TYPE_INT, &bRun);
     return ACTION_COMPLETE;

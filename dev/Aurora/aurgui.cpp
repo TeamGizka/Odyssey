@@ -159,8 +159,8 @@ int AurGUISetupViewport(int nX, int nY, int nWidth, int nHeight,
     short* pViewport = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport];
     pViewport[VIEWPORT_X] = nViewportX;
     pViewport[VIEWPORT_Y] = nViewportY;
-    pViewport[VIEWPORT_WIDTH] = (int)(nWidth * g_ScrXScale);
-    pViewport[VIEWPORT_HEIGHT] = (int)(nHeight * g_ScrYScale);
+    pViewport[VIEWPORT_WIDTH] = (short)(nWidth * g_ScrXScale);
+    pViewport[VIEWPORT_HEIGHT] = (short)(nHeight * g_ScrYScale);
     pViewport[VIEWPORT_SCISSOR] = bScissor;
     AurGUIGlobals::cm_fViewportAlpha[AurGUIGlobals::cm_nCurrentViewport] = fAlpha;
 

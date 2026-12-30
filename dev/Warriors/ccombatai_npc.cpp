@@ -3405,7 +3405,7 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
             fModifier = 0.0f;
             g_pRules->Get2DArrays()->Get2DA(TWODA_DIFFMODIFY)->GetFLOATEntry(nDifficulty, DIFFMODIFY_COLUMN_IDLETIME, &fModifier);
             fTime = max(fModifier * fTime, 0.0f);
-            pCreature->m_nCombatModeTimer = (int)fTime;
+            pCreature->m_nCombatModeTimer = (unsigned long)fTime;
             if (nAnimation == COMBAT_ANIMATION_READY)
             {
                 pCombatAnimation->PlayReadyAnimation(READY_ANIMATION_DEFAULT_BLEND);
@@ -3439,7 +3439,7 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
                         pCreature->SetStatus(STATUS_HEALING, TRUE, (unsigned int)-1, 2.0f);
                         float fHealSpeed = pCreature->GetCurrentStyleDescriptor()->m_fHealSpeed;
                         float fHealRate = pCreature->GetHealthBase() * (fHealSpeed * 0.01f);
-                        pCreature->m_nCombatModeTarget = (int)(1.0f / fHealRate / g_pAppBase->m_fFrameTime * (float)nHeal);
+                        pCreature->m_nCombatModeTarget = (unsigned int)(1.0f / fHealRate / g_pAppBase->m_fFrameTime * (float)nHeal);
                         pCombatAI->m_nCombatAIState = COMBATAI_STATE_HEAL;
                     }
                 }

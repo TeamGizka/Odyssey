@@ -1515,7 +1515,7 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
     }
 
     unsigned long oidObject = (unsigned long)pNode->m_pParameter[0];
-    BOOL bPlayAnimation = (int)pNode->m_pParameter[1];
+    BOOL bPlayAnimation = (BOOL)pNode->m_pParameter[1];
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject == NULL)
     {
@@ -1611,7 +1611,7 @@ unsigned long CGameObject_AI::AIActionOpenDoor(CAIActionNode* pNode)
 
     VM_DEBUG_PRINTF("Open Object\n");
     unsigned long oidDoor = (unsigned long)pNode->m_pParameter[0];
-    BOOL bPlayAnimation = (int)pNode->m_pParameter[1];
+    BOOL bPlayAnimation = (BOOL)pNode->m_pParameter[1];
     Vector vPosition;
     float fRange;
 
@@ -1675,7 +1675,7 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
         return ACTION_FAILED;
     }
     unsigned long oidObject = (unsigned long)pNode->m_pParameter[0];
-    BOOL bPlayAnimation = (int)pNode->m_pParameter[1];
+    BOOL bPlayAnimation = (BOOL)pNode->m_pParameter[1];
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject == NULL)
     {
@@ -2436,7 +2436,7 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
     memcpy(&fSpeed, &pNode->m_pParameter[1], sizeof(float));
     float fDuration;
     memcpy(&fDuration, &pNode->m_pParameter[2], sizeof(float));
-    BOOL bStart = (int)pNode->m_pParameter[3];
+    BOOL bStart = (BOOL)pNode->m_pParameter[3];
     if (pNode->m_nNumParams > 4)
     {
         memcpy(&fBlendTime, &pNode->m_pParameter[4], sizeof(float));
@@ -2490,7 +2490,7 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
     unsigned long nLength;
     if (fDuration > 0.0f && g_pRules->m_cAnimations.GetLooping(nAnimation, NULL))
     {
-        nLength = (int)(fDuration * 1000.0f);
+        nLength = (unsigned long)(fDuration * 1000.0f);
     }
     else
     {
@@ -2499,7 +2499,7 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
         float fLength = pAnimationSystem->CalculateAnimationLength(cAnimation);
         if (fLength >= 0.0f)
         {
-            nLength = (int)(1000.0f * fLength);
+            nLength = (unsigned long)(1000.0f * fLength);
         }
         else
         {
@@ -2590,7 +2590,7 @@ unsigned long CGameObject_AI::AIActionResumeConversation(CAIActionNode* pNode)
     {
         if (nResumes > 0)
         {
-            m_bInConversation -= min((unsigned long)m_bInConversation, (unsigned long)nResumes);
+            m_bInConversation -= min(m_bInConversation, (unsigned long)nResumes);
         }
     }
     else
@@ -2608,7 +2608,7 @@ unsigned long CGameObject_AI::AIActionResumeConversation(CAIActionNode* pNode)
 unsigned long CGameObject_AI::AIActionSpeakStrRef(CAIActionNode* pNode)
 {
     CExoLocString lsText;
-    lsText.SetStringRef((unsigned long)pNode->m_pParameter[0]);
+    lsText.SetStringRef((STRREF)pNode->m_pParameter[0]);
     lsText.m_nTlkFlags = 0;
 
     CGameObject* pPlayer = g_pAppBase->GetCampaign()->GetGameObject(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId());
@@ -2634,9 +2634,9 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
     sDialog = *(CExoString*)pNode->m_pParameter[1];
     int nUseRange = (int)pNode->m_pParameter[2];
     int nDelay = (int)pNode->m_pParameter[3];
-    BOOL bNoLineOfSight = (int)pNode->m_pParameter[4];
-    BOOL bPrivate = (int)pNode->m_pParameter[5];
-    BOOL bZoom = (int)pNode->m_pParameter[6];
+    BOOL bNoLineOfSight = (BOOL)pNode->m_pParameter[4];
+    BOOL bPrivate = (BOOL)pNode->m_pParameter[5];
+    BOOL bZoom = (BOOL)pNode->m_pParameter[6];
     int nFlags = (int)pNode->m_pParameter[7];
     if (bZoom)
     {

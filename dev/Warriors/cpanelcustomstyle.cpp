@@ -417,7 +417,7 @@ void CPanelCustomStyle::FillStyles()
         cButton.SetMouseClicks(TRUE);
         cButton.SetSelectable(TRUE);
         m_lButtons[nStyle].m_cText.m_cParams.SetStrRef(pStyle->m_nNameStrRef);
-        m_lButtons[nStyle].SetUserData((long)pStyle);
+        m_lButtons[nStyle].SetUserData((int)pStyle);
         m_lIcons[nStyle].SetMouseClicks(TRUE);
         m_lIcons[nStyle].AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnX);
     }

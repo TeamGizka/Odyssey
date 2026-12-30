@@ -62,7 +62,7 @@ char* PVR_ConvertTwiddledToBMP8(unsigned int nWidth, unsigned int nHeight, const
         nShift++;
     }
 
-    const char* pSource = (const char*)pData;
+    const char* pSource = pData;
     pPicture = new char[nWidth * nHeight];
     for (unsigned int nY = 0; nY < nHeight; nY++)
     {

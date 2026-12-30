@@ -42,7 +42,7 @@ public:
         }
         return 0.0f;
     }
-    const char* GetMoveName(int nAnimation, unsigned int nStyle)
+    char* GetMoveName(int nAnimation, unsigned int nStyle)
     {
         if (m_cStyleTree.GetStyleStorage(nStyle))
         {

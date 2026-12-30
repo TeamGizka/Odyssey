@@ -412,7 +412,7 @@ CPanelConversationReply::CPanelConversationReply(CManagerWarriors* pManager)
 {
     m_bNoReplies = TRUE;
     m_oidPlayer = CObjectId::INVALID_OID.m_nId;
-    m_oidOwner = (unsigned long)-1;
+    m_oidOwner = OBJECT_INVALID;
     m_nSelectedReply = -1;
     StartLoadFromLayout("lti_convorep");
     InitControl(m_lbReplies, "ListBoxReply", TRUE);
@@ -816,7 +816,7 @@ CPanelFloatingText::CPanelFloatingText(CManagerWarriors* pManager)
     m_nRight = m_cExtent.m_nLeft + m_cExtent.m_nWidth;
     m_nBottom = m_cExtent.m_nTop + m_cExtent.m_nHeight;
     m_nWidth = m_cExtent.m_nWidth;
-    m_oidSpeaker = (unsigned long)-1;
+    m_oidSpeaker = OBJECT_INVALID;
 }
 
 // PC 0x0055C450
@@ -1516,7 +1516,7 @@ void CPanelCharacterRecord::GrabModelView()
 // PC 0x0055EFE0
 void CPanelCharacterRecord::PlaceModelView()
 {
-    CPanelModelView* pModelView = (CPanelModelView*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_MODEL_VIEW);
+    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
     if (pModelView->GetCurrentParent() == this)
     {
         CGuiExtent cExtent = m_lblModelBorder.m_cExtent;
@@ -2111,7 +2111,7 @@ void CPanelCharacterLevelUp::AdjustCurrent(int nChange)
 // PC 0x0055F8C0
 void CPanelCharacterLevelUp::PlaceModelView()
 {
-    CPanelModelView* pModelView = (CPanelModelView*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_MODEL_VIEW);
+    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
     if (pModelView->GetCurrentParent() == this)
     {
         CGuiExtent cExtent = m_lblBorder.m_cExtent;
@@ -2828,8 +2828,8 @@ void CManagerWarriors::ShowWorldMap(CExoString sArea)
         NewPanel(PANEL_IN_GAME_LOOP, 0);
         if (m_pPanels[PANEL_IN_GAME_LOOP])
         {
-            ((CPanelInGameLoop*)m_pPanels[PANEL_IN_GAME_LOOP])->SetActivePage(PANEL_WORLD_MAP);
-            ((CPanelInGameLoop*)m_pPanels[PANEL_IN_GAME_LOOP])->SetWorldMapArea(sArea);
+            GetInGameLoopPanel()->SetActivePage(PANEL_WORLD_MAP);
+            GetInGameLoopPanel()->SetWorldMapArea(sArea);
         }
     }
 }
@@ -6661,7 +6661,7 @@ void CManagerWarriors::DeletePanel(ePanelTypes nPanel)
             break;
         case PANEL_IN_GAME_LOOP:
         {
-            CPanelInGameLoop* pPanel = (CPanelInGameLoop*)m_pPanels[PANEL_IN_GAME_LOOP];
+            CPanelInGameLoop* pPanel = GetInGameLoopPanel();
             if (pPanel)
             {
                 pPanel->Shutdown();

@@ -121,7 +121,7 @@ void CPanelMappingCross::OnMappingReplaceConfirmation(CGuiControl* pControl, lon
             pManager->m_pStyleChoices = NULL;
         }
         SetupIcons();
-        CPanelCombatStyleSelector1* pSelector = (CPanelCombatStyleSelector1*)g_pAppBase->GetGuiManager()->GetCombatStyleSelector();
+        CPanelCombatStyleSelector1* pSelector = g_pAppBase->GetGuiManager()->GetCombatStyleSelector();
         if (pSelector != NULL)
         {
             pSelector->SetupIcons(TRUE);

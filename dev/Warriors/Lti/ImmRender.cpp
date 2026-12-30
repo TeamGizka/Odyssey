@@ -99,7 +99,7 @@ void ImmRender::advanceVertex()
     m_pVertex += m_nStride;
     m_nVertices++;
     if (m_nVertices < m_nMaxVertices)
-        SetVertexDataDW((Aurora::AuroraStreamMode)Aurora::STREAM_COLOR, dwDefColor);
+        SetVertexDataDW(Aurora::STREAM_COLOR, dwDefColor);
 }
 //
 //

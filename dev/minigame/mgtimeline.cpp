@@ -483,7 +483,7 @@ void CMGTimeLine::Update(float fDeltaTime)
                 CGuiExtent cExtent = pPanel->m_cExtent;
                 CExoLocString lsText;
 
-                lsText.m_dwStringRef = (int)m_aEvents[m_nCurrentEvent].m_afParameters[0];
+                lsText.m_dwStringRef = (STRREF)m_aEvents[m_nCurrentEvent].m_afParameters[0];
                 lsText.m_sString = "";
                 pPanel->SetAreaTransitionText(lsText);
                 pPanel->SetDeleteTimer(m_aEvents[m_nCurrentEvent].m_afParameters[1]);
@@ -500,7 +500,7 @@ void CMGTimeLine::Update(float fDeltaTime)
 
                 STR_RES strText;
 
-                g_pAppBase->GetTlkTable()->Fetch((int)m_aEvents[m_nCurrentEvent].m_afParameters[0], strText, 0, FALSE, FALSE);
+                g_pAppBase->GetTlkTable()->Fetch((STRREF)m_aEvents[m_nCurrentEvent].m_afParameters[0], strText, 0, FALSE, FALSE);
                 g_pMiniGame->PlayVO(CExoString(strText.m_nSound));
 
                 if ((int)m_aEvents[m_nCurrentEvent].m_afParameters[0] == TLK_STRREF_MG_SUCCESS)
@@ -518,12 +518,12 @@ void CMGTimeLine::Update(float fDeltaTime)
 
                 pPanel->HideCancelButton(TRUE);
                 pPanel->SetAlpha(m_aEvents[m_nCurrentEvent].m_afParameters[2]);
-                pPanel->SetTextLabel((int)m_aEvents[m_nCurrentEvent].m_afParameters[0]);
+                pPanel->SetTextLabel((STRREF)m_aEvents[m_nCurrentEvent].m_afParameters[0]);
                 pPanel->DoAutoPause();
 
                 STR_RES strText;
 
-                g_pAppBase->GetTlkTable()->Fetch((int)m_aEvents[m_nCurrentEvent].m_afParameters[0], strText, 0, FALSE, FALSE);
+                g_pAppBase->GetTlkTable()->Fetch((STRREF)m_aEvents[m_nCurrentEvent].m_afParameters[0], strText, 0, FALSE, FALSE);
                 g_pMiniGame->PlayVO(CExoString(strText.m_nSound));
             }
         }

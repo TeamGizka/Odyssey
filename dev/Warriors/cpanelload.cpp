@@ -97,7 +97,7 @@ BOOL RemoveGame(CExoString& sSaveName)
 
 // PC 0x00559630
 CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
-    : CGuiPanel((CGuiManager*)pManager)
+    : CGuiPanel(pManager)
 {
     m_nBackPanel = PANEL_MENU;
     m_bInGame = true;
@@ -827,7 +827,7 @@ void CPanelSave::OnRight(CGuiControl* pControl, long nParam)
 
 // PC 0x00558EA0
 CPanelSave::CPanelSave(CManagerWarriors* pManager)
-    : CGuiPanel((CGuiManager*)pManager)
+    : CGuiPanel(pManager)
 {
     CExoArrayList<CExoString> lFileNames;
     CExoString sText;

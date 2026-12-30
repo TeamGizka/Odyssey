@@ -1016,7 +1016,7 @@ BOOL CCrowdGoal::Save(CResGFF* pRes, CResStruct* pStruct)
     WriteOptionalBYTE(pRes, pStruct, m_nType, "Type", 0);
     WriteOptionalVector(pRes, pStruct, m_vPosition, "Position", Vector(0.0f, 0.0f, 0.0f));
     WriteOptionalFLOAT(pRes, pStruct, m_fRadius, "Radius", 0.0f);
-    WriteOptionalDWORD(pRes, pStruct, (int)m_fLoiter, "Loiter", 0);
+    WriteOptionalDWORD(pRes, pStruct, (unsigned long)m_fLoiter, "Loiter", 0);
 
     pRes->AddList(&cActionList, pStruct, "ActionList");
     for (int i = 0; i < CROWDGOAL_NUM_ACTIONS; i++)
@@ -1133,7 +1133,7 @@ void CCrowdVehicle::LoadAppearance(const CCrowdAttribute& cAttribute)
         int nBodyColor = RandomInt(cAttribute.m_lPalette.num);
         int nHeadColor = RandomInt(cAttribute.m_lPalette.num);
         m_pAppearance->m_pAnimBase->CAnimBase::SetDecalTint(cAttribute.m_lPalette[nBodyColor]);
-        ((CAnimBaseHead*)m_pAppearance->m_pAnimBase)->SetDecalTint(cAttribute.m_lPalette[nHeadColor]);
+        m_pAppearance->m_pAnimBase->SetDecalTint(cAttribute.m_lPalette[nHeadColor]);
     }
 }
 
@@ -1217,7 +1217,7 @@ Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrow
         Vector vNext = m_vVelocity + m_vPosition;
         CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
         unsigned long nCell = pArea->m_cGrid.GetCellAtPoint(vNext.m_fX, vNext.m_fY, FALSE);
-        if (nCell != (unsigned long)-1)
+        if (nCell != GRID_CELL_INVALID)
         {
             pArea = g_pAppBase->GetCampaign()->GetActiveArea();
             int nCost = pArea->m_cGrid.m_pCosts[nCell];
@@ -1393,7 +1393,7 @@ Vector CCrowdVehicle::SteerContainment(BOOL bReverse)
         Vector vAhead;
         vAhead = m_vPosition + RADIUS * m_vOrientation * fSign;
         nCell = pArea->m_cGrid.GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, FALSE);
-        if (nCell != (unsigned long)-1)
+        if (nCell != GRID_CELL_INVALID)
         {
             nCost = pArea->m_cGrid.m_pCosts[nCell];
         }
@@ -1405,7 +1405,7 @@ Vector CCrowdVehicle::SteerContainment(BOOL bReverse)
             Vector vAhead;
             vAhead = m_vPosition + (m_vOrientation + m_vSide * 1.0f * fSign);
             nCell = pArea->m_cGrid.GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, FALSE);
-            if (nCell != (unsigned long)-1)
+            if (nCell != GRID_CELL_INVALID)
             {
                 nCost = pArea->m_cGrid.m_pCosts[nCell];
             }
@@ -1421,7 +1421,7 @@ Vector CCrowdVehicle::SteerContainment(BOOL bReverse)
                 Vector vAhead;
                 vAhead = m_vPosition + (m_vOrientation + m_vSide * -1.0f * fSign);
                 nCell = pArea->m_cGrid.GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, FALSE);
-                if (nCell != (unsigned long)-1)
+                if (nCell != GRID_CELL_INVALID)
                 {
                     nCost = pArea->m_cGrid.m_pCosts[nCell];
                 }

@@ -271,7 +271,7 @@ void CCombatAnimation::Update()
 
                 void* pAnimation;
                 char szAnimation[256];
-                char* szMove = (char*)g_pAppBase->GetCombat()->GetMoveName(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle());
+                char* szMove = g_pAppBase->GetCombat()->GetMoveName(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle());
                 if (m_cAdvAnimQueue.GetHeadTransition())
                 {
                     CExoString sTransition;
@@ -1564,7 +1564,7 @@ void CCombatAnimation::PlayDeadAnimation()
 }
 
 // PC 0x004442C0
-void CCombatAnimation::PlayDamageAnimation(int nAnimation, int nType, BOOL bInstant, BOOL bLoop)
+void CCombatAnimation::PlayDamageAnimation(int nAnimation, int nType, int nDamage, BOOL bLoop)
 {
     BOOL bBlocking = FALSE;
     int nBlockAnimation = -1;
@@ -1579,7 +1579,7 @@ void CCombatAnimation::PlayDamageAnimation(int nAnimation, int nType, BOOL bInst
     int nBlock = m_cAdvAnimQueue.GetTypeOnQueue(COMBAT_ANIM_TYPE_BLOCK);
     if (nBlock != -1)
     {
-        if (bInstant <= 0)
+        if (nDamage <= 0)
         {
             nBlockAnimation = m_cAdvAnimQueue.m_aQueue[nBlock].m_nAnimation;
             bBlocking = TRUE;
@@ -1661,7 +1661,7 @@ void CCombatAnimation::PlayCombatMovement()
     if (IsMovementAllowed() && nAnimation != -1)
     {
         m_pCreature->ToggleWeaponStreak(FALSE);
-        PlayAnimationSafe((char*)g_pAppBase->GetCombat()->GetCombatStyles()->GetMoveName(m_cPlayingAnimation.m_nAnimation, m_cPlayingAnimation.m_nStyle), m_cPlayingAnimation.m_fSpeed, PLAYANIMATION_HOLD, 0.0f, -1.0f);
+        PlayAnimationSafe(g_pAppBase->GetCombat()->GetCombatStyles()->GetMoveName(m_cPlayingAnimation.m_nAnimation, m_cPlayingAnimation.m_nStyle), m_cPlayingAnimation.m_fSpeed, PLAYANIMATION_HOLD, 0.0f, -1.0f);
     }
 }
 

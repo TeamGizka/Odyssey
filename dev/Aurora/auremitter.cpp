@@ -1188,7 +1188,7 @@ void PartEmitter::RenderStandard()
     Quaternion qOrientation;
     Vector vUp(0.0f, 0.0f, 0.0f);
     int nPasses = pNode->m_bFrameBlending ? 5 : 1;
-    float fScale = m_pAurObject ? ((Gob*)m_pAurObject)->m_fScale : 1.0f;
+    float fScale = m_pAurObject ? m_pAurObject->m_fScale : 1.0f;
     float fFrameTime = m_fFramesPerSecond != 0.0f ? 1.0f / m_fFramesPerSecond : 0.0f;
     int nXGrid = pNode->m_nXGrid ? pNode->m_nXGrid : 1;
     int nYGrid = pNode->m_nYGrid ? pNode->m_nYGrid : 1;
@@ -1357,7 +1357,7 @@ void PartEmitter::RenderLinked()
     Vector vCameraZ;
     bool bSplat = pNode->m_EmitterFlags.m_bSplat != 0;
     int nPasses = pNode->m_bFrameBlending ? 5 : 1;
-    float fScale = m_pAurObject ? ((Gob*)m_pAurObject)->m_fScale : 1.0f;
+    float fScale = m_pAurObject ? m_pAurObject->m_fScale : 1.0f;
     float fFrameTime = m_fFramesPerSecond != 0.0f ? 1.0f / m_fFramesPerSecond : 0.0f;
     int nXGrid = pNode->m_nXGrid ? pNode->m_nXGrid : 1;
     int nYGrid = pNode->m_nYGrid ? pNode->m_nYGrid : 1;
@@ -1515,7 +1515,7 @@ void PartEmitter::RenderMotionBlurred()
     MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pMdlNode;
     bool bSplat = pNode->m_EmitterFlags.m_bSplat != 0;
     int nPasses = pNode->m_bFrameBlending ? 5 : 1;
-    float fScale = m_pAurObject ? ((Gob*)m_pAurObject)->m_fScale : 1.0f;
+    float fScale = m_pAurObject ? m_pAurObject->m_fScale : 1.0f;
     float fFrameTime = m_fFramesPerSecond != 0.0f ? 1.0f / m_fFramesPerSecond : 0.0f;
     int nXGrid = pNode->m_nXGrid ? pNode->m_nXGrid : 1;
     int nYGrid = pNode->m_nYGrid ? pNode->m_nYGrid : 1;
@@ -2876,7 +2876,7 @@ LightningEmitter::~LightningEmitter()
 {
     for (int i = 0; i < m_lstBranches.m_nCount; i++)
     {
-        delete (CAurObject*)m_lstBranches[i]->m_pTarget;
+        delete m_lstBranches[i]->m_pTarget;
         delete m_lstBranches[i];
     }
 }

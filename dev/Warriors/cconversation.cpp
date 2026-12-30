@@ -115,13 +115,13 @@ void CConversation::Cleanup()
         g_pAppBase->GetAIMaster()->SetOnClickDeadTime(CONVERSATION_CLICK_DEAD_TIME);
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))
         {
-            CPanelConversationEntry* pEntry = (CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY);
+            CPanelConversationEntry* pEntry = g_pAppBase->GetGuiManager()->GetConversationEntry();
             pEntry->m_lbEntry.m_bVisible = FALSE;
             pEntry->ResizePanel(0.0f);
         }
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))
         {
-            ((CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))->SetReplies(NULL, NULL, 0, OBJECT_INVALID, OBJECT_INVALID, 0, FALSE);
+            g_pAppBase->GetGuiManager()->GetConversationReply()->SetReplies(NULL, NULL, 0, OBJECT_INVALID, OBJECT_INVALID, 0, FALSE);
         }
         ClearConversationOwnerInObject(m_oidPlayer);
     }
@@ -1286,7 +1286,7 @@ void CConversation::DisplayConversationEntry(unsigned long oidSpeaker, const CEx
 {
     EXOASSERTMSG(g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY) || g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY), "Conversation Panels were not found! You probably forgot to call StartCutscene() along with a ResumeConversation()!");
     g_pAppBase->GetGuiManager()->GetConversationEntry()->SetEntry(lsText, oidListener, nGender);
-    CPanelConversationEntry* pEntry = (CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY);
+    CPanelConversationEntry* pEntry = g_pAppBase->GetGuiManager()->GetConversationEntry();
     pEntry->m_lbEntry.m_bVisible = FALSE;
     pEntry->ResizePanel(0.0f);
     g_pAppBase->GetGuiManager()->GetConversationReply()->SetEntry(g_pAppBase->GetGuiManager()->GetConversationEntry()->GetEntryText(), m_oidConversationOwner);
@@ -1319,10 +1319,10 @@ void CConversation::DisplayConversationReplies(const CExoLocString* pReplies, co
     ModifyNonConversationGUIs(FALSE);
 
     EXOASSERTMSG(g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY) && g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY), "Conversation Panels were not found! You probably called EndCutscene() too many times!");
-    CPanelConversationEntry* pEntry = (CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY);
+    CPanelConversationEntry* pEntry = g_pAppBase->GetGuiManager()->GetConversationEntry();
     pEntry->m_lbEntry.m_bVisible = TRUE;
     pEntry->ResizePanel(0.0f);
-    CPanelConversationReply* pReply = (CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY);
+    CPanelConversationReply* pReply = g_pAppBase->GetGuiManager()->GetConversationReply();
     pReply->SetReplies(pReplies, pReplyIndices, nReplies, oidPlayer, m_oidConversationOwner, m_nCurrentEntry, m_bEndOfConversation);
 }
 

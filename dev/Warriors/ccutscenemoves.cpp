@@ -187,7 +187,7 @@ void CCutsceneMoveSystem::ExecuteReactionParameters(CCutsceneStyleMove* pMove)
             }
             else if (pMove->m_nReactionAnim > 0 && !pMove->m_bReactionPlayed)
             {
-                pTarget->GetCombatAnimation()->PlayDamageAnimation(pMove->m_nReactionAnim, 1, FALSE, FALSE);
+                pTarget->GetCombatAnimation()->PlayDamageAnimation(pMove->m_nReactionAnim, 1, 0, FALSE);
             }
         }
     }

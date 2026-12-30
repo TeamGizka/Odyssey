@@ -769,23 +769,23 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
             {
                 CExoString sLabel("Map");
                 sLabel += CExoString(nSlot + 1);
-                m_cStyleMapping.m_anStyle[nSlot] = pRes->ReadFieldDWORD(&cMapStruct, sLabel.CStr(), bSuccess, (unsigned int)-1);
+                m_cStyleMapping.m_anStyle[nSlot] = pRes->ReadFieldDWORD(&cMapStruct, sLabel.CStr(), bSuccess, (unsigned long)-1);
                 if (!bSuccess && nSlot <= 3)
                 {
                     // the first four slots had names of their own once
                     switch (nSlot)
                     {
                         case 0:
-                            m_cStyleMapping.m_anStyle[nSlot] = pRes->ReadFieldDWORD(&cMapStruct, "MapUp", bSuccess, (unsigned int)-1);
+                            m_cStyleMapping.m_anStyle[nSlot] = pRes->ReadFieldDWORD(&cMapStruct, "MapUp", bSuccess, (unsigned long)-1);
                             break;
                         case 1:
-                            m_cStyleMapping.m_anStyle[nSlot] = pRes->ReadFieldDWORD(&cMapStruct, "MapDown", bSuccess, (unsigned int)-1);
+                            m_cStyleMapping.m_anStyle[nSlot] = pRes->ReadFieldDWORD(&cMapStruct, "MapDown", bSuccess, (unsigned long)-1);
                             break;
                         case 2:
-                            m_cStyleMapping.m_anStyle[nSlot] = pRes->ReadFieldDWORD(&cMapStruct, "MapLeft", bSuccess, (unsigned int)-1);
+                            m_cStyleMapping.m_anStyle[nSlot] = pRes->ReadFieldDWORD(&cMapStruct, "MapLeft", bSuccess, (unsigned long)-1);
                             break;
                         case 3:
-                            m_cStyleMapping.m_anStyle[nSlot] = pRes->ReadFieldDWORD(&cMapStruct, "MapRight", bSuccess, (unsigned int)-1);
+                            m_cStyleMapping.m_anStyle[nSlot] = pRes->ReadFieldDWORD(&cMapStruct, "MapRight", bSuccess, (unsigned long)-1);
                             break;
                     }
                 }
@@ -1148,7 +1148,7 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
         CExoString sFile = CExoString("HD0:\\Data\\") + sModel;
         g_pExoResMan->AddResourceImageFile(sFile, FALSE, FALSE, TRUE);
     }
-    m_nSelectionFloaty = (unsigned int)-1;
+    m_nSelectionFloaty = (unsigned long)-1;
     m_bSelectionFloaty = FALSE;
     if (!sWaypoint.IsEmpty())
     {
@@ -1415,11 +1415,11 @@ void CPlayerCreature::ClearPassiveSelection(BOOL bUpdatePanel)
             pPanel->SetCurrentSelectedObject(NULL);
         }
         m_oidSelectedObject = CObjectId::INVALID_OID;
-        if (m_nSelectionFloaty != (unsigned int)-1)
+        if (m_nSelectionFloaty != (unsigned long)-1)
         {
             CFloatyManager().KillElementManaged(m_nSelectionFloaty, CObjectId::INVALID_OID);
             m_bSelectionFloaty = FALSE;
-            m_nSelectionFloaty = (unsigned int)-1;
+            m_nSelectionFloaty = (unsigned long)-1;
         }
     }
     m_bSelectionChanged = TRUE;
@@ -5281,7 +5281,7 @@ void CPlayerCreature::InitHenchmen()
         int nDescription;
         pHenchmen->GetINTEntry(nHenchman, "DescStrRef", &nDescription);
         m_aHenchmen[nHenchman].m_nDescription = nDescription;
-        m_aHenchmen[nHenchman].m_nLockStrRef = (unsigned long)-1;
+        m_aHenchmen[nHenchman].m_nLockStrRef = STRREF_INVALID;
         m_aHenchmen[nHenchman].m_bLevelDataPending = FALSE;
         CExoString sName;
         pHenchmen->GetCExoStringEntry(nHenchman, "Henchman", &sName);
@@ -5362,13 +5362,13 @@ void CPlayerCreature::LoadHenchmanLevelData(int nHenchman, CCreature* pHenchman,
     }
     float fValue;
     pLevels->GetFLOATEntry(nLevel, "HEALTH", &fValue);
-    pHenchman->SetHealthBase((int)fValue);
+    pHenchman->SetHealthBase((unsigned long)fValue);
     pHenchman->SetHealth(fValue, FALSE);
     pLevels->GetFLOATEntry(nLevel, "CHI", &fValue);
-    pHenchman->SetChiBase((int)fValue);
+    pHenchman->SetChiBase((unsigned long)fValue);
     pHenchman->SetChi(fValue, FALSE);
     pLevels->GetFLOATEntry(nLevel, "FOCUS", &fValue);
-    pHenchman->SetFocusBase((int)fValue);
+    pHenchman->SetFocusBase((unsigned long)fValue);
     pHenchman->SetFocus(fValue);
     pLevels->GetFLOATEntry(nLevel, "STATMAX", &fValue);
     m_aHenchmen[nHenchman].m_fStatMax = fValue;
@@ -8500,7 +8500,7 @@ float CPlayerCreature::GetMaxDyingAnimLength()
                     float fLength = 0.0f;
                     int nAnimation = pCreature->m_pCombatAnimation->GetCurrentAnimationIndex();
                     int nStyle = pCreature->GetCurrentStyle();
-                    char* szAnimation = (char*)(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_sAnim.CStr() : NULL);
+                    char* szAnimation = (g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_sAnim.CStr() : NULL);
                     if (pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
                     {
                         Gob* pModel = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
@@ -8523,7 +8523,7 @@ float CPlayerCreature::GetMaxDyingAnimLength()
                             {
                                 while (nAnimation != -1)
                                 {
-                                    szAnimation = (char*)g_pAppBase->GetCombat()->GetMoveName(nAnimation, nStyle);
+                                    szAnimation = g_pAppBase->GetCombat()->GetMoveName(nAnimation, nStyle);
                                     pModel->GetAnimationInfo(szAnimation, &fTotal, NULL);
                                     fLength += fTotal;
                                     nAnimation = g_pAppBase->GetCombat()->m_pCombatStyles->GetContinuingAnimation(nAnimation, nStyle);
@@ -8760,10 +8760,10 @@ void CPlayerCreature::PlayReadyToPauseAnimation()
             float fSpeed = READY_TO_PAUSE_MAX_SPEED;
             if (fDyingLength > 0.0f)
             {
-                const char* szAnimation = g_pAppBase->GetCombat()->GetMoveName(nAnimation, GetCurrentStyle());
+                char* szAnimation = g_pAppBase->GetCombat()->GetMoveName(nAnimation, GetCurrentStyle());
                 float fLength;
                 if (GetAnimBase() && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) &&
-                    GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimationInfo((char*)szAnimation, &fLength, NULL))
+                    GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimationInfo(szAnimation, &fLength, NULL))
                 {
                     fSpeed = min(READY_TO_PAUSE_MAX_SPEED, fLength / fDyingLength);
                 }

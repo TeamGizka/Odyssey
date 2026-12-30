@@ -60,7 +60,7 @@ public:
     int GetTypeOnQueue(int nType) { return m_cAdvAnimQueue.GetTypeOnQueue(nType); }
     // PC 0x004369B0
     BOOL IsDelayed() { return m_nDelay != 0 || m_nDelayTime != 0; }
-    void PlayDamageAnimation(int nAnimation, int nType, BOOL bInstant, BOOL bLoop);
+    void PlayDamageAnimation(int nAnimation, int nType, int nDamage, BOOL bLoop);
     void EndCombatMovement();
     void GetBackupAnim(int, int*);
     void GetReadyAnimName(int, CExoString&);

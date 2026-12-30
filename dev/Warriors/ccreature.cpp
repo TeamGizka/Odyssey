@@ -2367,7 +2367,7 @@ BOOL CCreature::Load(CResGFF* pRes, CResStruct* pStruct)
         LoadStyles(pRes, &cStats);
     }
 
-    int nAnimation = pRes->ReadFieldDWORD(pStruct, "AnimCurrent", bSuccess, (unsigned int)-1);
+    int nAnimation = pRes->ReadFieldDWORD(pStruct, "AnimCurrent", bSuccess, (unsigned long)-1);
     if (nAnimation >= 0)
     {
         m_cAnimationController.m_nCurrentAnimation = nAnimation;
@@ -3092,7 +3092,7 @@ BOOL CCreature::LoadStyles(CResGFF* pRes, CResStruct* pStruct)
     BOOL bFound = TRUE;
     CResList cStyles;
     CResStruct cStyle;
-    int nCurrentStyle = pRes->ReadFieldDWORD(pStruct, "CurrentStyleId", bSuccess, (unsigned int)-1);
+    int nCurrentStyle = pRes->ReadFieldDWORD(pStruct, "CurrentStyleId", bSuccess, (unsigned long)-1);
     if (bSuccess)
     {
         if (pRes->GetList(&cStyles, pStruct, "Styles"))
@@ -11324,7 +11324,7 @@ int CCreature::GetEffectResistance(unsigned long nEffectType, int bIgnoreBlock, 
         int nDamageType;
         int nDamageAnimation;
         ResolveDamageAnimation(0, 0, FALSE, 0, &nDamageType, &nDamageAnimation);
-        m_pCombatAnimation->PlayDamageAnimation(nDamageAnimation, nDamageType, FALSE, FALSE);
+        m_pCombatAnimation->PlayDamageAnimation(nDamageAnimation, nDamageType, 0, FALSE);
         bBlocked = TRUE;
     }
 

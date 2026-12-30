@@ -645,7 +645,7 @@ void CExcelReader::ParseUnicodeString(char* szOutput, int* pLength, int* pSize, 
 
     if (nFlags < 0x10 && (nFlags & 0x02) == 0)
     {
-        nCount = (unsigned short)((pData[1] << 8) | pData[0]);
+        nCount = (pData[1] << 8) | pData[0];
         nOffset = 1;
     }
     else

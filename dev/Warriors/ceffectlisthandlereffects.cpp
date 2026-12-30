@@ -1213,7 +1213,7 @@ int CEffectListHandler::OnRemoveEffectDamageOverTime(CGameObject* pObject, CGame
             {
                 if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
                 {
-                    ((CPanelCurrentSelectedHenchman*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetHenchmanStatus(pEffect->GetManagedFloatyID(), FALSE);
+                    g_pAppBase->GetGuiManager()->GetCurrentSelectedHenchman()->SetHenchmanStatus(pEffect->GetManagedFloatyID(), FALSE);
                 }
             }
             else
@@ -1416,7 +1416,7 @@ int CEffectListHandler::OnApplyEffectTransform(CGameObject* pObject, CGameEffect
             g_pRules->Get2DArrays()->Get2DA(TWODA_TRANSFORMATION)->GetINTEntry(nRow, "EndFlareEffect", &nEndFlareEffect);
             if (nEndFlareEffect > 0)
             {
-                pCreature->VisualEffect_Create((unsigned short)nEndFlareEffect, TRUE, EFFECT_LOD_NEVER, 0, 0, (unsigned long)-1, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
+                pCreature->VisualEffect_Create((unsigned short)nEndFlareEffect, TRUE, EFFECT_LOD_NEVER, 0, 0, OBJECT_INVALID, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
                 CFloatyManager().ShowAllElements(TRUE, TRANSFORMATION_HIDE_REASON);
             }
             pCreature->SetStatus(STATUS_TRANSFORM_START, FALSE, (unsigned long)-1, 2.0f);
@@ -3409,7 +3409,7 @@ int CEffectListHandler::OnApplyEffectRingOut(CGameObject* pObject, CGameEffect* 
             }
             if (nVisualEffect > 0)
             {
-                pCreature->VisualEffect_Create(nVisualEffect, TRUE, EFFECT_LOD_NEVER, 0, 0, (unsigned long)-1, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
+                pCreature->VisualEffect_Create(nVisualEffect, TRUE, EFFECT_LOD_NEVER, 0, 0, OBJECT_INVALID, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
             }
             pCreature->m_pRingOutInfo->m_nAnimation = nAnimation;
             pCreature->m_pRingOutInfo->m_oidSource = CObjectId(pCreature->GetKnockbackInfo()->m_oidKnockbackSource);
@@ -4725,7 +4725,7 @@ int CEffectListHandler::OnRemoveEffectConfusion(CGameObject* pObject, CGameEffec
     {
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN) != NULL)
         {
-            ((CPanelCurrentSelectedHenchman*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetHenchmanStatus(pEffect->GetManagedFloatyID(), FALSE);
+            g_pAppBase->GetGuiManager()->GetCurrentSelectedHenchman()->SetHenchmanStatus(pEffect->GetManagedFloatyID(), FALSE);
         }
     }
     else
@@ -5905,7 +5905,7 @@ int CEffectListHandler::OnApplyEffectAddFocusInvul(CGameObject* pObject, CGameEf
     }
 
     CCreature* pCreature = pObject->AsCCreature();
-    pCreature->m_cFocus.m_bInvulnerable = (pEffect->GetFloat(0) > 0.0f) ? TRUE : FALSE;
+    pCreature->m_cFocus.m_bInvulnerable = pEffect->GetFloat(0) > 0.0f;
     return DELETE_EFFECT;
 }
 
@@ -5928,7 +5928,7 @@ int CEffectListHandler::OnApplyEffectAddFocusVul(CGameObject* pObject, CGameEffe
     }
 
     CCreature* pCreature = pObject->AsCCreature();
-    pCreature->m_cFocus.m_bVulnerable = (pEffect->GetFloat(0) > 0.0f) ? TRUE : FALSE;
+    pCreature->m_cFocus.m_bVulnerable = pEffect->GetFloat(0) > 0.0f;
     return DELETE_EFFECT;
 }
 

@@ -760,11 +760,11 @@ void CGuiKeyBoard::OnSymbols(CGuiControl* pControl, long nParam)
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_KEYBOARD_SYMBOLS, 0);
         g_pAppBase->GetGuiManager()->GetKeyBoardSymbols()->SetOriginalText(m_sOriginalText);
         g_pAppBase->GetGuiManager()->GetKeyBoardSymbols()->SetDefaultText(m_sText);
-        CGuiKeyBoardSymbols* pSymbols = (CGuiKeyBoardSymbols*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS);
+        CGuiKeyBoardSymbols* pSymbols = g_pAppBase->GetGuiManager()->GetKeyBoardSymbols();
         pSymbols->AddEventBACK(this, (PFNKEYBOARDEVENT)&CGuiKeyBoard::OnSymbolsDone);
-        pSymbols = (CGuiKeyBoardSymbols*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS);
+        pSymbols = g_pAppBase->GetGuiManager()->GetKeyBoardSymbols();
         pSymbols->AddEventDONE(m_pDoneObject, m_pfnDone);
-        pSymbols = (CGuiKeyBoardSymbols*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS);
+        pSymbols = g_pAppBase->GetGuiManager()->GetKeyBoardSymbols();
         pSymbols->AddEventCANCEL(this, (PFNKEYBOARDEVENT)&CGuiKeyBoard::OnSymbolsCancel);
         SetVisible(FALSE);
         m_bTriggerPressed = FALSE;

@@ -64,7 +64,7 @@ public:
         }
     }
     // PC 0x0043F410
-    const char* GetMoveName(int nAnimation, unsigned int nStyle)
+    char* GetMoveName(int nAnimation, unsigned int nStyle)
     {
         return m_pCombatStyles->GetMoveName(nAnimation, nStyle);
     }

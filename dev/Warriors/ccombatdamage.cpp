@@ -189,11 +189,11 @@ void CKnockbackInfo::SetMoving(BOOL bMoving)
                         m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, -1, 2.0f);
                         if (m_nGetUpAnimation == KNOCKBACK_ANIMATION_SLAM)
                         {
-                            m_pCreature->GetCombatAnimation()->PlayDamageAnimation(m_nGetUpAnimation, COMBAT_ANIM_TYPE_SLAMMED_BACK, FALSE, FALSE);
+                            m_pCreature->GetCombatAnimation()->PlayDamageAnimation(m_nGetUpAnimation, COMBAT_ANIM_TYPE_SLAMMED_BACK, 0, FALSE);
                         }
                         else
                         {
-                            m_pCreature->GetCombatAnimation()->PlayDamageAnimation(m_nGetUpAnimation, COMBAT_ANIM_TYPE_SLAMMED_FRONT, FALSE, FALSE);
+                            m_pCreature->GetCombatAnimation()->PlayDamageAnimation(m_nGetUpAnimation, COMBAT_ANIM_TYPE_SLAMMED_FRONT, 0, FALSE);
                         }
                     }
                     else
@@ -488,8 +488,8 @@ float CKnockbackInfo::GetTotalAnimLength()
     {
         return 0.0f;
     }
-    const char* szAnimation = g_pAppBase->GetCombat()->GetMoveName(m_nGetUpAnimation, nStyle);
-    m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimationInfo((char*)szAnimation, &fLength, NULL);
+    char* szAnimation = g_pAppBase->GetCombat()->GetMoveName(m_nGetUpAnimation, nStyle);
+    m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimationInfo(szAnimation, &fLength, NULL);
     fTotalLength += fLength;
     int nAnimation = g_pAppBase->GetCombat()->GetContinuingAnimation(m_nGetUpAnimation, nStyle);
     if (nAnimation != -1)
@@ -497,7 +497,7 @@ float CKnockbackInfo::GetTotalAnimLength()
         while (nAnimation != -1)
         {
             szAnimation = g_pAppBase->GetCombat()->GetMoveName(nAnimation, nStyle);
-            m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimationInfo((char*)szAnimation, &fLength, NULL);
+            m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimationInfo(szAnimation, &fLength, NULL);
             fTotalLength += fLength;
             nAnimation = g_pAppBase->GetCombat()->GetContinuingAnimation(nAnimation, nStyle);
         }

@@ -961,7 +961,7 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
                         }
                         else
                         {
-                            bBefore = fBestAngle < fCurrentAngle ? TRUE : FALSE;
+                            bBefore = fBestAngle < fCurrentAngle;
                         }
                         nOrder = bBefore ? -1 : 1;
                     }
@@ -979,7 +979,7 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
                     }
                     else
                     {
-                        bBefore = fAngle < fCurrentAngle ? TRUE : FALSE;
+                        bBefore = fAngle < fCurrentAngle;
                     }
                     nOrder = bBefore ? 1 : -1;
                 }

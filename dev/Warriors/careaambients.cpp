@@ -43,8 +43,8 @@ CAreaAmbients::CAreaAmbients(CArea* pArea)
         pEnvironment = m_pArea->GetSoundEnvironment(nEnvironment);
         if (pEnvironment)
         {
-            int nAmbientSounds = pEnvironment->GetNumAmbientSounds();
-            m_nRoomCues = (m_nRoomCues > (unsigned int)nAmbientSounds) ? m_nRoomCues : nAmbientSounds;
+            unsigned int nAmbientSounds = pEnvironment->GetNumAmbientSounds();
+            m_nRoomCues = (m_nRoomCues > nAmbientSounds) ? m_nRoomCues : nAmbientSounds;
         }
     }
     if (m_nRoomCues)
@@ -229,7 +229,7 @@ void CAreaAmbients::StartAmbients(unsigned long nEnvironment)
         BOOL bKept = FALSE;
         if (pCue->IsPlaying())
         {
-            for (unsigned int nCue = 0; pRoomEnvironment && !bKept && nCue < (unsigned int)pRoomEnvironment->m_nAmbientSounds; nCue++)
+            for (unsigned int nCue = 0; pRoomEnvironment && !bKept && nCue < pRoomEnvironment->m_nAmbientSounds; nCue++)
             {
                 CSoundCueBank* pCueBank = m_ppRoomCueBanks[nCue];
                 if (pCueBank && pCue->GetCue() == pCueBank->m_nCue)
@@ -250,14 +250,14 @@ void CAreaAmbients::StartAmbients(unsigned long nEnvironment)
     }
     // The new environment's other cues start in free slots
     unsigned int nSlot = 0;
-    for (unsigned int nCue = 0; pRoomEnvironment && nCue < (unsigned int)pRoomEnvironment->GetNumAmbientSounds(); nCue++)
+    for (unsigned int nCue = 0; pRoomEnvironment && nCue < pRoomEnvironment->GetNumAmbientSounds(); nCue++)
     {
         if (pRoomEnvironment->GetAmbientSound(nCue)->m_bActive && !m_pbRoomCueKept[nCue])
         {
             while (m_pRoomCues[nSlot].IsPlaying())
             {
                 nSlot++;
-                EXOASSERT(nSlot < (unsigned int)pRoomEnvironment->GetNumAmbientSounds());
+                EXOASSERT(nSlot < pRoomEnvironment->GetNumAmbientSounds());
             }
             g_pExoSound->Play2DCue(&m_pRoomCues[nSlot], pRoomEnvironment->GetAmbientSound(nCue)->GetSoundCue(), 0xFFFFFFFF, FALSE, FALSE);
         }

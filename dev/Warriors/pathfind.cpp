@@ -263,7 +263,7 @@ void CGrid::DebugRender()
 Vector CGrid::GetCenterOfCell(unsigned long nCell)
 {
     unsigned long nColumn = nCell % m_nColumns;
-    unsigned long nRow = (int)((float)nCell / m_nColumns);
+    unsigned long nRow = (unsigned long)((float)nCell / m_nColumns);
     float fX;
     if ((nRow & 1) == 0)
     {
@@ -650,7 +650,7 @@ Vector CGrid::GetVertexFromCenter(Vector vCenter, int nVertex)
 BOOL CGrid::CellContainsPoint(unsigned long nCell, float fX, float fY)
 {
     Vector vPoint;
-    if (nCell == (unsigned long)-1)
+    if (nCell == GRID_CELL_INVALID)
     {
         return FALSE;
     }
@@ -705,7 +705,7 @@ unsigned long CGrid::GetCellAtPoint(float fX, float fY, BOOL bClamp)
     BOOL bOnRowEdge = FALSE;
     if (m_nCells == 0)
     {
-        return (unsigned long)-1;
+        return GRID_CELL_INVALID;
     }
 
     if (bClamp)
@@ -817,8 +817,8 @@ unsigned long CGrid::GetCellAtPoint(float fX, float fY, BOOL bClamp)
 // PC 0x004762B0
 unsigned long CGrid::GetNeighbourOfCell(unsigned long nCell, int nDirection)
 {
-    unsigned long nNeighbour = (unsigned long)-1;
-    if (nCell != (unsigned long)-1)
+    unsigned long nNeighbour = GRID_CELL_INVALID;
+    if (nCell != GRID_CELL_INVALID)
     {
         int nRows = m_nRows;
         int nColumns = m_nColumns;
@@ -926,7 +926,7 @@ unsigned long CGrid::GetNeighbourOfCell(unsigned long nCell, int nDirection)
 // PC 0x00476450
 BOOL CGrid::IsNeighbour(unsigned long nCell, unsigned long nOtherCell)
 {
-    if (nCell == (unsigned long)-1 || nOtherCell == (unsigned long)-1)
+    if (nCell == GRID_CELL_INVALID || nOtherCell == GRID_CELL_INVALID)
     {
         return FALSE;
     }
@@ -1033,7 +1033,7 @@ CPathNode::CPathNode()
     m_nEstimate = 0;
     m_pParent = NULL;
     m_pNext = NULL;
-    m_nCell = (unsigned long)-1;
+    m_nCell = GRID_CELL_INVALID;
 }
 
 // No code of its own in the executable: the calls are expanded
@@ -1150,7 +1150,7 @@ CPathNodePool::CPathNodePool(unsigned long nNodes)
     {
         CPathNode* pNode = &m_pNodes[nNode];
         pNode->m_pParent = NULL;
-        pNode->m_nCell = (unsigned long)-1;
+        pNode->m_nCell = GRID_CELL_INVALID;
         if (nNode < nNodes - 1)
         {
             pNode->m_pNext = &m_pNodes[nNode + 1];
@@ -1194,8 +1194,8 @@ CPathInfo::CPathInfo()
     m_pOpenList = new CPathList();
     m_pClosedList = new CPathList();
     m_pPath = new CPathList();
-    m_nStartCell = (unsigned long)-1;
-    m_nEndCell = (unsigned long)-1;
+    m_nStartCell = GRID_CELL_INVALID;
+    m_nEndCell = GRID_CELL_INVALID;
     m_nMaxNodes = (unsigned long)-1;
     m_nTimeLimit = (unsigned long)-1;
     m_bInitialised = FALSE;
@@ -1741,7 +1741,7 @@ CPathInfo::CPathInfo()
 void CPathInfo::SetNonSearchDestination(Vector& vDestination)
 {
     CGrid* pGrid = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid();
-    if (pGrid->GetCellAtPoint(vDestination.m_fX, vDestination.m_fY, FALSE) != (unsigned long)-1)
+    if (pGrid->GetCellAtPoint(vDestination.m_fX, vDestination.m_fY, FALSE) != GRID_CELL_INVALID)
     {
         g_pAppBase->GetCampaign()->GetPathEngine()->ClearPathInfo(this);
         vDestination.m_fZ = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vDestination, FALSE, FALSE);
@@ -1841,7 +1841,7 @@ BOOL CPathEngine::InitPathInfo(unsigned long nStartCell, unsigned long nEndCell,
     pPathInfo->m_nTimeLimit = nTimeLimit;
     pPathInfo->m_bPathFound = FALSE;
     pPathInfo->m_bSearching = TRUE;
-    if (nStartCell == (unsigned long)-1 || nEndCell == (unsigned long)-1)
+    if (nStartCell == GRID_CELL_INVALID || nEndCell == GRID_CELL_INVALID)
     {
         return FALSE;
     }
@@ -2114,7 +2114,7 @@ BOOL CPathEngine::IsLineWalkable(const Vector& vStart, const Vector& vEnd, CPath
     while (fStep * fFraction <= 1.0)
     {
         unsigned long nCell = m_pGrid->GetCellAtPoint(vPosition.m_fX, vPosition.m_fY, FALSE);
-        if (nCell == (unsigned long)-1)
+        if (nCell == GRID_CELL_INVALID)
         {
             return FALSE;
         }
@@ -2134,7 +2134,7 @@ BOOL CPathEngine::IsLineWalkable(const Vector& vStart, const Vector& vEnd, CPath
 // PC 0x00476970
 void CPathEngine::AddObjectToCosts(unsigned long nCell, unsigned char nCost, unsigned char nNeighbourCost)
 {
-    if (nCell == (unsigned long)-1)
+    if (nCell == GRID_CELL_INVALID)
     {
         return;
     }
@@ -2162,7 +2162,7 @@ void CPathEngine::AddObjectToCosts(unsigned long nCell, unsigned char nCost, uns
     for (int nDirection = 0; nDirection < GRID_CELL_NEIGHBOURS; nDirection++)
     {
         unsigned long nNeighbour = m_pGrid->GetNeighbourOfCell(nCell, nDirection);
-        if (nNeighbour != (unsigned long)-1)
+        if (nNeighbour != GRID_CELL_INVALID)
         {
             m_pCostChanges[m_nCostChanges].m_nCell = nNeighbour;
             m_pCostChanges[m_nCostChanges].m_nCost = m_pGrid->m_pCosts[nNeighbour];
@@ -2872,13 +2872,13 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
         if (bInCombatArea)
         {
             nCell = m_pGrid->GetCellAtPoint(fMaxX + 0.1f, fMaxY, TRUE);
-            if (nCell != (unsigned long)-1)
+            if (nCell != GRID_CELL_INVALID)
             {
                 nEndColumn = nCell % nColumns;
                 nEndRow = nCell / nColumns;
             }
             nCell = m_pGrid->GetCellAtPoint(fMinX - 0.1f, fMinY, TRUE);
-            if (nCell != (unsigned long)-1)
+            if (nCell != GRID_CELL_INVALID)
             {
                 nStartColumn = nCell % nColumns;
                 nStartRow = nCell / nColumns;
@@ -2917,14 +2917,14 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
                 {
                     float fTop = pTrigger->m_cGeometry.m_fMaxY;
                     nCell = m_pGrid->GetCellAtPoint(pTrigger->m_cGeometry.m_fMaxX + 0.1f, fTop, FALSE);
-                    if (nCell != (unsigned long)-1)
+                    if (nCell != GRID_CELL_INVALID)
                     {
                         nEndColumn = nCell % nColumns;
                         nEndRow = nCell / nColumns;
                     }
                     float fBottom = pTrigger->m_cGeometry.m_fMinY;
                     nCell = m_pGrid->GetCellAtPoint(pTrigger->m_cGeometry.m_fMinX - 0.1f, fBottom, FALSE);
-                    if (nCell != (unsigned long)-1)
+                    if (nCell != GRID_CELL_INVALID)
                     {
                         nStartColumn = nCell % nColumns;
                         nStartRow = nCell / nColumns;
@@ -2956,11 +2956,11 @@ void CPathEngine::ResetCreatureCosts()
     m_pGrid->SetAllBlocked(0);
     for (int nChange = m_nCostChanges - 1; nChange >= 0; nChange--)
     {
-        if (m_pCostChanges[nChange].m_nCell != (unsigned long)-1)
+        if (m_pCostChanges[nChange].m_nCell != GRID_CELL_INVALID)
         {
             m_pGrid->m_pCosts[m_pCostChanges[nChange].m_nCell] = m_pCostChanges[nChange].m_nCost;
         }
-        m_pCostChanges[nChange].m_nCell = (unsigned long)-1;
+        m_pCostChanges[nChange].m_nCell = GRID_CELL_INVALID;
     }
     m_nCostChanges = 0;
 }
