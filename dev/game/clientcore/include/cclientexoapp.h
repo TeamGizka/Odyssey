@@ -98,6 +98,17 @@ public:
     void AddObject(CCObject* pObject);
 };
 
+enum
+{
+    GM_INVALID = -1,
+    GM_EXPLORE = 0,
+    GM_COMBAT = 1,
+    GM_DEAD = 2,
+    GM_GUI = 3,
+    GM_DIALOG = 4,
+    GM_CUTSCENE = 5
+};
+
 class CGroupManager
 {
 public:

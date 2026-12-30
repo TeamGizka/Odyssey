@@ -10,10 +10,13 @@
 #include "netlayer.h"
 #include "cportrait.h"
 #include "AnimationEvent.h"
+#include "ceffect.h"
 
 int CCCreature::s_nGlobalMaxTimeBeforeDecay = 60000;
 
 static BOOL s_bUseAttach = TRUE;
+
+static const int s_aWeaponSlots[] = { INVENTORY_SLOT_MAIN, INVENTORY_SLOT_OFFHAND, INVENTORY_SLOT_RANGEDAMMO };
 
 // PC 0x0069E480
 void CCCreature::SetIsHero(bool a_bIsHero)
@@ -362,6 +365,12 @@ void CCCreature::SetEffectsVisible(bool bVisible)
     }
 }
 
+// PC 0x0069F810
+bool NodeAttachSystem::IsAttached() const
+{
+    return m_pAttachInfo != NULL && m_pAttachInfo->m_fAttachSpeed > VECTOR_EPSILON;
+}
+
 // PC 0x0069FDB0
 const ECBase::ECString& SwitchWeaponSetMessage::GetName() const
 {
@@ -436,6 +445,18 @@ void CCCreature::EnableWeaponTrail(bool a_bEnable)
         m_bWeaponTrailEnabled = a_bEnable;
         pAnimBase->EnableWeaponTrail(a_bEnable);
     }
+}
+
+// PC 0x006A01E0
+int CCCreature::GetRandomIdleTwitch()
+{
+    int nAnimation = 0;
+    int nGameMode = g_pAppManager->GetGameMode();
+    if (nGameMode >= GM_EXPLORE && (nGameMode <= GM_COMBAT || nGameMode == GM_GUI))
+    {
+        nAnimation = rand() % ANIMATION_IDLE_TWITCH_COUNT + ANIMATION_IDLE_TWITCH_V1;
+    }
+    return nAnimation;
 }
 
 // PC 0x006A0480
@@ -548,6 +569,20 @@ void CCCreature::SetSelectable(bool bSelectable)
         if (bSelectable)
         {
             m_fSelectionTimer = -1.0f;
+        }
+    }
+}
+
+// PC 0x006A0ED0
+void CCCreature::ApplyToWeapons(void (*a_pFunction)(CCItem* a_pItem))
+{
+    for (unsigned int i = 0; i < 3; i++)
+    {
+        int nSlot = s_aWeaponSlots[i];
+        CCItem* pItem = m_attrEquipment.GetValue()->GetItemInSlot(nSlot);
+        if (pItem != NULL)
+        {
+            a_pFunction(pItem);
         }
     }
 }
@@ -838,6 +873,20 @@ int CCCreature::GetDecayBehaviour() const
     int nDecayBehaviour = 0;
     pAppearance->GetInteger(nAppearanceType, TWODA_COLUMN_DECAY_BEHAVIOUR, nDecayBehaviour);
     return nDecayBehaviour;
+}
+
+// PC 0x006A3B90
+void CCCreature::SetCommandDataFromEffect(CGameEffect* a_pEffect)
+{
+    if (a_pEffect->m_nAbilityId != 0)
+    {
+        CommandEventData* pCommandData = GetCommandData();
+        if (pCommandData != NULL)
+        {
+            pCommandData->m_nCommandType = a_pEffect->m_nAbilityId;
+            pCommandData->m_nTarget = a_pEffect->GetObjectID(1);
+        }
+    }
 }
 
 // PC 0x006A3C30

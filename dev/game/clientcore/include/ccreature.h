@@ -64,6 +64,12 @@ enum
     APR_TYPE_DWARF = 3
 };
 
+enum
+{
+    ANIMATION_IDLE_TWITCH_V1 = 640,
+    ANIMATION_IDLE_TWITCH_COUNT = 5
+};
+
 class CAppearance
 {
 public:
@@ -306,6 +312,9 @@ public:
     BOOL IsHostileTo(unsigned int a_nTarget) const;
     BOOL IsStealthedHostile(unsigned int a_nTarget) const;
     bool HandleAttachPointEvent(AnimationEvent* pEvent);
+    static int GetRandomIdleTwitch();
+    void SetCommandDataFromEffect(CGameEffect* a_pEffect);
+    void ApplyToWeapons(void (*a_pFunction)(CCItem* a_pItem));
     ECBase::ECDynArray<unsigned int> GetPerceivedCreatures(int a_nFilter) const;
     bool CanReachObject(unsigned int a_nTarget, int a_nFlags, bool a_bCheckRoom, CCArea* a_pArea, CCRoom* a_pRoom, const Math::Vector3f& a_vPosition, bool& a_bReachable);
     virtual Messages::MessageType* GetType() const;

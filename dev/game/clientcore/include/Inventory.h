@@ -47,7 +47,8 @@ extern unsigned int g_nInventoryFlags;
 enum
 {
     INVENTORY_SLOT_MAIN = 0,
-    INVENTORY_SLOT_OFFHAND = 1
+    INVENTORY_SLOT_OFFHAND = 1,
+    INVENTORY_SLOT_RANGEDAMMO = 2
 };
 
 class ScopedInventoryFlags
@@ -238,6 +239,7 @@ public:
     unsigned int GetActiveWeaponSet() const;
     unsigned int GetWeaponSetCount() const;
     void SetActiveWeaponSet(unsigned int a_nWeaponSet);
+    CCItem* GetItemInSlot(int a_nSlot) const { return m_Slots.GetItemInSlot(a_nSlot); }
     unsigned int GetItemIdInSlot(int a_nSlot) const { return m_Slots.GetItemIdInSlot(a_nSlot); }
 
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrActiveWeaponSet;

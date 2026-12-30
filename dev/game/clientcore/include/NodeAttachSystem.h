@@ -49,6 +49,7 @@ public:
     void Detach();
     void RefreshAttachNodes();
     BOOL IsDetached();
+    bool IsAttached() const;
     void AttachToTarget(bool a_bUseNodeRotation);
     void DetachAttachedCreature();
 
