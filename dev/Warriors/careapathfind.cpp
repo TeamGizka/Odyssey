@@ -828,11 +828,11 @@ BOOL CArea::NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalk
                 if (fA != 0.0f ? fB * fB >= fC * fA : fC <= 0.0f)
                 {
                     pPlaceable->GetSurfaceMesh()->SetWorldPosition(pPlaceable->m_cPositional.GetPosition());
-                    Quaternion qOrientation = pPlaceable->m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetOrientation();
+                    Quaternion qOrientation = pPlaceable->m_cAnimBase.GetModel(CANIMBASE_CREATURE_BODY)->GetOrientation();
                     pPlaceable->GetSurfaceMesh()->SetOrientation(qOrientation);
                     if (pPlaceable->GetSurfaceMesh()->GetMeshBoundingBoxLocal(vLocalMin, vLocalMax))
                     {
-                        Quaternion qRotation = pPlaceable->m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetOrientation();
+                        Quaternion qRotation = pPlaceable->m_cAnimBase.GetModel(CANIMBASE_CREATURE_BODY)->GetOrientation();
                         Matrix mRotation = qRotation.getmatrix();
                         GetRotatedAABB(mRotation, vLocalMin, vLocalMax, vMin, vMax);
                         vMin += pPlaceable->m_cPositional.GetPosition();

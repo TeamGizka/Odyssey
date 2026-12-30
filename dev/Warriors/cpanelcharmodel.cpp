@@ -39,9 +39,9 @@
 #define GUICHARMODEL_COLUMN_TOP     2
 #define GUICHARMODEL_COLUMN_WIDTH   3
 #define GUICHARMODEL_COLUMN_HEIGHT  4
-//
-//
-//
+#define MODELSELECT_RIM_ROOM         "HD0:\\Data\\AUI0_01"
+#define MODELSELECT_RIM_ROOM2        "HD0:\\Data\\AUI0-a"
+#define MODELSELECT_RIM_ROOM_ALIGNED "HD0:\\Data\\AUI0_01-a"
 //
 //
 //
@@ -392,15 +392,15 @@ void CPanelCharacterModelSelect::LoadRoom()
 // PC 0x00538060
 void CPanelCharacterModelSelect::LoadRIMs()
 {
-    EXOWARNING(g_pExoResMan->AddResourceImageFile("HD0:\\Data\\AUI0_01", FALSE, FALSE, TRUE), "Could Not Load MODELSELECT_RIM_ROOM");
+    EXOWARNING(g_pExoResMan->AddResourceImageFile(MODELSELECT_RIM_ROOM, FALSE, FALSE, TRUE), "Could Not Load MODELSELECT_RIM_ROOM");
 //
 //
 //
-    EXOWARNING(g_pExoResMan->AddResourceImageFile("HD0:\\Data\\AUI0-a", FALSE, FALSE, TRUE), "Could Not Load MODELSELECT_RIM_ROOM2");
+    EXOWARNING(g_pExoResMan->AddResourceImageFile(MODELSELECT_RIM_ROOM2, FALSE, FALSE, TRUE), "Could Not Load MODELSELECT_RIM_ROOM2");
 //
 //
 //
-    EXOWARNING(g_pExoResMan->AddResourceImageFile("HD0:\\Data\\AUI0_01-a", FALSE, FALSE, TRUE), "Could Not Load MODELSELECT_RIM_ROOM_ALIGNED");
+    EXOWARNING(g_pExoResMan->AddResourceImageFile(MODELSELECT_RIM_ROOM_ALIGNED, FALSE, FALSE, TRUE), "Could Not Load MODELSELECT_RIM_ROOM_ALIGNED");
 }
 
 // PC 0x005381C0

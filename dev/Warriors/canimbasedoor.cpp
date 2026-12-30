@@ -26,7 +26,7 @@ BOOL CAnimBaseDoor::LoadModel(CResRef cResRef, unsigned char nType)
 {
     char szModel[20];
 
-    if (nType != ANIMBASE_MODEL_BODY)
+    if (nType != CANIMBASE_CREATURE_BODY)
     {
         return FALSE;
     }

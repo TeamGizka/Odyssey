@@ -1227,7 +1227,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
 {
     CExoString sDrive;
     CExoString sFileName;
-    CExoKeyFileHeader cHeader;
+    CExoKeyFileHeader header;
     CResRef cResRef;
 
     EXOWARNING(g_pExoBase != NULL, NULL);
@@ -1247,7 +1247,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
         return FALSE;
     }
 
-    if (pFile->Read(&cHeader, sizeof(CExoKeyFileHeader), 1) != sizeof(CExoKeyFileHeader))
+    if (pFile->Read(&header, sizeof(CExoKeyFileHeader), 1) != sizeof(CExoKeyFileHeader))
     {
         //
         //
@@ -1264,32 +1264,32 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
         return FALSE;
     }
 
-    if (cHeader.nFileType != ' YEK')
+    if (header.nFileType != ' YEK')
     {
         m_bLoaded = FALSE;
         delete pFile;
         return FALSE;
     }
-    if (cHeader.nVersion != '  1V')
+    if (header.nVersion != '  1V')
     {
         m_bLoaded = FALSE;
         delete pFile;
         return FALSE;
     }
-    if (cHeader.nBifCount <= 0 && cHeader.nKeyCount <= 0)
+    if (header.nBifCount <= 0 && header.nKeys <= 0)
     {
         m_bLoaded = FALSE;
         delete pFile;
         return FALSE;
     }
 
-    if (cHeader.nKeyCount > 256)
+    if (header.nKeys > 256)
     {
-        m_nTableEntries = (unsigned long)(cHeader.nKeyCount * 1.1f);
+        m_nTableEntries = (unsigned long)(header.nKeys * 1.1f);
     }
     else
     {
-        m_nTableEntries = (unsigned long)(cHeader.nKeyCount * 1.5f);
+        m_nTableEntries = (unsigned long)(header.nKeys * 1.5f);
     }
 
     if (m_nTableEntries != 0 && m_nTableEntries == (m_nTableEntries / 2) * 2)
@@ -1306,7 +1306,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
         return FALSE;
     }
 
-    unsigned long nFileTableSize = cHeader.nKeyTableOffset - cHeader.nBifTableOffset;
+    unsigned long nFileTableSize = header.nKeyTableOffset - header.nBifTableOffset;
     char* pFileTable = new char[nFileTableSize];
 
     if (pFileTable == NULL)
@@ -1318,7 +1318,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
         return FALSE;
     }
 
-    pFile->Seek((int)cHeader.nBifTableOffset, FILE_BEGIN);
+    pFile->Seek((int)header.nBifTableOffset, FILE_BEGIN);
 
     //
     //
@@ -1422,8 +1422,8 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
 
     sDrive = m_sName.SubString(0, nColon);
 
-    m_nNumPackedFiles = cHeader.nBifCount;
-    m_pExoPackedFile = new CExoPackedFile*[cHeader.nBifCount];
+    m_nNumPackedFiles = header.nBifCount;
+    m_pExoPackedFile = new CExoPackedFile*[header.nBifCount];
 
     if (m_pExoPackedFile == NULL)
     {
@@ -1439,7 +1439,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
 
     int nFile;
     BOOL bFailed = FALSE;
-    for (nFile = 0; nFile < (int)cHeader.nBifCount; nFile++)
+    for (nFile = 0; nFile < (int)header.nBifCount; nFile++)
     {
         CExoKeyFileBifEntry* pBifEntry =
             (CExoKeyFileBifEntry*)(pFileTable + nFile * sizeof(CExoKeyFileBifEntry));
@@ -1455,7 +1455,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
 
         m_pExoPackedFile[nFile]->m_wDrives = pBifEntry->nDrives;
         m_pExoPackedFile[nFile]->m_nFileSize = pBifEntry->nFileSize;
-        pBifEntry->nNameOffset -= cHeader.nBifTableOffset;
+        pBifEntry->nNameOffset -= header.nBifTableOffset;
         sFileName = pFileTable + pBifEntry->nNameOffset;
 
         int nDot = sFileName.Find(".");
@@ -1528,7 +1528,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
     }
 
     unsigned char* pKeyEntryReadBuffer =
-        (unsigned char*)malloc(KEYFILE_KEYENTRY_SIZE * cHeader.nKeyCount);
+        (unsigned char*)malloc(KEYFILE_KEYENTRY_SIZE * header.nKeys);
 
     //
     //
@@ -1554,20 +1554,20 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
     //
     EXOASSERTMSG(pKeyEntryReadBuffer != NULL, "CExoKeyTable::AddKeyTableContents : pKeyEntryReadBuffer malloc error\n");
 
-    pFile->Seek((int)cHeader.nKeyTableOffset, FILE_BEGIN);
+    pFile->Seek((int)header.nKeyTableOffset, FILE_BEGIN);
 
-    unsigned int nKeysRead = pFile->Read(pKeyEntryReadBuffer, KEYFILE_KEYENTRY_SIZE, cHeader.nKeyCount);
+    unsigned int nKeysRead = pFile->Read(pKeyEntryReadBuffer, KEYFILE_KEYENTRY_SIZE, header.nKeys);
 
     //
     //
     //
     //
-    EXOASSERTMSG(nKeysRead / KEYFILE_KEYENTRY_SIZE == cHeader.nKeyCount, "CExoKeyTable::AddKeyTableContents : nKeysRead != header.nKeys\n");
+    EXOASSERTMSG(nKeysRead / KEYFILE_KEYENTRY_SIZE == header.nKeys, "CExoKeyTable::AddKeyTableContents : nKeysRead != header.nKeys\n");
 
     unsigned char* pKeyEntry = pKeyEntryReadBuffer;
     CExoKeyFileKeyEntry cKeyEntry;
 
-    for (unsigned long i = 0; i < cHeader.nKeyCount; i++)
+    for (unsigned long i = 0; i < header.nKeys; i++)
     {
         memcpy(cKeyEntry.szResRef, pKeyEntry, sizeof(cKeyEntry.szResRef));
         pKeyEntry += sizeof(cKeyEntry.szResRef);

@@ -29,8 +29,8 @@ class Gob;
 #define ANIMATION_TYPE_TRIGGER          6
 #define ANIMATION_TYPE_CREATURE_HEAD    8
 #define ANIMATION_TYPE_POWERUP          9
-#define ANIMBASE_MODEL_HEAD     254
-#define ANIMBASE_MODEL_BODY     255
+#define CANIMBASE_CREATURE_HEAD 254
+#define CANIMBASE_CREATURE_BODY 255
 
 struct CAnimBaseEnvMap
 {
@@ -49,7 +49,7 @@ public:
 
     virtual BOOL SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, BOOL bLoop);
     // PC 0x004F5E10
-    virtual ~CAnimBase() { UnloadModel(ANIMBASE_MODEL_BODY); }
+    virtual ~CAnimBase() { UnloadModel(CANIMBASE_CREATURE_BODY); }
     virtual void AttachToScene(CAurScene* pScene);
     virtual Gob* GetModel(unsigned char nSlot);
     virtual void SaveModelAnimState(CResGFF* pRes, CResStruct* pStruct);

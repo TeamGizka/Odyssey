@@ -337,7 +337,7 @@ void CCutsceneStuntModelManager::AddStuntModel(CObjectId& oidTarget, CExoString&
                 m_lStuntModels.Add(pStuntModel);
                 pStuntModel->m_bKeepActive = TRUE;
             }
-            Gob* pModel = pOwner->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+            Gob* pModel = pOwner->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
             if (pModel && pStuntModel->m_sModel != sModel)
             {
                 pModel->RemoveAddInAnimations(NULL);
@@ -347,7 +347,7 @@ void CCutsceneStuntModelManager::AddStuntModel(CObjectId& oidTarget, CExoString&
                 pModel->EnableInCutscene();
                 pModel->SetNeedsSpecialAnimReset();
                 pModel->SetOverrideAnimScale(0.0f);
-                Gob* pHeadModel = pOwner->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD);
+                Gob* pHeadModel = pOwner->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD);
                 if (pHeadModel)
                 {
                     pHeadModel->RemoveAddInAnimations(NULL);
@@ -445,7 +445,7 @@ BOOL CCutsceneStuntModelManager::LoadProp(CResRef& cResRef, CExoString& sPropTag
             pStuntModel = new CCutsceneStuntModel();
             pStuntModel->m_sStuntTag = sPropTag;
             pStuntModel->m_pAnimBase = new CAnimBase();
-            BOOL bLoaded = pStuntModel->m_pAnimBase->LoadModel(cResRef, ANIMBASE_MODEL_BODY);
+            BOOL bLoaded = pStuntModel->m_pAnimBase->LoadModel(cResRef, CANIMBASE_CREATURE_BODY);
             if (!bLoaded)
             {
                 CExoString sMessage;
@@ -457,7 +457,7 @@ BOOL CCutsceneStuntModelManager::LoadProp(CResRef& cResRef, CExoString& sPropTag
             }
 
             //
-            pStuntModel->m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->EnableAlwaysRender();
+            pStuntModel->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->EnableAlwaysRender();
             pStuntModel->m_pAnimBase->AttachToScene(g_pAppBase->GetCampaign()->GetActiveArea()->GetScene());
 
             //
@@ -543,20 +543,20 @@ BOOL CCutsceneStuntModelManager::AttachProp(CExoString& sPropTag, CExoString& sA
             }
             else if (pObject->GetAnimBase())
             {
-                pProp->m_pModel = pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
-                pProp->m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->AttachToObject(pProp->m_pModel, sPart.CStr(), 0, ANIMBASE_ATTACH_FLAGS);
+                pProp->m_pModel = pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
+                pProp->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->AttachToObject(pProp->m_pModel, sPart.CStr(), 0, ANIMBASE_ATTACH_FLAGS);
                 pProp->m_sAttachPart = sPart;
                 bResult = TRUE;
             }
         }
         else if (pTarget->m_bProp)
         {
-            pProp->m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->AttachToObject(pTarget->m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY), sPart.CStr(), 0, ANIMBASE_ATTACH_FLAGS);
+            pProp->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->AttachToObject(pTarget->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY), sPart.CStr(), 0, ANIMBASE_ATTACH_FLAGS);
             pProp->m_sAttachPart = sPart;
         }
         else
         {
-            pProp->m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->AttachToObject(pProp->m_pModel, sPart.CStr(), 0, ANIMBASE_ATTACH_FLAGS);
+            pProp->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->AttachToObject(pProp->m_pModel, sPart.CStr(), 0, ANIMBASE_ATTACH_FLAGS);
             pProp->m_sAttachPart = sPart;
         }
     }
@@ -574,7 +574,7 @@ BOOL CCutsceneStuntModelManager::DetachProp(CExoString& sPropTag)
     CCutsceneStuntModel* pProp = FindStuntModelByStuntTag(sPropTag);
     if (pProp && pProp->m_pAnimBase)
     {
-        pProp->m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->AttachToObject(NULL, NULL, 0, ANIMBASE_ATTACH_FLAGS);
+        pProp->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->AttachToObject(NULL, NULL, 0, ANIMBASE_ATTACH_FLAGS);
         pProp->m_sAttachPart = "";
         bResult = TRUE;
     }
@@ -592,7 +592,7 @@ BOOL CCutsceneStuntModelManager::SetPropPosition(CExoString& sPropTag, Vector vP
     CCutsceneStuntModel* pProp = FindStuntModelByStuntTag(sPropTag);
     if (pProp)
     {
-        pProp->m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->SetPositionFar(vPosition);
+        pProp->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->SetPositionFar(vPosition);
         bResult = TRUE;
     }
     return bResult;
@@ -642,7 +642,7 @@ BOOL CCutsceneStuntModelManager::PlayPropAnimation(CExoString& sPropTag, CExoStr
     CCutsceneStuntModel* pProp = FindStuntModelByStuntTag(sPropTag);
     if (pProp)
     {
-        Gob* pModel = pProp->m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+        Gob* pModel = pProp->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
         pModel->EnableAlwaysRender();
         float fTime = 0.0f;
         pModel->GetAnimation(sAnimation.CStr(), &fTime, &pProp->m_fAnimationLength);

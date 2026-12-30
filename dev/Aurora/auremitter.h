@@ -436,7 +436,7 @@ public:
     float m_fLightningScale;
     float m_fLightningSubDivisions;
     float m_fLightningZigZag;
-    float m_fBirthRateRandom;
+    float m_fRandomBirthRate;
     float m_fTargetSize;
     float m_fNumControlPoints;
     float m_fControlPointRadius;
@@ -687,7 +687,7 @@ public:
     float m_fLightningScale;
     float m_fLightningSubDivisions;
     float m_fLightningZigZag;
-    float m_fBirthRateRandom;
+    float m_fRandomBirthRate;
     float m_fTargetSize;
     float m_fNumControlPoints;
     float m_fControlPointRadius;

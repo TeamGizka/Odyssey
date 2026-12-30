@@ -365,16 +365,16 @@ void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, BOOL bInter
             }
 
             _PCSoundCue* pPCCue = NULL;
-            CSoundSource* pSource = m_pVoice->GetSoundSource();
-            if (pSource == NULL)
+            CSoundSource* pSoundSource = m_pVoice->GetSoundSource();
+            if (pSoundSource == NULL)
             {
                 Vector vPosition = m_vPosition;
-                pSource = this;
+                pSoundSource = this;
                 SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
             }
 
             CSoundBank* pSoundBank = pCue->m_pSoundBank;
-            if (!pSoundBank->PlayCue(pSource, nCue, &pPCCue, FALSE, bObstruction, nResult))
+            if (!pSoundBank->PlayCue(pSoundSource, nCue, &pPCCue, FALSE, bObstruction, nResult))
             {
                 if (pPCCue)
                 {
@@ -590,16 +590,16 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
                 pPCCue = NULL;
                 CSoundSource* pCueSource = pCue->m_pSource;
                 CSoundVoice* pVoice = pCueSource->m_pVoice;
-                CSoundSource* pSource = pVoice->GetSoundSource();
-                if (pSource == NULL)
+                CSoundSource* pSoundSource = pVoice->GetSoundSource();
+                if (pSoundSource == NULL)
                 {
-                    pSource = this;
+                    pSoundSource = this;
                     Vector vPosition = m_vPosition;
                     SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
                 }
 
                 BOOL bSlowMode = g_pExoSound->GetSlowMode();
-                if (!pSoundBank->PlayCue(pSource, nCue, &pPCCue, FALSE, bSlowMode, nResult))
+                if (!pSoundBank->PlayCue(pSoundSource, nCue, &pPCCue, FALSE, bSlowMode, nResult))
                 {
                     pCue->Init();
                 }

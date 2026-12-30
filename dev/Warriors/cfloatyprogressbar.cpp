@@ -64,13 +64,13 @@ void CFloatyProgressBarObject::Config(CFloatyProgressBar& cConfig)
     m_fHeight = cConfig.GetStartHeight();
     if (m_pObject->AsCCreature())
     {
-        if (m_pObject->AsCCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimationScale() > 1.0f)
+        if (m_pObject->AsCCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetAnimationScale() > 1.0f)
         {
-            m_fHeight = m_pObject->AsCCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimationScale() * m_fHeight * FLOATY_LARGE_MODEL_SCALE;
+            m_fHeight = m_pObject->AsCCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetAnimationScale() * m_fHeight * FLOATY_LARGE_MODEL_SCALE;
         }
         else
         {
-            m_fHeight = m_pObject->AsCCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimationScale() * m_fHeight;
+            m_fHeight = m_pObject->AsCCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetAnimationScale() * m_fHeight;
         }
     }
     SetHook(cConfig.GetHook());
@@ -85,7 +85,7 @@ void CFloatyProgressBarObject::Update(unsigned __int64 nTime)
     {
         if (m_pObject->GetAnimBase())
         {
-            m_pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(GetHook().CStr(), &vPosition, NULL);
+            m_pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetPartPosition(GetHook().CStr(), &vPosition, NULL);
         }
         else
         {

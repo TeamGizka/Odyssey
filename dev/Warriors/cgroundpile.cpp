@@ -344,13 +344,13 @@ BOOL CGroundPile::Activate()
 {
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     CExoString sLabel;
-    LoadAnimBase(m_sModel.CStr(), ANIMBASE_MODEL_BODY);
+    LoadAnimBase(m_sModel.CStr(), CANIMBASE_CREATURE_BODY);
     GetAnimBase()->AttachToScene(pArea->GetScene());
     SetPositionFar(m_cPositional.GetPosition());
     m_cPositional.SetOrientation(m_cPositional.GetOrientation());
-    EXOASSERTMSG(m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY), "No model for this ground pile. Missing resource?");
-    ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->PlayAnimation("appear", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP);
-    ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->PlayAnimation("default", 1.0f, Gob::ANIMATION_FLAG_QUEUE);
+    EXOASSERTMSG(m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY), "No model for this ground pile. Missing resource?");
+    ((CAurObject*)m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY))->PlayAnimation("appear", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP);
+    ((CAurObject*)m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY))->PlayAnimation("default", 1.0f, Gob::ANIMATION_FLAG_QUEUE);
     pArea->AddGroundPile(this);
     g_pAppBase->GetWorldTimer()->GetWorldTime(&m_nStartDay, &m_nStartTime);
     if (m_nDurationType == GROUNDPILE_DURATION_TEMPORARY)
@@ -364,8 +364,8 @@ BOOL CGroundPile::Activate()
     }
     g_pAppBase->GetWorldTimer()->AddWorldTimes(m_nStartDay, m_nStartTime, 0, GROUNDPILE_GRAVITY_DELAY, &m_nGravityDay, &m_nGravityTime);
     m_bActive = TRUE;
-    ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->RegisterStringCallBack(GroundPileAnimationDone, "donepickedup", this);
-    ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->RegisterStringCallBack(GroundPileAnimationDone, "donedisappear", this);
+    ((CAurObject*)m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY))->RegisterStringCallBack(GroundPileAnimationDone, "donepickedup", this);
+    ((CAurObject*)m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY))->RegisterStringCallBack(GroundPileAnimationDone, "donedisappear", this);
     return TRUE;
 }
 
@@ -413,12 +413,12 @@ void CGroundPile::Update()
         if (m_bActive && m_nExpireDay != (unsigned long)-1 && m_nExpireTime != (unsigned long)-1 && g_pAppBase->GetWorldTimer()->CompareWorldTimes(nDay, nTime, m_nExpireDay, m_nExpireTime) >= 0)
         {
             m_bActive = FALSE;
-            ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->PlayAnimation("disappear", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP);
+            ((CAurObject*)m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY))->PlayAnimation("disappear", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP);
         }
         else if (m_bActive && m_bCombatOnly && !g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState())
         {
             m_bActive = FALSE;
-            ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->PlayAnimation("disappear", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP);
+            ((CAurObject*)m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY))->PlayAnimation("disappear", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP);
         }
         else
         {
@@ -454,7 +454,7 @@ void CGroundPile::PickUp(CCreature* pCreature)
     {
         CExoString sLabel;
         m_bActive = FALSE;
-        ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->PlayAnimation("pickedup", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP);
+        ((CAurObject*)m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY))->PlayAnimation("pickedup", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP);
         for (CInventorySlot* pSlot = m_cInventory.GetFirst(); pSlot; pSlot = m_cInventory.GetNext())
         {
             int nItem = pSlot->GetItemId();

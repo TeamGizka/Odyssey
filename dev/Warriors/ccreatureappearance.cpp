@@ -112,7 +112,7 @@ BOOL CCreatureAppearance::CreateSpawnCrust(int nAppearance)
 // PC 0x00450880
 BOOL CCreatureAppearance::InitShadowSets(int nAppearance)
 {
-    Gob* pModel = m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+    Gob* pModel = m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
     if (!pModel)
     {
         return FALSE;
@@ -142,7 +142,7 @@ BOOL CCreatureAppearance::EnableHalfShadows()
     if (m_bFullShadows)
     {
         m_bFullShadows = FALSE;
-        Gob* pModel = m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+        Gob* pModel = m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
         if (!pModel)
         {
             return FALSE;
@@ -158,7 +158,7 @@ BOOL CCreatureAppearance::EnableFullShadows()
     if (m_bFullShadows != TRUE)
     {
         m_bFullShadows = TRUE;
-        Gob* pModel = m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+        Gob* pModel = m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
         if (!pModel)
         {
             return FALSE;
@@ -512,7 +512,7 @@ BOOL CCreatureAppearance::CreateHeadAppearance(int nHead, BOOL bRandom)
 // PC 0x00450370
 CAurObject* CCreatureAppearance::GetCameraFollowPart()
 {
-    CAurObject* pModel = m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+    CAurObject* pModel = m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
     CAurPart* pPart = pModel->GetPart("CAMERAHOOK");
     if (pPart)
     {
@@ -524,7 +524,7 @@ CAurObject* CCreatureAppearance::GetCameraFollowPart()
 // PC 0x00451670
 float CCreatureAppearance::GetHeadHeightOffset()
 {
-    Gob* pModel = m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+    Gob* pModel = m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
     if (pModel)
     {
         if (pModel->GetPart("CAMERAHOOK"))
@@ -546,7 +546,7 @@ float CCreatureAppearance::GetHeight()
     {
         Vector vPosition(0.0f, 0.0f, 0.0f);
         Quaternion qOrientation;
-        Gob* pModel = m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+        Gob* pModel = m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
         if (pModel)
         {
             pModel->GetPartPosition("HeadBone", &vPosition, &qOrientation);

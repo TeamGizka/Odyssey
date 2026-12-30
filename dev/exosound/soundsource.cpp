@@ -729,15 +729,15 @@ BOOL CSoundSource::PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned lon
                         {
                             bSlowMode = FALSE;
                         }
-                        CSoundSource* pSource = pCue->m_pSource->m_pVoice->GetSoundSource();
-                        if (pSource == NULL)
+                        CSoundSource* pSoundSource = pCue->m_pSource->m_pVoice->GetSoundSource();
+                        if (pSoundSource == NULL)
                         {
-                            pSource = this;
+                            pSoundSource = this;
                             Vector vPosition = m_vPosition;
                             SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
                         }
                         CSoundBank* pBank = pCue->m_pSoundBank;
-                        if (!pBank->PlayCue(pSource, pCueBank->m_nCue, &pPCCue, FALSE, bSlowMode, nResult))
+                        if (!pBank->PlayCue(pSoundSource, pCueBank->m_nCue, &pPCCue, FALSE, bSlowMode, nResult))
                         {
                             if (pPCCue != NULL)
                             {
@@ -1053,12 +1053,12 @@ void CSoundSource::HandleMute(BOOL bUnmute)
 }
 
 // PC 0x00677520
-void CSoundSource::UnMuteSoundCue(CSoundCue* pCue)
+void CSoundSource::UnMuteSoundCue(CSoundCue* pSoundCue)
 {
     unsigned long nResult = 0;
-    if (pCue->m_bMuted)
+    if (pSoundCue->m_bMuted)
     {
-        if (pCue->m_pSoundBank != NULL)
+        if (pSoundCue->m_pSoundBank != NULL)
         {
             _PCSoundCue* pPCCue = NULL;
             BOOL bSlowMode = g_pExoSound->GetSlowMode();
@@ -1066,9 +1066,9 @@ void CSoundSource::UnMuteSoundCue(CSoundCue* pCue)
             {
                 bSlowMode = FALSE;
             }
-            unsigned long nVariation = pCue->m_nVariation;
-            unsigned long nCue = pCue->GetCue();
-            CSoundBank* pSoundBank = pCue->m_pSoundBank;
+            unsigned long nVariation = pSoundCue->m_nVariation;
+            unsigned long nCue = pSoundCue->GetCue();
+            CSoundBank* pSoundBank = pSoundCue->m_pSoundBank;
             if (pSoundBank->SelectSoundVariation(nCue, nVariation) && AssignVoice())
             {
                 g_pExoSound->DoXACTWork();
@@ -1077,21 +1077,21 @@ void CSoundSource::UnMuteSoundCue(CSoundCue* pCue)
                     Vector vPosition = m_vPosition;
                     SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
                 }
-                if (pCue->m_pSoundBank == NULL)
+                if (pSoundCue->m_pSoundBank == NULL)
                 {
-                    SoundLog("SND: NULL SoundBank in pSoundCue(%i)\n", pCue->GetCue());
+                    SoundLog("SND: NULL SoundBank in pSoundCue(%i)\n", pSoundCue->GetCue());
                     return;
                 }
-                if (!pCue->m_pSoundBank->PlayCue(m_pVoice->GetSoundSource(), pCue->GetCue(), &pPCCue, FALSE, bSlowMode, nResult))
+                if (!pSoundCue->m_pSoundBank->PlayCue(m_pVoice->GetSoundSource(), pSoundCue->GetCue(), &pPCCue, FALSE, bSlowMode, nResult))
                 {
-                    const CExoString& sName = pCue->m_pSoundBank->GetData()->m_lCues[pCue->GetCue()]->m_pCueData->m_sName;
-                    SoundLog("SND: UnMuteSoundCue Failed to play %s(%i)\n", sName.CStr(), pCue->GetCue());
+                    const CExoString& sName = pSoundCue->m_pSoundBank->GetData()->m_lCues[pSoundCue->GetCue()]->m_pCueData->m_sName;
+                    SoundLog("SND: UnMuteSoundCue Failed to play %s(%i)\n", sName.CStr(), pSoundCue->GetCue());
                     return;
                 }
-                pCue->m_pCue = pPCCue;
-                SOUNDAPI_SetNotification(pPCCue->m_nNotification, SOUND_NOTIFY_STOPPED, pPCCue, pCue->m_pSoundBank);
-                pCue->m_bMuted = FALSE;
-                pCue->m_bPlaying = TRUE;
+                pSoundCue->m_pCue = pPCCue;
+                SOUNDAPI_SetNotification(pPCCue->m_nNotification, SOUND_NOTIFY_STOPPED, pPCCue, pSoundCue->m_pSoundBank);
+                pSoundCue->m_bMuted = FALSE;
+                pSoundCue->m_bPlaying = TRUE;
             }
         }
     }

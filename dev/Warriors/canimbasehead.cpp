@@ -40,7 +40,7 @@ CAnimBaseHead::CAnimBaseHead()
 // PC 0x00501000
 CAnimBaseHead::~CAnimBaseHead()
 {
-    UnloadModel(ANIMBASE_MODEL_HEAD);
+    UnloadModel(CANIMBASE_CREATURE_HEAD);
 }
 
 // PC 0x00500020
@@ -48,10 +48,10 @@ Gob* CAnimBaseHead::GetModel(unsigned char nSlot)
 {
     switch (nSlot)
     {
-    case ANIMBASE_MODEL_HEAD:
+    case CANIMBASE_CREATURE_HEAD:
         return m_pHeadModel;
-    case ANIMBASE_MODEL_BODY:
-        return CAnimBase::GetModel(ANIMBASE_MODEL_BODY);
+    case CANIMBASE_CREATURE_BODY:
+        return CAnimBase::GetModel(CANIMBASE_CREATURE_BODY);
     }
     return NULL;
 }
@@ -69,8 +69,8 @@ BOOL CAnimBaseHead::LoadModel(CResRef cResRef, unsigned char nType)
 
     switch (nType)
     {
-    case ANIMBASE_MODEL_BODY:
-        if (!CAnimBase::LoadModel(cResRef, ANIMBASE_MODEL_BODY))
+    case CANIMBASE_CREATURE_BODY:
+        if (!CAnimBase::LoadModel(cResRef, CANIMBASE_CREATURE_BODY))
         {
             return FALSE;
         }
@@ -80,7 +80,7 @@ BOOL CAnimBaseHead::LoadModel(CResRef cResRef, unsigned char nType)
         }
         cResRef.CopyToString(szModel);
         return TRUE;
-    case ANIMBASE_MODEL_HEAD:
+    case CANIMBASE_CREATURE_HEAD:
         cResRef.CopyToString(szModel);
         m_pHeadModel = (Gob*)NewCAurObject(szModel, "head", NULL, NULL, NULL);
         if (m_pHeadModel == NULL)
@@ -241,7 +241,7 @@ BOOL CAnimBaseHead::ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsign
     char sOldName[20];
     char sNewName[20];
 
-    if (nModel == ANIMBASE_MODEL_HEAD)
+    if (nModel == CANIMBASE_CREATURE_HEAD)
     {
         if (m_pHeadModel == NULL)
         {
@@ -268,14 +268,14 @@ BOOL CAnimBaseHead::RestoreTexture()
     {
         return FALSE;
     }
-    ReplaceTexture("", m_cHeadResRef, FALSE, ANIMBASE_MODEL_HEAD);
+    ReplaceTexture("", m_cHeadResRef, FALSE, CANIMBASE_CREATURE_HEAD);
     return CAnimBaseCreature::RestoreTexture();
 }
 
 // PC 0x00500B20
 void CAnimBaseHead::UnloadModel(unsigned char nModel)
 {
-    if (m_pHeadModel && nModel == ANIMBASE_MODEL_HEAD)
+    if (m_pHeadModel && nModel == CANIMBASE_CREATURE_HEAD)
     {
         m_pHeadModel->AttachToObject(NULL, NULL, 0, ANIMBASE_ATTACH_FLAGS);
         delete m_pHeadModel;
@@ -292,7 +292,7 @@ BOOL CAnimBaseHead::SetEnvMap(int nType, BOOL bAll, CResRef cEnvMap, unsigned ch
 {
     char sEnvMap[20];
 
-    if (nModel == ANIMBASE_MODEL_HEAD)
+    if (nModel == CANIMBASE_CREATURE_HEAD)
     {
         if (m_pHeadModel == NULL)
         {

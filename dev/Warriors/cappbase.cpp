@@ -1448,8 +1448,8 @@ void CAppBase::SetPlaceablesNonTransparent()
     {
         if (pPlaceable->m_bBlocksLine)
         {
-            if (pPlaceable->GetAnimBase() && pPlaceable->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
-                pPlaceable->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(1.0f);
+            if (pPlaceable->GetAnimBase() && pPlaceable->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
+                pPlaceable->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetModAlpha(1.0f);
             pPlaceable->m_bBlocksLine = FALSE;
         }
     }
@@ -3093,16 +3093,16 @@ void CAppBase::UpdateCombatPaused()
         unsigned long nIndex = 0;
         for (CCreature* pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
         {
-            if (pCreature->GetCombatState() && pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+            if (pCreature->GetCombatState() && pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
             {
-                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(false);
-                if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
-                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(false);
+                pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetForceAnimate(false);
+                if (pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
+                    pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetForceAnimate(false);
                 if (pCreature->GetCGameObject_VisualEffects())
                     pCreature->GetCGameObject_VisualEffects()->UpdateVisualEffectsList();
-                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(true);
-                if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
-                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(true);
+                pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetForceAnimate(true);
+                if (pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
+                    pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetForceAnimate(true);
             }
         }
 
@@ -3508,7 +3508,7 @@ char* GetPlayerModelName(char* sArguments)
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer)
     {
-        return pPlayer->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetName();
+        return pPlayer->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetName();
     }
     return "";
 }

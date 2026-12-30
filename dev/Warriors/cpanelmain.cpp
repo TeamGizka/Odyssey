@@ -1433,7 +1433,7 @@ CPanelCharacterRecord::CPanelCharacterRecord(CManagerWarriors* pManager)
     }
     else
     {
-        CExoString sModel = pPlayer->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->m_pModel->m_sName;
+        CExoString sModel = pPlayer->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->m_pModel->m_sName;
         AddPlayerModel(sModel);
     }
     if (m_btnLevelUp.GetVisible())

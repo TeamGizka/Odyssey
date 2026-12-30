@@ -280,7 +280,7 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
     Vector vPosition;
     if (m_pObject->AsCArtPlaceable())
     {
-        EXOASSERTMSG(m_pObject->AsCArtPlaceable()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY), "CFloatyLabel::Update(): The placeable this floaty is attached to has a NULL model. See Ernesto.");
+        EXOASSERTMSG(m_pObject->AsCArtPlaceable()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY), "CFloatyLabel::Update(): The placeable this floaty is attached to has a NULL model. See Ernesto.");
         CWalkToPoint* pWalkToPoint = m_pObject->AsCArtPlaceable()->m_pWalkToPoint;
         if (g_pAppBase->GetCampaign()->GetPlayerCreature() &&
             g_pAppBase->GetCampaign()->GetPlayerCreature()->GetIsInUseRange(GetGameObject()->GetId().GetId(), 0.0f, FALSE))
@@ -293,7 +293,7 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
         }
         if (pWalkToPoint)
         {
-            Quaternion qOrientation = m_pObject->AsCArtPlaceable()->m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetOrientation();
+            Quaternion qOrientation = m_pObject->AsCArtPlaceable()->m_cAnimBase.GetModel(CANIMBASE_CREATURE_BODY)->GetOrientation();
             vPosition = pWalkToPoint->GetWorldPosition(m_pObject->GetPosition(), qOrientation);
             Vector vDirection = m_pObject->GetCGameObject_Positional()->GetPosition() - vPosition;
             vDirection.m_fZ = 0.0f;
@@ -309,7 +309,7 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
     {
         if (m_pObject->GetAnimBase())
         {
-            m_pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(GetHook().CStr(), &vPosition, NULL);
+            m_pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetPartPosition(GetHook().CStr(), &vPosition, NULL);
         }
         else
         {
@@ -333,7 +333,7 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
             CAnimBase* pAnimBase = m_pObject->GetAnimBase();
             if (pAnimBase)
             {
-                CAurObject* pModel = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+                CAurObject* pModel = pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
                 if (pModel)
                 {
                     pScene = pModel->GetScene();

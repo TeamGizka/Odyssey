@@ -206,11 +206,11 @@ int CCreature::AIActionSetFacing(CAIActionNode* pNode)
     {
         if (!SetOrientation(normalize(vDirection), FALSE, nDirection, FACING_POINT_ANGLE))
         {
-            if (!GetAnimBase() || !GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+            if (!GetAnimBase() || !GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
             {
                 return ACTION_COMPLETE;
             }
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->ForceSingleFrameAnimate();
+            GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->ForceSingleFrameAnimate();
         }
         pNode->m_pParameter[2] = NULL;
         return ACTION_IN_PROGRESS;
@@ -219,11 +219,11 @@ int CCreature::AIActionSetFacing(CAIActionNode* pNode)
     {
         if (m_nTurnAnimation != TURN_ANIMATION_NONE)
         {
-            if (!GetAnimBase() || !GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+            if (!GetAnimBase() || !GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
             {
                 return ACTION_COMPLETE;
             }
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->ForceSingleFrameAnimate();
+            GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->ForceSingleFrameAnimate();
         }
         return ACTION_IN_PROGRESS;
     }
@@ -250,7 +250,7 @@ int CCreature::AIActionChangeFacingPoint(CAIActionNode* pNode)
     {
         if (!SetOrientation(normalize(vDirection), FALSE, FALSE, FACING_POINT_ANGLE))
         {
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->ForceSingleFrameAnimate();
+            GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->ForceSingleFrameAnimate();
         }
         pNode->m_pParameter[3] = NULL;
         return ACTION_IN_PROGRESS;
@@ -259,7 +259,7 @@ int CCreature::AIActionChangeFacingPoint(CAIActionNode* pNode)
     {
         if (m_nTurnAnimation != TURN_ANIMATION_NONE)
         {
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->ForceSingleFrameAnimate();
+            GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->ForceSingleFrameAnimate();
         }
         return ACTION_IN_PROGRESS;
     }
@@ -525,10 +525,10 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
             GetCGameObject_VisualEffects()->Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
             if (GetAnimBase())
             {
-                GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
-                if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetModAlpha(0.0f);
+                if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
                 {
-                    GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
+                    GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetModAlpha(0.0f);
                 }
                 GetAnimBase()->FadeAlpha(1.0f, 3.0f);
             }
@@ -627,10 +627,10 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
             GetCGameObject_VisualEffects()->Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
             if (GetAnimBase())
             {
-                GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
-                if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetModAlpha(0.0f);
+                if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
                 {
-                    GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
+                    GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetModAlpha(0.0f);
                 }
                 GetAnimBase()->FadeAlpha(1.0f, 3.0f);
             }
@@ -675,7 +675,7 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
         }
         Vector vStart = m_cPositional.GetPosition();
         float fDistance = fFrameTime * fSpeed;
-        CAurObject* pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+        CAurObject* pModel = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
         if (pModel)
         {
             char* sAnimation;

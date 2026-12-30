@@ -885,7 +885,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
                 }
 
                 if (m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion != CONVERSATION_EMOTION_NONE && pObject->GetAnimBase() &&
-                    m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion != pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetEmotionalState())
+                    m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion != pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetEmotionalState())
                 {
                     if (m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nAnimation == CONVERSATION_ANIMATION_NONE)
                         pObject->AsCCreature()->SetEmotion((ECreatureEmotions)m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion, TRUE);

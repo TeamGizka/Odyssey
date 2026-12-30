@@ -143,7 +143,7 @@ void CKnockbackInfo::SetMoving(BOOL bMoving)
         m_pCreature->SetStatus(STATUS_KNOCKED_BACK, FALSE);
         m_pCreature->GetCGameObject_AI()->ClearAllActions();
         m_fWallFactor = m_fDistance;
-        if (m_pCreature->GetAnimBase() && m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+        if (m_pCreature->GetAnimBase() && m_pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
         {
             if (m_bMove)
             {
@@ -484,12 +484,12 @@ float CKnockbackInfo::GetTotalAnimLength()
     float fTotalLength = 0.0f;
     float fLength = 0.0f;
     unsigned int nStyle = m_pCreature->GetCurrentStyle();
-    if (!m_pCreature->GetAnimBase() || !m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+    if (!m_pCreature->GetAnimBase() || !m_pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
     {
         return 0.0f;
     }
     char* szAnimation = g_pAppBase->GetCombat()->GetMoveName(m_nGetUpAnimation, nStyle);
-    m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimationInfo(szAnimation, &fLength);
+    m_pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetAnimationInfo(szAnimation, &fLength);
     fTotalLength += fLength;
     int nAnimation = g_pAppBase->GetCombat()->GetContinuingAnimation(m_nGetUpAnimation, nStyle);
     if (nAnimation != -1)
@@ -497,7 +497,7 @@ float CKnockbackInfo::GetTotalAnimLength()
         while (nAnimation != -1)
         {
             szAnimation = g_pAppBase->GetCombat()->GetMoveName(nAnimation, nStyle);
-            m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimationInfo(szAnimation, &fLength);
+            m_pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetAnimationInfo(szAnimation, &fLength);
             fTotalLength += fLength;
             nAnimation = g_pAppBase->GetCombat()->GetContinuingAnimation(nAnimation, nStyle);
         }
@@ -533,7 +533,7 @@ int CKnockbackInfo::GetTargetDirection(Vector vOrientation, Vector vDirection)
 void CRingOutInfo::ControlRingOut()
 {
     CAnimBase* pAnimBase = m_pCreature->GetAnimBase();
-    if (pAnimBase && pAnimBase->GetModel(ANIMBASE_MODEL_BODY))
+    if (pAnimBase && pAnimBase->GetModel(CANIMBASE_CREATURE_BODY))
     {
         m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE);
         m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE);
@@ -554,23 +554,23 @@ void CRingOutInfo::ControlRingOut()
             m_pCreature->SetPosition(vPosition);
             m_vPosition = vPosition;
             m_fTime += RINGOUT_FALL_STEP;
-            float fAlpha = pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetModAlpha() - RINGOUT_FADE_STEP;
+            float fAlpha = pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->GetModAlpha() - RINGOUT_FADE_STEP;
             if (0.0f > fAlpha)
             {
                 fAlpha = 0.0f;
             }
-            pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(fAlpha);
-            if (pAnimBase->GetModel(ANIMBASE_MODEL_HEAD))
+            pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->SetModAlpha(fAlpha);
+            if (pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD))
             {
-                pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(fAlpha);
+                pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD)->SetModAlpha(fAlpha);
             }
         }
         if (m_fTime >= m_fDuration)
         {
-            pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
-            if (pAnimBase->GetModel(ANIMBASE_MODEL_HEAD))
+            pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->SetModAlpha(0.0f);
+            if (pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD))
             {
-                pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
+                pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD)->SetModAlpha(0.0f);
             }
             m_pCreature->VisualEffect_Destroy(m_nVisualEffect);
             g_pAppBase->GetCampaign()->GetPlayerCreature()->SetCombatCameraBehavior(0);

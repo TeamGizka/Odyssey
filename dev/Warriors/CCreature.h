@@ -1563,7 +1563,7 @@ public:
     BOOL m_bDrunkOverride;                  // +1992
     int m_nDrunkOverride;                   // +1996
     int m_nVoiceOverAttempts;               // +2000
-    BOOL m_bEnableOrientationChange;        // +2004
+    BOOL m_bEnableOrientationChanges;        // +2004
     unsigned short m_nResumeAnimation;      // +2008
     unsigned __int64 m_nPathStartTime;      // +2016
 };

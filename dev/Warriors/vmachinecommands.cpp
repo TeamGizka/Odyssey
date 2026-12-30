@@ -4561,8 +4561,8 @@ int CVirtualMachineCommands::ExecuteCommandAttachObjectToObject(int nCommandId, 
         CGameObject* pObjectB = g_pAppBase->GetCampaign()->GetGameObject(oidObjectB);
         if (pObjectA != NULL && pObjectA->GetAnimBase() != NULL && pObjectB != NULL && pObjectB->GetAnimBase() != NULL)
         {
-            Gob* pModelA = pObjectA->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
-            Gob* pModelB = pObjectB->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+            Gob* pModelA = pObjectA->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
+            Gob* pModelB = pObjectB->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
             Part* pPart = pModelB->GetPart(sPartName.CStr());
             EXOWARNING(pPart != NULL, "Not a valid partname!");
             if (pModelA != NULL && pPart != NULL)
@@ -5167,7 +5167,7 @@ int CVirtualMachineCommands::ExecuteCommandDetachObject(int nCommandId, int nPar
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject != NULL && pObject->GetAnimBase() != NULL)
     {
-        Gob* pModel = pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+        Gob* pModel = pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
         if (pModel != NULL)
         {
             pModel->AttachToObject(NULL, NULL, 0, 3);
@@ -12204,7 +12204,7 @@ int CVirtualMachineCommands::ExecuteCommandGetNearestObject(int nCommandId, int 
     CGameObject* pTarget = NULL;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     OBJECT_ID oidTarget = OBJECT_INVALID;
-    CScriptLocation* pLocation = NULL;
+    CScriptLocation* pLoc = NULL;
     Vector vPosition(0.0f, 0.0f, 0.0f);
     int nObjectType;
     int nNth;
@@ -12218,7 +12218,7 @@ int CVirtualMachineCommands::ExecuteCommandGetNearestObject(int nCommandId, int 
     }
     else if (nCommandId == COMMAND_GET_NEAREST_OBJECT_TO_LOCATION)
     {
-        if (!pVirtualMachine->StackPopEngineStructure(STRUCTURE_LOCATION, (void**)&pLocation))
+        if (!pVirtualMachine->StackPopEngineStructure(STRUCTURE_LOCATION, (void**)&pLoc))
         {
             return VM_ERROR_STACK_UNDERFLOW;
         }
@@ -12229,7 +12229,7 @@ int CVirtualMachineCommands::ExecuteCommandGetNearestObject(int nCommandId, int 
     }
     if (!pVirtualMachine->StackPopInteger(&nNth))
     {
-        delete pLocation;
+        delete pLoc;
         return VM_ERROR_STACK_UNDERFLOW;
     }
     if (nCommandId == COMMAND_GET_NEAREST_OBJECT)
@@ -12243,18 +12243,18 @@ int CVirtualMachineCommands::ExecuteCommandGetNearestObject(int nCommandId, int 
     }
     else
     {
-        EXOWARNING(pLocation != NULL, "CVirtualMachineCommands::ExecuteCommandGetNearestObject() Local CScriptLocation *pLoc is NULL!\n");
-        if (pLocation != NULL)
+        EXOWARNING(pLoc != NULL, "CVirtualMachineCommands::ExecuteCommandGetNearestObject() Local CScriptLocation *pLoc is NULL!\n");
+        if (pLoc != NULL)
         {
-            vPosition = pLocation->m_vPosition;
-            CGameObject* pAreaObject = g_pAppBase->GetCampaign()->GetGameObject(pLocation->m_oidArea);
+            vPosition = pLoc->m_vPosition;
+            CGameObject* pAreaObject = g_pAppBase->GetCampaign()->GetGameObject(pLoc->m_oidArea);
             if (pAreaObject != NULL)
             {
                 pArea = pAreaObject->AsCArea();
             }
         }
     }
-    delete pLocation;
+    delete pLoc;
     if (pArea != NULL)
     {
         if (pTarget != NULL && pTarget->GetId().GetObjectType() == (unsigned long)nObjectType)
@@ -17409,7 +17409,7 @@ int CVirtualMachineCommands::ExecuteCommandSetHenchmanAppearance(int nCommandId,
         if (pHenchman->IsActive())
         {
             pHenchman->Transform(nAppearance, -1);
-            pHenchman->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("pause", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f);
+            pHenchman->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->PlayAnimation("pause", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f);
         }
     }
     return 0;
@@ -17622,13 +17622,13 @@ int CVirtualMachineCommands::ExecuteCommandIsCreatureInViewVolume(int nCommandId
     }
     CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidCreature);
     BOOL bInView;
-    if (pCreature != NULL && pCreature->GetAnimBase() != NULL && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) != NULL)
+    if (pCreature != NULL && pCreature->GetAnimBase() != NULL && pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY) != NULL)
     {
-        bInView = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->CheckPositionInView(pLocation->m_vPosition, g_pAppBase->GetCampaign()->GetCamera());
+        bInView = pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->CheckPositionInView(pLocation->m_vPosition, g_pAppBase->GetCampaign()->GetCamera());
     }
     else
     {
-        bInView = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->CheckPositionInView(pLocation->m_vPosition, g_pAppBase->GetCampaign()->GetCamera());
+        bInView = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->CheckPositionInView(pLocation->m_vPosition, g_pAppBase->GetCampaign()->GetCamera());
     }
     if (!pVirtualMachine->StackPushInteger(bInView))
     {
@@ -19846,10 +19846,10 @@ int CVirtualMachineCommands::ExecuteCommandRestoreCreatureMaterial(int nCommandI
         {
             return 0;
         }
-        pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->DeleteLocalMaterial();
-        if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) != NULL)
+        pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->DeleteLocalMaterial();
+        if (pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD) != NULL)
         {
-            pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->DeleteLocalMaterial();
+            pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->DeleteLocalMaterial();
         }
         return 0;
     }
@@ -19917,33 +19917,33 @@ int CVirtualMachineCommands::ExecuteCommandSetCreatureMaterial(int nCommandId, i
         else if (pVirtualMachine->StackPopString(&sMaterial))
         {
             BOOL bResult;
-            Gob* pModel = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+            Gob* pModel = pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
             if (sMaterial.IsEmpty())
             {
                 bool bFound = pCreature->GetMaterialOverride() && g_pRules->Get2DArrays()->Get2DA(TWODA_OVERMATERIALS)->GetCExoStringEntry(pCreature->GetMaterialOverride(), "Mat", &sMaterial);
                 if (!bFound)
                 {
                     bResult = pModel->SetLocalMaterial((char*)NULL);
-                    if (bResult && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) != NULL)
+                    if (bResult && pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD) != NULL)
                     {
-                        bResult = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetLocalMaterial((char*)NULL);
+                        bResult = pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetLocalMaterial((char*)NULL);
                     }
                 }
                 else
                 {
                     bResult = pModel->SetLocalMaterial(sMaterial.CStr());
-                    if (bResult && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) != NULL)
+                    if (bResult && pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD) != NULL)
                     {
-                        bResult = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetLocalMaterial(sMaterial.CStr());
+                        bResult = pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetLocalMaterial(sMaterial.CStr());
                     }
                 }
             }
             else
             {
                 bResult = pModel->SetLocalMaterial(sMaterial.CStr());
-                if (bResult && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) != NULL)
+                if (bResult && pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD) != NULL)
                 {
-                    bResult = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetLocalMaterial(sMaterial.CStr());
+                    bResult = pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetLocalMaterial(sMaterial.CStr());
                 }
             }
             nReturn = pVirtualMachine->StackPushInteger(bResult) ? 0 : VM_ERROR_STACK_OVERFLOW;
@@ -22021,7 +22021,7 @@ int CVirtualMachineCommands::ExecuteCommandSetDecalTint(int nCommandId, int nPar
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
     if (pObject != NULL && pObject->GetAnimBase() != NULL)
     {
-        Gob* pModel = pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+        Gob* pModel = pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
         if (pModel != NULL)
         {
             pModel->SetLocalMaterialProperty(MATERIAL_PROPERTY_TINT, vColor);
@@ -25727,24 +25727,24 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneForceAnimation(int nCommandId
         {
             if (bForce)
             {
-                if (pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) != NULL)
+                if (pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY) != NULL)
                 {
-                    pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->EnableInCutscene();
+                    pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->EnableInCutscene();
                 }
-                if (pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) != NULL)
+                if (pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD) != NULL)
                 {
-                    pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->EnableInCutscene();
+                    pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->EnableInCutscene();
                 }
             }
             else
             {
-                if (pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) != NULL)
+                if (pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY) != NULL)
                 {
-                    pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->DisableInCutscene();
+                    pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->DisableInCutscene();
                 }
-                if (pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) != NULL)
+                if (pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD) != NULL)
                 {
-                    pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->DisableInCutscene();
+                    pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->DisableInCutscene();
                 }
             }
         }
@@ -25769,9 +25769,9 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneGetObjectHeight(int nCommandI
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
         if (pObject != NULL && pObject->GetAnimBase() != NULL)
         {
-            if (pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) != NULL)
+            if (pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY) != NULL)
             {
-                pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition("camerahook", &vPosition, &qOrientation);
+                pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetPartPosition("camerahook", &vPosition, &qOrientation);
                 if (pObject->GetCGameObject_Positional() != NULL)
                 {
                     vPosition.m_fZ -= pObject->GetCGameObject_Positional()->GetPosition().m_fZ;
@@ -26870,7 +26870,7 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneAnimScale(int nCommandId, int
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
         if (pObject != NULL)
         {
-            pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetOverrideAnimScale(fScale);
+            pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetOverrideAnimScale(fScale);
         }
     }
     return 0;
@@ -28485,7 +28485,7 @@ int CVirtualMachineCommands::ExecuteCommandEnableOrientationChanges(int nCommand
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCreature);
     if (pObject != NULL && pObject->AsCCreature() != NULL)
     {
-        pObject->AsCCreature()->m_bEnableOrientationChange = (bEnable != FALSE);
+        pObject->AsCCreature()->m_bEnableOrientationChanges = (bEnable != FALSE);
     }
     return 0;
 }

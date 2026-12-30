@@ -3185,12 +3185,12 @@ int CEffectListHandler::OnApplyEffectDeath(CGameObject* pObject, CGameEffect* pE
         (pCreature->IsStatChangeAllowed() || pEffect->m_bScripted || bLoadingGame) && !pCreature->GetBit(GAMEOBJECT_BIT_PLOT))
     {
         pCreature->GetTriggerList()->RemoveFromCombatAreas();
-        if (pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+        if (pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
         {
-            pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->TurnOffShadows();
-            if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+            pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->TurnOffShadows();
+            if (pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
             {
-                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->TurnOffShadows();
+                pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->TurnOffShadows();
             }
         }
         if (bLoadingGame)
@@ -3208,18 +3208,18 @@ int CEffectListHandler::OnApplyEffectDeath(CGameObject* pObject, CGameEffect* pE
         else if (bLoadingGame)
         {
             pCreature->SetStatus(STATUS_STUNNED, TRUE);
-            if (pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+            if (pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
             {
                 float fLength = 0.0f;
-                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("deadbck2", &fLength, NULL);
+                pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetAnimation("deadbck2", &fLength, NULL);
                 if (fLength < 0.0f)
                 {
-                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(true);
-                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("deadbck2", 1.0f, 0, 0.0f);
-                    if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                    pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetForceAnimate(true);
+                    pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->PlayAnimation("deadbck2", 1.0f, 0, 0.0f);
+                    if (pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
                     {
-                        pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(true);
-                        pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->PlayAnimation("deadbck2", 1.0f, 0, 0.0f);
+                        pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetForceAnimate(true);
+                        pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->PlayAnimation("deadbck2", 1.0f, 0, 0.0f);
                     }
                 }
             }
@@ -3259,10 +3259,10 @@ int CEffectListHandler::OnRemoveEffectDeath(CGameObject* pObject, CGameEffect* p
 {
     if (pObject->AsCCreature() != NULL && pObject->AsCCreature()->GetAnimBase() != NULL)
     {
-        pObject->AsCCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(false);
-        if (pObject->AsCCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) != NULL)
+        pObject->AsCCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetForceAnimate(false);
+        if (pObject->AsCCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD) != NULL)
         {
-            pObject->AsCCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(false);
+            pObject->AsCCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetForceAnimate(false);
         }
     }
     return DELETE_EFFECT;
@@ -3466,8 +3466,8 @@ int CEffectListHandler::OnApplyEffectResurrection(CGameObject* pObject, CGameEff
         float fLength;
         int nFlags;
         float fWeight;
-        if (pCreature->GetAnimBase() != NULL && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) != NULL &&
-            pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetCurrentAnimationState(&sAnimation, &fTime, &fLength, &nFlags, &fWeight) && strcmp(sAnimation, "deadbck2") == 0)
+        if (pCreature->GetAnimBase() != NULL && pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY) != NULL &&
+            pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetCurrentAnimationState(&sAnimation, &fTime, &fLength, &nFlags, &fWeight) && strcmp(sAnimation, "deadbck2") == 0)
         {
             pCreature->SetAnimation(ANIMATION_HENCH_RESURRECT, 1.0f, Gob::ANIMATION_FLAG_RESTART);
         }
@@ -3476,14 +3476,14 @@ int CEffectListHandler::OnApplyEffectResurrection(CGameObject* pObject, CGameEff
             pCreature->SetAnimation(ANIMATION_RESET_PAUSE, 1.0f, 0);
         }
     }
-    if (pCreature->GetAnimBase() != NULL && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) != NULL)
+    if (pCreature->GetAnimBase() != NULL && pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY) != NULL)
     {
-        pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->TurnOnFullShadows();
-        pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(1.0f);
-        if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) != NULL)
+        pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->TurnOnFullShadows();
+        pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetModAlpha(1.0f);
+        if (pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD) != NULL)
         {
-            pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->TurnOnFullShadows();
-            pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(1.0f);
+            pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->TurnOnFullShadows();
+            pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetModAlpha(1.0f);
         }
     }
     return DELETE_EFFECT;
@@ -5458,12 +5458,12 @@ int CEffectListHandler::OnApplyEffectStealth(CGameObject* pObject, CGameEffect* 
         int nRow = pEffect->GetRowIndex();
         float fAlpha = 0.0f;
         pStealth->GetFLOATEntry(nRow, "Alpha", &fAlpha);
-        if (pCreature->GetAnimBase() != NULL && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) != NULL)
+        if (pCreature->GetAnimBase() != NULL && pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY) != NULL)
         {
-            pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(fAlpha);
-            if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) != NULL)
+            pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetModAlpha(fAlpha);
+            if (pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD) != NULL)
             {
-                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(fAlpha);
+                pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetModAlpha(fAlpha);
             }
             if (pCreature->AsCPlayerCreature() != NULL)
             {
@@ -5505,12 +5505,12 @@ int CEffectListHandler::OnRemoveEffectStealth(CGameObject* pObject, CGameEffect*
         if (pEffect != NULL)
         {
             CCreature* pCreature = pObject->AsCCreature();
-            if (pCreature->GetAnimBase() != NULL && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) != NULL)
+            if (pCreature->GetAnimBase() != NULL && pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY) != NULL)
             {
-                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(1.0f);
-                if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) != NULL)
+                pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetModAlpha(1.0f);
+                if (pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD) != NULL)
                 {
-                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(1.0f);
+                    pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetModAlpha(1.0f);
                 }
                 if (pCreature->AsCPlayerCreature() != NULL)
                 {
@@ -5584,9 +5584,9 @@ int CEffectListHandler::OnPulseEffectScaleObject(CGameObject* pObject, CGameEffe
     if (pEffect != NULL)
     {
         CCreature* pCreature = pObject->AsCCreature();
-        if (pCreature->GetAnimBase() != NULL && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) != NULL)
+        if (pCreature->GetAnimBase() != NULL && pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY) != NULL)
         {
-            Gob* pModel = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+            Gob* pModel = pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
             float fScale = pEffect->GetFloat(0) - 0.025f;
             pModel->SetObjectScale(fScale, true);
             pEffect->SetFloat(0, fScale);

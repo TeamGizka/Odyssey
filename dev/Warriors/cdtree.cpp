@@ -33,7 +33,7 @@
 // PC 0x004540B0
 CCdTree::CCdTree()
 {
-    m_ppParts = NULL;
+    m_Parts = NULL;
     m_ppNames = NULL;
     m_nParts = 0;
     m_pnWeaponReferences = NULL;
@@ -66,10 +66,10 @@ CCdTree::~CCdTree()
     FreeWeapons();
     if (m_ppNames == NULL)
     {
-        if (m_ppParts && m_ppParts[0] && m_bOwnPart)
-            delete m_ppParts[0];
-        delete[] m_ppParts;
-        m_ppParts = NULL;
+        if (m_Parts && m_Parts[0] && m_bOwnPart)
+            delete m_Parts[0];
+        delete[] m_Parts;
+        m_Parts = NULL;
         m_nParts = 0;
     }
 }
@@ -78,13 +78,13 @@ CCdTree::~CCdTree()
 BOOL CCdTree::Build(CAnimBase* pAnimBase)
 {
     BOOL bSuccess = TRUE;
-    Gob* pModel = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+    Gob* pModel = pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
     if (pModel)
     {
         for (int i = 0; i < m_nParts; i++)
         {
-            m_ppParts[i] = FindCollider(pModel, m_ppNames[i]);
-            if (m_ppParts[i] == NULL)
+            m_Parts[i] = FindCollider(pModel, m_ppNames[i]);
+            if (m_Parts[i] == NULL)
             {
                 m_nParts = 0;
                 bSuccess = FALSE;
@@ -114,11 +114,11 @@ BOOL CCdTree::BuildUnknownOnePart(PartCollision* pPart)
     BOOL bSuccess;
     if (pPart)
     {
-        m_ppParts = new PartCollision*[1];
-        if (m_ppParts)
+        m_Parts = new PartCollision*[1];
+        if (m_Parts)
         {
             m_nParts = 1;
-            m_ppParts[0] = pPart;
+            m_Parts[0] = pPart;
             bSuccess = TRUE;
         }
         else
@@ -156,25 +156,25 @@ BOOL CCdTree::BuildUnknown(Gob* pModel, BOOL bSort)
     BOOL bSuccess;
     if (pModel && pModel->m_lstCollisions.GetSize() > 0)
     {
-        m_ppParts = new PartCollision*[pModel->m_lstCollisions.GetSize()];
-        if (m_ppParts)
+        m_Parts = new PartCollision*[pModel->m_lstCollisions.GetSize()];
+        if (m_Parts)
         {
             m_nParts = pModel->m_lstCollisions.GetSize();
             for (int i = 0; i < m_nParts && bFound; i++)
             {
-                m_ppParts[i] = pModel->m_lstCollisions.m_pList[i];
-                bFound = m_ppParts[i] != NULL;
+                m_Parts[i] = pModel->m_lstCollisions.m_pList[i];
+                bFound = m_Parts[i] != NULL;
             }
             if (bFound)
             {
                 bSuccess = TRUE;
                 if (bSort)
-                    qsort(m_ppParts, m_nParts, sizeof(PartCollision*), CompPartCollision);
+                    qsort(m_Parts, m_nParts, sizeof(PartCollision*), CompPartCollision);
             }
             else
             {
-                delete[] m_ppParts;
-                m_ppParts = NULL;
+                delete[] m_Parts;
+                m_Parts = NULL;
                 m_nParts = 0;
                 bSuccess = FALSE;
             }
@@ -210,7 +210,7 @@ BOOL CCdTree::BuildUnknown(Gob* pModel, BOOL bSort)
 // PC 0x00453E00
 BOOL CCdTree::BuildUnknown(CAnimBase* pAnimBase, BOOL bSort)
 {
-    Gob* pModel = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+    Gob* pModel = pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
     if (pModel)
         return BuildUnknown(pModel, bSort);
     EXOWARNING(FALSE, "CCdTree::BuildUnknown(): model == NULL");
@@ -237,12 +237,12 @@ int CCdTree::Attack(CCdTree& cOther, unsigned long nParts, float fRange)
         {
             if (nParts & 1)
             {
-                PartCollision* pPart = m_ppParts[nPart];
+                PartCollision* pPart = m_Parts[nPart];
                 pPart->AddState(PartCollision::COLLISION_STATE_CHARACTER);
                 float fRadius = pPart->GetRadius() + fRange;
                 for (int j = 0; j < cOther.GetParts(); j++)
                 {
-                    PartCollision* pOther = cOther.m_ppParts[j];
+                    PartCollision* pOther = cOther.m_Parts[j];
                     if (pOther && pPart->Intersect(pOther, fRadius, pOther->GetRadius()))
                     {
                         pOther->AddState(PartCollision::COLLISION_STATE_CLOTH);
@@ -271,8 +271,8 @@ int CCdTree::AttackSphereViciously(Vector& vCenter, float fRadius)
     {
         if (nParts & 1)
         {
-            m_ppParts[i]->SetState(PartCollision::COLLISION_STATE_CHARACTER);
-            if (m_ppParts[i]->CollideSphere(vCenter, fRadius))
+            m_Parts[i]->SetState(PartCollision::COLLISION_STATE_CHARACTER);
+            if (m_Parts[i]->CollideSphere(vCenter, fRadius))
                 nHits |= 1 << i;
         }
     }
@@ -294,7 +294,7 @@ void CCdTree::SetIdle()
 {
     int i;
     for (i = 0; i < m_nParts; i++)
-        m_ppParts[i]->SetState(PartCollision::COLLISION_STATE_NONE);
+        m_Parts[i]->SetState(PartCollision::COLLISION_STATE_NONE);
     for (i = 0; i < m_lTrees.num; i++)
         m_lTrees[i]->SetIdle();
 }

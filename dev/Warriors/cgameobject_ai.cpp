@@ -3343,7 +3343,7 @@ BOOL CGameObject_AI::RunConversationOneLiner(const CExoString& sConversation, OB
                 CGameObject* pObject = cConversation.GetObject(GetParent(), pAnimations[i].m_nIndex, FALSE);
                 if (pObject && pObject->AsCCreature() && pObject->IsActive())
                 {
-                    if (pAnimations[i].m_nEmotion != CONVERSATION_EMOTION_NONE && pAnimations[i].m_nEmotion != pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetEmotionalState())
+                    if (pAnimations[i].m_nEmotion != CONVERSATION_EMOTION_NONE && pAnimations[i].m_nEmotion != pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetEmotionalState())
                     {
                         if (pAnimations[i].m_nAnimation == CONVERSATION_EMOTION_NONE)
                         {

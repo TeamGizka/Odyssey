@@ -4626,23 +4626,23 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
         if (pCreature)
         {
             pCreature->GetCGameObject_SoundSource()->DisableSoundSet(31);
-            if (pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+            if (pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
             {
-                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->EnableControllingFrom("headbone", true);
-                if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->EnableControllingFrom("headbone", true);
+                if (pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
                 {
-                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->EnableControllingFrom("headbone", true);
+                    pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->EnableControllingFrom("headbone", true);
                 }
             }
         }
     }
 
-    if (GetPlayerCreature()->GetAnimBase() && GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+    if (GetPlayerCreature()->GetAnimBase() && GetPlayerCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
     {
-        GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->EnableControllingFrom("headbone", true);
-        if (GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+        GetPlayerCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->EnableControllingFrom("headbone", true);
+        if (GetPlayerCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
         {
-            GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->EnableControllingFrom("headbone", true);
+            GetPlayerCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->EnableControllingFrom("headbone", true);
         }
     }
 }
@@ -4739,24 +4739,24 @@ void CCampaign::EndCutscene(BOOL bClearActions, BOOL bConversation, BOOL bKeepCa
         {
             pCreature->GetCGameObject_SoundSource()->DisableSoundSet(-1);
             if (pCreature->GetCombatState() && !pCreature->IsLarge() && pCreature->GetAnimBase() &&
-                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+                pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
             {
-                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->EnableControllingFrom("headbone", false);
-                if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->EnableControllingFrom("headbone", false);
+                if (pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
                 {
-                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->EnableControllingFrom("headbone", false);
+                    pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->EnableControllingFrom("headbone", false);
                 }
             }
         }
     }
 
     if (GetPlayerCreature()->GetCombatState() && GetPlayerCreature()->GetAnimBase() &&
-        GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+        GetPlayerCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
     {
-        GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->EnableControllingFrom("headbone", false);
-        if (GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+        GetPlayerCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->EnableControllingFrom("headbone", false);
+        if (GetPlayerCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
         {
-            GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->EnableControllingFrom("headbone", false);
+            GetPlayerCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->EnableControllingFrom("headbone", false);
         }
     }
 }

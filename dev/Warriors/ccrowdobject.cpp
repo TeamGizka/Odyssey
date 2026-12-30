@@ -1108,7 +1108,7 @@ void CCrowdVehicle::UnloadAppearance()
 {
     if (m_pAnimBase)
     {
-        m_pAnimBase->UnloadModel(ANIMBASE_MODEL_HEAD);
+        m_pAnimBase->UnloadModel(CANIMBASE_CREATURE_HEAD);
     }
     delete m_pAnimBase;
     m_pAnimBase = NULL;
@@ -1323,7 +1323,7 @@ void CCrowdVehicle::UpdateModel(CResCrowdObject* pRes, BOOL bFlat)
     {
         return;
     }
-    if (m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY) && nAnimation != m_nAnimation)
+    if (m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY) && nAnimation != m_nAnimation)
     {
         m_pAnimBase->SetAnimation(nAnimation, 1.0f, FALSE, 0.0f);
         m_nAnimation = nAnimation;
@@ -1716,7 +1716,7 @@ void CCrowdObject::UnloadAppearance()
         CCrowdVehicle* pVehicle = &m_cVehicles[i];
         if (pVehicle->m_pAnimBase)
         {
-            pVehicle->m_pAnimBase->UnloadModel(ANIMBASE_MODEL_HEAD);
+            pVehicle->m_pAnimBase->UnloadModel(CANIMBASE_CREATURE_HEAD);
         }
         delete pVehicle->m_pAnimBase;
         pVehicle->m_pAnimBase = NULL;

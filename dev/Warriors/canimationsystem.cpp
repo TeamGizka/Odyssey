@@ -317,7 +317,7 @@ int CAnimation::Update(float fFrameTime)
                     return FALSE;
                 }
                 m_nPlayFlags |= ANIMATION_PLAY_QUEUED;
-                CAurObject* pModel = pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+                CAurObject* pModel = pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
                 pModel->PlayAnimation(pSystem->GetAnimationName(m_nAnimation, m_nMode).CStr(), 1.0f, ANIMATION_PLAY_REPLACE);
                 m_nPlayFlags |= ANIMATION_PLAY_RESTART;
                 m_fRepeatDelay = pSystem->Get2DAInt(*this, ANIMATION_COLUMN_REPEAT_DELAY);
@@ -755,8 +755,8 @@ int CAnimationSystem::PlayAnimation(CAnimation& cAnimation)
     {
         return ANIMATION_RESULT_FAILED;
     }
-    CAurObject* pModel = pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
-    CAurObject* pHead = pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD);
+    CAurObject* pModel = pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
+    CAurObject* pHead = pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD);
     if (!pModel)
     {
         return ANIMATION_RESULT_FAILED;
@@ -1217,7 +1217,7 @@ int CAnimationSystem::CleanAnimList(CGameObject* pObject, CExoArrayList<CAnimati
     //
     //
 
-    CAurObject* pModel = pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+    CAurObject* pModel = pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
     EXOASSERT(pModel);
 
     //
@@ -1401,7 +1401,7 @@ CAnimation* CAnimationSystem::GetCurrentAnimation(CGameObject* pObject)
     {
         return NULL;
     }
-    CAurObject* pModel = pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+    CAurObject* pModel = pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
     if (!pModel)
     {
         return NULL;

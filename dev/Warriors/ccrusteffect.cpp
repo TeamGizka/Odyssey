@@ -813,7 +813,7 @@ BOOL CCrustEffect::AddVisualEffect(CCreature* pCreature, int nVisualEffect, int 
         CAurPart* pPart = NULL;
         if (pCreature->GetAnimBase())
         {
-            pModel = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+            pModel = pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
             if (pModel) pPart = pModel->GetPart(sNode.CStr());
         }
         if (pPart == NULL)
@@ -1149,7 +1149,7 @@ BOOL CCrustEffect::ReattachCrustEffects(CObjectId oidObject)
                     DestroyAllEffects(oidObject);
                     return FALSE;
                 }
-                CAurObject* pModel = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+                CAurObject* pModel = pTarget->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
                 if (!pModel)
                 {
                     DestroyAllEffects(oidObject);
@@ -1229,9 +1229,9 @@ void CCrustEffect::Reposition()
                 pEffect->m_pModel->SetPosition(vPosition);
             }
         }
-        if (m_bPositional && pTarget->GetAnimBase() && pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+        if (m_bPositional && pTarget->GetAnimBase() && pTarget->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
         {
-            Quaternion qOrientation = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetOrientation();
+            Quaternion qOrientation = pTarget->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetOrientation();
             for (int i = 0; i < nCount; i++)
             {
                 CCrustVisualEffect* pEffect = m_lstVisualEffects[i];
@@ -1309,7 +1309,7 @@ BOOL CCrustEffect::ResolveWildCardBoneName(CCreature* pCreature, CExoString& sWi
         {
             if (pBoneName->CompareNoCase("OmenBase"))
             {
-                *pBoneName = pCreature->GetAnimBase() ? pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetModelName() : NULL;
+                *pBoneName = pCreature->GetAnimBase() ? pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetModelName() : NULL;
             }
             return TRUE;
         }
@@ -2078,11 +2078,11 @@ CCrustEffect* CCrustEffect::Create(int nEffect, CObjectId oidTarget, EffectLodab
                 }
                 if (nColumn == nPositionModelColumn)
                 {
-                    if (pTarget->GetAnimBase() && pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+                    if (pTarget->GetAnimBase() && pTarget->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
                     {
                         pEffect->m_bPositional = TRUE;
                         Vector vPosition = pTarget->m_cPositional.GetPosition();
-                        Quaternion qOrientation = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetOrientation();
+                        Quaternion qOrientation = pTarget->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetOrientation();
                         pEffect->AddVisualEffectPositional(nVisualEffect, nMaterial, vPosition, qOrientation, FALSE);
                     }
                 }
@@ -2096,7 +2096,7 @@ CCrustEffect* CCrustEffect::Create(int nEffect, CObjectId oidTarget, EffectLodab
                     {
                         pEffect->m_bPositional = TRUE;
                         Vector vPosition = pTarget->m_cPositional.GetPosition();
-                        Quaternion qOrientation = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetOrientation();
+                        Quaternion qOrientation = pTarget->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetOrientation();
                         pEffect->AddVisualEffectPositional(nVisualEffect, nMaterial, vPosition, qOrientation, FALSE);
                     }
                     else

@@ -128,9 +128,9 @@ public:
     float m_fOrbitReleaseTime;              // +76
     float m_fHeightOffset;                  // +80
     float m_fMaxHeight;                     // +84
-    float m_fFocusSpeed;                    // +88
+    float m_fMoveSpeed;                    // +88
     float m_fAngleSpeed;                    // +92
-    float m_fDefaultAngle;                  // +96
+    float m_fOrbitAngle;                  // +96
     int m_nAngleFrames;                     // +100
     int m_nLastBehavior;                    // +104
     Vector m_vLookAtPosition;               // +108

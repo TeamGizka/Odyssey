@@ -611,7 +611,7 @@ void AnimEventDoDeath(CAurObject* pObject, char* szEvent, void* pUserData, void*
     {
         CCreature* pCreature = (CCreature*)pUserData;
         pCreature->DoDeath();
-        pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->DeregisterStringCallback(pCreature->m_pDeathCallBack);
+        pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->DeregisterStringCallback(pCreature->m_pDeathCallBack);
     }
 }
 
@@ -847,7 +847,7 @@ CCreature::CCreature()
     m_oidLastCombatTarget = CObjectId::INVALID_OID;
     m_nCastVFXCrust = -1;
     m_nHarmonicComboStyle = -1;
-    m_bEnableOrientationChange = TRUE;
+    m_bEnableOrientationChanges = TRUE;
     m_bHealthOverride = FALSE;
     m_nHealthOverride = 0;
     m_bChiOverride = FALSE;
@@ -1134,7 +1134,7 @@ BOOL CCreature::SetPosition(const Vector& vPosition, BOOL bHeightCheck)
 // PC 0x004BF770
 BOOL CCreature::SetOrientation(Vector vOrient, BOOL bInstant, int nTurnDirection, float fSpeed)
 {
-    if (!m_bEnableOrientationChange || GetIsStunnedOrKnockedDown())
+    if (!m_bEnableOrientationChanges || GetIsStunnedOrKnockedDown())
     {
         OutputDebugStringA("m_bEnableOrientationChanges is false, or youre dying :(\n");
         return TRUE;
@@ -1483,23 +1483,23 @@ void CCreature::UpdateOrientation()
 // PC 0x004D07B0
 void CCreature::Transform(int nAppearance, int nHeadType)
 {
-    if (nAppearance < 0 || !GetAnimBase() || !GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+    if (nAppearance < 0 || !GetAnimBase() || !GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
     {
         return;
     }
 
     m_nPreviousAppearance = GetAppearanceType();
     float fTimeFactor = m_fTimeFactor;
-    float fBodySpeed = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetBaseAnimationSpeed();
+    float fBodySpeed = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetBaseAnimationSpeed();
     float fHeadSpeed = fBodySpeed;
-    if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+    if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
     {
-        fHeadSpeed = GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->GetBaseAnimationSpeed();
+        fHeadSpeed = GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->GetBaseAnimationSpeed();
     }
 
     m_nAppearance = nAppearance;
     m_nHeadType = nHeadType;
-    LoadAnimBase("", ANIMBASE_MODEL_HEAD);
+    LoadAnimBase("", CANIMBASE_CREATURE_HEAD);
     GetAppearance()->CreateBodyAppearance(GetAppearanceType());
     GetAppearance()->CreateHeadAppearance(GetHeadType(), FALSE);
     GetAppearance()->m_pAnimBase->CAnimBase::SetDecalTint(GetDecalTint());
@@ -1518,7 +1518,7 @@ void CCreature::Transform(int nAppearance, int nHeadType)
     m_pCdFighter = new CCdFighter(this, GetAppearance()->GetSkeletonType());
 
     m_lWeaponHooks.SetSize(0);
-    m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->EnumParts(EnumWeapHooks, &m_lWeaponHooks);
+    m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->EnumParts(EnumWeapHooks, &m_lWeaponHooks);
     qsort(m_lWeaponHooks.m_pList, m_lWeaponHooks.m_nCount, sizeof(CAurPart*), CompAurPart);
 
     C2DA* pAppearances = g_pRules->Get2DArrays()->GetAppearanceTable();
@@ -1547,11 +1547,11 @@ void CCreature::Transform(int nAppearance, int nHeadType)
     RegisterSoundCallbacks();
     if (!m_pEvasionCallBack)
     {
-        m_pEvasionCallBack = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->RegisterStringCallBack(EvasionCallBack, "*", this);
+        m_pEvasionCallBack = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->RegisterStringCallBack(EvasionCallBack, "*", this);
     }
     if (!m_pEyeGlowCallBack)
     {
-        m_pEyeGlowCallBack = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->RegisterStringCallBack(EyeGlowCallBack, "*", this);
+        m_pEyeGlowCallBack = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->RegisterStringCallBack(EyeGlowCallBack, "*", this);
     }
     if (m_nCombatState)
     {
@@ -1561,10 +1561,10 @@ void CCreature::Transform(int nAppearance, int nHeadType)
 
     //
     SetTimeFactor(fTimeFactor);
-    GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetBaseAnimationSpeed(fBodySpeed, true);
-    if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+    GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetBaseAnimationSpeed(fBodySpeed, true);
+    if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
     {
-        GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetBaseAnimationSpeed(fHeadSpeed, true);
+        GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetBaseAnimationSpeed(fHeadSpeed, true);
     }
 
     LoadSharedCombatStuntmodel();
@@ -1588,14 +1588,14 @@ void CCreature::Transform(int nAppearance, int nHeadType)
     GetAppearance()->CreateSpawnCrust(GetAppearanceType());
 
     //
-    Gob* pModel = m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+    Gob* pModel = m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
     if (pModel)
     {
         pModel->PlayAnimation("pause", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f);
         pModel->AnimateExternal(0.001f);
         pModel->PlayAnimation(NULL, 1.0f, 0, 0.0f);
     }
-    pModel = m_pAnimBase->GetModel(ANIMBASE_MODEL_HEAD);
+    pModel = m_pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD);
     if (pModel)
     {
         pModel->PlayAnimation("pause", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f);
@@ -1609,7 +1609,7 @@ void CCreature::RegisterCombatCallbacks()
 {
     DeregisterCombatCallbacks();
 
-    Gob* pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+    Gob* pModel = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
 
     m_pCombatAnimationCallBack = pModel->RegisterStringCallBack(CCreature::CombatAnimationCallBack, "*", this);
     m_bCombatCallbacks = TRUE;
@@ -1623,7 +1623,7 @@ void CCreature::RegisterCombatCallbacks()
 // PC 0x004B67C0
 void CCreature::DeregisterCombatCallbacks()
 {
-    Gob* pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+    Gob* pModel = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
 
     if (m_pCombatAnimationCallBack && m_bCombatCallbacks)
     {
@@ -1655,7 +1655,7 @@ void CCreature::DeregisterCombatCallbacks()
 // PC 0x004BFC70
 void CCreature::RegisterSoundCallbacks()
 {
-    Gob* pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+    Gob* pModel = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
     if (pModel)
     {
         pModel->RegisterStringCallBack(LandingEvent, "Land", this);
@@ -1790,7 +1790,7 @@ void CCreature::Activate()
     CheckStyleList();
     GetTriggerList()->m_oidOwner.m_nId = m_oidSelf.m_nId;
     m_pCombatAnimation = new CCombatAnimation(this);
-    LoadAnimBase("", ANIMBASE_MODEL_HEAD);
+    LoadAnimBase("", CANIMBASE_CREATURE_HEAD);
     GetAppearance()->CreateBodyAppearance(GetAppearanceType());
     GetAppearance()->CreateHeadAppearance(GetHeadType(), FALSE);
     const Vector& vBodyTint = GetDecalTint();
@@ -1837,7 +1837,7 @@ void CCreature::Activate()
     ApplyPauseType();
 
     m_lWeaponHooks.SetSize(0);
-    m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->EnumParts(EnumWeapHooks, &m_lWeaponHooks);
+    m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->EnumParts(EnumWeapHooks, &m_lWeaponHooks);
     qsort(m_lWeaponHooks.m_pList, m_lWeaponHooks.m_nCount, sizeof(CAurPart*), CompAurPart);
     g_pRules->Get2DArrays()->GetAppearanceTable()->GetINTEntry(m_pAppearance->GetAppearance(), "AlwaysPacking", &m_bAlwaysPacking);
     if (m_bAlwaysPacking)
@@ -1862,12 +1862,12 @@ void CCreature::Activate()
     m_fAnimationStrafe = 0.0f;
     m_fAnimationSpeed = 0.0f;
     m_fAnimationSpeedScale = 0.0f;
-    Gob* pBody = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+    Gob* pBody = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
     AttachAreaStuntModel();
     RegisterSoundCallbacks();
     LoadSharedCombatStuntmodel();
 
-    Gob* pModel = m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+    Gob* pModel = m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
     if (pModel)
     {
         pModel->PlayAnimation("pause", 1.0f, 0, 0.0f, 0.0f);
@@ -1934,10 +1934,10 @@ void CCreature::Activate()
         CExoString sMaterial;
         g_pRules->Get2DArrays()->GetOverrideMaterialsTable()->GetCExoStringEntry(GetMaterialOverride(), OVERMATERIALS_COLUMN_MAT, &sMaterial);
         sMaterial = sMaterial;
-        GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetLocalMaterial(sMaterial.CStr());
-        if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+        GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetLocalMaterial(sMaterial.CStr());
+        if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
         {
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetLocalMaterial(sMaterial.CStr());
+            GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetLocalMaterial(sMaterial.CStr());
         }
     }
     if (GetCGameObject_Effects())
@@ -1971,12 +1971,12 @@ void CCreature::Activate()
         SetAnimation(m_nSpawnAnimation, 1.0f, 2050);
     }
 
-    float fBodyScale = GetArea()->GetScene()->GetObjectScale(GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY));
-    GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetObjectScale(fBodyScale * m_fSizeScale, true);
-    if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+    float fBodyScale = GetArea()->GetScene()->GetObjectScale(GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY));
+    GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetObjectScale(fBodyScale * m_fSizeScale, true);
+    if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
     {
-        float fHeadScale = GetArea()->GetScene()->GetObjectScale(GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD));
-        GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetObjectScale(fHeadScale * m_fSizeScale, true);
+        float fHeadScale = GetArea()->GetScene()->GetObjectScale(GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD));
+        GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetObjectScale(fHeadScale * m_fSizeScale, true);
     }
     if (m_fIlluminationDuration > 0.0f)
     {
@@ -1998,10 +1998,10 @@ void CCreature::Activate()
             GetCGameObject_VisualEffects()->Create(VFX_HENCHMAN_APPEAR, TRUE, EFFECT_LOD_HIGH, 0, 0, (unsigned long)-1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
             if (GetAnimBase())
             {
-                GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
-                if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetModAlpha(0.0f);
+                if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
                 {
-                    GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
+                    GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetModAlpha(0.0f);
                 }
                 GetAnimBase()->FadeAlpha(1.0f, 0.5f);
             }
@@ -2015,7 +2015,7 @@ void CCreature::Deactivate(BOOL bKeepActive)
 {
     if (m_nDespawnAnimation != CREATURE_SPAWN_ANIMATION_NONE)
     {
-        if (m_bEnableOrientationChange)
+        if (m_bEnableOrientationChanges)
         {
             m_aBitArray[0] &= ~(1 << GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
             m_cAnimationController.SetAnimation(m_nDespawnAnimation, 1.0f, FALSE);
@@ -2068,7 +2068,7 @@ void CCreature::Deactivate(BOOL bKeepActive)
         {
             g_pAppBase->GetCampaign()->m_pStuntModelManager->Clean(this);
         }
-        GetAnimBase()->UnloadModel(ANIMBASE_MODEL_BODY);
+        GetAnimBase()->UnloadModel(CANIMBASE_CREATURE_BODY);
     }
     if (m_pAnimBase)
     {
@@ -2248,7 +2248,7 @@ BOOL CCreature::Load(CResGFF* pRes, CResStruct* pStruct)
     CResStruct cCombatProb;
     BOOL bSuccess;
 
-    m_bEnableOrientationChange = pRes->ReadFieldINT(pStruct, "EnOrientChange", bSuccess, TRUE);
+    m_bEnableOrientationChanges = pRes->ReadFieldINT(pStruct, "EnOrientChange", bSuccess, TRUE);
     m_bMaterialOverride = pRes->ReadFieldINT(pStruct, "MatOver", bSuccess);
     m_bUseDefaultDeath = pRes->ReadFieldINT(pStruct, "UseDefaultDeath", bSuccess, TRUE);
     m_bPlotGiver = pRes->ReadFieldBYTE(pStruct, "PlotGiver", bSuccess);
@@ -2978,11 +2978,11 @@ void CCreature::EquipWeapons(BOOL bForce)
         CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->GetWeapons()[nHook];
         CAurScene* pScene = g_pAppBase->GetCampaign()->GetActiveArea()->GetScene();
         pWeapon->AttachToScene(pScene);
-        if (pWeapon->GetModel(ANIMBASE_MODEL_BODY) && GetAnimBase() && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) && m_lWeaponHooks.m_nCount)
+        if (pWeapon->GetModel(CANIMBASE_CREATURE_BODY) && GetAnimBase() && GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY) && m_lWeaponHooks.m_nCount)
         {
             CAnimBase* pAnimBase = GetAnimBase();
-            Gob* pModel = pWeapon->GetModel(ANIMBASE_MODEL_BODY);
-            pModel->AttachToPart(pAnimBase->GetModel(ANIMBASE_MODEL_BODY), m_lWeaponHooks[nHook], 0, 3);
+            Gob* pModel = pWeapon->GetModel(CANIMBASE_CREATURE_BODY);
+            pModel->AttachToPart(pAnimBase->GetModel(CANIMBASE_CREATURE_BODY), m_lWeaponHooks[nHook], 0, 3);
         }
     }
 
@@ -2993,11 +2993,11 @@ void CCreature::EquipWeapons(BOOL bForce)
         CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->m_pSecondaryWeapons[nWeapon];
         CAurScene* pScene = g_pAppBase->GetCampaign()->GetActiveArea()->GetScene();
         pWeapon->AttachToScene(pScene);
-        if (pWeapon->GetModel(ANIMBASE_MODEL_BODY) && GetAnimBase() && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+        if (pWeapon->GetModel(CANIMBASE_CREATURE_BODY) && GetAnimBase() && GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
         {
             CAnimBase* pAnimBase = GetAnimBase();
-            Gob* pModel = pWeapon->GetModel(ANIMBASE_MODEL_BODY);
-            pModel->AttachToPart(pAnimBase->GetModel(ANIMBASE_MODEL_BODY), m_lWeaponHooks[nHook], 0, 3);
+            Gob* pModel = pWeapon->GetModel(CANIMBASE_CREATURE_BODY);
+            pModel->AttachToPart(pAnimBase->GetModel(CANIMBASE_CREATURE_BODY), m_lWeaponHooks[nHook], 0, 3);
         }
         nWeapon++, nHook++;
     }
@@ -3024,7 +3024,7 @@ void CCreature::UnEquipWeapons()
             {
                 CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->GetWeapons()[nWeapon];
                 pWeapon->AttachToScene(NULL);
-                pWeapon->GetModel(ANIMBASE_MODEL_BODY)->AttachToObject(NULL, NULL, 0, 3);
+                pWeapon->GetModel(CANIMBASE_CREATURE_BODY)->AttachToObject(NULL, NULL, 0, 3);
             }
         }
         for (int nSecondary = 0; nSecondary < m_lStyles[m_nCurrentStyleIndex]->m_cSecondaryWeapon.m_nCount; nSecondary++)
@@ -3033,7 +3033,7 @@ void CCreature::UnEquipWeapons()
             {
                 CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->m_pSecondaryWeapons[nSecondary];
                 pWeapon->AttachToScene(NULL);
-                pWeapon->GetModel(ANIMBASE_MODEL_BODY)->AttachToObject(NULL, NULL, 0, 3);
+                pWeapon->GetModel(CANIMBASE_CREATURE_BODY)->AttachToObject(NULL, NULL, 0, 3);
             }
         }
         if (m_bAlwaysPacking == FALSE)
@@ -3057,17 +3057,17 @@ void CCreature::ToggleWeaponStreak(BOOL bEnabled)
             if (m_lStyles[m_nCurrentStyleIndex]->GetWeapons())
             {
                 CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->GetWeapons()[nWeapon];
-                if (pWeapon->GetModel(ANIMBASE_MODEL_BODY) && GetAnimBase() && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+                if (pWeapon->GetModel(CANIMBASE_CREATURE_BODY) && GetAnimBase() && GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
                 {
                     if (bEnabled)
                     {
-                        pWeapon->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("open", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f);
+                        pWeapon->GetModel(CANIMBASE_CREATURE_BODY)->PlayAnimation("open", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f);
                     }
                     else
                     {
-                        pWeapon->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("closed", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f);
+                        pWeapon->GetModel(CANIMBASE_CREATURE_BODY)->PlayAnimation("closed", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f);
                     }
-                    AurSetWeaponStreakEnabled(pWeapon->GetModel(ANIMBASE_MODEL_BODY), bEnabled);
+                    AurSetWeaponStreakEnabled(pWeapon->GetModel(CANIMBASE_CREATURE_BODY), bEnabled);
                 }
             }
         }
@@ -3076,9 +3076,9 @@ void CCreature::ToggleWeaponStreak(BOOL bEnabled)
             if (m_lStyles[m_nCurrentStyleIndex]->m_pSecondaryWeapons)
             {
                 CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->m_pSecondaryWeapons[nSecondary];
-                if (pWeapon->GetModel(ANIMBASE_MODEL_BODY) && GetAnimBase() && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+                if (pWeapon->GetModel(CANIMBASE_CREATURE_BODY) && GetAnimBase() && GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
                 {
-                    AurSetWeaponStreakEnabled(pWeapon->GetModel(ANIMBASE_MODEL_BODY), bEnabled);
+                    AurSetWeaponStreakEnabled(pWeapon->GetModel(CANIMBASE_CREATURE_BODY), bEnabled);
                 }
             }
         }
@@ -3173,7 +3173,7 @@ BOOL CCreature::Save(CResGFF* pRes, CResStruct* pStruct)
     CResStruct cOther;
     CResStruct cCombatProb;
 
-    pRes->WriteFieldINT(pStruct, m_bEnableOrientationChange, "EnOrientChange", TRUE);
+    pRes->WriteFieldINT(pStruct, m_bEnableOrientationChanges, "EnOrientChange", TRUE);
     pRes->WriteFieldINT(pStruct, m_bMaterialOverride, "MatOver", 0);
     pRes->WriteFieldINT(pStruct, m_bUseDefaultDeath, "UseDefaultDeath", TRUE);
     pRes->WriteFieldBYTE(pStruct, m_bPlotGiver, "PlotGiver", 0);
@@ -3509,7 +3509,7 @@ unsigned __int64 s_nFocusCreatureTime = 0;
 // PC 0x004BB480
 void CCreature::HandleFootsteps(ECreatureFootstep eFootstep, CAurObject* pObject)
 {
-    if (pObject != m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))
+    if (pObject != m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY))
     {
         return;
     }
@@ -3747,7 +3747,7 @@ void CCreature::Update()
     }
     if (GetAnimBase() && IsActive() && AsCPlayerCreature())
     {
-        Gob* pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+        Gob* pModel = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
         Vector vMoved = m_cPositional.GetPosition() - m_vFarPosition;
         float fSpeed = fastmag(vMoved) / g_pAppBase->GetFrameTime();
         if (fSpeed > 0.0f)
@@ -3847,7 +3847,7 @@ void CCreature::Update()
         int nReadyVFX = g_pAppBase->GetCombat()->GetStyleGroup(GetCurrentStyle())->m_nReadyVFX;
         if (nReadyVFX > 0)
         {
-            if (GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("ready", NULL, NULL))
+            if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetAnimation("ready", NULL, NULL))
             {
                 if (!CCrustEffect::IsEffectActive(m_oidSelf, nReadyVFX) && m_bStyleRIMLoaded)
                 {
@@ -3940,10 +3940,10 @@ void CCreature::Update()
         unsigned long nTime = (unsigned long)(g_pAppBase->GetWorldTimer()->GetSnapshotTime() / 1000);
         if (nTime > m_nFadeEndTime)
         {
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
-            if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+            GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetModAlpha(0.0f);
+            if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
             {
-                GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
+                GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetModAlpha(0.0f);
             }
             if (nTime > m_nFadeEndTime + CORPSE_DEACTIVATE_DELAY)
             {
@@ -3962,10 +3962,10 @@ void CCreature::Update()
             {
                 fAlpha = 1.0f;
             }
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(fAlpha);
-            if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+            GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetModAlpha(fAlpha);
+            if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
             {
-                GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(fAlpha);
+                GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetModAlpha(fAlpha);
             }
         }
     }
@@ -4570,10 +4570,10 @@ void CCreature::DoDying(BOOL bScripted, int nDeathType, BOOL bUnused)
 
     if (GetAnimBase())
     {
-        GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(true);
-        if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+        GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetForceAnimate(true);
+        if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
         {
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(true);
+            GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetForceAnimate(true);
         }
     }
     GetCGameObject_SoundSource()->PlaySoundSet(SOUNDSET_ENTRY_DYING);
@@ -4608,7 +4608,7 @@ void CCreature::DoDying(BOOL bScripted, int nDeathType, BOOL bUnused)
     else if (!E3)
     {
         m_cAnimationController.SetAnimation(ANIMATION_DEAD_BACK2_LOOP, 1.0f, FALSE);
-        Gob* pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+        Gob* pModel = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
         if (nDeactivate <= 0 && pModel)
         {
             m_pDeathCallBack = pModel->RegisterStringCallBack(AnimEventDoDeath, "*", this);
@@ -4664,12 +4664,12 @@ void CCreature::DoDying(BOOL bScripted, int nDeathType, BOOL bUnused)
     pDeath2DA->GetINTEntry(nDeathType, "Invisible", &bInvisible);
     if (bInvisible > 0 && GetAnimBase())
     {
-        GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
-        GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->TurnOffShadows();
-        if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+        GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetModAlpha(0.0f);
+        GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->TurnOffShadows();
+        if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
         {
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->TurnOffShadows();
+            GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetModAlpha(0.0f);
+            GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->TurnOffShadows();
         }
         SetStatus(STATUS_SILENT, TRUE, (unsigned int)-1, 2.0f);
     }
@@ -6504,7 +6504,7 @@ int CCreature::WalkUpdateLocation()
             }
             else
             {
-                GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->ForceSingleFrameAnimate();
+                GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->ForceSingleFrameAnimate();
                 return ACTION_IN_PROGRESS;
             }
         }
@@ -6554,7 +6554,7 @@ int CCreature::WalkUpdateLocation()
                 }
                 else
                 {
-                    GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->ForceSingleFrameAnimate();
+                    GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->ForceSingleFrameAnimate();
                 }
             }
         }
@@ -6732,7 +6732,7 @@ BOOL CCreature::GetUseRange(OBJECT_ID oidObject, Vector& vUsePosition, float& fU
 // PC 0x004B72A0
 BOOL CCreature::SetAnimation(unsigned short nAnimation, float fSpeed, int nPlayFlags, float fBlend, CAnimation* pAnimation)
 {
-    if (!m_bEnableOrientationChange)
+    if (!m_bEnableOrientationChanges)
     {
         return TRUE;
     }
@@ -7127,8 +7127,8 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
             {
                 DeleteAnimBaseSafe();
                 m_pAnimBase = new CAnimBaseHead();
-                m_pAnimBase->LoadModel(*pModel, ANIMBASE_MODEL_BODY);
-                if (m_bEnableOrientationChange)
+                m_pAnimBase->LoadModel(*pModel, CANIMBASE_CREATURE_BODY);
+                if (m_bEnableOrientationChanges)
                 {
                     ClearBit(GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
                     m_cAnimationController.SetAnimation(ANIMATION_DEAD_BACK2_PERM, 1.0f, FALSE);
@@ -7521,18 +7521,18 @@ void CCreature::StartCombatMode()
     {
         CAnimBase* pAnimBase = GetAnimBase();
         RegisterCombatCallbacks();
-        Gob* pBody = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+        Gob* pBody = pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
         if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 && !IsLarge())
         {
             pBody->EnableControllingFrom("headbone", false);
         }
         pBody->SetForceAnimate(true);
-        if (pAnimBase->GetModel(ANIMBASE_MODEL_HEAD))
+        if (pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD))
         {
-            pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(true);
+            pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD)->SetForceAnimate(true);
             if (g_pAppBase->GetCampaign()->GetHexGridSize() <= 0 && !IsLarge())
             {
-                pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->EnableControllingFrom("headbone", false);
+                pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD)->EnableControllingFrom("headbone", false);
             }
         }
         m_pCombatAnimation->Reset();
@@ -7626,17 +7626,17 @@ void CCreature::EndCombatMode(BOOL bKeepEffects)
             CAnimBase* pAnimBase = GetAnimBase();
             if (pAnimBase && m_pCombatSpellAnimationCallBack)
             {
-                Gob* pBody = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+                Gob* pBody = pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
                 pBody->DeregisterStringCallback(m_pCombatSpellAnimationCallBack);
                 m_pCombatSpellAnimationCallBack = NULL;
                 pBody->EnableControllingFrom("headbone", true);
                 if (!GetIsStunnedOrKnockedDown())
                 {
                     pBody->SetForceAnimate(false);
-                    if (pAnimBase->GetModel(ANIMBASE_MODEL_HEAD))
+                    if (pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD))
                     {
-                        pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(false);
-                        pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->EnableControllingFrom("headbone", true);
+                        pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD)->SetForceAnimate(false);
+                        pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD)->EnableControllingFrom("headbone", true);
                     }
                 }
             }
@@ -8918,7 +8918,7 @@ BOOL CCreature::ResolveTextureReplace(int nTexture)
 {
     BOOL bReplaced = FALSE;
     CAnimBase* pAnimBase = GetAnimBase();
-    if (pAnimBase && pAnimBase->GetModel(ANIMBASE_MODEL_BODY))
+    if (pAnimBase && pAnimBase->GetModel(CANIMBASE_CREATURE_BODY))
     {
         if (nTexture > 0)
         {
@@ -8927,10 +8927,10 @@ BOOL CCreature::ResolveTextureReplace(int nTexture)
             EXOASSERT(pTextures);
             Vector vColor(0.0f, 0.0f, 0.0f);
             pTextures->GetCExoStringEntry(nTexture, "Texture", &sTexture);
-            bReplaced = pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->SetLocalMaterial(sTexture.CStr());
-            if (bReplaced && pAnimBase->GetModel(ANIMBASE_MODEL_HEAD))
+            bReplaced = pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->SetLocalMaterial(sTexture.CStr());
+            if (bReplaced && pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD))
             {
-                bReplaced = pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->SetLocalMaterial(sTexture.CStr());
+                bReplaced = pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD)->SetLocalMaterial(sTexture.CStr());
             }
             if (bReplaced && pTextures->GetFLOATEntry(nTexture, "R", &vColor.m_fX) && pTextures->GetFLOATEntry(nTexture, "G", &vColor.m_fY) && pTextures->GetFLOATEntry(nTexture, "B", &vColor.m_fZ))
             {
@@ -8939,10 +8939,10 @@ BOOL CCreature::ResolveTextureReplace(int nTexture)
         }
         else
         {
-            pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->DeleteLocalMaterial();
-            if (pAnimBase->GetModel(ANIMBASE_MODEL_HEAD))
+            pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->DeleteLocalMaterial();
+            if (pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD))
             {
-                pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->DeleteLocalMaterial();
+                pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD)->DeleteLocalMaterial();
             }
             IlluminationRestore();
         }
@@ -8961,8 +8961,8 @@ void CCreature::SetTimeFactorOverall(float fFactor)
         return;
     }
     float fBaseSpeed = 1.0f;
-    Gob* pBody = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
-    Gob* pHead = GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD);
+    Gob* pBody = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
+    Gob* pHead = GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD);
     if (pBody)
     {
         fBaseSpeed = pBody->GetBaseAnimationSpeed();
@@ -9009,7 +9009,7 @@ void CCreature::SetTimeFactorProjectiles(float fFactor)
 
                 if (pProjectile->m_pAnimBase)
                 {
-                    Gob* pModel = pProjectile->m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+                    Gob* pModel = pProjectile->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
                     if (pModel)
                     {
                         pModel->SetAnimationSpeed(fTimeFactor);
@@ -9152,8 +9152,8 @@ BOOL CCreature::IsTargetInYawRange(CGameObject* pTarget, BOOL bHalfRange)
 // PC 0x004B77C0
 void CCreature::EndLookAt()
 {
-    Gob* pHead = GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD);
-    Gob* pBody = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+    Gob* pHead = GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD);
+    Gob* pBody = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
 
     if (pHead)
     {
@@ -9173,8 +9173,8 @@ BOOL CCreature::LookAt(OBJECT_ID oidTarget, float fRange, BOOL bHalfRange)
     {
         return FALSE;
     }
-    Gob* pHead = GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD);
-    Gob* pBody = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+    Gob* pHead = GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD);
+    Gob* pBody = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
     if (!pHead && !pBody)
     {
         return FALSE;
@@ -9231,7 +9231,7 @@ BOOL CCreature::LookAt(OBJECT_ID oidTarget, float fRange, BOOL bHalfRange)
             break;
         case OBJECT_TYPE_PLACEABLE:
             pTargetAnimBase = pObject->AsCArtPlaceable()->GetAnimBase();
-            if (!pTargetAnimBase->GetModel(ANIMBASE_MODEL_BODY))
+            if (!pTargetAnimBase->GetModel(CANIMBASE_CREATURE_BODY))
             {
                 return FALSE;
             }
@@ -9252,11 +9252,11 @@ BOOL CCreature::LookAt(OBJECT_ID oidTarget, float fRange, BOOL bHalfRange)
     m_oidLookAtTarget = oidTarget;
     if (pHead)
     {
-        pHead->BeginLookAtAnimate(pTargetAnimBase->GetModel(ANIMBASE_MODEL_BODY), sNode.CStr(), m_sLookAtNode.CStr(), m_fLookAtYawRange + 5.0f, m_fLookAtPitchRange, LOOKAT_BLEND_TIME, fRange);
+        pHead->BeginLookAtAnimate(pTargetAnimBase->GetModel(CANIMBASE_CREATURE_BODY), sNode.CStr(), m_sLookAtNode.CStr(), m_fLookAtYawRange + 5.0f, m_fLookAtPitchRange, LOOKAT_BLEND_TIME, fRange);
     }
     if (pBody)
     {
-        pBody->BeginLookAtAnimate(pTargetAnimBase->GetModel(ANIMBASE_MODEL_BODY), sNode.CStr(), m_sLookAtNode.CStr(), m_fLookAtYawRange + 5.0f, m_fLookAtPitchRange, LOOKAT_BLEND_TIME, fRange);
+        pBody->BeginLookAtAnimate(pTargetAnimBase->GetModel(CANIMBASE_CREATURE_BODY), sNode.CStr(), m_sLookAtNode.CStr(), m_fLookAtYawRange + 5.0f, m_fLookAtPitchRange, LOOKAT_BLEND_TIME, fRange);
     }
     return TRUE;
 }
@@ -11397,26 +11397,26 @@ void CCreature::SetStatus(unsigned short nStatus, BOOL bSet, unsigned long nFlag
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_FOCUS_MODE);
             }
             g_pExoSound->ActivateSlowMode(1.0f, TRUE, FALSE);
-            if (GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+            if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
             {
-                GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetMotionTrail(TRUE);
+                GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetMotionTrail(TRUE);
             }
-            if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+            if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
             {
-                GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetMotionTrail(TRUE);
+                GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetMotionTrail(TRUE);
             }
         }
         else
         {
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FOCUS_MODE);
             g_pExoSound->DeactivateSlowMode(TRUE, FALSE);
-            if (GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+            if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
             {
-                GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetMotionTrail(FALSE);
+                GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetMotionTrail(FALSE);
             }
-            if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+            if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
             {
-                GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetMotionTrail(FALSE);
+                GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetMotionTrail(FALSE);
             }
         }
         g_pAppBase->UpdateGlobalSaturationSetting();
@@ -11471,7 +11471,7 @@ void CCreature::ClearEffect(int nEffectType)
 // PC 0x004B8280
 void CCreature::SetWalkAnimation()
 {
-    if (m_bEnableOrientationChange)
+    if (m_bEnableOrientationChanges)
     {
         ClearBit(GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
         m_cAnimationController.SetAnimation(0, 1.0f, FALSE);
@@ -11481,7 +11481,7 @@ void CCreature::SetWalkAnimation()
 // Dead code: not in the PC executable
 void CCreature::SetJogAnimation()
 {
-    if (m_bEnableOrientationChange)
+    if (m_bEnableOrientationChanges)
     {
         ClearBit(GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
         m_cAnimationController.SetAnimation(ANIMATION_JOG, 1.0f, FALSE);
@@ -11502,7 +11502,7 @@ void CCreature::SetPauseAnimation(BOOL bCheckAnimation)
             int nFlags = 0;
             if (bCheckAnimation)
             {
-                Gob* pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+                Gob* pModel = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
                 if (pModel->GetNumberAnimations() > 0)
                 {
                     char* sName;
@@ -11518,7 +11518,7 @@ void CCreature::SetPauseAnimation(BOOL bCheckAnimation)
                 }
             }
 
-            if (m_bEnableOrientationChange)
+            if (m_bEnableOrientationChanges)
             {
                 ClearBit(GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
                 m_cAnimationController.SetAnimation(ANIMATION_PAUSE, 1.0f, nFlags);
@@ -13713,9 +13713,9 @@ void CCreature::SetEmotion(ECreatureEmotions eEmotion, BOOL bHeld, float fDelay)
     }
     if (GetAnimBase())
     {
-        GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetEmotionalState(m_eEmotion);
-        Gob* pBody = m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
-        Gob* pHead = m_pAnimBase->GetModel(ANIMBASE_MODEL_HEAD);
+        GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetEmotionalState(m_eEmotion);
+        Gob* pBody = m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
+        Gob* pHead = m_pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD);
         int i;
         if (eEmotion == CREATURE_EMOTION_RESET)
         {
@@ -14207,7 +14207,7 @@ BOOL CCreature::SetOverrideBodyMaterial(int nMaterial)
     C2DA* pBodyMaterials = g_pRules->Get2DArrays()->Get2DA(TWODA_BODYOVERMATS);
     if (pBodyMaterials)
     {
-        Gob* pModel = GetAnimBase() ? GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) : NULL;
+        Gob* pModel = GetAnimBase() ? GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY) : NULL;
         if (pModel)
         {
             CExoString sBody;
@@ -14249,7 +14249,7 @@ BOOL CCreature::SetOverrideHeadMaterial(int nMaterial)
     {
         return FALSE;
     }
-    Gob* pModel = GetAnimBase() ? GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) : NULL;
+    Gob* pModel = GetAnimBase() ? GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD) : NULL;
     BOOL bHeadModel = FALSE;
     CExoString sColumn("Head");
     if (!pModel)
@@ -14259,7 +14259,7 @@ BOOL CCreature::SetOverrideHeadMaterial(int nMaterial)
             return TRUE;
         }
         sColumn = sColumn + m_nOverrideBody;
-        pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+        pModel = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
         pBodyMaterials->GetCExoStringEntry(GetAppearanceType(), sColumn, &sMaterial);
     }
     else
@@ -15142,18 +15142,18 @@ void CCreature::RemoveTemporaryStyle(int nIndex)
 void CCreature::LoadSharedCombatStuntmodel()
 {
     EXOASSERTMSG(GetAnimBase(), "Animbase doesn't exist. We're in trouble.");
-    if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+    if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
     {
-        if (IsStuntModelValid("S_Combat_", GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD), FALSE))
+        if (IsStuntModelValid("S_Combat_", GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD), FALSE))
         {
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->LoadAddInAnimations("S_Combat_", 0);
+            GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->LoadAddInAnimations("S_Combat_", 0);
         }
     }
-    if (GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+    if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
     {
-        if (IsStuntModelValid("S_Combat_", GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY), FALSE))
+        if (IsStuntModelValid("S_Combat_", GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY), FALSE))
         {
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->LoadAddInAnimations("S_Combat_", 0);
+            GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->LoadAddInAnimations("S_Combat_", 0);
         }
     }
 }
@@ -15170,9 +15170,9 @@ BOOL CCreature::SetCombatForceAnimate(CCreature* pAttacker, CCreature* pTarget)
 
     if (!GetIsStunnedOrKnockedDown())
     {
-        if (GetAnimBase() && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+        if (GetAnimBase() && GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
         {
-            Gob* pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+            Gob* pModel = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
             if (!pModel->IsInViewVolume() || pModel->GetLODAlpha() == 0.0f)
             {
                 if (GetIsSelectedHenchman())
@@ -15194,10 +15194,10 @@ BOOL CCreature::SetCombatForceAnimate(CCreature* pAttacker, CCreature* pTarget)
             }
         }
 
-        GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(bForceAnimate);
-        if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+        GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetForceAnimate(bForceAnimate);
+        if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
         {
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(bForceAnimate);
+            GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetForceAnimate(bForceAnimate);
         }
     }
 
@@ -15313,7 +15313,7 @@ BOOL CCreature::RemoveStyleRIM(int nStyle)
 {
     if (GetAnimBase() != NULL)
     {
-        if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) == NULL && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) == NULL)
+        if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD) == NULL && GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY) == NULL)
         {
             return FALSE;
         }
@@ -15494,13 +15494,13 @@ void CCreature::UpdateIsAllowedToFade(bool bAllowed)
 {
     if (m_pAnimBase)
     {
-        if (m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))
+        if (m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY))
         {
-            m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->SetLODFadingEnabled(bAllowed);
+            m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->SetLODFadingEnabled(bAllowed);
         }
-        if (m_pAnimBase->GetModel(ANIMBASE_MODEL_HEAD))
+        if (m_pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD))
         {
-            m_pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->SetLODFadingEnabled(bAllowed);
+            m_pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD)->SetLODFadingEnabled(bAllowed);
         }
     }
 }
@@ -15652,8 +15652,8 @@ void CCreature::IlluminationRestore()
 {
     if (m_pAnimBase)
     {
-        Gob* pHeadModel = m_pAnimBase->GetModel(ANIMBASE_MODEL_HEAD);
-        Gob* pBodyModel = m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+        Gob* pHeadModel = m_pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD);
+        Gob* pBodyModel = m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
 
         if (pHeadModel && m_pHeadModelPartIllumination)
         {
@@ -15999,8 +15999,8 @@ void CCreature::IlluminationSet(Vector vColor, float fDuration)
     {
         if (m_pAnimBase)
         {
-            Gob* pHeadModel = m_pAnimBase->GetModel(ANIMBASE_MODEL_HEAD);
-            Gob* pBodyModel = m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+            Gob* pHeadModel = m_pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD);
+            Gob* pBodyModel = m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
 
             if (pHeadModel)
             {
@@ -16044,8 +16044,8 @@ BOOL CCreature::AttachAreaStuntModel()
     {
         return FALSE;
     }
-    Gob* pBody = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
-    Gob* pHead = GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD);
+    Gob* pBody = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
+    Gob* pHead = GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD);
     if (!pBody)
     {
         return FALSE;
@@ -16124,7 +16124,7 @@ BOOL CCreature::IsMoving()
 // PC 0x004B9040
 void CCreature::ControlCreatureAlpha()
 {
-    if (!g_pAppBase->GetCampaign()->GetCamera() || !g_pAppBase->GetCampaign()->GetPlayerCreature() || !GetAnimBase() || !GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+    if (!g_pAppBase->GetCampaign()->GetCamera() || !g_pAppBase->GetCampaign()->GetPlayerCreature() || !GetAnimBase() || !GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
     {
         return;
     }
@@ -16132,7 +16132,7 @@ void CCreature::ControlCreatureAlpha()
     if (m_bScriptFade)
     {
         //
-        if (GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetModAlpha() == m_fDestAlpha)
+        if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetModAlpha() == m_fDestAlpha)
         {
             m_bScriptFade = FALSE;
         }
@@ -16141,12 +16141,12 @@ void CCreature::ControlCreatureAlpha()
 
     if (g_pAppBase->GetCampaign()->GetHexGridSize() > 0)
     {
-        if (GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetModAlpha() < m_fDestAlpha)
+        if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetModAlpha() < m_fDestAlpha)
         {
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(m_fDestAlpha);
-            if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+            GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetModAlpha(m_fDestAlpha);
+            if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
             {
-                GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(m_fDestAlpha);
+                GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetModAlpha(m_fDestAlpha);
             }
         }
         return;
@@ -16165,10 +16165,10 @@ void CCreature::ControlCreatureAlpha()
         if (m_fDestAlpha > MIN_CREATURE_ALPHA)
         {
             float fAlpha = (m_fDestAlpha - MIN_CREATURE_ALPHA) / fRadius * fDistance + MIN_CREATURE_ALPHA;
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(fAlpha);
-            if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+            GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetModAlpha(fAlpha);
+            if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
             {
-                GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(fAlpha);
+                GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetModAlpha(fAlpha);
             }
             float fPlayerDistance = magnitude(m_cPositional.GetPosition() - g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.GetPosition());
             if (GetPersonalSpace() > fPlayerDistance && GetCGameObject_AI()->GetCurrentActionId() != ACTION_PLAYANIMATION)
@@ -16181,12 +16181,12 @@ void CCreature::ControlCreatureAlpha()
             }
         }
     }
-    else if (GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetModAlpha() < m_fDestAlpha)
+    else if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetModAlpha() < m_fDestAlpha)
     {
-        GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(m_fDestAlpha);
-        if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+        GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetModAlpha(m_fDestAlpha);
+        if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
         {
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(m_fDestAlpha);
+            GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetModAlpha(m_fDestAlpha);
         }
     }
 }
@@ -16207,10 +16207,10 @@ void CCreature::NormalizeHeight(float fHeight)
         {
             if (GetAnimBase())
             {
-                GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetObjectScale(fHeight - (fScale - fHeight), true);
-                if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetObjectScale(fHeight - (fScale - fHeight), true);
+                if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
                 {
-                    GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetObjectScale(fHeight - (fScale - fHeight), true);
+                    GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetObjectScale(fHeight - (fScale - fHeight), true);
                 }
             }
         }
@@ -16218,10 +16218,10 @@ void CCreature::NormalizeHeight(float fHeight)
         {
             if (GetAnimBase())
             {
-                GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetObjectScale(fHeight - fScale + fHeight, true);
-                if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetObjectScale(fHeight - fScale + fHeight, true);
+                if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
                 {
-                    GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetObjectScale(fHeight - fScale + fHeight, true);
+                    GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetObjectScale(fHeight - fScale + fHeight, true);
                 }
             }
         }
@@ -16231,13 +16231,13 @@ void CCreature::NormalizeHeight(float fHeight)
 // PC 0x004B9460
 void CCreature::ResetHeight()
 {
-    if (GetAnimBase() && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+    if (GetAnimBase() && GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
     {
-        GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetObjectScale(1.0f, true);
+        GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetObjectScale(1.0f, true);
 
-        if (GetAnimBase() && GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+        if (GetAnimBase() && GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
         {
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetObjectScale(1.0f, true);
+            GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetObjectScale(1.0f, true);
         }
     }
 }

@@ -1069,7 +1069,7 @@ struct CExoKeyFileHeader
     unsigned long nFileType;
     unsigned long nVersion;
     unsigned long nBifCount;
-    unsigned long nKeyCount;
+    unsigned long nKeys;
     unsigned long nBifTableOffset;
     unsigned long nKeyTableOffset;
 };

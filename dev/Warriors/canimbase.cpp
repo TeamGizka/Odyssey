@@ -140,7 +140,7 @@ BOOL CAnimBase::ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned c
     char sNewName[20];
     char sOldName[20];
 
-    if (m_pModel == NULL || nModel != ANIMBASE_MODEL_BODY)
+    if (m_pModel == NULL || nModel != CANIMBASE_CREATURE_BODY)
     {
         return FALSE;
     }
@@ -163,7 +163,7 @@ BOOL CAnimBase::RestoreTexture()
     {
         return FALSE;
     }
-    ReplaceTexture("", m_cResRef, FALSE, ANIMBASE_MODEL_BODY);
+    ReplaceTexture("", m_cResRef, FALSE, CANIMBASE_CREATURE_BODY);
     return TRUE;
 }
 
@@ -326,7 +326,7 @@ Vector CAnimBase::GetOrientation()
 // PC 0x004FF820
 void CAnimBase::UnloadModel(unsigned char nSlot)
 {
-    if (m_pModel && nSlot == ANIMBASE_MODEL_BODY)
+    if (m_pModel && nSlot == CANIMBASE_CREATURE_BODY)
     {
         AttachToScene(NULL);
         delete m_pModel;
@@ -409,7 +409,7 @@ BOOL CAnimBase::SetEnvMap(int nType, BOOL bAll, CResRef cEnvMap, unsigned char n
 {
     char sName[20];
 
-    if (m_pModel == NULL || nModel != ANIMBASE_MODEL_BODY)
+    if (m_pModel == NULL || nModel != CANIMBASE_CREATURE_BODY)
     {
         return FALSE;
     }

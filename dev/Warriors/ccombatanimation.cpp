@@ -2667,7 +2667,7 @@ void CCombatAnimation::RemoveStuntModel(int nStyle)
         return;
     }
     sStuntModel = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr();
-    Gob* pModel = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+    Gob* pModel = pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
     CCombat* pCombat = g_pAppBase->GetCombat();
     if (pModel)
     {
@@ -2681,7 +2681,7 @@ void CCombatAnimation::RemoveStuntModel(int nStyle)
             pModel->SetForceAnimate(false);
         }
     }
-    pModel = pAnimBase->GetModel(ANIMBASE_MODEL_HEAD);
+    pModel = pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD);
     if (pModel)
     {
         if (pModel->IsAddInAnimationLoaded(sStuntModel.CStr()))

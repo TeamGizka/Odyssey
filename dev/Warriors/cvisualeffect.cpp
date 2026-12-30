@@ -415,11 +415,11 @@ BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot
     {
         m_oidCreator = OBJECT_INVALID;
         m_pAnimBase = new CAnimBaseVisualEffect();
-        if ((m_pAnimBase == NULL || !m_pAnimBase->LoadModel(sModel, ANIMBASE_MODEL_BODY)) && !bCameraShake)
+        if ((m_pAnimBase == NULL || !m_pAnimBase->LoadModel(sModel, CANIMBASE_CREATURE_BODY)) && !bCameraShake)
         {
             return FALSE;
         }
-        m_pModel = m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+        m_pModel = m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
         if (m_pModel == NULL && !bCameraShake)
         {
             return FALSE;
@@ -431,7 +431,7 @@ BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot
     {
         if (pCreator)
         {
-            pModel = pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+            pModel = pCreator->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
             if (pModel && !pModel->GetPart(m_sCreatorNode.CStr()))
             {
                 m_sCreatorNode = "root";
@@ -439,7 +439,7 @@ BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot
         }
         if (pTarget->GetAnimBase())
         {
-            pModel = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+            pModel = pTarget->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
         }
         if (pModel && !pModel->GetPart(m_sTargetNode.CStr()))
         {
@@ -503,7 +503,7 @@ BOOL CVisualEffect::FireAndForget(CResRef& cModel, EffectLodability eLod, const 
     m_pArea = NULL;
     if (pTarget->GetAnimBase())
     {
-        CAurObject* pModel = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+        CAurObject* pModel = pTarget->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
         if (pModel && !pModel->GetPart(m_sTargetNode.CStr()))
         {
             m_sTargetNode = "root";
@@ -537,7 +537,7 @@ void CVisualEffect::UnloadVisualEffect()
     UnloadHardCodedVisualEffect();
     if (m_pAnimBase)
     {
-        m_pAnimBase->UnloadModel(ANIMBASE_MODEL_BODY);
+        m_pAnimBase->UnloadModel(CANIMBASE_CREATURE_BODY);
         delete m_pAnimBase;
         m_pAnimBase = NULL;
     }
@@ -567,7 +567,7 @@ BOOL CVisualEffect::ShowVisualEffect(BOOL bForce)
         CGameObject* pTarget = GetTargetGameObject();
         if (pTarget && pTarget->GetAnimBase())
         {
-            CAurObject* pTargetModel = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+            CAurObject* pTargetModel = pTarget->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
             if (pTargetModel)
             {
                 if (m_pModel)
@@ -905,7 +905,7 @@ void CVisualEffect::ApplyTextureReplace()
     if (pAnimBase)
     {
         pTarget->AsCCreature();
-        pAnimBase->ReplaceTexture("", m_sProgTexture, FALSE, ANIMBASE_MODEL_BODY);
+        pAnimBase->ReplaceTexture("", m_sProgTexture, FALSE, CANIMBASE_CREATURE_BODY);
     }
 }
 
@@ -918,8 +918,8 @@ void CVisualEffect::ApplyEnvironmentMap()
         CAnimBase* pAnimBase = pTarget->GetAnimBase();
         if (pAnimBase)
         {
-            pAnimBase->ReplaceTexture("", "", FALSE, ANIMBASE_MODEL_BODY);
-            pAnimBase->SetEnvMap(1, FALSE, m_sProgTexture, ANIMBASE_MODEL_BODY);
+            pAnimBase->ReplaceTexture("", "", FALSE, CANIMBASE_CREATURE_BODY);
+            pAnimBase->SetEnvMap(1, FALSE, m_sProgTexture, CANIMBASE_CREATURE_BODY);
         }
     }
 }
@@ -1148,7 +1148,7 @@ void CVisualEffect::RestoreObjectPosition()
     CGameObject* pTarget = GetTargetGameObject();
     if (pTarget)
     {
-        pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetPartLocalPosition("root", Vector(0.0f, 0.0f, 0.0f), Quaternion());
+        pTarget->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetPartLocalPosition("root", Vector(0.0f, 0.0f, 0.0f), Quaternion());
     }
 }
 
@@ -1206,7 +1206,7 @@ void CVisualEffect::ReAttachVisualEffect()
     {
         return;
     }
-    CAurObject* pTargetModel = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+    CAurObject* pTargetModel = pTarget->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
     if (pTargetModel)
     {
         m_bAttached = TRUE;
@@ -1247,8 +1247,8 @@ void CVisualEffect::AttachBeam()
     CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(m_oidCreator);
     if (pTarget && pCreator && m_pEffectModel)
     {
-        m_pEffectModel->AttachToObject(pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY), m_sCreatorNode.CStr(), 0, 0);
-        m_pEffectModel->ReattachReference(pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY), m_sTargetNode.CStr());
+        m_pEffectModel->AttachToObject(pCreator->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY), m_sCreatorNode.CStr(), 0, 0);
+        m_pEffectModel->ReattachReference(pTarget->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY), m_sTargetNode.CStr());
     }
 }
 

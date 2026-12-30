@@ -798,7 +798,7 @@ void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, 
             CWalkToPoint* pWalkTo = pObject->AsCArtPlaceable()->GetNearestWalkTo(vPosition);
             if (pWalkTo)
             {
-                Quaternion qOrientation = pObject->AsCArtPlaceable()->m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetOrientation();
+                Quaternion qOrientation = pObject->AsCArtPlaceable()->m_cAnimBase.GetModel(CANIMBASE_CREATURE_BODY)->GetOrientation();
                 vTarget = pWalkTo->GetWorldPosition(pObject->GetPosition(), qOrientation);
                 fRadius = 0.0f;
                 if (((CResFSM*)pObject->AsCArtPlaceable()->m_pResArtPlaceable)->m_cFSM.m_nClass == 1)
@@ -2532,7 +2532,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned long nObjectType, const 
             CWalkToPoint* pWalkToPoint = pObject->AsCArtPlaceable()->m_pWalkToPoint;
             if (pWalkToPoint)
             {
-                Gob* pModel = pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+                Gob* pModel = pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
                 vTemp = pWalkToPoint->GetWorldPosition(pObject->GetPosition(), pModel->GetOrientation());
             }
             else

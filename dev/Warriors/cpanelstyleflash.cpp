@@ -43,7 +43,7 @@ void CPanelStyleFlash::Flash(CResRef cIcon, CGuiExtent cExtent)
         CAnimBase* pAnimBase = pPlayer->GetAnimBase();
         if (pAnimBase != NULL)
         {
-            Gob* pModel = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+            Gob* pModel = pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
             if (pModel != NULL)
             {
                 pScene = pModel->GetScene();

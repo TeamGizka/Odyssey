@@ -345,7 +345,7 @@ void PartEmitter::ResetDefaultValues()
     m_fLightningScale = pNode->m_fLightningScale;
     m_fLightningSubDivisions = pNode->m_fLightningSubDivisions;
     m_fLightningZigZag = pNode->m_fLightningZigZag;
-    m_fBirthRateRandom = pNode->m_fBirthRateRandom;
+    m_fRandomBirthRate = pNode->m_fRandomBirthRate;
     m_fTargetSize = pNode->m_fTargetSize;
     m_fNumControlPoints = pNode->m_fNumControlPoints;
     m_fControlPointRadius = pNode->m_fControlPointRadius;
@@ -578,7 +578,7 @@ PartEmitter::PartEmitter(MdlNode* pNode)
     m_fLightningScale = 0.0f;
     m_fLightningSubDivisions = 0.0f;
     m_fLightningZigZag = 0.0f;
-    m_fBirthRateRandom = 0.0f;
+    m_fRandomBirthRate = 0.0f;
     m_fTargetSize = 0.0f;
     m_fNumControlPoints = 1.0f;
     m_fControlPointRadius = 0.0f;
@@ -2673,7 +2673,7 @@ void FountainEmitter::Update(float fTimeStep)
     AgeParticles(fTimeStep);
 
     int nVariation;
-    roundToInt(nVariation, m_fBirthRateRandom);
+    roundToInt(nVariation, m_fRandomBirthRate);
     if (nVariation > 0)
     {
         fBirthRate += rand() % (2 * nVariation) - nVariation;

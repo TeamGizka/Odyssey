@@ -1254,13 +1254,13 @@ char* SetPlayerTrail(char* sArguments)
     {
         return "No Player!";
     }
-    if (pPlayer->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+    if (pPlayer->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
     {
-        pPlayer->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetMotionTrail(bEnable);
+        pPlayer->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetMotionTrail(bEnable);
     }
-    if (pPlayer->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+    if (pPlayer->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
     {
-        pPlayer->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetMotionTrail(bEnable);
+        pPlayer->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetMotionTrail(bEnable);
     }
     return "Success!";
 }
@@ -1274,7 +1274,7 @@ void CPlayerCreature::Deactivate(BOOL bKeepActive)
     CCreature::Deactivate(bKeepActive);
     if (m_pAnimBase)
     {
-        m_pAnimBase->UnloadModel(ANIMBASE_MODEL_HEAD);
+        m_pAnimBase->UnloadModel(CANIMBASE_CREATURE_HEAD);
     }
     delete m_pAnimBase;
     m_pAnimBase = NULL;
@@ -1919,8 +1919,8 @@ void CPlayerCreature::Update()
     CAnimBase* pAnimBase = GetAnimBase();
     if (pAnimBase)
     {
-        pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(true);
-        CAurObject* pHead = pAnimBase->GetModel(ANIMBASE_MODEL_HEAD);
+        pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->SetForceAnimate(true);
+        CAurObject* pHead = pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD);
         if (pHead)
         {
             pHead->SetForceAnimate(true);
@@ -2009,8 +2009,8 @@ void CPlayerCreature::UpdateHenchman()
                 bRun = TRUE;
             }
             if (pHenchman->GetAnimBase() &&
-                (pHenchman->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->IsInViewVolume() ||
-                 pHenchman->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->CheckPositionInView(*pBreadcrumb, g_pAppBase->GetCampaign()->GetCamera())))
+                (pHenchman->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->IsInViewVolume() ||
+                 pHenchman->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->CheckPositionInView(*pBreadcrumb, g_pAppBase->GetCampaign()->GetCamera())))
             {
                 if (m_nCombatState && !m_pCamTransitionManager->m_bInvulnerable)
                 {
@@ -2301,8 +2301,8 @@ void CPlayerCreature::UpdateBreadcrumbs()
 // PC 0x004E64F0
 void CPlayerCreature::ResetPhysicalStates()
 {
-    Gob* pHead = GetAnimBase() ? GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) : NULL;
-    Gob* pBody = GetAnimBase() ? GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) : NULL;
+    Gob* pHead = GetAnimBase() ? GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD) : NULL;
+    Gob* pBody = GetAnimBase() ? GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY) : NULL;
     if (pBody)
     {
         pBody->ResetPhysicalStates();
@@ -6161,7 +6161,7 @@ BOOL CPlayerCreature::ActivateHenchman(int nHenchman, int nSubtype, Vector& vPos
         pHenchman->Transform(nAppearance, -1);
         if (pHenchman->GetAnimBase())
         {
-            pHenchman->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("pause", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f);
+            pHenchman->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->PlayAnimation("pause", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f);
         }
     }
     return TRUE;
@@ -6343,10 +6343,10 @@ void CPlayerCreature::ActivateHenchmenCombatMode(int nHenchman)
                 if (pHenchman->GetAnimBase())
                 {
                     pHenchman->GetCGameObject_VisualEffects()->Create(VFX_HENCHMAN_APPEAR, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
-                    pHenchman->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
-                    if (pHenchman->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                    pHenchman->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetModAlpha(0.0f);
+                    if (pHenchman->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
                     {
-                        pHenchman->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
+                        pHenchman->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetModAlpha(0.0f);
                     }
                     pHenchman->GetAnimBase()->FadeAlpha(1.0f, 0.5f);
                 }
@@ -6466,10 +6466,10 @@ void CPlayerCreature::CleanHenchmenCombatMode(int nHenchman, BOOL bPlayTransitio
                         if (pPrevious->GetAnimBase())
                         {
                             pPrevious->GetCGameObject_VisualEffects()->Create(VFX_HENCHMAN_APPEAR, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
-                            pPrevious->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
-                            if (pPrevious->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                            pPrevious->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetModAlpha(0.0f);
+                            if (pPrevious->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
                             {
-                                pPrevious->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
+                                pPrevious->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetModAlpha(0.0f);
                             }
                             pPrevious->GetAnimBase()->FadeAlpha(1.0f, 0.5f);
                         }
@@ -6557,10 +6557,10 @@ void CPlayerCreature::TransformHenchman(int nHenchman, int nNewHenchman)
             pNewHenchman->GetCGameObject_VisualEffects()->Create(VFX_HENCHMAN_APPEAR, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
             if (pNewHenchman->GetAnimBase())
             {
-                pNewHenchman->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
-                if (pNewHenchman->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                pNewHenchman->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->SetModAlpha(0.0f);
+                if (pNewHenchman->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
                 {
-                    pNewHenchman->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
+                    pNewHenchman->GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetModAlpha(0.0f);
                 }
                 pNewHenchman->GetAnimBase()->FadeAlpha(1.0f, 0.5f);
             }
@@ -8380,7 +8380,7 @@ void CPlayerCreature::ControlPlayerAlpha()
     {
         int nType = g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType();
         if ((nType == BEHAVIOUR_TYPE_EXPLORE_CAMERA || nType == BEHAVIOUR_TYPE_COMBAT_CAMERA) &&
-            GetAnimBase() && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+            GetAnimBase() && GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
         {
             float fMinimumAlpha = PLAYER_EXPLORE_ALPHA;
             float fDistance = PLAYER_EXPLORE_FADE_DISTANCE;
@@ -8389,7 +8389,7 @@ void CPlayerCreature::ControlPlayerAlpha()
                 fMinimumAlpha = PLAYER_COMBAT_ALPHA;
                 fDistance = PLAYER_COMBAT_FADE_DISTANCE;
             }
-            Gob* pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+            Gob* pModel = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
             Vector vToPlayer = m_cPositional.GetPosition() - g_pAppBase->GetCampaign()->GetCamera()->GetPosition();
             vToPlayer.m_fZ = 0.0f;
             float fCameraDistance = fastmag(vToPlayer) - GetPersonalSpace();
@@ -8424,9 +8424,9 @@ void CPlayerCreature::ControlPlayerAlpha()
                 fAlpha = min(fAlpha, m_pCamTransitionManager->GetPlayerAlpha());
                 fAlpha = max(fAlpha, fMinimumAlpha);
                 pModel->SetModAlpha(fAlpha);
-                if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                if (GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD))
                 {
-                    GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(fAlpha);
+                    GetAnimBase()->GetModel(CANIMBASE_CREATURE_HEAD)->SetModAlpha(fAlpha);
                 }
             }
         }
@@ -8501,9 +8501,9 @@ float CPlayerCreature::GetMaxDyingAnimLength()
                     int nAnimation = pCreature->m_pCombatAnimation->GetCurrentAnimationIndex();
                     int nStyle = pCreature->GetCurrentStyle();
                     char* szAnimation = (g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetStyleStorage(nStyle) ? g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_sAnim.CStr() : NULL);
-                    if (pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+                    if (pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
                     {
-                        Gob* pModel = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+                        Gob* pModel = pCreature->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
                         float fTime;
                         float fTotal;
                         int nFlags;
@@ -8762,8 +8762,8 @@ void CPlayerCreature::PlayReadyToPauseAnimation()
             {
                 char* szAnimation = g_pAppBase->GetCombat()->GetMoveName(nAnimation, GetCurrentStyle());
                 float fLength;
-                if (GetAnimBase() && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) &&
-                    GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimationInfo(szAnimation, &fLength))
+                if (GetAnimBase() && GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY) &&
+                    GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetAnimationInfo(szAnimation, &fLength))
                 {
                     fSpeed = min(READY_TO_PAUSE_MAX_SPEED, fLength / fDyingLength);
                 }

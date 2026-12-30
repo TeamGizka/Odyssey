@@ -221,7 +221,7 @@ char* CCdFighter::m_PartNamesAuxDweller[] =
 // Dead code: not in the PC executable
 CCdFighter::CCdFighter()
 {
-    m_ppParts = m_apFighterParts;
+    m_Parts = m_apFighterParts;
     m_nParts = 11;
     m_ppNames = m_PartNamesAux;
     memset(m_apFighterParts, 0, sizeof(m_apFighterParts));
@@ -231,7 +231,7 @@ CCdFighter::CCdFighter()
 CCdFighter::CCdFighter(CCreature* pCreature, int nSkeleton)
 {
     memset(m_apFighterParts, 0, sizeof(m_apFighterParts));
-    m_ppParts = m_apFighterParts;
+    m_Parts = m_apFighterParts;
     switch (nSkeleton)
     {
         case SKELETON_TYPE_HUMAN:

@@ -903,9 +903,9 @@ Vector CCutsceneCamera::GetHeadPosition(CGameObject* pObject, BOOL bAnimated)
     {
         sBone = "camerahook";
     }
-    if (pObject->IsActive() && pObject->AsCCreature() && pObject->AsCCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(sBone.CStr(), &vPosition, &qOrientation))
+    if (pObject->IsActive() && pObject->AsCCreature() && pObject->AsCCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetPartPosition(sBone.CStr(), &vPosition, &qOrientation))
     {
-        pObject->AsCCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(sBone.CStr(), &vPosition, &qOrientation);
+        pObject->AsCCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetPartPosition(sBone.CStr(), &vPosition, &qOrientation);
         vPosition.m_fZ += 0.025f;
     }
     else if (pObject->GetCGameObject_Positional())

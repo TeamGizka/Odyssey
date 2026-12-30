@@ -602,14 +602,14 @@ BOOL CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, con
             return FALSE;
         }
     }
-    LoadAnimBase(sModel, ANIMBASE_MODEL_BODY);
+    LoadAnimBase(sModel, CANIMBASE_CREATURE_BODY);
     if (m_pAnimBase)
     {
         m_pAnimBase->AttachToScene(g_pAppBase->GetCampaign()->GetActiveArea()->GetScene());
     }
-    if (m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))
+    if (m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY))
     {
-        m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("travel01", 1.0f, 0, 0.0f);
+        m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->PlayAnimation("travel01", 1.0f, 0, 0.0f);
     }
 
     int nType = 0;
@@ -640,7 +640,7 @@ BOOL CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, con
             Quaternion qOrientation;
             g_pRules->Get2DArrays()->GetProjectileTable()->GetINTEntry(nBehavior, "SpawnPoint", &nSpawnPoint);
             g_pRules->Get2DArrays()->GetCreatureHooksTable()->GetCExoStringEntry(nSpawnPoint, "Hook", &sHook);
-            pOwner->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(sHook.CStr(), &vPosition, &qOrientation);
+            pOwner->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetPartPosition(sHook.CStr(), &vPosition, &qOrientation);
             pBehavior->SetCurrentPosition(vPosition);
             SetPositionFar(vPosition);
             Vector vDirection(0.0f, 0.0f, 0.0f);
@@ -667,7 +667,7 @@ BOOL CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, con
                         CAnimBase* pAnimBase = pTarget->GetAnimBase();
                         if (pAnimBase)
                         {
-                            Gob* pModel = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+                            Gob* pModel = pAnimBase->GetModel(CANIMBASE_CREATURE_BODY);
                             if (pModel)
                             {
                                 pModel->GetPartPosition(sTargetHook.CStr(), &vTarget, &qOrientation);
@@ -745,7 +745,7 @@ BOOL CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, con
             Quaternion qOrientation;
             g_pRules->Get2DArrays()->GetProjectileTable()->GetINTEntry(nBehavior, "SpawnPoint", &nSpawnPoint);
             g_pRules->Get2DArrays()->GetCreatureHooksTable()->GetCExoStringEntry(nSpawnPoint, "Hook", &sHook);
-            Gob* pModel = pOwner->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+            Gob* pModel = pOwner->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
             pModel->GetPartPosition(sHook.CStr(), &vPosition, &qOrientation);
             SetPositionFar(vPosition);
             pBehavior->SetCurrentPosition(vPosition);
@@ -769,7 +769,7 @@ BOOL CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, con
             Quaternion qOrientation;
             g_pRules->Get2DArrays()->GetProjectileTable()->GetINTEntry(nBehavior, "SpawnPoint", &nSpawnPoint);
             g_pRules->Get2DArrays()->GetCreatureHooksTable()->GetCExoStringEntry(nSpawnPoint, "Hook", &sHook);
-            Gob* pModel = pOwner->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+            Gob* pModel = pOwner->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
             pModel->GetPartPosition(sHook.CStr(), &vPosition, &qOrientation);
             SetPositionFar(vPosition);
             pBehavior->SetCurrentPosition(vPosition);
@@ -792,7 +792,7 @@ BOOL CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, con
             Quaternion qOrientation;
             g_pRules->Get2DArrays()->GetProjectileTable()->GetINTEntry(nBehavior, "SpawnPoint", &nSpawnPoint);
             g_pRules->Get2DArrays()->GetCreatureHooksTable()->GetCExoStringEntry(nSpawnPoint, "Hook", &sHook);
-            pOwner->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(sHook.CStr(), &vPosition, &qOrientation);
+            pOwner->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetPartPosition(sHook.CStr(), &vPosition, &qOrientation);
             pBehavior->SetCurrentPosition(vPosition);
             SetPositionFar(vPosition);
             Vector vDirection;
@@ -839,8 +839,8 @@ BOOL CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, con
                 CExoString sBeamModel;
                 g_pRules->Get2DArrays()->Get2DA(TWODA_PROJECTILES)->GetCExoStringEntry(nBehavior, "BeamModel", &sBeamModel);
                 m_pBeamModel = NewCAurObject(sBeamModel.CStr(), "beam", NULL, NULL, NULL);
-                m_pBeamModel->AttachToObject(pOwner->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY), sHook.CStr(), 0, 3);
-                m_pBeamModel->ReattachReference(m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY), m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetModelName());
+                m_pBeamModel->AttachToObject(pOwner->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY), sHook.CStr(), 0, 3);
+                m_pBeamModel->ReattachReference(m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY), m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->GetModelName());
             }
         }
     }
@@ -856,7 +856,7 @@ BOOL CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, con
             Quaternion qOrientation;
             g_pRules->Get2DArrays()->GetProjectileTable()->GetINTEntry(nBehavior, "SpawnPoint", &nSpawnPoint);
             g_pRules->Get2DArrays()->GetCreatureHooksTable()->GetCExoStringEntry(nSpawnPoint, "Hook", &sHook);
-            pOwner->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(sHook.CStr(), &vPosition, &qOrientation);
+            pOwner->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetPartPosition(sHook.CStr(), &vPosition, &qOrientation);
             pBehavior->SetCurrentPosition(vPosition);
             SetPositionFar(vPosition);
             Vector vDirection;
@@ -903,8 +903,8 @@ BOOL CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, con
                 CExoString sBeamModel;
                 g_pRules->Get2DArrays()->Get2DA(TWODA_PROJECTILES)->GetCExoStringEntry(nBehavior, "BeamModel", &sBeamModel);
                 m_pBeamModel = NewCAurObject(sBeamModel.CStr(), "beam", NULL, NULL, NULL);
-                m_pBeamModel->AttachToObject(pOwner->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY), sHook.CStr(), 0, 3);
-                m_pBeamModel->ReattachReference(m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY), m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetModelName());
+                m_pBeamModel->AttachToObject(pOwner->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY), sHook.CStr(), 0, 3);
+                m_pBeamModel->ReattachReference(m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY), m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->GetModelName());
             }
         }
     }
@@ -918,14 +918,14 @@ BOOL CProjectile::ResolveBehaviorsNonCreatureOwner(int nBehavior, const CObjectI
     CExoString sModel;
     g_pRules->Get2DArrays()->GetProjectileTable()->GetCExoStringEntry(nBehavior, "Model", &sModel);
     SetResRef(sModel.CStr());
-    LoadAnimBase(sModel, ANIMBASE_MODEL_BODY);
+    LoadAnimBase(sModel, CANIMBASE_CREATURE_BODY);
     if (m_pAnimBase)
     {
         m_pAnimBase->AttachToScene(g_pAppBase->GetCampaign()->GetActiveArea()->GetScene());
     }
-    if (m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))
+    if (m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY))
     {
-        m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("travel01", 1.0f, 0, 0.0f);
+        m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->PlayAnimation("travel01", 1.0f, 0, 0.0f);
     }
 
     int nType = 0;
@@ -1038,8 +1038,8 @@ void CProjectile::Update()
 {
     if (!m_bInFlight)
     {
-        if (!m_pAnimBase || !m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY) ||
-            (!m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("cessation", NULL, NULL) && !m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("expire", NULL, NULL)))
+        if (!m_pAnimBase || !m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY) ||
+            (!m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->GetAnimation("cessation", NULL, NULL) && !m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->GetAnimation("expire", NULL, NULL)))
         {
             g_pAppBase->GetCampaign()->DeleteGameObject(m_oidSelf);
         }
@@ -1189,15 +1189,15 @@ void CProjectile::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIV
         EXOASSERTMSG(pEvent, "CProjectile::EventHandler is processing an event without a CScriptEvent.");
         if (pEvent->GetType() == SCRIPTEVENT_TYPE_DESTROY)
         {
-            if (m_pAnimBase && m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))
+            if (m_pAnimBase && m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY))
             {
-                if (m_bExpired && !m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("expire", NULL, NULL))
+                if (m_bExpired && !m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->GetAnimation("expire", NULL, NULL))
                 {
-                    m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("expire", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f);
+                    m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->PlayAnimation("expire", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f);
                 }
-                else if (!m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("cessation", NULL, NULL))
+                else if (!m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->GetAnimation("cessation", NULL, NULL))
                 {
-                    m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("cessation", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f);
+                    m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->PlayAnimation("cessation", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f);
                 }
             }
 
@@ -1321,9 +1321,9 @@ BOOL CProjectileBehaviorBolt::Update(float fFrameTime)
     else
     {
         CCreature* pCreator = g_pAppBase->m_pCampaign->GetCreature(m_pProjectile->m_oidCreator);
-        if (pCreator && pCreator->GetAnimBase() && pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+        if (pCreator && pCreator->GetAnimBase() && pCreator->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
         {
-            CAurScene* pScene = pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetScene();
+            CAurScene* pScene = pCreator->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetScene();
             if (pScene)
             {
                 CHitInfo cHitInfo(0);
@@ -1464,7 +1464,7 @@ BOOL CProjectileBehaviorHoming::GetTargetPosition(Vector* pvPosition)
         g_pRules->Get2DArrays()->GetCreatureHooksTable()->GetCExoStringEntry(m_nTargetHook, "Hook", &sHook);
         Vector vPosition(0.0f, 0.0f, 0.0f);
         Quaternion qOrientation;
-        bFound = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(sHook.CStr(), &vPosition, &qOrientation);
+        bFound = pTarget->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetPartPosition(sHook.CStr(), &vPosition, &qOrientation);
         if (bFound && pvPosition)
         {
             *pvPosition = vPosition;
@@ -1529,13 +1529,13 @@ BOOL CProjectileBehaviorChain::Update(float fFrameTime)
     else
     {
         CCreature* pCreator = g_pAppBase->m_pCampaign->GetCreature(m_pProjectile->m_oidCreator);
-        if (pCreator && pCreator->GetAnimBase() && pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+        if (pCreator && pCreator->GetAnimBase() && pCreator->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY))
         {
             CHitInfo cHitInfo(0);
             cHitInfo.m_nType = CHitInfo::HIT_STATIC;
             cHitInfo.m_bIgnoreCutSceneObjects = TRUE;
             Vector vHit(0.0f, 0.0f, 0.0f);
-            if (pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetScene()->HitCheck(vStart, vEnd, &vHit, &cHitInfo))
+            if (pCreator->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetScene()->HitCheck(vStart, vEnd, &vHit, &cHitInfo))
             {
                 m_bHit = TRUE;
             }

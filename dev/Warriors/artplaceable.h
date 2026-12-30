@@ -212,7 +212,7 @@ public:
     BOOL GetIsOpen() { return strstr(((CResFSM*)m_pResArtPlaceable)->m_cFSM.GetStateTag(m_nState), "OPEN") != NULL; }
     int GetKeyItemId() { return m_nKeyItemId; }
     // PC 0x0045EB80
-    Quaternion GetAuroraOrientation() { return m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetOrientation(); }
+    Quaternion GetAuroraOrientation() { return m_cAnimBase.GetModel(CANIMBASE_CREATURE_BODY)->GetOrientation(); }
     //
     //
     CArtPlaceableMesh* GetSurfaceMesh() { return m_pPlaceableMesh; }
@@ -285,9 +285,9 @@ public:
     float GetDefaultAlpha() { return m_fDefaultAlpha; }
     void StoreAlpha()
     {
-        if (m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY))
+        if (m_cAnimBase.GetModel(CANIMBASE_CREATURE_BODY))
         {
-            m_fDefaultAlpha = m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetModAlpha();
+            m_fDefaultAlpha = m_cAnimBase.GetModel(CANIMBASE_CREATURE_BODY)->GetModAlpha();
         }
     }
     BOOL m_bStatueEye;                      // +1432

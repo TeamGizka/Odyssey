@@ -662,7 +662,7 @@ void CCombatCD::DoImpact(int nIndex, int nPart, CCombatCDElement* pElements)
     CCreature* pTarget = g_pAppBase->GetCampaign()->GetGameObject(pElements[nIndex].m_oidTarget)->AsCCreature();
     if (pAttacker && pTarget)
     {
-        Vector vIntersection = pTarget->GetCdFighter()->m_ppParts[nPart]->m_vIntersectionPoint;
+        Vector vIntersection = pTarget->GetCdFighter()->m_Parts[nPart]->m_vIntersectionPoint;
         vPosition = vIntersection - g_pAppBase->GetCampaign()->m_pCamera->GetOrientation().ydir() * DUST_PUFF_OFFSET;
         if (pAttacker->AsCPlayerCreature() || CEffectLodManager::AllowDustpuffs())
         {
@@ -676,10 +676,10 @@ void CCombatCD::DoImpact(int nIndex, int nPart, CCombatCDElement* pElements)
             switch (nPart)
             {
             case CDTREE_PART_TORSO_LOWER:
-                pPart = pTarget->GetCdFighter()->m_ppParts[CDTREE_PART_TORSO_LOWER];
+                pPart = pTarget->GetCdFighter()->m_Parts[CDTREE_PART_TORSO_LOWER];
                 break;
             case CDTREE_PART_TORSO_UPPER:
-                pPart = pTarget->GetCdFighter()->m_ppParts[CDTREE_PART_TORSO_UPPER];
+                pPart = pTarget->GetCdFighter()->m_Parts[CDTREE_PART_TORSO_UPPER];
                 break;
             }
             pLozenge = pPart->AsPartCollisionLozenge();

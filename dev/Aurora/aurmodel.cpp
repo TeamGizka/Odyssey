@@ -1712,7 +1712,7 @@ MdlNodeEmitter::MdlNodeEmitter(char* sName)
     m_fLightningScale = 0.0f;
     m_fLightningSubDivisions = 0.0f;
     m_fLightningZigZag = 0.0f;
-    m_fBirthRateRandom = 0.0f;
+    m_fRandomBirthRate = 0.0f;
     m_fTargetSize = 0.0f;
     m_fNumControlPoints = 1.0f;
     m_fControlPointRadius = 0.0f;

@@ -1409,7 +1409,7 @@ void MdlNodeEmitter::InternalParseField(char* sField)
         if (stricmp("lightningZigzag", firstword(sField)) == 0)
             Parse(sField + 15, m_fLightningZigZag);
         if (stricmp("m_fRandomBirthRate", firstword(sField)) == 0)
-            Parse(sField + 18, m_fBirthRateRandom);
+            Parse(sField + 18, m_fRandomBirthRate);
         if (stricmp("targetsize", firstword(sField)) == 0)
             Parse(sField + 10, m_fTargetSize);
         if (stricmp("numcontrolpts", firstword(sField)) == 0)
@@ -1474,7 +1474,7 @@ void MdlNodeEmitter::InternalParseControl(char* sField, List<GenericController>&
     PARSE_CONTROLLER("lightningScale", &((PartEmitter*)0)->m_fLightningScale, NODE_OFFSET_NONE);
     PARSE_CONTROLLER("lightningSubDiv", &((PartEmitter*)0)->m_fLightningSubDivisions, NODE_OFFSET_NONE);
     PARSE_CONTROLLER("lightningZigzag", &((PartEmitter*)0)->m_fLightningZigZag, NODE_OFFSET_NONE);
-    PARSE_CONTROLLER("m_fRandomBirthRate", &((PartEmitter*)0)->m_fBirthRateRandom, NODE_OFFSET_NONE);
+    PARSE_CONTROLLER("m_fRandomBirthRate", &((PartEmitter*)0)->m_fRandomBirthRate, NODE_OFFSET_NONE);
     PARSE_CONTROLLER("targetsize", &((PartEmitter*)0)->m_fTargetSize, NODE_OFFSET_NONE);
     PARSE_CONTROLLER("numcontrolpts", &((PartEmitter*)0)->m_fNumControlPoints, NODE_OFFSET_NONE);
     PARSE_CONTROLLER("controlptradius", &((PartEmitter*)0)->m_fControlPointRadius, NODE_OFFSET_NONE);

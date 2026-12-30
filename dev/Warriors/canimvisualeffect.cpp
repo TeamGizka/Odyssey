@@ -23,7 +23,7 @@ CAnimBaseVisualEffect::CAnimBaseVisualEffect()
 // PC 0x005011E0
 CAnimBaseVisualEffect::~CAnimBaseVisualEffect()
 {
-    UnloadModel(ANIMBASE_MODEL_BODY);
+    UnloadModel(CANIMBASE_CREATURE_BODY);
 }
 
 // PC 0x00501240
