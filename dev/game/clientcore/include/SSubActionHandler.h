@@ -33,6 +33,7 @@
 #define SUBACTION_ID_SPEAK_STRREF                   35
 #define SUBACTION_ID_WAIT                           36
 #define SUBACTION_ID_PLAY_ANIMATION                 37
+#define SUBACTION_ID_PLAY_SOUND                     38
 #define SUBACTION_ID_CHANGE_FACING_OBJECT           39
 #define SUBACTION_ID_CHANGE_FACING_POINT            40
 #define SUBACTION_ID_CHECK_FORCE_FOLLOW             41

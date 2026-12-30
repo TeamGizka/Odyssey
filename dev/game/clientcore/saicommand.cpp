@@ -1,6 +1,7 @@
 #include "cgameobject.h"
 #include "saicommand.h"
 #include "cobject.h"
+#include "ccreature.h"
 #include "cclientexoapp.h"
 #include "SSubActionHandler.h"
 
@@ -154,6 +155,199 @@ BOOL CSCommandHandler::ClearCommand(CCObject* pObject, CSAICommand* pCommand, in
     if (m_pClearCommand[nCommandId] != NULL)
     {
         return (this->*m_pClearCommand[nCommandId])(pCommand, pObject);
+    }
+    return FALSE;
+}
+
+// PC 0x007421D0
+BOOL CSCommandHandler::ExecuteEquipItemCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    return TRUE;
+}
+
+// PC 0x007421E0
+BOOL CSCommandHandler::ExecuteExamineCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    CCCreature* pCreature = pObject->AsCreature();
+    return TRUE;
+}
+
+// PC 0x00742200
+BOOL CSCommandHandler::ExecuteTurnCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    pObject->AddSubAction(SUBACTION_ID_TURN, new CDataArrays(*pCommand->GetParameters()), FALSE, false, 0);
+    return TRUE;
+}
+
+// PC 0x00742280
+BOOL CSCommandHandler::ExecuteDropItemCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    CDataArrays* pParameters = NULL;
+    CCCreature* pCreature = pObject->AsCreature();
+    if (pCreature != NULL)
+    {
+        pParameters = new CDataArrays();
+        pParameters->SetVector(0, pCommand->GetParameters()->GetVector(0));
+        pCreature->AddSubAction(SUBACTION_ID_MOVE_TO_POINT, pParameters, FALSE, false, 0);
+        pParameters = new CDataArrays();
+        pParameters->SetVector(0, pCommand->GetParameters()->GetVector(0));
+        pCreature->AddSubAction(SUBACTION_ID_CHANGE_FACING_POINT, pParameters, FALSE, false, 0);
+        pCreature->AddSubAction(SUBACTION_ID_DROP_ITEM, new CDataArrays(*pCommand->GetParameters()), FALSE, false, 0);
+    }
+    return TRUE;
+}
+
+// PC 0x007423C0
+BOOL CSCommandHandler::ExecutePickupItemCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    CDataArrays* pParameters = NULL;
+    CCCreature* pCreature = pObject->AsCreature();
+    if (pCreature != NULL)
+    {
+        pParameters = new CDataArrays();
+        pParameters->SetVector(0, pCommand->GetParameters()->GetVector(0));
+        pCreature->AddSubAction(SUBACTION_ID_MOVE_TO_POINT, pParameters, FALSE, false, 0);
+        pParameters = new CDataArrays();
+        pParameters->SetVector(0, pCommand->GetParameters()->GetVector(0));
+        pCreature->AddSubAction(SUBACTION_ID_CHANGE_FACING_POINT, pParameters, FALSE, false, 0);
+        pCreature->AddSubAction(SUBACTION_ID_PICKUP_ITEM, new CDataArrays(*pCommand->GetParameters()), FALSE, false, 0);
+    }
+    return TRUE;
+}
+
+// PC 0x00742500
+BOOL CSCommandHandler::ExecuteForceFollowObjectCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    if (pObject != NULL)
+    {
+        pObject->AddSubAction(SUBACTION_ID_FORCE_FOLLOW_OBJECT, new CDataArrays(*pCommand->GetParameters()), FALSE, false, 0);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// PC 0x007425A0
+BOOL CSCommandHandler::ExecuteObjectCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    return pObject != NULL;
+}
+
+// PC 0x007425B0
+BOOL CSCommandHandler::ExecuteDoFunctionCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    if (pObject != NULL)
+    {
+        pObject->AddSubAction(SUBACTION_ID_DO_FUNCTION, new CDataArrays(*pCommand->GetParameters()), FALSE, false, 0);
+    }
+    return TRUE;
+}
+
+// PC 0x00742640
+BOOL CSCommandHandler::ExecuteDoEventCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    if (pObject != NULL)
+    {
+        pObject->AddSubAction(SUBACTION_ID_DO_EVENT, new CDataArrays(*pCommand->GetParameters()), FALSE, false, 0);
+    }
+    return TRUE;
+}
+
+// PC 0x007426D0
+BOOL CSCommandHandler::ExecuteJumpToObjectCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    if (pObject != NULL)
+    {
+        pObject->AddSubAction(SUBACTION_ID_JUMP_TO_OBJECT, new CDataArrays(*pCommand->GetParameters()), FALSE, false, 0);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// PC 0x00742770
+BOOL CSCommandHandler::ExecuteJumpToPointCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    if (pObject != NULL)
+    {
+        pObject->AddSubAction(SUBACTION_ID_JUMP_TO_POINT, new CDataArrays(*pCommand->GetParameters()), FALSE, false, 0);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// PC 0x00742810
+BOOL CSCommandHandler::ExecuteSpeakStringCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    if (pObject != NULL)
+    {
+        pObject->AddSubAction(SUBACTION_ID_SPEAK, new CDataArrays(*pCommand->GetParameters()), FALSE, false, 0);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// PC 0x007428B0
+BOOL CSCommandHandler::ExecuteSpeakStrRefCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    if (pObject != NULL)
+    {
+        pObject->AddSubAction(SUBACTION_ID_SPEAK_STRREF, new CDataArrays(*pCommand->GetParameters()), FALSE, false, 0);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// PC 0x00742950
+BOOL CSCommandHandler::ExecuteWaitCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    if (pObject != NULL)
+    {
+        pObject->AddSubAction(SUBACTION_ID_WAIT, new CDataArrays(*pCommand->GetParameters()), FALSE, false, 0);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// PC 0x007429F0
+BOOL CSCommandHandler::ExecuteSheathingCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    CDataArrays* pParameters = new CDataArrays();
+    pParameters->SetInteger(0, pCommand->GetParameters()->GetInteger(1));
+    pObject->AddSubAction(SUBACTION_ID_WAIT, pParameters, FALSE, false, 0);
+    pObject->AddSubAction(SUBACTION_ID_SHEATHING, new CDataArrays(*pCommand->GetParameters()), FALSE, true, 0);
+    return TRUE;
+}
+
+// PC 0x00742AD0
+BOOL CSCommandHandler::ExecutePlaySoundCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    if (pObject != NULL)
+    {
+        pObject->AddSubAction(SUBACTION_ID_PLAY_SOUND, new CDataArrays(*pCommand->GetParameters()), FALSE, false, 0);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// PC 0x00742B70
+BOOL CSCommandHandler::ExecuteEffectCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    if (pObject->AsCreature() == NULL || pCommand == NULL)
+    {
+        return FALSE;
+    }
+    CDataArrays* pParameters = new CDataArrays(*pCommand->GetParameters());
+    pParameters->SetInteger(0, 0);
+    pObject->AddSubAction(SUBACTION_ID_EXECUTE_EFFECT, pParameters, FALSE, false, 0);
+    return TRUE;
+}
+
+// PC 0x00742C30
+BOOL CSCommandHandler::ExecuteFlyCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    if (pObject->AsCreature() != NULL)
+    {
+        pObject->AddSubAction(SUBACTION_ID_FLY, new CDataArrays(*pCommand->GetParameters()), FALSE, false, 0);
+        return TRUE;
     }
     return FALSE;
 }

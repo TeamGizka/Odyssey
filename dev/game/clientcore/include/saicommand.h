@@ -81,6 +81,12 @@ public:
     void SetId(unsigned short nId);
     void SetCommandId(unsigned char nCommandId);
 
+    CDataArrays* GetParameters() const
+    {
+        return m_pParameters;
+    }
+
+
     void SaveToGFF(int nVersion, int nFlags, MutableGFFStructInstance& gff);
     static void SaveCurrentCommand(MutableGFFStructInstance& gff);
     static void LoadCurrentCommand(MutableGFFStructInstance& gff);
@@ -157,6 +163,24 @@ public:
     virtual BOOL ClearCommand(CCObject* pObject, CSAICommand* pCommand, int nResult, BOOL bImmediate);
 
     CSAICommand* NewCommand();
+    BOOL ExecuteEquipItemCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ExecuteExamineCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ExecuteTurnCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ExecuteDropItemCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ExecutePickupItemCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ExecuteForceFollowObjectCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ExecuteObjectCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ExecuteDoFunctionCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ExecuteDoEventCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ExecuteJumpToObjectCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ExecuteJumpToPointCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ExecuteSpeakStringCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ExecuteSpeakStrRefCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ExecuteWaitCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ExecuteSheathingCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ExecutePlaySoundCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ExecuteEffectCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ExecuteFlyCommand(CSAICommand* pCommand, CCObject* pObject);
 
     ECBase::ECRecycler<CSAICommand> m_Commands;
     unsigned short                  m_nNextCommandId;
