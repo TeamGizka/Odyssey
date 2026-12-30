@@ -61,19 +61,9 @@ BOOL CAmulet::Save(CResGFF* pRes, CResStruct* pStruct)
     CResList cGemList;
     CResStruct cGemStruct;
 
-    if (m_bActive)
-    {
-        pRes->WriteFieldINT(pStruct, m_bActive, "Active");
-    }
-    unsigned char nType = m_nType;
-    if (nType)
-    {
-        pRes->WriteFieldBYTE(pStruct, nType, "Type");
-    }
-    if (m_bChanged)
-    {
-        pRes->WriteFieldINT(pStruct, m_bChanged, "Changed");
-    }
+    pRes->WriteFieldINT(pStruct, m_bActive, "Active", 0);
+    pRes->WriteFieldBYTE(pStruct, m_nType, "Type", 0);
+    pRes->WriteFieldINT(pStruct, m_bChanged, "Changed", 0);
 
     BOOL bResult = pRes->AddList(&cGemList, pStruct, "OpenGemsList");
     for (int i = 0; i < AMULET_NUM_OPEN_SLOTS; i++)
@@ -87,6 +77,16 @@ BOOL CAmulet::Save(CResGFF* pRes, CResStruct* pStruct)
     return bResult;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x004ACC70
 BOOL CAmulet::Load(CResGFF* pRes, CResStruct* pStruct)
 {

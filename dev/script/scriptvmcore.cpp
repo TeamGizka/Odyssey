@@ -1905,20 +1905,10 @@ BOOL CVirtualMachineStack::SaveStack(CResGFF* pGFF, CResStruct* pStruct)
     CResStruct cElement;
     CResList cStackList;
     char cType;
-    float fValue;
 
-    if (m_nBasePointer != 0)
-    {
-        pGFF->WriteFieldINT(pStruct, m_nBasePointer, "BasePointer");
-    }
-    if (m_nStackPointer != 0)
-    {
-        pGFF->WriteFieldINT(pStruct, m_nStackPointer, "StackPointer");
-    }
-    if (m_nTotalSize != 0)
-    {
-        pGFF->WriteFieldINT(pStruct, m_nTotalSize, "TotalSize");
-    }
+    pGFF->WriteFieldINT(pStruct, m_nBasePointer, "BasePointer", 0);
+    pGFF->WriteFieldINT(pStruct, m_nStackPointer, "StackPointer", 0);
+    pGFF->WriteFieldINT(pStruct, m_nTotalSize, "TotalSize", 0);
     if (m_nTotalSize > 0)
     {
         pGFF->AddList(&cStackList, pStruct, "Stack");
@@ -1933,35 +1923,16 @@ BOOL CVirtualMachineStack::SaveStack(CResGFF* pGFF, CResStruct* pStruct)
             switch (m_pTypes[nLocation])
             {
             case VM_STACK_INTEGER:
-                if (m_pValues[nLocation].m_nInteger != 0)
-                {
-                    pGFF->WriteFieldINT(&cElement,
-                        m_pValues[nLocation].m_nInteger, "Value");
-                }
+                pGFF->WriteFieldINT(&cElement, m_pValues[nLocation].m_nInteger, "Value", 0);
                 break;
             case VM_STACK_FLOAT:
-                fValue = m_pValues[nLocation].m_fFloat;
-                if (fValue != 0.0f)
-                {
-                    pGFF->WriteFieldFLOAT(&cElement, fValue, "Value");
-                }
+                pGFF->WriteFieldFLOAT(&cElement, m_pValues[nLocation].m_fFloat, "Value", 0.0f);
                 break;
             case VM_STACK_STRING:
-                {
-                    CExoString sDefault("");
-                    CExoString* pString = m_pValues[nLocation].m_pString;
-                    if (!(*pString == sDefault))
-                    {
-                        pGFF->WriteFieldCExoString(&cElement, *pString, "Value");
-                    }
-                }
+                pGFF->WriteFieldCExoString(&cElement, *m_pValues[nLocation].m_pString, "Value", "");
                 break;
             case VM_STACK_OBJECT:
-                if (m_pValues[nLocation].m_oidObject != 0)
-                {
-                    pGFF->WriteFieldDWORD(&cElement,
-                        m_pValues[nLocation].m_oidObject, "Value");
-                }
+                pGFF->WriteFieldDWORD(&cElement, m_pValues[nLocation].m_oidObject, "Value", 0);
                 break;
             default:
                 m_pVirtualMachine->GetCmdImplementer()->SaveGameDefinedStructure(
@@ -1975,6 +1946,35 @@ BOOL CVirtualMachineStack::SaveStack(CResGFF* pGFF, CResStruct* pStruct)
     return TRUE;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x00694460
 BOOL CVirtualMachineStack::LoadStack(CResGFF* pGFF, CResStruct* pStruct)
 {
@@ -3539,11 +3539,11 @@ BOOL CVirtualMachine::SaveScriptSituation_Internal(
     }
     else if (ReadScriptFile(&pScript->m_sName) == 0)
     {
-        if (m_aScripts[m_nCurrentScript].m_nCodeSize != 0)
-        {
-            pGFF->WriteFieldINT(pStruct,
-                m_aScripts[m_nCurrentScript].m_nCodeSize, "CodeSize");
-        }
+        pGFF->WriteFieldINT(pStruct, m_aScripts[m_nCurrentScript].m_nCodeSize, "CodeSize", 0);
+        //
+        //
+        //
+        //
         nCodeSize = m_aScripts[m_nCurrentScript].m_nCodeSize;
         pCode = m_aScripts[m_nCurrentScript].m_pCode;
         if (nCodeSize != 0 && pCode != NULL)
@@ -3558,31 +3558,31 @@ BOOL CVirtualMachine::SaveScriptSituation_Internal(
         EXOASSERTMSG(0, "Failed to save script.  Please tell MarkB if you see this.");
     }
 
-    if (pScript->m_nInstructionPtr != 0)
-    {
-        pGFF->WriteFieldINT(pStruct, pScript->m_nInstructionPtr,
-                            "InstructionPtr");
-    }
-    if (pScript->m_nSecondaryPtr != 0)
-    {
-        pGFF->WriteFieldINT(pStruct, pScript->m_nSecondaryPtr, "SecondaryPtr");
-    }
-    {
-        CExoString sDefault("");
-        if (!(pScript->m_sName == sDefault))
-        {
-            pGFF->WriteFieldCExoString(pStruct, pScript->m_sName, "Name");
-        }
-    }
-    if (pScript->m_nStackSize != 0)
-    {
-        pGFF->WriteFieldINT(pStruct, pScript->m_nStackSize, "StackSize");
-    }
+    pGFF->WriteFieldINT(pStruct, pScript->m_nInstructionPtr, "InstructionPtr", 0);
+    pGFF->WriteFieldINT(pStruct, pScript->m_nSecondaryPtr, "SecondaryPtr", 0);
+    pGFF->WriteFieldCExoString(pStruct, pScript->m_sName, "Name", "");
+    pGFF->WriteFieldINT(pStruct, pScript->m_nStackSize, "StackSize", 0);
     pGFF->AddStructToStruct(&cStack, pStruct, "Stack", 0);
     pScript->m_pStack->SaveStack(pGFF, &cStack);
     return TRUE;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x00694D20
 BOOL CVirtualMachine::LoadScriptSituation_Internal(
     CVirtualMachineScript** ppScript, CResGFF* pGFF, CResStruct* pStruct)

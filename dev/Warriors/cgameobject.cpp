@@ -553,23 +553,17 @@ BOOL CGameObject::Save(CResGFF* pRes, CResStruct* pStruct)
         return FALSE;
     }
 
-    CResRef cEmpty("");
-    if (!(m_cResRef == cEmpty) && !pRes->WriteFieldCResRef(pStruct, m_cResRef, "ResRef"))
+    if (!pRes->WriteFieldCResRef(pStruct, m_cResRef, "ResRef", ""))
     {
         return FALSE;
     }
 
-    bool bFailed;
-    {
-        CExoString sEmpty("");
-        bFailed = !((m_sTag == sEmpty) ? TRUE : pRes->WriteFieldCExoString(pStruct, m_sTag, "Tag"));
-    }
-    if (bFailed)
+    if (!pRes->WriteFieldCExoString(pStruct, m_sTag, "Tag", ""))
     {
         return FALSE;
     }
 
-    if (m_oidSelf.GetId() != CObjectId::INVALID_ID && !pRes->WriteFieldDWORD(pStruct, m_oidSelf.GetId(), "ObjectId"))
+    if (!pRes->WriteFieldDWORD(pStruct, m_oidSelf.GetId(), "ObjectId", CObjectId::INVALID_ID))
     {
         return FALSE;
     }
@@ -613,6 +607,12 @@ BOOL CGameObject::Save(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 
+//
+//
+//
+//
+//
+//
 // PC 0x004D8A20
 void CGameObject::Activate()
 {

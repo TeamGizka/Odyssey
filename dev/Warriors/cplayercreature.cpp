@@ -7643,11 +7643,7 @@ void CPlayerCreature::SaveHenchmanData(CResGFF* pRes, CResStruct* pStruct)
             pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_pAvailable[1], "Available2", 0);
             pRes->WriteFieldBYTE(&cHenchStruct, m_aHenchmen[nHenchman].m_nLevel, "Level", 0);
             pRes->WriteFieldCExoString(&cHenchStruct, m_aHenchmen[nHenchman].m_sCombatScript, "CombatScript", "");
-            float fCombatTime = m_aHenchmen[nHenchman].m_fCombatTime;
-            if (fCombatTime != 0.0f)
-            {
-                pRes->WriteFieldFLOAT(&cHenchStruct, fCombatTime, "CombatTime");
-            }
+            pRes->WriteFieldFLOAT(&cHenchStruct, m_aHenchmen[nHenchman].m_fCombatTime, "CombatTime", 0.0f);
             pRes->WriteFieldDWORD(&cHenchStruct, m_aHenchmen[nHenchman].m_nCombatMode, "CombatMode");
             pRes->WriteFieldDWORD(&cHenchStruct, m_aHenchmen[nHenchman].m_nCombatModeType, "CombatModeType");
             pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_nPortraitType, "HmPortType", 0);
@@ -7659,6 +7655,10 @@ void CPlayerCreature::SaveHenchmanData(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldBYTE(pStruct, m_nCurrentHenchman, "Selected", 0);
 }
 
+//
+//
+//
+//
 //
 //
 //

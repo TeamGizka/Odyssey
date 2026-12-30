@@ -450,20 +450,20 @@ void CTutorial::Save(CResGFF* pGFF, CResStruct* pStruct)
         for (int nIndex = 0; nIndex < nCount; nIndex++)
         {
             pGFF->AddListElement(&cElement, &cList, 0);
-            int nShown = m_Storage[nIndex]->m_nCount;
-            if (nShown)
-            {
-                pGFF->WriteFieldINT(&cElement, nShown, "Count");
-            }
-            unsigned long nID = m_Storage[nIndex]->m_nID;
-            if (nID)
-            {
-                pGFF->WriteFieldDWORD(&cElement, nID, "ID");
-            }
+            pGFF->WriteFieldINT(&cElement, m_Storage[nIndex]->m_nCount, "Count", 0);
+            pGFF->WriteFieldDWORD(&cElement, m_Storage[nIndex]->m_nID, "ID", 0);
         }
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x00471970
 BOOL CTutorial::Load(CResGFF* pGFF, CResStruct* pStruct)
 {

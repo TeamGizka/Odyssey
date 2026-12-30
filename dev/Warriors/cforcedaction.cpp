@@ -20,44 +20,44 @@ CForcedAction::CForcedAction()
 // PC 0x00456BD0
 BOOL CForcedAction::SaveForcedAction(CResGFF* pRes, CResStruct* pStruct)
 {
-    unsigned long nActionId = m_nActionId;
-    if (nActionId)
-    {
-        pRes->WriteFieldDWORD(pStruct, nActionId, "ActionId");
-    }
-    unsigned short nGroupId = m_nGroupId;
-    if (nGroupId)
-    {
-        pRes->WriteFieldWORD(pStruct, nGroupId, "GroupId");
-    }
-    unsigned long oidTargetArea = m_oidTargetArea;
-    if (oidTargetArea)
-    {
-        pRes->WriteFieldDWORD(pStruct, oidTargetArea, "Target_Area");
-    }
-    unsigned long oidTargetObject = m_oidTargetObject;
-    if (oidTargetObject)
-    {
-        pRes->WriteFieldDWORD(pStruct, oidTargetObject, "Target_Object");
-    }
-    float fX = m_vTargetLocation.m_fX;
-    if (fX)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fX, "Target_LocX");
-    }
-    float fY = m_vTargetLocation.m_fY;
-    if (fY)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fY, "Target_LocY");
-    }
-    float fZ = m_vTargetLocation.m_fZ;
-    if (fZ)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fZ, "Target_LocZ");
-    }
+    pRes->WriteFieldDWORD(pStruct, m_nActionId, "ActionId", 0);
+    pRes->WriteFieldWORD(pStruct, m_nGroupId, "GroupId", 0);
+    pRes->WriteFieldDWORD(pStruct, m_oidTargetArea, "Target_Area", 0);
+    pRes->WriteFieldDWORD(pStruct, m_oidTargetObject, "Target_Object", 0);
+    pRes->WriteFieldFLOAT(pStruct, m_vTargetLocation.m_fX, "Target_LocX", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_vTargetLocation.m_fY, "Target_LocY", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_vTargetLocation.m_fZ, "Target_LocZ", 0.0f);
     return TRUE;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x00456CC0
 BOOL CForcedAction::LoadForcedAction(CResGFF* pRes, CResStruct* pStruct)
 {

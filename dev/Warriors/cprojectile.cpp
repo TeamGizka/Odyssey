@@ -535,14 +535,8 @@ BOOL CProjectile::Save(CResGFF* pRes, CResStruct* pStruct)
     BOOL bResult = FALSE;
     if (CGameObject::Save(pRes, pStruct))
     {
-        if (m_nSpellId)
-        {
-            pRes->WriteFieldDWORD(pStruct, m_nSpellId, "SpellId");
-        }
-        if (!equal(m_vDesiredPosition, Vector(0.0f, 0.0f, 0.0f)))
-        {
-            pRes->WriteFieldVector(pStruct, m_vDesiredPosition, "DesiredPos");
-        }
+        pRes->WriteFieldDWORD(pStruct, m_nSpellId, "SpellId", 0);
+        pRes->WriteFieldVector(pStruct, m_vDesiredPosition, "DesiredPos", Vector(0.0f, 0.0f, 0.0f));
         if (m_oidTarget.GetId() == CObjectId::INVALID_ID)
         {
             bResult = TRUE;
@@ -555,6 +549,12 @@ BOOL CProjectile::Save(CResGFF* pRes, CResStruct* pStruct)
     return bResult;
 }
 
+//
+//
+//
+//
+//
+//
 void CProjectile::CreateStaticCResObject()
 {
 }

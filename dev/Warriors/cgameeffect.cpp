@@ -740,142 +740,142 @@ void CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     CResStruct cElement;
     CResList cList;
 
-    if (m_nID != 0)
-    {
-        pRes->WriteFieldDWORD64(pStruct, m_nID, "Id");
-    }
-    if (m_nType != 0)
-    {
-        pRes->WriteFieldWORD(pStruct, m_nType, "Type");
-    }
-    if (m_nSubType != 0)
-    {
-        pRes->WriteFieldWORD(pStruct, m_nSubType, "Subtype");
-    }
+    pRes->WriteFieldDWORD64(pStruct, m_nID, "Id", 0);
+    pRes->WriteFieldWORD(pStruct, m_nType, "Type", 0);
+    pRes->WriteFieldWORD(pStruct, m_nSubType, "Subtype", 0);
     float fValue = m_fDuration;
-    if (fValue != 0.0f)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fValue, "Duration");
-    }
+    pRes->WriteFieldFLOAT(pStruct, fValue, "Duration", 0.0f);
     BOOL bSkipOnLoad = m_bSkipOnLoad;
-    if ((unsigned char)bSkipOnLoad != FALSE)
-    {
-        pRes->WriteFieldBYTE(pStruct, (unsigned char)bSkipOnLoad, "SkipOnLoad");
-    }
+    pRes->WriteFieldBYTE(pStruct, (unsigned char)bSkipOnLoad, "SkipOnLoad", FALSE);
 
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
     GetExpiryTime(&nCalendarDay, &nTimeOfDay);
-    if (nCalendarDay != 0)
-    {
-        pRes->WriteFieldDWORD(pStruct, nCalendarDay, "ExpireDay");
-    }
-    if (nTimeOfDay != 0)
-    {
-        pRes->WriteFieldDWORD(pStruct, nTimeOfDay, "ExpireTime");
-    }
-    if (m_oidCreator.GetId() != 0)
-    {
-        pRes->WriteFieldDWORD(pStruct, m_oidCreator.GetId(), "Creator");
-    }
-    if (m_nSpellId != 0)
-    {
-        pRes->WriteFieldDWORD(pStruct, m_nSpellId, "SpellId");
-    }
-    if (m_nEffectiveDamage != 0)
-    {
-        pRes->WriteFieldDWORD(pStruct, m_nEffectiveDamage, "EffectiveDamage");
-    }
-    if (m_bExpose)
-    {
-        pRes->WriteFieldINT(pStruct, m_bExpose, "Exposed");
-    }
-    if (m_nRowIndex != 0)
-    {
-        pRes->WriteFieldINT(pStruct, m_nRowIndex, "RowIndex");
-    }
-    if (m_n2DAEffect != 0)
-    {
-        pRes->WriteFieldINT(pStruct, m_n2DAEffect, "2DA");
-    }
+    pRes->WriteFieldDWORD(pStruct, nCalendarDay, "ExpireDay", 0);
+    pRes->WriteFieldDWORD(pStruct, nTimeOfDay, "ExpireTime", 0);
+    pRes->WriteFieldDWORD(pStruct, m_oidCreator.GetId(), "Creator", 0);
+    pRes->WriteFieldDWORD(pStruct, m_nSpellId, "SpellId", 0);
+    pRes->WriteFieldDWORD(pStruct, m_nEffectiveDamage, "EffectiveDamage", 0);
+    pRes->WriteFieldINT(pStruct, m_bExpose, "Exposed", 0);
+    pRes->WriteFieldINT(pStruct, m_nRowIndex, "RowIndex", 0);
+    pRes->WriteFieldINT(pStruct, m_n2DAEffect, "2DA", 0);
     fValue = m_fDelay;
-    if (fValue != 0.0f)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fValue, "Delay");
-    }
-    if (GetShowFloaties(NULL))
-    {
-        pRes->WriteFieldINT(pStruct, GetShowFloaties(NULL), "ShowFloaties");
-    }
-    if (m_bScripted)
-    {
-        pRes->WriteFieldINT(pStruct, m_bScripted, "Scripted");
-    }
+    pRes->WriteFieldFLOAT(pStruct, fValue, "Delay", 0.0f);
+    pRes->WriteFieldINT(pStruct, GetShowFloaties(NULL), "ShowFloaties", 0);
+    pRes->WriteFieldINT(pStruct, m_bScripted, "Scripted", 0);
     fValue = m_fOverrideDuration;
-    if (fValue != 0.0f)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fValue, "OverrideDuration");
-    }
-    if (m_bImmediatePulse)
-    {
-        pRes->WriteFieldINT(pStruct, m_bImmediatePulse, "ImmediatePulse");
-    }
-    if (m_nManagedFloatyID != 0)
-    {
-        pRes->WriteFieldDWORD(pStruct, m_nManagedFloatyID, "ManagedFloatyID");
-    }
-    if (m_bKeepBlockEffect)
-    {
-        pRes->WriteFieldINT(pStruct, m_bKeepBlockEffect, "KeepBlockEffect");
-    }
+    pRes->WriteFieldFLOAT(pStruct, fValue, "OverrideDuration", 0.0f);
+    pRes->WriteFieldINT(pStruct, m_bImmediatePulse, "ImmediatePulse", 0);
+    pRes->WriteFieldDWORD(pStruct, m_nManagedFloatyID, "ManagedFloatyID", 0);
+    pRes->WriteFieldINT(pStruct, m_bKeepBlockEffect, "KeepBlockEffect", 0);
 
     unsigned int nLocation;
     pRes->AddList(&cList, pStruct, "IntegerList");
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_INTEGERS; nLocation++)
     {
         pRes->AddListElement(&cElement, &cList, 0);
-        int nValue = GetInteger(nLocation);
-        if (nValue != 0)
-        {
-            pRes->WriteFieldINT(&cElement, nValue, "Value");
-        }
+        pRes->WriteFieldINT(&cElement, GetInteger(nLocation), "Value", 0);
     }
 
     pRes->AddList(&cList, pStruct, "FloatList");
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_FLOATS; nLocation++)
     {
         pRes->AddListElement(&cElement, &cList, 0);
-        fValue = GetFloat(nLocation);
-        if (fValue != 0.0f)
-        {
-            pRes->WriteFieldFLOAT(&cElement, fValue, "Value");
-        }
+        pRes->WriteFieldFLOAT(&cElement, GetFloat(nLocation), "Value", 0.0f);
     }
 
     pRes->AddList(&cList, pStruct, "StringList");
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_STRINGS; nLocation++)
     {
         pRes->AddListElement(&cElement, &cList, 0);
-        CExoString sEmpty("");
-        const CExoString& sValue = GetString(nLocation);
-        if (!(sValue == sEmpty))
-        {
-            pRes->WriteFieldCExoString(&cElement, sValue, "Value");
-        }
+        pRes->WriteFieldCExoString(&cElement, GetString(nLocation), "Value", "");
     }
 
     pRes->AddList(&cList, pStruct, "ObjectList");
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_OBJECTS; nLocation++)
     {
         pRes->AddListElement(&cElement, &cList, 0);
-        unsigned long oidValue = GetObjectID(nLocation).GetId();
-        if (oidValue != 0)
-        {
-            pRes->WriteFieldDWORD(&cElement, oidValue, "Value");
-        }
+        pRes->WriteFieldDWORD(&cElement, GetObjectID(nLocation).GetId(), "Value", 0);
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x0050FE80
 void CGameEffect::SetCreator(const CObjectId& oidCreator)
 {

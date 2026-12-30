@@ -1716,68 +1716,27 @@ BOOL CArea::Save(CResGFF* pRes, CResStruct* pStruct)
         EXOASSERTMSG(FALSE, "Failed to save camera waypoint object list.");
     }
 
-    if (m_bOceanOverride)
-    {
-        pRes->WriteFieldINT(pStruct, m_bOceanOverride, "OceanOverride");
-    }
+    pRes->WriteFieldINT(pStruct, m_bOceanOverride, "OceanOverride", 0);
     Scene* pScene = (Scene*)m_pScene;
     if (pScene != NULL)
     {
-        float fHeight = pScene->GetOceanPlaneHeight();
-        if (fHeight != 0.0f)
-        {
-            pRes->WriteFieldFLOAT(pStruct, fHeight, "OceanHeight");
-        }
-        float fFresnel = pScene->GetOceanFresnel();
-        if (fFresnel != 0.0f)
-        {
-            pRes->WriteFieldFLOAT(pStruct, fFresnel, "OceanFresnel");
-        }
-        BOOL bOceanEnabled = pScene->m_bOceanEnabled;
-        if (bOceanEnabled)
-        {
-            pRes->WriteFieldINT(pStruct, bOceanEnabled, "OceanEnabled");
-        }
+        pRes->WriteFieldFLOAT(pStruct, pScene->GetOceanPlaneHeight(), "OceanHeight", 0.0f);
+        pRes->WriteFieldFLOAT(pStruct, pScene->GetOceanFresnel(), "OceanFresnel", 0.0f);
+        pRes->WriteFieldINT(pStruct, pScene->m_bOceanEnabled, "OceanEnabled", 0);
         float fX = pScene->m_fOceanUVDirX;
         float fY = pScene->m_fOceanUVDirY;
-        if (fX != 0.0f)
-        {
-            pRes->WriteFieldFLOAT(pStruct, fX, "OceanUVDirX");
-        }
-        if (fY != 0.0f)
-        {
-            pRes->WriteFieldFLOAT(pStruct, fY, "OceanUVDirY");
-        }
+        pRes->WriteFieldFLOAT(pStruct, fX, "OceanUVDirX", 0.0f);
+        pRes->WriteFieldFLOAT(pStruct, fY, "OceanUVDirY", 0.0f);
         Vector vOceanMinimum;
         Vector vOceanMaximum;
         pScene->GetOceanBounds(&vOceanMinimum, &vOceanMaximum);
-        if (!equal(vOceanMinimum, Vector(0.0f, 0.0f, 0.0f)))
-        {
-            pRes->WriteFieldVector(pStruct, vOceanMinimum, "OceanMin");
-        }
-        if (!equal(vOceanMaximum, Vector(0.0f, 0.0f, 0.0f)))
-        {
-            pRes->WriteFieldVector(pStruct, vOceanMaximum, "OceanMax");
-        }
+        pRes->WriteFieldVector(pStruct, vOceanMinimum, "OceanMin", Vector(0.0f, 0.0f, 0.0f));
+        pRes->WriteFieldVector(pStruct, vOceanMaximum, "OceanMax", Vector(0.0f, 0.0f, 0.0f));
         pScene->GetOceanClip(fX, fY);
-        if (fX != 0.0f)
-        {
-            pRes->WriteFieldFLOAT(pStruct, fX, "OceanClipMin");
-        }
-        if (fY != 0.0f)
-        {
-            pRes->WriteFieldFLOAT(pStruct, fY, "OceanClipMax");
-        }
-        float fTiling = pScene->GetOceanTiling();
-        if (fTiling != 0.0f)
-        {
-            pRes->WriteFieldFLOAT(pStruct, fTiling, "OceanTiling");
-        }
-        float fUVSpeed = pScene->m_fOceanUVSpeed;
-        if (fUVSpeed != 0.0f)
-        {
-            pRes->WriteFieldFLOAT(pStruct, fUVSpeed, "OceanUVSpeed");
-        }
+        pRes->WriteFieldFLOAT(pStruct, fX, "OceanClipMin", 0.0f);
+        pRes->WriteFieldFLOAT(pStruct, fY, "OceanClipMax", 0.0f);
+        pRes->WriteFieldFLOAT(pStruct, pScene->GetOceanTiling(), "OceanTiling", 0.0f);
+        pRes->WriteFieldFLOAT(pStruct, pScene->m_fOceanUVSpeed, "OceanUVSpeed", 0.0f);
         float afWave[4];
         pScene->GetOceanWaveDirX(afWave[0], afWave[1], afWave[2], afWave[3]);
         pRes->WriteFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveX");
@@ -1801,6 +1760,47 @@ BOOL CArea::Save(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x004AFA20
 BOOL CArea::LoadObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, unsigned long nObjectType)
 {
@@ -3602,14 +3602,8 @@ void CArea::LoadFogOfWar(CResStruct* pStruct, CResGFF* pRes)
 // PC 0x004AE210
 void CArea::SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes)
 {
-    if (m_nFogOfWarWidth)
-    {
-        pRes->WriteFieldINT(pStruct, m_nFogOfWarWidth, "FogOfWarW");
-    }
-    if (m_nFogOfWarHeight)
-    {
-        pRes->WriteFieldINT(pStruct, m_nFogOfWarHeight, "FogOfWarH");
-    }
+    pRes->WriteFieldINT(pStruct, m_nFogOfWarWidth, "FogOfWarW", 0);
+    pRes->WriteFieldINT(pStruct, m_nFogOfWarHeight, "FogOfWarH", 0);
     int nLongs = (int)ceil((double)(m_nFogOfWarWidth / 32.0f));
     unsigned long* pFogOfWar = new unsigned long[nLongs * m_nFogOfWarHeight];
     for (int nRow = 0; nRow < m_nFogOfWarHeight; nRow++)
@@ -3623,6 +3617,12 @@ void CArea::SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes)
     delete[] pFogOfWar;
 }
 
+//
+//
+//
+//
+//
+//
 // PC 0x004AE330
 void CArea::DeallocFogOfWar()
 {

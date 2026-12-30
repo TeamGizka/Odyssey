@@ -52,7 +52,7 @@ public:
     void Free();
 
     int GetDataType() const { return m_nDataType; }
-    BOOL IsNull() const { return m_nDataType == AIVARIANT_TYPE_NULL; }
+    BOOL IsNull() const { return m_nDataType == AIVARIANT_TYPE_NULL || m_nDataType == AIVARIANT_TYPE_FREED; }
 
     CScriptEvent* GetAsCScriptEvent();
     CResRef* GetAsCResRef()

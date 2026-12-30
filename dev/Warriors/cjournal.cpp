@@ -615,23 +615,10 @@ BOOL CJournal::SaveQuest(CResStruct* pStruct, CResGFF* pGFF, int nQuest)
         pGFF->WriteFieldINT(pStruct, TRUE, "QuestActive");
     }
     BOOL bComplete = pQuest->m_bComplete;
-    if (bComplete)
-    {
-        pGFF->WriteFieldINT(pStruct, bComplete, "QuestComplete");
-    }
-    if (pQuest->m_ftTimestamp.dwHighDateTime != 0)
-    {
-        pGFF->WriteFieldDWORD(pStruct, pQuest->m_ftTimestamp.dwHighDateTime, "TimeHi");
-    }
-    if (pQuest->m_ftTimestamp.dwLowDateTime != 0)
-    {
-        pGFF->WriteFieldDWORD(pStruct, pQuest->m_ftTimestamp.dwLowDateTime, "TimeLo");
-    }
-    BOOL bUpdated = pQuest->m_bUpdated;
-    if (bUpdated)
-    {
-        pGFF->WriteFieldINT(pStruct, bUpdated, "QuestUpdated");
-    }
+    pGFF->WriteFieldINT(pStruct, bComplete, "QuestComplete", 0);
+    pGFF->WriteFieldDWORD(pStruct, pQuest->m_ftTimestamp.dwHighDateTime, "TimeHi", 0);
+    pGFF->WriteFieldDWORD(pStruct, pQuest->m_ftTimestamp.dwLowDateTime, "TimeLo", 0);
+    pGFF->WriteFieldINT(pStruct, pQuest->m_bUpdated, "QuestUpdated", 0);
 
     pGFF->AddList(&lTaskList, pStruct, "TaskList");
     int nTasks = pQuest->m_lstTasks.num;
@@ -643,31 +630,11 @@ BOOL CJournal::SaveQuest(CResStruct* pStruct, CResGFF* pGFF, int nQuest)
         pGFF->WriteFieldCExoLocString(&cTaskStruct, pTask->m_lsSummary, "TaskSummary", CExoLocString());
         pGFF->WriteFieldCExoLocString(&cTaskStruct, pTask->m_lsQuestSummaryPost, "QuestSummaryPost", CExoLocString());
         pGFF->WriteFieldCExoLocString(&cTaskStruct, pTask->m_lsQuestSummaryPre, "QuestSummaryPre", CExoLocString());
-        BOOL bComplete = pTask->m_bComplete;
-        if (bComplete)
-        {
-            pGFF->WriteFieldINT(&cTaskStruct, bComplete, "Complete");
-        }
-        int nNextTaskGroup = pTask->m_nNextTaskGroup;
-        if (nNextTaskGroup != 0)
-        {
-            pGFF->WriteFieldINT(&cTaskStruct, nNextTaskGroup, "NextTaskGroup");
-        }
-        int nIdentifier = pTask->m_nIdentifier;
-        if (nIdentifier != 0)
-        {
-            pGFF->WriteFieldINT(&cTaskStruct, nIdentifier, "Identifier");
-        }
-        BOOL bNotifyActive = pTask->m_bNotifyActive;
-        if (bNotifyActive)
-        {
-            pGFF->WriteFieldINT(&cTaskStruct, bNotifyActive, "NotifyActive");
-        }
-        BOOL bNotifyComplete = pTask->m_bNotifyComplete;
-        if (bNotifyComplete)
-        {
-            pGFF->WriteFieldINT(&cTaskStruct, bNotifyComplete, "NotifyComplete");
-        }
+        pGFF->WriteFieldINT(&cTaskStruct, pTask->m_bComplete, "Complete", 0);
+        pGFF->WriteFieldINT(&cTaskStruct, pTask->m_nNextTaskGroup, "NextTaskGroup", 0);
+        pGFF->WriteFieldINT(&cTaskStruct, pTask->m_nIdentifier, "Identifier", 0);
+        pGFF->WriteFieldINT(&cTaskStruct, pTask->m_bNotifyActive, "NotifyActive", 0);
+        pGFF->WriteFieldINT(&cTaskStruct, pTask->m_bNotifyComplete, "NotifyComplete", 0);
     }
 
     pGFF->AddList(&lTaskGroupList, pStruct, "TaskGroupList");
@@ -680,33 +647,66 @@ BOOL CJournal::SaveQuest(CResStruct* pStruct, CResGFF* pGFF, int nQuest)
         for (int nTask = 0; nTask < nCount; nTask++)
         {
             pGFF->AddListElement(&cTaskStruct, &lTaskIndexList, 0);
-            int nTaskIndex = pQuest->GetTaskFromTaskGroup(nIndex, nTask)->m_nIndex;
-            if (nTaskIndex != 0)
-            {
-                pGFF->WriteFieldINT(&cTaskStruct, nTaskIndex, "Task");
-            }
+            pGFF->WriteFieldINT(&cTaskStruct, pQuest->GetTaskFromTaskGroup(nIndex, nTask)->m_nIndex, "Task", 0);
         }
-        BOOL bActive = pQuest->GetTaskGroup(nIndex)->m_bActive;
-        if (bActive)
-        {
-            pGFF->WriteFieldINT(&cTaskGroupStruct, bActive, "Active");
-        }
-        BOOL bANDGroup = pQuest->GetTaskGroup(nIndex)->m_bANDGroup;
-        if (bANDGroup)
-        {
-            pGFF->WriteFieldINT(&cTaskGroupStruct, bANDGroup, "ANDGroup");
-        }
+        pGFF->WriteFieldINT(&cTaskGroupStruct, pQuest->GetTaskGroup(nIndex)->m_bActive, "Active", 0);
+        pGFF->WriteFieldINT(&cTaskGroupStruct, pQuest->GetTaskGroup(nIndex)->m_bANDGroup, "ANDGroup", 0);
         pGFF->WriteFieldCResRef(&cTaskGroupStruct, pQuest->GetTaskGroup(nIndex)->m_cOnComplete, "OnComplete", "");
-        int nIdentifier = pQuest->GetTaskGroup(nIndex)->m_nIdentifier;
-        if (nIdentifier != 0)
-        {
-            pGFF->WriteFieldINT(&cTaskGroupStruct, nIdentifier, "Identifier");
-        }
+        pGFF->WriteFieldINT(&cTaskGroupStruct, pQuest->GetTaskGroup(nIndex)->m_nIdentifier, "Identifier", 0);
     }
 
     return TRUE;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

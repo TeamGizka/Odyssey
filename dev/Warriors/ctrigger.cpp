@@ -266,10 +266,7 @@ BOOL CTrigger::Save(CResGFF* pRes, CResStruct* pStruct)
     {
         return FALSE;
     }
-    if (m_nRandomEncounter)
-    {
-        pRes->WriteFieldINT(pStruct, m_nRandomEncounter, "RandomEncounter");
-    }
+    pRes->WriteFieldINT(pStruct, m_nRandomEncounter, "RandomEncounter", 0);
     if (!m_cGeometry.Save(pRes, pStruct))
     {
         return FALSE;
@@ -290,48 +287,51 @@ BOOL CTrigger::Save(CResGFF* pRes, CResStruct* pStruct)
         }
         pRes->WriteFieldINT(pStruct, m_pCombatAreaInfo->GetCombatMusicState(), "CombatMusicState");
         CCombatAreaInfo* pInfo = m_pCombatAreaInfo;
-        if (pInfo->m_cRandomRewards.m_nXP)
-        {
-            pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_nXP, "RRewardXP");
-        }
-        if (pInfo->m_cRandomRewards.m_nSilver)
-        {
-            pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_nSilver, "RRewardSilver");
-        }
-        if (pInfo->m_cRandomRewards.m_nTreasure)
-        {
-            pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_nTreasure, "RRewardTreasure");
-        }
-        if (pInfo->m_cRandomRewards.m_nPowerUpChance)
-        {
-            pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_nPowerUpChance, "RRewardPUpChance");
-        }
+        pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_nXP, "RRewardXP", 0);
+        pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_nSilver, "RRewardSilver", 0);
+        pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_nTreasure, "RRewardTreasure", 0);
+        pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_nPowerUpChance, "RRewardPUpChance", 0);
         pRes->WriteFieldCExoString(pStruct, pInfo->m_cRandomRewards.m_sPowerUpClass, "RRewardPUpClass", "");
-        if (pInfo->m_cRandomRewards.m_nWeight)
-        {
-            pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_nWeight, "RRewardWeight");
-        }
-        if (pInfo->m_cRandomRewards.m_nRefresh != 1)
-        {
-            pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_nRefresh, "RRewardRefresh");
-        }
-        if (pInfo->m_cRandomRewards.m_bWeightOverride)
-        {
-            pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_bWeightOverride, "RRewardWOver");
-        }
-        if (pInfo->m_cRandomRewards.m_bActive != TRUE)
-        {
-            pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_bActive, "RRewardActive");
-        }
-        float fCameraAngle = (float)(unsigned char)m_pCombatAreaInfo->m_fInitialCameraAngle;
-        if (fCameraAngle != 90.0f)
-        {
-            pRes->WriteFieldFLOAT(pStruct, fCameraAngle, "InitialCamAngle");
-        }
+        pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_nWeight, "RRewardWeight", 0);
+        pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_nRefresh, "RRewardRefresh", 1);
+        pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_bWeightOverride, "RRewardWOver", 0);
+        pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_bActive, "RRewardActive", TRUE);
+        pRes->WriteFieldFLOAT(pStruct, (float)(unsigned char)m_pCombatAreaInfo->m_fInitialCameraAngle, "InitialCamAngle", 90.0f);
     }
     return TRUE;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x004FAD30
 void CTrigger::CreateStaticCResObject()
 {

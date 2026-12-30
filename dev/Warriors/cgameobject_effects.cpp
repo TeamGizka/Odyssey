@@ -104,10 +104,7 @@ BOOL CGameObject_Effects::Save(CResGFF* pRes, CResStruct* pStruct)
     CResList cEffectList;
     CResStruct cEffect;
 
-    if (m_nEffectListPosition != 0)
-    {
-        pRes->WriteFieldWORD(pStruct, m_nEffectListPosition, "EffectListPosition");
-    }
+    pRes->WriteFieldWORD(pStruct, m_nEffectListPosition, "EffectListPosition", 0);
 
     pRes->AddList(&cEffectList, pStruct, "EffectList");
     for (int i = 0; i < m_lEffects.num; i++)
@@ -118,6 +115,9 @@ BOOL CGameObject_Effects::Save(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 
+//
+//
+//
 // PC 0x004E1530
 void CGameObject_Effects::Activate()
 {

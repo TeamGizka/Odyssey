@@ -92,26 +92,26 @@ BOOL CSoundObject::Save(CResGFF* pRes, CResStruct* pStruct)
     {
         return FALSE;
     }
-    {
-        CExoString sDefault("");
-        if (!(m_sSoundCue == sDefault))
-        {
-            pRes->WriteFieldCExoString(pStruct, m_sSoundCue, "SoundCue");
-        }
-    }
-    float fVolume = m_fVolume;
-    if (fVolume != -1.0f)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fVolume, "Volume");
-    }
+    pRes->WriteFieldCExoString(pStruct, m_sSoundCue, "SoundCue", "");
+    pRes->WriteFieldFLOAT(pStruct, m_fVolume, "Volume", -1.0f);
     BOOL bActive = m_bActive;
-    if ((unsigned char)bActive)
-    {
-        pRes->WriteFieldBYTE(pStruct, bActive, "Active");
-    }
+    pRes->WriteFieldBYTE(pStruct, bActive, "Active", 0);
     return TRUE;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x004F99B0
 void CSoundObject::Activate()
 {

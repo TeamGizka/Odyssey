@@ -1135,15 +1135,15 @@ CPanelCurrentSelectedObject::CPanelCurrentSelectedObject(CManagerWarriors* pMana
     StartLoadFromLayout("lti_curselobj");
     InitControl(m_lblName, "LabelCurSelObj", TRUE);
     StopLoadFromLayout();
-    {
-        CExoString sText("");
-        CGuiLabel* pLabel = m_lblName.AsLabel();
-        pLabel->m_cText.m_cParams.SetText(sText);
-    }
+    m_lblName.AsLabel()->GetText()->SetText("");
     m_cEventScheduler.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
     m_bFadedOut = FALSE;
 }
 
+//
+//
+//
+//
 // PC 0x0055C9E0
 void CPanelCurrentSelectedObject::SetCurrentSelectedObject(CGameObject* pObject)
 {

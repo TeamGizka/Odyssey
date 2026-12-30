@@ -990,7 +990,7 @@ void CAurTextureBasic::Reset()
     }
 }
 
-void AurTextureFreeImage(unsigned char* pImage, int nSize, int nTxiSize, bool bProcessed, bool bCompressed, bool bLuminance, bool* pbAllocated)
+void AurTextureFreeImage(unsigned char* pImage, int nSize, int nTxiSize, bool* pbAllocated, bool bProcessed, bool bCompressed, bool bLuminance)
 {
     if (*pbAllocated)
     {
@@ -1413,7 +1413,7 @@ unsigned char* CAurTextureBasic::LoadImageA()
             {
                 bAllocated = false;
             }
-            AurTextureFreeImage(ppImages[j], nImageSize, nTotalTxiSize, m_bProcessed, m_bCompressed, m_nBPP == 2, &bAllocated);
+            AurTextureFreeImage(ppImages[j], nImageSize, nTotalTxiSize, &bAllocated, m_bProcessed, m_bCompressed, m_nBPP == 2);
         }
         if (!IsCubeMap())
         {

@@ -26,15 +26,15 @@ CPanelCurrentSelectedHenchman::CPanelCurrentSelectedHenchman(CManagerWarriors* p
     m_lblDead.SetExtent(m_lblCurSelHench.m_cExtent);
     InitControl(m_lbStatus, "lbStatus", TRUE);
     StopLoadFromLayout();
-    {
-        CExoString sText("");
-        CGuiLabel* pLabel = m_lblCurSelHench.AsLabel();
-        pLabel->m_cText.m_cParams.SetText(sText);
-    }
+    m_lblCurSelHench.AsLabel()->GetText()->SetText("");
     m_cEventScheduler.AddEventFade(1.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
     m_lblDead.SetVisible(FALSE);
 }
 
+//
+//
+//
+//
 // PC 0x00549760
 void CPanelCurrentSelectedHenchman::SetCurrentSelectedHenchman(unsigned char nHenchman, unsigned char nSubtype)
 {

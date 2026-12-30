@@ -449,26 +449,10 @@ void CGameObject_AI::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
     {
         CAIActionNode* pNode = (CAIActionNode*)m_lActionQueue.GetAtPos(pPos);
         pRes->AddListElement(&cActionStruct, &cActionList, 0);
-        unsigned long nActionType = pNode->m_nActionId;
-        if (nActionType != 0)
-        {
-            pRes->WriteFieldDWORD(&cActionStruct, nActionType, "Id");
-        }
-        unsigned long nGroupId = pNode->m_nGroupActionId;
-        if (nGroupId != 0)
-        {
-            pRes->WriteFieldDWORD(&cActionStruct, nGroupId, "GroupId");
-        }
-        unsigned short nNumParams = pNode->m_nNumParams;
-        if (nNumParams != 0)
-        {
-            pRes->WriteFieldWORD(&cActionStruct, nNumParams, "Num Parameters");
-        }
-        unsigned char bInterruptable = (unsigned char)pNode->m_bInterruptable;
-        if (bInterruptable)
-        {
-            pRes->WriteFieldBYTE(&cActionStruct, bInterruptable, "Inturruptable");
-        }
+        pRes->WriteFieldDWORD(&cActionStruct, pNode->m_nActionId, "Id", 0);
+        pRes->WriteFieldDWORD(&cActionStruct, pNode->m_nGroupActionId, "GroupId", 0);
+        pRes->WriteFieldWORD(&cActionStruct, pNode->m_nNumParams, "Num Parameters", 0);
+        pRes->WriteFieldBYTE(&cActionStruct, (unsigned char)pNode->m_bInterruptable, "Inturruptable", 0);
 
         if (pNode->m_nNumParams > 0)
         {
@@ -476,48 +460,20 @@ void CGameObject_AI::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
             for (unsigned int i = 0; i < pNode->m_nNumParams; i++)
             {
                 pRes->AddListElement(&cParameterStruct, &cParameterList, 0);
-                if (pNode->m_anParamType[i] != 0)
-                {
-                    pRes->WriteFieldDWORD(&cParameterStruct, pNode->m_anParamType[i], "ParameterType");
-                }
+                pRes->WriteFieldDWORD(&cParameterStruct, pNode->m_anParamType[i], "ParameterType", 0);
                 switch (pNode->m_anParamType[i])
                 {
                 case ACTION_PARAMETER_TYPE_INT:
-                    {
-                        int nValue = (int)pNode->m_pParameter[i];
-                        if (nValue != 0)
-                        {
-                            pRes->WriteFieldINT(&cParameterStruct, nValue, "ParameterValue");
-                        }
-                    }
+                    pRes->WriteFieldINT(&cParameterStruct, (int)pNode->m_pParameter[i], "ParameterValue", 0);
                     break;
                 case ACTION_PARAMETER_TYPE_FLOAT:
-                    {
-                        float fValue = *(float*)&pNode->m_pParameter[i];
-                        if (fValue != 0.0f)
-                        {
-                            pRes->WriteFieldFLOAT(&cParameterStruct, fValue, "ParameterValue");
-                        }
-                    }
+                    pRes->WriteFieldFLOAT(&cParameterStruct, *(float*)&pNode->m_pParameter[i], "ParameterValue", 0.0f);
                     break;
                 case ACTION_PARAMETER_TYPE_STRING:
-                    {
-                        CExoString sEmpty("");
-                        CExoString* pString = (CExoString*)pNode->m_pParameter[i];
-                        if (!(*pString == sEmpty))
-                        {
-                            pRes->WriteFieldCExoString(&cParameterStruct, *pString, "ParameterValue");
-                        }
-                    }
+                    pRes->WriteFieldCExoString(&cParameterStruct, *(CExoString*)pNode->m_pParameter[i], "ParameterValue", "");
                     break;
                 case ACTION_PARAMETER_TYPE_DWORD:
-                    {
-                        unsigned long nValue = (unsigned long)pNode->m_pParameter[i];
-                        if (nValue != 0)
-                        {
-                            pRes->WriteFieldDWORD(&cParameterStruct, nValue, "ParameterValue");
-                        }
-                    }
+                    pRes->WriteFieldDWORD(&cParameterStruct, (unsigned long)pNode->m_pParameter[i], "ParameterValue", 0);
                     break;
                 case ACTION_PARAMETER_TYPE_SCRIPT:
                     pRes->AddStructToStruct(&cScriptStruct, &cParameterStruct, "ParameterValue", 0);
@@ -530,49 +486,93 @@ void CGameObject_AI::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x004D9370
 BOOL CGameObject_AI::Save(CResGFF* pRes, CResStruct* pStruct)
 {
     CResStruct cAIStruct;
 
     pRes->AddStructToStruct(&cAIStruct, pStruct, "AI", 0);
-    if (m_nPriorActivation)
-    {
-        pRes->WriteFieldDWORD(&cAIStruct, m_nPriorActivation, "PriorActivation");
-    }
-    if (m_bDelayedConversation)
-    {
-        pRes->WriteFieldDWORD(&cAIStruct, m_bDelayedConversation, "DelayedConver");
-    }
+    pRes->WriteFieldDWORD(&cAIStruct, m_nPriorActivation, "PriorActivation", 0);
+    pRes->WriteFieldDWORD(&cAIStruct, m_bDelayedConversation, "DelayedConver", 0);
     pRes->WriteFieldINT(&cAIStruct, m_nAILevel, "AILevel");
-    if (m_nFaction != STANDARD_FACTION_NEUTRAL)
-    {
-        pRes->WriteFieldINT(&cAIStruct, m_nFaction, "Faction");
-    }
-    if (m_nStartActionCalendarDay)
-    {
-        pRes->WriteFieldDWORD(&cAIStruct, m_nStartActionCalendarDay, "StartActionCD");
-    }
-    if (m_nStartActionTimeOfDay)
-    {
-        pRes->WriteFieldDWORD(&cAIStruct, m_nStartActionTimeOfDay, "StartActionTOD");
-    }
+    pRes->WriteFieldINT(&cAIStruct, m_nFaction, "Faction", STANDARD_FACTION_NEUTRAL);
+    pRes->WriteFieldDWORD(&cAIStruct, m_nStartActionCalendarDay, "StartActionCD", 0);
+    pRes->WriteFieldDWORD(&cAIStruct, m_nStartActionTimeOfDay, "StartActionTOD", 0);
     pRes->WriteFieldDWORD(&cAIStruct, m_nLastUpdateCalendarDay, "LastUpdateCD");
     pRes->WriteFieldDWORD(&cAIStruct, m_nLastUpdateTimeOfDay, "LastUpdateTOD");
-    if (m_oidLockOnTarget.m_nId != CObjectId::INVALID_ID)
-    {
-        pRes->WriteFieldDWORD(&cAIStruct, m_oidLockOnTarget.m_nId, "LockOnTarget");
-    }
-    unsigned char bPlayerVisible = (unsigned char)m_bPlayerVisible;
-    if (bPlayerVisible)
-    {
-        pRes->WriteFieldBYTE(&cAIStruct, bPlayerVisible, "PlayerVisible");
-    }
+    pRes->WriteFieldDWORD(&cAIStruct, m_oidLockOnTarget.m_nId, "LockOnTarget", CObjectId::INVALID_ID);
+    pRes->WriteFieldBYTE(&cAIStruct, (unsigned char)m_bPlayerVisible, "PlayerVisible", 0);
 
     SaveActionQueue(pRes, &cAIStruct);
     return TRUE;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // Dead code: not in the PC executable
 unsigned short CGameObject_AI::GetNewGroupID()
 {

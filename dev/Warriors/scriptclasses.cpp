@@ -52,40 +52,40 @@ BOOL CScriptLocation::LoadLocation(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x00478610
 BOOL CScriptLocation::SaveLocation(CResGFF* pRes, CResStruct* pStruct)
 {
-    unsigned long oidArea = m_oidArea;
-    if (oidArea)
-    {
-        pRes->WriteFieldDWORD(pStruct, oidArea, "Area");
-    }
-    float fOrientationX = m_vOrientation.m_fX;
-    if (fOrientationX)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fOrientationX, "OrientationX");
-    }
-    float fOrientationY = m_vOrientation.m_fY;
-    if (fOrientationY)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fOrientationY, "OrientationY");
-    }
-    float fOrientationZ = m_vOrientation.m_fZ;
-    if (fOrientationZ)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fOrientationZ, "OrientationZ");
-    }
-    float fPositionX = m_vPosition.m_fX;
-    if (fPositionX)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fPositionX, "PositionX");
-    }
-    float fPositionY = m_vPosition.m_fY;
-    if (fPositionY)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fPositionY, "PositionY");
-    }
-    float fPositionZ = m_vPosition.m_fZ;
-    if (fPositionZ)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fPositionZ, "PositionZ");
-    }
+    pRes->WriteFieldDWORD(pStruct, m_oidArea, "Area", 0);
+    pRes->WriteFieldFLOAT(pStruct, m_vOrientation.m_fX, "OrientationX", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_vOrientation.m_fY, "OrientationY", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_vOrientation.m_fZ, "OrientationZ", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_vPosition.m_fX, "PositionX", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_vPosition.m_fY, "PositionY", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_vPosition.m_fZ, "PositionZ", 0.0f);
     return TRUE;
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//

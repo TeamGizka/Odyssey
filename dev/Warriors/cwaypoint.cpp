@@ -48,23 +48,9 @@ BOOL CWaypoint::Save(CResGFF* pRes, CResStruct* pStruct)
     {
         return FALSE;
     }
-    {
-        CExoLocString lsDefault;
-        if (!m_lsMapNote.QuickCompare(lsDefault))
-        {
-            pRes->WriteFieldCExoLocString(pStruct, m_lsMapNote, "MapNote");
-        }
-    }
-    unsigned char nMapNoteEnabled = (unsigned char)m_bMapNoteEnabled;
-    if (nMapNoteEnabled)
-    {
-        pRes->WriteFieldBYTE(pStruct, nMapNoteEnabled, "MapNoteEnabled");
-    }
-    unsigned char nMapNoteDisplay = (unsigned char)m_bMapNoteDisplay;
-    if (nMapNoteDisplay)
-    {
-        pRes->WriteFieldBYTE(pStruct, nMapNoteDisplay, "MapNoteDisplay");
-    }
+    pRes->WriteFieldCExoLocString(pStruct, m_lsMapNote, "MapNote", CExoLocString());
+    pRes->WriteFieldBYTE(pStruct, (unsigned char)m_bMapNoteEnabled, "MapNoteEnabled", 0);
+    pRes->WriteFieldBYTE(pStruct, (unsigned char)m_bMapNoteDisplay, "MapNoteDisplay", 0);
     if (m_nMapNoteType == 0)
     {
         return TRUE;
@@ -72,6 +58,20 @@ BOOL CWaypoint::Save(CResGFF* pRes, CResStruct* pStruct)
     return pRes->WriteFieldINT(pStruct, m_nMapNoteType, "MapNoteType");
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x004FED20
 void CWaypoint::CreateStaticCResObject()
 {

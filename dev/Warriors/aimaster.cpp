@@ -1229,14 +1229,14 @@ CAIEventNode::~CAIEventNode()
 
 CAIEventNode::CAIEventNode(const CAIEventNode& cNode)
 {
-    EXOASSERTMSG(cNode.m_cData.m_nDataType == AIVARIANT_TYPE_NULL || cNode.m_cData.m_nDataType == AIVARIANT_TYPE_FREED, "Trying to copy one event node to another, when eventdata is non-null.  This has not been implemented.  Tell mpeters.");
+    EXOASSERTMSG(cNode.m_cData.IsNull(), "Trying to copy one event node to another, when eventdata is non-null.  This has not been implemented.  Tell mpeters.");
     memcpy(this, &cNode, sizeof(CAIEventNode));
 }
 
 CAIEventNode& CAIEventNode::operator=(const CAIEventNode& cNode)
 {
     m_cData.Free();
-    EXOASSERTMSG(cNode.m_cData.m_nDataType == AIVARIANT_TYPE_NULL || cNode.m_cData.m_nDataType == AIVARIANT_TYPE_FREED, "Trying to copy one event node to another, when eventdata is non-null.  This has not been implemented.  Tell mpeters.");
+    EXOASSERTMSG(cNode.m_cData.IsNull(), "Trying to copy one event node to another, when eventdata is non-null.  This has not been implemented.  Tell mpeters.");
     memcpy(this, &cNode, sizeof(CAIEventNode));
     return *this;
 }
@@ -1273,7 +1273,7 @@ BOOL CAIEventNode::SaveNode(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldDWORD(pStruct, m_oidCaller.GetId(), "CallerId", 0);
     pRes->WriteFieldDWORD(pStruct, m_nEventId, "EventId", 0);
 
-    if (m_cData.GetDataType() == AIVARIANT_TYPE_NULL || m_cData.GetDataType() == AIVARIANT_TYPE_FREED)
+    if (m_cData.IsNull())
     {
         return TRUE;
     }

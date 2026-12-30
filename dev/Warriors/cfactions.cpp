@@ -219,19 +219,19 @@ void CFactions::SaveOverrideList(CResGFF* pGFF)
         {
             break;
         }
-        if (pOverride->m_nFaction)
-        {
-            pGFF->WriteFieldDWORD(&cFactionStruct, pOverride->m_nFaction, "FactionPC");
-        }
-        if (pOverride->m_nOtherFaction)
-        {
-            pGFF->WriteFieldDWORD(&cFactionStruct, pOverride->m_nOtherFaction, "FactionPCA");
-        }
-        unsigned char nReputation = pOverride->m_nReputation;
-        if (nReputation)
-        {
-            pGFF->WriteFieldBYTE(&cFactionStruct, nReputation, "FactionRep");
-        }
+        pGFF->WriteFieldDWORD(&cFactionStruct, pOverride->m_nFaction, "FactionPC", 0);
+        pGFF->WriteFieldDWORD(&cFactionStruct, pOverride->m_nOtherFaction, "FactionPCA", 0);
+        pGFF->WriteFieldBYTE(&cFactionStruct, pOverride->m_nReputation, "FactionRep", 0);
         pOverride = (CFactionsOverride*)m_lOverrides.GetNext(pPosition);
     }
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//

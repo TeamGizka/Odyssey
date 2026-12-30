@@ -50,11 +50,7 @@ BOOL CCameraWaypoint::Save(CResGFF* pRes, CResStruct* pStruct)
     {
         return FALSE;
     }
-    float fFieldOfView = m_fFieldOfView;
-    if (fFieldOfView)
-    {
-        pRes->WriteFieldFLOAT(pStruct, fFieldOfView, "FieldOfView");
-    }
+    pRes->WriteFieldFLOAT(pStruct, m_fFieldOfView, "FieldOfView", 0.0f);
     float fMicDistance = m_fMicDistance;
     if (fMicDistance == 0.0f)
     {
@@ -63,6 +59,10 @@ BOOL CCameraWaypoint::Save(CResGFF* pRes, CResStruct* pStruct)
     return pRes->WriteFieldFLOAT(pStruct, fMicDistance, "MicDistance");
 }
 
+//
+//
+//
+//
 void CCameraWaypoint::CreateStaticCResObject()
 {
 }

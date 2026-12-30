@@ -44,10 +44,7 @@ BOOL CGameObject_Positional::Save(CResGFF* pRes, CResStruct* pStruct)
     CResStruct cPositional;
     pRes->AddStructToStruct(&cPositional, pStruct, "Positional", 0);
     pRes->WriteFieldVector(&cPositional, m_vPosition, "Position");
-    if (!equal(m_vOrientation, Vector(0.0f, 0.0f, 0.0f)))
-    {
-        pRes->WriteFieldVector(&cPositional, m_vOrientation, "Orientation");
-    }
+    pRes->WriteFieldVector(&cPositional, m_vOrientation, "Orientation", Vector(0.0f, 0.0f, 0.0f));
     return TRUE;
 }
 
@@ -63,6 +60,9 @@ void CGameObject_Positional::SetPosition(const Vector& vPosition)
     }
 }
 
+//
+//
+//
 // PC 0x004E27D0
 void CGameObject_Positional::SetPositionWithHeightCheck(const Vector& vPosition, CArea* pArea)
 {

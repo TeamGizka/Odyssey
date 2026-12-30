@@ -1415,21 +1415,21 @@ void CPanelControlDisplay::OnSetDefault(CGuiControl* pControl, long nParam)
         char szName[80];
         memset(szName, 0, sizeof(szName));
         m_cSettings.GetKeySettingName(nAction, 1, szName);
-        {
-            CExoString sKey(szName);
-            CGuiButton* pButton = m_lbKeys[0].GetControl(nAction)->AsButton();
-            pButton->m_cText.m_cParams.SetText(sKey);
-        }
+        m_lbKeys[0].GetControl(nAction)->AsButton()->GetText()->SetText(szName);
         memset(szName, 0, sizeof(szName));
         m_cSettings.GetKeySettingName(nAction, 2, szName);
-        {
-            CExoString sKey(szName);
-            CGuiButton* pButton = m_lbKeys[1].GetControl(nAction)->AsButton();
-            pButton->m_cText.m_cParams.SetText(sKey);
-        }
+        m_lbKeys[1].GetControl(nAction)->AsButton()->GetText()->SetText(szName);
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
 void CPanelControlDisplay::OnRight(CGuiControl* pControl, long nParam)
 {
     if (nParam == -1 || nParam == 1)

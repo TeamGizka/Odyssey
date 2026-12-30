@@ -55,21 +55,9 @@ BOOL CInventorySlot::Load(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004E1610
 BOOL CInventorySlot::Save(CResGFF* pRes, CResStruct* pStruct)
 {
-    unsigned char nCount = m_nCount;
-    if (nCount != 0)
-    {
-        pRes->WriteFieldBYTE(pStruct, nCount, "Count");
-    }
-    unsigned short nItemId = m_nItemId;
-    if (nItemId != 0)
-    {
-        pRes->WriteFieldWORD(pStruct, nItemId, "ItemId");
-    }
-    unsigned char nType = m_nType;
-    if (nType != ITEM_TYPE_UNKNOWN)
-    {
-        pRes->WriteFieldBYTE(pStruct, nType, "Type");
-    }
+    pRes->WriteFieldBYTE(pStruct, m_nCount, "Count", 0);
+    pRes->WriteFieldWORD(pStruct, m_nItemId, "ItemId", 0);
+    pRes->WriteFieldBYTE(pStruct, m_nType, "Type", ITEM_TYPE_UNKNOWN);
     if (m_nCondVariable == -1)
     {
         return TRUE;
@@ -77,6 +65,18 @@ BOOL CInventorySlot::Save(CResGFF* pRes, CResStruct* pStruct)
     return pRes->WriteFieldINT(pStruct, m_nCondVariable, "CondVariable");
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 void CInventorySlot::GetLabel(CExoString* pString) const
 {
     g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(m_nItemId, ITEMS_COLUMN_TAG, pString);

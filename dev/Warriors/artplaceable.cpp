@@ -303,25 +303,25 @@ BOOL CArtPlaceable::Load(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004A8410
 BOOL CArtPlaceable::Save(CResGFF* pRes, CResStruct* pStruct)
 {
-    unsigned char nValue;
-    BOOL bSuccess = CGameObject::Save(pRes, pStruct)
-        && pRes->WriteFieldCResRef(pStruct, m_cAppearance, "Appearance")
-        && pRes->WriteFieldCResRef(pStruct, m_cReference, "Reference")
-        && pRes->WriteFieldCExoLocString(pStruct, m_lsFullName, "Name")
-        && (m_oidLastDamager.m_nId == CObjectId::INVALID_OID.m_nId ? TRUE : pRes->WriteFieldDWORD(pStruct, m_oidLastDamager.m_nId, "LastDamager"))
-        && (m_oidLastHostile.m_nId == CObjectId::INVALID_OID.m_nId ? TRUE : pRes->WriteFieldDWORD(pStruct, m_oidLastHostile.m_nId, "LastHostile"))
-        && (m_oidLastDisarmed.m_nId == CObjectId::INVALID_OID.m_nId ? TRUE : pRes->WriteFieldDWORD(pStruct, m_oidLastDisarmed.m_nId, "LastDisarmer"))
-        && (m_oidKiller.m_nId == CObjectId::INVALID_OID.m_nId ? TRUE : pRes->WriteFieldDWORD(pStruct, m_oidKiller.m_nId, "Killer"))
-        && ((nValue = (unsigned char)m_bTrapped) == 0 ? TRUE : pRes->WriteFieldBYTE(pStruct, nValue, "IsTrapped"))
-        && ((nValue = (unsigned char)m_bDeleteOnKill) == 0 ? TRUE : pRes->WriteFieldBYTE(pStruct, nValue, "DeleteOnKill"))
-        && (m_oidLastUsedBy.m_nId == CObjectId::INVALID_OID.m_nId ? TRUE : pRes->WriteFieldDWORD(pStruct, m_oidLastUsedBy.m_nId, "LastTriggered"))
-        && (m_nGold == 0 ? TRUE : pRes->WriteFieldDWORD(pStruct, m_nGold, "Gold"))
-        && pRes->WriteFieldDWORD(pStruct, m_nUniqueId, "UniqueId")
-        && pRes->WriteFieldCResRef(pStruct, m_cFSM, "FSM")
-        && ((nValue = (unsigned char)m_bLocked) == 0 ? TRUE : pRes->WriteFieldBYTE(pStruct, nValue, "Locked"))
-        && pRes->WriteFieldINT(pStruct, m_nKeyItemId, "KeyName")
-        && ((nValue = (unsigned char)m_bFlashOnSelected) == 1 ? TRUE : pRes->WriteFieldBYTE(pStruct, nValue, "FlashOnSelected"));
+    BOOL bSuccess = CGameObject::Save(pRes, pStruct);
+    bSuccess = bSuccess && pRes->WriteFieldCResRef(pStruct, m_cAppearance, "Appearance");
+    bSuccess = bSuccess && pRes->WriteFieldCResRef(pStruct, m_cReference, "Reference");
+    bSuccess = bSuccess && pRes->WriteFieldCExoLocString(pStruct, m_lsFullName, "Name");
+    bSuccess = bSuccess && pRes->WriteFieldDWORD(pStruct, m_oidLastDamager.m_nId, "LastDamager", CObjectId::INVALID_OID.m_nId);
+    bSuccess = bSuccess && pRes->WriteFieldDWORD(pStruct, m_oidLastHostile.m_nId, "LastHostile", CObjectId::INVALID_OID.m_nId);
+    bSuccess = bSuccess && pRes->WriteFieldDWORD(pStruct, m_oidLastDisarmed.m_nId, "LastDisarmer", CObjectId::INVALID_OID.m_nId);
+    bSuccess = bSuccess && pRes->WriteFieldDWORD(pStruct, m_oidKiller.m_nId, "Killer", CObjectId::INVALID_OID.m_nId);
+    bSuccess = bSuccess && pRes->WriteFieldBYTE(pStruct, m_bTrapped, "IsTrapped", 0);
+    bSuccess = bSuccess && pRes->WriteFieldBYTE(pStruct, m_bDeleteOnKill, "DeleteOnKill", 0);
+    bSuccess = bSuccess && pRes->WriteFieldDWORD(pStruct, m_oidLastUsedBy.m_nId, "LastTriggered", CObjectId::INVALID_OID.m_nId);
+    bSuccess = bSuccess && pRes->WriteFieldDWORD(pStruct, m_nGold, "Gold", 0);
+    bSuccess = bSuccess && pRes->WriteFieldDWORD(pStruct, m_nUniqueId, "UniqueId");
+    bSuccess = bSuccess && pRes->WriteFieldCResRef(pStruct, m_cFSM, "FSM");
+    bSuccess = bSuccess && pRes->WriteFieldBYTE(pStruct, m_bLocked, "Locked", 0);
+    bSuccess = bSuccess && pRes->WriteFieldINT(pStruct, m_nKeyItemId, "KeyName");
+    bSuccess = bSuccess && pRes->WriteFieldBYTE(pStruct, m_bFlashOnSelected, "FlashOnSelected", 1);
 
+    //
     // The state a chain of automatic transitions ends in
     int nState = m_nState;
     if (IsActive())
@@ -340,17 +340,17 @@ BOOL CArtPlaceable::Save(CResGFF* pRes, CResStruct* pStruct)
         }
     }
 
-    unsigned char nTransparent;
     bSuccess = bSuccess
-        && (nState == 0 ? TRUE : pRes->WriteFieldINT(pStruct, nState, "State"))
+        && pRes->WriteFieldINT(pStruct, nState, "State", 0)
         && pRes->WriteFieldINT(pStruct, m_nPreviousState, "PreviousState")
-        && (m_nHealth == 1 ? TRUE : pRes->WriteFieldINT(pStruct, m_nHealth, "HitPoints"))
-        && ((nTransparent = (unsigned char)m_bTransparent) == 1 ? TRUE : pRes->WriteFieldBYTE(pStruct, nTransparent, "Transparent"))
+        && pRes->WriteFieldINT(pStruct, m_nHealth, "HitPoints", 1)
+        && pRes->WriteFieldBYTE(pStruct, m_bTransparent, "Transparent", 1)
         && pRes->WriteFieldCExoString(pStruct, m_sSoundCue, "SoundCue");
-    bSuccess = bSuccess && (m_lsAreaTransition.QuickCompare(CExoLocString()) || pRes->WriteFieldCExoLocString(pStruct, m_lsAreaTransition, "TransitionText"));
+    bSuccess = bSuccess && pRes->WriteFieldCExoLocString(pStruct, m_lsAreaTransition, "TransitionText", CExoLocString());
     return bSuccess && m_cInventory.Save(pRes, pStruct);
 }
 
+//
 // PC 0x004AC1B0
 void CArtPlaceable::Activate()
 {
