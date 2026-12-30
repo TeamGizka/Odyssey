@@ -11,7 +11,7 @@ and build files are tracked.
 | `DbgHelp/6.5.3.8/` | Debugging Tools for Windows 6.5.3.8 | `dbghelp.h` and `dbghelp.lib` |
 | `Bink/1.6c/` | Bink 1.6c (TeamGizka BinkSDK, branch `1.6c`) | `bink.h` (with `radbase.h` of 1.6b), and `binkw32.lib`, the import library the game links |
 | `Bink/1.8d/` | Bink 1.8d (TeamGizka BinkSDK, branch `1.8d`) | the `binkw32.dll` shipped beside the game, and its headers; not used by the build |
-| `Vorbis/1.1/` | Ogg Vorbis 1.1 | `vorbisfile.lib`, the import library the game links, made from `vorbisfile.def` |
+| `Vorbis/1.1/` | Ogg Vorbis 1.1 | the headers of Ogg and Vorbis, and `vorbisfile.lib`, the import library the game links, made from `vorbisfile.def` |
 
 There is no Miles Sound System here: the game does not import it, its sound goes through DirectSound and Vorbis.
 

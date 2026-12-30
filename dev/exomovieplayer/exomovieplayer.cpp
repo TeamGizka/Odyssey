@@ -110,7 +110,7 @@ CExoMoviePlayer::CExoMoviePlayer()
     m_pInputType = NULL;
     m_bMuted = 0;
     m_fFrameTime = 0.0f;
-    m_pBink = NULL;
+    m_hBink = NULL;
     m_bPlaying = FALSE;
     m_bSeenBefore = FALSE;
     m_bCanSkip = FALSE;
@@ -434,16 +434,16 @@ void DestroyMovieResources()
 }
 
 // PC 0x0067E420
-static int CopyMovieFrame(HBINK pBink, unsigned long nSurfaceType)
+static int CopyMovieFrame(HBINK hBink, unsigned long nSurfaceType)
 {
     if (g_FlagsOverride)
         nSurfaceType = g_FlagsOverride;
-    BinkDoFrame(pBink);
+    BinkDoFrame(hBink);
     if (g_BinkTex == NULL)
         return 0;
     D3DLOCKED_RECT cLocked;
     g_BinkTex->LockRect(0, &cLocked, NULL, 0);
-    int nSkipped = BinkCopyToBuffer(pBink, cLocked.pBits, cLocked.Pitch, pBink->Height, 0, 0, nSurfaceType);
+    int nSkipped = BinkCopyToBuffer(hBink, cLocked.pBits, cLocked.Pitch, hBink->Height, 0, 0, nSurfaceType);
     g_BinkTex->UnlockRect(0);
     return nSkipped;
 }
@@ -609,7 +609,7 @@ void CreateMovieResources(int nMovieWidth, int nMovieHeight)
 //
 
 // PC 0x0067E7B0
-static void DrawMovieFrame(int nLeft, HBINK pBink, int nTop, int nFrameWidth, int nFrameHeight)
+static void DrawMovieFrame(int nLeft, HBINK hBink, int nTop, int nFrameWidth, int nFrameHeight)
 {
     RECT cScreen;
     RECT cWindow;
@@ -642,19 +642,19 @@ static void DrawMovieFrame(int nLeft, HBINK pBink, int nTop, int nFrameWidth, in
     {
         pVertex->m_vPosition = D3DXVECTOR4(cScreen.left - 0.5f, cScreen.top - 0.5f, 0.0f, 1.0f);
         pVertex->m_nColor = 0xFFFFFFFF;
-        pVertex->m_vTexture = D3DXVECTOR2((double)(1.0f / pBink->Width), (double)(1.0f / pBink->Height));
+        pVertex->m_vTexture = D3DXVECTOR2((double)(1.0f / hBink->Width), (double)(1.0f / hBink->Height));
         pVertex++;
         pVertex->m_vPosition = D3DXVECTOR4(cScreen.right + 0.5f, cScreen.top - 0.5f, 0.0f, 1.0f);
         pVertex->m_nColor = 0xFFFFFFFF;
-        pVertex->m_vTexture = D3DXVECTOR2(1.0f - 1.0f / pBink->Width, (double)(1.0f / pBink->Height));
+        pVertex->m_vTexture = D3DXVECTOR2(1.0f - 1.0f / hBink->Width, (double)(1.0f / hBink->Height));
         pVertex++;
         pVertex->m_vPosition = D3DXVECTOR4(cScreen.left - 0.5f, cScreen.bottom + 0.5f, 0.0f, 1.0f);
         pVertex->m_nColor = 0xFFFFFFFF;
-        pVertex->m_vTexture = D3DXVECTOR2((double)(1.0f / pBink->Width), 1.0f - 1.0f / pBink->Height);
+        pVertex->m_vTexture = D3DXVECTOR2((double)(1.0f / hBink->Width), 1.0f - 1.0f / hBink->Height);
         pVertex++;
         pVertex->m_vPosition = D3DXVECTOR4(cScreen.right + 0.5f, cScreen.bottom + 0.5f, 0.0f, 1.0f);
         pVertex->m_nColor = 0xFFFFFFFF;
-        pVertex->m_vTexture = D3DXVECTOR2(1.0f - 1.0f / pBink->Width, 1.0f - 1.0f / pBink->Height);
+        pVertex->m_vTexture = D3DXVECTOR2(1.0f - 1.0f / hBink->Width, 1.0f - 1.0f / hBink->Height);
         g_BinkVB1->Unlock();
 
         D3DRender::cm_lpd3dDevice->SetFVF(g_dwShowFrameShader1);
@@ -678,7 +678,7 @@ static void DrawMovieFrame(int nLeft, HBINK pBink, int nTop, int nFrameWidth, in
     if (g_pAppBase->GetGuiManager()->GetLoadingScreen() && g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_pMoviePlayer && g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_pMoviePlayer->IsMoviePlaying())
     {
         CExoMoviePlayer* pPlayer = g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_pMoviePlayer;
-        if (pPlayer->CheckRenderSubtitle(pBink->FrameNum))
+        if (pPlayer->CheckRenderSubtitle(hBink->FrameNum))
         {
             pPlayer = g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_pMoviePlayer;
             g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateSubtitle(pPlayer->m_pSubtitles[pPlayer->m_nSubtitle].m_sText);
@@ -751,7 +751,7 @@ int CExoMoviePlayer::MapBinkError()
 int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
 {
     unsigned long nFlags = 0;
-    if (!D3DRender::cm_lpd3dDevice || m_pBink || m_bPlaying)
+    if (!D3DRender::cm_lpd3dDevice || m_hBink || m_bPlaying)
         return 0;
 
     g_pExoSound->Pause(TRUE);
@@ -826,19 +826,19 @@ int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
     sFileName = sMovie;
     sFileName.Format("LOCALIZEDMOVIES:%s", sFileName.CStr());
     sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_BIK);
-    m_pBink = BinkOpen(sFileName.CStr(), nFlags);
+    m_hBink = BinkOpen(sFileName.CStr(), nFlags);
     int nResult = MapBinkError();
-    if (!m_pBink && nResult == MOVIE_ERROR_OPENING_FILE)
+    if (!m_hBink && nResult == MOVIE_ERROR_OPENING_FILE)
     {
         sFileName = sMovie;
         sFileName.Format("HD0:MOVIES\\%s", sFileName.CStr());
         sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_BIK);
-        m_pBink = BinkOpen(sFileName.CStr(), 0);
+        m_hBink = BinkOpen(sFileName.CStr(), 0);
         nResult = MapBinkError();
     }
     RenderSystem::Log("Playing Movie: %s\n", sFileName.CStr());
 
-    if (m_pBink)
+    if (m_hBink)
     {
         m_bPlaying = TRUE;
         CGameOptions* pGameOptions = g_pAppBase->GetGameOptions();
@@ -850,9 +850,9 @@ int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
         int nVolume = nFullVolume * fVolume;
         if (SettingsSerializer::GetSetting("Sound", "NoSound", 0, false, true))
             nVolume = 0;
-        BinkSetVolume(m_pBink, 0, nVolume);
+        BinkSetVolume(m_hBink, 0, nVolume);
         m_nFrameParity = 0;
-        CreateMovieResources(m_pBink->Width, m_pBink->Height);
+        CreateMovieResources(m_hBink->Width, m_hBink->Height);
         if (g_BinkTex)
         {
             g_pAppBase->GetControllerRumble()->PlayMovieRumblePatterns(cMovie.GetResRefStr());
@@ -872,17 +872,17 @@ int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
 // PC 0x0067F060
 BOOL CExoMoviePlayer::UpdateBink(BOOL bLoop, int nLeft, int nTop, int nWidth, int nHeight)
 {
-    if (!BinkWait(m_pBink))
+    if (!BinkWait(m_hBink))
     {
-        if (CopyMovieFrame(m_pBink, BINKCOPYALL | BINKSURFACEYUY2) == 0)
+        if (CopyMovieFrame(m_hBink, BINKCOPYALL | BINKSURFACEYUY2) == 0)
         {
             m_nFrameParity ^= 1;
-            DrawMovieFrame(nLeft, m_pBink, nTop, nWidth, nHeight);
+            DrawMovieFrame(nLeft, m_hBink, nTop, nWidth, nHeight);
             m_bRenderedFrame = TRUE;
         }
-        if (!bLoop && m_pBink->FrameNum == m_pBink->Frames)
+        if (!bLoop && m_hBink->FrameNum == m_hBink->Frames)
             StopBink();
-        BinkNextFrame(m_pBink);
+        BinkNextFrame(m_hBink);
     }
     return TRUE;
 }
@@ -893,12 +893,12 @@ BOOL CExoMoviePlayer::StopBink()
     g_pExoSound->SetListenerVolume(GAME_LISTENER_VOLUME);
     g_pExoSound->Resume();
     Sleep(MOVIE_SOUND_DELAY);
-    if (m_pBink && m_bPlaying)
+    if (m_hBink && m_bPlaying)
     {
         g_pAppBase->GetControllerRumble()->StopMovieRumblePatterns();
-        BinkClose(m_pBink);
+        BinkClose(m_hBink);
         DestroyMovieResources();
-        m_pBink = NULL;
+        m_hBink = NULL;
         m_bPlaying = FALSE;
         D3DRender::SetFrameBufferTexturesLoaded(true);
         return TRUE;
@@ -934,7 +934,7 @@ BOOL CExoMoviePlayer::RenderFrame(BOOL bLoop, int nLeft, int nTop, int nFrameWid
 BOOL CExoMoviePlayer::IsMoviePlaying()
 {
     if (m_bPlaying)
-        return m_pBink != NULL;
+        return m_hBink != NULL;
     return FALSE;
 }
 
@@ -992,9 +992,9 @@ int CExoMoviePlayer::ProcessInput()
 // PC 0x0067E730
 void CExoMoviePlayer::PauseMovie()
 {
-    if (m_bPlaying && m_pBink)
+    if (m_bPlaying && m_hBink)
     {
-        BinkPause(m_pBink, TRUE);
+        BinkPause(m_hBink, TRUE);
         DestroyMovieResources();
     }
 }
@@ -1002,9 +1002,9 @@ void CExoMoviePlayer::PauseMovie()
 // PC 0x0067E780
 void CExoMoviePlayer::ResumeMovie()
 {
-    if (m_bPlaying && m_pBink)
+    if (m_bPlaying && m_hBink)
     {
-        CreateMovieResources(m_pBink->Width, m_pBink->Height);
-        BinkPause(m_pBink, FALSE);
+        CreateMovieResources(m_hBink->Width, m_hBink->Height);
+        BinkPause(m_hBink, FALSE);
     }
 }

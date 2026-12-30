@@ -9,6 +9,7 @@
 #include <mmsystem.h>
 #include <dsound.h>
 #include <stdio.h>
+#include <vorbis/vorbisfile.h>
 #include "SoundAPI.h"
 
 //
@@ -91,37 +92,36 @@
 //
 //
 
-struct vorbis_info
-{
-    int version;                            // +0
-    int channels;                           // +4
-    long rate;                              // +8
-};
-
-struct ov_callbacks
-{
-    size_t (*read_func)(void* ptr, size_t size, size_t nmemb, void* datasource);
-    int (*seek_func)(void* datasource, __int64 offset, int whence);
-    int (*close_func)(void* datasource);
-    long (*tell_func)(void* datasource);
-};
-
-struct OggVorbis_File
-{
-    unsigned char m_pStream[72];         // +0
-    vorbis_info* vi;                     // +72
-    unsigned char m_pDecoder[644];       // +76
-};
-
-extern "C"
-{
-int ov_test_callbacks(void* datasource, OggVorbis_File* vf, char* initial, long ibytes, ov_callbacks callbacks);
-int ov_test_open(OggVorbis_File* vf);
-int ov_clear(OggVorbis_File* vf);
-__int64 ov_pcm_total(OggVorbis_File* vf, int i);
-int ov_pcm_seek(OggVorbis_File* vf, __int64 pos);
-long ov_read(OggVorbis_File* vf, char* buffer, int length, int bigendianp, int word, int sgned, int* bitstream);
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 //
 //
@@ -249,7 +249,7 @@ size_t OggReadPart(void* pData, size_t nSize, size_t nCount, void* pDataSource)
 
 //
 // PC 0x00670550
-int OggSeekPart(void* pDataSource, __int64 nOffset, int nWhence)
+int OggSeekPart(void* pDataSource, ogg_int64_t nOffset, int nWhence)
 {
     OggDataSource* pSource = (OggDataSource*)pDataSource;
     DWORD nMethod = FILE_BEGIN;
@@ -293,7 +293,7 @@ size_t OggRead(void* pData, size_t nSize, size_t nCount, void* pDataSource)
 }
 
 // PC 0x00670600
-int OggSeek(void* pDataSource, __int64 nOffset, int nWhence)
+int OggSeek(void* pDataSource, ogg_int64_t nOffset, int nWhence)
 {
     OggDataSource* pSource = (OggDataSource*)pDataSource;
     DWORD nMethod;
@@ -372,7 +372,7 @@ static char* LoadOggFile(const char* szFile, WAVEFORMATEX* pFormat, unsigned int
     pFormat->nBlockAlign = pFormat->nChannels * 2;
     pFormat->cbSize = 0;
     unsigned int nSize;
-    __int64 nTotal = ov_pcm_total(&cFile, -1);
+    ogg_int64_t nTotal = ov_pcm_total(&cFile, -1);
     if (nTotal > 0)
     {
         nSize = (unsigned int)(nTotal * pFormat->nAvgBytesPerSec / pFormat->nSamplesPerSec);
@@ -2530,7 +2530,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
             cFormat.nAvgBytesPerSec = cFormat.nChannels * cFormat.nSamplesPerSec * 2;
             cFormat.nBlockAlign = cFormat.nChannels * 2;
             cFormat.cbSize = 0;
-            __int64 nLength = ov_pcm_total(&pSample->m_cOggFile, -1);
+            ogg_int64_t nLength = ov_pcm_total(&pSample->m_cOggFile, -1);
             if (nLength > 0)
             {
                 nSize = (DWORD)(nLength * cFormat.nAvgBytesPerSec / cFormat.nSamplesPerSec);
@@ -2714,7 +2714,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
                 cFormat.nAvgBytesPerSec = cFormat.nChannels * cFormat.nSamplesPerSec * 2;
                 cFormat.nBlockAlign = cFormat.nChannels * 2;
                 cFormat.cbSize = 0;
-                __int64 nLength = ov_pcm_total(&pSample->m_cOggFile, -1);
+                ogg_int64_t nLength = ov_pcm_total(&pSample->m_cOggFile, -1);
                 if (nLength > 0)
                 {
                     nSize = (DWORD)(nLength * cFormat.nAvgBytesPerSec / cFormat.nSamplesPerSec);

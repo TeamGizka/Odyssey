@@ -1,14 +1,14 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <GL/gl.h>
+#include "aurrenderdx.h"
 #include "aurglext.h"
 #include "../Math3D/math3d.h"
 
-class D3DRender
-{
-public:
-    static void GetStencilBits(int* pnBits);
-};
+//
+//
+//
+//
 
 DECLARE_HANDLE(HPBUFFERARB);
 

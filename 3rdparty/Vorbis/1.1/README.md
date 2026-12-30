@@ -18,6 +18,10 @@ this library.
 The version: `vorbis.dll` beside the game carries the text `Xiph.Org libVorbis I 20050304`, which is libvorbis 1.1.1
 (2005-06-27) and 1.1.2 (2005-11-27) alike. Open: which of the two it is, and the import library the original build used.
 
-No Vorbis header is needed: `dev/exosound/SoundAPI.cpp` declares the functions it uses.
+`include/` holds the headers `dev/exosound/SoundAPI.cpp` compiles against (`#include <vorbis/vorbisfile.h>`): `ogg/ogg.h`
+and `ogg/os_types.h` of libogg, `vorbis/codec.h` and `vorbis/vorbisfile.h` of libvorbis, from the source releases of
+Xiph.Org (https://downloads.xiph.org/releases/). Which release does not matter here: the two Vorbis headers are the same
+files in libvorbis 1.1.0, 1.1.1 and 1.1.2, and the two Ogg headers in libogg 1.1.2 and 1.1.3.
 
-With the environment variable `VORBIS_DIR` set, the build takes `vorbisfile.lib` from that directory instead.
+With the environment variable `VORBIS_DIR` set, the build takes `vorbisfile.lib` from that directory instead, and
+the headers too if `ogg/` and `vorbis/` stand in it; otherwise they come from `include/` here.

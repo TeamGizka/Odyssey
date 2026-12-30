@@ -90,7 +90,7 @@ public:
     float m_afVolumes[2];                   // +56
     float m_fFrameTime;                     // +64
     BOOL m_bPlaying;                        // +68
-    BINK* m_pBink;                          // +72
+    BINK* m_hBink;                          // +72
     int m_nFrameParity;                     // +76
 };
 
