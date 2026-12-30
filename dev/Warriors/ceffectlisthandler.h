@@ -56,7 +56,6 @@ public:
     typedef int (CEffectListHandler::*EffectRemovedHandler)(CGameObject* pObject, CGameEffect* pEffect);
     typedef int (CEffectListHandler::*EffectPulsedHandler)(CGameObject* pObject, CGameEffect* pEffect);
 
-    CEffectListHandler() {}
     virtual ~CEffectListHandler();
 
     virtual void InitializeEffects();

@@ -7,6 +7,7 @@
 #include "../Math3D/math3d.h"
 #include "../Aurora/aurmodel.h"
 #include "../Aurora/aurscene.h"
+#include "../Aurora/cdgeometry.h"
 
 class CResWOK;
 

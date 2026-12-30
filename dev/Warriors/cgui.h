@@ -506,4 +506,6 @@ inline CExoString CGuiPanel::GetFullScreenBG()
     return CGuiManager::FULLSCREEN_BGS[m_nFullScreenBG];
 }
 
+void SetJadeCursor();
+
 #endif

@@ -11,6 +11,7 @@
 #include "resgff.h"
 #include "../Aurora/aurmodel.h"
 #include "../Aurora/aurtrigger.h"
+#include "../Aurora/cdgeometry.h"
 
 // How a trigger shows
 

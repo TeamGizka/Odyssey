@@ -142,17 +142,17 @@ extern bool g_EndingCombat;
 #define CRUST_TRAVEL_GIVER              179
 
 void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled);
-float DistSegSeg(const Vector& vStart1, const Vector& vEnd1, const Vector& vStart2,
-                 const Vector& vEnd2, Vector* pClosest1, Vector* pClosest2);
 extern float g_fCombatRunDelay;
 extern float g_fTimeInCombatDirectionForward;
 float CCREATURE_SUPERRUN_MULTIPLIER = 1.5f;
 // The style whose moves 200 to 202 keep the direction of the creature
 #define STYLE_WITHOUT_REORIENT  5
 void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
+void AttackSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
+void SoundSetEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
+void AmbientSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
+void JumpSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
 
-//
-//
 //
 //
 //
