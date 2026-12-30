@@ -287,7 +287,7 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
 void UpdateAnimFootprint(MdlNodeAnim* pNode, int nSign);
 
 void PostProcessGob(Gob* pGob);
-void PostProcessPartTree(Part* pPart, Gob* pGob, bool bStatic);
+void PostProcessPartTree(Part* pPart, Gob* pGob, bool bRoot);
 Part* CreateInstanceTreeR(MdlNode* pNode);
 
 
@@ -3683,10 +3683,10 @@ char* setcolorshifting(char* sArguments)
     float fGreen = 0.0f;
     float fBlue = 0.0f;
     float fAlpha = 1.0f;
-    int nPropagate = 1;
+    int bPropagate = 1;
 
     sName[0] = 0;
-    int nCount = sscanf(sArguments, "%s%f%f%f%f%d", sName, &fRed, &fGreen, &fBlue, &fAlpha, &nPropagate);
+    int nCount = sscanf(sArguments, "%s%f%f%f%f%d", sName, &fRed, &fGreen, &fBlue, &fAlpha, &bPropagate);
     if (nCount != 4 && nCount != 5 && nCount != 6)
     {
         return "Usage:  setcolorshifting <gobname> <red> <green> <blue> <optional alpha> <optional propagate>";
@@ -3696,7 +3696,7 @@ char* setcolorshifting(char* sArguments)
     {
         return "Error:  No gob by that name";
     }
-    pGob->SetColorShifting(Vector(fRed, fGreen, fBlue), fAlpha, nPropagate);
+    pGob->SetColorShifting(Vector(fRed, fGreen, fBlue), fAlpha, bPropagate);
     return "Success";
 }
 
@@ -5231,10 +5231,10 @@ bool TreeHasTransparency(Part* pPart)
 // PC 0x005A93F0
 bool TreeHasGeometry(Part* pPart)
 {
-    PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
+    PartTriMesh* pMesh = pPart->AsPartTriMesh();
     if (!pPart->m_pAurObject)
         return false;
-    if (pTriMesh)
+    if (pMesh)
         return true;
     for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
     {
@@ -5670,8 +5670,8 @@ void Gob::ReattachReference(CAurObject* pObject, char* sPart)
         PartReference* pReference = pPart->AsPartReference();
         if (pReference)
         {
-            MdlNodeReference* pNode = pReference->m_pMdlNode->AsMdlNodeReference();
-            if (pNode && pNode->m_bReattachable && pReference->m_pReferenceObject)
+            MdlNodeReference* pReferenceNode = pReference->m_pMdlNode->AsMdlNodeReference();
+            if (pReferenceNode && pReferenceNode->m_bReattachable && pReference->m_pReferenceObject)
             {
                 if (pObject)
                 {
@@ -6241,10 +6241,10 @@ char* setprimarygob(char* sArguments)
 char* setbboxongob(char* sArguments)
 {
     char sName[64];
-    int nOn = 0;
+    int bOn = 0;
     Vector vColor(0.0f, 0.0f, 0.0f);
 
-    int nArguments = sscanf(sArguments, "%s %d %f %f %f", sName, &nOn, &vColor.m_fX, &vColor.m_fY, &vColor.m_fZ);
+    int nArguments = sscanf(sArguments, "%s %d %f %f %f", sName, &bOn, &vColor.m_fX, &vColor.m_fY, &vColor.m_fZ);
     if (nArguments != 2 && nArguments != 5)
     {
         return "USAGE: setbboxongob <gobname> <1/0 (on/off)> <color>";
@@ -6254,7 +6254,7 @@ char* setbboxongob(char* sArguments)
     {
         return "That gob cannot be found!";
     }
-    if (nOn)
+    if (bOn)
     {
         pGob->EnableRenderGobBBox(vColor);
     }

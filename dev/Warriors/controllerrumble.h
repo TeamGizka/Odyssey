@@ -18,7 +18,7 @@ class CRumbleMotorData
 public:
     CRumbleMotorData();
 
-    void SetNumSamplePoints(int nNumSamplePoints);
+    void SetNumSamplePoints(int nSamples);
     int GetNumSamplePoints() { return m_nNumSamplePoints; }
     float GetMagnitude(float fTime, BOOL bLooping);
 

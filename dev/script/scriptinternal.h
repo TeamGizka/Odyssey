@@ -725,7 +725,7 @@ public:
     int CompileFile(const CExoString& sFileName);
     int CompileScriptChunk(const CExoString& sScriptChunk);
     int CompileScriptConditional(const CExoString& sScriptConditional);
-    int GetCompiledScriptCode(char** pnCode, int* nCodeSize);
+    int GetCompiledScriptCode(char** pnCode, int* pnCodeSize);
     void ClearCompiledScriptCode();
     int WriteFinalCodeToFile(const CExoString& sFileName);
     int WriteDebuggerOutputToFile(const CExoString& sFileName);
@@ -740,7 +740,7 @@ private:
     void ShutdownIncludeFile(int nCompileFileLevel);
     void TokenInitialize();
     void PushSRStack(int nState, int nRule, int nTerm, CScriptParseTreeNode* pCurrentTree);
-    BOOL PopSRStack(int* nState, int* nRule, int* nTerm, CScriptParseTreeNode** pCurrentTree, CScriptParseTreeNode** pReturnTree);
+    BOOL PopSRStack(int* pnState, int* pnRule, int* pnTerm, CScriptParseTreeNode** ppCurrentTree, CScriptParseTreeNode** ppReturnTree);
     void ModifySRStackReturnTree(CScriptParseTreeNode* pReturnTree);
     int GenerateParseTree();
     float ParseFloatFromTokenString();

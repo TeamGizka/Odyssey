@@ -47,7 +47,7 @@ void CScriptCompiler::PushSRStack(int nState, int nRule, int nTerm,
     }
 }
 
-BOOL CScriptCompiler::PopSRStack(int* nState, int* nRule, int* nTerm,
+BOOL CScriptCompiler::PopSRStack(int* pnState, int* pnRule, int* pnTerm,
                                     CScriptParseTreeNode** ppCurrentTree,
                                     CScriptParseTreeNode** ppReturnTree)
 {
@@ -56,15 +56,15 @@ BOOL CScriptCompiler::PopSRStack(int* nState, int* nRule, int* nTerm,
         return FALSE;
     }
 
-    *nState = m_pSRStack[m_nSRStackStates].nState;
-    *nRule = m_pSRStack[m_nSRStackStates].nRule;
-    *nTerm = m_pSRStack[m_nSRStackStates].nTerm;
+    *pnState = m_pSRStack[m_nSRStackStates].nState;
+    *pnRule = m_pSRStack[m_nSRStackStates].nRule;
+    *pnTerm = m_pSRStack[m_nSRStackStates].nTerm;
     *ppCurrentTree = m_pSRStack[m_nSRStackStates].pCurrentTree;
     *ppReturnTree = m_pSRStack[m_nSRStackStates].pReturnTree;
     --m_nSRStackStates;
     if (m_nCompileDebugLevel >= 2)
     {
-        VM_DEBUG_PRINTF("Stack Removing State: %d %d %d %x %x\n", *nState, *nRule, *nTerm, *ppCurrentTree, *ppReturnTree);
+        VM_DEBUG_PRINTF("Stack Removing State: %d %d %d %x %x\n", *pnState, *pnRule, *pnTerm, *ppCurrentTree, *ppReturnTree);
     }
 
     return TRUE;

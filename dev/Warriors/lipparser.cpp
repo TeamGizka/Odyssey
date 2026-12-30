@@ -58,17 +58,17 @@ BOOL CLipParser::LoadRawLipFile(char* pStart, char* pEnd)
 
     if (pStart)
     {
-        int nFrameRate;
-        int nReserved;
+        int nNumVisemes;
+        int nNumMoves;
         char* pLine = GetLine(pStart, pEnd, nLength);
         pLine = GetLine(pLine + nLength, pEnd, nLength);
         sscanf(pLine, "%f", &m_fLength);
         pLine = GetLine(pLine + nLength, pEnd, nLength);
         pLine = GetLine(pLine + nLength, pEnd, nLength);
-        sscanf(pLine, "%d", &nFrameRate);
+        sscanf(pLine, "%d", &nNumVisemes);
         pLine = GetLine(pLine + nLength, pEnd, nLength);
         pLine = GetLine(pLine + nLength, pEnd, nLength);
-        sscanf(pLine, "%d", &nReserved);
+        sscanf(pLine, "%d", &nNumMoves);
         pLine = GetLine(pLine + nLength, pEnd, nLength);
         pLine = GetLine(pLine + nLength, pEnd, nLength);
         sscanf(pLine, "%d %d %d", &m_nFrameRate, &m_nStartFrame, &m_nEndFrame);

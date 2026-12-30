@@ -1965,13 +1965,13 @@ BOOL C2DA::SaveBinary2da(char* sFileName)
     }
 
     CExoString* pStrings = new CExoString[m_nNumRows * m_nNumColumns];
-    int* pEntries = new int[m_nNumRows * m_nNumColumns];
-    int* pOffsets = new int[m_nNumRows * m_nNumColumns];
+    int* pStringIndices = new int[m_nNumRows * m_nNumColumns];
+    int* pStringOffsets = new int[m_nNumRows * m_nNumColumns];
     int nNumStrings = 0;
     CExoString sEntry;
     int nRow;
     int nColumn;
-    int nString;
+    int nEntry;
 
     for (nRow = 0; nRow < m_nNumRows; nRow++)
     {
@@ -1979,42 +1979,42 @@ BOOL C2DA::SaveBinary2da(char* sFileName)
         {
             GetCExoStringEntry(nRow, nColumn, &sEntry);
 
-            for (nString = 0; nString < nNumStrings; nString++)
+            for (nEntry = 0; nEntry < nNumStrings; nEntry++)
             {
-                if (sEntry == pStrings[nString])
+                if (sEntry == pStrings[nEntry])
                 {
                     break;
                 }
             }
 
-            if (nString >= nNumStrings)
+            if (nEntry >= nNumStrings)
             {
                 pStrings[nNumStrings] = sEntry;
                 nNumStrings++;
             }
 
-            pEntries[nColumn + nRow * m_nNumColumns] = nString;
+            pStringIndices[nColumn + nRow * m_nNumColumns] = nEntry;
         }
     }
 
-    int nOffset = 0;
+    int nDataSize = 0;
 
-    for (nString = 0; nString < nNumStrings; nString++)
+    for (nEntry = 0; nEntry < nNumStrings; nEntry++)
     {
-        pOffsets[nString] = nOffset;
-        nOffset += strlen(pStrings[nString].CStr()) + 1;
+        pStringOffsets[nEntry] = nDataSize;
+        nDataSize += strlen(pStrings[nEntry].CStr()) + 1;
     }
 
-    if (nOffset >= 65536)
+    if (nDataSize >= 65536)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, (CExoString("Unable to binarize 2da (string data exceeds WORD limit): ") + CExoString(m_cResRef.GetResRefStr())).CStr());
         delete[] pStrings;
-        delete[] pEntries;
-        delete[] pOffsets;
+        delete[] pStringIndices;
+        delete[] pStringOffsets;
         return FALSE;
     }
 
-    if (nOffset >= 52428)
+    if (nDataSize >= 52428)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, (CExoString("2da string data approaching WORD limit: ") + CExoString(m_cResRef.GetResRefStr())).CStr());
     }
@@ -2024,8 +2024,8 @@ BOOL C2DA::SaveBinary2da(char* sFileName)
     if (pFile == NULL)
     {
         delete[] pStrings;
-        delete[] pEntries;
-        delete[] pOffsets;
+        delete[] pStringIndices;
+        delete[] pStringOffsets;
         return FALSE;
     }
 
@@ -2059,17 +2059,17 @@ BOOL C2DA::SaveBinary2da(char* sFileName)
     {
         for (nColumn = 0; nColumn < m_nNumColumns; nColumn++)
         {
-            fwrite(&pOffsets[pEntries[nColumn + nRow * m_nNumColumns]], sizeof(unsigned short), 1, pFile);
+            fwrite(&pStringOffsets[pStringIndices[nColumn + nRow * m_nNumColumns]], sizeof(unsigned short), 1, pFile);
         }
     }
 
-    fwrite(&nOffset, sizeof(unsigned short), 1, pFile);
+    fwrite(&nDataSize, sizeof(unsigned short), 1, pFile);
 
-    for (nString = 0; nString < nNumStrings; nString++)
+    for (nEntry = 0; nEntry < nNumStrings; nEntry++)
     {
-        if (pStrings[nString][0] != 0)
+        if (pStrings[nEntry][0] != 0)
         {
-            fprintf(pFile, "%s", pStrings[nString].CStr());
+            fprintf(pFile, "%s", pStrings[nEntry].CStr());
         }
 
         fprintf(pFile, "%c", 0);
@@ -2077,8 +2077,8 @@ BOOL C2DA::SaveBinary2da(char* sFileName)
 
     fclose(pFile);
     delete[] pStrings;
-    delete[] pEntries;
-    delete[] pOffsets;
+    delete[] pStringIndices;
+    delete[] pStringOffsets;
     return TRUE;
 }
 

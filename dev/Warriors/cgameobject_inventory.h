@@ -37,7 +37,7 @@ public:
     unsigned short GetCount() const { return m_nCount; }
     STRREF GetNameStrRef() const;
     STRREF GetDescStrRef() const;
-    int GetCost(int* pCurrency) const;
+    int GetCost(int* pCost) const;
     unsigned char GetType();
     void GetCountAndLabelString(CExoString* pString) const;
     void GetLabel(CExoString* pString) const;

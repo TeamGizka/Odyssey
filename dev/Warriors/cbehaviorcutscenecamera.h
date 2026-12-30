@@ -188,7 +188,7 @@ public:
     void Truck(float fDistance, float fTime, BOOL bPauseConversation, BOOL bSmooth);
     void Dolly(float fDistance, float fTime, BOOL bPauseConversation, BOOL bSmooth);
     void Boom(float fDistance, float fTime, BOOL bPauseConversation, BOOL bSmooth);
-    void Pan(float fDegrees, float fTime, BOOL bPauseConversation, BOOL bInstant, BOOL bSmooth);
+    void Pan(float fDegrees, float fTime, BOOL bPauseConversation, BOOL bRelative, BOOL bSmooth);
     void Tilt(float fDegrees, float fTime, BOOL bPauseConversation, BOOL bSmooth);
     void Bank(float fDegrees, float fTime, BOOL bPauseConversation, BOOL bSmooth);
     void Zoom(float fAmount, float fTime, BOOL bPauseConversation, BOOL bSmooth);

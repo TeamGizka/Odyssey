@@ -141,38 +141,38 @@ void Detonate(CAurObject* pObject, char* sEvent, void* pData, void* pUserData)
 
 unsigned char MdlNodeEmitter::IsPointToPoint()
 {
-    unsigned char bbPointToPoint = (unsigned char)m_EmitterFlags.m_bPointToPoint;
-    return bbPointToPoint;
+    unsigned char bPointToPoint = (unsigned char)m_EmitterFlags.m_bPointToPoint;
+    return bPointToPoint;
 }
 
 unsigned char MdlNodeEmitter::IsPointToPointSel()
 {
-    unsigned char bbPointToPointSel = (unsigned char)m_EmitterFlags.m_bPointToPointSel;
-    return bbPointToPointSel;
+    unsigned char bPointToPointSel = (unsigned char)m_EmitterFlags.m_bPointToPointSel;
+    return bPointToPointSel;
 }
 
 unsigned char MdlNodeEmitter::IsAffectedByWind()
 {
-    unsigned char bbAffectedByWind = (unsigned char)m_EmitterFlags.m_bAffectedByWind;
-    return bbAffectedByWind;
+    unsigned char bAffectedByWind = (unsigned char)m_EmitterFlags.m_bAffectedByWind;
+    return bAffectedByWind;
 }
 
 unsigned char MdlNodeEmitter::IsTinted()
 {
-    unsigned char bbTinted = (unsigned char)m_EmitterFlags.m_bTinted;
-    return bbTinted;
+    unsigned char bTinted = (unsigned char)m_EmitterFlags.m_bTinted;
+    return bTinted;
 }
 
 unsigned char MdlNodeEmitter::IsBouncing()
 {
-    unsigned char bbBouncing = (unsigned char)m_EmitterFlags.m_bBouncing;
-    return bbBouncing;
+    unsigned char bBouncing = (unsigned char)m_EmitterFlags.m_bBouncing;
+    return bBouncing;
 }
 
 unsigned char MdlNodeEmitter::IsInheriting()
 {
-    unsigned char bbInheriting = (unsigned char)m_EmitterFlags.m_bInheriting;
-    return bbInheriting;
+    unsigned char bInheriting = (unsigned char)m_EmitterFlags.m_bInheriting;
+    return bInheriting;
 }
 
 bool PartEmitter::IsInheritingLocal()
@@ -183,20 +183,20 @@ bool PartEmitter::IsInheritingLocal()
 // PC 0x0062FA50
 unsigned char MdlNodeEmitter::IsAlwaysAnimating()
 {
-    unsigned char bbAlwaysAnimating = (unsigned char)m_EmitterFlags.m_bAlwaysAnimating;
-    return bbAlwaysAnimating;
+    unsigned char bAlwaysAnimating = (unsigned char)m_EmitterFlags.m_bAlwaysAnimating;
+    return bAlwaysAnimating;
 }
 // PC 0x0062FA60
 unsigned char MdlNodeEmitter::IsSortedAsRenderable()
 {
-    unsigned char bbSortedAsRenderable = (unsigned char)m_EmitterFlags.m_bSortedAsRenderable;
-    return bbSortedAsRenderable;
+    unsigned char bSortedAsRenderable = (unsigned char)m_EmitterFlags.m_bSortedAsRenderable;
+    return bSortedAsRenderable;
 }
 // PC 0x0062FA70
 unsigned char MdlNodeEmitter::IsSortedAsParticle()
 {
-    unsigned char bbSortedAsParticle = (unsigned char)m_EmitterFlags.m_bSortedAsParticle;
-    return bbSortedAsParticle;
+    unsigned char bSortedAsParticle = (unsigned char)m_EmitterFlags.m_bSortedAsParticle;
+    return bSortedAsParticle;
 }
 // PC 0x0062FA80
 void MdlNodeEmitter::EnablePointToPoint()

@@ -96,7 +96,7 @@ public:
     void LoadRooms(const CResRef& cLayout);
     BOOL LoadHexGrid();
     void ActivateAreaObjects(CAurScene* pScene, const CExoString& sWaypoint);
-    void ActivateObjects(unsigned long nObjectType, BOOL bActivate);
+    void ActivateObjects(unsigned long nObjectType, BOOL bSleep);
     void InitFogOfWar();
     void ShowAllGroundPiles(BOOL bShow);
     void UnloadRooms();
@@ -169,11 +169,11 @@ public:
     void AddGroundPile(CGroundPile* pGroundPile) { m_lGroundPiles.Add(pGroundPile); }
     void RemoveGroundPile(CGroundPile* pGroundPile) { m_lGroundPiles.Remove(pGroundPile); }
     // PC 0x0040EEB0
-    CRoom* GetRoom(int nRoom)
+    CRoom* GetRoom(int nRoomIndex)
     {
-        if (nRoom >= 0 && nRoom < m_nRooms)
+        if (nRoomIndex >= 0 && nRoomIndex < m_nRooms)
         {
-            return &m_pRooms[nRoom];
+            return &m_pRooms[nRoomIndex];
         }
         return NULL;
     }

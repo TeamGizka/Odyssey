@@ -265,61 +265,61 @@ void CWorldTimer::ResetTimer(CWorldTimer* pTimer)
 }
 
 // PC 0x004A58F0
-unsigned long CWorldTimer::AddWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay)
+unsigned long CWorldTimer::AddWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pnDay, unsigned long* pnTime)
 {
     if (nTimeOfDay1 >= m_nMillisecondsPerDay || nTimeOfDay2 >= m_nMillisecondsPerDay)
     {
         return WORLD_TIME_INVALID;
     }
-    *pCalendarDay = nCalendarDay2 + nCalendarDay1;
-    *pTimeOfDay = nTimeOfDay1 + nTimeOfDay2;
+    *pnDay = nCalendarDay2 + nCalendarDay1;
+    *pnTime = nTimeOfDay1 + nTimeOfDay2;
     if (nTimeOfDay1 + nTimeOfDay2 >= m_nMillisecondsPerDay)
     {
-        ++*pCalendarDay;
-        *pTimeOfDay -= m_nMillisecondsPerDay;
+        ++*pnDay;
+        *pnTime -= m_nMillisecondsPerDay;
     }
     return 0;
 }
 
 // PC 0x004A5B80
-unsigned long CWorldTimer::SubtractWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay)
+unsigned long CWorldTimer::SubtractWorldTimes(unsigned long nDay1, unsigned long nTime1, unsigned long nDay2, unsigned long nTime2, unsigned long* pnDay, unsigned long* pnTime)
 {
-    if (CompareWorldTimes(nCalendarDay1, nTimeOfDay1, nCalendarDay2, nTimeOfDay2) == -1)
+    if (CompareWorldTimes(nDay1, nTime1, nDay2, nTime2) == -1)
     {
-        *pCalendarDay = 0;
-        *pTimeOfDay = 0;
+        *pnDay = 0;
+        *pnTime = 0;
         return WORLD_TIME_INVALID;
     }
-    *pCalendarDay = nCalendarDay1 - nCalendarDay2;
-    *pTimeOfDay = nTimeOfDay1 - nTimeOfDay2;
-    if (nTimeOfDay1 - nTimeOfDay2 >= m_nMillisecondsPerDay)
+    *pnDay = nDay1 - nDay2;
+    *pnTime = nTime1 - nTime2;
+    if (nTime1 - nTime2 >= m_nMillisecondsPerDay)
     {
-        --*pCalendarDay;
-        *pTimeOfDay += m_nMillisecondsPerDay;
+        --*pnDay;
+        *pnTime += m_nMillisecondsPerDay;
     }
     return 0;
 }
 
 // PC 0x004A5940
-int CWorldTimer::CompareWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2)
+int CWorldTimer::CompareWorldTimes(unsigned long nDay1, unsigned long nTime1, unsigned long nDay2, unsigned long nTime2)
 {
-    if (nTimeOfDay1 >= m_nMillisecondsPerDay || nTimeOfDay2 >= m_nMillisecondsPerDay)
+    if (nTime1 >= m_nMillisecondsPerDay || nTime2 >= m_nMillisecondsPerDay)
     {
         return WORLD_TIME_INVALID;
     }
-    if (nCalendarDay1 == nCalendarDay2)
+    if (nDay1 == nDay2)
     {
-        if (nTimeOfDay1 > nTimeOfDay2)
+        if (nTime1 > nTime2)
         {
             return 1;
         }
-        if (nTimeOfDay1 < nTimeOfDay2)
+        if (nTime1 < nTime2)
         {
             return -1;
         }
         return 0;
     }
-    if (nCalendarDay1 > nCalendarDay2)
+    if (nDay1 > nDay2)
     {
         return 1;
     }

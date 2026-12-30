@@ -1312,12 +1312,12 @@ BOOL CExoResMan::AddEncapsulatedResourceFile(const CExoString& sFileName,
 // PC 0x00657A00
 BOOL CExoResMan::AddResourceImageFile(const CExoString& sFileName,
                                       BOOL bBackgroundLoad, BOOL bAutoRemove,
-                                      BOOL bReserved)
+                                      BOOL bDetectChanges)
 {
     if (GetResourceImageFileState(sFileName) != RESOURCE_IMAGE_FILE_LOADED)
     {
         return AddKeyTable(sFileName, TABLE_RESOURCE_IMAGE, bBackgroundLoad, 0,
-                           bAutoRemove, bReserved);
+                           bAutoRemove, bDetectChanges);
     }
 
     if (!bBackgroundLoad)
@@ -1776,7 +1776,7 @@ BOOL CExoResMan::UpdateFixedKeyTableFile(const CExoString& sFileName)
 // PC 0x00656D00
 BOOL CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned long nType,
                              BOOL bBackgroundLoad, unsigned long nPriority,
-                             BOOL bAutoRemove, BOOL bReserved)
+                             BOOL bAutoRemove, BOOL bDetectChanges)
 {
     CExoLinkedList* pList;
     unsigned long nIdBase;
@@ -1919,7 +1919,7 @@ BOOL CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned long nType,
     }
 
     BOOL bResult = pNewTable->BuildNewTable(nType, sFileName, nTableId, bDirectory,
-                                           bBackgroundLoad, bAutoRemove, bReserved);
+                                           bBackgroundLoad, bAutoRemove, bDetectChanges);
     pNewTable->m_nPriority = nPriority;
 
     if (!bResult)

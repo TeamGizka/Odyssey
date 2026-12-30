@@ -264,10 +264,10 @@ void WindManager::updateTimer(float fTime)
 }
 
 // PC 0x005F3D90
-void WindManager::AddPointSourceWind(const Vector& vPosition, float fParameter0,
-                                    float fParameter1, float fParameter2)
+void WindManager::AddPointSourceWind(const Vector& vPosition, float fRadius,
+                                    float fDuration, float fStrength)
 {
-    m_lstPointSourceWinds.Add(PointSourceWind(vPosition, fParameter0, fParameter1, fParameter2));
+    m_lstPointSourceWinds.Add(PointSourceWind(vPosition, fRadius, fDuration, fStrength));
 }
 
 void WindManager::RegisterWindyEmitter(PartEmitter* pEmitter)

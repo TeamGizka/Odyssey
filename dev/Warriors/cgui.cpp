@@ -545,20 +545,20 @@ void CGuiPanel::AddEvent(int nEvent, CGuiObject* pObject, PFNGUIEVENT pHandler)
     m_lEvents.Add(cEvent);
 }
 // PC 0x0051C500
-CGuiObject* CGuiPanel::HitCheckMouse(int nX, int nY)
+CGuiObject* CGuiPanel::HitCheckMouse(int nLocalX, int nLocalY)
 {
-    CGuiObject* pResult = CGuiObject::HitCheckMouse(nX, nY);
+    CGuiObject* pResult = CGuiObject::HitCheckMouse(nLocalX, nLocalY);
 
     m_pMouseOver = NULL;
     if (pResult != NULL)
     {
-        nX -= m_cExtent.m_nLeft;
-        nY -= m_cExtent.m_nTop;
+        nLocalX -= m_cExtent.m_nLeft;
+        nLocalY -= m_cExtent.m_nTop;
         for (int i = m_lControls.num - 1; i >= 0; i--)
         {
             if (m_lControls[i] != NULL && m_lControls[i]->GetVisible())
             {
-                m_pMouseOver = m_lControls[i]->HitCheckMouse(nX, nY);
+                m_pMouseOver = m_lControls[i]->HitCheckMouse(nLocalX, nLocalY);
                 if (m_pMouseOver != NULL)
                 {
                     break;
@@ -1183,16 +1183,16 @@ BOOL CGuiManager::RemovePanel(CGuiPanel* pPanel)
     {
         return FALSE;
     }
-    int nModal = GetPosInModalStack(pPanel);
-    if (nModal != -1)
+    int nModalPos = GetPosInModalStack(pPanel);
+    if (nModalPos != -1)
     {
-        if (nModal == m_lModalStack.num - 1)
+        if (nModalPos == m_lModalStack.num - 1)
         {
             PopModalPanel();
         }
         else
         {
-            m_lModalStack.DelIndex(nModal);
+            m_lModalStack.DelIndex(nModalPos);
         }
     }
     pPanel->OnPanelRemoved();

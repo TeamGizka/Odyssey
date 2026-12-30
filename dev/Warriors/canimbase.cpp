@@ -93,7 +93,7 @@ BOOL CAnimBase::LoadModel(CResRef cResRef, unsigned char nType)
 // PC 0x004FEFA0
 void CAnimBase::SaveModelAnimState(CResGFF* pRes, CResStruct* pStruct)
 {
-    CExoString sReserved;
+    CExoString sAnimation;
     CResStruct cAnimState;
     CResStruct cAnim;
     CResList cList;
@@ -405,18 +405,18 @@ BOOL CAnimBase::SetAlpha(float fAlpha)
 }
 
 // PC 0x004FFA70
-BOOL CAnimBase::SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nModel)
+BOOL CAnimBase::SetEnvMap(int nType, BOOL bAll, CResRef cEnvMap, unsigned char nModel)
 {
-    char szTexture[20];
+    char sName[20];
 
     if (m_pModel == NULL || nModel != ANIMBASE_MODEL_BODY)
     {
         return FALSE;
     }
-    if (nMap)
+    if (nType)
     {
-        cResRef.CopyToString(szTexture);
-        m_pModel->SetEnvironmentMap(szTexture);
+        cEnvMap.CopyToString(sName);
+        m_pModel->SetEnvironmentMap(sName);
     }
     else
     {
@@ -424,8 +424,8 @@ BOOL CAnimBase::SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nM
     }
     if (bAll)
     {
-        m_cEnvMap.m_cTexture = cResRef;
-        m_cEnvMap.m_nEnvMap = nMap;
+        m_cEnvMap.m_cTexture = cEnvMap;
+        m_cEnvMap.m_nEnvMap = nType;
     }
     return TRUE;
 }
@@ -439,9 +439,9 @@ BOOL CAnimBase::RestoreEnvMap()
     }
     if (m_cEnvMap.m_nEnvMap)
     {
-        char szTexture[20];
-        m_cEnvMap.m_cTexture.CopyToString(szTexture);
-        m_pModel->SetEnvironmentMap(szTexture);
+        char sName[20];
+        m_cEnvMap.m_cTexture.CopyToString(sName);
+        m_pModel->SetEnvironmentMap(sName);
     }
     else
     {
@@ -469,17 +469,17 @@ void CAnimBase::DisableDistortion()
 }
 
 // PC 0x004FFBB0
-BOOL CAnimBase::EnableBumpedOutShell(const CResRef& cShell, float fScale)
+BOOL CAnimBase::EnableBumpedOutShell(const CResRef& cTexture, float fHeight)
 {
-    char szTexture[20];
+    char sName[20];
 
     if (m_pModel == NULL)
     {
         return FALSE;
     }
-    cShell.CopyToString(szTexture);
-    strlwr(szTexture);
-    m_pModel->EnableRenderBumpedOut(szTexture, fScale);
+    cTexture.CopyToString(sName);
+    strlwr(sName);
+    m_pModel->EnableRenderBumpedOut(sName, fHeight);
     return TRUE;
 }
 

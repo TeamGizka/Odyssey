@@ -59,7 +59,7 @@ public:
     void SetObjectID(int nIndex, unsigned long oidValue);
     void SetString(int nIndex, const CExoString& sValue);
     void CopyScriptEvent(CScriptEvent* pEvent);
-    BOOL SaveEvent(CResGFF* pRes, CResStruct* pStruct);
+    BOOL SaveEvent(CResGFF* pRes, CResStruct* pTopStruct);
     BOOL LoadEvent(CResGFF* pRes, CResStruct* pStruct);
     float GetFloat(int nIndex);
     void SetFloat(int nIndex, float fValue);

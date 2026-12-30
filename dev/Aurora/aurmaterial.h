@@ -116,7 +116,7 @@ public:
     void SetFalloff(float fFalloff);
     void SetBumpCoordMultiplier(float fMultiplier);
 
-    void ParseField(char* szField);
+    void ParseField(char* sField);
     int BindBumpMap();
     int BindEnvMap();
     int BindTexture1();
@@ -159,7 +159,7 @@ class CNodeMaterial : public CBaseMaterial
 public:
     CNodeMaterial();
     ~CNodeMaterial() {}
-    void ParseField(char* szField);
+    void ParseField(char* sField);
     void Write(char* sBuffer);
     void Write(FILE* pFile);
     void ExportToBinary(FILE* pFile);

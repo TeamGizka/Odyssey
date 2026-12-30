@@ -73,9 +73,9 @@ public:
     virtual BOOL SetAlpha(float fAlpha);
     virtual void LockHilite();
     virtual void UnlockHilite();
-    virtual BOOL SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nModel);
+    virtual BOOL SetEnvMap(int nType, BOOL bAll, CResRef cEnvMap, unsigned char nModel);
     virtual BOOL RestoreEnvMap();
-    virtual BOOL EnableBumpedOutShell(const CResRef& cShell, float fScale);
+    virtual BOOL EnableBumpedOutShell(const CResRef& cTexture, float fHeight);
     virtual BOOL DisableBumpedOutShell();
     virtual void EnableDistortion();
     virtual void DisableDistortion();

@@ -62,14 +62,14 @@ public:
     virtual void AddRefCount();
     virtual BOOL CloseFile();
     virtual void DeleteRefCount();
-    virtual unsigned long GetResourceSize(unsigned long nId);
+    virtual unsigned long GetResourceSize(unsigned long nID);
     virtual BOOL Initialize();
     virtual BOOL OpenFile();
-    virtual unsigned long ReadResource(unsigned long nId, void* pBuffer,
+    virtual unsigned long ReadResource(unsigned long nID, void* pData,
                                        unsigned long nSize,
-                                       unsigned long nOffset);
-    virtual void ReadResourceAsync(unsigned long nId, void* pBuffer,
-                                   unsigned long nSize, unsigned long nOffset);
+                                       unsigned long nDataOffset);
+    virtual void ReadResourceAsync(unsigned long nID, void* pData,
+                                   unsigned long nSize, unsigned long nDataOffset);
     virtual BOOL LoadHeader();
     virtual BOOL UnloadHeader();
 

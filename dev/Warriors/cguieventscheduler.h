@@ -50,17 +50,17 @@ public:
                       float fDelay, GuiEventType nType);
     void AddEventRotate(float fFrom, float fTo, float fStep, float fDuration,
                         float fDelay, GuiEventType nType);
-    void AddEventAnimateImage(float fStart, float fEnd, float fStep,
+    void AddEventAnimateImage(float fDelay, float fDuration, float fStepTime,
                               CExoString sBaseName, CExoString sLastImage);
-    void AddEventAnimateImage(float fStart, float fEnd, unsigned long nNumFrames,
+    void AddEventAnimateImage(float fDelay, float fStepTime, unsigned long nLoops,
                               CExoString sBaseName, CExoString sLastImage);
     void AddEventSound(const CExoString& sSound, float fDelay,
                        GuiEventType nType);
     int GetNumPendingEvents();
     void Update(CGuiObject* pObject, float fElapsed);
-    void UpdateAnimations(CGuiDrawable* pDrawable, float fElapsed);
-    void UpdateAlpha(CGuiDrawable* pDrawable, float fElapsed);
-    void UpdateRotate(CGuiDrawable* pDrawable, float fElapsed);
+    void UpdateAnimations(CGuiDrawable* pDrawable, float fTime);
+    void UpdateAlpha(CGuiDrawable* pDrawable, float fTime);
+    void UpdateRotate(CGuiDrawable* pDrawable, float fTime);
     void Update(CGuiDrawable* pDrawable, float fElapsed);
     void Update(CGuiPanel* pPanel, float fElapsed);
 

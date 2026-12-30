@@ -1130,7 +1130,7 @@ public:
     virtual void ReportError(CExoString& sFileName, int nError);
     virtual void* CreateGameDefinedStructure(int nEngineStructure);
     virtual void DestroyGameDefinedStructure(int nEngineStructure, void* pStructure);
-    virtual BOOL GetEqualGameDefinedStructure(int nEngineStructure, void* pStructure1, void* pStructure2);
+    virtual BOOL GetEqualGameDefinedStructure(int nEngineStructure, void* pFirst, void* pSecond);
     virtual void* CopyGameDefinedStructure(int nEngineStructure, void* pStructure);
     virtual BOOL SaveGameDefinedStructure(int nEngineStructure, void* pStructure, CResGFF* pRes, CResStruct* pStruct);
     virtual BOOL LoadGameDefinedStructure(int nEngineStructure, void** ppStructure, CResGFF* pRes, CResStruct* pStruct);
@@ -1794,10 +1794,10 @@ public:
     int ExecuteCommandEndGame(int nCommandId, int nParameters);
     int ExecuteCommandAddCombatStyle(int nCommandId, int nParameters);
     int ExecuteCommandGetScoreBoardPosition(int nCommandId, int nParameters);
-    int ExecuteCommandActionInteractObject(int nCommand, int nArgs);
+    int ExecuteCommandActionInteractObject(int nCommandId, int nParameters);
     int ExecuteCommandDeactivateAllHenchmen(int, int);
     int ExecuteCommandDeleteVar(int nCommandId, int nParameters);
-    int ExecuteCommandGetModule(int nCommand, int nArgs);
+    int ExecuteCommandGetModule(int nCommandId, int nParameters);
     int ExecuteCommandGetResistanceOverride(int, int);
 };
 

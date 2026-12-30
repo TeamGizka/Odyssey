@@ -128,7 +128,7 @@ public:
         void* pParameter8 = NULL, unsigned long nParamType9 = 0, void* pParameter9 = NULL,
         unsigned long nParamType10 = 0, void* pParameter10 = NULL, unsigned long nParamType11 = 0,
         void* pParameter11 = NULL, unsigned long nParamType12 = 0, void* pParameter12 = NULL);
-    void AddActionNodeParameter(CAIActionNode* pNode, unsigned long nParameter, unsigned long nParamType, void* pParameter);
+    void AddActionNodeParameter(CAIActionNode* pNode, unsigned long nIndex, unsigned long nType, void* pParameter);
     unsigned short GetNewGroupID();
     int GetCurrentActionId();
     BOOL ClearAction(CAIActionNode* pNode, BOOL bForceClear);
@@ -140,7 +140,7 @@ public:
     BOOL AIUpdate();
     void ActivateAI();
     void DeactivateAI();
-    void UpdateObjectState(int nState, int nNewFaction);
+    void UpdateObjectState(int nOldFaction, int nNewFaction);
     // PC 0x004799D0
     CExoString GetCameraTagEntry()
     {
@@ -219,7 +219,7 @@ public:
     void UpdateFloatingTextDuration();
     void SetPlayerReplyEmotion(unsigned long nEmotion);
     void SetPlayerReplyAnimation(unsigned long nAnimation);
-    BOOL StartConversation(unsigned long oidTarget, const CResRef& cDialog, BOOL bPrivate, BOOL bOneLiner);
+    BOOL StartConversation(unsigned long oidTarget, const CResRef& cDialog, BOOL bPlayHello, BOOL bWideScreen);
     BOOL StopConversation();
     BOOL IsInConversation() { return m_pConversation != NULL; }
     void SetConversationAutoFace(BOOL bAutoFace)
@@ -245,7 +245,7 @@ public:
         }
     }
     BOOL RemoveObjectFromConversation(unsigned long oidObject);
-    BOOL RunConversationOneLiner(const CExoString& sDialog, unsigned long oidTarget, BOOL bPlayAnimation);
+    BOOL RunConversationOneLiner(const CExoString& sConversation, unsigned long oidListener, BOOL bVisible);
     void SetConversation(const CResRef& cDialog) { m_cConversation = cDialog; }
     unsigned long GetConversationSpeaker()
     {

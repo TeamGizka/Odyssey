@@ -714,7 +714,7 @@ void CCombatCD::DoImpact(int nIndex, int nPart, CCombatCDElement* pElements)
 }
 
 // PC 0x00445F70
-void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CObjectId& oidTarget, int nAnimation, int nStyle, int nMove, BOOL bDamage, const Vector& vPosition, BOOL bFacing, int nPart, int nDamageReaction, int nUnused, BOOL bNoArmor)
+void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CObjectId& oidTarget, int nAnimation, int nStyle, int nMove, BOOL bDamage, const Vector& vPosition, BOOL bFacing, int nPart, int nDamageReaction, int nChiMode, BOOL bNoArmor)
 {
     BOOL bWasHelpless = FALSE;
 //

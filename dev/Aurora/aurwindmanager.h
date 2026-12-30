@@ -18,12 +18,12 @@ public:
     }
     ~PointSourceWind() {}
 
-    PointSourceWind(const Vector& vPosition, float fParameter0, float fParameter1,
-                    float fParameter2)
+    PointSourceWind(const Vector& vPosition, float fRadius, float fDuration,
+                    float fStrength)
         : m_vPosition(vPosition),
-          m_fParameter0(fParameter0),
-          m_fTimeRemaining(fParameter1),
-          m_fParameter2(fParameter2)
+          m_fParameter0(fRadius),
+          m_fTimeRemaining(fDuration),
+          m_fParameter2(fStrength)
     {
     }
 
@@ -63,8 +63,8 @@ public:
     Vector GetGlobalWind(const Vector& vPosition, float fScale);
     void RegisterWindyEmitter(PartEmitter* pEmitter);
     void DeregisterWindyEmitter(PartEmitter* pEmitter);
-    void AddPointSourceWind(const Vector& vPosition, float fParameter0,
-                           float fParameter1, float fParameter2);
+    void AddPointSourceWind(const Vector& vPosition, float fRadius,
+                           float fDuration, float fStrength);
     Vector pointSourceWindVector(const Vector& vPosition);
     Vector GetGlobalPointWind(const Vector& vPosition, float fTime);
 

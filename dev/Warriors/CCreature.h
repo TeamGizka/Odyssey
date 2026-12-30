@@ -1079,7 +1079,7 @@ public:
     virtual unsigned char GetCurrentStyleLevel();
     virtual BOOL StartStyleSwitch(unsigned long nStyle, BOOL bInstant, BOOL bForce);
     virtual BOOL FinishStyleSwitch(unsigned long nStyle);
-    virtual void StyleSwitchProgression(int nStep, unsigned long nStyle, BOOL bForce);
+    virtual void StyleSwitchProgression(int nIndex, unsigned long nStyle, BOOL bForce);
     virtual void SetCurrentStyleLevel(unsigned char nLevel);
     virtual BOOL CanAffordStyleSwitch(int nStyle, BOOL bForce);
     virtual CStyleDescriptor* GetCurrentStyleDescriptor();
@@ -1198,7 +1198,7 @@ public:
     void RemoveSlamVisualEffect();
     static void SlamVFXCallBack(CAurObject*, char*, void*, void*);
     BOOL SafePoint(Vector const&, BOOL, unsigned long);
-    BOOL GetIsInUseRange(unsigned long oidObject, float fRange, BOOL bUnused, BOOL bNoLineOfSight);
+    BOOL GetIsInUseRange(unsigned long oidObject, float fRange, BOOL bIgnoreTransparentDoors, BOOL bNoLineOfSight);
     void ResolveBlockVisualEffects();
     void UpdateBlockVisualEffects();
     void ResolveBlockHitVisualEffect();
@@ -1231,7 +1231,7 @@ public:
     void SetChiMode(int);
     int GetChiModeCrustEffect();
     float GetFocusTimeRemaining();
-    void ResolveDamageAnimation(int nDamage, int nDirection, BOOL bAlternate, int nUnused, int* pnType, int* pnAnimation);
+    void ResolveDamageAnimation(int nDamage, int nDirection, BOOL bAlternate, int nDamageReaction, int* pnType, int* pnAnimation);
     void RemoveNon2daStyles(int, C2DA*);
     void RemoveTemporaryStyle(int);
     BOOL SetCombatForceAnimate(CCreature*, CCreature*);

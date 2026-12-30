@@ -1501,7 +1501,7 @@ void CCombatStyles::StopChargingChi(int nAnimation, CCreature* pCreature)
 }
 
 // PC 0x0044C420
-int CCombatStyles::DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation, CPlayerCreature* pCreature, BOOL bUnused)
+int CCombatStyles::DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation, CPlayerCreature* pCreature, BOOL bRelease)
 {
     unsigned long nInput = pMove->m_nInput;
     if (nInput != 0)

@@ -3347,11 +3347,11 @@ void CCreature::CreateStaticCResObject()
 // PC 0x004BA9F0
 void CCreature::LoadModelAnimState(CResGFF* pRes, CResStruct* pStruct)
 {
-    CExoString sReserved;
+    CExoString sAnimation;
     CResStruct cAnimState;
     CResStruct cAnim;
     CResList cList;
-    CResList cReserved;
+    CResList cHeadList;
     BOOL bSuccess;
     int i;
 
@@ -4518,7 +4518,7 @@ void CCreature::SetAlignment(int nAlignment)
 }
 
 // PC 0x004CC1B0
-void CCreature::DoDying(BOOL bScripted, int nDeathType, BOOL bReserved)
+void CCreature::DoDying(BOOL bScripted, int nDeathType, BOOL bUnused)
 {
     if (AsCPlayerCreature())
     {
@@ -6632,7 +6632,7 @@ BOOL CCreature::SafePoint(const Vector& vPoint, BOOL bIgnoreActions, unsigned lo
 }
 
 // PC 0x004BC330
-BOOL CCreature::GetIsInUseRange(unsigned long oidObject, float fRange, BOOL bUnused, BOOL bNoLineOfSight)
+BOOL CCreature::GetIsInUseRange(unsigned long oidObject, float fRange, BOOL bIgnoreTransparentDoors, BOOL bNoLineOfSight)
 {
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidObject));
     Vector vUsePosition;
@@ -7447,7 +7447,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
 }
 
 // PC 0x004B72C0
-BOOL CCreature::ForceMoveToPoint(CForcedAction* pAction)
+BOOL CCreature::ForceMoveToPoint(CForcedAction* pForcedAction)
 {
     if (!GetCGameObject_AI())
     {
@@ -7455,30 +7455,30 @@ BOOL CCreature::ForceMoveToPoint(CForcedAction* pAction)
     }
 
     CAIActionNode* pNode = new CAIActionNode;
-    BOOL bRun = TRUE;
+    BOOL bWalkStraightLineToPoint = TRUE;
     float fTimeout = 20.0f;
     unsigned long oidTarget;
     pNode->m_bInterruptable = TRUE;
-    if (pAction->m_oidTargetObject == (unsigned long)-1)
+    if (pForcedAction->m_oidTargetObject == (unsigned long)-1)
     {
         pNode->m_nActionId = ACTION_JUMPTOPOINT;
-        pNode->m_nGroupActionId = pAction->m_nGroupId;
-        oidTarget = pAction->m_oidTargetArea;
-        GetCGameObject_AI()->AddActionNodeParameter(pNode, 0, ACTION_PARAMETER_TYPE_FLOAT, &(&pAction->GetTargetLocation())->m_fX);
-        GetCGameObject_AI()->AddActionNodeParameter(pNode, 1, ACTION_PARAMETER_TYPE_FLOAT, &(&pAction->GetTargetLocation())->m_fY);
-        GetCGameObject_AI()->AddActionNodeParameter(pNode, 2, ACTION_PARAMETER_TYPE_FLOAT, &(&pAction->GetTargetLocation())->m_fZ);
+        pNode->m_nGroupActionId = pForcedAction->m_nGroupId;
+        oidTarget = pForcedAction->m_oidTargetArea;
+        GetCGameObject_AI()->AddActionNodeParameter(pNode, 0, ACTION_PARAMETER_TYPE_FLOAT, &(&pForcedAction->GetTargetLocation())->m_fX);
+        GetCGameObject_AI()->AddActionNodeParameter(pNode, 1, ACTION_PARAMETER_TYPE_FLOAT, &(&pForcedAction->GetTargetLocation())->m_fY);
+        GetCGameObject_AI()->AddActionNodeParameter(pNode, 2, ACTION_PARAMETER_TYPE_FLOAT, &(&pForcedAction->GetTargetLocation())->m_fZ);
         GetCGameObject_AI()->AddActionNodeParameter(pNode, 3, ACTION_PARAMETER_TYPE_DWORD, &oidTarget);
-        GetCGameObject_AI()->AddActionNodeParameter(pNode, 4, ACTION_PARAMETER_TYPE_INT, &bRun);
+        GetCGameObject_AI()->AddActionNodeParameter(pNode, 4, ACTION_PARAMETER_TYPE_INT, &bWalkStraightLineToPoint);
         GetCGameObject_AI()->AddActionNodeParameter(pNode, 5, ACTION_PARAMETER_TYPE_FLOAT, &fTimeout);
         AIActionJumpToPoint(pNode);
     }
     else
     {
         pNode->m_nActionId = ACTION_JUMPTOOBJECT;
-        pNode->m_nGroupActionId = pAction->m_nGroupId;
-        oidTarget = pAction->m_oidTargetObject;
+        pNode->m_nGroupActionId = pForcedAction->m_nGroupId;
+        oidTarget = pForcedAction->m_oidTargetObject;
         GetCGameObject_AI()->AddActionNodeParameter(pNode, 0, ACTION_PARAMETER_TYPE_DWORD, &oidTarget);
-        GetCGameObject_AI()->AddActionNodeParameter(pNode, 1, ACTION_PARAMETER_TYPE_INT, &bRun);
+        GetCGameObject_AI()->AddActionNodeParameter(pNode, 1, ACTION_PARAMETER_TYPE_INT, &bWalkStraightLineToPoint);
         AIActionJumpToObject(pNode);
     }
     return TRUE;
@@ -7810,10 +7810,10 @@ void CCreature::CastSpell(int nSpell, CObjectId oidTarget, int nMove, int nStyle
         {
             GetCGameObject_AI()->m_nSpellId = nSpell;
         }
-        unsigned long nTarget = oidTarget.m_nId;
+        unsigned long oidSpellTarget = oidTarget.m_nId;
         if (GetCGameObject_AI())
         {
-            GetCGameObject_AI()->m_oidSpellTarget = nTarget;
+            GetCGameObject_AI()->m_oidSpellTarget = oidSpellTarget;
         }
     }
 
@@ -11937,7 +11937,7 @@ float CCreature::GetMaxMovementSpeed(BOOL bRunning)
 }
 
 // PC 0x004BE9A0
-void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, BOOL bAlternate, int nUnused, int* pnType, int* pnAnimation)
+void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, BOOL bAlternate, int nDamageReaction, int* pnType, int* pnAnimation)
 {
     if (IsBlocking() && !nDamage)
     {

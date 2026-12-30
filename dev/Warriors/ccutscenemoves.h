@@ -52,7 +52,7 @@ public:
     void AddNewCutsceneMove(CCreature* pPerformer, CCreature* pTarget, int nMove, int nReactionAnim, int nEffect, int nEffectParam, float fEffectDuration, BOOL bInterruptible, BOOL bInterrupts);
     CCutsceneStyleMove* GetCutsceneMove(int nIndex);
     void CleanCreatures();
-    void RemoveCutsceneMove(int nIndex, BOOL bResetCreatures, BOOL bUnused);
+    void RemoveCutsceneMove(int nIndex, BOOL bResetCreatures, BOOL bSelectNext);
     void ExecuteNextCutsceneMove(int nIndex, BOOL bInterruptible);
     void ExecuteReactionParameters(CCutsceneStyleMove* pMove);
     void SelectNextMove();

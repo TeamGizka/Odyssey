@@ -63,7 +63,7 @@ public:
     void SetFrameTime(float fFrameTime) { m_fFrameTime = fFrameTime; }
     BOOL CanSkip() { return m_bSeenBefore && m_bCanSkip; }
     void RemoveInputClass();
-    BOOL RenderFrame(BOOL bLoop, int nLeft, int nTop, int nWidth, int nHeight);
+    BOOL RenderFrame(BOOL bLoop, int nLeft, int nTop, int nFrameWidth, int nFrameHeight);
     void PauseMovie();
     void ResumeMovie();
     void StopMovie();

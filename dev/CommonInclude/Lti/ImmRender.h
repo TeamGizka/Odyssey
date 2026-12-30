@@ -21,7 +21,7 @@ public:
     void Init(unsigned long nVertices);
     void Destroy();
     bool Begin(Aurora::AuroraPrimitiveTypes nType);
-    void End(unsigned long nFlags);
+    void End(unsigned long nVertices);
     void advanceVertex();
 
     IDirect3DVertexBuffer9* m_pBuffer;      // +4

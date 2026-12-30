@@ -1114,7 +1114,7 @@ void CPanelCharacterModelSelect::MoveStatSelectTo(CGuiProgressBar& pbStat, float
     SetStat(m_nCurrentStat, 0);
 }
 
-void CPanelCharacterModelSelect::EndAnimationCallBack(CAurObject* pObject, char* sEvent, void* pData, void* pReserved)
+void CPanelCharacterModelSelect::EndAnimationCallBack(CAurObject* pObject, char* sEvent, void* pData, void* pUnused)
 {
     if (strcmp(sEvent, "doneexit") == 0)
     {

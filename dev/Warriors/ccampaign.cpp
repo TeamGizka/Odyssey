@@ -1058,8 +1058,8 @@ int CCampaign::New()
     {
         CExoString sDirectory;
         CExoString sSearch;
-        CExoString sUnused1;
-        CExoString sUnused2;
+        CExoString sSaveName;
+        CExoString sGFFName;
         CExoString sFileName;
         sDirectory.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
         sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, FALSE);
@@ -1497,7 +1497,7 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
     CResStruct cPlayerStruct;
     CResList cMiniGameList;
     CResStruct cMiniGameStruct;
-    CExoString sUnused;
+    CExoString sSaveName;
 
     if (nSaveType != SAVETYPE_COMBAT_RETRY)
     {
@@ -1930,7 +1930,7 @@ BOOL CCampaign::SaveJadeMaster()
 {
     CExoString sSaveName;
     CExoString sDirectory;
-    CExoString sUnused;
+    CExoString sName;
 
     g_pExoSound->ActivateUpdateThread();
     if (!SaveInProgress(SAVETYPE_NORMAL))
@@ -5654,7 +5654,7 @@ float CCampaign::GetCurrentFXFloatValue(int nIndex)
 Vector CCampaign::GetCurrentFXVectorValue(int nIndex)
 {
     Vector vValue(0.0f, 0.0f, 0.0f);
-    float fUnused;
+    float fMaxScale;
 
     switch (nIndex)
     {
@@ -5665,7 +5665,7 @@ Vector CCampaign::GetCurrentFXVectorValue(int nIndex)
         g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanClip(vValue.m_fX, vValue.m_fY);
         break;
     case ENGINEANIMATION_TYPE_PIXEL_FLARE_THRESHOLD:
-        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vValue.m_fX, &vValue.m_fY, &vValue.m_fZ, &fUnused);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vValue.m_fX, &vValue.m_fY, &vValue.m_fZ, &fMaxScale);
         break;
     case ENGINEANIMATION_TYPE_WIND_DIRECTION:
         vValue = AurGetGlobalWind();

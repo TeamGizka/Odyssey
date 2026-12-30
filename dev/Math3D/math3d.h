@@ -236,7 +236,7 @@ Vector VectorMin(const Vector& vFirst, const Vector& vSecond);
 Vector VectorMax(const Vector& vFirst, const Vector& vSecond);
 Vector VectorMin(List<Vector>& vectors);
 Vector VectorMax(List<Vector>& vectors);
-Vector cross(const Vector& vLeft, const Vector& vRight);
+Vector cross(const Vector& vFirst, const Vector& vSecond);
 Vector NormalOf(const Vector& vFirst, const Vector& vSecond,
                 const Vector& vThird);
 float SphereAbovePlane(const Vector& vCenter, float fRadius,
@@ -272,13 +272,13 @@ Vector segmentproject(const Vector& vStart, const Vector& vEnd,
 int IntersectCircle2d(const Vector& vCenter, float fRadius,
                       const Vector& vStart, const Vector& vEnd, Vector& vHit1,
                       Vector& vHit2, bool bSegment);
-int equal(const Vector& vA, const Vector& vB);
+int equal(const Vector& vFirst, const Vector& vSecond);
 int IntersectLineSegments2d(const Vector& vStart, const Vector& vEnd,
                             const Vector& vSideStart, const Vector& vSideEnd,
                             Vector& vIntersection, bool bInfiniteStart,
                             bool bInfiniteEnd, bool bInfiniteSideStart,
                             bool bInfiniteSideEnd);
-float* Homogenize(const Vector& vVector, const float& fValue);
+float* Homogenize(const Vector& vector, const float& fW);
 int CapsuleSphereIntersect(const Vector& vStart, const Vector& vEnd,
                            const Vector& vDirection, float fRadius,
                            const Vector& vCenter, float fSphereRadius);
@@ -295,7 +295,7 @@ int IsCounterClockwise(const Vector& vFirst, const Vector& vSecond,
 Quaternion InterpolateBezier(const Quaternion& qStart, const Quaternion& qEnd,
                              const Quaternion& qControl1,
                              const Quaternion& qControl2, float fPosition);
-void SolveVandermonde(float* pX, float* pY, float* pCoefficients, int nCount,
+void SolveVandermonde(float* pCoefficients, float* pX, float* pY, int nCount,
                       float* pWork);
 Vector PutPointInsideTriangle(const Vector& vPoint, const Vector* pTriangle,
                               const Vector& vNormal);

@@ -290,10 +290,10 @@ void CGameObject_VisualEffects::UpdateVisualEffectsList()
 }
 
 // PC 0x004E3BA0
-void CGameObject_VisualEffects::ActivateHardCodedVisualWithHighestPriority(unsigned char nClass, CVisualEffect* pExclude)
+void CGameObject_VisualEffects::ActivateHardCodedVisualWithHighestPriority(unsigned char nEffectClass, CVisualEffect* pExclude)
 {
     unsigned char nPriority = HARDCODED_EFFECT_NONE;
-    if (nClass == HARDCODED_EFFECT_NONE)
+    if (nEffectClass == HARDCODED_EFFECT_NONE)
     {
         return;
     }
@@ -302,7 +302,7 @@ void CGameObject_VisualEffects::ActivateHardCodedVisualWithHighestPriority(unsig
     CExoLinkedListNode* pPosition = m_lVisualEffects.GetHeadPos();
     while (pPosition)
     {
-        if (!pEffect->m_bHardCodedEffectDone && pEffect->m_nHardCodedEffectClass == nClass)
+        if (!pEffect->m_bHardCodedEffectDone && pEffect->m_nHardCodedEffectClass == nEffectClass)
         {
             if (pEffect->m_nBumpedOutAlpha == 0)
             {
@@ -323,7 +323,7 @@ void CGameObject_VisualEffects::ActivateHardCodedVisualWithHighestPriority(unsig
     pPosition = m_lVisualEffects.GetHeadPos();
     while (pPosition)
     {
-        if (!pEffect->m_bHardCodedEffectDone && pEffect->m_nHardCodedEffectClass == nClass && pEffect->m_nBumpedOutAlpha != 0)
+        if (!pEffect->m_bHardCodedEffectDone && pEffect->m_nHardCodedEffectClass == nEffectClass && pEffect->m_nBumpedOutAlpha != 0)
         {
             if (pEffect == pHighest)
             {

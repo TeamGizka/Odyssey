@@ -719,7 +719,7 @@ public:
         m_nTlkFlags = lsOther.m_nTlkFlags;
     }
 
-    BOOL operator==(const CExoLocString& lsString) const;
+    BOOL operator==(const CExoLocString& lsOther) const;
     // PC 0x00423920
     CExoLocString& operator=(const CExoLocString& lsOther)
     {
@@ -1025,7 +1025,7 @@ public:
     void Clear();
     void Delete(const CExoString& sAlias);
     const CExoString& GetAliasPath(const CExoString& sAlias, int nLength) const;
-    CExoString ResolveFileName(const CExoString& sAlias,
+    CExoString ResolveFileName(const CExoString& sFileName,
                                RESTYPE nResType, BOOL bUseDefault) const;
 
     CExoAlias* m_pAliases;

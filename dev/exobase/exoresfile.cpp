@@ -602,7 +602,7 @@ BOOL CExoKeyTable::FinishResourceImageContents(BOOL bPopulateTable)
 
 // PC 0x00662640
 BOOL CExoKeyTable::AddResourceImageContents(BOOL bPopulateTable, BOOL bAutoRemove,
-                                            BOOL bReserved)
+                                            BOOL bDetectChanges)
 {
     EXOWARNING(g_pExoBase != NULL, NULL);
 
@@ -1225,8 +1225,8 @@ CKeyTableEntry* CExoKeyTable::AddKey(const CResRef& cNewResRef, RESTYPE nType,
 // PC 0x00662760
 BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
 {
-    CExoString sAlias;
-    CExoString sFile;
+    CExoString sDrive;
+    CExoString sFileName;
     CExoKeyFileHeader cHeader;
     CResRef cResRef;
 
@@ -1420,7 +1420,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
         return FALSE;
     }
 
-    sAlias = m_sName.SubString(0, nColon);
+    sDrive = m_sName.SubString(0, nColon);
 
     m_nNumPackedFiles = cHeader.nBifCount;
     m_pExoPackedFile = new CExoPackedFile*[cHeader.nBifCount];
@@ -1456,9 +1456,9 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
         m_pExoPackedFile[nFile]->m_wDrives = pBifEntry->nDrives;
         m_pExoPackedFile[nFile]->m_nFileSize = pBifEntry->nFileSize;
         pBifEntry->nNameOffset -= cHeader.nBifTableOffset;
-        sFile = pFileTable + pBifEntry->nNameOffset;
+        sFileName = pFileTable + pBifEntry->nNameOffset;
 
-        int nDot = sFile.Find(".");
+        int nDot = sFileName.Find(".");
 
         if (nDot < 0)
         {
@@ -1502,7 +1502,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
             break;
         }
 
-        m_pExoPackedFile[nFile]->m_sFileName = sAlias + ":" + sFile.SubString(0, nDot);
+        m_pExoPackedFile[nFile]->m_sFileName = sDrive + ":" + sFileName.SubString(0, nDot);
         m_pExoPackedFile[nFile]->LoadHeader();
     }
 
@@ -1674,7 +1674,7 @@ CKeyTableEntry* CExoKeyTable::AllocateTable(unsigned long nTableEntries)
 // PC 0x00662F20
 BOOL CExoKeyTable::BuildNewTable(unsigned long nTableType, const CExoString& sName,
                                  unsigned long nTableID, BOOL bPopulateTable,
-                                 BOOL bBackgroundLoad, BOOL bAutoRemove, BOOL bReserved)
+                                 BOOL bBackgroundLoad, BOOL bAutoRemove, BOOL bDetectChanges)
 {
     if (sName == "")
     {
@@ -1721,7 +1721,7 @@ BOOL CExoKeyTable::BuildNewTable(unsigned long nTableType, const CExoString& sNa
         EXOWARNING((nTableID & TABLE_ID_MASK) < 0x400, "CExoKeyTable::BuildNewTable:\nToo many Key tables!!!");
         m_nTableID = nTableID;
         m_nTableType = CExoResMan::TABLE_RESOURCE_IMAGE;
-        return AddResourceImageContents(bPopulateTable, bAutoRemove, bReserved);
+        return AddResourceImageContents(bPopulateTable, bAutoRemove, bDetectChanges);
     }
 
     return FALSE;
@@ -2126,9 +2126,9 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
     unsigned long nIndex = 0;
     CKeyTableEntry* pKeyEntry = NULL;
     CExoKeyTable* pKeyTable = NULL;
-    CKeyTableEntry* pOldEntries = m_pEntries;
+    CKeyTableEntry* pOldTable = m_pEntries;
 
-    if (pOldEntries == NULL)
+    if (pOldTable == NULL)
     {
         if (m_nTableType != 0 && m_sName != "")
         {
@@ -2156,18 +2156,18 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
 
         for (unsigned long i = 0; i < nOldTableEntries; i++)
         {
-            if (pOldEntries[i].m_pRes != NULL)
+            if (pOldTable[i].m_pRes != NULL)
             {
-                if (GetTableIndex(nIndex, pOldEntries[i].m_resRef, pOldEntries[i].m_nType))
+                if (GetTableIndex(nIndex, pOldTable[i].m_resRef, pOldTable[i].m_nType))
                 {
-                    m_pEntries[nIndex].m_pRes = pOldEntries[i].m_pRes;
+                    m_pEntries[nIndex].m_pRes = pOldTable[i].m_pRes;
                     m_pEntries[nIndex].m_pRes->m_nResId = m_pEntries[nIndex].m_nResId;
-                    pOldEntries[i].m_pRes = NULL;
+                    pOldTable[i].m_pRes = NULL;
                     m_pEntries[nIndex].m_pRes->m_pKeyEntry = &m_pEntries[nIndex];
                 }
                 else
                 {
-                    g_pExoResMan->GetKeyEntry(pOldEntries[i].m_resRef, pOldEntries[i].m_nType,
+                    g_pExoResMan->GetKeyEntry(pOldTable[i].m_resRef, pOldTable[i].m_nType,
                                               &pKeyTable, &pKeyEntry);
 //
 //
@@ -2185,23 +2185,23 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
 
                     if (pKeyEntry == NULL)
                     {
-                        if (pOldEntries[i].m_pRes->m_nDemands > 0)
+                        if (pOldTable[i].m_pRes->m_nDemands > 0)
                         {
                             g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoKeyTable::RebuildTable: Resource still in demand during table deletion");
-                            pOldEntries[i].m_pRes->m_nFlags |= RES_STATUS_ORPHANED;
+                            pOldTable[i].m_pRes->m_nFlags |= RES_STATUS_ORPHANED;
                         }
                         else
                         {
-                            pOldEntries[i].m_pRes->Dump(FALSE);
-                            pOldEntries[i].m_pRes->m_pKeyEntry = NULL;
-                            pOldEntries[i].m_pRes->m_nResId = 0xFFFFFFFF;
+                            pOldTable[i].m_pRes->Dump(FALSE);
+                            pOldTable[i].m_pRes->m_pKeyEntry = NULL;
+                            pOldTable[i].m_pRes->m_nResId = 0xFFFFFFFF;
                         }
                     }
                     else
                     {
-                        pKeyEntry->m_pRes = pOldEntries[i].m_pRes;
+                        pKeyEntry->m_pRes = pOldTable[i].m_pRes;
                         pKeyEntry->m_pRes->m_nResId = pKeyEntry->m_nResId;
-                        pOldEntries[i].m_pRes = NULL;
+                        pOldTable[i].m_pRes = NULL;
                         pKeyEntry->m_pRes->m_pKeyEntry = pKeyEntry;
 
                         if (pKeyEntry->m_pRes->m_nDemands > 0)
@@ -2216,7 +2216,7 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
                 }
             }
         }
-        delete[] pOldEntries;
+        delete[] pOldTable;
 
         for (unsigned long j = 0; j < m_nTableEntries; j++)
         {

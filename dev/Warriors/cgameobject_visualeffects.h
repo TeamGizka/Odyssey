@@ -46,7 +46,7 @@ public:
     BOOL CreateAmpEffect(int nAmp);
     void KillAllVisualEffects();
     void StopAllVisualEffects();
-    void ActivateHardCodedVisualWithHighestPriority(unsigned char nClass, CVisualEffect* pExclude);
+    void ActivateHardCodedVisualWithHighestPriority(unsigned char nEffectClass, CVisualEffect* pExclude);
     void DetachVisualEffectsMatchingHardCodedClass(CVisualEffect* pEffect);
     BOOL HasVisualEffectApplied(unsigned long nVisualEffect);
     BOOL Create(unsigned short nVisualEffect, BOOL bOneShot, EffectLodability eLod, unsigned long nDuration, int nAngle, unsigned long oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, const Vector& vOffset);

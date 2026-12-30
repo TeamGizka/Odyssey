@@ -118,7 +118,7 @@ public:
     virtual void Update(float fDeltaTime);
     virtual CMGObject* GetNext() { return this + 1; }
 
-    int Spawn(int nType, int nNumWaypoints, int* pnWaypoints, int nCurveType, float fSpeed, float fUnused, int nPowerUp);
+    int Spawn(int nType, int nNumWaypoints, int* pnWaypoints, int nCurveType, float fSpeed, float fFrequency, int nPowerUp);
     void ClearData();
     void SetNumWaypoints(int nNumWaypoints);
     void SetWaypoint(int nIndex, int nPosition);

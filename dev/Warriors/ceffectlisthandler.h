@@ -175,13 +175,13 @@ public:
     int OnApplyEffectDEBUGShowDuration(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame);
     int OnPulseEffectDEBUGShowDuration(CGameObject* pObject, CGameEffect* pEffect);
     int OnRemoveEffectDEBUGShowDuration(CGameObject* pObject, CGameEffect* pEffect);
-    int OnApplyAbilityDecrease(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
-    int OnApplyAbilityIncrease(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
+    int OnApplyAbilityDecrease(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame);
+    int OnApplyAbilityIncrease(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame);
     int OnApplyEffectChiCharged(CGameObject*, CGameEffect*, BOOL);
-    int OnApplyEffectIcon(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
+    int OnApplyEffectIcon(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame);
     int OnApplyEffectMovementSpeedDecrease(CGameObject*, CGameEffect*, BOOL);
     int OnApplyEffectMovementSpeedIncrease(CGameObject*, CGameEffect*, BOOL);
-    int OnApplyLink(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
+    int OnApplyLink(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame);
     int OnRemoveAbilityDecrease(CGameObject* pObject, CGameEffect* pEffect);
     int OnRemoveAbilityIncrease(CGameObject* pObject, CGameEffect* pEffect);
     int OnRemoveEffectChiCharged(CGameObject*, CGameEffect*);

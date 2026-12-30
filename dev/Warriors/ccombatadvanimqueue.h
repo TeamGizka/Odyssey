@@ -114,7 +114,7 @@ public:
     void AdvanceQueue();
     void AddToQueue(const CCombatAnimationElement& cElement);
     void RemoveAllExceptHead(BOOL bTransitions);
-    void RemoveAllExceptHeadAndFollowUps(BOOL bTransitions, BOOL bUnused);
+    void RemoveAllExceptHeadAndFollowUps(BOOL bTransitions, BOOL bCombo);
     void RemoveAllOfTypeButHead(int nType);
     void RemoveAllNotOfType(int nType, BOOL bAdvance, BOOL bKeepFollowUps, BOOL bKeepTransitions);
     void RemoveAllNonComboNonBlockExceptHead();

@@ -139,12 +139,12 @@ BOOL CCreature::AddMoveToPointActionToFront(unsigned short nGroupId, Vector vPos
 BOOL CCreature::AddPathfindingWaitActionToFront(unsigned short nGroupId)
 {
     int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
-    float fDelay = PATHFINDING_WAIT_DELAY;
+    float fWaitTime = PATHFINDING_WAIT_DELAY;
     if (AsCPlayerCreature())
     {
-        fDelay = PATHFINDING_WAIT_DELAY_PLAYER;
+        fWaitTime = PATHFINDING_WAIT_DELAY_PLAYER;
     }
-    AddActionToFront(ACTION_WAIT, nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
+    AddActionToFront(ACTION_WAIT, nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fWaitTime, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
     return TRUE;
 }
 
@@ -273,30 +273,30 @@ int CCreature::AIActionCheckMoveAwayFromLocation(CAIActionNode* pNode)
     {
         return ACTION_FAILED;
     }
-    Vector vLocation(0.0f, 0.0f, 0.0f);
+    Vector vAway(0.0f, 0.0f, 0.0f);
     CArea* pArea = GetArea();
     if (!pArea)
     {
         return ACTION_FAILED;
     }
-    vLocation.m_fX = *(float*)&pNode->m_pParameter[0];
-    vLocation.m_fY = *(float*)&pNode->m_pParameter[1];
-    vLocation.m_fZ = *(float*)&pNode->m_pParameter[2];
+    vAway.m_fX = *(float*)&pNode->m_pParameter[0];
+    vAway.m_fY = *(float*)&pNode->m_pParameter[1];
+    vAway.m_fZ = *(float*)&pNode->m_pParameter[2];
     BOOL bRun = (int)pNode->m_pParameter[3];
-    float fRange = *(float*)&pNode->m_pParameter[4];
+    float fMoveAwayRange = *(float*)&pNode->m_pParameter[4];
     BOOL bStraightLine = (int)pNode->m_pParameter[5];
     int nMoveAnimation = -1;
     if (pNode->m_nNumParams >= 7)
     {
         nMoveAnimation = (int)pNode->m_pParameter[6];
     }
-    if (magnitude(m_cPositional.m_vPosition - vLocation) <= fRange)
+    if (magnitude(m_cPositional.m_vPosition - vAway) <= fMoveAwayRange)
     {
-        Vector vDestination = pArea->ComputeAwayVector(m_cPositional.m_vPosition, vLocation, fRange, GetPersonalSpace(), m_oidSelf.GetId());
+        Vector vDestination = pArea->ComputeAwayVector(m_cPositional.m_vPosition, vAway, fMoveAwayRange, GetPersonalSpace(), m_oidSelf.GetId());
         unsigned short nGroupId = pNode->m_nGroupActionId;
         if (GetCGameObject_AI())
         {
-            GetCGameObject_AI()->AddActionToFront(ACTION_CHECKMOVEAWAYFROMLOCATION, nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &vLocation.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vLocation.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vLocation.m_fZ, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &bStraightLine, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
+            GetCGameObject_AI()->AddActionToFront(ACTION_CHECKMOVEAWAYFROMLOCATION, nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &vAway.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vAway.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vAway.m_fZ, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fMoveAwayRange, ACTION_PARAMETER_TYPE_INT, &bStraightLine, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
         }
         if (vDestination != m_cPositional.m_vPosition)
         {
@@ -316,8 +316,8 @@ int CCreature::AIActionCheckMoveAwayFromObject(CAIActionNode* pNode)
     }
     unsigned long oidObject = (unsigned long)pNode->m_pParameter[0];
     BOOL bRun = (int)pNode->m_pParameter[1];
-    float fRange = *(float*)&pNode->m_pParameter[2];
-    int nTries = (int)pNode->m_pParameter[3];
+    float fMoveAwayRange = *(float*)&pNode->m_pParameter[2];
+    int nRemainingChecks = (int)pNode->m_pParameter[3];
     int nMoveAnimation = -1;
     if (pNode->m_nNumParams >= 5)
     {
@@ -326,7 +326,7 @@ int CCreature::AIActionCheckMoveAwayFromObject(CAIActionNode* pNode)
     CGameObject* pObject;
     if (g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidObject), &pObject) == CObjectStorage::RC_SUCCESS)
     {
-        Vector vObject = pObject->GetPosition();
+        Vector vFleeFrom = pObject->GetPosition();
         CArea* pArea = pObject->GetArea();
         BOOL bCancelled;
         do
@@ -359,11 +359,11 @@ int CCreature::AIActionCheckMoveAwayFromObject(CAIActionNode* pNode)
                 }
             }
         } while (bCancelled == TRUE);
-        if (pArea == GetArea() && magnitude(m_cPositional.m_vPosition - vObject) <= fRange && nTries >= 1)
+        if (pArea == GetArea() && magnitude(m_cPositional.m_vPosition - vFleeFrom) <= fMoveAwayRange && nRemainingChecks >= 1)
         {
-            nTries--;
-            Vector vDestination = pArea->ComputeAwayVector(m_cPositional.m_vPosition, vObject, fRange, GetPersonalSpace(), m_oidSelf.GetId());
-            AddActionToFront(ACTION_CHECKMOVEAWAYFROMOBJECT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &nTries, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
+            nRemainingChecks--;
+            Vector vDestination = pArea->ComputeAwayVector(m_cPositional.m_vPosition, vFleeFrom, fMoveAwayRange, GetPersonalSpace(), m_oidSelf.GetId());
+            AddActionToFront(ACTION_CHECKMOVEAWAYFROMOBJECT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fMoveAwayRange, ACTION_PARAMETER_TYPE_INT, &nRemainingChecks, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
             if (vDestination != m_cPositional.m_vPosition)
             {
                 AddMoveToPointActionToFront(pNode->m_nGroupActionId, vDestination, OBJECT_INVALID, bRun, 0.0f, 0.0f, nMoveAnimation, -1);
@@ -1942,19 +1942,19 @@ int CCreature::AIActionRandomWalk(CAIActionNode* pNode)
         int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
         AddActionToFront(ACTION_RANDOMWALK, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &fX, ACTION_PARAMETER_TYPE_FLOAT, &fY, ACTION_PARAMETER_TYPE_FLOAT, &fZ, ACTION_PARAMETER_TYPE_DWORD, &oidArea, ACTION_PARAMETER_TYPE_INT, &nRange);
         AddActionToFront(ACTION_WAIT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
-        Vector vPosition(fX, fY, 0.0f);
+        Vector vDestination(fX, fY, 0.0f);
         Vector vDirection(0.0f, 0.0f, 0.0f);
-        vPosition.m_fX += g_pExoBase->GetExoRand()->Rand() % (2 * nRange + 1) - nRange;
-        vPosition.m_fY += g_pExoBase->GetExoRand()->Rand() % (2 * nRange + 1) - nRange;
-        vPosition.m_fZ = pArea->ComputeHeight(vPosition, FALSE, FALSE);
-        vDirection = vPosition - m_cPositional.m_vPosition;
+        vDestination.m_fX += g_pExoBase->GetExoRand()->Rand() % (2 * nRange + 1) - nRange;
+        vDestination.m_fY += g_pExoBase->GetExoRand()->Rand() % (2 * nRange + 1) - nRange;
+        vDestination.m_fZ = pArea->ComputeHeight(vDestination, FALSE, FALSE);
+        vDirection = vDestination - m_cPositional.m_vPosition;
         float fDistance = magnitude(vDirection);
         vDirection = normalize(vDirection);
         CGrid* pGrid = pArea->GetGrid();
         if (pGrid)
         {
             CWalkHitInfo cHitInfo;
-            BOOL bWalkable = g_pAppBase->GetCampaign()->GetPathEngine()->IsLineWalkable(m_cPositional.m_vPosition, vPosition, &m_cPathInfo, 1, OBJECT_INVALID);
+            BOOL bWalkable = g_pAppBase->GetCampaign()->GetPathEngine()->IsLineWalkable(m_cPositional.m_vPosition, vDestination, &m_cPathInfo, 1, OBJECT_INVALID);
             while (!bWalkable)
             {
                 fDistance *= RANDOM_WALK_SHORTEN;
@@ -1962,10 +1962,10 @@ int CCreature::AIActionRandomWalk(CAIActionNode* pNode)
                 {
                     return ACTION_COMPLETE;
                 }
-                vPosition = m_cPositional.m_vPosition + vDirection * fDistance;
-                bWalkable = g_pAppBase->GetCampaign()->GetPathEngine()->IsLineWalkable(m_cPositional.m_vPosition, vPosition, &m_cPathInfo, 1, OBJECT_INVALID);
+                vDestination = m_cPositional.m_vPosition + vDirection * fDistance;
+                bWalkable = g_pAppBase->GetCampaign()->GetPathEngine()->IsLineWalkable(m_cPositional.m_vPosition, vDestination, &m_cPathInfo, 1, OBJECT_INVALID);
             }
-            AddMoveToPointActionToFront(pNode->m_nGroupActionId, vPosition, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
+            AddMoveToPointActionToFront(pNode->m_nGroupActionId, vDestination, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
         }
     }
     else

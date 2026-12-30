@@ -446,7 +446,7 @@ public:
     virtual BOOL OnResourceFreed();
     virtual BOOL OnResourceServiced();
 
-    BOOL GetPLTAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsigned long* pnReserved);
+    BOOL GetPLTAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsigned long* pnLayers);
     unsigned char* GetPLTDataPtr();
     unsigned long* GetPLTHeaderPtr();
     unsigned long GetPLTSize();
@@ -1138,30 +1138,30 @@ public:
     CExoKeyTable();
     ~CExoKeyTable();
     int GetEntryCount(BOOL bCountAll);
-    BOOL GetTableIndex(unsigned long& nIndex, const CResRef& resRef,
+    BOOL GetTableIndex(unsigned long& nIndex, const CResRef& cResRef,
                                 RESTYPE nType);
-    unsigned long Hash(const CResRef& resRef, RESTYPE nType);
-    CKeyTableEntry* AllocateTable(unsigned long nSize);
-    CKeyTableEntry* AddKey(const CResRef& resRef, RESTYPE nType,
-                           unsigned long nResId, BOOL);
-    CKeyTableEntry* FindKey(const CResRef& resRef, RESTYPE nType);
+    unsigned long Hash(const CResRef& cResRef, RESTYPE nType);
+    CKeyTableEntry* AllocateTable(unsigned long nTableEntries);
+    CKeyTableEntry* AddKey(const CResRef& cNewResRef, RESTYPE nType,
+                           unsigned long nNewResID, BOOL);
+    CKeyTableEntry* FindKey(const CResRef& cResRef, RESTYPE nType);
     CKeyTableEntry* FindKey(CRes* pRes);
     CExoStringList* GetKeysOfType(RESTYPE nType);
-    CRes* GetRes(const CResRef& resRef, RESTYPE nType);
-    unsigned long GetResID(const CResRef& resRef, RESTYPE nType);
-    BOOL GetTableEntry(unsigned long nIndex, CResRef& resRef,
+    CRes* GetRes(const CResRef& cResRef, RESTYPE nType);
+    unsigned long GetResID(const CResRef& cResRef, RESTYPE nType);
+    BOOL GetTableEntry(unsigned long nIndex, CResRef& cResRef,
                        RESTYPE& nType);
     void DestroyTable();
     BOOL LocateBifFile(const CExoString& sFileName);
-    BOOL AddDirectoryContents(BOOL bFlag);
-    BOOL AddEncapsulatedContents(BOOL bFlag);
-    BOOL AddResourceImageContents(BOOL bFlag, BOOL bAutoRemove, BOOL bReserved);
-    BOOL FinishResourceImageContents(BOOL bFlag);
+    BOOL AddDirectoryContents(BOOL bPopulateTable);
+    BOOL AddEncapsulatedContents(BOOL bPopulateTable);
+    BOOL AddResourceImageContents(BOOL bPopulateTable, BOOL bAutoRemove, BOOL bDetectChanges);
+    BOOL FinishResourceImageContents(BOOL bPopulateTable);
     BOOL IsBackgroundLoadComplete();
-    BOOL AddKeyTableContents(BOOL bFlag);
+    BOOL AddKeyTableContents(BOOL bPopulateTable);
     BOOL BuildNewTable(unsigned long nTableType, const CExoString& sName,
-                      unsigned long nId, BOOL bFlag, BOOL bBackgroundLoad,
-                      BOOL bAutoRemove, BOOL bReserved);
+                      unsigned long nTableID, BOOL bPopulateTable, BOOL bBackgroundLoad,
+                      BOOL bAutoRemove, BOOL bDetectChanges);
     void RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove);
 
     BOOL m_bLoaded;
@@ -1217,14 +1217,14 @@ public:
     virtual void AddRefCount();
     virtual BOOL CloseFile();
     virtual void DeleteRefCount();
-    virtual unsigned long GetResourceSize(unsigned long nId);
+    virtual unsigned long GetResourceSize(unsigned long nID);
     virtual BOOL Initialize();
     virtual BOOL OpenFile();
-    virtual unsigned long ReadResource(unsigned long nId, void* pBuffer,
+    virtual unsigned long ReadResource(unsigned long nID, void* pData,
                                        unsigned long nSize,
-                                       unsigned long nOffset);
-    virtual void ReadResourceAsync(unsigned long nId, void* pBuffer,
-                                   unsigned long nSize, unsigned long nOffset);
+                                       unsigned long nDataOffset);
+    virtual void ReadResourceAsync(unsigned long nID, void* pData,
+                                   unsigned long nSize, unsigned long nDataOffset);
     virtual BOOL LoadHeader();
     virtual BOOL UnloadHeader();
 
@@ -1272,14 +1272,14 @@ public:
     virtual void AddRefCount();
     virtual BOOL CloseFile();
     virtual void DeleteRefCount();
-    virtual unsigned long GetResourceSize(unsigned long nId);
+    virtual unsigned long GetResourceSize(unsigned long nID);
     virtual BOOL Initialize();
     virtual BOOL OpenFile();
-    virtual unsigned long ReadResource(unsigned long nId, void* pBuffer,
+    virtual unsigned long ReadResource(unsigned long nID, void* pData,
                                        unsigned long nSize,
-                                       unsigned long nOffset);
-    virtual void ReadResourceAsync(unsigned long nId, void* pBuffer,
-                                   unsigned long nSize, unsigned long nOffset);
+                                       unsigned long nDataOffset);
+    virtual void ReadResourceAsync(unsigned long nID, void* pData,
+                                   unsigned long nSize, unsigned long nDataOffset);
     virtual BOOL LoadHeader();
     virtual BOOL UnloadHeader();
     virtual BOOL OpenFileBackgroundLoad(BOOL bFlag);
@@ -1294,7 +1294,7 @@ public:
 
         return m_pExoFile->ReadAsyncComplete(FALSE);
     }
-    virtual void* GetResource(unsigned long nId);
+    virtual void* GetResource(unsigned long nID);
 
     CExoResourceImageFileEntry* GetKeyList();
     CExoResourceImageFileHeader* GetHeader();
@@ -1385,10 +1385,10 @@ public:
     void AddFixedKeyTableFile(const CExoString& sFileName);
     BOOL AddKeyTable(const CExoString& sFileName, unsigned long nType,
                      BOOL bBackgroundLoad, unsigned long nPriority,
-                     BOOL bAutoRemove, BOOL bReserved);
+                     BOOL bAutoRemove, BOOL bDetectChanges);
     void AddResourceDirectory(const CExoString& sFileName);
     BOOL AddResourceImageFile(const CExoString& sFileName, BOOL bBackgroundLoad,
-                              BOOL bAutoRemove, BOOL bReserved);
+                              BOOL bAutoRemove, BOOL bDetectChanges);
     BOOL AddFakeResourceReference(const CExoString& sFileName);
     void AddResourceImageFilesAsync(const CExoString& sModuleName,
                                     BOOL bIsModule, BOOL bFromCurrentGame);
@@ -1440,7 +1440,7 @@ public:
 
 
     int FindModuleDownloadedPkg(const CExoString& sModuleName);
-    BOOL Free(CRes* pRes, BOOL bFlag);
+    BOOL Free(CRes* pRes, BOOL bFreeData);
     BOOL FreeChunk();
     void FreeResourceData(CRes* pRes);
     CExoLocString GetEncapsulatedFileDescription(const CExoString& sFileName);
@@ -1453,7 +1453,7 @@ public:
     BOOL GetKeyEntryFromTable(CExoLinkedList& lstTables,
                               const CResRef& cResRef, RESTYPE nType,
                               CExoKeyTable** ppTable, CKeyTableEntry** ppEntry,
-                              unsigned long nId);
+                              unsigned long nPriority);
     BOOL GetNewResRef(const CResRef& cResRef, RESTYPE nType,
                       CResRef& cNewResRef);
     CExoStringList* GetResOfType(RESTYPE nType, BOOL bEncapsulatedOnly);

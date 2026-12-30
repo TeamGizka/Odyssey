@@ -28,8 +28,8 @@
 #include "partcollision.h"
 #pragma inline_recursion(on)
 #pragma inline_depth(10)
-char* firstword(char* sMessage);
-int Parse(char* sValue, int& nValue);
+char* firstword(char* sLine);
+int Parse(char* sText, int& nValue);
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
 bool AurSetGlobalWindGustMax(float fGustMax);
@@ -3258,10 +3258,10 @@ int SingleEmitterCompare(const void* pA, const void* pB)
     return pEmitterA < pEmitterB ? -1 : 1;
 }
 // PC 0x005E6C30
-int GobEmitterCompare(const void* pA, const void* pB)
+int GobEmitterCompare(const void* pFirst, const void* pSecond)
 {
-    PartEmitter* pEmitterA = *(PartEmitter**)pA;
-    PartEmitter* pEmitterB = *(PartEmitter**)pB;
+    PartEmitter* pEmitterA = *(PartEmitter**)pFirst;
+    PartEmitter* pEmitterB = *(PartEmitter**)pSecond;
     MdlNodeEmitter* pNodeA = (MdlNodeEmitter*)pEmitterA->m_pMdlNode;
     MdlNodeEmitter* pNodeB = (MdlNodeEmitter*)pEmitterB->m_pMdlNode;
     if (pNodeA->m_nRenderOrder < pNodeB->m_nRenderOrder)
@@ -5406,7 +5406,7 @@ CAurRoom* Scene::SpawnRoom(char* sName, const Vector& vPosition,
 }
 
 // PC 0x005EDED0
-void Scene::AddFacesToBins(PartAABB* pAABB, const Vector& vOffset, List<List<List<CAurTriangleBin*> > >& lstBins)
+void Scene::AddFacesToBins(PartAABB* pAABB, const Vector& vMinimum, List<List<List<CAurTriangleBin*> > >& lstBins)
 {
     MdlNodeAABB* pNode = pAABB->m_pMdlNode->AsMdlNodeAABB();
     Vector vPosition;
@@ -5429,8 +5429,8 @@ void Scene::AddFacesToBins(PartAABB* pAABB, const Vector& vOffset, List<List<Lis
         vThird = qOrientation * vThird + vPosition;
         int nX;
         int nY;
-        roundToInt(nX, (float)floor((vFirst.m_fX - vOffset.m_fX) / binsize));
-        roundToInt(nY, (float)floor((vFirst.m_fY - vOffset.m_fY) / binsize));
+        roundToInt(nX, (float)floor((vFirst.m_fX - vMinimum.m_fX) / binsize));
+        roundToInt(nY, (float)floor((vFirst.m_fY - vMinimum.m_fY) / binsize));
         nX = __max(0, __min(nX, lstBins.m_nCount - 1));
         nY = __max(0, __min(nY, lstBins[nX].m_nCount - 1));
         List<CAurTriangleBin*>& lstBin = lstBins[nX][nY];
@@ -6021,13 +6021,13 @@ bool Scene::SetObjectScale(CAurObject* pObject, float fScale)
     return pObject->SetObjectScale(fScale, true);
 }
 // PC 0x005E7F40
-unsigned char Scene::SetGeomFadeProperties(int nFade)
+unsigned char Scene::SetGeomFadeProperties(int nProperties)
 {
-    if (nFade != ENABLE_FADE && nFade != DISABLE_FADE && nFade != ALWAYS_FADE)
+    if (nProperties != ENABLE_FADE && nProperties != DISABLE_FADE && nProperties != ALWAYS_FADE)
     {
         return 0;
     }
-    geomFadeEnabled = nFade;
+    geomFadeEnabled = nProperties;
     return 1;
 }
 
@@ -6188,13 +6188,13 @@ float Scene::GetObjectScale(CAurObject* pObject)
 
 char* setgeomfade(char* sArguments)
 {
-    int nFade = atoi(GetToken(&sArguments));
+    int nProperties = atoi(GetToken(&sArguments));
     Scene* pScene = FindScene("mainscene");
     if (pScene == NULL)
         pScene = FindScene("scene");
     if (pScene == NULL)
         return "NULL";
-    if (!pScene->SetGeomFadeProperties(nFade))
+    if (!pScene->SetGeomFadeProperties(nProperties))
         return "NULL";
     return "SUCCESS";
 }

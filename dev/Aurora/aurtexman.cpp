@@ -13,15 +13,15 @@
 #include "aurcamera.h"
 #include "aurscene.h"
 #include "aurinternal.h"
-char* firstword(char* sMessage);
+char* firstword(char* sLine);
 int Parse(char* sText, int& nValue);
 void Parse(char* sText, short& nValue);
-int Parse(char* sValue, bool& bValue);
+int Parse(char* sText, bool& bValue);
 int AurCubeMapAvailable();
-void* AurResGet(char* sName, char* sType, int* pnSize, bool bCopy);
-void AurResFree(void* pRes, int nSize);
-unsigned char* AurResGetDataBytes(unsigned long nSize, void* pRes);
-void AurResFreeDataBytes(void* pRes, unsigned char* pData);
+void* AurResGet(char* sName, char* sExtension, int* pnSize, bool bRaw);
+void AurResFree(void* pResource, int nSize);
+unsigned char* AurResGetDataBytes(unsigned long nBytes, void* pResource);
+void AurResFreeDataBytes(void* pResource, unsigned char* pData);
 void AurFreeFont();
 void AurInitFont();
 
@@ -278,12 +278,12 @@ void AurTextureBindTID(unsigned int nTextureID, bool bCubeMap)
 }
 
 // PC 0x0059A3B0
-inline void D3DRender::DeleteTextures(unsigned int nCount, const unsigned int* pTextures)
+inline void D3DRender::DeleteTextures(unsigned int nCount, const unsigned int* pnTextures)
 {
     for (unsigned int i = 0; i < nCount; i++)
     {
-        IDirect3DBaseTexture9* pTexture = cm_listTextureList[pTextures[i]];
-        cm_listTextureList[pTextures[i]] = NULL;
+        IDirect3DBaseTexture9* pTexture = cm_listTextureList[pnTextures[i]];
+        cm_listTextureList[pnTextures[i]] = NULL;
         if (pTexture != NULL)
         {
             for (int nStage = 0; nStage < 4; nStage++)
@@ -302,16 +302,16 @@ inline void D3DRender::DeleteTextures(unsigned int nCount, const unsigned int* p
             }
             pTexture->Release();
         }
-        if (cm_listTextureInfo[pTextures[i]] != NULL)
+        if (cm_listTextureInfo[pnTextures[i]] != NULL)
         {
-            delete cm_listTextureInfo[pTextures[i]];
-            cm_listTextureInfo[pTextures[i]] = NULL;
+            delete cm_listTextureInfo[pnTextures[i]];
+            cm_listTextureInfo[pnTextures[i]] = NULL;
         }
     }
 }
 
 // PC 0x0059AD80
-inline void D3DRender::GenTextures(unsigned int nCount, unsigned int* pTextures)
+inline void D3DRender::GenTextures(unsigned int nCount, unsigned int* pnTextures)
 {
     for (unsigned int i = 0; i < nCount; i++)
     {
@@ -320,7 +320,7 @@ inline void D3DRender::GenTextures(unsigned int nCount, unsigned int* pTextures)
         {
             if (cm_listTextureInfo[nTexture] == NULL)
             {
-                pTextures[i] = nTexture;
+                pnTextures[i] = nTexture;
                 cm_listTextureInfo[nTexture] = new TextureInfo;
                 break;
             }
@@ -329,7 +329,7 @@ inline void D3DRender::GenTextures(unsigned int nCount, unsigned int* pTextures)
         {
             cm_listTextureInfo.Add(new TextureInfo);
             cm_listTextureList.Add(NULL);
-            pTextures[i] = nTexture;
+            pnTextures[i] = nTexture;
         }
     }
 }
@@ -1214,13 +1214,13 @@ void CAurTextureBasic::Init(char* sName)
         }
         else
         {
-            int nSize = nResourceSize < 0 ? -1 - nResourceSize : nResourceSize;
-            if (nSize > 0)
+            int nAbsSize = nResourceSize < 0 ? -1 - nResourceSize : nResourceSize;
+            if (nAbsSize > 0)
             {
-                unsigned char* pBytes = AurResGetDataBytes(nSize, pRes);
+                unsigned char* pBytes = AurResGetDataBytes(nAbsSize, pRes);
                 if (pBytes != NULL)
                 {
-                    SetTxiData(pBytes, nSize);
+                    SetTxiData(pBytes, nAbsSize);
                     char* pData = GetTxiData();
                     while (*pData != 0)
                     {

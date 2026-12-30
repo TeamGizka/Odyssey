@@ -44,7 +44,7 @@ enum SOUNDAPI_3DPARAMS
     SOUND_PARAM_3D_MODE
 };
 
-bool SOUNDAPI_SetNotification(unsigned long nNotification, int nType, _PCSoundCue* pCue, void* pUserData);
+bool SOUNDAPI_SetNotification(unsigned long nSound, int nType, _PCSoundCue* pCue, void* pUserData);
 unsigned int SOUNDAPI_GetParam(unsigned long nSound, SOUNDAPI_PARAMS nParam);
 void SOUNDAPI_SetParam(unsigned long nSound, SOUNDAPI_PARAMS nParam, long nValue);
 void SOUNDAPI_Stop(unsigned long nSound);

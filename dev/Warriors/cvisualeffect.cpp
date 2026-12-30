@@ -2053,7 +2053,7 @@ void CVisualEffect::RemoveMotionBlur()
 }
 
 // PC 0x00512D70
-void CVisualEffect::AttachVFXModelToTargetModel(CAurObject* pModel, CAurObject* pTargetModel, const CExoString& sNode)
+void CVisualEffect::AttachVFXModelToTargetModel(CAurObject* pEffectModel, CAurObject* pTargetModel, const CExoString& sNode)
 {
     BOOL bOrientationOff;
     int nRow = g_pRules->GetVisualEffectRowIndex(m_nVisualEffect);
@@ -2063,19 +2063,19 @@ void CVisualEffect::AttachVFXModelToTargetModel(CAurObject* pModel, CAurObject* 
     }
     if (pTargetModel)
     {
-        pModel->AttachToScene(pTargetModel->GetScene(), ATTACH_FLAGS);
+        pEffectModel->AttachToScene(pTargetModel->GetScene(), ATTACH_FLAGS);
     }
     if (bOrientationOff)
     {
         Quaternion qOrientation;
         Vector vPosition(0.0f, 0.0f, 0.0f);
-        pModel->AttachToObject(pTargetModel, sNode.CStr(), ATTACH_FLAGS, 0);
-        pModel->GetPartPosition("root", &vPosition, &qOrientation);
-        pModel->SetPartPosition("root", vPosition, Quaternion(1.0f, 0.0f, 0.0f, 0.0f));
+        pEffectModel->AttachToObject(pTargetModel, sNode.CStr(), ATTACH_FLAGS, 0);
+        pEffectModel->GetPartPosition("root", &vPosition, &qOrientation);
+        pEffectModel->SetPartPosition("root", vPosition, Quaternion(1.0f, 0.0f, 0.0f, 0.0f));
     }
     else
     {
-        pModel->AttachToObject(pTargetModel, sNode.CStr(), 0, 0);
+        pEffectModel->AttachToObject(pTargetModel, sNode.CStr(), 0, 0);
     }
 }
 

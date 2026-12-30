@@ -332,7 +332,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
 }
 
 // PC 0x00467600
-void CRandomRewards::DoRewardPass(CGameObject* pObject, int nWeight, int nReserved)
+void CRandomRewards::DoRewardPass(CGameObject* pObject, int nWeight, int bScripted)
 {
     if (m_bActive && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
     {

@@ -6,12 +6,12 @@
 #include "aurlist.h"
 
 class Vector;
-int Parse(char* sText, Vector& vValue);
-void Parse(char* sValue, char* sDest);
+int Parse(char* sText, Vector& vVector);
+void Parse(char* sText, char* sValue);
 char* skipspace(char* sText);
 char* AurResGetNextLine();
 void* AurResGetData(int nBytes);
-int Parse(char* sValue, float& fValue);
+int Parse(char* sText, float& fValue);
 
 template <class T> void Parse(char* sText, List<T>& lstValues)
 {

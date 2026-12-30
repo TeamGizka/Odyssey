@@ -6538,7 +6538,7 @@ void CExoSound::LoadCutsceneLipList(const CExoString& sArea)
     CResList cCutscenes;
     CResList cLips;
     CResList cAreas;
-    CExoString sUnused;
+    CExoString sName;
     BOOL bSuccess;
     CResGFF* pGFF = new CResGFF(RESTYPE_GFF, "GFF ", "cutscenelips");
     if (pGFF == NULL)

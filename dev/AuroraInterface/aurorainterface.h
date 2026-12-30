@@ -202,6 +202,6 @@ extern int (*AurGetProcessedRasterHeader)(char*, int*, int*, char*, int*, int*, 
 }
 
 int AurTextureSetDim(int nWidth, int nHeight);
-int AurTextureSetMem(int nMem);
+int AurTextureSetMem(int nMemory);
 
 #endif

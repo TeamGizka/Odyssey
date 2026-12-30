@@ -134,16 +134,16 @@ void CScriptEvent::CopyScriptEvent(CScriptEvent* pEvent)
 }
 
 // PC 0x00478AC0
-BOOL CScriptEvent::SaveEvent(CResGFF* pRes, CResStruct* pStruct)
+BOOL CScriptEvent::SaveEvent(CResGFF* pRes, CResStruct* pTopStruct)
 {
     CResStruct sElement;
     CResList cList;
 
-    pRes->WriteFieldWORD(pStruct, m_nType, "EventType", 0);
+    pRes->WriteFieldWORD(pTopStruct, m_nType, "EventType", 0);
 
     if (m_nParamInteger.GetSize() > 0)
     {
-        pRes->AddList(&cList, pStruct, "IntList");
+        pRes->AddList(&cList, pTopStruct, "IntList");
         for (int i = 0; i < m_nParamInteger.GetSize(); i++)
         {
             pRes->AddListElement(&sElement, &cList, 0x69);
@@ -153,7 +153,7 @@ BOOL CScriptEvent::SaveEvent(CResGFF* pRes, CResStruct* pStruct)
 
     if (m_fParamFloat.GetSize() > 0)
     {
-        pRes->AddList(&cList, pStruct, "FloatList");
+        pRes->AddList(&cList, pTopStruct, "FloatList");
         for (int i = 0; i < m_fParamFloat.GetSize(); i++)
         {
             pRes->AddListElement(&sElement, &cList, 0x69);
@@ -163,7 +163,7 @@ BOOL CScriptEvent::SaveEvent(CResGFF* pRes, CResStruct* pStruct)
 
     if (m_sParamString.GetSize() > 0)
     {
-        pRes->AddList(&cList, pStruct, "StringList");
+        pRes->AddList(&cList, pTopStruct, "StringList");
         for (int i = 0; i < m_sParamString.GetSize(); i++)
         {
             pRes->AddListElement(&sElement, &cList, 0x69);
@@ -173,7 +173,7 @@ BOOL CScriptEvent::SaveEvent(CResGFF* pRes, CResStruct* pStruct)
 
     if (m_oidParamObjectID.GetSize() > 0)
     {
-        pRes->AddList(&cList, pStruct, "ObjectList");
+        pRes->AddList(&cList, pTopStruct, "ObjectList");
         for (int i = 0; i < m_oidParamObjectID.GetSize(); i++)
         {
             pRes->AddListElement(&sElement, &cList, 0x69);

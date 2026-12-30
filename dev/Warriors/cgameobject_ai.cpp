@@ -335,70 +335,70 @@ BOOL CGameObject_AI::Load(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004DD6C0
 void CGameObject_AI::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
 {
-    CResStruct cAction;
-    CResStruct cParameter;
-    CResStruct cScript;
-    CResList lActions;
-    CResList lParameters;
+    CResStruct cActionStruct;
+    CResStruct cParameterStruct;
+    CResStruct cScriptStruct;
+    CResList cActionList;
+    CResList cParameterList;
     void* pScript = NULL;
     BOOL bSuccess;
 
-    if (!pRes->GetList(&lActions, pStruct, "QueuedActions"))
+    if (!pRes->GetList(&cActionList, pStruct, "QueuedActions"))
     {
         return;
     }
-    for (unsigned long nAction = 0; nAction < pRes->GetListCount(&lActions); nAction++)
+    for (unsigned long nAction = 0; nAction < pRes->GetListCount(&cActionList); nAction++)
     {
-        if (!pRes->GetListElement(&cAction, &lActions, nAction))
+        if (!pRes->GetListElement(&cActionStruct, &cActionList, nAction))
         {
             continue;
         }
 
         CAIActionNode cNode;
-        cNode.m_nActionId = pRes->ReadFieldDWORD(&cAction, "Id", bSuccess, 0);
-        cNode.m_nGroupActionId = (unsigned short)pRes->ReadFieldDWORD(&cAction, "GroupId", bSuccess, 0);
-        cNode.m_nNumParams = pRes->ReadFieldWORD(&cAction, "Num Parameters", bSuccess, 0);
-        cNode.m_bInterruptable = pRes->ReadFieldBYTE(&cAction, "Inturruptable", bSuccess, 0);
+        cNode.m_nActionId = pRes->ReadFieldDWORD(&cActionStruct, "Id", bSuccess, 0);
+        cNode.m_nGroupActionId = (unsigned short)pRes->ReadFieldDWORD(&cActionStruct, "GroupId", bSuccess, 0);
+        cNode.m_nNumParams = pRes->ReadFieldWORD(&cActionStruct, "Num Parameters", bSuccess, 0);
+        cNode.m_bInterruptable = pRes->ReadFieldBYTE(&cActionStruct, "Inturruptable", bSuccess, 0);
         if (cNode.m_nNumParams > 0)
         {
-            pRes->GetList(&lParameters, &cAction, "ParameterList");
+            pRes->GetList(&cParameterList, &cActionStruct, "ParameterList");
             for (unsigned int i = 0; i < cNode.m_nNumParams; i++)
             {
-                pRes->GetListElement(&cParameter, &lParameters, i);
-                cNode.m_anParamType[i] = pRes->ReadFieldDWORD(&cParameter, "ParameterType", bSuccess, 0);
+                pRes->GetListElement(&cParameterStruct, &cParameterList, i);
+                cNode.m_anParamType[i] = pRes->ReadFieldDWORD(&cParameterStruct, "ParameterType", bSuccess, 0);
                 switch (cNode.m_anParamType[i])
                 {
                 case ACTION_PARAMETER_TYPE_INT:
                     {
                         int* pInt = new int;
-                        *pInt = pRes->ReadFieldINT(&cParameter, "ParameterValue", bSuccess, 0);
+                        *pInt = pRes->ReadFieldINT(&cParameterStruct, "ParameterValue", bSuccess, 0);
                         cNode.m_pParameter[i] = pInt;
                     }
                     break;
                 case ACTION_PARAMETER_TYPE_FLOAT:
                     {
-                        float* pFloat = new float;
-                        *pFloat = pRes->ReadFieldFLOAT(&cParameter, "ParameterValue", bSuccess, 0.0f);
-                        cNode.m_pParameter[i] = pFloat;
+                        float* pfValue = new float;
+                        *pfValue = pRes->ReadFieldFLOAT(&cParameterStruct, "ParameterValue", bSuccess, 0.0f);
+                        cNode.m_pParameter[i] = pfValue;
                     }
                     break;
                 case ACTION_PARAMETER_TYPE_STRING:
                     {
-                        CExoString* pString = new CExoString;
-                        *pString = pRes->ReadFieldCExoString(&cParameter, "ParameterValue", bSuccess, "");
-                        cNode.m_pParameter[i] = pString;
+                        CExoString* psValue = new CExoString;
+                        *psValue = pRes->ReadFieldCExoString(&cParameterStruct, "ParameterValue", bSuccess, "");
+                        cNode.m_pParameter[i] = psValue;
                     }
                     break;
                 case ACTION_PARAMETER_TYPE_DWORD:
                     {
                         CObjectId* pObject = new CObjectId;
-                        pObject->m_nId = pRes->ReadFieldDWORD(&cParameter, "ParameterValue", bSuccess, 0);
+                        pObject->m_nId = pRes->ReadFieldDWORD(&cParameterStruct, "ParameterValue", bSuccess, 0);
                         cNode.m_pParameter[i] = pObject;
                     }
                     break;
                 case ACTION_PARAMETER_TYPE_SCRIPT:
-                    bSuccess = pRes->GetStructFromStruct(&cScript, &cParameter, "ParameterValue");
-                    g_pAppBase->GetVirtualMachine()->LoadScriptSituation_Internal((CVirtualMachineScript**)&pScript, pRes, &cScript);
+                    bSuccess = pRes->GetStructFromStruct(&cScriptStruct, &cParameterStruct, "ParameterValue");
+                    g_pAppBase->GetVirtualMachine()->LoadScriptSituation_Internal((CVirtualMachineScript**)&pScript, pRes, &cScriptStruct);
                     cNode.m_pParameter[i] = pScript;
                     break;
                 }
@@ -437,48 +437,48 @@ void CGameObject_AI::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004D90A0
 void CGameObject_AI::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
 {
-    CResStruct cAction;
-    CResStruct cParameter;
-    CResStruct cScript;
+    CResStruct cActionStruct;
+    CResStruct cParameterStruct;
+    CResStruct cScriptStruct;
 
-    CResList lActions;
-    CResList lParameters;
-    pRes->AddList(&lActions, pStruct, "QueuedActions");
+    CResList cActionList;
+    CResList cParameterList;
+    pRes->AddList(&cActionList, pStruct, "QueuedActions");
     CExoLinkedListNode* pPos = m_lActionQueue.GetHeadPos();
     while (pPos != NULL)
     {
         CAIActionNode* pNode = (CAIActionNode*)m_lActionQueue.GetAtPos(pPos);
-        pRes->AddListElement(&cAction, &lActions, 0);
+        pRes->AddListElement(&cActionStruct, &cActionList, 0);
         unsigned long nActionType = pNode->m_nActionId;
         if (nActionType != 0)
         {
-            pRes->WriteFieldDWORD(&cAction, nActionType, "Id");
+            pRes->WriteFieldDWORD(&cActionStruct, nActionType, "Id");
         }
         unsigned long nGroupId = pNode->m_nGroupActionId;
         if (nGroupId != 0)
         {
-            pRes->WriteFieldDWORD(&cAction, nGroupId, "GroupId");
+            pRes->WriteFieldDWORD(&cActionStruct, nGroupId, "GroupId");
         }
         unsigned short nNumParams = pNode->m_nNumParams;
         if (nNumParams != 0)
         {
-            pRes->WriteFieldWORD(&cAction, nNumParams, "Num Parameters");
+            pRes->WriteFieldWORD(&cActionStruct, nNumParams, "Num Parameters");
         }
         unsigned char bInterruptable = (unsigned char)pNode->m_bInterruptable;
         if (bInterruptable)
         {
-            pRes->WriteFieldBYTE(&cAction, bInterruptable, "Inturruptable");
+            pRes->WriteFieldBYTE(&cActionStruct, bInterruptable, "Inturruptable");
         }
 
         if (pNode->m_nNumParams > 0)
         {
-            pRes->AddList(&lParameters, &cAction, "ParameterList");
+            pRes->AddList(&cParameterList, &cActionStruct, "ParameterList");
             for (unsigned int i = 0; i < pNode->m_nNumParams; i++)
             {
-                pRes->AddListElement(&cParameter, &lParameters, 0);
+                pRes->AddListElement(&cParameterStruct, &cParameterList, 0);
                 if (pNode->m_anParamType[i] != 0)
                 {
-                    pRes->WriteFieldDWORD(&cParameter, pNode->m_anParamType[i], "ParameterType");
+                    pRes->WriteFieldDWORD(&cParameterStruct, pNode->m_anParamType[i], "ParameterType");
                 }
                 switch (pNode->m_anParamType[i])
                 {
@@ -487,7 +487,7 @@ void CGameObject_AI::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
                         int nValue = (int)pNode->m_pParameter[i];
                         if (nValue != 0)
                         {
-                            pRes->WriteFieldINT(&cParameter, nValue, "ParameterValue");
+                            pRes->WriteFieldINT(&cParameterStruct, nValue, "ParameterValue");
                         }
                     }
                     break;
@@ -496,7 +496,7 @@ void CGameObject_AI::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
                         float fValue = *(float*)&pNode->m_pParameter[i];
                         if (fValue != 0.0f)
                         {
-                            pRes->WriteFieldFLOAT(&cParameter, fValue, "ParameterValue");
+                            pRes->WriteFieldFLOAT(&cParameterStruct, fValue, "ParameterValue");
                         }
                     }
                     break;
@@ -506,7 +506,7 @@ void CGameObject_AI::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
                         CExoString* pString = (CExoString*)pNode->m_pParameter[i];
                         if (!(*pString == sEmpty))
                         {
-                            pRes->WriteFieldCExoString(&cParameter, *pString, "ParameterValue");
+                            pRes->WriteFieldCExoString(&cParameterStruct, *pString, "ParameterValue");
                         }
                     }
                     break;
@@ -515,13 +515,13 @@ void CGameObject_AI::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
                         unsigned long nValue = (unsigned long)pNode->m_pParameter[i];
                         if (nValue != 0)
                         {
-                            pRes->WriteFieldDWORD(&cParameter, nValue, "ParameterValue");
+                            pRes->WriteFieldDWORD(&cParameterStruct, nValue, "ParameterValue");
                         }
                     }
                     break;
                 case ACTION_PARAMETER_TYPE_SCRIPT:
-                    pRes->AddStructToStruct(&cScript, &cParameter, "ParameterValue", 0);
-                    g_pAppBase->GetVirtualMachine()->SaveScriptSituation_Internal((CVirtualMachineScript*)pNode->m_pParameter[i], pRes, &cScript);
+                    pRes->AddStructToStruct(&cScriptStruct, &cParameterStruct, "ParameterValue", 0);
+                    g_pAppBase->GetVirtualMachine()->SaveScriptSituation_Internal((CVirtualMachineScript*)pNode->m_pParameter[i], pRes, &cScriptStruct);
                     break;
                 }
             }
@@ -682,36 +682,36 @@ void CGameObject_AI::AddAction(
 }
 
 // PC 0x004D94B0
-void CGameObject_AI::AddActionNodeParameter(CAIActionNode* pNode, unsigned long nParameter, unsigned long nParamType, void* pParameter)
+void CGameObject_AI::AddActionNodeParameter(CAIActionNode* pNode, unsigned long nIndex, unsigned long nType, void* pParameter)
 {
-    pNode->m_nNumParams = (unsigned short)(nParameter + 1);
-    if (nParameter >= CAIActionNode::MAX_ACTION_PARAMETERS)
+    pNode->m_nNumParams = (unsigned short)(nIndex + 1);
+    if (nIndex >= CAIActionNode::MAX_ACTION_PARAMETERS)
     {
         return;
     }
 
-    pNode->m_anParamType[nParameter] = nParamType;
-    if (nParamType == ACTION_PARAMETER_TYPE_INT)
+    pNode->m_anParamType[nIndex] = nType;
+    if (nType == ACTION_PARAMETER_TYPE_INT)
     {
-        pNode->m_pParameter[nParameter] = (void*)*(int*)pParameter;
+        pNode->m_pParameter[nIndex] = (void*)*(int*)pParameter;
     }
-    if (nParamType == ACTION_PARAMETER_TYPE_FLOAT)
+    if (nType == ACTION_PARAMETER_TYPE_FLOAT)
     {
-        *(float*)&pNode->m_pParameter[nParameter] = *(float*)pParameter;
+        *(float*)&pNode->m_pParameter[nIndex] = *(float*)pParameter;
     }
-    if (nParamType == ACTION_PARAMETER_TYPE_STRING)
+    if (nType == ACTION_PARAMETER_TYPE_STRING)
     {
         CExoString* pString = new CExoString;
-        pNode->m_pParameter[nParameter] = pString;
+        pNode->m_pParameter[nIndex] = pString;
         *pString = *(CExoString*)pParameter;
     }
-    if (nParamType == ACTION_PARAMETER_TYPE_DWORD)
+    if (nType == ACTION_PARAMETER_TYPE_DWORD)
     {
-        pNode->m_pParameter[nParameter] = (void*)*(unsigned long*)pParameter;
+        pNode->m_pParameter[nIndex] = (void*)*(unsigned long*)pParameter;
     }
-    if (nParamType == ACTION_PARAMETER_TYPE_SCRIPT)
+    if (nType == ACTION_PARAMETER_TYPE_SCRIPT)
     {
-        pNode->m_pParameter[nParameter] = pParameter;
+        pNode->m_pParameter[nIndex] = pParameter;
     }
 }
 
@@ -1179,12 +1179,12 @@ BOOL CGameObject_AI::CancelAction(unsigned short nGroupId)
     {
         if (pNode->m_nGroupActionId == nGroupId)
         {
-            CExoLinkedListNode* pCurrent = pPos;
+            CExoLinkedListNode* pRemovePos = pPos;
             pNode = (CAIActionNode*)m_lActionQueue.GetNext(pPos);
-            CAIActionNode* pCancel = (CAIActionNode*)m_lActionQueue.GetAtPos(pCurrent);
+            CAIActionNode* pCancel = (CAIActionNode*)m_lActionQueue.GetAtPos(pRemovePos);
             if (ClearAction(pCancel, pCancel == m_lActionQueue.GetHead()) == TRUE)
             {
-                CAIActionNode* pRemoved = (CAIActionNode*)m_lActionQueue.Remove(pCurrent);
+                CAIActionNode* pRemoved = (CAIActionNode*)m_lActionQueue.Remove(pRemovePos);
                 if (pRemoved)
                 {
                     delete pRemoved;

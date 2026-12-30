@@ -618,21 +618,21 @@ int CAurGUIStringInternal::GetIdealPixelHeight(int nWidth)
         if (m_lstLineLength.m_nCount)
             return m_lstLineLength.m_nCount * (int)(float)GetFontPixelHeight();
 
-        List<int> lstLineWidth(m_lstLineWidth);
-        List<int> lstLineLength(m_lstLineLength);
+        List<int> lstSavedWidth(m_lstLineWidth);
+        List<int> lstSavedLength(m_lstLineLength);
         WrapStrings(-1);
         short nLines = (short)m_lstLineLength.m_nCount;
-        m_lstLineLength = lstLineLength;
-        m_lstLineWidth = lstLineWidth;
+        m_lstLineLength = lstSavedLength;
+        m_lstLineWidth = lstSavedWidth;
         return nLines * (int)(float)GetFontPixelHeight();
     }
 
-    List<int> lstLineWidth(m_lstLineWidth);
-    List<int> lstLineLength(m_lstLineLength);
+    List<int> lstSavedWidth(m_lstLineWidth);
+    List<int> lstSavedLength(m_lstLineLength);
     WrapStrings(nWidth);
     short nLines = (short)m_lstLineLength.m_nCount;
-    m_lstLineLength = lstLineLength;
-    m_lstLineWidth = lstLineWidth;
+    m_lstLineLength = lstSavedLength;
+    m_lstLineWidth = lstSavedWidth;
     return nLines * (int)(float)GetFontPixelHeight();
 }
 

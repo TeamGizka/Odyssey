@@ -7,7 +7,7 @@
 class RenderSystem
 {
 public:
-    static void Log(const char* szFormat, ...);
+    static void Log(const char* sFormat, ...);
 };
 
 //
@@ -2106,7 +2106,7 @@ CExoString CResGFF::ReadFieldCExoString(CResStruct* pStructure, char* szLabel,
 // PC 0x00651F80
 CExoLocString CResGFF::ReadFieldCExoLocString(CResStruct* pStructure, char* szLabel, BOOL& bSuccess, const CExoLocString& lsDefault)
 {
-    CExoLocString lsValue;
+    CExoLocString lsResult;
     if (pStructure == NULL || szLabel == NULL)
     {
         bSuccess = FALSE;
@@ -2131,15 +2131,15 @@ CExoLocString CResGFF::ReadFieldCExoLocString(CResStruct* pStructure, char* szLa
                 return lsDefault;
             }
             pData++;
-            lsValue.m_dwStringRef = *pData;
+            lsResult.m_dwStringRef = *pData;
             pData++;
             nRemaining -= 4;
-            if (lsValue.m_dwStringRef == STRREF_INVALID)
+            if (lsResult.m_dwStringRef == STRREF_INVALID)
             {
                 unsigned long nLength = *pData;
                 pData++;
                 nRemaining -= 4;
-                lsValue.m_sString = CExoString((char*)pData, nLength);
+                lsResult.m_sString = CExoString((char*)pData, nLength);
                 nRemaining -= nLength;
             }
             if (nRemaining != 0)
@@ -2148,7 +2148,7 @@ CExoLocString CResGFF::ReadFieldCExoLocString(CResStruct* pStructure, char* szLa
                 return lsDefault;
             }
             bSuccess = TRUE;
-            return lsValue;
+            return lsResult;
         }
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
     }
@@ -2310,12 +2310,12 @@ void* CResGFF::ReadFieldVOID(CResStruct* pStructure, void* pBuffer,
             if (pField->m_nType == GFF_FIELD_TYPE_VOID)
             {
 
-        unsigned long nDataSize;
-        unsigned long* pData = (unsigned long*)GetDataField(pField, nDataSize);
-        if (pData != NULL && nDataSize >= 4)
+        unsigned long nAvailable;
+        unsigned long* pData = (unsigned long*)GetDataField(pField, nAvailable);
+        if (pData != NULL && nAvailable >= 4)
         {
             unsigned long nLength = *pData;
-            if (nDataSize < nLength + 4)
+            if (nAvailable < nLength + 4)
             {
                 bSuccess = FALSE;
                 return pDefault;

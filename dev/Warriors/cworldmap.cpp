@@ -900,7 +900,7 @@ void CPanelWorldMap::AreaUpdate()
         CExoString sActiveArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetTag();
         CGuiExtent cExtent;
         CGuiExtent cWorldExtent;
-        CExoString sUnused;
+        CExoString sText;
         Vector vPosition;
 
         // One button for each area the player may see.
@@ -1657,7 +1657,7 @@ void CPanelWorldMap::OnPlayerMovementX(CGuiControl* pControl, long nParam)
 void CPanelWorldMap::TravelToArea(CGuiControl* pControl, long nParam)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    CExoString sUnused;
+    CExoString sArea;
     CExoString sWaypoint("start");
     CExoString sScript("j96_map_travel");
     g_pAppBase->SetLastWorldMapDestination(m_lAreas[m_nCurrentArea]->m_sTag);

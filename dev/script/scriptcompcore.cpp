@@ -1071,9 +1071,9 @@ int CScriptCompiler::CompileScriptConditional(const CExoString& sScriptCondition
     return 0;
 }
 
-int CScriptCompiler::GetCompiledScriptCode(char** pnCode, int* nCodeSize)
+int CScriptCompiler::GetCompiledScriptCode(char** pnCode, int* pnCodeSize)
 {
-    *nCodeSize = m_nOutputCodeSize;
+    *pnCodeSize = m_nOutputCodeSize;
     *pnCode = m_pchOutputCode;
     return 0;
 }

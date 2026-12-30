@@ -355,7 +355,7 @@ public:
     int GetLastMoveAnimation(int nAnimation, CCreature* pCreature);
     void CheckMonitoredCombo(int nMove);
     void ReleaseMove(unsigned long nInput, CPlayerCreature* pCreature);
-    int DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation, CPlayerCreature* pCreature, BOOL bUnused);
+    int DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation, CPlayerCreature* pCreature, BOOL bRelease);
     void ExecuteMove(unsigned long nInput, CPlayerCreature* pCreature);
     void ChargeChi(int, CCreature*);
     int DoComboMoveLookup(unsigned long, int, int, BOOL, int*, CPlayerCreature*);

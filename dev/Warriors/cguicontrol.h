@@ -588,7 +588,7 @@ public:
     {
         return this;
     }
-    virtual void SetExtent(const CGuiExtent& cExtent, float fFraction);
+    virtual void SetExtent(const CGuiExtent& cExtent, float fTime);
     virtual void Initialize(const CGuiExtent& cExtent,
                             const CGuiBorderParams& cBorder,
                             const CGuiBorderParams& cFill);
@@ -735,8 +735,8 @@ public:
     virtual void Initialize(const CGuiExtent& cExtent, CGuiListBox* pProto);
     virtual void InitializeScrollBar(CGuiExtent& cExtent,
                                      const CGuiBorderParams& cBorder,
-                                     const CResRef& sUpArrow,
-                                     const CResRef& sDownArrow, BOOL bLeft);
+                                     const CResRef& cArrow,
+                                     const CResRef& cThumb, BOOL bLeft);
 
     static void UpdateArrowPulsing(float fElapsed);
     void SetScrollBarExtent(int nWidth, BOOL bUpdate);

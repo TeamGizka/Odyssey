@@ -19,7 +19,7 @@ public:
     void RemoveStuntModel(int nStyle);
     void NotifyAnimationDone(char* szAnimation, BOOL bTransition);
     BOOL StartStyleSwitchAnimations(unsigned long nStyle, unsigned char nStyleLevel, int nStyleIndex, BOOL bInstant);
-    void ResetExcludingMeta(BOOL bResetQueue, BOOL bResetMeta);
+    void ResetExcludingMeta(BOOL bAdvance, BOOL bKeepFollowUps);
     void Reset(BOOL bResetQueue, BOOL bResetMeta);
     BOOL QueueCombatAnimation(CCombatAnimationElement& cElement, BOOL bInstant);
     BOOL QueueMetaAnimation(CCombatAnimationElement& cElement);

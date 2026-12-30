@@ -31,7 +31,7 @@ class MdlNodeCollisionSphere : public MdlNodeCollision
 {
 public:
     MdlNodeCollisionSphere(char* sName);
-    void InternalParseField(char* szField);
+    void InternalParseField(char* sField);
     Part* InternalCreateInstance();
     MdlNodeBinarySize InternalGetBinarySize();
     static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
@@ -41,7 +41,7 @@ class MdlNodeCollisionCapsule : public MdlNodeCollision
 {
 public:
     MdlNodeCollisionCapsule(char* sName);
-    void InternalParseField(char* szField);
+    void InternalParseField(char* sField);
     Part* InternalCreateInstance();
     MdlNodeBinarySize InternalGetBinarySize();
     static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
@@ -53,7 +53,7 @@ class MdlNodeCollisionLozenge : public MdlNodeCollision
 {
 public:
     MdlNodeCollisionLozenge(char* sName);
-    void InternalParseField(char* szField);
+    void InternalParseField(char* sField);
     Part* InternalCreateInstance();
     MdlNodeBinarySize InternalGetBinarySize();
     static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);

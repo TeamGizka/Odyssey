@@ -23,9 +23,9 @@ public:
     {
         CAnimBase::UnloadModel(nSlot);
     }
-    virtual BOOL SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nModel)
+    virtual BOOL SetEnvMap(int nType, BOOL bAll, CResRef cEnvMap, unsigned char nModel)
     {
-        return CAnimBase::SetEnvMap(nMap, bAll, cResRef, nModel);
+        return CAnimBase::SetEnvMap(nType, bAll, cEnvMap, nModel);
     }
     virtual BOOL RestoreEnvMap()
     {

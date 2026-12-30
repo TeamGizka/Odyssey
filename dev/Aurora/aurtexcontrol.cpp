@@ -10,9 +10,9 @@
 
 #include "aurparse.h"
 
-char* firstword(char* sMessage);
+char* firstword(char* sLine);
 int Parse(char* sText, int& nValue);
-int Parse(char* sValue, bool& bValue);
+int Parse(char* sText, bool& bValue);
 int rint(float fValue);
 const int filterwater = 1;
 const int lowqualityblur2 = 1;

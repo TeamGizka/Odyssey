@@ -1072,7 +1072,7 @@ void CArea::UnloadRooms()
 // PC 0x004B3610
 void CArea::LoadRooms(const CResRef& cLayout)
 {
-    int nRooms;
+    int nRoomCount;
     CLYT* pLayout = new CLYT();
     CExoString sLayout;
     CExoString sValue;
@@ -1115,14 +1115,14 @@ void CArea::LoadRooms(const CResRef& cLayout)
         DotArtLoadScene(cParser);
     }
 
-    nRooms = pLayout->GetRoomCount();
-    m_pRooms = new CRoom[nRooms];
-    m_nRooms = nRooms;
+    nRoomCount = pLayout->GetRoomCount();
+    m_pRooms = new CRoom[nRoomCount];
+    m_nRooms = nRoomCount;
 
     int nRoom;
     CExoString sPath("HD0:\\Data\\");
     CExoString sRoomFile;
-    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    for (nRoom = 0; nRoom < nRoomCount; nRoom++)
     {
         m_pRooms[nRoom].SetResRef(pLayout->GetRoomName(nRoom));
         m_pRooms[nRoom].SetPosition(pLayout->GetRoomPosition(nRoom));
@@ -1145,7 +1145,7 @@ void CArea::LoadRooms(const CResRef& cLayout)
     CExoString sRoomName;
     CExoString sOtherName;
     int nOther;
-    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    for (nRoom = 0; nRoom < nRoomCount; nRoom++)
     {
         m_pRooms[nRoom].m_cResRef.CopyToString(sRoomName);
         if (sRoomName.Right(1) == "_")
@@ -1154,7 +1154,7 @@ void CArea::LoadRooms(const CResRef& cLayout)
         }
         else
         {
-            for (nOther = 0; nOther < nRooms; nOther++)
+            for (nOther = 0; nOther < nRoomCount; nOther++)
             {
                 m_pRooms[nOther].m_cResRef.CopyToString(sOtherName);
                 if (sOtherName.Right(1) != "_")
@@ -1170,9 +1170,9 @@ void CArea::LoadRooms(const CResRef& cLayout)
         }
     }
 
-    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    for (nRoom = 0; nRoom < nRoomCount; nRoom++)
     {
-        for (nOther = 0; nOther < nRooms; nOther++)
+        for (nOther = 0; nOther < nRoomCount; nOther++)
         {
             m_pRooms[nOther].m_cResRef.CopyToString(sOtherName);
             if (sOtherName.Right(1) == "_")
@@ -1187,7 +1187,7 @@ void CArea::LoadRooms(const CResRef& cLayout)
         m_pRooms[nRoom].GetWalkMesh()->CreateNewMaterialIDs();
     }
 
-    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    for (nRoom = 0; nRoom < nRoomCount; nRoom++)
     {
         m_pRooms[nRoom].CalculateBoundingData();
     }
@@ -2940,16 +2940,16 @@ BOOL CArea::RSRAllowFadingSettings()
 // Dead code: not in the PC executable
 CRoom* CArea::LoadRooms(CLYT* pLayout)
 {
-    int nRooms = pLayout->GetRoomCount();
-    if (nRooms == 0)
+    int nRoomCount = pLayout->GetRoomCount();
+    if (nRoomCount == 0)
     {
         return NULL;
     }
 
-    CRoom* pRooms = new CRoom[nRooms];
+    CRoom* pRooms = new CRoom[nRoomCount];
     int nRoom;
     int nOther;
-    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    for (nRoom = 0; nRoom < nRoomCount; nRoom++)
     {
         pRooms[nRoom].SetResRef(pLayout->GetRoomName(nRoom));
         pRooms[nRoom].SetPosition(pLayout->GetRoomPosition(nRoom));
@@ -2957,23 +2957,23 @@ CRoom* CArea::LoadRooms(CLYT* pLayout)
         pRooms[nRoom].TransformToWorld();
     }
 
-    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    for (nRoom = 0; nRoom < nRoomCount; nRoom++)
     {
-        for (nOther = nRoom + 1; nOther < nRooms; nOther++)
+        for (nOther = nRoom + 1; nOther < nRoomCount; nOther++)
         {
             pRooms[nRoom].WeldRoom(pRooms[nOther], 0.01f);
         }
     }
 
-    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    for (nRoom = 0; nRoom < nRoomCount; nRoom++)
     {
-        for (nOther = nRoom + 1; nOther < nRooms; nOther++)
+        for (nOther = nRoom + 1; nOther < nRoomCount; nOther++)
         {
             pRooms[nRoom].SetRoomAdjacency(pRooms[nOther], nRoom, nOther);
         }
     }
 
-    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    for (nRoom = 0; nRoom < nRoomCount; nRoom++)
     {
         pRooms[nRoom].ComputeMeshNormals();
     }
@@ -3893,7 +3893,7 @@ void CArea::PreLoadVOBanks()
     CResStruct cTopLevel;
     CResStruct cElement;
     CResList cList;
-    CExoString sUnused;
+    CExoString sName;
     CVOSoundBank* pVOSoundBank = NULL;
     CResGFF* pGFF = new CResGFF(RESTYPE_GFF, "GFF ", "voperarea");
     if (!pGFF->GetLoaded())

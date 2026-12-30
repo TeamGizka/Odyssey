@@ -17,7 +17,7 @@ public:
     virtual void Init() = 0;
     virtual void ParseField(char* sField);
     virtual bool IsLinear() { return false; }
-    virtual unsigned char* Distort(unsigned char* pImage);
+    virtual unsigned char* Distort(unsigned char* pHeight);
     virtual void SetImage();
 
     enum

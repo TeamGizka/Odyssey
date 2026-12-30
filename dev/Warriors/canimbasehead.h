@@ -29,10 +29,10 @@ public:
     virtual BOOL LoadModel(CResRef cResRef, unsigned char nType);
     virtual BOOL ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel);
     virtual BOOL RestoreTexture();
-    virtual void UnloadModel(unsigned char nSlot);
-    virtual BOOL SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nModel);
+    virtual void UnloadModel(unsigned char nModel);
+    virtual BOOL SetEnvMap(int nType, BOOL bAll, CResRef cEnvMap, unsigned char nModel);
     virtual BOOL RestoreEnvMap();
-    virtual BOOL EnableBumpedOutShell(const CResRef& cShell, float fScale);
+    virtual BOOL EnableBumpedOutShell(const CResRef& cTexture, float fHeight);
     virtual BOOL DisableBumpedOutShell();
     virtual void EnableDistortion();
     virtual void DisableDistortion();

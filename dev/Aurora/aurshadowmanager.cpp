@@ -4,8 +4,8 @@
 #include "aurshadowmanager.h"
 #include "aurmodel.h"
 
-CAurObject* NewCAurObject(char* sName, char* sTexture, FILE* pModelFile,
-                          FILE* pTextureFile, FILE* pAnimationFile);
+CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile,
+                          FILE* pVertexFile, FILE* pDataFile);
 
 
 CAurShadowGraftManager* CAurShadowGraftManager::ShadowGraftManagerInstance = NULL;

@@ -49,7 +49,7 @@ public:
     void OnDeleteGameConfirmation(CGuiControl* pControl, long nParam);
     void OnDeleteButton(CGuiControl* pControl, long nParam);
     void SetPanelMode();
-    void LoadGames(CGuiListBox* pListBox, int nReserved);
+    void LoadGames(CGuiListBox* pListBox, int nUnused);
     static void DisplayErrorMessage(unsigned long nError, const CExoString& sSaveName);
     void LoadGamesFake(CGuiListBox*);
     void OnErrorMessageConfirmation(CGuiControl* pControl, long nParam);

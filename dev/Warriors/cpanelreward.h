@@ -39,7 +39,7 @@ public:
     void AddRewardItem(int nItem);
     void AddRewardStyle(unsigned long nStyle);
     void RemoveItem(int nItem);
-    void AddText(int nStrRef, CExoString sText);
+    void AddText(int nStrRef, CExoString sIcon);
     void AddIconLabel(CExoString);
     void AddRewards(int, int, int);
     void SetScript(CExoString sScript)

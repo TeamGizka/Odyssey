@@ -97,7 +97,7 @@ BOOL CAnimBaseHead::LoadModel(CResRef cResRef, unsigned char nType)
 // PC 0x00500180
 void CAnimBaseHead::SaveModelAnimState(CResGFF* pRes, CResStruct* pStruct)
 {
-    CExoString sReserved;
+    CExoString sAnimation;
     CResStruct cAnimState;
     CResStruct cAnim;
     CResList cHeadList;
@@ -273,9 +273,9 @@ BOOL CAnimBaseHead::RestoreTexture()
 }
 
 // PC 0x00500B20
-void CAnimBaseHead::UnloadModel(unsigned char nSlot)
+void CAnimBaseHead::UnloadModel(unsigned char nModel)
 {
-    if (m_pHeadModel && nSlot == ANIMBASE_MODEL_HEAD)
+    if (m_pHeadModel && nModel == ANIMBASE_MODEL_HEAD)
     {
         m_pHeadModel->AttachToObject(NULL, NULL, 0, ANIMBASE_ATTACH_FLAGS);
         delete m_pHeadModel;
@@ -283,14 +283,14 @@ void CAnimBaseHead::UnloadModel(unsigned char nSlot)
     }
     else
     {
-        CAnimBaseCreature::UnloadModel(nSlot);
+        CAnimBaseCreature::UnloadModel(nModel);
     }
 }
 
 // PC 0x00500B70
-BOOL CAnimBaseHead::SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nModel)
+BOOL CAnimBaseHead::SetEnvMap(int nType, BOOL bAll, CResRef cEnvMap, unsigned char nModel)
 {
-    char szTexture[20];
+    char sEnvMap[20];
 
     if (nModel == ANIMBASE_MODEL_HEAD)
     {
@@ -298,10 +298,10 @@ BOOL CAnimBaseHead::SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned cha
         {
             return FALSE;
         }
-        if (nMap)
+        if (nType)
         {
-            cResRef.CopyToString(szTexture);
-            m_pHeadModel->SetEnvironmentMap(szTexture);
+            cEnvMap.CopyToString(sEnvMap);
+            m_pHeadModel->SetEnvironmentMap(sEnvMap);
         }
         else
         {
@@ -309,12 +309,12 @@ BOOL CAnimBaseHead::SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned cha
         }
         if (bAll)
         {
-            m_cHeadEnvMap.m_cTexture = cResRef;
-            m_cHeadEnvMap.m_nEnvMap = nMap;
+            m_cHeadEnvMap.m_cTexture = cEnvMap;
+            m_cHeadEnvMap.m_nEnvMap = nType;
         }
         return TRUE;
     }
-    return CAnimBaseCreature::SetEnvMap(nMap, bAll, cResRef, nModel);
+    return CAnimBaseCreature::SetEnvMap(nType, bAll, cEnvMap, nModel);
 }
 
 // PC 0x00500C60
@@ -326,9 +326,9 @@ BOOL CAnimBaseHead::RestoreEnvMap()
     }
     if (m_cHeadEnvMap.m_nEnvMap)
     {
-        char szTexture[20];
-        m_cHeadEnvMap.m_cTexture.CopyToString(szTexture);
-        m_pHeadModel->SetEnvironmentMap(szTexture);
+        char sEnvMap[20];
+        m_cHeadEnvMap.m_cTexture.CopyToString(sEnvMap);
+        m_pHeadModel->SetEnvironmentMap(sEnvMap);
     }
     else
     {
@@ -391,17 +391,17 @@ void CAnimBaseHead::DisableDistortion()
 }
 
 // PC 0x00500E70
-BOOL CAnimBaseHead::EnableBumpedOutShell(const CResRef& cShell, float fScale)
+BOOL CAnimBaseHead::EnableBumpedOutShell(const CResRef& cTexture, float fHeight)
 {
-    char szTexture[20];
+    char sTexture[20];
 
-    cShell.CopyToString(szTexture);
-    strlwr(szTexture);
+    cTexture.CopyToString(sTexture);
+    strlwr(sTexture);
     if (m_pHeadModel)
     {
-        m_pHeadModel->EnableRenderBumpedOut(szTexture, fScale);
+        m_pHeadModel->EnableRenderBumpedOut(sTexture, fHeight);
     }
-    return CAnimBaseCreature::EnableBumpedOutShell(cShell, fScale);
+    return CAnimBaseCreature::EnableBumpedOutShell(cTexture, fHeight);
 }
 
 // PC 0x00500EE0

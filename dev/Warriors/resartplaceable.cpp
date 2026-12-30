@@ -19,7 +19,7 @@ CResArtPlaceable::CResArtPlaceable()
 // PC 0x004A79A0
 BOOL CResArtPlaceable::ParseFile(void* pData)
 {
-    CExoString sReserved;
+    CExoString sTag;
     BOOL bSuccess = TRUE;
     CResStruct cTopLevel;
     CResStruct cScripts;

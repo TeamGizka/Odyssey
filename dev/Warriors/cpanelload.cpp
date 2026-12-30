@@ -534,7 +534,7 @@ void CPanelLoad::OnPlotButton(CGuiControl* pControl, long nParam)
 }
 
 // PC 0x005589C0
-void CPanelLoad::LoadGames(CGuiListBox* pListBox, int nReserved)
+void CPanelLoad::LoadGames(CGuiListBox* pListBox, int nUnused)
 {
     if (pListBox != NULL)
     {
@@ -829,7 +829,7 @@ void CPanelSave::OnRight(CGuiControl* pControl, long nParam)
 CPanelSave::CPanelSave(CManagerWarriors* pManager)
     : CGuiPanel((CGuiManager*)pManager)
 {
-    CExoArrayList<CExoString> lReserved;
+    CExoArrayList<CExoString> lFileNames;
     CExoString sText;
 
     StartLoadFromLayout("lti_save");

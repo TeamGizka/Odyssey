@@ -37,7 +37,7 @@
 #include "../exoinput/inputclass.h"
 
 
-char* firstword(char* sMessage);
+char* firstword(char* sLine);
 
 #define CAMERA_HOOK                     "camerahook"
 

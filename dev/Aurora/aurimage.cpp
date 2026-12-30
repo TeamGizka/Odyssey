@@ -144,7 +144,7 @@ unsigned char* ImageCrop(unsigned char* pImage, int nWidth, int nHeight, int nBP
     return pCrop;
 }
 
-unsigned char* ImageScale(unsigned char* pImage, int nSourceWidth, int nSourceHeight, int nBPP, int nDestWidth,
+unsigned char* ImageScale(unsigned char* pImage, int nSrcWidth, int nSrcHeight, int nBPP, int nDestWidth,
                           int nDestHeight)
 {
     int nSize = nDestHeight * nDestWidth * nBPP;
@@ -156,38 +156,38 @@ unsigned char* ImageScale(unsigned char* pImage, int nSourceWidth, int nSourceHe
 
     unsigned char* pScaled = new unsigned char[nSize];
     unsigned int* pRow = new unsigned int[nDestWidth * nBPP];
-    int nRowSize = nDestWidth * nBPP * sizeof(unsigned int);
-    memset(pRow, 0, nRowSize);
+    int nRowBytes = nDestWidth * nBPP * sizeof(unsigned int);
+    memset(pRow, 0, nRowBytes);
 
-    int nSourceY = 0;
+    int nSrcY = 0;
     int nDestY = 0;
-    int nSourceLeftY = nSourceHeight;
-    int nDestLeftY = nDestHeight;
+    int nSrcRemainingY = nSrcHeight;
+    int nDestRemainingY = nDestHeight;
 
     while (nDestY < nDestHeight)
     {
-        int nRows = nDestLeftY < nSourceLeftY ? nDestLeftY : nSourceLeftY;
-        int nSourceX = 0;
+        int nRows = nDestRemainingY < nSrcRemainingY ? nDestRemainingY : nSrcRemainingY;
+        int nSrcX = 0;
         int nDestX = 0;
-        int nSourceLeftX = nSourceWidth;
-        int nDestLeftX = nDestWidth;
+        int nSrcRemainingX = nSrcWidth;
+        int nDestRemainingX = nDestWidth;
 
         while (nDestX < nDestWidth)
         {
-            if (nDestLeftX >= nSourceLeftX)
+            if (nDestRemainingX >= nSrcRemainingX)
             {
                 for (int i = 0; i < nBPP; i++)
                 {
                     pRow[nDestX * nBPP + i] +=
-                        nRows * nSourceLeftX * pImage[(nSourceY * nSourceWidth + nSourceX) * nBPP + i];
+                        nRows * nSrcRemainingX * pImage[(nSrcY * nSrcWidth + nSrcX) * nBPP + i];
                 }
-                nDestLeftX -= nSourceLeftX;
-                if (nDestLeftX == 0)
+                nDestRemainingX -= nSrcRemainingX;
+                if (nDestRemainingX == 0)
                 {
-                    nDestLeftX = nDestWidth;
-                    nSourceX++;
+                    nDestRemainingX = nDestWidth;
+                    nSrcX++;
                 }
-                nSourceLeftX = nSourceWidth;
+                nSrcRemainingX = nSrcWidth;
                 nDestX++;
             }
             else
@@ -195,16 +195,16 @@ unsigned char* ImageScale(unsigned char* pImage, int nSourceWidth, int nSourceHe
                 for (int i = 0; i < nBPP; i++)
                 {
                     pRow[nDestX * nBPP + i] +=
-                        nRows * nDestLeftX * pImage[(nSourceY * nSourceWidth + nSourceX) * nBPP + i];
+                        nRows * nDestRemainingX * pImage[(nSrcY * nSrcWidth + nSrcX) * nBPP + i];
                 }
-                nSourceLeftX -= nDestLeftX;
-                nDestLeftX = nDestWidth;
-                nSourceX++;
+                nSrcRemainingX -= nDestRemainingX;
+                nDestRemainingX = nDestWidth;
+                nSrcX++;
             }
         }
-        if (nDestLeftY >= nSourceLeftY)
+        if (nDestRemainingY >= nSrcRemainingY)
         {
-            int nArea = nSourceWidth * nSourceHeight;
+            int nArea = nSrcWidth * nSrcHeight;
 
             for (nDestX = 0; nDestX < nDestWidth; nDestX++)
             {
@@ -214,21 +214,21 @@ unsigned char* ImageScale(unsigned char* pImage, int nSourceWidth, int nSourceHe
                         (nArea / 2 + pRow[nDestX * nBPP + i]) / nArea;
                 }
             }
-            nDestLeftY -= nSourceLeftY;
-            if (nDestLeftY == 0)
+            nDestRemainingY -= nSrcRemainingY;
+            if (nDestRemainingY == 0)
             {
-                nDestLeftY = nDestHeight;
-                nSourceY++;
+                nDestRemainingY = nDestHeight;
+                nSrcY++;
             }
-            nSourceLeftY = nSourceHeight;
+            nSrcRemainingY = nSrcHeight;
             nDestY++;
-            memset(pRow, 0, nRowSize);
+            memset(pRow, 0, nRowBytes);
         }
         else
         {
-            nSourceLeftY -= nDestLeftY;
-            nDestLeftY = nDestHeight;
-            nSourceY++;
+            nSrcRemainingY -= nDestRemainingY;
+            nDestRemainingY = nDestHeight;
+            nSrcY++;
         }
     }
     delete[] pRow;
@@ -421,7 +421,7 @@ void ImageWriteS3TC(FILE* pFile, int nWidth, int nHeight, int nBPP, float fScale
         return;
     }
 
-    int nBlockSize = nBPP == 4 ? 16 : 8;
+    int nBlockBytes = nBPP == 4 ? 16 : 8;
 
     fwrite(&nWidth, 4, 1, pFile);
     fwrite(&nHeight, 4, 1, pFile);
@@ -445,7 +445,7 @@ void ImageWriteS3TC(FILE* pFile, int nWidth, int nHeight, int nBPP, float fScale
             nMipHeight = 1;
         }
         pMipImage += nSize;
-        nSize = AurTextureSizeofMipLevel(nMipWidth, nMipHeight, nBlockSize);
+        nSize = AurTextureSizeofMipLevel(nMipWidth, nMipHeight, nBlockBytes);
         fwrite(pMipImage, 1, nSize, pFile);
         nMipWidth >>= 1;
         nMipHeight >>= 1;
@@ -580,8 +580,8 @@ unsigned char* ImageReadS3TC(FILE* pFile, int* pnWidth, int* pnHeight, int* pnBP
     fread(pnSize, 4, 1, pFile);
     fread(pfScale, 4, 1, pFile);
 
-    int nBlockSize = *pnBPP == 4 ? 16 : 8;
-    int nImageSize = AurTextureSizeofDXTXImage(*pnWidth, *pnHeight, nBlockSize, 0, false);
+    int nBlockBytes = *pnBPP == 4 ? 16 : 8;
+    int nImageSize = AurTextureSizeofDXTXImage(*pnWidth, *pnHeight, nBlockBytes, 0, false);
 
     if (nImageSize < *pnSize)
     {
@@ -607,7 +607,7 @@ unsigned char* ImageReadS3TC(FILE* pFile, int* pnWidth, int* pnHeight, int* pnBP
             nHeight = 1;
         }
         pMipImage += nSize;
-        nSize = AurTextureSizeofMipLevel(nWidth, nHeight, nBlockSize);
+        nSize = AurTextureSizeofMipLevel(nWidth, nHeight, nBlockBytes);
         fread(pMipImage, 1, nSize, pFile);
         nWidth >>= 1;
         nHeight >>= 1;

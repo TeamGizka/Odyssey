@@ -670,10 +670,10 @@ Animation* FindAnimation(Gob* pGob, char* sName, Model** ppModel)
         }
     }
 
-    char sDefault[] = "default";
+    char sDefaultAnimation[] = "default";
     for (nAnimation = 0; nAnimation < pGob->m_pModel->m_lAnimations.GetSize(); ++nAnimation)
     {
-        if (stricmp(pGob->m_pModel->m_lAnimations[nAnimation]->m_sName, sDefault) == 0)
+        if (stricmp(pGob->m_pModel->m_lAnimations[nAnimation]->m_sName, sDefaultAnimation) == 0)
         {
             return pGob->m_pModel->m_lAnimations[nAnimation];
         }
@@ -1409,11 +1409,11 @@ void GenericController::GetQuaternionsForKeyframe(int nKey, MdlNodeAnim* pNode, 
 // PC 0x00608810
 int GenericController::GetQuaternionValue(float fTime, MdlNodeAnim* pNode, Quaternion& qValue)
 {
-    int nType = m_nValueFormat & VALUE_TYPE_MASK;
+    int nValueType = m_nValueFormat & VALUE_TYPE_MASK;
     unsigned char nInterpolation = m_nValueFormat & INTERPOLATION_MASK;
     bool bBezier = nInterpolation == INTERPOLATION_BEZIER;
-    if ((nType != VALUE_TYPE_QUATERNION && nType != VALUE_TYPE_COMPRESSED_QUATERNION &&
-         nType != VALUE_TYPE_COMPRESSED_QUATERNION_64) ||
+    if ((nValueType != VALUE_TYPE_QUATERNION && nValueType != VALUE_TYPE_COMPRESSED_QUATERNION &&
+         nValueType != VALUE_TYPE_COMPRESSED_QUATERNION_64) ||
         ((m_nValueFormat & INTERPOLATION_MASK) != 0 && (m_nValueFormat & INTERPOLATION_MASK) != INTERPOLATION_BEZIER))
     {
         return 0;

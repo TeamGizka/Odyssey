@@ -23,9 +23,9 @@ CRumbleMotorData::CRumbleMotorData()
 }
 
 // PC 0x00510970
-void CRumbleMotorData::SetNumSamplePoints(int nNumSamplePoints)
+void CRumbleMotorData::SetNumSamplePoints(int nSamples)
 {
-    if (nNumSamplePoints <= 1)
+    if (nSamples <= 1)
     {
         m_nNumSamplePoints = 0;
         if (m_pMagnitudes)
@@ -41,8 +41,8 @@ void CRumbleMotorData::SetNumSamplePoints(int nNumSamplePoints)
     }
     else
     {
-        m_nNumSamplePoints = nNumSamplePoints;
-        m_pMagnitudes = new float[nNumSamplePoints];
+        m_nNumSamplePoints = nSamples;
+        m_pMagnitudes = new float[nSamples];
         m_pTimes = new float[m_nNumSamplePoints];
         for (int nSample = 0; nSample < m_nNumSamplePoints; nSample++)
         {

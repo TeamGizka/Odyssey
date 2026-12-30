@@ -59,7 +59,7 @@ public:
     MaxTree(char* sName);
     void FreeTheFreeList();
     static void operator delete(void* pMemory);
-    void InternalParseField(char* szField);
+    void InternalParseField(char* sField);
     void SynchronizeTree(MaxTree*);
     static const char MAXTREE_BASE_ID;
     static const char MAXTREE_MODEL_ID;
@@ -110,7 +110,7 @@ public:
     int GetQuaternionValue(float fTime, MdlNodeAnim* pNode, Quaternion& qValue);
     int GetWeightedQuaternionValue(unsigned char* pnWeights, MdlNodeAnim* pNode, int nCount, int nFrame, int nBlendFrame, Quaternion& qValue, float fBlend);
     void Control(Part* pPart, MdlNodeAnim* pNode, float fTime, float fPreviousTime, float fBlend);
-    void ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigned char* pnWeights, unsigned char* pnParts, float fBlend, int nStart, int nEnd, int nStride, float fTime);
+    void ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigned char* pnPreviousWeights, unsigned char* pnWeights, float fBlend, int nCount, int nFrame, int nBlendFrame, float fFrameBlend);
     void ReportKey(Part* pPart, MdlNodeAnim* pNode, int nKey, float fDelta);
     void ReportKeys(Part* pPart, MdlNodeAnim* pNode, float fStartTime, float fEndTime);
 
@@ -196,7 +196,7 @@ public:
 
     Model(char* sName);
     ~Model();
-    void InternalParseField(char* szField);
+    void InternalParseField(char* sField);
     int AddRef(Gob* pGob);
     int AddRef(Model* pModel);
     int DelRef(Gob* pGob);
@@ -272,7 +272,7 @@ public:
 
     Animation(char* sName);
     ~Animation();
-    void InternalParseField(char* szField);
+    void InternalParseField(char* sField);
     void PostProcess();
     void Prune(MdlNodeAnim* pNode);
 
@@ -418,7 +418,7 @@ public:
 class LookAtAnimation : public CustomAnimation
 {
 public:
-    LookAtAnimation(CAurObject* pTarget, Part* pPart, Gob* pGob, Part* pHeadPart, float fYawLimit, float fPitchLimit, float fDuration, float fMaxDistance);
+    LookAtAnimation(CAurObject* pTarget, Part* pPart, Gob* pGob, Part* pHeadPart, float fHorizontalLimit, float fVerticalLimit, float fDuration, float fMaxDelta);
     virtual ~LookAtAnimation();
     virtual bool IsActive();
     virtual void Deactivate();
@@ -469,7 +469,7 @@ void AnimateHierarchy(Part* pPart, MdlNodeAnim* pNode, bool bReportKeys, float f
 void normalizedcross(Vector& vResult, const Vector& vFirst, const Vector& vSecond);
 Quaternion Interpolate(const Quaternion& qFirst, const Quaternion& qSecond, float fPosition);
 Quaternion UncompressQuaternion32Bit(float fPacked);
-Quaternion UncompressQuaternion64Bit(float fPackedLow, float fPackedHigh);
+Quaternion UncompressQuaternion64Bit(float fPackedHigh, float fPackedLow);
 
 // PC 0x005AB360
 inline char* MdlNode::TranslateNodeName()
@@ -607,8 +607,8 @@ public:
     MdlNodeBinarySize InternalGetBinarySize();
     PartTriMesh* InternalCreateInstance();
     MdlNodeBinarySize SizeTriMeshParts();
-    void InternalParseField(char* szField);
-    static void InternalParseControl(char* szField, List<GenericController>& lstControllers,
+    void InternalParseField(char* sField);
+    static void InternalParseControl(char* sField, List<GenericController>& lstControllers,
                                      TightList<unsigned short>& lstControllerKeys,
                                      TightList<float>& lstControllerData);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
@@ -714,7 +714,7 @@ public:
     MdlNodeSkin(char* sName);
     ~MdlNodeSkin();
     Part* InternalCreateInstance();
-    void InternalParseField(char* szField);
+    void InternalParseField(char* sField);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     void PostProcessBones(MdlNode* pAttachRoot);
     bool InternalAsciiPositionsEqual(int nFirst, int nSecond);
@@ -787,7 +787,7 @@ public:
     MdlNodeCloth(char* sName);
     Part* InternalCreateInstance();
     ~MdlNodeCloth();
-    void InternalParseField(char* szField);
+    void InternalParseField(char* sField);
     void InternalUpdateIndicesForMergedAsciiPositions(const List<int>& lstMerged);
     void InternalCreateProcessedVertices();
     void InternalRemoveTemporaryArrays();
@@ -829,7 +829,7 @@ public:
     ~MdlNodeAABB();
     int GetTrianglesInCapsule(AABB* pNode, const Vector& vStart, const Vector& vEnd, const Vector& vDirection,
                                float fRadius, List<int>& lstTriangles);
-    void InternalParseField(char* szField);
+    void InternalParseField(char* sField);
     void CreateCPUData();
     void InternalDestructor();
     MdlNodeBinarySize InternalGetBinarySize();
@@ -848,7 +848,7 @@ public:
     MdlNodeWeaponTrail(char* sName);
     Part* InternalCreateInstance();
     ~MdlNodeWeaponTrail();
-    void InternalParseField(char* szField);
+    void InternalParseField(char* sField);
     bool InternalVerifyValidTriMeshData();
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     void EnableAdditiveBlend(bool bEnable);
@@ -876,7 +876,7 @@ public:
     ~MdlNodeDanglyBone();
     void InternalDestructor();
     MdlNodeBinarySize InternalGetBinarySize();
-    void InternalParseField(char* szField);
+    void InternalParseField(char* sField);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     Part* InternalCreateInstance();
     static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
@@ -901,8 +901,8 @@ public:
     MdlNodeLight(char* sName);
     Part* InternalCreateInstance();
     ~MdlNodeLight();
-    void InternalParseField(char* szField);
-    static void InternalParseControl(char* szField, List<GenericController>& lstControllers,
+    void InternalParseField(char* sField);
+    static void InternalParseControl(char* sField, List<GenericController>& lstControllers,
                                      TightList<unsigned short>& lstControllerKeys,
                                      TightList<float>& lstControllerData);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
@@ -950,7 +950,7 @@ class MdlNodeReference : public MdlNode
 {
 public:
     MdlNodeReference(char* sName);
-    void InternalParseField(char* szField);
+    void InternalParseField(char* sField);
     Part* InternalCreateInstance();
     MdlNodeBinarySize InternalGetBinarySize();
     static Gob* CreateReferenceObject(MdlNode* pNode);
@@ -971,8 +971,8 @@ public:
     MdlNodeGob(char* sName);
     Part* InternalCreateInstance();
     MdlNodeBinarySize InternalGetBinarySize();
-    void InternalParseField(char* szField);
-    static void InternalParseControl(char* szField, List<GenericController>& lstControllers,
+    void InternalParseField(char* sField);
+    static void InternalParseControl(char* sField, List<GenericController>& lstControllers,
                                      TightList<unsigned short>& lstControllerKeys,
                                      TightList<float>& lstControllerData);
 
@@ -989,8 +989,8 @@ class MdlNodeAnim : public MdlNode
 public:
     MdlNodeAnim(char* sName);
     ~MdlNodeAnim();
-    void InternalParseField(char* szField);
-    void ControlWeighted(Part* pPart, unsigned char* pnWeights, unsigned char* pnParts, float fBlend, int nStart, int nEnd, int nStride, float fTime);
+    void InternalParseField(char* sField);
+    void ControlWeighted(Part* pPart, unsigned char* pnWeights, unsigned char* pnParts, float fBlend, int nCount, int nFrame, int nBlendFrame, float fTime);
     void ControlBase(Part* pPart, float fTime, float fPreviousTime, float fBlend);
     void ControlMdlNodeGob(Part* pPart, bool bReportKeys, float fTime, float fPreviousTime, float fBlend);
     void Control(Part* pPart, bool bReportKeys, float fTime, float fPreviousTime, float fBlend);
@@ -1017,7 +1017,7 @@ public:
     virtual void SetMaterialFresnel(List<CBaseMaterial*>& lstMaterials, List<CNodeMaterial*>& lstNodeMaterials, float fFresnel);
     virtual void SetMaterialCubeMultiplier(List<CBaseMaterial*>& lstMaterials, List<CNodeMaterial*>& lstNodeMaterials, float fMultiplier);
     virtual void SetMaterialBumpCoordMultiplier(List<CBaseMaterial*>& lstMaterials, List<CNodeMaterial*>& lstNodeMaterials, float fMultiplier);
-    virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pHitInfo, float fRadius);
+    virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pInfo, float fScale);
     virtual PartTriMesh* AsPartTriMesh() { return this; }
     virtual bool IsRenderable();
     virtual void Project(const Vector& vPoint, float fDistance, const Plane& cPlane, CAurShadowData* pShadowData);
@@ -1068,7 +1068,7 @@ public:
     virtual PartSkin* AsPartSkin() { return this; }
     virtual bool IsRenderable();
     virtual void Project(const Vector& vPoint, float fDistance, const Plane& cPlane, CAurShadowData* pShadowData);
-    virtual void Draw(bool bRenderChildren);
+    virtual void Draw(bool bRenderLast);
     virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius, AuroraBoundsType nType);
     virtual void DrawNormals();
 };
@@ -1077,7 +1077,7 @@ class PartAABB : public PartTriMesh
 {
 public:
     PartAABB(MdlNode* pNode);
-    virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pHitInfo, float fRadius);
+    virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pInfo, float fScale);
     virtual PartAABB* AsPartAABB() { return this; }
     Vector* GetVertex(int nIndex);
     virtual bool IsRenderable();
@@ -1102,7 +1102,7 @@ public:
     virtual void SetupVertexArrays();
     virtual void PushPrimitives();
     virtual void UnSetupVertexArrays();
-    void SetNewAnimationSpeed(float fNewSpeed, float fOldSpeed);
+    void SetNewAnimationSpeed(float fOldSpeed, float fNewSpeed);
     void AccumulateForces();
     void MoveVerts();
     void SatisfyConstraints();
@@ -1252,9 +1252,9 @@ public:
     int RotateOutOfCollisionVolume(PartCollision* pCollision, const Vector& vPosition, const Vector& vStart, const Vector& vEnd, float fLength, float* pfAngle);
     void GetPossibleColliders(List<PartCollision*>& lstColliders, const Vector& vPosition);
     void FilterColliders(List<PartCollision*>& lstFiltered, const List<PartCollision*>& lstColliders, const Vector& vPosition, float fRadius);
-    bool CollisionOccurs(const Vector& vStart, const Vector& vEnd, float fRadius);
-    int CollisionConstraint(Vector& vDirection, Vector& vVelocity, float* pfAngle, const Vector& vPosition, const Vector& vOrigin);
-    void RotateInPlaneOfCollision(Vector& vDirection, Vector& vVelocity, float& fAngle, const Vector& vNormal, float fLength, const Vector& vPosition);
+    bool CollisionOccurs(const Vector& vDirection, const Vector& vOrigin, float fRadius);
+    int CollisionConstraint(Vector& vDirection, Vector& vNormal, float* pfAngle, const Vector& vPosition, const Vector& vOrigin);
+    void RotateInPlaneOfCollision(Vector& vDirection, Vector& vVelocity, float& fAngle, const Vector& vNormal, float fTimeStep, const Vector& vPosition);
     int SatisfyConstraints(const Vector& vPosition, const Quaternion& qOrientation, const Vector& vOrigin, Vector& vDirection, Vector& vVelocity, float& fAngle, bool* pbCollided, float fTimeStep);
     void AnimateDanglyBonePhysical(const Vector& vPosition, const Quaternion& qOrientation, bool* pbCollided, bool* pbMoved, float fTimeStep);
     void AnimateDanglyBone(const Vector& vPosition, const Quaternion& qOrientation, bool bForce);
@@ -1354,12 +1354,12 @@ public:
     virtual bool GetAnimationInfo(char* sName, float* pfLength, const char** psModelName);
     virtual void SetAnimationFlag(const char* sName, int nFlag, bool bSet);
     virtual void* GetAnimation(char* sName, float* pfTime, float* pfLength);
-    virtual int LoadAddInAnimations(char* sName, int nFlags);
+    virtual int LoadAddInAnimations(char* sName, int nPriority);
     virtual void RemoveAddInAnimations(char* sName);
     virtual bool IsAddInAnimationLoaded(char* sName) const;
     virtual int GetNumberAnimations();
-    virtual int GetAnimationState(int nIndex, char** psName, float* pfTime, float* pfLength, int* pnFlags, float* pfWeight);
-    virtual int GetCurrentAnimationState(char** psName, float* pfTime, float* pfLength, int* pnFlags, float* pfWeight);
+    virtual int GetAnimationState(int nIndex, char** psName, float* pfTime, float* pfLength, int* pnFlags, float* pfSpeed);
+    virtual int GetCurrentAnimationState(char** psName, float* pfTime, float* pfLength, int* pnFlags, float* pfSpeed);
     virtual void ClearObjectFlags(unsigned int nFlags) { m_nObjectFlags &= ~nFlags; }  // PC 0x005B4A50
     virtual void SetNeedsSpecialAnimReset();
     virtual bool IsForceAnimated();
@@ -1398,7 +1398,7 @@ public:
     virtual int SetEnvironmentMap(char* sName);
     virtual int AttachToScene(CAurScene* pScene, int nFlags);
     virtual CAurBehavior* AttachToObject(CAurObject* pObject, char* sPart, int nFlags, int nType);
-    virtual CAurBehavior* AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags, int nType);
+    virtual CAurBehavior* AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags, int nPropagateFlags);
     virtual void SetBehavior(CAurBehavior* pBehavior, bool bDelete);
     virtual Vector SetPosition(Vector vPosition);
     virtual Quaternion SetOrientation(Quaternion qOrientation);
@@ -1550,7 +1550,7 @@ public:
     virtual void GetLooseBoundingSphere(Vector& vPosition, float& fRadius);
     virtual void GetMinimumBoundingBox();
     virtual void GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum);
-    virtual void SetUpImposters(int nImposters, float* pfDistances);
+    virtual void SetUpImposters(int nImposterType, float* pfImposterValues);
     virtual bool IsAlwaysRendering();
     virtual void CalculateDistance(Camera* pCamera);
     virtual void CalculateLOD();
@@ -1585,15 +1585,15 @@ public:
     void CollectLights(List<PartLight*>& lstLights);
     void ProcessClothHookups();
     void ProcessDanglyBones();
-    void AddAttachment(Gob* pGob);
-    void RemoveAttachment(Gob* pGob);
+    void AddAttachment(Gob* pAttachment);
+    void RemoveAttachment(Gob* pAttachment);
     bool NeedToAnimate(float fTimeStep, bool& bAnimateRuns, bool& bAnimatePhysics, bool& bBehavior, bool& bAnimateHierarchy);
     void UpdateWind();
     void StartAnimRun(AnimRun* pRun);
     int GetAddInAnimationIndex(char* sName) const;
-    void DeleteAnimRun(AnimRun* pRun, bool bReport);
+    void DeleteAnimRun(AnimRun* pRun, bool bDeleteLookAt);
     void RemoveAddInAnimationModel(int nIndex);
-    void AnimateAnimRuns(float fTimeStep, bool bAnimateRuns, bool bAnimateHierarchy);
+    void AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimateEvents);
     bool HitCheckCollisions(Vector vStart, Vector vEnd, Vector* pHit, bool bLensFlare, CHitInfo* pInfo);
     bool CheckEvent(float fTime, bool bForce);
     void DoFirstAnimation();

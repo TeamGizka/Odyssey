@@ -72,7 +72,7 @@ public:
     virtual Part* GetParent() { return m_pParent; }
     virtual CAurObject* GetAurObject();
     virtual CAurPart* HitCheck(Vector vStart, Vector vEnd, Vector* pHit,
-                               CHitInfo* pInfo, float fRadius);
+                               CHitInfo* pInfo, float fScale);
     virtual bool CreateLocalMaterial(List<CBaseMaterial*>& lstMaterials,
                                      List<CNodeMaterial*>& lstNodeMaterials) { return false; }
     virtual bool SetLocalMaterial(CBaseMaterial* pMaterial) { return false; }
@@ -303,8 +303,8 @@ public:
                                   bool bTransformPoint);
     void ProcessSkinSeams();
     void ParseFieldDispatch(char* szField);
-    void InternalParseField(char* szField);
-    static void InternalParseControl(char* szField, List<GenericController>& lstControllers,
+    void InternalParseField(char* sField);
+    static void InternalParseControl(char* sField, List<GenericController>& lstControllers,
                                      TightList<unsigned short>& lstControllerKeys,
                                      TightList<float>& lstControllerData);
     void InternalDestructor();
@@ -335,8 +335,8 @@ public:
     enum { POINT_TO_POINT_SELECTED = 1 };
 
     MdlNodeEmitter(char* sName);
-    void InternalParseField(char* szField);
-    static void InternalParseControl(char* szField, List<GenericController>& lstControllers,
+    void InternalParseField(char* sField);
+    static void InternalParseControl(char* sField, List<GenericController>& lstControllers,
                                      TightList<unsigned short>& lstControllerKeys,
                                      TightList<float>& lstControllerData);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
@@ -790,6 +790,6 @@ extern const int enablerender;
 extern CHitInfo g_EmitterHitInfo;
 
 void Detonate(CAurObject* pObject, char* sEvent, void* pData, void* pUserData);
-void SetEmitterTarget(CAurObject* pObject, AuroraEvent nEvent, void* pData, void* pUserData);
+void SetEmitterTarget(CAurObject* pObject, AuroraEvent nEvent, void* pData, void* pExtra);
 
 #endif

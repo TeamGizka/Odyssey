@@ -787,7 +787,7 @@ void CMGWaypointEnemy::ClearData()
 }
 
 // PC 0x0068DA80
-int CMGWaypointEnemy::Spawn(int nType, int nNumWaypoints, int* pnWaypoints, int nCurveType, float fSpeed, float fUnused, int nPowerUp)
+int CMGWaypointEnemy::Spawn(int nType, int nNumWaypoints, int* pnWaypoints, int nCurveType, float fSpeed, float fFrequency, int nPowerUp)
 {
     ClearData();
     m_fSpeed = fSpeed;

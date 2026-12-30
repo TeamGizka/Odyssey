@@ -33,7 +33,7 @@ public:
 
     void LoadProbabilityModifiers();
     int GetModifierPriority(int nState, int nRow);
-    int GetModifierProbability(int nState, int nRow, int nTarget);
+    int GetModifierProbability(int nState, int nTarget, int nRow);
 
     CExoArrayList<CExoArrayList<int> > m_lModifiers; // +0
 };

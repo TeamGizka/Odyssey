@@ -828,7 +828,7 @@ void BoxOutCode(const Vector& vPoint, const Vector& vMinimum,
 }
 // PC 0x005C1F00
 int BoxIntersect(Vector const& vStart, Vector const& vEnd,
-                 Vector const& vMinimum, Vector const& vMaximum, Vector* vHit)
+                 Vector const& vMinimum, Vector const& vMaximum, Vector* pvHit)
 {
     unsigned char nCode1;
     BoxOutCode(vStart, vMinimum, vMaximum, nCode1);
@@ -848,9 +848,9 @@ int BoxIntersect(Vector const& vStart, Vector const& vEnd,
         if (fY >= vMinimum.m_fY && fY <= vMaximum.m_fY && fZ >= vMinimum.m_fZ &&
             fZ <= vMaximum.m_fZ)
         {
-            vHit->m_fX = vMinimum.m_fX;
-            vHit->m_fY = fY;
-            vHit->m_fZ = fZ;
+            pvHit->m_fX = vMinimum.m_fX;
+            pvHit->m_fY = fY;
+            pvHit->m_fZ = fZ;
             return 1;
         }
     }
@@ -862,9 +862,9 @@ int BoxIntersect(Vector const& vStart, Vector const& vEnd,
         if (fY >= vMinimum.m_fY && fY <= vMaximum.m_fY && fZ >= vMinimum.m_fZ &&
             fZ <= vMaximum.m_fZ)
         {
-            vHit->m_fX = vMaximum.m_fX;
-            vHit->m_fY = fY;
-            vHit->m_fZ = fZ;
+            pvHit->m_fX = vMaximum.m_fX;
+            pvHit->m_fY = fY;
+            pvHit->m_fZ = fZ;
             return 2;
         }
     }
@@ -877,9 +877,9 @@ int BoxIntersect(Vector const& vStart, Vector const& vEnd,
         if (fX >= vMinimum.m_fX && fX <= vMaximum.m_fX && fZ >= vMinimum.m_fZ &&
             fZ <= vMaximum.m_fZ)
         {
-            vHit->m_fX = fX;
-            vHit->m_fY = vMinimum.m_fY;
-            vHit->m_fZ = fZ;
+            pvHit->m_fX = fX;
+            pvHit->m_fY = vMinimum.m_fY;
+            pvHit->m_fZ = fZ;
             return 3;
         }
     }
@@ -891,9 +891,9 @@ int BoxIntersect(Vector const& vStart, Vector const& vEnd,
         if (fX >= vMinimum.m_fX && fX <= vMaximum.m_fX && fZ >= vMinimum.m_fZ &&
             fZ <= vMaximum.m_fZ)
         {
-            vHit->m_fX = fX;
-            vHit->m_fY = vMaximum.m_fY;
-            vHit->m_fZ = fZ;
+            pvHit->m_fX = fX;
+            pvHit->m_fY = vMaximum.m_fY;
+            pvHit->m_fZ = fZ;
             return 4;
         }
     }
@@ -906,9 +906,9 @@ int BoxIntersect(Vector const& vStart, Vector const& vEnd,
         if (fY >= vMinimum.m_fY && fY <= vMaximum.m_fY && fX >= vMinimum.m_fX &&
             fX <= vMaximum.m_fX)
         {
-            vHit->m_fX = fX;
-            vHit->m_fY = fY;
-            vHit->m_fZ = vMinimum.m_fZ;
+            pvHit->m_fX = fX;
+            pvHit->m_fY = fY;
+            pvHit->m_fZ = vMinimum.m_fZ;
             return 5;
         }
     }
@@ -920,9 +920,9 @@ int BoxIntersect(Vector const& vStart, Vector const& vEnd,
         if (fY >= vMinimum.m_fY && fY <= vMaximum.m_fY && fX >= vMinimum.m_fX &&
             fX <= vMaximum.m_fX)
         {
-            vHit->m_fX = fX;
-            vHit->m_fY = fY;
-            vHit->m_fZ = vMaximum.m_fZ;
+            pvHit->m_fX = fX;
+            pvHit->m_fY = fY;
+            pvHit->m_fZ = vMaximum.m_fZ;
             return 6;
         }
     }

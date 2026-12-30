@@ -47,16 +47,16 @@
 //
 //
 //
-inline void D3DRender::GetViewPort(int* pViewPort)
+inline void D3DRender::GetViewPort(int* pViewport)
 {
     D3DVIEWPORT9 viewport;
     HRESULT hResult = cm_lpd3dDevice->GetViewport(&viewport);
     RenderSystem::LogError(hResult, __FILE__, __LINE__);
-    pViewPort[0] = viewport.X;
-    pViewPort[1] = viewport.Y;
-    pViewPort[1] = g_nScreenHeight - viewport.Height - viewport.Y;
-    pViewPort[2] = viewport.Width;
-    pViewPort[3] = viewport.Height;
+    pViewport[0] = viewport.X;
+    pViewport[1] = viewport.Y;
+    pViewport[1] = g_nScreenHeight - viewport.Height - viewport.Y;
+    pViewport[2] = viewport.Width;
+    pViewport[3] = viewport.Height;
 }
 //
 //

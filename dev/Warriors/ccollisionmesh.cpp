@@ -252,10 +252,10 @@ int CCollisionMesh::SaveBinaryMesh(const CExoString& sFileName)
 }
 
 // Dead code: not in the PC executable
-BOOL CCollisionMesh::LoadMeshString(unsigned char** ppData, unsigned long* pnDataSize, unsigned char* pBuffer, unsigned long nBufferSize)
+BOOL CCollisionMesh::LoadMeshString(unsigned char** ppData, unsigned long* pnSize, unsigned char* pBuffer, unsigned long nBufferSize)
 {
     unsigned long nIndex = -1;
-    if (*pnDataSize == 0)
+    if (*pnSize == 0)
     {
         return FALSE;
     }
@@ -263,9 +263,9 @@ BOOL CCollisionMesh::LoadMeshString(unsigned char** ppData, unsigned long* pnDat
     {
         nIndex++;
         pBuffer[nIndex] = *(*ppData)++;
-        (*pnDataSize)--;
+        (*pnSize)--;
     }
-    while (nIndex < nBufferSize - 1 && *pnDataSize > 0 && pBuffer[nIndex] != '\n');
+    while (nIndex < nBufferSize - 1 && *pnSize > 0 && pBuffer[nIndex] != '\n');
     if (nIndex >= nBufferSize)
     {
         return FALSE;
@@ -1247,12 +1247,12 @@ int CCollisionMesh::ConvertPlaceable(const CResRef& cPlaceable, const CExoString
 // Dead code: not in the PC executable
 char* ConvertPlaceable(char* sArguments)
 {
-    CExoString sName;
-    CExoString sDirectory(sArguments);
-    int nSpace = sDirectory.Find(' ');
-    sName = sDirectory.Left(nSpace);
-    sDirectory = sDirectory.Right(sDirectory.GetLength() - nSpace - 1);
-    if (CCollisionMesh::ConvertPlaceable(sName, sDirectory))
+    CExoString sPlaceable;
+    CExoString sArgs(sArguments);
+    int nSpace = sArgs.Find(' ');
+    sPlaceable = sArgs.Left(nSpace);
+    sArgs = sArgs.Right(sArgs.GetLength() - nSpace - 1);
+    if (CCollisionMesh::ConvertPlaceable(sPlaceable, sArgs))
     {
         return "SUCCESS";
     }
@@ -2606,12 +2606,12 @@ void CCollisionMesh::CreateNewMaterialIDs()
 
 char* ConvertRooms(char* sArguments)
 {
-    CExoString sName;
-    CExoString sDirectory(sArguments);
-    int nSpace = sDirectory.Find(' ');
-    sName = sDirectory.Left(nSpace);
-    sDirectory = sDirectory.Right(sDirectory.GetLength() - nSpace - 1);
-    if (CCollisionMesh::ConvertRooms(sName, sDirectory))
+    CExoString sLayout;
+    CExoString sArgs(sArguments);
+    int nSpace = sArgs.Find(' ');
+    sLayout = sArgs.Left(nSpace);
+    sArgs = sArgs.Right(sArgs.GetLength() - nSpace - 1);
+    if (CCollisionMesh::ConvertRooms(sLayout, sArgs))
     {
         return "SUCCESS";
     }

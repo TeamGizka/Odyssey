@@ -546,7 +546,7 @@ public:
     BOOL LoadSoundCueList();
     BOOL AcquireVOSoundBank(const CExoString& sConversation, CVOSoundBank** ppVOSoundBank);
     void UnacquireVOSoundBank(CVOSoundBank** ppVOSoundBank);
-    BOOL PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* pSoundCue, const CExoString& sVoiceOver);
+    BOOL PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* pCue, const CExoString& sVoiceOver);
     void PlayCutsceneAudio(const CExoString& sSoundCue);
     void UnacquireSoundSet(CSoundSet** ppSoundSet);
     void AcquireSoundSet(const CExoString& sSoundSet, CSoundSet** ppSoundSet);
@@ -561,18 +561,18 @@ public:
     void SetParameter(CSoundCue* pCue, CExoString sParameter, float fValue, unsigned short nTime);
     CSoundBank* GetSoundBank(unsigned long nSoundBank);
     void InitMusic(BOOL bMiniGame);
-    BOOL Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nFlags, BOOL bPaused, BOOL bLooping);
-    BOOL Play3DCue(CSoundCue* pCue, const CExoString& sCue, Vector vPosition, unsigned long nFlags);
+    BOOL Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nVariation, BOOL bPaused, BOOL bCutscene);
+    BOOL Play3DCue(CSoundCue* pCue, const CExoString& sCue, Vector vPosition, unsigned long nVariation);
     void LoadCutsceneLipList(const CExoString& sArea);
-    void ActivateSlowMode(float fPitch, BOOL bFade, BOOL bImmediate);
+    void ActivateSlowMode(float fPitch, BOOL bFade, BOOL bMusic);
     BOOL ActivateSoundBank(const CExoString& sBank, BOOL bActivate);
     BOOL ActivateWaveBank(const CExoString& sBank, BOOL bActivate);
-    void DeactivateSlowMode(BOOL bFade, BOOL bImmediate);
-    void Pause(BOOL bAll);
+    void DeactivateSlowMode(BOOL bFade, BOOL bMusic);
+    void Pause(BOOL bMusic);
     void Resume();
     void HeadphoneSupport(BOOL bHeadphones);
-    BOOL Play2DOneShotCue(const CExoString& sCue, unsigned long nFlags);
-    void Play3DOneShotCue(const CExoString& sCue, Vector vPosition, unsigned long nFlags);
+    BOOL Play2DOneShotCue(const CExoString& sCue, unsigned long nVariation);
+    void Play3DOneShotCue(const CExoString& sCue, Vector vPosition, unsigned long nVariation);
     void SetMusicVariation(int nVariation) { m_nMusicVariation = nVariation; }
     void SetMusicState(unsigned short nState, BOOL bImmediate, BOOL bForce);
     void SetNormalMusicState(unsigned short nState);
@@ -713,10 +713,10 @@ public:
     // PC 0x006767E0
     virtual CSoundCue* GetSoundCue(unsigned long nCue) { return m_pSoundCue; }
     virtual void RemoveSoundCue(unsigned long nCue);
-    virtual void StopAllCues(BOOL bImmediate);
+    virtual void StopAllCues(BOOL bFade);
     virtual ~CSoundSource();
     virtual BOOL HandleNotification(const _PCSoundCue* pCue, long nNotification);
-    virtual void HandleMute(BOOL bMute);
+    virtual void HandleMute(BOOL bUnmute);
     virtual BOOL GetCuesOutOfRangeMuted();
     virtual BOOL IsGameObject() { return FALSE; }
     virtual void SlowModePitchShift();
@@ -731,8 +731,8 @@ public:
     void CleanUp();
     void CalculateObstruction(BOOL bForce);
     BOOL AssignVoice();
-    BOOL PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nFlags, float fVolume, BOOL bLoop);
-    void PlayOneShotCue(const CExoString& sCue, unsigned long nFlags);
+    BOOL PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nVariation, float fVolume, BOOL bLoop);
+    void PlayOneShotCue(const CExoString& sCue, unsigned long nVariation);
     void UnMuteSoundCue(CSoundCue* pCue);
     void StopCue(CSoundCue* pCue, BOOL bImmediate);
 

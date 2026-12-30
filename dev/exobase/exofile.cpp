@@ -5,7 +5,7 @@
 class RenderSystem
 {
 public:
-    static void Log(const char* szFormat, ...);
+    static void Log(const char* sFormat, ...);
 };
 
 // Asynchronous reads go straight to the disk: the buffer size is rounded up to whole blocks.
@@ -289,37 +289,37 @@ const CExoString& CExoAliasList::GetAliasPath(const CExoString& sAlias, int nLen
 CExoString CExoAliasList::ResolveFileName(const CExoString& sFileName, RESTYPE nResType,
                                           BOOL bUseDefault) const
 {
-    CExoString sResolved;
-    int nColon = sFileName.Find(':');
+    CExoString sResult;
+    int nPos = sFileName.Find(':');
 
-    if (nColon == 1)
+    if (nPos == 1)
     {
         EXOASSERTMSG(FALSE, "Remove the hardcoded pathname or suffer Dan Morris's wrath!! PL");
     }
-    else if (nColon <= 0)
+    else if (nPos <= 0)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoFile::CExoFile() Filename passed does not contain an alias.");
         return CExoString("");
     }
 
-    int nAlias = nColon;
+    int nAliasLength = nPos;
 
-    if (sFileName.CStr()[nColon + 1] == '\\')
+    if (sFileName.CStr()[nPos + 1] == '\\')
     {
-        nColon++;
+        nPos++;
     }
 
     if (g_pExoBase->GetResourceExtension(nResType).GetLength() != 0)
     {
-        sResolved.Format("%s%s.%s", g_pExoBase->GetExoAliasList()->GetAliasPath(sFileName, nAlias).CStr(), sFileName.CStr() + nColon + 1,
+        sResult.Format("%s%s.%s", g_pExoBase->GetExoAliasList()->GetAliasPath(sFileName, nAliasLength).CStr(), sFileName.CStr() + nPos + 1,
                          g_pExoBase->GetResourceExtension(nResType).CStr());
     }
     else
     {
-        sResolved.Format("%s%s", g_pExoBase->GetExoAliasList()->GetAliasPath(sFileName, nAlias).CStr(), sFileName.CStr() + nColon + 1);
+        sResult.Format("%s%s", g_pExoBase->GetExoAliasList()->GetAliasPath(sFileName, nAliasLength).CStr(), sFileName.CStr() + nPos + 1);
     }
 
-    return sResolved;
+    return sResult;
 }
 
 struct CExoFileAsyncData

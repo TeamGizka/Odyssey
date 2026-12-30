@@ -285,7 +285,7 @@ public:
     virtual void SetCombatState(int nCombatState);
     virtual BOOL GetUseCombatWalk();
     virtual void StyleSwitchProgression(int nStep, unsigned long nStyle, BOOL bForce);
-    virtual BOOL CanAffordStyleSwitch(int nStyle, BOOL bForce);
+    virtual BOOL CanAffordStyleSwitch(int nStyle, BOOL bFeedback);
     // PC 0x004EDC00
     virtual int GetIntuition()
     {

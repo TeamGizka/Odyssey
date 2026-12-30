@@ -247,7 +247,7 @@ void CAurTriangleBin::BuildGrassPolys()
 {
     if (!(m_nFlags & GRASS_POLYS_BUILT) && m_nTriangles != 0)
     {
-        bool bFourComponents = false;
+        bool bUseFourComponents = false;
         bool bMultiTexture = false;
         if (m_nFlags & MULTI_TEXTURE)
         {
@@ -255,14 +255,14 @@ void CAurTriangleBin::BuildGrassPolys()
         }
         else if (m_nFlags & FOUR_COMPONENTS)
         {
-            bFourComponents = true;
+            bUseFourComponents = true;
         }
         m_nVertexSize = sizeof(Vector) + 2 * sizeof(float);
         if (bMultiTexture)
         {
             m_nVertexSize = sizeof(Vector) + 4 * sizeof(float);
         }
-        else if (bFourComponents)
+        else if (bUseFourComponents)
         {
             m_nVertexSize = sizeof(Vector) + 3 * sizeof(float);
         }
@@ -603,23 +603,23 @@ void CAurTriangleBin::UpdateGrassForWind(Scene* pScene)
         static Vector vMiddle(0.0f, 0.0f, 0.0f);
         vGlobalWind = pWindManager->m_vGlobalWind;
         vGlobalWind.m_fZ = 0.0f;
-        float fGlobalWind = magnitude(vGlobalWind);
+        float fWindMagnitude = magnitude(vGlobalWind);
         float fStiffness = g_GrassInfo[m_nGrassInfo].m_fQuadSize;
         float fWindScale = 1.0f;
-        if (fGlobalWind > AUR_GRASS_MAX_WIND_MAGNITUDE)
+        if (fWindMagnitude > AUR_GRASS_MAX_WIND_MAGNITUDE)
         {
-            fWindScale = AUR_GRASS_MAX_WIND_MAGNITUDE / fGlobalWind;
+            fWindScale = AUR_GRASS_MAX_WIND_MAGNITUDE / fWindMagnitude;
         }
         for (int i = 0; i < m_nTriangles; i++)
         {
             int nVertex = i * 6;
-            float fBottomX = m_pVertices[nVertex + 0].m_fX;
-            float fBottomY = m_pVertices[nVertex + 0].m_fY;
+            float fBaseX = m_pVertices[nVertex + 0].m_fX;
+            float fBaseY = m_pVertices[nVertex + 0].m_fY;
             vMiddle.m_fZ = m_pVertices[nVertex + 0].m_fZ;
-            float fRightX = m_pVertices[nVertex + 1].m_fX;
-            float fRightY = m_pVertices[nVertex + 1].m_fY;
-            vMiddle.m_fX = (fRightX + fBottomX) * 0.5f;
-            vMiddle.m_fY = (fRightY + fBottomY) * 0.5f;
+            float fSideX = m_pVertices[nVertex + 1].m_fX;
+            float fSideY = m_pVertices[nVertex + 1].m_fY;
+            vMiddle.m_fX = (fSideX + fBaseX) * 0.5f;
+            vMiddle.m_fY = (fSideY + fBaseY) * 0.5f;
             vWind = pWindManager->GetGlobalWindNoPoint(vMiddle, 1.0f, true);
             vWind *= fWindScale;
             vPoint = pWindManager->GetGlobalPointWind(vMiddle, fTimeStep);
@@ -630,8 +630,8 @@ void CAurTriangleBin::UpdateGrassForWind(Scene* pScene)
             {
                 vWind *= fHeightSquared;
             }
-            vSpringDist.m_fX = fBottomX - fTopX;
-            vSpringDist.m_fY = fBottomY - fTopY;
+            vSpringDist.m_fX = fBaseX - fTopX;
+            vSpringDist.m_fY = fBaseY - fTopY;
             vSpringDist.m_fZ = 0.0f;
             vForceDirection = vSpringDist;
             vForceDirection += vWind;
@@ -642,8 +642,8 @@ void CAurTriangleBin::UpdateGrassForWind(Scene* pScene)
                 fTopY += vForceDirection.m_fY * fStiffness * fTimeStep;
                 m_pVertices[nVertex + 5].m_fX = fTopX;
                 m_pVertices[nVertex + 5].m_fY = fTopY;
-                m_pVertices[nVertex + 2].m_fX = fTopX - fBottomX + fRightX;
-                m_pVertices[nVertex + 2].m_fY = fTopY - fBottomY + fRightY;
+                m_pVertices[nVertex + 2].m_fX = fTopX - fBaseX + fSideX;
+                m_pVertices[nVertex + 2].m_fY = fTopY - fBaseY + fSideY;
                 m_pVertices[nVertex + 4].m_fX = m_pVertices[nVertex + 2].m_fX;
                 m_pVertices[nVertex + 4].m_fY = m_pVertices[nVertex + 2].m_fY;
             }

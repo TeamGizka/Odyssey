@@ -236,7 +236,7 @@ public:
         m_fFogFar = fFar;
     }
     virtual void SetSceneFocus(Vector vFocus) { m_vSceneFocus = vFocus; }  // PC 0x005EF1B0
-    virtual unsigned char SetGeomFadeProperties(int nFade);
+    virtual unsigned char SetGeomFadeProperties(int nProperties);
     virtual bool IsGeomFadeEnabled() { return geomFadeEnabled == ENABLE_FADE ? true : false; }  // PC 0x005EF1D0
     virtual int GetObjectCount() { return m_alstObjects[0].m_nCount + m_alstObjects[1].m_nCount; }  // PC 0x005EF1E0
     virtual int GetNumRooms();
@@ -245,7 +245,7 @@ public:
     virtual bool IsAnimating();
     virtual void EnableDesignerCutScene(bool bEnable);
     virtual CAurObject* GetClosestVisibleObjectToObject(CAurObject* pObject);
-    virtual int SpawnRooms(char* sLayout);
+    virtual int SpawnRooms(char* sName);
     virtual CAurRoom* SpawnRoom(char* sName, const Vector& vPosition, const Quaternion& qOrientation);
     virtual CAurRoom* FindRoom(char* sName);
     virtual CAurRoom* GetRoom(int nRoom);
@@ -254,7 +254,7 @@ public:
     virtual int GetIgnoreVisibilityGraph();
     virtual int EnableVisibilityGraph();
     virtual void DisableVisibilityGraph();
-    virtual int SaveVisibility(char* sName, char* sPath);
+    virtual int SaveVisibility(char* sPath, char* sName);
     virtual int LoadVisibility(char* sName);
     virtual void DoVisibilityTests(List<ISortedRenderable*>* pRenderables, List<int>& lstVisible);
     virtual void AddObject(CAurObject* pObject) { ChildAdd((Gob*)pObject, 1, 3); }  // PC 0x005EF1F0
@@ -376,7 +376,7 @@ public:
         m_vOceanMaximum = vMaximum;
     }
     virtual void SetSceneSpeed(float fSpeed, int nChannel, bool bImmediate);
-    virtual void MultiplySceneSpeed(float fMultiplier, int nChannel, bool bImmediate);
+    virtual void MultiplySceneSpeed(float fMultiplier, int nChannels, bool bAllGobs);
     virtual float GetSceneSpeed() { return m_fSceneSpeed; }  // PC 0x005EF580
     virtual void SetEnvironmentSpeed(float fSpeed) { m_fEnvironmentSpeed = fSpeed; }  // PC 0x005EF590
     virtual float GetEnvironmentSpeed() { return m_fEnvironmentSpeed; }  // PC 0x005EF5A0
@@ -391,7 +391,7 @@ public:
         }
         m_pOceanMaterial = pMaterial;
     }
-    virtual void ChildAdd(Gob* pGob, int nType, int nFlags);
+    virtual void ChildAdd(Gob* pGob, int nList, int nFlags);
     virtual void ChildRemove(Gob* pGob);
     virtual void RenderShadows();
     virtual void RenderStaticGeometry();
@@ -409,14 +409,14 @@ public:
     virtual void GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, List<Gob*>& lstReceivers);
     virtual void ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nStencil, List<Gob*>& lstCasters);
     virtual void RenderStencilShadowsForThisLight(PartLight& light, float fOpacity, int nStencil);
-    virtual void RenderFullScreenShadows(PartLight* pLight, float fRed, float fGreen, float fBlue, float fAlpha, int nStencil);
+    virtual void RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBottom, float fRight, float fTop, int nStencil);
     virtual void DoEmitterBucket();
     virtual void SortEmitters(List<PartEmitter*>& lstEmitters);
     virtual void DoClothBucket();
     virtual void DoTriggerBucket();
     virtual void DoHighlightTriggers(bool bAdditive);
     virtual void DoFog();
-    virtual void AddFacesToBins(PartAABB* pAABB, const Vector& vOffset, List<List<List<CAurTriangleBin*> > >& lstBins);
+    virtual void AddFacesToBins(PartAABB* pAABB, const Vector& vMinimum, List<List<List<CAurTriangleBin*> > >& lstBins);
     virtual void SetupRenderInvariants();
     virtual void UnSetupRenderInvariants();
     virtual void RunOneTimeInitializations();

@@ -5501,7 +5501,7 @@ void CAppBase::HideLoad(float fTime, BOOL bFadeIn, BOOL bShowLoadScreen)
 }
 
 // PC 0x0040A7F0
-void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, BOOL bUnused)
+void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, BOOL bUpdateSnapshot)
 {
     float fTimeRate = 1.0f;
     if (g_pAppBase->m_oidFocusCreature != CObjectId::INVALID_ID)
@@ -5513,5 +5513,5 @@ void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, BOOL
     unsigned long nTimeOfDay;
     unsigned __int64 nWorldTime = g_pAppBase->GetGameTimer()->GetSnapshotTime() + nWorldTimeChange;
     g_pAppBase->GetGameTimer()->GetWorldTimeFromSnapshotTime(nWorldTime, &nCalendarDay, &nTimeOfDay);
-    g_pAppBase->GetGameTimer()->SetWorldTime(nCalendarDay, nTimeOfDay, bUnused);
+    g_pAppBase->GetGameTimer()->SetWorldTime(nCalendarDay, nTimeOfDay, bUpdateSnapshot);
 }

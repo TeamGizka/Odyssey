@@ -209,7 +209,7 @@ public:
     static int ConvertPlaceable(const CResRef& cPlaceable, const CExoString& sDirectory);
     static BOOL ConvertRooms(const CResRef& cLayout, const CExoString& sDirectory);
     BOOL GetMeshOutline(Vector& vFirst, Vector& vSecond, Vector& vThird, Vector& vFourth);
-    BOOL LoadMeshString(unsigned char** ppData, unsigned long* pnDataSize, unsigned char* pBuffer, unsigned long nBufferSize);
+    BOOL LoadMeshString(unsigned char** ppData, unsigned long* pnSize, unsigned char* pBuffer, unsigned long nBufferSize);
     void RenderMesh(int nFlag, unsigned long nColor, unsigned long nMask);
 
     PartAABB* GetWalkMesh() { return m_pAurRoom ? m_pAurRoom->m_pWalkMesh : NULL; }

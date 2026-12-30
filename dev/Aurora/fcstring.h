@@ -50,7 +50,7 @@ public:
     static void DestroyInstance(CFCStringBase* pString);
     static void ClearList();
     static void RenderAll(IDirect3DDevice9* pDevice);
-    static void SetRenderStates(IDirect3DDevice9* pDevice, BOOL bAlphaBlend);
+    static void SetRenderStates(IDirect3DDevice9* pDevice, BOOL bSaveStates);
     static void RestoreRenderStates(IDirect3DDevice9* pDevice);
     void Move(RECT* pRect, RECT* pClipRect);
     void UpdateString(const wchar_t* sNewText);

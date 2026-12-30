@@ -296,7 +296,7 @@ public:
         m_pMouseCapture = NULL;
         CGuiMouseInfo::ReleaseMouse(this);
     }
-    virtual CGuiObject* HitCheckMouse(int nX, int nY);
+    virtual CGuiObject* HitCheckMouse(int nLocalX, int nLocalY);
     virtual void PostCreation();
     virtual void Draw(float fElapsed);
     virtual void Update(float fElapsed);

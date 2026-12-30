@@ -78,7 +78,7 @@ public:
     int LoadWeaponParams(C2DA* pModels);
 
     int AddKamikaze(int nType, Vector& vPosition, float fSpeed, float fFrequency, float fHomingTime, float fRange, int nPowerUp);
-    int AddWayPointEnemy(int nType, int nNumWaypoints, int* pnWaypoints, int nCurveType, float fSpeed, float fUnused, int nPowerUp);
+    int AddWayPointEnemy(int nType, int nNumWaypoints, int* pnWaypoints, int nCurveType, float fSpeed, float fFrequency, int nPowerUp);
     int AddEndBoss(int nType, Vector& vPosition, Vector& vTarget, float fSpeed, int nPowerUp);
     int AddSpiritBoss(int nType, Vector& vPosition, Vector& vTarget, float fSpeed, int nPowerUp);
     int AddTurret(int nType, Vector& vPosition, float fSpeed, float fYaw);

@@ -2229,9 +2229,9 @@ CCameraCombat::~CCameraCombat()
 // PC 0x004140E0
 void CCameraCombat::SetBehaviorParameters(BOOL bInstant)
 {
-    float fFocus0 = 0.0f;
-    float fFocus1 = 0.0f;
-    float fFocus2 = 0.0f;
+    float fDistanceFactor = 0.0f;
+    float fHeightFactor = 0.0f;
+    float fTargetHeight = 0.0f;
     BOOL bFollowPlayer = FALSE;
     float fAngle = 0;
     BOOL bMirror = FALSE;
@@ -2239,31 +2239,31 @@ void CCameraCombat::SetBehaviorParameters(BOOL bInstant)
     int nRow = m_pMoveCamera->GetBehavior();
     C2DA* pTable = g_pRules->Get2DArrays()->GetCamMoveBehaviorTable();
     pTable->GetINTEntry(nRow, CAMMOVEBEHAVIOR_COLUMN_FOLLOWPLAYER, &bFollowPlayer);
-    pTable->GetFLOATEntry(nRow, CAMMOVEBEHAVIOR_COLUMN_TARGETHEIGHT, &fFocus2);
+    pTable->GetFLOATEntry(nRow, CAMMOVEBEHAVIOR_COLUMN_TARGETHEIGHT, &fTargetHeight);
     pTable->GetINTEntry(nRow, CAMMOVEBEHAVIOR_COLUMN_OPPOSITEANGLE, &bMirror);
     pTable->GetINTEntry(nRow, CAMMOVEBEHAVIOR_COLUMN_FINDANGLE, &nKeepAngle);
     if ((bInstant && m_pMoveCamera->IsFreeBehavior()) ||
         !m_pMoveCamera->IsFreeBehavior())
     {
-        pTable->GetFLOATEntry(nRow, CAMMOVEBEHAVIOR_COLUMN_DISTFACTOR, &fFocus0);
-        pTable->GetFLOATEntry(nRow, CAMMOVEBEHAVIOR_COLUMN_CAMERAHEIGHT, &fFocus1);
+        pTable->GetFLOATEntry(nRow, CAMMOVEBEHAVIOR_COLUMN_DISTFACTOR, &fDistanceFactor);
+        pTable->GetFLOATEntry(nRow, CAMMOVEBEHAVIOR_COLUMN_CAMERAHEIGHT, &fHeightFactor);
         pTable->GetFLOATEntry(nRow, CAMMOVEBEHAVIOR_COLUMN_CAMANGLE, &fAngle);
         if (m_pMoveCamera->IsFreeBehavior())
         {
-            m_fFreeDistanceFactor = fFocus0;
-            m_fFreeHeightFactor = fFocus1;
+            m_fFreeDistanceFactor = fDistanceFactor;
+            m_fFreeHeightFactor = fHeightFactor;
             m_fMaxAngle = fAngle;
         }
     }
     else
     {
-        fFocus0 = m_fFreeDistanceFactor;
-        fFocus1 = m_fFreeHeightFactor;
+        fDistanceFactor = m_fFreeDistanceFactor;
+        fHeightFactor = m_fFreeHeightFactor;
         fAngle = fabs(m_fMaxAngle);
     }
-    m_fDesiredFocus[0] = fFocus0;
-    m_fDesiredFocus[1] = fFocus1;
-    m_fDesiredFocus[2] = fFocus2;
+    m_fDesiredFocus[0] = fDistanceFactor;
+    m_fDesiredFocus[1] = fHeightFactor;
+    m_fDesiredFocus[2] = fTargetHeight;
     m_bKeepFocus = FALSE;
     m_bKeepAngle = 0;
     if (nKeepAngle)

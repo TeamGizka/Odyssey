@@ -145,7 +145,7 @@ void CCombatAdvAnimQueue::RemoveAllExceptHead(BOOL bTransitions)
 }
 
 // PC 0x004361D0
-void CCombatAdvAnimQueue::RemoveAllExceptHeadAndFollowUps(BOOL bTransitions, BOOL bUnused)
+void CCombatAdvAnimQueue::RemoveAllExceptHeadAndFollowUps(BOOL bTransitions, BOOL bCombo)
 {
     int nIndex = GetValidComboValue(m_nHead + 1);
     BOOL bPastFollowUps = FALSE;

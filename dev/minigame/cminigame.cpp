@@ -1393,12 +1393,12 @@ void CMiniGame::UnloadResources()
 // PC 0x006845E0
 BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
 {
-    CResRef cReserved;
+    CResRef cModel;
     CResRef cLayout;
     CResRef cCameraTracker;
-    CExoArrayList<int> lstReserved1;
-    CExoArrayList<int> lstReserved2;
-    CExoString sReserved;
+    CExoArrayList<int> lstEnemies;
+    CExoArrayList<int> lstPowerUps;
+    CExoString sName;
     Vector vStart;
     CResStruct cTopLevel;
     CResStruct cGlobals;

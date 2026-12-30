@@ -246,6 +246,6 @@ extern int CoverMount;
 #define BUILDTYPE_COVERMOUNT    3
 #define BUILDTYPE_PREORDER      4
 
-void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, BOOL bUnused);
+void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, BOOL bUpdateSnapshot);
 
 #endif

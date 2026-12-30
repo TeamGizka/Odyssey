@@ -81,7 +81,7 @@ public:
     void OnListUp(CGuiControl* pControl, long nParam);
     void OnListDown(CGuiControl* pControl, long nParam);
     void OnScrollVal(CGuiControl* pControl, long nParam);
-    void AdjustSlider(int nAmount, CGuiControl* pLabel, CGuiControl* pSlider);
+    void AdjustSlider(int nAmount, CGuiControl* pLabelControl, CGuiControl* pSliderControl);
     void ConfirmSaveChanges();
     void WriteOptions();
 

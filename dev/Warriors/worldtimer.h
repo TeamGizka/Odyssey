@@ -61,13 +61,13 @@ public:
     void SetWorldTime(unsigned long nCalendarDay, unsigned long nTimeOfDay, BOOL bUpdateSnapshot);
     void GetWorldTimeFromSnapshotTime(unsigned __int64 nSnapshotTime, unsigned long* pCalendarDay,
                                       unsigned long* pTimeOfDay);
-    unsigned long AddWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
-    int CompareWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2);
+    unsigned long AddWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pnDay, unsigned long* pnTime);
+    int CompareWorldTimes(unsigned long nDay1, unsigned long nTime1, unsigned long nDay2, unsigned long nTime2);
     void UnpauseWorldTimer();
     unsigned long GetCalendarDayFromSeconds(float fSeconds);
     unsigned long GetTimeOfDayFromSeconds(float fSeconds);
     void GetWorldTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
-    unsigned long SubtractWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
+    unsigned long SubtractWorldTimes(unsigned long nDay1, unsigned long nTime1, unsigned long nDay2, unsigned long nTime2, unsigned long* pnDay, unsigned long* pnTime);
     void PauseWorldTimer();
     unsigned long GetWorldTimeHour();
     unsigned long GetWorldTimeMinute();
@@ -80,7 +80,7 @@ public:
     BOOL IsNight();
     void ConvertFromCalendarDay(unsigned long nCalendarDay, unsigned long* pnYear, unsigned long* pnMonth, unsigned long* pnDay);
     void ConvertFromTimeOfDay(unsigned long nTimeOfDay, unsigned long* pnHour, unsigned long* pnMinute, unsigned long* pnSecond, unsigned long* pnMillisecond);
-    unsigned long GetTimeDifferenceFromWorldTime(unsigned long nDay, unsigned long nTime);
+    unsigned long GetTimeDifferenceFromWorldTime(unsigned long nCalendarDay, unsigned long nTimeOfDay);
     unsigned long GetWorldTimeCalendarDay();
     CExoString GetWorldTimeCalendarDayString();
     unsigned long GetWorldTimeDay();

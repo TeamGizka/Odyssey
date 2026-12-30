@@ -70,7 +70,7 @@ public:
     void DisableSoundSet(unsigned long nDisable);
     void PlaySoundSet(const CExoString& sEntry, BOOL bInterrupt, int nPriority);
     void PlaySoundSet(int nEntry);
-    BOOL PlayVOCue(CVOSoundBank* pBank, CSoundCue* pCue, const CExoString& sCue, int* pPlaying);
+    BOOL PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* pCue, const CExoString& sCue, int* pOutOfRange);
     CSoundCue* PublicGetSoundCue(unsigned long nCue);
     int GetNumSoundCues();
     virtual BOOL IsGameObject() { return TRUE; }

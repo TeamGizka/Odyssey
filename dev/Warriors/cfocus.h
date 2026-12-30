@@ -52,7 +52,7 @@ public:
     void SetOwner(CObjectId oidOwner) { m_oidOwner = oidOwner; }
 
     void LowerTimeRemaining(float fTime, BOOL bForce);
-    void SetStat(float fStat, BOOL bForce);
+    void SetStat(float fStat, BOOL bApplyEffects);
     virtual void SetStatMax(float fStat);
     CCreature* GetParentCreature();
     void RemoveSwingCost(int nCost);

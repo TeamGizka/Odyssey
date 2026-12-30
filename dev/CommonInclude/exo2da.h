@@ -71,24 +71,24 @@ public:
     BOOL IsEqual(const C2DA&) const;
     BOOL Load2DArray(const char*);
     BOOL SaveBinary2da(char* sFileName);
-    BOOL SetBlankEntry(const CExoString& sRow, const CExoString& sColumn);
-    BOOL SetBlankEntry(const CExoString& sRow, int nColumn);
-    BOOL SetBlankEntry(int nRow, const CExoString& sColumn);
+    BOOL SetBlankEntry(const CExoString& sRowLabel, const CExoString& sColumnLabel);
+    BOOL SetBlankEntry(const CExoString& sRowLabel, int nColumn);
+    BOOL SetBlankEntry(int nRow, const CExoString& sColumnLabel);
     BOOL SetBlankEntry(int nRow, int nColumn);
-    BOOL SetCExoStringEntry(const CExoString& sRow, const CExoString& sColumn, const CExoString& sValue);
-    BOOL SetCExoStringEntry(const CExoString& sRow, int nColumn, const CExoString& sValue);
-    BOOL SetCExoStringEntry(int nRow, const CExoString& sColumn, const CExoString& sValue);
+    BOOL SetCExoStringEntry(const CExoString& sRowLabel, const CExoString& sColumnLabel, const CExoString& sValue);
+    BOOL SetCExoStringEntry(const CExoString& sRowLabel, int nColumn, const CExoString& sValue);
+    BOOL SetCExoStringEntry(int nRow, const CExoString& sColumnLabel, const CExoString& sValue);
     BOOL SetCExoStringEntry(int nRow, int nColumn, const CExoString& sValue);
     BOOL SetCExoStringEntry(int nRow, int nColumn, const char* sValue);
     void SetCExoStringEntryImpl(int, int, const CExoString&);
     void SetCharStarEntryImpl(int, int, const char*);
-    BOOL SetFLOATEntry(const CExoString& sRow, const CExoString& sColumn, float fValue);
-    BOOL SetFLOATEntry(const CExoString& sRow, int nColumn, float fValue);
-    BOOL SetFLOATEntry(int nRow, const CExoString& sColumn, float fValue);
+    BOOL SetFLOATEntry(const CExoString& sRowLabel, const CExoString& sColumnLabel, float fValue);
+    BOOL SetFLOATEntry(const CExoString& sRowLabel, int nColumn, float fValue);
+    BOOL SetFLOATEntry(int nRow, const CExoString& sColumnLabel, float fValue);
     BOOL SetFLOATEntry(int nRow, int nColumn, float fValue);
-    BOOL SetINTEntry(const CExoString& sRow, const CExoString& sColumn, int nValue);
-    BOOL SetINTEntry(const CExoString& sRow, int nColumn, int nValue);
-    BOOL SetINTEntry(int nRow, const CExoString& sColumn, int nValue);
+    BOOL SetINTEntry(const CExoString& sRowLabel, const CExoString& sColumnLabel, int nValue);
+    BOOL SetINTEntry(const CExoString& sRowLabel, int nColumn, int nValue);
+    BOOL SetINTEntry(int nRow, const CExoString& sColumnLabel, int nValue);
     BOOL SetINTEntry(int nRow, int nColumn, int nValue);
 
     int GetColumnIndex(const CExoString& sColumnLabel) const;
@@ -101,9 +101,9 @@ protected:
     BOOL GetCExoStringEntryImpl(int nRow, int nColumn, CExoString* pString) const;
     const char* GetCharStarEntryImpl(int nRow, int nColumn) const;
     unsigned long GetNextLineLength(char* pBuffer, unsigned long nBufferSize);
-    BOOL GetNextToken(char** pBuffer, unsigned long* pBufferSize, char* pToken,
-                      unsigned long* pLeadingWhiteSpaceSize);
-    BOOL SkipNewLines(char** pBuffer, unsigned long* pBufferSize);
+    BOOL GetNextToken(char** ppData, unsigned long* pnSize, char* szToken,
+                      unsigned long* pnSkipped);
+    BOOL SkipNewLines(char** ppData, unsigned long* pnSize);
 
 public:
     CExoString m_sDefaultValue;

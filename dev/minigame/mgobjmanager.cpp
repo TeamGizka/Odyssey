@@ -431,13 +431,13 @@ int CMGObjManager::AddKamikaze(int nType, Vector& vPosition, float fSpeed, float
 }
 
 // PC 0x0068F850
-int CMGObjManager::AddWayPointEnemy(int nType, int nNumWaypoints, int* pnWaypoints, int nCurveType, float fSpeed, float fUnused, int nPowerUp)
+int CMGObjManager::AddWayPointEnemy(int nType, int nNumWaypoints, int* pnWaypoints, int nCurveType, float fSpeed, float fFrequency, int nPowerUp)
 {
     int nSlot = FindOpenSlot(m_aWaypointEnemies, 30, &m_aWaypointEnemies[m_nNextWaypointEnemy], m_nNextWaypointEnemy);
 
     if (nSlot != -1)
     {
-        return m_aWaypointEnemies[nSlot].Spawn(nType, nNumWaypoints, pnWaypoints, nCurveType, fSpeed, fUnused, nPowerUp);
+        return m_aWaypointEnemies[nSlot].Spawn(nType, nNumWaypoints, pnWaypoints, nCurveType, fSpeed, fFrequency, nPowerUp);
     }
 
     return 0;

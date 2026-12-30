@@ -72,8 +72,8 @@ public:
 
     void OnRStickUp(CGuiControl* pControl, long nParam);
     void OnRStickDown(CGuiControl* pControl, long nParam);
-    void SetEntry(const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender);
-    void ResizePanel(float fScale);
+    void SetEntry(const CExoLocString& lsText, unsigned long oidSpeaker, unsigned char nGender);
+    void ResizePanel(float fDuration);
     void SetPanelSize(ePanelSize nPanelSize, float fScale);
     CExoString GetEntryText();
     int GetIdealHeight();
@@ -121,7 +121,7 @@ public:
     void OnRStickDown(CGuiControl* pControl, long nParam);
     void SetEntry(const CExoString& sEntry, unsigned long oidOwner);
     void SetReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, unsigned long oidPlayer, unsigned long oidOwner, unsigned long nEntry, BOOL bEndOfConversation);
-    void ResizePanel(float fScale);
+    void ResizePanel(float fDuration);
     void SetPanelSize(ePanelSize nPanelSize, float fScale);
 
 

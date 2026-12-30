@@ -105,7 +105,7 @@ public:
 
     void SetExpiryTime(unsigned long nCalendarDayExpiry, unsigned long nTimeOfDayExpiry);
     void GetExpiryTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
-    void AddToExpiryTime(float fSeconds, BOOL bFromNow);
+    void AddToExpiryTime(float fSeconds, BOOL bShortLimit);
     void GetNextHeartbeatTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
     void SetNextHeartbeatTime(unsigned long nCalendarDay, unsigned long nTimeOfDay);
     void GetDelayTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);

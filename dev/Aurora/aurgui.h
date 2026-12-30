@@ -183,7 +183,7 @@ public:
                                 int nMapping, float fRotation, bool bRotateCentered);
     void SetupDrawingVertices(RenderVertexVT* pVertices, int& nVertices, int* pnCorners,
                               float fX, float fY, float fWidth, float fHeight,
-                              float fTilesX, float fTilesY, bool bSplitHalves, bool bBuffered);
+                              float fTilesX, float fTilesY, bool bSplitHalves, bool bSmooth);
     void FinishDrawingTransforms();
 
     CBaseMaterial m_cMaterial;
@@ -348,7 +348,7 @@ public:
     virtual int GetFontPixelHeight();
     virtual void WrapStrings(int nWidth);
     virtual int GetIdealPixelHeight(int nWidth);
-    virtual int GetIdealPixelWidth(int nWidth);
+    virtual int GetIdealPixelWidth(int nLines);
     virtual int GetNumLines()
     {
         return m_lstLineLength.m_nCount;

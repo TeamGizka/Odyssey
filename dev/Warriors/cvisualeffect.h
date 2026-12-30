@@ -69,7 +69,7 @@ public:
     void ApplyBeam();
     void RemoveTextureReplace();
     void RemoveEnvironmentMap();
-    void AttachVFXModelToTargetModel(CAurObject* pModel, CAurObject* pTargetModel, const CExoString& sNode);
+    void AttachVFXModelToTargetModel(CAurObject* pEffectModel, CAurObject* pTargetModel, const CExoString& sNode);
     void ApplyHardCodedVisualEffect();
     void RemoveHardCodedVisualEffect();
     void ReAttachVisualEffect();

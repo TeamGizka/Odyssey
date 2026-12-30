@@ -834,15 +834,15 @@ void SetProcessorAffinity(unsigned int nProcessor)
         BOOL bResult = GetVersionEx(&cVersion);
         if (bResult && cVersion.dwPlatformId == VER_PLATFORM_WIN32_NT && cVersion.dwMajorVersion >= 4)
         {
-            DWORD nProcessMask;
-            DWORD nSystemMask;
-            bResult = GetProcessAffinityMask(GetCurrentProcess(), &nProcessMask, &nSystemMask);
+            DWORD dwProcessMask;
+            DWORD dwSystemMask;
+            bResult = GetProcessAffinityMask(GetCurrentProcess(), &dwProcessMask, &dwSystemMask);
             if (bResult)
             {
                 DWORD nMask = 1;
                 while (nProcessor--)
                     nMask *= 2;
-                if (nProcessMask & nMask)
+                if (dwProcessMask & nMask)
                     SetProcessAffinityMask(GetCurrentProcess(), nMask);
             }
         }

@@ -1678,10 +1678,10 @@ void TriangleGradient(Vector* pGradient, Vector& vFirst, Vector& vSecond, float 
 void MdlNodeTriMesh::CalculateTangentSpaceBasis()
 {
     unsigned long nPool = m_pModel->AsModel()->m_nVertexPool;
-    unsigned char* pBuffer = (unsigned char*)D3DRender::LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
-    Vector vGradientS;
-    Vector vGradientT;
-    Matrix mBasis;
+    unsigned char* pVertexData = (unsigned char*)D3DRender::LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
+    Vector vS;
+    Vector vT;
+    Matrix matBasis;
     Vector vTangent;
     Vector vBinormal;
     Matrix* pFaceBases = new Matrix[m_lFaces.m_nCount];
@@ -1689,25 +1689,25 @@ void MdlNodeTriMesh::CalculateTangentSpaceBasis()
     int nFace;
     for (nFace = 0; nFace < m_lFaces.m_nCount; nFace++)
     {
-        Vector vFirst;
-        vFirst = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[0]]->m_vPosition;
-        Vector vSecond;
-        vSecond = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[1]]->m_vPosition;
-        Vector vThird;
-        vThird = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[2]]->m_vPosition;
-        Vector vFirstTexture = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[0]]->m_vTexture0;
-        Vector vSecondTexture = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[1]]->m_vTexture0;
-        Vector vThirdTexture = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[2]]->m_vTexture0;
-        Vector vEdge1 = vSecond - vFirst;
-        Vector vEdge2 = vThird - vFirst;
-        float fS1 = vSecondTexture.m_fX - vFirstTexture.m_fX;
-        float fS2 = vThirdTexture.m_fX - vFirstTexture.m_fX;
-        float fT1 = vSecondTexture.m_fY - vFirstTexture.m_fY;
-        float fT2 = vThirdTexture.m_fY - vFirstTexture.m_fY;
-        TriangleGradient(&vGradientT, vEdge1, vEdge2, fS1, fS2);
-        TriangleGradient(&vGradientS, vEdge1, vEdge2, fT1, fT2);
-        vTangent = normalize(vGradientT);
-        vBinormal = normalize(vGradientS);
+        Vector vPosition0;
+        vPosition0 = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[0]]->m_vPosition;
+        Vector vPosition1;
+        vPosition1 = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[1]]->m_vPosition;
+        Vector vPosition2;
+        vPosition2 = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[2]]->m_vPosition;
+        Vector vTexCoord0 = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[0]]->m_vTexture0;
+        Vector vTexCoord1 = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[1]]->m_vTexture0;
+        Vector vTexCoord2 = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[2]]->m_vTexture0;
+        Vector vEdge1 = vPosition1 - vPosition0;
+        Vector vEdge2 = vPosition2 - vPosition0;
+        float fS1 = vTexCoord1.m_fX - vTexCoord0.m_fX;
+        float fS2 = vTexCoord2.m_fX - vTexCoord0.m_fX;
+        float fT1 = vTexCoord1.m_fY - vTexCoord0.m_fY;
+        float fT2 = vTexCoord2.m_fY - vTexCoord0.m_fY;
+        TriangleGradient(&vT, vEdge1, vEdge2, fS1, fS2);
+        TriangleGradient(&vS, vEdge1, vEdge2, fT1, fT2);
+        vTangent = normalize(vT);
+        vBinormal = normalize(vS);
         Vector vNormal;
         vNormal = cross(vTangent, vBinormal);
         Vector vVertexNormal = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[0]]->m_vNormal;
@@ -1716,14 +1716,14 @@ void MdlNodeTriMesh::CalculateTangentSpaceBasis()
             vBinormal = -vBinormal;
             vNormal = -vNormal;
         }
-        mBasis.m_vFirst = vTangent;
-        mBasis.m_vSecond = vBinormal;
-        mBasis.m_vThird = vNormal;
-        pFaceBases[nFace] = mBasis;
+        matBasis.m_vFirst = vTangent;
+        matBasis.m_vSecond = vBinormal;
+        matBasis.m_vThird = vNormal;
+        pFaceBases[nFace] = matBasis;
     }
 
     Vector vPosition;
-    Vector vOther;
+    Vector vOtherPosition;
     for (nFace = 0; nFace < m_lFaces.m_nCount; nFace++)
     {
         for (int nCorner = 0; nCorner < 3; nCorner++)
@@ -1732,20 +1732,20 @@ void MdlNodeTriMesh::CalculateTangentSpaceBasis()
             List<int> lstFaces;
             List<float> lstAngles;
             int nSmoothingGroup = m_pPostProcess->m_lFaces[nFace].m_nSmoothingGroup;
-            for (int nOther = 0; nOther < m_lFaces.m_nCount; nOther++)
+            for (int nOtherFace = 0; nOtherFace < m_lFaces.m_nCount; nOtherFace++)
             {
                 for (int nOtherCorner = 0; nOtherCorner < 3; nOtherCorner++)
                 {
-                    if (nOther != nFace || nOtherCorner == nCorner)
+                    if (nOtherFace != nFace || nOtherCorner == nCorner)
                     {
-                        vOther = m_pPostProcess->m_lstVertices[m_lFaces[nOther].m_anVertexIndices[nOtherCorner]]->m_vPosition;
-                        if (equal(vPosition, vOther) &&
-                            (nOther == nFace ||
-                             (nSmoothingGroup & m_pPostProcess->m_lFaces[nOther].m_nSmoothingGroup) != 0))
+                        vOtherPosition = m_pPostProcess->m_lstVertices[m_lFaces[nOtherFace].m_anVertexIndices[nOtherCorner]]->m_vPosition;
+                        if (equal(vPosition, vOtherPosition) &&
+                            (nOtherFace == nFace ||
+                             (nSmoothingGroup & m_pPostProcess->m_lFaces[nOtherFace].m_nSmoothingGroup) != 0))
                         {
-                            Vector vCenter = vOther;
-                            Vector vNext = m_pPostProcess->m_lstVertices[m_lFaces[nOther].m_anVertexIndices[(nOtherCorner + 1) % 3]]->m_vPosition;
-                            Vector vPrevious = m_pPostProcess->m_lstVertices[m_lFaces[nOther].m_anVertexIndices[(nOtherCorner + 2) % 3]]->m_vPosition;
+                            Vector vCenter = vOtherPosition;
+                            Vector vNext = m_pPostProcess->m_lstVertices[m_lFaces[nOtherFace].m_anVertexIndices[(nOtherCorner + 1) % 3]]->m_vPosition;
+                            Vector vPrevious = m_pPostProcess->m_lstVertices[m_lFaces[nOtherFace].m_anVertexIndices[(nOtherCorner + 2) % 3]]->m_vPosition;
                             Vector vToNext;
                             vToNext = normalize(vNext - vCenter);
                             Vector vToPrevious;
@@ -1760,35 +1760,35 @@ void MdlNodeTriMesh::CalculateTangentSpaceBasis()
                                 fCosine = 1.0f;
                             }
                             lstAngles.Add((float)acos(fCosine));
-                            lstFaces.Add(nOther);
+                            lstFaces.Add(nOtherFace);
                             break;
                         }
                     }
                 }
             }
-            Matrix mSum(Vector(0.0f, 0.0f, 0.0f), Vector(0.0f, 0.0f, 0.0f), Vector(0.0f, 0.0f, 0.0f));
+            Matrix matAverage(Vector(0.0f, 0.0f, 0.0f), Vector(0.0f, 0.0f, 0.0f), Vector(0.0f, 0.0f, 0.0f));
             for (int i = 0; i < lstFaces.m_nCount; i++)
             {
                 Matrix& mFace = pFaceBases[lstFaces[i]];
                 float fAngle = lstAngles[i];
-                mSum.m_vFirst += mFace.m_vFirst * fAngle;
-                mSum.m_vSecond += mFace.m_vSecond * fAngle;
-                mSum.m_vThird += mFace.m_vThird * fAngle;
+                matAverage.m_vFirst += mFace.m_vFirst * fAngle;
+                matAverage.m_vSecond += mFace.m_vSecond * fAngle;
+                matAverage.m_vThird += mFace.m_vThird * fAngle;
             }
-            mSum.m_vFirst.Normalize();
-            mSum.m_vSecond.Normalize();
-            mSum.m_vThird.Normalize();
-            mSum = Transpose(mSum);
+            matAverage.m_vFirst.Normalize();
+            matAverage.m_vSecond.Normalize();
+            matAverage.m_vThird.Normalize();
+            matAverage = Transpose(matAverage);
             int nVertex = m_lFaces[nFace].m_anVertexIndices[nCorner];
-            *(float*)(pBuffer + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride) = mSum.m_vFirst.m_fX;
-            *(float*)(pBuffer + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 4) = mSum.m_vSecond.m_fX;
-            *(float*)(pBuffer + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 8) = mSum.m_vThird.m_fX;
-            *(float*)(pBuffer + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 12) = mSum.m_vFirst.m_fY;
-            *(float*)(pBuffer + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 16) = mSum.m_vSecond.m_fY;
-            *(float*)(pBuffer + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 20) = mSum.m_vThird.m_fY;
-            *(float*)(pBuffer + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 24) = mSum.m_vFirst.m_fZ;
-            *(float*)(pBuffer + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 28) = mSum.m_vSecond.m_fZ;
-            *(float*)(pBuffer + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 32) = mSum.m_vThird.m_fZ;
+            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride) = matAverage.m_vFirst.m_fX;
+            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 4) = matAverage.m_vSecond.m_fX;
+            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 8) = matAverage.m_vThird.m_fX;
+            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 12) = matAverage.m_vFirst.m_fY;
+            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 16) = matAverage.m_vSecond.m_fY;
+            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 20) = matAverage.m_vThird.m_fY;
+            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 24) = matAverage.m_vFirst.m_fZ;
+            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 28) = matAverage.m_vSecond.m_fZ;
+            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 32) = matAverage.m_vThird.m_fZ;
         }
     }
     delete[] pFaceBases;

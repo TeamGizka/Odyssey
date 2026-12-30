@@ -36,7 +36,7 @@ typedef struct
 } Normal;
 Normal* convertHeightFieldToNormalMap(unsigned char* pHeightField,
     int nWidth, int nHeight, int nRowWidth, int nRowCount, float fScale);
-Normal* downSampleNormalMap(Normal* pSrc,
+Normal* downSampleNormalMap(Normal* pNormalMap,
     int nWidth, int nHeight, int nDestWidth, int nDestHeight);
 
 int BuildTextureNormalMap(unsigned char*, float, int&, int&, int, int, bool);
@@ -56,7 +56,7 @@ void AurTextureAddRef(CAurTexture* pTexture);
 void AurTextureRelease(CAurTexture* pTexture);
 CAurTexture* AurTextureGet(const char* sName);
 unsigned int AurTextureGetTID(CAurTexture* pTexture);
-int AurTextureMessage(CAurTexture* pTexture, char* sMessage);
+int AurTextureMessage(CAurTexture* pTexture, char* sField);
 
 
 
@@ -73,7 +73,7 @@ void AurTextureFreeAll();
 void InsertTexture(CAurTextureBasic* pTexture);
 int AurTextureResetAll();
 void AurTextureSetDynamicMemoryRatio(float fRatio);
-int AurTextureSetMem(int nMem);
+int AurTextureSetMem(int nMemory);
 List<int>* AurTextureGetOrdering();
 CAurTexture* AurTextureGetImpl(const char* sName, bool bSpecial);
 int AurTextureGetMaxTexID();
@@ -195,7 +195,7 @@ CAurTexture* AurTextureGetNULL();
 class CAurTextureBasic : public CAurTexture
 {
 public:
-    CAurTextureBasic(const char* sName, bool bSpecial);
+    CAurTextureBasic(const char* sName, bool bNullTexture);
     virtual ~CAurTextureBasic();
     virtual CAurTextureBasic* AsCAurTextureBasic()
     {

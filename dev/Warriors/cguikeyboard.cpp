@@ -33,7 +33,7 @@ void CGuiKeyBoardSymbols::SetOriginalText(CExoString sText)
 CGuiKeyBoard::CGuiKeyBoard(CManagerWarriors* pManager, STRREF nTitleStrRef)
     : CGuiPanel(pManager)
 {
-    CExoString sUnused;
+    CExoString sText;
     m_pfnDone = m_pfnCancel = NULL;
     m_pDoneObject = m_pCancelObject = NULL;
     m_nMaxLength = 0;
@@ -332,7 +332,7 @@ void CGuiKeyBoard::SetOriginalText(CExoString sText)
 CGuiKeyBoardSymbols::CGuiKeyBoardSymbols(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
 {
-    CExoString sUnused;
+    CExoString sText;
     CGuiExtent cExtent;
     m_pfnDone = m_pfnCancel = NULL;
     m_pDoneObject = m_pCancelObject = NULL;
@@ -477,7 +477,7 @@ void CGuiKeyBoardSymbols::SetSymbolLabels()
     }
     else
     {
-        CExoString sUnused;
+        CExoString sSymbol;
         WCHAR wsCharacter[2] = L" ";
         char sCharacter[5];
         for (int nIndex = 0; nIndex < m_nNumSymbols; nIndex++)

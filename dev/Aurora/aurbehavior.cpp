@@ -9,10 +9,10 @@
 #include "aurscene.h"
 #include "../Math3D/math3d.h"
 
-char* firstword(char* sMessage);
+char* firstword(char* sLine);
 int Parse(char* sText, int& nValue);
-int Parse(char* sValue, float& fValue);
-int Parse(char* sText, Vector& vValue);
+int Parse(char* sText, float& fValue);
+int Parse(char* sText, Vector& vVector);
 
 
 

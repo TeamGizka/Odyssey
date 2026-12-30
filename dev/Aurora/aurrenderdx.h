@@ -596,7 +596,7 @@ public:
                                CAurTexture* pTexture, unsigned long nColor, IDirect3DTexture9* pD3DTexture);
     static void SetViewPort(int nX, int nY, int nWidth, int nHeight);
     static void Shutdown(BOOL bReleaseRenderer);
-    static void GetViewPort(int* pViewPort);
+    static void GetViewPort(int* pViewport);
     static void ClearStencilValue(int nStencil) { cm_dwClearStencil = nStencil; }
     static void Clear(unsigned long nFlags);
     static void SetViewPortLight(int nX, int nY, int nWidth, int nHeight);
@@ -843,14 +843,14 @@ private:
     static List<TextureInfo*> cm_listTextureInfo;
 public:
     static void BindTexture(Aurora::AuroraEnableEnums nTarget, unsigned int nTexture);
-    static void DeleteTextures(unsigned int nCount, const unsigned int* pTextures);
-    static void GenTextures(unsigned int nCount, unsigned int* pTextures);
+    static void DeleteTextures(unsigned int nCount, const unsigned int* pnTextures);
+    static void GenTextures(unsigned int nCount, unsigned int* pnTextures);
     static void MakeNormalizationCubeMap(int nSize);
     static void CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex, bool bLinear);
     static void CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, int nIndex, bool bLinear);
-    static void CreateCubeTexture(CAurTexture* pTexture, bool bSubImage, int nIndex);
+    static void CreateCubeTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex);
     static void CreateProcessedCubeTexture(CAurTexture* pTexture, bool bSubImage, int nIndex);
-    static void Create3DTexture(CAurTexture* pTexture, bool bSubImage, int nIndex);
+    static void Create3DTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex);
     static void CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, int nIndex);
     static void SetTextureCoordGenerationState(Aurora::AuroraTexCoordMappingModes nMode);
     static void GetTexLevelParameter(int nLevel, Aurora::AuroraCompressionQueries nQuery, int* pnValue);

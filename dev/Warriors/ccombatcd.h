@@ -56,7 +56,7 @@ public:
     void DoImpact(int nIndex, int nPart, CCombatCDElement* pElements);
     static CCombat* m_pCombatParent;
     static void ApplyAllDamageEffects(int nIndex, CCombatCDElement* pElements, const Vector& vPosition, BOOL bFacing, int nPart);
-    static void ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CObjectId& oidTarget, int nAnimation, int nStyle, int nMove, BOOL bDamage, const Vector& vPosition, BOOL bFacing, int nPart, int nDamageReaction, int nUnused, BOOL bNoArmor);
+    static void ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CObjectId& oidTarget, int nAnimation, int nStyle, int nMove, BOOL bDamage, const Vector& vPosition, BOOL bFacing, int nPart, int nDamageReaction, int nChiMode, BOOL bNoArmor);
     static BOOL CheckFactionValidity(CCreature* pAttacker, CCreature* pTarget, int nAnimation, int nStyle, int nMove);
     static void ResolveKnockbackEffect(CCreature* pAttacker, CCreature* pTarget, int nAnimation, int nStyle);
     static void PlayBlockOrHitSound(CCreature* pTarget, CCreature* pAttacker, int nAnimation, unsigned long nStyle, BOOL bUnblockable);
