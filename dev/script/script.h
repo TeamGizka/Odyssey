@@ -132,7 +132,7 @@ public:
             delete m_pStack;
         }
         m_pStack = 0;
-        delete m_pCode;
+        delete[] m_pCode;
         m_pCode = 0;
     }
 
@@ -243,7 +243,7 @@ public:
     BOOL RunScript(CExoString* psScript, unsigned long nObjectId,
                    BOOL bValidObjectRunScript);
     BOOL RunScriptSituation(CVirtualMachineScript* pScript,
-                            unsigned long nObjectId, BOOL bOneInstruction = TRUE);
+                            unsigned long nObjectId, BOOL bValidObjectRunScript = TRUE);
     BOOL GetRunScriptReturnValue(int* pnType, void** ppValue);
     void SetDebugGUIFlag(BOOL bValue);
     void SetCommandImplementer(CVirtualMachineCmdImplementer* pImplementer);

@@ -15,7 +15,7 @@ Camera* g_pLastCamera = NULL;
 
 // PC 0x005E0BA0
 Camera::Camera(char* sName)
-    : Gob(sName), m_lstViewVolume()
+    : Gob(sName)
 {
     m_fViewAngle = 45.0f;
     m_fNearClip = 0.1f;
@@ -624,8 +624,8 @@ int Camera::SceneBoundaryCheck(const Vector& vStart, const Vector& vEnd,
     {
         Vector vDirection;
         vDirection = cross(
-            m_lstViewVolume.m_pList[i + VIEW_PLANE_LEFT].m_vNormal,
-            m_lstViewVolume.m_pList[aAdjacent[i]].m_vNormal);
+            m_lstViewVolume[i + VIEW_PLANE_LEFT].m_vNormal,
+            m_lstViewVolume[aAdjacent[i]].m_vNormal);
         Vector& vIntersection = aIntersections[i];
         vIntersection = planelineintersection(
             planeHorizontal.m_vNormal, planeHorizontal.m_fDistance,
@@ -652,7 +652,7 @@ int Camera::SceneBoundaryCheck(const Vector& vStart, const Vector& vEnd,
     *pHit = planelineintersection(planeHit.m_vNormal, planeHit.m_fDistance,
                                  m_vPosition,
                                  m_vPosition +
-                                     m_lstViewVolume.m_pList[VIEW_PLANE_FAR].m_vNormal);
+                                     m_lstViewVolume[VIEW_PLANE_FAR].m_vNormal);
     return 1;
 }
 
@@ -704,14 +704,14 @@ float Camera::GetDist()
     return 0.0f;
 }
 // PC 0x005E0170
-CAurBehavior* Camera::AttachToObject(CAurObject* pObject, char* sPart, int nFlags, int nType)
+CAurBehavior* Camera::AttachToObject(CAurObject* pObject, char* sPart, int nFlags, int nPropagateFlags)
 {
-    return Gob::AttachToObject(pObject, sPart, nFlags, nType);
+    return Gob::AttachToObject(pObject, sPart, nFlags, nPropagateFlags);
 }
 // PC 0x005E0180
-CAurBehavior* Camera::AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags, int nType)
+CAurBehavior* Camera::AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags, int nPropagateFlags)
 {
-    return Gob::AttachToPart(pObject, pPart, nFlags, nType);
+    return Gob::AttachToPart(pObject, pPart, nFlags, nPropagateFlags);
 }
 // PC 0x005E0190
 CAurBehavior* Camera::GetBehavior(int nIndex)

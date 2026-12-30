@@ -507,13 +507,13 @@ public:
     float m_fDistance;
     int m_nSortIndex;
 };
-
+class ChunkyParticle;
 class Particle
 {
 public:
     Particle(PartEmitter* pEmitter, float fTime);
     virtual ~Particle();
-    virtual Particle* AsChunkyParticle() { return NULL; }
+    virtual ChunkyParticle* AsChunkyParticle() { return NULL; }
     virtual void initialize(PartEmitter* pEmitter, float fTime, float fScale);
     void SetRandomDirection();
     void SetRandomPosition(float fWidth, float fHeight);
@@ -540,7 +540,7 @@ class ChunkyParticle : public Particle
 public:
     ChunkyParticle(PartEmitter* pEmitter, float fTime);
     virtual ~ChunkyParticle();
-    virtual Particle* AsChunkyParticle() { return this; }
+    virtual ChunkyParticle* AsChunkyParticle() { return this; }
     virtual void initialize(PartEmitter* pEmitter, float fTime, float fScale);
 
     Gob* m_pGob;

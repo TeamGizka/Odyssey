@@ -617,8 +617,8 @@ BOOL CTlkFile::ReadHeader()
 CTlkTable::CTlkTable(CIniParser& iniFile)
 {
     m_currentGender = GENDER_MALE;
-    m_pTlkFile[0] = NULL;
-    m_pTlkFile[1] = NULL;
+    m_pTlkFile[GENDER_MALE] = NULL;
+    m_pTlkFile[GENDER_FEMALE] = NULL;
     m_pTokens = NULL;
     m_nTokens = 0;
     m_pTokensCustom = NULL;
@@ -1296,43 +1296,43 @@ CExoString CTlkTable::GetSimpleString(STRREF strId, BOOL bCache, unsigned char n
 // PC 0x0065AC30
 BOOL CTlkTable::OpenFile(const CExoString& sFileName)
 {
-    if (m_pTlkFile[1] == m_pTlkFile[0])
+    if (m_pTlkFile[GENDER_FEMALE] == m_pTlkFile[GENDER_MALE])
     {
-        m_pTlkFile[1] = NULL;
+        m_pTlkFile[GENDER_FEMALE] = NULL;
     }
-    if (m_pTlkFile[1] != NULL)
+    if (m_pTlkFile[GENDER_FEMALE] != NULL)
     {
-        delete m_pTlkFile[1];
+        delete m_pTlkFile[GENDER_FEMALE];
     }
-    if (m_pTlkFile[0] != NULL)
+    if (m_pTlkFile[GENDER_MALE] != NULL)
     {
-        delete m_pTlkFile[0];
+        delete m_pTlkFile[GENDER_MALE];
     }
 
-    m_pTlkFile[0] = new CTlkFile(sFileName);
-    if (!m_pTlkFile[0]->FileOpened())
+    m_pTlkFile[GENDER_MALE] = new CTlkFile(sFileName);
+    if (!m_pTlkFile[GENDER_MALE]->FileOpened())
     {
         return FALSE;
     }
-    if (!m_pTlkFile[0]->ReadHeader())
+    if (!m_pTlkFile[GENDER_MALE]->ReadHeader())
     {
-        delete m_pTlkFile[0];
-        m_pTlkFile[0] = NULL;
+        delete m_pTlkFile[GENDER_MALE];
+        m_pTlkFile[GENDER_MALE] = NULL;
         return FALSE;
     }
 
-    m_pTlkFile[1] = new CTlkFile(sFileName + "F");
-    if (!m_pTlkFile[1]->FileOpened())
+    m_pTlkFile[GENDER_FEMALE] = new CTlkFile(sFileName + "F");
+    if (!m_pTlkFile[GENDER_FEMALE]->FileOpened())
     {
-        delete m_pTlkFile[1];
-        m_pTlkFile[1] = m_pTlkFile[0];
+        delete m_pTlkFile[GENDER_FEMALE];
+        m_pTlkFile[GENDER_FEMALE] = m_pTlkFile[GENDER_MALE];
     }
-    else if (!m_pTlkFile[1]->ReadHeader())
+    else if (!m_pTlkFile[GENDER_FEMALE]->ReadHeader())
     {
-        delete m_pTlkFile[0];
-        m_pTlkFile[0] = NULL;
-        delete m_pTlkFile[1];
-        m_pTlkFile[1] = NULL;
+        delete m_pTlkFile[GENDER_MALE];
+        m_pTlkFile[GENDER_MALE] = NULL;
+        delete m_pTlkFile[GENDER_FEMALE];
+        m_pTlkFile[GENDER_FEMALE] = NULL;
         return FALSE;
     }
 

@@ -96,7 +96,7 @@ template <class T> void Copy(List<T>& lstTo, const T* pFrom, int nCount)
     lstTo.SetSize(nCount);
     for (int i = 0; i < nCount; i++)
     {
-        lstTo.m_pList[i] = pFrom[i];
+        lstTo[i] = pFrom[i];
     }
 }
 

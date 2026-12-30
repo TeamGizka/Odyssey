@@ -37,7 +37,7 @@ enum AuroraEvent
     AURORA_EVENT_ALL = 11,
     AURORA_EVENT_NONE = 12
 };
-
+#define AUR_PROPAGATE_ALL 3
 class CAurObject : public SafePointerList<CAurObject>
 {
 public:
@@ -85,9 +85,9 @@ public:
     virtual int SetCanDownSample(char bCanDownSample) = 0;
     virtual int SetTextureAttributes(char* sTexture, char* sAttributes) = 0;
     virtual int SetEnvironmentMap(char* sName) = 0;
-    virtual int AttachToScene(CAurScene* pScene, int nFlags) = 0;
-    virtual CAurBehavior* AttachToObject(CAurObject* pObject, char* sPart, int nFlags, int nType) = 0;
-    virtual CAurBehavior* AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags, int nType) = 0;
+    virtual int AttachToScene(CAurScene* pScene, int nFlags = AUR_PROPAGATE_ALL) = 0;
+    virtual CAurBehavior* AttachToObject(CAurObject* pObject, char* sPart, int nFlags, int nPropagateFlags = AUR_PROPAGATE_ALL) = 0;
+    virtual CAurBehavior* AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags, int nPropagateFlags = AUR_PROPAGATE_ALL) = 0;
     virtual void SetBehavior(CAurBehavior* pBehavior, bool bDelete = true) = 0;
     virtual Vector SetPosition(Vector vPosition) = 0;
     virtual Quaternion SetOrientation(Quaternion qOrientation) = 0;

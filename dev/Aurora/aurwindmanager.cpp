@@ -22,7 +22,7 @@ static float gustWave(float fSine)
 }
 
 // PC 0x005F3EF0
-WindManager::WindManager() : m_lstWindyEmitters()
+WindManager::WindManager()
 {
     m_vGlobalWind = m_vWindVelocity = Vector();
 
@@ -41,7 +41,7 @@ WindManager::WindManager() : m_lstWindyEmitters()
     m_pNextNoiseField = m_fNoiseFields[1];
     m_fGustInterval = 2.0f;
 }
-WindManager::WindManager(const Vector& vWind, float fMaximumDeviation, float fVariation, float fNoiseInterval) : m_lstWindyEmitters()
+WindManager::WindManager(const Vector& vWind, float fMaximumDeviation, float fVariation, float fNoiseInterval)
 {
     m_vGlobalWind = vWind;
     Vector vFlat(vWind.m_fX, vWind.m_fY, 0.0f);
@@ -169,14 +169,13 @@ Vector WindManager::GetGlobalPointWind(const Vector& vPosition, float fTime)
 // PC 0x005F3860
 Vector WindManager::pointSourceWindVector(const Vector& vPosition)
 {
-    float fDistance;
     Vector vResult(0.0f, 0.0f, 0.0f);
     Vector vOffset(0.0f, 0.0f, 0.0f);
 
     for (int i = 0; i < m_lstPointSourceWinds.m_nCount; i++)
     {
         vOffset = vPosition - m_lstPointSourceWinds[i].m_vPosition;
-        fDistance = AbsoluteValue(vOffset.m_fX);
+        float fDistance = AbsoluteValue(vOffset.m_fX);
 
         if (AbsoluteValue(vOffset.m_fY) > fDistance)
         {
@@ -188,17 +187,18 @@ Vector WindManager::pointSourceWindVector(const Vector& vPosition)
             fDistance = AbsoluteValue(vOffset.m_fZ);
         }
 
-        if (fDistance < m_lstPointSourceWinds[i].m_fParameter0)
+        if (fDistance < m_lstPointSourceWinds[i].m_fRadius)
         {
-            vResult += ((m_lstPointSourceWinds[i].m_fParameter0 - fDistance) /
-                        m_lstPointSourceWinds[i].m_fParameter0 *
-                        m_lstPointSourceWinds[i].m_fParameter2) *
+            vResult += ((m_lstPointSourceWinds[i].m_fRadius - fDistance) /
+                        m_lstPointSourceWinds[i].m_fRadius *
+                        m_lstPointSourceWinds[i].m_fStrength) *
                        normalize(vOffset);
         }
     }
 
     return vResult;
 }
+//
 
 // PC 0x005F3150
 void WindManager::fillNoiseField(float fField[16][16])

@@ -213,9 +213,6 @@ PostedString::~PostedString()
 void PostedString::Post()
 {
     float fElapsedRatio;
-    float fGreen;
-    float fBlue;
-    float fAlpha;
     CStringColor cOldColor;
 
     if (m_fDuration > 0.0f)
@@ -226,10 +223,10 @@ void PostedString::Post()
     {
         fElapsedRatio = 0.0f;
     }
-    fAlpha =
+    float fAlpha =
         fElapsedRatio * m_fEndAlpha + (1.0f - fElapsedRatio) * m_fStartAlpha;
-    fBlue = fElapsedRatio * m_fEndBlue + (1.0f - fElapsedRatio) * m_fStartBlue;
-    fGreen =
+    float fBlue = fElapsedRatio * m_fEndBlue + (1.0f - fElapsedRatio) * m_fStartBlue;
+    float fGreen =
         (1.0f - fElapsedRatio) * m_fStartGreen + fElapsedRatio * m_fEndGreen;
     float fRed = fElapsedRatio * m_fEndRed + (1.0f - fElapsedRatio) * m_fStartRed;
     D3DRender::SetColor4f(fRed, fGreen, fBlue, fAlpha);
@@ -253,6 +250,9 @@ void PostedString::Post()
         }
     }
 }
+//
+//
+//
 
 char* unpost(char* sArguments)
 {
@@ -285,14 +285,10 @@ TraceString::~TraceString()
 // PC 0x005E4A40
 void AurStringsFree()
 {
-    int i;
-    PostedString* pPostedString;
-    TraceString* pTraceString;
-
-    i = posts.m_nCount;
+    int i = posts.m_nCount;
     while (i != 0)
     {
-        pPostedString = posts.m_pList[--i];
+        PostedString* pPostedString = posts.m_pList[--i];
         if (pPostedString != NULL)
         {
             delete pPostedString;
@@ -303,7 +299,8 @@ void AurStringsFree()
     i = TraceStrings.m_nCount;
     while (i != 0)
     {
-        pTraceString = TraceStrings.m_pList[--i];
+        TraceString* pTraceString = TraceStrings.m_pList[--i];
+
         if (pTraceString != NULL)
         {
             delete pTraceString;
@@ -311,6 +308,9 @@ void AurStringsFree()
     }
     TraceStrings.SetSize(0);
 }
+//
+//
+//
 
 void PostTraceStrings()
 {

@@ -308,7 +308,7 @@ void CMGObject::Update(float fDeltaTime)
 // PC 0x00685E20
 void CMGObject::Activate()
 {
-    m_pModel->AttachToScene(g_pScene, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+    m_pModel->AttachToScene(g_pScene);
     m_pDoneSpawnCallBack = NULL;
     m_pDoneDieCallBack = m_pModel->RegisterStringCallBack(DoneDie, "donedie", this);
     if (!m_pModel->PlayAnimation("spawn", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP))
@@ -331,7 +331,7 @@ void CMGObject::Deactivate()
         m_nState = MGOBJECT_STATE_INACTIVE;
         if (m_pModel != NULL)
         {
-            m_pModel->AttachToScene(NULL, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+            m_pModel->AttachToScene(NULL);
         }
         if (m_bOwnsModel)
         {

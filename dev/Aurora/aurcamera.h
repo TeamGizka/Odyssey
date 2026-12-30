@@ -34,7 +34,7 @@ public:
     virtual int PlayAnimation(const char* sName, float fSpeed, int nFlags,
                               float fBlend) = 0;
 
-    virtual int AttachToScene(CAurScene* pScene, int nFlags) = 0;
+    virtual int AttachToScene(CAurScene* pScene, int nFlags = AUR_PROPAGATE_ALL) = 0;
     virtual Vector SetPosition(Vector vPosition) = 0;
     virtual Quaternion SetOrientation(Quaternion qOrientation) = 0;
     virtual Vector GetPosition() = 0;
@@ -69,9 +69,9 @@ public:
         return this;
     }
     virtual CAurBehavior* AttachToObject(CAurObject* pObject, char* sPart,
-                                         int nFlags, int nType) = 0;
+                                         int nFlags, int nPropagateFlags = AUR_PROPAGATE_ALL) = 0;
     virtual CAurBehavior* AttachToPart(CAurObject* pObject, CAurPart* pPart,
-                                       int nFlags, int nType) = 0;
+                                       int nFlags, int nPropagateFlags = AUR_PROPAGATE_ALL) = 0;
     virtual void SetBehavior(CAurBehavior* pBehavior, bool bDelete) = 0;
     virtual CAurBehavior* GetBehavior(int nIndex) = 0;
     virtual int ViewVolumeSet() = 0;
@@ -111,11 +111,11 @@ public:
     virtual void RenderSceneStage(int nStage);
     virtual void FinishMultistageRender();
     virtual void AnimateExternal(float fTimeStep);
-    virtual int AttachToScene(CAurScene* pScene, int nFlags);
+    virtual int AttachToScene(CAurScene* pScene, int nFlags = AUR_PROPAGATE_ALL);
     virtual CAurBehavior* AttachToObject(CAurObject* pObject, char* sPart,
-                                         int nFlags, int nType);
+                                         int nFlags, int nPropagateFlags = AUR_PROPAGATE_ALL);
     virtual CAurBehavior* AttachToPart(CAurObject* pObject, CAurPart* pPart,
-                                       int nFlags, int nType);
+                                       int nFlags, int nPropagateFlags = AUR_PROPAGATE_ALL);
     virtual void SetBehavior(CAurBehavior* pBehavior, bool bDelete);
     virtual Vector SetPosition(Vector vPosition);
     virtual Quaternion SetOrientation(Quaternion qOrientation);

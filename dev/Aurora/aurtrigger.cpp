@@ -11,9 +11,7 @@ const float parttriggeralpha = 0.0f;
 
 // PC 0x00617980
 PartTrigger::PartTrigger(MdlNode* pNode)
-    : Part(pNode), m_lstVertices(), m_lstHighlightTop(),
-      m_lstHighlightBottom(), m_lstHighlightSide(),
-      m_lstTriangles()
+    : Part(pNode)
 {
     m_bHighlighted = false;
     m_bHighlightReverse = false;
@@ -25,6 +23,8 @@ PartTrigger::PartTrigger(MdlNode* pNode)
     m_fHighlightBlend = 1.0f;
     m_bAdditiveBlend = false;
 }
+//
+//
 
 // PC 0x00617870
 PartTrigger::~PartTrigger()

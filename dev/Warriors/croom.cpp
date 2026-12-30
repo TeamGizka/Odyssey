@@ -28,7 +28,7 @@
 #include "cbehaviourcamera.h"
 
 
-#define ATTACH_ENVIRONMENT_MODEL    3
+//
 
 
 //
@@ -807,7 +807,7 @@ void CRoom::SetRoomSettings(IRoomSettingsReader* pReader, const CRoom* pPrevious
             {
                 m_pEnvironmentModel = NewCAurObject(sModel.CStr(), "", NULL, NULL, NULL);
             }
-            m_pEnvironmentModel->AttachToScene(pScene, ATTACH_ENVIRONMENT_MODEL);
+            m_pEnvironmentModel->AttachToScene(pScene);
             if (pPreviousRoom)
             {
                 delete pPreviousRoom->m_pEnvironmentModel;

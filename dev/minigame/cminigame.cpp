@@ -1716,7 +1716,7 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
 
         if (m_pCameraTracker != NULL)
         {
-            m_pCameraTracker->AttachToScene(g_pScene, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+            m_pCameraTracker->AttachToScene(g_pScene);
 
             if (!m_pCameraTracker->PlayAnimation("default", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP))
             {

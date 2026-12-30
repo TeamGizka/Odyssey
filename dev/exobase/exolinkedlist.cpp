@@ -242,7 +242,7 @@ void* CExoLinkedList::GetNext(CExoLinkedListNode*& pPosition) const
     CExoLinkedListNode* pNext = pPosition->m_pNext;
     if (!pNext)
     {
-        pPosition = pNext;
+        pPosition = NULL;
         return NULL;
     }
     pPosition = pNext;
@@ -268,7 +268,7 @@ void* CExoLinkedList::GetPrev(CExoLinkedListNode*& pPosition)
     CExoLinkedListNode* pPrev = pPosition->m_pPrev;
     if (!pPrev)
     {
-        pPosition = pPrev;
+        pPosition = NULL;
         return NULL;
     }
     pPosition = pPrev;
@@ -344,7 +344,7 @@ void* CExoLinkedList::RemoveHead()
     void* pData = pNode->m_pData;
     m_pHead = pNode->m_pNext;
     if (!m_pHead)
-        m_pTail = m_pHead;
+        m_pTail = NULL;
     else
         m_pHead->m_pPrev = NULL;
     delete pNode;
@@ -382,7 +382,7 @@ void* CExoLinkedList::RemoveTail()
     void* pData = pNode->m_pData;
     m_pTail = pNode->m_pPrev;
     if (!m_pTail)
-        m_pHead = m_pTail;
+        m_pHead = NULL;
     else
         m_pTail->m_pNext = NULL;
     delete pNode;

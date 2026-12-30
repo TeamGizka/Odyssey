@@ -1788,7 +1788,7 @@ public:
     void Add(const T& value);
     void Add();
     void AddUnique(const T& value);
-    int Contains(const T& value) const;
+    BOOL Contains(const T& value) const;
     int IndexOf(const T& value) const;
     int Difference(CExoArrayList<T>& lOther, CExoArrayList<T>& lResult);
     void RemoveAll(BOOL bReleaseStorage = TRUE);
@@ -1957,7 +1957,7 @@ template <class T> void CExoArrayList<T>::AddUnique(const T& value)
     }
 }
 
-template <class T> int CExoArrayList<T>::Contains(const T& value) const
+template <class T> BOOL CExoArrayList<T>::Contains(const T& value) const
 {
     int nCount = 0;
     for (int i = 0; i < num; i++)

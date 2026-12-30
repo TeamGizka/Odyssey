@@ -2060,10 +2060,10 @@ void Model::InternalParseField(char* sField)
 // PC 0x005BEB10
 void Animation::InternalParseField(char* sField)
 {
-    char sName[128];
 
     if (strncmp("animlength", sField, 10) == 0)
     {
+        char sName[128];
         sscanf(sField + 10, "%s %f", sName, &m_fLength);
     }
     if (strncmp("event", sField, 5) == 0)

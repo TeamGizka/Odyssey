@@ -42,7 +42,7 @@ unsigned char* CAuroraTXI::GetTXIDataPtr()
     {
         return NULL;
     }
-    return (unsigned char*)m_pRes->GetTXIDataPtr();
+    return m_pRes->GetTXIDataPtr();
 }
 
 // PC 0x00642310
@@ -53,7 +53,7 @@ BOOL CAuroraTXI::LoadTXI()
         return FALSE;
     }
     SResourceHelperInfo* pPrefix =
-        (SResourceHelperInfo*)((unsigned char*)m_pRes->GetTXIDataPtr() - sizeof(SResourceHelperInfo));
+        (SResourceHelperInfo*)(m_pRes->GetTXIDataPtr() - sizeof(SResourceHelperInfo));
     pPrefix->pOwner = this;
     pPrefix->nType = RESTYPE_TXI;
     m_bLoaded = TRUE;

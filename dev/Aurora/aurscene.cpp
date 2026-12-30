@@ -1424,7 +1424,7 @@ Scene::Scene(char* sName)
     m_bBinsPopulated = false;
     m_pBlendTexture = NULL;
     m_fLODScale = 1.0f;
-    m_FocusGob.SetScene(this, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+    m_FocusGob.SetScene(this);
     m_pCurrentRoom = NULL;
 
     m_pFilmNoiseTexture = AurTextureGet("GG_FilmNoiseTex");
@@ -1501,10 +1501,10 @@ Scene::~Scene()
     {
         while (m_alstObjects[i].GetSize() > 0)
         {
-            m_alstObjects[i][m_alstObjects[i].GetSize() - 1]->SetScene(0, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+            m_alstObjects[i][m_alstObjects[i].GetSize() - 1]->SetScene(0);
         }
     }
-    m_FocusGob.SetScene(0, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+    m_FocusGob.SetScene(0);
     Scenes.Remove(this);
 
     delete m_pSceneManager;
@@ -1664,7 +1664,7 @@ CAurObject* Scene::HitCheckVisibleGob(Vector vStart, Vector vEnd, Vector* pHit, 
     {
         for (int j = 0; j < g_sortedrenderbuckets[i].GetSize(); j++)
         {
-            if (m_alstVisible[i][j] == -2 || !g_sortedrenderbuckets[i].m_pList[j]->ISRIsGob())
+            if (m_alstVisible[i][j] == -2 || !g_sortedrenderbuckets[i][j]->ISRIsGob())
             {
                 continue;
             }
@@ -4390,9 +4390,9 @@ void Scene::Animate(float fTimeStep, bool bCameras)
 }
 
 // PC 0x005E7960
-Vector Scene::GetWindVector(Vector vPosition, float fRadius)
+Vector Scene::GetWindVector(Vector vPosition, float fScale)
 {
-    return m_pWindManager->GetGlobalWind(vPosition, fRadius);
+    return m_pWindManager->GetGlobalWind(vPosition, fScale);
 }
 
 // PC 0x005EF5F0
@@ -4949,7 +4949,7 @@ int Scene::SpawnRooms(char* sName)
             pObject = NewCAurObject(sObjectName, sObjectName, NULL, NULL, NULL);
             if (pObject != NULL)
             {
-                pObject->AttachToScene(this, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+                pObject->AttachToScene(this);
                 pObject->SetPosition(vPosition);
             }
             nTrackCount--;
@@ -5201,7 +5201,7 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
                 pReferenceGob->SetPosition(vPosition);
                 Quaternion qOrientation = pPart->m_qOrientation;
                 pReferenceGob->SetOrientation(qOrientation);
-                pReferenceGob->SetScene(pScene, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+                pReferenceGob->SetScene(pScene);
                 pRoom->m_lstAnimatedObjects.Add(pReferenceGob);
             }
         }
@@ -6021,14 +6021,14 @@ bool Scene::SetObjectScale(CAurObject* pObject, float fScale)
     return pObject->SetObjectScale(fScale, true);
 }
 // PC 0x005E7F40
-unsigned char Scene::SetGeomFadeProperties(int nProperties)
+bool Scene::SetGeomFadeProperties(int nProperties)
 {
     if (nProperties != ENABLE_FADE && nProperties != DISABLE_FADE && nProperties != ALWAYS_FADE)
     {
-        return 0;
+        return false;
     }
     geomFadeEnabled = nProperties;
-    return 1;
+    return true;
 }
 
 // PC 0x005EB320
@@ -6337,13 +6337,13 @@ CAurRoom* Scene::LoadRoom(CAurRoom* pRoom)
     {
         Gob* pGob = pRoom->m_lstNonShadowedGobs[i];
         PostProcessGob(pGob);
-        pGob->SetScene(this, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+        pGob->SetScene(this);
     }
     for (i = 0; i < lstShadowed.m_nCount; i++)
     {
         Gob* pGob = pRoom->m_lstShadowedGobs[i];
         PostProcessGob(pGob);
-        pGob->SetScene(this, 0, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+        pGob->SetScene(this, 0);
     }
     RegisterStaticMaterials(pRoom);
     AurTextureSetModeDynamic();

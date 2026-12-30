@@ -1831,7 +1831,7 @@ void CCameraFirstPerson::Activate(float fYaw, float fPitch)
     m_fPitch = FIRST_PERSON_CAMERA_PITCH;
     if (m_pTarget->GetScene() != NULL)
     {
-        m_pTarget->AttachToScene(NULL, 3);
+        m_pTarget->AttachToScene(NULL);
     }
     m_bActive = TRUE;
 }

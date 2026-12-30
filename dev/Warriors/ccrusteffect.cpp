@@ -821,7 +821,7 @@ BOOL CCrustEffect::AddVisualEffect(CCreature* pCreature, int nVisualEffect, int 
             delete pEffect;
             return FALSE;
         }
-        if (!(m_nAttachFlags & ATTACH_FLAG_REFERENCE)) pEffect->m_pModel->AttachToScene(pModel->GetScene(), ATTACH_FLAGS);
+        if (!(m_nAttachFlags & ATTACH_FLAG_REFERENCE)) pEffect->m_pModel->AttachToScene(pModel->GetScene());
         if (!pEffect->m_pModel->AttachToPart(pModel, pPart, 0, m_nAttachFlags)) return FALSE;
         float fScale = pCreature->GetAppearance()->m_fVisualEffectScale;
         pEffect->m_pModel->SetObjectScale(fScale, true);
@@ -854,7 +854,7 @@ BOOL CCrustEffect::AddVisualEffectPositional(int nVisualEffect, int nMaterial, V
     CCrustVisualEffect* pEffect = LoadVisualEffect(nVisualEffect, nMaterial, bSound);
     if (pEffect == NULL) return FALSE;
     CAurScene* pScene = g_pAppBase->GetCampaign()->GetActiveArea()->GetScene();
-    pEffect->m_pModel->AttachToScene(pScene, ATTACH_FLAGS);
+    pEffect->m_pModel->AttachToScene(pScene);
     pEffect->m_pModel->SetPosition(vPosition);
     if (pEffect->m_bOrientWithGround)
     {
@@ -878,7 +878,7 @@ BOOL CCrustEffect::AddVisualEffectPositional(int nVisualEffect, int nMaterial, V
     CCrustVisualEffect* pEffect = LoadVisualEffect(nVisualEffect, nMaterial, bSound);
     if (pEffect == NULL) return FALSE;
     CAurScene* pScene = g_pAppBase->GetCampaign()->GetActiveArea()->GetScene();
-    pEffect->m_pModel->AttachToScene(pScene, ATTACH_FLAGS);
+    pEffect->m_pModel->AttachToScene(pScene);
     pEffect->m_pModel->SetPosition(vPosition);
     if (pEffect->m_bOrientWithGround)
     {
@@ -903,7 +903,7 @@ void CCrustEffect::DeleteVisualEffects()
     for (int i = 0; i < m_lstVisualEffects.num; i++)
     {
         CCrustVisualEffect* pEffect = m_lstVisualEffects[i];
-        pEffect->m_pModel->AttachToScene(NULL, ATTACH_FLAGS);
+        pEffect->m_pModel->AttachToScene(NULL);
         delete pEffect;
     }
     m_lstVisualEffects.SetSize(0);
@@ -917,7 +917,7 @@ BOOL CCrustEffect::AddVisualEffectPositional(CResRef& cResRef, int nMaterial, Ve
     {
         return FALSE;
     }
-    pEffect->m_pModel->AttachToScene(g_pAppBase->GetCampaign()->GetActiveArea()->GetScene(), ATTACH_FLAGS);
+    pEffect->m_pModel->AttachToScene(g_pAppBase->GetCampaign()->GetActiveArea()->GetScene());
     pEffect->m_pModel->SetPosition(vPosition);
     if (vOrientation.m_fX != 0.0f || vOrientation.m_fY != 0.0f)
     {
@@ -1173,7 +1173,7 @@ BOOL CCrustEffect::ReattachCrustEffects(CObjectId oidObject)
                     }
                     if (!(pEffect->m_nAttachFlags & ATTACH_FLAG_REFERENCE))
                     {
-                        pVisualEffect->m_pModel->AttachToScene(pModel->GetScene(), ATTACH_FLAGS);
+                        pVisualEffect->m_pModel->AttachToScene(pModel->GetScene());
                     }
                     if (!pVisualEffect->m_pModel->AttachToPart(pModel, pPart, 0, pEffect->m_nAttachFlags))
                     {

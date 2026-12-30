@@ -699,7 +699,7 @@ void CExoResMan::AddRimToBeRemoved(const CExoString& sFileName)
 // PC 0x00654ED0
 BOOL CResRef::IsValid() const
 {
-    return m_resRef[0] != 0;
+    return m_resRef[0] != '\0';
 }
 
 // PC 0x00654EE0
@@ -714,13 +714,13 @@ unsigned char CResRef::GetLength() const
 }
 
 // PC 0x00656C20
-int CResRef::operator!=(const CResRef& other) const
+BOOL CResRef::operator!=(const CResRef& other) const
 {
     return !(*this == other);
 }
 
 // Dead code: not in the PC executable
-int CResRef::operator!=(const CExoString& sString) const
+BOOL CResRef::operator!=(const CExoString& sString) const
 {
     const char* pString = sString.CStr();
     unsigned int nLength = sString.GetLength() + 1;
@@ -734,7 +734,7 @@ int CResRef::operator!=(const CExoString& sString) const
 }
 
 // PC 0x00654F00
-int CResRef::operator!=(char* pString) const
+BOOL CResRef::operator!=(char* pString) const
 {
     for (unsigned int i = 0; i < RESREF_LENGTH; ++i)
     {
@@ -756,13 +756,13 @@ int CResRef::operator!=(char* pString) const
 }
 
 // PC 0x00654F60
-int CResRef::operator==(const CResRef& other) const
+BOOL CResRef::operator==(const CResRef& other) const
 {
     return memcmp(other.m_resRef, m_resRef, RESREF_LENGTH) == 0;
 }
 
 // PC 0x00654F80
-int CResRef::operator==(const CExoString& sString) const
+BOOL CResRef::operator==(const CExoString& sString) const
 {
     const char* pString = sString.CStr();
     unsigned int nLength = sString.GetLength() + 1;
@@ -776,7 +776,7 @@ int CResRef::operator==(const CExoString& sString) const
 }
 
 // PC 0x00654FC0
-int CResRef::operator==(char* pString) const
+BOOL CResRef::operator==(char* pString) const
 {
     for (unsigned int i = 0; i < RESREF_LENGTH; ++i)
     {
@@ -785,7 +785,7 @@ int CResRef::operator==(char* pString) const
 
         if (nChar != nOther)
         {
-            return 0;
+            return FALSE;
         }
 
         if (!nChar)
@@ -794,7 +794,7 @@ int CResRef::operator==(char* pString) const
         }
     }
 
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -1280,17 +1280,17 @@ CExoResMan::CExoResMan()
 
     m_nTotalPhysicalMemory = msStatus.dwTotalPhys;
 
-    unsigned int nLimit = m_nTotalPhysicalMemory >> 1;
+    unsigned int nLimit = m_nTotalPhysicalMemory / 2;
 
-    if (nLimit > 0x1000000)
+    if (nLimit > RES_MIN_TOTAL_MEMORY)
     {
         m_nMemoryLimit = nLimit;
         m_nAvailableMemory = nLimit;
     }
     else
     {
-        m_nMemoryLimit = 0x1000000;
-        m_nAvailableMemory = 0x1000000;
+        m_nMemoryLimit = RES_MIN_TOTAL_MEMORY;
+        m_nAvailableMemory = RES_MIN_TOTAL_MEMORY;
     }
 
     m_nFakeReferences = 0;
@@ -2011,7 +2011,7 @@ int CExoResMan::CancelRequest(CRes* pRes)
             return 0;
         }
 
-        switch (pRes->m_nResId >> 30)
+        switch (pRes->m_nResId >> RESID_SOURCE_SHIFT)
         {
         case RESID_SOURCE_BIF:
             pTable->m_pExoPackedFile[(pRes->m_nResId >> 20) & 0x3FF]->DeleteRefCount();
@@ -2103,7 +2103,7 @@ void* CExoResMan::Demand(CRes* pRes)
     {
         if (pRes->m_pResource != NULL)
         {
-            if ((pRes->m_nResId & 0xC0000000) == 0x40000000 && pRes->m_nDemands == 0)
+            if ((pRes->m_nResId & RESID_SOURCE_MASK) == (RESID_SOURCE_RESOURCE_IMAGE << RESID_SOURCE_SHIFT) && pRes->m_nDemands == 0)
             {
                 GetTable(pRes)->m_pExoPackedFile[0]->AddRefCount();
             }
@@ -2144,7 +2144,7 @@ void* CExoResMan::Demand(CRes* pRes)
             return NULL;
         }
 
-        switch (m_pCurrentAsyncRes->m_nResId >> 30)
+        switch (m_pCurrentAsyncRes->m_nResId >> RESID_SOURCE_SHIFT)
         {
         case RESID_SOURCE_DIRECTORY:
             delete m_pCurrentAsyncFile;
@@ -2219,7 +2219,7 @@ void* CExoResMan::Demand(CRes* pRes)
 
     BOOL bServiced;
 
-    switch (pRes->m_nResId >> 30)
+    switch (pRes->m_nResId >> RESID_SOURCE_SHIFT)
     {
     case RESID_SOURCE_DIRECTORY:
         bServiced = ServiceFromDirectory(pRes, FALSE);
@@ -2268,7 +2268,7 @@ void* CExoResMan::Demand(CRes* pRes)
         }
     }
 
-    if ((pRes->m_nResId & 0xC0000000) == 0x40000000 && pRes->m_nDemands == 0)
+    if ((pRes->m_nResId & RESID_SOURCE_MASK) == (RESID_SOURCE_RESOURCE_IMAGE << RESID_SOURCE_SHIFT) && pRes->m_nDemands == 0)
     {
         GetTable(pRes)->m_pExoPackedFile[0]->AddRefCount();
     }
@@ -2286,7 +2286,7 @@ void CExoResMan::Dump(CRes* pRes, BOOL bFlag)
         {
             pRes->m_nFlags |= RES_STATUS_DEMANDED_IN_OLD_TABLE;
         }
-        else if ((pRes->m_nResId & 0xC0000000) == 0x40000000)
+        else if ((pRes->m_nResId & RESID_SOURCE_MASK) == (RESID_SOURCE_RESOURCE_IMAGE << RESID_SOURCE_SHIFT))
         {
             Free(pRes, FALSE);
         }
@@ -2744,7 +2744,7 @@ void CExoResMan::FreeResourceData(CRes* pRes)
     {
         if (pRes->m_pResource != NULL)
         {
-            if ((pRes->m_nResId & 0xC0000000) != 0x40000000)
+            if ((pRes->m_nResId & RESID_SOURCE_MASK) != (RESID_SOURCE_RESOURCE_IMAGE << RESID_SOURCE_SHIFT))
             {
                 if (pRes->m_bAllocPrefix)
                 {
@@ -2923,15 +2923,13 @@ CExoStringList* CExoResMan::GetResOfTypeFromTable(
 // Dead code: not in the PC executable
 CExoStringList* CExoResMan::GetResOfType(RESTYPE nType)
 {
-    CExoStringList* pTableList;
-    CExoStringList* pMerged;
     CExoStringList* pList = GetResOfTypeFromTable(m_lstEncapsulated, nType);
 
-    pTableList = GetResOfTypeFromTable(m_lstResourceImages, nType);
+    CExoStringList* pTableList = GetResOfTypeFromTable(m_lstResourceImages, nType);
 
     if (pList != NULL)
     {
-        pMerged = pList->Merge(pTableList, FALSE, TRUE);
+        CExoStringList* pMerged = pList->Merge(pTableList, FALSE, TRUE);
 
         delete pList;
         delete pTableList;
@@ -2947,7 +2945,7 @@ CExoStringList* CExoResMan::GetResOfType(RESTYPE nType)
 
     if (pList != NULL)
     {
-        pMerged = pList->Merge(pTableList, FALSE, TRUE);
+        CExoStringList* pMerged = pList->Merge(pTableList, FALSE, TRUE);
 
         delete pList;
         delete pTableList;
@@ -2963,7 +2961,7 @@ CExoStringList* CExoResMan::GetResOfType(RESTYPE nType)
 
     if (pList != NULL)
     {
-        pMerged = pList->Merge(pTableList, FALSE, TRUE);
+        CExoStringList* pMerged = pList->Merge(pTableList, FALSE, TRUE);
 
         delete pList;
         delete pTableList;
@@ -2977,6 +2975,8 @@ CExoStringList* CExoResMan::GetResOfType(RESTYPE nType)
 
     return pList;
 }
+//
+//
 
 // Dead code: not in the PC executable
 CExoStringList* CExoResMan::GetResOfType(RESTYPE nType, BOOL bEncapsulatedOnly)
@@ -3441,7 +3441,7 @@ CExoKeyTable* CExoResMan::GetTable(CRes* pRes)
 {
     CExoLinkedList* pList = NULL;
 
-    switch (pRes->m_nResId >> 30)
+    switch (pRes->m_nResId >> RESID_SOURCE_SHIFT)
     {
     case RESID_SOURCE_DIRECTORY:
         pList = &m_lstDirectories;
@@ -3998,7 +3998,7 @@ int CExoResMan::Release(CRes* pRes)
 
     CExoKeyTable* pTable = NULL;
 
-    if ((pRes->m_nResId & 0xC0000000) == 0x40000000)
+    if ((pRes->m_nResId & RESID_SOURCE_MASK) == (RESID_SOURCE_RESOURCE_IMAGE << RESID_SOURCE_SHIFT))
     {
         pTable = GetTable(pRes);
         EXOASSERTMSG(pTable != NULL, "Trying to free a CRes that failed to demand!");
@@ -4014,7 +4014,7 @@ int CExoResMan::Release(CRes* pRes)
         return -1;
     }
 
-    if ((pRes->m_nResId & 0xC0000000) == 0x40000000)
+    if ((pRes->m_nResId & RESID_SOURCE_MASK) == (RESID_SOURCE_RESOURCE_IMAGE << RESID_SOURCE_SHIFT))
     {
         pTable->m_pExoPackedFile[0]->DeleteRefCount();
     }
@@ -4180,7 +4180,7 @@ BOOL CExoResMan::RemoveKeyTable(const CExoString& sFileName, unsigned long nType
 BOOL CExoResMan::ReadRaw(CRes* pRes, int nSize, char* pBuffer)
 {
     int nResult = 0;
-    switch (pRes->m_nResId >> 30)
+    switch (pRes->m_nResId >> RESID_SOURCE_SHIFT)
     {
     case RESID_SOURCE_DIRECTORY:
         nResult = ServiceFromDirectoryRaw(pRes, nSize, pBuffer);
@@ -4223,7 +4223,7 @@ BOOL CExoResMan::Request(CRes* pRes)
         return FALSE;
     }
 
-    switch (pRes->m_nResId >> 30)
+    switch (pRes->m_nResId >> RESID_SOURCE_SHIFT)
     {
     case RESID_SOURCE_BIF:
         pTable->m_pExoPackedFile[(pRes->m_nResId >> 20) & 0x3FF]->AddRefCount();
@@ -4945,7 +4945,7 @@ void CExoResMan::Update(unsigned long nTime)
         return;
     }
 
-    switch (m_pCurrentAsyncRes->m_nResId >> 30)
+    switch (m_pCurrentAsyncRes->m_nResId >> RESID_SOURCE_SHIFT)
     {
     case RESID_SOURCE_DIRECTORY:
         if (m_pCurrentAsyncFile != NULL)
@@ -5009,7 +5009,7 @@ void CExoResMan::Update(unsigned long nTime)
         EXOWARNING(FALSE, NULL);
     }
 
-    switch (m_pCurrentAsyncRes->m_nResId >> 30)
+    switch (m_pCurrentAsyncRes->m_nResId >> RESID_SOURCE_SHIFT)
     {
     case RESID_SOURCE_DIRECTORY:
         bStarted = ServiceFromDirectory(m_pCurrentAsyncRes, TRUE);
@@ -5116,7 +5116,7 @@ BOOL CExoResMan::ServiceCurrentAsyncRes()
         return FALSE;
     }
 
-    switch (m_pCurrentAsyncRes->GetID() >> 30)
+    switch (m_pCurrentAsyncRes->GetID() >> RESID_SOURCE_SHIFT)
     {
     case RESID_SOURCE_DIRECTORY:
         if (m_pCurrentAsyncFile != NULL)

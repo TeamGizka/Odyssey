@@ -3782,7 +3782,7 @@ void CCampaign::LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bo
 
     m_pMiniGame = new CMiniGame();
     CAurCamera* pCamera = m_pCamera;
-    pCamera->AttachToScene(g_pScene, 3);
+    pCamera->AttachToScene(g_pScene);
     pCamera->SetBehavior(NULL, true);
     CMiniGame* pMiniGame = m_pMiniGame;
     pMiniGame->m_pCamera = pCamera;
@@ -4781,7 +4781,7 @@ void CCampaign::CutsceneUnloadAnimatedCamera()
             CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
             pAI->m_nConversationResumeCount -= min(pAI->m_nConversationResumeCount, 1);
         }
-        m_pCamera->AttachToObject(NULL, NULL, 0, 3);
+        m_pCamera->AttachToObject(NULL, NULL, 0);
         m_pAnimatedCamera->DisableInCutscene();
         delete m_pAnimatedCamera;
         m_pAnimatedCamera = NULL;
@@ -5027,12 +5027,12 @@ void CCampaign::CutsceneCameraAnimation(CExoString& sModel, CExoString& sAnimati
         CutscenePauseConversation();
     }
 
-    m_pAnimatedCamera->AttachToScene(g_pScene, 3);
+    m_pAnimatedCamera->AttachToScene(g_pScene);
     m_pAnimatedCamera->SetPosition(Vector(0.0f, 0.0f, 0.0f));
     m_pAnimatedCamera->SetOrientation(YawPitchRoll(-Yaw(m_pAnimatedCamera->GetOrientation()),
                                                    -Pitch(m_pAnimatedCamera->GetOrientation()),
                                                    Roll(m_pAnimatedCamera->GetOrientation())));
-    m_pCamera->AttachToObject(m_pAnimatedCamera, "camerahook", 0, 3);
+    m_pCamera->AttachToObject(m_pAnimatedCamera, "camerahook", 0);
     m_pAnimatedCameraHook = m_pAnimatedCamera->GetPart("fov");
     m_pAnimatedCamera->EnableAlwaysRender();
     m_pAnimatedCamera->EnableInCutscene();

@@ -14,9 +14,9 @@ CResNSS::~CResNSS()
 {
 }
 
-char* CResNSS::GetNSSDataPtr()
+unsigned char* CResNSS::GetNSSDataPtr()
 {
-    return (char*)m_pNSSData;
+    return m_pNSSData;
 }
 
 unsigned long CResNSS::GetNSSSize()

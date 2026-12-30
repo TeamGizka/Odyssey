@@ -14,13 +14,13 @@ public:
     virtual BOOL OnResourceFreed();
     virtual BOOL OnResourceServiced();
 
-    void* Get2DADataPtr();
+    unsigned char* Get2DADataPtr();
     unsigned long Get2DASize();
     BOOL IsLoaded();
 
     BOOL m_bLoaded;
     unsigned long m_n2DASize;
-    void* m_p2DAData;
+    unsigned char* m_p2DAData;
     unsigned long* m_p2DAHeader;
     BOOL m_bPacked;
 };

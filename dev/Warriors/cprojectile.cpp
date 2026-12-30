@@ -839,7 +839,7 @@ BOOL CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, con
                 CExoString sBeamModel;
                 g_pRules->Get2DArrays()->Get2DA(TWODA_PROJECTILES)->GetCExoStringEntry(nBehavior, "BeamModel", &sBeamModel);
                 m_pBeamModel = NewCAurObject(sBeamModel.CStr(), "beam", NULL, NULL, NULL);
-                m_pBeamModel->AttachToObject(pOwner->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY), sHook.CStr(), 0, 3);
+                m_pBeamModel->AttachToObject(pOwner->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY), sHook.CStr(), 0);
                 m_pBeamModel->ReattachReference(m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY), m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->GetModelName());
             }
         }
@@ -903,7 +903,7 @@ BOOL CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, con
                 CExoString sBeamModel;
                 g_pRules->Get2DArrays()->Get2DA(TWODA_PROJECTILES)->GetCExoStringEntry(nBehavior, "BeamModel", &sBeamModel);
                 m_pBeamModel = NewCAurObject(sBeamModel.CStr(), "beam", NULL, NULL, NULL);
-                m_pBeamModel->AttachToObject(pOwner->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY), sHook.CStr(), 0, 3);
+                m_pBeamModel->AttachToObject(pOwner->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY), sHook.CStr(), 0);
                 m_pBeamModel->ReattachReference(m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY), m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->GetModelName());
             }
         }

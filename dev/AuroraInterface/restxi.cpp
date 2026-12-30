@@ -10,7 +10,7 @@ CResTXI::CResTXI()
 CResTXI::~CResTXI()
 {
 }
-void* CResTXI::GetTXIDataPtr()
+unsigned char* CResTXI::GetTXIDataPtr()
 {
     return m_pTXIData;
 }

@@ -302,13 +302,13 @@ int StringGob::SuggestDeleteCurrentFont()
 // PC 0x00648270
 CAurBehavior* StringGob::AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags)
 {
-    return Gob::AttachToPart(pObject, pPart, nFlags, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+    return Gob::AttachToPart(pObject, pPart, nFlags);
 }
 
 // PC 0x00648290
 CAurBehavior* StringGob::AttachToObject(CAurObject* pObject, char* sPart, int nFlags)
 {
-    return Gob::AttachToObject(pObject, sPart, nFlags, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+    return Gob::AttachToObject(pObject, sPart, nFlags);
 }
 
 // PC 0x0064B180
@@ -329,7 +329,7 @@ BOOL StringGob::AttachCornersToObjects(CAurObject* pObject, char* sPart1, char* 
     {
         RecalcDisplayData();
     }
-    return Gob::AttachToObject(pObject, sPart1, 0, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA) != NULL;
+    return Gob::AttachToObject(pObject, sPart1, 0) != NULL;
 }
 
 CAurString* NewCAurString(int nMaxLength)
@@ -614,12 +614,11 @@ void StringGob::RecalcDisplayData()
 // PC 0x0064A660
 int StringGob::WrapLines(int nLine)
 {
-    int nLength;
     int nCurrent = nLine;
     for (;;)
     {
         char* sString = m_lstStrings[nCurrent]->m_sString;
-        nLength = strlen(sString);
+        int nLength = strlen(sString);
         m_pFont->CalculateVisibleStringLengthAndWidth(m_lstStrings[nCurrent], m_DisplayInfo.m_fWidth, m_bTextWrapping);
         int nBreak = m_lstStrings[nCurrent]->GetVisibleLength();
         if (sString[nBreak] == ' ')
@@ -657,6 +656,7 @@ int StringGob::WrapLines(int nLine)
         nCurrent = nNext;
     }
 }
+//
 
 // PC 0x0064A8D0
 int StringGob::UnWrapLines(int nLine)

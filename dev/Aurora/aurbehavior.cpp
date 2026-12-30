@@ -82,9 +82,9 @@ CAurBehavior::~CAurBehavior()
 // PC 0x005DDF20
 void CAurBehavior::AddDependency(CAurObject* pObject)
 {
-    SafePointer<CAurObject>* pDependency = new SafePointer<CAurObject>(pObject);
-    m_lstDependencies.Add(pDependency);
+    m_lstDependencies.Add(new SafePointer<CAurObject>(pObject));
 }
+//
 //
 // PC 0x005DDFE0
 void CAurBehavior::RemoveDependency(CAurObject* pObject)
@@ -202,9 +202,9 @@ CAurBehaviorAttach::CAurBehaviorAttach(CAurObject* pObject, CAurObject* pParent,
     m_nAttachFlags = 0;
     m_nDieWithoutParent = 0;
     Gob* pGob = (Gob*)m_pObject;
-    pGob->SetScene(NULL, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+    pGob->SetScene(NULL);
     Gob* pParentGob = (Gob*)(CAurObject*)m_pParent;
-    pGob->SetScene(pParentGob->m_pScene, pParentGob->GetSceneBucket(), CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+    pGob->SetScene(pParentGob->m_pScene, pParentGob->GetSceneBucket());
     m_pPart->GetWorld(pGob->m_vPosition, pGob->m_qOrientation);
     pGob->DoIDEvent(AURORA_EVENT_UPDATE_POSITION, NULL);
     pParentGob->AddAttachment(pGob);
@@ -306,7 +306,7 @@ char* nullscene(char* sArguments)
     {
         return "hey, no Gob by that name";
     }
-    pGob->SetScene(NULL, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+    pGob->SetScene(NULL);
     return "OK";
 }
 
@@ -329,7 +329,7 @@ char* setscene(char* sArguments)
     {
         return "hey, no Scene by that name";
     }
-    pGob->SetScene(pScene, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+    pGob->SetScene(pScene);
     return "OK";
 }
 
@@ -940,6 +940,6 @@ char* navigate(char* sArguments)
     }
     Scene* pScene = pGob->m_pScene;
     pGob->SetBehavior(new CAurBehaviorNavigate(pGob, vForward, vUp));
-    pGob->SetScene(pScene, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+    pGob->SetScene(pScene);
     return "OK";
 }

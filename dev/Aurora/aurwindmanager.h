@@ -12,18 +12,18 @@ public:
     PointSourceWind()
     {
         m_vPosition = Vector(0.0f, 0.0f, 0.0f);
-        m_fParameter0 = 0.0f;
+        m_fRadius = 0.0f;
         m_fTimeRemaining = 0.0f;
-        m_fParameter2 = 0.0f;
+        m_fStrength = 0.0f;
     }
     ~PointSourceWind() {}
 
     PointSourceWind(const Vector& vPosition, float fRadius, float fDuration,
                     float fStrength)
         : m_vPosition(vPosition),
-          m_fParameter0(fRadius),
+          m_fRadius(fRadius),
           m_fTimeRemaining(fDuration),
-          m_fParameter2(fStrength)
+          m_fStrength(fStrength)
     {
     }
 
@@ -31,9 +31,9 @@ private:
     friend class WindManager;
 
     Vector m_vPosition;
-    float m_fParameter0;
+    float m_fRadius;
     float m_fTimeRemaining;
-    float m_fParameter2;
+    float m_fStrength;
 };
 
 class WindManager : public SafePointerList<WindManager>

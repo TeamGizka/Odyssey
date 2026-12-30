@@ -5,16 +5,16 @@
 BSPNode::BSPNode(Vector vNormal, float fDistance)
     : m_Plane(vNormal, fDistance),
       m_vMinimum(0.0f, 0.0f, 0.0f),
-      m_vMaximum(0.0f, 0.0f, 0.0f),
-      m_lstNegativePlanes(),
-      m_lstPositivePlanes(),
-      m_lstVertices()
+      m_vMaximum(0.0f, 0.0f, 0.0f)
 {
     m_pNegative = NULL;
     m_pPositive = NULL;
     m_bLeaf = 0;
     m_pData = NULL;
 }
+//
+//
+//
 
 BSPNode::~BSPNode()
 {

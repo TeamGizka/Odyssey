@@ -681,20 +681,20 @@ void CAurTextureBasic::Bind()
 short AurTextureCalculateHashID(const char* sName)
 {
     int nLength = strlen(sName);
-    int nHash;
     int i;
 
     if (nLength == 0)
     {
         return 0;
     }
-    nHash = 1;
+    int nHash = 1;
     for (i = 0; i < nLength; i++)
     {
         nHash = nHash * tolower(sName[i]) % TEXTURE_HASH_PRIME;
     }
     return (short)nHash;
 }
+//
 
 // Dead code: not in the PC executable
 BOOL TexturesMatch(const char* sFirst, const char* sSecond)

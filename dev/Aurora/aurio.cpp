@@ -376,7 +376,7 @@ void Input::InputBinary::ResetSkin(MdlNodeSkin* pNode,
 
 static IODispatcher* g_pIODispatcher = NULL;
 
-IODispatcher::IODispatcher() : m_lDispatchEntries()
+IODispatcher::IODispatcher()
 {
 }
 

@@ -1126,7 +1126,7 @@ BOOL C2DA::GetNextToken(char** ppData, unsigned long* pnSize, char* szToken,
 {
     if (*pnSize == 0)
     {
-        *szToken = 0;
+        *szToken = '\0';
         return FALSE;
     }
 
@@ -1134,7 +1134,7 @@ BOOL C2DA::GetNextToken(char** ppData, unsigned long* pnSize, char* szToken,
     unsigned long nCount = 0;
     unsigned long nSkipped = 0;
 
-    if (*pData == 0)
+    if (*pData == '\0')
     {
         pData++;
     }
@@ -1154,7 +1154,7 @@ BOOL C2DA::GetNextToken(char** ppData, unsigned long* pnSize, char* szToken,
 
         while (nCount < *pnSize)
         {
-            if (*pData == 0 || *pData == '"')
+            if (*pData == '\0' || *pData == '"')
             {
                 break;
             }
@@ -1173,7 +1173,7 @@ BOOL C2DA::GetNextToken(char** ppData, unsigned long* pnSize, char* szToken,
     {
         while (nCount < *pnSize)
         {
-            if (*pData == 0 || *pData == ' ' || *pData == '\t' ||
+            if (*pData == '\0' || *pData == ' ' || *pData == '\t' ||
                 *pData == '\n' || *pData == '\r')
             {
                 break;
@@ -1186,7 +1186,7 @@ BOOL C2DA::GetNextToken(char** ppData, unsigned long* pnSize, char* szToken,
 
     *ppData = pData;
     *pnSize -= nCount;
-    *szToken = 0;
+    *szToken = '\0';
 
     return nCount > 0;
 }

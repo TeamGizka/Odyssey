@@ -1143,7 +1143,7 @@ void SOUNDAPI_Shutdown()
                     s_aSamples[i].m_ppBuffers[j]->Release();
                 }
             }
-            delete s_aSamples[i].m_ppBuffers;
+            delete[] s_aSamples[i].m_ppBuffers;
             s_aSamples[i].m_ppBuffers = NULL;
         }
     }
@@ -1160,7 +1160,7 @@ void SOUNDAPI_Shutdown()
                     s_aDuplicates[i].m_ppBuffers[j]->Release();
                 }
             }
-            delete s_aDuplicates[i].m_ppBuffers;
+            delete[] s_aDuplicates[i].m_ppBuffers;
             s_aDuplicates[i].m_ppBuffers = NULL;
         }
     }
@@ -1169,7 +1169,7 @@ void SOUNDAPI_Shutdown()
     {
         if (s_aStreams[i].m_ppBuffers != NULL)
         {
-            delete s_aStreams[i].m_pStreamBuffer;
+            delete[] s_aStreams[i].m_pStreamBuffer;
             if (s_aStreams[i].m_cOggSource.m_hFile != NULL)
             {
                 ov_clear(&s_aStreams[i].m_cOggFile);
@@ -1186,7 +1186,7 @@ void SOUNDAPI_Shutdown()
                     s_aStreams[i].m_ppBuffers[j]->Release();
                 }
             }
-            delete s_aStreams[i].m_ppBuffers;
+            delete[] s_aStreams[i].m_ppBuffers;
             s_aStreams[i].m_ppBuffers = NULL;
         }
     }
@@ -2423,7 +2423,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
         if (nInstances != SOUND_INSTANCES_SINGLE && (!(s_nLoadSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) || !(nType & SOUNDFLAG_DUPLICATE)))
         {
             if (g_bNoSound != TRUE)
-                delete pSample->m_ppBuffers;
+                delete[] pSample->m_ppBuffers;
             pSample->m_ppBuffers = NULL;
             pSample->m_nNumBuffers = 0;
             pSample->m_nFlags = 0;
@@ -2439,7 +2439,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
             if (pSample->m_hWaveFile == NULL)
             {
                 if (g_bNoSound != TRUE)
-                    delete pSample->m_ppBuffers;
+                    delete[] pSample->m_ppBuffers;
                 pSample->m_ppBuffers = NULL;
                 pSample->m_nNumBuffers = 0;
                 pSample->m_nFlags = 0;
@@ -2461,7 +2461,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
             if (pSource->m_hFile == NULL)
             {
                 if (g_bNoSound != TRUE)
-                    delete pSample->m_ppBuffers;
+                    delete[] pSample->m_ppBuffers;
                 pSample->m_ppBuffers = NULL;
                 pSample->m_nNumBuffers = 0;
                 pSample->m_nFlags = 0;
@@ -2501,7 +2501,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
             {
                 CloseHandle(pSource->m_hFile);
                 if (g_bNoSound != TRUE)
-                    delete pSample->m_ppBuffers;
+                    delete[] pSample->m_ppBuffers;
                 pSample->m_ppBuffers = NULL;
                 pSample->m_nNumBuffers = 0;
                 pSample->m_nFlags = 0;
@@ -2514,7 +2514,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
             {
                 CloseHandle(pSource->m_hFile);
                 if (g_bNoSound != TRUE)
-                    delete pSample->m_ppBuffers;
+                    delete[] pSample->m_ppBuffers;
                 pSample->m_ppBuffers = NULL;
                 pSample->m_nNumBuffers = 0;
                 pSample->m_nFlags = 0;
@@ -2554,7 +2554,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
         if (pData == NULL)
         {
             if (g_bNoSound != TRUE)
-                delete pSample->m_ppBuffers;
+                delete[] pSample->m_ppBuffers;
             pSample->m_ppBuffers = NULL;
             pSample->m_nNumBuffers = 0;
             pSample->m_nFlags = 0;
@@ -2624,7 +2624,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
                 if (pSample->m_hWaveFile == NULL)
                 {
                     if (g_bNoSound != TRUE)
-                        delete pSample->m_ppBuffers;
+                        delete[] pSample->m_ppBuffers;
                     pSample->m_ppBuffers = NULL;
                     pSample->m_nNumBuffers = 0;
                     pSample->m_nFlags = 0;
@@ -2645,7 +2645,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
                 if (pSource->m_hFile == NULL)
                 {
                     if (g_bNoSound != TRUE)
-                        delete pSample->m_ppBuffers;
+                        delete[] pSample->m_ppBuffers;
                     pSample->m_ppBuffers = NULL;
                     pSample->m_nNumBuffers = 0;
                     pSample->m_nFlags = 0;
@@ -2685,7 +2685,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
                 {
                     CloseHandle(pSource->m_hFile);
                     if (g_bNoSound != TRUE)
-                        delete pSample->m_ppBuffers;
+                        delete[] pSample->m_ppBuffers;
                     pSample->m_ppBuffers = NULL;
                     pSample->m_nNumBuffers = 0;
                     pSample->m_nFlags = 0;
@@ -2698,7 +2698,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
                 {
                     CloseHandle(pSource->m_hFile);
                     if (g_bNoSound != TRUE)
-                        delete pSample->m_ppBuffers;
+                        delete[] pSample->m_ppBuffers;
                     pSample->m_ppBuffers = NULL;
                     pSample->m_nNumBuffers = 0;
                     pSample->m_nFlags = 0;
@@ -2729,7 +2729,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
             if (pData == NULL)
             {
                 if (g_bNoSound != TRUE)
-                    delete pSample->m_ppBuffers;
+                    delete[] pSample->m_ppBuffers;
                 pSample->m_ppBuffers = NULL;
                 pSample->m_nNumBuffers = 0;
                 pSample->m_nFlags = 0;
@@ -2778,7 +2778,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
             memset(pNewData, 0, nNewSize);
             if (g_bNoSound != TRUE)
                 memcpy(pNewData + nLead, pData, nSize);
-            delete pData;
+            delete[] pData;
             pData = pNewData;
             nSize = nNewSize;
             nTotal = nNewSize;
@@ -2786,7 +2786,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
         if (pData == NULL)
         {
             if (g_bNoSound != TRUE)
-                delete pSample->m_ppBuffers;
+                delete[] pSample->m_ppBuffers;
             pSample->m_ppBuffers = NULL;
             pSample->m_nNumBuffers = 0;
             pSample->m_nFlags = 0;
@@ -2841,7 +2841,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
             pSample->m_pSource = NULL;
             nInstances = SOUND_INSTANCES_SINGLE;
             nPriority = 1;
-            pSample->m_ppDuplicates = (IDirectSoundBuffer8**)new char[pSample->m_nNumDuplicates * sizeof(IDirectSoundBuffer8*)];
+            pSample->m_ppDuplicates = new IDirectSoundBuffer8*[pSample->m_nNumDuplicates];
             if (pSample->m_ppDuplicates == NULL)
             {
                 pSample->m_nNumDuplicates = 0;
@@ -2871,7 +2871,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
     }
     if (g_bNoSound != TRUE)
     {
-        pSample->m_ppBuffers = (IDirectSoundBuffer8**)new char[pSample->m_nNumBuffers * sizeof(IDirectSoundBuffer8*)];
+        pSample->m_ppBuffers = new IDirectSoundBuffer8*[pSample->m_nNumBuffers];
         if (pSample->m_ppBuffers == NULL)
         {
             memset(pSample, 0, sizeof(HSample));
@@ -2916,7 +2916,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
             if (nNewMax < 0)
             {
                 if (g_bNoSound != TRUE)
-                    delete pSample->m_ppBuffers;
+                    delete[] pSample->m_ppBuffers;
                 pSample->m_ppBuffers = NULL;
                 pSample->m_nNumBuffers = 0;
                 pSample->m_nFlags = 0;
@@ -2927,7 +2927,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
             if ((pNewSample = GetStreamingOrStaticHSample(nNewSound, &nNewIndex, &nNewFlags, &nNewChannel)) == NULL)
             {
                 if (g_bNoSound != TRUE)
-                    delete pSample->m_ppBuffers;
+                    delete[] pSample->m_ppBuffers;
                 pSample->m_ppBuffers = NULL;
                 pSample->m_nNumBuffers = 0;
                 pSample->m_nFlags = 0;
@@ -3001,11 +3001,11 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
                 pSample->m_nStreamBufferSize = cDesc.dwBufferBytes;
                 if (i == 0)
                 {
-                    pSample->m_pStreamBuffer = (unsigned char*)new char[pSample->m_nStreamChunkSize];
+                    pSample->m_pStreamBuffer = new unsigned char[pSample->m_nStreamChunkSize];
                     if (pSample->m_pStreamBuffer == NULL)
                     {
-                        delete pData;
-                        delete pSample->m_ppBuffers;
+                        delete[] pData;
+                        delete[] pSample->m_ppBuffers;
                         pSample->m_ppBuffers = NULL;
                         pSample->m_nNumBuffers = 0;
                         pSample->m_nFlags = 0;
@@ -3025,11 +3025,11 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
                 FillBuffer(pSample->m_ppBuffers[i], 0, pData, pSample->m_nStreamPosition);
                 if (i == 0)
                 {
-                    pSample->m_pStreamBuffer = (unsigned char*)new char[pSample->m_nStreamChunkSize];
+                    pSample->m_pStreamBuffer = new unsigned char[pSample->m_nStreamChunkSize];
                     if (pSample->m_pStreamBuffer == NULL)
                     {
-                        delete pData;
-                        delete pSample->m_ppBuffers;
+                        delete[] pData;
+                        delete[] pSample->m_ppBuffers;
                         pSample->m_ppBuffers = NULL;
                         pSample->m_nNumBuffers = 0;
                         pSample->m_nFlags = 0;
@@ -3122,7 +3122,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
             }
         }
     }
-    delete pData;
+    delete[] pData;
     pSample->m_nFlags |= SOUNDFLAG_READY;
     unsigned long nResult = MAKE_SOUND(nIndex, nType, CHANNEL_ALL);
     pSample->m_nStartTime = GetTickCount();
@@ -3306,7 +3306,7 @@ unsigned long SOUNDAPI_DuplicateLoad(unsigned long nSound, SOUNDAPI_TYPE nNewTyp
     pSample->m_pStreamBuffer = NULL;
     if (g_bNoSound != TRUE)
     {
-        pSample->m_ppBuffers = (IDirectSoundBuffer8**)new char[pSample->m_nNumBuffers * sizeof(IDirectSoundBuffer8*)];
+        pSample->m_ppBuffers = new IDirectSoundBuffer8*[pSample->m_nNumBuffers];
         if (pSample->m_ppBuffers == NULL)
         {
             memset(pSample, 0, sizeof(HSample));
@@ -3347,7 +3347,7 @@ unsigned long SOUNDAPI_DuplicateLoad(unsigned long nSound, SOUNDAPI_TYPE nNewTyp
                     DSoundError(hResult, __FILE__, __LINE__);
                 if (FAILED(hResult))
                 {
-                    delete pSample->m_ppBuffers;
+                    delete[] pSample->m_ppBuffers;
                     pSample->m_ppBuffers = NULL;
                     pSample->m_nNumBuffers = 0;
                     pSample->m_nFlags = 0;
@@ -3417,7 +3417,7 @@ unsigned long SOUNDAPI_DuplicateLoad(unsigned long nSound, SOUNDAPI_TYPE nNewTyp
                 DSoundError(hResult, __FILE__, __LINE__);
             if (FAILED(hResult))
             {
-                delete pSample->m_ppBuffers;
+                delete[] pSample->m_ppBuffers;
                 pSample->m_ppBuffers = NULL;
                 pSample->m_nNumBuffers = 0;
                 pSample->m_nFlags = 0;
@@ -3446,7 +3446,7 @@ unsigned long SOUNDAPI_DuplicateLoad(unsigned long nSound, SOUNDAPI_TYPE nNewTyp
                 DSoundError(hResult, __FILE__, __LINE__);
             if (FAILED(hResult))
             {
-                delete pSample->m_ppBuffers;
+                delete[] pSample->m_ppBuffers;
                 pSample->m_ppBuffers = NULL;
                 pSample->m_nNumBuffers = 0;
                 pSample->m_nFlags = 0;
@@ -3491,7 +3491,7 @@ unsigned long SOUNDAPI_DuplicateLoad(unsigned long nSound, SOUNDAPI_TYPE nNewTyp
                 DSoundError(hResult, __FILE__, __LINE__);
             if (FAILED(hResult))
             {
-                delete pSample->m_ppBuffers;
+                delete[] pSample->m_ppBuffers;
                 pSample->m_ppBuffers = NULL;
                 pSample->m_nNumBuffers = 0;
                 pSample->m_nFlags = 0;
@@ -3517,7 +3517,7 @@ unsigned long SOUNDAPI_DuplicateLoad(unsigned long nSound, SOUNDAPI_TYPE nNewTyp
                 DSoundError(hResult, __FILE__, __LINE__);
             if (FAILED(hResult))
             {
-                delete pSample->m_ppBuffers;
+                delete[] pSample->m_ppBuffers;
                 pSample->m_ppBuffers = NULL;
                 pSample->m_nNumBuffers = 0;
                 pSample->m_nFlags = 0;
@@ -3537,7 +3537,7 @@ unsigned long SOUNDAPI_DuplicateLoad(unsigned long nSound, SOUNDAPI_TYPE nNewTyp
 
 
             CHECK_DSOUND(pSample->m_ppBuffers[1]->Unlock(pPart1, nPart1, pPart2, nPart2));
-            delete pData;
+            delete[] pData;
         }
         else
         {
@@ -3594,7 +3594,7 @@ unsigned long SOUNDAPI_DuplicateLoad(unsigned long nSound, SOUNDAPI_TYPE nNewTyp
                         DSoundError(hResult, __FILE__, __LINE__);
                     if (FAILED(hResult))
                     {
-                        delete pSample->m_ppBuffers;
+                        delete[] pSample->m_ppBuffers;
                         pSample->m_ppBuffers = NULL;
                         pSample->m_nNumBuffers = 0;
                         pSample->m_nFlags = 0;
@@ -3641,7 +3641,7 @@ void SOUNDAPI_Unload(unsigned long nSound)
                         pSample->m_ppDuplicates[i]->Release();
                     }
                 }
-                delete pSample->m_ppDuplicates;
+                delete[] pSample->m_ppDuplicates;
                 pSample->m_ppDuplicates = NULL;
                 pSample->m_nNumDuplicates = 0;
                 pSample->m_nDuplicatesUsed = 0;
@@ -3677,7 +3677,7 @@ void SOUNDAPI_Unload(unsigned long nSound)
                 }
                 if (nFlags & SOUNDFLAG_STREAM)
                 {
-                    delete pSample->m_pStreamBuffer;
+                    delete[] pSample->m_pStreamBuffer;
                     if ((nFlags & SOUNDFLAG_OGG) && pSample->m_cOggSource.m_hFile != NULL)
                     {
                         ov_clear(&pSample->m_cOggFile);
@@ -3689,7 +3689,7 @@ void SOUNDAPI_Unload(unsigned long nSound)
                         mmioClose(pSample->m_hWaveFile, 0);
                     }
                 }
-                delete pSample->m_ppBuffers;
+                delete[] pSample->m_ppBuffers;
                 pSample->m_ppBuffers = NULL;
             }
         }
@@ -4024,7 +4024,7 @@ unsigned long SOUNDAPI_Play(unsigned long nSound, bool bLoop, bool bMute)
                         }
                     }
                 }
-                delete pData;
+                delete[] pData;
                 if (!bFilled)
                     return SOUND_INVALID;
             }
@@ -7628,7 +7628,7 @@ void UpdateSample(unsigned long nSound)
         } while (nCount != 0);
         if (nRead == 0)
         {
-            delete pSample->m_pStreamBuffer;
+            delete[] pSample->m_pStreamBuffer;
             pSample->m_pStreamBuffer = NULL;
             if (pSample->m_cOggSource.m_hFile != NULL)
             {
@@ -7644,7 +7644,7 @@ void UpdateSample(unsigned long nSound)
     {
         if (mmioRead(pSample->m_hWaveFile, (HPSTR)pSample->m_pStreamBuffer, nChunk) == 0)
         {
-            delete pSample->m_pStreamBuffer;
+            delete[] pSample->m_pStreamBuffer;
             pSample->m_pStreamBuffer = NULL;
             if (pSample->m_cOggSource.m_hFile != NULL)
             {

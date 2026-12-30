@@ -1670,7 +1670,7 @@ static bool bDontFreePCSoundCue = false;
 // PC 0x00678920
 CWaveBank::CWaveBank()
 {
-    m_pData = (CWaveBankData*)operator new(sizeof(CWaveBankData));
+    m_pData = new CWaveBankData;
     if (m_pData != NULL)
     {
         memset(m_pData, 0, sizeof(CWaveBankData));

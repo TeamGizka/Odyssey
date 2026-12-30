@@ -54,17 +54,14 @@ CExoString CNameGen::GetRandomName()
     int nSecond;
     int nThird;
     int nCount;
-    BOOL bNewName;
-    int nLetterCount;
-    BOOL bDone;
     float fRandom;
 
-    bNewName = TRUE;
-    nLetterCount = m_pRes->GetLTRHeaderPtr()->m_nLetterCount;
+    BOOL bNewName = TRUE;
+    int nLetterCount = m_pRes->GetLTRHeaderPtr()->m_nLetterCount;
     nFirst = 0;
     nThird = 0;
     nCount = 0;
-    bDone = FALSE;
+    BOOL bDone = FALSE;
     nSecond = 0;
 
     do
@@ -173,7 +170,7 @@ CExoString CNameGen::GetRandomName()
         }
     } while (!bDone);
 
-    szName[nCount] = 0;
+    szName[nCount] = '\0';
     szName[0] = toupper(szName[0]);
     sFilterName = szName;
 
@@ -212,6 +209,9 @@ CExoString CNameGen::GetRandomName()
     }
     return sFilterName;
 }
+//
+//
+//
 
 //
 //
@@ -242,7 +242,7 @@ CExoString CNameGen::GetRandomName(unsigned short nRace, unsigned char nGender)
             sTable = "japan";
             break;
         default:
-            return CExoString("");
+            return "";
         }
 
         if (nRace != NAMEGEN_RACE_FAMILIAR && nRace != NAMEGEN_RACE_ANIMAL)
@@ -259,13 +259,13 @@ CExoString CNameGen::GetRandomName(unsigned short nRace, unsigned char nGender)
                 sTable = sTable + "l";
                 break;
             default:
-                return CExoString("");
+                return "";
             }
         }
 
         if (!LoadNameTable(sTable))
         {
-            return CExoString("");
+            return "";
         }
         m_nRace = nRace;
         m_nGender = nGender;

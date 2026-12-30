@@ -83,13 +83,10 @@ enum ExoResourceType
     RESTYPE_BIF = 9998, RESTYPE_KEY = 9999
 };
 
-
 #define RESTYPE_RSV 3009
 #define LTR_FILE_TYPE                    0x2052544C
 #define LTR_FILE_VERSION                 0x302E3156
-
 #define RESTYPE_INVALID 0xFFFF
-
 
 #define RESTYPE_BIC 2015
 #define RESTYPE_RES 0
@@ -133,11 +130,14 @@ enum ExoResourceType
 #define RESID_SOURCE_RESOURCE_IMAGE      1
 #define RESID_SOURCE_ENCAPSULATED        2
 #define RESID_SOURCE_DIRECTORY           3
+#define RESID_SOURCE_SHIFT               30
+#define RESID_SOURCE_MASK                0xC0000000
 #define RES_STATUS_FROM_RAW              0x0008
 #define RES_STATUS_PINNED                0x0010
 #define RES_STATUS_DEMANDED_IN_OLD_TABLE 0x0100
 #define RES_STATUS_ORPHANED              0x0200
 #define RES_FREE_CHUNK_SIZE              0x100000
+#define RES_MIN_TOTAL_MEMORY             0x1000000
 #define RES_HEADER_DATA_SIZE             10
 #define RESTYPE_AOE 3009
 #define RESTYPE_APL 3014
@@ -177,17 +177,17 @@ public:
     void CopyToString(CExoString& sString) const;
     BOOL IsValid() const;
     unsigned char GetLength() const;
-    int operator==(const CResRef& other) const;
-    int operator==(char* pString) const;
-    int operator!=(char* pString) const;
+    BOOL operator==(const CResRef& other) const;
+    BOOL operator==(char* pString) const;
+    BOOL operator!=(char* pString) const;
     CResRef operator=(const CResRef& other);
     CResRef operator=(unsigned char* pResRef);
     CResRef operator=(char* pString);
     CResRef operator=(const CExoString& sString);
     CResRef operator+=(const CExoString& sString);
-    int operator!=(const CResRef& other) const;
-    int operator==(const CExoString& sString) const;
-    int operator!=(const CExoString& sString) const;
+    BOOL operator!=(const CResRef& other) const;
+    BOOL operator==(const CExoString& sString) const;
+    BOOL operator!=(const CExoString& sString) const;
     int operator!();
 
     unsigned char m_resRef[RESREF_LENGTH];
@@ -655,7 +655,7 @@ public:
     virtual ~CResTXI();
     virtual BOOL OnResourceFreed();
     virtual BOOL OnResourceServiced();
-    void* GetTXIDataPtr();
+    unsigned char* GetTXIDataPtr();
     unsigned long GetTXISize();
     BOOL IsLoaded();
 

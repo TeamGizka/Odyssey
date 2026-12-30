@@ -19,8 +19,8 @@
 #include "fafinterp.h"
 
 #define ANIMBASE_MIN_ORIENTATION    0.0001f
-#define ANIMBASE_ATTACH_FLAGS       3
 #define ANIMATION_FLAGS_VISEMES     6
+//
 //
 
 char* CAnimBase::ANIMATION_NAME_DEFAULT = "pause1";
@@ -44,7 +44,7 @@ void CAnimBase::AttachToScene(CAurScene* pScene)
 {
     if (m_pModel)
     {
-        m_pModel->AttachToScene(pScene, ANIMBASE_ATTACH_FLAGS);
+        m_pModel->AttachToScene(pScene);
     }
 }
 

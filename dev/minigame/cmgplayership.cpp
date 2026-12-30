@@ -161,7 +161,7 @@ bool CMGPlayerShip::LoadReticle(CResRef cResRef)
     {
         m_pReticle->SetObjectScale(m_fReticleScale, true);
         m_cReticleResRef = cResRef;
-        m_pReticle->AttachToScene(g_pScene, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+        m_pReticle->AttachToScene(g_pScene);
     }
     else
     {
@@ -460,7 +460,7 @@ bool CMGPlayerShip::TakeDamage(int nDamage)
 
         if (m_pReticle != NULL)
         {
-            m_pReticle->AttachToScene(NULL, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+            m_pReticle->AttachToScene(NULL);
         }
 
         m_nNumDeaths++;
@@ -508,7 +508,7 @@ void CMGPlayerShip::HideReticle()
 {
     if (m_pReticle != NULL)
     {
-        m_pReticle->AttachToScene(NULL, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+        m_pReticle->AttachToScene(NULL);
     }
 }
 
@@ -591,7 +591,7 @@ void CMGPlayerShip::Activate()
     m_fPitch = 0.0f;
     m_fTargetRoll = 0.0f;
     m_pModel->SetPosition(vPosition);
-    m_pModel->AttachToScene(g_pScene, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+    m_pModel->AttachToScene(g_pScene);
     m_pModel->SetObjectScale(m_fModelScale, true);
 
     CPanelMGInGameStats* pPanel = (CPanelMGInGameStats*)g_pAppBase->GetGuiManager()->m_pMGInGameStats;
@@ -658,7 +658,7 @@ void CMGPlayerShip::ShowReticle()
 {
     if (m_pReticle != NULL)
     {
-        m_pReticle->AttachToScene(g_pScene, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+        m_pReticle->AttachToScene(g_pScene);
     }
 }
 

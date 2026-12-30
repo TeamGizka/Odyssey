@@ -22,8 +22,8 @@
 #define ANIMATION_LOOPING           2
 #define ANIMATION_HOLD_AND_BLOCK    67
 #define ANIMATION_PAUSED            64
-#define ANIMBASE_ATTACH_FLAGS       3
 #define CREATURE_EMOTION_STUNT      6
+//
 
 //
 //
@@ -544,19 +544,19 @@ BOOL CCutsceneStuntModelManager::AttachProp(CExoString& sPropTag, CExoString& sA
             else if (pObject->GetAnimBase())
             {
                 pProp->m_pModel = pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
-                pProp->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->AttachToObject(pProp->m_pModel, sPart.CStr(), 0, ANIMBASE_ATTACH_FLAGS);
+                pProp->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->AttachToObject(pProp->m_pModel, sPart.CStr(), 0);
                 pProp->m_sAttachPart = sPart;
                 bResult = TRUE;
             }
         }
         else if (pTarget->m_bProp)
         {
-            pProp->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->AttachToObject(pTarget->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY), sPart.CStr(), 0, ANIMBASE_ATTACH_FLAGS);
+            pProp->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->AttachToObject(pTarget->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY), sPart.CStr(), 0);
             pProp->m_sAttachPart = sPart;
         }
         else
         {
-            pProp->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->AttachToObject(pProp->m_pModel, sPart.CStr(), 0, ANIMBASE_ATTACH_FLAGS);
+            pProp->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->AttachToObject(pProp->m_pModel, sPart.CStr(), 0);
             pProp->m_sAttachPart = sPart;
         }
     }
@@ -574,7 +574,7 @@ BOOL CCutsceneStuntModelManager::DetachProp(CExoString& sPropTag)
     CCutsceneStuntModel* pProp = FindStuntModelByStuntTag(sPropTag);
     if (pProp && pProp->m_pAnimBase)
     {
-        pProp->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->AttachToObject(NULL, NULL, 0, ANIMBASE_ATTACH_FLAGS);
+        pProp->m_pAnimBase->GetModel(CANIMBASE_CREATURE_BODY)->AttachToObject(NULL, NULL, 0);
         pProp->m_sAttachPart = "";
         bResult = TRUE;
     }

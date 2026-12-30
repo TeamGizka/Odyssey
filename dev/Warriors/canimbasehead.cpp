@@ -17,11 +17,11 @@
 #include "cappbase.h"
 #include "fafinterp.h"
 
-#define ANIMBASE_ATTACH_FLAGS       3
 #define ANIMBASE_HEAD_NODE          "SPINBONE3"
 #define ANIMATION_FLAGS_VISEMES     6
 #define ANIMATION_FLAG_QUEUE        0x0020
 #define ANIMATION_FLAG_NO_PART_GOB_RESET 0x4000
+//
 //
 
 //
@@ -76,7 +76,7 @@ BOOL CAnimBaseHead::LoadModel(CResRef cResRef, unsigned char nType)
         }
         if (m_pHeadModel)
         {
-            m_pHeadModel->AttachToObject(m_pModel, ANIMBASE_HEAD_NODE, 0, ANIMBASE_ATTACH_FLAGS);
+            m_pHeadModel->AttachToObject(m_pModel, ANIMBASE_HEAD_NODE, 0);
         }
         cResRef.CopyToString(szModel);
         return TRUE;
@@ -88,7 +88,7 @@ BOOL CAnimBaseHead::LoadModel(CResRef cResRef, unsigned char nType)
             return FALSE;
         }
         m_cHeadResRef = cResRef;
-        m_pHeadModel->AttachToObject(m_pModel, ANIMBASE_HEAD_NODE, 0, ANIMBASE_ATTACH_FLAGS);
+        m_pHeadModel->AttachToObject(m_pModel, ANIMBASE_HEAD_NODE, 0);
         return TRUE;
     }
     return FALSE;
@@ -277,7 +277,7 @@ void CAnimBaseHead::UnloadModel(unsigned char nModel)
 {
     if (m_pHeadModel && nModel == CANIMBASE_CREATURE_HEAD)
     {
-        m_pHeadModel->AttachToObject(NULL, NULL, 0, ANIMBASE_ATTACH_FLAGS);
+        m_pHeadModel->AttachToObject(NULL, NULL, 0);
         delete m_pHeadModel;
         m_pHeadModel = NULL;
     }

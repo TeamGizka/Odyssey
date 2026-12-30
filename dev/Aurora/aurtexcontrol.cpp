@@ -68,7 +68,6 @@ float FloatInterpolate(float* pfValues, float fX, float fY, int nWidth,
 
 // PC 0x0061C860
 TextureController::TextureController(CAurTexture* pTexture)
-    : m_lstChannelScale(), m_lstChannelTranslate()
 {
     m_pTexture = pTexture;
     m_pImage = NULL;
@@ -78,6 +77,7 @@ TextureController::TextureController(CAurTexture* pTexture)
     m_fDistortAmplitude = 5.0f;
     m_fDistortSpeed = 1.0f;
 }
+//
 
 // PC 0x0061AF40
 TextureController::~TextureController()

@@ -77,7 +77,7 @@ OpenResource::~OpenResource()
 {
     if (m_pBuffer != NULL)
     {
-        delete m_pBuffer;
+        delete[] m_pBuffer;
         m_pBuffer = NULL;
     }
 }

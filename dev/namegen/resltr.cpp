@@ -228,14 +228,14 @@ BOOL CResLTR::OnResourceServiced()
         }
     }
 
-    pData = (unsigned char*)((LTRHeader*)m_pResource + 1);
+    pData = (unsigned char*)m_pResource + sizeof(LTRHeader);
     m_pData = pData;
-    memcpy(m_pnLetterTable, pData, m_pLTRData->m_nLetterCount * sizeof(float));
-    unsigned long nTableSize = m_pLTRData->m_nLetterCount * sizeof(float);
-    memcpy(m_pnLetterTable2, &pData[nTableSize], nTableSize);
-    nOffset = m_pLTRData->m_nLetterCount * sizeof(float) + nTableSize;
-    memcpy(m_pnLetterTable3, &pData[nOffset],
-           m_pLTRData->m_nLetterCount * sizeof(float));
+    nOffset = 0;
+    memcpy(m_pnLetterTable, &pData[nOffset], m_pLTRData->m_nLetterCount * sizeof(float));
+    nOffset += m_pLTRData->m_nLetterCount * sizeof(float);
+    memcpy(m_pnLetterTable2, &pData[nOffset], m_pLTRData->m_nLetterCount * sizeof(float));
+    nOffset += m_pLTRData->m_nLetterCount * sizeof(float);
+    memcpy(m_pnLetterTable3, &pData[nOffset], m_pLTRData->m_nLetterCount * sizeof(float));
     nOffset += m_pLTRData->m_nLetterCount * sizeof(float);
     for (i = 0; i < m_pLTRData->m_nLetterCount; ++i)
     {

@@ -1098,7 +1098,7 @@ void CPlayerCreature::Transform(int nAppearance, int nHeadType)
     {
         CAurCamera* pCamera = g_pAppBase->GetCampaign()->GetCamera();
         CAurScene* pScene = GetArea()->GetScene();
-        pCamera->AttachToScene(pScene, 3);
+        pCamera->AttachToScene(pScene);
         g_pAppBase->AttachPlayerCreatureToArea(pCamera);
         m_pCamTransitionManager->ReAttachPlayer();
         CPanelCombatHealth* pPanel = g_pAppBase->GetGuiManager()->GetCombatHealth();
@@ -1182,7 +1182,7 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
     }
     EXOWARNING(GetAnimBase(), "CArea::ActivateArea(): No AnimBase for PLAYER! Crashy crashy!");
     CAurCamera* pCamera = g_pAppBase->GetCampaign()->GetCamera();
-    pCamera->AttachToScene(pArea->GetScene(), 3);
+    pCamera->AttachToScene(pArea->GetScene());
     g_pAppBase->AttachPlayerCreatureToArea(pCamera);
     CPanelCombatHealth* pHealth = g_pAppBase->GetGuiManager()->GetCombatHealth();
     if (pHealth)

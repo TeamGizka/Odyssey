@@ -15,7 +15,7 @@ CRes2DA::~CRes2DA()
 {
 }
 
-void* CRes2DA::Get2DADataPtr()
+unsigned char* CRes2DA::Get2DADataPtr()
 {
     return m_p2DAData;
 }
@@ -73,7 +73,7 @@ BOOL CRes2DA::OnResourceServiced()
         return FALSE;
     }
 
-    m_p2DAData = pData + 2;
+    m_p2DAData = (unsigned char*)(pData + 2);
     m_bLoaded = TRUE;
     return TRUE;
 }

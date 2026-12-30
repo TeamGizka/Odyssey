@@ -4567,7 +4567,7 @@ int CVirtualMachineCommands::ExecuteCommandAttachObjectToObject(int nCommandId, 
             EXOWARNING(pPart != NULL, "Not a valid partname!");
             if (pModelA != NULL && pPart != NULL)
             {
-                pModelA->AttachToPart(pModelB, pPart, 0, 3);
+                pModelA->AttachToPart(pModelB, pPart, 0);
                 bAttached = TRUE;
             }
         }
@@ -5170,7 +5170,7 @@ int CVirtualMachineCommands::ExecuteCommandDetachObject(int nCommandId, int nPar
         Gob* pModel = pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
         if (pModel != NULL)
         {
-            pModel->AttachToObject(NULL, NULL, 0, 3);
+            pModel->AttachToObject(NULL, NULL, 0);
         }
     }
     return 0;

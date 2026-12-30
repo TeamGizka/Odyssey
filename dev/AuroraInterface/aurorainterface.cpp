@@ -241,13 +241,12 @@ void CAuroraInterface::RequestModel(char* szName)
 // PC 0x005D6B10
 unsigned char* CAuroraInterface::GetRaster(char* szName, int* pnWidth, int* pnHeight, int* pnBytesPerPixel)
 {
-    CAuroraTexture* pTexture;
     unsigned long nWidth;
     unsigned long nHeight;
     unsigned char nBitsPerPixel;
     unsigned int nBpp;
 
-    pTexture = new CAuroraTexture(szName, FALSE);
+    CAuroraTexture* pTexture = new CAuroraTexture(szName, FALSE);
     if (pTexture == NULL)
     {
         return NULL;
@@ -264,6 +263,7 @@ unsigned char* CAuroraInterface::GetRaster(char* szName, int* pnWidth, int* pnHe
     *pnBytesPerPixel = nBpp >> 3;
     return pTexture->GetTextureDataPtr();
 }
+//
 
 // PC 0x005D6BF0
 void CAuroraInterface::ReleaseRaster(void* pRaster, int nDataSize, int nTXISize, bool bProcessed, bool bCompressed,

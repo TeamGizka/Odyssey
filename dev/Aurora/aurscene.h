@@ -135,7 +135,7 @@ public:
     virtual void GetFogRange(float& fNear, float& fFar) = 0;
     virtual void SetFogRange(float fNear, float fFar) = 0;
     virtual void SetSceneFocus(Vector vFocus) = 0;
-    virtual unsigned char SetGeomFadeProperties(int nFade) = 0;
+    virtual bool SetGeomFadeProperties(int nProperties) = 0;
     virtual bool IsGeomFadeEnabled() = 0;
     virtual int GetObjectCount() = 0;
     virtual int GetNumRooms() = 0;
@@ -235,7 +235,7 @@ public:
         m_fFogFar = fFar;
     }
     virtual void SetSceneFocus(Vector vFocus) { m_vSceneFocus = vFocus; }  // PC 0x005EF1B0
-    virtual unsigned char SetGeomFadeProperties(int nProperties);
+    virtual bool SetGeomFadeProperties(int nProperties);
     virtual bool IsGeomFadeEnabled() { return geomFadeEnabled == ENABLE_FADE ? true : false; }  // PC 0x005EF1D0
     virtual int GetObjectCount() { return m_alstObjects[0].m_nCount + m_alstObjects[1].m_nCount; }  // PC 0x005EF1E0
     virtual int GetNumRooms();
@@ -256,7 +256,7 @@ public:
     virtual int SaveVisibility(char* sPath, char* sName);
     virtual int LoadVisibility(char* sName);
     virtual void DoVisibilityTests(List<ISortedRenderable*>* pRenderables, List<int>& lstVisible);
-    virtual void AddObject(CAurObject* pObject) { ChildAdd((Gob*)pObject, 1, 3); }  // PC 0x005EF1F0
+    virtual void AddObject(CAurObject* pObject) { ChildAdd((Gob*)pObject); }  // PC 0x005EF1F0
     virtual void AllowRoomLoading(bool bAllow) { m_bAllowRoomLoading = bAllow; }  // PC 0x005EF210
     // PC 0x005EF220
     virtual void GetOceanWaveHeights(float& f0, float& f1, float& f2, float& f3)
@@ -390,14 +390,14 @@ public:
         }
         m_pOceanMaterial = pMaterial;
     }
-    virtual void ChildAdd(Gob* pGob, int nList, int nFlags);
+    virtual void ChildAdd(Gob* pGob, int nList = 1, int nFlags = AUR_PROPAGATE_ALL);
     virtual void ChildRemove(Gob* pGob);
     virtual void RenderShadows();
     virtual void RenderStaticGeometry();
     virtual void RenderLensFlares();
     virtual void RenderOceanPlane();
     virtual void RenderMotionBlur();
-    virtual Vector GetWindVector(Vector vPosition, float fRadius);
+    virtual Vector GetWindVector(Vector vPosition, float fScale);
     virtual void DoMeshBuckets();
     virtual void DoBlurBuckets();
     virtual void DoPreRendering(List<int>* pVisible);

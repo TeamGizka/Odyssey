@@ -1745,7 +1745,7 @@ void CExoKeyTable::DestroyTable()
     {
         if (m_pEntries[i].m_pRes != NULL)
         {
-            if ((m_pEntries[i].m_nResId & 0xC0000000) != 0x40000000)
+            if ((m_pEntries[i].m_nResId & RESID_SOURCE_MASK) != (RESID_SOURCE_RESOURCE_IMAGE << RESID_SOURCE_SHIFT))
             {
                 g_pExoResMan->GetKeyEntry(m_pEntries[i].m_resRef, m_pEntries[i].m_nType, &pKeyTable, &pKeyEntry);
             }

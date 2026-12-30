@@ -86,7 +86,7 @@ BOOL CResTGA::OnResourceFreed()
 {
     if (m_bDataOwned && m_pTGAData)
     {
-        delete m_pTGAData;
+        delete[] m_pTGAData;
     }
 
     m_bDataOwned = FALSE;

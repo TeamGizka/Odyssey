@@ -1384,9 +1384,9 @@ public:
     virtual int SetCanDownSample(char bCanDownSample);
     virtual int SetTextureAttributes(char* sTexture, char* sAttributes);
     virtual int SetEnvironmentMap(char* sName);
-    virtual int AttachToScene(CAurScene* pScene, int nFlags);
-    virtual CAurBehavior* AttachToObject(CAurObject* pObject, char* sPart, int nFlags, int nType);
-    virtual CAurBehavior* AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags, int nPropagateFlags);
+    virtual int AttachToScene(CAurScene* pScene, int nFlags = AUR_PROPAGATE_ALL);
+    virtual CAurBehavior* AttachToObject(CAurObject* pObject, char* sPart, int nFlags, int nPropagateFlags = AUR_PROPAGATE_ALL);
+    virtual CAurBehavior* AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags, int nPropagateFlags = AUR_PROPAGATE_ALL);
     virtual void SetBehavior(CAurBehavior* pBehavior, bool bDelete = true);
     virtual Vector SetPosition(Vector vPosition);
     virtual Quaternion SetOrientation(Quaternion qOrientation);
@@ -1553,7 +1553,7 @@ public:
     virtual bool ISRIsTransparent();
     virtual float ISRGetDistance();
     virtual bool ISRIsGob() { return true; }
-    void SetScene(Scene* pScene, int nBucket, int nFlags);
+    void SetScene(Scene* pScene, int nBucket = 1, int nFlags = AUR_PROPAGATE_ALL);
     void BillBoard(Camera* pCamera);
     void ProcessGob();
     bool IsInCutscene();

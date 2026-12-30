@@ -30,7 +30,7 @@
 
 //
 #define LIGHT_PRIORITY_VISUAL_EFFECT    3
-#define ATTACH_FLAGS                3
+#define ATTACH_NO_ORIENTATION       3
 #define BUMPED_OUT_ALPHA            20
 #define BUMPED_OUT_SCALE            0.02f
 #define MOTION_BLUR_RATIO           0.75f
@@ -576,7 +576,7 @@ BOOL CVisualEffect::ShowVisualEffect(BOOL bForce)
                 }
                 if (m_pEffectModel)
                 {
-                    m_pEffectModel->AttachToScene(pTargetModel->GetScene(), ATTACH_FLAGS);
+                    m_pEffectModel->AttachToScene(pTargetModel->GetScene());
                     m_pEffectModel->AttachToObject(pTargetModel, "root", 0, 0);
                 }
             }
@@ -595,8 +595,8 @@ void CVisualEffect::HideVisualEffect()
     {
         if (m_pModel)
         {
-            m_pModel->AttachToObject(NULL, NULL, 0, ATTACH_FLAGS);
-            m_pModel->AttachToScene(NULL, ATTACH_FLAGS);
+            m_pModel->AttachToObject(NULL, NULL, 0);
+            m_pModel->AttachToScene(NULL);
         }
         RemoveBeam();
         RemoveHardCodedVisualEffect();
@@ -616,8 +616,8 @@ void CVisualEffect::RemoveBeam()
 {
     if (m_pEffectModel)
     {
-        m_pEffectModel->AttachToObject(NULL, NULL, 0, ATTACH_FLAGS);
-        m_pEffectModel->AttachToScene(NULL, ATTACH_FLAGS);
+        m_pEffectModel->AttachToObject(NULL, NULL, 0);
+        m_pEffectModel->AttachToScene(NULL);
     }
 }
 
@@ -1166,8 +1166,8 @@ void CVisualEffect::UnloadHardCodedVisualEffect()
 {
     if (m_pEffectModel)
     {
-        m_pEffectModel->AttachToObject(NULL, NULL, 0, ATTACH_FLAGS);
-        m_pEffectModel->AttachToScene(NULL, ATTACH_FLAGS);
+        m_pEffectModel->AttachToObject(NULL, NULL, 0);
+        m_pEffectModel->AttachToScene(NULL);
         delete m_pEffectModel;
         m_pEffectModel = NULL;
     }
@@ -1191,8 +1191,8 @@ void CVisualEffect::DetachVisualEffect()
     m_bAttached = FALSE;
     if (m_pArea == NULL && m_pModel)
     {
-        m_pModel->AttachToObject(NULL, NULL, 0, ATTACH_FLAGS);
-        m_pModel->AttachToScene(NULL, ATTACH_FLAGS);
+        m_pModel->AttachToObject(NULL, NULL, 0);
+        m_pModel->AttachToScene(NULL);
     }
     RemoveBeam();
 }
@@ -2063,13 +2063,13 @@ void CVisualEffect::AttachVFXModelToTargetModel(CAurObject* pEffectModel, CAurOb
     }
     if (pTargetModel)
     {
-        pEffectModel->AttachToScene(pTargetModel->GetScene(), ATTACH_FLAGS);
+        pEffectModel->AttachToScene(pTargetModel->GetScene());
     }
     if (bOrientationOff)
     {
         Quaternion qOrientation;
         Vector vPosition(0.0f, 0.0f, 0.0f);
-        pEffectModel->AttachToObject(pTargetModel, sNode.CStr(), ATTACH_FLAGS, 0);
+        pEffectModel->AttachToObject(pTargetModel, sNode.CStr(), ATTACH_NO_ORIENTATION, 0);
         pEffectModel->GetPartPosition("root", &vPosition, &qOrientation);
         pEffectModel->SetPartPosition("root", vPosition, Quaternion(1.0f, 0.0f, 0.0f, 0.0f));
     }

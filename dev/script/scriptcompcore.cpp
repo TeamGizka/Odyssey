@@ -222,7 +222,7 @@ int CScriptSourceFile::LoadScript(const CExoString& sFileName, char** ppScript, 
         return STRREF_CSCRIPTCOMPILER_ERROR_FILE_NOT_FOUND;
     }
 
-    *ppScript = m_pRes->GetNSSDataPtr();
+    *ppScript = (char*)m_pRes->GetNSSDataPtr();
     *pnScriptLength = m_pRes->GetNSSSize();
     return 0;
 }

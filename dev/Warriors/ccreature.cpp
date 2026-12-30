@@ -2982,7 +2982,7 @@ void CCreature::EquipWeapons(BOOL bForce)
         {
             CAnimBase* pAnimBase = GetAnimBase();
             Gob* pModel = pWeapon->GetModel(CANIMBASE_CREATURE_BODY);
-            pModel->AttachToPart(pAnimBase->GetModel(CANIMBASE_CREATURE_BODY), m_lWeaponHooks[nHook], 0, 3);
+            pModel->AttachToPart(pAnimBase->GetModel(CANIMBASE_CREATURE_BODY), m_lWeaponHooks[nHook], 0);
         }
     }
 
@@ -2997,7 +2997,7 @@ void CCreature::EquipWeapons(BOOL bForce)
         {
             CAnimBase* pAnimBase = GetAnimBase();
             Gob* pModel = pWeapon->GetModel(CANIMBASE_CREATURE_BODY);
-            pModel->AttachToPart(pAnimBase->GetModel(CANIMBASE_CREATURE_BODY), m_lWeaponHooks[nHook], 0, 3);
+            pModel->AttachToPart(pAnimBase->GetModel(CANIMBASE_CREATURE_BODY), m_lWeaponHooks[nHook], 0);
         }
         nWeapon++, nHook++;
     }
@@ -3024,7 +3024,7 @@ void CCreature::UnEquipWeapons()
             {
                 CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->GetWeapons()[nWeapon];
                 pWeapon->AttachToScene(NULL);
-                pWeapon->GetModel(CANIMBASE_CREATURE_BODY)->AttachToObject(NULL, NULL, 0, 3);
+                pWeapon->GetModel(CANIMBASE_CREATURE_BODY)->AttachToObject(NULL, NULL, 0);
             }
         }
         for (int nSecondary = 0; nSecondary < m_lStyles[m_nCurrentStyleIndex]->m_cSecondaryWeapon.m_nCount; nSecondary++)
@@ -3033,7 +3033,7 @@ void CCreature::UnEquipWeapons()
             {
                 CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->m_pSecondaryWeapons[nSecondary];
                 pWeapon->AttachToScene(NULL);
-                pWeapon->GetModel(CANIMBASE_CREATURE_BODY)->AttachToObject(NULL, NULL, 0, 3);
+                pWeapon->GetModel(CANIMBASE_CREATURE_BODY)->AttachToObject(NULL, NULL, 0);
             }
         }
         if (m_bAlwaysPacking == FALSE)

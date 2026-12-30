@@ -465,7 +465,7 @@ void AnimationParseField(void* pAnimation, char* sField)
 
 // PC 0x00608360
 Animation::Animation(char* sName)
-    : MaxTree(sName), m_lEvents()
+    : MaxTree(sName)
 {
     m_pBinaryData = NULL;
     m_nType = MAXTREE_ANIMATION_ID;

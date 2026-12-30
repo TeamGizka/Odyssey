@@ -166,7 +166,7 @@ CExoStringList::CExoStringList(CExoStringList* pList)
 {
     if (pList != NULL)
     {
-        int nCount = pList->m_nCount;
+        int nCount = pList->GetCount();
         m_nDuplicateMode = pList->m_nDuplicateMode;
         m_nSorted = pList->m_nSorted;
         m_nSize = pList->m_nSize;
@@ -374,7 +374,7 @@ CExoStringList& CExoStringList::operator=(CExoStringList& cList)
         }
         free(m_pStrings);
 
-        m_nCount = cList.m_nCount;
+        m_nCount = cList.GetCount();
         m_nSize = cList.m_nSize;
         m_nSorted = cList.m_nSorted;
         m_nDuplicateMode = cList.m_nDuplicateMode;

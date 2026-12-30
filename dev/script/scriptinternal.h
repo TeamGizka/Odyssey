@@ -452,7 +452,7 @@ public:
     virtual BOOL OnResourceFreed();
     virtual BOOL OnResourceServiced();
 
-    char* GetNSSDataPtr();
+    unsigned char* GetNSSDataPtr();
     unsigned long GetNSSSize();
     BOOL IsLoaded();
 

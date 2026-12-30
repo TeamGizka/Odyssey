@@ -141,37 +141,37 @@ void Detonate(CAurObject* pObject, char* sEvent, void* pData, void* pUserData)
 
 unsigned char MdlNodeEmitter::IsPointToPoint()
 {
-    unsigned char bPointToPoint = (unsigned char)m_EmitterFlags.m_bPointToPoint;
+    unsigned char bPointToPoint = m_EmitterFlags.m_bPointToPoint;
     return bPointToPoint;
 }
 
 unsigned char MdlNodeEmitter::IsPointToPointSel()
 {
-    unsigned char bPointToPointSel = (unsigned char)m_EmitterFlags.m_bPointToPointSel;
+    unsigned char bPointToPointSel = m_EmitterFlags.m_bPointToPointSel;
     return bPointToPointSel;
 }
 
 unsigned char MdlNodeEmitter::IsAffectedByWind()
 {
-    unsigned char bAffectedByWind = (unsigned char)m_EmitterFlags.m_bAffectedByWind;
+    unsigned char bAffectedByWind = m_EmitterFlags.m_bAffectedByWind;
     return bAffectedByWind;
 }
 
 unsigned char MdlNodeEmitter::IsTinted()
 {
-    unsigned char bTinted = (unsigned char)m_EmitterFlags.m_bTinted;
+    unsigned char bTinted = m_EmitterFlags.m_bTinted;
     return bTinted;
 }
 
 unsigned char MdlNodeEmitter::IsBouncing()
 {
-    unsigned char bBouncing = (unsigned char)m_EmitterFlags.m_bBouncing;
+    unsigned char bBouncing = m_EmitterFlags.m_bBouncing;
     return bBouncing;
 }
 
 unsigned char MdlNodeEmitter::IsInheriting()
 {
-    unsigned char bInheriting = (unsigned char)m_EmitterFlags.m_bInheriting;
+    unsigned char bInheriting = m_EmitterFlags.m_bInheriting;
     return bInheriting;
 }
 
@@ -183,19 +183,19 @@ bool PartEmitter::IsInheritingLocal()
 // PC 0x0062FA50
 unsigned char MdlNodeEmitter::IsAlwaysAnimating()
 {
-    unsigned char bAlwaysAnimating = (unsigned char)m_EmitterFlags.m_bAlwaysAnimating;
+    unsigned char bAlwaysAnimating = m_EmitterFlags.m_bAlwaysAnimating;
     return bAlwaysAnimating;
 }
 // PC 0x0062FA60
 unsigned char MdlNodeEmitter::IsSortedAsRenderable()
 {
-    unsigned char bSortedAsRenderable = (unsigned char)m_EmitterFlags.m_bSortedAsRenderable;
+    unsigned char bSortedAsRenderable = m_EmitterFlags.m_bSortedAsRenderable;
     return bSortedAsRenderable;
 }
 // PC 0x0062FA70
 unsigned char MdlNodeEmitter::IsSortedAsParticle()
 {
-    unsigned char bSortedAsParticle = (unsigned char)m_EmitterFlags.m_bSortedAsParticle;
+    unsigned char bSortedAsParticle = m_EmitterFlags.m_bSortedAsParticle;
     return bSortedAsParticle;
 }
 // PC 0x0062FA80
@@ -529,7 +529,7 @@ void ChunkyParticle::initialize(PartEmitter* pEmitter, float fTime, float fScale
 
     if (m_pGob != NULL)
     {
-        m_pGob->AttachToScene(currentscene, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+        m_pGob->AttachToScene(currentscene);
         m_pGob->SetObjectScale(fScale, true);
         m_pGob->PlayAnimation("impact", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f);
         m_pGob->SetPosition(m_vPosition);
@@ -2350,7 +2350,7 @@ void PartEmitter::chkParticleLife(float fTimeStep)
                         Gob* pGob = ((ChunkyParticle*)pParticle)->m_pGob;
                         if (pGob != NULL)
                         {
-                            pGob->AttachToScene(NULL, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+                            pGob->AttachToScene(NULL);
                         }
                     }
                     m_lstActive.m_nCount--;
@@ -2485,7 +2485,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
                         Gob* pGob = ((ChunkyParticle*)pParticle)->m_pGob;
                         if (pGob != NULL)
                         {
-                            pGob->AttachToScene(NULL, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+                            pGob->AttachToScene(NULL);
                         }
                     }
                     m_lstActive.m_nCount--;

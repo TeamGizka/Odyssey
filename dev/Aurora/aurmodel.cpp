@@ -1250,8 +1250,8 @@ MdlNodeAABB* MdlNode::AsMdlNodeAABB()
 {
     if ((m_nNodeType & MDLNODE_AABB_ID) == MDLNODE_AABB_ID)
         return (MdlNodeAABB*)this;
-    else
-        return NULL;
+
+    return NULL;
 }
 
 // PC 0x0059D030
@@ -1259,8 +1259,8 @@ MdlNodeGob* MdlNode::AsMdlNodeGob()
 {
     if ((m_nNodeType & MDLNODE_GOB_ID) == MDLNODE_GOB_ID)
         return (MdlNodeGob*)this;
-    else
-        return NULL;
+
+    return NULL;
 }
 
 // PC 0x0059D050
@@ -1268,8 +1268,8 @@ MdlNodeCollision* MdlNode::AsMdlNodeCollision()
 {
     if ((m_nNodeType & MDLNODE_COLLISION_ID) == MDLNODE_COLLISION_ID)
         return (MdlNodeCollision*)this;
-    else
-        return NULL;
+
+    return NULL;
 }
 
 // PC 0x0059D070
@@ -1277,8 +1277,8 @@ MdlNodeCollisionSphere* MdlNode::AsMdlNodeCollisionSphere()
 {
     if ((m_nNodeType & MDLNODE_COLLISIONSPHERE_ID) == MDLNODE_COLLISIONSPHERE_ID)
         return (MdlNodeCollisionSphere*)this;
-    else
-        return NULL;
+
+    return NULL;
 }
 
 // PC 0x0059D090
@@ -1286,8 +1286,8 @@ MdlNodeCollisionCapsule* MdlNode::AsMdlNodeCollisionCapsule()
 {
     if ((m_nNodeType & MDLNODE_COLLISIONCAPSULE_ID) == MDLNODE_COLLISIONCAPSULE_ID)
         return (MdlNodeCollisionCapsule*)this;
-    else
-        return NULL;
+
+    return NULL;
 }
 
 // PC 0x0059D0B0
@@ -1295,8 +1295,8 @@ MdlNodeCollisionLozenge* MdlNode::AsMdlNodeCollisionLozenge()
 {
     if ((m_nNodeType & MDLNODE_COLLISIONLOZENGE_ID) == MDLNODE_COLLISIONLOZENGE_ID)
         return (MdlNodeCollisionLozenge*)this;
-    else
-        return NULL;
+
+    return NULL;
 }
 
 // PC 0x0059D0D0
@@ -1304,8 +1304,8 @@ MdlNodeCamera* MdlNode::AsMdlNodeCamera()
 {
     if ((m_nNodeType & MDLNODE_CAMERA_ID) == MDLNODE_CAMERA_ID)
         return (MdlNodeCamera*)this;
-    else
-        return NULL;
+
+    return NULL;
 }
 
 // PC 0x0059D0E0
@@ -1313,8 +1313,8 @@ MdlNodeCloth* MdlNode::AsMdlNodeCloth()
 {
     if ((m_nNodeType & MDLNODE_CLOTH_ID) == MDLNODE_CLOTH_ID)
         return (MdlNodeCloth*)this;
-    else
-        return NULL;
+
+    return NULL;
 }
 
 // PC 0x0059D100
@@ -1322,8 +1322,8 @@ MdlNodeWeaponTrail* MdlNode::AsMdlNodeWeaponTrail()
 {
     if ((m_nNodeType & MDLNODE_WEAPONTRAIL_ID) == MDLNODE_WEAPONTRAIL_ID)
         return (MdlNodeWeaponTrail*)this;
-    else
-        return NULL;
+
+    return NULL;
 }
 
 // PC 0x0059D120
@@ -1331,8 +1331,8 @@ MdlNodeEmitter* MdlNode::AsMdlNodeEmitter()
 {
     if ((m_nNodeType & MDLNODE_EMITTER_ID) == MDLNODE_EMITTER_ID)
         return (MdlNodeEmitter*)this;
-    else
-        return NULL;
+
+    return NULL;
 }
 
 // PC 0x0059D130
@@ -1340,8 +1340,8 @@ MdlNodeLight* MdlNode::AsMdlNodeLight()
 {
     if ((m_nNodeType & MDLNODE_LIGHT_ID) == MDLNODE_LIGHT_ID)
         return (MdlNodeLight*)this;
-    else
-        return NULL;
+
+    return NULL;
 }
 
 // PC 0x0059D140
@@ -1349,8 +1349,8 @@ MdlNodeReference* MdlNode::AsMdlNodeReference()
 {
     if ((m_nNodeType & MDLNODE_REFERENCE_ID) == MDLNODE_REFERENCE_ID)
         return (MdlNodeReference*)this;
-    else
-        return NULL;
+
+    return NULL;
 }
 
 // PC 0x0059D150
@@ -1358,8 +1358,8 @@ MdlNodeSkin* MdlNode::AsMdlNodeSkin()
 {
     if ((m_nNodeType & MDLNODE_SKIN_ID) == MDLNODE_SKIN_ID)
         return (MdlNodeSkin*)this;
-    else
-        return NULL;
+
+    return NULL;
 }
 
 MdlNodeTrigger* MdlNode::AsMdlNodeTrigger()
@@ -1375,8 +1375,8 @@ MdlNodeTriMesh* MdlNode::AsMdlNodeTriMesh()
 {
     if ((m_nNodeType & MDLNODE_TRIMESH_ID) == MDLNODE_TRIMESH_ID)
         return (MdlNodeTriMesh*)this;
-    else
-        return NULL;
+
+    return NULL;
 }
 
 // PC 0x0059D170
@@ -1384,8 +1384,8 @@ MdlNodeDanglyBone* MdlNode::AsMdlNodeDanglyBone()
 {
     if ((m_nNodeType & MDLNODE_DANGLYBONE_ID) == MDLNODE_DANGLYBONE_ID)
         return (MdlNodeDanglyBone*)this;
-    else
-        return NULL;
+
+    return NULL;
 }
 
 void MdlNodeDanglyBone::InternalDestructor()
@@ -1397,8 +1397,8 @@ MdlNodeAnim* MdlNode::AsMdlNodeAnim()
 {
     if ((m_nNodeType & MDLNODE_ANIM_ID) == MDLNODE_ANIM_ID)
         return (MdlNodeAnim*)this;
-    else
-        return NULL;
+
+    return NULL;
 }
 
 // PC 0x0059D1B0
@@ -2042,7 +2042,7 @@ bool MdlNodeTriMesh_PostProcess::HasTexIndices(int nChannel) const
 
 // PC 0x005B4100
 MdlNodeTriMesh::MdlNodeTriMesh(char* sName)
-    : MdlNode(sName), m_lFaces()
+    : MdlNode(sName)
 {
     m_nVertexStride = -1;
     m_nPositionOffset = -1;
@@ -2730,9 +2730,9 @@ Gob* FindGob(char* sName)
 {
     int nIndex = FindGobIdx(sName);
     if (nIndex < gobs.m_nCount &&
-        stricmp(gobs.m_pList[nIndex]->m_sName, sName) == 0)
+        stricmp(gobs[nIndex]->m_sName, sName) == 0)
     {
-        return gobs.m_pList[nIndex];
+        return gobs[nIndex];
     }
     return NULL;
 }
@@ -3020,7 +3020,7 @@ Gob::~Gob()
     --g_nCountOfGobs;
     DoIDEvent(AURORA_EVENT_DYING, 0);
     PlayAnimation(0, 1.0f, 0, 0.0f);
-    SetScene(0, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+    SetScene(0);
     SetBehavior(0);
     if (m_pRootPart)
     {
@@ -3642,17 +3642,17 @@ void Part::GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum, float fScal
         pPart->GetWorld(vPosition, qOrientation);
         MdlNodeTriMesh* pNode = pPart->m_pMdlNode->AsMdlNodeTriMesh();
         int nVertexPool = pNode->m_pModel->AsModel()->GetVertexPool();
-        int nBuffer = (int)D3DRender::LockPool(nVertexPool, 0, 0, D3DLOCK_READONLY);
+        unsigned char* pVertices = (unsigned char*)D3DRender::LockPool(nVertexPool, 0, 0, D3DLOCK_READONLY);
         for (int i = 0; i < pNode->m_lFaces.m_nCount; i++)
         {
             for (int j = 0; j < 3; j++)
             {
                 int nVertex = pNode->m_lFaces[i].m_anVertexIndices[j];
                 Vector vVertex;
-                float* pVertex = (float*)(nBuffer + pNode->m_nVertexOffset + pNode->m_nVertexStride * nVertex);
-                vVertex.m_fX = pVertex[0];
-                vVertex.m_fY = pVertex[1];
-                vVertex.m_fZ = pVertex[2];
+                Vector* pVertex = (Vector*)(pVertices + pNode->m_nVertexOffset + pNode->m_nVertexStride * nVertex);
+                vVertex.m_fX = pVertex->m_fX;
+                vVertex.m_fY = pVertex->m_fY;
+                vVertex.m_fZ = pVertex->m_fZ;
                 vVertex = vVertex * fLocalScale;
                 vVertex = vPosition + qOrientation * vVertex;
                 vVertex = -pPart->m_pAurObject->m_qOrientation * (vVertex - pPart->m_pAurObject->m_vPosition);
@@ -4766,13 +4766,13 @@ int Gob::SetEnvironmentMap(char* sName)
 Vector Gob::SetPosition(Vector vPosition)
 {
     m_vPosition = vPosition;
-    return vPosition;
+    return m_vPosition;
 }
 // PC 0x005A0830
 Quaternion Gob::SetOrientation(Quaternion qOrientation)
 {
     m_qOrientation = qOrientation;
-    return qOrientation;
+    return m_qOrientation;
 }
 
 // PC 0x005A8EB0
@@ -4867,13 +4867,13 @@ void Gob::SetBehavior(CAurBehavior* pBehavior, bool bDelete)
     }
 }
 // PC 0x005A0960
-CAurBehavior* Gob::AttachToObject(CAurObject* pObject, char* sPart, int nFlags, int nType)
+CAurBehavior* Gob::AttachToObject(CAurObject* pObject, char* sPart, int nFlags, int nPropagateFlags)
 {
     CAurPart* pPart;
     CAurBehavior* pBehavior = 0;
     if (pObject && (pPart = ((Gob*)pObject)->GetPart(sPart)))
     {
-        pBehavior = AttachToPart(pObject, pPart, nFlags, nType);
+        pBehavior = AttachToPart(pObject, pPart, nFlags, nPropagateFlags);
     }
     else
     {
@@ -5327,7 +5327,7 @@ void CreateReferenceObjects(Gob* pGob, Part* pPart)
     {
         pReference->m_pReferenceObject = MdlNodeReference::CreateReferenceObject(pReference->m_pMdlNode);
         if (pReference->m_pReferenceObject)
-            pReference->m_pReferenceObject->AttachToObject(pGob, pReference->Name(), ATTACH_NORMAL, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+            pReference->m_pReferenceObject->AttachToObject(pGob, pReference->Name(), ATTACH_NORMAL);
     }
     for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
         CreateReferenceObjects(pGob, pPart->m_lstChildren[i]);
@@ -5675,11 +5675,11 @@ void Gob::ReattachReference(CAurObject* pObject, char* sPart)
             {
                 if (pObject)
                 {
-                    pReference->m_pReferenceObject->AttachToObject(pObject, sPart, ATTACH_NORMAL, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+                    pReference->m_pReferenceObject->AttachToObject(pObject, sPart, ATTACH_NORMAL);
                 }
                 else
                 {
-                    pReference->m_pReferenceObject->AttachToObject(this, pReference->Name(), ATTACH_NORMAL, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+                    pReference->m_pReferenceObject->AttachToObject(this, pReference->Name(), ATTACH_NORMAL);
                 }
                 m_qOrientation = RotationArc(m_qOrientation.zdir(), pReference->m_pReferenceObject->GetPosition() - m_vPosition) * m_qOrientation;
             }
@@ -6025,14 +6025,14 @@ char* attach(char* sArguments)
     if (stricmp(sTarget, "null") == 0)
     {
         pGob->SetBehavior(NULL);
-        pGob->SetScene(NULL, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+        pGob->SetScene(NULL);
         return "unattached object from everything";
     }
 
     Scene* pScene = FindScene(sTarget);
     if (pScene != NULL)
     {
-        pGob->SetScene(pScene, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+        pGob->SetScene(pScene);
         return "Success.  Attached to scene.";
     }
 
@@ -6042,7 +6042,7 @@ char* attach(char* sArguments)
         safesprintf(returnvalue, sizeof(returnvalue), "Object '%s' not found.", sTarget);
         return returnvalue;
     }
-    if (pGob->AttachToObject(pTarget, sPart, ATTACH_NORMAL, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA) == NULL)
+    if (pGob->AttachToObject(pTarget, sPart, ATTACH_NORMAL) == NULL)
     {
         safesprintf(returnvalue, sizeof(returnvalue), "Invalid target for attachment: '%s %s'.", sTarget, sPart);
         return returnvalue;

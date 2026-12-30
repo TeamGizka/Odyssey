@@ -110,7 +110,7 @@ unsigned char* ImageDup(unsigned char* pImage, int nWidth, int nHeight, int nBPP
         nSize = nWidth * nHeight * nBPP;
     }
 
-    unsigned char* pCopy = (unsigned char*)operator new(nSize);
+    unsigned char* pCopy = new unsigned char[nSize];
     memcpy(pCopy, pImage, nSize);
     return pCopy;
 }
@@ -385,7 +385,6 @@ void ImageWriteTGA(char* sFileName, int nWidth, int nHeight, int nBPP,
 {
     TGAOutHeader header;
     int nSize;
-    unsigned char* pBuffer;
 
     header.nIDLength = 0;
     header.nColorMapType = 0;
@@ -405,13 +404,14 @@ void ImageWriteTGA(char* sFileName, int nWidth, int nHeight, int nBPP,
     FILE* pFile = fopen(sFileName, "wb");
     fwrite(&header, sizeof(header), 1, pFile);
     nSize = nBPP * nHeight * nWidth;
-    pBuffer = ImageDup(pImage, nWidth, nHeight, nBPP, FALSE);
+    unsigned char* pBuffer = ImageDup(pImage, nWidth, nHeight, nBPP, FALSE);
     ImageFlipY(pBuffer, nWidth, nHeight, nBPP);
     ImageFlipRB(pBuffer, nWidth, nHeight, nBPP);
     fwrite(pBuffer, 1, nSize, pFile);
-    operator delete(pBuffer);
+    delete[] pBuffer;
     fclose(pFile);
 }
+//
 
 void ImageWriteS3TC(FILE* pFile, int nWidth, int nHeight, int nBPP, float fScale, int nSize,
                     unsigned char* pImage)
@@ -649,7 +649,7 @@ int ImageReadTGAHeader(FILE* pFile, int* pnWidth, int* pnHeight, int* pnBPP)
     fread(&header, sizeof(header), 1, pFile);
     *pnWidth = header.nWidth;
     *pnHeight = header.nHeight;
-    *pnBPP = header.nBitsPerPixel >> 3;
+    *pnBPP = header.nBitsPerPixel / 8;
     return *pnBPP;
 }
 // PC 0x00619610
@@ -921,22 +921,22 @@ unsigned char ImageGetPerlinPixel(unsigned char** ppImages, int nRow, int nColum
 float ImageGetAlphaMean(unsigned char* pImage, int nWidth, int nHeight,
                         int nBPP)
 {
-    float fSum;
-    int nPixels;
     int i;
 
     if (nBPP < 4)
     {
         return 1.0f;
     }
-    fSum = 0.0f;
-    nPixels = nWidth * nHeight;
+    float fSum = 0.0f;
+    int nPixels = nWidth * nHeight;
     for (i = 0; i < nPixels; i++)
     {
         fSum += pImage[nBPP * i + 3] / 255.0f;
     }
     return fSum / nPixels;
 }
+//
+//
 // PC 0x00619BB0
 float ImageGetByteMean(unsigned char* pImage, int nWidth, int nHeight, int nBPP,
                        int nPitch)
