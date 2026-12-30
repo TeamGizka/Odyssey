@@ -20,6 +20,7 @@ da_library(Shared
   ResMan/ErfSource.cpp
   TlkString.cpp
   Messages/Message.cpp
+  BaseClasses/ECStringStream.cpp    # inferred
   Math/MatrixSquare.cpp
   GFFReader.cpp
   WorldDatabase/ResourceProxy.cpp
