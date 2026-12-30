@@ -52,7 +52,6 @@ const float EMITTER_SETTLED_SPEED_SQUARED = 0.5f;
 #define LIGHTNING_BRANCH_TILT 0.7853982f
 #define LIGHTNING_POSITION_TOLERANCE 0.001f
 #define LIGHTNING_MOVE_TOLERANCE 0.1
-extern int countfaces;
 extern int enableshadows;
 #define MIN_BIRTH_DISTANCE_SQUARED 2.25f
 
@@ -86,6 +85,7 @@ static DWORD RGBAFloatToIntSSE(float fRed, float fGreen, float fBlue, float fAlp
     return nColor;
 }
 
+//
 // The alpha of the object the emitter hangs on, or 1 when it has none
 static float GetObjectAlpha(CAurObject* pObject)
 {
@@ -2139,25 +2139,22 @@ void PartEmitter::CalculateRadius()
             m_fRadius += 2.0f * magnitude(m_pTarget->GetPosition() - m_vOrigin);
         }
 
-        float fSize;
         if (pNode->m_sChunkName[0] != 0)
         {
-            if (m_lstActive.m_nCount == 0)
+            if (m_lstActive.m_nCount != 0)
             {
-                goto Scale;
+                m_fRadius += static_cast<ChunkyParticle*>(m_lstActive[0])->m_pGob->m_fMinimumBoundingSphereRadius;
             }
-            fSize = static_cast<ChunkyParticle*>(m_lstActive[0])->m_pGob->m_fMinimumBoundingSphereRadius;
         }
         else
         {
-            fSize = m_fXSizeStart > m_fXSizeMid * 0.5f ? m_fXSizeStart : m_fXSizeMid * 0.5f;
+            float fSize = m_fXSizeStart > m_fXSizeMid * 0.5f ? m_fXSizeStart : m_fXSizeMid * 0.5f;
             fSize = fSize > m_fXSizeEnd * 0.5f ? fSize : m_fXSizeEnd * 0.5f;
             fSize = fSize > m_fYSizeStart * 0.5f ? fSize : m_fYSizeStart * 0.5f;
             fSize = fSize > m_fYSizeMid * 0.5f ? fSize : m_fYSizeMid * 0.5f;
             fSize = fSize > m_fYSizeEnd * 0.5f ? fSize : m_fYSizeEnd * 0.5f;
+            m_fRadius += fSize;
         }
-        m_fRadius += fSize;
-Scale:
         m_fRadius *= 1.25;
         if (!(m_fRadius < 0.0f))
         {
@@ -2166,6 +2163,9 @@ Scale:
     }
     m_fRadius = 100.0f;
 }
+//
+//
+//
 // PC 0x00633AB0
 void PartEmitter::AnimateParticles(float fTimeStep)
 {
@@ -3157,7 +3157,6 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
             Vector& vStartPoint = m_lstControlPoints[nPoint];
             Vector& vStartTangent = m_lstTangents[nPoint];
             Vector& vPreviousStartPoint = m_lstPreviousPoints[nPoint];
-            Vector& vPreviousStartTangent = m_lstPreviousTangents[nPoint];
             Vector& vEndPoint = m_lstControlPoints[nPoint + 1];
             Vector& vEndTangent = m_lstTangents[nPoint + 1];
             Vector& vPreviousEndPoint = m_lstPreviousPoints[nPoint + 1];
@@ -3165,7 +3164,7 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
             Vector vPosition =
                 (vPreviousStartPoint * fPrevious + vStartPoint * fBlend) * fStartWeight +
                 ((vPreviousStartPoint * fPrevious + vStartPoint * fBlend) +
-                 (vPreviousStartTangent * fPrevious + vStartTangent * fBlend)) * fStartControlWeight +
+                 (m_lstPreviousTangents[nPoint] * fPrevious + vStartTangent * fBlend)) * fStartControlWeight +
                 ((vPreviousEndPoint * fPrevious + vEndPoint * fBlend) -
                  (vPreviousEndTangent * fPrevious + vEndTangent * fBlend)) * fEndControlWeight +
                 (vPreviousEndPoint * fPrevious + vEndPoint * fBlend) * fEndWeight;
@@ -3230,6 +3229,7 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
     }
 }
 
+//
 // PC 0x00638DC0
 void LightningEmitter::Update(float fTimeStep)
 {

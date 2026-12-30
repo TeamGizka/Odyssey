@@ -14,8 +14,6 @@
 #pragma inline_recursion(on)
 #pragma inline_depth(3)
 void UpdateAnimFootprint(MdlNodeAnim* pNode, int nSign);
-Model* FindModel(char* sName);
-void InsertModel(Model* pModel);
 
 void MaxTreeParseField(void* pTree, char* szField);
 void ModelDestructor(void* pModel);
@@ -105,6 +103,8 @@ public:
     void* m_pResource;
 };
 
+//
+//
 static void writePcModelVertexData(MdlNode* pNode, const unsigned char* pVertexData);
 
 }
@@ -488,7 +488,7 @@ void extractIndicesFromPushBuffer(unsigned char* pIndices, const unsigned long* 
     {
         unsigned int nDwords = (nCommand >> 16) & 0x1FFF;
         int nCount = nDwords >> 1;
-        if ((int)(nCount + nIndices) > nMaxIndices)
+        if (nCount + nIndices > nMaxIndices)
         {
             nCount = nMaxIndices - nIndices;
         }

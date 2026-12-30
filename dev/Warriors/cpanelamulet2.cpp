@@ -824,8 +824,7 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
         break;
     }
     StopLoadFromLayout();
-    CGuiListBox& lbDescription = m_lbDescription;
-    m_lblDescription.Initialize(lbDescription.GetProtoItem()->m_cExtent, (CGuiLabel*)lbDescription.GetProtoItem());
+    m_lblDescription.Initialize(m_lbDescription.GetProtoItem()->m_cExtent, (CGuiLabel*)m_lbDescription.GetProtoItem());
     m_lbDescription.SetAutoScroll(0.01f, 0.01f);
     m_lbDescription.SetAutoScrollSpeed(0.0f, 0.0f);
     Refresh(FALSE);
@@ -860,6 +859,7 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
     SetUsedSlotsText();
 }
 
+//
 // PC 0x00534490
 void CPanelAmulet2::OnEnter(CGuiControl* pControl, long nParam)
 {

@@ -1087,15 +1087,16 @@ void CCrustEffect::Activate(BOOL bRealTime)
         CCrustVisualEffect* pEffect = m_lstVisualEffects[i];
         if (pEffect->m_nRumblePattern != RUMBLE_PATTERN_NONE)
         {
+            BOOL bPlay = FALSE;
             Vector vDistance(0.0f, 0.0f, 0.0f);
             float fRadius = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPersonalSpace() + pEffect->m_fRumbleRadius;
             if (g_pAppBase->GetCampaign()->GetCreature(m_oidTarget))
             {
                 if (g_pAppBase->GetCampaign()->GetCreature(m_oidTarget)->AsCPlayerCreature())
                 {
-                    goto play;
+                    bPlay = TRUE;
                 }
-                if (pEffect->m_fRumbleRadius > 0.0f)
+                else if (pEffect->m_fRumbleRadius > 0.0f)
                 {
                     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
                     vDistance = g_pAppBase->GetCampaign()->GetCreature(m_oidTarget)->GetPosition() - pPlayer->m_cPositional.m_vPosition;
@@ -1111,9 +1112,8 @@ void CCrustEffect::Activate(BOOL bRealTime)
                 CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
                 vDistance = pEffect->m_pModel->GetPosition() - pPlayer->m_cPositional.m_vPosition;
             }
-            if (vDistance * vDistance < pow(fRadius, 2))
+            if (bPlay || vDistance * vDistance < pow(fRadius, 2))
             {
-play:
                 g_pAppBase->GetControllerRumble()->PlayRumblePattern(pEffect->m_nRumblePattern, bRealTime, FALSE);
             }
         }

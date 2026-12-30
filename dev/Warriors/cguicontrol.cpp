@@ -1731,8 +1731,7 @@ void CGuiScrollBar::Draw(float fElapsed)
         {
             cArrow.m_nLeft = m_cExtent.m_nLeft;
         }
-        CGuiImageParams& cParams = m_cArrow.m_cParams;
-        cParams.SetFlipStyle(GUI_IMAGE_DRAW_STYLE_NORMAL);
+        m_cArrow.m_cParams.SetFlipStyle(GUI_IMAGE_DRAW_STYLE_NORMAL);
         m_cArrow.SetExtent(cArrow);
         m_cArrow.Draw(fElapsed);
     }
@@ -1753,6 +1752,7 @@ void CGuiScrollBar::Draw(float fElapsed)
     }
 }
 
+//
 // PC 0x0051FDE0
 void CGuiScrollBar::SetMaxValue(int nMaxValue, unsigned char bScrollOnly)
 {
@@ -3315,13 +3315,13 @@ void CGuiListBox::SetClickSelectItems(BOOL bClickSelect)
             }
             else
             {
-                CGuiControl* pItem = m_lItems[i];
-                pItem->SetHilightOnOver(TRUE);
+                m_lItems[i]->SetHilightOnOver(TRUE);
             }
         }
         m_bClickSelectItems = bClickSelect;
     }
 }
+//
 //
 //
 //

@@ -303,7 +303,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         if (!pPlayerCreature->GetMainCombatTarget().IsValid())
                         {
                             float fCameraYaw = Yaw(g_pAppBase->GetCampaign()->m_pCamera->GetOrientation());
-                            Quaternion qTurn = YawPitchRoll((fCameraYaw - Yaw(pPlayerCreature->m_cPositional.m_vOrientation)), 0.0f, 0.0f);
+                            Quaternion qTurn = YawPitchRoll(fCameraYaw - Yaw(pPlayerCreature->m_cPositional.m_vOrientation), 0.0f, 0.0f);
                             Vector vEvade = qTurn * Vector(0.0f, fValue, 0.0f);
                             vEvade.Normalize();
                             pPlayerCreature->DoEvasion(vEvade.GetX(), vEvade.m_fY, 0);
@@ -348,7 +348,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         {
                             float fCameraYaw = Yaw(g_pAppBase->GetCampaign()->m_pCamera->GetOrientation());
 
-                            Quaternion qTurn = YawPitchRoll((fCameraYaw - Yaw(pPlayerCreature->m_cPositional.m_vOrientation)), 0.0f, 0.0f);
+                            Quaternion qTurn = YawPitchRoll(fCameraYaw - Yaw(pPlayerCreature->m_cPositional.m_vOrientation), 0.0f, 0.0f);
                             Vector vEvade = qTurn * Vector(fValue, 0.0f, 0.0f);
                             vEvade.Normalize();
                             pPlayerCreature->DoEvasion(vEvade.m_fX, vEvade.m_fY, 0);

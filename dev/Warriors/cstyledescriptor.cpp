@@ -89,8 +89,7 @@ void CStyleDescriptorSimple::Init(unsigned long nStyle, unsigned char nLevel, un
 CStyleDescriptorSimple::CStyleDescriptorSimple()
 {
     m_nStyle = STYLE_FLAG_INVALID;
-    CStyleAdvanceInfo& cAdvanceInfo = m_cAdvanceInfo;
-    cAdvanceInfo.Clear();
+    m_cAdvanceInfo.Clear();
     CStyleLevelInfo& cLevelInfo = m_cLevelInfo;
     cLevelInfo.Clear();
     m_fHealSpeed = 1.0f;
@@ -129,6 +128,7 @@ CStyleDescriptorSimple::CStyleDescriptorSimple()
     m_bFillByChoices = FALSE;
 }
 
+//
 // PC 0x0046B970
 BOOL CStyleDescriptorSimple::Load(CResGFF* pRes, CResStruct* pStruct)
 {

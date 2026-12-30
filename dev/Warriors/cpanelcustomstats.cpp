@@ -324,12 +324,10 @@ CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
     CGuiButton& cSpirit = m_btnSpirit;
     cSpirit.SetMouseClicks(TRUE);
     cSpirit.SetSelectable(TRUE);
-    CGuiButton& cArrowLeft = m_btnArrowLeft;
-    cArrowLeft.SetHilightOnOver(FALSE);
-    cArrowLeft.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStats::OnArrowClick);
-    CGuiButton& cArrowRight = m_btnArrowRight;
-    cArrowRight.SetHilightOnOver(FALSE);
-    cArrowRight.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStats::OnArrowClick);
+    m_btnArrowLeft.SetHilightOnOver(FALSE);
+    m_btnArrowLeft.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStats::OnArrowClick);
+    m_btnArrowRight.SetHilightOnOver(FALSE);
+    m_btnArrowRight.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStats::OnArrowClick);
     AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelCustomStats::OnLeft);
     AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelCustomStats::OnRight);
     m_btnBody.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStats::OnEnter);
@@ -353,6 +351,8 @@ CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
     SetExtent(cExtent);
 }
 
+//
+//
 void CPanelCustomStats::GrabModelView()
 {
     CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();

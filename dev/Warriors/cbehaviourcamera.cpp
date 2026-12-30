@@ -87,8 +87,6 @@ const float FLY_CAMERA_SPEED = 15.0f;
 #define ACTION_CAMERA_TURN              2
 #define ACTION_CAMERA_LOOK              3
 extern int WindowActive;
-extern unsigned char* g_KeyState;
-extern CAurScene* g_pScene;
 
 static BOOL KingdomHandleInputWasCalled = FALSE;      // PC 0x0076C5B0, the look input counts this frame
 float CameraLookUp = 30.0f;
@@ -101,6 +99,8 @@ CBehaviourCamera::~CBehaviourCamera()
 {
 }
 
+//
+//
 // PC 0x0041E870
 void CBehaviourCamera::Shake(int nShakeType, int nDelay, int nDuration)
 {
@@ -1149,16 +1149,16 @@ void CCameraKingdom::OrbitCam(float fTurn, float fLook)
 void CCameraKingdom::FinishOrbitCam(float fDegrees)
 {
     m_bOrbiting = TRUE;
-    const Vector& vAxis = zaxis;
-    Quaternion qTurn(vAxis, fDegrees);
-    CAurObject* pCamera = m_pCamera;
-    Vector vPosition = qTurn * (pCamera->GetPosition() - m_vTargetPosition) + m_vTargetPosition;
+    Quaternion qTurn(zaxis, fDegrees);
+    Vector vPosition = qTurn * (m_pCamera->GetPosition() - m_vTargetPosition) + m_vTargetPosition;
     vPosition.m_fZ = GetDesiredCameraHeight(vPosition, FALSE);
     m_vOrbitPosition = vPosition;
     m_fOrbitSpeed = KINGDOM_CAMERA_MIN_ORBIT_SPEED;
     m_fOrbitDirection = 0.0f;
 }
 
+//
+//
 // PC 0x0041EAE0
 float CCameraKingdom::GetCameraGroundHeight(Vector& vPosition)
 {
@@ -1372,8 +1372,7 @@ Vector CCameraKingdom::ClipCamera(Vector& vPosition)
     {
         return vPosition;
     }
-    Vector vClipped;
-    vClipped = vPosition;
+    Vector vClipped = vPosition;
     m_vCameraOffset = vPosition - m_vTargetPosition;
     m_bClipped = FALSE;
     m_fClipDistance = 0.1f;
@@ -1388,6 +1387,7 @@ Vector CCameraKingdom::ClipCamera(Vector& vPosition)
     return vClipped;
 }
 
+//
 // PC 0x00420910
 float CCameraKingdom::GetDesiredCameraHeight(Vector vPosition, BOOL bFollow)
 {

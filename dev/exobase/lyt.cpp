@@ -374,10 +374,10 @@ BOOL CLYT::LoadLayout(const CExoString& sLayout, char** ppData, int* pnSize)
 // PC 0x0065EBF0
 BOOL CLYT::LoadLayout(const CExoString& sLayout)
 {
-    {
-        CResRef cResRef(sLayout);
-        SetResRef(cResRef, FALSE);
-    }
+    SetResRef(sLayout, FALSE);
+    //
+    //
+    //
     if (m_pRes == NULL || !m_pRes->Demand())
     {
         return FALSE;

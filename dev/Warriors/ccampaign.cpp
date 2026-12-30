@@ -103,9 +103,6 @@
 #define APPEARANCE_POLYMORPH_CHAPTER3   26
 #define STYLE_POLYMORPH_CHAPTER3        109
 
-// The scene the areas render into
-extern CAurScene* g_pScene;
-
 // The Aurora object factory
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
@@ -850,6 +847,9 @@ void CCampaign::Clean()
     CObjectStorage::Clean();
 }
 
+//
+//
+//
 // PC 0x00426630
 static void CutsceneCameraScriptEvent(CAurObject* pObject, char* sEvent, void* pCampaign, void* pUnused)
 {
@@ -1519,10 +1519,7 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
         goto Failed;
     }
     pGFF->AddStructToStruct(&cCampaignStruct, &cTopStruct, "Campaign", 0);
-    if (g_pAppBase->m_nVersion)
-    {
-        pGFF->WriteFieldDWORD(&cCampaignStruct, g_pAppBase->m_nVersion, "Version");
-    }
+    pGFF->WriteFieldDWORD(&cCampaignStruct, g_pAppBase->m_nVersion, "Version", 0);
     pGFF->WriteFieldCResRef(&cCampaignStruct, m_cResRef, "ResRef");
     pGFF->WriteFieldVector(&cCampaignStruct, m_pCamera->GetPosition(), "CameraPos", Vector(0.0f, 0.0f, 0.0f));
     pGFF->WriteFieldQuaternion(&cCampaignStruct, m_pCamera->GetOrientation(), "CameraOrient", Quaternion());
@@ -1654,6 +1651,9 @@ Failed:
     return FALSE;
 }
 
+//
+//
+//
 // PC 0x004273D0
 BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
 {
@@ -2237,18 +2237,18 @@ void CCampaign::SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, 
     if (!g_pAppBase->GetGuiManager()->GetLoadingScreen())
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
-        (g_pAppBase->GetGuiManager()->GetLoadingScreen())->SetSteps(30);
-        (g_pAppBase->GetGuiManager()->GetLoadingScreen())->SetCurrentStep(3);
-        (g_pAppBase->GetGuiManager()->GetLoadingScreen())->SetScreenIndex(m_nLoadScreenIndex);
-        (g_pAppBase->GetGuiManager()->GetLoadingScreen())->UpdateLabel(nStrRef, FALSE);
+        g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSteps(30);
+        g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(3);
+        g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetScreenIndex(m_nLoadScreenIndex);
+        g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(nStrRef, FALSE);
     }
     if (m_nAreaTransitionMovie >= 0)
     {
-        (g_pAppBase->GetGuiManager()->GetLoadingScreen())->SetMovieIndex(m_nAreaTransitionMovie, TRUE);
+        g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieIndex(m_nAreaTransitionMovie, TRUE);
     }
     if (g_pAppBase->GetGuiManager()->GetLoadingScreen())
     {
-        (g_pAppBase->GetGuiManager()->GetLoadingScreen())->IncrementStep();
+        g_pAppBase->GetGuiManager()->GetLoadingScreen()->IncrementStep();
     }
     UpdateScreen(FALSE, TRUE);
 
@@ -2258,7 +2258,7 @@ void CCampaign::SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, 
     {
         if (g_pAppBase->GetGuiManager()->GetLoadingScreen())
         {
-            (g_pAppBase->GetGuiManager()->GetLoadingScreen())->IncrementStep();
+            g_pAppBase->GetGuiManager()->GetLoadingScreen()->IncrementStep();
             UpdateScreen(FALSE, TRUE);
         }
 
@@ -2281,7 +2281,7 @@ void CCampaign::SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, 
     }
     if (m_nAreaTransitionMovie >= 0)
     {
-        (g_pAppBase->GetGuiManager()->GetLoadingScreen())->StartThreadedMovie();
+        g_pAppBase->GetGuiManager()->GetLoadingScreen()->StartThreadedMovie();
     }
 
     if (!g_pScene)
@@ -2293,15 +2293,15 @@ void CCampaign::SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, 
     {
         if (g_pAppBase->GetGuiManager()->GetLoadingScreen())
         {
-            (g_pAppBase->GetGuiManager()->GetLoadingScreen())->IncrementStep();
+            g_pAppBase->GetGuiManager()->GetLoadingScreen()->IncrementStep();
             UpdateScreen(FALSE, TRUE);
         }
         CArea* pArea = pObject->AsCArea();
         if (pArea)
         {
             unsigned long nHintsUsed = g_pAppBase->GetCampaign()->GetHintsUsedByTag(pArea->GetTag());
-            (g_pAppBase->GetGuiManager()->GetLoadingScreen())->m_nHintsUsed = nHintsUsed;
-            (g_pAppBase->GetGuiManager()->GetLoadingScreen())->SetAreaTag(pArea->GetTag());
+            g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_nHintsUsed = nHintsUsed;
+            g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetAreaTag(pArea->GetTag());
             if (g_pScene)
             {
                 CExoString sImage;
@@ -2322,7 +2322,7 @@ void CCampaign::SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, 
                 }
                 if (g_pAppBase->GetGuiManager()->GetLoadingScreen())
                 {
-                    (g_pAppBase->GetGuiManager()->GetLoadingScreen())->IncrementStep();
+                    g_pAppBase->GetGuiManager()->GetLoadingScreen()->IncrementStep();
                     UpdateScreen(FALSE, TRUE);
                 }
                 g_pExoResMan->AddResourceImageFile(sImage, FALSE, FALSE, TRUE);
@@ -2341,7 +2341,7 @@ void CCampaign::SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, 
                 }
                 if (g_pAppBase->GetGuiManager()->GetLoadingScreen())
                 {
-                    (g_pAppBase->GetGuiManager()->GetLoadingScreen())->IncrementStep();
+                    g_pAppBase->GetGuiManager()->GetLoadingScreen()->IncrementStep();
                     UpdateScreen(FALSE, TRUE);
                 }
                 g_pExoResMan->AddResourceImageFile(sImage, FALSE, FALSE, TRUE);
@@ -6359,8 +6359,7 @@ BOOL CCampaign::ExportPlayer(CExoString& sFileName)
 // PC 0x00425CD0
 void CCampaign::StopLastConversationVO(unsigned short nAnimation)
 {
-    CObjectId oidSpeaker;
-    oidSpeaker = m_oidLastConversationSpeaker;
+    CObjectId oidSpeaker = m_oidLastConversationSpeaker;
     CGameObject* pSpeaker = GetGameObject(oidSpeaker);
     if (pSpeaker && pSpeaker->GetCGameObject_AI())
     {
@@ -6391,6 +6390,7 @@ void CCampaign::StopLastConversationVO(unsigned short nAnimation)
     m_oidLastConversationSpeaker = OBJECT_INVALID;
 }
 
+//
 // PC 0x00425E00
 void CCampaign::SetMostRecentSavegame(char* sName)
 {
@@ -6445,43 +6445,43 @@ void CCampaign::SetMostRecentSavegame(char* sName)
 // PC 0x00426090
 int CCampaign::GetDialogShotConstraintMinLength()
 {
-    int nConstraint = m_nDialogShotConstraint;
     int nLength = 0;
-    if (nConstraint & DIALOGSHOT_CONSTRAINT_XCLSUP)
+    if (m_nDialogShotConstraint & DIALOGSHOT_CONSTRAINT_XCLSUP)
     {
         nLength = DIALOGSHOT_LENGTH_EXTREMECLOSEUP;
     }
-    else if (nConstraint & DIALOGSHOT_CONSTRAINT_CLSUP)
+    else if (m_nDialogShotConstraint & DIALOGSHOT_CONSTRAINT_CLSUP)
     {
         nLength = DIALOGSHOT_LENGTH_CLOSEUP;
     }
-    else if (nConstraint & DIALOGSHOT_CONSTRAINT_CLOSE)
+    else if (m_nDialogShotConstraint & DIALOGSHOT_CONSTRAINT_CLOSE)
     {
         nLength = DIALOGSHOT_LENGTH_CLOSE;
     }
-    else if (nConstraint & DIALOGSHOT_CONSTRAINT_MEDCLS)
+    else if (m_nDialogShotConstraint & DIALOGSHOT_CONSTRAINT_MEDCLS)
     {
         nLength = DIALOGSHOT_LENGTH_MEDCLOSE;
     }
-    else if (nConstraint & DIALOGSHOT_CONSTRAINT_MED)
+    else if (m_nDialogShotConstraint & DIALOGSHOT_CONSTRAINT_MED)
     {
         nLength = DIALOGSHOT_LENGTH_MEDIUM;
     }
-    else if (nConstraint & DIALOGSHOT_CONSTRAINT_MEDFUL)
+    else if (m_nDialogShotConstraint & DIALOGSHOT_CONSTRAINT_MEDFUL)
     {
         nLength = DIALOGSHOT_LENGTH_MEDFULL;
     }
-    else if (nConstraint & DIALOGSHOT_CONSTRAINT_FULL)
+    else if (m_nDialogShotConstraint & DIALOGSHOT_CONSTRAINT_FULL)
     {
         nLength = DIALOGSHOT_LENGTH_FULL;
     }
-    else if (nConstraint & DIALOGSHOT_CONSTRAINT_LONG)
+    else if (m_nDialogShotConstraint & DIALOGSHOT_CONSTRAINT_LONG)
     {
         nLength = DIALOGSHOT_LENGTH_LONG;
     }
     return nLength;
 }
 
+//
 // PC 0x004260F0
 int CCampaign::GetLoadMovieID()
 {

@@ -457,9 +457,8 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
     m_btnExit.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiJournal::OnEnter);
     m_btnExit.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiJournal::OnExit);
 
-    CGuiListBox& cTasks = m_lbTasks;
-    cTasks.SetActivateSelection(FALSE);
-    cTasks.SetClickSelectItems(TRUE);
+    m_lbTasks.SetActivateSelection(FALSE);
+    m_lbTasks.SetClickSelectItems(TRUE);
     m_lbQuests.SetClickSelectItems(TRUE);
     AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CGuiJournal::OnListUp);
     AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CGuiJournal::OnListDown);
@@ -471,7 +470,7 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
     m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_JOURNAL);
 
     InitControl(m_lbQuests, "ListBoxQuests", TRUE);
-    InitControl(cTasks, "ListBoxTasks", TRUE);
+    InitControl(m_lbTasks, "ListBoxTasks", TRUE);
     InitControl(m_lblDescription, "LabelDescription", TRUE);
     InitControl(m_lbDesc, "ListboxDesc", TRUE);
     InitControl(m_lblFilter, "LabelFilter", TRUE);
@@ -500,6 +499,7 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
     m_lbQuests.SetActive(TRUE);
 }
 
+//
 // PC 0x0052D460
 void CGuiJournal::OnEnter(CGuiControl* pControl, long nParam)
 {
@@ -1107,12 +1107,12 @@ void CGuiJournal::OnQuestSelect(CGuiControl* pControl, long nParam)
         m_lbTasks.AddControls(lControls, TRUE, FALSE, TRUE, TRUE);
         for (int nSeparator = 0; nSeparator < lSeparators.num; nSeparator++)
         {
-            CGuiControl* pSeparator = lSeparators[nSeparator];
-            pSeparator->SetIgnoreMouse(TRUE);
+            lSeparators[nSeparator]->SetIgnoreMouse(TRUE);
         }
         m_bTasksChanged = TRUE;
     }
 }
+//
 // PC 0x0052EC10
 void CGuiJournal::LoadJournal()
 {

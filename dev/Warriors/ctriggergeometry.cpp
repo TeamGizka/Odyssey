@@ -121,11 +121,10 @@ BOOL CTriggerGeometry::InTrigger(const Vector& vPosition)
     }
 
     Vector* pVertices = m_pVertices;
-    int nVertices = m_nVertices;
     int nIntersections = 0;
-    for (int i = 0; i < nVertices; i++)
+    for (int i = 0; i < m_nVertices; i++)
     {
-        int nNext = i != nVertices - 1 ? i + 1 : 0;
+        int nNext = i != m_nVertices - 1 ? i + 1 : 0;
         Vector* pPoint = &pVertices[i];
         Vector* pNextPoint = &pVertices[nNext];
         if (pNextPoint->m_fX == pPoint->m_fX && pNextPoint->m_fY == pPoint->m_fY)
@@ -175,6 +174,7 @@ BOOL CTriggerGeometry::InTrigger(const Vector& vPosition)
     return nIntersections % 2 == 1;
 }
 
+//
 // PC 0x004FE650
 BOOL CTriggerGeometry::IntersectTrigger(const Vector& vStart, const Vector& vEnd, Vector* pvIntersection, Vector* pvNormal)
 {

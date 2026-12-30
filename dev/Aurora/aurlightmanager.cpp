@@ -21,7 +21,6 @@ extern const float lightfadespeed = 3.0f;
 
 Vector headlightdiffuse(0.8f, 0.8f, 0.8f);
 Vector headlightambient(0.2f, 0.2f, 0.2f);
-extern Scene* currentscene;
 
 int enablerimlighting = 1;
 extern const int enablelighting;
@@ -35,6 +34,7 @@ static void GLRender_DisableLight(unsigned long nLight)
 {
 }
 
+//
 // PC 0x0064B510
 int lightcmp(const void* pFirst, const void* pSecond)
 {
@@ -454,11 +454,9 @@ void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, 
     }
     List<PartLight*> lstFadingLights;
     List<float> lstFadingAlphas;
-    int nSame = 0;
-    while (nSame < nLights && nSame < nOldLights && apLights[nSame] == pRenderLights[nSame])
+    for (int nSame = 0; nSame < nLights && nSame < nOldLights && apLights[nSame] == pRenderLights[nSame]; nSame++)
     {
         afAlphas[nSame] = pfRenderAlphas[nSame];
-        nSame++;
     }
     for (i = nSame; i < nOldLights; i++)
     {
@@ -559,6 +557,8 @@ void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, 
     pContainer->m_pShadowLight = pCurrentShadowLight;
 }
 
+//
+//
 // PC 0x0064BAA0
 void LightManager::SetupRenderLights(CAurObjectLightContainer* pContainer)
 {
@@ -805,17 +805,15 @@ void LightManager::SetupVertexProgramLightShaderConstants(int nLights, bool bWor
     if (CurrentCamera == NULL)
         return;
     // The constants of the camera
-    {
-        Matrix mOrientation = CurrentCamera->Gob::m_qOrientation.getmatrix();
-        Vector vCamera = CurrentCamera->Gob::m_vPosition;
-        D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_X, mOrientation.m_vFirst.m_fX, mOrientation.m_vSecond.m_fX, mOrientation.m_vThird.m_fX, vCamera.m_fX);
-        D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_Y, mOrientation.m_vFirst.m_fY, mOrientation.m_vSecond.m_fY, mOrientation.m_vThird.m_fY, vCamera.m_fY);
-        D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_Z, mOrientation.m_vFirst.m_fZ, mOrientation.m_vSecond.m_fZ, mOrientation.m_vThird.m_fZ, vCamera.m_fZ);
-        D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_ZERO_ONE, 0.0f, 0.0f, 0.0f, 1.0f);
-        D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_COLOR_SCALE, 1.0f, 1.0f, 1.0f, 0.0f);
-        const Vector& vEye = CurrentCamera->Gob::m_vPosition;
-        D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_POSITION, vEye.m_fX, vEye.m_fY, vEye.m_fZ, 1.0f);
-    }
+    Matrix mOrientation = CurrentCamera->Gob::m_qOrientation.getmatrix();
+    Vector vCamera = CurrentCamera->Gob::m_vPosition;
+    D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_X, mOrientation.m_vFirst.m_fX, mOrientation.m_vSecond.m_fX, mOrientation.m_vThird.m_fX, vCamera.m_fX);
+    D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_Y, mOrientation.m_vFirst.m_fY, mOrientation.m_vSecond.m_fY, mOrientation.m_vThird.m_fY, vCamera.m_fY);
+    D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_Z, mOrientation.m_vFirst.m_fZ, mOrientation.m_vSecond.m_fZ, mOrientation.m_vThird.m_fZ, vCamera.m_fZ);
+    D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_ZERO_ONE, 0.0f, 0.0f, 0.0f, 1.0f);
+    D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_COLOR_SCALE, 1.0f, 1.0f, 1.0f, 0.0f);
+    const Vector& vEye = CurrentCamera->Gob::m_vPosition;
+    D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_POSITION, vEye.m_fX, vEye.m_fY, vEye.m_fZ, 1.0f);
     int nLight = 0;
     int nRegister = LIGHT_PROGRAM_FIRST_LIGHT;
     for (int i = 0; i < m_lstRenderLights.m_nCount && nLight < nLights; i++)
@@ -869,6 +867,8 @@ void LightManager::SetupVertexProgramLightShaderConstants(int nLights, bool bWor
     }
 }
 
+//
+//
 char* LightManager::SetupVertexProgramLights(char* sProgram, int nLights, bool bWorldSpace)
 {
     static char temp[4096];

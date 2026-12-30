@@ -174,8 +174,7 @@ void CTask::SetComplete(BOOL bComplete)
                 }
                 else
                 {
-                    CTaskGroup* pTaskGroup = m_pTaskGroup;
-                    CQuest* pQuest = pTaskGroup->m_pQuest;
+                    CQuest* pQuest = m_pTaskGroup->m_pQuest;
                     pQuest->GetTaskGroup(m_nNextTaskGroup)->SetActive(TRUE);
                 }
             }
@@ -183,6 +182,7 @@ void CTask::SetComplete(BOOL bComplete)
     }
 }
 
+//
 BOOL CTaskGroup::AddTaskList(int* pnTasks, int nNumTasks)
 {
     m_lstTasks.SetSize(nNumTasks);

@@ -672,7 +672,7 @@ BOOL CGrid::CellContainsPoint(unsigned long nCell, float fX, float fY)
         {
             nNextVertex = 0;
         }
-        if (PointInTriangle(vPoint, (GetVertexOfCell(nCell, nVertex)), (GetVertexOfCell(nCell, nNextVertex)), vCenter))
+        if (PointInTriangle(vPoint, GetVertexOfCell(nCell, nVertex), GetVertexOfCell(nCell, nNextVertex), vCenter))
         {
             return TRUE;
         }
@@ -690,7 +690,7 @@ BOOL CGrid::CheckSegmentEdgeIntercept(unsigned long nCell, Vector& vStart, Vecto
         {
             nNextVertex = 0;
         }
-        if (IntersectLineSegments2d(vStart, vEnd, (GetVertexOfCell(nCell, nVertex)), (GetVertexOfCell(nCell, nNextVertex)), vIntersection, false, false, false, false))
+        if (IntersectLineSegments2d(vStart, vEnd, GetVertexOfCell(nCell, nVertex), GetVertexOfCell(nCell, nNextVertex), vIntersection, false, false, false, false))
         {
             return TRUE;
         }
@@ -799,7 +799,7 @@ unsigned long CGrid::GetCellAtPoint(float fX, float fY, BOOL bClamp)
         return nCell;
     }
 
-    if (!(CellContainsPoint(nCell, fX, fY))) {
+    if (!CellContainsPoint(nCell, fX, fY)) {
 
 
 
@@ -1790,8 +1790,7 @@ CPathEngine::~CPathEngine()
 // PC 0x00476840
 void CPathEngine::ClearPathInfo(CPathInfo* pPathInfo)
 {
-    CPathList* pList;
-    pList = pPathInfo->m_pOpenList;
+    CPathList* pList = pPathInfo->m_pOpenList;
     while (pList->m_pHead)
     {
         m_pNodePool->ReturnNode(pList->PopNode());
@@ -1814,11 +1813,11 @@ void CPathEngine::ClearPathInfo(CPathInfo* pPathInfo)
     pPathInfo->m_bSearching = TRUE;
 }
 
+//
 // PC 0x00476900
 void CPathEngine::ClearLists(CPathInfo* pPathInfo)
 {
-    CPathList* pList;
-    pList = pPathInfo->m_pOpenList;
+    CPathList* pList = pPathInfo->m_pOpenList;
     while (pList->m_pHead)
     {
         m_pNodePool->ReturnNode(pList->PopNode());
@@ -1830,6 +1829,7 @@ void CPathEngine::ClearLists(CPathInfo* pPathInfo)
     }
 }
 
+//
 // PC 0x004770D0
 BOOL CPathEngine::InitPathInfo(unsigned long nStartCell, unsigned long nEndCell, Vector& vDestination, CObjectId oidIgnore, CPathInfo* pPathInfo, unsigned long nMaxNodes, unsigned long nTimeLimit)
 {

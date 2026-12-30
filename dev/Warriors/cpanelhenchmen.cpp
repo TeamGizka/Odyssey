@@ -18,7 +18,6 @@
 #include "exo2da.h"
 #include "../exosound/exosound.h"
 
-extern int Kiosk;
 CSoundCue CPanelHenchmen::m_cQuoteCue;
 
 // The henchmen as the panel numbers them: the two forms of the last one are henchmen of their own here
@@ -147,6 +146,7 @@ CPanelHenchmen::CPanelHenchmen(CManagerWarriors* pManager)
     }
 }
 
+//
 // PC 0x00552750
 void CPanelHenchmen::OnRightUp(CGuiControl* pControl, long nParam)
 {
@@ -164,11 +164,9 @@ void CPanelHenchmen::OnHenchModeChange(CGuiControl* pControl, long nParam)
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     int nPanelHenchman = pPlayer != NULL ? pPlayer->GetCurrentHenchman() : 0;
+    if (nPanelHenchman == HENCHMAN_WILD_FLOWER)
     {
-        if (nPanelHenchman == HENCHMAN_WILD_FLOWER)
-        {
-            nPanelHenchman = pPlayer->GetCurrentHenchmanSubtype() ? HENCHMAN_WILD_FLOWER_ALTERNATE : HENCHMAN_WILD_FLOWER_FIRST;
-        }
+        nPanelHenchman = pPlayer->GetCurrentHenchmanSubtype() ? HENCHMAN_WILD_FLOWER_ALTERNATE : HENCHMAN_WILD_FLOWER_FIRST;
     }
     if (CanChangeCombatMode(nPanelHenchman) && (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo))
     {
@@ -183,6 +181,8 @@ void CPanelHenchmen::OnHenchModeChange(CGuiControl* pControl, long nParam)
     }
 }
 
+//
+//
 // PC 0x00553210
 void CPanelHenchmen::OnEnter(CGuiControl* pControl, long nParam)
 {

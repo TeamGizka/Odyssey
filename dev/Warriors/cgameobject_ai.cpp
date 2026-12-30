@@ -344,7 +344,7 @@ void CGameObject_AI::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
     void* pScript = NULL;
     BOOL bSuccess;
 
-    if (!(pRes->GetList(&lActions, pStruct, "QueuedActions")))
+    if (!pRes->GetList(&lActions, pStruct, "QueuedActions"))
     {
         return;
     }

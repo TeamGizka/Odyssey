@@ -832,9 +832,9 @@ void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, 
         {
             vTarget = pObject->GetPosition();
         }
-        float fZ = (vPosition.m_fZ - vTarget.m_fZ);
-        float fY = (vPosition.m_fY - vTarget.m_fY);
-        float fX = (vPosition.m_fX - vTarget.m_fX);
+        float fZ = vPosition.m_fZ - vTarget.m_fZ;
+        float fY = vPosition.m_fY - vTarget.m_fY;
+        float fX = vPosition.m_fX - vTarget.m_fX;
         float fDistance = fZ * fZ;
         fDistance += fX * fX;
         fDistance += fY * fY;

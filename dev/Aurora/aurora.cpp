@@ -13,15 +13,9 @@
 #include "aurtexman.h"
 #include "aurcamera.h"
 class CAurTexture;
-void AurTextureRelease(CAurTexture* pTexture);
-void AurTextureAddRef(CAurTexture* pTexture);
-void AurTextureMakeCurrent();
-void AurTextureUpdateCurrentFrame();
 bool PostProcessedNormalsEqual(const Vector& vFirst, const Vector& vSecond);
 bool PostProcessedVertexAlphasEqual(const float& fFirst, const float& fSecond);
 char* GetToken(char** psLine);
-
-Model* FindModel(char* sName);
 
 
 char versionstring[32];
@@ -48,6 +42,12 @@ CAurInternal* NewCAurora()
     return CAurInternal::NewCAuroraInstance();
 }
 
+//
+//
+//
+//
+//
+//
 void DestroyCAurora()
 {
     CAurInternal::DestroyCAuroraInstance();
@@ -75,8 +75,7 @@ void AurMakeCurrent()
 
 int AurAddDrawableSquare(float* pVertices, unsigned long nColor)
 {
-    unsigned long nPool;
-    nPool = D3DRender::RequestPool(Aurora::POOL_VERTEX, 5 * sizeof(RenderVertexVTC), 0, POOL_FORMAT_VTC, &nPool);
+    unsigned long nPool = D3DRender::RequestPool(Aurora::POOL_VERTEX, 5 * sizeof(RenderVertexVTC), 0, POOL_FORMAT_VTC, &nPool);
     RenderVertexVTC* pSquare = (RenderVertexVTC*)D3DRender::LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
 
     pSquare[0].SetTexCoord(0.0f, 0.0f);
@@ -97,6 +96,7 @@ int AurAddDrawableSquare(float* pVertices, unsigned long nColor)
     return nPool;
 }
 
+//
 void AurRemoveDrawableSquare(unsigned long nSquare)
 {
     if (nSquare != D3DRender::INVALID_POOL)

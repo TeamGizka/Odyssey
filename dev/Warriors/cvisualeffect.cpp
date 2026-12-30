@@ -770,50 +770,50 @@ void CVisualEffect::StopVisualEffect(BOOL bRemoveAll)
             return;
         }
     }
+    if (m_bVisualEffectStopped)
     {
-        if (m_bVisualEffectStopped)
-        {
-            m_bHardCodedEffectDone = TRUE;
-            return;
-        }
-        m_bVisualEffectStopped = TRUE;
         m_bHardCodedEffectDone = TRUE;
-        m_nAnimationTime = 0;
-        if (m_pModel)
+        return;
+    }
+    m_bVisualEffectStopped = TRUE;
+    m_bHardCodedEffectDone = TRUE;
+    m_nAnimationTime = 0;
+    if (m_pModel)
+    {
+        m_pModel->GetAnimation("cessation", &fTime, &fLength);
+        if (m_pModel->PlayAnimation("cessation", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL))
         {
-            m_pModel->GetAnimation("cessation", &fTime, &fLength);
-            if (m_pModel->PlayAnimation("cessation", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL))
-            {
-                m_nAnimationState = VISUAL_EFFECT_CESSATION;
-                m_nAnimationTime = (int)(fLength * MILLISECONDS);
-            }
-            else
-            {
-                m_bVisualEffectDone = TRUE;
-                m_bFading = TRUE;
-            }
+            m_nAnimationState = VISUAL_EFFECT_CESSATION;
+            m_nAnimationTime = (int)(fLength * MILLISECONDS);
         }
         else
         {
+            m_bVisualEffectDone = TRUE;
             m_bFading = TRUE;
         }
-        RemoveHardCodedVisualEffect();
-        UnloadHardCodedVisualEffect();
-        m_nHardCodedEffectState = HARDCODED_STATE_NONE;
-        g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
-        CExoString sVisualEffect(m_nVisualEffect);
-        if (!m_bDeletedByLod)
-        {
-            g_pExoSound->Play3DOneShotCue(m_sSound, GetPosition(), 0);
-        }
-        m_cSoundCue.Stop(TRUE);
-        if (!m_bAttached)
-        {
-            DetachVisualEffect();
-        }
+    }
+    else
+    {
+        m_bFading = TRUE;
+    }
+    RemoveHardCodedVisualEffect();
+    UnloadHardCodedVisualEffect();
+    m_nHardCodedEffectState = HARDCODED_STATE_NONE;
+    g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+    CExoString sVisualEffect(m_nVisualEffect);
+    if (!m_bDeletedByLod)
+    {
+        g_pExoSound->Play3DOneShotCue(m_sSound, GetPosition(), 0);
+    }
+    m_cSoundCue.Stop(TRUE);
+    if (!m_bAttached)
+    {
+        DetachVisualEffect();
     }
 }
 
+//
+//
 // PC 0x005138D0
 void CVisualEffect::KillVisualEffect()
 {

@@ -34,7 +34,6 @@
 #define MGSHIP_BLINK_DIVISOR             2.2f
 //
 
-extern CAurScene* g_pScene;
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
 // PC 0x00689520
@@ -43,6 +42,7 @@ CMGPlayerShip::CMGPlayerShip()
     Reset();
 }
 
+//
 // PC 0x006889C0
 void CMGPlayerShip::Reset()
 {

@@ -63,8 +63,6 @@ __declspec(dllimport) long __stdcall BinkDX9SurfaceType(void* pSurface);
 
 unsigned long SOUNDAPI_GetDirectSound();
 extern bool g_ShuttingDown;
-extern int g_nScreenWidth;
-extern int g_nScreenHeight;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  The resources of the frame
@@ -93,6 +91,8 @@ struct MovieVertex
     D3DXVECTOR2 m_vTexture;
 };
 
+//
+//
 DWORD g_dwShowFrameShader1 = MOVIE_VERTEX_FORMAT;
 DWORD g_dwShowFrameShader2 = D3DFVF_XYZRHW | D3DFVF_DIFFUSE;
 DWORD CExoMoviePlayer::cm_dwRenderFrameVertexShader = MOVIE_VERTEX_FORMAT;
@@ -976,19 +976,19 @@ int CExoMoviePlayer::ProcessInput()
     if (g_ShuttingDown == true)
         return FALSE;
     BOOL bUpdated = g_pAppBase->m_cXbInput.UpdateGamepads();
-    CAppBase* pAppBase = g_pAppBase;
-    if (!bUpdated && !pAppBase->m_cXbInput.m_nNumGamepads)
+    if (!bUpdated && !g_pAppBase->m_cXbInput.m_nNumGamepads)
     {
-        pAppBase->ResetIdleTime();
+        g_pAppBase->ResetIdleTime();
         return 2;
     }
-    if ((m_bSeenBefore || pAppBase->m_bPlayingMovie) && (pInput[MOVIEACTION_START].m_nState == -1 || pInput[MOVIEACTION_START].m_nState == (int)&CGuiManager::m_MouseInfo))
+    if ((m_bSeenBefore || g_pAppBase->m_bPlayingMovie) && (pInput[MOVIEACTION_START].m_nState == -1 || pInput[MOVIEACTION_START].m_nState == (int)&CGuiManager::m_MouseInfo))
         return FALSE;   // the state is compared with the address of the mouse state, as in the Mac and Android programs
-    if (((m_bSeenBefore && !m_bCanSkip) || pAppBase->m_bPlayingMovie) && (pInput[MOVIEACTION_SKIP].m_nState == 1 || pInput[MOVIEACTION_SKIP].m_nState == (int)&CGuiManager::m_MouseInfo))
+    if (((m_bSeenBefore && !m_bCanSkip) || g_pAppBase->m_bPlayingMovie) && (pInput[MOVIEACTION_SKIP].m_nState == 1 || pInput[MOVIEACTION_SKIP].m_nState == (int)&CGuiManager::m_MouseInfo))
         return FALSE;
     return TRUE;
 }
 
+//
 // PC 0x0067E730
 void CExoMoviePlayer::PauseMovie()
 {

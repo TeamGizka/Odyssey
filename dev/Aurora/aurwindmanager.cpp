@@ -133,7 +133,7 @@ Vector WindManager::GetGlobalWindNoPoint(const Vector& vPosition, float fScale, 
     float fWave = gustWave(fSine);
 
     vWind = *pGlobalWind;
-    vWind.m_fZ *= (0.25f + gustWave(fSine));
+    vWind.m_fZ *= 0.25f + gustWave(fSine);
     vWind.m_fX *= gustWave(fSine) * windWaveModulator + 0.25f;
     vWind.m_fY *= gustWave(fSine) * windWaveModulator + 0.25f;
 

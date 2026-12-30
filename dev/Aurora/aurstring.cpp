@@ -163,9 +163,8 @@ void StringGob::Render()
 {
     D3DRender::PushCurrentMatrix();
     D3DRender::Translate(m_vPosition.m_fX, m_vPosition.m_fY, m_vPosition.m_fZ);
-    Quaternion& qOrientation = m_qOrientation;
-    Vector vAxis = qOrientation.axis();
-    float fAngle = qOrientation.angle();
+    Vector vAxis = m_qOrientation.axis();
+    float fAngle = m_qOrientation.angle();
     D3DRender::Rotate(fAngle, vAxis.m_fX, vAxis.m_fY, vAxis.m_fZ);
 
     BOOL bLighting = D3DRender::IsEnabled(Aurora::ENABLE_LIGHTING);
@@ -230,6 +229,7 @@ void StringGob::Render()
     D3DRender::SetColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 }
 
+//
 // PC 0x0064B080
 int StringGob::SetFont(char* sFontName)
 {

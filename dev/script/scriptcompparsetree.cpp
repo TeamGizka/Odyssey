@@ -273,8 +273,7 @@ int CScriptCompiler::GenerateParseTree()
                         else
                         {
                             pNewNode->nIntegerData *= 10;
-                            char nPchToken = m_pchToken[nCount];
-                            pNewNode->nIntegerData += (nPchToken - '0');
+                            pNewNode->nIntegerData += (m_pchToken[nCount] - '0');
                         }
                     }
                     if (nSign == -1)
@@ -2966,6 +2965,7 @@ int CScriptCompiler::GenerateParseTree()
     return 0;
 }
 
+//
 int CScriptCompiler::AddUserDefinedIdentifier(CScriptParseTreeNode* pFunctionDeclaration, BOOL bFunctionImplementation)
 {
     m_pcIdentifierList[m_nOccupiedIdentifiers].m_psIdentifier = *(pFunctionDeclaration->pLeft->pLeft->m_psStringData);

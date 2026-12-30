@@ -385,14 +385,7 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
             if (bTurnInPlace)
             {
                 unsigned short nAnimation;
-                bool bRunning;
-                {
-                    CCreature* pTurningCreature = m_pCreature;
-                    Vector vMovement = m_pCreature->m_cPositional.m_vPosition - m_pCreature->m_vFarPosition;
-                    float fWalkSpeed = pTurningCreature->GetAppearance()->GetDriveAnimWalk();
-                    bRunning = fastmag(vMovement) > fWalkSpeed;
-                }
-                if (bRunning)
+                if (fastmag(m_pCreature->m_cPositional.m_vPosition - m_pCreature->m_vFarPosition) > m_pCreature->GetAppearance()->GetDriveAnimWalk())
                 {
                     nAnimation = ANIMATION_RUN_TURN;
                 }
@@ -483,6 +476,13 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
 // PC 0x0045C190
 void CMoveDataCreature::GetCombatMovementDirection(Vector vOrientation, Vector vMovement, float* pfAngle, int* pnDirection)
 {

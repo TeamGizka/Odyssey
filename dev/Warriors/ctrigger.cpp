@@ -249,7 +249,7 @@ BOOL CTrigger::Load(CResGFF* pRes, CResStruct* pStruct)
         pInfo->m_cRandomRewards.m_bActive = pRes->ReadFieldINT(pStruct, "RRewardActive", bSuccess, 1);
         m_pCombatAreaInfo->m_fInitialCameraAngle = pRes->ReadFieldFLOAT(pStruct, "InitialCamAngle", bSuccess, 90.0f);
         BOOL bFlatCombat;
-        if (!(g_pRules->Get2DArrays()->Get2DA(TWODA_ISFLAT_COMBAT)->GetINTEntry(m_sTag, ISFLAT_COLUMN_FLAT, &bFlatCombat)))
+        if (!g_pRules->Get2DArrays()->Get2DA(TWODA_ISFLAT_COMBAT)->GetINTEntry(m_sTag, ISFLAT_COLUMN_FLAT, &bFlatCombat))
         {
             m_pCombatAreaInfo->m_bFlatCombat = FALSE;
             return TRUE;
@@ -932,7 +932,7 @@ Vector CTrigger::GetHenchmanTriggerLocation(CObjectId oidHenchman)
             nEnd = nNext;
         }
     }
-    if (fabs(magnitude(vPosition - pVertices[nStart])) <= (float)fabs(magnitude(vPosition - pVertices[nEnd])))
+    if (fabs(magnitude(vPosition - pVertices[nStart])) <= fabs(magnitude(vPosition - pVertices[nEnd])))
     {
         vLocation = pVertices[nEnd];
     }
@@ -1192,9 +1192,9 @@ int CTrigger::GetMissionGroup(const CExoString& sFromArea, const CExoString& sTo
     int nGroup;
     if (p2DA && p2DA->Load2DArray())
     {
-        I2DAProducer* pTable = p2DA;
+        //
         nGroup = -1;
-        if (pTable->GetNumRows() > 0)
+        if (p2DA->GetNumRows() > 0)
         {
             do
             {
@@ -1202,10 +1202,10 @@ int CTrigger::GetMissionGroup(const CExoString& sFromArea, const CExoString& sTo
                 {
                     break;
                 }
-                pTable->GetCExoStringEntry(nRow, MGRANDOM_COLUMN_FROM, &sFrom);
+                p2DA->GetCExoStringEntry(nRow, MGRANDOM_COLUMN_FROM, &sFrom);
                 if (sFrom == sFromArea)
                 {
-                    pTable->GetCExoStringEntry(nRow, MGRANDOM_COLUMN_TO, &sTo);
+                    p2DA->GetCExoStringEntry(nRow, MGRANDOM_COLUMN_TO, &sTo);
                     if (sTo == sToArea && !p2DA->GetINTEntry(nRow, MGRANDOM_COLUMN_MISSIONGROUP, &nGroup))
                     {
                         nGroup = -1;
@@ -1213,7 +1213,7 @@ int CTrigger::GetMissionGroup(const CExoString& sFromArea, const CExoString& sTo
                 }
                 nRow++;
             }
-            while (nRow < pTable->GetNumRows());
+            while (nRow < p2DA->GetNumRows());
         }
     }
     else

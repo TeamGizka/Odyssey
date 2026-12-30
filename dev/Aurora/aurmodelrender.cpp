@@ -22,7 +22,6 @@
 
 #pragma inline_recursion(on)
 const int enableenvmap = 1;
-extern const int enablerender;
 extern const int renderaabb;
 extern const float g_fTransparentLastMax;
 extern const int renderskin;
@@ -75,6 +74,7 @@ static float walkmeshcolors[18][4] =
     { 0.0f, 0.0f, 0.0f, 1.0f },
     { 0.0f, 0.0941177f, 0.8f, 1.0f },
 };
+//
 static float walkmeshcolors_nolensflare[46][4] =
 {
     { 0.8f, 0.8f, 0.8f, 1.0f },

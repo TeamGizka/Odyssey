@@ -120,18 +120,18 @@
 #define STATUS_COMBAT_INPUT         5
 extern int WindowActive;
 extern int g_DeleteBasicTextures;
-extern bool* g_rgbFaceMaterialsTable;
 extern HWND g_hWnd;
-extern CRules* g_pRules;
 extern BOOL g_bBeginScene;
 extern BOOL g_bDrawThisFrame;
 extern bool g_ShuttingDown;
-extern CAurScene* g_pScene;
 // The page a reboot hands on to the next title
 struct LAUNCH_DATA
 {
     unsigned char Data[3072];
 };
+//
+//
+//
 // What the title that starts the game asks for (512 bytes)
 struct KINGDOM_LAUNCH_DATA
 {
@@ -1058,63 +1058,63 @@ void CAppBase::Update(BOOL bDrawScene)
 
     CCampaign* pCampaign = GetCampaign();
     CPlayerCreature* pPlayer = pCampaign ? pCampaign->GetPlayerCreature() : NULL;
+    if (pPlayer)
     {
-        if (pPlayer)
+        if (pPlayer->GetPlayerControl())
+            pPlayer->GetPlayerControl()->Control(m_fFrameTime);
+        if (pPlayer->GetPlayerControl())
         {
-            if (pPlayer->GetPlayerControl())
-                pPlayer->GetPlayerControl()->Control(m_fFrameTime);
-            if (pPlayer->GetPlayerControl())
+            if (pCampaign->GetHexGridSize() > 0 && pCampaign->GetActiveArea()->ShouldCutsceneUpdateRooms())
             {
-                if (pCampaign->GetHexGridSize() > 0 && pCampaign->GetActiveArea()->ShouldCutsceneUpdateRooms())
+                if (pCampaign->GetActiveArea()->m_nRoom >= 0)
                 {
-                    if (pCampaign->GetActiveArea()->m_nRoom >= 0)
+                    CAurScene* pScene = pCampaign->GetActiveArea()->GetScene();
+                    int nRoom = pCampaign->GetActiveArea()->m_nRoom;
+                    pScene->SetCurrentRoom(nRoom);
+                }
+                else if (pPlayer->GetRoom() >= 0)
+                {
+                    pCampaign->GetActiveArea()->GetScene()->SetCurrentRoom(pPlayer->GetRoom());
+                }
+                else
+                {
+                    int nRoom = pCampaign->GetActiveArea()->GetRoomIndex(g_pAppBase->GetCampaign()->GetCamera()->GetPosition());
+                    if (nRoom >= 0)
                     {
-                        CAurScene* pScene = pCampaign->GetActiveArea()->GetScene();
-                        int nRoom = pCampaign->GetActiveArea()->m_nRoom;
-                        pScene->SetCurrentRoom(nRoom);
-                    }
-                    else if (pPlayer->GetRoom() >= 0)
-                    {
-                        pCampaign->GetActiveArea()->GetScene()->SetCurrentRoom(pPlayer->GetRoom());
+                        pCampaign->GetActiveArea()->m_nRoom = nRoom;
+                        pCampaign->GetActiveArea()->GetScene()->SetCurrentRoom(nRoom);
                     }
                     else
                     {
-                        int nRoom = pCampaign->GetActiveArea()->GetRoomIndex(g_pAppBase->GetCampaign()->GetCamera()->GetPosition());
-                        if (nRoom >= 0)
-                        {
-                            pCampaign->GetActiveArea()->m_nRoom = nRoom;
-                            pCampaign->GetActiveArea()->GetScene()->SetCurrentRoom(nRoom);
-                        }
-                        else
-                        {
-                            pCampaign->GetActiveArea()->GetScene()->SetCurrentRoom((CAurRoom*)NULL);
-                        }
+                        pCampaign->GetActiveArea()->GetScene()->SetCurrentRoom((CAurRoom*)NULL);
                     }
                 }
-                else if (g_pAppBase->GetCampaign()->GetHexGridSize() <= 0)
+            }
+            else if (g_pAppBase->GetCampaign()->GetHexGridSize() <= 0)
+            {
+                if (pPlayer->GetRoom() >= 0)
                 {
-                    if (pPlayer->GetRoom() >= 0)
+                    pCampaign->GetActiveArea()->GetScene()->SetCurrentRoom(pPlayer->GetRoom());
+                }
+                else
+                {
+                    int nRoom = pCampaign->GetActiveArea()->GetRoomIndex(pPlayer->m_cPositional.GetPosition());
+                    if (nRoom >= 0)
                     {
-                        pCampaign->GetActiveArea()->GetScene()->SetCurrentRoom(pPlayer->GetRoom());
+                        pPlayer->m_nRoom = nRoom;
+                        pCampaign->GetActiveArea()->GetScene()->SetCurrentRoom(nRoom);
                     }
                     else
                     {
-                        int nRoom = pCampaign->GetActiveArea()->GetRoomIndex(pPlayer->m_cPositional.GetPosition());
-                        if (nRoom >= 0)
-                        {
-                            pPlayer->m_nRoom = nRoom;
-                            pCampaign->GetActiveArea()->GetScene()->SetCurrentRoom(nRoom);
-                        }
-                        else
-                        {
-                            pCampaign->GetActiveArea()->GetScene()->SetCurrentRoom((CAurRoom*)NULL);
-                        }
+                        pCampaign->GetActiveArea()->GetScene()->SetCurrentRoom((CAurRoom*)NULL);
                     }
                 }
             }
         }
     }
 
+    //
+    //
     if (g_pScene)
         g_pScene->AnimateCameras(m_fFrameTime);
     if (!IsPaused() && pCampaign)

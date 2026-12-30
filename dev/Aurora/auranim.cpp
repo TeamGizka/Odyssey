@@ -306,8 +306,7 @@ int Gob::StopOutOfOrderAnimation(char* sName)
 
     for (nIndex = 0; nIndex < nCount; nIndex++)
     {
-        AnimRun* pRun = m_lstAnimRuns[nIndex];
-        if (pRun->m_nFlags & AnimRun::FLAG_OUT_OF_ORDER)
+        if (m_lstAnimRuns[nIndex]->m_nFlags & AnimRun::FLAG_OUT_OF_ORDER)
         {
             return PlayAnimation(sName, 1.0f, ANIMATION_FLAG_STOP_OUT_OF_ORDER, 0.0f, -1.0f, NULL);
         }
@@ -316,6 +315,7 @@ int Gob::StopOutOfOrderAnimation(char* sName)
     return nIndex;
 }
 
+//
 // PC 0x0060C5D0
 void Gob::PlayWeightedOutOfOrderAnimation(char* sName, float* pfWeights, unsigned char* pnParts, float* pfTimes, int nCount, float fLength, int nStride)
 {
@@ -1070,19 +1070,18 @@ void GenericController::GetKeyIndexAndAlpha(float fTime, MdlNodeAnim* pNode, int
 {
     unsigned short* pKeys = &pNode->m_lControllerKeys.m_pList[m_nKeyIndex];
     unsigned short nTime = (unsigned short)((fTime - 0.00001f) * ANIMATION_KEY_TIME_SCALE);
-    unsigned short nRows = m_nRows;
 
-    if (nRows != 0 && pKeys[0] < nTime)
+    if (m_nRows != 0 && pKeys[0] < nTime)
     {
-        if (pKeys[nRows - 1] < nTime)
+        if (pKeys[m_nRows - 1] < nTime)
         {
-            nKey = nRows;
+            nKey = m_nRows;
             fAlpha = 1.0f;
         }
         else
         {
             int nLow = 1;
-            int nHigh = nRows - 1;
+            int nHigh = m_nRows - 1;
             while (nLow < nHigh)
             {
                 int nMiddle = (nHigh + nLow) >> 1;
@@ -1120,11 +1119,11 @@ void GenericController::GetKeyIndexAndAlpha(float fTime, MdlNodeAnim* pNode, int
     }
 }
 
+//
 // PC 0x00603C40
 int GenericController::GetFloatValue(float fTime, MdlNodeAnim* pNode, float& fValue)
 {
-    unsigned char nFormat = m_nValueFormat;
-    if ((nFormat & VALUE_TYPE_MASK) != VALUE_TYPE_FLOAT)
+    if ((m_nValueFormat & VALUE_TYPE_MASK) != VALUE_TYPE_FLOAT)
     {
         return 0;
     }
@@ -1132,7 +1131,7 @@ int GenericController::GetFloatValue(float fTime, MdlNodeAnim* pNode, float& fVa
     int nKey;
     float fAlpha;
     GetKeyIndexAndAlpha(fTime, pNode, nKey, fAlpha);
-    bool bBezier = (nFormat & INTERPOLATION_MASK) == INTERPOLATION_BEZIER;
+    bool bBezier = (m_nValueFormat & INTERPOLATION_MASK) == INTERPOLATION_BEZIER;
     int nValues = bBezier ? 3 : 1;
 
     if (nKey == 0)
@@ -1163,6 +1162,7 @@ int GenericController::GetFloatValue(float fTime, MdlNodeAnim* pNode, float& fVa
     return 1;
 }
 
+//
 // PC 0x00603D60
 int GenericController::GetWeightedFloatValue(unsigned char* pnWeights, MdlNodeAnim* pNode, int nCount, int nFrame, int nBlendFrame, float& fValue, float fBlend)
 {
@@ -1186,14 +1186,13 @@ int GenericController::GetWeightedFloatValue(unsigned char* pnWeights, MdlNodeAn
     float fRemainingWeight = 1.0f - fTotalWeight;
 
     GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, fAlpha);
-    int nColumn = m_nColumnIndex;
-    int nFrameIndex = nColumn + nKey;
+    int nFrameIndex = m_nColumnIndex + nKey;
     GetKeyIndexAndAlpha(nBlendFrame / 24.0f, pNode, nKey, fAlpha);
 
     float fFrameValue;
     if (fBlend < 1.0f)
     {
-        fFrameValue = (1.0f - fBlend) * lData[nKey + nColumn] + fBlend * lData[nFrameIndex];
+        fFrameValue = (1.0f - fBlend) * lData[nKey + m_nColumnIndex] + fBlend * lData[nFrameIndex];
     }
     else
     {
@@ -1203,6 +1202,7 @@ int GenericController::GetWeightedFloatValue(unsigned char* pnWeights, MdlNodeAn
     return 1;
 }
 
+//
 // PC 0x00603ED0
 int GenericController::GetVectorValue(float fTime, MdlNodeAnim* pNode, Vector& vValue)
 {
@@ -1291,21 +1291,20 @@ int GenericController::GetWeightedVectorValue(unsigned char* pnWeights, MdlNodeA
     float fAlpha;
     Vector vOffset(0.0f, 0.0f, 0.0f);
     GetKeyIndexAndAlpha(0.0f, pNode, nKey, fAlpha);
-    int nColumn = m_nColumnIndex;
     TightList<float>& lData = pNode->m_lControllerData;
-    int nIndex = nKey + nColumn + 2 * nKey;
+    int nIndex = nKey + m_nColumnIndex + 2 * nKey;
     Vector vRest;
     vRest.m_fX = lData[nIndex++];
     vRest.m_fY = lData[nIndex++];
     vRest.m_fZ = lData[nIndex];
     GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, fAlpha);
-    nIndex = nKey + nColumn + 2 * nKey;
+    nIndex = nKey + m_nColumnIndex + 2 * nKey;
     Vector vFrame;
     vFrame.m_fX = lData[nIndex++];
     vFrame.m_fY = lData[nIndex++];
     vFrame.m_fZ = lData[nIndex];
     GetKeyIndexAndAlpha(nBlendFrame / 24.0f, pNode, nKey, fAlpha);
-    nIndex = nKey + nColumn + 2 * nKey;
+    nIndex = nKey + m_nColumnIndex + 2 * nKey;
     Vector vBlendFrame;
     vBlendFrame.m_fX = lData[nIndex++];
     vBlendFrame.m_fY = lData[nIndex++];
@@ -1330,6 +1329,7 @@ int GenericController::GetWeightedVectorValue(unsigned char* pnWeights, MdlNodeA
     return 1;
 }
 
+//
 // PC 0x005FFB10
 void GenericController::GetQuaternionFromIndexLocation(int nIndex, MdlNodeAnim* pNode, Quaternion& qValue)
 {
@@ -1367,9 +1367,8 @@ void GenericController::GetQuaternionFromIndexLocation(int nIndex, MdlNodeAnim* 
 // PC 0x00608500
 void GenericController::GetQuaternionsForKeyframe(int nKey, MdlNodeAnim* pNode, List<Quaternion>& lstQuaternions)
 {
-    unsigned char nFormat = m_nValueFormat;
-    int nType = nFormat & VALUE_TYPE_MASK;
-    int nValues = (nFormat & INTERPOLATION_MASK) == INTERPOLATION_BEZIER ? 3 : 1;
+    int nType = m_nValueFormat & VALUE_TYPE_MASK;
+    int nValues = (m_nValueFormat & INTERPOLATION_MASK) == INTERPOLATION_BEZIER ? 3 : 1;
     int nCount = nValues + 1;
     lstQuaternions.SetSize(nCount);
     nKey = nKey - 1 < 0 ? 0 : nKey - 1;
@@ -1406,6 +1405,7 @@ void GenericController::GetQuaternionsForKeyframe(int nKey, MdlNodeAnim* pNode, 
     }
 }
 
+//
 // PC 0x00608810
 int GenericController::GetQuaternionValue(float fTime, MdlNodeAnim* pNode, Quaternion& qValue)
 {
@@ -1808,12 +1808,11 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
 // PC 0x0060DCE0
 void MdlNodeAnim::Control(Part* pPart, bool bReportKeys, float fTime, float fPreviousTime, float fBlend)
 {
-    int nType = m_nAnimatedNodeType;
-    if (nType == MDLNODE_GOB_ID)
+    if (m_nAnimatedNodeType == MDLNODE_GOB_ID)
     {
         ControlMdlNodeGob(pPart, bReportKeys, fTime, fPreviousTime, fBlend);
     }
-    else if (nType == MDLNODE_EMITTER_ID)
+    else if (m_nAnimatedNodeType == MDLNODE_EMITTER_ID)
     {
         PartEmitter* pEmitter = pPart->AsPartEmitter();
         ControlBase(pPart, fTime, fPreviousTime, fBlend);
@@ -1825,6 +1824,7 @@ void MdlNodeAnim::Control(Part* pPart, bool bReportKeys, float fTime, float fPre
     }
 }
 
+//
 // PC 0x0060A050
 void MdlNodeAnim::ControlWeighted(Part* pPart, unsigned char* pnWeights, unsigned char* pnParts, float fBlend, int nCount, int nFrame, int nBlendFrame, float fTime)
 {
@@ -2577,16 +2577,13 @@ void PartCloth::DoCollisions()
 void PartCloth::CalculateNormals()
 {
     MdlNodeCloth* pNode = (MdlNodeCloth*)m_pMdlNode;
-    int nIndex;
-    nIndex = 0;
-    while (nIndex < pNode->m_lFaces.GetSize())
+    for (int nIndex = 0; nIndex < pNode->m_lFaces.GetSize(); nIndex++)
     {
         MaxFace& cFace = pNode->m_lFaces[nIndex];
         Vector& vSecond = m_pPositions[cFace.m_anVertexIndices[1]];
         Vector& vThird = m_pPositions[cFace.m_anVertexIndices[2]];
         Vector& vFirst = m_pPositions[cFace.m_anVertexIndices[0]];
         cFace.m_vNormal = GetFaceNormal(vSecond, vThird, vFirst);
-        nIndex++;
     }
 
     for (nIndex = 0; nIndex < pNode->m_nVertexCount; ++nIndex)
@@ -2601,6 +2598,9 @@ void PartCloth::CalculateNormals()
     }
 }
 
+//
+//
+//
 // PC 0x00605E80
 void PartCloth::CalculateBounds()
 {
@@ -2899,12 +2899,9 @@ void PartDanglyBone::AnimateDanglyBonePhysical(const Vector& vPosition, const Qu
     vDirection = m_vBoneDirection;
     Vector vNewDirection;
     vNewDirection = m_vBoneDirection;
-    int nResult;
-    {
-        Vector vNormal(0.0f, 0.0f, 0.0f);
-        float fCollisionAngle;
-        nResult = CollisionConstraint(vNewDirection, vNormal, &fCollisionAngle, vBonePosition, vDirection);
-    }
+    Vector vNormal(0.0f, 0.0f, 0.0f);
+    float fCollisionAngle;
+    int nResult = CollisionConstraint(vNewDirection, vNormal, &fCollisionAngle, vBonePosition, vDirection);
     if (nResult == 0 || nResult == 1)
     {
         if (nResult == 1)
@@ -2936,6 +2933,9 @@ void PartDanglyBone::AnimateDanglyBonePhysical(const Vector& vPosition, const Qu
     SetupAnimationState(DANGLY_BONE_STATE_INTERPOLATE_TO_NORMAL, vPosition, qOrientation, false);
 }
 
+//
+//
+//
 // PC 0x00600B00
 void PartDanglyBone::ConeConstraint(Vector& vDirection, const Quaternion& qOrientation)
 {

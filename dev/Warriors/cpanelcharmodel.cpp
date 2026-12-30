@@ -346,12 +346,7 @@ CPanelCharacterModelSelect::CPanelCharacterModelSelect(CManagerWarriors* pManage
     m_lbStyleDesc.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
     LoadStyles();
     SetStyle(0, TRUE);
-    LoadRIMs();
-    {
-        CExoString sRoom("AUI0");
-        CGuiScene* pScene = m_cRoomView.GetScene();
-        pScene->LoadLayout(sRoom);
-    }
+    LoadRoom();
     SendControlToBack(&m_cRoomView);
     m_cRoomView.m_cEventScheduler.AddEventMove(m_lMoves[CHAR_MODEL_MOVE_ROOM].m_cExtent, m_lMoves[CHAR_MODEL_MOVE_ROOM_STYLE].m_cExtent, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
     m_lblLeftArrow.AddEventFade(1.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
@@ -369,6 +364,11 @@ CPanelCharacterModelSelect::CPanelCharacterModelSelect(CManagerWarriors* pManage
     m_lblChiStat.m_cText.m_cParams.SetText(CExoString(m_nSpirit));
 }
 
+//
+//
+//
+//
+//
 // PC 0x00539EE0
 CPanelCharacterModelSelect::~CPanelCharacterModelSelect()
 {

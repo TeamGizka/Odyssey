@@ -1769,26 +1769,26 @@ void CExoKeyTable::DestroyTable()
             }
             else
             {
-                {
-                    pKeyEntry->m_pRes = m_pEntries[i].m_pRes;
-                    pKeyEntry->m_pRes->m_nResId = pKeyEntry->m_nResId;
-                    m_pEntries[i].m_pRes->m_pKeyEntry = pKeyEntry;
-                    m_pEntries[i].m_pRes = NULL;
+                pKeyEntry->m_pRes = m_pEntries[i].m_pRes;
+                pKeyEntry->m_pRes->m_nResId = pKeyEntry->m_nResId;
+                m_pEntries[i].m_pRes->m_pKeyEntry = pKeyEntry;
+                m_pEntries[i].m_pRes = NULL;
 
-                    if (pKeyEntry->m_pRes->m_nDemands > 0)
-                    {
-                        pKeyEntry->m_pRes->m_nFlags |= RES_STATUS_DEMANDED_IN_OLD_TABLE;
-                    }
-                    else
-                    {
-                        pKeyEntry->m_pRes->Dump(FALSE);
-                    }
+                if (pKeyEntry->m_pRes->m_nDemands > 0)
+                {
+                    pKeyEntry->m_pRes->m_nFlags |= RES_STATUS_DEMANDED_IN_OLD_TABLE;
+                }
+                else
+                {
+                    pKeyEntry->m_pRes->Dump(FALSE);
                 }
             }
         }
     }
 }
 
+//
+//
 // PC 0x00661900
 CKeyTableEntry* CExoKeyTable::FindKey(const CResRef& cResRef, RESTYPE nType)
 {
@@ -2144,13 +2144,13 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
 
     {
         unsigned int nOldTableEntries = m_nTableEntries;
-        unsigned long nTableID = m_nTableID;
-        unsigned long nTableType = m_nTableType;
 
+        //
+        //
         m_nTableEntries = 0;
         m_pEntries = NULL;
 
-        BuildNewTable(nTableType, m_sName, nTableID, FALSE, FALSE, FALSE, TRUE);
+        BuildNewTable(m_nTableType, m_sName, m_nTableID, FALSE, FALSE, FALSE, TRUE);
 
         m_bExcludeFromSearches = TRUE;
 

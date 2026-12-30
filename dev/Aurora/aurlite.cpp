@@ -37,10 +37,6 @@ void SetJadeCursor();
 void AurRenderStrings();
 int GetPerfTime();
 
-extern bool bInD3dScene;
-extern int g_nScreenWidth;
-extern int g_nScreenHeight;
-
 float DeltaT = 0.1f;
 float FPS = 30.0f;
 float ViewAngle = 45.0f;
@@ -80,6 +76,10 @@ public:
     ~Binding();
 };
 
+//
+//
+//
+//
 class TimeTrigger;
 
 List<Binding*> bindings;
@@ -303,12 +303,12 @@ void DoTimeTriggers()
 {
     while (timetriggers.m_nCount && timetriggers[0]->m_fTime < GlobalTime)
     {
-        TimeTrigger* pTrigger = timetriggers[0];
-        delete pTrigger;
+        delete timetriggers[0];
         timetriggers.DelIndex(0);
     }
 }
 
+//
 // PC 0x005D9320
 LRESULT CALLBACK AurWndProc(HWND hWindow, UINT nMsg, WPARAM wParam, LPARAM lParam)
 {

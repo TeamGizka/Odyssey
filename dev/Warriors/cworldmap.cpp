@@ -930,8 +930,8 @@ void CPanelWorldMap::AreaUpdate()
             // The part of the world the area covers.
             cWorldExtent.m_nLeft = m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_LEFT);
             cWorldExtent.m_nTop = m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_BOTTOM);
-            cWorldExtent.m_nWidth = (m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_RIGHT)) - cWorldExtent.m_nLeft;
-            cWorldExtent.m_nHeight = (m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_TOP)) - cWorldExtent.m_nTop;
+            cWorldExtent.m_nWidth = m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_RIGHT) - cWorldExtent.m_nLeft;
+            cWorldExtent.m_nHeight = m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_TOP) - cWorldExtent.m_nTop;
             CWorldMapAreaStorage* pArea = new CWorldMapAreaStorage;
 
             // The button sits where the area is on the world map.
@@ -2393,8 +2393,8 @@ void CPanelWorldMap::PlacePlayerInArea()
     int nMaxY = m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_TOP);
     int nMinY = m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_BOTTOM);
     CGuiExtent cWorld;
-    cWorld.m_nWidth = (m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_RIGHT)) - nMinX;
-    cWorld.m_nHeight = nMaxY - (m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_BOTTOM));
+    cWorld.m_nWidth = m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_RIGHT) - nMinX;
+    cWorld.m_nHeight = nMaxY - m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_BOTTOM);
     float fX = (vPosition.m_fX - nMinX) / cWorld.m_nWidth;
     float fY = (vPosition.m_fY - nMinY) / cWorld.m_nHeight;
     if (m_lAreas[m_nCurrentArea]->m_bFlipped)

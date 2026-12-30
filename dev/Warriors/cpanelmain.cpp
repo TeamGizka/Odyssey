@@ -2314,23 +2314,21 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
     CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
     if (pPlayer != NULL)
     {
-        {
-            CGuiButton* pButton = new CGuiButton;
-            pButton->Initialize(cExtent, pProto);
-            sValue.Format("%d", pPlayer->m_cPlayerStats.m_nKills);
-            g_pExoBase->GetTlkTable()->SetCustomToken(0, sValue);
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_PROGRESS_KILLS, strText, 0, FALSE, TRUE);
-            CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
-            pTlkTable->m_pObject = NULL;
-            pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
-            pTlkTable->m_bUseObject = TRUE;
-            pTlkTable->m_bRemoveActions = 0;
-            pTlkTable->ParseStrInternal(strText.m_sString);
-            pButton->m_cText.m_cParams.SetText(strText.m_sString);
-            cExtent.m_nHeight = PROGRESS_ROW_HEIGHT;
-            pButton->SetExtent(cExtent);
-            lItems.Add(pButton);
-        }
+        CGuiButton* pButton = new CGuiButton;
+        pButton->Initialize(cExtent, pProto);
+        sValue.Format("%d", pPlayer->m_cPlayerStats.m_nKills);
+        g_pExoBase->GetTlkTable()->SetCustomToken(0, sValue);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_PROGRESS_KILLS, strText, 0, FALSE, TRUE);
+        CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
+        pTlkTable->m_pObject = NULL;
+        pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
+        pTlkTable->m_bUseObject = TRUE;
+        pTlkTable->m_bRemoveActions = 0;
+        pTlkTable->ParseStrInternal(strText.m_sString);
+        pButton->m_cText.m_cParams.SetText(strText.m_sString);
+        cExtent.m_nHeight = PROGRESS_ROW_HEIGHT;
+        pButton->SetExtent(cExtent);
+        lItems.Add(pButton);
 
         for (int nEntry = 0; nEntry < pPlayer->m_cPlayerStats.GetNumStatEntries(); nEntry++)
         {
@@ -2407,6 +2405,8 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
     m_lbMain.SetAutoScroll(0.25f, 0.25f);
 }
 
+//
+//
 // PC 0x0055D540
 void CPanelCharacterProgress::OnUp(CGuiControl* pControl, long nParam)
 {
@@ -2773,11 +2773,11 @@ void CManagerWarriors::EndFade()
         m_pFade = NULL;
         delete m_pInputTypeManager;
         m_pInputTypeManager = NULL;
-        CAppBase* pAppBase = g_pAppBase;
-        pAppBase->ResetIdleTime();
+        g_pAppBase->ResetIdleTime();
     }
 }
 
+//
 // PC 0x0055FF10
 void CManagerWarriors::ShowChapterScreen(STRREF nTitle, STRREF nText, const CExoString& sSound, float fScrollSpeed, BOOL bSkippable, CResRef cBackground, BOOL bOverrideTitleColor, const Vector& vTitleColor, BOOL bOverrideTextColor, const Vector& vTextColor, BOOL bOverrideGUI, CResRef cGui)
 {

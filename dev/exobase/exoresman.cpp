@@ -3486,7 +3486,7 @@ unsigned long CExoResMan::GetTotalPhysicalMemory()
 // PC 0x00655D00
 BOOL CExoResMan::Malloc(CRes* pRes)
 {
-    while (pRes->m_nSize > (unsigned int)m_nAvailableMemory && FreeChunk())
+    while (pRes->m_nSize > m_nAvailableMemory && FreeChunk())
     {
     }
 

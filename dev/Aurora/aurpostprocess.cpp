@@ -882,13 +882,12 @@ bool MdlNodeTriMesh::InternalAsciiPositionsEqual(int nFirst, int nSecond)
     {
         return false;
     }
-    MdlNodeTriMesh_PostProcess* pPostProcess = m_pPostProcess;
-    if (pPostProcess->m_lColors.m_nCount != 0 &&
+    if (m_pPostProcess->m_lColors.m_nCount != 0 &&
         !PostProcessedColorsEqual(m_pPostProcess->m_lColors[nFirst], m_pPostProcess->m_lColors[nSecond]))
     {
         return false;
     }
-    if (pPostProcess->m_lVertexAlphas.m_nCount != 0 &&
+    if (m_pPostProcess->m_lVertexAlphas.m_nCount != 0 &&
         !PostProcessedVertexAlphasEqual(m_pPostProcess->m_lVertexAlphas[nFirst], m_pPostProcess->m_lVertexAlphas[nSecond]))
     {
         return false;
@@ -896,6 +895,7 @@ bool MdlNodeTriMesh::InternalAsciiPositionsEqual(int nFirst, int nSecond)
     return true;
 }
 
+//
 // PC 0x00624710
 void MdlNodeTriMesh::CreateMergedAsciiPositionsDispatch(const List<int>& lstMerged)
 {
@@ -1321,7 +1321,7 @@ int addFaceToSimulatedCache(const MaxFace& face, int nCacheSize, CacheType nType
     return nMisses;
 }
 
-static inline void SetNormalCalc(MdlNodeCloth::NormalCalc& calc, int nVertex, int nFirst, int nSecond)
+static void SetNormalCalc(MdlNodeCloth::NormalCalc& calc, int nVertex, int nFirst, int nSecond)
 {
     calc.m_nVertex = nVertex;
     calc.m_nFirst = nFirst;
@@ -2039,8 +2039,7 @@ bool MdlNodeWeaponTrail::InternalVerifyValidTriMeshData()
     {
         return false;
     }
-    MdlNodeTriMesh_PostProcess* pPostProcess = m_pPostProcess;
-    if (pPostProcess->m_lPositions.m_nCount < WEAPONTRAIL_ASCII_VERTICES)
+    if (m_pPostProcess->m_lPositions.m_nCount < WEAPONTRAIL_ASCII_VERTICES)
     {
         sprintf(sBuffer, "Weaponblur %s on model %s does not have enough verts (need %d)",
                 TranslateNodeName(), m_pModel->m_sName, WEAPONTRAIL_ASCII_VERTICES);
@@ -2055,14 +2054,14 @@ bool MdlNodeWeaponTrail::InternalVerifyValidTriMeshData()
     for (int nVertex = 0; nVertex < WEAPONTRAIL_ASCII_VERTICES; nVertex++)
     {
         int nColor;
-        for (nColor = 0; nColor < pPostProcess->m_lColors.m_nCount; nColor++)
+        for (nColor = 0; nColor < m_pPostProcess->m_lColors.m_nCount; nColor++)
         {
-            if ((int)(pPostProcess->m_lColors[nColor].m_fX * 255.0f + 0.5f) == nVertex)
+            if ((int)(m_pPostProcess->m_lColors[nColor].m_fX * 255.0f + 0.5f) == nVertex)
             {
                 break;
             }
         }
-        if (nColor == pPostProcess->m_lColors.m_nCount)
+        if (nColor == m_pPostProcess->m_lColors.m_nCount)
         {
             sprintf(sBuffer, "Weaponblur %s on model %s does not have an ascii vertex for render vertex %d (%d should be in the red channel of one of the vertex colors, as a float).",
                     TranslateNodeName(), m_pModel->m_sName, nVertex, nVertex);
@@ -2072,6 +2071,7 @@ bool MdlNodeWeaponTrail::InternalVerifyValidTriMeshData()
     return true;
 }
 
+//
 bool MdlNodeCloth::InternalVerifyValidTriMeshData()
 {
     return MdlNodeTriMesh::InternalVerifyValidTriMeshData();

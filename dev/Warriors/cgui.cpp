@@ -707,11 +707,11 @@ void CGuiPanel::StartLoadFromLayout(const CResRef& cLayout)
         CResStruct cBorder;
         BOOL bSuccess;
 
-        {
-            CExoString sLayout(cLayout.GetResRefStr());
-
-            m_sTag = CExoString("CGuiPanel.") + sLayout;
-        }
+        m_sTag = CExoString("CGuiPanel.") + cLayout.GetResRefStr();
+        //
+        //
+        //
+        //
         OutputDebugString("\n");
         OutputDebugString(m_sTag.CStr());
         OutputDebugString("\n");
@@ -722,11 +722,11 @@ void CGuiPanel::StartLoadFromLayout(const CResRef& cLayout)
                                          Vector(-1.0f, -1.0f, -1.0f));
         if (pGFF->GetStructFromStruct(&cBorder, &cStruct, "BORDER"))
         {
-            {
-                CExoString sBorder("BORDER");
-
-                m_pBackground->Load(pGFF, cStruct, sBorder);
-            }
+            m_pBackground->Load(pGFF, cStruct, "BORDER");
+            //
+            //
+            //
+            //
             CGuiExtent cExtent;
 
             cExtent.m_nLeft = 0;
@@ -2563,15 +2563,15 @@ void SetJadeCursor()
     {
         HINSTANCE hInstance = GetModuleHandle(NULL);
         int nCursor;
-        if ((unsigned int)RenderSystem::r_settings.m_nHeight <= 480)
+        if (RenderSystem::r_settings.m_nHeight <= 480)
         {
             nCursor = CURSOR_480;
         }
-        else if ((unsigned int)RenderSystem::r_settings.m_nHeight <= 600)
+        else if (RenderSystem::r_settings.m_nHeight <= 600)
         {
             nCursor = CURSOR_600;
         }
-        else if ((unsigned int)RenderSystem::r_settings.m_nHeight <= 800 && RenderSystem::r_settings.m_nWidth != 1152)
+        else if (RenderSystem::r_settings.m_nHeight <= 800 && RenderSystem::r_settings.m_nWidth != 1152)
         {
             nCursor = CURSOR_800;
         }
@@ -2607,8 +2607,7 @@ void CGuiMouseInfo::Update(const CActionTrigger* pTrigger)
     m_nMouseEvents = 0;
     if (MouseX != MouseXold || MouseY != MouseYold)
     {
-        CAppBase* pAppBase = g_pAppBase;
-        pAppBase->ResetIdleTime();
+        g_pAppBase->ResetIdleTime();
         m_bMouseEnter = TRUE;
     }
     if (pTrigger != NULL)
@@ -2663,6 +2662,7 @@ void CGuiMouseInfo::Update(const CActionTrigger* pTrigger)
     }
 }
 
+//
 // PC 0x0051C290
 void CGuiMouseInfo::GetGUILocalCoords(CGuiObject* pObject, int& nX, int& nY)
 {
@@ -2684,15 +2684,15 @@ void CGuiMouseInfo::ShowMouseCursor()
     }
     HINSTANCE hInstance = GetModuleHandle(NULL);
     int nCursor;
-    if ((unsigned int)RenderSystem::r_settings.m_nHeight <= 480)
+    if (RenderSystem::r_settings.m_nHeight <= 480)
     {
         nCursor = CURSOR_480;
     }
-    else if ((unsigned int)RenderSystem::r_settings.m_nHeight <= 600)
+    else if (RenderSystem::r_settings.m_nHeight <= 600)
     {
         nCursor = CURSOR_600;
     }
-    else if ((unsigned int)RenderSystem::r_settings.m_nHeight <= 800 && RenderSystem::r_settings.m_nWidth != 1152)
+    else if (RenderSystem::r_settings.m_nHeight <= 800 && RenderSystem::r_settings.m_nWidth != 1152)
     {
         nCursor = CURSOR_800;
     }

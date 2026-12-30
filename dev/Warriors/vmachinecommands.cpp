@@ -12651,15 +12651,14 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int 
                 }
             }
         }
-        unsigned long& nIterator = m_nObjectIterator;
         CGameObject* pObject;
         if (nCommandId == COMMAND_GET_FIRST_OBJECT_IN_SHAPE)
         {
-            pObject = pArea->GetFirstObject(nObjectFilter, nIterator);
+            pObject = pArea->GetFirstObject(nObjectFilter, m_nObjectIterator);
         }
         else
         {
-            pObject = pArea->GetNextObject(nObjectFilter, nIterator);
+            pObject = pArea->GetNextObject(nObjectFilter, m_nObjectIterator);
         }
         float fSizeSquared = fSize * fSize;
         while (pObject != NULL)
@@ -12727,7 +12726,7 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int 
                     }
                 }
             }
-            pObject = pArea->GetNextObject(nObjectFilter, nIterator);
+            pObject = pArea->GetNextObject(nObjectFilter, m_nObjectIterator);
         }
         return pVirtualMachine->StackPushObject(OBJECT_INVALID) ? 0 : VM_ERROR_STACK_PUSH;
     }
@@ -12735,6 +12734,7 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int 
     return VM_ERROR_STACK_POP;
 }
 
+//
 // PC 0x00486E20
 int CVirtualMachineCommands::ExecuteCommandGetObjectScript(int nCommandId, int nParameters)
 {
@@ -21850,7 +21850,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatTimerCurrent(int nCommandId,
         int nRemainder = nSeconds % CWorldTimer::SECONDS_IN_MINUTE;
         CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
         pPanel->m_nTimerMinutes = nMinutes;
-        pPanel->m_fTimerSeconds = (double)nRemainder;
+        pPanel->m_fTimerSeconds = nRemainder;
     }
     return 0;
 }
@@ -21870,7 +21870,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatTimerFinish(int nCommandId, 
         int nRemainder = nSeconds % CWorldTimer::SECONDS_IN_MINUTE;
         CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
         pPanel->m_nTimerFinishMinutes = nMinutes;
-        pPanel->m_fTimerFinishSeconds = (double)nRemainder;
+        pPanel->m_fTimerFinishSeconds = nRemainder;
     }
     return 0;
 }

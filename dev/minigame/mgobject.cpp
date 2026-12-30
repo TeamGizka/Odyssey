@@ -14,7 +14,6 @@
 #include "mgobject.h"
 #include "cminigame.h"
 
-extern CAurScene* g_pScene;
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
 char* CMGObject::m_sElementNames[4] = {"NONE", "BODY", "MIND", "SPIRIT"};
@@ -186,6 +185,7 @@ CMGObject::CMGObject()
     m_bOwnsModel = true;
 }
 
+//
 // PC 0x00685D80
 CMGObject::~CMGObject()
 {

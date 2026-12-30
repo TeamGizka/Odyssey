@@ -33,14 +33,8 @@ int Parse(char* sValue, int& nValue);
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
 bool AurSetGlobalWindGustMax(float fGustMax);
-extern List<ISortedRenderable*> g_sortedrenderbuckets[Scene::NUM_RENDERABLE_BUCKETS];
-extern float DeltaT;
 int enableemitters = 1;
-void AurTextureRelease(CAurTexture* pTexture);
-CAurTexture* AurTextureGet(const char* sName);
-extern List<PartEmitter*> g_emitterbucket;
 extern List<Gob*> gobs;
-extern List<Gob*> g_blurbucket;
 int GobEmitterCompare(const void* pFirst, const void* pSecond);
 int SingleEmitterCompare(const void* pA, const void* pB);
 extern int g_nRenderedTriangles;
@@ -98,7 +92,6 @@ void PostProcessGob(Gob* pGob);
 
 
 extern int enable_crusteffects;
-extern int enablerimlighting;
 
 // The part of an object's height at which its rim light is looked up, and the flag of an object that has one
 #define RIM_LIGHT_HEIGHT_RATIO          0.9f
@@ -1328,6 +1321,13 @@ static char* RIM_DIRECTORY_DEFAULT()
     return AURORA_DEFAULT_RESOURCE_IMAGE_PATH;
 }
 
+//
+//
+//
+//
+//
+//
+//
 static int INT_NOP_CHAR(char* sName)
 {
     return 0;
@@ -2449,8 +2449,7 @@ void Scene::GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, 
             if (CurrentCamera != NULL)
             {
                 Vector vCameraOffset = CurrentCamera->GetPosition() - pGob->m_vPosition;
-                float fFogFar = m_fFogFar;
-                if (magnitudesqr(vCameraOffset) >= fFogFar * fFogFar)
+                if (magnitudesqr(vCameraOffset) >= m_fFogFar * m_fFogFar)
                 {
                     continue;
                 }
@@ -2503,6 +2502,7 @@ void Scene::GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, 
     }
 }
 
+//
 // PC 0x005E88B0
 void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nStencil, List<Gob*>& lstCasters)
 {
@@ -2538,8 +2538,7 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         if (light.m_fShadowRadius > 0.0f)
             fShadowRadius = light.m_fShadowRadius;
         D3DRender::SetVertexShaderConstant(13, 1.0f, 0.0f, 0.5f, fShadowRadius);
-        Camera* pCamera = CurrentCamera;
-        Vector vLight = -pCamera->m_qOrientation * (light.m_vWorldPosition - pCamera->m_vPosition);
+        Vector vLight = -CurrentCamera->m_qOrientation * (light.m_vWorldPosition - CurrentCamera->m_vPosition);
         D3DRender::SetVertexShaderConstant(14, vLight.m_fX, vLight.m_fY, vLight.m_fZ, 1.0f);
         VertexProgram* pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SHADOW_VOLUME];
         pProgram->Enable();
@@ -2568,7 +2567,7 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         float fY = vPosition.m_fY - light.m_vWorldPosition.m_fY;
         float fLightHeight = -(vPosition.m_fZ - light.m_vWorldPosition.m_fZ);
         float fDistanceSquared = fX * fX + fY * fY;
-        float fDistance = sqrtf((double)fDistanceSquared);
+        float fDistance = sqrtf(fDistanceSquared);
         float fInverse = 1.0f / fDistance;
         Vector vDirection(fInverse * fX, fInverse * fY, 0.0f);
         Vector vAcross(vDirection.m_fY, -vDirection.m_fX, 0.0f);
@@ -2629,6 +2628,7 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
     }
 }
 
+//
 // PC 0x005E5800
 void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBottom, float fRight, float fTop, int nStencil)
 {
@@ -3093,7 +3093,6 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
 
 extern const int wireframe;
 #define OCEAN_VIEW_WIDTH_SCALE 2.0503042f
-extern const DWORD cullTranslationTable[];
 
 class ISortEmittersContainer
 {
@@ -3110,6 +3109,7 @@ public:
     static Vector cm_vCameraLook;
 };
 
+//
 class MultipleSingleEmitterContainer : public ISortEmittersContainer
 {
 public:

@@ -109,8 +109,7 @@ void CPanelFocusStats::InitStats()
             sName = sButton + CExoString(nStat);
             InitControl(m_lButtons[nStat], sName, TRUE);
             m_lButtons[nStat].m_cText.m_cParams.SetStrRef(nTitle);
-            CGuiButton& cButton = m_lButtons[nStat];
-            cButton.SetUserData(nDescription);
+            m_lButtons[nStat].SetUserData(nDescription);
             AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelFocusStats::OnStatButton);
             sName = sLabel + CExoString(nStat);
             InitControl(m_lValues[nStat], sName, TRUE);
@@ -134,6 +133,7 @@ void CPanelFocusStats::InitStats()
     }
 }
 
+//
 // PC 0x00551550
 void CPanelFocusStats::InitBar()
 {

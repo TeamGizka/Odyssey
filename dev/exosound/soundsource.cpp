@@ -1405,51 +1405,51 @@ void CSoundSource::SetParameterControl(CSoundCue* pCue, CExoString sParameter, f
         if (pPCCue == NULL)
             return;
 
+        char* szParameter = sParameter.CStr();
+        if (pPCCue->m_nNotification != -1)
         {
-            char* szParameter = sParameter.CStr();
-            if (pPCCue->m_nNotification != -1)
+            CSoundVariation* pVariation = pPCCue->m_pVariation;
+            _PCSoundSound* pProperties = pVariation->m_pProperties;
+            if (!_stricmp(szParameter, "Pitch"))
             {
-                CSoundVariation* pVariation = pPCCue->m_pVariation;
-                _PCSoundSound* pProperties = pVariation->m_pProperties;
-                if (!_stricmp(szParameter, "Pitch"))
+                if (pProperties->m_nLoopCount == SOUND_LOOP_FOREVER && pProperties->m_nPitch != 0)
                 {
-                    if (pProperties->m_nLoopCount == SOUND_LOOP_FOREVER && pProperties->m_nPitch != 0)
-                    {
-                        float fPitch = g_pExoSound->m_fSlowModePitch;
-                        unsigned int nFrequency = SOUNDAPI_GetParam(pPCCue->m_nNotification, SOUND_PARAM_BASE_FREQUENCY);
-                        nFrequency = (int)((fPitch * (pProperties->m_nPitch / 16384.0f) + 1.0f) * nFrequency);
-                        SOUNDAPI_SetParam(pPCCue->m_nNotification, SOUND_PARAM_FREQUENCY, nFrequency);
-                    }
+                    float fPitch = g_pExoSound->m_fSlowModePitch;
+                    unsigned int nFrequency = SOUNDAPI_GetParam(pPCCue->m_nNotification, SOUND_PARAM_BASE_FREQUENCY);
+                    nFrequency = (int)((fPitch * (pProperties->m_nPitch / 16384.0f) + 1.0f) * nFrequency);
+                    SOUNDAPI_SetParam(pPCCue->m_nNotification, SOUND_PARAM_FREQUENCY, nFrequency);
                 }
-                else if (!_stricmp(szParameter, "Volume"))
+            }
+            else if (!_stricmp(szParameter, "Volume"))
+            {
+                int nVolume = (int)((1.0f - fValue) * SOUND_VOLUME_MUTE);
+                if (nVolume > 0)
                 {
-                    int nVolume = (int)((1.0f - fValue) * SOUND_VOLUME_MUTE);
-                    if (nVolume > 0)
-                    {
-                        nVolume = 0;
-                    }
-                    if (pPCCue->m_nNotification != -1)
-                    {
-                        if (NoSoundFlag)
-                        {
-                            nVolume = SOUND_VOLUME_MUTE;
-                        }
-                        if (pPCCue->m_pVariation != NULL && pPCCue->m_pVariation->m_pProperties != NULL && pPCCue->m_pVariation->m_pProperties->m_bBoostVolume)
-                        {
-                            nVolume += SOUND_VOLUME_BOOST;
-                        }
-                        SOUNDAPI_SetParam(pPCCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume);
-                    }
+                    nVolume = 0;
                 }
-                else
+                if (pPCCue->m_nNotification != -1)
                 {
-                    SoundLog("SND: UNSUPPORTED PARAMETER CSoundSource::SetParameterControl %s\n", szParameter);
+                    if (NoSoundFlag)
+                    {
+                        nVolume = SOUND_VOLUME_MUTE;
+                    }
+                    if (pPCCue->m_pVariation != NULL && pPCCue->m_pVariation->m_pProperties != NULL && pPCCue->m_pVariation->m_pProperties->m_bBoostVolume)
+                    {
+                        nVolume += SOUND_VOLUME_BOOST;
+                    }
+                    SOUNDAPI_SetParam(pPCCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume);
                 }
+            }
+            else
+            {
+                SoundLog("SND: UNSUPPORTED PARAMETER CSoundSource::SetParameterControl %s\n", szParameter);
             }
         }
     }
 }
 
+//
+//
 // PC 0x00676D00
 BOOL CSoundSource::GetCuesOutOfRangeMuted()
 {

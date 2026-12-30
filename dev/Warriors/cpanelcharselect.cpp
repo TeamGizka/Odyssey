@@ -78,7 +78,6 @@
 #define RARE_ANIMATION_CHANCE       50
 #define GENDER_FEMALE               1
 
-extern BOOL Preorder;
 // INFERRED: an unread rectangle in the executable, stored as the other panels store theirs.
 // DEBT: the name, and which of the panels from the amulet to this one it belongs to.
 static CGuiExtent s_cDescriptionExtent(215, 130, 365, 260);
@@ -748,6 +747,7 @@ CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
     ClearCustomData();
 }
 
+//
 // PC 0x0053D2E0
 CPanelCharacterSelect::~CPanelCharacterSelect()
 {

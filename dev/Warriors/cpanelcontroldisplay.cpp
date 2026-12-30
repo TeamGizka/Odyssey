@@ -1776,11 +1776,9 @@ void CPanelControllerDisplay::OnSelect(CGuiControl* pControl, long nParam)
                 m_btnDefault.SetHilightOnOver(TRUE);
                 m_btnDefault.SetMouseClicks(TRUE);
                 char szReserved[128];        // not used, only the stack check is left of it
-                {
-                    STR_RES cText;
-                    g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE, TRUE);
-                    m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
-                }
+                STR_RES cText;
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE, TRUE);
+                m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
             }
             else if (m_nShowMode == CONTROL_MODE_SELECT && m_bJoystickLoaded)
             {
@@ -1832,6 +1830,8 @@ void CPanelControllerDisplay::OnSelect(CGuiControl* pControl, long nParam)
     }
 }
 
+//
+//
 //
 //
 //

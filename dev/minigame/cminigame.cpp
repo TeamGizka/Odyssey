@@ -1328,19 +1328,11 @@ void CMiniGame::UnloadResources()
 {
     CExoString sRim("HD0:\\Data\\");
 
-    {
-        CExoString sName(m_cResRef.GetResRefStr());
-
-        sRim = sRim + sName;
-    }
+    sRim = sRim + m_cResRef.GetResRefStr();
 
     g_pExoResMan->RemoveResourceImageFile(sRim);
 
-    {
-        CExoString sSuffix("-a");
-
-        sRim = sRim + sSuffix;
-    }
+    sRim = sRim + "-a";
 
     g_pExoResMan->RemoveResourceImageFile(sRim);
 
@@ -1359,6 +1351,14 @@ void CMiniGame::UnloadResources()
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

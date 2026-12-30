@@ -12,15 +12,11 @@
 
 char* firstword(char* sMessage);
 int Parse(char* sText, int& nValue);
-int Parse(char* sValue, float& fValue);
 int Parse(char* sValue, bool& bValue);
 int rint(float fValue);
 const int filterwater = 1;
 const int lowqualityblur2 = 1;
 const int lowqualityblur = 0;
-unsigned char* ImageBuildPerlin(int nSize, float fScale);
-unsigned char ImageGetPerlinPixel(unsigned char** ppImages, int nRow, int nColumn,
-                        int nStart, int nLevels, int nSize);
 
 const float PERLIN_SPEED = 4.0f;
 #define WATER_MAX_DELTA_T       0.04f
@@ -37,6 +33,10 @@ struct WaterPoint
     float fHeight;
     float fVelocity;
 };
+//
+//
+//
+//
 const float WAVE_SPEED = 1.0f;
 const float ARTURO_UPDATE_TIME = 0.03f;
 const float ARTURO_DAMPING = 0.0f;
@@ -1225,8 +1225,7 @@ void ArturoTextureController::BuildArturoImage()
             float fOld = m_pfArturoCurrent[i * nWidth + j];
             float fValue = 0.0f;
 
-            int nNeighbor;
-            nNeighbor = i * nWidth + (j - 1 + nWidth) % nWidth;
+            int nNeighbor = i * nWidth + (j - 1 + nWidth) % nWidth;
             fValue += m_pfArturoCurrent[nNeighbor];
             nNeighbor = i * nWidth + (j + 1) % nWidth;
             fValue += m_pfArturoCurrent[nNeighbor];
@@ -1251,6 +1250,7 @@ void ArturoTextureController::BuildArturoImage()
     memcpy(m_pfArturoCurrent, m_pfArturoNext, nPixels * sizeof(float));
 }
 
+//
 // PC 0x0061CB90
 CycleTIDTextureController::CycleTIDTextureController(CAurTexture* pTexture)
     : TextureController(pTexture)

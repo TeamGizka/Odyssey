@@ -43,7 +43,6 @@ char* szGlobalPerformanceINI = "OVERRIDE4:gg_performance";
 
 // The layout an artist loads in place of the area's own
 extern CExoString g_strArtOverrideINI;
-extern CAurScene* g_pScene;
 BOOL g_bOverrideStartPosition = FALSE;
 Vector g_vPlayerStartPosition;
 
@@ -637,6 +636,7 @@ static void AreaTrace(const char* szAreaName)
 {
 }
 
+//
 // PC 0x004B2B20
 CArea::CArea()
 {

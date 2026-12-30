@@ -198,9 +198,8 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, BOOL bWalkable, BOOL
     {
         Vector vNormal = normalize(vDirection);
         vNormal *= 0.001f;
-        const Vector& vOffset = vNormal;
-        vTop += vOffset;
-        vBottom += vOffset;
+        vTop += vNormal;
+        vBottom += vNormal;
         if (bWalkable || bDrivable)
         {
             CheckAABBWalkable(vTop, vBottom, hitInfo);
@@ -280,6 +279,7 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, BOOL bWalkable, BOOL
     return nFace;
 }
 
+//
 void CRoomSurfaceMesh::GetTriangleVertices(int nLevel, int nTriangle, int* pnFirst, int* pnSecond, int* pnThird)
 {
     if (nTriangle < GetNumTriangles())

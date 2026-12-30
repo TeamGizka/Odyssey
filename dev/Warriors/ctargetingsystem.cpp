@@ -100,8 +100,7 @@ BOOL CTargetingSystem::VerifyTarget()
         }
         return FALSE;
     }
-    CCreature* pCreature = m_pCreature;
-    if (pCreature->GetIsStunnedOrKnockedDown())
+    if (m_pCreature->GetIsStunnedOrKnockedDown())
     {
         if (m_pCreature->GetIsStunnedOrKnockedDown() && m_bCombatCookie)
         {
@@ -208,6 +207,7 @@ SelectTarget:
     return bResult;
 }
 
+//
 // PC 0x00470470
 BOOL CTargetingSystem::SelectCombatTarget(BOOL bCheckArea)
 {

@@ -210,7 +210,6 @@ HMMIO OpenWaveFile(const char* szFile, WAVEFORMATEX* pFormat, DWORD* pnSize);
 char* LoadWaveFile(const char* szFile, WAVEFORMATEX* pFormat, DWORD* pnSize);
 void UpdateStream(unsigned long nSound);
 void UpdateSample(unsigned long nSound);
-void SOUNDAPI_Stop(unsigned long nSound);
 
 static CRITICAL_SECTION s_cCriticalSection = { 0 };
 static DSCAPS s_cCaps = { 0 };
@@ -248,6 +247,7 @@ size_t OggReadPart(void* pData, size_t nSize, size_t nCount, void* pDataSource)
     return nRead;
 }
 
+//
 // PC 0x00670550
 int OggSeekPart(void* pDataSource, __int64 nOffset, int nWhence)
 {

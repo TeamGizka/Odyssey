@@ -1179,7 +1179,7 @@ void CCombatStyles::ExecuteMovement(float fSideways, float fForward, CPlayerCrea
     BOOL bEvasionAllowed = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->GetEvasionAllowed(pCreature->GetCurrentStyle()) || (nStyle == STYLE_FREE_EVASION && !bEvading);
     if (GetCombat()->m_pCombatInput->m_nButtons == MOVE_INPUT_BLOCK && bEvasionAllowed)
     {
-        int nControlScheme = *(int*)((char*)g_pAppBase + 1984);
+        int nControlScheme = g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD];
         if ((nControlScheme == 1 || nControlScheme == 2) && (fabs(fSideways) >= EVADE_INPUT_DEAD_ZONE || fabs(fForward) >= EVADE_INPUT_DEAD_ZONE))
         {
             BOOL bEvaded;

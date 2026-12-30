@@ -14,8 +14,6 @@
 #include "cpanelmenu.h"
 #include "crebootinfo.h"
 
-extern int E3;
-
 // PC 0x00550250
 CPanelE3Start::CPanelE3Start(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -54,6 +52,8 @@ CPanelE3Start::CPanelE3Start(CManagerWarriors* pManager)
     SetActiveControl(&m_btnDemo1, FALSE);
 }
 
+//
+//
 // PC 0x0054FFC0
 CPanelE3Start::~CPanelE3Start()
 {

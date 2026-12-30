@@ -13,8 +13,6 @@
 #include "../exosound/exosound.h"
 #include "../CommonInclude/Lti/SettingsSerializer.h"
 
-extern int Kiosk;
-
 #define STRREF_SEIZURE_WARNING      117344
 #define STRREF_LEGAL                22274
 
@@ -50,6 +48,8 @@ CPanelESRB::CPanelESRB(CManagerWarriors* pManager)
     NextPanel();
 }
 
+//
+//
 // PC 0x005507C0
 CPanelESRB::~CPanelESRB()
 {

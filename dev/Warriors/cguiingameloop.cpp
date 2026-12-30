@@ -503,9 +503,8 @@ void CPanelInGameLoop::OnMouseMove(CGuiControl* pControl, long nParam)
 {
     if (!m_bLocked && pControl != NULL && pControl != &m_abtnTabs[m_nSelectedTab])
     {
-        int nNumTabs = g_nNumTabButtons;
         m_nSelectedTab = -1;
-        for (int nTab = 0; nTab < nNumTabs; nTab++)
+        for (int nTab = 0; nTab < g_nNumTabButtons; nTab++)
         {
             if (pControl == &m_abtnTabs[nTab])
             {
@@ -528,6 +527,7 @@ void CPanelInGameLoop::OnMouseMove(CGuiControl* pControl, long nParam)
     }
 }
 
+//
 // PC 0x0052C760
 void CPanelInGameLoop::Draw(float fElapsed)
 {
@@ -1012,8 +1012,7 @@ void CPanelInGameLoop::LockCurrentPage(BOOL bLock)
     m_bLocked = bLock;
     if (!m_bWaitingForFade)
     {
-        int nNumTabs = g_nNumTabButtons;
-        for (int nTab = 0; nTab < nNumTabs; nTab++)
+        for (int nTab = 0; nTab < g_nNumTabButtons; nTab++)
         {
             if (bLock && nTab == m_iCurrentTab)
             {
@@ -1027,6 +1026,7 @@ void CPanelInGameLoop::LockCurrentPage(BOOL bLock)
     }
 }
 
+//
 // PC 0x0052C4F0
 void CPanelInGameLoop::SetCurrentTab(int nTab)
 {

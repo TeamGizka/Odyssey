@@ -31,11 +31,7 @@ void Callback::CallbackBitmap()
             m_pFontCache->m_pTexture->LockRect(0, &cLocked, NULL, 0);
             DWORD* pPixel = (DWORD*)((unsigned char*)cLocked.pBits + pInfo->m_nY * cLocked.Pitch + pInfo->m_nX * 4);
             DWORD* pRow = pPixel;
-            unsigned char aMasks[4];
-            aMasks[0] = 0x03;
-            aMasks[1] = 0x0C;
-            aMasks[2] = 0x30;
-            aMasks[3] = 0xC0;
+            unsigned char aMasks[4] = {0x03, 0x0C, 0x30, 0xC0};
             volatile unsigned int nPixel = 0;
             for (nPixel = 0; nPixel < m_nBitmapSize; nPixel++)
             {
@@ -71,6 +67,10 @@ void Callback::CallbackBitmap()
     free(this);
 }
 
+//
+//
+//
+//
 // PC 0x00646140
 int Callback::CallbackFontInfo()
 {
@@ -593,11 +593,7 @@ CExoString FixFontFileSpecifier(const char* sFileName)
     char sXboxFonts[] = "d:\\fonts\\";
     CExoString sFile(sFileName);
     sFile = sFile.LowerCase();
-    int nPosition;
-    {
-        CExoString sPrefix(sXboxFonts);
-        nPosition = sFile.Find(sPrefix);
-    }
+    int nPosition = sFile.Find(sXboxFonts);
     if (nPosition == 0)
     {
         sFile = sFile.SubString(9, -1);
@@ -607,6 +603,10 @@ CExoString FixFontFileSpecifier(const char* sFileName)
     return sFile;
 }
 
+//
+//
+//
+//
 static void FontFileError(const char* sFileName)
 {
 }

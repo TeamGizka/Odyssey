@@ -2971,8 +2971,8 @@ void CCreature::EquipWeapons(BOOL bForce)
     }
 
     m_lStyles[m_nCurrentStyleIndex]->LoadWeapon();
-    int nHook = 0;
-    while (nHook < m_lStyles[m_nCurrentStyleIndex]->m_cWeapon.m_nCount)
+    //
+    for (int nHook = 0; nHook < m_lStyles[m_nCurrentStyleIndex]->m_cWeapon.m_nCount; nHook++)
     {
         EXOASSERTMSG(m_lStyles[m_nCurrentStyleIndex]->m_pWeapons, "A creature's style has weapons but the animbases are NULL. See Ernesto.");
         CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->m_pWeapons[nHook];
@@ -2984,7 +2984,6 @@ void CCreature::EquipWeapons(BOOL bForce)
             Gob* pModel = pWeapon->GetModel(ANIMBASE_MODEL_BODY);
             pModel->AttachToPart(pAnimBase->GetModel(ANIMBASE_MODEL_BODY), m_lWeaponHooks[nHook], 0, 3);
         }
-        nHook++;
     }
 
     // The hooks left over take the weapon of the other hand
@@ -3013,6 +3012,7 @@ void CCreature::EquipWeapons(BOOL bForce)
     }
 }
 
+//
 // PC 0x004BA3D0
 void CCreature::UnEquipWeapons()
 {
@@ -4579,12 +4579,9 @@ void CCreature::DoDying(BOOL bScripted, int nDeathType, BOOL bReserved)
     }
     GetCGameObject_SoundSource()->PlaySoundSet(SOUNDSET_ENTRY_DYING);
 
-    {
-        CScriptEvent* pEvent = new CScriptEvent();
-        pEvent->m_nType = SCRIPTEVENT_TYPE_DESTROY;
-        CObjectId oidKiller(m_oidLastTarget.m_nId);
-        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, oidKiller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-    }
+    CScriptEvent* pEvent = new CScriptEvent();
+    pEvent->m_nType = SCRIPTEVENT_TYPE_DESTROY;
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidLastTarget.m_nId, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
 
     C2DA* pDeath2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_DEATH);
     int nDeactivate = 0;
@@ -4710,6 +4707,9 @@ void CCreature::DoDying(BOOL bScripted, int nDeathType, BOOL bReserved)
     }
 }
 
+//
+//
+//
 void CCreature::ClearAllStatusesWithReason(unsigned short nReason)
 {
 }
@@ -4898,32 +4898,32 @@ void CCreature::EyeGlowCallBack(CAurObject* pObject, char* szEvent, void* pUserD
     {
         return;
     }
+    if (strncmp(szEvent, "Talk_ChaiKaON", 13) == 0 &&
+        !CCrustEffect::IsEffectActive(pCreature->GetId(), CRUST_EFFECT_WFLOWER_CHAI_DIALOG, TRUE))
     {
-        if (strncmp(szEvent, "Talk_ChaiKaON", 13) == 0 &&
-            !CCrustEffect::IsEffectActive(pCreature->GetId(), CRUST_EFFECT_WFLOWER_CHAI_DIALOG, TRUE))
-        {
-            CCrustEffect::Create(CRUST_EFFECT_WFLOWER_CHAI_DIALOG, pCreature->GetId(), EFFECT_LOD_NEVER, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
-        }
-        else if (strncmp(szEvent, "Talk_ChaiKaOFF", 14) == 0 ||
-                 (strncmp(szEvent, "done", 4) == 0 && strncmp(&szEvent[strlen(szEvent) - 13], "E_Talk_ChaiKa", 13) == 0) ||
-                 (strncmp(szEvent, "done", 4) == 0 && strncmp(&szEvent[strlen(szEvent) - 10], "faceslutty", 10) == 0))
-        {
-            CCrustEffect::Finish(pCreature->GetId(), CRUST_EFFECT_WFLOWER_CHAI_DIALOG, FALSE);
-        }
-        else if (strncmp(szEvent, "Talk_YaZehnON", 13) == 0 &&
-                 !CCrustEffect::IsEffectActive(pCreature->GetId(), CRUST_EFFECT_WFLOWER_YAHZ_DIALOG, TRUE))
-        {
-            CCrustEffect::Create(CRUST_EFFECT_WFLOWER_YAHZ_DIALOG, pCreature->GetId(), EFFECT_LOD_NEVER, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
-        }
-        else if (strncmp(szEvent, "Talk_YaZehnOFF", 14) == 0 ||
-                 (strncmp(szEvent, "done", 4) == 0 && strncmp(&szEvent[strlen(szEvent) - 13], "E_Talk_YaZhen", 13) == 0) ||
-                 (strncmp(szEvent, "done", 4) == 0 && strncmp(&szEvent[strlen(szEvent) - 9], "faceangry", 9) == 0))
-        {
-            CCrustEffect::Finish(pCreature->GetId(), CRUST_EFFECT_WFLOWER_YAHZ_DIALOG, FALSE);
-        }
+        CCrustEffect::Create(CRUST_EFFECT_WFLOWER_CHAI_DIALOG, pCreature->GetId(), EFFECT_LOD_NEVER, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
+    }
+    else if (strncmp(szEvent, "Talk_ChaiKaOFF", 14) == 0 ||
+             (strncmp(szEvent, "done", 4) == 0 && strncmp(&szEvent[strlen(szEvent) - 13], "E_Talk_ChaiKa", 13) == 0) ||
+             (strncmp(szEvent, "done", 4) == 0 && strncmp(&szEvent[strlen(szEvent) - 10], "faceslutty", 10) == 0))
+    {
+        CCrustEffect::Finish(pCreature->GetId(), CRUST_EFFECT_WFLOWER_CHAI_DIALOG, FALSE);
+    }
+    else if (strncmp(szEvent, "Talk_YaZehnON", 13) == 0 &&
+             !CCrustEffect::IsEffectActive(pCreature->GetId(), CRUST_EFFECT_WFLOWER_YAHZ_DIALOG, TRUE))
+    {
+        CCrustEffect::Create(CRUST_EFFECT_WFLOWER_YAHZ_DIALOG, pCreature->GetId(), EFFECT_LOD_NEVER, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
+    }
+    else if (strncmp(szEvent, "Talk_YaZehnOFF", 14) == 0 ||
+             (strncmp(szEvent, "done", 4) == 0 && strncmp(&szEvent[strlen(szEvent) - 13], "E_Talk_YaZhen", 13) == 0) ||
+             (strncmp(szEvent, "done", 4) == 0 && strncmp(&szEvent[strlen(szEvent) - 9], "faceangry", 9) == 0))
+    {
+        CCrustEffect::Finish(pCreature->GetId(), CRUST_EFFECT_WFLOWER_YAHZ_DIALOG, FALSE);
     }
 }
 
+//
+//
 // PC 0x004C9430
 void CCreature::SlamCallBack(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
 {
@@ -7764,8 +7764,7 @@ void CCreature::CastSpell(int nSpell, CObjectId oidTarget, int nMove, int nStyle
             g_pRules->Get2DArrays()->Get2DA(TWODA_SPELLS)->GetINTEntry(nSpell, "SwapSourceAndTarget", &bSwap);
             if (bSwap > 0)
             {
-                CObjectId oidSource;
-                oidSource = oidOwner;
+                CObjectId oidSource = oidOwner;
                 oidOwner = oidTarget;
                 oidTarget = oidSource;
                 CCreature* pSource = g_pAppBase->GetCampaign()->GetCreature(oidOwner);
@@ -7827,6 +7826,7 @@ void CCreature::CastSpell(int nSpell, CObjectId oidTarget, int nMove, int nStyle
     }
 }
 
+//
 // PC 0x004CD0E0
 void CCreature::ResolveCastSpellEffects(int nSpell, CObjectId oidTarget, int nAnimation, int nStyle)
 {
@@ -10081,8 +10081,7 @@ BOOL CCreature::StartStyleSwitch(unsigned long nStyle, BOOL bInstant, BOOL bForc
         return TRUE;
     }
 
-    int nIndex;
-    nIndex = 0;
+    int nIndex = 0;
     while (nIndex < m_lStyles.num)
     {
         if (m_lStyles[nIndex]->m_nStyle == nStyle)
@@ -10137,6 +10136,7 @@ BOOL CCreature::StartStyleSwitch(unsigned long nStyle, BOOL bInstant, BOOL bForc
     return FALSE;
 }
 
+//
 // PC 0x004CA550
 void CCreature::StyleSwitchProgression(int nIndex, unsigned long nStyle, BOOL bForce)
 {
@@ -13543,14 +13543,14 @@ BOOL CCreature::DoEvasion(float fX, float fY, int nInput)
             m_cAnimationController.SetAnimation(ANIMATION_EXPLORE_EVADE_FOCUS, 1.0f, ANIMATION_PLAY_RESTART | ANIMATION_PLAY_ONCE, 0.0f, NULL);
             return TRUE;
         }
-        {
-            CAnimation cAnimation(0, 0, ANIMATION_MODE_CONVERSATION);
-            cAnimation.m_nDefaultAnimation = 4;
-            m_cAnimationController.SetAnimation(ANIMATION_EXPLORE_EVADE, 1.0f, ANIMATION_PLAY_RESTART | ANIMATION_PLAY_ONCE, 0.0f, &cAnimation);
-            return TRUE;
-        }
+        CAnimation cAnimation(0, 0, ANIMATION_MODE_CONVERSATION);
+        cAnimation.m_nDefaultAnimation = 4;
+        m_cAnimationController.SetAnimation(ANIMATION_EXPLORE_EVADE, 1.0f, ANIMATION_PLAY_RESTART | ANIMATION_PLAY_ONCE, 0.0f, &cAnimation);
+        return TRUE;
     }
 
+    //
+    //
     if (GetStatus(STATUS_EVASION))
     {
         return FALSE;
@@ -15213,8 +15213,7 @@ void CCreature::CleanTemporaryStyle(BOOL bForce)
         {
             RemoveTemporaryStyle(m_nCurrentStyleIndex);
 
-            int i;
-            i = 0;
+            int i = 0;
             while (i < m_lStyles.num)
             {
                 if (m_lStyles[i]->m_nStyle == m_nPreviousStyle)
@@ -15241,6 +15240,7 @@ void CCreature::CleanTemporaryStyle(BOOL bForce)
     }
 }
 
+//
 // PC 0x004CF2F0
 void CCreature::CheckStyleList()
 {

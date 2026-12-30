@@ -317,7 +317,7 @@ void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, BOOL bInter
                     break;
                 }
             }
-            if (nCue == -1 || !(m_pSoundSet->m_pSoundBank->SelectSoundVariation(nCue, -1)))
+            if (nCue == -1 || !m_pSoundSet->m_pSoundBank->SelectSoundVariation(nCue, -1))
             {
                 return;
             }

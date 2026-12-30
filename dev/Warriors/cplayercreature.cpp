@@ -581,10 +581,9 @@ CPlayerCreature::CPlayerCreature() : m_nTargetFloaty((unsigned int)-1), m_nRepea
     vPreviousMovement.m_fX = 0.0f;
     vPreviousMovement.m_fY = 0.0f;
     vPreviousMovement.m_fZ = 0.0f;
-    Vector& vPreviousDesiredMovement = m_vJitterPreviousDesiredMovement;
-    vPreviousDesiredMovement.m_fX = 0.0f;
-    vPreviousDesiredMovement.m_fY = 0.0f;
-    vPreviousDesiredMovement.m_fZ = 0.0f;
+    m_vJitterPreviousDesiredMovement.m_fX = 0.0f;
+    m_vJitterPreviousDesiredMovement.m_fY = 0.0f;
+    m_vJitterPreviousDesiredMovement.m_fZ = 0.0f;
     m_nJitterFrameCount = 0;
     m_bPreventJitter = FALSE;
     m_bSelectionChanged = FALSE;
@@ -602,6 +601,7 @@ CPlayerCreature::CPlayerCreature() : m_nTargetFloaty((unsigned int)-1), m_nRepea
     m_fFocusTimeFactor = -1.0f;
 }
 
+//
 // PC 0x004ED840
 CPlayerCreature::~CPlayerCreature()
 {
@@ -7637,36 +7637,12 @@ void CPlayerCreature::SaveHenchmanData(CResGFF* pRes, CResStruct* pStruct)
         {
             pRes->AddListElement(&cHenchStruct, &cHenchList, 0);
             pRes->WriteFieldCExoString(&cHenchStruct, m_aHenchmen[nHenchman].m_sTag, "BaseResref");
-            unsigned char nState = m_aHenchmen[nHenchman].m_pStates[0];
-            if (nState)
-            {
-                pRes->WriteFieldBYTE(&cHenchStruct, nState, "State");
-            }
-            unsigned char nState2 = m_aHenchmen[nHenchman].m_pStates[1];
-            if (nState2)
-            {
-                pRes->WriteFieldBYTE(&cHenchStruct, nState2, "State2");
-            }
-            if (m_aHenchmen[nHenchman].m_pAvailable[0])
-            {
-                pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_pAvailable[0], "Available");
-            }
-            if (m_aHenchmen[nHenchman].m_pAvailable[1])
-            {
-                pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_pAvailable[1], "Available2");
-            }
-            unsigned char nLevel = m_aHenchmen[nHenchman].m_nLevel;
-            if (nLevel)
-            {
-                pRes->WriteFieldBYTE(&cHenchStruct, nLevel, "Level");
-            }
-            {
-                CExoString sEmpty("");
-                if (!(m_aHenchmen[nHenchman].m_sCombatScript == sEmpty))
-                {
-                    pRes->WriteFieldCExoString(&cHenchStruct, m_aHenchmen[nHenchman].m_sCombatScript, "CombatScript");
-                }
-            }
+            pRes->WriteFieldBYTE(&cHenchStruct, m_aHenchmen[nHenchman].m_pStates[0], "State", 0);
+            pRes->WriteFieldBYTE(&cHenchStruct, m_aHenchmen[nHenchman].m_pStates[1], "State2", 0);
+            pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_pAvailable[0], "Available", 0);
+            pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_pAvailable[1], "Available2", 0);
+            pRes->WriteFieldBYTE(&cHenchStruct, m_aHenchmen[nHenchman].m_nLevel, "Level", 0);
+            pRes->WriteFieldCExoString(&cHenchStruct, m_aHenchmen[nHenchman].m_sCombatScript, "CombatScript", "");
             float fCombatTime = m_aHenchmen[nHenchman].m_fCombatTime;
             if (fCombatTime != 0.0f)
             {
@@ -7674,32 +7650,56 @@ void CPlayerCreature::SaveHenchmanData(CResGFF* pRes, CResStruct* pStruct)
             }
             pRes->WriteFieldDWORD(&cHenchStruct, m_aHenchmen[nHenchman].m_nCombatMode, "CombatMode");
             pRes->WriteFieldDWORD(&cHenchStruct, m_aHenchmen[nHenchman].m_nCombatModeType, "CombatModeType");
-            if (m_aHenchmen[nHenchman].m_nPortraitType)
-            {
-                pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_nPortraitType, "HmPortType");
-            }
-            int nSubtype = m_aHenchmen[nHenchman].m_nSubtype;
-            if (nSubtype)
-            {
-                pRes->WriteFieldINT(&cHenchStruct, nSubtype, "CurSubtype");
-            }
-            if (m_aHenchmen[nHenchman].m_bFollowPlayer)
-            {
-                pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_bFollowPlayer, "FollowPlayer");
-            }
-            if (m_aHenchmen[nHenchman].m_nAppearance != -1)
-            {
-                pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_nAppearance, "CurrAppearance");
-            }
+            pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_nPortraitType, "HmPortType", 0);
+            pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_nSubtype, "CurSubtype", 0);
+            pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_bFollowPlayer, "FollowPlayer", 0);
+            pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_nAppearance, "CurrAppearance", -1);
         }
     }
-    unsigned char nSelected = m_nCurrentHenchman;
-    if (nSelected)
-    {
-        pRes->WriteFieldBYTE(pStruct, nSelected, "Selected");
-    }
+    pRes->WriteFieldBYTE(pStruct, m_nCurrentHenchman, "Selected", 0);
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // a henchman's value in a column of henchmen.2da, 0 where the table has none
 static int GetHenchmenINT(int nHenchman, int nColumn)
 {
@@ -9610,8 +9610,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
             CGameObject* pOwner = g_pAppBase->GetCampaign()->m_pConversationObject;
             if (pOwner)
             {
-                CGameObject* pObject = pOwner;
-                oidOwner = pObject->m_oidSelf;
+                oidOwner = pOwner->m_oidSelf;
             }
             m_pDialogCamera->Reset(pCamera->AsCAurObject(), oidOwner);
             pBehavior = m_pDialogCamera;
@@ -9702,6 +9701,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
     m_bRestorePosition = 1;
 }
 
+//
 // PC 0x004ED2B0
 void CCamTransitionManager::EndTransition()
 {

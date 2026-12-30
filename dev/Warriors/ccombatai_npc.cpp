@@ -317,8 +317,7 @@ void CCombatAI::Reset()
 {
     if (!m_pCreature->m_bCombatAITargetted)
     {
-        CCreature* pCreature = m_pCreature;
-        if (pCreature != NULL && !pCreature->GetIsStunnedOrKnockedDown())
+        if (m_pCreature != NULL && !m_pCreature->GetIsStunnedOrKnockedDown())
         {
             CleanMovementVariables();
         }
@@ -326,6 +325,7 @@ void CCombatAI::Reset()
     }
 }
 
+//
 // PC 0x00436A60
 BOOL CCombatAI::SetCreatureVariables(CObjectId oidCreature, CObjectId oidTarget, BOOL bInitial)
 {
@@ -421,7 +421,7 @@ void CCombatAI::NormalizeProbabilities(int nCount, float* pfProbabilities)
 
             for (nIndex = 0; nIndex < nCount; nIndex++)
             {
-                pfProbabilities[nIndex] *= (1.0f / fTotal);
+                pfProbabilities[nIndex] *= 1.0f / fTotal;
             }
         }
     }
@@ -1016,8 +1016,7 @@ BOOL CCombatAI::DoAttack(int nMove)
     {
         return FALSE;
     }
-    CExoArrayList<int>& lPossibleMoves = m_lPossibleMoves;
-    lPossibleMoves.RemoveAll(FALSE);
+    m_lPossibleMoves.RemoveAll(FALSE);
     int nSelected = -1;
     int nFavoredMove;
     int nTry = 0;
@@ -1047,15 +1046,15 @@ BOOL CCombatAI::DoAttack(int nMove)
     {
         if (m_nForcedState)
         {
-            lPossibleMoves.Add(nFavoredMove);
+            m_lPossibleMoves.Add(nFavoredMove);
         }
         else if (nMove > 0)
         {
-            lPossibleMoves.Add(nFavoredMove);
+            m_lPossibleMoves.Add(nFavoredMove);
         }
         else if (nFavoredMove != -1)
         {
-            lPossibleMoves.Add(nFavoredMove);
+            m_lPossibleMoves.Add(nFavoredMove);
         }
         else
         {
@@ -1175,11 +1174,11 @@ BOOL CCombatAI::DoAttack(int nMove)
                     }
                     if (bAllowed || nDistanceTries == 1)
                     {
-                        lPossibleMoves.Add(nSelected);
+                        m_lPossibleMoves.Add(nSelected);
                     }
                 }
                 nDistanceTries--;
-                if (lPossibleMoves.num > 0 || !bOutOfRange)
+                if (m_lPossibleMoves.num > 0 || !bOutOfRange)
                 {
                     break;
                 }
@@ -1188,9 +1187,9 @@ BOOL CCombatAI::DoAttack(int nMove)
         }
 
         nSelected = -1;
-        if (lPossibleMoves.num)
+        if (m_lPossibleMoves.num)
         {
-            nSelected = lPossibleMoves[g_pExoBase->GetExoRand()->Rand() % m_lPossibleMoves.num];
+            nSelected = m_lPossibleMoves[g_pExoBase->GetExoRand()->Rand() % m_lPossibleMoves.num];
             if (nSelected >= 0)
             {
                 int nRepeat;
@@ -1210,6 +1209,7 @@ BOOL CCombatAI::DoAttack(int nMove)
     return TRUE;
 }
 
+//
 void CCombatAIQueue::AddToQueue(int nMove, int nType, float fDistance, Vector vPosition)
 {
     CCombatAIElement cElement;
@@ -2152,8 +2152,7 @@ BOOL CCombatAI::CheckAdvancedEvasionRules()
                 nMove < pStyleTree->GetStyleStorage(m_pTarget->GetCurrentStyle())->m_nNumMoves &&
                 pStyleTree->GetStyleStorage(m_pTarget->GetCurrentStyle())->GetMove(nMove)->m_nInput == COMBATAI_INPUT_EVADE)
             {
-                int nChance = m_nAdvancedEvasionChance;
-                float fChance = nChance * 0.01f;
+                float fChance = m_nAdvancedEvasionChance * 0.01f;
                 if (ThrowCoin(fChance))
                 {
                     if (m_fTargetDistance < 5.0f)
@@ -2182,6 +2181,7 @@ BOOL CCombatAI::CheckAdvancedEvasionRules()
     return bResult;
 }
 
+//
 // PC 0x0043BA20
 BOOL CCombatAI::ShouldMoveToPowerUp()
 {

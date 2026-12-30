@@ -58,7 +58,6 @@ struct ConvolutionVertex
     D3DXVECTOR2 texcoord2;
     D3DXVECTOR2 texcoord3;
 };
-extern float DeltaT;
 extern char returnvalue[1024];
 extern char* g_sConsoleBuffer;
 extern bool g_LogRenderPaths;
@@ -272,6 +271,7 @@ PixelShaderLoad D3DRender::PSLoad[NUM_PIXEL_SHADER_FILES] =
     { "shaderpc\\DepthOfFieldShader64.pso", "shaderpc\\DepthOfFieldShader64.pso", &D3DRender::cm_hDepthOfField64 },
     { "shaderpc\\DepthOfFieldShader256.pso", "shaderpc\\DepthOfFieldShader256.pso", &D3DRender::cm_hDepthOfField256 }
 };
+//
 bool D3DRender::cm_bInitSpeedBlur = true;
 float D3DRender::m_fAccumulationRatio = 0.75f;
 Aurora::AuroraBlendModes D3DRender::nCurrentSrcBlendMode = (Aurora::AuroraBlendModes)-1;
@@ -798,7 +798,6 @@ static void ClampLong(long& nValue, long nMinimum, long nMaximum)
 
 extern int counttrans;
 
-int AurTextureSizeofDXTXImage(int nWidth, int nHeight, int nBlockSize, int nMipMaps, bool bAlign);
 extern bool g_LogRenderPaths;
 int GetPrimitiveCount(Aurora::AuroraPrimitiveTypes nPrimitive, int nVertices);
 
@@ -828,6 +827,7 @@ int GetPrimitiveCount(Aurora::AuroraPrimitiveTypes nPrimitive, int nVertices)
     return 0;
 }
 
+//
 void AurDirectX::LocalDXBox::Render(IDirect3DDevice9* pDevice, const Vector& vColor, float fAlpha)
 {
     if (g_LogRenderPaths)
@@ -2624,8 +2624,7 @@ void D3DRender::DrawSphere(float fRadius, const Vector& vCenter, const Vector& v
                 Vector vNext((float)(j + 1) / (float)SPHERE_PARTS - 0.5f, (float)i / (float)SPHERE_PARTS - 0.5f, 0.0f);
                 Vector vAbove((float)j / (float)SPHERE_PARTS - 0.5f, (float)(i + 1) / (float)SPHERE_PARTS - 0.5f, 0.0f);
                 Vector vOpposite((float)(j + 1) / (float)SPHERE_PARTS - 0.5f, (float)(i + 1) / (float)SPHERE_PARTS - 0.5f, 0.0f);
-                Vector vPoint;
-                vPoint = vCorner;
+                Vector vPoint = vCorner;
                 vPoint.m_fZ = 0.5f;
                 lstVertices.Add(vPoint);
                 vPoint = vAbove;
@@ -2799,6 +2798,7 @@ void D3DRender::DrawSphere(float fRadius, const Vector& vCenter, const Vector& v
     Dx9State::SetRenderState(D3DRS_CULLMODE, nOldCullMode);
 }
 
+//
 VertexProgramManager D3DRender::cm_VertexProgramManager;
 
 // PC 0x005C7E70
@@ -6026,8 +6026,8 @@ void D3DRender::DrawElements(void* pPushBuffer)
     OutputDebugString("D3DRender::DrawElements(AURPUSHBUFFER*) is used!\n");
 }
 
-int AurVertexProgramsAvailable();
-
+//
+//
 //
 //
 //
@@ -6306,8 +6306,8 @@ void D3DRender::InitRenderSystemForDevice()
     m_irVT2.Init(4);
     m_irVT3.Init(4);
     m_irVT4.Init(24);
-    HRESULT hResult;
-    hResult = cm_lpd3dDevice->CreateVertexBuffer(49152, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &lpVbVTC, NULL);
+    HRESULT hResult = cm_lpd3dDevice->CreateVertexBuffer(49152, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &lpVbVTC, NULL);
+    //
     RenderSystem::LogError(hResult, __FILE__, __LINE__);
     hResult = cm_lpd3dDevice->CreateVertexBuffer(40960, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &lpVbVT, NULL);
     RenderSystem::LogError(hResult, __FILE__, __LINE__);
@@ -7800,7 +7800,6 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
     }
 }
 
-extern int existingextensions;
 // PC 0x005C8C80
 void D3DRender::InitExtensions()
 {
@@ -7821,6 +7820,7 @@ void D3DRender::InitExtensions()
         existingextensions |= NV_PIXEL_SHADERS_BIT;
     existingextensions |= ARB_TEXTURE_COMPRESSION_BIT | EXT_TEXTURE_COMPRESSION_S3TC_BIT;
 }
+//
 // PC 0x005C8D00
 BOOL D3DRender::LoadPixelShaders()
 {

@@ -176,19 +176,17 @@ BOOL CResLTR::OnResourceServiced()
     {
         return FALSE;
     }
+    for (i = 0; i < m_pLTRData->m_nLetterCount; ++i)
     {
-        for (i = 0; i < m_pLTRData->m_nLetterCount; ++i)
+        m_ppnLetterTable[i] = new float[m_pLTRData->m_nLetterCount];
+        m_ppnLetterTable2[i] =
+            new float[m_pLTRData->m_nLetterCount];
+        m_ppnLetterTable3[i] =
+            new float[m_pLTRData->m_nLetterCount];
+        if (m_ppnLetterTable[i] == NULL || m_ppnLetterTable2[i] == NULL ||
+            m_ppnLetterTable3[i] == NULL)
         {
-            m_ppnLetterTable[i] = new float[m_pLTRData->m_nLetterCount];
-            m_ppnLetterTable2[i] =
-                new float[m_pLTRData->m_nLetterCount];
-            m_ppnLetterTable3[i] =
-                new float[m_pLTRData->m_nLetterCount];
-            if (m_ppnLetterTable[i] == NULL || m_ppnLetterTable2[i] == NULL ||
-                m_ppnLetterTable3[i] == NULL)
-            {
-                return FALSE;
-            }
+            return FALSE;
         }
     }
 
@@ -200,34 +198,32 @@ BOOL CResLTR::OnResourceServiced()
     {
         return FALSE;
     }
+    for (i = 0; i < m_pLTRData->m_nLetterCount; ++i)
     {
-        for (i = 0; i < m_pLTRData->m_nLetterCount; ++i)
+        m_pppnLetterTable[i] =
+            new float*[m_pLTRData->m_nLetterCount];
+        m_pppnLetterTable2[i] =
+            new float*[m_pLTRData->m_nLetterCount];
+        m_pppnLetterTable3[i] =
+            new float*[m_pLTRData->m_nLetterCount];
+        if (m_pppnLetterTable[i] == NULL || m_pppnLetterTable2[i] == NULL ||
+            m_pppnLetterTable3[i] == NULL)
         {
-            m_pppnLetterTable[i] =
-                new float*[m_pLTRData->m_nLetterCount];
-            m_pppnLetterTable2[i] =
-                new float*[m_pLTRData->m_nLetterCount];
-            m_pppnLetterTable3[i] =
-                new float*[m_pLTRData->m_nLetterCount];
-            if (m_pppnLetterTable[i] == NULL || m_pppnLetterTable2[i] == NULL ||
-                m_pppnLetterTable3[i] == NULL)
+            return FALSE;
+        }
+        for (j = 0; j < m_pLTRData->m_nLetterCount; ++j)
+        {
+            m_pppnLetterTable[i][j] =
+                new float[m_pLTRData->m_nLetterCount];
+            m_pppnLetterTable2[i][j] =
+                new float[m_pLTRData->m_nLetterCount];
+            m_pppnLetterTable3[i][j] =
+                new float[m_pLTRData->m_nLetterCount];
+            if (m_pppnLetterTable[i][j] == NULL ||
+                m_pppnLetterTable2[i][j] == NULL ||
+                m_pppnLetterTable3[i][j] == NULL)
             {
                 return FALSE;
-            }
-            for (j = 0; j < m_pLTRData->m_nLetterCount; ++j)
-            {
-                m_pppnLetterTable[i][j] =
-                    new float[m_pLTRData->m_nLetterCount];
-                m_pppnLetterTable2[i][j] =
-                    new float[m_pLTRData->m_nLetterCount];
-                m_pppnLetterTable3[i][j] =
-                    new float[m_pLTRData->m_nLetterCount];
-                if (m_pppnLetterTable[i][j] == NULL ||
-                    m_pppnLetterTable2[i][j] == NULL ||
-                    m_pppnLetterTable3[i][j] == NULL)
-                {
-                    return FALSE;
-                }
             }
         }
     }
@@ -235,43 +231,37 @@ BOOL CResLTR::OnResourceServiced()
     pData = (unsigned char*)((LTRHeader*)m_pResource + 1);
     m_pData = pData;
     memcpy(m_pnLetterTable, pData, 4 * m_pLTRData->m_nLetterCount);
-    {
-        unsigned long nTableSize = 4 * m_pLTRData->m_nLetterCount;
-        memcpy(m_pnLetterTable2, &pData[nTableSize], nTableSize);
-        nOffset = 4 * m_pLTRData->m_nLetterCount + nTableSize;
-        memcpy(m_pnLetterTable3, &pData[nOffset],
-               4 * m_pLTRData->m_nLetterCount);
-    }
+    unsigned long nTableSize = 4 * m_pLTRData->m_nLetterCount;
+    memcpy(m_pnLetterTable2, &pData[nTableSize], nTableSize);
+    nOffset = 4 * m_pLTRData->m_nLetterCount + nTableSize;
+    memcpy(m_pnLetterTable3, &pData[nOffset],
+           4 * m_pLTRData->m_nLetterCount);
     nOffset += 4 * m_pLTRData->m_nLetterCount;
+    for (i = 0; i < m_pLTRData->m_nLetterCount; ++i)
     {
-        for (i = 0; i < m_pLTRData->m_nLetterCount; ++i)
-        {
-            memcpy(m_ppnLetterTable[i], &pData[nOffset],
-                   4 * m_pLTRData->m_nLetterCount);
-            nOffset += 4 * m_pLTRData->m_nLetterCount;
-            memcpy(m_ppnLetterTable2[i], &pData[nOffset],
-                   4 * m_pLTRData->m_nLetterCount);
-            nOffset += 4 * m_pLTRData->m_nLetterCount;
-            memcpy(m_ppnLetterTable3[i], &pData[nOffset],
-                   4 * m_pLTRData->m_nLetterCount);
-            nOffset += 4 * m_pLTRData->m_nLetterCount;
-        }
+        memcpy(m_ppnLetterTable[i], &pData[nOffset],
+               4 * m_pLTRData->m_nLetterCount);
+        nOffset += 4 * m_pLTRData->m_nLetterCount;
+        memcpy(m_ppnLetterTable2[i], &pData[nOffset],
+               4 * m_pLTRData->m_nLetterCount);
+        nOffset += 4 * m_pLTRData->m_nLetterCount;
+        memcpy(m_ppnLetterTable3[i], &pData[nOffset],
+               4 * m_pLTRData->m_nLetterCount);
+        nOffset += 4 * m_pLTRData->m_nLetterCount;
     }
+    for (i = 0; i < m_pLTRData->m_nLetterCount; ++i)
     {
-        for (i = 0; i < m_pLTRData->m_nLetterCount; ++i)
+        for (j = 0; j < m_pLTRData->m_nLetterCount; ++j)
         {
-            for (j = 0; j < m_pLTRData->m_nLetterCount; ++j)
-            {
-                memcpy(m_pppnLetterTable[i][j], &pData[nOffset],
-                       4 * m_pLTRData->m_nLetterCount);
-                nOffset += 4 * m_pLTRData->m_nLetterCount;
-                memcpy(m_pppnLetterTable2[i][j], &pData[nOffset],
-                       4 * m_pLTRData->m_nLetterCount);
-                nOffset += 4 * m_pLTRData->m_nLetterCount;
-                memcpy(m_pppnLetterTable3[i][j], &pData[nOffset],
-                       4 * m_pLTRData->m_nLetterCount);
-                nOffset += 4 * m_pLTRData->m_nLetterCount;
-            }
+            memcpy(m_pppnLetterTable[i][j], &pData[nOffset],
+                   4 * m_pLTRData->m_nLetterCount);
+            nOffset += 4 * m_pLTRData->m_nLetterCount;
+            memcpy(m_pppnLetterTable2[i][j], &pData[nOffset],
+                   4 * m_pLTRData->m_nLetterCount);
+            nOffset += 4 * m_pLTRData->m_nLetterCount;
+            memcpy(m_pppnLetterTable3[i][j], &pData[nOffset],
+                   4 * m_pLTRData->m_nLetterCount);
+            nOffset += 4 * m_pLTRData->m_nLetterCount;
         }
     }
     if (nOffset > m_nDataSize)
@@ -281,3 +271,13 @@ BOOL CResLTR::OnResourceServiced()
     m_bServiced = TRUE;
     return TRUE;
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//

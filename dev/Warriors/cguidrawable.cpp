@@ -865,16 +865,16 @@ CGuiImageParams& CGuiImageParams::operator=(const CGuiImageParams& cParams)
     m_cImage = cParams.m_cImage;
     m_bTiled = cParams.m_bTiled;
     m_nFlipStyle = cParams.m_nFlipStyle;
-    float fRotation = cParams.m_fRotation;
-    m_fRotation = fRotation;
+    m_fRotation = cParams.m_fRotation;
     m_nAlignment = cParams.m_nAlignment;
-    float fAlpha = cParams.m_fAlpha;
-    m_fAlpha = fAlpha;
+    m_fAlpha = cParams.m_fAlpha;
     m_bPulsing = cParams.m_bPulsing;
     m_vColor = cParams.m_vColor;
     SetImageObject(m_pImage);
     return *this;
 }
+//
+//
 // PC 0x005271C0
 void CGuiImageParams::SetImage(const CResRef& cImage, BOOL bForceReload)
 {

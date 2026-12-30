@@ -1137,13 +1137,12 @@ void CCutsceneCamera::SetPseudoRandomParametersAlternate(unsigned char& nShotTyp
         }
     }
     m_nRandomSeed++;
-    int nSeed = m_nRandomSeed;
     int nConstraint = g_pAppBase->GetCampaign()->m_nDialogShotConstraint;
     if ((nConstraint && (nConstraint & 2)) || (nConstraint & 5))
     {
         // [INFERRED] no debug name for the flag: the image writes shot 3 before it tests the constraint, then chooses again when it does not fit
         BOOL bFound = FALSE;
-        if (!(nShot == 2 && (nConstraint & nShot)) && nSeed % 3 == 0)
+        if (!(nShot == 2 && (nConstraint & nShot)) && m_nRandomSeed % 3 == 0)
         {
             nShot = 3;
             if (nConstraint & 1)
@@ -1153,7 +1152,7 @@ void CCutsceneCamera::SetPseudoRandomParametersAlternate(unsigned char& nShotTyp
         }
         if (!bFound)
         {
-            if (nSeed % 3 == 0)
+            if (m_nRandomSeed % 3 == 0)
             {
                 nShot = 2;
                 if (!(nConstraint & nShot))
@@ -1254,6 +1253,7 @@ void CCutsceneCamera::SetPseudoRandomParametersAlternate(unsigned char& nShotTyp
     }
 }
 
+//
 // PC 0x0041C4F0
 BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, BOOL bReactive, CObjectId oidSpeaker, CObjectId oidListener, int bAnimated, int nSide)
 {
@@ -1433,8 +1433,7 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
     }
 
     float fAngle;
-    int nType = nShotType;
-    switch (nType)
+    switch (nShotType)
     {
     case DIALOGSHOT_SHOT_OVERTHESHOULDER:
         fAngle = 55.0f;
@@ -1498,7 +1497,7 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
     Pan(-fPan, 0.0f, FALSE, FALSE, FALSE);
 
     // A shot something stands in is replaced once by a plain one
-    BOOL bClear = ValidateShot(vOffset + vTarget, vTarget, pSpeaker, pListener, bAnimated, nType);
+    BOOL bClear = ValidateShot(vOffset + vTarget, vTarget, pSpeaker, pListener, bAnimated, nShotType);
     if (!bClear)
     {
         g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("DialogShot LOS not clear! Choosing fallback shot.");
@@ -1528,6 +1527,7 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
     return bClear;
 }
 
+//
 // PC 0x0041C310
 BOOL CCutsceneCamera::ValidateShot(const Vector& vPosition, const Vector& vTarget, CGameObject* pSpeaker, CGameObject* pListener, BOOL bAnimated, int nCheck)
 {
@@ -2538,12 +2538,12 @@ Vector CCutsceneSmoothPath::Update(float fTimeStep)
             vNext = pWaypoint->m_cPositional.m_vPosition;
         }
     }
-    Vector vPosition;
-    vPosition = (fStep2 - fStep3 * 0.5f - fStep * 0.5f) * vPrevious + (fStep3 * 1.5f - fStep2 * 2.5f + 1.0f) * vStart + (fStep2 * 2.0f - fStep3 * 1.5f + fStep * 0.5f) * vEnd + (fStep3 * 0.5f - fStep2 * 0.5f) * vNext;
+    Vector vPosition = (fStep2 - fStep3 * 0.5f - fStep * 0.5f) * vPrevious + (fStep3 * 1.5f - fStep2 * 2.5f + 1.0f) * vStart + (fStep2 * 2.0f - fStep3 * 1.5f + fStep * 0.5f) * vEnd + (fStep3 * 0.5f - fStep2 * 0.5f) * vNext;
     m_fElapsed += fTimeStep;
     return vPosition;
 }
 
+//
 char* cutscenecam_propunload(char* sArguments)
 {
     char szTag[128];

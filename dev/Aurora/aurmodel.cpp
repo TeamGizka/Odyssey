@@ -239,7 +239,6 @@ void Gob::AnimateExternal(float fTimeStep)
     }
 }
 
-Part* FindPart(Part* pPart, char* sName);
 static int FindGobIdx(char* sName);
 
 void PartSetFog(Part* pPart, bool bFog);
@@ -253,8 +252,8 @@ enum
     ATTACH_ROTATE = 2,
     ATTACH_NO_ORIENTATION = 3
 };
+//
 void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled);
-Model* FindModel(char* sName);
 void ChangePartTexturePrefix(Part* pPart, void* pData);
 bool TreeHasGeometry(Part* pPart);
 char TreeSetGeometryFlags(Part* pPart);
@@ -283,10 +282,8 @@ char* message(char* sCommand)
     return "OK";
 }
 
+//
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
-Model* LoadModel(FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
-void InsertModel(Model* pModel);
-void RemoveModel(Model* pModel);
 void UpdateAnimFootprint(MdlNodeAnim* pNode, int nSign);
 
 void PostProcessGob(Gob* pGob);
@@ -304,6 +301,9 @@ void MaxTreeDestructor(void* pTree)
     ((MaxTree*)pTree)->InternalDestructor();
 }
 
+//
+//
+//
 void MaxTreeParseField(void* pTree, char* szField);
 
 // PC 0x0059CFB0
@@ -3099,11 +3099,11 @@ CAurObject* Gob::HitCheckPart(CAurPart* pPart, Vector vStart, Vector vEnd, Vecto
     {
         return NULL;
     }
-    if ((pInfo->m_bUseIgnoreHitCheck && GetObjectFlags(GOB_FLAG_IGNORE_HIT_CHECK)))
+    if (pInfo->m_bUseIgnoreHitCheck && GetObjectFlags(GOB_FLAG_IGNORE_HIT_CHECK))
     {
         return NULL;
     }
-    if ((pInfo->m_bIgnoreFaded && m_fAlpha <= HITCHECK_FADED_ALPHA))
+    if (pInfo->m_bIgnoreFaded && m_fAlpha <= HITCHECK_FADED_ALPHA)
     {
         return NULL;
     }
@@ -3149,11 +3149,11 @@ CAurObject* Gob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pI
     {
         return NULL;
     }
-    if ((pInfo->m_bUseIgnoreHitCheck && GetObjectFlags(GOB_FLAG_IGNORE_HIT_CHECK)))
+    if (pInfo->m_bUseIgnoreHitCheck && GetObjectFlags(GOB_FLAG_IGNORE_HIT_CHECK))
     {
         return NULL;
     }
-    if ((pInfo->m_bIgnoreFaded && m_fAlpha <= HITCHECK_FADED_ALPHA))
+    if (pInfo->m_bIgnoreFaded && m_fAlpha <= HITCHECK_FADED_ALPHA)
     {
         return NULL;
     }
@@ -4569,11 +4569,11 @@ static void findalldanglybones(Part* pPart, List<PartDanglyBone*>& lDanglyBones,
     }
     for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
     {
-        Part* pChild = pPart->m_lstChildren[i];
-        findalldanglybones(pChild, lDanglyBones, bAll);
+        findalldanglybones(pPart->m_lstChildren[i], lDanglyBones, bAll);
     }
 }
 
+//
 // PC 0x005AE710
 static void findallclothparts(Part* pPart, List<PartCloth*>& lCloths)
 {
@@ -6961,8 +6961,7 @@ void Gob::CalculateLOD()
         m_fLODAlpha = pParent->m_fLODAlpha;
         return;
     }
-    float fDistance;
-    fDistance = m_fLODDistance = m_fDistance;
+    float fDistance = m_fLODDistance = m_fDistance;
     float fSize = magnitude(m_vLooseBoundingBoxMaximum - m_vLooseBoundingBoxMinimum);
     if (fSize > 3.52f)
     {
@@ -6983,6 +6982,7 @@ void Gob::CalculateLOD()
     }
 }
 
+//
 // PC 0x005A14F0
 void Gob::SetLODFadingEnabled(bool bEnabled)
 {

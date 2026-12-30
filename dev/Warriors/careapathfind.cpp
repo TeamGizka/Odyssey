@@ -223,16 +223,14 @@ BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom*
         if (!NoCreaturesOnLine(vStart, vEnd, pPathInfo, pPathInfo->m_pCreature->GetId(), TRUE, FALSE, NULL, FALSE, NULL))
             return FALSE;
     }
+    CWalkHitInfo cHitInfo;
+    int nCheckType = pHitInfo ? pHitInfo->m_nCheckType : WALKMESH_CHECK_NONE;
+    cHitInfo.m_nCheckType = pHitInfo ? GetOppositeWalkMeshCheck(nCheckType) : WALKMESH_CHECK_NONE;
+    cHitInfo.m_bIgnoreHeight = TRUE;
+    if (bTestPlaceables)
     {
-        CWalkHitInfo cHitInfo;
-        int nCheckType = pHitInfo ? pHitInfo->m_nCheckType : WALKMESH_CHECK_NONE;
-        cHitInfo.m_nCheckType = pHitInfo ? GetOppositeWalkMeshCheck(nCheckType) : WALKMESH_CHECK_NONE;
-        cHitInfo.m_bIgnoreHeight = TRUE;
-        if (bTestPlaceables)
-        {
-            if (!NoPlaceablesOnLine(vStart, vEnd, fRadius, &cHitInfo, FALSE, pPathInfo->m_pCreature->GetId()))
-                return FALSE;
-        }
+        if (!NoPlaceablesOnLine(vStart, vEnd, fRadius, &cHitInfo, FALSE, pPathInfo->m_pCreature->GetId()))
+            return FALSE;
     }
 
     if (!bTestGrid)
@@ -254,6 +252,8 @@ BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom*
     return TRUE;
 }
 
+//
+//
 // PC 0x00411860
 BOOL CArea::ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, float fRadius, CPathInfo* pPathInfo, BOOL bCheckLine, Vector* pvSafe, CWalkHitInfo* pHitInfo, BOOL bTestCreatures, BOOL bTestPlaceables, BOOL bTestGrid)
 {

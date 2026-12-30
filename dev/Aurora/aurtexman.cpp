@@ -15,17 +15,13 @@
 #include "aurinternal.h"
 char* firstword(char* sMessage);
 int Parse(char* sText, int& nValue);
-int Parse(char* sValue, float& fValue);
-void Parse(char* sValue, char* sDest);
 void Parse(char* sText, short& nValue);
 int Parse(char* sValue, bool& bValue);
-int Parse(char* sText, Vector& vValue);
 int AurCubeMapAvailable();
 void* AurResGet(char* sName, char* sType, int* pnSize, bool bCopy);
 void AurResFree(void* pRes, int nSize);
 unsigned char* AurResGetDataBytes(unsigned long nSize, void* pRes);
 void AurResFreeDataBytes(void* pRes, unsigned char* pData);
-void AurUpdateDelayFreedTextures();
 void AurFreeFont();
 void AurInitFont();
 
@@ -64,7 +60,6 @@ void AurInitFont();
 extern int initialized;
 extern int skippauseplaneforscreenshot;
 extern int visualizepass6;
-extern int enableshadowblur;
 
 void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 float g_fDynamicMemoryRatio = 0.5f;
@@ -90,6 +85,11 @@ static unsigned char* NoProcessedRaster(char* sName, int* pnWidth, int* pnHeight
     return NULL;
 }
 
+//
+//
+//
+//
+//
 static int NoProcessedRasterHeader(char* sName, int* pnWidth, int* pnHeight, char* pnEncoding, int* pnDataSize,
                                    int* pnTextureType, float* pfAlphaBlending, float* pfBumpMapScale, char* pnMipMapCount)
 {

@@ -100,7 +100,7 @@ int CScriptCompiler::GenerateIdentifierList()
         {
             m_nIdentifierListState = CSCRIPTCOMPILER_IDENT_STATE_DEFINE_SINGLE_ENGINE_STRUCTURE;
 
-            m_nIdentifierListEngineStructure = (int)(m_pchToken[17] - '0');
+            m_nIdentifierListEngineStructure = m_pchToken[17] - '0';
 
             if (m_nIdentifierListEngineStructure < 0 ||
                 m_nIdentifierListEngineStructure >= CSCRIPTCOMPILER_MAX_ENGINE_STRUCTURES)

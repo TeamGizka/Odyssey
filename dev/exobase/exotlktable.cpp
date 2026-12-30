@@ -1391,17 +1391,16 @@ void CTlkTable::SetCustomToken(int nCustomTokenNumber, const CExoString& sValue)
         return;
     }
 
-    unsigned long nToken = nCustomTokenNumber;
     unsigned long nLow = 0;
     unsigned long nHigh = m_nTokensCustom;
     while (nHigh > nLow)
     {
         unsigned long nMiddle = (nLow + nHigh) / 2;
-        if (m_pTokensCustom[nMiddle].m_nNumber > nToken)
+        if (m_pTokensCustom[nMiddle].m_nNumber > nCustomTokenNumber)
         {
             nHigh = nMiddle;
         }
-        else if (m_pTokensCustom[nMiddle].m_nNumber < nToken)
+        else if (m_pTokensCustom[nMiddle].m_nNumber < nCustomTokenNumber)
         {
             nLow = nMiddle + 1;
         }
@@ -1418,7 +1417,7 @@ void CTlkTable::SetCustomToken(int nCustomTokenNumber, const CExoString& sValue)
     {
         pTokens[i] = m_pTokensCustom[i];
     }
-    pTokens[i].m_nNumber = nToken;
+    pTokens[i].m_nNumber = nCustomTokenNumber;
     pTokens[i].m_sValue = sValue;
     for (; i < m_nTokensCustom; i++)
     {
@@ -1430,6 +1429,7 @@ void CTlkTable::SetCustomToken(int nCustomTokenNumber, const CExoString& sValue)
     m_nTokensCustom++;
 }
 
+//
 void CTlkTable::ClearCustomTokens()
 {
     delete[] m_pTokensCustom;

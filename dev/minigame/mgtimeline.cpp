@@ -737,11 +737,9 @@ void CMGTimeLine::GoToTime(float fTime)
         }
     }
 
-    nEvent = 0;
-    while (nEvent < MG_MAX_TIMELINE_EVENTS && m_aEvents[nEvent].m_fTime < fTime && m_aEvents[nEvent].m_sType[0] != '\0')
+    for (nEvent = 0; nEvent < MG_MAX_TIMELINE_EVENTS && m_aEvents[nEvent].m_fTime < fTime && m_aEvents[nEvent].m_sType[0] != '\0'; nEvent++)
     {
         m_aEvents[nEvent].m_bDone = true;
-        nEvent++;
     }
     m_nCurrentEvent = nEvent;
     m_fTime = fTime;
@@ -763,6 +761,8 @@ void CMGTimeLine::GoToTime(float fTime)
     }
 }
 
+//
+//
 // PC 0x00691D30
 Vector CMGTimeLine::GeneratePosition(int nPosition, float fOffset)
 {

@@ -3168,85 +3168,85 @@ int CEffectListHandler::OnRemoveEffectDying(CGameObject* pObject, CGameEffect* p
 // PC 0x00508B20
 int CEffectListHandler::OnApplyEffectDeath(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
-    int nResult;
-    nResult = DELETE_EFFECT;
+    int nResult = DELETE_EFFECT;
     if (!pObject || !pObject->AsCCreature() || !pObject->IsActive())
     {
         return nResult;
     }
+    CCreature* pCreature = pObject->AsCCreature();
+    if (!pCreature->GetCGameObject_Effects()->FindEffect(EFFECT_TYPE_DEATH, -1) &&
+        (pCreature->IsStatChangeAllowed() || pEffect->m_bScripted || bLoadingGame) && !pCreature->GetBit(GAMEOBJECT_BIT_PLOT))
     {
-        CCreature* pCreature = pObject->AsCCreature();
-        if (!pCreature->GetCGameObject_Effects()->FindEffect(EFFECT_TYPE_DEATH, -1) &&
-            (pCreature->IsStatChangeAllowed() || pEffect->m_bScripted || bLoadingGame) && !pCreature->GetBit(GAMEOBJECT_BIT_PLOT))
+        pCreature->m_pTriggerList->RemoveFromCombatAreas(FALSE);
+        if (pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
         {
-            pCreature->m_pTriggerList->RemoveFromCombatAreas(FALSE);
+            pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->TurnOffShadows();
+            if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+            {
+                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->TurnOffShadows();
+            }
+        }
+        if (bLoadingGame)
+        {
+            pCreature->SetStatus(STATUS_DEAD_ON_LOAD, TRUE, (unsigned long)-1, 2.0f);
+        }
+        CScriptEvent* pEvent = new CScriptEvent;
+        pEvent->m_nType = SCRIPTEVENT_TYPE_DEATH;
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pCreature->m_oidLastTarget.m_nId, pCreature->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
+        if (pObject->AsCPlayerCreature())
+        {
+            pObject->AsCPlayerCreature()->GetTargetingSystem()->SetMainCombatTarget(CObjectId::INVALID_ID, FALSE);
+            g_pAppBase->GetCampaign()->StartPlayerIsDeadTimer();
+        }
+        else if (bLoadingGame)
+        {
+            pCreature->SetStatus(STATUS_STUNNED, TRUE, (unsigned int)-1, 2.0f);
             if (pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
             {
-                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->TurnOffShadows();
-                if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                float fLength = 0.0f;
+                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("deadbck2", &fLength, NULL);
+                if (fLength < 0.0f)
                 {
-                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->TurnOffShadows();
+                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(TRUE);
+                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("deadbck2", 1.0f, 0, 0.0f, -1.0f, NULL);
+                    if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                    {
+                        pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(TRUE);
+                        pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->PlayAnimation("deadbck2", 1.0f, 0, 0.0f, -1.0f, NULL);
+                    }
                 }
             }
-            if (bLoadingGame)
-            {
-                pCreature->SetStatus(STATUS_DEAD_ON_LOAD, TRUE, (unsigned long)-1, 2.0f);
-            }
-            CScriptEvent* pEvent = new CScriptEvent;
-            pEvent->m_nType = SCRIPTEVENT_TYPE_DEATH;
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pCreature->m_oidLastTarget.m_nId, pCreature->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-            if (pObject->AsCPlayerCreature())
-            {
-                pObject->AsCPlayerCreature()->GetTargetingSystem()->SetMainCombatTarget(CObjectId::INVALID_ID, FALSE);
-                g_pAppBase->GetCampaign()->StartPlayerIsDeadTimer();
-            }
-            else if (bLoadingGame)
+        }
+        else
+        {
+            if (!pCreature->GetDead())
             {
                 pCreature->SetStatus(STATUS_STUNNED, TRUE, (unsigned int)-1, 2.0f);
-                if (pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
-                {
-                    float fLength = 0.0f;
-                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("deadbck2", &fLength, NULL);
-                    if (fLength < 0.0f)
-                    {
-                        pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(TRUE);
-                        pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("deadbck2", 1.0f, 0, 0.0f, -1.0f, NULL);
-                        if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
-                        {
-                            pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(TRUE);
-                            pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->PlayAnimation("deadbck2", 1.0f, 0, 0.0f, -1.0f, NULL);
-                        }
-                    }
-                }
             }
-            else
+            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            if (pPlayer)
             {
-                if (!pCreature->GetDead())
+                CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(pPlayer->GetMainCombatTarget());
+                if (pTarget && pTarget->AsCArtPlaceable())
                 {
-                    pCreature->SetStatus(STATUS_STUNNED, TRUE, (unsigned int)-1, 2.0f);
-                }
-                CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-                if (pPlayer)
-                {
-                    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(pPlayer->GetMainCombatTarget());
-                    if (pTarget && pTarget->AsCArtPlaceable())
-                    {
-                        g_pAppBase->GetCombat()->m_bFindNewTarget = TRUE;
-                    }
+                    g_pAppBase->GetCombat()->m_bFindNewTarget = TRUE;
                 }
             }
-            pCreature->SetEmotion(CREATURE_EMOTION_RESET, FALSE, 0.0f);
-            if (pCreature->GetIsSelectedHenchman())
-            {
-                g_pAppBase->GetCampaign()->GetPlayerCreature()->SetHenchmanDead(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCurrentHenchman());
-            }
-            pCreature->SetStatus(STATUS_HARMONIC_COMBO, FALSE, (unsigned int)-1, 2.0f);
-            nResult = STORE_EFFECT;
         }
+        pCreature->SetEmotion(CREATURE_EMOTION_RESET, FALSE, 0.0f);
+        if (pCreature->GetIsSelectedHenchman())
+        {
+            g_pAppBase->GetCampaign()->GetPlayerCreature()->SetHenchmanDead(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCurrentHenchman());
+        }
+        pCreature->SetStatus(STATUS_HARMONIC_COMBO, FALSE, (unsigned int)-1, 2.0f);
+        nResult = STORE_EFFECT;
     }
     return nResult;
 }
 
+//
+//
+//
 // PC 0x00508F60
 int CEffectListHandler::OnRemoveEffectDeath(CGameObject* pObject, CGameEffect* pEffect)
 {

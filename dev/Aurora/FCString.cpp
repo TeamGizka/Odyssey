@@ -1689,8 +1689,8 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
         {
             return;
         }
-        wchar_t* pChar;
-        pChar = sText;
+        wchar_t* pChar = sText;
+        //
         int nCount = 0;
         BOOL bNotReady = FALSE;
         CharPair cPair;

@@ -18,7 +18,6 @@
 
 extern BOOL g_bBeginScene;
 extern BOOL g_bDrawThisFrame;
-extern int doframebuffer;
 
 int CAutoFullscreenGuiRimLoader::m_nRefCount;
 int CAutoFullscreenGuiRimLoader::m_nOldFrameBuffer;
@@ -31,6 +30,7 @@ CAutoRimLoader::CAutoRimLoader(CExoString sFileName, BOOL bBackgroundLoad)
     g_pExoResMan->AddResourceImageFile(sFileName, bBackgroundLoad, FALSE, TRUE);
 }
 
+//
 // PC 0x00404660
 CAutoRimLoader::~CAutoRimLoader()
 {

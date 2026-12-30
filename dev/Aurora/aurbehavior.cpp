@@ -83,9 +83,9 @@ CAurBehavior::~CAurBehavior()
 void CAurBehavior::AddDependency(CAurObject* pObject)
 {
     SafePointer<CAurObject>* pDependency = new SafePointer<CAurObject>(pObject);
-    List<SafePointer<CAurObject>*>& lstDependencies = m_lstDependencies;
-    lstDependencies.Add(pDependency);
+    m_lstDependencies.Add(pDependency);
 }
+//
 // PC 0x005DDFE0
 void CAurBehavior::RemoveDependency(CAurObject* pObject)
 {

@@ -39,7 +39,6 @@ const float MGBOMB_FORWARD_SPEED = 100.0f;
 #define MGBARREL_RANGE                  5.5f
 #define MGSHOCKWAVE_MAX_SCALE           15.0f
 
-extern CAurScene* g_pScene;
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
 CResRef CMGBomb::m_ReticleResRef;
@@ -343,6 +342,7 @@ CMGProjectile::CMGProjectile()
     m_bCompensateScrollSpeed = false;
 }
 
+//
 // PC 0x00686720
 int CMGProjectile::Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam, CMGElement eElement)
 {

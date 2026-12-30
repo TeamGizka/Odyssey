@@ -510,9 +510,8 @@ void CExcelReader::ParseSheetRecord(int nType, int nSize)
 void CExcelReader::ParseSST()
 {
     int i;
-    const unsigned char* pSST = m_pSST;
-    int nStrings = GetLong(0, pSST + 4);
-    const unsigned char* pData = pSST + 8;
+    int nStrings = GetLong(0, m_pSST + 4);
+    const unsigned char* pData = m_pSST + 8;
     int nOffset = 0;
     int nTextSize = 0;
 
@@ -562,6 +561,7 @@ void CExcelReader::ParseSST()
     }
 }
 
+//
 // PC 0x00663DA0
 char* CExcelReader::ResolveUnicodeString(const unsigned char* pData)
 {

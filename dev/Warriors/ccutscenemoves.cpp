@@ -315,6 +315,6 @@ void CCutsceneMoveSystem::CalculateNewPosition(CCreature* pCreature, int nMoveSt
     }
     pCombatAI->m_nMoveState = nMoveState;
     pCombatAI->m_vMovePosition = vNewPosition;
-    Vector vDesiredOrientation = vOrientation;
-    pCombatAI->SetDesiredOrientation(vDesiredOrientation);
+    pCombatAI->SetDesiredOrientation(vOrientation);
 }
+//

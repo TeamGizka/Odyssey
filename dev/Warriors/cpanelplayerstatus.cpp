@@ -22,14 +22,14 @@ CPanelPlayerStatus::CPanelPlayerStatus(CManagerWarriors* pManager)
     StartLoadFromLayout("playerstatus");
     InitControl(m_lblMoneyText, "lMoneyText", TRUE);
     InitControl(m_lblMoneyTextB, "lMoneyTextB", TRUE);
-    {
-        CGuiExtent cExtent = m_lblMoneyText.m_cExtent;
-        cExtent = CGuiExtent(PLAYER_STATUS_ICON_SIZE, cExtent.m_nTop, cExtent.m_nWidth, PLAYER_STATUS_ICON_SIZE);
-        SetMoneyTextExtent(cExtent);
-    }
+    CGuiExtent cExtent = m_lblMoneyText.m_cExtent;
+    cExtent = CGuiExtent(PLAYER_STATUS_ICON_SIZE, cExtent.m_nTop, cExtent.m_nWidth, PLAYER_STATUS_ICON_SIZE);
+    SetMoneyTextExtent(cExtent);
     StopLoadFromLayout();
 }
 
+//
+//
 // PC 0x0057EFA0
 CPanelPlayerStatus::~CPanelPlayerStatus()
 {

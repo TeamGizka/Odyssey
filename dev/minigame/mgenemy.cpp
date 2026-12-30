@@ -369,7 +369,7 @@ void CMGEnemy::FirePrimary()
 
             CAurObject* pModel = pProjectile->m_pModel;
             pProjectile->m_vVelocity = vDirection;
-            pModel->SetOrientation(YawPitchRoll(-RAD_TO_DEG * (atan2(vDirection.m_fX, vDirection.m_fY)), asin(vDirection.m_fZ) * RAD_TO_DEG, 0.0f));
+            pModel->SetOrientation(YawPitchRoll(-RAD_TO_DEG * atan2(vDirection.m_fX, vDirection.m_fY), asin(vDirection.m_fZ) * RAD_TO_DEG, 0.0f));
             pProjectile->SetOwner(this, (Part*)m_lstPrimWeapHooks[nHook]);
             pProjectile->m_nTeam = 0;
         }

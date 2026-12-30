@@ -369,7 +369,7 @@ CRITICAL_SECTION ExoSoundCriticalSection;
 //
 
 // Whether a cue has a sound that plays; the cue may be NULL
-static inline BOOL HasNotification(const _PCSoundCue* pCue)
+static BOOL HasNotification(const _PCSoundCue* pCue)
 {
     return pCue != NULL && pCue->m_nNotification != SOUND_INVALID;
 }

@@ -394,9 +394,6 @@ Vector planelineintersection(const Vector& vNormal, float fDistance,
     return vStart + dif * fProjection;
 }
 
-float PlaneHeightAtPoint(const Vector& vNormal, float fDistance,
-                         const Vector& vPoint);
-
 // PC 0x005C4730
 float PlaneHeightAtPoint(const Vector& vNormal, const Vector& vOrigin,
                          const Vector& vPoint)
@@ -404,6 +401,9 @@ float PlaneHeightAtPoint(const Vector& vNormal, const Vector& vOrigin,
     return PlaneHeightAtPoint(vNormal, 0.0f - vNormal * vOrigin, vPoint);
 }
 
+//
+//
+//
 // PC 0x005C0E10
 float PlaneHeightAtPoint(const Vector& vNormal, float fDistance,
                          const Vector& vPoint)

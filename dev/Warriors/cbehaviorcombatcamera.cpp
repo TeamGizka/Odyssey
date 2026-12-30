@@ -1304,8 +1304,8 @@ void CCameraCombat::GetCameraPosition(Vector& vPosition, Vector& vTarget)
 // PC 0x00417DE0
 BOOL CCameraCombat::SetCameraPosition(float fTimeStep)
 {
-    BOOL bPaused = g_pAppBase->GetGamePaused();
-    if ((!bPaused && !g_pAppBase->GetPauseRequested()) || g_pAppBase->m_bCombatPaused)
+    //
+    if ((!g_pAppBase->GetGamePaused() && !g_pAppBase->GetPauseRequested()) || g_pAppBase->m_bCombatPaused)
     {
         if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))
         {
@@ -1391,8 +1391,7 @@ BOOL CCameraCombat::SetCameraPosition(float fTimeStep)
     vCenter.m_fZ += fFocusHeight;
     vPosition.m_fZ = CheckHeight(vPosition); vPosition.m_fZ += fOffset;
     m_fHeightOffset = fOffset;
-    Vector vFocus;
-    vFocus = vCenter;
+    Vector vFocus = vCenter;
     if (pPlayer->m_oidSelf == m_oidTarget1 || pPlayer->m_oidSelf == m_oidTarget2)
     {
         vFocus = m_pMoveCamera->GetCameraHookPosition(pPlayer, FALSE);
@@ -1459,6 +1458,7 @@ BOOL CCameraCombat::SetCameraPosition(float fTimeStep)
     return TRUE;
 }
 
+//
 // PC 0x00413880
 void CCameraCombat::SetCameraOrientation(Vector vPosition, Vector vTarget, float fTimeStep, CPlayerCreature* pPlayer)
 {
@@ -2020,8 +2020,7 @@ int CCameraCombat::AdjustOrbitAngle(const CActionTrigger* pTrigger)
             float fRadius = 1.0f;
             if (m_pTarget1)
             {
-                CGameObject* pTarget1 = m_pTarget1;
-                fRadius += pTarget1->GetPersonalSpace();
+                fRadius += m_pTarget1->GetPersonalSpace();
             }
             if (m_pTarget2)
             {
@@ -2102,6 +2101,7 @@ int CCameraCombat::AdjustOrbitAngle(const CActionTrigger* pTrigger)
     return m_bOrbiting;
 }
 
+//
 // PC 0x00412970
 Vector CCameraCombat::Rotate2D(Vector& vDirection, float fDegrees)
 {
@@ -2362,10 +2362,9 @@ CCombatMoveCamera::~CCombatMoveCamera()
 Vector* CCombatMoveCamera::GetCameraRectangle(CObjectId oidTarget1, CObjectId oidTarget2)
 {
     m_oidTarget1 = oidTarget1;
-    CCameraCombat* pCamera = m_pCombatCamera;
     m_oidTarget2 = oidTarget2;
-    m_pTarget1 = pCamera->m_pTarget1;
-    m_pTarget2 = pCamera->m_pTarget2;
+    m_pTarget1 = m_pCombatCamera->m_pTarget1;
+    m_pTarget2 = m_pCombatCamera->m_pTarget2;
     CPlayerCreature* pPlayer = NULL;
     if (m_pTarget1->AsCPlayerCreature())
     {
@@ -2410,6 +2409,7 @@ Vector* CCombatMoveCamera::GetCameraRectangle(CObjectId oidTarget1, CObjectId oi
     return OneTargetRect(oidTarget1);
 }
 
+//
 // PC 0x00416450
 Vector* CCombatMoveCamera::TwoTargetRect()
 {

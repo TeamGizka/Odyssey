@@ -417,15 +417,15 @@ void CPanelCustomStyle::FillStyles()
         cButton.SetMouseClicks(TRUE);
         cButton.SetSelectable(TRUE);
         m_lButtons[nStyle].m_cText.m_cParams.SetStrRef(pStyle->m_nNameStrRef);
-        CGuiControl& cControl = m_lButtons[nStyle];
-        cControl.SetUserData((long)pStyle);
-        CGuiLabel& cIcon = m_lIcons[nStyle];
-        cIcon.SetMouseClicks(TRUE);
+        m_lButtons[nStyle].SetUserData((long)pStyle);
+        m_lIcons[nStyle].SetMouseClicks(TRUE);
         m_lIcons[nStyle].AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnX);
     }
     SyncControls();
 }
 
+//
+//
 // PC 0x0054BD70
 void CPanelCustomStyle::OnHelp(CGuiControl* pControl, long nParam)
 {
