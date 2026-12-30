@@ -33,8 +33,8 @@ public:
 
     char* m_sProgram;
     D3DVERTEXELEMENT9* m_pDeclaration;
-    int m_nReserved08;
-    int m_nReserved0C;
+    int m_pFunction;
+    int m_nFunctionSize;
     unsigned int m_nProgram;
     int m_nNumLights;
     bool m_bLighting;

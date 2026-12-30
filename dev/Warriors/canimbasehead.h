@@ -40,7 +40,7 @@ public:
 
     void SetDecalTint(const Vector& vTint);
 
-    unsigned char m_pReserved104[4];        // +104, not named yet
+    int m_nHeadType;                        // +104
     CResRef m_cHeadResRef;                  // +108
     CAnimBaseEnvMap m_cHeadEnvMap;          // +124
     Gob* m_pHeadModel;                      // +144

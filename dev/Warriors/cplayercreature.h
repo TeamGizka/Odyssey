@@ -138,9 +138,9 @@ public:
     int m_nCameraType;                      // +0, the BEHAVIOUR_TYPE_ in use
     int m_nPreviousCameraType;              // +4
     CCameraParameters* m_pParameters;       // +8
-    bool m_bReserved12;                     // +12, not named yet
-    bool m_bReserved13;                     // +13, not named yet
-    bool m_bReserved14;                     // +14, not named yet
+    bool m_bTransition;                     // +12
+    bool m_bInstant;                        // +13
+    bool m_bSetPosition;                    // +14
     CCameraCombat* m_pCombatCamera;         // +16
     CCameraCombat* GetCombatCamera() const { return m_pCombatCamera; }
     CCameraKingdom* m_pExploreCamera;       // +20
@@ -155,11 +155,11 @@ public:
     Vector m_vPreviousPlayerPosition;       // +60
     float m_fPlayerAlpha;                   // +72
     float GetPlayerAlpha() const { return m_fPlayerAlpha; }
-    int m_nReserved76;                      // +76, not named yet
+    BOOL m_bRestorePosition;                // +76
     BOOL m_bInvulnerable;                    // +80
-    int m_nReserved84;                      // +84, not named yet
+    int m_nCombatEndUpdates;                // +84
     BOOL m_bLockCamera;                      // +88
-    int m_nReserved92;                      // +92, not named yet
+    BOOL m_bKeepInput;                      // +92
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -463,11 +463,11 @@ public:
     void SetHenchmanDead(int nHenchman) { m_aHenchmen[nHenchman].m_bDead = TRUE; }
     void SetHenchmanAppearance(int nHenchman, int nAppearance) { m_aHenchmen[nHenchman].m_nAppearance = nAppearance; }
     void UpdateCheckArea();
-    class CPlayerControl* GetPlayerControl() { return (CPlayerControl*)m_pReserved2028; }
+    class CPlayerControl* GetPlayerControl() { return (CPlayerControl*)m_pPlayerControl; }
     void SetPlayerControl(CPlayerControl* pControl)
     {
-        delete m_pReserved2028;
-        m_pReserved2028 = (char*)pControl;
+        delete m_pPlayerControl;
+        m_pPlayerControl = (char*)pControl;
     }
     void SetAppearance(int nAppearance) { m_nAppearance = nAppearance; }
     void SetBody(int nBody) { m_nBody = nBody; }
@@ -494,15 +494,15 @@ public:
         return NULL;
     }
 
-    CObjectId m_oidReserved2024;        // +2024, not named yet
-    char* m_pReserved2028;              // +2028, not named yet
+    CObjectId m_oidPlayer;              // +2024
+    char* m_pPlayerControl;             // +2028
     CJournal* m_pJournal;               // +2032
     CExoLocString m_lsFullName;         // +2036
 //
     unsigned long m_nExperience;        // +2056
     unsigned char m_nSkinColor, m_nHairColor, m_nTatoo1Color, m_nTatoo2Color; // +2060
     CStyleMapping m_cStyleMapping;      // +2064
-    unsigned char m_pReserved2112[6];   // +2112, not named yet
+    unsigned char m_pLevelUpPoints[6];  // +2112
     unsigned char m_nLevel;             // +2118
     unsigned char GetLevel() const { return m_nLevel; }
     unsigned char m_nClass;             // +2119
@@ -514,7 +514,7 @@ public:
     int m_nHealthBase;                  // +2376
     int m_nChiBase;                     // +2380
     int m_nDrunkBase;                   // +2384
-    int m_nReserved2388;                // +2388, not named yet
+    BOOL m_bFocusModeBlur;              // +2388
     unsigned long m_nUnspentStylePoints; // +2392
     unsigned char m_nGender;            // +2396
     int m_nMoney;                       // +2400
@@ -524,7 +524,7 @@ public:
     BOOL GetTargetLock() const { return m_bTargetLock; }
     unsigned int m_nTargetFloaty;           // +2424
     unsigned int GetTargetFloaty() const { return m_nTargetFloaty; }
-    int m_nReserved2428;                    // +2428, not named yet
+    BOOL m_bWalking;                        // +2428
     float m_fTurnInput, m_fLookInput, m_fPreviousTurnInput, m_fPreviousLookInput; // +2432, of the camera
     BOOL m_bInDialog;                    // +2448
     BOOL m_bRestoreCameraPending;        // +2452
@@ -553,13 +553,13 @@ public:
     int m_nPreviousHenchmanSubtype;     // +4472
     CCamTransitionManager* m_pCamTransitionManager; // +4476
     CCamTransitionManager* GetCamTransitionManager() const { return m_pCamTransitionManager; }
-    int m_nReserved4480;                // +4480, not named yet
+    BOOL m_bCameraTransition;           // +4480
     CPlayerStats m_cPlayerStats;        // +4484
     BOOL m_bCombatRetry;                 // +4548
     Vector m_vCombatRetryPosition;      // +4552
     Vector m_vCombatRetryOrientation;   // +4564
     CFeedbackAccumulator m_cExperienceFeedback; // +4576, the experience gained since the last feedback
-    unsigned char m_pReserved4580[4];   // +4580, not named yet
+    unsigned long m_nExperienceFeedbackTime; // +4580
     CRewardFeedback m_cRewardFeedback;  // +4584, the rewards since the last feedback
     int m_nBonusStyleType;              // +4628
     float m_fBonusStyleDamageModifier;  // +4632
@@ -587,8 +587,8 @@ public:
     BOOL m_bStuckWarped;                 // +4728
     CSoundCue m_cHeartbeatCue;          // +4732
     int m_nHeartbeatRumble;             // +4824
-    int m_nReserved4828;                // +4828, not named yet
-    int m_nReserved4832;                // +4832, not named yet
+    BOOL m_bIgnoreCreatures;            // +4828
+    BOOL m_bReadyToPause;               // +4832
     BOOL m_bIgnoreCombatEndTransition;   // +4836
     int m_nAppearance;                  // +4840
     float m_fFocusTimeFactor;           // +4844, what the focus mode was entered with

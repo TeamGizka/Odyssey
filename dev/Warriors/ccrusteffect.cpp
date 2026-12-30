@@ -624,8 +624,8 @@ CCrustEffect::CCrustEffect()
     m_nEffect = EFFECT_NONE;
     m_nDuration = 0;
     m_nState = CRUST_STATE_NONE;
-    m_nReserved32 = -1;
-    m_nReserved28 = 0;
+    m_nSoundIndex = -1;
+    m_nStartTime = 0;
     m_pCessationEffect = NULL;
     m_pImpactEffect = NULL;
     m_pDurationEffect = NULL;
@@ -1201,9 +1201,9 @@ void CCrustEffect::Deactivate()
     RemoveFromLodabilityTable();
     if (g_pAppBase->GetCampaign()->GetCreature(m_oidTarget))
     {
-        if (g_pAppBase->GetCampaign()->GetCreature(m_oidTarget)->m_nReserved1644 == m_nEffect)
+        if (g_pAppBase->GetCampaign()->GetCreature(m_oidTarget)->m_nCastVFXCrust == m_nEffect)
         {
-            g_pAppBase->GetCampaign()->GetCreature(m_oidTarget)->m_nReserved1644 = EFFECT_NONE;
+            g_pAppBase->GetCampaign()->GetCreature(m_oidTarget)->m_nCastVFXCrust = EFFECT_NONE;
         }
     }
     SetState(CRUST_STATE_DONE);

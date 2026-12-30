@@ -361,9 +361,9 @@ CStyleStorage::CStyleStorage(int nStyle, BOOL bUseDefault, const CExoString& sSo
         for (int i = 0; i < GetNumMoves(); i++)
         {
             cTable.GetINTEntry(i, STYLEMOVE_COLUMN_NAME_REF, &nValue);
-            m_pMoves[i].SetReserved0(nValue);
+            m_pMoves[i].SetNameStrRef(nValue);
             cTable.GetINTEntry(i, STYLEMOVE_COLUMN_DESC_REF, &nValue);
-            m_pMoves[i].SetReserved4(nValue);
+            m_pMoves[i].SetDescStrRef(nValue);
             if (cTable.GetINTEntry(i, STYLEMOVE_COLUMN_PRE_MOVE, &nValue) && nValue != -1)
             {
                 m_pMoves[i].SetPreviousMove(nValue);
@@ -389,17 +389,17 @@ CStyleStorage::CStyleStorage(int nStyle, BOOL bUseDefault, const CExoString& sSo
             cTable.GetINTEntry(i, STYLEMOVE_COLUMN_CHI_COST, &nValue);
             m_pMoves[i].SetChiCost(nValue);
             cTable.GetINTEntry(i, STYLEMOVE_COLUMN_FOC_COST, &nValue);
-            m_pMoves[i].SetReserved32(nValue);
+            m_pMoves[i].SetFocusCost(nValue);
             cTable.GetINTEntry(i, STYLEMOVE_COLUMN_DRU_COST, &nValue);
             m_pMoves[i].SetDrunkCost(nValue);
             BOOL bFound = cTable.GetINTEntry(i, STYLEMOVE_COLUMN_BACKUP_MOVE, &nValue);
             if (bFound && nValue != -1)
             {
-                m_pMoves[i].SetReserved40(nValue);
+                m_pMoves[i].SetBackupMove(nValue);
             }
             else
             {
-                m_pMoves[i].SetReserved40(-1);
+                m_pMoves[i].SetBackupMove(-1);
             }
             cTable.GetINTEntry(i, STYLEMOVE_COLUMN_CHI_QUANTA_COST, &nValue);
             m_pMoves[i].SetChiQuantaCost(nValue);
@@ -476,11 +476,11 @@ BOOL CStyleStorage::CalculateExistentComboDescriptionWithPrerequisites(int nInde
         else
         {
             CalculateComboDescriptionWithPrerequisites(nPreviousMove);
-            g_pExoBase->GetTlkTable()->SetCustomToken(0, g_pAppBase->GetCombat()->m_sReserved24);
+            g_pExoBase->GetTlkTable()->SetCustomToken(0, g_pAppBase->GetCombat()->m_sComboDescription);
             pMove->CalculateDescCombo();
-            g_pExoBase->GetTlkTable()->SetCustomToken(1, g_pAppBase->GetCombat()->m_sReserved24);
+            g_pExoBase->GetTlkTable()->SetCustomToken(1, g_pAppBase->GetCombat()->m_sComboDescription);
             g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_AFTER, strRes, 0, TRUE, TRUE);
-            g_pAppBase->GetCombat()->m_sReserved24 = strRes.m_sString;
+            g_pAppBase->GetCombat()->m_sComboDescription = strRes.m_sString;
         }
     }
     return TRUE;
@@ -500,11 +500,11 @@ BOOL CStyleStorage::CalculateComboDescriptionWithPrerequisites(int nMove)
         else
         {
             CalculateComboDescriptionWithPrerequisites(nPreviousMove);
-            g_pExoBase->GetTlkTable()->SetCustomToken(0, g_pAppBase->GetCombat()->m_sReserved24);
+            g_pExoBase->GetTlkTable()->SetCustomToken(0, g_pAppBase->GetCombat()->m_sComboDescription);
             pMove->CalculateDescCombo();
-            g_pExoBase->GetTlkTable()->SetCustomToken(1, g_pAppBase->GetCombat()->m_sReserved24);
+            g_pExoBase->GetTlkTable()->SetCustomToken(1, g_pAppBase->GetCombat()->m_sComboDescription);
             g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_AFTER, strRes, 0, TRUE, TRUE);
-            g_pAppBase->GetCombat()->m_sReserved24 = strRes.m_sString;
+            g_pAppBase->GetCombat()->m_sComboDescription = strRes.m_sString;
         }
     }
     return TRUE;

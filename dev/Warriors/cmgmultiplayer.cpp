@@ -12,7 +12,7 @@
 #include "ccampaign.h"
 #include "cgameoptions.h"
 
-CPanelMGMultiplayer::CPanelMGMultiplayer(CManagerWarriors* pManager, int nReserved)
+CPanelMGMultiplayer::CPanelMGMultiplayer(CManagerWarriors* pManager, int nNumPlayers)
     : CGuiPanel(pManager)
 {
     StartLoadFromLayout("mg_multiplayer");
@@ -21,7 +21,7 @@ CPanelMGMultiplayer::CPanelMGMultiplayer(CManagerWarriors* pManager, int nReserv
     InitControl(m_lblTitle, "TGuiLabel", TRUE);
     SetActiveControl(&m_lblTitle, FALSE);
     StopLoadFromLayout();
-    m_nReserved = nReserved;
+    m_nNumPlayers = nNumPlayers;
 }
 
 void CPanelMGMultiplayer::OnStartButton(CGuiControl* pControl, long nParam)

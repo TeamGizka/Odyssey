@@ -183,11 +183,11 @@ public:
     unsigned long GetAreaVisitedByTag(const CExoString& sTag);
     void SetAreaStateByTag(const CExoString& sTag, unsigned short nState);
     void SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUsed);
-    void LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bool bUnused1, int nUnused2, bool bUnused3, int* pStats, int nMission);
+    void LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bool bTwoPlayers, int nGamepad, bool bFromMenu, int* pStats, int nMission);
     void ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3);
     int GetLoadMovieID();
     void GetSavedGameImage(BOOL bFullScreen, BOOL bNow);
-    void ActivateMiniGame(unsigned long nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bReserved, int nReserved, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3);
+    void ActivateMiniGame(unsigned long nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bTwoPlayers, int nSecondGamepad, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3);
     void DeleteMiniGame();
     void AddObjectToTagLookup(const CExoString& sTag, unsigned long oidObject, unsigned long nGrowBy);
     void ClearTagLookup();
@@ -244,7 +244,7 @@ public:
     static CExoString mruSave;
 
     CScriptVarTable m_cVarTable;            // +268
-    unsigned char m_pReserved280[4];        // +280, not named yet
+    int m_nActiveAreaIndex;                 // +280
     CObjectId m_oidActiveArea;              // +284
     CMiniGame* m_pMiniGame;                 // +288
     CAurCamera* m_pCamera;                  // +292
@@ -258,27 +258,27 @@ public:
     unsigned long m_nTagLookupSize;         // +336
     unsigned long m_nTagLookupAllocated;    // +340
     unsigned __int64 m_nStartTime;          // +344
-    int GetChapter() { return m_nReserved416; }
+    int GetChapter() { return m_nChapter; }
     const CExoString& GetPendingAreaTag() { return m_sPendingAreaTag; }
     const CExoString& GetPendingWayPoint() { return m_sPendingWayPoint; }
     unsigned __int64 m_nTimePlayed;         // +352
     unsigned int m_nMinCombatDifficulty;    // +360
-    int m_nReserved364;                     // +364, not named yet
+    BOOL m_bAutoSavePending;                // +364
     BOOL m_bAutoSavePlotPoint;               // +368
     BOOL m_bAutoSave;                        // +372
     BOOL m_bPendingNewArea;                  // +376
     CExoLocString m_lsAutoSavePlotPointName;    // +380
     CResRef m_cAutoSaveImage;               // +400
-    int m_nReserved416;                     // +416, the chapter (GetChapter/SetChapter)
+    int m_nChapter;                         // +416, the chapter (GetChapter/SetChapter)
     int m_nPendingArea;                     // +420
     CExoString m_sPendingAreaTag;           // +424
     CExoString m_sPendingWayPoint;          // +436
     BOOL m_bLoadedFromAreaTransition;        // +448
     HANDLE m_hProgressThread;               // +452
     HANDLE m_hProgressEvent;                // +456
-    int m_nReserved460;                     // +460, not named yet
-    int m_nReserved464;                     // +464, not named yet
-    int m_nReserved468;                     // +468, not named yet
+    int m_nProgressSteps;                   // +460
+    int m_nProgressStep;                    // +464
+    int m_nProgressType;                    // +468
     float m_fLoadProgress;                  // +472
     STRREF m_nLoadErrorStrRef;              // +476, the message of a failed load
     CPathEngine* m_pPathEngine;             // +480

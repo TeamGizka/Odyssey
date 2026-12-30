@@ -104,11 +104,11 @@ public:
 
     float m_fUpDown;                        // +16, the input of the frame
     float m_fLeftRight;                     // +20
-    int m_nReserved24;                      // +24, not named yet
-    float m_fReserved28;                    // +28, not named yet
-    float m_fReserved32;                    // +32, not named yet
+    BOOL m_bReversed;                       // +24
+    float m_fNormalLeftRight;               // +28
+    float m_fReversedLeftRight;             // +32
     Vector m_vDirection;                    // +36, name inferred: where the stick points in the world
-    Vector m_vReserved48;                   // +48, not named yet
+    Vector m_vLastDirection;                // +48
     float m_fTurnSpeed;                     // +60, degrees a second
     float m_fTurnDirection;                 // +64, 1 or -1
     CPlayerMoveState m_cState;              // +68

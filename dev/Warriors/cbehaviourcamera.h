@@ -223,10 +223,10 @@ public:
     float m_fHeightOffset;                  // +68
     Vector m_vTargetPosition;               // +72
     Vector m_vLastTargetPosition;           // +84
-    Vector m_vReserved96;                   // +96, not named yet
+    Vector m_vNearWallPosition;             // +96
     Vector m_vTargetDirection;              // +108
     Vector m_vLastTargetDirection;          // +120
-    int m_nReserved132;                     // +132, not named yet
+    BOOL m_bFirstUpdate;                    // +132
     BOOL m_bFixedHeight;                     // +136, the camera keeps to the ground, not to the target
     float m_fDesiredHeight;                 // +140
     float m_fHeight;                        // +144
@@ -234,7 +234,7 @@ public:
     float m_fDistance;                      // +152
     float m_fYaw;                           // +156
     float m_fPitch;                         // +160
-    int m_nReserved164;                     // +164, not named yet
+    BOOL m_bAutoPitch;                      // +164
     float m_fFollowDelay;                   // +168
     float m_fTurn;                          // +172, the input of the frame
     float m_fLook;                          // +176
@@ -251,9 +251,9 @@ public:
     BOOL m_bTargetMoving;                    // +228
     BOOL m_bClipped;                         // +232
     BOOL m_bTargetStrafing;                  // +236
-    int m_nReserved240;                     // +240, not named yet
+    BOOL m_bReset;                          // +240
     CCameraParameters* m_pParameters;       // +244
-    int m_nReserved248;                     // +248, not named yet
+    BOOL m_bPlayerIdle;                     // +248
     int m_nOrbitTarget;                     // +252, 1 turn to the selected object, 2 turn behind the player
     Vector m_vOrbitPosition;                // +256
 };
@@ -291,15 +291,15 @@ public:
     SafePointer<CAurObject> m_pTarget;      // +56
     CAurObject* m_pCamera;                  // +60
     CAurPart* m_pTargetPart;                // +64
-    Vector m_vReserved68;                   // +68, not named yet
-    Vector m_vReserved80;                   // +80, not named yet
+    Vector m_vLastPosition;                 // +68
+    Vector m_vLastTargetPosition;           // +80
     Vector m_vTargetPosition;               // +92
     float m_fTargetHeight;                  // +104, added to the position of the target
     float m_fDistance;                      // +108, from the target to the track
     float m_fYaw;                           // +112
     float m_fPitch;                         // +116
     float m_fTimeStep;                      // +120
-    Vector m_vReserved124;                  // +124, not named yet
+    Vector m_vTargetDirection;              // +124
     CCameraParameters* m_pParameters;       // +136
     CBezierTrack* m_pTrack;                 // +140
 };
@@ -340,7 +340,7 @@ public:
     CCameraParameters* m_pParameters;       // +64
     Vector m_vPosition;                     // +68, where the camera goes
     BOOL m_bActive;                          // +80
-    int m_nReserved84;                      // +84, not named yet
+    int m_nBlendTime;                       // +84
     int m_nBlendType;                       // +88, CAMERA_BLEND_
     float m_fElapsed;                       // +92
     float m_fDuration;                      // +96

@@ -193,7 +193,7 @@ void CFloatyLabel::Config(CFloatyText& cConfig)
         m_fClimbSpeed = fClimb / (float)nDuration;
     }
     m_fFanX = cConfig.m_fFanX;
-    if (cConfig.m_nReserved20)
+    if (cConfig.m_bFade)
     {
         if (m_pOneLabel)
         {

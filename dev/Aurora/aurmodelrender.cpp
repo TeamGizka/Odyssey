@@ -1059,7 +1059,7 @@ void RenderBumpedDecal(PartTriMesh* pPart)
     vAmbient = currentscene->m_pLightManager->GetAmbientLightAtPosition(vPosition, 3);
     vAmbient += currentscene->m_vAmbient;
     vAmbient = cmul(vAmbient, pMaterial->m_vAmbient);
-    vAmbient += pPart->m_vReserved5C;
+    vAmbient += pPart->m_vSelfIllumColor;
     currentscene->m_pLightManager->GetDiffuseLightColors(3, avDiffuse);
     D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
     if (pPart->m_pAurObject == NULL)
@@ -1172,7 +1172,7 @@ void RenderBumpedIrradiance(PartTriMesh* pPart)
     vAmbient = currentscene->m_pLightManager->GetAmbientLightAtPosition(vPosition, 3);
     vAmbient += currentscene->m_vAmbient;
     vAmbient = cmul(vAmbient, pMaterial->m_vAmbient);
-    vAmbient += pPart->m_vReserved5C;
+    vAmbient += pPart->m_vSelfIllumColor;
     currentscene->m_pLightManager->GetDiffuseLightColors(3, avDiffuse);
     D3DRender::SetPixelShaderConstant(0, Homogenize(avDiffuse[0], 1.0f), 1);
     D3DRender::SetPixelShaderConstant(1, Homogenize(avDiffuse[1], 1.0f), 1);
@@ -2569,7 +2569,7 @@ void PartCloth::DrawFromBucket(bool bRenderChildren)
         LightManager* pLightManager = currentscene->m_pLightManager;
         if (m_pAurObject == NULL)
         {
-            pLightManager->SetupRenderLights(m_pAurObject->m_vPosition, m_pAurObject->m_fReserved1E8, DeltaT, 3, 2,
+            pLightManager->SetupRenderLights(m_pAurObject->m_vPosition, m_pAurObject->m_fMinimumBoundingSphereRadius, DeltaT, 3, 2,
                                              m_pAurObject->m_pLightContainer);
         }
         else
@@ -2722,7 +2722,7 @@ void PartTriMesh::Mat()
     {
         fAlpha *= m_pAurObject->GetTotalAlpha();
     }
-    Vector vIllumination = m_vReserved5C;
+    Vector vIllumination = m_vSelfIllumColor;
     bool bSceneAmbient = false;
     if (m_pAurObject != NULL &&
         (m_pAurObject->IsNonShadowedRoomGob() ||
@@ -2743,7 +2743,7 @@ void PartTriMesh::Mat()
     {
         pMaterial->SetBlendingMode();
         vAmbient = pMaterial->m_vAmbient;
-        vIllumination = m_vReserved5C;
+        vIllumination = m_vSelfIllumColor;
         if (m_pAurObject != NULL)
         {
             DynamicPartCalculateMaterial(m_pAurObject, vIllumination, fAlpha);
@@ -2793,7 +2793,7 @@ public:
     CAurMaterialContainer();
 
     CBaseMaterial* m_apMaterials[10];       // +0
-    bool m_bReserved40;                     // +40, not named yet
+    bool m_bLoaded;                     // +40
 };
 
 CAurMaterialContainer::CAurMaterialContainer()
@@ -2802,7 +2802,7 @@ CAurMaterialContainer::CAurMaterialContainer()
     {
         m_apMaterials[i] = NULL;
     }
-    m_bReserved40 = false;
+    m_bLoaded = false;
 }
 
 // PC 0x005FA100

@@ -30,16 +30,16 @@ class CAttractMode;
 class CVirtualMachine;
 class CVirtualMachineCommands;
 class CCreature;
-class CAppBaseReserved
+class CSelectModes
 {
 public:
-    CAppBaseReserved()
+    CSelectModes()
     {
-        m_nReserved0 = 1;
-        m_nReserved4 = 0;
+        m_nSelectPreviousMode = 1;
+        m_nSelectNextMode = 0;
     }
-    int m_nReserved0;
-    int m_nReserved4;
+    int m_nSelectPreviousMode;
+    int m_nSelectNextMode;
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -168,16 +168,16 @@ public:
     BOOL m_bPauseRequested;                  // +64
     BOOL m_bUnpauseRequested;                // +68
     BOOL m_bCombatPaused;                    // +72
-    int m_nReserved76;                      // +76, not named yet
+    BOOL m_bRunning;                        // +76
     unsigned __int64 m_nFadeEndTime;        // +80
     unsigned __int64 m_nLastInputTime;      // +88, when an action was last set
-    int m_nReserved96;                      // +96, not named yet
-    int m_nReserved100;                     // +100, not named yet
-    int m_nReserved104;                     // +104, not named yet
-    int m_nReserved108;                     // +108, not named yet
-    int m_nReserved112;                     // +112, not named yet
-    CExoString m_sReserved116;              // +116, not named yet
-    unsigned char m_pReserved128[8];        // +128, not named yet
+    BOOL m_bEnvironmentAnimated;            // +96
+    int m_nPauseTime;                       // +100
+    int m_nPausedTime;                      // +104
+    int m_nPauseCount;                      // +108
+    int m_nLaunchType;                      // +112
+    CExoString m_sLaunchPath;               // +116
+    unsigned __int64 m_nLaunchTime;         // +128
     float m_fHideLoadTime;                  // +136, how long the load is hidden
     BOOL m_bHideLoadShown;                   // +140, whether the load screen shows
     int m_nRimBaseCamp;                     // +144, the henchmen rims to load behind the load screen
@@ -185,7 +185,7 @@ public:
     CVirtualMachineCommands* m_pVirtualMachineCommands; // +152
     CVirtualMachine* m_pVirtualMachine;     // +156
     CCampaign* m_pCampaign;                 // +160
-    unsigned char m_pReserved164[4];        // +164, not named yet
+    void* m_pServer;                        // +164
     CAIMaster* m_pAIMaster;                 // +168
     CCombat* m_pCombat;                     // +172
     CExoMoviePlayer* m_pMoviePlayer;        // +176
@@ -212,13 +212,13 @@ public:
     CInterpManager m_cInterpManager;        // +60336
     CMiniGameStats m_cMiniGameStats;        // +60348, the statistics of the last minigame
     BOOL m_bMiniGameScriptRun;               // +60428
-    float m_afReserved60432[3];             // +60432, not named yet
-    int m_nReserved60444;                   // +60444, not named yet
+    float m_afStatScales[3];                // +60432
+    BOOL m_bInGameMenuRequested;            // +60444
     int m_nStyleSortMode;                   // +60448, the order of the style page (STYLE_SORT_)
     CObjectId m_oidDepthOfFieldCenter;      // +60452
     void SetDepthOfFieldCenter(CObjectId oidCenter) { m_oidDepthOfFieldCenter = oidCenter; }
     float m_fDepthOfFieldWidth;             // +60456
-    float m_fReserved60460;                 // +60460, not named yet
+    float m_fDepthOfFieldDistance;          // +60460
     BOOL m_bSepiaEffect;                     // +60464
     char m_szLastWorldMapDestination[256];  // +60468
     Vector m_vSaturation;                   // +60724, of the whole screen
@@ -228,7 +228,7 @@ public:
     BOOL m_bJadeMasterSaveExists;            // +60748
     BOOL m_bJadeMasterMode;                  // +60752
     BOOL m_bIsInPOPBattle2;                  // +60756
-    CAppBaseReserved m_cReserved60760;      // +60760, not named yet
+    CSelectModes m_cSelectModes;            // +60760
 
     CObjectId GetFocusCreature() { return m_oidFocusCreature; }
 };

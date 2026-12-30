@@ -181,7 +181,7 @@ void CPanelCombatStyleSelector1::OnRight(CGuiControl* pControl, long nParam)
             bPressed = TRUE;
         }
         DoTimer(nParam);
-        if (!bPressed && g_pAppBase->GetGuiManager()->m_pPanel120 == NULL)
+        if (!bPressed && g_pAppBase->GetGuiManager()->m_pDebugPanel == NULL)
         {
             CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
             if (pPlayer != NULL && pPlayer->GetCombatState())
@@ -234,7 +234,7 @@ void CPanelCombatStyleSelector1::OnLeftWork(CGuiControl* pControl, long nParam, 
         bPressed = TRUE;
     }
     DoTimer(nParam);
-    if (!bPressed && g_pAppBase->GetGuiManager()->m_pPanel120 == NULL)
+    if (!bPressed && g_pAppBase->GetGuiManager()->m_pDebugPanel == NULL)
     {
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer != NULL && pPlayer->GetCombatState())
@@ -269,7 +269,7 @@ void CPanelCombatStyleSelector1::OnUp(CGuiControl* pControl, long nParam)
             bPressed = TRUE;
         }
         DoTimer(nParam);
-        if (!bPressed && g_pAppBase->GetGuiManager()->m_pPanel120 == NULL)
+        if (!bPressed && g_pAppBase->GetGuiManager()->m_pDebugPanel == NULL)
         {
             CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
             if (pPlayer != NULL && pPlayer->GetCombatState())
@@ -305,7 +305,7 @@ void CPanelCombatStyleSelector1::OnDown(CGuiControl* pControl, long nParam)
             bPressed = TRUE;
         }
         DoTimer(nParam);
-        if (!bPressed && g_pAppBase->GetGuiManager()->m_pPanel120 == NULL)
+        if (!bPressed && g_pAppBase->GetGuiManager()->m_pDebugPanel == NULL)
         {
             CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
             if (pPlayer != NULL && pPlayer->GetCombatState())
@@ -341,7 +341,7 @@ void CPanelCombatStyleSelector1::OnStyleKey(CGuiControl* pControl, long nParam)
             bPressed = TRUE;
         }
         DoTimer(nParam);
-        if (!bPressed && g_pAppBase->GetGuiManager()->m_pPanel120 == NULL)
+        if (!bPressed && g_pAppBase->GetGuiManager()->m_pDebugPanel == NULL)
         {
             CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
             if (pPlayer != NULL && pPlayer->GetCombatState())
@@ -704,7 +704,7 @@ void CPanelCombatStyleSelector1::ShowFlash(int nDirection)
         cTo.m_nHeight += 2 * STYLE_FLASH_BORDER;
         m_lblFlash.m_cEventScheduler.AddEventMove(m_lblFlash.m_cExtent, cTo, 0.75f, 0.0f, GUI_EVENT_TYPE_REPLACE);
         m_lblFlash.AddEventFade(1.0f, 0.0f, 0.05f, 0.75f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-        if (g_pAppBase->GetCampaign()->GetChapter() <= 1 && g_pAppBase->GetGameOptions()->m_nReserved188 > 0)
+        if (g_pAppBase->GetCampaign()->GetChapter() <= 1 && g_pAppBase->GetGameOptions()->m_nCombatFeedback > 0)
         {
             CGuiExtent cScreen(cTo.m_nLeft + m_cExtent.m_nLeft, cTo.m_nTop + m_cExtent.m_nTop, cTo.m_nWidth, cTo.m_nHeight);
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_STYLE_FLASH, 0);

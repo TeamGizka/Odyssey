@@ -549,14 +549,14 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
         sToken = strRes.m_sString;
         break;
     case TOKEN_ACTION_START_CHECK:
-        m_bRemove = m_nReserved88;
+        m_bRemove = m_bRemoveActions;
         if (m_bRemove || m_bUseObject)
             sToken = "";
         else
             sToken = TOKEN_COLOR_CHECK;
         break;
     case TOKEN_ACTION_START_ACTION:
-        m_bRemove = m_nReserved88;
+        m_bRemove = m_bRemoveActions;
         if (m_bRemove || m_bUseObject)
             sToken = "";
         else

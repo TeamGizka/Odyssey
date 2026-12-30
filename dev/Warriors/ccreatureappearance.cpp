@@ -68,10 +68,10 @@ CCreatureAppearance::CCreatureAppearance(CAnimBaseHead* pAnimBase)
     m_nHeadAppearance = CREATURE_APPEARANCE_INVALID_WORD;
     m_fAnimationScale = 1.0f;
     m_fVisualEffectScale = 1.0f;
-    m_nReserved12 = 0;
+    m_bBodyChanged = 0;
     m_fDriveAcceleration = 0.0f;
-    m_fReserved56 = 0.0f;
-    m_fReserved60 = 0.0f;
+    m_fDriveMaxSpeed = 0.0f;
+    m_fBaseDriveMaxSpeed = 0.0f;
     m_fRunSpeed = 0.0f;
     m_nSpinRate = 0;
     m_nAnimModFlags = 0;
@@ -306,7 +306,7 @@ BOOL CCreatureAppearance::CreateBodyAppearance(int nAppearance)
     CExoString sModel;
     C2DA* pTable = g_pRules->Get2DArrays()->GetAppearanceTable();
     pTable->GetFLOATEntry(nAppearance, "DRIVEACCL", &m_fDriveAcceleration);
-    pTable->GetFLOATEntry(nAppearance, "DriveMaxSpeed", &m_fReserved56);
+    pTable->GetFLOATEntry(nAppearance, "DriveMaxSpeed", &m_fDriveMaxSpeed);
     pTable->GetFLOATEntry(nAppearance, "DriveAnimSneak", &m_fDriveAnimSneak);
     pTable->GetFLOATEntry(nAppearance, "DriveAnimWalk", &m_fDriveAnimWalk);
     pTable->GetFLOATEntry(nAppearance, "DriveAnimJog", &m_fDriveAnimJog);
@@ -315,15 +315,15 @@ BOOL CCreatureAppearance::CreateBodyAppearance(int nAppearance)
     pTable->GetINTEntry(nAppearance, "AnimModBase", (int*)&m_nAnimModFlags);
     pTable->GetINTEntry(nAppearance, "AnimGroupsBlocked", (int*)&m_nAnimGroupsBlocked);
     pTable->GetFLOATEntry(nAppearance, "AnimMoveScale", &m_fAnimationScale);
-    m_fReserved60 = m_fReserved56;
-    m_fRunSpeed = m_fReserved56;
+    m_fBaseDriveMaxSpeed = m_fDriveMaxSpeed;
+    m_fRunSpeed = m_fDriveMaxSpeed;
     if (m_fDriveAcceleration == 0.0f)
     {
         m_fDriveAcceleration = DEFAULT_ACCELERATION;
     }
-    if (m_fReserved56 == 0.0f)
+    if (m_fDriveMaxSpeed == 0.0f)
     {
-        m_fRunSpeed = m_fReserved60 = m_fReserved56 = DEFAULT_MAX_SPEED;
+        m_fRunSpeed = m_fBaseDriveMaxSpeed = m_fDriveMaxSpeed = DEFAULT_MAX_SPEED;
     }
     if (m_fDriveAnimSneak == 0.0f)
     {
@@ -354,7 +354,7 @@ BOOL CCreatureAppearance::CreateBodyAppearance(int nAppearance)
     EXOASSERTMSG(bLoaded, (CExoString("CCreatureAppearance::CreateBodyAppearance(): Model not found ") + sModel).CStr());
     m_pAnimBase->SetEnvMap(0, TRUE, "", MODEL_HEAD);
     m_nAppearance = nAppearance;
-    m_nReserved12 = TRUE;
+    m_bBodyChanged = TRUE;
     pTable->GetCExoStringEntry(nAppearance, "SKELETON", &sSkeleton);
     SetSkeletonType(sSkeleton);
     pTable->GetINTEntry(nAppearance, "CrustSkeleton", &m_nSkeletonRow);
@@ -471,13 +471,13 @@ BOOL CCreatureAppearance::CreateHeadAppearance(int nHead, BOOL bRandom)
             }
         }
     }
-    if (nHead < 0 || (!m_nReserved12 && GetHeadAppearance() == nHead))
+    if (nHead < 0 || (!m_bBodyChanged && GetHeadAppearance() == nHead))
     {
         m_pAnimBase->SetEnvMap(0, TRUE, "", MODEL_HEAD);
         return TRUE;
     }
 
-    m_nReserved12 = FALSE;
+    m_bBodyChanged = FALSE;
     g_pRules->Get2DArrays()->GetHeadsTable()->GetCExoStringEntry(nHead, "MODEL", &sModel);
     cModel = sModel;
     m_pAnimBase->UnloadModel(MODEL_HEAD);

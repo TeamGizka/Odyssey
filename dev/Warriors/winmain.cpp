@@ -405,8 +405,8 @@ Failed:
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_STATIC))
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_STATIC);
 
-    if (g_pAppBase && g_pAppBase->GetGameOptions() && g_pAppBase->GetGameOptions()->m_nReserved32 != 0 &&
-        g_pAppBase->GetGameOptions()->m_nReserved32 != 1)
+    if (g_pAppBase && g_pAppBase->GetGameOptions() && g_pAppBase->GetGameOptions()->m_nLoadResult != 0 &&
+        g_pAppBase->GetGameOptions()->m_nLoadResult != 1)
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
         CPanelConfirmation* pConfirmation = g_pAppBase->GetGuiManager()->GetConfirmation();
@@ -583,7 +583,7 @@ Failed:
         }
         else
         {
-            g_pAppBase->m_nReserved76 = 1;
+            g_pAppBase->m_bRunning = 1;
             unsigned __int64 nTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
             if (nTime - g_pAppBase->GetFadeEndTime() >= ATTRACT_MODE_IDLE_TIME && g_pAppBase->AttractModePossible())
                 g_pAppBase->ActivateAttractMode();
@@ -749,11 +749,11 @@ Failed:
         }
 
         g_pAppBase->HandlePotentialReboot();
-        if (g_pAppBase->m_nReserved60444)
+        if (g_pAppBase->m_bInGameMenuRequested)
         {
             if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONTROL_DISPLAY) && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_IN_GAME_LOOP, 0);
-            g_pAppBase->m_nReserved60444 = 0;
+            g_pAppBase->m_bInGameMenuRequested = 0;
         }
     }
     exit(0);

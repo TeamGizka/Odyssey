@@ -1068,8 +1068,8 @@ CCrowdVehicle::CCrowdVehicle()
     m_fDistanceMoved = 0.0f;
     m_pAnimBase = NULL;
     m_pAppearance = NULL;
-    m_nReserved104 = 0;
-    m_nReserved108 = 0;
+    m_nAnimationType = 0;
+    m_nPreviousState = 0;
     m_nState = STATE_SEEK;
     m_bNearPlayer = FALSE;
     m_nActivityLevel = 0;
@@ -1616,7 +1616,7 @@ void CCrowdObject::Init()
     m_vCentre = Vector(0.0f, 0.0f, 0.0f);
     m_fRadius = 0.0f;
     m_vPlayerPosition = Vector(0.0f, 0.0f, 0.0f);
-    m_fReserved168 = DEFAULT_RADIUS;
+    m_fGoalRadius = DEFAULT_RADIUS;
     m_nGoals = 0;
     m_nVehicles = 0;
     m_nThinkInterval = DEFAULT_FREQUENCY;

@@ -204,13 +204,13 @@ static float s_fEndDelay = 0.0f;
 // PC 0x006831F0
 CMiniGame::CMiniGame()
 {
-    m_bReserved985 = false;
+    m_bPaused = false;
     m_pPlayerShips = NULL;
     m_nNumPlayers = 0;
     m_pCamera = NULL;
     m_fNearClip = 0.1f;
     m_fFarClip = 100.0f;
-    m_nReserved1032 = 0;
+    m_nCameraMode = 0;
     m_pVOSoundBank = NULL;
     m_pRooms = NULL;
     m_nNumRooms = 0;
@@ -219,7 +219,7 @@ CMiniGame::CMiniGame()
     m_fTargetPlaneHeight = 0.0f;
     m_sSaveName = "";
     m_bFromMenu = false;
-    m_bReserved984 = 0;
+    m_bEndGame = 0;
     g_pMiniGame = this;
     m_pCameraTracker = NULL;
     m_nEnemyPoints = 0;
@@ -464,7 +464,7 @@ void CMiniGame::Stop()
 
     if (!m_bFromMenu)
     {
-        if (m_bReserved984)
+        if (m_bEndGame)
         {
             CRebootInfoEndGame* pRebootInfo = new CRebootInfoEndGame();
 
@@ -904,7 +904,7 @@ void CMiniGame::Update()
 {
     int i;
 
-    if (m_bReserved985 || m_pCamera == NULL)
+    if (m_bPaused || m_pCamera == NULL)
     {
         return;
     }

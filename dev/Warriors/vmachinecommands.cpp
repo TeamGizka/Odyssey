@@ -2550,9 +2550,9 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nP
                         }
                     } while (nTries <= STYLEMAPPING_NUM_SLOTS);
                     pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[nSlot] = nStyleIndex;
-                    if (g_pAppBase->GetGuiManager()->m_pPanel108 != NULL)
+                    if (g_pAppBase->GetGuiManager()->m_pCombatStyleSelector != NULL)
                     {
-                        ((CPanelCombatStyleSelector1*)g_pAppBase->GetGuiManager()->m_pPanel108)->SetupIcons(TRUE);
+                        ((CPanelCombatStyleSelector1*)g_pAppBase->GetGuiManager()->m_pCombatStyleSelector)->SetupIcons(TRUE);
                     }
                 }
             }
@@ -6656,7 +6656,7 @@ int CVirtualMachineCommands::ExecuteCommandFadeObjectAlpha(int nCommandId, int n
         }
         else if (pObject->AsCCreature() != NULL && pObject->AsCCreature()->GetAnimBase() != NULL)
         {
-            pObject->AsCCreature()->m_nReserved1864 = 1;
+            pObject->AsCCreature()->m_bScriptFade = 1;
             pObject->AsCCreature()->GetAnimBase()->FadeAlpha(fAlpha, fTime);
             pObject->AsCCreature()->SetDestAlpha(fAlpha);
         }
@@ -7456,7 +7456,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCharm(int nCommandId, int nParamet
 int CVirtualMachineCommands::ExecuteCommandGetChapter(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    return pVirtualMachine->StackPushInteger(g_pAppBase->GetCampaign()->m_nReserved416) ? 0 : VM_ERROR_STACK_PUSH;
+    return pVirtualMachine->StackPushInteger(g_pAppBase->GetCampaign()->m_nChapter) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
 // PC 0x00481E10
@@ -7487,7 +7487,7 @@ int CVirtualMachineCommands::ExecuteCommandSetChapter(int nCommandId, int nParam
     {
         return VM_ERROR_STACK_POP;
     }
-    g_pAppBase->GetCampaign()->m_nReserved416 = nChapter;
+    g_pAppBase->GetCampaign()->m_nChapter = nChapter;
     return 0;
 }
 
@@ -7644,7 +7644,7 @@ int CVirtualMachineCommands::ExecuteCommandGetSetCreatureEmotionalState(int nCom
         if (nCommandId == COMMAND_GET_CREATURE_EMOTIONAL_STATE)
         {
             CCreature* pCreature = pObject->AsCCreature();
-            nState = pCreature->m_nReserved1840;
+            nState = pCreature->m_eEmotion;
         }
         else if (nCommandId == COMMAND_SET_CREATURE_EMOTIONAL_STATE)
         {
@@ -18679,7 +18679,7 @@ int CVirtualMachineCommands::ExecuteCommandMapStyleToQuickBar(int nCommandId, in
         if (pPlayer->GetHasStyle(nStyle))
         {
             pPlayer->m_cStyleMapping.m_anStyle[nSlot] = nStyle;
-            if (g_pAppBase->GetGuiManager()->m_pPanel108 != NULL)
+            if (g_pAppBase->GetGuiManager()->m_pCombatStyleSelector != NULL)
             {
                 g_pAppBase->GetGuiManager()->AsWarriorsManager()->GetCombatStyleSelector()->SetupIcons(TRUE);
             }

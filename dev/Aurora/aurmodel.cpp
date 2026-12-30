@@ -599,13 +599,13 @@ struct AurMemUse
     void Clear();
 
     mutable int m_nTotal;                   // +0
-    int m_nReserved4;                       // +4, not named yet
-    int m_nReserved8;                       // +8, not named yet
-    int m_nReserved12;                      // +12, not named yet
-    int m_nVolatile16;                      // +16, one of the two kinds that count as volatile
-    int m_nReserved20;                      // +20, not named yet
-    int m_nReserved24;                      // +24, not named yet
-    int m_nVolatile28;                      // +28, the other
+    int m_nNodes;                       // +4
+    int m_nGeometry;                       // +8
+    int m_nAnimations;                      // +12
+    int m_nVertexBuffers;                      // +16, one of the two kinds that count as volatile
+    int m_nMaterials;                      // +20
+    int m_nParts;                      // +24
+    int m_nTextures;                      // +28, the other
 };
 
 AurMemUse::AurMemUse()
@@ -616,41 +616,41 @@ AurMemUse::AurMemUse()
 AurMemUse& AurMemUse::operator+=(const AurMemUse& cOther)
 {
     m_nTotal += cOther.m_nTotal;
-    m_nReserved4 += cOther.m_nReserved4;
-    m_nReserved8 += cOther.m_nReserved8;
-    m_nReserved12 += cOther.m_nReserved12;
-    m_nVolatile16 += cOther.m_nVolatile16;
-    m_nReserved20 += cOther.m_nReserved20;
-    m_nReserved24 += cOther.m_nReserved24;
-    m_nVolatile28 += cOther.m_nVolatile28;
+    m_nNodes += cOther.m_nNodes;
+    m_nGeometry += cOther.m_nGeometry;
+    m_nAnimations += cOther.m_nAnimations;
+    m_nVertexBuffers += cOther.m_nVertexBuffers;
+    m_nMaterials += cOther.m_nMaterials;
+    m_nParts += cOther.m_nParts;
+    m_nTextures += cOther.m_nTextures;
     return *this;
 }
 
 void AurMemUse::SumElements() const
 {
-    m_nTotal = m_nReserved4 + m_nReserved8 + m_nReserved12 + m_nVolatile16 + m_nReserved20 + m_nReserved24 + m_nVolatile28;
+    m_nTotal = m_nNodes + m_nGeometry + m_nAnimations + m_nVertexBuffers + m_nMaterials + m_nParts + m_nTextures;
 }
 
 int AurMemUse::GetVolatileMem()
 {
-    return m_nVolatile16 + m_nVolatile28;
+    return m_nVertexBuffers + m_nTextures;
 }
 
 int AurMemUse::GetNonVolatileMem()
 {
-    return m_nTotal - m_nVolatile16 - m_nVolatile28;
+    return m_nTotal - m_nVertexBuffers - m_nTextures;
 }
 
 void AurMemUse::Clear()
 {
     m_nTotal = 0;
-    m_nReserved4 = 0;
-    m_nReserved8 = 0;
-    m_nReserved12 = 0;
-    m_nVolatile16 = 0;
-    m_nReserved20 = 0;
-    m_nReserved24 = 0;
-    m_nVolatile28 = 0;
+    m_nNodes = 0;
+    m_nGeometry = 0;
+    m_nAnimations = 0;
+    m_nVertexBuffers = 0;
+    m_nMaterials = 0;
+    m_nParts = 0;
+    m_nTextures = 0;
 }
 
 extern bool g_bKeepHistory;
@@ -1872,8 +1872,8 @@ void MdlNodeAABB::InternalDestructor()
 MdlNodeCloth::MdlNodeCloth(char* sName)
     : MdlNodeTriMesh(sName)
 {
-    m_nReserved1A4 = 0;
-    m_bReserved1A0 = 0;
+    m_nVertexBuffer = 0;
+    m_bVertexBufferUsed = 0;
     m_nNodeType = MDLNODE_CLOTH_ID;
     m_fWindMultiplier = 1.0f;
 }
@@ -1904,7 +1904,7 @@ PartCloth::PartCloth(MdlNode* pNode)
         m_pOldPositions[i] = pCloth->m_pVertexPositions[i];
     }
     pCloth->GetVertexBuffer(&m_nVertexPool, &m_nVertexOffset);
-    m_nReservedC0 = 0;
+    m_fTimeRemainder = 0;
     m_bWorldSpace = 1;
 }
 // PC 0x005B2570
@@ -2053,9 +2053,9 @@ MdlNodeTriMesh::MdlNodeTriMesh(char* sName)
     m_nTexCoord2Offset = -1;
     m_nTexCoord3Offset = -1;
     m_TangentBases = -1;
-    m_nReservedDC = -1;
-    m_nReservedE0 = -1;
-    m_nReservedE4 = -1;
+    m_TangentBases1 = -1;
+    m_TangentBases2 = -1;
+    m_TangentBases3 = -1;
     m_nAlphaOffset = -1;
     m_nIndexPool = D3DRender::INVALID_POOL;
     m_nMaterialID = AUR_MATERIAL_ID_NONE;
@@ -2237,7 +2237,7 @@ Part* MdlNodeAABB::InternalCreateInstance()
 // PC 0x005A2D40
 void MdlNodeCloth::GetVertexBuffer(unsigned long* pnBuffer, int* pnOffset)
 {
-    if (m_bReserved1A0)
+    if (m_bVertexBufferUsed)
     {
         unsigned long nBuffer;
         int nSize = m_nVertexCount * m_pVertexData->m_anStride[0];
@@ -2255,7 +2255,7 @@ void MdlNodeCloth::GetVertexBuffer(unsigned long* pnBuffer, int* pnOffset)
     }
     else
     {
-        m_bReserved1A0 = 1;
+        m_bVertexBufferUsed = 1;
         *pnBuffer = m_pModel->AsModel()->m_pnVertexPools[1];
         *pnOffset = m_pVertexData->m_anOffset[0];
     }
@@ -2265,7 +2265,7 @@ void MdlNodeCloth::ReleaseVertexBuffer(unsigned long nBuffer)
 {
     if (nBuffer == m_pModel->AsModel()->m_pnVertexPools[1])
     {
-        m_bReserved1A0 = 0;
+        m_bVertexBufferUsed = 0;
     }
     else
     {
@@ -2388,7 +2388,7 @@ void PartTriMesh::ResetDefaultValues()
 {
     MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pMdlNode;
     m_fAlpha = pNode->m_fAlpha;
-    m_vReserved5C = pNode->m_vSelfIllumColor;
+    m_vSelfIllumColor = pNode->m_vSelfIllumColor;
     m_fTextureWCoord = pNode->m_fTextureWCoord;
     Part::ResetDefaultValues();
 }
@@ -2683,10 +2683,10 @@ PartLight::PartLight(MdlNode* pNode)
     m_bAmbientOnly = FALSE;
     m_nAffectType = 0;
     m_fRadius = 0.0f;
-    m_nReserved80 = 0;
+    m_nLightState = 0;
     m_fPriorityValue = 0.0f;
     m_fPlaneDistance = 0.0f;
-    m_nReserved8C = 0;
+    m_fFlareFade = 0;
     m_nPriority = 0;
     m_bSceneAmbientOnly = FALSE;
     m_fVerticalDisplacement = 0.0f;
@@ -2802,7 +2802,7 @@ Gob::Gob(char* sName)
     m_qLooseBoundingBoxOrientation = Quaternion(1.0f, 0.0f, 0.0f, 0.0f);
     m_vLooseBoundingBoxMinimum = Vector(-1e10f, -1e10f, -1e10f);
     m_vLooseBoundingBoxMaximum = Vector(1e10f, 1e10f, 1e10f);
-    m_fReserved1E8 = 1.0f;
+    m_fMinimumBoundingSphereRadius = 1.0f;
     m_vMinimumBoundingSphere = Vector(0.0f, 0.0f, 0.0f);
     m_vRimLightColor = Vector(0.0f, 0.0f, 0.0f);
     m_vRimLightPosition = Vector(0.0f, 0.0f, 0.0f);
@@ -3114,7 +3114,7 @@ CAurObject* Gob::HitCheckPart(CAurPart* pPart, Vector vStart, Vector vEnd, Vecto
     vEnd = -m_qOrientation * (vEnd - m_vPosition);
     AurDrawLine(vStart, vEnd);
     const Vector& vCenter = m_vMinimumBoundingSphere;
-    if (!SphereIntersect(vStart, vEnd, vCenter, m_fReserved1E8))
+    if (!SphereIntersect(vStart, vEnd, vCenter, m_fMinimumBoundingSphereRadius))
     {
         return NULL;
     }
@@ -3164,14 +3164,14 @@ CAurObject* Gob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pI
     v0_final = -m_qOrientation * (vStart - m_vPosition);
     v1_final = -m_qOrientation * (vEnd - m_vPosition);
     Vector vCenter;
-    GetLooseBoundingSphere(vCenter, m_fReserved1E8);
+    GetLooseBoundingSphere(vCenter, m_fMinimumBoundingSphereRadius);
     vCenter = -m_qOrientation * (vCenter - m_vPosition);
-    if (!SphereIntersect(v0_final, v1_final, vCenter, m_fReserved1E8))
+    if (!SphereIntersect(v0_final, v1_final, vCenter, m_fMinimumBoundingSphereRadius))
     {
         return NULL;
     }
 
-    if (pInfo->m_bReservedA9)
+    if (pInfo->m_bHitCollisions)
     {
         if (HitCheckCollisions(vStart, vEnd, &vEnd, true, pInfo))
         {
@@ -3185,7 +3185,7 @@ CAurObject* Gob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pI
     }
     if (bHit)
     {
-        if (!pInfo->m_bReservedA9)
+        if (!pInfo->m_bHitCollisions)
         {
             v1_final = m_vPosition + m_qOrientation * v1_final;
         }
@@ -3747,7 +3747,7 @@ int PartSkin::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHi
 int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pInfo, float fScale)
 {
     MdlNodeTriMesh* pMesh = m_pMdlNode->AsMdlNodeTriMesh();
-    if (!pInfo->m_bReservedA7 || pMesh->AsMdlNodeWeaponTrail() || pMesh->m_nVertexCount == 0)
+    if (!pInfo->m_bHitGeometry || pMesh->AsMdlNodeWeaponTrail() || pMesh->m_nVertexCount == 0)
     {
         return 0;
     }
@@ -7197,7 +7197,7 @@ void Gob::ISRDoPreRendering(Scene* pScene, float fDistance)
     {
         nAffectType = 2;
     }
-    pScene->m_pLightManager->SetupVolumeAffectingLights(m_vPosition, m_fReserved1E8);
+    pScene->m_pLightManager->SetupVolumeAffectingLights(m_vPosition, m_fMinimumBoundingSphereRadius);
     pScene->m_pLightManager->SortAndPrioritizeLights(m_vPosition);
     pScene->m_pLightManager->FadeIlluminationLightsInOut(fDistance, 3, nAffectType, m_pLightContainer);
     SetupRimLighting(pScene->m_pLightManager);

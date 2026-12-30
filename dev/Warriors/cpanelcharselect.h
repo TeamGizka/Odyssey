@@ -161,13 +161,13 @@ public:
     CGuiLabel m_lblSpiritStat;              // +16092
     CRebootInfoQuickStart* m_pRebootInfo;   // +16588, the demonstration to start
     CCustomizeData* m_pCustomData;          // +16592, the character made by the player
-    int m_nReserved16596;                   // +16596, not named yet
-    int m_nReserved16600;                   // +16600, not named yet
-    int m_nReserved16604;                   // +16604, not named yet
-    int m_nReserved16608;                   // +16608, not named yet
+    int m_nLastPlayer;                      // +16596
+    int m_nStatOffset;                      // +16600
+    int m_nNumPlayers;                      // +16604
+    BOOL m_bCustomPlayer;                   // +16608
     CExoArrayList<CPlayerSelectData*> m_lPlayers;// +16612
-    CExoArrayList<int> m_lReserved16624;    // +16624, not named yet
-    int m_nReserved16636;                   // +16636, not named yet
+    CExoArrayList<int> m_lAppearances;      // +16624
+    int m_nCurrentAppearance;               // +16636
 };
 
 #endif

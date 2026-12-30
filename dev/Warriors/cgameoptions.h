@@ -71,7 +71,7 @@ public:
     unsigned int GetMovieVolume() { return m_nMovieVolume; }
     unsigned int GetVoiceVolume() { return m_nVoiceVolume; }
     unsigned int GetSoundFXVolume() { return m_nSoundFXVolume; }
-    int GetHeadphones() { return m_nReserved160; }
+    int GetHeadphones() { return m_bHeadphones; }
     void SaveToDisk();
     void LoadFromDisk();
     int GetInputIDForAction(unsigned long nType, int nAction);
@@ -84,7 +84,7 @@ public:
     CExoString m_sFileName;                 // +0
     CResRef m_cControllerLayout;            // +12
     int m_nControllerType;                  // +28
-    int m_nReserved32;                      // +32, not named yet
+    int m_nLoadResult;                      // +32
     unsigned int m_nSavedCombatDifficulty;  // +36
     unsigned int m_nSavedMinigameDifficulty;    // +40
     float m_afDamageTakenModifier[GAMEOPTIONS_NUM_DIFFICULTIES];    // +44
@@ -95,39 +95,39 @@ public:
     unsigned int m_nMusicVolume;            // +148
     unsigned int m_nMovieVolume;            // +152
     unsigned int m_nVoiceVolume;            // +156
-    int m_nReserved160;                     // +160, not named yet
-    int m_nReserved164;                     // +164, not named yet
-    int m_nReserved168;                     // +168, not named yet
+    BOOL m_bHeadphones;                     // +160
+    BOOL m_bLetterboxMovies;                // +164
+    BOOL m_bLetterboxConversation;          // +168
     float m_fGamma;                         // +172
     unsigned int m_nCombatDifficulty;       // +176
     unsigned int GetCombatDifficulty() const { return m_nCombatDifficulty; }
     unsigned int m_nIncDifficulty;          // +180
     unsigned int m_nMinigameDifficulty;     // +184
-    int m_nReserved188;                     // +188, not named yet
-    int m_nReserved192;                     // +192, not named yet
+    int m_nCombatFeedback;                  // +188
+    BOOL m_bPlotNPC;                        // +192
     int m_nSubtitles;                       // +196
-    int m_nReserved200;                     // +200, not named yet
+    int m_nMoveDisplay;                     // +200
     BOOL m_bRumble;                          // +204
     int m_nMiniMapMode;                     // +208
     BOOL m_bGore;                            // +212
     BOOL m_bHideStats;                       // +216
-    int m_nReserved220;                     // +220, not named yet
-    int m_nReserved224;                     // +224, not named yet
-    int m_nReserved228;                     // +228, not named yet
+    BOOL m_bAutoTargetLock;                 // +220
+    BOOL m_bInvertCameraX;                  // +224
+    BOOL m_bInvertCameraY;                  // +228
     int m_anButtonActions1[GAMEOPTIONS_NUM_BUTTONS];    // +232
     int m_anButtonActions0[GAMEOPTIONS_NUM_BUTTONS];    // +272
     int m_anActionButtons1[GAMEOPTIONS_NUM_ACTIONS];    // +312
     int m_anActionButtons0[GAMEOPTIONS_NUM_BUTTONS];    // +344
     int m_nCombatControlScheme;             // +384
     int m_nExploreControlScheme;            // +388
-    int m_nReserved392;                     // +392, not named yet
+    BOOL m_bTutorials;                      // +392
     int m_nShellChapter;                    // +396
     BOOL m_bSaveGameSortAscending;           // +400
     unsigned int m_nMGStatus;               // +404
     int m_anMGSpecial[GAMEOPTIONS_NUM_MG_SPECIALS];         // +408
     int m_anMGUnlocked[GAMEOPTIONS_NUM_MG_WEAPONS];         // +420
     int m_anMGHighScore[GAMEOPTIONS_NUM_MG_HIGHSCORES];     // +460
-    int m_nReserved540;                     // +540, not named yet
+    int m_nTechnicalHint;                   // +540
 };
 
 // The two sets of actions a button can be given

@@ -158,8 +158,8 @@ CPanelMGSpecialSelect::CPanelMGSpecialSelect(CGuiManager* pManager)
     : CGuiPanel(pManager)
 {
     m_nMissionGroup = 0;
-    m_bReserved10992 = false;
-    m_nReserved10996 = -1;
+    m_bTwoPlayers = false;
+    m_nSecondGamepad = -1;
     m_bFromMenu = false;
     StartLoadFromLayout("lti_mgspsel");
     InitControl(m_lblSelected, "LabelSelected", TRUE);
@@ -257,7 +257,7 @@ void CPanelMGSpecialSelect::OnGo(CGuiControl* pControl, long nParam)
     for (int j = 0; j < MG_SPECIAL_SLOTS; j++)
         pOptions->m_anMGSpecial[j] = anWeapons[j];
     g_pAppBase->GetGameOptions()->SaveToDisk();
-    g_pAppBase->GetCampaign()->ActivateMiniGame(m_nMissionGroup, m_sAreaTag, m_sWaypoint, m_bReserved10992, m_nReserved10996, m_bFromMenu, anWeapons[0], anWeapons[1], anWeapons[2]);
+    g_pAppBase->GetCampaign()->ActivateMiniGame(m_nMissionGroup, m_sAreaTag, m_sWaypoint, m_bTwoPlayers, m_nSecondGamepad, m_bFromMenu, anWeapons[0], anWeapons[1], anWeapons[2]);
 }
 
 // PC 0x00592190
@@ -764,13 +764,13 @@ void CPanelMGSpecialSelect::UpdateDescription()
 }
 
 // PC 0x00592A90
-void CPanelMGSpecialSelect::SetMGData(int nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bUnused1, int nUnused2, bool bFromMenu)
+void CPanelMGSpecialSelect::SetMGData(int nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bTwoPlayers, int nGamepad, bool bFromMenu)
 {
     m_nMissionGroup = nMissionGroup;
     m_sAreaTag = sAreaTag;
     m_sWaypoint = sWaypoint;
-    m_bReserved10992 = bUnused1;
-    m_nReserved10996 = nUnused2;
+    m_bTwoPlayers = bTwoPlayers;
+    m_nSecondGamepad = nGamepad;
     m_bFromMenu = bFromMenu;
     if (!m_bFromMenu)
         m_btnBack.m_bVisible = FALSE;

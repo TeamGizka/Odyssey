@@ -175,7 +175,7 @@ bool (*GetLocalBinarizeID)(unsigned int* pID, char* sMaterial);
 CAurMaterialLibrary::CAurMaterialLibrary()
 {
     m_pfnCompare = NULL;
-    m_bReserved44 = false;
+    m_bLoadingGlobalRepository = false;
     m_nBinarizedMaterials = 0;
     m_bBinarize = false;
     GetLocalBinarizeID = 0;
@@ -692,9 +692,9 @@ bool CAurMaterialLibrary::TextDump(const char* sFileName, int nList)
 
 void CAurMaterialLibrary::LoadGlobalRepository(const char* sFileName)
 {
-    m_bReserved44 = true;
+    m_bLoadingGlobalRepository = true;
     Clear();
-    m_bReserved44 = false;
+    m_bLoadingGlobalRepository = false;
     m_nBinarizedMaterials = m_lstMaterialsByID.GetSize();
 }
 

@@ -651,7 +651,7 @@ CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
     m_pModel = NULL;
     m_nCurrentPlayer = -1;
     m_pRebootInfo = NULL;
-    m_nReserved16608 = 0;
+    m_bCustomPlayer = 0;
     m_pCustomData = NULL;
 
     StartLoadFromLayout("lti_char_select2");
@@ -741,7 +741,7 @@ CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
             m_nCurrentPlayer = (m_nCurrentPlayer + 1) % m_lPlayers.num;
         } while (m_nCurrentPlayer != nStart);
     }
-    m_nReserved16600 = 0;
+    m_nStatOffset = 0;
     UpdateStats(0);
     g_pAppBase->m_bInMainMenu = FALSE;
     m_lblDescription.SetVisible(FALSE);

@@ -33,7 +33,7 @@ public:
     void UpdateCombatModeLabel(int nPanelHenchman);
     void OnX(CGuiControl* pControl, long nParam);
 
-    CGuiLabel m_lblReserved212;             // +212
+    CGuiLabel m_lblTitle;                   // +212
     CGuiButton m_btnHenchman[PLAYER_NUM_HENCHMEN];// +708, by the column GUIIndex
     CGuiButton m_btnNoHenchman;             // +9912
     CGuiButton m_btnAttack;                 // +10620

@@ -76,16 +76,16 @@ public:
     void UpdateArmor();
 
     float m_fMoveSpeed;                     // +212
-    int m_nReserved216;                     // +216, not named yet
-    int m_nReserved220;                     // +220, not named yet
+    int m_nSpeedLevel;                      // +216
+    int m_nHealthLevel;                     // +220
     float m_fHealth;                        // +224
     float m_fBaseArmor;                     // +228
     float m_fMaxHealth;                     // +232
     int m_nSpecial;                         // +236, the special weapon in use
-    int m_nReserved240;                     // +240, not named yet
+    int m_nSpecialAmmo;                     // +240
     int m_nAirLevel;                        // +244
     int m_nGroundLevel;                     // +248
-    int m_nReserved252;                     // +252, not named yet
+    int m_nSpecialLevel;                    // +252
     bool m_bInvisible;                      // +256
     float m_fInvisibleDuration;             // +260
     float m_fInvisibleTime;                 // +264
@@ -109,7 +109,7 @@ public:
     float m_fDeathTime;                     // +356
     int m_nNumKills;                        // +360
     int m_nNumShots;                        // +364
-    Vector m_vReserved368;                  // +368, not named yet
+    Vector m_vTargetPosition;               // +368
     Vector m_vLastPosition;                 // +380
     CAurObject* m_pReticle;                 // +392
     CResRef m_cReticleResRef;               // +396
@@ -117,14 +117,14 @@ public:
     float m_fModelScale;                    // +416
     int m_nGamepad;                         // +420
     CExoString m_sEngineSound;              // +424
-    CExoString m_sReserved436;              // +436, not named yet
+    CExoString m_sThrustSound;              // +436
     CSoundCue m_cEngineSound;               // +448
-    CSoundCue m_cReserved540;               // +540, not named yet
+    CSoundCue m_cThrustSound;               // +540
     int m_nNumDeaths;                       // +632
     int m_anSpecials[MG_NUM_SPECIALS];      // +636
     int m_nNumSpecials;                     // +648
     int m_nChi;                             // +652
-    int m_nReserved656;                     // +656, not named yet
+    int m_nChiTime;                         // +656
     int m_nLives;                           // +660
 };
 

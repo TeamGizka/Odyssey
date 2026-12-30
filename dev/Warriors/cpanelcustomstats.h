@@ -45,7 +45,7 @@ public:
     BOOL ProgressBarsAreModified();
 
 
-    int m_nReserved212;                     // +212, not named yet
+    int m_nMode;                            // +212
     CGuiLabel m_lblTitle;                   // +216
     CGuiLabel m_lblInstructions;            // +712
     CGuiListBox m_lbStatDesc;               // +1208

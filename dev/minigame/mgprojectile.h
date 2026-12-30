@@ -88,7 +88,7 @@ public:
 
     CMGObject* m_pTarget;                   // +244
     float m_fLifeTime;                      // +248
-    unsigned char m_pReserved252[8];        // +252, not named yet
+    float m_pfTurnRates[2];                 // +252
 };
 
 ///////////////////////////////////////////////////////////////////////////////

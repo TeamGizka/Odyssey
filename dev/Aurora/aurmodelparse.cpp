@@ -948,7 +948,7 @@ void CAurMaterialLibrary::InternalParseField(char* sField)
             pMaterial->ParseField(sLine);
         }
     }
-    if (m_bReserved44)
+    if (m_bLoadingGlobalRepository)
         AddByID(pMaterial, pMaterial->m_nMaterialID);
     else
         AddTempASCIIMaterial(pMaterial);
@@ -1691,7 +1691,7 @@ void MdlNodeTriMesh::InternalParseControl(char* sField, List<GenericController>&
                                           TightList<unsigned short>& lstControllerKeys,
                                           TightList<float>& lstControllerData)
 {
-    PARSE_CONTROLLER("selfillumcolor", &((PartTriMesh*)0)->m_vReserved5C, NODE_OFFSET_NONE);
+    PARSE_CONTROLLER("selfillumcolor", &((PartTriMesh*)0)->m_vSelfIllumColor, NODE_OFFSET_NONE);
     PARSE_CONTROLLER("alpha", &((PartTriMesh*)0)->m_fAlpha, NODE_OFFSET_NONE);
     PARSE_CONTROLLER("m_fTextureWCoord", &((PartTriMesh*)0)->m_fTextureWCoord, NODE_OFFSET_NONE);
     MdlNode::InternalParseControl(sField, lstControllers, lstControllerKeys, lstControllerData);

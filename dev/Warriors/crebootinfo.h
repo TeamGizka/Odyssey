@@ -76,11 +76,11 @@ public:
     {
         m_nType = REBOOT_TYPE_END_GAME;
         m_bFromMiniGame = FALSE;
-        m_nReserved104 = 0;
+        m_bShowCredits = 0;
     }
 
     BOOL m_bFromMiniGame;                    // +100
-    int m_nReserved104;                     // +104, not named yet
+    BOOL m_bShowCredits;                    // +104
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -199,7 +199,7 @@ public:
     void SetDirectory(CExoString sDirectory) { m_sDirectory = sDirectory; }
 
     CExoString m_sDirectory;                // +160
-    int m_nReserved172;                     // +172, not named yet
+    int m_nE3;                              // +172
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -231,9 +231,9 @@ public:
     {
         m_nType = REBOOT_TYPE_MINIGAME;
         m_nMissionGroup = -1;
-        m_nReserved104 = -1;
-        m_nReserved108 = -1;
-        m_bReserved112 = false;
+        m_nActiveGamepad = -1;
+        m_nSecondGamepad = -1;
+        m_bTwoPlayers = false;
         m_bFromMenu = false;
         m_bReturnToGame = false;
         memset(m_sScratchPath, 0, sizeof(m_sScratchPath));
@@ -245,9 +245,9 @@ public:
     void SetScratchPath(const char* sScratchPath) { _snprintf(m_sScratchPath, sizeof(m_sScratchPath), sScratchPath); }
 
     int m_nMissionGroup;                    // +100
-    int m_nReserved104;                     // +104, not named yet
-    int m_nReserved108;                     // +108, not named yet
-    bool m_bReserved112;                    // +112, not named yet
+    int m_nActiveGamepad;                   // +104
+    int m_nSecondGamepad;                   // +108
+    bool m_bTwoPlayers;                     // +112
     bool m_bFromMenu;                       // +113
     char m_sScratchPath[64];                // +114
     int m_anWeapons[MINIGAME_NUM_WEAPONS];  // +180

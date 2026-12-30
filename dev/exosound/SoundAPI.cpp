@@ -108,9 +108,9 @@ struct ov_callbacks
 
 struct OggVorbis_File
 {
-    unsigned char m_pReserved0[72];         // +0
+    unsigned char m_pStream[72];         // +0
     vorbis_info* vi;                        // +72
-    unsigned char m_pReserved76[644];       // +76
+    unsigned char m_pDecoder[644];       // +76
 };
 
 extern "C"
@@ -133,7 +133,7 @@ struct OggDataSource
     HANDLE m_hFile;                         // +0
     long m_nStart;                          // +4
     long m_nEnd;                            // +8
-    int m_nReserved12;                      // +12, not named yet
+    int m_nOffset;                      // +12
     long m_nPosition;                       // +16
 };
 
@@ -187,7 +187,7 @@ struct HStream
     OggVorbis_File m_cOggFile;
     unsigned long m_nNotifySound;           // +808
     bool m_bNotify;                         // +812
-    int m_nReserved816;                     // +816, not named yet
+    int m_nNotifyTime;                     // +816
     _PCSoundCue* m_pCue;                    // +820
     void* m_pUserData;                      // +824
     unsigned int m_nLeadTime;               // +828, silence before the sound, milliseconds
@@ -229,7 +229,7 @@ static int s_nLoadSoundDelay = 0;
 static BOOL s_bPaused = FALSE;
 static long s_nOggStart = 0;
 static long s_nOggEnd = 0;
-static int s_nOggReserved = 0;
+static int s_nOggOffset = 0;
 static bool s_bStereoPair = false;
 static IDirectSound3DListener8* s_pListener = NULL;
 
@@ -334,7 +334,7 @@ static char* LoadOggFile(const char* szFile, WAVEFORMATEX* pFormat, unsigned int
     {
         cSource.m_nStart = s_nOggStart;
         cSource.m_nEnd = s_nOggEnd;
-        cSource.m_nReserved12 = s_nOggReserved;
+        cSource.m_nOffset = s_nOggOffset;
         cCallbacks.read_func = OggReadPart;
         cCallbacks.close_func = OggClosePart;
         cCallbacks.seek_func = OggSeekPart;
@@ -342,13 +342,13 @@ static char* LoadOggFile(const char* szFile, WAVEFORMATEX* pFormat, unsigned int
         cSource.m_nPosition = SetFilePointer(cSource.m_hFile, s_nOggStart, NULL, FILE_BEGIN);
         s_nOggStart = 0;
         s_nOggEnd = 0;
-        s_nOggReserved = 0;
+        s_nOggOffset = 0;
     }
     else
     {
         cSource.m_nStart = 0;
         cSource.m_nEnd = 0;
-        cSource.m_nReserved12 = 0;
+        cSource.m_nOffset = 0;
         cCallbacks.read_func = OggRead;
         cCallbacks.close_func = OggClose;
         cCallbacks.seek_func = OggSeek;
@@ -2476,7 +2476,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
             {
                 pSample->m_cOggSource.m_nStart = s_nOggStart;
                 pSample->m_cOggSource.m_nEnd = s_nOggEnd;
-                pSample->m_cOggSource.m_nReserved12 = s_nOggReserved;
+                pSample->m_cOggSource.m_nOffset = s_nOggOffset;
                 cCallbacks.read_func = OggReadPart;
                 cCallbacks.close_func = OggClosePart;
                 cCallbacks.seek_func = OggSeekPart;
@@ -2485,13 +2485,13 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
                 pSource->m_nPosition = SetFilePointer(pSource->m_hFile, nStart, NULL, FILE_BEGIN);
                 s_nOggStart = 0;
                 s_nOggEnd = 0;
-                s_nOggReserved = 0;
+                s_nOggOffset = 0;
             }
             else
             {
                 pSample->m_cOggSource.m_nStart = 0;
                 pSample->m_cOggSource.m_nEnd = 0;
-                pSample->m_cOggSource.m_nReserved12 = 0;
+                pSample->m_cOggSource.m_nOffset = 0;
                 cCallbacks.read_func = OggRead;
                 cCallbacks.close_func = OggClose;
                 cCallbacks.seek_func = OggSeek;
@@ -2660,7 +2660,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
                 {
                     pSample->m_cOggSource.m_nStart = s_nOggStart;
                     pSample->m_cOggSource.m_nEnd = s_nOggEnd;
-                    pSample->m_cOggSource.m_nReserved12 = s_nOggReserved;
+                    pSample->m_cOggSource.m_nOffset = s_nOggOffset;
                     cCallbacks.read_func = OggReadPart;
                     cCallbacks.close_func = OggClosePart;
                     cCallbacks.seek_func = OggSeekPart;
@@ -2669,13 +2669,13 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
                     pSource->m_nPosition = SetFilePointer(pSource->m_hFile, nStart, NULL, FILE_BEGIN);
                     s_nOggStart = 0;
                     s_nOggEnd = 0;
-                    s_nOggReserved = 0;
+                    s_nOggOffset = 0;
                 }
                 else
                 {
                     pSample->m_cOggSource.m_nStart = 0;
                     pSample->m_cOggSource.m_nEnd = 0;
-                    pSample->m_cOggSource.m_nReserved12 = 0;
+                    pSample->m_cOggSource.m_nOffset = 0;
                     cCallbacks.read_func = OggRead;
                     cCallbacks.close_func = OggClose;
                     cCallbacks.seek_func = OggSeek;

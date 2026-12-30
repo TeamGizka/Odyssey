@@ -87,7 +87,7 @@ public:
 
     SafePointer<CAurObject> m_pParent;
     CAurPart* m_pPart;
-    int m_nReserved1C;
+    int m_nAttachFlags;
     int m_nDieWithoutParent;
     IDCallBack* m_pCallBack;
     int m_nPropagateFlags;
@@ -186,7 +186,7 @@ public:
     float m_fYaw;
     float m_fDist;
     float m_fSpeed;
-    float m_fReserved52;                    // not named yet
+    float m_fFieldOfView;
     float m_fPitch;
     float m_fHeight;
     int m_bOrientWithTarget;
@@ -230,8 +230,8 @@ public:
     float m_fMinDistance;
     float m_fMaxDistance;
     float m_fViewBorder;
-    float m_fReserved168;                   // 4.0, not named yet
-    float m_fReserved172;                   // 1.0, not named yet
+    float m_fRotationSpring;                // 4.0
+    float m_fHeightSpring;                  // 1.0
     BOOL m_bCenterOnTarget;
     BOOL m_bCentering;
     BOOL m_bTargetChanged;

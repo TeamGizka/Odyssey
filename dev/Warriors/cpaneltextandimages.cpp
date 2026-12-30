@@ -73,7 +73,7 @@ void CPanelTextAndImages::Reorganize()
 {
     CGuiExtent cExtent = m_cExtent;
     CGuiExtent cTextExtent = m_lblText.m_cExtent;
-    CGuiExtent cPromptExtent = m_lblReserved1700.m_cExtent;
+    CGuiExtent cPromptExtent = m_lblPrompt.m_cExtent;
     int nRight = cExtent.m_nWidth - cTextExtent.m_nLeft - cTextExtent.m_nWidth;
     int nBottom = cExtent.m_nHeight - cTextExtent.m_nTop - cTextExtent.m_nHeight;
     int nPrompt = cPromptExtent.m_nTop - cTextExtent.m_nTop - cTextExtent.m_nHeight;
@@ -98,7 +98,7 @@ void CPanelTextAndImages::Reorganize()
     cExtent.m_nLeft = GUI_SCREEN_WIDTH / 2 - (cExtent.m_nWidth >> 1);
     SetExtent(cExtent);
     m_lblText.SetExtent(cTextExtent);
-    m_lblReserved1700.SetExtent(cPromptExtent);
+    m_lblPrompt.SetExtent(cPromptExtent);
 }
 
 // PC 0x0058AEB0
@@ -129,14 +129,14 @@ void CPanelTextAndImages::MakeHeightOptimal()
     int nHeight = GetOptimalHeight();
     CGuiExtent cExtent = m_cExtent;
     int nBottom;
-    if (m_pManager->AsWarriorsManager()->m_pPanel100)
+    if (m_pManager->AsWarriorsManager()->m_pCurrentSelectedObject)
     {
-        int nPanelTop = m_pManager->AsWarriorsManager()->m_pPanel100->m_cExtent.m_nTop;
+        int nPanelTop = m_pManager->AsWarriorsManager()->m_pCurrentSelectedObject->m_cExtent.m_nTop;
         nBottom = min(GUI_SCREEN_HEIGHT, nPanelTop);
     }
     else if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector())
     {
-        int nPanelTop = m_pManager->AsWarriorsManager()->m_pPanel100->m_cExtent.m_nTop;
+        int nPanelTop = m_pManager->AsWarriorsManager()->m_pCurrentSelectedObject->m_cExtent.m_nTop;
         nBottom = min(GUI_SCREEN_HEIGHT, nPanelTop);
     }
     else

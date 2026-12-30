@@ -136,8 +136,8 @@ public:
     int m_nDuration;                        // +16, in milliseconds, or CRUST_DURATION_
     int m_nState;                           // +20, CRUST_STATE_
     CObjectId m_oidTarget;                  // +24
-    int m_nReserved28;                      // +28, not named yet
-    int m_nReserved32;                      // +32, not named yet
+    int m_nStartTime;                       // +28
+    int m_nSoundIndex;                      // +32
     BOOL m_bTargetGone;                      // +36
     BOOL m_bPostponeable;                    // +40
     BOOL m_bPositional;                      // +44, placed in the area rather than on the model

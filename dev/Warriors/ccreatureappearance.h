@@ -51,7 +51,7 @@ public:
     CAnimBaseHead* m_pAnimBase;             // +0
     int m_nAppearance;                      // +4
     int m_nHeadAppearance;                  // +8
-    int m_nReserved12;                      // +12, not named yet
+    BOOL m_bBodyChanged;                    // +12
     float m_fVisualEffectScale;             // +16
     CResRef m_cSkeleton;                    // +20
     BOOL m_bFullShadows;                     // +36
@@ -60,8 +60,8 @@ public:
     int m_nSpawnCrust;                      // +44, -1 without one
     float m_fDriveAcceleration;               // +48
     float m_fRunSpeed;                      // +52
-    float m_fReserved56;                    // +56, not named yet
-    float m_fReserved60;                    // +60, not named yet
+    float m_fDriveMaxSpeed;                 // +56
+    float m_fBaseDriveMaxSpeed;             // +60
     float m_fDriveAnimSneak;               // +64
     float m_fDriveAnimWalk;                     // +68
     float GetDriveAnimWalk() { return m_fDriveAnimWalk; }

@@ -65,12 +65,12 @@ public:
     CGuiButton m_btnReview;                 // +920
     CGuiButton m_btnPlot;                   // +1628
     CGuiButton m_btnExit;                   // +2336
-    CGuiButton m_btnUnused3044;             // +3044, never loaded
+    CGuiButton m_btnSort;                   // +3044, never loaded
     int m_nActiveButton;                    // +3752
     CGuiListBox m_lbQuests;                 // +3756
     CGuiListBox m_lbTasks;                  // +5112
-    CGuiLabel m_lblUnused6468;              // +6468, never loaded
-    CGuiLabel m_lblUnused6964;              // +6964, never loaded
+    CGuiLabel m_lblQuests;                  // +6468, never loaded
+    CGuiLabel m_lblTasks;                   // +6964, never loaded
     CGuiLabel m_lblFilter;                  // +7460
     CGuiListBox m_lbDesc;                   // +7956
     CGuiLabel m_lblDescription;             // +9312

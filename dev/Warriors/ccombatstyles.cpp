@@ -1146,7 +1146,7 @@ CCombatStyles::CCombatStyles(CCombat* pCombat)
     m_nMaxMoves = MOVE_ALL_LINES;
     for (int i = 0; i < 7; i++)
     {
-        m_anReserved92[i] = i;
+        m_anStyleOrder[i] = i;
     }
 }
 
@@ -1203,7 +1203,7 @@ void CCombatStyles::ExecuteMovement(float fSideways, float fForward, CPlayerCrea
                     vDirection.Normalize();
                     bEvaded = pCreature->DoEvasion(vDirection.GetX(), vDirection.m_fY, m_cMove.m_nInput);
                 }
-                else if (pCreature->GetPlayerControl()->AsCPlayerControlCamRelative() && pCreature->GetPlayerControl()->AsCPlayerControlCamRelative()->m_nReserved24)
+                else if (pCreature->GetPlayerControl()->AsCPlayerControlCamRelative() && pCreature->GetPlayerControl()->AsCPlayerControlCamRelative()->m_bReversed)
                 {
                     bEvaded = pCreature->DoEvasion(-fSideways, -fForward, m_cMove.m_nInput);
                 }
@@ -1274,7 +1274,7 @@ void CCombatStyles::ExecuteMove(unsigned long nInput, CPlayerCreature* pCreature
     int nAnimation;
     m_cMove.m_nCharge = 0;
     int nMove;
-    GetCombat()->m_pCombatInput->m_nReserved4 = 0;
+    GetCombat()->m_pCombatInput->m_nMoves = 0;
     unsigned int nType = m_cMove.m_nInput & MOVE_INPUT_ALL;
     int nLastMove = m_cMove.m_nPreviousMove;
     if (nType == MOVE_INPUT_BLOCK)
@@ -1310,7 +1310,7 @@ void CCombatStyles::ExecuteMove(unsigned long nInput, CPlayerCreature* pCreature
             CCombatAnimationElement cElement;
             BOOL bCombo = nLastMove == nPrevious && nLastMove != MOVE_ANY && nLastMove != MOVE_NONE;
             cElement.m_nAnimation = nAnimation;
-            cElement.m_nReserved4 = nMove;
+            cElement.m_nMove = nMove;
             cElement.m_nStyle = pCreature->GetCurrentStyle();
             cElement.m_nStyleLevel = pCreature->GetCurrentStyleLevel();
             cElement.m_bInputBased = TRUE;
@@ -1659,7 +1659,7 @@ int CCombatStyles::ExecuteMoveByLineNumber(int nLineNumber, CCreature* pCreature
             nAnimation += m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves;
         }
         cElement.m_nAnimation = nAnimation;
-        cElement.m_nReserved4 = anMoves[nNumMoves];
+        cElement.m_nMove = anMoves[nNumMoves];
         cElement.m_nStyle = nStyle;
         cElement.m_nStyleLevel = nStyleLevel;
         cElement.m_nInput = 0;
@@ -1802,7 +1802,7 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
             }
             if (nNumMoves == 0)
             {
-                pCutsceneMove->m_nReserved28 = GetLastMoveAnimation(nAnimation, pPerformer);
+                pCutsceneMove->m_nLastAnimation = GetLastMoveAnimation(nAnimation, pPerformer);
             }
         }
     }
@@ -1874,7 +1874,7 @@ void CCombatStyles::ActivateBlocking(int nAnimation, CCreature* pCreature)
                 pCreature->GetCombatAnimation()->CountDownDelay(TRUE);
             }
             cElement.m_nAnimation = nAnimation;
-            cElement.m_nReserved4 = 0;
+            cElement.m_nMove = 0;
             cElement.m_nStyle = pCreature->GetCurrentStyle();
             cElement.m_nStyleLevel = pCreature->GetCurrentStyleLevel();
             cElement.m_nInput = 0;

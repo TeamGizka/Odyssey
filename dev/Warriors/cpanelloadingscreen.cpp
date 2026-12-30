@@ -240,7 +240,7 @@ CPanelLoadingScreen::CPanelLoadingScreen(CManagerWarriors* pManager, unsigned lo
     m_hMovieThread = INVALID_HANDLE_VALUE;
     m_nMovieIndex = -1;
     m_nScreenIndex = -1;
-    m_nReserved4296 = 0;
+    m_nHintTime = 0;
     m_bSkipped = FALSE;
     m_nLastHintTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
     if (bAutoSave)
@@ -270,7 +270,7 @@ CPanelLoadingScreen::CPanelLoadingScreen(CManagerWarriors* pManager, unsigned lo
     StopLoadFromLayout();
     SetActiveControl(&m_pbProgress, FALSE);
     m_lblSkip.SetVisible(FALSE);
-    m_lblReserved2752.SetVisible(FALSE);
+    m_lblButtonX.SetVisible(FALSE);
     m_lblSubtitle.SetVisible(FALSE);
     CGuiExtent cExtent = m_lblShade.m_cExtent;
     cExtent.m_nTop += 2;
@@ -448,7 +448,7 @@ int CPanelLoadingScreen::GetNextLoadScreenHint(BOOL bTechnical)
         {
             if (nOverride == -1 && !bTechnical)
             {
-                int nChapter = g_pAppBase->GetCampaign()->m_nReserved416;
+                int nChapter = g_pAppBase->GetCampaign()->m_nChapter;
                 if (nChapter < 1)
                 {
                     nChapter = 1;
@@ -477,13 +477,13 @@ int CPanelLoadingScreen::GetNextLoadScreenHint(BOOL bTechnical)
             }
             else if (bTechnical)
             {
-                int nRow = g_pAppBase->GetGameOptions()->m_nReserved540;
+                int nRow = g_pAppBase->GetGameOptions()->m_nTechnicalHint;
                 nRow = nRow % pTechHints->GetNumRows();
                 if (pTechHints->GetINTEntry(nRow, 0, &nHint))
                 {
                     nResult = nHint;
                 }
-                g_pAppBase->GetGameOptions()->m_nReserved540 = nRow + 1;
+                g_pAppBase->GetGameOptions()->m_nTechnicalHint = nRow + 1;
                 g_pAppBase->GetGameOptions()->SaveToDisk();
             }
             else
@@ -644,7 +644,7 @@ void CPanelLoadingScreen::FinishThreadedMovie()
     if (m_pMoviePlayer->CanSkip())
     {
         m_lblSkip.m_bVisible = TRUE;
-        m_lblReserved2752.m_bVisible = TRUE;
+        m_lblButtonX.m_bVisible = TRUE;
     }
     if (m_hMovieDone != INVALID_HANDLE_VALUE)
     {
@@ -660,7 +660,7 @@ void CPanelLoadingScreen::FinishThreadedMovie()
         m_hMovieDone = INVALID_HANDLE_VALUE;
     }
     m_lblSkip.SetVisible(FALSE);
-    m_lblReserved2752.SetVisible(FALSE);
+    m_lblButtonX.SetVisible(FALSE);
     SetScreenIndex(GetScreenIndex());
     m_pbProgress.m_bVisible = TRUE;
     m_lblShade.m_bVisible = TRUE;
@@ -737,7 +737,7 @@ void CPanelLoadingScreen::UpdateMovies(float fElapsed)
             if (GetMovie(0) != MOVIE_CREDITS && m_pMoviePlayer->CanSkip())
             {
                 m_lblSkip.SetVisible(TRUE);
-                m_lblReserved2752.SetVisible(TRUE);
+                m_lblButtonX.SetVisible(TRUE);
             }
             m_pMoviePlayer->RemoveInputClass();
         }

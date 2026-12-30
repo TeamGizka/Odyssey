@@ -18,12 +18,12 @@ class CManagerWarriors;
 class CPanelMGMultiplayer : public CGuiPanel
 {
 public:
-    CPanelMGMultiplayer(CManagerWarriors* pManager, int nReserved);
+    CPanelMGMultiplayer(CManagerWarriors* pManager, int nNumPlayers);
 
     void OnStartButton(CGuiControl* pControl, long nParam);
 
     CGuiLabel m_lblTitle;
-    int m_nReserved;                        // not named yet, only stored
+    int m_nNumPlayers;                      //, only stored
 };
 
 #endif

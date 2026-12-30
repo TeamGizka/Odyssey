@@ -68,7 +68,7 @@ public:
 
     eMode m_nMode;
     CGuiLabel m_lblTitle;
-    CGuiLabel m_lblReserved;                // not named yet, never read from the layout
+    CGuiLabel m_lblHeader;                  //, never read from the layout
     CGuiLabel m_lblAmulet;
     CGuiLabel m_lblInfoPopup;
     CGuiLabel m_lblBackpack;
@@ -84,8 +84,8 @@ public:
     BOOL m_bStandAlone;
     CInputTypeManager* m_pInputTypeManager;
     CExoArrayList<CModeInfo*> m_lModes;
-    int m_nReserved;                        // not named yet, never set
-    Vector m_vReserved;                     // not named yet, never used
+    int m_nCurrentMode;                     //, never set
+    Vector m_vHighlightColor;               //, never used
 };
 
 #endif

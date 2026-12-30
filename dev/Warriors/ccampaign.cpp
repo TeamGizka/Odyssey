@@ -873,12 +873,12 @@ CCampaign::CCampaign()
     m_nTagLookupAllocated = 0;
     m_hProgressEvent = INVALID_HANDLE_VALUE;
     m_hProgressThread = INVALID_HANDLE_VALUE;
-    m_nReserved460 = 0;
-    m_nReserved464 = 0;
-    m_nReserved468 = 0;
+    m_nProgressSteps = 0;
+    m_nProgressStep = 0;
+    m_nProgressType = 0;
     m_fLoadProgress = 1.0f;
     m_pPathEngine = new CPathEngine();
-    m_nReserved364 = 0;
+    m_bAutoSavePending = 0;
     m_bAutoSavePlotPoint = FALSE;
     m_bAutoSave = FALSE;
     m_bPendingNewArea = FALSE;
@@ -918,7 +918,7 @@ CCampaign::CCampaign()
     m_nAreaTransitionMovie = -1;
     m_nDeathHintOverride = -1;
     m_oidLastConversationSpeaker = OBJECT_INVALID;
-    m_nReserved416 = 1;
+    m_nChapter = 1;
 }
 
 // PC 0x0042CB10
@@ -1191,7 +1191,7 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
         nTimeOfDay = pGFF->ReadFieldDWORD(&cCampaignStruct, "WTTimeOf", bSuccess, nTimeOfDay);
         g_pAppBase->GetWorldTimer()->SetWorldTime(nCalendarDay, nTimeOfDay, FALSE);
         m_nTimePlayed = pGFF->ReadFieldDWORD64(&cCampaignStruct, "TimePlayed", bSuccess, 0);
-        m_nReserved416 = pGFF->ReadFieldDWORD(&cCampaignStruct, "Chapter", bSuccess, 1);
+        m_nChapter = pGFF->ReadFieldDWORD(&cCampaignStruct, "Chapter", bSuccess, 1);
         unsigned long nRandomSeed = pGFF->ReadFieldDWORD(&cCampaignStruct, "RandomSeed", bSuccess, 0);
         if (bSuccess)
         {
@@ -1537,7 +1537,7 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
     pGFF->WriteFieldDWORD(&cCampaignStruct, nCalendarDay, "WTCalendar");
     pGFF->WriteFieldDWORD(&cCampaignStruct, nTimeOfDay, "WTTimeOf");
     pGFF->WriteFieldDWORD64(&cCampaignStruct, GetPlayedTime(), "TimePlayed", 0);
-    pGFF->WriteFieldDWORD(&cCampaignStruct, m_nReserved416, "Chapter", 1);
+    pGFF->WriteFieldDWORD(&cCampaignStruct, m_nChapter, "Chapter", 1);
     pGFF->WriteFieldDWORD(&cCampaignStruct, m_nMinCombatDifficulty, "MinCombatDiff");
     unsigned long nRandomSeed = g_pExoBase->GetExoRand()->GetSeed();
     pGFF->WriteFieldDWORD(&cCampaignStruct, nRandomSeed, "RandomSeed");
@@ -1885,7 +1885,7 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
         return FALSE;
     }
 
-    int nChapter = m_nReserved416;
+    int nChapter = m_nChapter;
     g_pAppBase->GetGameOptions()->m_nShellChapter = nChapter;
     g_pAppBase->GetGameOptions()->SaveToDisk();
     SetMostRecentSavegame(sSaveName.CStr());
@@ -2075,7 +2075,7 @@ BOOL CCampaign::SaveJadeMaster()
         }
     }
 
-    int nChapter = m_nReserved416;
+    int nChapter = m_nChapter;
     g_pAppBase->GetGameOptions()->m_nShellChapter = nChapter;
     g_pAppBase->GetGameOptions()->SaveToDisk();
     return TRUE;
@@ -2399,8 +2399,8 @@ void CCampaign::DeactivateCurrentArea()
         m_pCamera->SetBehavior(NULL, true);
 
         CPlayerCreature* pPlayer = GetPlayerCreature();
-        delete pPlayer->m_pReserved2028;
-        pPlayer->m_pReserved2028 = NULL;
+        delete pPlayer->m_pPlayerControl;
+        pPlayer->m_pPlayerControl = NULL;
 
         if (g_pAppBase->GetCombatState())
         {
@@ -3732,7 +3732,7 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
 //
 
 // PC 0x0042CF20
-void CCampaign::LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bool bUnused1, int nUnused2, bool bUnused3, int* pStats, int nMission)
+void CCampaign::LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bool bTwoPlayers, int nGamepad, bool bFromMenu, int* pStats, int nMission)
 {
     if (nMission)
     {
@@ -3787,7 +3787,7 @@ void CCampaign::LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bo
     CMiniGame* pMiniGame = m_pMiniGame;
     pMiniGame->m_pCamera = pCamera;
     DeactivateCurrentArea();
-    m_pMiniGame->Go(nMission, nMissionGroup, nWeapon1, nWeapon2, bUnused1, nUnused2, bUnused3, pStats);
+    m_pMiniGame->Go(nMission, nMissionGroup, nWeapon1, nWeapon2, bTwoPlayers, nGamepad, bFromMenu, pStats);
     m_pMiniGameInput = new CInputTypeManager(INPUT_TYPE_MINI);
 
     if (g_pAppBase->GetGameOptions()->GetCombatDifficulty() == GAME_DIFFICULTY_JADEMASTER)
@@ -3817,9 +3817,9 @@ void CCampaign::ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1
     pRebootInfo->m_nMissionGroup = nMissionGroup;
     pRebootInfo->SetScreenIndex(nScreenIndex);
     pRebootInfo->SetMovieIndex(nMovieIndex);
-    pRebootInfo->m_nReserved104 = g_pAppBase->m_cXbInput.GetActiveGamepad(0);
-    pRebootInfo->m_nReserved108 = -1;
-    pRebootInfo->m_bReserved112 = false;
+    pRebootInfo->m_nActiveGamepad = g_pAppBase->m_cXbInput.GetActiveGamepad(0);
+    pRebootInfo->m_nSecondGamepad = -1;
+    pRebootInfo->m_bTwoPlayers = false;
     pRebootInfo->m_bFromMenu = bFromMenu;
     pRebootInfo->m_bReturnToGame = true;
 
@@ -3834,7 +3834,7 @@ void CCampaign::ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1
 }
 
 // PC 0x00429DE0
-void CCampaign::ActivateMiniGame(unsigned long nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bReserved, int nReserved, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3)
+void CCampaign::ActivateMiniGame(unsigned long nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bTwoPlayers, int nSecondGamepad, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3)
 {
     if (g_pAppBase->IsPlayerInCombatState())
     {
@@ -3866,9 +3866,9 @@ void CCampaign::ActivateMiniGame(unsigned long nMissionGroup, CExoString& sAreaT
     pRebootInfo->SetScreenIndex(nScreenIndex);
     pRebootInfo->SetMovieIndex(nMovieIndex);
     pRebootInfo->m_nLoadMovie = nMovie;
-    pRebootInfo->m_nReserved104 = g_pAppBase->m_cXbInput.GetActiveGamepad(0);
-    pRebootInfo->m_nReserved108 = nReserved;
-    pRebootInfo->m_bReserved112 = bReserved;
+    pRebootInfo->m_nActiveGamepad = g_pAppBase->m_cXbInput.GetActiveGamepad(0);
+    pRebootInfo->m_nSecondGamepad = nSecondGamepad;
+    pRebootInfo->m_bTwoPlayers = bTwoPlayers;
     pRebootInfo->m_bFromMenu = bFromMenu;
     pRebootInfo->m_bReturnToGame = bFromMenu;
 
@@ -4518,7 +4518,7 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
 //
 //
 //
-        char* pBreadcrumbs = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pReserved2028;
+        char* pBreadcrumbs = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pPlayerControl;
         if (pBreadcrumbs)
         {
             *(int*)(pBreadcrumbs + 160) = TRUE;
@@ -4708,7 +4708,7 @@ void CCampaign::EndCutscene(BOOL bClearActions, BOOL bConversation, BOOL bKeepCa
     CFloatyManager().ShowAllElements(TRUE, CUTSCENE_HIDE_REASON);
     if (!bKeepCamera)
     {
-        GetPlayerCreature()->GetCamTransitionManager()->m_nReserved76 = 0;
+        GetPlayerCreature()->GetCamTransitionManager()->m_bRestorePosition = 0;
     }
     GetPlayerCreature()->RestoreDefRoomCameraBehavior();
     m_pCamera->SetViewAngle(m_fViewAngle);
@@ -4719,7 +4719,7 @@ void CCampaign::EndCutscene(BOOL bClearActions, BOOL bConversation, BOOL bKeepCa
     m_pCutsceneInput = NULL;
     g_pAppBase->EnableCombatInput(TRUE);
 
-    char* pBreadcrumbs = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pReserved2028;
+    char* pBreadcrumbs = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pPlayerControl;
     if (pBreadcrumbs)
     {
         *(int*)(pBreadcrumbs + 160) = FALSE;
@@ -6382,7 +6382,7 @@ void CCampaign::StopLastConversationVO(unsigned short nAnimation)
                 }
                 else
                 {
-                    ECreatureEmotions nEmotion = (ECreatureEmotions)pSpeaker->AsCCreature()->m_nReserved1840;
+                    ECreatureEmotions nEmotion = (ECreatureEmotions)pSpeaker->AsCCreature()->m_eEmotion;
                     pSpeaker->AsCCreature()->SetEmotion(nEmotion, FALSE, 0.0f);
                 }
             }

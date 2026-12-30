@@ -87,7 +87,7 @@ void CCutsceneMoveSystem::AddNewCutsceneMove(CCreature* pPerformer, CCreature* p
     cMove.m_nEffect = nEffect;
     cMove.m_nEffectParam = nEffectParam;
     cMove.m_fEffectDuration = fEffectDuration;
-    cMove.m_nReserved28 = -1;
+    cMove.m_nLastAnimation = -1;
     cMove.m_bWaiting = FALSE;
     cMove.m_bInterruptible = bInterruptible;
     cMove.m_bInterrupts = bInterrupts;
@@ -107,7 +107,7 @@ void CCutsceneMoveSystem::AddNewCutsceneMoveToTheTop(CCreature* pPerformer, CCre
     cMove.m_nEffect = nEffect;
     cMove.m_nEffectParam = nEffectParam;
     cMove.m_fEffectDuration = fEffectDuration;
-    cMove.m_nReserved28 = -1;
+    cMove.m_nLastAnimation = -1;
     cMove.m_bWaiting = FALSE;
     cMove.m_bInterruptible = bInterruptible;
     cMove.m_bInterrupts = bInterrupts;

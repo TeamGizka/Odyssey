@@ -241,11 +241,11 @@ extern const int focusmodefuzzyness;
 #define STYLE_WHITE_DEMON           24
 #define STYLE_RESERVED25            25  // tested in the place of the white demon
 #define STYLE_LEGENDARY_STRIKE      52
-#define STATUS_RESERVED30               30  // not named yet
+#define STATUS_RESERVED30               30
 #define CRUST_EFFECT_FOCUS_EMPTY        181
 // the updates the camera waits for the end of a combat
 #define COMBAT_END_TIMEOUT              300
-#define STATUS_RESERVED81               81  // not named yet
+#define STATUS_RESERVED81               81
 extern Vector g_vPlayerStartPosition;
 
 // the special weapons of the inventory, and the one the player always has
@@ -543,7 +543,7 @@ int CRewardFeedback::GetNewStyle(int nIndex)
 CPlayerCreature::CPlayerCreature() : m_nTargetFloaty((unsigned int)-1), m_nRepeatedMoves(0), m_nLastInput(0)
 {
     SetParents();
-    m_pReserved2028 = NULL;
+    m_pPlayerControl = NULL;
     m_pJournal = NULL;
     m_nExploreCombatState = 0;
     m_sMiniGameAreaTag = "";
@@ -552,9 +552,9 @@ CPlayerCreature::CPlayerCreature() : m_nTargetFloaty((unsigned int)-1), m_nRepea
     m_nSelectionNth = 0;
     m_bSelectHostile = FALSE;
     m_bSelectionCycled = FALSE;
-    m_nReserved2388 = 0;
+    m_bFocusModeBlur = 0;
     m_vFarPosition = Vector();
-    m_nReserved4480 = 0;
+    m_bCameraTransition = 0;
     m_bTargetLock = TRUE;
     m_nMoney = 0;
     m_fRewardDelay = 0.0f;
@@ -590,10 +590,10 @@ CPlayerCreature::CPlayerCreature() : m_nTargetFloaty((unsigned int)-1), m_nRepea
     m_bSelectionChanged = FALSE;
     m_nStuckFrames = 0;
     m_bStuckWarped = FALSE;
-    m_nReserved4828 = 0;
-    m_nReserved4832 = 0;
+    m_bIgnoreCreatures = 0;
+    m_bReadyToPause = 0;
     m_bIgnoreCombatEndTransition = FALSE;
-    m_nReserved2428 = 0;
+    m_bWalking = 0;
     m_fPreviousLookInput = 0.0f;
     m_fPreviousTurnInput = 0.0f;
     m_fLookInput = 0.0f;
@@ -632,14 +632,14 @@ CPlayerCreature::~CPlayerCreature()
 void CPlayerCreature::Clean()
 {
     CCreature::Clean();
-    delete m_pReserved2028;
-    m_pReserved2028 = NULL;
+    delete m_pPlayerControl;
+    m_pPlayerControl = NULL;
     delete m_pJournal;
     m_pJournal = NULL;
     m_nExploreCombatState = 0;
     m_nTargetFloaty = (unsigned int)-1;
-    m_nReserved4480 = 0;
-    m_nReserved4832 = 0;
+    m_bCameraTransition = 0;
+    m_bReadyToPause = 0;
     m_bIgnoreCombatEndTransition = FALSE;
     m_nIdleEffect = -1;
     m_nIdleAnimation = ANIMATION_PAUSE;
@@ -649,14 +649,14 @@ void CPlayerCreature::Clean()
 void CPlayerCreature::Init()
 {
     CCreature::Init();
-    m_oidReserved2024 = CObjectId::INVALID_ID;
+    m_oidPlayer = CObjectId::INVALID_ID;
     if (m_pJournal == NULL)
     {
         m_pJournal = new CJournal(this);
     }
     m_nDriveState = 0;
-    m_nReserved4480 = 0;
-    m_nReserved2428 = 0;
+    m_bCameraTransition = 0;
+    m_bWalking = 0;
     m_fPreviousLookInput = 0.0f;
     m_fPreviousTurnInput = 0.0f;
     m_fLookInput = 0.0f;
@@ -1195,8 +1195,8 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
     {
         m_pCamTransitionManager = new CCamTransitionManager(this);
     }
-    GetCamTransitionManager()->m_bReserved13 = true;
-    GetCamTransitionManager()->m_bReserved14 = true;
+    GetCamTransitionManager()->m_bInstant = true;
+    GetCamTransitionManager()->m_bSetPosition = true;
     SetCameraBehavior(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
 
     // the rooms are drawn by the visibility list of the layout, if it has one
@@ -1375,7 +1375,7 @@ void CPlayerCreature::DoPassiveSelection()
                     {
                         pNewSelected->AsCArtPlaceable()->m_bInUseRange = TRUE;
                     }
-                    ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->m_pPanel100)->SetCurrentSelectedObject(pNewSelected);
+                    ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->m_pCurrentSelectedObject)->SetCurrentSelectedObject(pNewSelected);
                 }
                 m_oidSelectedObject = oidSelection;
             }
@@ -1402,7 +1402,7 @@ void CPlayerCreature::ClearPassiveSelection(BOOL bUpdatePanel)
         if (pObject && bUpdatePanel)
         {
             pObject->Unhilite();
-            ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->m_pPanel100)->SetCurrentSelectedObject(NULL);
+            ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->m_pCurrentSelectedObject)->SetCurrentSelectedObject(NULL);
         }
         m_oidSelectedObject = CObjectId::INVALID_OID;
     }
@@ -1410,7 +1410,7 @@ void CPlayerCreature::ClearPassiveSelection(BOOL bUpdatePanel)
     {
         if (bUpdatePanel)
         {
-            CPanelCurrentSelectedObject* pPanel = (CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->m_pPanel100;
+            CPanelCurrentSelectedObject* pPanel = (CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->m_pCurrentSelectedObject;
             pPanel->SetCurrentSelectedObject(NULL);
         }
         m_oidSelectedObject = CObjectId::INVALID_OID;
@@ -1791,7 +1791,7 @@ void CPlayerCreature::OnExploreButtonAction()
 // PC 0x004F2880
 void CPlayerCreature::Update()
 {
-    if (m_nReserved1404 && m_nUnspentStylePoints && !m_bPolymorphed)
+    if (m_bFirstUpdate && m_nUnspentStylePoints && !m_bPolymorphed)
     {
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
         {
@@ -1803,7 +1803,7 @@ void CPlayerCreature::Update()
         cFloaty.m_fStartHeight = 0.0f;
         cFloaty.m_fEndHeight = 0.0f;
         cFloaty.SetText(TLK_STRREF_LEVEL_UP);
-        cFloaty.m_nReserved20 = 1;
+        cFloaty.m_bFade = 1;
         CFloatyManager().AddElementFireAndForget(cFloaty);
         m_bLevelUpFeedback = FALSE;
         CPanelInGameLoop::SetCurrentTab(0);
@@ -1813,10 +1813,10 @@ void CPlayerCreature::Update()
     if (m_pCamTransitionManager)
     {
         m_pCamTransitionManager->UpdateCameraPointers();
-        if (m_nReserved4480 && !m_pCamTransitionManager->GetOrbitCamera()->m_bActive)
+        if (m_bCameraTransition && !m_pCamTransitionManager->GetOrbitCamera()->m_bActive)
         {
             m_pCamTransitionManager->EndTransition();
-            m_nReserved4480 = FALSE;
+            m_bCameraTransition = FALSE;
         }
         m_pCamTransitionManager->CheckPlayerIdle();
         ControlPlayerAlpha();
@@ -1825,15 +1825,15 @@ void CPlayerCreature::Update()
     {
         if (!IsBadlyInjured()) // a badly injured player only walks
         {
-            float fSpeed = GetAppearance()->m_fReserved56;
+            float fSpeed = GetAppearance()->m_fDriveMaxSpeed;
             ((CPlayerControlCamRelative*)GetPlayerControl())->SetMaxSpeed(fSpeed);
         }
         else
         {
             CPlayerControlCamRelative* pControl = (CPlayerControlCamRelative*)GetPlayerControl();
             float fCombatRunSpeed = m_pAppearance->m_fDriveAnimRun;
-            float fSpeed = m_pAppearance->m_fReserved56;
-            float fBase = m_pAppearance->m_fReserved60;
+            float fSpeed = m_pAppearance->m_fDriveMaxSpeed;
+            float fBase = m_pAppearance->m_fBaseDriveMaxSpeed;
             pControl->SetMaxSpeed(fSpeed / fBase * fCombatRunSpeed);
         }
     }
@@ -1850,16 +1850,16 @@ void CPlayerCreature::Update()
             }
         }
     }
-    if (GetStatus(STATUS_FOCUS_MODE) && !m_nReserved2388)
+    if (GetStatus(STATUS_FOCUS_MODE) && !m_bFocusModeBlur)
     {
-        m_nReserved2388 = TRUE;
+        m_bFocusModeBlur = TRUE;
         AurSetDepthOfFieldFuzzyness(focusmodefuzzyness);
         AurEnableDepthOfField(true);
         g_pAppBase->SetDepthOfFieldCenter(m_oidSelf);
     }
-    else if (!GetStatus(STATUS_FOCUS_MODE) && m_nReserved2388)
+    else if (!GetStatus(STATUS_FOCUS_MODE) && m_bFocusModeBlur)
     {
-        m_nReserved2388 = FALSE;
+        m_bFocusModeBlur = FALSE;
         AurEnableDepthOfField(false);
         g_pAppBase->SetDepthOfFieldCenter(CObjectId::INVALID_OID);
     }
@@ -1875,17 +1875,17 @@ void CPlayerCreature::Update()
         g_pAppBase->GetCombat()->CombatCameraUpdate();
         if (m_pCamTransitionManager->m_bInvulnerable)
         {
-            if (!m_nReserved4832 && !m_pCombatAnimation->IsAnimationPlaying())
+            if (!m_bReadyToPause && !m_pCombatAnimation->IsAnimationPlaying())
             {
                 PlayReadyToPauseAnimation();
-                m_nReserved4832 = TRUE;
+                m_bReadyToPause = TRUE;
                 g_EndingCombat = true;
             }
             if (g_pAppBase->m_oidFocusCreature.m_nId != CObjectId::INVALID_ID)
             {
                 g_pAppBase->DeactivateFocusMode(TRUE, FALSE);
             }
-            int nWaited = m_pCamTransitionManager->m_nReserved84;
+            int nWaited = m_pCamTransitionManager->m_nCombatEndUpdates;
             if (nWaited > COMBAT_END_TIMEOUT)
             {
                 EXOWARNING(FALSE, "Timed out waiting for combat to end.  Ending camera transition.  Please find out how to end combat, and include in bug report for Aaryn Flynn.");
@@ -1894,7 +1894,7 @@ void CPlayerCreature::Update()
             }
             else
             {
-                m_pCamTransitionManager->m_nReserved84 = nWaited + 1;
+                m_pCamTransitionManager->m_nCombatEndUpdates = nWaited + 1;
             }
         }
     }
@@ -2443,9 +2443,9 @@ void CPlayerCreature::SetCombatState(int nCombatState)
         g_pAppBase->SetPlaceablesNonTransparent();
         CleanHenchmenCombatMode(m_nCurrentHenchman, FALSE);
         g_pAppBase->GetCampaign()->GetActiveArea()->StartAllRoomAnimations();
-        m_nReserved4832 = 0;
+        m_bReadyToPause = 0;
         m_pCamTransitionManager->CleanCombatCameraShake();
-        m_pCamTransitionManager->m_nReserved92 = 0;
+        m_pCamTransitionManager->m_bKeepInput = 0;
         DeactivateProjectiles();
         if (m_pCamTransitionManager->m_bInvulnerable)
         {
@@ -2544,7 +2544,7 @@ void CPlayerCreature::MovePlayer(float fMoveX, float fMoveY, CActionTrigger cons
         }
         else if (!m_bRestoreCameraPending && m_pCamTransitionManager->m_pFirstPersonCamera->m_bActive)
         {
-            m_pCamTransitionManager->m_bReserved13 = true;
+            m_pCamTransitionManager->m_bInstant = true;
             m_pCamTransitionManager->m_pFirstPersonCamera->Deactivate();
         }
         else if (pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
@@ -2553,7 +2553,7 @@ void CPlayerCreature::MovePlayer(float fMoveX, float fMoveY, CActionTrigger cons
             pKingdom->HandleInput(fMoveX, fMoveY, pTrigger, g_pAppBase->GetFrameTime());
             if (bResetCamera && !m_bRestoreCameraPending)
             {
-                m_pCamTransitionManager->m_bReserved13 = true;
+                m_pCamTransitionManager->m_bInstant = true;
                 SetCameraBehavior(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
             }
             GetPlayerControl()->SetEnabled(TRUE);
@@ -2573,7 +2573,7 @@ void CPlayerCreature::MovePlayer(float fMoveX, float fMoveY, CActionTrigger cons
             }
             else
             {
-                m_nReserved4480 = TRUE;
+                m_bCameraTransition = TRUE;
                 m_pCamTransitionManager->InitiateTransition(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
                 GetPlayerControl()->SetEnabled(TRUE);
             }
@@ -2844,7 +2844,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                 if (nState == 1)
                 {
                     g_pAppBase->GetCampaign()->GetSavedGameImage(TRUE, FALSE);
-                    g_pAppBase->m_nReserved60444 = TRUE;
+                    g_pAppBase->m_bInGameMenuRequested = TRUE;
                 }
                 break;
             case PCACTION_TAUNT:
@@ -2980,7 +2980,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                 {
                     if (!GetStatus(STATUS_EVASION) && !g_pAppBase->GetGamePaused())
                     {
-                        m_nReserved2428 = !m_nReserved2428;
+                        m_bWalking = !m_bWalking;
                     }
                 }
                 break;
@@ -3261,7 +3261,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
             }
         }
     }
-    if (g_pAppBase->m_nReserved76 && g_pAppBase->m_nInputClass != 1)
+    if (g_pAppBase->m_bRunning && g_pAppBase->m_nInputClass != 1)
     {
         MovePlayer(-pTrigger[PCACTION_MOVE_X].m_fValue, pTrigger[PCACTION_MOVE_Y].m_fValue, pTrigger, FALSE);
     }
@@ -7009,7 +7009,7 @@ int CPlayerCreature::SetCameraBehavior(int nType, CCameraParameters* pParameters
 {
     if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 || nType == BEHAVIOUR_TYPE_CUTSCENE_CAMERA || nType == BEHAVIOUR_TYPE_DIALOG_CAMERA)
     {
-        m_nReserved4480 = TRUE;
+        m_bCameraTransition = TRUE;
         m_pCamTransitionManager->InitiateTransition(nType, pParameters);
     }
     return 0;
@@ -7601,7 +7601,7 @@ int CPlayerCreature::SetCameraBehavior(int nType, CCameraParameters* pParameters
 // PC 0x004F1B90
 int CPlayerCreature::RestoreDefRoomCameraBehavior()
 {
-    m_nReserved4480 = TRUE;
+    m_bCameraTransition = TRUE;
     CRoom* pRoom = g_pAppBase->GetCampaign()->GetActiveArea()->GetRoom(m_cPositional.m_vPosition, NULL, NULL);
     if (pRoom == NULL)
     {
@@ -7919,7 +7919,7 @@ void CPlayerCreature::SetHenchmanLevel(int nHenchman, int nLevel, BOOL bFeedback
         cFloaty.m_fStartHeight = 0.0f;
         cFloaty.m_fEndHeight = 1.5f;
         cFloaty.SetText(TLK_STRREF_LEVEL_UP);
-        cFloaty.m_nReserved20 = 1;
+        cFloaty.m_bFade = 1;
         CFloatyManager().AddElementFireAndForget(cFloaty);
     }
 }
@@ -8855,21 +8855,21 @@ void CPlayerCreature::SetTargetLock(BOOL bLock)
     m_bTargetLock = bLock;
     if (!bLock && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_FREE_TARGET_MODE))
     {
-        if (g_pAppBase->GetCampaign()->m_nReserved416 <= 1)
+        if (g_pAppBase->GetCampaign()->m_nChapter <= 1)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_FREE_TARGET_MODE, 0);
         }
-        if (g_pAppBase->GetGuiManager()->m_pPanel100)
+        if (g_pAppBase->GetGuiManager()->m_pCurrentSelectedObject)
         {
-            g_pAppBase->GetGuiManager()->m_pPanel100->SetVisible(FALSE);
+            g_pAppBase->GetGuiManager()->m_pCurrentSelectedObject->SetVisible(FALSE);
         }
     }
     else if (m_bTargetLock && g_pAppBase->GetGuiManager()->GetPanel(PANEL_FREE_TARGET_MODE))
     {
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FREE_TARGET_MODE);
-        if (g_pAppBase->GetGuiManager()->m_pPanel100)
+        if (g_pAppBase->GetGuiManager()->m_pCurrentSelectedObject)
         {
-            g_pAppBase->GetGuiManager()->m_pPanel100->SetVisible(TRUE);
+            g_pAppBase->GetGuiManager()->m_pCurrentSelectedObject->SetVisible(TRUE);
         }
     }
 }
@@ -8899,13 +8899,13 @@ CCamTransitionManager::CCamTransitionManager(CPlayerCreature* pPlayer)
             m_fPlayerAlpha = pPlayer->m_pAppearance->GetCameraFollowPart()->GetModAlpha();
         }
         m_pTransitionInput = NULL;
-        m_bReserved13 = false;
-        m_bReserved14 = false;
-        m_nReserved76 = 1;
+        m_bInstant = false;
+        m_bSetPosition = false;
+        m_bRestorePosition = 1;
         m_nCameraType = 0;
         m_bInvulnerable = FALSE;
         m_bLockCamera = FALSE;
-        m_nReserved92 = 0;
+        m_bKeepInput = 0;
     }
 }
 
@@ -9508,7 +9508,7 @@ void CPlayerCreature::CheckLevelUp()
         cFloaty.m_fStartHeight = 0.0f;
         cFloaty.m_fEndHeight = 1.5f;
         cFloaty.SetText(TLK_STRREF_LEVEL_UP);
-        cFloaty.m_nReserved20 = 1;
+        cFloaty.m_bFade = 1;
         CFloatyManager().AddElementFireAndForget(cFloaty);
         m_bLevelUpFeedback = FALSE;
         CPanelInGameLoop::SetCurrentTab(0);
@@ -9561,7 +9561,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
     }
     if (m_nPreviousCameraType == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA && m_pFirstPersonCamera->m_bActive)
     {
-        m_bReserved13 = true;
+        m_bInstant = true;
         m_pFirstPersonCamera->Deactivate();
         pPlayer->m_bRestoreCameraPending = FALSE;
     }
@@ -9578,7 +9578,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
     switch (m_nCameraType)
     {
     case BEHAVIOUR_TYPE_FIXED_CAMERA:
-        g_pAppBase->GetCombat()->m_pCombatInput->m_nReserved152 = 0;
+        g_pAppBase->GetCombat()->m_pCombatInput->m_bFlyCamInput = 0;
         pBehavior = m_pFixedCamera;
         bTransition = FALSE;
         break;
@@ -9622,11 +9622,11 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
         if (m_pParameters)
         {
             pPlayer->m_bRestoreCameraPending = FALSE;
-            if (!m_nReserved92 && m_nPreviousCameraType != BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA)
+            if (!m_bKeepInput && m_nPreviousCameraType != BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA)
             {
                 m_pTransitionInput = new CInputTypeManager(INPUT_TYPE_NONE);
             }
-            m_nReserved92 = 0;
+            m_bKeepInput = 0;
             pPlayer->StartCombatCameraTransition();
             m_pCombatCamera->Activate(FALSE);
             m_pCombatCamera->m_fMaxHeight = m_pParameters->m_fMaxHeight;
@@ -9647,7 +9647,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
     default:
         if (m_pParameters)
         {
-            if (m_nPreviousCameraType == BEHAVIOUR_TYPE_CUTSCENE_CAMERA && !pPlayer->m_nCombatState && m_nReserved76 == 1)
+            if (m_nPreviousCameraType == BEHAVIOUR_TYPE_CUTSCENE_CAMERA && !pPlayer->m_nCombatState && m_bRestorePosition == 1)
             {
                 SetPreviousPosition();
                 bTransition = FALSE;
@@ -9658,20 +9658,20 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
             }
             else if (!pPlayer->m_bTargetLock)
             {
-                m_nReserved92 = 1;
+                m_bKeepInput = 1;
             }
             m_pExploreCamera->Activate(m_pParameters, pCamera->AsCAurObject(), pPlayer->GetAppearance()->GetCameraFollowPart(), TRUE);
             if (m_pParameters->m_fViewAngle > 0.0f)
             {
                 pCamera->SetViewAngle(m_pParameters->m_fViewAngle);
             }
-            vPosition = m_pExploreCamera->GetCameraPosition(pCamera->GetPosition(), m_bReserved13);
+            vPosition = m_pExploreCamera->GetCameraPosition(pCamera->GetPosition(), m_bInstant);
         }
         break;
     }
     if (bTransition && !m_pOrbitCamera->m_bActive)
     {
-        if (m_bReserved14)
+        if (m_bSetPosition)
         {
             pCamera->SetPosition(vPosition);
         }
@@ -9697,9 +9697,9 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
     {
         pPlayer->GetAppearance()->GetCameraFollowPart()->SetModAlpha(m_fPlayerAlpha);
     }
-    m_bReserved13 = false;
-    m_bReserved14 = false;
-    m_nReserved76 = 1;
+    m_bInstant = false;
+    m_bSetPosition = false;
+    m_bRestorePosition = 1;
 }
 
 // PC 0x004ED2B0
@@ -9755,7 +9755,7 @@ void CCamTransitionManager::EndTransition()
 void CCamTransitionManager::StartCombatEndTransition(CPlayerCreature* pPlayer)
 {
     m_bInvulnerable = TRUE;
-    m_nReserved84 = 0;
+    m_nCombatEndUpdates = 0;
     pPlayer->CleanTemporaryStyle(FALSE);
     pPlayer->DeactivateProjectiles();
     if (pPlayer->m_bIgnoreCombatEndTransition)
@@ -9993,14 +9993,14 @@ void CCamTransitionManager::CheckPlayerIdle()
         float fTimeout = (float)(g_pExoBase->GetExoTimers()->GetHighResolutionTimer() - nIdleStart) / 1000000.0f;
         if (fTimeout > PLAYER_IDLE_TIME)
         {
-            if (m_nCameraType == BEHAVIOUR_TYPE_EXPLORE_CAMERA && !m_pExploreCamera->m_nReserved248)
+            if (m_nCameraType == BEHAVIOUR_TYPE_EXPLORE_CAMERA && !m_pExploreCamera->m_bPlayerIdle)
             {
-                m_pExploreCamera->m_nReserved248 = TRUE;
+                m_pExploreCamera->m_bPlayerIdle = TRUE;
             }
         }
-        else if (m_pExploreCamera->m_nReserved248)
+        else if (m_pExploreCamera->m_bPlayerIdle)
         {
-            m_pExploreCamera->m_nReserved248 = FALSE;
+            m_pExploreCamera->m_bPlayerIdle = FALSE;
         }
     }
 }

@@ -988,7 +988,7 @@ void CProjectile::Activate()
     CExoString sModel;
     C2DA* pSpells = g_pRules->Get2DArrays()->GetSpellsTable();
     pSpells->GetCExoStringEntry(m_nSpellId, "Model", &sModel);
-    m_nReserved900 = 0;
+    m_pStuntEffect = 0;
     SoundSource_PlayCue(&m_cSoundCue, m_sSound, SOUND_CUE_DEFAULT_FLAGS, -1.0f);
     m_bInFlight = TRUE;
 }

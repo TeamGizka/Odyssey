@@ -116,10 +116,10 @@ int CCombatDamageStack::GetTotalDamage()
 // PC 0x00447940
 void CKnockbackInfo::Clean()
 {
-    m_nReserved4 = 0;
+    m_bKnockbackMove = 0;
     m_fDistance = 0.0f;
     m_fSpeed = 0.0f;
-    m_nReserved16 = 0;
+    m_nTime = 0;
     m_bMove = FALSE;
     m_nGetUpAnimation = -1;
     m_nLandAnimation = -1;
@@ -134,7 +134,7 @@ void CKnockbackInfo::Clean()
 // PC 0x00447FF0
 void CKnockbackInfo::SetMoving(BOOL bMoving)
 {
-    m_nReserved4 = bMoving;
+    m_bKnockbackMove = bMoving;
     m_fAnimLength = 0.0f;
     if (bMoving && m_pCreature)
     {

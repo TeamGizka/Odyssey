@@ -80,7 +80,7 @@ public:
     CGuiLabel m_lblLegends;                 // +2560
     CGuiLabel m_lblHelp;                    // +3056
     CGuiLabel m_lblLogos;                   // +3552
-    CGuiLabel m_lblUnused4048;              // +4048, never loaded
+    CGuiLabel m_lblVersion;                 // +4048, never loaded
     CGui3DSceneView m_cSceneView;           // +4544
     CRoom* m_pRoom;                         // +4700
     BOOL m_bMenuShown;                       // +4704

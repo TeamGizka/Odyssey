@@ -29,9 +29,9 @@ public:
     CGuiButton m_btnDemo1;                  // +212
     CGuiButton m_btnDemo2;                  // +920
     CGuiButton m_btnDemo3;                  // +1628
-    CGuiLabel m_lblReserved2336;            // +2336
-    CGuiLabel m_lblReserved2832;            // +2832
-    CGuiLabel m_lblReserved3328;            // +3328
+    CGuiLabel m_lblDemo1;                   // +2336
+    CGuiLabel m_lblDemo2;                   // +2832
+    CGuiLabel m_lblDemo3;                   // +3328
     CGuiLabel m_lblLogo;                    // +3824
     CGuiLabel m_lblDescription;             // +4320
     CGuiLabel m_lblHelp;                    // +4816

@@ -56,11 +56,11 @@ public:
     CGamePause m_cGamePause;                // +2276
     CGuiLabel m_lblText;                    // +2280
     CGuiLabel m_lblTitle;                   // +2776
-    CResRef m_cReserved3272;                // +3272, not named yet
-    unsigned char m_pReserved3288[16];      // +3288, not named yet
-    int m_nReserved3304;                    // +3304, not named yet
+    CResRef m_cBackground;                  // +3272
+    unsigned char m_szSound[16];            // +3288
+    int m_nScrollLine;                      // +3304
     BOOL m_bSkippable;                       // +3308
-    int m_nReserved3312;                    // +3312, not named yet
+    BOOL m_bFinished;                       // +3312
     CExoLinkedList m_lChapters;             // +3316, the screens still to show
 };
 

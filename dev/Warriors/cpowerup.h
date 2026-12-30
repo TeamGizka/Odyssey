@@ -36,7 +36,7 @@ public:
 
     CExoString m_sModel;                    // +0
     CResRef m_cResRef;                      // +12
-    int m_nReserved28;                      // +28, not named yet
+    int m_nEffect;                          // +28
     CGameObject_VisualEffects m_cVisualEffects; // +32
     CGameObject_Positional m_cPositional;   // +48
     CAnimBase* m_pAnimBase;                 // +88
@@ -49,7 +49,7 @@ public:
     unsigned long m_nExpireTime;            // +112
     unsigned int m_nDuration;               // +116
     unsigned char m_nDurationType;          // +120
-    int m_nReserved124;                     // +124, not named yet
+    int m_nState;                           // +124
     BOOL m_bActive;                         // +128
     BOOL m_bAnimationDone;                  // +132
 };

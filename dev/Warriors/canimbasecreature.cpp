@@ -16,16 +16,16 @@ BOOL CAnimBaseCreature::SetSpeedOrAccel(int nType, float fValue)
     switch (nType)
     {
     case 0:
-        m_fReserved88 = fValue;
+        m_fWalkSpeed = fValue;
         return TRUE;
     case 1:
-        m_fReserved92 = fValue;
+        m_fRunSpeed = fValue;
         return TRUE;
     case 2:
-        m_fReserved96 = fValue;
+        m_fWalkAcceleration = fValue;
         return TRUE;
     case 3:
-        m_fReserved100 = fValue;
+        m_fRunAcceleration = fValue;
         return TRUE;
     default:
         return FALSE;

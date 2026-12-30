@@ -53,7 +53,7 @@ public:
     CGuiLabel m_lblMapImage;                // +212
     CGuiListBox m_lbPoints;                 // +708
     CGuiImage m_cArrow;                     // +2064
-    CGuiLabel* m_pReserved2216;             // +2216, not named yet
+    CGuiLabel* m_pToolTip;                  // +2216
     CGuiImage m_acPoints[AREAMAP_MAX_POINTS];   // +2220
     CArea* m_pArea;                         // +4652
     CPlayerCreature* m_pPlayer;             // +4656
@@ -139,7 +139,7 @@ public:
     int m_nWorldLeft;                       // +2732
     int m_nWorldTop;                        // +2736
     float m_fScale;                         // +2740
-    int m_nReserved2744;                    // +2744, not named yet
+    int m_nZoom;                            // +2744
     BOOL m_bMoving;                          // +2748
     BOOL m_bFollowPlayer;                    // +2752
     int m_nNumWaypointNotes;                // +2756

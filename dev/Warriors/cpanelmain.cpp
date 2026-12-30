@@ -315,7 +315,7 @@ void CPanelConversationEntry::SetEntry(const CExoLocString& lsText, unsigned lon
     pTlkTable->m_pObject = pSpeaker;
     pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
     pTlkTable->m_bUseObject = FALSE;
-    pTlkTable->m_nReserved88 = 0;
+    pTlkTable->m_bRemoveActions = 0;
     pTlkTable->ParseStrInternal(sText);
 
     CGuiControl* pProto = m_lbEntry.m_pProtoItem;
@@ -606,7 +606,7 @@ void CPanelConversationReply::SetReplies(const CExoLocString* pReplies, const un
             pTlkTable->m_pObject = pPlayer;
             pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
             pTlkTable->m_bUseObject = FALSE;
-            pTlkTable->m_nReserved88 = 0;
+            pTlkTable->m_bRemoveActions = 0;
             pTlkTable->ParseStrInternal(sText);
             pLabel->m_cText.m_cParams.SetText(sText);
         }
@@ -806,7 +806,7 @@ CPanelFloatingText::CPanelFloatingText(CManagerWarriors* pManager)
     pTlkTable->m_pObject = NULL;
     pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
     pTlkTable->m_bUseObject = TRUE;
-    pTlkTable->m_nReserved88 = 0;
+    pTlkTable->m_bRemoveActions = 0;
     pTlkTable->ParseStrInternal(sClose);
     CAurGUIStringInternal* pString = m_lblClose.m_cText.m_pString;
     pString->SetString(sClose.CStr());
@@ -825,9 +825,9 @@ void CPanelFloatingText::ResizeForCurrentText()
     CGuiExtent cTextExtent = m_lblText.m_cExtent;
     CGuiExtent cPanelExtent = m_cExtent;
     int nBorder = m_lblText.m_cBorder.m_cParams.GetBorderDim() * 2 + 10;
-    if (m_pManager->AsWarriorsManager()->m_pPanel108 != NULL && m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->GetVisible())
+    if (m_pManager->AsWarriorsManager()->m_pCombatStyleSelector != NULL && m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->GetVisible())
     {
-        CGuiExtent cSelectorExtent = m_pManager->AsWarriorsManager()->m_pPanel108->m_cExtent;
+        CGuiExtent cSelectorExtent = m_pManager->AsWarriorsManager()->m_pCombatStyleSelector->m_cExtent;
         CGuiExtent cNameExtent = *m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->GetStyleNameExtent();
         cPanelExtent.m_nLeft = cSelectorExtent.m_nLeft + cNameExtent.m_nLeft + 5;
         cPanelExtent.m_nWidth = m_nRight - cPanelExtent.m_nLeft;
@@ -842,11 +842,11 @@ void CPanelFloatingText::ResizeForCurrentText()
     cTextExtent.m_nHeight = m_lblText.m_cText.GetIdealHeight(-1) + nBorder;
     m_lblText.SetExtent(cTextExtent);
 
-    if (m_pManager->AsWarriorsManager()->m_pPanel100 != NULL)
+    if (m_pManager->AsWarriorsManager()->m_pCurrentSelectedObject != NULL)
     {
-        CGuiPanel* pPanel = m_pManager->AsWarriorsManager()->m_pPanel100;
+        CGuiPanel* pPanel = m_pManager->AsWarriorsManager()->m_pCurrentSelectedObject;
         m_pManager->AsWarriorsManager()->BringPanelToFront(pPanel);
-        cPanelExtent.m_nHeight = cTextExtent.m_nHeight + m_pManager->AsWarriorsManager()->m_pPanel100->m_cExtent.m_nHeight;
+        cPanelExtent.m_nHeight = cTextExtent.m_nHeight + m_pManager->AsWarriorsManager()->m_pCurrentSelectedObject->m_cExtent.m_nHeight;
     }
     else
     {
@@ -893,7 +893,7 @@ void CPanelFloatingText::SetText(unsigned long oidSpeaker, const CExoLocString& 
         pTlkTable->m_pObject = pListener;
         pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
         pTlkTable->m_bUseObject = TRUE;
-        pTlkTable->m_nReserved88 = TRUE;
+        pTlkTable->m_bRemoveActions = TRUE;
         pTlkTable->ParseStrInternal(sText);
         m_lblText.m_cText.m_cParams.SetText(sText);
         ResizeForCurrentText();
@@ -1268,7 +1268,7 @@ CPanelCharacterRecord::CPanelCharacterRecord(CManagerWarriors* pManager)
     : CGuiPanel(pManager),
       m_cRimLoader(0)
 {
-    m_nReserved19428 = 0;
+    m_nLevelsPending = 0;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     StartLoadFromLayout("lti_char_record");
     InitControl(m_lblName, "LabelName", TRUE);
@@ -2324,7 +2324,7 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
             pTlkTable->m_pObject = NULL;
             pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
             pTlkTable->m_bUseObject = TRUE;
-            pTlkTable->m_nReserved88 = 0;
+            pTlkTable->m_bRemoveActions = 0;
             pTlkTable->ParseStrInternal(strText.m_sString);
             pButton->m_cText.m_cParams.SetText(strText.m_sString);
             cExtent.m_nHeight = PROGRESS_ROW_HEIGHT;
@@ -2343,7 +2343,7 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
             pTlkTable->m_pObject = NULL;
             pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
             pTlkTable->m_bUseObject = TRUE;
-            pTlkTable->m_nReserved88 = 0;
+            pTlkTable->m_bRemoveActions = 0;
             pTlkTable->ParseStrInternal(strText.m_sString);
             pButton->m_cText.m_cParams.SetText(strText.m_sString);
             cExtent.m_nHeight = PROGRESS_ROW_HEIGHT;
@@ -2381,7 +2381,7 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
             pTlkTable->m_pObject = NULL;
             pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
             pTlkTable->m_bUseObject = TRUE;
-            pTlkTable->m_nReserved88 = 0;
+            pTlkTable->m_bRemoveActions = 0;
             pTlkTable->ParseStrInternal(strText.m_sString);
             sValue = strText.m_sString;
             pButton->m_cText.m_cParams.SetText(sValue);
@@ -2570,17 +2570,17 @@ CManagerWarriors::CManagerWarriors() : m_cHiddenInGameGUIs()
     m_nScreenHeight = 480;
     m_pFade = NULL;
     m_pKeyBoard = NULL;
-    m_pPanel100 = NULL;
-    m_pPanel120 = NULL;
-    m_pPanel104 = NULL;
+    m_pCurrentSelectedObject = NULL;
+    m_pDebugPanel = NULL;
+    m_pCurrentSelectedHenchman = NULL;
     m_pChapterScreen = NULL;
     m_pStyleChoices = NULL;
-    m_pPanel108 = NULL;
+    m_pCombatStyleSelector = NULL;
     m_pMGMultiplayer = NULL;
-    m_pPanel132 = NULL;
+    m_pMGInGameStats = NULL;
     m_pStyleLevelUp = NULL;
-    m_pPanel116 = NULL;
-    m_pPanel124 = NULL;
+    m_pScoreBoard = NULL;
+    m_pMessage = NULL;
     m_bGameSceneSaved = FALSE;
     m_pPanels = new CGuiPanel*[NUM_PANEL_TYPES];
     memset(m_pPanels, 0, sizeof(CGuiPanel*) * NUM_PANEL_TYPES);
@@ -2595,22 +2595,22 @@ CManagerWarriors::~CManagerWarriors()
     m_pFade = NULL;
     delete m_pKeyBoard;
     m_pKeyBoard = NULL;
-    delete m_pPanel100;
-    m_pPanel100 = NULL;
-    delete m_pPanel104;
-    m_pPanel104 = NULL;
-    delete m_pPanel120;
-    m_pPanel120 = NULL;
+    delete m_pCurrentSelectedObject;
+    m_pCurrentSelectedObject = NULL;
+    delete m_pCurrentSelectedHenchman;
+    m_pCurrentSelectedHenchman = NULL;
+    delete m_pDebugPanel;
+    m_pDebugPanel = NULL;
     delete m_pChapterScreen;
     m_pChapterScreen = NULL;
     delete m_pStyleChoices;
     m_pStyleChoices = NULL;
-    delete m_pPanel108;
-    m_pPanel108 = NULL;
+    delete m_pCombatStyleSelector;
+    m_pCombatStyleSelector = NULL;
     delete m_pMGMultiplayer;
     m_pMGMultiplayer = NULL;
-    delete m_pPanel132;
-    m_pPanel132 = NULL;
+    delete m_pMGInGameStats;
+    m_pMGInGameStats = NULL;
 
     for (int nPanel = 0; nPanel < NUM_PANEL_TYPES; nPanel++)
     {
@@ -2640,50 +2640,50 @@ void CManagerWarriors::ClearPanelsTransition()
         delete m_pKeyBoard;
         m_pKeyBoard = NULL;
     }
-    if (m_pPanel100)
+    if (m_pCurrentSelectedObject)
     {
-        delete m_pPanel100;
-        m_pPanel100 = NULL;
+        delete m_pCurrentSelectedObject;
+        m_pCurrentSelectedObject = NULL;
     }
     if (m_pStyleChoices)
     {
         delete m_pStyleChoices;
         m_pStyleChoices = NULL;
     }
-    if (m_pPanel108)
+    if (m_pCombatStyleSelector)
     {
-        delete m_pPanel108;
-        m_pPanel108 = NULL;
+        delete m_pCombatStyleSelector;
+        m_pCombatStyleSelector = NULL;
     }
     if (m_pStyleLevelUp)
     {
         delete m_pStyleLevelUp;
         m_pStyleLevelUp = NULL;
     }
-    if (m_pPanel116)
+    if (m_pScoreBoard)
     {
-        delete m_pPanel116;
-        m_pPanel116 = NULL;
+        delete m_pScoreBoard;
+        m_pScoreBoard = NULL;
     }
-    if (m_pPanel120)
+    if (m_pDebugPanel)
     {
-        delete m_pPanel120;
-        m_pPanel120 = NULL;
+        delete m_pDebugPanel;
+        m_pDebugPanel = NULL;
     }
-    if (m_pPanel124)
+    if (m_pMessage)
     {
-        delete m_pPanel124;
-        m_pPanel124 = NULL;
+        delete m_pMessage;
+        m_pMessage = NULL;
     }
     if (m_pMGMultiplayer)
     {
         delete m_pMGMultiplayer;
         m_pMGMultiplayer = NULL;
     }
-    if (m_pPanel132)
+    if (m_pMGInGameStats)
     {
-        delete m_pPanel132;
-        m_pPanel132 = NULL;
+        delete m_pMGInGameStats;
+        m_pMGInGameStats = NULL;
     }
 
     while (nPanel < m_lPanels.num)
@@ -6451,7 +6451,7 @@ void CManagerWarriors::NewPanel(ePanelTypes nPanel, unsigned long nParam)
 
     if (nPanel != NUM_PANEL_TYPES && m_pPanels[nPanel] != NULL)
     {
-        if (g_pAppBase->GetGameOptions()->m_nReserved392)
+        if (g_pAppBase->GetGameOptions()->m_bTutorials)
         {
             m_pPanels[nPanel]->m_nTutorial = nTutorial;
         }
@@ -6721,26 +6721,26 @@ void CManagerWarriors::ShowAllInGameGUIs(BOOL bShow, int nReason)
     {
         g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH)->SetVisible(!AreInGameGUIsHidden());
     }
-    if (g_pAppBase->GetGuiManager()->m_pPanel108)
+    if (g_pAppBase->GetGuiManager()->m_pCombatStyleSelector)
     {
         BOOL bHidden = AreInGameGUIsHidden();
-        g_pAppBase->GetGuiManager()->m_pPanel108->SetVisible(!bHidden);
+        g_pAppBase->GetGuiManager()->m_pCombatStyleSelector->SetVisible(!bHidden);
         if (!bHidden)
         {
-            g_pAppBase->GetGuiManager()->m_pPanel108->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            g_pAppBase->GetGuiManager()->m_pCombatStyleSelector->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
         }
     }
-    if (g_pAppBase->GetGuiManager()->m_pPanel108)
+    if (g_pAppBase->GetGuiManager()->m_pCombatStyleSelector)
     {
-        g_pAppBase->GetGuiManager()->m_pPanel108->SetVisible(m_cHiddenInGameGUIs.IsHidden(HIDE_GUI_COMBAT));
+        g_pAppBase->GetGuiManager()->m_pCombatStyleSelector->SetVisible(m_cHiddenInGameGUIs.IsHidden(HIDE_GUI_COMBAT));
     }
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION))
     {
         g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION)->SetVisible(!m_cHiddenInGameGUIs.IsHidden());
     }
-    if (g_pAppBase->GetGuiManager()->m_pPanel100)
+    if (g_pAppBase->GetGuiManager()->m_pCurrentSelectedObject)
     {
-        g_pAppBase->GetGuiManager()->m_pPanel100->SetVisible(!AreInGameGUIsHidden());
+        g_pAppBase->GetGuiManager()->m_pCurrentSelectedObject->SetVisible(!AreInGameGUIsHidden());
     }
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))
     {

@@ -36,7 +36,7 @@ CGuiKeyBoard::CGuiKeyBoard(CManagerWarriors* pManager, STRREF nTitleStrRef)
     CExoString sUnused;
     m_pfnDone = m_pfnCancel = NULL;
     m_pDoneObject = m_pCancelObject = NULL;
-    m_nReserved5988 = 0;
+    m_nMaxLength = 0;
     m_bFemale = FALSE;
     m_bTriggerPressed = FALSE;
     m_bSymbolsEnabled = TRUE;

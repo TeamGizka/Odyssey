@@ -39,9 +39,9 @@ public:
 // PC 0x00448870
 inline void CManagerWarriors::OpenDebugPanel(char* szFile)
 {
-    m_pPanel120 = new CPanelDebug(this, szFile);
-    AddPanel(m_pPanel120, 0, TRUE);
-    m_pPanel120->SetWantsInput(TRUE);
+    m_pDebugPanel = new CPanelDebug(this, szFile);
+    AddPanel(m_pDebugPanel, 0, TRUE);
+    m_pDebugPanel->SetWantsInput(TRUE);
 }
 
 #endif

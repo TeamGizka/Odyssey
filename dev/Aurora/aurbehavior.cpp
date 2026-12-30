@@ -199,7 +199,7 @@ CAurBehaviorAttach::CAurBehaviorAttach(CAurObject* pObject, CAurObject* pParent,
     m_pParent = pParent;
     m_pPart = pPart;
     m_pCallBack = NULL;
-    m_nReserved1C = 0;
+    m_nAttachFlags = 0;
     m_nDieWithoutParent = 0;
     Gob* pGob = (Gob*)m_pObject;
     pGob->SetScene(NULL, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
@@ -529,7 +529,7 @@ CAurBehaviorCameraOnAStick::CAurBehaviorCameraOnAStick(CAurObject* pCamera, CAur
     m_fHeight = 4.0f;
     m_bOrientWithTarget = 0;
     m_vDir = Vector(0.0f, 0.0f, 0.0f);
-    m_fReserved52 = 100.0f;
+    m_fFieldOfView = 100.0f;
     Quaternion qOrientation = YawPitchRoll(0.0f, 70.0f, 0.0f);
     m_fYaw = 0.0f;
     m_pObject->SetOrientation(qOrientation);
@@ -633,8 +633,8 @@ CAurBehaviorCameraLooseFollow::CAurBehaviorCameraLooseFollow(CAurObject* pCamera
     m_fMaxDistance = 9.0f;
     m_fClampDistance = 1.0f;
     m_fViewBorder = 1.5f;
-    m_fReserved168 = 4.0f;
-    m_fReserved172 = 1.0f;
+    m_fRotationSpring = 4.0f;
+    m_fHeightSpring = 1.0f;
     m_bTargetChanged = FALSE;
     m_bCenterOnTarget = TRUE;
     m_bCentering = FALSE;

@@ -30,7 +30,7 @@ BOOL CLipParser::LoadBinaryLipFile(char* pData)
 {
     m_fLength = *(float*)pData;
     pData += sizeof(float);
-    m_nReserved4 = *(int*)pData;
+    m_nFrameRate = *(int*)pData;
     pData += sizeof(int);
     m_nStartFrame = *(int*)pData;
     pData += sizeof(int);
@@ -71,7 +71,7 @@ BOOL CLipParser::LoadRawLipFile(char* pStart, char* pEnd)
         sscanf(pLine, "%d", &nReserved);
         pLine = GetLine(pLine + nLength, pEnd, nLength);
         pLine = GetLine(pLine + nLength, pEnd, nLength);
-        sscanf(pLine, "%d %d %d", &m_nReserved4, &m_nStartFrame, &m_nEndFrame);
+        sscanf(pLine, "%d %d %d", &m_nFrameRate, &m_nStartFrame, &m_nEndFrame);
         int nFrames = m_nEndFrame - m_nStartFrame;
         m_pVisemes = new unsigned char[nFrames * LIP_FRAME_BYTES];
         m_pHeadMoves = (float*)new char[nFrames * LIP_FRAME_FLOATS * sizeof(float)];

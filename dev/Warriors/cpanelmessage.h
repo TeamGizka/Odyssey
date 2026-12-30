@@ -45,8 +45,8 @@ public:
 
 inline void CManagerWarriors::ShowMessagePanel()
 {
-    m_pPanel124 = new CPanelMessage(this);
-    AddPanel(m_pPanel124, GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
+    m_pMessage = new CPanelMessage(this);
+    AddPanel(m_pMessage, GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
 }
 
 #endif

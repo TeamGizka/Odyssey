@@ -37,7 +37,7 @@ public:
     CExoString m_sIcon;                     // +12
     int m_nStyle;                           // +24
     int m_nLevel;                           // +28
-    CGuiLabel m_lblReserved32;              // +32, not used by CPanelStyleSelectQuick2
+    CGuiLabel m_lblIcon;                    // +32, not used by CPanelStyleSelectQuick2
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -73,7 +73,7 @@ public:
 
     CGuiLabel m_lblStyleName;                           // +212
     CGuiLabel m_lblSelect;                              // +708
-    CGuiLabel m_lblReserved1204[2];                     // +1204, not used
+    CGuiLabel m_lblArrows[2];                           // +1204, not used
     CGuiLabel m_lblStyles[QUICKSELECT_NUM_ICONS];       // +2196
     CGuiLabel m_lblBackground;                          // +5668
     CGuiLabel m_lblTitle;                               // +6164

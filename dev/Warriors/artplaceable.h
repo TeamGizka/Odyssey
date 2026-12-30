@@ -225,7 +225,7 @@ public:
     CGameObject_SoundSource m_cSoundSource; // +104
     CGameObject_VisualEffects m_cVisualEffects; // +456
     CGameObject_Effects m_cEffects;         // +472
-    CGameObject_Inventory m_cReserved544;   // +544, not named yet
+    CGameObject_Inventory m_cItemRepository; // +544
     CAnimBase m_cAnimBase;                  // +564
     int m_nState;                           // +652
     CArtPlaceableMesh* m_pPlaceableMesh;   // +656, the walk meshes of its states

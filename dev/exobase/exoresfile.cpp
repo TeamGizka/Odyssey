@@ -1604,7 +1604,7 @@ CKeyTableEntry* CExoKeyTable::AllocateTable(unsigned long nTableEntries)
             pEntry->m_resRef = "";
             pEntry->m_pRes = NULL;
             pEntry->m_nResId = 0xFFFFFFFF;
-            pEntry->m_nReserved = 0;
+            pEntry->m_nRefCount = 0;
             pEntry->m_nType = RESTYPE_INVALID;
         }
     }

@@ -78,7 +78,7 @@ public:
     void SetSpellId(int nValue) { m_nSpellId = nValue; }
     void SetImpactScript(const CExoString& sValue) { m_cImpactScript = sValue; }
     const char* GetImpactScript() { return m_cImpactScript.GetResRefStr(); }
-    void SetReserved100(const CExoString& sValue) { m_sReserved100 = sValue; }
+    void SetImpactScriptText(const CExoString& sValue) { m_sImpactScript = sValue; }
     void SetEffectId(int nValue) { m_nEffectId = nValue; }
     int GetEffectId() { return m_nEffectId; }  // name inferred: getter of SetEffectId, no symbol in the Android or Mac builds
     void SetEffectDuration(float fValue) { m_fEffectDuration = fValue; }
@@ -88,17 +88,17 @@ public:
     void SetMoveVisualEffectId(int nValue) { m_nMoveVisualEffectId = nValue; }
     void SetUnblockable(BOOL bValue) { m_bUnblockable = bValue; }
     void SetWeaponStreak(BOOL bValue) { m_bWeaponStreak = bValue; }
-    void SetReserved144(float fValue) { m_fReserved144 = fValue; }
-    void SetReserved148(int nValue) { m_nReserved148 = nValue; }
-    void SetReserved152(int nValue) { m_nReserved152 = nValue; }
+    void SetTransitionTime(float fValue) { m_fTransitionTime = fValue; }
+    void SetBlendType(int nValue) { m_nBlendType = nValue; }
+    void SetStartFrame(int nValue) { m_nStartFrame = nValue; }
     void SetGrabSuccess(BOOL bValue) { m_bGrabSuccess = bValue; }
     void SetGrabFail(BOOL bValue) { m_bGrabFail = bValue; }
-    void SetReserved164(int nValue) { m_nReserved164 = nValue; }
-    void SetReserved168(int nValue) { m_nReserved168 = nValue; }
+    void SetGrabMonster(int nValue) { m_nGrabMonster = nValue; }
+    void SetThrownAnimation(int nValue) { m_nThrownAnimation = nValue; }
     void SetSynergyPrestate(int nValue) { m_nSynergyPrestate = nValue; }
     void SetSynergyStart(int nValue) { m_nSynergyStart = nValue; }
     void SetSynergyDuration(float fValue) { m_fSynergyDuration = fValue; }
-    void SetReserved184(int nValue) { m_nReserved184 = nValue; }
+    void SetSynergyEffect(int nValue) { m_nSynergyEffect = nValue; }
     void SetPlayFullSpeed(int nValue) { m_bPlayFullSpeed = nValue; }
     void SetCameraBehavior(int nValue) { m_nCameraBehavior = nValue; }
     void SetKnockdownAvailable(int nValue) { m_nKnockdownAvailable = nValue; }
@@ -124,7 +124,7 @@ public:
     int m_nTimeBuffer;                      // +76, timebuffer
     int m_nSpellId;                         // +80, spellid
     CResRef m_cImpactScript;                // +84, impactscript
-    CExoString m_sReserved100;              // +100, not named yet
+    CExoString m_sImpactScript;             // +100
     int m_nEffectId;                        // +112, -1 when the move ends a chain
     float m_fEffectDuration;                // +116
     int m_nEffectParameter;                 // +120
@@ -133,17 +133,17 @@ public:
     int m_nMoveVisualEffectId;                     // +132
     BOOL m_bUnblockable;                      // +136
     BOOL m_bWeaponStreak;                   // +140, the streak of the weapon during the move
-    float m_fReserved144;                   // +144, not named yet
-    int m_nReserved148;                     // +148, not named yet
-    int m_nReserved152;                     // +152, not named yet
+    float m_fTransitionTime;                // +144
+    int m_nBlendType;                       // +148
+    int m_nStartFrame;                      // +152
     BOOL m_bGrabSuccess;                 // +156, no damage animation cuts it off
     BOOL m_bGrabFail;                      // +160, the style does not change the speed
-    int m_nReserved164;                     // +164, not named yet
-    int m_nReserved168;                     // +168, not named yet
+    int m_nGrabMonster;                     // +164
+    int m_nThrownAnimation;                 // +168
     int m_nSynergyPrestate;                  // +172
     int m_nSynergyStart;                   // +176
     float m_fSynergyDuration;              // +180
-    int m_nReserved184;                     // +184, not named yet
+    int m_nSynergyEffect;                   // +184
     BOOL m_bPlayFullSpeed;                // +188
     int m_nCameraBehavior;                  // +192
     int m_nKnockdownAvailable;                  // +196

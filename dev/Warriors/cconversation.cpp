@@ -682,7 +682,7 @@ float CConversation::CalculateTextDuration(const CExoLocString& lsText, unsigned
         pTlkTable->m_pObject = pSpeaker;
         pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
         pTlkTable->m_bUseObject = TRUE;
-        pTlkTable->m_nReserved88 = 0;
+        pTlkTable->m_bRemoveActions = 0;
         pTlkTable->ParseStrInternal(sText);
     }
 

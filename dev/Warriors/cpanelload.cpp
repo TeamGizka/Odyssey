@@ -490,10 +490,10 @@ void CPanelLoad::SetPanelMode()
 {
     m_lbPlots.SetVisible(m_bPlotMode);
     m_lbGames.SetVisible(!m_bPlotMode);
-    m_lblReserved4908.SetVisible(m_bPlotMode);
-    m_lblReserved4412.SetVisible(!m_bPlotMode);
-    m_lblReserved2924.SetVisible(!m_bPlotMode);
-    m_lblReserved3420.SetVisible(m_bPlotMode);
+    m_lblPlots.SetVisible(m_bPlotMode);
+    m_lblGames.SetVisible(!m_bPlotMode);
+    m_lblGamesBack.SetVisible(!m_bPlotMode);
+    m_lblPlotsBack.SetVisible(m_bPlotMode);
     CGuiControl* pList = m_bPlotMode ? &m_lbPlots : &m_lbGames;
     CGuiControl* pSelected = pList->AsListBox()->GetSelectedControl();
     OnEnterButton(pSelected, 0);

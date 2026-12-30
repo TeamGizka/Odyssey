@@ -17,18 +17,18 @@
 // PC 0x0045EAF0
 CMoveStorage::CMoveStorage()
 {
-    m_nReserved4 = 0;
+    m_nDescStrRef = 0;
     m_nPreviousMove = MOVE_ANY;
     m_nInput = 0;
     m_nAnimation = 0;
-    m_nReserved0 = 0;
+    m_nNameStrRef = 0;
     m_nPrereqChoices = 0;
     m_nChiCost = 0;
     m_nHealthCost = 0;
-    m_nReserved32 = 0;
+    m_nFocusCost = 0;
     m_nDrunkCost = 0;
     m_nChiQuantaCost = 0;
-    m_nReserved40 = -1;
+    m_nBackupMove = -1;
 }
 
 int CMoveStorage::CalculateDescCombo()
@@ -204,6 +204,6 @@ int CMoveStorage::CalculateDescCombo()
         }
     }
 
-    g_pAppBase->GetCombat()->m_sReserved24 = sResult;
+    g_pAppBase->GetCombat()->m_sComboDescription = sResult;
     return TRUE;
 }

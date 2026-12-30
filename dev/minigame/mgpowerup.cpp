@@ -45,7 +45,7 @@ char* CMGPowerUp::GetModelFromType(int nType)
 CMGPowerUp::CMGPowerUp()
 {
     m_nType = MGPOWERUP_NONE;
-    m_nReserved216 = 0;
+    m_nCycleTime = 0;
 }
 
 // PC 0x00693E10

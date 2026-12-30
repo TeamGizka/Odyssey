@@ -57,11 +57,11 @@ public:
 
     CGuiListBox m_lbGames;                  // +212
     CGuiListBox m_lbPlots;                  // +1568
-    CGuiLabel m_lblReserved2924;            // +2924, never loaded
-    CGuiLabel m_lblReserved3420;            // +3420, never loaded
+    CGuiLabel m_lblGamesBack;               // +2924, never loaded
+    CGuiLabel m_lblPlotsBack;               // +3420, never loaded
     CGuiLabel m_lblTitle;                   // +3916
-    CGuiLabel m_lblReserved4412;            // +4412, never loaded
-    CGuiLabel m_lblReserved4908;            // +4908, never loaded
+    CGuiLabel m_lblGames;                   // +4412, never loaded
+    CGuiLabel m_lblPlots;                   // +4908, never loaded
     // PC 0x0055BBC0
     void ClearPicture()
     {
@@ -138,7 +138,7 @@ public:
     CGuiButton m_btnReverse;                // +1628
     CGuiButton m_btnReturn;                 // +2336
     CGuiListBox m_lbGames;                  // +3044
-    CGuiLabel m_lblReserved4400;            // +4400, never loaded
+    CGuiLabel m_lblGames;                   // +4400, never loaded
     CGuiLabel m_lblFeedback;                // +4896
     // PC 0x0055BBF0
     void ClearPicture()

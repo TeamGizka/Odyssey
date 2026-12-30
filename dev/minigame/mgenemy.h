@@ -215,7 +215,7 @@ public:
     float m_fBallSpeed;                     // +388
     float m_fBallAngle;                     // +392
     float m_fBallSpacing;                   // +396
-    unsigned char m_pReserved400[4];        // +400, not named yet
+    float m_fBallTime;                      // +400
     float m_fSpawnTime;                     // +404
     int m_nNumBalls;                        // +408
     bool m_bPreparing;                      // +412

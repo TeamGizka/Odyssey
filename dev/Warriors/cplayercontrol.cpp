@@ -55,7 +55,7 @@ static BOOL playerIsEvading = FALSE;
 #define COMBAT_DIRECTION_BACK_RIGHT          7
 
 #define WALK_SPEED_FACTOR               0.25f
-#define INPUT_OPTION_RESERVED6          6   // not named yet
+#define INPUT_OPTION_RESERVED6          6
 #define AREA_INDEX_TURNED_CAMERA        81  // the area with the camera above the player
 
 extern float g_fCombatRunDelay;
@@ -709,8 +709,8 @@ void CPlayerControlCamRelative::Init()
     m_vLastFacing = Vector(0.0f, 0.0f, 0.0f);
     m_bKeepFacing = FALSE;
     m_bCameraTransition = FALSE;
-    m_fReserved28 = 0.0f;
-    m_fReserved32 = 0.0f;
+    m_fNormalLeftRight = 0.0f;
+    m_fReversedLeftRight = 0.0f;
 }
 
 // PC 0x00463570
@@ -786,25 +786,25 @@ BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
                     float fLimit = 90.0f;
                     if (fYaw >= -fLimit && fYaw <= fLimit)
                     {
-                        m_nReserved24 = TRUE;
-                        m_fReserved32 = m_fLeftRight;
-                        if (!(m_fReserved28 < 0.0f && m_fLeftRight < 0.0f) && !(m_fReserved28 > 0.0f && m_fLeftRight > 0.0f))
+                        m_bReversed = TRUE;
+                        m_fReversedLeftRight = m_fLeftRight;
+                        if (!(m_fNormalLeftRight < 0.0f && m_fLeftRight < 0.0f) && !(m_fNormalLeftRight > 0.0f && m_fLeftRight > 0.0f))
                         {
-                            m_fReserved28 = 0.0f;
+                            m_fNormalLeftRight = 0.0f;
                             vInput = -vInput;
                         }
                     }
                     else
                     {
-                        m_fReserved28 = m_fLeftRight;
-                        m_nReserved24 = FALSE;
-                        if ((m_fReserved32 < 0.0f && m_fLeftRight < 0.0f) || (m_fReserved32 > 0.0f && m_fLeftRight > 0.0f))
+                        m_fNormalLeftRight = m_fLeftRight;
+                        m_bReversed = FALSE;
+                        if ((m_fReversedLeftRight < 0.0f && m_fLeftRight < 0.0f) || (m_fReversedLeftRight > 0.0f && m_fLeftRight > 0.0f))
                         {
                             vInput = -vInput;
                         }
                         else
                         {
-                            m_fReserved32 = 0.0f;
+                            m_fReversedLeftRight = 0.0f;
                         }
                     }
                 }
@@ -851,18 +851,18 @@ BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
                     float fLimit = 90.0f;
                     if (fYaw >= -fLimit && fYaw <= fLimit)
                     {
-                        m_nReserved24 = TRUE;
+                        m_bReversed = TRUE;
                         vInput.m_fY = -vInput.m_fY;
                     }
                     else
                     {
-                        m_nReserved24 = FALSE;
+                        m_bReversed = FALSE;
                     }
                 }
             }
             Vector vWorld = qOrientation * vInput;
             vWorld.Normalize();
-            BOOL bWalking = pPlayerCreature->m_nReserved2428;
+            BOOL bWalking = pPlayerCreature->m_bWalking;
             cMoveData.m_vInputDirection = vInput;
             if (bWalking && !pPlayerCreature->GetCombatState())
             {
@@ -1003,8 +1003,8 @@ void CPlayerControlCamRelative::ResestInput()
 {
     m_fLeftRight = 0;
     m_fUpDown = 0;
-    m_fReserved28 = 0.0f;
-    m_fReserved32 = 0.0f;
+    m_fNormalLeftRight = 0.0f;
+    m_fReversedLeftRight = 0.0f;
 }
 
 float CPlayerControlCamRelative::GetMaxAcceleration()

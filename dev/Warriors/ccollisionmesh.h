@@ -63,14 +63,14 @@ public:
         m_bIgnoreHeight = FALSE;
         m_fHitDistance = FLT_MAX;
         m_nCheckType = -1;
-        m_nReserved100 = 0;
-        m_nReserved104 = 0;
+        m_nRoom = 0;
+        m_bCheckTriggers = 0;
     }
 
     int m_nFailureReason;                   // +0
     int m_nFace;                            // +4
     Vector m_vHitPosition;                  // +8
-    Vector m_vReserved20;                   // +20, not named yet
+    Vector m_vDesiredPosition;              // +20
     Vector m_vNormal;                       // +32
     Vector m_vVertex1;                      // +44
     Vector m_vVertex2;                      // +56
@@ -80,8 +80,8 @@ public:
     BOOL m_bIgnoreHeight;                    // +88
     float m_fHitDistance;                   // +92
     int m_nCheckType;                       // +96
-    int m_nReserved100;                     // +100, not named yet
-    int m_nReserved104;                     // +104, not named yet
+    int m_nRoom;                            // +100
+    BOOL m_bCheckTriggers;                  // +104
     void Clear()
     {
         m_nFailureReason = 0;
@@ -91,8 +91,8 @@ public:
         m_bIgnoreHeight = FALSE;
         m_fHitDistance = FLT_MAX;
         m_nCheckType = -1;
-        m_nReserved100 = 0;
-        m_nReserved104 = 0;
+        m_nRoom = 0;
+        m_bCheckTriggers = 0;
     }
 };
 

@@ -228,8 +228,8 @@ public:
     Vector m_vFogColour;                    // +464
     CGrid m_cGrid;                          // +476
     int m_nRooms;                           // +524
-    int m_nReserved528;                     // +528, not named yet
-    int m_nReserved532;                     // +532, not named yet
+    int m_nRoomsLoaded;                     // +528
+    int m_nRoomsLoading;                    // +532
     BOOL m_bOceanOverride;                   // +536
     Vector m_vLastPosition;                 // +540, the listener position of the last update
     CRoom* m_pCurrentRoom;                  // +552, the room of the listener

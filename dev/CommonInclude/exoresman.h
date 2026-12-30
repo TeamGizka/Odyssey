@@ -1056,7 +1056,7 @@ public:
 
 
     unsigned long m_nResId;
-    unsigned short m_nReserved;
+    unsigned short m_nRefCount;
     RESTYPE m_nType;
 };
 
@@ -1547,7 +1547,7 @@ public:
     unsigned long m_nTotalPhysicalMemory;
     unsigned int m_nMemoryLimit;
     unsigned int m_nAvailableMemory;
-    unsigned int m_nReserved;
+    unsigned int m_nUsedMemory;
     CExoLinkedList m_lstKeyTables;
     CExoLinkedList m_lstDirectories;
     CExoLinkedList m_lstEncapsulated;

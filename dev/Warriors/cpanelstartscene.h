@@ -18,7 +18,7 @@ public:
     void LoadRoom();
 
     CGui3DSceneView m_cSceneView;           // +212
-    int m_nReserved368;                     // +368, not named yet
+    int m_pRoom;                            // +368
 };
 
 #endif

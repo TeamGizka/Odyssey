@@ -74,7 +74,7 @@ public:
     void Resort(CGuiControl* pControl, long nParam);
     void SetDescription(STRREF);
 
-    CGuiLabel m_lblUnused212;               // +212, never loaded
+    CGuiLabel m_lblTitle;                   // +212, never loaded
     CGuiLabel m_lblName;                    // +708
     CGuiLabel m_lblLevel;                   // +1204
     CGuiLabel m_lblSchool;                  // +1700
@@ -82,20 +82,20 @@ public:
     CGuiLabel m_lblFilter;                  // +2692, the order the list is sorted in
     CGuiListBox m_lbStances[STYLE_NUM_LISTS]; // +3188
     CGuiListBox m_lbDesc;                   // +8612
-    CGuiLabel m_lblUnused9968;              // +9968, never loaded
+    CGuiLabel m_lblDescription;             // +9968, never loaded
     CGuiLabel m_lblAdvancementPoints;       // +10464
-    CGuiLabel m_lblUnused10960;             // +10960, never loaded
+    CGuiLabel m_lblAdvancement;             // +10960, never loaded
     CGuiButton m_btnInfo;                   // +11456
     CGuiButton m_btnRemap;                  // +12164
     CGuiButton m_btnBack;                   // +12872
     CGuiLabel m_lblLegend;                  // +13580
     CGuiLabel m_lblStance;                  // +14076
     BOOL m_bInGame;                          // +14572
-    int m_nReserved14576;                   // +14576, not named yet
+    int m_nSelectedStyle;                   // +14576
     Vector m_vNormalColor;                  // +14580
     Vector m_vMappedColor;                  // +14592
     CExoArrayList<CStyleDescriptor*> m_lStyles; // +14604
-    CExoArrayList<int> m_lReserved14616;    // +14616, not named yet
+    CExoArrayList<int> m_lStyleIndices;     // +14616
 };
 
 #endif

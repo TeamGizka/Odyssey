@@ -93,13 +93,13 @@ public:
     BOOL m_bWaitingForFade;                  // +244
     CAutoFullscreenGuiRimLoader m_cRimLoader;   // +248
     CExoString m_sWorldMapArea;             // +252
-    CGuiLabel m_lblUnused264;               // +264
-    CGuiLabel m_lblUnused760;               // +760
+    CGuiLabel m_lblTabLeft;                 // +264
+    CGuiLabel m_lblTabRight;                // +760
     CGuiLabel m_lblTabName;                 // +1256
-    CGuiLabel m_lblUnused1752;              // +1752
+    CGuiLabel m_lblTabHelp;                 // +1752
     CGuiButton_OverlayHilite m_btnJournalPulse; // +2248
     CGuiButton m_abtnTabs[INGAMELOOP_NUM_TABS]; // +2956
-    int m_nReserved9328;                    // +9328, not named yet
+    int m_nPreviousTab;                     // +9328
 };
 
 #endif

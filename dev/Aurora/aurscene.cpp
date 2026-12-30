@@ -1434,8 +1434,8 @@ Scene::Scene(char* sName)
 
     m_bAnimating = true;
     m_bBinsPopulated = false;
-    m_pReserved20 = NULL;
-    m_fReserved24 = 1.0f;
+    m_pBlendTexture = NULL;
+    m_fLODScale = 1.0f;
     m_FocusGob.SetScene(this, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
     m_pCurrentRoom = NULL;
 
@@ -1525,9 +1525,9 @@ Scene::~Scene()
     m_pLightManager = 0;
     while (m_lstRooms.m_nCount > 0)
     {
-        if (m_lstRooms[m_lstRooms.m_nCount - 1]->m_bReservedF2)
+        if (m_lstRooms[m_lstRooms.m_nCount - 1]->m_bAlwaysLoaded)
         {
-            m_lstRooms[m_lstRooms.m_nCount - 1]->m_bReservedF2 = 0;
+            m_lstRooms[m_lstRooms.m_nCount - 1]->m_bAlwaysLoaded = 0;
             UnloadRoom(m_lstRooms[m_lstRooms.m_nCount - 1]);
         }
         delete m_lstRooms[m_lstRooms.m_nCount - 1];
@@ -1757,10 +1757,10 @@ void CHitInfo::Reset(int nType, int nFlags)
     m_bUseIgnoreHitCheck = 0;
     m_bSkipStatic = 0;
     m_bVisibleObjectsOnly = 0;
-    m_bReservedA7 = 1;
+    m_bHitGeometry = 1;
     m_bHitEmitterBounds = 1;
-    m_bReservedA8 = 0;
-    m_bReservedA9 = 0;
+    m_bHitLights = 0;
+    m_bHitCollisions = 0;
     ClearOutput();
     ClearMaterialRequirements();
 }
@@ -2365,7 +2365,7 @@ void Scene::DoBlurBuckets()
     numgobs = g_blurbucket.GetSize();
     for (int i = 0; i < g_blurbucket.GetSize(); i++)
     {
-        m_pLightManager->SetupRenderLights(g_blurbucket[i]->m_vPosition, g_blurbucket[i]->m_fReserved1E8, DeltaT, 3, 0, NULL);
+        m_pLightManager->SetupRenderLights(g_blurbucket[i]->m_vPosition, g_blurbucket[i]->m_fMinimumBoundingSphereRadius, DeltaT, 3, 0, NULL);
         g_blurbucket[i]->RenderBlur();
     }
 }
@@ -3880,27 +3880,27 @@ void Scene::RenderLensFlares()
             CHitInfo hitInfo(0, 0);
             hitInfo.m_nResult = 1;
             hitInfo.m_nFlags = 0;
-            hitInfo.m_bReservedA7 = false;
+            hitInfo.m_bHitGeometry = false;
             hitInfo.m_bIgnoreCutSceneObjects = false;
-            hitInfo.m_bReservedA9 = true;
+            hitInfo.m_bHitCollisions = true;
             hitInfo.m_bVisibleObjectsOnly = true;
             hitInfo.SetMaterialRequirement(AURORA_FACE_MATERIAL_GRASS, true);
             int nHit = HitCheck(CurrentCamera->m_vPosition, pLight->m_vWorldPosition, &vImpact, &hitInfo);
             if (nHit)
             {
                 if (g_bRimLightFadeEnabled)
-                    pLight->m_nReserved8C = Maximum(pLight->m_nReserved8C - DeltaT * LENS_FLARE_FADE_SPEED, 0.0f);
+                    pLight->m_fFlareFade = Maximum(pLight->m_fFlareFade - DeltaT * LENS_FLARE_FADE_SPEED, 0.0f);
                 else
-                    pLight->m_nReserved8C = 0.0f;
-                if (pLight->m_nReserved8C == 0.0f)
+                    pLight->m_fFlareFade = 0.0f;
+                if (pLight->m_fFlareFade == 0.0f)
                     continue;
             }
             else
             {
                 if (g_bRimLightFadeEnabled)
-                    pLight->m_nReserved8C = Minimum(pLight->m_nReserved8C + DeltaT * LENS_FLARE_FADE_SPEED, 1.0f);
+                    pLight->m_fFlareFade = Minimum(pLight->m_fFlareFade + DeltaT * LENS_FLARE_FADE_SPEED, 1.0f);
                 else
-                    pLight->m_nReserved8C = 1.0f;
+                    pLight->m_fFlareFade = 1.0f;
             }
         }
         if (!bRenderStateSet)
@@ -3939,7 +3939,7 @@ void Scene::RenderLensFlares()
             Vector vPosition;
             vPosition = pNode->m_lstFlarePositions[j] * vDirection;
             Vector vColor;
-            vColor = (pNode->m_lstFlareColorShifts[j] + pLight->m_vColor) * pLight->m_nReserved8C * fFacing *
+            vColor = (pNode->m_lstFlareColorShifts[j] + pLight->m_vColor) * pLight->m_fFlareFade * fFacing *
                             (pNode->m_fFlareRadius - fDistance) / pNode->m_fFlareRadius;
             if (vColor.m_fX < 0.0f)
                 vColor.m_fX = 0.0f;
@@ -4619,7 +4619,7 @@ CAurRoom::CAurRoom()
     m_sName[0] = 0;
     m_nLoadState = ROOM_UNLOADED;
     m_pLoadedCallback = 0;
-    m_bReservedF2 = 0;
+    m_bAlwaysLoaded = 0;
     m_bLocal = 0;
 }
 // PC 0x005EADD0
@@ -4628,7 +4628,7 @@ CAurRoom::CAurRoom(char* sName)
     strcpy(m_sName, sName);
     m_nLoadState = ROOM_UNLOADED;
     m_pLoadedCallback = 0;
-    m_bReservedF2 = 0;
+    m_bAlwaysLoaded = 0;
     m_bLocal = 0;
 }
 // PC 0x005EAE80
@@ -5313,7 +5313,7 @@ static void DeleteRoomParts(Scene* pScene, CAurRoom* pRoom);
 // PC 0x005EF650
 void Scene::UnloadRoom(CAurRoom* pRoom)
 {
-    if (pRoom->m_nLoadState == CAurRoom::ROOM_UNLOADED || pRoom->m_bReservedF2)
+    if (pRoom->m_nLoadState == CAurRoom::ROOM_UNLOADED || pRoom->m_bAlwaysLoaded)
     {
         return;
     }

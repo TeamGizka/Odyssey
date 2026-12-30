@@ -44,36 +44,36 @@ struct CSpiritTemplate
 {
     CSpiritTemplate() { memset(this, 0, sizeof(*this)); }
 
-    int m_nReserved0;                       // column 1
-    int m_nReserved4;                       // column 2
-    int m_nReserved8;                       // column 3
-    int m_nReserved12;                      // never read from the table
-    CResRef m_cReserved16;                  // column 5
-    CResRef m_cReserved32;                  // column 6
-    CResRef m_cReserved48;                  // column 7
-    int m_nReserved64;                       // column 8
-    int m_nReserved68;                       // column 9
-    int m_nReserved72;                       // column 10
-    int m_nReserved76;                       // column 11
-    int m_nReserved80;                       // column 12
-    int m_nReserved84;                       // column 13
-    int m_nReserved88;                       // column 14
-    int m_nReserved92;                       // column 15
-    int m_nReserved96;                       // column 16
-    int m_nReserved100;                      // column 17
-    int m_nReserved104;                      // column 18
-    int m_nReserved108;                      // column 19
-    int m_nReserved112;                      // column 20
-    int m_nReserved116;                      // column 21
-    int m_nReserved120;                      // column 22
-    int m_nReserved124;                      // column 23
-    int m_nReserved128;                      // column 24
-    int m_nReserved132;                      // column 25
-    int m_nReserved136;                      // column 26
-    int m_nReserved140;                      // column 27
-    int m_nReserved144;                      // column 28
-    int m_nReserved148;                      // column 29
-    int m_nReserved152;                      // column 30
+    int m_nNameStrRef;                      // column 1
+    int m_nDescStrRef;                      // column 2
+    int m_nLongDescStrRef;                  // column 3
+    int m_nType;                            // never read from the table
+    CResRef m_cIcon;                        // column 5
+    CResRef m_cEmptyPic;                    // column 6
+    CResRef m_cFilledPic;                   // column 7
+    int m_anColumns[23];                     // columns 8 to 30
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 };
 
 // A row of spiritelements.2da

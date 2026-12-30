@@ -20,10 +20,10 @@ struct LtiDebugMemDelta
 {
     int m_nEntries;
     LtiDebugMemDeltaEntry* m_pEntries;
-    int m_nReserved8;
+    int m_nMaxEntries;
     int m_nFirstAlloc;
     int m_nLastAlloc;
-    int m_nReserved20;
+    int m_nTotalDelta;
 };
 
 bool LtiDebug_EnableAllocLogging(bool bEnable);

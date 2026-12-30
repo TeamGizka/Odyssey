@@ -74,10 +74,10 @@ public:
 
     CGuiListBox m_lbAction;                     // +212
     CGuiListBox m_lbKeys[2];                    // +1568
-    CGuiLabel m_lblReserved4280;                // +4280, not named yet
-    CGuiLabel m_lblReserved4776;                // +4776, not named yet
-    CGuiLabel m_lblReserved5272;                // +5272, not named yet
-    CGuiLabel m_lblReserved5768;                // +5768, not named yet
+    CGuiLabel m_lblButtonA;                     // +4280
+    CGuiLabel m_lblButtonAText;                 // +4776
+    CGuiLabel m_lblButtonB;                     // +5272
+    CGuiLabel m_lblButtonBText;                 // +5768
     CGuiLabel m_lblTitle;                       // +6264
     CGuiLabel m_lblBG;                          // +6760
     CGuiLabel m_lblAction;                      // +7256
@@ -86,9 +86,9 @@ public:
     CGuiButton m_btnAccept;                     // +8744
     CGuiButton m_btnCancel;                     // +9452
     CGuiButton m_btnDefault;                    // +10160
-    CGuiButton m_btnReserved10868;              // +10868, not named yet
-    CGuiButton m_btnReserved11576;              // +11576, not named yet
-    CGuiButton m_btnReserved12284;              // +12284, not named yet
+    CGuiButton m_btnModeLeft;                   // +10868
+    CGuiButton m_btnModeRight;                  // +11576
+    CGuiButton m_btnMode;                       // +12284
     CGuiLabel m_lblDirections;                  // +12992
     int m_nNumActions;                          // +13488
     int m_nWaitTime;                            // +13492
@@ -98,7 +98,7 @@ public:
     int m_nConflictAction;                      // +26464, the action that has the new key
     int m_nConflictColumn;                      // +26468
     int m_nNewKey;                              // +26472
-    int m_nReserved26476;                       // +26476, not named yet
+    int m_nMode;                                // +26476
     CInputTypeManager m_cInputType;             // +26480
     CGamePause m_cGamePause;                    // +26484
     int m_nShowMode;                            // +26488, CONTROL_MODE_*
@@ -147,10 +147,10 @@ public:
 
     CGuiListBox m_lbAction;                     // +212
     CGuiListBox m_lbBound;                      // +1568
-    CGuiLabel m_lblReserved2924;                // +2924, not named yet
-    CGuiLabel m_lblReserved3420;                // +3420, not named yet
-    CGuiLabel m_lblReserved3916;                // +3916, not named yet
-    CGuiLabel m_lblReserved4412;                // +4412, not named yet
+    CGuiLabel m_lblButtonA;                     // +2924
+    CGuiLabel m_lblButtonAText;                 // +3420
+    CGuiLabel m_lblButtonB;                     // +3916
+    CGuiLabel m_lblButtonBText;                 // +4412
     CGuiLabel m_lblTitle;                       // +4908
     CGuiLabel m_lblBG;                          // +5404
     CGuiLabel m_lblAction;                      // +5900
@@ -158,9 +158,9 @@ public:
     CGuiButton m_btnAccept;                     // +6892
     CGuiButton m_btnCancel;                     // +7600
     CGuiButton m_btnDefault;                    // +8308
-    CGuiButton m_btnReserved9016;               // +9016, not named yet
-    CGuiButton m_btnReserved9724;               // +9724, not named yet
-    CGuiButton m_btnReserved10432;              // +10432, not named yet
+    CGuiButton m_btnModeLeft;                   // +9016
+    CGuiButton m_btnModeRight;                  // +9724
+    CGuiButton m_btnMode;                       // +10432
     CGuiLabel m_lblDirections;                  // +11140
     int m_nNumActions;                          // +11636
     int m_nWaitTime;                            // +11640
@@ -169,7 +169,7 @@ public:
     int m_nConflictAction;                      // +24608, the action that has the new button
     int m_nNewButton;                           // +24612
     BOOL m_bJoystickLoaded;                      // +24616
-    int m_nReserved24620;                       // +24620, not named yet
+    int m_nMode;                                // +24620
     CInputTypeManager m_cInputType;             // +24624
     CGamePause m_cGamePause;                    // +24628
     int m_nShowMode;                            // +24632, CONTROL_MODE_*

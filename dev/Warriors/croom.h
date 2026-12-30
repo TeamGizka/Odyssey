@@ -131,7 +131,7 @@ public:
     CAurRoom* m_pAuroraRoom;                // +48
     CRoomSurfaceMesh* GetWalkMesh() { return m_pWalkMesh; }
     CRoomSurfaceMesh* m_pWalkMesh;          // +52
-    int m_anReserved56[3];                  // +56, not named yet; copied as dwords
+    int m_anWalkMeshIndices[3];             // +56; copied as dwords
     CAurRoom* m_pWalkMeshRoom;              // +68, the Aurora room whose walk mesh it uses
     Vector m_vBoundingBoxMin;               // +72
     Vector m_vBoundingBoxMax;               // +84

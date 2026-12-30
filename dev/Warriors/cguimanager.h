@@ -222,18 +222,18 @@ public:
     void ShowMessagePanel();
     void HideMessagePanel()
     {
-        if (m_pPanel124)
+        if (m_pMessage)
         {
-            m_pPanel124->SetToBeDeleted(FALSE);
-            m_pPanel124 = NULL;
+            m_pMessage->SetToBeDeleted(FALSE);
+            m_pMessage = NULL;
         }
     }
     void HideScoreBoard()
     {
-        if (m_pPanel116)
+        if (m_pScoreBoard)
         {
-            m_pPanel116->SetToBeDeleted(FALSE);
-            m_pPanel116 = NULL;
+            m_pScoreBoard->SetToBeDeleted(FALSE);
+            m_pScoreBoard = NULL;
         }
     }
     void HideChapterScreen()
@@ -254,10 +254,10 @@ public:
     }
     void HideDebugPanel()
     {
-        if (m_pPanel120)
+        if (m_pDebugPanel)
         {
-            m_pPanel120->SetToBeDeleted(FALSE);
-            m_pPanel120 = NULL;
+            m_pDebugPanel->SetToBeDeleted(FALSE);
+            m_pDebugPanel = NULL;
         }
     }
     void NewKeyBoard(STRREF nTitleStrRef);
@@ -276,17 +276,17 @@ public:
     CGuiPanel* m_pChapterScreen;            // +88
     CPanelSplashScreens* m_pSplashScreens;  // +92
     CGuiPanel* m_pStyleChoices;             // +96, a CPanelStyleChoices
-    CGuiPanel* m_pPanel100;                 // +100, not named yet
-    CGuiPanel* GetPanel100() const { return m_pPanel100; }
-    CGuiPanel* m_pPanel104;                 // +104, not named yet
-    CPanelCombatStyleSelector1* GetCombatStyleSelector() { return m_pPanel108; }
-    CPanelCombatStyleSelector1* m_pPanel108; // +108, the combat style selector
+    CGuiPanel* m_pCurrentSelectedObject;    // +100
+    CGuiPanel* GetCurrentSelectedObject() const { return m_pCurrentSelectedObject; }
+    CGuiPanel* m_pCurrentSelectedHenchman;  // +104
+    CPanelCombatStyleSelector1* GetCombatStyleSelector() { return m_pCombatStyleSelector; }
+    CPanelCombatStyleSelector1* m_pCombatStyleSelector; // +108, the combat style selector
     CGuiPanel* m_pStyleLevelUp;             // +112, a CPanelStyleLevelUp
-    CGuiPanel* m_pPanel116;                 // +116, not named yet
-    CGuiPanel* m_pPanel120;                 // +120, not named yet
-    CGuiPanel* m_pPanel124;                 // +124, not named yet
+    CGuiPanel* m_pScoreBoard;               // +116
+    CGuiPanel* m_pDebugPanel;               // +120
+    CGuiPanel* m_pMessage;                  // +124
     CGuiPanel* m_pMGMultiplayer;            // +128, a CPanelMGMultiplayer
-    CGuiPanel* m_pPanel132;                 // +132, not named yet
+    CGuiPanel* m_pMGInGameStats;            // +132
     BOOL IsGameSceneSaved() { return m_bGameSceneSaved; }
     CPanelModelView* GetModelViewPanel() { return (CPanelModelView*)m_pPanels[PANEL_MODEL_VIEW]; }
     CPanelCombatHealth* GetCombatHealthPanel() { return (CPanelCombatHealth*)m_pPanels[PANEL_COMBAT_HEALTH]; }

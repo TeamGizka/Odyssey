@@ -51,7 +51,7 @@ public:
     CExoString m_sRoomName;                 // +0
     int m_nMusicState;                      // +12
     int m_nCombatMusicState;                // +16
-    int m_nReserved20;                      // +20, not named yet
+    int m_nMusicDelay;                      // +20
     int m_nReverb;                          // +24
     float m_fAttenuation;                   // +28
     CAmbientSound* m_pAmbientSounds;        // +32

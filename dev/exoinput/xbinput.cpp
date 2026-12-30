@@ -400,7 +400,7 @@ CXbInput::CXbInput()
     m_pDirectInput->CreateDevice(GUID_SysMouse, &m_pMouse, NULL);
     m_pMouse->SetDataFormat(&c_dfDIMouse);
     getMouseGranularity(m_pMouse);
-    m_nReserved1128 = 0;
+    m_nNumEffects = 0;
     m_pEffect = NULL;
     m_nNumJoysticks = 0;
     m_pDirectInput->EnumDevices(DI8DEVCLASS_GAMECTRL, cbCtrlFFEnum, this, DIEDFL_ATTACHEDONLY | DIEDFL_FORCEFEEDBACK);

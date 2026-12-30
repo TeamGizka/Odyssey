@@ -91,7 +91,7 @@ public:
     virtual void SwapBuffers();
 
 protected:
-    int m_nReservedB4;
+    int m_pD3D;
     IDirect3DDevice9* m_pD3DDevice;
 };
 

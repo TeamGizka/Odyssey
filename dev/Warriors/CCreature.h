@@ -1104,8 +1104,8 @@ public:
     int GetPreviousStyle() { return m_nPreviousStyle; }
     void SetUseDefaultStyleAI(BOOL bUseDefaultStyleAI) { m_bUseDefaultStyleAI = bUseDefaultStyleAI; }
     void SetUseDefaultDeath(BOOL bUseDefaultDeath) { m_bUseDefaultDeath = bUseDefaultDeath; }
-    void SetSpawnAnimation(unsigned short nAnimation) { m_nReserved1848 = nAnimation; }
-    void SetDespawnAnimation(unsigned short nAnimation) { m_nReserved1850 = nAnimation; }
+    void SetSpawnAnimation(unsigned short nAnimation) { m_nSpawnAnimation = nAnimation; }
+    void SetDespawnAnimation(unsigned short nAnimation) { m_nDespawnAnimation = nAnimation; }
     void DeleteReplayModelAnimState();
     void SetOrientationFar(const Vector& vOrientation);
     void DeregisterCombatCallbacks();
@@ -1174,7 +1174,7 @@ public:
     int GetDrunk() { return (int)m_fDrunk; }
     // PC 0x00448840
     int GetChiCharge() { return (int)m_fChiCharge; }
-    void SetDestAlpha(float fAlpha) { m_fReserved1936 = fAlpha; }
+    void SetDestAlpha(float fAlpha) { m_fDestAlpha = fAlpha; }
     BOOL GetMaterialOverride() { return m_bMaterialOverride; }
     void ControlCreatureAlpha();
     void ResetHeight();
@@ -1380,15 +1380,15 @@ public:
     StringCallBack* m_pCombatCollisionDeactivationCallBack; // +872
     StringCallBack* m_pSlamCallBack;     // +876
     StringCallBack* m_pSlamVFXCallBack;  // +880
-    StringCallBack* m_pReserved884;                 // +884, not named yet
-    StringCallBack* m_pReserved888; // +888, not named yet
+    StringCallBack* m_pEvasionCallBack;             // +884
+    StringCallBack* m_pEyeGlowCallBack; // +888
     CCdFighter* m_pCdFighter;               // +892
     CCdFighter* GetCdFighter() const { return m_pCdFighter; }
     float m_fPersonalSpace;             // +896
     unsigned short m_nBlockAnimation;    // +900
     unsigned char m_pReserved902[2]; // +902, not named yet
-    List<CAurPart*> m_lReserved904;      // +904
-    int m_nReserved916;              // +916, not named yet
+    List<CAurPart*> m_lWeaponHooks;      // +904
+    BOOL m_bAlwaysPacking;           // +916
     BOOL m_bForceStyleSwitch;            // +920, the bForce of the last style switch
     CRandomRewards m_cRandomRewards;    // +924
     int m_nPreviousAppearance;           // +992
@@ -1413,7 +1413,7 @@ public:
     CFocus m_cFocus;                    // +1156
     int m_nChiMode;                     // +1204
     Vector m_vFarPosition;              // +1208
-    unsigned char m_pReserved1220[4]; // +1220, not named yet
+    unsigned long m_nFarPositionTime; // +1220
     int m_nMinimumHealth;               // +1224
     int m_nAppearance;                  // +1228
     int m_nHeadType;                    // +1232
@@ -1436,8 +1436,8 @@ public:
     unsigned short m_nFavoredMove;      // +1272
     unsigned char m_pReserved1274[2]; // +1274, not named yet
     float m_pCombatProbabilities[COMBAT_PROBABILITY_NUM]; // +1276, by COMBAT_PROBABILITY_
-    unsigned char m_pReserved1300[4]; // +1300, not named yet
-    int m_nReserved1304;                 // +1304
+    unsigned long m_nHealingTime;     // +1300
+    BOOL m_bHealingEffect;               // +1304
     BOOL m_bChiModeEffect;                // +1308
     CAnimBase* m_pAnimBase;             // +1312
     CCreatureAppearance* m_pAppearance;     // +1316
@@ -1464,8 +1464,8 @@ public:
     CKnockbackInfo* m_pKnockbackInfo;    // +1396
     CKnockbackInfo* GetKnockbackInfo() { return m_pKnockbackInfo; }
     class CRingOutInfo* m_pRingOutInfo;  // +1400
-    int m_nReserved1404;                 // +1404
-    unsigned char m_pReserved1408[4]; // +1408, not named yet
+    BOOL m_bFirstUpdate;                 // +1404
+    unsigned long m_nLastUpdateTime;  // +1408
     int m_nCurrentStyleIndex;           // +1412
     int m_nCombatState;                 // +1416
     CTargetingSystem m_cTargetingSystem; // +1420
@@ -1504,16 +1504,16 @@ public:
     BOOL m_bDisableCombatAIFromScripting; // +1632
     int m_nCutsceneMove;                 // +1636
     BOOL m_bCombatAITargetted;            // +1640
-    int m_nReserved1644;                 // +1644
-    int m_nReserved1648;                 // +1648
+    int m_nCastVFXCrust;                 // +1644
+    int m_nHarmonicComboStyle;           // +1648
     BOOL m_bStyleRIMLoaded;               // +1652
     CStatusList m_cStatusList;          // +1656
     BOOL m_bDisplayStatusFloaties;        // +1668
     CDurationStatusList m_cDurationStatusList; // +1672
-    unsigned char m_pReserved1684[4]; // +1684, not named yet
+    unsigned long m_nStatusUpdateTime; // +1684
     CTransformationList m_cTransformations; // +1688
     CSoundCue m_aSoundCues[1];          // +1700
-    CSoundCue* m_pReserved1792;          // +1792, not named yet
+    CSoundCue* m_pLoopingSoundCue;       // +1792
     BOOL m_bItemAcquired;                // +1796
     int m_nCharm;                       // +1800
     int m_nIntimidate;                  // +1804
@@ -1523,31 +1523,31 @@ public:
     BOOL m_bHilited;                     // +1820
     int m_nAttackSoundDelay;             // +1824
     unsigned long m_nLastHealSoundTime;  // +1828
-    unsigned char m_pReserved1832[4]; // +1832, not named yet
+    unsigned long m_nLastAttackSoundTime; // +1832
     BOOL m_bLipSyncing;                   // +1836
-    int m_nReserved1840;                 // +1840
+    int m_eEmotion;                      // +1840
     BOOL m_bEmotionHeld;                  // +1844
-    unsigned short m_nReserved1848;      // +1848
-    unsigned short m_nReserved1850;      // +1850
-    float m_fReserved1852;               // +1852
+    unsigned short m_nSpawnAnimation;    // +1848
+    unsigned short m_nDespawnAnimation;  // +1850
+    float m_fDespawnTime;                // +1852
     StringCallBack* m_pDeathCallBack;                 // +1856
-    float m_fReserved1860;               // +1860
-    int m_nReserved1864;                 // +1864
-    int m_nReserved1868;                 // +1868
+    float m_fSizeScale;                  // +1860
+    BOOL m_bScriptFade;                  // +1864
+    BOOL m_bFadeBody;                    // +1868
     unsigned long m_nFadeStartTime;      // +1872, the fading of a corpse, in milliseconds
     unsigned long m_nFadeEndTime;        // +1876
     Vector m_vDesiredOrientation;        // +1880
     Vector m_vTargetOrientation;         // +1892
     unsigned short m_nTurnAnimation;     // +1904
     unsigned char m_pReserved1906[2]; // +1906, not named yet
-    float m_fReserved1908;               // +1908
+    float m_fTurnAngle;                  // +1908
     int m_nLastHitStyle;                 // +1912
     CObjectId m_oidLastCombatTarget;     // +1916
     int m_nNeutralBehavior;             // +1920
     unsigned char m_pReserved1924[4]; // +1924, not named yet
     unsigned __int64 m_nEmotionTime;     // +1928, when the delayed emotion is due
 
-    float m_fReserved1936;               // +1936
+    float m_fDestAlpha;                  // +1936
     BOOL m_bUseDefaultDeath;             // +1940
     BOOL m_bIsHenchman;                  // +1944
     BOOL m_bSelectedHenchman;             // +1948

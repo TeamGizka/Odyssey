@@ -114,20 +114,20 @@ public:
     BOOL m_bHardCodedEffectDone;             // +108
     unsigned short m_nVisualEffect;         // +112, a row label of visualeffects.2da
     unsigned char m_nHardCodedEffectState;  // +114, HARDCODED_STATE_
-    unsigned char m_nReserved115;           // +115, not named yet
+    unsigned char m_nHardCodedEffectAlpha;  // +115
     unsigned char m_bHasDuration;           // +116, cleared for a one shot effect
-    unsigned char m_pReserved117[11];       // +117, not named yet
-    int m_nReserved128;                     // +128, not named yet
+    unsigned char m_szBeamNode[11];         // +117
+    BOOL m_bHardCodedEffectShadow;          // +128
     unsigned char m_nBumpedOutAlpha;        // +132, name inferred: set with the bumped out shell
     unsigned char m_nHardCodedEffectClass;  // +133, HARDCODED_EFFECT_
     BOOL m_bAttached;                        // +136
-    unsigned char m_pReserved140[4];        // +140, not named yet
-    int m_nReserved144;                     // +144, not named yet
+    void* m_pAttachData;                    // +140
+    int m_nAttachType;                      // +144
     CExoString m_sSound;                    // +148
     CSoundCue m_cSoundCue;                  // +160
     BOOL m_bRumblePerformed;                 // +252
     BOOL m_bHardCodedEffectApplied;          // +256
-    unsigned char m_pReserved260[4];        // +260, not named yet
+    unsigned long m_nLastFrameTime;         // +260
     unsigned long m_nFrameTime;             // +264, the last frame, in milliseconds
     int m_nShakeType;                       // +268
     int m_nShakeDelay;                      // +272
@@ -142,7 +142,7 @@ public:
     CArea* m_pArea;                         // +308
     unsigned int m_nDuration;               // +312
     int m_nReferenceCount;                  // +316
-    unsigned char m_pReserved320[4];        // +320, not named yet
+    int m_nPriority;                        // +320
     EffectLodability m_eLod;                // +324
     CGameObject_VisualEffects* m_pVisualEffects; // +328
 };

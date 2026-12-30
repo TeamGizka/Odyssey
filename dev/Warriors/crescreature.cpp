@@ -44,13 +44,13 @@
 CResCreature::CResCreature()
 {
     m_nGender = 0;
-    m_nReserved212 = 0;
+    m_nSubtype = 0;
     m_nHealth = CREATURE_DEFAULT_STAT;
     m_vDecalTint = Vector(CREATURE_DEFAULT_TINT, CREATURE_DEFAULT_TINT, CREATURE_DEFAULT_TINT);
     m_nChi = CREATURE_DEFAULT_STAT;
     m_nFocus = CREATURE_DEFAULT_STAT;
     m_nDrunk = CREATURE_DEFAULT_STAT;
-    m_nReserved280 = 0;
+    m_nCombatTemplate = 0;
     m_nAppearance = 0;
     m_nExperienceValue = 0;
     m_nAutoBalance = 0;
@@ -66,7 +66,7 @@ int CResCreature::GetTrainingBonus(int nStat)
         EXOWARNING(FALSE, "CResCreature::GetTrainingBonus(): Invalid Bonus Location!");
         return 0;
     }
-    return m_pReserved256[nStat];
+    return m_pSpells[nStat];
 }
 
 // PC 0x004A68D0

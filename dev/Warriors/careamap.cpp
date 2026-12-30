@@ -132,7 +132,7 @@ CPanelAreaMap::CPanelAreaMap(CManagerWarriors* pManager)
     CGuiExtent cExtent;
     CGuiImageParams cArrow("maparrow", FALSE, 0, 0.0f, CGuiImageParams::ALIGNMENT_DEFAULT, 1.0f, Vector(1.0f, 1.0f, 1.0f));
     CGuiImageParams cPoint("mappoint", FALSE, 0, 0.0f, CGuiImageParams::ALIGNMENT_DEFAULT, 1.0f, Vector(1.0f, 1.0f, 1.0f));
-    m_pReserved2216 = NULL;
+    m_pToolTip = NULL;
     StartLoadFromLayout("areamap");
     AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelAreaMap::OnBackButton);
     AddEvent(GUIEVENT_CANCEL, this, (PFNGUIEVENT)&CPanelAreaMap::OnBackButton);
@@ -160,8 +160,8 @@ CPanelAreaMap::CPanelAreaMap(CManagerWarriors* pManager)
 // PC 0x00513E70
 CPanelAreaMap::~CPanelAreaMap()
 {
-    if (m_pReserved2216)
-        delete m_pReserved2216;
+    if (m_pToolTip)
+        delete m_pToolTip;
 }
 
 // PC 0x00515990

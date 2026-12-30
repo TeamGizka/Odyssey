@@ -28,7 +28,7 @@ public:
     CGuiLabel m_lblBack;                    // +708
     CGuiLabel m_lblDead;                    // +1204
     CGuiProgressBar m_pbHealth;             // +1700
-    CGuiProgressBar m_pbReserved2256;       // +2256, in no layout
+    CGuiProgressBar m_pbChi;                // +2256, in no layout
     CGuiListBox m_lbStatus;                 // +2812
 };
 

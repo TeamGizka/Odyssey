@@ -269,14 +269,14 @@ void CVisualEffect::Construct()
     m_nFadeTime = 0;
     m_nHardCodedEffectTime = 0;
     m_nHardCodedEffectState = HARDCODED_STATE_NONE;
-    m_nReserved115 = 0;
+    m_nHardCodedEffectAlpha = 0;
     m_pEffectModel = NULL;
     m_bVisualEffectStopped = FALSE;
     m_bHardCodedEffectDone = FALSE;
-    m_nReserved128 = 0;
+    m_bHardCodedEffectShadow = 0;
     m_nBumpedOutAlpha = 0;
     m_bAttached = FALSE;
-    m_nReserved144 = 0;
+    m_nAttachType = 0;
     m_bRumblePerformed = FALSE;
     m_bHardCodedEffectApplied = FALSE;
     m_pAnimBase = NULL;
@@ -1146,7 +1146,7 @@ void CVisualEffect::EnableHardCodedEffectShadow(BOOL bEnable)
 {
     if (m_pEffectModel)
     {
-        m_nReserved128 = bEnable != FALSE;
+        m_bHardCodedEffectShadow = bEnable != FALSE;
     }
 }
 

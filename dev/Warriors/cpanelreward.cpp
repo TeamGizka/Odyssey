@@ -33,12 +33,12 @@ CPanelReward::CPanelReward(CManagerWarriors* pManager)
     pTlkTable->m_pObject = NULL;
     pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
     pTlkTable->m_bUseObject = TRUE;
-    pTlkTable->m_nReserved88 = 0;
+    pTlkTable->m_bRemoveActions = 0;
     pTlkTable->ParseStrInternal(sDone);
     CAurGUIStringInternal* pString = m_btnDone.m_cText.m_pString;
     pString->SetString(sDone.CStr());
 
-    m_lblUnused3632.m_bVisible = FALSE;
+    m_lblButtonA.m_bVisible = FALSE;
     m_lbText.SetIgnoreMouse(TRUE);
     m_btnDone.SetIgnoreMouse(TRUE);
     AddEvent(GUIEVENT_NONE, this, (PFNGUIEVENT)&CPanelReward::OnDone);

@@ -31,12 +31,12 @@ CPowerUp::CPowerUp()
     m_sModel = "";
     m_nPowerUpType = (unsigned short)-1;
     m_cResRef = "";
-    m_nReserved28 = -1;
+    m_nEffect = -1;
     m_nStartDay = 0;
     m_nStartTime = 0;
     m_nDuration = 0;
     m_nDurationType = 0xFF;
-    m_nReserved124 = 0;
+    m_nState = 0;
     m_pAnimBase = NULL;
     m_bActive = FALSE;
     m_bAnimationDone = FALSE;

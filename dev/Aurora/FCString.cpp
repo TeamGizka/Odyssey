@@ -103,11 +103,11 @@ CFCStringBase::CFCStringBase(CFontCache* pFontCache, unsigned long nWidth, unsig
     D3DXMatrixIdentity(&m_mWorld);
     D3DXMatrixScaling(&m_mFlip, 1.0f, -1.0f, 1.0f);
     D3DXMatrixIdentity(&m_mTranslation);
-    m_nReserved392 = 0;
-    m_nReserved396 = 0;
+    m_nNumVertices = 0;
+    m_pVertexBuffer = 0;
     m_bVisible = TRUE;
-    m_nReserved408 = 0;
-    m_nReserved412 = 1;
+    m_nPage = 0;
+    m_bUpdate = 1;
 }
 
 CFCStringBase::~CFCStringBase()
@@ -237,7 +237,7 @@ void CFCStringBase::UpdateString(const wchar_t* sNewText)
             cPair.m_nFontID = m_pMetaFont->GetFontID(*pChar);
             cPair.m_wChar = *pChar;
             CharInfo* pInfo = m_pFontCache->GetChar(cPair);
-            if (pInfo && --pInfo->m_nReserved24 == 0)
+            if (pInfo && --pInfo->m_nReferences == 0)
             {
                 if (sNewText == NULL || wcschr(sNewText, cPair.m_wChar) == NULL)
                 {
@@ -254,7 +254,7 @@ void CFCStringBase::Set(const CMetaFont* pMetaFont, wchar_t* sText, unsigned lon
     {
         return;
     }
-    m_nReserved392 = 0;
+    m_nNumVertices = 0;
     if (m_bCopyText == TRUE)
     {
         UpdateString(sText);
@@ -290,7 +290,7 @@ void CFCStringBase::Set(const CMetaFont* pMetaFont, wchar_t* sText, unsigned lon
             CharInfo* pInfo = m_pFontCache->GetChar(cPair);
             if (pInfo)
             {
-                pInfo->m_nReserved24++;
+                pInfo->m_nReferences++;
                 if (pInfo->m_nCacheState != 0)
                 {
                     m_bLoaded = FALSE;
@@ -301,7 +301,7 @@ void CFCStringBase::Set(const CMetaFont* pMetaFont, wchar_t* sText, unsigned lon
                 pInfo = m_pFontCache->PutInCache(cPair);
                 if (pInfo)
                 {
-                    pInfo->m_nReserved24++;
+                    pInfo->m_nReferences++;
                 }
                 m_bLoaded = FALSE;
             }
@@ -331,7 +331,7 @@ void CFCStringBase::SetScale(float fScale)
 {
     if (fabs(fScale - m_fScale) > FCSTRING_SCALE_EPSILON)
     {
-        m_nReserved392 = 0;
+        m_nNumVertices = 0;
         m_fScale = fScale * LTI_GetFontScale();
     }
 }

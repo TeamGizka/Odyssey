@@ -79,17 +79,17 @@ public:
     CCombatAdvAnimQueue m_cAdvAnimQueue;    // +20
     CCombatAnimationElement m_cPlayingAnimation; // +732
     float m_fAnimationTime;                 // +796, how long the animation at the head has been playing
-    int m_nReserved800;                     // +800, not named yet
+    BOOL m_bSwitchingStyle;                 // +800
     unsigned int m_nNewStyle;               // +804, the style of a style switch
     unsigned char m_nNewStyleLevel;         // +808
-    int m_nReserved812;                     // +812, not named yet
-    int m_nReserved816;                     // +816, not named yet
+    int m_nPreviousStyle;                   // +812
+    BOOL m_bCameraBehaviorChanged;          // +816
     BOOL m_bMovementAllowed;                 // +820
     int m_nNeutralAnimation;                // +824
     int GetNeutralAnimation() const { return m_nNeutralAnimation; }
-    int m_nReserved828;                     // +828, not named yet
-    CExoArrayList<int> m_lReserved832;      // +832, not named yet
-    int m_nReserved844;                     // +844, not named yet
+    BOOL m_bPlayNextAnimation;              // +828
+    CExoArrayList<int> m_lStuntModelStyles; // +832
+    BOOL m_bKeepStuntModel;                 // +844
 };
 
 #endif

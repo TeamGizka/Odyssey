@@ -237,7 +237,7 @@ BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom*
 
     if (!bTestGrid)
         return TRUE;
-    if (pPathInfo->m_pCreature->AsCPlayerCreature() && !pPathInfo->m_pCreature->AsCPlayerCreature()->m_nReserved4828)
+    if (pPathInfo->m_pCreature->AsCPlayerCreature() && !pPathInfo->m_pCreature->AsCPlayerCreature()->m_bIgnoreCreatures)
         return TRUE;
     if (pPathInfo->m_pCreature->AsCCreature() && !pPathInfo->m_pCreature->AsCCreature()->CheckHexGrid())
         return TRUE;
@@ -696,7 +696,7 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
     }
     if (pHitInfo)
     {
-        int nCheckTriggers = pHitInfo->m_nReserved104;
+        int nCheckTriggers = pHitInfo->m_bCheckTriggers;
         if (nCheckTriggers && oidIgnore != CObjectId::INVALID_OID)
             bNoTriggers = NoTriggersOnLine(vFrom, vTo, oidIgnore, &cTriggerInfo);
     }
@@ -748,7 +748,7 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
             if (bNoRoom)
             {
                 if (pHitInfo)
-                    pHitInfo->m_nReserved100 = (int)pEndRoom;
+                    pHitInfo->m_nRoom = (int)pEndRoom;
                 nResult = DIRECT_LINE_CLEAR;
             }
             else
@@ -772,7 +772,7 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
         if (pHitInfo)
         {
             *pHitInfo = cRoomInfo;
-            pHitInfo->m_nReserved100 = (int)pRoom;
+            pHitInfo->m_nRoom = (int)pRoom;
         }
         fNearest = cRoomInfo.m_fHitDistance;
         nResult = DIRECT_LINE_BLOCKED_ROOM;

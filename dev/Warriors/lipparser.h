@@ -24,7 +24,7 @@ public:
     void GetTopWeights(float* pfWeights, unsigned char* pnTop);
 
     float m_fLength;                        // +0
-    int m_nReserved4;                       // +4, not named yet
+    int m_nFrameRate;                       // +4
     int m_nStartFrame;                      // +8
     int m_nEndFrame;                        // +12
     unsigned char* m_pVisemes;              // +16, LIP_FRAME_BYTES each frame

@@ -28,7 +28,7 @@ struct CAnimationStruct
     BOOL m_bNoLookAt;                        // +36
     BOOL m_bMale;                            // +40
     BOOL m_bFemale;                          // +44
-    int m_nReserved48;                      // +48, not named yet
+    int m_nGroup;                           // +48
     int m_nModFlags;                        // +52
     int m_nNextModification;                // +56
     int m_nNextTwitchAnim;                  // +60

@@ -23,7 +23,7 @@ public:
     BOOL m_bDetectable;                      // +172
     BOOL m_bDisarmable;                      // +176
     BOOL m_bFlagged;                         // +180
-    unsigned char m_pReserved184[4];        // +184, not named yet
+    int m_nTrapType;                        // +184
     BOOL m_bAutoRemoveKey;                   // +188
     BOOL m_bHenchmanData;                    // +192, the trigger places the henchmen in conversations
     unsigned short m_nLoadScreen;           // +196

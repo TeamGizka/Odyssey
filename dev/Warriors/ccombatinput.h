@@ -65,18 +65,18 @@ public:
     BOOL IsQueueEmpty();
 
     unsigned int m_nButtons;                // +0, the buttons held
-    int m_nReserved4;                       // +4, not named yet
+    int m_nMoves;                           // +4
     int m_nFlushDelay;                      // +8
     int m_nMoveX;                           // +12, the movement held, cleared when a cutscene takes the input
     int m_nMoveY;                           // +16
     int m_nActiveButtons;                   // +20, a bit for each button
-    int m_nReserved24;                      // +24, not named yet
+    BOOL m_bAcceptHold;                     // +24
     BOOL m_bReleasePending;                  // +28
     int m_nInputDelay;                      // +32
     CCombatInputEventStorage m_aPressEvents[COMBATINPUT_EVENT_COUNT]; // +36
     CCombatInputEventStorage m_aReleaseEvents[COMBATINPUT_EVENT_COUNT]; // +92
     CCombat* m_pCombat;                     // +148
-    int m_nReserved152;                     // +152, not named yet
+    BOOL m_bFlyCamInput;                    // +152
 };
 
 #endif

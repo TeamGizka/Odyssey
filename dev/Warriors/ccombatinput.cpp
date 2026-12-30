@@ -147,7 +147,7 @@ char* ToggleFlyCamInput(char* sArguments)
     int nCount = sscanf(sArguments, "%d", &nToggle);
     if (pCombat && nCount > 0)
     {
-        pCombat->m_pCombatInput->m_nReserved152 = nToggle;
+        pCombat->m_pCombatInput->m_bFlyCamInput = nToggle;
         _snprintf(sResult, sizeof(sResult), "Sussess!");
     }
     else
@@ -175,7 +175,7 @@ void CCombatInput::Reset()
     m_nMoveX = 0;
     m_nMoveY = 0;
     m_nFlushDelay = 0;
-    m_nReserved152 = 0;
+    m_bFlyCamInput = 0;
     m_nInputDelay = 0;
     SoftReset();
     if (g_pAppBase && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetPlayerCreature())
@@ -188,7 +188,7 @@ void CCombatInput::Reset()
 // PC 0x00448B30
 void CCombatInput::SoftReset()
 {
-    m_nReserved4 = 0;
+    m_nMoves = 0;
     m_nButtons = 0;
     for (int i = 0; i < COMBATINPUT_EVENT_COUNT; i++)
     {
@@ -200,7 +200,7 @@ void CCombatInput::SoftReset()
         m_pCombat->m_pCombatStyles->ReleaseMove(COMBAT_BUTTON_BLOCK, NULL);
         m_bReleasePending = FALSE;
     }
-    m_nReserved24 = 1;
+    m_bAcceptHold = 1;
 }
 
 // No code of its own in the executable: every call is expanded
@@ -234,7 +234,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
     }
     if (pPlayerCreature->GetPlayerControl()->AsCPlayerControlCamRelative())
     {
-        nControlTurned = pPlayerCreature->GetPlayerControl()->AsCPlayerControlCamRelative()->m_nReserved24;
+        nControlTurned = pPlayerCreature->GetPlayerControl()->AsCPlayerControlCamRelative()->m_bReversed;
     }
 
     InputSettings* pSettings = &g_pAppBase->GetXbInput()->m_aGamepads[0].m_cInputSettings;
@@ -248,7 +248,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
         pKingdom->HandleInput(-pTrigger[COMBATACTION_MOVE_Y].m_fValue, pTrigger[COMBATACTION_MOVE_X].m_fValue, pTrigger, g_pAppBase->GetFrameTime());
     }
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA && !pPlayer->m_nReserved4480)
+    if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA && !pPlayer->m_bCameraTransition)
     {
         pPlayer->SetCameraBehavior(BEHAVIOUR_TYPE_COMBAT_CAMERA, NULL);
     }
@@ -435,7 +435,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 if (nState == COMBATINPUT_PRESS && bCanOpenMenu)
                 {
                     g_pAppBase->GetCampaign()->GetSavedGameImage(TRUE, FALSE);
-                    g_pAppBase->m_nReserved60444 = TRUE;
+                    g_pAppBase->m_bInGameMenuRequested = TRUE;
                 }
                 break;
             case COMBATACTION_QUICK_LOAD:
@@ -584,7 +584,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 {
                     if (nState == COMBATINPUT_PRESS)
                     {
-                        if (g_pAppBase->m_cReserved60760.m_nReserved4 == 0)
+                        if (g_pAppBase->m_cSelectModes.m_nSelectNextMode == 0)
                         {
                             if (GetButtonActiveState(ACTIVE_TARGET_LOCK) && (pTrigger[COMBATACTION_SELECT_PREVIOUS].m_nState == COMBATINPUT_PRESS || pTrigger[COMBATACTION_SELECT_PREVIOUS].m_nState == COMBATINPUT_HOLD))
                             {
@@ -621,7 +621,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                                 }
                             }
                         }
-                        else if (g_pAppBase->m_cReserved60760.m_nReserved4 == 1)
+                        else if (g_pAppBase->m_cSelectModes.m_nSelectNextMode == 1)
                         {
                             if (g_pAppBase->m_nInputClass == 0)
                             {
@@ -869,9 +869,9 @@ void CCombatInput::FlushInput()
                         break;
                     }
                 }
-                if (cEvent.m_nEvent == COMBATINPUT_PRESS || (m_nReserved24 && cEvent.m_nEvent == COMBATINPUT_HOLD))
+                if (cEvent.m_nEvent == COMBATINPUT_PRESS || (m_bAcceptHold && cEvent.m_nEvent == COMBATINPUT_HOLD))
                 {
-                    m_nReserved24 = 0;
+                    m_bAcceptHold = 0;
                     if (cEvent.m_nButton == COMBAT_BUTTON_ATTACK)
                     {
                         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))
@@ -941,7 +941,7 @@ void CCombatInput::FlushInput()
         {
             m_pCombat->m_pCombatStyles->ReleaseMove(nMoves, NULL);
         }
-        m_nReserved4 = nMoves = 0;
+        m_nMoves = nMoves = 0;
     }
 }
 

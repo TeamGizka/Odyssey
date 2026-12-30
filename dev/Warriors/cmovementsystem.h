@@ -16,7 +16,7 @@ class CMoveData;
 class CMovementSystem
 {
 public:
-    CMovementSystem() { m_nReserved4 = 0; }
+    CMovementSystem() { m_nNumMoving = 0; }
     // PC 0x00458190
     virtual ~CMovementSystem() {}
 
@@ -34,7 +34,7 @@ public:
     BOOL IsValidMove(CMoveData&);
     BOOL ShouldNotMoveYet(CMoveData&);
 
-    int m_nReserved4;                       // +4, not named yet
+    int m_nNumMoving;                       // +4
 };
 
 #endif

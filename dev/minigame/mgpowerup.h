@@ -28,7 +28,7 @@ public:
     void Cycle();
 
     unsigned int m_nType;                   // +212
-    int m_nReserved216;                     // +216, not named yet
+    int m_nCycleTime;                       // +216
 };
 
 #endif

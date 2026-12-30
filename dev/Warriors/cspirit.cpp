@@ -65,41 +65,41 @@ void CSpiritTemplates::LoadTemplates()
     m_pTemplates = new CSpiritTemplate[m_nNumTemplates];
     for (int nRow = 0; nRow < m_nNumTemplates; nRow++)
     {
-        m_pTemplates[nRow].m_nReserved0 = cTable.GetINTEntry(nRow, 1);
-        m_pTemplates[nRow].m_nReserved4 = cTable.GetINTEntry(nRow, 2);
-        m_pTemplates[nRow].m_nReserved8 = cTable.GetINTEntry(nRow, 3);
+        m_pTemplates[nRow].m_nNameStrRef = cTable.GetINTEntry(nRow, 1);
+        m_pTemplates[nRow].m_nDescStrRef = cTable.GetINTEntry(nRow, 2);
+        m_pTemplates[nRow].m_nLongDescStrRef = cTable.GetINTEntry(nRow, 3);
 
         CExoString sImage;
         cTable.GetCExoStringEntry(nRow, 5, &sImage);
-        m_pTemplates[nRow].m_cReserved16 = sImage;
+        m_pTemplates[nRow].m_cIcon = sImage;
         cTable.GetCExoStringEntry(nRow, 6, &sImage);
-        m_pTemplates[nRow].m_cReserved32 = sImage;
+        m_pTemplates[nRow].m_cEmptyPic = sImage;
         cTable.GetCExoStringEntry(nRow, 7, &sImage);
-        m_pTemplates[nRow].m_cReserved48 = sImage;
+        m_pTemplates[nRow].m_cFilledPic = sImage;
 
-        m_pTemplates[nRow].m_nReserved64 = cTable.GetINTEntry(nRow, 8);
-        m_pTemplates[nRow].m_nReserved68 = cTable.GetINTEntry(nRow, 9);
-        m_pTemplates[nRow].m_nReserved72 = cTable.GetINTEntry(nRow, 10);
-        m_pTemplates[nRow].m_nReserved76 = cTable.GetINTEntry(nRow, 11);
-        m_pTemplates[nRow].m_nReserved80 = cTable.GetINTEntry(nRow, 12);
-        m_pTemplates[nRow].m_nReserved84 = cTable.GetINTEntry(nRow, 13);
-        m_pTemplates[nRow].m_nReserved88 = cTable.GetINTEntry(nRow, 14);
-        m_pTemplates[nRow].m_nReserved92 = cTable.GetINTEntry(nRow, 15);
-        m_pTemplates[nRow].m_nReserved96 = cTable.GetINTEntry(nRow, 16);
-        m_pTemplates[nRow].m_nReserved100 = cTable.GetINTEntry(nRow, 17);
-        m_pTemplates[nRow].m_nReserved104 = cTable.GetINTEntry(nRow, 18);
-        m_pTemplates[nRow].m_nReserved108 = cTable.GetINTEntry(nRow, 19);
-        m_pTemplates[nRow].m_nReserved112 = cTable.GetINTEntry(nRow, 20);
-        m_pTemplates[nRow].m_nReserved116 = cTable.GetINTEntry(nRow, 21);
-        m_pTemplates[nRow].m_nReserved120 = cTable.GetINTEntry(nRow, 22);
-        m_pTemplates[nRow].m_nReserved124 = cTable.GetINTEntry(nRow, 23);
-        m_pTemplates[nRow].m_nReserved128 = cTable.GetINTEntry(nRow, 24);
-        m_pTemplates[nRow].m_nReserved132 = cTable.GetINTEntry(nRow, 25);
-        m_pTemplates[nRow].m_nReserved136 = cTable.GetINTEntry(nRow, 26);
-        m_pTemplates[nRow].m_nReserved140 = cTable.GetINTEntry(nRow, 27);
-        m_pTemplates[nRow].m_nReserved144 = cTable.GetINTEntry(nRow, 28);
-        m_pTemplates[nRow].m_nReserved148 = cTable.GetINTEntry(nRow, 29);
-        m_pTemplates[nRow].m_nReserved152 = cTable.GetINTEntry(nRow, 30);
+        m_pTemplates[nRow].m_anColumns[0] = cTable.GetINTEntry(nRow, 8);
+        m_pTemplates[nRow].m_anColumns[1] = cTable.GetINTEntry(nRow, 9);
+        m_pTemplates[nRow].m_anColumns[2] = cTable.GetINTEntry(nRow, 10);
+        m_pTemplates[nRow].m_anColumns[3] = cTable.GetINTEntry(nRow, 11);
+        m_pTemplates[nRow].m_anColumns[4] = cTable.GetINTEntry(nRow, 12);
+        m_pTemplates[nRow].m_anColumns[5] = cTable.GetINTEntry(nRow, 13);
+        m_pTemplates[nRow].m_anColumns[6] = cTable.GetINTEntry(nRow, 14);
+        m_pTemplates[nRow].m_anColumns[7] = cTable.GetINTEntry(nRow, 15);
+        m_pTemplates[nRow].m_anColumns[8] = cTable.GetINTEntry(nRow, 16);
+        m_pTemplates[nRow].m_anColumns[9] = cTable.GetINTEntry(nRow, 17);
+        m_pTemplates[nRow].m_anColumns[10] = cTable.GetINTEntry(nRow, 18);
+        m_pTemplates[nRow].m_anColumns[11] = cTable.GetINTEntry(nRow, 19);
+        m_pTemplates[nRow].m_anColumns[12] = cTable.GetINTEntry(nRow, 20);
+        m_pTemplates[nRow].m_anColumns[13] = cTable.GetINTEntry(nRow, 21);
+        m_pTemplates[nRow].m_anColumns[14] = cTable.GetINTEntry(nRow, 22);
+        m_pTemplates[nRow].m_anColumns[15] = cTable.GetINTEntry(nRow, 23);
+        m_pTemplates[nRow].m_anColumns[16] = cTable.GetINTEntry(nRow, 24);
+        m_pTemplates[nRow].m_anColumns[17] = cTable.GetINTEntry(nRow, 25);
+        m_pTemplates[nRow].m_anColumns[18] = cTable.GetINTEntry(nRow, 26);
+        m_pTemplates[nRow].m_anColumns[19] = cTable.GetINTEntry(nRow, 27);
+        m_pTemplates[nRow].m_anColumns[20] = cTable.GetINTEntry(nRow, 28);
+        m_pTemplates[nRow].m_anColumns[21] = cTable.GetINTEntry(nRow, 29);
+        m_pTemplates[nRow].m_anColumns[22] = cTable.GetINTEntry(nRow, 30);
     }
 }
 

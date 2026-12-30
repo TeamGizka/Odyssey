@@ -79,9 +79,9 @@ public:
     unsigned char m_bSkipStatic;
     unsigned char m_bVisibleObjectsOnly;
     unsigned char m_bHitEmitterBounds;
-    unsigned char m_bReservedA7;
-    unsigned char m_bReservedA8;
-    unsigned char m_bReservedA9;
+    unsigned char m_bHitGeometry;
+    unsigned char m_bHitLights;
+    unsigned char m_bHitCollisions;
 };
 
 class SceneManager
@@ -457,13 +457,13 @@ public:
     RenderOptions m_RenderOptions;
     bool m_bAnimating;
     bool m_bBinsPopulated;
-    void* m_pReserved20;
-    float m_fReserved24;
+    void* m_pBlendTexture;
+    float m_fLODScale;
     float m_fMipMapLODBias;
     CAurTexture* m_pFilmNoiseTexture;
     CAurTexture* m_pDistortionTexture;
     CAurTexture* m_pAccumMaskTexture;
-    int m_nReserved38;
+    int m_nNumCameras;
     List<Gob*> m_lstCameras;
     List<int> m_alstVisible[NUM_RENDERABLE_BUCKETS];
     Gob m_FocusGob;
@@ -509,7 +509,7 @@ public:
     CAurTexture* m_pRimLightMap;
     Vector m_vSceneFocus;
     float m_fHighlightTime;
-    int m_nReserved488;
+    int m_nCameraFadeState;
     List<CAurRoom*> m_lstRooms;
     CAurRoom* m_pCurrentRoom;
     int m_nNeedRoomTypes;
@@ -564,14 +564,14 @@ public:
     TightList<Gob*> m_lstAnimatedObjects;
     TightList<Gob*> m_lstShadowedGobs;
     TightList<Gob*> m_lstNonShadowedGobs;
-    int m_nReserved8C;
+    int m_pRoomObject;
     Vector m_vPosition;
     Quaternion m_qOrientation;
     LoadedCallback m_pLoadedCallback;
     char m_sName[64];
     char m_nLoadState;
-    char m_bReservedF1;
-    char m_bReservedF2;
+    char m_bHasBackground;
+    char m_bAlwaysLoaded;
     char m_bLocal;
 };
 

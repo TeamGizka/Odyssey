@@ -84,10 +84,10 @@ public:
     int m_nSubtitle;                        // +16, the one shown now or next
     CExoString m_sSkipText;                 // +20
     CMovieBuffer m_cBuffer;                 // +32, nothing fills it on the PC
-    int m_nReserved44;                      // +44, not named yet
+    int m_pD3DDevice;                       // +44
     CInputTypeManager* m_pInputType;        // +48
-    int m_nReserved52;                      // +52, not named yet
-    float m_afReserved56[2];                // +56, not named yet
+    BOOL m_bMuted;                          // +52
+    float m_afVolumes[2];                   // +56
     float m_fFrameTime;                     // +64
     BOOL m_bPlaying;                         // +68
     BINK* m_pBink;                          // +72

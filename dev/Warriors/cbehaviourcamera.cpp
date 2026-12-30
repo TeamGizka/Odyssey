@@ -185,8 +185,8 @@ CCameraLooseFollow::CCameraLooseFollow(CAurObject* pCamera, CAurObject* pTarget)
     m_fMaxDistance = 9.0f;
     m_fClampDistance = 1.0f;
     m_fViewBorder = 1.5f;
-    m_fReserved168 = 4.0f;
-    m_fReserved172 = 1.0f;
+    m_fRotationSpring = 4.0f;
+    m_fHeightSpring = 1.0f;
     m_bTargetChanged = FALSE;
     m_bCenterOnTarget = TRUE;
     m_bCentering = FALSE;
@@ -665,7 +665,7 @@ void CCameraOnAStick::ChangeTarget(CAurObject* pTarget, BOOL bSnap)
     {
         Vector vDirection;
         Quaternion qOrientation = YawPitchRoll(0.0f, m_fPitch, 0.0f);
-        m_nReserved68 = 0;
+        m_bHasLastPosition = 0;
         m_pObject->SetOrientation(qOrientation);
         vDirection = qOrientation.zdir();
         vDirection.m_fZ = 0.0f;
@@ -917,16 +917,16 @@ CCameraKingdom::CCameraKingdom(CAurObject* pCamera, CAurObject* pTarget, float f
     m_fDesiredDistance = fDistance;
     m_fDesiredHeight = fHeight;
     m_fDesiredHeight = m_fDesiredHeight < KINGDOM_CAMERA_MAX_HEIGHT ? m_fDesiredHeight : KINGDOM_CAMERA_MAX_HEIGHT;
-    m_vReserved96 = Vector(0.0f, 0.0f, 0.0f);
+    m_vNearWallPosition = Vector(0.0f, 0.0f, 0.0f);
     m_fMinDistance = KINGDOM_CAMERA_MIN_DISTANCE;
     m_bOrbiting = FALSE;
     m_bTargetMoving = FALSE;
     m_fClipDistance = KINGDOM_CAMERA_CLIP_DISTANCE;
     m_bClipped = FALSE;
-    m_nReserved240 = 0;
+    m_bReset = 0;
     m_fOrbitSpeed = KINGDOM_CAMERA_MIN_ORBIT_SPEED;
     m_fOrbitDirection = 0.0f;
-    m_nReserved248 = 0;
+    m_bPlayerIdle = 0;
     m_vOrbitPosition = Vector(0.0f, 0.0f, 0.0f);
     m_nOrbitTarget = 0;
     Reset();
@@ -951,7 +951,7 @@ void CCameraKingdom::Reset()
     m_fDistance = m_fDesiredDistance;
     m_fHeight = m_fDesiredHeight;
     m_fYaw = 0.0f;
-    m_nReserved132 = 1;
+    m_bFirstUpdate = 1;
     m_bFixedHeight = TRUE;
     m_pParameters = NULL;
     Vector vPosition = m_pTarget->GetPosition();
@@ -962,10 +962,10 @@ void CCameraKingdom::Reset()
     m_bTargetMoving = FALSE;
     m_bClipped = FALSE;
     m_bTargetStrafing = FALSE;
-    m_vReserved96 = Vector(0.0f, 0.0f, 0.0f);
-    m_nReserved248 = 0;
+    m_vNearWallPosition = Vector(0.0f, 0.0f, 0.0f);
+    m_bPlayerIdle = 0;
     m_fClipDistance = KINGDOM_CAMERA_CLIP_DISTANCE;
-    m_nReserved240 = 1;
+    m_bReset = 1;
     m_fOrbitSpeed = KINGDOM_CAMERA_MIN_ORBIT_SPEED;
     m_vOrbitPosition = Vector(0.0f, 0.0f, 0.0f);
 }
@@ -1244,7 +1244,7 @@ void CCameraKingdom::PointToTarget(float fTimeStep)
         }
         else if (KingdomHandleInputWasCalled)
         {
-            m_nReserved164 = 0;
+            m_bAutoPitch = 0;
             m_fPitch -= fTilt;
         }
         if (m_fPitch < KINGDOM_CAMERA_MIN_PITCH)
@@ -1435,9 +1435,9 @@ Vector CCameraKingdom::GetCameraPosition(Vector vPosition, BOOL bInstant)
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer && pPlayer->GetStatus(STATUS_NEAR_WALL))
     {
-        if (!equal(m_vReserved96, Vector(0.0f, 0.0f, 0.0f)))
+        if (!equal(m_vNearWallPosition, Vector(0.0f, 0.0f, 0.0f)))
         {
-            vTarget = m_vReserved96;
+            vTarget = m_vNearWallPosition;
         }
     }
     Vector vOffset;
@@ -1480,7 +1480,7 @@ Vector CCameraKingdom::GetCameraPosition(Vector vPosition, BOOL bInstant)
     }
     float fGround = GetCameraGroundHeight(m_pTarget->GetPosition());
     vCamera.m_fZ = fGround + KINGDOM_CAMERA_MAX_HEIGHT;
-    m_nReserved240 = 0;
+    m_bReset = 0;
     vCamera = ClipCamera(vCamera);
     m_fHeight = m_fGroundHeight - vCamera.m_fZ;
     return vCamera;
@@ -1912,7 +1912,7 @@ CCameraTransition::CCameraTransition(CAurObject* pCamera, CAurObject* pTarget)
     m_pCamera = pCamera;
     m_pParameters = NULL;
     m_bActive = FALSE;
-    m_nReserved84 = 0;
+    m_nBlendTime = 0;
     m_fElapsed = 0.0f;
     m_bToHeadCam = FALSE;
     m_bFadeTarget = FALSE;

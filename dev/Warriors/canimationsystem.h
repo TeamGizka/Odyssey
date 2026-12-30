@@ -101,10 +101,10 @@ public:
 class CAnimationList
 {
 public:
-    CAnimationList() : m_oidObject(CObjectId::INVALID_OID), m_nReserved4(0) {}
+    CAnimationList() : m_oidObject(CObjectId::INVALID_OID), m_nCurrentAnimation(0) {}
 
     CObjectId m_oidObject;                  // +0
-    int m_nReserved4;                       // +4, not named yet
+    int m_nCurrentAnimation;                // +4
     CExoArrayList<CAnimation*> m_lAnimations; // +8
 };
 

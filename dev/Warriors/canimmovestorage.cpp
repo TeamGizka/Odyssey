@@ -35,7 +35,7 @@ CAnimMoveStorage::CAnimMoveStorage()
     m_nMoveVisualEffectId = -1;
     m_bUnblockable = FALSE;
     m_bWeaponStreak = 0;
-    m_fReserved144 = -1.0f;
-    m_nReserved148 = 0;
-    m_nReserved152 = 0;
+    m_fTransitionTime = -1.0f;
+    m_nBlendType = 0;
+    m_nStartFrame = 0;
 }

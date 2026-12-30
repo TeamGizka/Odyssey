@@ -296,7 +296,7 @@ CharInfo* CFontCache::PutInCache(const CharPair& cPair)
     cInfo.m_nABCWidthC = -1;
     cInfo.m_cPair = cPair;
     cInfo.m_nCacheState = FONTCACHE_CHAR_NOT_LOADED;
-    cInfo.m_nReserved24 = 0;
+    cInfo.m_nReferences = 0;
     int bNewCell = FALSE;
     if (m_nUsedCells < m_nMaxCells)
     {

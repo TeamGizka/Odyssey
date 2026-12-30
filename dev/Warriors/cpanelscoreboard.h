@@ -72,9 +72,9 @@ public:
 // PC 0x0047A350
 inline void CManagerWarriors::ShowScoreBoard(int nBoard)
 {
-    m_pPanel116 = new CPanelScoreBoard(this, nBoard);
-    AddPanel(m_pPanel116, GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
-    m_pPanel116->SetWantsInput(TRUE);
+    m_pScoreBoard = new CPanelScoreBoard(this, nBoard);
+    AddPanel(m_pScoreBoard, GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
+    m_pScoreBoard->SetWantsInput(TRUE);
 }
 
 #endif

@@ -77,7 +77,7 @@ CGuiChapterScreen::CGuiChapterScreen(CManagerWarriors* pManager, CResRef& cLayou
     InitControl(m_lblText, "LabelText", TRUE);
     StopLoadFromLayout();
     m_lblText.SetVisible(FALSE);
-    m_nReserved3312 = 0;
+    m_bFinished = 0;
     CGuiManager::m_MouseInfo.ShowMouseCursor();
 }
 
@@ -145,7 +145,7 @@ void CGuiChapterScreen::OnSkip(CGuiControl* pControl, long nParam)
 void CGuiChapterScreen::Display(STRREF nTitle, STRREF nText, const CExoString& sSound, float fScrollSpeed, BOOL bSkippable, CResRef cBackground, BOOL bOverrideTitleColor, const Vector& vTitleColor, BOOL bOverrideTextColor, const Vector& vTextColor, BOOL bCenter)
 {
     m_bSkippable = bSkippable;
-    m_nReserved3304 = -1;
+    m_nScrollLine = -1;
     m_lblTitle.m_cText.m_cParams.SetStrRef(nTitle);
     if (bOverrideTitleColor)
     {

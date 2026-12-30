@@ -59,11 +59,11 @@ public:
     CGuiLabel m_lblLogo;                    // +1264
     CGuiLabel m_lblHint;                    // +1760
     CGuiLabel m_lblSkip;                    // +2256
-    CGuiLabel m_lblReserved2752;            // +2752, in no layout
+    CGuiLabel m_lblButtonX;                 // +2752, in no layout
     CGuiLabel m_lblLoading;                 // +3248
     CGuiLabel m_lblSubtitle;                // +3744
     BOOL m_bThreadedMovie;                   // +4240
-    int m_nReserved4244;                    // +4244, not named yet
+    int m_nMovieState;                      // +4244
     int m_nScreenIndex;                     // +4248
     int GetScreenIndex() { return m_nScreenIndex; }
     int m_nMovieIndex;                      // +4252, the strref of the hint shown
@@ -71,7 +71,7 @@ public:
     CExoArrayList<CResRef> m_lCompleteScripts;// +4268, run as the movies end
     unsigned long m_nHintsUsed;             // +4280
     CExoString m_sAreaTag;                  // +4284
-    int m_nReserved4296;                    // +4296, not named yet
+    int m_nHintTime;                        // +4296
     BOOL m_bSkipped;                         // +4300
     CGamePause* m_pGamePause;               // +4304
     void* m_hMovieThread;                   // +4308

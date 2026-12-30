@@ -286,9 +286,9 @@ CPanelStore::CPanelStore(CManagerWarriors* pManager)
 CPanelStore::~CPanelStore()
 {
     delete m_pChapterPrices;
-    if (m_pManager->AsWarriorsManager()->m_pPanel100 != NULL)
+    if (m_pManager->AsWarriorsManager()->m_pCurrentSelectedObject != NULL)
     {
-        ((CPanelCurrentSelectedObject*)m_pManager->AsWarriorsManager()->m_pPanel100)->Pulse();
+        ((CPanelCurrentSelectedObject*)m_pManager->AsWarriorsManager()->m_pCurrentSelectedObject)->Pulse();
     }
     if (m_bMadeHelpBar && g_pAppBase->GetGuiManager()->GetPanel(PANEL_HELP_BAR) != NULL)
     {

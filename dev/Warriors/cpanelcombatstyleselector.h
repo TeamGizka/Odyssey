@@ -148,8 +148,8 @@ public:
 // PC 0x004ACE90
 inline void CManagerWarriors::NewCombatStyleSelector()
 {
-    m_pPanel108 = new CPanelCombatStyleSelector1(this);
-    AddPanel(m_pPanel108, 0, TRUE);
+    m_pCombatStyleSelector = new CPanelCombatStyleSelector1(this);
+    AddPanel(m_pCombatStyleSelector, 0, TRUE);
 }
 
 #endif

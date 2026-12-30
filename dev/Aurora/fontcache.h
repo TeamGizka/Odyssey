@@ -112,7 +112,7 @@ struct CharInfo
     char m_nABCWidthC;
     ListNode* m_pListNode;
     unsigned int m_nBitmapOffset;
-    int m_nReserved24;
+    int m_nReferences;
     unsigned char m_nPage;
 };
 
@@ -167,7 +167,7 @@ struct FontInfo
     char* m_szFontInfoFile;
     char* m_szBitmapFile;
     unsigned char m_nHeight;
-    int m_nReserved;
+    int m_nWidth;
 };
 
 struct CompareBytes

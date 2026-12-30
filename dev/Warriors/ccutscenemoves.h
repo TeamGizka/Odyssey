@@ -28,7 +28,7 @@ public:
     int m_nEffect;                          // +16
     int m_nEffectParam;                     // +20
     float m_fEffectDuration;                // +24
-    int m_nReserved28;                      // +28, not named yet, starts as -1
+    int m_nLastAnimation;                   // +28, starts as -1
     BOOL m_bWaiting;                         // +32
     BOOL m_bInterruptible;                   // +36
     BOOL m_bInterrupts;                      // +40

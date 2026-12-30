@@ -86,19 +86,19 @@ struct CSoundWave
     char m_szName[32];                      // +0
     CWaveBankData* m_pWaveBankData;         // +32
     unsigned int m_nWave;                   // +36, in the wave bank
-    int m_nReserved40;                      // +40, not named yet
+    int m_nWeight;                          // +40
 };
 
 // The properties of a wave of a cue (356 bytes); a line of the bank file that starts with the letters given fills each group
 struct _PCSoundSound
 {
-    int m_nReserved0[4];                    // +0, "3", not named yet
+    int m_anCone[4];                        // +0, "3"
     float m_fMinDistance;                   // +16
     float m_fMaxDistance;                   // +20
-    float m_fReserved24;                    // +24, not named yet
+    float m_fDistanceFactor;                // +24
     float m_fRolloff;                       // +28, name inferred: over the distance the volume falls by it
-    float m_fReserved32;                    // +32, not named yet
-    float m_fReserved36;                    // +36, not named yet
+    float m_fDopplerFactor;                 // +32
+    float m_fRolloffCurve;                  // +36
     int m_nPitchEnvelope[3];                // +40, "PE"
     int m_nPitchChange[7];                  // +52, "PI"
     int m_nVolumeCurve[7];                  // +80, "V"
@@ -111,16 +111,16 @@ struct _PCSoundSound
     int m_nCategory;                        // +268, -1 when it has none
     int m_nVolume;                          // +272
     int m_nVolumeChange;                    // +276, name inferred: added to the volume
-    int m_nReserved280;                     // +280, not named yet
-    int m_nReserved284;                     // +284, not named yet
-    int m_anReserved288[2];                 // +288, two values of the bank text, not named yet
+    int m_nBasePitch;                       // +280
+    int m_nPriority;                        // +284
+    int m_anMixBinVolumes[2];               // +288, two values of the bank text
     int m_nLastWave;                        // +296, the wave played last
     int m_nPitch;                           // +300
-    int m_anReserved304[3];                 // +304, three values of the bank text, not named yet
+    int m_anVariationLimits[3];             // +304, three values of the bank text
     int m_nDelay;                           // +316, before it is played again
     int m_nLoadDelay;                       // +320, name inferred: given to SOUNDAPI_LoadSoundDelay
     int m_nLoopCount;                       // +324
-    int m_nReserved328;                     // +328, not named yet
+    int m_nMaxLoopCount;                    // +328
     int m_nNumWaves;                        // +332
     CSoundWave* m_pWaves;                   // +336
     int m_nWaveOrder;                       // +340
@@ -133,7 +133,7 @@ struct _PCSoundSound
     bool m_bAmplitude;                      // +350
     bool m_bMultiFilter;                    // +351
     bool m_bMarker;                         // +352
-    bool m_bReserved353;                    // +353, not named yet
+    bool m_bNewWaveOnLoop;                  // +353
 };
 
 // How the music changes from one variation to another (24 bytes)
@@ -195,7 +195,7 @@ public:
     unsigned int m_nVariation;              // +0, the variation selected
     unsigned int m_nCue;                    // +4
     unsigned long m_nSoundBank;             // +8
-    bool m_bReserved12;                     // +12, not named yet
+    bool m_bInteractive;                    // +12
     bool m_bTransitions;                    // +13
     int m_nVariationOrder;                  // +16
     int m_nNumVariations;                   // +20
@@ -217,7 +217,7 @@ struct _PCSoundCue
     CWaveData* m_pWave;                     // +8
     unsigned long m_nNotification;          // +12
     int m_nVolume;                          // +16
-    bool m_bReserved20;                     // +20, not named yet
+    bool m_bDuplicated;                     // +20
     bool m_bDelayed;                        // +21
     bool m_bStreamed;                       // +22
     bool m_bOneShot;                        // +23, name inferred: a copy that is freed when it stops
@@ -268,14 +268,14 @@ struct CSoundBankData
     CExoArrayList<_PCSoundSound*> m_lProperties; // +44
     CExoArrayList<_PCSoundCue*> m_lCues;    // +56
     CExoArrayList<_PCSoundCue*> m_lOneShotCues; // +68, name inferred: cues that are freed when they stop
-    bool m_bReserved80;                     // +80, not named yet
-    bool m_bReserved81;                     // +81, not named yet
+    bool m_bNotificationRegistered;         // +80
+    bool m_bVoiceOverNotificationRegistered; // +81
 };
 
 // The waves a wave bank holds (44 bytes)
 struct CWaveBankData
 {
-    unsigned char m_pReserved0[32];         // +0, not named yet
+    unsigned char m_szName[32];             // +0
     unsigned int m_nNumWaves;               // +32
     struct CWaveData* m_pWaves;             // +36
     bool m_bStreamed;                       // +40, the waves are read from the file while they play
@@ -286,13 +286,13 @@ struct CWaveBankData
 struct CWaveData
 {
     char m_szFileName[256];                 // +0
-    short m_nReserved256;                   // +256, not named yet
-    char m_nReserved258;                    // +258, not named yet
-    char m_nReserved259;                    // +259, not named yet
-    int m_nReserved260;                     // +260, not named yet
-    int m_nReserved264;                     // +264, not named yet
-    int m_nReserved268;                     // +268, not named yet
-    int m_nReserved272;                     // +272, not named yet
+    short m_nSampleRate;                    // +256
+    char m_nChannels;                       // +258
+    char m_nBytesPerSample;                 // +259
+    int m_nLoopLength;                      // +260
+    int m_nLoopStart;                       // +264
+    int m_nInstances;                       // +268
+    BOOL m_bLoaded;                         // +272
     unsigned long m_nSound;                 // +276
     unsigned long m_nLastUsed;              // +280
 };
@@ -312,7 +312,7 @@ public:
     void* m_pBuffer;                        // +4
     FILE* m_pFile;                          // +8
     CExoString m_sName;                     // +12
-    int m_nReserved24;                      // +24, not named yet
+    int m_nReferences;                      // +24
     BOOL m_bVoiceOver;                       // +28
     BOOL m_bPrepared;                        // +32, the voice data is ready to play
 };
@@ -362,7 +362,7 @@ public:
     CSoundBankData* m_pData;                // +8
     BOOL m_bLoaded;                          // +12
     CExoString m_sName;                     // +16
-    int m_nReserved28;                      // +28, not named yet
+    int m_nReferences;                      // +28
     BOOL m_bVoiceOver;                       // +32
 };
 class CVOSoundBank
@@ -617,12 +617,12 @@ public:
     bool m_bRestartCues;                    // +540
     CExoArrayList<_PCSoundDelay*> m_lDelayedCues; // +544
     unsigned long m_nLastDelayUpdate;       // +556
-    CExoArrayList<_PCSoundCue*> m_lReserved560; // +560, not named yet: these cues are not freed when they stop
-    CExoArrayList<CSoundBank*> m_lReserved572; // +572, not named yet: the banks of the cues in m_lReserved560
+    CExoArrayList<_PCSoundCue*> m_lStreamedCues; // +560, these cues are not freed when they stop
+    CExoArrayList<CSoundBank*> m_lStreamedCueBanks; // +572, the banks of the cues in m_lStreamedCues
     CExoArrayList<CSoundSource*> m_lOneShotSources; // +584
     CExoArrayList<_PCWaveSlowStop*> m_lSoundFades; // +596
     BOOL m_bAudioStarted;                    // +608
-    unsigned char m_pReserved612[4];        // +612, not named yet
+    int m_nListenerRoom;                    // +612
     Vector m_vListenerPosition;             // +616
     Vector m_vListenerFront;                // +628
     Vector m_vListenerUp;                   // +640
@@ -635,7 +635,7 @@ public:
     float m_fMusicVolumeSetting;            // +676, as it was set, before it is scaled
     unsigned short m_nNormalMusicState;     // +680
     unsigned short m_nNextMusicState;       // +682
-    int m_nReserved684;                     // +684, not named yet
+    BOOL m_bHeadphones;                     // +684
     CSoundCueBank* m_pSoundCues;            // +688
     unsigned int m_nNumSoundCues;           // +692
     CSoundBank* m_pSoundBanks;              // +696
@@ -655,7 +655,7 @@ public:
     unsigned short m_nMusicState;           // +752
     unsigned short m_nCombatMusicState;     // +754
     int m_nMusicVariation;                  // +756
-    unsigned char m_pReserved760[4];        // +760, not named yet
+    int m_nMusicVariationState;             // +760
     int m_nPauseCount;                      // +764
     BOOL m_bAmbientPaused;                   // +768
     int m_nMusicPauseCount;                 // +772
@@ -663,17 +663,17 @@ public:
     BOOL m_bDisableMusicStateChanges;        // +780
     int m_nEnvironment;                     // +784
     int m_nAreaEnvironment;                 // +788, of the trigger the player stands in
-    int m_nReserved792;                     // +792, not named yet
-    int m_nReserved796;                     // +796, not named yet
-    float m_fReserved800;                   // +800, not named yet
-    float m_fReserved804;                   // +804, not named yet
-    float m_fReserved808;                   // +808, not named yet
+    int m_nNextEnvironment;                 // +792
+    int m_nEnvironmentTime;                 // +796
+    float m_fObstructionStrength;           // +800
+    float m_fOcclusionStrength;             // +804
+    float m_fExclusionStrength;             // +808
     int m_nObstructionVolume;               // +812
-    float m_fReserved816;                   // +816, not named yet
+    float m_fObstructionLFRatio;            // +816
     unsigned int m_nObstructionTime;        // +820, spent on the obstruction in this update
     unsigned int m_nObstructionVoice;       // +824, the voice the next update starts with
     int m_nObstructionStep;                 // +828
-    BOOL m_bReserved832;                     // +832, not named yet: the sounds stay paused while it is set
+    BOOL m_bHoldPaused;                      // +832, the sounds stay paused while it is set
     CExoArrayList<CSoundCue*> m_l2DSoundCues; // +836
     CSoundCue m_cMusicCue;                  // +848
     unsigned long m_nFadeOutSound;          // +940, the music that fades out
@@ -696,9 +696,9 @@ public:
     CEnvironmentalAudioPreset* m_pEnvironment; // +1096
     CExoArrayList<CSoundSet*> m_lSoundSets; // +1100
     CExoArrayList<CVOSoundBank*> m_lVOSoundBanks; // +1112
-    int m_nReserved1124;                    // +1124, not named yet
+    int m_hUpdateThread;                    // +1124
     CSoundLimiter m_cSoundLimiter;          // +1128
-    int m_nReserved1228;                    // +1228, not named yet
+    int m_nNumLimitedCues;                  // +1228
 };
 
 // A source of sounds in the world: the declaration the game objects need (48 bytes).

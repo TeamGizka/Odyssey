@@ -587,7 +587,7 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
     Vector vSafe(fX, fY, fZ);
     if (AsCPlayerCreature())
     {
-        AsCPlayerCreature()->m_nReserved4828 = bIgnoreCreatures;
+        AsCPlayerCreature()->m_bIgnoreCreatures = bIgnoreCreatures;
     }
     CWalkHitInfo cHitInfo;
     cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_WALKABLE;
@@ -595,14 +595,14 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
     {
         if (AsCPlayerCreature())
         {
-            AsCPlayerCreature()->m_nReserved4828 = FALSE;
+            AsCPlayerCreature()->m_bIgnoreCreatures = FALSE;
         }
         g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Jumping To Point:Cannot find safe point\n");
         return ACTION_FAILED;
     }
     if (AsCPlayerCreature())
     {
-        AsCPlayerCreature()->m_nReserved4828 = FALSE;
+        AsCPlayerCreature()->m_bIgnoreCreatures = FALSE;
     }
     CExoDebug* pExoDebug = g_pExoBase->GetExoDebug();
     pExoDebug->m_sLogString.DummyFormat("Jumping To Point: %s found safe point at %f %f\n", m_sTag.CStr(), vSafe.m_fX, vSafe.m_fY);

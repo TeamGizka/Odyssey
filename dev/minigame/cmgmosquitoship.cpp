@@ -193,7 +193,7 @@ int CMGMosquitoShip::FireSpecial()
         }
         else
         {
-            CPanelMGInGameStats* pPanel = (CPanelMGInGameStats*)g_pAppBase->GetGuiManager()->m_pPanel132;
+            CPanelMGInGameStats* pPanel = (CPanelMGInGameStats*)g_pAppBase->GetGuiManager()->m_pMGInGameStats;
 
             pPanel->SetChiIsPulsing(TRUE);
             g_pExoSound->Play2DOneShotCue("mg_nochi", SOUND_CUE_DEFAULT_FLAGS);

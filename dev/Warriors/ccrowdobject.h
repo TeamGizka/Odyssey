@@ -134,8 +134,8 @@ public:
     CCrowdGoal* m_pGoal;                    // +92
     float m_fDistanceMoved;                 // +96, since the last height test
     CAnimBaseHead* m_pAnimBase;             // +100
-    int m_nReserved104;                     // +104, not named yet
-    int m_nReserved108;                     // +108, not named yet
+    int m_nAnimationType;                   // +104
+    int m_nPreviousState;                   // +108
     CCreatureAppearance* m_pAppearance;     // +112
 };
 
@@ -182,7 +182,7 @@ public:
     float m_fRadius;                        // +148
     int m_nPoints;                          // +152
     Vector m_vPlayerPosition;               // +156
-    float m_fReserved168;                   // +168, not named yet
+    float m_fGoalRadius;                    // +168
     CCrowdGoal m_cGoals[CROWD_MAX_GOALS];   // +172
     CCrowdVehicle m_cVehicles[CROWD_MAX_VEHICLES];  // +1012
     int m_nVehicles;                        // +7972

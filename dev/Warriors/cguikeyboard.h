@@ -77,7 +77,7 @@ public:
     CGuiObject* m_pCancelObject;            // +5976
     PFNKEYBOARDEVENT m_pfnDone;             // +5980
     PFNKEYBOARDEVENT m_pfnCancel;           // +5984
-    int m_nReserved5988;                    // +5988, not named yet
+    int m_nMaxLength;                       // +5988
     BOOL m_bFemale;                          // +5992
     BOOL m_bTriggerPressed;                  // +5996
     BOOL m_bSymbolsEnabled;                  // +6000

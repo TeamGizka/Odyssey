@@ -52,15 +52,15 @@ void CMGPlayerShip::Reset()
     m_nNumShots = 0;
     m_nNumKills = 0;
     m_fMoveSpeed = 0.0f;
-    m_nReserved216 = 0;
-    m_nReserved220 = 0;
+    m_nSpeedLevel = 0;
+    m_nHealthLevel = 0;
     m_fHealth = 0.0f;
     m_fBaseArmor = 0.0f;
     m_fMaxHealth = 0.0f;
-    m_nReserved240 = 0;
+    m_nSpecialAmmo = 0;
     m_nAirLevel = 0;
     m_nGroundLevel = 0;
-    m_nReserved252 = 0;
+    m_nSpecialLevel = 0;
     m_bInvisible = false;
     m_fMaxRoll = 0.0f;
     m_fTurnRate = 0.0f;
@@ -78,7 +78,7 @@ void CMGPlayerShip::Reset()
     m_fReticleScale = 1.0f;
     m_nNumDeaths = 0;
     m_nChi = MGSHIP_MAX_CHI;
-    m_nReserved656 = 0;
+    m_nChiTime = 0;
     m_fModelScale = 1.0f;
     m_nLives = 1;
 }
@@ -205,9 +205,9 @@ void CMGPlayerShip::Update(float fDeltaTime)
         m_cEngineSound.SetPosition(m_pModel->GetPosition());
     }
 
-    if (m_cReserved540.IsPlaying())
+    if (m_cThrustSound.IsPlaying())
     {
-        m_cReserved540.SetPosition(m_pModel->GetPosition());
+        m_cThrustSound.SetPosition(m_pModel->GetPosition());
     }
 
     switch (m_nState)
@@ -304,7 +304,7 @@ void CMGPlayerShip::Update(float fDeltaTime)
             m_fRadius = m_fModelRadius;
             m_nAirLevel = 0;
             m_nGroundLevel = 0;
-            m_nReserved252 = 0;
+            m_nSpecialLevel = 0;
         }
         else
         {
@@ -340,7 +340,7 @@ void CMGPlayerShip::Update(float fDeltaTime)
 
     case MGOBJECT_STATE_INACTIVE:
         m_cEngineSound.Stop(TRUE);
-        m_cReserved540.Stop(TRUE);
+        m_cThrustSound.Stop(TRUE);
         ((Camera*)g_pMiniGame->m_pCamera)->SetupRenderTransforms();
         ((Camera*)g_pMiniGame->m_pCamera)->UnSetupRenderTransforms();
         Activate();
@@ -567,7 +567,7 @@ void CMGPlayerShip::SpiralDown(float fDeltaTime)
 
         if (fabs(m_fPitch - m_fTargetPitch) < 0.1f)
         {
-            m_cReserved540.Stop(TRUE);
+            m_cThrustSound.Stop(TRUE);
             m_cEngineSound.Stop(TRUE);
         }
     }
@@ -583,7 +583,7 @@ void CMGPlayerShip::Activate()
 
     vPosition = CMGTimeLine::GeneratePosition(MGPOSITION_BOTTOM_CENTER, m_fRadius);
 
-    m_cReserved540.Stop(TRUE);
+    m_cThrustSound.Stop(TRUE);
     m_cEngineSound.Stop(TRUE);
     g_pExoSound->Play3DCue(&m_cEngineSound, m_sEngineSound, m_pModel->GetPosition(), SOUND_CUE_DEFAULT_FLAGS);
     m_nState = MGOBJECT_STATE_SPAWNING;
@@ -594,7 +594,7 @@ void CMGPlayerShip::Activate()
     m_pModel->AttachToScene(g_pScene, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
     m_pModel->SetObjectScale(m_fModelScale, true);
 
-    CPanelMGInGameStats* pPanel = (CPanelMGInGameStats*)g_pAppBase->GetGuiManager()->m_pPanel132;
+    CPanelMGInGameStats* pPanel = (CPanelMGInGameStats*)g_pAppBase->GetGuiManager()->m_pMGInGameStats;
 
     m_pModel->PlayAnimation("pause", 1.0f, 0, 0.0f, -1.0f, NULL);
     PlayDamageAnimation();
@@ -605,7 +605,7 @@ void CMGPlayerShip::Activate()
 // PC 0x00689310
 void CMGPlayerShip::UpdateStats()
 {
-    CPanelMGInGameStats* pPanel = (CPanelMGInGameStats*)g_pAppBase->GetGuiManager()->m_pPanel132;
+    CPanelMGInGameStats* pPanel = (CPanelMGInGameStats*)g_pAppBase->GetGuiManager()->m_pMGInGameStats;
 
     if (pPanel != NULL)
     {

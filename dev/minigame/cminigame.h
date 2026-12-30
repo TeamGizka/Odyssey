@@ -166,14 +166,14 @@ public:
     int m_nNumRooms;                        // +816
     CResGFF m_cResGFF;                      // +820
     CResStruct m_cResStruct;                // +980
-    unsigned char m_bReserved984;           // +984, not named yet
-    bool m_bReserved985;                    // +985, not named yet
+    unsigned char m_bEndGame;               // +984
+    bool m_bPaused;                         // +985
     CResRef m_cTimeLineResRef;              // +986
     CResRef m_cResRef;              // +1002
     CAurCamera* m_pCamera;                  // +1020
     float m_fNearClip;                      // +1024
     float m_fFarClip;                       // +1028
-    int m_nReserved1032;                    // +1032, not named yet
+    int m_nCameraMode;                      // +1032
     CResRef m_cMusic;                       // +1036
     Vector m_vCameraOrientation;            // +1052
     Vector m_vCameraStart;                  // +1064
@@ -205,7 +205,7 @@ public:
     bool m_bExiting;                        // +174817, the ships leave the screen
     CExoString m_sAmbientSound;             // +174820
     CSoundCue m_cAmbientSound;              // +174832
-    CSoundCue m_cReserved174924;            // +174924, not named yet
+    CSoundCue m_cMusicCue;                  // +174924
     float m_pfElementDamageFactors[2];      // +175016, name inferred: damage to the element after and before the own
     CMiniGameStats m_cStats;                // +175024
     CResRef m_cEndMovie;                    // +175104

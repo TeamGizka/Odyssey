@@ -69,8 +69,8 @@ public:
     float m_fMinDistance;                   // +156
     float m_fMaxDistance;                   // +160
     float m_fViewBorder;                    // +164, from the side planes of the view
-    float m_fReserved168;                   // +168, not named yet
-    float m_fReserved172;                   // +172, not named yet
+    float m_fRotationSpring;                // +168
+    float m_fHeightSpring;                  // +172
     BOOL m_bCenterOnTarget;                 // +176, asked for
     BOOL m_bCentering;                      // +180, on its way
     BOOL m_bTargetChanged;                  // +184
@@ -102,8 +102,8 @@ public:
 
     SafePointer<CAurObject> m_pTarget;      // +56
     CAurObject* m_pCamera;                  // +60
-    int m_nReserved64;                      // +64, not named yet
-    int m_nReserved68;                      // +68, not named yet
+    int m_nLastUpdateTime;                  // +64
+    BOOL m_bHasLastPosition;                // +68
     Quaternion m_qLastOrientation;          // +72
     Vector m_vLastPosition;                 // +88
     Vector m_vInitialPosition;              // +100

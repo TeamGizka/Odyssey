@@ -120,7 +120,7 @@ public:
 
     _XINPUT_STATE m_cState;                 // +0
     _XINPUT_STATE m_cLastState;             // +28
-    unsigned char m_pReserved56[32];        // +56, not named yet
+    unsigned char m_cCapabilities[32];      // +56
     InputSettings m_cInputSettings;         // +88
     IDirectInputDevice8* m_pKeyboard;       // +13048, NULL while the port is empty
     unsigned char* m_pKeyState;             // +13052
@@ -128,12 +128,12 @@ public:
     DIMOUSESTATE* m_pMouseState;            // +13060
     IDirectInputDevice8* m_pJoystick;       // +13064
     DIJOYSTATE* m_pJoyState;                // +13068
-    int m_pReserved13072[4][3];             // +13072, not named yet
+    int m_aStickRanges[4][3];               // +13072
     float m_fDeadZoneLX;                    // +13120
     float m_fDeadZoneLY;                    // +13124
     float m_fDeadZoneRX;                    // +13128
     float m_fDeadZoneRY;                    // +13132
-    unsigned char m_pReserved13136[72];     // +13136, not named yet
+    unsigned char m_cFeedback[72];          // +13136
     unsigned long m_nLeftDuration;          // +13208, how long the motors run
     unsigned long m_nRightDuration;         // +13212
     unsigned long m_nLeftStartTime;         // +13216
@@ -193,7 +193,7 @@ public:
     DIMOUSESTATE m_cMouseState;             // +528
     DIDEVICEINSTANCE m_cJoystickInfo;       // +544
     IDirectInputEffect* m_pEffect;          // +1124, the rumble of a joystick
-    int m_nReserved1128;                    // +1128, not named yet
+    int m_nNumEffects;                      // +1128
     DIJOYSTATE m_cJoyState;                 // +1132
     int m_nNumJoysticks;                    // +1212
     IDirectInput8* m_pDirectInput;          // +1216
@@ -202,7 +202,7 @@ public:
     IDirectInputDevice8* m_pJoystick;       // +1228
     CXbGamepad m_aGamepads[NUM_GAMEPADS];   // +1232
     int m_anActiveGamepads[NUM_PLAYERS];    // +54128, or -1
-    int m_nReserved54136;                   // +54136, not named yet
+    int m_nLastActiveGamepad;               // +54136
     int m_nNumGamepads;                     // +54140
     unsigned long m_nOpenGamepads;          // +54144, a bit for each port
     int m_nLastGamepad;                     // +54148, that selected in the menus

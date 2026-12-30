@@ -38,10 +38,10 @@ public:
     }
     virtual BOOL SetSpeedOrAccel(int nType, float fValue);
 
-    float m_fReserved88;                    // +88, not named yet
-    float m_fReserved92;                    // +92, not named yet
-    float m_fReserved96;                    // +96, not named yet
-    float m_fReserved100;                   // +100, not named yet
+    float m_fWalkSpeed;                     // +88
+    float m_fRunSpeed;                      // +92
+    float m_fWalkAcceleration;              // +96
+    float m_fRunAcceleration;               // +100
 };
 
 #endif

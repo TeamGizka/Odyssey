@@ -20,8 +20,8 @@ public:
     void OnOk(CGuiControl* pControl, long nParam);
     void SetImage(CExoString sImage);
 
-    CGuiLabel m_lblReserved212;             // +212, not in the layout
-    CGuiLabel m_lblReserved708;             // +708, not in the layout
+    CGuiLabel m_lblTitle;                   // +212, not in the layout
+    CGuiLabel m_lblText;                    // +708, not in the layout
     CGuiLabel m_lblContinue;                // +1204
     CGuiLabel m_lblImage;                   // +1700
     CGamePause m_cGamePause;                // +2196

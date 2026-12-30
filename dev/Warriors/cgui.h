@@ -482,9 +482,9 @@ public:
     static CExoString FULLSCREEN_BGS[GUI_FULLSCREEN_BG_COUNT];
     static CGuiMouseInfo m_MouseInfo;
 
-    int m_nUnused4;
+    int m_nCursorState;
     BOOL m_bNeedToDraw;
-    int m_nUnused12;
+    int m_nDrawCount;
     short m_nScreenWidth;
     short m_nScreenHeight;
     unsigned char m_nBackgroundPanels;

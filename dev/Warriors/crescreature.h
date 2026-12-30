@@ -54,7 +54,7 @@ public:
     CExoString m_sTag;                      // +180
     CResRef m_cConversation;                // +192
     unsigned char m_nGender;                // +208
-    int m_nReserved212;                     // +212, not named yet
+    int m_nSubtype;                         // +212
     int m_nHealth;                          // +216
     int m_nChi;                             // +220
     int m_nFocus;                           // +224
@@ -63,10 +63,10 @@ public:
     int m_nHeadType;                        // +236
     Vector m_vDecalTint;                    // +240
     int m_nRank;                            // +252
-    unsigned char m_pReserved256[8];        // +256, not named yet
+    unsigned char m_pSpells[8];             // +256
     CExoString m_sSoundSet;                 // +264
     int m_nExperienceValue;                 // +276
-    int m_nReserved280;                     // +280, not named yet
+    int m_nCombatTemplate;                  // +280
     CResStaticScriptArray m_aScripts;       // +284
     CResCreatureStyle m_aStyles[CREATURE_MAX_STYLES]; // +404
     int m_nAutoBalance;                     // +804

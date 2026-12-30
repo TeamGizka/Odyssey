@@ -312,9 +312,9 @@ void GenericVertexConv(const unsigned char* pXbVertices, MdlNodeTriMesh* pNode)
     pNode->m_nTexCoord2Offset = anPcOffset[3];
     pNode->m_nTexCoord3Offset = anPcOffset[4];
     pNode->m_TangentBases = anPcOffset[7];
-    pNode->m_nReservedDC = anPcOffset[8];
-    pNode->m_nReservedE0 = anPcOffset[9];
-    pNode->m_nReservedE4 = anPcOffset[10];
+    pNode->m_TangentBases1 = anPcOffset[8];
+    pNode->m_TangentBases2 = anPcOffset[9];
+    pNode->m_TangentBases3 = anPcOffset[10];
     pNode->m_nAlphaOffset = anPcOffset[11];
     pNode->m_nVertexStride = VERT_STRIDE_CONVERTED;
     if (pSkin != NULL)

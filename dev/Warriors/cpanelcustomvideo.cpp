@@ -1616,9 +1616,9 @@ void CPanelCustomVideo::OnSaveAndExit(CGuiControl* pControl, long nParam)
         RenderSystem::ApplySettings(&m_cSettings);
         m_cSettings.Save();
     }
-    if (m_pManager->AsWarriorsManager()->GetPanel100() != NULL)
+    if (m_pManager->AsWarriorsManager()->GetCurrentSelectedObject() != NULL)
     {
-        m_pManager->AsWarriorsManager()->GetPanel100()->ResChangeUpdate();
+        m_pManager->AsWarriorsManager()->GetCurrentSelectedObject()->ResChangeUpdate();
     }
     if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector() != NULL)
     {

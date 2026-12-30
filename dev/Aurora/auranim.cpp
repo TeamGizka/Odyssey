@@ -2486,7 +2486,7 @@ void PartCloth::DoCollisions()
                 if (pGob->GetObjectFlags(Gob::GOB_FLAG_HAS_COLLISIONS) && pGob != m_pAurObject)
                 {
                     Vector vCenter = m_pPositions[pNode->m_nCenterVertex];
-                    if ((vCenter - pGob->m_vPosition) * (vCenter - pGob->m_vPosition) < (pGob->m_fReserved1E8 + pNode->m_fSphereRadius) * (pGob->m_fReserved1E8 + pNode->m_fSphereRadius))
+                    if ((vCenter - pGob->m_vPosition) * (vCenter - pGob->m_vPosition) < (pGob->m_fMinimumBoundingSphereRadius + pNode->m_fSphereRadius) * (pGob->m_fMinimumBoundingSphereRadius + pNode->m_fSphereRadius))
                     {
                         Vector vClosest;
                         for (j = 0; j < pGob->m_lstCollisions.GetSize(); ++j)

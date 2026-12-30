@@ -336,7 +336,7 @@ public:
 
     unsigned long m_bStartTerminator : 1;
     unsigned long m_bEndTerminator : 1;
-    unsigned long m_bReserved2 : 1;         // never set or read
+    unsigned long m_bVertical : 1;          // never set or read
     unsigned long m_nStart : 6;             // the corner of the extent the line starts at
     unsigned long m_nEnd : 6;               // the corner it ends at
     float m_fAlpha;

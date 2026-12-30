@@ -140,8 +140,8 @@ public:
     float m_afBaseProbabilities[6];         // +48
     float m_afStateProbabilities[6];        // +72
     BOOL m_abAvoidCombatState[6];           // +96
-    int m_nReserved120;                     // +120, not named yet
-    int GetRecoveryTime() const { return m_nReserved120; }  // name inferred: the 2DA column RecoveryTime it is read from
+    int m_nRecoveryTime;                    // +120
+    int GetRecoveryTime() const { return m_nRecoveryTime; }  // name inferred: the 2DA column RecoveryTime it is read from
     int m_nAggressiveness;                  // +124
     CCombatAIQueue* m_pCombatQueue;         // +128
     CCombatAIQueue* GetCombatQueue() const { return m_pCombatQueue; }
@@ -170,7 +170,7 @@ public:
     int m_nMoveDirection;                   // +248
     int m_nRotateDirection;                 // +252
     int m_nMoveTime;                        // +256
-    int m_nReserved260;                     // +260, not named yet
+    BOOL m_bAvoidObstacle;                  // +260
     int m_nAttackPattern;                   // +264
     CExoArrayList<int> m_lAttackPattern;    // +268
     int m_nAttackPatternCount;              // +280
@@ -178,9 +178,9 @@ public:
     int m_nPreviousFaction;                 // +288
     int m_nPreviousAggressiveness;          // +292
     CStatusList m_cNeutralStatusList;       // +296
-    int m_nReserved308;                     // +308, not named yet
-    CExoArrayList<int> m_lReserved312;      // +312, not named yet
-    int m_nReserved324;                     // +324, not named yet
+    int m_nLastMove;                        // +308
+    CExoArrayList<int> m_lPossibleMoves;    // +312
+    int m_nBlockTime;                       // +324
     BOOL m_bFastAttackDisabled;              // +328
     BOOL m_bFastBlockDisabled;               // +332
     BOOL m_bCheckLineOfSight;                // +336

@@ -1681,7 +1681,7 @@ CWaveBank::CWaveBank()
     }
     m_pBuffer = NULL;
     m_pFile = NULL;
-    m_nReserved24 = 0;
+    m_nReferences = 0;
     m_bVoiceOver = FALSE;
     m_bPrepared = TRUE;
 }
@@ -1789,15 +1789,15 @@ BOOL CWaveBank::Activate(BOOL bStreamed, const CExoString& sPath, BOOL bVoiceOve
                 m_pData->m_pWaves[i].m_szFileName[strlen(m_pData->m_pWaves[i].m_szFileName) - 3] = '\0';
                 strcat(m_pData->m_pWaves[i].m_szFileName, "ogg");
                 szToken = strtok(NULL, " ");
-                m_pData->m_pWaves[i].m_nReserved256 = atoi(szToken);
+                m_pData->m_pWaves[i].m_nSampleRate = atoi(szToken);
                 szToken = strtok(NULL, " ");
-                m_pData->m_pWaves[i].m_nReserved258 = atoi(szToken);
+                m_pData->m_pWaves[i].m_nChannels = atoi(szToken);
                 szToken = strtok(NULL, " ");
-                m_pData->m_pWaves[i].m_nReserved259 = atoi(szToken);
-                m_pData->m_pWaves[i].m_nReserved272 = 0;
-                m_pData->m_pWaves[i].m_nReserved268 = 0;
-                m_pData->m_pWaves[i].m_nReserved264 = 0;
-                m_pData->m_pWaves[i].m_nReserved260 = 0;
+                m_pData->m_pWaves[i].m_nBytesPerSample = atoi(szToken);
+                m_pData->m_pWaves[i].m_bLoaded = 0;
+                m_pData->m_pWaves[i].m_nInstances = 0;
+                m_pData->m_pWaves[i].m_nLoopStart = 0;
+                m_pData->m_pWaves[i].m_nLoopLength = 0;
             }
             fclose(m_pFile);
             for (i = 0; i < m_pData->m_nNumWaves; i++)
@@ -1860,11 +1860,11 @@ BOOL CWaveBank::Activate(BOOL bStreamed, const CExoString& sPath, BOOL bVoiceOve
                 m_pData->m_pWaves[i].m_szFileName[strlen(m_pData->m_pWaves[i].m_szFileName) - 3] = '\0';
                 strcat(m_pData->m_pWaves[i].m_szFileName, "ogg");
                 szToken = strtok(NULL, " ");
-                m_pData->m_pWaves[i].m_nReserved256 = atoi(szToken);
+                m_pData->m_pWaves[i].m_nSampleRate = atoi(szToken);
                 szToken = strtok(NULL, " ");
-                m_pData->m_pWaves[i].m_nReserved258 = atoi(szToken);
+                m_pData->m_pWaves[i].m_nChannels = atoi(szToken);
                 szToken = strtok(NULL, " ");
-                m_pData->m_pWaves[i].m_nReserved259 = atoi(szToken);
+                m_pData->m_pWaves[i].m_nBytesPerSample = atoi(szToken);
             }
             fclose(m_pFile);
             for (i = 0; i < m_pData->m_nNumWaves; i++)
@@ -1886,7 +1886,7 @@ CSoundBank::CSoundBank()
         m_pData->m_pWaveBankData = NULL;
     }
     m_bLoaded = FALSE;
-    m_nReserved28 = 0;
+    m_nReferences = 0;
     m_bActive = FALSE;
     m_bVoiceOver = FALSE;
     m_nIndex = -1;
@@ -1958,10 +1958,10 @@ void CSoundBank::ShutDown()
             }
         }
         bDontFreePCSoundCue = false;
-        m_pData->m_bReserved80 = false;
+        m_pData->m_bNotificationRegistered = false;
         if (m_bVoiceOver != FALSE)
         {
-            m_pData->m_bReserved81 = false;
+            m_pData->m_bVoiceOverNotificationRegistered = false;
         }
         int nNumCues = m_pData->m_lCues.num;
         if (m_pData->m_nNumCategories > 0 && m_pData->m_pCategories != NULL)
@@ -2207,15 +2207,15 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
         szToken = strtok(NULL, " ");
         pProperties->m_nVolumeChange = atoi(szToken);
         szToken = strtok(NULL, " ");
-        pProperties->m_nReserved280 = atoi(szToken);
+        pProperties->m_nBasePitch = atoi(szToken);
         szToken = strtok(NULL, " ");
-        pProperties->m_nReserved284 = atoi(szToken);
+        pProperties->m_nPriority = atoi(szToken);
         szToken = strtok(NULL, " ");
         pProperties->m_bBoostVolume = szToken[0] == '1';
         szToken = strtok(NULL, " ");
-        pProperties->m_anReserved288[0] = atoi(szToken);
+        pProperties->m_anMixBinVolumes[0] = atoi(szToken);
         szToken = strtok(NULL, " ");
-        pProperties->m_anReserved288[1] = atoi(szToken);
+        pProperties->m_anMixBinVolumes[1] = atoi(szToken);
 
         // The lines of the effects, up to an empty one
         fgets(szLine, 255, pFile);
@@ -2226,25 +2226,25 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
             {
                 pProperties->m_b3D = true;
                 szToken = strtok(NULL, " ");
-                pProperties->m_nReserved0[0] = atoi(szToken);
+                pProperties->m_anCone[0] = atoi(szToken);
                 szToken = strtok(NULL, " ");
-                pProperties->m_nReserved0[1] = atoi(szToken);
+                pProperties->m_anCone[1] = atoi(szToken);
                 szToken = strtok(NULL, " ");
-                pProperties->m_nReserved0[2] = atoi(szToken);
+                pProperties->m_anCone[2] = atoi(szToken);
                 szToken = strtok(NULL, " ");
-                pProperties->m_nReserved0[3] = atoi(szToken);
+                pProperties->m_anCone[3] = atoi(szToken);
                 szToken = strtok(NULL, " ");
                 pProperties->m_fMinDistance = (float)atof(szToken);
                 szToken = strtok(NULL, " ");
                 pProperties->m_fMaxDistance = (float)atof(szToken) * BANK_DISTANCE_SCALE;
                 szToken = strtok(NULL, " ");
-                pProperties->m_fReserved24 = (float)atof(szToken);
+                pProperties->m_fDistanceFactor = (float)atof(szToken);
                 szToken = strtok(NULL, " ");
                 pProperties->m_fRolloff = (float)atof(szToken);
                 szToken = strtok(NULL, " ");
-                pProperties->m_fReserved32 = (float)atof(szToken);
+                pProperties->m_fDopplerFactor = (float)atof(szToken);
                 szToken = strtok(NULL, " ");
-                pProperties->m_fReserved36 = (float)atof(szToken);
+                pProperties->m_fRolloffCurve = (float)atof(szToken);
                 if (bConversation && pProperties->m_b3D)
                 {
                     pProperties->m_nVolumeChange -= 250;
@@ -2258,7 +2258,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
                     szToken = strtok(NULL, " ");
                     pProperties->m_nLoopCount = atoi(szToken);
                     szToken = strtok(NULL, " ");
-                    pProperties->m_nReserved328 = atoi(szToken);
+                    pProperties->m_nMaxLoopCount = atoi(szToken);
                 }
                 else if (szToken[1] == 'P')
                 {
@@ -2337,17 +2337,17 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
                     if (pProperties->m_nLoopCount == 0)
                         pProperties->m_nLoopCount = atoi(szToken);
                     szToken = strtok(NULL, " ");
-                    pProperties->m_bReserved353 = atoi(szToken) != 0;
+                    pProperties->m_bNewWaveOnLoop = atoi(szToken) != 0;
                     szToken = strtok(NULL, " ");
                     pProperties->m_nWaveOrder = atoi(szToken);
                     szToken = strtok(NULL, " ");
                     pProperties->m_nPitch = atoi(szToken);
                     szToken = strtok(NULL, " ");
-                    pProperties->m_anReserved304[0] = atoi(szToken);
+                    pProperties->m_anVariationLimits[0] = atoi(szToken);
                     szToken = strtok(NULL, " ");
-                    pProperties->m_anReserved304[1] = atoi(szToken);
+                    pProperties->m_anVariationLimits[1] = atoi(szToken);
                     szToken = strtok(NULL, " ");
-                    pProperties->m_anReserved304[2] = atoi(szToken);
+                    pProperties->m_anVariationLimits[2] = atoi(szToken);
                     szToken = strtok(NULL, " ");
                     pProperties->m_nDelay = atoi(szToken);
                     szToken = strtok(NULL, " ");
@@ -2452,7 +2452,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
                 szToken = strtok(NULL, " ");
                 pProperties->m_pWaves[j].m_nWave = atoi(szToken);
                 szToken = strtok(NULL, " ");
-                pProperties->m_pWaves[j].m_nReserved40 = atoi(szToken);
+                pProperties->m_pWaves[j].m_nWeight = atoi(szToken);
             }
         }
     }
@@ -2503,7 +2503,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
         pCueBank->m_bTransitions = atoi(szToken) != 0;
         strtok(NULL, " ");
         szToken = strtok(NULL, " ");
-        pCueBank->m_bReserved12 = atoi(szToken) != 0;
+        pCueBank->m_bInteractive = atoi(szToken) != 0;
         if (bNewCues)
             AddCue(pCueBank);
 
@@ -2632,9 +2632,9 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
     m_bLoaded = TRUE;
     if (g_pExoSound->m_bAudioStarted)
     {
-        m_pData->m_bReserved80 = true;
+        m_pData->m_bNotificationRegistered = true;
         if (m_bVoiceOver)
-            m_pData->m_bReserved81 = true;
+            m_pData->m_bVoiceOverNotificationRegistered = true;
     }
     return TRUE;
 }
@@ -2669,7 +2669,7 @@ void CSoundBank::StopCue(_PCSoundCue* pCue)
         SOUNDAPI_Stop(pCue->m_nNotification);
         if (pCue->m_bStreamed)
         {
-            if (pCue->m_bReserved20 == true)
+            if (pCue->m_bDuplicated == true)
             {
                 SOUNDAPI_Unload(pCue->m_nNotification);
                 pCue->m_nNotification = -1;
@@ -2691,7 +2691,7 @@ void CSoundBank::StopCue(_PCSoundCue* pCue)
     if (pCue->m_bOneShot && !pCue->m_bDelayed && !bDontFreePCSoundCue && m_pData != NULL && m_pData->m_lOneShotCues.Contains(pCue))
     {
         m_pData->m_lOneShotCues.Remove(pCue);
-        if (!g_pExoSound->m_lReserved560.Contains(pCue))
+        if (!g_pExoSound->m_lStreamedCues.Contains(pCue))
         {
             delete pCue;
         }
@@ -2704,10 +2704,10 @@ BOOL CSoundBank::RegisterNotification()
     {
         return FALSE;
     }
-    m_pData->m_bReserved80 = true;
+    m_pData->m_bNotificationRegistered = true;
     if (m_bVoiceOver)
     {
-        m_pData->m_bReserved81 = true;
+        m_pData->m_bVoiceOverNotificationRegistered = true;
     }
     return TRUE;
 }
@@ -4296,8 +4296,8 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
                         pCue->m_nNotification = SOUNDAPI_DuplicateLoad(pWave->m_nSound, SOUND_LOAD_3D, SOUND_INSTANCES_SINGLE, 1);
                     else
                         pCue->m_nNotification = SOUNDAPI_DuplicateLoad(pWave->m_nSound, SOUND_LOAD_2D, SOUND_INSTANCES_SINGLE, 1);
-                    pCue->m_bReserved20 = true;
-                    pWave->m_nReserved268++;
+                    pCue->m_bDuplicated = true;
+                    pWave->m_nInstances++;
                 }
                 else
                 {
@@ -4310,23 +4310,23 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
                         pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D, SOUND_INSTANCES_DUPLICATES, 4);
                     else
                         pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D, SOUND_INSTANCES_DUPLICATES, 4);
-                    if (g_pExoSound->m_lReserved560.IndexOf(pCue) < 0)
+                    if (g_pExoSound->m_lStreamedCues.IndexOf(pCue) < 0)
                     {
-                        g_pExoSound->m_lReserved560.Add(pCue);
-                        g_pExoSound->m_lReserved572.Add(this);
+                        g_pExoSound->m_lStreamedCues.Add(pCue);
+                        g_pExoSound->m_lStreamedCueBanks.Add(this);
                     }
                     pCue->m_nNotification = pWave->m_nSound;
-                    pWave->m_nReserved272 = 1;
-                    pWave->m_nReserved268 = 1;
+                    pWave->m_bLoaded = 1;
+                    pWave->m_nInstances = 1;
                 }
                 SOUNDAPI_LoadSoundFlags(0);
                 if (pCue->m_nNotification == SOUND_INVALID)
                 {
-                    int nIndex = g_pExoSound->m_lReserved560.IndexOf(pCue);
+                    int nIndex = g_pExoSound->m_lStreamedCues.IndexOf(pCue);
                     if (nIndex != -1)
                     {
-                        g_pExoSound->m_lReserved560.DelIndex(nIndex);
-                        g_pExoSound->m_lReserved572.DelIndex(nIndex);
+                        g_pExoSound->m_lStreamedCues.DelIndex(nIndex);
+                        g_pExoSound->m_lStreamedCueBanks.DelIndex(nIndex);
                     }
                     if (m_pData->m_lOneShotCues.Contains(pCue))
                     {
@@ -4432,7 +4432,7 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
                 SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume - 1000);
             }
         }
-        if (m_pData->m_pWaveBankData->m_bStreamed && !g_pExoSound->m_lReserved560.Contains(pCue))
+        if (m_pData->m_pWaveBankData->m_bStreamed && !g_pExoSound->m_lStreamedCues.Contains(pCue))
             SOUNDAPI_SetNotification(pCue->m_nNotification, SOUND_NOTIFY_STOPPED, pCue, this);
         if (pCue->m_nNotification == SOUND_INVALID)
         {
@@ -5147,8 +5147,8 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
                         pCue->m_nNotification = SOUNDAPI_DuplicateLoad(pWave->m_nSound, SOUND_LOAD_3D, SOUND_INSTANCES_SINGLE, 1);
                     else
                         pCue->m_nNotification = SOUNDAPI_DuplicateLoad(pWave->m_nSound, SOUND_LOAD_2D, SOUND_INSTANCES_SINGLE, 1);
-                    pCue->m_bReserved20 = true;
-                    pWave->m_nReserved268++;
+                    pCue->m_bDuplicated = true;
+                    pWave->m_nInstances++;
                 }
                 else
                 {
@@ -5161,23 +5161,23 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
                         pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D, SOUND_INSTANCES_DUPLICATES, 4);
                     else
                         pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D, SOUND_INSTANCES_DUPLICATES, 4);
-                    if (g_pExoSound->m_lReserved560.IndexOf(pCue) < 0)
+                    if (g_pExoSound->m_lStreamedCues.IndexOf(pCue) < 0)
                     {
-                        g_pExoSound->m_lReserved560.Add(pCue);
-                        g_pExoSound->m_lReserved572.Add(this);
+                        g_pExoSound->m_lStreamedCues.Add(pCue);
+                        g_pExoSound->m_lStreamedCueBanks.Add(this);
                     }
                     pCue->m_nNotification = pWave->m_nSound;
-                    pWave->m_nReserved272 = 1;
-                    pWave->m_nReserved268 = 1;
+                    pWave->m_bLoaded = 1;
+                    pWave->m_nInstances = 1;
                 }
                 SOUNDAPI_LoadSoundFlags(0);
                 if (pCue->m_nNotification == SOUND_INVALID)
                 {
-                    int nIndex = g_pExoSound->m_lReserved560.IndexOf(pCue);
+                    int nIndex = g_pExoSound->m_lStreamedCues.IndexOf(pCue);
                     if (nIndex != -1)
                     {
-                        g_pExoSound->m_lReserved560.DelIndex(nIndex);
-                        g_pExoSound->m_lReserved572.DelIndex(nIndex);
+                        g_pExoSound->m_lStreamedCues.DelIndex(nIndex);
+                        g_pExoSound->m_lStreamedCueBanks.DelIndex(nIndex);
                     }
                     if (m_pData->m_lOneShotCues.Contains(pCue))
                     {
@@ -5272,7 +5272,7 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
                 SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume - 1000);
             }
         }
-        if (m_pData->m_pWaveBankData->m_bStreamed && !g_pExoSound->m_lReserved560.Contains(pCue))
+        if (m_pData->m_pWaveBankData->m_bStreamed && !g_pExoSound->m_lStreamedCues.Contains(pCue))
             SOUNDAPI_SetNotification(pCue->m_nNotification, SOUND_NOTIFY_STOPPED, pCue, this);
         if (pCue->m_nNotification == SOUND_INVALID)
         {

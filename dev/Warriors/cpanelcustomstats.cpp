@@ -259,7 +259,7 @@
 
 // PC 0x0054AEE0
 CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
-    : CGuiPanel(pManager), m_nReserved212(0), m_nAvailablePoints(ABILITY_TOTAL - 3 * ABILITY_MIN)
+    : CGuiPanel(pManager), m_nMode(0), m_nAvailablePoints(ABILITY_TOTAL - 3 * ABILITY_MIN)
 {
 
     m_pCustomData = NULL;

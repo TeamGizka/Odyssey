@@ -18,7 +18,7 @@ CGameOptions::CGameOptions()
     memset(m_asButtonImages, 0, sizeof(m_asButtonImages));
 
     m_sFileName = "PERSISTENT:JadeGO.enc";
-    m_nReserved32 = 0;
+    m_nLoadResult = 0;
 
     m_asButtonImages[0] = "ui_button_a";
     m_asButtonImages[1] = "ui_button_b";
@@ -54,17 +54,17 @@ void CGameOptions::SetDefaults()
     m_nMusicVolume = 80;
     m_nVoiceVolume = 80;
     m_nMovieVolume = 80;
-    m_nReserved160 = 0;
-    m_nReserved164 = 0;
-    m_nReserved168 = 0;
+    m_bHeadphones = 0;
+    m_bLetterboxMovies = 0;
+    m_bLetterboxConversation = 0;
     m_fGamma = 1.0f;
     m_nCombatDifficulty = GAME_DIFFICULTY_NORMAL;
     m_nIncDifficulty = GAME_DIFFICULTY_NORMAL;
     m_nMinigameDifficulty = GAME_DIFFICULTY_NORMAL;
     m_nSavedCombatDifficulty = GAME_DIFFICULTY_NORMAL;
     m_nSavedMinigameDifficulty = GAME_DIFFICULTY_NORMAL;
-    m_nReserved188 = 1;
-    m_nReserved192 = 1;
+    m_nCombatFeedback = 1;
+    m_bPlotNPC = 1;
     m_nSubtitles = 2;
     if (!Kiosk && !CoverMount)
     {
@@ -74,7 +74,7 @@ void CGameOptions::SetDefaults()
     {
         m_bRumble = FALSE;
     }
-    m_nReserved200 = 1;
+    m_nMoveDisplay = 1;
     m_nMiniMapMode = 1;
     if (g_pExoBase->GetTlkTable()->m_pTlkFile[0] && g_pExoBase->GetTlkTable()->m_pTlkFile[0]->m_header.LanguageType == 0)
     {
@@ -84,11 +84,11 @@ void CGameOptions::SetDefaults()
     {
         m_bGore = FALSE;
     }
-    m_nReserved220 = 0;
+    m_bAutoTargetLock = 0;
     m_nCombatControlScheme = 0;
     m_nExploreControlScheme = 0;
-    m_nReserved224 = 0;
-    m_nReserved228 = 0;
+    m_bInvertCameraX = 0;
+    m_bInvertCameraY = 0;
     for (i = 0; i < GAMEOPTIONS_NUM_BUTTONS; i++)
     {
         m_anButtonActions0[i] = -1;
@@ -132,7 +132,7 @@ void CGameOptions::SetDefaults()
     }
     m_bHideStats = FALSE;
     m_bSaveGameSortAscending = FALSE;
-    m_nReserved540 = 0;
+    m_nTechnicalHint = 0;
     m_nShellChapter = 1;
 }
 

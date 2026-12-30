@@ -96,10 +96,10 @@ public:
     // PC 0x004B60E0
     CKnockbackInfo(CCreature* pCreature)
         : m_nRow(0),
-          m_nReserved4(0),
+          m_bKnockbackMove(0),
           m_fDistance(0.0f),
           m_fSpeed(0.0f),
-          m_nReserved16(0),
+          m_nTime(0),
           m_vStartPosition(0.0f, 0.0f, 0.0f),
           m_vEndPosition(0.0f, 0.0f, 0.0f),
           m_vDirection(0.0f, 0.0f, 0.0f),
@@ -127,10 +127,10 @@ public:
     BOOL CreateKnockbackEffect(int, const CObjectId&, int);
 
     int m_nRow;                             // +0, the row of knockbackinfo.2da
-    int m_nReserved4;                       // +4, not named yet
+    BOOL m_bKnockbackMove;                  // +4
     float m_fDistance;                      // +8
     float m_fSpeed;                         // +12
-    int m_nReserved16;                      // +16, not named yet
+    int m_nTime;                            // +16
     Vector m_vStartPosition;                // +20
     Vector m_vEndPosition;                  // +32
     Vector m_vDirection;                    // +44

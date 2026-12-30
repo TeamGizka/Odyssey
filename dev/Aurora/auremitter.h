@@ -505,7 +505,7 @@ public:
     Vector m_vMinimum;
     Vector m_vMaximum;
     float m_fDistance;
-    int m_nReserved88;
+    int m_nSortIndex;
 };
 
 class Particle
@@ -780,7 +780,7 @@ struct ParticlePoolSlot
 {
     ParticlePoolSlot() {}
 
-    void* m_apReserved[6];
+    void* m_apStorage[6];
 };
 
 extern int totalemitters;

@@ -86,7 +86,7 @@ unsigned int CFloatyManager::AddElementManaged(CFloatyConfigBase& cConfig)
     if (cConfig.GetDuration() <= 0.0f)
     {
         cConfig.m_fDuration = -1.0f;
-        cConfig.m_nReserved20 = 0;
+        cConfig.m_bFade = 0;
     }
     unsigned int nID = GetNewID(cConfig);
     m_Managed->Add(cConfig, nID);
@@ -119,7 +119,7 @@ CFloatyStorageElement* CFloatyManager::GetElementManaged(unsigned long nElement,
 BOOL CFloatyManager::ResolveFloatyDisplayed(const CObjectId& oidSource, const CObjectId& oidTarget)
 {
     BOOL bDisplayed = FALSE;
-    int nFeedback = g_pAppBase->GetGameOptions()->m_nReserved188;
+    int nFeedback = g_pAppBase->GetGameOptions()->m_nCombatFeedback;
     if (nFeedback != FLOATY_FEEDBACK_NONE)
     {
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidSource);
@@ -173,7 +173,7 @@ void CFloatyManager::CreateFloatyTextFireAndForget(CGameObject* pObject, int nTy
         p2DA->GetFLOATEntry(nType, "Duration", &fDuration);
     }
     cText.m_fDuration = fDuration;
-    cText.m_nReserved20 = 1;
+    cText.m_bFade = 1;
     CFloatyManager().AddElementFireAndForget(cText);
 }
 
@@ -231,7 +231,7 @@ CFloatyText CFloatyManager::CreateFloatyText(CGameObject* pObject, int nType, co
         p2DA->GetFLOATEntry(nType, "Duration", &fDuration);
     }
     cText.m_fDuration = fDuration;
-    cText.m_nReserved20 = 1;
+    cText.m_bFade = 1;
     return cText;
 }
 
@@ -241,7 +241,7 @@ void CFloatyManager::CreateFloatyTextFireAndForgetWithDuration(CGameObject* pObj
     g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, pObject ? pObject->GetGender() : 0, FALSE, TRUE);
     CFloatyText cText = CreateFloatyText(pObject, nType, strRes.m_sString);
     cText.m_fDuration = fDuration;
-    cText.m_nReserved20 = 1;
+    cText.m_bFade = 1;
     AddElementFireAndForget(cText);
 }
 

@@ -115,7 +115,7 @@ public:
 
     CPanelOneProgressBar* m_pProgressBar;   // +40
     float m_fHeight;                        // +44
-    CObjectId m_oidReserved48;              // +48, not named yet
+    CObjectId m_oidTarget;                  // +48
 };
 
 #endif

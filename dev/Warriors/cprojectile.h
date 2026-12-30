@@ -180,7 +180,7 @@ public:
     int m_nStyle;                           // +888
     int m_nMove;                            // +892
     BOOL m_bFakeResource;                    // +896
-    int m_nReserved900;                     // +900, not named yet
+    int m_pStuntEffect;                     // +900
     CGameEffect* m_pImpactEffect;           // +904
     CExoString m_sSound;                    // +908
     BOOL m_bExpired;                         // +920

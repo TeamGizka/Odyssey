@@ -290,16 +290,16 @@ public:
         return m_pCombatStyles->GetMoveImpactScript(nAnimation, nStyle);
     }
 
-    int m_nReserved0;                       // +0, not named yet
-    int m_nReserved4;                       // +4, not named yet
+    int m_nState;                           // +0
+    int m_nPreviousState;                   // +4
     CCombatInput* m_pCombatInput;           // +8
     CCombatStyles* m_pCombatStyles;         // +12
     CCombatStyles* GetCombatStyles() const { return m_pCombatStyles; }
     CCombatCD* m_pCombatCD;                 // +16
     CCutsceneMoveSystem* m_pCutsceneMoveSystem; // +20
     CCutsceneMoveSystem* GetCutsceneMoveSystem() { return m_pCutsceneMoveSystem; }
-    CExoString m_sReserved24;               // +24, not named yet
-    int m_nReserved36;                      // +36, not named yet
+    CExoString m_sComboDescription;         // +24
+    BOOL m_bFindNewTarget;                  // +36
     int m_nMonitoredButton;                 // +40
     BOOL m_bSignalBlockBroken;               // +44
     CProbabilityModifiers m_cProbabilityModifiers; // +48

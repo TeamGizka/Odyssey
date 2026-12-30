@@ -37,15 +37,15 @@ public:
 
     CBezierTrack* m_pBezierTrack;           // +0
     float m_fViewAngle;                  // +4, degrees
-    float m_fDistance;                  // +8, not named yet
-    float m_fHeight;                 // +12, not named yet
+    float m_fDistance;                  // +8
+    float m_fHeight;                 // +12
     float m_fTargetHeight;               // +16
     float m_fTransitionTime;             // +20, seconds
-    float m_fMaxHeight;                 // +24, not named yet
+    float m_fMaxHeight;                 // +24
     int m_nBlendType;                    // +28, CAMERA_BLEND_
-    int m_nBlendOutType;                   // +32, not named yet
-    BOOL m_bGroundFollow;                   // +36, not named yet
-    BOOL m_bAllowFirstPerson;                   // +40, not named yet
+    int m_nBlendOutType;                   // +32
+    BOOL m_bGroundFollow;                   // +36
+    BOOL m_bAllowFirstPerson;                   // +40
 };
 
 #endif

@@ -65,13 +65,13 @@ public:
     CObjectId m_oidTarget;                  // +0
     unsigned short m_nTargetType;           // +4
     BOOL m_bStealthed;                       // +8
-    int m_nReserved12;                      // +12, not named yet
+    BOOL m_bPlayerTarget;                   // +12
     BOOL m_bCombatCookie;                    // +16
-    int m_nReserved20;                      // +20, not named yet
+    BOOL m_bCombatCookiePassed;             // +20
     CObjectId m_oidLastTarget;              // +24
     unsigned int m_nFavoredTargetClass;     // +28, TARGET_CLASS_
     int m_nTargetChangeDelay;               // +32
-    int m_nReserved36;                      // +36, not named yet
+    int m_nHenchmanTargetUpdates;           // +36
     CCreature* m_pCreature;                 // +40
 };
 

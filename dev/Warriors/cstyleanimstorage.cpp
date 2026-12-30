@@ -99,7 +99,7 @@ BOOL CStyleAnimStorage::DumpAnimArrayImage(const char* szFileName)
             }
         }
 
-        nLength = strlen(m_pMoves[i].m_sReserved100.CStr());
+        nLength = strlen(m_pMoves[i].m_sImpactScript.CStr());
         if (fwrite(&nLength, sizeof(int), 1, pFile) != 1)
         {
             EXOASSERTMSG(FALSE, "CStyleAnimStorage::DumpAnimArrayImage : fwrite error\n");
@@ -107,7 +107,7 @@ BOOL CStyleAnimStorage::DumpAnimArrayImage(const char* szFileName)
         }
         if (nLength > 0)
         {
-            if (fwrite(m_pMoves[i].m_sReserved100.CStr(), nLength, 1, pFile) != 1)
+            if (fwrite(m_pMoves[i].m_sImpactScript.CStr(), nLength, 1, pFile) != 1)
             {
                 EXOASSERTMSG(FALSE, "CStyleAnimStorage::DumpAnimArrayImage : fwrite error\n");
                 return FALSE;
@@ -180,17 +180,17 @@ BOOL CStyleAnimStorage::LoadAnimArrayImage(unsigned char* pImage)
                 szText[nScriptLength] = 0;
                 sText = szText;
                 memset(&m_pMoves[i].m_cImpactScript, 0, sizeof(CResRef));
-                memset(&m_pMoves[i].m_sReserved100, 0, sizeof(CExoString));
+                memset(&m_pMoves[i].m_sImpactScript, 0, sizeof(CExoString));
                 m_pMoves[i].SetImpactScript(sText);
-                m_pMoves[i].SetReserved100(sText);
+                m_pMoves[i].SetImpactScriptText(sText);
             }
             else
             {
                 sText = "";
                 memset(&m_pMoves[i].m_cImpactScript, 0, sizeof(CResRef));
-                memset(&m_pMoves[i].m_sReserved100, 0, sizeof(CExoString));
+                memset(&m_pMoves[i].m_sImpactScript, 0, sizeof(CExoString));
                 m_pMoves[i].SetImpactScript(sText);
-                m_pMoves[i].SetReserved100(sText);
+                m_pMoves[i].SetImpactScriptText(sText);
             }
         }
     }
@@ -411,7 +411,7 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, BOOL bUseShared)
             m_pMoves[i].SetSpellId(nValue);
             cTable.GetCExoStringEntry(i, STYLEANIM_COLUMN_IMPACT_SCRIPT, &sValue);
             m_pMoves[i].SetImpactScript(sValue);
-            m_pMoves[i].SetReserved100(sValue);
+            m_pMoves[i].SetImpactScriptText(sValue);
             if (!cTable.GetINTEntry(i, STYLEANIM_COLUMN_EFFECT_ID, &nValue))
             {
                 nValue = -1;
@@ -464,17 +464,17 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, BOOL bUseShared)
             {
                 fValue = -1.0f;
             }
-            m_pMoves[i].SetReserved144(fValue);
+            m_pMoves[i].SetTransitionTime(fValue);
             if (!cTable.GetINTEntry(i, STYLEANIM_COLUMN_BLEND_TYPE, &nValue))
             {
                 nValue = 0;
             }
-            m_pMoves[i].SetReserved148(nValue);
+            m_pMoves[i].SetBlendType(nValue);
             if (!cTable.GetINTEntry(i, STYLEANIM_COLUMN_START_FRAME, &nValue))
             {
                 nValue = 0;
             }
-            m_pMoves[i].SetReserved152(nValue);
+            m_pMoves[i].SetStartFrame(nValue);
             if (!cTable.GetINTEntry(i, STYLEANIM_COLUMN_GRAB_SUCCESS, &nValue))
             {
                 nValue = 0;
@@ -500,9 +500,9 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, BOOL bUseShared)
                 m_pMoves[i].SetGrabFail(FALSE);
             }
             cTable.GetINTEntry(i, STYLEANIM_COLUMN_GRAB_MONSTER, &nValue);
-            m_pMoves[i].SetReserved164(nValue);
+            m_pMoves[i].SetGrabMonster(nValue);
             cTable.GetINTEntry(i, STYLEANIM_COLUMN_THROWN_ANIM, &nValue);
-            m_pMoves[i].SetReserved168(nValue);
+            m_pMoves[i].SetThrownAnimation(nValue);
             cTable.GetINTEntry(i, STYLEANIM_COLUMN_SYNERGY_PRESTATE, &nValue);
             m_pMoves[i].SetSynergyPrestate(nValue);
             cTable.GetINTEntry(i, STYLEANIM_COLUMN_SYNERGY_START, &nValue);
@@ -510,7 +510,7 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, BOOL bUseShared)
             cTable.GetFLOATEntry(i, STYLEANIM_COLUMN_SYNERGY_DURATION, &fValue);
             m_pMoves[i].SetSynergyDuration(fValue);
             cTable.GetINTEntry(i, STYLEANIM_COLUMN_SYNERGY_EFFECT, &nValue);
-            m_pMoves[i].SetReserved184(nValue);
+            m_pMoves[i].SetSynergyEffect(nValue);
             cTable.GetINTEntry(i, STYLEANIM_COLUMN_PLAY_FULL_SPEED, &nValue);
             m_pMoves[i].SetPlayFullSpeed(nValue);
             cTable.GetINTEntry(i, STYLEANIM_COLUMN_CAMERA_BEHAVIOR, &nValue);

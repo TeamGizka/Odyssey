@@ -101,7 +101,7 @@ public:
     MaxTree* Read(FILE* pModelFile, FILE* pVertexFile, FILE* pMaterialFile);
 
     InputBinary m_InputBinary;
-    int m_nReserved10;
+    int m_nFileType;
     void* m_pResource;
 };
 
@@ -1300,7 +1300,7 @@ void Input::InputBinary::ResetCloth(MdlNodeCloth* pNode,
             lFaces.m_pList = NULL;
         }
     }
-    pNode->m_bReserved1A0 = 0;
+    pNode->m_bVertexBufferUsed = 0;
 }
 
 // PC 0x00628510

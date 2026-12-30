@@ -1179,7 +1179,7 @@ void CArea::LoadRooms(const CResRef& cLayout)
             {
                 ((Scene*)m_pScene)->LoadRoom(m_pRooms[nOther].GetAuroraRoom());
                 m_pRooms[nRoom].GetAuroraRoom()->m_lstVisibleRooms.AddUnique(m_pRooms[nOther].GetAuroraRoom());
-                m_pRooms[nOther].GetAuroraRoom()->m_bReservedF2 = TRUE;
+                m_pRooms[nOther].GetAuroraRoom()->m_bAlwaysLoaded = TRUE;
             }
         }
         m_pRooms[nRoom].m_cResRef.CopyToString(sRoomName);

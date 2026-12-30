@@ -56,11 +56,11 @@ public:
     Vector m_vEdges[2];                     // +32, one behind each target
     Vector m_vRectangle[COMBAT_CAMERA_RECTANGLE_POINTS]; // +56
     float m_fHeight;                        // +104, of the shorter target
-    int m_nReserved108;                     // +108, not named yet
+    BOOL m_bPositiveAngle;                  // +108
     BOOL m_bFollowPlayer;                    // +112
-    Vector m_vReserved116;                  // +116, not named yet
+    Vector m_vLastOpponentPosition;         // +116
     BOOL m_bResetEdges;                      // +128
-    int m_nReserved132;                     // +132, not named yet
+    int m_nResetEdgesFrames;                // +132
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -124,46 +124,46 @@ public:
     CObjectId m_oidTarget2;                 // +60
     CGameObject* m_pTarget1;                // +64
     CGameObject* m_pTarget2;                // +68
-    float m_fReserved72;                    // +72, not named yet
-    float m_fReserved76;                    // +76, not named yet
-    float m_fReserved80;                    // +80, not named yet
+    float m_fMinHeight;                     // +72
+    float m_fOrbitReleaseTime;              // +76
+    float m_fHeightOffset;                  // +80
     float m_fMaxHeight;                     // +84, above the ground
     float m_fFocusSpeed;                    // +88
-    float m_fReserved92;                    // +92, not named yet
+    float m_fAngleSpeed;                    // +92
     float m_fDefaultAngle;                  // +96
-    int m_nReserved100;                     // +100, not named yet
-    int m_nReserved104;                     // +104, not named yet
-    Vector m_vReserved108;                  // +108, not named yet
-    int m_nReserved120;                     // +120, not named yet
-    int m_nReserved124;                     // +124, not named yet
-    float m_fReserved128;                   // +128, not named yet
+    int m_nAngleFrames;                     // +100
+    int m_nLastBehavior;                    // +104
+    Vector m_vLookAtPosition;               // +108
+    BOOL m_bFirstUpdate;                    // +120
+    BOOL m_bEdgesMoved;                     // +124
+    float m_fWidth;                         // +128
     int m_nOrbitInput;                      // +132
-    Vector m_vReserved136;                  // +136, not named yet
+    Vector m_vClippedPosition;              // +136
     int m_nOrbitAngle;                      // +148
     float m_fDesiredFocus[3];               // +152
     float m_fAngle;                         // +164
     float m_fFocus[3];                      // +168
     float m_fMaxAngle;                      // +180
-    float m_fReserved184;                    // +184, not named yet
-    float m_fReserved188;                    // +188, not named yet
-    float m_fReserved192;                    // +192, not named yet
+    float m_fFreeDistanceFactor;             // +184
+    float m_fFreeHeightFactor;               // +188
+    float m_fAngleStep;                      // +192
     CCombatMoveCamera* m_pMoveCamera;       // +196
-    int m_nReserved200;                     // +200, not named yet
+    BOOL m_bOrbiting;                       // +200
     BOOL m_bKeepFocus;                       // +204
-    int m_nReserved208;                     // +208, not named yet
-    int m_nReserved212;                     // +212, not named yet
+    BOOL m_bKeepAngle;                      // +208
+    BOOL m_bIgnoreMinDistance;              // +212
     float m_fTargetRadius;                  // +216, the room the two targets need
     float m_fPlayerDistance;                // +220, from the camera to the player
-    float m_fReserved224;                    // +224, not named yet
-    float m_fReserved228;                   // +228, not named yet
-    Vector m_vReserved232;                  // +232, not named yet
-    int m_nReserved244;                     // +244, not named yet
-    int m_nReserved248;                     // +248, not named yet
+    float m_fOrbitSpeed;                     // +224
+    float m_fOrbitRadius;                   // +228
+    Vector m_vSmoothedTarget;               // +232
+    BOOL m_bHoldOrbitPosition;              // +244
+    BOOL m_bAngleUpdatePending;             // +248
     float m_fViewAngle;                     // +252
-    int m_nReserved256;                     // +256, not named yet
-    int m_nReserved260;                     // +260, not named yet
+    BOOL m_bOrbitRecovery;                  // +256
+    int m_nOrbitRecoveryFrames;             // +260
     int m_nDefaultBehavior;                 // +264
-    int m_nReserved268;                     // +268, not named yet
+    int m_nPreviousBehavior;                // +268
 };
 
 #endif

@@ -29,8 +29,8 @@ public:
 // PC 0x00681910
 inline void CManagerWarriors::ShowMGInGameStats()
 {
-    m_pPanel132 = new CPanelMGInGameStats(this);
-    AddPanel(m_pPanel132, 0, TRUE);
+    m_pMGInGameStats = new CPanelMGInGameStats(this);
+    AddPanel(m_pMGInGameStats, 0, TRUE);
 }
 
 #endif

@@ -661,9 +661,9 @@ public:
     int m_nTexCoord2Offset;
     int m_nTexCoord3Offset;
     int m_TangentBases;
-    int m_nReservedDC;
-    int m_nReservedE0;
-    int m_nReservedE4;
+    int m_TangentBases1;
+    int m_TangentBases2;
+    int m_TangentBases3;
     int m_nAlphaOffset;
     short m_nVertexCount;
     short m_nTextureCount;
@@ -815,10 +815,10 @@ public:
     List<Vector> m_lPreviousPositions;
     Vector* m_pVertexPositions;
     List<int> m_lBoundsVertices;
-    char m_bReserved1A0;
+    char m_bVertexBufferUsed;
     char m_bReserved1A1;
     short m_nReserved1A2;
-    int m_nReserved1A4;
+    int m_nVertexBuffer;
 };
 
 class MdlNodeAABB : public MdlNodeTriMesh
@@ -1039,7 +1039,7 @@ public:
 
     Vector m_vMinimum;
     Vector m_vMaximum;
-    Vector m_vReserved5C;
+    Vector m_vSelfIllumColor;
     char m_bFog;
     char m_bReserved69;
     short m_nReserved6A;
@@ -1128,14 +1128,14 @@ public:
     Vector* m_pOldPositions;
     List<HardConstraint> m_lHardConstraints;
     List<PartCollision*> m_lColliders;
-    Vector m_vReservedA4;
-    int m_nReservedB0;
+    Vector m_vWind;
+    int m_nWindTime;
     char m_bWorldSpace;
     char m_bReservedB5;
     short m_nReservedB6;
     unsigned long m_nVertexPool;
     int m_nVertexOffset;
-    int m_nReservedC0;
+    int m_fTimeRemainder;
 };
 
 class PartLight : public Part
@@ -1163,10 +1163,10 @@ public:
     int m_nAffectType;
     int m_nPriority;
     float m_fFadeAlpha;
-    int m_nReserved80;
+    int m_nLightState;
     float m_fPriorityValue;
     float m_fPlaneDistance;
-    float m_nReserved8C;
+    float m_fFlareFade;
     float m_fMultiplier;
     BOOL m_bSceneAmbientOnly;
     Vector m_vWorldPosition;
@@ -1650,7 +1650,7 @@ public:
     Quaternion m_qLooseBoundingBoxOrientation;
     Vector m_vLooseBoundingBoxMinimum;
     Vector m_vLooseBoundingBoxMaximum;
-    float m_fReserved1E8;
+    float m_fMinimumBoundingSphereRadius;
     Vector m_vMinimumBoundingSphere;
     float m_fLODDistance;
     float m_fWindX;

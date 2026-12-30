@@ -51,8 +51,8 @@ enum
 struct CCustomizeModelInfo
 {
     CExoString m_sModel;                // +0
-    int m_nReserved12;                  // +12, not named yet
-    int m_nReserved16;                  // +16, not named yet
+    int m_nGender;                      // +12
+    int m_nAppearance;                  // +16
 };
 
 // Where a control moves and how long it takes (24 bytes).
@@ -131,7 +131,7 @@ public:
     void UnloadRIMs();
 
     int m_nStep;                                // +212, one of eCustomSteps
-    int m_nReserved216;                         // +216, not named yet
+    int m_nLastStep;                            // +216
     CGui3DSceneView m_cRoomView;                // +220
     CGuiLabel m_lblTitle;                       // +376
     CGuiLabel m_lblLeftArrow;                   // +872
@@ -188,10 +188,10 @@ public:
     int m_nPointsLeft;                          // +23572
     CExoString m_sPointsLeft;                   // +23576
     int m_nCurrentStyle;                        // +23588
-    CExoString m_sReserved23592;                // +23592
-    CExoArrayList<CCustomizeModelInfo> m_lModels;         // +23604
+    CExoString m_sName;                         // +23592
+    CExoArrayList<CCustomizeModelInfo> m_lModels;    // +23604
     CExoArrayList<StyleInfo> m_lStyles;         // +23616
-    CExoArrayList<CCustomizeAnimationData> m_lMoves;        // +23628
+    CExoArrayList<CCustomizeAnimationData> m_lMoves; // +23628
     CCustomizeData* m_pCustomData;              // +23640
 };
 

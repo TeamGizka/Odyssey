@@ -404,13 +404,13 @@ public:
 CCombat::CCombat()
 {
     m_bSignalBlockBroken = FALSE;
-    m_nReserved4 = 0;
-    m_nReserved0 = 0;
+    m_nPreviousState = 0;
+    m_nState = 0;
     m_pCombatInput = new CCombatInput(this);
     m_pCombatStyles = new CCombatStyles(this);
     m_pCombatCD = new CCombatCD(this);
     m_pCutsceneMoveSystem = new CCutsceneMoveSystem();
-    m_nReserved36 = 0;
+    m_bFindNewTarget = 0;
     m_cProbabilityModifiers.LoadProbabilityModifiers();
 }
 
@@ -508,7 +508,7 @@ void CCombat::CombatCameraUpdate()
         {
             CObjectId oidNearest = pNearest->m_oidSelf;
             pPlayer->SetMainCombatTarget(oidNearest, FALSE);
-            ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->GetPanel100())->SetCurrentSelectedObject(pNearest);
+            ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->GetCurrentSelectedObject())->SetCurrentSelectedObject(pNearest);
             if (!g_pAppBase->m_bCombatPaused)
             {
                 pPlayer->m_pCamTransitionManager->GetCombatCamera()->SetTargets(pPlayer->m_oidSelf, pNearest->m_oidSelf, TRUE);
@@ -538,7 +538,7 @@ void CCombat::CombatCameraUpdate()
                     pPlayer->SetMainCombatTarget(oidTarget, FALSE);
                 }
             }
-            ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->GetPanel100())->SetCurrentSelectedObject(NULL);
+            ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->GetCurrentSelectedObject())->SetCurrentSelectedObject(NULL);
         }
     }
     if (pPlayer->GetMainCombatTarget() == CObjectId::INVALID_OID && pPlayer->GetSelectedObjectId() != CObjectId::INVALID_OID && pPlayer->m_bTargetLock)
@@ -550,10 +550,10 @@ void CCombat::CombatCameraUpdate()
         }
     }
     BOOL bNoTargets = FALSE;
-    if (m_nReserved36)
+    if (m_bFindNewTarget)
     {
         bNoTargets = TRUE;
-        m_nReserved36 = 0;
+        m_bFindNewTarget = 0;
         CObjectId* pList = NULL;
         unsigned int nCount = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pPlayer->m_cPositional.m_vPosition, OBJECT_TYPE_CREATURE, TARGET_RANGE_WIDE, &pList, TRUE);
         for (unsigned int i = 0; i < nCount; i++)
@@ -709,7 +709,7 @@ void CCombat::SelectNextCombatTarget(BOOL bLeft)
             int nNext = GetNextTarget(ppTargets, nNumTargets, nCurrent, pPlayer->m_cPositional.m_vPosition, bLeft == FALSE, bWideRange);
             if (nNext == nCurrent && ppTargets[nNext]->GetTarget() == pPlayer->GetMainCombatTarget())
             {
-                ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->GetPanel100())->Pulse();
+                ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->GetCurrentSelectedObject())->Pulse();
             }
             else
             {
@@ -717,7 +717,7 @@ void CCombat::SelectNextCombatTarget(BOOL bLeft)
                 pPlayer->m_cTargetingSystem.m_nTargetChangeDelay = TARGET_CHANGE_DELAY;
                 pPlayer->SetMainCombatTarget(oidTarget, FALSE);
                 pPlayer->m_pCamTransitionManager->m_pCombatCamera->SetTargets(pPlayer->m_oidSelf, oidTarget, FALSE);
-                ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->GetPanel100())->SetCurrentSelectedObject(pCampaign->GetGameObject(oidTarget));
+                ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->GetCurrentSelectedObject())->SetCurrentSelectedObject(pCampaign->GetGameObject(oidTarget));
                 if (!g_pAppBase->m_bCombatPaused && !pPlayer->m_pCombatAnimation->IsAnimationPlaying())
                 {
                     pPlayer->ReorientToCombatTarget(NULL, TRUE, FALSE);

@@ -389,8 +389,8 @@ CExoSound::CExoSound()
     m_bRestartCues = true;
     m_lInterruptedCues.SetSize(0);
     m_lDelayedCues.SetSize(0);
-    m_lReserved560.SetSize(0);
-    m_lReserved572.SetSize(0);
+    m_lStreamedCues.SetSize(0);
+    m_lStreamedCueBanks.SetSize(0);
     m_lOneShotSources.SetSize(0);
     m_cMusicCue.Init();
     m_cCutsceneCue.Init();
@@ -420,7 +420,7 @@ CExoSound::CExoSound()
     m_nMusicState = 0;
     m_nCombatMusicState = MUSIC_STATE_COMBAT;
     m_fMicDistance = 0.0f;
-    m_nReserved684 = 0;
+    m_bHeadphones = 0;
     m_nPauseCount = 0;
     m_bAmbientPaused = FALSE;
     m_nMusicPauseCount = 0;
@@ -433,19 +433,19 @@ CExoSound::CExoSound()
     m_bSlowMode = FALSE;
     m_nSlowModeTime = SLOWMODE_CHANGE_TIME;
     m_fSlowModePitch = 0.0f;
-    m_fReserved800 = 0.1f;
-    m_fReserved804 = 0.1f;
-    m_fReserved808 = 0.1f;
+    m_fObstructionStrength = 0.1f;
+    m_fOcclusionStrength = 0.1f;
+    m_fExclusionStrength = 0.1f;
     m_nObstructionVolume = -1000;
-    m_fReserved816 = 0.3f;
+    m_fObstructionLFRatio = 0.3f;
     m_nObstructionTime = 0;
     m_nObstructionVoice = 0;
     m_nObstructionStep = -1500;
-    m_nReserved792 = 0;
-    m_nReserved796 = 0;
-    m_nReserved1124 = -1;
+    m_nNextEnvironment = 0;
+    m_nEnvironmentTime = 0;
+    m_hUpdateThread = -1;
     m_bUpdateThreadStopped = TRUE;
-    m_bReserved832 = FALSE;
+    m_bHoldPaused = FALSE;
     m_nNumCutsceneLipLists = 0;
     m_pCutsceneLipLists = NULL;
     m_pCutsceneLipList = NULL;
@@ -516,16 +516,16 @@ CExoSound::~CExoSound()
         }
     }
 
-    for (i = 0; i < m_lReserved560.GetSize(); i++)
+    for (i = 0; i < m_lStreamedCues.GetSize(); i++)
     {
-        if (m_lReserved560[i] != NULL)
+        if (m_lStreamedCues[i] != NULL)
         {
-            m_lReserved572[i]->StopCue(m_lReserved560[i]);
+            m_lStreamedCueBanks[i]->StopCue(m_lStreamedCues[i]);
         }
-        m_lReserved560[i] = NULL;
+        m_lStreamedCues[i] = NULL;
     }
-    m_lReserved560.SetSize(0);
-    m_lReserved572.SetSize(0);
+    m_lStreamedCues.SetSize(0);
+    m_lStreamedCueBanks.SetSize(0);
 
     if (m_pSoundBanks != NULL)
     {
@@ -676,19 +676,19 @@ void CExoSound::PartialShutdown()
         }
     }
 
-    unsigned int nNumCues = m_lReserved560.GetSize();
+    unsigned int nNumCues = m_lStreamedCues.GetSize();
     for (j = 0; j < nNumCues; j++)
     {
-        if (m_lReserved560[j] != NULL)
+        if (m_lStreamedCues[j] != NULL)
         {
-            CSoundBank* pSoundBank = m_lReserved572[j];
-            _PCSoundCue* pCue = m_lReserved560[j];
+            CSoundBank* pSoundBank = m_lStreamedCueBanks[j];
+            _PCSoundCue* pCue = m_lStreamedCues[j];
             pSoundBank->StopCue(pCue);
         }
-        m_lReserved560[j] = NULL;
+        m_lStreamedCues[j] = NULL;
     }
-    m_lReserved560.SetSize(0);
-    m_lReserved572.SetSize(0);
+    m_lStreamedCues.SetSize(0);
+    m_lStreamedCueBanks.SetSize(0);
 
     if (m_pSoundBanks != NULL)
     {
@@ -787,19 +787,19 @@ void CExoSound::PartialShutdown()
     m_bSlowModeStarting = FALSE;
     m_bSlowModeEnding = FALSE;
     m_bSlowMode = FALSE;
-    m_bReserved832 = FALSE;
+    m_bHoldPaused = FALSE;
     m_nSlowModeTime = SLOWMODE_CHANGE_TIME;
     m_fSlowModePitch = 0.0f;
-    m_fReserved800 = 0.1f;
-    m_fReserved804 = 0.1f;
-    m_fReserved808 = 0.1f;
+    m_fObstructionStrength = 0.1f;
+    m_fOcclusionStrength = 0.1f;
+    m_fExclusionStrength = 0.1f;
     m_nObstructionVolume = -1000;
-    m_fReserved816 = 0.3f;
+    m_fObstructionLFRatio = 0.3f;
     m_nObstructionTime = 0;
     m_nObstructionVoice = 0;
     m_nObstructionStep = -1500;
-    m_nReserved792 = 0;
-    m_nReserved796 = 0;
+    m_nNextEnvironment = 0;
+    m_nEnvironmentTime = 0;
     m_nMusicVariation = -1;
     LoadSoundCueList();
 
@@ -1408,26 +1408,26 @@ void CExoSound::Update(CAurCamera* pCamera, BOOL bPaused)
     if (m_nPauseCount == 0 && counter % 60 == 0)
     {
         unsigned long nTime = GetTickCount();
-        int nNumCues = m_lReserved560.GetSize();
+        int nNumCues = m_lStreamedCues.GetSize();
         for (int i = 0; i < nNumCues; i++)
         {
-            CSoundBank* pSoundBank = m_lReserved572[i];
-            _PCSoundCue* pCue = m_lReserved560[i];
+            CSoundBank* pSoundBank = m_lStreamedCueBanks[i];
+            _PCSoundCue* pCue = m_lStreamedCues[i];
             if (pCue->m_pWave != NULL)
             {
                 if (pCue->m_pWave->m_nSound == SOUND_INVALID)
                 {
                     pSoundBank->StopCue(pCue);
-                    m_lReserved560.DelIndex(i);
-                    m_lReserved572.DelIndex(i);
+                    m_lStreamedCues.DelIndex(i);
+                    m_lStreamedCueBanks.DelIndex(i);
                     i--;
                     nNumCues--;
                 }
                 else if (pCue->m_pWave->m_nLastUsed + SOUND_UNUSED_TIME < nTime && !(SOUNDAPI_GetStatus(pCue->m_pWave->m_nSound) & SOUND_STATUS_PLAYING))
                 {
                     pSoundBank->StopCue(pCue);
-                    m_lReserved560.DelIndex(i);
-                    m_lReserved572.DelIndex(i);
+                    m_lStreamedCues.DelIndex(i);
+                    m_lStreamedCueBanks.DelIndex(i);
                     i--;
                     nNumCues--;
                 }
@@ -5870,7 +5870,7 @@ void CExoSound::Pause(BOOL bMusic)
 // PC 0x00669D70
 void CExoSound::Resume()
 {
-    if (m_bAudioStarted && !m_bReserved832)
+    if (m_bAudioStarted && !m_bHoldPaused)
     {
         if (--m_nPauseCount < 0)
         {

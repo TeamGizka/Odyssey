@@ -56,7 +56,7 @@ public:
     CGuiLabel m_lblHealthStat;              // +5668
     CGuiLabel m_lblFocusStat;               // +6164
     CGuiLabel m_lblChiStat;                 // +6660
-    CGuiLabel m_lblReserved7156;            // +7156
+    CGuiLabel m_lblStyles;                  // +7156
     CGuiLabel m_lblStyleHeader1;            // +7652
     CGuiLabel m_lblStyleHeader2;            // +8148
     CGuiLabel m_lblModelBorder;             // +8644
@@ -70,10 +70,10 @@ public:
     CGuiProgressBar m_pbSpirit;             // +13592
     CGuiButton m_btnAccept;                 // +14148
     CGuiButton m_btnBack;                   // +14856
-    CGuiButton m_btnReserved15564;          // +15564
-    CGuiLabel m_lblReserved16272;           // +16272
-    CGuiLabel m_lblReserved16768;           // +16768
-    CGuiLabel m_lblReserved17264;           // +17264
+    CGuiButton m_btnCustomize;              // +15564
+    CGuiLabel m_lblButtonX;                 // +16272
+    CGuiLabel m_lblAccept;                  // +16768
+    CGuiLabel m_lblReject;                  // +17264
     int m_nAppearance;                      // +17760
     int m_nGender;                          // +17764
     BOOL m_bCustomCharacter;                 // +17768

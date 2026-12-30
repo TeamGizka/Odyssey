@@ -186,7 +186,7 @@ public:
     CGuiButton m_btnLoad;                   // +1204
     CGuiButton m_btnReload;                 // +1912
     CGuiButton m_btnQuit;                   // +2620
-    int m_nReserved3328;                    // +3328, not named yet
+    int m_nMode;                            // +3328
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -301,13 +301,13 @@ public:
     CGuiButton m_btnLevelUp;                // +15008
     CGuiLabel m_lblGoodEvilBack;            // +15716
     CGuiSlider m_slGoodEvil;                // +16212
-    CGuiLabel m_lblReserved16944;           // +16944, not named yet
-    CGuiLabel m_lblReserved17440;           // +17440, not named yet
+    CGuiLabel m_lblGood;                    // +16944
+    CGuiLabel m_lblEvil;                    // +17440
     CGuiLabel m_lblLegend;                  // +17936
     CGuiLabel m_lblCharacter;               // +18432
-    int m_nReserved18928;                   // +18928, not named yet
-    CGuiLabel m_lblReserved18932;           // +18932, not named yet
-    int m_nReserved19428;                   // +19428, not named yet
+    int m_nMode;                            // +18928
+    CGuiLabel m_lblMoney;                   // +18932
+    int m_nLevelsPending;                   // +19428
     CAutoFullscreenGuiRimLoader m_cRimLoader;// +19432
 };
 
@@ -363,14 +363,14 @@ public:
     CGuiLabel m_lblChiDisplay;              // +6752
     CGuiLabel m_lblLevel;                   // +7248
     CGuiLabel m_lblLevelDisplay;            // +7744
-    CGuiLabel m_lblReserved8240;            // +8240, not named yet
-    CGuiLabel m_lblReserved8736;            // +8736, not named yet
-    CGuiLabel m_lblReserved9232;            // +9232, not named yet
-    CGuiLabel m_lblReserved9728;            // +9728, not named yet
-    CGuiLabel m_lblReserved10224;           // +10224, not named yet
-    CGuiLabel m_lblReserved10720;           // +10720, not named yet
-    CGuiLabel m_lblReserved11216;           // +11216, not named yet
-    CGuiLabel m_lblReserved11712;           // +11712, not named yet
+    CGuiLabel m_lblButtonA;                 // +8240
+    CGuiLabel m_lblButtonAText;             // +8736
+    CGuiLabel m_lblButtonY;                 // +9232
+    CGuiLabel m_lblButtonYText;             // +9728
+    CGuiLabel m_lblButtonB;                 // +10224
+    CGuiLabel m_lblButtonBText;             // +10720
+    CGuiLabel m_lblDPad;                    // +11216
+    CGuiLabel m_lblDPadText;                // +11712
     CGuiLabel m_lblBaseScores;              // +12208
     CGuiLabel m_lblBodyL;                   // +12704
     CGuiLabel m_lblBodyR;                   // +13200
@@ -419,8 +419,8 @@ public:
     void OnPageUp(CGuiControl* pControl, long nParam);
     void OnPageDown(CGuiControl* pControl, long nParam);
 
-    unsigned char m_pReserved212[4];        // +212, not named yet
-    CExoString m_sReserved216;              // +216, not named yet
+    int m_nPage;                            // +212
+    CExoString m_sText;                     // +216
     CGuiLabel m_lblTitle;                   // +228
     CGuiLabel m_lblLegend;                  // +724
     CGuiListBox m_lbMain;                   // +1220
@@ -477,8 +477,8 @@ public:
 // PC 0x00408C60
 inline void CManagerWarriors::NewCurrentSelectedObject()
 {
-    m_pPanel100 = new CPanelCurrentSelectedObject(this);
-    AddPanel(m_pPanel100, 0, TRUE);
+    m_pCurrentSelectedObject = new CPanelCurrentSelectedObject(this);
+    AddPanel(m_pCurrentSelectedObject, 0, TRUE);
 }
 
 #endif

@@ -41,7 +41,7 @@ public:
         DWORD m_dwDeviceFlags;              // +1516
         struct
         {
-            BYTE m_nDeviceFlags : 4;        // not named yet
+            BYTE m_nDeviceFlags : 4;
             BYTE m_bSoftwareVertices : 1;
         };
     };

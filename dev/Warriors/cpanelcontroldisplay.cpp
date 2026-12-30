@@ -510,7 +510,7 @@ static int RowToAction(int nRow)
 // PC 0x00547980
 CPanelControlDisplay::CPanelControlDisplay(CManagerWarriors* pManager)
     : CGuiPanel(pManager),
-      m_nReserved26476(1),
+      m_nMode(1),
       m_cInputType(INPUT_TYPE_GUI)
 {
     m_cSettings = g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings;
@@ -623,7 +623,7 @@ CPanelControlDisplay::CPanelControlDisplay(CManagerWarriors* pManager)
     m_lbKeys[1].SetIgnoreMouse(FALSE);
     m_lbKeys[1].SetSelectedControl(-1, FALSE);
     m_nWaitTime = 0;
-    m_nReserved26476 = 1;
+    m_nMode = 1;
     m_nShowMode = CONTROL_MODE_START;
     m_nColumn = 0;
     m_lbKeys[0].SetSelectedControl(0, FALSE);
@@ -1456,19 +1456,19 @@ void CPanelControlDisplay::OnSaveAndExit(CGuiControl* pControl, long nParam)
 
 void CPanelControlDisplay::OnModeLeft(CGuiControl* pControl, long nParam)
 {
-    m_nReserved26476--;
-    if (m_nReserved26476 < 0)
+    m_nMode--;
+    if (m_nMode < 0)
     {
-        m_nReserved26476 = 2;
+        m_nMode = 2;
     }
 }
 
 void CPanelControlDisplay::OnModeRight(CGuiControl* pControl, long nParam)
 {
-    m_nReserved26476++;
-    if (m_nReserved26476 > 2)
+    m_nMode++;
+    if (m_nMode > 2)
     {
-        m_nReserved26476 = 0;
+        m_nMode = 0;
     }
 }
 
@@ -1516,7 +1516,7 @@ void CPanelControlDisplay::SetWaitTimer()
 // PC 0x00546C80
 CPanelControllerDisplay::CPanelControllerDisplay(CManagerWarriors* pManager)
     : CGuiPanel(pManager),
-      m_nReserved24620(1),
+      m_nMode(1),
       m_cInputType(INPUT_TYPE_GUI)
 {
     m_cSettings = g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings;
@@ -1679,7 +1679,7 @@ CPanelControllerDisplay::CPanelControllerDisplay(CManagerWarriors* pManager)
     m_lbBound.SetIgnoreMouse(FALSE);
     m_lbBound.SetSelectedControl(-1, FALSE);
     m_nWaitTime = 0;
-    m_nReserved24620 = 1;
+    m_nMode = 1;
     m_nShowMode = CONTROL_MODE_START;
     m_lbBound.SetSelectedControl(0, FALSE);
     SetActiveControl(&m_lbBound, FALSE);
@@ -3430,19 +3430,19 @@ void CPanelControllerDisplay::OnSaveAndExit(CGuiControl* pControl, long nParam)
 
 void CPanelControllerDisplay::OnModeLeft(CGuiControl* pControl, long nParam)
 {
-    m_nReserved24620--;
-    if (m_nReserved24620 < 0)
+    m_nMode--;
+    if (m_nMode < 0)
     {
-        m_nReserved24620 = 2;
+        m_nMode = 2;
     }
 }
 
 void CPanelControllerDisplay::OnModeRight(CGuiControl* pControl, long nParam)
 {
-    m_nReserved24620++;
-    if (m_nReserved24620 > 2)
+    m_nMode++;
+    if (m_nMode > 2)
     {
-        m_nReserved24620 = 0;
+        m_nMode = 0;
     }
 }
 

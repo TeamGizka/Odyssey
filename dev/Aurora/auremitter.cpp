@@ -2146,7 +2146,7 @@ void PartEmitter::CalculateRadius()
             {
                 goto Scale;
             }
-            fSize = static_cast<ChunkyParticle*>(m_lstActive[0])->m_pGob->m_fReserved1E8;
+            fSize = static_cast<ChunkyParticle*>(m_lstActive[0])->m_pGob->m_fMinimumBoundingSphereRadius;
         }
         else
         {

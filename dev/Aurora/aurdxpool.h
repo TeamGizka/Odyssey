@@ -74,13 +74,13 @@ public:
     unsigned int m_nMaxVertexPools;
     List<int> m_lstFreeVertexPools;
     IDirect3DVertexBuffer9** m_ppVertexPools;
-    int m_nReserved14;
+    int m_nUsedVertexPools;
     unsigned int* m_pnVertexPoolSizes;
     unsigned char** m_ppVertexPoolData;
     unsigned int m_nMaxIndexPools;
     List<int> m_lstFreeIndexPools;
     IDirect3DIndexBuffer9** m_ppIndexPools;
-    int m_nReserved34;
+    int m_nUsedIndexPools;
     unsigned int* m_pnIndexPoolSizes;
     unsigned int* m_pnMinIndex;
     unsigned int* m_pnNumVertices;

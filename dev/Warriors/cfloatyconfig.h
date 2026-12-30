@@ -22,7 +22,7 @@ class CFloatyConfigBase
 {
 public:
     CFloatyConfigBase()
-        : m_nType(0), m_fDuration(0.0f), m_fStartHeight(0.0f), m_fEndHeight(0.0f), m_fFanX(0.0f), m_nReserved20(0),
+        : m_nType(0), m_fDuration(0.0f), m_fStartHeight(0.0f), m_fEndHeight(0.0f), m_fFanX(0.0f), m_bFade(0),
           m_pObject(NULL), m_nID(0), m_sHook("camerahook"), m_nElement(0)
     {
     }
@@ -48,7 +48,7 @@ public:
     float m_fStartHeight;                         // +8, the start height
     float m_fEndHeight;                        // +12, the end height
     float m_fFanX;                          // +16
-    int m_nReserved20;                      // +20, not named yet
+    BOOL m_bFade;                           // +20
     CGameObject* m_pObject;                 // +24
     int m_nID;                              // +28
     CExoString m_sHook;                     // +32, "camerahook"
@@ -78,7 +78,7 @@ public:
 
     CExoString m_sText;                     // +48
     CExoString m_sImage;                    // +60
-    int m_nReserved72;                      // +72, not named yet
+    int m_nImageSize;                       // +72
     Vector m_vColor;                        // +76
 };
 
@@ -97,7 +97,7 @@ class CFloatyProgressBar : public CFloatyConfigBase
 public:
     CFloatyProgressBar();
 
-    int m_nReserved48;                      // +48, not named yet
+    int m_nValue;                           // +48
     int m_nMaximum;                         // +52
 };
 

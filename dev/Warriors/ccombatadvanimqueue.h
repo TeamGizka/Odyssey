@@ -32,7 +32,7 @@ public:
     CCombatAnimationElement()
     {
         m_nAnimation = -1;
-        m_nReserved4 = -1;
+        m_nMove = -1;
         m_nStyle = 0;
         m_nStyleLevel = 0;
         m_fSpeed = 1.0f;
@@ -78,7 +78,7 @@ public:
     }
 
     int m_nAnimation;                       // +0
-    int m_nReserved4;                       // +4, not named yet
+    int m_nMove;                            // +4
     int m_nStyle;                           // +8
     unsigned char m_nStyleLevel;            // +12
     float m_fSpeed;                         // +16
@@ -127,7 +127,7 @@ public:
 
     void RemoveHead() { RemoveElement(m_nHead); }
     int GetHeadAnimation() { return GetHead()->m_nAnimation; }
-    int GetHeadMove() { return GetHead()->m_nReserved4; }
+    int GetHeadMove() { return GetHead()->m_nMove; }
     int GetHeadStyle() { return GetHead()->m_nStyle; }
     unsigned char GetHeadStyleLevel() { return GetHead()->m_nStyleLevel; }
     float GetHeadSpeed() { return GetHead()->m_fSpeed; }
@@ -136,7 +136,7 @@ public:
     BOOL GetHeadTransition() { return GetHead()->m_bTransition; }
     int GetHeadIndex() { return m_nHead; }
     void SetHeadAnimation(int nAnimation) { m_aQueue[GetHeadIndex()].m_nAnimation = nAnimation; }
-    void SetHeadMove(int nMove) { m_aQueue[GetHeadIndex()].m_nReserved4 = nMove; }
+    void SetHeadMove(int nMove) { m_aQueue[GetHeadIndex()].m_nMove = nMove; }
     BOOL GetHeadHold() { return GetHead()->m_bHold; }
     BOOL GetHeadFollowUp() { return GetHead()->m_bFollowUp; }
     float GetHeadBlendTime() { return m_aQueue[m_nHead].m_fBlendTime; }

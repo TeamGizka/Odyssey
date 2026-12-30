@@ -69,7 +69,7 @@ public:
     List<CNodeMaterial*> m_lstCustomMaterials;
     List<CNodeMaterial*> m_lstBinarizeMaterials;
     List<List<CNodeMaterial*>*> m_lstASCIILists;
-    bool m_bReserved44;
+    bool m_bLoadingGlobalRepository;
     int m_nBinarizedMaterials;
 };
 

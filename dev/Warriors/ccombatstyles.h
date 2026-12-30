@@ -366,11 +366,11 @@ public:
 
     unsigned int m_nInput;                  // +0, the buttons held
     CSimpleMoveStorage m_cMove;             // +4, the move asked for last
-    unsigned char m_pReserved16[56];        // +16, not named yet
+    unsigned char m_pMoveHistory[56];       // +16
     CCombat* m_pCombat;                     // +72
     CStyleTreeStorage m_cStyleTree;         // +76
     int m_nMaxMoves;                        // +88
-    int m_anReserved92[7];                  // +92, not named yet, 0 to 6
+    int m_anStyleOrder[7];                  // +92, 0 to 6
     BOOL m_bActivatingBlock;                 // +120
     CResRef m_cDefaultResRef;               // +124, for a style without a group
 };

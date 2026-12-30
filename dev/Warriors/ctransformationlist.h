@@ -44,21 +44,21 @@ public:
     CTransformation()
     {
         m_nNewAppearance = -1;
-        m_nReserved28 = -1;
+        m_nNewLevel = -1;
         m_nPreviousAppearance = -1;
         m_nPreviousLevel = -1;
         m_nTransformation = 0;
-        m_nReserved44 = 0;
+        m_nFlags = 0;
     }
     virtual void GetInfo(int& nStyle, unsigned __int64& nEffectId, int& nAppearance, int& nLevel);
     virtual CTransformation* AsCTransformation() { return this; }
 
     int m_nNewAppearance;                   // +24
-    int m_nReserved28;                      // +28, not named yet
+    int m_nNewLevel;                        // +28
     int m_nPreviousAppearance;              // +32
     int m_nPreviousLevel;                   // +36
     int m_nTransformation;                  // +40, row of transformation.2da
-    int m_nReserved44;                      // +44, not named yet
+    int m_nFlags;                           // +44
 };
 
 ///////////////////////////////////////////////////////////////////////////////

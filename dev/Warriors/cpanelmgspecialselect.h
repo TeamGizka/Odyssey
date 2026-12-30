@@ -31,7 +31,7 @@ public:
     CPanelMGSpecialSelect(CGuiManager* pManager);
     virtual ~CPanelMGSpecialSelect();
 
-    void SetMGData(int nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bUnused1, int nUnused2, bool bFromMenu);
+    void SetMGData(int nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bTwoPlayers, int nGamepad, bool bFromMenu);
     void LoadWeapons();
     void UpdateDescription();
     void EnableSelected(int nSlot, STRREF nStrRef, CExoString sIcon, int nWeapon);
@@ -56,7 +56,7 @@ public:
     // The buttons, labels and lists of the panel; the first button has no
     // control in the layout file
 
-    CGuiButton m_btnReserved212;            // +212, not in the layout
+    CGuiButton m_btnSelect;                 // +212, not in the layout
     CGuiButton m_btnBack;                   // +920
     CGuiButton m_btnStart;                  // +1628
     CGuiLabel m_lblSelected;                // +2336
@@ -73,8 +73,8 @@ public:
     int m_nMissionGroup;                    // +10964
     CExoString m_sAreaTag;                  // +10968
     CExoString m_sWaypoint;                 // +10980
-    bool m_bReserved10992;                  // +10992, handed on to the campaign
-    int m_nReserved10996;                   // +10996, handed on to the campaign
+    bool m_bTwoPlayers;                     // +10992, handed on to the campaign
+    int m_nSecondGamepad;                   // +10996, handed on to the campaign
     bool m_bFromMenu;                       // +11000
 };
 

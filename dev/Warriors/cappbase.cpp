@@ -166,16 +166,16 @@ struct KINGDOM_LAUNCH_DATA
                     int m_nStyle2;          // +152
                     char m_sName[50];       // +156
                     char m_sDirectory[300]; // +206
-                    int m_nReserved508;     // +508, not named yet
+                    int m_nE3;              // +508
                 };
             };
         };
         struct
         {
             int m_nMissionGroup;            // +108
-            int m_nReserved112;             // +112, not named yet
-            int m_nReserved116;             // +116, not named yet
-            bool m_bReserved120;            // +120, not named yet
+            int m_nActiveGamepad;           // +112
+            int m_nSecondGamepad;           // +116
+            bool m_bTwoPlayers;             // +120
             bool m_bFromMenu;               // +121
             char m_sScratchPath[64];        // +122
             int m_anWeapons[MINIGAME_NUM_WEAPONS]; // +188
@@ -832,10 +832,10 @@ CAppBase::CAppBase()
     m_bPauseRequested = FALSE;
     m_bUnpauseRequested = FALSE;
     m_bCombatPaused = FALSE;
-    m_nReserved76 = 1;
-    m_nReserved100 = 0;
-    m_nReserved104 = 0;
-    m_nReserved108 = 0;
+    m_bRunning = 1;
+    m_nPauseTime = 0;
+    m_nPausedTime = 0;
+    m_nPauseCount = 0;
     m_bAttractMode = FALSE;
     m_bInMainMenu = FALSE;
     m_nFadeEndTime = 0;
@@ -843,22 +843,22 @@ CAppBase::CAppBase()
     m_pControllerRumble = NULL;
     m_pCombatLog = NULL;
     m_pGemRepository = NULL;
-    m_nReserved112 = 0;
-    m_sReserved116 = "";
+    m_nLaunchType = 0;
+    m_sLaunchPath = "";
     m_oidFocusCreature = CObjectId::INVALID_ID;
     m_pRebootInfo = NULL;
     m_pGameInput = NULL;
     m_pCombatInput = NULL;
     m_bRestoreCombatState = FALSE;
     m_pAnimationSystem = NULL;
-    m_nReserved96 = 1;
+    m_bEnvironmentAnimated = 1;
     m_fEnvironmentSpeed = 1.0f;
     m_bCombatInputEnabled = TRUE;
     m_bThreadedMovie = FALSE;
     m_bMiniGameScriptRun = FALSE;
-    m_afReserved60432[0] = 1.0f;
-    m_afReserved60432[1] = 1.0f;
-    m_afReserved60432[2] = 1.0f;
+    m_afStatScales[0] = 1.0f;
+    m_afStatScales[1] = 1.0f;
+    m_afStatScales[2] = 1.0f;
     m_oidDepthOfFieldCenter = CObjectId::INVALID_OID;
     m_fDepthOfFieldWidth = 5.0f;
     m_bSepiaEffect = FALSE;
@@ -867,14 +867,14 @@ CAppBase::CAppBase()
     vSaturation.m_fY = 1.0f;
     vSaturation.m_fZ = 1.0f;
     m_fSaturation = 1.0f;
-    m_nReserved60444 = 0;
+    m_bInGameMenuRequested = 0;
     m_nStyleSortMode = 0;
     m_szLastWorldMapDestination[0] = 0;
     m_nMainMenuSelection = -1;
     m_bPlayingMovie = FALSE;
     m_bJadeMasterSaveExists = FALSE;
     m_bJadeMasterMode = FALSE;
-    m_fReserved60460 = 30.0f;
+    m_fDepthOfFieldDistance = 30.0f;
     gUsingDVD = TRUE;
 }
 
@@ -1491,7 +1491,7 @@ void CAppBase::DeactivateCombatGUI()
     {
         GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP)->SetVisible(TRUE);
     }
-    if (GetGuiManager()->GetPanel100() == NULL)
+    if (GetGuiManager()->GetCurrentSelectedObject() == NULL)
         GetGuiManager()->NewCurrentSelectedObject();
     if (GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN) == NULL)
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN, 0);
@@ -3080,10 +3080,10 @@ void CAppBase::UpdateCombatPaused()
     if (RenderSystem::CheckDevice() && WindowActive && m_bCombatPaused)
     {
         CPlayerCreature* pPlayer = GetCampaign()->GetPlayerCreature();
-        if (pPlayer->m_nReserved4480 && !pPlayer->GetCamTransitionManager()->GetOrbitCamera()->m_bActive)
+        if (pPlayer->m_bCameraTransition && !pPlayer->GetCamTransitionManager()->GetOrbitCamera()->m_bActive)
         {
             pPlayer->GetCamTransitionManager()->EndTransition();
-            pPlayer->m_nReserved4480 = 0;
+            pPlayer->m_bCameraTransition = 0;
         }
 
         CObjectStorage* pStorage = GetCampaign();
@@ -3119,7 +3119,7 @@ void CAppBase::UpdateCombatPaused()
 // PC 0x0040C3B0
 void CAppBase::UpdateGamePaused()
 {
-    m_nReserved76 = 0;
+    m_bRunning = 0;
     if (RenderSystem::CheckDevice())
     {
         CAurCamera* pCamera = GetCampaign()->GetCamera();
@@ -3461,9 +3461,9 @@ void CAppBase::CreateRebootInfoFromLaunchData(KINGDOM_LAUNCH_DATA& cLaunchData)
             pMiniGame->m_nLoadMovie = cLaunchData.m_nLoadMovie;
             pMiniGame->SetMovieIndex(cLaunchData.m_nMovieIndex);
             pMiniGame->m_nMissionGroup = cLaunchData.m_nMissionGroup;
-            pMiniGame->m_nReserved104 = cLaunchData.m_nReserved112;
-            pMiniGame->m_nReserved108 = cLaunchData.m_nReserved116;
-            pMiniGame->m_bReserved112 = cLaunchData.m_bReserved120;
+            pMiniGame->m_nActiveGamepad = cLaunchData.m_nActiveGamepad;
+            pMiniGame->m_nSecondGamepad = cLaunchData.m_nSecondGamepad;
+            pMiniGame->m_bTwoPlayers = cLaunchData.m_bTwoPlayers;
             pMiniGame->m_bFromMenu = cLaunchData.m_bFromMenu;
             pMiniGame->SetScratchPath(cLaunchData.m_sScratchPath);
             pMiniGame->m_anWeapons[0] = cLaunchData.m_anWeapons[0];
@@ -3491,7 +3491,7 @@ void CAppBase::CreateRebootInfoFromLaunchData(KINGDOM_LAUNCH_DATA& cLaunchData)
             pQuickStart->SetMovieIndex(cLaunchData.m_nMovieIndex);
             pQuickStart->m_nLoadMovie = cLaunchData.m_nLoadMovie;
             pQuickStart->m_sName = cLaunchData.m_sName;
-            pQuickStart->m_nReserved172 = cLaunchData.m_nReserved508;
+            pQuickStart->m_nE3 = cLaunchData.m_nE3;
             pQuickStart->SetDirectory(cLaunchData.m_sDirectory);
             pRebootInfo = pQuickStart;
             break;
@@ -3541,7 +3541,7 @@ void CAppBase::CreateFakeMinigameRebootInfo(BOOL bForce)
     {
         CRebootInfoMiniGame* pMiniGame = new CRebootInfoMiniGame;
         pMiniGame->m_nMissionGroup = 0;
-        pMiniGame->m_nReserved104 = 0;
+        pMiniGame->m_nActiveGamepad = 0;
         pMiniGame->m_bFromMenu = true;
         if (m_pRebootInfo)
         {
@@ -4450,7 +4450,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                     CExoString sSoundSet;
                     g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(pPlayer->GetAppearanceType(), "DefaultSoundSet", &sSoundSet);
                     pPlayer->SetSoundSet(sSoundSet);
-                    E3 = pQuickStart->m_nReserved172;
+                    E3 = pQuickStart->m_nE3;
                     break;
                 }
             }
@@ -4484,11 +4484,11 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
         {
             CRebootInfoMiniGame* pMiniGame = (CRebootInfoMiniGame*)m_pRebootInfo;
             if (GetXbInput())
-                GetXbInput()->SetActiveGamepad(pMiniGame->m_nReserved104, 0);
+                GetXbInput()->SetActiveGamepad(pMiniGame->m_nActiveGamepad, 0);
             if (m_pCampaign)
             {
-                m_pCampaign->LaunchMiniGame(pMiniGame->m_nMissionGroup, pMiniGame->GetScreenIndex(), pMiniGame->GetMovieIndex(), pMiniGame->m_bReserved112,
-                                            pMiniGame->m_nReserved108, pMiniGame->m_bFromMenu, pMiniGame->m_anWeapons, pMiniGame->m_bReturnToGame);
+                m_pCampaign->LaunchMiniGame(pMiniGame->m_nMissionGroup, pMiniGame->GetScreenIndex(), pMiniGame->GetMovieIndex(), pMiniGame->m_bTwoPlayers,
+                                            pMiniGame->m_nSecondGamepad, pMiniGame->m_bFromMenu, pMiniGame->m_anWeapons, pMiniGame->m_bReturnToGame);
                 if (m_pCampaign->m_pMiniGame)
                     m_pCampaign->m_pMiniGame->SetSaveName(pMiniGame->m_sScratchPath);
             }

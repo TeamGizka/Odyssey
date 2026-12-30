@@ -175,7 +175,7 @@ CGuiButton* CPanelMessage::GetButtonFromIndex(int nIndex)
     pTlkTable->m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
     pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
     pTlkTable->m_bUseObject = TRUE;
-    pTlkTable->m_nReserved88 = 0;
+    pTlkTable->m_bRemoveActions = 0;
     pTlkTable->ParseStrInternal(sText);
 
     CGuiButton* pButton = new CGuiButton;

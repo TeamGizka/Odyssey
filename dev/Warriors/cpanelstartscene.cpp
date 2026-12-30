@@ -13,7 +13,7 @@
 
 // PC 0x00583070
 CPanelStartScene::CPanelStartScene(CManagerWarriors* pManager)
-    : CGuiPanel(pManager), m_nReserved368(0)
+    : CGuiPanel(pManager), m_pRoom(0)
 {
     StartLoadFromLayout("startscene");
     InitControl(m_cSceneView, "LabelScene", TRUE);

@@ -2190,7 +2190,7 @@ public:
     CExoDebug* m_pcExoDebug;
     CExoAliasList* m_pcExoAliasList;
     CTlkTable* m_pTlkTable;
-    void* m_pReserved;
+    void* m_pExoBaseInternal;
     int m_nResTypes;
     unsigned short* m_pnResTypes;
     CExoString* m_psResTypeNames;

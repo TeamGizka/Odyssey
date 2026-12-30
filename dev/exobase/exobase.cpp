@@ -120,7 +120,7 @@ CExoBase::CExoBase(CTlkTable* pTlkTable)
     m_pcExoAliasList = new CExoAliasList;
     m_pTlkTable = pTlkTable;
     m_pcExoIni = new CExoIni();
-    m_pReserved = NULL;
+    m_pExoBaseInternal = NULL;
     CreateResourceExtensionTable();
 }
 

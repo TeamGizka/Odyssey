@@ -169,7 +169,7 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
             cHitInfo.Reset();
             cHitInfo.m_bIgnoreHeight = TRUE;
             cHitInfo.m_nCheckType = cMoveData.GetBlockingMaterialMask();
-            cHitInfo.m_nReserved104 = cMoveData.GetTestTriggers();
+            cHitInfo.m_bCheckTriggers = cMoveData.GetTestTriggers();
 
             nResult = cMoveData.GetArea()->TestDirectLine(vStart, vEnd, cMoveData.GetPersonalSpace(), cMoveData.GetHeight(), &cHitInfo, cMoveData.m_oidSelf, FALSE);
             if (nResult == 1)

@@ -789,7 +789,7 @@ void CPanelOptions::OnQuitConfirmation(CGuiControl* pControl, long nParam)
         }
         if (g_pAppBase->GetCampaign()->m_pMiniGame != NULL)
         {
-            g_pAppBase->GetCampaign()->m_pMiniGame->m_bReserved984 = TRUE;
+            g_pAppBase->GetCampaign()->m_pMiniGame->m_bEndGame = TRUE;
         }
         pRebootInfo->SetScreenIndex(nScreenIndex);
         pRebootInfo->SetMovieIndex(nMovieIndex);
@@ -2615,10 +2615,10 @@ void CPanelOptionsVideo::WriteOptions()
         switch (m_lbLabels.GetControl(nIndex)->AsLabelHilight()->m_cText.m_cParams.m_nStrRef)
         {
             case STRREF_LETTERBOX_MOVIES:
-                g_pAppBase->GetGameOptions()->m_nReserved164 = bToggled;
+                g_pAppBase->GetGameOptions()->m_bLetterboxMovies = bToggled;
                 break;
             case STRREF_LETTERBOX_CONVERSATION:
-                g_pAppBase->GetGameOptions()->m_nReserved168 = bToggled;
+                g_pAppBase->GetGameOptions()->m_bLetterboxConversation = bToggled;
                 break;
         }
     }
@@ -4057,7 +4057,7 @@ CPanelOptionsFeedback::CPanelOptionsFeedback(CManagerWarriors* pManager)
             switch (aButtonStrRefLabels[nIndex])
             {
                 case STRREF_PLOT_NPC:
-                    bValue = g_pAppBase->GetGameOptions()->m_nReserved192;
+                    bValue = g_pAppBase->GetGameOptions()->m_bPlotNPC;
                     break;
                 case STRREF_SUBTITLES:
                     bValue = g_pAppBase->GetGameOptions()->m_nSubtitles;
@@ -5050,13 +5050,13 @@ void CPanelOptionsFeedback::ConfirmSaveChanges()
         switch (nStrRef)
         {
             case STRREF_COMBAT_FEEDBACK:
-                if (g_pAppBase->GetGameOptions()->m_nReserved188 != nSubtitles)
+                if (g_pAppBase->GetGameOptions()->m_nCombatFeedback != nSubtitles)
                 {
                     bChanged = TRUE;
                 }
                 break;
             case STRREF_PLOT_NPC:
-                if (g_pAppBase->GetGameOptions()->m_nReserved192 != bToggled)
+                if (g_pAppBase->GetGameOptions()->m_bPlotNPC != bToggled)
                 {
                     bChanged = TRUE;
                 }
@@ -5160,10 +5160,10 @@ void CPanelOptionsFeedback::WriteOptions()
         switch (m_lbLabels.GetControl(nIndex)->AsLabelHilight()->m_cText.m_cParams.m_nStrRef)
         {
             case STRREF_COMBAT_FEEDBACK:
-                g_pAppBase->GetGameOptions()->m_nReserved188 = bToggled;
+                g_pAppBase->GetGameOptions()->m_nCombatFeedback = bToggled;
                 break;
             case STRREF_PLOT_NPC:
-                g_pAppBase->GetGameOptions()->m_nReserved192 = bToggled;
+                g_pAppBase->GetGameOptions()->m_bPlotNPC = bToggled;
                 break;
             case STRREF_SUBTITLES:
                 g_pAppBase->GetGameOptions()->m_nSubtitles = bToggled;
@@ -6335,10 +6335,10 @@ void CPanelOptionsControl::WriteOptions()
         switch (nIndex)
         {
             case 0:
-                g_pAppBase->GetGameOptions()->m_nReserved224 = bToggled;
+                g_pAppBase->GetGameOptions()->m_bInvertCameraX = bToggled;
                 break;
             case 1:
-                g_pAppBase->GetGameOptions()->m_nReserved228 = bToggled;
+                g_pAppBase->GetGameOptions()->m_bInvertCameraY = bToggled;
                 break;
         }
     }

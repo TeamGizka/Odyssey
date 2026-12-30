@@ -227,7 +227,7 @@ CCombatAI::CCombatAI()
     m_nMoveDirection = 0;
     m_nRotateDirection = 0;
     m_nMoveTime = 0;
-    m_nReserved120 = 0;
+    m_nRecoveryTime = 0;
     m_nAggressiveness = 5;
     m_fMinAttackRange = 0.0f;
     m_fMaxAttackRange = 0.0f;
@@ -237,9 +237,9 @@ CCombatAI::CCombatAI()
     m_bCheckChi = FALSE;
     m_nChiThreshold = 0;
     m_fReactionDelay = (rand() % 60 + 60.0f) * 0.01f;
-    m_nReserved260 = 0;
+    m_bAvoidObstacle = 0;
     m_nCombatSpeed = MOVESPEED_DEFAULT;
-    m_nReserved324 = 0;
+    m_nBlockTime = 0;
     m_bFastBlockDisabled = FALSE;
     m_bFastAttackDisabled = FALSE;
     m_bCheckLineOfSight = FALSE;
@@ -279,13 +279,13 @@ void CCombatAI::Init()
     m_nMoveDirection = 0;
     m_nRotateDirection = 0;
     m_nMoveTime = 0;
-    m_nReserved120 = 0;
+    m_nRecoveryTime = 0;
     m_nAggressiveness = 5;
     m_fMinAttackRange = 0.0f;
     m_fMaxAttackRange = 0.0f;
     m_bStatusChanged = FALSE;
     m_fTargetDistance = 0.0f;
-    m_nReserved260 = 0;
+    m_bAvoidObstacle = 0;
     m_nAttackPatternCount = 0;
     m_nAttackPatternIndex = 0;
     m_bCheckChi = FALSE;
@@ -527,7 +527,7 @@ void CCombatAI::SetInitialProbabilities()
             {
                 m_nAggressiveness = COMBATAI_MAX_AGGRESSIVENESS;
             }
-            pTable->GetINTEntry(nRow, "RecoveryTime", &m_nReserved120);
+            pTable->GetINTEntry(nRow, "RecoveryTime", &m_nRecoveryTime);
             bFound = TRUE;
         }
     }
@@ -551,7 +551,7 @@ void CCombatAI::SetInitialProbabilities()
             {
                 m_nAggressiveness = COMBATAI_MAX_AGGRESSIVENESS;
             }
-            pTable->GetINTEntry(nRow, "RecoveryTime", &m_nReserved120);
+            pTable->GetINTEntry(nRow, "RecoveryTime", &m_nRecoveryTime);
             bFound = TRUE;
         }
     }
@@ -564,7 +564,7 @@ void CCombatAI::SetInitialProbabilities()
         m_afBaseProbabilities[COMBAT_PROBABILITY_SWITCH] = m_pCreature->m_pCombatProbabilities[COMBAT_PROBABILITY_SWITCH];
         m_afBaseProbabilities[COMBAT_PROBABILITY_IDLE] = m_pCreature->m_pCombatProbabilities[COMBAT_PROBABILITY_IDLE];
         m_nAggressiveness = m_pCreature->m_nAggressiveness;
-        m_nReserved120 = m_pCreature->GetRecoveryTime();
+        m_nRecoveryTime = m_pCreature->GetRecoveryTime();
     }
     NormalizeProbabilities(COMBATAI_NUM_STATES, m_afBaseProbabilities);
     GetCombatQueue()->RemoveAll();
@@ -1016,8 +1016,8 @@ BOOL CCombatAI::DoAttack(int nMove)
     {
         return FALSE;
     }
-    CExoArrayList<int>& lReserved312 = m_lReserved312;
-    lReserved312.RemoveAll(FALSE);
+    CExoArrayList<int>& lPossibleMoves = m_lPossibleMoves;
+    lPossibleMoves.RemoveAll(FALSE);
     int nSelected = -1;
     int nFavoredMove;
     int nTry = 0;
@@ -1047,15 +1047,15 @@ BOOL CCombatAI::DoAttack(int nMove)
     {
         if (m_nForcedState)
         {
-            lReserved312.Add(nFavoredMove);
+            lPossibleMoves.Add(nFavoredMove);
         }
         else if (nMove > 0)
         {
-            lReserved312.Add(nFavoredMove);
+            lPossibleMoves.Add(nFavoredMove);
         }
         else if (nFavoredMove != -1)
         {
-            lReserved312.Add(nFavoredMove);
+            lPossibleMoves.Add(nFavoredMove);
         }
         else
         {
@@ -1175,11 +1175,11 @@ BOOL CCombatAI::DoAttack(int nMove)
                     }
                     if (bAllowed || nDistanceTries == 1)
                     {
-                        lReserved312.Add(nSelected);
+                        lPossibleMoves.Add(nSelected);
                     }
                 }
                 nDistanceTries--;
-                if (lReserved312.num > 0 || !bOutOfRange)
+                if (lPossibleMoves.num > 0 || !bOutOfRange)
                 {
                     break;
                 }
@@ -1188,9 +1188,9 @@ BOOL CCombatAI::DoAttack(int nMove)
         }
 
         nSelected = -1;
-        if (lReserved312.num)
+        if (lPossibleMoves.num)
         {
-            nSelected = lReserved312[g_pExoBase->GetExoRand()->Rand() % m_lReserved312.num];
+            nSelected = lPossibleMoves[g_pExoBase->GetExoRand()->Rand() % m_lPossibleMoves.num];
             if (nSelected >= 0)
             {
                 int nRepeat;
@@ -2768,9 +2768,9 @@ void CCombatAI::AvoidObstacle()
         float fTargetDistance = fastmag(m_pCreature->m_cPositional.m_vPosition - m_pTarget->m_cPositional.m_vPosition);
         if (fMoveDistance <= 4.0f || fTargetDistance <= 6.0f)
         {
-            m_nReserved260 = FALSE;
+            m_bAvoidObstacle = FALSE;
         }
-        if (m_nReserved260)
+        if (m_bAvoidObstacle)
         {
             CCombatAIElement cElement;
             if (m_pCreature->IsPointInActiveCombatAreas(m_vMovePosition) && m_pCreature->SafePoint(m_vMovePosition, TRUE, (unsigned long)-1))
@@ -2789,7 +2789,7 @@ void CCombatAI::AvoidObstacle()
                 cElement.m_vPosition = m_pTarget->m_cPositional.m_vPosition;
                 m_pCombatQueue->m_lElements.Add(cElement);
             }
-            m_nReserved260 = FALSE;
+            m_bAvoidObstacle = FALSE;
             CleanMovementVariables();
             return;
         }
@@ -2797,7 +2797,7 @@ void CCombatAI::AvoidObstacle()
         {
             if (m_nMoveState == COMBATAI_MOVE_CLOSER)
             {
-                m_nReserved260 = TRUE;
+                m_bAvoidObstacle = TRUE;
             }
             int nMove;
             do
@@ -3387,10 +3387,10 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
                 cElement.m_nStyle = nStyle;
                 cElement.m_nStyleLevel = pCreature->GetCurrentStyleLevel();
                 cElement.m_nType = COMBAT_ANIM_TYPE_BLOCK;
-                pCombatAI->m_nReserved324 = (int)m_lElements[nElement].m_fDistance;
+                pCombatAI->m_nBlockTime = (int)m_lElements[nElement].m_fDistance;
                 if (!pCombatAnimation->QueueCombatAnimation(cElement, FALSE))
                 {
-                    pCombatAI->m_nReserved324 = 0;
+                    pCombatAI->m_nBlockTime = 0;
                 }
             }
             pCombatAI->m_nCombatAIState = COMBATAI_STATE_BLOCK;

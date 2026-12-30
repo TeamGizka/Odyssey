@@ -75,17 +75,17 @@ public:
     RECT m_cClipRect;                       // +48
     BOOL m_bCopyText;                       // +64, the text is kept as a copy
     float m_fScale;                         // +68
-    D3DXMATRIX m_mReserved72;               // +72, never set
+    D3DXMATRIX m_mScale;                    // +72, never set
     D3DXMATRIX m_mWorld;                    // +136
-    D3DXMATRIX m_mReserved200;              // +200, never set
+    D3DXMATRIX m_mRotation;                 // +200, never set
     D3DXMATRIX m_mFlip;                     // +264, y runs down the screen
     D3DXMATRIX m_mTranslation;              // +328
-    int m_nReserved392;                     // +392, cleared as the text or its scale changes
-    int m_nReserved396;                     // +396
-    int m_nReserved400;                     // +400, never set
+    int m_nNumVertices;                     // +392, cleared as the text or its scale changes
+    int m_pVertexBuffer;                    // +396
+    int m_nVertexBufferSize;                // +400, never set
     BOOL m_bVisible;                        // +404
-    int m_nReserved408;                     // +408
-    int m_nReserved412;                     // +412
+    int m_nPage;                            // +408
+    BOOL m_bUpdate;                         // +412
 };
 
 #endif

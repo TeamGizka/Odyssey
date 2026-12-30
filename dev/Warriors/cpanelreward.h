@@ -50,7 +50,7 @@ public:
     CGuiListBox m_lbText;                   // +212, the rewards
     CGuiListBox m_lbRemoved;                // +1568, the items taken away
     CGuiButton m_btnDone;                   // +2924
-    CGuiLabel m_lblUnused3632;              // +3632, never loaded
+    CGuiLabel m_lblButtonA;                 // +3632, never loaded
     CGuiLabel m_lblHeader;                  // +4128
     CGuiLabel m_lblRemoved;                 // +4624
     CExoArrayList<CGuiControl*> m_lRewards; // +5120, rows not yet in m_lbText

@@ -2782,7 +2782,7 @@ int CEffectListHandler::OnApplyEffectMovementSpeedIncrease(CGameObject* pObject,
         {
             pEffect->SetInteger(0, pEffect->GetInteger(0) + 100);
         }
-        pCreature->GetAppearance()->m_fReserved56 *= pEffect->GetInteger(0) / 100.0f;
+        pCreature->GetAppearance()->m_fDriveMaxSpeed *= pEffect->GetInteger(0) / 100.0f;
 
         CGameEffect* pIcon = new CGameEffect(pEffect, TRUE);
         pIcon->SetSubType(CGameEffect::SUBTYPE_EXTRAORDINARY);
@@ -2821,7 +2821,7 @@ int CEffectListHandler::OnRemoveEffectMovementSpeedIncrease(CGameObject* pObject
                     }
                 }
             }
-            pCreature->GetAppearance()->m_fReserved56 = pCreature->GetAppearance()->m_fReserved60 * fSpeed;
+            pCreature->GetAppearance()->m_fDriveMaxSpeed = pCreature->GetAppearance()->m_fBaseDriveMaxSpeed * fSpeed;
         }
     }
     return DELETE_EFFECT;
@@ -2836,7 +2836,7 @@ int CEffectListHandler::OnApplyEffectMovementSpeedDecrease(CGameObject* pObject,
         {
             return DELETE_EFFECT;
         }
-        pCreature->GetAppearance()->m_fReserved56 *= 1.0f - pEffect->GetInteger(0) / 100.0f;
+        pCreature->GetAppearance()->m_fDriveMaxSpeed *= 1.0f - pEffect->GetInteger(0) / 100.0f;
 
         CGameEffect* pIcon = new CGameEffect(pEffect, TRUE);
         pIcon->SetSubType(CGameEffect::SUBTYPE_EXTRAORDINARY);
@@ -2875,7 +2875,7 @@ int CEffectListHandler::OnRemoveEffectMovementSpeedDecrease(CGameObject* pObject
                     }
                 }
             }
-            pCreature->GetAppearance()->m_fReserved56 = pCreature->GetAppearance()->m_fReserved60 * fSpeed;
+            pCreature->GetAppearance()->m_fDriveMaxSpeed = pCreature->GetAppearance()->m_fBaseDriveMaxSpeed * fSpeed;
         }
     }
     return DELETE_EFFECT;
@@ -3056,7 +3056,7 @@ int CEffectListHandler::OnApplyEffectFloaty(CGameObject* pObject, CGameEffect* p
                     pTable->GetFLOATEntry(nRow, "Duration", &fDuration);
                 }
                 cFloaty.m_fDuration = fDuration;
-                cFloaty.m_nReserved20 = 1;
+                cFloaty.m_bFade = 1;
                 CFloatyManager().AddElementFireAndForget(cFloaty);
             }
             else
@@ -3231,7 +3231,7 @@ int CEffectListHandler::OnApplyEffectDeath(CGameObject* pObject, CGameEffect* pE
                     CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(pPlayer->GetMainCombatTarget());
                     if (pTarget && pTarget->AsCArtPlaceable())
                     {
-                        g_pAppBase->GetCombat()->m_nReserved36 = TRUE;
+                        g_pAppBase->GetCombat()->m_bFindNewTarget = TRUE;
                     }
                 }
             }
@@ -3440,7 +3440,7 @@ int CEffectListHandler::OnApplyEffectResurrection(CGameObject* pObject, CGameEff
     }
     pCreature->RemoveDyingEffect();
     pCreature->RemoveDeathEffect();
-    pCreature->m_nReserved1868 = 0;
+    pCreature->m_bFadeBody = 0;
     pCreature->m_cStatusList.ClearAllStatuses(FALSE);
     if (pEffect->GetInteger(0) != 0)
     {

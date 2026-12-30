@@ -96,8 +96,8 @@ public:
     CGuiLabel m_lblStats;                       // +9372
     CGuiLabel m_lblStatsText;                   // +9868
     CGuiLabel m_lblGemDsc;                      // +10364
-    CGuiLabel m_lblReserved10860;               // +10860, not named yet
-    CGuiLabel m_lblReserved11356;               // +11356, not named yet
+    CGuiLabel m_lblDPad;                        // +10860
+    CGuiLabel m_lblDPadText;                    // +11356
     CGuiLabel m_lblTotalText;                   // +11852
     CGuiLabel m_lblUsedText;                    // +12348
     CGuiControl* m_pLastSelected;               // +12844
